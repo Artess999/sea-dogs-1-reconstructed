@@ -5,17 +5,7 @@
 #include <string.h>
 #include <math.h>
 #include "MAP.h"
-
-struct MAP_EVENT_MESSAGE
-{
-    int unk_00;    // +0x00
-    int id;        // +0x04
-    int unk_08;    // +0x08
-    int unk_0C;    // +0x0C
-    int value;     // +0x10
-    int unk_14;    // +0x14
-    char text[1];  // +0x18
-};
+#include "message_cursor.h"
 
 void CMainMap::OpenIsland(char *_NewIslandName, BOOL set_ship)
 {
@@ -120,20 +110,26 @@ BOOL CMainMap::ProcessMessage(LPBYTE pMData)
     {
         if (!pMData)
             return 0;
-        MAP_EVENT_MESSAGE *msg = (MAP_EVENT_MESSAGE *)pMData;
-        int messageId = msg->id;
-        if (messageId < 0x7D7)
+        LPBYTE cursor = pMData;
+        MESSAGE_HEAD head = *(MESSAGE_HEAD *)cursor;
+        cursor += sizeof(MESSAGE_HEAD);
+        dword argument;
+        switch ((int)head.type)
         {
-            if (messageId == 0x7D6)
+            case 0x7D5:
             {
                 if (g_sectorActive == 0)
                 {
-                    g_lastMessageValue = msg->value;
-                    SetMessages(1, 0, msg->text);
-                    return 1;
+                    g_lastMessageValue = *(int *)cursor;
+                    cursor += sizeof(dword);
+                    argument = *(dword *)cursor;
+                    cursor += sizeof(dword);
+                    SetMessages(1, 3, (char *)cursor);
+                    break;
                 }
+                return 1;
             }
-            else if (messageId == 0x17)
+            case 0x17:
             {
                 m_refresh = 1;
                 g_sectorActive = 0;
@@ -143,43 +139,48 @@ BOOL CMainMap::ProcessMessage(LPBYTE pMData)
                 if (g_player)
                 {
                     MAP_PLAYER_ISLAND_ENTRY *list = g_player->m_pWorldTable;
-                    if (list && list[0].count > 0)
+                    if (list)
                     {
-                        int nation = list[0].nation;
-                        m_islands[0].nation = nation;
-                        if (nation == 4)
-                            m_islands[0].nation = 1;
+                        int i = 0;
+                        if (list[i].count > 0)
+                        {
+                            m_islands[i].nation = list[i].nation;
+                            if (m_islands[i].nation == 4)
+                                m_islands[i].nation = 1;
+                        }
                     }
                 }
                 UpdateIslandsLayer();
-                return 1;
+                break;
             }
-            else if (messageId == 0x7D5 && g_sectorActive == 0)
+            case 0x7D6:
             {
-                g_lastMessageValue = msg->value;
-                SetMessages(1, 3, msg->text);
+                if (g_sectorActive == 0)
+                {
+                    g_lastMessageValue = *(int *)cursor;
+                    cursor += sizeof(dword);
+                    argument = *(dword *)cursor;
+                    cursor += sizeof(dword);
+                    SetMessages(1, 0, (char *)cursor);
+                    break;
+                }
                 return 1;
             }
-        }
-        else if (messageId == 0xBC8)
-        {
-            SaveAllFiles();
+            case 0xBC8:
+                SaveAllFiles();
+                break;
         }
         return 1;
     }
     catch (int e)
     {
-        if (g_log)
-        {
-            g_log->AppendTrace((void *)e);
-            g_log->AppendTrace(g_logProcessMessageData);
-        }
+        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace(g_logProcessMessageData);
         throw 0;
     }
     catch (...)
     {
-        if (g_log)
-            g_log->AppendTrace(g_logProcessMessageData);
+        g_log->AppendTrace(g_logProcessMessageData);
         throw;
     }
 }

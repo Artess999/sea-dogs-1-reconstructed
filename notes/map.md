@@ -1,5 +1,57 @@
 # MAP.dll - reconstruction notes (first pass)
 
+## CMainMap::ProcessMessage(LPBYTE) functional identity and exact match (2026-12-25)
+
+REA IDA at `0x10007980` (`0x10007980..0x10007b7c`, 508 bytes including both EH
+catch funclets) confirms the complete body: reject a null `pMData`; copy the
+16-byte `MESSAGE_HEAD` from the buffer and advance a sliding cursor over the
+payload; dispatch `head.type` as a signed `switch` with cases `0x7D5`, `0x17`,
+`0x7D6` and `0xBC8`. Cases `0x7D5` and `0x7D6` do nothing when
+`g_sectorActive != 0`; otherwise they set `g_lastMessageValue` from the first
+payload dword, load the second payload dword into the `argument` local, advance
+to the text at buffer `+0x18` and call `SetMessages(1, 3, text)` /
+`SetMessages(1, 0, text)`. Case `0x17` sets `m_refresh`, clears
+`g_sectorActive`, calls `Start()` and `SetMessages(0, 0, 0)`, clears
+`g_cursorIndex`, and when `g_player` and its world table exist with
+`list[0].count > 0` copies `list[0].nation` into `m_islands[0].nation`
+(normalising nation 4 to 1), then calls `UpdateIslandsLayer()`. Case `0xBC8`
+calls `SaveAllFiles()`. Every path returns 1. Both catch handlers log
+unconditionally (`int` also appends the exception value) and rethrow.
+
+Source-shape fixes: use a real `MESSAGE_HEAD` copy and a `cursor` whose
+declaration order (C1XX bucket 3: `cursor` before `argument`) places `argument`
+at `-0x24` and `cursor` at `-0x28`, with `head` at `-0x20..-0x14`, `list` at
+`-0x2c`, `i` at `-0x30` and catch `e` at `-0x34` (frame `0x30`). The payload
+cursor starts at `pMData` and advances by `sizeof(MESSAGE_HEAD)`; reading the
+middle payload dword into the `argument` local before the two `+= sizeof(dword)`
+steps reproduces the reference `mov [ebp-0x28],eax` / `mov [ebp-0x24],edx`
+sequence (the shipped binary stores `argument` and never reads it). The
+world-table block uses `if (list) { int i = 0; if (list[i].count > 0) ... }`
+with `list[i]`/`m_islands[i]`, which reproduces the reference `mov [ebp-0x30],edi`
+store and constant-folded zero offsets, and lets `/Og` keep the constant 1 in
+`ebx` for both `m_refresh` and the nation-4 fallback. Each `0x7D5`/`0x7D6` case
+puts `break;` inside the active branch and `return 1;` after the `if`, and case
+`0x17` ends with `break;`; under `/Ot` C2's
+`duplicate_exit_block_into_predecessors` (`g_opt_favor_speed`) then duplicates
+the exit block into each predecessor, producing the reference's five separate
+epilogues (`ret 4`) and per-path `mov eax,1` instead of the tail-merged single
+epilogue. Declaration order of the switch cases yields the reference block
+layout (`0x7D5`, `0x17`, `0x7D6`, `0xBC8`), and the cast `(int)head.type`
+yields the reference signed `jg` decision tree. The catches drop the
+reconstructed `if (g_log)` guards and log unconditionally. The row is now
+100.00% with an empty diff and left the queue.
+
+Naming recheck: the canonical decorated symbol
+`?ProcessMessage@CMainMap@@UAEHPAE@Z` confirms
+`BOOL __thiscall CMainMap::ProcessMessage(LPBYTE)`, and the reference trace
+string `g_logProcessMessageData` reads
+`"BOOL CMainMap::ProcessMessage(LPBYTE pMData)"`, confirming the parameter name
+`pMData`; no reference string names the locals, so the semantic
+`cursor`/`head`/`argument`/`list`/`i` names are kept. Measured after a full MAP
+rebuild: `.text 0x1927a bytes on both sides`; reccmp `--nolib` Accuracy
+**94.25%**, Progress **92.35%**, Implemented **97.99% (195 / 199)**; `datacmp`
+738 variables, 0 issues; `verexp` empty; analysis parity clean.
+
 ## CMainMap::DrawIslands functional identity and exact match (2026-12-25)
 
 REA IDA at `0x10007FF0` (`0x10007FF0..0x100081F0`, 508 bytes including both EH
