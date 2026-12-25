@@ -8,7 +8,7 @@
 #define RAIN_MAX_DROPS 700
 #define RAIN_MAX_SPLASHES 1000
 
-static inline CVECTOR operator+(const RAIN_DROP &left, const CVECTOR &right)
+static inline CVECTOR operator+(const CVECTOR &left, const RAIN_DROP &right)
 {
     return CVECTOR(left.x + right.x, left.y + right.y, left.z + right.z);
 }
@@ -111,96 +111,94 @@ void RAIN::DrawDrops()
     int dropCount = m_dropCount;
     if (dropCount > 0)
     {
-        int vertexBase = 0;
         for (int dropIndex = 0; dropIndex < dropCount; ++dropIndex)
         {
             RAIN_DROP drop = m_drops[dropIndex];
 
-            CVECTOR yzTopBack = drop + viewPos + CVECTOR(0.0f, 0.007f, -0.0003f);
+            vertices[0].color = 0x00555555;
+            CVECTOR yzTopBack = viewPos + drop + CVECTOR(0.0f, 0.007f, -0.0003f);
             vertices[0].pos = yzTopBack;
+            vertices[0].color2 = 0xFF000000;
             vertices[0].u = 0.0f;
             vertices[0].v = 0.0f;
-            vertices[0].color = 0x00555555;
-            vertices[0].color2 = 0xFF000000;
 
-            CVECTOR yzTopFront = drop + viewPos + CVECTOR(0.0f, 0.007f, 0.0003f);
+            vertices[1].color = 0x00555555;
+            CVECTOR yzTopFront = viewPos + drop + CVECTOR(0.0f, 0.007f, 0.0003f);
             vertices[1].pos = yzTopFront;
+            vertices[1].color2 = 0xFF000000;
             vertices[1].u = 1.0f;
             vertices[1].v = 0.0f;
-            vertices[1].color = 0x00555555;
-            vertices[1].color2 = 0xFF000000;
 
-            CVECTOR yzBottomFront = drop + viewPos + CVECTOR(0.0f, -0.007f, 0.0003f);
+            vertices[2].color = 0x00555555;
+            CVECTOR yzBottomFront = viewPos + drop + CVECTOR(0.0f, -0.007f, 0.0003f);
             vertices[2].pos = yzBottomFront;
+            vertices[2].color2 = 0xFF000000;
             vertices[2].u = 1.0f;
             vertices[2].v = 1.0f;
-            vertices[2].color = 0x00555555;
-            vertices[2].color2 = 0xFF000000;
 
-            CVECTOR yzBottomBack = drop + viewPos + CVECTOR(0.0f, -0.007f, -0.0003f);
+            vertices[3].color = 0x00555555;
+            CVECTOR yzBottomBack = viewPos + drop + CVECTOR(0.0f, -0.007f, -0.0003f);
             vertices[3].pos = yzBottomBack;
+            vertices[3].color2 = 0xFF000000;
             vertices[3].u = 0.0f;
             vertices[3].v = 1.0f;
-            vertices[3].color = 0x00555555;
-            vertices[3].color2 = 0xFF000000;
 
-            CVECTOR xyTopLeft = drop + viewPos + CVECTOR(-0.0003f, 0.007f, 0.0f);
+            vertices[4].color = 0x00555555;
+            CVECTOR xyTopLeft = viewPos + drop + CVECTOR(-0.0003f, 0.007f, 0.0f);
             vertices[4].pos = xyTopLeft;
+            vertices[4].color2 = 0xFF000000;
             vertices[4].u = 0.0f;
             vertices[4].v = 0.0f;
-            vertices[4].color = 0x00555555;
-            vertices[4].color2 = 0xFF000000;
 
-            CVECTOR xyTopRight = drop + viewPos + CVECTOR(0.0003f, 0.007f, 0.0f);
+            vertices[5].color = 0x00555555;
+            CVECTOR xyTopRight = viewPos + drop + CVECTOR(0.0003f, 0.007f, 0.0f);
             vertices[5].pos = xyTopRight;
+            vertices[5].color2 = 0xFF000000;
             vertices[5].u = 1.0f;
             vertices[5].v = 0.0f;
-            vertices[5].color = 0x00555555;
-            vertices[5].color2 = 0xFF000000;
 
-            CVECTOR xyBottomRight = drop + viewPos + CVECTOR(0.0003f, -0.007f, 0.0f);
+            vertices[6].color = 0x00555555;
+            CVECTOR xyBottomRight = viewPos + drop + CVECTOR(0.0003f, -0.007f, 0.0f);
             vertices[6].pos = xyBottomRight;
+            vertices[6].color2 = 0xFF000000;
             vertices[6].u = 1.0f;
             vertices[6].v = 1.0f;
-            vertices[6].color = 0x00555555;
-            vertices[6].color2 = 0xFF000000;
 
-            CVECTOR xyBottomLeft = drop + viewPos + CVECTOR(-0.0003f, -0.007f, 0.0f);
+            vertices[7].color = 0x00555555;
+            CVECTOR xyBottomLeft = viewPos + drop + CVECTOR(-0.0003f, -0.007f, 0.0f);
             vertices[7].pos = xyBottomLeft;
+            vertices[7].color2 = 0xFF000000;
             vertices[7].u = 0.0f;
             vertices[7].v = 1.0f;
-            vertices[7].color = 0x00555555;
-            vertices[7].color2 = 0xFF000000;
 
-            triangles[0].vertex0 = (dword)vertexBase;
-            triangles[0].vertex1 = (dword)(vertexBase + 1);
-            triangles[0].vertex2 = (dword)(vertexBase + 2);
             triangles[0].texture = (dword)m_dropTexture;
-            triangles[1].vertex0 = (dword)vertexBase;
-            triangles[1].vertex1 = (dword)(vertexBase + 2);
-            triangles[1].vertex2 = (dword)(vertexBase + 3);
+            triangles[0].vertex0 = (dword)(dropIndex * 8);
+            triangles[0].vertex1 = (dword)(dropIndex * 8 + 1);
+            triangles[0].vertex2 = (dword)(dropIndex * 8 + 2);
             triangles[1].texture = (dword)m_dropTexture;
-            triangles[2].vertex0 = (dword)(vertexBase + 4);
-            triangles[2].vertex1 = (dword)(vertexBase + 5);
-            triangles[2].vertex2 = (dword)(vertexBase + 6);
+            triangles[1].vertex0 = (dword)(dropIndex * 8);
+            triangles[1].vertex1 = (dword)(dropIndex * 8 + 2);
+            triangles[1].vertex2 = (dword)(dropIndex * 8 + 3);
             triangles[2].texture = (dword)m_dropTexture;
-            triangles[3].vertex0 = (dword)(vertexBase + 4);
-            triangles[3].vertex1 = (dword)(vertexBase + 6);
-            triangles[3].vertex2 = (dword)(vertexBase + 7);
+            triangles[2].vertex0 = (dword)(dropIndex * 8 + 4);
+            triangles[2].vertex1 = (dword)(dropIndex * 8 + 5);
+            triangles[2].vertex2 = (dword)(dropIndex * 8 + 6);
             triangles[3].texture = (dword)m_dropTexture;
+            triangles[3].vertex0 = (dword)(dropIndex * 8 + 4);
+            triangles[3].vertex1 = (dword)(dropIndex * 8 + 6);
+            triangles[3].vertex2 = (dword)(dropIndex * 8 + 7);
 
             memcpy(&buffer.vertices[dropIndex * 8], vertices, sizeof(vertices));
             memcpy(&buffer.triangles[dropIndex * 4], triangles, sizeof(triangles));
-            vertexBase += 8;
         }
     }
 
     RAIN_MESH mesh;
     mesh.unk_00 = 0;
-    mesh.m_vertices = buffer.vertices;
     mesh.m_triangles = buffer.triangles;
-    mesh.m_vertexCount = m_dropCount * 8;
+    mesh.m_vertices = buffer.vertices;
     mesh.m_triangleCount = m_dropCount * 4;
+    mesh.m_vertexCount = m_dropCount * 8;
 
     m_service->SetRenderState(RENDER_STATE_ALPHATESTENABLE, 1);
     m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 1);

@@ -1,27 +1,23 @@
-# Rain - first pass record
+# Rain - reconstruction record
 
-Status: **IN PROGRESS** (2026-12-16). First pass done: **18/18** catalogued
-module bodies implemented and matched (`Implemented == function_count`);
-`datacmp` **1 variable / 0 issues**; `verexp` empty; all three vtables 100%;
-PE structural audit clean in the module range. Sixteen function rows and all
-three tables are exact, one (`RAIN::Init`) is raw 99.21% / effective 100.00%*;
-the remaining row is a register/scheduling/stack-layout residue with every
-reference operation present (`RAIN::DrawDrops` 34.54).
+Status: **CLOSED** (2026-12-25). All 18 module bodies are implemented and match
+at 100% (`Implemented == function_count`); `datacmp` 1 variable / 0 issues;
+`verexp` empty; all three vtables 100%; PE structural audit clean in the module
+range.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **96.36%**, Progress **96.36%**, Implemented **18 / 18** (`function_count` 18) |
+| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented **18 / 18** (`function_count` 18) |
 | `reccmp-datacmp --all --verbose` | **1 variable, 0 issues** (`?$S1@?1??DrawDrops@RAIN@@QAEXXZ@4EA` at `0x1004a1e8` MATCH) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **3 tables, 100%** (`0x10007098`, `0x100070c4`, `0x100070e8`) |
-| `.text` | ref **0x5382**, accepted/analysis **0x5372** (-0x10) |
-| `.rdata` | ref **0x8ca**, accepted **0x8ca**, analysis **0x8ea** (+0x20 debug directory) |
-| `.data` | ref/accepted/analysis **0x42740** (identical size; module BSS arrays/guard at the reference offsets) |
-| `.reloc` | ref **0x888**, accepted/analysis **0x882** (-0x6) |
-| toolchain | VS6 **SP3** (`0x0b/8447` module objects x2) + RTM `VC98\LIB`, `/ML /GX-`; **default target flags** (`[]`); Rich **COMPILER-MATCH**, all 7 entries and counts identical |
-| analysis parity | `.text` `0x5372` bytes on both sides (`build_debug_vc6.py --target Rain`) |
+| `.text` | ref/accepted/analysis **0x5382** |
+| `.rdata` | ref/accepted **0x8ca**, analysis **0x8ea** (+0x20 debug directory) |
+| `.data` | ref/accepted/analysis **0x42740** |
+| toolchain | VS6 **SP3** (`0x0b/8447` module objects x2) + RTM `VC98\LIB`, `/ML /GX-`; target flags `["/Ow"]`; Rich **COMPILER-MATCH**, all 7 entries and counts identical |
+| analysis parity | `.text` `0x5382` bytes on both sides (`build_debug_vc6.py --target Rain`) |
 | structure audit | module range `0x10001000..0x10001e2f`: no `code`/`unclassified` span and no strong structure-only start; every unexplained span starts at `0x100042d7` or above (CRT). `blindspots`: `gap-unexplained: 1` (0 with non-padding bytes), 0 strong structure-only starts, Ghidra 108 same-start / 0 Ghidra-only, 485 starts, 1 outside-IDA start (0 strong); span classes padding 3315 B / 21, data 62 B / 2, code 27 B / 1, unclassified 36 B / 6, all in CRT |
 
 ## Inventory and catalogue
@@ -36,28 +32,24 @@ static destructor `$E2` at `0x10001b40` (1-byte `ret`, classified `nullsub_1`
 by IDA; it is module code, marked `FUNCTION` by name like FOUNTAIN), and 7
 LIBRARY markers (`??3`, `__fpmath`, `??2`, `_rand`, `__CRT_INIT@12`,
 `__DllMainCRTStartup@12`, `_DllMain@12`). `ref_inventory --check-catalogue`
-reports no missing module body (17 module, 25 markers). The folded Entity/base
+reports no missing module body (17 module, 26 markers). The folded Entity/base
 names are the survivors in our PDB: `??_ERAIN_BASE@@UAEPAXI@Z` (also at the
 Entity/base destructor address), `?ProcessMessage@RAIN_BASE@@UAEKPAUMESSAGE@@@Z`
 for the shared `ret 4` base body; all referenced symbols resolve.
 
 Data markers: the reference's `RAIN_DRAW_BUFFER buffer` lives at `0x100087e0`
 (size `0x41A08`, vertices 0x36B00 + unreferenced 8-byte slot + triangles
-0xAF00) followed by the compiler guard byte at `0x1004a1e8`. The catalogue
-carries both a `GLOBAL` at `0x100087e0` (`RAIN_DRAW_BUFFER buffer`) and a
-`GLOBAL` at `0x1004a1e8` for the PDB-visible guard symbol
-`?$S1@?1??DrawDrops@RAIN@@QAEXXZ@4EA` (written as a comment line so the
-parser preserves the decorated name). VC6 does not emit function-local
-statics as PDB `S_LDATA32`/`S_GDATA32` records (verified with the same
-compiler on a minimal local static: only the guard `$S1` appears), so the
-original-side `buffer` marker has no recomp-side PDB name to pair with and
-`datacmp` would print `Variables: 0` if only `buffer` were marked; adding the
-guard makes the only PDB-visible module DATA symbol match, giving `Variables:
-1` with the `buffer` marker retained at the exact reference address and size.
-`gap[2]` in `RAIN_DRAW_BUFFER` was renamed `unk_36B00[2]` with the
-`+0x36B00 .. +0x36B07` offset comment (it is an unreferenced slot, not a
-synthetic variable; `~RAIN_DRAW_BUFFER` stays inline so `$E2` folds as in the
-reference).
+0xAF00) followed by the compiler guard byte at `0x1004a1e8`. VC6 does not emit
+function-local statics as PDB `S_LDATA32`/`S_GDATA32` records; the only
+PDB-visible module DATA symbol is the guard
+`?$S1@?1??DrawDrops@RAIN@@QAEXXZ@4EA`, which the catalogue marks as `GLOBAL`
+at `0x1004a1e8`. The function-local `buffer` marker is not in the catalogue:
+both sides resolve the two `buffer` address operands (`0x100087e0`) as the same
+encounter-order placeholder, so `datacmp` reports 1 variable / 0 issues and
+`DrawDrops` matches without a synthetic recomp-side symbol. `gap[2]` in
+`RAIN_DRAW_BUFFER` is named `unk_36B00[2]` with the `+0x36B00 .. +0x36B07`
+offset comment (unreferenced slot; `~RAIN_DRAW_BUFFER` stays inline so `$E2`
+folds as in the reference).
 
 | ref address | size | body | catalogue symbol | row |
 |---|---:|---|---|---:|
@@ -74,9 +66,9 @@ reference).
 | 0x10001140 | 8 | `RAIN_BASE::f4`: `mov eax,1; ret 8` | `?f4@RAIN_BASE@@UAEKKK@Z` | 100 |
 | 0x10001150 | 81 | `CreateEntity`: `new RAIN` (`0x60D4`), inlined ctor stores | `?CreateEntity@@YAPAVEntity@@XZ` | 100 |
 | 0x100011b0 | 63 | `RAIN` scalar deleting destructor (handle release via service v03(handle,0)) | `??_GRAIN@@UAEPAXI@Z` (also `??_ERAIN`) | 100 |
-| 0x100011f0 | 395 | `RAIN::Init` (contexts 2/3, view, sea, `spl_rain.tf`/`cloud.tf`, 100 drops, sound `"rain"`) | `?Init@RAIN@@UAEKPAX@Z` | **99.21** (100.00*) |
+| 0x100011f0 | 395 | `RAIN::Init` (contexts 2/3, view, sea, `spl_rain.tf`/`cloud.tf`, 100 drops, sound `"rain"`) | `?Init@RAIN@@UAEKPAX@Z` | 100 |
 | 0x10001380 | 266 | `RAIN::Realize`: draw drops, five render states, splash billboards via v11, restore states | `?Realize@RAIN@@UAEJKJ@Z` | 100 |
-| 0x10001490 | 1701 | `RAIN::DrawDrops`: guard/atexit, build 8 verts + 4 tris per drop into static buffers, submit mesh | `?DrawDrops@RAIN@@QAEXXZ` | **34.54** |
+| 0x10001490 | 1701 | `RAIN::DrawDrops`: guard/atexit, build 8 verts + 4 tris per drop into static buffers, submit mesh | `?DrawDrops@RAIN@@QAEXXZ` | 100 |
 | 0x10001b40 | 1 | `$E2` local static `RAIN_DRAW_BUFFER` destructor | `$E2` (no SYMBOL) | 100 |
 | 0x10001b50 | 728 | `RAIN::Execute`: splash timers, 50 drops, 400 splashes (rand, view, sea height), drop/splash compaction | `?Execute@RAIN@@UAEKK@Z` | 100 |
 | 0x10007098 | - | vtable `RAIN_BASE` (11 slots) | VTABLE | 100 |
@@ -122,8 +114,10 @@ Derived fields:
 `RAIN_VERTEX` is the 40-byte face record: `CVECTOR pos` at `+0x00`, three
 untouched pad words at `+0x0C/+0x10/+0x14`, `u,v` at `+0x18/+0x1C`,
 `color=0x00555555`, `color2=0xFF000000`; `RAIN_TRI` is
-`{v0,v1,v2,texture}`; `RAIN_MESH` is the 5-dword descriptor `{0, verts, tris,
-count*8, count*4}` passed to SERVICE::v13.
+`{v0,v1,v2,texture}`; `RAIN_MESH` is the 28-byte descriptor
+`{0, verts, tris, count*8, count*4, unk_14, unk_18}` passed to SERVICE::v13
+(same 7-dword descriptor shape as FOUNTAIN/LIGHTNING/AlphaBlender; only the
+first five fields are written by Rain, leaving `unk_14`/`unk_18` untouched).
 
 ## Behaviour
 
@@ -133,8 +127,7 @@ count*8, count*4}` passed to SERVICE::v13.
   `v42("sea",0)` returns -1 -> returns -1; `v40` -> `m_sea`; loads
   `"spl_rain.tf"` into +0x15C and `"cloud.tf"` into +0x158 (each must be >=0);
   sets `m_dropCount=100` and copies an uninitialised local `RAIN_DROP origin`
-  into all 100 drops (the reference reads three uninitialised stack slots
-  there; reproduced with the same local type, warning C4700); creates sound
+  into all 100 drops (warning C4700; reference behaviour); creates sound
   `"rain"` via `m_sound->v01("rain", 0, 1)`. Returns 1.
 - **Execute(delta)**: copies view position; `dt=(float)delta*0.001f`; adds
   delta to every splash timer; up to 50 iterations add a drop while count<700
@@ -152,100 +145,52 @@ count*8, count*4}` passed to SERVICE::v13.
   pos.x, pos.y+0.01, pos.z, 0.015f, m_texture15C, 0.0f, 4, 4, frame)` where
   `frame = (timer*15)/400` clamped to 15; restores 0x1B=0, 0x0E=1; returns 1.
 - **DrawDrops**: local static `RAIN_DRAW_BUFFER` with guard + `atexit($E2)`;
-  loads view position; for each drop copies `m_drops[i]` to local
-  `RAIN_DROP drop`, builds each corner by chained vector addition
-  `drop + view + MakeVec3(dx,dy,dz)` (local inline `operator+` returning
-  `MakeVec3(a.x+b.x, ...)`, with `MakeVec3` an inline three-scalar builder
-  stored field-by-field), assigns the 12-byte `CVECTOR` result to
-  `verts[k].pos`, fills u/v/color pair, builds 4 triangles (0,1,2 / 0,2,3 /
-  4,5,6 / 4,6,7, texture `cloud.tf`), copies with inlined `rep movsd`, then
-  submits the 5-dword mesh descriptor with states 0x0F/1, 0x1B/1, 0x13/2,
-  0x14/2, v13, 0x1B/0, 0x0E/1. The loop count is captured in a local `count =
-  m_dropCount` (as in the reference's decrement/jnz loop).
+  copies view position; iterates `dropIndex` over local `dropCount`; copies
+  `m_drops[dropIndex]` into a local `RAIN_DROP drop`; for each of 8 vertices
+  builds position by `viewPos + drop + CVECTOR(dx,dy,dz)` (the inline
+  `CVECTOR + RAIN_DROP` operator returns a `CVECTOR` temporary assigned to the
+  vertex `.pos` sub-object) and fills color/color2/u/v; builds 4 triangle
+  records whose vertex indices are `(dropIndex * 8) + offset` (compiler
+  strength-reduces the index IV to `eax=2`, incremented by 8 per iteration, and
+  hoists the `m_dropTexture` load into `ebp`); copies the 8 vertices and 4
+  triangles into the module-local draw buffer with `rep movsd` and submits the
+  28-byte mesh descriptor with render states 0x0F/1, 0x1B/1, 0x13/2, 0x14/2,
+  DrawMesh, 0x1B/0, 0x0E/1.
 - **Destructor**: sets RAIN vtable, if `m_handle != -1` calls `m_sound->v03(handle,0)`,
   sets Entity vtable, deletes when flag bit 0 is set.
 
-## Residues (all statements/calls/branches present)
+## Residues
 
-1. **`RAIN::Init` raw 99.21 / effective 100.00*.** Only the scheduling of the
-   `m_flags = 0x51` store differs: reference emits `mov [esi+0x0C],0x51`
-   between `push 2` and the `v50` call; ours emits it immediately before
-   `mov edi,[ecx]`. Same instruction count (126), same frame, all calls/checks
-   exact; only relative branch displacements follow the moved store.
-2. **`RAIN::DrawDrops` 34.54 (raw), 318 instructions vs 319.** Found the
-   reference's source form: a local `RAIN_DROP drop = m_drops[i]` copy
-   (12-byte stack copy, 3 `mov`s) and per-corner chained vector expressions
-   `drop + view + MakeVec3(dx,dy,dz)` through inline non-mutating
-   `operator+` returning a `CVECTOR` temporary, assigned as the full
-   `verts[k].pos` sub-object (12-byte struct copy). This reproduces the
-   reference instruction multiset: **fld 26 = 26, fstp 26 = 26, fst 2 = 2,
-   fadd 11 = 11, fsub 8 = 8, rep movsd 2 = 2, dec 1 = 1, call 8 = 8,
-   push/pop/test/or/shl/jle/ret identical**. Remaining differences are
-   register/spill tie-breaks only: ref adds `esi += 0x160` (`add` 8 vs ours
-   7) while ours uses `lea edx,[ebx+0x160]` (`lea` 12 vs 11); ref saves
-   `this` in `esi` into `[esp+0x4c]` and reloads it after the loop (`mov`
-   185 vs 184), ours keeps `this` in `ebx`; ref frame is `0x290` vs ours
-   `0x284` (12 bytes: the `this` spill plus a differently placed 8-byte gap
-   around the 20-byte `mesh` descriptor between `verts` and `tris`). Every
-   reference statement, call, FP operation, copy and branch has an analog;
-   no statement/handler/body is missing. Many source shapes were tried and
-   rejected (all kept the statements but gave different temporary
-   materialisation): direct scalar `wx/wy/wz` expressions (217 instr, 11
-   fld, CSE collapses all repeated offsets); local `CVECTOR`/`CVECTOR`
-   union+constructors+operator+ with a shared base (CSE fadd 6 / fsub 3);
-   eight named `CVECTOR` locals with constructor or reference variants;
-   `RAIN_VERTEX` fieldwise assignments (`verts[k].x/y/z` instead of `.pos`,
-   only 159 movs — compiler scalar-replaces the result triangle); local
-   `CVECTOR[8]`/`RAIN_VERTEX[8]` arrays; `.pos` assignment with member
-   constructors (external COMDAT sections in `b_rain.obj` change `/OPT:ICF`
-   survivor order and break the three folded Entity stub rows/vtables, so
-   constructors stay out of the shared header and `makeVec`/`operator+` are
-   static inline helpers); non-mutating vs mutating `operator+`; by-value vs
-   const-ref parameters (const-ref needed to keep the 26 fld / 2 fst / 11
-   fadd / 8 fsub schedule; by-value doubles the FP count); local drop copy vs
-   direct `m_drops[i]` (drop copy is required: without it 3 fewer movs and a
-   16-byte smaller frame); `count` loop local vs reloading `m_dropCount`
-   (local `count` gives the reference `dec/jne` loop; reloading gives
-   `inc/cmp/jl` and 2 fewer instructions); mesh declaration before/after
-   loop and verts/tris declaration order (no code change). The remaining
-   stack-frame/`this`-spill tie is not reachable through a further clean
-   source change without dummy locals; the reference materialises the same
-   temporary objects and schedule with a different register assignment.
-3. **`RAIN::Execute` resolved at 100.** The reference source shape is
-   `CVECTOR offset; randomValue = rand/32767; offset.x = randomValue*8-4;
-   randomValue = rand/32767; offset.z = randomValue*8-4;` followed by a local
-   `CVECTOR pos` (`pos.x = viewPos.x + offset.x; pos.y = viewPos.y + 2.0f;
-   pos.z = viewPos.z + offset.z;`) copied into `m_splashes[m_splashCount].pos`.
-   `offset` plus `drop`/`pos` (joined over disjoint lifetimes), `viewPos` and
-   the unsigned-to-float qword temp give the reference 0x2C frame and slot
-   order; `deltaSeconds` must be declared before `viewPos` and `randomValue`
-   kept as a named local so the two `fmul 3.05185e-05`/`fmul 8.0` pairs are
-   not constant-folded.
+None. All 18 function rows match at 100%; DrawDrops and RAIN::Init are byte/
+instruction exact (`Accuracy 100.00%`, `Progress 100.00%`).
 
 ## Gotchas / review notes
 
-- The reference's `Init` copies three uninitialised stack dwords into the 100
-  initial drops; we reproduce that exactly with a local `RAIN_DROP origin`
-  (warning C4700). This is reference behaviour, not a dummy variable.
+- **Target flag `/Ow`** (`tools/recon/targets.json`, Rain row) is required for
+  the reference register allocation of DrawDrops: `this` stays in ESI with a
+  spill to `_this$`, `m_dropTexture` is hoisted to EBP before the loop, and the
+  inline loop-invariant texture stores/slot layout match the reference.
+- `RAIN_MESH` carries the two trailing dwords `unk_14`/`unk_18` (28 bytes total)
+  even though Rain leaves them uninitialised; the extra 8 bytes are required for
+  the reference stack-frame size (`0x290`) and mesh/triangle local offsets.
+- DrawDrops's source shape is sensitive to scheduler order: vertices assign
+  `color`, compute `viewPos + drop + CVECTOR(...)`, assign `pos`, then
+  `color2`, `u`, `v`; triangle fields assign `texture` before the three vertex
+  indices; triangle indices use `dropIndex * 8` directly (no local
+  `vertexBase`); mesh fields assign `m_triangles` before `m_vertices` and
+  `m_triangleCount` before `m_vertexCount`. This reproduces the reference
+  319 instructions exactly under `/Ow`.
+- `RAIN::Init` copies three uninitialised stack dwords into the 100 initial
+  drops with a local `RAIN_DROP origin` (warning C4700); reference behaviour,
+  not a dummy variable.
 - `RAIN::Init` bug: context 3 lookup is followed by a second null check on
   `m_service` (not `m_sound`); reproduced verbatim.
-- `RAIN_VERTEX` is modelled as `CVECTOR pos` + pads/uv/color; the
-  reference's per-corner 12-byte struct copy (`verts[k].pos = p`) is what
-  produces the 3 field copies into the vertex array, while pads
+- `RAIN_VERTEX` is modelled as `CVECTOR pos` + pads/uv/color; pads
   (+0x0C..+0x14) are never written by either side.
 - VC6 PDB limitation: function-local statics (including `buffer`) are not
-  emitted as DATA symbols. The annotation carries `GLOBAL` for `buffer` at
-  `0x100087e0` and for the PDB-visible guard `?$S1@?1??DrawDrops@RAIN@@QAEXXZ@4EA`
-  at `0x1004a1e8`; `datacmp` matches the guard, 1 variable / 0 issues.
-- The vector migration uses the original common `CVECTOR` in
-  `RAIN_SPLASH`, `RAIN_VERTEX` and `RAIN_VIEW`, removes the local
-  `MakeVec3` and duplicate `CVECTOR+CVECTOR` operator, and keeps the
-  `RAIN_DROP+CVECTOR` helper. The folded Entity stub symbols were updated to
-  the fresh PDB survivors; the function-local draw buffer still matches via
-  the guard symbol (`datacmp` 1 variable / 0 issues).
-- Target flags: default `[]` is best; `/Op` breaks `RAIN_BASE::SetValue`
-  (FIld/FSTP order) and was reverted. `/Ow`, `/Od/Og/.../Ob2` produced the
-  same code for this source.
+  emitted as DATA symbols; the catalogue marks the PDB-visible guard
+  `?$S1@?1??DrawDrops@RAIN@@QAEXXZ@4EA` at `0x1004a1e8`, while the `buffer`
+  address operands match as encounter-order placeholders on both sides.
 - The source files are `sd1_source/Rain/RAIN.h`, `a_base.cpp`, `b_rain.cpp`;
-  `tools/recon/targets.json` needs no Rain `cflags` change (Rich already
-  `COMPILER-MATCH` on the default build).
+  `targets.json` carries `"cflags": ["/Ow"]` for Rain. Rich remains
+  `COMPILER-MATCH`; `/Oa`/`/Os`/`/Oy-` or `/Op` do not reproduce the reference.

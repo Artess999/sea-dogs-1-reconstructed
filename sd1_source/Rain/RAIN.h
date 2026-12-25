@@ -56,6 +56,8 @@ struct RAIN_MESH
     RAIN_TRI *m_triangles;    // +0x08
     int m_vertexCount;        // +0x0C
     int m_triangleCount;      // +0x10
+    dword unk_14;             // +0x14
+    dword unk_18;             // +0x18
 };
 
 // The "sea" interface reached through VAPI v40(v42("sea", 0)): slot 0x2C

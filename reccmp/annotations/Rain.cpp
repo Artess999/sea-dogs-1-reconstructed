@@ -60,8 +60,6 @@
 // LIBRARY: Rain 0x10002f44 SYMBOL
 // _DllMain@12
 
-// GLOBAL: Rain 0x100087e0
-RAIN_DRAW_BUFFER buffer;
 // GLOBAL: Rain 0x1004a1e8
 // ?$S1@?1??DrawDrops@RAIN@@QAEXXZ@4EA
 
