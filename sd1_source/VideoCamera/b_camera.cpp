@@ -546,6 +546,7 @@ dword VideoCamera::Execute(dword delta)
             float lookUnitX = lookDx / lookDistance;
             float lookUnitY = lookDy / lookDistance;
             float lookUnitZ = lookDz / lookDistance;
+            __asm { fninit }
             m_values.pitch = (float)acos(lookUnitZ * unitZ + lookUnitY * unitY + lookUnitX * unitX);
         }
     }
