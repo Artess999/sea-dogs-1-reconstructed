@@ -2258,3 +2258,46 @@ Re-measured after a full rebuild: `.text 0x1931a bytes on both sides`; reccmp
 **92.17%**, Progress **90.32%**, Implemented **97.99% (195 / 199)**;
 `datacmp` 737 variables / 0 issues; `verexp` empty; annotations lint clean.
 `method_queue.py refresh` drops the row from the queue.
+
+## CMainMap::GetShipType(BOOL, long, long) functional identity and register residue (2026-12-25)
+
+REA IDA disassembly `0x10004E60` (281 bytes, body `0x10004E60..0x10004F78`
+with the two catch funclets at `0x10004F2C`/`0x10004F60`) confirms the complete
+body: seed `shipClass` with `max_class + rand() % (min_class - max_class + 1)`,
+loop while `shipIndex < 0` calling the two-argument overload with
+`(merchant, shipClass)`, stop at 64 attempts (`attempts >= 64` break), then scan
+`g_worldData.m_ships[0..m_shipCount)` for the found class and return its index
+or `shipIndex`. The reference catch handlers log unconditionally and rethrow;
+the previous source wrapped both `AppendTrace` calls in `if (g_log)` guards
+that the reference does not have. The same unconditional catch shape was
+applied to the sibling `GetShipType(BOOL, long)` body at `0x10004F80`, whose
+catch at `0x10005079` also has no null guard; its main body remains 100.00%.
+
+Reproducing the reference instruction stream required the `while`/`break` +
+post-loop `if (shipIndex < 0)` source shape (instead of returning `result`
+inside the loop), declaring `attempts = 0` and `shipIndex = -1` before the
+`rand()` seed, and naming the locals for the `/Od` C1XX name-hash buckets:
+`attempts` (4) at `-0x14`, `shipClass` (7) at `-0x18`, `shipIndex` (11) at
+`-0x1c`, inner loop `i` (9) at `-0x20`. All instructions, control flow and
+stack slots then match the reference; the only residual diff is C2
+register-colouring swapping the two parameter homes (`min_class` is `edi` and
+`max_class` is `ebx` in the reference, `ebx`/`edi` in our build, with
+`shipClass` in `esi` on both sides). reccmp scores the row **88.31% matching**
+(0.883117) and **effective true** (register-only difference). Probes with
+operand/condition order, expression grouping, declaration order, local types
+and names, overload definition order, and parameter names all kept the same
+clean-source colouring, matching the `score_live_ranges.c` /
+`insert_live_range_by_priority.c` priority-tie behaviour documented for other
+MAP residues.
+
+Naming recheck: the decorated symbol `?GetShipType@CMainMap@@QAEJHJJ@Z` confirms
+`long __thiscall CMainMap::GetShipType(int, long, long)` (`BOOL` as `int`), and
+the reference trace string `g_logGetShipTypeByClassRange` reads
+`"long CMainMap::GetShipType(BOOL merchant, long min_class, long max_class)"`;
+the canonical parameter names and signature are retained.
+
+Measured after a full rebuild: `.text 0x1921a bytes on both sides`; reccmp
+`--nolib` on the row **88.31% matching / effective true**, overall Accuracy
+**93.93%**, Progress **92.04%**, Implemented **97.99% (195 / 199)**; `datacmp`
+738 variables / 0 issues. `method_queue.py refresh` drops the row from the
+queue.

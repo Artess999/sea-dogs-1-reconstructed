@@ -438,17 +438,13 @@ long CMainMap::GetShipType(BOOL merchant, long class_code)
     }
     catch (int e)
     {
-        if (g_log)
-        {
-            g_log->AppendTrace((void *)e);
-            g_log->AppendTrace(g_logGetShipTypeByClass);
-        }
+        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace(g_logGetShipTypeByClass);
         throw 0;
     }
     catch (...)
     {
-        if (g_log)
-            g_log->AppendTrace(g_logGetShipTypeByClass);
+        g_log->AppendTrace(g_logGetShipTypeByClass);
         throw;
     }
 }
@@ -457,47 +453,44 @@ long CMainMap::GetShipType(BOOL merchant, long min_class, long max_class)
 {
     try
     {
-        long cur = max_class + rand() % (min_class - max_class + 1);
-        long result = -1;
-        int tries = 0;
-        while (result < 0)
+        int attempts = 0;
+        long shipIndex = -1;
+        long shipClass = max_class + rand() % (min_class - max_class + 1);
+        while (shipIndex < 0)
         {
-            if (tries >= 64)
+            if (attempts >= 64)
+                break;
+            shipIndex = GetShipType(merchant, shipClass);
+            ++shipClass;
+            if (shipClass > min_class)
             {
-                for (int i = 0; i < g_worldData.m_shipCount; ++i)
-                {
-                    if (g_worldData.m_ships[i].shipClass == cur)
-                        return i;
-                }
-                return result;
-            }
-            result = GetShipType(merchant, cur);
-            ++cur;
-            if (cur > min_class)
-            {
-                cur = max_class;
-                ++tries;
+                shipClass = max_class;
+                ++attempts;
                 continue;
             }
-            if (cur < max_class)
-                cur = min_class;
-            ++tries;
+            if (shipClass < max_class)
+                shipClass = min_class;
+            ++attempts;
         }
-        return result;
+        if (shipIndex < 0)
+        {
+            for (int i = 0; i < g_worldData.m_shipCount; ++i)
+            {
+                if (g_worldData.m_ships[i].shipClass == shipClass)
+                    return i;
+            }
+        }
+        return shipIndex;
     }
     catch (int e)
     {
-        if (g_log)
-        {
-            g_log->AppendTrace((void *)e);
-            g_log->AppendTrace(g_logGetShipTypeByClassRange);
-        }
+        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace(g_logGetShipTypeByClassRange);
         throw 0;
     }
     catch (...)
     {
-        if (g_log)
-            g_log->AppendTrace(g_logGetShipTypeByClassRange);
+        g_log->AppendTrace(g_logGetShipTypeByClassRange);
         throw;
     }
 }
