@@ -173,7 +173,11 @@ int __fastcall ParseTextFormatSlot(const char *app, const char *key, int surface
         rest = CopyToken(found, fontName, g_strComma_7);
         sscanf(rest, g_strFormatInt2, &fontSize, &scaleFlag);
         if (!scaleFlag && g_uiScaleX != g_zeroFloat)
-            fontSize = (int)((double)fontSize / (g_uiScaleX + g_fontSizeAdjust));
+        {
+            float denom = g_uiScaleX;
+            denom += g_fontSizeAdjust;
+            fontSize = (int)((double)fontSize / denom);
+        }
     }
 
     found = FindLayoutToken(layout, g_strFile);
