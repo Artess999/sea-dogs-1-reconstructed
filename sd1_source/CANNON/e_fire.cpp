@@ -43,104 +43,108 @@ void CANNON::FireSingleCannon(long idx)
     {
         if (idx < 0 || idx >= 128)
             return;
-        CANNON_GUN *gun = &m_guns[idx];
-        if (!gun->m_active)
+        if (!m_guns[idx].m_active)
             return;
 
+        CVECTOR muzzlePoint = m_guns[idx].m_localPosition;
         CVECTOR shotPosition;
-        shotPosition.x = gun->m_localPosition.z * m_matrix[8] + gun->m_localPosition.y * m_matrix[4]
-                         + gun->m_localPosition.x * m_matrix[0] + m_matrix[12];
-        shotPosition.y = gun->m_localPosition.z * m_matrix[9] + gun->m_localPosition.y * m_matrix[5]
-                         + gun->m_localPosition.x * m_matrix[1] + m_matrix[13];
-        shotPosition.z = gun->m_localPosition.z * m_matrix[10] + gun->m_localPosition.y * m_matrix[6]
-                         + gun->m_localPosition.x * m_matrix[2] + m_matrix[14];
+        shotPosition.x =
+            muzzlePoint.x * m_matrix[0] + muzzlePoint.y * m_matrix[4] + muzzlePoint.z * m_matrix[8] + m_matrix[12];
+        shotPosition.y =
+            muzzlePoint.x * m_matrix[1] + muzzlePoint.y * m_matrix[5] + muzzlePoint.z * m_matrix[9] + m_matrix[13];
+        shotPosition.z =
+            muzzlePoint.x * m_matrix[2] + muzzlePoint.y * m_matrix[6] + muzzlePoint.z * m_matrix[10] + m_matrix[14];
 
-        float firePitch = gun->m_localRotation.x + m_axes[0];
-        float shotYaw = gun->m_localRotation.y + m_axes[1];
+        CVECTOR axesRotation;
+        axesRotation.x = m_axes[0] + m_guns[idx].m_localRotation.x;
+        axesRotation.y = m_guns[idx].m_localRotation.y + m_axes[1];
+        axesRotation.z = m_axes[2] + m_guns[idx].m_localRotation.z;
 
-        int bort = gun->m_bort;
-        CANNON_BORT *bortPtr = &m_borts[bort];
-        CVECTOR aim = bortPtr->aim;
-        float shotRange = m_fireRangeMod * bortPtr->m_fireRange;
-        float distanceSpan = (float)sqrt((shotPosition.z - aim.z) * (shotPosition.z - aim.z)
-                                         + (shotPosition.x - aim.x) * (shotPosition.x - aim.x));
-        if (distanceSpan <= 0.0f)
+        CVECTOR gunAim = m_borts[m_guns[idx].m_bort].aim;
+        float maximumRange = m_fireRangeMod * m_borts[m_guns[idx].m_bort].m_fireRange;
+        float rangeVariance = 0.05f;
+        float barrelDistance = (float)sqrt((shotPosition.z - gunAim.z) * (shotPosition.z - gunAim.z)
+                                           + (shotPosition.x - gunAim.x) * (shotPosition.x - gunAim.x));
+        if (barrelDistance <= 0.0f)
             return;
 
-        float pitch;
-        if (m_manualAim)
+        float fireArc;
+        if (!m_manualAim)
         {
-            pitch = bortPtr->m_pitch;
-            if (!CheckAngleX(bort, pitch))
+            float targetHeight = m_borts[m_guns[idx].m_bort].aim.y;
+            float aimSlope = (targetHeight - shotPosition.y) / barrelDistance;
+            float trajectoryCoef = barrelDistance * 4.9050002f / (maximumRange * maximumRange);
+            fireArc = 1.0f - (trajectoryCoef + aimSlope) * trajectoryCoef * 4.0f;
+            if (fireArc < 0.0f)
                 return;
-            pitch = -pitch;
+            fireArc = (float)atan((1.0f - (float)sqrt(fireArc)) / (trajectoryCoef + trajectoryCoef));
         }
         else
         {
-            float slope = (aim.y - shotPosition.y) / distanceSpan;
-            float trajectoryTerm = distanceSpan * 4.9050002f / (shotRange * shotRange);
-            float underRoot = 1.0f - (trajectoryTerm + slope) * trajectoryTerm * 4.0f;
-            if (underRoot < 0.0f)
+            fireArc = m_borts[m_guns[idx].m_bort].m_pitch;
+            if (!CheckAngleX(m_guns[idx].m_bort, m_borts[m_guns[idx].m_bort].m_pitch))
                 return;
-            pitch = (float)atan2((1.0f - (float)sqrt(underRoot)) / (trajectoryTerm + trajectoryTerm), 1.0);
+            fireArc = -fireArc;
         }
 
-        float spread = bortPtr->m_yaw;
-        float factor = m_accuracyFactor * 0.62f - 0.44f;
+        float spreadYaw = m_borts[m_guns[idx].m_bort].m_yaw;
+        float spreadMultiplier = m_accuracyFactor * 0.62f - 0.44f;
         float falloffMultiplier;
-        if (distanceSpan <= 0.8f)
+        if (barrelDistance <= 0.8f)
         {
-            falloffMultiplier = distanceSpan * 0.12500003f + 1.0f;
+            falloffMultiplier = barrelDistance * 0.12500003f + 1.0f;
         }
         else
         {
-            falloffMultiplier = 1.0f - (distanceSpan - 0.8f) * 0.099009901f;
+            falloffMultiplier = 1.0f - (barrelDistance - 0.8f) * 0.099009901f;
             if (falloffMultiplier < 0.0f)
                 falloffMultiplier = 0.0f;
         }
-        factor *= falloffMultiplier;
-        switch (bort)
+        spreadMultiplier *= falloffMultiplier;
+        switch (m_guns[idx].m_bort)
         {
             case 1:
-                spread -= factor * gun->m_localPosition.z;
+                spreadYaw -= spreadMultiplier * m_guns[idx].m_localPosition.z;
                 break;
             case 2:
-                spread += factor * gun->m_localPosition.x;
+                spreadYaw += spreadMultiplier * m_guns[idx].m_localPosition.x;
                 break;
             case 3:
-                spread += factor * gun->m_localPosition.z;
+                spreadYaw += spreadMultiplier * m_guns[idx].m_localPosition.z;
                 break;
         }
 
-        float scatter = (1.1f - m_accuracyFactor) * bortPtr->m_dispersion;
-        float shotPitchAngle = (float)(rand() + rand() - 0x8000) * 1.5258789e-5f * scatter + pitch;
-        float shotHeading = (float)(rand() + rand() - 0x8000) * 1.5258789e-5f * scatter + spread;
+        float projectilePitch = ((float)(rand() + rand() - 0x8000) * 1.5258789e-5f)
+                                    * m_borts[m_guns[idx].m_bort].m_dispersion * (1.1f - m_accuracyFactor)
+                                + fireArc;
+        float shellHeading = ((float)(rand() + rand() - 0x8000) * 1.5258789e-5f)
+                                 * m_borts[m_guns[idx].m_bort].m_dispersion * (1.1f - m_accuracyFactor)
+                             + spreadYaw;
+        float localRoll = 0.0f;
 
-        int ballisticId = (int)m_api->CreateEntityDefault(g_strBallistic, 33, 0);
-        float launchRange = ((float)(rand() + rand() - 0x8000) * 1.5258789e-5f * 0.05f + 1.0f) * shotRange;
-        m_api->Send_Message(14, ballisticId, m_id, g_strFormatLFffFfFf, unk_34, shotPosition.x, shotPosition.y,
-                            shotPosition.z, shotPitchAngle, shotHeading, launchRange, bortPtr->m_damage);
+        int cannonBall = (int)m_api->CreateEntityDefault(g_strBallistic, 33, 0);
+        maximumRange *= ((float)(rand() + rand() - 0x8000) * 1.5258789e-5f) * rangeVariance + 1.0f;
+        m_api->Send_Message(14, cannonBall, m_id, g_strFormatLFffFfFf, unk_34, shotPosition.x, shotPosition.y,
+                            shotPosition.z, projectilePitch, shellHeading, maximumRange,
+                            m_borts[m_guns[idx].m_bort].m_damage);
 
-        int cloudId = (int)m_api->CreateEntityDefault(g_strCanclouds, 40, 0);
-        m_api->Send_Message(14, cloudId, 0, g_strFormatFfffff, shotPosition.x, shotPosition.y, shotPosition.z,
-                            firePitch, shotHeading, 0.0);
+        int smokeId = (int)m_api->CreateEntityDefault(g_strCanclouds, 40, 0);
+        m_api->Send_Message(14, smokeId, 0, g_strFormatFfffff, shotPosition.x, shotPosition.y, shotPosition.z,
+                            axesRotation.x, shellHeading, localRoll);
 
-        float cosTilt = (float)cos(firePitch);
-        float sineElevation = (float)sin(firePitch);
-        float horizontalCosine = (float)cos(shotYaw);
-        float sineAim = (float)sin(shotYaw);
-        AddLight(shotPosition.x, shotPosition.y, shotPosition.z, cosTilt * sineAim, sineElevation,
-                 cosTilt * horizontalCosine, gun->m_localRotation.y);
+        AddLight(shotPosition.x, shotPosition.y, shotPosition.z, (float)(sinf(axesRotation.y) * cosf(axesRotation.x)),
+                 (float)sinf(axesRotation.x), (float)(cosf(axesRotation.y) * cosf(axesRotation.x)),
+                 m_guns[idx].m_localRotation.y);
 
         m_soundService->PlaySoundByName(g_strSfire, (dword)&shotPosition, 0);
         if (m_manualAim)
             m_api->Send_Message(0x666, m_ship->m_entityId, m_id, g_strFormatFf, 0.3f, 0.02f);
 
-        gun->m_active = 0;
-        CANNON_BORT *gunportData = &m_borts[gun->m_bort];
-        gunportData->m_reloadTimer =
-            (int)(((float)gunportData->m_reloadTime - m_reloadReduction) / (float)gunportData->m_gunCount
-                  + (float)gunportData->m_reloadTimer);
+        m_guns[idx].m_active = 0;
+        m_borts[m_guns[idx].m_bort].m_reloadTimer =
+            (int)(((float)m_borts[m_guns[idx].m_bort].m_reloadTime - m_reloadReduction)
+                      / (float)m_borts[m_guns[idx].m_bort].m_gunCount
+                  + (float)m_borts[m_guns[idx].m_bort].m_reloadTimer);
     }
     catch (int exceptionCode)
     {
