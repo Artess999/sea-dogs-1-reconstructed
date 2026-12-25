@@ -839,24 +839,25 @@ int CSStuff::CalculateVirtualMoney()
 {
     m_crewValue = 0;
     GAME_SHIP *ship = &g_data->m_ships[g_partyShipIndex];
-    if (m_crewMode == 8)
+    switch (m_crewMode)
     {
-        int currentCrew = *g_playerCrewPtr;
-        if (m_crewAmount + currentCrew > ship->m_maxcrew)
-            m_crewAmount = ship->m_maxcrew - currentCrew;
-        if (m_crewAmount < 0)
-            m_crewAmount = 0;
-        if (m_crewAmount > 0)
-            m_crewValue = 5 * m_crewAmount;
-    }
-    else if (m_crewMode == 9)
-    {
-        int currentCrew = *g_playerCrewPtr;
-        if (currentCrew - m_crewAmount < 0)
+        case 8:
         {
-            int oldValue = m_crewValue;
-            m_crewAmount = currentCrew;
-            return *g_playerGoldPtr - oldValue;
+            int currentCrew = *g_playerCrewPtr;
+            if (currentCrew + m_crewAmount > ship->m_maxcrew)
+                m_crewAmount = ship->m_maxcrew - currentCrew;
+            if (m_crewAmount < 0)
+                m_crewAmount = 0;
+            if (m_crewAmount > 0)
+                m_crewValue = 5 * m_crewAmount;
+            break;
+        }
+        case 9:
+        {
+            int currentCrew = *g_playerCrewPtr;
+            if (currentCrew - m_crewAmount < 0)
+                m_crewAmount = currentCrew;
+            break;
         }
     }
     return *g_playerGoldPtr - m_crewValue;

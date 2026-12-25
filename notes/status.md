@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (2026-12-25; reccmp closure not reached yet). All
 **229/229** reccmp function rows are implemented/matched at row level
-(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **94.96%**;
+(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **95.13%**;
 `datacmp` **1078 variables / 0 issues**;
 empty `verexp`; all **12 vtables 100%**; annotations lint clean and the PE
 missed-method audit clean (`gap-unexplained: 0`, `0 strong` outside-IDA).
@@ -17,7 +17,7 @@ present).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **94.96%**, Progress **94.96%**, Implemented **100.00% (229 / 229)** |
+| `reccmp --nolib` | Accuracy **95.13%**, Progress **95.13%**, Implemented **100.00% (229 / 229)** |
 | rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 207 rows raw 100%, 34 rows below 100% |
 | `reccmp-datacmp --all --verbose` | **1078 variables, 0 issues** (`_holdrand` from `rand.obj` is not a PDB public) |
 | `reccmp-verexp` | empty (exit 0) |
@@ -1323,3 +1323,29 @@ import or resource is missing.
   `m_skillDrawStart`-before-`row` spill order and the rowrect bottom schedule
   (`mov ecx,[step]; add ecx,edi`). All branches, calls, fields and both SEH
   catch handlers match the reference body.
+
+- **CSStuff::CalculateVirtualMoney (0x1000E320) source-shape fix and REA
+  recheck (2026-12-25):** row is now `89.32%` (up from 51.49%; STATUS
+  Accuracy/Progress 94.96 -> 95.13, Implemented 229 / 229, `.text` parity
+  `0x1b2ba`, `datacmp` 1078 variables / 0 issues, `verexp` empty, 12 vtables
+  100%). REA IDA/Ghidra asm confirms the 187-byte body: `m_crewValue = 0`,
+  ship lookup from `g_data->m_ships[g_partyShipIndex]`, and `switch
+  (m_crewMode)` with the reference `sub eax,8 / je` (case 8), `dec eax / jnz`
+  (case 9) dispatch; case 9 only clamps `m_crewAmount = currentCrew` when
+  `currentCrew - m_crewAmount < 0` and falls through to the shared final
+  `*g_playerGoldPtr - m_crewValue` return; case 8 clamps the requested crew to
+  `ship->m_maxcrew - currentCrew`, then `0`, then sets `m_crewValue = 5 *
+  m_crewAmount` when positive. Source shape: a `switch` with block-scoped
+  `currentCrew` in each case and the shared return (no early-return copy, no
+  `newCrew`/`oldValue` locals) reproduces the reference case 9 epilogue and
+  final register allocation; the canonical
+  `g_strLogCSStuffCalculateVirtualMoney` string (`"CSStuff::CalculateVirtualMoney()"`)
+  anchors the name. Remaining residue is a compiler scheduling/register
+  tie-break only: the reference materializes `m_crewAmount` into EBX before
+  dereferencing `g_playerCrewPtr` (`push ebx; mov ebx,[ecx+0x12150];
+  mov edx,[eax]; mov eax,[esi+0x48]; mov esi,edx; add esi,ebx; pop ebx`) while
+  our equivalent emits `mov esi,[ecx+0x12150]; add esi,edx` (4-byte shorter,
+  shifting only the `jne`/`jns`/`jle` displacements); all other instructions
+  match and compiler probes with operand order, local/declaration variants
+  and flag combinations consistently coalesce the sum into ESI. No missing
+  branch or handler.
