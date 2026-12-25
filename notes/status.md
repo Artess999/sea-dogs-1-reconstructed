@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (2026-12-25; reccmp closure not reached yet). All
 **229/229** reccmp function rows are implemented/matched at row level
-(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **96.82%**;
+(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **97.06%**;
 `datacmp` **1078 variables / 0 issues**;
 empty `verexp`; all **12 vtables 100%**; annotations lint clean and the PE
 missed-method audit clean (`gap-unexplained: 0`, `0 strong` outside-IDA).
@@ -17,8 +17,8 @@ present).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **96.82%**, Progress **96.82%**, Implemented **100.00% (229 / 229)** |
-| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 212 rows raw 100%, 29 rows below 100% |
+| `reccmp --nolib` | Accuracy **97.06%**, Progress **97.06%**, Implemented **100.00% (229 / 229)** |
+| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 213 rows raw 100%, 28 rows below 100% |
 | `reccmp-datacmp --all --verbose` | **1078 variables, 0 issues** (`_holdrand` from `rand.obj` is not a PDB public) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **12 tables, 100%**: `Entity` `0x1001d120`, `STATUS_IDF` `0x1001d144`, `CLogBook` `0x1001d2f8`, `STATUS` `0x1001d45c`, `CSChest` `0x1001d798`, `CSGoods` `0x1001da3c`, `CSShip` `0x1001dc34`, `CSStuff` `0x1001dec0`, `CControl` `0x1001dee8`, `CButton` `0x1001df08`, `CEdit` `0x1001df28`, `CScroll` `0x1001df48` |
@@ -1486,3 +1486,18 @@ import or resource is missing.
   `FindIsland` and the post-loop zero lives in EBX instead of ECX), and
   `g_fontScale = 0.0f` stores an immediate instead of the live zero register.
   All statements, branches, calls, fields and EH handlers are present.
+
+- **FindMarker (0x1000FEF0) exact and REA/naming recheck (2026-12-25):**
+  row is now `100%` (up from 46.51%; STATUS Accuracy/Progress 96.82 ->
+  **97.06%**, Implemented 229 / 229, 213 rows raw 100% / 28 below 100%,
+  `.text` parity `0x1b2fa`, `datacmp` 1078 variables / 0 issues, `verexp`
+  empty, 12 vtables 100%). REA IDA/Ghidra asm confirms the 177-byte body,
+  identical to the sibling module `FindMarker` bodies: the two null guards,
+  the explicit `strlen(text)` zero test followed by the cached `strlen(text)`/
+  `strlen(marker)`, the marker match loop restoring the marker pointer on
+  mismatch, the space-skip at the found position, and the two shared exits
+  (return pointer or zero). The source uses the sibling module shape with the
+  dead `scanLength == 0` tail test reproduced via `goto fail`/`goto found`
+  labels, matching every instruction and stack slot. No reference string names
+  the helper or its parameters; `text` and `marker` remain semantic names for
+  the searched string and marker substring, and the call sites are unchanged.

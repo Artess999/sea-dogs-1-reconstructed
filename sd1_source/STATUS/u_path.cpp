@@ -6,42 +6,53 @@
 // 0x1000FEF0
 const char *__fastcall FindMarker(const char *text, const char *marker)
 {
-    if (!text || !marker)
-        return 0;
-    const char *savedMarker = marker;
-    int len = (int)strlen(text);
-    if (!len)
-        return 0;
-    int mlen = (int)strlen(marker);
     const char *cursor = text;
-    for (int pos = 0; pos < len; ++pos)
+    const char *markerStart;
+    int textLength;
+    int markerLength;
+    int scanPos;
+    int scanLength;
+    if (!text || !marker)
+        goto fail;
+    markerStart = marker;
+    if (!strlen(text))
+        goto fail;
+    textLength = (int)strlen(text);
+    markerLength = (int)strlen(marker);
+    scanPos = 0;
+    if (textLength > 0)
     {
-        const char *start = cursor;
-        if (*cursor == *marker)
+        scanLength = textLength;
+        do
         {
-            int j = 0;
-            if (mlen <= 0)
+            const char *matchStart = cursor;
+            if (*cursor == *marker)
             {
-                while (*cursor == ' ')
-                    ++cursor;
-                return cursor;
-            }
-            while (1)
-            {
-                if (*cursor++ != *marker++)
-                    break;
-                if (++j >= mlen)
+                int matchedLength = 0;
+                if (markerLength <= 0)
+                    goto found;
+                while (1)
                 {
-                    while (*cursor == ' ')
-                        ++cursor;
-                    return cursor;
+                    if (*cursor++ != *marker++)
+                        break;
+                    if (++matchedLength >= markerLength)
+                        goto found;
                 }
+                marker = markerStart;
+                cursor = matchStart;
             }
-            marker = savedMarker;
-            cursor = start;
-        }
-        ++cursor;
+            ++cursor;
+            ++scanPos;
+        } while (scanPos < textLength);
+        goto fail;
     }
+    if (scanLength == 0)
+        goto fail;
+found:
+    while (*cursor == ' ')
+        ++cursor;
+    return cursor;
+fail:
     return 0;
 }
 
