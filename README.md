@@ -10,14 +10,14 @@ The goal is reccmp closure per target, not byte identity.
 
 The live per-target table is `reports/reccmp/index.html`; the project ledger is
 computed by `python tools\recon\project_totals.py` from the 105 canonical
-`--nolib` reports. As of 2026-12-23:
+`--nolib` reports. As of 2026-12-26:
 
 | measure | value |
 |---|---|
 | targets | 105 (104 DLLs + `ENGINE.exe`) |
-| closed | 35 (34 at 100.00% + `PLAYER`, closed structurally) |
-| in progress | 70 (first pass done, open residues) |
-| project Accuracy / Progress | 93.50% / 93.50% |
+| closed | 41 (40 at 100.00% + `PLAYER`, closed structurally) |
+| in progress | 64 (first pass done, open residues) |
+| project Accuracy / Progress | 97.38% / 97.27% |
 
 Per-target evidence and residue notes live in `notes/<target>.md`; `plan.md`
 records the current phase and rules.
