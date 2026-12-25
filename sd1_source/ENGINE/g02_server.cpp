@@ -1283,18 +1283,20 @@ int ENGINE_SERVER::OpenResourceByName(const char *moduleName, const char *dataNa
     const char *module;
     const char *data;
 
-    if (moduleName)
-    {
-        module = moduleName;
-        data = dataName ? dataName : moduleName;
-    }
-    else
+    if (!moduleName)
     {
         if (!dataName)
             return -1;
         module = dataName;
         data = dataName;
     }
+    else
+    {
+        module = moduleName;
+        data = dataName ? dataName : moduleName;
+    }
+    if (!module)
+        return -1;
 
     WaitForSingleObject(m_mutex, INFINITE);
     int moduleIndex = LoadModule(module);
