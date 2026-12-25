@@ -2062,3 +2062,31 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   `void __fastcall TWN_ClipScreenRects(RECT *, RECT *)`; no reference TOWN
   DLL string mentions the function or its locals, so the semantic
   parameter names (`src`, `dst`) and local names are retained.
+
+## `TWN_SHIPYARD::ApplyRepair` exact match (2026-12-25)
+
+- Functional identity checked against REA IDA disassembly `0x10006ba0`
+  (621 bytes): repair the selected ship's hull percentage, clear enough hull
+  damage slots to match the repaired ratio, apply the rig repair and clear rig
+  damage bits until `GetRigPercent()` meets `m_rigBase` (or all rows are
+  processed), deduct the repair cost, refresh costs and write the three
+  summary text panels.
+- Source-shape fixes that closed the row: the method is `void` (the reference
+  epilogue has no `mov eax, 0`), so `ApplyRepair` and the catalogue symbol
+  changed from `QAEHXZ` to `QAEXXZ`; accessing `g_selectedShip` directly
+  (instead of caching a local `ship` pointer) restores the reference global
+  reloads after the two `GetRigPercent()` calls and the exact hull x87 code
+  (`fild`/`fimul`/`fidiv`/`fstp`); the rig comparisons use the reversed
+  `GetRigPercent() >= m_rigBase` form and `m_rigBase` reads, matching the
+  reference `fild`/`fcompp`/`test ah,0x41` test; and moving `int count = 0`
+  to the function top pins `count` in `ebp`, restoring the reference
+  register roles (`esi` ship, `edi` this, `ebx` hull target/row offset).
+- `TWN_SHIPYARD::ApplyRepair` is now **100.00%** and drops out of the method
+  queue; re-measured TOWN Accuracy/Progress **97.37% / 97.37%**, Implemented
+  **210 / 210**, perfect function rows **189 / 210**, `.text` parity
+  `0x1861a bytes on both sides`, `datacmp` 861 variables / 0 issues, 10/10
+  vtables 100%, `verexp` empty.
+- Naming recheck: decorated symbol
+  `?ApplyRepair@TWN_SHIPYARD@@QAEXXZ` confirms
+  `void __thiscall TWN_SHIPYARD::ApplyRepair()`; no reference TOWN DLL string
+  mentions the method or its locals, so the semantic names are retained.

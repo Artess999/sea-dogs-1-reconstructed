@@ -1149,35 +1149,37 @@ int TWN_SHIPYARD::Input(int event, int wParam, int lParam)
 }
 
 // 0x10006BA0
-int TWN_SHIPYARD::ApplyRepair()
+void TWN_SHIPYARD::ApplyRepair()
 {
     char buffer[256];
-    TWN_GAME_SHIP *ship = reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip);
+    int count = 0;
 
     if (m_hullBase != m_hullTarget)
     {
         m_hullBase = m_hullTarget;
-        int hullValue = static_cast<int>(static_cast<float>(m_hullTarget) * ship->hullMax * 0.01f);
-        ship->hullCur = hullValue;
-        ship->hullRatio = static_cast<float>(hullValue) / ship->hullMax;
+        int hullValue = static_cast<int>(static_cast<float>(m_hullTarget)
+                                         * reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->hullMax * 0.01f);
+        reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->hullCur = hullValue;
+        reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->hullRatio =
+            static_cast<float>(hullValue) / reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->hullMax;
         if (m_hullTarget == 100)
-            ship->hullCur = ship->hullMax;
+            reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->hullCur =
+                reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->hullMax;
 
-        int limit = static_cast<int>((1.0f - ship->hullRatio) * 16.0f);
-        int count = 0;
+        int limit = static_cast<int>((1.0f - reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->hullRatio) * 16.0f);
         for (int i = 0; i < 16; ++i)
         {
-            if (ship->m_hullDamage[i])
+            if (reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->m_hullDamage[i])
                 ++count;
         }
         if (count > limit)
         {
             for (int j = 0; j < 16; ++j)
             {
-                if (ship->m_hullDamage[j])
+                if (reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->m_hullDamage[j])
                 {
                     --count;
-                    ship->m_hullDamage[j] = 0;
+                    reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->m_hullDamage[j] = 0;
                     if (count <= limit)
                         break;
                 }
@@ -1188,25 +1190,25 @@ int TWN_SHIPYARD::ApplyRepair()
     if (m_rigBase != m_rigTarget)
     {
         m_rigBase = m_rigTarget;
-        ship->m_rigRatio = static_cast<float>(m_rigTarget) * 0.01f;
-        if (ship->m_maxRig <= 0)
-            ship->m_maxRig = 16;
+        reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->m_rigRatio = static_cast<float>(m_rigBase) * 0.01f;
+        if (reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->m_maxRig <= 0)
+            reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->m_maxRig = 16;
 
-        for (int row = 0; row < ship->m_maxRig; ++row)
+        for (int row = 0; row < reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->m_maxRig; ++row)
         {
             for (int bit = 0; bit < 32; ++bit)
             {
-                if ((ship->m_rigDamage[row] >> bit) & 1)
+                if ((reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->m_rigDamage[row] >> bit) & 1)
                 {
-                    ship->m_rigDamage[row] &= ~(1 << bit);
-                    if (static_cast<float>(m_rigTarget) <= GetRigPercent())
+                    reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->m_rigDamage[row] &= ~(1 << bit);
+                    if (GetRigPercent() >= m_rigBase)
                         break;
                 }
             }
-            if (static_cast<float>(m_rigTarget) <= GetRigPercent())
+            if (GetRigPercent() >= m_rigBase)
                 break;
         }
-        ship->m_rigRatio = static_cast<float>(m_rigTarget) * 0.01f;
+        reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->m_rigRatio = static_cast<float>(m_rigBase) * 0.01f;
     }
 
     *TwnShipyardGold() -= m_hullRepairCost + m_rigRepairCost;
@@ -1219,7 +1221,6 @@ int TWN_SHIPYARD::ApplyRepair()
     TWN_GAME_SHIP *player = reinterpret_cast<TWN_GAME_SHIP *>(g_playerShip);
     sprintf(buffer, m_statDescs[18].text, player->items[0]);
     m_editHelp2->SetText(buffer);
-    return 0;
 }
 
 // 0x10006E10

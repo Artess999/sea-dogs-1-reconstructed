@@ -140,7 +140,7 @@ public:
     void SelectItem(int index);  // 0x10005C00
     void UpdateWeaponDisplay();  // 0x10005F10
     void UpdateInfo();           // 0x10006120
-    int ApplyRepair();           // 0x10006BA0
+    void ApplyRepair();          // 0x10006BA0
     int SelectShip(int index);   // 0x10006E10
 
     char m_goldFormat[0x100];            // +0x060
