@@ -384,12 +384,12 @@ void KeyControlsWindow::ClampScroll()
 int KeyControlsWindow::Input(int msg, int wParam, int lParam)
 {
     POINT pt;
+    int newKey = -1;
     GetMenuCursorPos(&pt);
 
     if (m_editing == 1)
     {
-        MENU_KEY_GROUP *captureGroup = &m_groups[m_captureGroup];
-        MENU_CONTROL_ENTRY *entry = &captureGroup->items[m_captureItem];
+        MENU_CONTROL_ENTRY *entry = &m_groups[m_captureGroup].items[m_captureItem];
         if (!entry)
         {
             m_editing = 0;
@@ -397,8 +397,7 @@ int KeyControlsWindow::Input(int msg, int wParam, int lParam)
             return 1;
         }
 
-        MenuKeyTable *table = (MenuKeyTable *)g_keyTable;
-        MENU_KEY_LINE *line = table->GetLineAt(entry->keyIndex);
+        MENU_KEY_LINE *line = ((MenuKeyTable *)g_keyTable)->GetLineAt(entry->keyIndex);
         if (!line)
         {
             m_editing = 0;
@@ -408,194 +407,194 @@ int KeyControlsWindow::Input(int msg, int wParam, int lParam)
         if (msg != WM_KEYUP)
             return 1;
 
-        int newKey = -1;
         if (wParam == 1)
         {
             g_keyCaptureFlag = 1;
-            if (!m_keyFields[wParam].id)
-                return 1;
-            newKey = wParam;
         }
         else if (wParam == VK_ESCAPE)
         {
             m_editing = 0;
             SelectItem(m_selectedGroup, m_selectedItem, 0);
         }
-        else
+        if (wParam != VK_ESCAPE)
         {
             if (!m_keyFields[wParam].id)
                 return 1;
             newKey = wParam;
         }
 
-        int index = newKey;
-        if (captureGroup->count > 0)
+        for (int j = 0; j < m_groups[m_captureGroup].count; ++j)
         {
-            for (int j = 0; j < captureGroup->count; ++j)
+            MENU_KEY_LINE *other = ((MenuKeyTable *)g_keyTable)->GetLineAt(m_groups[m_captureGroup].items[j].keyIndex);
+            if (other)
             {
-                MENU_KEY_LINE *other = table->GetLineAt(captureGroup->items[j].keyIndex);
-                if (other)
+                if (other->m_primaryKey == newKey)
                 {
-                    if (other->m_primaryKey == index)
-                    {
-                        other->m_primaryKey = other->m_secondaryKey;
-                        other->m_secondaryKey = -1;
-                        RenderItem(m_captureGroup, j);
-                    }
-                    if (other->m_secondaryKey == index)
-                    {
-                        other->m_secondaryKey = -1;
-                        RenderItem(m_captureGroup, j);
-                    }
+                    other->m_primaryKey = other->m_secondaryKey;
+                    other->m_secondaryKey = -1;
+                    RenderItem(m_captureGroup, j);
+                }
+                if (other->m_secondaryKey == newKey)
+                {
+                    other->m_secondaryKey = -1;
+                    RenderItem(m_captureGroup, j);
                 }
             }
         }
 
-        if (line->m_primaryKey >= 0)
+        int primaryKey = line->m_primaryKey;
+        int secondaryKey = line->m_secondaryKey;
+        if (primaryKey < 0)
         {
-            if (line->m_secondaryKey < 0 && line->m_primaryKey != index)
-                line->m_secondaryKey = index;
+            if (secondaryKey < 0)
+                line->m_primaryKey = newKey;
         }
-        else if (line->m_secondaryKey < 0)
+        else if (secondaryKey < 0 && primaryKey != newKey)
         {
-            line->m_primaryKey = index;
+            line->m_secondaryKey = newKey;
         }
 
         RenderItem(m_captureGroup, m_captureItem);
         m_editing = 0;
         SelectItem(m_selectedGroup, m_selectedItem, 0);
         m_refresh = 1;
-        return 1;
     }
+    else
+    {
+        switch ((unsigned int)msg)
+        {
+            case WM_KEYUP:
+                switch (wParam)
+                {
+                    case 1:
+                    {
+                        int hit = HitTest(&pt);
+                        if (hit >= 0)
+                        {
+                            int group = HIWORD(hit);
+                            int item = (unsigned short)hit;
+                            m_captureGroup = group;
+                            m_captureItem = item;
+                            MENU_KEY_LINE *line =
+                                ((MenuKeyTable *)g_keyTable)->GetLineAt(m_groups[group].items[item].keyIndex);
+                            if (line)
+                            {
+                                if (line->m_primaryKey >= 0 && line->m_secondaryKey >= 0)
+                                {
+                                    line->m_primaryKey = -1;
+                                    line->m_secondaryKey = -1;
+                                }
+                                SelectItem(HIWORD(hit), (unsigned short)hit, 1);
+                                RenderItem(HIWORD(hit), (unsigned short)hit);
+                                m_editing = 1;
+                                m_captureGroup = HIWORD(hit);
+                                m_captureItem = (unsigned short)hit;
+                            }
+                        }
+                        break;
+                    }
+                    case VK_RETURN:
+                    {
+                        int group = m_selectedGroup;
+                        int item = m_selectedItem;
+                        MENU_KEY_LINE *line =
+                            ((MenuKeyTable *)g_keyTable)->GetLineAt(m_groups[group].items[item].keyIndex);
+                        if (line)
+                        {
+                            if (line->m_primaryKey >= 0 && line->m_secondaryKey >= 0)
+                            {
+                                line->m_primaryKey = -1;
+                                line->m_secondaryKey = -1;
+                            }
+                            SelectItem(group, item, 1);
+                            RenderItem(group, item);
+                            m_editing = 1;
+                            m_captureGroup = group;
+                            m_captureItem = item;
+                        }
+                        break;
+                    }
+                }
+                break;
+            case WM_KEYDOWN:
+                switch (wParam)
+                {
+                    case VK_ESCAPE:
+                        RequestScreenSwitch(1);
+                        break;
+                    case VK_DOWN:
+                    {
+                        int group = m_selectedGroup;
+                        int found = 0;
+                        int item = m_selectedItem + 1;
+                        while (group < 6)
+                        {
+                            while (item < 48)
+                            {
+                                if (m_groups[group].items[item].keyIndex >= 0)
+                                {
+                                    SelectItem(group, item, 0);
+                                    found = 1;
+                                    break;
+                                }
+                                ++item;
+                            }
+                            item = 0;
+                            if (found)
+                                break;
+                            ++group;
+                        }
+                        if (found)
+                            ClampScroll();
+                        break;
+                    }
+                    case VK_UP:
+                    {
+                        int group = m_selectedGroup;
+                        int found = 0;
+                        int item = m_selectedItem - 1;
+                        while (group >= 0)
+                        {
+                            while (item >= 0)
+                            {
+                                if (m_groups[group].items[item].keyIndex >= 0)
+                                {
+                                    SelectItem(group, item, 0);
+                                    found = 1;
+                                    break;
+                                }
+                                --item;
+                            }
+                            item = 47;
+                            if (found)
+                                break;
+                            --group;
+                        }
+                        if (found)
+                            ClampScroll();
+                        break;
+                    }
+                }
+                break;
+            case WM_MOUSEMOVE:
+            {
+                int hit = HitTest(&pt);
+                if (hit >= 0)
+                    SelectItem(HIWORD(hit), (unsigned short)hit, 0);
+                break;
+            }
+            case WM_MOUSEWHEEL:
+            {
+                int steps = (int)(ShortToFloat(HIWORD(wParam)) * g_wheelStepScale);
+                int buttonIndex = steps < 0 ? 3 : 2;
+                ((MenuButton *)m_buttonSlots[buttonIndex].m_widget)->m_dragStep = abs(steps);
+                ((MenuButton *)m_buttonSlots[buttonIndex].m_widget)->Update();
+                break;
+            }
+        }
 
-    if (msg > WM_MOUSEMOVE)
-    {
-        if (msg == WM_MOUSEWHEEL)
-        {
-            int delta = (short)HIWORD(lParam);
-            int steps = (int)((float)delta * g_wheelStepScale);
-            int buttonIndex = steps < 0 ? 3 : 2;
-            MenuButton *button = (MenuButton *)m_buttonSlots[buttonIndex].m_widget;
-            button->m_dragStep = steps < 0 ? -steps : steps;
-            button->Update();
-        }
+        m_ui2d->ProcessEvent(&pt, msg, wParam, lParam);
     }
-    else if (msg == WM_MOUSEMOVE)
-    {
-        int hit = HitTest(&pt);
-        if (hit >= 0)
-            SelectItem(HIWORD(hit), (unsigned short)hit, 0);
-    }
-    else if (msg == WM_KEYDOWN)
-    {
-        if (wParam == VK_ESCAPE)
-        {
-            RequestScreenSwitch(1);
-        }
-        else if (wParam == VK_UP)
-        {
-            int group = m_selectedGroup;
-            int item = m_selectedItem - 1;
-            int found = 0;
-            if (group >= 0)
-            {
-                while (!found && group >= 0)
-                {
-                    while (item >= 0 && m_groups[group].items[item].keyIndex < 0)
-                        --item;
-                    if (item >= 0)
-                    {
-                        SelectItem(group, item, 0);
-                        found = 1;
-                    }
-                    else
-                    {
-                        --group;
-                        item = 47;
-                    }
-                }
-                if (found)
-                    ClampScroll();
-            }
-        }
-        else if (wParam == VK_DOWN)
-        {
-            int group = m_selectedGroup;
-            int item = m_selectedItem + 1;
-            int found = 0;
-            if (group >= 0 && group < 6)
-            {
-                while (!found && group < 6)
-                {
-                    while (item < 48 && m_groups[group].items[item].keyIndex < 0)
-                        ++item;
-                    if (item < 48)
-                    {
-                        SelectItem(group, item, 0);
-                        found = 1;
-                    }
-                    else
-                    {
-                        ++group;
-                        item = 0;
-                    }
-                }
-                if (found)
-                    ClampScroll();
-            }
-        }
-    }
-    else if (msg == WM_KEYUP)
-    {
-        if (wParam == 1)
-        {
-            int hit = HitTest(&pt);
-            if (hit >= 0)
-            {
-                int group = HIWORD(hit);
-                int item = (unsigned short)hit;
-                m_captureGroup = group;
-                m_captureItem = item;
-                MenuKeyTable *table = (MenuKeyTable *)g_keyTable;
-                MENU_KEY_LINE *line = table->GetLineAt(m_groups[group].items[item].keyIndex);
-                if (line)
-                {
-                    if (line->m_primaryKey >= 0 && line->m_secondaryKey >= 0)
-                    {
-                        line->m_primaryKey = -1;
-                        line->m_secondaryKey = -1;
-                    }
-                    SelectItem(group, item, 1);
-                    RenderItem(group, item);
-                    m_editing = 1;
-                    m_captureGroup = group;
-                    m_captureItem = item;
-                }
-            }
-        }
-        else if (wParam == VK_RETURN)
-        {
-            int group = m_selectedGroup;
-            int item = m_selectedItem;
-            MenuKeyTable *table = (MenuKeyTable *)g_keyTable;
-            MENU_KEY_LINE *line = table->GetLineAt(m_groups[group].items[item].keyIndex);
-            if (line)
-            {
-                if (line->m_primaryKey >= 0 && line->m_secondaryKey >= 0)
-                {
-                    line->m_primaryKey = -1;
-                    line->m_secondaryKey = -1;
-                }
-                SelectItem(group, item, 1);
-                RenderItem(group, item);
-                m_editing = 1;
-                m_captureGroup = group;
-                m_captureItem = item;
-            }
-        }
-    }
-
-    m_ui2d->ProcessEvent(&pt, msg, wParam, lParam);
     return 1;
 }
 
