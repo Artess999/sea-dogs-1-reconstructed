@@ -1679,7 +1679,7 @@ public:
 
     union
     {
-        float m_unk_9C450;  // +0x09C450
+        float m_projInvTan;  // +0x09C450
         float m_planeInvA;
     };
 

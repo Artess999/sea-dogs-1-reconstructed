@@ -1569,3 +1569,17 @@ differences are compiler tie-breaks and implementation-detail residues.
   entry 18.
 - Report: Accuracy/Progress **85.21%** for `ENGINE`, Implemented **541/541**,
   `.text` parity `0x2b16a`.
+
+## G04_CACHE::DrawInstance projection alias (2026-12-25)
+
+- Replaced the leftover anonymous `ENGINE::m_unk_9C450` union alias with the
+  semantic `m_projInvTan` (`union { float m_projInvTan; float m_planeInvA; }`,
+  offset `+0x09C450`) and updated `G04_CACHE::DrawInstance` to read
+  `ctx->m_projInvTan`. This matches `ENGINE::SetProjection` writing
+  `m_planeInvA = 1.0f / tanHalfFov` and the sibling `ENGINE_G12_RENDERER`
+  name; code generation and all row scores are unchanged.
+- Folded-stub marker `0x410B70` remapped to the current PDB survivor
+  `??1ENGINE_INI_NAME@@QAE@XZ` after the latest ENGINE rebuild.
+- Verification: reccmp **Accuracy/Progress 85.38%**, Implemented **541/541**;
+  `datacmp --all --verbose` issues **0**; `.text` parity `0x2b16a`;
+  `G04_CACHE::DrawInstance` and `G04_CACHE::GetFrameCount` remain **100.00%**.

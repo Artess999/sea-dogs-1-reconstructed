@@ -208,7 +208,7 @@ int G04_CACHE::DrawInstance(int modelHandle, int coreItemId)
                                                + (inst->m_posY - ctx->m_camY) * (inst->m_posY - ctx->m_camY)
                                                + (inst->m_posZ - ctx->m_camZ) * (inst->m_posZ - ctx->m_camZ)))
                           / inst->m_radius)
-                         * ctx->m_unk_9C450 * 2.0f;
+                         * ctx->m_projInvTan * 2.0f;
     inst->m_flags |= 0x2000;
 
     if (inst->m_flags & 2)
