@@ -94,7 +94,7 @@ int ENGINE_FONT_MANAGER::LoadFont(const char *name, const char *fileName)
 
     CloseHandle(file);
     m_fonts[slot]->m_fontHeight =
-        (int)(m_fonts[slot]->m_glyphs[0].m_y0 * 256.0f - m_fonts[slot]->m_glyphs[0].m_y1 * 256.0f);
+        (int)(m_fonts[slot]->m_glyphs[0].bottom * 256.0f - m_fonts[slot]->m_glyphs[0].top * 256.0f);
     m_fonts[slot]->m_refCount = 1;
     m_fonts[slot]->m_spacing = 0;
     return slot;
@@ -113,23 +113,18 @@ int ENGINE_FONT_MANAGER::DrawGlyphQuad(int fontIndex, float *position, unsigned 
     if ((int)glyphIndex > font->m_glyphCount)
         return 0;
 
+    m_glyphRect = font->m_glyphs[glyphIndex];
+
     m_tempRect.left = 0.0f;
     m_tempRect.top = 0.0f;
     m_tempRect.right = 0.0f;
     m_tempRect.bottom = 0.0f;
 
-    ENGINE_GLYPH_BOUNDS *bounds = &font->m_glyphs[glyphIndex];
-    m_glyphRect.left = bounds->m_x0;
-    m_glyphRect.right = bounds->m_x1;
-    m_glyphRect.bottom = bounds->m_y0;
-    m_glyphRect.top = bounds->m_y1;
-
-    m_glyphRect.right = m_glyphRect.right + 0.00390625f;
-    float width = (m_glyphRect.right - m_glyphRect.left) * m_scaleX * 256.0f;
-    m_tempRect.right = width;
+    m_glyphRect.right = m_glyphRect.right + 0.00390625;
+    m_tempRect.right = (m_glyphRect.right - m_glyphRect.left) * m_scaleX * 256.0f;
     m_tempRect.bottom = (m_glyphRect.bottom - m_glyphRect.top) * m_scaleY * 256.0f;
 
-    int roundedWidth = (int)width;
+    int roundedWidth = (int)m_tempRect.right;
 
     m_tempRect.Offset(position[0], position[3]);
 
@@ -163,46 +158,38 @@ int ENGINE_FONT_MANAGER::DrawGlyphQuad(int fontIndex, float *position, unsigned 
 
     m_glyphRect.Offset(0.0015625f, 0.0015625f);
 
-    float left = m_tempRect.left;
-    float right = m_tempRect.right;
-    float bottom = m_tempRect.bottom;
-    float top = m_tempRect.top;
-    float texU0 = m_glyphRect.left;
-    float texV0 = m_glyphRect.top;
-    float texU1 = m_glyphRect.right;
-    float texV1 = m_glyphRect.bottom;
-
     // Triangle 1: (left,top), (left,bottom), (right,top)
-    m_vertices[0].m_x = left;
-    m_vertices[0].m_y = top;
-    m_vertices[0].m_u = texU0;
-    m_vertices[0].m_v = texV0;
-    m_vertices[1].m_x = left;
-    m_vertices[1].m_y = bottom;
-    m_vertices[1].m_u = texU0;
-    m_vertices[1].m_v = texV1;
-    m_vertices[2].m_x = right;
-    m_vertices[2].m_y = top;
-    m_vertices[2].m_u = texU1;
-    m_vertices[2].m_v = texV0;
+    m_vertices[0].m_x = m_tempRect.left;
+    m_vertices[0].m_y = m_tempRect.top;
+    m_vertices[0].m_u = m_glyphRect.left;
+    m_vertices[0].m_v = m_glyphRect.top;
+    m_vertices[1].m_x = m_tempRect.left;
+    m_vertices[1].m_y = m_tempRect.bottom;
+    m_vertices[1].m_u = m_glyphRect.left;
+    m_vertices[1].m_v = m_glyphRect.bottom;
+    m_vertices[2].m_x = m_tempRect.right;
+    m_vertices[2].m_y = m_tempRect.top;
+    m_vertices[2].m_u = m_glyphRect.right;
+    m_vertices[2].m_v = m_glyphRect.top;
 
     // Triangle 2: (right,top), (left,bottom), (right,bottom)
-    m_vertices[3].m_x = right;
-    m_vertices[3].m_y = top;
-    m_vertices[3].m_u = texU1;
-    m_vertices[3].m_v = texV0;
-    m_vertices[4].m_x = left;
-    m_vertices[4].m_y = bottom;
-    m_vertices[4].m_u = texU0;
-    m_vertices[4].m_v = texV1;
-    m_vertices[5].m_x = right;
-    m_vertices[5].m_y = bottom;
-    m_vertices[5].m_u = texU1;
-    m_vertices[5].m_v = texV1;
+    m_vertices[3].m_x = m_tempRect.right;
+    m_vertices[3].m_y = m_tempRect.top;
+    m_vertices[3].m_u = m_glyphRect.right;
+    m_vertices[3].m_v = m_glyphRect.top;
+    m_vertices[4].m_x = m_tempRect.left;
+    m_vertices[4].m_y = m_tempRect.bottom;
+    m_vertices[4].m_u = m_glyphRect.left;
+    m_vertices[4].m_v = m_glyphRect.bottom;
+    m_vertices[5].m_x = m_tempRect.right;
+    m_vertices[5].m_y = m_tempRect.bottom;
+    m_vertices[5].m_u = m_glyphRect.right;
+    m_vertices[5].m_v = m_glyphRect.bottom;
 
-    ENGINE_G12_RENDERER *g12 = ViewAs<ENGINE_G12_RENDERER>(lpContext);
-    g12->DrawProjectedTriangles((const ENGINE_G12_VERTEX *)m_vertices, font->m_textureHandle);
-    g12->DrawProjectedTriangles((const ENGINE_G12_VERTEX *)&m_vertices[3], font->m_textureHandle);
+    ViewAs<ENGINE_G12_RENDERER>(lpContext)->DrawProjectedTriangles((const ENGINE_G12_VERTEX *)m_vertices,
+                                                                   m_fonts[fontIndex]->m_textureHandle);
+    ViewAs<ENGINE_G12_RENDERER>(lpContext)->DrawProjectedTriangles((const ENGINE_G12_VERTEX *)&m_vertices[3],
+                                                                   m_fonts[fontIndex]->m_textureHandle);
 
     return roundedWidth;
 }
@@ -226,10 +213,10 @@ int ENGINE_FONT_MANAGER::MeasureWord(int fontIndex, const char *text)
 
         unsigned char glyphIndex = font->m_charMap[character];
         ENGINE_GLYPH_BOUNDS *bounds = &font->m_glyphs[glyphIndex];
-        m_glyphRect.left = bounds->m_x0;
-        m_glyphRect.right = bounds->m_x1;
-        m_glyphRect.bottom = bounds->m_y0;
-        m_glyphRect.top = bounds->m_y1;
+        m_glyphRect.left = bounds->left;
+        m_glyphRect.right = bounds->right;
+        m_glyphRect.bottom = bounds->bottom;
+        m_glyphRect.top = bounds->top;
         m_tempRect.left = 0.0f;
         m_tempRect.top = 0.0f;
 
@@ -260,10 +247,10 @@ int ENGINE_FONT_MANAGER::MeasureText(int fontIndex, const char *text)
     {
         unsigned char glyphIndex = font->m_charMap[*p];
         ENGINE_GLYPH_BOUNDS *bounds = &font->m_glyphs[glyphIndex];
-        m_glyphRect.left = bounds->m_x0;
-        m_glyphRect.right = bounds->m_x1;
-        m_glyphRect.bottom = bounds->m_y0;
-        m_glyphRect.top = bounds->m_y1;
+        m_glyphRect.left = bounds->left;
+        m_glyphRect.right = bounds->right;
+        m_glyphRect.bottom = bounds->bottom;
+        m_glyphRect.top = bounds->top;
         m_tempRect.left = 0.0f;
         m_tempRect.top = 0.0f;
 
@@ -371,7 +358,7 @@ int ENGINE_FONT_MANAGER::WrapText(int fontIndex, void **lineStarts, const char *
             unsigned char glyphIndex = font->m_charMap[*p];
             if ((int)glyphIndex <= font->m_glyphCount)
             {
-                float width = (font->m_glyphs[glyphIndex].m_x1 - font->m_glyphs[glyphIndex].m_x0) * 256.0f;
+                float width = (font->m_glyphs[glyphIndex].right - font->m_glyphs[glyphIndex].left) * 256.0f;
                 lineX = width + (float)font->m_spacing + lineX;
             }
 

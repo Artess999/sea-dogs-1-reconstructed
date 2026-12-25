@@ -596,13 +596,8 @@ public:
 // ENGINE_GDRAW_VERTEX entries) and writes vertex color fields at +0x40c,
 // +0x410, +0x414, +0x418, stride 0x20; DrawGlyphQuad uses +0x4c4/+0x4d4/
 // +0x4e4 as temp/glyph/clip rects.
-struct ENGINE_GLYPH_BOUNDS
-{
-    float m_x0;  // +0x00
-    float m_x1;  // +0x04
-    float m_y0;  // +0x08
-    float m_y1;  // +0x0C
-};
+// A glyph texture rectangle: left(x0), right(x1), bottom(y0), top(y1).
+typedef RECT_F ENGINE_GLYPH_BOUNDS;
 
 struct ENGINE_FONT_DATA
 {
