@@ -208,7 +208,36 @@ Strictly forbidden (do not use to force a match):
    `SaveSurfaceAsTga` (`sd1_source/MENU/ui_helpers.cpp`), and
    `INTRO_FONT::BlendSurfaces` (`sd1_source/INTRODUCTION/g_font.cpp`) — the
    reference bodies are hand-written assembly that VC6 C cannot reproduce
-   (`notes/town.md`, `notes/menu.md`, `notes/INTRODUCTION.md`).
+   (`notes/town.md`, `notes/menu.md`, `notes/introduction.md`).
+   **Recognising reference inline asm (MSVC6):** prove the reference source
+   contained an asm block before writing one. Evidence from the decompiled
+   compiler (`D:\msvc6-research\MSVC6-decomp`):
+   - `c2/ilread/il_read_tree.c:755-772` (and `il_read_tree_case_42.c:827-850`)
+     sets `fn->flags |= 1` when it reads IL record `0x19`, the start of an
+     inline-asm block; this is the only place bit `0x1` is set in `c2`.
+     `c2/emit/emit_function.c:38-40` then calls
+     `emit_expand_inline_asm_blocks`, and `c2/ilread/inasm_read_instruction.c`
+     decodes the raw instruction bytes, bypassing C lowering.
+   - `c2/regalloc/choose_frame_pointer_mode.c:24-32` omits the frame pointer
+     for `/Oy` only when `(fn->flags & 0xc1) == 0`. An `__asm` block therefore
+     forces an EBP frame (`push ebp; mov ebp,esp; sub esp,...`) even in a
+     `/Oy` module: the function has that frame while ordinary C siblings in
+     the same module do not, and its body has no SEH (`fsym->attrs & 0x1000`),
+     C++ EH (`fn->flags & 0x10000`) or other reason for a frame. A frame alone
+     is a hint, not proof (`#pragma optimize("y", off)` or aligned locals can
+     also keep it).
+   - Instruction fingerprints VC6 C lowering does not produce: 16-bit
+     operations on a compare byte (`setz cl; neg cx`), partial-register moves
+     (`mov ch,al`, `mov [edi+1],bh`, `ah`), 8-bit rotates (`ror ah,cl`),
+     `push/pop` of esi/edi inside a loop (once per row), and `movzx` plus a
+     callee-saved reload (`mov ebx,[ebp-18]`) around a bare block. `setz cl`
+     alone is not proof: `c2/lower/lower_select_setcc.c` can write a `setcc`
+     result to a low byte.
+   Record the body forms from `ref/rea/ida/<T>/asm/*.asm` and the compiler
+   evidence in `notes/<T>.md`; without user approval keep clean C and document
+   the residue instead of adding asm. Known unapproved candidates with the same
+   fingerprint: `STATUS`/`RANSACK`/`MAP`/`INTRODUCTION_NEW`
+   `*_FONT::BlendSurfaces` and `VideoCamera::VIDEO_AVI::Frame` (still clean C).
 5. **No `goto` spaghetti.** Use standard `if`/`else`, `for`, `while`, and
    `switch`. Only use `goto` for standard C cleanup/error-exit patterns.
 6. **Semantic names.** Entity names (variables, parameters, classes, structs,
