@@ -176,8 +176,7 @@ public:
     VAPI *m_api;                     // +0x000
     void *m_owner;                   // +0x004 (passed to controls; not set by ctor)
     int m_closeFlag;                 // +0x008
-    int m_drawX;                     // +0x00C
-    int m_drawY;                     // +0x010
+    POINT m_drawPos;                 // +0x00C
     int m_moveX;                     // +0x014
     int m_moveY;                     // +0x018
     RansackControl *m_widgets[512];  // +0x01C .. +0x81B

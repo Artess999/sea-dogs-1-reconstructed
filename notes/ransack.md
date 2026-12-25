@@ -2815,3 +2815,52 @@ Accuracy **99.36%**, Progress **99.36%**, Implemented **100.00% (196 / 196)**,
 perfect function rows **183 / 196**; datacmp **711 variables / 0 issues**;
 vtables **10/10 100%**; `verexp` empty; annotation lint `--strict` clean.
 `method_queue.py refresh` drops the row from the queue.
+
+## Ransack2D::ProcessEvent functional identity and naming recheck (2026-12-26)
+
+REA IDA at `0x1000CC50` (1086 bytes) and the reconstructed source are
+functionally identical: return 1 when the widget count is non-positive or
+modal; subtract the viewport origin into the local point; when `m_closeFlag`
+is set run the callback, clear every widget result and call its `Update`, then
+clear the flag; dispatch the event with the reference switch cases
+(`WM_LBUTTONDOWN`, `WM_LBUTTONUP`, `WM_RBUTTONDOWN`, `WM_MOUSEMOVE`,
+`WM_KEYDOWN` including the `VK_TAB` widget focus search, `WM_CHAR`, `WM_TIMER`,
+`0x0F`, and the default active-widget forward); store the local point in
+`m_drawPos` and return 1. The row closed from **31.42% to 100.00%**.
+
+Source-shape details that reproduce the reference codegen:
+
+- The dispatch is a real `switch ((unsigned int)event)` with explicit
+  `WM_*` case constants and 0x0F, which produces the reference sparse
+  binary-search tree using unsigned `ja`/`je` branches and the reference case
+  block layout. The `WM_LBUTTONUP` branch tests `if (m_active < 0)` first so
+  the all-widget loop is the fallthrough and the active-widget path follows,
+  matching the reference branch direction.
+- `Ransack2D::m_drawX`/`m_drawY` are one `POINT m_drawPos` at `+0x00C`
+  (consistent with the TOWN/MAP/STATUS/MENU managers). `m_drawPos =
+  localPoint` reproduces the reference struct copy and its `pop ebx` between
+  the two stores; the earlier separate scalar assignments placed the pop
+  before both stores.
+- The local point uses split assignments (`localPoint.x = pt->x;
+  localPoint.y = pt->y; localPoint.x -= m_viewportX; localPoint.y -=
+  m_viewportY;`) to reproduce the reference `pt->y`/`m_viewportX` load order.
+- The `VK_TAB` focus search uses the sibling-manager loop shape
+  `int step = 0; if (count >= 0) for (; step <= count && count >= 0; ++step)`,
+  which reproduces the reference `ecx`/`edx`/`ebx` allocation without a
+  stack spill.
+
+Naming recheck: the canonical decorated symbol
+`?ProcessEvent@Ransack2D@@QAEHPAUtagPOINT@@HHH@Z` confirms
+`int __thiscall Ransack2D::ProcessEvent(POINT *, int, int, int)`. No reference
+RANSACK DLL ASCII or UTF-16 string contains `ProcessEvent`, `localPoint`,
+`viewport`, `VK_TAB` or `m_drawPos`; the semantic `pt`, `event`, `wParam`,
+`lParam` and `localPoint` names are retained.
+
+Measured with `SD1_TC=rtm`: `build.ps1 -Target RANSACK` (accepted + analysis),
+then `build_debug_vc6.py --target RANSACK --skip-build` reports
+`.text 0x1551a bytes on both sides`; reccmp reports
+`Ransack2D::ProcessEvent (0x1000cc50) is 100.00% similar to the original`,
+Accuracy **99.71%**, Progress **99.71%**, Implemented **100.00% (196 / 196)**,
+perfect function rows **184 / 196**; datacmp **711 variables / 0 issues**;
+vtables **10/10 100%**; `verexp` empty; annotation lint `--strict` clean.
+`method_queue.py refresh` drops the row from the queue.
