@@ -4,7 +4,7 @@ Status: **IN PROGRESS** (2026-12-26). **78/78** function rows implemented and
 matched (`Implemented == function_count`), all module bodies present in the
 catalogue, `datacmp` 223 variables / 0 issues, `verexp` empty, all **5/5
 vtables 100%**, missed-method audit clean/documented, `.text` accepted ==
-analysis (`0xbd80`). **74 of 78** function rows are exact (100.00%); 4 rows
+analysis (`0xbd90`). **74 of 78** function rows are exact (100.00%); 4 rows
 remain compiler register/scheduling/FP tie-breaks. `INTRO_FONT::BlendSurfaces`
 uses the user-approved (2026-12-25) reference-matching `__asm` pixel loop and
 is exact (100.00%). Raw pointer arithmetic in
@@ -17,11 +17,11 @@ labels.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.24%**, Progress **98.24%**, Implemented **78/78** (74 exact function rows + 5/5 vtables 100%) |
+| `reccmp --nolib` | Accuracy **98.92%**, Progress **98.92%**, Implemented **78/78** (74 exact function rows + 5/5 vtables 100%) |
 | `datacmp --all` | 223 variables, 0 issues, all MATCH |
 | `verexp` | empty |
 | `vtable` | **5/5** tables 100%: `INTRODUCTION`, `Entity`, `INTRO_IDF`, `INTRO_ELEMENT`, `INTRO_TEXTBOX` |
-| `.text` | accepted == analysis `0xbd80` (`build_debug_vc6.py`); reference `.text` virtual size is `0xbd5a` (size is not an acceptance gate) |
+| `.text` | accepted == analysis `0xbd90` (`build_debug_vc6.py`); reference `.text` virtual size is `0xbd5a` (size is not an acceptance gate) |
 | toolchain | VS6 **SP3** `C2` 12.00.8447 (`0x0b/8447` module objects x10) + RTM `VC98\LIB` (`0x0a/8168` CRT); `/ML`, target flags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`; fingerprint **LIB-DIFF** (ref-only product 12 build 7291 x3; ref has 14 module objects vs our 10 TUs) |
 | audit | `blindspots`: 0 blind, 0 strong outside-IDA, `gap-unexplained` 2 (0 with non-padding bytes); `structure_audit`: no `code` or strong outside start in module range; module range has only padding + one documented 1-byte switch-table span |
 
@@ -126,11 +126,20 @@ Key layout facts verified against `ref`:
   4095, zero/`strncpy`/terminate `m_text`, clears `m_topLine` then `m_cursor`
   (does not touch `m_redraw`), and calls virtual `Update` when `m_enabled`.
 - `IntroDrawText`: varargs `vsprintf`, `GetFont`, `MeasureFont`, two
-  `v02(&rect)` surfaces (text-size and double-size), alignment flags on `rc`,
-  `v05(0, surf1, surface, &r2, &rc, 0)`, `v13` HDC, `SelectObject` through
-  `m_fonts[fontId].font`, `DrawTextA(..., ((flags2 & 1) ^ 1) | 4)`,
-  `BlendSurfaces(surf1, surf2)`, `v07(surf1,&rect)`, offset copy, `ClipBlit`,
-  `v05(0, surface, surf1, &r31, &r30, 1)`, `v08(surf1)`, returns `v08(surf2)`.
+  `CreateSprite(&rect)` surfaces (text-size `renderSurface` and double-size
+  `glyphSurface`), position-rect copy in order `right/top/left/bottom`,
+  `drawRect = positionRect`, alignment flags on `positionRect` tested directly
+  against the 32-bit `int flags` argument and multiplied with single-precision
+  `0.5f`, `DrawSpriteBlend(0, glyphSurface, surface, &drawRect, &positionRect, 0)`
+  (the first blend destination is `glyphSurface`, not `renderSurface`),
+  `GetSpriteDC(glyphSurface)`, `SelectObject` through `m_fonts[fontId].font`,
+  `DrawTextA(..., ((flags2 & 1) ^ 1) | 4)`, `BlendSurfaces(renderSurface,
+  glyphSurface)`, `GetSpriteRect(outputSurface, &surfaceRect)`, offset copy,
+  `ClipBlit`, `DrawSpriteBlend(0, surface, outputSurface, &dstRect, &srcRect, 1)`,
+  `ReleaseSprite(outputSurface)`, returns `ReleaseSprite(glyphSurface)`. The
+  module header declares the reference 32-bit `int flags, int flags2` overload
+  (`?IntroDrawText@@YAJPAVINTRO_FONT@@PADHHHHHHK1ZZ`); `flags`/`flags2` are read
+  as 32-bit argument slots from the shared callers.
 - `Layout`: line width limit `2*(right-left)-20`, glyph `cx` at `+4` of each
   12-byte glyph, word-wrap punctuation list `".,;:\"'()^%$!?<>&"`, space
   skipping, same `line[v11-1]` CR/LF strip quirk, writes `count`, `width`,
@@ -254,9 +263,22 @@ instruction/register/stack placement. The 4 non-exact rows:
 
 - `Layout` 40.73% - pointer/base variable register roles (`v4`/line width),
   local 1024-byte stack buffer slots and compiler spills differ.
-- `IntroDrawText` 41.32% - local RECT/variable stack-slot order differs
-  (v26/v28 slots swapped/moved) plus x87 `fmul qword` vs reference `fmul dword`
-  constant materialization; call order/arguments match the reference.
+- `IntroDrawText` **94.06%** - the reference body is functionally matched and
+  all frame slots equal the reference layout (`0x10 xAligned/destX`, `0x14
+  yAligned/previousFont`, `0x18 textRect`, `0x28 positionRect`, `0x38 drawRect`,
+  `0x48 alignRight`, `0x4c renderSurface`, `0x50 alignCenterX`, `0x54
+  measuredWidth`, `0x58 alignCenterY`, `0x5c measuredHeight`, `0x60
+  alignBottom`, `0x64 srcRect`, `0x74 dstRect`, `0x84 surfaceRect`, `0x94
+  formattedText`). Fixed in the port of the sibling `INTRODUCTION` form:
+  `glyphSurface` first `DrawSpriteBlend` destination, 32-bit `int flags/flags2`
+  overload, single-precision `0.5f` (x87 `fmul dword`), positionRect field copy
+  right/top/left/bottom, and `drawRect = positionRect`. The remaining difference
+  is confined to the rect setup block (reference 69 instructions vs this build's
+  73): the reference emits only the left/right shadow copies of `drawRect`
+  while this build keeps all four shadow fields and reloads `positionRect`
+  fields across the copy; the x87/arithmetic shape also differs in `add reg,reg`
+  vs `shl reg,1` for the doubled widths. All instructions outside the block
+  match.
 - `ResolveIni` 91.76% - uses the canonical `void` signature and inlined token
   extraction/`strcpy` tail; its remaining diff is C2 register/scheduling
   tie-breaks (source-load scheduling, IAT target hoist into EBX vs direct call,
