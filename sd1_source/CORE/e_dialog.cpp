@@ -119,29 +119,31 @@ int CORE_DIALOG::Parse(char *nodeName)
 {
     const char *wanted = nodeName;
     int pos = -1;
-    do
+    int found = 0;
+    while (!found)
     {
         pos = FindTag(pos + 1, 'N', &nodeName);
         if (pos < 0)
-            return 0;
-    } while (_strcmpi(wanted, nodeName));
+            goto error;
+        found = _strcmpi(wanted, nodeName) == 0;
+    }
 
     m_currentName = nodeName;
     m_currentOffset = pos;
-    if (FindTag(pos, 'T', &nodeName) >= 0)
-        m_currentValue = nodeName;
-    else
+    if (FindTag(pos, 'T', &nodeName) < 0)
         m_currentValue = 0;
+    else
+        m_currentValue = nodeName;
     m_linkCount = 0;
 
-    for (;;)
+    while (1)
     {
-        int start = pos + 1;
-        if (!m_origData || start < 0)
+        ++pos;
+        if (!m_origData || pos < 0)
             return 1;
         for (;;)
         {
-            pos = FindTag(start, '*', &nodeName);
+            pos = FindTag(pos, '*', &nodeName);
             if (pos < 0)
                 return 1;
             char c = m_origData[pos + 1];
@@ -161,13 +163,15 @@ int CORE_DIALOG::Parse(char *nodeName)
             }
             if (c != 'N')
             {
-                start = pos + 1;
-                if (start >= 0 && start <= (int)m_dataSize)
+                ++pos;
+                if (pos >= 0 && pos <= (int)m_dataSize)
                     continue;
             }
             return 1;
         }
     }
+error:
+    return 0;
 }
 
 int CORE_DIALOG::FindLinkAt(int offset)

@@ -25,9 +25,9 @@
   `annotations_lint.py --strict` exits 0.
 - Final reccmp (`--nolib`):
   - **Implemented 100.00% (114 / 114)**
-  - **Accuracy 96.97% / Progress 96.97%**
-  - **89 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
-- `build_debug_vc6.py --target CORE`: `.text 0x155ea` bytes on both sides.
+  - **Accuracy 97.57% / Progress 97.57%**
+  - **90 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
+- `build_debug_vc6.py --target CORE`: `.text 0x155ca` bytes on both sides.
 - `reccmp-datacmp --target CORE --all --verbose`: **461 variables MATCH,
   0 issues**.  `reccmp-verexp`: empty.  `reccmp-vtable`: **7 vtables,
   100% match** (ACTION, Entity, LCORE, DIALOG, IDF, DATE, PLAYER).
@@ -122,7 +122,11 @@
   (hoisted to the reference `ecx`/`esi` limit pair), early `char` flag load
   and a local `char` for the found-state test; `FindTag`,
   `FindNextAttribute`, `SetState`, `FindKey`, `GetField` and
-  `FindRecord`/`Parse` follow the reference branches.  `FindNextAttribute`
+  `FindRecord` follow the reference branches.  `Parse` reproduces the
+  reference with a `pos` variable, a `found` loop guard, `FindTag(..., &nodeName)`
+  reusing the argument slot for every `out`, and a single error-exit
+  `goto error` / `error: return 0` placed after the main loop so the error
+  epilogue follows the return-1 epilogue (now 100.00%).  `FindNextAttribute`
   uses the reference `if (pos >= 0)` body guard inside a `do/while` with the
   `pos >= 0 && pos <= (int)m_dataSize` tail condition (now 100.00%).
   `CORE_DIALOG`/`CORE_IDF` destructors remain out-of-line and are inlined by
@@ -254,7 +258,6 @@ or handlers.
 | Address | Row | Score | Evidence / residue |
 |---|---|---:|---|
 | 0x1000d130 | `CORE_DIALOG::FindTag` | 29.25 | Shared `CoreScanDelimiter` helper inlines into the two reference star/tag branches; register roles (`eax`/`edx`/`esi`) and repeated scan sequence remain |
-| 0x1000cf20 | `CORE_DIALOG::Parse` | 31.05 | Reference reuses its parameter stack slot for `out` and one shared FindTag loop; our structured outer/inner loop and register roles differ |
 | 0x10004d40 | `LCORE::ProcessMessage` | 89.75 | Functional identity: every case body, guard, packet cursor update, helper expansion and both catch handlers match. Source uses inline `UpdateLoading`, `SetCoreMenu`, `ProcessStoryPacket` and `FindScript` helpers; residue is missing original unreferenced helper-local slots (reference frame `0x32c` vs ours `0x318`, holes at `-0x178`, `-0x1a0`, `-0x1ac`, `-0x1b0`, `-0x2d8`), helper-local/temp slot offsets shifted by those holes (including 19 inlined-strcpy temps), two extra header local stores for `msgCmd`/`dialogPlayer`, and C2 block-order tie-break in the `3010` location switch (shared cinema tail after the middle branch rather than the first, shifting jump-table offsets) |
 | 0x1000c210 | `CORE_DecompressFile` | 96.12 | Frame 0x18, callee-saved roles, stack slots and the shared `byte len` temp reusing the dead argument slot now match; the RLE copy/fill loops expand to the reference `rep movsd`/`rep stosd` forms. Remaining residue is instruction-order tie-breaks only: the `got != size` test loads through EAX in the reference instead of comparing memory, the fill-branch argument setup interleaves the length conversion and value load differently, and the literal branch emits the destination LEA before the length zero-extension |
 | 0x100014a0 | `CORE_ACTION::RunAction` | 63.57 | Functional identity restored: `LogActionMessage` inlines the action-log blocks with `g_actionLog*` globals, `ParseQuotedValue` is inlined with the reference quote scan and 15/16-argument bound, the address-taken shared `amount` scratch restores frame `0x22940`, and the negative `slotIdx` guard is present. Residue is C2 stack-slot pair ordering (`cmd`/`prev` and `typePtr`/`textPtr`), the `rem` computation (`sub`/`dec` vs reference `or`/`sub`/`add`), and register/spill tie-breaks in the switch cases |
