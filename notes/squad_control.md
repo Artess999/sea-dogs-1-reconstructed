@@ -8,16 +8,16 @@ reccmp closure not reached).
 | item | result |
 |---|---|
 | module bodies | 84 (`ref_inventory --check-catalogue`: 84 module bodies, 94 markers incl. 10 LIBRARY rows; no missing module body) |
-| reccmp (`--nolib`) | **Accuracy 95.95%**, **Progress 95.95%**, **Implemented 100.00% (84 / 84)** |
-| exact rows | 74 / 84 at 100.00% |
+| reccmp (`--nolib`) | **Accuracy 96.60%**, **Progress 96.60%**, **Implemented 100.00% (84 / 84)** |
+| exact rows | 75 / 84 at 100.00% |
 | `datacmp --all --verbose` | **137 variables, 0 issues** |
 | `verexp` | empty |
 | vtables | **3 / 3, 100%** (`SQC_IDF`, `Entity`, `SQUAD_CONTROL`) |
-| `.text` parity | accepted == analysis **0xc32a bytes** (`build_debug_vc6.py`) |
+| `.text` parity | accepted == analysis **0xc33a bytes** (`build_debug_vc6.py`) |
 | toolchain | VS6 SP3 `C2` 12.00.8447 (`0x0b/8447` module objects 11/11); CRT RTM `0x0a/8168`; `/ML`; fingerprint **LIB-DIFF** (benign CRT closure, ref-only product 12 build 7291) |
 | target flags | `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Gy","/Ow"]` in `tools/recon/targets.json` |
 
-The current report records `Accuracy 95.95%`, `Progress 95.95%`, with
+The current report records `Accuracy 96.60%`, `Progress 96.60%`, with
 **84 / 84 implemented** and **3 / 3 vtables at 100%**.
 
 ## Sea-save interface input fix (2026-12-22)
@@ -93,6 +93,8 @@ selection/cycle helpers so `CycleCommandNext`/`UpdateCommandState` call
 `CountInactive` externally as in the reference.
 
 ## Latest improvements
+
+- `ICON_HP::Update` **45.29 -> 100.00**: split the two owner/service guards; assign `m_faces[6..11].x` before `int width` and compute `du` from `(m_rect.right - m_rect.left)` so VC6 keeps the reference `0xc` frame (`du` at `-0xc`, shared temp at `-0x8`, width at `-0x4`) and emits `fild`/`fdivr`; iterate `m_bars[i]` directly with repeated independent face expressions so the loop uses the reference `edi`/`ebp` countdown and recomputes each x/y product; bind `crewCur`/`crewMax` as float locals for `fild`/`fild`/`fdivp`; and make `SQC_ICON_BAR` offsets and crew counts signed `int` so conversions emit `fild dword`. Body is instruction-identical (0 diff). Accuracy/Progress **95.95 -> 96.60**, 75 / 84 exact rows, `.text` parity `0xc33a`.
 
 - `SQUAD_CONTROL::Execute` **45.32 -> 100.00**: moved the three local RECTs to function scope so VC6's `/Od` name-hash frame order reproduces the reference slots (`targetRect`/`imageRegion`/`imageSourceRegion` before the for-scope `entryNumber`, then loop-scope `entityInfo`/`ownerShip`); used `memset(&rect, 0, sizeof(rect))` followed by `right`/`bottom` assignments for the three RECTs; inlined the `LoadTextureResource` texture argument in `SetupEx`; added the `ownerShip = m_playerShip` local and used the reference `FindSquadMember(...) < 0` branch layout; and wrapped the loop in `if (m_rebuildList) { ... } return 0;` so the shared return epilogue omits the try-end state reset. The 652-byte body is instruction-identical (0 diff). Accuracy/Progress **95.65 -> 95.95**, 74 / 84 exact module rows, `.text` parity `0xc32a`.
 
@@ -327,13 +329,12 @@ selection/cycle helpers so `CycleCommandNext`/`UpdateCommandState` call
 ## Remaining residues (functional identity reached)
 
 Every reference module body has an implementation, including both catch
-handlers on all 13 EH functions. All 84 module rows are matched; the 13
+handlers on all 13 EH functions. All 84 module rows are matched; the 9
 non-exact rows are compiler register-allocation / scheduling / FPU / local
 stack-slot / RECT-call-shape tie-breaks, not missing statements or handlers.
 The lowest rows are `ProcessMessage(dword,dword,dword)` 33.69%,
 `Realize` 37.65%, `SQC_SHIP_DATA::Init` 38.22%, `SQC_SHIP_INFO::Init`
-42.29%, `ICON_HP::Update` 45.29%,
-`SQC_SHIP_DATA::Draw` 85.92%, `SQC_ACTION_ICON::Draw` 90.72%,
+42.29%, `SQC_SHIP_DATA::Draw` 85.92%, `SQC_ACTION_ICON::Draw` 90.72%,
 `SQC_COMMAND::Draw` 91.28%, `CycleCommandNext` 96.74%, `SQC_FindChar` 97.62%.
 
 Notable structural causes:
@@ -382,11 +383,6 @@ Notable structural causes:
   initializers (full, partial, float-literal, `+=`) and explicit dead field writes;
   both `__ftol` call targets also render as `<OFFSET5>` vs `__ftol (UNK)` because
   0x10006fa4 is unannotated library code. Clean scalar `x`/`y` forms score 78.12-78.53%.
-- `ICON_HP::Update`:
-  x87 spill order and FP expression scheduling; the `SetupEx` struct-RECT
-  fixes from pass2 removed the semantic field-store mismatch. `ICON_HP::Setup`,
-  `SQC_QUAD::Setup` and `SQC_QUAD::SetRect` are now exact; `ICON_HP::SetRect`
-  remains under the same shape.
 - `SQUAD_CONTROL::Realize` / `ProcessMessage(dword,dword,dword)` / helper loops: register choices,
   local spill slots, and switch layout; all reference branches, calls, event
   format globals and string/table data are present and `datacmp` is clean.

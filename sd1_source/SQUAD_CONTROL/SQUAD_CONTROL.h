@@ -21,8 +21,8 @@
 
 struct SQC_ICON_BAR
 {
-    dword m_topOffset;     // +0x00 top edge within the icon
-    dword m_bottomOffset;  // +0x04 bottom edge within the icon
+    int m_topOffset;       // +0x00 top edge within the icon
+    int m_bottomOffset;    // +0x04 bottom edge within the icon
     float m_uvTop;         // +0x08 atlas V of the top edge
     float m_uvBottom;      // +0x0C atlas V of the bottom edge
     float m_value;         // +0x10 current bar fill ratio
@@ -180,9 +180,9 @@ struct SQC_SHIP_OBJECT
     char m_model[0x24];          // +0x4F8 .. +0x51B ship model filename (and trailing dword)
     dword m_hullCur;             // +0x51C
     float m_hullRatio;           // +0x520
-    dword m_crewMax;             // +0x524
+    int m_crewMax;               // +0x524
     dword unk_528;               // +0x528
-    dword m_crewCur;             // +0x52C
+    int m_crewCur;               // +0x52C
     float m_crewRatio;           // +0x530
     byte m_cannonType;           // +0x534 first byte of the cannon type name
     byte pad_535[0x2B];          // +0x535 .. +0x55F

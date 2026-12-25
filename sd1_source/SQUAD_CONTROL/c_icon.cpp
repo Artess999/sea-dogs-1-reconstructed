@@ -186,10 +186,11 @@ void ICON_HP::Realize()
 
 void ICON_HP::Update()
 {
-    if (!m_owner || !m_service)
+    if (!m_owner)
+        return;
+    if (!m_service)
         return;
 
-    int width = m_rect.right - m_rect.left;
     m_faces[6].x = (float)m_rect.left + 3.0f;
     m_faces[7].x = (float)m_rect.left + 3.0f;
     m_faces[8].x = (float)m_rect.right;
@@ -197,7 +198,8 @@ void ICON_HP::Update()
     m_faces[10].x = (float)m_rect.left + 3.0f;
     m_faces[11].x = (float)m_rect.right;
 
-    float du = 1.0f / (float)width;
+    int width = m_rect.right - m_rect.left;
+    float du = 1.0f / (float)(m_rect.right - m_rect.left);
     if (m_healthChecks)
     {
         if (((SQC_SHIP_OBJECT *)m_owner)->m_rigRatio < m_bars[0].m_value)
@@ -210,8 +212,11 @@ void ICON_HP::Update()
 
     m_bars[0].m_value = ((SQC_SHIP_OBJECT *)m_owner)->m_rigRatio;
     if (((SQC_SHIP_OBJECT *)m_owner)->m_crewMax)
-        ((SQC_SHIP_OBJECT *)m_owner)->m_crewRatio =
-            (float)((SQC_SHIP_OBJECT *)m_owner)->m_crewCur / (float)((SQC_SHIP_OBJECT *)m_owner)->m_crewMax;
+    {
+        float crewCur = (float)((SQC_SHIP_OBJECT *)m_owner)->m_crewCur;
+        float crewMax = (float)((SQC_SHIP_OBJECT *)m_owner)->m_crewMax;
+        ((SQC_SHIP_OBJECT *)m_owner)->m_crewRatio = crewCur / crewMax;
+    }
     m_bars[1].m_value = ((SQC_SHIP_OBJECT *)m_owner)->m_crewRatio;
     m_bars[2].m_value = ((SQC_SHIP_OBJECT *)m_owner)->m_hullRatio;
 
@@ -224,26 +229,26 @@ void ICON_HP::Update()
         }
     }
 
-    for (SQC_ICON_BAR *bar = &m_bars[0]; bar < &m_bars[3]; ++bar)
+    for (int i = 0; i < 3; ++i)
     {
-        m_faces[8].x = (float)width * bar->m_value + (float)m_rect.left;
-        m_faces[9].x = m_faces[8].x;
-        m_faces[11].x = m_faces[8].x;
-        m_faces[6].y = (float)bar->m_topOffset + (float)m_rect.top;
-        m_faces[7].y = (float)bar->m_bottomOffset + (float)m_rect.top;
-        m_faces[8].y = (float)bar->m_topOffset + (float)m_rect.top;
-        m_faces[9].y = (float)bar->m_topOffset + (float)m_rect.top;
-        m_faces[10].y = (float)bar->m_bottomOffset + (float)m_rect.top;
-        m_faces[11].y = (float)bar->m_bottomOffset + (float)m_rect.top;
-        m_faces[6].b = du + bar->m_uvTop;
-        m_faces[7].b = du + bar->m_uvBottom;
-        m_faces[8].b = du + bar->m_uvTop;
-        m_faces[9].b = du + bar->m_uvTop;
-        m_faces[10].b = du + bar->m_uvBottom;
-        m_faces[11].b = du + bar->m_uvBottom;
-        m_faces[8].a = du + bar->m_value;
-        m_faces[9].a = du + bar->m_value;
-        m_faces[11].a = du + bar->m_value;
+        m_faces[8].x = (float)width * m_bars[i].m_value + (float)m_rect.left;
+        m_faces[9].x = (float)width * m_bars[i].m_value + (float)m_rect.left;
+        m_faces[11].x = (float)width * m_bars[i].m_value + (float)m_rect.left;
+        m_faces[6].y = (float)m_bars[i].m_topOffset + (float)m_rect.top;
+        m_faces[7].y = (float)m_bars[i].m_bottomOffset + (float)m_rect.top;
+        m_faces[8].y = (float)m_bars[i].m_topOffset + (float)m_rect.top;
+        m_faces[9].y = (float)m_bars[i].m_topOffset + (float)m_rect.top;
+        m_faces[10].y = (float)m_bars[i].m_bottomOffset + (float)m_rect.top;
+        m_faces[11].y = (float)m_bars[i].m_bottomOffset + (float)m_rect.top;
+        m_faces[6].b = du + m_bars[i].m_uvTop;
+        m_faces[7].b = du + m_bars[i].m_uvBottom;
+        m_faces[8].b = du + m_bars[i].m_uvTop;
+        m_faces[9].b = du + m_bars[i].m_uvTop;
+        m_faces[10].b = du + m_bars[i].m_uvBottom;
+        m_faces[11].b = du + m_bars[i].m_uvBottom;
+        m_faces[8].a = du + m_bars[i].m_value;
+        m_faces[9].a = du + m_bars[i].m_value;
+        m_faces[11].a = du + m_bars[i].m_value;
         m_service->DrawProjectedTriangles((dword)&m_faces[6], m_texNormal);
         m_service->DrawProjectedTriangles((dword)&m_faces[9], m_texNormal);
     }
