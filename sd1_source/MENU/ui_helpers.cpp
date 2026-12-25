@@ -330,6 +330,9 @@ void __fastcall BlitClipped(int surface, int image, RECT *dst, RECT *src, int fl
 }
 
 // 0x10012320
+// The reference inlines the 16-bit flipped-screen row conversion (565 -> 555)
+// as x86 assembly; the __asm block also supplies the reference EBP frame and
+// register spills around it.
 void __fastcall SaveSurfaceAsTga(int surface, const char *filename)
 {
     if (surface < 0)
@@ -351,33 +354,38 @@ void __fastcall SaveSurfaceAsTga(int surface, const char *filename)
         return;
 
     dword pitch = g_helperApi2d->GetSpriteRect(surface, 0);
-    word *pixels = (word *)locked;
-    word *row = pixels + ((rect.bottom * pitch) >> 1);
+    word *row = (word *)locked + ((rect.bottom * pitch) >> 1);
     int rowIndex = 0;
     if (rect.bottom > 0)
     {
-        int rowWords = (int)(pitch >> 1);
         while (1)
         {
-            row -= rowWords;
-            word *src = row;
-            if (QueryDisplayMode)
+            row -= pitch >> 1;
+            if (QueryDisplayMode == 0)
             {
-                word *s = src;
-                word *d = g_tgaRowBuffer;
-                dword count = pitch >> 1;
-                do
-                {
-                    word pixel = *s;
-                    *d = (word)(((pixel >> 1) & 0x7FE0) | (pixel & 0x1F));
-                    ++s;
-                    ++d;
-                    --count;
-                } while (count);
+                memcpy(g_tgaRowBuffer, row, pitch);
             }
             else
             {
-                memcpy(g_tgaRowBuffer, src, pitch);
+                __asm
+                {
+                    mov esi, row
+                    mov edi, offset g_tgaRowBuffer
+                    mov ecx, pitch
+                    shr ecx, 1
+                conv_loop1:
+                    movzx eax, word ptr [esi]
+                    mov ebx, eax
+                    and eax, 1Fh
+                    shr ebx, 1
+                    and ebx, 7FE0h
+                    or eax, ebx
+                    mov word ptr [edi], ax
+                    add esi, 2
+                    add edi, 2
+                    dec ecx
+                    jnz conv_loop1
+                }
             }
             fwrite(g_tgaRowBuffer, 2, rect.right, stream);
             ++rowIndex;
