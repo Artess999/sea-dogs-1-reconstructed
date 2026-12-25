@@ -2,28 +2,24 @@
 
 Shared `CVECTOR` definition lives in `COMMON_H/cvector.h` (layout and inline operators shared with the other camera/geometry modules).
 
-Status: **IN PROGRESS** (2026-12-22). Earlier passes reached 87.66%; the
-current pass raises `Camera::trace` from 96.69% to **98.08%** and the target
-to **87.73%**. The
-four large source-shape residues (`Execute`, `ProcessMessage(DWORD,DWORD,DWORD)`, `ProcessMessage(MESSAGE*)`, `Move`)
-remain open.
+Status: **IN PROGRESS** (2026-12-25). `Camera::ProcessMessage(unsigned long, unsigned long, unsigned long)` is now an exact **100.00%** match; target accuracy is **90.17%**. The four remaining large source-shape residues (`Camera::Execute`, `Camera::ProcessMessage(unsigned char *)`, `Camera::Move`, `Camera::trace`) remain open.
 
-`datacmp` **27 variables / 0 issues**; `verexp` empty; all three module tables
+`datacmp` **28 variables / 0 issues**; `verexp` empty; all three module tables
 100%; PE structural missed-method audit has no strong structure-only start in
-the module range (one documented jump-table-edge byte). Sixteen function rows
-are exact and the `CVECTOR::CVECTOR` symbol is 100%; five rows remain
+the module range (one documented jump-table-edge byte). Seventeen function rows
+are exact and the `CVECTOR::CVECTOR` symbol is 100%; four rows remain
 compiler/source-shape residues, none with missing logic or a missing call.
 
-## Numbers (third pass)
+## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **87.73%**, Progress **87.73%**, Implemented **100.00% (21 / 21)** |
-| exact rows | 16/21 functions at 1.0 + `CVECTOR::CVECTOR` + 3 vtables at 100%; open rows: `Camera::Execute` 21.99, `ProcessMessage(DWORD,DWORD,DWORD)` 49.44, `ProcessMessage(MESSAGE*)` 39.14, `Move` 33.68, `trace` 98.08 |
+| `reccmp --nolib` | Accuracy **90.17%**, Progress **90.17%**, Implemented **100.00% (21 / 21)** |
+| exact rows | 17/21 functions at 1.0 + `CVECTOR::CVECTOR` + 3 vtables at 100%; open rows: `Camera::Execute` 22.74, `Camera::ProcessMessage(unsigned char *)` 39.14, `Camera::Move` 33.68, `Camera::trace` 98.08 |
 | `datacmp --all --verbose` | **28 variables, 0 issues**, all MATCH: 5 function-name strings, 20 `.data` strings (including dead `g_llE`), `g_log`, `g_eventData`; module `.data` block bytes and zero BSS pair match |
 | `verexp` | empty (0 lines, exit 0) |
 | `vtable` | **3 tables, 100%**: `CAMERA_FOLLOW_BASE` `0x1000c0d0`, `Entity` `0x1000c0fc`, `Camera` `0x1000c218` |
-| `.text` | reference `0xae4a`; accepted and analysis builds both **`0xa38a`**; `build_debug_vc6.py --target CAMERA_FOLLOW` reports `.text 0xa38a bytes on both sides` |
+| `.text` | reference `0xae4a`; accepted and analysis builds both **`0xa3da`**; `build_debug_vc6.py --target CAMERA_FOLLOW` reports `.text 0xa3da bytes on both sides` |
 | toolchain | VS6 **SP3** (`0x0b/8447` module objects x4 = **4 TUs**) + RTM `VC98\LIB`, `/ML`, `/GX-`; `CL.EXE` 12.00.8168, `C1`/`C1XX` 12.00.8472, `C2` 12.00.8447, `LINK` 6.00.8447; fingerprint `LIB-DIFF` (all four `0x0b20ff` module objects match; one ref-only CRT closure entry `0xc1c7b`) |
 | target flags | `tools/recon/targets.json` CAMERA_FOLLOW row unchanged: `["/Od","/Og","/Oi","/Ot","/Oy","/Ob1","/Gs","/Gy","/Ow"]` |
 | annotations lint / catalogue | clean; `ref_inventory --check-catalogue`: `module bodies: 21, marked: 34`, no missing module body |
@@ -87,36 +83,31 @@ folded ret-4 zero body is catalogued as `?Realize@CAMERA_FOLLOW_BASE@@UAEKK@Z`.
 
 ## Residues (all rows open in `reports/reccmp/CAMERA_FOLLOW.json`)
 
-The five open rows have the same semantic call/field/constant coverage as the
+The four open rows have the same semantic call/field/constant coverage as the
 reference; remaining differences are source-shape local-variable/stack-slot
 layout, CVECTOR temporary/copy counts, and VC6 instruction/register selection.
 No reference call, handler or field write is missing.
 
-1. **`Camera::Realize` 22.74% (ref frame `0x640`, 1580 ins vs ours
+1. **`Camera::Execute` 22.74% (ref frame `0x640`, 1580 ins vs ours
    `0x2c8`, 1235 ins).** Same call multiset (`v40`x9, `v42`x5, `v71`, `v05`,
    `v78`, `s15`, `s31`, `s37`, `s20`, `s21`, 2 Move, 2 trace, 3 acos, 2
    throws). The reference builds many intermediate `CVECTOR` temporaries for
    axis/angles/viewPos/localPos/dir0/dir1/cand/bestPos and yaw/pitch
    calculations; our source still uses scalar float expressions for most of
    those, so stack slots and copy layers differ.
-2. **`Camera::f5` 49.44% (ref frame `0xac`, 671 ins vs ours `0x84`, 731
-   ins).** Call counts match (Find x3, v13 x3, v35 x1, `GetAsyncKeyState` x2,
-   v40 x5, v42 x1, v43 x1, event x4, v78 x1, s21 x1, s37 x1). Remaining gaps
-   are local/stack slot layout, the `GetAsyncKeyState` result/branch shaping,
-   and key-up switch-table block layout.
-3. **`Camera::ProcessMessage` 39.14% (ref frames `0x1ac`/`0x1c8`, 590
-   ins vs ours `0xc0`, 435 ins).** Same six message cases and call counts
-   (3 acos, 2 throws, 5 v40, 2 v42, v75, v77, s21, s37). Reference keeps
-   CVECTOR/axis temporaries and the sea clamp uses `fcom` where our scalar
-   expressions use `fcomp`; not yet rewritten to the reference CVECTOR-local
-   shape.
-4. **`Camera::Move` 33.52% (ref frame `0x310`, 662 ins vs ours `0x2d8`,
+2. **`Camera::ProcessMessage(unsigned char *)` 39.14% (ref frames
+   `0x1ac`/`0x1c8`, 590 ins vs ours `0xc0`, 435 ins).** Same six message cases
+   and call counts (3 acos, 2 throws, 5 v40, 2 v42, v75, v77, s21, s37).
+   Reference keeps CVECTOR/axis temporaries and the sea clamp uses `fcom`
+   where our scalar expressions use `fcomp`; not yet rewritten to the reference
+   CVECTOR-local shape.
+3. **`Camera::Move` 33.68% (ref frame `0x310`, 662 ins vs ours `0x2d8`,
    641 ins).** Same calls including the single out-of-line `CVECTOR` ctor call
    at `norm` (emitted with the scoped `inline_depth(0)` directive), same loop,
    field and branch coverage. Remaining differences are local stack-slot/CDECL
    temporary counts around `dir`/`farPos`/`delta`/`off`/`v`/`cand` and VC6
    branch/register layout; not missing logic.
-5. **`Camera::trace` 98.08% (ref 385 ins / frame `0x1a8`; ours 385 ins
+4. **`Camera::trace` 98.08% (ref 385 ins / frame `0x1a8`; ours 385 ins
    / frame `0x1a8`).** Parenthesizing the products in
    `CVECTOR::operator^` (`(lhs.y * rhs.z) - (lhs.z * rhs.y)` etc.) makes
    VC6 emit the reference x87 sequence for the final `mirrorDelta`

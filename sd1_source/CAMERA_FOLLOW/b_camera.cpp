@@ -560,6 +560,7 @@ dword Camera::ProcessMessage(dword Msg, dword wParam, dword lParam)
 {
     try
     {
+        long cursorPos[2];
         if (!m_coordinator)
         {
             m_coordinator = (COORDINATOR_API *)m_api->GetEntity(m_api->FindEntityByName(g_strCoordinator, 0));
@@ -572,7 +573,7 @@ dword Camera::ProcessMessage(dword Msg, dword wParam, dword lParam)
             while (true)
             {
                 CAMERA_ENTITY *entity = (CAMERA_ENTITY *)m_api->GetEntity(entityId);
-                CAMERA_OWNER *owner = entity ? entity->owner : 0;
+                CAMERA_OWNER *owner = entity->owner;
                 if (entity && owner && owner->state == 1)
                 {
                     entity->pos[0] = m_values.pos[0];
@@ -586,242 +587,232 @@ dword Camera::ProcessMessage(dword Msg, dword wParam, dword lParam)
             }
         }
 
-        bool ctrlDown = GetAsyncKeyState(VK_CONTROL) != 0;
-        if (Msg == WM_KEYDOWN)
+        if (GetAsyncKeyState(VK_CONTROL) && Msg == WM_KEYDOWN && wParam == 'F')
         {
-            if (ctrlDown && wParam == 'F')
+            if (m_coordinator != 0 && (m_coordinator->GetInt(13) & 0x20) != 0 && !m_lookMode)
             {
-                if (m_coordinator != 0 && (m_coordinator->GetInt(13) & 0x20) != 0 && !m_lookMode)
+                if (m_targetId == -1)
                 {
-                    if (m_targetId == -1)
+                    m_targetId = m_lastTargetId;
+                    CAMERA_ENTITY *lockEntity = (CAMERA_ENTITY *)m_api->GetEntity((dword)m_lastTargetId);
+                    if (lockEntity)
                     {
-                        m_targetId = m_lastTargetId;
-                        CAMERA_ENTITY *entity = (CAMERA_ENTITY *)m_api->GetEntity((dword)m_lastTargetId);
-                        if (entity)
+                        float facingDot = lockEntity->matrix[0] * m_matrix[8] + lockEntity->matrix[1] * m_matrix[9]
+                                          + lockEntity->matrix[2] * m_matrix[10];
+                        m_viewDistance = (m_distanceBias + 2.0f - (float)fabs(facingDot)) * lockEntity->radius;
+                        m_renderService->UpdateEntityTransform(m_id);
+                        m_values.pos[0] = lockEntity->matrix[12] - m_viewDistance * m_matrix[8];
+                        m_values.pos[1] = lockEntity->matrix[13] - m_viewDistance * m_matrix[9];
+                        m_values.pos[2] = lockEntity->matrix[14] - m_matrix[10] * m_viewDistance;
+                    }
+                }
+                else
+                {
+                    m_targetId = -1;
+                }
+            }
+        }
+        else if (Msg == WM_KEYDOWN && wParam == VK_NUMPAD0)
+        {
+            if (m_coordinator != 0 && (m_coordinator->GetInt(13) & 4) != 0)
+            {
+                dword ballisticId = m_api->CreateEntityDefault(g_strBallistic, 0x21, 0);
+                (VAPI_SEND_MESSAGE_OF((VAPI_DISPATCH_OBJECT *)m_api))(m_api, 0xE, ballisticId, m_id, g_strFireFormat,
+                                                                      unk_34, m_matrix[12], m_matrix[13], m_matrix[14],
+                                                                      -m_angles[0], m_angles[1], 8.0, 50.0);
+            }
+        }
+
+        switch (Msg)
+        {
+            case WM_MOUSEMOVE:
+                if (m_controlsEnabled)
+                {
+                    CAMERA_ENTITY *targetEntity = (CAMERA_ENTITY *)m_api->GetEntity((dword)m_targetId);
+                    m_api->GetCursorState(cursorPos);
+                    float dx = (float)((long)(lParam & 0xFFFF) - cursorPos[0]);
+                    float dy = (float)((long)(lParam >> 16) - cursorPos[1]);
+                    if (m_gameInfo->flags & 1)
+                        dx = -dx;
+                    if (m_gameInfo->flags & 2)
+                        dy = -dy;
+                    dx = ((m_viewScale - 0.3f) * 0.8333333f + 0.25f) * dx;
+                    dy = ((m_viewScale - 0.3f) * 0.8333333f + 0.25f) * dy;
+                    dx = dx * m_mouseSensitivity;
+                    dy = dy * m_mouseSensitivity;
+                    if (m_lookMode)
+                    {
+                        m_values.yaw = dx + m_values.yaw;
+                        m_pitchOffset = m_pitchOffset + dy;
+                        if (m_pitchOffset > 0.67f)
+                            m_pitchOffset = 0.67f;
+                        if (m_pitchOffset < -1.6f)
+                            m_pitchOffset = -1.6f;
+                    }
+                    else if (!targetEntity)
+                    {
+                        m_values.yaw = dx + m_values.yaw;
+                        m_values.pitch = dy + m_values.pitch;
+                    }
+                    else
+                    {
+                        if (m_yawFollowTarget)
+                            m_targetYawOffset = m_targetYawOffset - dx;
+                        else
+                            m_values.yaw = dx + m_values.yaw;
+                        m_values.pitch = dy * 0.5f + m_values.pitch;
+                        if (m_values.pitch > 0.32f)
+                            m_values.pitch = 0.32f;
+                        if (m_values.pitch < -0.4f)
+                            m_values.pitch = -0.4f;
+                    }
+                }
+                break;
+
+            case WM_KEYUP:
+                switch (m_controls->Find(0, (int)wParam))
+                {
+                    case 0xA:
+                        m_moveForward = 0;
+                        break;
+                    case 0xB:
+                        m_moveBackward = 0;
+                        break;
+                    case 0x15:
+                        m_controlFlags &= ~1u;
+                        (VAPI_SEND_MESSAGE_OF((VAPI_DISPATCH_OBJECT *)m_api))(m_api, 0xE, m_targetMarkerId, -1,
+                                                                              g_strL_2, 0);
+                        break;
+                    case 0x23:
+                        m_controlFlags &= ~2u;
+                        break;
+                    case 0x24:
+                        m_controlFlags &= ~4u;
+                        break;
+                    case 0x25:
+                        m_controlFlags &= ~0x20u;
+                        break;
+                    default:
+                        return 0;
+                }
+                return 0;
+
+            case WM_KEYDOWN:
+                if (m_controls->Find(0, (int)wParam) == 9)
+                {
+                    m_targetId = m_lastTargetId;
+                    if (m_lookMode)
+                    {
+                        m_values.yaw = m_angles[1];
+                        m_values.roll = 0.0f;
+                        m_lookMode = 0;
+                        if (m_targetMarkerId > 0)
                         {
-                            float facingDot = entity->matrix[0] * m_matrix[8] + entity->matrix[1] * m_matrix[9]
-                                              + entity->matrix[2] * m_matrix[10];
-                            m_viewDistance = (m_distanceBias + 2.0f - (float)fabs(facingDot)) * entity->radius;
+                            (VAPI_SEND_MESSAGE_OF((VAPI_DISPATCH_OBJECT *)m_api))(m_api, 13, m_targetMarkerId, -1,
+                                                                                  g_strLl_2, 0, 0);
+                        }
+                        CAMERA_ENTITY *attachedEntity = (CAMERA_ENTITY *)m_api->GetEntity((dword)m_attachedEntityId);
+                        m_attachedEntityId = -1;
+                        m_savedLookPos = CVECTOR(m_values.pos[0], m_values.pos[1], m_values.pos[2]);
+                        CAMERA_ENTITY *newTarget = (CAMERA_ENTITY *)m_api->GetEntity((dword)m_targetId);
+                        if (newTarget)
+                        {
                             m_renderService->UpdateEntityTransform(m_id);
-                            m_values.pos[0] = entity->matrix[12] - m_viewDistance * m_matrix[8];
-                            m_values.pos[1] = entity->matrix[13] - m_viewDistance * m_matrix[9];
-                            m_values.pos[2] = entity->matrix[14] - m_viewDistance * m_matrix[10];
+                            float lookFacingDot = newTarget->matrix[0] * m_matrix[8]
+                                                  + newTarget->matrix[1] * m_matrix[9]
+                                                  + newTarget->matrix[2] * m_matrix[10];
+                            m_viewDistance = (m_distanceBias + 2.0f - (float)fabs(lookFacingDot)) * newTarget->radius;
+                            m_currentPos.x = (attachedEntity->matrix[4] * m_values.pos[1]
+                                              + attachedEntity->matrix[0] * m_values.pos[0])
+                                             + attachedEntity->matrix[8] * m_values.pos[2] + attachedEntity->matrix[12];
+                            m_currentPos.y = (attachedEntity->matrix[5] * m_values.pos[1]
+                                              + attachedEntity->matrix[1] * m_values.pos[0])
+                                             + attachedEntity->matrix[9] * m_values.pos[2] + attachedEntity->matrix[13];
+                            m_currentPos.z = (attachedEntity->matrix[6] * m_values.pos[1]
+                                              + attachedEntity->matrix[2] * m_values.pos[0])
+                                             + attachedEntity->matrix[10] * m_values.pos[2]
+                                             + attachedEntity->matrix[14];
+                            m_values.pos[0] = newTarget->matrix[12] - m_viewDistance * m_matrix[8];
+                            m_values.pos[1] = newTarget->matrix[13] - m_viewDistance * m_matrix[9];
+                            m_values.pos[2] = newTarget->matrix[14] - m_viewDistance * m_matrix[10];
                         }
                     }
                     else
                     {
-                        m_targetId = -1;
-                    }
-                }
-            }
-            else if (wParam == VK_NUMPAD0)
-            {
-                if (m_coordinator != 0 && (m_coordinator->GetInt(13) & 4) != 0)
-                {
-                    dword ballisticId = m_api->CreateEntityDefault(g_strBallistic, 0x21, 0);
-                    (VAPI_SEND_MESSAGE_OF((VAPI_DISPATCH_OBJECT *)m_api))(
-                        m_api, 0xE, ballisticId, m_id, g_strFireFormat, unk_34, m_matrix[12], m_matrix[13],
-                        m_matrix[14], -m_angles[0], m_angles[1], 8.0, 50.0);
-                }
-            }
-        }
-
-        if (Msg == WM_KEYDOWN)
-        {
-            if (m_controls->Find(0, (int)wParam) == 9)
-            {
-                m_targetId = m_lastTargetId;
-                if (m_lookMode)
-                {
-                    m_values.yaw = m_angles[1];
-                    m_values.roll = 0.0f;
-                    m_lookMode = 0;
-                    if (m_targetMarkerId > 0)
-                    {
-                        (VAPI_SEND_MESSAGE_OF((VAPI_DISPATCH_OBJECT *)m_api))(m_api, 13, m_targetMarkerId, -1,
-                                                                              g_strLl_2, 0, 0);
-                    }
-                    CAMERA_ENTITY *attachedEntity = (CAMERA_ENTITY *)m_api->GetEntity((dword)m_attachedEntityId);
-                    m_attachedEntityId = -1;
-                    m_savedLookPos.x = m_values.pos[0];
-                    m_savedLookPos.y = m_values.pos[1];
-                    m_savedLookPos.z = m_values.pos[2];
-                    CAMERA_ENTITY *newTarget = (CAMERA_ENTITY *)m_api->GetEntity((dword)m_targetId);
-                    if (newTarget)
-                    {
-                        m_renderService->UpdateEntityTransform(m_id);
-                        float facingDot = newTarget->matrix[0] * m_matrix[8] + newTarget->matrix[1] * m_matrix[9]
-                                          + newTarget->matrix[2] * m_matrix[10];
-                        m_viewDistance = (m_distanceBias + 2.0f - (float)fabs(facingDot)) * newTarget->radius;
-                        m_currentPos.x = attachedEntity->matrix[0] * m_values.pos[0]
-                                         + attachedEntity->matrix[4] * m_values.pos[1]
-                                         + attachedEntity->matrix[8] * m_values.pos[2] + attachedEntity->matrix[12];
-                        m_currentPos.y = attachedEntity->matrix[1] * m_values.pos[0]
-                                         + attachedEntity->matrix[5] * m_values.pos[1]
-                                         + attachedEntity->matrix[9] * m_values.pos[2] + attachedEntity->matrix[13];
-                        m_currentPos.z = attachedEntity->matrix[2] * m_values.pos[0]
-                                         + attachedEntity->matrix[6] * m_values.pos[1]
-                                         + attachedEntity->matrix[10] * m_values.pos[2] + attachedEntity->matrix[14];
-                        m_values.pos[0] = newTarget->matrix[12] - m_viewDistance * m_matrix[8];
-                        m_values.pos[1] = newTarget->matrix[13] - m_viewDistance * m_matrix[9];
-                        m_values.pos[2] = newTarget->matrix[14] - m_viewDistance * m_matrix[10];
-                    }
-                }
-                else
-                {
-                    CAMERA_ENTITY *entity = (CAMERA_ENTITY *)m_api->GetEntity((dword)m_lookTargetId);
-                    if (entity)
-                    {
-                        if (m_savedLookPos.y + m_savedLookPos.z + m_savedLookPos.x == 0.0f)
+                        CAMERA_ENTITY *lookEntity = (CAMERA_ENTITY *)m_api->GetEntity((dword)m_lookTargetId);
+                        if (lookEntity)
                         {
-                            Vertex3DF *vertices;
-                            unsigned short *indices;
-                            m_renderService->GetTrack((dword)&vertices, (dword)&indices, entity->meshHandle, 0);
-                            float posSumX = 0.0f;
-                            float posSumY = 0.0f;
-                            float sumCoordZ = 0.0f;
-                            int vertexOrdinal;
-                            for (vertexOrdinal = 0; vertexOrdinal < 3; ++vertexOrdinal)
+                            if ((m_savedLookPos.y + m_savedLookPos.z) + m_savedLookPos.x == 0.0)
                             {
-                                Vertex3DF *vertex = &vertices[indices[vertexOrdinal]];
-                                posSumX += vertex->pos.x;
-                                posSumY += vertex->pos.y;
-                                sumCoordZ += vertex->pos.z;
+                                Vertex3DF *pVertices;
+                                unsigned short *indexPtr;
+                                m_renderService->GetTrack((dword)&pVertices, (dword)&indexPtr, lookEntity->meshHandle,
+                                                          0);
+                                CVECTOR sum = CVECTOR(0.0f, 0.0f, 0.0f);
+                                for (int vertIdx = 0; vertIdx < 3; ++vertIdx)
+                                {
+                                    sum.x += pVertices[indexPtr[vertIdx]].pos.x;
+                                    sum.y += pVertices[indexPtr[vertIdx]].pos.y;
+                                    sum.z += pVertices[indexPtr[vertIdx]].pos.z;
+                                }
+                                m_values.pos[0] = sum.x * 0.33333334f;
+                                m_values.pos[1] = sum.y * 0.33333334f;
+                                m_values.pos[2] = sum.z * 0.33333334f;
                             }
-                            m_values.pos[0] = posSumX * 0.33333334f;
-                            m_values.pos[1] = posSumY * 0.33333334f;
-                            m_values.pos[2] = sumCoordZ * 0.33333334f;
+                            else
+                            {
+                                m_values.pos[0] = m_savedLookPos.x;
+                                m_values.pos[1] = m_savedLookPos.y;
+                                m_values.pos[2] = m_savedLookPos.z;
+                            }
+                            m_currentPos = CVECTOR(m_values.pos[0], m_values.pos[1], m_values.pos[2]);
+                            m_attachedEntityId = m_lookTargetId;
+                            m_lookMode = 1;
+                            (VAPI_SEND_MESSAGE_OF((VAPI_DISPATCH_OBJECT *)m_api))(m_api, 13, m_targetMarkerId, -1,
+                                                                                  g_strLl_3, 1, 0);
+                            m_values.yaw = m_values.yaw - lookEntity->unk_108;
                         }
-                        else
-                        {
-                            m_values.pos[0] = m_savedLookPos.x;
-                            m_values.pos[1] = m_savedLookPos.y;
-                            m_values.pos[2] = m_savedLookPos.z;
-                        }
-                        m_currentPos.x = m_values.pos[0];
-                        m_currentPos.y = m_values.pos[1];
-                        m_currentPos.z = m_values.pos[2];
-                        m_attachedEntityId = m_lookTargetId;
-                        m_lookMode = 1;
-                        (VAPI_SEND_MESSAGE_OF((VAPI_DISPATCH_OBJECT *)m_api))(m_api, 13, m_targetMarkerId, -1,
-                                                                              g_strLl_3, 1, 0);
-                        m_values.yaw = m_values.yaw - entity->unk_108;
                     }
                 }
-            }
 
-            switch (m_controls->Find(0, (int)wParam))
-            {
-                case 0xA:
-                    m_moveForward = 1;
-                    return 0;
-                case 0xB:
-                    m_moveBackward = 1;
-                    return 0;
-                case 0x15:
-                    m_controlFlags |= 1;
-                    if (m_lookMode)
-                    {
-                        (VAPI_SEND_MESSAGE_OF((VAPI_DISPATCH_OBJECT *)m_api))(m_api, 0xE, m_targetMarkerId, -1, g_strL,
-                                                                              1);
-                    }
-                    return 0;
-                case 0x23:
-                    m_controlFlags |= 2;
-                    break;
-                case 0x24:
-                    m_controlFlags |= 4;
-                    break;
-                case 0x25:
-                    m_controlFlags |= 0x20;
-                    break;
-                case 0x28:
+                switch (m_controls->Find(0, (int)wParam))
                 {
-                    byte previousFlag = m_yawFollowTarget;
-                    m_yawFollowTarget = previousFlag == 0;
-                    if (!previousFlag)
-                    {
-                        CAMERA_ENTITY *entity = (CAMERA_ENTITY *)m_api->GetEntity((dword)m_targetId);
-                        if (entity)
-                            m_targetYawOffset = entity->yaw - m_values.yaw;
-                    }
-                    break;
+                    case 0xA:
+                        m_moveForward = 1;
+                        return 0;
+                    case 0xB:
+                        m_moveBackward = 1;
+                        return 0;
+                    case 0x15:
+                        m_controlFlags |= 1;
+                        if (m_lookMode)
+                        {
+                            (VAPI_SEND_MESSAGE_OF((VAPI_DISPATCH_OBJECT *)m_api))(m_api, 0xE, m_targetMarkerId, -1,
+                                                                                  g_strL, 1);
+                        }
+                        break;
+                    case 0x25:
+                        m_controlFlags |= 0x20;
+                        return 0;
+                    case 0x23:
+                        m_controlFlags |= 2;
+                        return 0;
+                    case 0x24:
+                        m_controlFlags |= 4;
+                        return 0;
+                    case 0x28:
+                        m_yawFollowTarget = !m_yawFollowTarget;
+                        if (m_yawFollowTarget)
+                        {
+                            CAMERA_ENTITY *yawEntity = (CAMERA_ENTITY *)m_api->GetEntity((dword)m_targetId);
+                            if (yawEntity)
+                                m_targetYawOffset = yawEntity->yaw - m_values.yaw;
+                        }
+                        return 0;
+                    default:
+                        return 0;
                 }
-                default:
-                    return 0;
-            }
-        }
-        else if (Msg == WM_KEYUP)
-        {
-            switch (m_controls->Find(0, (int)wParam))
-            {
-                case 0xA:
-                    m_moveForward = 0;
-                    break;
-                case 0xB:
-                    m_moveBackward = 0;
-                    break;
-                case 0x15:
-                    m_controlFlags &= ~1u;
-                    (VAPI_SEND_MESSAGE_OF((VAPI_DISPATCH_OBJECT *)m_api))(m_api, 0xE, m_targetMarkerId, -1, g_strL_2,
-                                                                          0);
-                    break;
-                case 0x23:
-                    m_controlFlags &= ~2u;
-                    break;
-                case 0x24:
-                    m_controlFlags &= ~4u;
-                    break;
-                case 0x25:
-                    m_controlFlags &= ~0x20u;
-                    break;
-                default:
-                    return 0;
-            }
-        }
-        else if (Msg == WM_MOUSEMOVE && m_controlsEnabled)
-        {
-            CAMERA_ENTITY *targetEntity = (CAMERA_ENTITY *)m_api->GetEntity((dword)m_targetId);
-            long cursorPos[2];
-            m_api->GetCursorState(cursorPos);
-            float dx = (float)((long)(lParam & 0xFFFF) - cursorPos[0]);
-            float dy = (float)((long)(lParam >> 16) - cursorPos[1]);
-            dword invertMode = m_gameInfo->flags;
-            if (invertMode & 1)
-                dx = -dx;
-            if (invertMode & 2)
-                dy = -dy;
-            float zoom = (m_viewScale - 0.3f) * 0.8333333f + 0.25f;
-            dx = zoom * dx;
-            dy = zoom * dy;
-            dx = dx * m_mouseSensitivity;
-            dy = dy * m_mouseSensitivity;
-            if (m_lookMode)
-            {
-                m_values.yaw = dx + m_values.yaw;
-                m_pitchOffset = m_pitchOffset + dy;
-                if (m_pitchOffset > 0.67f)
-                    m_pitchOffset = 0.67f;
-                if (m_pitchOffset < -1.6f)
-                    m_pitchOffset = -1.6f;
-            }
-            else if (targetEntity)
-            {
-                if (m_yawFollowTarget)
-                    m_targetYawOffset = m_targetYawOffset - dx;
-                else
-                    m_values.yaw = dx + m_values.yaw;
-                m_values.pitch = dy * 0.5f + m_values.pitch;
-                if (m_values.pitch > 0.32f)
-                    m_values.pitch = 0.32f;
-                if (m_values.pitch < -0.4f)
-                    m_values.pitch = -0.4f;
-            }
-            else
-            {
-                m_values.yaw = dx + m_values.yaw;
-                m_values.pitch = dy + m_values.pitch;
-            }
+                return 0;
         }
         return 0;
     }
