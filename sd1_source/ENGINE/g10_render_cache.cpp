@@ -382,9 +382,8 @@ void ENGINE_LIGHT_CACHE::RemoveMeshLights(int meshId)
 {
     for (int clusterIndex = 0; clusterIndex < 64; ++clusterIndex)
     {
-        G10_RENDER_CLUSTER *cluster = &clusters[clusterIndex];
-        for (int i = cluster->count - 1; i >= 0; --i)
-            cluster->items[i]->RemoveMesh(meshId);
+        for (int i = clusters[clusterIndex].count - 1; i > -1; --i)
+            clusters[clusterIndex].items[i]->RemoveMesh(meshId);
     }
 }
 
