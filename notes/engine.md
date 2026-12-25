@@ -1370,3 +1370,23 @@ differences are compiler tie-breaks and implementation-detail residues.
   `?ProcessMessages@LAYER@@QAEHXZ` and the trace string
   `LAYER::ProcessMessages()` confirm the name and signature.
 - Report: Accuracy/Progress **84.01%** for `ENGINE`, Implemented **541/541**.
+
+## FontTextureCache::SetPose (2026-12-25)
+
+- `FontTextureCache::SetPose` (`0x408770`) now matches 100% (was 60%).
+  REA/ref disassembly (`0x408770..0x4087ab`) shows `m_hasPose = 0`, then for a
+  non-null state `m_hasPose = 1` and a 16-byte `RECT` copy into `+0x40c..+0x41b`
+  (`add ecx, 0x40c` plus the four dword moves); it returns nothing, so the old
+  `dword` return and early `ret 4` were reconstruction drift. The `m_state[4]`
+  array is replaced by `RECT m_clipRect`; `SetPose` takes `const RECT *` with a
+  `void` return and assigns `m_clipRect = *state`. With the ENGINE `/Ow /Ob2`
+  flags the reference's load-before-`m_hasPose` schedule and shared `ret 4`
+  reproduce exactly.
+- The same typed member also lets `DrawCurrentPage` use
+  `page->m_clipRect = m_clipRect`; that function now matches 100% too (was
+  48.39%). `API_BASE_CON::SetFontCacheClipRect` remains 100%.
+- Naming recheck: no reference string contains `SetPose`; the method sets the
+  font-cache clip state used by `DrawCurrentPage`, and the canonical method name
+  `FontTextureCache::SetPose` is kept. Annotation symbol updated to
+  `?SetPose@FontTextureCache@@QAEXPBUtagRECT@@@Z`.
+- Report: Accuracy/Progress **84.26%** for `ENGINE`, Implemented **541/541**.

@@ -664,7 +664,7 @@ public:
     int LoadPage(const char *faceName, int number, int style);
     int SetCurrentPage(int index);
     void ReleasePage(int index);
-    dword SetPose(const dword *state);
+    void SetPose(const RECT *state);
     dword ApplyColor(byte red, byte green, byte blue);
     dword SetCurrentPageAux(dword value);
     dword GetCurrentPageFontHeight();
@@ -675,7 +675,7 @@ public:
     int m_current;                    // +0x004
     IDirect3DDevice3 *m_device;       // +0x008
     FontTexturePage *m_pages[0x100];  // +0x00C .. +0x40B
-    dword m_state[4];                 // +0x40C .. +0x41B
+    RECT m_clipRect;                  // +0x40C .. +0x41B
     dword m_hasPose;                  // +0x41C
     dword m_unk_420;                  // +0x420
 };

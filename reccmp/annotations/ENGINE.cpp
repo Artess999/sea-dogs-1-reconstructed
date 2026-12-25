@@ -658,7 +658,7 @@
 // ?ReleasePage@FontTextureCache@@QAEXH@Z
 
 // FUNCTION: ENGINE 0x00408770 SYMBOL
-// ?SetPose@FontTextureCache@@QAEKPBK@Z
+// ?SetPose@FontTextureCache@@QAEXPBUtagRECT@@@Z
 
 // FUNCTION: ENGINE 0x004087B0 SYMBOL
 // ?ApplyColor@FontTextureCache@@QAEKEEE@Z

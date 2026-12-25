@@ -45,10 +45,10 @@ FontTextureCache *FontTextureCache::Initialize()
     m_device = 0;
     memset(m_pages, 0, sizeof(m_pages));
     m_current = -1;
-    m_state[0] = 0;
-    m_state[1] = 0;
-    m_state[2] = 0;
-    m_state[3] = 0;
+    m_clipRect.left = 0;
+    m_clipRect.top = 0;
+    m_clipRect.right = 0;
+    m_clipRect.bottom = 0;
     m_hasPose = 0;
     m_unk_420 = 0;
     return self;
@@ -142,17 +142,14 @@ void FontTextureCache::ReleasePage(int index)
     }
 }
 
-dword FontTextureCache::SetPose(const dword *state)
+void FontTextureCache::SetPose(const RECT *state)
 {
     m_hasPose = 0;
-    if (!state)
-        return 0;
-    m_hasPose = 1;
-    m_state[0] = state[0];
-    m_state[1] = state[1];
-    m_state[2] = state[2];
-    m_state[3] = state[3];
-    return state[3];
+    if (state)
+    {
+        m_hasPose = 1;
+        m_clipRect = *state;
+    }
 }
 
 dword FontTextureCache::ApplyColor(byte red, byte green, byte blue)
@@ -207,9 +204,6 @@ dword FontTextureCache::DrawCurrentPage(int x, int y, byte *text)
     if (!page)
         return 0;
     page->m_clipEnabled = (int)m_hasPose;
-    page->m_clipRect.left = (LONG)m_state[0];
-    page->m_clipRect.top = (LONG)m_state[1];
-    page->m_clipRect.right = (LONG)m_state[2];
-    page->m_clipRect.bottom = (LONG)m_state[3];
+    page->m_clipRect = m_clipRect;
     return (dword)page->Draw(x, y, (byte *)text);
 }

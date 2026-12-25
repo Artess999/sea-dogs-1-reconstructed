@@ -118,7 +118,7 @@ void API_BASE_CON::DrawFontText(dword fontIndex, RECT_F *rect, const char *text,
 
 void API_BASE_CON::SetFontCacheClipRect(const void *state)
 {
-    ViewAs<FontTextureCache>(&g_dataTable)->SetPose((const dword *)state);
+    ViewAs<FontTextureCache>(&g_dataTable)->SetPose((const RECT *)state);
 }
 
 void API_BASE_CON::SetFontClipRect(RECT_F rect, dword flag)
