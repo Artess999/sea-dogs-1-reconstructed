@@ -13,12 +13,12 @@ every reference call, branch, field offset, event and handler present.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.40%**, Progress **97.40%**, Implemented **100.00% (35 / 35)**; 29 function rows raw 100 + 4 / 4 vtables |
+| `reccmp --nolib` | Accuracy **97.84%**, Progress **97.84%**, Implemented **100.00% (35 / 35)**; 29 function rows raw 100 + 4 / 4 vtables |
 | exact rows | **29 / 35** function rows at 1.0 + **4 / 4** vtables at 100.00%; `FORT_CANNON_GUN::Update` effective 100 (raw 90.74); 5 effective-open rows listed below |
 | `reccmp-datacmp --all --verbose` | **44 variables, 0 issues** (all module globals/strings MATCH, including dead parser format tables and `g_default`) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **4 tables, 100%**: `FORT_CANNON_BASE` `0x1000a0c0`, `Entity` `0x1000a0ec`, `FORT_CANNON` `0x1000a118`, `FORT_CANNON_GUN` `0x1000a1d4` |
-| `.text` | accepted/analysis **`0x87be`** (ref `0x87bc`); analysis parity `.text 0x87be bytes on both sides` (`build_debug_vc6.py --target FORT_CANNON --skip-build`) |
+| `.text` | accepted/analysis **`0x87ce`** (ref `0x87bc`); analysis parity `.text 0x87ce bytes on both sides` (`build_debug_vc6.py --target FORT_CANNON --skip-build`) |
 | `.rdata` / `.data` | ref virtual `0xb84` / `0x2538`, accepted `0xb74` / `0x2460`, analysis `0xb94` / `0x2460` (debug-directory shift in `.rdata`; module initialized data block byte-identical in `datacmp`, remaining size delta is CRT/library closure) |
 | `.reloc` | ref **`0x98a`**, ours **`0x854`** |
 | toolchain | VS6 **SP3** (`C2` 12.00.8447, module objects `0x0b/8447` x5) + RTM `VC98\LIB`, `/ML`, `/GX-`; fingerprint `LIB-DIFF`: ref-only Rich entry `0x0c1c7b` (product 12 build 7291 x1); count diffs `0x10000` 49/46, `0xa1fe8` 70/63, `0xe1c83` 21/18, `0x131f62` 5/3 |
@@ -74,7 +74,7 @@ markers.
 | 0x10001a60 | `FORT_CANNON::SpawnShot` (pos/angles + height ray fan) | `?SpawnShot@FORT_CANNON@@QAEKUVEC3@@0K@Z` | 100 |
 | 0x10001d90 | `FORT_CANNON::FireShot` (ballistic/cloud/gun/fgun events) | `?FireShot@FORT_CANNON@@QAEXHPAM@Z` | 83.02 |
 | 0x10002280 | `FORT_CANNON::AddTarget` | `?AddTarget@FORT_CANNON@@QAEKK@Z` | 100 |
-| 0x10002320 | `FORT_CANNON::SelectTarget` (angle/height/score select) | `?SelectTarget@FORT_CANNON@@QAEHHPAM@Z` | 45.33 |
+| 0x10002320 | `FORT_CANNON::SelectTarget` (angle/height/score select) | `?SelectTarget@FORT_CANNON@@QAEHHPAM@Z` | 60.81 |
 | 0x10002870 | `FORT_CANNON::ApplyDamage` (falloff, kill events, fort shot map) | `?ApplyDamage@FORT_CANNON@@QAEXMUVEC3@@KK@Z` | 93.00 |
 | 0x10002e50 | `FindMarker` (`#`/space scanner) | `FindMarker` | 100 |
 | 0x10002f10 | empty `FORT_CANNON_PATH` dtor | `??1FORT_CANNON_PATH@@QAE@XZ` | 100 |
@@ -155,8 +155,13 @@ markers.
   source shape reproduces the reference register layout and instruction order
   byte-for-byte (100%).
   `SelectTarget` keeps higher score (`<` comparison updates best) and sorts
-  candidates by the reference's own-index/type predicate; score comparisons
-  were corrected against the reference during this pass. `AddTarget` references
+  candidates by the reference's own-index/type predicate; the candidate limit
+  guards `candidateCount >= 256` (not `targetIndex`), the score modifier is
+  `if (minDist > target->dist) * 1.3f else * 0.8f`, and the best-target output
+  stores x/z before the interpolated y. The source shape now yields the
+  reference frame `0x28`, `targetData` in EAX, direct `m_targets[targetIndex]`
+  entity field accesses, dot computed with the cast-less double `sqrt` and the
+  acceptance order `++candidateCount` before the candidate-slot store. `AddTarget` references
   `m_targetCount` directly in the duplicate-scan bound and both target-slot
   stores (no local count copy), which reproduces the reference register swap,
   `add edx, 0x365` / `shl edx, 4` address form and the reloads for the second
@@ -225,13 +230,18 @@ markers.
    branches, discriminant, clamp, random rolls, events (`0xBABA`, `0x0E`
    ballistic/cloud, `0x0E` cannon cloud), gun Launch and fgun service call are
    present and ordered as reference.
-4. **`FORT_CANNON::SelectTarget` 45.33**: frame `0x2c` vs `0x28` (one extra
-   stack temp from `dot`/dist spill colouring), index/register roles and
-   address/loop expansion differ; every condition (`m_4A5C`, health, m_50/
-   m_1C8, targetCount, 256 cap, entity/logic, m_170 capture, `m_AC & 2`,
-   range 225, non-zero, aim cos, height interpolation, candidate predicate,
-   score modifiers, min distance/penalty, nearest-4 fallback and final y
-   offset) is present and ordered as ref.
+4. **`FORT_CANNON::SelectTarget` 60.81**: frame `0x28` matches, as do the
+   candidate loop acceptance order, `targetData` register use, distance/score
+   branch orientation and output store order. Remaining differences are C2
+   register-allocation/stack-colouring tie-breaks: `shotIndex` and the target
+   pointer swap EBX/EDI (the entity induction pointer ESI is aligned), the
+   three early float temps use reversed slots (`dz`,`dx`,`distanceSq` at
+   `0x10/0x14/0x18` vs ref `0x18/0x14/0x10`), and later targetX/targetZ and
+   filter-loop temporaries colour to different slots/registers. Every
+   condition (`m_4A5C`, health, m_50/m_1C8, targetCount, 256 cap, entity/logic,
+   m_170 capture, `m_AC & 2`, range 225, non-zero, aim cos, height
+   interpolation, candidate predicate, score modifiers, min distance/penalty,
+   nearest-4 fallback and final y offset) is present and ordered as ref.
 5. **`FORT_CANNON::ApplyDamage` 93.00**: frame `0x34` matches and the stack
     slots line up (including `shotX`/`shotZ`/`launchY`, `velocityX`,
     `velocityZ`, `sinPitch`, `cosPitch` slot reuse). Remaining difference:

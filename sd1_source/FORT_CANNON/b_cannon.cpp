@@ -518,42 +518,41 @@ int FORT_CANNON::SelectTarget(int shotIndex, float *outPos)
             {
                 if (m_fort->m_fortIndex != -1)
                 {
-                    CVECTOR shotPos = m_shots[shotIndex].pos;
                     int candidateCount = 0;
+                    int targetIndex = 0;
+                    CVECTOR shotPos = m_shots[shotIndex].pos;
                     if (m_targetCount > 0)
                     {
                         FORT_CANNON_TARGET **candidateSlot = m_candidates;
-                        int targetIndex = 0;
                         do
                         {
-                            if (targetIndex >= 256)
+                            if (candidateCount >= 256)
                                 break;
                             FORT_CANNON_TARGET *target = &m_targets[targetIndex];
-                            target->entity = (FORT_CANNON_ENTITY *)m_api->GetEntity(target->id);
-                            if (target->entity)
+                            m_targets[targetIndex].entity = (FORT_CANNON_ENTITY *)m_api->GetEntity(target->id);
+                            if (m_targets[targetIndex].entity)
                             {
-                                FORT_CANNON_DATA *targetData = target->entity->m_fort;
+                                FORT_CANNON_DATA *targetData = m_targets[targetIndex].entity->m_fort;
                                 if (targetData)
                                 {
                                     if (!m_worldFort && targetData->m_fortKind == 1)
                                         m_worldFort = targetData;
                                     if (targetData->m_stateFlags & 2)
                                     {
-                                        float dx = target->entity->m_x - shotPos.x;
-                                        float dz = target->entity->m_z - shotPos.z;
+                                        float dx = m_targets[targetIndex].entity->m_x - shotPos.x;
+                                        float dz = m_targets[targetIndex].entity->m_z - shotPos.z;
                                         float distanceSq = dz * dz + dx * dx;
                                         if (distanceSq <= 225.0f && distanceSq != 0.0f)
                                         {
-                                            float dist = (float)sqrt(distanceSq);
                                             float dot =
                                                 (dz * m_shots[shotIndex].m_yawCos + dx * m_shots[shotIndex].m_yawSin)
-                                                / dist;
+                                                / sqrt(distanceSq);
                                             if (fabs(dot) >= g_aimCos)
                                             {
-                                                target->dist = dist;
+                                                target->dist = sqrt(distanceSq);
                                                 float angle = (float)acos(dot);
                                                 if (dz * m_shots[shotIndex].m_yawSin - dx * m_shots[shotIndex].m_yawCos
-                                                    >= 0.0)
+                                                    >= 0.0f)
                                                     angle = -angle;
                                                 float heightSample = (angle + 0.6f) * 12.499999f;
                                                 int heightIndex = (int)heightSample;
@@ -565,13 +564,14 @@ int FORT_CANNON::SelectTarget(int shotIndex, float *outPos)
                                                         height = height
                                                                  + (height - m_shots[shotIndex].m_heights[heightIndex])
                                                                        * heightFraction;
-                                                    if (height >= target->dist)
+                                                    if (height >= m_targets[targetIndex].dist)
                                                     {
                                                         float scoreScale = 1.0f / (1.0f - g_aimCos);
-                                                        *candidateSlot = target;
-                                                        ++candidateSlot;
                                                         ++candidateCount;
-                                                        target->score = scoreScale * (dot - g_aimCos) + 0.5f;
+                                                        *candidateSlot = &m_targets[targetIndex];
+                                                        ++candidateSlot;
+                                                        m_targets[targetIndex].score =
+                                                            scoreScale * (dot - g_aimCos) + 0.5f;
                                                     }
                                                 }
                                             }
@@ -621,17 +621,19 @@ int FORT_CANNON::SelectTarget(int shotIndex, float *outPos)
                                 for (int candidateIndex = kept; candidateIndex < candidateCount; ++candidateIndex)
                                 {
                                     FORT_CANNON_TARGET *target = m_candidates[candidateIndex];
-                                    if (minDist <= target->dist)
-                                        target->score = target->score * 0.8f;
-                                    else
+                                    if (minDist > target->dist)
                                         target->score = target->score * 1.3f;
+                                    else
+                                        target->score = target->score * 0.8f;
                                     float closest = 225.0f;
                                     FORT_CANNON_ENTITY *targetEntity = target->entity;
+                                    float targetX = targetEntity->m_x;
+                                    float targetZ = targetEntity->m_z;
                                     for (int keptIndex = 0; keptIndex < kept; ++keptIndex)
                                     {
                                         FORT_CANNON_ENTITY *keptEntity = m_candidates[keptIndex]->entity;
-                                        float deltaX = keptEntity->m_x - targetEntity->m_x;
-                                        float deltaZ = keptEntity->m_z - targetEntity->m_z;
+                                        float deltaZ = keptEntity->m_z - targetZ;
+                                        float deltaX = keptEntity->m_x - targetX;
                                         float separation = deltaX * deltaX + deltaZ * deltaZ
                                                            - (keptEntity->m_radius + targetEntity->m_radius);
                                         if (separation < closest)
@@ -650,15 +652,15 @@ int FORT_CANNON::SelectTarget(int shotIndex, float *outPos)
                                 }
                                 FORT_CANNON_ENTITY *targetEntity = m_candidates[best]->entity;
                                 outPos[0] = targetEntity->m_x;
-                                outPos[1] = targetEntity->m_maxY * 0.1f + targetEntity->m_minY + targetEntity->m_y;
                                 outPos[2] = targetEntity->m_z;
+                                outPos[1] = targetEntity->m_maxY * 0.1f + targetEntity->m_minY + targetEntity->m_y;
                                 return 1;
                             }
                             float bestDiff = 225.0f;
                             int best = -1;
-                            for (int candidateIndex = 0; candidateIndex < candidateCount; ++candidateIndex)
+                            for (int candidateIndex = kept; candidateIndex < candidateCount; ++candidateIndex)
                             {
-                                float diff = (float)fabs(4.0f - m_candidates[candidateIndex]->dist);
+                                float diff = fabs(4.0f - m_candidates[candidateIndex]->dist);
                                 if (diff < bestDiff)
                                 {
                                     bestDiff = diff;
