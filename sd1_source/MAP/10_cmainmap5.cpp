@@ -496,58 +496,47 @@ void __fastcall CMainMap::EditCallback(CEdit *e, char *Temp)
 
 void __fastcall CMainMap::EditMessagesCallback(CEdit *e, char *Temp)
 {
-    CEdit *edit = static_cast<CEdit *>(static_cast<CControl *>(e));
-    CMainMap *owner = reinterpret_cast<CMainMap *>(Temp);
     try
     {
-        owner->m_redraw = 1;
-        RECT mr = owner->m_messageRect;
-        g_messageEditRect = edit->m_rect;
-        MapBlitImage(owner->m_canvasSurface, g_mapMessageTexture2, mr.left, mr.top, 0);
-        int lineCount = edit->m_lineCount;
-        int visible = edit->m_visibleLines;
-        int shown = (lineCount > visible) ? visible : lineCount;
-        int block = shown * edit->m_lineHeight;
-        int top = edit->m_rect.top;
-        int remaining = edit->m_rect.bottom - top - block;
-        int bottomPad = (int)((float)remaining * g_half);
-        int baseY = bottomPad + top;
-        int x = (int)((float)(edit->m_rect.left + edit->m_rect.right) * g_half);
-        char text[1024];
-        for (int i = edit->m_topLine; i < edit->m_topLine + visible; ++i)
+        CMainMap *mapOwner = reinterpret_cast<CMainMap *>(Temp);
+        mapOwner->m_redraw = 1;
+        RECT rc = mapOwner->m_messageRect;
+        g_messageEditRect = e->m_rect;
+        MapBlitImage(mapOwner->m_canvasSurface, g_mapMessageTexture2, rc.left, rc.top, 0);
+        const char *sourceText = (e->m_mode == 1) ? e->m_maskedText : e->m_text;
+        int top = e->m_rect.top;
+        int textBlock = ((e->m_lineCount > e->m_visibleLines) ? e->m_visibleLines : e->m_lineCount) * e->m_lineHeight;
+        int bottom = (int)((float)(e->m_rect.bottom - top - textBlock) * g_half);
+        char text[256];
+        for (int i = e->m_topLine; i < e->m_topLine + e->m_visibleLines; ++i)
         {
-            if (i >= lineCount)
+            if (i >= e->m_lineCount)
                 continue;
-            TEXT_LINE *line = &edit->m_lines[i];
-            size_t count = (size_t)line->count;
-            strncpy(text, line->start, count);
-            text[count] = 0;
-            int y = (i - edit->m_topLine) * edit->m_lineHeight + baseY;
-            MapDrawText(g_font, edit->m_fontName, edit->m_fontSize, owner->m_canvasSurface, x, y, 1, 1,
-                        (COLORREF)edit->m_color, g_editMessagesTextFormat, text);
+            strncpy(text, e->m_lines[i].start, e->m_lines[i].count);
+            text[e->m_lines[i].count] = 0;
+            MapDrawText(g_font, e->m_fontName, e->m_fontSize, mapOwner->m_canvasSurface,
+                        (int)((float)(e->m_rect.left + e->m_rect.right) * g_half),
+                        (i - e->m_topLine) * e->m_lineHeight + bottom + top, 1, 1, (COLORREF)e->m_color,
+                        g_editMessagesTextFormat, text);
         }
 
-        static_cast<CControl *>(owner->m_buttons[4].widget)->Update();
-        static_cast<CControl *>(owner->m_buttons[5].widget)->Update();
-        static_cast<CControl *>(owner->m_buttons[6].widget)->Update();
-        static_cast<CControl *>(owner->m_buttons[11].widget)->Update();
-        static_cast<CControl *>(owner->m_buttons[12].widget)->Update();
-        static_cast<CControl *>(owner->m_buttons[7].widget)->Update();
-        static_cast<CControl *>(owner->m_buttons[8].widget)->Update();
+        static_cast<CControl *>(mapOwner->m_buttons[4].widget)->Update();
+        static_cast<CControl *>(mapOwner->m_buttons[5].widget)->Update();
+        static_cast<CControl *>(mapOwner->m_buttons[6].widget)->Update();
+        static_cast<CControl *>(mapOwner->m_buttons[11].widget)->Update();
+        static_cast<CControl *>(mapOwner->m_buttons[12].widget)->Update();
+        static_cast<CControl *>(mapOwner->m_buttons[7].widget)->Update();
+        static_cast<CControl *>(mapOwner->m_buttons[8].widget)->Update();
     }
     catch (int e)
     {
-        if (g_log)
-        {
-            g_log->AppendTrace((void *)e);
-            g_log->AppendTrace(g_logEditMessagesCallback);
-        }
+        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace(g_logEditMessagesCallback);
         throw 0;
     }
     catch (...)
     {
-        if (g_log)
-            g_log->AppendTrace(g_logEditMessagesCallback);
+        g_log->AppendTrace(g_logEditMessagesCallback);
         throw;
     }
 }

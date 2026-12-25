@@ -1984,6 +1984,8 @@ int g_flagTextures[40];
 int g_flagCounts[4];
 // GLOBAL: MAP 0x1002070C
 int g_flagMissing[4];
+// GLOBAL: MAP 0x10020720
+RECT g_messageEditRect = {0, 0, 0, 0};
 // GLOBAL: MAP 0x10020730
 int g_sectorActive;
 // GLOBAL: MAP 0x10020734

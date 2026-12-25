@@ -1812,3 +1812,55 @@ Measured after a full rebuild: `.text 0x1922a bytes on both sides`; reccmp
 **90.20%**, Progress **88.38%**, Implemented **97.99% (195 / 199)**; `datacmp`
 736 variables / 0 issues; `verexp` empty; annotations lint clean. The row
 remains below 100% and is marked `done` in the method queue.
+
+## CMainMap::EditMessagesCallback functional identity and register residue (2026-12-25)
+
+REA IDA disassembly `0x10009480` (643 bytes, body `0x10009480..0x100096ac`
+plus both catch funclets) confirms the complete body: request redraw, copy
+`m_messageRect` into a local `RECT`, copy `e->m_rect` into
+`g_messageEditRect`, blit `g_mapMessageTexture2`, compute the dead
+`m_maskedText`/`m_text` pointer (`m_mode == 1`), compute `top`, the visible
+line block from `min(m_lineCount, m_visibleLines) * m_lineHeight` and the
+bottom padding from `(m_rect.bottom - top - block) * g_half`, then loop over
+`m_topLine .. m_topLine + m_visibleLines`, skip `i >= m_lineCount`, copy each
+`m_lines[i]` text into the 256-byte stack buffer with `strncpy`, terminate it,
+and call `MapDrawText` at the half-width/half-height centre with the line
+height offset plus bottom padding and top; finally `Update` buttons
+`4,5,6,11,12,7,8`. Both catch handlers log unconditionally and rethrow; the
+previous source wrapped both `AppendTrace` calls in `if (g_log)` guards that
+the reference does not have. Reference stack frame is `0x148`; local names
+were chosen for C1XX name-hash buckets so the frame slots match:
+`rc` (2) at `-0x20`, `text[256]` (8) at `-0x120`, `sourceText` (8, declared
+before `text`) at `-0x124`, `i` (9) at `-0x128`, `top` (12) at `-0x12c`,
+`textBlock` (13) at `-0x130`, `mapOwner` (14) at `-0x134`, `bottom` (15) at
+`-0x138`, catch `e` at `-0x13c`, throw temp at `-0x140`, and the C2 cast/CSE
+temps at `-0x14c/-0x150/-0x154`. Added the missing `GLOBAL` marker
+`g_messageEditRect` at `0x10020720`, which resolved the four `<OFFSET>`
+operands in this body.
+
+Remaining residue is a C2 `/Og` local-register rotation/conflict tie:
+the reference starts the post-Cast region with `mov ecx, [esi+0x10]` and
+cycles scratch registers (`ecx/edx/eax`), ending the `MapDrawText` argument
+setup with `mov eax, [g_font]` (the 5-byte accumulator `A1` form); our build
+starts with `mov edx, [esi+0x10]`, cycles the same temporary roles shifted
+(`edx/ecx/eax`), and ends with `mov edx, [g_font]` (6-byte `8B 15`), which
+also shifts the two loop jump displacements by one byte (`jge 0xb2/jmp -0xcc`
+vs reference `jge 0xb1/jmp -0xcb`). The 148-instruction body, all mnemonics,
+operands, stack slots and control flow match; only register selection (and
+the resulting one-byte encoding/offset difference) remains. Probes with
+declaration/operand order, casts, expression grouping, prototype/header field
+types, loop scope forms, and compiler sub-flags all kept the same clean
+allocation phase; shifting a statement before `top` changes the emitted
+instruction order, not the reference shape. Naming recheck: canonical symbol
+`?EditMessagesCallback@CMainMap@@SIXPAVCEdit@@PAD@Z` and reference trace string
+`g_logEditMessagesCallback` read
+`"void CMainMap::EditMessagesCallback(CEdit *e, char *Temp)"`, confirming the
+`static __fastcall` signature and `e`/`Temp` parameter names; locals retain
+semantic names.
+
+Measured after a full rebuild: `.text 0x1923a bytes on both sides`; reccmp
+`--nolib` on the row **62.84% matching** (0.628378; effective false because
+of the one-byte jump displacement), overall Accuracy **90.53%**, Progress
+**88.71%**, Implemented **97.99% (195 / 199)**; `datacmp` 737 variables /
+0 issues; `verexp` empty; vtables 9/9 100%; annotations lint clean. The row
+remains below 100% and is marked `done` in the method queue.
