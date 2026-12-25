@@ -1790,3 +1790,50 @@ differences are compiler tie-breaks and implementation-detail residues.
   names the method or parameter, so the semantic name remains.
 - Report: Accuracy/Progress **87.71% / 87.71%** for `ENGINE`, Implemented
   **541/541**, `.text` parity `0x2b2ca`, `datacmp` issues **0**.
+
+## User-approved ENGINE inline asm restoration (2026-12-26)
+
+User approval `2026-12-26` (recorded in `AGENTS.md`) restored the original
+inline `__asm` blocks in four ENGINE bodies.
+
+- `ENGINE_2D_API::SaveScreenTga` (`0x401450`): **100.00%** (was 31.90%). The
+  reference 565-to-555 row conversion loop is the same inline-asm form as the
+  approved `MENU:SaveSurfaceAsTga` body; the local TGA header uses `word`
+  width/height fields, the sprite rect is copied from
+  `ENGINE::GetSpriteRect`, and `ENGINE::IsScreenFlipped == 0` selects the
+  `memcpy` path. All branch/relocation offsets match the reference.
+- `TakeScreenshot` (`0x4264E0`): **100.00%** (was 42.69%). The reference
+  scanline conversion loop is the same approved inline-asm form; `pitch` is
+  left uninitialized before `LockScreen`, the falling row pointer is updated
+  in place, and the dword shift math matches the reference.
+- `SERVER::Realize_Layers` (`0x4205C0`): **100.00%** (was 51.05%). Restored the
+  four rdtsc points (start/end in each `m_flags & 1` branch, saving/subtracting
+  through `g_renderTicks` and storing `item->m_time`), switched the layer/camera
+  accesses to direct `m_cores[ci]` indexing, copied the camera rect into a
+  local `RECT`, expressed the centre coordinates with the reference local
+  variable form and `g_f_half`, restored the direct intro projection
+  expressions, and matched the unsigned cheat-decode loop and signed
+  end-scene countdown checks.
+- `LAYER::ExecuteNormal` (`0x413930`): **96.52%** (was 45.23%). Restored both
+  rdtsc blocks (`g_engineTickSaved` save/subtract/store), left the catch
+  `outA`/`outB` outputs uninitialized, moved `m_executingId1 = -1` inside the
+  inner `try` after `Execute`, declared `entity` inside the active branch so
+  its spill lands before the first rdtsc, changed the owner lookup to the
+  reference `FindEntityInline` + memory re-index two-test shape with the
+  `ReadOwner` inline accessor guard, and restored both owner range checks and
+  the LF/LE entity-pointer sequence. All branches, SEH handlers, matrix math
+  and the two tests match `0x413930`. Remaining residue is only VC6 instruction
+  scheduling inside the inlined `ComputeEntityMatrix`
+  `G03_Matrix4::SetFromAngles` call setup: our build pipelines the six field
+  loads through `EAX/ECX/EDX` (loads 3 before the first push), whereas the
+  reference alternates `EAX/EDX` (loads 2 before the first push). The
+  instruction set and operands are otherwise identical; this small
+  register/schedule tie keeps the row below reccmp 100%.
+- Verification at this build: rows `0x401450`, `0x4205C0`, `0x4264E0` at
+  **100.00%**, `0x413930` at **96.52%**; `datacmp` **504 variables / 0
+  issues**; `verexp` empty (exit 0); `.text` parity checked (accepted ==
+  analysis); `update_html.py` wrote `ENGINE.html`, `ENGINE_full.html` and
+  refreshed `index.html`. (Concurrent unrelated `SERVER` class refactoring in
+  `ENGINE_SERVER_TYPES.h`/`g01_*` temporarily reports 15 vtables with 5
+  mismatches; before that concurrent header change the target had 13/13
+  vtables at 100%.)

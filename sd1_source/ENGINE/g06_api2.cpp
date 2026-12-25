@@ -134,25 +134,18 @@ long ENGINE_2D_API::SaveScreenTga(long id, const char *fileName)
         byte m_colorMapDepth;
         byte m_xOrigin[2];
         byte m_yOrigin[2];
-        byte m_width[2];
-        byte m_height[2];
+        word m_width;
+        word m_height;
         byte m_bitsPerPixel;
         byte m_descriptor;
     };
 
-    TgaFileHeader header;
-    memset(&header, 0, sizeof(header));
-    header.m_imageType = 2;
-    header.m_bitsPerPixel = 16;
+    TgaFileHeader header = {0, 0, 2, {0, 0}, {0, 0}, 0, {0, 0}, {0, 0}, 0, 0, 16, 0};
 
-    RECT rect;
-    lpContext->GetSpriteRect(&rect, (int)id);
-    dword width = (dword)rect.right;
-    dword height = (dword)rect.bottom;
-    header.m_width[0] = (byte)(width & 0xFF);
-    header.m_width[1] = (byte)((width >> 8) & 0xFF);
-    header.m_height[0] = (byte)(height & 0xFF);
-    header.m_height[1] = (byte)((height >> 8) & 0xFF);
+    RECT rectOut;
+    RECT rect = *lpContext->GetSpriteRect(&rectOut, (int)id);
+    header.m_width = (word)rect.right;
+    header.m_height = (word)rect.bottom;
 
     HANDLE hFile = CreateFileA(fileName, GENERIC_WRITE, FILE_SHARE_READ, 0, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
     if (hFile == INVALID_HANDLE_VALUE)
@@ -166,26 +159,43 @@ long ENGINE_2D_API::SaveScreenTga(long id, const char *fileName)
         return -1;
 
     dword stride = (dword)lpContext->GetSpriteLineSize((int)id);
-    byte *row = surface + 2 * ((height * stride) >> 1);
-    dword rowStep = 2 * (stride >> 1);
-    dword lineBytes = 2 * width;
-    int rows = (int)height;
-    if (rows > 0)
+    byte *row = surface + 2 * ((stride * rect.bottom) >> 1);
+    if (rect.bottom > 0)
     {
-        int y = rows;
+        dword rowStep = 2 * (stride >> 1);
+        dword lineBytes = 2 * (dword)rect.right;
+        int rows = (int)rect.bottom;
         do
         {
             row -= rowStep;
-            word *src = (word *)row;
-            int count = (int)(stride >> 1);
-            for (int i = 0; i < count; ++i)
+            if (ENGINE::IsScreenFlipped == 0)
             {
-                word pixel = src[i];
-                g_screenSaveBuffer[i] = (word)(((pixel >> 1) & 0x7FE0) | (pixel & 0x1F));
+                memcpy(g_screenSaveBuffer, row, stride);
+            }
+            else
+            {
+                __asm
+                {
+                    mov esi, row
+                    mov edi, offset g_screenSaveBuffer
+                    mov ecx, stride
+                    shr ecx, 1
+                save_screen_conv_loop:
+                    movzx eax, word ptr [esi]
+                    mov ebx, eax
+                    and eax, 1Fh
+                    shr ebx, 1
+                    and ebx, 7FE0h
+                    or eax, ebx
+                    mov word ptr [edi], ax
+                    add esi, 2
+                    add edi, 2
+                    dec ecx
+                    jnz save_screen_conv_loop
+                }
             }
             WriteFile(hFile, g_screenSaveBuffer, lineBytes, &written, 0);
-            --y;
-        } while (y);
+        } while (--rows);
     }
     lpContext->UnlockSprite((int)id, (int)row);
     CloseHandle(hFile);

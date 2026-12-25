@@ -622,44 +622,51 @@ void TakeScreenshot()
         return;
     fwrite(header, 0x14, 1, stream);
 
-    int pitch = 0;
-    ENGINE *g04Context = reinterpret_cast<ENGINE *>(lpContext);
-    byte *surface = (byte *)g04Context->LockScreen(&pitch);
+    int pitch;
+    byte *surface = (byte *)reinterpret_cast<ENGINE *>(lpContext)->LockScreen(&pitch);
     if (!surface)
         return;
 
-    int height = lpContext->m_screenHeight;
     int row = 0;
-    byte *ptr = surface + 2 * ((pitch * height) >> 1);
-    if (height > 0)
+    byte *rowPtr = surface + 2 * (((dword)pitch * (dword)lpContext->m_screenHeight) >> 1);
+    if (lpContext->m_screenHeight > 0)
     {
         for (;;)
         {
-            byte *rowPtr = ptr - 2 * (pitch >> 1);
-            byte *savedRow = rowPtr;
-            if (g04Context->IsScreenFlipped())
+            rowPtr -= 2 * ((dword)pitch >> 1);
+            if (!reinterpret_cast<ENGINE *>(lpContext)->IsScreenFlipped())
             {
-                WORD *src = (WORD *)rowPtr;
-                WORD *dst = (WORD *)g_scanlineConvertBuffer;
-                unsigned int count = (unsigned int)pitch >> 1;
-                do
-                {
-                    WORD value = *src++;
-                    *dst++ = (WORD)(((value >> 1) & 0x7FE0) | (value & 0x1F));
-                } while (--count);
+                memcpy(g_scanlineConvertBuffer, rowPtr, (dword)pitch);
             }
             else
             {
-                memcpy(g_scanlineConvertBuffer, rowPtr, pitch);
+                __asm
+                {
+                    mov esi, rowPtr
+                    mov edi, offset g_scanlineConvertBuffer
+                    mov ecx, pitch
+                    shr ecx, 1
+                screenshot_conv_loop:
+                    movzx eax, word ptr [esi]
+                    mov ebx, eax
+                    and eax, 1Fh
+                    shr ebx, 1
+                    and ebx, 7FE0h
+                    or eax, ebx
+                    mov word ptr [edi], ax
+                    add esi, 2
+                    add edi, 2
+                    dec ecx
+                    jnz screenshot_conv_loop
+                }
             }
             fwrite(g_scanlineConvertBuffer, 2, lpContext->m_screenWidth, stream);
             ++row;
-            if (row >= height)
+            if (row >= lpContext->m_screenHeight)
                 break;
-            ptr = savedRow;
         }
     }
-    g04Context->UnlockScreen();
+    reinterpret_cast<ENGINE *>(lpContext)->UnlockScreen();
     fclose(stream);
 
     ++g_strScreenshotTgaName[7];

@@ -30,11 +30,17 @@ inline ENGINE_ENTITY *LAYER::FindEntityInline(int handle)
         int index = m_handleMap[handle];
         if (index >= 0 && index < count)
         {
-            if (m_entities[index] != 0)
-                return m_entities[index];
+            ENGINE_ENTITY *entity = m_entities[index];
+            if (entity != 0)
+                return entity;
         }
     }
     return 0;
+}
+
+inline int ReadOwner(ENGINE_ENTITY *entity)
+{
+    return entity->m.m_ownerId;
 }
 
 inline void LAYER::MoveEntitySlot(int fromIndex, int toIndex)
@@ -908,11 +914,6 @@ int LAYER::ExecuteExclusive(dword DeltaTime)
     }
 }
 
-inline dword ENGINE_ReadTimestamp()
-{
-    return GetTickCount();
-}
-
 int LAYER::ExecuteNormal(dword DeltaTime)
 {
     try
@@ -921,49 +922,56 @@ int LAYER::ExecuteNormal(dword DeltaTime)
             return 0;
         for (int i = 0; i < m_entityCount; ++i)
         {
-            ENGINE_ENTITY *entity = m_entities[i];
-            if ((int)entity <= 0)
+            if ((int)m_entities[i] <= 0)
                 throw g_strInvalidEntityPointer;
-            if (entity->m.m_active != 0)
+            if (m_entities[i]->m.m_active != 0)
             {
-                dword start = ENGINE_ReadTimestamp();
-                g_engineTickSaved = start;
+                ENGINE_ENTITY *entity = m_entities[i];
+                __asm
+                    {
+                    rdtsc
+                    mov g_engineTickSaved, eax
+                    }
                 entity->m.m_slotIndex = i;
                 m_executingId1 = entity->m.m_id;
                 try
                 {
                     entity->Execute(DeltaTime);
+                    m_executingId1 = -1;
                 }
                 catch (...)
                 {
-                    char *outA = 0;
-                    char *outB = 0;
+                    char *outA;
+                    char *outB;
                     m_executingId1 = -1;
                     m_baseApi.GetResourceNames(entity->m.m_serviceId, &outA, &outB);
                     wsprintfA(g_sharedMessageBuffer, g_strEntityIllegalOperation, outA, outB, entity->m.m_id);
                     _DeleteEntity(entity->m.m_id, 1);
                     throw g_sharedMessageBuffer;
                 }
-                m_executingId1 = -1;
-                dword elapsed = ENGINE_ReadTimestamp() - start;
-                g_engineTickSaved = elapsed;
-                entity->m.m_ticks = elapsed;
+                __asm
+                    {
+                    rdtsc
+                    sub eax, g_engineTickSaved
+                    mov g_engineTickSaved, eax
+                    }
+                entity->m.m_ticks = g_engineTickSaved;
 
                 if (entity->m.m_flags & 0x10)
                 {
                     int owner = entity->m.m_ownerId;
-                    if (owner > 0)
+                    if (owner <= 0)
                     {
-                        if (owner < 0x2800 && owner >= 10)
+                        ComputeEntityMatrix(entity, 0);
+                    }
+                    else if (ReadOwner(entity) < 0x2800)
+                    {
+                        if (FindEntityInline(owner) != 0)
                         {
-                            ENGINE_ENTITY *parent = FindEntityInline(owner);
+                            ENGINE_ENTITY *parent = m_entities[m_handleMap[owner]];
                             if (parent != 0)
                                 ComputeEntityMatrix(entity, parent);
                         }
-                    }
-                    else
-                    {
-                        ComputeEntityMatrix(entity, 0);
                     }
                 }
             }
