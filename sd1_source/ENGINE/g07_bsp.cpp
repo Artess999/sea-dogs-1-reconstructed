@@ -6,12 +6,10 @@ BspBuildNode::~BspBuildNode()
 {
     if (m_frontChild)
     {
-        m_frontChild->~BspBuildNode();
-        ::operator delete(m_frontChild);
+        delete m_frontChild;
     }
     if (m_backChild)
     {
-        m_backChild->~BspBuildNode();
-        ::operator delete(m_backChild);
+        delete m_backChild;
     }
 }
