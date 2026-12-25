@@ -2683,3 +2683,39 @@ Measured after a full MAP rebuild: `.text 0x1926a bytes on both sides`; reccmp
 `--nolib` row **100.00%**; Accuracy **96.60%**, Progress **95.63%**,
 Implemented **98.99% (197 / 199)**; `datacmp` 749 variables / 0 issues;
 `verexp` empty; analysis parity clean.
+
+## CMainMap::ShowIslandCell functional identity and exact match (2026-12-26)
+
+REA IDA disassembly `0x100039B0` (`0x100039B0..0x10003B93` plus the two
+catch funclets at `0x10003B96..`, 563 bytes) confirms the complete body:
+`GetSpriteRect`, early `return 0` when `flag == 0 && m_cells[x][y] != 0`,
+mark the cell, compute `startX = x - rc.right / 2` and
+`startY = y - rc.bottom / 2`, lock the sprite and `m_mapOpenImage`, show the
+two `MessageBoxA` lock-failure errors, then compose the sprite over the map
+surface: `(*dst & 0xFFFFFF) | (min((src >> 24) + (*dst >> 24), 0xFF) << 24)`.
+Both catch handlers log through `g_log` unconditionally (`int` also logs
+the exception value) and rethrow. The outer loop iterates `rc.right` and the
+inner loop `rc.bottom` while the source stride advances by `rc.right`, the
+same transposed-bounds original defect as `ShowCell` (preserved verbatim per
+`docs/original-engine-bugs.md` entry 21).
+
+The previous 30.38% source had no `try`/`catch` so the SEH prologue, catch
+funclets and trace-string references were missing, and it used untransposed
+loop bounds. Mirroring the verified `ShowCell` source shape (try-scope locals
+in reference `/Od` name-hash order: `readPos`, `lineOffset`, `topY`,
+`dstPixels`, `imagePixels`, `destWidth`, `inputWidth`, `scanLine`,
+`mapX`, `srcColumn`, `destXPos`, `colorPtr`, `resultAlpha`, `dy`;
+reference expression shapes and ternary alpha clamp) reproduces every
+instruction and stack slot with an empty diff. The row is now **100.00%** and
+left the queue.
+
+Naming recheck: the canonical symbol `?ShowIslandCell@CMainMap@@QAEHJJJJ@Z`
+and the reference trace string `"BOOL CMainMap::ShowIslandCell(long x, long y,
+long flag, long sprite)"` confirm the four parameters `x`, `y`, `flag`,
+`sprite`; no reference MAP DLL string names the locals, so their semantic
+names are kept.
+
+Measured after a full MAP rebuild: `.text 0x192ca bytes on both sides`; reccmp
+`--nolib` row **100.00%**; Accuracy **97.66%**, Progress **97.17%**,
+Implemented **99.50% (198 / 199)**; `datacmp` 749 variables / 0 issues;
+`verexp` empty; analysis parity clean; annotations lint clean.

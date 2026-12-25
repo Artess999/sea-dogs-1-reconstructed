@@ -377,10 +377,8 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
   `esi` for the source/destination column, and `0x10003dce` advances the
   source index by `rc.right`. `ShowIslandCell` at `0x100039b0` has the same
   pattern (`0x10003ae1`/`0x10003aef`/`0x10003af4`/`0x10003afd`/`0x10003b78`).
-- Reconstruction status: preserved verbatim in `ShowCell` to match `ref/`
-  (the row matches at 100%); `ShowIslandCell` is still below closure and its
-  source currently keeps the untransposed bounds, so matching it will need the
-  same preservation.
+- Reconstruction status: preserved verbatim in both `ShowCell` and
+  `ShowIslandCell` to match `ref/` (both rows match at 100%).
 
 ### 22. Uninitialized `bestPosition` in `Camera::Execute` (`CAMERA_FOLLOW`, `0x10001410`)
 

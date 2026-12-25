@@ -41,42 +41,68 @@ static inline float ComputeSectorAngle(float targetX, float targetY, float shipX
 BOOL CMainMap::ShowIslandCell(long x, long y, long flag, long sprite)
 {
     RECT rc;
-    g_api2d->GetSpriteRect(sprite, &rc);
-    if (flag == 0 && m_cells[x][y] != 0)
-        return 0;
-    m_cells[x][y] = 1;
-    int startX = x - rc.right / 2;
-    int startY = y - rc.bottom / 2;
-    dword *srcPixels = (dword *)g_api2d->LockSprite(sprite);
-    dword *dstPixels = (dword *)g_api2d->LockSprite(m_mapOpenImage);
-    int mapWidth = m_mapCloseRect.right;
-    if ((int)srcPixels < 10000)
-        MessageBoxA(0, g_showIslandCellSpriteLockErrorText, g_showIslandCellSpriteErrorCaption, 0);
-    if ((int)dstPixels < 10000)
-        MessageBoxA(0, g_showIslandCellMapLockErrorText, g_showIslandCellMapErrorCaption, 0);
-    int rowOffset = mapWidth * startY;
-    int srcOffset = 0;
-    for (int row = 0; row < rc.bottom; ++row)
+    try
     {
-        for (int col = 0; col < rc.right; ++col)
+        int readPos;
+        int lineOffset;
+        int topY;
+        dword *dstPixels;
+        dword *imagePixels;
+        int destWidth;
+        int inputWidth;
+        int scanLine;
+        int mapX;
+        int srcColumn;
+        int destXPos;
+        dword *colorPtr;
+        dword resultAlpha;
+        int dy;
+        g_api2d->GetSpriteRect(sprite, &rc);
+        if (flag == 0 && m_cells[x][y] != 0)
+            return 0;
+        m_cells[x][y] = 1;
+        mapX = (int)x - rc.right / 2;
+        topY = (int)y - rc.bottom / 2;
+        imagePixels = (dword *)g_api2d->LockSprite(sprite);
+        inputWidth = rc.right;
+        dstPixels = (dword *)g_api2d->LockSprite(m_mapOpenImage);
+        destWidth = m_mapCloseRect.right;
+        if ((int)imagePixels < 10000)
+            MessageBoxA(0, g_showIslandCellSpriteLockErrorText, g_showIslandCellSpriteErrorCaption, 0);
+        if ((int)dstPixels < 10000)
+            MessageBoxA(0, g_showIslandCellMapLockErrorText, g_showIslandCellMapErrorCaption, 0);
+        lineOffset = destWidth * topY;
+        readPos = 0;
+        for (scanLine = 0; scanLine < rc.right; ++scanLine)
         {
-            int dx = startX + col;
-            int dy = startY + row;
-            if (dx >= 0 && dy >= 0 && dx < m_mapCloseRect.right && dy < m_mapCloseRect.bottom)
+            for (srcColumn = 0; srcColumn < rc.bottom; ++srcColumn)
             {
-                dword *dst = &dstPixels[dx + rowOffset];
-                dword src = srcPixels[srcOffset + col];
-                dword alpha = (src >> 24) + (*dst >> 24);
-                dword rgb = *dst & 0xFFFFFF;
-                if (alpha > 0xFF)
-                    alpha = 0xFF;
-                *dst = (alpha << 24) | rgb;
+                destXPos = srcColumn + mapX;
+                dy = scanLine + topY;
+                if (destXPos >= 0 && dy >= 0 && destXPos < m_mapCloseRect.right && dy < m_mapCloseRect.bottom)
+                {
+                    colorPtr = &dstPixels[srcColumn + lineOffset + mapX];
+                    resultAlpha = (imagePixels[readPos + srcColumn] >> 24) + (*colorPtr >> 24);
+                    *colorPtr &= 0xFFFFFF;
+                    *colorPtr |= ((resultAlpha > 0xFF) ? 0xFF : resultAlpha) << 24;
+                }
             }
+            lineOffset += destWidth;
+            readPos += inputWidth;
         }
-        rowOffset += mapWidth;
-        srcOffset += rc.right;
+        return 1;
     }
-    return 1;
+    catch (int e)
+    {
+        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace(g_logShowIslandCell);
+        throw 0;
+    }
+    catch (...)
+    {
+        g_log->AppendTrace(g_logShowIslandCell);
+        throw;
+    }
 }
 
 BOOL CMainMap::ShowCell(long x, long y, long flag, long sprite)
