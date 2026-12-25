@@ -1,23 +1,23 @@
 # shelf - procedural shelf terrain entity
 
-Status: **IN PROGRESS / needs-decision** (2026-12-22). First pass complete over
+Status: **IN PROGRESS / needs-decision** (2026-12-25). First pass complete over
 the working-tree rework on top of `bdffee9`; the exact rows that are closed are
 committed, while `SHELF::Realize` remains below the 93-99% module bar. Current
-committed form is the best measured variant: **Accuracy 93.17% / Progress
-93.17%**, `SHELF::Realize` **37.60**, `GenerateHeights` **70.31**; the
+committed form is the best measured variant: **Accuracy 93.11% / Progress
+93.11%**, `SHELF::Realize` **40.10**, `GenerateHeights` **70.31**; the
 constructor and destructor are exact at 100.00.
 
 ## Current numbers (base build `/O2` + target `/Ob2`)
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **92.92%**, Progress **92.92%**, Implemented **13/13** |
-| exact rows | 11/13 exact; open rows: `SHELF::Realize` **37.60**, `GenerateHeights` **70.31** |
+| `reccmp --nolib` | Accuracy **93.11%**, Progress **93.11%**, Implemented **13/13** |
+| exact rows | 11/13 exact; open rows: `SHELF::Realize` **40.10**, `GenerateHeights` **70.31** |
 | `datacmp --all --verbose` | **2 variables, 0 issues**: `g_zero` MATCH, `g_height` MATCH |
 | `verexp` | empty (exit 0) |
 | `vtable` | **2 tables, 100%**: SHELF 9 slots at `0x10007098`, Entity 9 slots at `0x100070bc` |
-| `build_debug_vc6.py` | `.text 0x5362 bytes on both sides` |
-| `.text` | ref **`0x53b2`**, accepted/analysis **`0x5362`** (-0x50) |
+| `build_debug_vc6.py` | `.text 0x5302 bytes on both sides` |
+| `.text` | ref **`0x53b2`**, accepted/analysis **`0x5302`** (-0xb0) |
 | `.rdata` | ref **`0x88b`**, accepted **`0x88b`** (equal), analysis `0x8ab` (+0x20 debug dir) |
 | `.data` | ref/accepted/analysis **`0xd40`** (equal); literals `shelf.tf`/`ISLAND` in reference order/bytes |
 | `.reloc` | ref **`0x5a8`**, ours **`0x5ac`** |
@@ -30,24 +30,27 @@ constructor and destructor are exact at 100.00.
   `byte *p = g_height;` and uses `((x) & 0xFF)` masks on all four corners
   (reference uses a local base pointer and masked indices). Exact
   instructions/frame match; `.data`/`.rdata` unaffected.
-- **`SHELF::f4` 21.69 -> 41.72.** Semantic fixes/reshapes:
-  * `SHELF_VIEW` has `CVECTOR pos` at +0x18; f4 copies the 12-byte struct
-    `cam = view->pos` and uses `cam.x/y/z` (field-width/order fixed).
-  * Nested `CVECTOR` operators `+`/`*` added for inline vector math.
-  * `MakeEdgeVertex` reconstructed as original vector style: `pos` struct copy,
-    `dx/dy/dz` (`dy`, `dz` `volatile`), `len`, explicit `norm` vector, `off`
-    vector, `out = norm * 1000.0f + off`, struct copy back to dst, then u/v.
-  * One shared `stride = m_B0 + 1` spans terrain, triangle and skirt code.
-  * Terrain builds `CVECTOR pos` (x, y, z) and copies it into the vertex
-    via `*(CVECTOR *)v = pos;`; `rowBase`/`fz` computed in outer loop.
-  * Triangle split loop uses `v0`/`other` locals and repeats
-    `stride + other + 1`; loop bounds use `m_B0` directly; skirt loops no
-    longer have redundant `if (m_B0 > 0)` guards.
-  * `radius2` is uninitialized until the island branch; f4 fog colour uses
-    `(int)((float)exp(fog) * 255.0f)`, compiling to
-    `fmul dword ptr [0x100070e0]` (ref bytes `00 00 7f 43`), with `.rdata`
-    constant layout matching reference (`255.0f`, `-0.8f`, double `10.0`,
-    double `1.0`, `-0.001f`, double `0.2/0.005`, `1000/-1000/250`).
+- **`SHELF::Realize` 37.60 -> 40.10.** Current CVECTOR form:
+  * `SHELF_VIEW` has `CVECTOR pos` at +0x18; Realize copies the 12-byte struct
+    `cameraPos = cameraView->pos` and uses `.x/.y/.z`.
+  * `MakeEdgeVertex` keeps `CVECTOR` locals and explicit component math for the
+    projected vertex (`normal.x * 1000.0f + offset.x`, etc.), avoiding the
+    `CVECTOR` operator-constructor temporaries; `u`/`v` use `m_uvScale`.
+  * One shared `vertexStride = m_gridCells + 1` spans terrain, triangle and
+    skirt code; `halfCells` is declared before `vertexStride` (this positive
+    declaration-order tie-break raised the row from 39.76 to 40.10).
+  * Terrain builds `CVECTOR worldPos` and copies it into `vertex->pos`;
+    triangle split loop uses `diagonalFlip`/`vertexIndex`/`otherIndex` and
+    shared `stride`; skirt strips use incremental indices and inlined
+    `MakeEdgeVertex` copies.
+  * `islandRadiusSq` is uninitialized until the island branch; fog colour uses
+    `(int)((float)exp(fog) * 255.0f)` with `.rdata` constants matching the
+    reference (`255.0f`, `-0.8f`, double `10.0`, double `1.0`, `-0.001f`,
+    double `0.2/0.005`, `1000/-1000/250`).
+  * REA IDA pseudocode/asm and the full reference listing confirm the current
+    logic is functionally identical: billboard fallback, camera/transform,
+    island radius test, terrain vertex/colour loop, triangle split, four edge
+    loops and four strip loops, then `SERVICE::DrawMesh(&m_mesh)`.
 - **`GenerateHeights` 12.09 -> 70.31.** Rewritten with explicit `a`/`b` byte
   temporaries, four flat midpoint blocks, `unsigned char *p = &g_height[...]`
   for the centre block, `((a + b) >> 1)` average, clamped to 1..255, and four
@@ -142,15 +145,20 @@ volatile/cast variants, and the `SHELF.h` layout experiments.
 
 ## Residues (honest; acceptance not met)
 
-1. **`SHELF::f4` 41.72 (ref 860 instructions / frame 0x108; ours 840
-   instructions / frame 0x104).** All high-level behaviour, calls, constants,
-   loops, skirt formulas, billboard fallback and colour/falloff math are
-   present. Remaining differences are not missing statements or handlers:
+1. **`SHELF::Realize` 40.10 (ref 860 instructions / frame 0x108; ours 806
+   instructions / frame 0x100, 334 matched instructions).** All high-level
+   behaviour, calls, constants, loops, skirt formulas, billboard fallback and
+   colour/falloff math are present. Remaining differences are not missing
+   statements or handlers:
    the global register allocation/stack-slot coloring differs (camera slots
-   -0xE8..-0xE0 vs reference -0xF4..-0xEC, `stride`/`half` spilled instead of
-   held in `edi`/`ebp`, triangle/skirt register roles), instruction scheduling
-   inside terrain/triangle/edge/skirt loops differs, and a few loop-shape
-   sequences are shorter than the reference. This is the main open row.
+   -0xE8..-0xE0 vs reference -0xF4..-0xEC, `halfCells`/`vertexStride` and
+   edge-copy slots, triangle/skirt register roles), the reference materializes
+   `cameraPos` x/z edge copies and a stack `deltaY=0.0f` (adding three
+   instructions per edge loop), and the skirt strip loops have different
+   induction-variable spill shapes. Terrain/triangle/edge/skirt scheduling
+   still differs; this is the main open row. Named `ScaleVector`/`AddVector`
+   helpers matched 41.26 but duplicate the shared `CVECTOR` operators and were
+   not kept; explicit component projection math is the clean form.
 2. **`GenerateHeights` 70.31.** Same instruction multiset/control flow,
    identical 7 calls / 15 jcc / 5 jmp / frame, 256 instructions both sides;
    difference is compiler register and scheduling choice in the midpoint
@@ -164,14 +172,14 @@ volatile/cast variants, and the `SHELF.h` layout experiments.
    cached index changes only the compare operand order, and the reference
    register tie-break was not reachable. Source permutations and all tested
    flags did not flip it.
-3. **Diagnostics outside acceptance:** `.text` `0x5362` against `0x53b2`
-   (-0x50), `.rdata` accepted and `.data` equal, `.reloc` `0x5ac` against
+3. **Diagnostics outside acceptance:** `.text` `0x5302` against `0x53b2`
+   (-0xb0), `.rdata` accepted and `.data` equal, `.reloc` `0x5ac` against
    `0x5a8`, Rich `COMPILER-MATCH`, analysis `.text` equal to accepted
-   `0x5362`, module range structurally clean.
+   `0x5302`, module range structurally clean.
 
-- The shelf view, local vectors and `SHELF_VERTEX::pos` now use the original
-  common `CVECTOR` (`COMMON_H/cvector.h`); the duplicate local `+`/`*`
-  operators were removed. `SHELF_VERTEX` keeps `CVECTOR pos` as its first
-  member instead of a union alias (VC6 rejects CVECTOR union members), and the
-  dynamic initializer symbol renamed to `$E3`; `Realize` is 37.60% with the
-  same statements and compiler scheduling residue.
+- The shelf view, local vectors and `SHELF_VERTEX::pos` use the common
+  `CVECTOR` (`COMMON_H/cvector.h`); the duplicate local `+`/`*` operators were
+  removed. `SHELF_VERTEX` keeps `CVECTOR pos` as its first member instead of a
+  union alias (VC6 rejects CVECTOR union members), and the dynamic initializer
+  symbol is `$E3`; `Realize` is 40.10% with the same statements and compiler
+  scheduling residue.

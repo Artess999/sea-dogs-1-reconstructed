@@ -103,7 +103,10 @@ static inline void MakeEdgeVertex(SHELF_VERTEX *dstVertex, SHELF_VERTEX *srcVert
     offset.x = cameraPos.x;
     offset.y = sourcePos.y;
     offset.z = cameraPos.z;
-    CVECTOR projectedPos = normal * 1000.0f + offset;
+    CVECTOR projectedPos;
+    projectedPos.x = normal.x * 1000.0f + offset.x;
+    projectedPos.y = normal.y * 1000.0f + offset.y;
+    projectedPos.z = normal.z * 1000.0f + offset.z;
     dstVertex->pos = projectedPos;
 
     dstVertex->u = shelf->m_uvScale * dstVertex->pos.x;
@@ -184,8 +187,8 @@ long SHELF::Realize(dword, long)
         return 1;
     }
 
-    int vertexStride = m_gridCells + 1;
     int halfCells = m_gridCells >> 1;
+    int vertexStride = m_gridCells + 1;
     SHELF_VERTEX *vertex = m_mesh.vertices;
     int startX = (int)(cameraPos.x / m_cellSize) - halfCells;
     int startZ = (int)(cameraPos.z / m_cellSize) - halfCells;
