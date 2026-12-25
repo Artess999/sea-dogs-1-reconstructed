@@ -444,7 +444,7 @@ void PLANE::AdvanceGroupOrder(int index, int delta)
             int targetFound = 0;
             for (j = 0; j < m_count; ++j)
             {
-                if (m_records[j].m_id == targetId)
+                if (targetId == m_records[j].m_id)
                 {
                     targetFound = 1;
                     break;
@@ -457,8 +457,10 @@ void PLANE::AdvanceGroupOrder(int index, int delta)
         {
             int alreadyTargeted = 0;
             int *targetPtr = m_records[index].m_targets;
-            while (*targetPtr > 0)
+            while (1)
             {
+                if (*targetPtr <= 0)
+                    break;
                 if (*targetPtr == m_records[i].m_id)
                 {
                     alreadyTargeted = 1;
@@ -487,8 +489,10 @@ void PLANE::AdvanceGroupOrder(int index, int delta)
         {
             int alreadyTargeted = 0;
             int *targetPtr = m_records[index].m_targets;
-            while (*targetPtr > 0)
+            while (1)
             {
+                if (*targetPtr <= 0)
+                    break;
                 if (*targetPtr == m_records[i].m_id)
                 {
                     alreadyTargeted = 1;
