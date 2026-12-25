@@ -415,8 +415,10 @@ float SAIL::BlockRandom(int index)
 
 static __inline float SailEdgeLengthSquared(const float *from, const float *to)
 {
-    return (from[2] - to[2]) * (from[2] - to[2]) + (from[1] - to[1]) * (from[1] - to[1])
-           + (from[0] - to[0]) * (from[0] - to[0]);
+    float squaredZ = (from[2] - to[2]) * (from[2] - to[2]);
+    float squaredY = (from[1] - to[1]) * (from[1] - to[1]);
+    float squaredX = (from[0] - to[0]) * (from[0] - to[0]);
+    return squaredZ + squaredY + squaredX;
 }
 
 dword SAIL::ProcessMessage(LPBYTE pData)
