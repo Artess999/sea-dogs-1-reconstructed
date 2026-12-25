@@ -36,8 +36,24 @@ MenuPath::MenuPath(const char *file, const char *dir, const char *lang)
         sprintf(m_interface, g_strResourceTextsSIniInterfaceIni, lang);
 }
 
+static __inline char *SplitTemplateToken(const char *source, char *out, const char *delim)
+{
+    if (!source || !out || !delim)
+        return 0;
+    char *dst = out;
+    int remaining = (int)strlen(source);
+    while (remaining-- != 0)
+    {
+        if (*source == *delim)
+            break;
+        *dst++ = *source++;
+    }
+    *dst = 0;
+    return remaining > 0 ? (char *)(source + 1) : (char *)source;
+}
+
 // 0x1000EFE0
-const char *MenuPath::ResolveTemplate(char *source)
+void MenuPath::ResolveTemplate(char *source)
 {
     char destination[1024];
     char keyName[1024];
@@ -46,36 +62,13 @@ const char *MenuPath::ResolveTemplate(char *source)
     memset(destination, 0, sizeof(destination));
     const char *segment = source;
     const char *p = FindLayoutToken(source, g_strTemplateOpenMarker);
-    const char *result = p;
     if (p)
     {
         do
         {
             strncat(destination, segment, (size_t)(p - segment - 1));
-            segment = p;
-            if (p && g_strTemplateCloseMarker[0])
-            {
-                unsigned int length = (unsigned int)strlen(p) + 1;
-                char *key = keyName;
-                int remaining = (int)length - 2;
-                if (length != 1)
-                {
-                    char delim = g_strTemplateCloseMarker[0];
-                    do
-                    {
-                        if (*segment == delim)
-                            break;
-                        *key++ = *segment++;
-                    } while (remaining--);
-                }
-                *key = 0;
-                if (remaining > 0)
-                    ++segment;
-            }
-            else
-            {
-                segment = 0;
-            }
+            const char *next = SplitTemplateToken(p, keyName, g_strTemplateCloseMarker);
+            segment = next;
             returned[0] = 0;
             GetPrivateProfileStringA(g_strIniAppName, keyName, g_strDefaultProfileValue, returned, 0x400, m_interface);
             strcat(destination, returned);
@@ -83,10 +76,8 @@ const char *MenuPath::ResolveTemplate(char *source)
         } while (p);
         if (segment)
             strcat(destination, segment);
-        result = (const char *)(strlen(destination) + 1);
-        memcpy(source, destination, (size_t)result);
+        strcpy(source, destination);
     }
-    return result;
 }
 
 // 0x1000F160
@@ -259,7 +250,7 @@ char *MenuPath::GetKey(const char *app, const char *key)
 }
 
 // 0x1000F640
-const char *MenuPath::GetKeyCopy(const char *app, const char *key, char *out)
+void MenuPath::GetKeyCopy(const char *app, const char *key, char *out)
 {
     char expanded[1024];
     char *value = m_value;
@@ -312,7 +303,7 @@ const char *MenuPath::GetKeyCopy(const char *app, const char *key, char *out)
         }
     } while (i < strlen(m_value));
     out[dst] = 0;
-    return ResolveTemplate(out);
+    ResolveTemplate(out);
 }
 
 // 0x1000F7A0

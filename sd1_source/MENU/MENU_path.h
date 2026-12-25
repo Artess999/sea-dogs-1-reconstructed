@@ -15,12 +15,12 @@ class MenuPath
 {
 public:
     MenuPath(const char *file, const char *dir, const char *lang);                  // 0xEF00
-    const char *ResolveTemplate(char *source);                                      // 0xEFE0
+    void ResolveTemplate(char *source);                                             // 0xEFE0
     char *GetKeyByName(const char *name);                                           // 0xF160
     const char *ResolveApp(const char *app, char *source);                          // 0xF1A0
     void ReadKey(const char *app, const char *key, char *out);                      // 0xF410
     char *GetKey(const char *app, const char *key);                                 // 0xF520
-    const char *GetKeyCopy(const char *app, const char *key, char *out);            // 0xF640
+    void GetKeyCopy(const char *app, const char *key, char *out);                   // 0xF640
     void GetText(char *source);                                                     // 0xF7A0
     BOOL WriteKey(const char *app, const char *key, const char *value);             // 0xF830
     int GetInt(const char *app, const char *key, int *out);                         // 0xF860
