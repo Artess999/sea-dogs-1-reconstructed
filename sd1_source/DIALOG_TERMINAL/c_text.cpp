@@ -125,14 +125,14 @@ int DT_TEXT::SelectIndex(int index)
 
 int DT_TEXT::SelectRecord(char *name)
 {
-    char *requestedName = name;
+    const char *requestedName = name;
     int tagPos = -1;
     while (1)
     {
         ++tagPos;
         tagPos = FindTag(tagPos, 'N', &name);
         if (tagPos < 0)
-            return 0;
+            goto fail;
         if (_strcmpi(requestedName, name) == 0)
             break;
     }
@@ -143,19 +143,22 @@ int DT_TEXT::SelectRecord(char *name)
     else
         m_recordTitle = name;
     m_linkCount = 0;
-    if (m_rawData && tagPos + 1 >= 0)
+
+    while (1)
     {
         ++tagPos;
+        if (!m_rawData || tagPos < 0)
+            return 1;
         while (1)
         {
             tagPos = FindTag(tagPos, '*', &name);
             if (tagPos < 0)
-                break;
+                return 1;
             char tagType = m_rawData[tagPos + 1];
             if (tagType == 'L')
             {
                 if (tagPos < 0)
-                    break;
+                    return 1;
                 if (IsLinkOne(tagPos))
                 {
                     m_links[m_linkCount].m_name = name;
@@ -164,17 +167,17 @@ int DT_TEXT::SelectRecord(char *name)
                         m_links[m_linkCount].m_title = name;
                     ++m_linkCount;
                 }
-                ++tagPos;
-                continue;
+                break;
             }
             if (tagType == 'N')
-                break;
+                return 1;
             ++tagPos;
             if (tagPos < 0 || tagPos > (int)m_fileSize)
-                break;
+                return 1;
         }
     }
-    return 1;
+fail:
+    return 0;
 }
 
 int DT_TEXT::FindTag(int start, char tag, char **out)
