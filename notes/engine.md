@@ -1791,6 +1791,38 @@ differences are compiler tie-breaks and implementation-detail residues.
 - Report: Accuracy/Progress **87.71% / 87.71%** for `ENGINE`, Implemented
   **541/541**, `.text` parity `0x2b2ca`, `datacmp` issues **0**.
 
+## SERVER::SERVER (2026-12-26)
+
+- `SERVER::SERVER` (`0x41E530`) now matches **100.00%** (was 46.83%). The
+  constructor build needed a user-provided empty `~CSOUND_TIMER()` so its two
+  timer members register the reference cleanup funclets and EH state numbering
+  (`0/1/6/7`); the constructor statement order was aligned to the reference
+  schedule (`m_layerCount`/`m_traceSize` before the `m_zero_22AE4` clear,
+  cursor-saved `memset`, config scalar stores before the `strcpy`, and the API
+  tail stores after `g_logPointer`).
+- The remaining `mov byte ptr [esp+0x1c], 7` vs `mov dword ptr` diff came from
+  the member-initialization EH chain: with every member in the `ENGINE_SERVER`
+  base, c2's constructor inlining made the last state record's `toState` `-1`
+  instead of `6`, forcing the dword store. Declaring the layout and
+  `SERVER` methods in `SERVER` and making `ENGINE_SERVER : public SERVER`
+  initializes the members in the constructor that owns them; the reference
+  unwind map is `[-1, 0, 1, 2, 3, 4, 5, 6]` and the state store is byte-width.
+  Inline view forwarders on `SERVER` keep the existing `g02_server.cpp` calls
+  (`LoadModule`, `ProcessSystemMessage`) direct; `g01_entry.cpp`'s
+  `EngineServer()` view returns `ENGINE_SERVER *`.
+- The constructor's `m_movieApi` vtable operand (`0x431CA8`) and the
+  `SERVER_API_4` destructor thunks (`0x41E710`, `0x41E740`) and base thunk
+  (`0x41E720`, vtable `0x431CB0`) are now catalogued in
+  `reccmp/annotations/ENGINE.cpp`; all four functions and both vtables match
+  100%. `SERVER::~SERVER` (`0x41E760`) remains outside this entry (its current
+  body is still the compiler-generated SEH cleanup form).
+- Folded-stub markers `0x401D80`, `0x411C00` and `0x410B70` were remapped to
+  the current PDB survivors (`?UnknownStub15@API_BASE_CON@@UAEKK@Z`,
+  `?DrawSpriteQuads@ICoreApi@@UAEXKKKKKK@Z`, `?G03_LogNoop@@YAXPAXPBDZZ`);
+  all 15 catalogued vtables then match at 100%.
+- Report: Accuracy/Progress **88.07% / 88.07%** for `ENGINE`, Implemented
+  **544/544**, `datacmp` issues **0**, `.text` parity accepted == analysis.
+
 ## User-approved ENGINE inline asm restoration (2026-12-26)
 
 User approval `2026-12-26` (recorded in `AGENTS.md`) restored the original
@@ -1837,3 +1869,34 @@ inline `__asm` blocks in four ENGINE bodies.
   `ENGINE_SERVER_TYPES.h`/`g01_*` temporarily reports 15 vtables with 5
   mismatches; before that concurrent header change the target had 13/13
   vtables at 100%.)
+
+## `$CRT_CPP_Initializer(14)` / `SERVER::~SERVER` (2026-12-26)
+
+- `$CRT_CPP_Initializer(14)` (`0x41E320`, the compiler-generated `g_server`
+  atexit thunk) now matches **100.00%** (was 50.00%). The reference thunk is
+  `mov ecx, g_server; jmp 0x41E760`, so the jump target needed a catalogue
+  marker: added `FUNCTION: ENGINE 0x0041E760 SYMBOL` with the PDB name
+  `??1SERVER@@QAE@XZ`. `SERVER::~SERVER` itself is now catalogued and matches
+  **100.00%** (61 bytes).
+- Root cause of the old thunk diff: the compiled `SERVER` destructor was the
+  compiler-generated SEH cleanup form because `ENGINE_BASE::~ENGINE_BASE` was
+  declared out-of-line in `ENGINE_SERVER_TYPES.h`, preventing VC6 from
+  inlining the embedded API member destructors. Guarding that declaration
+  with `SD1_INLINE_BASE_DESTRUCTORS` (already defined in `g01_server.cpp` and
+  `g01_globals.cpp`) makes the implicit member destructors inline and
+  dead-store-eliminate their derived vtables, reproducing the reference body:
+  stores to `ENGINE_BASE`, `SERVER_API_BASE_4`, `ISoundApi`, `IRenderApi` and
+  `ICoreApi` vtables, then `add ecx, 0x824; jmp ENGINE_IDF::~ENGINE_IDF`.
+- Folded-stub marker remaps required by this rebuild: `0x410B70` →
+  `_ENGINE_TraceLog` (the log/stub group at recomp `0x418620`) and `0x411C10`
+  → `?GetAnimTime@ICoreApi@@UAEMM@Z` (folded with
+  `ISoundApi::GetMusicProgress` at recomp `0x402630`). With these, all 15
+  catalogued vtables are 100% and Implemented is **545/545**.
+- Naming recheck: no reference string names the thunk or destructor; the thunk
+  is the compiler-emitted atexit destructor for `g_server`, and the canonical
+  `SERVER::~SERVER` / `??1SERVER@@QAE@XZ` names remain.
+- Verification: `reccmp --nolib` **Accuracy 89.09% / Progress 89.09%**,
+  Implemented **545/545**, 15/15 vtables 100%, `datacmp --all --verbose`
+  **504 variables / 0 issues**, `.text` parity **0x2b1ca bytes on both
+  sides**, `update_html.py ENGINE` wrote `ENGINE.html`, `ENGINE_full.html`
+  and refreshed `index.html`.

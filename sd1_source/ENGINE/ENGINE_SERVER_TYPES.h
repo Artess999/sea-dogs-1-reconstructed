@@ -77,7 +77,13 @@ public:
 class ENGINE_BASE
 {
 public:
+#ifdef SD1_INLINE_BASE_DESTRUCTORS
+    virtual ~ENGINE_BASE()
+    {
+    }
+#else
     virtual ~ENGINE_BASE();
+#endif
     virtual dword InitBase(void *api);
 
     virtual dword f2(dword value)
