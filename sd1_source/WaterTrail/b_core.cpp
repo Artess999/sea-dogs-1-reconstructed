@@ -71,78 +71,80 @@ void WATER_TRAIL_CORE::Update(dword delta, float *pointA, float *pointB, float s
         m_points[i].Update(deltaSeconds);
     (void)g_sea->WaveHeight(pointA[0], pointA[2]);
 
-    if (power <= 0.025f)
+    if (power > 0.025f)
     {
-        started = 0;
-        return;
-    }
-
-    float ax = pointA[0], ay = pointA[1], az = pointA[2];
-    float bx = pointB[0], by = pointB[1], bz = pointB[2];
-    for (int j = 0; j < 8; ++j)
-    {
-        float sampleX = (bx + ax) * 0.5f;
-        float sampleY = (by + ay) * 0.5f;
-        float sampleZ = (bz + az) * 0.5f;
-        if (g_sea->WaveHeight(sampleX, sampleZ) <= sampleY)
+        CVECTOR a, b;
+        a.x = pointA[0];
+        a.y = pointA[1];
+        a.z = pointA[2];
+        b.x = pointB[0];
+        b.y = pointB[1];
+        b.z = pointB[2];
+        for (int j = 0; j < 8; ++j)
         {
-            bx = sampleX;
-            by = sampleY;
-            bz = sampleZ;
+            CVECTOR sample = b;
+            sample += a;
+            sample *= 0.5f;
+            if (g_sea->WaveHeight(sample.x, sample.z) > sample.y)
+            {
+                a = sample;
+            }
+            else
+            {
+                b = sample;
+            }
+        }
+        CVECTOR mid = b;
+        mid += a;
+        mid *= 0.5f;
+        if (started)
+        {
+            dword frames = accumTime / spawnInterval;
+            CVECTOR last;
+            last.x = lastX;
+            last.y = a.y;
+            last.z = lastZ;
+            CVECTOR step = (mid - last) / (float)frames;
+            if (frames)
+            {
+                float spawnX = lastX + step.x;
+                float spawnY = a.y + step.y;
+                float spawnZ = lastZ + step.z;
+                while (frames > 0)
+                {
+                    int index = 0;
+                    while (m_points[index].active)
+                    {
+                        ++index;
+                        if (index >= 128)
+                            break;
+                    }
+                    if (index >= 128)
+                        break;
+                    Spawn(index, spawnX, spawnZ, power, sinv, cosv, pointSize, pointA[0], pointA[2]);
+                    spawnX += step.x;
+                    accumTime -= spawnInterval;
+                    --frames;
+                    spawnY += step.y;
+                    spawnZ += step.z;
+                }
+            }
+            lastX = mid.x;
+            lastZ = mid.z;
         }
         else
         {
-            ax = sampleX;
-            ay = sampleY;
-            az = sampleZ;
+            Spawn(128, mid.x, mid.z, power, sinv, cosv, pointSize, pointA[0], pointA[2]);
+            lastX = mid.x;
+            lastZ = mid.z;
+            started = 1;
+            accumTime = 0;
         }
     }
-    float midX = (bx + ax) * 0.5f;
-    float midY = (by + ay) * 0.5f;
-    float midZ = (bz + az) * 0.5f;
-
-    if (!started)
+    else
     {
-        Spawn(128, midX, midZ, power, sinv, cosv, pointSize, pointA[0], pointA[2]);
-        lastX = midX;
-        lastZ = midZ;
-        started = 1;
-        accumTime = 0;
-        return;
+        started = 0;
     }
-
-    dword frames = accumTime / spawnInterval;
-    float lastSpawnX = lastX;
-    float lastSpawnZ = lastZ;
-    if (frames)
-    {
-        float stepX = (midX - lastSpawnX) / (float)frames;
-        float stepY = (midY - ay) / (float)frames;
-        float stepZ = (midZ - lastSpawnZ) / (float)frames;
-        float spawnX = lastSpawnX + stepX;
-        float spawnY = ay + stepY;
-        float spawnZ = lastSpawnZ + stepZ;
-        while (frames > 0)
-        {
-            int index = 0;
-            while (m_points[index].active)
-            {
-                ++index;
-                if (index >= 128)
-                    break;
-            }
-            if (index >= 128)
-                break;
-            Spawn(index, spawnX, spawnZ, power, sinv, cosv, pointSize, pointA[0], pointA[2]);
-            spawnX += stepX;
-            accumTime -= spawnInterval;
-            --frames;
-            spawnY += stepY;
-            spawnZ += stepZ;
-        }
-    }
-    lastX = midX;
-    lastZ = midZ;
 }
 
 void WATER_TRAIL_CORE::Render(SERVICE *renderer, float alpha, float *color)
