@@ -209,16 +209,14 @@ long SERVER_HOOK_API::Hook(long fileName)
 // ---------------------------------------------------------------------------
 void __stdcall VectorConstruct(void *base, dword stride, int count, ENGINE_CTOR_FN ctor)
 {
-    if ((int)((dword)count - 1) < 0)
+    if (--count < 0)
         return;
-    int remaining = count;
-    byte *cursor = (byte *)base;
+    int remaining = count + 1;
     do
     {
-        ctor(cursor);
-        cursor += stride;
-        --remaining;
-    } while (remaining);
+        ctor(base);
+        base = (char *)base + stride;
+    } while (--remaining);
 }
 
 // ---------------------------------------------------------------------------
