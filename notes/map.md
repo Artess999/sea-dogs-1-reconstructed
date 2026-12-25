@@ -1,5 +1,47 @@
 # MAP.dll - reconstruction notes (first pass)
 
+## CMainMap::EditCallback functional identity and matching closure (2026-12-25)
+
+REA IDA at `0x10009270` (`0x10009270..0x10009479`, main body plus both EH catch
+handlers) confirms the complete body: store `owner->m_redraw = 1`, copy
+`e->m_rect` to a local `RECT`, call `MapBlitScaled(owner->m_canvasSurface,
+owner->m_backgroundSurface, &rc, 0, 0, 0)`, compute the reference's dead
+`sourceText` local from `e->m_mode == 1 ? e->m_maskedText : e->m_text`, cache
+`top = e->m_rect.top` and `textBlock = min(lineCount, visibleLines) *
+m_measuredHeight`, compute `bottom = (int)((float)(e->m_rect.bottom -
+e->m_rect.top - textBlock) * g_half)`, then loop `i = m_topLine ..
+m_topLine + m_visibleLines`, skip `i >= m_lineCount`, copy each line with
+`strncpy` and NUL-terminate, and call `MapDrawText` with x from
+`rect.left + rect.right`, y from `(i - m_topLine) * m_measuredHeight + bottom +
+top`, `1, 1`, `m_color`, `g_editTextFormat`, and the text buffer. Both catch
+handlers call `g_log->AppendTrace` unconditionally (the `int` catch appends the
+exception value then `g_logEditCallback` and rethrows 0; `catch (...)` appends
+`g_logEditCallback` and rethrows).
+
+Source-shape fixes: the buffer is `char text[256]` and is declared in the same
+scope as the reference so the frame is exactly `0x144` with `text` at
+`-0x120`, `sourceText` at `-0x124`, `i` at `-0x128`, `top` at `-0x12c`,
+`textBlock` at `-0x130`, `mapOwner` at `-0x134`, and `bottom` at `-0x138`.
+Remove the extra `lineCount`/`visible`/`shown`/`remaining`/`x`/`y` locals and
+use `e->m_lines[i]` directly; inline the `MapDrawText` x/y expressions. The
+decisive register-allocation fix is using `e->m_rect.top` (not the local `top`)
+in the `bottom` expression: the reference's global optimizer reuses the cached
+`top` value in `ecx`, which aligns the whole `ecx`/`edx`/`eax` temporary
+coloring and the `bottom - top - textBlock` subtraction order. The two catch
+blocks also drop the reconstructed `if (g_log)` guards; the reference logs
+unconditionally. The row is now 100.00% with an empty diff and left the queue.
+Naming recheck: the canonical decorated symbol
+`?EditCallback@CMainMap@@SIXPAVCEdit@@PAD@Z` confirms
+`static void __fastcall CMainMap::EditCallback(CEdit *e, char *Temp)`, and the
+reference trace string `g_logEditCallback` reads
+`"void CMainMap::EditCallback(CEdit *e, char *Temp)"`, confirming the parameter
+names; local names are not present in reference strings, so the semantic
+`mapOwner`/`sourceText`/`top`/`textBlock`/`bottom`/`text`/`i` names are kept.
+Measured after a full rebuild: `.text 0x1923a bytes on both sides`; reccmp
+`--nolib` Accuracy **91.07%**, Progress **89.24%**, Implemented **97.99%
+(195 / 199)**; `datacmp` 737 variables, 0 issues; `verexp` empty; analysis
+parity clean.
+
 ## CMainMap::isEnemy functional identity and matching closure (2026-12-25)
 
 REA IDA at `0x10005360` (`0x10005360..0x10005472`, body plus both EH catch
