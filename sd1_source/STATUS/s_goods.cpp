@@ -637,7 +637,10 @@ void __fastcall CSGoods::EditHelpCallback(CEdit *e, char *Temp)
         self->m_redraw = 1;
         BlitRect(self->m_canvasSurface, self->m_backgroundSurface, &e->m_rect, 0, 0, 0);
 
-        int yOffset = e->m_rect.bottom - e->m_rect.top - e->m_lineHeight * e->m_lineCount;
+        int top = e->m_rect.top;
+        int yOffset = e->m_rect.bottom - e->m_rect.top;
+        int product = e->m_lineHeight * e->m_lineCount;
+        yOffset -= product;
         yOffset = (int)((double)yOffset * g_half);
         for (int line = e->m_topLine; line < e->m_topLine + e->m_visibleLines; ++line)
         {
@@ -646,9 +649,9 @@ void __fastcall CSGoods::EditHelpCallback(CEdit *e, char *Temp)
                 char text[256];
                 strncpy(text, e->m_lines[line].start, e->m_lines[line].count);
                 text[e->m_lines[line].count] = 0;
-                int x = (int)((double)(e->m_rect.right + e->m_rect.left) * g_half);
-                int y = yOffset + e->m_rect.top + (line - e->m_topLine) * e->m_lineHeight;
-                STATUS_DrawText(g_uiFont, e->m_fontName, e->m_fontSize, self->m_canvasSurface, x, y, 1, 1, e->m_color,
+                STATUS_DrawText(g_uiFont, e->m_fontName, e->m_fontSize, self->m_canvasSurface,
+                                (int)((double)(e->m_rect.left + e->m_rect.right) * g_half),
+                                (line - e->m_topLine) * e->m_lineHeight + yOffset + top, 1, 1, e->m_color,
                                 g_strFormatStr_7, text);
             }
         }

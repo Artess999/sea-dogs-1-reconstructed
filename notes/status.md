@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (2026-12-25; reccmp closure not reached yet). All
 **229/229** reccmp function rows are implemented/matched at row level
-(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **97.29%**;
+(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **97.53%**;
 `datacmp` **1078 variables / 0 issues**;
 empty `verexp`; all **12 vtables 100%**; annotations lint clean and the PE
 missed-method audit clean (`gap-unexplained: 0`, `0 strong` outside-IDA).
@@ -17,8 +17,8 @@ present).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.29%**, Progress **97.29%**, Implemented **100.00% (229 / 229)** |
-| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 214 rows raw 100%, 27 rows below 100% |
+| `reccmp --nolib` | Accuracy **97.53%**, Progress **97.53%**, Implemented **100.00% (229 / 229)** |
+| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 215 rows raw 100%, 26 rows below 100% |
 | `reccmp-datacmp --all --verbose` | **1078 variables, 0 issues** (`_holdrand` from `rand.obj` is not a PDB public) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **12 tables, 100%**: `Entity` `0x1001d120`, `STATUS_IDF` `0x1001d144`, `CLogBook` `0x1001d2f8`, `STATUS` `0x1001d45c`, `CSChest` `0x1001d798`, `CSGoods` `0x1001da3c`, `CSShip` `0x1001dc34`, `CSStuff` `0x1001dec0`, `CControl` `0x1001dee8`, `CButton` `0x1001df08`, `CEdit` `0x1001df28`, `CScroll` `0x1001df48` |
@@ -534,8 +534,7 @@ Catalogue/name decisions checked against the reference PE and PDB:
   `CSStuff::ProcessMessage` 23.4%, `STATUS_FONT::BlendSurfaces` 24.7%,
   `CSGoods::Scroll_Tovar` 33.1%, `STATUS_UI_WRAPPER::ReleaseWidgets` 40.0%,
   `STATUS::~STATUS` 43.4%, `STATUS_DrawText` 43.8%, `STATUS_CutToken` 44.7%,
-  `ClipScreenRects` 44.8%, `CSGoods::EditHelpCallback` 45.3%,
-  `CLogBook::EditHelpCallback` 46.2%.
+  `ClipScreenRects` 44.8%.
   These retain the full branch/call/field set; their differences are
   register allocation, branch layout and frame-slot ordering. In particular
   `CSStuff::ProcessMessage` reference switch table has only cases
@@ -1523,3 +1522,22 @@ import or resource is missing.
   `sub esp, 0x420`, `rc` at `ebp-0x28`, `buffer` at `ebp-0x42c`). No reference
   string names the body locals beyond the canonical
   `CLogBook::EditHelpCallback(CEdit *e, CLogBook *Temp)` signature.
+
+- **CSGoods::EditHelpCallback (0x100096A0) exact and REA recheck (2026-12-25):**
+  row is now `100%` (up from 45.32%; STATUS Accuracy/Progress 97.29 ->
+  **97.53%**, Implemented 229 / 229, 215 rows raw 100% / 26 below 100%,
+  `.text` parity `0x1b30a`, `datacmp` 1078 variables / 0 issues, `verexp`
+  empty, 12 vtables 100%). REA IDA/Ghidra asm confirms the 415-byte body,
+  instruction-for-instruction equal to sibling `CSShip::EditHelpCallback`:
+  redraw flag, `BlitRect`, cached `top`, centered `yOffset` via
+  `g_half`/`__ftol`, visible-line loop (`line < topLine + visibleLines`,
+  `line < lineCount`), 256-byte `strncpy`/NUL buffer, inline `STATUS_DrawText`
+  `x`/`y` expressions, and both EH catch/log/rethrow handler pairs plus
+  exception funclets. Source-shape closure: declare `top`, `yOffset` and
+  `product = e->m_lineHeight * e->m_lineCount` then `yOffset -= product` (as
+  in the identical CSShip reference), and inline the `x`/`y` call arguments
+  instead of precomputing locals; this restores frame `sub esp, 0x11c`
+  (buffer at `ebp-0x128`, `top` at `ebp-0x24`, catch value at `ebp-0x28`).
+  Canonical string `"void CSGoods::EditHelpCallback(CEdit *e, char *Temp)"`
+  anchors the method and parameter names (`e`/`Temp`); no reference string
+  names the body locals.
