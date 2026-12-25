@@ -1,42 +1,22 @@
 // Helper used by CORE_ACTION::RunAction (kept as an inline TU helper so the
 // parser keeps the reference's quoted-token shape).
-static bool ParseQuotedValue(char **cursor, int *remain, char *out)
+static inline bool ParseQuotedValue(char **cursor, int *remain, char *out)
 {
     char *token = *cursor;
     int length = 0;
-    if (*token != '"')
+    while (token[length] != '"')
     {
-        char tokenChar = *token;
-        bool found = false;
-        while (tokenChar)
-        {
-            tokenChar = token[++length];
-            if (tokenChar == '"')
-            {
-                found = true;
-                break;
-            }
-        }
-        if (!found)
+        if (!token[length])
             return false;
+        ++length;
     }
     int valueEnd = length + 1;
     char *value = &token[valueEnd];
-    if (*value != '"')
+    while (token[valueEnd] != '"')
     {
-        char valueChar = *value;
-        bool found = false;
-        while (valueChar)
-        {
-            valueChar = token[++valueEnd];
-            if (valueChar == '"')
-            {
-                found = true;
-                break;
-            }
-        }
-        if (!found)
+        if (!token[valueEnd])
             return false;
+        ++valueEnd;
     }
     token[valueEnd] = 0;
     *cursor = &token[valueEnd + 1];

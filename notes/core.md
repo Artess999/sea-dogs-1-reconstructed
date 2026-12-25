@@ -25,9 +25,9 @@
   `annotations_lint.py --strict` exits 0.
 - Final reccmp (`--nolib`):
   - **Implemented 100.00% (114 / 114)**
-  - **Accuracy 92.20% / Progress 92.20%**
+  - **Accuracy 92.80% / Progress 92.80%**
   - **85 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
-- `build_debug_vc6.py --target CORE`: `.text 0x1501a` bytes on both sides.
+- `build_debug_vc6.py --target CORE`: `.text 0x150ea` bytes on both sides.
 - `reccmp-datacmp --target CORE --all --verbose`: **462 variables MATCH,
   0 issues**.  `reccmp-verexp`: empty.  `reccmp-vtable`: **7 vtables,
   100% match** (ACTION, Entity, LCORE, DIALOG, IDF, DATE, PLAYER).
@@ -202,7 +202,7 @@ or handlers.
 | 0x1000a430 | `LCORE::SaveGame` | 39.35 | In-place `m_prevLocation` fixed; long-lived locals and register/write-branch roles differ (frame 0x2bc vs ref 0x2c8) |
 | 0x1000b0f0 | `LCORE::LoadGame` | 41.97 | Typed headers/save buffers and remap logic match; frame 0x174 vs ref 0x2b8 from scoped buffers; inlined string/name scans differ |
 | 0x1000d410 | `CORE_FindDelimiter` | 42.21 | Reference `goto found` search skeleton retained; register allocation (`esi`/`edx`/`ebx`) and local spill order differ |
-| 0x100014a0 | `CORE_ACTION::RunAction` | 44.30 | Reference duplicates inline log blocks; our `LogMessage` call shape, case-local frame and switch/layout differ |
+| 0x100014a0 | `CORE_ACTION::RunAction` | 63.57 | Functional identity restored: `LogActionMessage` inlines the action-log blocks with `g_actionLog*` globals, `ParseQuotedValue` is inlined with the reference quote scan and 15/16-argument bound, the address-taken shared `amount` scratch restores frame `0x22940`, and the negative `slotIdx` guard is present. Residue is C2 stack-slot pair ordering (`cmd`/`prev` and `typePtr`/`textPtr`), the `rem` computation (`sub`/`dec` vs reference `or`/`sub`/`add`), and register/spill tie-breaks in the switch cases |
 | 0x1000c810 | `LCORE::UpdateLoadingScreen` | 44.23 | Reference loop/handling restored and 12-byte append matches; compiler loop/register roles and buffer frame (0x200 vs 0x208) differ |
 | 0x10006960 | `LCORE::LoadCharacterFiles` | 95.22 | Functional identity: loop/cleanup CFG, frame 0x254, local slots and all loader reads match. Residue is C2 register/scheduler tie-breaks: the isPlayer test keeps the player in EAX instead of ECX, the env block reuses one player load instead of reloading for the flags test, and the meta/name blocks use ECX/EDX for the array base instead of EDX/EAX |
 | 0x1000c000 | `CORE_CompressFile` | 96.48 | RLE loops, frame and registers match; four independent load/push/xor pairs schedule in opposite order (compiler list-scheduler tie) |

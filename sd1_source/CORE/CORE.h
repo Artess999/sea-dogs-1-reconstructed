@@ -411,6 +411,7 @@ public:
 
     int SetData(CORE_PLAYER *current, CORE_PLAYER **players, int count, int audioService);
     void LogMessage(int, const char *text);
+    void LogActionMessage(const char *text);
     void SetInterface(VAPI *api, int interfaceValue);
     int LoadAction(VAPI *api, const char *name);
     int RunAction(char *text);
