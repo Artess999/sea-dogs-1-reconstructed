@@ -50,24 +50,23 @@ dword __fastcall CreateManagedSurface(RECT *rect)
 
 void __fastcall ClipRects(RECT *srcRect, RECT *dstRect, RECT *clipRect)
 {
-    int dstLeft, dstWidth, dstHeight, clipTop, origDstLeft, clipRight, clipBottom, dstTop, clipLeft, srcLeft, srcTop,
-        srcRight, srcBottom;
+    int dstLeft, dstWidth, dstHeight, clipTop, clipRight, clipBottom, dstTop, clipLeft, srcLeft, srcTop, srcRight,
+        srcBottom;
     float srcScaleX, srcScaleY;
 
     clipRight = clipRect->right;
     clipBottom = clipRect->bottom;
     clipLeft = clipRect->left;
     dstLeft = dstRect->left;
+    clipTop = clipRect->top;
     dstTop = dstRect->top;
     dstWidth = dstRect->right - dstRect->left;
     dstHeight = dstRect->bottom - dstRect->top;
-    clipTop = clipRect->top;
     srcRight = srcRect->right;
     srcLeft = srcRect->left;
+    srcScaleX = (float)dstWidth / (float)(srcRight - srcLeft);
     srcBottom = srcRect->bottom;
-    origDstLeft = dstRect->left;
     srcTop = srcRect->top;
-    srcScaleX = (float)dstWidth / (float)(srcRight - srcRect->left);
     srcScaleY = (float)dstHeight / (float)(srcBottom - srcTop);
     if (srcScaleX != 0.0f)
         srcScaleX = 1.0f / srcScaleX;
@@ -76,24 +75,22 @@ void __fastcall ClipRects(RECT *srcRect, RECT *dstRect, RECT *clipRect)
     if (dstLeft < clipLeft)
     {
         dstRect->left = clipLeft;
-        srcRect->left = (long)((double)srcLeft - (double)(dstLeft - clipLeft) * srcScaleX);
-        dstLeft = origDstLeft;
+        srcRect->left = (long)(srcLeft - (dstLeft - clipLeft) * srcScaleX);
     }
     if (dstTop < clipTop)
     {
         dstRect->top = clipTop;
-        dstLeft = origDstLeft;
-        srcRect->top = (long)((double)srcTop - (double)(dstTop - clipTop) * srcScaleY);
+        srcRect->top = (long)(srcTop - (dstTop - clipTop) * srcScaleY);
     }
     if (dstWidth + dstLeft > clipRight)
     {
         dstRect->right = clipRight;
-        srcRect->right = (long)((double)srcRight - (double)(dstLeft + dstWidth - clipRight) * srcScaleX);
+        srcRect->right = (long)(srcRight - (dstLeft + dstWidth - clipRight) * srcScaleX);
     }
     if (dstTop + dstHeight > clipBottom)
     {
         dstRect->bottom = clipBottom;
-        srcRect->bottom = (long)((double)srcBottom - (double)(dstTop + dstHeight - clipBottom) * srcScaleY);
+        srcRect->bottom = (long)(srcBottom - (dstTop + dstHeight - clipBottom) * srcScaleY);
     }
 }
 
