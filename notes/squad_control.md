@@ -8,16 +8,16 @@ reccmp closure not reached).
 | item | result |
 |---|---|
 | module bodies | 84 (`ref_inventory --check-catalogue`: 84 module bodies, 94 markers incl. 10 LIBRARY rows; no missing module body) |
-| reccmp (`--nolib`) | **Accuracy 93.45%**, **Progress 93.45%**, **Implemented 100.00% (84 / 84)** |
-| exact rows | 70 / 84 at 100.00% |
+| reccmp (`--nolib`) | **Accuracy 94.05%**, **Progress 94.05%**, **Implemented 100.00% (84 / 84)** |
+| exact rows | 71 / 84 at 100.00% |
 | `datacmp --all --verbose` | **137 variables, 0 issues** |
 | `verexp` | empty |
 | vtables | **3 / 3, 100%** (`SQC_IDF`, `Entity`, `SQUAD_CONTROL`) |
-| `.text` parity | accepted == analysis **0xc2ea bytes** (`build_debug_vc6.py`) |
+| `.text` parity | accepted == analysis **0xc2fa bytes** (`build_debug_vc6.py`) |
 | toolchain | VS6 SP3 `C2` 12.00.8447 (`0x0b/8447` module objects 11/11); CRT RTM `0x0a/8168`; `/ML`; fingerprint **LIB-DIFF** (benign CRT closure, ref-only product 12 build 7291) |
 | target flags | `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Gy","/Ow"]` in `tools/recon/targets.json` |
 
-The current report records `Accuracy 93.45%`, `Progress 93.45%`, with
+The current report records `Accuracy 94.05%`, `Progress 94.05%`, with
 **84 / 84 implemented** and **3 / 3 vtables at 100%**.
 
 ## Sea-save interface input fix (2026-12-22)
@@ -93,6 +93,15 @@ selection/cycle helpers so `CycleCommandNext`/`UpdateCommandState` call
 `CountInactive` externally as in the reference.
 
 ## Latest improvements
+
+- `SQC_ACTION_ICON::Setup` **49.26 -> 100.00**: switched the two
+  `LoadTextureResource` calls and the `SetupEx` service argument to
+  `m_service`, and built `rc`, `texRect`, `srcRect` in declaration order with
+  `memset(&rect, 0, sizeof(rect))` followed by `right`/`bottom` stores (the
+  same `SQC_COMMAND::Setup` idiom). This reproduces the reference frame
+  `0x124`, zeroed RECT slots, argument-pack copy schedule and `wsprintfA`
+  call/register shape instruction-for-instruction. Accuracy/Progress
+  **93.45 -> 94.05**, 71 / 84 exact rows.
 
 - `SQUAD_CONTROL::CycleCommandNext` **49.44 -> 96.74**: clamped the wrapped
   index through the member (`if (m_commandIndex >= 5) m_commandIndex = 0;`)
@@ -296,13 +305,13 @@ selection/cycle helpers so `CycleCommandNext`/`UpdateCommandState` call
 ## Remaining residues (functional identity reached)
 
 Every reference module body has an implementation, including both catch
-handlers on all 13 EH functions. All 84 module rows are matched; the 14
+handlers on all 13 EH functions. All 84 module rows are matched; the 13
 non-exact rows are compiler register-allocation / scheduling / FPU / local
 stack-slot / RECT-call-shape tie-breaks, not missing statements or handlers.
 The lowest rows are `ProcessMessage(dword,dword,dword)` 33.69%,
 `Realize` 37.65%, `SQC_SHIP_DATA::Init` 38.22%, `SQC_SHIP_INFO::Init`
 42.29%, `ICON_HP::Update` 45.29%, `Execute` 45.32%, `SQC_SkipToChar`
-47.42%, `ProcessMessage(byte)` 48.18%, `SQC_ACTION_ICON::Setup` 49.26%,
+47.42%, `ProcessMessage(byte)` 48.18%,
 `SQC_SHIP_DATA::Draw` 85.92%, `SQC_ACTION_ICON::Draw` 90.72%,
 `SQC_COMMAND::Draw` 91.28%, `CycleCommandNext` 96.74%, `SQC_FindChar` 97.62%.
 
@@ -327,10 +336,11 @@ Notable structural causes:
   post-call x87 evaluation order (`fld x/fadd 6; fld y/fadd 27` vs `fld y/...;
   __ftol; fld x/...`). The gap is compiler frame packing over the same
   statements; filling it with unused locals would violate the style rule.
-- `SQC_SHIP_INFO::Init` / `SQC_ACTION_ICON::Setup`: reference frame sizes now
-  match; remaining differences are argument-pack register choices and the
-  order/place of the outgoing RECT temporaries (the `SQC_COMMAND::Setup`
-  closure above shows the reference's `memset`-initialised RECT idiom).
+- `SQC_SHIP_INFO::Init`: reference frame size now matches; remaining
+  differences are argument-pack register choices and the order/place of the
+  outgoing RECT temporaries (the `SQC_COMMAND::Setup` and
+  `SQC_ACTION_ICON::Setup` closures above use the reference's
+  `memset`-initialised RECT idiom).
 - `SQC_ACTION_ICON::Draw` (90.72%): both `SetupEx` branches, the merged
   `SetColor` constant push and the trailing `SetRect` are instruction-identical;
   only the prologue/epilogue allocation differs. The reference keeps `m_active`

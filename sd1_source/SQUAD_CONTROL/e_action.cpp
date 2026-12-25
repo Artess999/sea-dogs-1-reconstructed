@@ -19,13 +19,22 @@ int SQC_ACTION_ICON::Setup(VAPI *api, SERVICE *service, const char *name)
 
     char buf[260];
     wsprintfA(buf, g_strIconsActionActiveTfFormat, name);
-    m_texActive = service->LoadTextureResource((dword)buf);
+    m_texActive = m_service->LoadTextureResource((dword)buf);
     wsprintfA(buf, g_strIconsActionNormalTfFormat, name);
-    m_texNormal = service->LoadTextureResource((dword)buf);
-    RECT rc = {0, 0, 64, 50};
-    RECT srcRect = {0, 0, 64, 50};
-    RECT texRect = {0, 0, 64, 64};
-    m_quad.SetupEx(m_texNormal, rc, service, texRect, srcRect);
+    m_texNormal = m_service->LoadTextureResource((dword)buf);
+    RECT rc;
+    memset(&rc, 0, sizeof(rc));
+    rc.right = 64;
+    rc.bottom = 50;
+    RECT texRect;
+    memset(&texRect, 0, sizeof(texRect));
+    texRect.right = 64;
+    texRect.bottom = 64;
+    RECT srcRect;
+    memset(&srcRect, 0, sizeof(srcRect));
+    srcRect.right = 64;
+    srcRect.bottom = 50;
+    m_quad.SetupEx(m_texNormal, rc, m_service, texRect, srcRect);
     return 1;
 }
 
