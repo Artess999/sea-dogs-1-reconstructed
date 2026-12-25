@@ -1,9 +1,9 @@
 # XWINDOWS - first pass record
 
-Status: **IN PROGRESS** (2026-12-23). 38 module functions implemented and
+Status: **IN PROGRESS** (2026-12-26). 38 module functions implemented and
 matched (`Implemented 38/38`), Accuracy **98.29%**, Progress **98.29%**
-(effective sum 37.350 / 38; `WS_LIST::Init` bare raw 99.49 and
-`WS_LIST::ProcessMessage(dword, dword, dword)` raw 91.90/effective 100).
+(effective sum 37.350 / 38; `WS_LIST::ProcessMessage(dword, dword, dword)`
+raw 91.90/effective 100).
 `datacmp --all` 0 issues (21 variables, all MATCH); `verexp` empty; all four
 vtables 100%; Rich set identical including counts (`COMPILER-MATCH`); module
 PE-range audit shows only data/padding, no strong missed start.
@@ -57,16 +57,15 @@ All rows not listed below are raw 100.00%:
 | ref address | body | raw row |
 |---|---|---:|
 | 0x10001b40 | `WS_BACKGROUND::QuadBand` | 51.16 |
-| 0x100021b0 | `WS_LIST::Init` | 99.49 (effective 100.00, one scheduling op) |
 | 0x10002d60 | `WS_LIST::ProcessMessage(dword, dword, dword)` | 91.90 (effective 100.00, register coloring only) |
 | 0x10003980 | `XWINDOWS::ProcessMessage` | 83.90 |
 
-The other 34 module rows and the four vtables are raw 100:
+The other 35 module rows and the four vtables are raw 100:
 `RECT_F::Offset`, `Floor`, `WS_BACKGROUND::WS_BACKGROUND`,
 `WS_BACKGROUND::ProcessMessage`, the Entity folded stubs (4),
 `WS_BACKGROUND::Init`, `DrawBorders`, `DrawFrame`, `Faces`,
 `QuadInit`, `f4`, `DrawQuads`, `f5`,
-`WS_LIST::WS_LIST`, scalar deleting destructor, `Draw`, `f4`,
+`WS_LIST::WS_LIST`, scalar deleting destructor, `Init`, `Draw`, `f4`,
 `ProcessMessage(LPBYTE)`, `UpdateHoverFace`, `UpdateSelectedFace`,
 `LayoutArrows`, `DrawArrows`,
 `CreateEntity`, Entity/XWINDOWS scalar deleting destructor, `XWINDOWS::Init`,
@@ -218,8 +217,12 @@ only by VC6 scheduling/register allocation/stack-slot choices.
    either produce the same `ecx` coloring or change the instruction stream;
    the remaining difference is the VC6 register-allocation tie-break for the
    constant-zero candidate.
-4. **`WS_LIST::Init` 99.49% raw / 100 effective** - one scheduler placement
-   (`mov [m_fontDim],1` / call ordering); `/Ow` accounted for the rest.
+4. **`WS_LIST::Init` closed raw 100 (2026-12-26).** The last scheduling
+   placement (`fmul qword ptr [0.0027]` before `mov edx,[ecx]` / `push edi`)
+   closed by using the implicit double-to-float assignment
+   `m_rowHeight = size[0] * 0.0027;` (same double multiply, same float store,
+   matching the standalone `WS_LIST` module form); `/Ow` accounted for the
+   rest.
 
 ## Audit evidence
 

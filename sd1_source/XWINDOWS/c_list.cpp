@@ -56,7 +56,7 @@ dword WS_LIST::Init(void *api)
 
     long size[2];
     m_api->GetScreenSize(size);
-    m_rowHeight = (float)(size[0] * 0.0027);
+    m_rowHeight = size[0] * 0.0027;
 
     m_api->SetWatcher(1, m_id, 0);
 
