@@ -149,21 +149,25 @@ int TWN_GAME_SHIP::FleetAssign(TWN_GAME_SHIP *other)
 }
 
 // 0x10002400
-int TWN_GAME_SHIP::GetSkill(unsigned int index)
+int TWN_GAME_SHIP::GetSkill(int index)
 {
     if (index == 9)
         return m_level;
-    if (index > 8)
-        return 1;
 
-    int result = m_stats[index];
-    for (int i = 0; i < 6; ++i)
+    int result;
+    if (index < 0 || index >= 9)
+        result = 1;
+    else
     {
-        if (m_slots[i])
-            result += m_slots[i]->m_stats[index];
+        result = m_stats[index];
+        for (int i = 0; i < 6; ++i)
+        {
+            if (m_slots[i])
+                result += m_slots[i]->m_stats[index];
+        }
+        result -= m_level;
+        if (result < 0)
+            return 0;
     }
-    result -= m_level;
-    if (result < 0)
-        return 0;
     return result;
 }

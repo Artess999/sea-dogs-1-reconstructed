@@ -92,7 +92,7 @@ struct TWN_GAME_SHIP
     // 0x10002380: assign a ship to one of the player's ship slots.
     int FleetAssign(TWN_GAME_SHIP *other);
     // 0x10002400: ship stat calculation used by TOWN::Realize.
-    int GetSkill(unsigned int index);
+    int GetSkill(int index);
 };
 
 // ---------------------------------------------------------------------------

@@ -1727,10 +1727,9 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   `xor eax,eax` on the negative path.
 - `TWN_GAME_SHIP::GetSkill` is now **100.00%** and drops out of the method
   queue; updated `shipyard.h`, `ship.cpp` and the catalogue symbol to
-  `?GetSkill@TWN_GAME_SHIP@@QAEHH@Z`. Re-measured TOWN Implemented 210/210;
-  current working tree Accuracy/Progress **94.74% / 94.74%** (the working tree
-  also carries the in-progress `TWN_TRADE::ChangeQuantity` edit in `trade.cpp`),
-  `.text` parity `0x1861a` bytes on both sides, `datacmp` 861 variables / 0
+  `?GetSkill@TWN_GAME_SHIP@@QAEHH@Z`. Re-measured TOWN Accuracy/Progress
+  **94.74% / 94.74%**, Implemented 210/210, `.text` parity `0x1861a` bytes on
+  both sides, `datacmp` 861 variables / 0
   issues, 10/10 vtables 100%, `verexp` empty, `annotations_lint --strict`
   clean.
 - Naming recheck: decorated symbol `?GetSkill@TWN_GAME_SHIP@@QAEHH@Z` confirms
