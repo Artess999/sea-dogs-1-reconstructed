@@ -524,69 +524,59 @@ void __fastcall SaveGameButtonNotify(MenuButton *button, SaveGameWindow *window)
 {
     BOOL clicked = button->m_clickCode == 1;
     int state = button->m_state;
-    int action = button->m_id;
     button->m_clickCode = 0;
 
     DrawImageClippedToSurface(window->m_screenSurface, window->m_backgroundSurface, &button->m_rect, 0, 0, 0);
-    DrawImageAt(window->m_screenSurface, window->m_buttonSlots[action].m_surfaces[state], button->m_rect.left,
+    DrawImageAt(window->m_screenSurface, window->m_buttonSlots[button->m_id].m_surfaces[state], button->m_rect.left,
                 button->m_rect.top, 1);
 
     if (clicked)
     {
-        switch (action)
+        switch (button->m_id)
         {
-            case 0:
-                RequestScreenSwitch(0);
-                window->m_redraw = 1;
-                return;
-
-            case 1:
-            {
-                char Buffer[256];
-                int last = window->m_count - 1;
-                int selected = window->m_selected;
-                if (selected == last)
-                {
-                    bool overwrite = false;
-                    for (int i = 0; i < last; ++i)
-                    {
-                        if (_strcmpi(window->m_files[i].name, window->m_editDesc->m_text) == 0)
-                        {
-                            overwrite = true;
-                            break;
-                        }
-                    }
-                    if (overwrite)
-                    {
-                        sprintf(Buffer, window->m_overNameText, window->m_files[selected].name);
-                    }
-                    else
-                    {
-                        window->SaveSelectedFile();
-                        window->m_redraw = 1;
-                        return;
-                    }
-                }
-                else
-                {
-                    sprintf(Buffer, window->m_overwriteText, window->m_files[selected].name);
-                }
-                g_messageBoxWindow->OpenDialog(window->m_screenSurface, Buffer, 1, 3, (int)SaveGameMessageNotify);
-                window->m_redraw = 1;
-                return;
-            }
-
             case 2:
                 window->m_scrollBox->SetScrollPos(window->m_scrollBox->m_scrollPos - 1);
                 window->RenderFileList();
-                window->m_redraw = 1;
-                return;
+                break;
 
             case 3:
                 window->m_scrollBox->SetScrollPos(window->m_scrollBox->m_scrollPos + 1);
                 window->RenderFileList();
-                window->m_redraw = 1;
-                return;
+                break;
+
+            case 0:
+                RequestScreenSwitch(0);
+                break;
+
+            case 1:
+            {
+                char Buffer[256];
+                if (window->m_selected != window->m_count - 1)
+                {
+                    sprintf(Buffer, window->m_overwriteText, window->m_files[window->m_selected].name);
+                    g_messageBoxWindow->OpenDialog(window->m_screenSurface, Buffer, 1, 3, (int)SaveGameMessageNotify);
+                    window->m_redraw = 1;
+                    return;
+                }
+                bool overwrite = false;
+                for (int i = 0; i < window->m_count - 1; ++i)
+                {
+                    if (_strcmpi(window->m_files[i].name, window->m_editDesc->m_text) == 0)
+                    {
+                        overwrite = true;
+                        break;
+                    }
+                }
+                if (!overwrite)
+                {
+                    window->SaveSelectedFile();
+                    window->m_redraw = 1;
+                    return;
+                }
+                sprintf(Buffer, window->m_overNameText, window->m_files[window->m_selected].name);
+                g_messageBoxWindow->OpenDialog(window->m_screenSurface, Buffer, 1, 3, (int)SaveGameMessageNotify);
+                break;
+            }
 
             case 4:
             {
