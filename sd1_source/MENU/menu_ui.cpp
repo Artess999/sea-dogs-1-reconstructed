@@ -16,10 +16,8 @@ int __fastcall QueryIconSurfaceRects(const char *lpAppName, const char *lpKeyNam
     RECT rectA;
     RECT rectB;
     RECT rectC;
-    const char *value;
 
-    value = g_menuPath->GetKey(lpAppName, lpKeyName);
-    sscanf(value, g_strFormatInt4, &iconSetIndex, &field2, &field3, &field4);
+    sscanf(g_menuPath->GetKey(lpAppName, lpKeyName), g_strFormatInt4, &iconSetIndex, &field2, &field3, &field4);
     g_api2d->GetSpriteRect(g_iconSets[iconSetIndex].surfaceA, &rectA);
     g_api2d->GetSpriteRect(g_iconSets[iconSetIndex].surfaceC, &rectB);
     return (int)g_api2d->GetSpriteRect(g_iconSets[iconSetIndex].surfaceB, &rectC);
