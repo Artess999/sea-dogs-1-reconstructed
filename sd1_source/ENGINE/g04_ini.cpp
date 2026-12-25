@@ -210,7 +210,7 @@ int G04_INI_FILE::Save(ENGINE_CONFIG *config)
     char buffer[260];
     for (int i = 0; i < 17; ++i)
     {
-        DWORD written = 0;
+        DWORD written;
         const char *key = g04_iniKeys[i];
         buffer[0] = ' ';
         WriteFile(hFile, (void *)key, strlen(key), &written, 0);
@@ -218,9 +218,6 @@ int G04_INI_FILE::Save(ENGINE_CONFIG *config)
 
         switch (i)
         {
-            case 0:
-                strcpy(buffer, config->moduleName);
-                break;
             case 1:
                 _ltoa(config->windowWidth, buffer, 10);
                 break;
@@ -244,7 +241,16 @@ int G04_INI_FILE::Save(ENGINE_CONFIG *config)
                 _ltoa(config->soundOnRaw, buffer, 10);
                 break;
             case 7:
-                _ltoa(config->musicOff != 0 ? 0 : 1, buffer, 10);
+                if (config->musicOff != 0)
+                    _ltoa(0, buffer, 10);
+                else
+                    _ltoa(1, buffer, 10);
+                break;
+            case 0:
+                strcpy(buffer, config->moduleName);
+                break;
+            case 16:
+                strcpy(buffer, config->language);
                 break;
             case 8:
                 _ltoa(config->bpp, buffer, 10);
@@ -262,16 +268,16 @@ int G04_INI_FILE::Save(ENGINE_CONFIG *config)
                 _ltoa(config->textureDetail, buffer, 10);
                 break;
             case 13:
-                _ltoa(config->systemMonitor != 0 ? 1 : 0, buffer, 10);
+                if (config->systemMonitor != 0)
+                    _ltoa(1, buffer, 10);
+                else
+                    _ltoa(0, buffer, 10);
                 break;
             case 14:
                 _ltoa(config->sleepTime, buffer, 10);
                 break;
             case 15:
                 _ltoa(config->eaxSetting, buffer, 10);
-                break;
-            case 16:
-                strcpy(buffer, config->language);
                 break;
             default:
                 break;

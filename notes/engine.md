@@ -1658,3 +1658,23 @@ differences are compiler tie-breaks and implementation-detail residues.
   string names the method or parameters, so `x`/`y`/`text` stay semantic.
 - Report: Accuracy/Progress **86.11%** for `ENGINE`, Implemented **541/541**,
   `.text` parity `0x2b1ba`, `datacmp` issues **0**.
+
+## G04_INI_FILE::Save (2026-12-26)
+
+- `G04_INI_FILE::Save` (`0x411070`) is raised from 50.00% to **100.00%**.
+  REA (`ref/rea/ida/ENGINE/asm/411070.asm`; Ghidra `411070.c`) shows the
+  reference switch block order `1..7, 0, 16, 8..15`, all integer cases
+  tail-merged into one `__ltoa` call, and the two string cases kept separate;
+  reordering the switch cases and dropping the extra `written = 0` store makes
+  VC6 emit the same block layout and shared `__ltoa` tail.
+- The sound, music and monitor flags are explicit `if` branches with `_ltoa`
+  in each arm (music/system cases share the same `push 0`/`push 1` tails), and
+  case 6 keeps the single `_ltoa(config->soundOnRaw, ...)` after the store so
+  VC6 tail-duplicates it with the reference store/reload sequence; the
+  ternaries compiled to `sete`/`setne` instead.
+- Naming recheck: the canonical symbol
+  `?Save@G04_INI_FILE@@QAEHPAUENGINE_CONFIG@@@Z` confirms the class, method and
+  `ENGINE_CONFIG *` parameter; no reference string names `Save` or its
+  parameter, so `config` remains semantic.
+- Report: Accuracy/Progress **86.31%** for `ENGINE`, Implemented **541/541**,
+  `.text` parity `0x2b19a`, `datacmp` issues **0**.
