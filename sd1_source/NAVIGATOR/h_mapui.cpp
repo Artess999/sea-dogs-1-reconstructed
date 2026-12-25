@@ -959,57 +959,50 @@ int NAVIGATOR::SendTargetEvent(NAV_EVENT_PACKET *data, int, int)
     }
 }
 
-static bool NavIsBadFloat(float value)
+static bool NavIsBadFloat(const float *value)
 {
-    return !(value >= -3.402823466e38f && value <= 3.402823466e38f);
+    return ((*reinterpret_cast<const dword *>(value)) & 0x7F800000) == 0x7F800000;
 }
 
 CVECTOR *NAVIGATOR::FindNearbyPoint(CVECTOR *out, int id, CVECTOR *locate)
 {
-    float lx = locate->x;
-    float ly = locate->y;
-    float lz = locate->z;
-    int islandId = (int)m_api->FindEntityByName(g_islandEntityNameNearby, 0);
-    int fortId = (int)m_api->FindEntityByName(g_fortEntityNameNearby, 0);
+    CVECTOR origin = *locate;
     int ids[3];
-    ids[0] = islandId;
-    ids[1] = fortId;
+    ids[0] = (int)m_api->FindEntityByName(g_islandEntityNameNearby, 0);
+    ids[1] = (int)m_api->FindEntityByName(g_fortEntityNameNearby, 0);
     ids[2] = -1;
-    if (islandId >= 0)
-        m_renderService->UpdateEntityTransform((dword)islandId);
-    if (fortId >= 0)
-        m_renderService->UpdateEntityTransform((dword)fortId);
-
-    if (g_gridStep <= 0.0f)
-        throw g_errorGridStepNonPositive;
-    if (NavIsBadFloat(g_gridStep))
-        throw g_errorGridStepNan;
-    if (NavIsBadFloat(lx))
-        throw g_errorLocateXNan;
-    if (NavIsBadFloat(ly))
-        throw g_errorLocateYNan;
-    if (NavIsBadFloat(lz))
-        throw g_errorLocateZNan;
+    if (ids[0] >= 0)
+        m_renderService->UpdateEntityTransform((dword)ids[0]);
+    if (ids[1] >= 0)
+        m_renderService->UpdateEntityTransform((dword)ids[1]);
 
     int ringRadius = 1;
     int coordinateRadius = 1;
+    if (g_gridStep <= 0.0f)
+        throw g_errorGridStepNonPositive;
+    if (NavIsBadFloat(&g_gridStep))
+        throw g_errorGridStepNan;
+    if (NavIsBadFloat(&locate->x))
+        throw g_errorLocateXNan;
+    if (NavIsBadFloat(&locate->y))
+        throw g_errorLocateYNan;
+    if (NavIsBadFloat(&locate->z))
+        throw g_errorLocateZNan;
+
     int iteration = 0;
+    float offset;
     CVECTOR pos;
-    dword scanExtents[3];
-    CVECTOR ray;
-    int scanResult = 0;
-    float half = g_gridStep * 0.5f - 0.0099999998f;
-    ray.x = half;
-    ray.z = half;
-    ray.y = 15.0f;
-    for (;;)
+    while (iteration <= 0xFFFF)
     {
-        if (iteration > 0xFFFF)
-            throw g_errorIterationOverflow;
         int nextIteration = iteration + 1;
-        pos.x = lx;
-        pos.y = ly;
-        pos.z = lz;
+        pos = origin;
+        dword scanExtents[3];
+        CVECTOR ray;
+        int scanResult;
+        float half = g_gridStep * 0.5f - 0.0099999998f;
+        ray.x = half;
+        ray.z = half;
+        ray.y = 15.0f;
         memset(scanExtents, 0, sizeof(scanExtents));
         if (!m_renderService->QueryCollision((dword)&pos, (dword)scanExtents, (dword)&ray, (dword)&scanResult, 5,
                                              (dword)ids))
@@ -1020,18 +1013,18 @@ CVECTOR *NAVIGATOR::FindNearbyPoint(CVECTOR *out, int id, CVECTOR *locate)
         int diameter = 2 * ringRadius;
         if (ringRadius >= 0)
         {
-            float offset = (float)coordinateRadius;
+            offset = (float)coordinateRadius;
             do
             {
-                pos.x = (float)(lx - offset * g_gridStep);
-                pos.z = (float)(lz - (double)(diameter - ringRadius) * g_gridStep);
+                pos.x = origin.x - offset * g_gridStep;
+                pos.z = origin.z - (diameter - ringRadius) * g_gridStep;
                 if (!m_renderService->QueryCollision((dword)&pos, (dword)scanExtents, (dword)&ray, (dword)&scanResult,
                                                      5, (dword)ids))
                 {
                     if (CheckTargets(id, &pos))
                         goto found;
                 }
-                pos.x = (float)(offset * g_gridStep + lx);
+                pos.x = offset * g_gridStep + origin.x;
                 if (!m_renderService->QueryCollision((dword)&pos, (dword)scanExtents, (dword)&ray, (dword)&scanResult,
                                                      5, (dword)ids))
                 {
@@ -1044,18 +1037,18 @@ CVECTOR *NAVIGATOR::FindNearbyPoint(CVECTOR *out, int id, CVECTOR *locate)
         int sideCount = 2 * ringRadius + 1;
         if (sideCount > 1)
         {
-            float offset = (float)coordinateRadius;
+            offset = (float)coordinateRadius;
             do
             {
-                pos.x = (float)(lx - (double)(sideIndex - ringRadius) * g_gridStep);
-                pos.z = (float)(lz - offset * g_gridStep);
+                pos.x = origin.x - (sideIndex - ringRadius) * g_gridStep;
+                pos.z = origin.z - offset * g_gridStep;
                 if (!m_renderService->QueryCollision((dword)&pos, (dword)scanExtents, (dword)&ray, (dword)&scanResult,
                                                      5, (dword)ids))
                 {
                     if (CheckTargets(id, &pos))
                         goto found;
                 }
-                pos.z = (float)(offset * g_gridStep + lz);
+                pos.z = offset * g_gridStep + origin.z;
                 if (!m_renderService->QueryCollision((dword)&pos, (dword)scanExtents, (dword)&ray, (dword)&scanResult,
                                                      5, (dword)ids))
                 {
@@ -1067,10 +1060,9 @@ CVECTOR *NAVIGATOR::FindNearbyPoint(CVECTOR *out, int id, CVECTOR *locate)
         iteration = nextIteration;
         coordinateRadius = ++ringRadius;
     }
+    throw g_errorIterationOverflow;
 found:
-    out->x = pos.x;
-    out->y = pos.y;
-    out->z = pos.z;
+    *out = pos;
     return out;
 }
 

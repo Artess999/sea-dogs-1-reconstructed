@@ -1,12 +1,47 @@
-# NAVIGATOR - thirty-second pass note (FindPath2 functional identity), reccmp IN PROGRESS
+# NAVIGATOR - FindNearbyPoint functional identity note, reccmp IN PROGRESS
 
 Status: **IN PROGRESS** (target closure still open). Current RTM measurement:
 
 - `Implemented: 100.00% (97/97)`
-- `Accuracy: 90.82%`, `Progress: 90.82%`
-- `.text` accepted/analysis parity: `0x12580` bytes on both sides
+- `Accuracy: 91.22%`, `Progress: 91.22%`
+- `.text` accepted/analysis parity: `0x12540` bytes on both sides
 - `datacmp` 362 variables / 0 issues, `verexp` empty, 6/6 vtables 100%
 - C4715 is expected for `SendTargetEvent` (reference leaves EAX unchanged on non-return paths); existing `h_mapui.cpp` C4244 warnings remain
+
+## `NAVIGATOR::FindNearbyPoint` 34.62% -> 73.79% (functional identity pass, 2026-12-25)
+
+Checked `0x100089D0` against `ref/rea/ida/NAVIGATOR/asm/100089D0.asm`,
+`pseudocode/functions/100089D0.c` and the Ghidra dump. All logic is
+equivalent: `island`/`fort` lookups stored directly in `ids[3]`, transform
+updates, grid-step/NaN/iteration throws, the outer radius loop with the two
+radial query passes, `CheckTargets`, the iteration cap and `*out = pos`.
+
+Source changes recovered from the reference instruction selection:
+
+1. `origin` is a local `CVECTOR` copy of `*locate`; the NaN checks test
+   `locate->x/y/z` directly through a pointer bit-mask helper
+   (`NavIsBadFloat`), matching the reference exponent-only test and keeping
+   `locate` live past the initial copy.
+2. `ids[0]`/`ids[1]` are used directly for the calls and transform checks
+   (not cached in separate `islandId`/`fortId` locals), matching the reference
+   prologue stores/reloads.
+3. The radial loops use `float` arithmetic only (the earlier `(double)` casts
+   were an IDA artifact), `offset` is one function-scope local reused by both
+   passes, `ray`/`scanExtents`/`scanResult` are refreshed inside the outer
+   loop, and the result is written with `*out = pos`.
+4. `ringRadius`/`coordinateRadius` initialize before the throw checks,
+   matching the reference scheduling of `mov ebx,1; mov [var_64],ebx` during
+   the first `g_gridStep` comparison.
+
+Residue: the reference has a `0x68` frame with an unreferenced 28-byte region
+at the top (`[esp+...]` in `-0x1c..-0x01`) while ours is `0x4c`; every
+argument-slot access (throw temporaries, `locate`, `id`, `offset`) is therefore
+shifted by `0x1c`. The 12-byte local slots are also ordered
+`ids, scanExtents, ray, origin, pos` in the reference versus
+`scanExtents, ray, ids, origin, pos` in ours, and the reference keeps the
+`iteration > 0xFFFF` test at the loop top (non-rotated) while ours rotates it
+to the bottom with `add ebp,2`. No missing branch, handler, statement or call
+remains; these are C2 stack-layout/scheduling residues.
 
 ## `NAVIGATOR_MAP::StepToClear` 36.44% -> 86.31% (functional identity pass, 2026-12-25)
 
