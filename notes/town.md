@@ -2270,3 +2270,28 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   `void __fastcall TWN_BlitImageRect(int, int, RECT *, int, int, int)`; no
   reference TOWN DLL string mentions the function or its local names, so the
   semantic parameter/local names are retained.
+
+## `TWN_FONT::BlendSurfaces` exact match (2026-12-25)
+
+- Functional identity checked against REA IDA/Ghidra disassembly `0x1000ffe0`
+  (659 bytes): `LockSprite` source/destination, `GetSpriteRect` byte pitches,
+  flipped-screen 565 vs 555 shift/mask and `m_avgR/G/B` fill-color selection,
+  then the two-row 16-bit lane blend loop (`(p0 | p1) != 0`, fill zero 16-bit
+  lanes, low/high/green channel averages, two source rows per destination row)
+  and both `UnlockSprite` calls. The body is byte-for-byte the same hand-written
+  pixel-loop assembly as the sibling `BlendSurfaces` bodies
+  (`INTRODUCTION`, `MENU`, `RANSACK`, `STATUS`, `MAP`); the fill-color C part
+  now uses the same branch form as `INTRO_FONT::BlendSurfaces` and the pixel
+  loop is the reference-matching `__asm` block (the same inline-assembly
+  exception already used by `INTRO_FONT::BlendSurfaces` and
+  `MENU` `SaveSurfaceAsTga`/`MenuFont::BlendSurfaces`). No `#pragma optimize`
+  is needed because inline assembly itself disables `/Oy` frame-pointer
+  omission and reproduces the reference EBP frame, register allocation and
+  spills.
+- `TWN_FONT::BlendSurfaces` is now **100.00%** and drops out of the method
+  queue; re-measured TOWN Accuracy/Progress **99.41% / 99.41%**, Implemented
+  **210 / 210**, `.text` parity `0x1858a bytes on both sides`, `datacmp` 862
+  variables / 0 issues, 10/10 vtables 100%, `verexp` empty.
+- Naming recheck: decorated symbol `?BlendSurfaces@TWN_FONT@@QAEXHH@Z`
+  confirms the two `int` surface parameters; no reference TOWN DLL string
+  mentions the method or its local names, so the semantic names are retained.
