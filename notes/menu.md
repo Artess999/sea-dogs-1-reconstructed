@@ -5,21 +5,21 @@ implemented and matched (`Implemented == function_count`, **241/241**),
 module data is annotated (`datacmp`: **819 variables, 0 issues**),
 `verexp` is empty, all **14/14 vtables are 100%**, and the missed-method
 audit has blind 0 / gap-unexplained 0 / 0 strong structure-only starts.
-`reccmp --nolib` reports Accuracy **95.42%**, Progress **95.42%**:
-**213 of 241** function rows are exact (100.00%); the remaining 28 rows
-are open codegen/source-form residues (18 rows below 70%), listed below.
+`reccmp --nolib` reports Accuracy **95.62%**, Progress **95.62%**:
+**214 of 241** function rows are exact (100.00%); the remaining 27 rows
+are open codegen/source-form residues (17 rows below 70%), listed below.
 
 ## Numbers (final analysis build)
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **95.42%**, Progress **95.42%**, Implemented **100.00% (241 / 241)**; function_count 241 |
-| exact function rows | **213 / 241** at 100.00%; 14 / 14 vtables at 100.00% |
+| `reccmp --nolib` | Accuracy **95.62%**, Progress **95.62%**, Implemented **100.00% (241 / 241)**; function_count 241 |
+| exact function rows | **214 / 241** at 100.00%; 14 / 14 vtables at 100.00% |
 | `reccmp-datacmp --all --verbose` | **819 variables, 0 issues**, all MATCH |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **14 tables, 100% match**: `CreditsWindow`, `MenuIdf`, `KeyControlsWindow`, `LoadGameWindow`, `MainMenuWindow`, `MenuEntity`, `Entity`, `MessageBoxWindow`, `OptionsWindow`, `SaveGameWindow`, `MenuControl`, `MenuButton`, `MenuTextPanel`, `MenuEditBox` |
-| `build_debug_vc6.py --target MENU` | `.text` **0x18f62** bytes on both sides (accepted == analysis); ref `.text` virtual size 0x18eea / raw 0x19000 |
-| sections | ref `.text` 0x18eea/0x19000, `.rdata` 0xe2d/0x1000, `.data` 0x28518/0x3000, `.reloc` 0x1be8/0x2000; ours accepted `.text` 0x18f62/0x19000, `.rdata` 0xdcd/0x1000, `.data` 0x281d8/0x3000, `.reloc` 0x185c/0x2000 |
+| `build_debug_vc6.py --target MENU` | `.text` **0x18f82** bytes on both sides (accepted == analysis); ref `.text` virtual size 0x18eea / raw 0x19000 |
+| sections | ref `.text` 0x18eea/0x19000, `.rdata` 0xe2d/0x1000, `.data` 0x28518/0x3000, `.reloc` 0x1be8/0x2000; ours accepted `.text` 0x18f82/0x19000, `.rdata` 0xdcd/0x1000, `.data` 0x281d8/0x3000, `.reloc` 0x185c/0x2000 |
 | toolchain | VS6 **SP3** per fingerprint: ref module objects `0x0b/8447` x23 (C2 12.00.8447); RTM `VC98\LIB` CRT `0x0a/8168`; verdict **LIB-DIFF** (ref-only `0xc1c7b` product 12 build 7291 x3; count diffs `0x10000` 72/70, `0xa1fe8` 84/80, `0xb20ff` 23/31; our 29 TUs including data TUs) |
 | target row | `targets.json` MENU cflags `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Ow"]` with per-file `/Gy` on `path_2d.cpp` and `ui_controls.cpp` (folds the out-of-line empty stubs into the reference `0x1000eef0` group), libs/ldflags empty. Global `/Gy` is wrong: it also folds inline COMDAT-ANY stubs and collapses unrelated virtuals. |
 | catalogue | **241 FUNCTION**, **178 LIBRARY**, **14 VTABLE**, **820 GLOBAL** + **2 STRING** markers; `annotations_lint.py --strict` exit 0; `ref_inventory.py --check-catalogue` exit 0 (see inventory quirk below) |
@@ -63,7 +63,9 @@ Other non-padding/module-range spans are `padding` (8 spans listed by JSON: 0x10
 
 ## Open residues / review notes
 
-All 241 module bodies are implemented from their pseudocode+asm, including every branch, string, call and field found in the reference; no body is a stub or placeholder. Accuracy is 95.42% because 28 open rows (18 below 70%) still differ in source form/codegen (local ordering, switch/loop shape, x87/float expression ordering, inline vs call, frame-pointer choice). These are open residues for review, not claimed irreducible.
+All 241 module bodies are implemented from their pseudocode+asm, including every branch, string, call and field found in the reference; no body is a stub or placeholder. Accuracy is 95.62% because 27 open rows (17 below 70%) still differ in source form/codegen (local ordering, switch/loop shape, x87/float expression ordering, inline vs call, frame-pointer choice). These are open residues for review, not claimed irreducible.
+
+`OptionsButtonNotify` 51.64 -> 100.00 (2026-12-25): functional identity checked against REA IDA disassembly `0x10009CA0` (802 bytes: click flag capture and clear, background clipped draw, slot surface `DrawImageAt`, five-case id switch 15/13/12/14/11 with config copy, dispatch/messagebox branch, 5/0 screen switch, then resolution/language/device next-id rotation blocks and shared `m_redraw = 1` tail). The reference never writes `eax` on its return paths, so the callback is void (`?OptionsButtonNotify@@YIXPAVMenuButton@@PAVOptionsWindow@@@Z`), not int; declaring void removes the synthetic `xor eax,eax` at both epilogues. Emitting switch cases in reference body order (`15,13,12,14,11`), using `button->m_id` directly instead of a cached `id` local, ordering case 15 config copies as `changeFlags`, `soundVolume`, `musicVolume`, `musicOff`, `soundOff`, inverting the next-id bounds tests to default-then-increment form, sharing one `int nextId;` local across the three blocks, and computing `int languageIndex = nextId - 27` with direct `game->languageMask &= ~0x1C` / `|=` updates reproduces the reference instruction stream, jump-table layout and register roles exactly. Re-measured Accuracy/Progress **95.62%**, 241/241 implemented, **214/241** exact function rows, 14/14 vtables 100%, `.text` parity `0x18f82`; `method_queue.py refresh` drops the row from the queue. Naming recheck: `ref/MODULES/MENU.dll` contains no `OptionsButtonNotify` string; the decorated callback symbol matches the void signature.
 
 `KeyControlsWindow::RenderItem` 51.95 -> 100.00 (2026-12-25): functional identity checked against REA IDA disassembly `0x100028D0` (553 bytes: keyIndex guard, `m_hasAvg`/avg-color save/restore, key-table line lookup, `%s`/`%s or %s` key-name formatting, overlay row draw, and shadow plus foreground text draws on the group surface). Dropping the cached `MenuKeyTable *table` local and calling `((MenuKeyTable *)g_keyTable)->GetLineAt(...)` directly lets VC6 keep the whole function's scratch-register allocation in the reference `eax`/`ecx`/`edx` roles (the cached table local had forced a cyclic register permutation and extra spill scheduling). Declaring `char Buffer[256];` before the line lookup restores the reference `mov byte ptr [esp+0x24],0` before the key condition load, using a local `float scaleX = g_uiScaleX;` for `rc.right` preserves the reference `fld g_uiScaleX; fmul g_controlsWidth` x87 operand order, and parenthesizing the shadow x expression as `((g_keyColumnOffset * g_uiScaleX + (double)entry->x) + g_oneFloat)` restores the reference `fiadd` before `fadd` order. Re-measured Accuracy/Progress **95.42%**, 241/241 implemented, **213/241** exact function rows, 14/14 vtables 100%, datacmp 819 variables / 0 issues, `verexp` empty, `.text` parity `0x18f62`; `method_queue.py refresh` drops the row from the queue. Naming recheck: no MENU DLL string mentions `RenderItem`, `KeyControlsWindow`, `group` or `item`; the decorated symbol `?RenderItem@KeyControlsWindow@@QAEXHH@Z` and semantic parameter names `(int group, int item)` are retained.
 

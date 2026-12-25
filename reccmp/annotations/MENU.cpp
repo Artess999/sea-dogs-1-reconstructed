@@ -213,7 +213,7 @@
 // FUNCTION: MENU 0x10009c40 SYMBOL
 // ?Input@OptionsWindow@@UAEHHHH@Z
 // FUNCTION: MENU 0x10009ca0 SYMBOL
-// ?OptionsButtonNotify@@YIHPAVMenuButton@@PAVOptionsWindow@@@Z
+// ?OptionsButtonNotify@@YIXPAVMenuButton@@PAVOptionsWindow@@@Z
 // FUNCTION: MENU 0x10009fe0 SYMBOL
 // ?OptionsCheckNotify@@YIHPAVMenuButton@@PAVOptionsWindow@@@Z
 // FUNCTION: MENU 0x1000a250 SYMBOL

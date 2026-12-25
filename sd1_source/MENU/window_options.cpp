@@ -359,7 +359,7 @@ int OptionsWindow::Input(int msg, int wParam, int lParam)
 }
 
 // ref 0x10009CA0
-int __fastcall OptionsButtonNotify(MenuButton *button, OptionsWindow *window)
+void __fastcall OptionsButtonNotify(MenuButton *button, OptionsWindow *window)
 {
     BOOL clicked = button->m_clickCode == 1;
     int state = button->m_state;
@@ -371,12 +371,20 @@ int __fastcall OptionsButtonNotify(MenuButton *button, OptionsWindow *window)
     {
         switch (button->m_id)
         {
-            case 11:
-                g_optionColorDepth = 32;
+            case 15:
+            {
+                ENGINE_CONFIG *game = (ENGINE_CONFIG *)g_vapi->GetGameConfig();
+                if (game)
+                {
+                    game->changeFlags |= 3;
+                    game->soundVolume = g_optionSoundVolume;
+                    game->musicVolume = g_optionMusicVolume;
+                    game->musicOff = g_optionMusicOff;
+                    game->soundOff = g_optionSoundOff;
+                }
+                RequestScreenSwitch(0);
                 break;
-            case 12:
-                g_optionColorDepth = 16;
-                break;
+            }
             case 13:
                 if (VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 3012, 5, 0, 0))
                 {
@@ -390,73 +398,61 @@ int __fastcall OptionsButtonNotify(MenuButton *button, OptionsWindow *window)
                     g_soundApi->ControlSound(0xFFFFFFFF, 0);
                 }
                 break;
+            case 12:
+                g_optionColorDepth = 16;
+                break;
             case 14:
                 RequestScreenSwitch(5);
                 break;
-            case 15:
-            {
-                ENGINE_CONFIG *game = (ENGINE_CONFIG *)g_vapi->GetGameConfig();
-                if (game)
-                {
-                    game->changeFlags |= 3;
-                    game->musicVolume = g_optionMusicVolume;
-                    game->soundOff = g_optionSoundOff;
-                    game->soundVolume = g_optionSoundVolume;
-                    game->musicOff = g_optionMusicOff;
-                }
-                RequestScreenSwitch(0);
+            case 11:
+                g_optionColorDepth = 32;
                 break;
-            }
             default:
                 break;
         }
 
-        int id = button->m_id;
-        if (id >= 16 && id < window->m_resolutionCount + 16)
+        int nextId;
+        if (button->m_id >= 16 && button->m_id < window->m_resolutionCount + 16)
         {
-            ((MenuButton *)window->m_slots[id].m_widget)->SetActive(0);
-            int nextId;
-            if (id - 16 < window->m_resolutionCount - 1)
-                nextId = id + 1;
-            else
+            ((MenuButton *)window->m_slots[button->m_id].m_widget)->SetActive(0);
+            if (button->m_id - 16 >= window->m_resolutionCount - 1)
                 nextId = 16;
+            else
+                nextId = button->m_id + 1;
             ((MenuButton *)window->m_slots[nextId].m_widget)->SetActive(1);
             g_optionWidth = window->m_resolutions[nextId - 16].width;
             g_optionHeight = window->m_resolutions[nextId - 16].height;
         }
-        if (id >= 27 && id < window->m_languageCount + 27)
+        if (button->m_id >= 27 && button->m_id < window->m_languageCount + 27)
         {
-            ((MenuButton *)window->m_slots[id].m_widget)->SetActive(0);
-            int nextId;
-            if (id - 27 < window->m_languageCount - 1)
-                nextId = id + 1;
-            else
+            ((MenuButton *)window->m_slots[button->m_id].m_widget)->SetActive(0);
+            if (button->m_id - 27 >= window->m_languageCount - 1)
                 nextId = 27;
+            else
+                nextId = button->m_id + 1;
             ((MenuButton *)window->m_slots[nextId].m_widget)->SetActive(1);
             ENGINE_CONFIG *game = (ENGINE_CONFIG *)g_gameInfo;
-            dword mask = game->languageMask & ~0x1C;
-            if (nextId == 27)
-                mask |= 4;
-            else if (nextId == 28)
-                mask |= 8;
-            else if (nextId == 29)
-                mask |= 0x10;
-            game->languageMask = mask;
+            int languageIndex = nextId - 27;
+            game->languageMask &= ~0x1C;
+            if (languageIndex == 0)
+                game->languageMask |= 4;
+            else if (languageIndex == 1)
+                game->languageMask |= 8;
+            else if (languageIndex == 2)
+                game->languageMask |= 0x10;
         }
-        if (id >= 60 && id < window->m_deviceCount + 60)
+        if (button->m_id >= 60 && button->m_id < window->m_deviceCount + 60)
         {
-            ((MenuButton *)window->m_slots[id].m_widget)->SetActive(0);
-            int nextId;
-            if (id - 60 < window->m_deviceCount - 1)
-                nextId = id + 1;
-            else
+            ((MenuButton *)window->m_slots[button->m_id].m_widget)->SetActive(0);
+            if (button->m_id - 60 >= window->m_deviceCount - 1)
                 nextId = 60;
+            else
+                nextId = button->m_id + 1;
             ((MenuButton *)window->m_slots[nextId].m_widget)->SetActive(1);
             g_optionDevice = nextId - 60;
         }
     }
     window->m_redraw = 1;
-    return 0;
 }
 
 // ref 0x10009FE0

@@ -80,7 +80,7 @@ public:
 };  // size 0x127DC
 
 // 0x10009CA0 button notification callback.
-int __fastcall OptionsButtonNotify(MenuButton *button, OptionsWindow *window);
+void __fastcall OptionsButtonNotify(MenuButton *button, OptionsWindow *window);
 // 0x10009FE0 checkbox notification callback.
 int __fastcall OptionsCheckNotify(MenuButton *button, OptionsWindow *window);
 // 0x1000A250 slider drag notification callback.
