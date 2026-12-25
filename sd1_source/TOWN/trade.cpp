@@ -212,12 +212,13 @@ int TWN_TRADE::Create()
 void TWN_TRADE::GenerateGoods(int elapsedDays, int lastYear, int lastMonth, int lastDay)
 {
     TWN_IDF goodsIdf;
+    TWN_IDF islandsIdf;
     char Buffer[512];
     char goodName[512];
     char ImageName[512];
-    char plusList[64][64];
-    char minusList[64][64];
     char bangList[64][64];
+    char minusList[64][64];
+    char plusList[64][64];
 
     int islandIndex = g_worldData->FindIsland(TradePlayerShip()->islandName);
     g_regionFlags = 0;
@@ -229,8 +230,13 @@ void TWN_TRADE::GenerateGoods(int elapsedDays, int lastYear, int lastMonth, int 
     FILE *fp = fopen(Buffer, g_strReadMode3);
     if (fp)
     {
-        while (!feof(fp))
+        char *minusPtr = minusList[0];
+        char *plusPtr = plusList[0];
+        char *bangPtr = bangList[0];
+        while (1)
         {
+            if (feof(fp))
+                break;
             fgets(Buffer, 64, fp);
             while (strlen(Buffer) && static_cast<signed char>(Buffer[strlen(Buffer) - 1]) < 32)
             {
@@ -238,22 +244,23 @@ void TWN_TRADE::GenerateGoods(int elapsedDays, int lastYear, int lastMonth, int 
             }
             if (strlen(Buffer))
             {
-                switch (Buffer[0])
+                if (Buffer[0] == '+')
                 {
-                    case '+':
-                        strcpy(plusList[plusCount], Buffer + 1);
-                        ++plusCount;
-                        break;
-                    case '-':
-                        strcpy(minusList[minusCount], Buffer + 1);
-                        ++minusCount;
-                        break;
-                    case '!':
-                        strcpy(bangList[bangCount], Buffer + 1);
-                        ++bangCount;
-                        break;
-                    default:
-                        break;
+                    strcpy(plusPtr, Buffer + 1);
+                    ++plusCount;
+                    plusPtr += 64;
+                }
+                else if (Buffer[0] == '-')
+                {
+                    strcpy(minusPtr, Buffer + 1);
+                    ++minusCount;
+                    minusPtr += 64;
+                }
+                else if (Buffer[0] == '!')
+                {
+                    strcpy(bangPtr, Buffer + 1);
+                    ++bangCount;
+                    bangPtr += 64;
                 }
             }
         }
@@ -273,7 +280,7 @@ void TWN_TRADE::GenerateGoods(int elapsedDays, int lastYear, int lastMonth, int 
             sprintf(Buffer, g_strResourceTextsGoodsGoodsTxt, TradeGameLanguage(), filename);
             sprintf(ImageName, g_strGoodsGoodsS64Tga2, filename);
 
-            int goodClass = 0;
+            int goodClass;
             sscanf(goodsIdf.GetField(goodIndex, g_strClass_7), g_strFormatInt_71, &goodClass);
             sscanf(goodsIdf.GetField(goodIndex, g_strType_5), g_strFormatInt_72, &m_goods[goodIndex].type);
             sscanf(goodsIdf.GetField(goodIndex, g_strParams_2), g_strFormatInt5_3, &m_goods[goodIndex].params[0],
@@ -284,37 +291,29 @@ void TWN_TRADE::GenerateGoods(int elapsedDays, int lastYear, int lastMonth, int 
             int foundPlus = 0;
             int foundMinus = 0;
             int foundBang = 0;
-            if (plusCount > 0)
+            int j;
+            for (j = 0; j < plusCount; ++j)
             {
-                for (int j = 0; j < plusCount; ++j)
+                if (!_strcmpi(goodName, plusList[j]))
                 {
-                    if (!_strcmpi(goodName, plusList[j]))
-                    {
-                        foundPlus = 1;
-                        break;
-                    }
+                    foundPlus = 1;
+                    break;
                 }
             }
-            if (minusCount > 0)
+            for (j = 0; j < minusCount; ++j)
             {
-                for (int j = 0; j < minusCount; ++j)
+                if (!_strcmpi(goodName, minusList[j]))
                 {
-                    if (!_strcmpi(goodName, minusList[j]))
-                    {
-                        foundMinus = 1;
-                        break;
-                    }
+                    foundMinus = 1;
+                    break;
                 }
             }
-            if (bangCount > 0)
+            for (j = 0; j < bangCount; ++j)
             {
-                for (int j = 0; j < bangCount; ++j)
+                if (!_strcmpi(goodName, bangList[j]))
                 {
-                    if (!_strcmpi(goodName, bangList[j]))
-                    {
-                        foundBang = 1;
-                        break;
-                    }
+                    foundBang = 1;
+                    break;
                 }
             }
 
@@ -322,7 +321,7 @@ void TWN_TRADE::GenerateGoods(int elapsedDays, int lastYear, int lastMonth, int 
             sprintf(Buffer, g_strResourceTextsGoodsGoodsNme, TradeGameLanguage(), filename);
             TWN_ReadFile(Buffer, m_goods[goodIndex].name, 0x40);
 
-            int price = 0;
+            int price;
             sscanf(goodsIdf.GetField(goodIndex, g_strPrice_2), g_strFormatInt_74, &price);
             if (islandIndex >= 0)
             {
@@ -331,13 +330,12 @@ void TWN_TRADE::GenerateGoods(int elapsedDays, int lastYear, int lastMonth, int 
             }
 
             int baseQuantity = 0;
-            float priceFactor = 0.0f;
+            float priceFactor;
             if (foundPlus)
             {
-                float basePrice = static_cast<float>(price);
-                int r = rand();
-                baseQuantity = r % 250 + 300;
-                priceFactor = static_cast<float>(basePrice / (static_cast<float>(rand() % 17) * 0.028571429f + 1.3f));
+                baseQuantity = rand() % 250 + 300;
+                priceFactor = static_cast<float>(static_cast<float>(price)
+                                                 / (static_cast<float>(rand() % 17) * 0.028571429f + 1.3f));
             }
             if (foundMinus)
             {
@@ -352,35 +350,32 @@ void TWN_TRADE::GenerateGoods(int elapsedDays, int lastYear, int lastMonth, int 
                 priceFactor = static_cast<float>((static_cast<float>(rand() % 28 - 14) * 0.028571429f + 1.0f) * price);
             }
 
-            int type = m_goods[goodIndex].type;
             int day = lastDay;
             int month = lastMonth;
             int quantity = baseQuantity;
-            if (type == 1)
+            if (m_goods[goodIndex].type == 1)
                 quantity = 30 * baseQuantity;
-            if (type == 3)
+            if (m_goods[goodIndex].type == 3)
                 quantity = 5 * baseQuantity;
             int baseStock = quantity / m_goods[goodIndex].weight;
 
-            TWN_TRADE_REGION_VIEW *region = TradeRegionStock();
-            m_goods[goodIndex].buyPrice = region->stockA[goodIndex];
-            m_goods[goodIndex].sellPrice = region->stockB[goodIndex];
+            m_goods[goodIndex].buyPrice = TradeRegionStock()->stockA[goodIndex];
+            m_goods[goodIndex].sellPrice = TradeRegionStock()->stockB[goodIndex];
 
             if (elapsedDays > 0)
             {
-                for (int dayIndex = elapsedDays; dayIndex; --dayIndex)
+                for (int i = elapsedDays; i; --i)
                 {
-                    if (day == 1 || day == 15 || !region->stockA[goodIndex])
+                    if (day == 1 || day == 15 || !TradeRegionStock()->stockA[goodIndex])
                     {
-                        int rounded = static_cast<int>(priceFactor);
-                        m_goods[goodIndex].buyPrice = rounded;
-                        float roundedFloat = static_cast<float>(rounded);
-                        int sell = static_cast<int>(roundedFloat / (static_cast<float>(rand() % 10) * 0.04f + 1.4f));
-                        m_goods[goodIndex].sellPrice = sell;
-                        signed char buyByte = static_cast<signed char>(rounded);
-                        signed char sellByte = static_cast<signed char>(sell);
-                        region->stockB[goodIndex] = sellByte;
-                        region->stockA[goodIndex] = buyByte;
+                        m_goods[goodIndex].buyPrice = static_cast<int>(priceFactor);
+                        m_goods[goodIndex].sellPrice =
+                            static_cast<int>(static_cast<float>(m_goods[goodIndex].buyPrice)
+                                             / (static_cast<float>(rand() % 10) * 0.04f + 1.4f));
+                        signed char buyByte = static_cast<signed char>(m_goods[goodIndex].buyPrice);
+                        signed char sellByte = static_cast<signed char>(m_goods[goodIndex].sellPrice);
+                        TradeRegionStock()->stockB[goodIndex] = sellByte;
+                        TradeRegionStock()->stockA[goodIndex] = buyByte;
                     }
                     ++day;
                     if (day > 31)
@@ -399,32 +394,31 @@ void TWN_TRADE::GenerateGoods(int elapsedDays, int lastYear, int lastMonth, int 
                         if (day != 1 && day != 16)
                             continue;
                     }
-                    region->stock[goodIndex] =
-                        static_cast<unsigned short>(region->stock[goodIndex] + static_cast<unsigned short>(baseStock));
+                    TradeRegionStock()->stock[goodIndex] = static_cast<unsigned short>(
+                        TradeRegionStock()->stock[goodIndex] + static_cast<unsigned short>(baseStock));
                 }
             }
 
-            if (static_cast<int>(region->stock[goodIndex]) > baseStock)
+            if (static_cast<int>(TradeRegionStock()->stock[goodIndex]) > baseStock)
             {
-                region->stock[goodIndex] = static_cast<unsigned short>(baseStock - rand() % (baseStock / 3 + 1));
+                TradeRegionStock()->stock[goodIndex] =
+                    static_cast<unsigned short>(baseStock - rand() % (baseStock / 3 + 1));
             }
 
-            float priceDelta = static_cast<float>(static_cast<int>(g_priceModifier + g_tradeSkillBonus));
             int buy = m_goods[goodIndex].buyPrice;
-            int newBuy =
+            float priceDelta = static_cast<float>(static_cast<int>(g_priceModifier + g_tradeSkillBonus));
+            m_goods[goodIndex].buyPrice =
                 static_cast<int>(static_cast<float>(buy) - static_cast<float>(price - buy) * priceDelta * 0.01f);
-            m_goods[goodIndex].buyPrice = newBuy;
-            int sellOld = m_goods[goodIndex].sellPrice;
-            int newSell = static_cast<int>(static_cast<float>(newBuy - sellOld) * priceDelta * 0.01f + sellOld);
-            m_goods[goodIndex].sellPrice = newSell;
+            m_goods[goodIndex].sellPrice = static_cast<int>(
+                static_cast<float>(m_goods[goodIndex].buyPrice - m_goods[goodIndex].sellPrice) * priceDelta * 0.01f
+                + static_cast<float>(m_goods[goodIndex].sellPrice));
 
             if (m_goods[goodIndex].buyPrice < 1)
                 m_goods[goodIndex].buyPrice = 1;
             if (m_goods[goodIndex].sellPrice <= 1)
                 m_goods[goodIndex].sellPrice = 1;
-            int buyLimit = m_goods[goodIndex].buyPrice;
-            if (m_goods[goodIndex].sellPrice > buyLimit)
-                m_goods[goodIndex].sellPrice = buyLimit;
+            if (m_goods[goodIndex].sellPrice > m_goods[goodIndex].buyPrice)
+                m_goods[goodIndex].sellPrice = m_goods[goodIndex].buyPrice;
             if (m_goods[goodIndex].sellPrice == m_goods[goodIndex].buyPrice)
                 m_goods[goodIndex].sellPrice -= rand() % 2;
             if (m_goods[goodIndex].sellPrice <= 1)
@@ -444,7 +438,6 @@ void TWN_TRADE::GenerateGoods(int elapsedDays, int lastYear, int lastMonth, int 
         m_goodsCount2 = goodIndex;
     }
 }
-
 // 0x1000BB60
 void TWN_TRADE::Show()
 {

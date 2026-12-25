@@ -66,11 +66,11 @@ Results:
 | Check | Result |
 |---|---|
 | `build_debug_vc6.py` `.text` parity | `0x1862a bytes on both sides` |
-| reccmp Accuracy | **93.37%** |
-| reccmp Progress | **93.37%** |
+| reccmp Accuracy | **93.51%** |
+| reccmp Progress | **93.51%** |
 | reccmp Implemented | **100.00% (210 / 210)** |
 | `function_count` | 210 (209 `FUNCTION` markers, 210 report rows) |
-| perfect function rows | 173 of 210 (37 rows below 100%, 26 below 70%) |
+| perfect function rows | 173 of 210 (37 rows below 100%, 25 below 70%) |
 | vtables | 10/10, **100% match** (`Entity`, `TWN_IDF`, `TWN_WINDOW`, `TWN_SHIPYARD`, `TOWN`, `TWN_TRADE`, `TWN_CONTROL`, `TWN_BUTTON`, `TWN_TEXTPANEL`, `TWN_EDITBOX`) |
 | datacmp | **861 variables, 0 issues** |
 | verexp | empty (no export mismatches) |
@@ -202,7 +202,9 @@ classes are:
    `TWN_GAME_SHIP::UpdateExperience`, `CalcShipWeight`, `GenerateGoods`, `Input`,
    `ChangeQuantity`, `DrawGoodsRows`, `DrawRowAdjust` and `MouseMove`; their
    diffs are x87 register/constant selection and local-slot/register-role
-   swaps, with all statements and branches present.
+   swaps, with all statements and branches present. `GenerateGoods` is at
+   89.21% with only a four-slot scalar stack permutation and coupled register
+   choices left (see the dated section at the end).
 4. **Reference `MESSAGE_HEAD` local copies**: `TWN_SHIPYARD::OnNotify` copies
    the header like the reference (100.00%); other message handlers keep their
    copied-head shape.
@@ -236,7 +238,6 @@ Rows below 70% (all verified as above):
 | 0x10006940 | `TWN_SHIPYARD::Input` | 56.92% |
 | 0x10002380 | `TWN_GAME_SHIP::FleetAssign` | 57.50% |
 | 0x1000eac0 | `TWN_PATH::ResolveTemplate` | 58.06% |
-| 0x1000b2e0 | `TWN_TRADE::GenerateGoods` | 60.05% |
 | 0x1000a420 | `TWN_CreateTextBox` | 60.50% |
 
 This is the functional-identity state; the target remains IN PROGRESS until
@@ -1551,3 +1552,44 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
 - Naming recheck: decorated symbol `?TWN_ShipyardDialogCallback@@YIHHH@Z`
   confirms two `int` parameters; no reference TOWN string mentions the
   callback or its local/parameter names, so the semantic names are retained.
+
+## `TWN_TRADE::GenerateGoods` reconstruction (2026-12-25)
+
+- Functional identity checked against REA IDA `0x1000b2e0` (2173 bytes):
+  the reference constructs and destroys two `TWN_IDF` locals (the second is
+  only constructed/destructed), parses the island `.gst` plus/minus/`!` lists
+  with pointer-walking copies, walks `goods.idf` for up to 32 goods, builds
+  found flags, rolled price/quantity/stock state, writes the `elapsedDays`
+  loop and stock clamp, applies the price modifier/price delta and clamps,
+  then sets state/image. The reconstruction now represents the second IDF
+  local (`islandsIdf`, constructor/destructor side effects), uses the
+  reference top-tested `while (1) { if (feof(fp)) break; ... }` island-list
+  loop and minus/plus/bang pointer order, leaves `goodClass`/`price`
+  uninitialized before `sscanf`, uses uninitialized `priceFactor`, adds the
+  `int buy` local in the price-delta block and `signed char buyByte`/
+  `sellByte` locals around the stock byte stores.
+- The reference frame (`0x47bbc`) and all object/array/string slots now match
+  exactly; the remaining residue is a C2 stack-slot density/coloring rotation
+  of four same-size scalars and the hidden `stockOffset` induction temp:
+  `minusCount` at `0x2c`, `stockOffset` at `0x30`, `foundMinus` at `0x34`,
+  `bangCount` at `0x38`, `plusCount` at `0x3c` in the reference versus
+  `stockOffset`/`plusCount`/`bangCount`/`foundMinus`/`minusCount` in our
+  build. Coupled register choices follow: the stock clamp keeps
+  `stockOffset` in `ecx` and reloads it instead of using `edi` and reloading
+  `g_regionEntry`, and the price-update/`g_regionFlags` register operands are
+  swapped. All instructions/statements/branches are present; source-shape
+  tests against VC6 (helper vs direct region cast, local region pointer,
+  declaration/loop/expression variants, extra locals, byte-local forms and
+  loop order) either keep this four-slot permutation or rotate unrelated
+  slots away from the reference frame, so this is recorded as a compiler
+  tie-break residue.
+- `TWN_TRADE::GenerateGoods` rose from **60.05% to 89.21%**; re-measured TOWN
+  Accuracy/Progress **93.51% / 93.51%**, Implemented 210/210, `.text` parity
+  `0x1860a bytes on both sides`, `datacmp` 861 variables / 0 issues,
+  10/10 vtables 100%, `verexp` empty, `annotations_lint --strict` clean,
+  blindspots/structure audit unchanged (0 strong outside-IDA, 0 unexplained
+  module bytes).
+- Naming recheck: decorated symbol `?GenerateGoods@TWN_TRADE@@QAEXHHHH@Z`
+  confirms `void __thiscall TWN_TRADE::GenerateGoods(int, int, int, int)`;
+  no reference TOWN DLL string mentions `GenerateGoods` or its locals, so the
+  semantic names (including the second `islandsIdf` IDF) are retained.
