@@ -203,7 +203,7 @@ public:
     float m_matrix[9];       // +0x17c .. +0x19f
     CVECTOR m_cam;           // +0x1a0 .. +0x1ab
     float m_inv[9];          // +0x1ac .. +0x1cf
-    float m_origin[3];       // +0x1d0 .. +0x1db
+    CVECTOR m_origin;        // +0x1d0 .. +0x1db
     CVECTOR m_planes[5];     // +0x1dc .. +0x217
     dword m_material;        // +0x218
     dword unk_21c;           // +0x21c
@@ -229,9 +229,9 @@ public:
     void UpdateTransform(float x, float y, float z, float ax, float ay, float az, float invTan, float aspect,
                          float viewWidth, float viewHeight);
     float CalcDistanceFactor(CVECTOR p);
-    void UpdateLodLevels(float x0, float y0, float z0, float x1, float y1, float z1);
+    void UpdateLodLevels(CVECTOR min, CVECTOR max);
     int TestPoint(CVECTOR p);
-    int TestBox(float x0, float y0, float z0, float x1, float y1, float z1);
+    int TestBox(CVECTOR min, CVECTOR max);
     void BuildQuadtree(int x, int y, int level, int visible);
 
     char NeighborBottom(int x, int y, int level);

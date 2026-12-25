@@ -200,9 +200,9 @@ void NSEA::UpdateTransform(float x, float y, float z, float ax, float ay, float 
     int baseOff = m_gridSize / 512;
     int ix = (int)(m_cam.x / cell256) - baseOff;
     int iz = (int)(m_cam.z / cell256) - baseOff;
-    m_origin[1] = 0.2f;
-    m_origin[0] = (float)ix * cell256;
-    m_origin[2] = (float)iz * cell256;
+    m_origin.y = 0.2f;
+    m_origin.x = (float)ix * cell256;
+    m_origin.z = (float)iz * cell256;
 
     CVECTOR vec;
     vec.x = 0.5f / invTan;
@@ -289,9 +289,9 @@ void NSEA::UpdateTransform(float x, float y, float z, float ax, float ay, float 
     vec.z = m_cellScale;
     Mat3MulVec(&tmpVec, &work, &vec);
     cellAxisZ = tmpVec;
-    vec.x = m_origin[0] - m_cam.x;
-    vec.y = m_origin[1] - m_cam.y;
-    vec.z = m_origin[2] - m_cam.z;
+    vec.x = m_origin.x - m_cam.x;
+    vec.y = m_origin.y - m_cam.y;
+    vec.z = m_origin.z - m_cam.z;
     Mat3MulVec(&originDelta, &work, &vec);
 
     m_inv[0] = originDelta.z * cellAxisZ.y - cellAxisZ.z * originDelta.y;
@@ -340,11 +340,13 @@ float NSEA::CalcDistanceFactor(CVECTOR point)
     return jacobian00 * jacobian00 + jacobian01 * jacobian01 + jacobian10 * jacobian10 + jacobian11 * jacobian11;
 }
 
-void NSEA::UpdateLodLevels(float x0, float y0, float z0, float x1, float y1, float z1)
+void NSEA::UpdateLodLevels(CVECTOR min, CVECTOR max)
 {
-    float minFactor = CalcDistanceFactor(MakeVec(x0, m_origin[1], z0));
-    float maxFactor = minFactor;
-    float factor = CalcDistanceFactor(MakeVec(x1, m_origin[1], z0));
+    float minFactor = CalcDistanceFactor(MakeVec(min.x, m_origin.y, min.z));
+    float maxFactor;
+    float factor;
+    maxFactor = minFactor;
+    factor = CalcDistanceFactor(MakeVec(max.x, m_origin.y, min.z));
     if (factor > maxFactor)
     {
         maxFactor = factor;
@@ -353,7 +355,7 @@ void NSEA::UpdateLodLevels(float x0, float y0, float z0, float x1, float y1, flo
     {
         minFactor = factor;
     }
-    factor = CalcDistanceFactor(MakeVec(x0, m_origin[1], z1));
+    factor = CalcDistanceFactor(MakeVec(min.x, m_origin.y, max.z));
     if (factor > maxFactor)
     {
         maxFactor = factor;
@@ -362,7 +364,7 @@ void NSEA::UpdateLodLevels(float x0, float y0, float z0, float x1, float y1, flo
     {
         minFactor = factor;
     }
-    factor = CalcDistanceFactor(MakeVec(x1, m_origin[1], z1));
+    factor = CalcDistanceFactor(MakeVec(max.x, m_origin.y, max.z));
     if (factor > maxFactor)
     {
         maxFactor = factor;
@@ -398,30 +400,30 @@ int NSEA::TestPoint(CVECTOR p)
     return flags;
 }
 
-int NSEA::TestBox(float x0, float y0, float z0, float x1, float y1, float z1)
+int NSEA::TestBox(CVECTOR min, CVECTOR max)
 {
-    int result = TestPoint(MakeVec(x0, y0, z0));
+    int result = TestPoint(MakeVec(min.x, min.y, min.z));
     int all = (unsigned char)result;
     int corner;
-    corner = TestPoint(MakeVec(x0, y1, z0));
+    corner = TestPoint(MakeVec(min.x, max.y, min.z));
     all &= corner;
     result |= corner;
-    corner = TestPoint(MakeVec(x1, y0, z0));
+    corner = TestPoint(MakeVec(max.x, min.y, min.z));
     all &= corner;
     result |= corner;
-    corner = TestPoint(MakeVec(x1, y1, z0));
+    corner = TestPoint(MakeVec(max.x, max.y, min.z));
     all &= corner;
     result |= corner;
-    corner = TestPoint(MakeVec(x0, y0, z1));
+    corner = TestPoint(MakeVec(min.x, min.y, max.z));
     all &= corner;
     result |= corner;
-    corner = TestPoint(MakeVec(x0, y1, z1));
+    corner = TestPoint(MakeVec(min.x, max.y, max.z));
     all &= corner;
     result |= corner;
-    corner = TestPoint(MakeVec(x1, y0, z1));
+    corner = TestPoint(MakeVec(max.x, min.y, max.z));
     all &= corner;
     result |= corner;
-    corner = TestPoint(MakeVec(x1, y1, z1));
+    corner = TestPoint(MakeVec(max.x, max.y, max.z));
     all &= corner;
     result |= corner;
     if (all != 0)
@@ -435,49 +437,38 @@ int NSEA::TestBox(float x0, float y0, float z0, float x1, float y1, float z1)
 
 void NSEA::BuildQuadtree(int x, int y, int level, int visible)
 {
-    int cells = 0;
-    for (;;)
+    int cells = m_gridSize >> level;
+    float step = (float)cells * m_cellScale;
+    CVECTOR min = MakeVec((float)x * step, m_lods[3].m_minHeight, (float)y * step) + m_origin;
+    CVECTOR max = min + CVECTOR(step, m_lods[3].m_maxHeight - m_lods[3].m_minHeight, step);
+    if (visible)
     {
-        cells = m_gridSize >> level;
-        float step = (float)cells * m_cellScale;
-        float x0 = (float)x * step + m_origin[0];
-        float z0 = (float)y * step + m_origin[2];
-        float y0 = m_lods[3].m_minHeight + m_origin[1];
-        float x1 = x0 + step;
-        float y1 = (m_lods[3].m_maxHeight - m_lods[3].m_minHeight) + y0;
-        float z1 = z0 + step;
-        if (visible)
+        visible = TestBox(min, max);
+        if (visible == -1)
         {
-            visible = TestBox(x0, y0, z0, x1, y1, z1);
-            if (visible == -1)
-            {
-                m_heightMap[level][x + (y << level)] = 0xfd;
-                return;
-            }
+            m_heightMap[level][x + (y << level)] = 0xfd;
+            return;
         }
-        UpdateLodLevels(x0, y0, z0, x1, y1, z1);
-        if ((visible & 0x10) != 0)
-            m_lodMin = 0;
-        if ((cells >> m_lodMin) <= m_lodLimit)
-        {
-            if (cells == m_minGrid)
-                break;
-            if ((cells >> m_lodMax) < 2 || m_lodMax - m_lodMin <= 1)
-                break;
-        }
-        m_heightMap[level][x + (y << level)] = 0xfe;
-        int nx = 2 * x;
-        int ny = 2 * y;
-        ++level;
-        BuildQuadtree(nx, ny, level, visible);
-        x = nx + 1;
-        BuildQuadtree(x, ny, level, visible);
-        y = ny + 1;
-        BuildQuadtree(nx, y, level, visible);
     }
-    while ((1 << (m_lodMin + 1)) > cells)
-        m_lodMin = m_lodMin - 1;
-    m_heightMap[level][x + (y << level)] = (byte)m_lodMin;
+    UpdateLodLevels(min, max);
+    if ((visible & 0x10) != 0)
+        m_lodMin = 0;
+    if ((cells >> m_lodMin) <= m_lodLimit
+        && (cells == m_minGrid || (cells >> m_lodMax) < 2 || m_lodMax - m_lodMin <= 1))
+    {
+        while ((1 << (m_lodMin + 1)) > cells)
+            m_lodMin = m_lodMin - 1;
+        m_heightMap[level][x + (y << level)] = (byte)m_lodMin;
+        return;
+    }
+    m_heightMap[level][x + (y << level)] = 0xfe;
+    x <<= 1;
+    y <<= 1;
+    ++level;
+    BuildQuadtree(x, y, level, visible);
+    BuildQuadtree(x + 1, y, level, visible);
+    BuildQuadtree(x, y + 1, level, visible);
+    BuildQuadtree(x + 1, y + 1, level, visible);
 }
 
 char NSEA::NeighborBottom(int x, int y, int level)
@@ -872,19 +863,19 @@ void NSEA::ColorizeVertices()
 void NSEA::FillPatchVertices(NSEA_VERTEX *verts, int x0, int z0, int cells, int lod)
 {
     float step = (float)(1 << lod) * m_cellScale;
-    float z = (float)z0 * step + m_origin[2];
+    float z = (float)z0 * step + m_origin.z;
     if (cells >= 0)
     {
         NSEA_VERTEX *p = verts;
         int rows = cells + 1;
         for (int r = 0; r < rows; ++r)
         {
-            float x = (float)x0 * step + m_origin[0];
+            float x = (float)x0 * step + m_origin.x;
             for (int c = 0; c < rows; ++c)
             {
                 p->nz = 0.0f;
                 p->x = x;
-                p->y = m_origin[1];
+                p->y = m_origin.y;
                 p->z = z;
                 p->nx = 0.0f;
                 p->ny = m_cellScale;
@@ -1080,7 +1071,7 @@ void NSEA::AddRowCorrection(NSEA_VERTEX *verts, int x, int z, int cells, int lod
         for (int i = 0; i <= cells; ++i)
         {
             p->nz = 0.0f;
-            p->y = m_origin[1];
+            p->y = m_origin.y;
             p->nx = 0.0f;
             p += 2;
         }
@@ -1174,7 +1165,7 @@ void NSEA::AddColumnCorrection(NSEA_VERTEX *verts, int x, int z, int cells, int 
         do
         {
             p->nz = 0.0f;
-            p->y = m_origin[1];
+            p->y = m_origin.y;
             p->nx = 0.0f;
             p += stride;
         } while (--n);
@@ -1269,7 +1260,7 @@ void NSEA::AddCornerVertex(NSEA_VERTEX *vert, int x, int z, int lod)
     int level = lod;
     NSEA_GRID_CELL **gridBase = &m_lods[0].m_grids[0];
     NSEA_GRID_CELL **gridLevel = &m_lods[0].m_grids[lod];
-    vert->y = m_origin[1];
+    vert->y = m_origin.y;
     vert->nz = 0.0f;
     vert->nx = 0.0f;
     do
