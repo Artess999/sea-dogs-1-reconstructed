@@ -108,6 +108,8 @@ void __fastcall G03_MatrixMultiply(float *lhs, float *rhs, float *out)
 void G03_Matrix4::SetFromAngles(float posX, float posY, float posZ, float angleX, float angleY, float angleZ, float)
 {
     float cosY = cos(angleY);
+    float sinY = sin(angleY);
+    float cosX = cos(angleX);
     m[3] = 0.0f;
     m[7] = 0.0f;
     m[11] = 0.0f;
@@ -116,8 +118,6 @@ void G03_Matrix4::SetFromAngles(float posX, float posY, float posZ, float angleX
     m[14] = posZ;
     m[15] = 1.0f;
 
-    float sinY = sin(angleY);
-    float cosX = cos(angleX);
     float sinX = sin(angleX);
     float cosZ = cos(angleZ);
     float sinZ = sin(angleZ);

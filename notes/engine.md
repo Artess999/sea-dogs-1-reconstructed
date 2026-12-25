@@ -1390,3 +1390,26 @@ differences are compiler tie-breaks and implementation-detail residues.
   `FontTextureCache::SetPose` is kept. Annotation symbol updated to
   `?SetPose@FontTextureCache@@QAEXPBUtagRECT@@@Z`.
 - Report: Accuracy/Progress **84.26%** for `ENGINE`, Implemented **541/541**.
+
+## G03_Matrix4::SetFromAngles (2026-12-25)
+
+- `G03_Matrix4::SetFromAngles` (`0x4266F0`) now matches **100.00%** (was 60%).
+  REA (`ref/rea/ida/ENGINE/asm/4266F0.asm`; Ghidra pseudocode) confirms a pure
+  rotation/translation matrix build with seven float arguments (the last
+  unused): `cosY`, matrix zero/translation stores, then
+  `sinY`/`cosX`/`sinX`/`cosZ`/`sinZ` and the row expressions. The math was
+  already identical; only the stack frame differed.
+- Matching detail: the reference reserves one 4-byte local (`push ecx`) for
+  `cosX` and places `sinX`/`sinZ`/`cosZSinX` in dead incoming argument slots.
+  The slot choice depends on the source order of the trig initialisers
+  relative to the matrix stores: keeping `cosY`, `sinY`, `cosX` before the
+  stores and leaving `sinX`, `cosZ`, `sinZ` after reproduces the reference
+  frame and every instruction. Moving only `cosY` before the stores reuses the
+  dead `posX` slot and drops the frame; moving all trig before the stores adds
+  a `sinZ` spill/reload.
+- Naming recheck: no reference string contains `SetFromAngles` or
+  `G03_Matrix4`; the canonical mangled symbol
+  `?SetFromAngles@G03_Matrix4@@QAEXMMMMMMM@Z` confirms the method and seven
+  float parameters, and the semantic `posX..angleZ` names (unused seventh)
+  remain.
+- Report: Accuracy/Progress **84.33%** for `ENGINE`, Implemented **541/541**.
