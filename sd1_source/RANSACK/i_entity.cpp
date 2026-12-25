@@ -173,6 +173,8 @@ dword RansackEntity::Init(void *api)
 }
 
 // 0x10002B70
+#pragma warning(push)
+#pragma warning(disable : 4715)
 int __fastcall RansackSwitchScreen(int index)
 {
     if (index >= 0)
@@ -181,10 +183,11 @@ int __fastcall RansackSwitchScreen(int index)
         g_screenSwitchPending = 1;
         g_requestedScreen = (dword)index;
         if (active >= 0)
-            return static_cast<RansackWindowBase *>(g_screenWindows[active])->Activate();
+            return static_cast<RansackWindowBase *>(g_screenWindows[g_activeScreen])->Activate();
     }
-    return 0;
 }
+
+#pragma warning(pop)
 
 // 0x10002BA0
 dword RansackEntity::Execute(dword delta)

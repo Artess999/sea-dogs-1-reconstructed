@@ -2677,3 +2677,36 @@ Naming recheck: the canonical decorated symbol
 DLL string contains `RansackFindToken` or its local names, so the semantic
 names (`text`, `token`, `p`, `tokenBase`, `textLength`, `tokenLength`,
 `index`, `start`, `matched`) are retained.
+
+## RansackSwitchScreen exact match and naming recheck (2026-12-26)
+
+REA IDA at `0x10002B70` (42 bytes), with the Ghidra pseudocode cross-check,
+and the reconstructed source are functionally identical: for non-negative
+`index`, latch `active = g_activeScreen`, set `g_screenSwitchPending = 1` and
+`g_requestedScreen = index`, and tail-call virtual slot 2 (`Activate`) on
+`g_screenWindows[active]` when `active >= 0`; otherwise return with EAX left
+as the loaded active screen (or unchanged for negative `index`), matching the
+reference single-`ret` epilogue. The row closed from **50.00% to 100.00%**.
+
+The remaining differences were source-shape details:
+
+- The inner call indexes `g_screenWindows[g_activeScreen]` (letting VC6 reuse
+  the `g_activeScreen` load in EAX) instead of `g_screenWindows[active]`,
+  reproducing the reference `mov ecx, [eax*4 + g_screenWindows]; mov eax,
+  [ecx]; jmp [eax+8]` tail without the EAX-to-ECX/EDX temporary copy.
+- Removing the non-reference final `return 0;` removes the trailing
+  `xor eax,eax` and lets the negative-`active` path return EAX = active screen
+  as in the reference; `#pragma warning(push/disable 4715/pop)` suppresses
+  VC6's missing-return warning without changing codegen.
+
+Naming recheck: the canonical decorated symbol
+`?RansackSwitchScreen@@YIHH@Z` confirms `int __fastcall (int index)`. No
+reference RANSACK DLL string contains `RansackSwitchScreen` or `index`, so the
+semantic parameter name is retained.
+
+Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK --skip-build`
+reports `.text 0x155aa bytes on both sides`; reccmp reports
+`RansackSwitchScreen (0x10002b70) is 100.00% similar to the original`,
+Accuracy **98.21%**, Progress **98.21%**, Implemented **100.00% (196 / 196)**,
+perfect rows **178 / 196**; datacmp **711 variables / 0 issues**; vtables
+**10/10 100%**; `verexp` empty; annotation lint `--strict` clean.
