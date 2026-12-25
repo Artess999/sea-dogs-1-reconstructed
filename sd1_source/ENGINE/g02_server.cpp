@@ -1397,8 +1397,8 @@ void ENGINE_SERVER::ReleaseModuleByName(const char *name)
             {
                 FreeLibrary(m_modules[i].hModule);
                 --m_loadedModules;
+                return;
             }
-            return;
         }
     }
 }
