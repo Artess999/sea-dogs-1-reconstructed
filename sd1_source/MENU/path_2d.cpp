@@ -97,53 +97,30 @@ char *MenuPath::GetKeyByName(const char *name)
 const char *MenuPath::ResolveApp(const char *app, char *source)
 {
     char returned[1024];
-    char expanded[1024];
     char destination[1024];
+    char expanded[1024];
     char keyName[1024];
 
     memset(destination, 0, sizeof(destination));
     const char *segment = source;
     const char *p = FindLayoutToken(source, g_strAppOpenMarker);
-    const char *result = p;
-    const char *next = 0;
-    if (p)
+    if (!p)
+        return 0;
+    do
     {
-        while (1)
+        strncat(destination, segment, (size_t)(p - segment - 1));
+        const char *next = SplitTemplateToken(p, keyName, (const char *)&g_appTokenDelimiter);
+        segment = next;
+        GetPrivateProfileStringA(app, keyName, (const char *)g_readKeyDefault, returned, 0x400, m_file);
+        ResolveTemplate(returned);
+        ResolveApp(app, returned);
+        unsigned int out = 0;
+        expanded[0] = 0;
+        if (returned)
         {
-            strncat(destination, segment, (size_t)(p - segment - 1));
-            const char *keyPos = p;
-            if (p && g_appTokenDelimiter)
+            unsigned int in = 0;
+            if (strlen(returned) + 1 != 0)
             {
-                unsigned int length = (unsigned int)strlen(p) + 1;
-                char *key = keyName;
-                int remaining = (int)length - 2;
-                if (length != 1)
-                {
-                    char delim = (char)g_appTokenDelimiter;
-                    do
-                    {
-                        if (*keyPos == delim)
-                            break;
-                        *key++ = *keyPos++;
-                    } while (remaining--);
-                }
-                *key = 0;
-                if (remaining > 0)
-                    ++keyPos;
-                next = keyPos;
-            }
-            else
-            {
-                next = 0;
-            }
-            GetPrivateProfileStringA(app, keyName, (const char *)g_readKeyDefault, returned, 0x400, m_file);
-            ResolveTemplate(returned);
-            ResolveApp(app, returned);
-            expanded[0] = 0;
-            unsigned int out = 0;
-            if (strlen(returned) != (unsigned int)-1)
-            {
-                unsigned int in = 0;
                 do
                 {
                     char c = returned[in];
@@ -161,18 +138,13 @@ const char *MenuPath::ResolveApp(const char *app, char *source)
                 } while (in < strlen(returned) + 1);
             }
             strcpy(returned, expanded);
-            strcat(destination, returned);
-            p = FindLayoutToken(next, g_strNextAppOpenMarker);
-            if (!p)
-                break;
-            segment = next;
         }
-        if (next)
-            strcat(destination, next);
-        result = (const char *)(strlen(destination) + 1);
-        memcpy(source, destination, (size_t)result);
-    }
-    return result;
+        strcat(destination, returned);
+        p = FindLayoutToken(next, g_strNextAppOpenMarker);
+    } while (p);
+    if (segment)
+        strcat(destination, segment);
+    strcpy(source, destination);
 }
 
 // 0x1000F410
