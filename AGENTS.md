@@ -197,7 +197,11 @@ Strictly forbidden (do not use to force a match):
    bitfield, an enum, or a smaller integer type in the struct.
 4. **No inline assembly or compiler intrinsics.** Never use `__asm`, `asm()`,
    or target intrinsics unless explicitly approved for low-level OS/hardware
-   wrappers.
+   wrappers or for a reference-matching exception. Approved exception:
+   `CORE_ACTION::LoadAction` (`sd1_source/CORE/a_action.cpp`) keeps the 8-bit
+   byte-rotate `__asm` block because the reference uses `mov ah,[esi]; mov
+   cl,rotate; ror ah,cl; mov [esi],ah` and VC6 C shifts / 32-bit `_rotl`/`_rotr`
+   cannot reproduce it (probe evidence in `notes/core.md`).
 5. **No `goto` spaghetti.** Use standard `if`/`else`, `for`, `while`, and
    `switch`. Only use `goto` for standard C cleanup/error-exit patterns.
 6. **Semantic names.** Entity names (variables, parameters, classes, structs,

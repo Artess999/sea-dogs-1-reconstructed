@@ -132,7 +132,12 @@
   ah, [esi]; mov cl, rotate; ror ah, cl; mov [esi], ah; ...`) together with the
   loop update in that block; the inline asm keeps the EBP frame and the
   `/Ow` TU flag reproduces the reference scheduling and register roles exactly
-  (100.00%).
+  (100.00%). **Approved AGENTS.md rule-4 exception** (user-approved
+  2026-12-25): VC6 C shift/or expression probes emit `shl`/`shr`/`or` only,
+  and VC6 headers expose only 32-bit `_rotl`/`_rotr` (`ror ebx,cl`), which
+  cannot produce the reference's 8-bit `ror ah,cl`; only this `__asm` block
+  reproduces the reference instruction sequence (reference CORE ASM
+  `0x100013fc..0x1000142e`).
 - `sd1_source/CORE/d_player.cpp`, `f_lcore.cpp`, `a_action.cpp`,
   `b_run_internal.h`, `0_data.cpp` - typed save-buffer APIs, `SetChildSlot`
   goto removal, pointer comparisons without pointer-to-dword casts, typed
