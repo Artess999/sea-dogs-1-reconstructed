@@ -34,8 +34,7 @@ G04_TRACK *G04_CACHE::GetTrack(void **outKeyBase, void **outKeyBase2, int index,
     if (subIndex < 0)
         return 0;
 
-    G04_CACHE_RECORD *record = &m_records[index];
-    G04_ANIM_SET *set = record->m_frames[record->m_animIndex];
+    G04_ANIM_SET *set = m_records[index].m_frames[m_records[index].m_animIndex];
     if (subIndex >= set->m_count)
         return 0;
 

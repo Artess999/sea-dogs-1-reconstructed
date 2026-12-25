@@ -1624,3 +1624,21 @@ differences are compiler tie-breaks and implementation-detail residues.
   reference string names the method or parameter, so `id` remains semantic.
 - Report: Accuracy/Progress **85.95%** for `ENGINE`, Implemented **541/541**,
   `datacmp` issues **0**.
+
+## G04_CACHE::GetTrack (2026-12-26)
+
+- `G04_CACHE::GetTrack` (`0x4101B0`) is raised from 52.31% to **100.00%**.
+  REA (`ref/rea/ida/ENGINE/asm/4101B0.asm`; Ghidra `4101B0.c`) confirms the
+  bounds checks, `m_records[index].m_frames[m_records[index].m_animIndex]`
+  lookup, `m_tracks[subIndex]` selection, and the two returned key-data bases
+  (`&m_keyData[0]` and `&m_keyData[40 * m_frameBase]`). Removing the local
+  `record` pointer and indexing `m_records[index]` directly in the nested
+  expression reproduces the reference duplicate index math (index*79 in two
+  registers feeding `m_animIndex` and `m_frames`), matching the existing
+  `GetFrameCount` source shape.
+- Naming recheck: the canonical symbol
+  `?GetTrack@G04_CACHE@@QAEPAUG04_TRACK@@PAPAX0HH@Z` confirms the class,
+  return type and parameter roles; no reference string names the method or its
+  parameters, so `outKeyBase`/`outKeyBase2` remain semantic.
+- Report: Accuracy/Progress **86.04%** for `ENGINE`, Implemented **541/541**,
+  `.text` parity `0x2b1aa`, `datacmp` issues **0**.
