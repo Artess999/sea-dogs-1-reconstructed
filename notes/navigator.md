@@ -1,12 +1,50 @@
-# NAVIGATOR - thirty-first pass note (NextDir closure), reccmp IN PROGRESS
+# NAVIGATOR - thirty-second pass note (FindPath2 functional identity), reccmp IN PROGRESS
 
 Status: **IN PROGRESS** (target closure still open). Current RTM measurement:
 
 - `Implemented: 100.00% (97/97)`
-- `Accuracy: 89.39%`, `Progress: 89.39%`
-- `.text` accepted/analysis parity: `0x125c0` bytes on both sides
+- `Accuracy: 90.31%`, `Progress: 90.31%`
+- `.text` accepted/analysis parity: `0x12580` bytes on both sides
 - `datacmp` 362 variables / 0 issues, `verexp` empty, 6/6 vtables 100%
 - C4715 is expected for `SendTargetEvent` (reference leaves EAX unchanged on non-return paths); existing `h_mapui.cpp` C4244 warnings remain
+
+## `NAVIGATOR_MAP::FindPath2` 36.75% -> 91.91% (functional identity pass, 2026-12-25)
+
+Checked `0x1000C180` against `ref/rea/ida/NAVIGATOR/asm/1000C180.asm`,
+`pseudocode/functions/1000C180.c` and the Ghidra dump. All logic is present and
+equivalent: valid/start/target grid checks, first `ScanBlock` and the clear
+path return, `path[1]` copy of the blocked predecessor, `FindPath3` obstacle
+search, the 255-retry `ScanBlock`/`FindPath3` loop, path-end append, the
+`PrunePath` retry loop and the final path-coordinate pass. The canonical
+`?FindPath2@NAVIGATOR_MAP@@QAEHHHHH@Z` symbol matches the method and four-int
+signature; no reference string names the parameters.
+
+Source changes recovered from the reference instruction selection and CFG:
+
+1. The failure exits use a single `goto fail;` cleanup label (`fail: return 0;`),
+   matching the reference's shared `xor eax,eax` epilogue block at `0x1000C309`
+   and its layout between the search loop and the path-append block.
+2. The three temporary point pairs are `int[2]` arrays (`prevPoint`,
+   `hitPoint`, `cellPoint`) and the scan hit value/flag are scalar locals
+   (`hitValue`, `stuckFlag`); `destX`/`destY` preserve the target coordinates
+   across `FindPath3`. The scan loop stores its `ScanBlock` result in
+   `scanResult` and uses `while (1)` with a `break`, preventing VC6 `/Og`
+   loop inversion from duplicating the `ScanBlock` call.
+3. Path entries use a local `NAV_POINT lastPoint` aggregate assignment
+   (`m_path[0] = lastPoint`, `m_path[1] = lastPoint`,
+   `m_path[pathIndex] = lastPoint`), reproducing the reference store order
+   and the reload/increment/store of `m_pathCount`.
+
+Residue: `stuckFlag` is stack-coloured into the `startY` argument home
+(`lea [esp+0x30]`) while the reference uses the `targetX` home
+(`lea [esp+0x34]`), differing only at the two `FindPath3` call-site `lea`s.
+The reference also retains a final 22-instruction loop over `m_path` that
+writes `startX` (a dead stack store); the clean source contains that loop,
+but `/Og` dead-store elimination removes it entirely in our build (the same
+non-volatile dead-store behavior documented for `ENGINE::FillSprite`).
+No missing branch, handler or call remains. Module measured **90.31% /
+90.31%**, Implemented **100.00% (97/97)**, `.text` parity `0x12580`,
+`datacmp` 362 variables / 0 issues, `verexp` empty, 6/6 vtables 100%.
 
 ## `NAVIGATOR_MAP::LineClearTarget` 37.74% -> 71.70% (functional identity pass, 2026-12-25)
 

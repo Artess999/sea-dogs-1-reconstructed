@@ -561,80 +561,105 @@ int NAVIGATOR_MAP::ScanBlock(int x0, int y0, int x1, int y1, int *prevPoint, int
 
 int NAVIGATOR_MAP::FindPath2(int startX, int startY, int targetX, int targetY)
 {
+    int width;
+    int halfWidth;
+    int gridStartX;
+    int gridStartY;
+    int gridTargetX;
+    int gridTargetY;
+    int destX;
+    int destY;
+    int prevPoint[2];
+    int hitPoint[2];
+    int hitValue;
+    int scanResult;
+    int cellPoint[2];
+    int stuckFlag;
+    int retryCount;
+    int pathIndex;
+    int pruneIteration;
+    int pathCount;
+    int gridX;
+    NAV_POINT *point;
+    NAV_POINT lastPoint;
+
     if (!m_valid)
-        return 0;
-    int width = m_width;
-    int halfWidth = m_width / 2;
-    int gridStartX = halfWidth + startX;
+        goto fail;
+    width = m_width;
+    halfWidth = m_width / 2;
+    gridStartX = halfWidth + startX;
     if (gridStartX >= 0 && gridStartX < width)
     {
-        int gridStartY = startY + m_height / 2;
+        gridStartY = startY + m_height / 2;
         if (gridStartY >= 0 && gridStartY < m_height && m_grid[gridStartY * m_width + gridStartX])
-            return 0;
+            goto fail;
     }
-    int destX = targetX;
-    int gridTargetX = halfWidth + targetX;
-    int destY = targetY;
+    destX = targetX;
+    gridTargetX = halfWidth + destX;
+    destY = targetY;
     if (gridTargetX >= 0 && gridTargetX < width)
     {
-        int gridTargetY = targetY + m_height / 2;
+        gridTargetY = destY + m_height / 2;
         if (gridTargetY >= 0 && gridTargetY < m_height && m_grid[gridTargetY * m_width + gridTargetX])
-            return 0;
+            goto fail;
     }
-    m_path[0].x = startX;
-    m_path[0].y = startY;
+    lastPoint.x = startX;
+    lastPoint.y = startY;
+    m_path[0] = lastPoint;
     m_pathCount = 1;
-    int prevX = targetX, prevY = targetY;
-    int hitX = 0, hitY = 0, hitValue = 0;
-    int scanResult = ScanBlock(startX, startY, destX, destY, &prevX, &hitX, &hitValue);
+    scanResult = ScanBlock(startX, startY, destX, destY, prevPoint, hitPoint, &hitValue);
     m_pathCount = 2;
     if (!scanResult)
     {
-        m_path[1].x = destX;
-        m_path[1].y = destY;
+        lastPoint.x = destX;
+        lastPoint.y = destY;
+        m_path[1] = lastPoint;
         return 1;
     }
-    int savedY = prevY;
-    int savedX = prevX;
-    m_path[1].x = prevX;
-    m_path[1].y = prevY;
-    int startHitY = hitY;
-    int startHitX = hitX;
-    int startPrevX = savedX;
-    int obstacleValue = hitValue;
-    int cellPoint[2];
-    int stuckFlag = 0;
-    if (!FindPath3(obstacleValue, startPrevX, savedY, startHitX, startHitY, destX, destY, cellPoint, &stuckFlag))
-        return 0;
-    int retryCount = 0;
-    while (ScanBlock(cellPoint[0], cellPoint[1], destX, destY, &prevX, &hitX, &hitValue))
+    m_path[1].x = prevPoint[0];
+    m_path[1].y = prevPoint[1];
+    retryCount = 0;
+    if (!FindPath3(hitValue, prevPoint[0], prevPoint[1], hitPoint[0], hitPoint[1], destX, destY, cellPoint, &stuckFlag))
+        goto fail;
+    while (1)
     {
-        if (++retryCount >= 255 || !FindPath3(hitValue, prevX, prevY, hitX, hitY, destX, destY, cellPoint, &stuckFlag))
-            return 0;
+        scanResult = ScanBlock(cellPoint[0], cellPoint[1], destX, destY, prevPoint, hitPoint, &hitValue);
+        if (!scanResult)
+            break;
+        if (++retryCount >= 255)
+            goto fail;
+        if (!FindPath3(hitValue, prevPoint[0], prevPoint[1], hitPoint[0], hitPoint[1], destX, destY, cellPoint,
+                       &stuckFlag))
+            goto fail;
     }
-    int pathIndex = m_pathCount;
-    m_path[pathIndex].x = destX;
-    m_path[pathIndex].y = destY;
+    pathIndex = m_pathCount;
+    lastPoint.x = destX;
+    lastPoint.y = destY;
+    m_path[pathIndex] = lastPoint;
     ++m_pathCount;
     if (PrunePath())
     {
-        int pruneIteration = hitValue;
+        pruneIteration = hitValue;
         do
             ++pruneIteration;
         while (pruneIteration < 16 && PrunePath());
     }
-    int pathCount = m_pathCount;
+    pathCount = m_pathCount;
     if (pathCount > 0)
     {
         int width = m_width;
-        for (int i = 0; i < pathCount; ++i)
+        point = m_path;
+        do
         {
-            int gridX = width / 2 + m_path[i].x;
+            gridX = width / 2 + point->x;
             if (gridX >= 0 && gridX < width)
-                startX = m_path[i].y + m_height / 2;
-        }
+                startX = point->y + m_height / 2;
+            ++point;
+        } while (--pathCount);
     }
     return 1;
+fail:
+    return 0;
 }
 
 int NAVIGATOR_MAP::FindPath3(int obstacleValue, int startX, int startY, int awayX, int awayY, int targetX, int targetY,
