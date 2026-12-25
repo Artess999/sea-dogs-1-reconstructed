@@ -154,8 +154,8 @@ int DT_TEXT::SelectRecord(char *name)
             tagPos = FindTag(tagPos, '*', &name);
             if (tagPos < 0)
                 return 1;
-            char tagType = m_rawData[tagPos + 1];
-            if (tagType == 'L')
+            char *&rawData = m_rawData;
+            if (rawData[tagPos + 1] == 'L')
             {
                 if (tagPos < 0)
                     return 1;
@@ -169,7 +169,7 @@ int DT_TEXT::SelectRecord(char *name)
                 }
                 break;
             }
-            if (tagType == 'N')
+            if (rawData[tagPos + 1] == 'N')
                 return 1;
             ++tagPos;
             if (tagPos < 0 || tagPos > (int)m_fileSize)

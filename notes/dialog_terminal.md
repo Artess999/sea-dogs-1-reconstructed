@@ -8,7 +8,7 @@
 - Catalogue: `reccmp/annotations/DIALOG_TERMINAL.cpp` (50 module functions, 4 vtables,
   CRT LIBRARY markers, 83 GLOBAL + 1 STRING data markers).
 - reccmp (nolib): **Accuracy 98.98% / Progress 98.98%**, Implemented **100.00% (50/50)**.
-- 41 of 50 functions are at 100.00%; all 4 vtables are 100.00%.
+- 42 of 50 functions are at 100.00%; all 4 vtables are 100.00%.
 - `build_debug_vc6.py --target DIALOG_TERMINAL`: `.text 0xa492 bytes accepted/analysis` (ref `0xa45c`).
 - datacmp: **83 variables MATCH, 0 issues**.
 - verexp: empty (exit 0).
@@ -287,10 +287,12 @@ Tried and reverted (did not improve instruction match):
   as `< 0 -> 0, else name` restores the reference `jge` branch orientation.
 - This reproduces the reference block layout, register roles (`EDI=this`,
   `ESI=tagPos`, `EBX=requestedName`), branch orientation and shared epilogues:
-  47.34 -> 99.04 (overall Accuracy 96.79 -> 97.85). The only remaining
-  difference is the SIB base/index order on the `tagType` byte load: reference
-  `mov al, [eax+esi+1]`, ours `mov al, [esi+eax+1]` (1 of 104 instructions;
-  semantically identical C2 addressing tie-break).
+  47.34 -> 99.04 (overall Accuracy 96.79 -> 97.85).
+- Closure (100.00%): binding a reference alias `char *&rawData = m_rawData;`
+  and comparing `rawData[tagPos + 1]` directly yields the reference
+  `mov al, [eax+esi+1]` with the same 104-instruction body and register roles;
+  the local pointer/reference alias changes C2's address-fold order for the
+  member load without adding instructions. 99.04 -> 100.00.
 
 ## Render pass
 
@@ -361,7 +363,6 @@ Tried and reverted (did not improve instruction match):
 | 0x10002130 | DIALOG_TERMINAL::ProcessMessage(LPBYTE) | 95.05% | case-7 C2 scheduler tie-break: reference emits `mov ebx,[edx]` then `add edx,4` late; ours emits `add edx,4` early and loads `[edx-4]` late (sched_break_dep_by_displacement), shifting one lea and xor/and slot; jump/table offsets +1 |
 | 0x10002580 | DIALOG_TERMINAL::Render | 98.48% | 7 instructions: first draw-loop argument-copy temps use `ecx` instead of `eax` and `lea ecx,[quad]` lands after the copies; `overflow` emits `fild [content]; fisub [diff]` instead of `fild [diff]; fisubr [content]` (C2 operand-lowering/register-allocation tie; instruction multiset, branches, calls, constants and all 0x110 frame offsets match) |
 | 0x10002c50 | DIALOG_TERMINAL::UpdateSlide | 98.20% | two-instruction C2 scheduler swap in tail: reference interleaves `movsb`/`surfaceDesc[0]=1` between `fsubr`/`fadd m_slide`/`fadd 1.0`; ours groups the two `fadd`s before `movsb` |
-| 0x10003d00 | DT_TEXT::SelectRecord | 99.04% | one C2 addressing tie-break: reference `mov al,[eax+esi+1]`, ours `mov al,[esi+eax+1]` (SIB base/index order only; all control flow, registers and epilogues match) |
 | 0x10003e50 | DT_TEXT::IsLinkOne | 55.26% | register choice (no EBX) and epilogue order |
 | 0x10003f70 | DT_TEXT::FindTag | 95.19% (effective 100%, 104/104) | five commutative SIB addressing operands only: reference `[eax+edx]`, ours `[edx+eax]`; all instructions, registers, branches, stack slots, calls and constants match |
 | 0x100040b0 | DT_TEXT::GetLink | 97.20% | `[edx+esi]` vs `[esi+edx]` operand order on tag/loop char |
