@@ -20,9 +20,9 @@ void SHIP::Move(float ftime)
             {
                 srand(GetTickCount());
                 float tilt = (rand() & 1) ? 0.003f : -0.003f;
-                m_state.m_sinkAngVelX = tilt / m_boxX;
+                m_state.m_sinkAngVelX = tilt / m_box.x;
                 float tilt2 = (rand() & 1) ? 0.029999999f : -0.029999999f;
-                m_state.m_sinkAngVelZ = tilt2 / m_boxZ;
+                m_state.m_sinkAngVelZ = tilt2 / m_box.z;
             }
 
             float sinkStep;
@@ -98,16 +98,16 @@ void SHIP::Move(float ftime)
             m_flags &= ~8u;
 
             CVECTOR backPoint;
-            backPoint.x = m_matrix.m30 - m_boxZ * m_matrix.m20;
-            backPoint.y = -m_boxZ * m_matrix.m21;
-            backPoint.z = m_matrix.m32 - m_boxZ * m_matrix.m22;
+            backPoint.x = m_matrix.m30 - m_box.z * m_matrix.m20;
+            backPoint.y = -m_box.z * m_matrix.m21;
+            backPoint.z = m_matrix.m32 - m_box.z * m_matrix.m22;
 
             dword targetIds[3];
             targetIds[0] = m_api->FindEntityByName(g_strEntityNameIsland, 0);
             targetIds[1] = m_api->FindEntityByName(g_strEntityNameFort, 0);
             targetIds[2] = 0xFFFFFFFF;
 
-            float scanRange = (m_state.m_speed.z + m_boxZ) * 10.0f;
+            float scanRange = (m_state.m_speed.z + m_box.z) * 10.0f;
 
             m_wakeLeftScore = 0.0f;
             m_wakeRightScore = 0.0f;
@@ -155,9 +155,9 @@ void SHIP::Move(float ftime)
             for (int lateralOffset = -2; lateralOffset < 3; ++lateralOffset)
             {
                 CVECTOR startPoint;
-                startPoint.x = (float)lateralOffset * m_matrix.m00 * m_boxX + m_state.m_pos.x - m_boxZ * m_matrix.m20;
+                startPoint.x = (float)lateralOffset * m_matrix.m00 * m_box.x + m_state.m_pos.x - m_box.z * m_matrix.m20;
                 startPoint.y = 0.1f;
-                startPoint.z = (float)lateralOffset * m_matrix.m02 * m_boxX + m_state.m_pos.z - m_boxZ * m_matrix.m22;
+                startPoint.z = (float)lateralOffset * m_matrix.m02 * m_box.x + m_state.m_pos.z - m_box.z * m_matrix.m22;
 
                 CVECTOR endPoint;
                 endPoint.x = startPoint.x + scanRange * m_matrix.m20;
@@ -271,7 +271,7 @@ void SHIP::Move(float ftime)
                         }
                         else
                         {
-                            float range = (enemy->m_boxX + m_boxX) * 1.7f;
+                            float range = (enemy->m_box.x + m_box.x) * 1.7f;
                             float sepX = m_state.m_pos.x - enemy->m_state.m_pos.x;
                             float sepY = m_state.m_pos.y - enemy->m_state.m_pos.y;
                             float sepZ = m_state.m_pos.z - enemy->m_state.m_pos.z;
@@ -1506,7 +1506,7 @@ dword SHIP::ProcessMessage(BYTE *pData)
 
             LoadDef();
 
-            float volume = m_boxZ * m_boxY * m_boxX;
+            float volume = m_box.z * m_box.y * m_box.x;
             m_state.m_mass = (float)pow(volume, 0.5);
             if (m_state.m_mass < 0.12f)
                 m_state.m_mass = 0.12f;
@@ -1944,7 +1944,7 @@ void SHIP::OnWave(float value)
     // Ship-vs-ship OBB collision loop.
     // -----------------------------------------------------------------------
     CVECTOR shipCorners[4];
-    SHIP_BuildBoundsXZ(m_state.m_pos, m_matrix, m_boxX, m_boxZ, shipCorners);
+    SHIP_BuildBoundsXZ(m_state.m_pos, m_matrix, m_box.x, m_box.z, shipCorners);
     float savedPosY = m_state.m_pos.y;
 
     for (int shipId = (int)m_api->FindEntityByServiceId(m_serviceId); shipId != -1;
@@ -1957,7 +1957,7 @@ void SHIP::OnWave(float value)
 
         if (other->m_player->m_ship.m_hullCur <= 0)
             continue;
-        if (!(other->m_boxX * -0.5f < other->m_state.m_pos.y))
+        if (!(other->m_box.x * -0.5f < other->m_state.m_pos.y))
             continue;
 
         float dx = other->m_state.m_pos.x - m_state.m_pos.x;
@@ -1969,12 +1969,13 @@ void SHIP::OnWave(float value)
             continue;
 
         // Collision response mass ratio: other's box norm over both boxes.
-        float ratio = (other->m_boxX * other->m_boxX + other->m_boxY * other->m_boxY + other->m_boxZ * other->m_boxZ)
-                      / (m_boxX * m_boxX + other->m_boxX * other->m_boxX + m_boxY * m_boxY + m_boxZ * m_boxZ
-                         + other->m_boxY * other->m_boxY + other->m_boxZ * other->m_boxZ);
+        float ratio =
+            (other->m_box.x * other->m_box.x + other->m_box.y * other->m_box.y + other->m_box.z * other->m_box.z)
+            / (m_box.x * m_box.x + other->m_box.x * other->m_box.x + m_box.y * m_box.y + m_box.z * m_box.z
+               + other->m_box.y * other->m_box.y + other->m_box.z * other->m_box.z);
 
         CVECTOR otherCorners[4];
-        SHIP_BuildBoundsXZ(other->m_state.m_pos, other->m_matrix, other->m_boxX, other->m_boxZ, otherCorners);
+        SHIP_BuildBoundsXZ(other->m_state.m_pos, other->m_matrix, other->m_box.x, other->m_box.z, otherCorners);
 
         // ---- First SAT: a ship corner inside the other ship polygon. ------
         int ownCornerIdx = -1;
@@ -2276,7 +2277,7 @@ void SHIP::OnWave(float value)
     {
         int hitCount = 0;
         SHIP_COLLISION_RECORD *hits = (SHIP_COLLISION_RECORD *)m_renderService->QueryCollision(
-            (dword)&m_state.m_pos, (dword)&m_state.m_ang, (dword)&m_boxX, (dword)&hitCount, 0, (dword)typeIds);
+            (dword)&m_state.m_pos, (dword)&m_state.m_ang, (dword)&m_box.x, (dword)&hitCount, 0, (dword)typeIds);
 
         if (hits)
         {

@@ -139,120 +139,99 @@ void SHIP::WaveMotion(float ftime)
 {
     try
     {
-        int unusedZero0;
-        int unusedZero1;
-        int unusedZero2;
-        int unusedZero3;
-        float cellOffsetZ;
-        float relativeWaveHeight;
-        float gridStepX;
-        int sampleRowIndex;
-        float worldSampleX;
-        float worldSampleY;
-        float worldSampleZ;
-        float meanSurfaceHeight;
-        float lateralForceAmount;
-        float waveHeaveForceY;
-        float longitudinalForce;
-        float waveFactor;
-        SEA_API *seaService;
-        float rollTorqueValue;
-        int zeroScratch;
-        float torqueZAxisMoment;
-        float boxExtent;
-        int gridXCounter;
-        float workImpulseSum;
+        float impulseSum;
+        int xIndex;
+        CVECTOR waveTorque;
+        float hullExtent;
+        float avgSurfaceHeight;
+        float lateralForce;
+        float verticalLift;
+        float thrustForce;
+        float waveMultiplier;
+        SEA_API *seaInterface;
+        float worldPointZ;
+        float wavePointY;
+        float xCellOffset;
+        int zIndex;
+        float worldPointX;
+        float cellStepZ;
+        float relativeHeight;
 
-        dword seaId = m_api->FindEntityByName(g_strEntityTypeSea, 0);
-        seaService = (SEA_API *)m_api->GetEntity(seaId);
-        if (seaService)
+        seaInterface = (SEA_API *)m_api->GetEntity(m_api->FindEntityByName(g_strEntityTypeSea, 0));
+        if (!seaInterface)
+            return;
+
+        hullExtent = 0.0070000002f / (m_box.z * m_box.y * m_box.x) * 0.71428573f;
+        waveTorque.x = 0.0f;
+        waveTorque.y = 0.0f;
+        waveTorque.z = 0.0f;
+        avgSurfaceHeight = 0.0f;
+
+        for (xIndex = 0; xIndex < 11; ++xIndex)
         {
-            // boxExtent first holds the inverse-volume wave scale, then the box diagonal.
-            boxExtent = 0.0070000002f / (m_boxZ * m_boxY * m_boxX) * 0.71428573f;
-            rollTorqueValue = 0.0f;
-            zeroScratch = 0;
-            torqueZAxisMoment = 0.0f;
-            meanSurfaceHeight = 0.0f;
-            for (gridXCounter = 0; gridXCounter < 11; ++gridXCounter)
+            xCellOffset = (float)xIndex * m_box.x * 0.1f - m_box.x * 0.5f;
+            for (zIndex = 0; zIndex < 11; ++zIndex)
             {
-                gridStepX = (float)gridXCounter * m_boxX * 0.1f - m_boxX * 0.5f;
-                for (int zRowLoop = 0;; ++zRowLoop)
-                {
-                    sampleRowIndex = zRowLoop;
-                    if (zRowLoop >= 11)
-                        break;
-                    cellOffsetZ = (float)sampleRowIndex * m_boxZ * 0.1f - m_boxZ * 0.5f;
-                    worldSampleX = cellOffsetZ * m_matrix.m20 + gridStepX * m_matrix.m00 + m_state.m_pos.x;
-                    worldSampleY = cellOffsetZ * m_matrix.m21 + gridStepX * m_matrix.m01 + m_state.m_pos.y;
-                    worldSampleZ = cellOffsetZ * m_matrix.m22 + gridStepX * m_matrix.m02 + m_state.m_pos.z;
-                    relativeWaveHeight =
-                        (float)(seaService->WaveHeight(worldSampleX, worldSampleZ) - worldSampleY - m_waveOffset);
-                    if (m_boxY * 0.5f < relativeWaveHeight)
-                        relativeWaveHeight = m_boxY * 1.5f;
-                    if (m_boxY * -0.5f > relativeWaveHeight)
-                        relativeWaveHeight = m_boxY * -1.5f;
-                    meanSurfaceHeight = relativeWaveHeight + meanSurfaceHeight;
-                    rollTorqueValue = rollTorqueValue - relativeWaveHeight * cellOffsetZ;
-                    torqueZAxisMoment = relativeWaveHeight * gridStepX + torqueZAxisMoment;
-                }
+                cellStepZ = (float)zIndex * m_box.z * 0.1f - m_box.z * 0.5f;
+                worldPointX = cellStepZ * m_matrix.m20 + xCellOffset * m_matrix.m00 + m_state.m_pos.x;
+                wavePointY = cellStepZ * m_matrix.m21 + xCellOffset * m_matrix.m01 + m_state.m_pos.y;
+                worldPointZ = cellStepZ * m_matrix.m22 + xCellOffset * m_matrix.m02 + m_state.m_pos.z;
+                relativeHeight =
+                    (float)(seaInterface->WaveHeight(worldPointX, worldPointZ) - wavePointY - m_waveOffset);
+                if (m_box.y * 0.5f < relativeHeight)
+                    relativeHeight = m_box.y * 1.5f;
+                if (m_box.y * -0.5f > relativeHeight)
+                    relativeHeight = m_box.y * -1.5f;
+                avgSurfaceHeight = relativeHeight + avgSurfaceHeight;
+                waveTorque.x = waveTorque.x - relativeHeight * cellStepZ;
+                waveTorque.z = relativeHeight * xCellOffset + waveTorque.z;
             }
-            meanSurfaceHeight = meanSurfaceHeight * 0.0082644625f;
-            lateralForceAmount = meanSurfaceHeight * m_matrix.m10 * 0.1f;
-            waveHeaveForceY = meanSurfaceHeight * m_matrix.m11;
-            longitudinalForce = meanSurfaceHeight * m_matrix.m12 * 0.1f;
-            workImpulseSum = waveHeaveForceY + m_waveDamping.y;
-            float newSpeedY = workImpulseSum + m_state.m_speed.y;
-            m_state.m_speed.y = newSpeedY;
-            m_waveDamping.y = newSpeedY * -0.15000001f;
-            m_state.m_pos.y = newSpeedY * ftime + m_state.m_pos.y;
-            if (newSpeedY < 0.0f)
-            {
-                lateralForceAmount = lateralForceAmount * -0.1f;
-                longitudinalForce = longitudinalForce * -0.1f;
-            }
-            float lateralXDrive = lateralForceAmount * 10.0f + m_waveDamping.x;
-            workImpulseSum = lateralXDrive;
-            float waveXDriftVelocity = lateralXDrive + m_waveDrift.x;
-            m_waveDrift.x = waveXDriftVelocity;
-            m_waveDamping.x = waveXDriftVelocity * -0.1f;
-            m_state.m_pos.x = waveXDriftVelocity * ftime + m_state.m_pos.x;
-            float zForwardDrive = longitudinalForce * 10.0f + m_waveDamping.z;
-            workImpulseSum = zForwardDrive;
-            float zWaveVelocity = zForwardDrive + m_waveDrift.z;
-            m_waveDrift.z = zWaveVelocity;
-            m_waveDamping.z = zWaveVelocity * -0.1f;
-            m_state.m_pos.z = zWaveVelocity * ftime + m_state.m_pos.z;
-            boxExtent = (float)sqrt(m_boxX * m_boxX + m_boxY * m_boxY + m_boxZ * m_boxZ);
-            float sizeReferenceOffset = boxExtent - 0.15409f;
-            waveFactor = 0.5f - sizeReferenceOffset * 0.28237516f;
-            workImpulseSum = waveFactor * rollTorqueValue + m_waveAngularDamping.x;
-            float newRollSpeedValue = workImpulseSum + m_state.m_angSpeed.x;
-            m_state.m_angSpeed.x = newRollSpeedValue;
-            waveFactor = (m_boxZ - 0.142359f) * 0.69566083f + 0.2f;
-            m_waveAngularDamping.x = -(newRollSpeedValue * waveFactor);
-            m_state.m_ang.x = newRollSpeedValue * ftime + m_state.m_ang.x;
-            float pitchTorqueGain = 5.4000001f - sizeReferenceOffset * 3.0510149f;
-            waveFactor = pitchTorqueGain;
-            float zTorqueImpulse = pitchTorqueGain * torqueZAxisMoment + m_waveAngularDamping.z;
-            workImpulseSum = zTorqueImpulse;
-            float newAngSpeedZ = zTorqueImpulse + m_state.m_angSpeed.z;
-            m_state.m_angSpeed.z = newAngSpeedZ;
-            waveFactor = (m_boxX - 0.037032001f) * 3.0909405f + 0.02f;
-            m_waveAngularDamping.z = -(newAngSpeedZ * waveFactor);
-            m_state.m_ang.z = newAngSpeedZ * ftime + m_state.m_ang.z;
-            if (fabs(m_state.m_angSpeed.x) > 1.0 || fabs(newAngSpeedZ) > 1.0)
-            {
-                unusedZero0 = 0;
-                unusedZero1 = 0;
-                m_waveAngularDamping.x = 0.0f;
-                m_waveAngularDamping.y = 0.0f;
-                m_waveAngularDamping.z = 0.0f;
-                unusedZero2 = 0;
-                unusedZero3 = 0;
-                m_state.m_angSpeed.x = 0.0f;
-                m_state.m_angSpeed.y = 0.0f;
-                m_state.m_angSpeed.z = 0.0f;
-            }
+        }
+
+        avgSurfaceHeight = avgSurfaceHeight * 0.0082644625f;
+        lateralForce = avgSurfaceHeight * m_matrix.m10 * 0.1f;
+        verticalLift = avgSurfaceHeight * m_matrix.m11;
+        thrustForce = avgSurfaceHeight * m_matrix.m12 * 0.1f;
+
+        impulseSum = verticalLift + m_waveDamping.y;
+        m_state.m_speed.y = impulseSum + m_state.m_speed.y;
+        m_waveDamping.y = m_state.m_speed.y * -0.15000001f;
+        m_state.m_pos.y = m_state.m_speed.y * ftime + m_state.m_pos.y;
+        if (m_state.m_speed.y < 0.0f)
+        {
+            lateralForce = lateralForce * -0.1f;
+            thrustForce = thrustForce * -0.1f;
+        }
+
+        impulseSum = lateralForce * 10.0f + m_waveDamping.x;
+        m_waveDrift.x = impulseSum + m_waveDrift.x;
+        m_waveDamping.x = m_waveDrift.x * -0.1f;
+        m_state.m_pos.x = m_waveDrift.x * ftime + m_state.m_pos.x;
+
+        impulseSum = thrustForce * 10.0f + m_waveDamping.z;
+        m_waveDrift.z = impulseSum + m_waveDrift.z;
+        m_waveDamping.z = m_waveDrift.z * -0.1f;
+        m_state.m_pos.z = m_waveDrift.z * ftime + m_state.m_pos.z;
+
+        hullExtent = (float)sqrt((float)~m_box);
+        waveMultiplier = 0.5f - (hullExtent - 0.15409f) * 0.28237516f;
+        impulseSum = waveMultiplier * waveTorque.x + m_waveAngularDamping.x;
+        m_state.m_angSpeed.x = impulseSum + m_state.m_angSpeed.x;
+        waveMultiplier = (m_box.z - 0.142359f) * 0.69566083f + 0.2f;
+        m_waveAngularDamping.x = -(m_state.m_angSpeed.x * waveMultiplier);
+        m_state.m_ang.x = m_state.m_angSpeed.x * ftime + m_state.m_ang.x;
+
+        waveMultiplier = 5.4000001f - (hullExtent - 0.15409f) * 3.0510149f;
+        impulseSum = waveMultiplier * waveTorque.z + m_waveAngularDamping.z;
+        m_state.m_angSpeed.z = impulseSum + m_state.m_angSpeed.z;
+        waveMultiplier = (m_box.x - 0.037032001f) * 3.0909405f + 0.02f;
+        m_waveAngularDamping.z = -(m_state.m_angSpeed.z * waveMultiplier);
+        m_state.m_ang.z = m_state.m_angSpeed.z * ftime + m_state.m_ang.z;
+
+        if (fabs(m_state.m_angSpeed.x) > 1.0 || fabs(m_state.m_angSpeed.z) > 1.0)
+        {
+            m_waveAngularDamping = CVECTOR(0.0f);
+            m_state.m_angSpeed = CVECTOR(0.0f);
         }
     }
     catch (int errorCode)

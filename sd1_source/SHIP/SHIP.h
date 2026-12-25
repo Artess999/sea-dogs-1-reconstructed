@@ -263,9 +263,7 @@ public:
     byte unk_0C4[0x104 - 0xC4];    // +0x0C4 .. +0x103
     float unk_104[3];              // +0x104 .. +0x10F zeroed by the constructor
     CVECTOR m_meshOffset;          // +0x110 model mesh offset
-    float m_boxX;                  // +0x11C
-    float m_boxY;                  // +0x120
-    float m_boxZ;                  // +0x124
+    CVECTOR m_box;                 // +0x11C .. +0x127
     float unk_128;                 // +0x128 zeroed for spawned entities
     float unk_12C;                 // +0x12C
     float unk_130;                 // +0x130

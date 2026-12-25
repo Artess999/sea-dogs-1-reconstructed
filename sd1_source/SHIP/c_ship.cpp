@@ -870,9 +870,9 @@ void SHIP::Sink(PLAYER *player)
             int amount = player->m_ship.m_goods[goodsIndex] * rand() / 0x7FFF + 1;
             dword itemId = m_api->CreateEntityDefault(g_strEntityTypeItem, 2, 0);
 
-            float localOffsetX = (float)(rand() - 0x4000) * m_boxX * 0.000030518509f;
-            float spreadOffsetZ = spawnIndex * m_boxZ;
-            float localOffsetZ = (spreadOffsetZ + spreadOffsetZ) / keptGoods - m_boxZ;
+            float localOffsetX = (float)(rand() - 0x4000) * m_box.x * 0.000030518509f;
+            float spreadOffsetZ = spawnIndex * m_box.z;
+            float localOffsetZ = (spreadOffsetZ + spreadOffsetZ) / keptGoods - m_box.z;
 
             float px = localOffsetZ * m_matrix.m20 + localOffsetX * m_matrix.m00 + m_matrix.m30;
             float py = localOffsetZ * m_matrix.m21 + localOffsetX * m_matrix.m01 + m_matrix.m31;
@@ -1390,9 +1390,9 @@ int SHIP::LoadDef()
         if (defRecordIndex == 1)
         {
             m_shipMeshHandle = entity->m_meshHandle;
-            m_boxX = (float)fabs(entity->m_min.x) + entity->m_max.x;
-            m_boxY = (float)fabs(entity->m_min.y) + entity->m_max.y;
-            m_boxZ = (float)fabs(entity->m_min.z) + entity->m_max.z;
+            m_box.x = (float)fabs(entity->m_min.x) + entity->m_max.x;
+            m_box.y = (float)fabs(entity->m_min.y) + entity->m_max.y;
+            m_box.z = (float)fabs(entity->m_min.z) + entity->m_max.z;
             m_meshOffset = SHIP_VECTOR_FROM_FLOATS(entity->m_destX, entity->m_destY, entity->m_destZ);
             m_radius = entity->m_radius;
 
