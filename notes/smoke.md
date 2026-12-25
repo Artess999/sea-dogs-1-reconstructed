@@ -144,6 +144,13 @@ following codegen ties:
    `m_started = 1` sits after the `v01` call in our build (and before it in
    the reference); all other instructions match (`s_firePhaseSpeed` global
    matches 4 floats). Relative branch offsets differ by that one-store slot.
+   Compiler check: putting `m_started = 1` before the call, in the call
+   expression's arguments, or through an inline helper moves the store to the
+   start of the block before the call setup (98.21 raw, effective 100*); only
+   the after-call statement keeps the call setup exact. C2's region scheduler
+   (barrier at the call tuple plus ready-list index order) therefore leaves
+   the reference's store between the last `push` and the call unreachable
+   without an artificial dependency; the plain statement order is kept.
 2. **`CSmoke::Init` 91.25.** Computing `localX` before the scalar initialization
    block (`m_active`/`m_size`/`m_parity`/`m_countdown`) moves the stores into the
    first row's FPU latency window and raises the row from 88.75 to 91.25. The
