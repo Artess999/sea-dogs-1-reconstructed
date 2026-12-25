@@ -140,25 +140,25 @@ void __fastcall ClipScreenRects(RECT *src, RECT *dst)
 // 0x10013090
 void __fastcall ClipRects(RECT *src, RECT *dst, RECT *bounds)
 {
-    int dstLeft, dstWidth, dstHeight, boundsTop, savedDstLeft, boundsRight, boundsBottom, dstTop, boundsLeft, srcLeft,
-        srcTop, srcRight, srcBottom;
+    int dstLeft, dstWidth, dstHeight, boundsTop, boundsRight, boundsBottom, dstTop, boundsLeft, srcLeft, srcTop,
+        srcRight, srcBottom;
     float xScale, yScale;
 
     boundsRight = bounds->right;
     boundsBottom = bounds->bottom;
     boundsLeft = bounds->left;
+    boundsTop = bounds->top;
     dstLeft = dst->left;
     dstTop = dst->top;
-    dstWidth = dst->right - dst->left;
-    dstHeight = dst->bottom - dst->top;
-    boundsTop = bounds->top;
+    dstWidth = dst->right - dstLeft;
+    dstHeight = dst->bottom - dstTop;
     srcRight = src->right;
     srcLeft = src->left;
+    xScale = (float)dstWidth / (srcRight - srcLeft);
     srcBottom = src->bottom;
-    savedDstLeft = dst->left;
     srcTop = src->top;
-    xScale = (float)dstWidth / (srcRight - src->left);
     yScale = (float)dstHeight / (srcBottom - srcTop);
+
     if (xScale != g_zeroFloat)
         xScale = g_oneFloat / xScale;
     if (yScale != g_zeroFloat)
@@ -166,24 +166,22 @@ void __fastcall ClipRects(RECT *src, RECT *dst, RECT *bounds)
     if (dstLeft < boundsLeft)
     {
         dst->left = boundsLeft;
-        src->left = (long)((double)srcLeft - (double)(dstLeft - boundsLeft) * xScale);
-        dstLeft = savedDstLeft;
+        src->left = (long)(srcLeft - (dstLeft - boundsLeft) * xScale);
     }
     if (dstTop < boundsTop)
     {
         dst->top = boundsTop;
-        dstLeft = savedDstLeft;
-        src->top = (long)((double)srcTop - (double)(dstTop - boundsTop) * yScale);
+        src->top = (long)(srcTop - (dstTop - boundsTop) * yScale);
     }
     if (dstWidth + dstLeft > boundsRight)
     {
         dst->right = boundsRight;
-        src->right = (long)((double)srcRight - (double)(dstLeft + dstWidth - boundsRight) * xScale);
+        src->right = (long)(srcRight - (dstLeft + dstWidth - boundsRight) * xScale);
     }
     if (dstTop + dstHeight > boundsBottom)
     {
         dst->bottom = boundsBottom;
-        src->bottom = (long)((double)srcBottom - (double)(dstTop + dstHeight - boundsBottom) * yScale);
+        src->bottom = (long)(srcBottom - (dstTop + dstHeight - boundsBottom) * yScale);
     }
 }
 

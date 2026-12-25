@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (2026-12-25; reccmp closure not reached yet). All
 **229/229** reccmp function rows are implemented/matched at row level
-(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **95.13%**;
+(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **95.56%**;
 `datacmp` **1078 variables / 0 issues**;
 empty `verexp`; all **12 vtables 100%**; annotations lint clean and the PE
 missed-method audit clean (`gap-unexplained: 0`, `0 strong` outside-IDA).
@@ -17,12 +17,12 @@ present).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **95.13%**, Progress **95.13%**, Implemented **100.00% (229 / 229)** |
-| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 207 rows raw 100%, 34 rows below 100% |
+| `reccmp --nolib` | Accuracy **95.56%**, Progress **95.56%**, Implemented **100.00% (229 / 229)** |
+| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 209 rows raw 100%, 32 rows below 100% |
 | `reccmp-datacmp --all --verbose` | **1078 variables, 0 issues** (`_holdrand` from `rand.obj` is not a PDB public) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **12 tables, 100%**: `Entity` `0x1001d120`, `STATUS_IDF` `0x1001d144`, `CLogBook` `0x1001d2f8`, `STATUS` `0x1001d45c`, `CSChest` `0x1001d798`, `CSGoods` `0x1001da3c`, `CSShip` `0x1001dc34`, `CSStuff` `0x1001dec0`, `CControl` `0x1001dee8`, `CButton` `0x1001df08`, `CEdit` `0x1001df28`, `CScroll` `0x1001df48` |
-| `.text` | accepted/analysis parity `.text 0x1b2ba bytes on both sides` (`build_debug_vc6.py --target STATUS`) |
+| `.text` | accepted/analysis parity `.text 0x1b29a bytes on both sides` (`build_debug_vc6.py --target STATUS`) |
 | toolchain | VS6 **SP3** `C2` 12.00.**8447**, `CL` 12.00.8168, `C1`/`C1XX` 12.00.8472, `LINK` 6.00.8447 + RTM `VC98\LIB`, `/ML`; ref Rich 8 entries (module objects `0x0b/8447` x20), ours 7 entries (`0x0b/8447` x17), ref-only `0xc1c7b`, count diffs `0x10000 73/70`, `0xa1fe8 86/81`, `0xb20ff 20/17`, verdict **LIB-DIFF** (AliasObj/closure residue; no missing code/import/resource) |
 | target row | `tools/recon/targets.json` STATUS `cflags` = `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Ow","/GX"]`, per-file `/Gy` on `s_chest.cpp`, `u_control.cpp`, `u_path.cpp`, `u_ui.cpp` (folds the empty ret stubs like the reference), `ldflags` = `[]`; `libs` unchanged (empty) |
 | source layout | `sd1_source/STATUS/`: `STATUS.h` (types/interfaces/layouts), `STATUS_data.h` + `0_data.cpp` (module strings/data), `0_globals.cpp` (module mutable globals), `a_idf.cpp` (STATUS_IDF methods, STATUS_DATA loaders/checks), `c_logbook.cpp` (CLogBook), `i_create.cpp` (token/rect/UI creation helpers), `p_player.cpp` (player advance/fire), `s_status.cpp` (STATUS + CreateEntity/switch/draw), `s_chest.*`, `s_goods.*`, `s_ship.*`, `s_stuff.*` (four panels + helpers), `u_control.cpp`, `u_font.cpp`, `u_misc.cpp`, `u_path.cpp`, `u_ui.cpp` (UI/control/font/path framework), `z_late.cpp` (out-of-line base methods, skill helpers, moved IDF ctor/find, CutToken, STATUS_DATA dtor) |
@@ -531,11 +531,11 @@ Catalogue/name decisions checked against the reference PE and PDB:
   now follow the reference pseudo-code; remaining low rows are register /
   frame / branch-layout residues.
 - **Low-row residue evidence:** top low rows are
-  `CSStuff::ProcessMessage` 23.7%, `STATUS_FONT::BlendSurfaces` 24.7%,
+  `CSStuff::ProcessMessage` 23.4%, `STATUS_FONT::BlendSurfaces` 24.7%,
   `CSGoods::Scroll_Tovar` 33.1%, `STATUS_UI_WRAPPER::ReleaseWidgets` 40.0%,
-  `STATUS::~STATUS` 42.2%, `STATUS_DrawText` 43.8%,
-  `STATUS_UI_WRAPPER::ProcessMessage` 44.2%, `STATUS_CutToken` 44.7%,
-  `ClipScreenRects` 44.8%, `CSGoods::EditHelpCallback` 45.3%.
+  `STATUS::~STATUS` 43.4%, `STATUS_DrawText` 43.8%, `STATUS_CutToken` 44.7%,
+  `ClipScreenRects` 44.8%, `CSGoods::EditHelpCallback` 45.3%,
+  `CLogBook::EditHelpCallback` 46.2%.
   These retain the full branch/call/field set; their differences are
   register allocation, branch layout and frame-slot ordering. In particular
   `CSStuff::ProcessMessage` reference switch table has only cases
@@ -1349,3 +1349,20 @@ import or resource is missing.
   match and compiler probes with operand order, local/declaration variants
   and flag combinations consistently coalesce the sum into ESI. No missing
   branch or handler.
+
+- **ClipRects (0x10013090) exact and REA/naming recheck (2026-12-25):**
+  row is now `100%` (up from 48.85%; STATUS Accuracy/Progress 95.56,
+  Implemented 229 / 229, `.text` parity `0x1b29a`, `datacmp` 1078 variables /
+  0 issues, `verexp` empty, 12 vtables 100%). REA IDA/Ghidra asm confirms the
+  126-instruction integer/float clipping body: cached bounds/dst/src fields,
+  `xScale = (float)dstWidth / (srcWidth)` and `yScale = (float)dstHeight /
+  (srcHeight)` with the zero checks, and the four independent left/top/right/
+  bottom clip branches writing `dst` edges and inverse-scaled `src` edges via
+  `__ftol`. Source-shape closure: assignment order loads the four `bounds`
+  fields first (including `boundsTop` before the `dst` fields), computes
+  `xScale` before loading `src->bottom`/`src->top` and `yScale`, and uses
+  single-precision `src - delta * scale` expressions (no `(double)` casts),
+  which reproduces the reference slot layout and exact `fmul st, st(2)` form.
+  No reference string names the helper or parameters; `src`/`dst`/`bounds`
+  match the field read/write roles. The 126 instructions match the reference
+  exactly.
