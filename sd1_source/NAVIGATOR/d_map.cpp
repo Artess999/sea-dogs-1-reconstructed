@@ -29,9 +29,12 @@ NAV_POINT *NAVIGATOR_MAP::NextDir(NAV_POINT *out, NAV_POINT *from, NAV_POINT *to
     int toX = to->x;
     int toY = to->y;
     int dir;
-    if (toY == fromY)
+    if (toY < fromY)
     {
-        dir = (toX >= fromX) ? 3 : 7;
+        if (toX < fromX)
+            dir = 0;
+        else
+            dir = (toX > fromX) + 1;
     }
     else if (toY > fromY)
     {
@@ -42,10 +45,7 @@ NAV_POINT *NAVIGATOR_MAP::NextDir(NAV_POINT *out, NAV_POINT *from, NAV_POINT *to
     }
     else
     {
-        if (toX < fromX)
-            dir = 0;
-        else
-            dir = (toX > fromX) + 1;
+        dir = (toX < fromX) ? 7 : 3;
     }
     if (turn)
     {
@@ -53,12 +53,14 @@ NAV_POINT *NAVIGATOR_MAP::NextDir(NAV_POINT *out, NAV_POINT *from, NAV_POINT *to
         if (dir >= 7)
             dir = 0;
     }
-    else if (dir <= 0)
-        dir = 7;
-    else
+    else if (dir > 0)
         --dir;
-    out->x = fromX + g_dirs[dir][0];
-    out->y = fromY + g_dirs[dir][1];
+    else
+        dir = 7;
+    NAV_POINT result;
+    result.x = fromX + g_dirs[dir][0];
+    result.y = fromY + g_dirs[dir][1];
+    *out = result;
     return out;
 }
 

@@ -1,12 +1,37 @@
-# NAVIGATOR - thirtieth pass note (Init closure), reccmp IN PROGRESS
+# NAVIGATOR - thirty-first pass note (NextDir closure), reccmp IN PROGRESS
 
 Status: **IN PROGRESS** (target closure still open). Current RTM measurement:
 
 - `Implemented: 100.00% (97/97)`
-- `Accuracy: 88.52%`, `Progress: 88.52%`
-- `.text` accepted/analysis parity: `0x125c0` bytes on both sides
+- `Accuracy: 89.14%`, `Progress: 89.14%`
+- `.text` accepted/analysis parity: `0x125d0` bytes on both sides
 - `datacmp` 362 variables / 0 issues, `verexp` empty, 6/6 vtables 100%
 - C4715 is expected for `SendTargetEvent` (reference leaves EAX unchanged on non-return paths); existing `h_mapui.cpp` C4244 warnings remain
+
+## `NAVIGATOR_MAP::NextDir` 39.66% -> 100.00% (2026-12-25)
+
+Checked `0x1000B550` against `ref/rea/ida/NAVIGATOR/asm/1000B550.asm`
+and `ref/rea/ghidra/NAVIGATOR/asm/1000B550.asm`; the direction branches,
+turn wrap at 7, `g_dirs` lookup and out-point write were already functionally
+identical. The remaining differences were source shape and register coloring:
+
+1. The reference checks `toY < fromY` first, then `toY > fromY`, leaving the
+   equal case for the final `else`; the equal case is written with the
+   lower-bound ternary `(toX < fromX) ? 7 : 3`. This reproduces the reference
+   `setnl`/`dec`/`and 4`/`add 3` sequence and block layout.
+2. The non-turn decrement uses the positive condition
+   `else if (dir > 0) --dir; else dir = 7;`, matching the reference
+   `test`/`jle`/`dec`/`jmp`/`mov 7` branch order.
+3. Writing the output through a local `NAV_POINT result` and then
+   `*out = result;` (as `StepDir` already does) matches the reference register
+   roles: `dir` stays in EAX, the table entries load into ECX/EAX, and the
+   out pointer reloads into EDX with no EDI push. Direct `out->x`/`out->y`
+   assignments forced `dir` into ECX and an extra EDI save.
+
+`NAVIGATOR_MAP::NextDir` is **100.00%**; module measured Accuracy **89.14%**,
+Progress **89.14%**, Implemented **100.00% (97/97)**, `.text` parity
+`0x125d0`, `datacmp` 362 variables / 0 issues, `verexp` empty, 6/6 vtables
+100%. Build with the RTM backend (`SD1_TC=rtm`, C2 12.00.8168).
 
 ## `NAVIGATOR_MAP::StepDir` 40.38% -> 100.00% (2026-12-25)
 
