@@ -212,55 +212,49 @@ void NSEA_LOD::Update(float time)
     int row = 0;
     if (size > 0)
     {
-        NSEA_COMPLEX *specRow = m_spectrum;
-        NSEA_GRID_CELL *gridRow = m_grids[0];
         do
         {
             int col = 0;
             if (size > 0)
             {
                 int half = size / 2;
-                NSEA_COMPLEX *spec = specRow;
-                NSEA_GRID_CELL *cell = gridRow;
+                NSEA_GRID_CELL *gridRow = &m_grids[0][row * size];
+                NSEA_COMPLEX *spec = &m_spectrum[row * size];
                 do
                 {
                     int cw = col;
+                    int rw = row;
                     if (col >= half)
                         cw = col - size;
-                    int rw = row;
                     if (row >= half)
                         rw = row - size;
                     int negC = -cw;
+                    int negR = -rw;
                     float kx = (float)cw * m_angleStep;
                     float ky = (float)rw * m_angleStep;
                     float phase = (float)sqrt((float)sqrt(kx * kx + ky * ky) * m_scale) * time;
                     float c = (float)cos(phase);
                     float s = (float)sin(phase);
-                    float specRe = spec->m_re;
-                    float specIm = spec->m_im;
-                    cell->m_height.m_re = c * specRe - s * specIm;
-                    cell->m_height.m_im = s * specRe + c * specIm;
+                    NSEA_GRID_CELL *cell = &gridRow[col];
+                    cell->m_height.m_re = c * spec->m_re - s * spec->m_im;
+                    cell->m_height.m_im = s * spec->m_re + c * spec->m_im;
                     if (negC < 0)
                         negC += size;
-                    int negR = -rw;
                     if (negR < 0)
                         negR += size;
                     float c2 = (float)cos(-phase);
                     float s2 = (float)sin(-phase);
-                    ++spec;
-                    NSEA_COMPLEX *opp = &m_spectrum[size * negR + negC];
-                    float oppRe = opp->m_re;
-                    float oppIm = -opp->m_im;
-                    cell->m_height.m_re = oppRe * c2 - oppIm * s2 + cell->m_height.m_re;
-                    cell->m_height.m_im = oppIm * c2 + s2 * oppRe + cell->m_height.m_im;
+                    NSEA_COMPLEX *opp = &m_spectrum[negC + negR * size];
+                    float tRe = opp->m_re * c2 - (-opp->m_im) * s2;
+                    float tIm = (-opp->m_im) * c2 + s2 * opp->m_re;
+                    cell->m_height.m_re = tRe + cell->m_height.m_re;
+                    cell->m_height.m_im = tIm + cell->m_height.m_im;
                     cell->m_normal.m_re = -ky * cell->m_height.m_re - kx * cell->m_height.m_im;
                     cell->m_normal.m_im = kx * cell->m_height.m_re + -ky * cell->m_height.m_im;
-                    ++cell;
+                    ++spec;
                     ++col;
                 } while (col < size);
             }
-            specRow += size;
-            gridRow += size;
             ++row;
         } while (row < size);
     }
@@ -277,46 +271,37 @@ void NSEA_LOD::Update(float time)
             {
                 NSEA_GRID_CELL *dst = *dstGrid;
                 NSEA_GRID_CELL *src = m_grids[0];
-                NSEA_GRID_CELL *dstTop = dst;
-                NSEA_GRID_CELL *dstTopEnd = dst + destDim;
-                NSEA_GRID_CELL *dstBottom = dst + (destDim - 1) * destDim;
-                NSEA_GRID_CELL *dstBottomEnd = dst + destDim * destDim;
-                NSEA_GRID_CELL *srcTop = src;
-                NSEA_GRID_CELL *srcTopEnd = src + size;
-                NSEA_GRID_CELL *srcBottom = src + (size - 1) * size;
-                NSEA_GRID_CELL *srcBottomEnd = src + size * size;
-                int rows = smallDim;
-                do
+                int srcRowStart = 0;
+                int srcBottomStart = (size - 1) * size;
+                int dstRowStart = 0;
+                int dstBottomStart = (destDim - 1) * destDim;
+                for (int y = 0; y < smallDim; ++y)
                 {
-                    NSEA_GRID_CELL *dstTL = dstTop;
-                    NSEA_GRID_CELL *dstTR = dstTopEnd - 1;
-                    NSEA_GRID_CELL *dstBL = dstBottom;
-                    NSEA_GRID_CELL *dstBR = dstBottomEnd - 1;
-                    NSEA_GRID_CELL *srcTL = srcTop;
-                    NSEA_GRID_CELL *srcTR = srcTopEnd - 1;
-                    NSEA_GRID_CELL *srcBL = srcBottom;
-                    NSEA_GRID_CELL *srcBR = srcBottomEnd - 1;
-                    int cols = smallDim;
+                    NSEA_GRID_CELL *dstTL = dst + dstRowStart;
+                    NSEA_GRID_CELL *dstTR = dst + dstRowStart + destDim - 1;
+                    NSEA_GRID_CELL *dstBL = dst + dstBottomStart;
+                    NSEA_GRID_CELL *dstBR = dst + dstBottomStart + destDim - 1;
+                    NSEA_GRID_CELL *srcTL = src + srcRowStart;
+                    NSEA_GRID_CELL *srcTR = src + srcRowStart + size - 1;
+                    NSEA_GRID_CELL *srcBL = src + srcBottomStart;
+                    NSEA_GRID_CELL *srcBR = src + srcBottomStart + size - 1;
+                    int x = smallDim;
                     do
                     {
                         *dstTL++ = *srcTL++;
                         *dstTR-- = *srcTR--;
                         *dstBL++ = *srcBL++;
                         *dstBR-- = *srcBR--;
-                    } while (--cols);
-                    dstTop += destDim;
-                    dstTopEnd += destDim;
-                    dstBottom -= destDim;
-                    dstBottomEnd -= destDim;
-                    srcTop += size;
-                    srcTopEnd += size;
-                    srcBottom -= size;
-                    srcBottomEnd -= size;
-                } while (--rows);
+                    } while (--x);
+                    srcRowStart += size;
+                    srcBottomStart -= size;
+                    dstRowStart += destDim;
+                    dstBottomStart -= destDim;
+                }
             }
+            destDim = smallDim;
             ++dstGrid;
             --remaining;
-            destDim = smallDim;
         } while (remaining);
     }
 
