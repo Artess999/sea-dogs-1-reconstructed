@@ -1024,18 +1024,17 @@ int TWN_SHIPYARD::MouseMove(int delta)
     int target = m_dragTarget;
     if (target >= 0)
     {
-        int remaining = m_dragTimer - delta;
-        m_dragTimer = remaining;
-        if (remaining < 0)
+        m_dragTimer -= delta;
+        if (m_dragTimer < 0)
         {
             SelectItem(target);
             m_dragTarget = -1;
         }
     }
 
-    TWN_TEXTPANEL *desc = m_editDesc;
-    m_buttonSlots[14].widget->SetEnabledState(desc->m_topLine > 0);
-    m_buttonSlots[15].widget->SetEnabledState(desc->m_topLine + desc->m_visibleLines < desc->m_lineCount);
+    m_buttonSlots[14].widget->SetEnabledState(m_editDesc->m_topLine > 0);
+    m_buttonSlots[15].widget->SetEnabledState(m_editDesc->m_topLine + m_editDesc->m_visibleLines
+                                              < m_editDesc->m_lineCount);
     m_ui2d->ProcessEvent(&pt, 275, delta, 0);
     return 1;
 }

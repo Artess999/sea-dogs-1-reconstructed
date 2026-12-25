@@ -1839,3 +1839,30 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   `int __thiscall TWN_TRADE::Input(int, int, int)`; no reference TOWN DLL
   string mentions `Input`, `event`, `wParam` or `lParam`, so the semantic
   parameter names are retained.
+
+## `TWN_SHIPYARD::MouseMove` exact match (2026-12-25)
+
+- Functional identity checked against REA IDA disassembly `0x10006830`
+  (179 bytes, 51 instructions): the method queries the cursor, decrements
+  `m_dragTimer` by `delta` and calls `SelectItem(m_dragTarget)` while a drag is
+  pending, enables the description scroll buttons from `m_editDesc`'s
+  `m_topLine` / `m_visibleLines` / `m_lineCount`, forwards
+  `ProcessEvent(&pt, 0x113, delta, 0)` through `m_ui2d`, and returns 1.
+- Source-shape fixes that closed the row:
+  - Removed the cached `TWN_TEXTPANEL *desc` local and accessed `m_editDesc`
+    directly in both `SetEnabledState` calls. This makes VC6 reload
+    `m_editDesc` after the first call (as in the reference) and keeps `edi` for
+    `delta`/`ebx` for the description temporary instead of holding the panel in
+    `edi`.
+  - Replaced the `remaining` local with the compound
+    `m_dragTimer -= delta; if (m_dragTimer < 0)`, which gives the reference
+    `eax`/`ecx` roles for `m_dragTarget` and the remaining timer.
+- `TWN_SHIPYARD::MouseMove` is now **100.00%** and drops out of the method
+  queue; re-measured TOWN Accuracy/Progress **95.42% / 95.42%**, Implemented
+  **210 / 210**, perfect function rows **182 / 210**, `.text` parity
+  `0x1862a bytes on both sides`, `datacmp` 861 variables / 0 issues, 10/10
+  vtables 100%, `verexp` empty, `annotations_lint --strict` clean.
+- Naming recheck: decorated symbol `?MouseMove@TWN_SHIPYARD@@UAEHH@Z`
+  confirms `int __thiscall TWN_SHIPYARD::MouseMove(int)`; no reference TOWN DLL
+  string mentions `MouseMove`, `delta` or `TWN_SHIPYARD`, so the semantic
+  parameter name is retained.
