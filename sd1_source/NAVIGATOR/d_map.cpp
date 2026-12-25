@@ -658,142 +658,94 @@ fail:
 int NAVIGATOR_MAP::FindPath3(int obstacleValue, int startX, int startY, int awayX, int awayY, int targetX, int targetY,
                              int *outPoint, int *stuckFlag)
 {
-    int initialX = awayX;
-    int initialY = startY;
-    int curX = startX;
-    int initialAwayY = awayY;
-    *stuckFlag = 0;
     m_tempCount = 0;
     int firstFound = 1;
-    int curY = initialY;
-    int tgtX = initialX;
-    int tgtY = initialAwayY;
-    int firstPathCount = 0, nextX = 0, nextY = 0, firstEndX = 0, firstEndY = 0;
-    int bestCost = 0;
-    int firstTempCount = 0;
+    NAV_POINT cur;
+    cur.x = startX;
+    cur.y = startY;
+    NAV_POINT tgt;
+    tgt.x = awayX;
+    tgt.y = awayY;
+    *stuckFlag = 0;
+    NAV_POINT next;
     do
     {
-        NAV_POINT cur;
-        cur.x = curX;
-        cur.y = curY;
-        NAV_POINT tgt;
-        tgt.x = tgtX;
-        tgt.y = tgtY;
-        NAV_POINT out;
-        StepDir(&out, &cur, &tgt, 0);
-        nextX = out.x;
-        nextY = out.y;
-        if (nextX == curX && nextY == curY)
+        NAV_POINT step;
+        NAV_POINT nextTgt;
+        next = *StepDir(&step, &cur, &tgt, 0);
+        if (!memcmp(&next, &cur, sizeof(next)))
         {
             *stuckFlag = 1;
             return 0;
         }
-        NAV_POINT nxt;
-        NextDir(&nxt, &cur, &out, 1);
-        int nextTgtX = nxt.x;
-        int nextTgtY = nxt.y;
-        int tempIndex = m_tempCount;
-        int outY = nextY;
-        m_temp[tempIndex].x = nextX;
-        m_temp[tempIndex].y = outY;
-        int newTempCount = m_tempCount + 1;
-        m_tempCount = newTempCount;
-        if (newTempCount >= 2048)
+        tgt = *NextDir(&nextTgt, &cur, &next, 1);
+        m_temp[m_tempCount] = next;
+        ++m_tempCount;
+        if (m_tempCount >= 2048)
         {
             firstFound = 0;
-            break;
+            goto second_pass;
         }
-        curX = nextX;
-        curY = outY;
-        tgtX = nextTgtX;
-        tgtY = nextTgtY;
-        if (LineClearTarget(obstacleValue, nextX, outY, targetX, targetY))
+        cur.x = next.x;
+        cur.y = next.y;
+        if (LineClearTarget(obstacleValue, next.x, next.y, targetX, targetY))
             break;
     } while (1);
-    if (firstFound)
+    NAV_POINT firstEnd;
+    int firstPathCount;
+    int bestCost;
+    firstEnd = next;
+    bestCost = abs(targetY - next.y) + m_tempCount + abs(targetX - next.x);
+    firstPathCount = m_tempCount;
+    if (m_tempCount > 0)
     {
-        firstEndY = nextY;
-        firstTempCount = m_tempCount;
-        firstEndX = nextX;
-        bestCost = abs(targetY - nextY) + firstTempCount + abs(targetX - nextX);
-        firstPathCount = firstTempCount;
-        if (firstTempCount > 0)
+        for (int i = 0; i < m_tempCount; ++i)
         {
-            for (int i = 0; i < m_tempCount; ++i)
-            {
-                int pathIndex = m_pathCount + i;
-                m_path[pathIndex].x = m_temp[i].x;
-                m_path[pathIndex].y = m_temp[i].y;
-            }
+            m_path[m_pathCount + i] = m_temp[i];
         }
     }
-    int secondStartY = startY;
-    int secondTargetX = awayX;
-    int curX2 = startX;
-    int secondTargetY = awayY;
+second_pass:
     m_tempCount = 0;
-    int curY2 = secondStartY;
-    int tgtX2 = secondTargetX;
-    int tgtY2 = secondTargetY;
+    cur.x = startX;
+    cur.y = startY;
+    tgt.x = awayX;
+    tgt.y = awayY;
     do
     {
-        NAV_POINT cur;
-        cur.x = curX2;
-        cur.y = curY2;
-        NAV_POINT tgt;
-        tgt.x = tgtX2;
-        tgt.y = tgtY2;
-        NAV_POINT out;
-        StepDir(&out, &cur, &tgt, 1);
-        nextX = out.x;
-        nextY = out.y;
-        if (nextX == curX2 && nextY == curY2)
+        StepDir(&next, &cur, &tgt, 1);
+        if (!memcmp(&next, &cur, sizeof(next)))
         {
             *stuckFlag = 1;
             return 0;
         }
-        NAV_POINT nxt;
-        NextDir(&nxt, &cur, &out, 0);
-        int nextTgtX2 = nxt.x;
-        int nextTgtY2 = nxt.y;
-        int tempIndex2 = m_tempCount;
-        int outY2 = nextY;
-        m_temp[tempIndex2].x = nextX;
-        m_temp[tempIndex2].y = outY2;
-        int newTempCount2 = m_tempCount + 1;
-        m_tempCount = newTempCount2;
-        if (newTempCount2 >= 2048)
+        NextDir(&tgt, &cur, &next, 0);
+        m_temp[m_tempCount] = next;
+        ++m_tempCount;
+        if (m_tempCount >= 2048)
             return 0;
-        tgtX2 = nextTgtX2;
-        curX2 = nextX;
-        curY2 = outY2;
-        tgtY2 = nextTgtY2;
-        if (LineClearTarget(obstacleValue, nextX, outY2, targetX, targetY))
+        cur = next;
+        if (LineClearTarget(obstacleValue, next.x, next.y, targetX, targetY))
             break;
     } while (1);
     int secondTempCount = m_tempCount;
     if (firstFound)
     {
-        int secondOutY = nextY;
-        if (abs(targetY - nextY) + secondTempCount + abs(targetX - nextX) >= bestCost)
+        if (abs(targetY - next.y) + secondTempCount + abs(targetX - next.x) >= bestCost)
         {
             m_pathCount += firstPathCount;
-            *outPoint = firstEndX;
-            outPoint[1] = firstEndY;
+            *outPoint = firstEnd.x;
+            outPoint[1] = firstEnd.y;
             return 1;
         }
         else
         {
             for (int i = 0; i < secondTempCount; ++i)
             {
-                int pathIndex = m_pathCount + i;
-                m_path[pathIndex].x = m_temp[i].x;
-                m_path[pathIndex].y = m_temp[i].y;
+                m_path[m_pathCount + i] = m_temp[i];
             }
-            int newPathCount = secondTempCount + m_pathCount;
-            m_pathCount = newPathCount;
-            *outPoint = nextX;
-            outPoint[1] = secondOutY;
+            m_pathCount += secondTempCount;
+            *outPoint = next.x;
+            outPoint[1] = next.y;
             return 1;
         }
     }
@@ -801,15 +753,11 @@ int NAVIGATOR_MAP::FindPath3(int obstacleValue, int startX, int startY, int away
     {
         for (int i = 0; i < secondTempCount; ++i)
         {
-            int pathIndex2 = m_pathCount + i;
-            m_path[pathIndex2].x = m_temp[i].x;
-            m_path[pathIndex2].y = m_temp[i].y;
+            m_path[m_pathCount + i] = m_temp[i];
         }
-        int secondNextY = nextY;
-        int newPathCount2 = secondTempCount + m_pathCount;
-        m_pathCount = newPathCount2;
-        *outPoint = nextX;
-        outPoint[1] = secondNextY;
+        m_pathCount += secondTempCount;
+        *outPoint = next.x;
+        outPoint[1] = next.y;
         return 1;
     }
 }
