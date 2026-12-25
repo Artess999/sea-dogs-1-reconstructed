@@ -92,7 +92,12 @@ Reverse-engineered layout:
   diagonal uses the `SailEdgeLengthSquared` inline. The row is
   reccmp-effective (raw 99.25%): only the scheduler slot placement of three
   integer zero stores (`m_minY`, `m_minZ`, `unk_130`) around the x87 chain
-  differs, with identical instructions and FP order. `LoadResource` returns
+  differs, with identical instructions and FP order. Source-shape probes
+  (direct vs inline formula and array/vector/struct field forms, scalar and
+  CVECTOR temporary expressions, chained/memset/helper zero stores, local
+  corner extents, term order/associativity, and `/G6`) either keep the same
+  schedule or change the x87 operation order/stack/register allocation; none
+  moves only those zero stores to the reference slots. `LoadResource` returns
   `char` (`al`), matching the reference caller `test al, al`.
 - `SAIL_CLOTH::GetAngle`: returns `float` (reference zero branch reloads the
   4-byte `0.0f` constant and the non-zero path tails into `acos` without a
