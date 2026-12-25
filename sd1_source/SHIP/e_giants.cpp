@@ -12,61 +12,40 @@ void SHIP::Move(float ftime)
         m_state.m_timeAccum += ftime;
         m_waypointElapsed += ftime;
 
-        PLAYER *player = m_player;
-        if (player && !player->m_ship.m_hullCur)
+        if (m_player && !m_player->m_ship.m_hullCur)
         {
-            player->m_state &= ~2u;
+            m_player->m_state &= ~2u;
             if (m_state.m_sinkAngVel.x == 0.0f)
             {
                 srand(GetTickCount());
-                float tilt = (rand() & 1) ? 0.003f : -0.003f;
-                m_state.m_sinkAngVel.x = tilt / m_box.x;
-                float tilt2 = (rand() & 1) ? 0.029999999f : -0.029999999f;
-                m_state.m_sinkAngVel.z = tilt2 / m_box.z;
+                m_state.m_sinkAngVel.x = ((rand() & 1) ? 0.003f : -0.003f) / m_box.x;
+                m_state.m_sinkAngVel.z = ((rand() & 1) ? 0.03f : -0.03f) / m_box.z;
             }
 
-            float sinkStep;
-            if (m_state.m_pos.y >= 1.0f)
-                sinkStep = ftime;
-            else
-                sinkStep = (2.0f - m_state.m_pos.y) * ftime;
-            m_state.m_pos.y -= sinkStep * 0.0099999998f;
+            m_state.m_pos.y -= (m_state.m_pos.y < 1.0f ? (2.0f - m_state.m_pos.y) * ftime : ftime) * 0.01f;
 
-            float angStepX = ftime * m_state.m_sinkAngVel.x;
-            float angStepY = ftime * m_state.m_sinkAngVel.y;
-            float angStepZ = ftime * m_state.m_sinkAngVel.z;
-            m_state.m_ang.x += angStepX;
-            m_state.m_ang.y += angStepY;
-            m_state.m_ang.z += angStepZ;
+            m_state.m_ang += m_state.m_sinkAngVel * ftime;
 
-            if (m_sinkSoundHandle != -1 && m_state.m_pos.y < -0.30000001f)
+            if (m_sinkSoundHandle != -1 && m_state.m_pos.y < -0.3f)
             {
                 m_soundService->ControlSound((dword)m_sinkSoundHandle, (void *)1);
                 m_sinkSoundHandle = -1;
             }
             if (m_state.m_pos.y < -2.0f)
-                player->m_state &= ~1u;
+                m_player->m_state &= ~1u;
 
-            float sx = ftime * m_state.m_speed.x;
-            float sy = ftime * m_state.m_speed.y;
-            float sz = ftime * m_state.m_speed.z;
-            m_state.m_pos.x += sx * m_matrix.m00 + sy * m_matrix.m10 + sz * m_matrix.m20;
-            m_state.m_pos.z += sx * m_matrix.m02 + sy * m_matrix.m12 + sz * m_matrix.m22;
+            CVECTOR speedStep = m_state.m_speed * ftime;
+            m_state.m_pos.x += speedStep.x * m_matrix.m00 + speedStep.y * m_matrix.m10 + speedStep.z * m_matrix.m20;
+            m_state.m_pos.z += speedStep.x * m_matrix.m02 + speedStep.y * m_matrix.m12 + speedStep.z * m_matrix.m22;
 
-            float damp = (float)pow(0.5, (double)ftime);
-            m_state.m_speed.x *= damp;
-            m_state.m_speed.y *= damp;
-            m_state.m_speed.z *= damp;
+            m_state.m_speed *= (float)pow(0.5, (double)ftime);
             return;
         }
 
-        CVECTOR wind;
-        wind.x = 0.0f;
-        wind.y = 0.0f;
-        wind.z = 0.7f;
+        CVECTOR wind(0.0f, 0.0f, 0.7f);
 
-        dword coordId = m_api->FindEntityByName(g_strEntityNameCoordinator, 0);
-        COORDINATOR_API *coord = (COORDINATOR_API *)m_api->GetEntity(coordId);
+        COORDINATOR_API *coord =
+            (COORDINATOR_API *)m_api->GetEntity(m_api->FindEntityByName(g_strEntityNameCoordinator, 0));
         if (coord)
         {
             float windSpeed = coord->GetFloat(0);
@@ -97,10 +76,8 @@ void SHIP::Move(float ftime)
         {
             m_flags &= ~8u;
 
-            CVECTOR backPoint;
-            backPoint.x = m_matrix.m30 - m_box.z * m_matrix.m20;
-            backPoint.y = -m_box.z * m_matrix.m21;
-            backPoint.z = m_matrix.m32 - m_box.z * m_matrix.m22;
+            CVECTOR backPoint =
+                CVECTOR(m_matrix.m30, 0.0f, m_matrix.m32) - CVECTOR(m_matrix.m20, m_matrix.m21, m_matrix.m22) * m_box.z;
 
             dword targetIds[3];
             targetIds[0] = m_api->FindEntityByName(g_strEntityNameIsland, 0);
@@ -108,6 +85,8 @@ void SHIP::Move(float ftime)
             targetIds[2] = 0xFFFFFFFF;
 
             float scanRange = (m_state.m_speed.z + m_box.z) * 10.0f;
+            float headingCos = (float)cos((double)m_value[4]);
+            float headingSin = (float)sin((double)m_value[4]);
 
             m_wakeLeftScore = 0.0f;
             m_wakeRightScore = 0.0f;
@@ -122,22 +101,14 @@ void SHIP::Move(float ftime)
                 float cosA = (float)cos((double)angle);
                 float sinA = (float)sin((double)angle);
 
-                CVECTOR startPoint;
-                startPoint.x = backPoint.x;
-                startPoint.y = backPoint.y;
-                startPoint.z = backPoint.z;
-
-                CVECTOR endPoint;
-                endPoint.x = backPoint.x + sinA * scanRange;
-                endPoint.y = backPoint.y;
-                endPoint.z = backPoint.z + cosA * scanRange;
+                CVECTOR endPoint = backPoint + CVECTOR(sinA * scanRange, 0.0f, cosA * scanRange);
 
                 CVECTOR rayHit;
                 dword rayFlag;
                 dword rayParam;
                 CVECTOR rayNormal;
                 float frac =
-                    m_renderService->TraceModel((dword)&startPoint, (dword)&endPoint, (dword)&rayHit, (dword)&rayFlag,
+                    m_renderService->TraceModel((dword)&backPoint, (dword)&endPoint, (dword)&rayHit, (dword)&rayFlag,
                                                 (dword)&rayParam, (dword)&rayNormal, 1, (dword)targetIds);
                 if (frac > 1.0f)
                     frac = 1.0f;
@@ -159,10 +130,7 @@ void SHIP::Move(float ftime)
                 startPoint.y = 0.1f;
                 startPoint.z = (float)lateralOffset * m_matrix.m02 * m_box.x + m_state.m_pos.z - m_box.z * m_matrix.m22;
 
-                CVECTOR endPoint;
-                endPoint.x = startPoint.x + scanRange * m_matrix.m20;
-                endPoint.y = 0.1f;
-                endPoint.z = startPoint.z + scanRange * m_matrix.m22;
+                CVECTOR endPoint = startPoint + CVECTOR(scanRange * m_matrix.m20, 0.0f, scanRange * m_matrix.m22);
 
                 CVECTOR rayHit;
                 dword rayFlag;
@@ -186,7 +154,7 @@ void SHIP::Move(float ftime)
             if (enemy && (m_state.m_flags & 0x10u) == 0)
             {
                 int classOffset = 0;
-                switch (player->m_ship.m_ammoName[0])
+                switch (m_player->m_ship.m_ammoName[0])
                 {
                     case 'G':
                     case 'g':
@@ -204,37 +172,25 @@ void SHIP::Move(float ftime)
                         classOffset = 0;
                         break;
                 }
-                float avoidRange = g_avoidRangeTable[4 * player->m_ship.m_weaponIndex + classOffset];
+                float avoidRange = g_avoidRangeTable[4 * m_player->m_ship.m_weaponIndex + classOffset];
 
                 if (enemy->m_serviceId == m_serviceId)
                 {
-                    enemyTarget.x = enemy->m_state.m_pos.x;
-                    enemyTarget.y = enemy->m_state.m_pos.y;
-                    enemyTarget.z = enemy->m_state.m_pos.z;
-
-                    CVECTOR toEnemy;
-                    toEnemy.x = enemy->m_state.m_pos.x - m_state.m_pos.x;
-                    toEnemy.y = enemy->m_state.m_pos.y - m_state.m_pos.y;
-                    toEnemy.z = enemy->m_state.m_pos.z - m_state.m_pos.z;
+                    CVECTOR toEnemy = enemy->m_state.m_pos - m_state.m_pos;
                     float enemyDist = (float)sqrt(toEnemy.LengthSq());
-                    CVECTOR dir(toEnemy.x / enemyDist, toEnemy.y / enemyDist, toEnemy.z / enemyDist);
+                    CVECTOR dir = CVECTOR().Set(toEnemy.x / enemyDist, toEnemy.y / enemyDist, toEnemy.z / enemyDist);
+                    enemyTarget = enemy->m_state.m_pos;
 
                     if (m_state.m_flags & 8u)
                     {
-                        float dx = enemy->m_state.m_pos.x - m_state.m_pos.x;
-                        float dy = enemy->m_state.m_pos.y - m_state.m_pos.y;
-                        float dz = enemy->m_state.m_pos.z - m_state.m_pos.z;
-                        float dist = (float)sqrt(dx * dx + dy * dy + dz * dz);
+                        float dist = (float)sqrt(~(enemy->m_state.m_pos - m_state.m_pos));
                         if (dist - enemy->m_radius - m_radius > 2.0f)
                         {
                             m_avoidingEnemy = 1;
                             m_state.m_sailState = 1.0f;
                         }
 
-                        dx = enemy->m_state.m_pos.x - m_state.m_pos.x;
-                        dy = enemy->m_state.m_pos.y - m_state.m_pos.y;
-                        dz = enemy->m_state.m_pos.z - m_state.m_pos.z;
-                        dist = (float)sqrt(dx * dx + dy * dy + dz * dz);
+                        dist = (float)sqrt(~(enemy->m_state.m_pos - m_state.m_pos));
                         if (dist - enemy->m_radius - m_radius < 1.0f)
                         {
                             m_avoidingEnemy = 0;
@@ -243,17 +199,11 @@ void SHIP::Move(float ftime)
                     }
                     else if (m_state.m_flags & 0x20u)
                     {
-                        float dx = enemy->m_state.m_pos.x - m_state.m_pos.x;
-                        float dy = enemy->m_state.m_pos.y - m_state.m_pos.y;
-                        float dz = enemy->m_state.m_pos.z - m_state.m_pos.z;
-                        float dist = (float)sqrt(dx * dx + dy * dy + dz * dz);
+                        float dist = (float)sqrt(~(enemy->m_state.m_pos - m_state.m_pos));
                         if (dist - enemy->m_radius - m_radius > 4.0f)
                             m_avoidingEnemy = 1;
 
-                        dx = enemy->m_state.m_pos.x - m_state.m_pos.x;
-                        dy = enemy->m_state.m_pos.y - m_state.m_pos.y;
-                        dz = enemy->m_state.m_pos.z - m_state.m_pos.z;
-                        dist = (float)sqrt(dx * dx + dy * dy + dz * dz);
+                        dist = (float)sqrt(~(enemy->m_state.m_pos - m_state.m_pos));
                         if (dist - enemy->m_radius - m_radius < 2.0f)
                             m_avoidingEnemy = 0;
 
@@ -267,7 +217,8 @@ void SHIP::Move(float ftime)
 
                         if (m_avoidingEnemy == 1)
                         {
-                            m_state.m_steer = dir.x * m_matrix.m00 + dir.y * m_matrix.m01 + dir.z * m_matrix.m02;
+                            CVECTOR ownAxis = CVECTOR(m_matrix.m00, m_matrix.m01, m_matrix.m02);
+                            m_state.m_steer = dir | ownAxis;
                         }
                         else
                         {
@@ -280,91 +231,50 @@ void SHIP::Move(float ftime)
                             if (scale > 1.0f)
                                 range *= scale;
 
-                            CVECTOR ownAxis;
-                            ownAxis.x = m_matrix.m00;
-                            ownAxis.y = m_matrix.m01;
-                            ownAxis.z = m_matrix.m02;
-                            CVECTOR ownFwd;
-                            ownFwd.x = m_matrix.m20;
-                            ownFwd.y = m_matrix.m21;
-                            ownFwd.z = m_matrix.m22;
-                            CVECTOR enemyFwd;
-                            enemyFwd.x = enemy->m_matrix.m20;
-                            enemyFwd.y = enemy->m_matrix.m21;
-                            enemyFwd.z = enemy->m_matrix.m22;
+                            CVECTOR ownAxis = CVECTOR(m_matrix.m00, m_matrix.m01, m_matrix.m02);
+                            CVECTOR ownFwd = CVECTOR(m_matrix.m20, m_matrix.m21, m_matrix.m22);
+                            CVECTOR enemyFwd = CVECTOR(enemy->m_matrix.m20, enemy->m_matrix.m21, enemy->m_matrix.m22);
 
-                            CVECTOR pointA;
-                            pointA.x = enemy->m_state.m_pos.x + range * ownAxis.x;
-                            pointA.y = enemy->m_state.m_pos.y + range * ownAxis.y;
-                            pointA.z = enemy->m_state.m_pos.z + range * ownAxis.z;
-
-                            CVECTOR pointADelta;
-                            pointADelta.x = pointA.x - m_state.m_pos.x;
-                            pointADelta.y = pointA.y - m_state.m_pos.y;
-                            pointADelta.z = pointA.z - m_state.m_pos.z;
+                            CVECTOR pointA = enemy->m_state.m_pos + ownAxis * range;
+                            CVECTOR pointADelta = pointA - m_state.m_pos;
                             float pointALength = (float)sqrt(pointADelta.LengthSq());
-                            CVECTOR pointADir(pointADelta.x / pointALength, pointADelta.y / pointALength,
+                            CVECTOR pointADir =
+                                CVECTOR().Set(pointADelta.x / pointALength, pointADelta.y / pointALength,
                                               pointADelta.z / pointALength);
-                            float dotA = pointADir.x * enemyFwd.x + pointADir.y * enemyFwd.y + pointADir.z * enemyFwd.z;
+                            float dotA = pointADir | enemyFwd;
                             float absDotA = (float)fabs((double)dotA);
-                            CVECTOR point1;
-                            point1.x = pointA.x + absDotA * enemyFwd.x;
-                            point1.y = pointA.y + absDotA * enemyFwd.y;
-                            point1.z = pointA.z + absDotA * enemyFwd.z;
+                            CVECTOR point1 = pointA + enemyFwd * absDotA;
 
-                            CVECTOR pointD;
-                            pointD.x = enemy->m_state.m_pos.x - range * ownAxis.x;
-                            pointD.y = enemy->m_state.m_pos.y - range * ownAxis.y;
-                            pointD.z = enemy->m_state.m_pos.z - range * ownAxis.z;
-
-                            CVECTOR pointDDelta;
-                            pointDDelta.x = pointD.x - m_state.m_pos.x;
-                            pointDDelta.y = pointD.y - m_state.m_pos.y;
-                            pointDDelta.z = pointD.z - m_state.m_pos.z;
+                            CVECTOR pointD = enemy->m_state.m_pos - ownAxis * range;
+                            CVECTOR pointDDelta = pointD - m_state.m_pos;
                             float pointDLength = (float)sqrt(pointDDelta.LengthSq());
-                            CVECTOR pointDDir(pointDDelta.x / pointDLength, pointDDelta.y / pointDLength,
+                            CVECTOR pointDDir =
+                                CVECTOR().Set(pointDDelta.x / pointDLength, pointDDelta.y / pointDLength,
                                               pointDDelta.z / pointDLength);
-                            float dotD = pointDDir.x * enemyFwd.x + pointDDir.y * enemyFwd.y + pointDDir.z * enemyFwd.z;
+                            float dotD = pointDDir | enemyFwd;
                             float absDotD = (float)fabs((double)dotD);
-                            CVECTOR point2;
-                            point2.x = pointD.x + absDotD * enemyFwd.x;
-                            point2.y = pointD.y + absDotD * enemyFwd.y;
-                            point2.z = pointD.z + absDotD * enemyFwd.z;
+                            CVECTOR point2 = pointD + enemyFwd * absDotD;
 
-                            float p1x = m_state.m_pos.x - point1.x;
-                            float p1y = m_state.m_pos.y - point1.y;
-                            float p1z = m_state.m_pos.z - point1.z;
-                            float p1Sq = p1x * p1x + p1y * p1y + p1z * p1z;
-                            float p2x = m_state.m_pos.x - point2.x;
-                            float p2y = m_state.m_pos.y - point2.y;
-                            float p2z = m_state.m_pos.z - point2.z;
-                            float p2Sq = p2x * p2x + p2y * p2y + p2z * p2z;
+                            float p1Sq = ~(m_state.m_pos - point1);
+                            float p2Sq = ~(m_state.m_pos - point2);
 
                             if (p2Sq < p1Sq)
                             {
-                                CVECTOR steerDelta;
-                                steerDelta.x = point1.x - m_state.m_pos.x;
-                                steerDelta.y = point1.y - m_state.m_pos.y;
-                                steerDelta.z = point1.z - m_state.m_pos.z;
+                                CVECTOR steerDelta = point1 - m_state.m_pos;
                                 float sLen = (float)sqrt(steerDelta.LengthSq());
-                                CVECTOR steerDir(steerDelta.x / sLen, steerDelta.y / sLen, steerDelta.z / sLen);
-                                m_state.m_steer =
-                                    steerDir.x * ownAxis.x + steerDir.y * ownAxis.y + steerDir.z * ownAxis.z;
-                                m_state.m_sailState = (float)fabs(
-                                    (double)(steerDir.x * ownFwd.x + steerDir.y * ownFwd.y + steerDir.z * ownFwd.z));
+                                CVECTOR steerDir =
+                                    CVECTOR().Set(steerDelta.x / sLen, steerDelta.y / sLen, steerDelta.z / sLen);
+                                m_state.m_steer = steerDir | ownAxis;
+                                m_state.m_sailState = (float)fabs((double)(steerDir | ownFwd));
                             }
                             else
                             {
-                                CVECTOR steerDelta;
-                                steerDelta.x = point2.x - m_state.m_pos.x;
-                                steerDelta.y = point2.y - m_state.m_pos.y;
-                                steerDelta.z = point2.z - m_state.m_pos.z;
+                                CVECTOR steerDelta = point2 - m_state.m_pos;
                                 float sLen = (float)sqrt(steerDelta.LengthSq());
-                                CVECTOR steerDir(steerDelta.x / sLen, steerDelta.y / sLen, steerDelta.z / sLen);
-                                m_state.m_steer =
-                                    steerDir.x * ownAxis.x + steerDir.y * ownAxis.y + steerDir.z * ownAxis.z;
-                                m_state.m_sailState = (float)fabs(
-                                    (double)(steerDir.x * ownFwd.x + steerDir.y * ownFwd.y + steerDir.z * ownFwd.z));
+                                CVECTOR steerDir =
+                                    CVECTOR().Set(steerDelta.x / sLen, steerDelta.y / sLen, steerDelta.z / sLen);
+                                m_state.m_steer = steerDir | ownAxis;
+                                m_state.m_sailState = (float)fabs((double)(steerDir | ownFwd));
                             }
                         }
                     }
@@ -486,17 +396,9 @@ void SHIP::Move(float ftime)
 
                             CVECTOR navTarget;
                             if (m_state.m_flags & 2u)
-                            {
-                                navTarget.x = m_state.m_navTarget.x;
-                                navTarget.y = m_state.m_navTarget.y;
-                                navTarget.z = m_state.m_navTarget.z;
-                            }
+                                navTarget = m_state.m_navTarget;
                             else
-                            {
-                                navTarget.x = enemyTarget.x;
-                                navTarget.y = enemyTarget.y;
-                                navTarget.z = enemyTarget.z;
-                            }
+                                navTarget = enemyTarget;
                             navTarget.y = 0.0f;
 
                             m_api->Send_Message(2020, navigatorId, m_id, g_strFormatLongSlice2, m_id, 12, &navTarget,
@@ -507,24 +409,17 @@ void SHIP::Move(float ftime)
 
                     if (((m_state.m_flags & 0x2Cu) != 0) && m_avoidingEnemy == 1)
                     {
-                        float tx = enemyTarget.x - m_state.m_pos.x;
-                        float ty = enemyTarget.y - m_state.m_pos.y;
-                        float tz = enemyTarget.z - m_state.m_pos.z;
-                        float targetDist = (float)sqrt(tx * tx + ty * ty + tz * tz);
+                        float targetDist = (float)sqrt(~(enemyTarget - m_state.m_pos));
                         if (targetDist < 3.0f)
                         {
                             if (m_api->GetEntity(m_state.m_enemyId))
                             {
                                 SHIP *enemyShip = (SHIP *)(dword)m_api->GetEntity(m_state.m_enemyId);
-                                float sx = enemyShip->m_state.m_pos.x - m_state.m_pos.x;
-                                float sy = enemyShip->m_state.m_pos.y - m_state.m_pos.y;
-                                float sz = enemyShip->m_state.m_pos.z - m_state.m_pos.z;
-                                float sLen = (float)sqrt(sx * sx + sy * sy + sz * sz);
-                                CVECTOR steerDir(sx / sLen, sy / sLen, sz / sLen);
-                                float dotFwd =
-                                    steerDir.x * m_matrix.m20 + steerDir.y * m_matrix.m21 + steerDir.z * m_matrix.m22;
-                                float dotAxis =
-                                    steerDir.x * m_matrix.m00 + steerDir.y * m_matrix.m01 + steerDir.z * m_matrix.m02;
+                                CVECTOR steerDir = !(enemyShip->m_state.m_pos - m_state.m_pos);
+                                CVECTOR ownFwd = CVECTOR(m_matrix.m20, m_matrix.m21, m_matrix.m22);
+                                CVECTOR ownAxis = CVECTOR(m_matrix.m00, m_matrix.m01, m_matrix.m02);
+                                float dotFwd = steerDir | ownFwd;
+                                float dotAxis = steerDir | ownAxis;
                                 if (dotFwd >= 0.0f)
                                 {
                                     m_state.m_steer += dotAxis;
@@ -593,43 +488,29 @@ void SHIP::Move(float ftime)
             try
             {
                 SHIP *other = (SHIP *)(dword)m_api->GetEntity(m_api->FindEntityByServiceId(m_serviceId));
+                CVECTOR ownFwd = CVECTOR(m_matrix.m20, m_matrix.m21, m_matrix.m22);
                 while (other)
                 {
                     dword otherId = other->m_id;
                     if (otherId != m_id && (((m_state.m_flags & 0x28u) == 0) || otherId != m_state.m_enemyId))
                     {
+                        CVECTOR otherFwd = CVECTOR(other->m_matrix.m20, other->m_matrix.m21, other->m_matrix.m22);
                         float otherStep = other->m_state.m_speed.z + other->m_state.m_speed.z;
-                        CVECTOR otherFuture;
-                        otherFuture.x = other->m_state.m_pos.x + otherStep * other->m_matrix.m20;
-                        otherFuture.y = other->m_state.m_pos.y + otherStep * other->m_matrix.m21;
-                        otherFuture.z = other->m_state.m_pos.z + otherStep * other->m_matrix.m22;
+                        CVECTOR otherFuture = other->m_state.m_pos + otherFwd * otherStep;
 
-                        float deltaX = otherFuture.x - m_state.m_pos.x;
-                        float deltaY = otherFuture.y - m_state.m_pos.y;
-                        float deltaZ = otherFuture.z - m_state.m_pos.z;
-                        float distFuture = (float)sqrt(deltaX * deltaX + deltaY * deltaY + deltaZ * deltaZ);
+                        float distFuture = (float)sqrt(~(otherFuture - m_state.m_pos));
                         float gap = distFuture - m_radius - other->m_radius;
 
                         if (gap > 1.0f)
                         {
-                            float dotDeltaFwd = deltaZ * m_matrix.m22 + deltaY * m_matrix.m21 + deltaX * m_matrix.m20;
-                            if (dotDeltaFwd >= 0.0f)
+                            if (((otherFuture - m_state.m_pos) | ownFwd) >= 0.0f)
                             {
-                                float n1x = otherFuture.x - m_state.m_pos.x;
-                                float n1y = otherFuture.y - m_state.m_pos.y;
-                                float n1z = otherFuture.z - m_state.m_pos.z;
-                                float n1Len = (float)sqrt(n1x * n1x + n1y * n1y + n1z * n1z);
-                                CVECTOR norm1(n1x / n1Len, n1y / n1Len, n1z / n1Len);
-                                float row0Dot =
-                                    norm1.x * m_matrix.m00 + norm1.y * m_matrix.m01 + norm1.z * m_matrix.m02;
+                                CVECTOR norm1 = !(otherFuture - m_state.m_pos);
+                                CVECTOR ownAxis = CVECTOR(m_matrix.m00, m_matrix.m01, m_matrix.m02);
+                                float row0Dot = norm1 | ownAxis;
 
-                                float n2x = otherFuture.x - m_state.m_pos.x;
-                                float n2y = otherFuture.y - m_state.m_pos.y;
-                                float n2z = otherFuture.z - m_state.m_pos.z;
-                                float n2Len = (float)sqrt(n2x * n2x + n2y * n2y + n2z * n2z);
-                                CVECTOR norm2(n2x / n2Len, n2y / n2Len, n2z / n2Len);
-                                float row2Dot =
-                                    norm2.x * m_matrix.m20 + norm2.y * m_matrix.m21 + norm2.z * m_matrix.m22;
+                                CVECTOR norm2 = !(otherFuture - m_state.m_pos);
+                                float row2Dot = norm2 | ownFwd;
 
                                 if (row0Dot >= 0.0f)
                                     m_state.m_steer -= row2Dot / gap;
@@ -759,10 +640,7 @@ void SHIP::Move(float ftime)
             SHIP *entity = (SHIP *)(dword)m_api->GetEntity(m_state.m_entityId);
             if (entity)
             {
-                float ex = m_state.m_pos.x - entity->m_state.m_pos.x;
-                float ey = m_state.m_pos.y - entity->m_state.m_pos.y;
-                float ez = m_state.m_pos.z - entity->m_state.m_pos.z;
-                float dist = (float)sqrt(ex * ex + ey * ey + ez * ez);
+                float dist = (float)sqrt(~(m_state.m_pos - entity->m_state.m_pos));
                 float factor = 1.0f - (dist - 2.0f) * 0.11111111f;
                 m_state.m_sailState *= factor;
             }
@@ -790,13 +668,19 @@ void SHIP::Move(float ftime)
                 if (entry->m_type == 0xCA)
                 {
                     bool active;
-                    int level = m_state.m_sailLevel;
-                    if (level == 0)
-                        active = true;
-                    else if (level == 1)
-                        active = (entry->m_subtype == 1 || entry->m_subtype == 4);
-                    else
-                        active = false;
+                    int subtype = entry->m_subtype;
+                    switch (m_state.m_sailLevel)
+                    {
+                        case 0:
+                            active = true;
+                            break;
+                        case 1:
+                            active = (subtype == 1 || subtype == 4);
+                            break;
+                        default:
+                            active = false;
+                            break;
+                    }
 
                     m_api->Send_Message(21, entry->m_entityId, 0, (char *)"l", 4098 - (active ? 1 : 0));
                 }
