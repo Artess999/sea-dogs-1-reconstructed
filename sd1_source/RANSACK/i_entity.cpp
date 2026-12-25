@@ -304,11 +304,9 @@ dword RansackEntity::Execute(dword delta)
     return 1;
 }
 
-// The reference keeps a frame pointer for Realize (the original timing read
-// used inline rdtsc, which is omitted; see notes/ransack.md).
-#pragma optimize("y", off)
-
 // 0x10002DD0
+// The reference timing read after UiUpdate is an inline rdtsc that stores EAX
+// back into the view-index slot (user-approved 2026-12-26; see notes/ransack.md).
 long RansackEntity::Realize(dword delta, long viewIndex)
 {
     POINT Point;
@@ -318,11 +316,14 @@ long RansackEntity::Realize(dword delta, long viewIndex)
     if (g_api->GetCameraSlotByIndex(viewIndex))
         return 0;
     g_uiManager.UiUpdate();
+    __asm
+        {
+        rdtsc
+        mov viewIndex, eax
+        }
     g_api2d->DrawSpriteBlend(0, (dword)-2, g_mainSurface, (RECT *)&g_screenLeft, (RECT *)&g_screenLeft, 0);
     return 1;
 }
-
-#pragma optimize("y", on)
 
 // 0x10002E50
 dword RansackEntity::ProcessMessage(LPBYTE pData)

@@ -2749,3 +2749,24 @@ reports `.text 0x1558a bytes on both sides`; reccmp reports
 Accuracy **98.47%**, Progress **98.47%**, Implemented **100.00% (196 / 196)**,
 perfect rows **179 / 196**; datacmp **711 variables / 0 issues**; vtables
 **10/10 100%**; `verexp` empty; annotation lint `--strict` clean.
+
+## RansackEntity::Realize exact match with approved inline rdtsc (2026-12-26)
+
+REA IDA at `0x10002DD0` (121 bytes) confirms the reference `UiUpdate` call is
+followed at `0x10002e17` by `rdtsc; mov [ebp+arg_4], eax`. The user approved
+this reference-matching inline-asm block on 2026-12-26 (recorded in
+`AGENTS.md`, same exception as `TOWN::Realize`). The source now contains the
+two-instruction `__asm { rdtsc; mov viewIndex, eax }` block between
+`g_uiManager.UiUpdate()` and the `DrawSpriteBlend` call; the temporary
+`#pragma optimize("y", off)/(on)` workaround is removed because inline
+assembly itself disables `/Oy` frame-pointer omission and reproduces the
+reference EBP frame. All C around the block is unchanged.
+
+The row closed from **97.50% to 100.00%**, and `method_queue.py refresh` drops
+it from the queue. Measured with `SD1_TC=rtm`: `build.ps1 -Target RANSACK`
+(accepted + analysis), then `build_debug_vc6.py --target RANSACK --skip-build`
+reports `.text 0x1557a bytes on both sides`; reccmp reports
+`RansackEntity::Realize (0x10002dd0) is 100.00% similar to the original`,
+Accuracy **98.76%**, Progress **98.76%**, Implemented **100.00% (196 / 196)**,
+perfect function rows **181 / 196**; datacmp **711 variables / 0 issues**;
+vtables **10/10 100%**; `verexp` empty; annotation lint `--strict` clean.
