@@ -286,3 +286,19 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
 - Reconstruction status: preserved verbatim to match `ref/`; the source uses
   the combined `if (m_dsound && !m_soundDisabled)` shape with no final return,
   reproducing the reference body and the C4715 warning.
+
+### 17. `STATUS_CreateScroll` passes four pointers to an eight-conversion `sscanf` format (`STATUS`, `0x10006c90`)
+
+- Source: `sd1_source/STATUS/s_chest.cpp`, `STATUS_CreateScroll`.
+- The helper calls `sscanf(value, "%d,%d,%d,%d,%d,%d,%d,%d", &value0, &value1,
+  &value2, &value3)` with only four destination pointers for eight `%d`
+  conversions. If a scroll configuration string contains more than four
+  numbers, `sscanf` reads four nonexistent variadic pointer arguments off the
+  stack and writes the parsed integers through them, causing undefined
+  behaviour / stack corruption.
+- Evidence: REA IDA ASM `ref/rea/ida/STATUS/asm/10006C90.asm` (`push` of four
+  `lea` pointers followed by `push offset "%d,%d,%d,%d,%d,%d,%d,%d"` at
+  `0x10006c93..0x10006caf`) and `sd1_source/STATUS/0_data.cpp`
+  (`g_strFormatInt8` at `0x10021dc4`).
+- Reconstruction status: preserved verbatim to match `ref/` (still passes only
+  four destinations); the row now matches at 100%.

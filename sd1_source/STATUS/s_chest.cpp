@@ -124,8 +124,7 @@ CScroll *__fastcall STATUS_CreateScroll(const char *app, const char *key, int su
     int value1;
     RECT rect;
 
-    const char *value = g_path->GetString(app, key);
-    sscanf(value, g_strFormatInt8, &value0, &value1, &value2, &value3);
+    sscanf(g_path->GetString(app, key), g_strFormatInt8, &value0, &value1, &value2, &value3);
     return wrapper->CreateCustomControl(id, &rect, 10, callback, (int)user);
 }
 

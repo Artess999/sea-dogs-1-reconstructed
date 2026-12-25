@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (2026-12-25; reccmp closure not reached yet). All
 **229/229** reccmp function rows are implemented/matched at row level
-(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **95.56%**;
+(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **95.79%**;
 `datacmp` **1078 variables / 0 issues**;
 empty `verexp`; all **12 vtables 100%**; annotations lint clean and the PE
 missed-method audit clean (`gap-unexplained: 0`, `0 strong` outside-IDA).
@@ -17,8 +17,8 @@ present).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **95.56%**, Progress **95.56%**, Implemented **100.00% (229 / 229)** |
-| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 209 rows raw 100%, 32 rows below 100% |
+| `reccmp --nolib` | Accuracy **95.79%**, Progress **95.79%**, Implemented **100.00% (229 / 229)** |
+| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 210 rows raw 100%, 31 rows below 100% |
 | `reccmp-datacmp --all --verbose` | **1078 variables, 0 issues** (`_holdrand` from `rand.obj` is not a PDB public) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **12 tables, 100%**: `Entity` `0x1001d120`, `STATUS_IDF` `0x1001d144`, `CLogBook` `0x1001d2f8`, `STATUS` `0x1001d45c`, `CSChest` `0x1001d798`, `CSGoods` `0x1001da3c`, `CSShip` `0x1001dc34`, `CSStuff` `0x1001dec0`, `CControl` `0x1001dee8`, `CButton` `0x1001df08`, `CEdit` `0x1001df28`, `CScroll` `0x1001df48` |
@@ -1366,3 +1366,19 @@ import or resource is missing.
   No reference string names the helper or parameters; `src`/`dst`/`bounds`
   match the field read/write roles. The 126 instructions match the reference
   exactly.
+
+- **STATUS_CreateScroll (0x10006C90) exact and REA/naming recheck
+  (2026-12-25):** row is now `100%` (up from 48.39%; STATUS Accuracy/Progress
+  **95.79%**, Implemented 229 / 229, `.text` parity `0x1b29a`, `datacmp` 1078
+  variables / 0 issues, `verexp` empty, 12 vtables 100%). REA IDA/Ghidra
+  confirm the helper body: `g_path->GetString(app, key)` feeds `sscanf` with
+  `g_strFormatInt8` (`"%d,%d,%d,%d,%d,%d,%d,%d"`), four stack int destinations
+  (the first initialized to `-1`; the reference passes only four pointers to an
+  eight-conversion format) and a `wrapper->CreateCustomControl(id, &rect, 10,
+  callback, (int)user)` call. Source-shape closure: inline the `GetString`
+  call as the first `sscanf` argument so VC6 evaluates the vararg pointer/format
+  pushes before the GetString call (matching the reference interleaved push
+  order) instead of loading the string into a separate statement; the local
+  declaration order preserves the reference stack-slot layout. No reference
+  string names the helper or its parameters; `app`/`key` match the
+  `GetString` call roles.
