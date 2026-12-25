@@ -589,21 +589,29 @@ void CMainMap::CalculateOurEnemyHP(long *our_hp, long *enemy_hp)
     }
 }
 
+static inline int MapPlayerNation()
+{
+    return g_player->m_nation;
+}
+
 BOOL CMainMap::isEnemy(long nation1, long nation2)
 {
     try
     {
-        if (nation1 < 0 || nation2 < 0 || nation1 == nation2)
+        if (nation1 < 0)
+            return 0;
+        if (nation2 < 0)
+            return 0;
+        if (nation1 == nation2)
             return 0;
         BOOL withPlayer = (nation1 == 1 || nation2 == 1);
+        int *relations = g_player->m_pMarqueStates;
         if (!withPlayer)
         {
-            int ourNation = g_player->m_nation;
-            if ((ourNation == nation1 || ourNation == nation2) && g_player->m_pMarqueStates != 0)
+            if ((MapPlayerNation() == nation1 || MapPlayerNation() == nation2) && relations != 0)
             {
-                if (ourNation != nation1)
-                    nation2 = nation1;
-                if (g_player->m_pMarqueStates[nation2] != 2)
+                long enemyNation = (MapPlayerNation() == nation1) ? nation2 : nation1;
+                if (relations[enemyNation] != 2)
                     return 0;
             }
         }
@@ -611,17 +619,13 @@ BOOL CMainMap::isEnemy(long nation1, long nation2)
     }
     catch (int e)
     {
-        if (g_log)
-        {
-            g_log->AppendTrace((void *)e);
-            g_log->AppendTrace(g_logIsEnemy);
-        }
+        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace(g_logIsEnemy);
         throw 0;
     }
     catch (...)
     {
-        if (g_log)
-            g_log->AppendTrace(g_logIsEnemy);
+        g_log->AppendTrace(g_logIsEnemy);
         throw;
     }
 }

@@ -1,5 +1,38 @@
 # MAP.dll - reconstruction notes (first pass)
 
+## CMainMap::isEnemy functional identity and matching closure (2026-12-25)
+
+REA IDA at `0x10005360` (`0x10005360..0x10005472`, body plus both EH catch
+handlers) confirms the complete body: reject `nation1 < 0`, `nation2 < 0`, or
+`nation1 == nation2`; compute `withPlayer = (nation1 == 1 || nation2 == 1)`;
+cache `g_player->m_pMarqueStates` in a local; when not at war with the player's
+nation, compare the player's nation (`g_player->m_nation` at `+0x1C8`) against
+both nations, require the marque-state pointer, select
+`enemyNation = (ownNation == nation1) ? nation2 : nation1`, and return 0 unless
+`relations[enemyNation] == 2`; otherwise return 1. Both catch handlers log
+unconditionally (`int` also logs the exception value) and rethrow. The 47.76%
+row had a combined three-way guard, mutated the `nation2` parameter, loaded
+`m_pMarqueStates` repeatedly, and guarded the catches with `if (g_log)`.
+
+Source-shape fixes: a file-local `static inline int MapPlayerNation()` returning
+`g_player->m_nation` is called three times so the inlined calls reproduce the
+three reference temporary slots (`-0x28`, `-0x2C`, `-0x30`) and the exact
+register allocation (`edx`/`edi` params, `esi` relations pointer). Caching
+`relations` places it at `-0x14`; `withPlayer` lands at `-0x18` and
+`enemyNation` at `-0x1C`, giving the reference frame `0x24`. Splitting the
+combined guard into three separate `if` statements makes VC6 place the shared
+`return 0` epilogue after the EH handlers and emit `jne` from the marque check.
+Naming recheck: the canonical decorated symbol
+`?isEnemy@CMainMap@@QAEHJJ@Z` confirms `BOOL __thiscall CMainMap::isEnemy(long
+nation1, long nation2)`, and the reference trace string `g_logIsEnemy` reads
+`"BOOL CMainMap::isEnemy(long nation1, long nation2)"`, confirming the
+parameter names; local names are not present in reference strings, so the
+semantic `withPlayer`/`relations`/`enemyNation` names are kept. The row is now
+100.00% with an empty diff and left the queue. Measured after a full rebuild:
+`.text 0x1924a bytes on both sides`; reccmp `--nolib` Accuracy **90.80%**,
+Progress **88.97%**, Implemented **97.99% (195 / 199)**; `datacmp` 737
+variables, 0 issues; analysis parity clean.
+
 ## MapFindToken functional identity and matching closure (2026-12-25)
 
 REA IDA disassembly at `0x10010C70` (`0x10010C70..0x10010D21`, 177 bytes)
