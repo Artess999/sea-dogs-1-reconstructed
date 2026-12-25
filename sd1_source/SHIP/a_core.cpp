@@ -156,19 +156,6 @@ void SHIP_PATH::ResolveText(char *buffer, const char *key)
 // IDF reader.
 // ---------------------------------------------------------------------------
 
-SHIP_IDF::SHIP_IDF()
-{
-    m_recordCount = 0;
-    m_file = 0;
-    unk_header0C = 0;
-    m_recordOffsets = 0;
-    m_recordKeys = 0;
-    m_cachedRecord = -1;
-    m_cacheCount = 0;
-    m_cacheNext = 0;
-    m_cacheEnabled = 1;
-}
-
 int SHIP_IDF::Open(const char *fileName)
 {
     HANDLE fileHandle = CreateFileA(fileName, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
@@ -590,19 +577,4 @@ SHIP::~SHIP()
 
     if (m_waypoints)
         operator delete(m_waypoints);
-}
-
-SHIP_IDF::~SHIP_IDF()
-{
-    if (m_file)
-        CloseHandle(m_file);
-    if (m_recordOffsets)
-        free(m_recordOffsets);
-    if (m_recordKeys)
-        free(m_recordKeys);
-    m_recordOffsets = 0;
-    m_recordKeys = 0;
-    m_file = 0;
-    m_cacheCount = 0;
-    m_cacheNext = 0;
 }

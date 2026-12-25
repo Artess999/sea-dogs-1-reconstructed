@@ -30,7 +30,7 @@
 // ??0SHIP_BASE@@QAE@XZ
 
 // FUNCTION: SHIP 0x10001050 SYMBOL
-// ?Realize@Entity@@UAEJKJ@Z
+// ?CreateState@Entity@@UAEKKK@Z
 
 // FUNCTION: SHIP 0x10001060 SYMBOL
 // ?ProcessMessage@Entity@@UAEKKKK@Z
@@ -39,7 +39,7 @@
 // ?Init@Entity@@UAEKPAX@Z
 
 // FUNCTION: SHIP 0x10001080 SYMBOL
-// ?Execute@Entity@@UAEKK@Z
+// ?LoadState@Entity@@UAEKK@Z
 
 // FUNCTION: SHIP 0x10001090 SYMBOL
 // ?Init@SHIP_BASE@@UAEKPAX@Z
@@ -138,7 +138,7 @@
 // ?OnWave@SHIP_MID@@UAEXM@Z
 
 // FUNCTION: SHIP 0x10003a60 SYMBOL
-// ??_ESHIP_MID@@UAEPAXI@Z
+// ??_GEntity@@UAEPAXI@Z
 
 // FUNCTION: SHIP 0x10003a80 SYMBOL
 // ??_ESHIP@@UAEPAXI@Z

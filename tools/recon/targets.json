@@ -1651,6 +1651,11 @@
       "/Gy",
       "/Ow"
     ],
+    "file_cflags": {
+      "z_vec.cpp": [
+        "/Ob2"
+      ]
+    },
     "ldflags": []
   },
   "SKIP_TIME": {
