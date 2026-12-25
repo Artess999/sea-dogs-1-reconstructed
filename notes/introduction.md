@@ -5,17 +5,16 @@ matched (`Implemented == function_count`, **81/81**), module data is annotated
 and `datacmp` reports **226 variables / 0 issues**, `verexp` is empty, all
 **5/5 vtables are 100%**, missed-method audit is clean/documented, and
 `.text` accepted == analysis (`0xbfd0`). `reccmp --nolib` reports Accuracy
-**99.52%**, Progress **99.52%**; **77 of 81** function rows are
-effective-exact (76 raw 100.00% plus `INTRO_PATH::GetString` at 99.07% raw /
-effective 100%), the remaining 5 raw non-exact rows (4 effective non-exact)
-are compiler register/scheduling/FP tie-breaks (no missing statements, handlers
-or bodies).
+**99.52%**, Progress **99.52%**; **77 of 81** function rows are raw-exact
+(100.00%), the remaining 4 raw non-exact rows are compiler
+register/scheduling/FP tie-breaks (no missing statements, handlers or
+bodies).
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.52%**, Progress **99.52%**, Implemented **81/81** (76 raw-exact function rows + `INTRO_PATH::GetString` effective 100% + 5/5 vtables 100%) |
+| `reccmp --nolib` | Accuracy **99.52%**, Progress **99.52%**, Implemented **81/81** (77 raw-exact function rows + 5/5 vtables 100%) |
 | `datacmp --all` | 226 variables, 0 issues, all MATCH |
 | `verexp` | empty |
 | `vtable` | **5/5** tables 100%: `INTRODUCTION`, `Entity`, `INTRO_IDF`, `INTRO_ELEMENT`, `INTRO_TEXTBOX` |
@@ -105,8 +104,7 @@ Ten translation units under `sd1_source/INTRODUCTION/`:
 
 ## Residues (compiler tie-breaks, not unfinished bodies)
 
-All 81 module bodies are implemented and matched. The 5 raw non-exact rows
-(4 effective non-exact after `INTRO_PATH::GetString`):
+All 81 module bodies are implemented and matched. The 4 raw non-exact rows:
 
 - `Layout` `0x100044a0` is exact (100%): REA confirmed the reference walks
   `m_lines` through a running `TEXT_LINE *outLine` pointer (width field
@@ -135,8 +133,8 @@ All 81 module bodies are implemented and matched. The 5 raw non-exact rows
   inline-assembly exception is **user-approved 2026-12-25** (see `AGENTS.md`
   rule 4; same approval as `TWN_FONT::BlendSurfaces`, `MenuFont::BlendSurfaces`
   and `SaveSurfaceAsTga`). Re-measured Accuracy/Progress **99.52% / 99.52%**,
-  Implemented **81/81**, 76 raw-exact function rows + `INTRO_PATH::GetString`
-  effective 100%, 5/5 vtables 100%, `datacmp` 226 variables / 0 issues,
+  Implemented **81/81**, 77 raw-exact function rows, 5/5 vtables 100%,
+  `datacmp` 226 variables / 0 issues,
   `verexp` empty, `.text` parity `0xbfd0`; `method_queue.py refresh` drops the
   row from the queue. Naming recheck: no reference INTRODUCTION DLL string
   mentions `BlendSurfaces` or its local names; the decorated symbol
@@ -312,11 +310,16 @@ All 81 module bodies are implemented and matched. The 5 raw non-exact rows
   predicate places the `je` delete block after the `memcpy` block as in the
   reference. Naming rechecked: no reference string mentions `HandleKey` or its
   `key` parameter; no missing bodies/handlers.
-- `INTRO_PATH::GetString` `0x10005270` is effective 100% (raw 99.07%): the
-  outer `m_key` guard and explicit `expanded[out] = 0` in both branches make
-  VC6 spill the loop index as in the reference; only the equivalent operand
-  encoding `[edx + ebx]` vs `[ebx + edx]` differs. Naming rechecked: no
-  reference string names `GetString` or its parameters; `app`/`key` match the
+- `INTRO_PATH::GetString` `0x10005270` is exact (100%): REA IDA/Ghidra
+  disassembly (275 bytes) matches line for line. The outer `m_key` guard and
+  explicit `expanded[out] = 0` in both branches make VC6 spill the loop index
+  as in the reference, and scanning through the local `const char *text = m_key`
+  alias emits the reference `[edx+ebx]` SIB operand order instead of
+  `[ebx+edx]` (the same shape that closes the sibling `INTRODUCTION_NEW`
+  `GetString`). Naming rechecked: the reference symbol is
+  `?GetString@INTRO_PATH@@QAEPADPBD0@Z`; no reference string names `GetString`
+  or its parameters (the only binary substring match is the CRT import
+  `GetStringTypeA/W`), and `app`/`key` match the
   `GetPrivateProfileStringA` roles.
 - `LoadTextResource` `0x10002310` is exact (100%): the loop reuses the
   `DWORD size` local as its remaining-byte counter instead of introducing a

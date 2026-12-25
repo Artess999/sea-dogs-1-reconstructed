@@ -211,9 +211,10 @@ char *INTRO_PATH::GetString(const char *app, const char *key)
     expanded[0] = 0;
     if (m_key)
     {
+        const char *text = m_key;
         for (unsigned int i = 0; i < strlen(m_key) + 1; ++i)
         {
-            char c = m_key[i];
+            char c = text[i];
             if (c == '$')
             {
                 strcat(expanded, m_language);
