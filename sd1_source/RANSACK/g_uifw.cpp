@@ -866,12 +866,12 @@ int __fastcall RansackCreateTextBox(const char *app, const char *key, void *surf
     xPos = (int)(xCoord * g_uiScaleX - offset);
     layout->xPos = xPos;
     yPos = (int)(yCoord * g_uiScaleY);
-    layout->xPos2 = xPos;
     layout->yPos = yPos;
+    layout->xPos2 = xPos;
     bottom = (int)(bottomCoord * g_uiScaleY - 0.6f - rectB.bottom);
     layout->bottom = bottom;
     layout->xPos3 = xPos;
-    top = yPos + 1 + rectA.bottom;
+    top = layout->yPos + 1 + rectA.bottom;
     layout->top = top;
     layout->height = bottom - top;
 

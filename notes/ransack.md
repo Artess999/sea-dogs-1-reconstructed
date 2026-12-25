@@ -2872,3 +2872,33 @@ textRect.left = 0;` reproduces the reference store order and closes
 `RansackParseFormat` at **100.00%** (`?RansackParseFormat@@YIHPBD0HPAX@Z`
 confirms `int __fastcall (const char *, const char *, int, void *)`; no
 reference RANSACK string names its parameters/locals).
+
+## RansackCreateTextBox closure (2026-12-26)
+
+The single remaining `lea` SIB base/index residue recorded above closes to
+**100.00%**. VC6 c2's expression-tree emission sorts commutative operands by
+packed expression cost (`compare_operand_cost_desc` / `pack_expression_cost`
+in `compute_tree_cost_and_sort.c` and `refresh_node_cost_shallow.c`, consumed
+by `emit_tree_as_tuples.c`); `pass_select_address_modes` /
+`fold_address_expression.c` then assign the LEA base/index from that operand
+order. Using the stored field `layout->yPos` in the `top` expression changes
+the operand cost class from the register-forwarded local, and swapping the
+two independent layout stores
+
+```c
+layout->yPos = yPos;
+layout->xPos2 = xPos;
+```
+
+restores the reference store schedule (`xPos2` before `yPos` in emission).
+The compiled function is instruction-for-instruction identical (200
+instructions, zero reccmp diff).
+
+Measured with `SD1_TC=rtm`: `build.ps1 -Target RANSACK` (accepted + analysis)
+and `build_debug_vc6.py --target RANSACK --skip-build` report
+`.text 0x1551a bytes on both sides`; reccmp reports
+`RansackCreateTextBox (0x100049e0) is 100.00% similar to the original`,
+Accuracy **99.71%**, Progress **99.71%**, Implemented **100.00% (196 / 196)**,
+perfect function rows **186 / 196**; datacmp **711 variables / 0 issues**;
+vtables **10/10 100%**; `verexp` empty; annotation lint `--strict` clean.
+`method_queue.py refresh` drops the row from the queue.
