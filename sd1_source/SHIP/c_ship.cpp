@@ -80,7 +80,6 @@ dword SHIP::Init(void *apiPtr)
     m_state.m_angSpeed = CVECTOR(0.0f);
     m_waveDamping = CVECTOR(0.0f);
     m_waveAngularDamping = CVECTOR(0.0f);
-    m_waveDrift = CVECTOR(0.0f);
 
     m_flags = 0x11;
     unk_40 = 20;
@@ -103,6 +102,7 @@ dword SHIP::Init(void *apiPtr)
     m_requestNavigator = 1;
     m_state.m_entityId = 0xFFFFFFFF;
     m_state.m_enemyId = 0xFFFFFFFF;
+    m_waveDrift = CVECTOR(0.0f);
     m_avoidingEnemy = 0;
     unk_47BC = 9.0e9f;
     m_entries = 0;

@@ -15,7 +15,7 @@ placeholder comments, no simplified paths).
 | run | value |
 |---|---|
 | `reccmp --nolib` | Accuracy **94.88%**, Progress **94.88%**, Implemented **100.00% (59 / 59)** |
-| exact/inspected rows | 47 function rows raw 100% + all 5 vtable rows raw 100% (52 rows total); `CreateEntity` (0x100038e0) and the split-out out-of-line `SHIP::SHIP` constructor (0x10003900) both raw 100%; exact rows include the folded Entity/SHIP_BASE stubs, controls lookup, CVECTOR::Set/LengthSq, SHIP_IDF lifecycle/load record/Open and scalar deleting destructor, VecDivide, `SHIP::Init` effective 100% (raw 99.69%), `SHIP::f2`, `SHIP::IsMode`, PLAYER::UpdateExperienceFor, PLAYER::ApplyDamage, Entity/SHIP destructors, CRT `_fopen`/`__fsopen`/`_srand` |
+| exact/inspected rows | 46 function rows raw 100% + all 5 vtable rows raw 100% (51 rows total); `CreateEntity` (0x100038e0) and the split-out out-of-line `SHIP::SHIP` constructor (0x10003900) both raw 100%; exact rows include the folded Entity/SHIP_BASE stubs, controls lookup, CVECTOR::Set/LengthSq, SHIP_IDF lifecycle/load record/Open and scalar deleting destructor, VecDivide, `SHIP::Init`, `SHIP::f2`, `SHIP::IsMode`, PLAYER::UpdateExperienceFor, PLAYER::ApplyDamage, Entity/SHIP destructors, CRT `_fopen`/`__fsopen`/`_srand` |
 | `reccmp-datacmp --all --verbose` | **174 variables, 0 issues** (all module strings, mutable globals, the three INI `g_iniHashDelimiter` arrays, BSS buffers and `flt_1001E844[16]`) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **5 tables, 100%**: `SHIP_BASE` `0x1001b0e0`, `Entity` `0x1001b10c`, `SHIP_IDF` `0x1001b21c`, `SHIP` `0x1001b338`, `SHIP_MID` `0x1001b378` |
@@ -202,8 +202,10 @@ Reverse-engineered layout:
 - **SHIP::Init**: uses the `m_api` member after the initial assignment and
   `CVECTOR(0.0f)` zeroing; the coordinator lookup uses the reference nested
   `m_api->GetEntity(m_api->FindEntityByName(...))` expression so the vtable
-  stays in `edi` across both calls. Row is effective 100% (raw 99.69%; only the
-  `m_waveDrift.z` store scheduling position differs). `VecDivide` now copies
+  stays in `edi` across both calls. The `m_waveDrift = CVECTOR(0.0f)`
+  assignment sits after the enemy-id store, which makes VC6 schedule its
+  temporary copy at the reference position and the `m_waveDrift.z` store after
+  `m_state.m_enemyId`; row is now raw/effective 100.00%. `VecDivide` now copies
   through a local `CVECTOR` as in the reference, `33.33% -> 100%`.
 - **PLAYER::TakeGoods (0x10003590)**: 100%. Uses the reference offset/index loop
   (`offset = 0; offset < 4096; offset += 32, ++index`) with a direct
