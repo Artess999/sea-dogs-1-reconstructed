@@ -26,12 +26,12 @@ Second pass (2026-12-19) focused on the low source-shape rows:
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.57%**, Progress **97.57%**, Implemented **100.00% (70 / 70)** |
+| `reccmp --nolib` | Accuracy **97.90%**, Progress **97.90%**, Implemented **100.00% (70 / 70)** |
 | exact rows | **63 / 70** functions raw 100%; **5 / 5** vtables 100.00%; 7 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **212 variables, 0 issues** (all module strings, month tables, `g_log`, `g_keyTable` MATCH) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **5 tables, 100%**: `CANNON_BASE` `0x100110c8` (11 slots), `Entity` `0x100110f4` (9), `CANNON` `0x10011514` (11), `CANNON_IDF` `0x10011624` (2), `CANNON_LIGHT` `0x1001162c` (1); no `CANNON_WORLD` vtable |
-| `.text` | ref `0xf18a`, accepted/analysis **`0xf06a`**; analysis parity **`.text 0xf06a bytes on both sides`** (`build_debug_vc6.py --target CANNON`) |
+| `.text` | ref `0xf18a`, accepted/analysis **`0xf03a`**; analysis/accepted `.text` both `0xf03a` |
 | `.rdata` / `.data` / `.reloc` | ref `0x1aef` / `0x2ad8` / `0x1132`; accepted `0x16ef` / `0x32b8` / `0x1060`; analysis `.rdata` debug-directory shift, `.data`/`.reloc` equal accepted |
 | toolchain | VS6 **SP3** (`C2` 12.00.**8447**, `C1`/`C1XX` 12.00.8472, `CL` 12.00.8168, `LINK` 6.00.8447) + RTM `VC98\LIB`, `/ML`, `/GX-`; Rich **LIB-DIFF**: ref 8 entries / ours 7, ref-only `0xc1c7b` (product 12 build 7291 x2), count diffs `0x10000` 53/51, `0xa1fe8` 74/72, `0xb20ff` 7/6, `0xc1c7b` 2/0, `0x131f62` 5/3; ours has 6 module objects `0x0b/8447` (ref 7) |
 | target row | `tools/recon/targets.json` CANNON: `libs` `[]`; cflags `["/Od", "/Og", "/Oi", "/Ot", "/Oy", "/Ob2", "/Gs", "/Gy", "/Ow"]` (unchanged from HEAD) |
@@ -225,8 +225,27 @@ Current open rows (7), `Accuracy` per row:
 1. `CANNON::Fire` **40.20** - frame/local layout and inline
    `BearingRaw`/`NormalizeAngle` spill slots; every branch, event, filter
    list and state store matches.
-2. `CANNON::isEnemy` **44.04** - nested local/boolean spill slots and
-   shared return-1/return-0 block placement (frame `0x48` vs ref `0x68`).
+2. `CANNON::isEnemy` **67.42** - recovered with file-local inline
+   `GetShipNation`/`GetShipFlagId` helpers (the 12 inlined field-load temps
+   `-0x44..-0x70`), top-level `try` locals ordered to the reference VC6
+   hash-bucket slots, and the nested guard/boolean/flagship team-flag flow;
+   the 132-instruction body matches the reference instruction multiset and
+   operands modulo two residues. (a) Frame/layout: the reference frame `0x68`
+   reserves an unaccessed 4-byte local slot at `-0x28` before the catch
+   `exceptionCode`/`throw 0` slots; with the clean nine-local source the frame
+   is `0x64`, shifting `exceptionCode` and all twelve helper temps by 4 bytes.
+   Reserving that slot requires an unused dummy local (forbidden, same class as
+   `Execute`/`LoadCannon`/`CalculateAllSkills`). `ourNationValue` (VC6 bucket
+   10) occupies `-0x28`, preserving the reference offsets of
+   `ownShipFriend` (`-0x2c`), `opponentFriend` (`-0x30`) and
+   `targetNationForFlag` (`-0x34`); only its store differs (`-0x28` vs ref
+   `-0x38`). (b) Block layout: the reference keeps the shared return-1
+   epilogue early after the friend test and the shared return-0 epilogue
+   before the flagship `else` block, while the clean source lays out the same
+   CFG/instruction multiset with the return-1 epilogue after the final ship
+   check and the flagship `else` before return-0; source-shape probes
+   (condition polarity/De Morgan, branch swapping, else-if/nesting, explicit
+   returns, assignment guards) leave this order unchanged.
 3. `CANNON::ProcessMessage(unsigned char *)` **98.84** - frame `0x22310`,
    cursor/local slots, switch arms, eight inline epilogues, local IDF
    destructor/events and catch funclets match the reference. The switch now

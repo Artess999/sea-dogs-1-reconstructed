@@ -7,6 +7,16 @@
 #include "CANNON.h"
 #include "CANNON_data.h"
 
+static inline int GetShipNation(CANNON_SHIP *ship)
+{
+    return ship->m_nation;
+}
+
+static inline int GetShipFlagId(CANNON_SHIP *ship)
+{
+    return ship->m_entityId;
+}
+
 static inline float NormalizeAngleF(float angle)
 {
     int fullCycles;
@@ -465,45 +475,55 @@ int CANNON::isEnemy(long id)
 {
     try
     {
+        int ourNationValue;
+        int targetNationForFlag;
+        int opponentFriend;
+        int ownShipFriend;
+        BOOL targetIsOne;
+        BOOL eitherIs1;
+        BOOL shipIs1;
+        CANNON_ENTITY *cannonObject;
+        CANNON_SHIP *otherShip;
         if (id >= 0 && m_ship)
         {
-            CANNON_ENTITY *cannonEntity = (CANNON_ENTITY *)m_api->GetEntity((dword)id);
-            if (cannonEntity)
+            cannonObject = (CANNON_ENTITY *)m_api->GetEntity((dword)id);
+            if (cannonObject)
             {
-                CANNON_SHIP *target = cannonEntity->m_ship;
-                if (target && target->m_shipClass != 7 && m_ship->m_shipClass != 7)
+                otherShip = cannonObject->m_ship;
+                if (otherShip && otherShip->m_shipClass != 7 && m_ship->m_shipClass != 7)
                 {
-                    int targetNation = target->m_nation;
-                    BOOL targetIs1 = (targetNation == 1);
-                    int shipNation = m_ship->m_nation;
-                    BOOL shipIs1 = (shipNation == 1);
-                    BOOL eitherIs1 = (targetNation == 1 || shipNation == 1);
-                    if (targetIs1 && shipIs1)
+                    targetIsOne = (GetShipNation(otherShip) == 1);
+                    shipIs1 = (GetShipNation(m_ship) == 1);
+                    eitherIs1 = (GetShipNation(otherShip) == 1 || GetShipNation(m_ship) == 1);
+                    if (targetIsOne && shipIs1)
                     {
-                        int shipFlagId = m_ship->m_entityId;
-                        int shipFriend = isFriend(shipFlagId);
-                        int targetFlagId = target->m_entityId;
-                        int targetFriend = isFriend(targetFlagId);
-                        if (shipFriend != targetFriend)
+                        ownShipFriend = isFriend(GetShipFlagId(m_ship));
+                        opponentFriend = isFriend(GetShipFlagId(otherShip));
+                        if (ownShipFriend != opponentFriend)
                             return 1;
                     }
-                    int targetNationData = target->m_nation;
-                    int shipNationCopy = m_ship->m_nation;
-                    if (targetNationData != shipNationCopy && (target->m_flags & 2))
+                    if (GetShipNation(otherShip) != GetShipNation(m_ship) && (otherShip->m_flags & 2))
                     {
                         if (eitherIs1)
                             return 1;
                         if (!m_teamFlags)
                             return 1;
-                        CANNON_SHIP *flagship = m_flagship;
-                        if (!flagship)
+                        if (!m_flagship)
                             return 1;
-                        int flagshipNation = flagship->m_nation;
-                        if (shipNationCopy == flagshipNation || flagship == m_ship)
-                            return m_teamFlags[targetNationData] == 2;
-                        if (targetNationData != flagshipNation)
-                            return 1;
-                        return m_teamFlags[shipNationCopy] == 2;
+                        if (GetShipNation(m_ship) != GetShipNation(m_flagship) && m_flagship != m_ship)
+                        {
+                            if (GetShipNation(otherShip) != GetShipNation(m_flagship))
+                                return 1;
+                            ourNationValue = GetShipNation(m_ship);
+                            if (m_teamFlags[ourNationValue] == 2)
+                                return 1;
+                        }
+                        else
+                        {
+                            targetNationForFlag = GetShipNation(otherShip);
+                            if (m_teamFlags[targetNationForFlag] == 2)
+                                return 1;
+                        }
                     }
                 }
             }
