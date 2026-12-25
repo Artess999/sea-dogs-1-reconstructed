@@ -120,6 +120,8 @@ dword ISLAND::ProcessMessage(dword, dword, dword)
 
 dword ISLAND::ProcessMessage(LPBYTE pData)
 {
+    MESSAGE_HEAD head;
+    ISLAND_MESSAGE_CURSOR cursor;
     int msgType;
     int intValue;
     int extraValueA;
@@ -128,13 +130,13 @@ dword ISLAND::ProcessMessage(LPBYTE pData)
     dword payloadB[3];
     dword payloadBlock[3];
     int msgCommand;
-    float floatValue;
+    ISLAND_MESSAGE_FLOAT floatValue;
 
     if (!pData)
         return 0;
 
-    MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
-    payloadBlock[0] = (dword)head.id;
+    head = ((MESSAGE_CURSOR *)pData)->head;
+    cursor.words = &((MESSAGE_CURSOR *)pData)->payload.word.word0;
     msgType = (int)head.type;
     msgCommand = (int)head.command;
 
@@ -142,13 +144,13 @@ dword ISLAND::ProcessMessage(LPBYTE pData)
     {
         case 25:
         {
-            ISLAND_MESSAGE_19 *msg = (ISLAND_MESSAGE_19 *)pData;
-            payloadA[0] = msg->m_blockA0;
-            payloadA[1] = msg->m_blockA1;
-            payloadA[2] = msg->m_blockA2;
-            payloadB[0] = msg->m_blockB0;
-            payloadB[2] = msg->m_blockB2;
-            payloadB[1] = msg->m_blockB1;
+            payloadA[0] = *++cursor.words;
+            payloadA[1] = *++cursor.words;
+            payloadA[2] = *++cursor.words;
+            cursor.words += 4;
+            payloadB[0] = *cursor.words++;
+            payloadB[1] = cursor.words[0];
+            payloadB[2] = cursor.words[1];
             dword eventHandle = (dword)m_api->Send_Event_For_Reply(14, 0, 0, g_strFormatSs, 12, payloadA, 12, payloadB);
             m_api->CreateEntityDefault(g_strExplosion, 40, eventHandle);
             m_soundService->PlaySoundByName(g_strIslandHit, (dword)payloadA, 0);
@@ -156,43 +158,35 @@ dword ISLAND::ProcessMessage(LPBYTE pData)
         }
         case 14:
         {
-            MESSAGE_EDIT *msg = (MESSAGE_EDIT *)pData;
             memset(m_modelsID, 0, 0x104);
-            memcpy(m_modelsID, msg->text, msg->length);
-            m_notifyDataA = 0;
-            m_notifyDataB = 0;
-            m_notifyDataC = 0;
+            dword length = *cursor.words++;
+            memcpy(m_modelsID, (char *)cursor.words, length);
+            memset(&m_notifyDataA, 0, 12);
             m_islandId = msgCommand;
-            LoadContext(msg->text);
+            LoadContext((char *)cursor.words);
 
-            int loadOk = LoadModels();
-            int notifyOnLoad = m_notifyOnLoad;
-            if (!loadOk)
+            if (LoadModels())
             {
-                if (notifyOnLoad)
-                    m_api->Send_Message(514, (dword)m_islandId, m_id, g_strFormatS_2, 12, &m_notifyDataA);
-                return 0xFFFFFFFF;
+                if (m_notifyOnLoad)
+                    m_api->Send_Message(514, (dword)m_islandId, m_id, g_strFormatS, 12, &m_notifyDataA);
+                return (dword)m_models[0].id;
             }
-            if (notifyOnLoad)
-                m_api->Send_Message(514, (dword)m_islandId, m_id, g_strFormatS, 12, &m_notifyDataA);
-            return (dword)m_models[0].id;
+            if (m_notifyOnLoad)
+                m_api->Send_Message(514, (dword)m_islandId, m_id, g_strFormatS_2, 12, &m_notifyDataA);
+            return 0xFFFFFFFF;
         }
         case 512:
         {
-            ISLAND_MESSAGE_200 *msg = (ISLAND_MESSAGE_200 *)pData;
-            int shortValue = (int)msg->m_intValue;
-            floatValue = msg->m_floatValue;
-            dword *blockPtr = &msg->m_block[0];
-            dword *valuePtr = &msg->m_valueA;
+            floatValue.bits = *cursor.words++;
+            intValue = (int)*cursor.words++;
+            dword *blockPtr = cursor.words;
+            cursor.words += 3;
             payloadBlock[0] = blockPtr[0];
             payloadBlock[1] = blockPtr[1];
-            extraValueB = (int)valuePtr[1];
-            extraValueA = (int)valuePtr[0];
-            int mainModelId = m_mainModelId;
-            intValue = shortValue;
-            int islandId = (int)m_id;
+            extraValueA = (int)cursor.words[0];
+            extraValueB = (int)cursor.words[1];
             payloadBlock[2] = blockPtr[2];
-            m_api->Send_Message(512, (dword)mainModelId, (dword)islandId, g_strFormatFsll, floatValue, intValue,
+            m_api->Send_Message(512, (dword)m_mainModelId, m_id, g_strFormatFsll, floatValue.value, intValue,
                                 payloadBlock, extraValueA, extraValueB);
             return 0xFFFFFFFF;
         }

@@ -1,6 +1,6 @@
 # ISLAND - first round record
 
-Status: **IN PROGRESS** (2026-12-23). First pass done: **40/40** catalogued
+Status: **IN PROGRESS** (2026-12-25). First pass done: **40/40** catalogued
 module bodies implemented and matched (`Implemented == function_count`);
 `datacmp` **49 variables / 0 issues**; `verexp` empty; all **6 vtables 100%**;
 PE structural audit clean in the module range. Thirty-four rows are exact;
@@ -12,12 +12,12 @@ reference call, branch, field offset, event and handler present.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **95.25%**, Progress **95.25%**, Implemented **100.00% (40 / 40)** |
+| `reccmp --nolib` | Accuracy **96.18%**, Progress **96.18%**, Implemented **100.00% (40 / 40)** |
 | exact rows | **34 / 40** function rows at 1.0 + **6 / 6** vtables at 100.00%; 6 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **49 variables, 0 issues** (all module globals/strings MATCH, including the dead shared parser format constants and `g_default`; the `.def` literal at `0x1000a140` is a STRING marker, not a GLOBAL) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **6 tables, 100%**: `ISLAND_BASE` `0x100090c0`, `Entity` `0x100090ec`, `ISLAND` `0x10009110`, `ISLAND_IDF` `0x1000916c`, `ISLAND_FORT_TIME` `0x10009174`, `ISLAND_FORT_DATA` `0x10009178` |
-| `.text` | ref **`0x75ec`**, accepted/analysis **`0x75da`** (-0x12 bytes; analysis parity equal) |
+| `.text` | ref **`0x75ec`**, accepted/analysis **`0x75ea`** (-2 bytes; analysis parity equal) |
 | `.rdata` | ref **`0xa7f`**, accepted **`0xa7f`** equal size (constants/vtable block at `0x100090c0..0x1000919b`; exact tables 100), analysis **`0xa8f`** (debug-directory shift) |
 | `.data` | ref virtual **`0x2418`**, accepted/analysis **`0x2338`**; module initialized block `0x1000a030..0x1000a20b` is byte-identical to the reference, including forward string order and dead format data; remaining size difference is CRT/library closure |
 | `.reloc` | ref **`0x90a`**, ours **`0x776`** |
@@ -70,7 +70,7 @@ and **6 VTABLE** markers.
 | 0x10001670 | `ISLAND` scalar deleting dtor (free models, fort data, path) | `??_EISLAND@@UAEPAXI@Z` | 100 |
 | 0x100016e0 | `ISLAND::Realize` (clip flag update from fort indices) | `?Realize@ISLAND@@UAEKK@Z` | 100 |
 | 0x10001740 | `ISLAND::f5` stub | `?f5@ISLAND@@UAEKKKK@Z` | 100 |
-| 0x10001750 | `ISLAND::ProcessMessage` (25/14/512/513/0x2000) | `?ProcessMessage@ISLAND@@UAEKPAUMESSAGE@@@Z` | 58.45 |
+| 0x10001750 | `ISLAND::ProcessMessage` (25/14/512/513/0x2000, cursor walk) | `?ProcessMessage@ISLAND@@UAEKPAE@Z` | 95.56 |
 | 0x100019e0 | `ISLAND::LoadModels` (.def load, model/ship entities, forts, flags) | `?LoadModels@ISLAND@@QAEHXZ` | 98.62 |
 | 0x10002270 | `ISLAND::LoadContext` (event 3023, state compare, script list) | `?LoadContext@ISLAND@@QAEXPAD@Z` | 51.83 |
 | 0x10002500 | `ISLAND::FortYouCanEnter` (message, white flags, state sync) | `?FortYouCanEnter@ISLAND@@QAEXXZ` | 100 |
@@ -161,12 +161,20 @@ and **6 VTABLE** markers.
    branch epilogue layout and the `new ISLAND_PATH` allocation block;
    every call (`v50/v59`, `timeGetTime/srand`, event 3013, `v31`, path
    creation) and every field store matches.
-4. **`ISLAND::ProcessMessage` 58.45**: the prologue/frame (`0x28`) and switch
-   header match; typed payload fields vs the reference payload-pointer
-   cursor (`mov eax,[edx+..]; add edx,..`) produce different local
-   stack-slot assignment and load scheduling; all five switch arms, all
+4. **`ISLAND::ProcessMessage` 95.56**: restored to the reference
+   `ISLAND_MESSAGE_CURSOR` payload-word walk (`*++cursor.words`,
+   `*cursor.words++`, `cursor.words += N`) and the `ISLAND_MESSAGE_FLOAT`
+   raw-bit view for the type-512 float word. Case 25, case 14 (including the
+   `memset(&m_notifyDataA, 0, 12)` intrinsic and `if (LoadModels())` branch
+   order) and the type-513/0x2000 paths now match; all five switch arms,
    events (`512`, `514`, `ss`, `explosion`, `islandhit`), field offsets and
-   return values are present.
+   return values are exact. The remaining raw difference is the scheduler
+   ordering in case 512: the reference stores `payloadBlock[0]` and
+   `payloadBlock[1]` before loading `extraValueA`/`extraValueB`, then loads
+   `payloadBlock[2]` and uses `edi` for the `Send_Message` vtable; our build
+   hoists the two extra-value loads above the block stores and reuses `esi`
+   for the vtable. Every load/store, call argument and field offset is
+   present with the same values.
 5. **`ISLAND::LoadModels` 98.62**: every type case, parent/depth loop,
    entity creation, event (`14`, `514`, `13` `bw/b/bf`, `76, 4.5`), field
    copy, three-dword `memset`, `.def` literal append and final link loop
@@ -216,7 +224,7 @@ ISLAND row adds `winmm.lib` and the SP3 release-equivalent cflags above.
 The reference's discarded closure member(s) `__allmul` (`llmul.obj`), `__allshl` (`llshl.obj`) were missing from our
 `.text`. `tools/recon/targets.json` now passes the corresponding
 `/INCLUDE:` linker flag(s), so LINK pulls the exact `LIBC.LIB` members without
-changing module code. `.text` is now `0x75fa` accepted/analysis vs ref
+changing module code. `.text` is now `0x75ea` accepted/analysis vs ref
 `0x75ec`; the missing-member scan reports no reference code member absent from
 ours; imports are unchanged.
 

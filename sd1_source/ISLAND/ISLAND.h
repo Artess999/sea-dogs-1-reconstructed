@@ -280,30 +280,19 @@ struct ISLAND_SCRIPT_LIST
     ISLAND_SCRIPT_RECORD records[1];  // +0x04
 };
 
-// Typed message views for the three payload shapes ProcessMessage handles.
-struct ISLAND_MESSAGE_200
+// Cursor over the message payload words starting at message->reserved
+// (message +0x10). Message 512 carries a raw float word followed by the
+// remaining dwords; the union keeps the float-bit view explicit.
+union ISLAND_MESSAGE_CURSOR
 {
-    MESSAGE_HEAD head;  // +0x00
-    float m_floatValue;  // +0x10
-    dword m_intValue;    // +0x14
-    dword m_block[3];    // +0x18 .. +0x23
-    dword m_valueA;      // +0x24
-    dword m_valueB;      // +0x28
+    dword *words;
+    float *floats;
 };
 
-struct ISLAND_MESSAGE_19
+union ISLAND_MESSAGE_FLOAT
 {
-    MESSAGE_HEAD head;  // +0x00
-    dword unk_10;       // +0x10
-    dword m_blockA0;    // +0x14
-    dword m_blockA1;    // +0x18
-    dword m_blockA2;    // +0x1C
-    dword unk_20;       // +0x20
-    dword unk_24;       // +0x24
-    dword unk_28;       // +0x28
-    dword m_blockB0;    // +0x2C
-    dword m_blockB1;    // +0x30
-    dword m_blockB2;    // +0x34
+    dword bits;
+    float value;
 };
 
 // The island entity. 0x3A0 bytes.
