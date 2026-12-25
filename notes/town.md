@@ -2349,3 +2349,19 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
 - Naming recheck: decorated symbol `?Realize@TOWN@@UAEJKJ@Z` confirms
   `long __thiscall TOWN::Realize(unsigned long, long)`; semantic parameter
   names are retained.
+
+## `TWN_ParseFormat` exact match (2026-12-26)
+
+- REA IDA disassembly `0x10008c20` confirms the reconstruction is functionally
+  identical; the single 99.69% residue was the `textRect` zero-store order.
+  The reference emits `mov [esp+0x4C],edi` (`textRect.top = 0`) before
+  `mov [esp+0x48],edi` (`textRect.left = 0`), so swapping the two assignments
+  removes the only diff instruction.
+- `TWN_ParseFormat` is now **100.00%** (raw 100.00%) and drops out of the
+  taken method queue; re-measured TOWN Accuracy/Progress **99.75% / 99.75%**,
+  Implemented **210 / 210**, `.text` parity `0x1855a bytes on both sides`,
+  `datacmp` 862 variables / 0 issues, 10/10 vtables 100%, `verexp` empty.
+- Naming recheck: decorated symbol `?TWN_ParseFormat@@YIHPBD0HPAX@Z` confirms
+  `int __fastcall TWN_ParseFormat(const char *, const char *, int, void *)`;
+  no reference TOWN DLL string mentions `TWN_ParseFormat` or its parameter
+  names, so the canonical symbol and semantic names are retained.
