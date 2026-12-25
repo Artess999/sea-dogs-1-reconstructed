@@ -45,77 +45,55 @@ float VideoCamera::Collide(dword handle, float **outVerts, dword **outIdx, float
     VIDEO_MESH_INFO *meshInfo =
         (VIDEO_MESH_INFO *)m_renderService->GetTrack((dword)&vertices, (dword)&indices, handle, 0);
     int triangleCount = meshInfo->triangleCount;
+    int triangleIndex = 0;
     if (triangleCount <= 0)
         return 999.99902f;
 
-    int triangleBase = 0;
-    for (int triangleIndex = 0; triangleIndex < triangleCount; ++triangleIndex)
+    while (triangleIndex < triangleCount)
     {
-        unsigned short *triangleIndices = indices + triangleBase;
-        int edgeIndex = 0;
-        for (;;)
+        int edgeIndex;
+        for (edgeIndex = 0; edgeIndex < 3; ++edgeIndex)
         {
-            unsigned short *edgeIndexPtr = indices + triangleBase + edgeIndex;
-            int vertexIndex = *edgeIndexPtr;
-            float *vertexA = vertices + vertexIndex * 10;
+            float *vertexA = vertices + indices[triangleIndex * 3 + edgeIndex] * 10;
             float *vertexB;
             if (edgeIndex == 2)
-                vertexB = vertices + triangleIndices[0] * 10;
+                vertexB = vertices + indices[triangleIndex * 3] * 10;
             else
-                vertexB = vertices + triangleIndices[edgeIndex + 1] * 10;
-            int prevVertexIndex;
+                vertexB = vertices + indices[triangleIndex * 3 + edgeIndex + 1] * 10;
+            float *vertexC;
             if (edgeIndex == 0)
-                prevVertexIndex = triangleIndices[2];
+                vertexC = vertices + indices[triangleIndex * 3 + 2] * 10;
             else
-                prevVertexIndex = *(edgeIndexPtr - 1);
-            float *vertexC = vertices + prevVertexIndex * 10;
+                vertexC = vertices + indices[triangleIndex * 3 + edgeIndex - 1] * 10;
 
-            float pointRelX = point[0] - vertexA[0];
-            float pointRelZ = point[2] - vertexA[2];
-            float edgeBX = vertexB[0] - vertexA[0];
-            float edgeBZ = vertexB[2] - vertexA[2];
-            float edgeCX = vertexC[0] - vertexA[0];
-            float edgeCZ = vertexC[2] - vertexA[2];
-
-            if ((edgeBZ * edgeCX - edgeCZ * edgeBX) * (pointRelX * edgeBZ - pointRelZ * edgeBX) >= 0.0)
-            {
-                ++edgeIndex;
-                if (edgeIndex < 3)
-                    continue;
-            }
-            if (edgeIndex == 3)
-            {
-                unsigned short *triIndices = indices + triangleBase;
-                float *triA = vertices + triIndices[0] * 10;
-                float *triB = vertices + triIndices[1] * 10;
-                float *triC = vertices + triIndices[2] * 10;
-
-                float abX = triB[0] - triA[0];
-                float abY = triB[1] - triA[1];
-                float abZ = triB[2] - triA[2];
-                float acX = triC[0] - triA[0];
-                float acY = triC[1] - triA[1];
-                float acZ = triC[2] - triA[2];
-                float crossX = acZ * abY - acY * abZ;
-                float crossY = abZ * acX - acZ * abX;
-                float crossZ = abX * acY - abY * acX;
-                float crossLength = (float)sqrt(crossZ * crossZ + crossY * crossY + crossX * crossX);
-                float normalX = crossX / crossLength;
-                float normalY = crossY / crossLength;
-                float normalZ = crossZ / crossLength;
-                float planeOffset = triA[2] * normalZ + triA[1] * normalY + normalX * triA[0];
-                *outVerts = vertices;
-                *outIdx = (dword *)triIndices;
-                float pointDotX = normalX * point[0];
-                float pointDotZ = normalZ * point[2];
-                float planeDistance = pointDotX - normalY + pointDotZ - planeOffset;
-                return (planeDistance + planeDistance)
-                           / (planeDistance - (normalY + pointDotZ + pointDotX - planeOffset))
-                       - 1.0f;
-            }
-            break;
+            CVECTOR pointRel(point[0] - vertexA[0], 0.0f, point[2] - vertexA[2]);
+            CVECTOR edgeB(vertexB[0] - vertexA[0], 0.0f, vertexB[2] - vertexA[2]);
+            CVECTOR edgeC(vertexC[0] - vertexA[0], 0.0f, vertexC[2] - vertexA[2]);
+            CVECTOR pointCross = edgeB ^ pointRel;
+            CVECTOR edgeCross = edgeB ^ edgeC;
+            if (pointCross.y * edgeCross.y < 0.0)
+                break;
         }
-        triangleBase += 3;
+        if (edgeIndex == 3)
+        {
+            float *triA = vertices + indices[triangleIndex * 3] * 10;
+            float *triVertex = vertices + indices[triangleIndex * 3 + 1] * 10;
+            CVECTOR ab(triVertex[0] - triA[0], triVertex[1] - triA[1], triVertex[2] - triA[2]);
+            triVertex = vertices + indices[triangleIndex * 3 + 2] * 10;
+            CVECTOR ac(triVertex[0] - triA[0], triVertex[1] - triA[1], triVertex[2] - triA[2]);
+            CVECTOR cross = ab ^ ac;
+            float crossLength = (float)sqrt(cross.z * cross.z + cross.y * cross.y + cross.x * cross.x);
+            CVECTOR normal(cross.x / crossLength, cross.y / crossLength, cross.z / crossLength);
+            float planeOffset = normal | CVECTOR(triA[0], triA[1], triA[2]);
+            float pointDotX = normal.x * point[0];
+            float pointDotZ = normal.z * point[2];
+            float planeDistance = pointDotX - normal.y + pointDotZ - planeOffset;
+            *outVerts = vertices;
+            *outIdx = (dword *)(indices + triangleIndex * 3);
+            return (planeDistance + planeDistance) / (planeDistance - (normal.y + pointDotZ + pointDotX - planeOffset))
+                   - 1.0f;
+        }
+        ++triangleIndex;
     }
     return 999.99902f;
 }

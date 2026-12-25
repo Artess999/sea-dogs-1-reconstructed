@@ -1,28 +1,27 @@
 # VideoCamera - camera entity, HUD overlay and AVI writer first pass
 
-Status: **IN PROGRESS** (2026-12-17, review pass on top of `da079b5`).
+Status: **IN PROGRESS** (2026-12-25, `Collide` source-shape pass).
 First pass: **32/32** reccmp rows implemented and matched; `datacmp`
 **27 variables / 0 issues**; `verexp` empty; all five vtables 100%;
 PE structural missed-method audit clean in the module range.
-**27/32** function rows are exact (including `VIDEO_AVI::Open`, restored to
-100% in this pass); five rows remain compiler/source-shape residues:
-`Execute` 32.86, `ProcessMessage(dword,dword,dword)` 81.88,
-`ProcessMessage(LPBYTE)` 69.97, `Collide` 34.62 and `Frame` 31.15. Every
+**27/32** function rows are exact; five rows remain compiler/source-shape
+residues: `Execute` 32.86, `ProcessMessage(dword,dword,dword)` 81.88,
+`ProcessMessage(LPBYTE)` 69.97, `Collide` 97.35 and `Frame` 31.15. Every
 reference call site, virtual slot, switch arm, field offset, global read,
 event format, constant and loop is present; the call
 multisets and float/double constant multisets match the reference exactly for
 all five open rows.
 
-## Numbers (after review pass)
+## Numbers (after Collide pass)
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **92.20%**, Progress **92.20%**, Implemented **100.00% (32 / 32)** |
-| exact rows | 27/32 function rows at 1.0 + 5 vtables at 100%; open rows: `Execute` 32.86, `ProcessMessage(dword,dword,dword)` 81.88, `ProcessMessage(LPBYTE)` 69.97, `Collide` 34.62, `Frame` 31.15 |
+| `reccmp --nolib` | Accuracy **94.16%**, Progress **94.16%**, Implemented **100.00% (32 / 32)** |
+| exact rows | 27/32 function rows at 1.0 + 5 vtables at 100%; open rows: `Execute` 32.86, `ProcessMessage(dword,dword,dword)` 81.88, `ProcessMessage(LPBYTE)` 69.97, `Collide` 97.35, `Frame` 31.15 |
 | `datacmp --all --verbose` | **27 variables, 0 issues**, all MATCH: 25 module strings + `_errno` + `__doserrno`; module `.data` block `0x1000b030..0x1000b0f4` (196 bytes) and `_errno`/`__doserrno` (`0x1000bdfc`/`0x1000be00`) byte-identical |
 | `verexp` | empty (exit 0) |
 | `vtable` | **5 tables, 100%**: `VIDEO_BASE` `0x1000a110`, `Entity` `0x1000a13c`, `VideoCamera` `0x1000a160`, `VIDEO_HUD` `0x1000a1fc`, `VIDEO_AVI` `0x1000a208` |
-| `.text` | ref `0x8dd2`, accepted/analysis `0x8ce6`; analysis parity `.text 0x8ce6 bytes on both sides` (`build_debug_vc6.py --target VideoCamera`) |
+| `.text` | ref `0x8dd2`, accepted/analysis `0x8d16`; analysis parity `.text 0x8d16 bytes on both sides` (`build_debug_vc6.py --target VideoCamera`) |
 | `.rdata` | ref `0xd74`, accepted `0xd74`, analysis `0xd94` (debug-directory shift) |
 | `.data` | ref `0x2360`, accepted/analysis `0x2340`; remaining difference is CRT closure |
 | `.reloc` | ref `0x886`, accepted/analysis `0x876` |
@@ -106,14 +105,18 @@ all five open rows.
   not remove it, and `/Os` or `g off` changed frame/codegen more. Kept the
   clean local buffer; remaining differences are frame-relative stack
   operands and switch-handler block layout.
-- **`VideoCamera::Collide`**: examined `CVECTOR` edge/normal locals,
-  function-scope shared float locals, local float arrays and explicit
-  product temporaries. A `CVECTOR edgeA/edgeB` version matched the
-  reference float-slot frame layout (`edgeA` at `-0xc`, `edgeB` at `-0x18`,
-  frame `0x28` vs ref `0x2c`), but VC6 `/Og` scalar-replaced the fields into
-  x87 registers, whereas the reference spills four edge diffs and triangle
-  normals to its `0x2c` ESP frame. Kept the named-local version (34.62) with
-  all calls/constants exact.
+- **`VideoCamera::Collide` 34.62 -> 97.35.** Rebuilt around the reference
+  source shape: direct `indices[triangleIndex * 3 + ...]` expressions (no
+  `triangleBase`/`triangleIndexPtr` locals), `CVECTOR` temporaries for
+  `pointRel`/`edgeB`/`edgeC`/`ab`/`ac`/`normal`, `operator^` cross products
+  with the reference `pointCross.y * edgeCross.y < 0.0` early break, and
+  reuse of one `triVertex` pointer for the second and third triangle corners
+  (as in `CAMERA_FOLLOW::trace`); `operator|` computes `planeOffset`.
+  Frame, stack slots, registers and the full normal/intersection math now
+  match except 6 of 226 instructions: the reference evaluates the
+  `planeOffset` dot product in z,y,x order (retaining `triA[0]` for a final
+  `fstp st(0)`), while VC6 emits the same `operator|` as y,z,x. All calls,
+  fields, constants and loop/edge control flow are exact.
 
 ## Attempts / compiler probes checked (not committed)
 
