@@ -1806,3 +1806,36 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   confirms `int __thiscall TWN_GAME_SHIP::UpdateExperience(int)`; the
   reference TOWN DLL contains no `UpdateExperience`, `TWN_GAME_SHIP` or
   `amount` string, so the semantic parameter name is retained.
+
+## `TWN_TRADE::Input` exact match (2026-12-25)
+
+- Functional identity checked against REA IDA `0x1000c9b0` (648 bytes): the
+  reference handles `WM_KEYDOWN` (inner `wParam` switch for `A`, `S`, `B`,
+  `VK_ESCAPE`, `VK_RETURN`, `VK_LEFT`, `VK_RIGHT`, `VK_UP`, `VK_DOWN`),
+  `WM_MOUSEWHEEL` (signed wheel scaling, mode `-1` scroll loop or
+  `ChangeQuantity(10 * wheel)`), then forwards the event through
+  `m_ui2d->ProcessEvent` and returns 1.
+- Source-shape fixes that closed the row:
+  - The outer dispatch is the reference `switch (event)` with keys
+    `WM_KEYDOWN`/`WM_MOUSEWHEEL`; the key switch cases use the reference
+    `A`, `S`, `B`, `VK_ESCAPE`, `VK_RETURN`, `VK_LEFT`, `VK_RIGHT`, `VK_UP`,
+    `VK_DOWN` source order, reproducing the reference block layout, register
+    roles and shared `m_tradeMode == 0` test.
+  - Button triggers are written directly as
+    `widget->m_result = 1; widget->Update();` (the old
+    `TriggerTradeButton` helper caused VC6 to load the vtable before the
+    result store); the now-unused helper was removed from
+    `trade_internal.h`.
+  - The wheel conversion uses an unsigned `wParam >> 16` before the signed
+    16-bit cast, matching the reference `shr`/`movsx`, and the scroll loop
+    uses the shared `abs(wheel)` guard with a countdown `do/while` and
+    `direction = (wheel > 0) ? 38 : 40`.
+- `TWN_TRADE::Input` is now **100.00%** and drops out of the method queue;
+  re-measured TOWN Accuracy/Progress **95.19% / 95.19%**, Implemented
+  **210 / 210**, perfect function rows **181 / 210**, `.text` parity
+  `0x1861a bytes on both sides`, `datacmp` 861 variables / 0 issues, 10/10
+  vtables 100%, `verexp` empty, `annotations_lint --strict` clean.
+- Naming recheck: decorated symbol `?Input@TWN_TRADE@@UAEHHHH@Z` confirms
+  `int __thiscall TWN_TRADE::Input(int, int, int)`; no reference TOWN DLL
+  string mentions `Input`, `event`, `wParam` or `lParam`, so the semantic
+  parameter names are retained.

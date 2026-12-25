@@ -765,91 +765,120 @@ int TWN_TRADE::Input(int event, int wParam, int lParam)
     POINT pt;
     TWN_GetCursor(&pt);
 
-    if (event == WM_KEYDOWN)
+    switch (event)
     {
-        switch (wParam)
-        {
-            case VK_RETURN:
-                if (m_tradeMode == 1)
-                    TriggerTradeButton(m_slotSell.widget);
-                if (m_tradeMode == 0)
-                    TriggerTradeButton(m_slotBuy.widget);
-                break;
-            case VK_ESCAPE:
-                if (m_tradeMode == -1)
-                    TWN_SwitchScreen(15);
-                if (m_tradeMode == 1)
-                    TriggerTradeButton(m_slotBCancel.widget);
-                if (m_tradeMode == 0)
-                    TriggerTradeButton(m_slotSCancel.widget);
-                break;
-            case VK_LEFT:
-                if (m_tradeMode != -1)
-                    ChangeQuantity(-1);
-                break;
-            case VK_UP:
+        case WM_KEYDOWN:
+            switch (wParam)
             {
-                if (m_tradeMode != -1)
+                case 'A':
+                    if (m_tradeMode != -1)
+                    {
+                        m_slotAll.widget->m_result = 1;
+                        m_slotAll.widget->Update();
+                    }
                     break;
-                if (m_selectedRow <= m_scrollEdit->m_scrollMin)
+                case 'S':
+                    if (m_tradeMode == -1 || m_tradeMode == 1)
+                    {
+                        m_slotSell.widget->m_result = 1;
+                        m_slotSell.widget->Update();
+                    }
                     break;
-                int scrollPos = m_scrollEdit->m_scrollPos;
-                --m_selectedRow;
-                if (m_selectedRow < scrollPos)
-                    m_scrollEdit->SetScrollPos(scrollPos - 1);
-                SelectGoodsRow(m_selectedRow);
-                break;
+                case 'B':
+                    if (m_tradeMode == -1 || m_tradeMode == 0)
+                    {
+                        m_slotBuy.widget->m_result = 1;
+                        m_slotBuy.widget->Update();
+                    }
+                    break;
+                case VK_ESCAPE:
+                    if (m_tradeMode == -1)
+                        TWN_SwitchScreen(15);
+                    if (m_tradeMode == 1)
+                    {
+                        m_slotBCancel.widget->m_result = 1;
+                        m_slotBCancel.widget->Update();
+                    }
+                    if (m_tradeMode == 0)
+                    {
+                        m_slotSCancel.widget->m_result = 1;
+                        m_slotSCancel.widget->Update();
+                    }
+                    break;
+                case VK_RETURN:
+                    if (m_tradeMode == 1)
+                    {
+                        m_slotSell.widget->m_result = 1;
+                        m_slotSell.widget->Update();
+                    }
+                    if (m_tradeMode == 0)
+                    {
+                        m_slotBuy.widget->m_result = 1;
+                        m_slotBuy.widget->Update();
+                    }
+                    break;
+                case VK_LEFT:
+                    if (m_tradeMode != -1)
+                        ChangeQuantity(-1);
+                    break;
+                case VK_RIGHT:
+                    if (m_tradeMode != -1)
+                        ChangeQuantity(1);
+                    break;
+                case VK_UP:
+                {
+                    if (m_tradeMode != -1)
+                        break;
+                    if (m_selectedRow <= m_scrollEdit->m_scrollMin)
+                        break;
+                    int scrollPos = m_scrollEdit->m_scrollPos;
+                    --m_selectedRow;
+                    if (m_selectedRow < scrollPos)
+                        m_scrollEdit->SetScrollPos(scrollPos - 1);
+                    SelectGoodsRow(m_selectedRow);
+                    break;
+                }
+                case VK_DOWN:
+                {
+                    if (m_tradeMode != -1)
+                        break;
+                    if (m_selectedRow >= m_goodsCount - 1)
+                        break;
+                    int scrollPos = m_scrollEdit->m_scrollPos;
+                    ++m_selectedRow;
+                    if (m_selectedRow >= scrollPos + m_scrollEdit->m_pageSize)
+                        m_scrollEdit->SetScrollPos(scrollPos + 1);
+                    SelectGoodsRow(m_selectedRow);
+                    break;
+                }
+                default:
+                    break;
             }
-            case VK_RIGHT:
-                if (m_tradeMode != -1)
-                    ChangeQuantity(1);
-                break;
-            case VK_DOWN:
-            {
-                if (m_tradeMode != -1)
-                    break;
-                if (m_selectedRow >= m_goodsCount - 1)
-                    break;
-                int scrollPos = m_scrollEdit->m_scrollPos;
-                ++m_selectedRow;
-                if (m_selectedRow >= scrollPos + m_scrollEdit->m_pageSize)
-                    m_scrollEdit->SetScrollPos(scrollPos + 1);
-                SelectGoodsRow(m_selectedRow);
-                break;
-            }
-            case 'A':
-                if (m_tradeMode != -1)
-                    TriggerTradeButton(m_slotAll.widget);
-                break;
-            case 'B':
-                if (m_tradeMode == -1 || m_tradeMode == 0)
-                    TriggerTradeButton(m_slotBuy.widget);
-                break;
-            case 'S':
-                if (m_tradeMode == -1 || m_tradeMode == 1)
-                    TriggerTradeButton(m_slotSell.widget);
-                break;
-            default:
-                break;
-        }
-    }
-    else if (event == WM_MOUSEWHEEL)
-    {
-        int wheel = static_cast<int>(static_cast<short>(wParam >> 16) * 0.0083333338f);
-        if (m_tradeMode == -1)
+            break;
+        case WM_MOUSEWHEEL:
         {
-            int steps = abs(wheel);
-            if (steps > 0)
+            int wheel = static_cast<int>(static_cast<short>(static_cast<unsigned int>(wParam) >> 16) * 0.0083333338f);
+            if (m_tradeMode == -1)
             {
-                int key = (wheel <= 0) ? 40 : 38;
-                for (int i = 0; i < steps; ++i)
-                    Input(256, key, 0);
+                if (abs(wheel) > 0)
+                {
+                    int direction = (wheel > 0) ? 38 : 40;
+                    int steps = abs(wheel);
+                    do
+                    {
+                        Input(256, direction, 0);
+                        --steps;
+                    } while (steps);
+                }
+            }
+            else
+            {
+                ChangeQuantity(10 * wheel);
             }
         }
-        else
-        {
-            ChangeQuantity(10 * wheel);
-        }
+        break;
+        default:
+            break;
     }
 
     m_ui2d->ProcessEvent(&pt, event, wParam, lParam);
