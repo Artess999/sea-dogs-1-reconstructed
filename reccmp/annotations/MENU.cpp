@@ -215,7 +215,7 @@
 // FUNCTION: MENU 0x10009ca0 SYMBOL
 // ?OptionsButtonNotify@@YIXPAVMenuButton@@PAVOptionsWindow@@@Z
 // FUNCTION: MENU 0x10009fe0 SYMBOL
-// ?OptionsCheckNotify@@YIHPAVMenuButton@@PAVOptionsWindow@@@Z
+// ?OptionsCheckNotify@@YIXPAVMenuButton@@PAVOptionsWindow@@@Z
 // FUNCTION: MENU 0x1000a250 SYMBOL
 // ?OptionsSliderNotify@@YIXPAVMenuButton@@PAVOptionsWindow@@@Z
 // FUNCTION: MENU 0x1000a550 SYMBOL

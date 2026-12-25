@@ -456,23 +456,46 @@ void __fastcall OptionsButtonNotify(MenuButton *button, OptionsWindow *window)
 }
 
 // ref 0x10009FE0
-int __fastcall OptionsCheckNotify(MenuButton *button, OptionsWindow *window)
+void __fastcall OptionsCheckNotify(MenuButton *button, OptionsWindow *window)
 {
     BOOL clicked = button->m_clickCode == 1;
     if (clicked)
-    {
-        int id = button->m_id;
-        window->m_toggle[id] = window->m_toggle[id] == 0;
-    }
+        window->m_toggle[button->m_id] = window->m_toggle[button->m_id] == 0;
     button->m_clickCode = 0;
     DrawImageClippedToSurface(window->m_screenSurface, window->m_backgroundSurface, &button->m_rect, 0, 0, 0);
-    int id = button->m_id;
-    DrawImageAt(window->m_screenSurface, window->m_slots[id].m_surfaces[window->m_toggle[id]], button->m_rect.left,
-                button->m_rect.top, 1);
+    DrawImageAt(window->m_screenSurface, window->m_slots[button->m_id].m_surfaces[window->m_toggle[button->m_id]],
+                button->m_rect.left, button->m_rect.top, 1);
     if (clicked)
     {
-        switch (id)
+        switch (button->m_id)
         {
+            case 7:
+            {
+                ENGINE_CONFIG *game = (ENGINE_CONFIG *)g_gameInfo;
+                game->languageMask = (game->languageMask & ~0x20) | (window->m_toggle[7] == 0 ? 0x20 : 0);
+                break;
+            }
+            case 5:
+            {
+                ENGINE_CONFIG *game = (ENGINE_CONFIG *)g_gameInfo;
+                game->languageMask = (game->languageMask & ~1) | (window->m_toggle[5] == 0);
+                break;
+            }
+            case 6:
+            {
+                ENGINE_CONFIG *game = (ENGINE_CONFIG *)g_gameInfo;
+                game->languageMask = (game->languageMask & ~2) | (window->m_toggle[6] == 0 ? 2 : 0);
+                break;
+            }
+            case 4:
+            {
+                g_optionTextureLow = window->m_toggle[4] == 0;
+                ENGINE_CONFIG *game = (ENGINE_CONFIG *)g_vapi->GetGameConfig();
+                g_gameInfo = game;
+                if (game)
+                    game->textureDetail = g_optionTextureLow;
+                break;
+            }
             case 0:
             {
                 g_optionSoundOff = window->m_toggle[0] != 0;
@@ -480,10 +503,10 @@ int __fastcall OptionsCheckNotify(MenuButton *button, OptionsWindow *window)
                 if (game)
                 {
                     game->changeFlags |= 1;
-                    game->musicVolume = g_optionMusicVolume;
                     game->soundVolume = g_optionSoundVolume;
-                    game->soundOff = g_optionSoundOff;
+                    game->musicVolume = g_optionMusicVolume;
                     game->musicOff = g_optionMusicOff;
+                    game->soundOff = g_optionSoundOff;
                 }
                 break;
             }
@@ -494,10 +517,10 @@ int __fastcall OptionsCheckNotify(MenuButton *button, OptionsWindow *window)
                 if (game)
                 {
                     game->changeFlags |= 2;
-                    game->musicVolume = g_optionMusicVolume;
                     game->soundVolume = g_optionSoundVolume;
-                    game->soundOff = g_optionSoundOff;
+                    game->musicVolume = g_optionMusicVolume;
                     game->musicOff = g_optionMusicOff;
+                    game->soundOff = g_optionSoundOff;
                 }
                 break;
             }
@@ -510,48 +533,9 @@ int __fastcall OptionsCheckNotify(MenuButton *button, OptionsWindow *window)
                 else
                     g_optionSettings.windowMode &= ~1;
                 break;
-            case 4:
-            {
-                g_optionTextureLow = window->m_toggle[4] == 0;
-                ENGINE_CONFIG *game = (ENGINE_CONFIG *)g_vapi->GetGameConfig();
-                g_gameInfo = game;
-                if (game)
-                    game->textureDetail = g_optionTextureLow;
-                break;
-            }
-            case 5:
-            {
-                ENGINE_CONFIG *game = (ENGINE_CONFIG *)g_gameInfo;
-                dword mask = game->languageMask & ~1;
-                if (window->m_toggle[5] == 0)
-                    mask |= 1;
-                game->languageMask = mask;
-                break;
-            }
-            case 6:
-            {
-                ENGINE_CONFIG *game = (ENGINE_CONFIG *)g_gameInfo;
-                dword mask = game->languageMask & ~2;
-                if (window->m_toggle[6] == 0)
-                    mask |= 2;
-                game->languageMask = mask;
-                break;
-            }
-            case 7:
-            {
-                ENGINE_CONFIG *game = (ENGINE_CONFIG *)g_gameInfo;
-                dword mask = game->languageMask & ~0x20;
-                if (window->m_toggle[7] == 0)
-                    mask |= 0x20;
-                game->languageMask = mask;
-                break;
-            }
-            default:
-                break;
         }
     }
     window->m_redraw = 1;
-    return 0;
 }
 
 // ref 0x1000A250

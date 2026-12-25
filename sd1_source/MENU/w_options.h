@@ -82,7 +82,7 @@ public:
 // 0x10009CA0 button notification callback.
 void __fastcall OptionsButtonNotify(MenuButton *button, OptionsWindow *window);
 // 0x10009FE0 checkbox notification callback.
-int __fastcall OptionsCheckNotify(MenuButton *button, OptionsWindow *window);
+void __fastcall OptionsCheckNotify(MenuButton *button, OptionsWindow *window);
 // 0x1000A250 slider drag notification callback.
 void __fastcall OptionsSliderNotify(MenuButton *button, OptionsWindow *window);
 // 0x1000A550 EditGamma render callback.
