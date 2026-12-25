@@ -616,121 +616,114 @@ dword SQUAD_CONTROL::ProcessMessage(dword iMsg, dword wParam, dword lParam)
 
 long SQUAD_CONTROL::Realize(dword DeltaTime, long viewport_code)
 {
-    int inactiveShipsTotal;
-    SQC_SHIP_OBJECT *player;
-    RECT shipStatusBounds;
-    int i;
-    int stateSettings[4];
-    RECT shipItemBox;
-    RECT rc;
-    int stateHistory[8];
-    BOOL isCommandAllowed;
-    int renderStateIndices[4];
-    RECT panelBox;
-    dword flags;
     int size[2];
+    dword stateFlags;
+    RECT statusPanel;
+    int renderStateIds[4];
+    BOOL canCommand;
+    RECT itemBox;
+    RECT cellRect;
+    int prevStates[8];
+    RECT shipStatusBounds;
+    int k;
+    int stateParams[4];
+    int inactiveTotal;
+    SQC_SHIP_OBJECT *playerObj;
     try
     {
         if (m_hideInterface)
             return 0;
 
-        renderStateIndices[0] = 23;
-        renderStateIndices[1] = 27;
-        renderStateIndices[2] = 18;
-        renderStateIndices[3] = 17;
-        stateSettings[0] = 8;
-        stateSettings[1] = 0;
-        stateSettings[2] = 1;
-        stateSettings[3] = 1;
-        for (i = 0; i < 4; ++i)
+        renderStateIds[0] = 23;
+        renderStateIds[1] = 27;
+        renderStateIds[2] = 18;
+        renderStateIds[3] = 17;
+        stateParams[0] = 8;
+        stateParams[1] = 0;
+        stateParams[2] = 1;
+        stateParams[3] = 1;
+        for (k = 0; k < 4; ++k)
         {
-            stateHistory[i + 4] = (int)m_renderService->GetRenderState(renderStateIndices[i], (dword)&stateHistory[i]);
-            m_renderService->SetRenderState(renderStateIndices[i], stateSettings[i]);
+            prevStates[k + 4] = (int)m_renderService->GetRenderState(renderStateIds[k], (dword)&prevStates[k]);
+            m_renderService->SetRenderState(renderStateIds[k], stateParams[k]);
         }
         m_renderService->SetRenderState(RENDER_STATE_ZFUNC, RENDER_COMPARE_ALWAYS);
         m_renderService->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
 
-        player = m_playerShip;
-        flags = player->m_stateFlags;
-        isCommandAllowed = 0;
-        if ((flags & 2) != 0 && (flags & 0x40) != 0)
-            isCommandAllowed = 1;
-        if ((flags & 4) != 0)
-            isCommandAllowed = 1;
-        if ((flags & 0x10) != 0 && (flags & 0x40) != 0)
-            isCommandAllowed = 1;
+        playerObj = m_playerShip;
+        stateFlags = playerObj->m_stateFlags;
+        canCommand = 0;
+        if ((stateFlags & 2) != 0 && (stateFlags & 0x40) != 0)
+            canCommand = 1;
+        if ((stateFlags & 4) != 0)
+            canCommand = 1;
+        if ((stateFlags & 0x10) != 0 && (stateFlags & 0x40) != 0)
+            canCommand = 1;
 
         m_api->GetScreenSize(size);
-        panelBox.left = 5;
-        panelBox.bottom = size[1] - 5;
-        panelBox.right = 69;
-        panelBox.top = size[1] - 55;
-        shipItemBox.left = 5;
-        shipItemBox.top = size[1] - 55;
-        shipItemBox.right = 69;
-        shipItemBox.bottom = size[1] - 5;
-        rc.left = 5;
-        rc.top = size[1] - 55;
-        rc.right = 69;
-        rc.bottom = size[1] - 5;
+        statusPanel.left = 5;
+        statusPanel.bottom = size[1] - 5;
+        statusPanel.right = 69;
+        statusPanel.top = statusPanel.bottom - 50;
+        itemBox = statusPanel;
+        cellRect = statusPanel;
 
         if (m_uiMode == 1)
         {
-            inactiveShipsTotal = 0;
-            for (i = 0; i < m_shipCount; ++i)
+            inactiveTotal = 0;
+            for (k = 0; k < m_shipCount; ++k)
             {
-                if (!m_entries[i].m_active)
-                    ++inactiveShipsTotal;
+                if (!m_entries[k].m_active)
+                    ++inactiveTotal;
             }
-            OffsetRect(&rc, size[0] - 66 * inactiveShipsTotal - 5, 0);
-            for (i = 0; i < m_shipCount; ++i)
+            OffsetRect(&cellRect, size[0] - 66 * inactiveTotal - 5, 0);
+            for (k = 0; k < m_shipCount; ++k)
             {
-                if (m_entries[i].m_ship == m_playerShip)
+                if (m_entries[k].m_ship == m_playerShip)
                 {
                     memset(&shipStatusBounds, 0, sizeof(shipStatusBounds));
                     shipStatusBounds.right = 64;
                     shipStatusBounds.bottom = 20;
-                    OffsetRect(&shipStatusBounds, shipItemBox.left, shipItemBox.top - 22);
-                    m_entries[i].m_data.Draw(&shipItemBox);
-                    m_entries[i].m_icon.SetRect(&shipStatusBounds);
-                    OffsetRect(&shipItemBox, 66, 0);
+                    OffsetRect(&shipStatusBounds, itemBox.left, itemBox.top - 22);
+                    m_entries[k].m_data.Draw(&itemBox);
+                    m_entries[k].m_icon.SetRect(&shipStatusBounds);
+                    OffsetRect(&itemBox, 66, 0);
                 }
             }
-            for (i = 0; i < m_shipCount; ++i)
+            for (k = 0; k < m_shipCount; ++k)
             {
-                if (!m_entries[i].m_active)
+                if (m_entries[k].m_active)
                 {
-                    if (m_viewMode == 1)
-                    {
-                        memset(&shipStatusBounds, 0, sizeof(shipStatusBounds));
-                        shipStatusBounds.right = 64;
-                        shipStatusBounds.bottom = 20;
-                        OffsetRect(&shipStatusBounds, rc.left, rc.top - 22);
-                        m_entries[i].m_data.Draw(&rc);
-                        if (m_hasSpyglass)
-                            m_entries[i].m_icon.SetRect(&shipStatusBounds);
-                        OffsetRect(&rc, 66, 0);
-                    }
-                    continue;
+                    if (m_entries[k].m_ship == m_playerShip)
+                        continue;
+                    memset(&shipStatusBounds, 0, sizeof(shipStatusBounds));
+                    shipStatusBounds.right = 64;
+                    shipStatusBounds.bottom = 20;
+                    OffsetRect(&shipStatusBounds, itemBox.left, itemBox.top - 22);
+                    m_entries[k].m_data.Draw(&itemBox);
+                    m_entries[k].m_icon.SetRect(&shipStatusBounds);
+                    OffsetRect(&itemBox, 66, 0);
                 }
-                if (m_entries[i].m_ship == m_playerShip)
-                    continue;
-                memset(&shipStatusBounds, 0, sizeof(shipStatusBounds));
-                shipStatusBounds.right = 64;
-                shipStatusBounds.bottom = 20;
-                OffsetRect(&shipStatusBounds, shipItemBox.left, shipItemBox.top - 22);
-                m_entries[i].m_data.Draw(&shipItemBox);
-                m_entries[i].m_icon.SetRect(&shipStatusBounds);
-                OffsetRect(&shipItemBox, 66, 0);
+                else if (m_viewMode == 1)
+                {
+                    memset(&shipStatusBounds, 0, sizeof(shipStatusBounds));
+                    shipStatusBounds.right = 64;
+                    shipStatusBounds.bottom = 20;
+                    OffsetRect(&shipStatusBounds, cellRect.left, cellRect.top - 22);
+                    m_entries[k].m_data.Draw(&cellRect);
+                    if (m_hasSpyglass)
+                        m_entries[k].m_icon.SetRect(&shipStatusBounds);
+                    OffsetRect(&cellRect, 66, 0);
+                }
             }
         }
         if (!m_viewMode)
         {
-            memset(&panelBox, 0, sizeof(panelBox));
-            panelBox.right = 256;
-            panelBox.bottom = 50;
-            OffsetRect(&panelBox, size[0] - 261, size[1] - 55);
-            m_shipInfo.Draw(&panelBox);
+            memset(&statusPanel, 0, sizeof(statusPanel));
+            statusPanel.right = 256;
+            statusPanel.bottom = 50;
+            OffsetRect(&statusPanel, size[0] - 261, size[1] - 55);
+            m_shipInfo.Draw(&statusPanel);
         }
         if (m_uiMode == 4)
         {
@@ -739,19 +732,19 @@ long SQUAD_CONTROL::Realize(dword DeltaTime, long viewport_code)
             shipStatusBounds.bottom = 20;
             OffsetRect(&shipStatusBounds, 5, size[1] - 77);
             m_entries[m_selectedIndex].m_icon.SetRect(&shipStatusBounds);
-            memset(&panelBox, 0, sizeof(panelBox));
-            panelBox.right = 64;
-            panelBox.bottom = 50;
-            OffsetRect(&panelBox, 5, size[1] - 55);
-            m_entries[m_selectedIndex].m_data.Draw(&panelBox);
-            memset(&panelBox, 0, sizeof(panelBox));
-            panelBox.right = 64;
-            panelBox.bottom = 50;
-            OffsetRect(&panelBox, 71, size[1] - 55);
-            for (i = 0; i < 4; ++i)
+            memset(&statusPanel, 0, sizeof(statusPanel));
+            statusPanel.right = 64;
+            statusPanel.bottom = 50;
+            OffsetRect(&statusPanel, 5, size[1] - 55);
+            m_entries[m_selectedIndex].m_data.Draw(&statusPanel);
+            memset(&statusPanel, 0, sizeof(statusPanel));
+            statusPanel.right = 64;
+            statusPanel.bottom = 50;
+            OffsetRect(&statusPanel, 71, size[1] - 55);
+            for (k = 0; k < 4; ++k)
             {
-                m_actionIcons[i].Draw(&panelBox);
-                OffsetRect(&panelBox, 66, 0);
+                m_actionIcons[k].Draw(&statusPanel);
+                OffsetRect(&statusPanel, 66, 0);
             }
         }
         if (m_uiMode == 5)
@@ -761,52 +754,52 @@ long SQUAD_CONTROL::Realize(dword DeltaTime, long viewport_code)
             shipStatusBounds.bottom = 20;
             OffsetRect(&shipStatusBounds, 5, size[1] - 77);
             m_entries[m_selectedIndex].m_icon.SetRect(&shipStatusBounds);
-            memset(&panelBox, 0, sizeof(panelBox));
-            panelBox.right = 64;
-            panelBox.bottom = 50;
-            OffsetRect(&panelBox, 5, size[1] - 55);
-            m_entries[m_selectedIndex].m_data.Draw(&panelBox);
-            memset(&panelBox, 0, sizeof(panelBox));
-            panelBox.right = 64;
-            panelBox.bottom = 50;
-            OffsetRect(&panelBox, 71, size[1] - 55);
-            player = m_playerShip;
-            for (i = 0; i < 5; ++i)
+            memset(&statusPanel, 0, sizeof(statusPanel));
+            statusPanel.right = 64;
+            statusPanel.bottom = 50;
+            OffsetRect(&statusPanel, 5, size[1] - 55);
+            m_entries[m_selectedIndex].m_data.Draw(&statusPanel);
+            memset(&statusPanel, 0, sizeof(statusPanel));
+            statusPanel.right = 64;
+            statusPanel.bottom = 50;
+            OffsetRect(&statusPanel, 71, size[1] - 55);
+            playerObj = m_playerShip;
+            for (k = 0; k < 5; ++k)
             {
-                if (player)
+                if (playerObj)
                 {
-                    isCommandAllowed = 0;
-                    flags = player->m_stateFlags;
-                    switch (i)
+                    canCommand = 0;
+                    stateFlags = playerObj->m_stateFlags;
+                    switch (k)
                     {
                         case 0:
-                            if (flags & 1)
-                                isCommandAllowed = 1;
+                            if (stateFlags & 1)
+                                canCommand = 1;
                             break;
                         case 1:
-                            if ((flags & 2) && (flags & 0x40))
-                                isCommandAllowed = 1;
+                            if ((stateFlags & 2) && (stateFlags & 0x40))
+                                canCommand = 1;
                             break;
                         case 2:
-                            if (flags & 4)
-                                isCommandAllowed = 1;
+                            if (stateFlags & 4)
+                                canCommand = 1;
                             break;
                         case 3:
                             if (CountInactive())
-                                isCommandAllowed = 1;
+                                canCommand = 1;
                             break;
                         case 4:
-                            if ((flags & 0x10) && (flags & 0x40))
-                                isCommandAllowed = 1;
+                            if ((stateFlags & 0x10) && (stateFlags & 0x40))
+                                canCommand = 1;
                             break;
                         default:
                             break;
                     }
                 }
-                if (!isCommandAllowed)
+                if (!canCommand)
                     continue;
-                m_commandIcons[i].Draw(&panelBox);
-                OffsetRect(&panelBox, 66, 0);
+                m_commandIcons[k].Draw(&statusPanel);
+                OffsetRect(&statusPanel, 66, 0);
             }
         }
         if (m_uiMode == 3)
@@ -816,45 +809,45 @@ long SQUAD_CONTROL::Realize(dword DeltaTime, long viewport_code)
             shipStatusBounds.bottom = 20;
             OffsetRect(&shipStatusBounds, 5, size[1] - 77);
             m_entries[m_selectedIndex].m_icon.SetRect(&shipStatusBounds);
-            memset(&panelBox, 0, sizeof(panelBox));
-            panelBox.right = 64;
-            panelBox.bottom = 50;
-            OffsetRect(&panelBox, 5, size[1] - 55);
-            m_entries[m_selectedIndex].m_data.Draw(&panelBox);
-            memset(&panelBox, 0, sizeof(panelBox));
-            panelBox.right = 64;
-            panelBox.bottom = 50;
-            OffsetRect(&panelBox, 71, size[1] - 55);
+            memset(&statusPanel, 0, sizeof(statusPanel));
+            statusPanel.right = 64;
+            statusPanel.bottom = 50;
+            OffsetRect(&statusPanel, 5, size[1] - 55);
+            m_entries[m_selectedIndex].m_data.Draw(&statusPanel);
+            memset(&statusPanel, 0, sizeof(statusPanel));
+            statusPanel.right = 64;
+            statusPanel.bottom = 50;
+            OffsetRect(&statusPanel, 71, size[1] - 55);
             if (m_selectedIndex == FindPlayerIndex())
-                m_commandIcons[m_commandIndex].Draw(&panelBox);
+                m_commandIcons[m_commandIndex].Draw(&statusPanel);
             else
-                m_actionIcons[m_entries[m_selectedIndex].m_data.m_actionIndex].Draw(&panelBox);
-            memset(&panelBox, 0, sizeof(panelBox));
-            panelBox.right = 64;
-            panelBox.bottom = 50;
-            OffsetRect(&panelBox, 140, size[1] - 55);
-            for (i = 0; i < m_shipCount; ++i)
+                m_actionIcons[m_entries[m_selectedIndex].m_data.m_actionIndex].Draw(&statusPanel);
+            memset(&statusPanel, 0, sizeof(statusPanel));
+            statusPanel.right = 64;
+            statusPanel.bottom = 50;
+            OffsetRect(&statusPanel, 140, size[1] - 55);
+            for (k = 0; k < m_shipCount; ++k)
             {
-                if (!m_entries[i].m_active)
+                if (!m_entries[k].m_active)
                 {
-                    if ((dword)m_entries[i].m_ship == m_entries[m_selectedIndex].m_data.m_target)
+                    if ((dword)m_entries[k].m_ship == m_entries[m_selectedIndex].m_data.m_target)
                     {
-                        m_entries[i].m_data.SetSelected(1);
-                        m_entries[i].m_icon.SetState(1);
+                        m_entries[k].m_data.SetSelected(1);
+                        m_entries[k].m_icon.SetState(1);
                     }
                     else
                     {
-                        m_entries[i].m_data.SetSelected(0);
-                        m_entries[i].m_icon.SetState(0);
+                        m_entries[k].m_data.SetSelected(0);
+                        m_entries[k].m_icon.SetState(0);
                     }
                     memset(&shipStatusBounds, 0, sizeof(shipStatusBounds));
                     shipStatusBounds.right = 64;
                     shipStatusBounds.bottom = 20;
-                    OffsetRect(&shipStatusBounds, panelBox.left, panelBox.top - 22);
-                    m_entries[i].m_data.Draw(&panelBox);
+                    OffsetRect(&shipStatusBounds, statusPanel.left, statusPanel.top - 22);
+                    m_entries[k].m_data.Draw(&statusPanel);
                     if (m_hasSpyglass)
-                        m_entries[i].m_icon.SetRect(&shipStatusBounds);
-                    OffsetRect(&panelBox, 66, 0);
+                        m_entries[k].m_icon.SetRect(&shipStatusBounds);
+                    OffsetRect(&statusPanel, 66, 0);
                 }
             }
         }
@@ -862,18 +855,19 @@ long SQUAD_CONTROL::Realize(dword DeltaTime, long viewport_code)
         {
             if (m_uiMode == 5 || m_uiMode == 4)
             {
-                memset(&panelBox, 0, sizeof(panelBox));
-                panelBox.right = 130;
-                panelBox.bottom = 20;
-                OffsetRect(&panelBox, 71, size[1] - 77);
-                m_command.Draw(&panelBox);
+                memset(&statusPanel, 0, sizeof(statusPanel));
+                statusPanel.right = 130;
+                statusPanel.bottom = 20;
+                OffsetRect(&statusPanel, 71, size[1] - 77);
+                m_command.Draw(&statusPanel);
             }
         }
-        for (i = 0; i < 4; ++i)
+        for (k = 0; k < 4; ++k)
         {
-            if (!stateHistory[i + 4])
-                m_renderService->SetRenderState(renderStateIndices[i], stateHistory[i]);
+            if (!prevStates[k + 4])
+                m_renderService->SetRenderState(renderStateIds[k], prevStates[k]);
         }
+        return 0;
     }
     catch (int errorCode)
     {
@@ -886,5 +880,4 @@ long SQUAD_CONTROL::Realize(dword DeltaTime, long viewport_code)
         ((LOG *)g_logObject)->AppendTrace((void *)"SQUAD_CONTROL::Realize(DWORD DeltaTime,long viewport_code)");
         throw;
     }
-    return 0;
 }
