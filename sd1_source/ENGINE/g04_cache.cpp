@@ -309,18 +309,11 @@ int G04_CACHE::AnimateInstance(int modelHandle, int index)
     if (index == -1)
         return 0;
 
-    int drawCount = -1;
-    if (index >= 0 && index < m_records[0].m_headerMax)
-    {
-        G04_CACHE_RECORD *record = &m_records[index];
-        G04_ANIM_SET *set = record->m_frames[record->m_animIndex];
-        drawCount = set->m_count;
-    }
+    int drawCount = index >= 0 && index < m_records[0].m_headerMax
+                        ? m_records[index].m_frames[m_records[index].m_animIndex]->m_count
+                        : -1;
 
-    if (drawCount > 0)
-    {
-        for (int i = 0; i < drawCount; ++i)
-            ViewAs<ENGINE>(lpContext)->RenderGeometry(index, i, 0);
-    }
+    for (int i = 0; i < drawCount; ++i)
+        ViewAs<ENGINE>(lpContext)->RenderGeometry(index, i, 0);
     return 1;
 }

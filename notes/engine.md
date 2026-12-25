@@ -236,6 +236,12 @@ differences are compiler tie-breaks and implementation-detail residues.
     for their zero paths, matching the reference `fld dword ptr [g_f_zero]`.
     `GetInstanceDistance` is 100%; the other rows keep only scheduling/
     register residues.
+  - `G04_CACHE::AnimateInstance` (`0x410AC0`) now matches at 100%: the draw
+    count is a ternary over `index` with the direct nested
+    `m_records[index].m_frames[m_records[index].m_animIndex]->m_count`
+    access, and the render loop has no extra outer `drawCount > 0` guard,
+    reproducing the reference `or ebx,-1` else branch and register allocation
+    (`this` in `edi`, `index` in `esi`).
   - `ENGINE::ReleaseSprite` (`0x40ACE0`) now matches the reference at
     100.00%: the code already matched the REA assembly (`0x40ACE0`), and the
     remaining diff was the reference compiler throw descriptor `__TI2PAD` at
