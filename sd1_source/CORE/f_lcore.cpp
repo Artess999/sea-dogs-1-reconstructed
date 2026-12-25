@@ -566,94 +566,93 @@ int LCORE::LoadCharacterFiles()
     char fileName[256];
     WIN32_FIND_DATAA findData;
     wsprintfA(fileName, g_characterFilePattern);
-    HANDLE first = FindFirstFileA(fileName, &findData);
-    if (first == (HANDLE)-1)
+    HANDLE hFind = FindFirstFileA(fileName, &findData);
+    if (hFind == (HANDLE)-1)
         return 0;
     wsprintfA(fileName, g_characterFilePathFormat, findData.cFileName);
-    HANDLE h = CreateFileA(fileName, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
-    DWORD fileSize = GetFileSize(h, 0);
-    CloseHandle(h);
+    HANDLE hFile = CreateFileA(fileName, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
+    DWORD fileSize = GetFileSize(hFile, 0);
+    CloseHandle(hFile);
     m_playerCount = 1;
-    while (FindNextFileA(first, &findData))
+    while (FindNextFileA(hFind, &findData))
         ++m_playerCount;
-    FindClose(first);
+    FindClose(hFind);
     CORE_PLAYER_SAVE *buf = (CORE_PLAYER_SAVE *)malloc(fileSize);
     if (!buf)
         return 0;
     m_players = (CORE_PLAYER **)malloc(4 * m_playerCount);
     if (!m_players)
         return 0;
-    int playerIndex = 0;
-    HANDLE playerFindHandle = first;
-    while (playerIndex < m_playerCount)
+    DWORD read;
+    for (int i = 0; i < m_playerCount; ++i)
     {
         wsprintfA(fileName, g_characterFilePatternAlt);
-        if (playerIndex)
-            FindNextFileA(playerFindHandle, &findData);
+        if (i == 0)
+            hFind = FindFirstFileA(fileName, &findData);
         else
-            playerFindHandle = FindFirstFileA(fileName, &findData);
+            FindNextFileA(hFind, &findData);
         CORE_PLAYER *p = new CORE_PLAYER;
-        m_players[playerIndex] = p;
+        m_players[i] = p;
         if (!p)
-            break;
+        {
+            for (int j = 0; j < i; ++j)
+            {
+                if (m_players[j])
+                    delete m_players[j];
+            }
+            FindClose(hFind);
+            free(buf);
+            return 0;
+        }
         wsprintfA(fileName, g_characterFilePathFormatAlt, findData.cFileName);
         HANDLE f = CreateFileA(fileName, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
-        DWORD read = 0;
         ReadFile(f, buf, fileSize, &read, 0);
         CloseHandle(f);
-        p->LoadFromBuffer(buf);
-        if (p->m_profile.isPlayer == 1)
+        m_players[i]->LoadFromBuffer(buf);
+        CORE_PLAYER *current = m_players[i];
+        if (current->m_profile.isPlayer == 1)
         {
-            m_selectedPlayer = playerIndex;
-            m_prevLocation = p->m_profile.location;
+            m_selectedPlayer = i;
+            m_prevLocation = current->m_profile.location;
             m_prevLocation.type = 0;
             CORE_ENV *env = (CORE_ENV *)m_api->GetGameConfig();
+            CORE_PLAYER *envPlayer = m_players[i];
             if (env)
-                p->m_block.flags = env->flags;
-            if (p->m_block.flags & 4)
-                p->m_profile.freeSkillPoints = 5;
-            else if (p->m_block.flags & 8)
-                p->m_profile.freeSkillPoints = 4;
+                envPlayer->m_block.flags = env->flags;
+            if (envPlayer->m_block.flags & 4)
+                envPlayer->m_profile.freeSkillPoints = 5;
+            else if (envPlayer->m_block.flags & 8)
+                envPlayer->m_profile.freeSkillPoints = 4;
             else
-                p->m_profile.freeSkillPoints = 3;
+                envPlayer->m_profile.freeSkillPoints = 3;
         }
-        p->SetNameTables(&g_goodsNames[0][0], &g_itemNames[0][0]);
-        p->m_pMarqueStates = &g_marqueStates[0];
-        p->m_pWorldTable = &g_worldTable.count;
+        m_players[i]->SetNameTables(&g_goodsNames[0][0], &g_itemNames[0][0]);
+        CORE_PLAYER *metaPlayer = m_players[i];
+        metaPlayer->m_pMarqueStates = &g_marqueStates[0];
+        metaPlayer->m_pWorldTable = &g_worldTable.count;
         int len = (int)strlen(findData.cFileName) + 1;
         if (len > 32)
             len = 32;
-        memcpy(p->m_profile.name, findData.cFileName, len);
-        p->m_profile.name[len - 5] = 0;
-        wsprintfA(fileName, g_shipModelPathFormat, p->m_profile.shipName);
+        CORE_PLAYER *namePlayer = m_players[i];
+        memcpy(namePlayer->m_profile.name, findData.cFileName, len);
+        namePlayer->m_profile.name[len - 5] = 0;
+        wsprintfA(fileName, g_shipModelPathFormat, namePlayer->m_profile.shipName);
         HANDLE ship = CreateFileA(fileName, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
         if (ship != (HANDLE)-1)
         {
-            DWORD got = 0;
-            ReadFile(ship, &read, 4u, &got, 0);
-            ReadFile(ship, &p->m_ship, 0x2F0u, &got, 0);
-            ReadFile(ship, &p->m_shipSkills, 0x24u, &got, 0);
+            ReadFile(ship, &len, 4u, &read, 0);
+            ReadFile(ship, &m_players[i]->m_ship, 0x2F0u, &read, 0);
+            ReadFile(ship, &m_players[i]->m_shipSkills, 0x24u, &read, 0);
             CloseHandle(ship);
         }
-        p->UpdateExperience(0);
-        p->m_date.Set(1601, 6, 12, 17, 0);
-        p->m_state = 3;
-        if (p->m_profile.isPlayer == 1)
-            p->m_shipSkills.unk_000[2] = 5;
-        ++playerIndex;
+        m_players[i]->UpdateExperience(0);
+        m_players[i]->m_date.Set(1601, 6, 12, 17, 0);
+        CORE_PLAYER *savedPlayer = m_players[i];
+        savedPlayer->m_state = 3;
+        if (savedPlayer->m_profile.isPlayer == 1)
+            savedPlayer->m_shipSkills.unk_000[2] = 5;
     }
-    if (playerIndex < m_playerCount)
-    {
-        for (int i = 0; i < playerIndex; ++i)
-        {
-            if (m_players[i])
-                delete m_players[i];
-        }
-        FindClose(playerFindHandle);
-        free(buf);
-        return 0;
-    }
-    FindClose(playerFindHandle);
+    FindClose(hFind);
     free(buf);
     if (m_selectedPlayer >= 0)
         g_action.SetData(m_players[m_selectedPlayer], m_players, m_playerCount, (int)m_audio);
