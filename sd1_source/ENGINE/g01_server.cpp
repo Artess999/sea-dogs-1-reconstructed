@@ -458,10 +458,9 @@ void SERVER::SetupCursor(dword mode, POINT *pos)
     {
         if (pos)
         {
-            m_cursorPos.x = pos->x;
-            m_cursorPos.y = pos->y;
-            m_cursorSaved.x = pos->x;
-            m_cursorSaved.y = pos->y;
+            POINT pt = *pos;
+            m_cursorPos = pt;
+            m_cursorSaved = pt;
             SetCursorPos(m_cursorPos.x, m_cursorPos.y);
             m_messageCount = 0;
             return;
@@ -469,21 +468,16 @@ void SERVER::SetupCursor(dword mode, POINT *pos)
     }
     else if (pos)
     {
-        m_cursorCenter.x = pos->x;
-        m_cursorCenter.y = pos->y;
+        m_cursorCenter = *pos;
     }
 
     m_cursorMode = mode;
     m_unk_49A7C = mode;
     if (mode == 2)
-    {
-        m_cursorSaved.x = m_cursorPos.x;
-        m_cursorSaved.y = m_cursorPos.y;
-    }
+        m_cursorSaved = m_cursorPos;
     else
     {
-        m_cursorPos.x = m_cursorSaved.x;
-        m_cursorPos.y = m_cursorSaved.y;
+        m_cursorPos = m_cursorSaved;
         SetCursorPos(m_cursorPos.x, m_cursorPos.y);
     }
 }
