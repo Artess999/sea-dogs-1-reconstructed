@@ -418,12 +418,7 @@ void WS_BACKGROUND::QuadInit()
 // used instead of in named locals.
 void WS_BACKGROUND::QuadBand()
 {
-    long h2 = 0;
-
     Faces(0, 0);
-
-    if (m_widget)
-        h2 = m_widget->fontHeight * 2;
 
     m_face[0].x = m_area.left;
     m_face[0].y = m_area.top;
@@ -437,6 +432,11 @@ void WS_BACKGROUND::QuadBand()
     m_face[4].y = m_area.bottom;
     m_face[5].x = m_area.right;
     m_face[5].y = m_area.bottom;
+
+    long h2 = 0;
+
+    if (m_widget)
+        h2 = m_widget->fontHeight * 2;
 
     m_face2[0].x = m_area.left;
     m_face2[0].y = m_area.top;
@@ -464,8 +464,8 @@ void WS_BACKGROUND::QuadBand()
     m_face3[5].x = m_area.right - (float)m_width * m_k * 0.5f;
     m_face3[5].y = (float)h2 + m_area.top;
 
-    float band_w = (float)m_width * m_k;
     float band_fw = (float)floor(m_area.right - m_area.left);
+    float band_w = (float)m_width * m_k;
     float band_fh = (float)floor(m_area.bottom - m_area.top);
 
     for (long band = 0; band < 8; ++band)
@@ -504,29 +504,29 @@ void WS_BACKGROUND::QuadBand()
                 break;
             case 4:
                 r.left = 0;
-                r.right = band_w;
-                r.bottom = band_w;
+                r.right = (float)m_width * m_k;
+                r.bottom = (float)m_width * m_k;
                 r.top = 0;
                 r.Offset(m_area.left, m_area.top);
                 break;
             case 7:
                 r.left = 0;
-                r.right = band_w;
-                r.bottom = band_w;
+                r.right = (float)m_width * m_k;
+                r.bottom = (float)m_width * m_k;
                 r.top = 0;
                 r.Offset(m_area.left, (float)floor(m_area.bottom - (float)m_width * m_k));
                 break;
             case 5:
                 r.left = 0;
-                r.right = band_w;
-                r.bottom = band_w;
+                r.right = (float)m_width * m_k;
+                r.bottom = (float)m_width * m_k;
                 r.top = 0;
                 r.Offset((float)floor(m_area.right - (float)m_width * m_k), m_area.top);
                 break;
             case 6:
                 r.left = 0;
-                r.right = band_w;
-                r.bottom = band_w;
+                r.right = (float)m_width * m_k;
+                r.bottom = (float)m_width * m_k;
                 r.top = 0;
                 r.Offset((float)floor(m_area.right - (float)m_width * m_k),
                          (float)floor(m_area.bottom - (float)m_width * m_k));
@@ -536,16 +536,16 @@ void WS_BACKGROUND::QuadBand()
         WS_BACKGROUND_QUAD *q = &m_quad[band * 6];
 
         q[0].x = r.left;
-        q[0].y = r.top;
         q[1].x = r.left;
-        q[1].y = r.bottom;
         q[2].x = r.right;
+        q[0].y = r.top;
+        q[1].y = r.bottom;
         q[2].y = r.top;
         q[3].x = r.right;
-        q[3].y = r.top;
         q[4].x = r.left;
-        q[4].y = r.bottom;
         q[5].x = r.right;
+        q[3].y = r.top;
+        q[4].y = r.bottom;
         q[5].y = r.bottom;
     }
 }

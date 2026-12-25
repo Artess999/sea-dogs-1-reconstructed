@@ -1,7 +1,7 @@
 # WS_BACKGROUND — first round record
 
 Status: **IN PROGRESS** (2026-12-25). 19 rows (18 module functions + the CRT
-startup), all implemented, Accuracy **96.63%**, Progress **96.63%**; `datacmp`
+startup), all implemented, Accuracy **97.59%**, Progress **97.59%**; `datacmp`
 0 issues (5 globals, raw compare); both vtables 100; Rich set identical
 including counts (`COMPILER-MATCH`, two module objects like `WS_VMENU`).
 
@@ -9,7 +9,7 @@ including counts (`COMPILER-MATCH`, two module objects like `WS_VMENU`).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **96.63%**, Progress **96.63%**, Implemented 19/19 |
+| `reccmp --nolib` | Accuracy **97.59%**, Progress **97.59%**, Implemented 19/19 |
 | `datacmp --all` | 0 issues, 5 variables |
 | toolchain | VS6 SP3 (`C2` 12.00.8447) + RTM `VC98\LIB`, `/ML`; Rich identical including counts (39 / 1 / 45 / 3 / **2** / 9 / 3) |
 | target flags | `/O2` plus `/Ow` (`tools/recon/targets.json` row `WS_BACKGROUND`) |
@@ -33,7 +33,7 @@ including counts (`COMPILER-MATCH`, two module objects like `WS_VMENU`).
 | 0x100016f0 | `ProcessMessage` (547 B) | `?ProcessMessage@WS_BACKGROUND@@UAEKPAE@Z` | 100 |
 | 0x10001960 | face expansion (125 B) | `?Faces@WS_BACKGROUND@@QAEXKM@Z` | 100 |
 | 0x100019e0 | quad init (483 B) | `?QuadInit@WS_BACKGROUND@@QAEXXZ` | 100 |
-| 0x10001bf0 | band layout (1120 B) | `?QuadBand@WS_BACKGROUND@@QAEXXZ` | 35.92 |
+| 0x10001bf0 | band layout (1120 B) | `?QuadBand@WS_BACKGROUND@@QAEXXZ` | 54.14 |
 | 0x10002070 | quad pass (387 B) | `?DrawQuads@WS_BACKGROUND@@QAEXXZ` | 100 |
 | 0x10002200 | `ret 0Ch` (slot 5) | `?f5@WS_BACKGROUND@@UAEKKKK@Z` | 100 |
 | 0x10002400 | `__DllMainCRTStartup@12` | (CRT, auto-matched) | 100 |
@@ -148,19 +148,25 @@ at +0x18/+0x1C.
 
 ## Residues
 
-1. **`QuadBand` 0.3592** — the face pass and the band values are ported (schedule left, the band loop
-   is still a guess. Recovered from the reference's FP stack:
-   `H = (float)(m_widget ? *(long *)(m_widget + 0x1314) * 2 : 0)` (one `fild`,
-   kept in st through the second box), `W = (float)m_width * m_k` (one `fild` +
-   `fmul`, kept in st through the third box). The three boxes are
-   box1 = the area corners, box2 = the area with `y = H + top` on faces 1/4/5,
-   box3 = inset by `W/2` with `y` alternating `(H + top) - W` and `H + top`
-   (faces 2/3 share the low edge, 1/4 the high one). The loop per band builds a
-   `RECT_F` out of `0`, `(float)m_width * m_k`, `floor(right-left)` and
-   `floor(bottom-top)`, offsets it by a mix of constants (0, 0.25, 0.75) and
-   area coordinates, then writes the six quads' corner pairs; the reference
-   stores one of them from the FP stack, so the same value is written twice.
-   The remaining gap is the exact per-case values and the scheduling.
+1. **`QuadBand` 0.5414** — functional body and all band values are present;
+   remaining diff is VC6 register allocation / stack-slot scheduling. Best
+   source shape (2026-12-25): `long h2 = 0; if (m_widget) h2 = ...;` placed
+   after the `m_face` corner stores; `float band_fw = floor(right-left);
+   float band_w = (float)m_width * m_k; float band_fh = floor(bottom-top);`;
+   cases 0-3 use `band_w`, cases 4-7 use inline `(float)m_width * m_k` for the
+   `r.right`/`r.bottom` corner fields (the reference recomputes width*k after
+   the `floor(bottom-top)` call, W1 vs W2), and the quad stores are grouped like
+   `QuadInit` (`x2`-style three x, three y, three x, three y). Tried and
+   rejected by score: single `band_w` everywhere (47.37), all-inline width
+   (44.36), separate four `band_w`/`band_h`/`band_w2`/`band_h2` locals
+   (46.55, matches the two-slot W stores but loses the loop register coloring),
+   unchained vs chained corner assignment (54.14 vs 53.83), ungrouped tail
+   (53.20), emission-order tail (53.93). The reference additionally emits dead
+   zero stores to its W/fw/fh stack slots and keeps `band` in `ebx`,
+   `band_fw` in `ebp` and the zero constant in `edi`; all tries still allocate
+   the loop index to `edi` in a 0x20 frame instead of the reference 0x48 frame.
+   This is the remaining register-coloring/scheduling residue, not missing
+   logic.
 2. **`QuadInit` closed** (2026-12-25) — 0.3913 -> 1.0000. The WS_BACKGROUND
    reference body is byte-identical to the XWINDOWS copy, so the XWINDOWS
    source shape closes it too: `RECT_F base` zeroed through
@@ -222,7 +228,7 @@ output) and the member-store sets:
 | row | ref / ours instructions | unmatched | verdict |
 |---|---|---|---|
 | `DrawFrame` | 127 / 127 | 0 / 0 | pure ordering |
-| `QuadBand` | 274 / 249 | all 22 `[esi+off]` member stores present, same offsets and counts | scheduling/register |
+| `QuadBand` | 274 / 250 | all 22 `[esi+off]` member stores present, same offsets and counts | scheduling/register |
 | `QuadInit` | 135 / 135 | 0 / 0 | exact (closed 2026-12-25) |
 | `Init` | 150 / 150 | 0 / 0 | exact (closed 2026-12-23) |
 | `ProcessMessage` | 227 / 228 | 6 / 7 (head-copy base register) | register/order |
