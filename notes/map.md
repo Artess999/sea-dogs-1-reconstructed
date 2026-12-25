@@ -2390,3 +2390,29 @@ Re-measured after a full rebuild: `.text 0x1926a bytes on both sides`; reccmp
 Accuracy **94.57%**, Progress **92.67%**, Implemented **97.99% (195 / 199)**;
 `datacmp` 738 variables / 0 issues; `verexp` empty; annotations lint clean.
 `method_queue.py refresh` drops the row from the queue.
+
+## MapBlitRectAt functional identity and exact match (2026-12-25)
+
+REA IDA at `0x10011340` (`0x10011340..0x100113bf`, 127 bytes) confirms the
+complete body: require `surface >= -2` and `image >= 0`, copy `*rect` into a
+local `RECT dst`, replace its left/top with zero while preserving the original
+left/top for the width and height deltas, offset the rectangle by `(dx, dy)`,
+clip it against the screen with `MapClipScreenRects(rect, &dst)`, and call
+`g_blitApi2d->DrawSpriteBlend(0, surface, image, &dst, rect, flag)`.
+
+The previous 36.73% row computed the deltas directly from `rect` into separate
+fields of a default-constructed `dst`. That kept `surface`/`image` in
+`ebx`/`edi` and omitted the reference's temporary rect-pointer copy. Sourcing
+`RECT dst = *rect` and saving its original left/top into semantic locals
+(`left`/`top`) before zeroing them makes VC6 allocate `ebp`/`ebx` for
+`surface`/`image`, keep `rect` in `esi` with the `edi` field-read copy, reuse
+`eax` for both zero stores, and emit the reference load/subtract/store order
+and `OffsetRect` argument sequence exactly. The row is now 100.00% with an
+empty diff and left the queue. Naming recheck: the canonical decorated symbol
+`?MapBlitRectAt@@YIXHHPAUtagRECT@@HHH@Z` confirms
+`void __fastcall MapBlitRectAt(int surface, int image, RECT *rect, int dx, int dy, int flag)`;
+no reference string mentions the helper or its parameters/locals, so the
+semantic names are kept. Measured after a full rebuild:
+`.text 0x1925a bytes on both sides`; reccmp `--nolib` row **100.00%**, Accuracy
+**94.89%**, Progress **92.98%**, Implemented **97.99% (195 / 199)**; `datacmp`
+738 variables, 0 issues; analysis parity clean; annotations lint clean.

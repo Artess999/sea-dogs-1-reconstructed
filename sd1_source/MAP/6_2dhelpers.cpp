@@ -318,11 +318,13 @@ void __fastcall MapBlitRectAt(int surface, int image, RECT *rect, int dx, int dy
 {
     if (surface >= -2 && image >= 0)
     {
-        RECT dst;
-        dst.right = rect->right - rect->left;
+        RECT dst = *rect;
+        int left = dst.left;
+        int top = dst.top;
+        dst.right -= left;
         dst.left = 0;
         dst.top = 0;
-        dst.bottom = rect->bottom - rect->top;
+        dst.bottom -= top;
         OffsetRect(&dst, dx, dy);
         MapClipScreenRects(rect, &dst);
         g_blitApi2d->DrawSpriteBlend(0, surface, image, &dst, rect, flag);
