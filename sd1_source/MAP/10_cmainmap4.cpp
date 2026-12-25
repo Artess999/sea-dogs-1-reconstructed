@@ -352,33 +352,32 @@ void CMainMap::DrawAnchors()
 {
     try
     {
-        CEdit *edit = m_editAnchor;
-        if (edit->m_enabled)
+        if (!m_editAnchor->m_enabled)
+            return;
+        RECT highlightBox = m_editAnchor->m_rect;
+        MapBlitScaled(m_canvasSurface, m_backgroundSurface, &m_editAnchor->m_rect, 0, 0, 0);
+        int drawWidth;
+        int drawHeight;
+        g_font->MeasureText(m_editAnchor->m_fontName, m_editAnchor->m_fontSize, 1, g_anchorListMeasureChars, &drawWidth,
+                            &drawHeight);
+        int linePos = 0;
+        for (int i = 0; i < m_anchorCount; ++i)
         {
-            MapBlitScaled(m_canvasSurface, m_backgroundSurface, &edit->m_rect, 0, 0, 0);
-            int outWidth = 0;
-            int outHeight = 0;
-            g_font->MeasureText(edit->m_fontName, edit->m_fontSize, 1, g_anchorListMeasureChars, &outWidth, &outHeight);
-            int line = 0;
-            for (int i = 0; i < m_anchorCount; ++i)
+            int y = linePos * drawHeight + m_editAnchor->m_rect.top;
+            int x = m_editAnchor->m_rect.left;
+            if (i == m_currentAnchor)
             {
-                int y = line * outHeight + edit->m_rect.top;
-                int x = edit->m_rect.left;
-                if (i == m_currentAnchor)
-                {
-                    RECT hl;
-                    hl.left = x;
-                    hl.top = y;
-                    hl.right = edit->m_rect.right;
-                    hl.bottom = y + outHeight;
-                    MapBlitRect(m_canvasSurface, g_highlightTexture, &hl, 0);
-                }
-                MapDrawText(g_font, edit->m_fontName, edit->m_fontSize, m_canvasSurface, x, y, 0, 1,
-                            (COLORREF)edit->m_color, g_anchorListTextFormat, m_anchors[i].pos);
-                ++line;
+                highlightBox.left = m_editAnchor->m_rect.left;
+                highlightBox.right = m_editAnchor->m_rect.right;
+                highlightBox.top = y;
+                highlightBox.bottom = y + drawHeight;
+                MapBlitRect(m_canvasSurface, g_highlightTexture, &highlightBox, 0);
             }
-            m_redraw = 1;
+            MapDrawText(g_font, m_editAnchor->m_fontName, m_editAnchor->m_fontSize, m_canvasSurface, x, y, 0, 1,
+                        (COLORREF)m_editAnchor->m_color, g_anchorListTextFormat, m_anchors[i].pos);
+            ++linePos;
         }
+        m_redraw = 1;
     }
     catch (int e)
     {

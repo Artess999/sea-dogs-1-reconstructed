@@ -2529,3 +2529,43 @@ Measured after a full MAP rebuild: `.text 0x1925a bytes on both sides`; reccmp
 `--nolib` row **100.00%**; Accuracy **95.92%**, Progress **94.96%**, Implemented
 **98.99% (197 / 199)**; `datacmp` 749 variables / 0 issues; analysis parity
 clean; annotations lint clean.
+
+## CMainMap::DrawAnchors functional identity and exact match (2026-12-26)
+
+REA IDA `0x100081F0` (`0x100081F0..0x1000838E`, 412 bytes including both EH
+catch funclets) confirms the complete body: early-return when
+`m_editAnchor->m_enabled` is zero; copy `m_editAnchor->m_rect` into a local
+`RECT` (used for the current-anchor highlight); `MapBlitScaled` the background
+behind `m_editAnchor->m_rect`; measure `g_anchorListMeasureChars` ("WICKED")
+with `g_font->MeasureText` into uninitialized `drawWidth`/`drawHeight`; walk
+`i < m_anchorCount`, computing `y = linePos * drawHeight + edit rect top` and
+`x = edit rect left`; on `i == m_currentAnchor` fill the highlight rect
+(left = edit rect left, right = edit rect right, top = y, bottom = y +
+drawHeight) and `MapBlitRect` `g_highlightTexture`; call `MapDrawText` with
+`g_anchorListTextFormat` ("%s") and `m_anchors[i].pos`, then `++linePos`;
+finally set `m_redraw = 1`. Both catch blocks log through `g_log` (int also logs
+`e`) and rethrow.
+
+The earlier 33.18%/38.05% row declared a cached `edit` local, initialized
+`outWidth`/`outHeight` to zero, declared the highlight `RECT` only inside the
+branch with statement-local fields, and wrapped the body in `if
+(m_editAnchor->m_enabled)`. Reference checks show direct `m_editAnchor->`
+accesses (reloaded across calls), uninitialized measure outputs, the highlight
+`RECT` initialized before `MapBlitScaled` and written left/right/top/bottom,
+and the early `if (!m_editAnchor->m_enabled) return;` form (the false path
+jumps past the EH state reset at `0x10008327`, to `0x1000832E`). Semantic
+name-hash bucket ordering (`highlightBox` 3, `linePos` 7, `i` 9, `drawWidth`
+10, `drawHeight` 11; loop-scope `x` 8, `y` 9) restores every `/Od` frame slot.
+The row is now **100.00%** with an empty diff and left the queue.
+
+Naming recheck: the canonical symbol `?DrawAnchors@CMainMap@@QAEXXZ` and the
+reference trace string `g_logDrawAnchors` ("void CMainMap::DrawAnchors()")
+confirm the method name and void/no-argument signature; no reference string
+names the locals, so the semantic names are kept.
+
+Measured after a full MAP rebuild: `.text 0x1927a bytes on both sides`; reccmp
+`--nolib` row **100.00%**; Accuracy **96.26%**, Progress **95.29%**, Implemented
+**98.99% (197 / 199)**; `datacmp` 749 variables / 0 issues; `verexp` empty;
+analysis parity clean; annotations lint clean. `reccmp-vtable` still reports the
+same 3 pre-existing folded empty-stub table naming mismatches (unchanged
+baseline); this row touches no vtable.
