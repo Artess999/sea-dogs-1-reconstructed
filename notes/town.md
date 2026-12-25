@@ -1891,3 +1891,25 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   const char *)`; no reference TOWN DLL string mentions
   `TWN_LoadImageVariant`, `suffix` or `prefix`, so the semantic parameter
   names are retained.
+
+## `TWN_FindToken` exact match (2026-12-25)
+
+- Functional identity checked against REA IDA disassembly `0x1000e910`
+  (177 bytes, 76 instructions): the function rejects a null `text` or
+  `token`, rejects an empty `text` via the first `strlen`, spills the
+  second `strlen(text)` and the token-origin pointer, scans `text` for the
+  first occurrence of `token` with the inner character loop, skips leading
+  spaces after a match, and returns the following pointer (or null).
+- Source-shape fix that closed the row: replaced the old `textSize + 1` /
+  `bool matched` / `char` temporaries with the shared `FindMarker` body
+  used by the other modules (`cursor`/`tokenOrigin`/`textLength`/
+  `tokenLength`/`scanPosition` plus the dead-path `spilledLength` guard
+  and `goto found`/`fail` labels). VC6 now emits the reference 177-byte
+  body with the `sub esp,0xc` frame and spilled length slots.
+- `TWN_FindToken` is now **100.00%** and drops out of the method queue;
+  re-measured TOWN Accuracy/Progress **95.89% / 95.89%**, Implemented
+  **210 / 210**, perfect function rows **184 / 210**, `.text` parity
+  `0x1863a bytes on both sides`.
+- Naming recheck: the reference TOWN DLL contains no `FindToken`,
+  `TWN_FindToken` or `token` strings, so the semantic function and
+  parameter names are retained.

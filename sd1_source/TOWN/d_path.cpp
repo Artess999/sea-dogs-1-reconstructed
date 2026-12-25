@@ -8,54 +8,62 @@
 // character following the token with leading spaces skipped.
 const char *__fastcall TWN_FindToken(const char *text, const char *token)
 {
+    const char *cursor = text;
+    const char *tokenOrigin;
+    int textLength;
+    int tokenLength;
+    int scanPosition;
+    /*
+     * Mirrors the reference's spilled-length tail test: spilledLength is
+     * assigned the same non-empty length inside the loop guard and is only
+     * read on the unreachable textLength <= 0 path (the earlier strlen
+     * guard already rejected empty strings). VC6 emits C4700 for that dead
+     * path, but this is the exact source shape that produces the reference
+     * 177-byte code.
+     */
+    int spilledLength;
     if (!text || !token)
-        return 0;
+        goto fail;
+    tokenOrigin = token;
     if (!strlen(text))
-        return 0;
-
-    const char *search = text;
-    const char *tokenBase = token;
-    unsigned int textSize = (unsigned int)strlen(text) + 1;
-    int scanLimit = (int)textSize - 1;
-    int tokenLength = (int)strlen(token);
-    bool matched = false;
-
-    for (int scanned = 0; scanned < scanLimit; ++scanned, ++search)
+        goto fail;
+    textLength = (int)strlen(text);
+    tokenLength = (int)strlen(token);
+    scanPosition = 0;
+    if (textLength > 0)
     {
-        const char *start = search;
-        token = tokenBase;
-        if (*search == *token)
+        spilledLength = textLength;
+        do
         {
-            int matchedChars = 0;
-            bool stop = false;
-            while (matchedChars < tokenLength)
+            const char *matchStart = cursor;
+            if (*cursor == *token)
             {
-                char tokenChar = *token;
-                char textChar = *search;
-                ++token;
-                ++search;
-                if (textChar != tokenChar)
+                int matchedChars = 0;
+                if (tokenLength <= 0)
+                    goto found;
+                while (1)
                 {
-                    stop = true;
-                    break;
+                    if (*cursor++ != *token++)
+                        break;
+                    if (++matchedChars >= tokenLength)
+                        goto found;
                 }
-                ++matchedChars;
+                token = tokenOrigin;
+                cursor = matchStart;
             }
-            if (!stop && matchedChars >= tokenLength)
-            {
-                matched = true;
-                break;
-            }
-            token = tokenBase;
-            search = start;
-        }
+            ++cursor;
+            ++scanPosition;
+        } while (scanPosition < textLength);
+        goto fail;
     }
-    if (!matched)
-        return 0;
-
-    while (*search == ' ')
-        ++search;
-    return search;
+    if (spilledLength == 0)
+        goto fail;
+found:
+    while (*cursor == ' ')
+        ++cursor;
+    return cursor;
+fail:
+    return 0;
 }
 
 static __inline const char *SplitPathToken(const char *s, char *out, const char *delim)
