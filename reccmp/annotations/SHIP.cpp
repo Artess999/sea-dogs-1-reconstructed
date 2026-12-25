@@ -81,10 +81,10 @@
 // ??0SHIP_PATH@@QAE@PBD00@Z
 
 // FUNCTION: SHIP 0x10002dd0 SYMBOL
-// ?ResolveIni@SHIP_PATH@@QAEPBDPAD@Z
+// ?ResolveIni@SHIP_PATH@@QAEXPAD@Z
 
 // FUNCTION: SHIP 0x10002f50 SYMBOL
-// ?ResolveText@SHIP_PATH@@QAEPBDPADPBD@Z
+// ?ResolveText@SHIP_PATH@@QAEXPADPBD@Z
 
 // FUNCTION: SHIP 0x10002f80 SYMBOL
 // ??0SHIP_IDF@@QAE@XZ
@@ -1305,8 +1305,17 @@ char g_strPaxFileExtension[5];
 // GLOBAL: SHIP 0x1001d1ec
 char g_strInterfaceIniPathFormat[36];
 
+// GLOBAL: SHIP 0x1001d210
+char g_iniHashDelimiter1[4];
+
+// GLOBAL: SHIP 0x1001d214
+char g_iniHashDelimiter2[4];
+
 // GLOBAL: SHIP 0x1001d218
 char g_strIniSectionMain[5];
+
+// GLOBAL: SHIP 0x1001d220
+char g_iniHashDelimiter3[4];
 
 // GLOBAL: SHIP 0x1001d224
 char g_strIniKeyFormat[5];

@@ -100,67 +100,60 @@ SHIP_PATH::SHIP_PATH(const char *sub, const char *logic, const char *lang)
         sprintf(m_iniFile, g_strInterfaceIniPathFormat, lang);
 }
 
-const char *SHIP_PATH::ResolveIni(char *source)
+void SHIP_PATH::ResolveIni(char *source)
 {
     char destination[1024];
     char keyName[1024];
     char returnedString[1024];
     memset(destination, 0, sizeof(destination));
+    const char *marker = SHIP_FindDelimiter(source, g_iniHashDelimiter1);
+    if (!marker)
+        return;
     const char *cursor = source;
-    const char *nextDelimiter = SHIP_FindDelimiter(source, "#");
-    if (nextDelimiter)
+    do
     {
-        do
+        strncat(destination, cursor, marker - cursor - 1);
+        cursor = marker;
+        if (cursor && keyName && g_iniHashDelimiter2)
         {
-            strncat(destination, cursor, nextDelimiter - cursor - 1);
-            cursor = nextDelimiter;
-            if (nextDelimiter)
+            int remaining = (int)strlen(cursor);
+            char *dst = keyName;
+            if (remaining-- != 0)
             {
-                int segmentLength = (int)strlen(nextDelimiter) + 1;
-                char *keyCursor = keyName;
-                int keyRemaining = segmentLength - 2;
-                if (segmentLength != 1)
+                char delim = g_iniHashDelimiter2[0];
+                while (1)
                 {
-                    char delimiterChar = '#';
-                    do
-                    {
-                        if (*cursor == delimiterChar)
-                            break;
-                        *keyCursor++ = *cursor++;
-                    } while (keyRemaining--);
+                    if (*cursor == delim)
+                        break;
+                    *dst++ = *cursor++;
+                    if (!remaining--)
+                        break;
                 }
-                *keyCursor = 0;
-                if (keyRemaining > 0)
-                    ++cursor;
             }
-            else
-            {
-                cursor = 0;
-            }
-            returnedString[0] = 0;
-            GetPrivateProfileStringA(g_strIniSectionMain, keyName, g_strIniDefaultValue, returnedString, 0x400u,
-                                     m_iniFile);
-            strcat(destination, returnedString);
-            nextDelimiter = SHIP_FindDelimiter(cursor, "#");
-        } while (nextDelimiter);
-        if (cursor)
-            strcat(destination, cursor);
-        int copiedLength = (int)strlen(destination) + 1;
-        memcpy(source, destination, copiedLength);
-        return (const char *)copiedLength;
-    }
-    return 0;
+            *dst = 0;
+            if (remaining > 0)
+                ++cursor;
+        }
+        else
+        {
+            cursor = 0;
+        }
+        returnedString[0] = 0;
+        GetPrivateProfileStringA(g_strIniSectionMain, keyName, g_strIniDefaultValue, returnedString, 0x400u, m_iniFile);
+        strcat(destination, returnedString);
+        marker = SHIP_FindDelimiter(cursor, g_iniHashDelimiter3);
+    } while (marker);
+    if (cursor)
+        strcat(destination, cursor);
+    strcpy(source, destination);
 }
 
-const char *SHIP_PATH::ResolveText(char *buffer, const char *key)
+void SHIP_PATH::ResolveText(char *buffer, const char *key)
 {
-    if (buffer)
+    if (buffer && key)
     {
-        if (key)
-        {
-            sprintf(buffer, g_strIniKeyFormat_0, key);
-            return ResolveIni(buffer);
-        }
+        sprintf(buffer, g_strIniKeyFormat_0, key);
+        ResolveIni(buffer);
     }
 }
 

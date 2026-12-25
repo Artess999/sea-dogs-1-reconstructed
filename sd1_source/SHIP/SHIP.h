@@ -47,8 +47,8 @@ class SHIP_PATH
 public:
     SHIP_PATH(const char *sub, const char *logic, const char *lang);
     ~SHIP_PATH();
-    const char *ResolveIni(char *source);
-    const char *ResolveText(char *buffer, const char *key);
+    void ResolveIni(char *source);
+    void ResolveText(char *buffer, const char *key);
 
     char m_path[1280];    // +0x000
     char m_iniFile[256];  // +0x500
