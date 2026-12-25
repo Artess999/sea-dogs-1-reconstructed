@@ -1942,3 +1942,29 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   reference TOWN DLL string mentions `DrawRowAdjust` or its locals, so the
   semantic names (`row`, `delta`, `sizeRect`, `rc`, `sourceRect`) are
   retained.
+
+## `TWN_ClipRects` exact match (2026-12-25)
+
+- Functional identity checked against REA IDA disassembly `0x100116d0`
+  (382 bytes): the helper clips `dst` against `bounds`, scaling the
+  corresponding `src` edges by the reciprocal x/y scale factors computed
+  from the original dest/src spans (with a zero-scale guard).
+- Source-shape fixes that closed the row: matching the already-verified
+  `TWN_FONT::ClipBlit` shape, both scales are single-precision
+  `(float)span / (float)span` divisions with `1.0f / scale` reciprocals,
+  the clipping arithmetic uses plain `int`/`float` expressions with no
+  `(double)` casts, and the local order follows the reference:
+  `boundsRight`, `boundsBottom`, `boundsLeft`, `boundsTop`, `dstLeft`,
+  `dstTop`, `dstWidth`, `dstHeight`, `srcRight`, `srcLeft`, `scaleX`,
+  `srcBottom`, `srcTop`, `scaleY` (no `originalDstLeft` temporary).
+  That restores the reference `fidiv`/`fdivr dword` x87 operand widths,
+  0x2c stack frame and initial load schedule.
+- `TWN_ClipRects` is now **100.00%** and drops out of the method queue;
+  re-measured TOWN Accuracy/Progress **96.37% / 96.37%**, Implemented
+  **210 / 210**, perfect function rows **186 / 210**, `.text` parity
+  `0x1862a bytes on both sides`, `datacmp` 861 variables / 0 issues.
+- Naming recheck: decorated symbol `?TWN_ClipRects@@YIXPAUtagRECT@@00@Z`
+  confirms `void __fastcall TWN_ClipRects(RECT *, RECT *, RECT *)`; no
+  reference TOWN DLL string mentions `TWN_ClipRects`, `ClipRects` or its
+  locals, so the semantic parameter names (`src`, `dst`, `bounds`) are
+  retained.
