@@ -1,5 +1,28 @@
 # MAP.dll - reconstruction notes (first pass)
 
+## CMainMap::GoGoGo functional identity and matching closure (2026-12-25)
+
+REA IDA at `0x10007b80` (`0x10007b80..0x10007cb4`, main body plus both EH catch
+handlers) confirms the complete body: copy `m_shipX`/`m_shipY` to
+`m_moveStartX`/`m_moveStartY`, compute `m_moveDeltaX = m_targetX - m_shipX` and
+`m_moveDeltaY = m_targetY - m_shipY`, `m_moveDistance = sqrt(deltaX^2 +
+deltaY^2)`, clear `m_moveProgress`, clear `g_firstMovePending` when either
+delta is nonzero and it was set, copy the current ship coordinates to
+`m_prevShipX`/`m_prevShipY`, and set `m_moving = 1`. Both catch handlers log
+unconditionally (`int` appends the exception value then `g_logGoGoGo` and
+rethrows 0; `catch (...)` appends `g_logGoGoGo` and rethrows). The 47.06% row
+had no try/catch and used source-local `dx`/`dy` copies; that left a `0x18`
+frame and spilled both deltas (`83.2%` after adding catches). Writing the
+expressions through the member fields lets VC6 keep `m_moveDeltaX` in the x87
+register and emit the reference `0x14` frame with one temporary delta slot.
+Naming recheck: the canonical decorated symbol and `g_logGoGoGo` string confirm
+`void CMainMap::GoGoGo()` with no parameters; local names are not present in
+reference strings, so only the semantic field names are used. The row is now
+100.00% with an empty diff and left the queue. Measured after a full rebuild:
+`.text 0x192ca bytes on both sides`; reccmp `--nolib` Accuracy **91.34%**,
+Progress **89.50%**, Implemented **97.99% (195 / 199)**; `datacmp` 737
+variables, 0 issues; analysis parity clean.
+
 ## CMainMap::EditCallback functional identity and matching closure (2026-12-25)
 
 REA IDA at `0x10009270` (`0x10009270..0x10009479`, main body plus both EH catch

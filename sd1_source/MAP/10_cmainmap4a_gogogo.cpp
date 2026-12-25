@@ -5,17 +5,29 @@
 
 void CMainMap::GoGoGo()
 {
-    m_moveStartX = m_shipX;
-    m_moveStartY = m_shipY;
-    float dx = m_targetX - m_shipX;
-    float dy = m_targetY - m_shipY;
-    m_moveDeltaX = dx;
-    m_moveDeltaY = dy;
-    m_moveDistance = (float)sqrt((double)(dx * dx + dy * dy));
-    m_moveProgress = 0.0f;
-    if ((dx != g_zeroFloat || dy != g_zeroFloat) && g_firstMovePending != 0)
-        g_firstMovePending = 0;
-    m_prevShipX = m_shipX;
-    m_prevShipY = m_shipY;
-    m_moving = 1;
+    try
+    {
+        m_moveStartX = m_shipX;
+        m_moveStartY = m_shipY;
+        m_moveDeltaX = m_targetX - m_shipX;
+        m_moveDeltaY = m_targetY - m_shipY;
+        m_moveDistance = (float)sqrt((double)(m_moveDeltaX * m_moveDeltaX + m_moveDeltaY * m_moveDeltaY));
+        m_moveProgress = 0.0f;
+        if ((m_moveDeltaX != g_zeroFloat || m_moveDeltaY != g_zeroFloat) && g_firstMovePending != 0)
+            g_firstMovePending = 0;
+        m_prevShipX = m_shipX;
+        m_prevShipY = m_shipY;
+        m_moving = 1;
+    }
+    catch (int e)
+    {
+        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace(g_logGoGoGo);
+        throw 0;
+    }
+    catch (...)
+    {
+        g_log->AppendTrace(g_logGoGoGo);
+        throw;
+    }
 }
