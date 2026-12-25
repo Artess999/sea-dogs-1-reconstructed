@@ -1,11 +1,11 @@
 # VideoCamera - camera entity, HUD overlay and AVI writer first pass
 
-Status: **IN PROGRESS** (2026-12-25, `Collide` source-shape pass).
+Status: **IN PROGRESS** (2026-12-25, `Execute` source-shape pass).
 First pass: **32/32** reccmp rows implemented and matched; `datacmp`
 **27 variables / 0 issues**; `verexp` empty; all five vtables 100%;
 PE structural missed-method audit clean in the module range.
 **27/32** function rows are exact; five rows remain compiler/source-shape
-residues: `Execute` 32.86, `ProcessMessage(dword,dword,dword)` 81.88,
+residues: `Execute` 64.64, `ProcessMessage(dword,dword,dword)` 81.88,
 `ProcessMessage(LPBYTE)` 69.97, `Collide` 97.35 and `Frame` 31.15. Every
 reference call site, virtual slot, switch arm, field offset, global read,
 event format, constant and loop is present; the call
@@ -16,12 +16,12 @@ all five open rows.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **94.16%**, Progress **94.16%**, Implemented **100.00% (32 / 32)** |
-| exact rows | 27/32 function rows at 1.0 + 5 vtables at 100%; open rows: `Execute` 32.86, `ProcessMessage(dword,dword,dword)` 81.88, `ProcessMessage(LPBYTE)` 69.97, `Collide` 97.35, `Frame` 31.15 |
+| `reccmp --nolib` | Accuracy **95.16%**, Progress **95.16%**, Implemented **100.00% (32 / 32)** |
+| exact rows | 27/32 function rows at 1.0 + 5 vtables at 100%; open rows: `Execute` 64.64, `ProcessMessage(dword,dword,dword)` 81.88, `ProcessMessage(LPBYTE)` 69.97, `Collide` 97.35, `Frame` 31.15 |
 | `datacmp --all --verbose` | **27 variables, 0 issues**, all MATCH: 25 module strings + `_errno` + `__doserrno`; module `.data` block `0x1000b030..0x1000b0f4` (196 bytes) and `_errno`/`__doserrno` (`0x1000bdfc`/`0x1000be00`) byte-identical |
 | `verexp` | empty (exit 0) |
 | `vtable` | **5 tables, 100%**: `VIDEO_BASE` `0x1000a110`, `Entity` `0x1000a13c`, `VideoCamera` `0x1000a160`, `VIDEO_HUD` `0x1000a1fc`, `VIDEO_AVI` `0x1000a208` |
-| `.text` | ref `0x8dd2`, accepted/analysis `0x8d16`; analysis parity `.text 0x8d16 bytes on both sides` (`build_debug_vc6.py --target VideoCamera`) |
+| `.text` | ref `0x8dd2`, accepted/analysis `0x8cc6`; analysis parity `.text 0x8cc6 bytes on both sides` (`build_debug_vc6.py --target VideoCamera --skip-build`) |
 | `.rdata` | ref `0xd74`, accepted `0xd74`, analysis `0xd94` (debug-directory shift) |
 | `.data` | ref `0x2360`, accepted/analysis `0x2340`; remaining difference is CRT closure |
 | `.reloc` | ref `0x886`, accepted/analysis `0x876` |
@@ -32,6 +32,25 @@ all five open rows.
 
 ## Changes in the review pass
 
+- **`VideoCamera::Execute` 32.86 -> 64.64.** Rebuilt the source shape from
+  the reference asm/pseudocode while keeping functional identity: `CVECTOR
+  desiredPos` replaces the three scalar desired variables (initialised before
+  `m_hud.Tick` and reused by the walk branch instead of re-reading
+  `m_cameraPos`), inverted the zoom/gamma branches to the reference
+  decrement-first / `m_attached != 0` layout, presented `viewVec`/`posVec`
+  with the common `CVECTOR` constructors, ordered the follow/walk branches as
+  `if (obj != 0)` ..., rebuilt the collision block with `CVECTOR point`,
+  `nextEdge` instead of `% 3`, pseudocode expression order for the edge /
+  perpendicular planes and `CVECTOR` hit temp, passed `&desiredPos.x` to both
+  `Collide` calls, made `MoveTo` calls pass `m_cameraPos`/`desiredPos`
+  directly, and split the yaw/pitch delta steps to match the reference
+  `fld/fsub` sequence. Remaining residue is compiler/stack-slot shape: frame
+  `0xfc` vs reference `0x14c` (our `/Og` reuses stack slots and folds the
+  reference's zero temporaries), `ebx`/`edi` assignment for `&m_cameraPos`,
+  and the one reference inline-asm `fninit` before the pitch `acos` (kept out
+  of our source per AGENTS inline-asm rule). All calls, operand/constant
+  order, branch/loop structure and `datacmp`/`vtable`/`verexp` results are
+  unchanged.
 - **`VIDEO_AVI::Open` 57.62 -> 100.00.** Reconciled the source with the
   sibling `DX8RENDER/VideoWriter.cpp` `CVideoWriter::CreateNewFile` shape:
   unconditional `Close()`, explicit `HRESULT hr` checks, stride
@@ -120,6 +139,12 @@ all five open rows.
 
 ## Attempts / compiler probes checked (not committed)
 
+- `Execute` pragma/probe checks: `#pragma optimize("g", off)` around Execute
+  dropped the row to 13.20% (code shape too different); temporarily adding
+  the reference `__asm { fninit }` with the pragma removed left the row at
+  64.61% and was reverted to keep inline asm out of our source. A `CVECTOR
+  &` alias for `m_cameraPos` also regressed the row (47.67%) and was
+  reverted.
 - Flags on `b_camera.cpp`/`d_avi.cpp`: `/Os` for the whole module dropped
   Accuracy to 48.00%; removing `/Ot` from the VideoCamera row changed
   nothing; removing `/Og` dropped to 24.82%; removing `/Oy` dropped to
