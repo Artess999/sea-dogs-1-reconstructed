@@ -143,25 +143,16 @@ char *__fastcall STATUS_CutToken(const char *src, char *dst, const char *delims)
 {
     if (!src || !dst || !delims)
         return 0;
-    unsigned int len = (unsigned int)strlen(src) + 1;
-    int remaining = (int)len - 2;
-    const char *cursor = src;
     char *out = dst;
-    if (len != 1)
+    int len = (int)strlen(src);
+    while (len--)
     {
-        char delim = delims[0];
-        do
-        {
-            if (*cursor == delim)
-                break;
-            *out++ = *cursor++;
-        } while (remaining--);
+        if (*src == *delims)
+            break;
+        *out++ = *src++;
     }
     *out = 0;
-    char *result = const_cast<char *>(cursor + 1);
-    if (remaining <= 0)
-        return const_cast<char *>(cursor);
-    return result;
+    return len > 0 ? const_cast<char *>(src + 1) : const_cast<char *>(src);
 }
 
 // 0x10001270
