@@ -3,8 +3,8 @@
 Status: **IN PROGRESS** (2026-12-25). First pass done: **40/40** catalogued
 module bodies implemented and matched (`Implemented == function_count`);
 `datacmp` **49 variables / 0 issues**; `verexp` empty; all **6 vtables 100%**;
-PE structural audit clean in the module range. Thirty-five rows are exact;
-five rows are open compiler codegen tie-breaks (register allocation,
+PE structural audit clean in the module range. Thirty-six rows are exact;
+four rows are open compiler codegen tie-breaks (register allocation,
 stack-slot colouring, branch scheduling and inline expansion), with every
 reference call, branch, field offset, event and handler present.
 
@@ -12,12 +12,12 @@ reference call, branch, field offset, event and handler present.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.26%**, Progress **97.26%**, Implemented **100.00% (40 / 40)** |
-| exact rows | **35 / 40** function rows at 1.0 + **6 / 6** vtables at 100.00%; 5 open rows listed below |
+| `reccmp --nolib` | Accuracy **98.44%**, Progress **98.44%**, Implemented **100.00% (40 / 40)** |
+| exact rows | **36 / 40** function rows at 1.0 + **6 / 6** vtables at 100.00%; 4 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **49 variables, 0 issues** (all module globals/strings MATCH, including the dead shared parser format constants and `g_default`; the `.def` literal at `0x1000a140` is a STRING marker, not a GLOBAL) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **6 tables, 100%**: `ISLAND_BASE` `0x100090c0`, `Entity` `0x100090ec`, `ISLAND` `0x10009110`, `ISLAND_IDF` `0x1000916c`, `ISLAND_FORT_TIME` `0x10009174`, `ISLAND_FORT_DATA` `0x10009178` |
-| `.text` | ref **`0x75ec`**, accepted/analysis **`0x75ea`** (-2 bytes; analysis parity equal) |
+| `.text` | ref **`0x75ec`**, accepted/analysis **`0x75fa`** (+14 bytes; analysis parity equal) |
 | `.rdata` | ref **`0xa7f`**, accepted **`0xa7f`** equal size (constants/vtable block at `0x100090c0..0x1000919b`; exact tables 100), analysis **`0xa8f`** (debug-directory shift) |
 | `.data` | ref virtual **`0x2418`**, accepted/analysis **`0x2338`**; module initialized block `0x1000a030..0x1000a20b` is byte-identical to the reference, including forward string order and dead format data; remaining size difference is CRT/library closure |
 | `.reloc` | ref **`0x90a`**, ours **`0x776`** |
@@ -60,7 +60,7 @@ and **6 VTABLE** markers.
 | 0x100010d0 | base `Set6` | `?Set6@ISLAND_BASE@@UAEKMMMMMM@Z` | 100 |
 | 0x10001120 | base `SetValue` | `?SetValue@ISLAND_BASE@@UAEKKM@Z` | 100 |
 | 0x10001140 | base `f4` (`mov eax,1; ret 8`) | `?f4@ISLAND_BASE@@UAEKKK@Z` | 100 |
-| 0x10001150 | `FindMarker` (`#`/space scanner) | `FindMarker` | 52.76 |
+| 0x10001150 | `FindMarker` (`#`/space scanner) | `FindMarker` | 100 |
 | 0x10001210 | empty `ISLAND_PATH` dtor | `??1ISLAND_PATH@@QAE@XZ` | 100 |
 | 0x10001220 | `ISLAND_PATH` ctor (cwd + slash + dirs + interface.ini) | `??0ISLAND_PATH@@QAE@PBD00@Z` | 100 |
 | 0x10001300 | `ISLAND_PATH::ResolveIni` (`#key#` -> INI lookup) | `?ResolveIni@ISLAND_PATH@@QAEXPAD@Z` | 91.76 |
@@ -137,11 +137,7 @@ and **6 VTABLE** markers.
 
 ## Residues (compiler codegen, all statements present)
 
-1. **`FindMarker` 52.76** (ref 84 instructions, ours 79):
-   register/stack-slot allocation (frame `0x0c` vs `0x10`, one extra spill),
-   early-exit block coalescing and pointer-role permutation in the nested
-   scan; every `strlen`/marker compare/reset/space-skip path is present.
-2. **`ISLAND_PATH::ResolveIni` 91.76**: signature restored to the canonical
+1. **`ISLAND_PATH::ResolveIni` 91.76**: signature restored to the canonical
    `void ResolveIni(char *source)` (`?ResolveIni@ISLAND_PATH@@QAEXPAD@Z`; the
    reference tail is an inline `strcpy` copy block whose leftover EAX is
    `strlen + 1`, not an explicit return). Frame `0xc04` matches on both sides;
@@ -156,7 +152,7 @@ and **6 VTABLE** markers.
    and the loop-invariant `GetPrivateProfileStringA` import target hoists into
    `ebx` (reference calls the IAT entry directly and reserves `ebx` for the
    inlined `strcat` length).
-3. **`ISLAND::ProcessMessage` 95.56**: restored to the reference
+2. **`ISLAND::ProcessMessage` 95.56**: restored to the reference
    `ISLAND_MESSAGE_CURSOR` payload-word walk (`*++cursor.words`,
    `*cursor.words++`, `cursor.words += N`) and the `ISLAND_MESSAGE_FLOAT`
    raw-bit view for the type-512 float word. Case 25, case 14 (including the
@@ -170,7 +166,7 @@ and **6 VTABLE** markers.
    hoists the two extra-value loads above the block stores and reuses `esi`
    for the vtable. Every load/store, call argument and field offset is
    present with the same values.
-4. **`ISLAND::LoadModels` 98.62**: every type case, parent/depth loop,
+3. **`ISLAND::LoadModels` 98.62**: every type case, parent/depth loop,
    entity creation, event (`14`, `514`, `13` `bw/b/bf`, `76, 4.5`), field
    copy, three-dword `memset`, `.def` literal append and final link loop
    matches. The only raw difference is scheduler ordering of the six
@@ -178,11 +174,16 @@ and **6 VTABLE** markers.
    to its stack store (`load, store, load, store...`), while our `/Ow` build
    hoists the next loads above the preceding stack stores before interleaving
    the same 15 instructions in the same registers.
-5. **`ISLAND::LoadContext` 51.83** (ref and ours both 132 instructions):
+4. **`ISLAND::LoadContext` 51.83** (ref and ours both 132 instructions):
    purely register/stack-slot colouring; our compiler spills `this` into a
    stack slot at entry (`sub esp,0x54` vs `0x50`) and swaps `ebp/esi` roles
    in the FPU distance block and list loop. All event 3023/803 calls, state
    compares, memsets and return points are present.
+
+Closed: **`FindMarker`** (52.76 -> 100) — copied the accepted
+`DIALOG_TERMINAL` / `ABORDAGE_LOADER` / `FORT_CANNON` `goto fail`/`goto found`
+source idiom (including the dead-path `spilledLength` local), producing the
+exact 177-byte reference body and retaining the `#`/space scanner semantics.
 
 Closed: **`ISLAND::Init`** (56.59 -> 100) — the three consecutive zero stores
 at `+0x11C..+0x124` are an inline `memset(&unk_11C, 0, 12)` (`lea ecx` +
