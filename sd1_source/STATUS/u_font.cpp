@@ -393,20 +393,6 @@ void STATUS_FONT::Measure(const char *str, int size, int flags, const char *samp
         *outHeight = m_fonts[fontId].height;
 }
 
-// 0x10012760
-void STATUS_FONT::MeasureFont(int fontId, const char *str, int *outWidth, int *outHeight)
-{
-    int totalWidth = 0;
-    if (m_fonts[fontId].bold)
-        totalWidth = 2 * abs(m_fonts[fontId].glyphs[65].cx);
-    for (unsigned int i = 0; i < strlen(str); ++i)
-        totalWidth += abs(m_fonts[fontId].glyphs[(unsigned char)str[i]].cx);
-    if (outWidth)
-        *outWidth = totalWidth >> 1;
-    if (outHeight)
-        *outHeight = m_fonts[fontId].height;
-}
-
 // 0x10011AB0
 void STATUS_FONT::BlendSurfaces(int destSurface, int sourceSurface)
 {
@@ -526,6 +512,8 @@ void STATUS_FONT::ClipBlit(dword surface, RECT *srcRect, RECT *dstRect)
 }
 
 // 0x10012280
+#pragma inline_depth(0)
+
 long __cdecl STATUS_DrawText(STATUS_FONT *font, char *face, int size, int surface, int x, int y, int flags, int flags2,
                              COLORREF color, char *fmt, ...)
 {
@@ -542,12 +530,13 @@ long __cdecl STATUS_DrawText(STATUS_FONT *font, char *face, int size, int surfac
     RECT measureRect;
     RECT positionedRect;
     RECT canvasRect;
+    int rightAligned;
     int textSurface;
     int centerX;
     int textWidth;
     int centerY;
     int textHeight;
-    int rightAligned;
+    int bottomAligned;
     RECT sourceRect;
     RECT destRect;
     RECT tempRect;
@@ -558,9 +547,9 @@ long __cdecl STATUS_DrawText(STATUS_FONT *font, char *face, int size, int surfac
     xAligned = 0;
     yAligned = 0;
     vsprintf(Buffer, fmt, va);
-    result = font->GetFont(face, size);
-    fontId = result;
-    if (result >= 0)
+    fontId = font->GetFont(face, size);
+    result = fontId;
+    if (fontId >= 0)
     {
         font->MeasureFont(fontId, Buffer, &textWidth, &textHeight);
         result = textWidth;
@@ -571,37 +560,40 @@ long __cdecl STATUS_DrawText(STATUS_FONT *font, char *face, int size, int surfac
         if (textWidth > 0 && textHeight > 0)
         {
             textSurface = (int)font->m_api2d->CreateSprite(&measureRect);
+            canvasRect = measureRect;
             positionedRect = measureRect;
-            result = 2 * (measureRect.right - measureRect.left);
+            result = canvasRect.right - canvasRect.left;
             canvasRect.left = 0;
+            canvasRect.bottom = canvasRect.bottom - canvasRect.top;
             canvasRect.top = 0;
+            result += result;
             canvasRect.right = result;
-            canvasRect.bottom = 2 * (measureRect.bottom - measureRect.top);
+            canvasRect.bottom += canvasRect.bottom;
             if (result != 0)
             {
                 if (canvasRect.bottom != 0)
                 {
                     tempSurface = (int)font->m_api2d->CreateSprite(&canvasRect);
                     centerX = flags & 1;
-                    if (centerX != 0)
+                    if (flags & 1)
                     {
                         OffsetRect(&positionedRect, (long)((double)x - measureRect.right * g_half), 0);
                         xAligned = 1;
                     }
                     centerY = flags & 4;
-                    if (centerY != 0)
+                    if (flags & 4)
                     {
                         OffsetRect(&positionedRect, 0, (long)((double)y - measureRect.bottom * g_half));
                         yAligned = 1;
                     }
                     rightAligned = flags & 2;
-                    if (rightAligned != 0)
+                    if (flags & 2)
                     {
                         OffsetRect(&positionedRect, x - measureRect.right, 0);
                         xAligned = 1;
                     }
-                    int bottomAligned = flags & 8;
-                    if (bottomAligned != 0)
+                    bottomAligned = flags & 8;
+                    if (flags & 8)
                     {
                         OffsetRect(&positionedRect, 0, y - measureRect.bottom);
                         yAligned = 1;
@@ -646,4 +638,20 @@ long __cdecl STATUS_DrawText(STATUS_FONT *font, char *face, int size, int surfac
         }
     }
     return result;
+}
+
+#pragma inline_depth()
+
+// 0x10012760
+void STATUS_FONT::MeasureFont(int fontId, const char *str, int *outWidth, int *outHeight)
+{
+    int totalWidth = 0;
+    if (m_fonts[fontId].bold)
+        totalWidth = 2 * abs(m_fonts[fontId].glyphs[65].cx);
+    for (unsigned int i = 0; i < strlen(str); ++i)
+        totalWidth += abs(m_fonts[fontId].glyphs[(unsigned char)str[i]].cx);
+    if (outWidth)
+        *outWidth = totalWidth >> 1;
+    if (outHeight)
+        *outHeight = m_fonts[fontId].height;
 }
