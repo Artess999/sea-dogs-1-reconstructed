@@ -513,41 +513,34 @@ void __fastcall LoadGameButtonNotify(MenuButton *button, LoadGameWindow *window)
 }
 
 // ref 0x100048A0
-int __fastcall LoadGameEditFilesNotify(MenuTextPanel *panel, LoadGameWindow *window)
+void __fastcall LoadGameEditFilesNotify(MenuTextPanel *panel, LoadGameWindow *window)
 {
-    int result = panel->m_clickCode;
-    if (result == 100)
+    if (panel->m_clickCode == 100)
     {
-        result = panel->m_clickLine;
-        int scrollPos = window->m_scrollBox->m_scrollPos;
-        int index = scrollPos + result;
+        int index = window->m_scrollBox->m_scrollPos + panel->m_clickLine;
         if (index < window->m_count && index >= 0 && panel->m_clickLine < window->m_scrollBox->m_pageSize)
         {
             DWORD elapsed = GetTickCount() - window->m_lastClickTick;
             window->m_lastClickTick = GetTickCount();
-            if (window->m_selected == index)
-            {
-                if (elapsed <= 0x190)
-                {
-                    g_soundApi->PlaySoundByName(g_strClick_3, 0, 0);
-                    char Buffer[256];
-                    sprintf(Buffer, window->m_saveFiles[window->m_selected].name);
-                    strcat(Buffer, ".sav");
-                    VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 3015, 5, 0, g_strSaveRequestTag,
-                                                         strlen(Buffer) + 1, Buffer);
-                    window->m_refresh = 1;
-                    return RequestScreenSwitch(0);
-                }
-            }
-            else
+            if (window->m_selected != index)
             {
                 window->m_selected = index;
                 window->RenderFiles();
-                return g_soundApi->PlaySoundByName(g_strClick_2, 0, 0);
+                g_soundApi->PlaySoundByName(g_strClick_2, 0, 0);
+            }
+            else if (elapsed <= 0x190)
+            {
+                g_soundApi->PlaySoundByName(g_strClick_3, 0, 0);
+                char Buffer[256];
+                sprintf(Buffer, window->m_saveFiles[window->m_selected].name);
+                strcat(Buffer, ".sav");
+                VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 3015, 5, 0, g_strSaveRequestTag,
+                                                     strlen(Buffer) + 1, Buffer);
+                window->m_refresh = 1;
+                RequestScreenSwitch(0);
             }
         }
     }
-    return result;
 }
 
 // ref 0x100049E0
