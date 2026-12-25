@@ -2030,3 +2030,35 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   `int __fastcall TWN_DrawTextBlock(TWN_TEXTPANEL *, TWN_WINDOW *)`; no
   reference TOWN DLL string mentions the function or its locals, so the
   semantic parameter names (`panel`, `window`) are retained.
+
+## `TWN_ClipScreenRects` exact match (2026-12-25)
+
+- Functional identity checked against REA IDA disassembly `0x10011580`
+  (335 bytes): derive `screenWidth`/`screenHeight` from `g_scaleX`/
+  `g_scaleY` with the 800/600 bases and 0.3 rounding bias, compute
+  `dstLeft`/`dstTop`/`width`/`height`, compute single-precision `scaleX`/
+  `scaleY` from the destination and source extents, then clip the left,
+  top, right and bottom destination edges to the screen and map each clip
+  back to the source rect.
+- The old reconstruction used the RANSACK double-`scaleX` shape with
+  cached `srcLeft`/`srcRight`/`srcBottom`/`srcTop` locals, `origLeft` and
+  `(double)` casts; that generated `fild`/`fdivp`, an extra 0x28/0x30
+  stack-slot shift and spilled the source-edge temps. Aligning the body
+  with the already-exact `MapClipScreenRects` source shape (both scales
+  expressed as `(float)int / (float)int`, `dstLeft`/`dstTop` locals,
+  `width = dst->right - dst->left` and `height = dst->bottom - dst->top`,
+  and direct `src->left`/`right`/`top`/`bottom` reads in the scale and
+  clip expressions) lets VC6 keep the original left edge in `edx`, emit
+  `fidiv` with the reference 0x28 frame slots and reproduce the two
+  post-`__ftol` `edx` reloads. The resulting 104-instruction body is
+  instruction-identical to the reference.
+- `TWN_ClipScreenRects` is now **100.00%** and drops out of the method
+  queue; re-measured TOWN Accuracy/Progress **97.11% / 97.11%**,
+  Implemented **210 / 210**, perfect function rows **188 / 210**,
+  `.text` parity `0x1860a bytes on both sides`, `datacmp` 861 variables /
+  0 issues, annotation lint clean.
+- Naming recheck: decorated symbol
+  `?TWN_ClipScreenRects@@YIXPAUtagRECT@@0@Z` confirms
+  `void __fastcall TWN_ClipScreenRects(RECT *, RECT *)`; no reference TOWN
+  DLL string mentions the function or its locals, so the semantic
+  parameter names (`src`, `dst`) and local names are retained.

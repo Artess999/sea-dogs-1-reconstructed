@@ -463,40 +463,32 @@ void __fastcall TWN_ClipScreenRects(RECT *src, RECT *dst)
 {
     int screenWidth = (int)(g_scaleX * 800.0f + 0.3f);
     int screenHeight = (int)(g_scaleY * 600.0f + 0.3f);
+    int dstLeft = dst->left;
+    int dstTop = dst->top;
+    int width = dst->right - dst->left;
+    int height = dst->bottom - dst->top;
+    float scaleX = (float)width / (float)(src->right - src->left);
+    float scaleY = (float)height / (float)(src->bottom - src->top);
 
-    int top = dst->top;
-    int left = dst->left;
-    int width = dst->right - left;
-    int height = dst->bottom - top;
-
-    int srcRight = src->right;
-    double scaleX = (double)width / (srcRight - src->left);
-    int srcLeft = src->left;
-    int srcBottom = src->bottom;
-    int origLeft = dst->left;
-    int srcTop = src->top;
-    float scaleY = (float)((double)height / (srcBottom - srcTop));
-
-    if (dst->left < 0)
+    if (dstLeft < 0)
     {
         dst->left = 0;
-        src->left = (int)((double)srcLeft - (double)origLeft * scaleX);
-        left = origLeft;
+        src->left = (int)((float)src->left - (float)dstLeft * scaleX);
     }
-    if (top < 0)
+    if (dstTop < 0)
     {
         dst->top = 0;
-        src->top = (int)((double)srcTop - (double)top * scaleY);
+        src->top = (int)((float)src->top - (float)dstTop * scaleY);
     }
-    if (width + left > screenWidth)
+    if (width + dstLeft > screenWidth)
     {
         dst->right = screenWidth;
-        src->right = (int)((double)srcRight - (double)(left + width - screenWidth) * scaleX);
+        src->right = (int)((float)src->right - (float)(dstLeft + width - screenWidth) * scaleX);
     }
-    if (top + height > screenHeight)
+    if (dstTop + height > screenHeight)
     {
         dst->bottom = screenHeight;
-        src->bottom = (int)((double)srcBottom - (double)(top + height - screenHeight) * scaleY);
+        src->bottom = (int)((float)src->bottom - (float)(dstTop + height - screenHeight) * scaleY);
     }
 }
 
