@@ -14,13 +14,13 @@ in our source.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **91.60%**, Progress **91.60%**, Implemented **13 / 13** (`function_count` 13) |
-| exact rows | **10 / 13** functions + **2 / 2** vtables at 100.00%; open: `Realize` 49.30, `LoadWeatherIni` 85.59, `ProcessMessage` 55.86 |
+| `reccmp --nolib` | Accuracy **91.91%**, Progress **91.91%**, Implemented **13 / 13** (`function_count` 13) |
+| exact rows | **10 / 13** functions + **2 / 2** vtables at 100.00%; open: `Realize` 49.30, `LoadWeatherIni` 85.59, `ProcessMessage` 60.00 |
 | `reccmp-datacmp --all --verbose` | **2 variables, 0 issues** (`g_funderTime`, `g_defaultTexture`, both MATCH) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **2 tables, 100%** (`0x1000a0c0` SUN, `0x1000a0e4` Entity; IDA merged the two adjacent 9-slot tables into one 18-slot listing) |
-| `build_debug_vc6.py` | `.text 0x8680 bytes on both sides` |
-| `.text` | ref `0x8790`, accepted/analysis **`0x8680`** (-0x110) |
+| `build_debug_vc6.py` | `.text 0x8670 bytes on both sides` |
+| `.text` | ref `0x8790`, accepted/analysis **`0x8670`** (-0x120) |
 | `.rdata` | ref `0xab9`, accepted **`0xab9`** (equal), analysis `0xad9` (+0x20 debug directory) |
 | `.data` | ref `0x24a0`, accepted/analysis **`0x24a0`** (equal) |
 | `.reloc` | ref `0x8c6`, accepted/analysis **`0x8c6`** (equal) |
@@ -49,7 +49,7 @@ reachability; it is emitted by calling `strtoul` and matches 100%.
 | 0x10001f00 | 183 | `SUN::Execute` - funder timer/event, time-of-day advance | `?Execute@SUN@@UAEKK@Z` | 100 |
 | 0x10001fc0 | 4523 | `SUN::LoadWeatherIni` - 64x4 textures, 31-key table, ini parse | `?LoadWeatherIni@SUN@@QAEXXZ` | 85.59 |
 | 0x100031f0 | 267 | `SUN::UpdateWeather` - `sea_sector` check, coordinator flags 11 | `?UpdateWeather@SUN@@QAEXXZ` | 100 |
-| 0x10003300 | 768 | `SUN::ProcessMessage` - types 13/14 time/speed/flags | `?ProcessMessage@SUN@@UAEKPAUMESSAGE@@@Z` | 55.86 |
+| 0x10003300 | 768 | `SUN::ProcessMessage` - types 13/14 time/speed/flags | `?ProcessMessage@SUN@@UAEKPAE@Z` | 60.00 |
 | 0x10003a71 | 23 | CRT `strtoul` wrapper (`_strtoxl(...,1)`) | `_strtoul` | 100 |
 
 The scalar deleting destructor body is ICF-folded with `Entity`'s; our PDB
@@ -268,24 +268,27 @@ no ref-only or ours-only entries. Those flags were added to the `SUN` row of
      whereas the reference has A after case 2 (cases 2/6/8) and B after
      case 15 (cases 13/15). Same instruction content, different tail-merge
      layout; avoiding `goto` spaghetti is per the style guide.
-3. **`SUN::ProcessMessage` 55.86** (ours `0x10003220..0x10003500` = 0x2e0 =
-   736 B; ref 0x300 = 768 B; normalized harness 226 ref instructions vs ours
-   218). All calls/branches match: `v60(-1)` + event slot `0xB8` on the
-   type-14 path, two `ceil` and two `__ftol` calls and the two `UpdateWeather`
-   call sites in type 14; type 13 returns without `UpdateWeather` (matches
-   reference). The payload is now read through `SUN_MESSAGE_FIELD`
-   (`message->reserved` union view): `fields++` reproduces the reference's
-   `add eax,0x10; add eax,4` pointer materialisation, and the type-14
+3. **`SUN::ProcessMessage` 60.00** (ours starts at `0x10003200`, 153
+   instructions vs the reference's 160; ref extent `0x300` = 768 B). All
+   calls/branches match: `v60(-1)` + event
+   slot `0xB8` on the type-14 path, two `ceil` and two `__ftol` calls and the
+   two `UpdateWeather` call sites in type 14; type 13 returns without
+   `UpdateWeather` (matches reference). The payload is read through
+   `SUN_MESSAGE_FIELD` (`fields++` reproduces the reference's
+   `add eax,0x10; add eax,4` pointer materialisation), and the type-14
    `source` if/else matches the reference's `cmp eax,edi; je fallback; call
-   ...; jmp; fallback: mov eax,[arg]` shape. Remaining differences are
-   register allocation / schedule: the reference keeps the message parameter
-   in `eax` and uses `edi` as constant zero; ours keeps message in `edi`, so
-   the prologue pushes/stores differ and many operands swap between `eax`,
-   `ecx` and `edx`; the head copy uses `edx` vs the reference's temporary
-   `ebx` push/pop. The day-length normalisation loop (type 14 with equality
-   guard, type 13 without), preset scans and pointer bias are present. The
-   8-instruction shortfall is register moves / pointer materialisation, not
-   missing logic.
+   ...; jmp; fallback: mov eax,[arg]` shape. The day-length expression uses
+   the `m_lastDay` field directly (matching the reference FPU condition),
+   the type-14 `dayLength` local is scoped inside the branch, and the
+   type-13 loop keeps the common subexpression in x87, matching the reference
+   FPU schedule. Remaining differences are register allocation / schedule:
+   the reference keeps the message parameter in `eax` and uses `edi` as
+   constant zero; ours keeps message in `edi`, so the prologue pushes/stores
+   differ and operands swap between `eax`, `ecx` and `edx`; the head copy
+   uses `edx` vs the reference's temporary `ebx` push/pop. The type-14
+   old-time equality sequence in x87 and the duplicate `UpdateWeather` tails
+   (compiler tail-merges ours) remain source-shape / scheduler residues; no
+   logic is missing.
 
 ## Missed-method audit
 

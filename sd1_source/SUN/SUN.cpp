@@ -675,20 +675,19 @@ dword SUN::ProcessMessage(LPBYTE pData)
             if (source != 0)
                 m_time = -(source->m_minute * 0.016666668f + source->m_hour);
 
-            int day = (int)ceil(m_presets[m_count - 1].m_angle * 0.041666668f);
-            m_lastDay = day;
-            float dayLength = day * 24.0f;
+            m_lastDay = (int)ceil(m_presets[m_count - 1].m_angle * 0.041666668f);
 
-            if (-m_time >= dayLength)
+            if (-m_time >= m_lastDay * 24.0f)
             {
+                float dayLength = m_lastDay * 24.0f;
                 float oldTime;
 
                 do
                 {
                     oldTime = m_time;
-                    m_time = m_time + dayLength;
+                    m_time = oldTime + dayLength;
 
-                    if (m_time == oldTime)
+                    if (oldTime == m_time)
                         break;
                 } while (-m_time >= dayLength);
             }
@@ -731,16 +730,14 @@ dword SUN::ProcessMessage(LPBYTE pData)
             m_speed = messageFields[0].m_float;
             m_flags = messageFields[1].m_dword;
 
-            int day = (int)ceil(m_presets[m_count - 1].m_angle * 0.041666668f);
-            m_lastDay = day;
-            float dayLength = day * 24.0f;
+            m_lastDay = (int)ceil(m_presets[m_count - 1].m_angle * 0.041666668f);
 
-            if (-m_time >= dayLength)
+            if (-m_time >= m_lastDay * 24.0f)
             {
                 do
                 {
-                    m_time = m_time + dayLength;
-                } while (-m_time >= dayLength);
+                    m_time = m_time + m_lastDay * 24.0f;
+                } while (-m_time >= m_lastDay * 24.0f);
             }
 
             int presetIndex = 0;
