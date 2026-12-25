@@ -2295,3 +2295,42 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
 - Naming recheck: decorated symbol `?BlendSurfaces@TWN_FONT@@QAEXHH@Z`
   confirms the two `int` surface parameters; no reference TOWN DLL string
   mentions the method or its local names, so the semantic names are retained.
+
+## `TWN_2D::ProcessEvent` exact match (2026-12-25)
+
+- Functional identity checked against REA IDA/Ghidra disassembly
+  `0x1000fba0` (1086 bytes): widget-count and modal guards, viewport translation
+  of the point, `m_closeFlag` callback and widget-update loop, unsigned event
+  switch dispatch, `WM_LBUTTONDOWN`/`WM_LBUTTONUP`/`WM_RBUTTONDOWN`/
+  `WM_MOUSEMOVE` handlers (including the active-widget and type-2 text-panel
+  rules), `WM_TIMER` repeat guard, `WM_CHAR`, `0x0F` broadcast, `WM_KEYDOWN`
+  Tab scan across widgets, default active-widget dispatch, and the shared
+  draw-position/return-1 tail.
+- Source-shape fixes that closed the row:
+  - The if/else chain is replaced by `switch ((unsigned int)event)` with case
+    order `WM_LBUTTONDOWN`, `WM_LBUTTONUP`, `WM_RBUTTONDOWN`, `WM_MOUSEMOVE`,
+    `WM_TIMER`, `WM_CHAR`, `WM_PAINT`, `WM_KEYDOWN` plus `default`, producing
+    the reference unsigned `ja` dispatch tree and reverse body layout.
+  - `p.x`/`p.y` are formed by copying `pt` first and then subtracting the
+    viewport, restoring the reference `mov ecx,[eax]; mov edx,[eax+4];
+    mov ebp,[esi+824h]` load order.
+  - `WM_LBUTTONUP` tests the inactive (`m_active < 0`) loop first, keeping the
+    reference branch polarity and register roles.
+  - The `WM_KEYDOWN` Tab loop uses `int step = 0` and
+    `for (; step <= count && count >= 0; ++step)` under `if (count >= 0)`,
+    which prevents VC6 `/Og` from strength-reducing the rotated widget index
+    and matches `lea ebx,[eax+edx+1]` / `inc edx; cmp edx,ecx; jle` and the
+    `cmp [eax+50h],edi` zero test exactly.
+  - The draw position at `+0x0C..+0x13` is modeled as `POINT m_drawPos` and
+    assigned `m_drawPos = p;`, making the reference struct-copy epilogue
+    schedule (`pop ebp; mov [esi+0Ch],ecx; pop ebx; mov [esi+10h],edx`)
+    fall out of the source.
+- `TWN_2D::ProcessEvent` is now **100.00%** (raw 100.00%, zero diff
+  instructions) and drops out of the method queue; re-measured TOWN
+  Accuracy/Progress **99.74% / 99.74%**, Implemented **210 / 210**, `datacmp`
+  862 variables / 0 issues, 10/10 vtables 100%, `verexp` empty.
+- Naming recheck: decorated symbol
+  `?ProcessEvent@TWN_2D@@QAEHPAUtagPOINT@@HHH@Z` confirms
+  `int __thiscall TWN_2D::ProcessEvent(POINT *, int, int, int)`; no reference
+  TOWN DLL string mentions `ProcessEvent`, `pt`, `event`, `wParam`, `lParam`
+  or `m_drawPos`, so the canonical method name and semantic names are retained.
