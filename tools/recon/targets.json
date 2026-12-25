@@ -1280,6 +1280,9 @@
       ],
       "ui_controls.cpp": [
         "/Gy"
+      ],
+      "ui_manager.cpp": [
+        "/Gy"
       ]
     }
   },
