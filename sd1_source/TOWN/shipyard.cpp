@@ -1057,6 +1057,7 @@ int TWN_SHIPYARD::Input(int event, int wParam, int lParam)
     POINT pt;
     TWN_GetCursor(&pt);
 
+    int result = 1;
     switch (event)
     {
         case WM_KEYDOWN:
@@ -1064,27 +1065,26 @@ int TWN_SHIPYARD::Input(int event, int wParam, int lParam)
             {
                 case VK_ESCAPE:
                 {
-                    TWN_BUTTON *button = m_buttonSlots[0].widget;
-                    button->m_dragStep = 1;
-                    button->Update();
+                    m_buttonSlots[0].widget->m_dragStep = result;
+                    m_buttonSlots[0].widget->Update();
                 }
                 break;
                 case VK_UP:
                 {
                     int next = m_selectedRow - (m_selectedRow != 3 ? 1 : 3);
-                    if (next > 0 && static_cast<unsigned int>(m_shipListShipIndex[next]) > 100)
+                    if (next > 0 && (m_shipListShipIndex[next] > 100 || m_shipListShipIndex[next] < 0))
                         --next;
                     SelectItem(next);
-                    m_refresh = 1;
+                    m_refresh = result;
                 }
                 break;
                 case VK_DOWN:
                 {
                     int next = m_selectedRow + (m_selectedRow != 0 ? 1 : 3);
-                    if (next < m_itemCount - 1 && static_cast<unsigned int>(m_shipListShipIndex[next]) > 100)
+                    if (next < m_itemCount - 1 && (m_shipListShipIndex[next] > 100 || m_shipListShipIndex[next] < 0))
                         ++next;
                     SelectItem(next);
-                    m_refresh = 1;
+                    m_refresh = result;
                 }
                 break;
                 default:
@@ -1101,31 +1101,26 @@ int TWN_SHIPYARD::Input(int event, int wParam, int lParam)
                     if ((i > 0 && *TwnShipyardGold() < m_weaponAlts[i - 1].cost) || m_selectedRow > 0)
                         m_buttonSlots[13].widget->SetActive(0);
 
-                    BOOL first = (i == 0);
                     if (i > 0)
                     {
                         int cost = m_weaponAlts[i - 1].cost;
                         if (*TwnShipyardGold() >= cost && m_selectedRow == 0)
                         {
-                            BOOL canRefit = FALSE;
                             if (m_fleetIndex == 0 || cost >= 0)
                             {
-                                canRefit = TRUE;
+                                m_buttonSlots[13].widget->SetActive(result);
                             }
                             else
                             {
                                 m_buttonSlots[13].widget->SetActive(0);
                                 if (reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->m_slot == 0)
-                                    canRefit = TRUE;
+                                    m_buttonSlots[13].widget->SetActive(result);
                             }
-                            if (canRefit)
-                                m_buttonSlots[13].widget->SetActive(1);
                         }
-                        first = (i == 0);
                     }
-                    if (first)
+                    if (i == 0)
                         m_buttonSlots[13].widget->SetActive(0);
-                    m_refresh = 1;
+                    m_refresh = result;
                 }
             }
         }
@@ -1133,11 +1128,11 @@ int TWN_SHIPYARD::Input(int event, int wParam, int lParam)
         case WM_MOUSEWHEEL:
         {
             int wheel = static_cast<short>(static_cast<unsigned int>(wParam) >> 16);
-            int delta = static_cast<int>(static_cast<double>(wheel) * 0.0083333338);
-            int steps = abs(delta);
-            if (steps > 0)
+            int delta = static_cast<int>(wheel * 0.0083333338f);
+            if (abs(delta) > 0)
             {
-                int direction = (delta <= 0) ? 40 : 38;
+                int direction = (delta > 0) ? 38 : 40;
+                int steps = abs(delta);
                 do
                 {
                     Input(256, direction, 0);
@@ -1151,7 +1146,7 @@ int TWN_SHIPYARD::Input(int event, int wParam, int lParam)
     }
 
     m_ui2d->ProcessEvent(&pt, event, wParam, lParam);
-    return 1;
+    return result;
 }
 
 // 0x10006BA0

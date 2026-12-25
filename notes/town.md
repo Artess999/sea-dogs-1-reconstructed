@@ -1652,3 +1652,33 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   confirms `int __thiscall TWN_GAME_SHIP::FleetAssign(TWN_GAME_SHIP *)`;
   no reference TOWN DLL string mentions `FleetAssign`, `other`, `index`,
   `old`, `found` or `i`, so the semantic names are retained.
+
+## `TWN_SHIPYARD::Input` exact match (2026-12-25)
+
+- Functional identity checked against REA IDA `0x10006940` (601 bytes): the
+  reference dispatches `WM_KEYDOWN` (`VK_ESCAPE` sets the first button's
+  `m_dragStep` then calls its virtual `Update`; `VK_UP`/`VK_DOWN` adjust the
+  selected ship row and call `SelectItem`), `WM_LBUTTONDOWN` (loops over
+  `m_weaponRects[0..m_weaponChoiceCount]`, updates `m_selectedWeaponChoice`,
+  and toggles button 13 through the gold/cost/fleet/slot guards), and
+  `WM_MOUSEWHEEL` (scales the signed wheel delta by the float `0.0083333338f`,
+  takes `abs`, and repeats `Input(256, 38/40, 0)`), then forwards the event
+  through `m_ui2d->ProcessEvent` and returns 1.
+- The reference keeps one `result = 1` local in `ebp` for all true stores,
+  `SetActive(1)`, `m_refresh`, `m_dragStep` and the return value. The prior
+  reconstruction used literals and extra `first`/`canRefit` temporaries,
+  emitting duplicate branches and a late `mov eax, 1`. The weapon-click block
+  was rewritten as direct nested `if`/`else` `SetActive` calls, the
+  out-of-range sentinel test as `> 100 || < 0` (restoring the reference
+  `cmp/jg` + `test/jge` pair), the wheel scale as a float literal with
+  `(delta > 0) ? 38 : 40` (restoring `setle`/`and -2`/`add 40`), and the
+  escape path to store before loading the vtable.
+- `TWN_SHIPYARD::Input` is now **100.00%** and drops out of the method queue;
+  re-measured TOWN Accuracy/Progress **94.11% / 94.11%**, Implemented
+  **210 / 210**, perfect function rows **176 / 210**, `.text` parity
+  `0x185fa bytes on both sides`, `datacmp` 861 variables / 0 issues, 10/10
+  vtables 100%, `verexp` empty, `annotations_lint --strict` clean.
+- Naming recheck: decorated symbol `?Input@TWN_SHIPYARD@@UAEHHHH@Z` confirms
+  `int __thiscall TWN_SHIPYARD::Input(int, int, int)`; no reference TOWN DLL
+  string mentions `Input`, `event`, `wParam` or `lParam`, so the semantic
+  parameter names are retained.
