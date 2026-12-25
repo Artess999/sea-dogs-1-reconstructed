@@ -3,10 +3,48 @@
 Status: **IN PROGRESS** (target closure still open). Current RTM measurement:
 
 - `Implemented: 100.00% (97/97)`
-- `Accuracy: 93.72%`, `Progress: 93.72%`
-- `.text` accepted/analysis parity: `0x12530` bytes on both sides
+- `Accuracy: 94.02%`, `Progress: 94.02%`
+- `.text` accepted/analysis parity: `0x12520` bytes on both sides
 - `datacmp` 362 variables / 0 issues, `verexp` empty, 6/6 vtables 100%
 - C4715 is expected for `SendTargetEvent` (reference leaves EAX unchanged on non-return paths); existing `h_mapui.cpp` C4244 warnings remain
+
+## `NAVIGATOR_MAP::CheckPoint` 21.12% -> 49.66% (functional identity pass, 2026-12-26)
+
+Checked `0x1000BE40` against `ref/rea/ida/NAVIGATOR/asm/1000BE40.asm`,
+`pseudocode/functions/1000BE40.c` and the Ghidra dump. The body is functionally
+identical: dx/dy setup, signed step selection, `abs`/max clamp at 2048, early
+`steps <= 0` return, `*blocked = 1`, centred sample bounds with signed `/ 2`,
+byte grid read, run-length/iteration success test, both Bresenham error wraps,
+and the iteration-limit return all match. The canonical
+`?CheckPoint@NAVIGATOR_MAP@@QAEHHHHHHHPAH@Z` symbol and argument order
+(`x0, y0, x1, y1, minRun, minSteps, blocked`) were rechecked against the
+`h_mapui.cpp` caller push sequence; the reference has no strings naming this
+method or its parameters.
+
+Source changes that raised the VC6 match from 21.12% to 49.66%:
+
+1. Use the positive step form `(dx == 0) ? 0 : (dx > 0 ? 1 : -1)` and
+   `(dy == 0) ? 0 : (dy > 0 ? 1 : -1)`, reproducing the reference
+   `setle`/`dec`/`and 2`/`dec` blocks, and `(absDx > absDy) ? absDx : absDy`.
+2. Do not cache `m_width` in a local: reference CSE keeps width in a stack
+   slot while its ECX is occupied by the `errorY` accumulator.
+3. Express the early guard as `if (steps > 0) { ... return 1; } return 0;`
+   so the zero-step exit sits in the trailing epilogue with the loop and
+   success blocks falling through as in the reference layout.
+
+Residue: the reference frame is `0x28` (10 locals) with `EBX=this` early,
+`EBP=errorX`, `ECX=errorY`, `ESI=steps`, `EBX=sampleX` and width/curY/iter
+in local slots, plus two dead stores (the inlined x0 home and a zero-extended
+`cellValue` temp) and a spilled `byte cellValue`. Ours is `0x14` with
+`ECX=width`, `EBP=errorY`, `errorX` in the reused x0 argument slot and the
+byte cell forwarded into a direct compare (159 vs 153 instructions / 400 vs
+414 bytes). Every branch, handler, call and statement is present; the
+remaining difference is a VC6 `/Og` register/stack-slot allocation and
+spill/forwarding tie.
+
+Module measured Accuracy **94.02%**, Progress **94.02%**, Implemented
+**100.00% (97/97)**, `.text` parity `0x12520`, `datacmp` 362 variables / 0
+issues, `verexp` empty, 6/6 vtables 100%.
 
 ## `NAVIGATOR::BuildRotatedQuad` 23.60% -> 100.00% (2026-12-26)
 
