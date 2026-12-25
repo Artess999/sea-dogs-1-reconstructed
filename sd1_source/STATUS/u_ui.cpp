@@ -279,21 +279,6 @@ void STATUS_UI_WRAPPER::SetMousePosition(dword x, dword y)
     m_viewportY = (int)y;
 }
 
-// 0x10011190
-void STATUS_UI_WRAPPER::ReleaseWidgets()
-{
-    int i;
-    for (i = 0; i < m_widgetCount; ++i)
-    {
-        CControl *widget = m_widgets[i];
-        if (widget)
-            delete widget;
-    }
-    m_active = -1;
-    m_widgetCount = 0;
-    m_mouseDown = 0;
-}
-
 // 0x10011210
 CButton *STATUS_UI_WRAPPER::CreateButton(dword id, RECT *rect, int state, int flags, dword callback, dword user)
 {

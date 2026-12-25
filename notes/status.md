@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (2026-12-25; reccmp closure not reached yet). All
 **229/229** reccmp function rows are implemented/matched at row level
-(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **98.50%**;
+(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **98.77%**;
 `datacmp` **1078 variables / 0 issues**;
 empty `verexp`; all **12 vtables 100%**; annotations lint clean and the PE
 missed-method audit clean (`gap-unexplained: 0`, `0 strong` outside-IDA).
@@ -17,8 +17,8 @@ present).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.50%**, Progress **98.50%**, Implemented **100.00% (229 / 229)** |
-| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 219 rows raw 100%, 22 rows below 100% |
+| `reccmp --nolib` | Accuracy **98.77%**, Progress **98.77%**, Implemented **100.00% (229 / 229)** |
+| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 220 rows raw 100%, 21 rows below 100% |
 | `reccmp-datacmp --all --verbose` | **1078 variables, 0 issues** (`_holdrand` from `rand.obj` is not a PDB public) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **12 tables, 100%**: `Entity` `0x1001d120`, `STATUS_IDF` `0x1001d144`, `CLogBook` `0x1001d2f8`, `STATUS` `0x1001d45c`, `CSChest` `0x1001d798`, `CSGoods` `0x1001da3c`, `CSShip` `0x1001dc34`, `CSStuff` `0x1001dec0`, `CControl` `0x1001dee8`, `CButton` `0x1001df08`, `CEdit` `0x1001df28`, `CScroll` `0x1001df48` |
@@ -532,7 +532,7 @@ Catalogue/name decisions checked against the reference PE and PDB:
   frame / branch-layout residues.
 - **Low-row residue evidence:** top low rows are
   `CSStuff::ProcessMessage` 23.4%, `STATUS_FONT::BlendSurfaces` 24.7%,
-  `CSGoods::Scroll_Tovar` 33.1%, `STATUS_UI_WRAPPER::ReleaseWidgets` 40.0%.
+  `CSGoods::Scroll_Tovar` 33.1%.
   These retain the full branch/call/field set; their differences are
   register allocation, branch layout and frame-slot ordering. In particular
   `CSStuff::ProcessMessage` reference switch table has only cases
@@ -1613,3 +1613,23 @@ import or resource is missing.
   vtable writes. No reference string names the destructor or locals; the
   canonical PDB symbol `??1STATUS@@UAE@XZ` anchors the identity (the IDA
   `std::locale::_Locimp` name was a wrong inventory name).
+
+- **STATUS_UI_WRAPPER::ReleaseWidgets (0x10011190) exact and REA recheck
+  (2026-12-25):** row is now `100%` (up from 40.00%; STATUS Accuracy/Progress
+  98.50 -> **98.77%**, Implemented 229 / 229, 220 rows raw 100% / 21 below
+  100%, `.text` parity `0x1b26a`, `datacmp` 1078 variables / 0 issues,
+  `verexp` empty, 12 vtables 100%). REA IDA/Ghidra asm confirms the 89-byte
+  body: widget-count guard, per-slot null test and `delete widget` (inlined
+  `CControl` vtable reset then `operator delete`), count reload each iteration,
+  then `m_active = -1`, `m_widgetCount = 0`, `m_mouseDown = 0`. Source-shape
+  closure: the widget loop was already semantically complete, but in
+  `u_ui.cpp` the compiler emitted an out-of-line `CControl::~CControl` call and
+  kept the pointer/counter in callee-saved registers. Moving
+  `ReleaseWidgets` into `u_control.cpp` beside the `CControl::~CControl`
+  definition lets VC6 inline the empty base destructor (`mov [eax], CControl
+  vftable` + `operator delete`) with `eax`/`edi`/`ebx` allocation matching the
+  reference exactly, while `CreateButton`/`CreateEdit` in `u_ui.cpp` keep the
+  reference out-of-line destructor calls and `CScroll::~CScroll` keeps its
+  inlined base-dtor tail. No reference string names the method or locals; the
+  canonical PDB symbol `?ReleaseWidgets@STATUS_UI_WRAPPER@@QAEXXZ` anchors the
+  identity and `widget` remains the semantic local name.

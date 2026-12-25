@@ -66,6 +66,21 @@ CControl::~CControl()
 {
 }
 
+// 0x10011190
+void STATUS_UI_WRAPPER::ReleaseWidgets()
+{
+    int i;
+    for (i = 0; i < m_widgetCount; ++i)
+    {
+        CControl *widget = m_widgets[i];
+        if (widget)
+            delete widget;
+    }
+    m_active = -1;
+    m_widgetCount = 0;
+    m_mouseDown = 0;
+}
+
 // 0x1000EE00
 CButton::CButton(API2D *api2d)
 {
