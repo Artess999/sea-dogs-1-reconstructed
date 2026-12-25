@@ -21,11 +21,20 @@ int SQC_SHIP_INFO::Init(VAPI *api, SERVICE *service)
         return 0;
 
     m_texture = service->LoadTextureResource((dword)g_strIconsShipInfoTf);
-    RECT rc = {0, 0, 320, 50};
-    RECT srcRect = {0, 0, 256, 50};
-    RECT texRect = {0, 0, 256, 256};
-    m_quad.SetupEx(m_texture, rc, service, texRect, srcRect);
-    m_font = api->LoadFontPage(g_strArial_2, 10, 0);
+    RECT rc;
+    memset(&rc, 0, sizeof(rc));
+    rc.right = 320;
+    rc.bottom = 50;
+    RECT texRect;
+    memset(&texRect, 0, sizeof(texRect));
+    texRect.right = 256;
+    texRect.bottom = 256;
+    RECT srcRect;
+    memset(&srcRect, 0, sizeof(srcRect));
+    srcRect.right = 256;
+    srcRect.bottom = 50;
+    m_quad.SetupEx(m_texture, rc, m_service, texRect, srcRect);
+    m_font = m_api->LoadFontPage(g_strArial_2, 10, 0);
     return 1;
 }
 

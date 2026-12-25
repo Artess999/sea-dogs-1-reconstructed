@@ -8,16 +8,16 @@ reccmp closure not reached).
 | item | result |
 |---|---|
 | module bodies | 84 (`ref_inventory --check-catalogue`: 84 module bodies, 94 markers incl. 10 LIBRARY rows; no missing module body) |
-| reccmp (`--nolib`) | **Accuracy 96.60%**, **Progress 96.60%**, **Implemented 100.00% (84 / 84)** |
-| exact rows | 75 / 84 at 100.00% |
+| reccmp (`--nolib`) | **Accuracy 97.28%**, **Progress 97.28%**, **Implemented 100.00% (84 / 84)** |
+| exact rows | 76 / 84 at 100.00% |
 | `datacmp --all --verbose` | **137 variables, 0 issues** |
 | `verexp` | empty |
 | vtables | **3 / 3, 100%** (`SQC_IDF`, `Entity`, `SQUAD_CONTROL`) |
-| `.text` parity | accepted == analysis **0xc33a bytes** (`build_debug_vc6.py`) |
+| `.text` parity | accepted == analysis **0xc36a bytes** (`build_debug_vc6.py`) |
 | toolchain | VS6 SP3 `C2` 12.00.8447 (`0x0b/8447` module objects 11/11); CRT RTM `0x0a/8168`; `/ML`; fingerprint **LIB-DIFF** (benign CRT closure, ref-only product 12 build 7291) |
 | target flags | `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Gy","/Ow"]` in `tools/recon/targets.json` |
 
-The current report records `Accuracy 96.60%`, `Progress 96.60%`, with
+The current report records `Accuracy 97.28%`, `Progress 97.28%`, with
 **84 / 84 implemented** and **3 / 3 vtables at 100%**.
 
 ## Sea-save interface input fix (2026-12-22)
@@ -300,6 +300,17 @@ selection/cycle helpers so `CycleCommandNext`/`UpdateCommandState` call
   `Realize 44.71`, `ProcessMessage 46.72`, `AddShip 57.38`, `DelShip 74.29`,
   `AddAllShips 94.64`.
 
+## SQC_SHIP_INFO::Init closure (2026-12-25)
+
+`SQC_SHIP_INFO::Init` **42.29 -> 100.00** (instruction-identical,
+`0x100021f0`, 280 bytes). The reference RECT schedule closes when `rc`,
+`texRect` and `srcRect` all use the `memset`-then-field idiom in declaration
+order `rc`, `texRect`, `srcRect`, and the `SetupEx`/`LoadFontPage` calls read
+`m_service`/`m_api` instead of keeping the parameters live across the call,
+which frees `ebx`/`edi` for VC6's zero-register rematerialization. Module
+Accuracy/Progress **96.60 -> 97.28**, 76 / 84 exact rows, `.text` parity
+`0xc36a`.
+
 ## Audit evidence
 
 - `blindspots.py --module SQUAD_CONTROL`: 282 reference procedures; 93 annotated
@@ -329,13 +340,13 @@ selection/cycle helpers so `CycleCommandNext`/`UpdateCommandState` call
 ## Remaining residues (functional identity reached)
 
 Every reference module body has an implementation, including both catch
-handlers on all 13 EH functions. All 84 module rows are matched; the 9
+handlers on all 13 EH functions. All 84 module rows are matched; the 8
 non-exact rows are compiler register-allocation / scheduling / FPU / local
-stack-slot / RECT-call-shape tie-breaks, not missing statements or handlers.
+stack-slot tie-breaks, not missing statements or handlers.
 The lowest rows are `ProcessMessage(dword,dword,dword)` 33.69%,
-`Realize` 37.65%, `SQC_SHIP_DATA::Init` 38.22%, `SQC_SHIP_INFO::Init`
-42.29%, `SQC_SHIP_DATA::Draw` 85.92%, `SQC_ACTION_ICON::Draw` 90.72%,
-`SQC_COMMAND::Draw` 91.28%, `CycleCommandNext` 96.74%, `SQC_FindChar` 97.62%.
+`Realize` 37.65%, `SQC_SHIP_DATA::Init` 38.22%, `SQC_SHIP_DATA::Draw`
+85.92%, `SQC_ACTION_ICON::Draw` 90.72%, `SQC_COMMAND::Draw` 91.28%,
+`CycleCommandNext` 96.74%, `SQC_FindChar` 97.62%.
 
 Notable structural causes:
 
@@ -358,11 +369,6 @@ Notable structural causes:
   post-call x87 evaluation order (`fld x/fadd 6; fld y/fadd 27` vs `fld y/...;
   __ftol; fld x/...`). The gap is compiler frame packing over the same
   statements; filling it with unused locals would violate the style rule.
-- `SQC_SHIP_INFO::Init`: reference frame size now matches; remaining
-  differences are argument-pack register choices and the order/place of the
-  outgoing RECT temporaries (the `SQC_COMMAND::Setup` and
-  `SQC_ACTION_ICON::Setup` closures above use the reference's
-  `memset`-initialised RECT idiom).
 - `SQC_ACTION_ICON::Draw` (90.72%): both `SetupEx` branches, the merged
   `SetColor` constant push and the trailing `SetRect` are instruction-identical;
   only the prologue/epilogue allocation differs. The reference keeps `m_active`
