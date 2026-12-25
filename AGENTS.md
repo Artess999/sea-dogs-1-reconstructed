@@ -208,7 +208,13 @@ Strictly forbidden (do not use to force a match):
    `SaveSurfaceAsTga` (`sd1_source/MENU/ui_helpers.cpp`), and
    `INTRO_FONT::BlendSurfaces` (`sd1_source/INTRODUCTION/g_font.cpp`) — the
    reference bodies are hand-written assembly that VC6 C cannot reproduce
-   (`notes/town.md`, `notes/menu.md`, `notes/introduction.md`).
+   (`notes/town.md`, `notes/menu.md`, `notes/introduction.md`). Also
+   **user-approved 2026-12-25** from the same compiler-source recognition
+   pass: `STATUS_FONT::BlendSurfaces` (`sd1_source/STATUS/u_font.cpp`),
+   `RansackFont::BlendSurfaces` (`sd1_source/RANSACK/f_font.cpp`),
+   `MAP_FONT::BlendSurfaces` (`sd1_source/MAP/4_font.cpp`), `INTRO_FONT`
+   `BlendSurfaces` in `INTRODUCTION_NEW` (`sd1_source/INTRODUCTION_NEW/g_font.cpp`)
+   and `VIDEO_AVI::Frame` (`sd1_source/VideoCamera/d_avi.cpp`).
    **Recognising reference inline asm (MSVC6):** prove the reference source
    contained an asm block before writing one. Evidence from the decompiled
    compiler (`D:\msvc6-research\MSVC6-decomp`):
@@ -235,9 +241,8 @@ Strictly forbidden (do not use to force a match):
      result to a low byte.
    Record the body forms from `ref/rea/ida/<T>/asm/*.asm` and the compiler
    evidence in `notes/<T>.md`; without user approval keep clean C and document
-   the residue instead of adding asm. Known unapproved candidates with the same
-   fingerprint: `STATUS`/`RANSACK`/`MAP`/`INTRODUCTION_NEW`
-   `*_FONT::BlendSurfaces` and `VideoCamera::VIDEO_AVI::Frame` (still clean C).
+   the residue instead of adding asm. If the same fingerprint appears in
+   another function, ask the user before adding its asm block.
 5. **No `goto` spaghetti.** Use standard `if`/`else`, `for`, `while`, and
    `switch`. Only use `goto` for standard C cleanup/error-exit patterns.
 6. **Semantic names.** Entity names (variables, parameters, classes, structs,
