@@ -701,76 +701,73 @@ dword CSStuff::ProcessMessage(dword iMsg, dword wParam, dword lParam)
         POINT pt;
         GetCursorPoint(&pt);
         m_wrapper->ProcessMessage(&pt, iMsg, wParam, lParam);
-        if (iMsg > WM_LBUTTONDOWN)
+        if (iMsg <= WM_LBUTTONDOWN)
         {
-            if (iMsg == WM_MOUSEWHEEL)
+            if (iMsg != WM_LBUTTONDOWN)
             {
-                int delta = (int)(ShortToDouble(wParam >> 16) * g_wheelDeltaScale);
-                int buttonId = -1;
-                if (PtInRect(&m_officerRect, pt))
-                    buttonId = (delta < 0) + 15;
-                if (PtInRect(&m_skillsRect, pt))
-                    buttonId = (delta < 0) + 17;
-                if (buttonId >= 0)
+                if (iMsg == WM_KEYDOWN)
                 {
-                    int count = delta < 0 ? -delta : delta;
-                    for (int i = 0; i < count; ++i)
+                    switch (wParam)
                     {
-                        CButton *button = (CButton *)m_buttons[buttonId].m_control;
-                        button->m_result = 1;
-                        button->m_dragStep = 1;
-                        button->Update();
+                        case VK_DELETE:
+                            FireCurrentOfficer();
+                            break;
+                        case '=':
+                        case VK_ADD:
+                            AddOneSkillPoint();
+                            break;
+                        case VK_ESCAPE:
+                            m_buttons[11].m_control->m_result = 1;
+                            m_buttons[11].m_control->Update();
+                            STATUS_SwitchScreen(10);
+                            break;
+                        default:
+                            break;
+                    }
+                }
+            }
+            else
+            {
+                POINT hit;
+                hit.x = (int)(lParam & 0xFFFF);
+                hit.y = (int)(lParam >> 16);
+                for (int officerIndex = m_officerDrawStart; officerIndex < m_officerDrawEnd; ++officerIndex)
+                {
+                    if (PtInRect(&m_officerRowRects[officerIndex], hit) && m_selectedOfficer != officerIndex)
+                    {
+                        m_selectedOfficer = officerIndex;
+                        DrawOfficers();
+                        break;
+                    }
+                }
+                for (int skillIndex = m_skillDrawStart; skillIndex < m_skillDrawEnd; ++skillIndex)
+                {
+                    if (PtInRect(&m_skillRowRects[skillIndex], hit) && m_selectedSkill != skillIndex)
+                    {
+                        m_selectedSkill = skillIndex;
+                        DrawSkills();
+                        break;
                     }
                 }
             }
         }
-        else if (iMsg == WM_LBUTTONDOWN)
+        else if (iMsg == WM_MOUSEWHEEL)
         {
-            int x = (int)(lParam & 0xFFFF);
-            int y = (int)(lParam >> 16);
-            for (int officerIndex = m_officerDrawStart; officerIndex < m_officerDrawEnd; ++officerIndex)
+            short delta = (short)(wParam >> 16);
+            int steps = (int)(delta * g_wheelDeltaScale);
+            int buttonId = -1;
+            if (PtInRect(&m_officerRect, pt))
+                buttonId = (steps < 0) + 15;
+            if (PtInRect(&m_skillsRect, pt))
+                buttonId = (steps < 0) + 17;
+            if (buttonId >= 0)
             {
-                POINT hit;
-                hit.x = x;
-                hit.y = y;
-                if (PtInRect(&m_officerRowRects[officerIndex], hit) && m_selectedOfficer != officerIndex)
+                for (int wheelStep = 0; wheelStep < abs(steps); ++wheelStep)
                 {
-                    m_selectedOfficer = officerIndex;
-                    DrawOfficers();
-                    break;
+                    ((CButton *)m_buttons[buttonId].m_control)->m_result = 1;
+                    ((CButton *)m_buttons[buttonId].m_control)->m_dragStep = 1;
+                    ((CButton *)m_buttons[buttonId].m_control)->Update();
                 }
-            }
-            for (int skillIndex = m_skillDrawStart; skillIndex < m_skillDrawEnd; ++skillIndex)
-            {
-                POINT hit;
-                hit.x = x;
-                hit.y = y;
-                if (PtInRect(&m_skillRowRects[skillIndex], hit) && m_selectedSkill != skillIndex)
-                {
-                    m_selectedSkill = skillIndex;
-                    DrawSkills();
-                    return 1;
-                }
-            }
-        }
-        else if (iMsg == WM_KEYDOWN)
-        {
-            switch (wParam)
-            {
-                case VK_ESCAPE:
-                    m_buttons[11].m_control->m_result = 1;
-                    m_buttons[11].m_control->Update();
-                    STATUS_SwitchScreen(10);
-                    break;
-                case VK_DELETE:
-                    FireCurrentOfficer();
-                    break;
-                case '=':
-                case VK_ADD:
-                    AddOneSkillPoint();
-                    break;
-                default:
-                    break;
             }
         }
         return 1;

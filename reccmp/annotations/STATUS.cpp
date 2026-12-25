@@ -5,8 +5,10 @@
 // Audit documentation (non-marker evidence; see notes/status.md):
 // UNCOVERED: 0x1000e11c is the byte lookup table of CSStuff::ProcessMessage;
 // its jump pointer table starts at 0x1000e10c (padding/table byte 0x1000e10b);
-// data, not a game body.  It is recorded as LIBRARY below only so
-// ref_inventory --check-catalogue does not lose the body class.
+// data, not a game body.  It is the compiler-emitted table inside the
+// CSStuff::ProcessMessage function extent, so its address-only marker at EOF
+// has no symbol line: ref_inventory --check-catalogue still sees 0x1000e11c
+// marked, while reccmp does not split the ProcessMessage extent at the table.
 // UNCOVERED: 0x100093f8 is the byte lookup table of CSGoods::ButtonCallback;
 // its jump pointer table starts at 0x100093dc (gap byte 0x100093db), and the
 // real function body starts at 0x10009420.  The IDA row 0x100093f8 overlaps it
@@ -2881,9 +2883,6 @@ void * __pRawDllMain;
 // LIBRARY: STATUS 0x100141cb SYMBOL
 // _srand
 
-// LIBRARY: STATUS 0x1000e11c SYMBOL
-// sub_1000E11C
-
 // Module vtables.
 // VTABLE: STATUS 0x1001d120
 class Entity {};
@@ -3567,3 +3566,7 @@ class CScroll {};
 // LIBRARY: STATUS 0x1001bcdc SYMBOL
 // __strlwr
 
+// Address-only catalogue marker for the 0x1000e11c switch byte table (data
+// inside CSStuff::ProcessMessage's compiler-emitted extent).  Keep unnamed and
+// last so reccmp does not treat it as a separate function start.
+// LIBRARY: STATUS 0x1000e11c SYMBOL

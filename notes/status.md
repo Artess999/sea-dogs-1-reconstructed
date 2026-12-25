@@ -1,8 +1,8 @@
 # STATUS - reconstruction record
 
-Status: **IN PROGRESS** (2026-12-25; reccmp closure not reached yet). All
+Status: **IN PROGRESS** (2026-12-26; reccmp closure not reached yet). All
 **229/229** reccmp function rows are implemented/matched at row level
-(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **99.30%**;
+(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **99.72%**;
 `datacmp` **1078 variables / 0 issues**;
 empty `verexp`; all **12 vtables 100%**; annotations lint clean and the PE
 missed-method audit clean (`gap-unexplained: 0`, `0 strong` outside-IDA).
@@ -17,12 +17,12 @@ present).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.30%**, Progress **99.30%**, Implemented **100.00% (229 / 229)** |
-| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 221 rows raw 100%, 20 rows below 100% |
+| `reccmp --nolib` | Accuracy **99.72%**, Progress **99.72%**, Implemented **100.00% (229 / 229)** |
+| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 223 rows raw 100%, 18 rows below 100% |
 | `reccmp-datacmp --all --verbose` | **1078 variables, 0 issues** (`_holdrand` from `rand.obj` is not a PDB public) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **12 tables, 100%**: `Entity` `0x1001d120`, `STATUS_IDF` `0x1001d144`, `CLogBook` `0x1001d2f8`, `STATUS` `0x1001d45c`, `CSChest` `0x1001d798`, `CSGoods` `0x1001da3c`, `CSShip` `0x1001dc34`, `CSStuff` `0x1001dec0`, `CControl` `0x1001dee8`, `CButton` `0x1001df08`, `CEdit` `0x1001df28`, `CScroll` `0x1001df48` |
-| `.text` | accepted/analysis parity `.text 0x1b1ea bytes on both sides` (`build_debug_vc6.py --target STATUS`) |
+| `.text` | accepted/analysis parity `.text 0x1b1ca bytes on both sides` (`build_debug_vc6.py --target STATUS`) |
 | toolchain | VS6 **SP3** `C2` 12.00.**8447**, `CL` 12.00.8168, `C1`/`C1XX` 12.00.8472, `LINK` 6.00.8447 + RTM `VC98\LIB`, `/ML`; ref Rich 8 entries (module objects `0x0b/8447` x20), ours 7 entries (`0x0b/8447` x17), ref-only `0xc1c7b`, count diffs `0x10000 73/70`, `0xa1fe8 86/81`, `0xb20ff 20/17`, verdict **LIB-DIFF** (AliasObj/closure residue; no missing code/import/resource) |
 | target row | `tools/recon/targets.json` STATUS `cflags` = `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Ow","/GX"]`, per-file `/Gy` on `s_chest.cpp`, `u_control.cpp`, `u_path.cpp`, `u_ui.cpp` (folds the empty ret stubs like the reference), `ldflags` = `[]`; `libs` unchanged (empty) |
 | source layout | `sd1_source/STATUS/`: `STATUS.h` (types/interfaces/layouts), `STATUS_data.h` + `0_data.cpp` (module strings/data), `0_globals.cpp` (module mutable globals), `a_idf.cpp` (STATUS_IDF methods, STATUS_DATA loaders/checks), `c_logbook.cpp` (CLogBook), `i_create.cpp` (token/rect/UI creation helpers), `p_player.cpp` (player advance/fire), `s_status.cpp` (STATUS + CreateEntity/switch/draw), `s_chest.*`, `s_goods.*`, `s_ship.*`, `s_stuff.*` (four panels + helpers), `u_control.cpp`, `u_font.cpp`, `u_misc.cpp`, `u_path.cpp`, `u_ui.cpp` (UI/control/font/path framework), `z_late.cpp` (out-of-line base methods, skill helpers, moved IDF ctor/find, CutToken, STATUS_DATA dtor) |
@@ -530,14 +530,11 @@ Catalogue/name decisions checked against the reference PE and PDB:
   UI manager `Execute`/`Dispatch`, `Remove`, and `RemoveWidget` loop shapes
   now follow the reference pseudo-code; remaining low rows are register /
   frame / branch-layout residues.
-- **Low-row residue evidence:** top low rows are
-  `CSStuff::ProcessMessage` 23.4%, `CSGoods::Scroll_Tovar` 79.2%,
-  `STATUS::Execute` 85.7%.
+- **Low-row residue evidence:** top low rows are `STATUS::Execute` 85.7%,
+  `CSStuff::AddOneSkillPoint` 85.7%, `CSStuff::DelOneSkillPoint` 85.7% and
+  `STATUS_PATH::ResolveAt` 87.2%.
   These retain the full branch/call/field set; their differences are
-  register allocation, branch layout and frame-slot ordering. In particular
-  `CSStuff::ProcessMessage` reference switch table has only cases
-  27, 46, 61/107 (all four handled; 77 in-range default entries); its diff
-  is branch-shape only.
+  register allocation, branch layout and frame-slot ordering.
 - **BlitImageRect (0x10013330) exact and REA recheck:** like the neighboring
   blit helpers, the rejected-handle path in the reference leaves EAX untouched
   (no `xor eax, eax`; C4715 expected) instead of returning zero. Removing
@@ -1676,3 +1673,31 @@ import or resource is missing.
   top/bottom fields for the thumb y/bottom positions so the frame is `0x20`
   and the loop index stays in `edi`, and keep the separate `part`/`buttonIndex`
   loops (sharing one pre-switch index spills `s` and adds 4 frame bytes).
+
+- **CSStuff::ProcessMessage (0x1000DEA0) exact and REA/naming recheck
+  (2026-12-26):** row is now `100%` (up from 23.36%; STATUS Accuracy/Progress
+  99.30 -> **99.72%**, Implemented 229 / 229, 223 rows raw 100% / 18 below
+  100%, `.text` parity `0x1b1ca`, `datacmp` 1078 variables / 0 issues,
+  `verexp` empty, 12 vtables 100%). REA IDA/Ghidra bodies confirm the full
+  body: unconditional cursor/wrapper dispatch, LMouse row hit-tests over
+  `m_officerRowRects`/`m_skillRowRects`, `WM_KEYDOWN` `wParam` switch over
+  VK_DELETE/`=`/VK_ADD/VK_ESCAPE (jump table with 27..107 range and byte case
+  map), wheel delta `(short)(wParam >> 16) * g_wheelDeltaScale`, officer/skill
+  rect hit-tests and per-step `m_result`/`m_dragStep`/`Update`, plus both EH
+  handlers. Source-shape closure: use the reference branch tree
+  `if (iMsg <= WM_LBUTTONDOWN) { if (iMsg != WM_LBUTTONDOWN) { if (iMsg ==
+  WM_KEYDOWN) ... } else ... } else if (iMsg == WM_MOUSEWHEEL) ...`; hold the
+  LMouse point in one branch-scope `POINT hit`; make the skill-loop match
+  `break` rather than an inner `return 1` (same result, single shared
+  epilogue); order the keyboard cases Delete, `=`/VK_ADD, Escape (the reference
+  emitted block order, which matches the jump table indices and shared
+  epilogue); use `short delta` + `int steps` and `abs(steps)` in the wheel
+  loop; and cast `m_buttons[buttonId].m_control` directly at the three wheel
+  calls so the vtable load stays after the stores. The canonical
+  `"CSStuff::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)"` log
+  string anchors the method and parameter names; no reference string names
+  the locals. The 87-byte switch byte table at 0x1000e11c is compiler-emitted
+  inside the function extent; its address-only `LIBRARY` marker is kept at
+  EOF with no symbol line so `ref_inventory --check-catalogue` still sees the
+  IDA pseudo-body marked while reccmp keeps the table inside the ProcessMessage
+  extent (previously it split the extent at 0x1000e11c and penalised the row).
