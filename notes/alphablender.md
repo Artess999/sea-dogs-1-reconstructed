@@ -1,11 +1,11 @@
 # AlphaBlender - reconstruction record
 
-Status: **IN PROGRESS** (2026-12-23). First pass complete: **36/36**
-catalogued module bodies implemented and matched
-(`Implemented == function_count`); `datacmp` **1 variable / 0 issues**;
-`verexp` empty; all **4 vtables 100%**; PE structural audit clean in the
-module code range. Thirty-one of thirty-six function rows are exact
-(35/40 JSON rows including the four vtables); five rows are open
+Status: **IN PROGRESS** (2026-12-25). **37/37** catalogued functions
+implemented and matched (`Implemented == function_count`); `datacmp`
+**1 variable / 0 issues**; `verexp` empty; all **4 vtables 100%**; PE
+structural audit clean in the module code range. Thirty-three of
+thirty-seven function rows are raw exact (37/41 JSON rows including the
+four vtables; `Load` raw 0.98305 displays `100.00%*`); four rows are open
 codegen/register-allocation/FPU-scheduling residues, all with every
 statement, call and handler present. No raw pointer arithmetic, dummy
 variables, artificial volatility, cast chains, inline assembly, `goto`
@@ -16,8 +16,8 @@ added.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.05%**, Progress **97.05%**, Implemented **100.00% (36 / 36)** |
-| exact rows | **31 / 36** function rows at raw 1.0 + **4 / 4** vtables at 100.00% (35 / 40 JSON rows; `Load` raw `0.98305` displays as `100.00%*`); 5 open rows listed below |
+| `reccmp --nolib` | Accuracy **98.27%**, Progress **98.27%**, Implemented **100.00% (37 / 37)** |
+| exact rows | **33 / 37** function rows at raw 1.0 + **4 / 4** vtables at 100.00% (37 / 41 JSON rows; `Load` raw `0.98305` displays as `100.00%*`); 4 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **1 variable, 0 issues**: `g_service` (ref `0x100097b4`, BSS pointer, MATCH null) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **4 tables, 100%**: `ALPHABLENDER_BASE` `0x10008098`, `Entity` `0x100080c4`, `AlphaBlender` `0x100080e8`, `ALPHABLENDER_ITEM` `0x10008114` |
@@ -29,30 +29,38 @@ added.
 | target row | `tools/recon/targets.json`: `libs` `[]`, cflags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`; `/GX-` default; expected C4530 warning absent because module uses no C++ exceptions |
 | analysis parity | `.text 0x6022 bytes on both sides` (`python tools\reccmp\build_debug_vc6.py --target AlphaBlender`) |
 | structure audit | module code range `0x10001000..0x10002bb0` (first module `FUNCTION` to first `LIBRARY` `??3`): only span `0x100016fe` size 2 `padding` (`mov edi,edi` align); no `code`/`unclassified` span, `structure_only_strong` empty; weak outside-IDA starts `0x10001700` (7-entry switch jump table in `.text` after `ProcessMessage`, targets `0x10001313..0x1000168f`) and `0x100068a8` (CRT pointer table in library range); `blindspots`: `gap-unexplained: 1 (0 with non-padding bytes)`, 0 strong outside-IDA, Ghidra 115 procedures / 115 same-start / 31 IDA-only / 0 Ghidra-only; global audit spans `padding=4188B/23s`, `data=54B/2s`, `code=27B/1s`, `unclassified=28B/6s` (the non-padding spans are all CRT/library above the module range) |
-| catalogue | `ref_inventory --check-catalogue`: **36 module bodies, marked, no missing body**; annotation has **36 FUNCTION**, **8 LIBRARY**, **1 GLOBAL**, **4 VTABLE** markers; `annotations_lint.py` clean (exit 0) |
+| catalogue | `ref_inventory --check-catalogue`: **36 module bodies, marked, no missing body**; annotation has **37 FUNCTION**, **8 LIBRARY**, **1 GLOBAL**, **4 VTABLE** markers; `annotations_lint.py` clean (exit 0) |
 
 ## Inventory and catalogue
 
 `python tools\recon\ref_inventory.py --target AlphaBlender`: **146** bodies,
 **36 module**, **110 library**, **0 unknown**; export `0x10001150` is
-`?CreateEntity@@YAPAVEntity@@PAD@Z`.
+`?CreateEntity@@YAPAVEntity@@PAD@Z`. IDA/Ghidra merged the out-of-line
+`AlphaBlender::AlphaBlender` constructor at `0x10001170` into `CreateEntity`
+because `CreateEntity` ends in a near `jmp 0x10001170`; the reference has five
+`0x90` pad bytes after `CreateEntity`'s `ret` at `0x1000116a` and a
+16-byte-aligned constructor body. Defining the constructor non-inline after
+`CreateEntity` reproduces both reference bodies byte-for-byte; the catalogue
+marks `0x10001150` and `0x10001170` as separate `FUNCTION` rows (37 total).
 
-All 36 inventory module bodies are catalogued `FUNCTION` with our PDB symbol
-names. The eight `LIBRARY` boundary markers are `??3` (`0x10002bb0`),
-`__fpmath` (`0x10002bbb`), `__cfltcvt_init` (`0x10002bd3`), `??2`
-(`0x10002c0b`), `_realloc` (`0x10002c19`), `_free` (`0x10002d39`),
-`__CRT_INIT@12` (`0x10002d68`), and `__DllMainCRTStartup@12` (`0x10002e20`,
-inventory name `DllEntryPoint`).
+All 36 inventory module bodies plus the flow-discovered `0x10001170`
+constructor are catalogued `FUNCTION` with our PDB symbol names. The eight
+`LIBRARY` boundary markers are `??3` (`0x10002bb0`), `__fpmath` (`0x10002bbb`),
+`__cfltcvt_init` (`0x10002bd3`), `??2` (`0x10002c0b`), `_realloc`
+(`0x10002c19`), `_free` (`0x10002d39`), `__CRT_INIT@12` (`0x10002d68`), and
+`__DllMainCRTStartup@12` (`0x10002e20`, inventory name `DllEntryPoint`).
 
-The catalogue uses our PDB's folded public names for the scalar destructors:
+The catalogue uses our PDB's public names for the folded scalar destructor
 `??_EALPHABLENDER_BASE@@UAEPAXI@Z` (`0x10001050`), `??_GAlphaBlender@@UAEPAXI@Z`
-(`0x100011f0`), and `??_GALPHABLENDER_ITEM@@UAEPAXI@Z` (`0x100019a0`). The
-folded 5-byte Entity/base stubs at `0x10001080`, `0x10001090`, and
-`0x100010c0` are catalogued with the annotation's symbol aliases; reccmp
-displays the folded bodies under the public name our PDB keeps (`Entity::f4`,
-`Entity::ProcessMessage`, `ALPHABLENDER_BASE::ProcessMessage`). `SortEntries`
-(`0x10002a70`) is a local static function and is marked with a plain
-`FUNCTION` marker plus its plain symbol name.
+(`0x100011f0`), and `??_GALPHABLENDER_ITEM@@UAEPAXI@Z` (`0x100019a0`). With
+the out-of-line constructor, the folded surviving publics at the 5-byte Entity
+and base stubs are `?Realize@Entity@@UAEJKJ@Z` (`0x10001080`),
+`?ProcessMessage@Entity@@UAEKPAE@Z` (`0x10001090`),
+`?ProcessMessage@Entity@@UAEKKKK@Z` (`0x100010a0`), and
+`?Execute@ALPHABLENDER_BASE@@UAEKK@Z` (`0x100010c0`); reccmp displays them as
+the corresponding Entity/base method rows and all four vtables read 100.00%.
+`SortEntries` (`0x10002a70`) is a local static function and is marked with a
+plain `FUNCTION` marker plus its plain symbol name.
 
 ## Module bodies
 
@@ -69,7 +77,8 @@ displays the folded bodies under the public name our PDB keeps (`Entity::f4`,
 | 0x100010d0 | `Set6`: six dwords into `m_value` | 100 |
 | 0x10001120 | `SetValue`: `m_value[index]=value` | 100 |
 | 0x10001140 | `ALPHABLENDER_BASE::f4`: `mov eax,1; ret 8` | 100 |
-| 0x10001150 | export `CreateEntity`: `new AlphaBlender` + inline ctor | 57.89 |
+| 0x10001150 | export `CreateEntity`: `new AlphaBlender`, null check, tail `jmp` to ctor | 100 |
+| 0x10001170 | `AlphaBlender::AlphaBlender`: base/render ctors, vptr, fields, matrix | 100 |
 | 0x100011f0 | `AlphaBlender` scalar deleting destructor | 100 |
 | 0x10001270 | `AlphaBlender::Init`: API context 0, service context 2, flags `0x41` | 100 |
 | 0x100012d0 | `AlphaBlender::ProcessMessage`: seven switch types (allocate id, add item, find/add item by id, delete by pointer/id/handle/id+empty) | 97.77 |
@@ -99,11 +108,11 @@ displays the folded bodies under the public name our PDB keeps (`Entity::f4`,
 
 Four translation units match the reference Rich `0x0b/8447` x4 module
 objects: `a_base.cpp` (`ALPHABLENDER_BASE` methods),
-`b_alphablender.cpp` (`CreateEntity`, `AlphaBlender` `Init`,
-`ProcessMessage`, `f4`), `c_item.cpp` (`ALPHABLENDER_ITEM` methods,
-`g_service`), and `d_render.cpp` (`ALPHABLENDER_RENDER_MANAGER` methods,
-`SortEntries`). `AlphaBlender.h` is the local object/interface header; no
-`COMMON_H` header was changed.
+`b_alphablender.cpp` (`CreateEntity`, out-of-line `AlphaBlender::AlphaBlender`
+constructor, `Init`, `ProcessMessage`, `f4`), `c_item.cpp` (`ALPHABLENDER_ITEM`
+methods, `g_service`), and `d_render.cpp` (`ALPHABLENDER_RENDER_MANAGER`
+methods, `SortEntries`). `AlphaBlender.h` declares the constructor out-of-line
+and is the local object/interface header; no `COMMON_H` header was changed.
 
 Key layouts:
 
@@ -133,18 +142,7 @@ Key layouts:
 
 ## Residues (codegen/register-allocation/FPU scheduling, all statements present)
 
-1. **`CreateEntity` 57.89.** Source is `return new AlphaBlender;`; the
-   155-byte body contains the operator-new call, null return, base ctor and
-   render-manager ctor calls, all field stores, vtable store, matrix zeroing
-   and diagonal stores. Reference splits the null branch
-   (`test eax,eax; je; ...jmp` to a constructor block at interior
-   `0x10001170`) and saves `esi/edi` only on the non-null path; our compiler
-   saves them at entry, uses `mov esi,eax; xor edi,edi; cmp esi,edi; je` and
-   stores zeros through `edi` instead of `eax`. Defining the constructor
-   out of line reproduced the reference split shape but added an extra PDB
-   symbol, changed ICF folding of the 5-byte Entity stubs and broke the
-   vtable rows, so the clean in-class inline constructor was restored.
-2. **`ProcessMessage` 97.77 (was 56.59).** Restructured the two item-creation
+1. **`ProcessMessage` 97.77 (was 56.59).** Restructured the two item-creation
    cases around a shared `ALPHABLENDER_ITEM *item` and a common store/count/
    return tail after the switch (matching the reference's shared tail and
    removing the duplicated tail), made the loop conditions read
@@ -168,11 +166,11 @@ Key layouts:
    making case 0x10001 use an old-items-first helper body) also reorder the
    reference case-0x10001 realloc blocks, so this local-register-rotation tie
    is left as compiler entropy; all statements/calls are present.
-3. **`Load` 98.31.** The reference zeros the query with `rep stosd`, stores
+2. **`Load` 98.31.** The reference zeros the query with `rep stosd`, stores
    `m_size=0x7C` and then loads `model->m_geometry`; our compiler hoists the
    geometry load above the query setup and moves `lea ecx,[esp+0x2c]` one
    slot; every loop, service call and flag update is identical.
-4. **`AddRecord` 85.98 (was 72.18).** Capacity/realloc/zeroing, all three
+3. **`AddRecord` 85.98 (was 72.18).** Capacity/realloc/zeroing, all three
    vertex transform paths, cached A*B matrix product and cache invalidation
    are present. The final key block is exact: copying the first origin through
    a local `float v0[3]` with `memcpy`, accumulating the `v0[0]`/`v0[1]` sums
@@ -186,7 +184,7 @@ Key layouts:
    cached-path differences are compiler-canonical term order/orientation
    (`fld`/`fmul` operand swaps), with some column-0 products and most transform
    terms matching exactly. All statements, calls and handlers are present.
-5. **`SortEntries` 52.31.** Recursive split, left/right merge compare, all
+4. **`SortEntries` 52.31.** Recursive split, left/right merge compare, all
    remaining-entry copy loops and final temp-to-entries copy are present;
    the compiler assigns `start`/`left` to opposite callee-saved registers
    (`ebx/esi` vs `esi/ebx`), reuses argument spill slots differently and

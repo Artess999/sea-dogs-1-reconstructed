@@ -10,6 +10,22 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
     return new AlphaBlender;
 }
 
+AlphaBlender::AlphaBlender()
+{
+    m_itemCapacity = 0;
+    m_itemCount = 0;
+    m_items = 0;
+    m_api = 0;
+    m_service = 0;
+    m_nextId = 1;
+    memset(m_matrix, 0, sizeof(m_matrix));
+    unk_134 = 10000000.0f;
+    m_matrix[15] = 1.0f;
+    m_matrix[10] = 1.0f;
+    m_matrix[5] = 1.0f;
+    m_matrix[0] = 1.0f;
+}
+
 dword AlphaBlender::Init(void *api)
 {
     m_api = (VAPI *)api;
