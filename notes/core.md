@@ -25,7 +25,7 @@
   `annotations_lint.py --strict` exits 0.
 - Final reccmp (`--nolib`):
   - **Implemented 100.00% (114 / 114)**
-  - **Accuracy 93.72% / Progress 93.72%**
+  - **Accuracy 94.38% / Progress 94.38%**
   - **86 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
 - `build_debug_vc6.py --target CORE`: `.text 0x150da` bytes on both sides.
 - `reccmp-datacmp --target CORE --all --verbose`: **461 variables MATCH,
@@ -186,6 +186,29 @@ passing all format arguments to `VAPI_SEND_MESSAGE_OF(iface)(...)` fixes the
 former pass-2 mis-split without any SEH frame, duplicated register argument or
 ABI helper.
 
+## LCORE::SaveGame functional identity and residue (2026-12-25)
+
+REA IDA at `0x1000A430` confirms the full save path and all calls. Source
+alignment: shared `ClearStringTail(char *, int)` helper expands to the reference
+inline null-guarded `strlen` + `memset` tail clear; `written`, `size`,
+`questSize` and the first-loop pointer temp stay uninitialized where the
+reference has no initializer; the first player loop uses a local `p` copy for
+`WriteFile(&p)` plus a cached `name` pointer for the clear/write pair; the
+script loop caches `scriptName`; the quest-size branch initializes `questSize`
+in the `else` path; each loop has its own index variable; the sea/land window
+handles and the final `VAPI_SEND_MESSAGE_OF` call use the reference
+receiver/reload forms. Row is 77.67% (from 41.90%; CORE Accuracy/Progress
+94.38%, Implemented 114 / 114, `.text` parity `0x14fba`, `datacmp` 461 MATCH /
+0 issues, `verexp` empty). Remaining residue is C2 stack-slot/register
+allocation tie-breaks: the reference keeps `this` spill at `[esp+0x1c]`,
+groups `findHandle`/`iface`/`zombieEnd` at `[esp+0x20]`, and keeps
+`windowHandle`/`player` at `[esp+0x28]`; our compile shares `findHandle` with
+`windowHandle` at `[esp+0x1c]`, stores `this` at `[esp+0x20]`, keeps `size`,
+`questCount`, `questSize`, `zombieEnd`/`iface` shifted, and keeps land
+`player` in `edi` instead of the reference stack slot `[esp+0x28]`. The
+function body is functionally complete and instruction-matched outside those
+allocation ties.
+
 ## Per-row residues below 70% (all implemented and matched 1:1)
 
 Scores are from the final `reports/reccmp/CORE.json`.  Every reference body is
@@ -202,7 +225,6 @@ or handlers.
 | 0x1000c210 | `CORE_DecompressFile` | 37.50 | Copy/fill expand to reference rep movsd/stosd forms; local file-size/buffer register roles and frame (0x1c vs 0x18) differ |
 | 0x10003cd0 | `LCORE::LCORE` | 37.68 | Field initialization order matches; VC6 uses eax rather than ebx as the zero register and a different prologue/epilogue |
 | 0x1000d070 | `CORE_DIALOG::FindLinkAt` | 38.96 | Logic matches; data/limit register roles (`esi`/`edx`) and loop-edge layout differ from reference |
-| 0x1000a430 | `LCORE::SaveGame` | 39.35 | In-place `m_prevLocation` fixed; long-lived locals and register/write-branch roles differ (frame 0x2bc vs ref 0x2c8) |
 | 0x100014a0 | `CORE_ACTION::RunAction` | 63.57 | Functional identity restored: `LogActionMessage` inlines the action-log blocks with `g_actionLog*` globals, `ParseQuotedValue` is inlined with the reference quote scan and 15/16-argument bound, the address-taken shared `amount` scratch restores frame `0x22940`, and the negative `slotIdx` guard is present. Residue is C2 stack-slot pair ordering (`cmd`/`prev` and `typePtr`/`textPtr`), the `rem` computation (`sub`/`dec` vs reference `or`/`sub`/`add`), and register/spill tie-breaks in the switch cases |
 | 0x1000c810 | `LCORE::UpdateLoadingScreen` | 91.35 | Source matches the unpatched compiler output byte-for-byte (frame 0x208, loops, `strcat("seadogs.dat")`, handle check). Remaining residue is three binary patches in the reference image: `0x1000c84b` six NOPs replace `jle 0x1000c90e`, `0x1000c857` `EB 11` replaces `75 11`, and `0x1000c8ed` `EB 2C` replaces `75 2C`. Reccmp treats the skipped dead blocks in the reference as unreachable while our clean conditional branches keep them reachable; clean source cannot emit the patched NOPs/forced jumps |
 | 0x10006960 | `LCORE::LoadCharacterFiles` | 95.22 | Functional identity: loop/cleanup CFG, frame 0x254, local slots and all loader reads match. Residue is C2 register/scheduler tie-breaks: the isPlayer test keeps the player in EAX instead of ECX, the env block reuses one player load instead of reloading for the flags test, and the meta/name blocks use ECX/EDX for the array base instead of EDX/EAX |
