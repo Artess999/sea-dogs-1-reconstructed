@@ -104,8 +104,9 @@ dword WS_PROGRESS::Init(void *api)
 
     m_texture = m_service->LoadTextureResource((dword) "toolbar\\white-zapolnenie.tf");
 
-    m_child = m_api->CreateEntityDefault("ws_editstring", 0x40, 0);
     unk_8C = 0xFFFFFFFF;
+
+    m_child = m_api->CreateEntityDefault("ws_editstring", 0x40, 0);
 
     m_flags = 0;
 

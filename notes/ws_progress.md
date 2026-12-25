@@ -2,18 +2,17 @@
 
 Status: **closed** (2026-12-17). 16 module functions, all implemented,
 Accuracy **100.00%**, Progress **100.00%** (effective sum 16.0000; raw sum
-15.9888), Implemented 16/16. `datacmp` 3 variables (all MATCH), 0 issues;
+16.0000), Implemented 16/16. `datacmp` 3 variables (all MATCH), 0 issues;
 `verexp` empty; both vtables 100; `.text` `0x5302` on both sides (the
 reference's `.text` is `0x5302`); Rich set identical including counts
 (`COMPILER-MATCH`). The target row carries `/Ow`, which closed `SetText`
-(97.73 -> 100); `ProcessMessage` is now raw 100, and `Init` is 0.9888 effective
-100.
+(97.73 -> 100); `ProcessMessage` and `Init` are now raw 100.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 16/16 (effective sum 16.0000; raw sum 15.9888) |
+| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 16/16 (effective sum 16.0000; raw sum 16.0000) |
 | `datacmp --all` | 0 issues, 3 variables (`g_widget`, `g_height`, `__pRawDllMain`, all MATCH) |
 | analysis vs accepted `.text` | `0x5302` both, equal to the reference's `.text` (`0x52e2` in the first round) |
 | toolchain | VS6 SP3 (`C2` 12.00.8447) + RTM `VC98\LIB`, `/ML`, `/GX-`; Rich identical including counts (39 / 1 / 45 / 3 / **2** / 9 / 3) |
@@ -35,7 +34,7 @@ crosscheck ok.
 | 0x10001190 | `ret 0Ch` | `?f5@Entity@@UAEKKKK@Z` | 100 |
 | 0x100011a0 | base deleting destructor (32 B) | `??_GEntity@@UAEPAXI@Z` | 100 |
 | 0x100011c0 | derived deleting destructor (73 B) | `??_GWS_PROGRESS@@UAEPAXI@Z` | 100 |
-| 0x10001210 | `Init` (316 B) | `?Init@WS_PROGRESS@@UAEKPAX@Z` | 98.88 effective 100 |
+| 0x10001210 | `Init` (316 B) | `?Init@WS_PROGRESS@@UAEKPAX@Z` | 100 |
 | 0x10001350 | `ret 4`, returns 0 | `?Realize@WS_PROGRESS@@UAEKK@Z` | 100 |
 | 0x10001360 | visible pass (613 B) | `?Draw@WS_PROGRESS@@QAEXXZ` | 100 |
 | 0x100015d0 | slot 4: `if (m_ready) Draw(); return 0` | `?f4@WS_PROGRESS@@UAEKKK@Z` | 100 |
@@ -109,42 +108,15 @@ into the shared `Entity` ret-4 body), 4 (`f4`), 5 (`f5`) and 6
 
 ## Residues
 
-1. **`Init` 0.9888 (effective 100).** The row is a scheduling cluster, not missing work. The
-   winning source order is `m_1D8 = 1;` → `g_height = ...;` → the four
-   zero/`-1` stores → `memset` → the texture call; with that, the reference's
-   `mov ecx,0x40 / xor eax,eax / fmul / lea edi` set-up and the store block
-   line up. What is left:
-   - `mov ebp,1` is emitted before `lea edi,[esi+0x1AC]` and the `m_visible`
-     store before `mov eax,[ecx]`; the reference has `lea edi` first and the
-     store after `push edi`.
-   - the v06 setup (`push "toolbar…"`) and `fstp g_height` are emitted before
-     the store block; the reference has them after it.
-   - the `m_8C` store, and the `m_child`/`m_flags` stores, land one slot early:
-     the reference puts `m_8C` after the third `v35` push and the other two
-     after the `0x385` pushes.
-   - `m_direction`/`m_value` are emitted together after `m_color`; the
-     reference sinks them into the `v62` set-up.
-
-   Orders measured: stores → `g_height` → `memset` (0.8652), `m_1D8` →
-   `g_height` → stores → `memset` (**0.8989**, kept), `g_height` → `memset` →
-   stores (0.8229), `memset` → `g_height` → stores (0.6742), stores →
-   `memset` → `g_height` (0.6742), `memset` first (0.6667), `m_visible` after
-   `v29` (0.8229), `m_8C` before the `v35` call (0.8876).
-
-   The `m_8C` result is the one semantic wrinkle: a store cannot be emitted
-   before an opaque call it follows in source, so the reference's `+0x8C = -1`
-   before `call v35` means its source assigns `m_8C` first. That form scores
-   0.8876 because the scheduler then places the store a slot earlier than the
-   reference; the kept form assigns it after the call and wins one
-   instruction-pair elsewhere. Recorded rather than hidden.
-
+None. `Init` is raw 100: the source order `unk_1D8 = 1;` → `g_height = ...;` →
+the four zero/`-1` stores → `memset` → the texture call, with `unk_8C = -1`
+assigned before the `CreateEntityDefault` call, reproduces the reference's
+instruction sequence and scheduling exactly (the store lands between
+`push "ws_editstring"` and the call).
 
 ## Next
 
-Target closed at 100.00 / 100.00 effective. `Init` remains raw 0.9888 (effective
-100); its remaining slots are the `v06`/`fstp` against the store block,
-`mov ebp,1`, the `m_8C`/`m_child`/`m_flags` store slots and
-`m_direction`/`m_value` sinking into the `v62` set-up.
+Target closed at 100.00 / 100.00 on both effective and raw metrics.
 
 ProcessMessage closed (2026-12-17): replacing the seven case-level `return 0;`
 arms with `break;` plus the single final `return 0;` restores the reference's
