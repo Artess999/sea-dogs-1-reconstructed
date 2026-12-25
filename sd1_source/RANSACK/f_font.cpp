@@ -151,89 +151,141 @@ int *RansackFont::MeasureText(char *faceName, int size, int, const char *chars, 
 
 void RansackFont::BlendSurfaces(int destSurface, int sourceSurface)
 {
-    dword *src = (dword *)m_api2d->LockSprite(sourceSurface);
+    dword *srcPixels = (dword *)m_api2d->LockSprite(sourceSurface);
     g_srcPitch = m_api2d->GetSpriteRect(sourceSurface, 0);
-    WORD *dst = (WORD *)m_api2d->LockSprite(destSurface);
+    WORD *dstPixels = (WORD *)m_api2d->LockSprite(destSurface);
     g_dstPitch = m_api2d->GetSpriteRect(destSurface, 0);
     g_blendFillColor = 0;
     if (m_api2d->IsScreenFlipped())
     {
         g_blendShift[0] = 11;
         g_blendGreenMask = 0x3F003F;
-        if (m_hasAvg)
-            g_blendFillColor =
-                ((dword)m_avgB >> 3) + 8 * (((dword)m_avgG & 0x1FFFFFFC) + 32 * ((dword)m_avgR & 0xFFFFF8));
-        else
+        if (!m_hasAvg)
             g_blendFillColor = 0;
+        else
+            g_blendFillColor = ((dword)m_avgB >> 3) + 8 * ((m_avgG & 0x1FFFFFFC) + 32 * (m_avgR & 0xFFFFF8));
     }
     else
     {
         g_blendShift[0] = 10;
         g_blendGreenMask = 0x1F001F;
-        if (m_hasAvg)
-            g_blendFillColor =
-                ((dword)m_avgB >> 3) + 4 * (((dword)m_avgG & 0x3FFFFFF8) + 32 * ((dword)m_avgR & 0x1FFFFF8));
-        else
+        if (!m_hasAvg)
             g_blendFillColor = 0;
+        else
+            g_blendFillColor = ((dword)m_avgB >> 3) + 4 * ((m_avgG & 0x3FFFFFF8) + 32 * (m_avgR & 0x1FFFFF8));
     }
 
-    RECT info;
-    m_api2d->GetSpriteRect(destSurface, &info);
-    g_blendWidth = info.right;
-    g_blendHeight = info.bottom;
-    g_blendRow = 0;
-
-    dword srcPitch = g_srcPitch / sizeof(dword);
-    dword dstPitch = g_dstPitch / sizeof(WORD);
-    dword *srcRow = src;
-    WORD *dstRow = dst;
-    do
-    {
-        dword *row = srcRow;
-        WORD *drow = dstRow;
-        g_blendCol = 0;
-        do
+    RECT dstBounds;
+    m_api2d->GetSpriteRect(destSurface, &dstBounds);
+    g_blendWidth = dstBounds.right;
+    g_blendHeight = dstBounds.bottom;
+    // The reference pixel loop is hand-written assembly (identical to the
+    // INTRODUCTION/TOWN/MENU/STATUS/MAP BlendSurfaces bodies); the __asm
+    // block reproduces its EBP frame, register allocation and instruction
+    // stream exactly.
+    __asm
         {
-            dword pixel0 = row[0];
-            dword pixel1 = row[srcPitch];
-            dword value = pixel1 | pixel0;
-            if (value)
-            {
-                dword fillPixel0 = pixel0;
-                if ((fillPixel0 & 0xFFFF0000) == 0)
-                    fillPixel0 |= (WordToDword(g_blendFillColor)) << 16;
-                if ((fillPixel0 & 0xFFFF) == 0)
-                    fillPixel0 |= WordToDword(g_blendFillColor);
-                dword fillPixel1 = pixel1;
-                if ((fillPixel1 & 0xFFFF0000) == 0)
-                    fillPixel1 |= (WordToDword(g_blendFillColor)) << 16;
-                if ((fillPixel1 & 0xFFFF) == 0)
-                    fillPixel1 |= WordToDword(g_blendFillColor);
-                g_blendPixel0 = fillPixel0;
-                g_blendPixel1 = fillPixel1;
-
-                unsigned int channelSum = (g_blendPixel0 & 0x1F001F) + (g_blendPixel1 & 0x1F001F);
-                unsigned int channelAvg = ((channelSum & 0xFF) + ((channelSum >> 16) & 0xFF)) >> 2;
-                unsigned int shiftedSum =
-                    ((g_blendPixel0 >> g_blendShift[0]) & 0x1F001F) + ((g_blendPixel1 >> g_blendShift[0]) & 0x1F001F);
-                unsigned int shiftedAvg = ((shiftedSum & 0xFF) + ((shiftedSum >> 16) & 0xFF)) >> 2;
-                value = (shiftedAvg << g_blendShift[0]) | channelAvg;
-                unsigned int greenSum =
-                    ((g_blendPixel0 >> 5) & g_blendGreenMask) + ((g_blendPixel1 >> 5) & g_blendGreenMask);
-                unsigned int greenAvg = ((greenSum + (greenSum >> 16)) >> 2) & g_blendGreenMask;
-                value |= greenAvg << 5;
-            }
-            ++row;
-            *drow++ = (WORD)value;
-            ++g_blendCol;
-        } while (g_blendWidth > g_blendCol);
-        dstRow += dstPitch;
-        ++g_blendRow;
-        srcRow += srcPitch * 2;
-    } while (g_blendHeight > g_blendRow);
-
-    m_api2d->UnlockSprite(destSurface, dst);
-    m_api2d->UnlockSprite(sourceSurface, src);
+        mov g_blendRow, 0
+        mov esi, srcPixels
+        mov edi, dstPixels
+        mov edx, g_srcPitch
+    blend_outer:
+        push edi
+        push esi
+        mov dword ptr g_blendCol, 0
+    blend_inner:
+        mov eax, dword ptr [esi]
+        mov ebx, dword ptr [esi+edx]
+        mov ecx, eax
+        or ecx, ebx
+        jz blend_skip
+        xor ecx, ecx
+        test eax, 0FFFF0000h
+        setz cl
+        neg cx
+        and ecx, g_blendFillColor
+        shl ecx, 10h
+        or eax, ecx
+        xor ecx, ecx
+        test eax, 0FFFFh
+        setz cl
+        neg cx
+        and ecx, g_blendFillColor
+        or eax, ecx
+        xor ecx, ecx
+        test ebx, 0FFFF0000h
+        setz cl
+        neg cx
+        and ecx, g_blendFillColor
+        shl ecx, 10h
+        or ebx, ecx
+        xor ecx, ecx
+        test ebx, 0FFFFh
+        setz cl
+        neg cx
+        and ecx, g_blendFillColor
+        or ebx, ecx
+        mov g_blendPixel0, eax
+        mov g_blendPixel1, ebx
+        and eax, 1F001Fh
+        and ebx, 1F001Fh
+        xor ecx, ecx
+        add eax, ebx
+        mov ch, al
+        shr eax, 10h
+        add ch, al
+        shr ch, 2
+        mov cl, g_blendShift
+        mov eax, g_blendPixel0
+        mov ebx, g_blendPixel1
+        shr eax, cl
+        shr ebx, cl
+        and eax, 1F001Fh
+        and ebx, 1F001Fh
+        add eax, ebx
+        mov bl, al
+        shr eax, 10h
+        add bl, al
+        xor bh, bh
+        shr bl, 2
+        shl ebx, cl
+        mov cl, ch
+        xor ch, ch
+        or ecx, ebx
+        mov eax, g_blendPixel0
+        mov ebx, g_blendPixel1
+        shr eax, 5
+        shr ebx, 5
+        and eax, g_blendGreenMask
+        and ebx, g_blendGreenMask
+        add eax, ebx
+        mov ebx, eax
+        shr eax, 10h
+        add ebx, eax
+        shr ebx, 2
+        and ebx, g_blendGreenMask
+        shl ebx, 5
+        or ecx, ebx
+    blend_skip:
+        add esi, 4
+        mov word ptr [edi], cx
+        mov eax, g_blendWidth
+        add edi, 2
+        inc g_blendCol
+        cmp eax, g_blendCol
+        ja blend_inner
+        pop esi
+        pop edi
+        add esi, edx
+        add edi, g_dstPitch
+        inc g_blendRow
+        mov eax, g_blendHeight
+        add esi, edx
+        cmp eax, g_blendRow
+        ja blend_outer
+        }
+    m_api2d->UnlockSprite(destSurface, dstPixels);
+    m_api2d->UnlockSprite(sourceSurface, srcPixels);
 }
 
 void RansackFont::ClipBlit(int surface, RECT *srcRect, RECT *dstRect)

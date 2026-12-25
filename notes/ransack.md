@@ -2592,3 +2592,35 @@ on both sides`; reccmp reports `RansackEntity::Execute (0x10002ba0) is 91.88%
 similar to the original`, Accuracy **97.41%**, Progress **97.41%**,
 Implemented **100.00% (196 / 196)**, perfect function rows 176 / 196, datacmp
 711 variables / 0 issues.
+
+## RansackFont::BlendSurfaces exact match (2026-12-25)
+
+- Functional identity checked against REA IDA disassembly `0x1000d090`
+  (659 bytes): `LockSprite` source/destination, `GetSpriteRect` byte pitches,
+  flipped-screen 565 vs 555 shift/mask and `m_avgR/G/B` fill-color selection,
+  then the two-row 16-bit lane blend loop (`(p0 | p1) != 0`, fill zero 16-bit
+  lanes, low/high/green channel averages, two source rows per destination row)
+  and both `UnlockSprite` calls. The reference body is byte-for-byte the same
+  hand-written pixel-loop assembly as the verified `TWN_FONT::BlendSurfaces`
+  (`0x1000ffe0`), `MenuFont::BlendSurfaces` (`0x10010800`) and
+  `INTRO_FONT::BlendSurfaces` bodies (only the global addresses differ); the
+  fill-color C part now uses the same branch form as the TOWN/INTRODUCTION
+  siblings (`if (!m_hasAvg) ... else ...`) and the pixel loop is the
+  reference-matching `__asm` block under the user-approved 2026-12-25
+  inline-assembly exception (same as `TWN_FONT::BlendSurfaces`,
+  `MenuFont::BlendSurfaces`, `INTRO_FONT::BlendSurfaces` and `MENU`
+  `SaveSurfaceAsTga`; see `AGENTS.md` rule 4). No `#pragma optimize` is needed
+  because inline assembly itself disables `/Oy` frame-pointer omission and
+  reproduces the reference EBP frame, register allocation and spills. The
+  RANSACK global and field names are retained (`g_srcPitch`, `g_dstPitch`,
+  `g_blendShift`, `g_blendGreenMask`, `g_blendFillColor`, `g_blendWidth`,
+  `g_blendHeight`, `g_blendRow`, `g_blendCol`, `g_blendPixel0`,
+  `g_blendPixel1`, `m_avgR/G/B`, `m_hasAvg`).
+- `RansackFont::BlendSurfaces` is now **100.00%** and drops out of the method
+  queue; re-measured RANSACK Accuracy/Progress **97.76% / 97.76%**, Implemented
+  **196 / 196**, perfect function rows **177 / 196**, `.text` parity
+  `0x155aa bytes on both sides`, `datacmp` 711 variables / 0 issues, 10/10
+  vtables 100%, `verexp` empty, annotation lint clean.
+- Naming recheck: decorated symbol `?BlendSurfaces@RansackFont@@QAEXHH@Z`
+  confirms the two `int` surface parameters; no reference RANSACK DLL string
+  mentions the method or its local names, so the semantic names are retained.
