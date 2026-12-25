@@ -287,28 +287,28 @@ void NAVIGATOR::BuildRotatedQuad(NAV_QUAD_BASE rect, float offsetX, float offset
                                  D3D_TLVERTEX *verts)
 {
     float halfWidth = rect.width * 0.5f;
-    memset(verts, 0, 0xC0);
     float xs[4];
+    float ys[4];
+    float us[4];
+    float vs[4];
+    us[0] = 0.0f;
+    us[1] = 1.0f;
+    us[2] = 1.0f;
+    us[3] = 0.0f;
+    vs[0] = 0.0f;
+    vs[1] = 0.0f;
+    vs[2] = 1.0f;
+    vs[3] = 1.0f;
+    memset(verts, 0, 0xC0);
     xs[0] = rect.originX - halfWidth;
     xs[1] = rect.width - halfWidth;
     xs[2] = rect.width - halfWidth;
     xs[3] = rect.originX - halfWidth;
     float halfHeight = rect.height * 0.5f;
-    float ys[4];
     ys[0] = rect.originY - halfHeight;
     ys[1] = rect.originY - halfHeight;
     ys[2] = rect.height - halfHeight;
     ys[3] = rect.height - halfHeight;
-    float us[4];
-    us[0] = 0.0f;
-    us[1] = 1.0f;
-    us[2] = 1.0f;
-    us[3] = 0.0f;
-    float vs[4];
-    vs[0] = 0.0f;
-    vs[1] = 0.0f;
-    vs[2] = 1.0f;
-    vs[3] = 1.0f;
     for (int i = 0; i < 4; ++i)
     {
         verts[i].color = 0x00FFFFFF;
@@ -317,11 +317,17 @@ void NAVIGATOR::BuildRotatedQuad(NAV_QUAD_BASE rect, float offsetX, float offset
         verts[i].z = 0.99998999f;
         verts[i].x = xs[i];
         verts[i].y = ys[i];
+        float &x = verts[i].x;
+        float &y = verts[i].y;
+        float ny = cosAngle * y - sinAngle * x;
+        float nx = sinAngle * y;
+        nx = nx + cosAngle * x;
+        x = nx;
+        y = ny;
+        x += offsetX;
+        y += offsetY;
         verts[i].u = us[i];
         verts[i].v = vs[i];
-        float ny = offsetY + cosAngle * verts[i].y - sinAngle * verts[i].x;
-        verts[i].x = offsetX + cosAngle * verts[i].x + sinAngle * verts[i].y;
-        verts[i].y = ny;
     }
     memcpy(&verts[4], &verts[0], 0x20);
 }

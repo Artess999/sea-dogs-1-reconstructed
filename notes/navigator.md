@@ -3,10 +3,32 @@
 Status: **IN PROGRESS** (target closure still open). Current RTM measurement:
 
 - `Implemented: 100.00% (97/97)`
-- `Accuracy: 92.94%`, `Progress: 92.94%`
-- `.text` accepted/analysis parity: `0x12510` bytes on both sides
+- `Accuracy: 93.72%`, `Progress: 93.72%`
+- `.text` accepted/analysis parity: `0x12530` bytes on both sides
 - `datacmp` 362 variables / 0 issues, `verexp` empty, 6/6 vtables 100%
 - C4715 is expected for `SendTargetEvent` (reference leaves EAX unchanged on non-return paths); existing `h_mapui.cpp` C4244 warnings remain
+
+## `NAVIGATOR::BuildRotatedQuad` 23.60% -> 100.00% (2026-12-26)
+
+Checked `0x10003500` against `ref/rea/ida/NAVIGATOR/asm/10003500.asm`
+and the pseudocode dump. The body is instruction-for-instruction identical
+to the reference (82/82 instructions, 321 bytes). Source form recovered:
+
+1. Declare `xs`, `ys`, `us`, `vs` and initialize `us`/`vs` before `memset`
+   and the `xs`/`ys` assignments; this makes VC6 use the reference `0x44`
+   stack frame, place `lea eax,[edx+4]` before the constant stores, and
+   encode the zero stores as immediates rather than reusing `eax`.
+2. In the vertex loop, alias the vertex coordinates with
+   `float &x = verts[i].x; float &y = verts[i].y;`, compute
+   `ny = cosAngle * y - sinAngle * x`, split `nx` into
+   `sinAngle * y` plus `cosAngle * x`, assign `x`/`y`, add the offsets,
+   and write `u`/`v` last. The references prevent the optimizer from
+   forwarding the stored `y` into the x87 transform and reproduce the
+   exact store/load schedule.
+
+Module measured Accuracy **93.72%**, Progress **93.72%**, Implemented
+**100.00% (97/97)**, `.text` parity `0x12530`, `datacmp` 362 variables / 0
+issues, `verexp` empty, 6/6 vtables 100%.
 
 ## `NAVIGATOR_MAP::AtTarget` 26.45% -> 42.74% (functional identity pass, 2026-12-26)
 
