@@ -175,72 +175,77 @@ dword STATUS_UI_MANAGER::Dispatch(dword iMsg, dword wParam, dword lParam)
         m_prevHover = -1;
     POINT pt;
     GetCursorPoint(&pt);
-    int hit = 0;
-    for (; hit < m_count; ++hit)
+    int index = 0;
+    UI_PANEL **p = m_widgets;
+    for (;;)
     {
-        UI_PANEL *widget = m_widgets[hit];
-        RECT rc = widget->m_screenRect;
-        OffsetRect(&rc, widget->m_offsetX, widget->m_offsetY);
-        if (PtInRect(&rc, pt) || widget->m_modal)
+        if (index >= m_count)
+        {
+            index = -1;
             break;
+        }
+        UI_PANEL *w = *p;
+        RECT rc = w->m_screenRect;
+        OffsetRect(&rc, w->m_offsetX, w->m_offsetY);
+        if (PtInRect(&rc, pt) || (*p)->m_modal)
+            break;
+        ++index;
+        ++p;
     }
-    if (hit >= m_count)
-        hit = -1;
-    int target = hit;
     if (m_hover >= 0)
-        target = m_hover;
-    else if (m_prevHover >= 0 && iMsg != WM_MOUSEMOVE)
-        target = m_prevHover;
-
-    if (m_widgets[0]->m_modal)
+        index = m_hover;
+    if (m_hover < 0 && m_prevHover >= 0 && iMsg != WM_MOUSEMOVE)
+        index = m_prevHover;
+    if (m_widgets[0]->m_modal && index != 0)
+        return 1;
+    if (index >= 0)
+        m_widgets[index]->ProcessMessage(iMsg, wParam, lParam);
+    switch (iMsg)
     {
-        if (target != 0)
+        case WM_LBUTTONDOWN:
+        {
+            GetCursorPoint(&pt);
+            index = 0;
+            for (;;)
+            {
+                if (index >= m_count)
+                {
+                    index = -1;
+                    break;
+                }
+                UI_PANEL *w = m_widgets[index];
+                RECT rc = w->m_screenRect;
+                OffsetRect(&rc, w->m_offsetX, w->m_offsetY);
+                if (PtInRect(&rc, pt) || m_widgets[index]->m_modal)
+                    break;
+                ++index;
+            }
+            BringToFront(index);
+            GetCursorPoint(&pt);
+            index = 0;
+            for (;;)
+            {
+                if (index >= m_count)
+                {
+                    index = -1;
+                    break;
+                }
+                UI_PANEL *w = m_widgets[index];
+                RECT rc = w->m_screenRect;
+                OffsetRect(&rc, w->m_offsetX, w->m_offsetY);
+                if (PtInRect(&rc, pt) || m_widgets[index]->m_modal)
+                    break;
+                ++index;
+            }
+            m_hover = index;
+            break;
+        }
+        case WM_LBUTTONUP:
+        {
+            m_prevHover = m_hover;
+            m_hover = -1;
             return 1;
-    }
-    else if (target < 0)
-    {
-        // no widget under the cursor
-    }
-
-    if (target >= 0)
-        m_widgets[target]->ProcessMessage(iMsg, wParam, lParam);
-
-    if (iMsg == WM_LBUTTONDOWN)
-    {
-        GetCursorPoint(&pt);
-        int frontHit = 0;
-        for (; frontHit < m_count; ++frontHit)
-        {
-            UI_PANEL *widget = m_widgets[frontHit];
-            RECT rc = widget->m_screenRect;
-            OffsetRect(&rc, widget->m_offsetX, widget->m_offsetY);
-            if (PtInRect(&rc, pt) || widget->m_modal)
-                break;
         }
-        if (frontHit >= m_count)
-            frontHit = -1;
-        BringToFront(frontHit);
-        GetCursorPoint(&pt);
-        int hoverHit = 0;
-        for (; hoverHit < m_count; ++hoverHit)
-        {
-            UI_PANEL *widget = m_widgets[hoverHit];
-            RECT rc = widget->m_screenRect;
-            OffsetRect(&rc, widget->m_offsetX, widget->m_offsetY);
-            if (PtInRect(&rc, pt) || widget->m_modal)
-                break;
-        }
-        if (hoverHit >= m_count)
-            hoverHit = -1;
-        m_hover = hoverHit;
-        return 1;
-    }
-    if (iMsg == WM_LBUTTONUP)
-    {
-        int oldHover = m_hover;
-        m_hover = -1;
-        m_prevHover = oldHover;
-        return 1;
     }
     return 1;
 }
