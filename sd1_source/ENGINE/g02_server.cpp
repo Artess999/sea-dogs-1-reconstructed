@@ -1088,12 +1088,10 @@ void ENGINE_SERVER::RenderCoreItem(int handle, int itemIndex)
     int index = m_coreIndexMap[handle];
     if (index < 0 || index >= 1024)
         return;
-
-    LAYER *core = m_cores[index];
-    if (!core)
+    if (!m_cores[index])
         return;
 
-    ENGINE_ENTITY *item = core->GetEntity(itemIndex);
+    ENGINE_ENTITY *item = m_cores[index]->GetEntity(itemIndex);
     if (!item)
         return;
 
@@ -1102,18 +1100,18 @@ void ENGINE_SERVER::RenderCoreItem(int handle, int itemIndex)
         ViewAs<ENGINE_G12_RENDERER>(lpContext)->ApplyCamera(
             item->m_position[0], item->m_position[1], item->m_position[2], item->m_rotation[0], item->m_rotation[1],
             item->m_rotation[2], ViewAs<ENGINE_G12_MATRIX4>(item->m_matrix), 1);
-        ViewAs<G04_CACHE>(&g_geometryCache)->DrawInstance(handle, item->m.m_id);
     }
-    else if (item->m.m_ownerId < 10240)
+    else
     {
-        if (core->GetEntity(item->m.m_ownerId))
-        {
-            ViewAs<ENGINE_G12_RENDERER>(lpContext)->ApplyCamera(0.0f, 0.0f, 0.0f, item->m_angle[0], item->m_angle[1],
-                                                                item->m_angle[2],
-                                                                ViewAs<ENGINE_G12_MATRIX4>(item->m_matrix), 0);
-            ViewAs<G04_CACHE>(&g_geometryCache)->DrawInstance(handle, item->m.m_id);
-        }
+        if (item->m.m_ownerId >= 10240)
+            return;
+        if (!m_cores[index]->GetEntity(item->m.m_ownerId))
+            return;
+        ViewAs<ENGINE_G12_RENDERER>(lpContext)->ApplyCamera(0.0f, 0.0f, 0.0f, item->m_angle[0], item->m_angle[1],
+                                                            item->m_angle[2],
+                                                            ViewAs<ENGINE_G12_MATRIX4>(item->m_matrix), 0);
     }
+    ViewAs<G04_CACHE>(&g_geometryCache)->DrawInstance(handle, item->m.m_id);
 }
 
 // ---------------------------------------------------------------------------
