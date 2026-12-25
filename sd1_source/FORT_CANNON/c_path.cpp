@@ -22,62 +22,61 @@ char g_defaultStrings[28];
 
 static const char *__fastcall FindMarker(const char *text, const char *marker)
 {
-    const char *result;
-    const char *cursor;
-    const char *candidateStart;
-    const char *markerSaved;
-
-    result = 0;
-    cursor = text;
-    if (text && marker && strlen(text))
+    const char *cursor = text;
+    const char *markerOrigin;
+    int textLength;
+    int markerLength;
+    int scanPosition;
+    /*
+     * Mirrors the reference's spilled-length tail test: spilledLength is
+     * assigned the same non-empty length inside the loop guard and is only
+     * read on the unreachable textLength <= 0 path (the earlier strlen guard
+     * already rejected empty strings). VC6 emits C4700 for that dead path, but
+     * this is the exact source shape that produces the reference 177-byte code.
+     */
+    int spilledLength;
+    if (!text || !marker)
+        goto fail;
+    markerOrigin = marker;
+    if (!strlen(text))
+        goto fail;
+    textLength = (int)strlen(text);
+    markerLength = (int)strlen(marker);
+    scanPosition = 0;
+    if (textLength > 0)
     {
-        int textLen = (int)strlen(text);
-        int markerLen = (int)strlen(marker);
-        markerSaved = marker;
-        if (textLen > 0)
+        spilledLength = textLength;
+        do
         {
-            int offset = 0;
-            do
+            const char *matchStart = cursor;
+            if (*cursor == *marker)
             {
-                candidateStart = cursor;
-                if (*cursor == *marker)
+                int matchedChars = 0;
+                if (markerLength <= 0)
+                    goto found;
+                while (1)
                 {
-                    int matchIndex = 0;
-                    if (markerLen <= 0)
-                    {
-                        result = cursor;
+                    if (*cursor++ != *marker++)
                         break;
-                    }
-                    while (1)
-                    {
-                        char markerChar = *marker;
-                        char textChar = *cursor;
-                        ++marker;
-                        ++cursor;
-                        if (textChar != markerChar)
-                            break;
-                        if (++matchIndex >= markerLen)
-                        {
-                            result = cursor;
-                            break;
-                        }
-                    }
-                    if (result)
-                        break;
-                    marker = markerSaved;
-                    cursor = candidateStart;
+                    if (++matchedChars >= markerLength)
+                        goto found;
                 }
-                ++cursor;
-                ++offset;
-            } while (offset < textLen);
-        }
+                marker = markerOrigin;
+                cursor = matchStart;
+            }
+            ++cursor;
+            ++scanPosition;
+        } while (scanPosition < textLength);
+        goto fail;
     }
-    if (result)
-    {
-        while (*result == 32)
-            ++result;
-    }
-    return result;
+    if (spilledLength == 0)
+        goto fail;
+found:
+    while (*cursor == ' ')
+        ++cursor;
+    return cursor;
+fail:
+    return 0;
 }
 
 FORT_CANNON_PATH::~FORT_CANNON_PATH()
