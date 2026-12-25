@@ -1446,3 +1446,20 @@ differences are compiler tie-breaks and implementation-detail residues.
   slots; the resulting `[esp+N]` operands and a few FPU load/order
   instructions differ without changing behaviour.
 - Report: Accuracy/Progress **84.42%** for `ENGINE`, Implemented **541/541**.
+
+## ENGINE_ERROR_STRING::Append (2026-12-25)
+
+- `ENGINE_ERROR_STRING::Append` (`0x41EE60`) is raised from 59.26% to
+  **100.00%**. REA (`ref/rea/ida/ENGINE/asm/41EE60.asm`; Ghidra `41EE60.c`)
+  confirms the function is the shared null-text guard plus the two buffer
+  paths: allocate `strlen(text) + 1` bytes and `strcpy` when `data` is null,
+  otherwise grow `capacity` by `strlen(text)`, `realloc` and `strcat`.
+- The only difference was branch layout: the reference tests `data` and jumps
+  to the `realloc` path while the `malloc` path is the fallthrough. Reordering
+  the helper branches to test `!str->data` first reproduces the exact
+  instruction sequence; the two `g02_server.cpp` callers that inline the
+  helper remain unchanged at 100%.
+- Naming recheck: the reference symbol `?Append@ENGINE_ERROR_STRING@@QAEXPBD@Z`
+  confirms the class and method name; no reference string names `Append` or
+  its `text` parameter, and the semantic `text` name remains.
+- Report: Accuracy/Progress **84.50%** for `ENGINE`, Implemented **541/541**.
