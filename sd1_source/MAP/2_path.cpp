@@ -70,78 +70,51 @@ void MAP_PATH::ResolveTemplate(char *source)
 
 void MAP_PATH::ResolveApp(const char *app, char *source)
 {
-    char destination[1024];
-    char keyName[1024];
     char returned[1024];
+    char destination[1024];
     char expanded[1024];
+    char keyName[1024];
     memset(destination, 0, sizeof(destination));
     const char *segment = source;
-    const char *marker = MapFindToken(source, g_appTokenStart);
-    const char *next = 0;
-    if (!marker)
+    const char *p = MapFindToken(source, g_appTokenStart);
+    if (!p)
         return;
-
-    while (1)
+    do
     {
-        strncat(destination, segment, (size_t)(marker - segment - 1));
-        const char *keyPos = marker;
-        if (marker)
-        {
-            int len = (int)strlen(marker) + 1;
-            char *dst = keyName;
-            int remaining = len - 2;
-            if (len != 1)
-            {
-                char delim = g_appDelimiter[0];
-                do
-                {
-                    if (*keyPos == delim)
-                        break;
-                    *dst++ = *keyPos++;
-                } while (remaining--);
-            }
-            *dst = 0;
-            if (remaining > 0)
-                ++keyPos;
-            next = keyPos;
-        }
-        else
-        {
-            next = 0;
-        }
-
+        strncat(destination, segment, (size_t)(p - segment - 1));
+        const char *next = SplitTemplateToken(p, keyName, g_appDelimiter);
+        segment = next;
         GetPrivateProfileStringA(app, keyName, g_empty1, returned, 0x400, m_path);
         ResolveTemplate(returned);
         ResolveApp(app, returned);
-
+        unsigned int out = 0;
         expanded[0] = 0;
-        unsigned int outIndex = 0;
-        unsigned int inIndex = 0;
-        if (strlen(returned) != (unsigned int)-1)
+        if (returned)
         {
-            do
+            unsigned int in = 0;
+            if (strlen(returned) + 1 != 0)
             {
-                char ch = returned[inIndex];
-                if (ch == '$')
+                do
                 {
-                    strcat(expanded, m_language);
-                    outIndex = (unsigned int)strlen(expanded);
-                }
-                else
-                {
-                    expanded[outIndex++] = ch;
-                }
-                expanded[outIndex] = 0;
-                ++inIndex;
-            } while (inIndex <= strlen(returned));
+                    char c = returned[in];
+                    if (c == '$')
+                    {
+                        strcat(expanded, m_language);
+                        out = (unsigned int)strlen(expanded);
+                    }
+                    else
+                    {
+                        expanded[out++] = c;
+                    }
+                    expanded[out] = 0;
+                    ++in;
+                } while (in < strlen(returned) + 1);
+            }
+            strcpy(returned, expanded);
         }
-        strcpy(returned, expanded);
         strcat(destination, returned);
-        marker = MapFindToken(next, g_appTokenEnd);
-        if (!marker)
-            break;
-        segment = next;
-    }
+        p = MapFindToken(next, g_appTokenEnd);
+    } while (p);
     if (segment)
         strcat(destination, segment);
     strcpy(source, destination);
