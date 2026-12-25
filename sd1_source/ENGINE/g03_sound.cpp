@@ -147,10 +147,8 @@ unsigned int CSOUND::PlaySoundByName(const char *name, int position, int flags)
     {
         int id = -flags;
         unsigned int soundIdx = (unsigned short)id;
-        int sub = (short)(id >> 16);
-        G03_SOUND_ENTRY *entry = &m_sounds[soundIdx];
-        IDirectSoundBuffer *buf = entry->m_buffers[sub];
-        buf->Play(0, 0, (entry->m_flags >> 1) & 1);
+        int sub = id >> 16;
+        m_sounds[soundIdx].m_buffers[sub]->Play(0, 0, (m_sounds[soundIdx].m_flags >> 1) & 1);
         return (unsigned int)-1;
     }
 
@@ -158,92 +156,76 @@ unsigned int CSOUND::PlaySoundByName(const char *name, int position, int flags)
     if (!m_dsound || m_soundDisabled)
         return 0;
 
-    int count = m_soundCount;
     m_currentSub = -1;
     m_currentSound = -1;
     int idx = 0;
     int variant = flags;
-    int chosen = -1;
 
-    for (;;)
+    while (idx < m_soundCount)
     {
-        if (idx >= count)
-            break;
-        G03_SOUND_ENTRY *entry = &m_sounds[idx];
-        if (_strcmpi(entry->m_name, name) != 0)
+        if (_strcmpi(m_sounds[idx].m_name, name) == 0)
         {
-            if (entry->m_variantCount > 1)
-                idx = idx + entry->m_variantCount - 1;
-            ++idx;
-            continue;
-        }
-        int match = idx;
-        if (m_currentSound < 0)
-        {
-            if (entry->m_variantCount <= 1)
-                variant = -1;
-            else
-                variant = rand() % entry->m_variantCount;
-            match = idx;
-        }
-        m_currentSound = match;
-        if (variant < 0 || m_sounds[match].m_variantIndex == variant)
-        {
-            chosen = match;
-            break;
-        }
-        idx = match + 1;
-    }
-
-    if (chosen >= 0)
-    {
-        if (m_sounds[chosen].m_flags & 1)
-        {
-            if (!AllocateStreamBuffer())
-                return (unsigned int)-100;
-            for (int sub = 0; sub < 16; ++sub)
+            if (m_currentSound < 0)
             {
-                IDirectSoundBuffer *buf = m_sounds[chosen].m_buffers[sub];
-                if (buf)
+                if (m_sounds[idx].m_variantCount > 1)
+                    variant = rand() % m_sounds[idx].m_variantCount;
+                else
+                    variant = -1;
+            }
+            m_currentSound = idx;
+            if (variant < 0 || m_sounds[idx].m_variantIndex == variant)
+            {
+                if (!(m_sounds[idx].m_flags & 1))
                 {
-                    DWORD status = 0;
-                    buf->GetStatus(&status);
-                    if (status & DSBSTATUS_PLAYING)
+                    if (!LoadSound(variant))
+                        return (unsigned int)-100;
+                    m_currentSub = 0;
+                }
+                else
+                {
+                    if (!AllocateStreamBuffer())
+                        return (unsigned int)-100;
+                    for (int sub = 0; sub < 16; ++sub)
                     {
-                        volume -= 200;
-                        break;
+                        IDirectSoundBuffer *buf = m_sounds[m_currentSound].m_buffers[sub];
+                        if (buf)
+                        {
+                            DWORD status;
+                            buf->GetStatus(&status);
+                            if (status & DSBSTATUS_PLAYING)
+                            {
+                                volume -= 200;
+                                break;
+                            }
+                        }
                     }
                 }
+                break;
             }
         }
         else
         {
-            if (!LoadSound(variant))
-                return (unsigned int)-100;
-            m_currentSub = 0;
+            if (m_sounds[idx].m_variantCount > 1)
+                idx = idx + m_sounds[idx].m_variantCount - 1;
         }
+        ++idx;
     }
 
-    int soundIdx = m_currentSound;
-    if (soundIdx < 0)
-        return (unsigned int)-100;
-    unsigned int sub = (unsigned int)m_currentSub;
-    if (sub >= 16)
+    if (m_currentSound < 0 || m_currentSub < 0 || m_currentSub >= 16)
         return (unsigned int)-100;
 
-    unsigned int id = (unsigned int)soundIdx | (sub << 16);
-    m_sounds[soundIdx].m_subs[sub] = m_defaultSub;
-    m_sounds[soundIdx].m_subs[sub].m_volume = volume;
-    SetSoundParam(id, 2, volume);
-    SetSoundParam(id, 1, m_defaultSub.m_pan);
-    SetSoundParam(id, 0, position);
+    int id = m_currentSound + (m_currentSub << 16);
+    m_sounds[m_currentSound].m_subs[m_currentSub] = m_defaultSub;
+    m_sounds[m_currentSound].m_subs[m_currentSub].m_volume = volume;
+    SetSoundParam((unsigned int)id, 2, volume);
+    SetSoundParam((unsigned int)id, 1, m_defaultSub.m_pan);
+    SetSoundParam((unsigned int)id, 0, position);
 
-    IDirectSoundBuffer *buf = m_sounds[soundIdx].m_buffers[sub];
-    int currentVolume = 0;
-    buf->GetVolume((LPLONG)&currentVolume);
-    if (currentVolume <= -10000 && flags == 0)
+    long currentVolume;
+    m_sounds[m_currentSound].m_buffers[m_currentSub]->GetVolume(&currentVolume);
+    if (currentVolume <= -10000 && ((flags == 0) & 1))
         return (unsigned int)-1000;
-    buf->SetCurrentPosition(0);
+    m_sounds[m_currentSound].m_buffers[m_currentSub]->SetCurrentPosition(0);
     if (flags & 2)
     {
         m_sounds[m_currentSound].m_flags |= 2 * flags;
@@ -252,7 +234,7 @@ unsigned int CSOUND::PlaySoundByName(const char *name, int position, int flags)
     {
         m_sounds[m_currentSound].m_buffers[m_currentSub]->Play(0, 0, flags & 1);
     }
-    return id;
+    return (unsigned int)id;
 }
 
 // 0x4232C0-ish helper: 0x4234C0
