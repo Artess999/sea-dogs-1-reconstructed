@@ -541,8 +541,8 @@ void __fastcall CSGoods::ButtonCallback(CButton *b, char *Temp)
     CSGoods *self = (CSGoods *)Temp;
     try
     {
-        int oldClicked = b->m_dragStep;
-        int wasPressed = (b->m_result == 1) ? 1 : 0;
+        int clicked = (b->m_result == 1);
+        int count = b->m_dragStep;
         b->m_dragStep = 0;
         b->m_result = 0;
 
@@ -553,40 +553,21 @@ void __fastcall CSGoods::ButtonCallback(CButton *b, char *Temp)
         if (GetAsyncKeyState(VK_SHIFT) < 0)
             step = 10;
 
-        if (wasPressed || oldClicked != 0)
+        if (clicked != 0 || count != 0)
         {
             switch (b->m_id)
             {
-                case BUTTON_EXIT:
-                    STATUS_SwitchScreen(10);
-                    break;
-                case BUTTON_STUFF:
-                    STATUS_SwitchScreen(0);
-                    break;
-                case BUTTON_GOODS:
-                    break;
-                case BUTTON_SHIP:
-                    STATUS_SwitchScreen(2);
-                    break;
-                case BUTTON_CHEST:
-                    STATUS_SwitchScreen(3);
-                    break;
-                case BUTTON_LOGBOOK:
-                    STATUS_SwitchScreen(4);
-                    break;
                 case BUTTON_OK:
                 {
-                    int idx = self->m_goodIndexList[self->m_selectedIndex];
-                    int amount = g_player->m_goods[idx] - self->m_pendingAmount;
+                    g_player->m_goods[self->m_goodIndexList[self->m_selectedIndex]] -= self->m_pendingAmount;
                     self->m_pendingAmount = 0;
-                    g_player->m_goods[idx] = amount;
                     self->m_editThrow->SetIntText(0);
                     self->m_rebuild = 1;
                     break;
                 }
                 case BUTTON_LEFT:
                 {
-                    int decrease = step * oldClicked;
+                    int decrease = step * count;
                     self->m_pendingAmount -= decrease;
                     if (self->m_pendingAmount < 0)
                         self->m_pendingAmount = 0;
@@ -595,7 +576,7 @@ void __fastcall CSGoods::ButtonCallback(CButton *b, char *Temp)
                 }
                 case BUTTON_RIGHT:
                 {
-                    int increase = step * oldClicked;
+                    int increase = step * count;
                     self->m_pendingAmount += increase;
                     int idx = self->m_goodIndexList[self->m_selectedIndex];
                     int amount = g_player->m_goods[idx];
@@ -604,20 +585,33 @@ void __fastcall CSGoods::ButtonCallback(CButton *b, char *Temp)
                     self->m_editThrow->SetIntText(self->m_pendingAmount);
                     break;
                 }
+                case BUTTON_EXIT:
+                    STATUS_SwitchScreen(10);
+                    break;
+                case BUTTON_STUFF:
+                    STATUS_SwitchScreen(0);
+                    break;
+                case BUTTON_CHEST:
+                    STATUS_SwitchScreen(3);
+                    break;
+                case BUTTON_SHIP:
+                    STATUS_SwitchScreen(2);
+                    break;
+                case BUTTON_LOGBOOK:
+                    STATUS_SwitchScreen(4);
+                    break;
                 case BUTTON_ITEMUP:
                 {
-                    for (int upStep = 0; upStep < oldClicked; ++upStep)
+                    for (int upStep = 0; upStep < count; ++upStep)
                         self->ProcessMessage(WM_KEYDOWN, VK_UP, 0);
                     break;
                 }
                 case BUTTON_ITEMDOWN:
                 {
-                    for (int downStep = 0; downStep < oldClicked; ++downStep)
+                    for (int downStep = 0; downStep < count; ++downStep)
                         self->ProcessMessage(WM_KEYDOWN, VK_DOWN, 0);
                     break;
                 }
-                default:
-                    break;
             }
         }
         self->m_redraw = 1;

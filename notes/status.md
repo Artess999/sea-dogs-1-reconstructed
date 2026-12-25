@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (2026-12-25; reccmp closure not reached yet). All
 **229/229** reccmp function rows are implemented/matched at row level
-(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **93.55%**;
+(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **93.94%**;
 `datacmp` **1078 variables / 0 issues**;
 empty `verexp`; all **12 vtables 100%**; annotations lint clean and the PE
 missed-method audit clean (`gap-unexplained: 0`, `0 strong` outside-IDA).
@@ -17,12 +17,12 @@ present).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **93.55%**, Progress **93.55%**, Implemented **100.00% (229 / 229)** |
-| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 200 rows raw 100%, 41 rows below 100% |
+| `reccmp --nolib` | Accuracy **93.94%**, Progress **93.94%**, Implemented **100.00% (229 / 229)** |
+| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 203 rows raw 100%, 38 rows below 100% |
 | `reccmp-datacmp --all --verbose` | **1078 variables, 0 issues** (`_holdrand` from `rand.obj` is not a PDB public) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **12 tables, 100%**: `Entity` `0x1001d120`, `STATUS_IDF` `0x1001d144`, `CLogBook` `0x1001d2f8`, `STATUS` `0x1001d45c`, `CSChest` `0x1001d798`, `CSGoods` `0x1001da3c`, `CSShip` `0x1001dc34`, `CSStuff` `0x1001dec0`, `CControl` `0x1001dee8`, `CButton` `0x1001df08`, `CEdit` `0x1001df28`, `CScroll` `0x1001df48` |
-| `.text` | accepted/analysis parity `.text 0x1b2ea bytes on both sides` (`build_debug_vc6.py --target STATUS`) |
+| `.text` | accepted/analysis parity `.text 0x1b2fa bytes on both sides` (`build_debug_vc6.py --target STATUS`) |
 | toolchain | VS6 **SP3** `C2` 12.00.**8447**, `CL` 12.00.8168, `C1`/`C1XX` 12.00.8472, `LINK` 6.00.8447 + RTM `VC98\LIB`, `/ML`; ref Rich 8 entries (module objects `0x0b/8447` x20), ours 7 entries (`0x0b/8447` x17), ref-only `0xc1c7b`, count diffs `0x10000 73/70`, `0xa1fe8 86/81`, `0xb20ff 20/17`, verdict **LIB-DIFF** (AliasObj/closure residue; no missing code/import/resource) |
 | target row | `tools/recon/targets.json` STATUS `cflags` = `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Ow","/GX"]`, per-file `/Gy` on `s_chest.cpp`, `u_control.cpp`, `u_path.cpp`, `u_ui.cpp` (folds the empty ret stubs like the reference), `ldflags` = `[]`; `libs` unchanged (empty) |
 | source layout | `sd1_source/STATUS/`: `STATUS.h` (types/interfaces/layouts), `STATUS_data.h` + `0_data.cpp` (module strings/data), `0_globals.cpp` (module mutable globals), `a_idf.cpp` (STATUS_IDF methods, STATUS_DATA loaders/checks), `c_logbook.cpp` (CLogBook), `i_create.cpp` (token/rect/UI creation helpers), `p_player.cpp` (player advance/fire), `s_status.cpp` (STATUS + CreateEntity/switch/draw), `s_chest.*`, `s_goods.*`, `s_ship.*`, `s_stuff.*` (four panels + helpers), `u_control.cpp`, `u_font.cpp`, `u_misc.cpp`, `u_path.cpp`, `u_ui.cpp` (UI/control/font/path framework), `z_late.cpp` (out-of-line base methods, skill helpers, moved IDF ctor/find, CutToken, STATUS_DATA dtor) |
@@ -1198,3 +1198,25 @@ import or resource is missing.
   reference non-merged hover branch. No reference string names the method or
   `delta`; canonical `?Execute@STATUS_UI_MANAGER@@QAEKK@Z` anchors the
   signature and the semantic parameter name is retained.
+- **CSGoods::ButtonCallback (0x10009420) closure and REA/naming recheck
+  (2026-12-25):** row is now `100%` (up from 54.78%; STATUS Accuracy/Progress
+  93.74 -> 93.94, Implemented 229 / 229, `.text` parity `0x1b2fa`, `datacmp`
+  1078 variables / 0 issues, `verexp` empty, 12 vtables 100%). REA
+  IDA/Ghidra asm and pseudocode confirm the full body: old `b->m_dragStep`
+  count and `b->m_result == 1` click saved and cleared, `BlitImageAuto` of the
+  current button surface at `b->m_rect.left/top`, `GetAsyncKeyState(VK_SHIFT)`
+  step 1/10, the `clicked || count` guard, the `b->m_id` switch (OK commits
+  `g_player->m_goods[idx] -= pending` and clears pending/edit text/rebuild,
+  LEFT/RIGHT adjust and clamp pending and update the edit, EXIT/STUFF/CHEST/
+  SHIP/LOGBOOK switch screens, ITEMUP/DOWN loop `ProcessMessage(WM_KEYDOWN,
+  VK_UP/VK_DOWN, 0)` `count` times), `m_redraw = 1`, and both EH catch
+  handlers. Source-shape closure: `clicked = (b->m_result == 1)` then
+  `count = b->m_dragStep`; the OK case uses the inline compound assignment
+  `g_player->m_goods[self->m_goodIndexList[self->m_selectedIndex]] -=
+  self->m_pendingAmount` before clearing pending (keeping the zero constant in
+  ECX); switch cases are ordered `6,7,8,0,1,4,3,5,9,10`; and omitting the
+  explicit `default:` label (no empty GOODS case) reproduces the shared
+  case7/8 tail layout. The canonical
+  `"void CSGoods::ButtonCallback(CButton *b, char *Temp)"` string anchors the
+  method and parameter names; locals use the sibling panel names `clicked`/
+  `count` (the earlier `wasPressed`/`oldClicked` names were misleading).
