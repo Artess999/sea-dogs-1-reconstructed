@@ -1220,11 +1220,9 @@ folded empty-body symbol naming. Key groups:
   declarations in the original source and are not reproduced here because
   dummy variables are forbidden, leaving only `sub esp` and the shared
   `scrollStep` slot offset (0x30 vs 0x24) mismatched.
-- `MAP_2D::AttachEditBoxButtons` (42.74%): matches reference call semantics
-  (unconditional `SetSize`, including failure paths); our compiler shares two
-  virtual call sites whereas the reference tail-duplicates four sites. The row
-  is lower than the guarded variant but the source matches the reference's
-  observable calls and null-failure behavior.
+- `MAP_2D::AttachEditBoxButtons` (100.00%): closed after mirroring the
+  null-first `up`/`down` source shape (see the closure section at the end of
+  these notes).
 - `MapSailAndEvent` (51.09%): inline `(int)x`/`(int)z` casts now produce the
   reference repeated `__ftol` sites; remaining diff is branch/register layout
   and tail-merged `g_soundApi->PlaySoundByName` call blocks.
@@ -1273,7 +1271,6 @@ folded empty-body symbol naming. Key groups:
 | 40.93% | 0x10006420 | CMainMap::OpenIsland(char *, int) |
 | 42.91% | 0x10008d30 | CMainMap::ProcessButtonYes |
 | 43.70% | 0x1000a420 | MAP::ProcessMessage(unsigned char *) |
-| 45.16% | 0x1000f190 | MAP_2D::AttachEditBoxButtons |
 | 45.68% | 0x100033b0 | CMainMap::LoadIslands |
 | 47.06% | 0x10007b80 | CMainMap::GoGoGo |
 | 47.30% | 0x10009480 | CMainMap::EditMessagesCallback |
@@ -2033,3 +2030,32 @@ of the one-byte jump displacement), overall Accuracy **90.53%**, Progress
 **88.71%**, Implemented **97.99% (195 / 199)**; `datacmp` 737 variables /
 0 issues; `verexp` empty; vtables 9/9 100%; annotations lint clean. The row
 remains below 100% and is marked `done` in the method queue.
+
+## MAP_2D::AttachEditBoxButtons functional identity and exact match (2026-12-25)
+
+REA IDA disassembly `0x1000f190` (377 bytes) confirms the complete body: null
+`edit` guard, `m_widgets[0..m_widgetCount]` scan, two `CButton` creations with
+id 0/`upRect` then 1/`downRect`, `flags | 0x10`, `Setup` with the empty
+callback and `edit` as user data, failure cleanup (`~CControl` + `operator
+delete` then null result), widget registration with `m_type = 0`, `edit`
+scroll pointer stores at `+0x19C`/`+0x1A0`, and unconditional virtual
+`SetWidth(60)` calls. Mirroring the `Menu2D`/`Ransack2D` null-first source
+shape (`if (!createdUp) { up = 0; } else { ... }` with distinct result
+pointers) reproduces the reference `esi`=`this`, `edi`=created button and
+`ecx`=result roles, the three tail-duplicated `store + SetWidth` paths and
+the shared first-button tail. The callback was changed from a translation-unit
+`static` two-argument helper to a non-static `__fastcall` one-argument stub
+like the sibling modules so `/Gy`/`/OPT:ICF` folds it with
+`MAP_PATH::~MAP_PATH` at the reference target address.
+
+Naming recheck: the decorated symbol
+`?AttachEditBoxButtons@MAP_2D@@QAEXPAVCScrollBar@@PAUtagRECT@@1HH@Z` confirms
+`void __thiscall MAP_2D::AttachEditBoxButtons(CScrollBar *, RECT *, RECT *, int,
+int)`. No reference MAP DLL string contains `AttachEditBoxButtons`,
+`MapScrollNullCallback`, `upRect` or `downRect`; semantic names are retained.
+
+Re-measured after a full rebuild: `.text 0x1931a bytes on both sides`; reccmp
+`--nolib` target row **100.00% matching** (0x1000f190), overall Accuracy
+**92.17%**, Progress **90.32%**, Implemented **97.99% (195 / 199)**;
+`datacmp` 737 variables / 0 issues; `verexp` empty; annotations lint clean.
+`method_queue.py refresh` drops the row from the queue.

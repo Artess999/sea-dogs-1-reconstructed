@@ -6,7 +6,7 @@
 #include <string.h>
 #include "MAP.h"
 
-static void __fastcall MapScrollNullCallback(void *sender, dword user)
+void __fastcall MapScrollNullCallback(void *sender)
 {
 }
 
@@ -116,39 +116,51 @@ void MAP_2D::AttachEditBoxButtons(CScrollBar *edit, RECT *upRect, RECT *downRect
 
     int buttonFlags = flags | 0x10;
 
-    CButton *up = new CButton((API2D *)m_owner);
-    if (up)
+    CButton *up = 0;
+    CButton *createdUp = new CButton((API2D *)m_owner);
+    if (!createdUp)
     {
-        if (!up->Setup(0, upRect, state, buttonFlags, (dword)MapScrollNullCallback, (dword)edit))
+        up = 0;
+    }
+    else
+    {
+        if (!createdUp->Setup(0, upRect, state, buttonFlags, (dword)MapScrollNullCallback, (dword)edit))
         {
-            static_cast<CControl *>(up)->~CControl();
-            operator delete(up);
+            static_cast<CControl *>(createdUp)->~CControl();
+            operator delete(createdUp);
             up = 0;
         }
         else
         {
-            m_widgets[m_widgetCount] = up;
+            m_widgets[m_widgetCount] = createdUp;
             m_widgets[m_widgetCount]->m_type = 0;
             ++m_widgetCount;
+            up = createdUp;
         }
     }
     edit->m_scrollUp = up;
     up->SetWidth(60);
 
-    CButton *down = new CButton((API2D *)m_owner);
-    if (down)
+    CButton *down = 0;
+    CButton *createdDown = new CButton((API2D *)m_owner);
+    if (!createdDown)
     {
-        if (!down->Setup(1, downRect, state, buttonFlags, (dword)MapScrollNullCallback, (dword)edit))
+        down = 0;
+    }
+    else
+    {
+        if (!createdDown->Setup(1, downRect, state, buttonFlags, (dword)MapScrollNullCallback, (dword)edit))
         {
-            static_cast<CControl *>(down)->~CControl();
-            operator delete(down);
+            static_cast<CControl *>(createdDown)->~CControl();
+            operator delete(createdDown);
             down = 0;
         }
         else
         {
-            m_widgets[m_widgetCount] = down;
+            m_widgets[m_widgetCount] = createdDown;
             m_widgets[m_widgetCount]->m_type = 0;
             ++m_widgetCount;
+            down = createdDown;
         }
     }
     edit->m_scrollDown = down;
