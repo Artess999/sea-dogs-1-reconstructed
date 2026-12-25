@@ -176,7 +176,7 @@ int __stdcall CORE_DecompressFile(const char *lpFileName, const char *outName)
         CloseHandle(src);
         return 0;
     }
-    dword got = 0;
+    dword got;
     ReadFile(src, buf, size, &got, 0);
     if (got != size)
     {
@@ -195,24 +195,23 @@ int __stdcall CORE_DecompressFile(const char *lpFileName, const char *outName)
     }
     int pos = 4;
     int outPos = 0;
+    byte len;
     while (pos < (int)size)
     {
-        signed char tag = (signed char)buf[pos];
-        int next = pos + 1;
-        if (tag >= 0)
+        byte tag = buf[pos++];
+        if (tag & 0x80)
         {
-            int len = tag & 0x7F;
-            memcpy(out + outPos, buf + next, len);
+            len = tag & 0x7F;
+            memset(out + outPos, buf[pos], len);
             outPos += len;
-            pos = next + len;
+            ++pos;
         }
         else
         {
-            int len = tag & 0x7F;
-            byte val = buf[next];
-            memset(out + outPos, val, len);
+            len = tag & 0x7F;
+            memcpy(out + outPos, buf + pos, len);
             outPos += len;
-            pos = next + 1;
+            pos += len;
         }
     }
     HANDLE dst = CreateFileA(outName, 0x40000000u, 1u, 0, 2u, 0x80u, 0);
