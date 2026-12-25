@@ -347,14 +347,17 @@ void CSGoods::DrawTovars()
 
         int halfWidth;
         int lineHeight;
-        g_uiFont->Measure(m_editShipTovars->m_fontName, m_editShipTovars->m_fontSize, 1, g_strSampleWicked_0,
-                          &halfWidth, &lineHeight);
+        char *fontName = m_editShipTovars->m_fontName;
+        int fontSize = m_editShipTovars->m_fontSize;
+        g_uiFont->Measure(fontName, fontSize, 1, g_strSampleWicked_0, &halfWidth, &lineHeight);
 
         for (int row = m_scroll->m_pos; row < m_scroll->m_pos + m_editShipTovars->m_visibleLines; ++row)
         {
             if (row < m_goodVisibleCount)
             {
                 int y = m_editShipTovars->m_rect.top + (row - m_scroll->m_pos) * lineHeight;
+                sampleRect.top = row * lineHeight;
+                sampleRect.bottom = (row + 1) * lineHeight;
                 if (row == m_selectedIndex)
                 {
                     RECT selRect;
@@ -365,20 +368,17 @@ void CSGoods::DrawTovars()
                     BlitImageRect(m_canvasSurface, g_textureTrans, &selRect, 0);
                 }
 
-                int idx = m_goodIndexList[row];
-                STATUS_DrawText(g_uiFont, m_editShipTovars->m_fontName, m_editShipTovars->m_fontSize, m_canvasSurface,
-                                m_xTovarName, y, 0, 1, m_editShipTovars->m_color, m_goods[idx].m_name);
+                STATUS_DrawText(g_uiFont, fontName, fontSize, m_canvasSurface, m_xTovarName, y, 0, 1,
+                                m_editShipTovars->m_color, m_goods[m_goodIndexList[row]].m_name);
 
-                int amount = g_player->m_goods[idx];
-                int divisor = (m_goods[idx].m_type == 1) ? 20 : 1;
-                int value = (amount / divisor) * m_goods[idx].m_weight;
-                STATUS_DrawText(g_uiFont, m_editShipTovars->m_fontName, m_editShipTovars->m_fontSize + 2,
-                                m_canvasSurface, m_xTovarOnBoard, y, 2, 1, m_editShipTovars->m_color, g_strFormatInt_49,
-                                value);
+                STATUS_DrawText(g_uiFont, fontName, fontSize + 2, m_canvasSurface, m_xTovarOnBoard, y, 2, 1,
+                                m_editShipTovars->m_color, g_strFormatInt_49,
+                                g_player->m_goods[m_goodIndexList[row]]
+                                    / ((m_goods[m_goodIndexList[row]].m_type == 1) ? 20 : 1)
+                                    * m_goods[m_goodIndexList[row]].m_weight);
 
-                STATUS_DrawText(g_uiFont, m_editShipTovars->m_fontName, m_editShipTovars->m_fontSize + 2,
-                                m_canvasSurface, m_xTovarPrice, y, 2, 1, m_editShipTovars->m_color, g_strFormatInt_50,
-                                amount);
+                STATUS_DrawText(g_uiFont, fontName, fontSize + 2, m_canvasSurface, m_xTovarPrice, y, 2, 1,
+                                m_editShipTovars->m_color, g_strFormatInt_50, g_player->m_goods[m_goodIndexList[row]]);
             }
         }
 
@@ -386,8 +386,7 @@ void CSGoods::DrawTovars()
         {
             RECT iconRect;
             g_path->GetRectEx(g_strSGoods_25, g_strRectTovar, (int *)&iconRect, g_scaleXBase, g_scaleYBase);
-            int idx = m_goodIndexList[m_selectedIndex];
-            BlitImage(m_canvasSurface, m_goods[idx].m_texture, &iconRect, 0, 0, 0);
+            BlitImage(m_canvasSurface, m_goods[m_goodIndexList[m_selectedIndex]].m_texture, &iconRect, 0, 0, 0);
         }
         m_redraw = 1;
     }

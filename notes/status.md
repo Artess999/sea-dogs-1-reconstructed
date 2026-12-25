@@ -1258,3 +1258,24 @@ import or resource is missing.
   bytes. The canonical `?Layout@CEdit@@QAEHHPBDH@Z` symbol anchors the method
   and `text` parameter names; the unused first/third parameters stay unnamed.
   `datacmp` remains 1078 variables / 0 issues, `verexp` empty, 12 vtables 100%.
+- **CSGoods::DrawTovars (0x10008DC0) exact and REA/naming recheck
+  (2026-12-25):** row is now `100%` (up from 53.53%; STATUS Accuracy/Progress
+  94.34 -> 94.54, Implemented 229 / 229, `.text` parity `0x1b2ca`, `datacmp`
+  1078 variables / 0 issues, `verexp` empty, 12 vtables 100%). REA IDA/Ghidra
+  bodies confirm the `BlitRect` background restore, `GetSpriteRect` sample
+  query, cached edit font face/size and `Measure("WICKED")`, the
+  `m_scroll->m_pos .. +m_visibleLines` row loop with `m_goodVisibleCount`
+  guard, same-row selection `BlitImageRect`, the three `STATUS_DrawText` calls
+  (name, on-board weight `%d`, count `%d`), the guarded
+  `GetRectEx`/`BlitImage` selected good icon, `m_redraw = 1`, and both EH
+  catch handlers. Source-shape closure: cache `fontName`/`fontSize` locals
+  before `Measure`; write the `m_goods[m_goodIndexList[row]]` and
+  `g_player->m_goods[m_goodIndexList[row]]` expressions directly (no repeated
+  `idx`/`amount`/`divisor`/`value` locals) and pass the value expression
+  inline to the second `STATUS_DrawText`; keep the reference dead stores into
+  the address-taken `sampleRect.top`/`.bottom` (`row * lineHeight` and
+  `(row + 1) * lineHeight`), which reproduce the `0x40` frame, register
+  allocation and exact instruction schedule; inline the selected icon texture
+  lookup. The canonical `"void CSGoods::DrawTovars()"` string anchors the
+  method; no reference string names locals, and `fontName`/`fontSize`/`y`/
+  `lineHeight` remain semantic.
