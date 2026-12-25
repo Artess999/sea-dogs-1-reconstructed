@@ -38,14 +38,17 @@ int FORT_CANNON_DATA::UpdateExperience(int amount)
         {
             remaining -= threshold;
             threshold = (int)((float)threshold * 1.92f);
-        } while (remaining > 0 && ++level);
+            if (remaining > 0)
+                ++level;
+            else
+                break;
+        } while (1);
 
         int gained = level - current->m_level;
         if (level > current->m_level)
         {
             current->m_level = level;
             current->m_levelChanged = 1;
-            thresholdTotal = 0;
             thresholdStep = 3000;
             for (int thresholdIndex = 0; thresholdIndex < level + 1; ++thresholdIndex)
             {
@@ -55,8 +58,7 @@ int FORT_CANNON_DATA::UpdateExperience(int amount)
                 }
                 else if (thresholdIndex == 1)
                 {
-                    thresholdStep = 3000;
-                    thresholdTotal = thresholdStep;
+                    thresholdTotal = 3000;
                 }
                 else
                 {

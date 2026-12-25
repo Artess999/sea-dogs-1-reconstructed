@@ -4,7 +4,7 @@ Status: **IN PROGRESS** (2026-12-22). First pass done: **35/35** catalogued
 function rows implemented and matched (`Implemented == function_count`);
 `datacmp` **44 variables / 0 issues**; `verexp` empty; all **4 vtables 100%**;
 PE structural audit clean in the module range. Twenty-six function rows are
-exact and `FORT_CANNON_GUN::Update` is effective 100 (raw 90.74); eight rows
+exact and `FORT_CANNON_GUN::Update` is effective 100 (raw 90.74); seven rows
 remain below 100% as compiler codegen tie-breaks (register allocation,
 stack-slot colouring, address-form/scheduling and constant reassociation), with
 every reference call, branch, field offset, event and handler present.
@@ -13,12 +13,12 @@ every reference call, branch, field offset, event and handler present.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **93.44%**, Progress **93.44%**, Implemented **100.00% (35 / 35)**; 26 function rows raw 100 + 4 / 4 vtables |
-| exact rows | **26 / 35** function rows at 1.0 + **4 / 4** vtables at 100.00%; `FORT_CANNON_GUN::Update` effective 100 (raw 90.74); 8 effective-open rows listed below |
+| `reccmp --nolib` | Accuracy **94.68%**, Progress **94.68%**, Implemented **100.00% (35 / 35)**; 27 function rows raw 100 + 4 / 4 vtables |
+| exact rows | **27 / 35** function rows at 1.0 + **4 / 4** vtables at 100.00%; `FORT_CANNON_GUN::Update` effective 100 (raw 90.74); 7 effective-open rows listed below |
 | `reccmp-datacmp --all --verbose` | **44 variables, 0 issues** (all module globals/strings MATCH, including dead parser format tables and `g_default`) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **4 tables, 100%**: `FORT_CANNON_BASE` `0x1000a0c0`, `Entity` `0x1000a0ec`, `FORT_CANNON` `0x1000a118`, `FORT_CANNON_GUN` `0x1000a1d4` |
-| `.text` | accepted/analysis **`0x87be`** (ref `0x87bc`); analysis parity `.text 0x87be bytes on both sides` (`build_debug_vc6.py --target FORT_CANNON --skip-build`) |
+| `.text` | accepted/analysis **`0x87ae`** (ref `0x87bc`); analysis parity `.text 0x87ae bytes on both sides` (`build_debug_vc6.py --target FORT_CANNON --skip-build`) |
 | `.rdata` / `.data` | ref virtual `0xb84` / `0x2538`, accepted `0xb74` / `0x2460`, analysis `0xb94` / `0x2460` (debug-directory shift in `.rdata`; module initialized data block byte-identical in `datacmp`, remaining size delta is CRT/library closure) |
 | `.reloc` | ref **`0x98a`**, ours **`0x854`** |
 | toolchain | VS6 **SP3** (`C2` 12.00.8447, module objects `0x0b/8447` x5) + RTM `VC98\LIB`, `/ML`, `/GX-`; fingerprint `LIB-DIFF`: ref-only Rich entry `0x0c1c7b` (product 12 build 7291 x1); count diffs `0x10000` 49/46, `0xa1fe8` 70/63, `0xe1c83` 21/18, `0x131f62` 5/3 |
@@ -86,7 +86,7 @@ markers.
 | 0x10003220 | `FORT_CANNON_GUN` dtor body | `??1FORT_CANNON_GUN@@UAE@XZ` | 100 |
 | 0x10003240 | `FORT_CANNON_GUN::Launch` (node allocate/color/pos) | `?Launch@FORT_CANNON_GUN@@QAEXMMMMMM@Z` | 100 |
 | 0x10003320 | `FORT_CANNON_GUN::Update` (timer/segment move) | `?Update@FORT_CANNON_GUN@@QAEXK@Z` | 100* (raw 90.74) |
-| 0x100033e0 | `FORT_CANNON_DATA::UpdateExperience` (levels/links/bonus) | `?UpdateExperience@FORT_CANNON_DATA@@QAEHH@Z` | 56.73 |
+| 0x100033e0 | `FORT_CANNON_DATA::UpdateExperience` (levels/links/bonus) | `?UpdateExperience@FORT_CANNON_DATA@@QAEHH@Z` | 100 |
 | 0x10003540 | `FORT_CANNON_DATA::GetSkill` | `?GetSkill@FORT_CANNON_DATA@@QAEHH@Z` | 100 |
 
 ## Object and data layout
@@ -153,7 +153,15 @@ markers.
   `m_targetCount` directly in the duplicate-scan bound and both target-slot
   stores (no local count copy), which reproduces the reference register swap,
   `add edx, 0x365` / `shl edx, 4` address form and the reloads for the second
-  store and increment.
+  store and increment. `UpdateExperience`'s level loop is
+  `do { remaining -= threshold; threshold = (int)((float)threshold * 1.92f);
+  if (remaining > 0) ++level; else break; } while (1);` with the level check
+  after the loop; the threshold-sum loop initializes `thresholdStep = 3000`
+  before the loop, `thresholdTotal = 0` for index 0 and `thresholdTotal = 3000`
+  for index 1, then grows the step in the remaining iterations. That keeps
+  `gained` in `ebp`, `thresholdTotal` at `[esp+0x10]` and
+  `threshold`/`thresholdStep` at `[esp+0x14]`, matching the reference exactly
+  (100%).
 
 ## Residues (compiler codegen, all statements present)
 
@@ -242,12 +250,6 @@ markers.
     local/m_timer store order is reversed; the `fild qword` unsigned-delta
     conversion, local `CVECTOR velocity` copy, segment add and `timer*2e-5f`
     all match.
-9. **`FORT_CANNON_DATA::UpdateExperience` 56.73**: register/stack colouring: the
-    reference keeps `gained` in `ebp` and spills `sum`/`step` to
-    `[esp+0x10]/[esp+0x14]`; ours spills `gained` and keeps `sum` in `ebp`
-    (swapping `ebx/ebp` roles and stack slots). The level loop, gained check,
-    `sum` geometric loop, flag bonus (`5/4/3 * gained`), result clamp and
-    `m_128` recursion with `amount/=2` are all present.
 
 ## Audit
 
