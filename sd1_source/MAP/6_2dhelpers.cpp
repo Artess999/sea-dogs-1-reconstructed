@@ -207,38 +207,34 @@ int __fastcall MapLoadImage(const char *name, const char *prefix)
 
 void __fastcall MapClipScreenRects(RECT *src, RECT *dst)
 {
-    int screenWidth = (int)(g_scaleX * g_screenBaseWidth + g_screenRoundBias);
-    int screenHeight = (int)(g_scaleY * g_screenBaseHeight + g_screenRoundBias);
+    int screenWidth = (int)(g_screenBaseWidth * g_scaleX + g_screenRoundBias);
+    int screenHeight = (int)(g_screenBaseHeight * g_scaleY + g_screenRoundBias);
     int dstLeft = dst->left;
     int dstTop = dst->top;
-    int width = dst->right - dstLeft;
-    int height = dst->bottom - dstTop;
-    int srcRight = src->right;
-    float scaleX = (float)width / (float)(srcRight - src->left);
-    int srcLeft = src->left;
-    int srcBottom = src->bottom;
-    int srcTop = src->top;
-    float scaleY = (float)height / (float)(srcBottom - srcTop);
+    int width = dst->right - dst->left;
+    int height = dst->bottom - dst->top;
+    float scaleX = (float)width / (float)(src->right - src->left);
+    float scaleY = (float)height / (float)(src->bottom - src->top);
 
     if (dstLeft < 0)
     {
         dst->left = 0;
-        src->left = (int)((float)srcLeft - (float)dstLeft * scaleX);
+        src->left = (int)((float)src->left - (float)dstLeft * scaleX);
     }
     if (dstTop < 0)
     {
         dst->top = 0;
-        src->top = (int)((float)srcTop - (float)dstTop * scaleY);
+        src->top = (int)((float)src->top - (float)dstTop * scaleY);
     }
     if (width + dstLeft > screenWidth)
     {
         dst->right = screenWidth;
-        src->right = (int)((float)srcRight - (float)(dstLeft + width - screenWidth) * scaleX);
+        src->right = (int)((float)src->right - (float)(dstLeft + width - screenWidth) * scaleX);
     }
     if (height + dstTop > screenHeight)
     {
         dst->bottom = screenHeight;
-        src->bottom = (int)((float)srcBottom - (float)(dstTop + height - screenHeight) * scaleY);
+        src->bottom = (int)((float)src->bottom - (float)(dstTop + height - screenHeight) * scaleY);
     }
 }
 

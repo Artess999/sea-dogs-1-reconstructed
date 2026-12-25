@@ -1544,3 +1544,30 @@ the canonical decorated symbol `?WaitForTime@CMainMap@@QAEXK@Z` matches
 semantic local names are kept. Measured after a full rebuild: `.text 0x1919a
 bytes on both sides`; reccmp `--nolib` Accuracy **88.16%**, Progress **86.39%**;
 `datacmp` 731 variables, 0 issues; `verexp` empty; annotations lint clean.
+
+## MapClipScreenRects functional identity and matching closure (2026-12-25)
+
+REA IDA at `0x10010DE0` (`0x10010DE0..0x10010F2F`, 335 bytes) confirms the
+complete body: derive `screenWidth`/`screenHeight` from the screen base size,
+scale and round bias; compute `dstLeft`, `dstTop`, `width` and `height` from
+the destination rect, compute `scaleX`/`scaleY` from the width/height and the
+source extents, then clip left, top, right and bottom against the screen bounds
+and map each clipped destination edge back to its source edge. The reference
+keeps `dstLeft` in `edx`, `dstTop` in `ecx`, `width` in `ebx` and `height` in
+`ebp`, and caches the four source edges in compiler temps rather than source
+locals. Source-shape fixes: drop the `srcLeft`/`srcTop`/`srcRight`/`srcBottom`
+locals and read `src->left`/`top`/`right`/`bottom` directly in the scale and
+clip expressions; express `width` and `height` as
+`dst->right - dst->left` and `dst->bottom - dst->top` (not via the `dstLeft`/
+`dstTop` locals); keep `width`/`height` locals in the scale numerators; and
+write the scale base expressions as `g_screenBaseWidth * g_scaleX` /
+`g_screenBaseHeight * g_scaleY` to match the reference x87 load order. These
+choices reproduce the reference frame slots, register allocation and exact
+104-instruction body; the row is 100.00% with an empty diff and left the queue.
+Naming recheck: the canonical decorated symbol
+`?MapClipScreenRects@@YIXPAUtagRECT@@0@Z` confirms
+`void __fastcall MapClipScreenRects(RECT *, RECT *)`; no reference string
+mentions the function or its locals, so the semantic names are kept. Measured
+after a full rebuild: `.text 0x1919a bytes on both sides`; reccmp `--nolib`
+Accuracy **88.35%**, Progress **86.58%**, Implemented **97.99% (195 / 199)**;
+`datacmp` 731 variables, 0 issues; annotations lint clean.
