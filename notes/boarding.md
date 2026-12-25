@@ -8,7 +8,7 @@
 | toolchain | VS6 SP3 (`C2` 12.00.8447, module objects `0x0b/8447`; 10 module TUs) + RTM `VC98\LIB` (`0x0a/8168`); `/ML`, `/GX-` |
 | target flags | `libs: ["winmm.lib"]`, `cflags: ["/Od", "/Og", "/Oi", "/Ot", "/Oy", "/Ob1", "/Gs", "/Gy", "/Ow"]` |
 | fingerprint | `LIB-DIFF`: module objects match `0x000b20ff x11`; reference-only `0x000c1c7b x1` (product 12 build 7291); CRT count diffs `0x10000 55/53`, `0xa1fe8 82/74`. No compiler mismatch. |
-| reccmp (`--nolib`) | **97.76% Accuracy / 97.76% Progress**, **115 / 115 Implemented** (100.00%); 6 rows aligned |
+| reccmp (`--nolib`) | **98.13% Accuracy / 98.13% Progress**, **115 / 115 Implemented** (100.00%); 6 rows aligned |
 | `.text` | `0xdafa` accepted/analysis on both sides; reference `.text` `0xdbfa` |
 | datacmp | **125 variables, 0 issues** (all `MATCH`) |
 | vtables | **12 found, 100% match** |
@@ -74,10 +74,15 @@ body). The target remains IN PROGRESS in `plan.md`.
   parameter is `dword`, and the unused `entry` local in `Advance` was removed.
   `StartAction` rose from 58.20% to 74.40%; `Advance` was restructured in the
   reference branch order (non-`&2` first) to 52.43%.
-- `CBOARDING_PLAYER::OnKeyDown` switch cases were ordered like the reference
-  layout (32, 30, 31, 33, 34, 28, 29), raising it from 26.55% to 57.23%.
-  `CBOARDING_PLAYER::OnKeyUp` cases were reordered to 30..33, 34, 28, 29 and
+- `CBOARDING_PLAYER::OnKeyUp` cases were reordered to 30..33, 34, 28, 29 and
   now match 100%.
+- `CBOARDING_PLAYER::OnKeyDown` is now 100%: splitting the start gate into
+  `if (GetCurrentActionId() < BRD_ACTION_HIT_2) canStart = true; else { ... if
+  (ratio < 0.8) canStart = false; else canStart = true; }` keeps `canStart` in
+  `al` and the zero constant in `bl` (matching the reference `cmp cl, bl`,
+  `test ah, 1` and shared `bl` zero stores), and reading
+  `m_opponent->GetCurrentActionId()` separately in both block cases' `< || >`
+  test reproduces the reference three-call sequence.
 - `CBOARDING_HUD::SetHealth` is now 100%: each `m_isLeft` branch stores
   `m_healthFaces[2].x`/`[3].x` and returns (reproducing the duplicated
   epilogues), and the else branch uses `panelRight` directly so VC6 emits the
@@ -308,9 +313,6 @@ Current lowest rows after the second pass:
   reference counts, `1.0f` constant hoisting into `edi`, and the coalesced
   health argument temporary at the two `HitCheck` calls; no missing
   statements, handlers or bodies.
-- `CBOARDING_PLAYER::OnKeyDown` 57.23%: case order now matches; the `can`
-  flag still lands in `bl` vs reference `al`, and the zero constant is not
-  kept in `bl`, so the boolean branches use different registers.
 - `PLAYER::XpForLevel` 91.89%: the clean reference-shaped source
   (`step = 3000`, `i = 0`, positive-level block with `int total = level` and
   the `do`/`while` loop) matches every instruction except the two `level`

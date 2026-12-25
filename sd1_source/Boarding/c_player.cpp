@@ -142,13 +142,16 @@ void CBOARDING_PLAYER::OnKeyDown(int key)
     bool canStart = false;
     if (g_blockKey == 0)
     {
-        canStart = true;
-        if (GetCurrentActionId() >= BRD_ACTION_HIT_2)
+        if (GetCurrentActionId() < BRD_ACTION_HIT_2)
+            canStart = true;
+        else
         {
             float pos = GetActionPos();
             float duration = GetActionDuration();
             if (pos / duration < 0.800000012f)
                 canStart = false;
+            else
+                canStart = true;
         }
     }
 
@@ -208,8 +211,8 @@ void CBOARDING_PLAYER::OnKeyDown(int key)
                 if (m_opponent)
                 {
                     int blockIndex = m_opponent->GetCurrentActionId() - BRD_ACTION_HIT_2;
-                    int opponentActionId = m_opponent->GetCurrentActionId();
-                    if (opponentActionId < BRD_ACTION_HIT_2 || opponentActionId > BRD_ACTION_TURN_RIGHT_ATTACK_4)
+                    if (m_opponent->GetCurrentActionId() < BRD_ACTION_HIT_2
+                        || m_opponent->GetCurrentActionId() > BRD_ACTION_TURN_RIGHT_ATTACK_4)
                         blockIndex = rand();
                     StartAction((blockIndex & 1) + BRD_ACTION_BLOCK_2, 0.0f, 1.0f, 0);
                     SetActionPos(0.400000006f);
@@ -224,8 +227,8 @@ void CBOARDING_PLAYER::OnKeyDown(int key)
                 if (m_opponent)
                 {
                     int blockIndex = m_opponent->GetCurrentActionId() - BRD_ACTION_HIT_2;
-                    int opponentActionId = m_opponent->GetCurrentActionId();
-                    if (opponentActionId < BRD_ACTION_HIT_2 || opponentActionId > BRD_ACTION_TURN_RIGHT_ATTACK_4)
+                    if (m_opponent->GetCurrentActionId() < BRD_ACTION_HIT_2
+                        || m_opponent->GetCurrentActionId() > BRD_ACTION_TURN_RIGHT_ATTACK_4)
                         blockIndex = rand();
                     StartAction((blockIndex & 1 | 2) + BRD_ACTION_BLOCK_2, 0.0f, 1.0f, 0);
                     SetActionPos(0.400000006f);
