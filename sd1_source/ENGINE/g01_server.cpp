@@ -161,36 +161,30 @@ MCIERROR SERVER::PlayMovie(const char *fileName)
 // notification).
 dword SERVER::ProcessSystemMessages_Direct(dword msg, dword wParam, dword lParam)
 {
-    if (msg == WM_KEYDOWN)
+    switch (msg)
     {
-        switch (wParam)
-        {
-            case VK_RETURN:
-                if (m_unk_36B7C)
-                {
-                    dword savedFlags = m_unk_477BC;
-                    m_frameFlags = savedFlags;
-                    if (savedFlags)
-                        m_frameActive = 1;
-                    m_unk_36B7C = 0;
-                    m_messageCount = 0;
-                    GetAsyncKeyState(VK_CONTROL);
-                    return 1;
-                }
-                break;
-
-            case VK_SHIFT:
-                g_typedBuffer[0] = 0;
-                g_typedCharCount = 0;
-                break;
-
-            case VK_ESCAPE:
-                if (g_moviePlaying)
-                {
-                    g_mciVideo.Stop();
-                    g_moviePlaying = 0;
-                    if (g_intermediateMoviePlayed)
+        case WM_KEYDOWN:
+            switch (wParam)
+            {
+                case VK_ESCAPE:
+                    if (g_moviePlaying)
                     {
+                        g_mciVideo.Stop();
+                        g_moviePlaying = 0;
+                        if (!g_intermediateMoviePlayed)
+                        {
+                            g_intermediateMoviePlayed = 1;
+                            if (GetAsyncKeyState(VK_SHIFT) < 0)
+                                return 1;
+                            g_server.m_config.changeFlags |= 3;
+                            g_sound.StopAllVoices();
+                            g_sound.ReleaseStreams();
+                            g_mciVideo.Play(g_strResourceWorldsLogo2AviAlt);
+                            m_frameActive = 0;
+                            ViewAs<EngineRenderDevice>(lpContext)->FlipToGDISurface();
+                            g_moviePlaying = 1;
+                            return 1;
+                        }
                         m_frameActive = 1;
                         if (m_api.m_soundEnabled)
                         {
@@ -201,86 +195,87 @@ dword SERVER::ProcessSystemMessages_Direct(dword msg, dword wParam, dword lParam
                                 m_config.soundOff = 1;
                             }
                         }
-                        GetAsyncKeyState(VK_CONTROL);
-                        return 1;
+                        break;
                     }
+                    break;
+
+                case VK_RETURN:
+                    if (m_unk_36B7C)
+                    {
+                        dword savedFlags = m_unk_477BC;
+                        m_frameFlags = savedFlags;
+                        if (savedFlags)
+                            m_frameActive = 1;
+                        m_unk_36B7C = 0;
+                        m_messageCount = 0;
+                        break;
+                    }
+                    break;
+
+                case VK_F8:
+                    TakeScreenshot();
+                    break;
+
+                case VK_SHIFT:
+                    g_typedBuffer[0] = 0;
+                    g_typedCharCount = 0;
+                    break;
+
+                default:
+                {
+                    int idx = (int)g_typedCharCount;
+                    if (idx < 0 || idx >= 0x3F)
+                        idx = 0;
+                    g_typedBuffer[idx] = (char)wParam;
+                    g_typedBuffer[idx + 1] = 0;
+                    g_typedCharCount = idx + 1;
+                    if (_strcmpi(g_typedBuffer, g_strCheatBeyondTheLimit) == 0)
+                    {
+                        g_cheatFlag = 1;
+                        g_typedCharCount = 0;
+                    }
+                    break;
+                }
+            }
+            break;
+
+        case WM_MOUSEMOVE:
+            m_cursorPos.x = lParam & 0xFFFF;
+            m_cursorPos.y = lParam >> 16;
+            break;
+
+        case 0x3B9:
+            if (wParam == 1)
+            {
+                g_mciVideo.Stop();
+                g_moviePlaying = 0;
+                if (!g_intermediateMoviePlayed)
+                {
                     g_intermediateMoviePlayed = 1;
                     if (GetAsyncKeyState(VK_SHIFT) < 0)
                         return 1;
                     g_server.m_config.changeFlags |= 3;
                     g_sound.StopAllVoices();
                     g_sound.ReleaseStreams();
-                    g_mciVideo.Play(g_strResourceWorldsLogo2AviAlt);
+                    g_mciVideo.Play(g_strResourceWorldsLogo2Avi);
                     m_frameActive = 0;
                     ViewAs<EngineRenderDevice>(lpContext)->FlipToGDISurface();
                     g_moviePlaying = 1;
                     return 1;
                 }
-                break;
-
-            case VK_F8:
-                TakeScreenshot();
-                GetAsyncKeyState(VK_CONTROL);
-                return 1;
-
-            default:
-            {
-                int idx = (int)g_typedCharCount;
-                if (idx < 0 || idx >= 0x3F)
-                    idx = 0;
-                g_typedBuffer[idx] = (char)wParam;
-                g_typedBuffer[idx + 1] = 0;
-                g_typedCharCount = idx + 1;
-                if (_strcmpi(g_typedBuffer, g_strCheatBeyondTheLimit) == 0)
+                m_frameActive = 1;
+                if (m_api.m_soundEnabled)
                 {
-                    g_cheatFlag = 1;
-                    g_typedCharCount = 0;
+                    g_server.m_config.changeFlags |= 3;
+                    if (!g_sound.InitDirectSound(m_hwnd))
+                    {
+                        m_config.musicOff = 1;
+                        m_config.soundOff = 1;
+                    }
                 }
                 break;
             }
-        }
-        GetAsyncKeyState(VK_CONTROL);
-        return 1;
-    }
-
-    if (msg == WM_MOUSEMOVE)
-    {
-        m_cursorPos.x = (short)(lParam & 0xFFFF);
-        m_cursorPos.y = (short)(lParam >> 16);
-        GetAsyncKeyState(VK_CONTROL);
-        return 1;
-    }
-
-    if (msg == 0x3B9 && wParam == 1)
-    {
-        g_mciVideo.Stop();
-        g_moviePlaying = 0;
-        if (g_intermediateMoviePlayed)
-        {
-            m_frameActive = 1;
-            if (m_api.m_soundEnabled)
-            {
-                g_server.m_config.changeFlags |= 3;
-                if (!g_sound.InitDirectSound(m_hwnd))
-                {
-                    m_config.musicOff = 1;
-                    m_config.soundOff = 1;
-                }
-            }
-            GetAsyncKeyState(VK_CONTROL);
-            return 1;
-        }
-        g_intermediateMoviePlayed = 1;
-        if (GetAsyncKeyState(VK_SHIFT) < 0)
-            return 1;
-        g_server.m_config.changeFlags |= 3;
-        g_sound.StopAllVoices();
-        g_sound.ReleaseStreams();
-        g_mciVideo.Play(g_strResourceWorldsLogo2Avi);
-        m_frameActive = 0;
-        ViewAs<EngineRenderDevice>(lpContext)->FlipToGDISurface();
-        g_moviePlaying = 1;
-        return 1;
+            break;
     }
 
     GetAsyncKeyState(VK_CONTROL);
