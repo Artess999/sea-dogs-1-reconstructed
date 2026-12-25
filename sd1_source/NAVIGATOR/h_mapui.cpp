@@ -15,10 +15,11 @@ static const double NAV_PI = 3.141592653589793;
 
 static double NavNormalizeAngle(double angle)
 {
-    if (angle >= NAV_TWO_PI)
-        angle -= TruncToDouble(2 * (__int64)(angle * 0.15915494309189535)) * NAV_PI;
+    if (angle >= 6.283185307179586)
+        angle -= TruncToDouble(2 * (__int64)(angle * 0.15915494309189535)) * 3.141592653589793;
     if (angle < 0.0)
-        angle = TruncToDouble(-2 * (__int64)(angle * 0.15915494309189535)) * NAV_PI + angle + NAV_TWO_PI;
+        angle =
+            TruncToDouble(-2 * (__int64)(angle * 0.15915494309189535)) * 3.141592653589793 + angle + 6.283185307179586;
     return angle;
 }
 
@@ -1081,212 +1082,221 @@ found:
 
 int NAVIGATOR::UpdateGame(float angleParam, int, int)
 {
+    int listCount = 0;
     srand(GetTickCount());
-    NAVIGATOR_SHIP_DATA *ship = m_ui.m_currentShip;
-    if (!ship)
+    if (!m_ui.m_currentShip)
         return 0;
 
+    angleParam = m_ui.m_currentShip->m_angle;
     CVECTOR pos;
     pos.x = 0.0f;
     pos.y = 0.0f;
     pos.z = 0.0f;
-    float posZ = 0.0f;
+    CVECTOR tgtPos;
+    tgtPos.x = 0.0f;
+    tgtPos.y = 0.0f;
+    tgtPos.z = 0.0f;
     SHIP_API *worldEnt = (SHIP_API *)m_api->GetEntity((dword)m_world.m_islandEntityId);
     if (worldEnt)
     {
         if (m_ui.m_viewMap.m_mode == 2)
         {
             pos.x = m_ui.m_camX;
-            posZ = m_ui.m_camZ;
+            pos.z = m_ui.m_camZ;
         }
         else
         {
-            double dist =
-                sqrt((double)worldEnt->m_boxX * worldEnt->m_boxX + (double)worldEnt->m_boxZ * worldEnt->m_boxZ) + 10.0;
+            float dist =
+                (float)sqrt((double)worldEnt->m_boxX * worldEnt->m_boxX + (double)worldEnt->m_boxZ * worldEnt->m_boxZ)
+                + 10.0f;
             pos.x = (float)(cos((double)angleParam) * dist);
-            posZ = (float)(sin((double)angleParam) * dist);
+            pos.z = (float)(sin((double)angleParam) * dist);
         }
     }
-    else
-    {
-        posZ = pos.z;
-    }
-    pos.x = TruncToFloat(pos.x / g_gridStep) * g_gridStep;
-    pos.z = TruncToFloat(posZ / g_gridStep) * g_gridStep;
+    pos.x = (float)(int)(pos.x / g_gridStep) * g_gridStep;
+    pos.z = (float)(int)(pos.z / g_gridStep) * g_gridStep;
 
     SHIP_API *cur = (SHIP_API *)m_api->GetEntity((dword)m_map.m_currentId);
     if (!cur)
         return 0;
 
-    double evInit = (m_ui.m_viewMap.m_mode == 2) ? 0.0 : 0.1;
+    float evInit = 0.1f;
+    if (m_ui.m_viewMap.m_mode == 2)
+        evInit = 0.0f;
     m_api->Send_Message(14, (dword)m_map.m_currentId, 0, g_eventFormatShipFloat, evInit);
-    cur = (SHIP_API *)m_api->GetEntity((dword)m_map.m_currentId);
-    if (cur)
-        g_gridStep = cur->m_boxZ * 4.3000002f;
+    SHIP_API *updatedCur = (SHIP_API *)m_api->GetEntity((dword)m_map.m_currentId);
+    if (updatedCur)
+        g_gridStep = updatedCur->m_boxZ * 4.3000002f;
     if (g_gridStep <= 0.0f)
         g_gridStep = 3.0f;
 
-    CVECTOR out;
-    FindNearbyPoint(&out, m_map.m_currentId, &pos);
-    pos = out;
+    {
+        CVECTOR out;
+        pos = *FindNearbyPoint(&out, m_map.m_currentId, &pos);
+    }
     g_gridStep = 3.0f;
     cur->m_value[0] = pos.x;
     cur->m_value[1] = 0.0f;
     cur->m_value[2] = pos.z;
 
     float shipHeading = 0.0f;
-    int mode = m_ui.m_viewMap.m_mode;
-    if (mode == 1 || mode == 2)
+    if (m_ui.m_viewMap.m_mode == 1)
     {
-        float dx = pos.x - m_ui.m_camX;
-        double angle;
+        float camX = m_ui.m_camX;
+        float dx = pos.x - camX;
+        float angle;
         if (dx == 0.0f)
-            angle = 0.0;
+            angle = 0.0f;
         else
         {
-            angle = atan2(((double)pos.z - m_ui.m_camZ) / dx, 1.0);
-            if (dx < 0.0f)
-                angle = 4.71238898038469 - angle;
-            else
+            angle = (float)atan2((pos.z - m_ui.m_camZ) / dx, 1.0);
+            if (pos.x > camX)
                 angle = 1.5707963267948966 - angle;
+            else
+                angle = 4.71238898038469 - angle;
         }
-        double norm = NavNormalizeAngle(angle - NAV_PI);
-        if (mode == 1)
-            shipHeading = (float)norm;
+        float normalized = angle - 3.141592653589793;
+        if (normalized >= 6.283185307179586)
+            normalized -= (double)(int)(2 * (__int64)(normalized * 0.15915494309189535)) * 3.141592653589793;
+        if (normalized < 0.0f)
+            normalized = (double)(int)(-2 * (__int64)(normalized * 0.15915494309189535)) * 3.141592653589793
+                         + normalized + 6.283185307179586;
+        shipHeading = (float)normalized;
+    }
+    if (m_ui.m_viewMap.m_mode == 2)
+    {
+        float camX = m_ui.m_camX;
+        float dx = pos.x - camX;
+        float angle;
+        if (dx == 0.0f)
+            angle = 0.0f;
         else
-            shipHeading = (float)(norm + NAV_PI);
+        {
+            angle = (float)atan2((pos.z - m_ui.m_camZ) / dx, 1.0);
+            if (pos.x > camX)
+                angle = 1.5707963267948966 - angle;
+            else
+                angle = 4.71238898038469 - angle;
+        }
+        float normalized = angle - 3.141592653589793;
+        if (normalized >= 6.283185307179586)
+            normalized -= (double)(int)(2 * (__int64)(normalized * 0.15915494309189535)) * 3.141592653589793;
+        if (normalized < 0.0f)
+            normalized = (double)(int)(-2 * (__int64)(normalized * 0.15915494309189535)) * 3.141592653589793
+                         + normalized + 6.283185307179586;
+        shipHeading = (float)(normalized + 3.141592653589793);
     }
     cur->m_value[4] = shipHeading;
     m_renderService->UpdateEntityTransform((dword)m_map.m_currentId);
 
     int shipClassId = (int)m_api->FindResourceHandle(g_shipEntityName, 0);
     int friendlyCount = 0;
-    if (m_map.m_targetCount > 0)
+    for (int t = 0; t < m_map.m_targetCount; ++t)
     {
-        for (int t = 0; t < m_map.m_targetCount; ++t)
-        {
-            if (m_map.m_targets[t].id != m_map.m_currentId && IsFriendlyTarget(m_map.m_targets[t].id))
-                ++friendlyCount;
-        }
+        NAV_TARGET_RECORD *target = &m_map.m_targets[t];
+        if (target->id != m_map.m_currentId && IsFriendlyTarget(target->id))
+            ++friendlyCount;
     }
     int remaining = m_map.m_targetCount - friendlyCount - 1;
-    int baseRandom = rand() % 20;
-    float defaultAngleOffset = (float)((double)(baseRandom - 10) - 18.0);
+    float defaultAngleOffset = (float)(rand() % 20 - 10) - 18.0f;
     if (m_map.m_skyEvent.m_state == 3 || m_map.m_skyEvent.m_state == 4)
     {
-        int rankNum = ship->m_rankNum;
+        int rankNum = m_ui.m_currentShip->m_rankNum;
         float enemyDistanceOffset = -g_minDistanceToEnemy - (float)(rand() % 6);
-        defaultAngleOffset = enemyDistanceOffset - (float)ship->GetSkill(0) * 0.25f - (float)((13 - rankNum) / 4)
-                             - (float)remaining * 0.33333334f;
+        defaultAngleOffset = enemyDistanceOffset - (float)m_ui.m_currentShip->GetSkill(0) * 0.25f
+                             - (float)((13 - rankNum) / 4) - (float)remaining * 0.33333334f;
     }
-    float angleJitter = (((float)(rand() % 10) - 5.0f) * 0.1f + 0.1f) * 3.141592653589793f;
+    float angleJitter = (((float)(rand() % 10) - 5.0f) / 10.0f + 0.1f) * 3.141592653589793;
     if (fabs(angleJitter) < 0.1700000017881393f)
         angleJitter = (float)(rand() % 2 + 1) * 0.17f;
 
-    float camX = m_ui.m_camX;
-    double angleBase = (double)camX + NAV_PI;
+    double angleBase = (double)shipHeading + 3.141592653589793;
     float cosBase = (float)cos(angleBase);
     float sinBase = (float)sin(angleBase);
-    float coordinatorValue = (float)((double)(rand() % 40 - 20) * 0.050000001 * NAV_PI + camX);
-    m_map.m_coordinator->SetFloat(1, coordinatorValue);
+    m_map.m_coordinator->SetFloat(1, (float)(rand() % 40 - 20) * 0.050000001f * 3.141592653589793 + shipHeading);
 
     int pendingId = -1;
-    int listCount = friendlyCount;
     int spawnOffsetCount = 0;
-    int friendlyOffsetCount = 0;
-    int listA[256];
-    int listB[256];
-    memset(listA, 0, sizeof(listA));
-    memset(listB, 0, sizeof(listB));
+    int friendlyOffsetCount = friendlyCount;
+    int listA[128];
+    int listB[128];
 
     for (int ti = 0; ti < m_map.m_targetCount; ++ti)
     {
-        int targetId = m_map.m_targets[ti].id;
-        if (targetId == m_map.m_currentId)
+        if (m_map.m_targets[ti].id == m_map.m_currentId)
             continue;
-        SHIP_API *te = (SHIP_API *)m_api->GetEntity((dword)targetId);
-        if (!te || te->m_serviceId != shipClassId)
+        SHIP_API *te = (SHIP_API *)m_api->GetEntity((dword)m_map.m_targets[ti].id);
+        if (te->m_serviceId != shipClassId)
             continue;
-        NAVIGATOR_SHIP_DATA *ts = ((NAVIGATOR_SHIP_DATA *)te->m_player);
+        NAVIGATOR_SHIP_DATA *ts = (NAVIGATOR_SHIP_DATA *)te->m_player;
         if (!ts)
             continue;
 
-        float tx = pos.x;
-        float ty = 0.0f;
-        float tz = pos.z;
+        tgtPos.x = pos.x;
+        tgtPos.y = pos.y;
+        tgtPos.z = pos.z;
         float baseX = pos.x;
+        float baseY = pos.y;
         float baseZ = pos.z;
         float evArg = 0.1f;
 
-        if (IsFriendlyTarget(targetId))
+        if (!IsFriendlyTarget(m_map.m_targets[ti].id))
         {
-            double angle = -(double)shipHeading - 1.5707963267948966;
-            double off = (double)friendlyOffsetCount-- * g_distanceBetweenShips;
-            tx = (float)(cos(angle) * off + tx);
-            tz = (float)(sin(angle) * off + tz);
-            if (mode == 2)
-                evArg = 0.0f;
-            te->m_value[4] = shipHeading;
-        }
-        else
-        {
-            float angleOffset;
+            float angleOffset = defaultAngleOffset;
             if (!ts->m_shipCategory)
-                angleOffset = -(float)(rand() % 15) - g_minDistanceToEnemy;
-            else
-                angleOffset = 0.0f;
-            bool isType7 = (ts->m_shipClass == 7);
-            double angleDelta = (double)cosBase - ((double)shipHeading + 1.5707963267948966);
-            float offsetX = (float)(cos(angleDelta) * angleOffset);
-            float offsetZ = (float)(sin(angleDelta) * angleOffset);
+                angleOffset = (float)(-(rand() % 15)) - g_minDistanceToEnemy;
+            float angleDelta = angleJitter - (shipHeading + 1.5707963267948966);
+            double offsetX = cos(angleDelta) * angleOffset;
             baseX = baseX + offsetX;
+            double offsetZ = sin(angleDelta) * angleOffset;
             baseZ = baseZ + offsetZ;
-            te->m_value[4] = defaultAngleOffset;
-            if (isType7)
+            te->m_value[4] = (float)angleBase;
+            if (ts->m_shipClass == 7)
             {
                 baseX = (float)(rand() % 5) + m_ui.m_camX - 2.0f;
                 baseZ = (float)(rand() % 5) + m_ui.m_camZ - 2.0f;
-                te->m_value[4] = (float)(rand() % 7 - 3) + shipHeading + (float)NAV_PI;
+                te->m_value[4] = (float)(rand() % 7 - 3) + shipHeading + 3.141592653589793;
             }
             if (m_map.m_skyEvent.m_state == 9)
             {
                 int randomX = rand();
-                baseX += (float)(randomX % 10 - 5) + (float)(randomX % 10 - 5) + offsetX;
+                baseX = (float)(randomX % 10 - 5) + (float)(randomX % 10 - 5) + baseX + offsetX;
                 int randomZ = rand();
-                baseZ += (float)(randomZ % 10 - 5) + (float)(randomZ % 10 - 5) + offsetZ;
+                baseZ = (float)(randomZ % 10 - 5) + (float)(randomZ % 10 - 5) + baseZ + offsetZ;
                 int randomAngle = rand();
-                te->m_value[4] = (float)(randomAngle % 7 - 3) + shipHeading + (float)NAV_PI;
+                te->m_value[4] = (float)(randomAngle % 7 - 3) + shipHeading + 3.141592653589793;
             }
-            tx = baseX;
-            tz = baseZ;
-            float spacing = (float)((double)spawnOffsetCount * g_distanceBetweenShips);
+            tgtPos.x = baseX;
+            tgtPos.y = baseY;
+            tgtPos.z = baseZ;
+            float spacing = (float)spawnOffsetCount * g_distanceBetweenShips;
             float offsetAlongBase = spacing * cosBase;
-            tx = spacing * sinBase + baseX;
-            tz = offsetAlongBase + baseZ;
-            if (m_ui.m_cameraActive || g_townNationData[0] == 1 || g_townNationData[0] != (int)ts->m_nation || isType7
-                || m_ui.m_fantomCount <= 0)
+            tgtPos.x = spacing * sinBase + baseX;
+            tgtPos.z = offsetAlongBase + baseZ;
+            if (m_ui.m_cameraActive || g_townNationData[0] == 1 || g_townNationData[0] != (int)ts->m_nation
+                || ts->m_shipClass == 7 || m_ui.m_fantomCount <= 0)
             {
-                if (pendingId < 0)
-                {
-                    if (!isType7)
-                        pendingId = targetId;
-                }
-                else
+                if (pendingId >= 0)
                 {
                     listB[listCount] = pendingId;
-                    listA[listCount] = targetId;
+                    listA[listCount] = m_map.m_targets[ti].id;
                     ++listCount;
+                }
+                else if (ts->m_shipClass != 7)
+                {
+                    pendingId = m_map.m_targets[ti].id;
                 }
             }
             else
             {
-                tx = m_ui.m_camX;
-                tz = m_ui.m_camZ;
+                tgtPos.x = m_ui.m_camX;
+                tgtPos.z = m_ui.m_camZ;
                 int randomAngle2 = rand() % 7;
-                m_map.m_selectedTargetId = targetId;
-                te->m_value[4] = (float)(randomAngle2 - 3) + shipHeading + (float)NAV_PI;
-                NAV_EVENT_PACKET *eventPacket = (NAV_EVENT_PACKET *)m_api->Send_Event_For_Reply(
-                    2007, (dword)targetId, (dword)m_id, g_targetFortEventFormat, 2, (dword)m_map.m_fortId);
+                m_map.m_selectedTargetId = m_map.m_targets[ti].id;
+                te->m_value[4] = (float)(randomAngle2 - 3) + shipHeading + 3.141592653589793;
+                NAV_EVENT_PACKET *eventPacket =
+                    (NAV_EVENT_PACKET *)m_api->Send_Event_For_Reply(2007, (dword)m_map.m_targets[ti].id, (dword)m_id,
+                                                                    g_targetFortEventFormat, 2, (dword)m_map.m_fortId);
                 SendTargetEvent(eventPacket, 4, 0);
                 evArg = 0.0f;
                 --m_ui.m_fantomCount;
@@ -1294,30 +1304,36 @@ int NAVIGATOR::UpdateGame(float angleParam, int, int)
             if (ts->m_shipClass != 7)
                 --spawnOffsetCount;
         }
+        else
+        {
+            float angle = -(double)shipHeading - 1.5707963267948966;
+            float off = (double)friendlyOffsetCount-- * g_distanceBetweenShips;
+            tgtPos.x = (float)(cos(angle) * off + tgtPos.x);
+            tgtPos.z = (float)(sin(angle) * off + tgtPos.z);
+            if (m_ui.m_viewMap.m_mode == 2)
+                evArg = 0.0f;
+            te->m_value[4] = shipHeading;
+        }
 
-        m_api->Send_Message(14, (dword)targetId, 0, g_eventFormatTargetFloat, (double)evArg);
-        SHIP_API *updatedTargetEntity = (SHIP_API *)m_api->GetEntity((dword)targetId);
+        m_api->Send_Message(14, (dword)m_map.m_targets[ti].id, 0, g_eventFormatTargetFloat, evArg);
+        SHIP_API *updatedTargetEntity = (SHIP_API *)m_api->GetEntity((dword)m_map.m_targets[ti].id);
         if (updatedTargetEntity)
             g_gridStep = updatedTargetEntity->m_boxZ * 4.0f;
         if (g_gridStep <= 0.0f)
             g_gridStep = 3.0f;
-        CVECTOR tgtPos;
-        tgtPos.x = tx;
-        tgtPos.y = ty;
-        tgtPos.z = tz;
         CVECTOR outTarget;
-        FindNearbyPoint(&outTarget, targetId, &tgtPos);
+        tgtPos = *FindNearbyPoint(&outTarget, m_map.m_targets[ti].id, &tgtPos);
         g_gridStep = 3.0f;
-        te->m_value[0] = outTarget.x;
+        te->m_value[0] = tgtPos.x;
         te->m_value[1] = 0.0f;
-        te->m_value[2] = outTarget.z;
-        m_renderService->UpdateEntityTransform((dword)targetId);
+        te->m_value[2] = tgtPos.z;
+        m_renderService->UpdateEntityTransform((dword)m_map.m_targets[ti].id);
     }
 
     for (int li = 0; li < listCount; ++li)
     {
-        int targetId = listA[li];
         int linkedTargetId = listB[li];
+        int targetId = listA[li];
         m_map.m_selectedTargetId = targetId;
         NAV_EVENT_PACKET *eventPacket2 = (NAV_EVENT_PACKET *)m_api->Send_Event_For_Reply(
             2007, (dword)targetId, (dword)m_id, g_targetLinkEventFormat, 2, (dword)linkedTargetId);
@@ -1332,7 +1348,7 @@ int NAVIGATOR::UpdateGame(float angleParam, int, int)
             m_api->Send_Message(1640, (dword)shipEntityId, 0, g_eventFormatShipSkyEvent, m_map.m_skyEvent.m_name);
         for (int j = 0; j < 8; ++j)
         {
-            NAVIGATOR_SHIP_DATA *p = ship->m_abordageShips[j];
+            NAVIGATOR_SHIP_DATA *p = m_ui.m_currentShip->m_abordageShips[j];
             if (p && p->m_entityId >= 0)
                 m_api->Send_Message(1640, p->m_entityId, 0, g_eventFormatAbordageSkyEvent, m_map.m_skyEvent.m_name);
         }
@@ -1340,24 +1356,21 @@ int NAVIGATOR::UpdateGame(float angleParam, int, int)
 
     if (m_map.m_skyEvent.m_state == 10 && m_map.m_coordinator)
     {
-        int skillRoll = 2 * ship->GetSkill(0);
+        int skillRoll = 2 * m_ui.m_currentShip->GetSkill(0);
         float baseSkill = (float)skillRoll;
         skillRoll = rand() % 15;
-        float spawnDistance = (float)((double)skillRoll + baseSkill + 18.0);
+        float spawnDistance = (float)skillRoll + baseSkill + 18.0f;
         int randomRoll = rand();
         int randomBias = randomRoll % 20 - 10;
-        double spawnAngle = (double)randomBias * 0.1 - shipHeading + 1.5707963267948966;
+        float spawnAngle = (float)randomBias * 0.1f - shipHeading + 1.5707963267948966;
         CVECTOR spawnPos;
         spawnPos.x = (float)(cos(spawnAngle) * spawnDistance + pos.x);
         spawnPos.y = 0.0f;
         spawnPos.z = (float)(sin(spawnAngle) * spawnDistance + pos.z);
         m_map.m_coordinator->SetVec3(3, &spawnPos);
-        dword coordinatorFlags = m_map.m_coordinator->GetInt(11);
-        coordinatorFlags |= 4;
-        m_map.m_coordinator->SetInt(11, coordinatorFlags);
+        m_map.m_coordinator->SetInt(11, m_map.m_coordinator->GetInt(11) | 4);
     }
     m_map.m_selectedTargetId = -1;
-    return 0;
 }
 
 int NAVIGATOR::CheckTargets(int ignoreId, CVECTOR *pos)

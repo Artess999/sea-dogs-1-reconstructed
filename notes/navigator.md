@@ -1157,7 +1157,7 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
   `NAV_CLOCK::NAV_CLOCK` 79.0%, `InitMapTexture` 80.7% remained unchanged
   (>70%, source/register residue only).
 
-## Remaining rows below 70% (RTM, 22 rows)
+## Remaining rows below 70% (RTM, 21 rows)
 
 | Address | Row | Score | Concrete verification / residue |
 |---|---|---:|---|
@@ -1181,7 +1181,6 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
 | 0x10007470 | `NAVIGATOR::f5` | 46.06 | Fixed wParam use in 522 branch and float zoom math; all key cases/releases/clamps present. Reference late-EBX prologue/epilogue layout differs. |
 | 0x100078d0 | `NAVIGATOR::DrawMap` | 46.44 | All tool/quad/compass/map-grid/target marker blocks present; first-pass local/temporary layout still differs. Unresolved. |
 | 0x100037e0 | `NAVIGATOR::ProcessMessage` | 48.87 | All message cases (14/19/21/23/256-258/514/516/2004/2009/2020/2026-2028/2031-2034/3019-3020), calls, payloads and returns present. Reference has a larger stack local area (two IDF objects and locals) and different source order; frame remains 8 bytes short and body layout differs. Unresolved. |
-| 0x10008e20 | `NAVIGATOR::UpdateGame` | 48.32 | Calls/constants/events/ship/camera/boarding blocks present; expression/precision/source-order differences remain. Unresolved. |
 | 0x100048e0 | `NAVIGATOR::Realize` | 55.60 | All target scan/fort/zoom/nearest/boarding/status/UpdateTargets/waypoint blocks present; first-pass expression/order differences. Unresolved. |
 
 ## BuildQuadU residue (2026-12-22)
@@ -1321,3 +1320,35 @@ as in SHIP/SAIL/CANCLOUDS), so `heading`/`m_headingText`/
 - The waypoint/message vectors, `m_waypointTarget`, NearbyPoint helpers and
   locals use the original common `CVECTOR` (`COMMON_H/cvector.h`); the
   `CheckTargets`/`FindNearbyPoint` decorated names now carry `UCVECTOR`.
+
+## UpdateGame residue (2026-12-25)
+
+`NAVIGATOR::UpdateGame` (`0x10008e20`) is at **79.50%** under RTM, with all
+camera/mode, friendly-count, target/fort/boarding/sky-event and state-10
+blocks present and functionally identical (`datacmp`: 0 issues; module
+Implemented 97/97, Accuracy/Progress 86.60%, 6/6 vtables 100%). The reference
+frame size (`sub esp, 0x480`) and push set (`ebx, esi, edi`) now match, as do
+the list-array offsets (`0x90`/`0x290`) and entry/pos slots.
+
+Source-form facts recovered from the reference:
+
+- `angleParam` is reused as the current ship-angle storage (load from
+  `m_currentShip->m_angle`), and `UpdateGame` reads `m_ui.m_currentShip->m_angle`
+  at `+0x170` (`NAVIGATOR_SHIP_DATA::m_angle`); all formal arguments are dead.
+- Mode blocks cache `camX` in a local, use `atan2(..., 1.0)`, branch with
+  `pos.x > camX ? HALF_PI - angle : 3HALF_PI - angle`, and normalize an
+  **`float normalized`** value (not `double`): that reproduces the reference
+  `fcom dword [0]`, `fxch st(1)`, and `faddp` sequence.
+- `evInit` is `0.1f` with an `if (mode == 2) evInit = 0.0f;` override; the
+  target loop uses the direct target-record access with `baseX/baseY/baseZ`
+  and `tgtPos.y = baseY`; the friendly count loop is the indexed-pointer form.
+- `out` is scoped to the FindNearbyPoint call block (needed to let its local
+  slot share with later locals and bring the frame to `0x480`).
+- Remaining differences are compiler-shape residue: `ts` is held in `ebp`
+  while the reference spills it to `[esp+0x48]` and keeps `baseY` in `ebp`;
+  that changes stack-slot packing/sorting for the scalar locals (reference
+  `listCount` `0x5c`, `tgtPos` `0x28`, `out`/baseX `0x3c`, etc.), plus
+  scheduler differences (`atan2`/`fcomp` order, `fld1` vs qword `1.0`,
+  `offsetAlongBase` temp/spill ordering, one `add edx,-3` vs `sub edx,3`,
+  and register-role differences in the target tail). No missing logic or
+  unreproduced branch remains.

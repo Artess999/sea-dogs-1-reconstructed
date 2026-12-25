@@ -169,7 +169,7 @@ public:
     NAVIGATOR_SHIP_DATA *m_abordageShips[8];  // +0x12C .. +0x14B
     byte unk_14C[0x04];                       // +0x14C .. +0x14F
     byte unk_150[0x20];                       // +0x150 .. +0x16F
-    float m_speed;                            // +0x170
+    float m_angle;                            // +0x170
     byte unk_174[0x48];                       // +0x174 .. +0x1BB
     int m_entityId;                           // +0x1BC
     byte unk_1C0[0x04];                       // +0x1C0 .. +0x1C3
