@@ -317,11 +317,10 @@ void KeyControlsWindow::RenderItem(int group, int item)
     g_menuFont->m_avgG = 133;
     g_menuFont->m_avgB = 99;
 
-    MenuKeyTable *table = (MenuKeyTable *)g_keyTable;
-    MENU_KEY_LINE *line = table->GetLineAt(entry->keyIndex);
+    char Buffer[256];
+    MENU_KEY_LINE *line = ((MenuKeyTable *)g_keyTable)->GetLineAt(entry->keyIndex);
     if (line)
     {
-        char Buffer[256];
         Buffer[0] = 0;
         if (line->m_primaryKey >= 0 && line->m_secondaryKey < 0)
             sprintf(Buffer, g_strFormatStr, m_keyFields[line->m_primaryKey].name);
@@ -331,7 +330,8 @@ void KeyControlsWindow::RenderItem(int group, int item)
 
         RECT rc;
         rc.left = (int)(g_keyColumnOffset * g_uiScaleX + (double)entry->x);
-        rc.right = (int)(g_controlsWidth * g_uiScaleX);
+        float scaleX = g_uiScaleX;
+        rc.right = (int)(g_controlsWidth * scaleX);
         rc.top = entry->rect.top;
         rc.bottom = entry->rect.bottom + 1;
         DrawImageRectOffset((int)m_groups[group].surface, (int)m_overlaySurface, &rc, 0, 0, 0);
@@ -339,7 +339,7 @@ void KeyControlsWindow::RenderItem(int group, int item)
         if (strlen(Buffer))
         {
             MenuDrawText(g_menuFont, entry->fontName, entry->fontSize, (int)m_groups[group].surface,
-                         (int)(g_keyColumnOffset * g_uiScaleX + (double)entry->x + g_oneFloat), entry->y + 1, 0, 0,
+                         (int)((g_keyColumnOffset * g_uiScaleX + (double)entry->x) + g_oneFloat), entry->y + 1, 0, 0,
                          0x80808, Buffer);
             MenuDrawText(g_menuFont, entry->fontName, entry->fontSize, (int)m_groups[group].surface,
                          (int)(g_keyColumnOffset * g_uiScaleX + (double)entry->x), entry->y, 0, 0, 0xFFFFFF, Buffer);
