@@ -199,35 +199,33 @@ int CreditsWindow::Input(int msg, int wParam, int lParam)
     GetMenuCursorPos(&pt);
 
     unsigned int event = (unsigned int)msg;
-    if (event > WM_RBUTTONDOWN)
+    switch (event)
     {
-        if (event == WM_RBUTTONUP)
-        {
+        case WM_KEYDOWN:
+            if (wParam == VK_ESCAPE)
+                RequestScreenSwitch(0);
+            break;
+        case WM_LBUTTONDOWN:
+            m_scrollForward = 1;
+            break;
+        case WM_LBUTTONUP:
+            m_scrollForward = 0;
+            break;
+        case WM_RBUTTONDOWN:
+            m_scrollBack = 1;
+            break;
+        case WM_RBUTTONUP:
             m_scrollBack = 0;
-        }
-        else if (event == WM_MOUSEWHEEL)
+            break;
+        case WM_MOUSEWHEEL:
         {
-            int steps = (int)(ShortToFloat(wParam >> 16) * g_wheelStepScale);
-            m_scrollPause = 3000;
+            int steps = (int)(ShortToFloat(HIWORD(wParam)) * g_wheelStepScale);
             m_scrollPos += (float)(25 * steps);
+            m_scrollPause = 3000;
+            break;
         }
-    }
-    else if (event == WM_RBUTTONDOWN)
-    {
-        m_scrollBack = 1;
-    }
-    else if (event == WM_KEYDOWN)
-    {
-        if (wParam == VK_ESCAPE)
-            RequestScreenSwitch(0);
-    }
-    else if (event == WM_LBUTTONDOWN)
-    {
-        m_scrollForward = 1;
-    }
-    else if (event == WM_LBUTTONUP)
-    {
-        m_scrollForward = 0;
+        default:
+            break;
     }
 
     m_ui2d->ProcessEvent(&pt, msg, wParam, lParam);
