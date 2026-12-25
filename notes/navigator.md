@@ -8,6 +8,38 @@ Status: **IN PROGRESS** (target closure still open). Current RTM measurement:
 - `datacmp` 362 variables / 0 issues, `verexp` empty, 6/6 vtables 100%
 - C4715 is expected for `SendTargetEvent` (reference leaves EAX unchanged on non-return paths); existing `h_mapui.cpp` C4244 warnings remain
 
+## `NAVIGATOR_MAP::LineClearTarget` 37.74% -> 71.70% (functional identity pass, 2026-12-25)
+
+Checked `0x1000BCE0` against `ref/rea/ida/NAVIGATOR/asm/1000BCE0.asm`,
+`pseudocode/functions/1000BCE0.c` and the Ghidra dump. All logic is present and
+equivalent: Bresenham dx/dy setup, signed step selection, abs/max clamp at 2048,
+zero-step early return, centred sample bounds, target compare, error
+accumulation/wrap and loop exit returns.
+
+Source changes recovered from the reference instruction selection and liveness:
+
+1. Removed the `(byte)target` cast in the cell compare. The reference loads the
+   byte cell, zero-extends it with `and eax,0xff` and compares against the full
+   `int target` (`cmp eax,edx`); casting `target` to `byte` truncated the
+   comparison value.
+2. The step triples use the positive form `(dx == 0) ? 0 : (dx > 0 ? 1 : -1)`
+   and `(dy == 0) ? 0 : (dy > 0 ? 1 : -1)`, producing the reference
+   `setle`/`dec`/`and 2`/`dec` blocks.
+3. `steps` uses `(absDx > absDy) ? absDx : absDy`; grid lookups use `m_width`
+   directly, and the cycle is a bottom-tested `do { ... } while (iter < steps)`
+   with the found path in the `else` branch, matching the reference loop/return
+   block shape and removing the extra byte-cast compare.
+4. `errorY` is initialized with `errorX` at the top; the local `curY` tracks the
+   moving Y coordinate.
+
+Residue: the reference frame is `0x20` (eight locals including a dead prologue
+store of `x0` at `[esp+0x28]`), ours is `0x14` and reuses argument stack slots
+for `curY`/`width`/`cellValue`; the reference keeps `errorX` in EBP and
+`errorY` in ECX with `absDx`/`absDy` in stack slots, while ours swaps the
+register/stack roles (`absDx` in ECX, `errorX` spilled). No missing branch,
+handler or body remains; the row is **71.70%** with the remaining difference a
+VC6 register/stack-slot allocation and block-layout residue.
+
 ## `NAVIGATOR_MAP::LineClear` 38.40% -> 62.60% (functional identity pass, 2026-12-25)
 
 Checked `0x1000BBA0` against `ref/rea/ida/NAVIGATOR/asm/1000BBA0.asm`,
