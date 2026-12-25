@@ -140,53 +140,45 @@ void INTRO_PATH::ResolveAt(const char *app, char *source)
     char Destination[1024];
     char KeyName[1024];
     memset(Destination, 0, sizeof(Destination));
-    const char *segmentStart = source;
-    const char *result = FindMarker(source, g_atMarker);
-    const char *marker = result;
-    const char *markerCursor = 0;
-    const char *nextSegment = 0;
-    if (result)
+    const char *segmentResume = source;
+    const char *marker = FindMarker(segmentResume, g_atMarker);
+    if (marker)
     {
-        while (1)
+        do
         {
-            strncat(Destination, segmentStart, marker - segmentStart - 1);
-            markerCursor = marker;
-            if (marker && g_atKeyDelim)
+            strncat(Destination, segmentResume, marker - segmentResume - 1);
+            const char *keyCursor = marker;
+            if (marker && KeyName && g_atKeyDelim)
             {
-                unsigned int len = (unsigned int)strlen(marker) + 1;
+                int len = (int)strlen(marker);
                 char *dst = KeyName;
-                int remaining = (int)len - 2;
-                if (len != 1)
+                while (len--)
                 {
-                    char delim = g_atKeyDelim[0];
-                    do
-                    {
-                        if (*markerCursor == delim)
-                            break;
-                        *dst++ = *markerCursor++;
-                    } while (remaining--);
+                    if (*keyCursor == g_atKeyDelim[0])
+                        break;
+                    *dst++ = *keyCursor++;
                 }
                 *dst = 0;
-                if (remaining > 0)
-                    ++markerCursor;
+                if (len > 0)
+                    ++keyCursor;
+                marker = keyCursor;
             }
             else
             {
-                markerCursor = 0;
+                marker = 0;
             }
-            nextSegment = markerCursor;
-            GetPrivateProfileStringA(app, KeyName, &g_defaultStrings[4], ReturnedString, 0x400, m_ini);
+            segmentResume = marker;
+            GetPrivateProfileStringA(app, KeyName, &g_defaultStrings[4], ReturnedString, 0x400, m_dir);
             ResolveIni(ReturnedString);
             ResolveAt(app, ReturnedString);
             unsigned int outIndex = 0;
             expandedText[0] = 0;
-            unsigned int charIndex = 0;
-            if (strlen(ReturnedString) != (unsigned int)-1)
+            if (ReturnedString)
             {
-                do
+                for (unsigned int charIndex = 0; charIndex < strlen(ReturnedString) + 1; ++charIndex)
                 {
                     char ch = ReturnedString[charIndex];
-                    if (ch == 36)
+                    if (ch == '$')
                     {
                         strcat(expandedText, m_language);
                         outIndex = (unsigned int)strlen(expandedText);
@@ -195,21 +187,16 @@ void INTRO_PATH::ResolveAt(const char *app, char *source)
                     {
                         expandedText[outIndex++] = ch;
                     }
-                    ++charIndex;
                     expandedText[outIndex] = 0;
-                } while (charIndex < strlen(ReturnedString) + 1);
+                }
+                strcpy(ReturnedString, expandedText);
             }
-            strcpy(ReturnedString, expandedText);
             strcat(Destination, ReturnedString);
-            marker = FindMarker(markerCursor, g_atNextMarker);
-            if (!marker)
-                break;
-            segmentStart = nextSegment;
-        }
-        if (nextSegment)
-            strcat(Destination, nextSegment);
-        result = (const char *)(strlen(Destination) + 1);
-        memcpy(source, Destination, (size_t)result);
+            marker = FindMarker(marker, g_atNextMarker);
+        } while (marker);
+        if (segmentResume)
+            strcat(Destination, segmentResume);
+        strcpy(source, Destination);
     }
 }
 

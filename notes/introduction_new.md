@@ -4,7 +4,7 @@ Status: **IN PROGRESS** (2026-12-24). **78/78** function rows implemented and
 matched (`Implemented == function_count`), all module bodies present in the
 catalogue, `datacmp` 223 variables / 0 issues, `verexp` empty, all **5/5
 vtables 100%**, missed-method audit clean/documented, `.text` accepted ==
-analysis (`0xbe00`). **70 of 78** function rows are exact (100.00%); 8 rows
+analysis (`0xbe10`). **72 of 78** function rows are exact (100.00%); 6 rows
 remain compiler register/scheduling/FP tie-breaks. Raw pointer arithmetic in
 game code was removed in the second pass; `Layout` removed its goto flow,
 while `InputChar` uses standard cleanup `goto done` exits to the shared
@@ -15,11 +15,11 @@ labels.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **95.54%**, Progress **95.54%**, Implemented **78/78** (70 exact function rows + 5/5 vtables 100%) |
+| `reccmp --nolib` | Accuracy **96.63%**, Progress **96.63%**, Implemented **78/78** (72 exact function rows + 5/5 vtables 100%) |
 | `datacmp --all` | 223 variables, 0 issues, all MATCH |
 | `verexp` | empty |
 | `vtable` | **5/5** tables 100%: `INTRODUCTION`, `Entity`, `INTRO_IDF`, `INTRO_ELEMENT`, `INTRO_TEXTBOX` |
-| `.text` | accepted == analysis `0xbe00` (`build_debug_vc6.py`); reference `.text` virtual size is `0xbd5a` (size is not an acceptance gate) |
+| `.text` | accepted == analysis `0xbe10` (`build_debug_vc6.py`); reference `.text` virtual size is `0xbd5a` (size is not an acceptance gate) |
 | toolchain | VS6 **SP3** `C2` 12.00.8447 (`0x0b/8447` module objects x10) + RTM `VC98\LIB` (`0x0a/8168` CRT); `/ML`, target flags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`; fingerprint **LIB-DIFF** (ref-only product 12 build 7291 x3; ref has 14 module objects vs our 10 TUs) |
 | audit | `blindspots`: 0 blind, 0 strong outside-IDA, `gap-unexplained` 2 (0 with non-padding bytes); `structure_audit`: no `code` or strong outside start in module range; module range has only padding + one documented 1-byte switch-table span |
 
@@ -187,9 +187,15 @@ Key layout facts verified against `ref`:
   exactly (100.00%).
 - `ResolveIni`/`ResolveAt`: include path (`sub_10004E20` = `FindMarker`),
   literal key extraction at `g_hashA/B/C` / `g_atA/B/C`, INI lookup through
-  `GetPrivateProfileStringA(..., m_ini)`, recursive `$` language substitution
-  in `ResolveAt`, and copy length `strlen(destination)+1` after the inlined
-  copy.
+  `GetPrivateProfileStringA` (`ResolveIni` uses `m_ini`, `ResolveAt` uses
+  `m_dir`), recursive `$` language substitution in `ResolveAt`, and copy
+  length `strlen(destination)+1` after the inlined copy. `ResolveAt`
+  `0x10005140` is exact (100.00%): it reuses `marker` as the next-segment
+  cursor (`marker = keyCursor` in the token branch, `marker = 0` in the
+  else branch, `segmentResume = marker`, `FindMarker(marker, ...)`) rather
+  than keeping a separate `afterKey` local; this gives the reference
+  `this`-in-EBX allocation and spills `marker`/`segmentResume` to the two
+  stack slots, with the reference loop/copy shape.
 
 ## Second pass cleanup (style review)
 
@@ -231,17 +237,16 @@ Key layout facts verified against `ref`:
     allowed by the review; it remains exact (100.00%).
 - **After cleanup**: rebuild + reccmp/datacmp/verexp/vtable/blindspots/
   structure_audit/annotations_lint/`--check-catalogue` rerun; Implemented
-  79/79, Accuracy/Progress **90.07%**, exact rows **50/79** (Init improves
-  67.38% -> 71.07%; BlendSurfaces changes 26.35% -> 25.64% due to typed pitch
-  conversion), vtable 5/5 100%, datacmp 225/0, verexp empty, audit unchanged
-  (0 blind, 0 strong, same two documented non-padding gaps). No
-  `targets.json` edit was needed on this pass.
+  78/78, Accuracy/Progress **96.63%**, exact rows **72/78**, vtable 5/5 100%,
+  datacmp 223/0, verexp empty, audit unchanged (0 blind, 0 strong, same two
+  documented non-padding gaps). No `targets.json` edit was needed on this
+  pass.
 
 ## Residues (compiler tie-breaks, not unfinished bodies)
 
 All module bodies are implemented and all functional controls/calls/field
 accesses are present; `Implemented 78/78`. The remaining rows mismatch on VC6
-instruction/register/stack placement. The 8 non-exact rows:
+instruction/register/stack placement. The 6 non-exact rows:
 
 - `BlendSurfaces` 25.64% - the reference's short 16-bit `setz/neg/and` masks
   compile to a longer branchless mask sequence from the typed source; register
@@ -256,13 +261,11 @@ instruction/register/stack placement. The 8 non-exact rows:
   constant materialization; call order/arguments match the reference.
 - `ClipRects` 48.85% - x87 floating spill order and register assignment differ;
   scale/clamp logic matches.
-- `ResolveAt` 58.90%, `ResolveIni` 91.76% - `ResolveIni` uses the
-  canonical `void` signature and inlined token extraction/`strcpy` tail; its
-  remaining diff is C2 register/scheduling tie-breaks (source-load
-  scheduling, IAT target hoist into EBX vs direct call, len-guard copy EAX vs
-  EDX, strcat length temp EDX vs EBX). `ResolveAt` still differs in stack
-  buffer slot layout and key extraction loop register allocation; parse/recurse
-  logic matches. Source-form probes for `ResolveIni` (cursor initialized before
+- `ResolveIni` 91.76% - uses the canonical `void` signature and inlined token
+  extraction/`strcpy` tail; its remaining diff is C2 register/scheduling
+  tie-breaks (source-load scheduling, IAT target hoist into EBX vs direct call,
+  len-guard copy EAX vs EDX, strcat length temp EDX vs EBX). Source-form
+  probes for `ResolveIni` (cursor initialized before
   vs inside the initial marker guard, `len = strlen+1`/`remaining = len-2`
   split, top/block local declarations and renamed locals, early-return and
   `while (1)` loop shapes, string-literal vs global marker operands, `/O1`
