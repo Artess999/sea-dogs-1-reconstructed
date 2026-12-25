@@ -207,6 +207,11 @@
       "/Gy",
       "/Ow"
     ],
+    "file_cflags": {
+      "e_init.cpp": [
+        "/Oy-"
+      ]
+    },
     "ldflags": [
       "/INCLUDE:__allshl"
     ]

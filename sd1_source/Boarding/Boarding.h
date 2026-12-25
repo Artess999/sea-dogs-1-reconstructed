@@ -48,6 +48,7 @@ struct BRD_VIEW_DESC
     dword unk_34;        // +0x34 = 0
     dword screenWidth;   // +0x38 screen width
     dword screenHeight;  // +0x3C screen height
+    dword unk_40[9];     // +0x40 .. +0x60
 };
 
 // The model/light entity returned by API slot 0x40.

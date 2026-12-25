@@ -7,15 +7,15 @@
 | target | `Boarding` (`Boarding.dll`, 105-target family) |
 | toolchain | VS6 SP3 (`C2` 12.00.8447, module objects `0x0b/8447`; 10 module TUs) + RTM `VC98\LIB` (`0x0a/8168`); `/ML`, `/GX-` |
 | target flags | `libs: ["winmm.lib"]`, `cflags: ["/Od", "/Og", "/Oi", "/Ot", "/Oy", "/Ob1", "/Gs", "/Gy", "/Ow"]` |
-| fingerprint | `LIB-DIFF`: module objects match `0x000b20ff x10` (reference has 11 module objects); reference-only `0x000c1c7b x1` (product 12 build 7291); CRT count diffs `0x10000 55/53`, `0xa1fe8 82/74`, `0xb20ff 11/10`. No compiler mismatch. |
-| reccmp (`--nolib`) | **96.89% Accuracy / 96.89% Progress**, **115 / 115 Implemented** (100.00%); 6 rows aligned |
-| `.text` | `0xda6a` accepted/analysis on both sides; reference `.text` `0xdbfa` |
+| fingerprint | `LIB-DIFF`: module objects match `0x000b20ff x11`; reference-only `0x000c1c7b x1` (product 12 build 7291); CRT count diffs `0x10000 55/53`, `0xa1fe8 82/74`. No compiler mismatch. |
+| reccmp (`--nolib`) | **97.25% Accuracy / 97.25% Progress**, **115 / 115 Implemented** (100.00%); 6 rows aligned |
+| `.text` | `0xdafa` accepted/analysis on both sides; reference `.text` `0xdbfa` |
 | datacmp | **125 variables, 0 issues** (all `MATCH`) |
 | vtables | **12 found, 100% match** |
 | verexp | **empty (0 differences)** |
 | inventory | 114 module bodies + 1 compiler-generated camera scalar deleting destructor (`0x100051c0`, inventory `unknown`); `--check-catalogue` reports no missing module body |
 | blind-spot audit | `blind: 0`, `documented-unannotated: 15`, `gap-unexplained: 0`; `structure: 8 outside-IDA (0 strong)`; in the module range `0x10001000..0x10007890` every structural span is `padding` (`0x10006576`, `0x10006b3a`, `0x10007269`) |
-| source | `sd1_source/Boarding/{Boarding.h,0_data.cpp,a_base.cpp,b_actor.cpp,c_player.cpp,d_fighter.cpp,e_boarding.cpp,f_loading.cpp,g_idf.cpp,h_hud.cpp,j_player.cpp}` (10 TUs; reference Rich has 11 module objects) |
+| source | `sd1_source/Boarding/{Boarding.h,0_data.cpp,a_base.cpp,b_actor.cpp,c_player.cpp,d_fighter.cpp,e_boarding.cpp,e_init.cpp,f_loading.cpp,g_idf.cpp,h_hud.cpp,j_player.cpp}` (11 TUs; matches the reference Rich `0xb20ff x11` module-object count) |
 | catalogue | `reccmp/annotations/Boarding.cpp` |
 
 The second pass removed the review-flagged style violations and improved the
@@ -147,6 +147,19 @@ body). The target remains IN PROGRESS in `plan.md`.
   copy. VC6 CSE keeps the tag in `ecx`, promotes the `~2u` mask to `ebx`,
   reloads `side` into `cl` after the call, and tail-merges only the final
   `item->flags` store, matching the reference bytes.
+- `CBoarding::Init(PLAYER *, PLAYER *)` (`0x10003000`) is now 100%: the
+  function is reconstructed in its own translation unit `e_init.cpp` (the 11th
+  module object; `targets.json` gives that file `/Oy-`, matching the
+  reference's repeated epilogues while the other `e_boarding.cpp` methods keep
+  the module's `/Oy` codegen). Its outer frame locals use the `/Od` name-hash
+  order (`rivalPower`, `rightName`, `realPower`, `layerPtr`/`minCrew`,
+  `mansPos`, `cameraDesc`/`currentNode`/`leftName`, `highestCrew`, `lightEnt`),
+  the view descriptor is the full 0x64-byte `BRD_VIEW_DESC`, the view fields
+  restore 0.6f (`0x3f19999a`), the CVECTOR light arguments are inline
+  temporaries, `InitActorState` is an inline helper, and the min/max crew
+  comparisons load both real values before comparing. The `!m_api` check is
+  structured so the LoadDecoration call sits in its `m_api` branch and shares
+  the reference tail epilogue.
 
 ## Structure and layout
 
@@ -293,9 +306,6 @@ Current lowest rows after the second pass:
 - `CBOARDING_FIGHTER::Update` 57.55%: formulas, weights, maximum-weight
   selection, attack/special choices and `m_D0` cooldown are reconstructed;
   loop/register layout and branch duplication differ.
-- `CBoarding::InitPlayers` 59.01%: all hooks, HUDs, actors, lights, view
-  state and view restore are present; remaining deltas are the local
-  variable/block layout around the large load sequence.
 - `PLAYER::XpForLevel` 91.89%: the clean reference-shaped source
   (`step = 3000`, `i = 0`, positive-level block with `int total = level` and
   the `do`/`while` loop) matches every instruction except the two `level`
@@ -399,12 +409,15 @@ a dword flags argument (symbol `?StartAction@...QAEEHMMK@Z` is annotated).
    `VAPI_SEND_MESSAGE_OF` / `VAPI_SEND_COMMAND_OF` macros from
    `COMMON_H/vapi.h`. The `a46` slot placeholder is never called as a thiscall;
    all event calls go through the cdecl dispatch table.
-3. **11 vs 10 module objects**: the reference Rich set has 11 module objects
-   (`0xb20ff x11`) while our split has 10; the missing TU is the main Rich
-   count difference (`LIB-DIFF`). Source grouping also explains why methods
-   such as `HitCheck`/`UpdateOrbit` had to be kept in their own TU-safe
-   symbols; `/Ob1` is required (with `/Ob2` VC6 inlined several small methods
-   and dropped their public symbols, dropping Implemented below 100%).
+3. **11 module objects**: the reference Rich set has 11 module objects
+   (`0xb20ff x11`) and our split now has 11 TUs (`e_init.cpp` carries
+   `CBoarding::Init(PLAYER *, PLAYER *)` with `/Oy-`; the Rich count matches
+   `11/11`). The remaining Rich difference is the reference-only
+   `0xc1c7b` AliasObj entry and CRT counts. Source grouping also explains why
+   methods such as `HitCheck`/`UpdateOrbit` had to be kept in their own
+   TU-safe symbols; `/Ob1` is required (with `/Ob2` VC6 inlined several small
+   methods and dropped their public symbols, dropping Implemented below
+   100%).
 4. **String arrays vs literals**: `0_data.cpp` declares named `char[]`
    arrays for every reference string (needed for the PDB/data markers); some
    reference functions used literal folding (`strcat(..., "_")`,
