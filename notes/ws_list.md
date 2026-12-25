@@ -6,14 +6,14 @@ Status: **CLOSED** (2026-12-18). 18 module functions implemented and matched
 (`Implemented 18/18`), Accuracy **100.00%**, Progress **100.00%**.
 `datacmp --all` 0 issues, 15 variables (all MATCH); `verexp` empty; both vtables
 100%; Rich set identical including counts (`COMPILER-MATCH`); module PE-range
-audit clean. 16 rows and 2 vtables are raw exact; `Init` and `ProcessMessage`
-are effective 100% with one scheduling instruction each left raw.
+audit clean. 17 rows and 2 vtables are raw exact; `Init` is effective 100% with
+one scheduling instruction left raw. `ProcessMessage` is raw 100% (2026-12-25).
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented **18/18**, raw sum 17.992423 / 18 |
+| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented **18/18**, raw sum 17.994898 / 18 |
 | `datacmp --all --verbose` | **15 variables, 0 issues**, all MATCH (`g_wsBackground` … `g_l397`, addresses `0x10009030..0x10009098`) |
 | `verexp` | empty |
 | `vtable` | 2 tables, **100%**: `WS_LIST` `0x100080a8`, `Entity` `0x100080cc` |
@@ -59,7 +59,7 @@ trap:
 | 0x10001170 | 848 | `Init` | `?Init@WS_LIST@@UAEKPAX@Z` | 99.49 (eff 100) |
 | 0x100014c0 | 600 | `Draw` | `?Draw@WS_LIST@@QAEXXZ` | 100 |
 | 0x10001720 | 369 | `f4` (scroll repeat + draw + arrows) | `?f4@WS_LIST@@UAEKKK@Z` | 100 |
-| 0x100018a0 | 1258 | `ProcessMessage` | `?ProcessMessage@WS_LIST@@UAEKPAUMESSAGE@@@Z` | 99.75 (eff 100) |
+| 0x100018a0 | 1258 | `ProcessMessage` | `?ProcessMessage@WS_LIST@@UAEKPAUMESSAGE@@@Z` | 100 |
 | 0x10001dd0 | 1879 | `f5` (key/mouse wheel/select) | `?f5@WS_LIST@@UAEKKKK@Z` | 100 |
 | 0x10002530 | 215 | update hover face (box A, `+0x94`) | `?UpdateHoverFace@WS_LIST@@QAEXJ@Z` | 100 |
 | 0x10002610 | 215 | update selected face (box B, `+0x154`) | `?UpdateSelectedFace@WS_LIST@@QAEXJ@Z` | 100 |
@@ -145,12 +145,15 @@ is in the `0x28434`-byte object).
    (all operands, calls, stores and constants identical; `m_rowHeight` uses
    `size[0] * 0.0027`). `/Ow` closed the rest of the scheduling differences
    (86.01 -> effective 100).
-2. **`WS_LIST::ProcessMessage` raw 99.75% (effective 100%).** One scheduler
-   tie-break: `mov [ebp+0x224], ebx` (`m_visibleRows = 0`) is emitted
-   immediately after `call LayoutArrows` in the reference and after the
-   following `fld/fsub/fld/mov al,[flags]` sequence in ours. Jump-table indices
+2. **`WS_LIST::ProcessMessage` closed raw 100 (2026-12-25).** The last
+   scheduler tie-break (`mov [ebp+0x224], ebx` after `call LayoutArrows`) closed
+   by writing the pre-call arrow bottom expressions as `m_rowHeight * 2.0f`
+   rather than `(m_rowHeight + m_rowHeight)`, matching the sibling
+   `XWINDOWS/c_list.cpp` shape; the emitted instructions before and after the
+   call are unchanged, but the scheduling window now emits the
+   `m_visibleRows = 0` store immediately after the call. Jump-table indices
    (9 entries at 0x10001d8c), index table bytes (0x10001db0), all strings and
-   all 370+ instructions match.
+   all 370+ instructions match raw.
 3. **`WS_LIST::f5` closed (raw 100, 2026-12-18).** Control flow, switch dispatch (0x202 split),
    calls, comparisons, events and field offsets match; remaining diff is
    register/stack-slot coloring:
@@ -192,8 +195,8 @@ is in the `0x28434`-byte object).
 ## Next
 
 Target is **closed**: `reccmp --nolib` Accuracy 100.00% / Progress 100.00%,
-Implemented 18/18. The only non-raw-exact rows are `Init` and `ProcessMessage`
-(effective 100 with one scheduler instruction each).
+Implemented 18/18. The only non-raw-exact row is `Init` (effective 100 with one
+scheduler instruction); `ProcessMessage` is raw 100.
 
 ## `f5` closed and target closure record (2026-12-18)
 
@@ -237,3 +240,17 @@ Verified after the change: `reccmp --nolib` 18/18 Implemented, Accuracy
 variables / 0 issues, `verexp` empty, 2 vtables 100%, `.text` `0x62f2` equal
 on both sides, `blindspots` `gap-unexplained: 2 (0 with non-padding bytes)`,
 0 strong outside-IDA starts.
+
+## `ProcessMessage` raw closure record (2026-12-25)
+
+`WS_LIST::ProcessMessage` is now raw 100: 1258 bytes, 0 diff lines. The single
+remaining scheduling difference put `mov [ebp+0x224], ebx` (`m_visibleRows=0`)
+after the first four instructions following `call LayoutArrows`; changing the
+two pre-call bottom calculations in case 0x387 from
+`height2 - (m_rowHeight + m_rowHeight)` to `height2 - m_rowHeight * 2.0f`
+(keeping the same `fadd st,st` encoding) reproduces the reference order while
+leaving all other instructions unchanged. Verified after the change:
+`reccmp --nolib` 18/18 Implemented, Accuracy **100.00%** / Progress
+**100.00%**, `ProcessMessage` raw 100.00%, `Init` raw 99.49% (effective 100),
+`datacmp --all` 15 variables / 0 issues, accepted vs analysis `.text` `0x62f2`
+equal.

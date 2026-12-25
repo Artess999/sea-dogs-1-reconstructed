@@ -668,9 +668,9 @@ dword WS_LIST::ProcessMessage(LPBYTE pData)
 
             float height2 = (float)(m_widget->fontHeight * 2);
             m_upRect.right = height2;
-            m_upRect.bottom = height2 - (m_rowHeight + m_rowHeight);
+            m_upRect.bottom = height2 - m_rowHeight * 2.0f;
             m_downRect.right = height2 - m_rowHeight;
-            m_downRect.bottom = height2 - (m_rowHeight + m_rowHeight);
+            m_downRect.bottom = height2 - m_rowHeight * 2.0f;
 
             LayoutArrows();
 
