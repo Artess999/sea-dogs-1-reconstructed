@@ -670,7 +670,7 @@ extern dword g_blendPixB;            // 0x10025F94
 
 // Screen creation helper prototypes.
 char *__fastcall STATUS_CutToken(const char *src, char *dst, const char *delims);
-int __fastcall STATUS_GetIniRect(const char *app, const char *key, int flags, int dx, int dy, int surface, RECT *out);
+void __fastcall STATUS_GetIniRect(const char *app, const char *key, int flags, int dx, int dy, int surface, RECT *out);
 void __fastcall STATUS_ParseRect(const char *value, RECT *rect, int *outX, int *outY);
 int __fastcall STATUS_CreateText(const char *app, const char *key, int surface, STATUS_ITEM_DESC *desc);
 CEdit *__fastcall STATUS_CreateEdit(const char *app, const char *key, int surface, int id, int callback, void *thisArg,

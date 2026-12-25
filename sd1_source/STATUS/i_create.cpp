@@ -4,26 +4,29 @@
 #include "STATUS.h"
 
 // 0x100049D0
-int __fastcall STATUS_GetIniRect(const char *app, const char *key, int flags, int dx, int dy, int surface, RECT *out)
+void __fastcall STATUS_GetIniRect(const char *app, const char *key, int flags, int dx, int dy, int surface, RECT *out)
 {
     const char *value = g_path->GetString(app, key);
     if (strlen(value))
     {
-        int vals[5];
-        sscanf(value, g_strFormatInt5_0, &vals[0], &vals[1], &vals[2], &vals[3], &vals[4]);
-        int left = vals[1] + dx;
-        int right = vals[3] + dx;
-        int top = vals[2] + dy;
-        int bottom = vals[4] + dy;
+        int ignored;
+        int left;
+        int right;
+        int top;
+        int bottom;
+        sscanf(value, g_strFormatInt5_0, &ignored, &left, &top, &right, &bottom);
+        left += dx;
+        top += dy;
+        right += dx;
+        bottom += dy;
         if (out)
         {
-            out->left = (int)((double)left * g_scaleXBase);
-            out->top = (int)((double)top * g_scaleYBase);
-            out->right = (int)((double)right * g_scaleXBase);
-            out->bottom = (int)((double)bottom * g_scaleYBase);
+            out->left = (int)(left * g_scaleXBase);
+            out->right = (int)(right * g_scaleXBase);
+            out->top = (int)(top * g_scaleYBase);
+            out->bottom = (int)(bottom * g_scaleYBase);
         }
     }
-    return 0;
 }
 
 // 0x100052B0
