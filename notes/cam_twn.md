@@ -2,7 +2,7 @@
 
 Shared `CVECTOR` definition lives in `COMMON_H/cvector.h` (layout and inline operators shared with the other camera/geometry modules).
 
-Status: **IN PROGRESS** (2026-12-24). First pass done: **21/21** catalogued
+Status: **IN PROGRESS** (2026-12-25). First pass done: **21/21** catalogued
 module bodies implemented and matched; `datacmp` **27 variables / 0 issues**;
 `verexp` empty; all three vtables 100%; PE structural missed-method audit
 clean in the module range. Fifteen module rows are exact, one more
@@ -18,17 +18,17 @@ descriptors).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **93.41%**, Progress **93.41%**, Implemented **100.00% (21 / 21)** |
-| exact rows | 15/21 functions at 1.0 + 3 vtables at 100%; effective row: `CAM_TWN::CheckZombi` 100.00%* (raw 94.06); open rows: `CAM_TWN::Execute` 86.11, `CAM_TWN::xyztoaxay` 52.00, `CAM_TWN::ProcessMessage(DWORD,DWORD,DWORD)` 95.27, `CAM_TWN::chaek_free_pos` 35.32, `CAM_TWN::ProcessMessage(MESSAGE*)` 92.92 |
+| `reccmp --nolib` | Accuracy **95.16%**, Progress **95.16%**, Implemented **100.00% (21 / 21)** |
+| exact rows | 15/21 functions at 1.0 + 3 vtables at 100%; effective row: `CAM_TWN::CheckZombi` 100.00%* (raw 94.06); open rows: `CAM_TWN::Execute` 86.11, `CAM_TWN::xyztoaxay` 88.71, `CAM_TWN::ProcessMessage(DWORD,DWORD,DWORD)` 95.27, `CAM_TWN::chaek_free_pos` 35.32, `CAM_TWN::ProcessMessage(MESSAGE*)` 92.92 |
 | `datacmp --all --verbose` | **27 variables, 0 issues**, all MATCH: `g_funcInitName`, `g_funcCheckName`, `g_funcExecuteName`, `g_funcXyzName`, `g_funcSetVertName`, `g_funcProcessName`, `g_funcCheckPosName`, `g_funcFreePosName`, `g_funcProcessDataName`, `g_model`, `g_ballCff`, `g_zombi`, `g_drunkard`, `g_manExec`, `g_lOn`, `g_manOn`, `g_lOff`, `g_manOff`, `g_manDead`, `g_manProcA`, `g_manProcB`, `g_controlsIni`, `g_controlFormat`, `g_controlsSection`, `g_controlsValuesFormat`, `g_log`, `g_controls` |
 | `verexp` | empty (exit 0) |
 | `vtable` | **3 tables, 100%**: `CAM_TWN_BASE` `0x100090c0`, `Entity` `0x100090ec`, `CAM_TWN` `0x10009300` |
-| `.text` | ref `0x71ba`, accepted/analysis `0x719a` (analysis parity equal: `0x719a` both sides); module prefix ref `0x10001000..0x10002920` |
+| `.text` | ref `0x71ba`, accepted/analysis `0x718a` (analysis parity equal: `0x718a` both sides); module prefix ref `0x10001000..0x10002920` |
 | `.rdata` | ref `0x1060`, accepted `0xf70`, analysis `0xf90` (debug-directory shift); module block `0x2f4` bytes at ref `0x100090c0..0x100093b4` / accepted `0x100080a8..0x1000839c` same size/order, only relocated pointers differ |
 | `.data` | ref `0x2260`, accepted/analysis `0xe20`; module initialized block `0xd0` bytes at ref `0x1000b040..0x1000b110` / accepted `0x10009030..0x10009100` byte-identical except pointer relocations; the earlier pre-module `0x10` bytes and the remaining size difference are CRT closure |
 | `.reloc` | ref `0xa32`, ours `0x800` |
 | toolchain | VS6 **SP3** (`0x0b/8447` module objects, **3** TUs) + RTM `VC98\LIB`, `/ML`, `/GX-`; `CL.EXE` 12.00.8168, `C1`/`C1XX` 12.00.8472, `C2` 12.00.8447, `LINK` 6.00.8447; target flags `/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy /Ow`; Rich `COUNT-DIFF` (module objects `0x0b20ff` 3/3 match; no ref-only/ours-only keys; missing CRT closure: `0x10000` 50/44, `0xa1fe8` 66/41, `0xe1c83` 15/11) |
-| analysis parity | `.text 0x719a bytes on both sides` (`build_debug_vc6.py --target cam_twn`) |
+| analysis parity | `.text 0x718a bytes on both sides` (`build_debug_vc6.py --target cam_twn`) |
 | structure audit | module range `0x10001000..0x10002920`: **0** audit spans (no `code`/`unclassified`/`padding` span in the module range), 0 strong structure-only starts; all 38 audit spans are CRT/library at or above `0x100029e7`; `blindspots`: `gap-unexplained: 2 (0 with non-padding bytes)`, 1 outside-IDA weak start (`0x10005eb1`, CRT), 0 strong |
 
 The target flags were selected by comparison: empty cflags (default `/O2`)
@@ -92,7 +92,7 @@ virtual override (`Realize` in our `entity.h` slot naming) and
 | 0x10001490 | `CAM_TWN` scalar deleting dtor: v62(0,m_id,0), active=0, base vptr, delete | `??_GCAM_TWN@@UAEPAXI@Z` | 100 |
 | 0x100014e0 | `CAM_TWN::CheckZombi`: query `zombi`/`drunkard` handles, v40 lookup, xz distance < 0.5 | `?CheckZombi@CAM_TWN@@QAEHXZ` | 100.00* |
 | 0x10001670 | slot-3 `Execute(DWORD time)`: follow/man camera, height clamp, trunk trace, xyztoaxay, push-out, view v05 | `?Realize@CAM_TWN@@UAEKK@Z` | 60.29 |
-| 0x10001d70 | `xyztoaxay`: two horizontal CVECTOR normalizations and atan2 Y/X angles | `?xyztoaxay@CAM_TWN@@QAEXMMMMMMPAM0@Z` | 52.00 |
+| 0x10001d70 | `xyztoaxay`: two horizontal CVECTOR normalizations and atan2 Y/X angles | `?xyztoaxay@CAM_TWN@@QAEXMMMMMMPAM0@Z` | 88.71 |
 | 0x10001f50 | slot-5 `ProcessMessage(DWORD,DWORD,DWORD)`: v33 gate, 0x100/0x101/0x200 mouse/key handling, events 0x77F | `?f5@CAM_TWN@@UAEKKKK@Z` | 95.27 |
 | 0x100021b0 | `chaek_free_pos`: midpoint/look target 0.7, six-radius 1.1 scan with three v32 traces, fallback | `?chaek_free_pos@CAM_TWN@@QAEMHH@Z` | 35.32 |
 | 0x100025a0 | slot-6 `ProcessMessage(BYTE*)`: 9 message types, man/free-pos/event handling | `?ProcessMessage@CAM_TWN@@UAEKPAE@Z` | 92.92 |
@@ -215,14 +215,27 @@ differences are compiler code-generation choices, not missing statements.
    vs `-0xe0..-0xec`) plus two minor x87 scheduling choices (the
    `cameraHeight + freePosHeight` add operand order and one value reload
    between `p1` and `p3`).
-3. **`CAM_TWN::xyztoaxay` 52.00 (124-instruction reference).** Uses the same
-   two CVECTOR normalizations and `atan2` pair; all 5 calls match (the only
-   calls are the two `LOG::v01` pairs in catch handlers). Ours has 126
-   instructions and frame `0x90` vs reference `0x84`: the reference keeps the
-   initial `CVECTOR(x-x1,0,z-z1)` fields in memory (storing `y=0`) and copies
-   the normalized return temporaries in a slightly different slot order;
-   ours scalar-replaces the initial vector and uses the same CVECTOR helper's
-   four-copy return chain. Pure stack-slot/temporary ordering.
+3. **`CAM_TWN::xyztoaxay` 88.71 (124-instruction reference, 110 matched).**
+   The body now emits the exact reference 124-instruction sequence and frame
+   `0x84`: explicit `heading` field stores in reference order `x`, `z`, `y`
+   (the inline CVECTOR constructor scalar-replaced the initial vector), a named
+   `angle` float for the `fst [ebp-0x20]` + `fstp [ptr]` pair, and an explicit
+   `return;` at the end of the try body (restores `wait` and removes the
+   fallthrough EH-state `mov [ebp-4],-1`). All 5 calls match. The 14 remaining
+   instruction hunks are displacement-only: in both normalizations `operator!`
+   has the reference's return-copy temporary `copyB` before the length slot
+   (`copyB` `-0x4c..-0x44`, `len` `-0x50`, `copyA` `-0x5c..-0x54`), while our
+   build orders the length slot before `copyB` (`len` `-0x44`, `copyB`
+   `-0x50..-0x48`, `copyA` `-0x5c..-0x54`); every other local and temp
+   (`heading`, `angle`, `errorText`, `copyC`, throw temp, division args, second
+   normalization) matches exactly. C2's frame-home pass
+   (`assign_temp_homes_in_reference_order`) sees the inlined `operator!` local
+   `len` and `$T` return copy symbols in a different order; tested
+   declaration order, const/value/ref signatures, member vs friend,
+   inline keyword/placement, casts, expression parenthesization, local
+   names/scope/declaration order and field-statement permutations, all emitting
+   the same 124 instructions with the same slot order. Compiler temp-allocation
+   tie-break residue.
 4. **`CAM_TWN::f5` 95.27 (148-instruction reference; 141 matched).** The
    source shape now reproduces the reference body exactly except for seven
    stack-displacement instructions: `case 256` uses the nested `switch

@@ -366,15 +366,25 @@ dword CAM_TWN::Execute(dword time)
 
 void CAM_TWN::xyztoaxay(float x, float y, float z, float x1, float y1, float z1, float *ax, float *ay)
 {
+    CVECTOR heading;
+    float angle;
+
     try
     {
-        CVECTOR direction(x - x1, 0.0f, z - z1);
-        direction = !direction;
-        *ay = (float)(atan2(direction.x, direction.z) + 3.141592653589793);
+        heading.x = x - x1;
+        heading.z = z - z1;
+        heading.y = 0.0f;
+        heading = !heading;
+        angle = (float)(atan2(heading.x, heading.z) + 3.141592653589793);
+        *ay = angle;
 
-        direction = CVECTOR(y - y1, 0.0f, (float)sqrt((z1 - z) * (z1 - z) + (x1 - x) * (x1 - x)));
-        direction = !direction;
-        *ax = (float)atan2(direction.x, direction.z);
+        heading.x = y - y1;
+        heading.z = (float)sqrt((z1 - z) * (z1 - z) + (x1 - x) * (x1 - x));
+        heading.y = 0.0f;
+        heading = !heading;
+        angle = (float)atan2(heading.x, heading.z);
+        *ax = angle;
+        return;
     }
     catch (char *errorText)
     {
