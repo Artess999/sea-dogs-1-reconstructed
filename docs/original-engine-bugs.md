@@ -419,3 +419,23 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
 - Reconstruction status: preserved verbatim as `int delay;` declared inside
   the `if` branch with no initializer to match the reference stack shape and
   opcodes; the row now matches at 100%.
+
+### 24. No-op zero-length fill of glyph rects (`ENGINE`, `0x40e260`)
+
+- Source: `sd1_source/ENGINE/g05_bfont.cpp`, `ENGINE_RENDER_CACHE::Load`.
+- The reference unconditionally emits the setup for `memset(m_glyphRects,
+  sizeof(m_glyphRects), 0)`: `xor ecx, ecx` (length 0) at `0x40e287`,
+  `mov eax, 0x1000` (fill value, the array size) at `0x40e28d`, and
+  `lea edi, [ebx+0x44]` (destination) at `0x40e299`, followed by no store at
+  all. The likely intent was to clear `m_glyphRects` with
+  `memset(m_glyphRects, 0, sizeof(m_glyphRects))` (or `FillMemory` with its
+  length/fill arguments swapped), but the zero length makes the call a no-op.
+- Effect: `m_glyphRects` entries not present in the font header are never
+  cleared by `Load`; the constructor clears only `m_entries`, so unlisted glyph
+  codes retain uninitialized rect data.
+- Evidence: `ref/rea/ida/ENGINE/asm/40E260.asm` lines
+  `0x40e287`/`0x40e28d`/`0x40e299`; the rest of `Load` matches 100.00% only
+  when the source contains that exact zero-length `memset`.
+- Reconstruction status: preserved as `memset(m_glyphRects,
+  sizeof(m_glyphRects), 0);` to keep the reference instruction stream and
+  register assignment; the row matches at 100.00%.

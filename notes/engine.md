@@ -1752,3 +1752,22 @@ differences are compiler tie-breaks and implementation-detail residues.
   remain.
 - Report: Accuracy/Progress **87.47% / 86.98%** for `ENGINE`, Implemented
   **538/541**, `.text` parity `0x2b2da`, `datacmp` issues **0**.
+
+## `ENGINE_RENDER_CACHE::Load` (2026-12-26)
+
+- `ENGINE_RENDER_CACHE::Load` (`0x40E260`) now matches **100.00%** (was
+  45.95%). REA (`ref/rea/ida/ENGINE/asm/40E260.asm`) shows the `0x14`-byte
+  header copy, then `m_header[0]` glyph rects scattered at
+  `&m_glyphRects[data[0x14 + i]]` from `data + 0x14 + m_header[0]`, then the
+  max RGB component scan over `data + 0x14 + 17 * m_header[0]`.
+- The three dead setup instructions at `0x40E287` (`xor ecx, ecx`),
+  `0x40E28D` (`mov eax, 0x1000`) and `0x40E299` (`lea edi, [ebx+0x44]`) come
+  from a zero-length `memset(m_glyphRects, sizeof(m_glyphRects), 0)`; VC6
+  drops the stores but keeps the register setup, which also drives the
+  function's `edx`/`eax`/`ecx` allocation. Preserved and recorded in
+  `docs/original-engine-bugs.md` (unlisted glyph rects stay uninitialized).
+- Naming recheck: no reference string names `Load` or its locals; the
+  canonical symbol `?Load@ENGINE_RENDER_CACHE@@QAEHPBX@Z` keeps the existing
+  signature.
+- Report: Accuracy/Progress **87.68% / 87.68%** for `ENGINE`, Implemented
+  **541/541**, `datacmp` issues **0**.

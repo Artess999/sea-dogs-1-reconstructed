@@ -45,38 +45,38 @@ ENGINE_RENDER_CACHE::~ENGINE_RENDER_CACHE()
 // 0x40E260
 int ENGINE_RENDER_CACHE::Load(const void *data)
 {
-    if (!data)
+    const byte *p = (const byte *)data;
+    if (!p)
         return 0;
 
-    const byte *src = (const byte *)data;
-    memcpy(m_header, src, 0x14);
+    memcpy(m_header, p, 0x14);
     m_lineHeight = m_header[4];
+    // Original defect: zero-length fill with sizeof(m_glyphRects) as the fill
+    // value. VC6 emits only the dead setup (0x40e287/0x40e28d/0x40e299) and no
+    // stores; see docs/original-engine-bugs.md.
+    memset(m_glyphRects, sizeof(m_glyphRects), 0);
 
-    int glyphCount = m_header[0];
+    const byte *glyphData = p + 0x14;
+    const RECT *rectData = (const RECT *)(glyphData + m_header[0]);
     int i;
-    for (i = 0; i < glyphCount; ++i)
+    for (i = 0; i < m_header[0]; ++i)
     {
-        unsigned char code = src[0x14 + i];
-        const byte *rectSrc = src + 0x14 + glyphCount + 16 * i;
-        memcpy(&m_glyphRects[code], rectSrc, 16);
+        m_glyphRects[glyphData[i]] = rectData[i];
     }
 
-    m_pixelData = src + 0x14 + 17 * glyphCount;
+    m_pixelData = p + 0x14 + 17 * m_header[0];
     m_maxComponent = 0;
 
     int pixelCount = m_header[2] * m_header[3];
     const byte *pixels = (const byte *)m_pixelData;
     for (i = 0; i < pixelCount; ++i)
     {
-        byte red = pixels[3 * i];
-        byte green = pixels[3 * i + 1];
-        byte blue = pixels[3 * i + 2];
-        if (m_maxComponent < red)
-            m_maxComponent = red;
-        if (m_maxComponent < green)
-            m_maxComponent = green;
-        if (m_maxComponent < blue)
-            m_maxComponent = blue;
+        if (m_maxComponent < pixels[3 * i])
+            m_maxComponent = pixels[3 * i];
+        if (m_maxComponent < pixels[3 * i + 1])
+            m_maxComponent = pixels[3 * i + 1];
+        if (m_maxComponent < pixels[3 * i + 2])
+            m_maxComponent = pixels[3 * i + 2];
     }
 
     if (m_maxComponent == 0)
