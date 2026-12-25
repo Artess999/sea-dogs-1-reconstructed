@@ -1,5 +1,30 @@
 # MAP.dll - reconstruction notes (first pass)
 
+## MapFindToken functional identity and matching closure (2026-12-25)
+
+REA IDA disassembly at `0x10010C70` (`0x10010C70..0x10010D21`, 177 bytes)
+confirms the complete body: reject a null `text` or `token`, reject an empty
+`text` through `strlen`, save the token base, compute `strlen(text)` and
+`strlen(token)`, then scan `text` with an index/counter loop. For each position
+save the current text pointer, compare the first byte, and on a match run the
+inner token-length loop advancing both pointers. A mismatch restores the token
+base and saved text pointer, the outer loop advances, and success skips leading
+spaces before returning the text pointer; loop exhaustion returns 0. The 50.00%
+row was a structured `while` rewrite with extra locals (`textSize`,
+`scanLimit`, `matched`, `stop`), a 16-byte frame and a different register
+allocation. Restoring the original `found`/`savedText`/`tokenBase` loop shape
+(the same source shape as the PotC 1.03 `FindToken` hint, without the duplicate
+null guard and with the v1 space skip) reproduces the reference instruction
+stream exactly; the row is now 100.00% with an empty diff and left the queue.
+Naming recheck: the canonical decorated symbol
+`?MapFindToken@@YIPADPBD0@Z` confirms
+`char *__fastcall MapFindToken(const char *, const char *)`; no reference
+string names the function or its parameters, so the semantic locals `found`,
+`savedText`, `tokenBase`, `textLength`, `tokenLength`, `i` and `j` are kept.
+Measured after a full rebuild: `.text 0x1923a bytes on both sides`; reccmp
+`--nolib` Accuracy **90.45%**, Progress **88.63%**, Implemented **97.99%
+(195 / 199)**; `datacmp` 736 variables, 0 issues; analysis parity clean.
+
 ## MapLoadImageVariant functional identity and matching closure (2026-12-25)
 
 REA IDA at `0x100109f0` (`0x100109f0..0x10010a80`, 147 bytes) confirms the

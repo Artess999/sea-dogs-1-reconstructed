@@ -50,51 +50,45 @@ void MapBlitBackground()
 
 char *__fastcall MapFindToken(const char *text, const char *token)
 {
-    if (!text || !token)
+    int found;
+    const char *savedText, *tokenBase;
+    if (text == 0 || token == 0)
         return 0;
-    if (!strlen(text))
+    tokenBase = token;
+    if (strlen(text) == 0)
         return 0;
-    const char *search = text;
-    const char *tokenBase = token;
-    unsigned int textSize = (unsigned int)strlen(text) + 1;
-    int scanLimit = (int)textSize - 1;
-    int tokenLength = (int)strlen(token);
-    bool matched = false;
-    for (int scanned = 0; scanned < scanLimit; ++scanned, ++search)
+    int textLength = strlen(text);
+    int tokenLength = strlen(token);
+    for (int i = 0; i < textLength; i++)
     {
-        const char *start = search;
-        token = tokenBase;
-        if (*search == *token)
+        found = 0;
+        savedText = text;
+        if (*text == *token)
         {
-            int matchedChars = 0;
-            bool stop = false;
-            while (matchedChars < tokenLength)
-            {
-                char tokenChar = *token;
-                char textChar = *search;
-                ++token;
-                ++search;
-                if (textChar != tokenChar)
+            found = 1;
+            for (int j = 0; j < tokenLength; j++)
+                if (*text++ != *token++)
                 {
-                    stop = true;
+                    found = 0;
                     break;
                 }
-                ++matchedChars;
-            }
-            if (!stop && matchedChars >= tokenLength)
+            if (!found)
             {
-                matched = true;
-                break;
+                token = tokenBase;
+                text = savedText;
             }
-            token = tokenBase;
-            search = start;
         }
+        if (found)
+            break;
+        text++;
     }
-    if (!matched)
-        return 0;
-    while (*search == ' ')
-        ++search;
-    return (char *)search;
+    if (found)
+    {
+        while (*text == ' ')
+            text++;
+        return (char *)text;
+    }
+    return 0;
 }
 
 char *__fastcall MapSplitToken(const char *source, char *out, const char *delim)
