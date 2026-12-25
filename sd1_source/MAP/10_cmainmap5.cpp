@@ -6,6 +6,13 @@
 #include <string.h>
 #include "MAP.h"
 
+struct REPUTATION_RANGE
+{
+    int step;
+    int minLevel;
+    int maxLevel;
+};
+
 void CMainMap::SetMessages(BOOL flag, long message, char *txt)
 {
     try
@@ -318,18 +325,20 @@ long CMainMap::SetReputationMessage()
 {
     try
     {
-        int rep = g_player->m_reputationScore;
         int bucket;
-        if (rep < 0)
-            bucket = (rep - 5) / 6;
+        int msg;
+        REPUTATION_RANGE range = {10, -3, 3};
+        if (g_player->m_reputationScore < 0)
+            bucket = (g_player->m_reputationScore - 5) / range.step;
         else
-            bucket = (rep + 5) / 6;
-        if (bucket < -3)
-            bucket = -3;
-        else if (bucket > 3)
-            bucket = 3;
+            bucket = (g_player->m_reputationScore + 5) / range.step;
+        if (bucket < range.minLevel)
+            bucket = range.minLevel;
+        else if (bucket > range.maxLevel)
+            bucket = range.maxLevel;
         bucket += 3;
-        return bucket + 0x22;
+        msg = bucket + 0x22;
+        return msg;
     }
     catch (int e)
     {
