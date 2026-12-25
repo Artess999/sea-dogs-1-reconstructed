@@ -1708,3 +1708,69 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   RECT *, RECT *, int, int)`. No reference TOWN DLL string mentions
   `AttachEditBoxButtons` or its local names, so the semantic names (`edit`,
   `rc1`, `rc2`, `state`, `extraFlags`, `flags`, `up`, `down`) are retained.
+
+## `TWN_GAME_SHIP::GetSkill` exact match (2026-12-25)
+
+- REA IDA disassembly `0x10002400` (95 bytes) shows the parameter is a signed
+  `int`: after the `index == 9` shortcut it checks `index < 0 || index >= 9`
+  with `test edi,edi; jl` and `cmp edi,9; jge`, returning `1` through a shared
+  epilogue (`mov eax,1` at `0x10002456`). The reconstruction declared
+  `unsigned int index`, so VC6 emitted a single unsigned `cmp edi,8; jbe`
+  guard and duplicate epilogues.
+- Rewriting `GetSkill(int index)` with an uninitialized `int result` assigned
+  `1` on the invalid branch and returned once after the `else` block
+  (`if (index < 0 || index >= 9) result = 1; else { result = m_stats[index];
+  for (int i = 0; i < 6; ++i) { if (m_slots[i]) result +=
+  m_slots[i]->m_stats[index]; } result -= m_level; if (result < 0) return 0; }
+  return result;`) also restored the reference loop register roles (partial sum
+  in `eax`, slot pointer in `edx`) and the signed `sub eax,edx; jns` clamp with
+  `xor eax,eax` on the negative path.
+- `TWN_GAME_SHIP::GetSkill` is now **100.00%** and drops out of the method
+  queue; updated `shipyard.h`, `ship.cpp` and the catalogue symbol to
+  `?GetSkill@TWN_GAME_SHIP@@QAEHH@Z`. Re-measured TOWN Implemented 210/210;
+  current working tree Accuracy/Progress **94.74% / 94.74%** (the working tree
+  also carries the in-progress `TWN_TRADE::ChangeQuantity` edit in `trade.cpp`),
+  `.text` parity `0x1861a` bytes on both sides, `datacmp` 861 variables / 0
+  issues, 10/10 vtables 100%, `verexp` empty, `annotations_lint --strict`
+  clean.
+- Naming recheck: decorated symbol `?GetSkill@TWN_GAME_SHIP@@QAEHH@Z` confirms
+  `int __thiscall TWN_GAME_SHIP::GetSkill(int)`. No reference TOWN DLL string
+  mentions `GetSkill` or `TWN_GAME_SHIP` (`skill` appears only in the
+  `RESOURCE\WORLDS\skills.idf` data string), so the semantic names are
+  retained.
+
+## `TWN_TRADE::ChangeQuantity` exact match (2026-12-25)
+
+- Functional identity checked against REA IDA `0x1000cdb0` (526 bytes):
+  the method scales `delta` by 10 while Shift is held, applies the selected
+  good's `type == 1` 20-unit step, clamps to zero, caps by ship cargo in sell
+  mode or region stock in buy mode, trims quantity while the recomputed
+  `CalcShipWeight()` exceeds ship capacity, recomputes `m_totalSum` with the
+  `0.05f` type-1 factor, repeatedly decrements quantity while `gold +
+  m_totalSum <= 0`, then clamps/recomputes once more, calls `DrawTradeInfo()`
+  and sets `m_refresh = 1`.
+- Source-shape fixes that restored the reference codegen:
+  - Removed the cached `row` / `TWN_TRADE_GOOD *good` locals and accessed
+    `m_goods[m_selectedRow]` directly, so C2 forms the `&type` pointer in
+    `edi`, reuses `edi` for the ship-index capacity temporary in the weight loop,
+    and reloads `m_selectedRow` only where the reference does.
+  - Reused the initial `qtyFactor` in the buy loop and expressed the loop
+    type-1 factor as the reference ternary, which makes C2 keep the float
+    factor on the x87 stack, emit `fld [price]` / `fmul st(1)` with the trailing
+    `fstp st`, and order the two stack spills as in the reference (`price` at
+    `[esp+0xc]`, decremented quantity temporary at `[esp+0x14]`).
+  - Kept the initial sum in a real `total` local used by the loop condition
+    (`total = m_totalSum` at the loop tail), which restores the reference
+    initial `lea edx,[ebx+eax]`, loop decrement in `ecx`, and bottom
+    `add eax,ebx` register allocation.
+- `TWN_TRADE::ChangeQuantity` is now **100.00%** and drops out of the method
+  queue; re-measured TOWN Accuracy/Progress **94.53% / 94.53%**, Implemented
+  **210 / 210**, perfect function rows **178 / 210**, `.text` parity
+  `0x1862a bytes on both sides`, `datacmp` 861 variables / 0 issues, 10/10
+  vtables 100%, `verexp` empty, `annotations_lint --strict` clean, blindspots
+  and structure audit unchanged (0 strong outside-IDA starts, 0 unexplained
+  module bytes).
+- Naming recheck: decorated symbol `?ChangeQuantity@TWN_TRADE@@QAEXH@Z`
+  confirms `void __thiscall TWN_TRADE::ChangeQuantity(int)`; the reference
+  TOWN DLL has no `ChangeQuantity`, `TWN_TRADE` or `delta` strings, so the
+  semantic parameter name is retained.

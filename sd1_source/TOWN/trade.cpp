@@ -877,23 +877,21 @@ void TWN_TRADE::ResetTradeMode(int active)
 // 0x1000CDB0
 void TWN_TRADE::ChangeQuantity(int delta)
 {
-    int scaled = (GetAsyncKeyState(VK_SHIFT) >= 0) ? delta : 10 * delta;
-    int row = m_selectedRow;
-    TWN_TRADE_GOOD *good = &m_goods[row];
-    int step = (good->type == 1) ? 20 * scaled : scaled;
+    int scaled = (GetAsyncKeyState(VK_SHIFT) < 0) ? 10 * delta : delta;
+    int step = (m_goods[m_selectedRow].type == 1) ? 20 * scaled : scaled;
     m_quantity += step;
     if (m_quantity < 0)
         m_quantity = 0;
 
     if (m_tradeMode == 1)
     {
-        int available = TradeSelectedShip()->cargo[row];
+        int available = TradeSelectedShip()->cargo[m_selectedRow];
         if (m_quantity > available)
             m_quantity = available;
     }
     if (m_tradeMode == 0)
     {
-        int available = static_cast<int>(TradeRegionStock()->stock[row]);
+        int available = static_cast<int>(TradeRegionStock()->stock[m_selectedRow]);
         if (m_quantity > available)
             m_quantity = available;
 
@@ -902,37 +900,31 @@ void TWN_TRADE::ChangeQuantity(int delta)
         {
             if (weight <= g_worldData->m_ships[g_shipIndex].capacity)
                 break;
-            int dec = (good->type == 1) ? 20 : 1;
-            m_quantity -= dec;
+            m_quantity -= (m_goods[m_selectedRow].type == 1) ? 20 : 1;
             weight = CalcShipWeight();
         }
 
         float qtyFactor = static_cast<float>(m_quantity);
-        if (good->type == 1)
+        if (m_goods[m_selectedRow].type == 1)
             qtyFactor *= 0.05f;
-        m_totalSum = static_cast<int>(m_unitPrice * qtyFactor);
+        int total = static_cast<int>(m_unitPrice * qtyFactor);
+        m_totalSum = total;
 
         int gold = *TradeGoldPtr();
-        if (gold + m_totalSum <= 0)
+        while (gold + total <= 0 && m_quantity > 0)
         {
-            do
-            {
-                if (m_quantity <= 0)
-                    break;
-                int dec = (good->type == 1) ? 20 : 1;
-                m_quantity -= dec;
-                float factor = static_cast<float>(m_quantity);
-                if (good->type == 1)
-                    factor *= 0.05f;
-                m_totalSum = static_cast<int>(m_unitPrice * factor);
-            } while (gold + m_totalSum <= 0);
+            m_quantity -= (m_goods[m_selectedRow].type == 1) ? 20 : 1;
+            qtyFactor = (m_goods[m_selectedRow].type == 1) ? static_cast<float>(m_quantity) * 0.05f
+                                                           : static_cast<float>(m_quantity);
+            m_totalSum = static_cast<int>(m_unitPrice * qtyFactor);
+            total = m_totalSum;
         }
     }
 
     if (m_quantity < 0)
         m_quantity = 0;
     float finalFactor = static_cast<float>(m_quantity);
-    if (good->type == 1)
+    if (m_goods[m_selectedRow].type == 1)
         finalFactor *= 0.05f;
     m_totalSum = static_cast<int>(m_unitPrice * finalFactor);
     DrawTradeInfo();
