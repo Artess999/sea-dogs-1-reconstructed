@@ -245,11 +245,18 @@ int NAVIGATOR_MAP::BuildPath(int startX, int startY, NAV_POINT target)
 
 int NAVIGATOR_MAP::MarkPath(int value)
 {
+    int halfWidth = m_width / 2;
     int halfHeight = m_height / 2;
     int count = m_tempCount;
-    for (int i = 0; i < count; ++i)
+    if (count <= 0)
+        return halfHeight;
+    byte *grid = m_grid;
+    NAV_POINT *point = m_temp;
+    while (count > 0)
     {
-        m_grid[m_temp[i].x + m_width * (halfHeight + m_temp[i].y) + m_width / 2] = (byte)value;
+        grid[point->x + (halfHeight + point->y) * m_width + halfWidth] = (byte)value;
+        ++point;
+        --count;
     }
     return halfHeight;
 }

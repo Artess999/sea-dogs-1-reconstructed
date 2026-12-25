@@ -3,10 +3,31 @@
 Status: **IN PROGRESS** (target closure still open). Current RTM measurement:
 
 - `Implemented: 100.00% (97/97)`
-- `Accuracy: 91.32%`, `Progress: 91.32%`
+- `Accuracy: 92.03%`, `Progress: 92.03%`
 - `.text` accepted/analysis parity: `0x12520` bytes on both sides
 - `datacmp` 362 variables / 0 issues, `verexp` empty, 6/6 vtables 100%
 - C4715 is expected for `SendTargetEvent` (reference leaves EAX unchanged on non-return paths); existing `h_mapui.cpp` C4244 warnings remain
+
+## `NAVIGATOR_MAP::MarkPath` 30.77% -> 100.00% (2026-12-26)
+
+Checked `0x1000BA10` against `ref/rea/ida/NAVIGATOR/asm/1000BA10.asm`,
+`pseudocode/functions/1000BA10.c` and the Ghidra dump. The reference computes
+both `halfWidth = m_width / 2` (ESI) and `halfHeight = m_height / 2` (EAX,
+returned), caches `m_grid` in the incoming argument slot, walks `m_temp` with a
+pointer and decrements `m_tempCount` (EBP) in a bottom-tested loop. The body is
+instruction-for-instruction identical to the reference.
+
+The key source form is the loop shape: an early `if (count <= 0) return
+halfHeight;`, local `byte *grid` / `NAV_POINT *point`, and
+`while (count > 0) { grid[point->x + (halfHeight + point->y) * m_width +
+halfWidth] = (byte)value; ++point; --count; }`. The earlier
+`do { ... } while (--count)` shape produced the same instructions but swapped
+the EDI/EBP register colours for `m_width`/`count` (82.05%); the `while` form
+matches the reference register allocation exactly.
+
+Module measured Accuracy **92.03%**, Progress **92.03%**, Implemented
+**100.00% (97/97)**, `.text` parity `0x12520`, `datacmp` 362 variables / 0
+issues, `verexp` empty, 6/6 vtables 100%.
 
 ## `NAVIGATOR_MAP::ScanBlock` 31.97% -> 41.31% (functional identity pass, 2026-12-26)
 
@@ -1459,7 +1480,8 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
   read/create paths: 46.7% -> 66.8% in pass 2) and `f5` (wParam/float fixes).
   Large bodies still have source-order/stack-layout differences; see table.
 - `NAVIGATOR_MAP::MarkPath`: replaced by the clean direct-index loop (no
-  pointer locals) 18.2% -> 30.8%; remains register-allocation residue.
+  pointer locals) 18.2% -> 30.8%; later closed to **100%** with the halfWidth/
+  halfHeight setup, early return and pointer `while` loop (see top section).
 - `CheckTargets`: rewritten with pointer loops and separate px/pz/scale locals
   matching the reference; 54.1% -> 59.7% (logic later fixed and closed to
   **100%**, see twenty-sixth pass).
@@ -1479,7 +1501,7 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
   `NAV_CLOCK::NAV_CLOCK` 79.0%, `InitMapTexture` 80.7% remained unchanged
   (>70%, source/register residue only).
 
-## Remaining rows below 70% (RTM, 21 rows)
+## Remaining rows below 70% (RTM, 19 rows)
 
 | Address | Row | Score | Concrete verification / residue |
 |---|---|---:|---|
@@ -1487,7 +1509,6 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
 | 0x1000ba70 | `AtTarget` | 26.45 | Present: height loop, row offsets, `a3`/`a4` tests, flag toggle, write `a2`. Reference goto structure differs; unresolved source form. |
 | 0x1000be40 | `CheckPoint` | 21.12 | Present: Bresenham init/clamp 2048, bounds zero sample, `*a8` flag/run test, return 0/1. Source-form/register residue. |
 | 0x1000c760 | `PrunePath` | 28.77 | Present: all LineClear pairs, farthest index `v3`, path rewrite, final copy and count update. Source-form residue. |
-| 0x1000ba10 | `MarkPath` | 30.77 | Present: width/count/height-half, temp pointer walk and exact `grid[x + width*y + width/2]` store. Still register allocation/stack slot difference. |
 | 0x1000bfe0 | `ScanBlock` | 41.31 | Present and functionally verified: 2048 clamp, boundary zero load, x/y Bresenham accumulators, block outputs and `a6/a7/a8`. Residue is VC6 `/Og` register/stack-slot allocation and `cellValue` branch threading (reference frame `0x24` vs ours `0x18`). |
 | 0x10003500 | `BuildRotatedQuad` | 33.54 | Actual transform `x'=a5+a7*x+a8*y`, `y'=a6+a7*y-a8*x`, U `{0,1,1,0}`, V `{0,0,1,1}` fixed in pass 2. Remaining is register allocation/local array stack layout (no missing math). |
 | 0x100089d0 | `FindNearbyPoint` | 34.29 | Present: island/fort ids, s37, NaN/grid-step throws, radial s31 loops, CheckTargets, 0xFFFF cap, both radius passes, allowed goto found. Source-form/stack layout residue; clean `CVECTOR` stays (raw `&v26` cast rejected). |
