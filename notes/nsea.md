@@ -1,9 +1,9 @@
 # NSEA - ocean / terrain entity
 
-Status: **IN PROGRESS** (2026-12-25). **69/69** catalogued module bodies
+Status: **IN PROGRESS** (2026-12-26). **69/69** catalogued module bodies
 implemented and matched, `Implemented == function_count`, `datacmp` 6
 variables / 0 issues, `verexp` empty, PE audit clean in the module range,
-`.text` parity accepted == analysis (`0x8892`), and **all 4/4 vtables 100%**.
+`.text` parity accepted == analysis (`0x88d2`), and **all 4/4 vtables 100%**.
 `NSEA::NSEA` is the aligned row (effective 100.00%); 12 remaining effective
 rows are compiler stack/scheduling/register tie-breaks.
 
@@ -11,11 +11,11 @@ rows are compiler stack/scheduling/register tie-breaks.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **90.83%**, Progress **90.83%**, Implemented 69/69 (1 aligned row + 56 raw-exact function rows + 4/4 vtables 100%) |
+| `reccmp --nolib` | Accuracy **90.93%**, Progress **90.93%**, Implemented 69/69 (1 aligned row + 56 raw-exact function rows + 4/4 vtables 100%) |
 | `datacmp --all` | 6 variables, 0 issues, all MATCH (`g_skyEnv`, `g_ambientColor`, `g_deadVecA`, `g_deadVecC`, `g_deadVecB`, `g_nseaTime`) |
 | `verexp` | empty (exit 0, 0 lines) |
 | `vtable` | **4/4 tables 100%** (`NSEA_BASE`, `Entity`, `NSEA`, `NSEA_MID`) |
-| `.text` | accepted == analysis `0x88a2` (`build_debug_vc6.py`); module body layout matches reference pull order |
+| `.text` | accepted == analysis `0x88d2` (`build_debug_vc6.py`); module body layout matches reference pull order |
 | toolchain | VS6 **SP3** (`C2` 12.00.8447, three module objects `0x0b/8447`) + RTM `VC98\LIB`, `/ML`, target flags `/Od /Og /Oi /Ot /Ob1 /Oy /Gs /Gy /Ow`; fingerprint **COMPILER-MATCH** (7/7 Rich entries, no ref/ours-only) |
 | audit | `blindspots`: 0 blind, 0 strong outside-IDA, `gap-unexplained` 1 (0 with non-padding bytes); `structure_audit`: all spans in module range `0x10001000..0x10005bb0` are padding/data; no `code`/`unclassified` span or strong outside start in range |
 
@@ -98,9 +98,12 @@ Key layout facts verified against `ref`:
   - `AddCornerVertex` uses the same typed grid-array pointer walk (reference
     layer `m_lods` offset `0x30`, grid pointer slot `0x2c`) and sums the four
     layer cells into `y/nx/nz`. Result: **23.08%** (up from 15.30%).
-  - `FFT1D` follows the Ghidra/reference expression order for the bit-reversal
-    loop, butterfly products (`tRe/tIm/uRe/uIm`), and twiddle update
-    (`sinA*wRe + wIm*cosA`). Result: **23.30%** (up from 20.57%).
+  - `FFT1D` uses the reference's inline complex-arithmetic shape: `FFTMul`,
+    `FFTSub` and `FFTAdd` return `NSEA_COMPLEX` values, the butterfly copies
+    the result fields back to the cell (`b`/`a`), and the first loop is an
+    indexed `data[i*stride]` induction (`pData`/`pj`). This reproduces the
+    reference's eight-byte staging temporaries on the four butterfly updates.
+    Result: **30.62%** (up from 23.30%).
   - `NSEA_LOD::Update` uses running `specRow`/`gridRow`/`cell` pointers in the
     phase loop, typed quadrant pointer inductions for the downsample copy, and
     a direct `m_grids[lvl]` FFT2D loop. Result: **16.91%** under `/Ow` (the
@@ -148,8 +151,7 @@ Key layout facts verified against `ref`:
   unclassified=40 B/8 (all in CRT/library range `>=0x10007b97`). In the
   module's own code range `0x10001000..0x10005bb0` there are no
   `code`/`unclassified` spans and no non-padding unexplained spans.
-- `build_debug_vc6.py --target nsea --skip-build`: `.text 0x8892 bytes on both
-  sides`.
+- `build_debug_vc6.py --target nsea`: `.text 0x88d2 bytes on both sides`.
 
 ## Residues (remaining compiler tie-breaks)
 
@@ -162,7 +164,7 @@ loop-pointer vs index addressing, x87 scheduling, or CSE decisions.
 | 0x10004220 | 16.69 | `NSEA::BuildPatch` | Large function; pointer-walk triangles and skirts are in place, but reference keeps many more explicit stack temporaries (bands and skirt float/vector locals), and local declaration ordering differs. All triangle bands, skirts, counts and `ColorizeVertices`/`v13` calls match. |
 | 0x100038b0 | 19.34 | `NSEA::AddRowCorrection` | Reference pointer walks rows/columns with stack temporaries; ours uses indexed `m_lods` accesses and factor interpolation. A first pointer rewrite regressed to 15.38 and was reverted to the cleaner first-pass form. Same masks/interpolation/edge node. |
 | 0x10003da0 | 23.08 | `NSEA::AddCornerVertex` | Typed pointer walk over `m_lods[].m_grids[]` is in place; remaining differences are branch layout/prologue register allocation and stack slot reuse. |
-| 0x100053e0 | 23.30 | `FFT1D` | Expression order and loop variables aligned; reference keeps extra float/pointer locals (and a `+4` biased field pointer) in stack slots, so x87 scheduling/register allocation still differs. |
+| 0x100053e0 | 30.62 | `FFT1D` | Complex multiply/subtract/add helpers and field-copy updates reproduce the four eight-byte update staging temporaries. Remaining: reference has seven staging complex temporaries (also for the two multiplies and twiddle), a `0x70` frame vs our `0x50`, keeps `n` in `EBX`/`pData` in `EBP` with `data` spilled (ours keeps `data` in `EBP` and spills `n`), and uses `+4`-biased `pA`/`pB` pointers; VC6 x87 scheduling/register allocation differs in the inner butterfly and twiddle. |
 | 0x10003b10 | 60.00 | `NSEA::AddColumnCorrection` | Prologue, init loop and most of the direct row pass align with the reference (inline grid indexing removes the explicit `col`/`cell` locals); the interpolated pass still chooses different registers/stack slots (`dim`/`grid` spilled vs. reference `EBX`/`EDI`, `row`/`endZ` kept in registers) and the outer/interp frame slot order differs. |
 | 0x10005700 | 16.91 | `NSEA_LOD::Update` | Running row/cell pointers and quadrant downsample pointer walks are in place; reference uses explicit temporary offsets and dword-wise quadrant copies with different stack slots. |
 | 0x10001ad0 | 33.42 | `NSEA::UpdateTransform` | Reference computes `m_inv[0..8]` in source order and keeps `invDet` on the x87 stack; ours hoists cofactors 6..8 for the determinant and spills `invDet`, and the density-sorted frame still assigns `vec`/`tmpVec`/cell-vector slots differently (the `tmp`/`work` slots now match). All matrix/plane/inverse math matches. |

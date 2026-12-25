@@ -3,6 +3,31 @@
 #include <string.h>
 #include "NSEA.h"
 
+// Complex arithmetic helpers used by the FFT butterfly.
+__inline NSEA_COMPLEX FFTMul(const NSEA_COMPLEX &b, float wr, float wi)
+{
+    NSEA_COMPLEX r;
+    r.m_re = wr * b.m_re - wi * b.m_im;
+    r.m_im = wr * b.m_im + wi * b.m_re;
+    return r;
+}
+
+__inline NSEA_COMPLEX FFTSub(const NSEA_COMPLEX &a, const NSEA_COMPLEX &b)
+{
+    NSEA_COMPLEX r;
+    r.m_re = a.m_re - b.m_re;
+    r.m_im = a.m_im - b.m_im;
+    return r;
+}
+
+__inline NSEA_COMPLEX FFTAdd(const NSEA_COMPLEX &a, const NSEA_COMPLEX &b)
+{
+    NSEA_COMPLEX r;
+    r.m_re = a.m_re + b.m_re;
+    r.m_im = a.m_im + b.m_im;
+    return r;
+}
+
 // ---------------------------------------------------------------------------
 // Noise / spectrum generation and the 2D FFT wave update.
 // ---------------------------------------------------------------------------
@@ -74,12 +99,12 @@ void __fastcall FFT1D(int n, NSEA_GRID_CELL *data, int stride)
 {
     int j = 0;
     int i = 0;
-    NSEA_GRID_CELL *pData = data;
-    int halfN = n >> 1;
     if (n > 0)
     {
+        int halfN = n >> 1;
         do
         {
+            NSEA_GRID_CELL *pData = &data[i * stride];
             if (j > i)
             {
                 NSEA_GRID_CELL *pj = &data[j * stride];
@@ -100,7 +125,6 @@ void __fastcall FFT1D(int n, NSEA_GRID_CELL *data, int stride)
             }
             j += k;
             ++i;
-            pData += stride;
         } while (i < n);
     }
 
@@ -115,12 +139,11 @@ void __fastcall FFT1D(int n, NSEA_GRID_CELL *data, int stride)
             float wIm = 0.0f;
             int offset = 0;
             float sinA = (float)sin((double)angle);
+            float wRe = 1.0f;
             if (half > 0)
             {
                 NSEA_GRID_CELL *pA = data;
                 NSEA_GRID_CELL *pB = data + half * stride;
-                float wRe = 1.0f;
-                int cellStep = stride;
                 do
                 {
                     if (offset < n)
@@ -132,33 +155,31 @@ void __fastcall FFT1D(int n, NSEA_GRID_CELL *data, int stride)
                         do
                         {
                             idx += full;
-                            float bRe = b->m_height.m_re;
-                            float bIm = b->m_height.m_im;
-                            float tRe = wRe * bRe - wIm * bIm;
-                            float tIm = wRe * bIm + wIm * bRe;
-                            float bnRe = b->m_normal.m_re;
-                            float bnIm = b->m_normal.m_im;
-                            float uRe = wRe * bnRe - wIm * bnIm;
-                            float uIm = wRe * bnIm + wIm * bnRe;
-                            b->m_height.m_re = a->m_height.m_re - tRe;
-                            b->m_height.m_im = a->m_height.m_im - tIm;
-                            b->m_normal.m_re = a->m_normal.m_re - uRe;
-                            b->m_normal.m_im = a->m_normal.m_im - uIm;
+                            NSEA_COMPLEX t = FFTMul(b->m_height, wRe, wIm);
+                            NSEA_COMPLEX u = FFTMul(b->m_normal, wRe, wIm);
+                            NSEA_COMPLEX d = FFTSub(a->m_height, t);
+                            b->m_height.m_re = d.m_re;
+                            b->m_height.m_im = d.m_im;
+                            d = FFTSub(a->m_normal, u);
+                            b->m_normal.m_re = d.m_re;
+                            b->m_normal.m_im = d.m_im;
                             b += step;
-                            a->m_height.m_re = tRe + a->m_height.m_re;
-                            a->m_height.m_im = tIm + a->m_height.m_im;
-                            a->m_normal.m_re = uRe + a->m_normal.m_re;
-                            a->m_normal.m_im = uIm + a->m_normal.m_im;
+                            d = FFTAdd(a->m_height, t);
+                            a->m_height.m_re = d.m_re;
+                            a->m_height.m_im = d.m_im;
+                            d = FFTAdd(a->m_normal, u);
+                            a->m_normal.m_re = d.m_re;
+                            a->m_normal.m_im = d.m_im;
                             a += step;
                         } while (idx < n);
                     }
-                    float oldIm = wIm * sinA;
-                    ++offset;
-                    pB += cellStep;
-                    float newIm = sinA * wRe + wIm * cosA;
-                    pA += cellStep;
+                    float newRe = wRe * cosA - wIm * sinA;
+                    float newIm = wIm * cosA + wRe * sinA;
+                    wRe = newRe;
                     wIm = newIm;
-                    wRe = wRe * cosA - oldIm;
+                    ++offset;
+                    pB += stride;
+                    pA += stride;
                 } while (offset < half);
             }
             angle *= 0.5f;
