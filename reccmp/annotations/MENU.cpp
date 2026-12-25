@@ -101,7 +101,7 @@
 // FUNCTION: MENU 0x100048a0 SYMBOL
 // ?LoadGameEditFilesNotify@@YIXPAVMenuTextPanel@@PAVLoadGameWindow@@@Z
 // FUNCTION: MENU 0x100049e0 SYMBOL
-// ?LoadGameEditTextNotify@@YIHPAVMenuTextPanel@@PAVLoadGameWindow@@@Z
+// ?LoadGameEditTextNotify@@YIXPAVMenuTextPanel@@PAVLoadGameWindow@@@Z
 // FUNCTION: MENU 0x10004b20 SYMBOL
 // ?LoadGameEditFileNameNotify@@YIHPAVMenuTextPanel@@PAVLoadGameWindow@@@Z
 // FUNCTION: MENU 0x10004cf0 SYMBOL

@@ -62,7 +62,7 @@ void __fastcall LoadGameButtonNotify(MenuButton *button, LoadGameWindow *window)
 // 0x100048A0 EditFiles list notification callback.
 void __fastcall LoadGameEditFilesNotify(MenuTextPanel *panel, LoadGameWindow *window);
 // 0x100049E0 EditFileText / EditDesc render callback.
-int __fastcall LoadGameEditTextNotify(MenuTextPanel *panel, LoadGameWindow *window);
+void __fastcall LoadGameEditTextNotify(MenuTextPanel *panel, LoadGameWindow *window);
 // 0x10004B20 EditFileName render callback (single line plus cursor).
 int __fastcall LoadGameEditFileNameNotify(MenuTextPanel *panel, LoadGameWindow *window);
 // 0x10004CF0 delete-confirmation dialog callback.

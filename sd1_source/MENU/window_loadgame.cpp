@@ -537,35 +537,26 @@ void __fastcall LoadGameEditFilesNotify(MenuTextPanel *panel, LoadGameWindow *wi
 }
 
 // ref 0x100049E0
-int __fastcall LoadGameEditTextNotify(MenuTextPanel *panel, LoadGameWindow *window)
+void __fastcall LoadGameEditTextNotify(MenuTextPanel *panel, LoadGameWindow *window)
 {
+    char Destination[256];
+    int lineHeight;
     window->m_redraw = 1;
     int top = panel->m_rect.top;
-    int lineHeight = 0;
     g_menuFont->MeasureText(panel->m_fontName, panel->m_fontSize, 1, g_strAbcd_3, 0, &lineHeight);
-
-    int yOffset = (int)((panel->m_rect.bottom - panel->m_lineCount * lineHeight - top) * g_half);
-    int lineIndex = panel->m_topLine;
-    int endLine = lineIndex + panel->m_visibleLines;
-    if (lineIndex < endLine)
+    int topOffset = (int)((panel->m_rect.bottom - panel->m_lineCount * lineHeight - panel->m_rect.top) * g_half);
+    for (int line = panel->m_topLine; line < panel->m_topLine + panel->m_visibleLines; ++line)
     {
-        do
+        if (line < panel->m_lineCount)
         {
-            if (lineIndex < panel->m_lineCount)
-            {
-                TEXT_LINE *line = &panel->m_lines[lineIndex];
-                char Destination[256];
-                strncpy(Destination, line->start, line->count);
-                Destination[line->count] = 0;
-                int x = (int)((panel->m_rect.left + panel->m_rect.right) * g_half);
-                int y = top + yOffset + lineHeight * (lineIndex - panel->m_topLine);
-                MenuDrawText(g_menuFont, panel->m_fontName, panel->m_fontSize, window->m_screenSurface, x, y, 1, 1,
-                             panel->m_color, g_strFormatStr_4, Destination);
-            }
-            ++lineIndex;
-        } while (lineIndex < panel->m_topLine + panel->m_visibleLines);
+            strncpy(Destination, panel->m_lines[line].start, panel->m_lines[line].count);
+            Destination[panel->m_lines[line].count] = 0;
+            int x = (int)((double)(panel->m_rect.left + panel->m_rect.right) * g_half);
+            int y = top + topOffset + (line - panel->m_topLine) * lineHeight;
+            MenuDrawText(g_menuFont, panel->m_fontName, panel->m_fontSize, window->m_screenSurface, x, y, 1, 1,
+                         panel->m_color, g_strFormatStr_4, Destination);
+        }
     }
-    return yOffset;
 }
 
 // ref 0x10004B20
