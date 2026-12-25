@@ -3,10 +3,62 @@
 Status: **IN PROGRESS** (target closure still open). Current RTM measurement:
 
 - `Implemented: 100.00% (97/97)`
-- `Accuracy: 85.82%`, `Progress: 85.82%`
+- `Accuracy: 86.02%`, `Progress: 86.02%`
 - `.text` accepted/analysis parity: `0x125e0` bytes on both sides
 - `datacmp` 363 variables / 0 issues, `verexp` empty, 6/6 vtables 100%
 - C4715 is expected for `SendTargetEvent` (reference leaves EAX unchanged on non-return paths); existing `h_mapui.cpp` C4244 warnings remain
+
+## `NAVIGATOR::DrawMap` 51.02% -> 70.58% (functional identity pass, 2026-12-25)
+
+Checked `0x100078D0` against the REA IDA dump
+`ref/rea/ida/NAVIGATOR/asm/100078D0.asm` and pseudocode
+`ref/rea/ida/NAVIGATOR/pseudocode/functions/100078D0.c` (Ghidra
+`100078D0.c` agrees on control flow). All four blocks are present and
+functionally identical: saved/restored render states, the three compass-map
+quads (`BuildQuadU`, `BuildQuadU2`, `BuildQuadRot`), target marker placement
+and color/alpha, wind compass verts (`m_compassVerts`), and final restore/state
+reset. Reference details recovered during the rewrite:
+
+1. The math locals are 32-bit `float` variables, not the previous `double`
+   stack locals; only a few intermediate values are double (`clampedScaleY/X`,
+   `mapScaleX(Norm)`, `scaledHeight/heightOffset`, `compassCenterY`,
+   `windDeltaAngle`). Restoring float locals removed the frame-pointer/8-byte
+   aligned prologue and shrank the frame to `0x13c` (reference `0x140`).
+2. Quad math uses the reference constants (`0.69006699f`, `0.30292219f`,
+   `1.273239544735163`, `64.0f`, `7.0f`, `4.0f`, `0.94f`, `2.02f`,
+   `0.0635`, `800.0f`, `255.0f`) and writes `quadRect` fields directly.
+   The first quad computes `quadHalfHeight = quadScale * quadScaleYNorm`
+   before overwriting it with the scaled height; `drawMap` writes
+   `quadRect.bottom` before `quadRect.top`.
+3. Marker math keeps `markerX` in the x87 register (`double` in IDA) and
+   spills `markerDx`/`markerDz`/`markerDistanceScale`/`markerY` as in the
+   reference; the radius test is written as
+   `radius * radius >= markerY * markerY + markerX * markerX` to reproduce the
+   reference `fcompp` operand order and `test ah,41h` polarity.
+4. Target markers iterate `m_map.m_targets[idx]` (index form), which makes the
+   compiler use the reference `&target+4` pointer base (`id` at `[esi-4]`,
+   `color` at `[esi]`, `visibilityTimer` at `[esi+8]`, `m_alpha` at
+   `[esi+0x6c]`). Marker color writes straight to `t->color`, then
+   `m_targetMarkerTexture` copies it and applies `m_objectLandTexture`.
+5. Wind compass uses `float coordinatorHeading = GetFloat(1)` (kept in the
+   x87 return register), computes `windDeltaAngle` before the corner-sign
+   arrays, stores `cosWind` as a float and keeps `sinWind` in x87 across the
+   loop; `x`/`y` add the integer compass center with `fiadd`.
+
+Compiler-source check (`D:\msvc6-research\MSVC6-decomp`):
+`c2/frame/pack_stack_slots.c`, `sort_stack_slots_by_density.c`,
+`order_stack_object.c` explain the remaining stack-slot differences. The
+reference has 12 scalar slots (`0x20..0x5c`); ours has 11 because the
+compiler keeps `compassCenterX` in x87 across the first quad instead of
+spilling it, so our frame is `0x13c` and every array/marker slot after the
+scalars is shifted by one dword. Remaining differences are therefore VC6
+scheduling/stack-colouring ties (instruction count 617 vs 615; the extra
+placeholder `return 0` emits `xor eax,eax` because the reference `int`
+function falls off after `SetRenderState` with EAX left from the call, see
+`docs/original-engine-bugs.md` #11). No missing reference logic remains.
+Module measured **86.02% / 86.02%**, `Implemented 100.00% (97/97)`, `.text`
+parity `0x125e0`, `datacmp` 363 variables / 0 issues, `verexp` empty, 6/6
+vtables 100%.
 
 ## `NAVIGATOR::Realize` 50.54% -> 77.63% and quad-helper ABI correction (2026-12-25)
 

@@ -167,3 +167,21 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
   (`CORE_SCRIPT::LoadRecordAt` functional identity).
 - Reconstruction status: preserved verbatim to match `ref/` (the `for` loop
   falls into return 0 without `CloseHandle`; failure branches close `f`).
+
+### 11. `NAVIGATOR::DrawMap` returns an undefined value on the normal path (`NAVIGATOR`, `0x100078d0`)
+
+- Source: `sd1_source/NAVIGATOR/h_mapui.cpp`, `NAVIGATOR::DrawMap`.
+- The function is declared `int DrawMap()` (`?DrawMap@NAVIGATOR@@QAEHXZ`) but
+  the reference epilogue performs only the final void
+  `m_renderService->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0)` call
+  and then pops the frame and returns; there is no `xor eax,eax` or other
+  assignment to EAX on the exit path (`0x1000818c..0x100081a8`), so the
+  returned `int` is whatever EAX happens to hold after the service call. The
+  only caller (`e_entity.cpp`) ignores the result.
+- Evidence: `ref/rea/ida/NAVIGATOR/asm/100078D0.asm` lines 609-620 (single
+  `retn`, no EAX write after the vtable `+0x6C` call); REA IDA pseudocode
+  `100078D0.c` line 394 returns the call expression.
+- Reconstruction status: the body is functionally identical, but C4716
+  rejects a non-void function with no return statement, so our source ends
+  with `return 0`; this adds one `xor eax,eax` before the epilogue. Callers do
+  not consume the result.

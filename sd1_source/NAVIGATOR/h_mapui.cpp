@@ -677,16 +677,10 @@ int NAVIGATOR::IsFriendlyTarget(int id)
 
 int NAVIGATOR::DrawMap()
 {
-    int ids[4];
-    ids[0] = 23;
-    ids[1] = 27;
-    ids[2] = 18;
-    ids[3] = 17;
-    int modes[4];
-    modes[0] = 8;
-    modes[1] = 1;
-    modes[2] = 6;
-    modes[3] = 6;
+    D3D_TLVERTEX quad[6];
+    NAV_QUAD_RECT quadRect = {0.0f, 0.0f, 0.0f, 0.0f};
+    int ids[4] = {23, 27, 18, 17};
+    int modes[4] = {8, 1, 6, 6};
     int results[4];
     int saved[4];
     for (int i = 0; i < 4; ++i)
@@ -698,91 +692,101 @@ int NAVIGATOR::DrawMap()
     m_renderService->SetRenderState(RENDER_STATE_SRCBLEND, RENDER_BLEND_ONE);
     m_renderService->SetRenderState(RENDER_STATE_DESTBLEND, RENDER_BLEND_ONE);
 
-    D3D_TLVERTEX quad[6];
-    double cosOverZoom = 0.0;
-    double sinOverZoom = 0.0;
-    float quadHalfHeight = 0.0f;
-    float quadScale = 0.0f;
-    float quadHalfWidth = 0.0f;
-    float scaleXExtent = 0.0f;
-    float extentYMax = 0.0f;
-    float extentYMin = 0.0f;
-    float compassCenterX = 0.0f;
-    double refAngle = 0.0;
+    float refAngle = 0.0f;
     float refScreenX = 0.0f;
     float refScreenZ = 0.0f;
+    float cosOverZoom;
+    float sinOverZoom;
+    float extentYMin;
+    float extentYMax;
+    float scaleXExtent;
+    float quadHalfHeight;
+    float quadScale;
+    float compassCenterX;
+    float quadHalfWidth;
+    float clipLeft;
+    float compassCenterX2;
+    float compassCenterY2;
+    float heightOffset2;
+    float clipRight;
+    float compassCenterX3;
+    float halfWidthOffset;
+    float compassCenterY3;
+    float markerDx;
+    float markerDz;
+    float markerDistanceScale;
+    float radius;
+    float markerCenterX;
+    float markerCenterY;
+    float markerCos;
+    float markerSin;
+    double mapScaleX;
+    double mapScaleXNorm;
 
     if (m_map.m_currentIndex >= 0)
     {
         SHIP_API *e = (SHIP_API *)m_api->GetEntity((dword)m_map.m_targets[m_map.m_currentIndex].id);
         if (e)
         {
-            double entityAngle = (double)e->m_value[4] + 3.141592653589793;
+            refAngle = e->m_value[4] + 3.141592653589793;
             refScreenX = e->m_matrix[12];
             refScreenZ = e->m_matrix[14];
-            refAngle = entityAngle;
-            cosOverZoom = cos(entityAngle) / m_ui.m_zoom;
-            sinOverZoom = sin(entityAngle) / m_ui.m_zoom;
+            cosOverZoom = cos(refAngle) / m_ui.m_zoom;
+            sinOverZoom = sin(refAngle) / m_ui.m_zoom;
+
             double clampedScaleY = e->m_value[5];
             double absScaleY = fabs(clampedScaleY);
             if (absScaleY > 0.7853981633974483)
                 clampedScaleY = clampedScaleY * 0.7853981633974483 / absScaleY;
             extentYMin = (float)(0.7853981633974483 - clampedScaleY);
             extentYMax = (float)(clampedScaleY + 0.7853981633974483);
+
             double clampedScaleX = e->m_value[3];
             double absScaleX = fabs(clampedScaleX);
             if (absScaleX > 0.7853981633974483)
                 clampedScaleX = clampedScaleX * 0.7853981633974483 / absScaleX;
             scaleXExtent = (float)(clampedScaleX + 0.7853981633974483);
-            double mapScaleX = (double)m_map.m_mapScaleFactor * 0.69006699;
-            double mapScaleXNorm = mapScaleX / m_world.m_worldScale;
-            quadHalfHeight = (float)((double)m_map.m_mapScaleFactor * 0.30292219 / m_world.m_worldScale);
-            quadScale = (float)((double)m_ui.m_uiScale / m_ui.m_zoom * 1.273239544735163);
+
+            mapScaleX = m_map.m_mapScaleFactor * 0.69006699f;
+            mapScaleXNorm = mapScaleX / m_world.m_worldScale;
+            quadHalfHeight = m_map.m_mapScaleFactor * 0.30292219f / m_world.m_worldScale;
+            quadScale = m_ui.m_uiScale / m_ui.m_zoom * 1.273239544735163;
             compassCenterX = (float)m_map.m_compassCenterX;
-            quadHalfWidth = (float)(quadScale * mapScaleXNorm);
-            float quadLeft = compassCenterX - quadHalfWidth * extentYMin;
-            float quadRight = compassCenterX - (quadScale * extentYMin + quadScale * extentYMin);
+            quadHalfWidth = quadScale * mapScaleXNorm;
+            quadRect.left = compassCenterX - quadHalfWidth * extentYMin;
+            quadRect.right = compassCenterX - (quadScale * extentYMin + quadScale * extentYMin);
             double compassCenterY = (double)m_map.m_compassCenterY;
             double scaledHeight = quadScale * quadHalfHeight;
             quadHalfHeight = (float)scaledHeight;
             double heightOffset = scaledHeight * extentYMin;
-            float quadBottom = (float)(compassCenterY - heightOffset);
-            float quadTop = (float)(heightOffset + compassCenterY);
-            float clipLeft = compassCenterX - 64.0f + 7.0f;
-            NAV_QUAD_RECT quadRect = {quadLeft, quadRight, quadTop, quadBottom};
+            quadRect.bottom = (float)(compassCenterY - heightOffset);
+            quadRect.top = (float)(heightOffset + compassCenterY);
+            clipLeft = compassCenterX - 64.0f + 7.0f;
             NAV_QUAD_UV quadUV = {0.0f, 1.0f, 1.0f, 0.0f};
             BuildQuadU(quadRect, quadUV, quad, clipLeft);
             m_renderService->DrawProjectedTriangles((dword)quad, (dword)(dword)g_babaTopTexture);
             m_renderService->DrawProjectedTriangles((dword)&quad[3], (dword)(dword)g_babaTopTexture);
 
-            double compassCenterX2 = (double)m_map.m_compassCenterX;
-            quadLeft = (float)(quadHalfWidth * extentYMax + compassCenterX2);
-            quadRight = (float)(quadScale * extentYMax + quadScale * extentYMax + compassCenterX2);
-            double compassCenterY2 = (double)m_map.m_compassCenterY;
-            double heightOffset2 = quadHalfHeight * extentYMax;
-            quadBottom = (float)(compassCenterY2 - heightOffset2);
-            quadTop = (float)(heightOffset2 + compassCenterY2);
-            float clipRight = (float)(compassCenterX2 + 64.0 - 7.0);
-            quadRect.left = quadLeft;
-            quadRect.right = quadRight;
-            quadRect.top = quadTop;
-            quadRect.bottom = quadBottom;
+            compassCenterX2 = (float)m_map.m_compassCenterX;
+            quadRect.left = quadHalfWidth * extentYMax + compassCenterX2;
+            quadRect.right = quadScale * extentYMax + quadScale * extentYMax + compassCenterX2;
+            compassCenterY2 = (float)m_map.m_compassCenterY;
+            heightOffset2 = quadHalfHeight * extentYMax;
+            quadRect.bottom = compassCenterY2 - heightOffset2;
+            quadRect.top = heightOffset2 + compassCenterY2;
+            clipRight = compassCenterX2 + 64.0f - 7.0f;
             BuildQuadU2(quadRect, quadUV, quad, clipRight);
             m_renderService->DrawProjectedTriangles((dword)quad, (dword)(dword)g_babaTopTexture);
             m_renderService->DrawProjectedTriangles((dword)&quad[3], (dword)(dword)g_babaTopTexture);
 
-            double compassCenterX3 = (double)m_map.m_compassCenterX;
-            double halfWidthOffset = quadHalfHeight * scaleXExtent;
-            quadLeft = (float)(compassCenterX3 - halfWidthOffset);
-            quadRight = (float)(halfWidthOffset + compassCenterX3);
-            double compassCenterY3 = (double)m_map.m_compassCenterY;
-            quadBottom = (float)(quadScale * scaleXExtent * 4.0 + compassCenterY3);
-            quadTop = (float)(quadHalfWidth * scaleXExtent + compassCenterY3);
-            quadRect.left = quadLeft;
-            quadRect.right = quadRight;
-            quadRect.top = quadTop;
-            quadRect.bottom = quadBottom;
-            BuildQuadRot(quadRect, quadUV, quad, (int)(compassCenterY3 + 64.0 - 7.0));
+            compassCenterX3 = (float)m_map.m_compassCenterX;
+            halfWidthOffset = quadHalfHeight * scaleXExtent;
+            quadRect.left = compassCenterX3 - halfWidthOffset;
+            quadRect.right = halfWidthOffset + compassCenterX3;
+            compassCenterY3 = (float)m_map.m_compassCenterY;
+            quadRect.bottom = quadScale * scaleXExtent * 4.0f + compassCenterY3;
+            quadRect.top = quadHalfWidth * scaleXExtent + compassCenterY3;
+            BuildQuadRot(quadRect, quadUV, quad, (int)(compassCenterY3 + 64.0f - 7.0f));
             m_renderService->DrawProjectedTriangles((dword)quad, (dword)(dword)g_babaBottomTexture);
             m_renderService->DrawProjectedTriangles((dword)&quad[3], (dword)(dword)g_babaBottomTexture);
         }
@@ -791,9 +795,9 @@ int NAVIGATOR::DrawMap()
     if (m_map.m_targetCount > 0)
     {
         int idx = 0;
-        NAV_TARGET_RECORD *t = m_map.m_targets;
         do
         {
+            NAV_TARGET_RECORD *t = &m_map.m_targets[idx];
             if (!m_map.m_trackTargets || t->m_visibilityTimer < 4000)
             {
                 SHIP_API *e = (SHIP_API *)m_api->GetEntity((dword)t->id);
@@ -804,13 +808,13 @@ int NAVIGATOR::DrawMap()
                 }
                 else
                 {
+                    float markerY;
                     double markerX = e->m_matrix[12];
-                    double markerY;
                     if (m_map.m_showCompass)
                     {
-                        double markerDx = -(markerX - refScreenX);
-                        double markerDz = (double)e->m_matrix[14] - refScreenZ;
-                        double markerDistanceScale = (double)m_map.m_worldToMapScale * 2.02;
+                        markerDx = -(markerX - refScreenX);
+                        markerDz = e->m_matrix[14] - refScreenZ;
+                        markerDistanceScale = m_map.m_worldToMapScale * 2.02f;
                         markerX = (markerDz * sinOverZoom + markerDx * cosOverZoom) / markerDistanceScale;
                         markerY = (markerDx * sinOverZoom - markerDz * cosOverZoom) / markerDistanceScale;
                     }
@@ -818,67 +822,56 @@ int NAVIGATOR::DrawMap()
                     {
                         markerY = e->m_matrix[14];
                     }
-                    double radius = (double)m_map.m_compassRadius * 0.94;
-                    if (markerY * markerY + markerX * markerX <= radius * radius)
+                    radius = m_map.m_compassRadius * 0.94f;
+                    if (radius * radius >= markerY * markerY + markerX * markerX)
                     {
-                        float markerOriginX = m_map.m_viewVelX;
-                        float markerBaseSize = m_map.m_viewVelY;
-                        float markerOriginY = m_map.m_viewVelW;
-                        float markerSizeZ = m_map.m_viewVelZ;
-                        float markerCenterX = (float)((double)m_map.m_compassCenterX + markerX);
-                        float markerSizeY = markerBaseSize;
-                        double compassCenterYVal = (double)m_map.m_compassCenterY;
-                        double markerCenterY = compassCenterYVal - markerY;
+                        NAV_QUAD_BASE markerRect = {m_map.m_viewVelX, m_map.m_viewVelY, m_map.m_viewVelZ,
+                                                    m_map.m_viewVelW};
+                        markerCenterX = m_map.m_compassCenterX + markerX;
+                        markerCenterY = m_map.m_compassCenterY - markerY;
                         if (t->id == m_map.m_fortId)
                         {
-                            markerSizeY = markerBaseSize * 3.0f;
-                            markerSizeZ = markerSizeZ * 3.0f;
+                            markerRect.width *= 3.0f;
+                            markerRect.height *= 3.0f;
                         }
                         else
                         {
-                            markerSizeY = markerBaseSize * 7.5f;
-                            markerSizeZ = markerSizeZ * 4.5f;
+                            markerRect.width *= 7.5f;
+                            markerRect.height *= 4.5f;
                         }
-                        double markerAngle;
-                        if (idx == m_map.m_currentIndex)
-                            markerAngle = 0.0;
-                        else
-                            markerAngle = refAngle + 3.141592653589793 - e->m_value[4];
-                        float markerCos = (float)cos(markerAngle);
-                        float markerSin = (float)sin(markerAngle);
-                        NAV_QUAD_BASE markerRect = {markerOriginX, markerSizeY, markerSizeZ, markerOriginY};
-                        BuildRotatedQuad(markerRect, markerCenterX, (float)markerCenterY, markerCos, markerSin, quad);
+                        markerCos = (float)cos(
+                            idx == m_map.m_currentIndex ? 0.0 : (double)refAngle + 3.141592653589793 - e->m_value[4]);
+                        markerSin = (float)sin(
+                            idx == m_map.m_currentIndex ? 0.0 : (double)refAngle + 3.141592653589793 - e->m_value[4]);
+                        BuildRotatedQuad(markerRect, markerCenterX, markerCenterY, markerCos, markerSin, quad);
                         SHIP_API *markerEntity = (SHIP_API *)m_api->GetEntity((dword)t->id);
-                        int color;
                         if (markerEntity)
                         {
                             NAVIGATOR_SHIP_DATA *sd = ((NAVIGATOR_SHIP_DATA *)markerEntity->m_player);
                             if (sd)
                             {
                                 int cls = (int)sd->m_nation;
-                                color = cls;
+                                t->color = cls;
                                 if (cls < m_map.m_classCount)
-                                    color = m_map.m_classTextures[cls];
+                                    t->color = m_map.m_classTextures[cls];
                                 else
-                                    color = m_map.m_selectTexture;
+                                    t->color = m_map.m_selectTexture;
                             }
                             else
                             {
-                                color = m_map.m_selectTexture;
+                                t->color = m_map.m_selectTexture;
                             }
                         }
                         else
                         {
-                            color = 0;
+                            t->color = 0;
                         }
-                        t->color = color;
-                        int tex = color;
+                        m_map.m_targetMarkerTexture = t->color;
                         if (e->unk_40 & 8)
-                            tex = m_map.m_objectLandTexture;
-                        m_map.m_targetMarkerTexture = tex;
+                            m_map.m_targetMarkerTexture = m_map.m_objectLandTexture;
                         if (m_ui.m_filterEnemies)
                         {
-                            int alphaByte = (int)(t->m_alpha * 255.0);
+                            int alphaByte = (int)(t->m_alpha * 255.0f);
                             int argbColor = ((alphaByte | (alphaByte << 8)) << 8) | alphaByte;
                             for (int k = 0; k < 5; ++k)
                                 quad[k].color = (dword)argbColor;
@@ -890,13 +883,13 @@ int NAVIGATOR::DrawMap()
                 }
             }
             ++idx;
-            ++t;
         } while (idx < m_map.m_targetCount);
     }
 
     if (m_map.m_coordinator)
     {
-        double coordinatorHeading = m_map.m_coordinator->GetFloat(1);
+        float coordinatorHeading = m_map.m_coordinator->GetFloat(1);
+        double windDeltaAngle = refAngle - coordinatorHeading + 3.141592653589793;
         float cornerSignX[4];
         cornerSignX[0] = -1.0f;
         cornerSignX[1] = 1.0f;
@@ -907,17 +900,16 @@ int NAVIGATOR::DrawMap()
         cornerSignY[1] = -1.0f;
         cornerSignY[2] = 1.0f;
         cornerSignY[3] = 1.0f;
-        double windDeltaAngle = refAngle - coordinatorHeading + 3.141592653589793;
-        double cosWind = cos(windDeltaAngle);
-        double sinWind = sin(windDeltaAngle);
+        float cosWind = (float)cos(windDeltaAngle);
+        float sinWind = (float)sin(windDeltaAngle);
         for (int k = 0; k < 4; ++k)
         {
-            double cornerX = cornerSignX[k] * 0.0635;
-            double cornerY = cornerSignY[k] * 0.0635;
-            double rotatedY = cornerY * cosWind - cornerX * sinWind;
+            float cornerX = cornerSignX[k] * 0.0635;
+            float cornerY = cornerSignY[k] * 0.0635;
+            float rotatedY = cornerY * cosWind - cornerX * sinWind;
             m_map.m_compassVerts[k].x =
-                (float)((cornerY * sinWind + cornerX * cosWind) * 800.0 + (double)m_map.m_compassCenterX);
-            m_map.m_compassVerts[k].y = (float)(rotatedY * 800.0 + (double)m_map.m_compassCenterY);
+                (float)((cornerY * sinWind + cornerX * cosWind) * 800.0f + m_map.m_compassCenterX);
+            m_map.m_compassVerts[k].y = (float)(rotatedY * 800.0f + m_map.m_compassCenterY);
         }
         memcpy(&m_map.m_compassVerts[4], &m_map.m_compassVerts[0], sizeof(D3D_TLVERTEX));
         m_renderService->DrawProjectedTriangles((dword)&m_map.m_compassVerts[0], (dword)(dword)m_map.m_windTexture);
