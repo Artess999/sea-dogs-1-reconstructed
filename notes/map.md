@@ -1506,3 +1506,41 @@ at 99.51% (204/205 instructions, one independent `jle`/`mov` scheduler
 tie-break) as a documented residue. Measured after a full rebuild: `.text
 0x191fa bytes on both sides`; reccmp `--nolib` Accuracy 86.27%, Progress
 84.54%, Implemented 97.99% (195/199); `datacmp` 703 variables, 0 issues.
+
+## CMainMap::WaitForTime functional identity (2026-12-25)
+
+REA IDA `0x10004630` (635 bytes plus the SEH handlers) and the reconstructed
+source are functionally identical: reject when `g_player` is null or an
+open message has type != 7; compute `deltaRate`, advance `m_timeFactor`, clamp
+it to 300 when above `g_designHalfHeight`, update `g_timeRate`;
+`SetMessages(1, 7, m_messages[7].text)` when the message is closed and
+`m_currentAnchor >= 0`; clear the anchor on island `-2` (date part 18) or `-1`
+(date part 6), and when a positive island's `m_anchorExpireDay` matches date
+part 3 (calling `SetMessages(0, 0, 0)`, setting `m_currentAnchor = -1` and
+`DrawAnchors`); finally wrap the ship coordinates and call
+`MapSailAndEvent(DeltaTime, x, y)`. Both catch blocks log
+`g_logWaitForTime` and rethrow. The reference C1XX reads
+`m_anchors[m_currentAnchor].island` directly (no ternary): for
+`m_currentAnchor == -1` the indexed address lands on `m_spriteCount`, which
+immediately precedes `m_anchors` at the same `MAP_ANCHOR::island` offset
+(`0x31F3C`). Matching source-shape fixes: write the time advance directly to
+`m_timeFactor` with the comparison as `m_timeFactor > g_designHalfHeight`
+(removing the stack copy), use the nested `island != -2` / inner `island == -1`
+condition with the `-2` date check in `else` (restores the reference branch
+layout), scale `rate` as `g_anchorTimeRate * (deltaRate * m_timeFactor)`
+(restores the reference x87 operand order), and name the coordinate locals so
+the C1XX name-hash buckets reproduce the reference frame slots
+(`shipWorldY` / `deltaRate` / `ix` / `x` / `cellY` at
+`-0x14/-0x18/-0x1C/-0x20/-0x24`; `x` and `cellY` replace `x`/`iy`). The row
+now reaches 100.00% effective (raw numeric matching 97.52%): only the two
+commutative x87 operand-order pairs at `0x100047B5` and `0x100047CB` remain
+(`fld m_shipX; fmul g_cellGridScale` in the reference versus the C2
+symbol-id-hash tie-break `fld g_cellGridScale; fmul m_shipX` in our build),
+the same compiler residue documented for `CMainMap::Init` above; all calls,
+branches, frame slots and remaining instructions match exactly. Naming recheck:
+the canonical decorated symbol `?WaitForTime@CMainMap@@QAEXK@Z` matches
+`void __thiscall CMainMap::WaitForTime(DWORD)` and the reference trace string
+`g_logWaitForTime` reads `"void CMainMap::WaitForTime(DWORD DeltaTime)"`;
+semantic local names are kept. Measured after a full rebuild: `.text 0x1919a
+bytes on both sides`; reccmp `--nolib` Accuracy **88.16%**, Progress **86.39%**;
+`datacmp` 731 variables, 0 issues; `verexp` empty; annotations lint clean.

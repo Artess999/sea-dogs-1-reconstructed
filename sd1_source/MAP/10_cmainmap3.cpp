@@ -218,15 +218,22 @@ void CMainMap::WaitForTime(DWORD DeltaTime)
         if (!g_player || (m_messageOpen != 0 && m_messageType != 7))
             return;
         float deltaRate = (float)DeltaTime * g_deltaTimeFactor;
-        float scaledTime = (float)DeltaTime * g_anchorTimeStep + m_timeFactor;
-        m_timeFactor = scaledTime;
-        if (g_designHalfHeight < scaledTime)
+        m_timeFactor = (float)DeltaTime * g_anchorTimeStep + m_timeFactor;
+        if (m_timeFactor > g_designHalfHeight)
             m_timeFactor = 300.0f;
-        g_timeRate = deltaRate * m_timeFactor * g_anchorTimeRate;
+        g_timeRate = g_anchorTimeRate * (deltaRate * m_timeFactor);
         if (m_messageOpen == 0 && m_currentAnchor >= 0)
             SetMessages(1, 7, m_messages[7].text);
-        int anchorVal = (m_currentAnchor >= 0) ? m_anchors[m_currentAnchor].island : m_spriteCount;
-        if (anchorVal == -2)
+        if (m_anchors[m_currentAnchor].island != -2)
+        {
+            if (m_anchors[m_currentAnchor].island == -1 && g_player->m_time.dateParts[2] == 6)
+            {
+                SetMessages(0, 0, 0);
+                m_currentAnchor = -1;
+                DrawAnchors();
+            }
+        }
+        else
         {
             if (g_player->m_time.dateParts[2] == 0x12)
             {
@@ -235,23 +242,17 @@ void CMainMap::WaitForTime(DWORD DeltaTime)
                 DrawAnchors();
             }
         }
-        else if (anchorVal == -1 && g_player->m_time.dateParts[2] == 6)
-        {
-            SetMessages(0, 0, 0);
-            m_currentAnchor = -1;
-            DrawAnchors();
-        }
-        if (anchorVal > 0 && g_player->m_time.dateParts[3] == m_anchorExpireDay)
+        if (m_anchors[m_currentAnchor].island > 0 && g_player->m_time.dateParts[3] == m_anchorExpireDay)
         {
             SetMessages(0, 0, 0);
             m_currentAnchor = -1;
             DrawAnchors();
         }
         int ix = (int)(m_shipX * g_cellGridScale);
-        int iy = (int)(m_shipY * g_cellGridScale);
+        int cellY = (int)(m_shipY * g_cellGridScale);
         float x = (m_shipX - (float)(ix * 60)) * g_cellGridScale + (float)ix;
-        float y = (m_shipY - (float)(iy * 60)) * g_cellGridScale + (float)iy;
-        MapSailAndEvent(DeltaTime, x, y);
+        float shipWorldY = (m_shipY - (float)(cellY * 60)) * g_cellGridScale + (float)cellY;
+        MapSailAndEvent(DeltaTime, x, shipWorldY);
     }
     catch (int e)
     {
