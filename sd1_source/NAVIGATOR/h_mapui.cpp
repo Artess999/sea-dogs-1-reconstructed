@@ -242,7 +242,7 @@ int NAVIGATOR::BuildMapData()
 {
     strcpy(m_world.m_mapPath, g_dglMapsDataDirPath);
     strcat(m_world.m_mapPath, m_world.m_mapName);
-    strcat(m_world.m_mapPath, g_suffixDlt);
+    strcat(m_world.m_mapPath, ".dlt");
 
     HANDLE exist =
         CreateFileA(m_world.m_mapPath, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
@@ -280,8 +280,8 @@ int NAVIGATOR::BuildMapData()
     hdr.size = 2 * sum;
 
     int texId = (int)m_api2d->LoadSprite(g_landTexturePath);
-    void *texData = m_api2d->LockSprite((dword)texId);
-    void *mem = malloc(hdr.size);
+    unsigned short *texData = (unsigned short *)m_api2d->LockSprite((dword)texId);
+    unsigned short *mem = (unsigned short *)malloc(hdr.size);
     if (!mem)
     {
         if (texData)
@@ -292,62 +292,57 @@ int NAVIGATOR::BuildMapData()
         CloseHandle(file);
         return 0;
     }
-    unsigned short *base = (unsigned short *)mem;
-    if (!texData)
+    if (texData)
     {
-        int idx = 0;
+        for (int row = 0; row < 256; ++row)
+        {
+            for (int x = 0; x < 256; ++x)
+            {
+                mem[row * 256 + x] = (unsigned short)((
+                    (m_world.m_mapGrid[255 - row][x] * (texData[row * 256 + x] & 0x1F) / 31)
+                    | (32
+                       * (((m_world.m_mapGrid[255 - row][x] * (texData[row * 256 + x] >> 11) / 31) << 6)
+                          | (m_world.m_mapGrid[255 - row][x] * ((texData[row * 256 + x] >> 5) & 0x3F) / 31)))));
+                if (!mem[row * 256 + x])
+                    mem[row * 256 + x] = 8;
+                if (row <= 3 || row >= 253 || x <= 2 || x >= 253)
+                    mem[row * 256 + x] = 8;
+            }
+        }
+    }
+    else
+    {
         for (int row = 0; row < 256; ++row)
         {
             for (int x = 0; x < 256; ++x)
             {
                 unsigned short c = m_world.m_mapGrid[255 - row][x];
                 unsigned short v = (unsigned short)(c | (32 * (c | (c << 6))));
+                mem[row * 256 + x] = v;
                 if (!v)
-                    v = 8;
+                    mem[row * 256 + x] = 8;
                 if (row == 0 || row == 255 || x == 0 || x == 255)
-                    v = 8;
-                base[idx++] = v;
-            }
-        }
-    }
-    else
-    {
-        unsigned short *tex = (unsigned short *)texData;
-        int idx = 0;
-        for (int row = 0; row < 256; ++row)
-        {
-            for (int x = 0; x < 256; ++x)
-            {
-                unsigned short pixel = tex[idx];
-                int c = m_world.m_mapGrid[255 - row][x];
-                int v = (c * (pixel & 0x1F) / 31)
-                        | (32 * (((c * (pixel >> 11) / 31) << 6) | (c * ((pixel >> 5) & 0x3F) / 31)));
-                if (!v)
-                    v = 8;
-                if (row <= 3 || row >= 253 || x <= 2 || x >= 253)
-                    v = 8;
-                base[idx++] = (unsigned short)v;
+                    mem[row * 256 + x] = 8;
             }
         }
     }
 
-    ReduceMip(base);
+    ReduceMip(mem);
 
     int w = 256;
     int h = 256;
     int srcOff = 0;
     int dstOff = 0;
-    int j = 0;
-    while (j < hdr.levels - 1)
+    for (int j = 0; j < hdr.levels - 1; ++j)
     {
         dstOff += w * h;
         w /= 2;
         h /= 2;
         if (h > 0)
         {
-            unsigned short *dest = base + dstOff;
-            unsigned short *srcTop = base + srcOff;
-            unsigned short *srcBot = base + srcOff + 2 * w;
+            unsigned short *dest = mem + dstOff;
+            unsigned short *srcTop = mem + srcOff;
+            unsigned short *srcBot = mem + srcOff + 2 * w;
             for (int row = 0; row < h; ++row)
             {
                 if (w > 0)
@@ -375,7 +370,6 @@ int NAVIGATOR::BuildMapData()
                 srcBot += 4 * w;
             }
         }
-        ++j;
         srcOff += 4 * w * h;
     }
 

@@ -3,10 +3,46 @@
 Status: **IN PROGRESS** (target closure still open). Current RTM measurement:
 
 - `Implemented: 100.00% (97/97)`
-- `Accuracy: 86.99%`, `Progress: 86.99%`
-- `.text` accepted/analysis parity: `0x125f0` bytes on both sides
-- `datacmp` 363 variables / 0 issues, `verexp` empty, 6/6 vtables 100%
+- `Accuracy: 87.31%`, `Progress: 87.31%`
+- `.text` accepted/analysis parity: `0x125c0` bytes on both sides
+- `datacmp` 362 variables / 0 issues, `verexp` empty, 6/6 vtables 100%
 - C4715 is expected for `SendTargetEvent` (reference leaves EAX unchanged on non-return paths); existing `h_mapui.cpp` C4244 warnings remain
+
+## `NAVIGATOR::BuildMapData` 43.01% -> 74.08% (functional identity pass, 2026-12-25)
+
+Checked `0x10006D80` against `ref/rea/ida/NAVIGATOR/asm/10006D80.asm`,
+`pseudocode/functions/10006D80.c` and the Ghidra dump. All logic is present and
+equivalent: header size/width/height/levels/scale, early existing-file return,
+write-handle failure return, `LoadSprite`/`LockSprite`/`malloc` handling, both
+pixel-conversion branches with the reference boundary rules and `!v -> 8`,
+`ReduceMip`, the mipmap blend loop, header/data `WriteFile`, texture unlock/
+release and `free`.
+
+Source changes recovered from the reference code shape:
+
+1. The path suffix is the literal `".dlt"` (the reference copies five constant
+   bytes from `0x10015A3C` rather than calling the runtime `strcat` path for a
+   `g_suffixDlt` global). The data marker at `0x10015A3C` is now `STRING
+   ".dlt"`, matching the established `".dlm"` treatment in `LoadMap`
+   (`0x10015A18`). `datacmp` remains 0 issues with 362 variables.
+2. The complex textured branch uses the direct inline pixel expression with
+   repeated `m_world.m_mapGrid[255 - row][x]` / `texData[row * 256 + x]`
+   accesses and indexed `mem[row * 256 + x]` branch stores. Removing the
+   intermediate named `pixel`/`c`/`v` locals reproduces the reference global
+   register allocation (`this` in EBX from the prologue, out pointer in the
+   reference role) and raises the row from 43.01% to 74.08%.
+3. The untextured branch keeps `c`/`v` and the indexed `mem` stores with the
+   `!v -> 8` early branch; the mipmap loop uses `dest`/`srcTop`/`srcBot` outer
+   pointers and `top`/`bot`/`out` inner pointers with the `a..d` 16-bit blend
+   inputs and `top += 2; bot += 2; ++out;`.
+
+Residue: the reference frame is `0x60` while ours is `0x64` (one extra
+compiler temp/spill home created by the inner mipmap pointer address folding),
+with the associated stack-slot displacements and inner-loop scheduling
+differences; all calls, branches and data operations are present. Module
+measured Accuracy **87.31%**, Progress **87.31%**, Implemented **100.00%
+(97/97)**, `.text` parity `0x125c0`, `datacmp` 362 variables / 0 issues,
+`verexp` empty, 6/6 vtables 100%.
 
 ## `NAVIGATOR::ProcessMessage(dword, dword, dword)` 45.94% -> 83.33% (code and jump table identical, 2026-12-25)
 

@@ -864,8 +864,8 @@ char g_dglMapsDirPath[18];
 char g_oceanMapNameLoad[6];
 // GLOBAL: NAVIGATOR 0x10015A28
 char g_dglMapsDataDirPath[18];
-// GLOBAL: NAVIGATOR 0x10015A3C
-char g_suffixDlt[5];
+// STRING: NAVIGATOR 0x10015A3C
+// ".dlt"
 // GLOBAL: NAVIGATOR 0x10015A44
 char g_landTexturePath[9];
 // GLOBAL: NAVIGATOR 0x10015A50
