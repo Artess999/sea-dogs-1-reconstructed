@@ -844,56 +844,33 @@ void SHIP::PointMove()
         {
             float frontCosine;
             {
-                float localSideZ = m_matrix.m02;
-                float sideDirY = m_matrix.m01;
-                float localSideX = m_matrix.m00;
-                CVECTOR *waypointIterator = &((CVECTOR *)m_waypoints)[m_waypointIndex];
-                float dx = waypointIterator->x - m_state.m_pos.x;
-                float dy = waypointIterator->y - m_state.m_pos.y;
-                float dz = waypointIterator->z - m_state.m_pos.z;
-                float dist = (float)sqrt(dx * dx + dy * dy + dz * dz);
-                CVECTOR dir(dx / dist, dy / dist, dz / dist);
-
-                float dot = dir.x * localSideX + dir.y * sideDirY + dir.z * localSideZ;
-                float heading = dot + dot;
-                m_state.m_steer = heading;
-                m_state.m_steer = heading * heading * heading;
+                CVECTOR side(m_matrix.m00, m_matrix.m01, m_matrix.m02);
+                float dot = (!(((CVECTOR *)m_waypoints)[m_waypointIndex] - m_state.m_pos)) | side;
+                m_state.m_steer = dot + dot;
+                m_state.m_steer = (dot + dot) * (dot + dot) * (dot + dot);
             }
             {
-                float forwardVecX = m_matrix.m20;
-                float forwardVecY = m_matrix.m21;
-                float forwardVecZ = m_matrix.m22;
-                CVECTOR *waypointIterator = &((CVECTOR *)m_waypoints)[m_waypointIndex];
-                float dx = waypointIterator->x - m_state.m_pos.x;
-                float dy = waypointIterator->y - m_state.m_pos.y;
-                float dz = waypointIterator->z - m_state.m_pos.z;
-                float dist = (float)sqrt(dx * dx + dy * dy + dz * dz);
-                CVECTOR dir(dx / dist, dy / dist, dz / dist);
-
-                frontCosine = dir.x * forwardVecX + dir.y * forwardVecY + dir.z * forwardVecZ;
+                CVECTOR forward(m_matrix.m20, m_matrix.m21, m_matrix.m22);
+                frontCosine = (!(((CVECTOR *)m_waypoints)[m_waypointIndex] - m_state.m_pos)) | forward;
             }
 
             if (frontCosine < 0.5f)
             {
-                if (m_state.m_steer < 0.0)
+                if (m_state.m_steer < 0.0f)
                     m_state.m_steer = -9.0f;
                 else
                     m_state.m_steer = 9.0f;
             }
 
-            if (m_wakeRightScore + m_wakeLeftScore != 0.0)
+            if (m_wakeRightScore + m_wakeLeftScore != 0.0f)
             {
-                CVECTOR *waypointIterator = &((CVECTOR *)m_waypoints)[m_waypointIndex];
-                float dx = waypointIterator->x - m_state.m_pos.x;
-                float dy = waypointIterator->y - m_state.m_pos.y;
-                float dz = waypointIterator->z - m_state.m_pos.z;
-                float dist = (float)sqrt(dx * dx + dy * dy + dz * dz);
+                float dist = (float)sqrt(~(((CVECTOR *)m_waypoints)[m_waypointIndex] - m_state.m_pos));
 
                 if (dist > 1.0f && frontCosine < -0.3f
                     && (m_wakeLeftScore / m_wakeRightScore > 4.0f || m_wakeRightScore / m_wakeLeftScore > 4.0f)
-                    && (m_wakeLeftScore - m_wakeRightScore) * m_state.m_steer < 0.0)
+                    && (m_wakeLeftScore - m_wakeRightScore) * m_state.m_steer < 0.0f)
                 {
-                    if (m_wakeLeftScore == 0.0)
+                    if (m_wakeLeftScore == 0.0f)
                         m_waypointTurnDir = -1.0f;
                     else
                         m_waypointTurnDir = 1.0f;
@@ -901,45 +878,22 @@ void SHIP::PointMove()
             }
 
             {
-                CVECTOR *waypointIterator = &((CVECTOR *)m_waypoints)[m_waypointIndex];
-                float dx = waypointIterator->x - m_state.m_pos.x;
-                float dy = waypointIterator->y - m_state.m_pos.y;
-                float dz = waypointIterator->z - m_state.m_pos.z;
-                float dist = (float)sqrt(dx * dx + dy * dy + dz * dz);
-                int nextIndex = (int)m_waypointIndex + 1;
+                CVECTOR &cur = ((CVECTOR *)m_waypoints)[m_waypointIndex];
+                float dist = (float)sqrt(~(cur - m_state.m_pos));
 
-                if (nextIndex < (int)m_waypointCount && dist < 1.7f && dist > 0.33f)
+                if ((int)m_waypointIndex + 1 < (int)m_waypointCount && dist < 1.7f && dist > 0.33f)
                 {
-                    CVECTOR *selectedPoint = &((CVECTOR *)m_waypoints)[m_waypointIndex];
-                    float cdx = selectedPoint->x - m_state.m_pos.x;
-                    float cdy = selectedPoint->y - m_state.m_pos.y;
-                    float cdz = selectedPoint->z - m_state.m_pos.z;
-                    float cdist = (float)sqrt(cdx * cdx + cdy * cdy + cdz * cdz);
-                    CVECTOR curDir(cdx / cdist, cdy / cdist, cdz / cdist);
-
-                    CVECTOR *points = (CVECTOR *)m_waypoints;
-                    CVECTOR *segNext = &points[m_waypointIndex + 1];
-                    CVECTOR *segCur = &points[m_waypointIndex];
-                    float ndx = segNext->x - segCur->x;
-                    float ndy = segNext->y - segCur->y;
-                    float ndz = segNext->z - segCur->z;
-                    float ndist = (float)sqrt(ndx * ndx + ndy * ndy + ndz * ndz);
-                    CVECTOR nextDir(ndx / ndist, ndy / ndist, ndz / ndist);
-
+                    CVECTOR curDir = !(cur - m_state.m_pos);
+                    CVECTOR nextDir =
+                        !(((CVECTOR *)m_waypoints)[m_waypointIndex + 1] - ((CVECTOR *)m_waypoints)[m_waypointIndex]);
                     float cosAngle = curDir.x * nextDir.x + curDir.y * nextDir.y + curDir.z * nextDir.z;
                     float angle = (float)acos(cosAngle);
 
-                    float forwardVecX = m_matrix.m20;
-                    float forwardVecY = m_matrix.m21;
-                    float forwardVecZ = m_matrix.m22;
-
-                    CVECTOR *targetPoint = &((CVECTOR *)m_waypoints)[m_waypointIndex];
-                    float ddx = targetPoint->x - m_state.m_pos.x;
-                    float ddy = targetPoint->y - m_state.m_pos.y;
-                    float ddz = targetPoint->z - m_state.m_pos.z;
-                    float ddist = (float)sqrt(ddx * ddx + ddy * ddy + ddz * ddz);
-                    CVECTOR dir(ddx / ddist, ddy / ddist, ddz / ddist);
-                    float dotDir = dir.x * forwardVecX + dir.y * forwardVecY + dir.z * forwardVecZ;
+                    float forwardX = m_matrix.m20;
+                    float forwardY = m_matrix.m21;
+                    float forwardZ = m_matrix.m22;
+                    CVECTOR forward(forwardX, forwardY, forwardZ);
+                    float dotDir = (!(((CVECTOR *)m_waypoints)[m_waypointIndex] - m_state.m_pos)) | forward;
 
                     m_state.m_sailState = (((0.2f / m_state.m_speed.z) * 0.636942625f) / angle) * dotDir + 0.1f;
                 }
@@ -950,87 +904,65 @@ void SHIP::PointMove()
             m_state.m_steer = m_waypointTurnDir;
             m_state.m_sailState = 0.1f;
 
-            float forwardVecZ = m_matrix.m22;
-            float forwardVecY = m_matrix.m21;
-            float forwardVecX = m_matrix.m20;
-            CVECTOR *waypointIterator = &((CVECTOR *)m_waypoints)[m_waypointIndex];
-            float dx = waypointIterator->x - m_state.m_pos.x;
-            float dy = waypointIterator->y - m_state.m_pos.y;
-            float dz = waypointIterator->z - m_state.m_pos.z;
-            float dist = (float)sqrt(dx * dx + dy * dy + dz * dz);
-            float nx = dx / dist;
-            float ny = dy / dist;
-            float nz = dz / dist;
-            float dot = nx * forwardVecX + ny * forwardVecY + nz * forwardVecZ;
+            CVECTOR forward(m_matrix.m20, m_matrix.m21, m_matrix.m22);
+            CVECTOR *waypoint = &((CVECTOR *)m_waypoints)[m_waypointIndex];
+            CVECTOR delta =
+                CVECTOR(waypoint->x - m_state.m_pos.x, waypoint->y - m_state.m_pos.y, waypoint->z - m_state.m_pos.z);
+            float dist = (float)sqrt(~delta);
+            float dot = (delta / dist) | forward;
 
             if (dot > 0.5f)
                 m_waypointTurnDir = 0.0f;
         }
 
         {
-            CVECTOR *waypointIterator = &((CVECTOR *)m_waypoints)[m_waypointIndex];
-            float dx = waypointIterator->x - m_state.m_pos.x;
-            float dy = waypointIterator->y - m_state.m_pos.y;
-            float dz = waypointIterator->z - m_state.m_pos.z;
-            float dist = (float)sqrt(dx * dx + dy * dy + dz * dz);
-            float nx = dx / dist;
-            float ny = dy / dist;
-            float nz = dz / dist;
-            int nextIndex = (int)m_waypointIndex + 1;
+            CVECTOR *cur = &((CVECTOR *)m_waypoints)[m_waypointIndex];
+            CVECTOR delta = CVECTOR(cur->x - m_state.m_pos.x, cur->y - m_state.m_pos.y, cur->z - m_state.m_pos.z);
+            float dist = (float)sqrt(~delta);
+            CVECTOR curDir = CVECTOR(delta / dist);
 
-            if (nextIndex < (int)m_waypointCount)
+            if ((int)m_waypointIndex + 1 < (int)m_waypointCount)
             {
-                CVECTOR *upcomingWaypoint = &((CVECTOR *)m_waypoints)[nextIndex];
-                float ndx = upcomingWaypoint->x - m_state.m_pos.x;
-                float ndy = upcomingWaypoint->y - m_state.m_pos.y;
-                float ndz = upcomingWaypoint->z - m_state.m_pos.z;
-                float ndist = (float)sqrt(ndx * ndx + ndy * ndy + ndz * ndz);
-                float nnx = ndx / ndist;
-                float nny = ndy / ndist;
-                float nnz = ndz / ndist;
-                float dot = nnx * nx + nny * ny + nnz * nz;
+                CVECTOR *next = &((CVECTOR *)m_waypoints)[(int)m_waypointIndex + 1];
+                CVECTOR nextDelta =
+                    CVECTOR(next->x - m_state.m_pos.x, next->y - m_state.m_pos.y, next->z - m_state.m_pos.z);
+                float nextDist = (float)sqrt(~nextDelta);
+                CVECTOR nextDir = CVECTOR(nextDelta / nextDist);
 
-                if (dot < 0.5f)
-                    m_waypointIndex = nextIndex;
+                if (nextDir.x * curDir.x + nextDir.y * curDir.y + nextDir.z * curDir.z < 0.5f)
+                    m_waypointIndex = (int)m_waypointIndex + 1;
             }
             else
             {
-                float fdx = waypointIterator->x - m_state.m_pos.x;
-                float fdy = waypointIterator->y - m_state.m_pos.y;
-                float fdz = waypointIterator->z - m_state.m_pos.z;
-                float fdist = (float)sqrt(fdx * fdx + fdy * fdy + fdz * fdz);
-
-                if (fdist < 1.7f)
-                    m_waypointIndex = nextIndex;
+                if ((float)sqrt(~(*cur - m_state.m_pos)) < 1.7f)
+                    m_waypointIndex = (int)m_waypointIndex + 1;
             }
         }
 
-        dword flags = m_state.m_flags;
-        if ((flags & 2) != 0 && m_waypointElapsed > 15.0f)
+        if ((m_state.m_flags & 2) != 0 && m_waypointElapsed > 15.0f)
         {
             if (m_waypoints)
             {
-                operator delete(m_waypoints);
+                delete[] (CVECTOR *)m_waypoints;
                 m_waypoints = 0;
             }
             m_waypointCount = 0;
         }
         else if ((int)m_waypointIndex >= (int)m_waypointCount
-                 || (((flags & 0x2C) != 0) && (m_waypointElapsed > 15.0f || m_avoidingEnemy == 0))
-                 || ((flags & 0x2E) == 0))
+                 || (((m_state.m_flags & 0x2C) != 0) && (m_waypointElapsed > 15.0f || m_avoidingEnemy == 0))
+                 || ((m_state.m_flags & 0x2E) == 0))
         {
             if (m_waypoints)
             {
-                operator delete(m_waypoints);
+                delete[] (CVECTOR *)m_waypoints;
                 m_waypoints = 0;
             }
             m_waypointCount = 0;
 
-            flags = m_state.m_flags;
-            if ((flags & 0x0A) != 0)
+            if ((m_state.m_flags & 0x0A) != 0)
             {
-                m_state.m_flags = flags & ~2u;
-                if ((flags & 8) == 0)
+                m_state.m_flags = m_state.m_flags & ~2u;
+                if ((m_state.m_flags & 8) == 0)
                     m_state.m_sailState = 0.0f;
             }
         }
@@ -1044,21 +976,28 @@ void SHIP::PointMove()
         m_state.m_sailState = m_state.m_sailState * factor;
 
         if (m_state.m_steer < 0.0)
+        {
             factor = 1.0f - (m_wakeLeftScore - 0.2f) * m_state.m_speed.z * 1.6666666f;
+            if (factor < 0.0)
+                factor = 0.0f;
+            if (factor > 1.0)
+                factor = 1.0f;
+        }
         else
+        {
             factor = 1.0f - (m_wakeRightScore - 0.2f) * m_state.m_speed.z * 1.6666666f;
-        if (factor < 0.0)
-            factor = 0.0f;
-        if (factor > 1.0)
-            factor = 1.0f;
+            if (factor < 0.0)
+                factor = 0.0f;
+            if (factor > 1.0)
+                factor = 1.0f;
+        }
         m_state.m_steer = m_state.m_steer * factor;
 
         if (m_forwardRayScore < 1.0f)
         {
-            float sampleTotal = m_wakeRightScore + m_wakeLeftScore;
-            float squaredSum = sampleTotal * sampleTotal;
-            float ratio = ((m_wakeLeftScore - m_wakeRightScore) * 0.5f) / m_forwardRayScore;
-            extraTurn = ratio * (squaredSum * squaredSum);
+            extraTurn = (((m_wakeLeftScore - m_wakeRightScore) * 0.5f) / m_forwardRayScore)
+                        * (((m_wakeRightScore + m_wakeLeftScore) * (m_wakeRightScore + m_wakeLeftScore))
+                           * ((m_wakeRightScore + m_wakeLeftScore) * (m_wakeRightScore + m_wakeLeftScore)));
         }
         m_state.m_steer = m_state.m_steer + extraTurn;
     }

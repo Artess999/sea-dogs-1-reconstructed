@@ -164,8 +164,13 @@ Reverse-engineered layout:
   all formulas, fields, calls, branches and float/double constants
   restored/verified against asm (including the 11x11 wave grid and
   WakeXZ/force integration).
-- **SHIP::PointMove (0x1000B990)**: full repeated vector/dot/acos/cleanup/
-  sail/heading branches and SEH handlers restored.
+- **SHIP::PointMove (0x1000B990)**: full repeated CVECTOR-normalized
+  vector/dot/acos/cleanup/sail/heading branches and SEH handlers restored.
+  The reference source shapes are recovered: `!`/`|` CVECTOR operators and
+  `CVECTOR(...)` temporaries for the side/forward/delta/normalization blocks,
+  `delete[] (CVECTOR *)m_waypoints` in both cleanup arms, separate steering
+  clamps in each steer-sign branch, and the inline fourth-power extra-turn
+  expression.
 - **c_ship routines**: Init (fixed speed/angSpeed zeroing and IDF dtor
   lifecycle), ProcessMessage(dword,dword,dword) (control/sail/break/entry event loops), HitEffect (mesh
   search/triangle nearest/event), Sink (goods keep/spawn/events), CriticalHit
@@ -239,7 +244,7 @@ as an excuse to omit logic.
 | 0x10004810 | SHIP::AdvancedExecute | 97.34% | all player/item/IDF/Move/storm logic + SEH present; named/temp stack slots match the reference (79 slots, 151 refs, frame 0x22404) and the item CVECTOR length order matches via the guarded `(x*x + y*y) + z*z` form; remaining 15 instructions are a C2 register-allocation tie under `/Ow` in the pickup success path (vtable/position pointer and `sprintf` argument registers use eax/edx swapped), not missing logic |
 | 0x100051a0 | SHIP::Move | 26.73% | full normal path + sinking branch + nested SEH present; inlined geometry/raycast locals and stack/register scheduling differ |
 | 0x10009400 | SHIP::ProcessMessage | 55.73% | rewritten to the reference `MESSAGE_HEAD head` + sequential `SHIP_MESSAGE_CURSOR` payload reads, `switch ((int)head.type)` signed dispatch tree, reference `0x44a4c` frame (ref `0x44a3c`, diff `0x10`) with hash-ordered top locals, inline `CVECTOR(float,float,float)` in this TU (`z_process.cpp`), CVECTOR arithmetic in the 0x19/7D0 paths, `memset` dest clear and CVECTOR `m_min`/`m_max` copies; fixed missing sub-cases 1/2 (enemy assignment + 0x7D7 event) and 9 (`m_entityId = sender`). Remaining diff is inner-scope/C2 temp slot layout, return-block placement and jump offsets |
-| 0x1000b990 | SHIP::PointMove | 32.60% | full repeated vector/dot/heading/cleanup branches + SEH present; local arithmetic/scheduling differs |
+| 0x1000b990 | SHIP::PointMove | 48.29% | all reference blocks, calls, CVECTOR temporaries, cleanup `delete[]` shapes, steering clamps and tail arithmetic are present and compile to the same instruction/copy-group structure (976 main-body instructions plus matched SEH handlers vs 1000 reference; frame 0x3ec vs 0x400). Remaining residue is VC6 `/Od` local name-hash/stack-slot layout (named locals and anonymous `$T` slots differ in offset/order), register/pointer-temp allocation ties (eax/edx/ecx choices and extra/missing dead pointer stores in the final-block normalization setup), and branch-offset effects; no missing logic, calls, fields or handlers. |
 | 0x1000cb70 | SHIP::HitEffect | 88.55% | full mesh search/triangle nearest/event payload present; `flag` is a `char` parameter (`?HitEffect@SHIP@@QAEXMMMD@Z`, byte test) and the reference keeps `this` in EBP, matching the target frame/register/prologue and the transform/delta/squares order; remaining diffs are x/y argument-slot reuse swapped for `groupIndex`/`triangleIndex` and `wx`/`wy`, the first-loop Y/Z `fadd` order, and the final-block `cosAngle` float-temp spill / `m_api` load placement |
 | 0x1000cfc0 | SHIP::Sink | 98.42% | implemented as `void` (`?Sink@SHIP@@UAEXPAVPLAYER@@@Z`, matching the reference's no-return-reload tail); the `spawnIndex` increment sits after `localOffsetZ` to reproduce the reference frame slots; remaining diff is C2 scheduling/SIB operand shape |
 | 0x1000d7e0 | SHIP::UpdateSails | 99.61% | full flag/sail texture/entry events, branch, guard and texture codegen match; return path adds one `mov eax,[esi+0x4ad8]` reload after the loop (reference reuses EAX from the loop counter) |
