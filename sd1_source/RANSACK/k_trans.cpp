@@ -326,50 +326,56 @@ int RansackTransfer::UpdateRow(int itemIndex, int)
 }
 
 // 0x100097D0
+#pragma warning(push)
+#pragma warning(disable : 4716)
 int RansackTransfer::RenderList()
 {
     RansackBlitScaled((int)m_screenSurface, (int)m_backgroundSurface, &m_editShipTovars->m_rect, 0, 0, 0);
     RansackBlitScaled((int)m_screenSurface, (int)m_backgroundSurface, &m_editShopTovars->m_rect, 0, 0, 0);
     RECT titleRect;
     g_api2d->GetSpriteRect((dword)m_titleSurface, &titleRect);
-    RansackTextPanel *panel = m_editShipTovars;
-    int fontSize = panel->m_fontSize;
-    char *fontName = panel->m_fontName;
-    int outWidth = 0;
-    int outHeight = 0;
+    char *fontName = m_editShipTovars->m_fontName;
+    int fontSize = m_editShipTovars->m_fontSize;
+    int outWidth;
+    int outHeight;
     RansackMeasureText(g_ransackFont, fontName, fontSize, 1, g_strWICKED_2, &outWidth, &outHeight);
-    UI_TEXT_PANEL_STATE *panelState = reinterpret_cast<UI_TEXT_PANEL_STATE *>(panel);
     int row = m_scrollBox->m_scrollPos;
-    while (row < m_scrollBox->m_scrollPos + panel->m_visibleLines)
+    while (row < m_scrollBox->m_scrollPos + m_editShipTovars->m_visibleLines)
     {
         if (row < m_itemCount)
         {
-            int rowY = panel->m_rect.top + (row - m_scrollBox->m_scrollPos) * outHeight;
+            int rowY = m_editShipTovars->m_rect.top + (row - m_scrollBox->m_scrollPos) * outHeight;
+            titleRect.top = row * outHeight;
+            titleRect.bottom = (row + 1) * outHeight;
             if (row == m_selectedIndex)
             {
                 RECT highlight;
                 highlight.left = m_editShipTovars->m_rect.left;
-                highlight.top = (LONG)rowY;
                 highlight.right = m_editShipTovars->m_rect.right;
-                highlight.bottom = (LONG)(rowY + outHeight);
+                highlight.bottom = rowY + outHeight;
+                highlight.top = rowY;
                 RansackBlitRect((int)m_screenSurface, (int)g_shadowImage, &highlight, 0);
                 highlight.left = m_editShopTovars->m_rect.left;
-                highlight.top = (LONG)rowY;
                 highlight.right = m_editShopTovars->m_rect.right;
-                highlight.bottom = (LONG)(rowY + outHeight);
+                highlight.bottom = rowY + outHeight;
+                highlight.top = rowY;
                 RansackBlitRect((int)m_screenSurface, (int)g_shadowImage, &highlight, 0);
             }
-            UI_TEXT_PANEL_STATE *shipPanel = reinterpret_cast<UI_TEXT_PANEL_STATE *>(m_editShipTovars);
-            COLORREF color = TransferShipOverlay(g_ownShip)->m_goods[row] ? shipPanel->color : shipPanel->shadowColor;
+            COLORREF color = TransferShipOverlay(g_ownShip)->m_goods[row]
+                                 ? m_editShipTovars->m_color
+                                 : reinterpret_cast<UI_TEXT_PANEL_STATE *>(m_editShipTovars)->shadowColor;
             RansackDrawText(g_ransackFont, fontName, fontSize, (int)m_screenSurface, m_xShipTovarName, rowY, 0, 1,
                             color, m_items[row].m_name);
-            color = TransferShipOverlay(g_targetShip)->m_goods[row] ? shipPanel->color : shipPanel->shadowColor;
+            color = TransferShipOverlay(g_targetShip)->m_goods[row]
+                        ? m_editShipTovars->m_color
+                        : reinterpret_cast<UI_TEXT_PANEL_STATE *>(m_editShipTovars)->shadowColor;
             RansackDrawText(g_ransackFont, fontName, fontSize, (int)m_screenSurface, m_xShipTovarName1, rowY, 2, 1,
                             color, m_items[row].m_name);
             RansackDrawText(g_ransackFont, fontName, fontSize + 2, (int)m_screenSurface, m_xShipOnBoard, rowY, 2, 1,
-                            panelState->color, g_strFormatInt_77, TransferShipOverlay(g_ownShip)->m_goods[row]);
+                            m_editShipTovars->m_color, g_strFormatInt_77, TransferShipOverlay(g_ownShip)->m_goods[row]);
             RansackDrawText(g_ransackFont, fontName, fontSize + 2, (int)m_screenSurface, m_xShopStore, rowY, 2, 1,
-                            panelState->color, g_strFormatInt_78, TransferShipOverlay(g_targetShip)->m_goods[row]);
+                            m_editShipTovars->m_color, g_strFormatInt_78,
+                            TransferShipOverlay(g_targetShip)->m_goods[row]);
         }
         ++row;
     }
@@ -378,8 +384,9 @@ int RansackTransfer::RenderList()
     m_slots[1].widget->Update();
     m_slots[2].widget->Update();
     m_redraw = 1;
-    return 0;
 }
+
+#pragma warning(pop)
 
 // 0x10009B00 (slot 5)
 int RansackTransfer::MouseMove(int delta)

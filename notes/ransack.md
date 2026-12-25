@@ -2370,3 +2370,49 @@ sides`; reccmp reports `Ransack2D::AttachEditBoxButtons (0x1000c9b0) is
 Implemented **196 / 196**, perfect function rows **172 / 196**, datacmp 711
 variables / 0 issues, vtables 10/10 100%, `verexp` empty;
 `method_queue.py refresh` drops the row from the queue.
+
+## RansackTransfer::RenderList functional identity and matching closure (2026-12-25)
+
+REA IDA at `0x100097D0` (805 bytes, 247 instructions) and the reconstructed
+source are now instruction-for-instruction identical: blit the ship and shop
+item panels from the background with `RansackBlitScaled`, read the title
+surface bounds, measure `"WICKED"` for the row height, iterate rows from
+`m_scrollBox->m_scrollPos` through `+ m_editShipTovars->m_visibleLines`, clamp
+to `m_itemCount`, compute `rowY` from the panel top and scroll offset, refresh
+the selected-row highlight on both panels with `RansackBlitRect`, choose the
+ship/shop item text colours from the own/target cargo flags and draw the name,
+count and store texts through four `RansackDrawText` calls, blit the selected
+item image after the loop, update `m_slots[1]` and `m_slots[2]`, and set
+`m_redraw = 1`. The row is now **100.00%** (was 52.76%).
+
+Source-shape details required for the reference codegen:
+
+- Use `m_editShipTovars` directly for the panel fields, and leave
+  `outWidth`/`outHeight` uninitialized before `RansackMeasureText`.
+- Keep the loop's `titleRect.top`/`bottom` assignments (`row * outHeight`,
+  `(row + 1) * outHeight`) after the `rowY` computation; they reproduce the
+  reference loop induction and the address-taken `titleRect` stores without
+  disturbing the `rowY` schedule.
+- Assign `fontName` before `fontSize` so VC6 colors `EBP = fontSize`,
+  spills `fontName`, and uses `EBX = row` and the shrink-wrapped loop `EDI`.
+- Order the highlight rectangle stores `left`, `right`, `bottom`, `top` in
+  both panels to match the reference store schedule.
+- Match the reference epilogue by having no explicit `return` (the reference
+  leaves the `Update()` result in EAX and stores `m_redraw` after the second
+  call); the canonical symbol returns `int`, so wrap the body in
+  `#pragma warning(push/disable 4716/pop)` to suppress VC6's missing-return
+  diagnostic without changing codegen.
+
+Naming recheck: the canonical decorated symbol
+`?RenderList@RansackTransfer@@QAEHXZ` confirms
+`int __thiscall RansackTransfer::RenderList()`. No reference RANSACK DLL ASCII
+or UTF-16 string contains `RenderList`, `RansackTransfer`, or the local names,
+so the semantic names are retained.
+
+Measured with `SD1_TC=rtm`: `build.ps1 -Target RANSACK` and
+`build_debug_vc6.py --target RANSACK --skip-build` report `.text 0x1563a bytes
+on both sides`; reccmp reports `RansackTransfer::RenderList (0x100097d0) is
+100.00% similar to the original`, Accuracy **96.44%**, Progress **96.44%**,
+Implemented **196 / 196**, perfect function rows **173 / 196**, datacmp 711
+variables / 0 issues, vtables 10/10 100%, `verexp` empty, annotation lint
+clean; `method_queue.py refresh` drops the row from the queue.
