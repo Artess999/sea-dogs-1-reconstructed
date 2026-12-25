@@ -7,7 +7,7 @@
   earlier passes.
 - Catalogue: `reccmp/annotations/DIALOG_TERMINAL.cpp` (50 module functions, 4 vtables,
   CRT LIBRARY markers, 83 GLOBAL + 1 STRING data markers).
-- reccmp (nolib): **Accuracy 97.85% / Progress 97.85%**, Implemented **100.00% (50/50)**.
+- reccmp (nolib): **Accuracy 98.98% / Progress 98.98%**, Implemented **100.00% (50/50)**.
 - 41 of 50 functions are at 100.00%; all 4 vtables are 100.00%.
 - `build_debug_vc6.py --target DIALOG_TERMINAL`: `.text 0xa492 bytes accepted/analysis` (ref `0xa45c`).
 - datacmp: **83 variables MATCH, 0 issues**.
@@ -363,7 +363,7 @@ Tried and reverted (did not improve instruction match):
 | 0x10002c50 | DIALOG_TERMINAL::UpdateSlide | 98.20% | two-instruction C2 scheduler swap in tail: reference interleaves `movsb`/`surfaceDesc[0]=1` between `fsubr`/`fadd m_slide`/`fadd 1.0`; ours groups the two `fadd`s before `movsb` |
 | 0x10003d00 | DT_TEXT::SelectRecord | 99.04% | one C2 addressing tie-break: reference `mov al,[eax+esi+1]`, ours `mov al,[esi+eax+1]` (SIB base/index order only; all control flow, registers and epilogues match) |
 | 0x10003e50 | DT_TEXT::IsLinkOne | 55.26% | register choice (no EBX) and epilogue order |
-| 0x10003f70 | DT_TEXT::FindTag | 43.35% | register spill choice (`found` ECX vs stack); separator loop layout |
+| 0x10003f70 | DT_TEXT::FindTag | 95.19% (effective 100%, 104/104) | five commutative SIB addressing operands only: reference `[eax+edx]`, ours `[edx+eax]`; all instructions, registers, branches, stack slots, calls and constants match |
 | 0x100040b0 | DT_TEXT::GetLink | 97.20% | `[edx+esi]` vs `[esi+edx]` operand order on tag/loop char |
 | 0x100042f0 | DT_PATH::DT_PATH | 100.00% | exact with literal backslash `strcat` |
 | 0x100043d0 | DT_PATH::ResolveIni | 91.76% | C2 register tie: import-target hoist into EBX (vs direct call + EBX strcat length), `len` guard copy EAX vs EDX, and prologue source-load scheduling |

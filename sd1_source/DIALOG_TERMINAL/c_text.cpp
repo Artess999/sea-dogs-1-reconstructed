@@ -182,7 +182,6 @@ fail:
 
 int DT_TEXT::FindTag(int start, char tag, char **out)
 {
-    int tagFound = 0;
     if (start < 0)
         return -1;
     int dataSize = (int)m_fileSize;
@@ -195,9 +194,15 @@ int DT_TEXT::FindTag(int start, char tag, char **out)
     if (tag == '*')
         isWildcard = 1;
     int tagStart = -1;
+    int tagFound = 0;
     int scanPos = start;
-    while (!tagFound || rawData[scanPos] != '>')
+    while (scanPos < dataSize)
     {
+        if (tagFound && rawData[scanPos] == '>')
+        {
+            m_textData[scanPos] = 0;
+            return tagStart;
+        }
         if (rawData[scanPos] == '<')
         {
             if (scanPos >= dataSize - 1)
@@ -207,19 +212,32 @@ int DT_TEXT::FindTag(int start, char tag, char **out)
                 tagFound = 1;
                 tagStart = scanPos;
                 char *tokenStart = rawData + scanPos + 2;
-                int tokenLength = 0;
-                while (1)
+                int tokenLength;
+                if (!tokenStart)
+                    tokenLength = 0;
+                else
                 {
-                    char ch = tokenStart[tokenLength];
-                    int sepIndex = 0;
-                    for (sepIndex = 0; sepIndex < 4; ++sepIndex)
+                    int len = 0;
+                    int done = 0;
+                    while (!done)
                     {
-                        if (ch == g_tagSeparators[sepIndex])
-                            break;
+                        char ch = tokenStart[len];
+                        int sepIndex = 0;
+                        while (1)
+                        {
+                            if (ch == g_tagSeparators[sepIndex])
+                                break;
+                            ++sepIndex;
+                            if (sepIndex >= 4)
+                            {
+                                done = 1;
+                                break;
+                            }
+                        }
+                        if (!done)
+                            ++len;
                     }
-                    if (sepIndex == 4)
-                        break;
-                    ++tokenLength;
+                    tokenLength = len;
                 }
                 scanPos += tokenLength + 2;
                 *out = m_textData + scanPos;
@@ -229,29 +247,40 @@ int DT_TEXT::FindTag(int start, char tag, char **out)
                 tagFound = 1;
                 tagStart = scanPos;
                 char *tokenStart = rawData + scanPos + 2;
-                int tokenLength = 0;
-                while (1)
+                int tokenLength;
+                if (!tokenStart)
+                    tokenLength = 0;
+                else
                 {
-                    char ch = tokenStart[tokenLength];
-                    int sepIndex = 0;
-                    for (sepIndex = 0; sepIndex < 4; ++sepIndex)
+                    int len = 0;
+                    int done = 0;
+                    while (!done)
                     {
-                        if (ch == g_tagSeparators[sepIndex])
-                            break;
+                        char ch = tokenStart[len];
+                        int sepIndex = 0;
+                        while (1)
+                        {
+                            if (ch == g_tagSeparators[sepIndex])
+                                break;
+                            ++sepIndex;
+                            if (sepIndex >= 4)
+                            {
+                                done = 1;
+                                break;
+                            }
+                        }
+                        if (!done)
+                            ++len;
                     }
-                    if (sepIndex == 4)
-                        break;
-                    ++tokenLength;
+                    tokenLength = len;
                 }
                 scanPos += tokenLength + 2;
                 *out = m_textData + scanPos;
             }
         }
-        if (++scanPos >= dataSize)
-            return -1;
+        ++scanPos;
     }
-    m_textData[scanPos] = 0;
-    return tagStart;
+    return -1;
 }
 
 int DT_TEXT::GetLink(int index, const char **out)
