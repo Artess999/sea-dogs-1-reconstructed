@@ -517,12 +517,16 @@ int CSOUND::SetSoundParam(unsigned int id, int type, int value)
 // 0x423BF0
 dword CSOUND::Execute(dword deltaTime)
 {
+    DWORD status;
+    __int64 currentPos = 0;
+    __int64 stopPos = 0;
+    __int64 pos;
+
     if (!m_dsound)
         return 0;
 
-    int accum = m_timeAccum + deltaTime;
-    m_timeAccum = accum;
-    srand(accum);
+    m_timeAccum += deltaTime;
+    srand(m_timeAccum);
     if ((unsigned int)m_timeAccum > 0x7530u)
     {
         m_activeBuffers = 0;
@@ -530,29 +534,26 @@ dword CSOUND::Execute(dword deltaTime)
         m_timeAccum = 0;
         for (int i = 0; i < 768; ++i)
         {
-            G03_SOUND_ENTRY *entry = &m_sounds[i];
             for (int sub = 15; sub >= 0; --sub)
             {
-                IDirectSoundBuffer *buf = entry->m_buffers[sub];
-                if (!buf)
+                if (!m_sounds[i].m_buffers[sub])
                     continue;
                 if (sub == 0)
                     ++m_activePrimary;
                 ++m_activeBuffers;
-                if (entry->m_flags & 4)
+                if (m_sounds[i].m_flags & 4)
                     break;
-                DWORD status = 0;
-                buf->GetStatus(&status);
+                m_sounds[i].m_buffers[sub]->GetStatus(&status);
                 if (status & DSBSTATUS_PLAYING)
                     continue;
-                ULONG refs = buf->Release();
+                ULONG refs = m_sounds[i].m_buffers[sub]->Release();
                 --m_activeBuffers;
                 if (refs == 0)
                 {
-                    entry->m_buffers[sub] = NULL;
+                    m_sounds[i].m_buffers[sub] = NULL;
                     if (sub == 0)
                         --m_activePrimary;
-                    entry->m_flags = 0;
+                    m_sounds[i].m_flags = 0;
                 }
             }
         }
@@ -560,16 +561,16 @@ dword CSOUND::Execute(dword deltaTime)
 
     if (g_server.m_config.changeFlags & 1)
     {
-        int vol = (int)((1.0f - g_server.m_config.soundVolume) * -5000.0f);
+        int vol = (int)((g_f_one_1 - g_server.m_config.soundVolume) * -5000.0f);
+        int i;
         if (g_server.m_config.soundOff)
         {
-            for (int i = 0; i < m_soundCount; ++i)
+            for (i = 0; i < m_soundCount; ++i)
             {
                 for (int sub = 0; sub < 16; ++sub)
                 {
-                    IDirectSoundBuffer *buf = m_sounds[i].m_buffers[sub];
-                    if (buf)
-                        buf->Stop();
+                    if (m_sounds[i].m_buffers[sub])
+                        m_sounds[i].m_buffers[sub]->Stop();
                 }
             }
             m_soundDisabled = 1;
@@ -580,20 +581,19 @@ dword CSOUND::Execute(dword deltaTime)
         }
         if (m_soundVolume != vol)
         {
-            for (int i = 0; i < m_soundCount; ++i)
+            for (i = 0; i < m_soundCount; ++i)
             {
                 for (int sub = 0; sub < 16; ++sub)
                 {
-                    G03_SOUND_ENTRY *entry = &m_sounds[i];
-                    if (entry->m_buffers[sub])
+                    if (m_sounds[i].m_buffers[sub])
                     {
                         int id = i + (sub << 16);
-                        entry->m_subs[sub].m_volume = vol;
+                        m_sounds[i].m_subs[sub].m_volume = vol;
                         m_defaultSub.m_volume = vol;
-                        if (entry->m_subs[sub].m_mode == 1)
-                            SetSoundParam((unsigned int)id, 2, entry->m_subs[sub].m_volume);
+                        if (m_sounds[i].m_subs[sub].m_mode == 1)
+                            SetSoundParam((unsigned int)id, 2, m_sounds[i].m_subs[sub].m_volume);
                         else
-                            SetSoundParam((unsigned int)id, 0, (int)&entry->m_subs[sub].m_x);
+                            SetSoundParam((unsigned int)id, 0, (int)&m_sounds[i].m_subs[sub].m_x);
                     }
                 }
             }
@@ -605,7 +605,7 @@ dword CSOUND::Execute(dword deltaTime)
 
     if (g_server.m_config.changeFlags & 2)
     {
-        int vol = (int)((1.0f - g_server.m_config.musicVolume) * -5000.0f);
+        int vol = (int)((g_f_one_1 - g_server.m_config.musicVolume) * -5000.0f);
         if (g_server.m_config.musicOff)
         {
             ControlMusic(0);
@@ -634,23 +634,16 @@ dword CSOUND::Execute(dword deltaTime)
         m_prevListenerPos[0] = m_listenerPos[0];
         m_prevListenerPos[1] = m_listenerPos[1];
         m_prevListenerPos[2] = m_listenerPos[2];
-        m_prevListenerDir[0] = m_listenerDir[0];
-        m_prevListenerDir[1] = m_listenerDir[1];
-        m_prevListenerDir[2] = m_listenerDir[2];
+        memcpy(m_prevListenerDir, m_listenerDir, sizeof(m_listenerDir));
         for (int i = 0; i < m_soundCount; ++i)
         {
             for (int sub = 0; sub < 16; ++sub)
             {
-                G03_SOUND_ENTRY *entry = &m_sounds[i];
-                if (entry->m_buffers[sub])
+                if (m_sounds[i].m_buffers[sub] && (m_sounds[i].m_subs[sub].m_mode == 0) & 1)
                 {
-                    if (entry->m_subs[sub].m_mode == 0)
-                    {
-                        DWORD status = 0;
-                        entry->m_buffers[sub]->GetStatus(&status);
-                        if (status & DSBSTATUS_PLAYING)
-                            SetSoundParam((unsigned int)(i + (sub << 16)), 0, (int)&entry->m_subs[sub].m_x);
-                    }
+                    m_sounds[i].m_buffers[sub]->GetStatus(&status);
+                    if (status & DSBSTATUS_PLAYING)
+                        SetSoundParam((unsigned int)(i + (sub << 16)), 0, (int)&m_sounds[i].m_subs[sub].m_x);
                 }
             }
         }
@@ -660,23 +653,20 @@ dword CSOUND::Execute(dword deltaTime)
     {
         if (m_musicLoop)
         {
-            __int64 pos = 0;
             m_mediaSeeking->GetPositions(&pos, NULL);
             if (pos >= m_musicLength)
             {
                 m_mediaControl->Stop();
-                __int64 currentPos = 0;
-                __int64 stopPos = 0;
                 m_mediaSeeking->SetPositions(&currentPos, 1, &stopPos, 0);
                 m_mediaControl->Run();
             }
         }
         if (m_musicFading)
         {
-            int remaining = m_musicFadeRemaining - deltaTime;
-            m_musicFadeRemaining = remaining;
-            int fadeArg = (remaining <= 0) ? 0 : deltaTime;
-            ControlMusic(fadeArg);
+            m_musicFadeRemaining -= deltaTime;
+            if (m_musicFadeRemaining <= 0)
+                deltaTime = 0;
+            ControlMusic(deltaTime);
         }
     }
     return 1;

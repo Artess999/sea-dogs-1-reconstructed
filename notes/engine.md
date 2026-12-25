@@ -1771,3 +1771,22 @@ differences are compiler tie-breaks and implementation-detail residues.
   signature.
 - Report: Accuracy/Progress **87.68% / 87.68%** for `ENGINE`, Implemented
   **541/541**, `datacmp` issues **0**.
+
+## CSOUND::Execute (2026-12-26)
+
+- `CSOUND::Execute` (`0x423BF0`) now matches **100.00%** (was 45.53%).
+  REA (`ref/rea/ida/ENGINE/asm/423BF0.asm`; Ghidra `423BF0.c`) confirms the
+  timer rollover/voice cleanup, config-change blocks, listener update and
+  music loop/fade logic.
+- Source shape: direct `m_timeAccum += deltaTime` and
+  `m_musicFadeRemaining -= deltaTime` updates (no temporaries), a
+  function-scope `DWORD status` reused by both `GetStatus` sites, one `int i`
+  shared by the two loops in the sound config block, direct `m_sounds[i]`
+  indexing, `memcpy` for the three-float listener direction copy, and
+  `(mode == 0) & 1` in the listener condition reproduce the reference
+  instruction stream and stack-slot layout instruction-for-instruction.
+- Naming recheck: the canonical symbol `?Execute@CSOUND@@QAEKK@Z` confirms the
+  `dword` return and single `dword deltaTime` parameter; no reference string
+  names the method or parameter, so the semantic name remains.
+- Report: Accuracy/Progress **87.71% / 87.71%** for `ENGINE`, Implemented
+  **541/541**, `.text` parity `0x2b2ca`, `datacmp` issues **0**.
