@@ -426,10 +426,10 @@ void ENGINE::DrawSpriteProjected(int index, float leftFrac, float topFrac, float
     if (m_sprites[index] == 0)
         return;
 
+    RECT srcRect;
+    RECT destRect;
     if ((m_spriteFlags[index] & 1) != 0)
     {
-        RECT srcRect;
-        RECT destRect;
         BlendRawSprite(-1, index, &srcRect, &destRect);
         return;
     }
@@ -437,31 +437,24 @@ void ENGINE::DrawSpriteProjected(int index, float leftFrac, float topFrac, float
     DDSURFACEDESC2 desc;
     memset(&desc, 0, sizeof(desc));
     desc.dwSize = sizeof(DDSURFACEDESC2);
-    IDirectDrawSurface4 *sourceSurface = (IDirectDrawSurface4 *)m_sprites[index];
-    sourceSurface->GetSurfaceDesc(&desc);
+    ((IDirectDrawSurface4 *)m_sprites[index])->GetSurfaceDesc(&desc);
 
-    int left = (int)((float)m_width * leftFrac);
-    int top = (int)((float)m_height * topFrac);
+    destRect.left = (int)((float)m_width * leftFrac);
+    destRect.top = (int)((float)m_height * topFrac);
     float span = (float)m_width * (rightFrac - leftFrac);
-    int right = (int)span + left;
-    int bottom = top + (int)((double)desc.dwHeight * (double)span / (double)desc.dwWidth);
+    destRect.right = destRect.left + (int)span;
+    destRect.bottom = destRect.top + (int)((float)desc.dwHeight * span / desc.dwWidth);
 
-    RECT srcRect;
-    srcRect.left = 0;
     srcRect.top = 0;
-    srcRect.right = desc.dwWidth;
+    srcRect.left = 0;
     srcRect.bottom = desc.dwHeight;
-    RECT destRect;
-    destRect.left = left;
-    destRect.top = top;
-    destRect.right = right;
-    destRect.bottom = bottom;
+    srcRect.right = desc.dwWidth;
 
     dword bltFlags = 0;
     if ((flags & 1) != 0)
         bltFlags = 0x8000;
     bltFlags |= 0x1000000;
-    m_renderSurface->Blt(&destRect, sourceSurface, &srcRect, bltFlags, 0);
+    m_renderSurface->Blt(&destRect, (IDirectDrawSurface4 *)m_sprites[index], &srcRect, bltFlags, 0);
 }
 
 void ENGINE::DrawSpriteBlend(int destId, int srcId, RECT *destRect, RECT *srcRect, int flags)
