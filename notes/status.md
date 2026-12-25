@@ -1180,3 +1180,21 @@ import or resource is missing.
   `"void CSShip::ButtonCallback(CButton *b, char *Temp)"` string anchors the
   method and parameter names; no semantic names conflict. `datacmp` remains
   1078 variables / 0 issues, `verexp` empty, 12 vtables 100%.
+- **STATUS_UI_MANAGER::Execute (0x100136F0) closure and REA/naming recheck
+  (2026-12-25):** row is now `100%` (up from 55.70%; STATUS Accuracy/Progress
+  93.55 -> 93.74, Implemented 229 / 229, `.text` parity `0x1b2ea`, `datacmp`
+  1078 variables / 0 issues, `verexp` empty, 12 vtables 100%). REA IDA/Ghidra
+  bodies confirm the `m_count <= 0` early return, `GetCursorPoint`, the
+  `m_widgets` scan selecting the first widget under the cursor or with
+  `m_modal`, the `m_hover` / `m_prevHover` override when non-negative, and the
+  `m_widgets[hit]->Execute(delta)` call before returning 1. Source-shape
+  closure: an unbounded `for (;;)` with the `hit >= m_count` failure block at
+  the top (like `MenuUiManager::MouseMove`) places `or edi, -1` on the loop
+  exhaustion edge; direct `m_widgets[hit]` expressions (no cached `widget`
+  local) make VC6 keep the slot pointer in ESI, reload `m_widgets[hit]` for the
+  modal check, and hoist the `OffsetRect` import into EBP; and separate
+  `if (m_hover >= 0) hit = m_hover;` plus
+  `if (m_hover < 0 && m_prevHover >= 0) hit = m_prevHover;` reproduce the
+  reference non-merged hover branch. No reference string names the method or
+  `delta`; canonical `?Execute@STATUS_UI_MANAGER@@QAEKK@Z` anchors the
+  signature and the semantic parameter name is retained.

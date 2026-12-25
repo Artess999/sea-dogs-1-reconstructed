@@ -109,25 +109,23 @@ dword STATUS_UI_MANAGER::Execute(dword delta)
     POINT pt;
     GetCursorPoint(&pt);
     int hit = 0;
-    for (; hit < m_count; ++hit)
+    for (;;)
     {
-        UI_PANEL *widget = m_widgets[hit];
-        RECT rc = widget->m_screenRect;
-        OffsetRect(&rc, widget->m_offsetX, widget->m_offsetY);
-        if (PtInRect(&rc, pt) || widget->m_modal)
+        if (hit >= m_count)
+        {
+            hit = -1;
             break;
+        }
+        RECT rc = m_widgets[hit]->m_screenRect;
+        OffsetRect(&rc, m_widgets[hit]->m_offsetX, m_widgets[hit]->m_offsetY);
+        if (PtInRect(&rc, pt) || m_widgets[hit]->m_modal)
+            break;
+        ++hit;
     }
-    if (hit >= m_count)
-        hit = -1;
-    if (m_hover < 0)
-    {
-        if (m_prevHover >= 0)
-            hit = m_prevHover;
-    }
-    else
-    {
+    if (m_hover >= 0)
         hit = m_hover;
-    }
+    if (m_hover < 0 && m_prevHover >= 0)
+        hit = m_prevHover;
     if (hit >= 0)
         m_widgets[hit]->Execute(delta);
     return 1;
