@@ -112,19 +112,22 @@ byte CBOARDING_HUD::Setup(VAPI *api, SERVICE *service, PLAYER *player, float x, 
 void CBOARDING_HUD::SetPosition(float x, float y)
 {
     m_energyFaces[0].x = x;
-    m_energyFaces[1].x = x + 64.0f;
-    m_energyFaces[2].x = x;
     m_energyFaces[0].y = y;
     m_energyFaces[0].a = 0.0f;
     m_energyFaces[0].b = 0.0f;
+
+    m_energyFaces[1].x = x + 64.0f;
     m_energyFaces[1].y = y;
+    m_energyFaces[1].a = 1.0f;
     m_energyFaces[1].b = 0.0f;
+
+    m_energyFaces[2].x = x;
     m_energyFaces[2].y = y + 50.0f;
     m_energyFaces[2].a = 0.0f;
+    m_energyFaces[2].b = 0.78125f;
+
     m_energyFaces[3].x = x + 64.0f;
     m_energyFaces[3].y = y + 50.0f;
-    m_energyFaces[1].a = 1.0f;
-    m_energyFaces[2].b = 0.78125f;
     m_energyFaces[3].a = 1.0f;
     m_energyFaces[3].b = 0.78125f;
 }

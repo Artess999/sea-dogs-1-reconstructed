@@ -8,7 +8,7 @@
 | toolchain | VS6 SP3 (`C2` 12.00.8447, module objects `0x0b/8447`; 10 module TUs) + RTM `VC98\LIB` (`0x0a/8168`); `/ML`, `/GX-` |
 | target flags | `libs: ["winmm.lib"]`, `cflags: ["/Od", "/Og", "/Oi", "/Ot", "/Oy", "/Ob1", "/Gs", "/Gy", "/Ow"]` |
 | fingerprint | `LIB-DIFF`: module objects match `0x000b20ff x11`; reference-only `0x000c1c7b x1` (product 12 build 7291); CRT count diffs `0x10000 55/53`, `0xa1fe8 82/74`. No compiler mismatch. |
-| reccmp (`--nolib`) | **98.53% Accuracy / 98.53% Progress**, **115 / 115 Implemented** (100.00%); 6 rows aligned |
+| reccmp (`--nolib`) | **98.94% Accuracy / 98.94% Progress**, **115 / 115 Implemented** (100.00%); 6 rows aligned |
 | `.text` | `0xdafa` accepted/analysis on both sides; reference `.text` `0xdbfa` |
 | datacmp | **123 variables, 0 issues** (all `MATCH`) |
 | vtables | **12 found, 100% match** |
@@ -303,9 +303,6 @@ Current lowest rows after the second pass:
   present and now uses the dword flag field and the reference branch order
   (bits 1/2/4/0x10000/0x20000, positions, power, hit events 6/7); remaining
   differences are VC6's block placement and duplicate `UpdateHud` epilogues.
-- `CBOARDING_HUD::SetPosition` 52.46%: all 16 field writes match the reference
-  pseudocode, but VC6 schedules/saves the `x+64` and `y+50` FP temporaries
-  differently around the `facesE` stores.
 - `CBoarding::Execute` 73.97%: functional identity now matches the reference
   (`0x10002a40`, `?Execute@CBoarding@@UAEKK@Z`; the earlier note calling this
   row `Realize` was a naming mix-up — `Realize` is `0x10002970` at 100%).
