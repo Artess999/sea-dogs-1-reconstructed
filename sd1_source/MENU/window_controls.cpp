@@ -221,37 +221,33 @@ int KeyControlsWindow::Update()
 }
 
 // ref 0x100024E0
-int KeyControlsWindow::SelectItem(int group, int item, int highlight)
+void KeyControlsWindow::SelectItem(int group, int item, int highlight)
 {
+    RECT rc;
+    MENU_CONTROL_ENTRY *entry = &m_groups[group].items[item];
+    if (entry && entry->keyIndex < 0)
+        return;
     if (group < 0 || item < 0)
-        return -1;
-
-    MENU_KEY_GROUP *targetGroup = &m_groups[group];
-    MENU_CONTROL_ENTRY *entry = &targetGroup->items[item];
-    if (entry->keyIndex < 0)
-        return entry->keyIndex;
+        return;
 
     g_menuFont->m_hasAvg = 1;
     g_menuFont->m_avgR = 162;
     g_menuFont->m_avgG = 133;
     g_menuFont->m_avgB = 99;
 
-    int oldGroup = m_selectedGroup;
-    if (oldGroup >= 0)
+    if (m_selectedGroup >= 0)
     {
-        int oldItem = m_selectedItem;
-        if (oldItem >= 0)
+        if (m_selectedItem >= 0)
         {
-            MENU_CONTROL_ENTRY *oldEntry = &m_groups[oldGroup].items[oldItem];
+            MENU_CONTROL_ENTRY *oldEntry = &m_groups[m_selectedGroup].items[m_selectedItem];
             if (oldEntry && oldEntry->keyIndex >= 0)
             {
-                RECT rc;
                 rc.left = 0;
                 rc.right = (int)(g_controlsHalfWidth * g_uiScaleX);
                 rc.top = oldEntry->rect.top;
                 rc.bottom = oldEntry->rect.bottom + 1;
-                DrawImageRectOffset((int)m_groups[oldGroup].surface, (int)m_overlaySurface, &rc, 0, 0, 0);
-                MenuDrawText(g_menuFont, oldEntry->fontName, oldEntry->fontSize, (int)m_groups[oldGroup].surface,
+                DrawImageRectOffset((int)m_groups[m_selectedGroup].surface, (int)m_overlaySurface, &rc, 0, 0, 0);
+                MenuDrawText(g_menuFont, oldEntry->fontName, oldEntry->fontSize, (int)m_groups[m_selectedGroup].surface,
                              oldEntry->x, oldEntry->y, oldEntry->flags, 0, oldEntry->color, oldEntry->text);
             }
         }
@@ -259,9 +255,9 @@ int KeyControlsWindow::SelectItem(int group, int item, int highlight)
 
     if (entry && entry->keyIndex >= 0)
     {
-        MenuDrawText(g_menuFont, entry->fontName, entry->fontSize, (int)targetGroup->surface, entry->x + 1,
+        MenuDrawText(g_menuFont, entry->fontName, entry->fontSize, (int)m_groups[group].surface, entry->x + 1,
                      entry->y + 1, entry->flags, 0, 0x80808, entry->text);
-        MenuDrawText(g_menuFont, entry->fontName, entry->fontSize, (int)targetGroup->surface, entry->x, entry->y,
+        MenuDrawText(g_menuFont, entry->fontName, entry->fontSize, (int)m_groups[group].surface, entry->x, entry->y,
                      entry->flags, 0, highlight ? 0xFF08FF : 0x8FF08, entry->text);
     }
 
@@ -269,7 +265,6 @@ int KeyControlsWindow::SelectItem(int group, int item, int highlight)
     m_refresh = 1;
     m_selectedGroup = group;
     m_selectedItem = item;
-    return group;
 }
 
 // ref 0x10002740

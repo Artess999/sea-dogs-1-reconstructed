@@ -61,7 +61,7 @@
 // FUNCTION: MENU 0x100024a0 SYMBOL
 // ?MouseMove@MenuScreenBase@@UAEHH@Z
 // FUNCTION: MENU 0x100024e0 SYMBOL
-// ?SelectItem@KeyControlsWindow@@QAEHHHH@Z
+// ?SelectItem@KeyControlsWindow@@QAEXHHH@Z
 // FUNCTION: MENU 0x10002740 SYMBOL
 // ?HitTest@KeyControlsWindow@@QAEHPAUtagPOINT@@@Z
 // FUNCTION: MENU 0x100028d0 SYMBOL
