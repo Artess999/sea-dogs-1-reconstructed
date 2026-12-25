@@ -495,7 +495,7 @@ public:
     NAV_POINT *NextDir(NAV_POINT *out, NAV_POINT *from, NAV_POINT *to, int turn);
     NAV_POINT *StepDir(NAV_POINT *out, NAV_POINT *from, NAV_POINT *to, int turn);
     NAV_POINT *StepToClear(NAV_POINT *out, NAV_POINT *from);
-    int BuildPath(int startX, int startY, int targetX, int targetY);
+    int BuildPath(int startX, int startY, NAV_POINT target);
     int MarkPath(int value);
     int AtTarget(int newValue, int edgeValue, int targetValue);
     int Offscreen(int target, int *out);

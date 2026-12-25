@@ -207,7 +207,7 @@ NAV_POINT *NAVIGATOR_MAP::StepToClear(NAV_POINT *out, NAV_POINT *from)
     return out;
 }
 
-int NAVIGATOR_MAP::BuildPath(int startX, int startY, int targetX, int targetY)
+int NAVIGATOR_MAP::BuildPath(int startX, int startY, NAV_POINT target)
 {
     if (!m_valid)
         return 0;
@@ -217,9 +217,6 @@ int NAVIGATOR_MAP::BuildPath(int startX, int startY, int targetX, int targetY)
     m_temp[0] = cur;
     int count = 1;
     NAV_POINT *dst = &m_temp[1];
-    NAV_POINT target;
-    target.x = targetX;
-    target.y = targetY;
     while (1)
     {
         NAV_POINT step;

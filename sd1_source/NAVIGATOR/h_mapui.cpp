@@ -524,12 +524,12 @@ int NAVIGATOR::BuildMapMask()
     int result = 0;
     for (int i = 1; i < 254; ++i)
     {
-        int pt[2];
-        result = m_map.Offscreen(254, pt);
+        NAV_POINT pt;
+        result = m_map.Offscreen(254, &pt.x);
         if (!result)
             break;
-        const int &startX = pt[0] - 1;
-        m_map.BuildPath(startX, pt[1], pt[0], pt[1]);
+        const int &startX = pt.x - 1;
+        m_map.BuildPath(startX, pt.y, pt);
         m_map.MarkPath(255);
         m_map.AtTarget(i, 255, 254);
         result = m_map.MarkPath(0);

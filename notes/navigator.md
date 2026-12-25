@@ -3,10 +3,29 @@
 Status: **IN PROGRESS** (target closure still open). Current RTM measurement:
 
 - `Implemented: 100.00% (97/97)`
-- `Accuracy: 84.81%`, `Progress: 84.81%`
-- `.text` accepted/analysis parity: `0x12290` bytes on both sides
+- `Accuracy: 85.26%`, `Progress: 85.26%`
+- `.text` accepted/analysis parity: `0x12280` bytes on both sides
 - `datacmp` 363 variables / 0 issues, `verexp` empty
 - C4715 is expected for `SendTargetEvent` (reference leaves EAX unchanged on non-return paths); existing `h_mapui.cpp` C4244 warnings remain
+
+## `NAVIGATOR_MAP::BuildPath` closure with by-value target (2026-12-25)
+
+The earlier 100% form aliased the incoming integer arguments through
+`NAV_POINT &target = *(NAV_POINT *)&a4;`, which the pointer-hack cleanup
+removed, dropping the row to 56.32%. The reference body proves the original
+signature is `int BuildPath(int startX, int startY, NAV_POINT target)` by value:
+the third argument is an 8-byte struct occupying the `arg_8`/`arg_C` stack
+slots, which the body updates through `target = *NextDir(...)` (20 bytes of
+frame locals, `ret 0x10`).
+
+`BuildPath` now takes `NAV_POINT target` by value. Its only caller,
+`NAVIGATOR::BuildMapMask`, declares `NAV_POINT pt` (passed to `Offscreen` as
+`&pt.x`) and calls `BuildPath(startX, pt.y, pt)` with the existing
+`const int &startX = pt.x - 1;` binding. Both rows are **100.00%** with the
+reference call sequence (`mov eax,pt.x; mov edx,pt.y; push edx; push eax;
+lea ecx,[eax-1]; push edx; push ecx`). Module measured Accuracy **85.26%**,
+Progress **85.26%**, Implemented **100.00% (97/97)**, `.text` parity `0x12280`,
+`datacmp` 363 variables / 0 issues, `verexp` empty, 6/6 vtables 100%.
 
 ## `NAVIGATOR::Init` closure (2026-12-24)
 
