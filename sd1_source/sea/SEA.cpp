@@ -562,8 +562,8 @@ dword SEA::ProcessMessage(LPBYTE pData)
     return 1;
 }
 
-// The reference keeps a frame pointer for f4 (the original timing read
-// used inline rdtsc, which is omitted; see notes/sea.md).
+// The reference keeps a frame pointer for Realize; the inline rdtsc timing
+// read is user-approved (2026-12-26, see notes/sea.md).
 #pragma optimize("y", off)
 
 long SEA::Realize(dword, long viewIndex)
@@ -725,6 +725,13 @@ long SEA::Realize(dword, long viewIndex)
     float dirVecY = m_sunDir.y / length;
     float dirVecZ = m_sunDir.z / length;
     float brightScale = 0.2f / pos.y * m_waterTransparency;
+    // User-approved 2026-12-26: the reference reads the cycle counter here.
+    dword timingStamp;
+    __asm
+    {
+        rdtsc
+        mov timingStamp, eax
+    }
 
     int verticesPerSlice = radialTotal;
     for (int sliceIndex = (int)m_firstSlice; sliceIndex <= (int)m_lastSlice; ++sliceIndex)
