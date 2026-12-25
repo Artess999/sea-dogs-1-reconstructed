@@ -39,15 +39,12 @@ const float g_cameraAngleSpeed = 0.001f;
 
 int ENGINE_SERVER::QueueMessage(const void *message)
 {
-    const dword *header = (const dword *)message;
-    dword length = header[0];
-    int offset = m_messageSize;
-
-    if ((int)(offset + length) >= 0xFFFF)
+    ENGINE_STREAM_PACKET packet = *(const ENGINE_STREAM_PACKET *)message;
+    int newLength = m_messageSize + packet.m_size;
+    if (newLength >= 0xFFFF)
         return 0;
-
-    m_messageSize = offset + (int)length;
-    memcpy(m_messageBuffer + offset, message, length);
+    memcpy(m_messageBuffer + m_messageSize, message, packet.m_size);
+    m_messageSize = newLength;
     return 1;
 }
 
