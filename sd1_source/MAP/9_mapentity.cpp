@@ -32,56 +32,53 @@ int MAP_PLAYER_TIME::TimeSet(float value)
 
 void MAP_PLAYER_TIME::TimeUpdate(int deltaTime)
 {
-    if (unk_58 != 0)
+    if (unk_58)
     {
-        if (unk_5C != 0)
+        if (unk_5C)
             unk_5C = 0;
-        if (unk_58 != 0)
+    }
+    if (unk_58)
+    {
+        bool updateState = true;
+        int *savedBase = savedParts;
+        if (savedBase != 0)
         {
-            bool updateState = true;
-            if (savedParts != 0)
+            int i = 5;
+            int *saved = &savedBase[5];
+            while (i >= 0)
             {
-                int i = 5;
-                int *saved = savedParts + 5;
-                int *date = dateParts + 5;
-                do
+                int diff = *saved - dateParts[i];
+                if (diff)
                 {
-                    int diff = *saved - *date;
-                    if (diff != 0)
-                    {
-                        if (diff > 0)
-                            updateState = false;
-                        break;
-                    }
-                    --i;
-                    --saved;
-                    --date;
-                } while (i >= 0);
+                    if (diff > 0)
+                        updateState = false;
+                    break;
+                }
+                --i;
+                --saved;
             }
-            if (updateState)
-            {
-                unk_5C = 1;
-                unk_58 = 0;
-            }
+        }
+        if (updateState)
+        {
+            unk_5C = 1;
+            unk_58 = 0;
         }
     }
     int elapsed = (int)((float)deltaTime * rate);
-    unk_54 = 0;
     dateParts[0] += elapsed;
-    int *parts = dateParts;
+    unk_54 = 0;
     int i = 0;
-    do
+    while (i < 5)
     {
-        unsigned int carry = (unsigned int)(*parts) / (unsigned int)divisors[i];
+        unsigned int carry = (unsigned int)dateParts[i] / (unsigned int)divisors[i];
         if (carry == 0)
             return;
-        ++i;
-        if (unk_50 == i && carry > 0)
+        if (unk_50 == i + 1 && carry > 0)
             unk_54 = 1;
-        *parts = resets[i - 1];
-        parts[1] += (int)carry;
-        ++parts;
-    } while (i < 5);
+        dateParts[i] = resets[i];
+        dateParts[i + 1] += (int)carry;
+        ++i;
+    }
 }
 
 int MAP_PLAYER::GetGoods(const char *name)
