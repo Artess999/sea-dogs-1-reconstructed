@@ -9,17 +9,13 @@ void FOUNTAIN_PARTICLE::Setup(float positionX, float positionY, int particleType
     if (coordinator)
     {
         speedScale = coordinator->GetFloat(3);
-        fadeCap = (float)coordinator->GetInt(0) * 0.0039215689f;
+        int colorLevel = (int)coordinator->GetInt(0);
+        fadeCap = (float)colorLevel * 0.0039215689f;
         coordinator->GetVec3(2, &colour);
 
         float scale = coordinator->GetFloat(2);
-        CVECTOR *color = &colour;
-        color->x = scale * color->x;
-        color->y = scale * color->y;
-        color->z = scale * color->z;
-        color->x = color->x * 255.0f;
-        color->y = color->y * 255.0f;
-        color->z = color->z * 255.0f;
+        colour *= scale;
+        colour *= 255.0f;
     }
     else
     {

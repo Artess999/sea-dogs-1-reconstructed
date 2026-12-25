@@ -1,23 +1,22 @@
 # FOUNTAIN - sea fountain particle emitter
 
-Status: **IN PROGRESS** (2026-12-22). First pass done: 23/23 module bodies
+Status: **IN PROGRESS** (2026-12-25). First pass done: 23/23 module bodies
 implemented and matched, `datacmp` 3 variables / 0 issues, `verexp` empty,
-both vtables 100%, PE audit clean in the module range. Two rows are below 100
-in the current report (`FOUNTAIN_PARTICLE::Setup` 39.73,
-`FOUNTAIN_MESH::FOUNTAIN_MESH` 33.24); all differences are compiler
-register-role / address-materialisation / scheduling tie-breaks, with every
-reference statement, call and field update present.
+both vtables 100%, PE audit clean in the module range. One row is below 100
+in the current report (`FOUNTAIN_MESH::FOUNTAIN_MESH` 33.24); its differences
+are compiler register-role / address-materialisation / scheduling tie-breaks,
+with every reference statement, call and field update present.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **94.48%**, Progress **94.48%**, Implemented 23/23 |
+| `reccmp --nolib` | Accuracy **97.10%**, Progress **97.10%**, Implemented 23/23 |
 | `datacmp --all` | 3 variables, 0 issues (`g_tex1`, `g_tex2`, `g_mesh` all MATCH) |
 | `verexp` | empty |
 | `vtable` | 2 tables, 100% |
-| `.text` | ref `0x5142`, accepted/analysis `0x5162` (`.text` parity between accepted and analysis confirmed) |
-| `.rdata` | ref `0x8ce`, accepted/analysis `0x8ce` (same size; bytes differ only in relocated pointers/vtable slots) |
+| `.text` | ref `0x5142`, accepted/analysis `0x5172` (`.text` parity between accepted and analysis confirmed) |
+| `.rdata` | ref `0x8ce`, accepted `0x8ce`, analysis `0x8ee` (debug directory; bytes differ only in relocated pointers/vtable slots) |
 | `.data` | ref `0x1778`, `0x1778` (same size; module globals match, differences are linker pointers/vtables) |
 | `.reloc` | ref `0x612`, ours `0x60c` |
 | toolchain | VS6 **SP3** (`0x0b/8447` module objects, **three** TUs) + RTM `VC98\LIB`, `/ML`, `/GX-`; target flags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`; Rich identical including counts, `COMPILER-MATCH` |
@@ -35,7 +34,7 @@ module bodies are:
 
 | ref address | body | catalogue symbol | row |
 |---|---|---|---|
-| 0x10001000 | `FOUNTAIN_PARTICLE::Setup` (233 B) - coordinator colours, position, type, lifetime | `?Setup@FOUNTAIN_PARTICLE@@QAEXMMHPAVCOORDINATOR_API@@@Z` | 39.73 |
+| 0x10001000 | `FOUNTAIN_PARTICLE::Setup` (233 B) - coordinator colours, position, type, lifetime | `?Setup@FOUNTAIN_PARTICLE@@QAEXMMHPAVCOORDINATOR_API@@@Z` | 100 |
 | 0x100010f0 | `FOUNTAIN_PARTICLE::Update` (206 B) - age, sea-distance fade, packed colour | `?Update@FOUNTAIN_PARTICLE@@QAEXMMM@Z` | 100 |
 | 0x100011c0 | `FOUNTAIN_PARTICLE::AgeClamped` (25 B) - clamp to 0.999 | `?AgeClamped@FOUNTAIN_PARTICLE@@QAEMXZ` | 100 |
 | 0x100011e0 | `FOUNTAIN_MESH::FOUNTAIN_MESH` (608 B) - rotate quads, fan indices, 25-vertex template | `??0FOUNTAIN_MESH@@QAE@XZ` | 33.24 |
@@ -192,16 +191,7 @@ frames` (16), `+08 char *names[4]`, `+18 dword handles[4]`. `g_tex1[3]` at
 
 ## Residues
 
-1. **`FOUNTAIN_PARTICLE::Setup` 39.73 (current report).** Exact instruction sequence, stack
-   frame (`0x0C`), field offsets and constants; the only difference is the
-   register roles: reference keeps `this` in `ebx` and the colour pointer in
-   `esi` (both callee-saved, `esi` pushed inside the coordinator branch), ours
-   keeps `this` in `esi` and the colour pointer in `ebx`. The coordinator
-   colour path uses a `CVECTOR *` alias so VC6 does not fold the
-   `*scale` and `*255` rounds; the else path assigns a local `CVECTOR
-   white = {255,255,255}` aggregate to reproduce the reference stack-temp
-   copy.
-2. **`FOUNTAIN_MESH::FOUNTAIN_MESH` 33.24 (current report).** Same loop bodies, arithmetic,
+1. **`FOUNTAIN_MESH::FOUNTAIN_MESH` 33.24 (current report).** Same loop bodies, arithmetic,
    stores and pointer anchors (`0x134`, `0x3a0`, `0x20`) and same 8-byte frame;
    residues are register-role permutations (`this` in `esi` vs `edi`, zero in
    `ebx` vs `ebp`, `0.005f` in `ebp` vs `ebx`), a different tail ordering for
@@ -209,18 +199,24 @@ frames` (16), `+08 char *names[4]`, `+18 dword handles[4]`. `g_tex1[3]` at
    The rotated vertices use `volatile float *` views to stop VC6 forwarding
    the stored x/z values across the negated vertices (the reference reloads
    them from memory) and to keep the frame at 8 bytes.
-3. **`FOUNTAIN_MESH::Render` 100.00 (was 96.24).** Same instructions, offsets and calls;
+2. **`FOUNTAIN_MESH::Render` 100.00 (was 96.24).** Same instructions, offsets and calls;
    the first loop's colour store is scheduled before the pointer increment
    (`eax+0x20` vs `eax-0x0C` after the reference's increment), and the second
    loop stores y/z before its `add esi,0x28` where the reference increments
    first and stores at negative displacements. `GetHeight` is still called
    once per vertex (9 calls) and all vertex/texture updates are identical.
 
-Diagnostics outside acceptance: `.text` is 32 bytes larger (`0x5142` vs
-`0x5162`), `.rdata` and `.data` have the reference sizes and the module
+Diagnostics outside acceptance: `.text` is 48 bytes larger (`0x5142` vs
+`0x5172`), `.rdata` and `.data` have the reference sizes and the module
 globals/string blocks match (the remaining bytes differ only in relocated
 pointers/vtable slots), `.reloc` is `0x60c` vs `0x612`, and the Rich set is
 `COMPILER-MATCH` (3 module objects, 8447).
+
+`FOUNTAIN_PARTICLE::Setup` is closed at 100.00: reading `GetInt(0)` into a
+signed `int` local produces the reference `fild dword` instead of the
+unsigned 64-bit conversion (and removes the extra `ebp` zero register), while
+`colour *= scale; colour *= 255.0f;` through `CVECTOR::operator*=` reproduces
+the two in-place multiply rounds and the reference register roles.
 
 `FOUNTAIN::ProcessMessage` is closed at 100.00: advancing the saved message
 pointer to the payload view (`pData = (LPBYTE)&message->payload;`) before the
