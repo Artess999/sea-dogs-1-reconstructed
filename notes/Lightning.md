@@ -1,22 +1,19 @@
 # Lightning - procedural lightning strike entity
 
-Status: **IN PROGRESS** (2026-12-22). First pass done: **20/20** catalogued
-module bodies implemented and matched, `datacmp` 0 variables / 0 issues,
-`verexp` empty, all three vtables 100%, Rich `COMPILER-MATCH` (identical
-entries and counts), PE audit clean in the module range. Nineteen functions
-and all three tables are exact; the one open row is a compiler scheduling /
-stack-slot / register tie-break (`LIGHTNING::GenerateStrike` 43.32), with
-every reference call, field store, constant, loop and branch present.
+Status: **CLOSED** (2026-12-25). All **20/20** catalogued module bodies are
+implemented and exact at 100.00%, `datacmp` 0 variables / 0 issues, `verexp`
+empty, all three vtables 100%, Rich `COMPILER-MATCH` (identical entries and
+counts), and the PE audit is clean in the module range.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.17%**, Progress **97.17%**, Implemented 20/20 |
+| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 20/20 |
 | `datacmp --all` | 0 variables, 0 issues (no module globals; the two `.data` literals match bytes and offsets) |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% (`0x10007098`, `0x100070c4`, `0x100070e8`) |
-| `.text` | ref `0x52e2`, accepted/analysis `0x52d2` (0x10 short; accepted and analysis equal) |
+| `.text` | ref `0x52e2`, accepted/analysis `0x52e2` (same size and bytes) |
 | `.rdata` | ref `0x8df`, accepted `0x8df` (same size), analysis `0x8ff` (debug directory) |
 | `.data` | ref/accepted/analysis `0xd20` (same size; module literal block matches) |
 | `.reloc` | ref `0x5c0`, ours `0x5c0` |
@@ -65,7 +62,7 @@ because it is in the module class).
 | 0x100011d0 | 329 | `LIGHTNING::Init`: two services (context 2/3), two view lookups, `lightning.tf`, quad reset, fields | `?Init@LIGHTNING@@UAEKPAX@Z` | 100 |
 | 0x10001320 | 220 | `LIGHTNING::Execute`: 5-10 s timer, `srand(GetTickCount())`, reset, `GenerateStrike`, activate | `?Execute@LIGHTNING@@UAEKK@Z` | 100 |
 | 0x10001400 | 598 | `LIGHTNING::Realize`: boss/thunder timer, progress/life, quad handle/position/scale, mesh/state draws | `?Realize@LIGHTNING@@UAEJKJ@Z` | 100 |
-| 0x10001660 | 896 | `LIGHTNING::GenerateStrike`: main bolt chain + 2-5 x 2-5 branch chains through `AddSegment` | `?GenerateStrike@LIGHTNING@@QAEXXZ` | 43.32 |
+| 0x10001660 | 896 | `LIGHTNING::GenerateStrike`: main bolt chain + 2-5 x 2-5 branch chains through `AddSegment` | `?GenerateStrike@LIGHTNING@@QAEXXZ` | 100 |
 | 0x100019e0 | 1575 | `LIGHTNING::AddSegment`: clamp, 8 vertices / 4 texture triangles, cursors, path point | `?AddSegment@LIGHTNING@@QAEXUVEC3@@0@Z` | 100 |
 | 0x10002010 | 562 | `LIGHTNING::DrawThunder`: four render states, two 3-vertex flash triangles via v12, restore states | `?DrawThunder@LIGHTNING@@QAEXK@Z` | 100 |
 
@@ -184,15 +181,11 @@ effective `Init` row and raised `Realize` 89.35 -> 91.72 (overall 92.59 ->
 
 ## Residues
 
-1. **`LIGHTNING::GenerateStrike` 43.32 (896-byte reference body).** All
-   random draws, `sin`/`cos`, the main chain loop, outer/inner branch loops,
-   both `AddSegment` call blocks and the final mesh descriptor stores are
-   present. Reference keeps three copies of `-half` (`var_34/var_30/var_2C`)
-   and recomputes `half - neg` for x and z with a `0x38` stack frame; our
-   compiler coalesces the duplicate and uses a `0x34` frame, and schedules
-   the negative-temp/subtract order differently. Every reference constant,
-   call and store has a counterpart; this is a compiler CSE/stack-slot/
-   operand-order residue, not missing logic.
+1. No open residues; every module row is 100.00%. `LIGHTNING::GenerateStrike`
+   matches exactly with the loop scratch `spread` declared at function scope
+   and `negSpreadZ` declared after the x-coordinate computation; this
+   reproduces the reference `0x38` frame, the three `-spread` spills
+   (`var_34/var_30/var_2C`) and the x/z expression schedule.
 2. **`Init` raw 100.00 effective 100**; `LIGHTNING_BASE::Init` is raw 100.00
    (no `*` marker after `/Ow`), all other base/Entity/destructor rows exact.
    `LIGHTNING::DrawThunder` is 100.00: the reference writes each vertex's
@@ -203,11 +196,10 @@ effective `Init` row and raised `Realize` 89.35 -> 91.72 (overall 92.59 ->
    (`start + CVECTOR(...)`), which produce the reference `0x14` stack frame
    and x87 spill layout, and each triangle stores its fields from
    `m_vertexCursor` directly.
-3. **Diagnostics outside acceptance.** `.text` is `0x52d2` against `0x52e2`
-   (0x10 short: GenerateStrike accounts for it); `.reloc` matches at
-   `0x5c0`; `.rdata` accepted and `.data` sizes match; analysis `.rdata` is
-   +0x20 from the debug directory. Rich is `COMPILER-MATCH`, full 7-entry set
-   and counts identical.
+3. **Diagnostics outside acceptance.** `.text` matches the reference size
+   `0x52e2`; `.reloc` matches at `0x5c0`; `.rdata` accepted and `.data` sizes
+   match; analysis `.rdata` is +0x20 from the debug directory. Rich is
+   `COMPILER-MATCH`, full 7-entry set and counts identical.
 
 ## Audit
 

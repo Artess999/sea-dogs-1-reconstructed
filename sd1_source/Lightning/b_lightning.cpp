@@ -166,6 +166,7 @@ void LIGHTNING::GenerateStrike()
 
     float angle = 0.6f - (float)rand() * 0.000036622212f + m_view->m_yaw;
     float radius = (float)rand() * 0.0045777764f + 50.0f;
+    float spread;
     currentPoint.x = (float)sin(angle) * radius + m_view->m_positionX;
     float randomValue = (float)rand() / 32767.0f;
     currentPoint.y = randomValue * 30.0f + 70.0f;
@@ -175,12 +176,12 @@ void LIGHTNING::GenerateStrike()
     {
         randomValue = (float)rand() / 32767.0f;
         nextPoint.y = currentPoint.y - (randomValue + 1.0f) * 6.0f;
-        float spread = nextPoint.y * 8.0f;
+        spread = nextPoint.y * 8.0f;
         spread = spread * 0.01f;
         float negSpreadX = -spread;
-        float negSpreadZ = -spread;
         randomValue = (float)rand() / 32767.0f;
         nextPoint.x = randomValue * (spread - negSpreadX) + negSpreadX + currentPoint.x;
+        float negSpreadZ = -spread;
         randomValue = (float)rand() / 32767.0f;
         nextPoint.z = randomValue * (spread - negSpreadZ) + negSpreadZ + currentPoint.z;
         AddSegment(currentPoint, nextPoint);
@@ -209,12 +210,12 @@ void LIGHTNING::GenerateStrike()
                 {
                     randomValue = (float)rand() / 32767.0f;
                     nextPoint.y = currentPoint.y - (randomValue + 1.0f) * 6.0f;
-                    float spread = nextPoint.y * 8.0f;
+                    spread = nextPoint.y * 8.0f;
                     spread = spread * 0.01f;
                     float negSpreadX = -spread;
-                    float negSpreadZ = -spread;
                     randomValue = (float)rand() / 32767.0f;
                     nextPoint.x = randomValue * (spread - negSpreadX) + negSpreadX + currentPoint.x;
+                    float negSpreadZ = -spread;
                     randomValue = (float)rand() / 32767.0f;
                     nextPoint.z = randomValue * (spread - negSpreadZ) + negSpreadZ + currentPoint.z;
                     AddSegment(currentPoint, nextPoint);
