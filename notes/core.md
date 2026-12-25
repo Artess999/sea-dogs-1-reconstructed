@@ -203,7 +203,6 @@ or handlers.
 | 0x10003cd0 | `LCORE::LCORE` | 37.68 | Field initialization order matches; VC6 uses eax rather than ebx as the zero register and a different prologue/epilogue |
 | 0x1000d070 | `CORE_DIALOG::FindLinkAt` | 38.96 | Logic matches; data/limit register roles (`esi`/`edx`) and loop-edge layout differ from reference |
 | 0x1000a430 | `LCORE::SaveGame` | 39.35 | In-place `m_prevLocation` fixed; long-lived locals and register/write-branch roles differ (frame 0x2bc vs ref 0x2c8) |
-| 0x1000b0f0 | `LCORE::LoadGame` | 41.97 | Typed headers/save buffers and remap logic match; frame 0x174 vs ref 0x2b8 from scoped buffers; inlined string/name scans differ |
 | 0x100014a0 | `CORE_ACTION::RunAction` | 63.57 | Functional identity restored: `LogActionMessage` inlines the action-log blocks with `g_actionLog*` globals, `ParseQuotedValue` is inlined with the reference quote scan and 15/16-argument bound, the address-taken shared `amount` scratch restores frame `0x22940`, and the negative `slotIdx` guard is present. Residue is C2 stack-slot pair ordering (`cmd`/`prev` and `typePtr`/`textPtr`), the `rem` computation (`sub`/`dec` vs reference `or`/`sub`/`add`), and register/spill tie-breaks in the switch cases |
 | 0x1000c810 | `LCORE::UpdateLoadingScreen` | 91.35 | Source matches the unpatched compiler output byte-for-byte (frame 0x208, loops, `strcat("seadogs.dat")`, handle check). Remaining residue is three binary patches in the reference image: `0x1000c84b` six NOPs replace `jle 0x1000c90e`, `0x1000c857` `EB 11` replaces `75 11`, and `0x1000c8ed` `EB 2C` replaces `75 2C`. Reccmp treats the skipped dead blocks in the reference as unreachable while our clean conditional branches keep them reachable; clean source cannot emit the patched NOPs/forced jumps |
 | 0x10006960 | `LCORE::LoadCharacterFiles` | 95.22 | Functional identity: loop/cleanup CFG, frame 0x254, local slots and all loader reads match. Residue is C2 register/scheduler tie-breaks: the isPlayer test keeps the player in EAX instead of ECX, the env block reuses one player load instead of reloading for the flags test, and the meta/name blocks use ECX/EDX for the array base instead of EDX/EAX |
@@ -1446,3 +1445,54 @@ decorated symbol `?SetState@CORE_DIALOG@@QAEHPADPBDH@Z` confirms
 `int __thiscall CORE_DIALOG::SetState(char *, const char *, int)`; no
 reference DLL/trace string anchors the parameters, so `pathName`, `nodeName`
 and `state` stay.
+
+## LCORE::LoadGame functional identity and residue (2026-12-25)
+
+REA IDA/Ghidra at `0x1000B0F0` (3354 bytes) confirms the complete body: fixed
+24-byte temp-name copy, `m_sequenceTimer`/`m_cinemaMenu` clear,
+`CORE_DecompressFile` + `CreateFileA`, `ClearGameData`, 0x48-byte
+`m_prevLocation` read, player count/header records (0x24-byte pointer + name),
+player pointer array allocation, per-player `new CORE_PLAYER`/size
+`ReadFile`/shared `saveBuffer`/`LoadFromBuffer`, `isPlayer == 1` selected
+index + `g_action.SetData` + `GetGameConfig` flags copy, `SetNameTables` and
+marque/world pointers, child(1..7)/slot(0..5) remap via header-pointer lookup
+then player-name lookup, quest-chunk extraction (`questCount`, 0x104 name,
+size/malloc/read, `RESOURCE\QUESTS\%s`, write/close/free only on a valid
+destination handle), script cleanup and per-script `LoadQuest` + inlined
+`FindScriptByName` + `LoadRecord`, marque/world/chunk reads and
+`CORE_ReadChunk`, marker read, old player deletion, `g_coreTable` clear,
+`switch (marker)` land/sea/default branches (counts rejected at >= 32),
+`CORE_ReadChunk` x2, close, selected-player location copy, location-type
+switch with menu-name guards, temp-file delete and return 1.
+
+Source fixes that moved the row from 41.97% to 82.78%: fixed-size `memcpy`
+for the temp name; `switch (marker)` for the reference `else`-first / sea /
+land block order; direct nested relink loops with `strcmp` argument order
+matching the inline byte loop; `FindScriptByName(LCORE *, const char *)` and
+`FindPlayerIndexByName` inline forms; shared `i`/`count`/`size` variables;
+`chunkCount` plus a separate `chunkRead` in the chunk block; `if
+(!(m_players[playerIndex] = new CORE_PLAYER))`; local `p` for the two tail
+pointer stores; and `questName[276]`/`scriptName[304]` buffer capacities,
+which reproduce the reference 0x2b8 frame and the two 304/276-byte stack
+slots around the 24-byte file name and 32-byte name buffer. `CORE_READChunk`
+was corrected to member `LCORE::ReadChunk(HANDLE)` (call sites emit the
+reference `mov ecx,ebx; call` sequence; body remains 100.00% and the
+catalogue symbol is `?ReadChunk@LCORE@@QAEHPAX@Z`). `CORE_WORLD_BLOCK` is
+packed to 0x61 bytes, restoring the reference `CORE_CORE_TABLE` offsets
+(`g_coreTable+0x1D69` coordinate data and `g_coreTable+0x1FEC`
+`hasCoordData`). `datacmp`: 461 variables MATCH, 0 issues.
+
+Residue (functional identity complete, no missing statements or handlers):
+the row is 82.78% because of C2 register/slot tie-breaks. The script-search
+inlining currently uses a count/scripts helper that keeps `m_scriptCount` in
+`EDI` instead of reloading it each iteration, and the stack slot density
+order permutes `hFile`/`playerHeaders`/`chunkCount`/`marker`/`size`/`nameptr`
+and swaps `questCount`/`this` relative to the reference; this in turn makes
+`this` and the `&m_playerCount` pointer trade `EBX`/`EBP`, causing cascading
+register-role differences in the quest/land/sea branches and the sea
+induction pointer's biased base. The prologue also lacks the reference dead
+`mov ecx,ebx`. All reads, calls, loops, bounds checks, guards, handlers and
+branch structure are present and matched. The reference's failure paths
+return 0 without `CloseHandle` (and the quest file buffer is freed only
+inside the valid-handle branch); the source preserves that original
+behaviour (`docs/original-engine-bugs.md`).

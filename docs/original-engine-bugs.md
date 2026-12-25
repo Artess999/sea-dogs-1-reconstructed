@@ -185,3 +185,22 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
   rejects a non-void function with no return statement, so our source ends
   with `return 0`; this adds one `xor eax,eax` before the epilogue. Callers do
   not consume the result.
+
+### 12. `LCORE::LoadGame` leaks its file handle on failure paths and the quest buffer on write-open failure (`CORE`, `0x1000b0f0`)
+
+- Source: `sd1_source/CORE/i_save.cpp`, `LCORE::LoadGame`.
+- The reference returns 0 without `CloseHandle` when the header allocation,
+  player array allocation, player construction, save-buffer allocation, land
+  or sea record count (>= 32) or sea player construction fails (for example
+  `0x1000b1b6`, `0x1000b221`, `0x1000b298`, `0x1000b8ce`, `0x1000bbbc`);
+  only the quest malloc failure closes the handle (`0x1000b733`). In the quest
+  extraction loop the buffer is freed (`0x1000b631`) only inside the block
+  entered when `CreateFileA` returns a valid handle, so a failed destination
+  open leaks the allocated buffer.
+- Evidence: REA IDA ASM/pseudocode at `0x1000b0f0` (failure epilogues without
+  `CloseHandle`, `CreateFileA` invalid-handle jump `0x1000b618` reaching the
+  loop increment while free is at `0x1000b631`); `notes/core.md`
+  (`LCORE::LoadGame` functional identity).
+- Reconstruction status: preserved verbatim to match `ref/` (the previous
+  reconstruction closed/freed on those paths; the source now keeps the
+  reference failure/leak behaviour).

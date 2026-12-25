@@ -41,7 +41,7 @@ int LCORE::WriteChunk(HANDLE hSaveFile, const char *fileName)
 // 0x1000AFD0: CORE_ReadChunk - extract a named file chunk from a save file.
 // ---------------------------------------------------------------------------
 
-int __stdcall CORE_ReadChunk(HANDLE hFile)
+int LCORE::ReadChunk(HANDLE hFile)
 {
     int nameLen;
     dword read;
@@ -680,21 +680,21 @@ int LCORE::SaveGame(const char *file)
 // 0x1000B0F0: LoadGame.
 // ---------------------------------------------------------------------------
 
-static CORE_PLAYER *FindPlayerByNamePtr(CORE_PLAYER **players, int count, const char *name)
-{
-    for (int i = 0; i < count; ++i)
-    {
-        if (players[i] && !strcmp(players[i]->m_profile.name, name))
-            return players[i];
-    }
-    return 0;
-}
-
 static int FindPlayerIndexByName(CORE_PLAYER **players, int count, const char *name)
 {
     for (int i = 0; i < count; ++i)
     {
-        if (players[i] && !strcmp(players[i]->m_profile.name, name))
+        if (!strcmp(players[i]->m_profile.name, name))
+            return i;
+    }
+    return -1;
+}
+
+static int FindScriptByName(CORE_SCRIPT **scripts, int count, const char *fileName)
+{
+    for (int i = 0; i < count; ++i)
+    {
+        if (!_strcmpi(scripts[i]->m_fileName, fileName))
             return i;
     }
     return -1;
@@ -703,70 +703,85 @@ static int FindPlayerIndexByName(CORE_PLAYER **players, int count, const char *n
 int LCORE::LoadGame(const char *file)
 {
     char fileName[24];
-    strcpy(fileName, g_tempSaveFilePathLoad);
+    char questName[276];
+    char scriptName[304];
+    char nameBuffer[32];
+    dword read;
+    int i;
+    int count;
+    dword size;
+    HANDLE hFile;
+    CORE_PLAYER_HEADER *playerHeaders;
+    CORE_PLAYER_SAVE *saveBuffer;
+    int headerIndex;
+    int playerIndex;
+    int questCount;
+    dword questSize;
+    int disposeIndex;
+    int scriptCount;
+    int recIndex;
+    int chunkIndex;
+    byte marker;
+    int charIndex;
+    CORE_ENV *env;
+    int childIndex;
+    CORE_PLAYER *oldChild;
+    int slotIndex;
+    CORE_PLAYER *oldSlot;
+    void *questBuffer;
+    HANDLE questFile;
+    CORE_CHAR_RECORD *charRecord;
+    CORE_TOWN_RECORD *townRecord;
+    int townPlayerIndex;
+    CORE_CHAR_RECORD *seaRecord;
+    CORE_PLAYER_SAVE *seaBuffer;
+    int seaPlayerIndex;
+
+    memcpy(fileName, g_tempSaveFilePathLoad, sizeof(g_tempSaveFilePathLoad));
     m_sequenceTimer = 0;
     m_cinemaMenu = 0;
     CORE_DecompressFile(file, fileName);
-    HANDLE h = CreateFileA(fileName, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
-    if (h == (HANDLE)-1)
+    hFile = CreateFileA(fileName, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
+    if (hFile == (HANDLE)-1)
         return 0;
     ClearGameData();
-    dword read = 0;
-    ReadFile(h, &m_prevLocation, 0x48, &read, 0);
-    ReadFile(h, &m_playerCount, 4, &read, 0);
-    int totalSize = sizeof(CORE_PLAYER_HEADER) * m_playerCount;
-    CORE_PLAYER_HEADER *playerHeaders = (CORE_PLAYER_HEADER *)malloc(totalSize);
+    ReadFile(hFile, &m_prevLocation, 0x48, &read, 0);
+    ReadFile(hFile, &m_playerCount, 4, &read, 0);
+    playerHeaders = (CORE_PLAYER_HEADER *)malloc(sizeof(CORE_PLAYER_HEADER) * m_playerCount);
     if (!playerHeaders)
-    {
-        CloseHandle(h);
         return 0;
-    }
-    for (int headerIndex = 0; headerIndex < m_playerCount; ++headerIndex)
+    for (headerIndex = 0; headerIndex < m_playerCount; ++headerIndex)
     {
-        ReadFile(h, &playerHeaders[headerIndex].pointer, 4, &read, 0);
-        ReadFile(h, playerHeaders[headerIndex].name, 0x20, &read, 0);
+        ReadFile(hFile, &playerHeaders[headerIndex].pointer, 4, &read, 0);
+        ReadFile(hFile, playerHeaders[headerIndex].name, 0x20, &read, 0);
     }
     m_players = (CORE_PLAYER **)malloc(4 * m_playerCount);
     if (!m_players)
-    {
-        free(playerHeaders);
-        CloseHandle(h);
         return 0;
-    }
-    CORE_PLAYER_SAVE *saveBuffer = 0;
-    for (int playerIndex = 0; playerIndex < m_playerCount; ++playerIndex)
+    saveBuffer = 0;
+    for (playerIndex = 0; playerIndex < m_playerCount; ++playerIndex)
     {
-        CORE_PLAYER *p = new CORE_PLAYER;
-        m_players[playerIndex] = p;
-        if (!p)
-        {
-            free(playerHeaders);
-            CloseHandle(h);
+        if (!(m_players[playerIndex] = new CORE_PLAYER))
             return 0;
-        }
-        dword size = 0;
-        ReadFile(h, &size, 4, &read, 0);
+        ReadFile(hFile, &size, 4, &read, 0);
         if (!saveBuffer)
         {
             saveBuffer = (CORE_PLAYER_SAVE *)malloc(size);
             if (!saveBuffer)
-            {
-                free(playerHeaders);
-                CloseHandle(h);
                 return 0;
-            }
         }
-        ReadFile(h, saveBuffer, size, &read, 0);
-        p->LoadFromBuffer(saveBuffer);
-        if (p->m_profile.isPlayer == 1)
+        ReadFile(hFile, saveBuffer, size, &read, 0);
+        m_players[playerIndex]->LoadFromBuffer(saveBuffer);
+        if (m_players[playerIndex]->m_profile.isPlayer == 1)
         {
             m_selectedPlayer = playerIndex;
-            g_action.SetData(p, m_players, m_playerCount, (int)m_audio);
-            CORE_ENV *env = (CORE_ENV *)m_api->GetGameConfig();
+            g_action.SetData(m_players[playerIndex], m_players, m_playerCount, (int)m_audio);
+            env = (CORE_ENV *)m_api->GetGameConfig();
             if (env)
-                env->flags = p->m_block.flags;
+                env->flags = m_players[playerIndex]->m_block.flags;
         }
-        p->SetNameTables(&g_goodsNames[0][0], &g_itemNames[0][0]);
+        m_players[playerIndex]->SetNameTables(&g_goodsNames[0][0], &g_itemNames[0][0]);
+        CORE_PLAYER *p = m_players[playerIndex];
         p->m_pMarqueStates = &g_marqueStates[0];
         p->m_pWorldTable = &g_worldTable.count;
     }
@@ -774,199 +789,182 @@ int LCORE::LoadGame(const char *file)
         free(saveBuffer);
     if (m_selectedPlayer >= 0)
     {
-        CORE_PLAYER *selectedPlayer = m_players[m_selectedPlayer];
-        for (int childIndex = 1; childIndex < 8; ++childIndex)
+        for (childIndex = 1; childIndex < 8; ++childIndex)
         {
-            CORE_PLAYER *oldChild = selectedPlayer->m_children[childIndex];
+            oldChild = m_players[m_selectedPlayer]->m_children[childIndex];
             if (!oldChild)
                 continue;
-            int idx = -1;
-            for (int headerIndex = 0; headerIndex < m_playerCount; ++headerIndex)
+            for (headerIndex = 0; headerIndex < m_playerCount; ++headerIndex)
             {
                 if (playerHeaders[headerIndex].pointer == oldChild)
                 {
-                    idx = FindPlayerIndexByName(m_players, m_playerCount, playerHeaders[headerIndex].name);
+                    for (i = 0; i < m_playerCount; ++i)
+                    {
+                        if (!strcmp(playerHeaders[headerIndex].name, m_players[i]->m_profile.name))
+                        {
+                            m_players[m_selectedPlayer]->m_children[childIndex] = m_players[i];
+                            break;
+                        }
+                    }
                     break;
                 }
             }
-            if (idx >= 0)
-                selectedPlayer->m_children[childIndex] = m_players[idx];
         }
-        for (int slotIndex = 0; slotIndex < 6; ++slotIndex)
+        for (slotIndex = 0; slotIndex < 6; ++slotIndex)
         {
-            CORE_PLAYER *oldSlot = selectedPlayer->m_slots[slotIndex];
+            oldSlot = m_players[m_selectedPlayer]->m_slots[slotIndex];
             if (!oldSlot)
                 continue;
-            int idx = -1;
-            for (int headerIndex = 0; headerIndex < m_playerCount; ++headerIndex)
+            for (headerIndex = 0; headerIndex < m_playerCount; ++headerIndex)
             {
                 if (playerHeaders[headerIndex].pointer == oldSlot)
                 {
-                    idx = FindPlayerIndexByName(m_players, m_playerCount, playerHeaders[headerIndex].name);
+                    for (i = 0; i < m_playerCount; ++i)
+                    {
+                        if (!strcmp(playerHeaders[headerIndex].name, m_players[i]->m_profile.name))
+                        {
+                            m_players[m_selectedPlayer]->m_slots[slotIndex] = m_players[i];
+                            break;
+                        }
+                    }
                     break;
                 }
             }
-            if (idx >= 0)
-                selectedPlayer->m_slots[slotIndex] = m_players[idx];
         }
     }
     free(playerHeaders);
-    int dialogCount = 0;
-    ReadFile(h, &dialogCount, 4, &read, 0);
-    for (int dialogIndex = 0; dialogIndex < dialogCount; ++dialogIndex)
+    ReadFile(hFile, &questCount, 4, &read, 0);
+    for (i = 0; i < questCount; ++i)
     {
-        char nameBuffer[260];
-        dword size = 0;
-        ReadFile(h, nameBuffer, 0x104, &read, 0);
-        ReadFile(h, &size, 4, &read, 0);
-        if ((int)size > 0)
+        ReadFile(hFile, questName, 0x104, &read, 0);
+        ReadFile(hFile, &questSize, 4, &read, 0);
+        if ((int)questSize > 0)
         {
-            void *buf = malloc(size);
-            if (!buf)
+            questBuffer = malloc(questSize);
+            if (!questBuffer)
             {
-                CloseHandle(h);
+                CloseHandle(hFile);
                 return 0;
             }
-            ReadFile(h, buf, size, &read, 0);
-            wsprintfA(ExistingFileName, g_questFileLoadPathFormat, nameBuffer);
-            HANDLE questFile = CreateFileA(ExistingFileName, 0x40000000u, 1u, 0, 2u, 0x80u, 0);
+            ReadFile(hFile, questBuffer, questSize, &read, 0);
+            wsprintfA(ExistingFileName, g_questFileLoadPathFormat, questName);
+            questFile = CreateFileA(ExistingFileName, 0x40000000u, 1u, 0, 2u, 0x80u, 0);
             if (questFile != (HANDLE)-1)
             {
-                WriteFile(questFile, buf, size, &read, 0);
+                WriteFile(questFile, questBuffer, questSize, &read, 0);
                 CloseHandle(questFile);
+                free(questBuffer);
             }
-            free(buf);
         }
     }
-    if (m_scriptCount > 0)
+    for (disposeIndex = 0; disposeIndex < m_scriptCount; ++disposeIndex)
     {
-        for (int i = 0; i < m_scriptCount; ++i)
+        if (m_scripts[disposeIndex])
         {
-            if (m_scripts[i])
-            {
-                m_scripts[i]->FreeBuffer();
-                delete m_scripts[i];
-            }
+            m_scripts[disposeIndex]->FreeBuffer();
+            delete m_scripts[disposeIndex];
         }
     }
     m_scriptCount = 0;
-    int scriptCount = 0;
-    ReadFile(h, &scriptCount, 4, &read, 0);
-    for (int savedScriptIndex = 0; savedScriptIndex < scriptCount; ++savedScriptIndex)
+    ReadFile(hFile, &scriptCount, 4, &read, 0);
+    for (i = 0; i < scriptCount; ++i)
     {
-        char nameBuffer[260];
-        int recIndex = 0;
-        ReadFile(h, nameBuffer, 0x104, &read, 0);
-        ReadFile(h, &recIndex, 4, &read, 0);
-        LoadQuest(nameBuffer, 0);
-        for (int i = 0; i < m_scriptCount; ++i)
-        {
-            if (!_strcmpi(m_scripts[i]->m_fileName, nameBuffer))
-            {
-                m_scripts[i]->LoadRecord(recIndex);
-                break;
-            }
-        }
+        ReadFile(hFile, scriptName, 0x104, &read, 0);
+        ReadFile(hFile, &recIndex, 4, &read, 0);
+        LoadQuest(scriptName, 0);
+        int scriptIndex = FindScriptByName(m_scripts, m_scriptCount, scriptName);
+        if (scriptIndex >= 0)
+            m_scripts[scriptIndex]->LoadRecord(recIndex);
     }
-    ReadFile(h, g_marqueStates, 0x14, &read, 0);
-    ReadFile(h, &g_worldTable, 0xC504, &read, 0);
-    dword chunkCount = 0;
-    ReadFile(h, &chunkCount, 4, &read, 0);
-    for (dword k = 0; k < chunkCount; ++k)
-        CORE_ReadChunk(h);
-    byte marker = 0;
-    ReadFile(h, &marker, 1, &read, 0);
-    for (int charIndex = 0; charIndex < g_coreTable.count; ++charIndex)
+    ReadFile(hFile, g_marqueStates, 0x14, &read, 0);
+    ReadFile(hFile, &g_worldTable, 0xC504, &read, 0);
     {
-        CORE_CHAR_RECORD *record = &g_coreTable.chars[charIndex];
-        if (record->player && record->active)
-            delete record->player;
+        int chunkCount;
+        dword chunkRead;
+        ReadFile(hFile, &chunkCount, 4, &chunkRead, 0);
+        for (chunkIndex = 0; chunkIndex < chunkCount; ++chunkIndex)
+            ReadChunk(hFile);
+    }
+    ReadFile(hFile, &marker, 1, &read, 0);
+    for (charIndex = 0; charIndex < g_coreTable.count; ++charIndex)
+    {
+        charRecord = &g_coreTable.chars[charIndex];
+        if (charRecord->player && charRecord->active)
+            delete charRecord->player;
     }
     memset(&g_coreTable, 0, 0x1FF0);
-    if (marker == 'l')
+    switch (marker)
     {
-        m_loadedLandWorld = 1;
-        dword count = 0;
-        ReadFile(h, &count, 4, &read, 0);
-        if (count >= 32)
-        {
-            CloseHandle(h);
-            return 0;
-        }
-        g_townRecordCount = (int)count;
-        for (dword j = 0; j < count; ++j)
-        {
-            CORE_TOWN_RECORD *record = &g_townRecords[j];
-            ReadFile(h, &record->active, 4, &read, 0);
-            if (record->active)
+        case 'l':
+            m_loadedLandWorld = 1;
+            ReadFile(hFile, &count, 4, &read, 0);
+            if (count >= 32)
+                return 0;
+            g_townRecordCount = count;
+            for (i = 0; i < count; ++i)
             {
-                char nameBuffer[32];
-                ReadFile(h, nameBuffer, 0x20, &read, 0);
-                int idx = FindPlayerIndexByName(m_players, m_playerCount, nameBuffer);
-                if (idx >= 0)
+                townRecord = &g_townRecords[i];
+                ReadFile(hFile, &townRecord->active, 4, &read, 0);
+                if (townRecord->active)
                 {
-                    record->player = m_players[idx];
-                    record->index = idx;
+                    ReadFile(hFile, nameBuffer, 0x20, &read, 0);
+                    townPlayerIndex = FindPlayerIndexByName(m_players, m_playerCount, nameBuffer);
+                    if (townPlayerIndex >= 0)
+                    {
+                        townRecord->player = m_players[townPlayerIndex];
+                        townRecord->index = townPlayerIndex;
+                    }
+                    ReadFile(hFile, townRecord->data, 0x10, &read, 0);
                 }
-                ReadFile(h, record->data, 0x10, &read, 0);
             }
-        }
-        ReadFile(h, &g_townWorldBlock, 0x61, &read, 0);
-    }
-    else if (marker == 's')
-    {
-        m_loadedSeaWorld = 1;
-        dword count = 0;
-        ReadFile(h, &count, 4, &read, 0);
-        if (count >= 32)
-        {
-            CloseHandle(h);
-            return 0;
-        }
-        g_coreTable.count = (int)count;
-        for (dword j = 0; j < count; ++j)
-        {
-            CORE_CHAR_RECORD *record = &g_coreTable.chars[j];
-            ReadFile(h, &record->unk_0C, 4, &read, 0);
-            ReadFile(h, record->data, 0xD8, &read, 0);
-            dword size = 0;
-            ReadFile(h, &size, 4, &read, 0);
-            if (size)
+            ReadFile(hFile, &g_townWorldBlock, 0x61, &read, 0);
+            break;
+        case 's':
+            m_loadedSeaWorld = 1;
+            ReadFile(hFile, &count, 4, &read, 0);
+            if (count >= 32)
+                return 0;
+            g_coreTable.count = count;
+            for (i = 0; i < count; ++i)
             {
-                record->active = 1;
-                record->player = new CORE_PLAYER;
-                if (!record->player)
+                seaRecord = &g_coreTable.chars[i];
+                ReadFile(hFile, &seaRecord->unk_0C, 4, &read, 0);
+                ReadFile(hFile, seaRecord->data, 0xD8, &read, 0);
+                ReadFile(hFile, &size, 4, &read, 0);
+                if (size)
                 {
-                    CloseHandle(h);
-                    return 0;
+                    seaRecord->active = 1;
+                    seaRecord->player = new CORE_PLAYER;
+                    if (!seaRecord->player)
+                        return 0;
+                    seaBuffer = (CORE_PLAYER_SAVE *)malloc(size);
+                    ReadFile(hFile, seaBuffer, size, &read, 0);
+                    seaRecord->player->LoadFromBuffer(seaBuffer);
+                    if (seaBuffer)
+                        free(seaBuffer);
                 }
-                CORE_PLAYER_SAVE *buf = (CORE_PLAYER_SAVE *)malloc(size);
-                ReadFile(h, buf, size, &read, 0);
-                record->player->LoadFromBuffer(buf);
-                free(buf);
+                else
+                {
+                    seaRecord->active = 0;
+                    ReadFile(hFile, nameBuffer, 0x20, &read, 0);
+                    seaPlayerIndex = FindPlayerIndexByName(m_players, m_playerCount, nameBuffer);
+                    if (seaPlayerIndex >= 0)
+                        seaRecord->player = m_players[seaPlayerIndex];
+                }
             }
-            else
-            {
-                record->active = 0;
-                char nameBuffer[32];
-                ReadFile(h, nameBuffer, 0x20, &read, 0);
-                record->player = FindPlayerByNamePtr(m_players, m_playerCount, nameBuffer);
-            }
-        }
-        ReadFile(h, &g_coreTable.world, 0x61, &read, 0);
-        g_coreTable.hasCoordData = 0;
-        dword got = 0;
-        if (ReadFile(h, g_coreTable.coordData, 0x280, &got, 0) && got)
-            g_coreTable.hasCoordData = 1;
+            ReadFile(hFile, &g_coreTable.world, 0x61, &read, 0);
+            g_coreTable.hasCoordData = 0;
+            if (ReadFile(hFile, g_coreTable.coordData, 0x280, &read, 0) && read)
+                g_coreTable.hasCoordData = 1;
+            break;
+        default:
+            count = 0;
+            ReadFile(hFile, &count, 4, &read, 0);
+            break;
     }
-    else
-    {
-        dword trailingCount = 0;
-        ReadFile(h, &trailingCount, 4, &read, 0);
-    }
-    CORE_ReadChunk(h);
-    CORE_ReadChunk(h);
-    CloseHandle(h);
+    ReadChunk(hFile);
+    ReadChunk(hFile);
+    CloseHandle(hFile);
     if (m_selectedPlayer >= 0)
         m_location = m_players[m_selectedPlayer]->m_profile.location;
     switch (m_location.type)
@@ -974,13 +972,16 @@ int LCORE::LoadGame(const char *file)
         case 1:
             m_questCheckPending = 1;
             m_state = 0;
-            strcpy(m_menuName, g_menuSeaSector);
-            strcpy(m_subName, g_defaultSubName);
-            if (!_strcmpi(m_menuName, g_menuCinema))
+            if (g_menuSeaSector)
             {
-                unk_988 = 0;
-                m_forceInterfaceReload = 1;
-                m_cinemaMenu = 1;
+                strcpy(m_menuName, g_menuSeaSector);
+                strcpy(m_subName, g_defaultSubName);
+                if (!_strcmpi(m_menuName, g_menuCinema))
+                {
+                    unk_988 = 0;
+                    m_forceInterfaceReload = 1;
+                    m_cinemaMenu = 1;
+                }
             }
             break;
         case 2:
@@ -990,25 +991,31 @@ int LCORE::LoadGame(const char *file)
         case 6:
             m_questCheckPending = 1;
             m_state = 0;
-            strcpy(m_menuName, g_menuLandSector);
-            strcpy(m_subName, g_defaultSubName);
-            if (!_strcmpi(m_menuName, g_menuCinema))
+            if (g_menuLandSector)
             {
-                unk_988 = 0;
-                m_forceInterfaceReload = 1;
-                m_cinemaMenu = 1;
+                strcpy(m_menuName, g_menuLandSector);
+                strcpy(m_subName, g_defaultSubName);
+                if (!_strcmpi(m_menuName, g_menuCinema))
+                {
+                    unk_988 = 0;
+                    m_forceInterfaceReload = 1;
+                    m_cinemaMenu = 1;
+                }
             }
             break;
         case 8:
             m_questCheckPending = 1;
             m_state = 0;
-            strcpy(m_menuName, g_menuBoarding);
-            strcpy(m_subName, g_defaultSubName);
-            if (!_strcmpi(m_menuName, g_menuCinema))
+            if (g_menuBoarding)
             {
-                unk_988 = 0;
-                m_forceInterfaceReload = 1;
-                m_cinemaMenu = 1;
+                strcpy(m_menuName, g_menuBoarding);
+                strcpy(m_subName, g_defaultSubName);
+                if (!_strcmpi(m_menuName, g_menuCinema))
+                {
+                    unk_988 = 0;
+                    m_forceInterfaceReload = 1;
+                    m_cinemaMenu = 1;
+                }
             }
             break;
         default:
@@ -1020,7 +1027,6 @@ int LCORE::LoadGame(const char *file)
     return 1;
 }
 
-// ---------------------------------------------------------------------------
 // 0x1000C420: GetLocationText.
 // ---------------------------------------------------------------------------
 

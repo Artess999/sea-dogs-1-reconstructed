@@ -518,12 +518,15 @@ struct CORE_CHAR_RECORD
     int data[54];         // +0x10 .. +0xE7
 };
 
+#pragma pack(push, 1)
 struct CORE_WORLD_BLOCK
 {
     byte unk_00[0x18];  // +0x00 .. +0x17
     int fieldValues[6];  // +0x18 .. +0x2F
     byte unk_30[0x31];  // +0x30 .. +0x60
 };
+
+#pragma pack(pop)
 
 struct CORE_CORE_TABLE
 {
@@ -594,6 +597,7 @@ public:
     int SaveGame(const char *file);                          // 0x1000A430
     int WriteChunk(HANDLE hSaveFile, const char *fileName);  // 0x1000AEB0
     int LoadGame(const char *file);                          // 0x1000B0F0
+    int ReadChunk(HANDLE hFile);                             // 0x1000AFD0
     int SaveDialogFiles(HANDLE hFile);                       // 0x1000BE30
     CORE_PLAYER *FindPlayerByLocation(CORE_LOCATION *loc);   // 0x1000BF90
     void GetLocationText(CORE_LOCATION *loc, char *out);     // 0x1000C420
@@ -662,7 +666,6 @@ public:
     int unk_994;                   // +0x994
 };
 
-int __stdcall CORE_ReadChunk(HANDLE hFile);                           // 0x1000AFD0
 int __stdcall CORE_CompressFile(const char *src, const char *dst);    // 0x1000C000
 int __stdcall CORE_DecompressFile(const char *src, const char *dst);  // 0x1000C210
 
