@@ -1092,3 +1092,18 @@ import or resource is missing.
   variables / 0 issues, `verexp` empty, 12 vtables 100%, `.text` parity
   `0x1b30a`; reccmp `--nolib` Accuracy/Progress **92.84%**, Implemented
   **229 / 229**.
+- **STATUS_PLAYER::UpdateExperience (0x10002970) exact and REA/naming recheck
+  (2026-12-25):** row is now `100%`. REA IDA/Ghidra bodies confirm the outer
+  parent loop with `delta /= 2`, the XP accumulation and threshold/rank loop,
+  the rank-up block, the next-rank threshold walk, the block-flag skill point
+  awards and the level/return/clamp tail. Source-shape closure: the two
+  threshold walks use separate `threshold`/`stepThreshold` locals (which also
+  gives the reference `+0x14`/`+0x10` `/Od` stack-slot hash order), the rank-up
+  path increments `newRankNum` for the loop limit, and the level local is
+  `unsigned int result` with the sign clamp checked through `cur->m_level`,
+  reproducing the reference operand order and `jns` clamp (the signed/combined
+  forms canonicalised to the `neg`/`add 6` shape). No reference string names
+  the method or its parameter; canonical `UpdateExperience` is retained.
+  `datacmp` remains 1078 variables / 0 issues, `verexp` empty, 12 vtables 100%,
+  `.text` parity `0x1b30a`; reccmp `--nolib` Accuracy/Progress **93.03%**,
+  Implemented **229 / 229**.

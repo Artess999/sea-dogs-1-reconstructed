@@ -9,9 +9,8 @@ int STATUS_PLAYER::UpdateExperience(int delta)
     STATUS_PLAYER *cur = this;
     for (;;)
     {
-        int accumulatedXp = delta + cur->m_experience;
-        cur->m_experience = accumulatedXp;
-        int remainingXp = accumulatedXp;
+        cur->m_experience += delta;
+        int remainingXp = cur->m_experience;
         int newRankNum = 1;
         int threshold = 3000;
         while (1)
@@ -28,53 +27,35 @@ int STATUS_PLAYER::UpdateExperience(int delta)
         {
             cur->m_rankNum = newRankNum;
             int step = 0;
-            int stepLimit = newRankNum + 1;
+            ++newRankNum;
             cur->m_levelUpPending = 1;
             int stepThreshold = 3000;
-            int newNextRank = 0;
-            if (stepLimit > 0)
+            int newNextRank;
+            while (step < newRankNum)
             {
-                do
+                if (step == 0)
+                    newNextRank = 0;
+                else if (step == 1)
+                    newNextRank = 3000;
+                else
                 {
-                    if (step)
-                    {
-                        if (step == 1)
-                            newNextRank = 3000;
-                        else
-                        {
-                            stepThreshold = (int)((float)stepThreshold * g_rankThresholdScale);
-                            newNextRank += stepThreshold;
-                        }
-                    }
-                    else
-                    {
-                        newNextRank = 0;
-                    }
-                    ++step;
-                } while (step < stepLimit);
+                    stepThreshold = (int)((float)stepThreshold * g_rankThresholdScale);
+                    newNextRank += stepThreshold;
+                }
+                ++step;
             }
             int blockFlags = cur->m_blockFlags;
             cur->m_nextRank = newNextRank;
             if (blockFlags & 4)
-            {
-                cur->m_freeSkillPoints = 5 * rankDelta + cur->m_freeSkillPoints;
-            }
+                cur->m_freeSkillPoints += 5 * rankDelta;
+            else if (blockFlags & 8)
+                cur->m_freeSkillPoints += 4 * rankDelta;
             else
-            {
-                if (blockFlags & 8)
-                {
-                    cur->m_freeSkillPoints += 4 * rankDelta;
-                }
-                else
-                {
-                    cur->m_freeSkillPoints = 3 * rankDelta + cur->m_freeSkillPoints;
-                }
-            }
+                cur->m_freeSkillPoints += 3 * rankDelta;
         }
-        int half = (cur->m_rankNum - 1) / 2;
-        int result = 6 - half - cur->unk_7C0;
+        unsigned int result = 6 - (cur->m_rankNum - 1) / 2 - cur->unk_7C0;
         cur->m_level = result;
-        if (result < 0)
+        if (cur->m_level < 0)
             cur->m_level = 0;
         if (cur->m_isPlayer == 1)
             return result;
