@@ -271,25 +271,21 @@ char *TWN_PATH::GetKey(const char *app, const char *key)
     expanded[0] = 0;
     if (m_value)
     {
-        unsigned int in = 0;
-        if (strlen(m_value) + 1 != 0)
+        char *value = m_value;
+        for (unsigned int in = 0; in < strlen(m_value) + 1; ++in)
         {
-            do
+            char c = value[in];
+            if (c == '$')
             {
-                char c = m_value[in];
-                if (c == '$')
-                {
-                    strcat(expanded, m_language);
-                    out = (unsigned int)strlen(expanded);
-                    expanded[out] = 0;
-                }
-                else
-                {
-                    expanded[out++] = c;
-                    expanded[out] = 0;
-                }
-                ++in;
-            } while (in < strlen(m_value) + 1);
+                strcat(expanded, m_language);
+                out = (unsigned int)strlen(expanded);
+                expanded[out] = 0;
+            }
+            else
+            {
+                expanded[out++] = c;
+                expanded[out] = 0;
+            }
         }
         strcpy(m_value, expanded);
     }
