@@ -80,39 +80,51 @@ void Menu2D::AttachEditBoxButtons(MenuEditBox *edit, RECT *rc1, RECT *rc2, int s
 
     int flags = baseFlags | 0x10;
 
-    MenuButton *up = new MenuButton(m_owner);
-    if (up)
+    MenuButton *up = 0;
+    MenuButton *createdUp = new MenuButton(m_owner);
+    if (!createdUp)
     {
-        if (!up->Setup(0, rc1, state, flags, (int)MenuEmptyCallback, (int)edit))
+        up = 0;
+    }
+    else
+    {
+        if (!createdUp->Setup(0, rc1, state, flags, (int)MenuEmptyCallback, (int)edit))
         {
-            static_cast<MenuControl *>(up)->~MenuControl();
-            operator delete(up);
+            static_cast<MenuControl *>(createdUp)->~MenuControl();
+            operator delete(createdUp);
             up = 0;
         }
         else
         {
-            m_widgets[m_widgetCount] = up;
+            m_widgets[m_widgetCount] = createdUp;
             m_widgets[m_widgetCount]->m_type = 0;
             ++m_widgetCount;
+            up = createdUp;
         }
     }
     edit->m_scrollUp = up;
     up->SetSize(60);
 
-    MenuButton *down = new MenuButton(m_owner);
-    if (down)
+    MenuButton *down = 0;
+    MenuButton *createdDown = new MenuButton(m_owner);
+    if (!createdDown)
     {
-        if (!down->Setup(1, rc2, state, flags, (int)MenuEmptyCallback, (int)edit))
+        down = 0;
+    }
+    else
+    {
+        if (!createdDown->Setup(1, rc2, state, flags, (int)MenuEmptyCallback, (int)edit))
         {
-            static_cast<MenuControl *>(down)->~MenuControl();
-            operator delete(down);
+            static_cast<MenuControl *>(createdDown)->~MenuControl();
+            operator delete(createdDown);
             down = 0;
         }
         else
         {
-            m_widgets[m_widgetCount] = down;
+            m_widgets[m_widgetCount] = createdDown;
             m_widgets[m_widgetCount]->m_type = 0;
             ++m_widgetCount;
+            down = createdDown;
         }
     }
     edit->m_scrollDown = down;
