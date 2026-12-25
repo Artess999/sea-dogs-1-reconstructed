@@ -288,10 +288,8 @@ dword TOWN::Execute(dword delta)
     return 1;
 }
 
-// The reference keeps a frame pointer for Realize (the original timing read
-// used inline rdtsc, which is omitted; see notes/town.md).
-#pragma optimize("y", off)
-
+// The reference timing read after UiUpdate is an inline rdtsc that stores EAX
+// back into the key slot (user-approved 2026-12-26; see notes/town.md).
 long TOWN::Realize(dword, long key)
 {
     POINT Point;
@@ -301,12 +299,15 @@ long TOWN::Realize(dword, long key)
     if (g_api->GetCameraSlotByIndex(key))
         return 0;
     g_uiManager.UiUpdate();
+    __asm
+        {
+        rdtsc
+        mov key, eax
+        }
     g_api2d->DrawSpriteBlend(0, (dword)-2, g_mainSurface, reinterpret_cast<RECT *>(&g_screenLeft),
                              reinterpret_cast<RECT *>(&g_screenLeft), 0);
     return 1;
 }
-
-#pragma optimize("y", on)
 
 dword TOWN::ProcessMessage(LPBYTE pData)
 {

@@ -178,19 +178,18 @@ rows below 70%, 9 between 70% and 100%). No row is missing a body, handler or
 statement: every low row was checked against its reference diff. The residue
 classes are:
 
-1. **Frame pointer / omitted hardware `rdtsc`**: the project flags include
-   `/Oy`, so our functions omit `push ebp/mov ebp,esp` where the reference uses
-   a frame pointer; `TOWN::f4` also omits the non-behavioural inline `rdtsc`
-   (style forbids intrinsics; same treatment as SEA). Removing `/Oy` dropped
-   average instruction similarity from 0.788 to 0.653 in a probe, so the
-   RANSACK flags are kept.
+1. **Frame pointer**: the project flags include `/Oy`, so our functions omit
+   `push ebp/mov ebp,esp` where the reference uses a frame pointer.
+   `TOWN::Realize` now has its inline `rdtsc` timing read restored (the
+   user-approved 2026-12-26 inline-assembly exception; see the dated section
+   at the end), which also supplies its reference EBP frame. Removing `/Oy`
+   dropped average instruction similarity from 0.788 to 0.653 in a probe, so
+   the RANSACK flags are kept.
 2. **Compiler scheduling / branch layout / register allocation** in the shared
    UI framework port (the same kind of residues as RANSACK pass 3):
-   `TOWN::Realize`, `ProcessMessage`, `TWN_DrawTextBlock`,
-   `TWN_CreateTextBox`, `TWN_2D::ProcessEvent`, `TWN_FONT::BlendSurfaces`,
-   `TWN_TEXTPANEL::Layout`, `TWN_PATH` helpers, and the `TWN_UI_MANAGER`
-   dispatch methods. Diffs show the same branches/handlers with reordered
-   blocks/registers.
+   `ProcessMessage`, `TWN_DrawTextBlock`, `TWN_CreateTextBox`, `TWN_PATH`
+   helpers, and the `TWN_UI_MANAGER` dispatch methods. Diffs show the same
+   branches/handlers with reordered blocks/registers.
 3. **Trade/shipyard source shape and x87 codegen**: trade callbacks now live
    in `trade_callbacks.cpp` (`TwnTradeEditNotify` 100%, `TwnTradeTextDraw`
    100%, `TwnTradeButtonNotify` 100%); shipyard callbacks were rewritten to
@@ -2334,3 +2333,19 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   `int __thiscall TWN_2D::ProcessEvent(POINT *, int, int, int)`; no reference
   TOWN DLL string mentions `ProcessEvent`, `pt`, `event`, `wParam`, `lParam`
   or `m_drawPos`, so the canonical method name and semantic names are retained.
+
+## `TOWN::Realize` exact match (2026-12-26)
+
+- Restored the reference inline timing read after `TWN_UI_MANAGER::UiUpdate`
+  (`0x1000880d` call to `0x10011cc0`, then `0x10008817 rdtsc; mov [ebp+arg_4],
+  eax`) as the user-approved 2026-12-26 `__asm` block (`rdtsc; mov key, eax`)
+  in `sd1_source/TOWN/TOWN.cpp`, with the surrounding C unchanged. Inline
+  assembly itself forces the reference EBP frame, so the scoped
+  `#pragma optimize("y", off)` around the function was removed.
+- `TOWN::Realize` is now **100.00%** (121/121 bytes) and drops out of the
+  taken method queue; re-measured TOWN Accuracy/Progress **99.75% / 99.75%**,
+  Implemented **210 / 210**, `.text` parity `0x1855a bytes on both sides`,
+  `datacmp` 862 variables / 0 issues, 10/10 vtables 100%, `verexp` empty.
+- Naming recheck: decorated symbol `?Realize@TOWN@@UAEJKJ@Z` confirms
+  `long __thiscall TOWN::Realize(unsigned long, long)`; semantic parameter
+  names are retained.
