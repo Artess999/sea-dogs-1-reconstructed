@@ -3,10 +3,25 @@
 Status: **IN PROGRESS** (target closure still open). Current RTM measurement:
 
 - `Implemented: 100.00% (97/97)`
-- `Accuracy: 87.31%`, `Progress: 87.31%`
+- `Accuracy: 87.90%`, `Progress: 87.90%`
 - `.text` accepted/analysis parity: `0x125c0` bytes on both sides
 - `datacmp` 362 variables / 0 issues, `verexp` empty, 6/6 vtables 100%
 - C4715 is expected for `SendTargetEvent` (reference leaves EAX unchanged on non-return paths); existing `h_mapui.cpp` C4244 warnings remain
+
+## `NAVIGATOR_MAP::Offscreen` 42.62% -> 100.00% (2026-12-25)
+
+The reference uses the natural nested row/column walk rather than a manual
+offset accumulator: `m_grid[row * width + col]` with `for (int row = 0; row <
+height; ++row)` / `for (int col = 0; col < width; ++col)`. VC6 strength-reduces
+`row * width` into the stack offset slot and indexes the grid as
+`[ebx + edx]`. Interleaving the locals as `width`, `halfW`, `height`, `halfH`
+reproduces the reference prologue order (`mov esi,[ecx+8]; mov eax,esi;
+mov ebp,[ecx+0Ch]`) and stack-slot order (`halfW` at `-8`, `halfH` at `-4`);
+writing `*out = col - halfW;` before `out[1] = row - halfH;` matches the found
+block and epilogue exactly. `NAVIGATOR_MAP::Offscreen` is **100.00%**
+(60/60 instructions). Module measured Accuracy **87.90%**, Progress **87.90%**,
+Implemented **100.00% (97/97)**, `.text` parity `0x125c0`, `datacmp` 362
+variables / 0 issues, `verexp` empty, 6/6 vtables 100%.
 
 ## `NAVIGATOR::BuildMapData` 43.01% -> 74.08% (functional identity pass, 2026-12-25)
 

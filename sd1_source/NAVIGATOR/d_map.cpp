@@ -297,34 +297,22 @@ int NAVIGATOR_MAP::AtTarget(int newValue, int edgeValue, int targetValue)
 int NAVIGATOR_MAP::Offscreen(int target, int *out)
 {
     int width = m_width;
-    int height = m_height;
     int halfW = width / 2;
+    int height = m_height;
     int halfH = height / 2;
-    int row = 0;
-    int offset = 0;
-    if (height <= 0)
-        return 0;
-    while (1)
+    for (int row = 0; row < height; ++row)
     {
-        int col = 0;
-        if (width > 0)
+        for (int col = 0; col < width; ++col)
         {
-            do
+            if (m_grid[row * width + col] == (byte)target)
             {
-                if (m_grid[offset + col] == (byte)target)
-                {
-                    out[1] = row - halfH;
-                    *out = col - halfW;
-                    return 1;
-                }
-                ++col;
-            } while (col < width);
+                *out = col - halfW;
+                out[1] = row - halfH;
+                return 1;
+            }
         }
-        ++row;
-        offset += width;
-        if (row >= height)
-            return 0;
     }
+    return 0;
 }
 
 int NAVIGATOR_MAP::LineClear(int x0, int y0, int x1, int y1)
