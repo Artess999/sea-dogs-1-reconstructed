@@ -1630,3 +1630,25 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   `?Create@TWN_SHIPYARD@@UAEXXZ`, `?Create@TWN_TRADE@@UAEXXZ`); no reference
   TOWN string mentions these names or local buffers, so semantic local names
   (`destination`, `keyName`, `returned`, `segment`, `next`) are retained.
+
+## `TWN_GAME_SHIP::FleetAssign` exact match (2026-12-25)
+
+- REA IDA `0x10002380` (118 bytes) shows the reference scans `m_slots[0..5]`
+  for the previous ship at `m_slots[index]` (`index` from `other->m_slot`,
+  range `0..5`), clears the matching slot, stores `other` into `m_slots[index]`,
+  zeroes `other->m_locationType` and returns `0`; a null ship returns `3` and
+  an out-of-range slot returns `-1`.
+- The search stores the matched index in `int found = -1` and clears
+  `m_slots[found]` under `if (found >= 0)`. That keeps the slot index in `edi`
+  and the old ship in `esi` and emits the reference `test eax, eax; jl` before
+  the clear; the earlier direct clear/break form swapped `esi`/`edi` and
+  omitted that guard, leaving the row at **57.50%**.
+- `TWN_GAME_SHIP::FleetAssign` is now **100.00%** and drops out of the method
+  queue; re-measured TOWN Accuracy/Progress **93.91% / 93.91%**, Implemented
+  **210 / 210**, perfect function rows **175 / 210**, `.text` parity
+  `0x185fa bytes on both sides`, `datacmp` 861 variables / 0 issues, 10/10
+  vtables 100%, `verexp` empty.
+- Naming recheck: catalogue symbol `?FleetAssign@TWN_GAME_SHIP@@QAEHPAU1@@Z`
+  confirms `int __thiscall TWN_GAME_SHIP::FleetAssign(TWN_GAME_SHIP *)`;
+  no reference TOWN DLL string mentions `FleetAssign`, `other`, `index`,
+  `old`, `found` or `i`, so the semantic names are retained.

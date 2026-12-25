@@ -130,14 +130,17 @@ int TWN_GAME_SHIP::FleetAssign(TWN_GAME_SHIP *other)
     TWN_GAME_SHIP *old = m_slots[index];
     if (old)
     {
+        int found = -1;
         for (int i = 0; i < 6; ++i)
         {
             if (m_slots[i] == old)
             {
-                m_slots[i] = 0;
+                found = i;
                 break;
             }
         }
+        if (found >= 0)
+            m_slots[found] = 0;
     }
 
     m_slots[index] = other;
