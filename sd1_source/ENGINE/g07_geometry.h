@@ -234,6 +234,8 @@ void GeometryNullStub4();  // 0x4066b0
 // ---------------------------------------------------------------------------
 
 extern GEOMETRY g_geometryCache;  // 0x7c9388 (z_entry/G01)
+extern const double g_d_zero;     // 0x4312a8 (g12_math.cpp)
+extern const double g_d_one;      // 0x4312d0 (g12_math.cpp)
 
 extern byte *g_geometryBitBuffer;  // 0x439e10
 extern int g_geometryBitPosition;  // 0x439e14

@@ -1419,3 +1419,30 @@ differences are compiler tie-breaks and implementation-detail residues.
   float parameters, and the semantic `posX..angleZ` names (unused seventh)
   remain.
 - Report: Accuracy/Progress **84.33%** for `ENGINE`, Implemented **541/541**.
+
+## EngineGeometry::TraceBsp (2026-12-25)
+
+- `EngineGeometry::TraceBsp` (`0x405C70`) is raised from 59.37% to **67.28%**.
+  REA (`ref/rea/ida/ENGINE/asm/405C70.asm`; Ghidra `405C70.c`) confirms the
+  full loop, BSP split recursion, barycentric edge tests, and hit-normal
+  selection were already functionally present; no missing branch, handler or
+  body remains.
+- Matching fixes: use the shared `g_d_zero` (`0x4312A8`) and `g_d_one`
+  (`0x4312D0`) globals instead of immediate literals; switch the triangle id
+  handling to signed `int` (`sar` group index) and the reference high-bit loop
+  exit `(id & 0x80000000) != 0`; match the near/far front-vs-back branch
+  orientation and the index-before-pointer loop increment; keep the inline
+  `point - vertex1` expressions (as in the Ghidra/ref schedule) and the
+  hit-normal store order `[1],[0],[2]`.
+- Naming recheck: no reference string names `TraceBsp` or its parameters; the
+  canonical annotation symbol `?TraceBsp@EngineGeometry@@QAEDPAUBspNode@@PBN1@Z`
+  and the `(BspNode *, const double *, const double *)` signature remain. The
+  shared double constants use the existing `g12_math.cpp` names `g_d_zero` and
+  `g_d_one`.
+- Remaining difference is compiler stack-slot allocation / x87 scheduling
+  residue: the reference frame is `0x9c` with separate `pointToV1X`/toPoint
+  slot sharing and FPU spill temporaries in the hit path, while our VC6 build
+  allocates `0x84` and shares the `pointToV1` temporaries with the edge-cross
+  slots; the resulting `[esp+N]` operands and a few FPU load/order
+  instructions differ without changing behaviour.
+- Report: Accuracy/Progress **84.42%** for `ENGINE`, Implemented **541/541**.

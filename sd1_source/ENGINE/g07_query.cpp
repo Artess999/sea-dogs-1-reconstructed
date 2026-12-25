@@ -45,19 +45,19 @@ char EngineGeometry::TraceBsp(BspNode *node, const double *start, const double *
                         + (double)node->m_normal[0] * start[0] - (double)node->m_d;
         endDistance = (double)node->m_normal[2] * end[2] + (double)node->m_normal[1] * end[1]
                       + (double)node->m_normal[0] * end[0] - (double)node->m_d;
-        if (endDistance * startDistance < 0.0)
+        if (endDistance * startDistance < g_d_zero)
             break;
-        if (startDistance <= 0.0)
-        {
-            if (!node->m_back)
-                return 0;
-            node = node->m_back;
-        }
-        else
+        if (startDistance > g_d_zero)
         {
             if (!node->m_front)
                 return 0;
             node = node->m_front;
+        }
+        else
+        {
+            if (!node->m_back)
+                return 0;
+            node = node->m_back;
         }
     }
 
@@ -72,15 +72,15 @@ char EngineGeometry::TraceBsp(BspNode *node, const double *start, const double *
 
     BspNode *nearNode;
     BspNode *farNode;
-    if (startDistance <= 0.0)
-    {
-        nearNode = node->m_back;
-        farNode = node->m_front;
-    }
-    else
+    if (startDistance > g_d_zero)
     {
         nearNode = node->m_front;
         farNode = node->m_back;
+    }
+    else
+    {
+        nearNode = node->m_back;
+        farNode = node->m_front;
     }
 
     if (nearNode && TraceBsp(nearNode, start, point))
@@ -89,10 +89,11 @@ char EngineGeometry::TraceBsp(BspNode *node, const double *start, const double *
         return 1;
     }
 
+    int index = 0;
     dword *idPtr = &node->m_ids[0];
     while (1)
     {
-        dword id = *idPtr;
+        int id = (int)*idPtr;
         GeometryGroup *group = g_activeGroupTable[(id >> 16) & 0x7fff];
         GeometryTriangleIndices *triangles = group->GetTriangles();
         GeometryTriangleIndices &tri = triangles[(word)id];
@@ -113,60 +114,58 @@ char EngineGeometry::TraceBsp(BspNode *node, const double *start, const double *
         double edgeCrossY = edge2X * edge1Z - edge2Z * edge1X;
         double edgeCrossZ = edge2Y * edge1X - edge2X * edge1Y;
 
-        bool hit = false;
         if ((toPointZ * edge1Y - toPointY * edge1Z) * edgeCrossX + (toPointX * edge1Z - toPointZ * edge1X) * edgeCrossY
-                    + (toPointY * edge1X - toPointX * edge1Y) * edgeCrossZ
-                >= 0.0
-            && (toPointY * edge2Z - toPointZ * edge2Y) * edgeCrossX
-                       + (toPointZ * edge2X - toPointX * edge2Z) * edgeCrossY
-                       + (toPointX * edge2Y - toPointY * edge2X) * edgeCrossZ
-                   >= 0.0)
+                + (toPointY * edge1X - toPointX * edge1Y) * edgeCrossZ
+            >= g_d_zero)
         {
-            double edge3X = (double)vertex2->m_x - vertex1->m_x;
-            double edge3Y = (double)vertex2->m_y - vertex1->m_y;
-            double edge3Z = (double)vertex2->m_z - vertex1->m_z;
-            double pointToV1Y = point[1] - vertex1->m_y;
-            double pointToV1Z = point[2] - vertex1->m_z;
-            double pointToV1X = point[0] - vertex1->m_x;
-            if ((edge3Y * pointToV1Z - edge3Z * pointToV1Y) * (edge3Z * edge1Y - edge3Y * edge1Z)
-                    + (edge3Y * edge1X - edge3X * edge1Y) * (edge3X * pointToV1Y - edge3Y * pointToV1X)
-                    + (edge3X * edge1Z - edge3Z * edge1X) * (edge3Z * pointToV1X - edge3X * pointToV1Z)
-                >= 0.0)
+            if ((toPointY * edge2Z - toPointZ * edge2Y) * edgeCrossX
+                    + (toPointZ * edge2X - toPointX * edge2Z) * edgeCrossY
+                    + (toPointX * edge2Y - toPointY * edge2X) * edgeCrossZ
+                >= g_d_zero)
             {
-                hit = true;
+                double edge3X = (double)vertex2->m_x - vertex1->m_x;
+                double edge3Y = (double)vertex2->m_y - vertex1->m_y;
+                double edge3Z = (double)vertex2->m_z - vertex1->m_z;
+                if ((edge3Y * (point[2] - vertex1->m_z) - edge3Z * (point[1] - vertex1->m_y))
+                            * (edge3Z * edge1Y - edge3Y * edge1Z)
+                        + (edge3Y * edge1X - edge3X * edge1Y)
+                              * (edge3X * (point[1] - vertex1->m_y) - edge3Y * (point[0] - vertex1->m_x))
+                        + (edge3X * edge1Z - edge3Z * edge1X)
+                              * (edge3Z * (point[0] - vertex1->m_x) - edge3X * (point[2] - vertex1->m_z))
+                    >= g_d_zero)
+                {
+                    g_treeHitT = (float)splitT;
+                    int hitId = (int)node->m_ids[index];
+                    g_bspHitGroupIndex = (hitId >> 16) & 0x7fff;
+                    g_bspHitTriangleIndex = (word)hitId;
+                    double side = (double)node->m_normal[2] * dirZ + (double)node->m_normal[1] * dirY
+                                  + (double)node->m_normal[0] * dirX;
+                    if (side >= g_d_zero)
+                    {
+                        g_treeHitNormal[1] = -node->m_normal[1];
+                        g_treeHitNormal[0] = -node->m_normal[0];
+                        g_treeHitNormal[2] = -node->m_normal[2];
+                    }
+                    else
+                    {
+                        g_treeHitNormal[1] = node->m_normal[1];
+                        g_treeHitNormal[0] = node->m_normal[0];
+                        g_treeHitNormal[2] = node->m_normal[2];
+                    }
+                    return 1;
+                }
             }
         }
 
-        if (hit)
-        {
-            g_treeHitT = (float)splitT;
-            g_bspHitTriangleIndex = (word)id;
-            g_bspHitGroupIndex = (id >> 16) & 0x7fff;
-            double side =
-                (double)node->m_normal[2] * dirZ + (double)node->m_normal[1] * dirY + (double)node->m_normal[0] * dirX;
-            if (side < 0.0)
-            {
-                g_treeHitNormal[0] = node->m_normal[0];
-                g_treeHitNormal[1] = node->m_normal[1];
-                g_treeHitNormal[2] = node->m_normal[2];
-            }
-            else
-            {
-                g_treeHitNormal[0] = -node->m_normal[0];
-                g_treeHitNormal[1] = -node->m_normal[1];
-                g_treeHitNormal[2] = -node->m_normal[2];
-            }
-            return 1;
-        }
-
-        if ((int)id < 0)
+        if ((id & 0x80000000) != 0)
             break;
+        ++index;
         ++idPtr;
     }
 
     if (farNode && TraceBsp(farNode, point, end))
     {
-        g_treeHitT = (float)((1.0 - splitT) * g_treeHitT + splitT);
+        g_treeHitT = (float)((g_d_one - splitT) * g_treeHitT + splitT);
         return 1;
     }
     return 0;
