@@ -31,6 +31,20 @@ CControl::~CControl()
 {
 }
 
+// Defined in the same translation unit as CControl::~CControl so the widget
+// destructor calls inline to the reference vptr reset plus operator delete.
+MAP_2D::~MAP_2D()
+{
+    for (int i = 0; i < m_widgetCount; ++i)
+    {
+        if (m_widgets[i])
+            delete m_widgets[i];
+    }
+    m_active = -1;
+    m_widgetCount = 0;
+    m_mouseDown = 0;
+}
+
 void CControl::SetTitle(const char *text)
 {
     if (text)

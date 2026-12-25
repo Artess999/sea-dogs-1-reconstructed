@@ -1648,8 +1648,6 @@ folded empty-body symbol naming. Key groups:
   `MAP_PLAYER::GetSkill` (68.57%): loop/register/struct-offset shape; logic and
   counts match. `TimeUpdate` uses structured `updateState` flag + `break` (no
   `goto`/labels); the compiled bytes still match the previous 22.54% row.
-- `MAP_2D::~MAP_2D` (23.33%): our compiler emits `call CControl::~CControl`;
-  reference inlines the empty base destructor/vptr store. Same destructor chain.
 - `MAP_FONT::BlendSurfaces` (26.32%): x87 blend temporaries and EBP/stack frame
   placement.
 - `LoadPatterns` (28.69%), `LoadIslands` (43.65%): loop and branch shape plus
@@ -1710,7 +1708,6 @@ folded empty-body symbol naming. Key groups:
 |---:|---|---|
 | 17.72% | 0x10009ae0 | MAP::`scalar deleting destructor' |
 | 22.54% | 0x1000b970 | MAP_PLAYER_TIME::TimeUpdate |
-| 23.33% | 0x1000ef30 | MAP_2D::~MAP_2D |
 | 23.82% | 0x10009bc0 | MAP::Init |
 | 26.32% | 0x1000f870 | MAP_FONT::BlendSurfaces |
 | 28.26% | 0x1000ba90 | MAP_PLAYER::PlayerUpdate |
@@ -2808,3 +2805,27 @@ Measured after a full MAP rebuild: `.text 0x192ca bytes on both sides`; reccmp
 `--nolib` row **100.00%**; Accuracy **97.66%**, Progress **97.17%**,
 Implemented **99.50% (198 / 199)**; `datacmp` 749 variables / 0 issues;
 `verexp` empty; analysis parity clean; annotations lint clean.
+
+## MAP_2D::~MAP_2D functional identity and exact match (2026-12-26)
+
+REA IDA disassembly `0x1000EF30` (`0x1000EF30..0x1000EF88`, 89 bytes) confirms
+the complete body: iterate `i = 0 .. m_widgetCount - 1`, and for each non-null
+`m_widgets[i]` reset its vptr to the `CControl` vftable and call
+`operator delete`; then store `m_active = -1`, `m_widgetCount = 0`,
+`m_mouseDown = 0`. The control destructor is non-virtual and empty, so the
+reference inlines `CControl::~CControl` down to the vptr reset plus delete.
+Our previous source compiled the destructor body in `3_2d.cpp`, where the
+out-of-line `CControl::~CControl` definition in `1_control.cpp` was invisible,
+so VC6 emitted a `call CControl::~CControl`; moving `MAP_2D::~MAP_2D` into
+`1_control.cpp` beside the destructor definition restores the exact inlined
+instruction stream, register assignment (`esi=this`, `ebx=i`, `edi=&widgets`)
+and member reload in the loop condition. The row is now **100.00%** with an
+empty diff and left the queue.
+
+Naming recheck: the canonical symbol `??1MAP_2D@@QAE@XZ` confirms
+`MAP_2D::~MAP_2D()`, and no reference MAP string names its locals or fields, so
+the semantic names are kept.
+
+Measured after a full MAP rebuild: `.text 0x1929a bytes on both sides`; reccmp
+`--nolib` row **100.00%**; Accuracy **98.75%**, Progress **97.27%**,
+Implemented **98.49% (196 / 199)**; analysis parity clean.

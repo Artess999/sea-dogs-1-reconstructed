@@ -27,18 +27,6 @@ MAP_2D::MAP_2D(VAPI *api, void *cookie)
     m_cookie = cookie;
 }
 
-MAP_2D::~MAP_2D()
-{
-    for (int i = 0; i < m_widgetCount; ++i)
-    {
-        if (m_widgets[i])
-            delete m_widgets[i];
-    }
-    m_active = -1;
-    m_widgetCount = 0;
-    m_mouseDown = 0;
-}
-
 void MAP_2D::SetViewport(int x, int y)
 {
     m_viewportX = x;
