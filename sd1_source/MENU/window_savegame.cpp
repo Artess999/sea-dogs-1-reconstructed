@@ -647,11 +647,12 @@ void __fastcall SaveGameDescNotify(MenuTextPanel *panel, SaveGameWindow *window)
 {
     char Destination[256];
     RECT rc;
-    rc.left = panel->m_rect.left - 7;
-    rc.top = panel->m_rect.top - 7;
-    rc.right = panel->m_rect.right + 7;
-    rc.bottom = panel->m_rect.bottom + 7;
     window->m_redraw = 1;
+    rc = panel->m_rect;
+    rc.left -= 7;
+    rc.top -= 7;
+    rc.right += 7;
+    rc.bottom += 7;
     DrawImageClippedToSurface(window->m_screenSurface, window->m_backgroundSurface, &rc, 0, 0, 0);
 
     int centerY = panel->m_rect.top + (panel->m_rect.bottom - panel->m_rect.top) / 2;
@@ -667,12 +668,12 @@ void __fastcall SaveGameDescNotify(MenuTextPanel *panel, SaveGameWindow *window)
 
     if (panel->m_blinkState)
     {
-        int activeLine = panel->m_activeLine;
         int widthFull;
         int widthPrefix;
-        strncpy(Destination, panel->m_lines[activeLine].start, panel->m_lines[activeLine].count);
+        strncpy(Destination, panel->m_lines[panel->m_activeLine].start, panel->m_lines[panel->m_activeLine].count);
         g_menuFont->MeasureText(panel->m_fontName, panel->m_fontSize, 1, Destination, &widthFull, 0);
-        int cursorIndex = panel->m_cursor - (int)(panel->m_lines[activeLine].start - panel->m_lines[0].start);
+        int cursorIndex =
+            panel->m_cursor - (int)panel->m_lines[panel->m_activeLine].start + (int)panel->m_lines[0].start;
         Destination[cursorIndex] = 0;
         g_menuFont->MeasureText(panel->m_fontName, panel->m_fontSize, 1, Destination, &widthPrefix, 0);
         int y = centerY - panel->m_fontSize / 2;
