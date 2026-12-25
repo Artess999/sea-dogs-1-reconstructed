@@ -3,7 +3,7 @@
 Status: **IN PROGRESS** (2026-12-26). **69/69** catalogued module bodies
 implemented and matched, `Implemented == function_count`, `datacmp` 6
 variables / 0 issues, `verexp` empty, PE audit clean in the module range,
-`.text` parity accepted == analysis (`0x88d2`), and **all 4/4 vtables 100%**.
+`.text` parity accepted == analysis (`0x8902`), and **all 4/4 vtables 100%**.
 `NSEA::NSEA` is the aligned row (effective 100.00%); 12 remaining effective
 rows are compiler stack/scheduling/register tie-breaks.
 
@@ -11,11 +11,11 @@ rows are compiler stack/scheduling/register tie-breaks.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **91.24%**, Progress **91.24%**, Implemented 69/69 (1 aligned row + 56 raw-exact function rows + 4/4 vtables 100%) |
+| `reccmp --nolib` | Accuracy **91.61%**, Progress **91.61%**, Implemented 69/69 (1 aligned row + 56 raw-exact function rows + 4/4 vtables 100%) |
 | `datacmp --all` | 6 variables, 0 issues, all MATCH (`g_skyEnv`, `g_ambientColor`, `g_deadVecA`, `g_deadVecC`, `g_deadVecB`, `g_nseaTime`) |
 | `verexp` | empty (exit 0, 0 lines) |
 | `vtable` | **4/4 tables 100%** (`NSEA_BASE`, `Entity`, `NSEA`, `NSEA_MID`) |
-| `.text` | accepted == analysis `0x88d2` (`build_debug_vc6.py`); module body layout matches reference pull order |
+| `.text` | accepted == analysis `0x8902` (`build_debug_vc6.py`); module body layout matches reference pull order |
 | toolchain | VS6 **SP3** (`C2` 12.00.8447, three module objects `0x0b/8447`) + RTM `VC98\LIB`, `/ML`, target flags `/Od /Og /Oi /Ot /Ob1 /Oy /Gs /Gy /Ow`; fingerprint **COMPILER-MATCH** (7/7 Rich entries, no ref/ours-only) |
 | audit | `blindspots`: 0 blind, 0 strong outside-IDA, `gap-unexplained` 1 (0 with non-padding bytes); `structure_audit`: all spans in module range `0x10001000..0x10005bb0` are padding/data; no `code`/`unclassified` span or strong outside start in range |
 
@@ -154,7 +154,7 @@ Key layout facts verified against `ref`:
   unclassified=40 B/8 (all in CRT/library range `>=0x10007b97`). In the
   module's own code range `0x10001000..0x10005bb0` there are no
   `code`/`unclassified` spans and no non-padding unexplained spans.
-- `build_debug_vc6.py --target nsea`: `.text 0x88d2 bytes on both sides`.
+- `build_debug_vc6.py --target nsea`: `.text 0x8902 bytes on both sides`.
 
 ## Residues (remaining compiler tie-breaks)
 
@@ -165,7 +165,7 @@ loop-pointer vs index addressing, x87 scheduling, or CSE decisions.
 | address | row | function | observed difference |
 |---|---:|---|---|
 | 0x10004220 | 16.69 | `NSEA::BuildPatch` | Large function; pointer-walk triangles and skirts are in place, but reference keeps many more explicit stack temporaries (bands and skirt float/vector locals), and local declaration ordering differs. All triangle bands, skirts, counts and `ColorizeVertices`/`v13` calls match. |
-| 0x100038b0 | 19.34 | `NSEA::AddRowCorrection` | Reference pointer walks rows/columns with stack temporaries; ours uses indexed `m_lods` accesses and factor interpolation. A first pointer rewrite regressed to 15.38 and was reverted to the cleaner first-pass form. Same masks/interpolation/edge node. |
+| 0x100038b0 | 44.61 | `NSEA::AddRowCorrection` | Pointer walk over `gridBase`/`gridLevel` with `level`/`layer` counters now matches the reference's outer loop, init pass, direct row pass and interpolated pre-multiplied slope interpolation (inline `(*gridBase)[...]` indexing and inline `startX` bound); frame size is `0x30` on both sides and `lod` is in `esi` on both. Remaining differences are VC6 register/stack allocation: our `this`/`x`/`layer` homes are `edx`/`ebx`/`ebp` vs the reference `ebx`/`edx`/`edi`, the reference keeps `grid` in `ebx` and the interpolated `endX` on the stack, and our spill-slot order differs (`this` at `0x18` vs reference `0x14`). Same masks, interpolation, gradients, inner factor loop and end-node updates. |
 | 0x10003da0 | 44.44 | `NSEA::AddCornerVertex` | Typed pointer walk (`gridLevel = gridBase + lod`) and duplicated branch update blocks match; remaining differences are the prologue/scheduler register choice (`this`/`layer`/`x` vs. the reference `x=esi`, `layer=ebp`, `z` memory) and the resulting grid-pointer spill/arg-slot placement (`gridLevel`/`level` frame slots vs. the reference `arg0` slot). |
 | 0x100053e0 | 30.62 | `FFT1D` | Complex multiply/subtract/add helpers and field-copy updates reproduce the four eight-byte update staging temporaries. Remaining: reference has seven staging complex temporaries (also for the two multiplies and twiddle), a `0x70` frame vs our `0x50`, keeps `n` in `EBX`/`pData` in `EBP` with `data` spilled (ours keeps `data` in `EBP` and spills `n`), and uses `+4`-biased `pA`/`pB` pointers; VC6 x87 scheduling/register allocation differs in the inner butterfly and twiddle. |
 | 0x10003b10 | 60.00 | `NSEA::AddColumnCorrection` | Prologue, init loop and most of the direct row pass align with the reference (inline grid indexing removes the explicit `col`/`cell` locals); the interpolated pass still chooses different registers/stack slots (`dim`/`grid` spilled vs. reference `EBX`/`EDI`, `row`/`endZ` kept in registers) and the outer/interp frame slot order differs. |
