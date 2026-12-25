@@ -1221,7 +1221,7 @@ void NSEA::AddCornerVertex(NSEA_VERTEX *vert, int x, int z, int lod)
     int layer = 0;
     int level = lod;
     NSEA_GRID_CELL **gridBase = &m_lods[0].m_grids[0];
-    NSEA_GRID_CELL **gridLevel = &m_lods[0].m_grids[lod];
+    NSEA_GRID_CELL **gridLevel = gridBase + lod;
     vert->y = m_origin.y;
     vert->nz = 0.0f;
     vert->nx = 0.0f;
@@ -1233,22 +1233,18 @@ void NSEA::AddCornerVertex(NSEA_VERTEX *vert, int x, int z, int lod)
             {
                 int dim = m_baseGrid >> level;
                 int mask = dim - 1;
-                NSEA_GRID_CELL *grid = *gridLevel;
-                NSEA_GRID_CELL *cell = &grid[(mask & x) + (mask & z) * dim];
-                vert->y += cell->m_height.m_re;
-                vert->nx += cell->m_normal.m_re;
-                vert->nz += cell->m_normal.m_im;
+                vert->y += (*gridLevel)[(mask & x) + (mask & z) * dim].m_height.m_re;
+                vert->nx += (*gridLevel)[(mask & x) + (mask & z) * dim].m_normal.m_re;
+                vert->nz += (*gridLevel)[(mask & x) + (mask & z) * dim].m_normal.m_im;
             }
             else
             {
                 int shift = layer - lod;
                 int dim = m_baseGrid;
                 int mask = dim - 1;
-                NSEA_GRID_CELL *grid = *gridBase;
-                NSEA_GRID_CELL *cell = &grid[(mask & (x >> shift)) + (mask & (z >> shift)) * dim];
-                vert->y += cell->m_height.m_re;
-                vert->nx += cell->m_normal.m_re;
-                vert->nz += cell->m_normal.m_im;
+                vert->y += (*gridBase)[(mask & (x >> shift)) + (mask & (z >> shift)) * dim].m_height.m_re;
+                vert->nx += (*gridBase)[(mask & (x >> shift)) + (mask & (z >> shift)) * dim].m_normal.m_re;
+                vert->nz += (*gridBase)[(mask & (x >> shift)) + (mask & (z >> shift)) * dim].m_normal.m_im;
             }
         }
         ++layer;

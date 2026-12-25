@@ -11,7 +11,7 @@ rows are compiler stack/scheduling/register tie-breaks.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **90.93%**, Progress **90.93%**, Implemented 69/69 (1 aligned row + 56 raw-exact function rows + 4/4 vtables 100%) |
+| `reccmp --nolib` | Accuracy **91.24%**, Progress **91.24%**, Implemented 69/69 (1 aligned row + 56 raw-exact function rows + 4/4 vtables 100%) |
 | `datacmp --all` | 6 variables, 0 issues, all MATCH (`g_skyEnv`, `g_ambientColor`, `g_deadVecA`, `g_deadVecC`, `g_deadVecB`, `g_nseaTime`) |
 | `verexp` | empty (exit 0, 0 lines) |
 | `vtable` | **4/4 tables 100%** (`NSEA_BASE`, `Entity`, `NSEA`, `NSEA_MID`) |
@@ -96,8 +96,11 @@ Key layout facts verified against `ref`:
     row pointers and inlines `(startX & mask)` in the row loop. Result:
     **60.00%** (up from 23.50%).
   - `AddCornerVertex` uses the same typed grid-array pointer walk (reference
-    layer `m_lods` offset `0x30`, grid pointer slot `0x2c`) and sums the four
-    layer cells into `y/nx/nz`. Result: **23.08%** (up from 15.30%).
+    layer `m_lods` offset `0x30`, grid pointer slot `0x2c`), initialises
+    `gridLevel` from `gridBase + lod`, and expands the repeated
+    `(*gridLevel)[...]` / `(*gridBase)[...]` accesses directly in the two
+    branches so both branch update blocks remain duplicated as in the
+    reference. Result: **44.44%** (up from 23.08%).
   - `FFT1D` uses the reference's inline complex-arithmetic shape: `FFTMul`,
     `FFTSub` and `FFTAdd` return `NSEA_COMPLEX` values, the butterfly copies
     the result fields back to the cell (`b`/`a`), and the first loop is an
@@ -163,7 +166,7 @@ loop-pointer vs index addressing, x87 scheduling, or CSE decisions.
 |---|---:|---|---|
 | 0x10004220 | 16.69 | `NSEA::BuildPatch` | Large function; pointer-walk triangles and skirts are in place, but reference keeps many more explicit stack temporaries (bands and skirt float/vector locals), and local declaration ordering differs. All triangle bands, skirts, counts and `ColorizeVertices`/`v13` calls match. |
 | 0x100038b0 | 19.34 | `NSEA::AddRowCorrection` | Reference pointer walks rows/columns with stack temporaries; ours uses indexed `m_lods` accesses and factor interpolation. A first pointer rewrite regressed to 15.38 and was reverted to the cleaner first-pass form. Same masks/interpolation/edge node. |
-| 0x10003da0 | 23.08 | `NSEA::AddCornerVertex` | Typed pointer walk over `m_lods[].m_grids[]` is in place; remaining differences are branch layout/prologue register allocation and stack slot reuse. |
+| 0x10003da0 | 44.44 | `NSEA::AddCornerVertex` | Typed pointer walk (`gridLevel = gridBase + lod`) and duplicated branch update blocks match; remaining differences are the prologue/scheduler register choice (`this`/`layer`/`x` vs. the reference `x=esi`, `layer=ebp`, `z` memory) and the resulting grid-pointer spill/arg-slot placement (`gridLevel`/`level` frame slots vs. the reference `arg0` slot). |
 | 0x100053e0 | 30.62 | `FFT1D` | Complex multiply/subtract/add helpers and field-copy updates reproduce the four eight-byte update staging temporaries. Remaining: reference has seven staging complex temporaries (also for the two multiplies and twiddle), a `0x70` frame vs our `0x50`, keeps `n` in `EBX`/`pData` in `EBP` with `data` spilled (ours keeps `data` in `EBP` and spills `n`), and uses `+4`-biased `pA`/`pB` pointers; VC6 x87 scheduling/register allocation differs in the inner butterfly and twiddle. |
 | 0x10003b10 | 60.00 | `NSEA::AddColumnCorrection` | Prologue, init loop and most of the direct row pass align with the reference (inline grid indexing removes the explicit `col`/`cell` locals); the interpolated pass still chooses different registers/stack slots (`dim`/`grid` spilled vs. reference `EBX`/`EDI`, `row`/`endZ` kept in registers) and the outer/interp frame slot order differs. |
 | 0x10005700 | 16.91 | `NSEA_LOD::Update` | Running row/cell pointers and quadrant downsample pointer walks are in place; reference uses explicit temporary offsets and dword-wise quadrant copies with different stack slots. |
