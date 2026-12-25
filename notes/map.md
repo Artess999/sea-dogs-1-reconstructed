@@ -1,5 +1,48 @@
 # MAP.dll - reconstruction notes (first pass)
 
+## MapBlitBackground functional identity and source-shape match (2026-12-25)
+
+REA IDA at `0x10010950` (`0x10010950..0x100109de`, 142 bytes) confirms the
+complete body: cache `g_bgSurface` in `surface`; when `surface >= 0`, call
+`g_blitApi2d->GetSpriteRect(surface, &src)` (vtable slot `+0x1C`), copy `src`
+to `dst`, call `OffsetRect(&dst, dx, dy)` with `dx`/`dy` from
+`g_bgOffsetX`/`g_bgOffsetY`, clip with `MapClipScreenRects(&src, &dst)`, and
+call `g_blitApi2d->DrawSpriteBlend(0, g_currentSurface, surface, &dst, &src,
+0)` (vtable slot `+0x14`). The body has no missing statement, branch or call.
+
+The 36.56% row used the globals directly inside the guard, which kept the
+local `surface` in `esi` only for the first call and reordered the offset
+loads and `DrawSpriteBlend` arguments. Mirroring the verified sibling source
+shape (`MENU::DrawDraggedImage`/`TOWN::TWN_BlitBackground`/
+`RANSACK::RansackBlitBackground`, all the same 142-byte reference body) declares
+`RECT src; RECT dst;` first and initializes `int surface = g_bgSurface; int dy
+= g_bgOffsetY; int dx = g_bgOffsetX;` **before** the guard in that order. This
+restores the reference 48-instruction length, entry `push ebx; push esi; mov
+esi,[surface]; push edi` save order and register roles (`esi = surface`,
+`ebx = dx`, `edi = dy`), and matches the whole tail from `CopyRect` through
+`OffsetRect`, `MapClipScreenRects`, `DrawSpriteBlend` and `ret`.
+
+Residue: the reference places the two `g_bgOffset*` loads after `test esi,esi;
+jl` (four instructions, including the `jl` displacement) and loads the
+`g_blitApi2d` vtable before `push edx; push esi`; our build places the offset
+loads before the test and loads the vtable after the two pushes. This is the
+same documented VC6 shrink-wrap/scheduler conflict as the three sibling rows:
+loading the offsets inside the guard makes `shrink_wrap_callee_saves` place the
+`push ebx`/`push edi` saves in the body (83.33%), while initializing them
+before the guard puts all saves at entry but leaves the loads in the entry
+block (the scheduler branch barrier prevents sinking them past `jl`). Source
+declaration/scope/control-flow variants and flag checks do not separate the
+two effects; the row stays at **91.67%** (44/48 instructions) as a compiler
+tie-break residue.
+
+Naming recheck: the canonical decorated symbol `?MapBlitBackground@@YAXXZ`
+confirms `void __cdecl MapBlitBackground()`; no reference string names the
+function or its locals, so the semantic `surface`/`dx`/`dy`/`src`/`dst` names
+are kept. Measured after a full MAP rebuild: `.text 0x1925a bytes on both
+sides`; reccmp `--nolib` Accuracy **95.17%**, Progress **93.26%**, Implemented
+**97.99% (195 / 199)**; `datacmp` 738 variables, 0 issues; `verexp` empty;
+analysis parity clean.
+
 ## CMainMap::ProcessMessage(LPBYTE) functional identity and exact match (2026-12-25)
 
 REA IDA at `0x10007980` (`0x10007980..0x10007b7c`, 508 bytes including both EH

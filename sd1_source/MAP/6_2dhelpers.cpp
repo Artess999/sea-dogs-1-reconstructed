@@ -36,15 +36,18 @@ int __fastcall MapFileExists(const char *name)
 
 void MapBlitBackground()
 {
-    if (g_bgSurface >= 0)
+    RECT src;
+    RECT dst;
+    int surface = g_bgSurface;
+    int dy = g_bgOffsetY;
+    int dx = g_bgOffsetX;
+    if (surface >= 0)
     {
-        RECT src;
-        RECT dst;
-        g_blitApi2d->GetSpriteRect(g_bgSurface, &src);
+        g_blitApi2d->GetSpriteRect(surface, &src);
         dst = src;
-        OffsetRect(&dst, g_bgOffsetX, g_bgOffsetY);
+        OffsetRect(&dst, dx, dy);
         MapClipScreenRects(&src, &dst);
-        g_blitApi2d->DrawSpriteBlend(0, g_currentSurface, g_bgSurface, &dst, &src, 0);
+        g_blitApi2d->DrawSpriteBlend(0, g_currentSurface, surface, &dst, &src, 0);
     }
 }
 
