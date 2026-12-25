@@ -31,17 +31,15 @@ GeometryVec3 *GeometryVec3::Set(float x, float y, float z)
 // 0x406570
 float *__fastcall GeometryNegateVector(float *out, const float *in)
 {
-    double negZDouble;
-    float negX;
-    float negY;
-    float negZ;
-    negX = -in[0];
-    negY = -in[1];
-    negZDouble = -in[2];
-    out[0] = negX;
-    negZ = (float)negZDouble;
-    out[1] = negY;
-    out[2] = negZ;
+    GeometryVec3 result;
+    float negX = -in[0];
+    float negY = -in[1];
+    float negZ = -in[2];
+    result.m_x = negX;
+    result.m_y = negY;
+    result.m_z = negZ;
+    GeometryVec3 *outVector = reinterpret_cast<GeometryVec3 *>(out);
+    *outVector = result;
     return out;
 }
 
