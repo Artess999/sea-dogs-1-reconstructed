@@ -248,11 +248,11 @@ void CMainMap::WaitForTime(DWORD DeltaTime)
             m_currentAnchor = -1;
             DrawAnchors();
         }
-        int ix = (int)(m_shipX * g_cellGridScale);
-        int cellY = (int)(m_shipY * g_cellGridScale);
-        float x = (m_shipX - (float)(ix * 60)) * g_cellGridScale + (float)ix;
-        float shipWorldY = (m_shipY - (float)(cellY * 60)) * g_cellGridScale + (float)cellY;
-        MapSailAndEvent(DeltaTime, x, shipWorldY);
+        int tileGridX = (int)(m_shipX * g_cellGridScale);
+        int tileGridY = (int)(m_shipY * g_cellGridScale);
+        float worldPositionX = (m_shipX - (float)(tileGridX * 60)) * g_cellGridScale + (float)tileGridX;
+        float worldPositionY = (m_shipY - (float)(tileGridY * 60)) * g_cellGridScale + (float)tileGridY;
+        MapSailAndEvent(DeltaTime, worldPositionX, worldPositionY);
     }
     catch (int e)
     {

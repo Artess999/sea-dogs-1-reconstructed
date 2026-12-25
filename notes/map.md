@@ -1528,10 +1528,11 @@ immediately precedes `m_anchors` at the same `MAP_ANCHOR::island` offset
 (removing the stack copy), use the nested `island != -2` / inner `island == -1`
 condition with the `-2` date check in `else` (restores the reference branch
 layout), scale `rate` as `g_anchorTimeRate * (deltaRate * m_timeFactor)`
-(restores the reference x87 operand order), and name the coordinate locals so
-the C1XX name-hash buckets reproduce the reference frame slots
-(`shipWorldY` / `deltaRate` / `ix` / `x` / `cellY` at
-`-0x14/-0x18/-0x1C/-0x20/-0x24`; `x` and `cellY` replace `x`/`iy`). The row
+(restores the reference x87 operand order), and name the coordinate locals in
+symmetric X/Y pairs so the C1XX name-hash buckets reproduce the reference frame
+slots (`worldPositionY` bucket 0 / `deltaRate` bucket 0 / `tileGridX` bucket 14
+/ `worldPositionX` bucket 15 / `tileGridY` bucket 15 at
+`-0x14/-0x18/-0x1C/-0x20/-0x24`). The row
 now reaches 100.00% effective (raw numeric matching 97.52%): only the two
 commutative x87 operand-order pairs at `0x100047B5` and `0x100047CB` remain
 (`fld m_shipX; fmul g_cellGridScale` in the reference versus the C2
