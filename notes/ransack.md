@@ -42,14 +42,14 @@ Results:
 
 | Check | Result |
 |---|---|
-| `build_debug_vc6.py` `.text` parity | `0x155fa bytes on both sides` |
-| reccmp Accuracy | **95.44%** |
-| reccmp Progress | **95.44%** |
+| `build_debug_vc6.py` `.text` parity | `0x1560a bytes on both sides` |
+| reccmp Accuracy | **95.56%** |
+| reccmp Progress | **95.56%** |
 | reccmp Implemented | **100.00% (196 / 196)** |
 | `function_count` | 196 (195 FUNCTION markers + automatically paired DLL entry point) |
 | perfect function rows | 169 of 196 |
 | vtables | 10/10, **100% match** (`IDF`, `RansackWindow`, `Entity`, `RansackEntity`, `RansackShipExchange`, `RansackTransfer`, `RansackControl`, `RansackButton`, `RansackTextPanel`, `RansackEditBox`) |
-| datacmp | **710 variables, 0 issues** |
+| datacmp | **711 variables, 0 issues** |
 | verexp | empty (no export mismatches; `nolib ok`, `full ok`) |
 | annotation lint `--strict` | clean |
 | blindspots | inventory 378, annotated 371 at start + 1 interior, documented-unannotated 6, **blind 0 procedures / 0 bytes**, **gap-unexplained 0**, Ghidra 300 same_start / 0 Ghidra-only |
@@ -71,7 +71,9 @@ uninitialized` (the reference function also has the uninitialized fallback;
 kept to match and documented), `f_font.cpp(370) C4806` (mirrors reference's
 `((flags2 & 1) == 0) | 4` DrawText flag expression), `f_font.cpp(400) C4715`
 (`RansackDrawText` intentionally falls off the end on failure paths like the
-reference), and `k_select.cpp(17) C4715`
+reference), `d_path.cpp(213) C4715` (`RansackPath::ResolveApp` returns 0 only
+on the early no-token path and leaves EAX from the inlined tail `strcpy` on the
+normal path, matching the reference epilogue), and `k_select.cpp(17) C4715`
 (`RansackTransfer::SelectItem` has an early return of `m_selectionLocked` and
 the unlocked path falls through to the `SetText` call result, matching the
 reference's single epilogue). `RansackWindowEditNotify` has no explicit return
@@ -266,9 +268,12 @@ slots. Largest remaining causes:
 - `RansackTransfer::RenderList` 52.76%: reference keeps row/top values in
   ebx/ecx and uses a 0x3c frame; our version has extra temporaries and a 0x40
   frame. No missing calls or branches.
-- `RansackPath::ResolveTemplate` 58.06% / `ResolveApp` 59.91%: token expansion
-  and recursive app substitution are implemented; loop/register shapes around
-  the local 4 KiB buffers differ (and `ResolveApp` uses the global `@` string).
+- `RansackPath::ResolveTemplate` 58.06% / `ResolveApp` 82.85%: token expansion
+  and recursive app substitution are implemented; `ResolveApp` now matches the
+  reference inline split, expansion loop, tail copy and both `@` markers, with
+  only the VC6 register-coloring residue (reference keeps `this` in `ebx` and
+  spills `next`/`segment`; our build spills `this` and keeps `next` in `ebx`).
+  `ResolveTemplate` still differs around the local 4 KiB buffers.
 - `RANSACK_FLEET_OVERLAY::AddShip` 58.91%: pointer-loop variants were tested and
   reverted (they scored lower); the current indexed loop keeps the reference
   behavior but the compiler hoists the first array element.
@@ -316,7 +321,7 @@ slots. Largest remaining causes:
 | 56.45% | 0x1000c9b0 | Ransack2D::AttachEditBoxButtons |
 | 58.06% | 0x1000bc00 | RansackPath::ResolveTemplate |
 | 58.91% | 0x100021c0 | RANSACK_FLEET_OVERLAY::AddShip |
-| 59.91% | 0x1000bdb0 | RansackPath::ResolveApp |
+| 82.85% | 0x1000bdb0 | RansackPath::ResolveApp |
 | 92.09% | 0x10009610 | RansackTransfer::UpdateRow |
 | 99.50% | 0x100049e0 | RansackCreateTextBox |
 | 73.17% | 0x1000ef50 | RANSACK_UI_MANAGER::UiDispatch |
@@ -2199,4 +2204,56 @@ reports `.text 0x155fa bytes on both sides`; reccmp reports
 Accuracy **95.44%**, Progress **95.44%**, Implemented **196 / 196**, perfect
 function rows **169 / 196**, datacmp 710 variables / 0 issues, vtables 10/10
 100%, `verexp` empty; `method_queue.py refresh` drops the row from the queue.
+
+## RansackPath::ResolveApp functional identity and register residue (2026-12-25)
+
+REA IDA at `0x1000BDB0` (624 bytes) and the reconstructed source are
+functionally identical: clear `destination`, scan `source` for the opening `@`
+marker, append the literal prefix with `strncat`, inline-split the token text
+into `keyName` up to `&g_appDelimiter` with the shared null/`remaining--`
+helper shape, read `GetPrivateProfileStringA(app, keyName, g_readKeyDefault,
+returned, 0x400, m_dir)`, run recursive `ResolveTemplate(returned)` and
+`ResolveApp(app, returned)`, expand every `$` in `returned` from `m_language`
+into `expanded`, copy back with `strcpy(returned, expanded)`, append to
+`destination`, scan `next` with the second `@` marker
+(`0x10019B64`), append the trailing `segment`, and finish with the inlined
+`strcpy(source, destination)`. The row is now **82.85%** (was 59.91%).
+
+The remaining differences were source/data shape details:
+
+- Added the missing second `@` global `g_strAt_2` at `0x10019B64`
+  (`0_data.cpp`, `RANSACK_strings.h`, catalogue `GLOBAL`), matching the distinct
+  reference marker used by the loop continuation.
+- Replaced the manual split and `memcpy` result pair with the reference-shaped
+  file-local `__inline SplitPathToken` helper (`if (!s || !out || !delim)`,
+  `remaining--` loop, `remaining > 0 ? s + 1 : s`) and the `do { ... } while
+  (p);` loop with `segment = next` before the profile read, the
+  `strlen(returned) + 1 != 0` guard, the `if (returned)` block around the
+  expansion and `strcpy`, and the unconditional tail `strcat(destination,
+  returned)`; this made the helper, recursive calls, expansion loop, tail
+  copy and all branches/calls instruction-identical.
+
+Remaining residue is the same VC6 register-coloring tie-break documented for
+`TWN_PATH::ResolveApp` and `MenuPath::ResolveApp`: the reference keeps `this`
+in `ebx` and spills `next`/`segment` to the two scalar slots, while our build
+spills `this` and keeps `next` in `ebx` (also shrink-wrapping `push ebx` past
+the early no-token return). Helper declaration forms, local declaration/scope
+order, loop forms and aliases were checked against TOWN/MENU and all
+canonicalize to the same spill choice.
+
+Naming recheck: the canonical decorated symbol
+`?ResolveApp@RansackPath@@QAEPBDPBDPAD@Z` confirms
+`const char *__thiscall RansackPath::ResolveApp(const char *, char *)`. No
+reference RANSACK DLL ASCII or UTF-16 string contains `ResolveApp`,
+`RansackPath`, `SplitPathToken`, `segment`, `next` or `expanded`; the semantic
+names are retained.
+
+Measured with `SD1_TC=rtm`: `build.ps1 -Target RANSACK` and
+`build_debug_vc6.py --target RANSACK --skip-build` report
+`.text 0x1560a bytes on both sides`; reccmp reports
+`RansackPath::ResolveApp (0x1000bdb0) is 82.85% similar to the original`,
+Accuracy **95.56%**, Progress **95.56%**, Implemented **196 / 196**, perfect
+function rows **169 / 196**, datacmp 711 variables / 0 issues, vtables 10/10
+100%, `verexp` empty; `method_queue.py refresh` leaves the row below 100% and
+it is marked `done` in the method queue.
 

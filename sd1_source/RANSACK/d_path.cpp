@@ -142,86 +142,74 @@ void RansackPath::ResolveKey(char *buffer, const char *token)
     }
 }
 
+static __inline const char *SplitPathToken(const char *s, char *out, const char *delim)
+{
+    if (!s || !out || !delim)
+        return 0;
+    char *dst = out;
+    int remaining = (int)strlen(s);
+    while (remaining--)
+    {
+        if (*s == *delim)
+            break;
+        *dst++ = *s++;
+    }
+    *dst = 0;
+    return remaining > 0 ? s + 1 : s;
+}
+
 // 0x1000BDB0
 // Expand @key@ tokens from the main INI file (m_dir).
 const char *RansackPath::ResolveApp(const char *app, char *source)
 {
     char returned[1024];
-    char expanded[1024];
     char destination[1024];
+    char expanded[1024];
     char keyName[1024];
     memset(destination, 0, sizeof(destination));
     const char *segment = source;
-    const char *tokenPos = RansackFindToken(source, g_strAt);
-    const char *result = tokenPos;
-    const char *next = 0;
-    if (tokenPos)
+    const char *p = RansackFindToken(source, g_strAt);
+    if (!p)
+        return 0;
+    do
     {
-        while (1)
+        strncat(destination, segment, (size_t)(p - segment - 1));
+        const char *next = SplitPathToken(p, keyName, &g_appDelimiter);
+        segment = next;
+        GetPrivateProfileStringA(app, keyName, g_readKeyDefault, returned, 0x400, m_dir);
+        ResolveTemplate(returned);
+        ResolveApp(app, returned);
+        unsigned int out = 0;
+        expanded[0] = 0;
+        if (returned)
         {
-            strncat(destination, segment, (size_t)(tokenPos - segment - 1));
-            const char *keyPos = tokenPos;
-            if (tokenPos)
+            unsigned int in = 0;
+            if (strlen(returned) + 1 != 0)
             {
-                int len = (int)strlen(tokenPos) + 1;
-                char *dst = keyName;
-                int remaining = len - 2;
-                if (len != 1)
-                {
-                    char delim = g_appDelimiter;
-                    do
-                    {
-                        if (*keyPos == delim)
-                            break;
-                        *dst++ = *keyPos++;
-                    } while (remaining--);
-                }
-                *dst = 0;
-                if (remaining > 0)
-                    ++keyPos;
-                next = keyPos;
-            }
-            else
-            {
-                next = 0;
-            }
-            GetPrivateProfileStringA(app, keyName, g_readKeyDefault, returned, 0x400, m_dir);
-            ResolveTemplate(returned);
-            ResolveApp(app, returned);
-            expanded[0] = 0;
-            unsigned int out = 0;
-            if (strlen(returned) != (unsigned int)-1)
-            {
-                unsigned int in = 0;
                 do
                 {
-                    char ch = returned[in];
-                    if (ch == '$')
+                    char c = returned[in];
+                    if (c == '$')
                     {
                         strcat(expanded, m_language);
                         out = (unsigned int)strlen(expanded);
                     }
                     else
                     {
-                        expanded[out++] = ch;
+                        expanded[out++] = c;
                     }
                     expanded[out] = 0;
                     ++in;
-                } while (in <= strlen(returned));
+                } while (in < strlen(returned) + 1);
             }
             strcpy(returned, expanded);
-            strcat(destination, returned);
-            tokenPos = RansackFindToken(next, g_strAt);
-            if (!tokenPos)
-                break;
-            segment = next;
         }
-        if (next)
-            strcat(destination, next);
-        result = (const char *)(strlen(destination) + 1);
-        memcpy(source, destination, (size_t)result);
-    }
-    return result;
+        strcat(destination, returned);
+        p = RansackFindToken(next, g_strAt_2);
+    } while (p);
+    if (segment)
+        strcat(destination, segment);
+    strcpy(source, destination);
 }
 
 // 0x1000C020

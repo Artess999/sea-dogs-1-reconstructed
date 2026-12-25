@@ -596,6 +596,7 @@ extern char g_strHash_2[2];
 extern char g_strFormatHashStrHash[5];
 extern char g_strFormatHashStrHash_2[5];
 extern char g_strAt[2];
+extern char g_strAt_2[2];
 extern char g_strFormatInt4_3[12];
 extern char g_strFormatInt4Str[15];
 extern char g_strFormatInt2_6[6];

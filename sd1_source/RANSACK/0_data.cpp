@@ -1193,6 +1193,8 @@ char g_strFormatHashStrHash[5] = "#%s#";
 char g_strFormatHashStrHash_2[5] = "#%s#";
 // ref 0x10019b5c
 char g_strAt[2] = "@";
+// ref 0x10019b64
+char g_strAt_2[2] = "@";
 // ref 0x10019b84
 char g_strFormatInt4_3[12] = "%d,%d,%d,%d";
 // ref 0x10019b90

@@ -1428,6 +1428,8 @@ char g_strFormatHashStrHash[5];
 char g_strFormatHashStrHash_2[5];
 // GLOBAL: RANSACK 0x10019b5c
 char g_strAt[2];
+// GLOBAL: RANSACK 0x10019b64
+char g_strAt_2[2];
 // GLOBAL: RANSACK 0x10019b84
 char g_strFormatInt4_3[12];
 // GLOBAL: RANSACK 0x10019b90
