@@ -1254,6 +1254,29 @@ dword NAVIGATOR::ProcessMessage(dword iMsg, dword wParam, dword lParam)
         case WM_KEYDOWN:
             switch (g_keyTable->Find(0, wParam))
             {
+                case 21:
+                    m_ui.m_hideInterface = 1;
+                    break;
+                case 18:
+                {
+                    m_map.m_mapMode++;
+                    if (m_map.m_mapMode == 8)
+                        m_map.m_mapMode = 0;
+                    NAVIGATOR_SHIP_DATA *ship = m_ui.m_currentShip;
+                    dword viewMode = ship->m_viewMode;
+                    viewMode &= 0xFFFFFF00u;
+                    ship->m_viewMode = (dword)m_map.m_mapMode + viewMode;
+                    break;
+                }
+                case 17:
+                    m_ui.m_zoomInHeld = 1;
+                    break;
+                case 16:
+                    m_ui.m_zoomOutHeld = 1;
+                    break;
+                case 88:
+                    m_ui.m_filterEnemies ^= 1;
+                    break;
                 case 5:
                     SelectAmmo(g_ammoKeyNameCannonballs);
                     break;
@@ -1266,55 +1289,26 @@ dword NAVIGATOR::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                 case 8:
                     SelectAmmo(g_ammoKeyNameBombs);
                     break;
-                case 16:
-                    m_ui.m_zoomOutHeld = 1;
-                    break;
-                case 17:
-                    m_ui.m_zoomInHeld = 1;
-                    break;
-                case 18:
-                {
-                    int nextMode = m_map.m_mapMode + 1;
-                    m_map.m_mapMode = nextMode;
-                    if (nextMode == 8)
-                        m_map.m_mapMode = 0;
-                    NAVIGATOR_SHIP_DATA *ship = m_ui.m_currentShip;
-                    dword viewMode = ship->m_viewMode;
-                    viewMode &= 0xFFFFFF00u;
-                    ship->m_viewMode = (dword)m_map.m_mapMode + viewMode;
-                    break;
-                }
-                case 21:
-                    m_ui.m_hideInterface = 1;
-                    break;
-                case 88:
-                    m_ui.m_filterEnemies ^= 1;
-                    break;
                 default:
-                    return result;
+                    break;
             }
             break;
         case WM_KEYUP:
-        {
-            int keyOffset = (int)g_keyTable->Find(0, wParam) - 16;
-            if (keyOffset == 0)
+            switch (g_keyTable->Find(0, wParam))
             {
-                m_ui.m_zoomOutHeld = 0;
-                return result;
-            }
-            int keyOffsetMinusOne = keyOffset - 1;
-            if (keyOffsetMinusOne == 0)
-            {
-                m_ui.m_zoomInHeld = 0;
-                return result;
-            }
-            if (keyOffsetMinusOne == 4)
-            {
-                m_ui.m_hideInterface = 0;
-                return result;
+                case 16:
+                    m_ui.m_zoomOutHeld = 0;
+                    break;
+                case 17:
+                    m_ui.m_zoomInHeld = 0;
+                    break;
+                case 21:
+                    m_ui.m_hideInterface = 0;
+                    break;
+                default:
+                    break;
             }
             break;
-        }
         case WM_MOUSEWHEEL:
         {
             POINT point;
@@ -1331,7 +1325,7 @@ dword NAVIGATOR::ProcessMessage(dword iMsg, dword wParam, dword lParam)
             if (minZoom > m_ui.m_zoom)
             {
                 m_ui.m_zoom = minZoom;
-                return result;
+                break;
             }
             break;
         }

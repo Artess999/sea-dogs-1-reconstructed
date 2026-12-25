@@ -3,10 +3,35 @@
 Status: **IN PROGRESS** (target closure still open). Current RTM measurement:
 
 - `Implemented: 100.00% (97/97)`
-- `Accuracy: 86.29%`, `Progress: 86.29%`
-- `.text` accepted/analysis parity: `0x12540` bytes on both sides
+- `Accuracy: 86.99%`, `Progress: 86.99%`
+- `.text` accepted/analysis parity: `0x125f0` bytes on both sides
 - `datacmp` 363 variables / 0 issues, `verexp` empty, 6/6 vtables 100%
 - C4715 is expected for `SendTargetEvent` (reference leaves EAX unchanged on non-return paths); existing `h_mapui.cpp` C4244 warnings remain
+
+## `NAVIGATOR::ProcessMessage(dword, dword, dword)` 45.94% -> 83.33% (code and jump table identical, 2026-12-25)
+
+Checked `0x10007470` against `ref/rea/ida/NAVIGATOR/asm/10007470.asm` and the
+IDA pseudocode. All message branches were functionally present; the mismatch
+was the source shape and folded-callee-save layout:
+
+1. `WM_KEYDOWN` cases are ordered 21, 18, 17, 16, 88, 5, 6, 7, 8 (matching the
+   reference block order), and every case/`default` reaches the single final
+   `return result;` instead of returning inside the switch. That lets VC6
+   shrink-wrap `ebx` after the `m_interfaceActive` early return, reproducing the
+   reference late `push ebx`/prologue and all epilogues.
+2. `WM_KEYUP` is a `switch (g_keyTable->Find(0, wParam))` over 16/17/21 (not an
+   if-chain on Find-16); `WM_MOUSEWHEEL` `minZoom` path breaks to the shared
+   tail, which merges with the switch default cleanup block.
+3. Case 18 uses `m_map.m_mapMode++` with `if (m_map.m_mapMode == 8)` so the
+   `ecx`/`eax` increment/store/compare schedule matches the reference body.
+
+The full reference code body and its 10-entry jump table now match instruction
+for instruction. The row remains **83.33%** only because reccmp caps the
+reference extent at the catalogue's `LIBRARY 0x100076FC embedded_switch_table`
+marker, while our compiled function's PDB extent includes the trailing 84-byte
+case-map table; the sole diff hunk is those 84 `db` lines. Module measured
+**86.99% / 86.99%**, `Implemented 100.00% (97/97)`, `.text` parity `0x125f0`,
+`datacmp` 363 variables / 0 issues, `verexp` empty, 6/6 vtables 100%.
 
 ## `NAVIGATOR::ProcessMessage(unsigned char *)` 48.91% -> 74.48% (functional identity pass, 2026-12-25)
 
