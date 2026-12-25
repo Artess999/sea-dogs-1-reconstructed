@@ -1290,7 +1290,7 @@ int LAYER::RemoveEvent(int handle)
         return 0;
     for (int i = 0; i < count; ++i)
     {
-        if (m_events[i].m_entityHandle == handle)
+        if (handle == m_events[i].m_entityHandle)
         {
             int last = count - 1;
             m_events[i] = m_events[last];
