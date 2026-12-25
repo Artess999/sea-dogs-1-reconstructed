@@ -1318,3 +1318,26 @@ differences are compiler tie-breaks and implementation-detail residues.
   unsigned long)`; no reference string mentions `FillSprite` or its parameters.
 - Report: Accuracy/Progress **83.874278%** for `ENGINE`, Implemented
   **541/541**, 13/13 vtables 100%, `ENGINE::FillSprite` raw **93.88%**.
+
+## ENGINE::UpdateTextureCache (2026-12-25)
+
+- `ENGINE::UpdateTextureCache` (`0x426050`) now matches **100.00%** (was
+  60.58%). REA (`ref/rea/ghidra/ENGINE/asm/426050.asm`; IDA pseudocode) confirms
+  the complete behaviour: query 2048 entries in one pass, update the global
+  named/loaded/byte counters, release expired entries using the same
+  `DDSCAPS2 caps` storage for a second `GetAvailableVidMem` query, release
+  low-detail entries when the `1.3333f` accounted VRAM budget fits, and
+  increment/return `m_frameCounter`.
+- Matching details: scope the first-call `total`/`freeMem` temporaries inside a
+  nested block so they leave the alias-analysis scope before the loop's virtual
+  calls; this lets VC6 share their stack slots with the loop counter and the
+  `fild` spill. Reuse `caps` for the second query (uninitialised `total`/
+  `freeMem`/`total2`/`free2` as in the reference), index
+  `m_textureEntries[i]` directly rather than through an `entry` pointer, use
+  `float` `1.3333f` for the x87 multiply, and keep `freed = 0` before the global
+  counter stores.
+- Naming recheck: no reference string contains `UpdateTextureCache` or its
+  locals; the canonical mangled symbol `?UpdateTextureCache@ENGINE@@QAEHXZ`
+  remains.
+- Report: Accuracy/Progress **83.95%**, Implemented **541/541**, `datacmp`
+  0 issues, `vercmp` 0 issues, 13/13 vtables 100%, `.text` parity `0x2b0fa`.

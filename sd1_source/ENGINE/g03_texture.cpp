@@ -510,57 +510,56 @@ int ENGINE::UpdateTextureCache()
     DDSCAPS2 caps;
     memset(&caps, 0, sizeof(caps));
     caps.dwCaps = DDSCAPS_TEXTURE;
-    DWORD total = 0;
-    DWORD freeMem = 0;
-    m_ddraw->GetAvailableVidMem(&caps, &total, &freeMem);
-    m_availableVidMem = (int)freeMem;
+    {
+        DWORD total;
+        DWORD freeMem;
+        m_ddraw->GetAvailableVidMem(&caps, &total, &freeMem);
+        m_availableVidMem = (int)freeMem;
+    }
 
     int minFrame = m_frameCounter - m_textureTimeout;
+    int freed = 0;
     g_loadedTextureCount = 0;
     g_textureNameCount = 0;
     g_loadedTextureBytes = 0;
-    int freed = 0;
 
     for (int i = 0; i < 2048; ++i)
     {
-        G03_TEXTURE_ENTRY *entry = &m_textureEntries[i];
-        if (entry->m_name[0] != 0)
+        if (m_textureEntries[i].m_name[0] != 0)
         {
             ++g_textureNameCount;
-            if (entry->m_surface)
+            if (m_textureEntries[i].m_surface)
             {
                 ++g_loadedTextureCount;
-                g_loadedTextureBytes += 2 * entry->m_width * entry->m_height;
+                g_loadedTextureBytes += 2 * m_textureEntries[i].m_width * m_textureEntries[i].m_height;
             }
         }
-        if (entry->m_surface)
+        if (m_textureEntries[i].m_surface)
         {
-            if (entry->m_lastUsedFrame < minFrame)
+            if (m_textureEntries[i].m_lastUsedFrame < minFrame)
             {
-                entry->m_texture->Release();
-                entry->m_texture = NULL;
-                entry->m_surface->Release();
-                entry->m_surface = NULL;
+                m_textureEntries[i].m_texture->Release();
+                m_textureEntries[i].m_texture = NULL;
+                m_textureEntries[i].m_surface->Release();
+                m_textureEntries[i].m_surface = NULL;
 
-                DDSCAPS2 availCaps;
-                memset(&availCaps, 0, sizeof(availCaps));
-                availCaps.dwCaps = DDSCAPS_TEXTURE;
-                DWORD total2 = 0;
-                DWORD free2 = 0;
-                m_ddraw->GetAvailableVidMem(&availCaps, &total2, &free2);
+                DWORD total2;
+                DWORD free2;
+                memset(&caps, 0, sizeof(caps));
+                caps.dwCaps = DDSCAPS_TEXTURE;
+                m_ddraw->GetAvailableVidMem(&caps, &total2, &free2);
                 m_availableVidMem = (int)free2;
                 if (!g_server.m_config.textureDetail)
                     m_lowDetail = 0;
             }
-            else if (!g_server.m_config.textureDetail && entry->m_usage > m_lowDetail
-                     && (m_availableVidMem - freed) >= 8 * entry->m_width * entry->m_height)
+            else if (!g_server.m_config.textureDetail && m_textureEntries[i].m_usage > m_lowDetail
+                     && (m_availableVidMem - freed) >= 8 * m_textureEntries[i].m_width * m_textureEntries[i].m_height)
             {
-                entry->m_texture->Release();
-                entry->m_texture = NULL;
-                entry->m_surface->Release();
-                entry->m_surface = NULL;
-                int bytes = 2 * entry->m_height * entry->m_width;
-                freed += (int)((double)bytes * 1.3333);
+                m_textureEntries[i].m_texture->Release();
+                m_textureEntries[i].m_texture = NULL;
+                m_textureEntries[i].m_surface->Release();
+                m_textureEntries[i].m_surface = NULL;
+                freed += (int)(2 * m_textureEntries[i].m_height * m_textureEntries[i].m_width * 1.3333f);
                 m_lowDetail = 0;
             }
         }
