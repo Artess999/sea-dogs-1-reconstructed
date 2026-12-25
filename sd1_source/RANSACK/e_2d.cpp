@@ -411,30 +411,7 @@ int __fastcall RansackLoadImageVariant(const char *name, const char *suffix, con
 {
     char base[256];
     char buffer[256];
-    if (name)
-    {
-        const char *src = name;
-        char *dst = base;
-        unsigned int length = (unsigned int)strlen(name) + 1;
-        int remaining = (int)length - 2;
-        char delim = g_assetDelimiter;
-        if (length != 1)
-        {
-            do
-            {
-                char c = *src;
-                if (c == delim)
-                    break;
-                *dst++ = c;
-                ++src;
-            } while (remaining--);
-        }
-        *dst = 0;
-    }
-    else
-    {
-        base[0] = 0;
-    }
+    RansackSplitToken(name, base, &g_assetDelimiter);
     sprintf(buffer, g_strFormatStr2, base, suffix);
     return RansackLoadImage(buffer, prefix);
 }

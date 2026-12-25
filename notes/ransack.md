@@ -326,6 +326,27 @@ slots. Largest remaining causes:
 | 99.69% | 0x100031e0 | RansackParseFormat |
 </details>
 
+## `RansackLoadImageVariant` exact match (2026-12-25)
+
+- Functional identity checked against REA IDA disassembly `0x1000e250`
+  (147 bytes): the function strips the `g_assetDelimiter` suffix from `name`
+  into `base` (guarding `name`, `base` and `&g_assetDelimiter`), formats
+  `"%s%s"` with `base` and `suffix` via `sprintf`, then returns
+  `RansackLoadImage(buffer, prefix)`.
+- Source-shape fix that closed the row: replaced the hand-rolled copy loop
+  with `RansackSplitToken(name, base, &g_assetDelimiter);`, which VC6 inlines
+  into the reference guard and copy-loop sequence (`bl` delimiter, `edi+esi`
+  offset copy); removed the non-reference `else base[0] = 0` fallback and the
+  redundant local delimiter, so the failed-guard path falls straight through
+  to `sprintf` as in the reference.
+- `RansackLoadImageVariant` is now **100.00%** and drops out of the method
+  queue; `.text` parity `0x1562a bytes on both sides`.
+- Naming recheck: decorated symbol `?RansackLoadImageVariant@@YIHPBD00@Z`
+  confirms `int __fastcall RansackLoadImageVariant(const char *,
+  const char *, const char *)`; no reference RANSACK DLL string mentions
+  `RansackLoadImageVariant`, `suffix` or `prefix`, so the semantic parameter
+  names are retained.
+
 ## RansackShipExchange::SwapShips functional identity and register residue (2026-12-24)
 
 REA IDA at `0x10007800` (957 bytes), with the Ghidra pseudocode cross-check, and
