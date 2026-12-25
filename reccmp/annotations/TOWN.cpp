@@ -1444,6 +1444,8 @@ char g_strFormatStr_20[3];
 char g_strClick_3[6];
 // GLOBAL: TOWN 0x1001ceb8
 char g_strAbcd_5[5];
+// GLOBAL: TOWN 0x1001cec0
+char g_strPunctuationChars[17];
 // GLOBAL: TOWN 0x1001ced4
 char g_strFormatInt_83[3];
 // GLOBAL: TOWN 0x1001cedc

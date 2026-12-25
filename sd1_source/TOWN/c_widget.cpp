@@ -326,24 +326,24 @@ void TWN_TEXTPANEL::SetLineHeight(int lineHeight)
     m_visibleLines = visible;
 }
 
-// 0x1000B090
+// 0x1000e010
 int TWN_TEXTPANEL::Layout(int, const char *text, int)
 {
     const char *scan = text;
     char line[1024];
     line[0] = 0;
+    int lineIndex = 0;
     if (!strlen(text))
         return 0;
 
     m_lines[0].start = text;
-    int fontId = TwnGetFontId(m_font, m_fontName, m_fontSize);
+    int fontId = m_font->GetFontId(m_fontName, m_fontSize);
     if (fontId < 0)
         return 0;
 
     int maxWidth = 2 * (m_rect.right - m_rect.left) - 20;
-    TWN_FONT_ENTRY *entry = &m_font->m_fonts[fontId];
-    TWN_FONT_GLYPH *glyphs = entry->glyphs;
-    int lineIndex = 0;
+    TWN_FONT_GLYPH *glyphs = m_font->m_fonts[fontId].glyphs;
+    TEXT_LINE *outLine = m_lines;
 
     while (1)
     {
@@ -353,7 +353,7 @@ int TWN_TEXTPANEL::Layout(int, const char *text, int)
         for (; lineWidth < maxWidth; ++charCount)
         {
             char ch = *scan;
-            if (!*scan)
+            if (!ch)
                 break;
             if (ch == 13 || ch == 10)
             {
@@ -363,65 +363,53 @@ int TWN_TEXTPANEL::Layout(int, const char *text, int)
             lineWidth += glyphs[(unsigned char)*scan++].cx;
         }
 
-        int keepCount = charCount;
-        const char *wrapPos = scan;
-        int candidateCount = charCount;
+        const char *breakScan = scan;
+        int breakCount = charCount;
         if (*scan)
         {
-            int emptyLine = (charCount == 0);
-            bool lineKept = false;
             if (charCount > 0)
             {
                 while (1)
                 {
-                    unsigned char prevChar = (unsigned char)*(wrapPos - 1);
+                    unsigned char prevChar = (unsigned char)*(breakScan - 1);
                     if (!prevChar)
                         break;
                     if ((prevChar < 0x41 || prevChar > 0x5A) && (prevChar < 0x61 || prevChar > 0x7A)
                         && (prevChar < 0x30 || prevChar > 0x39) && (prevChar < 0xC0 || prevChar > 0xDF)
-                        && (prevChar < 0xE0))
+                        && (prevChar < 0xE0 || prevChar > 0xFF))
                     {
-                        char *punctPos = strchr(g_strPunctuationChars, (unsigned char)*(wrapPos - 1));
-                        keepCount = candidateCount;
-                        if (!punctPos)
+                        if (!strchr(g_strPunctuationChars, prevChar))
                             break;
                     }
-                    lineWidth -= glyphs[(unsigned char)*wrapPos].cx;
-                    --wrapPos;
-                    candidateCount = --keepCount;
-                    if (keepCount <= 0)
+                    lineWidth -= glyphs[(unsigned char)*breakScan].cx;
+                    --breakScan;
+                    --breakCount;
+                    if (breakCount <= 0)
                         break;
-                }
-                if (keepCount > 0)
-                {
-                    scan = wrapPos;
-                    charCount = keepCount;
-                    lineKept = true;
-                }
-                else
-                {
-                    emptyLine = (charCount == 0);
                 }
             }
-            if (!lineKept && !emptyLine)
+            if (breakCount > 0)
             {
-                do
+                scan = breakScan;
+                charCount = breakCount;
+            }
+            else
+            {
+                while (charCount && lineWidth > maxWidth)
                 {
-                    if (lineWidth <= maxWidth)
-                        break;
                     lineWidth -= glyphs[(unsigned char)*scan].cx;
                     --charCount;
                     --scan;
-                } while (charCount);
+                }
             }
         }
         if (*scan == ' ')
         {
-            char spaceChar;
+            char skippedChar;
             do
             {
-                spaceChar = *++scan;
-            } while (spaceChar == ' ');
+                skippedChar = *++scan;
+            } while (skippedChar == ' ');
         }
         if (charCount)
         {
@@ -430,10 +418,11 @@ int TWN_TEXTPANEL::Layout(int, const char *text, int)
             if (charCount && line[charCount - 1] == 10)
                 --charCount;
         }
-        m_lines[lineIndex].count = charCount;
-        m_lines[lineIndex].width = lineWidth;
-        m_lines[lineIndex + 1].start = scan;
+        outLine->count = charCount;
+        outLine->width = lineWidth;
+        (outLine + 1)->start = scan;
         ++lineIndex;
+        ++outLine;
         if (!*scan || lineIndex >= 511)
             return lineIndex;
     }

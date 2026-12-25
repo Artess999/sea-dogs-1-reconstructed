@@ -421,8 +421,8 @@ public:
 
 struct TWN_FONT_GLYPH
 {
+    int unk_00;
     unsigned int cx;
-    int unk_04;
     int unk_08;
 };
 
@@ -442,8 +442,8 @@ struct TWN_FONT_ENTRY
     char faceName[0x100];
     int bold;
     HFONT font;
-    int unk_144;
-    TWN_FONT_GLYPH glyphs[251];
+    TWN_FONT_GLYPH glyphs[251];  // +0x144 .. +0xD07
+    int unk_D08;                 // +0xD08 .. +0xD0B
 };
 
 union TWN_FONT_TAIL

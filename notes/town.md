@@ -2175,3 +2175,40 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   confirms `int __thiscall TWN_TRADE::CalcShipWeight()`; no reference TOWN
   DLL string mentions the method or its locals, so the semantic names are
   retained.
+
+## `TWN_TEXTPANEL::Layout` exact match (2026-12-25)
+
+- Functional identity checked against REA IDA disassembly `0x1000e010`
+  (488 bytes): reject empty text, resolve `m_font->GetFontId(m_fontName,
+  m_fontSize)`, compute `2 * (m_rect.right - m_rect.left) - 20`, walk glyph
+  widths until the width limit, CR, LF or NUL, wrap back over word/punctuation
+  boundaries (shrinking overlong lines), skip spaces, strip CR/LF from the
+  line end, and store count/width/next start through the out-line pointer
+  until the end of text or 511 lines.
+- The reference body is byte-identical to `INTRO_TEXTBOX::Layout`
+  (`0x100044a0`, already 100.00%). The previous reconstruction's extra
+  `lineKept`/`emptyLine`/`candidateCount`/`keepCount` locals split the wrap and
+  shrink blocks and changed the control flow and register roles. Replacing the
+  body with the shared intro-textbox shape (`TEXT_LINE *outLine`, `breakScan`,
+  `breakCount`, nested `if (charCount > 0)`, `if (breakCount > 0)` with an
+  `else` shrink loop, and CR/LF checks against `line[...]`) restored the
+  reference instruction sequence and 0x418 frame exactly.
+- REA/IDA shows the reference glyph base pointer is `entry + 0x144` with `cx`
+  at `+4`, i.e. the shared `{ unk_00; cx; unk_08; }` glyph layout used by
+  `INTRO_GLYPH`, not the earlier `cx`-first layout. Updated `TWN_FONT_GLYPH`
+  and shifted `TWN_FONT_ENTRY::glyphs` to `+0x144` with a trailing 4-byte
+  `unk_D08` field preserving the 0xD0C entry stride. All glyph `.cx` effective
+  addresses and the existing 100% TOWN rows stay unchanged. Added the missing
+  catalogue `GLOBAL` marker for `g_strPunctuationChars` at `0x1001cec0`
+  (`datacmp` now 862 variables / 0 issues).
+- `TWN_TEXTPANEL::Layout` is now **100.00%** and drops out of the method
+  queue; re-measured TOWN Accuracy/Progress **98.51% / 98.51%**, Implemented
+  **210 / 210**, effective matching rows 199/210 (192 raw exact + 7 effective),
+  `.text` parity `0x1861a bytes on both sides`, `datacmp` 862 variables / 0
+  issues, 10/10 vtables 100%, `verexp` empty, `annotations_lint --strict`
+  clean.
+- Naming recheck: decorated symbol
+  `?Layout@TWN_TEXTPANEL@@QAEHHPBDH@Z` confirms
+  `int __thiscall TWN_TEXTPANEL::Layout(int, const char *, int)`; no reference
+  TOWN DLL string mentions `Layout` or `TWN_TEXTPANEL`, so the canonical method
+  name and parameters are retained.
