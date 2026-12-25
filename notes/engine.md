@@ -1734,3 +1734,21 @@ differences are compiler tie-breaks and implementation-detail residues.
   string names `WinMain` or its locals.
 - Report: Accuracy/Progress **87.45% / 86.96%** for `ENGINE`, Implemented
   **538/541**, `.text` parity `0x2b2da`, `datacmp` issues **0**.
+
+## FontTextureCache::Initialize (2026-12-26)
+
+- `FontTextureCache::Initialize` (`0x4084D0`) now matches **100.00%** (was
+  45.00%). REA (`ref/rea/ida/ENGINE/asm/4084D0.asm`) shows immediate stores to
+  `m_initialized`/`m_device`, a `rep stosd` clear of `m_pages`, and a 16-byte
+  `memset`-style clear of `m_clipRect` through `lea ecx, [edx+0x40c]` before
+  `m_hasPose`/`m_unk_420`.
+- Rewriting `m_clipRect` as `memset(&m_clipRect, 0, sizeof(m_clipRect))` and
+  returning `this` directly (dropping the `self` local) lets VC6 reuse the
+  `m_pages` zero register `eax` and emit the reference sequence
+  instruction-for-instruction.
+- Naming recheck: the canonical symbol
+  `?Initialize@FontTextureCache@@QAEPAV1@XZ` confirms the method and return
+  type; no reference string names the class or method, so the semantic names
+  remain.
+- Report: Accuracy/Progress **87.47% / 86.98%** for `ENGINE`, Implemented
+  **538/541**, `.text` parity `0x2b2da`, `datacmp` issues **0**.

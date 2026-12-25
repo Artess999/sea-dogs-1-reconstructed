@@ -40,18 +40,14 @@ public:
 
 FontTextureCache *FontTextureCache::Initialize()
 {
-    FontTextureCache *self = this;
     m_initialized = 0;
     m_device = 0;
     memset(m_pages, 0, sizeof(m_pages));
     m_current = -1;
-    m_clipRect.left = 0;
-    m_clipRect.top = 0;
-    m_clipRect.right = 0;
-    m_clipRect.bottom = 0;
+    memset(&m_clipRect, 0, sizeof(m_clipRect));
     m_hasPose = 0;
     m_unk_420 = 0;
-    return self;
+    return this;
 }
 
 dword FontTextureCache::SetDevice(IDirect3DDevice3 *device)
