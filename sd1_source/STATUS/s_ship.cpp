@@ -499,33 +499,17 @@ void __fastcall CSShip::ButtonCallback(CButton *b, CSShip *Temp)
 {
     try
     {
-        int oldState = b->m_result;
-        int clicked = (int)b->m_dragStep;
+        int clicked = (b->m_result == 1);
+        int count = b->m_dragStep;
         b->m_dragStep = 0;
         b->m_result = 0;
-        int id = b->m_id;
-        int surface = Temp->m_buttons[id].m_surfaces[b->m_state];
-        BlitImageAuto(Temp->m_canvasSurface, surface, b->m_rect.left, b->m_rect.top, 1);
+        BlitImageAuto(Temp->m_canvasSurface, Temp->m_buttons[b->m_id].m_surfaces[b->m_state], b->m_rect.left,
+                      b->m_rect.top, 1);
 
-        if (oldState == 1 || clicked)
+        if (clicked || count)
         {
-            switch (id)
+            switch (b->m_id)
             {
-                case 0:
-                    STATUS_SwitchScreen(10);
-                    break;
-                case 1:
-                    STATUS_SwitchScreen(0);
-                    break;
-                case 2:
-                    STATUS_SwitchScreen(1);
-                    break;
-                case 4:
-                    STATUS_SwitchScreen(3);
-                    break;
-                case 5:
-                    STATUS_SwitchScreen(4);
-                    break;
                 case 6:
                     g_partyPlayer = g_party[--g_partyIndex];
                     g_partyShipIndex = STATUS_FindShipIndex(g_partyPlayer);
@@ -541,6 +525,21 @@ void __fastcall CSShip::ButtonCallback(CButton *b, CSShip *Temp)
                     if (g_partyIndex >= g_partyCount - 1)
                         b->SetEnabled(0);
                     Temp->m_buttons[6].m_control->SetEnabled(1);
+                    break;
+                case 0:
+                    STATUS_SwitchScreen(10);
+                    break;
+                case 4:
+                    STATUS_SwitchScreen(3);
+                    break;
+                case 1:
+                    STATUS_SwitchScreen(0);
+                    break;
+                case 2:
+                    STATUS_SwitchScreen(1);
+                    break;
+                case 5:
+                    STATUS_SwitchScreen(4);
                     break;
                 default:
                     break;

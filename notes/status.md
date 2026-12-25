@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (2026-12-25; reccmp closure not reached yet). All
 **229/229** reccmp function rows are implemented/matched at row level
-(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **93.35%**;
+(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **93.55%**;
 `datacmp` **1078 variables / 0 issues**;
 empty `verexp`; all **12 vtables 100%**; annotations lint clean and the PE
 missed-method audit clean (`gap-unexplained: 0`, `0 strong` outside-IDA).
@@ -17,7 +17,7 @@ present).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **93.35%**, Progress **93.35%**, Implemented **100.00% (229 / 229)** |
+| `reccmp --nolib` | Accuracy **93.55%**, Progress **93.55%**, Implemented **100.00% (229 / 229)** |
 | rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 200 rows raw 100%, 41 rows below 100% |
 | `reccmp-datacmp --all --verbose` | **1078 variables, 0 issues** (`_holdrand` from `rand.obj` is not a PDB public) |
 | `reccmp-verexp` | empty (exit 0) |
@@ -1160,3 +1160,23 @@ import or resource is missing.
   variables / 0 issues, `verexp` empty, 12 vtables 100%, `.text` parity
   `0x1b2ea`; reccmp `--nolib` Accuracy/Progress **93.35%**, Implemented
   **229 / 229**.
+- **CSShip::ButtonCallback (0x1000B5E0) closure and REA/naming recheck
+  (2026-12-25):** row is now `100%` (up from 55.70%; STATUS Accuracy/Progress
+  93.35 -> 93.55, Implemented 229 / 229, `.text` parity `0x1b2ea`, `datacmp`
+  1078 variables / 0 issues, `verexp` empty, 12 vtables 100%). REA IDA body and
+  pseudocode confirm the full body: `clicked = (b->m_result == 1)` boolean,
+  `count = b->m_dragStep`, clearing both fields, direct
+  `Temp->m_buttons[b->m_id].m_surfaces[b->m_state]` selection and
+  `BlitImageAuto(Temp->m_canvasSurface, ..., b->m_rect.left, b->m_rect.top, 1)`;
+  the `clicked || count` guard; switch on `b->m_id` with cases 6/7 (party index
+  step, `STATUS_FindShipIndex`, conditional `b->SetEnabled(0)`,
+  `STATUS_SwitchScreen(2)`, enabling the opposite button), 0/1/2/4/5
+  `STATUS_SwitchScreen` targets; the final `Temp->m_redraw = 1`; and both EH
+  catch handlers. Source-shape closure: the bool `clicked` local occupies EBX
+  (with `count` in the `[ebp-0x14]` slot) so `Temp` binds to EDI; caching
+  `id`/`surface` locals had changed register allocation and evaluation order,
+  so direct field expressions are used; and the switch case labels are ordered
+  to the reference emitted block order `6,7,0,4,1,2,5`. The canonical
+  `"void CSShip::ButtonCallback(CButton *b, char *Temp)"` string anchors the
+  method and parameter names; no semantic names conflict. `datacmp` remains
+  1078 variables / 0 issues, `verexp` empty, 12 vtables 100%.
