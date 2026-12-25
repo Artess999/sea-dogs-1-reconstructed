@@ -236,88 +236,75 @@ void CMainMap::UpdateIslandsLayer()
 void CMainMap::LoadPatterns()
 {
     char key[256];
-    char group[256];
-    char buffer[512];
+    char groupText[256];
+    char rowBuffer[512];
     char token[256];
-    MAP_PATH *path = 0;
+    char *cursor;
     try
     {
-        path = new MAP_PATH(g_mapParamPathPatterns, g_emptyDirs[1], g_gameInfo->name);
+        MAP_PATH *path = new MAP_PATH(g_mapParamPathPatterns, g_emptyDirs[1], g_gameInfo->name);
+        int mapIndex;
+        int rowIdx;
+        int colNum;
         m_patternCount2 = 0;
-        memset(m_patterns, 0, (0x5DC) * 4);
-        memset(m_patternIsland, 0, 0x400 * 4);
-        memset(m_patternInfo, 0, 0x180 * 4);
-        int i = 0;
-        for (;;)
+        memset(m_patterns, 0, sizeof(m_patterns));
+        memset(m_patternInfo, 0, sizeof(m_patternInfo));
+        memset(m_patternIsland, 0, sizeof(m_patternIsland));
+        for (mapIndex = 0; mapIndex < 64; ++mapIndex)
         {
-            if (i >= 64)
+            sprintf(key, g_patternKeyFormat, mapIndex);
+            path->GetKey(g_mapPatternsSection, key, rowBuffer);
+            if (strlen(rowBuffer))
             {
-                for (int nationIndex = 0; nationIndex < 4; ++nationIndex)
-                {
-                    sprintf(group, g_nationPatternSectionFormat, g_worldData.m_nations[nationIndex].name);
-                    for (int row = 0; row < 15; ++row)
-                    {
-                        sprintf(key, g_patternRowKeyFormat, row);
-                        path->GetKey(group, key, buffer);
-                        char *cursor = buffer;
-                        for (int col = 0; col < 20; ++col)
-                        {
-                            cursor = MapSplitToken(cursor, token, g_patternRowDelim);
-                            int cellValue = -1;
-                            if (*token)
-                                sscanf(token, g_patternCellFormat, &cellValue);
-                            if (cellValue != -1)
-                                m_patterns[nationIndex][col][row] = cellValue;
-                        }
-                    }
-                }
-                sscanf(path->GetKey(g_patternIslandSizeSection, g_patternSizeKey), g_patternSizeFormat, &m_patternWidth,
-                       &m_patternHeight);
-                for (int row = 0; row < m_patternHeight; ++row)
-                {
-                    sprintf(key, g_patternIslandRowKeyFormat, row);
-                    path->GetKey(g_patternIslandSection, key, buffer);
-                    char *cursor = buffer;
-                    for (int col = 0; col < m_patternWidth; ++col)
-                    {
-                        cursor = MapSplitToken(cursor, token, g_patternIslandDelim);
-                        int cellValue = -1;
-                        if (*token)
-                            sscanf(token, g_patternIslandCellFormat, &cellValue);
-                        if (cellValue != -1)
-                            m_patternIsland[row][col] = cellValue;
-                    }
-                }
-                if (path)
-                    delete path;
-                return;
-            }
-            sprintf(key, g_patternKeyFormat, i);
-            path->GetKey(g_mapPatternsSection, key, buffer);
-            if (strlen(buffer))
-            {
-                sscanf(buffer, g_patternInfoFormat, &m_patternInfo[i].merchantCount, &m_patternInfo[i].merchantMaxClass,
-                       &m_patternInfo[i].merchantMinClass, &m_patternInfo[i].enemyCount,
-                       &m_patternInfo[i].enemyMaxClass, &m_patternInfo[i].enemyMinClass);
-                if (i > 20)
+                sscanf(rowBuffer, g_patternInfoFormat, &m_patternInfo[mapIndex].merchantCount,
+                       &m_patternInfo[mapIndex].merchantMaxClass, &m_patternInfo[mapIndex].merchantMinClass,
+                       &m_patternInfo[mapIndex].enemyCount, &m_patternInfo[mapIndex].enemyMaxClass,
+                       &m_patternInfo[mapIndex].enemyMinClass);
+                if (mapIndex > 20)
                     ++m_patternCount2;
             }
-            ++i;
         }
+        for (mapIndex = 0; mapIndex < 4; ++mapIndex)
+        {
+            sprintf(groupText, g_nationPatternSectionFormat, g_worldData.m_nations[mapIndex].name);
+            for (rowIdx = 0; rowIdx < 15; ++rowIdx)
+            {
+                sprintf(key, g_patternRowKeyFormat, rowIdx);
+                path->GetKey(groupText, key, rowBuffer);
+                cursor = rowBuffer;
+                for (colNum = 0; colNum < 20; ++colNum)
+                {
+                    cursor = MapSplitToken(cursor, token, g_patternRowDelim);
+                    if (strlen(token))
+                        sscanf(token, g_patternCellFormat, &m_patterns[mapIndex][colNum][rowIdx]);
+                }
+            }
+        }
+        sscanf(path->GetKey(g_patternIslandSizeSection, g_patternSizeKey), g_patternSizeFormat, &m_patternWidth,
+               &m_patternHeight);
+        for (mapIndex = 0; mapIndex < m_patternHeight; ++mapIndex)
+        {
+            sprintf(key, g_patternIslandRowKeyFormat, mapIndex);
+            path->GetKey(g_patternIslandSection, key, rowBuffer);
+            cursor = rowBuffer;
+            for (rowIdx = 0; rowIdx < m_patternWidth; ++rowIdx)
+            {
+                cursor = MapSplitToken(cursor, token, g_patternIslandDelim);
+                if (strlen(token))
+                    sscanf(token, g_patternIslandCellFormat, &m_patternIsland[mapIndex][rowIdx]);
+            }
+        }
+        delete path;
     }
     catch (int e)
     {
-        if (g_log)
-        {
-            g_log->AppendTrace((void *)e);
-            g_log->AppendTrace(g_logLoadPatterns);
-        }
+        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace(g_logLoadPatterns);
         throw 0;
     }
     catch (...)
     {
-        if (g_log)
-            g_log->AppendTrace(g_logLoadPatterns);
+        g_log->AppendTrace(g_logLoadPatterns);
         throw;
     }
 }

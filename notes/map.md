@@ -1,5 +1,53 @@
 # MAP.dll - reconstruction notes (first pass)
 
+## CMainMap::LoadPatterns functional identity and exact match (2026-12-26)
+
+REA IDA at `0x10002BA0` (`0x10002BA0..0x10002F8F`, main body plus both EH
+handlers) confirms the complete body: construct `MAP_PATH` for
+`RESOURCE\INI\mapparam.ini` with `g_emptyDirs[1]` and `g_gameInfo->name`; set
+`m_patternCount2 = 0`; clear `m_patterns`, `m_patternInfo` and
+`m_patternIsland`; read sections `MapPatterns` keys `pattern%d` for 0..63, and
+when `strlen(rowBuffer)` parse the six comma-separated counts directly into
+`m_patternInfo[i]` fields and increment `m_patternCount2` for `i > 20`; for four
+nations format `groupText = "Pattern%s"` from `m_worldData.m_nations[i].name`,
+read `map%d` rows 0..14 and split 20 comma tokens, storing `sscanf("%d")`
+directly into `m_patterns[i][col][row]` when `strlen(token)`; parse
+`PatternIsland`/`dxdy` `"%d,%d"` into `m_patternWidth`/`m_patternHeight`; read
+`PatternIsland` keys `map%d` for each height row and split width comma tokens
+into `m_patternIsland[row][col]`; delete `path`; both catch handlers log
+unconditionally (`int` also logs the exception value) and rethrow.
+
+Source-shape fixes from the 29.49% row:
+
+- Replace the `for(;;)` loop with the reference sequential loops and delete the
+  path after the island loop.
+- Clear in reference order: `m_patterns` (0x5DC dwords), `m_patternInfo`
+  (0x180), `m_patternIsland` (0x400).
+- Store `sscanf` results directly into `m_patterns`/`m_patternIsland` under
+  `if (strlen(token))`; the old `cellValue != -1` guard skipped explicit `-1`
+  cells and the old `*token` test missed the reference inline `strlen`
+  (`repne scasb`). The `strlen` form also drives the reference register roles
+  (`ebx` column loop, `edi` token scan, `this` spilled at `-0x53c`).
+- Under `/Od`, VC6 lays out frame slots by scope and 16-bucket name hash
+  ascending. The outer-scope declarations `key` (6), `groupText` (2),
+  `rowBuffer` (1), `token` (3, older) and `cursor` (3, newest) place
+  `rowBuffer` at `-0x210`, `groupText` at `-0x310`, `cursor` at `-0x314`,
+  `token` at `-0x414` and `key` at `-0x514`. Declaring `path` inside the try
+  scope with reused loop counters `mapIndex` (1), `rowIdx` (5) and `colNum` (7)
+  puts `mapIndex` at `-0x518`, `path` at `-0x51c`, `rowIdx` at `-0x520` and
+  `colNum` at `-0x524`, matching the reference `0x530` frame exactly.
+- Use plain `delete path;` so VC6 emits the reference `test esi,esi; je` null
+  guard; the redundant `if (path)` guard dropped it in our build.
+
+The row is now **100.00%** with an empty diff and left the method queue. Naming
+recheck: the canonical decorated symbol `?LoadPatterns@CMainMap@@QAEXXZ` confirms
+`void __thiscall CMainMap::LoadPatterns()`, and the trace string
+`g_logLoadPatterns` reads `"void CMainMap::LoadPatterns()"`; no reference string
+names the locals, so the semantic bucket-aligned names are kept. Measured after
+a full MAP rebuild: `.text 0x192aa bytes on both sides` (analysis parity);
+reccmp `--nolib` Accuracy **98.01%**, Progress **97.02%**, Implemented
+**98.99% (197 / 199)**; `datacmp` 749 variables, 0 issues; `verexp` empty.
+
 ## `MAP_2D::ProcessEvent` functional identity and exact match (2026-12-26)
 
 REA IDA at `0x1000F430` (`0x1000f430..0x1000f86b`, 1086 bytes) confirms the
