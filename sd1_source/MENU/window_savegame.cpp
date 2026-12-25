@@ -252,16 +252,15 @@ int SaveGameWindow::MouseMove(int delta)
 BOOL SaveGameWindow::DeleteSelectedFile()
 {
     char FileName[256];
-    int selected = m_selected;
-    if (selected != m_count - 1 && selected >= 0 && m_ui2d->m_widgets[m_ui2d->m_active] != m_editDesc)
+    if (m_selected != m_count - 1 && m_selected >= 0 && m_ui2d->m_widgets[m_ui2d->m_active] != m_editDesc)
     {
-        sprintf(FileName, g_strResourceSavesSSav_2, m_files[selected].name);
+        sprintf(FileName, g_strResourceSavesSSav_2, m_files[m_selected].name);
         if (DeleteFileA(FileName))
             m_refresh = 1;
-        sprintf(FileName, g_strResourceSavesSTga_2, m_files[selected].name);
+        sprintf(FileName, g_strResourceSavesSTga_2, m_files[m_selected].name);
         if (DeleteFileA(FileName))
             m_refresh = 1;
-        sprintf(FileName, g_strResourceSavesSTxt_4, m_files[selected].name);
+        sprintf(FileName, g_strResourceSavesSTxt_4, m_files[m_selected].name);
         if (DeleteFileA(FileName))
             m_refresh = 1;
     }
