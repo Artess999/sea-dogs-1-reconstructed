@@ -1773,3 +1773,36 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   confirms `void __thiscall TWN_TRADE::ChangeQuantity(int)`; the reference
   TOWN DLL has no `ChangeQuantity`, `TWN_TRADE` or `delta` strings, so the
   semantic parameter name is retained.
+
+## `TWN_GAME_SHIP::UpdateExperience` exact match (2026-12-25)
+
+- Functional identity checked against REA IDA disassembly `0x10002220`
+  (352 bytes, 103 instructions): the method adds `amount` to
+  `m_experience`, walks the `3000 * 1.92^n` rank thresholds with the
+  x87/`__ftol` loop, recomputes `m_nextRank` on rank-up, awards 5/4/3 free
+  skill points per rank gain from the `m_blockFlags` bits, clamps
+  `m_level = 6 - (m_rankNum - 1) / 2 - m_shipClass` at zero, and recurses
+  through `m_parent` with halved `amount` until the player or null parent.
+  Every statement, call and branch is present.
+- Source-shape fixes that restored the reference spine and 103-instruction
+  body:
+  - `ship->m_experience += amount; int remainingXp = ship->m_experience;`
+    instead of a local accumulated sum restores the reference `ecx` sum /
+    `ebx` remaining register roles and the `mov eax, 0xbb8` schedule.
+  - A single `threshold` variable in a `while (1) ... break` loop avoids
+    VC6's first-iteration peeling of `for (;;)` and emits the reference
+    `fild`/`sub`/`fmul`/`__ftol` loop with the unconditional `jmp` tail.
+  - Leaving `nextRankXp` uninitialized, writing the inner test as
+    `if (i == 0) ... else if (i == 1) ... else ...`, and loading `flags`
+    before storing `m_nextRank` restore the `i==0` fallthrough
+    (`mov [esp+0x10], ebx`), the shared case-4/else store, and the
+    `ebp` rankGain / `edi` count / `ebx` index allocation.
+- `TWN_GAME_SHIP::UpdateExperience` is now **100.00%** and drops out of the
+  method queue; re-measured TOWN Accuracy/Progress **94.96% / 94.96%**,
+  Implemented 210/210, perfect function rows 180/210, `.text` parity
+  `0x1861a bytes on both sides`, `datacmp` 861 variables / 0 issues,
+  10/10 vtables 100%, `verexp` empty, `annotations_lint --strict` clean.
+- Naming recheck: decorated symbol `?UpdateExperience@TWN_GAME_SHIP@@QAEHH@Z`
+  confirms `int __thiscall TWN_GAME_SHIP::UpdateExperience(int)`; the
+  reference TOWN DLL contains no `UpdateExperience`, `TWN_GAME_SHIP` or
+  `amount` string, so the semantic parameter name is retained.

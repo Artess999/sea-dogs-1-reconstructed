@@ -36,18 +36,14 @@ int TWN_GAME_SHIP::UpdateExperience(int amount)
     int result = 0;
     for (;;)
     {
-        int accumulatedXp = ship->m_experience + amount;
-        ship->m_experience = accumulatedXp;
-
-        int remainingXp = accumulatedXp;
+        ship->m_experience += amount;
+        int remainingXp = ship->m_experience;
         int rankNum = 1;
         int threshold = 3000;
-        int nextThreshold = 3000;
-        for (;;)
+        while (1)
         {
             remainingXp -= threshold;
-            nextThreshold = static_cast<int>(nextThreshold * 1.92f);
-            threshold = nextThreshold;
+            threshold = static_cast<int>(threshold * 1.92f);
             if (remainingXp <= 0)
                 break;
             ++rankNum;
@@ -62,33 +58,30 @@ int TWN_GAME_SHIP::UpdateExperience(int amount)
             int count = rankNum + 1;
             ship->m_levelUpPending = 1;
             int stepThreshold = 3000;
-            int nextRankXp = 0;
+            int nextRankXp;
             if (count > 0)
             {
                 do
                 {
-                    if (i)
+                    if (i == 0)
                     {
-                        if (i == 1)
-                        {
-                            nextRankXp = 3000;
-                        }
-                        else
-                        {
-                            stepThreshold = static_cast<int>(stepThreshold * 1.92f);
-                            nextRankXp += stepThreshold;
-                        }
+                        nextRankXp = 0;
+                    }
+                    else if (i == 1)
+                    {
+                        nextRankXp = 3000;
                     }
                     else
                     {
-                        nextRankXp = 0;
+                        stepThreshold = static_cast<int>(stepThreshold * 1.92f);
+                        nextRankXp += stepThreshold;
                     }
                     ++i;
                 } while (i < count);
             }
+            int flags = ship->m_blockFlags;
             ship->m_nextRank = nextRankXp;
 
-            int flags = ship->m_blockFlags;
             if (flags & 4)
             {
                 ship->m_freeSkillPoints += 5 * rankGain;
