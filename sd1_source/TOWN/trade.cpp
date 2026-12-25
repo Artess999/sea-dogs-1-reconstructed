@@ -615,51 +615,44 @@ int TWN_TRADE::CalcShipWeight()
 // 0x1000C350
 void TWN_TRADE::DrawGoodsRows()
 {
-    TWN_TEXTPANEL *shipPanel = m_editShipTovars;
-    int fontSize = shipPanel->m_fontSize;
-    char *faceName = shipPanel->m_fontName;
-    int lineHeight = shipPanel->m_lineHeight;
+    char *faceName = m_editShipTovars->m_fontName;
+    int fontSize = m_editShipTovars->m_fontSize;
     RECT imageRect;
     g_api2d->GetSpriteRect(static_cast<dword>(m_goodsSurface), &imageRect);
 
-    int scrollPos = m_scrollEdit->m_scrollPos;
-    int endRow = scrollPos + shipPanel->m_visibleLines;
-    TWN_TRADE_SHIP_VIEW *ship = TradeSelectedShip();
-    for (int row = scrollPos; row < endRow; ++row)
+    int lineHeight = m_editShipTovars->m_lineHeight;
+    for (int row = m_scrollEdit->m_scrollPos; row < m_scrollEdit->m_scrollPos + m_editShipTovars->m_visibleLines; ++row)
     {
         if (row < m_goodsCount)
         {
-            TWN_TRADE_GOOD *good = &m_goods[row];
-            int y = shipPanel->m_rect.top + lineHeight * (row - scrollPos);
+            int y = m_editShipTovars->m_rect.top + lineHeight * (row - m_scrollEdit->m_scrollPos);
+            imageRect.top = lineHeight * row;
+            imageRect.bottom = imageRect.top + lineHeight;
             if (row == m_selectedRow)
             {
                 RECT highlight;
-                highlight.left = shipPanel->m_rect.left;
-                highlight.top = y;
-                highlight.right = shipPanel->m_rect.right;
+                highlight.left = m_editShipTovars->m_rect.left;
+                highlight.right = m_editShipTovars->m_rect.right;
                 highlight.bottom = y + lineHeight;
+                highlight.top = y;
                 TWN_BlitRect(static_cast<int>(m_screenSurface), static_cast<int>(g_transparentOverlay), &highlight, 0);
                 highlight.left = m_editShopTovars->m_rect.left;
-                highlight.top = y;
                 highlight.right = m_editShopTovars->m_rect.right;
                 highlight.bottom = y + lineHeight;
+                highlight.top = y;
                 TWN_BlitRect(static_cast<int>(m_screenSurface), static_cast<int>(g_transparentOverlay), &highlight, 0);
             }
-            imageRect.top = lineHeight * row;
-            imageRect.bottom = imageRect.top + lineHeight;
             TWN_BlitImageRect(static_cast<int>(m_screenSurface), m_goodsSurface, &imageRect, 0, y, 1);
-            COLORREF color;
-            if (ship->cargo[row])
-                color = shipPanel->m_color;
-            else
-                color = reinterpret_cast<UI_TEXT_PANEL_STATE *>(shipPanel)->shadowColor;
+            COLORREF color = !TradeSelectedShip()->cargo[row]
+                                 ? reinterpret_cast<UI_TEXT_PANEL_STATE *>(m_editShipTovars)->shadowColor
+                                 : m_editShipTovars->m_color;
             TWN_DrawText(g_townFont, faceName, fontSize, static_cast<int>(m_screenSurface), m_pShipTovarName, y, 0, 1,
-                         color, good->name);
-            if (good->state)
+                         color, m_goods[row].name);
+            if (m_goods[row].state)
             {
-                const char *label = (good->state == 1) ? m_exportLabel : m_importLabel;
+                const char *label = (m_goods[row].state == 1) ? m_exportLabel : m_importLabel;
                 TWN_DrawText(g_townFont, faceName, fontSize, static_cast<int>(m_screenSurface), m_pShopBalance, y, 2, 1,
-                             shipPanel->m_color, g_strFormatStr_18, label);
+                             m_editShipTovars->m_color, g_strFormatStr_18, label);
             }
         }
     }

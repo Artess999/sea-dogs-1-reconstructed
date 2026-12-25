@@ -2090,3 +2090,31 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   `?ApplyRepair@TWN_SHIPYARD@@QAEXXZ` confirms
   `void __thiscall TWN_SHIPYARD::ApplyRepair()`; no reference TOWN DLL string
   mentions the method or its locals, so the semantic names are retained.
+
+## `TWN_TRADE::DrawGoodsRows` exact match (2026-12-25)
+
+- Functional identity checked against REA IDA disassembly `0x1000c350`
+  (600 bytes): fetch the goods surface rectangle, iterate the visible scroll
+  rows, compute each row's y from the ship-tovars panel rect and line height,
+  draw both selected-row highlight rects, blit the row slice, draw the goods
+  name with cargo-dependent colour, draw the export/import label for tagged
+  goods, blit the selected goods image, and set `m_redraw`.
+- Source-shape fixes that closed the row: removed the `shipPanel`, `scrollPos`,
+  `endRow` and `ship` locals so the reference reloads members and the
+  `TradeSelectedShip()` global directly; used the `while` loop condition
+  `row < m_scrollEdit->m_scrollPos + m_editShipTovars->m_visibleLines`
+  reloading both members at the tail; declared `faceName` before `fontSize`;
+  moved `imageRect.top`/`bottom` before the highlight block; assigned the
+  highlight rect fields in the reference order
+  (`left`, `right`, `bottom`, `top`); and wrote the colour choice as the
+  negated `!cargo[row] ? shadowColor : m_color` ternary, restoring the
+  reference `jne`/fallthrough layout and frame size `0x34`.
+- `TWN_TRADE::DrawGoodsRows` is now **100.00%** and drops out of the method
+  queue; re-measured TOWN Accuracy/Progress **97.65% / 97.65%**, Implemented
+  **210 / 210**, perfect function rows **190 / 210**, `.text` parity
+  `0x1862a bytes on both sides`, `datacmp` 861 variables / 0 issues, 10/10
+  vtables 100%, `verexp` empty.
+- Naming recheck: decorated symbol
+  `?DrawGoodsRows@TWN_TRADE@@QAEXXZ` confirms
+  `void __thiscall TWN_TRADE::DrawGoodsRows()`; no reference TOWN DLL string
+  mentions the method or its locals, so the semantic names are retained.
