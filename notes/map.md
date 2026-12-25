@@ -1,5 +1,31 @@
 # MAP.dll - reconstruction notes (first pass)
 
+## MapLoadImageVariant functional identity and matching closure (2026-12-25)
+
+REA IDA at `0x100109f0` (`0x100109f0..0x10010a80`, 147 bytes) confirms the
+complete body: call the inlined `MapSplitToken(name, base,
+g_imageNameDelimiter)` helper (the three null guards on `name`, `base` and the
+delimiter address, `strlen`-bounded copy loop stopping at the delimiter, and
+terminating NUL), format `base` and `suffix` into `buffer` with
+`g_imageVariantNameFormat` (`"%s%s"`) via `_sprintf`, then call
+`MapLoadImage(buffer, prefix)` and return its result. The 50.47% row
+open-coded a split loop plus an `else base[0] = 0` store; that kept `suffix`
+live in an extra `ebp` callee-saved register and introduced a second loop
+shape and a post-loop `jmp`. Replacing the hand-inlined code with the direct
+`MapSplitToken(name, base, g_imageNameDelimiter)` call lets `/Ob2` emit the
+reference inline expansion, keeps `suffix` in `edx` with no extra push/pop and
+removes the extra null branch and store. The row is now 100.00% with an empty
+diff and left the queue. Naming recheck: the canonical decorated symbol
+`?MapLoadImageVariant@@YIHPBD00@Z` confirms
+`int __fastcall MapLoadImageVariant(const char *, const char *, const char *)`;
+the reference call sites in `MAP::Init` pass `(Buffer, <scroll suffix>,
+ReturnedString)` and the third argument is forwarded as `prefix` to
+`MapLoadImage`, so the existing semantic `name`/`suffix`/`prefix` names are
+kept (no reference string names the parameters). Measured after a full
+rebuild: `.text 0x1920a bytes on both sides`; reccmp `--nolib` Accuracy
+**90.03%**, Progress **88.22%**, Implemented **97.99% (195 / 199)**;
+`datacmp` 736 variables, 0 issues; analysis parity clean.
+
 ## CMainMap::SetMessages functional identity and matching closure (2026-12-25)
 
 REA IDA/Ghidra at `0x10008580` (`0x10008580..0x10008A4D`) confirms the complete
