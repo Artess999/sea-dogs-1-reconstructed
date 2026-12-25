@@ -349,7 +349,7 @@ public:
     int LoadDef();
     void Ship2Ship(PLAYER *player);
     bool CriticalHit(PLAYER *iam, PLAYER *enemy, CVECTOR pnt);
-    void HitEffect(float x, float y, float z, int flag);
+    void HitEffect(float x, float y, float z, char flag);
     int UpdateSails();
     bool IsMode(int mode);
 

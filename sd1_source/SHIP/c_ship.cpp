@@ -892,7 +892,7 @@ void SHIP::Sink(PLAYER *player)
     }
 }
 
-// SHIP::HitEffect(float x, float y, float z, int flag) -- reference 0x1000cb70 (1039 bytes)
+// SHIP::HitEffect(float x, float y, float z, char flag) -- reference 0x1000cb70 (1039 bytes)
 // Notes:
 //  - SHIP_ENTITY, SHIP_MATRIX, SHIP_MESH_VERTEX and SHIP_MESH_RESULT fields
 //    already exist in SHIP.h. SERVICE::GetFrameCount/GetTrack/SetAnimIndex are already declared.
@@ -908,7 +908,7 @@ void SHIP::Sink(PLAYER *player)
 //    identical to the natural matrix/centroid expressions but keeps the
 //    reference's float rounding order.
 
-void SHIP::HitEffect(float x, float y, float z, int flag)
+void SHIP::HitEffect(float x, float y, float z, char flag)
 {
     if (m_smokeHandle == -1 || !m_player)
         return;
@@ -930,21 +930,29 @@ void SHIP::HitEffect(float x, float y, float z, int flag)
     float dx = x - model->m_matrix.m30;
     float dy = y - model->m_matrix.m31;
     float dz = z - model->m_matrix.m32;
-    float lx = dx * model->m_matrix.m00 + dy * model->m_matrix.m01 + dz * model->m_matrix.m02;
-    float ly = dz * model->m_matrix.m12 + dx * model->m_matrix.m10 + dy * model->m_matrix.m11;
-    float lz = dx * model->m_matrix.m20 + dy * model->m_matrix.m21 + dz * model->m_matrix.m22;
+    float lx = dx * model->m_matrix.m00;
+    lx += dy * model->m_matrix.m01;
+    lx += dz * model->m_matrix.m02;
+    float ly = dz * model->m_matrix.m12;
+    ly += dx * model->m_matrix.m10;
+    ly += dy * model->m_matrix.m11;
+    float lz = dx * model->m_matrix.m20;
+    lz += dy * model->m_matrix.m21;
+    lz += dz * model->m_matrix.m22;
 
     m_renderService->SetAnimIndex(modelHandle, 0);
     int groupCount = m_renderService->GetFrameCount(modelHandle);
 
-    float bestDist = 1000000000.0f;
     int bestGroup = -1;
     int bestTri = -1;
+    float bestDist = 1000000000.0f;
 
     void *verts = 0;
     void *tris = 0;
+    int triangleIndex;
+    int groupIndex;
 
-    for (int groupIndex = 0; groupIndex < groupCount; ++groupIndex)
+    for (groupIndex = 0; groupIndex < groupCount; ++groupIndex)
     {
         SHIP_MESH_RESULT *meshResult =
             (SHIP_MESH_RESULT *)m_renderService->GetTrack((dword)&verts, (dword)&tris, modelHandle, groupIndex);
@@ -952,23 +960,22 @@ void SHIP::HitEffect(float x, float y, float z, int flag)
             continue;
 
         int triCount = (int)meshResult->m_triangleCount;
-        SHIP_MESH_VERTEX *vertices = (SHIP_MESH_VERTEX *)verts;
         unsigned short *indices = (unsigned short *)tris;
 
-        for (int triangleIndex = 0; triangleIndex < triCount; ++triangleIndex)
+        for (triangleIndex = 0; triangleIndex < triCount; ++triangleIndex, indices += 3)
         {
-            SHIP_MESH_VERTEX *vertex0 = &vertices[indices[3 * triangleIndex]];
-            SHIP_MESH_VERTEX *vertex1 = &vertices[indices[3 * triangleIndex + 1]];
-            SHIP_MESH_VERTEX *vertex2 = &vertices[indices[3 * triangleIndex + 2]];
+            float centroidX = (((SHIP_MESH_VERTEX *)verts)[indices[2]].x + ((SHIP_MESH_VERTEX *)verts)[indices[0]].x
+                               + ((SHIP_MESH_VERTEX *)verts)[indices[1]].x)
+                              * 0.33333334f;
+            float centroidY = (((SHIP_MESH_VERTEX *)verts)[indices[0]].y + ((SHIP_MESH_VERTEX *)verts)[indices[2]].y
+                               + ((SHIP_MESH_VERTEX *)verts)[indices[1]].y)
+                              * 0.33333334f;
+            float centroidZ = (((SHIP_MESH_VERTEX *)verts)[indices[0]].z + ((SHIP_MESH_VERTEX *)verts)[indices[2]].z
+                               + ((SHIP_MESH_VERTEX *)verts)[indices[1]].z)
+                              * 0.33333334f;
 
-            float centroidX = (vertex2->x + vertex0->x + vertex1->x) * 0.33333334f;
-            float centroidY = (vertex0->y + vertex2->y + vertex1->y) * 0.33333334f;
-            float centroidZ = (vertex0->z + vertex2->z + vertex1->z) * 0.33333334f;
-
-            float lxDelta = lx - centroidX;
-            float lyDelta = ly - centroidY;
-            float lzDelta = lz - centroidZ;
-            float dist = lxDelta * lxDelta + lyDelta * lyDelta + lzDelta * lzDelta;
+            float dist = (lx - centroidX) * (lx - centroidX) + (ly - centroidY) * (ly - centroidY)
+                         + (lz - centroidZ) * (lz - centroidZ);
 
             if (dist < bestDist)
             {
@@ -983,16 +990,20 @@ void SHIP::HitEffect(float x, float y, float z, int flag)
         (SHIP_MESH_RESULT *)m_renderService->GetTrack((dword)&verts, (dword)&tris, modelHandle, bestGroup);
     if (meshResult && verts && tris)
     {
-        SHIP_MESH_VERTEX *vertices = (SHIP_MESH_VERTEX *)verts;
         unsigned short *indices = (unsigned short *)tris;
 
-        SHIP_MESH_VERTEX *vertex0 = &vertices[indices[3 * bestTri]];
-        SHIP_MESH_VERTEX *vertex1 = &vertices[indices[3 * bestTri + 1]];
-        SHIP_MESH_VERTEX *vertex2 = &vertices[indices[3 * bestTri + 2]];
-
-        float centroidX = (vertex1->x + vertex2->x + vertex0->x) * 0.33333334f;
-        float centroidY = (vertex0->y + vertex1->y + vertex2->y) * 0.33333334f;
-        float centroidZ = (vertex0->z + vertex1->z + vertex2->z) * 0.33333334f;
+        float centroidX = (((SHIP_MESH_VERTEX *)verts)[indices[3 * bestTri + 1]].x
+                           + ((SHIP_MESH_VERTEX *)verts)[indices[3 * bestTri + 2]].x
+                           + ((SHIP_MESH_VERTEX *)verts)[indices[3 * bestTri]].x)
+                          * 0.33333334f;
+        float centroidY = (((SHIP_MESH_VERTEX *)verts)[indices[3 * bestTri]].y
+                           + ((SHIP_MESH_VERTEX *)verts)[indices[3 * bestTri + 1]].y
+                           + ((SHIP_MESH_VERTEX *)verts)[indices[3 * bestTri + 2]].y)
+                          * 0.33333334f;
+        float centroidZ = (((SHIP_MESH_VERTEX *)verts)[indices[3 * bestTri]].z
+                           + ((SHIP_MESH_VERTEX *)verts)[indices[3 * bestTri + 1]].z
+                           + ((SHIP_MESH_VERTEX *)verts)[indices[3 * bestTri + 2]].z)
+                          * 0.33333334f;
 
         float wx = centroidZ * model->m_matrix.m20 + centroidX * model->m_matrix.m00 + centroidY * model->m_matrix.m10
                    + model->m_matrix.m30;
@@ -1001,12 +1012,9 @@ void SHIP::HitEffect(float x, float y, float z, int flag)
         float wz = centroidY * model->m_matrix.m12 + centroidZ * model->m_matrix.m22 + centroidX * model->m_matrix.m02
                    + model->m_matrix.m32;
 
-        float cosAngle = (float)cos(m_value[4]);
-        double sinAngle = sin(m_value[4]);
-        int eventFlag = (rand() & 1) | 0x600;
-
-        m_api->Send_Message(0x0E, (dword)m_smokeHandle, 0, g_strSmokeEventFormat, 600, eventFlag, (double)wx,
-                            (double)wy, (double)wz, (double)cosAngle, sinAngle);
+        float cosAngle = cos(m_value[4]);
+        m_api->Send_Message(0x0E, (dword)m_smokeHandle, 0, g_strSmokeEventFormat, 600, (rand() & 1) | 0x600, wx, wy, wz,
+                            cosAngle, sin(m_value[4]));
     }
 }
 
