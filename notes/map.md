@@ -1,5 +1,33 @@
 # MAP.dll - reconstruction notes (first pass)
 
+## MAP::ProcessMessage(LPBYTE) functional identity and matching closure (2026-12-25)
+
+REA IDA at `0x1000a420` (`0x1000a420..0x1000a4ea`, 205 bytes) confirms the
+complete body: return 0 for a null `pData`, copy the 16-byte `MESSAGE_HEAD`
+from `pData` (the reference keeps `head.type` in `esi` and stores the other
+three fields to a dead local copy), call `g_uiManager.UiNotify(pData)`, then
+dispatch `head.type`: case `0x0E` compares the string at payload+4 against
+`g_mapMessageName` with `_strcmpi`, and when different sets
+`g_pendingIslandOpen = 1` and inlines `strcpy` into `g_islandNameBuf`; case
+`0x17` clears `g_player`, and when the saved `g_prevMapIndex` is nonnegative
+sets `g_activeMapIndex`, fetches `g_maps[prevIndex]`, sets `g_mapActive = 1`,
+and calls `Stop()` through vtable slot 2; every path returns 1. The 47.06% row
+used `if`/`else if` with a direct `head.type` extraction and a direct
+`payload.word.word1` address, which produced a different prologue and register
+assignment (`pData` in `esi`, `lea +0x14`). Declaring the `MESSAGE_HEAD` copy
+and a payload-base pointer before `UiNotify`, then using a `switch` on
+`head.type` with a local `prevIndex` for the `0x17` case, reproduces the
+reference instruction stream exactly, including the `lea edi,[eax+0x10]` plus
+case-local `add edi,4` and the out-of-line `0x0E` block. Naming recheck: the
+canonical decorated symbol `?ProcessMessage@MAP@@UAEKPAE@Z` confirms
+`dword __thiscall MAP::ProcessMessage(LPBYTE)`; no reference string names the
+function or its parameters, so the semantic `head`/`payload`/`prevIndex`/`map`
+locals and `pData` parameter are kept. The row is now 100.00% with an empty
+diff and left the queue. Measured after a full rebuild: `.text 0x192ea bytes
+on both sides`; reccmp `--nolib` Accuracy **91.61%**, Progress **89.77%**,
+Implemented **97.99% (195 / 199)**; `datacmp` 737 variables, 0 issues; analysis
+parity clean.
+
 ## CMainMap::GoGoGo functional identity and matching closure (2026-12-25)
 
 REA IDA at `0x10007b80` (`0x10007b80..0x10007cb4`, main body plus both EH catch

@@ -367,25 +367,31 @@ dword MAP::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
         return 0;
-    dword type = ((MESSAGE_CURSOR *)pData)->head.type;
+    MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
+    char *payload = (char *)&((MESSAGE_CURSOR *)pData)->payload;
     g_uiManager.UiNotify(pData);
-    if (type == 0x0E)
+    switch (head.type)
     {
-        char *name = (char *)&((MESSAGE_CURSOR *)pData)->payload.word.word1;
-        if (_strcmpi(name, g_mapMessageName) != 0)
+        case 0x0E:
+            payload += 4;
+            if (_strcmpi(payload, g_mapMessageName) != 0)
+            {
+                g_pendingIslandOpen = 1;
+                strcpy(g_islandNameBuf, payload);
+            }
+            break;
+        case 0x17:
         {
-            g_pendingIslandOpen = 1;
-            strcpy(g_islandNameBuf, name);
-        }
-    }
-    else if (type == 0x17)
-    {
-        g_player = 0;
-        if (g_prevMapIndex >= 0)
-        {
-            g_activeMapIndex = g_prevMapIndex;
-            g_maps[g_activeMapIndex]->Stop();
-            g_mapActive = 1;
+            int prevIndex = g_prevMapIndex;
+            g_player = 0;
+            if (prevIndex >= 0)
+            {
+                g_activeMapIndex = prevIndex;
+                CMainMap *map = g_maps[prevIndex];
+                g_mapActive = 1;
+                map->Stop();
+            }
+            break;
         }
     }
     return 1;
