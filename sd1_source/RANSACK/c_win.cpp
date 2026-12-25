@@ -246,6 +246,8 @@ void RansackWindow::OpenDialog(int image, char *source, int callbackData, int fl
 }
 
 // 0x10001EF0
+#pragma warning(push)
+#pragma warning(disable : 4716)
 int __fastcall RansackWindowButtonNotify(RansackButton *button, RansackWindow *win)
 {
     int state = button->m_state;
@@ -253,20 +255,14 @@ int __fastcall RansackWindowButtonNotify(RansackButton *button, RansackWindow *w
     button->m_result = 0;
     if (state == 1)
     {
-        int count = win->m_buttonCount;
-        if (count > 0)
+        for (int i = 0; i < win->m_buttonCount; ++i)
         {
-            int id = button->m_id;
-            for (int i = 0; i < count; ++i)
-            {
-                if (win->m_buttonOrder[i] == id)
-                    win->m_currentButton = i;
-            }
+            if (win->m_buttonOrder[i] == button->m_id)
+                win->m_currentButton = i;
         }
     }
     RansackBlitImage(win->m_screenSurface, win->m_slots[button->m_id].m_surfaces[state], button->m_rect.left,
                      button->m_rect.top, 1);
-    int result = clicked;
     if (clicked)
     {
         switch (button->m_id)
@@ -274,35 +270,36 @@ int __fastcall RansackWindowButtonNotify(RansackButton *button, RansackWindow *w
             case 0:
                 if (win->m_callback)
                     win->m_callback(win->m_callbackData, 1);
-                result = g_uiManager.UiRemove(win);
+                g_uiManager.UiRemove(win);
                 break;
             case 1:
                 if (win->m_callback)
                     win->m_callback(win->m_callbackData, 2);
-                result = g_uiManager.UiRemove(win);
+                g_uiManager.UiRemove(win);
                 break;
             case 2:
                 if (win->m_callback)
                     win->m_callback(win->m_callbackData, 4);
-                result = g_uiManager.UiRemove(win);
+                g_uiManager.UiRemove(win);
                 break;
             case 3:
                 if (win->m_callback)
                     win->m_callback(win->m_callbackData, 8);
-                result = g_uiManager.UiRemove(win);
+                g_uiManager.UiRemove(win);
                 break;
             case 4:
                 if (win->m_callback)
                     win->m_callback(win->m_callbackData, 16);
-                result = g_uiManager.UiRemove(win);
+                g_uiManager.UiRemove(win);
                 break;
             default:
                 break;
         }
     }
     win->m_redraw = 1;
-    return result;
 }
+
+#pragma warning(pop)
 
 // 0x10002010
 #pragma warning(push)

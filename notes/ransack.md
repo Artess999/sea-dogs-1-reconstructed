@@ -43,11 +43,11 @@ Results:
 | Check | Result |
 |---|---|
 | `build_debug_vc6.py` `.text` parity | `0x155fa bytes on both sides` |
-| reccmp Accuracy | **95.24%** |
-| reccmp Progress | **95.24%** |
+| reccmp Accuracy | **95.44%** |
+| reccmp Progress | **95.44%** |
 | reccmp Implemented | **100.00% (196 / 196)** |
 | `function_count` | 196 (195 FUNCTION markers + automatically paired DLL entry point) |
-| perfect function rows | 168 of 196 |
+| perfect function rows | 169 of 196 |
 | vtables | 10/10, **100% match** (`IDF`, `RansackWindow`, `Entity`, `RansackEntity`, `RansackShipExchange`, `RansackTransfer`, `RansackControl`, `RansackButton`, `RansackTextPanel`, `RansackEditBox`) |
 | datacmp | **710 variables, 0 issues** |
 | verexp | empty (no export mismatches; `nolib ok`, `full ok`) |
@@ -222,7 +222,7 @@ documented as non-bodies below.
 
 All 196 reccmp rows are implemented and paired; `Implemented` is 196/196.
 The remaining Accuracy gap is instruction-level codegen in function bodies.
-168 rows are exact 100.00%; the remaining 28 rows below 100% raw matching are
+169 rows are exact 100.00%; the remaining 27 rows below 100% raw matching are
 listed below (sorted worst first; `RansackEntity::ProcessMessage(unsigned char *)`,
 `RansackParseFormat`, `RansackTransferShopDescNotify`, `RansackPath::GetRectKey`
 and `RANSACK_UI_MANAGER::UiDispatch` are effective 100.00%*).
@@ -275,8 +275,6 @@ slots. Largest remaining causes:
 - `RansackTransfer::UpdateRow` 92.09%: row update and text measure/blit calls
   present with the reference 0x38 frame; the first rect setup has a VC6 /Og
   register-allocation/schedule residue (see the final section).
-- `RansackWindowButtonNotify` 60.00%: switch/dispatch layout and callee-saved
-  register assignment residues.
 - `RansackCreateTextBox` 99.50%: last residue is one VC6 `lea` SIB base/index
   encoding swap (`[ebx+ecx+1]` vs `[ecx+ebx+1]`); see the final section.
 - `RANSACK_UI_MANAGER::UiDispatch` 73.17% (effective 100.00%*): the loop,
@@ -298,7 +296,7 @@ slots. Largest remaining causes:
   residue.
 
 <details>
-<summary>All 28 rows below 100% matching (current report)</summary>
+<summary>All 27 rows below 100% matching (current report)</summary>
 
 | Matching | Address | Function |
 |---:|---|---|
@@ -319,7 +317,6 @@ slots. Largest remaining causes:
 | 58.06% | 0x1000bc00 | RansackPath::ResolveTemplate |
 | 58.91% | 0x100021c0 | RANSACK_FLEET_OVERLAY::AddShip |
 | 59.91% | 0x1000bdb0 | RansackPath::ResolveApp |
-| 60.00% | 0x10001ef0 | RansackWindowButtonNotify |
 | 92.09% | 0x10009610 | RansackTransfer::UpdateRow |
 | 99.50% | 0x100049e0 | RansackCreateTextBox |
 | 73.17% | 0x1000ef50 | RANSACK_UI_MANAGER::UiDispatch |
@@ -2175,3 +2172,31 @@ sides`; reccmp reports RansackTransfer::UpdateRow 92.09%, Accuracy
 **168 / 196**, datacmp 710 variables / 0 issues, vtables 10/10 100%, `verexp`
 empty; `method_queue.py refresh` leaves the row below 100% and it is marked
 `done` in the method queue.
+
+## RansackWindowButtonNotify functional identity and closure (2026-12-25)
+
+REA IDA at `0x10001EF0` (255 bytes) and the reconstructed source are
+functionally identical: save the current button state and clicked flag, clear
+`m_result`, advance `m_currentButton` to the matching `m_buttonOrder` entry
+when `state == 1`, blit `m_slots[m_id].m_surfaces[state]`, invoke the window
+callback / `g_uiManager.UiRemove(win)` for button ids 0..4 when clicked, and
+set `m_redraw = 1`.
+
+The key reference-shape fact is that the function is declared `int` but has
+**no return statement** in the original; it intentionally falls off the end and
+returns the leftover EAX (clicked flag or `UiRemove` result). Because `clicked`
+then has only one post-call use, VC6's `prune_low_use_live_ranges` demotes it
+to its stack home, which restores the reference register assignment (state in
+EBX, clicked at `[esp+0xc]`, id in loop-local EBP), the single
+`mov eax,[esp+0xc]; test eax,eax` guard, and the exact switch tail. No
+`volatile` or dummy locals are used; the `#pragma warning(push/disable 4716/pop)`
+wrapper only suppresses the missing-return diagnostic, like the sibling
+`RansackWindowEditNotify`. The row is now **100.00%** (was 60.00%).
+
+Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK --skip-build`
+reports `.text 0x155fa bytes on both sides`; reccmp reports
+`RansackWindowButtonNotify (0x10001ef0) is 100.00% similar to the original`,
+Accuracy **95.44%**, Progress **95.44%**, Implemented **196 / 196**, perfect
+function rows **169 / 196**, datacmp 710 variables / 0 issues, vtables 10/10
+100%, `verexp` empty; `method_queue.py refresh` drops the row from the queue.
+

@@ -204,3 +204,20 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
 - Reconstruction status: preserved verbatim to match `ref/` (the previous
   reconstruction closed/freed on those paths; the source now keeps the
   reference failure/leak behaviour).
+
+### 13. `RansackWindowButtonNotify` returns an undefined EAX value (`RANSACK`, `0x10001ef0`)
+
+- Source: `sd1_source/RANSACK/c_win.cpp`, `RansackWindowButtonNotify`.
+- The function is declared `int __fastcall` (`?RansackWindowButtonNotify@@YIHPAVRansackButton@@PAVRansackWindow@@@Z`)
+  but the reference has no `return` statement and falls through its final
+  `m_redraw = 1` store straight to the epilogue (`0x10001fea..0x10001fee`).
+  The returned value is therefore whatever EAX holds: the clicked flag loaded
+  for the `if (clicked)` test, 0 when not clicked, or the EAX left by the
+  `RANSACK_UI_MANAGER::UiRemove` call in the handled-button cases. Callers
+  ignore the result, but this is non-void fall-off undefined behaviour.
+- Evidence: REA IDA ASM at `0x10001ef0` (`mov eax,[esp+0xc]; test eax,eax`
+  before the switch, no EAX write on the final `m_redraw` path); `notes/ransack.md`
+  (`RansackWindowButtonNotify functional identity and closure`).
+- Reconstruction status: preserved verbatim to match `ref/`; the C4716
+  missing-return warning is suppressed locally with `#pragma warning(disable :
+  4716)` so the generated body is instruction-identical.
