@@ -2253,6 +2253,55 @@ function rows **169 / 196**, datacmp 711 variables / 0 issues, vtables 10/10
 100%, `verexp` empty; `method_queue.py refresh` leaves the row below 100% and
 it is marked `done` in the method queue.
 
+## RansackPath::ResolveTemplate functional identity and matching closure (2026-12-25)
+
+REA IDA at `0x1000BC00` (384 bytes) and the reconstructed source are
+functionally identical: reject a missing `#` token, otherwise loop
+`strncat(destination, segment, token - segment - 1)` and split the key name
+with the inlined `SplitPathToken` helper (null checks on token/key/delimiter,
+`strlen`-bounded `remaining--` scan, terminator write and `remaining > 0`
+advance), read `GetPrivateProfileStringA`, append `returned`, find the next
+`#`, append the trailing segment, and finish with the inlined
+`strcpy(source, destination)` whose copy length remains in `eax`. The row is
+now **100.00%** (was 58.06%).
+
+The reference body is the same 384-byte shape as the verified TOWN sibling
+`TWN_PATH::ResolveTemplate` (`0x1000EAC0`), so mirroring that source closed
+every instruction:
+
+- Replace the manual key-split block with the existing file-local
+  `SplitPathToken(p, keyName, &g_templateDelimiter)` helper and use the TOWN
+  loop shape `const char *p = RansackFindToken(...); if (p) { do { ...
+  const char *next = SplitPathToken(...); segment = next; ... p =
+  RansackFindToken(segment, g_strHash_2); } while (p); ... strcpy(...); }`.
+  The local `next` and `if (p)` loop make VC6 spill `this` into the
+  `[esp+4]` frame slot, allocate the `0xc04` frame, keep `p` in `edi` and
+  `segment` in `ebp`, shrink-wrap `push ebx`/`push esi` past the no-token
+  exit, and reproduce the reference `strncat`/`strcat`/`strcpy` register
+  roles and shared epilogue.
+- Correct the reconstructed return types from reference behavior (the same
+  correction applied to the TOWN sibling): `ResolveTemplate` is `void` (the
+  reference body has no return materialization; callers see the leftover
+  `strcpy` count in `eax`), and `GetKeyInto` is `void` as well. The catalogue
+  symbols are updated to `?ResolveTemplate@RansackPath@@QAEXPAD@Z` and
+  `?GetKeyInto@RansackPath@@QAEXPBD0PAD@Z`. `RansackShipExchange::UpdateShipInfo`
+  drops its obsolete `return (int)GetKeyInto(...)` cast and falls through to
+  its reference epilogue (C4715 mirrors the reference leftover `eax`); both
+  `GetKeyInto` and `UpdateShipInfo` remain **100.00%**.
+
+Naming recheck: no reference RANSACK DLL ASCII or UTF-16 string contains
+`ResolveTemplate`, `GetKeyInto`, `RansackPath`, `SplitPathToken`, `segment`,
+`next`, `keyName`, `destination` or `returned`; the semantic names and the
+corrected void signatures are retained.
+
+Measured with `SD1_TC=rtm`: `build.ps1 -Target RANSACK` and
+`build_debug_vc6.py --target RANSACK --skip-build` report
+`.text 0x155ea bytes on both sides`; reccmp reports
+`RansackPath::ResolveTemplate (0x1000bc00) is 100.00% similar to the original`,
+Accuracy **95.98%**, Progress **95.98%**, Implemented **196 / 196**,
+datacmp 711 variables / 0 issues, vtables 10/10 100%, `verexp` empty,
+annotation lint clean; `method_queue.py refresh` drops the row from the queue.
+
 ## RANSACK_FLEET_OVERLAY::AddShip functional identity and matching closure (2026-12-25)
 
 REA IDA at `0x100021C0` (177 bytes) and the reconstructed source are

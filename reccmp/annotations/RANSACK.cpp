@@ -1851,7 +1851,7 @@ void * __pRawDllMain;
 // ??0RansackPath@@QAE@PBD00@Z
 
 // FUNCTION: RANSACK 0x1000bc00 SYMBOL
-// ?ResolveTemplate@RansackPath@@QAEPBDPAD@Z
+// ?ResolveTemplate@RansackPath@@QAEXPAD@Z
 
 // FUNCTION: RANSACK 0x1000bd80 SYMBOL
 // ?ResolveKey@RansackPath@@QAEXPADPBD@Z
@@ -1866,7 +1866,7 @@ void * __pRawDllMain;
 // ?GetKey@RansackPath@@QAEPADPBD0@Z
 
 // FUNCTION: RANSACK 0x1000c250 SYMBOL
-// ?GetKeyInto@RansackPath@@QAEPBDPBD0PAD@Z
+// ?GetKeyInto@RansackPath@@QAEXPBD0PAD@Z
 
 // FUNCTION: RANSACK 0x1000c3b0 SYMBOL
 // ?GetRectKey@RansackPath@@QAEXPBD0PAHMM@Z

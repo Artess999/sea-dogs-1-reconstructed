@@ -13,12 +13,12 @@ class RansackPath
 public:
     RansackPath(const char *file, const char *dir, const char *lang);
     ~RansackPath();
-    const char *ResolveTemplate(char *source);
+    void ResolveTemplate(char *source);
     void ResolveKey(char *buffer, const char *token);
     const char *ResolveApp(const char *app, char *source);
     void ReadKey(const char *app, const char *key, char *out);
     char *GetKey(const char *app, const char *key);
-    const char *GetKeyInto(const char *app, const char *key, char *source);
+    void GetKeyInto(const char *app, const char *key, char *source);
     void GetRectKey(const char *app, const char *key, int *out, float scaleX, float scaleY);
     void GetIntList(const char *app, const char *key, int *out, int trailingDest);
 

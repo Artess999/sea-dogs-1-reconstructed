@@ -85,63 +85,6 @@ RansackPath::~RansackPath()
 {
 }
 
-// 0x1000BC00
-// Expand #key# tokens from the localized interface.ini file.
-const char *RansackPath::ResolveTemplate(char *source)
-{
-    char destination[1024];
-    char keyName[1024];
-    char returned[1024];
-    memset(destination, 0, sizeof(destination));
-    const char *segment = source;
-    const char *tokenPos = RansackFindToken(source, g_strHash);
-    const char *result = tokenPos;
-    if (tokenPos)
-    {
-        do
-        {
-            strncat(destination, segment, (size_t)(tokenPos - segment - 1));
-            segment = tokenPos;
-            int len = (int)strlen(segment) + 1;
-            char *dst = keyName;
-            int remaining = len - 2;
-            if (len != 1)
-            {
-                char delim = g_templateDelimiter;
-                do
-                {
-                    if (*segment == delim)
-                        break;
-                    *dst++ = *segment++;
-                } while (remaining--);
-            }
-            *dst = 0;
-            if (remaining > 0)
-                ++segment;
-            returned[0] = 0;
-            GetPrivateProfileStringA(g_strIniAppName, keyName, g_templateDefault, returned, 0x400, m_interface);
-            strcat(destination, returned);
-            tokenPos = RansackFindToken(segment, g_strHash_2);
-            result = tokenPos;
-        } while (tokenPos);
-        if (segment)
-            strcat(destination, segment);
-        result = (const char *)(strlen(destination) + 1);
-        memcpy(source, destination, (size_t)result);
-    }
-    return result;
-}
-
-// 0x1000BD80
-void RansackPath::ResolveKey(char *buffer, const char *token)
-{
-    if (buffer && token)
-    {
-        sprintf(buffer, g_strFormatHashStrHash_2, token);
-        ResolveTemplate(buffer);
-    }
-}
-
 static __inline const char *SplitPathToken(const char *s, char *out, const char *delim)
 {
     if (!s || !out || !delim)
@@ -156,6 +99,44 @@ static __inline const char *SplitPathToken(const char *s, char *out, const char 
     }
     *dst = 0;
     return remaining > 0 ? s + 1 : s;
+}
+
+// 0x1000BC00
+// Expand #key# tokens from the localized interface.ini file.
+void RansackPath::ResolveTemplate(char *source)
+{
+    char destination[1024];
+    char keyName[1024];
+    char returned[1024];
+    memset(destination, 0, sizeof(destination));
+    const char *segment = source;
+    const char *p = RansackFindToken(source, g_strHash);
+    if (p)
+    {
+        do
+        {
+            strncat(destination, segment, (size_t)(p - segment - 1));
+            const char *next = SplitPathToken(p, keyName, &g_templateDelimiter);
+            segment = next;
+            returned[0] = 0;
+            GetPrivateProfileStringA(g_strIniAppName, keyName, g_templateDefault, returned, 0x400, m_interface);
+            strcat(destination, returned);
+            p = RansackFindToken(segment, g_strHash_2);
+        } while (p);
+        if (segment)
+            strcat(destination, segment);
+        strcpy(source, destination);
+    }
+}
+
+// 0x1000BD80
+void RansackPath::ResolveKey(char *buffer, const char *token)
+{
+    if (buffer && token)
+    {
+        sprintf(buffer, g_strFormatHashStrHash_2, token);
+        ResolveTemplate(buffer);
+    }
 }
 
 // 0x1000BDB0
@@ -280,7 +261,7 @@ char *RansackPath::GetKey(const char *app, const char *key)
 }
 
 // 0x1000C250
-const char *RansackPath::GetKeyInto(const char *app, const char *key, char *source)
+void RansackPath::GetKeyInto(const char *app, const char *key, char *source)
 {
     char expanded[1024];
     GetPrivateProfileStringA(app, key, g_getKeyDefault, m_value, 0x1000, m_dir);
@@ -327,7 +308,7 @@ const char *RansackPath::GetKeyInto(const char *app, const char *key, char *sour
         }
     } while (i < strlen(m_value));
     source[out] = 0;
-    return ResolveTemplate(source);
+    ResolveTemplate(source);
 }
 
 // 0x1000C3B0

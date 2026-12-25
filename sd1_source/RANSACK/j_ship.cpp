@@ -381,7 +381,7 @@ int RansackShipExchange::UpdateShipInfo(void *shipPtr, int side)
     g_ransackPath->GetKeyInto(g_strShipExchange_48, g_strSHullRepair0, m_hullRepair0Text);
     g_ransackPath->GetKeyInto(g_strShipExchange_49, g_strSHullRepair1, m_hullRepair1Text);
     g_ransackPath->GetKeyInto(g_strShipExchange_50, g_strSRigRepair0, m_rigRepair0Text);
-    return (int)g_ransackPath->GetKeyInto(g_strShipExchange_51, g_strSRigRepair1, m_rigRepair1Text);
+    g_ransackPath->GetKeyInto(g_strShipExchange_51, g_strSRigRepair1, m_rigRepair1Text);
 }
 
 // ---------------------------------------------------------------------------
