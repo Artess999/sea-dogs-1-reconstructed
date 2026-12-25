@@ -966,12 +966,12 @@ static SHIP_ROT_AXES SHIP_MakeRotAxes(const CVECTOR &ang)
     return axes;
 }
 
-static CVECTOR SHIP_SubVec(const CVECTOR &lhs, const CVECTOR &rhs)
+static inline CVECTOR SHIP_SubVec(const CVECTOR &lhs, const CVECTOR &rhs)
 {
     return CVECTOR(lhs.x - rhs.x, lhs.y - rhs.y, lhs.z - rhs.z);
 }
 
-static CVECTOR SHIP_CrossVec(const CVECTOR &lhs, const CVECTOR &rhs)
+static inline CVECTOR SHIP_CrossVec(const CVECTOR &lhs, const CVECTOR &rhs)
 {
     return CVECTOR(lhs.y * rhs.z - lhs.z * rhs.y, lhs.z * rhs.x - lhs.x * rhs.z, lhs.x * rhs.y - lhs.y * rhs.x);
 }
@@ -987,7 +987,7 @@ static CVECTOR SHIP_NormalizeVec(const CVECTOR &vec)
     return CVECTOR(vec.x / length, vec.y / length, vec.z / length);
 }
 
-static CVECTOR SHIP_TransformMeshVertex(const SHIP_MESH_VERTEX &vertex, const SHIP_MATRIX &matrix)
+static inline CVECTOR SHIP_TransformMeshVertex(const SHIP_MESH_VERTEX &vertex, const SHIP_MATRIX &matrix)
 {
     CVECTOR point;
     point.x = vertex.x * matrix.m00 + vertex.y * matrix.m10 + vertex.z * matrix.m20 + matrix.m30;
@@ -1040,7 +1040,7 @@ void SHIP::OnWave(float value)
         float dx = other->m_state.m_pos.x - m_state.m_pos.x;
         float dy = other->m_state.m_pos.y - m_state.m_pos.y;
         float dz = other->m_state.m_pos.z - m_state.m_pos.z;
-        float dist = (float)sqrt(dy * dy + dx * dx + dz * dz);
+        float dist = (float)sqrt(dx * dx + dy * dy + dz * dz);
 
         if (!(other->m_radius + m_radius > dist && m_player->m_ship.m_hullCur > 0))
             continue;
@@ -1097,8 +1097,8 @@ void SHIP::OnWave(float value)
                 float cross = (ownCorner.x - start.x) * (end.z - start.z) - (ownCorner.z - start.z) * (end.x - start.x);
                 if (cross >= 0.0)
                 {
-                    CVECTOR edge = SHIP_SubVec(end, start);
                     CVECTOR diff = SHIP_SubVec(ownCorner, start);
+                    CVECTOR edge = SHIP_SubVec(end, start);
                     float edgeLen = (float)sqrt(edge.LengthSq());
                     CVECTOR unit(edge.x / edgeLen, edge.y / edgeLen, edge.z / edgeLen);
                     float interpolation = (unit.x * diff.x + unit.y * diff.y + unit.z * diff.z) / edgeLen;
@@ -1187,8 +1187,8 @@ void SHIP::OnWave(float value)
                     (otherCorner.x - start.x) * (end.z - start.z) - (otherCorner.z - start.z) * (end.x - start.x);
                 if (cross >= 0.0)
                 {
-                    CVECTOR edge = SHIP_SubVec(end, start);
                     CVECTOR diff = SHIP_SubVec(otherCorner, start);
+                    CVECTOR edge = SHIP_SubVec(end, start);
                     float edgeLen = (float)sqrt(edge.LengthSq());
                     CVECTOR unit(edge.x / edgeLen, edge.y / edgeLen, edge.z / edgeLen);
                     float interpolation = (unit.x * diff.x + unit.y * diff.y + unit.z * diff.z) / edgeLen;
@@ -1514,33 +1514,17 @@ void SHIP::OnWave(float value)
                                             float toHitLength =
                                                 (float)sqrt(toHitPoint.x * toHitPoint.x + toHitPoint.z * toHitPoint.z
                                                             + toHitPoint.y * toHitPoint.y);
-                                            CVECTOR hitNormal;
-                                            hitNormal.x = toHitPoint.x / toHitLength;
-                                            hitNormal.y = toHitPoint.y / toHitLength;
-                                            hitNormal.z = toHitPoint.z / toHitLength;
+                                            CVECTOR hitNormal =
+                                                CVECTOR().Set(toHitPoint.x / toHitLength, toHitPoint.y / toHitLength,
+                                                              toHitPoint.z / toHitLength);
 
-                                            float projectedX = hitPoint.x + m_state.m_pos.x;
-                                            float projectedY = hitPoint.y + m_state.m_pos.y;
-                                            float projectedZ = hitPoint.z + m_state.m_pos.z;
-                                            float correctedX = (projectedX - curWorld.x) + hitNormal.x * 0.001f;
-                                            float correctedY = (projectedY - curWorld.y) + hitNormal.y * 0.001f;
-                                            float correctedZ = (projectedZ - curWorld.z) + hitNormal.z * 0.001f;
-
+                                            CVECTOR corrected =
+                                                (hitPoint + m_state.m_pos) - curWorld + hitNormal * 0.001f;
                                             float dotHit = toHitPoint.z * normal.z + toHitPoint.y * normal.y
                                                            + toHitPoint.x * normal.x;
-                                            float doubleNormalX = normal.x + normal.x;
-                                            float doubleNormalY = normal.y + normal.y;
-                                            float doubleNormalZ = normal.z + normal.z;
-                                            float reflectedX =
-                                                ((curWorld.x - hitPoint.x) + doubleNormalX * dotHit) * 0.5f;
-                                            float reflectedY =
-                                                ((curWorld.y - hitPoint.y) + doubleNormalY * dotHit) * 0.5f;
-                                            float reflectedZ =
-                                                (dotHit * doubleNormalZ + (curWorld.z - hitPoint.z)) * 0.5f;
-
-                                            newPos.x = reflectedX + correctedX;
-                                            newPos.y = reflectedY + correctedY;
-                                            newPos.z = reflectedZ + correctedZ;
+                                            CVECTOR reflected =
+                                                ((curWorld - hitPoint) + (normal + normal) * dotHit) * 0.5f;
+                                            newPos = reflected + corrected;
 
                                             if (m_player && m_state.m_speed.z > 0.029999999f)
                                             {

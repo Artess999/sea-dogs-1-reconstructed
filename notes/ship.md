@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (reccmp closure not reached yet). All **59/59** reccmp
 function rows are implemented/matched at row level (`Implemented 100.00%`);
-reccmp `--nolib` Accuracy/Progress is **94.67%**; `datacmp` **174 variables /
+reccmp `--nolib` Accuracy/Progress is **94.88%**; `datacmp` **174 variables /
 0 issues**; empty `verexp`; all
 **5 vtables 100%**; annotations lint clean and PE missed-method audit clean.
 The target remains IN PROGRESS until reccmp closure. The rows below 100% are
@@ -14,12 +14,12 @@ placeholder comments, no simplified paths).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **94.67%**, Progress **94.67%**, Implemented **100.00% (59 / 59)** |
+| `reccmp --nolib` | Accuracy **94.88%**, Progress **94.88%**, Implemented **100.00% (59 / 59)** |
 | exact/inspected rows | 47 function rows raw 100% + all 5 vtable rows raw 100% (52 rows total); `CreateEntity` (0x100038e0) and the split-out out-of-line `SHIP::SHIP` constructor (0x10003900) both raw 100%; exact rows include the folded Entity/SHIP_BASE stubs, controls lookup, CVECTOR::Set/LengthSq, SHIP_IDF lifecycle/load record/Open and scalar deleting destructor, VecDivide, `SHIP::Init` effective 100% (raw 99.69%), `SHIP::f2`, `SHIP::IsMode`, PLAYER::UpdateExperienceFor, PLAYER::ApplyDamage, Entity/SHIP destructors, CRT `_fopen`/`__fsopen`/`_srand` |
 | `reccmp-datacmp --all --verbose` | **174 variables, 0 issues** (all module strings, mutable globals, the three INI `g_iniHashDelimiter` arrays, BSS buffers and `flt_1001E844[16]`) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **5 tables, 100%**: `SHIP_BASE` `0x1001b0e0`, `Entity` `0x1001b10c`, `SHIP_IDF` `0x1001b21c`, `SHIP` `0x1001b338`, `SHIP_MID` `0x1001b378` |
-| `.text` | accepted/analysis parity `.text 0x174da bytes on both sides` (`build_debug_vc6.py --target SHIP --skip-build`) |
+| `.text` | accepted/analysis parity `.text 0x185ca bytes on both sides` (`build_debug_vc6.py --target SHIP --skip-build`) |
 | toolchain | VS6 **SP3** `C2` 12.00.**8447**, `CL` 12.00.8168, `C1`/`C1XX` 12.00.8472, `LINK` 6.00.8447 + RTM `VC98\LIB`, `/ML`; ref Rich 8 entries (module objects `0x0b/8447` x9), ours 7 entries (`0x0b/8447` x8); verdict **LIB-DIFF** (ref-only `0xc1c7b`, count diffs `0x10000` 57/56, `0xa1fe8` 92/90, `0xb20ff` 9/8, `0xc1c7b` 2/0) |
 | target row | `tools/recon/targets.json` SHIP cflags `/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy /Ow` (disables `/O2`'s `/Gf` string pooling so the `"\\"` literal takes C2's known-length `strcat` path), with `file_cflags` `z_vec.cpp: ["/Ob2"]` for the inline scalar-deleting-destructor copy; libs/ldflags empty |
 | source layout | `sd1_source/SHIP/`: `SHIP.h` (types/interfaces/layouts), `SHIP_data.h` + `0_data.cpp` (157 module strings + BSS/mutable globals and `flt_1001E844[16]`), `a_core.cpp` (path/IDF load/query, PLAYER helpers, factory/out-of-line SHIP constructor/destructor), `a_base.cpp` (SHIP_BASE/controls helpers), `b_physics.cpp` (UpdateState/WaveMotion), `c_ship.cpp` (Init, Execute, AdvancedExecute, ProcessMessage, CriticalHit, Sink, HitEffect, UpdateSails, LoadDef), `e_giants.cpp` (Move, PointMove, OnWave), `z_process.cpp` (ProcessMessage(BYTE*)), `z_vec.cpp` (CVECTOR, VecDivide, out-of-line SHIP_IDF constructor/destructor) |
@@ -133,7 +133,10 @@ Reverse-engineered layout:
   radius gates, mass ratio, first SAT corner-in-polygon + closest-edge
   torque/response, second SAT + undo/projection/normal selection/pA torque/
   second response, speed clamp, `aShip2ship`/damage event, hull damage,
-  `Sink`, angle/speed responses; plus full island/fort mesh collision:
+  `Sink`, angle/speed responses (inline `SHIP_SubVec`/`SHIP_CrossVec`/
+  `SHIP_TransformMeshVertex`, reference diff-before-edge order, and island
+  `CVECTOR().Set` hit normal plus CVECTOR corrected/reflected response);
+  plus full island/fort mesh collision:
   type ids, 10 array allocations/frees, hit triangle transform/edges/
   normals/planes, mesh vertex loop, crossing/barycentric tests, depth
   selection, `aShip2island` event, island hull damage, `Sink`, velocity/
@@ -248,7 +251,7 @@ as an excuse to omit logic.
 | 0x1000cb70 | SHIP::HitEffect | 88.55% | full mesh search/triangle nearest/event payload present; `flag` is a `char` parameter (`?HitEffect@SHIP@@QAEXMMMD@Z`, byte test) and the reference keeps `this` in EBP, matching the target frame/register/prologue and the transform/delta/squares order; remaining diffs are x/y argument-slot reuse swapped for `groupIndex`/`triangleIndex` and `wx`/`wy`, the first-loop Y/Z `fadd` order, and the final-block `cosAngle` float-temp spill / `m_api` load placement |
 | 0x1000cfc0 | SHIP::Sink | 98.42% | implemented as `void` (`?Sink@SHIP@@UAEXPAVPLAYER@@@Z`, matching the reference's no-return-reload tail); the `spawnIndex` increment sits after `localOffsetZ` to reproduce the reference frame slots; remaining diff is C2 scheduling/SIB operand shape |
 | 0x1000d7e0 | SHIP::UpdateSails | 99.61% | full flag/sail texture/entry events, branch, guard and texture codegen match; return path adds one `mov eax,[esi+0x4ad8]` reload after the loop (reference reuses EAX from the loop counter) |
-| 0x1000d990 | SHIP::OnWave | 23.70% | full OBB SAT/response and island mesh collision logic present; reference inlines geometry/allocations into one large body, our non-inline helpers/stack shape differ |
+| 0x1000d990 | SHIP::OnWave | 28.59% | full OBB SAT/response and island mesh collision logic present; inline SubVec/CrossVec/TransformMeshVertex and reference-order SAT diff/edge + island CVECTOR hit-normal/corrected/reflected shapes improved the row; remaining diff is the inline rotation-axis/bounds helpers, call-site CVECTOR Set shapes, and named local stack-slot density |
 
 `CreateEntity` (`0x100038e0`) and the out-of-line `SHIP::SHIP` constructor
 (`0x10003900`) are both raw 100%; the constructor body was moved out of the
@@ -267,7 +270,7 @@ the SP3 toolchain and the accepted/analysis `.text` sizes are identical
 destructor with an inlined copy of the destructor body while every call site
 still calls the standalone `~SHIP_IDF`. The build's folded stub publics moved
 to `?CreateState@Entity@@UAEKKK@Z` (0x10001050), `?LoadState@Entity@@UAEKK@Z`
-(0x10001080) and `??_GEntity@@UAEPAXI@Z` (0x10003a60), reflected in the
+(0x10001080) and `??_ESHIP_MID@@UAEPAXI@Z` (0x10003a60), reflected in the
 catalogue markers; all five vtables are 100%.
 
 ## Duplicate CRT seed global removed (2026-12-20)
