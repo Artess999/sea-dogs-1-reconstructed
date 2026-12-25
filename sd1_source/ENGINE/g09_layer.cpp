@@ -479,15 +479,13 @@ int LAYER::FindEntityByServiceId(int serviceId)
         return -1;
     m_currentServiceId = serviceId;
     int count = m_entityCount;
-    if (count <= 0)
-        return -1;
     for (int i = 0; i < count; ++i)
     {
         ENGINE_ENTITY *entity = m_entities[i];
         if (entity != 0 && entity->m.m_serviceId == serviceId)
         {
             m_currentSlot = i;
-            return entity->m.m_id;
+            return m_entities[i]->m.m_id;
         }
     }
     return -1;
