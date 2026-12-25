@@ -157,61 +157,54 @@ NAV_POINT *NAVIGATOR_MAP::StepDir(NAV_POINT *out, NAV_POINT *from, NAV_POINT *to
 
 NAV_POINT *NAVIGATOR_MAP::StepToClear(NAV_POINT *out, NAV_POINT *from)
 {
+    int passes;
+    NAV_POINT probeDir;
+    int gridX;
+    int gridY;
     NAV_POINT probe;
+    NAV_POINT rayPoints[8];
+    int dirIndex;
+    int i;
+
     probe.x = from->x - 1;
     probe.y = from->y - 1;
-    NAV_POINT dirPoint;
-    StepDir(&dirPoint, from, &probe, 1);
-    int width = m_width;
-    int probeX = dirPoint.x;
-    int probeY = dirPoint.y;
-    int startGridX = width / 2 + probeX;
-    if (startGridX >= 0 && startGridX < width)
     {
-        int height = m_height;
-        int startGridY = height / 2 + probeY;
-        if (startGridY >= 0 && startGridY < height && m_grid[startGridY * width + startGridX])
+        NAV_POINT dirPoint;
+        NAV_POINT *dir = StepDir(&dirPoint, from, &probe, 1);
+        probeDir.x = dir->x;
+        probeDir.y = dir->y;
+    }
+    gridX = (m_width / 2) + probeDir.x;
+    if (gridX >= 0 && gridX < m_width)
+    {
+        gridY = (m_height / 2) + probeDir.y;
+        if (gridY >= 0 && gridY < m_height && m_grid[gridY * m_width + gridX])
         {
-            NAV_POINT rayPoints[8];
-            for (int i = 0; i < 8; ++i)
+            for (i = 0; i < 8; ++i)
                 rayPoints[i] = *from;
-            int passes = 128;
+            passes = 128;
             while (1)
             {
-                int dirIndex = 0;
-                while (1)
+                for (dirIndex = 0; dirIndex < 8; ++dirIndex)
                 {
                     rayPoints[dirIndex].x += g_dirs[dirIndex][0];
                     rayPoints[dirIndex].y += g_dirs[dirIndex][1];
-                    int pointY = rayPoints[dirIndex].y;
-                    int gridX = rayPoints[dirIndex].x + width / 2;
-                    if (gridX < 0 || gridX >= width)
-                        break;
-                    int gridY = height / 2 + pointY;
-                    if (gridY < 0 || gridY >= height || !m_grid[gridY * width + gridX])
-                        break;
-                    if (++dirIndex >= 8)
+                    int rayX = (m_width / 2) + rayPoints[dirIndex].x;
+                    if (rayX >= 0 && rayX < m_width)
                     {
-                        if (--passes <= 0)
-                        {
-                            out->x = probeX;
-                            out->y = probeY;
-                            return out;
-                        }
-                        break;
+                        int rayY = (m_height / 2) + rayPoints[dirIndex].y;
+                        if (rayY >= 0 && rayY < m_height && m_grid[rayY * m_width + rayX])
+                            continue;
                     }
-                }
-                if (dirIndex < 8)
-                {
-                    out->x = rayPoints[dirIndex].x;
-                    out->y = rayPoints[dirIndex].y;
+                    *out = rayPoints[dirIndex];
                     return out;
                 }
+                if (--passes <= 0)
+                    break;
             }
         }
     }
-    out->x = probeX;
-    out->y = probeY;
+    *out = probeDir;
     return out;
 }
 

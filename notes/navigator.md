@@ -3,10 +3,29 @@
 Status: **IN PROGRESS** (target closure still open). Current RTM measurement:
 
 - `Implemented: 100.00% (97/97)`
-- `Accuracy: 90.31%`, `Progress: 90.31%`
+- `Accuracy: 90.82%`, `Progress: 90.82%`
 - `.text` accepted/analysis parity: `0x12580` bytes on both sides
 - `datacmp` 362 variables / 0 issues, `verexp` empty, 6/6 vtables 100%
 - C4715 is expected for `SendTargetEvent` (reference leaves EAX unchanged on non-return paths); existing `h_mapui.cpp` C4244 warnings remain
+
+## `NAVIGATOR_MAP::StepToClear` 36.44% -> 86.31% (functional identity pass, 2026-12-25)
+
+Checked `0x1000B5F0` against `ref/rea/ida/NAVIGATOR/asm/1000b5f0.asm`,
+`pseudocode/functions/1000b5f0.c` and the Ghidra dump. All logic matches:
+initial `StepDir` probe, 8-direction ray init, 128-pass clear search with
+x-before-y bounds checks and grid sampling, probe output on boundary/obstacle,
+single struct-copy ray output, and `probeDir` fallback.
+
+Source shape that reproduces the reference `.text` frame `0x5C`, stack slot
+order and register roles: `probeDir` is a `NAV_POINT` aggregate initialized via
+the `StepDir` return pointer, the `dirPoint` temporary is block-scoped before
+the `probeDir` copy, and both the ray result and fallback use `NAV_POINT`
+aggregate assignment (`*out = ...`). Remaining residue is VC6 scheduling only:
+reference loads `probeDir.x`/width in a slightly different order after the
+call, and the loop computes `rayX` as `mov ecx, ebp; mov edi, [ray.x];
+add ecx, edi` where ours emits `mov ecx, [ray.x]; add ecx, ebp` (one
+instruction shorter, shifting branch displacements). No missing branch,
+handler or body remains.
 
 ## `NAVIGATOR_MAP::FindPath2` 36.75% -> 91.91% (functional identity pass, 2026-12-25)
 
