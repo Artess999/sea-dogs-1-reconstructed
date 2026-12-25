@@ -155,23 +155,12 @@ __declspec(dllexport) Entity *CreateEntity(char *)
 MAP::~MAP()
 {
     if (g_mainMapA)
-    {
-        g_mainMapA->~CMainMap();
-        operator delete(g_mainMapA);
-        g_mainMapA = 0;
-    }
+        delete g_mainMapA;
     MapReleaseSurfaces();
     if (g_path)
-    {
-        operator delete(g_path);
-        g_path = 0;
-    }
+        delete g_path;
     if (g_font)
-    {
-        g_font->~MAP_FONT();
-        operator delete(g_font);
-        g_font = 0;
-    }
+        delete g_font;
 }
 
 dword MAP::Init(void *__API)

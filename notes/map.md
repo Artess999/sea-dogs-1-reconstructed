@@ -1,5 +1,39 @@
 # MAP.dll - reconstruction notes (first pass)
 
+## ``MAP::`scalar deleting destructor'`` functional identity and exact match (2026-12-26)
+
+REA IDA at `0x10009AE0` (`0x10009AE0..0x10009B5B`, 123 bytes) confirms the
+complete body: store the `MAP` vftable, delete non-null `g_mainMapA`
+(`CMainMap::~CMainMap` plus `operator delete`), call `MapReleaseSurfaces`,
+delete non-null `g_path` (`MAP_PATH::~MAP_PATH`, the folded empty stub, plus
+`operator delete`), delete non-null `g_font` (`MAP_FONT::~MAP_FONT` plus
+`operator delete`), store the `Entity` vftable, delete `this` when the
+deleting-destructor flag has bit 0 set, and return `this`. The reference
+leaves all three globals unchanged after deletion (no zero stores) and keeps
+the loaded `g_mainMapA`/`g_path`/`g_font` pointer in `esi` across the
+destructor and `operator delete` calls.
+
+Source-shape fixes that closed the row:
+
+- Replace the explicit `g_mainMapA->~CMainMap(); operator delete(g_mainMapA);`
+  sequences with natural `if (g_...) delete g_...;` expressions. The explicit
+  form reloaded the global before `operator delete`, omitted the
+  `MAP_PATH::~MAP_PATH` call on `g_path`, and emitted extra zero stores to
+  the globals; `delete` produces the reference call/reload stream, including
+  the `ECX`/`ESI` register roles and `edi = this`.
+- Remove the `g_mainMapA = 0`, `g_path = 0`, `g_font = 0` stores because the
+  reference destructor does not clear them; `MAP::~MAP` stays defined before
+  `CreateEntity` so VC6 inlines it into the scalar deleting destructor.
+
+The row is now **100.00%** with an empty diff and left the method queue.
+Naming recheck: the canonical decorated symbol `??_EMAP@@UAEPAXI@Z` confirms
+the compiler-generated ``MAP::`scalar deleting destructor'(unsigned int)``; no
+reference MAP DLL string mentions destructor locals, so the canonical class
+destructor name is kept. Measured after a full MAP rebuild: `.text 0x1926a
+bytes on both sides` (analysis parity); reccmp `--nolib` Accuracy **99.57%**,
+Progress **98.07%**, Implemented **98.49% (196 / 199)**; `datacmp` 749
+variables, 0 issues.
+
 ## MAP_PLAYER_TIME::TimeUpdate functional identity and exact match (2026-12-26)
 
 REA IDA at `0x1000B970` (`0x1000B970..0x1000BA1D`, 176 bytes including
