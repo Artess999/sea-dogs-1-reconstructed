@@ -2,7 +2,7 @@
 
 Shared `CVECTOR` definition lives in `COMMON_H/cvector.h` (layout and inline operators shared with the other camera/geometry modules).
 
-Status: **IN PROGRESS** (2026-12-25). `Camera::ProcessMessage(unsigned long, unsigned long, unsigned long)` is an exact **100.00%** match; `Camera::ProcessMessage(unsigned char *)` is at **96.31%** and target accuracy is **95.68%**. The remaining residues are `Camera::Execute` (22.74%), `Camera::ProcessMessage(unsigned char *)` (96.31%), `Camera::Move` (92.20%), and `Camera::trace` (98.08%).
+Status: **IN PROGRESS** (2026-12-26). `Camera::ProcessMessage(unsigned long, unsigned long, unsigned long)` is an exact **100.00%** match; `Camera::ProcessMessage(unsigned char *)` is at **96.31%** and target accuracy is **96.67%**. The remaining residues are `Camera::Execute` (43.50%), `Camera::ProcessMessage(unsigned char *)` (96.31%), `Camera::Move` (92.20%), and `Camera::trace` (98.08%).
 
 `datacmp` **28 variables / 0 issues**; `verexp` empty; all three module tables
 100%; PE structural missed-method audit has no strong structure-only start in
@@ -14,12 +14,12 @@ compiler/source-shape residues, none with missing logic or a missing call.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **95.68%**, Progress **95.68%**, Implemented **100.00% (21 / 21)** |
-| exact rows | `CVECTOR::CVECTOR` and all module rows at 100% except the four open rows: `Camera::Execute` 22.74, `Camera::ProcessMessage(unsigned char *)` 96.31, `Camera::Move` 92.20, `Camera::trace` 98.08 |
+| `reccmp --nolib` | Accuracy **96.67%**, Progress **96.67%**, Implemented **100.00% (21 / 21)** |
+| exact rows | `CVECTOR::CVECTOR` and all module rows at 100% except the four open rows: `Camera::Execute` 43.50, `Camera::ProcessMessage(unsigned char *)` 96.31, `Camera::Move` 92.20, `Camera::trace` 98.08 |
 | `datacmp --all --verbose` | **28 variables, 0 issues**, all MATCH: 5 function-name strings, 20 `.data` strings (including dead `g_llE`), `g_log`, `g_eventData`; module `.data` block bytes and zero BSS pair match |
 | `verexp` | empty (0 lines, exit 0) |
 | `vtable` | **3 tables, 100%**: `CAMERA_FOLLOW_BASE` `0x1000c0d0`, `Entity` `0x1000c0fc`, `Camera` `0x1000c218` |
-| `.text` | reference `0xae4a`; accepted and analysis builds both **`0xa6ea`**; `build_debug_vc6.py --target CAMERA_FOLLOW --skip-build` reports `.text 0xa6ea bytes on both sides` |
+| `.text` | reference `0xae4a`; accepted and analysis builds both **`0xaeca`**; `build_debug_vc6.py --target CAMERA_FOLLOW --skip-build` reports `.text 0xaeca bytes on both sides` |
 | toolchain | VS6 **SP3** (`0x0b/8447` module objects x4 = **4 TUs**) + RTM `VC98\LIB`, `/ML`, `/GX-`; `CL.EXE` 12.00.8168, `C1`/`C1XX` 12.00.8472, `C2` 12.00.8447, `LINK` 6.00.8447; fingerprint `LIB-DIFF` (all four `0x0b20ff` module objects match; one ref-only CRT closure entry `0xc1c7b`) |
 | target flags | `tools/recon/targets.json` CAMERA_FOLLOW row unchanged: `["/Od","/Og","/Oi","/Ot","/Oy","/Ob1","/Gs","/Gy","/Ow"]` |
 | annotations lint / catalogue | clean; `ref_inventory --check-catalogue`: `module bodies: 21, marked: 34`, no missing module body |
@@ -78,13 +78,22 @@ reference; remaining differences are source-shape local-variable/stack-slot
 layout, CVECTOR temporary/copy counts, and VC6 instruction/register selection.
 No reference call, handler or field write is missing.
 
-1. **`Camera::Execute` 22.74% (ref frame `0x640`, 1580 ins vs ours
-   `0x2c8`, 1235 ins).** Same call multiset (`v40`x9, `v42`x5, `v71`, `v05`,
-   `v78`, `s15`, `s31`, `s37`, `s20`, `s21`, 2 Move, 2 trace, 3 acos, 2
-   throws). The reference builds many intermediate `CVECTOR` temporaries for
-   axis/angles/viewPos/localPos/dir0/dir1/cand/bestPos and yaw/pitch
-   calculations; our source still uses scalar float expressions for most of
-   those, so stack slots and copy layers differ.
+1. **`Camera::Execute` 43.50% (ref frame `0x640`, 1585 ins vs ours
+   frame `0x698`, 1609 ins).** Rebuilt the source shape with the reference
+   CVECTOR operators and temporaries: view angles/viewPos construction,
+   reversed the view-scale condition and `lookMode` branch order, inlined
+   `tiltBlend`, removed extra `triCount`/pointer/`seaId`/`limit` locals,
+   restored the reference two-step triangle edge/plane/normal/perp
+   calculations and the existing-position transform operand order, used the
+   reference `<= 1.0f` trace branch layout, the squared-distance `~CVECTOR`
+   checks, the step-loop `offset` local, the shared yaw/pitch target vector,
+   and the positive-first yaw `acos` branch. The call/field/branch semantics
+   match; the remaining residue is stack-slot/frame layout and VC6 `/Og`
+   operand canonicalization (same class as the `Move`/`trace` residues):
+   `frame 0x698 vs 0x640`, register/slot assignment in the triangle and
+   free-camera blocks, and the `m_matrix[8..9] * m_viewDistance` load order
+   in the target-position transform. No call, handler, field or branch is
+   missing.
 2. **`Camera::ProcessMessage(unsigned char *)` 96.31% (frame `0x1ac` on
    both sides).** Reconstructed the six message cases (`0x17`, `0x0E`,
    `0x14`, `0x7EA`, `0x13`, `0x7ED`, default), the `CVECTOR` view and

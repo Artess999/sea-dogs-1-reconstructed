@@ -115,17 +115,17 @@ dword Camera::Execute(dword time)
             (VAPI_SEND_MESSAGE_OF((VAPI_DISPATCH_OBJECT *)m_api))(m_api, 13, m_targetMarkerId, -1, g_strLl, 0, 0);
         }
 
-        if ((m_lookMode == 0 && m_targetId != -1) || (m_controlFlags & 1) == 0)
-        {
-            m_viewScale = m_viewScale + dt * 1.5f;
-            if (m_viewScale > 1.2f)
-                m_viewScale = 1.2f;
-        }
-        else
+        if ((m_lookMode != 0 || m_targetId == -1) && (m_controlFlags & 1) != 0)
         {
             m_viewScale = m_viewScale - dt * 1.5f;
             if (m_viewScale < 0.3f)
                 m_viewScale = 0.3f;
+        }
+        else
+        {
+            m_viewScale = m_viewScale + dt * 1.5f;
+            if (m_viewScale > 1.2f)
+                m_viewScale = 1.2f;
         }
 
         if (m_lookMode)
@@ -136,17 +136,137 @@ dword Camera::Execute(dword time)
         desc.scale = m_viewScale;
         m_api->UpdateCamera(0, &desc);
 
-        CVECTOR angles;
-        angles.x = m_angles[0];
-        angles.y = m_angles[1];
-        angles.z = m_angles[2];
-        CVECTOR viewPos;
-        viewPos.x = m_matrix[12];
-        viewPos.y = m_matrix[13];
-        viewPos.z = m_matrix[14];
+        CVECTOR angles(m_angles[0], m_angles[1], m_angles[2]);
+        CVECTOR viewPos(m_matrix[12], m_matrix[13], m_matrix[14]);
         m_soundService->SetSoundParams(viewPos, angles);
 
-        if (m_lookMode == 0)
+        if (m_lookMode)
+        {
+            CAMERA_ENTITY *targetEntity = (CAMERA_ENTITY *)m_api->GetEntity((dword)m_lookTargetId);
+            if (m_controlsEnabled && targetEntity)
+            {
+                CAMERA_ENTITY *oldEntity = (CAMERA_ENTITY *)m_api->GetEntity((dword)m_lastTargetId);
+                if (oldEntity)
+                {
+                    float facingDot = oldEntity->matrix[8] * m_matrix[8] + oldEntity->matrix[9] * m_matrix[9]
+                                      + oldEntity->matrix[10] * m_matrix[10];
+                    m_values.roll = (facingDot - 1.0f) * oldEntity->roll;
+                    m_values.pitch = (facingDot - 1.0f) * oldEntity->pitch + m_pitchOffset;
+                }
+
+                CVECTOR localPos = m_currentPos;
+                float speed = 0.15f;
+                if (m_controlFlags & 0x20)
+                    speed = 0.5f;
+                if (m_controlsEnabled && m_moveForward)
+                {
+                    localPos.x += (float)sin(m_values.yaw) * speed * dt;
+                    localPos.z += (float)cos(m_values.yaw) * speed * dt;
+                }
+                if (m_controlsEnabled && m_moveBackward)
+                {
+                    localPos.x -= (float)sin(m_values.yaw) * speed * dt;
+                    localPos.z -= (float)cos(m_values.yaw) * speed * dt;
+                }
+                if (m_controlFlags & 2)
+                {
+                    m_heightOffset = dt * 0.06f + m_heightOffset;
+                    if (m_heightOffset > 0.06f)
+                        m_heightOffset = 0.06f;
+                }
+                if (m_controlFlags & 4)
+                {
+                    m_heightOffset = m_heightOffset - dt * 0.06f;
+                    if (m_heightOffset < 0.0f)
+                        m_heightOffset = 0.0f;
+                }
+
+                Vertex3DF *hitVertices;
+                Triangle3DF *hitTriangles;
+                float traceDistance = trace(targetEntity->meshHandle, &hitVertices, &hitTriangles, &localPos);
+                if (traceDistance <= 1.0f)
+                {
+                    localPos.y = traceDistance + m_heightOffset;
+                }
+                else
+                {
+                    float bestHitT = 1.0f;
+                    CVECTOR bestPosition;
+                    long partCount = m_renderService->GetFrameCount(targetEntity->meshHandle);
+                    int partIndex;
+                    for (partIndex = 0; partIndex < partCount; ++partIndex)
+                    {
+                        Vertex3DF *meshVertices;
+                        unsigned short *meshIndices;
+                        CAMERA_MESH_INFO *mesh = (CAMERA_MESH_INFO *)m_renderService->GetTrack(
+                            (dword)&meshVertices, (dword)&meshIndices, targetEntity->meshHandle, (dword)partIndex);
+                        int triIndex;
+                        for (triIndex = 0; triIndex < mesh->triangleCount; ++triIndex)
+                        {
+                            int edgeIndex;
+                            for (edgeIndex = 0; edgeIndex < 3; ++edgeIndex)
+                            {
+                                int nextEdge = edgeIndex + 1;
+                                if (nextEdge == 3)
+                                    nextEdge = 0;
+                                CVECTOR edgeStartVec =
+                                    CVECTOR(meshVertices[meshIndices[triIndex * 3 + edgeIndex]].pos.x, 0.0f,
+                                            meshVertices[meshIndices[triIndex * 3 + edgeIndex]].pos.z);
+                                CVECTOR edgeEndVec =
+                                    CVECTOR(meshVertices[meshIndices[triIndex * 3 + nextEdge]].pos.x, 0.0f,
+                                            meshVertices[meshIndices[triIndex * 3 + nextEdge]].pos.z);
+                                CVECTOR edge = edgeEndVec - edgeStartVec;
+                                CVECTOR normal = !CVECTOR(-edge.z, 0.0f, edge.x);
+                                float edgePlane = normal | edgeStartVec;
+                                float targetDistance = (normal | localPos) - edgePlane;
+                                float currentDistance = (normal | m_currentPos) - edgePlane;
+                                float hitT = targetDistance / (targetDistance - currentDistance);
+                                if (hitT >= 0.0 && hitT <= bestHitT)
+                                {
+                                    bestHitT = hitT;
+                                    CVECTOR ray = m_currentPos - localPos;
+                                    CVECTOR perp = !CVECTOR(-ray.z, 0.0f, ray.x);
+                                    float perpPlane = perp | localPos;
+                                    float sideStart = (perp | edgeStartVec) - perpPlane;
+                                    float sideEnd = (perp | edgeEndVec) - perpPlane;
+                                    float sideT = sideStart / (sideStart - sideEnd);
+                                    if (sideT >= 0.0 && sideT <= 1.0)
+                                    {
+                                        if (currentDistance > 0.0)
+                                            normal = -normal;
+                                        CVECTOR travel = m_currentPos - localPos;
+                                        CVECTOR offset = travel * hitT;
+                                        CVECTOR scaledNormal = normal * 1.01f;
+                                        float hitDot = normal | offset;
+                                        bestPosition = scaledNormal * hitDot + localPos;
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    localPos = bestPosition;
+                    traceDistance = trace(targetEntity->meshHandle, &hitVertices, &hitTriangles, &localPos);
+                    if (traceDistance <= 1.0f)
+                    {
+                        localPos.y = traceDistance + m_heightOffset;
+                    }
+                    else
+                    {
+                        localPos = m_currentPos;
+                    }
+                }
+
+                m_values.pos[0] = localPos.x;
+                m_values.pos[1] = localPos.y;
+                m_values.pos[2] = localPos.z;
+                m_renderService->UpdateEntityTransform(m_id);
+                dword targetId = m_api->FindEntityByName(g_strTarget, 0);
+                m_renderService->UpdateEntityTransform(targetId);
+                m_currentPos = localPos;
+            }
+        }
+        else
         {
             int targetCount = 0;
             int entityId = (int)m_api->FindEntityByName(g_strIsland, 0);
@@ -188,20 +308,52 @@ dword Camera::Execute(dword time)
                 CAMERA_ENTITY *entity = (CAMERA_ENTITY *)m_api->GetEntity((dword)m_targetId);
                 if (entity)
                 {
-                    m_currentPos.x = entity->pos[0];
-                    m_currentPos.y = entity->pos[1];
-                    m_currentPos.z = entity->pos[2];
+                    m_currentPos = CVECTOR(entity->pos[0], entity->pos[1], entity->pos[2]);
                     m_snapToTarget = 0;
                 }
             }
 
-            CVECTOR localPos;
-            localPos.x = m_currentPos.x;
-            localPos.y = m_currentPos.y;
-            localPos.z = m_currentPos.z;
+            CVECTOR localPos = m_currentPos;
 
             CAMERA_ENTITY *targetEntity = (CAMERA_ENTITY *)m_api->GetEntity((dword)m_targetId);
-            if (targetEntity == 0)
+            if (targetEntity)
+            {
+                if (m_yawFollowTarget)
+                    m_values.yaw = targetEntity->yaw - m_targetYawOffset;
+
+                float facingDot = (targetEntity->matrix[0] * m_matrix[8] + targetEntity->matrix[1] * m_matrix[9])
+                                  + targetEntity->matrix[2] * m_matrix[10];
+                m_viewDistance = (m_distanceBias + 2.0f - (float)fabs(facingDot)) * targetEntity->radius;
+                m_renderService->UpdateEntityTransform(m_id);
+                localPos.x = targetEntity->matrix[12] - m_viewDistance * m_matrix[8];
+                localPos.y = targetEntity->matrix[13] - m_viewDistance * m_matrix[9];
+                localPos.z = targetEntity->matrix[14] - m_matrix[10] * m_viewDistance;
+
+                if (m_api->GetCursorState(0) == 2)
+                {
+                    if (m_moveBackward)
+                    {
+                        m_distanceBias = dt + dt + m_distanceBias;
+                        if (m_distanceBias > 1.0f / targetEntity->radius)
+                            m_distanceBias = 1.0f / targetEntity->radius;
+                    }
+                    if (m_moveForward)
+                    {
+                        m_distanceBias = m_distanceBias - (dt + dt);
+                        if (m_distanceBias < 0.0)
+                            m_distanceBias = 0.0f;
+                    }
+                }
+
+                SEA_API *seaApi = (SEA_API *)m_api->GetEntity((dword)m_api->FindEntityByName(g_strSea, 0));
+                if (seaApi)
+                {
+                    float waterLevel = seaApi->WaveHeight(localPos.x, localPos.z);
+                    if (localPos.y < waterLevel + 0.1f)
+                        localPos.y = waterLevel + 0.1f;
+                }
+            }
+            else
             {
                 float speed = 0.5f;
                 if (m_controlFlags & 0x20)
@@ -231,61 +383,14 @@ dword Camera::Execute(dword time)
                 if (m_controlFlags & 2)
                     localPos.y += speed * dt;
             }
-            else
-            {
-                if (m_yawFollowTarget)
-                    m_values.yaw = targetEntity->yaw - m_targetYawOffset;
-
-                float facingDot = targetEntity->matrix[0] * m_matrix[8] + targetEntity->matrix[1] * m_matrix[9]
-                                  + targetEntity->matrix[2] * m_matrix[10];
-                m_viewDistance = (m_distanceBias + 2.0f - (float)fabs(facingDot)) * targetEntity->radius;
-                m_renderService->UpdateEntityTransform(m_id);
-                localPos.x = targetEntity->matrix[12] - m_viewDistance * m_matrix[8];
-                localPos.y = targetEntity->matrix[13] - m_viewDistance * m_matrix[9];
-                localPos.z = targetEntity->matrix[14] - m_viewDistance * m_matrix[10];
-
-                if (m_api->GetCursorState(0) == 2)
-                {
-                    if (m_moveBackward)
-                    {
-                        m_distanceBias = dt + dt + m_distanceBias;
-                        float limit = 1.0f / targetEntity->radius;
-                        if (limit < m_distanceBias)
-                            m_distanceBias = limit;
-                    }
-                    if (m_moveForward)
-                    {
-                        m_distanceBias = m_distanceBias - (dt + dt);
-                        if (m_distanceBias < 0.0f)
-                            m_distanceBias = 0.0f;
-                    }
-                }
-
-                int seaId = (int)m_api->FindEntityByName(g_strSea, 0);
-                SEA_API *seaApi = (SEA_API *)m_api->GetEntity((dword)seaId);
-                if (seaApi)
-                {
-                    float waterLevel = seaApi->WaveHeight(localPos.x, localPos.z) + 0.1f;
-                    if (localPos.y < waterLevel)
-                        localPos.y = waterLevel;
-                }
-            }
 
             m_renderService->SetGamma(0.03f);
 
-            float dx = m_currentPos.x - localPos.x;
-            float dy = m_currentPos.y - localPos.y;
-            float dz = m_currentPos.z - localPos.z;
-            if ((float)sqrt(dx * dx + dy * dy + dz * dz) < 6.0f)
+            CVECTOR distanceVec = m_currentPos - localPos;
+            if ((float)sqrt(~distanceVec) < 6.0f)
             {
-                CVECTOR queryAngles;
-                queryAngles.x = 0.0f;
-                queryAngles.y = 0.0f;
-                queryAngles.z = 0.0f;
-                CVECTOR queryExtents;
-                queryExtents.x = 0.03f;
-                queryExtents.y = 0.03f;
-                queryExtents.z = 0.03f;
+                CVECTOR queryExtents(0.03f, 0.03f, 0.03f);
+                CVECTOR queryAngles(0.0f, 0.0f, 0.0f);
                 int hitCount;
                 CAMERA_MESH_ENTRY *hitList = (CAMERA_MESH_ENTRY *)m_renderService->QueryCollision(
                     (dword)&m_currentPos, (dword)&queryAngles, (dword)&queryExtents, (dword)&hitCount, 0x1c,
@@ -304,60 +409,41 @@ dword Camera::Execute(dword time)
                 int step;
                 for (step = 0; step < 0x14; ++step)
                 {
-                    float ddx = m_currentPos.x - localPos.x;
-                    float ddy = m_currentPos.y - localPos.y;
-                    float ddz = m_currentPos.z - localPos.z;
-                    if ((float)sqrt(ddx * ddx + ddy * ddy + ddz * ddz) <= 0.03f)
+                    CVECTOR stepDelta = m_currentPos - localPos;
+                    if ((float)sqrt(~stepDelta) > 0.03f)
+                    {
+                        CVECTOR direction = localPos - m_currentPos;
+                        CVECTOR unitDir = !direction;
+                        CVECTOR offset = unitDir * 0.03f;
+                        CVECTOR candidate = m_currentPos + offset;
+                        CVECTOR movedPos = Move(m_currentPos, candidate);
+                        m_currentPos = movedPos;
+                    }
+                    else
                     {
                         CVECTOR movedPos = Move(m_currentPos, localPos);
                         localPos = movedPos;
                         break;
                     }
-
-                    float toX = localPos.x - m_currentPos.x;
-                    float toY = localPos.y - m_currentPos.y;
-                    float toZ = localPos.z - m_currentPos.z;
-                    float length = (float)sqrt(toX * toX + toY * toY + toZ * toZ);
-                    float stepX = toX / length;
-                    float stepY = toY / length;
-                    float stepZ = toZ / length;
-                    CVECTOR candidate;
-                    candidate.x = stepX * 0.03f + m_currentPos.x;
-                    candidate.y = stepY * 0.03f + m_currentPos.y;
-                    candidate.z = stepZ * 0.03f + m_currentPos.z;
-                    CVECTOR movedPos = Move(m_currentPos, candidate);
-                    m_currentPos = movedPos;
                 }
 
-                float offsetX = m_currentPos.x - localPos.x;
-                float offsetY = m_currentPos.y - localPos.y;
-                float offsetZ = m_currentPos.z - localPos.z;
-                if ((float)sqrt(offsetX * offsetX + offsetY * offsetY + offsetZ * offsetZ) > 0.03f)
+                CVECTOR remainVec = m_currentPos - localPos;
+                if ((float)sqrt(~remainVec) > 0.03f)
                 {
-                    localPos.x = m_currentPos.x;
-                    localPos.y = m_currentPos.y;
-                    localPos.z = m_currentPos.z;
-                    if (targetEntity != 0)
+                    localPos = m_currentPos;
+                    if (targetEntity)
                     {
-                        float yawDx = targetEntity->matrix[12] - localPos.x;
-                        float yawDz = targetEntity->matrix[14] - localPos.z;
-                        float yawDistance = (float)sqrt(yawDx * yawDx + yawDz * yawDz);
-                        float yawDirX = yawDx / yawDistance;
-                        float yawDirY = 0.0f / yawDistance;
-                        float yawDirZ = yawDz / yawDistance;
-                        if (yawDirX < 0.0f)
-                            m_values.yaw = -(float)acos(yawDirZ);
+                        CVECTOR targetPos(targetEntity->matrix[12], localPos.y, targetEntity->matrix[14]);
+                        CVECTOR yawDir = !(targetPos - localPos);
+                        if (yawDir.x >= 0.0f)
+                            m_values.yaw = (float)acos(yawDir.z);
                         else
-                            m_values.yaw = (float)acos(yawDirZ);
+                            m_values.yaw = -(float)acos(yawDir.z);
 
-                        float pitchDx = targetEntity->matrix[12] - localPos.x;
-                        float pitchDy = targetEntity->matrix[13] - localPos.y;
-                        float pitchDz = targetEntity->matrix[14] - localPos.z;
-                        float pitchDistance = (float)sqrt(pitchDx * pitchDx + pitchDy * pitchDy + pitchDz * pitchDz);
-                        float pitchDirX = pitchDx / pitchDistance;
-                        float pitchDirY = pitchDy / pitchDistance;
-                        float pitchDirZ = pitchDz / pitchDistance;
-                        double pitchDot = pitchDirX * yawDirX + pitchDirY * yawDirY + pitchDirZ * yawDirZ;
+                        targetPos =
+                            CVECTOR(targetEntity->matrix[12], targetEntity->matrix[13], targetEntity->matrix[14]);
+                        CVECTOR pitchDir = !(targetPos - localPos);
+                        double pitchDot = pitchDir | yawDir;
                         if (pitchDot < -1.0)
                             pitchDot = -1.0;
                         if (pitchDot > 1.0)
@@ -371,175 +457,6 @@ dword Camera::Execute(dword time)
             m_values.pos[1] = localPos.y;
             m_values.pos[2] = localPos.z;
             m_currentPos = localPos;
-        }
-        else
-        {
-            CAMERA_ENTITY *targetEntity = (CAMERA_ENTITY *)m_api->GetEntity((dword)m_lookTargetId);
-            if (m_controlsEnabled && targetEntity)
-            {
-                CAMERA_ENTITY *oldEntity = (CAMERA_ENTITY *)m_api->GetEntity((dword)m_lastTargetId);
-                if (oldEntity)
-                {
-                    float facingDot = oldEntity->matrix[8] * m_matrix[8] + oldEntity->matrix[9] * m_matrix[9]
-                                      + oldEntity->matrix[10] * m_matrix[10];
-                    float tiltBlend = facingDot - 1.0f;
-                    m_values.roll = tiltBlend * oldEntity->roll;
-                    m_values.pitch = tiltBlend * oldEntity->pitch + m_pitchOffset;
-                }
-
-                CVECTOR localPos;
-                localPos.x = m_currentPos.x;
-                localPos.y = m_currentPos.y;
-                localPos.z = m_currentPos.z;
-                float speed = 0.15f;
-                if (m_controlFlags & 0x20)
-                    speed = 0.5f;
-                if (m_controlsEnabled)
-                {
-                    if (m_moveForward)
-                    {
-                        localPos.x += (float)sin(m_values.yaw) * speed * dt;
-                        localPos.z += (float)cos(m_values.yaw) * speed * dt;
-                    }
-                    if (m_controlsEnabled && m_moveBackward)
-                    {
-                        localPos.x -= (float)sin(m_values.yaw) * speed * dt;
-                        localPos.z -= (float)cos(m_values.yaw) * speed * dt;
-                    }
-                }
-                if (m_controlFlags & 2)
-                {
-                    m_heightOffset = dt * 0.06f + m_heightOffset;
-                    if (m_heightOffset > 0.06f)
-                        m_heightOffset = 0.06f;
-                }
-                if (m_controlFlags & 4)
-                {
-                    m_heightOffset = m_heightOffset - dt * 0.06f;
-                    if (m_heightOffset < 0.0f)
-                        m_heightOffset = 0.0f;
-                }
-
-                Vertex3DF *hitVertices = 0;
-                Triangle3DF *hitTriangles = 0;
-                float traceDistance = trace(targetEntity->meshHandle, &hitVertices, &hitTriangles, &localPos);
-                if (1.0f < traceDistance)
-                {
-                    float bestHitT = 1.0f;
-                    CVECTOR bestPosition = localPos;
-                    long partCount = m_renderService->GetFrameCount(targetEntity->meshHandle);
-                    int partIndex;
-                    for (partIndex = 0; partIndex < partCount; ++partIndex)
-                    {
-                        Vertex3DF *meshVertices;
-                        unsigned short *meshIndices;
-                        CAMERA_MESH_INFO *mesh = (CAMERA_MESH_INFO *)m_renderService->GetTrack(
-                            (dword)&meshVertices, (dword)&meshIndices, targetEntity->meshHandle, (dword)partIndex);
-                        int triCount = mesh->triangleCount;
-                        int triIndex;
-                        for (triIndex = 0; triIndex < triCount; ++triIndex)
-                        {
-                            int edgeIndex;
-                            for (edgeIndex = 0; edgeIndex < 3; ++edgeIndex)
-                            {
-                                int nextEdge = edgeIndex + 1;
-                                if (nextEdge == 3)
-                                    nextEdge = 0;
-                                Vertex3DF *edgeStart = &meshVertices[meshIndices[triIndex * 3 + edgeIndex]];
-                                Vertex3DF *edgeEnd = &meshVertices[meshIndices[triIndex * 3 + nextEdge]];
-
-                                float edgeDz = edgeEnd->pos.z - edgeStart->pos.z;
-                                float edgeDx = edgeEnd->pos.x - edgeStart->pos.x;
-                                float normalZ = -edgeDz;
-                                float normalX = 0.0f;
-                                float normalY = 0.0f;
-                                float edgeLength = (float)sqrt(normalZ * normalZ + edgeDx * edgeDx);
-                                normalZ = normalZ / edgeLength;
-                                normalY = 0.0f / edgeLength;
-                                normalX = edgeDx / edgeLength;
-                                float edgePlane = normalX * edgeStart->pos.z + normalZ * edgeStart->pos.x;
-                                float targetDistance =
-                                    (normalZ * localPos.x + normalX * localPos.z + normalY * localPos.y) - edgePlane;
-                                float currentDistance =
-                                    (normalZ * m_currentPos.x + normalX * m_currentPos.z + normalY * m_currentPos.y)
-                                    - edgePlane;
-                                float hitT = targetDistance / (targetDistance - currentDistance);
-                                if (0.0f <= hitT && hitT <= bestHitT)
-                                {
-                                    float rayDz = m_currentPos.z - localPos.z;
-                                    float rayDy = m_currentPos.y - localPos.y;
-                                    float rayDx = m_currentPos.x - localPos.x;
-                                    float perpZ = 0.0f - rayDz;
-                                    float perpX = rayDx - 0.0f;
-                                    float perpLength = (float)sqrt(perpZ * perpZ + perpX * perpX);
-                                    float perpNormalZ = perpZ / perpLength;
-                                    float perpNormalY = 0.0f / perpLength;
-                                    float perpNormalX = perpX / perpLength;
-                                    float perpPlane = perpNormalX * localPos.x + perpNormalZ * localPos.z;
-                                    float sideStart = (perpNormalX * edgeStart->pos.z + perpNormalZ * edgeStart->pos.x
-                                                       + perpNormalY * edgeStart->pos.y)
-                                                      - perpPlane;
-                                    float sideEnd = (perpNormalX * edgeEnd->pos.z + perpNormalZ * edgeEnd->pos.x
-                                                     + perpNormalY * edgeEnd->pos.y)
-                                                    - perpPlane;
-                                    float sideT = sideStart / (sideStart - sideEnd);
-                                    if (0.0f <= sideT && sideT <= 1.0f)
-                                    {
-                                        if (0.0f < currentDistance)
-                                        {
-                                            normalX = -normalX;
-                                            normalY = -normalY;
-                                            normalZ = -normalZ;
-                                        }
-                                        float travelDz = m_currentPos.z - localPos.z;
-                                        float travelDy = m_currentPos.y - localPos.y;
-                                        float travelDx = m_currentPos.x - localPos.x;
-                                        float offsetX = travelDx * hitT;
-                                        float offsetY = travelDy * hitT;
-                                        float offsetZ = travelDz * hitT;
-                                        float offsetNormalZ = normalZ * 1.01f;
-                                        float offsetNormalY = normalY * 1.01f;
-                                        float offsetNormalX = normalX * 1.01f;
-                                        float hitDot = offsetZ * normalZ + normalX * offsetX + normalY * offsetY;
-                                        float hitPosX = offsetNormalX * hitDot + localPos.x;
-                                        float hitPosY = offsetNormalY * hitDot + localPos.y;
-                                        float hitPosZ = offsetNormalZ * hitDot + localPos.z;
-                                        bestHitT = hitT;
-                                        bestPosition.x = hitPosX;
-                                        bestPosition.y = hitPosY;
-                                        bestPosition.z = hitPosZ;
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    localPos = bestPosition;
-                    traceDistance = trace(targetEntity->meshHandle, &hitVertices, &hitTriangles, &localPos);
-                    if (1.0f < traceDistance)
-                    {
-                        localPos.x = m_currentPos.x;
-                        localPos.y = m_currentPos.y;
-                        localPos.z = m_currentPos.z;
-                    }
-                    else
-                    {
-                        localPos.y = traceDistance + m_heightOffset;
-                    }
-                }
-                else
-                {
-                    localPos.y = traceDistance + m_heightOffset;
-                }
-
-                m_values.pos[0] = localPos.x;
-                m_values.pos[1] = localPos.y;
-                m_values.pos[2] = localPos.z;
-                m_renderService->UpdateEntityTransform(m_id);
-                dword targetId = m_api->FindEntityByName(g_strTarget, 0);
-                m_renderService->UpdateEntityTransform(targetId);
-                m_currentPos = localPos;
-            }
         }
         return 1;
     }

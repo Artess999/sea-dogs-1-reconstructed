@@ -381,3 +381,23 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
   (the row matches at 100%); `ShowIslandCell` is still below closure and its
   source currently keeps the untransposed bounds, so matching it will need the
   same preservation.
+
+### 22. Uninitialized `bestPosition` in `Camera::Execute` (`CAMERA_FOLLOW`, `0x10001410`)
+
+- Source: `sd1_source/CAMERA_FOLLOW/b_camera.cpp`, `Camera::Execute` look-mode
+  collision loop.
+- The reference declares the local `bestPosition` CVECTOR without initializing
+  it, sets it only inside the triangle-edge hit branch (`0x1000212c..0x10002138`),
+  and then unconditionally copies the three stack slots `[ebp-0xcc]..[ebp-0xc4]`
+  to `localPos` after the part/triangle loops (`0x10002172..0x10002190`). If
+  `traceDistance > 1.0f` but no edge produces a hit (no write to those slots),
+  the copy reads uninitialized stack data and passes it to the second `trace`
+  call.
+- Evidence: REA IDA ASM `ref/rea/ida/CAMERA_FOLLOW/asm/10001410.asm`:
+  `0x10001848` only initializes `bestHitT` (`var_D4 = 1.0f`); the first writes
+  to `var_CC/var_C8/var_C4` are at `0x1000212c/0x10002132/0x10002138`, and
+  `0x10002172` copies them into `localPos` (`var_B4/B0/AC`) with no branch
+  guarding the no-hit path. `ref/rea/ghidra/CAMERA_FOLLOW/pseudocode/functions/10001410.c`
+  shows the same uninitialized/only-set-inside-hit flow.
+- Reconstruction status: preserved in our source as `CVECTOR bestPosition;`
+  without an initializer to match the reference stack shape and behaviour.
