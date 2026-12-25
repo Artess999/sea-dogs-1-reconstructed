@@ -1642,3 +1642,19 @@ differences are compiler tie-breaks and implementation-detail residues.
   parameters, so `outKeyBase`/`outKeyBase2` remain semantic.
 - Report: Accuracy/Progress **86.04%** for `ENGINE`, Implemented **541/541**,
   `.text` parity `0x2b1aa`, `datacmp` issues **0**.
+
+## FontTexturePage::Draw (2026-12-26)
+
+- `FontTexturePage::Draw` (`0x40D0B0`) is raised from 52.30% to **100.00%**.
+  REA (`ref/rea/ida/ENGINE/asm/40D0B0.asm`; Ghidra `40D0B0.c`) confirms the
+  state save/restore loops and glyph loop. The renderer calls go directly
+  through `m_device->lpVtbl` (the reference reloads `m_device` from `this` for
+  every call) instead of a hoisted local `ENGINE_RENDERER *`, which removes the
+  extra spill frame slot (`0x38` -> `0x34`). The glyph loop is a plain
+  `while (*text)` without a NULL guard, and the state tables use the D3D enum
+  types.
+- Naming recheck: the canonical symbol `?Draw@FontTexturePage@@QAEHHHPAE@Z`
+  confirms the class and `(int x, int y, byte *text)` roles; no reference
+  string names the method or parameters, so `x`/`y`/`text` stay semantic.
+- Report: Accuracy/Progress **86.11%** for `ENGINE`, Implemented **541/541**,
+  `.text` parity `0x2b1ba`, `datacmp` issues **0**.

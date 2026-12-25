@@ -570,53 +570,52 @@ int FontTexturePage::Draw(int x, int y, byte *text)
     g03->BindTexture((int)m_textureHandle[0], 0);
     m_currentTextureHandle = m_textureHandle[0];
 
-    static const dword s_renderStates[6] = {D3DRENDERSTATE_CULLMODE, D3DRENDERSTATE_ALPHATESTENABLE,
-                                            D3DRENDERSTATE_ALPHAREF, D3DRENDERSTATE_ALPHAFUNC,
-                                            D3DRENDERSTATE_ZENABLE,  D3DRENDERSTATE_ALPHABLENDENABLE};
-    static const dword s_stageStates[7] = {D3DTSS_COLOROP,   D3DTSS_COLORARG1, D3DTSS_COLORARG2, D3DTSS_ALPHAOP,
-                                           D3DTSS_ALPHAARG1, D3DTSS_MINFILTER, D3DTSS_MAGFILTER};
+    static const D3DRENDERSTATETYPE s_renderStates[6] = {D3DRENDERSTATE_CULLMODE, D3DRENDERSTATE_ALPHATESTENABLE,
+                                                         D3DRENDERSTATE_ALPHAREF, D3DRENDERSTATE_ALPHAFUNC,
+                                                         D3DRENDERSTATE_ZENABLE,  D3DRENDERSTATE_ALPHABLENDENABLE};
+    static const D3DTEXTURESTAGESTATETYPE s_stageStates[7] = {D3DTSS_COLOROP,  D3DTSS_COLORARG1, D3DTSS_COLORARG2,
+                                                              D3DTSS_ALPHAOP,  D3DTSS_ALPHAARG1, D3DTSS_MINFILTER,
+                                                              D3DTSS_MAGFILTER};
 
-    int oldRenderStates[6];
-    int oldStageStates[7];
+    DWORD oldRenderStates[6];
+    DWORD oldStageStates[7];
 
-    ENGINE_RENDERER *renderer = ViewAs<ENGINE_RENDERER>(m_device);
     int i;
     for (i = 0; i < 6; ++i)
     {
-        renderer->m_vtable->m_getRenderState(renderer, (int)s_renderStates[i], &oldRenderStates[i]);
+        m_device->lpVtbl->GetRenderState(m_device, s_renderStates[i], &oldRenderStates[i]);
     }
 
-    renderer->m_vtable->m_setRenderState(renderer, D3DRENDERSTATE_CULLMODE, D3DCULL_NONE);
-    renderer->m_vtable->m_setRenderState(renderer, D3DRENDERSTATE_ALPHATESTENABLE, 0);
-    renderer->m_vtable->m_setRenderState(renderer, D3DRENDERSTATE_ALPHABLENDENABLE, 1);
-    renderer->m_vtable->m_setRenderState(renderer, D3DRENDERSTATE_ZENABLE, 0);
+    m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_CULLMODE, D3DCULL_NONE);
+    m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_ALPHATESTENABLE, 0);
+    m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_ALPHABLENDENABLE, 1);
+    m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_ZENABLE, 0);
 
     for (i = 0; i < 7; ++i)
     {
-        renderer->m_vtable->m_getTextureStageState(renderer, 0, (int)s_stageStates[i], &oldStageStates[i]);
+        m_device->lpVtbl->GetTextureStageState(m_device, 0, s_stageStates[i], &oldStageStates[i]);
     }
 
-    renderer->m_vtable->m_setTextureStageState(renderer, 0, D3DTSS_COLOROP, D3DTOP_MODULATE);
-    renderer->m_vtable->m_setTextureStageState(renderer, 0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
-    renderer->m_vtable->m_setTextureStageState(renderer, 0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
-    renderer->m_vtable->m_setRenderState(renderer, D3DRENDERSTATE_SRCBLEND, D3DBLEND_INVSRCALPHA);
-    renderer->m_vtable->m_setRenderState(renderer, D3DRENDERSTATE_DESTBLEND, D3DBLEND_SRCALPHA);
+    m_device->lpVtbl->SetTextureStageState(m_device, 0, D3DTSS_COLOROP, D3DTOP_MODULATE);
+    m_device->lpVtbl->SetTextureStageState(m_device, 0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
+    m_device->lpVtbl->SetTextureStageState(m_device, 0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
+    m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_SRCBLEND, D3DBLEND_INVSRCALPHA);
+    m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_DESTBLEND, D3DBLEND_SRCALPHA);
 
     int advance = 0;
-    if (text && *text)
+    while (*text)
     {
-        const unsigned char *p = (const unsigned char *)text;
-        for (; *p; ++p)
-            advance += DrawGlyph(*p, x + advance, y);
+        advance += DrawGlyph(*text, x + advance, y);
+        ++text;
     }
 
     for (i = 0; i < 7; ++i)
     {
-        renderer->m_vtable->m_setTextureStageState(renderer, 0, (int)s_stageStates[i], oldStageStates[i]);
+        m_device->lpVtbl->SetTextureStageState(m_device, 0, s_stageStates[i], oldStageStates[i]);
     }
     for (i = 0; i < 6; ++i)
     {
-        renderer->m_vtable->m_setRenderState(renderer, (int)s_renderStates[i], oldRenderStates[i]);
+        m_device->lpVtbl->SetRenderState(m_device, s_renderStates[i], oldRenderStates[i]);
     }
     return advance;
 }
