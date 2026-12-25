@@ -24,7 +24,9 @@ extern float g_f_negOne;
 
 // TUs that instantiate the API objects inline these empty base destructors so
 // their implicit derived destructors emit the reference base-vtable body;
-// g06_layer.cpp keeps the out-of-line base destructor bodies.
+// g06_layer.cpp keeps the out-of-line base destructor bodies and declares the
+// derived destructors explicitly so LAYER::~LAYER inlines their vtable resets
+// in the reference schedule.
 class IEngineApi
 {
 public:
@@ -495,6 +497,12 @@ public:
 class API_BASE_CON : public IEngineApi
 {
 public:
+#ifdef SD1_EXPLICIT_DERIVED_DESTRUCTORS
+    virtual ~API_BASE_CON()
+    {
+    }
+#endif
+
     API_BASE_CON()
     {
     }
@@ -681,6 +689,12 @@ public:
 class ENGINE_2D_API : public IRenderApi
 {
 public:
+#ifdef SD1_EXPLICIT_DERIVED_DESTRUCTORS
+    virtual ~ENGINE_2D_API()
+    {
+    }
+#endif
+
     void BeginFrame();
     long CreateSprite(RECT *rect);
     long LoadSprite(const char *name);
@@ -919,6 +933,12 @@ public:
 class ENGINE_CORE_API : public ICoreApi
 {
 public:
+#ifdef SD1_EXPLICIT_DERIVED_DESTRUCTORS
+    virtual ~ENGINE_CORE_API()
+    {
+    }
+#endif
+
     long LoadTexture(dword fileName, dword outIndex);
     void FreeTexture(dword index);
     long GetTextureInfo(dword index, dword outA, dword outB, dword outC);
@@ -1046,6 +1066,12 @@ public:
 class ENGINE_SOUND_API : public ISoundApi
 {
 public:
+#ifdef SD1_EXPLICIT_DERIVED_DESTRUCTORS
+    virtual ~ENGINE_SOUND_API()
+    {
+    }
+#endif
+
     long PlaySoundByName(const char *name, dword position, dword flags);
     long SetSoundParam(dword id, dword type, dword value);
     void ControlSound(dword id, void *active);
