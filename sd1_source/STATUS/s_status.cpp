@@ -17,13 +17,10 @@ void __fastcall STATUS_SwitchScreen(int screen)
 {
     if (screen < 0)
         return;
-    int prev = g_prevScreen;
     g_screenChanged = 1;
     g_currentScreen = screen;
-    if (prev < 0)
-        return;
-    UI_PANEL *panel = g_screens[prev];
-    panel->Stop();
+    if (g_prevScreen >= 0)
+        g_screens[g_prevScreen]->Stop();
 }
 
 // 0x10004360
