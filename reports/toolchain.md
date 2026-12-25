@@ -83,7 +83,7 @@ exist yet, so only the reference side is measured.
 | `Rain` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `RANSACK` | LIB-DIFF | 0x0a/8168, 0x0b/8168 | 7 | 6 | 0x41fe8, 0xc1c7b | 0x420ff | 0x10000 66/63, 0x41fe8 1/0, 0x420ff 0/1, 0xa1fe8 84/79, 0xc1c7b 3/0 |
 | `SAIL` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 52/51, 0xc1c7b 1/0, 0x131f62 5/3 |
-| `sea` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | 0xa1fe8 51/52, 0xe1c83 16/21 |
+| `sea` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `sea_sector` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 47/46, 0xc1c7b 1/0, 0x131f62 5/3 |
 | `SHADER` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `Shadow` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |

@@ -831,39 +831,26 @@ void NSEA::GeneratePatch(int x, int y, int level)
 void NSEA::ColorizeVertices()
 {
     NSEA_VERTEX *v = m_mesh.m_vertices;
-    NSEA_VERTEX *end = v + m_mesh.m_vertexCount;
-    while (v < end)
+    while (v < m_mesh.m_vertices + m_mesh.m_vertexCount)
     {
-        float dx = v->x - m_cam.x;
-        float dy = v->y - m_cam.y;
-        float dz = v->z - m_cam.z;
-        float dist = (float)sqrt(dx * dx + dy * dy + dz * dz);
-        CVECTOR vdir;
-        vdir.x = dx / dist;
-        vdir.y = dy / dist;
-        vdir.z = dz / dist;
-        CVECTOR n;
-        n.x = v->nx;
-        n.y = v->ny;
-        n.z = v->nz;
+        CVECTOR vdir = MakeVec(v->x - m_cam.x, v->y - m_cam.y, v->z - m_cam.z);
+        float dist = (float)sqrt(~vdir);
+        vdir = vdir / dist;
+        CVECTOR n(v->nx, v->ny, v->nz);
         float nlen = (float)sqrt(n.x * n.x + n.y * n.y + n.z * n.z);
-        CVECTOR nn;
-        Vec3Div(&nn, &n, nlen);
-        float nd = -(nn.x * vdir.x + nn.y * vdir.y + nn.z * vdir.z);
-        float two = nd + nd;
-        float rx = nn.x * two + vdir.x;
-        float ry = nn.y * two + vdir.y;
-        float rz = nn.z * two + vdir.z;
+        CVECTOR divTmp;
+        CVECTOR nn = *Vec3Div(&divTmp, &n, nlen);
+        float nd = -(nn | vdir);
+        CVECTOR refl = nn * (nd + nd) + vdir;
         float refractedCos = (float)sqrt((nd * nd - 1.0f) * 0.5625f + 1.0f);
-        float fresnelP =
-            (nd - refractedCos * 0.75f) / (refractedCos * 0.75f - (nn.z * vdir.z + nn.y * vdir.y + nn.x * vdir.x));
+        float fresnelP = (nd - refractedCos * 0.75f) / (refractedCos * 0.75f + nd);
         float fresnelS = (nd * 0.75f - refractedCos) / (nd * 0.75f + refractedCos);
         float reflectance = (fresnelS * fresnelS + fresnelP * fresnelP) * 0.25f;
         int gray = (int)(reflectance * 255.0f);
         v->diffuse = (dword)(gray | ((gray | (gray << 8)) << 8));
-        float ambientScale = 1.0f - reflectance;
-        CVECTOR tmp;
-        Vec3Set(&tmp, ambientScale * g_deadVecA.x, ambientScale * g_deadVecA.y, ambientScale * g_deadVecA.z);
+        CVECTOR setTmp;
+        CVECTOR tmp = *Vec3Set(&setTmp, (1.0f - reflectance) * g_deadVecA.x, (1.0f - reflectance) * g_deadVecA.y,
+                               (1.0f - reflectance) * g_deadVecA.z);
         CVECTOR color;
         color.Copy(&tmp);
         int fog = (int)(exp(-0.01f * dist) * 255.0);
@@ -871,9 +858,9 @@ void NSEA::ColorizeVertices()
         int green = (int)(color.y * 255.0f);
         int blue = (int)(color.z * 255.0f);
         v->specular = ((dword)fog << 24) | ((dword)red << 16) | ((dword)green << 8) | (dword)blue;
-        float reflectDenom = ry + 1.0f;
-        v->u = (rx / reflectDenom + 1.0f) * 0.5f;
-        v->v = (rz / reflectDenom + 1.0f) * 0.5f;
+        float reflectDenom = refl.y + 1.0f;
+        v->u = (refl.x / reflectDenom + 1.0f) * 0.5f;
+        v->v = (refl.z / reflectDenom + 1.0f) * 0.5f;
         ++v;
     }
 }
