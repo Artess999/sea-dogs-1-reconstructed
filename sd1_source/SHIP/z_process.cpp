@@ -1,0 +1,743 @@
+#include <windows.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#define CVECTOR_INLINE_CTOR
+#include "SHIP.h"
+
+// Helper view for the six-dword date record passed in message 0x668 payload[0].
+// Only +0x04..+0x14 are read by the reference body.
+struct SHIP_DATE_PAYLOAD
+{
+    dword unk_00;    // +0x00
+    dword m_minute;  // +0x04
+    dword m_hour;    // +0x08
+    dword m_day;     // +0x0C
+    dword m_month;   // +0x10
+    dword m_year;    // +0x14
+};
+
+dword SHIP::ProcessMessage(BYTE *pData)
+{
+    CVECTOR hitPos;
+    float damageFactor;
+    dword explosionEffect;
+    PLAYER *ownerCharacter;
+    dword sourceEntityId;
+    dword hitParam4;
+    dword hitTail;
+    dword hitKind;
+    dword hitFirst;
+
+    try
+    {
+        if (!pData)
+            return 0;
+
+        MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
+        float statFactor;
+        SHIP_PLAYER_HOLDER *ownerPlayerRef;
+        SHIP_MESSAGE_CURSOR msgCursor;
+        CVECTOR direction;
+        PLAYER *hitPlayer;
+        float damageRatio;
+        SHIP_DATE_PAYLOAD *dateData;
+        int rangeLoopIndex;
+        int dateLoopIndex;
+        msgCursor.words = &((MESSAGE_CURSOR *)pData)->head.id;
+        msgCursor.words += 4;
+
+        switch ((int)head.type)
+        {
+            // 0x100: apply damage forwarded by a 202 entry.
+            case 0x100:
+            {
+                float value = *msgCursor.floats++;
+                for (int damageEntryIndex = 0; damageEntryIndex < m_entryCount; ++damageEntryIndex)
+                {
+                    if (m_entries[damageEntryIndex].m_type == 202)
+                        m_api->Send_Message(0x15, m_entries[damageEntryIndex].m_entityId, m_id, g_strFormatLongFloat,
+                                            4102, value);
+                }
+
+                hitPlayer = m_player;
+                if (!hitPlayer)
+                    return 1;
+                if (value < 0.999f)
+                    return 1;
+                hitPlayer->ApplyDamage((int)(value * 5.0f), 2);
+                hitPlayer->ApplyDamage((int)(value * 80.0f), 0);
+                return 1;
+            }
+
+            // 0x19: combat damage / hit event.
+            case 0x19:
+            {
+                hitPlayer = m_player;
+                if (!hitPlayer)
+                    return 1;
+                if (!hitPlayer->m_ship.m_hullCur)
+                    return 0;
+
+                hitFirst = *msgCursor.words++;
+                hitPos.x = *msgCursor.floats++;
+                hitPos.y = *msgCursor.floats++;
+                hitPos.z = *msgCursor.floats++;
+                hitParam4 = *msgCursor.words++;
+                hitTail = *msgCursor.words++;
+                hitTail = *msgCursor.words++;
+                direction.x = *msgCursor.floats++;
+                direction.y = *msgCursor.floats++;
+                direction.z = *msgCursor.floats++;
+                hitKind = *msgCursor.words++;
+                sourceEntityId = *msgCursor.words++;
+                damageFactor = *msgCursor.floats++;
+
+                if (m_damageHandle != -1)
+                {
+                    m_api->Send_Message(0x19, (dword)m_damageHandle, head.command, g_strDamageHitEventFormat, hitFirst,
+                                        hitParam4, hitPos.x, hitPos.y, hitPos.z);
+                }
+
+                explosionEffect =
+                    (dword)m_api->Send_Event_For_Reply(0x0E, 0, 0, g_strFormatSlice2, 12, &hitPos, 12, &direction);
+                m_api->CreateEntityDefault(g_strEntityTypeExplosion, 40, explosionEffect);
+
+                ownerPlayerRef = (SHIP_PLAYER_HOLDER *)(dword)m_api->GetEntity(sourceEntityId);
+                ownerCharacter = ownerPlayerRef->m_player;
+
+                HitEffect(hitPos.x, hitPos.y, hitPos.z, 0);
+
+                if (m_state.m_flags & 1)
+                {
+                    float limit = 40000.0f;
+                    if (m_player)
+                        limit = m_player->m_ship.m_hullRatio * 28000.0f + 12000.0f;
+                    if ((float)(int)m_damageTimer >= limit)
+                    {
+                        m_damageTimer = 0;
+                        if (rand() % 40 == 20)
+                            m_soundService->PlaySoundByName(g_strSoundShipDamageShort, 0, 0);
+                    }
+                }
+
+                if (head.command == (dword)m_modelId || head.command == (dword)m_entries[1].m_entityId)
+                {
+                    if ((hitKind == 0 || hitKind == 3) && CriticalHit(hitPlayer, ownerCharacter, hitPos))
+                    {
+                        damageFactor = 9999.9004f;
+                        head.command = 0xFFFFFFFF;
+                    }
+                }
+
+                int stat = hitPlayer->GetStat(7);
+                statFactor = 1.0f - (float)stat * 0.055555556f;
+                if (statFactor < 0.34999999f)
+                    statFactor = 0.34999999f;
+
+                if (head.command == (dword)m_modelId)
+                {
+                    damageRatio = 0.5f;
+                    int factor = 0;
+                    switch (hitKind)
+                    {
+                        case 0:
+                            factor = 1;
+                            break;
+                        case 1:
+                            factor = 12;
+                            break;
+                        case 2:
+                            factor = 3;
+                            break;
+                        case 3:
+                            factor = 6;
+                            break;
+                        default:
+                            break;
+                    }
+
+                    if ((float)hitPlayer->m_ship.m_crewMax * 0.1f < (float)hitPlayer->m_ship.m_crewCur)
+                    {
+                        if (ownerCharacter)
+                            ownerCharacter->UpdateExperienceFor((int)((float)factor * damageFactor * 0.5f), hitPlayer,
+                                                                2);
+                        hitPlayer->ApplyDamage((int)((float)factor * statFactor * damageFactor * 0.25f), 2);
+                    }
+                    return 0;
+                }
+
+                damageRatio = 0.2f;
+                int baseDamage = 0;
+                switch (hitKind)
+                {
+                    case 0:
+                        baseDamage = 10;
+                        if ((float)hitPlayer->m_ship.m_crewMax * 0.1f < (float)hitPlayer->m_ship.m_crewCur)
+                            hitPlayer->ApplyDamage((int)(statFactor * damageFactor * 0.1f), 2);
+                        break;
+                    case 1:
+                        baseDamage = 3;
+                        if ((float)hitPlayer->m_ship.m_crewMax * 0.1f < (float)hitPlayer->m_ship.m_crewCur)
+                            hitPlayer->ApplyDamage((int)(statFactor * damageFactor * 0.60000002f), 2);
+                        break;
+                    case 2:
+                        baseDamage = 5;
+                        if ((float)hitPlayer->m_ship.m_crewMax * 0.1f < (float)hitPlayer->m_ship.m_crewCur)
+                            hitPlayer->ApplyDamage((int)(statFactor * damageFactor * 0.1f), 2);
+                        break;
+                    case 3:
+                        baseDamage = 20;
+                        if ((float)hitPlayer->m_ship.m_crewMax * 0.1f < (float)hitPlayer->m_ship.m_crewCur)
+                            hitPlayer->ApplyDamage((int)(statFactor * damageFactor * 0.30000001f), 2);
+                        break;
+                    default:
+                        break;
+                }
+
+                int oldHull = hitPlayer->m_ship.m_hullCur;
+                if (head.command == (dword)m_entries[1].m_entityId)
+                {
+                    float damage = (float)baseDamage * damageFactor;
+                    hitPlayer->ApplyDamage((int)damage, 0);
+                    if (ownerCharacter)
+                    {
+                        if (oldHull <= 0 || hitPlayer->m_ship.m_hullCur != 0)
+                        {
+                            ownerCharacter->UpdateExperienceFor((int)(damage * 0.5f), hitPlayer, 2);
+                        }
+                        else
+                        {
+                            int msgId = (int)m_api->FindEntityByName(g_strEntityNameMessageTerminal_1, 0);
+                            if (msgId >= 0)
+                            {
+                                m_api->Send_Message(0x0E, (dword)msgId, 0, g_strFormatSlice_2,
+                                                    strlen(m_textDestroy) + 1, m_textDestroy);
+                                if (ownerCharacter->m_profile.m_isPlayer == 1)
+                                {
+                                    sprintf(m_formatBuffer, m_textExp, hitPlayer->m_ship.m_hullMax);
+                                    m_api->Send_Message(0x0E, (dword)msgId, 0, g_strFormatSlice_3,
+                                                        strlen(m_formatBuffer) + 1, m_formatBuffer);
+                                }
+                            }
+                            ownerCharacter->UpdateExperienceFor(2 * hitPlayer->m_ship.m_hullMax, hitPlayer, 2);
+                        }
+                    }
+                }
+
+                m_soundService->PlaySoundByName(g_strSoundShipDamage, (dword)&m_state.m_pos, 0);
+
+                if (hitPlayer->m_ship.m_hullRatio < 0.1f && (m_state.m_flags & 0x11) == 0)
+                {
+                    m_state.m_flags = 18;
+                    SHIP_ENTITY *enemy = (SHIP_ENTITY *)(dword)m_api->GetEntity(m_state.m_enemyId);
+                    if (enemy)
+                    {
+                        CVECTOR delta =
+                            m_state.m_pos - CVECTOR(enemy->m_matrix.m30, enemy->m_matrix.m31, enemy->m_matrix.m32);
+                        CVECTOR dir = delta / (float)sqrt(~delta);
+                        m_state.m_navTarget = m_state.m_pos + dir * 99.99f;
+
+                        if (m_waypointCount > 0)
+                        {
+                            if (m_waypoints)
+                            {
+                                operator delete(m_waypoints);
+                                m_waypoints = 0;
+                            }
+                        }
+                        m_waypointCount = 0;
+                        m_state.m_enemyId = 0xFFFFFFFF;
+                    }
+                }
+
+                if (!hitPlayer->m_ship.m_hullCur)
+                {
+                    if ((byte)hitPlayer->m_state & 2)
+                        hitPlayer->m_unk_08C = (dword)ownerCharacter;
+                    Sink(hitPlayer);
+                }
+
+                if ((float)hitPlayer->m_ship.m_crewCur < (float)hitPlayer->m_ship.m_crewMax * 0.1f)
+                    hitPlayer->m_ship.m_crewCur = (int)((float)hitPlayer->m_ship.m_crewMax * 0.1f);
+                if (hitPlayer->m_ship.m_crewCur < 1)
+                    hitPlayer->m_ship.m_crewCur = 1;
+
+                int hitIndex = 0;
+                while (hitIndex < m_entryCount)
+                {
+                    SHIP_ENTRY *entry = &m_entries[hitIndex];
+                    if (hitIndex != 1 && entry->m_entityId == (int)head.command && entry->m_type == 200)
+                        break;
+                    ++hitIndex;
+                }
+                if (hitIndex >= m_entryCount)
+                    return 0;
+
+                SHIP_ENTRY *hitEntry = &m_entries[hitIndex];
+                hitEntry->m_hitCount++;
+                if ((int)hitEntry->m_hitCount < hitPlayer->m_ship.m_hullMax / 20)
+                    return 0;
+
+                SHIP_ENTITY *target = (SHIP_ENTITY *)(dword)m_api->GetEntity(head.command);
+                dword fallId = m_api->CreateEntityDefault(g_strEntityTypeFall, 2, 0);
+                SHIP_ENTITY *fall = (SHIP_ENTITY *)(dword)m_api->GetEntity(fallId);
+                if (!fall)
+                    return 0;
+
+                fall->m_destX = target->m_matrix.m30;
+                fall->m_destY = target->m_matrix.m31;
+                fall->m_destZ = target->m_matrix.m32;
+                fall->m_destAxisX = target->m_axisX;
+                fall->m_destAxisY = target->m_axisY;
+                fall->m_destAxisZ = target->m_axisZ;
+
+                m_soundService->PlaySoundByName(g_strSoundMastFall, (dword)&m_state.m_pos, 0);
+                HitEffect(fall->m_destX, fall->m_destY, fall->m_destZ, 1);
+
+                hitPos.y = 1.0f;
+                CVECTOR normal(fall->m_destX, 0.0f, fall->m_destZ);
+                normal -= hitPos;
+                float len = (float)sqrt(normal.x * normal.x + normal.z * normal.z + 1.0f);
+                CVECTOR dir = normal / len;
+                CVECTOR side = dir ^ direction;
+                float cz = side.z;
+
+                float velX = m_matrix.m20 * m_state.m_speed.z;
+                float offX = m_matrix.m00 * 0.03f;
+                if (direction.x <= 0.0f)
+                    velX += offX;
+                else
+                    velX -= offX;
+
+                float velZ = m_matrix.m22 * m_state.m_speed.z;
+                float offZ = m_matrix.m02 * 0.03f;
+                if (direction.z <= 0.0f)
+                    velZ += offZ;
+                else
+                    velZ -= offZ;
+
+                float spin = (cz <= 0.0f) ? -0.001f : 0.001f;
+                m_api->Send_Message(0x0E, fall->m_entityId, 0, g_strFallEventFormat, 260, (double)velX, (double)0.2f,
+                                    (double)velZ, 0.0, 0.0, (double)spin, 0.5);
+                m_api->UnlinkEntity(target->m_entityId);
+                m_api->LinkEntity(target->m_entityId, fall->m_entityId);
+
+                target->m_flags = 0x812;
+                memset(&target->m_destX, 0, 0x18);
+
+                fall->m_min = CVECTOR(0.0f);
+                fall->m_max = target->m_max;
+
+                hitEntry->m_entityId = -1;
+
+                for (int cleanupEntryIndex = 0; cleanupEntryIndex < m_entryCount; ++cleanupEntryIndex)
+                {
+                    if (cleanupEntryIndex == 1)
+                        continue;
+                    SHIP_ENTRY *entry = &m_entries[cleanupEntryIndex];
+                    if (entry->m_type == 200 && entry->m_subtype == 220)
+                    {
+                        SHIP_ENTITY *meshEntity = (SHIP_ENTITY *)(dword)m_api->GetEntity(entry->m_entityId);
+                        if (meshEntity)
+                            m_api->Send_Message(0x10005, (dword)m_alphablenderHandle, 0, (char *)"l",
+                                                meshEntity->m_meshHandle);
+                        m_api->UnlinkEntity(entry->m_entityId);
+                        m_api->DeleteEntity(entry->m_entityId);
+                        entry->m_entityId = -1;
+                    }
+                }
+
+                dword groupCount;
+                dword *groupIds = (dword *)m_api->BuildChainList(head.command, &groupCount);
+                for (dword groupIndex = 0; groupIndex < groupCount; ++groupIndex)
+                {
+                    SHIP_PLAYER_HOLDER *groupHolder =
+                        (SHIP_PLAYER_HOLDER *)(dword)m_api->GetEntity(groupIds[groupIndex]);
+                    if (groupHolder)
+                    {
+                        for (int groupEntryIndex = 0; groupEntryIndex < m_entryCount; ++groupEntryIndex)
+                        {
+                            SHIP_ENTRY *entry = &m_entries[groupEntryIndex];
+                            if (entry->m_entityId == (int)groupIds[groupIndex])
+                            {
+                                if (entry->m_type == 202)
+                                    m_api->Send_Message(0x15, entry->m_entityId, 0, (char *)"l", 4099);
+                                entry->m_entityId = -1;
+                            }
+                        }
+                    }
+                }
+
+                int subtype = (int)hitEntry->m_subtype;
+                if (subtype == 222 || subtype == 221)
+                {
+                    for (int subtypeEntryIndex = 0; subtypeEntryIndex < m_entryCount; ++subtypeEntryIndex)
+                    {
+                        SHIP_ENTRY *entry = &m_entries[subtypeEntryIndex];
+                        if (entry->m_type == 202 && entry->m_subtype == 5)
+                            m_api->Send_Message(0x15, entry->m_entityId, 0, (char *)"l", 4099);
+                    }
+                }
+                if (subtype == 225 || subtype == 221)
+                {
+                    for (int subtypeSecondEntryIndex = 0; subtypeSecondEntryIndex < m_entryCount;
+                         ++subtypeSecondEntryIndex)
+                    {
+                        SHIP_ENTRY *entry = &m_entries[subtypeSecondEntryIndex];
+                        if (entry->m_type == 202 && entry->m_subtype == 7)
+                            m_api->Send_Message(0x15, entry->m_entityId, 0, (char *)"l", 4099);
+                    }
+                }
+                return 0;
+            }
+
+            // 0x0E: ship definition / speed / handling load.
+            case 0x0E:
+            {
+                if (g_avoidRangeNeedsInit == 1)
+                {
+                    SHIP_IDF idf;
+                    idf.Open(g_strWorldsGoodsIdf_1);
+
+                    float ranges[3];
+                    float mods[4];
+                    ranges[0] = strtod(idf.GetField(0, g_strFieldFirerange), 0);
+                    ranges[1] = strtod(idf.GetField(1, g_strFieldFirerange_0), 0);
+                    ranges[2] = strtod(idf.GetField(2, g_strFieldFirerange_1), 0);
+                    mods[0] = strtod(idf.GetField(3, g_strFieldFirerangeModifier), 0);
+                    mods[1] = strtod(idf.GetField(4, g_strFieldFirerangeModifier_0), 0);
+                    mods[2] = strtod(idf.GetField(5, g_strFieldFirerangeModifier_1), 0);
+                    mods[3] = strtod(idf.GetField(6, g_strFieldFirerangeModifier_2), 0);
+
+                    idf.Close();
+                    g_avoidRangeNeedsInit = 0;
+
+                    for (rangeLoopIndex = 0; rangeLoopIndex < 4; ++rangeLoopIndex)
+                    {
+                        for (int modifierIndex = 0; modifierIndex < 4; ++modifierIndex)
+                        {
+                            float range = mods[modifierIndex] * ranges[rangeLoopIndex];
+                            float cosAngle = (float)cos(-5.8f);
+                            float sinAngle = (float)sin(-5.8f);
+                            g_avoidRangeTable[4 * rangeLoopIndex + modifierIndex] =
+                                (sqrt(cosAngle * cosAngle * 0.98f / (range * range)
+                                      + sinAngle * cosAngle * (sinAngle * cosAngle))
+                                 + sinAngle * cosAngle)
+                                / (9.8f / (range * range));
+                        }
+                    }
+                }
+
+                m_state.m_speed.z = *msgCursor.floats++;
+                if (m_state.m_speed.z == 0.0f)
+                    m_state.m_sailLevel = 0;
+                else if (m_state.m_speed.z >= 0.1f)
+                    m_state.m_sailLevel = 2;
+                else
+                    m_state.m_sailLevel = 1;
+                m_state.m_sailState = (float)m_state.m_sailLevel * 0.5f;
+
+                LoadDef();
+
+                float volume = m_box.z * m_box.y * m_box.x;
+                m_state.m_mass = (float)pow(volume, 0.5);
+                if (m_state.m_mass < 0.12f)
+                    m_state.m_mass = 0.12f;
+
+                SHIP_DEF_VALUE rawValue;
+                rawValue.d = (dword)g_waveOffsetRaw;
+                m_waveOffset = rawValue.f;
+
+                if (!m_player)
+                    return 1;
+
+                SHIP_IDF ships;
+                ships.Open(g_strWorldsShipsIdf);
+                int record = ships.FindRecord(g_strFieldFilename, m_player->m_ship.m_model);
+                if (record == -1)
+                    return 1;
+
+                const char *field = ships.GetField(record, g_strFieldSpeedrate);
+                m_state.m_forwardDrag = 0.0028f / strtod(field, 0) * 33.0f;
+                m_state.m_secondaryDrag = m_state.m_forwardDrag * 4.0f;
+
+                field = ships.GetField(record, g_strFieldTurnrate);
+                m_state.m_turnDrag = 9.0f / strtod(field, 0);
+
+                field = ships.GetField(record, g_strFieldCapacity);
+                m_state.m_cargoCapacity = (int)strtol(field, 0, 0);
+
+                float crewStat = (float)m_player->GetStat(2);
+                if ((m_player->m_unk_4B0[1] & 3) != 0)
+                    crewStat += 4.0f;
+
+                float crewFactor = (float)m_player->m_profile.m_rankNum * 0.3f + crewStat * 0.7f;
+                float divisor = (crewFactor - 1.0f) * 0.02173913f + 0.8f;
+                m_baseSpeedDrag = m_state.m_forwardDrag / divisor;
+                m_baseSecondaryDrag = m_state.m_secondaryDrag / divisor;
+                m_baseTurnDrag = m_state.m_turnDrag / divisor;
+
+                ships.Close();
+                return 1;
+            }
+
+            // 0x666: store two float parameters.
+            case 0x666:
+            {
+                m_stormRemaining = *msgCursor.floats++;
+                m_stormStrength = *msgCursor.floats++;
+                return 1;
+            }
+
+            // 0x667: stop ship sound event.
+            case 0x667:
+            {
+                m_api->Send_Message(31, (dword)m_watertrailHandle, 0, (char *)0);
+                return 1;
+            }
+
+            // 0x668: current date forwarded to all 202 entries.
+            case 0x668:
+            {
+                if (m_mainPlayer)
+                {
+                    dateData = (SHIP_DATE_PAYLOAD *)(dword)msgCursor.words[0];
+                    if (dateData)
+                    {
+                        m_lastDate = ((((double)dateData->m_minute * 0.016666666666666666 + (double)dateData->m_hour)
+                                           * 0.041666666666666664
+                                       + (double)dateData->m_day)
+                                          * 0.032258064516129031
+                                      + (double)dateData->m_month)
+                                         * 0.083333333333333329
+                                     + (double)dateData->m_year;
+
+                        for (dateLoopIndex = 0; dateLoopIndex < m_entryCount; ++dateLoopIndex)
+                        {
+                            SHIP_ENTRY *entry = &m_entries[dateLoopIndex];
+                            if (entry->m_type == 202)
+                                m_api->Send_Message(0x15, entry->m_entityId, 0, g_strFormatLongSlice_0, 4101, 8,
+                                                    &m_lastDate);
+                        }
+                    }
+                }
+                return 1;
+            }
+
+            // 0x669: refresh sails.
+            case 0x669:
+            {
+                UpdateSails();
+                return 1;
+            }
+
+            // 0x7D0 and 0x7D7: sub-command dispatch.
+            case 0x7D0:
+            case 0x7D7:
+            {
+                dword sub = *msgCursor.words++;
+                switch (sub)
+                {
+                    case 10:
+                        if (m_state.m_flags & 0x10)
+                            return 1;
+                        m_state.m_enemyId = *msgCursor.words++;
+                        m_state.m_flags |= 0x20;
+                        m_state.m_flags &= ~8u;
+                        m_state.m_entityId = 0xFFFFFFFF;
+                        return 1;
+                    case 4:
+                    {
+                        dword ignoredArg = *msgCursor.words++;
+                        (void)ignoredArg;
+                        m_state.m_navTarget = *msgCursor.vecs++;
+                        if (m_waypointCount > 0)
+                        {
+                            if (m_waypoints)
+                            {
+                                operator delete(m_waypoints);
+                                m_waypoints = 0;
+                            }
+                        }
+                        m_waypointCount = 0;
+                        m_state.m_flags |= 2;
+                        m_state.m_enemyId = 0xFFFFFFFF;
+                        return 1;
+                    }
+                    case 0:
+                    {
+                        dword islandId = m_api->FindEntityByName(g_strEntityNameIsland_0, 0);
+                        SHIP_ENTITY *island = (SHIP_ENTITY *)(dword)m_api->GetEntity(islandId);
+                        if (island)
+                        {
+                            CVECTOR islandPos(island->m_matrix.m30, island->m_matrix.m31, island->m_matrix.m32);
+                            CVECTOR delta = m_state.m_pos - islandPos;
+                            CVECTOR dir = delta / (float)sqrt(~delta);
+                            m_state.m_navTarget = islandPos + dir * (island->m_radius + island->m_radius);
+                        }
+                        else
+                        {
+                            CVECTOR randomPos((float)rand() * 0.000030518509f + m_matrix.m30,
+                                              (float)rand() * 0.000030518509f + m_matrix.m31,
+                                              (float)rand() * 0.000030518509f + m_matrix.m32);
+                            CVECTOR delta = m_state.m_pos - randomPos;
+                            CVECTOR dir = delta / (float)sqrt(~delta);
+                            m_state.m_navTarget = randomPos + dir * 80.0f;
+                        }
+
+                        if (m_waypointCount > 0)
+                        {
+                            if (m_waypoints)
+                            {
+                                operator delete(m_waypoints);
+                                m_waypoints = 0;
+                            }
+                        }
+                        m_waypointCount = 0;
+                        m_state.m_flags |= 2;
+                        m_state.m_enemyId = 0xFFFFFFFF;
+                        return 1;
+                    }
+                    case 5:
+                        if (m_state.m_flags & 0x10)
+                            return 1;
+                        m_state.m_enemyId = *msgCursor.words++;
+                        m_state.m_flags |= 4;
+                        m_state.m_flags &= ~8u;
+                        m_state.m_entityId = 0xFFFFFFFF;
+                        return 1;
+                    case 1:
+                    case 2:
+                        m_state.m_enemyId = *msgCursor.words++;
+                        m_state.m_flags |= 8;
+                        m_api->Send_Message(0x7D7, m_state.m_enemyId, m_id, (char *)"l", 9);
+                        return 1;
+                    case 9:
+                        m_state.m_entityId = head.command;
+                        return 1;
+                    default:
+                        return 1;
+                }
+            }
+
+            // 0x7E0: set the sail state directly.
+            case 0x7E0:
+            {
+                m_state.m_sailState = *msgCursor.floats++;
+                if (m_state.m_sailState < 0.1)
+                    m_state.m_sailLevel = 0;
+                else if (m_state.m_sailState <= 0.9)
+                    m_state.m_sailLevel = 1;
+                else
+                    m_state.m_sailLevel = 2;
+
+                for (int sailStateEntryIndex = 0; sailStateEntryIndex < m_entryCount; ++sailStateEntryIndex)
+                {
+                    SHIP_ENTRY *entry = &m_entries[sailStateEntryIndex];
+                    if (entry->m_type == 202)
+                    {
+                        int level = m_state.m_sailLevel;
+                        bool active;
+                        if (level == 0)
+                            active = true;
+                        else if (level == 1)
+                            active = (entry->m_subtype == 1 || entry->m_subtype == 4);
+                        else
+                            active = false;
+
+                        m_api->Send_Message(0x15, entry->m_entityId, 0, (char *)"l", 4098 - (active ? 1 : 0));
+                    }
+                }
+                return 1;
+            }
+
+            // 0x7E5: replace the ship's waypoint/path point array.
+            case 0x7E5:
+            {
+                dword byteSize = *msgCursor.words++;
+                m_waypointCount = byteSize / 12;
+                if (m_waypoints)
+                    operator delete(m_waypoints);
+                m_waypoints = 0;
+
+                dword waypointCount = m_waypointCount;
+                CVECTOR *waypoints = new CVECTOR[waypointCount];
+                m_waypoints = waypoints;
+                memcpy(m_waypoints, msgCursor.words, byteSize);
+
+                for (dword waypointIndex = 0; waypointIndex < waypointCount; ++waypointIndex)
+                    waypoints[waypointIndex].y = 0.0f;
+
+                m_waypointIndex = 0;
+                m_requestNavigator = 1;
+                m_waypointElapsed = 0.0f;
+                return 1;
+            }
+
+            // 0xBD2: request / refresh sail state from the coordinator.
+            case 0xBD2:
+            {
+                m_api->Send_Message(0xBD2, (dword)m_cannonId, m_id, (char *)0, 0);
+
+                if (m_state.m_sailState < 0.1)
+                    m_state.m_sailLevel = 0;
+                else if (m_state.m_sailState <= 0.9)
+                    m_state.m_sailLevel = 1;
+                else
+                    m_state.m_sailLevel = 2;
+
+                for (int coordinatorEntryIndex = 0; coordinatorEntryIndex < m_entryCount; ++coordinatorEntryIndex)
+                {
+                    SHIP_ENTRY *entry = &m_entries[coordinatorEntryIndex];
+                    if (entry->m_type != 202)
+                        continue;
+
+                    int level = m_state.m_sailLevel;
+                    bool active;
+                    if (level == 0)
+                        active = true;
+                    else if (level == 1)
+                        active = (entry->m_subtype == 1 || entry->m_subtype == 4);
+                    else
+                        active = false;
+
+                    m_api->Send_Message(0x15, entry->m_entityId, 0, (char *)"l", 4098 - (active ? 1 : 0));
+                    m_api->Send_Message(0x15, entry->m_entityId, 0, (char *)"l", 4103);
+                }
+
+                if (m_player)
+                {
+                    int shipId = (int)m_api->FindEntityByName(g_strEntityNameShip, 0);
+                    while (shipId >= 0)
+                    {
+                        SHIP_PLAYER_HOLDER *holder = (SHIP_PLAYER_HOLDER *)(dword)m_api->GetEntity((dword)shipId);
+                        if (!_strcmpi(m_state.m_enemyName, holder->m_player->m_profile.m_name))
+                            m_state.m_enemyId = (dword)shipId;
+                        if (!_strcmpi(m_state.m_entityName, holder->m_player->m_profile.m_name))
+                            m_state.m_entityId = (dword)shipId;
+                        shipId = (int)m_api->SelectNextEntity();
+                    }
+                }
+
+                m_state.m_timeAccum = 0.0f;
+                return 1;
+            }
+
+            default:
+                return 1;
+        }
+    }
+    catch (int exceptionCode)
+    {
+        g_log->AppendTrace((void *)exceptionCode);
+        g_log->AppendTrace((void *)"SHIP::ProcessMessage(BYTE* pData)");
+        throw 0;
+    }
+    catch (...)
+    {
+        g_log->AppendTrace((void *)"SHIP::ProcessMessage(BYTE* pData)");
+        throw;
+    }
+}

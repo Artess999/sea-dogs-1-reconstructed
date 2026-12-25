@@ -16,6 +16,7 @@
 #include "log.h"
 #include "entity.h"
 #include "message.h"
+#include "message_cursor.h"
 #include "vapi.h"
 #include "service.h"
 #include "sound_api.h"
@@ -123,9 +124,7 @@ struct SHIP_STATE
     float m_sinkAngVelX;  // +0x7C (SHIP+0x1D4)
     float m_sinkAngVelY;  // +0x80
     float m_sinkAngVelZ;  // +0x84
-    float m_navTargetX;   // +0x88
-    float m_navTargetY;   // +0x8C
-    float m_navTargetZ;   // +0x90
+    CVECTOR m_navTarget;  // +0x88 .. +0x93
     dword m_entityId;    // +0x94 (SHIP+0x1EC)
     char m_enemyName[0x20];   // +0x98 (SHIP+0x1F0)
     char m_entityName[0x20];  // +0xB8 (SHIP+0x210)
@@ -216,6 +215,15 @@ struct SHIP_MESSAGE_EXT
 {
     MESSAGE_HEAD head;           // +0x00 .. +0x0F
     SHIP_DEF_VALUE payload[16];  // +0x10 .. +0x4F
+};
+
+union SHIP_MESSAGE_CURSOR
+{
+    MESSAGE_CURSOR *cursor;
+    dword *words;
+    float *floats;
+    CVECTOR *vecs;
+    byte *bytes;
 };
 
 struct SHIP_ENTRY

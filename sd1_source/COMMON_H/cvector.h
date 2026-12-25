@@ -35,8 +35,19 @@ struct CVECTOR
 // SHIP's reference carries out-of-line CVECTOR(float,float,float) and
 // LengthSq symbols (z_vec.cpp), while the other modules inline them.
 #ifdef CVECTOR_OUT_OF_LINE
+#ifdef CVECTOR_INLINE_CTOR
+    CVECTOR(float vx, float vy, float vz)
+    {
+        x = vx;
+        y = vy;
+        z = vz;
+    }
+
+    float LengthSq() const;
+#else
     CVECTOR(float vx, float vy, float vz);
     float LengthSq() const;
+#endif
 #else
     CVECTOR(float _x, float _y, float _z)
     {
