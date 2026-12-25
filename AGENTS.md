@@ -154,6 +154,14 @@ python tools\reccmp\build_debug_vc6.py --target <T> # analysis build + .text par
 - No byte patches. Source, project and build config only.
 - Do not add `__FILE__`/`__LINE__` literals to our code: the reference has none.
   Log/string literals must match the reference bytes.
+- **Record bugs found in the original engine.** When reconstruction proves a
+  genuine bug, undefined behaviour or accidental defect in the shipped code
+  (`ref/` or a reproduced original-game symptom), append a factual entry to
+  `docs/original-engine-bugs.md` (module, function/address, source path,
+  evidence, effect, whether our source preserves or works around it). Keep this
+  separate from reconstruction mistakes; do not list a mismatch that was our
+  error unless the reference really has the defect. Matching `ref/` still wins
+  by default, so preserve the original behaviour unless the user asks for a fix.
 - **No cp1251 constraint.** Verified: no Cyrillic in reference code/`.rdata`;
   sources are ASCII/UTF-8. Do not reintroduce a cp1251 encoding guard.
 - Reports are generated, never hand-edited. `reports/reccmp/` and

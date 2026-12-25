@@ -1,0 +1,137 @@
+# Bugs and defects in the original Sea Dogs 1 engine
+
+> **Status: ACTIVE (2026-12-25).** Catalogue of bugs, undefined behaviour and
+> accidental defects found in the shipped game code (`ref/MODULES/*.dll`,
+> `ref/ENGINE.exe`) during reconstruction. These are **original-source defects**,
+> not reconstruction mistakes. Matching `ref/` wins, so the reconstructed source
+> normally preserves the observed behaviour; only an explicit user request
+> changes it.
+
+## Rules for entries
+
+- A defect must be confirmed against `ref/` (ASM/pseudocode, address, bytes) or
+  reproduced in the original installed game. Do not list a reconstruction
+  mistake here unless it turned out to be faithful original behaviour.
+- Give the module, function and reference address, our source path, the
+  observable effect, the evidence (`notes/<target>.md`, REA dump or live test)
+  and whether our build preserves, works around or fixes it.
+- If a fix is ever approved, record it here with the commit/patch link while
+  keeping the original-behaviour description intact.
+
+## Entries
+
+### 1. Transparency state leak during cannon fire and splashes (`FOUNTAIN` / `NAVIGATOR` / `ENGINE`)
+
+Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](fountain-alpha-state-bug.md).
+
+- `ENGINE::BindTexture` for 565-format textures (`header.m_format == 0`) sets
+  `D3DTSS_ALPHAARG1 = D3DTA_DIFFUSE` and disables `D3DRENDERSTATE_ALPHATESTENABLE`.
+  `FOUNTAIN::Realize` draws splash textures with that state but does not restore
+  `ALPHAARG1`; later sail/shroud/compass vertices have diffuse alpha 0, so their
+  transparent areas are filled black until another draw restores the alpha
+  source. With the HUD hidden (Ctrl), no later alpha draw flushes the state, so
+  the corruption persists across the frame.
+- Confirmed on the original installed game (`C:\Program Files (x86)\1C\Sea Dogs\backup`)
+  with the sea save and cannon fire.
+- Reconstruction status: reference behaviour preserved; the fix in the linked
+  document is deliberately uncommitted and the current sources are reverted to
+  the original behaviour.
+
+### 2. `LCORE::CheckQuests` compares a buffer with itself (`CORE`, `0x100092d0`)
+
+- Source: `sd1_source/CORE/g_lcore.cpp`, `LCORE::CheckQuests`, case type 4 /
+  sub 18, tag 7:
+  `if (!strcmp(dataBuffer, dataBuffer))`.
+- The comparison is always true. The loop then `break`s after its first
+  iteration, so only `g_worldTable.islands[0].nation` is compared with `found`;
+  the parsed name in `dataBuffer` is ignored and later islands are never
+  examined. The original likely intended to compare the island name (or
+  another field) with `dataBuffer`.
+- Evidence: `notes/core.md` (`reference self-compare bug restored`), reference
+  ASM/pseudocode at `0x100092d0`; commit `9ea52ecb` restored the behaviour.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 3. Self-copy `strcpy(m_name, m_name)` (`QUEST_EDITOR`, `ACTION_EDITOR`)
+
+- `QUEST_EDITOR::ProcessMessage` (`0x10001950`), source
+  `sd1_source/QUEST_EDITOR/QUEST_EDITOR.cpp:349`; and
+  `ACTION_EDITOR::ProcessMessage` (`0x10001390`), source
+  `sd1_source/ACTION_EDITOR/ACTION_EDITOR.cpp:279`.
+- After creating the `.act` file and before `BuildMenu()`, the original calls
+  `strcpy(m_name, m_name)` with both arguments resolving to `this+140`. It is a
+  self-copy (no-op, and formally overlapping `strcpy` arguments); likely a
+  typo for another buffer/name.
+- Evidence: `notes/quest_editor.md` (verified in
+  `ref/rea/ida/QUEST_EDITOR/asm/10001950.asm` at `0x10001a3d..0x10001a9d`,
+  both arguments `this+140`); the identical case `0x393` sequence is present in
+  the matched `ACTION_EDITOR::ProcessMessage` source.
+- Reconstruction status: preserved as in the reference.
+
+### 4. Uninitialized `imageHandle` passed to `BlitImage` (`INTRODUCTION`, `0x10001ee0`)
+
+- Source: `sd1_source/INTRODUCTION/a_intro.cpp:335-340`,
+  `INTRODUCTION::LoadRecord`.
+- `int imageHandle;` is only assigned when `idf.FindField(rec, "image")` returns
+  a non-null string. The code then calls
+  `BlitImage(m_surfaceA, imageHandle, ...)` and `m_surfaceB` unconditionally, so
+  a record without an `image` field reads an uninitialized stack value. This is
+  undefined behaviour (arbitrary image/surface handle; wrong blit or crash).
+- Evidence: `notes/introduction.md` (`The local int image; is loaded
+  uninitialized on the no-image path in the reference ... original UB/bug`).
+- Reconstruction status: preserved to keep the reference instruction body.
+
+### 5. `RAIN::Init`: wrong null check and uninitialized drop template (`Rain`, `0x100011f0`)
+
+- Source: `sd1_source/Rain/b_rain.cpp:46-48,69-71`.
+- After `m_sound = GetService(layer, 3)`, the reference checks
+  `if (!m_service)` a second time instead of `if (!m_sound)`. A missing sound
+  service therefore passes the check, and the subsequent
+  `m_sound->PlaySoundByName("rain", ...)` dereferences null.
+- `RAIN_DROP originDrop;` is an uninitialized stack struct copied into all 100
+  initial drops (`m_drops[i] = originDrop;`), leaving the drop fields
+  uninitialized (C4700; undefined values for the initial rain drops).
+- Evidence: `notes/rain.md` (both notes; the reference copies the three
+  uninitialised stack dwords and repeats `m_service` check verbatim).
+- Reconstruction status: preserved verbatim (the C4700 warning is intentional
+  reference behaviour, not a dummy variable).
+
+### 6. Leftover `int3` debug trap in `BuildStrip` (`WaterTrail`, `0x10002130`)
+
+- Source: `sd1_source/WaterTrail/c_points.cpp` (`BuildStrip`).
+- The reference contains a literal `int3` byte at `0x10002500` inside the
+  degenerate zero-length-first-edge branch (also the reason for its trailing
+  `0x10002501..0x10002530` padding-class span). If that branch is reached the
+  shipped code raises a breakpoint exception instead of taking the zero-length
+  fallback; it looks like a leftover debug/assert trap.
+- Evidence: `notes/watertrail.md` (`BuildStrip` caveat and structural audit).
+- Reconstruction status: intentionally **not** reproduced: the no-inline-assembly
+  rule forbids emitting `int3`, so our clean C++ takes the normal zero-length
+  fallback on that degenerate path (the only deliberate divergence in the
+  function).
+
+### 7. `STATUS_PATH::GetPairScaled` ignores `sy` and scales both axes by `sx` (`STATUS`, `0x10010fb0`)
+
+- Source: `sd1_source/STATUS/u_path.cpp:527-560`,
+  `STATUS_PATH::GetPairScaled(const char *app, const char *key, int *out, float sx, float sy)`.
+- The function accepts separate `sx` and `sy` scale factors (canonical symbol
+  `?GetPairScaled@STATUS_PATH@@QAEXPBD0PAHMM@Z`, `retn 14h`; callers pass
+  `g_scaleXBase, g_scaleYBase`), but after `sscanf(tmp, "%d,%d", out, out + 1)`
+  it computes both coordinates with `sx`:
+  `out[0] = (int)((double)out[0] * sx); out[1] = (int)((double)out[1] * sx);`.
+  `sy` is never read; Y positions of skill-start/edit-box/button positions are
+  wrong whenever the X and Y scale bases differ.
+- Evidence: `notes/status.md` (`GetPairScaled` closure and `CSStuff::Init` REA
+  recheck: "preserves the reference behavior of scaling both axes by `sx`"),
+  source comment in `u_path.cpp`, commit `2796104b` (`docs(STATUS): note
+  reference sy bug in GetPairScaled`).
+- Reconstruction status: preserved verbatim (both axes scaled by `sx`) to match
+  `ref/`.
+
+### 8. Minor string typo (`DRUNKARD`)
+
+- Source: `sd1_source/DRUNKARD/c_load.cpp:18`,
+  `g_loadError[] = "error load druncard prior"` (reference `0x1000a208`).
+- "druncard" is a typo for "drunkard"; harmless to logic, but part of the
+  shipped strings and preserved byte-for-byte.
+- Evidence: `notes/drunkard.md`.
+- Reconstruction status: preserved verbatim.
