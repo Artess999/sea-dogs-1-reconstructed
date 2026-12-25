@@ -7,9 +7,9 @@ reccmp closure not reached).
 
 | item | result |
 |---|---|
-| module bodies | 84 (`ref_inventory --check-catalogue`: 84 module bodies, 93 markers incl. 9 LIBRARY rows; no missing module body) |
-| reccmp (`--nolib`) | **Accuracy 91.80%**, **Progress 91.80%**, **Implemented 100.00% (84 / 84)** |
-| exact rows | 68 / 84 at 100.00% |
+| module bodies | 84 (`ref_inventory --check-catalogue`: 84 module bodies, 94 markers incl. 10 LIBRARY rows; no missing module body) |
+| reccmp (`--nolib`) | **Accuracy 92.36%**, **Progress 92.36%**, **Implemented 100.00% (84 / 84)** |
+| exact rows | 69 / 84 at 100.00% |
 | `datacmp --all --verbose` | **137 variables, 0 issues** |
 | `verexp` | empty |
 | vtables | **3 / 3, 100%** (`SQC_IDF`, `Entity`, `SQUAD_CONTROL`) |
@@ -17,7 +17,7 @@ reccmp closure not reached).
 | toolchain | VS6 SP3 `C2` 12.00.8447 (`0x0b/8447` module objects 11/11); CRT RTM `0x0a/8168`; `/ML`; fingerprint **LIB-DIFF** (benign CRT closure, ref-only product 12 build 7291) |
 | target flags | `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Gy","/Ow"]` in `tools/recon/targets.json` |
 
-The current report records `Accuracy 91.80%`, `Progress 91.80%`, with
+The current report records `Accuracy 92.36%`, `Progress 92.36%`, with
 **84 / 84 implemented** and **3 / 3 vtables at 100%**.
 
 ## Sea-save interface input fix (2026-12-22)
@@ -75,8 +75,9 @@ at its original name) so the object sorts between `e_action.obj` and
 ## Source layout
 
 18 TUs under `sd1_source/SQUAD_CONTROL/` plus `SQUAD_CONTROL.h` and
-`reccmp/annotations/SQUAD_CONTROL.cpp` (84 FUNCTION, 9 LIBRARY [including
-`??1SQC_PATH@@QAE@XZ` at `0x100033d0`, `_sprintf` at `0x10006f00`, `_strncat`
+`reccmp/annotations/SQUAD_CONTROL.cpp` (84 FUNCTION, 10 LIBRARY [including
+`??1SQC_PATH@@QAE@XZ` at `0x100033d0`, `_sprintf` at `0x10006f00`, `__ftol`
+at `0x10006fa4`, `_strncat`
 at `0x10007440`, `??3@YAXPAX@Z` at `0x10007563`, `_free` at `0x1000756e`,
 `_malloc` at `0x1000759d`, `??2@YAPAXI@Z` at `0x10007611`,
 `__DllMainCRTStartup@12` at `0x100076d7` and `__strcmpi` at `0x1000d2e0`],
@@ -92,6 +93,19 @@ selection/cycle helpers so `CycleCommandNext`/`UpdateCommandState` call
 `CountInactive` externally as in the reference.
 
 ## Latest improvements
+
+- `SQC_SHIP_INFO::Draw` **56.28 -> 100.00**: restored the reference frame
+  layout by declaring `RECT texRect; memset(&texRect, 0, sizeof(texRect));`
+  with `right`/`bottom` assigned to 256 (the zeroed frame RECT is shared with
+  the later `RECT_F box` slots), keeping the weapon in a signed `char`, and
+  assigning all four `srcRect` fields in the switch cases (no default case) so
+  the reference's default stack-slot path is preserved. Removed the separate
+  `x`/`y` locals and reused the dead `RECT_F box` fields for the text origin;
+  reordered the box assignments to `left, right, top, bottom` and the ammo
+  coordinates to `top` then `left`. Annotated the reference `__ftol` library
+  body at `0x10006fa4` so both sides resolve the eight `__ftol` calls; the
+  method is now instruction-identical at 348/348 instructions. Accuracy/Progress
+  **91.80 -> 92.36**, 69 / 84 exact rows.
 
 - `SQC_COMMAND::Setup` **56.36 -> 100.00**: switched to the reference's
   `m_api`/`m_service` member accesses and built the three local RECTs in
@@ -254,14 +268,14 @@ selection/cycle helpers so `CycleCommandNext`/`UpdateCommandState` call
 ## Remaining residues (functional identity reached)
 
 Every reference module body has an implementation, including both catch
-handlers on all 13 EH functions. All 84 module rows are matched; the 16
+handlers on all 13 EH functions. All 84 module rows are matched; the 15
 non-exact rows are compiler register-allocation / scheduling / FPU / local
 stack-slot / RECT-call-shape tie-breaks, not missing statements or handlers.
 The lowest rows are `ProcessMessage(dword,dword,dword)` 33.69%,
 `Realize` 37.65%, `SQC_SHIP_DATA::Init` 38.22%, `SQC_SHIP_INFO::Init`
 42.29%, `ICON_HP::Update` 45.29%, `Execute` 45.32%, `SQC_SkipToChar`
 47.42%, `ProcessMessage(byte)` 48.18%, `SQC_ACTION_ICON::Setup` 49.26%,
-`CycleCommandNext` 49.44%, `ADD_sco` 55.74%, `SQC_SHIP_INFO::Draw` 56.28%,
+`CycleCommandNext` 49.44%, `ADD_sco` 55.74%,
 `SQC_FindChar` 97.62%, `SQC_SHIP_DATA::Draw` 84.51%, `SQC_COMMAND::Draw`
 89.23%, `SQC_ACTION_ICON::Draw` 90.72%.
 

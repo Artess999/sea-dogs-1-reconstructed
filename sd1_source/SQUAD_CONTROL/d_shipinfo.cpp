@@ -36,47 +36,40 @@ void SQC_SHIP_INFO::SetSystem(SQC_SYSTEM *system)
 
 void SQC_SHIP_INFO::Draw(RECT *rc)
 {
-    unsigned char weapon = (unsigned char)m_system->m_cannonType;
-    int srcLeft = 0;
-    int srcRight = 0;
-    int srcTop = 0;
-    int srcBottom = 0;
+    RECT texRect;
+    memset(&texRect, 0, sizeof(texRect));
+    texRect.right = 256;
+    texRect.bottom = 256;
+    RECT srcRect;
+    char weapon = m_system->m_cannonType;
     switch (weapon)
     {
         case 'C':
-            srcLeft = 0;
-            srcRight = 256;
-            srcTop = 0;
-            srcBottom = 50;
+            srcRect.left = 0;
+            srcRect.right = 256;
+            srcRect.top = 0;
+            srcRect.bottom = 50;
             break;
         case 'G':
-            srcLeft = 0;
-            srcRight = 256;
-            srcTop = 50;
-            srcBottom = 100;
+            srcRect.left = 0;
+            srcRect.right = 256;
+            srcRect.top = 50;
+            srcRect.bottom = 100;
             break;
         case 'K':
-            srcLeft = 0;
-            srcRight = 256;
-            srcTop = 100;
-            srcBottom = 150;
+            srcRect.left = 0;
+            srcRect.right = 256;
+            srcRect.top = 100;
+            srcRect.bottom = 150;
             break;
         case 'B':
-            srcLeft = 0;
-            srcRight = 256;
-            srcTop = 150;
-            srcBottom = 200;
-            break;
-        default:
-            srcLeft = 0;
-            srcRight = 0;
-            srcTop = 0;
-            srcBottom = 0;
+            srcRect.left = 0;
+            srcRect.right = 256;
+            srcRect.top = 150;
+            srcRect.bottom = 200;
             break;
     }
 
-    RECT srcRect = {srcLeft, srcTop, srcRight, srcBottom};
-    RECT texRect = {0, 0, 256, 256};
     m_quad.SetupEx(m_texture, *rc, m_service, texRect, srcRect);
     m_quad.SetRect(rc);
     m_api->SetCurrentFontPage((dword)m_font);
@@ -84,56 +77,56 @@ void SQC_SHIP_INFO::Draw(RECT *rc)
     RECT_F box;
     box.left = (float)rc->left;
     box.right = (float)rc->right;
-    box.bottom = (float)rc->bottom;
     box.top = (float)rc->top;
+    box.bottom = (float)rc->bottom;
     m_api->SetFontClipRect(box, 0);
 
-    float x = (float)rc->left + 15.0f;
-    float y = (float)rc->top + 6.0f;
+    box.left += 15.0f;
+    box.top += 6.0f;
     wsprintfA(g_textBuffer, m_format, (int)(m_system->m_curRig * 100.0f), m_system->m_crewCur, m_system->m_hullCur);
     m_api->SetFontCacheClipRect(0);
     m_api->SetFontColor(255, 255, 255);
-    m_api->DrawCurrentPageText(TruncToDword(x), TruncToDword(y), g_textBuffer);
+    m_api->DrawCurrentPageText(TruncToDword(box.left), TruncToDword(box.top), g_textBuffer);
 
     dword count = m_system->GetGoodCountByName(g_strCannonballs);
     wsprintfA(g_textBuffer, g_strFormatInt, count);
-    x = (float)(rc->left + 30);
-    y = (float)(rc->top + 28);
+    box.top = (float)(rc->top + 28);
+    box.left = (float)(rc->left + 30);
     if (weapon == 'C')
         m_api->SetFontColor(0, 0, 0);
     else
         m_api->SetFontColor(255, 255, 255);
-    m_api->DrawCurrentPageText(TruncToDword(x), TruncToDword(y), g_textBuffer);
+    m_api->DrawCurrentPageText(TruncToDword(box.left), TruncToDword(box.top), g_textBuffer);
 
     count = m_system->GetGoodCountByName(g_strGrapes);
     wsprintfA(g_textBuffer, g_strFormatInt_2, count);
-    x = (float)(rc->left + 92);
-    y = (float)(rc->top + 28);
+    box.top = (float)(rc->top + 28);
+    box.left = (float)(rc->left + 92);
     if (weapon == 'G')
         m_api->SetFontColor(0, 0, 0);
     else
         m_api->SetFontColor(255, 255, 255);
-    m_api->DrawCurrentPageText(TruncToDword(x), TruncToDword(y), g_textBuffer);
+    m_api->DrawCurrentPageText(TruncToDword(box.left), TruncToDword(box.top), g_textBuffer);
 
     count = m_system->GetGoodCountByName(g_strKnippels);
     wsprintfA(g_textBuffer, g_strFormatInt_3, count);
-    x = (float)(rc->left + 154);
-    y = (float)(rc->top + 28);
+    box.top = (float)(rc->top + 28);
+    box.left = (float)(rc->left + 154);
     if (weapon == 'K')
         m_api->SetFontColor(0, 0, 0);
     else
         m_api->SetFontColor(255, 255, 255);
-    m_api->DrawCurrentPageText(TruncToDword(x), TruncToDword(y), g_textBuffer);
+    m_api->DrawCurrentPageText(TruncToDword(box.left), TruncToDword(box.top), g_textBuffer);
 
     count = m_system->GetGoodCountByName(g_strBombs);
     wsprintfA(g_textBuffer, g_strFormatInt_4, count);
-    x = (float)(rc->left + 216);
-    y = (float)(rc->top + 28);
+    box.top = (float)(rc->top + 28);
+    box.left = (float)(rc->left + 216);
     if (weapon == 'B')
         m_api->SetFontColor(0, 0, 0);
     else
         m_api->SetFontColor(255, 255, 255);
-    m_api->DrawCurrentPageText(TruncToDword(x), TruncToDword(y), g_textBuffer);
+    m_api->DrawCurrentPageText(TruncToDword(box.left), TruncToDword(box.top), g_textBuffer);
 }
 
 void SQC_SHIP_INFO::SetFormat(const char *text)

@@ -460,6 +460,8 @@ class Entity {};
 class SQUAD_CONTROL {};
 
 // Library / CRT bodies.
+// LIBRARY: SQUAD_CONTROL 0x10006fa4 SYMBOL
+// __ftol
 // LIBRARY: SQUAD_CONTROL 0x10006f00 SYMBOL
 // _sprintf
 // LIBRARY: SQUAD_CONTROL 0x10007440 SYMBOL
