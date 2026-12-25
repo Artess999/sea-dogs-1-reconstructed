@@ -526,36 +526,27 @@ long CMainMap::ProcessPattern(long idx, long _nation, long _pattern)
     try
     {
         m_patternNations[idx] = (int)_nation;
-        int *row = &m_enemyPatterns[idx][0];
-        for (int i = 0; i < 24; ++i)
-            row[i] = -1;
+        memset(m_enemyPatterns[idx], -1, sizeof(m_enemyPatterns[idx]));
         if (idx == 0)
-        {
-            for (int i = 0; i < 24; ++i)
-                m_enemyPatterns[1][i] = -1;
-        }
-        MAP_PATTERN_INFO *info = &m_patternInfo[_pattern];
-        int shipIdx = 0;
-        for (; shipIdx < info->merchantCount; ++shipIdx)
-            row[shipIdx] = (int)GetShipType(1, info->merchantMinClass, info->merchantMaxClass);
-        int enemyIndex = 0;
-        for (; enemyIndex < info->enemyCount; ++enemyIndex)
-            row[12 + enemyIndex] = (int)GetShipType(0, info->enemyMinClass, info->enemyMaxClass);
-        return info->enemyCount + info->merchantCount;
+            memset(m_enemyPatterns[1], -1, sizeof(m_enemyPatterns[1]));
+        int i;
+        for (i = 0; i < m_patternInfo[_pattern].merchantCount; ++i)
+            m_enemyPatterns[idx][i] =
+                (int)GetShipType(1, m_patternInfo[_pattern].merchantMinClass, m_patternInfo[_pattern].merchantMaxClass);
+        for (i = 0; i < m_patternInfo[_pattern].enemyCount; ++i)
+            m_enemyPatterns[idx][12 + i] =
+                (int)GetShipType(0, m_patternInfo[_pattern].enemyMinClass, m_patternInfo[_pattern].enemyMaxClass);
+        return m_patternInfo[_pattern].enemyCount + m_patternInfo[_pattern].merchantCount;
     }
     catch (int e)
     {
-        if (g_log)
-        {
-            g_log->AppendTrace((void *)e);
-            g_log->AppendTrace(g_logProcessPattern);
-        }
+        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace(g_logProcessPattern);
         throw 0;
     }
     catch (...)
     {
-        if (g_log)
-            g_log->AppendTrace(g_logProcessPattern);
+        g_log->AppendTrace(g_logProcessPattern);
         throw;
     }
 }

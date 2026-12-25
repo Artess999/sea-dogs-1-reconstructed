@@ -1,5 +1,44 @@
 # MAP.dll - reconstruction notes (first pass)
 
+## CMainMap::ProcessPattern functional identity and exact match (2026-12-26)
+
+REA IDA at `0x100050d0` (`0x100050d0..0x1000522f`, main body plus both EH
+catch handlers) confirms the complete body: store `_nation` into
+`m_patternNations[idx]`; fill `m_enemyPatterns[idx]` with `-1`; when `idx == 0`
+fill `m_enemyPatterns[1]` with `-1`; loop `i` over
+`m_patternInfo[_pattern].merchantCount` storing
+`GetShipType(1, merchantMinClass, merchantMaxClass)` into
+`m_enemyPatterns[idx][i]`; loop `i` over `m_patternInfo[_pattern].enemyCount`
+storing `GetShipType(0, enemyMinClass, enemyMaxClass)` into
+`m_enemyPatterns[idx][12 + i]`; return `enemyCount + merchantCount`. Both catch
+handlers log `g_logProcessPattern` unconditionally (the `int` catch also logs
+the exception value) and rethrow.
+
+The 32.34% row cached `row`/`info` pointers, used separate loop counters and
+wrote the `-1` fills as `for` loops (which VC6 emits as the explicit
+load/compare/store loop inside an EH function), giving a `0x28` frame, extra
+spills and guarded catches. The reference fill is the `/Oi` intrinsic expansion
+of `memset(..., -1, ...)`: a VC6 probe with the MAP flags confirms an explicit
+`memset(m_enemyPatterns[idx], -1, sizeof(m_enemyPatterns[idx]))` inside the
+`try` emits the reference `mov ecx, 0x18; or eax, -1; lea/shl/lea; rep stosd`
+sequence (the same explicit fill loop does not become `rep stosd` under EH).
+Removing the cached pointers, using one shared `int i`, indexing
+`m_patternInfo[_pattern]` directly in the bounds and arguments, and dropping
+the `if (g_log)` guards reproduces the reference prologue (`esi=this`,
+`ebx=idx`, `edi=_pattern`, `0x14` frame), both loops, return and both catches.
+The row is now 100.00% with an empty diff and left the queue.
+
+Naming recheck: the canonical decorated symbol
+`?ProcessPattern@CMainMap@@QAEJJJJ@Z` confirms
+`long __thiscall CMainMap::ProcessPattern(long idx, long _nation, long _pattern)`,
+and the reference trace string `g_logProcessPattern` reads
+`"long CMainMap::ProcessPattern(long idx, long _nation, long _pattern)"`,
+confirming the parameter names; no reference string names the local `i`, so
+the semantic names are kept. Measured after a full MAP rebuild: `.text
+0x1928a bytes on both sides`; reccmp `--nolib` Accuracy **96.95%**, Progress
+**95.97%**, Implemented **98.99% (197 / 199)**; `datacmp` 749 variables, 0
+issues; `verexp` empty; analysis parity clean.
+
 ## MapBlitBackground functional identity and source-shape match (2026-12-25)
 
 REA IDA at `0x10010950` (`0x10010950..0x100109de`, 142 bytes) confirms the
