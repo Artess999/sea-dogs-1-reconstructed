@@ -16,12 +16,12 @@ added.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.27%**, Progress **98.27%**, Implemented **100.00% (37 / 37)** |
+| `reccmp --nolib` | Accuracy **99.43%**, Progress **99.43%**, Implemented **100.00% (37 / 37)** |
 | exact rows | **33 / 37** function rows at raw 1.0 + **4 / 4** vtables at 100.00% (37 / 41 JSON rows; `Load` raw `0.98305` displays as `100.00%*`); 4 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **1 variable, 0 issues**: `g_service` (ref `0x100097b4`, BSS pointer, MATCH null) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **4 tables, 100%**: `ALPHABLENDER_BASE` `0x10008098`, `Entity` `0x100080c4`, `AlphaBlender` `0x100080e8`, `ALPHABLENDER_ITEM` `0x10008114` |
-| `.text` | ref **`0x6012`**, accepted/analysis **`0x6022`** (+`0x10`; accepted/analysis parity `.text 0x6022 bytes on both sides`) |
+| `.text` | ref **`0x6012`**, accepted/analysis **`0x6012`** (parity `.text 0x6012 bytes on both sides`) |
 | `.rdata` | ref **`0x8c5`**, accepted **`0x8c5`**, analysis **`0x8e5`** (+`0x20` debug-directory shift) |
 | `.data` | ref **`0xd38`**, accepted/analysis **`0xd18`** (-`0x20`; `g_service` matches by name at `0x100097b4`) |
 | `.reloc` | ref **`0x5ce`**, accepted/analysis **`0x5c8`** (-`0x6`) |
@@ -102,7 +102,7 @@ plain `FUNCTION` marker plus its plain symbol name.
 | 0x10002400 | `SetTransform`: store plane, clear count/cache | 100 |
 | 0x10002420 | `AddRecord`: capacity growth, transform origin by matrix A or cached A*B, FPU matrix product | 85.98 |
 | 0x100028f0 | `BuildRenderList`: temp growth, sort, index/vertex growth and copy, info fields | 100 |
-| 0x10002a70 | `SortEntries` local static merge sort | 52.31 |
+| 0x10002a70 | `SortEntries` local static merge sort | 95.28 |
 
 ## Source and data layout
 
@@ -184,11 +184,19 @@ Key layouts:
    cached-path differences are compiler-canonical term order/orientation
    (`fld`/`fmul` operand swaps), with some column-0 products and most transform
    terms matching exactly. All statements, calls and handlers are present.
-4. **`SortEntries` 52.31.** Recursive split, left/right merge compare, all
-   remaining-entry copy loops and final temp-to-entries copy are present;
-   the compiler assigns `start`/`left` to opposite callee-saved registers
-   (`ebx/esi` vs `esi/ebx`), reuses argument spill slots differently and
-   rotates the loop after the left copy.
+4. **`SortEntries` 95.28 (was 52.31).** All 127 reference instructions match
+   except six stack-slot operands: the compiler assigns `leftPos` to the
+   incoming `start` slot `[esp+0x18]` and `pStart` to the incoming `manager`
+   slot `[esp+0x14]`, while the reference stores `leftPos` at `[esp+0x14]`
+   and `pStart` at `[esp+0x18]` (setup stores, two left-take accesses and the
+   final-copy load). Using the parameters directly as the remaining-count
+   variables (no `leftRemain`/`rightRemain` locals), initializing `pRight`
+   before `pLeft`, initializing `pStart` from `&manager->m_entries[leftPos]`,
+   and the `if`/`else` merge loop with `unsigned int outCount` / `outCount > 0`
+   reproduce the reference prologue, register assignment, compare, loop
+   branches, copy blocks and final `jbe`/`dec`; the remaining residue is the
+   frame-slot tie between `leftPos` and `pStart`. All statements, calls and
+   handlers are present.
 
 `SetMatrix` became exact (68.97 -> 100.00): the forward pointer loop was
 replaced by the indexed loop `for (dword i = 0; i < m_count; ++i)

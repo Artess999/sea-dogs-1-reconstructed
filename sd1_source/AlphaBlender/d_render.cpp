@@ -131,59 +131,61 @@ static void SortEntries(ALPHABLENDER_RENDER_MANAGER *manager, int start, unsigne
         SortEntries(manager, start + left, (right + 1) >> 1, right >> 1);
 
     int leftPos = start;
-    int outCount = 0;
-    ALPHABLENDER_DRAW_ITEM *pLeft = &manager->m_entries[leftPos];
     int rightPos = start + (int)left;
+    unsigned int outCount = 0;
     ALPHABLENDER_DRAW_ITEM *pRight = &manager->m_entries[rightPos];
-    ALPHABLENDER_DRAW_ITEM *pStart = pLeft;
-    unsigned int leftRemain = left;
-    unsigned int rightRemain = right;
+    ALPHABLENDER_DRAW_ITEM *pLeft = &manager->m_entries[leftPos];
+    ALPHABLENDER_DRAW_ITEM *pStart = &manager->m_entries[leftPos];
 
     for (;;)
     {
-        while (pLeft->m_key > pRight->m_key)
+        if (pLeft->m_key > pRight->m_key)
         {
-            if (!leftRemain)
+            if (!left)
             {
-                if (rightRemain)
+                if (right)
                 {
                     ALPHABLENDER_DRAW_ITEM *dst = &manager->m_temp[outCount];
                     ALPHABLENDER_DRAW_ITEM *src = &manager->m_entries[rightPos];
-                    outCount += (int)rightRemain;
+                    outCount += (int)right;
                     do
                     {
                         *dst++ = *src++;
-                    } while (--rightRemain);
+                    } while (--right);
                 }
                 break;
             }
             manager->m_temp[outCount] = *pLeft;
-            pLeft++;
             outCount++;
-            leftRemain--;
             leftPos++;
+            pLeft++;
+            left--;
         }
-        if (!rightRemain)
-            break;
-        manager->m_temp[outCount] = *pRight;
-        pRight++;
-        outCount++;
-        rightPos++;
-        rightRemain--;
-    }
-
-    if (leftRemain)
-    {
-        ALPHABLENDER_DRAW_ITEM *dst = &manager->m_temp[outCount];
-        ALPHABLENDER_DRAW_ITEM *src = &manager->m_entries[leftPos];
-        outCount += (int)leftRemain;
-        do
+        else
         {
-            *dst++ = *src++;
-        } while (--leftRemain);
+            if (!right)
+            {
+                if (left)
+                {
+                    ALPHABLENDER_DRAW_ITEM *dst = &manager->m_temp[outCount];
+                    ALPHABLENDER_DRAW_ITEM *src = &manager->m_entries[leftPos];
+                    outCount += (int)left;
+                    do
+                    {
+                        *dst++ = *src++;
+                    } while (--left);
+                }
+                break;
+            }
+            manager->m_temp[outCount] = *pRight;
+            outCount++;
+            rightPos++;
+            pRight++;
+            right--;
+        }
     }
 
-    if (outCount)
+    if (outCount > 0)
     {
         ALPHABLENDER_DRAW_ITEM *dst = pStart;
         ALPHABLENDER_DRAW_ITEM *src = manager->m_temp;
