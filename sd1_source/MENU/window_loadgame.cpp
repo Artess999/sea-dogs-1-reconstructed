@@ -626,15 +626,9 @@ void __fastcall LoadGameDeleteConfirm(int data, int button)
                 case 4:
                     g_loadGameWindow->DeleteSelectedFile();
                     g_loadGameWindow->m_refresh = 1;
-                    g_loadGameWindow->m_redraw = 1;
-                    break;
-                default:
-                    g_loadGameWindow->m_redraw = 1;
                     break;
             }
             break;
-        default:
-            g_loadGameWindow->m_redraw = 1;
-            break;
     }
+    g_loadGameWindow->m_redraw = 1;
 }
