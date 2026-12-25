@@ -299,19 +299,16 @@ void CSOUND::ReleaseSound(unsigned int id)
     if (!m_dsound)
         return;
 
-    unsigned int soundIdx = id & 0xFFFF;
+    int soundIdx = id & 0xFFFF;
     int sub = (int)id >> 16;
-    if (soundIdx < 0x300 && sub >= 0 && sub < 16)
+    if (soundIdx >= 0 && soundIdx < 0x300 && sub >= 0 && sub < 16)
     {
-        IDirectSoundBuffer *buf = m_sounds[soundIdx].m_buffers[sub];
-        if (buf)
+        if (m_sounds[soundIdx].m_buffers[sub])
         {
-            buf->Stop();
-            ULONG refs;
+            m_sounds[soundIdx].m_buffers[sub]->Stop();
             do
             {
-                refs = buf->Release();
-            } while (refs != 0);
+            } while (m_sounds[soundIdx].m_buffers[sub]->Release() != 0);
             m_sounds[soundIdx].m_buffers[sub] = NULL;
             if (sub == 0)
                 m_sounds[soundIdx].m_flags = 0;
@@ -323,15 +320,12 @@ void CSOUND::ReleaseSound(unsigned int id)
         {
             for (int subIdx = 0; subIdx < 16; ++subIdx)
             {
-                IDirectSoundBuffer *buf = m_sounds[i].m_buffers[subIdx];
-                if (buf)
+                if (m_sounds[i].m_buffers[subIdx])
                 {
-                    buf->Stop();
-                    ULONG refs;
+                    m_sounds[i].m_buffers[subIdx]->Stop();
                     do
                     {
-                        refs = buf->Release();
-                    } while (refs != 0);
+                    } while (m_sounds[i].m_buffers[subIdx]->Release() != 0);
                     m_sounds[i].m_buffers[subIdx] = NULL;
                     if (subIdx == 0)
                         m_sounds[i].m_flags = 0;
