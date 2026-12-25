@@ -1,5 +1,44 @@
 # MAP.dll - reconstruction notes (first pass)
 
+## `MAP_2D::ProcessEvent` functional identity and exact match (2026-12-26)
+
+REA IDA at `0x1000F430` (`0x1000f430..0x1000f86b`, 1086 bytes) confirms the
+complete body: widget-count and modal guards, viewport translation of the point,
+`m_closeFlag` callback and widget-update loop, unsigned event switch dispatch,
+`WM_LBUTTONDOWN`/`WM_LBUTTONUP`/`WM_RBUTTONDOWN`/`WM_MOUSEMOVE` handlers
+(including the active-widget and type-2 text-panel rules), `WM_TIMER` repeat
+guard, `WM_CHAR`, `0x0F` broadcast, `WM_KEYDOWN` Tab scan across widgets,
+default active-widget dispatch, and the shared draw-position/return-1 tail.
+
+Source-shape fixes that closed the row:
+
+- The if/else chain is replaced by `switch ((unsigned int)event)` with the
+  reference body order (`WM_KEYDOWN`, `0x0F`/`WM_PAINT`, `WM_CHAR`, `WM_TIMER`,
+  `WM_MOUSEMOVE`, `default`, `WM_RBUTTONDOWN`, `WM_LBUTTONUP`,
+  `WM_LBUTTONDOWN`), reproducing the reference unsigned `ja` dispatch tree.
+- `localPt` copies `pt` first and then subtracts the viewport, restoring the
+  reference `mov ecx,[eax]; mov edx,[eax+4]; mov ebp,[esi+824h]` load order.
+- `WM_LBUTTONUP` tests the inactive (`m_active < 0`) loop first; the
+  `WM_MOUSEMOVE` handler tests the inactive/type-2 loop first with the shared
+  `m_moveX`/`m_moveY` update source shape.
+- The `WM_KEYDOWN` Tab loop uses `int count = m_widgetCount; int step = 0;`
+  with `if (count >= 0) for (; step <= count && count >= 0; ++step)`, which
+  keeps VC6 `/Og` from strength-reducing the rotated widget index and matches
+  `lea ebx,[eax+edx+1]` / `inc edx; cmp edx,ecx; jle`.
+- The draw position at `+0x0C..+0x13` is modeled as `POINT m_drawPos` and
+  assigned `m_drawPos = localPt;`, reproducing the reference struct-copy
+  epilogue schedule (`pop ebp; mov [esi+0Ch],ecx; pop ebx; mov [esi+10h],edx`).
+
+The row is now **100.00%** with an empty diff and left the method queue. Naming
+recheck: the decorated symbol `?ProcessEvent@MAP_2D@@QAEHPAUtagPOINT@@HHH@Z`
+confirms `int __thiscall MAP_2D::ProcessEvent(POINT *, int, int, int)`; no
+reference MAP DLL string mentions `ProcessEvent`, `pt`, `event`, `wParam`,
+`lParam` or `m_drawPos`, so the canonical method name and semantic names are
+retained. Measured after a full MAP rebuild: `.text 0x1925a bytes on both
+sides`; reccmp `--nolib` Accuracy **97.30%**, Progress **96.32%**, Implemented
+**98.99% (197 / 199)**; `datacmp` 749 variables, 0 issues; `verexp` empty;
+annotations lint clean.
+
 ## CMainMap::ProcessPattern functional identity and exact match (2026-12-26)
 
 REA IDA at `0x100050d0` (`0x100050d0..0x1000522f`, main body plus both EH

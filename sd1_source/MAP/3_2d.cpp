@@ -228,24 +228,120 @@ int MAP_2D::ProcessEvent(POINT *pt, int event, int wParam, int lParam)
         return 1;
 
     POINT localPt;
-    localPt.x = pt->x - m_viewportX;
-    localPt.y = pt->y - m_viewportY;
+    localPt.x = pt->x;
+    localPt.y = pt->y;
+    localPt.x -= m_viewportX;
+    localPt.y -= m_viewportY;
 
     if (m_closeFlag)
     {
         if (m_callback)
             m_callback(this, 0);
-        for (int i = 0; i < m_widgetCount; ++i)
+        int count = m_widgetCount;
+        for (int i = 0; i < count; ++i)
         {
             m_widgets[i]->m_result = 0;
             m_widgets[i]->Update();
+            count = m_widgetCount;
         }
         m_closeFlag = 0;
     }
 
-    if (event > WM_MOUSEMOVE)
+    switch ((unsigned int)event)
     {
-        if (event == WM_LBUTTONDOWN)
+        case WM_KEYDOWN:
+        {
+            if (m_active >= 0)
+                m_widgets[m_active]->ProcessMessage((int *)&localPt, 0x100, wParam, lParam);
+            if (wParam == 9)
+            {
+                int count = m_widgetCount;
+                int step = 0;
+                if (count >= 0)
+                {
+                    for (; step <= count && count >= 0; ++step)
+                    {
+                        int next = m_active + step + 1;
+                        if (next >= count)
+                            next -= count;
+                        CControl *widget = m_widgets[next];
+                        if (widget->m_type == 2 && widget->m_inputActive != 0)
+                        {
+                            if (m_active >= 0)
+                                m_widgets[m_active]->OnNotify();
+                            m_active = next;
+                            break;
+                        }
+                    }
+                }
+            }
+            break;
+        }
+        case WM_PAINT:
+        {
+            for (int i = 0; i < m_widgetCount; ++i)
+                m_widgets[i]->ProcessMessage((int *)&localPt, 15, wParam, lParam);
+            break;
+        }
+        case WM_CHAR:
+        {
+            if (m_active >= 0)
+                m_widgets[m_active]->ProcessMessage((int *)&localPt, 0x102, wParam, lParam);
+            break;
+        }
+        case WM_TIMER:
+        {
+            if (m_active >= 0 && (m_widgets[m_active]->m_flags & 0x10))
+                m_widgets[m_active]->ProcessMessage((int *)&localPt, 0x113, wParam, lParam);
+            break;
+        }
+        case WM_MOUSEMOVE:
+        {
+            if (m_moveX != localPt.x || m_moveY != localPt.y)
+            {
+                if (m_active < 0 || m_widgets[m_active]->m_type == 2)
+                {
+                    for (int i = 0; i < m_widgetCount; ++i)
+                        m_widgets[i]->ProcessMessage((int *)&localPt, 512, wParam, lParam);
+                }
+                else
+                {
+                    m_widgets[m_active]->ProcessMessage((int *)&localPt, 512, wParam, lParam);
+                }
+                m_moveX = localPt.x;
+                m_moveY = localPt.y;
+            }
+            break;
+        }
+        default:
+        {
+            if (m_active >= 0)
+                m_widgets[m_active]->ProcessMessage((int *)&localPt, event, wParam, lParam);
+            break;
+        }
+        case WM_RBUTTONDOWN:
+        {
+            for (int i = 0; i < m_widgetCount; ++i)
+                m_widgets[i]->ProcessMessage((int *)&localPt, 516, wParam, lParam);
+            break;
+        }
+        case WM_LBUTTONUP:
+        {
+            m_mouseDown = 0;
+            if (m_active < 0)
+            {
+                for (int i = 0; i < m_widgetCount; ++i)
+                    m_widgets[i]->ProcessMessage((int *)&localPt, 514, wParam, lParam);
+            }
+            else
+            {
+                m_widgets[m_active]->ProcessMessage((int *)&localPt, 514, wParam, lParam);
+                if (m_widgets[m_active]->m_type != 2)
+                    m_active = -1;
+            }
+            break;
+        }
+        case WM_LBUTTONDOWN:
         {
             m_mouseDown = 1;
             for (int i = 0; i < m_widgetCount; ++i)
@@ -259,103 +355,10 @@ int MAP_2D::ProcessEvent(POINT *pt, int event, int wParam, int lParam)
                         break;
                 }
             }
+            break;
         }
-        else if (event == WM_LBUTTONUP)
-        {
-            m_mouseDown = 0;
-            if (m_active >= 0)
-            {
-                m_widgets[m_active]->ProcessMessage((int *)&localPt, 514, wParam, lParam);
-                if (m_widgets[m_active]->m_type != 2)
-                    m_active = -1;
-            }
-            else
-            {
-                for (int i = 0; i < m_widgetCount; ++i)
-                    m_widgets[i]->ProcessMessage((int *)&localPt, 514, wParam, lParam);
-            }
-        }
-        else if (event == WM_RBUTTONDOWN)
-        {
-            for (int i = 0; i < m_widgetCount; ++i)
-                m_widgets[i]->ProcessMessage((int *)&localPt, 516, wParam, lParam);
-        }
-        else if (m_active >= 0)
-        {
-            m_widgets[m_active]->ProcessMessage((int *)&localPt, event, wParam, lParam);
-        }
-    }
-    else if (event == WM_MOUSEMOVE)
-    {
-        if (m_moveX != localPt.x || m_moveY != localPt.y)
-        {
-            if (m_active < 0 || m_widgets[m_active]->m_type == 2)
-            {
-                for (int i = 0; i < m_widgetCount; ++i)
-                    m_widgets[i]->ProcessMessage((int *)&localPt, 512, wParam, lParam);
-            }
-            else
-            {
-                m_widgets[m_active]->ProcessMessage((int *)&localPt, 512, wParam, lParam);
-            }
-            m_moveX = localPt.x;
-            m_moveY = localPt.y;
-        }
-    }
-    else if (event > WM_CHAR)
-    {
-        if (event == WM_TIMER)
-        {
-            if (m_active >= 0 && (m_widgets[m_active]->m_flags & 0x10))
-                m_widgets[m_active]->ProcessMessage((int *)&localPt, 0x113, wParam, lParam);
-        }
-        else if (m_active >= 0)
-        {
-            m_widgets[m_active]->ProcessMessage((int *)&localPt, event, wParam, lParam);
-        }
-    }
-    else if (event == WM_CHAR)
-    {
-        if (m_active >= 0)
-            m_widgets[m_active]->ProcessMessage((int *)&localPt, 0x102, wParam, lParam);
-    }
-    else if (event == 0x0F)
-    {
-        for (int i = 0; i < m_widgetCount; ++i)
-            m_widgets[i]->ProcessMessage((int *)&localPt, 15, wParam, lParam);
-    }
-    else if (event == WM_KEYDOWN)
-    {
-        if (m_active >= 0)
-            m_widgets[m_active]->ProcessMessage((int *)&localPt, 0x100, wParam, lParam);
-        if (wParam == 9)
-        {
-            int count = m_widgetCount;
-            if (count >= 0)
-            {
-                for (int step = 0; step <= count; ++step)
-                {
-                    int next = m_active + step + 1;
-                    if (next >= count)
-                        next -= count;
-                    CControl *widget = m_widgets[next];
-                    if (widget->m_type == 2 && widget->m_inputActive != 0)
-                    {
-                        if (m_active >= 0)
-                            m_widgets[m_active]->OnNotify();
-                        m_active = next;
-                        break;
-                    }
-                }
-            }
-        }
-    }
-    else if (m_active >= 0)
-    {
-        m_widgets[m_active]->ProcessMessage((int *)&localPt, event, wParam, lParam);
     }
 
-    m_drawX = localPt.x;
-    m_drawY = localPt.y;
+    m_drawPos = localPt;
     return 1;
 }
