@@ -399,3 +399,23 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
   shows the same uninitialized/only-set-inside-hit flow.
 - Reconstruction status: preserved in our source as `CVECTOR bestPosition;`
   without an initializer to match the reference stack shape and behaviour.
+
+### 23. Uninitialized `delay` in `MAP_PLAYER::PlayerUpdate` when the rank loop is skipped (`MAP`, `0x1000BA90`)
+
+- Source: `sd1_source/MAP/9_mapentity.cpp`, `MAP_PLAYER::PlayerUpdate`.
+- The reference body has no initialization for the local rank-delay
+  accumulator before the `for (i = 0; i < count; ++i)` loop; the loop sets it
+  to 3000 only on `i == 0` and multiplies the previous value otherwise. When
+  `count = ++m_rankNum` is `<= 0`, the zero-trip test skips the loop and the
+  epilogue still loads the local and stores it to `m_nextRank`.
+- Evidence: REA IDA ASM `ref/rea/ida/MAP/asm/1000BA90.asm`: after the
+  `count` setup at `0x1000bac5..0x1000bad4`, `test ebx, ebx`/`jle` skips the
+  loop; the skipped-path load is `0x1000bb02 mov edx, [esp+10h+arg_0]` and the
+  store is `0x1000bb0a mov [esi+84h], edx`, with no stack store initializing
+  that slot. The only writes to `[esp+10h+arg_0]` are inside the loop branches
+  (`0x1000bae0`, `0x1000baf9`). The local's stack slot is the incoming
+  `timeValue` argument home, so the shipped binary's skipped-path result is the
+  stale argument value rather than 3000 (C++ source UB).
+- Reconstruction status: preserved verbatim as `int delay;` declared inside
+  the `if` branch with no initializer to match the reference stack shape and
+  opcodes; the row now matches at 100%.

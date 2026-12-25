@@ -108,23 +108,18 @@ void MAP_PLAYER::PlayerUpdate(int timeValue)
 {
     m_time.TimeUpdate(timeValue);
     m_state &= ~4;
-    if (m_nextRank <= m_experience)
+    if (m_experience >= m_nextRank)
     {
-        int count = m_rankNum + 1;
-        m_rankNum = count;
-        int i = 0;
-        if (count > 0)
+        int count = ++m_rankNum;
+        int delay;
+        for (int i = 0; i < count; ++i)
         {
-            do
-            {
-                if (i == 0)
-                    timeValue = 3000;
-                else
-                    timeValue = (int)((float)timeValue * g_repairTimeFactor);
-                ++i;
-            } while (i < count);
+            if (i == 0)
+                delay = 3000;
+            else
+                delay = (int)((float)delay * g_repairTimeFactor);
         }
-        m_nextRank = timeValue;
+        m_nextRank = delay;
         m_state |= 4;
     }
 }

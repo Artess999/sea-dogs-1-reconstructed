@@ -1,5 +1,46 @@
 # MAP.dll - reconstruction notes (first pass)
 
+## MAP_PLAYER::PlayerUpdate functional identity and exact match (2026-12-26)
+
+REA IDA at `0x1000BA90` (`0x1000BA90..0x1000BB1C`, 140 bytes) confirms the
+complete body: call `m_time.TimeUpdate(timeValue)`, clear bit 4 in `m_state`,
+and when `m_experience >= m_nextRank` increment `m_rankNum` into `count`,
+compute the rank delay from `3000` on the first iteration and
+`(int)((float)delay * g_repairTimeFactor)` on the remaining iterations, store
+`m_nextRank = delay`, and set bit 4 in `m_state`. The loop runs `count` times
+with a zero-trip test and uses the 1.5 float at `0x1001BAA0`
+(`g_repairTimeFactor`).
+
+Source-shape fixes that closed the row:
+
+- Write the condition as `if (m_experience >= m_nextRank)` so VC6 emits the
+  reference `mov eax,[nextRank]; ... mov ecx,[experience]; cmp ecx,eax; jl`.
+- Use `int count = ++m_rankNum;` with a `for (int i = 0; i < count; ++i)`
+  loop: this produces the reference pre-increment in `ecx`, copy to `ebx`
+  (`mov ebx,ecx`), zero-trip `test ebx,ebx; jle`, and `ebx`/`edi` loop
+  registers.
+- Declare the loop accumulator as a separate local `int delay;` (no
+  initializer) inside the branch and store it to `m_nextRank`. The local's
+  stack slot aliases the incoming `timeValue` argument home (`+0x14`), which
+  keeps `timeValue` out of callee-saved registers (`mov eax,[esp+4];
+  push eax` and direct `fild [esp+14h]`) and lets the compiler retain the
+  cleared `m_state` bits in `ebp` through `mov ecx,[m_state]; ... mov ebp,ecx`.
+  The body writes `delay` in both branches (`mov [esp+14h],3000` /
+  `mov [esp+14h],eax`), matching the reference byte for byte.
+
+The row is now **100.00%** with an empty diff and left the method queue.
+Naming recheck: the canonical decorated symbol
+`?PlayerUpdate@MAP_PLAYER@@QAEXH@Z` confirms
+`void __thiscall MAP_PLAYER::PlayerUpdate(int)`; no reference MAP DLL string
+mentions `PlayerUpdate`, `timeValue` or `delay`, so the canonical method name
+and semantic local names are kept. Note the uninitialized `delay` source
+form is a latent original-source UB when `count <= 0` (the reference assembly
+then reads the stale argument slot); recorded in
+`docs/original-engine-bugs.md` and preserved by our source. Measured after a
+full MAP rebuild: `.text 0x1929a bytes on both sides` (analysis parity);
+reccmp `--nolib` Accuracy **98.37%**, Progress **97.38%**, Implemented
+**98.99% (197 / 199)**; `datacmp` 749 variables, 0 issues.
+
 ## CMainMap::LoadPatterns functional identity and exact match (2026-12-26)
 
 REA IDA at `0x10002BA0` (`0x10002BA0..0x10002F8F`, main body plus both EH
