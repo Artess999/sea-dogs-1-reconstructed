@@ -25,9 +25,9 @@
   `annotations_lint.py --strict` exits 0.
 - Final reccmp (`--nolib`):
   - **Implemented 100.00% (114 / 114)**
-  - **Accuracy 89.65% / Progress 89.65%**
-  - **80 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
-- `build_debug_vc6.py --target CORE`: `.text 0x1512a` bytes on both sides.
+  - **Accuracy 90.48% / Progress 90.48%**
+  - **82 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
+- `build_debug_vc6.py --target CORE`: `.text 0x14fda` bytes on both sides.
 - `reccmp-datacmp --target CORE --all --verbose`: **462 variables MATCH,
   0 issues**.  `reccmp-verexp`: empty.  `reccmp-vtable`: **7 vtables,
   100% match** (ACTION, Entity, LCORE, DIALOG, IDF, DATE, PLAYER).
@@ -209,7 +209,6 @@ or handlers.
 | 0x1000ea80 | `CORE_SCRIPT::LoadRecordAt` | 50.47 | File/record loop and `rec[67]` local frame layout differ; same reads/seek/target logic |
 | 0x1000c000 | `CORE_CompressFile` | 50.62 | RLE literal/run loops match; register allocation (edi/ebp roles), prologue and temporary ordering differ |
 | 0x1000cb40 | `LCORE::CheckMarques` | 52.08 | GetItem/TakeItem call schedule and register roles differ |
-| 0x1000c420 | `LCORE::GetLocationText` | 52.30 | Local buffer order/stack layout and `wsprintf` call shape differ; string globals mapped |
 | 0x1000dd70 | `CORE_IDF::GetField` | 55.10 | Loop/name-pointer register roles and stack spill layout differ; logic and field offset verified |
 | 0x10008f00 | `LCORE::AdvanceStoryLine` | 97.39 | `name[260]`, split bounds/`m_isOpen` early-return checks, clamp-before-advance branch layout and try/catch/return shape match; remaining residue is the clamp assignment order (`cur = count - 1; m_currentRecord = cur;` stores `cur` before `m_currentRecord` in our build) and the following `LoadRecord` receiver (`mov ecx, [ebx+esi*4+0x338]` vs reference `mov ecx, edx`), 3 instruction slots net; behavior matches |
 | 0x10004680 | `LCORE::ProcessMessage` (3-arg) | 82.68 | Functional identity: nested `switch` dispatch, guards, rect copy and handlers match. Residue is frame/name-hash slot layout only: reference frame `0x190` vs ours `0x7c` (a 0x100-byte unreferenced local slot plus two 4-byte dead-init slots), local hash-bucket order, and the compiler tail-merging the two `SetPause` calls; no missing statement, guard, handler or body |
@@ -1339,3 +1338,29 @@ reference; this makes VC6 emit the try-end trylevel reset and keep EBX as the
 zero constant / EDI as the scratch+(-1) register, reproducing the reference
 instruction-for-instruction (100.00%). CORE Accuracy/Progress 89.92 -> 90.06,
 114 / 114 implemented, `datacmp` 462 MATCH / 0 issues, `verexp` empty.
+
+## LCORE::GetLocationText functional identity and signature recheck (2026-12-25)
+
+REA IDA asm/pseudocode at `0x1000C420` (587 bytes) confirms the complete body:
+`type == 0` copies `g_vacuumLocationName` into `out`; otherwise the name has
+its trailing `'_'` stripped, formats `"%s"` with `g_locationNameFormat`,
+formats `g_islandLocationTextFormat` with the game-config language, opens and
+reads up to 250 bytes of the `.nme` file NUL-terminated, then switches on
+`loc->type`: case 1 copies `g_eventText[20]` when `loc->name` is empty or
+formats `g_seaLocationTextFormat`, cases 2..8 copy the corresponding
+`g_eventText[21..26]` suffix and format `g_locationSuffixFormat`, and the
+default formats `g_unknownLocationText`. The canonical `void` signature
+(`?GetLocationText@LCORE@@QAEXPAUCORE_LOCATION@@PAD@Z`) is what reproduces the
+reference: the earlier `dword` return and manual `strlen+1`/`memcpy` copies
+made the compiler materialize explicit return lengths and duplicate the
+vacuum/case-1 and case-2..8 blocks. With `void`, `strcpy` for the vacuum and
+case-1 message, `break` after the case-2..8 suffix copies followed by one
+shared `wsprintfA(out, g_locationSuffixFormat, ...)`, and the real
+`g_locationSuffixFormat` global instead of the literal `"%s, %s"`, VC6
+cross-jumps both copies exactly as in the reference (the inline `strcpy`
+leaves the copy length in `eax` without an extra return sequence). Row is now
+100.00% (`0x1000C420`), CORE Accuracy/Progress 90.06 -> 90.48, 82 / 114
+function rows at 1.0, `.text` parity `0x14fda` on both sides, `datacmp`
+462 MATCH / 0 issues, `verexp` empty, 7 vtables 100%. Naming recheck:
+canonical symbol confirms `LCORE::GetLocationText(CORE_LOCATION *, char *)`;
+no reference string names the method or parameters, so `loc`/`out` stay.

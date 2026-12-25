@@ -1023,73 +1023,74 @@ int LCORE::LoadGame(const char *file)
 // 0x1000C420: GetLocationText.
 // ---------------------------------------------------------------------------
 
-dword LCORE::GetLocationText(CORE_LOCATION *loc, char *out)
+void LCORE::GetLocationText(CORE_LOCATION *loc, char *out)
 {
     char locationBuffer[256];
     char locationText[256];
     char name[256];
-    if (loc->type)
+    if (!loc->type)
     {
-        strcpy(name, loc->name);
-        int len = (int)strlen(name);
-        if (len > 0 && name[len - 1] == '_')
-            name[len - 1] = 0;
-        wsprintfA(locationText, g_locationNameFormat, name);
-        CORE_ENV *env = (CORE_ENV *)m_api->GetGameConfig();
-        if (env)
+        strcpy(out, g_vacuumLocationName);
+        return;
+    }
+    strcpy(name, loc->name);
+    int len = (int)strlen(name);
+    if (len > 0 && name[len - 1] == '_')
+        name[len - 1] = 0;
+    wsprintfA(locationText, g_locationNameFormat, name);
+    CORE_ENV *env = (CORE_ENV *)m_api->GetGameConfig();
+    if (env)
+    {
+        wsprintfA(locationBuffer, g_islandLocationTextFormat, env->lang, locationText);
+        HANDLE f = CreateFileA(locationBuffer, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
+        if (f != (HANDLE)-1)
         {
-            wsprintfA(locationBuffer, g_islandLocationTextFormat, env->lang, locationText);
-            HANDLE f = CreateFileA(locationBuffer, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
-            if (f != (HANDLE)-1)
+            dword got;
+            int size = (int)GetFileSize(f, 0);
+            dword textLength = (dword)size;
+            if (size != -1)
             {
-                dword got;
-                int size = (int)GetFileSize(f, 0);
-                dword textLength = (dword)size;
-                if (size != -1)
-                {
-                    if (size >= 250)
-                        textLength = 250;
-                    ReadFile(f, locationText, textLength, &got, 0);
-                    locationText[textLength] = 0;
-                }
-                CloseHandle(f);
+                if (size >= 250)
+                    textLength = 250;
+                ReadFile(f, locationText, textLength, &got, 0);
+                locationText[textLength] = 0;
             }
-        }
-        switch (loc->type)
-        {
-            case 1:
-                if (!loc->name[0])
-                {
-                    int n = (int)strlen(g_eventText[20]) + 1;
-                    memcpy(out, g_eventText[20], n);
-                    return (dword)n;
-                }
-                return (dword)wsprintfA(out, g_seaLocationTextFormat, locationText);
-            case 2:
-                strcpy(locationBuffer, g_eventText[21]);
-                return (dword)wsprintfA(out, "%s, %s", locationText, locationBuffer);
-            case 3:
-                strcpy(locationBuffer, g_eventText[22]);
-                return (dword)wsprintfA(out, "%s, %s", locationText, locationBuffer);
-            case 4:
-                strcpy(locationBuffer, g_eventText[23]);
-                return (dword)wsprintfA(out, "%s, %s", locationText, locationBuffer);
-            case 5:
-                strcpy(locationBuffer, g_eventText[24]);
-                return (dword)wsprintfA(out, "%s, %s", locationText, locationBuffer);
-            case 6:
-                strcpy(locationBuffer, g_eventText[25]);
-                return (dword)wsprintfA(out, "%s, %s", locationText, locationBuffer);
-            case 8:
-                strcpy(locationBuffer, g_eventText[26]);
-                return (dword)wsprintfA(out, "%s, %s", locationText, locationBuffer);
-            default:
-                return (dword)wsprintfA(out, g_unknownLocationText);
+            CloseHandle(f);
         }
     }
-    dword n = (dword)strlen(g_vacuumLocationName) + 1;
-    memcpy(out, g_vacuumLocationName, n);
-    return n;
+    switch (loc->type)
+    {
+        case 1:
+            if (!loc->name[0])
+            {
+                strcpy(out, g_eventText[20]);
+                return;
+            }
+            wsprintfA(out, g_seaLocationTextFormat, locationText);
+            return;
+        case 2:
+            strcpy(locationBuffer, g_eventText[21]);
+            break;
+        case 3:
+            strcpy(locationBuffer, g_eventText[22]);
+            break;
+        case 4:
+            strcpy(locationBuffer, g_eventText[23]);
+            break;
+        case 5:
+            strcpy(locationBuffer, g_eventText[24]);
+            break;
+        case 6:
+            strcpy(locationBuffer, g_eventText[25]);
+            break;
+        case 8:
+            strcpy(locationBuffer, g_eventText[26]);
+            break;
+        default:
+            wsprintfA(out, g_unknownLocationText);
+            return;
+    }
+    wsprintfA(out, g_locationSuffixFormat, locationText, locationBuffer);
 }
 
 // ---------------------------------------------------------------------------
