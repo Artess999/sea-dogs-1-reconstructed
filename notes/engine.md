@@ -448,8 +448,14 @@ differences are compiler tie-breaks and implementation-detail residues.
       CreateEntity_By_LogicName()`); it now forwards to
       `LAYER::CreateEntity_By_LogicName` (`0x414150`) with the three
       arguments. `LAYER::CreateEntity_By_LogicName` is the reference
-      throw helper. Both forwarding rows are now 100%/60% with the
-      `LAYER` body being a scheduling-only residue.
+      throw helper. The forwarding row is 100%; the `LAYER` row stays at
+      60% as a reccmp strict-window artifact, not a code difference. The
+      24-byte body (IDA/Ghidra size 24) and its 8-byte NOP alignment
+      padding are byte-identical to the reference. Reccmp's reference
+      parser continues past the non-terminator `call __CxxThrowException@8`
+      into that padding, while our PDB `S_GPROC32` Cb is 0x18 and the
+      recompiled side ends at the call; no source change can give the
+      padding a counterpart without changing the code.
     - `ENGINE_CORE_API::GetInstanceDistance`/`ICoreApi::GetInstanceDistance`
       lost the nonexistent `float` second parameter (`ret 4`, not `ret 8`),
       both now 100%.
