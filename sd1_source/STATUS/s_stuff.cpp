@@ -1054,29 +1054,27 @@ void __fastcall CSStuff::EditHelpCallback(CEdit *e, char *Temp)
     try
     {
         CSStuff *self = (CSStuff *)Temp;
-        char destination[1024];
         self->m_redraw = 1;
         BlitRect(self->m_canvasSurface, self->m_backgroundSurface, &e->m_rect, 0, 0, 0);
+
         int top = e->m_rect.top;
         int lines = e->m_lineCount;
         if (lines > e->m_visibleLines)
             lines = e->m_visibleLines;
-        int offset = (e->m_rect.bottom - top - lines * e->m_lineHeight) >> 1;
-        int lineIndex = e->m_topLine;
-        int lineEnd = e->m_topLine + e->m_visibleLines;
-        while (lineIndex < lineEnd)
+        int product = lines * e->m_lineHeight;
+        int offset = (e->m_rect.bottom - e->m_rect.top - product) >> 1;
+        for (int line = e->m_topLine; line < e->m_topLine + e->m_visibleLines; ++line)
         {
-            if (lineIndex < e->m_lineCount)
+            if (line < e->m_lineCount)
             {
-                TEXT_LINE *line = &e->m_lines[lineIndex];
-                strncpy(destination, line->start, line->count);
-                destination[line->count] = 0;
-                int y = top + offset + e->m_lineHeight * (lineIndex - e->m_topLine);
-                int x = (e->m_rect.left + e->m_rect.right) >> 1;
-                STATUS_DrawText(g_uiFont, e->m_fontName, e->m_fontSize, self->m_canvasSurface, x, y, 1, 1, e->m_color,
+                char destination[1024];
+                strncpy(destination, e->m_lines[line].start, e->m_lines[line].count);
+                destination[e->m_lines[line].count] = 0;
+                STATUS_DrawText(g_uiFont, e->m_fontName, e->m_fontSize, self->m_canvasSurface,
+                                (e->m_rect.left + e->m_rect.right) >> 1,
+                                (line - e->m_topLine) * e->m_lineHeight + offset + top, 1, 1, e->m_color,
                                 g_strFormatStr_12, destination);
             }
-            ++lineIndex;
         }
     }
     catch (int errorCode)

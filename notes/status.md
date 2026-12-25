@@ -1411,3 +1411,23 @@ import or resource is missing.
   `maxWidth`, `linesLeft`, `glyphs`, `scan`, `lineWidth`, `charCount`,
   `breakScan`, `breakCount` match their roles (no reference string names the
   body locals except the canonical `CLogBook::ListPages(char *t)` signature).
+
+- **CSStuff::EditHelpCallback (0x1000E8E0) source-shape pass (2026-12-25):**
+  row is now `98.02%` (up from `48.00%`; STATUS Accuracy/Progress 95.99 ->
+  **96.19%**, Implemented 229 / 229). REA IDA/reccmp confirm the full body is
+  functionally identical: `self->m_redraw = 1`, `BlitRect(self->m_canvasSurface,
+  self->m_backgroundSurface, &e->m_rect, 0, 0, 0)`, `lines =
+  min(e->m_lineCount, e->m_visibleLines)`, `offset = (bottom - top - lines *
+  lineHeight) >> 1`, the per-line loop redrawing visible lines with `strncpy`/
+  `destination[count] = 0`, inline `x = (left + right) >> 1` and `y = (line -
+  m_topLine) * m_lineHeight + offset + top`, `STATUS_DrawText(...,
+  g_strFormatStr_12, destination)`, and both EH handlers. Source-shape fixes:
+  drop the hoisted `lineEnd` local (frame returns to `sub esp, 0x418` with
+  `destination` at `ebp-0x424`), split `product = lines * e->m_lineHeight`
+  before the `bottom - e->m_rect.top - product` shift, and index `e->m_lines`
+  directly instead of through a `TEXT_LINE *` local. Remaining residue is one
+  register/scheduling tie only: the loop-condition reload emits visibleLines
+  into EDX then topLine into ECX, whereas the reference emits topLine into EDX
+  then visibleLines into ECX; every instruction, branch, call, field offset and
+  EH handler is otherwise identical. Source operand/statement reorderings did
+  not change that commutative-temporary assignment.
