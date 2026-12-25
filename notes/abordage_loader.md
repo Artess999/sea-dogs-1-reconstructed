@@ -4,20 +4,20 @@ Status: **IN PROGRESS** (2026-12-25). First pass done: **50/50** catalogued
 body rows implemented and matched (`Implemented == function_count`);
 `reccmp --nolib` reads Accuracy **99.79%**, Progress **99.79%**;
 `datacmp` **148 variables / 0 issues**; `verexp` empty; all **3 vtables 100%**;
-PE structural audit clean in the module range. Forty-eight function rows are
-exact (`NormalizeAngle`, `CalcAngle`, `InitFace`, `Realize`, `ResolveIni`,
-`FindMarker`, `ExtractToken`, `ProcessMessage(unsigned char *)` and the
-helper/loader bodies remain exact; `Execute` remains at **89.53%**). Two rows
-are open compiler codegen tie-breaks (Init instruction scheduling, and Execute
-frame-slot assignment and nonfade tail scheduling), with every reference call,
-branch, field offset, string, event and handler present.
+PE structural audit clean in the module range. Forty-nine function rows are
+exact (`NormalizeAngle`, `CalcAngle`, `InitFace`, `Init`, `Realize`,
+`ResolveIni`, `FindMarker`, `ExtractToken`, `ProcessMessage(unsigned char *)`
+and the helper/loader bodies remain exact; `Execute` remains at **89.53%**).
+One row is an open compiler codegen tie-break (Execute frame-slot assignment
+and nonfade tail scheduling), with every reference call, branch, field offset,
+string, event and handler present.
 
 ## Numbers
 
 | run | value |
 |---|---|
 | `reccmp --nolib` | Accuracy **99.79%**, Progress **99.79%**, Implemented **100.00% (50 / 50)** |
-| exact rows | **48 / 50** function rows at 1.0 + **3 / 3** vtables at 100.00%; 2 open rows listed below |
+| exact rows | **49 / 50** function rows at 1.0 + **3 / 3** vtables at 100.00%; 1 open row listed below |
 | `reccmp-datacmp --all --verbose` | **148 variables, 0 issues** (all catalogued module globals/strings MATCH; literal-pool float/double constants except `g_zeroF`/`g_pi` are matched by value) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **3 tables, 100%**: `ABORDAGE_LOADER` `0x1000a0c8`, `Entity` `0x1000a0ec`, `IDF` `0x1000a17c` |
@@ -72,7 +72,7 @@ and **3 VTABLE** markers.
 | 0x10001130 | `CalcAngle` (`atan` + quadrant normalization) | `CalcAngle` | 100 |
 | 0x100011b0 | `InitFace` (fill 0x20-byte face) | `InitFace` | 100 |
 | 0x100011f0 | `ABORDAGE_LOADER::~ABORDAGE_LOADER` | `??1ABORDAGE_LOADER@@UAE@XZ` | 100 |
-| 0x10001230 | `ABORDAGE_LOADER::Init` (services, path, faces, nodes, loaders, event 2030) | `?Init@ABORDAGE_LOADER@@UAEKPAX@Z` | 99.67 |
+| 0x10001230 | `ABORDAGE_LOADER::Init` (services, path, faces, nodes, loaders, event 2030) | `?Init@ABORDAGE_LOADER@@UAEKPAX@Z` | 100 |
 | 0x10001670 | `ABORDAGE_LOADER::Execute` (tick/fade, node placement, travel interpolation) | `?Execute@ABORDAGE_LOADER@@UAEKK@Z` | 89.53 |
 | 0x10001ab0 | `ABORDAGE_LOADER::Realize` (check v73, textures, fade end, events 3007/0x0e/2030) | `?Realize@ABORDAGE_LOADER@@UAEJKJ@Z` | 100 |
 | 0x10001e10 | `ABORDAGE_LOADER::ProcessMessage` (0x0e boarding setup, 0x17 v77) | `?ProcessMessage@ABORDAGE_LOADER@@UAEKPAE@Z` | 100 |
@@ -253,10 +253,7 @@ module debt.
 
 ## Residues (compiler codegen, all statements present)
 
-1. **`Init` 99.67**: one `InitFace` stack-argument push (`push ebp`)
-   is scheduled one instruction earlier; every call, field store, node load
-   and event matches.
-2. **`Execute` 89.53**: solved the functional/codegen mismatches by using
+1. **`Execute` 89.53**: solved the functional/codegen mismatches by using
    literal-pool constants, signed `fadeState`/`shadeLevel`, the single-return
    `if/else` fade/nonfade layout (which restores the reference lazy
    `ebx/edi` shrink-wrap and guard block layout), and an explicit start-Y
@@ -307,22 +304,24 @@ changing module code. `.text` is now `0x8b12` accepted/analysis vs ref
 `0x8b3c`; the missing-member scan reports no reference code member absent from
 ours; imports are unchanged.
 
-## Init queue recheck (2026-12-24)
+## Init exact match (2026-12-25)
 
-REA IDA `0x10001230` (`sub_10001230`, 1078 bytes) confirms the earlier
-functional identity and naming recheck: the body initializes the VAPI, core
-interface, services, node API, watcher, sound service, loader path, screen
-sizes, texture, four faces plus `memcpy` copy, sprite rect, node handles,
+REA IDA `0x10001230` (`sub_10001230`, 1078 bytes) confirms the functional
+identity and naming recheck: the body initializes the VAPI, core interface,
+services, node API, watcher, sound service, loader path, screen sizes,
+texture, four faces plus `memcpy` copy, sprite rect, node handles,
 scale/current node, world data, cursor, viewport/fade/fov state, srand/ticks,
 navigator id/event, config copies and tail state as documented above. The
 canonical decorated symbol remains `?Init@ABORDAGE_LOADER@@UAEKPAX@Z`; no
 reference ABORDAGE_LOADER DLL string contains `Init` or `api`.
 
-A fresh VS6 SP3 build reports `ABORDAGE_LOADER::Init (0x10001230) is 100.00%*
-similar to the original` (effective match; raw 99.67% with the single
-reordered `InitFace` stack-argument push already recorded above), Accuracy
-**98.89%**, Progress **98.89%**, Implemented **50 / 50**, datacmp 148
-variables / 0 issues, vtables 3/3 100%, `verexp` empty, annotation lint
-clean, `.text` parity `0x8b22` on both sides; `method_queue.py refresh` drops
-the row from the queue.
+The last raw difference was a scheduler tie between the `InitFace` fastcall
+color load (`mov edx, 0x00FFFFFF`) and the final `push ebp` for argument `x`.
+The reference `InitFace` parameter list passes `color` and `back` after the
+float geometry/size parameters (`face, x, y, u, v, tw, th, color, back`),
+which is register-identical in the callee (ecx/edx versus the same stack
+argument order) and produces the reference call-site ordering. A fresh VS6
+SP3 build reports `ABORDAGE_LOADER::Init (0x10001230) is 100.00% similar to
+the original` (raw exact), with `InitFace` still 100.00%; the row drops from
+the method queue.
 

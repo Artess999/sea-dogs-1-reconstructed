@@ -6,8 +6,8 @@
 #include <math.h>
 #include "ABORDAGE_LOADER.h"
 
-static void __fastcall InitFace(TEXTURED_SPRITE_FACE *face, dword color, float x, float y, float u, float v, float tw,
-                                float th, dword back)
+static void __fastcall InitFace(TEXTURED_SPRITE_FACE *face, float x, float y, float u, float v, float tw, float th,
+                                dword color, dword back)
 {
     face->x = x;
     face->y = y;
@@ -61,11 +61,11 @@ dword ABORDAGE_LOADER::Init(void *api)
 
     m_world.texture = m_world.service->LoadTextureResource((dword)g_toolbarWhiteTexture);
 
-    InitFace(&m_world.faces[0], 0x00FFFFFF, 0.0f, 0.0f, 0.0f, 0.5f, 0.0f, 0.0f, 0xFF000000);
-    InitFace(&m_world.faces[1], 0x00FFFFFF, (float)m_world.screenW, 0.0f, 0.0f, 0.5f, 0.0f, 0.0f, 0xFF000000);
-    InitFace(&m_world.faces[2], 0x00FFFFFF, (float)m_world.screenW, (float)m_world.screenH, 0.0f, 0.5f, 0.0f, 0.0f,
+    InitFace(&m_world.faces[0], 0.0f, 0.0f, 0.0f, 0.5f, 0.0f, 0.0f, 0x00FFFFFF, 0xFF000000);
+    InitFace(&m_world.faces[1], (float)m_world.screenW, 0.0f, 0.0f, 0.5f, 0.0f, 0.0f, 0x00FFFFFF, 0xFF000000);
+    InitFace(&m_world.faces[2], (float)m_world.screenW, (float)m_world.screenH, 0.0f, 0.5f, 0.0f, 0.0f, 0x00FFFFFF,
              0xFF000000);
-    InitFace(&m_world.faces[3], 0x00FFFFFF, 0.0f, (float)m_world.screenH, 0.0f, 0.5f, 0.0f, 0.0f, 0xFF000000);
+    InitFace(&m_world.faces[3], 0.0f, (float)m_world.screenH, 0.0f, 0.5f, 0.0f, 0.0f, 0x00FFFFFF, 0xFF000000);
     memcpy(&m_world.faces[4], &m_world.faces[0], 0x20);
 
     memset(&m_world.spriteRect, 0, sizeof(m_world.spriteRect));
