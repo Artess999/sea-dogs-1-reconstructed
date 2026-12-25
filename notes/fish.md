@@ -7,15 +7,17 @@ range. The former `CreateEntity` residue was a catalogue split: the reference
 has an out-of-line `FISH::FISH` constructor at `0x10001290`, tail-jumped from
 `CreateEntity`; IDA/Ghidra had merged it into `CreateEntity`. With the
 constructor emitted after `CreateEntity` (non-inline) both bodies match the
-reference bytes exactly. `FISH_UNIT::Update` (raw 96.81) and
-`FISH_GROUP::Update` (raw 99.61) are effective 100 compiler tie-breaks with
-every reference statement, call, field update and branch present.
+reference bytes exactly. `FISH_UNIT::Update` (raw 96.81) is an effective 100
+compiler tie-break with every reference statement, call, field update and
+branch present; `FISH_GROUP::Update` is raw 100 after writing the loop through
+direct `m_units[i]` member accesses with `m_visible` assigned before the
+sin/cos loads.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented **27/27** (2 raw tie-break rows, both effective 100) |
+| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented **27/27** (1 raw tie-break row, effective 100) |
 | `datacmp --all` | 1 variable, 0 issues (`__pRawDllMain` MATCH) |
 | `verexp` | empty |
 | `vtable` | 4 tables, 100% |
@@ -66,7 +68,7 @@ after `CreateEntity`'s `ret` at `0x1000128a`, and the flow start is visible to
 | 0x10001860 | `FISH_GROUP::Init` (195 B) - random centre, distribute unit | `?Init@FISH_GROUP@@QAEXMM@Z` | 100 |
 | 0x10001930 | `FISH_GROUP::Clear` (9 B) - zero force accumulators | `?Clear@FISH_GROUP@@QAEXXZ` | 100 |
 | 0x10001940 | `FISH_GROUP::AddForce` (79 B) - inverse-square pair force | `?AddForce@FISH_GROUP@@QAEXPAV1@@Z` | 100 |
-| 0x10001990 | `FISH_GROUP::Update` (891 B) - steering, clamp, child orbit | `?Update@FISH_GROUP@@QAEXMMM@Z` | 99.61 effective 100 |
+| 0x10001990 | `FISH_GROUP::Update` (891 B) - steering, clamp, child orbit | `?Update@FISH_GROUP@@QAEXMMM@Z` | 100 |
 | 0x10001d79 | CRT `_srand` wrapper (10 B) | `_srand` | 100 |
 
 Three module translation units (`0x0b/8447` x3): `a_fish_unit.cpp`
@@ -191,23 +193,18 @@ accumulators `m_forceX/m_forceZ` at +2C/+30.
    product, and uses `fchs; fmul; fadd` where ours folds the negation of pitch
    into `fsubr`; same values and order of updates, reccmp scores the row
    effective because the result is indistinguishable.
-2. **`FISH_GROUP::Update` raw 99.61 / effective 100.** The matching source form
-   reuses `offsetX`/`offsetZ` for the combined force (so the two temporaries
-   share the reference `[esp+0x18]` / `[esp+0x20]` slots and the `_rand` int
-   scratch takes `[esp+0x24]`) and declares the function-scope
-   `float inverseDistance = 0.0f;` with an initializer (this drives the child
-   normalisation to `fld unitDx; fmul st(1)` / `fld unitDz; fmul st(1)`; a
-   block-scope variable or an uninitialised declaration regresses it). The only
-   remaining difference is scheduler placement: our build puts the single
-   `mov byte ptr [ecx+4], bl` (the `m_visible` store, which is a `bool` field
-   storing directly from `bl`) after the first `fsin` instead of before the
-   `fld [ecx+0x18]`. Moving that statement anywhere in the loop, changing the
-   pointer expression/visible type, and `/Oa`/`/G5`/`/Ob2`/`/Ox` all leave
-   that one store placement unchanged; all other instructions, branches,
-   constants, field updates and calls match.
 
 ## Gotchas
 
+- **`FISH_GROUP::Update` source shape drives the schedule.** Keep the
+  function-scope `float inverseDistance = 0.0f;` initializer and the reuse of
+  `offsetX`/`offsetZ` for the combined force (together they reproduce the
+  `[esp+0x18]`/`[esp+0x20]` temporary slots and the `fld unitDx; fmul st(1)`
+  normalisation). In the child loop, direct `m_units[i]` accesses with
+  `m_visible` assigned before the two `sin`/`cos` loads make VC6 place
+  `mov byte ptr [ecx+4], bl` before `fld [ecx+0x18]`; caching `FISH_UNIT *unit`
+  or moving the store after the trig calls leaves the store after the trig
+  instructions and the row below 100.
 - **Folded Entity stub survivor can flip.** With the constructor defined
   non-inline after `CreateEntity`, the surviving public at the folded `ret 4`
   body is `?LoadState@Entity@@UAEKK@Z` (the report displays `Entity::LoadState`),

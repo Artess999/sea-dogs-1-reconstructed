@@ -130,12 +130,11 @@ void FISH_GROUP::Update(float x, float z, float delta)
 
     for (int i = 0; i < m_count; ++i)
     {
-        FISH_UNIT *unit = m_units[i];
-        float sinYaw = (float)sin(unit->m_yaw);
-        float cosYaw = (float)cos(unit->m_yaw);
-        unit->m_visible = visible;
-        float unitDx = newX - unit->m_x;
-        float unitDz = newZ - unit->m_z;
+        m_units[i]->m_visible = visible;
+        float sinYaw = (float)sin(m_units[i]->m_yaw);
+        float cosYaw = (float)cos(m_units[i]->m_yaw);
+        float unitDx = newX - m_units[i]->m_x;
+        float unitDz = newZ - m_units[i]->m_z;
         float unitDistanceSq = unitDz * unitDz + unitDx * unitDx;
         if (unitDistanceSq != 0.0f)
         {
@@ -145,11 +144,11 @@ void FISH_GROUP::Update(float x, float z, float delta)
         }
         float lateralOffset = unitDx * cosYaw - unitDz * sinYaw;
         float forwardOffset = unitDz * cosYaw + unitDx * sinYaw;
-        unit->m_speed += (forwardOffset + 0.3f) * delta * 0.001f;
-        if (unit->m_speed > 0.4f)
-            unit->m_speed = 0.4f;
-        if (unit->m_speed < 0.1f)
-            unit->m_speed = 0.1f;
+        m_units[i]->m_speed += (forwardOffset + 0.3f) * delta * 0.001f;
+        if (m_units[i]->m_speed > 0.4f)
+            m_units[i]->m_speed = 0.4f;
+        if (m_units[i]->m_speed < 0.1f)
+            m_units[i]->m_speed = 0.1f;
 
         if (forwardOffset > 0.0f)
         {
@@ -158,7 +157,7 @@ void FISH_GROUP::Update(float x, float z, float delta)
             else
                 lateralOffset = -2.0f - lateralOffset;
         }
-        unit->m_yawVel += lateralOffset * delta * 0.02f;
-        unit->m_pitchVel += (unit->m_y - newY) * delta * 0.01f;
+        m_units[i]->m_yawVel += lateralOffset * delta * 0.02f;
+        m_units[i]->m_pitchVel += (m_units[i]->m_y - newY) * delta * 0.01f;
     }
 }
