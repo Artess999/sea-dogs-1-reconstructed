@@ -6,14 +6,14 @@ Status: **CLOSED** (2026-12-18). 18 module functions implemented and matched
 (`Implemented 18/18`), Accuracy **100.00%**, Progress **100.00%**.
 `datacmp --all` 0 issues, 15 variables (all MATCH); `verexp` empty; both vtables
 100%; Rich set identical including counts (`COMPILER-MATCH`); module PE-range
-audit clean. 17 rows and 2 vtables are raw exact; `Init` is effective 100% with
-one scheduling instruction left raw. `ProcessMessage` is raw 100% (2026-12-25).
+audit clean. All 18 function rows and 2 vtables are raw exact (`Init` closed raw
+100% on 2026-12-26; `ProcessMessage` on 2026-12-25).
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented **18/18**, raw sum 17.994898 / 18 |
+| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented **18/18**, raw sum 18 / 18 |
 | `datacmp --all --verbose` | **15 variables, 0 issues**, all MATCH (`g_wsBackground` … `g_l397`, addresses `0x10009030..0x10009098`) |
 | `verexp` | empty |
 | `vtable` | 2 tables, **100%**: `WS_LIST` `0x100080a8`, `Entity` `0x100080cc` |
@@ -56,7 +56,7 @@ trap:
 | 0x10001130 | 5 | folded `xor eax,eax; ret 8` | `?CreateState@Entity@@UAEKKK@Z` (folded with Entity::f4) | 100 |
 | 0x10001140 | 5 | folded `xor eax,eax; ret 0Ch` | `?f5@Entity@@UAEKKKK@Z` | 100 |
 | 0x10001150 | 32 | `Entity` scalar deleting dtor | `??_GEntity@@UAEPAXI@Z` | 100 |
-| 0x10001170 | 848 | `Init` | `?Init@WS_LIST@@UAEKPAX@Z` | 99.49 (eff 100) |
+| 0x10001170 | 848 | `Init` | `?Init@WS_LIST@@UAEKPAX@Z` | 100 |
 | 0x100014c0 | 600 | `Draw` | `?Draw@WS_LIST@@QAEXXZ` | 100 |
 | 0x10001720 | 369 | `f4` (scroll repeat + draw + arrows) | `?f4@WS_LIST@@UAEKKK@Z` | 100 |
 | 0x100018a0 | 1258 | `ProcessMessage` | `?ProcessMessage@WS_LIST@@UAEKPAUMESSAGE@@@Z` | 100 |
@@ -139,12 +139,16 @@ is in the `0x28434`-byte object).
 
 ## Residues (compiler tie-breaks, no missing statements)
 
-1. **`WS_LIST::Init` raw 99.49% (effective 100%).** One scheduler tie-break in
-   196 instructions: reference schedules `fmul qword ptr [0.0027]` before
-   `mov edx,[ecx]` / `push edi`, ours emits the same `fmul` after `push edi`
-   (all operands, calls, stores and constants identical; `m_rowHeight` uses
-   `size[0] * 0.0027`). `/Ow` closed the rest of the scheduling differences
-   (86.01 -> effective 100).
+No open residues: all 18 function rows are raw 100%.
+
+1. **`WS_LIST::Init` closed raw 100 (2026-12-26).** One scheduler tie-break in
+   196 instructions had placed `fmul qword ptr [0.0027]` after
+   `mov edx,[ecx]` / `push edi`; changing the assignment from
+   `m_rowHeight = (float)(size[0] * 0.0027);` to the implicit conversion
+   `m_rowHeight = size[0] * 0.0027;` (same double multiply, same float store,
+   matching the sibling `WS_VRADIO`/`WS_VMENU`/`WS_VCHECK` form) reproduces the
+   reference schedule with the `fmul` before `mov edx`/`push edi`. `/Ow` closed
+   the earlier scheduling differences.
 2. **`WS_LIST::ProcessMessage` closed raw 100 (2026-12-25).** The last
    scheduler tie-break (`mov [ebp+0x224], ebx` after `call LayoutArrows`) closed
    by writing the pre-call arrow bottom expressions as `m_rowHeight * 2.0f`
@@ -195,8 +199,7 @@ is in the `0x28434`-byte object).
 ## Next
 
 Target is **closed**: `reccmp --nolib` Accuracy 100.00% / Progress 100.00%,
-Implemented 18/18. The only non-raw-exact row is `Init` (effective 100 with one
-scheduler instruction); `ProcessMessage` is raw 100.
+Implemented 18/18, and all 18 function rows are raw 100%.
 
 ## `f5` closed and target closure record (2026-12-18)
 
