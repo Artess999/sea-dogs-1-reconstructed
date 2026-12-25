@@ -534,94 +534,84 @@ dword NAVIGATOR::Execute(dword delta)
 
     if (!m_ui.m_currentShip)
         m_ui.m_currentShip = (NAVIGATOR_SHIP_DATA *)m_dispatch->Send_Message(3013, 5, 0, 0);
-    NAVIGATOR_SHIP_DATA *ship = m_ui.m_currentShip;
-    if (ship)
+    if (m_ui.m_currentShip)
     {
-        dword viewMode = ship->m_viewMode;
-        dword entityId = ship->m_entityId;
+        dword viewMode = m_ui.m_currentShip->m_viewMode;
+        dword entityId = m_ui.m_currentShip->m_entityId;
         int currentId = m_map.m_currentId;
         m_map.m_mapMode = ByteToInt(viewMode);
         if (entityId != (dword)currentId)
             m_map.m_currentId = (int)entityId;
 
-        if (m_map.m_targetCount > 0)
+        for (i = 0; i < m_map.m_targetCount; ++i)
         {
-            for (i = 0; i < m_map.m_targetCount; ++i)
+            if (m_map.m_targets[i].id != m_map.m_currentId)
             {
-                NAV_TARGET_RECORD *t = &m_map.m_targets[i];
-                if (t->id != m_map.m_currentId)
-                {
-                    float newAlpha = t->m_alpha - (float)((double)delta * 0.00035714285);
-                    if (newAlpha < 0.0f)
-                        newAlpha = 0.0f;
-                    t->m_alpha = newAlpha;
-                }
+                m_map.m_targets[i].m_alpha -= (float)delta * 0.00035714285f;
+                if (m_map.m_targets[i].m_alpha < 0.0f)
+                    m_map.m_targets[i].m_alpha = 0.0f;
             }
         }
 
-        if (m_map.m_targetCount > 0)
+        for (i = 0; i < m_map.m_targetCount; ++i)
         {
-            for (i = 0; i < m_map.m_targetCount; ++i)
+            SHIP_API *e = (SHIP_API *)m_api->GetEntity((dword)m_map.m_targets[i].id);
+            if (e)
             {
-                NAV_TARGET_RECORD *t = &m_map.m_targets[i];
-                SHIP_API *e = (SHIP_API *)m_api->GetEntity((dword)t->id);
-                if (e)
+                dword flags = e->unk_40;
+                if ((flags & 4) && (flags & 9) == 0)
                 {
-                    dword flags = e->unk_40;
-                    if ((flags & 4) && (flags & 9) == 0)
+                    NAVIGATOR_SHIP_DATA *ts = ((NAVIGATOR_SHIP_DATA *)e->m_player);
+                    if (ts)
                     {
-                        NAVIGATOR_SHIP_DATA *ts = ((NAVIGATOR_SHIP_DATA *)e->m_player);
-                        if (ts)
+                        if ((ts->m_boardingFlags & 2) == 0)
+                        {
+                            if (ts->m_shipCategory != 1 || (m_map.m_targets[i].m_eventFlags & 1) != 0)
+                            {
+                                if (m_ui.m_nearestTargetDist > 220.0f)
+                                {
+                                    if ((m_map.m_targets[i].m_eventFlags & 1) == 0)
+                                    {
+                                        m_map.m_targets[i].m_eventFlags |= 1;
+                                        UpdateModeText(2, 0);
+                                    }
+                                }
+                            }
+                            else
+                            {
+                                m_soundService->ControlMusic(500);
+                            }
+                        }
+                        if (m_dispatch)
                         {
                             if ((ts->m_boardingFlags & 2) == 0)
                             {
-                                if (ts->m_shipCategory != 1 || (t->m_eventFlags & 1) != 0)
+                                if ((m_map.m_targets[i].m_eventFlags & 2) == 0)
                                 {
-                                    if (m_ui.m_nearestTargetDist > 220.0f)
+                                    m_map.m_targets[i].m_eventFlags |= 2;
+                                    if (m_ui.m_currentShip->m_abordageResults && ts->m_nation != 1)
                                     {
-                                        if ((t->m_eventFlags & 1) == 0)
+                                        int found = 0;
+                                        for (k = 0; k < 8; ++k)
                                         {
-                                            t->m_eventFlags |= 1;
-                                            UpdateModeText(2, 0);
-                                        }
-                                    }
-                                }
-                                else
-                                {
-                                    m_soundService->ControlMusic(500);
-                                }
-                            }
-                            if (m_dispatch)
-                            {
-                                if ((ts->m_boardingFlags & 2) == 0)
-                                {
-                                    if ((t->m_eventFlags & 2) == 0)
-                                    {
-                                        t->m_eventFlags |= 2;
-                                        if (ship->m_abordageResults && ts->m_nation != 1)
-                                        {
-                                            int found = 0;
-                                            for (k = 0; k < 8; ++k)
+                                            if (m_ui.m_currentShip->m_abordageShips[i] == ts->m_flagship)
                                             {
-                                                if (ship->m_abordageShips[k] == ts->m_flagship)
-                                                {
-                                                    found = 1;
-                                                    break;
-                                                }
+                                                found = 1;
+                                                break;
                                             }
-                                            if (ts->m_flagship == ship || found)
-                                                ship->m_abordageResults[ts->m_nation] = 2;
                                         }
-                                        if (ts->m_shipCategory != 2)
-                                            m_dispatch->Send_Message(21, 5, 0, g_targetNotifyEventFormat, 2011, ts);
+                                        if (ts->m_flagship == m_ui.m_currentShip || found)
+                                            m_ui.m_currentShip->m_abordageResults[ts->m_nation] = 2;
                                     }
+                                    if (ts->m_shipCategory != 2)
+                                        m_dispatch->Send_Message(21, 5, 0, g_targetNotifyEventFormat, 2011, ts);
                                 }
                             }
-                            if ((ts->m_boardingFlags & 1) == 0)
-                            {
-                                m_api->ExecuteChain(ts->m_entityId);
-                                m_api->DeleteEntity(ts->m_entityId);
-                            }
+                        }
+                        if ((ts->m_boardingFlags & 1) == 0)
+                        {
+                            m_api->ExecuteChain(ts->m_entityId);
+                            m_api->DeleteEntity(ts->m_entityId);
                         }
                     }
                 }
@@ -629,15 +619,14 @@ dword NAVIGATOR::Execute(dword delta)
         }
 
         m_world.m_targetScanTimer -= (int)delta;
-        int currentIndex = -1;
-        for (i = 0; i < m_map.m_targetCount; ++i)
+        int currentIndex = 0;
+        for (; currentIndex < m_map.m_targetCount; ++currentIndex)
         {
-            if (m_map.m_targets[i].id == m_map.m_currentId)
-            {
-                currentIndex = i;
+            if (m_map.m_targets[currentIndex].id == m_map.m_currentId)
                 break;
-            }
         }
+        if (currentIndex >= m_map.m_targetCount)
+            currentIndex = -1;
         m_map.m_currentIndex = currentIndex;
         if (m_map.m_fortId < 0)
             m_map.m_fortId = (int)m_api->FindEntityByName(g_fortEntityNameLifecycle, 0);
@@ -646,29 +635,31 @@ dword NAVIGATOR::Execute(dword delta)
             int id = (int)m_api->FindEntityByName(g_fortCannonEntityNameLifecycle, 0);
             m_map.m_fortCannonId = id;
             if (CanTarget(id))
-                ship->m_statusFlags |= 0x20;
+                m_ui.m_currentShip->m_statusFlags |= 0x20;
         }
         int fortTimer = m_map.m_fortEventTimer - (int)delta;
         m_map.m_fortEventTimer = fortTimer;
         if (fortTimer < 0 && m_map.m_fortCannonId > 0)
         {
             int fortCannon = m_map.m_fortCannonId;
-            dword fortEventResult =
-                (dword)m_dispatch->Send_Message(51916, (dword)fortCannon, (dword)m_map.m_currentId, 0);
+            dword fortEventResult = (dword)m_api->Send_Message(51916, (dword)fortCannon, (dword)m_map.m_currentId, 0);
             m_map.m_fortEventState = (int)fortEventResult;
             SHIP_API *fortEnt = (SHIP_API *)m_api->GetEntity((dword)fortCannon);
-            if (fortEnt && ((NAVIGATOR_SHIP_DATA *)fortEnt->m_player))
-            {
-                int idx = ((NAVIGATOR_SHIP_DATA *)fortEnt->m_player)->m_nation;
-                if (idx >= 0)
-                {
-                    if (ship->m_abordageResults && ship->m_abordageResults[idx] != 2)
-                        m_map.m_fortEventState = 1;
-                }
-            }
-            else
+            if (!fortEnt)
             {
                 m_map.m_fortEventState = 1;
+            }
+            else if ((NAVIGATOR_SHIP_DATA *)fortEnt->m_player)
+            {
+                int idx = ((NAVIGATOR_SHIP_DATA *)fortEnt->m_player)->m_nation;
+                if (idx < 0)
+                {
+                    m_map.m_fortEventState = 1;
+                }
+                else if (m_ui.m_currentShip->m_abordageResults && m_ui.m_currentShip->m_abordageResults[idx] != 2)
+                {
+                    m_map.m_fortEventState = 1;
+                }
             }
             m_map.m_fortEventTimer = 1500;
         }
@@ -677,7 +668,7 @@ dword NAVIGATOR::Execute(dword delta)
 
         if (m_ui.m_zoomInHeld)
         {
-            float newZoom = m_ui.m_zoom + (float)((double)delta * 0.00040000002);
+            float newZoom = m_ui.m_zoom + (float)delta * 0.00040000002f;
             m_ui.m_zoom = newZoom;
             float base = 1.0f;
             if (m_world.m_worldScale != 0.0f)
@@ -690,7 +681,7 @@ dword NAVIGATOR::Execute(dword delta)
         }
         if (m_ui.m_zoomOutHeld)
         {
-            float newZoom = m_ui.m_zoom - (float)((double)delta * 0.00040000002);
+            float newZoom = m_ui.m_zoom - (float)delta * 0.00040000002f;
             m_ui.m_zoom = newZoom;
             float base = 1.0f;
             if (m_world.m_worldScale != 0.0f)
@@ -703,12 +694,11 @@ dword NAVIGATOR::Execute(dword delta)
         }
         for (i = 0; i < m_map.m_targetCount; ++i)
         {
-            NAV_TARGET_RECORD *t = &m_map.m_targets[i];
-            if (t->m_cooldownTimer > 0)
+            if (m_map.m_targets[i].m_cooldownTimer > 0)
             {
-                t->m_cooldownTimer -= (int)delta;
-                if (t->m_cooldownTimer < 0)
-                    t->m_cooldownTimer = 0;
+                m_map.m_targets[i].m_cooldownTimer -= (int)delta;
+                if (m_map.m_targets[i].m_cooldownTimer < 0)
+                    m_map.m_targets[i].m_cooldownTimer = 0;
             }
         }
 
@@ -723,29 +713,25 @@ dword NAVIGATOR::Execute(dword delta)
             {
                 float forwardX = (float)(cos(cur->m_value[4]) * cur->m_speed.z);
                 float forwardZ = (float)(sin(cur->m_value[4]) * cur->m_speed.z);
+                float vec[3];
                 for (i = 0; i < m_map.m_targetCount; ++i)
                 {
-                    NAV_TARGET_RECORD *t = &m_map.m_targets[i];
-                    if (!CanTarget(t->id) || t->id == m_map.m_currentId)
+                    if (!CanTarget(m_map.m_targets[i].id) || m_map.m_targets[i].id == m_map.m_currentId)
                     {
-                        if (t->id != m_map.m_currentId)
+                        if (m_map.m_targets[i].id != m_map.m_currentId)
                         {
-                            SHIP_API *e = (SHIP_API *)m_api->GetEntity((dword)t->id);
+                            SHIP_API *e = (SHIP_API *)m_api->GetEntity((dword)m_map.m_targets[i].id);
                             if (e && (e->unk_40 & 0xC))
                             {
-                                int found = 0;
                                 for (k = 0; k < 8; ++k)
                                 {
-                                    if (ship->m_abordageShips[k] == ((NAVIGATOR_SHIP_DATA *)e->m_player))
-                                    {
-                                        found = 1;
+                                    if (m_ui.m_currentShip->m_abordageShips[k] == ((NAVIGATOR_SHIP_DATA *)e->m_player))
                                         break;
-                                    }
                                 }
-                                if (!found)
+                                if (k == 8)
                                 {
-                                    float dz = e->m_value[2] - cur->m_value[2];
                                     float dx = e->m_value[0] - cur->m_value[0];
+                                    float dz = e->m_value[2] - cur->m_value[2];
                                     float dist = dz * dz + dx * dx;
                                     if (dist < m_ui.m_nearestOtherDist)
                                         m_ui.m_nearestOtherDist = dist;
@@ -755,16 +741,16 @@ dword NAVIGATOR::Execute(dword delta)
                     }
                     else
                     {
-                        SHIP_API *e = (SHIP_API *)m_api->GetEntity((dword)t->id);
+                        SHIP_API *e = (SHIP_API *)m_api->GetEntity((dword)m_map.m_targets[i].id);
                         if (e && (e->unk_40 & 0xC))
                         {
                             NAVIGATOR_SHIP_DATA *ts = ((NAVIGATOR_SHIP_DATA *)e->m_player);
                             if (ts && ts->m_shipClass != 7)
                             {
-                                float dz = e->m_value[2] - cur->m_value[2];
                                 float dx = e->m_value[0] - cur->m_value[0];
+                                float dz = e->m_value[2] - cur->m_value[2];
                                 float dist = dz * dz + dx * dx;
-                                if (((e->unk_40 & 4) || (ship->m_statusFlags & 0x10) == 0)
+                                if (((e->unk_40 & 4) || (m_ui.m_currentShip->m_statusFlags & 0x10) == 0)
                                     && m_ui.m_nearestTargetDist > dist)
                                 {
                                     m_ui.m_nearestTargetDist = dist;
@@ -773,53 +759,56 @@ dword NAVIGATOR::Execute(dword delta)
                                 {
                                     UpdateModeText(1, (int)ts->m_nation);
                                     m_world.m_targetScanTimer = 700;
-                                    m_ui.m_boardingSkill = 0;
-                                    if (ship)
-                                        m_ui.m_boardingSkill = ship->GetSkill(8);
-                                    double boardingValue =
-                                        (double)(m_ui.m_boardingSkill * m_ui.m_boardingUpgradePerPoint);
-                                    float low = (float)m_ui.m_boardingUpgradeMin;
-                                    if (boardingValue < low)
-                                        boardingValue = low;
-                                    float high = (float)m_ui.m_boardingUpgradeMax;
-                                    if (boardingValue > high)
-                                        boardingValue = high;
-                                    if (!m_map.m_abordageTriggered
-                                        && boardingValue * 0.0125 + cur->m_boxX + e->m_boxX + 0.14 > dist
-                                        && (e->unk_40 & 4))
+                                }
+                                m_ui.m_boardingSkill = 0;
+                                if (m_ui.m_currentShip)
+                                    m_ui.m_boardingSkill = m_ui.m_currentShip->GetSkill(8);
+                                float boardingValue = (float)(m_ui.m_boardingSkill * m_ui.m_boardingUpgradePerPoint);
+                                float low = (float)m_ui.m_boardingUpgradeMin;
+                                if (boardingValue < low)
+                                    boardingValue = low;
+                                float high = (float)m_ui.m_boardingUpgradeMax;
+                                if (boardingValue > high)
+                                    boardingValue = high;
+                                if (!m_map.m_abordageTriggered
+                                    && boardingValue * 0.0125f + cur->m_boxX + e->m_boxX + 0.14f > dist
+                                    && (e->unk_40 & 4))
+                                {
+                                    float targetForwardX = (float)(cos(e->m_value[4]) * e->m_speed.z);
+                                    float targetForwardZ = (float)(sin(e->m_value[4]) * e->m_speed.z);
+                                    float diffX = forwardX - targetForwardX;
+                                    float diffZ = forwardZ - targetForwardZ;
+                                    float targetLen =
+                                        (float)sqrt(targetForwardX * targetForwardX + targetForwardZ * targetForwardZ);
+                                    float targetDirX = targetForwardX / targetLen;
+                                    float targetDirY = 0.0f / targetLen;
+                                    float targetDirZ = targetForwardZ / targetLen;
+                                    float len = (float)sqrt(forwardX * forwardX + forwardZ * forwardZ);
+                                    vec[0] = forwardX / len;
+                                    vec[1] = 0.0f / len;
+                                    vec[2] = forwardZ / len;
+                                    if (diffZ * diffZ + diffX * diffX < 0.039999999f
+                                        && fabs(vec[0] * targetDirX + vec[1] * targetDirY + vec[2] * targetDirZ) > 0.82)
                                     {
-                                        float targetForwardX = (float)(cos(e->m_value[4]) * e->m_speed.z);
-                                        float targetForwardZ = (float)(sin(e->m_value[4]) * e->m_speed.z);
-                                        float diffX = forwardX - targetForwardX;
-                                        float diffZ = forwardZ - targetForwardZ;
-                                        float len =
-                                            (float)sqrt((double)forwardZ * forwardZ + (double)forwardX * forwardX);
-                                        float vec[3];
-                                        vec[0] = forwardX / len;
-                                        vec[1] = 0.0f / len;
-                                        vec[2] = forwardZ / len;
-                                        if (diffZ * diffZ + diffX * diffX < 0.039999999f)
+                                        NAVIGATOR_SHIP_DATA *tship = ((NAVIGATOR_SHIP_DATA *)e->m_player);
+                                        m_ui.m_targetMode = 2;
+                                        m_ui.m_selectedTargetShip = tship;
+                                        if (tship && CanTarget(tship->m_entityId))
                                         {
-                                            NAVIGATOR_SHIP_DATA *tship = ((NAVIGATOR_SHIP_DATA *)e->m_player);
-                                            m_ui.m_targetMode = 2;
-                                            m_ui.m_selectedTargetShip = tship;
-                                            if (tship && CanTarget(tship->m_entityId))
+                                            float ourCrewPower = (float)(m_ui.m_currentShip->m_crewCount
+                                                                         * (m_ui.m_currentShip->GetSkill(6) + 1));
+                                            float enemyCrewPower =
+                                                (float)(tship->m_crewCount * (tship->GetSkill(6) + 1)) * 1.2f;
+                                            if (tship->m_nation == 1)
+                                                enemyCrewPower = enemyCrewPower + enemyCrewPower;
+                                            if (enemyCrewPower >= ourCrewPower)
                                             {
-                                                float ourCrewPower =
-                                                    (float)(ship->m_crewCount * (ship->GetSkill(6) + 1));
-                                                double enemyCrewPower =
-                                                    (double)(tship->m_crewCount * (tship->GetSkill(6) + 1)) * 1.2;
-                                                if (tship->m_nation == 1)
-                                                    enemyCrewPower = enemyCrewPower + enemyCrewPower;
-                                                if (enemyCrewPower >= ourCrewPower)
-                                                {
-                                                    m_api->Send_Message(17, 0, 2, g_abordageLoaderEventFormat,
-                                                                        strlen(g_abordageLoaderName) + 1,
-                                                                        g_abordageLoaderData);
-                                                    m_api->Send_Message(14, 3, 0, g_abordagePairEventFormat,
-                                                                        ship->m_entityId, tship->m_entityId);
-                                                    m_map.m_abordageTriggered = 1;
-                                                }
+                                                m_api->Send_Message(17, 0, 2, g_abordageLoaderEventFormat,
+                                                                    strlen(g_abordageLoaderName) + 1,
+                                                                    g_abordageLoaderData);
+                                                m_api->Send_Message(14, 3, 0, g_abordagePairEventFormat,
+                                                                    m_ui.m_currentShip->m_entityId, tship->m_entityId);
+                                                m_map.m_abordageTriggered = 1;
                                             }
                                         }
                                     }
@@ -838,10 +827,9 @@ dword NAVIGATOR::Execute(dword delta)
                 {
                     if (m_map.m_coordinator->GetInt(11) & 4)
                     {
-                        float vec[3];
                         m_map.m_coordinator->GetVec3(3, (CVECTOR *)vec);
-                        float dz = vec[2] - cur->m_value[2];
                         float dx = vec[0] - cur->m_value[0];
+                        float dz = vec[2] - cur->m_value[2];
                         float dist = dz * dz + dx * dx;
                         if (dist * 0.033333335f < m_ui.m_nearestTargetDist)
                             m_ui.m_nearestTargetDist = dist * 0.033333335f;
@@ -851,27 +839,25 @@ dword NAVIGATOR::Execute(dword delta)
             if (m_ui.m_nearestOtherDist < 220.0f || m_ui.m_nearestTargetDist < 220.0f)
                 m_api->Send_Message(12, 3, 0, 0);
 
-            ship->m_statusFlags &= ~0x40u;
+            m_ui.m_currentShip->m_statusFlags &= ~0x40u;
             SHIP_API *camEnt = (SHIP_API *)m_api->GetEntity((dword)m_map.m_currentId);
-            if (camEnt && !m_ui.m_cameraActive)
+            if (camEnt)
             {
-                float dz = m_ui.m_camZ - camEnt->m_matrix[14];
                 float dx = m_ui.m_camX - camEnt->m_matrix[12];
-                if (dz * dz + dx * dx >= 48.0)
-                {
-                    if (m_ui.m_targetMode < 0 && m_ui.m_nearestTargetDist > 220.0f)
-                        m_ui.m_targetMode = 0;
-                }
-                else
+                float dz = m_ui.m_camZ - camEnt->m_matrix[14];
+                if (!m_ui.m_cameraActive && dz * dz + dx * dx < 48.0)
                 {
                     m_ui.m_targetMode = 1;
-                    ship->m_statusFlags |= 0x40u;
+                    m_ui.m_currentShip->m_statusFlags |= 0x40u;
+                }
+                else if (m_ui.m_targetMode < 0 && m_ui.m_nearestTargetDist > 220.0f)
+                {
+                    m_ui.m_targetMode = 0;
                 }
             }
-            else
+            else if (m_ui.m_targetMode < 0 && m_ui.m_nearestTargetDist > 220.0f)
             {
-                if (m_ui.m_targetMode < 0 && m_ui.m_nearestTargetDist > 220.0f)
-                    m_ui.m_targetMode = 0;
+                m_ui.m_targetMode = 0;
             }
         }
         else
@@ -881,19 +867,21 @@ dword NAVIGATOR::Execute(dword delta)
         }
 
         int state = m_ui.m_targetMode;
-        dword statusFlags = ship->m_statusFlags & 0xFFFFFFFAu;
-        ship->m_statusFlags = statusFlags;
-        if (state == 0)
-            ship->m_statusFlags = statusFlags | 1;
-        else if (state == 1)
+        dword statusFlags = m_ui.m_currentShip->m_statusFlags & 0xFFFFFFFAu;
+        m_ui.m_currentShip->m_statusFlags = statusFlags;
+        switch (state)
         {
-            if (m_ui.m_nearestTargetDist > 220.0f && g_townNationData[0] != 1)
-                ship->m_statusFlags = statusFlags | 1;
-        }
-        else if (state == 2)
-        {
-            ship->m_statusFlags = statusFlags | 4;
-            ship->m_targetShip = m_ui.m_selectedTargetShip;
+            case 0:
+                m_ui.m_currentShip->m_statusFlags = statusFlags | 1;
+                break;
+            case 1:
+                if (m_ui.m_nearestTargetDist > 220.0f && g_townNationData[0] != 1)
+                    m_ui.m_currentShip->m_statusFlags = statusFlags | 1;
+                break;
+            case 2:
+                m_ui.m_currentShip->m_statusFlags = statusFlags | 4;
+                m_ui.m_currentShip->m_targetShip = m_ui.m_selectedTargetShip;
+                break;
         }
 
         int targetsUpdateTimer = (int)delta + m_world.m_targetsUpdateTimer;
@@ -905,24 +893,24 @@ dword NAVIGATOR::Execute(dword delta)
         }
         if (m_map.m_waypointCount)
         {
-            NAV_POINT waypointStart;
             NAV_POINT waypointEnd;
+            NAV_POINT waypointStart;
             NAV_POINT out;
             waypointStart.x = (int)(m_map.m_waypoints[0].x1 / m_map.m_worldToMapScale);
             waypointStart.y = (int)(m_map.m_waypoints[0].z1 / m_map.m_worldToMapScale);
             waypointEnd.x = (int)(m_map.m_waypoints[0].x2 / m_map.m_worldToMapScale);
             waypointEnd.y = (int)(m_map.m_waypoints[0].z2 / m_map.m_worldToMapScale);
-            bool clear = m_map.FindPath2(waypointStart.x, waypointStart.y, waypointEnd.x, waypointEnd.y) != 0;
+            int clear = m_map.FindPath2(waypointStart.x, waypointStart.y, waypointEnd.x, waypointEnd.y);
             if (!clear)
             {
                 NAV_POINT *clearedPoint = m_map.StepToClear(&out, &waypointStart);
                 waypointStart = *clearedPoint;
-                clear = m_map.FindPath2(waypointStart.x, waypointStart.y, waypointEnd.x, waypointEnd.y) != 0;
+                clear = m_map.FindPath2(waypointStart.x, waypointStart.y, waypointEnd.x, waypointEnd.y);
                 if (!clear)
                 {
                     clearedPoint = m_map.StepToClear(&out, &waypointEnd);
                     waypointEnd = *clearedPoint;
-                    clear = m_map.FindPath2(waypointStart.x, waypointStart.y, waypointEnd.x, waypointEnd.y) != 0;
+                    clear = m_map.FindPath2(waypointStart.x, waypointStart.y, waypointEnd.x, waypointEnd.y);
                 }
             }
             if (clear)
@@ -934,12 +922,12 @@ dword NAVIGATOR::Execute(dword delta)
                     m_map.m_routes[i].x = (float)m_map.m_path[i].x * m_map.m_worldToMapScale;
                     m_map.m_routes[i].y = (float)m_map.m_path[i].y * m_map.m_worldToMapScale;
                 }
-                m_dispatch->Send_Message(2021, (dword)m_map.m_waypoints[0].id, m_id, g_routesEventFormat,
-                                         12 * m_map.m_pathCount, m_map.m_routes);
+                m_api->Send_Message(2021, (dword)m_map.m_waypoints[0].id, m_id, g_routesEventFormat,
+                                    12 * m_map.m_pathCount, m_map.m_routes);
             }
             else
             {
-                m_dispatch->Send_Message(3, (dword)m_map.m_waypoints[0].id, m_id, 0);
+                m_api->Send_Message(3, (dword)m_map.m_waypoints[0].id, m_id, 0);
             }
             m_map.m_waypointCount--;
             for (i = 0; i < m_map.m_waypointCount; ++i)

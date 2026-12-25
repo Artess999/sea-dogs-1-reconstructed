@@ -3,10 +3,46 @@
 Status: **IN PROGRESS** (target closure still open). Current RTM measurement:
 
 - `Implemented: 100.00% (97/97)`
-- `Accuracy: 85.26%`, `Progress: 85.26%`
-- `.text` accepted/analysis parity: `0x12280` bytes on both sides
-- `datacmp` 363 variables / 0 issues, `verexp` empty
+- `Accuracy: 85.45%`, `Progress: 85.45%`
+- `.text` accepted/analysis parity: `0x122f0` bytes on both sides
+- `datacmp` 363 variables / 0 issues, `verexp` empty, 6/6 vtables 100%
 - C4715 is expected for `SendTargetEvent` (reference leaves EAX unchanged on non-return paths); existing `h_mapui.cpp` C4244 warnings remain
+
+## `NAVIGATOR::Execute` 55.71% -> 74.29% (functional identity pass, 2026-12-25)
+
+Checked `0x100048E0` against the REA IDA dump
+`ref/rea/ida/NAVIGATOR/asm/100048E0.asm` and pseudocode
+`ref/rea/ida/NAVIGATOR/pseudocode/functions/100048E0.c`. Functional fixes
+recovered from the reference body:
+
+1. The target-event abordage search loops `k` 0..7 but indexes
+   `m_abordageShips[i]` (outer target index), matching the reference; the
+   nearest-other search uses `m_abordageShips[k]` and `k == 8` after break.
+2. Fort event state now matches the reference branches: null `fortEnt` sets
+   state 1, null `m_player` leaves it unchanged, negative nation sets 1;
+   fort-event and waypoint `Send_Message` calls use `m_api` (the dispatch
+   event uses `m_dispatch`).
+3. Boarding skill/boarding-value and the boarding proximity geometry run for
+   every candidate target outside the target-scan timer branch; the
+   `Send_Message(3005)` dispatch is inside the
+   `!abordageTriggered && proximity > dist && (flags & 4)` block, after the
+   alignment check. Added the missing normalized target-direction dot check
+   `fabs(vec . targetDir) > 0.82`, with single-precision constants
+   (`0.00035714285f`, `0.00040000002f`, `0.0125f`, `0.14f`, `1.2f`) and
+   float `boardingValue`/`enemyCrewPower`.
+4. Camera `dx`/`dz` declaration/order, the `int clear` FindPath2 results,
+   the `switch (state)` target-status block, and the `currentIndex` loop
+   form were aligned with the reference.
+
+Direct `m_map.m_targets[i]` indexing (no cached target pointer) and the
+currentIndex-as-loop-index form reproduce the reference register allocation
+(zero in EBX, delta in EDI) and raise the row 55.71% -> 74.29%. The
+remaining row residue is compiler scheduling/register/stack-slot ties:
+frame is `0x38` vs reference `0x50`, instruction count 973 vs 982, and the
+boarding FPU spill/sinking and branch offsets differ; no missing logic remains.
+Module measured Accuracy/Progress **85.45%**, Implemented **100.00% (97/97)**,
+`.text` parity `0x122f0`, `datacmp` 363 variables / 0 issues, `verexp` empty,
+6/6 vtables 100%.
 
 ## `NAVIGATOR_MAP::BuildPath` closure with by-value target (2026-12-25)
 
