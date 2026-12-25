@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (reccmp closure not reached yet). All **59/59** reccmp
 function rows are implemented/matched at row level (`Implemented 100.00%`);
-reccmp `--nolib` Accuracy/Progress is **94.36%**; `datacmp` **174 variables /
+reccmp `--nolib` Accuracy/Progress is **94.67%**; `datacmp` **174 variables /
 0 issues**; empty `verexp`; all
 **5 vtables 100%**; annotations lint clean and PE missed-method audit clean.
 The target remains IN PROGRESS until reccmp closure. The rows below 100% are
@@ -14,12 +14,12 @@ placeholder comments, no simplified paths).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **94.36%**, Progress **94.36%**, Implemented **100.00% (59 / 59)** |
+| `reccmp --nolib` | Accuracy **94.67%**, Progress **94.67%**, Implemented **100.00% (59 / 59)** |
 | exact/inspected rows | 47 function rows raw 100% + all 5 vtable rows raw 100% (52 rows total); `CreateEntity` (0x100038e0) and the split-out out-of-line `SHIP::SHIP` constructor (0x10003900) both raw 100%; exact rows include the folded Entity/SHIP_BASE stubs, controls lookup, CVECTOR::Set/LengthSq, SHIP_IDF lifecycle/load record/Open and scalar deleting destructor, VecDivide, `SHIP::Init` effective 100% (raw 99.69%), `SHIP::f2`, `SHIP::IsMode`, PLAYER::UpdateExperienceFor, PLAYER::ApplyDamage, Entity/SHIP destructors, CRT `_fopen`/`__fsopen`/`_srand` |
 | `reccmp-datacmp --all --verbose` | **174 variables, 0 issues** (all module strings, mutable globals, the three INI `g_iniHashDelimiter` arrays, BSS buffers and `flt_1001E844[16]`) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **5 tables, 100%**: `SHIP_BASE` `0x1001b0e0`, `Entity` `0x1001b10c`, `SHIP_IDF` `0x1001b21c`, `SHIP` `0x1001b338`, `SHIP_MID` `0x1001b378` |
-| `.text` | accepted/analysis parity `.text 0x16eaa bytes on both sides` (`build_debug_vc6.py --target SHIP --skip-build`) |
+| `.text` | accepted/analysis parity `.text 0x174da bytes on both sides` (`build_debug_vc6.py --target SHIP --skip-build`) |
 | toolchain | VS6 **SP3** `C2` 12.00.**8447**, `CL` 12.00.8168, `C1`/`C1XX` 12.00.8472, `LINK` 6.00.8447 + RTM `VC98\LIB`, `/ML`; ref Rich 8 entries (module objects `0x0b/8447` x9), ours 7 entries (`0x0b/8447` x8); verdict **LIB-DIFF** (ref-only `0xc1c7b`, count diffs `0x10000` 57/56, `0xa1fe8` 92/90, `0xb20ff` 9/8, `0xc1c7b` 2/0) |
 | target row | `tools/recon/targets.json` SHIP cflags `/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy /Ow` (disables `/O2`'s `/Gf` string pooling so the `"\\"` literal takes C2's known-length `strcat` path), with `file_cflags` `z_vec.cpp: ["/Ob2"]` for the inline scalar-deleting-destructor copy; libs/ldflags empty |
 | source layout | `sd1_source/SHIP/`: `SHIP.h` (types/interfaces/layouts), `SHIP_data.h` + `0_data.cpp` (157 module strings + BSS/mutable globals and `flt_1001E844[16]`), `a_core.cpp` (path/IDF load/query, PLAYER helpers, factory/out-of-line SHIP constructor/destructor), `a_base.cpp` (SHIP_BASE/controls helpers), `b_physics.cpp` (UpdateState/WaveMotion), `c_ship.cpp` (Init, Execute, AdvancedExecute, ProcessMessage, CriticalHit, Sink, HitEffect, UpdateSails, LoadDef), `e_giants.cpp` (Move, PointMove, OnWave), `z_process.cpp` (ProcessMessage(BYTE*)), `z_vec.cpp` (CVECTOR, VecDivide, out-of-line SHIP_IDF constructor/destructor) |
@@ -329,3 +329,17 @@ Implemented **100.00% (59 / 59)**; `datacmp` **174 variables, 0 issues**;
 raw/effective by porting the shared `FindMarker` source shape (early
 `goto fail`, pointer post-increment match loop, shared `found` block and
 spilled-length tail test).
+
+## `SHIP::SHIP` exact match (2026-12-25)
+
+`SHIP::SHIP` (`0x10003900`) now closes at **100.00%** raw/effective. The only
+remaining diff was the order of the two dead stack-temp stores emitted for
+`m_state.m_sinkAngVel = CVECTOR(0.0f)`: the reference stores the temporary
+fields in descending slot order (`z`, `y`, `x`), while the shared inline
+`CVECTOR(float)` constructor assigns ascending (`x`, `y`, `z`). `a_core.cpp`
+defines `CVECTOR_FLOAT_REVERSE` before `SHIP.h`; `cvector.h` selects the
+reversed assignment order only for that translation unit (the Init TU still
+matches the reference ascending order). No logic change; SHIP `reccmp --nolib`
+is Accuracy **94.67%**, Progress **94.67%**, Implemented **100.00% (59 / 59)**;
+`datacmp` 174 variables / 0 issues; vtables 5 tables / 100%; `.text` parity
+`0x174da`.

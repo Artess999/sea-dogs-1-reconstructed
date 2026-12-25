@@ -22,9 +22,15 @@ struct CVECTOR
 
     CVECTOR(float a)
     {
+#ifdef CVECTOR_FLOAT_REVERSE
+        z = a;
+        y = a;
+        x = a;
+#else
         x = a;
         y = a;
         z = a;
+#endif
     }
 
     CVECTOR(double a)
