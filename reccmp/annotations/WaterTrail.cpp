@@ -2,7 +2,8 @@
 // Nameref markers only: not compiled and in no project, so line data is untouched.
 // Addresses are the reference image's. The module function set comes from
 // tools/recon/ref_inventory.py (45 module bodies) plus the three scalar
-// deleting destructors that IDA names with the CRT facet signature.
+// deleting destructors that IDA names with the CRT facet signature and the
+// IDA-merged WATER_TRAIL constructor at 0x10003160 (split from CreateEntity).
 
 // FUNCTION: WaterTrail 0x10001000 SYMBOL
 // ??0WATER_TRAIL_BASE@@QAE@XZ
@@ -84,6 +85,8 @@
 // ?ClipPolygon@@YIEPAUTRAIL_LINE@@@Z
 // FUNCTION: WaterTrail 0x10003140 SYMBOL
 // ?CreateEntity@@YAPAVEntity@@PAD@Z
+// FUNCTION: WaterTrail 0x10003160 SYMBOL
+// ??0WATER_TRAIL@@QAE@XZ
 // FUNCTION: WaterTrail 0x100031f0 SYMBOL
 // ??_GWATER_TRAIL@@UAEPAXI@Z
 // LIBRARY: WaterTrail 0x100040dd SYMBOL

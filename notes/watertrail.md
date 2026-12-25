@@ -1,18 +1,21 @@
 # WATER TRAIL - reconstruction record
 
-Status: **IN PROGRESS** (2026-12-23). First pass complete: **45/45**
+Status: **IN PROGRESS** (2026-12-25). First pass complete: **45/45**
 inventory module bodies implemented and matched, plus the two
 IDA-misnamed scalar deleting destructors (`TRAIL_POINT` `0x100017a0` and
-`TRAIL_PARTICLE` `0x10001c40`) = **47/47** catalogued module `FUNCTION`
-rows (`Implemented == function_count`); `datacmp` **35 variables / 0
-issues**; `verexp` empty; all **6 vtables 100%**; PE structural audit clean
-in the module code range. Forty function rows are exact; seven
-rows are open source-form/scheduling/register-allocation residues or the
-documented `BuildStrip` `int3` caveat. No raw pointer arithmetic, dummy
-variables, artificial volatility, inline assembly, cast chains or
-`COMMON_H` edits were added. The two extra `FUNCTION` markers correspond
-to library-class inventory bodies whose IDA names are the CRT facet
-signature; they are the module's scalar deleting destructors.
+`TRAIL_PARTICLE` `0x10001c40`) and the IDA-merged `WATER_TRAIL`
+constructor at `0x10003160` (split from `CreateEntity`) = **48/48**
+catalogued module `FUNCTION` rows (`Implemented == function_count`);
+`datacmp` **35 variables / 0 issues**; `verexp` empty; all **6 vtables
+100%**; PE structural audit clean in the module code range. Forty-two
+function rows are exact; six rows are open source-form/scheduling/
+register-allocation residues or the documented `BuildStrip` `int3`
+caveat. No raw pointer arithmetic, dummy variables, artificial
+volatility, inline assembly, cast chains or `COMMON_H` edits were added.
+Two of the extra `FUNCTION` markers correspond to library-class inventory
+bodies whose IDA names are the CRT facet signature; they are the
+module's scalar deleting destructors. The third extra marker is the
+split `WATER_TRAIL` constructor (`0x10003160`).
 
 The three scalar deleting destructors (`WATER_TRAIL_CORE` `0x100011a0`,
 `TRAIL_POINT` `0x100017a0`, `TRAIL_PARTICLE` `0x10001c40`) are now exact.
@@ -26,35 +29,40 @@ also inlined `TRAIL_POINT::Update`/the destructors into their cross-class
 callers and emptied several helper bodies; splitting the TUs restores every
 reference symbol. After the move the ICF survivor names changed:
 `0x10001050` is `??_EWATER_TRAIL_BASE@@UAEPAXI@Z` and `0x10001090` is
-`?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z` in our PDB, and the catalogue
-uses those folded names.
+`?ProcessMessage@Entity@@UAEKPAE@Z` in our PDB, and the catalogue
+uses those folded names. `CreateEntity` splits the IDA-merged reference
+body at the out-of-line constructor entry `0x10003160` (`??0WATER_TRAIL@@QAE@XZ`);
+the constructor body and factory stub are exact. `#pragma inline_depth(0)`
+scoped to `CreateEntity` keeps the header-inline constructor out-of-line,
+which also preserves the folded `Entity::ProcessMessage` survivor name
+(without it the extra constructor COMDAT flips ICF to `Entity::Execute`).
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **96.06%**, Progress **96.06%**, Implemented **100.00% (47 / 47)** |
-| exact rows | **40 / 47** function rows at 100% + **6 / 6** vtables at 100% (46 / 53 JSON function+vtable rows); 7 open function rows listed below |
+| `reccmp --nolib` | Accuracy **97.05%**, Progress **97.05%**, Implemented **100.00% (48 / 48)** |
+| exact rows | **42 / 48** function rows at 100% + **6 / 6** vtables at 100% (48 / 54 JSON function+vtable rows); 6 open function rows listed below |
 | `reccmp-datacmp --all --verbose` | **35 variables, 0 issues** (all MATCH) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **6 tables, 100%**: `WATER_TRAIL_BASE` `0x1000a0a0`, `Entity` `0x1000a0cc`, `WATER_TRAIL_CORE` `0x1000a0f0`, `TRAIL_POINT` `0x1000a10c`, `TRAIL_PARTICLE` `0x1000a168`, `WATER_TRAIL` `0x1000a180` |
-| `.text` | ref **`0x8e12`**, accepted/analysis **`0x8d22`** (-`0xf0`); analysis parity `.text 0x8d22 bytes on both sides` |
+| `.text` | ref **`0x8e12`**, accepted/analysis **`0x8d32`** (-`0xe0`); analysis parity `.text 0x8d32 bytes on both sides` |
 | `.rdata` | ref **`0xaa3`**, accepted **`0xa93`**, analysis **`0xab3`** (debug-directory shift on analysis) |
 | `.data` | ref **`0x4d260`**, accepted/analysis **`0x4d460`** (+`0x200`; BSS/linker layout differs, data matches by name via `datacmp`) |
 | `.reloc` | ref **`0xd58`**, ours **`0xd34`** |
 | toolchain | VS6 SP3 (`0x0b/8447` module objects x5) + RTM `VC98\LIB`, `/ML`, `/GX-`; Rich **`COMPILER-MATCH`** (all 7 entries identical, 0 ref-only/ours-only) |
 | target row | `tools/recon/targets.json`: DLL `WaterTrail.dll`, `libs` `[]`, `/Ow /Ob2`; five translating units `a_base.cpp`, `b_core.cpp`, `c_points.cpp`, `d_helpers.cpp`, `e_entity.cpp` keep the reference 5 Rich module objects |
-| analysis parity | `.text 0x8d22 bytes on both sides` (`python tools\reccmp\build_debug_vc6.py --target WaterTrail`) |
+| analysis parity | `.text 0x8d32 bytes on both sides` (`python tools\reccmp\build_debug_vc6.py --target WaterTrail`) |
 | structure audit | module code range `0x10001000..0x10003e10` = first module `FUNCTION` to first `LIBRARY` (`??3`): **1** span, `0x10002501` size 47, class **padding** (`gap immediately after a walked body`); **0** code/unclassified spans in the module range; `structure_only_strong` empty, one weak outside-IDA start `0x10009118` (CRT; 0 strong). All other 47 audit spans are above the module range (first at `0x10006f57`; `padding=803B/30s`, `data=62B/2s`, `code=2024B/4s`, `unclassified=720B/12s`). `blindspots`: 54 annotated at start, 0 interior only, 201 blind procedures (CRT/library), `gap-unexplained: 1 (0 with non-padding bytes)`, Ghidra 162 procedures / 160 same-start / 95 IDA-only / 0 Ghidra-only |
-| catalogue | `ref_inventory --check-catalogue`: **45 module bodies, all marked, no missing body**; annotation has **47 FUNCTION**, **7 LIBRARY**, **35 GLOBAL**, **6 VTABLE** markers; `annotations_lint.py` clean (exit 0). The 47 `FUNCTION` markers are 45 inventory module bodies + 2 scalar deleting destructors (`0x100017a0`, `0x10001c40`); `ref_inventory` lists those two as library-class `??_Gfacet@locale@std@@UAEPAXI@Z_0/_1` (expected review entries) |
+| catalogue | `ref_inventory --check-catalogue`: **45 module bodies, all marked, no missing body**; annotation has **48 FUNCTION**, **7 LIBRARY**, **35 GLOBAL**, **6 VTABLE** markers; `annotations_lint.py` clean (exit 0). The 48 `FUNCTION` markers are 45 inventory module bodies + 2 scalar deleting destructors (`0x100017a0`, `0x10001c40`) + the split `WATER_TRAIL` constructor (`0x10003160`); `ref_inventory` lists those two destructors as library-class `??_Gfacet@locale@std@@UAEPAXI@Z_0/_1` (expected review entries) |
 
-The 47 `FUNCTION` markers are UTF-8 and not compiled. The 7 `LIBRARY`
+The 48 `FUNCTION` markers are UTF-8 and not compiled. The 7 `LIBRARY`
 markers cover first library body `??3` at `0x10003e10`, `_rand`, `__ftol`,
 `__CIpow`, `_pow`, `??2` at `0x100040dd`, and the startup helper
 `__DllMainCRTStartup@12` at `0x100041a3` (reference inventory names it
-`DllEntryPoint`). Excluding the startup helper from the `--nolib` rows is
-why the function count is 47 rather than the earlier 48 (the extra row was
-never a module body).
+`DllEntryPoint`). Excluding the startup helper and the seven library rows
+from `--nolib` leaves the 48 function rows: 45 module bodies + 2 scalar
+deleting destructors + the split constructor.
 
 ## Inventory and catalogue
 
@@ -83,11 +91,11 @@ Module layout recovered from the reference:
 
 ## Non-exact function rows
 
-All 40 other function rows are exact 100% (base/Entity folded stubs, core
+All 42 other function rows are exact 100% (base/Entity folded stubs, core
 ctor/destructor/render/field setters, point/particle ctor/destructor/update,
 `TRAIL_POINT::Reset`, `TRAIL_POINT::Append`, clip/line/projection helpers, `CopyXYZ`, `Eval` overloads,
 `IntersectClipVertices`, `ProjectVertexToLines`, `ProjectVertexToEdges`,
-`FinishVertexUV`, `ClipPolygon`,
+`FinishVertexUV`, `ClipPolygon`, `CreateEntity`, `WATER_TRAIL::WATER_TRAIL`,
 `WATER_TRAIL_CORE`/`TRAIL_POINT`/`TRAIL_PARTICLE`/`WATER_TRAIL` scalar
 deleting destructors, `WATER_TRAIL::ProcessMessage` and all six vtables). Remaining rows:
 
@@ -96,15 +104,20 @@ deleting destructors, `WATER_TRAIL::ProcessMessage` and all six vtables). Remain
 | 0x10001210 | `WATER_TRAIL_CORE::Update` | 31.30 | Source-form/stack-frame/register tie-break: 194 vs 166 lines; reference allocates `sub esp,0x3c` and keeps the bisection endpoint copies in stack slots, ours uses `0x20` and reuses registers; all arithmetic, midpoint bisection, `Spawn` loop, frame division and state writes match the reference pseudocode. No missing handler/statement. |
 | 0x100015f0 | `WATER_TRAIL_CORE::Spawn` | 96.83 | Two-line register initialisation order (`test/mov` setup vs `mov dl,1`); logic identical. |
 | 0x10001db0 | `TRAIL_PARTICLE::Render` | 99.63 | One instruction-order difference remains: the reference `memset` expansion (`rep stosd`) precedes the descriptor zero/-1 stores, while ours follows them. Source ordering the zero/-1 stores before `memset` keeps the shared zero constant in `eax` (only the `rep` position differs); placing `memset` first makes VC6 color the zero constant `edi` across the tail loop, adding two `xor edi,edi` definitions and `cmp` in place of `test` (94.66). Candidate bound compares signed int addresses against the reference end symbol; semantics match. |
-| 0x10002130 | `BuildStrip` | 48.04 | Source-form/stack-frame/register allocation and branch layout differ; all geometry, line clipping, candidate drop/swap, fan triangulation, projections and diffuse packing follow the reference. **Caveat:** reference contains a literal `int3` at `0x10002500` in the degenerate zero-length-first-edge branch; the no-inline-assembly rule forbids emitting it, so our code takes the normal zero-length fallback there. That byte also creates the reference structural audit's single padding-class span `0x10002501..0x10002530` (47 bytes). `#pragma optimize("y", off)` is scoped to this function to force the reference EBP frame (the reference's inline debug trap/frame pointer is the likely original cause); it is the only pragma in the module. |
-| 0x10003140 | `CreateEntity` | 56.47 | Compiler register-save/zero-register allocation around operator `new` and inline `WATER_TRAIL` constructor. Source uses explicit `::operator new(sizeof(WATER_TRAIL))`, null check and placement new; object layout/initialisers match. |
+| 0x10002130 | `BuildStrip` | 48.04 | Source-form/stack-frame/register allocation and branch layout differ; all geometry, line clipping, candidate drop/swap, fan triangulation, projections and diffuse packing follow the reference. **Caveat:** reference contains a literal `int3` at `0x10002500` in the degenerate zero-length-first-edge branch; the no-inline-assembly rule forbids emitting it, so our code takes the normal zero-length fallback there. That byte also creates the reference structural audit's single padding-class span `0x10002501..0x10002530` (47 bytes). `#pragma optimize("y", off)` is scoped to this function to force the reference EBP frame (the reference's inline debug trap/frame pointer is the likely original cause); it is the module's only `optimize` pragma (`e_entity.cpp` also scopes `#pragma inline_depth(0)` to `CreateEntity`). |
 | 0x100034d0 | `WATER_TRAIL::Realize` | 99.42 | One scheduling line: alpha `fsubr` moved across the service method setup; same sequence/colors/rendering. |
 | 0x100038a0 | `WATER_TRAIL::UpdateTrail` | 79.12 | Register allocation now matches the reference (`head` particle pointer in `edi`, `chosen`/late `delta` in `ebp`; the pointer is re-established before the spawn block so VC6 does not rematerialize the LEA ahead of `chosen`). Remaining differences are scheduling/register tie-breaks: early `delta` reload uses `ebp` at entry instead of the reference `edx` at the add, the fallback retains one extra chosen-null check, matrix-expression accumulator shapes still differ on seven `fld`/`fmul` operand-order pairs (A1/A2/B0/B1), and the tail power/argument setup uses `edx`/`eax` instead of `ecx`/`edx`. All arithmetic, list links, state writes and calls match. |
 
 ## Verification notes
 
 - `python tools\reccmp\build_debug_vc6.py --target WaterTrail` reports
-  `.text 0x8d22 bytes on both sides` and the accepted/analysis PDB agrees.
+  `.text 0x8d32 bytes on both sides` and the accepted/analysis PDB agrees.
+- `CreateEntity` (`0x10003140`) is split from the IDA-merged
+  `WATER_TRAIL::WATER_TRAIL` constructor (`0x10003160`) by a catalogue marker;
+  both rows are 100%. `#pragma inline_depth(0)` is scoped to the final
+  `CreateEntity` definition in `e_entity.cpp`; resetting is unnecessary
+  because no code follows it, and it preserves the reference ICF survivor
+  name for the folded `Entity` stubs.
 - `reccmp-datacmp --target WaterTrail --all --verbose` reports
   `WaterTrail.dll - Variables: 35. Issues: 0`; every variable MATCH
   (including BSS globals with identical uninitialised reference bytes).

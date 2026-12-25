@@ -362,15 +362,8 @@ void WATER_TRAIL::UpdateTrail(dword delta)
     m_core.Update(delta, worldA, worldB, sinHeading, cosHeading, power);
 }
 
-inline void *operator new(unsigned int, void *placement)
-{
-    return placement;
-}
-
+#pragma inline_depth(0)
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
-    WATER_TRAIL *trail = (WATER_TRAIL *)::operator new(sizeof(WATER_TRAIL));
-    if (!trail)
-        return 0;
-    return new (trail) WATER_TRAIL;
+    return new WATER_TRAIL;
 }
