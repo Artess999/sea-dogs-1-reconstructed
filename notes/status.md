@@ -1660,3 +1660,19 @@ import or resource is missing.
   `int` surface parameters; no reference STATUS DLL string names the method or
   local variables, so the semantic `destSurface`/`sourceSurface` names and the
   existing STATUS global names are retained.
+
+- **CSGoods::Scroll_Tovar (0x10009840) exact and REA recheck (2026-12-25):**
+  row is now `100%` (up from 33.07%; STATUS Accuracy/Progress -> **99.39%**,
+  Implemented 229 / 229, `.text` parity `0x1b1ea`, `datacmp` 1078 variables /
+  0 issues, `verexp` empty, 12 vtables 100%). REA IDA/Ghidra bodies confirm
+  the switch over `m_drawMode` (case 0 scroll thumb, case 1 the two control
+  buttons), `GetSpriteRect(g_scrollThumbMiddleImage, &rc)` + `BlitRect` +
+  thumb top/middle/bottom blits, the `(thumbSize == 0)` normalization, and
+  the `m_dirty` -> `m_redrawGoods`/`m_redraw` tail. The canonical
+  `g_strLogCSGoodsScrollTovar` signature string anchors `(CScroll *s, char
+  *Temp)`. Source-shape closure: use `switch` (case 1 laid out inline, case 0
+  after), model `CScroll` +0x19C/+0x1A0 as `CControl *m_buttons[2]` indexed by
+  the button loop (update `CScroll::Setup` zeroing), reuse the `RECT rc`
+  top/bottom fields for the thumb y/bottom positions so the frame is `0x20`
+  and the loop index stays in `edi`, and keep the separate `part`/`buttonIndex`
+  loops (sharing one pre-switch index spills `s` and adds 4 frame bytes).

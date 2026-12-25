@@ -675,39 +675,44 @@ void __fastcall CSGoods::Scroll_Tovar(CScroll *s, char *Temp)
     CSGoods *self = (CSGoods *)Temp;
     try
     {
-        if (s->m_drawMode == 0)
+        switch (s->m_drawMode)
         {
-            RECT rc;
-            g_api2d->GetSpriteRect(g_scrollThumbMiddleImage, &rc);
-            BlitRect(self->m_canvasSurface, self->m_backgroundSurface, &s->m_rect, 0, 0, 0);
-
-            int thumbSize = s->m_thumbSize;
-            if (thumbSize == 0)
-                thumbSize = 1;
-            BlitImageAuto(self->m_canvasSurface, g_scrollThumbTopImage, s->m_rect.left + 2, s->m_thumbPos, 1);
-
-            int y = s->m_thumbPos + 19;
-            for (int part = 0; part < thumbSize - 1; part += 3)
+            case 0:
             {
-                BlitImageAuto(self->m_canvasSurface, g_scrollThumbMiddleImage, s->m_rect.left + 2, y + part, 1);
-            }
-            BlitImageAuto(self->m_canvasSurface, g_scrollThumbBottomImage, s->m_rect.left + 2, y + thumbSize - 1, 1);
-        }
-        else if (s->m_drawMode == 1)
-        {
-            for (int buttonIndex = 0; buttonIndex < 2; ++buttonIndex)
-            {
-                CControl *control;
-                if (buttonIndex == 0)
-                    control = (CControl *)s->m_firstButton;
-                else
-                    control = (CControl *)s->m_secondButton;
-                if (control)
+                RECT rc;
+                g_api2d->GetSpriteRect(g_scrollThumbMiddleImage, &rc);
+                BlitRect(self->m_canvasSurface, self->m_backgroundSurface, &s->m_rect, 0, 0, 0);
+
+                int thumbSize = s->m_thumbSize;
+                if ((thumbSize == 0) & 1)
+                    thumbSize++;
+                BlitImageAuto(self->m_canvasSurface, g_scrollThumbTopImage, s->m_rect.left + 2, s->m_thumbPos, 1);
+
+                rc.top = s->m_thumbPos + 19;
+                for (int part = 0; part < thumbSize - 1; part += 3)
                 {
-                    BlitRect(self->m_canvasSurface, self->m_backgroundSurface, &control->m_rect, 0, 0, 0);
-                    int image = (&g_scrollButtonImages)[5 * control->m_id + control->m_state];
-                    BlitImageAuto(self->m_canvasSurface, image, control->m_rect.left, control->m_rect.top, 1);
+                    BlitImageAuto(self->m_canvasSurface, g_scrollThumbMiddleImage, s->m_rect.left + 2, rc.top + part,
+                                  1);
                 }
+                rc.bottom = rc.top + thumbSize - 1;
+                BlitImageAuto(self->m_canvasSurface, g_scrollThumbBottomImage, s->m_rect.left + 2, rc.bottom, 1);
+                break;
+            }
+            case 1:
+            {
+                for (int buttonIndex = 0; buttonIndex < 2; ++buttonIndex)
+                {
+                    if (s->m_buttons[buttonIndex])
+                    {
+                        BlitRect(self->m_canvasSurface, self->m_backgroundSurface, &s->m_buttons[buttonIndex]->m_rect,
+                                 0, 0, 0);
+                        BlitImageAuto(self->m_canvasSurface,
+                                      (&g_scrollButtonImages)[5 * s->m_buttons[buttonIndex]->m_id
+                                                              + s->m_buttons[buttonIndex]->m_state],
+                                      s->m_buttons[buttonIndex]->m_rect.left, s->m_buttons[buttonIndex]->m_rect.top, 1);
+                    }
+                }
+                break;
             }
         }
         if (s->m_dirty)

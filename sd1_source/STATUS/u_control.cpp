@@ -783,8 +783,8 @@ int CScroll::Setup(dword id, RECT *rect, dword pageSize, dword orientation, dwor
     m_pos = 0;
     m_min = 0;
     m_max = 0;
-    m_secondButton = 0;
-    m_firstButton = 0;
+    m_buttons[1] = 0;
+    m_buttons[0] = 0;
     m_orientation = (int)orientation;
     m_pageSize = (int)pageSize;
     m_userData = user;

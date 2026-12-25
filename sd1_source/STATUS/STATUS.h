@@ -226,9 +226,8 @@ public:
     int m_thumbSize;    // +0x190
     int m_thumbPos;     // +0x194
     int m_pageSize;     // +0x198
-    int m_firstButton;  // +0x19C
-    int m_secondButton;  // +0x1A0
-    int m_drawMode;      // +0x1A4
+    CControl *m_buttons[2];  // +0x19C
+    int m_drawMode;          // +0x1A4
     int unk_1A8;         // +0x1A8
     int unk_1AC;        // +0x1AC
     int unk_1B0;        // +0x1B0
