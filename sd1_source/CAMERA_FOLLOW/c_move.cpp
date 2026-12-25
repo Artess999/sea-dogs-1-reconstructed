@@ -3,94 +3,121 @@
 #include <math.h>
 #include "CAMERA_FOLLOW.h"
 
+static inline float VectorLength(const CVECTOR &v)
+{
+    return (float)sqrt(~v);
+}
+
+static inline CVECTOR NormalizeVector(const CVECTOR &v, float len)
+{
+#pragma inline_depth(0)
+    return CVECTOR(v.x / len, v.y / len, v.z / len);
+#pragma inline_depth()
+}
+
+static inline CVECTOR MakeNormal(const CVECTOR &cross)
+{
+    return NormalizeVector(cross, VectorLength(cross));
+}
+
 CVECTOR Camera::Move(CVECTOR prev_pos, CVECTOR pos)
 {
     try
     {
         CVECTOR queryExtents = CVECTOR(0.03f);
-        CVECTOR queryAngles = CVECTOR(0.0f);
-
         CAMERA_MESH_ENTRY *hitList;
-        int hitCount;
+        int hitNum;
         int hitIndex;
+        CVECTOR viewAngles = CVECTOR(0.0f);
+
         hitList = (CAMERA_MESH_ENTRY *)m_renderService->QueryCollision(
-            (dword)&pos, (dword)&queryAngles, (dword)&queryExtents, (dword)&hitCount, 24, (dword)m_targetIds);
-        if (!hitList)
-            return pos;
-
-        for (hitIndex = 0; hitIndex < hitCount; ++hitIndex)
+            (dword)&pos, (dword)&viewAngles, (dword)&queryExtents, (dword)&hitNum, 24, (dword)m_targetIds);
+        if (hitList)
         {
-            CAMERA_ENTITY *entity = (CAMERA_ENTITY *)m_api->GetEntity(hitList[hitIndex].entityId);
-            dword oldMeshState = (dword)m_renderService->SetAnimIndex(entity->meshHandle, 0);
-            Vertex3DF *vertices;
-            Triangle3DF *triangles;
-            CAMERA_MESH_INFO *mesh = (CAMERA_MESH_INFO *)m_renderService->GetTrack(
-                (dword)&vertices, (dword)&triangles, entity->meshHandle, hitList[hitIndex].packedInfo >> 16);
-            m_renderService->SetAnimIndex(entity->meshHandle, oldMeshState);
-            if (!mesh)
-                throw g_strGeometryError;
-
-            int triIndex = (int)(hitList[hitIndex].packedInfo & 0xFFFF);
-            Vertex3DF *vertexA = &vertices[triangles[triIndex].indices[0]];
-            Vertex3DF *vertexB = &vertices[triangles[triIndex].indices[1]];
-            Vertex3DF *vertexC = &vertices[triangles[triIndex].indices[2]];
-
-            CVECTOR worldA;
-            worldA.x = vertexA->pos.x * entity->matrix[0] + vertexA->pos.y * entity->matrix[4]
-                       + vertexA->pos.z * entity->matrix[8] + entity->matrix[12];
-            worldA.y = vertexA->pos.x * entity->matrix[1] + vertexA->pos.y * entity->matrix[5]
-                       + vertexA->pos.z * entity->matrix[9] + entity->matrix[13];
-            worldA.z = vertexA->pos.x * entity->matrix[2] + vertexA->pos.y * entity->matrix[6]
-                       + vertexA->pos.z * entity->matrix[10] + entity->matrix[14];
-
-            CVECTOR worldB;
-            worldB.x = vertexB->pos.x * entity->matrix[0] + vertexB->pos.y * entity->matrix[4]
-                       + vertexB->pos.z * entity->matrix[8] + entity->matrix[12];
-            worldB.y = vertexB->pos.x * entity->matrix[1] + vertexB->pos.y * entity->matrix[5]
-                       + vertexB->pos.z * entity->matrix[9] + entity->matrix[13];
-            worldB.z = vertexB->pos.x * entity->matrix[2] + vertexB->pos.y * entity->matrix[6]
-                       + vertexB->pos.z * entity->matrix[10] + entity->matrix[14];
-
-            CVECTOR worldC;
-            worldC.x = vertexC->pos.x * entity->matrix[0] + vertexC->pos.y * entity->matrix[4]
-                       + vertexC->pos.z * entity->matrix[8] + entity->matrix[12];
-            worldC.y = vertexC->pos.x * entity->matrix[1] + vertexC->pos.y * entity->matrix[5]
-                       + vertexC->pos.z * entity->matrix[9] + entity->matrix[13];
-            worldC.z = vertexC->pos.x * entity->matrix[2] + vertexC->pos.y * entity->matrix[6]
-                       + vertexC->pos.z * entity->matrix[10] + entity->matrix[14];
-
-            CVECTOR edgeCross = (worldB - worldA) ^ (worldC - worldA);
-            float edgeLength = (float)sqrt(~edgeCross);
-#pragma inline_depth(0)
-            CVECTOR normal = CVECTOR(edgeCross.x / edgeLength, edgeCross.y / edgeLength, edgeCross.z / edgeLength);
-#pragma inline_depth()
-            float planeOffset = normal.x * worldA.x + normal.y * worldA.y + normal.z * worldA.z;
-
-            CVECTOR moveDir = CVECTOR(pos.x - prev_pos.x, pos.y - prev_pos.y, pos.z - prev_pos.z);
-            CVECTOR farPosition = prev_pos + moveDir * 99.9f;
-            float prevPlaneDist = prev_pos.x * normal.x + prev_pos.y * normal.y + prev_pos.z * normal.z - planeOffset;
-            float farPlaneDist =
-                farPosition.x * normal.x + farPosition.y * normal.y + farPosition.z * normal.z - planeOffset;
-            if (farPlaneDist * prevPlaneDist < 0.0f)
+            for (hitIndex = 0; hitIndex < hitNum; ++hitIndex)
             {
-                CVECTOR rayDelta =
-                    CVECTOR(farPosition.x - prev_pos.x, farPosition.y - prev_pos.y, farPosition.z - prev_pos.z);
-                float hitT = prevPlaneDist / (prevPlaneDist - farPlaneDist);
-                CVECTOR offset = rayDelta * hitT;
-                float offsetLength = (float)sqrt(~offset);
-                float dirLength = (float)sqrt(~moveDir);
-                CVECTOR normalDisplacement = normal * prevPlaneDist + offset;
-                CVECTOR candidate = prev_pos + normalDisplacement * dirLength / offsetLength;
+                CVECTOR worldPosA;
+                Vertex3DF *points;
+                CVECTOR hitOffset;
+                float prevDist;
+                float farPlaneDistance;
+                Vertex3DF *firstPoint;
+                Vertex3DF *secondVertex;
+                Vertex3DF *thirdPoint;
+                float planeDistance;
+                CAMERA_MESH_ENTRY *hitPtr;
+                int hitResultCount;
+                CVECTOR scaledOffset;
+                CAMERA_ENTITY *hitEntity;
+                dword oldState;
+                CVECTOR farPos;
+                int triangleIndex;
+                CAMERA_MESH_INFO *mesh;
+                CVECTOR vertexWorldC;
+                CVECTOR normalDir;
+                Triangle3DF *triList;
+                CVECTOR vertexWorldB;
+                CVECTOR nextPos;
 
-                int candidateCount;
-                CAMERA_MESH_ENTRY *candidateHit = (CAMERA_MESH_ENTRY *)m_renderService->QueryCollision(
-                    (dword)&candidate, (dword)&queryAngles, (dword)&queryExtents, (dword)&candidateCount, 0x1c,
-                    (dword)m_targetIds);
-                if (!candidateHit)
-                    return candidate;
+                hitEntity = (CAMERA_ENTITY *)m_api->GetEntity(hitList[hitIndex].entityId);
+                oldState = (dword)m_renderService->SetAnimIndex(hitEntity->meshHandle, 0);
+                mesh = (CAMERA_MESH_INFO *)m_renderService->GetTrack(
+                    (dword)&points, (dword)&triList, hitEntity->meshHandle, hitList[hitIndex].packedInfo >> 16);
+                m_renderService->SetAnimIndex(hitEntity->meshHandle, oldState);
+                if (!mesh)
+                    throw g_strGeometryError;
+
+                triangleIndex = (int)(hitList[hitIndex].packedInfo & 0xFFFF);
+                firstPoint = &points[triList[triangleIndex].indices[0]];
+                secondVertex = &points[triList[triangleIndex].indices[1]];
+                thirdPoint = &points[triList[triangleIndex].indices[2]];
+
+                worldPosA.x = firstPoint->pos.x * hitEntity->matrix[0] + firstPoint->pos.y * hitEntity->matrix[4]
+                              + firstPoint->pos.z * hitEntity->matrix[8] + hitEntity->matrix[12];
+                worldPosA.y = firstPoint->pos.x * hitEntity->matrix[1] + firstPoint->pos.y * hitEntity->matrix[5]
+                              + firstPoint->pos.z * hitEntity->matrix[9] + hitEntity->matrix[13];
+                worldPosA.z = firstPoint->pos.x * hitEntity->matrix[2] + firstPoint->pos.y * hitEntity->matrix[6]
+                              + firstPoint->pos.z * hitEntity->matrix[10] + hitEntity->matrix[14];
+
+                vertexWorldB.x = secondVertex->pos.x * hitEntity->matrix[0] + secondVertex->pos.y * hitEntity->matrix[4]
+                                 + secondVertex->pos.z * hitEntity->matrix[8] + hitEntity->matrix[12];
+                vertexWorldB.y = secondVertex->pos.x * hitEntity->matrix[1] + secondVertex->pos.y * hitEntity->matrix[5]
+                                 + secondVertex->pos.z * hitEntity->matrix[9] + hitEntity->matrix[13];
+                vertexWorldB.z = secondVertex->pos.x * hitEntity->matrix[2] + secondVertex->pos.y * hitEntity->matrix[6]
+                                 + secondVertex->pos.z * hitEntity->matrix[10] + hitEntity->matrix[14];
+
+                vertexWorldC.x = thirdPoint->pos.x * hitEntity->matrix[0] + thirdPoint->pos.y * hitEntity->matrix[4]
+                                 + thirdPoint->pos.z * hitEntity->matrix[8] + hitEntity->matrix[12];
+                vertexWorldC.y = thirdPoint->pos.x * hitEntity->matrix[1] + thirdPoint->pos.y * hitEntity->matrix[5]
+                                 + thirdPoint->pos.z * hitEntity->matrix[9] + hitEntity->matrix[13];
+                vertexWorldC.z = thirdPoint->pos.x * hitEntity->matrix[2] + thirdPoint->pos.y * hitEntity->matrix[6]
+                                 + thirdPoint->pos.z * hitEntity->matrix[10] + hitEntity->matrix[14];
+
+                normalDir = MakeNormal((vertexWorldB - worldPosA) ^ (vertexWorldC - worldPosA));
+                planeDistance = normalDir.x * worldPosA.x + normalDir.y * worldPosA.y + normalDir.z * worldPosA.z;
+
+                farPos = prev_pos + (pos - prev_pos) * 99.9f;
+                prevDist =
+                    prev_pos.x * normalDir.x + prev_pos.y * normalDir.y + prev_pos.z * normalDir.z - planeDistance;
+                farPlaneDistance =
+                    farPos.x * normalDir.x + farPos.y * normalDir.y + farPos.z * normalDir.z - planeDistance;
+                if (farPlaneDistance * prevDist < 0.0f)
+                {
+                    hitOffset = (farPos - prev_pos) * (prevDist / (prevDist - farPlaneDistance));
+                    scaledOffset =
+                        (normalDir * prevDist + hitOffset) * VectorLength(pos - prev_pos) / VectorLength(hitOffset);
+                    nextPos = prev_pos + scaledOffset;
+
+                    hitPtr = (CAMERA_MESH_ENTRY *)m_renderService->QueryCollision(
+                        (dword)&nextPos, (dword)&viewAngles, (dword)&queryExtents, (dword)&hitResultCount, 0x1c,
+                        (dword)m_targetIds);
+                    if (!hitPtr)
+                        return nextPos;
+                }
             }
+            return prev_pos;
         }
-        return prev_pos;
+        return pos;
     }
     catch (char *error)
     {

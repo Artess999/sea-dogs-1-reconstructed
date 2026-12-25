@@ -22,7 +22,9 @@ struct CVECTOR
 
     CVECTOR(float a)
     {
-        x = y = z = a;
+        x = a;
+        y = a;
+        z = a;
     }
 
     CVECTOR(double a)
