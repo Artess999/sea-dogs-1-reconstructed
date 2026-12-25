@@ -1,5 +1,41 @@
 # MAP.dll - reconstruction notes (first pass)
 
+## CEdit::Layout functional identity and exact match (2026-12-25)
+
+REA IDA disassembly `0x1000dae0` (488 bytes, `0x1000dae0..0x1000dcc8`)
+confirms the complete body: measure `text` with the object's own `m_font`
+(`GetFontId(m_fontName, m_fontSize)`), compute `maxWidth = 2 * (m_rect.right -
+m_rect.left) - 20`, and for each output line scan glyph widths from
+`m_font->m_fonts[fontId].glyphs`, stopping on NUL, CR/LF (consuming the EOL
+byte), or reaching `maxWidth`. When the scan stopped before NUL, back up over
+alphanumeric/extended characters and characters in `g_wordBreakChars` while
+removing their widths, updating `cursor` only if a positive prefix remains;
+otherwise trim from the line end while `lineWidth > maxWidth`. Skip runs of
+spaces, strip trailing CR then LF from `lineLength`, and store
+`m_lines[i].count/width` plus `m_lines[i+1].start` until NUL or 511 lines.
+The reference still tests the full unsigned range `prevChar < 0xE0 ||
+prevChar > 0xFF` (VC6 emits both `cmp 0xE0` and `cmp 0xFF`), so the condition
+keeps the explicit upper bound.
+
+The previous source used the global `g_font` instead of `m_font`, had an extra
+`checkLength`/`emptyLine` state machine, and accessed the glyph table through
+`map_font_entry::glyphs` starting at `+0x148` with `cx` at `+0x00`. Reference
+accesses the glyph width as `[entry + 0x144 + ch*12 + 4]`; the true
+`MAP_FONT_GLYPH` layout is `{unk_00, cx, unk_08}` with the table at
+`entry+0x144`, keeping every `cx` address identical while matching the
+reference addressing (verified by the still-100% `GetFont`/`MeasureFont`/
+`MeasureText` rows). `unk_D08` keeps the `0xD0C` entry stride. Declaring
+`lineIndex` after `line[0] = 0` before the length check, `wordEnd` before
+`keepLength`, and a `lineKept` flag for the shared trim path reproduces the
+reference frame slots (`[esp+0x10]` line index, `0x18` max width, `0x1c` next
+line, `0x20` glyph base) and instruction stream with an empty diff. The row is
+now 100.00% and left the queue.
+
+Measured after a full MAP build and analysis parity check (`.text 0x1921a bytes
+on both sides`): reccmp `--nolib` Accuracy **93.30%**, Progress **91.43%**,
+Implemented **97.99% (195 / 199)**; `datacmp` 738 variables, 0 issues; `verexp`
+empty; annotations lint and pre-commit hook clean.
+
 ## CMainMap::OpenIsland(char *, int) functional identity and matching closure (2026-12-25)
 
 REA IDA at `0x10006420` (`0x10006420..0x100065b5`, main body plus both EH catch

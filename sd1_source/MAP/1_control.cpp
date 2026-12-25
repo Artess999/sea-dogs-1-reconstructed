@@ -283,18 +283,17 @@ int CEdit::Layout(int, const char *text, int)
     const char *cursor = text;
     char line[1024];
     line[0] = 0;
+    int lineIndex = 0;
     if (!strlen(text))
         return 0;
 
     m_lines[0].start = text;
-    int fontId = g_font->GetFontId(m_fontName, m_fontSize);
+    int fontId = m_font->GetFontId(m_fontName, m_fontSize);
     if (fontId < 0)
         return 0;
 
     int maxWidth = 2 * (m_rect.right - m_rect.left) - 20;
-    MAP_FONT_ENTRY *entry = &g_font->m_fonts[fontId];
-    MAP_FONT_GLYPH *glyphs = entry->glyphs;
-    int lineIndex = 0;
+    MAP_FONT_GLYPH *glyphs = m_font->m_fonts[fontId].glyphs;
 
     while (1)
     {
@@ -304,7 +303,7 @@ int CEdit::Layout(int, const char *text, int)
         for (; lineWidth < maxWidth; ++lineLength)
         {
             char ch = *cursor;
-            if (!*cursor)
+            if (!ch)
                 break;
             if (ch == 13 || ch == 10)
             {
@@ -314,13 +313,11 @@ int CEdit::Layout(int, const char *text, int)
             lineWidth += glyphs[(unsigned char)*cursor++].cx;
         }
 
-        int keepLength = lineLength;
         const char *wordEnd = cursor;
-        int checkLength = lineLength;
+        int keepLength = lineLength;
+        bool lineKept = false;
         if (*cursor)
         {
-            int emptyLine = (lineLength == 0);
-            bool lineKept = false;
             if (lineLength > 0)
             {
                 while (1)
@@ -330,17 +327,14 @@ int CEdit::Layout(int, const char *text, int)
                         break;
                     if ((prevChar < 0x41 || prevChar > 0x5A) && (prevChar < 0x61 || prevChar > 0x7A)
                         && (prevChar < 0x30 || prevChar > 0x39) && (prevChar < 0xC0 || prevChar > 0xDF)
-                        && (prevChar < 0xE0))
+                        && (prevChar < 0xE0 || prevChar > 0xFF))
                     {
-                        char *punct = strchr(g_wordBreakChars, (unsigned char)*(wordEnd - 1));
-                        keepLength = checkLength;
-                        if (!punct)
+                        if (!strchr(g_wordBreakChars, prevChar))
                             break;
                     }
                     lineWidth -= glyphs[(unsigned char)*wordEnd].cx;
                     --wordEnd;
-                    checkLength = --keepLength;
-                    if (keepLength <= 0)
+                    if (--keepLength <= 0)
                         break;
                 }
                 if (keepLength > 0)
@@ -349,21 +343,15 @@ int CEdit::Layout(int, const char *text, int)
                     lineLength = keepLength;
                     lineKept = true;
                 }
-                else
-                {
-                    emptyLine = (lineLength == 0);
-                }
             }
-            if (!lineKept && !emptyLine)
+            if (!lineKept)
             {
-                do
+                while (lineLength != 0 && lineWidth > maxWidth)
                 {
-                    if (lineWidth <= maxWidth)
-                        break;
                     lineWidth -= glyphs[(unsigned char)*cursor].cx;
                     --lineLength;
                     --cursor;
-                } while (lineLength);
+                }
             }
         }
         if (*cursor == ' ')

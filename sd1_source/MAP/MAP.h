@@ -100,9 +100,9 @@ public:
 // ---------------------------------------------------------------------------
 struct MAP_FONT_GLYPH
 {
-    unsigned int cx;  // +0x00
-    int unk_04;  // +0x04
-    int unk_08;  // +0x08
+    int unk_00;       // +0x00
+    unsigned int cx;  // +0x04
+    int unk_08;       // +0x08
 };
 
 struct MAP_FONT_ENTRY
@@ -121,8 +121,8 @@ struct MAP_FONT_ENTRY
     char faceName[0x100];        // +0x03C
     int bold;                    // +0x13C
     HFONT font;                  // +0x140
-    int unk_144;                 // +0x144
-    MAP_FONT_GLYPH glyphs[251];  // +0x148
+    MAP_FONT_GLYPH glyphs[251];  // +0x144
+    int unk_D08;                 // +0xD08
 };
 
 union MAP_FONT_TAIL
