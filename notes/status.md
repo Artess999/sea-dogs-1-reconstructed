@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (2026-12-25; reccmp closure not reached yet). All
 **229/229** reccmp function rows are implemented/matched at row level
-(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **98.06%**;
+(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **98.50%**;
 `datacmp` **1078 variables / 0 issues**;
 empty `verexp`; all **12 vtables 100%**; annotations lint clean and the PE
 missed-method audit clean (`gap-unexplained: 0`, `0 strong` outside-IDA).
@@ -17,12 +17,12 @@ present).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.06%**, Progress **98.06%**, Implemented **100.00% (229 / 229)** |
-| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 218 rows raw 100%, 23 rows below 100% |
+| `reccmp --nolib` | Accuracy **98.50%**, Progress **98.50%**, Implemented **100.00% (229 / 229)** |
+| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 219 rows raw 100%, 22 rows below 100% |
 | `reccmp-datacmp --all --verbose` | **1078 variables, 0 issues** (`_holdrand` from `rand.obj` is not a PDB public) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **12 tables, 100%**: `Entity` `0x1001d120`, `STATUS_IDF` `0x1001d144`, `CLogBook` `0x1001d2f8`, `STATUS` `0x1001d45c`, `CSChest` `0x1001d798`, `CSGoods` `0x1001da3c`, `CSShip` `0x1001dc34`, `CSStuff` `0x1001dec0`, `CControl` `0x1001dee8`, `CButton` `0x1001df08`, `CEdit` `0x1001df28`, `CScroll` `0x1001df48` |
-| `.text` | accepted/analysis parity `.text 0x1b28a bytes on both sides` (`build_debug_vc6.py --target STATUS`) |
+| `.text` | accepted/analysis parity `.text 0x1b26a bytes on both sides` (`build_debug_vc6.py --target STATUS`) |
 | toolchain | VS6 **SP3** `C2` 12.00.**8447**, `CL` 12.00.8168, `C1`/`C1XX` 12.00.8472, `LINK` 6.00.8447 + RTM `VC98\LIB`, `/ML`; ref Rich 8 entries (module objects `0x0b/8447` x20), ours 7 entries (`0x0b/8447` x17), ref-only `0xc1c7b`, count diffs `0x10000 73/70`, `0xa1fe8 86/81`, `0xb20ff 20/17`, verdict **LIB-DIFF** (AliasObj/closure residue; no missing code/import/resource) |
 | target row | `tools/recon/targets.json` STATUS `cflags` = `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Ow","/GX"]`, per-file `/Gy` on `s_chest.cpp`, `u_control.cpp`, `u_path.cpp`, `u_ui.cpp` (folds the empty ret stubs like the reference), `ldflags` = `[]`; `libs` unchanged (empty) |
 | source layout | `sd1_source/STATUS/`: `STATUS.h` (types/interfaces/layouts), `STATUS_data.h` + `0_data.cpp` (module strings/data), `0_globals.cpp` (module mutable globals), `a_idf.cpp` (STATUS_IDF methods, STATUS_DATA loaders/checks), `c_logbook.cpp` (CLogBook), `i_create.cpp` (token/rect/UI creation helpers), `p_player.cpp` (player advance/fire), `s_status.cpp` (STATUS + CreateEntity/switch/draw), `s_chest.*`, `s_goods.*`, `s_ship.*`, `s_stuff.*` (four panels + helpers), `u_control.cpp`, `u_font.cpp`, `u_misc.cpp`, `u_path.cpp`, `u_ui.cpp` (UI/control/font/path framework), `z_late.cpp` (out-of-line base methods, skill helpers, moved IDF ctor/find, CutToken, STATUS_DATA dtor) |
@@ -532,8 +532,7 @@ Catalogue/name decisions checked against the reference PE and PDB:
   frame / branch-layout residues.
 - **Low-row residue evidence:** top low rows are
   `CSStuff::ProcessMessage` 23.4%, `STATUS_FONT::BlendSurfaces` 24.7%,
-  `CSGoods::Scroll_Tovar` 33.1%, `STATUS_UI_WRAPPER::ReleaseWidgets` 40.0%,
-  `STATUS::~STATUS` 43.4%, `STATUS_DrawText` 43.8%.
+  `CSGoods::Scroll_Tovar` 33.1%, `STATUS_UI_WRAPPER::ReleaseWidgets` 40.0%.
   These retain the full branch/call/field set; their differences are
   register allocation, branch layout and frame-slot ordering. In particular
   `CSStuff::ProcessMessage` reference switch table has only cases
@@ -1597,3 +1596,20 @@ import or resource is missing.
   No reference string names this function or its locals; the canonical PDB
   symbol `?STATUS_DrawText@@YAJPAVSTATUS_FONT@@PADHHHHHHK1ZZ` anchors the
   signature and semantic local names are retained.
+
+- **STATUS::~STATUS (0x100043D0) exact and REA recheck (2026-12-25):**
+  row is now `100%` (up from 43.37%; STATUS Accuracy/Progress 98.06 ->
+  **98.50%**, Implemented 229 / 229, 219 rows raw 100% / 22 below 100%,
+  `.text` parity `0x1b26a`, `datacmp` 1078 variables / 0 issues, `verexp`
+  empty, 12 vtables 100%). REA IDA asm confirms the 280-byte EH-wrapped
+  destructor: `this` vtable write (`STATUS::vftable`), `ReleaseSurfaces()`,
+  then eight null-tested `delete` calls for `g_path`, `g_uiFont`, `g_stuff`,
+  `g_chest`, `g_ship`, `g_goods`, `g_logBook`, `g_data` (each caching the
+  global in `esi`, calling the direct destructor, then `operator delete`),
+  and the final `Entity::vftable` restore. Source-shape closure: replacing
+  the split `g_x->~T(); ::operator delete(g_x);` pairs with plain
+  `delete g_x;` lets VC6 evaluate the global once into `esi` and keep `this`
+  live in `edi`, reproducing the reference register/frame layout and both
+  vtable writes. No reference string names the destructor or locals; the
+  canonical PDB symbol `??1STATUS@@UAE@XZ` anchors the identity (the IDA
+  `std::locale::_Locimp` name was a wrong inventory name).

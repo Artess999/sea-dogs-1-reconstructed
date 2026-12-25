@@ -33,46 +33,14 @@ __declspec(dllexport) Entity *CreateEntity(char *)
 STATUS::~STATUS()
 {
     ReleaseSurfaces();
-    if (g_path)
-    {
-        g_path->~STATUS_PATH();
-        ::operator delete(g_path);
-    }
-    if (g_uiFont)
-    {
-        g_uiFont->~STATUS_FONT();
-        ::operator delete(g_uiFont);
-    }
-    if (g_stuff)
-    {
-        g_stuff->~CSStuff();
-        ::operator delete(g_stuff);
-    }
-    if (g_chest)
-    {
-        g_chest->~CSChest();
-        ::operator delete(g_chest);
-    }
-    if (g_ship)
-    {
-        g_ship->~CSShip();
-        ::operator delete(g_ship);
-    }
-    if (g_goods)
-    {
-        g_goods->~CSGoods();
-        ::operator delete(g_goods);
-    }
-    if (g_logBook)
-    {
-        g_logBook->~CLogBook();
-        ::operator delete(g_logBook);
-    }
-    if (g_data)
-    {
-        g_data->~STATUS_DATA();
-        ::operator delete(g_data);
-    }
+    delete g_path;
+    delete g_uiFont;
+    delete g_stuff;
+    delete g_chest;
+    delete g_ship;
+    delete g_goods;
+    delete g_logBook;
+    delete g_data;
 }
 
 // 0x10004500
