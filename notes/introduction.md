@@ -1,13 +1,13 @@
 # INTRODUCTION - first-pass reconstruction
 
-Status: **IN PROGRESS** (2026-12-24). All module bodies are implemented and
+Status: **IN PROGRESS** (2026-12-25). All module bodies are implemented and
 matched (`Implemented == function_count`, **81/81**), module data is annotated
 and `datacmp` reports **226 variables / 0 issues**, `verexp` is empty, all
 **5/5 vtables are 100%**, missed-method audit is clean/documented, and
-`.text` accepted == analysis (`0xc070`). `reccmp --nolib` reports Accuracy
-**96.54%**, Progress **96.54%**; **74 of 81** function rows are
-effective-exact (73 raw 100.00% plus `INTRO_PATH::GetString` at 99.07% raw /
-effective 100%), the remaining 8 raw non-exact rows (7 effective non-exact)
+`.text` accepted == analysis (`0xc060`). `reccmp --nolib` reports Accuracy
+**97.22%**, Progress **97.22%**; **75 of 81** function rows are
+effective-exact (74 raw 100.00% plus `INTRO_PATH::GetString` at 99.07% raw /
+effective 100%), the remaining 7 raw non-exact rows (6 effective non-exact)
 are compiler register/scheduling/FP tie-breaks (no missing statements, handlers
 or bodies).
 
@@ -15,11 +15,11 @@ or bodies).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **96.54%**, Progress **96.54%**, Implemented **81/81** (74 effective-exact function rows + 5/5 vtables 100%) |
+| `reccmp --nolib` | Accuracy **97.22%**, Progress **97.22%**, Implemented **81/81** (75 effective-exact function rows + 5/5 vtables 100%) |
 | `datacmp --all` | 226 variables, 0 issues, all MATCH |
 | `verexp` | empty |
 | `vtable` | **5/5** tables 100%: `INTRODUCTION`, `Entity`, `INTRO_IDF`, `INTRO_ELEMENT`, `INTRO_TEXTBOX` |
-| `.text` | accepted == analysis `0xc070` (`build_debug_vc6.py`; reference `.text` virtual size is `0xbfda`; size is not an acceptance gate) |
+| `.text` | accepted == analysis `0xc060` (`build_debug_vc6.py`; reference `.text` virtual size is `0xbfda`; size is not an acceptance gate) |
 | toolchain | VS6 **SP3** `C2` 12.00.8447 (`0x0b/8447` module objects x14 in ref; our 10 TUs), RTM `VC98\LIB` CRT (`0x0a/8168`); `/ML`, target flags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`; fingerprint **LIB-DIFF** (ref-only product 12 build 7291 x3, ref has 4 more module objects) |
 | audit | `blindspots`: 0 blind, documented-unannotated 2 (`0x10004ba6`, `0x100022fe`), `gap-unexplained` 0 (0 with non-padding bytes), outside-IDA 3 weak / **0 strong**; `structure_audit`: no `code`/`unclassified`/strong span in the module code range `0x10001000..0x100069f3` (only the 3-byte `0x10004b4d` padding span); code/unclassified spans are all in the CRT region `>= 0x10006ca5` |
 
@@ -105,8 +105,8 @@ Ten translation units under `sd1_source/INTRODUCTION/`:
 
 ## Residues (compiler tie-breaks, not unfinished bodies)
 
-All 81 module bodies are implemented and matched. The 9 raw non-exact rows
-(8 effective non-exact after `INTRO_PATH::GetString`):
+All 81 module bodies are implemented and matched. The 7 raw non-exact rows
+(6 effective non-exact after `INTRO_PATH::GetString`):
 
 - `BlendSurfaces` 25.64% - short 16-bit mask/branchless arithmetic and typed
   row-pointer/pitch register allocation differ; formula/masks/behavior match.
@@ -114,10 +114,15 @@ All 81 module bodies are implemented and matched. The 9 raw non-exact rows
   and spills differ.
 - `IntroDrawText` 41.32% - local RECT/var stack slot order and x87 constant
   materialization differ; call order/args match.
-- `ClipScreenRects` 44.76% - x87 spill/slot order and register assignment
-  differ (reference keeps scaleX in an x87 register and spills scaleY; the
-  typed RECT source recomputes in a different order). Logic/math matches the
-  reference branches.
+- `ClipScreenRects` `0x10006510` is exact (100%): its REA IDA body is
+  instruction-identical to `MapClipScreenRects` (same frame `0x28`, register
+  roles and x87 sequence). The source uses the same shape (single-precision
+  `float` `scaleX`/`scaleY`, no double casts, `width = dst->right - dst->left`
+  and `height = dst->bottom - dst->top`, scale base expressions
+  `g_scaleX * 800.0f + 0.3f` / `g_scaleY * 600.0f + 0.3f`) and reproduces the
+  reference 104-instruction body with an empty diff. Naming rechecked: no
+  reference string names `ClipScreenRects` or its parameters;
+  `src`/`dst` match the reference argument roles.
 - `ClipRects` `0x10006660` is exact (100%): load all four `clipRect` edges,
   then the dst/src fields, and compute `srcScaleX` between the src right/left
   loads and the src bottom/top loads with single-precision expressions and no
