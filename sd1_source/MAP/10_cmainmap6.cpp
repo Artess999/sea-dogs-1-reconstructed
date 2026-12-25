@@ -115,73 +115,87 @@ void CMainMap::Start()
     }
 }
 
-static int MapPatternAt(CMainMap *map, int layer, int x, int z)
+static inline void MapCellCenter(int cell, CVECTOR &out)
 {
-    return map->m_patterns[layer][x][z];
+    CVECTOR pos;
+    pos.x = (float)(cell % 20) + g_cellCenterOffset;
+    pos.y = 0.0f;
+    pos.z = (float)(cell / 20) + g_cellCenterOffset;
+    out = pos;
+}
+
+static inline int MapPlayerNation()
+{
+    return g_player->m_nation;
+}
+
+static inline void MapIgnorePlayerNation(int value)
+{
 }
 
 void CMainMap::MapSailAndEvent(DWORD DeltaTime, float x, float z)
 {
-    char buffer[256];
-    char format[256];
-    char source[256];
-    char temp[256];
-    char message[256];
     try
     {
-        int previousHourCopy = m_prevHour;
-        int currentHourVal = g_player->m_time.dateParts[2];
-        m_prevHour = currentHourVal;
+        char textBuf[256];
+        char formatLine[256];
+        char source[256];
+        char stageText[256];
+        char msgText[256];
+        int fleetIndex;
+        int previousHour = m_prevHour;
+        m_prevHour = g_player->m_time.dateParts[2];
         if (m_pendingMessage >= 0)
         {
             m_lastSailX = x;
             m_lastSailZ = z;
             return;
         }
-        int nearestIslandIndex = -1;
-        float best = 10000.0f;
-        float densitySum = 0.0f;
-        for (int i = 0; i < m_islandCount; ++i)
+        CVECTOR currentPos = CVECTOR(x, 0.0f, z);
+        int shipsFound = 0;
+        int nearIslandIndex = -1;
+        float closestDistSq = 10000.0f;
+        float sumDensity = g_zeroFloat;
+        int patternLayer = 0;
+        long ourHitPoints;
+        long adversaryHP;
+        for (; patternLayer < m_islandCount; ++patternLayer)
         {
-            int cell = m_islands[i].mapCell;
-            float dz = z - ((float)(cell / 20) + g_cellCenterOffset);
-            float dx = x - ((float)(cell % 20) + g_cellCenterOffset);
-            float currentDistSq = dz * dz + dx * dx;
-            if (currentDistSq < best)
+            int cell = m_islands[patternLayer].mapCell;
+            CVECTOR gridPos;
+            MapCellCenter(cell, gridPos);
+            float distSq = ~(currentPos - gridPos);
+            if (closestDistSq > distSq)
             {
-                nearestIslandIndex = i;
-                best = currentDistSq;
+                closestDistSq = distSq;
+                nearIslandIndex = patternLayer;
             }
-            densitySum += g_oneFloat / currentDistSq;
+            sumDensity += g_oneFloat / distSq;
         }
-        if (densitySum > g_oneFloat)
-            densitySum = 1.0f;
-        int randNumber = rand();
+        if (sumDensity > g_oneFloat)
+            sumDensity = 1.0f;
+        float randInterval =
+            g_encounterIntervalBase / (((float)(rand() % 0xE) * g_deltaTimeFactor + sumDensity) + g_encounterEpsilon);
         float intervalMultiplier = 1.0f;
         if ((g_gameInfo->flags & 4) != 0)
             intervalMultiplier = 3.0f;
         if ((g_gameInfo->flags & 8) != 0)
             intervalMultiplier = 1.5f;
-        float checkInterval = intervalMultiplier
-                              * (g_encounterIntervalBase
-                                 / ((float)(randNumber % 0xE) * g_deltaTimeFactor + densitySum + g_encounterEpsilon));
-
-        int patternCount = 0;
-        long patternId = -1;
-        for (int layerPos = 0; layerPos < 5; ++layerPos)
+        randInterval *= intervalMultiplier;
+        int initial = 1;
+        int nationIndex = 1;
+        long pattern = -1;
+        int patternNum = 0;
+        for (patternLayer = 0; patternLayer < 5; ++patternLayer)
         {
-            if (MapPatternAt(this, layerPos, (int)x, (int)z) != 0)
-                ++patternCount;
+            if (m_patterns[patternLayer][(int)x][(int)z] != 0)
+                ++patternNum;
         }
         int eventType = -1;
         m_eventTimer += (int)DeltaTime;
-        if (previousHourCopy != currentHourVal && TryBuntInSea())
-        {
-            m_lastSailX = x;
-            m_lastSailZ = z;
+        if (previousHour != m_prevHour && TryBuntInSea())
             return;
-        }
-        if (previousHourCopy != 0xF && currentHourVal == 0xF)
+        if (previousHour != 0xF && g_player->m_time.dateParts[2] == 0xF)
         {
             if ((int)rand() % 0x180 == 0x80)
             {
@@ -193,103 +207,97 @@ void CMainMap::MapSailAndEvent(DWORD DeltaTime, float x, float z)
                 return;
             }
         }
-        if (previousHourCopy != currentHourVal)
+        if (previousHour != m_prevHour)
         {
             if ((int)rand() % 10000 == 5000)
             {
                 m_eventType = 0;
                 m_savedState[6] = 1;
-                int nation;
                 do
                 {
-                    nation = rand() % (g_worldData.m_nationCount - 1);
-                } while (nation == 1 && 1 < g_worldData.m_nationCount);
-                sprintf(buffer, g_armadaNationTemplate, g_worldData.m_nations[nation].name);
-                g_path->ResolveTemplate(buffer);
+                    nationIndex = rand() % (g_worldData.m_nationCount - 1);
+                } while (nationIndex == 1 && 1 < g_worldData.m_nationCount);
+                sprintf(textBuf, g_armadaNationTemplate, g_worldData.m_nations[nationIndex].name);
+                g_path->ResolveTemplate(textBuf);
                 int shipTotal = rand() % 6 + 7;
-                sprintf(message, m_armadaLabel, buffer, shipTotal);
-                ProcessPattern(0, nation, 0xF);
-                for (int j = shipTotal; j < 24; ++j)
-                    m_enemyPatterns[0][j] = -1;
-                SetMessages(1, m_eventType, message);
+                sprintf(msgText, m_armadaLabel, textBuf, shipTotal);
+                ProcessPattern(0, nationIndex, 0xF);
+                for (fleetIndex = shipTotal; fleetIndex < 24; ++fleetIndex)
+                    m_enemyPatterns[0][fleetIndex] = -1;
+                SetMessages(1, m_eventType, msgText);
                 return;
             }
+        }
+        if (previousHour != m_prevHour)
+        {
             if ((int)rand() % 10000 == 5000)
             {
                 m_eventType = 0;
                 m_savedState[6] = 0;
-                int nation;
                 do
                 {
-                    nation = rand() % (g_worldData.m_nationCount - 1);
-                } while (nation == 1 && 1 < g_worldData.m_nationCount);
-                sprintf(buffer, g_fleetNationTemplate, g_worldData.m_nations[nation].name);
-                g_path->ResolveTemplate(buffer);
-                sprintf(message, m_fleetLabel, buffer);
-                int patternIdValue = rand() % 3 + 0x10;
-                ProcessPattern(0, nation, patternIdValue);
-                SetMessages(1, 0, message);
+                    nationIndex = rand() % (g_worldData.m_nationCount - 1);
+                } while (nationIndex == 1 && 1 < g_worldData.m_nationCount);
+                sprintf(textBuf, g_fleetNationTemplate, g_worldData.m_nations[nationIndex].name);
+                g_path->ResolveTemplate(textBuf);
+                sprintf(msgText, m_fleetLabel, textBuf);
+                ProcessPattern(0, nationIndex, rand() % 3 + 0x10);
+                SetMessages(1, m_eventType, msgText);
                 return;
             }
         }
-        if ((float)m_eventTimer > checkInterval && patternCount != 0)
+        if ((float)m_eventTimer > randInterval && patternNum != 0)
         {
-            int pickedIdx = rand() % patternCount;
-            int nation = -1;
-            for (int layerPos = 0; layerPos < 5; ++layerPos)
+            int pickedIdx = rand() % patternNum;
+            int layerIndex = 0;
+            for (; layerIndex < 5; ++layerIndex)
             {
-                int patternIdValue = MapPatternAt(this, layerPos, (int)x, (int)z);
-                if (patternIdValue == 0)
+                if (m_patterns[layerIndex][(int)x][(int)z] == 0)
                     continue;
                 if (pickedIdx == 0)
                 {
-                    nation = (int)GetNationFromLayer(layerPos, (int)x, (int)z, nearestIslandIndex, &patternId);
-                    pickedIdx = layerPos;
+                    nationIndex = (int)GetNationFromLayer(layerIndex, (int)x, (int)z, nearIslandIndex, &pattern);
+                    pickedIdx = layerIndex;
                     break;
                 }
                 --pickedIdx;
             }
-            if (nation == -1)
+            if (nationIndex == -1)
             {
                 m_eventTimer = 0;
-                m_lastSailX = x;
-                m_lastSailZ = z;
                 return;
             }
-            int shipCount = 0;
-            if (nation == 1)
+            if (nationIndex == 1)
             {
                 int threshold = 0;
                 if ((g_gameInfo->flags & 4) != 0)
                     threshold = 200;
                 if ((g_gameInfo->flags & 8) != 0)
                     threshold = 110;
-                if (g_player->m_nation == 1)
+                if (MapPlayerNation() == 1)
                     threshold += 40;
-                bool roll = ((int)rand() % 300 > threshold + 30);
-                shipCount = (int)ProcessPattern(0, 1, patternId);
-                long ourHP = 0;
-                long enemyHP = 0;
-                CalculateOurEnemyHP(&ourHP, &enemyHP);
-                bool strong = ((float)ourHP * g_enemyStrongHpRatio <= (float)enemyHP);
-                int computedEventVal = (strong && roll) ? 4 : 2;
-                eventType = computedEventVal;
-                int warStatus = (int)GetWar(pickedIdx, (int)x, (int)z, 1, nearestIslandIndex, 0);
-                if (warStatus != 0)
+                int roll = ((int)rand() % 300 > threshold + 30);
+                shipsFound = (int)ProcessPattern(0, 1, pattern);
+                CalculateOurEnemyHP(&ourHitPoints, &adversaryHP);
+                if ((float)ourHitPoints * g_enemyStrongHpRatio > (float)adversaryHP)
+                    roll = 0;
+                eventType = roll ? 4 : 2;
+                if (GetWar(pickedIdx, (int)x, (int)z, 1, nearIslandIndex, 0) != 0)
                 {
+                    roll = 0;
                     eventType = 9;
                     g_soundApi->PlaySoundByName(g_soundMapAttackHostile1, 0, 0);
                 }
                 else
                 {
-                    g_soundApi->PlaySoundByName(
-                        (strong && roll) ? g_soundMapAttackStrongNation : g_soundMapEnemyStrongNation, 0, 0);
+                    g_soundApi->PlaySoundByName(roll ? g_soundMapAttackStrongNation : g_soundMapEnemyStrongNation, 0,
+                                                0);
                 }
             }
-            else if (m_patternInfo[patternId].merchantCount != 0)
+            else if (m_patternInfo[pattern].merchantCount != 0)
             {
                 eventType = 1;
-                shipCount = (int)ProcessPattern(0, nation, patternId);
+                shipsFound = (int)ProcessPattern(0, nationIndex, pattern);
                 g_soundApi->PlaySoundByName(g_soundMapShipMerchant, 0, 0);
             }
             else
@@ -299,97 +307,95 @@ void CMainMap::MapSailAndEvent(DWORD DeltaTime, float x, float z)
                     threshold = 100;
                 if ((g_gameInfo->flags & 8) != 0)
                     threshold = 50;
-                bool roll = ((int)rand() % 300 > threshold + 30);
+                int roll = ((int)rand() % 300 > threshold + 30);
+                if (MapPlayerNation() == nationIndex)
+                    roll = 0;
                 int *relations = g_player->m_pMarqueStates;
-                if (g_player->m_nation == nation)
-                    roll = false;
-                if (relations && relations[nation] != 2)
-                    roll = false;
-                shipCount = (int)ProcessPattern(0, nation, patternId);
-                long ourHP = 0;
-                long enemyHP = 0;
-                CalculateOurEnemyHP(&ourHP, &enemyHP);
-                if ((float)enemyHP < (float)ourHP * g_minEnemyHpRatio)
-                    roll = false;
+                if (relations && relations[nationIndex] != 2)
+                    roll = 0;
+                shipsFound = (int)ProcessPattern(0, nationIndex, pattern);
+                CalculateOurEnemyHP(&ourHitPoints, &adversaryHP);
+                if ((float)ourHitPoints * g_minEnemyHpRatio > (float)adversaryHP)
+                    roll = 0;
                 eventType = roll ? 3 : 0;
-                int warStatus = (int)GetWar(pickedIdx, (int)x, (int)z, nation, nearestIslandIndex, 0);
-                if (warStatus != 0)
+                if (GetWar(pickedIdx, (int)x, (int)z, nationIndex, nearIslandIndex, 0) != 0)
                 {
-                    roll = false;
+                    roll = 0;
                     eventType = 9;
                     g_soundApi->PlaySoundByName(g_soundMapAttackHostile2, 0, 0);
                 }
                 else
                 {
-                    if (relations && relations[nation] != 2)
+                    if (relations && relations[nationIndex] != 2)
                         g_soundApi->PlaySoundByName(g_soundMapShipNoRelation, 0, 0);
                     else
                         g_soundApi->PlaySoundByName(roll ? g_soundMapAttackStrongOther : g_soundMapEnemyStrongOther, 0,
                                                     0);
                 }
             }
-            m_lastEventType = eventType;
-            m_lastEventNation = nation;
-            m_selectedNation = nation;
-            m_eventType = eventType;
-            if (eventType == 9)
+            if (eventType >= 0)
             {
-                strcpy(format, g_warMessageTemplate);
-                g_path->ResolveTemplate(format);
-                sprintf(buffer, g_warMessageNation1Template, g_worldData.m_nations[m_patternNations[0]].text);
-                g_path->ResolveTemplate(buffer);
-                sprintf(source, g_warMessageNation2Template, g_worldData.m_nations[m_patternNations[1]].text);
-                g_path->ResolveTemplate(source);
-                sprintf(message, format, buffer, source);
+                m_lastEventType = eventType;
+                m_lastEventNation = nationIndex;
+                m_selectedNation = nationIndex;
+                m_eventType = eventType;
+                if (eventType == 9)
+                {
+                    strcpy(formatLine, g_warMessageTemplate);
+                    g_path->ResolveTemplate(formatLine);
+                    sprintf(textBuf, g_warMessageNation1Template, g_worldData.m_nations[m_patternNations[0]].text);
+                    g_path->ResolveTemplate(textBuf);
+                    sprintf(source, g_warMessageNation2Template, g_worldData.m_nations[m_patternNations[1]].text);
+                    g_path->ResolveTemplate(source);
+                    sprintf(msgText, formatLine, textBuf, source);
+                }
+                else if (eventType == 3 || eventType == 4)
+                {
+                    strcpy(formatLine, g_attackMessageTemplate);
+                    g_path->ResolveTemplate(formatLine);
+                    sprintf(source, g_attackCountTemplate, shipsFound);
+                    g_path->ResolveTemplate(source);
+                    sprintf(stageText, formatLine, source);
+                    sprintf(textBuf, g_attackMessageNationTemplate, g_worldData.m_nations[m_patternNations[0]].text);
+                    g_path->ResolveTemplate(textBuf);
+                    sprintf(msgText, stageText, textBuf);
+                }
+                else
+                {
+                    sprintf(textBuf, g_shipMessageNationTemplate, g_worldData.m_nations[m_patternNations[0]].text);
+                    g_path->ResolveTemplate(textBuf);
+                    strcpy(formatLine, g_shipMessageTemplate);
+                    g_path->ResolveTemplate(formatLine);
+                    sprintf(source, g_shipCountTemplate, shipsFound);
+                    g_path->ResolveTemplate(source);
+                    sprintf(stageText, g_patternIdTemplate, pattern);
+                    g_path->ResolveTemplate(stageText);
+                    sprintf(msgText, formatLine, textBuf, source, stageText);
+                }
+                SetMessages(0, 0, 0);
+                if (m_currentAnchor >= 0 && m_anchors[m_currentAnchor].island == -3)
+                {
+                    m_currentAnchor = -1;
+                    DrawAnchors();
+                }
+                SetMessages(1, eventType, msgText);
+                m_eventTimer = 0;
+                if (m_lastEventType != 0 && m_lastEventType == 2)
+                    MapIgnorePlayerNation(MapPlayerNation());
             }
-            else if (eventType == 3 || eventType == 4)
-            {
-                strcpy(format, g_attackMessageTemplate);
-                g_path->ResolveTemplate(format);
-                sprintf(source, g_attackCountTemplate, shipCount);
-                g_path->ResolveTemplate(source);
-                sprintf(temp, format, source);
-                sprintf(buffer, g_attackMessageNationTemplate, g_worldData.m_nations[m_patternNations[0]].text);
-                g_path->ResolveTemplate(buffer);
-                sprintf(message, temp, buffer);
-            }
-            else
-            {
-                sprintf(buffer, g_shipMessageNationTemplate, g_worldData.m_nations[m_patternNations[0]].text);
-                g_path->ResolveTemplate(buffer);
-                strcpy(format, g_shipMessageTemplate);
-                g_path->ResolveTemplate(format);
-                sprintf(source, g_shipCountTemplate, shipCount);
-                g_path->ResolveTemplate(source);
-                sprintf(temp, g_patternIdTemplate, patternId);
-                g_path->ResolveTemplate(temp);
-                sprintf(message, format, buffer, source, temp);
-            }
-            SetMessages(0, 0, 0);
-            if (m_currentAnchor >= 0 && m_anchors[m_currentAnchor].island == -3)
-            {
-                m_currentAnchor = -1;
-                DrawAnchors();
-            }
-            SetMessages(1, eventType, message);
-            m_eventTimer = 0;
         }
         m_lastSailX = x;
         m_lastSailZ = z;
     }
     catch (int e)
     {
-        if (g_log)
-        {
-            g_log->AppendTrace((void *)e);
-            g_log->AppendTrace(g_logMapSailAndEvent);
-        }
+        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace(g_logMapSailAndEvent);
         throw 0;
     }
     catch (...)
     {
-        if (g_log)
-            g_log->AppendTrace(g_logMapSailAndEvent);
+        g_log->AppendTrace(g_logMapSailAndEvent);
         throw;
     }
 }

@@ -1606,3 +1606,46 @@ mentions the function or its locals, so the semantic names are kept. Measured
 after a full rebuild: `.text 0x1919a bytes on both sides`; reccmp `--nolib`
 Accuracy **88.35%**, Progress **86.58%**, Implemented **97.99% (195 / 199)**;
 `datacmp` 731 variables, 0 issues; annotations lint clean.
+
+## CMainMap::MapSailAndEvent functional identity and matching progress (2026-12-25)
+
+REA IDA at `0x10005640` (`0x10005640..0x10006420`) confirms the complete body:
+update `m_prevHour` from `g_player->m_time.dateParts[2]`; early-return when
+`m_pendingMessage >= 0` (storing last-sail coordinates); scan islands with the
+cell-centre helper, closest-distance tracking, `1 / distSq` density sum and
+clamp; compute `randInterval` with the game-info multipliers; count occupied
+pattern cells; apply the `TryBuntInSea` and hour-15 message branches; handle
+the armada/fleet hourly branches with `ProcessPattern`, fleet-pattern clear and
+`SetMessages`; trigger events on the timer/pattern check, select a nation,
+compute thresholds/rolls, `CalculateOurEnemyHP`, `GetWar`, sounds and event
+templates; then update messages, anchor reset/`DrawAnchors`, event timer and
+last event type, and store last-sail coordinates. Both catches log
+`g_logMapSailAndEvent` (the `int` catch also logs `e`) and rethrow. All calls,
+branches, handlers and call ordering are present; the source uses the
+reference-shaped inline cell-centre and player-nation helpers plus the named
+local hash placement (`textBuf`/`formatLine`/`source`/`stageText`/`msgText`,
+`fleetIndex`, `previousHour`, `currentPos`, `shipsFound`, `nearIslandIndex`,
+`closestDistSq`, `sumDensity`, `patternLayer`, `ourHitPoints`, `adversaryHP`,
+`cell`, `gridPos`, `distSq`, `randInterval`, `intervalMultiplier`, `initial`,
+`nationIndex`, `pattern`, `patternNum`, `eventType`, `shipTotal`, `pickedIdx`,
+`layerIndex`, `threshold`, `roll`, `relations`, `e`), and the `try` scope
+frame layout matches the reference at `-0x14..-0x594` with frame `0x5e4`.
+Remaining differences are two VC6 codegen tie-breaks, not missing behavior:
+(1) the inlined cell-centre local `CVECTOR pos` temp home is placed after the
+subtraction/throw temps (ours: V3 `-0x5AC..-0x5A4`, throw `-0x5B0`, pos
+`-0x5BC..-0x5B4`; reference: pos `-0x5AC..-0x5A4`, V3 `-0x5B8..-0x5B0`, throw
+`-0x5BC`), with identical instructions apart from those displacements; and
+(2) the fleet branch zero store/call argument is colored as `eax` + immediate
+`push 0` (`xor eax,eax; mov m_eventType,eax; mov m_savedState[6],eax; ... push
+0`) where the reference keeps the zero in callee-saved `edi` (`xor edi,edi; ...
+push edi`), which also makes the reference `push edi` one byte shorter and
+shifts the two dependent branch displacements by one byte. Adding a source
+local for the zero gives a `0x5e8` frame (extra slot), so it is not the
+reference source shape; tested literals/chain assignments/locals/helpers and
+kept the clean literal source. Measured after a full rebuild:
+`.text 0x191ba bytes on both sides`; reccmp `--nolib` on the row
+**97.91% matching** (116 matched chunks vs 38 diff items; 4 diff blocks),
+overall Accuracy **89.04%**, Progress **89.04%**, Implemented **100.00%
+(199 / 199)**, vtables 9/9 100%, `datacmp` 731 variables / 0 issues,
+`verexp` empty, annotation lint `--strict` clean, `.text` analysis/accepted
+parity clean. The row remains in the method queue for residue tracking.
