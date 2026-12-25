@@ -1583,3 +1583,24 @@ differences are compiler tie-breaks and implementation-detail residues.
 - Verification: reccmp **Accuracy/Progress 85.38%**, Implemented **541/541**;
   `datacmp --all --verbose` issues **0**; `.text` parity `0x2b16a`;
   `G04_CACHE::DrawInstance` and `G04_CACHE::GetFrameCount` remain **100.00%**.
+
+## CSOUND::SetMasterVolume (2026-12-26)
+
+- `CSOUND::SetMasterVolume` (`0x424890`) is raised from 53.33% to **100.00%**.
+  REA (`ref/rea/ida/ENGINE/asm/424890.asm`; Ghidra `424890.asm`) shows the
+  method is `void`: the reference has no return-value store because the
+  original symbol is `?SetMasterVolume@CSOUND@@QAEXM@Z`, not `...QAEKM@Z`; the
+  old `dword`/`return 1` reconstruction added `mov eax,1` and forced two
+  epilogues. Signature corrected in `g03_sound.h` and the catalogue.
+- Source shape restored: direct `m_sounds[i].m_subs[sub]` indexing (a local
+  `G03_SUBSOUND &s` made VC6 choose `&m_x` as the induction base and kept
+  `soundVolume` in `EBP`); an intermediate `float musicRange`/`soundRange` for
+  `(float)(-10000 - volume)` keeps the reference `fild; fld g_f_one_1; fsub;
+  fmulp` x87 sequence; `g_f_one_1` replaces the literal `1.0f` so the
+  reference `.rdata` operand matches. VC6 then emits the same separate
+  `push ebp` around the nested loop and the same stack slots.
+- Naming recheck: no reference string contains `SetMasterVolume` or its
+  parameter; the catalogue name now matches the void-thiscall symbol; parameter
+  `factor` stays semantic.
+- Report: Accuracy/Progress **85.72%** for `ENGINE`, Implemented **541/541**,
+  `.text` parity `0x2b1aa`, `datacmp` issues **0**.

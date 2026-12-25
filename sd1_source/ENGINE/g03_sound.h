@@ -88,7 +88,7 @@ public:
     int ControlMusic(int value);                                              // 4246B0
     int InitMusic();                                                          // 424790
     dword ReleaseStreams();                                                   // 424830
-    dword SetMasterVolume(float volume);                                      // 424890
+    void SetMasterVolume(float volume);                                       // 424890
     int IsSoundPlaying(const char *name);                                     // 4249B0
     int IsSoundPlayingId(unsigned int id);                                    // 424A50
 

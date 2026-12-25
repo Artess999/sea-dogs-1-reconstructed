@@ -931,29 +931,29 @@ dword CSOUND::ReleaseStreams()
 #pragma warning(pop)
 
 // 0x424890
-dword CSOUND::SetMasterVolume(float factor)
+void CSOUND::SetMasterVolume(float factor)
 {
     if (m_basicAudio)
     {
-        int volume = (int)((float)(-10000 - m_musicVolume) * (1.0f - factor) + (float)m_musicVolume);
+        float musicRange = (float)(-10000 - m_musicVolume);
+        int volume = (int)(musicRange * (g_f_one_1 - factor) + (float)m_musicVolume);
         m_basicAudio->put_Volume(volume);
     }
-    int soundVolume = (int)((float)(-10000 - m_soundVolume) * (1.0f - factor) + (float)m_soundVolume);
+    float soundRange = (float)(-10000 - m_soundVolume);
+    int soundVolume = (int)(soundRange * (g_f_one_1 - factor) + (float)m_soundVolume);
     for (int i = 0; i < m_soundCount; ++i)
     {
         for (int sub = 0; sub < 16; ++sub)
         {
-            G03_SUBSOUND &s = m_sounds[i].m_subs[sub];
-            s.m_volume = soundVolume;
+            m_sounds[i].m_subs[sub].m_volume = soundVolume;
             m_defaultSub.m_volume = soundVolume;
             int id = i + (sub << 16);
-            if (s.m_mode == 1)
-                SetSoundParam((unsigned int)id, 2, s.m_volume);
+            if (m_sounds[i].m_subs[sub].m_mode == 1)
+                SetSoundParam((unsigned int)id, 2, m_sounds[i].m_subs[sub].m_volume);
             else
-                SetSoundParam((unsigned int)id, 0, (int)&s.m_x);
+                SetSoundParam((unsigned int)id, 0, (int)&m_sounds[i].m_subs[sub].m_x);
         }
     }
-    return 1;
 }
 
 // 0x4249B0
