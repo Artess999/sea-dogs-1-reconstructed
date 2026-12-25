@@ -2118,3 +2118,38 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   `?DrawGoodsRows@TWN_TRADE@@QAEXXZ` confirms
   `void __thiscall TWN_TRADE::DrawGoodsRows()`; no reference TOWN DLL string
   mentions the method or its locals, so the semantic names are retained.
+
+## `TWN_SHIPYARD::SelectShip` exact match (2026-12-25)
+
+- Functional identity checked against REA IDA disassembly `0x10006e10`
+  (388 bytes): reject a negative index, deduct `m_buyPrice` from the shipyard
+  gold (clamped at zero), reset the hull/rig bases and targets to 100, call
+  `UpdateMode(0)`, `SelectItem(0)` and `UpdateCost()`, copy the selected
+  record's ship class (mapping 7 to 6), filename, crew clamps, hull, crew and
+  ratio fields, clear the hull/rig damage arrays, call `ApplyRepair()` and
+  finish with `UpdateExperience(0)` and `m_refresh = 1`.
+- Source-shape fixes that closed the row:
+  - The early gold adjustment uses the direct `*gold -= value; if (*gold < 0)
+    *gold = 0;` form, restoring the reference load order of `m_buyPrice`
+    before `g_shipIndex` and `g_goldPtr` after it.
+  - Replaced the local `record` and `ship` pointers with direct
+    `g_worldData->m_ships[g_shipIndex]` and
+    `reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)` accesses. This makes
+    VC6 keep the record base in `ebp` as `g_worldData + index * 0xe0` (with
+    the `0x222c0` array offset in each field displacement) and keeps the ship
+    in `edx` only after the record base is formed, matching all register roles
+    and the inline `strcpy`/`rep movs` schedule.
+  - The final `UpdateExperience(0)` call reloads `g_selectedShip` after
+    `ApplyRepair()` (no live `ship` local across the call), and the store
+    order `m_weaponIndex = 0` before `m_minCrew` matches the reference
+    `[edx+0x554]`/`[edx+0x528]` sequence and restores the exact 97-instruction
+    body.
+- `TWN_SHIPYARD::SelectShip` is now **100.00%** and drops out of the method
+  queue; re-measured TOWN Accuracy/Progress **97.93% / 97.93%**, Implemented
+  **210 / 210**, perfect function rows **191 / 210**, `.text` parity
+  `0x1863a bytes on both sides`, `datacmp` 861 variables / 0 issues, 10/10
+  vtables 100%, `verexp` empty.
+- Naming recheck: decorated symbol `?SelectShip@TWN_SHIPYARD@@QAEHH@Z`
+  confirms `int __thiscall TWN_SHIPYARD::SelectShip(int)`; no reference TOWN
+  DLL string mentions `SelectShip` or `index`, so the semantic names are
+  retained.

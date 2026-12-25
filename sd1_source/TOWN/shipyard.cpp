@@ -1232,9 +1232,8 @@ int TWN_SHIPYARD::SelectShip(int index)
     int value = m_buyPrice;
     g_shipIndex = static_cast<dword>(index);
     int *gold = TwnShipyardGold();
-    int remaining = *gold - value;
-    *gold = remaining;
-    if (remaining < 0)
+    *gold -= value;
+    if (*gold < 0)
         *gold = 0;
 
     UpdateMode(0);
@@ -1245,31 +1244,40 @@ int TWN_SHIPYARD::SelectShip(int index)
     SelectItem(0);
     UpdateCost();
 
-    GAME_SHIP_RECORD *record = &g_worldData->m_ships[static_cast<int>(g_shipIndex)];
-    TWN_GAME_SHIP *ship = reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip);
+    reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->m_shipClass =
+        g_worldData->m_ships[static_cast<int>(g_shipIndex)].shipClass;
+    if (reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->m_shipClass == 7)
+        reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->m_shipClass = 6;
+    strcpy(reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->filename,
+           g_worldData->m_ships[static_cast<int>(g_shipIndex)].filename);
+    if (reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->crewCur
+        < g_worldData->m_ships[static_cast<int>(g_shipIndex)].minCrew)
+        reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->crewCur =
+            g_worldData->m_ships[static_cast<int>(g_shipIndex)].minCrew;
+    if (reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->crewCur
+        > g_worldData->m_ships[static_cast<int>(g_shipIndex)].maxCrew)
+        reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->crewCur =
+            g_worldData->m_ships[static_cast<int>(g_shipIndex)].maxCrew;
 
-    ship->m_shipClass = record->shipClass;
-    if (ship->m_shipClass == 7)
-        ship->m_shipClass = 6;
-    strcpy(ship->filename, record->filename);
-    if (ship->crewCur < record->minCrew)
-        ship->crewCur = record->minCrew;
-    if (ship->crewCur > record->maxCrew)
-        ship->crewCur = record->maxCrew;
-
-    ship->hullCur = record->hitPoint;
-    ship->hullMax = record->hitPoint;
-    ship->hullRatio = 1.0f;
-    ship->crewMax = record->maxCrew;
-    ship->m_minCrew = record->minCrew;
-    ship->m_weaponIndex = 0;
-    ship->crewRatio = static_cast<float>(ship->crewCur) / ship->crewMax;
-    ship->m_rigRatio = 1.0f;
-    memset(ship->m_rigDamage, 0, 0x40);
-    memset(ship->m_hullDamage, 0, 0x40);
+    reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->hullCur =
+        g_worldData->m_ships[static_cast<int>(g_shipIndex)].hitPoint;
+    reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->hullMax =
+        g_worldData->m_ships[static_cast<int>(g_shipIndex)].hitPoint;
+    reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->hullRatio = 1.0f;
+    reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->crewMax =
+        g_worldData->m_ships[static_cast<int>(g_shipIndex)].maxCrew;
+    reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->m_weaponIndex = 0;
+    reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->m_minCrew =
+        g_worldData->m_ships[static_cast<int>(g_shipIndex)].minCrew;
+    reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->crewRatio =
+        static_cast<float>(reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->crewCur)
+        / reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->crewMax;
+    reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->m_rigRatio = 1.0f;
+    memset(reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->m_rigDamage, 0, 0x40);
+    memset(reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->m_hullDamage, 0, 0x40);
 
     ApplyRepair();
-    int result = ship->UpdateExperience(0);
+    int result = reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->UpdateExperience(0);
     m_refresh = 1;
     return result;
 }
