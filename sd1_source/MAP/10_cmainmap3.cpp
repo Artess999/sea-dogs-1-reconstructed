@@ -9,10 +9,34 @@
 
 struct MAP_SECTOR_INFO
 {
-    char name[0x40];
-    int type;
-    int cell;
+    int cell;            // +0x00
+    int unk_04[3];       // +0x04
+    int dispatchResult;  // +0x10
+    char name[0x40];     // +0x14
+    int type;            // +0x54
+    int sectorCell;      // +0x58
+    char unk_5C[0x100];  // +0x5C
 };
+
+static inline float ComputeSectorAngle(float targetX, float targetY, float shipX, float shipY)
+{
+    float dx = targetX - shipX;
+    float diffY = targetY - shipY;
+    float angle;
+    float slope;
+    if (dx == g_zeroFloat)
+        angle = 0.0f;
+    else
+    {
+        slope = diffY / dx;
+        if (targetX > shipX)
+            angle = (float)(g_angleHalfPi - atan((double)slope));
+        else
+            angle = (float)(g_angleThreeHalfPi - atan((double)slope));
+    }
+    angle = (float)(angle - g_anglePi);
+    return angle;
+}
 
 BOOL CMainMap::ShowIslandCell(long x, long y, long flag, long sprite)
 {
@@ -280,96 +304,72 @@ void CMainMap::StartNewSector(long island)
         {
             try
             {
-                throw g_logStartNewSectorNoApi;
+                throw g_logStartNewSectorNoApiUnused;
             }
             catch (int e)
             {
-                if (g_log)
-                {
-                    g_log->AppendTrace((void *)e);
-                    g_log->AppendTrace(g_logStartNewSectorNoApi);
-                }
+                g_log->AppendTrace((void *)e);
+                g_log->AppendTrace(g_logStartNewSectorNoApi);
                 throw 0;
             }
             catch (...)
             {
-                if (g_log)
-                    g_log->AppendTrace(g_logStartNewSectorNoApi);
+                g_log->AppendTrace(g_logStartNewSectorNoApi);
                 throw;
             }
         }
         m_pendingSectorStart = 0;
-        int cell = (int)(m_shipX * g_cellGridScale) - (int)(m_shipY * g_negCellGridScale) * 20;
+        sector.cell = (int)((double)m_shipX * g_cellGridScale) - (int)((double)m_shipY * g_negCellGridScale) * 20;
         g_sectorActive = 1;
         g_player->m_time.TimeSet(1.0f);
-        g_dispatch->table->Send_Message(g_dispatch, 0xBCA, 5, 0, 0);
+        sector.dispatchResult = g_dispatch->table->Send_Message(g_dispatch, 0xBCA, 5, 0, 0);
         memcpy(m_savedState, m_playerState, 6 * sizeof(float));
-        if (island < 0)
+        if (island >= 0)
         {
-            sector.name[0] = 0;
-            sector.type = 1;
-            sector.cell = cell;
-        }
-        else
-        {
-            MAP_ISLAND_ENTRY *isl = &m_islands[island];
-            int row = isl->mapCell / 20;
-            int col = isl->mapCell % 20;
+            int row = m_islands[island].mapCell / 20;
+            int col = m_islands[island].mapCell - row * 20;
             m_targetX = (float)(col * 60 + 30);
             m_targetY = (float)(row * 60 + 30);
-            float dx = m_targetX - m_shipX;
-            float angle;
-            if (dx == 0.0f)
-                angle = 0.0f;
-            else
-            {
-                float atanAngle = (float)atan((double)((m_targetY - m_shipY) / dx));
-                double baseAngle = (m_shipX < m_targetX) ? g_angleHalfPi : g_angleThreeHalfPi;
-                angle = (float)(baseAngle - atanAngle);
-            }
-            g_player->unk_170 = (float)(angle - g_anglePi);
-            strcpy(sector.name, isl->name);
+            g_player->unk_170 = ComputeSectorAngle(m_targetX, m_targetY, m_shipX, m_shipY);
+            strcpy(sector.name, m_islands[island].name);
             sector.type = 1;
-            sector.cell = isl->mapCell;
+            sector.sectorCell = m_islands[island].mapCell;
             if (m_messageType == 8)
             {
                 m_eventType = 8;
                 m_patternNations[0] = -1;
-                int rollCount = rand() % 3;
-                for (int i = 0; i < rollCount; ++i)
+                int i;
+                for (i = 0; i < rand() % 3; ++i)
                 {
                     int roll = rand() % 2;
-                    if (isl->nation == 1 && (rand() % 100) > 20)
+                    if (m_islands[island].nation == 1 && (rand() % 100) > 20)
                         roll = 0;
                 }
-                int extraCount = rollCount;
-                for (;;)
+                for (int j = i; j < i + rand() % 4; ++j)
                 {
-                    int roll = rand() % 4;
-                    if (roll + rollCount <= extraCount)
-                        break;
-                    ++extraCount;
                 }
                 g_dispatch->table->Send_Message(g_dispatch, 0x204, 5, 0, g_sectorEventTag1, 0xE8, &m_eventType);
             }
         }
+        else
+        {
+            sector.name[0] = 0;
+            sector.type = 1;
+            sector.sectorCell = sector.cell;
+        }
         g_dispatch->table->Send_Message(g_dispatch, 0x204, 5, 0, g_sectorEventTag2, 0xE8, &m_eventType);
-        g_dispatch->table->Send_Message(g_dispatch, 0x1F40, 5, 0, g_sectorEventTag3, 0x48, (char *)&sector);
+        g_dispatch->table->Send_Message(g_dispatch, 0x1F40, 5, 0, g_sectorEventTag3, 0x48, sector.name);
         g_dispatch->table->Send_Message(g_dispatch, 0xBC2, 5, 0, 0);
     }
     catch (int e)
     {
-        if (g_log)
-        {
-            g_log->AppendTrace((void *)e);
-            g_log->AppendTrace(g_logStartNewSector);
-        }
+        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace(g_logStartNewSector);
         throw 0;
     }
     catch (...)
     {
-        if (g_log)
-            g_log->AppendTrace(g_logStartNewSector);
+        g_log->AppendTrace(g_logStartNewSector);
         throw;
     }
 }

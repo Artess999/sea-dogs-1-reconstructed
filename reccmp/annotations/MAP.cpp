@@ -2014,6 +2014,10 @@ WorldData g_worldData;
 int g_cursorOffsetX;
 // GLOBAL: MAP 0x10054098
 int g_cursorOffsetY;
+// GLOBAL: MAP 0x1001C110
+void * _TI1H;
+// GLOBAL: MAP 0x1001C8C0
+void * _TI2PAD;
 // GLOBAL: MAP 0x1005409C
 char ReturnedString[4096];
 // GLOBAL: MAP 0x1005509C
