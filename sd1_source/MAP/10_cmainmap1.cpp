@@ -195,41 +195,40 @@ void CMainMap::UpdateIslandsLayer()
 {
     try
     {
-        int halfW = m_patternWidth / 2;
-        int halfH = m_patternHeight / 2;
-        for (int i = 0; i < m_islandCount; ++i)
+        int halfWidth = m_patternWidth / 2;
+        int island;
+        int halfRowSpan = m_patternHeight / 2;
+        int col, rowLoop, cellRow, mapCol, pattern;
+        for (island = 0; island < m_islandCount; ++island)
         {
-            int cell = m_islands[i].mapCell;
-            if (cell < 0)
+            if (m_islands[island].mapCell < 0)
                 continue;
-            int row = cell / 20;
-            int col = cell % 20;
-            for (int r = row - halfH; r <= row + halfH; ++r)
+            cellRow = m_islands[island].mapCell / 20;
+            mapCol = m_islands[island].mapCell - cellRow * 20;
+            for (rowLoop = cellRow - halfRowSpan; rowLoop <= cellRow + halfRowSpan; ++rowLoop)
             {
-                for (int c = col - halfW; c <= col + halfW; ++c)
+                for (col = mapCol - halfWidth; col <= mapCol + halfWidth; ++col)
                 {
-                    if (c < 0 || c >= 20 || r < 0 || r >= 15)
+                    if (col < 0 || col >= 20 || rowLoop < 0 || rowLoop >= 15)
                         continue;
-                    int pattern = (m_islands[i].nation < 0) ? 0 : m_patternIsland[r - row + halfH][c - col + halfW];
+                    pattern = (m_islands[island].nation < 0)
+                                  ? 0
+                                  : m_patternIsland[rowLoop - cellRow + halfRowSpan][col - mapCol + halfWidth];
                     if (pattern != 0)
-                        m_patterns[4][c][r] = pattern;
+                        m_patterns[4][col][rowLoop] = pattern;
                 }
             }
         }
     }
     catch (int e)
     {
-        if (g_log)
-        {
-            g_log->AppendTrace((void *)e);
-            g_log->AppendTrace(g_logUpdateIslandsLayer);
-        }
+        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace(g_logUpdateIslandsLayer);
         throw 0;
     }
     catch (...)
     {
-        if (g_log)
-            g_log->AppendTrace(g_logUpdateIslandsLayer);
+        g_log->AppendTrace(g_logUpdateIslandsLayer);
         throw;
     }
 }

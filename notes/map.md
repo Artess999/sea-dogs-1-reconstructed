@@ -2569,3 +2569,39 @@ Measured after a full MAP rebuild: `.text 0x1927a bytes on both sides`; reccmp
 analysis parity clean; annotations lint clean. `reccmp-vtable` still reports the
 same 3 pre-existing folded empty-stub table naming mismatches (unchanged
 baseline); this row touches no vtable.
+
+## CMainMap::UpdateIslandsLayer functional identity and exact match (2026-12-26)
+
+REA IDA at `0x10002a00` (`0x10002a00..0x10002b9f`, 415 bytes including both
+EH catch funclets) confirms the complete body: compute `halfWidth =
+m_patternWidth / 2` and `halfRowSpan = m_patternHeight / 2`; walk
+`island = 0 .. m_islandCount - 1`, skip negative `m_islands[island].mapCell`,
+derive the cell row and column from one signed quotient (`row = cell / 20`,
+`col = cell - row * 20`), iterate the `2*halfRowSpan+1` by `2*halfWidth+1`
+neighborhood around that cell clamped to `20 x 15`, choose pattern `0` when
+`m_islands[island].nation < 0` else `m_patternIsland[row - cellRow +
+halfRowSpan][col - mapCol + halfWidth]`, and when nonzero write it to
+`m_patterns[4][col][rowLoop]`. Both catches log unconditionally through
+`g_log` (int logs the exception value first) and rethrow.
+
+Source-shape fixes: replace the separate `cell / 20` and `cell % 20`
+expressions (real `idiv`, separate spills) with the shared quotient/remainder
+pair `col = cell - row * 20`, use `m_islands[island].mapCell` directly instead
+of a named `cell` local (removes the extra `0x34` frame slot and the spill
+store), hoist all locals to the try scope, and choose semantic `/Od` name-hash
+bucket-ordered names (`col` 0, `rowLoop` 1, `island` 3, `halfWidth` 3 with
+`island` declared newer, `halfRowSpan` 4, `cellRow` 6, `mapCol` 7, `pattern`
+11) so the frame is the reference `0x30` with slots `-0x14..-0x30` in the
+reference order. The row is now **100.00%** with an empty diff and left the
+queue.
+
+Naming recheck: the canonical symbol `?UpdateIslandsLayer@CMainMap@@QAEXXZ`
+confirms `void __thiscall CMainMap::UpdateIslandsLayer()`, and the reference
+trace string `g_logUpdateIslandsLayer` reads `"void
+CMainMap::UpdateIslandsLayer()"`; no reference MAP string names the locals, so
+the semantic names are kept.
+
+Measured after a full MAP rebuild: `.text 0x1926a bytes on both sides`; reccmp
+`--nolib` row **100.00%**; Accuracy **96.60%**, Progress **95.63%**,
+Implemented **98.99% (197 / 199)**; `datacmp` 749 variables / 0 issues;
+`verexp` empty; analysis parity clean.
