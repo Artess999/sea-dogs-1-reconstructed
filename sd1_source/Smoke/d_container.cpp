@@ -1,6 +1,7 @@
 #include <windows.h>
 #include "log.h"
 #include <math.h>
+#include "message_cursor.h"
 #include "smoke.h"
 
 static const char s_processMessageName[] = "CSmokeContainer::ProcessMessage(LPBYTE data)";
@@ -33,59 +34,72 @@ dword CSmokeContainer::Init(void *api)
 
 dword CSmokeContainer::ProcessMessage(LPBYTE data)
 {
+    int durationMs;
+    long flags;
+    float fireDepth;
+    float worldX;
+    float worldY;
+    float localZ;
+    float fireWidth;
     try
     {
         if (!data)
             return 0;
 
-        SMOKE_MESSAGE_0E *smokeMessage = (SMOKE_MESSAGE_0E *)data;
-        MESSAGE_HEAD head = smokeMessage->head;
+        MESSAGE_HEAD head = ((MESSAGE_CURSOR *)data)->head;
+        data += sizeof(MESSAGE_HEAD);
         if (head.type == 0x0E)
         {
-            SMOKE_FIELD *cursor = smokeMessage->fields;
-            dword duration = (cursor++)->u;
-            long flags = (cursor++)->s;
-            float x = (cursor++)->f;
-            float y = (cursor++)->f;
-            float z = (cursor++)->f;
-            float width = (cursor++)->f;
-            float depth = (cursor++)->f;
+            durationMs = *(dword *)data;
+            data += sizeof(dword);
+            flags = *(long *)data;
+            data += sizeof(long);
+            worldX = *(float *)data;
+            data += sizeof(float);
+            worldY = *(float *)data;
+            data += sizeof(float);
+            localZ = *(float *)data;
+            data += sizeof(float);
+            fireWidth = *(float *)data;
+            data += sizeof(float);
+            fireDepth = *(float *)data;
+            data += sizeof(float);
 
+            unsigned int spawnIndex;
+            unsigned int clearIndex = 0;
             if (!(flags & 0x80))
             {
-                for (unsigned int smokeIndex = 0; smokeIndex < 32; ++smokeIndex)
+                for (spawnIndex = 0; spawnIndex < 32; ++spawnIndex)
                 {
-                    if (!m_smoke[smokeIndex].m_active)
+                    if (!m_smoke[spawnIndex].IsActive())
                     {
-                        CSmoke *smoke = &m_smoke[smokeIndex];
-                        smoke->Init(x, y, z, (int)duration, m_matrix, flags, flags >> 16, width, depth);
+                        m_smoke[spawnIndex].Init(worldX, worldY, localZ, durationMs, m_matrix, flags, flags >> 16,
+                                                 fireWidth, fireDepth);
                         return 1;
                     }
                 }
             }
             else
             {
-                for (unsigned int smokeIndex = 0; smokeIndex < 32; ++smokeIndex)
+                for (; clearIndex < 32; ++clearIndex)
                 {
-                    CSmoke *smoke = &m_smoke[smokeIndex];
-                    smoke->m_active = 0;
-                    smoke->m_fire.Reset();
+                    m_smoke[clearIndex].Kill();
                 }
             }
         }
+        return 0;
     }
     catch (char *errorMessage)
     {
         g_log->AppendTrace(errorMessage);
         g_log->AppendTrace((void *)s_processMessageName);
-        throw;
+        throw 0;
     }
     catch (...)
     {
         g_log->AppendTrace((void *)s_processMessageName);
         throw;
     }
-    return 0;
 }
 
 long CSmokeContainer::Realize(dword delta, long viewIndex)

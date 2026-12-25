@@ -122,6 +122,17 @@ public:
     void Draw(SERVICE *service);
     byte SpawnParticle(int particleIndex, float sinOffset, float cosOffset);
 
+    bool IsActive()
+    {
+        return m_active != 0;
+    }
+
+    void Kill()
+    {
+        m_active = 0;
+        m_fire.Reset();
+    }
+
     byte m_active;                   // +0x004
     byte m_pad05[3];                 // +0x005 .. +0x007
     float m_duration;                // +0x008

@@ -5,7 +5,9 @@ implemented and matched (`Implemented == function_count`); `datacmp` **4
 variables / 0 issues**; `verexp` empty; all five vtables 100%; PE structural
 audit clean in the module range. Twenty-nine rows are raw-exact, three more are
 effective 100* (`CFireFort::Update`, `CSmoke::SpawnParticle` and
-`CSmokeContainer::Init`); the three open rows are source-order / stack-slot /
+`CSmokeContainer::Init`); the open rows (`CFireFort::Update`, `CSmoke::Init`,
+`CSmoke::Update`, `CSmoke::SpawnParticle`, `CSmokeContainer::Init`,
+`CSmokeContainer::ProcessMessage`) are source-order / stack-slot /
 register-allocation tie-breaks with every statement, call, branch and handler
 present.
 
@@ -13,16 +15,16 @@ present.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.03%**, Progress **98.03%**, Implemented **35 / 35** (`function_count` 35) |
+| `reccmp --nolib` | Accuracy **99.07%**, Progress **99.07%**, Implemented **35 / 35** (`function_count` 35) |
 | `reccmp-datacmp --all --verbose` | **4 variables, 0 issues**: `s_firePhaseSpeed`, `g_fireFortTexture`, `g_soundService`, `g_log` - all MATCH |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **5 tables, 100%** (`0x100080a8`, `0x100080d4`, `0x10008108`, `0x10008138`, `0x100081a8`) |
-| `.text` | ref **0x643a**, accepted/analysis **0x644a** (+16 B) |
-| `.rdata` | ref **0xb3e**, accepted **0xb0e**, analysis **0xb2e** (debug-directory shift) |
-| `.data` | ref **0xde0**, accepted/analysis **0xdc0** (-0x20) |
-| `.reloc` | ref **0x7a4**, accepted/analysis **0x79c** (-8) |
+| `.text` | ref **0x643a**, accepted/analysis **0x642a** (-16 B) |
+| `.rdata` | ref **0xb3e**, accepted **0xb3e**, analysis **0xb5e** (debug-directory shift) |
+| `.data` | ref **0xde0**, accepted/analysis **0xde0** |
+| `.reloc` | ref **0x7a4**, accepted/analysis **0x7a4** |
 | toolchain | VS6 **SP3** (`0x0b/8447` module objects x4) + RTM `VC98\LIB`, `/ML`; target flag **`/Ob2`** (required for destructor inlining in the scalar deleting destructors; default `/O2` was `/Ob1`); Rich **COMPILER-MATCH**, all 7 entries and counts identical (44 / 1 / 42 / 10 / 4 / 12 / 3) |
-| analysis parity | `.text 0x644a bytes on both sides` (`build_debug_vc6.py --skip-build`) |
+| analysis parity | `.text 0x642a bytes on both sides` (`build_debug_vc6.py --skip-build`) |
 | structure audit | module range `0x10001000..0x10002490`: only span is `0x10001722` (+2 B) classified **padding**; no `code`/`unclassified`, no strong structure-only start; `blindspots`: `gap-unexplained: 3 (0 with non-padding bytes)`, `0 strong` outside IDA; all other spans are CRT at `>= 0x10002490` |
 
 ## Target flags and exception shape
@@ -58,10 +60,10 @@ marked.
 missing module body; the catalogue marks **35 FUNCTION**, **10 LIBRARY**, **4
 GLOBAL**, **5 VTABLE**.
 
-The common `Entity::ProcessMessage(MESSAGE *)` signature is kept unchanged;
-inside `CSmokeContainer::ProcessMessage(MESSAGE * message)` the payload is read
-through a local typed `SMOKE_FIELD * data` cursor over the named union in
-`SMOKE_MESSAGE_0E`.
+The common `Entity::ProcessMessage(LPBYTE)` signature is kept unchanged;
+inside `CSmokeContainer::ProcessMessage(LPBYTE data)` the payload is read in
+place by advancing `data` through the named message layout, reproducing the
+reference's `add eax,0x10/4; mov [ebp+8],eax` parameter-slot updates.
 
 | ref address | body | catalogue symbol / row | row |
 |---|---|---|---:|
@@ -97,7 +99,7 @@ through a local typed `SMOKE_FIELD * data` cursor over the named union in
 | 0x100020d0 | `CreateEntity` - `new CSmokeContainer` (0x16064) | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
 | 0x10002120 | `CSmokeContainer` scalar deleting destructor (32 clouds) | `??_GCSmokeContainer@@UAEPAXI@Z` | 100 |
 | 0x10002160 | `CSmokeContainer::Init` | `?Init@CSmokeContainer@@UAEKPAX@Z` | **96.49** (100.00*) |
-| 0x10002220 | `CSmokeContainer::ProcessMessage` | `?ProcessMessage@CSmokeContainer@@UAEKPAUMESSAGE@@@Z` | **47.62** |
+| 0x10002220 | `CSmokeContainer::ProcessMessage` | `?ProcessMessage@CSmokeContainer@@UAEKPAUMESSAGE@@@Z` | **83.82** |
 | 0x100023c0 | `CSmokeContainer::f4` (draw 32 clouds) | `?f4@CSmokeContainer@@UAEKKK@Z` | 100 |
 | 0x10002400 | `CSmokeContainer::Realize` (coordinator wind, update) | `?Realize@CSmokeContainer@@UAEKK@Z` | 100 |
 
@@ -188,19 +190,30 @@ following codegen ties:
    `g_soundService` store sits right after the context-3 `GetService` call in
    ours (after the two `"coordinator"` pushes in the reference). No statement,
    call, branch or handler is missing.
-6. **`CSmokeContainer::ProcessMessage` 47.62.** The head copy, typed
-   `SMOKE_FIELD * data = msg->fields` cursor, payload field loads,
+6. **`CSmokeContainer::ProcessMessage` 83.82.** The head copy, in-place
+   `LPBYTE data` payload cursor (`add eax,0x10/4; mov [ebp+8],eax`),
    `flags & 0x80` split, 32-cloud search/clear loops, `CSmoke::Init` argument
-   order, `CFireFort::Reset` calls and both catch handlers (`char *` log +
-   rethrow, `...` log + rethrow) are all present and match in substance. The
-   reference updates its stack parameter slot in place (`add eax,0x10/4; mov
-   [ebp+8],eax`); our clean `MESSAGE *` override updates a local cursor slot
-   instead, and the remaining differences are frame stack-slot coloring for
-   the cached head/payload locals (different `[ebp-xx]` offsets), null compare
-   `cmp` vs `test`, and register roles/layout of the two loop bodies. All
-   branches, calls and handlers are present; no payload-specialized
-   `Entity` signature trick is used and `COMMON_H/entity.h` is
-   unchanged from the common reconstruction.
+   order, `CFireFort::Reset` calls and both catch handlers are present and
+   functionally identical. The catch (`char *`) handler logs then executes
+   `throw 0;` exactly as the reference (`push __TI1H; lea ecx,[ebp-0x4c];
+   ... __CxxThrowException`), while `catch (...)` rethrows (`push 0; push 0`).
+   Inline helpers `CSmoke::IsActive` (`bool`, inlined to the byte test) and
+   `CSmoke::Kill` (inlined pointer + `Reset` call) produce the reference
+   frame-home layout for the payload/head/loop/catch slots; our single inlined
+   clear pointer temp is at `-0x50` (the reference has the active byte home at
+   `-0x50` and the clear pointer temp at `-0x54`, frame `0x4c` against our
+   `0x48`), and the payload local names/declarations yield the reference
+   stack-slot order (`-0x14..-0x2c` payload, `-0x3c..-0x30` head,
+   `-0x40/-0x44` clear/spawn indices, `-0x48` catch object, `-0x4c` throw
+   temp).
+   Remaining differences are compiler tie-breaks only: our `bool` active test
+   folds to `cmp byte ptr [eax+0x15c],0` instead of the reference
+   `mov al,[esi+0x15c]; mov [ebp-0x50],al; test al,al` (and frame `0x48` vs
+   `0x4c` from the missing byte home); the clear loop's initial home store is
+   placed before the `flags & 0x80` branch and its loop rotated, instead of the
+   reference store at the else-loop head; and the spawn loop base/argument
+   registers use eax instead of esi. Every statement, call, branch and handler
+   is present; `COMMON_H/entity.h` is unchanged.
 7. **`CSmoke::Draw` 100.00.** Exact after the shared `SERVICE::DrawGridSprite`
    signature was corrected to `float y`; the particle loop no longer needs a
    bit-cast temporary for the y coordinate.
@@ -230,16 +243,13 @@ differ; the console prints 100.00% for them.
 ## Review notes
 
 - `sd1_source/COMMON_H/entity.h` is left exactly as in the common tree:
-  `Entity::ProcessMessage(MESSAGE *)` is not parameterized or specialized for
-  Smoke. Smoke's virtual overrides use the same `MESSAGE *` signature, and the
-  4-byte payload cursor is a local `SMOKE_FIELD *` pointer over the named union
-  in `SMOKE_MESSAGE_0E`. This costs exact codegen in `ProcessMessage` because
-  the reference cursor updates its parameter slot in place; that loss is
-  recorded as the honest row residue above instead of changing the shared base
-  class.
-- The 29 raw-exact rows include all scalar deleting destructors, both plain
-  destructors, `CreateEntity`, the base/derived vtable bodies and the two
-  large `CSmoke` geometry/draw/particle functions; 22 functions are counted
-  aligned by reccmp. The four open residue rows above account for the remaining
-  ~2.5% accuracy loss; none contains a missing statement, call, handler or
-  branch.
+  `Entity::ProcessMessage` is not parameterized or specialized for Smoke.
+  The payload is read by advancing the `LPBYTE data` parameter in place, which
+  reproduces the reference parameter-slot cursor; inline `CSmoke::IsActive`
+  and `CSmoke::Kill` helpers reproduce the inlined call/test-home layout of the
+  loop bodies while keeping the shared base class untouched.
+- The raw-exact rows include all scalar deleting destructors, both plain
+  destructors, `CreateEntity`, the base/derived vtable bodies and the large
+  `CSmoke` geometry/draw/particle functions; 22 functions are counted aligned
+  by reccmp. The open residue rows above account for the remaining ~0.93%
+  accuracy loss; none contains a missing statement, call, handler or branch.
