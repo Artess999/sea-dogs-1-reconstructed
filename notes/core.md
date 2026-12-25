@@ -25,8 +25,8 @@
   `annotations_lint.py --strict` exits 0.
 - Final reccmp (`--nolib`):
   - **Implemented 100.00% (114 / 114)**
-  - **Accuracy 88.47% / Progress 88.47%**
-  - **77 / 114 function rows at matching 1.0**; CLI prints 7 functions aligned (6.14%).
+  - **Accuracy 88.86% / Progress 88.86%**
+  - **78 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
 - `build_debug_vc6.py --target CORE`: `.text 0x1513a` bytes on both sides.
 - `reccmp-datacmp --target CORE --all --verbose`: **462 variables MATCH,
   0 issues**.  `reccmp-verexp`: empty.  `reccmp-vtable`: **7 vtables,
@@ -207,7 +207,6 @@ or handlers.
 | 0x1000c420 | `LCORE::GetLocationText` | 52.30 | Local buffer order/stack layout and `wsprintf` call shape differ; string globals mapped |
 | 0x10008dc0 | `LCORE::LoadQuest` | 54.36 | Inline `m_scripts[]` logic matches; local/register/frame ordering differs |
 | 0x1000dd70 | `CORE_IDF::GetField` | 55.10 | Loop/name-pointer register roles and stack spill layout differ; logic and field offset verified |
-| 0x1000e900 | `CORE_SCRIPT::CORE_SCRIPT` | 55.32 | Zero-fill/rep-stos register roles and field initialization schedule differ |
 | 0x10008f00 | `LCORE::AdvanceStoryLine` | 97.39 | `name[260]`, split bounds/`m_isOpen` early-return checks, clamp-before-advance branch layout and try/catch/return shape match; remaining residue is the clamp assignment order (`cur = count - 1; m_currentRecord = cur;` stores `cur` before `m_currentRecord` in our build) and the following `LoadRecord` receiver (`mov ecx, [ebx+esi*4+0x338]` vs reference `mov ecx, edx`), 3 instruction slots net; behavior matches |
 | 0x10004680 | `LCORE::ProcessMessage` (3-arg) | 82.68 | Functional identity: nested `switch` dispatch, guards, rect copy and handlers match. Residue is frame/name-hash slot layout only: reference frame `0x190` vs ours `0x7c` (a 0x100-byte unreferenced local slot plus two 4-byte dead-init slots), local hash-bucket order, and the compiler tail-merging the two `SetPause` calls; no missing statement, guard, handler or body |
 | 0x100092d0 | `LCORE::CheckQuests` | 85.40 | Dispatcher/case order, separate buffer locals, direct AdvanceStoryLine call sites and reference self-compare bug restored; remaining differences are C2 tie-breaks: `players`/`found` stack slots swapped (0x1c/0x18 vs 0x18/0x1c), dead cursor increments folded to `lea` instead of `add`+`mov`, combined `mov ebp,[eax+ebp]` vs `add ebp,eax; mov ebp,[ebp]` in item/goods, and the item/goods success checks not cross-jumped |
@@ -1301,3 +1300,22 @@ local slots, and the compiler tail-merging the two `SetPause(0/1)` calls into
 one; no missing statement, guard, handler or body. Adding unused locals to
 reserve the reference frame gap violates the AGENTS dummy-local rule, so the
 clean functional-identity source is kept.
+
+## CORE_SCRIPT::CORE_SCRIPT functional identity and naming recheck (2026-12-25)
+
+REA IDA/Ghidra at `0x1000E900` (81 bytes) confirms the complete constructor:
+three scalar stores to `+0x00`/`+0x04`/`+0x08`, three `rep stosd` clears of
+`unk_rec0` (`+0x0C`, 0x10C bytes), `m_basePath` (`+0x11C`, 0x104 bytes) and
+`m_fileName` (`+0x220`, 0x104 bytes), stores to `m_buffer`/`m_bufferCap`/
+`m_isOpen` (`+0x42C`/`+0x430`/`+0x428`) and `m_currentRecord = -1`
+(`+0x118`), return `this`. Our separate scalar assignments for the first three
+dwords made VC6 allocate the scalar zero in `esi` and the memset zero in `eax`
+(two live ranges, extra `push esi`/`xor esi,esi`/`pop esi`); writing the first
+12-byte block as `memset(&unk_00, 0, 12)` makes C1 expand it to the same three
+stores while sharing the `eax` zero with the following `memset` intrinsics,
+reproducing the reference instruction-for-instruction (100.00%). Naming
+recheck: canonical symbol `??0CORE_SCRIPT@@QAE@XZ` confirms the no-argument
+constructor; no reference string anchors any field name, so the existing names
+stay. CORE Accuracy/Progress 88.47 -> 88.86, 78 / 114 function rows at 1.0,
+`.text` parity `0x1513a` on both sides, `datacmp` 462 MATCH / 0 issues,
+`verexp` empty and 7 vtables 100%.

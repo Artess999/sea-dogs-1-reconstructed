@@ -422,9 +422,7 @@ int CORE_PLAYER::FindChildSlot(CORE_PLAYER *other)
 
 CORE_SCRIPT::CORE_SCRIPT()
 {
-    unk_00 = 0;
-    m_recordCount = 0;
-    unk_08 = 0;
+    memset(&unk_00, 0, 12);
     memset(&unk_rec0, 0, 0x10C);
     memset(m_basePath, 0, sizeof(m_basePath));
     memset(m_fileName, 0, sizeof(m_fileName));
