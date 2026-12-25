@@ -8,8 +8,8 @@ reccmp closure not reached).
 | item | result |
 |---|---|
 | module bodies | 84 (`ref_inventory --check-catalogue`: 84 module bodies, 94 markers incl. 10 LIBRARY rows; no missing module body) |
-| reccmp (`--nolib`) | **Accuracy 95.29%**, **Progress 95.29%**, **Implemented 100.00% (84 / 84)** |
-| exact rows | 73 / 84 at 100.00% |
+| reccmp (`--nolib`) | **Accuracy 95.95%**, **Progress 95.95%**, **Implemented 100.00% (84 / 84)** |
+| exact rows | 74 / 84 at 100.00% |
 | `datacmp --all --verbose` | **137 variables, 0 issues** |
 | `verexp` | empty |
 | vtables | **3 / 3, 100%** (`SQC_IDF`, `Entity`, `SQUAD_CONTROL`) |
@@ -17,7 +17,7 @@ reccmp closure not reached).
 | toolchain | VS6 SP3 `C2` 12.00.8447 (`0x0b/8447` module objects 11/11); CRT RTM `0x0a/8168`; `/ML`; fingerprint **LIB-DIFF** (benign CRT closure, ref-only product 12 build 7291) |
 | target flags | `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Gy","/Ow"]` in `tools/recon/targets.json` |
 
-The current report records `Accuracy 95.29%`, `Progress 95.29%`, with
+The current report records `Accuracy 95.95%`, `Progress 95.95%`, with
 **84 / 84 implemented** and **3 / 3 vtables at 100%**.
 
 ## Sea-save interface input fix (2026-12-22)
@@ -93,6 +93,8 @@ selection/cycle helpers so `CycleCommandNext`/`UpdateCommandState` call
 `CountInactive` externally as in the reference.
 
 ## Latest improvements
+
+- `SQUAD_CONTROL::Execute` **45.32 -> 100.00**: moved the three local RECTs to function scope so VC6's `/Od` name-hash frame order reproduces the reference slots (`targetRect`/`imageRegion`/`imageSourceRegion` before the for-scope `entryNumber`, then loop-scope `entityInfo`/`ownerShip`); used `memset(&rect, 0, sizeof(rect))` followed by `right`/`bottom` assignments for the three RECTs; inlined the `LoadTextureResource` texture argument in `SetupEx`; added the `ownerShip = m_playerShip` local and used the reference `FindSquadMember(...) < 0` branch layout; and wrapped the loop in `if (m_rebuildList) { ... } return 0;` so the shared return epilogue omits the try-end state reset. The 652-byte body is instruction-identical (0 diff). Accuracy/Progress **95.65 -> 95.95**, 74 / 84 exact module rows, `.text` parity `0xc32a`.
 
 - `SQC_SkipToChar` **47.42 -> 100.00**: the reference scans from the
   parameter `text` directly, uses the post-decrement loop condition
@@ -330,7 +332,7 @@ non-exact rows are compiler register-allocation / scheduling / FPU / local
 stack-slot / RECT-call-shape tie-breaks, not missing statements or handlers.
 The lowest rows are `ProcessMessage(dword,dword,dword)` 33.69%,
 `Realize` 37.65%, `SQC_SHIP_DATA::Init` 38.22%, `SQC_SHIP_INFO::Init`
-42.29%, `ICON_HP::Update` 45.29%, `Execute` 45.32%,
+42.29%, `ICON_HP::Update` 45.29%,
 `SQC_SHIP_DATA::Draw` 85.92%, `SQC_ACTION_ICON::Draw` 90.72%,
 `SQC_COMMAND::Draw` 91.28%, `CycleCommandNext` 96.74%, `SQC_FindChar` 97.62%.
 

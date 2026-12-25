@@ -202,74 +202,75 @@ dword SQUAD_CONTROL::ProcessMessage(LPBYTE pMData)
 
 dword SQUAD_CONTROL::Execute(dword DeltaTime)
 {
+    RECT targetRect;
+    RECT imageRegion;
+    RECT imageSourceRegion;
     try
     {
-        if (!m_rebuildList)
-            return 0;
-        m_rebuildList = 0;
-        for (int idx = 0; idx < m_shipCount; ++idx)
+        if (m_rebuildList)
         {
-            if (m_entries[idx].m_ship)
-                continue;
-            SQC_ENTITY *entityInfo = (SQC_ENTITY *)m_api->GetEntity(m_entries[idx].m_shipId);
-            if (!entityInfo)
+            m_rebuildList = 0;
+            for (int entryNumber = 0; entryNumber < m_shipCount; ++entryNumber)
             {
-                DEL_sco(m_entries[idx].m_shipId);
-                continue;
-            }
-            m_entries[idx].m_ship = entityInfo->m_ship;
-            if (!m_entries[idx].m_ship)
-            {
-                m_rebuildList = 1;
-                continue;
-            }
-            m_entries[idx].m_ship->m_id = m_entries[idx].m_shipId;
-            m_entries[idx].m_data.Init(m_entries[idx].m_ship, m_renderService, m_api);
-            RECT targetRect;
-            targetRect.left = 0;
-            targetRect.top = 0;
-            targetRect.right = 64;
-            targetRect.bottom = 21;
-            RECT imageRegion;
-            imageRegion.left = 0;
-            imageRegion.top = 0;
-            imageRegion.right = 64;
-            imageRegion.bottom = 64;
-            RECT imageSourceRegion;
-            imageSourceRegion.left = 0;
-            imageSourceRegion.top = 0;
-            imageSourceRegion.right = 64;
-            imageSourceRegion.bottom = 20;
-            int tex = m_renderService->LoadTextureResource((dword)g_strIconsShipStatusTf_2);
-            m_entries[idx].m_icon.SetupEx(m_entries[idx].m_ship, tex, targetRect, m_renderService, imageRegion,
-                                          imageSourceRegion);
+                if (m_entries[entryNumber].m_ship)
+                    continue;
+                SQC_ENTITY *entityInfo = (SQC_ENTITY *)m_api->GetEntity(m_entries[entryNumber].m_shipId);
+                if (!entityInfo)
+                {
+                    DEL_sco(m_entries[entryNumber].m_shipId);
+                    continue;
+                }
+                m_entries[entryNumber].m_ship = entityInfo->m_ship;
+                if (!m_entries[entryNumber].m_ship)
+                {
+                    m_rebuildList = 1;
+                    continue;
+                }
+                m_entries[entryNumber].m_ship->m_id = m_entries[entryNumber].m_shipId;
+                m_entries[entryNumber].m_data.Init(m_entries[entryNumber].m_ship, m_renderService, m_api);
+                memset(&targetRect, 0, sizeof(targetRect));
+                targetRect.right = 64;
+                targetRect.bottom = 21;
+                memset(&imageRegion, 0, sizeof(imageRegion));
+                imageRegion.right = 64;
+                imageRegion.bottom = 64;
+                memset(&imageSourceRegion, 0, sizeof(imageSourceRegion));
+                imageSourceRegion.right = 64;
+                imageSourceRegion.bottom = 20;
+                m_entries[entryNumber].m_icon.SetupEx(
+                    m_entries[entryNumber].m_ship,
+                    m_renderService->LoadTextureResource((dword)g_strIconsShipStatusTf_2), targetRect, m_renderService,
+                    imageRegion, imageSourceRegion);
 
-            if (m_playerShip)
-            {
-                if (m_playerShip == m_entries[idx].m_ship)
+                SQC_SHIP_OBJECT *ownerShip = m_playerShip;
+                if (ownerShip)
                 {
-                    m_entries[idx].m_active = 1;
-                    m_selectedIndex = idx;
-                    m_entries[idx].m_data.SetSelected(1);
-                    m_entries[idx].m_icon.SetState(1);
-                    m_entries[idx].m_icon.m_healthChecks = 1;
-                    if (m_selectedIndex < 0)
+                    if (ownerShip == m_entries[entryNumber].m_ship)
                     {
-                        m_selectedIndex = idx;
-                        continue;
+                        m_entries[entryNumber].m_active = 1;
+                        m_selectedIndex = entryNumber;
+                        m_entries[entryNumber].m_data.SetSelected(1);
+                        m_entries[entryNumber].m_icon.SetState(1);
+                        m_entries[entryNumber].m_icon.m_healthChecks = 1;
+                        if (m_selectedIndex < 0)
+                        {
+                            m_selectedIndex = entryNumber;
+                            continue;
+                        }
                     }
-                }
-                else if (m_playerShip->FindSquadMember((long)m_entries[idx].m_ship) >= 0)
-                {
-                    m_entries[idx].m_active = 1;
-                    m_entries[idx].m_icon.m_healthChecks = 1;
-                }
-                else
-                {
-                    m_entries[idx].m_active = 0;
+                    else if (ownerShip->FindSquadMember((long)m_entries[entryNumber].m_ship) < 0)
+                    {
+                        m_entries[entryNumber].m_active = 0;
+                    }
+                    else
+                    {
+                        m_entries[entryNumber].m_active = 1;
+                        m_entries[entryNumber].m_icon.m_healthChecks = 1;
+                    }
                 }
             }
         }
+        return 0;
     }
     catch (int errorCode)
     {
