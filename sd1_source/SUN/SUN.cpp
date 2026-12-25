@@ -250,12 +250,13 @@ long SUN::Realize(dword, long viewIndex)
 
         float size = m_sunSize;
         billboardFaces[1].x = size * lightCos + offsetX;
-        billboardFaces[1].y = size * cosAngle + size * lightYS + offsetY;
-        billboardFaces[1].z = size * lightNegSinA + size * lightXS + offsetZ;
+        billboardFaces[1].y = posSize * cosAngle + size * lightYS + offsetY;
+        billboardFaces[1].z = posSize * lightNegSinA + size * lightXS + offsetZ;
 
-        billboardFaces[2].x = negSize * lightCos + offsetX;
-        billboardFaces[2].y = negSize * cosAngle + negSize * lightYS + offsetY;
-        billboardFaces[2].z = negSize * lightNegSinA + negSize * lightXS + offsetZ;
+        float negSize2 = -m_sunSize;
+        billboardFaces[2].x = negSize2 * lightCos + offsetX;
+        billboardFaces[2].y = negSize * cosAngle + negSize2 * lightYS + offsetY;
+        billboardFaces[2].z = negSize * lightNegSinA + negSize2 * lightXS + offsetZ;
 
         m_renderer->DrawClippedPolygon((dword)m_textureSun, (dword)&billboardFaces[0], 0);
 
@@ -265,8 +266,8 @@ long SUN::Realize(dword, long viewIndex)
         billboardFaces[0].tw = 1.0f;
         billboardFaces[0].th = 1.0f;
         billboardFaces[0].x = size2 * lightCos + offsetX;
-        billboardFaces[0].y = -size2 * cosAngle + size2 * lightYS + offsetY;
-        billboardFaces[0].z = -size2 * lightNegSinA + size2 * lightXS + offsetZ;
+        billboardFaces[0].y = negSize2 * cosAngle + size2 * lightYS + offsetY;
+        billboardFaces[0].z = negSize2 * lightNegSinA + size2 * lightXS + offsetZ;
 
         m_renderer->DrawClippedPolygon((dword)m_textureSun, (dword)&billboardFaces[0], 0);
     }
