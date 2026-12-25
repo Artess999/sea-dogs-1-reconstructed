@@ -9,14 +9,14 @@ source-form/scheduling/register-allocation residues, and four of those
 (`SEA::Init`, `SEA::Execute`, `SEA::WaveHeight`, `SEA::BuildWaveTables`) are
 effective 100%. No raw pointer arithmetic, dummy variables, volatility, inline
 assembly, cast chains or `COMMON_H` edits were added. `SEA::Realize` uses the
-reference `float probe; float out[6]` trace outputs (as in the other trace
+reference `float probe; float traceOut[6]` trace outputs (as in the other trace
 callers) instead of the earlier separate trace-hit model.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.97%**, Progress **97.97%**, Implemented **100.00% (24 / 24)** (raw sum 23.320379) |
+| `reccmp --nolib` | Accuracy **98.02%**, Progress **98.02%**, Implemented **100.00% (24 / 24)** (raw sum 23.332465) |
 | exact rows | **19 / 24** function rows at raw 1.0 + **3 / 3** vtables at 100% (22 / 27 JSON rows; `SEA::Init` raw `0.99492`, `SEA::Execute` raw `0.99303`, `SEA::WaveHeight` raw `0.96296` and `SEA::BuildWaveTables` raw `0.85616` display as `100.00%*`); 5 raw open rows listed below |
 | `reccmp-datacmp --all --verbose` | **15 variables, 0 issues** (all MATCH) |
 | `reccmp-verexp` | empty (exit 0) |
@@ -73,7 +73,7 @@ The class hierarchy matches the reference vtables and slots:
 | 0x100011a0 | `SEA::Init`: services, state/vector init, tables, coordinator sync | `?Init@SEA@@UAEKPAX@Z` | 99.49* |
 | 0x10001530 | `SEA::GetSaved` | `?GetSaved@SEA@@UAEKXZ` | 100 |
 | 0x10001540 | `SEA` scalar deleting destructor | `??_GSEA@@UAEPAXI@Z` | 100 |
-| 0x100015c0 | `SEA::Realize`: trace/camera/wave mesh generation, colors, service writes | `?Realize@SEA@@UAEJKJ@Z` | 51.83 |
+| 0x100015c0 | `SEA::Realize`: trace/camera/wave mesh generation, colors, service writes | `?Realize@SEA@@UAEJKJ@Z` | 52.54 |
 | 0x10002830 | `SEA::Execute`: coordinator state/config/island/direction sync | `?Execute@SEA@@UAEKK@Z` | 99.30* |
 | 0x10002c50 | `SEA::BuildWaveTables`: sum tables, normalise coefficients | `?BuildWaveTables@SEA@@QAEXXZ` | 85.62* |
 | 0x10002e70 | `SEA::GenerateCosTable`: 1024-entry cosine table | `?GenerateCosTable@SEA@@QAEXXZ` | 100 |
@@ -143,19 +143,23 @@ name differ. `SEA::Init`, `SEA::Execute`, `SEA::WaveHeight` and
    `unk_11C.z` store (`mov [ecx+8], edx`) lands before `m_flags` /
    `m_meshBlockCount` / `unk_134`, where the reference places it after
    `unk_134`; no missing statement.
-2. **`SEA::Realize` 51.83** - largest residue. The trace/camera/radial/vertex
-   paths now follow the reference source forms more closely: `float probe;
-   float out[6];`, `CVECTOR` operator-= camera shift, signed height-loop
-   counters, `CVECTOR tx/tz` constant assignment before the fused normal
-   loop, `sqrt(normal.x^2 + normal.y^2 + normal.z^2)` order, single-expression
+2. **`SEA::Realize` 52.54** - largest residue. The trace/camera/radial/vertex
+   paths follow the reference source forms: `float probe; float traceOut[6];`,
+   `CVECTOR` operator-= camera shift, signed height-loop counters,
+   `CVECTOR tx/tz` constant assignment before the fused normal loop,
+   `sqrt(normal.x^2 + normal.y^2 + normal.z^2)` order, single-expression
    bilinear terrain interpolation, duplicate `invSqrtZ`, `++first` radial
    setup, two-pointer block generation, and the reworked post-loop y/color
-   smoothing with integer mask sums. The reference `__rdtsc` profiling read
-   remains intentionally omitted under the no-inline-asm rule. Remaining
-   differences are stack-slot colouring and FPU/register scheduling across the
-   large mesh loop (`m_382CC`/frame 0x17c vs 0x174; normalX/Y not spilled;
-   phase-wrap `val` kept in x87; diffuse/specular packing register roles).
-   Every call, branch and field access is present and matched.
+   smoothing with integer mask sums. The build-ring radial pass now indexes
+   `m_pSteps`/`m_pCounts` directly with a `float` accumulator compared against
+   float zero, the scroll sum is evaluated as two ordered terms, and the phase
+   wrap reads/writes keep the reference array-then-local order. The reference
+   `__rdtsc` profiling read remains intentionally omitted under the
+   no-inline-asm rule. Remaining differences are stack-slot colouring and
+   FPU/register scheduling across the large mesh loop (frame 0x17c vs 0x174;
+   normalX/Y not spilled; phase-wrap `val` kept in x87; diffuse/specular
+   packing register roles). Every call, branch and field access is present and
+   matched.
 
 3. **`SEA::Execute` 99.30* (effective 100.00%)** - all 23 calls, every
    branch and store match. Assigning the signed coordinator int reads
@@ -192,6 +196,6 @@ name differ. `SEA::Init`, `SEA::Execute`, `SEA::WaveHeight` and
   `sea_full.html`, `index.html`) after the final build.
 
 - All sea vectors use the original common `CVECTOR` (`COMMON_H/cvector.h`);
-  the local `SEA_VEC3` clone was removed. `SEA::Realize` keeps its source shape,
-  with the one-instruction x87 load-order tie at the radial accumulators
-  (`fild`/`fld`) as a compiler residue.
+  the local `SEA_VEC3` clone was removed. `SEA::Realize` keeps its source shape;
+  its remaining stack-slot and x87 scheduling residue is described in open
+  row 2 above.

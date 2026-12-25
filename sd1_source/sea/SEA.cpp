@@ -656,17 +656,16 @@ long SEA::Realize(dword, long viewIndex)
         normalizedAngle = (float)halfTurns * 3.1415927f + normalizedAngle;
     }
 
-    float deltaZ = pos.z - m_lastPosZ;
+    float scrollOffset = (float)sin(normalizedAngle) * (pos.z - m_lastPosZ);
+    scrollOffset += (float)cos(normalizedAngle) * (pos.x - m_lastPosX);
     m_lastPosZ = pos.z;
-    float deltaX = pos.x - m_lastPosX;
     m_lastPosX = pos.x;
-    float scrollOffset = (float)sin(normalizedAngle) * deltaZ + (float)cos(normalizedAngle) * deltaX;
 
     for (int phaseRingIndex = 0; phaseRingIndex < (int)m_ringCount; ++phaseRingIndex)
     {
         float phaseValue = m_pPhaseOffsets[phaseRingIndex] - scrollOffset;
-        m_pPhaseOffsets[phaseRingIndex] = phaseValue;
         float doubleStep = m_pSteps[phaseRingIndex] + m_pSteps[phaseRingIndex];
+        m_pPhaseOffsets[phaseRingIndex] = phaseValue;
         if (phaseValue > 0.0f)
         {
             double wrapPeriods = ceil(phaseValue / doubleStep);
@@ -680,17 +679,15 @@ long SEA::Realize(dword, long viewIndex)
     }
 
     int baseSliceIndex = (int)(normalizedAngle / m_angleStep);
-    float *stepTable = m_pSteps;
-    dword *segmentCounts = m_pCounts;
     int radialTotal = 0;
     double offsetAccumulator = m_startOffset * m_pSteps[0];
     for (int buildRingIndex = 0; buildRingIndex < (int)m_ringCount; ++buildRingIndex)
     {
-        int maxSegment = (int)segmentCounts[buildRingIndex];
+        int maxSegment = (int)m_pCounts[buildRingIndex];
         int firstSegment = (buildRingIndex != 0);
         if (buildRingIndex > 0)
         {
-            if (-stepTable[buildRingIndex] > m_pPhaseOffsets[buildRingIndex])
+            if (-m_pSteps[buildRingIndex] > m_pPhaseOffsets[buildRingIndex])
                 ++firstSegment;
         }
         int segmentIndex = firstSegment;
@@ -700,15 +697,15 @@ long SEA::Realize(dword, long viewIndex)
             radialTotal += maxSegment - firstSegment + 1;
             do
             {
-                double radialValue = stepTable[buildRingIndex] * (double)segmentIndex + m_pPhaseOffsets[buildRingIndex]
-                                     + offsetAccumulator;
+                float radialValue = m_pSteps[buildRingIndex] * (double)segmentIndex + m_pPhaseOffsets[buildRingIndex]
+                                    + offsetAccumulator;
                 if (radialValue < 0.0f)
                     radialValue = 0.0f;
-                *radialCursor++ = (float)radialValue;
+                *radialCursor++ = radialValue;
                 ++segmentIndex;
             } while (segmentIndex <= maxSegment);
         }
-        double deltaRadius = stepTable[buildRingIndex] * DwordToDouble(maxSegment);
+        double deltaRadius = m_pSteps[buildRingIndex] * DwordToDouble(maxSegment);
         m_pRingCounts[buildRingIndex] = (dword)(maxSegment - firstSegment);
         offsetAccumulator = offsetAccumulator + deltaRadius;
     }
@@ -746,14 +743,13 @@ long SEA::Realize(dword, long viewIndex)
             int newVertexCount = startVertex + lastPointIndex + 1;
             m_vertexCount = (dword)newVertexCount;
             SEA_VERTEX *vertex = m_vertices + startVertex;
-            int ringSlot = (int)ringIndex;
             float *radialPtr = m_pRadial + radialBase;
             radialBase += lastPointIndex + 1;
 
             for (int pointIndex = 0; pointIndex <= lastPointIndex; ++pointIndex)
             {
                 float radius = *radialPtr++;
-                if (ringSlot == lastRing)
+                if (ringIndex == lastRing)
                 {
                     if (pointIndex == lastPointIndex)
                         radius = 1000.0f;
@@ -807,7 +803,7 @@ long SEA::Realize(dword, long viewIndex)
                 float invFracX = 1.0f - fracX;
                 float invFracZ = 1.0f - fracZ;
                 float terrain;
-                if (ringSlot == lastRing && (pointIndex == lastPointIndex || pointIndex == lastPointIndex - 1))
+                if (ringIndex == lastRing && (pointIndex == lastPointIndex || pointIndex == lastPointIndex - 1))
                 {
                     terrain = 1.0f;
                 }
@@ -830,7 +826,7 @@ long SEA::Realize(dword, long viewIndex)
                 }
 
                 CVECTOR normal;
-                if (ringSlot == lastRing && (pointIndex == lastPointIndex || pointIndex == lastPointIndex - 1))
+                if (ringIndex == lastRing && (pointIndex == lastPointIndex || pointIndex == lastPointIndex - 1))
                 {
                     normal = CVECTOR(0.0f, 1.0f, 0.0f);
                 }
