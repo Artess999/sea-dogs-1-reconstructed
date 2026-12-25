@@ -2624,3 +2624,56 @@ Implemented **100.00% (196 / 196)**, perfect function rows 176 / 196, datacmp
 - Naming recheck: decorated symbol `?BlendSurfaces@RansackFont@@QAEXHH@Z`
   confirms the two `int` surface parameters; no reference RANSACK DLL string
   mentions the method or its local names, so the semantic names are retained.
+
+## RansackFindToken functional identity and tail residue (2026-12-26)
+
+REA IDA at `0x1000BA60` (177 bytes), with the Ghidra pseudocode cross-check,
+and the updated `d_path.cpp` source are functionally identical: reject null
+`text`/`token`, save `tokenBase`, reject `strlen(text) == 0`, compute
+`textLength = strlen(text)` and `tokenLength = strlen(token)`, scan
+`index < textLength` with `p` starting at `text`, try a token match at each
+position, restore `token`/`p` on mismatch, return the first match with leading
+spaces skipped, and return 0 when the scan is exhausted. The row moved from
+**50.00% to 89.82%** (Accuracy/Progress **97.76% -> 97.96%**, Implemented
+100.00% 196/196, perfect rows 177/196).
+
+The body now matches the reference instruction stream and register allocation
+through the end of the outer loop:
+
+- `unsigned int textLength`, `int tokenLength`, `int index`, with `tokenBase`
+  saved before the first inlined `strlen(text)` check and `textLength`/`index`
+  stored to `[esp+0x18]`/`[esp+0x10]`.
+- Guard `if ((int)textLength > 0)`, outer `do { ... } while (index <
+  (int)textLength)`, inner precheck `if (tokenLength <= 0) goto found`, and
+  `while (1)` with `if (*p++ != *token++)` restoring `tokenBase`/`start` then
+  `break`, or `if (matched >= tokenLength) goto found` on success.
+- The reference uses `ebx` for `textLength` while the inner byte compares use
+  `bl`/`cl`, forcing the spill `[esp+0x18]` and mismatch reload `mov ebx,
+  [esp+0x18]`; the updated source reproduces this allocation and all main-body
+  instructions (0..60).
+
+Remaining VC6 `/Og` residue: the 8-byte reference tail block
+`mov eax,[esp+0x18]; test eax,eax; jz fail` is emitted for an unsigned
+zero-length test. Writing `textLength == 0` / `!textLength` (and casts, alias
+locals, declaration/assignment order, label/else forms) lets the optimizer
+merge/flag-reuse the guard and flips register allocation to spill `start` to
+`[esp+0x18]` and keep `textLength` in `ebx`, losing the exact main body.
+Keeping the equivalent unsigned check `if (textLength < 1)` preserves the
+reference main body and allocation but compiles to the 5-byte
+`cmp ebx,1; jb fail`, so the function is 174 bytes vs 177 and branch
+displacements after the tail differ by 3 bytes; the clean source is left as
+the residue. No `volatile`, dummy locals, or byte patches are used.
+
+Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK --skip-build`
+reports `.text 0x155aa bytes on both sides`; reccmp reports
+`RansackFindToken (0x1000ba60) is 89.82% similar to the original`, Accuracy
+**97.96%**, Progress **97.96%**, Implemented **100.00% (196 / 196)**; datacmp
+**711 variables / 0 issues**; vtables **10/10 100%**; `verexp` empty;
+annotation lint `--strict` clean.
+
+Naming recheck: the canonical decorated symbol
+`?RansackFindToken@@YIPBDPBD0@Z` confirms
+`const char *__fastcall (const char *, const char *)`; no reference RANSACK
+DLL string contains `RansackFindToken` or its local names, so the semantic
+names (`text`, `token`, `p`, `tokenBase`, `textLength`, `tokenLength`,
+`index`, `start`, `matched`) are retained.

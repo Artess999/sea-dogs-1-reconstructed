@@ -12,54 +12,56 @@ char g_templateDefault[4];
 // character following the token with leading spaces skipped.
 const char *__fastcall RansackFindToken(const char *text, const char *token)
 {
+    const char *p;
+    const char *tokenBase;
+    unsigned int textLength;
+    int tokenLength;
+    int index;
+    p = text;
     if (!text || !token)
-        return 0;
+        goto fail;
+    tokenBase = token;
     if (!strlen(text))
-        return 0;
-
-    const char *search = text;
-    const char *tokenBase = token;
-    unsigned int textSize = (unsigned int)strlen(text) + 1;
-    int scanLimit = (int)textSize - 1;
-    int tokenLength = (int)strlen(token);
-    bool matched = false;
-
-    for (int scanned = 0; scanned < scanLimit; ++scanned, ++search)
+        goto fail;
+    textLength = strlen(text);
+    tokenLength = strlen(token);
+    index = 0;
+    if ((int)textLength > 0)
     {
-        const char *start = search;
-        token = tokenBase;
-        if (*search == *token)
+        do
         {
-            int matchedChars = 0;
-            bool stop = false;
-            while (matchedChars < tokenLength)
+            const char *start = p;
+            if (*p == *token)
             {
-                char tokenChar = *token;
-                char textChar = *search;
-                ++token;
-                ++search;
-                if (textChar != tokenChar)
+                int matched = 0;
+                if (tokenLength <= 0)
+                    goto found;
+                while (1)
                 {
-                    stop = true;
-                    break;
+                    if (*p++ != *token++)
+                    {
+                        token = tokenBase;
+                        p = start;
+                        break;
+                    }
+                    matched++;
+                    if (matched >= tokenLength)
+                        goto found;
                 }
-                ++matchedChars;
             }
-            if (!stop && matchedChars >= tokenLength)
-            {
-                matched = true;
-                break;
-            }
-            token = tokenBase;
-            search = start;
-        }
+            p++;
+            index++;
+        } while (index < (int)textLength);
+        goto fail;
     }
-    if (!matched)
-        return 0;
-
-    while (*search == ' ')
-        ++search;
-    return search;
+    if (textLength < 1)
+        goto fail;
+found:
+    while (*p == ' ')
+        p++;
+    return p;
+fail:
+    return 0;
 }
 
 // 0x1000BB20
