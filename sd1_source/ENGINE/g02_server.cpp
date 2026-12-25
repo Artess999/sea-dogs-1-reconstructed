@@ -1421,11 +1421,16 @@ void ENGINE_SERVER::UnloadByName(const char *argModule, const char *argData)
     }
     else
     {
-        if (!argData)
-            dataName = argModule;
-        else
+        dataName = argModule;
+        if (argData)
+        {
             dataName = argData;
-        moduleName = argModule;
+            moduleName = argModule;
+        }
+        else
+        {
+            moduleName = argModule;
+        }
     }
 
     if (dataName)
