@@ -637,7 +637,7 @@ void __fastcall SaveGameFilesNotify(MenuTextPanel *panel, SaveGameWindow *window
             g_soundApi->PlaySoundByName(g_strClick_5, 0, 0);
             window->m_selected = row;
             window->RenderFileList();
-            window->m_editDesc->SetText(window->m_files[row].name);
+            window->m_editDesc->SetText(window->m_files[window->m_selected].name);
         }
     }
 }
