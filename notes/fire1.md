@@ -3,9 +3,8 @@
 Status: **CLOSED** (2026-12-24). 17/17 module bodies implemented and matched,
 `datacmp` 0 issues (0 variables), `verexp` empty, all three vtables 100, PE
 audit clean. `reccmp --nolib` reads Accuracy **100.00%**, Progress **100.00%**,
-Implemented 17/17. `ProcessMessage` has raw similarity 98.90% (effective
-100.00%): one two-instruction store-scheduling tie remains, with no missing
-statement, branch or call.
+Implemented 17/17. All 17 rows, including `ProcessMessage`, match at raw
+similarity 100.00% as well.
 
 ## Numbers
 
@@ -45,7 +44,7 @@ code is the prefix `0x10001000..0x10001946`; `0x10001950` is `??3`
 | 0x10001180 | derived scalar deleting destructor | `??_EFIRE1@@UAEPAXI@Z` | 100 |
 | 0x100011f0 | derived `Init(api)` (211 B) | `?Init@FIRE1@@UAEKPAX@Z` | 100 |
 | 0x100012d0 | derived `Realize(delta, long)` - animation + two triangles (794 B) | `?Realize@FIRE1@@UAEJKJ@Z` | 100 |
-| 0x100015f0 | derived `ProcessMessage` (717 B) | `?ProcessMessage@FIRE1@@UAEKPAUMESSAGE@@@Z` | 98.90 effective 100 |
+| 0x100015f0 | derived `ProcessMessage` (717 B) | `?ProcessMessage@FIRE1@@UAEKPAUMESSAGE@@@Z` | 100 |
 | 0x100018c0 | derived `Execute(delta)` (134 B) | `?Execute@FIRE1@@UAEKK@Z` | 100 |
 
 The second translation unit (`FIRE1_TU2.cpp`) is an empty object, the same
@@ -152,15 +151,12 @@ The mesh node layout is the same `RENDER_NODE_UNION` / `FAKEL2_NODE` shape: kind
 
 ## Residues
 
-1. **`ProcessMessage` raw 98.90 (effective 100.00).** All 181 instructions are
-   present in the reference order except two independent stores in the second
-   node block: `node->m_exponent = 1.0f` and `node->m_scale = 0.8f` are emitted
-   just before `node->pos`'s final `pos.z` store, while the reference emits them
-   just after that store. Registers, operands, constants and the state/node/
-   service calls are identical. The FIRE1 build uses `/Ow` (no-alias
-   assumption) to match the reference's early payload-load scheduling and the
-   removed `Init` `m_flags` store-slot residue; `state->m_colour` is filled with
-   z/y/x field order so its three stack temp stores match the reference order.
+None. The FIRE1 build uses `/Ow` (no-alias assumption) to match the reference's
+early payload-load scheduling and the removed `Init` `m_flags` store-slot
+residue; `state->m_colour` is filled with z/y/x field order so its three stack
+temp stores match the reference order. In the second node block, writing the
+fields through `m_secondNode` keeps the two store instructions
+(`m_exponent`/`m_scale`) after the final `pos.z` store as in the reference.
 
 ## Missed-method audit
 
