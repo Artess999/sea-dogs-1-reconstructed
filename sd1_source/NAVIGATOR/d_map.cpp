@@ -481,26 +481,23 @@ int NAVIGATOR_MAP::ScanBlock(int x0, int y0, int x1, int y1, int *prevPoint, int
     int dy = y1 - y0;
     int storedX = x0;
     int curY = y0;
-    int stepX = (x1 == x0) ? 0 : (dx <= 0 ? -1 : 1);
-    int stepY = dy ? (dy <= 0 ? -1 : 1) : 0;
+    int stepX = (dx == 0) ? 0 : (dx > 0 ? 1 : -1);
+    int stepY = (dy == 0) ? 0 : (dy > 0 ? 1 : -1);
     int absDx = abs(dx);
     int absDy = abs(dy);
-    int steps = (absDx <= absDy) ? absDy : absDx;
+    int steps = (absDx > absDy) ? absDx : absDy;
     if (steps >= 2048)
         steps = 2048;
+    int width;
+    int sampleX;
+    byte cellValue = 0;
     int errorX = 0;
     int errorY = 0;
     int iter = 0;
     if (steps <= 0)
-    {
-        *hitPoint = curX;
-        hitPoint[1] = curY;
-        *hitValue = 0;
-        return 0;
-    }
-    int width = m_width;
-    int sampleX = x0 + width / 2;
-    byte cellValue = 0;
+        goto fail;
+    width = m_width;
+    sampleX = x0 + width / 2;
     while (1)
     {
         if (sampleX < 0 || sampleX >= width)
@@ -537,12 +534,7 @@ int NAVIGATOR_MAP::ScanBlock(int x0, int y0, int x1, int y1, int *prevPoint, int
             curY += stepY;
         }
         if (++iter >= steps)
-        {
-            *hitPoint = curX;
-            hitPoint[1] = curY;
-            *hitValue = 0;
-            return 0;
-        }
+            goto fail;
     }
     *hitValue = cellValue;
     *hitPoint = curX;
@@ -550,6 +542,11 @@ int NAVIGATOR_MAP::ScanBlock(int x0, int y0, int x1, int y1, int *prevPoint, int
     *prevPoint = curX - stepX;
     prevPoint[1] = curY - stepY;
     return 1;
+fail:
+    *hitPoint = curX;
+    hitPoint[1] = curY;
+    *hitValue = 0;
+    return 0;
 }
 
 int NAVIGATOR_MAP::FindPath2(int startX, int startY, int targetX, int targetY)

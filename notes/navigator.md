@@ -3,10 +3,47 @@
 Status: **IN PROGRESS** (target closure still open). Current RTM measurement:
 
 - `Implemented: 100.00% (97/97)`
-- `Accuracy: 91.22%`, `Progress: 91.22%`
-- `.text` accepted/analysis parity: `0x12540` bytes on both sides
+- `Accuracy: 91.32%`, `Progress: 91.32%`
+- `.text` accepted/analysis parity: `0x12520` bytes on both sides
 - `datacmp` 362 variables / 0 issues, `verexp` empty, 6/6 vtables 100%
 - C4715 is expected for `SendTargetEvent` (reference leaves EAX unchanged on non-return paths); existing `h_mapui.cpp` C4244 warnings remain
+
+## `NAVIGATOR_MAP::ScanBlock` 31.97% -> 41.31% (functional identity pass, 2026-12-26)
+
+Checked `0x1000BFE0` against `ref/rea/ida/NAVIGATOR/asm/1000BFE0.asm`,
+`pseudocode/functions/1000BFE0.c` and the Ghidra dump. All logic is
+equivalent: `dx`/`dy` step selection, `absDx`/`absDy` max clamp at 2048,
+centred sample bounds with the byte cell read, `errorX`/`errorY`/`sampleX`/
+`sampleY` Bresenham updates, shared zero-step/iteration-limit failure writes
+and the hit writes (`hitValue`, `hitPoint`, `prevPoint`).
+
+Source changes recovered from the reference instruction selection and block
+layout:
+
+1. The step decisions use the positive form `(dx == 0) ? 0 : (dx > 0 ? 1 : -1)`
+   and `(dy == 0) ? 0 : (dy > 0 ? 1 : -1)`, and `steps` uses
+   `(absDx > absDy) ? absDx : absDy`; this produces the reference
+   `xor ecx,ecx`/`cmp`/`setle`/`dec`/`and 2`/`dec` step blocks.
+2. The zero-step early return and the loop-limit failure share a `fail:`
+   label at the end, matching the reference `jle` to the shared `xor eax,eax`
+   epilogue block and the fallthrough after the loop back-edge. This also
+   aligns the prologue/loop block layout.
+
+Residue: source-form/register-allocation and optimizer block-threading only.
+The reference frame is `0x24` with `EDI=curX`, `EBP=curY`, `EBX=sampleX`,
+`ESI=steps`, `ECX=errorX`, `storedX` in its own frame slot, `cellValue` in the
+reused `x0` argument home and a common `cellValue` check block
+(`mov eax,[slot]; and eax,0xff; jnz`); ours has a `0x18` frame with
+`curX=EBX`, `storedX=EBP`, `sampleX=EDI`, `curY` in the reused `x0` home and
+the byte check threaded into the grid branch. The reference keeps the
+`cellValue` assignments in memory across the branch join while our `/Og`
+build jump-threads the constant zero paths. No missing branch, handler, call,
+statement or body remains; the row is **41.31%** with the remaining
+difference a VC6 `/Og` register/stack-slot and branch-threading residue.
+
+Module measured Accuracy **91.32%**, Progress **91.32%**, Implemented
+**100.00% (97/97)**, `.text` parity `0x12520`, `datacmp` 362 variables / 0
+issues, `verexp` empty, 6/6 vtables 100%.
 
 ## `NAVIGATOR::FindNearbyPoint` 34.62% -> 73.79% (functional identity pass, 2026-12-25)
 
@@ -1451,7 +1488,7 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
 | 0x1000be40 | `CheckPoint` | 21.12 | Present: Bresenham init/clamp 2048, bounds zero sample, `*a8` flag/run test, return 0/1. Source-form/register residue. |
 | 0x1000c760 | `PrunePath` | 28.77 | Present: all LineClear pairs, farthest index `v3`, path rewrite, final copy and count update. Source-form residue. |
 | 0x1000ba10 | `MarkPath` | 30.77 | Present: width/count/height-half, temp pointer walk and exact `grid[x + width*y + width/2]` store. Still register allocation/stack slot difference. |
-| 0x1000bfe0 | `ScanBlock` | 31.97 | Present: 2048 clamp, boundary zero load, x/y Bresenham accumulators, block outputs and `a6/a7/a8`. Source-form residue. |
+| 0x1000bfe0 | `ScanBlock` | 41.31 | Present and functionally verified: 2048 clamp, boundary zero load, x/y Bresenham accumulators, block outputs and `a6/a7/a8`. Residue is VC6 `/Og` register/stack-slot allocation and `cellValue` branch threading (reference frame `0x24` vs ours `0x18`). |
 | 0x10003500 | `BuildRotatedQuad` | 33.54 | Actual transform `x'=a5+a7*x+a8*y`, `y'=a6+a7*y-a8*x`, U `{0,1,1,0}`, V `{0,0,1,1}` fixed in pass 2. Remaining is register allocation/local array stack layout (no missing math). |
 | 0x100089d0 | `FindNearbyPoint` | 34.29 | Present: island/fort ids, s37, NaN/grid-step throws, radial s31 loops, CheckTargets, 0xFFFF cap, both radius passes, allowed goto found. Source-form/stack layout residue; clean `CVECTOR` stays (raw `&v26` cast rejected). |
 | 0x1000b5f0 | `StepToClear` | 36.44 | Present: initial StepDir probe, 8-dir init, 128-pass clear search, validation and output. Reference goto loop differs. |
