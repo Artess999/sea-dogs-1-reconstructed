@@ -1230,7 +1230,7 @@ int LAYER::RemoveWatcher(int handle)
         return 0;
     for (int i = 0; i < count; ++i)
     {
-        if (m_watchers[i].m_id == handle)
+        if (handle == m_watchers[i].m_id)
         {
             int last = count - 1;
             m_watchers[i] = m_watchers[last];
