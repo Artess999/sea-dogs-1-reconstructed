@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (reccmp closure not reached yet). All **58/58** reccmp
 function rows are implemented/matched at row level (`Implemented 100.00%`);
-reccmp `--nolib` Accuracy/Progress is **86.59%**; `datacmp` **171 variables /
+reccmp `--nolib` Accuracy/Progress is **87.39%**; `datacmp` **171 variables /
 0 issues**; empty `verexp`; all
 **5 vtables 100%**; annotations lint clean and PE missed-method audit clean.
 The target remains IN PROGRESS until reccmp closure. The rows below 100% are
@@ -14,8 +14,8 @@ placeholder comments, no simplified paths).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **86.59%**, Progress **86.59%**, Implemented **100.00% (58 / 58)** |
-| exact/inspected rows | 41 function rows raw 100% + all 5 vtable rows raw 100% (46 rows total), including `SHIP::ProcessMessage(dword,dword,dword)`; `SHIP::Sink` is effective 100% (raw 98.42%); exact rows include the Entity/SHIP_BASE stubs, controls lookup, CVECTOR ctor/LengthSq, SHIP_IDF lifecycle/load record/Open, VecDivide, SHIP::Execute, SHIP::f4, `SHIP::IsMode`, PLAYER::UpdateExperienceFor, PLAYER::ApplyDamage, `SHIP::CriticalHit`, Entity/SHIP destructors, CRT `_fopen`/`__fsopen`/`_srand` |
+| `reccmp --nolib` | Accuracy **87.39%**, Progress **87.39%**, Implemented **100.00% (58 / 58)** |
+| exact/inspected rows | 42 function rows raw 100% + all 5 vtable rows raw 100% (47 rows total), including `SHIP::ProcessMessage(dword,dword,dword)` and `PLAYER::UpdateExperience`; `SHIP::Sink` is effective 100% (raw 98.42%); exact rows include the Entity/SHIP_BASE stubs, controls lookup, CVECTOR ctor/LengthSq, SHIP_IDF lifecycle/load record/Open, VecDivide, SHIP::Execute, SHIP::f4, `SHIP::IsMode`, PLAYER::UpdateExperienceFor, PLAYER::ApplyDamage, `SHIP::CriticalHit`, Entity/SHIP destructors, CRT `_fopen`/`__fsopen`/`_srand` |
 | `reccmp-datacmp --all --verbose` | **171 variables, 0 issues** (all module strings, mutable globals, BSS buffers and `flt_1001E844[16]`) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **5 tables, 100%**: `SHIP_BASE` `0x1001b0e0`, `Entity` `0x1001b10c`, `SHIP_IDF` `0x1001b21c`, `SHIP` `0x1001b338`, `SHIP_MID` `0x1001b378` |
@@ -168,9 +168,10 @@ Reverse-engineered layout:
 - **a_core/a_base/z_vec**: ResolveText exact 100%; GetField/FindRecord
   rewritten as direct loops to 100%; SHIP_BASE ctor to 100%; IsMode switch
   to 100%; TakeGoods exact 100%; ApplyDamage exact 100% (void return, `switch`
-  on damage type with `case 2`/`case 0` in source order); UpdateExperience/
-  UpdateExperienceFor retained with their implemented logic; FindDelimiter
-  structured without goto/LABEL_*.
+  on damage type with `case 2`/`case 0` in source order); UpdateExperience
+  exact 100% (in-place experience update, rank-table loop order and else-if
+  skill-point branches match the CORE sibling shape); UpdateExperienceFor 100%;
+  FindDelimiter structured without goto/LABEL_*.
 
 ## Pass 3 source-shape refinements (current)
 
@@ -230,7 +231,6 @@ as an excuse to omit logic.
 | 0x10002c20 | SHIP_FindDelimiter | 45.45% | semantics complete; reference uses a pointer-mutating single-exit match loop, our clean structured loops differ in branch/local shape |
 | 0x10002dd0 | SHIP_PATH::ResolveIni | 53.38% | full substitution/INI loop/copy logic present; reference spills `this` and uses a different key-copy register/branch layout |
 | 0x10002fd0 | SHIP_IDF::`scalar deleting destructor' | 37.50% | body matches destructor semantics, but VC6 emits a call to out-of-line `~SHIP_IDF` (100%) instead of duplicating it; inline header destructor made this row 100% but eliminated the standalone destructor row and altered `SHIP::~SHIP`, so out-of-line is kept |
-| 0x10003620 | PLAYER::UpdateExperience | 53.40% | calendar/rank/reputation logic present; VC6 peeled/constant-folded the first step and reordered the reputation branch layout |
 | 0x100038e0 | CreateEntity | 39.15% | `new SHIP()` expands all constructor fields; inlined constructor register/stack setup differs from the reference's `operator new`/ctor sequence |
 | 0x10004810 | SHIP::AdvancedExecute | 39.52% | all player/item/IDF/Move/storm logic + SEH present; reference manual ctor/dtor and stack/register shape differ |
 | 0x100051a0 | SHIP::Move | 26.73% | full normal path + sinking branch + nested SEH present; inlined geometry/raycast locals and stack/register scheduling differ |
@@ -278,3 +278,27 @@ long of the `lsslff` cannon link event and read as `cannonType` by CANNON was
 alphablender pointer local is now `alphaBlender`, and the def-tree owner index
 local is `ownerIndex`. `SHIP::ProcessMessage(BYTE *pData)` already uses the
 canonical parameter name from its reference trace string.
+
+## PLAYER::UpdateExperience functional identity and naming recheck (2026-12-25)
+
+REA IDA at `0x10003620` (352 bytes) confirms the full body: add `delta` in
+place to `m_profile.m_experience` (`+0x1D0`), derive the rank by walking the
+3000-first, `*1.92f` truncated experience steps while `remainingXp > 0`,
+promote `m_profile.m_rankNum` (`+0x1CC`) and set `m_levelUpPending` (`+0x88`),
+compute `m_nextRank` (`+0x84`) through the 0/3000/step loop, award 5/4/3 skill
+points by the `m_block.m_flags` (`+0x864`) bits, set `m_block.m_level`
+(`+0x860`) with the floor at 0, and propagate half the delta to `m_parent`
+(`+0x128`) until `m_profile.m_isPlayer == 1` or a null parent. The reference
+instructions are identical to `CORE_PLAYER::UpdateExperience` at `0x1000E410`;
+porting the CORE source shape (in-place `experience += delta`, `while (1)`
+rank loop, `rankIndex == 0` first branch, else-if skill-point branches) makes
+this row **100.00%** raw/effective (53.40% -> 100.00%). Naming recheck: the
+canonical decorated symbol `?UpdateExperience@PLAYER@@QAEHH@Z` confirms
+`int __thiscall PLAYER::UpdateExperience(int delta)`; the SHIP reference
+strings mention `PLAYER` only in `SHIP::CriticalHit` trace text, not
+`UpdateExperience`, so the canonical method/parameter names stay.
+
+SHIP `reccmp --nolib`: Accuracy **87.39%**, Progress **87.39%**,
+Implemented **100.00% (58 / 58)**; `datacmp` **171 variables, 0 issues**;
+`verexp` empty; `vtable` **5 tables, 100%**; accepted/analysis `.text` parity
+`0x165fa` bytes on both sides.

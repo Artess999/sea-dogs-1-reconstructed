@@ -367,12 +367,11 @@ int PLAYER::UpdateExperience(int delta)
     PLAYER *cur = this;
     for (;;)
     {
-        int accumulatedXp = delta + cur->m_profile.m_experience;
-        cur->m_profile.m_experience = accumulatedXp;
-        int remainingXp = accumulatedXp;
+        cur->m_profile.m_experience += delta;
+        int remainingXp = cur->m_profile.m_experience;
         int computedRank = 1;
         int rankStep = 3000;
-        for (;;)
+        while (1)
         {
             remainingXp -= rankStep;
             rankStep = (int)((float)rankStep * 1.92f);
@@ -389,24 +388,23 @@ int PLAYER::UpdateExperience(int delta)
             int rankCount = computedRank + 1;
             cur->m_levelUpPending = 1;
             int rankStepTotal = 3000;
-            int nextRankXp = 0;
+            int nextRankXp;
             if (rankCount > 0)
             {
                 do
                 {
-                    if (rankIndex)
+                    if (rankIndex == 0)
                     {
-                        if (rankIndex == 1)
-                            nextRankXp = 3000;
-                        else
-                        {
-                            rankStepTotal = (int)((float)rankStepTotal * 1.92f);
-                            nextRankXp += rankStepTotal;
-                        }
+                        nextRankXp = 0;
+                    }
+                    else if (rankIndex == 1)
+                    {
+                        nextRankXp = 3000;
                     }
                     else
                     {
-                        nextRankXp = 0;
+                        rankStepTotal = (int)((float)rankStepTotal * 1.92f);
+                        nextRankXp += rankStepTotal;
                     }
                     ++rankIndex;
                 } while (rankIndex < rankCount);
@@ -417,16 +415,13 @@ int PLAYER::UpdateExperience(int delta)
             {
                 cur->m_profile.m_freeSkillPoints = 5 * ranksGained + cur->m_profile.m_freeSkillPoints;
             }
+            else if (blockFlags & 8)
+            {
+                cur->m_profile.m_freeSkillPoints += 4 * ranksGained;
+            }
             else
             {
-                if (blockFlags & 8)
-                {
-                    cur->m_profile.m_freeSkillPoints += 4 * ranksGained;
-                }
-                else
-                {
-                    cur->m_profile.m_freeSkillPoints = 3 * ranksGained + cur->m_profile.m_freeSkillPoints;
-                }
+                cur->m_profile.m_freeSkillPoints = 3 * ranksGained + cur->m_profile.m_freeSkillPoints;
             }
         }
         int half = (cur->m_profile.m_rankNum - 1) / 2;
