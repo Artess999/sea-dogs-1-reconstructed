@@ -103,8 +103,8 @@ dword COORDINATOR::Execute(dword delta)
 
         paletteState->unk_00 = 0;
         paletteState->m_palette = paletteBytes;
-        paletteState->unk_08 = 256.0f;
         paletteState->unk_1C = m_ints[2];
+        paletteState->unk_08 = 256.0f;
 
         decay = pow(2.71828, -m_floats[3].asFloat * 0.00390625);
 

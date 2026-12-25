@@ -1,23 +1,18 @@
 # coordinator — world/weather coordinator
 
-Status: **CLOSED** (2026-12-17). First pass done: 24/24 module bodies
-implemented and matched, `reccmp --nolib` reads Accuracy **100.00%**, Progress
-**100.00%**, Implemented **24/24** effective (raw sum 23.991150; only `Execute`
-is effective-only at raw 99.12). `datacmp` 0 issues (10 variables), `verexp`
-empty, both vtables 100, PE audit clean in the module range
-(`gap-unexplained` 1 with 0 non-padding bytes, 0 strong structure-only starts),
-and the Rich set is `COMPILER-MATCH`. The target row carries `/Ow`; it closed the
-scalar deleting destructor, `SetValue` and `SetVec3` (all raw 100), raised
-`Execute` 90.27 -> 99.12 (effective 100), made `Init` exact (both nested calls
-through `m_api`), and made `ProcessMessage(msg, wparam, lparam)` exact (shared failure/cleanup label restores the
-reference block layout); Accuracy/Progress went 99.07 -> 99.31 -> 99.48 ->
-100.00.
+Status: **CLOSED** (closed 2026-12-17; `Execute` closed to raw 100 on 2026-12-26).
+24/24 module bodies implemented and matched, `reccmp --nolib` reads Accuracy
+**100.00%**, Progress **100.00%**, Implemented **24/24** (raw sum 24.000000; every
+function 100.00%). `datacmp` 0 issues (10 variables), `verexp` empty, both
+vtables 100, PE audit clean in the module range (`gap-unexplained` 1 with 0
+non-padding bytes, 0 strong structure-only starts), and the Rich set is
+`COMPILER-MATCH`. The target row carries `/Ow`.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 24/24 (raw sum 23.991150; `Execute` effective 100) |
+| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 24/24 (raw sum 24.000000, all functions 100.00%) |
 | `datacmp --all` | 10 variables, 0 issues (9 cheat string arrays + `g_cheats`) |
 | `verexp` | empty |
 | `vtable` | 2 tables, 100% |
@@ -50,7 +45,7 @@ disassembly. The module's own code is `0x10001000..0x10001962`; `0x10001970` is
 | 0x100010e0 | `COORDINATOR::COORDINATOR` (0x338 object) | `??0COORDINATOR@@QAE@XZ` | 100 |
 | 0x10001180 | `Init(api)` | `?Init@COORDINATOR@@UAEKPAX@Z` | 100 |
 | 0x10001200 | `Execute(delta)` — returns 1 | `?Execute@COORDINATOR@@UAEKK@Z` | 100 |
-| 0x10001210 | `Execute(delta)` — palette/texture + node update (425 B) | `?Execute@COORDINATOR@@UAEKK@Z` | 99.12 effective 100 |
+| 0x10001210 | `Execute(delta)` - palette/texture + node update (425 B) | `?Execute@COORDINATOR@@UAEKK@Z` | 100 |
 | 0x100013c0 | `ProcessMessage(pData)` — type 0xBD2 weather event (97 B) | `?ProcessMessage@COORDINATOR@@UAEKPAE@Z` | 100 |
 | 0x10001430 | `ProcessMessage(msg, wparam, lparam)` - keyboard cheat parser (385 B) | `?ProcessMessage@COORDINATOR@@UAEKKKK@Z` | 100 |
 | 0x100015c0 | `Realize(delta, mode)` — return 0 | `?Realize@COORDINATOR@@UAEJKJ@Z` | 100 |
@@ -147,7 +142,8 @@ node `+0x30`), `m_vecs[0]` (`+0x190` colour), `m_vecs[1]` (`+0x19C` position),
   - If `m_dirty`: takes `state = m_service->v29()`, caches
     `buffer = m_texbuf`, `v = 255.0`, computes
     `k = pow(2.71828, -m_floats[3] * 0.00390625)` (one fchs + multiply by
-    `0.00390625`), writes `state+0=0`, `+4=buffer`, `+8=256.0f`, `+0x1C=m_ints[2]`.
+    `0.00390625`), writes `state+0=0`, `+4=buffer`, `+0x1C=m_ints[2]`,
+    `+8=256.0f`.
     Fills 65536 bytes: `v *= k; c = 255 - (long)v; if (c > m_ints[0]) c =
     m_ints[0]; buffer[i] = (byte)(255 - c)`. Then writes `state+0x0C =
     m_floats[2]`, `state+0x10 = m_vecs[2]`, calls `m_service->v30()` to commit.
@@ -210,17 +206,10 @@ node `+0x30`), `m_vecs[0]` (`+0x190` colour), `m_vecs[1]` (`+0x19C` position),
 
 ## Residues
 
-1. **`Execute` 99.12 (effective 100).** Same statements, calls and values; only expression
-   scheduling and stack-slot assignment differ. The reference evaluates and
-   schedules the `pow` argument (fld 2.71828, fld `m_floats[3]`, fchs, fmul
-   0.00390625) before the state-field stores and keeps the `255.0` double at
-   `[esp+0x10]`; ours issues the state stores first and uses `[esp+0x14]` for the
-   double. In the node block the reference writes `node->m_kind`/`node->m_34`
-   one slot earlier (`lea ecx,[eax+0xc]` then the two immediate stores, then
-   `add eax,0x24`); ours emits the same stores after the first position copy.
-   All 65536-iteration loop instructions match (including the `dl` byte path),
-   the `v30` commit, the node resolves and the `v40(m_314)` placement are
-   identical.
+1. **`Execute` exact (2026-12-26):** the method reached raw 100.00 by quoting
+   the reference store order for the two state fields: `state+0x1C = m_ints[2]`
+   is written before `state+0x08 = 256.0f`, matching `[edi+1Ch]` then
+   `[edi+8]` in the reference body. No residue remains.
 2. **`ProcessMessage(msg, wparam, lparam)` exact (2026-12-17):** the method went 87.45 -> 100.00 by restoring the
    cleanup-label source shape: `char * p;`, the Ctrl-fail branch does
    `m_328 = 0; goto fail;`, and `fail:` is the shared failure suffix
@@ -256,11 +245,9 @@ node `+0x30`), `m_vecs[0]` (`+0x190` colour), `m_vecs[1]` (`+0x19C` position),
    and no strong structure-only start in the module range
    `0x10001000..0x10001963` (all such spans are in the CRT range at/above
    `0x10001a29`).
-6. **Section sizes.** `.rdata` (`0xa74`), `.data` (`0x1080`) and the Rich set
-   and counts are identical to the reference; `.reloc` is `0x72a` against
-   `0x72e` and `.text` is `0x6942` against `0x6952`, the 16-byte difference
-   coming from the scheduler/layout of `Execute`/`ProcessMessage` (same instructions and
-   no missing body).
+6. **Section sizes.** `.text` (`0x6952`), `.rdata` (`0xa74`), `.data` (`0x1080`)
+   and the Rich set and counts are identical to the reference; `.reloc` is
+   `0x72a` against `0x72e`.
 
 - The coordinator vector store and GetVec3/SetVec3 contract use the original
   common `CVECTOR` (`COMMON_H/cvector.h`); annotated symbols carry `UCVECTOR`.
