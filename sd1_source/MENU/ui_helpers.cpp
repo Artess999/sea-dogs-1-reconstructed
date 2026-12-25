@@ -200,19 +200,13 @@ void __fastcall ClipRectToBounds(RECT *src, RECT *dst, RECT *bounds)
     int boundsRight = bounds->right;
     int boundsBottom = bounds->bottom;
     int boundsLeft = bounds->left;
+    int boundsTop = bounds->top;
     int dstLeft = dst->left;
     int dstTop = dst->top;
-    int width = dst->right - dst->left;
-    int height = dst->bottom - dst->top;
-    int boundsTop = bounds->top;
-    int srcRight = src->right;
-    int srcLeft = src->left;
-    int srcBottom = src->bottom;
-    int origLeft = dst->left;
-    int srcTop = src->top;
-    float scaleX = (float)((double)width / (double)(srcRight - src->left));
-    double scaleY = (double)height / (double)(srcBottom - srcTop);
-
+    int width = dst->right - dstLeft;
+    int height = dst->bottom - dstTop;
+    float scaleX = (float)width / (float)(src->right - src->left);
+    float scaleY = (float)height / (float)(src->bottom - src->top);
     if (scaleX != g_zeroFloat)
         scaleX = g_oneFloat / scaleX;
     if (scaleY != g_zeroFloat)
@@ -221,24 +215,22 @@ void __fastcall ClipRectToBounds(RECT *src, RECT *dst, RECT *bounds)
     if (dstLeft < boundsLeft)
     {
         dst->left = boundsLeft;
-        src->left = (int)((double)srcLeft - (double)(dstLeft - boundsLeft) * scaleX);
-        dstLeft = origLeft;
+        src->left = (int)((float)src->left - (float)(dstLeft - boundsLeft) * scaleX);
     }
     if (dstTop < boundsTop)
     {
         dst->top = boundsTop;
-        dstLeft = origLeft;
-        src->top = (int)((double)srcTop - (double)(dstTop - boundsTop) * scaleY);
+        src->top = (int)((float)src->top - (float)(dstTop - boundsTop) * scaleY);
     }
-    if (width + dstLeft > boundsRight)
+    if (dstLeft + width > boundsRight)
     {
         dst->right = boundsRight;
-        src->right = (int)((double)srcRight - (double)(dstLeft + width - boundsRight) * scaleX);
+        src->right = (int)((float)src->right - (float)(dstLeft + width - boundsRight) * scaleX);
     }
     if (dstTop + height > boundsBottom)
     {
         dst->bottom = boundsBottom;
-        src->bottom = (int)((double)srcBottom - (double)(dstTop + height - boundsBottom) * scaleY);
+        src->bottom = (int)((float)src->bottom - (float)(dstTop + height - boundsBottom) * scaleY);
     }
 }
 
