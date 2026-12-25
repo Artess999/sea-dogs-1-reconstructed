@@ -428,11 +428,11 @@ dword STATUS_UI_WRAPPER::ProcessMessage(POINT *point, dword msg, dword wParam, d
     if (m_modal)
         return 1;
 
-    int p[2];
-    p[0] = point->x;
-    p[1] = point->y;
-    p[0] -= m_viewportX;
-    p[1] -= m_viewportY;
+    POINT p;
+    p.x = point->x;
+    p.y = point->y;
+    p.x -= m_viewportX;
+    p.y -= m_viewportY;
 
     if (m_closeFlag)
     {
@@ -455,7 +455,7 @@ dword STATUS_UI_WRAPPER::ProcessMessage(POINT *point, dword msg, dword wParam, d
             m_mouseDown = 1;
             for (i = 0; i < m_widgetCount; ++i)
             {
-                if (m_widgets[i]->ProcessMessage(p, 513, wParam, lParam))
+                if (m_widgets[i]->ProcessMessage((int *)&p, 513, wParam, lParam))
                 {
                     if (m_active >= 0 && m_active != i)
                         m_widgets[m_active]->OnNotify();
@@ -470,50 +470,50 @@ dword STATUS_UI_WRAPPER::ProcessMessage(POINT *point, dword msg, dword wParam, d
             if (m_active < 0)
             {
                 for (i = 0; i < m_widgetCount; ++i)
-                    m_widgets[i]->ProcessMessage(p, 514, wParam, lParam);
+                    m_widgets[i]->ProcessMessage((int *)&p, 514, wParam, lParam);
             }
             else
             {
-                m_widgets[m_active]->ProcessMessage(p, 514, wParam, lParam);
+                m_widgets[m_active]->ProcessMessage((int *)&p, 514, wParam, lParam);
                 if (m_widgets[m_active]->m_type != 2)
                     m_active = -1;
             }
             break;
         case WM_RBUTTONDOWN:
             for (i = 0; i < m_widgetCount; ++i)
-                m_widgets[i]->ProcessMessage(p, 516, wParam, lParam);
+                m_widgets[i]->ProcessMessage((int *)&p, 516, wParam, lParam);
             break;
         case WM_MOUSEMOVE:
-            if (m_moveX != p[0] || m_moveY != p[1])
+            if (m_moveX != p.x || m_moveY != p.y)
             {
                 if (m_active < 0 || m_widgets[m_active]->m_type == 2)
                 {
                     for (i = 0; i < m_widgetCount; ++i)
-                        m_widgets[i]->ProcessMessage(p, 512, wParam, lParam);
+                        m_widgets[i]->ProcessMessage((int *)&p, 512, wParam, lParam);
                 }
                 else
                 {
-                    m_widgets[m_active]->ProcessMessage(p, 512, wParam, lParam);
+                    m_widgets[m_active]->ProcessMessage((int *)&p, 512, wParam, lParam);
                 }
-                m_moveX = p[0];
-                m_moveY = p[1];
+                m_moveX = p.x;
+                m_moveY = p.y;
             }
             break;
         case WM_TIMER:
             if (m_active >= 0 && (m_widgets[m_active]->m_flags & 0x10))
-                m_widgets[m_active]->ProcessMessage(p, 275, wParam, lParam);
+                m_widgets[m_active]->ProcessMessage((int *)&p, 275, wParam, lParam);
             break;
         case WM_CHAR:
             if (m_active >= 0)
-                m_widgets[m_active]->ProcessMessage(p, 258, wParam, lParam);
+                m_widgets[m_active]->ProcessMessage((int *)&p, 258, wParam, lParam);
             break;
         case 0x0F:
             for (i = 0; i < m_widgetCount; ++i)
-                m_widgets[i]->ProcessMessage(p, 15, wParam, lParam);
+                m_widgets[i]->ProcessMessage((int *)&p, 15, wParam, lParam);
             break;
         case WM_KEYDOWN:
             if (m_active >= 0)
-                m_widgets[m_active]->ProcessMessage(p, 256, wParam, lParam);
+                m_widgets[m_active]->ProcessMessage((int *)&p, 256, wParam, lParam);
             if (wParam == 9)
             {
                 int count = m_widgetCount;
@@ -539,11 +539,10 @@ dword STATUS_UI_WRAPPER::ProcessMessage(POINT *point, dword msg, dword wParam, d
             break;
         default:
             if (m_active >= 0)
-                m_widgets[m_active]->ProcessMessage(p, msg, wParam, lParam);
+                m_widgets[m_active]->ProcessMessage((int *)&p, msg, wParam, lParam);
             break;
     }
 
-    m_drawX = p[0];
-    m_drawY = p[1];
+    m_drawPos = p;
     return 1;
 }

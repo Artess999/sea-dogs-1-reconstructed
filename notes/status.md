@@ -18,7 +18,7 @@ present).
 | run | value |
 |---|---|
 | `reccmp --nolib` | Accuracy **99.72%**, Progress **99.72%**, Implemented **100.00% (229 / 229)** |
-| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 223 rows raw 100%, 18 rows below 100% |
+| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 224 rows raw 100%, 17 rows below 100% |
 | `reccmp-datacmp --all --verbose` | **1078 variables, 0 issues** (`_holdrand` from `rand.obj` is not a PDB public) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **12 tables, 100%**: `Entity` `0x1001d120`, `STATUS_IDF` `0x1001d144`, `CLogBook` `0x1001d2f8`, `STATUS` `0x1001d45c`, `CSChest` `0x1001d798`, `CSGoods` `0x1001da3c`, `CSShip` `0x1001dc34`, `CSStuff` `0x1001dec0`, `CControl` `0x1001dee8`, `CButton` `0x1001df08`, `CEdit` `0x1001df28`, `CScroll` `0x1001df48` |
@@ -364,21 +364,19 @@ Catalogue/name decisions checked against the reference PE and PDB:
   `m_api->...` reproduces the reference exactly. `datacmp` remains 1078
   variables / 0 issues, `verexp` empty, 12 vtables 100%, `.text` parity
   `0x1b30a`.
-- **STATUS_UI_WRAPPER::ProcessMessage (0x10011670) effective closure and REA
-  recheck (2026-12-23):** row is effective 100.00% (raw 99.70%; one remaining
-  compiler instruction-order tie-break in the shared epilogue: `pop ebx` is
-  scheduled before the two `m_drawX`/`m_drawY` stores instead of between them).
-  REA IDA/Ghidra bodies confirm the widget/modal guards, point translation,
-  `m_closeFlag` callback/reset loop, 0x200 move dispatch, 0x202 active/inactive
-  branches, 0x201 click activation, 0x100 wParam==9 wrapped search and default
-  active-widget dispatch. Source-shape fixes: use `if (m_active < 0)` first in
-  case 0x202 so the inactive loop precedes the active path; compute `p[0]`/`p[1]`
-  with split assignments (`point->x`/`point->y` first, then viewport subtraction)
-  to reproduce the reference load order; keep the guarded search with
-  `searchOffset <= count && count >= 0` in the loop condition so VC6 leaves the
-  loop unhoisted/un-strength-reduced (reloading `m_active` each iteration) as in
-  the reference. `datacmp` remains 1078 variables / 0 issues, `verexp` empty,
-  12 vtables 100%.
+- **STATUS_UI_WRAPPER::ProcessMessage (0x10011670) exact closure and REA
+  recheck (2026-12-26):** row is now raw `100.00%` (was effective 100% / raw
+  99.70%; the only residual was the shared epilogue schedule `pop ebx` before
+  the two draw-position stores instead of between them). REA IDA/Ghidra bodies
+  confirm the widget/modal guards, point translation, `m_closeFlag`
+  callback/reset loop, 0x200 move dispatch, 0x202 active/inactive branches,
+  0x201 click activation, 0x100 wParam==9 wrapped search and default
+  active-widget dispatch. Like the sibling MAP/TOWN/MENU `ProcessEvent` rows,
+  the draw position at `+0x0C..+0x13` is modeled as `POINT m_drawPos` assigned
+  `m_drawPos = p;`, and the local becomes `POINT p` with `p.x`/`p.y` (widget
+  calls pass `(int *)&p`), which reproduces the reference struct-copy store
+  schedule (`pop ebp; mov [esi+0Ch],ecx; pop ebx; mov [esi+10h],edx`) exactly.
+  `datacmp` remains 1078 variables / 0 issues, `verexp` empty, 12 vtables 100%.
 - **CSChest::ButtonCallback (0x10007B60) closure and REA recheck (2026-12-23):**
   row is now `100%`. REA IDA body confirms the full body: button state save/reset
   (`m_dragStep`/`m_result`), `BlitImageAuto` of the current button surface, the
