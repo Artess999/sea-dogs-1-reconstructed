@@ -235,63 +235,55 @@ void MessageBoxWindow::OpenDialog(int surface, char *source, int callbackData, i
 }
 
 // ref 0x10008A20
-int __fastcall MessageBoxButtonNotify(MenuButton *button, MessageBoxWindow *window)
+void __fastcall MessageBoxButtonNotify(MenuButton *button, MessageBoxWindow *window)
 {
     int state = button->m_state;
     BOOL clicked = button->m_clickCode == 1;
     button->m_clickCode = 0;
     if (state == 1)
     {
-        int count = window->m_buttonCount;
-        if (count > 0)
+        for (int i = 0; i < window->m_buttonCount; ++i)
         {
-            int id = button->m_id;
-            for (int i = 0; i < count; ++i)
-            {
-                if (window->m_buttonOrder[i] == id)
-                    window->m_currentButton = i;
-            }
+            if (window->m_buttonOrder[i] == button->m_id)
+                window->m_currentButton = i;
         }
     }
-    int id = button->m_id;
-    DrawImageAt(window->m_screenSurface, window->m_slots[id].m_surfaces[state], button->m_rect.left, button->m_rect.top,
-                1);
-    int result = clicked;
+    DrawImageAt(window->m_screenSurface, window->m_slots[button->m_id].m_surfaces[state], button->m_rect.left,
+                button->m_rect.top, 1);
     if (clicked)
     {
-        switch (id)
+        switch (button->m_id)
         {
             case 0:
                 if (window->m_callback)
                     window->m_callback(window->m_callbackData, 1);
-                result = g_uiManager.Remove((MenuControl *)window);
+                g_uiManager.Remove((MenuControl *)window);
                 break;
             case 1:
                 if (window->m_callback)
                     window->m_callback(window->m_callbackData, 2);
-                result = g_uiManager.Remove((MenuControl *)window);
+                g_uiManager.Remove((MenuControl *)window);
                 break;
             case 2:
                 if (window->m_callback)
                     window->m_callback(window->m_callbackData, 4);
-                result = g_uiManager.Remove((MenuControl *)window);
+                g_uiManager.Remove((MenuControl *)window);
                 break;
             case 3:
                 if (window->m_callback)
                     window->m_callback(window->m_callbackData, 8);
-                result = g_uiManager.Remove((MenuControl *)window);
+                g_uiManager.Remove((MenuControl *)window);
                 break;
             case 4:
                 if (window->m_callback)
                     window->m_callback(window->m_callbackData, 16);
-                result = g_uiManager.Remove((MenuControl *)window);
+                g_uiManager.Remove((MenuControl *)window);
                 break;
             default:
                 break;
         }
     }
     window->m_redraw = 1;
-    return result;
 }
 
 // ref 0x10008B40

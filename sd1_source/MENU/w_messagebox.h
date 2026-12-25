@@ -37,7 +37,7 @@ public:
 };  // size 0x9B4
 
 // 0x10008A20 button notification callback.
-int __fastcall MessageBoxButtonNotify(MenuButton *button, MessageBoxWindow *window);
+void __fastcall MessageBoxButtonNotify(MenuButton *button, MessageBoxWindow *window);
 // 0x10008B40 EditText render callback.
 void __fastcall MessageBoxEditNotify(MenuTextPanel *edit, MessageBoxWindow *window);
 

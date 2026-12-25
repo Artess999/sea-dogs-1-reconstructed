@@ -195,7 +195,7 @@
 // FUNCTION: MENU 0x10008710 SYMBOL
 // ?OpenDialog@MessageBoxWindow@@QAEXHPADHHH@Z
 // FUNCTION: MENU 0x10008a20 SYMBOL
-// ?MessageBoxButtonNotify@@YIHPAVMenuButton@@PAVMessageBoxWindow@@@Z
+// ?MessageBoxButtonNotify@@YIXPAVMenuButton@@PAVMessageBoxWindow@@@Z
 // FUNCTION: MENU 0x10008b40 SYMBOL
 // ?MessageBoxEditNotify@@YIXPAVMenuTextPanel@@PAVMessageBoxWindow@@@Z
 // FUNCTION: MENU 0x10008c90 SYMBOL
