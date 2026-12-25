@@ -8,16 +8,16 @@ reccmp closure not reached).
 | item | result |
 |---|---|
 | module bodies | 84 (`ref_inventory --check-catalogue`: 84 module bodies, 94 markers incl. 10 LIBRARY rows; no missing module body) |
-| reccmp (`--nolib`) | **Accuracy 92.36%**, **Progress 92.36%**, **Implemented 100.00% (84 / 84)** |
-| exact rows | 69 / 84 at 100.00% |
+| reccmp (`--nolib`) | **Accuracy 92.88%**, **Progress 92.88%**, **Implemented 100.00% (84 / 84)** |
+| exact rows | 70 / 84 at 100.00% |
 | `datacmp --all --verbose` | **137 variables, 0 issues** |
 | `verexp` | empty |
 | vtables | **3 / 3, 100%** (`SQC_IDF`, `Entity`, `SQUAD_CONTROL`) |
-| `.text` parity | accepted == analysis **0xc27a bytes** (`build_debug_vc6.py`) |
+| `.text` parity | accepted == analysis **0xc2da bytes** (`build_debug_vc6.py`) |
 | toolchain | VS6 SP3 `C2` 12.00.8447 (`0x0b/8447` module objects 11/11); CRT RTM `0x0a/8168`; `/ML`; fingerprint **LIB-DIFF** (benign CRT closure, ref-only product 12 build 7291) |
 | target flags | `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Gy","/Ow"]` in `tools/recon/targets.json` |
 
-The current report records `Accuracy 92.36%`, `Progress 92.36%`, with
+The current report records `Accuracy 92.88%`, `Progress 92.88%`, with
 **84 / 84 implemented** and **3 / 3 vtables at 100%**.
 
 ## Sea-save interface input fix (2026-12-22)
@@ -93,6 +93,18 @@ selection/cycle helpers so `CycleCommandNext`/`UpdateCommandState` call
 `CountInactive` externally as in the reference.
 
 ## Latest improvements
+
+- `SQUAD_CONTROL::ADD_sco` **55.74 -> 100.00**: the reference body returns no
+  value (`void`; the catalogue symbol is now
+  `?ADD_sco@SQUAD_CONTROL@@QAEXJ@Z`) and guards the occupant table with an early
+  `if (m_shipCount >= 256) return;` inside the `try`, which reproduces the
+  `jge` past the try-end state reset. Restoring the first local
+  (`shipServiceId = 0; if (shipEntity) shipServiceId = shipEntity->unk_08;`)
+  before the `GetEntity` call, indexing `m_entries[m_shipCount]` directly for
+  each field, and replacing the three `unk_00C` stores with
+  `memset(m_entries[m_shipCount].unk_00C, 0, sizeof(...))` reproduces the
+  reference body instruction-for-instruction. Accuracy/Progress
+  **92.36 -> 92.88**, 70 / 84 exact rows, `.text` parity `0xc2da`.
 
 - `SQC_SHIP_INFO::Draw` **56.28 -> 100.00**: restored the reference frame
   layout by declaring `RECT texRect; memset(&texRect, 0, sizeof(texRect));`
@@ -268,16 +280,16 @@ selection/cycle helpers so `CycleCommandNext`/`UpdateCommandState` call
 ## Remaining residues (functional identity reached)
 
 Every reference module body has an implementation, including both catch
-handlers on all 13 EH functions. All 84 module rows are matched; the 15
+handlers on all 13 EH functions. All 84 module rows are matched; the 14
 non-exact rows are compiler register-allocation / scheduling / FPU / local
 stack-slot / RECT-call-shape tie-breaks, not missing statements or handlers.
 The lowest rows are `ProcessMessage(dword,dword,dword)` 33.69%,
 `Realize` 37.65%, `SQC_SHIP_DATA::Init` 38.22%, `SQC_SHIP_INFO::Init`
 42.29%, `ICON_HP::Update` 45.29%, `Execute` 45.32%, `SQC_SkipToChar`
 47.42%, `ProcessMessage(byte)` 48.18%, `SQC_ACTION_ICON::Setup` 49.26%,
-`CycleCommandNext` 49.44%, `ADD_sco` 55.74%,
-`SQC_FindChar` 97.62%, `SQC_SHIP_DATA::Draw` 84.51%, `SQC_COMMAND::Draw`
-89.23%, `SQC_ACTION_ICON::Draw` 90.72%.
+`CycleCommandNext` 49.44%,
+`SQC_SHIP_DATA::Draw` 85.92%, `SQC_ACTION_ICON::Draw` 90.72%,
+`SQC_COMMAND::Draw` 91.28%, `SQC_FindChar` 97.62%.
 
 Notable structural causes:
 

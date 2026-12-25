@@ -5,26 +5,23 @@
 #include <string.h>
 #include "SQUAD_CONTROL.h"
 
-int SQUAD_CONTROL::ADD_sco(long engine_id)
+void SQUAD_CONTROL::ADD_sco(long engine_id)
 {
     try
     {
+        dword shipServiceId = 0;
         SQC_ENTITY *shipEntity = (SQC_ENTITY *)m_api->GetEntity(engine_id);
-        int entryIndex = m_shipCount;
-        if (entryIndex < 256)
-        {
-            SQC_ENTRY &entry = m_entries[entryIndex];
-            entry.m_shipId = engine_id;
-            entry.m_ship = 0;
-            entry.m_data.m_target = 0;
-            entry.m_data.m_actionIndex = 0;
-            entry.unk_00C[0] = 0;
-            entry.unk_00C[1] = 0;
-            entry.unk_00C[2] = 0;
-            m_shipCount++;
-            m_rebuildList = 1;
-        }
-        return entryIndex;
+        if (shipEntity)
+            shipServiceId = shipEntity->unk_08;
+        if (m_shipCount >= 256)
+            return;
+        m_entries[m_shipCount].m_shipId = engine_id;
+        m_entries[m_shipCount].m_ship = 0;
+        m_entries[m_shipCount].m_data.m_target = 0;
+        m_entries[m_shipCount].m_data.m_actionIndex = 0;
+        memset(m_entries[m_shipCount].unk_00C, 0, sizeof(m_entries[m_shipCount].unk_00C));
+        m_shipCount++;
+        m_rebuildList = 1;
     }
     catch (int errorCode)
     {

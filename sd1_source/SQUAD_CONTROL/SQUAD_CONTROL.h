@@ -379,7 +379,7 @@ public:
     virtual dword ProcessMessage(LPBYTE pMData);
 
     // helpers
-    int ADD_sco(long engine_id);
+    void ADD_sco(long engine_id);
     void ADDALL_sco();
     void DELALL_sco();
     int DEL_sco(long engine_id);
