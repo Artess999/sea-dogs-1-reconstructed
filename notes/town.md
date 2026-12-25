@@ -66,11 +66,11 @@ Results:
 | Check | Result |
 |---|---|
 | `build_debug_vc6.py` `.text` parity | `0x1862a bytes on both sides` |
-| reccmp Accuracy | **93.00%** |
-| reccmp Progress | **93.00%** |
+| reccmp Accuracy | **93.37%** |
+| reccmp Progress | **93.37%** |
 | reccmp Implemented | **100.00% (210 / 210)** |
 | `function_count` | 210 (209 `FUNCTION` markers, 210 report rows) |
-| perfect function rows | 182 of 210 (38 rows below 100%, 28 below 70%) |
+| perfect function rows | 173 of 210 (37 rows below 100%, 26 below 70%) |
 | vtables | 10/10, **100% match** (`Entity`, `TWN_IDF`, `TWN_WINDOW`, `TWN_SHIPYARD`, `TOWN`, `TWN_TRADE`, `TWN_CONTROL`, `TWN_BUTTON`, `TWN_TEXTPANEL`, `TWN_EDITBOX`) |
 | datacmp | **861 variables, 0 issues** |
 | verexp | empty (no export mismatches) |
@@ -237,7 +237,6 @@ Rows below 70% (all verified as above):
 | 0x10002380 | `TWN_GAME_SHIP::FleetAssign` | 57.50% |
 | 0x1000eac0 | `TWN_PATH::ResolveTemplate` | 58.06% |
 | 0x1000b2e0 | `TWN_TRADE::GenerateGoods` | 60.05% |
-| 0x10007b00 | `TWN_ShipyardDialogCallback` | 60.32% |
 | 0x1000a420 | `TWN_CreateTextBox` | 60.50% |
 
 This is the functional-identity state; the target remains IN PROGRESS until
@@ -1529,3 +1528,26 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   types; no reference TOWN DLL string mentions the local names, so the
   existing semantic names are kept (the three scratch rects keep their
   inherited `r36`/`r37`/`r38` names).
+
+## `TWN_ShipyardDialogCallback` exact match (2026-12-25)
+
+- Functional identity checked against REA IDA `0x10007b00` (135 bytes): the
+  callback decrements `button`; only zero (`button == 1` before decrement)
+  takes the shipyard path. With nonzero `callbackData` or a found "tartana"
+  ship it refreshes the window and returns `g_shipyardWindow`; a negative
+  `FindShip` result refreshes and returns that result; other button values
+  refresh and return the decremented button.
+- The reference shape is a single local `int result` and one shared
+  `m_refresh = 1; return result;` tail. VC6 tail-duplicates that tail into
+  the three epilogues (`eax`/`ecx`/`edx`), giving the reference block order
+  and register choices. Writing `if (--button == 0)` reproduces the leading
+  `mov eax,edx; dec eax; jne` dispatch; an explicit `result` assignment in
+  each branch reproduces the main-path register allocation with no saved
+  register.
+- `TWN_ShipyardDialogCallback` is now **100.00%** and drops out of the method
+  queue; re-measured TOWN Accuracy/Progress **93.37% / 93.37%**, Implemented
+  210/210, perfect function rows 173/210, `datacmp` 861 variables / 0 issues,
+  10/10 vtables 100%, `verexp` empty.
+- Naming recheck: decorated symbol `?TWN_ShipyardDialogCallback@@YIHHH@Z`
+  confirms two `int` parameters; no reference TOWN string mentions the
+  callback or its local/parameter names, so the semantic names are retained.

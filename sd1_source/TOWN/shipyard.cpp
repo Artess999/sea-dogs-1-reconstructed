@@ -1622,25 +1622,30 @@ void __fastcall TWN_ShipyardSumNotify(TWN_TEXTPANEL *edit, TWN_SHIPYARD *self)
 // 0x10007B00
 int __fastcall TWN_ShipyardDialogCallback(int callbackData, int button)
 {
-    if (button == 1)
+    int result;
+    if (--button == 0)
     {
         if (!callbackData)
         {
-            int shipIndex = g_worldData->FindShip(g_strTartana);
-            if (shipIndex >= 0)
+            result = g_worldData->FindShip(g_strTartana);
+            if (result >= 0)
             {
                 g_selectedShip = g_playerShip;
-                TWN_SHIPYARD *self = reinterpret_cast<TWN_SHIPYARD *>(g_shipyardWindow);
-                self->m_buyPrice = g_worldData->m_ships[shipIndex].buyPrice;
-                self->SelectShip(shipIndex);
+                reinterpret_cast<TWN_SHIPYARD *>(g_shipyardWindow)->m_buyPrice = g_worldData->m_ships[result].buyPrice;
+                reinterpret_cast<TWN_SHIPYARD *>(g_shipyardWindow)->SelectShip(result);
                 TWN_SwitchScreen(15);
+                result = reinterpret_cast<int>(g_shipyardWindow);
             }
-            reinterpret_cast<TWN_SHIPYARD *>(g_shipyardWindow)->m_refresh = 1;
-            return reinterpret_cast<int>(g_shipyardWindow);
         }
-        reinterpret_cast<TWN_SHIPYARD *>(g_shipyardWindow)->m_refresh = 1;
-        return reinterpret_cast<int>(g_shipyardWindow);
+        else
+        {
+            result = reinterpret_cast<int>(g_shipyardWindow);
+        }
+    }
+    else
+    {
+        result = button;
     }
     reinterpret_cast<TWN_SHIPYARD *>(g_shipyardWindow)->m_refresh = 1;
-    return button - 1;
+    return result;
 }
