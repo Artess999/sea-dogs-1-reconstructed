@@ -127,71 +127,77 @@ const char *STATUS_PATH::ResolveAt(const char *app, char *source)
     char destination[1024];
     char keyName[1024];
     memset(destination, 0, sizeof(destination));
-    const char *cursor = source;
-    const char *mark = FindMarker(source, g_atMarker);
-    const char *saved = 0;
-    if (!mark)
+    const char *segmentStart = source;
+    const char *marker = FindMarker(source, g_atMarker);
+    if (!marker)
         return 0;
+    const char *afterKey;
+    const char *segmentResume;
     while (1)
     {
-        strncat(destination, cursor, mark - cursor - 1);
-        const char *keyCursor = mark;
-        if (keyCursor && g_atKeyDelim[0])
+        strncat(destination, segmentStart, marker - segmentStart - 1);
+        const char *keyCursor = marker;
+        if (keyCursor && keyName && g_atKeyDelim)
         {
-            unsigned int len = (unsigned int)strlen(keyCursor) + 1;
+            int remaining = (int)strlen(marker);
+            int len = remaining;
             char *dst = keyName;
-            int remaining = (int)len - 2;
-            if (len != 1)
+            --remaining;
+            if (len != 0)
             {
                 char delim = g_atKeyDelim[0];
-                do
+                while (1)
                 {
                     if (*keyCursor == delim)
                         break;
                     *dst++ = *keyCursor++;
-                } while (remaining--);
+                    if (!remaining--)
+                        break;
+                }
             }
             *dst = 0;
             if (remaining > 0)
                 ++keyCursor;
+            afterKey = keyCursor;
+            segmentResume = afterKey;
         }
         else
         {
-            keyCursor = 0;
+            afterKey = 0;
+            segmentResume = afterKey;
         }
-        const char *next = keyCursor;
-        GetPrivateProfileStringA(app, keyName, g_defaultStrings + 4, returned, 0x400, m_ini);
+        GetPrivateProfileStringA(app, keyName, g_defaultStrings + 4, returned, 0x400, m_dir);
         ResolveIni(returned);
         ResolveAt(app, returned);
+        unsigned int expandedLength = 0;
         expanded[0] = 0;
-        unsigned int out = 0;
-        for (unsigned int i = 0; i < strlen(returned) + 1; ++i)
+        if (returned)
         {
-            char ch = returned[i];
-            if (ch == '$')
+            for (unsigned int charIndex = 0; charIndex < strlen(returned) + 1; ++charIndex)
             {
-                strcat(expanded, m_language);
-                out = (unsigned int)strlen(expanded);
+                char ch = returned[charIndex];
+                if (ch == 36)
+                {
+                    strcat(expanded, m_language);
+                    expandedLength = (unsigned int)strlen(expanded);
+                }
+                else
+                {
+                    expanded[expandedLength++] = ch;
+                }
+                expanded[expandedLength] = 0;
             }
-            else
-            {
-                expanded[out++] = ch;
-            }
-            expanded[out] = 0;
+            strcpy(returned, expanded);
         }
-        strcpy(returned, expanded);
         strcat(destination, returned);
-        mark = FindMarker(next, g_atNextMarker);
-        if (!mark)
+        marker = FindMarker(afterKey, g_atNextMarker);
+        if (!marker)
             break;
-        cursor = next;
-        saved = next;
+        segmentStart = afterKey;
     }
-    if (saved)
-        strcat(destination, saved);
-    size_t copiedLength = strlen(destination) + 1;
-    memcpy(source, destination, copiedLength);
-    return (const char *)copiedLength;
+    if (segmentResume)
+        strcat(destination, segmentResume);
+    strcpy(source, destination);
 }
 
 // 0x100104B0

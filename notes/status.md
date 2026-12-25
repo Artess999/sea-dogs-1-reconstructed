@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (2026-12-25; reccmp closure not reached yet). All
 **229/229** reccmp function rows are implemented/matched at row level
-(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **92.84%**;
+(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **93.16%**;
 `datacmp` **1078 variables / 0 issues**;
 empty `verexp`; all **12 vtables 100%**; annotations lint clean and the PE
 missed-method audit clean (`gap-unexplained: 0`, `0 strong` outside-IDA).
@@ -17,12 +17,12 @@ present).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **92.84%**, Progress **92.84%**, Implemented **100.00% (229 / 229)** |
+| `reccmp --nolib` | Accuracy **93.16%**, Progress **93.16%**, Implemented **100.00% (229 / 229)** |
 | rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 198 rows raw 100%, 43 rows below 100% |
 | `reccmp-datacmp --all --verbose` | **1078 variables, 0 issues** (`_holdrand` from `rand.obj` is not a PDB public) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **12 tables, 100%**: `Entity` `0x1001d120`, `STATUS_IDF` `0x1001d144`, `CLogBook` `0x1001d2f8`, `STATUS` `0x1001d45c`, `CSChest` `0x1001d798`, `CSGoods` `0x1001da3c`, `CSShip` `0x1001dc34`, `CSStuff` `0x1001dec0`, `CControl` `0x1001dee8`, `CButton` `0x1001df08`, `CEdit` `0x1001df28`, `CScroll` `0x1001df48` |
-| `.text` | accepted/analysis parity `.text 0x1b30a bytes on both sides` (`build_debug_vc6.py --target STATUS`) |
+| `.text` | accepted/analysis parity `.text 0x1b2fa bytes on both sides` (`build_debug_vc6.py --target STATUS`) |
 | toolchain | VS6 **SP3** `C2` 12.00.**8447**, `CL` 12.00.8168, `C1`/`C1XX` 12.00.8472, `LINK` 6.00.8447 + RTM `VC98\LIB`, `/ML`; ref Rich 8 entries (module objects `0x0b/8447` x20), ours 7 entries (`0x0b/8447` x17), ref-only `0xc1c7b`, count diffs `0x10000 73/70`, `0xa1fe8 86/81`, `0xb20ff 20/17`, verdict **LIB-DIFF** (AliasObj/closure residue; no missing code/import/resource) |
 | target row | `tools/recon/targets.json` STATUS `cflags` = `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Ow","/GX"]`, per-file `/Gy` on `s_chest.cpp`, `u_control.cpp`, `u_path.cpp`, `u_ui.cpp` (folds the empty ret stubs like the reference), `ldflags` = `[]`; `libs` unchanged (empty) |
 | source layout | `sd1_source/STATUS/`: `STATUS.h` (types/interfaces/layouts), `STATUS_data.h` + `0_data.cpp` (module strings/data), `0_globals.cpp` (module mutable globals), `a_idf.cpp` (STATUS_IDF methods, STATUS_DATA loaders/checks), `c_logbook.cpp` (CLogBook), `i_create.cpp` (token/rect/UI creation helpers), `p_player.cpp` (player advance/fire), `s_status.cpp` (STATUS + CreateEntity/switch/draw), `s_chest.*`, `s_goods.*`, `s_ship.*`, `s_stuff.*` (four panels + helpers), `u_control.cpp`, `u_font.cpp`, `u_misc.cpp`, `u_path.cpp`, `u_ui.cpp` (UI/control/font/path framework), `z_late.cpp` (out-of-line base methods, skill helpers, moved IDF ctor/find, CutToken, STATUS_DATA dtor) |
@@ -219,6 +219,38 @@ Catalogue/name decisions checked against the reference PE and PDB:
   inline `strcat` length saved in EBX. The canonical PDB symbol
   `?ResolveIni@STATUS_PATH@@QAEPBDPAD@Z` anchors the `const char *` return and
   `char *source` parameter; no reference string names the method or locals.
+- **STATUS_PATH::ResolveAt (0x10010240) functional identity and REA recheck
+  (2026-12-25):** row is now **87.19%** (up from 57.46; STATUS
+  Accuracy/Progress 93.16, Implemented 229 / 229, `.text` parity `0x1b2fa`,
+  `datacmp` 1078 variables / 0 issues, `verexp` empty, 12 vtables 100%). REA
+  IDA/Ghidra asm confirms the full 624-byte body: zero `destination[1024]`;
+  `segmentStart = source`; `marker = FindMarker(source, g_atMarker)` with the
+  no-marker early exit; `strncat(destination, segmentStart, marker -
+  segmentStart - 1)`; inlined token extraction from `marker` into `keyName`
+  (`keyCursor`/2-byte delimiter scan, `remaining`/`len` split, guarded
+  `++keyCursor`, `afterKey`/`segmentResume`); `GetPrivateProfileStringA(app,
+  keyName, g_defaultStrings + 4, returned, 0x400, m_dir)` (the reference
+  passes `this + 0`, i.e. `m_dir`, not `m_ini`); `ResolveIni(returned)`;
+  recursive `ResolveAt(app, returned)`; `$` expansion into `expanded` with the
+  reference `expandedLength = 0`/`expanded[0] = 0` order, `if (returned)` guard
+  and `for (charIndex = 0; charIndex < strlen(returned) + 1; ++charIndex)`
+  loop (including `m_language` substitution); `strcpy(returned, expanded)`;
+  `strcat(destination, returned)`; `marker = FindMarker(afterKey,
+  g_atNextMarker)` with loop continuation; trailing `if (segmentResume)
+  strcat(destination, segmentResume)`; inline `strcpy(source, destination)`
+  tail whose leftover EAX is `strlen(destination) + 1` (no explicit success
+  return, C4715 expected). The reference array layout (`returned -0x1000`,
+  `expanded -0xc00`, `destination -0x800`, `keyName -0x400`), two scalar
+  slots (`afterKey -0x1008`, `segmentResume -0x1004`), `this` in EBX, `marker`
+  in EDI, `keyCursor` in EBP/spilled, and prologue `push ebx; push esi; mov
+  ebx,ecx; push edi` are reproduced. Remaining diff is the documented C2
+  slot/register tie (same as DIALOG_TERMINAL/INTRODUCTION/INTRODUCTION_NEW
+  ResolveAt): the reference keeps the early-return epilogue at the shared
+  exit, reloads `segmentResume` at the loop-top jump target, tests
+  `keyCursor` before the `keyName` pointer, and uses EDX for the `len` guard
+  copy where ours keeps EBX-only reload, hoists `lea keyName` above `add
+  esp`, and copies the guard through EAX; all statements, branches, calls,
+  fields and data match.
 - **STATUS_PATH::GetPairScaled (0x10010fb0) closure and REA recheck (2026-12-22):**
   row is now `100%`. The reference body wraps the expansion loop and the final
   `strcpy(tmp, expanded)` in `if (tmp != NULL)`, and stores the terminator
