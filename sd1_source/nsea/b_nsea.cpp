@@ -654,164 +654,143 @@ char NSEA::NeighborTopRight(int x, int y, int level)
 // Walk the quadtree and emit one mesh patch for every leaf.
 void NSEA::GeneratePatch(int x, int y, int level)
 {
-    int rowOffset = (unsigned int)y << level;
-    unsigned char cell = m_heightMap[level][rowOffset + x];
+    unsigned char cell = m_heightMap[level][((unsigned int)y << level) + x];
     if (cell == 0xfd)
         return;
+    int rowOffset = (unsigned int)y << level;
 
-    int oddX = 0;
-    while (true)
+    if (cell != 0xfe)
     {
-        if (cell == 0xfe)
+        int size = m_gridSize >> level;
+        int dim = 1 << level;
+        int px = x * size;
+        int py = y * size;
+        int flags = 0;
+        if (y > 0)
         {
-            y <<= 1;
-            x <<= 1;
-            GeneratePatch(x, y, level + 1);
-            oddX = x + 1;
-            GeneratePatch(oddX, y, level + 1);
-            ++y;
+            int neighbor = (unsigned char)NeighborTop(x, y - 1, level);
+            if (neighbor == 0xff)
+                goto subdivide;
+            if (neighbor != 0xfd && neighbor > cell)
+                flags = 0x200;
         }
         else
         {
-            int size = m_gridSize >> level;
-            int dim = 1 << level;
-            int px = x * size;
-            int py = y * size;
-            int flags = 0;
-            bool subdivide = false;
-            if (y > 0)
-            {
-                unsigned char neighbor = (unsigned char)NeighborTop(x, y - 1, level);
-                if (neighbor == 0xff)
-                    subdivide = true;
-                else if (neighbor != 0xfd && cell < neighbor)
-                    flags = 0x200;
-            }
-            else
-            {
-                flags = 0x2000;
-            }
-            if (!subdivide)
-            {
-                if (y < dim - 1)
-                {
-                    unsigned char neighbor = (unsigned char)NeighborBottom(x, y + 1, level);
-                    if (neighbor == 0xff)
-                        subdivide = true;
-                    else if (neighbor != 0xfd && cell < neighbor)
-                        flags |= 0x100;
-                }
-                else
-                {
-                    flags |= 0x1000;
-                }
-            }
-            if (!subdivide)
-            {
-                if (x > 0)
-                {
-                    unsigned char neighbor = (unsigned char)NeighborLeft(x - 1, y, level);
-                    if (neighbor == 0xff)
-                        subdivide = true;
-                    else if (neighbor != 0xfd && cell < neighbor)
-                        flags |= 0x400;
-                }
-                else
-                {
-                    flags |= 0x4000;
-                }
-            }
-            if (!subdivide)
-            {
-                if (x < dim - 1)
-                {
-                    unsigned char neighbor = (unsigned char)NeighborRight(x + 1, y, level);
-                    if (neighbor == 0xff)
-                        subdivide = true;
-                    else if (neighbor != 0xfd && cell < neighbor)
-                        flags |= 0x800;
-                }
-                else
-                {
-                    flags |= 0x8000;
-                }
-            }
-            if (!subdivide && x > 0 && y > 0)
-            {
-                unsigned char neighbor = (unsigned char)NeighborTopLeft(x - 1, y - 1, level);
-                if (neighbor != 0xfd)
-                {
-                    int diff = (int)neighbor - cell;
-                    if (diff > 1)
-                        flags |= 2;
-                    if (diff > 0)
-                        flags |= 0x20;
-                }
-            }
-            if (!subdivide && x < dim - 1 && y > 0)
-            {
-                unsigned char neighbor = (unsigned char)NeighborTopRight(x + 1, y - 1, level);
-                if (neighbor != 0xfd)
-                {
-                    int diff = (int)neighbor - cell;
-                    if (diff > 1)
-                        flags |= 8;
-                    if (diff > 0)
-                        flags |= 0x80;
-                }
-            }
-            if (!subdivide && x > 0 && y < dim - 1)
-            {
-                unsigned char neighbor = (unsigned char)NeighborBottomLeft(x - 1, y + 1, level);
-                if (neighbor != 0xfd)
-                {
-                    int diff = (int)neighbor - cell;
-                    if (diff > 1)
-                        flags |= 1;
-                    if (diff > 0)
-                        flags |= 0x10;
-                }
-            }
-            if (!subdivide && x < dim - 1 && y < dim - 1)
-            {
-                unsigned char neighbor = (unsigned char)NeighborBottomRight(x + 1, y + 1, level);
-                if (neighbor != 0xfd)
-                {
-                    int diff = (int)neighbor - cell;
-                    if (diff > 1)
-                        flags |= 4;
-                    if (diff > 0)
-                        flags |= 0x40;
-                }
-            }
-            if (!subdivide)
-            {
-                BuildPatch(px, py, size, cell, flags);
-                return;
-            }
-
-            y <<= 1;
-            byte *next = m_heightMap[level + 1];
-            m_heightMap[level][rowOffset + x] = 0xfe;
-            x <<= 1;
-            int nextLevel = level + 1;
-            next[(y << nextLevel) + x] = cell;
-            next[(y << nextLevel) + x + 1] = cell;
-            next[((y + 1) << nextLevel) + x] = cell;
-            next[((y + 1) << nextLevel) + x + 1] = cell;
-            GeneratePatch(x, y, nextLevel);
-            oddX = x + 1;
-            GeneratePatch(oddX, y, nextLevel);
-            ++y;
+            flags = 0x2000;
         }
+        if (y < dim - 1)
+        {
+            int neighbor = (unsigned char)NeighborBottom(x, y + 1, level);
+            if (neighbor == 0xff)
+                goto subdivide;
+            if (neighbor != 0xfd && neighbor > cell)
+                flags |= 0x100;
+        }
+        else
+        {
+            flags |= 0x1000;
+        }
+        if (x > 0)
+        {
+            int neighbor = (unsigned char)NeighborLeft(x - 1, y, level);
+            if (neighbor == 0xff)
+                goto subdivide;
+            if (neighbor != 0xfd && neighbor > cell)
+                flags |= 0x400;
+        }
+        else
+        {
+            flags |= 0x4000;
+        }
+        if (x < dim - 1)
+        {
+            int neighbor = (unsigned char)NeighborRight(x + 1, y, level);
+            if (neighbor == 0xff)
+                goto subdivide;
+            if (neighbor != 0xfd && neighbor > cell)
+                flags |= 0x800;
+        }
+        else
+        {
+            flags |= 0x8000;
+        }
+        if (x > 0 && y > 0)
+        {
+            int neighbor = (unsigned char)NeighborTopLeft(x - 1, y - 1, level);
+            if (neighbor != 0xfd)
+            {
+                int diff = neighbor - cell;
+                if (diff > 1)
+                    flags |= 2;
+                if (diff > 0)
+                    flags |= 0x20;
+            }
+        }
+        if (x < dim - 1 && y > 0)
+        {
+            int neighbor = (unsigned char)NeighborTopRight(x + 1, y - 1, level);
+            if (neighbor != 0xfd)
+            {
+                int diff = neighbor - cell;
+                if (diff > 1)
+                    flags |= 8;
+                if (diff > 0)
+                    flags |= 0x80;
+            }
+        }
+        if (x > 0 && y < dim - 1)
+        {
+            int neighbor = (unsigned char)NeighborBottomLeft(x - 1, y + 1, level);
+            if (neighbor != 0xfd)
+            {
+                int diff = neighbor - cell;
+                if (diff > 1)
+                    flags |= 1;
+                if (diff > 0)
+                    flags |= 0x10;
+            }
+        }
+        if (x < dim - 1 && y < dim - 1)
+        {
+            int neighbor = (unsigned char)NeighborBottomRight(x + 1, y + 1, level);
+            if (neighbor != 0xfd)
+            {
+                int diff = neighbor - cell;
+                if (diff > 1)
+                    flags |= 4;
+                if (diff > 0)
+                    flags |= 0x40;
+            }
+        }
+        BuildPatch(px, py, size, cell, flags);
+        return;
 
+subdivide:
+        y <<= 1;
+        m_heightMap[level][rowOffset + x] = 0xfe;
+        x <<= 1;
+        ++level;
+        byte *next = m_heightMap[level];
+        next[(y << level) + x] = cell;
+        next[(y << level) + x + 1] = cell;
+        next[((y + 1) << level) + x] = cell;
+        next[((y + 1) << level) + x + 1] = cell;
+        GeneratePatch(x, y, level);
+        GeneratePatch(x + 1, y, level);
+        GeneratePatch(x, y + 1, level);
+        GeneratePatch(x + 1, y + 1, level);
+        return;
+    }
+    else
+    {
+        x <<= 1;
+        y <<= 1;
         ++level;
         GeneratePatch(x, y, level);
-        rowOffset = (unsigned int)y << level;
-        cell = m_heightMap[level][rowOffset + oddX];
-        if (cell == 0xfd)
-            return;
-        x = oddX;
+        GeneratePatch(x + 1, y, level);
+        GeneratePatch(x, y + 1, level);
+        GeneratePatch(x + 1, y + 1, level);
+        return;
     }
 }
 
