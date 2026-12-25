@@ -33,6 +33,15 @@
 #define g_optionTextureLow g_optionSettings.textureDetail
 #define g_optionLanguageMask g_optionSettings.languageMask
 
+// Bits 2..4 of ENGINE_CONFIG::languageMask hold the selected language choice.
+enum MenuLanguageMask
+{
+    MENU_LANGUAGE_MASK_CHOICES = 0x1C,
+    MENU_LANGUAGE_MASK_CHOICE_0 = 0x04,
+    MENU_LANGUAGE_MASK_CHOICE_1 = 0x08,
+    MENU_LANGUAGE_MASK_CHOICE_2 = 0x10,
+};
+
 // ---------------------------------------------------------------------------
 // Options screen (vtable 0x1001A288, 0x127DC bytes).
 // ---------------------------------------------------------------------------
@@ -433,13 +442,14 @@ void __fastcall OptionsButtonNotify(MenuButton *button, OptionsWindow *window)
             ((MenuButton *)window->m_slots[nextId].m_widget)->SetActive(1);
             ENGINE_CONFIG *game = (ENGINE_CONFIG *)g_gameInfo;
             int languageIndex = nextId - 27;
-            game->languageMask &= ~0x1C;
+            // Bits 2..4 of languageMask encode the selected language.
+            game->languageMask &= ~MENU_LANGUAGE_MASK_CHOICES;
             if (languageIndex == 0)
-                game->languageMask |= 4;
+                game->languageMask |= MENU_LANGUAGE_MASK_CHOICE_0;
             else if (languageIndex == 1)
-                game->languageMask |= 8;
+                game->languageMask |= MENU_LANGUAGE_MASK_CHOICE_1;
             else if (languageIndex == 2)
-                game->languageMask |= 0x10;
+                game->languageMask |= MENU_LANGUAGE_MASK_CHOICE_2;
         }
         if (button->m_id >= 60 && button->m_id < window->m_deviceCount + 60)
         {
