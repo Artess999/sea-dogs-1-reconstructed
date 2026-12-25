@@ -255,13 +255,12 @@ dword SEA::Init(void *api)
 
     unk_110 = CVECTOR(0.0f, 0.0f, 0.0f);
     unk_128 = CVECTOR(0.0f, 0.0f, 0.0f);
-    unk_11C = CVECTOR(99999.0f, 99999.0f, 99999.0f);
-
-    m_islandHandle = 0xFFFFFFFF;
-    m_islandRow = 0xFFFFFFFF;
     m_flags = 0x51;
     m_meshBlockCount = 0;
     unk_134 = 99999.0f;
+    unk_11C = CVECTOR(99999.0f, 99999.0f, 99999.0f);
+    m_islandHandle = 0xFFFFFFFF;
+    m_islandRow = 0xFFFFFFFF;
     m_mapWidth = 0;
     m_mapHeight = 0;
     m_pMap = 0;
