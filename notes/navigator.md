@@ -3,10 +3,41 @@
 Status: **IN PROGRESS** (target closure still open). Current RTM measurement:
 
 - `Implemented: 100.00% (97/97)`
-- `Accuracy: 92.77%`, `Progress: 92.77%`
+- `Accuracy: 92.94%`, `Progress: 92.94%`
 - `.text` accepted/analysis parity: `0x12510` bytes on both sides
 - `datacmp` 362 variables / 0 issues, `verexp` empty, 6/6 vtables 100%
 - C4715 is expected for `SendTargetEvent` (reference leaves EAX unchanged on non-return paths); existing `h_mapui.cpp` C4244 warnings remain
+
+## `NAVIGATOR_MAP::AtTarget` 26.45% -> 42.74% (functional identity pass, 2026-12-26)
+
+Checked `0x1000BA70` against `ref/rea/ida/NAVIGATOR/asm/1000BA70.asm`,
+`pseudocode/functions/1000BA70.c` and the Ghidra dump. The body is functionally
+identical: the guarded outer row loop, width-guarded inner column loop, left
+edge + target acquisition test, edge/next-cell toggle, cell write, row-offset
+advance and remaining-row return all match. The canonical
+`?AtTarget@NAVIGATOR_MAP@@QAEHHHH@Z` symbol and four-int signature were
+rechecked against the caller push sequence; the reference has no strings naming
+this method or its parameters.
+
+Source changes that improved the VC6 match from 26.45% to 42.74%:
+
+1. Use top-scope locals (`y`, `inside`, `col`, `offset` and a cached
+   `width = m_width`) and two bottom-tested loops with the `offset += width`
+   advance after the column loop.
+2. Index the grid as `m_grid[offset + col - 1]`, `m_grid[offset + col]` and
+   `m_grid[offset + col + 1]`; the earlier explicit `cellIndex` and `width =
+   m_width` refresh inside the loop broke the loop shape.
+
+Residue: the reference is 61 instructions / `0x9a` bytes with `this=EBP`,
+`edgeValue=BL`, `col=ESI`, `inside=EDI`, linear `cellIndex=EDX`, and
+`m_grid`/`m_width` reloaded from `[this+4]`/`[this+8]` per block/iteration;
+ours is 56 instructions / `0x8f` bytes with `width=EBP`, `col=EDX`, a row-base
+pointer `ESI = m_grid + offset`, and `BL`/`EDI` roles matching. Every branch,
+handler, call and statement is present; the remaining difference is VC6
+register allocation / loop strength-reduction and rematerialization choice.
+Module measured Accuracy **92.94%**, Progress **92.94%**, Implemented
+**100.00% (97/97)**, `.text` parity `0x12510`, `datacmp` 362 variables / 0
+issues, `verexp` empty, 6/6 vtables 100%.
 
 ## `NAVIGATOR_MAP::PrunePath` 28.77% -> 100.00% (2026-12-26)
 
@@ -1539,7 +1570,7 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
 | Address | Row | Score | Concrete verification / residue |
 |---|---|---:|---|
 | 0x1000c3b0 | `FindPath3` | 14.09 | Present: both search halves, `StepDir` dirs 0/1, `NextDir`, `LineClearTarget`, 2048 temp limit, distance/path copies, `a10` flags. Large control-flow/stack layout rewrite; unresolved source form. |
-| 0x1000ba70 | `AtTarget` | 26.45 | Present: height loop, row offsets, `a3`/`a4` tests, flag toggle, write `a2`. Reference goto structure differs; unresolved source form. |
+| 0x1000ba70 | `AtTarget` | 42.74 | Present and functionally verified: top-scope locals + `width` copy, bottom-tested row/column loops, edge/target acquisition, toggle/write and row-offset advance. Residue: reference `this=EBP`/`col=ESI`/linear-index `EDX` with `m_grid`/`m_width` reloads vs ours `width=EBP`/`col=EDX`/row-base pointer `ESI` (56 vs 61 instructions). |
 | 0x1000be40 | `CheckPoint` | 21.12 | Present: Bresenham init/clamp 2048, bounds zero sample, `*a8` flag/run test, return 0/1. Source-form/register residue. |
 | 0x1000c760 | `PrunePath` | 28.77 | Present: all LineClear pairs, farthest index `v3`, path rewrite, final copy and count update. Source-form residue. |
 | 0x1000bfe0 | `ScanBlock` | 41.31 | Present and functionally verified: 2048 clamp, boundary zero load, x/y Bresenham accumulators, block outputs and `a6/a7/a8`. Residue is VC6 `/Og` register/stack-slot allocation and `cellValue` branch threading (reference frame `0x24` vs ours `0x18`). |

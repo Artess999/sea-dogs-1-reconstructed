@@ -263,43 +263,38 @@ int NAVIGATOR_MAP::MarkPath(int value)
 
 int NAVIGATOR_MAP::AtTarget(int newValue, int edgeValue, int targetValue)
 {
-    int remainingRows = m_height;
-    if (remainingRows > 0)
+    int y = m_height;
+    int inside = 0;
+    int col = 0;
+    int offset = 0;
+    int width = m_width;
+    if (y > 0)
     {
-        int width = m_width;
-        int rowOffset = 0;
-        for (int row = remainingRows;; --row)
+        do
         {
-            BOOL inside = 0;
-            int col = 0;
-            int cellIndex = rowOffset;
+            inside = 0;
+            col = 0;
             if (width > 0)
             {
-                while (1)
+                do
                 {
                     if (!inside)
                     {
-                        if (m_grid[rowOffset + col - 1] == (byte)edgeValue && m_grid[cellIndex] == (byte)targetValue)
+                        if (m_grid[offset + col - 1] == (byte)edgeValue && m_grid[offset + col] == (byte)targetValue)
                             inside = 1;
                     }
-                    if (m_grid[cellIndex] == (byte)edgeValue && !m_grid[cellIndex + 1])
+                    if (m_grid[offset + col] == (byte)edgeValue && !m_grid[offset + col + 1])
                         inside = !inside;
                     if (inside)
-                        m_grid[cellIndex] = (byte)newValue;
-                    width = m_width;
+                        m_grid[offset + col] = (byte)newValue;
                     ++col;
-                    ++cellIndex;
-                    if (col >= width)
-                        break;
-                }
+                } while (col < width);
             }
-            rowOffset += width;
-            remainingRows = row - 1;
-            if (row == 1)
-                return remainingRows;
-        }
+            offset += width;
+            --y;
+        } while (y);
     }
-    return remainingRows;
+    return y;
 }
 
 int NAVIGATOR_MAP::Offscreen(int target, int *out)
