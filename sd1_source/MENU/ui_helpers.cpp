@@ -139,12 +139,12 @@ int __fastcall LoadImageCached(const char *name, const char *prefix)
 // 0x10011CA0
 const char *__fastcall CopyToken(const char *text, char *out, const char *delim)
 {
-    if (!text || !out || !delim)
+    const char *src = text;
+    if (!src || !out || !delim)
         return 0;
 
-    const char *src = text;
     char *dst = out;
-    int count = (int)strlen(text);
+    int count = (int)strlen(src);
     while (count--)
     {
         char c = *src;
@@ -154,9 +154,7 @@ const char *__fastcall CopyToken(const char *text, char *out, const char *delim)
         ++src;
     }
     *dst = 0;
-    if (count > 0)
-        return src + 1;
-    return src;
+    return count > 0 ? src + 1 : src;
 }
 
 // 0x10011D00
