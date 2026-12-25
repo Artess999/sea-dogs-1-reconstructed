@@ -209,71 +209,66 @@ long FIREPLACE2::Realize(dword delta, long)
 
 dword FIREPLACE2::ProcessMessage(LPBYTE pData)
 {
+    MESSAGE_HEAD head;
+    CVECTOR pos;
+
     if (!pData)
         return 0xFFFFFFFF;
 
-    MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
+    head = ((MESSAGE_CURSOR *)pData)->head;
     FIREPLACE2_MESSAGE_CURSOR cursor;
     cursor.words = &((MESSAGE_CURSOR *)pData)->payload.word.word0;
-    CVECTOR colour;
-    float nodeX, nodeY, nodeZ;
 
-    if (head.type == 0x0D)
+    switch (head.type)
     {
-        m_remainingX = *cursor.floats++;
-        m_remainingZ = *cursor.floats++;
-        m_fadeFrames = (long)*cursor.words;
-        m_remainingX -= m_radius;
-        m_remainingZ -= m_height;
-    }
-    else if (head.type == 0x0E)
-    {
-        m_pos.x = *cursor.floats++;
-        m_pos.y = *cursor.floats++;
-        m_pos.z = *cursor.floats++;
-        m_dir.y = *cursor.floats++;
-        m_radius = *cursor.floats++;
-        m_height = *cursor.floats;
+        case 0x0D:
+            m_remainingX = *cursor.floats++;
+            m_remainingZ = *cursor.floats++;
+            m_fadeFrames = (long)*cursor.words;
+            m_remainingX -= m_radius;
+            m_remainingZ -= m_height;
+            break;
 
-        if (m_radius == 0.0f)
-            return 0;
-        if (m_height == 0.0f)
-            return 0;
-
-        nodeX = m_radius * 0.5f + m_pos.x + 0.06f;
-        nodeY = m_height * 0.5f + m_pos.y + 0.09f;
-        nodeZ = m_pos.z - 0.15f;
-
-        FIREPLACE2_STATE *state = (FIREPLACE2_STATE *)m_renderer->GetLayerData();
-        state->unk_00 = 0;
-        state->unk_08 = 0;
-        state->unk_0C = 0.33f;
-        colour.x = 1.0f;
-        colour.y = 1.0f;
-        colour.z = 1.0f;
-        state->colour = colour;
-        m_renderer->ResetLayerLights();
-
-        m_secondNodeHandle = m_renderer->AddLight();
-        if (m_secondNodeHandle >= 0)
+        case 0x0E:
         {
-            float farNodeZ = nodeZ + 0.7f;
-            RENDER_NODE_UNION *node = (RENDER_NODE_UNION *)m_renderer->GetLight((dword)m_secondNodeHandle);
+            m_pos.x = *cursor.floats++;
+            m_pos.y = *cursor.floats++;
+            m_pos.z = *cursor.floats++;
+            m_dir.y = *cursor.floats++;
+            m_radius = *cursor.floats++;
+            float *heightPtr = &m_height;
+            *heightPtr = *cursor.floats;
 
-            node->m_kind = 2;
-            m_node = node;
-            node->pos.x = nodeX;
-            node->pos.y = nodeY;
-            node->pos.z = farNodeZ;
-            colour.x = 1.0f;
-            colour.y = 0.46f;
-            colour.z = 0.2f;
-            node->colour = colour;
-            node->m_scale = 0.0f;
-            node->m_exponent = 3.0f;
+            if (m_radius == 0.0f || m_height == 0.0f)
+                return 0;
+
+            pos.x = m_radius * 0.5f + m_pos.x + 0.06f;
+            pos.y = m_height * 0.5f + m_pos.y + 0.09f;
+            pos.z = m_pos.z - 0.15f;
+
+            FIREPLACE2_STATE *state = (FIREPLACE2_STATE *)m_renderer->GetLayerData();
+            state->unk_00 = 0;
+            state->unk_08 = 0;
+            state->unk_0C = 0.33f;
+            state->colour = CVECTOR(1.0f, 1.0f, 1.0f);
+            m_renderer->ResetLayerLights();
+
+            m_secondNodeHandle = m_renderer->AddLight();
+            if (m_secondNodeHandle >= 0)
+            {
+                float farNodeZ = pos.z + 0.7f;
+                RENDER_NODE_UNION *node = (RENDER_NODE_UNION *)m_renderer->GetLight((dword)m_secondNodeHandle);
+
+                node->m_kind = 2;
+                m_node = node;
+                node->pos = pos;
+                node->pos.z = farNodeZ;
+                node->colour = CVECTOR(1.0f, 0.46f, 0.2f);
+                node->m_exponent = 3.0f;
+                node->m_scale = 0.0f;
+            }
+            break;
         }
-        m_ready = 1;
-        return 1;
     }
 
     m_ready = 1;

@@ -1,22 +1,22 @@
 # FirePlace2 — rotated two-triangle flame record
 
-Status: **IN PROGRESS** (2026-12-23). First pass done: 18/18 module bodies
-implemented and matched, `datacmp` 0 issues (0 variables), `verexp` empty, all
-three vtables 100, PE audit clean. `Realize` closed at raw 100.00; three raw
-rows remain open (`Init` 98.61 effective-only, `ProcessMessage` 43.19,
-`Execute` 97.06), so the effective open rows are `ProcessMessage` and `Execute`.
-All remaining rows are compiler codegen tie-breaks (FPU scheduling, register
-roles and stack-slot materialization), and no statement is missing.
+Status: **IN PROGRESS** (2026-12-25). 18/18 module bodies implemented and
+matched, `datacmp` 0 issues (0 variables), `verexp` empty, all three vtables
+100, PE audit clean. `Realize` closed at raw 100.00; three raw rows remain open
+(`Init` 98.61 effective-only, `ProcessMessage` 57.72, `Execute` 97.06), so the
+effective open rows are `ProcessMessage` and `Execute`. All remaining rows are
+compiler codegen tie-breaks (FPU scheduling, register roles and stack-slot
+materialization), and no statement is missing.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **96.68%**, Progress **96.68%**, Implemented 18/18 |
+| `reccmp --nolib` | Accuracy **97.49%**, Progress **97.49%**, Implemented 18/18 |
 | `datacmp --all` | 0 variables, 0 issues |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% |
-| `.text` | ref `0x49e2`, ours `0x49c2` (32 bytes short) |
+| `.text` | ref `0x49e2`, ours `0x49d2` (16 bytes short) |
 | `.rdata` | accepted `0x8b0` on both sides; analysis `0x8d0` (debug directory) |
 | `.data` | `0xd20` on both sides |
 | `.reloc` | `0x58c` on both sides |
@@ -169,16 +169,21 @@ position at `+0x0C`, colour at `+0x24`, and the two floats at `+0x30`/`+0x34`.
    before the x computation and add `pos.y` afterwards; the face field order
    keeps constants first and `u` after the coordinates. The generated stream is
    202/202 instructions with 0 diff and no missing vertex, field or draw call.
-3. **`ProcessMessage` 43.19.** Every statement matches; the row is dominated by
-   stack-slot materialization and branch layout. The reference keeps the base
-   position locals (`px/py/pz`) and a three-float colour local in stack slots
-   (frame `0x28`) and loads them into the state/node, and lays out the type
-   test as `sub ecx,0x0D / dec ecx` with the `0x0E` body as the fall-through;
-   our build folds the constant colour stores into direct state/node stores
-   (smaller frame `0x18`), evaluates the two type comparisons separately and
-   schedules the two node-handle/state blocks slightly differently. All field
-   writes, the two zero-radius checks, the state renderer calls and the node
-   fields are present with the same values.
+3. **`ProcessMessage` 57.72.** Every statement matches. The type dispatch is a
+   `switch (head.type)` so VC6 emits the reference `sub ecx, 0x0D / dec ecx`
+   layout with the `0x0E` body as fall-through; the height payload is written
+   through `float *heightPtr = &m_height` so both radius/height field stores
+   precede their field comparisons, and the local position is a `CVECTOR`
+   copied into `node->pos` before overwriting z with the `+0.7f` offset. The
+   remaining diff is register/frame materialization: the reference keeps the
+   computed x/y in callee-saved `edi`/`ebx` across the renderer calls, spills
+   z to its own slot and has a `0x28` frame with separate position, colour and
+   `MESSAGE_HEAD` slots, while our build uses a `0x1c` frame and reloads x/y/z
+   from stack after the calls; it also schedules the payload cursor as
+   load/store pairs without `/Ow` (the module builds without `/Ow`, because
+   `/Ow` closes `Init` raw 100.00 but lowers this row to 48.32). All field
+   writes, zero checks, renderer calls and node fields are present with the
+   same values.
 4. **`Execute` 97.06.** Declaring `long remainingFrames = m_fadeFrames;` before
    the branch and computing/updating `deltaX` before `deltaZ` restored the
    reference's register roles (ecx = frames, edx = node pointer), stack spill
