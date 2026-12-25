@@ -96,35 +96,6 @@ inline FLAG_DIRECTION FLAG_DirNeg(const FLAG_VEC4 &vec)
     return FLAG_DIRECTION(-vec.x, -vec.y, -vec.z);
 }
 
-#pragma pack(push, 1)
-
-struct FLAG_PACKED_MESSAGE
-{
-    MESSAGE_HEAD head;  // +0x00 .. +0x0F
-    byte command;       // +0x10
-};
-
-struct FLAG_PACKED_WORD
-{
-    MESSAGE_HEAD head;  // +0x00 .. +0x0F
-    byte command;       // +0x10
-    word value;         // +0x11
-};
-
-struct FLAG_PACKED_DWORD
-{
-    MESSAGE_HEAD head;  // +0x00 .. +0x0F
-    byte command;       // +0x10
-
-    union
-    {
-        dword bits;   // +0x11
-        float value;  // +0x11
-    };
-};
-
-#pragma pack(pop)
-
 // Entity fetched by VAPI::v40(unk_20) for the 'Z' message.
 struct FLAG_SHIP
 {

@@ -5,9 +5,9 @@ implemented and matched (`Implemented == function_count`), `datacmp` 1 variable
 / 0 issues, `verexp` empty, all three vtables 100%, Rich **COMPILER-MATCH**
 (7/7 entries identical), and the PE audit is clean in the module range
 (`gap-unexplained: 0`, no strong structure-only start, no code/unclassified
-span). Twenty function rows and all three vtables are exact 100%;
+span). Twenty-one function rows and all three vtables are exact 100%;
 `FLAG::RebuildMesh` is effective at raw 97.30% (scheduling-only residue). The
-three open rows are compiler register / stack-slot / scheduling / source-shape
+two open rows are compiler register / stack-slot / scheduling / source-shape
 residues listed below; every call, branch, field update, handler and mesh
 loop is present in our source and has a counterpart in the reference.
 
@@ -15,10 +15,10 @@ loop is present in our source and has a counterpart in the reference.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **95.25%**, Progress **95.25%**, Implemented **24 / 24** (`function_count` 24) |
-| exact function rows | **20 / 24** at 100.00%: `FLAG_BASE::FLAG_BASE`, `Entity::Realize`, `Entity::Init`, `Entity::ProcessMessage` (both overloads), `Entity::scalar deleting destructor`, `FLAG_BASE::Init`, `FLAG_BASE::SetAllValues`, `FLAG_BASE::SetValue`, `FLAG_BASE::ProcessMessage`, `FLAG_BASE::Realize`, `CreateEntity`, `FLAG::scalar deleting destructor`, `FLAG::Realize`, `FLAG_AddVectors`, `FLAG_VEC4::FLAG_VEC4`, `FLAG_VEC4::operator=`, `FLAG_POINT::FLAG_POINT`, `FLAG_DIRECTION::FLAG_DIRECTION`, `FLAG::UpdateWave` |
-| effective function rows | **21 / 24**: the 20 exact rows plus `FLAG::RebuildMesh` (effective `100.00%*`, raw 97.30 — 4 scheduling-only instructions) |
-| open function rows | `FLAG::Init` 87.55, `FLAG::Render` 43.41, `FLAG::ProcessMessage` 55.12 |
+| `reccmp --nolib` | Accuracy **97.12%**, Progress **97.12%**, Implemented **24 / 24** (`function_count` 24) |
+| exact function rows | **21 / 24** at 100.00%: `FLAG_BASE::FLAG_BASE`, `Entity::Realize`, `Entity::Init`, `Entity::ProcessMessage` (both overloads), `Entity::scalar deleting destructor`, `FLAG_BASE::Init`, `FLAG_BASE::SetAllValues`, `FLAG_BASE::SetValue`, `FLAG_BASE::ProcessMessage`, `FLAG_BASE::Realize`, `CreateEntity`, `FLAG::scalar deleting destructor`, `FLAG::Realize`, `FLAG_AddVectors`, `FLAG_VEC4::FLAG_VEC4`, `FLAG_VEC4::operator=`, `FLAG_POINT::FLAG_POINT`, `FLAG_DIRECTION::FLAG_DIRECTION`, `FLAG::UpdateWave`, `FLAG::ProcessMessage` |
+| effective function rows | **22 / 24**: the 21 exact rows plus `FLAG::RebuildMesh` (effective `100.00%*`, raw 97.30 — 4 scheduling-only instructions) |
+| open function rows | `FLAG::Init` 87.55, `FLAG::Render` 43.41 |
 | `reccmp-datacmp --all --verbose` | **1 variable, 0 issues** (`g_waveBase` at `0x1000b030` = 13.0 MATCH) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **3 tables, 100%** (`FLAG_BASE` `0x1000a0a0`, `Entity` `0x1000a0cc`, `FLAG` `0x1000a0f0`; IDA merged the three adjacent tables into one 31-slot listing) |
@@ -67,7 +67,7 @@ because `build.ps1` links objects in directory order.
 | 0x10003390 | 60 | `FLAG_POINT::FLAG_POINT(x,y,z)` (w=1) | `??0FLAG_POINT@@QAE@NNN@Z` | 100 |
 | 0x100033d0 | 54 | `FLAG_DIRECTION::FLAG_DIRECTION(x,y,z)` (w=0) | `??0FLAG_DIRECTION@@QAE@NNN@Z` | 100 |
 | 0x10003410 | 283 | `FLAG::UpdateWave` (rand target 1..20, 3000 ms sine ramp) | `?UpdateWave@FLAG@@QAEXK@Z` | 100 |
-| 0x10003530 | 383 | `FLAG::ProcessMessage` (type 13, commands K/L/O/Q/Z) | `?ProcessMessage@FLAG@@UAEKPAUMESSAGE@@@Z` | 55.81 |
+| 0x10003530 | 383 | `FLAG::ProcessMessage` (type 13, commands K/L/O/Q/Z) | `?ProcessMessage@FLAG@@UAEKPAUMESSAGE@@@Z` | 100 |
 
 `ref_inventory --check-catalogue`: 24 module bodies, marked 24, no missing
 body; review-only extras are 15 LIBRARY CRT markers used to resolve call
@@ -193,7 +193,7 @@ matching setting.
 
 ## Residues (no missing call, branch, arm or handler)
 
-All four remaining rows are compiler-level differences: the same statements,
+All remaining rows are compiler-level differences: the same statements,
 calls, fields, branches and arithmetic operations are present in both
 bodies, and the instruction counts are close. Where the difference is a
 frame-size/stack-slot or register-role choice it cannot be steered by
@@ -259,26 +259,6 @@ the style guide forbids.
      therefore diff on operand registers and some stack offsets; no
      statement, call or field update is missing (the 38-instruction net
      difference is code-size/frame materialisation).
-4. **`FLAG::ProcessMessage` 55.12** (ours `0x1b0` / 124 instructions
-   against ref `0x17f` / 102). All five commands (Z, K, L, O, Q) are present
-   in the same jump-table order with the same payload offsets and pow/scale
-   arithmetic. Residue:
-   - reference copies the message head to four stack slots and immediately
-     pops the temporary `edi` save before dispatch, and keeps the command
-     byte in a stack temporary; our compiler keeps `edi` saved for the
-     range check and uses a register, so the dispatch/prologue and every
-     case epilogue differ by push/pop edi and 1-2-byte offsets.
-   - `K` uses the typed packed word at +0x11 and loops over faceCount in the
-     same way, but the reference advances a payload pointer (`inc eax`) and
-     reloads it in `L`, which we express with packed-struct field reads;
-     this adds the `mov eax,[ecx+0x11]` vs `mov eax,[eax]` difference.
-   - the Q block is shorter because our compiler shares/relocates the
-     epilogue differently (reference Q returns without `pop edi`, ours emits
-     the full epilogue); Z now matches the `__CIpow`/`fld st(0)` scaling
-     sequence after making the factor a float.
-   Every case, call and field write is present; this is register/spill and
-   source-cursor-shape codegen, not missing logic.
-
 ## Missed-method audit
 
 - `blindspots.py --module FLAG`: 232 reference procedures, 39 annotated at

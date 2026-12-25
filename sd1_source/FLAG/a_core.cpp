@@ -742,11 +742,12 @@ dword FLAG::ProcessMessage(LPBYTE pData)
         return 0;
 
     MESSAGE_HEAD messageHead = ((MESSAGE_CURSOR *)pData)->head;
+    LPBYTE payload = (LPBYTE) & ((MESSAGE_CURSOR *)pData)->payload;
     if (messageHead.type != 13)
         return 0;
 
-    byte command = ((FLAG_PACKED_MESSAGE *)pData)->command;
-    dword result = 0;
+    byte command = *payload++;
+
     switch (command)
     {
         case 'Z':
@@ -759,14 +760,12 @@ dword FLAG::ProcessMessage(LPBYTE pData)
                 m_length = factor * m_length * 0.8f;
                 unk_134 = factor * unk_134 * 0.8f;
             }
-            result = 1;
+            return 1;
         }
-        break;
         case 'K':
         {
-            FLAG_PACKED_WORD *payload = (FLAG_PACKED_WORD *)pData;
             FLAG_MESH *mesh = m_mesh;
-            word colorValue = payload->value;
+            word colorValue = *(word *)payload;
             FLAG_FACE *face = mesh->faces;
             int remainingFaces = mesh->faceCount;
             if (remainingFaces > 0)
@@ -777,33 +776,25 @@ dword FLAG::ProcessMessage(LPBYTE pData)
                     face++;
                 } while (--remainingFaces);
             }
-            result = 1;
+            return 1;
         }
-        break;
         case 'L':
-        {
-            FLAG_PACKED_DWORD *payload = (FLAG_PACKED_DWORD *)pData;
-            m_angleOffset = payload->value;
-            result = 1;
-        }
-        break;
+            m_angleOffset = *(float *)payload;
+            return 1;
         case 'O':
             m_length = 0.1f;
             m_size[0] = 0.1f;
-            m_size[2] = 0.1f;
             m_width = 0.06f;
+            m_size[2] = 0.1f;
             m_size[1] = 0.06f;
             unk_134 = 0.3f;
             m_mode = 1;
-            result = 1;
-            break;
+            return 1;
         case 'Q':
             m_mode = 2;
             RebuildMesh();
-            result = 1;
-            break;
+            return 1;
         default:
-            break;
+            return 0;
     }
-    return result;
 }
