@@ -33,9 +33,7 @@ struct LIGHTNING_VIEW
 // The three floats at +0x0C..+0x17 are left untouched by this module.
 struct LIGHTNING_VERTEX
 {
-    float x;          // +0x00
-    float y;          // +0x04
-    float z;          // +0x08
+    CVECTOR pos;      // +0x00 .. +0x0B
     float pad_0C[3];  // +0x0C .. +0x17
     float u;          // +0x18
     float v;          // +0x1C

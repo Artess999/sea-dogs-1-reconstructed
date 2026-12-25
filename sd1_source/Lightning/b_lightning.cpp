@@ -239,86 +239,69 @@ void LIGHTNING::AddSegment(CVECTOR start, CVECTOR end)
             end.y = 0.05f;
 
         m_vertices[m_vertexCursor].color = 0x00555555;
-        m_vertices[m_vertexCursor].x = start.x;
-        m_vertices[m_vertexCursor].y = start.y;
-        m_vertices[m_vertexCursor].z = start.z - 0.35f;
+        m_vertices[m_vertexCursor].pos = start + CVECTOR(0.0f, 0.0f, -0.35f);
         m_vertices[m_vertexCursor].color2 = 0xFF606060;
         m_vertices[m_vertexCursor].u = 0.0f;
         m_vertices[m_vertexCursor].v = 0.0f;
 
         m_vertices[m_vertexCursor + 1].color = 0x00555555;
-        m_vertices[m_vertexCursor + 1].x = start.x;
-        m_vertices[m_vertexCursor + 1].y = start.y;
-        m_vertices[m_vertexCursor + 1].z = start.z + 0.35f;
+        m_vertices[m_vertexCursor + 1].pos = start + CVECTOR(0.0f, 0.0f, 0.35f);
         m_vertices[m_vertexCursor + 1].color2 = 0xFF606060;
         m_vertices[m_vertexCursor + 1].u = 1.0f;
         m_vertices[m_vertexCursor + 1].v = 0.0f;
 
         m_vertices[m_vertexCursor + 2].color = 0x00555555;
-        m_vertices[m_vertexCursor + 2].x = end.x;
-        m_vertices[m_vertexCursor + 2].y = end.y;
-        m_vertices[m_vertexCursor + 2].z = end.z + 0.35f;
+        m_vertices[m_vertexCursor + 2].pos = end + CVECTOR(0.0f, 0.0f, 0.35f);
         m_vertices[m_vertexCursor + 2].color2 = 0xFF606060;
         m_vertices[m_vertexCursor + 2].u = 1.0f;
         m_vertices[m_vertexCursor + 2].v = 1.0f;
 
         m_vertices[m_vertexCursor + 3].color = 0x00555555;
-        m_vertices[m_vertexCursor + 3].x = end.x;
-        m_vertices[m_vertexCursor + 3].y = end.y;
-        m_vertices[m_vertexCursor + 3].z = end.z - 0.35f;
+        m_vertices[m_vertexCursor + 3].pos = end + CVECTOR(0.0f, 0.0f, -0.35f);
         m_vertices[m_vertexCursor + 3].color2 = 0xFF606060;
         m_vertices[m_vertexCursor + 3].u = 0.0f;
         m_vertices[m_vertexCursor + 3].v = 1.0f;
 
         m_vertices[m_vertexCursor + 4].color = 0x00555555;
-        m_vertices[m_vertexCursor + 4].x = start.x - 0.35f;
-        m_vertices[m_vertexCursor + 4].y = start.y;
-        m_vertices[m_vertexCursor + 4].z = start.z;
+        m_vertices[m_vertexCursor + 4].pos = start + CVECTOR(-0.35f, 0.0f, 0.0f);
         m_vertices[m_vertexCursor + 4].color2 = 0xFF606060;
         m_vertices[m_vertexCursor + 4].u = 0.0f;
         m_vertices[m_vertexCursor + 4].v = 0.0f;
 
         m_vertices[m_vertexCursor + 5].color = 0x00555555;
-        m_vertices[m_vertexCursor + 5].x = start.x + 0.35f;
-        m_vertices[m_vertexCursor + 5].y = start.y;
-        m_vertices[m_vertexCursor + 5].z = start.z;
+        m_vertices[m_vertexCursor + 5].pos = start + CVECTOR(0.35f, 0.0f, 0.0f);
         m_vertices[m_vertexCursor + 5].color2 = 0xFF606060;
         m_vertices[m_vertexCursor + 5].u = 1.0f;
         m_vertices[m_vertexCursor + 5].v = 0.0f;
 
         m_vertices[m_vertexCursor + 6].color = 0x00555555;
-        m_vertices[m_vertexCursor + 6].x = end.x + 0.35f;
-        m_vertices[m_vertexCursor + 6].y = end.y;
-        m_vertices[m_vertexCursor + 6].z = end.z;
+        m_vertices[m_vertexCursor + 6].pos = end + CVECTOR(0.35f, 0.0f, 0.0f);
         m_vertices[m_vertexCursor + 6].color2 = 0xFF606060;
         m_vertices[m_vertexCursor + 6].u = 1.0f;
         m_vertices[m_vertexCursor + 6].v = 1.0f;
 
         m_vertices[m_vertexCursor + 7].color = 0x00555555;
-        m_vertices[m_vertexCursor + 7].x = end.x - 0.35f;
-        m_vertices[m_vertexCursor + 7].y = end.y;
-        m_vertices[m_vertexCursor + 7].z = end.z;
+        m_vertices[m_vertexCursor + 7].pos = end + CVECTOR(-0.35f, 0.0f, 0.0f);
         m_vertices[m_vertexCursor + 7].color2 = 0xFF606060;
         m_vertices[m_vertexCursor + 7].u = 0.0f;
         m_vertices[m_vertexCursor + 7].v = 1.0f;
 
-        int baseVertexIndex = m_vertexCursor;
         m_triangles[m_triangleCursor].texture = m_texture;
-        m_triangles[m_triangleCursor].m_vertex0 = baseVertexIndex;
-        m_triangles[m_triangleCursor].m_vertex1 = baseVertexIndex + 1;
-        m_triangles[m_triangleCursor].m_vertex2 = baseVertexIndex + 2;
+        m_triangles[m_triangleCursor].m_vertex0 = m_vertexCursor;
+        m_triangles[m_triangleCursor].m_vertex1 = m_vertexCursor + 1;
+        m_triangles[m_triangleCursor].m_vertex2 = m_vertexCursor + 2;
         m_triangles[m_triangleCursor + 1].texture = m_texture;
-        m_triangles[m_triangleCursor + 1].m_vertex0 = baseVertexIndex;
-        m_triangles[m_triangleCursor + 1].m_vertex1 = baseVertexIndex + 2;
-        m_triangles[m_triangleCursor + 1].m_vertex2 = baseVertexIndex + 3;
+        m_triangles[m_triangleCursor + 1].m_vertex0 = m_vertexCursor;
+        m_triangles[m_triangleCursor + 1].m_vertex1 = m_vertexCursor + 2;
+        m_triangles[m_triangleCursor + 1].m_vertex2 = m_vertexCursor + 3;
         m_triangles[m_triangleCursor + 2].texture = m_texture;
-        m_triangles[m_triangleCursor + 2].m_vertex0 = baseVertexIndex + 4;
-        m_triangles[m_triangleCursor + 2].m_vertex1 = baseVertexIndex + 5;
-        m_triangles[m_triangleCursor + 2].m_vertex2 = baseVertexIndex + 6;
+        m_triangles[m_triangleCursor + 2].m_vertex0 = m_vertexCursor + 4;
+        m_triangles[m_triangleCursor + 2].m_vertex1 = m_vertexCursor + 5;
+        m_triangles[m_triangleCursor + 2].m_vertex2 = m_vertexCursor + 6;
         m_triangles[m_triangleCursor + 3].texture = m_texture;
-        m_triangles[m_triangleCursor + 3].m_vertex0 = baseVertexIndex + 4;
-        m_triangles[m_triangleCursor + 3].m_vertex1 = baseVertexIndex + 6;
-        m_triangles[m_triangleCursor + 3].m_vertex2 = baseVertexIndex + 7;
+        m_triangles[m_triangleCursor + 3].m_vertex0 = m_vertexCursor + 4;
+        m_triangles[m_triangleCursor + 3].m_vertex1 = m_vertexCursor + 6;
+        m_triangles[m_triangleCursor + 3].m_vertex2 = m_vertexCursor + 7;
 
         m_vertexCursor += 8;
         m_triangleCursor += 4;
