@@ -5,99 +5,117 @@
 #include <math.h>
 #include "Boarding.h"
 
-void CBOARDING_ACTOR::LoadActionFile(const char *name)
+byte CBOARDING_ACTOR::LoadActionFile(const char *name)
 {
     char filename[MAX_PATH];
+    int cap = 0;
     strcpy(filename, "resource\\worlds\\characters\\");
     strcat(filename, name);
     strcat(filename, "_b.idf");
 
     CBOARDING_IDF idf;
     FILE *log = 0;
-    if (idf.Open(filename) || idf.Open(g_strResourceWorldsCharactersBrdAnimIdf))
+    BOOL opened = idf.Open(filename);
+    if (!opened)
+        opened = idf.Open(g_strResourceWorldsCharactersBrdAnimIdf);
+    if (!opened)
+        return 0;
+
+    if (g_actionDefs[0].name)
     {
-        if (g_actionDefs[0].name)
+        int bytes = 0;
+        for (int i = 0; g_actionDefs[i].name; ++i)
         {
-            int cap = 0;
-            int bytes = 0;
-            for (int i = 0; g_actionDefs[i].name; ++i)
+            int rec = idf.FindName(g_actionDefs[i].name);
+            if (rec == -1)
             {
-                BRD_ACTION_DEF *def = &g_actionDefs[i];
-                int rec = idf.FindName(def->name);
-                if (rec == -1)
-                {
-                    if (!log)
-                        log = fopen(g_strBoardLog, g_strAt);
-                    if (log)
-                        fprintf(log, g_strNotFoundActionFormat, def->name, filename);
-                }
+                if (!log)
+                    log = fopen(g_strBoardLog, g_strAt);
+                if (log)
+                    fprintf(log, g_strNotFoundActionFormat, g_actionDefs[i].name, filename);
+            }
 
-                const char *start = idf.FindField(rec, g_strStartAction);
-                const char *end = idf.FindField(rec, g_strEndAction);
-                const char *speed = idf.FindField(rec, g_strSpeed);
-                const char *power = idf.FindField(rec, g_strPower);
-                if (start && end)
+            const char *start = idf.FindField(rec, g_strStartAction);
+            const char *end = idf.FindField(rec, g_strEndAction);
+            const char *speed = idf.FindField(rec, g_strSpeed);
+            const char *power = idf.FindField(rec, g_strPower);
+            if (start && end)
+            {
+                if (m_actionCount >= cap)
                 {
-                    if (m_actionCount >= cap)
-                    {
-                        cap += 16;
-                        bytes += 320;
-                        m_actions = (BRD_ACTION_ENTRY *)realloc(m_actions, bytes);
-                    }
-                    BRD_ACTION_ENTRY *entry = &m_actions[m_actionCount];
-                    entry->id = def->id;
-                    entry->start = (float)atol(start);
-                    entry->end = (float)atol(end);
-                    if (entry->end != entry->start)
-                    {
-                        entry->speed = 0.0f;
-                        entry->power = 0.0f;
-                        if (speed)
-                            entry->speed = (float)atol(speed);
-                        if (power)
-                            entry->power = def->power * 0.0130000003f;
-                        if (entry->speed == 0.0f)
-                            entry->speed = 16.0f;
-
-                        if (entry->id >= BRD_ACTION_HIT_2 && entry->id <= BRD_ACTION_TURN_RIGHT_ATTACK_4)
-                        {
-                            if (m_minAttackPower <= 0.0f)
-                                m_minAttackPower = entry->power;
-                            else if (m_minAttackPower > entry->power)
-                                m_minAttackPower = entry->power;
-                            if (m_maxAttackPower <= 0.0f)
-                                m_maxAttackPower = entry->power;
-                            else if (m_maxAttackPower < entry->power)
-                                m_maxAttackPower = entry->power;
-                        }
-                        if (entry->id >= BRD_ACTION_BLOCK_2 && entry->id <= BRD_ACTION_BLOCK_4)
-                        {
-                            if (m_minBlockPower <= 0.0f)
-                                m_minBlockPower = entry->power;
-                            else if (m_minBlockPower > entry->power)
-                                m_minBlockPower = entry->power;
-                            if (m_maxBlockPower <= 0.0f)
-                                m_maxBlockPower = entry->power;
-                            else if (m_maxBlockPower < entry->power)
-                                m_maxBlockPower = entry->power;
-                        }
-                        entry->power = entry->power / (float)fabs(entry->start - entry->end);
-                        ++m_actionCount;
-                    }
+                    cap += 16;
+                    bytes += 320;
+                    m_actions = (BRD_ACTION_ENTRY *)realloc(m_actions, bytes);
                 }
-                else
+                m_actions[m_actionCount].id = g_actionDefs[i].id;
+                m_actions[m_actionCount].start = (float)atol(start);
+                m_actions[m_actionCount].end = (float)atol(end);
+                if (m_actions[m_actionCount].end != m_actions[m_actionCount].start)
                 {
-                    if (!log)
-                        log = fopen(g_strBoardLog_2, g_strAt_2);
-                    if (log)
-                        fprintf(log, g_strErrorActionFormat, def->name, filename);
+                    m_actions[m_actionCount].speed = 0.0f;
+                    m_actions[m_actionCount].power = 0.0f;
+                    if (speed)
+                        m_actions[m_actionCount].speed = (float)atol(speed);
+                    if (power)
+                        m_actions[m_actionCount].power = g_actionDefs[i].power * 0.0130000003f;
+                    if (m_actions[m_actionCount].speed == 0.0f)
+                        m_actions[m_actionCount].speed = 16.0f;
+
+                    if (m_actions[m_actionCount].id >= BRD_ACTION_HIT_2
+                        && m_actions[m_actionCount].id <= BRD_ACTION_TURN_RIGHT_ATTACK_4)
+                    {
+                        if (m_minAttackPower > 0.0f)
+                        {
+                            if (m_minAttackPower > m_actions[m_actionCount].power)
+                                m_minAttackPower = m_actions[m_actionCount].power;
+                        }
+                        else
+                            m_minAttackPower = m_actions[m_actionCount].power;
+                        if (m_maxAttackPower > 0.0f)
+                        {
+                            if (m_maxAttackPower < m_actions[m_actionCount].power)
+                                m_maxAttackPower = m_actions[m_actionCount].power;
+                        }
+                        else
+                            m_maxAttackPower = m_actions[m_actionCount].power;
+                    }
+                    if (m_actions[m_actionCount].id >= BRD_ACTION_BLOCK_2
+                        && m_actions[m_actionCount].id <= BRD_ACTION_BLOCK_4)
+                    {
+                        if (m_minBlockPower > 0.0f)
+                        {
+                            if (m_minBlockPower > m_actions[m_actionCount].power)
+                                m_minBlockPower = m_actions[m_actionCount].power;
+                        }
+                        else
+                            m_minBlockPower = m_actions[m_actionCount].power;
+                        if (m_maxBlockPower > 0.0f)
+                        {
+                            if (m_maxBlockPower < m_actions[m_actionCount].power)
+                                m_maxBlockPower = m_actions[m_actionCount].power;
+                        }
+                        else
+                            m_maxBlockPower = m_actions[m_actionCount].power;
+                    }
+                    m_actions[m_actionCount].power =
+                        m_actions[m_actionCount].power
+                        / (float)fabs(m_actions[m_actionCount].start - m_actions[m_actionCount].end);
+                    ++m_actionCount;
                 }
             }
+            else
+            {
+                if (!log)
+                    log = fopen(g_strBoardLog_2, g_strAt_2);
+                if (log)
+                    fprintf(log, g_strErrorActionFormat, g_actionDefs[i].name, filename);
+            }
         }
-        m_actions = (BRD_ACTION_ENTRY *)realloc(m_actions, 20 * m_actionCount);
-        if (log)
-            fclose(log);
     }
+    m_actions = (BRD_ACTION_ENTRY *)realloc(m_actions, 20 * m_actionCount);
+    if (log)
+        fclose(log);
+    return 0;
 }
 
 void CBoarding::LoadActions(char *name, CBOARDING_ACTOR *ac)

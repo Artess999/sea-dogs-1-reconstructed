@@ -88,7 +88,7 @@ struct BRD_LIGHT
 // ---------------------------------------------------------------------------
 struct BRD_ACTION_ENTRY
 {
-    dword id;     // +0x00
+    int id;       // +0x00
     float start;  // +0x04
     float end;    // +0x08
     float speed;  // +0x0C
@@ -313,7 +313,7 @@ public:
     void Advance(float delta);
     void UpdateHud();
     void PlayHook();
-    void LoadActionFile(const char *name);
+    byte LoadActionFile(const char *name);
     void AdjustWeights(float *weights, int index, float factor);
     void ClampWeights(float *weights, float upper, float lower);
     float CalcDamage();
@@ -594,8 +594,6 @@ extern char g_strBlock[];
 extern char g_strFinch[];
 extern char g_strBfall[];
 extern char g_strDeath[];
-extern char g_strResourceWorldsCharactersDir[];
-extern char g_strBIdfSuffix[];
 extern char g_strResourceWorldsCharactersBrdAnimIdf[];
 extern char g_strAt[];
 extern char g_strBoardLog[];

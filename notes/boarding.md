@@ -8,9 +8,9 @@
 | toolchain | VS6 SP3 (`C2` 12.00.8447, module objects `0x0b/8447`; 10 module TUs) + RTM `VC98\LIB` (`0x0a/8168`); `/ML`, `/GX-` |
 | target flags | `libs: ["winmm.lib"]`, `cflags: ["/Od", "/Og", "/Oi", "/Ot", "/Oy", "/Ob1", "/Gs", "/Gy", "/Ow"]` |
 | fingerprint | `LIB-DIFF`: module objects match `0x000b20ff x11`; reference-only `0x000c1c7b x1` (product 12 build 7291); CRT count diffs `0x10000 55/53`, `0xa1fe8 82/74`. No compiler mismatch. |
-| reccmp (`--nolib`) | **98.13% Accuracy / 98.13% Progress**, **115 / 115 Implemented** (100.00%); 6 rows aligned |
+| reccmp (`--nolib`) | **98.53% Accuracy / 98.53% Progress**, **115 / 115 Implemented** (100.00%); 6 rows aligned |
 | `.text` | `0xdafa` accepted/analysis on both sides; reference `.text` `0xdbfa` |
-| datacmp | **125 variables, 0 issues** (all `MATCH`) |
+| datacmp | **123 variables, 0 issues** (all `MATCH`) |
 | vtables | **12 found, 100% match** |
 | verexp | **empty (0 differences)** |
 | inventory | 114 module bodies + 1 compiler-generated camera scalar deleting destructor (`0x100051c0`, inventory `unknown`); `--check-catalogue` reports no missing module body |
@@ -107,9 +107,15 @@ body). The target remains IN PROGRESS in `plan.md`.
   the leaf epilogues), block-scope `PLAYER *`/`char *` locals for the
   reference stack slots, literal `"_"` arguments for the inline `strcat`
   shape, and `STRING` catalogue markers for the two underscore literals.
-- `CBOARDING_ACTOR::LoadActionFile` builds the filename from the reference
-  string literals (`"resource\\worlds\\characters\\"`, `"_b.idf"`), raising it
-  from 52.20% to 54.38%.
+- `CBOARDING_ACTOR::LoadActionFile` (`0x10001e60`) is now 100%: it returns
+  `byte` with `return 0;`, iterates `g_actionDefs[i]` directly (strength-reduced
+  to the reference pointer slot), indexes `m_actions[m_actionCount]` per access
+  instead of caching an entry pointer, initializes `cap` at function scope,
+  tests the four power bounds in the reference positive (`> 0.0f`) form, and
+  splits the two `Open` checks through a `BOOL opened` local so VC6 emits
+  `cmp eax, ebp` at both calls. The filename strings are reference string
+  literals (`"resource\\worlds\\characters\\"`, `"_b.idf"`) with `STRING`
+  markers; their obsolete global arrays were removed from `0_data.cpp`.
 - `CBoarding::LoadActions` now returns explicitly at the end of its try block;
   VC6 suppresses the full EH state reset (`mov [ebp-4], -1`) on that return
   path, matching the reference epilogue and raising the row from 94.02% to
@@ -244,9 +250,11 @@ All 114 reference module bodies plus the camera scalar deleting destructor
   `g_blockKey` `0x100122dc`, `g_attackKey` `0x100122dd`.
 - Module strings are marked as named `GLOBAL` character arrays at their
   reference addresses, except the underscore literals `0x10011558` and
-  `0x10011574` and the `LoadMan` format/extension literals `0x10011528` (`%i`)
-  and `0x1001152c` (`.cff`), which use `STRING` markers (125 variables compared,
-  0 issues); the catalogue uses
+  `0x10011574`, the `LoadMan` format/extension literals `0x10011528` (`%i`)
+  and `0x1001152c` (`.cff`), and the `LoadActionFile` filename literals
+  `0x10011218` (`"resource\\worlds\\characters\\"`) and `0x10011234`
+  (`"_b.idf"`), which use `STRING` markers (123 variables compared, 0 issues);
+  the catalogue uses
   the wrong-free PDB symbol names for vtables and references, including MI
   `{for CBOARDING_IFACE}` and `{for CBOARDING_BASE}`.
 - `0x100051c0` is the compiler-generated scalar deleting destructor for
@@ -298,9 +306,6 @@ Current lowest rows after the second pass:
 - `CBOARDING_HUD::SetPosition` 52.46%: all 16 field writes match the reference
   pseudocode, but VC6 schedules/saves the `x+64` and `y+50` FP temporaries
   differently around the `facesE` stores.
-- `CBOARDING_ACTOR::LoadActionFile` 54.38%: filename literals now inline like
-  the reference; the remaining gap is the 8-byte larger stack frame and
-  load-order/register allocation around the action table loop.
 - `CBoarding::Execute` 73.97%: functional identity now matches the reference
   (`0x10002a40`, `?Execute@CBoarding@@UAEKK@Z`; the earlier note calling this
   row `Realize` was a naming mix-up — `Realize` is `0x10002970` at 100%).
@@ -429,11 +434,10 @@ a dword flags argument (symbol `?StartAction@...QAEEHMMK@Z` is annotated).
    arrays for every reference string (needed for the PDB/data markers); some
    reference functions used literal folding (`strcat(..., "_")`,
    `strcat(..., ".cff")`, `sprintf(..., "%i", ...)`, filename construction in
-   `LoadActionFile`). `0_data.cpp` arrays remain so the data catalogue and
-   datacmp stay address/content matched; `EndBoarding` uses literal `"_"`
-   arguments with `STRING` catalogue markers, while `LoadMan` and
-   `LoadActionFile` use literals where that improved the reference code shape
-   and keep minor DATA-vs-STRING label differences as residue.
+   `LoadActionFile`). `EndBoarding`, `LoadMan` and `LoadActionFile` use literal
+   arguments with `STRING` catalogue markers; the obsolete filename globals
+   `g_strResourceWorldsCharactersDir`/`g_strBIdfSuffix` were removed from
+   `0_data.cpp`, keeping datacmp at 123 variables / 0 issues.
 5. **Unknown camera scalar dtor**: `0x100051c0` is marked as `FUNCTION`
    despite inventory class `unknown`; it is the compiler-generated scalar
    deleting destructor for `CBOARDING_CAMERA` and matches our PDB

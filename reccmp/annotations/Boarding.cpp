@@ -62,7 +62,7 @@
 // FUNCTION: Boarding 0x10001dc0 SYMBOL
 // ?UpdateHud@CBOARDING_ACTOR@@QAEXXZ
 // FUNCTION: Boarding 0x10001e60 SYMBOL
-// ?LoadActionFile@CBOARDING_ACTOR@@QAEXPBD@Z
+// ?LoadActionFile@CBOARDING_ACTOR@@QAEEPBD@Z
 // FUNCTION: Boarding 0x10002290 SYMBOL
 // ?SetOpponent@CBOARDING_ACTOR@@UAEXPAV1@@Z
 // FUNCTION: Boarding 0x100022e0 SYMBOL
@@ -715,10 +715,10 @@ char g_strFinch[6];
 char g_strBfall[6];
 // GLOBAL: Boarding 0x10011210
 char g_strDeath[6];
-// GLOBAL: Boarding 0x10011218
-char g_strResourceWorldsCharactersDir[28];
-// GLOBAL: Boarding 0x10011234
-char g_strBIdfSuffix[7];
+// STRING: Boarding 0x10011218
+// "resource\\worlds\\characters\\"
+// STRING: Boarding 0x10011234
+// "_b.idf"
 // GLOBAL: Boarding 0x1001123c
 char g_strResourceWorldsCharactersBrdAnimIdf[40];
 // GLOBAL: Boarding 0x10011264
