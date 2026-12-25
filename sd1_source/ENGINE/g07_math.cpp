@@ -48,17 +48,12 @@ float *__fastcall GeometryNegateVector(float *out, const float *in)
 // 0x4065b0
 float *__fastcall GeometrySubtractVector(float *out, const float *left, const float *right)
 {
-    double diffZDouble;
-    float diffX;
-    float diffY;
-    float diffZ;
-    diffX = left[0] - right[0];
-    diffY = left[1] - right[1];
-    diffZDouble = left[2] - right[2];
-    out[0] = diffX;
-    diffZ = (float)diffZDouble;
-    out[1] = diffY;
-    out[2] = diffZ;
+    GeometryVec3 result;
+    result.m_x = left[0] - right[0];
+    result.m_y = left[1] - right[1];
+    result.m_z = left[2] - right[2];
+    GeometryVec3 *outVector = reinterpret_cast<GeometryVec3 *>(out);
+    *outVector = result;
     return out;
 }
 
