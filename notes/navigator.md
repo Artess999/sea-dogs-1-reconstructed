@@ -3,10 +3,52 @@
 Status: **IN PROGRESS** (target closure still open). Current RTM measurement:
 
 - `Implemented: 100.00% (97/97)`
-- `Accuracy: 86.02%`, `Progress: 86.02%`
-- `.text` accepted/analysis parity: `0x125e0` bytes on both sides
+- `Accuracy: 86.29%`, `Progress: 86.29%`
+- `.text` accepted/analysis parity: `0x12540` bytes on both sides
 - `datacmp` 363 variables / 0 issues, `verexp` empty, 6/6 vtables 100%
 - C4715 is expected for `SendTargetEvent` (reference leaves EAX unchanged on non-return paths); existing `h_mapui.cpp` C4244 warnings remain
+
+## `NAVIGATOR::ProcessMessage(unsigned char *)` 48.91% -> 74.48% (functional identity pass, 2026-12-25)
+
+Checked `0x100037E0` against `ref/rea/ida/NAVIGATOR/asm/100037E0.asm`
+and the IDA pseudocode. Restored the reference source shapes recovered
+from the binary:
+
+1. The whole dispatch is one `switch (type)` (case order matched to the
+   reference layout: 19, 14, 23, 21, 514, 2009, 2004, 516, 2020, 2034,
+   2031, 2032, 2026, 2027, 2028, 3019, 3020), with one shared destructor
+   and `return 0` tail; only the null/2020-overflow/2031-camera/3019
+   paths return early. Restored the missing `m_map.m_combatStarted`
+   early branch in case 2004.
+2. Restored `MESSAGE_HEAD head = message->head;` and `pData += sizeof(MESSAGE_HEAD);`
+   so payload accesses use the reference shifted base; converted the
+   `NAV_MSG_*` views to payload-relative structs.
+3. Rebuilt the data layouts used here: `NAV_SCREEN_RECT view` with
+   `m_viewBase`/`m_view` aliases; `NAV_WAYPOINT` uses POD `NAV_VECTOR3`
+   `m_from`/`m_to`; `NAV_SKY_EVENT::m_nations[2]` alias; `m_waypointTarget`
+   copies field-wise to keep the POD ABI.
+4. Fixed reconstructed functional mismatches: the second coordinator
+   threshold tests `GetFloat(7)` (not `GetFloat(3)`), the island town
+   `%d` format uses `g_formatIslandInfoInt`, case 2020 writes the
+   waypoint via `CVECTOR`-style groups, target search uses the reference
+   loop/pointer shape, `case 21` dispatches via `switch (command)`,
+   and `FindNearbyPoint`'s returned pointer is copied back into `locate`.
+5. Expression/codegen fixes from probes: removed the explicit `(double)`
+   casts in the screen-fit math so VC6 emits `fisub`, used `256.0f` and
+   `m_map.m_worldToMapScale = scale` so the multiply/divide uses `fmul`
+   with the float constant and `fst`, and matched the `sqrt` shape used
+   in case 2034.
+
+Residue: our local frame is `0x445c0` vs reference `0x445bc`; stack-slot
+coloring places the two `NAVIGATOR_IDF` objects in the opposite order,
+`nationSlot`/`j`/`k` spill where the reference keeps them in registers,
+the `UpdateGame` call uses pushes rather than a 12-byte by-value copy,
+and split global definitions prevent the reference's fixed-size
+`g_suffixTf` strcat copy. Remaining differences are compiler
+scheduling/stack-coloring/register-allocation ties; no missing message
+case or call remains. Module measured **86.29% / 86.29%**, Implemented
+100.00% (97/97), `.text` parity `0x12540`, `datacmp` 363/0, 6/6 vtables
+100%.
 
 ## `NAVIGATOR::DrawMap` 51.02% -> 70.58% (functional identity pass, 2026-12-25)
 

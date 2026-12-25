@@ -896,10 +896,10 @@ dword NAVIGATOR::Execute(dword delta)
             NAV_POINT waypointEnd;
             NAV_POINT waypointStart;
             NAV_POINT out;
-            waypointStart.x = (int)(m_map.m_waypoints[0].x1 / m_map.m_worldToMapScale);
-            waypointStart.y = (int)(m_map.m_waypoints[0].z1 / m_map.m_worldToMapScale);
-            waypointEnd.x = (int)(m_map.m_waypoints[0].x2 / m_map.m_worldToMapScale);
-            waypointEnd.y = (int)(m_map.m_waypoints[0].z2 / m_map.m_worldToMapScale);
+            waypointStart.x = (int)(m_map.m_waypoints[0].m_from.x / m_map.m_worldToMapScale);
+            waypointStart.y = (int)(m_map.m_waypoints[0].m_from.z / m_map.m_worldToMapScale);
+            waypointEnd.x = (int)(m_map.m_waypoints[0].m_to.x / m_map.m_worldToMapScale);
+            waypointEnd.y = (int)(m_map.m_waypoints[0].m_to.z / m_map.m_worldToMapScale);
             int clear = m_map.FindPath2(waypointStart.x, waypointStart.y, waypointEnd.x, waypointEnd.y);
             if (!clear)
             {

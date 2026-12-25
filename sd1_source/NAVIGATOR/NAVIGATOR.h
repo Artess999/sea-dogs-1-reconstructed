@@ -42,6 +42,13 @@ struct NAV_ROUTE_POINT
     float y;       // +0x08
 };
 
+struct NAV_VECTOR3
+{
+    float x;  // +0x00
+    float y;  // +0x04
+    float z;  // +0x08
+};
+
 // One IDF field record (0x84 bytes).
 
 // Record layouts shared by NAVIGATOR_WORLD.
@@ -220,13 +227,9 @@ struct NAV_ENTITY_DESC
 
 struct NAV_WAYPOINT
 {
-    int id;    // +0x00
-    float x1;  // +0x04
-    float y1;  // +0x08
-    float z1;  // +0x0C
-    float x2;  // +0x10
-    float y2;  // +0x14
-    float z2;  // +0x18
+    int id;              // +0x00
+    NAV_VECTOR3 m_from;  // +0x04
+    NAV_VECTOR3 m_to;    // +0x10
 };
 
 struct NAV_TARGET_RECORD
@@ -368,9 +371,18 @@ struct NAV_MAP_DESCRIPTOR
 
 struct NAV_SKY_EVENT
 {
-    int m_state;             // +0x00
-    int m_nationA;           // +0x04
-    int m_nationB;           // +0x08
+    int m_state;  // +0x00
+
+    union
+    {
+        struct
+        {
+            int m_nationA;  // +0x04
+            int m_nationB;  // +0x08
+        };
+
+        int m_nations[2];  // +0x04 .. +0x0B
+    };
     int m_shipSlots[2][24];  // +0x0C .. +0xCB
     char m_name[20];         // +0xCC .. +0xDF
     int m_flags;             // +0xE0
@@ -401,78 +413,68 @@ struct NAV_DAMAGE_LAYOUT
 
 struct NAV_MSG_WAYPOINT
 {
-    MESSAGE_HEAD head;  // +0x00
-    int m_id;           // +0x10
-    int m_reserved;     // +0x14
-    CVECTOR m_to;       // +0x18
-    int unk_24;         // +0x24
-    CVECTOR m_from;     // +0x28
+    int m_id;            // +0x00 (message +0x10)
+    int m_reserved;      // +0x04 (message +0x14)
+    NAV_VECTOR3 m_to;    // +0x08 (message +0x18)
+    int unk_14;          // +0x14 (message +0x24)
+    NAV_VECTOR3 m_from;  // +0x18 (message +0x28)
 };
 
 struct NAV_MSG_CAMERA
 {
-    MESSAGE_HEAD head;  // +0x00
-    dword m_reserved;   // +0x10
-    float m_x;          // +0x14
-    float m_y;          // +0x18
-    float m_z;          // +0x1C
+    dword m_reserved;  // +0x00 (message +0x10)
+    float m_x;         // +0x04 (message +0x14)
+    float m_y;         // +0x08 (message +0x18)
+    float m_z;         // +0x0C (message +0x1C)
 };
 
 struct NAV_MSG_MAP_DESC
 {
-    MESSAGE_HEAD head;          // +0x00
-    dword m_reserved;           // +0x10
-    NAV_MAP_DESCRIPTOR m_desc;  // +0x14
+    dword m_reserved;           // +0x00 (message +0x10)
+    NAV_MAP_DESCRIPTOR m_desc;  // +0x04 (message +0x14)
 };
 
 struct NAV_MSG_SKY_EVENT
 {
-    MESSAGE_HEAD head;      // +0x00
-    dword m_reserved;       // +0x10
-    NAV_SKY_EVENT m_event;  // +0x14
+    dword m_reserved;       // +0x00 (message +0x10)
+    NAV_SKY_EVENT m_event;  // +0x04 (message +0x14)
 };
 
 struct NAV_MSG_ID
 {
-    MESSAGE_HEAD head;  // +0x00
-    int m_id;           // +0x10
+    int m_id;  // +0x00 (message +0x10)
 };
 
 struct NAV_MSG_COMMAND
 {
-    MESSAGE_HEAD head;  // +0x00
-    dword m_reserved;   // +0x10
-    int m_id;           // +0x14
+    dword m_reserved;  // +0x00 (message +0x10)
+    int m_id;          // +0x04 (message +0x14)
 };
 
 struct NAV_MSG_AMMO
 {
-    MESSAGE_HEAD head;  // +0x00
-    dword m_reserved;   // +0x10
-    char m_name[1];     // +0x14
+    dword m_reserved;  // +0x00 (message +0x10)
+    char m_name[1];    // +0x04 (message +0x14)
 };
 
 struct NAV_MSG_TARGET_POS
 {
-    MESSAGE_HEAD head;  // +0x00
-    int m_id;           // +0x10
-    dword m_reserved;   // +0x14
-    CVECTOR m_pos;      // +0x18
+    int m_id;          // +0x00 (message +0x10)
+    dword m_reserved;  // +0x04 (message +0x14)
+    CVECTOR m_pos;     // +0x08 (message +0x18)
 };
 
 struct NAV_MSG_FLOAT
 {
-    MESSAGE_HEAD head;  // +0x00
-    float m_value;      // +0x10
+    float m_value;  // +0x00 (message +0x10)
 };
 
 struct NAV_MSG_COMBAT
 {
-    MESSAGE_HEAD head;  // +0x00
-    dword m_reserved;   // +0x10
-    float m_angle;      // +0x14
-    int m_combatArg0;   // +0x18
-    int m_combatArg1;   // +0x1C
+    dword m_reserved;  // +0x00 (message +0x10)
+    float m_angle;     // +0x04 (message +0x14)
+    int m_combatArg0;  // +0x08 (message +0x18)
+    int m_combatArg1;  // +0x0C (message +0x1C)
 };
 
 struct NAV_SCREEN_COORD
@@ -538,14 +540,32 @@ public:
     int m_mapActive;                   // outer 0x072F4C rel +0x0C844
     int m_fortEventState;              // outer 0x072F50 rel +0x0C848
     int m_fortEventTimer;              // outer 0x072F54 rel +0x0C84C
-    float m_viewBaseX0;                // outer 0x072F58 rel +0x0C850
-    float m_viewBaseX1;                // outer 0x072F5C rel +0x0C854
-    float m_viewBaseY0;                // outer 0x072F60 rel +0x0C858
-    float m_viewBaseY1;                // outer 0x072F64 rel +0x0C85C
-    float m_viewX0;                    // outer 0x072F68 rel +0x0C860
-    float m_viewX1;                    // outer 0x072F6C rel +0x0C864
-    float m_viewY0;                    // outer 0x072F70 rel +0x0C868
-    float m_viewY1;                    // outer 0x072F74 rel +0x0C86C
+
+    union
+    {
+        struct
+        {
+            float m_viewBaseX0;  // outer 0x072F58 rel +0x0C850
+            float m_viewBaseX1;  // outer 0x072F5C rel +0x0C854
+            float m_viewBaseY0;  // outer 0x072F60 rel +0x0C858
+            float m_viewBaseY1;  // outer 0x072F64 rel +0x0C85C
+        };
+
+        NAV_SCREEN_RECT m_viewBase;
+    };
+
+    union
+    {
+        struct
+        {
+            float m_viewX0;  // outer 0x072F68 rel +0x0C860
+            float m_viewX1;  // outer 0x072F6C rel +0x0C864
+            float m_viewY0;  // outer 0x072F70 rel +0x0C868
+            float m_viewY1;  // outer 0x072F74 rel +0x0C86C
+        };
+
+        NAV_SCREEN_RECT m_view;
+    };
     float m_viewVelX;                  // outer 0x072F78 rel +0x0C870
     float m_viewVelY;                  // outer 0x072F7C rel +0x0C874
     float m_viewVelZ;                  // outer 0x072F80 rel +0x0C878
