@@ -14,8 +14,8 @@ LCORE::LCORE()
     m_selectedPlayer = -1;
     m_state = -1;
     m_dialogWindow = -1;
-    memset(&g_coreTable, 0, 0x1FF0);
     m_playerCount = 0;
+    memset(&g_coreTable, 0, 0x1FF0);
     m_players = 0;
     unk_2E8 = 0;
     m_interfaceData = 0;

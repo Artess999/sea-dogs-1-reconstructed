@@ -463,6 +463,9 @@
       ],
       "a_action.cpp": [
         "/Ow"
+      ],
+      "f_lcore.cpp": [
+        "/Ow"
       ]
     },
     "ldflags": []

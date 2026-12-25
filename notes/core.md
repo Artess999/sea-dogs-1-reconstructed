@@ -25,8 +25,8 @@
   `annotations_lint.py --strict` exits 0.
 - Final reccmp (`--nolib`):
   - **Implemented 100.00% (114 / 114)**
-  - **Accuracy 94.92% / Progress 94.92%**
-  - **87 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
+  - **Accuracy 95.47% / Progress 95.47%**
+  - **89 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
 - `build_debug_vc6.py --target CORE`: `.text 0x150da` bytes on both sides.
 - `reccmp-datacmp --target CORE --all --verbose`: **461 variables MATCH,
   0 issues**.  `reccmp-verexp`: empty.  `reccmp-vtable`: **7 vtables,
@@ -167,7 +167,11 @@
   marker uses `?Realize@Entity@@UAEJKJ@Z`, the ICF survivor our PDB has for
   that address.
 
-- `sd1_source/CORE/f_lcore.cpp` - `LCORE::LoadCharacterFiles` strips the
+- `sd1_source/CORE/f_lcore.cpp` - `LCORE::LCORE` initializes
+  `m_playerCount = 0` before the `g_coreTable` `memset`; with `/Ow` on the TU
+  the compiler moves that store after the `rep stosd` and promotes the shared
+  zero constant to `ebx`, matching the reference exactly (100.00%;
+  `0x10003cd0`). `LCORE::LoadCharacterFiles` strips the
   four-character `.mtx` extension when copying `findData.cFileName` into
   `m_profile.name` (`name[len - 5] = 0`, matching the reference
   `mov byte ptr [eax+ecx-0x275], 0`). Keeping `.mtx` broke new-game action
@@ -226,10 +230,9 @@ or handlers.
 | 0x10004d40 | `LCORE::ProcessMessage` | 32.40 | Flat switch matches all reference cases (including 2010); frame 0x39c vs ref 0x32c; reference array-address guards removed; event-call nesting and switch jump-table layout differ |
 | 0x100083c0 | `LCORE::LoadCharacters` | 36.09 | Reference nesting restored; location match uses `m_location.type` (`+0xEC`), fixing player-character creation in town; repeated continue/skip loop edges and local spill/register roles differ; reference array-address guards removed |
 | 0x1000c210 | `CORE_DecompressFile` | 37.50 | Copy/fill expand to reference rep movsd/stosd forms; local file-size/buffer register roles and frame (0x1c vs 0x18) differ |
-| 0x10003cd0 | `LCORE::LCORE` | 37.68 | Field initialization order matches; VC6 uses eax rather than ebx as the zero register and a different prologue/epilogue |
 | 0x100014a0 | `CORE_ACTION::RunAction` | 63.57 | Functional identity restored: `LogActionMessage` inlines the action-log blocks with `g_actionLog*` globals, `ParseQuotedValue` is inlined with the reference quote scan and 15/16-argument bound, the address-taken shared `amount` scratch restores frame `0x22940`, and the negative `slotIdx` guard is present. Residue is C2 stack-slot pair ordering (`cmd`/`prev` and `typePtr`/`textPtr`), the `rem` computation (`sub`/`dec` vs reference `or`/`sub`/`add`), and register/spill tie-breaks in the switch cases |
 | 0x1000c810 | `LCORE::UpdateLoadingScreen` | 91.35 | Source matches the unpatched compiler output byte-for-byte (frame 0x208, loops, `strcat("seadogs.dat")`, handle check). Remaining residue is three binary patches in the reference image: `0x1000c84b` six NOPs replace `jle 0x1000c90e`, `0x1000c857` `EB 11` replaces `75 11`, and `0x1000c8ed` `EB 2C` replaces `75 2C`. Reccmp treats the skipped dead blocks in the reference as unreachable while our clean conditional branches keep them reachable; clean source cannot emit the patched NOPs/forced jumps |
-| 0x10006960 | `LCORE::LoadCharacterFiles` | 95.22 | Functional identity: loop/cleanup CFG, frame 0x254, local slots and all loader reads match. Residue is C2 register/scheduler tie-breaks: the isPlayer test keeps the player in EAX instead of ECX, the env block reuses one player load instead of reloading for the flags test, and the meta/name blocks use ECX/EDX for the array base instead of EDX/EAX |
+| 0x10006960 | `LCORE::LoadCharacterFiles` | 96.34 | Functional identity: loop/cleanup CFG, frame 0x254, local slots and all loader reads match. Residue is C2 register/scheduler tie-breaks: the isPlayer test keeps the player in EAX instead of ECX, the env block reuses one player load instead of reloading for the flags test, and the meta/name blocks use ECX/EDX for the array base instead of EDX/EAX |
 | 0x1000c000 | `CORE_CompressFile` | 96.48 | RLE loops, frame and registers match; four independent load/push/xor pairs schedule in opposite order (compiler list-scheduler tie) |
 | 0x1000dd70 | `CORE_IDF::GetField` | 55.10 | Loop/name-pointer register roles and stack spill layout differ; logic and field offset verified |
 | 0x10008f00 | `LCORE::AdvanceStoryLine` | 97.39 | `name[260]`, split bounds/`m_isOpen` early-return checks, clamp-before-advance branch layout and try/catch/return shape match; remaining residue is the clamp assignment order (`cur = count - 1; m_currentRecord = cur;` stores `cur` before `m_currentRecord` in our build) and the following `LoadRecord` receiver (`mov ecx, [ebx+esi*4+0x338]` vs reference `mov ecx, edx`), 3 instruction slots net; behavior matches |
@@ -261,7 +264,6 @@ Rows above 70% (e.g. `SetPause` 97.12,
 `CORE_DIALOG::Load` 84.80,
 `LCORE::Init` 95.18,
 `SaveAuto` 98.00,
-`ClearGameData` 93.94,
 `__DllMainCRTStartup@12` 97.26) remain short of
 exact due isolated register/scheduling tie-breaks or the corrected
 event/guard call shape.
