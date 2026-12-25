@@ -439,3 +439,24 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
 - Reconstruction status: preserved as `memset(m_glyphRects,
   sizeof(m_glyphRects), 0);` to keep the reference instruction stream and
   register assignment; the row matches at 100.00%.
+
+### 25. Sprite index `-1` reads before `m_sprites` (`ENGINE`, `0x40c210`, `0x40c260`)
+
+- Source: `sd1_source/ENGINE/g04_render.cpp`, `ENGINE::GetSpriteDC` and
+  `ENGINE::ReleaseSpriteDC`.
+- Both reference bodies validate the index with `cmp eax, -1; jl` followed by
+  `cmp eax, 0x400; jge`, so `index == -1` passes the range check and is used
+  directly in `[ecx + eax*4 + 0x98178]`. With `eax == -1` this reads
+  `0x98174`, the last dword (`m_bpp`) of the final texture entry
+  `m_textures[0x7FF]`, and treats it as an `IDirectDrawSurface4 *`; `GetSpriteDC`
+  then calls its virtual `GetDC` (`vtable + 0x44`) and `ReleaseSpriteDC` calls
+  `ReleaseDC` (`vtable + 0x68`).
+- Effect: `index == -1` is accepted by the guard but accesses the wrong slot
+  instead of `m_renderSurface` or returning failure. If the preceding dword is
+  nonzero, the call dereferences it as a COM surface pointer.
+- Evidence: `ref/rea/ida/ENGINE/asm/40C210.asm` (`0x40c214..0x40c233`) and
+  `40C260.asm` (`0x40c264..0x40c283`), plus the layout in
+  `sd1_source/ENGINE/ENGINE_SERVER_TYPES.h` (`m_textures` ends at `+0x98177`,
+  `m_sprites` starts at `+0x98178`).
+- Reconstruction status: preserved verbatim (no `index >= 0` guard) to match
+  the reference; `ENGINE::GetSpriteDC` matches 100.00%.

@@ -945,14 +945,14 @@ void *ENGINE::GetSpriteDC(int index)
     if (index < -1 || index >= 0x400)
         return 0;
 
-    IDirectDrawSurface4 *surface = 0;
-    if (index >= 0)
-        surface = (IDirectDrawSurface4 *)m_sprites[index];
-    if (surface == 0)
-        surface = m_renderSurface;
-
-    HDC hdc = (HDC)index;
-    surface->GetDC(&hdc);
+    HDC hdc;
+    IDirectDrawSurface4 *surface = (IDirectDrawSurface4 *)m_sprites[index];
+    if (surface != 0)
+    {
+        surface->GetDC(&hdc);
+        return (void *)hdc;
+    }
+    m_renderSurface->GetDC(&hdc);
     return (void *)hdc;
 }
 
