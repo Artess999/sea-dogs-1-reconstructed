@@ -4,10 +4,10 @@ Status: **IN PROGRESS** (2026-12-24). All module bodies are implemented and
 matched (`Implemented == function_count`, **81/81**), module data is annotated
 and `datacmp` reports **226 variables / 0 issues**, `verexp` is empty, all
 **5/5 vtables are 100%**, missed-method audit is clean/documented, and
-`.text` accepted == analysis (`0xc090`). `reccmp --nolib` reports Accuracy
-**95.91%**, Progress **95.91%**; **73 of 81** function rows are
-effective-exact (72 raw 100.00% plus `INTRO_PATH::GetString` at 99.07% raw /
-effective 100%), the remaining 9 raw non-exact rows (8 effective non-exact)
+`.text` accepted == analysis (`0xc070`). `reccmp --nolib` reports Accuracy
+**96.54%**, Progress **96.54%**; **74 of 81** function rows are
+effective-exact (73 raw 100.00% plus `INTRO_PATH::GetString` at 99.07% raw /
+effective 100%), the remaining 8 raw non-exact rows (7 effective non-exact)
 are compiler register/scheduling/FP tie-breaks (no missing statements, handlers
 or bodies).
 
@@ -15,11 +15,11 @@ or bodies).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **95.91%**, Progress **95.91%**, Implemented **81/81** (73 effective-exact function rows + 5/5 vtables 100%) |
+| `reccmp --nolib` | Accuracy **96.54%**, Progress **96.54%**, Implemented **81/81** (74 effective-exact function rows + 5/5 vtables 100%) |
 | `datacmp --all` | 226 variables, 0 issues, all MATCH |
 | `verexp` | empty |
 | `vtable` | **5/5** tables 100%: `INTRODUCTION`, `Entity`, `INTRO_IDF`, `INTRO_ELEMENT`, `INTRO_TEXTBOX` |
-| `.text` | accepted == analysis `0xc090` (`build_debug_vc6.py`; reference `.text` virtual size is `0xbfda`; size is not an acceptance gate) |
+| `.text` | accepted == analysis `0xc070` (`build_debug_vc6.py`; reference `.text` virtual size is `0xbfda`; size is not an acceptance gate) |
 | toolchain | VS6 **SP3** `C2` 12.00.8447 (`0x0b/8447` module objects x14 in ref; our 10 TUs), RTM `VC98\LIB` CRT (`0x0a/8168`); `/ML`, target flags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`; fingerprint **LIB-DIFF** (ref-only product 12 build 7291 x3, ref has 4 more module objects) |
 | audit | `blindspots`: 0 blind, documented-unannotated 2 (`0x10004ba6`, `0x100022fe`), `gap-unexplained` 0 (0 with non-padding bytes), outside-IDA 3 weak / **0 strong**; `structure_audit`: no `code`/`unclassified`/strong span in the module code range `0x10001000..0x100069f3` (only the 3-byte `0x10004b4d` padding span); code/unclassified spans are all in the CRT region `>= 0x10006ca5` |
 
@@ -118,7 +118,15 @@ All 81 module bodies are implemented and matched. The 9 raw non-exact rows
   differ (reference keeps scaleX in an x87 register and spills scaleY; the
   typed RECT source recomputes in a different order). Logic/math matches the
   reference branches.
-- `ClipRects` 48.85% - x87 spill order/register choice.
+- `ClipRects` `0x10006660` is exact (100%): load all four `clipRect` edges,
+  then the dst/src fields, and compute `srcScaleX` between the src right/left
+  loads and the src bottom/top loads with single-precision expressions and no
+  double casts; width/height and the scale denominators use the cached locals
+  (`dstWidth = dstRect->right - dstLeft`, etc.) and no `origDstLeft` variable is
+  needed. The split `src` load order reproduces the reference frame slot order
+  and register allocation. Naming rechecked: no reference string names
+  `ClipRects` or its parameters; `srcRect`/`dstRect`/`clipRect` match the
+  reference argument roles.
 - `ResolveAt` 81.80%, `ResolveIni` 91.76% - the reference `ResolveAt` is a
   `void` member (`?ResolveAt@INTRO_PATH@@QAEXPBDPAD@Z`); its EAX leftover is the
   inlined `strcpy` length and callers ignore it. It resolves against `m_dir`
