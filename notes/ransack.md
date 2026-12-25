@@ -42,12 +42,12 @@ Results:
 
 | Check | Result |
 |---|---|
-| `build_debug_vc6.py` `.text` parity | `0x155fa bytes on both sides` |
-| reccmp Accuracy | **95.77%** |
-| reccmp Progress | **95.77%** |
+| `build_debug_vc6.py` `.text` parity | `0x1551a bytes on both sides` |
+| reccmp Accuracy | **99.71%** |
+| reccmp Progress | **99.71%** |
 | reccmp Implemented | **100.00% (196 / 196)** |
 | `function_count` | 196 (195 FUNCTION markers + automatically paired DLL entry point) |
-| perfect function rows | 170 of 196 |
+| perfect function rows | 187 of 196 |
 | vtables | 10/10, **100% match** (`IDF`, `RansackWindow`, `Entity`, `RansackEntity`, `RansackShipExchange`, `RansackTransfer`, `RansackControl`, `RansackButton`, `RansackTextPanel`, `RansackEditBox`) |
 | datacmp | **711 variables, 0 issues** |
 | verexp | empty (no export mismatches; `nolib ok`, `full ok`) |
@@ -224,104 +224,53 @@ documented as non-bodies below.
 
 All 196 reccmp rows are implemented and paired; `Implemented` is 196/196.
 The remaining Accuracy gap is instruction-level codegen in function bodies.
-170 rows are exact 100.00%; the remaining 26 rows below 100% raw matching are
+187 rows are exact 100.00%; the remaining 9 rows below 100% raw matching are
 listed below (sorted worst first; `RansackEntity::ProcessMessage(unsigned char *)`,
-`RansackParseFormat`, `RansackTransferShopDescNotify`, `RansackPath::GetRectKey`
-and `RANSACK_UI_MANAGER::UiDispatch` are effective 100.00%*).
-No row is missing a body; checked differences are block layout, register
-allocation, stack-frame/temporary layout, local variable/struct-copy shape,
-float/double promotion choices, or symbol naming for shared empty/virtual
-slots. Largest remaining causes:
+`RansackTransferShopDescNotify` and `RANSACK_UI_MANAGER::UiDispatch` are
+effective 100.00%*).
+No row is missing a body; checked differences are register allocation,
+stack-frame/temporary layout, block layout, or instruction scheduling. Remaining
+causes:
 
-- `Ransack2D::ProcessEvent` 31.42%: same event switch and call paths; long
-  dispatch still differs in branch tree layout and register/stack allocation.
-- `RansackFont::BlendSurfaces` 32.13%: reference uses an EBP frame with x87
-  blend temporaries; our compiler emits a frame-pointer-free body and different
-  stack temporaries. Logic verified against reference asm.
-- `RansackTextPanel::Layout` 38.64%: word-wrap scan/line state matches the
-  reference pseudocode; local/stack/register allocation around `line[]` differs.
-- `RansackTransferButtonNotify` 50.65%: callback is `void`; cases 1/2 and the
-  scroll loops use direct `return` epilogues. Button/transfer parameter register
-  roles and the case-7 weight loop remain register/block-layout residues.
-- `RansackClipScreenRects` 44.76% / `RansackClipRects` 49.62%: x87
-  intermediate placement and stack-temporary layout; all four clip branches and
-  float/double ratios are implemented.
-- `RansackDrawTextBlock` 45.59%: text layout loop is present; local/register
-  allocation and string-copy schedule differ.
-- `RansackSwitchScreen` 50.00%: differs by one `xor eax,eax` (`return 0` versus
-  the reference's undefined-EAX fallthrough) and register order for the tail
-  virtual call.
-- `RansackFindToken` 50.00%: goto-free structured rewrite; reference uses
-  stored loop counters/`tokenBase` on a 12-byte frame while our version keeps
-  extra state on a 16-byte frame.
+- `RANSACK_UI_MANAGER::UiDispatch` 73.17% (effective 100.00%*): the loop,
+  override and switch shapes reproduce the reference control flow; the
+  remaining raw diff is only VC6 callee-saved register coloring (index/pointer
+  and `WM_LBUTTONUP` temporary roles; see the section at the end).
+- `RansackPath::ResolveApp` 82.85%: token expansion and recursive app
+  substitution match the reference inline split, expansion loop, tail copy and
+  both `@` markers; only the VC6 register-coloring residue remains (reference
+  keeps `this` in `ebx` and spills `next`/`segment`; our build spills `this` and
+  keeps `next` in `ebx`).
+- `RansackFindToken` 89.82%: main body and register allocation match; the
+  unsigned zero-length tail guard is the residue (see the FindToken section).
+- `RansackBlitBackground` 91.67%: verified source-shape/register residue.
 - `RansackEntity::Execute` 91.88%: pointer setup, timing block and
   screen-switch path match; remaining diff is own-scan cold-block layout and
   target-scan register roles (see the Execute section at the end).
-- `RansackLoadImageVariant` 50.47%: reference emits redundant non-null checks
-  around the stack buffer/delimiter and a pointer-difference copy loop; kept
-  the clean null-safe source shape.
-- `RansackShipExchangeButtonNotify` 51.23%: all switch cases and guards present;
-  compiler swaps self/dragStep/clicked register roles and uses an 8-byte spill
-  frame versus the reference's 4-byte frame; case 6 locals spill differently.
-- `RansackTransfer::RenderList` 52.76%: reference keeps row/top values in
-  ebx/ecx and uses a 0x3c frame; our version has extra temporaries and a 0x40
-  frame. No missing calls or branches.
-- `RansackPath::ResolveTemplate` 58.06% / `ResolveApp` 82.85%: token expansion
-  and recursive app substitution are implemented; `ResolveApp` now matches the
-  reference inline split, expansion loop, tail copy and both `@` markers, with
-  only the VC6 register-coloring residue (reference keeps `this` in `ebx` and
-  spills `next`/`segment`; our build spills `this` and keeps `next` in `ebx`).
-  `ResolveTemplate` still differs around the local 4 KiB buffers.
 - `RansackTransfer::UpdateRow` 92.09%: row update and text measure/blit calls
   present with the reference 0x38 frame; the first rect setup has a VC6 /Og
   register-allocation/schedule residue (see the final section).
-- `RansackCreateTextBox` 99.50%: last residue is one VC6 `lea` SIB base/index
-  encoding swap (`[ebx+ecx+1]` vs `[ecx+ebx+1]`); see the final section.
-- `RANSACK_UI_MANAGER::UiDispatch` 73.17% (effective 100.00%*): the loop,
-  override and switch shapes now reproduce the reference control flow; the
-  remaining raw diff is only VC6 callee-saved register coloring (index/pointer
-  and `WM_LBUTTONUP` temporary roles; see the section at the end).
-- `RansackShipExchange::SwapShips` reached 94.12% with only the initial
-  block's global-pointer register roles remaining (see the section below).
-  `RansackEntity::ProcessMessage` is effective 100.00% (raw 98.84%, one
-  epilogue-scheduling residue; see the section at the end).
-- `RansackBlitBackground` 91.67% and `RansackEntity::Realize` 97.50% are
-  verified source-shape/register residues.
-- `RansackPath::GetRectKey` is effective 100.00% (raw 99.27%, one base/index
-  encoding byte); `GetIntList`, `GetKeyInto`, `ReadKey` and `GetKey` are
-  100.00%.
-- `RansackTransferShopDescNotify` is effective 100.00% (raw 99.02%, one
-  adjacent independent load-pair order residue).
+- `RansackShipExchange::SwapShips` 94.12%: only the initial block's
+  global-pointer register roles remain (see the section below).
+- `RansackEntity::ProcessMessage(unsigned char *)` 98.84% (effective 100.00%*):
+  one epilogue-scheduling residue (`pop edi` placement; see the section below).
+- `RansackTransferShopDescNotify` 99.02% (effective 100.00%*): one adjacent
+  independent load-pair order residue.
 
 <details>
-<summary>All 26 rows below 100% matching (current report)</summary>
+<summary>All 9 rows below 100% matching (current report)</summary>
 
 | Matching | Address | Function |
 |---:|---|---|
-| 31.42% | 0x1000cc50 | Ransack2D::ProcessEvent |
-| 32.13% | 0x1000d090 | RansackFont::BlendSurfaces |
-| 38.64% | 0x1000b090 | RansackTextPanel::Layout |
-| 44.76% | 0x1000e630 | RansackClipScreenRects |
-| 45.59% | 0x10004610 | RansackDrawTextBlock |
-| 49.62% | 0x1000e780 | RansackClipRects |
-| 50.00% | 0x10002b70 | RansackSwitchScreen |
-| 50.00% | 0x1000ba60 | RansackFindToken |
-| 50.30% | 0x10002ba0 | RansackEntity::Execute |
-| 50.47% | 0x1000e250 | RansackLoadImageVariant |
-| 50.65% | 0x1000a170 | RansackTransferButtonNotify |
-| 51.23% | 0x10007bc0 | RansackShipExchangeButtonNotify |
-| 52.76% | 0x100097d0 | RansackTransfer::RenderList |
-| 58.06% | 0x1000bc00 | RansackPath::ResolveTemplate |
-| 82.85% | 0x1000bdb0 | RansackPath::ResolveApp |
-| 92.09% | 0x10009610 | RansackTransfer::UpdateRow |
-| 99.50% | 0x100049e0 | RansackCreateTextBox |
 | 73.17% | 0x1000ef50 | RANSACK_UI_MANAGER::UiDispatch |
+| 82.85% | 0x1000bdb0 | RansackPath::ResolveApp |
+| 89.82% | 0x1000ba60 | RansackFindToken |
 | 91.67% | 0x1000e160 | RansackBlitBackground |
+| 91.88% | 0x10002ba0 | RansackEntity::Execute |
+| 92.09% | 0x10009610 | RansackTransfer::UpdateRow |
 | 94.12% | 0x10007800 | RansackShipExchange::SwapShips |
-| 97.50% | 0x10002dd0 | RansackEntity::Realize |
 | 98.84% | 0x10002e50 | RansackEntity::ProcessMessage(unsigned char *) |
 | 99.02% | 0x1000a660 | RansackTransferShopDescNotify |
-| 99.27% | 0x1000c3b0 | RansackPath::GetRectKey |
 </details>
 
 ## `RansackLoadImageVariant` exact match (2026-12-25)
@@ -1328,14 +1277,14 @@ Accuracy **91.49%**, Progress **91.49%**, Implemented **196 / 196**, 151/196
 perfect function rows, datacmp 710 variables / 0 issues, vtables 10/10 100%,
 `verexp` empty; `method_queue.py refresh` drops the row from the queue.
 
-## RansackPath::GetRectKey functional identity and naming recheck (2026-12-23)
+## RansackPath::GetRectKey functional identity and matching closure (2026-12-23, closed 2026-12-26)
 
 REA IDA at `0x1000C3B0` (403 bytes) and the reconstructed source are
 functionally identical: read the INI value, run `ResolveTemplate` and
 `ResolveApp`, expand `$` placeholders with the language folder, parse four
 ints with `sscanf("%d,%d,%d,%d")`, and scale `left`/`top` plus `left+width` /
-`top+height` by `scaleX`/`scaleY`. The row is now **effective 100.00%**
-(raw 99.27%, was 72.20%) and drops out of the method queue.
+`top+height` by `scaleX`/`scaleY`. The row is now **100.00% raw** (was 99.27%
+raw, 72.20% earlier) and drops out of the method queue.
 
 Source-shape details required for the reference codegen:
 
@@ -1346,29 +1295,26 @@ Source-shape details required for the reference codegen:
   VC6 emits `inc ecx; jz` as in the reference.
 - Leave the four `sscanf` destination ints uninitialized (`int left, top,
   width, height;`); the reference has no zero stores before the call.
-
-Remaining residue (compiler encoding only, no statement, branch or call
-missing): one byte differs in the loop load. The reference encodes
-`char ch = m_value[in]` as `8a 04 1a` (`mov al, [edx+ebx]`, base `edx`, index
-`ebx`), while our build encodes the same registers as `8a 04 13`
-(`mov al, [ebx+edx]`, base `ebx`, index `edx`). The two forms are semantically
-identical; no clean source change flips the SIB base/index choice.
+- Use the local alias `char *value = m_value;` and `char ch = value[in];` (the
+  same shape as the 100% `GetKey`/`GetKeyInto`/`GetIntList` siblings). This
+  makes VC6 emit the reference loop load `8a 04 1a` (`mov al, [edx+ebx]`,
+  base `edx`, index `ebx`) instead of `8a 04 13` (`mov al, [ebx+edx]`, base
+  `ebx`, index `edx`), closing the last byte of the function.
 
 Naming recheck: the canonical decorated symbol
 `?GetRectKey@RansackPath@@QAEXPBD0PAHMM@Z` confirms
 `void GetRectKey(const char *app, const char *key, int *out, float scaleX,
 float scaleY)`. No reference RANSACK DLL string contains `GetRectKey` or its
 parameter names; the semantic names `app`, `key`, `out`, `scaleX`, `scaleY`,
-`expanded`, `outCount`, `in`, `ch`, `left`, `top`, `width`, `height` are
-retained.
+`expanded`, `outCount`, `in`, `ch`, `value`, `left`, `top`, `width`, `height`
+are retained.
 
-Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK` reports
-`.text 0x1562a bytes on both sides`; reccmp reports
-`RansackPath::GetRectKey (0x1000c3b0) is 100.00%* similar to the original`
-(effective), Accuracy **91.63%**, Progress **91.63%**, Implemented **196 /
-196**, 151/196 raw perfect function rows, datacmp 710 variables / 0 issues,
-vtables 10/10 100%, `verexp` empty; `method_queue.py refresh` drops the row
-from the queue.
+Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK --skip-build`
+reports `.text 0x1551a bytes on both sides`; reccmp reports
+`RansackPath::GetRectKey (0x1000c3b0) is 100.00% similar to the original`,
+Accuracy **99.71%**, Progress **99.71%**, Implemented **196 / 196**, 187/196
+raw perfect function rows, datacmp 711 variables / 0 issues, vtables 10/10
+100%, `verexp` empty; `method_queue.py refresh` drops the row from the queue.
 
 ## RansackPath::GetKeyInto functional identity and naming recheck (2026-12-23)
 

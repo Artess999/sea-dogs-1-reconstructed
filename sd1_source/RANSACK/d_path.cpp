@@ -324,12 +324,13 @@ void RansackPath::GetRectKey(const char *app, const char *key, int *out, float s
     expanded[0] = 0;
     if (m_value)
     {
+        char *value = m_value;
         unsigned int in = 0;
         if (strlen(m_value) + 1 != 0)
         {
             do
             {
-                char ch = m_value[in];
+                char ch = value[in];
                 if (ch == '$')
                 {
                     strcat(expanded, m_language);
