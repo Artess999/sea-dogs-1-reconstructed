@@ -510,39 +510,37 @@ void __fastcall RansackClipScreenRects(RECT *src, RECT *dst)
     int screenWidth = (int)(g_scaleX * 800.0f + 0.3f);
     int screenHeight = (int)(g_scaleY * 600.0f + 0.3f);
 
-    int top = dst->top;
     int left = dst->left;
-    int width = dst->right - left;
-    int height = dst->bottom - top;
+    int top = dst->top;
+    int width = dst->right - dst->left;
+    int height = dst->bottom - dst->top;
 
     int srcRight = src->right;
-    double scaleX = (double)width / (srcRight - src->left);
     int srcLeft = src->left;
+    float scaleX = (float)width / (srcRight - srcLeft);
     int srcBottom = src->bottom;
-    int origLeft = dst->left;
     int srcTop = src->top;
-    float scaleY = (float)((double)height / (srcBottom - srcTop));
+    float scaleY = (float)height / (srcBottom - srcTop);
 
-    if (dst->left < 0)
+    if (left < 0)
     {
         dst->left = 0;
-        src->left = (int)((double)srcLeft - (double)origLeft * scaleX);
-        left = origLeft;
+        src->left = (int)(srcLeft - left * scaleX);
     }
     if (top < 0)
     {
         dst->top = 0;
-        src->top = (int)((double)srcTop - (double)top * scaleY);
+        src->top = (int)(srcTop - top * scaleY);
     }
-    if (width + left > screenWidth)
+    if (left + width > screenWidth)
     {
         dst->right = screenWidth;
-        src->right = (int)((double)srcRight - (double)(left + width - screenWidth) * scaleX);
+        src->right = (int)(srcRight - (left + width - screenWidth) * scaleX);
     }
     if (top + height > screenHeight)
     {
         dst->bottom = screenHeight;
-        src->bottom = (int)((double)srcBottom - (double)(top + height - screenHeight) * scaleY);
+        src->bottom = (int)(srcBottom - (top + height - screenHeight) * scaleY);
     }
 }
 
