@@ -2,19 +2,20 @@
 
 Status: **IN PROGRESS** (2026-12-24). All **86/86** reccmp
 function rows are implemented (`Implemented 100.00%`); reccmp `--nolib`
-Accuracy/Progress is **99.46%**, with `datacmp` **34 variables / 0 issues**,
+Accuracy/Progress is **99.92%**, with `datacmp` **34 variables / 0 issues**,
 empty `verexp`, all **9 vtables 100%**, and a clean PE missed-method audit
 (0 blind, 0 unexplained gaps, 0 strong structure-only starts). 78 functions
 are raw 100% (82 effective including 4 reccmp-effective rows); the
 remaining 4 rows are compiler/source-shape residues (scheduling, x87 spill,
-register choice, block layout) with every branch, field offset, call, string
-and data byte present. The target remains IN PROGRESS until reccmp closure.
+stack-home swap, register choice, block layout) with every branch, field
+offset, call, string and data byte present. The target remains IN PROGRESS
+until reccmp closure.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.46%**, Progress **99.46%**, Implemented **100.00% (86 / 86)** |
+| `reccmp --nolib` | Accuracy **99.92%**, Progress **99.92%**, Implemented **100.00% (86 / 86)** |
 | exact rows | **78 / 86** functions raw 100%; 4 reccmp-effective (`SAIL::SAIL`, `SAIL::ProcessMessage`, `SAIL_MESH::UpdateNeighbors`, `SAIL_MESH_LOD1_LOW::CommitVertex`) = **82 / 86** effective 100%; 9 / 9 vtables 100.00%; 4 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **34 variables, 0 issues** (tables, month names/date format, module strings, globals) |
 | `reccmp-verexp` | empty (exit 0) |
@@ -224,7 +225,7 @@ documented (not marked) in `reccmp/annotations/SAIL.cpp`; `blindspots` reports
 
 ## Residual rows (no missing statement / handler / body)
 
-`reccmp --nolib` reports 86 function rows, 77 raw 100% (81 effective
+`reccmp --nolib` reports 86 function rows, 78 raw 100% (82 effective
 including the 4 reccmp-effective rows); remaining compiler/source-shape
 differences:
 
@@ -232,7 +233,7 @@ differences:
 |---|---|---|
 | `0x10001ce0` | `SAIL::Execute` | 97.58% |
 | `0x10003eb0` | `SAIL_MESH_LOD0::Advance` | 99.16% |
-| `0x10006a10` | `SAIL_MESH_LOD1::BuildVertex` | 57.31% |
+| `0x10006a10` | `SAIL_MESH_LOD1::BuildVertex` | 97.13% |
 | `0x100070f0` | `SAIL_MESH_LOD1_LOW::Advance` | 99.40% |
 
 Representative causes (all resolved to the same logic as `ref/`):
@@ -261,9 +262,17 @@ Representative causes (all resolved to the same logic as `ref/`):
   `zValue` temporary before storing `vertex->x` and
   `m_render[renderIndex].baseX`. This reproduces the reference x87
   evaluation order, stack slots, GPR allocation and scheduling exactly.
-- `SAIL_MESH_LOD1::BuildVertex`/`Advance`: local x87 stack slots,
-  strength-reduction and register-choice residues; constants (including
+- `SAIL_MESH_LOD1::BuildVertex` (97.13%) and `Advance`: constants (including
   `0.05f` ramp floor and `0.6/0.99` LOD1_LOW constants) and formulas match.
+  `BuildVertex` writes `u`/`v`/`color`/`specular` directly through
+  `m_verts[clothIndex]` before taking the `vertex` pointer, indexes
+  `m_render[renderIndex]` directly, computes each coordinate's `cornerC` mix
+  as `blendA * cornerC + cornerA`, and splits the shade and colourScale
+  `* 4.0f` from the following `* edgeFactor`/`* 0.1f` factors so VC6 does not
+  fold `4.0f * 2.15f` / `4.0f * 0.1f` into one constant. The row now matches
+  all 174 instructions, registers, branches, calls and field offsets; only
+  the stack home of the `(float)gy` conversion temporary and `normY` is
+  swapped (`[esp+0x24]`/`[esp+0x18]`, 5 memory operands).
   For `SAIL_MESH_LOD0::Advance` all statements, offsets, calls and data are
   present; the 99.16% diff is the level-1/level-0 noise fetch schedule
   (`mov eax,[esi+50]` hoisted above the first sample, sample temp in `edx`

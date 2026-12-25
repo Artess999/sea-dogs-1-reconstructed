@@ -765,12 +765,12 @@ SAIL_MESH_LOD0::SAIL_MESH_LOD0(SAIL_DESC *desc, int normalColor, int blockedColo
 
 void SAIL_MESH_LOD1::BuildVertex(unsigned int gx, unsigned int gy, int renderIndex, int clothIndex, SAIL_DESC *desc)
 {
+    m_verts[clothIndex].u = (float)gx * 0.248249992f;
+    m_verts[clothIndex].v = (float)gy * 0.248249992f;
+    m_verts[clothIndex].color = 0xFFFFFF;
+    m_verts[clothIndex].specular = 0;
     SAIL_VERTEX *vertex = &m_verts[clothIndex];
-    vertex->u = (float)gx * 0.248249992f;
-    vertex->v = (float)gy * 0.248249992f;
     float normY = (float)gy * 0.25f;
-    vertex->color = 0xFFFFFF;
-    vertex->specular = 0;
     float rowRatio = 1.0f;
     if (gy != 0)
         rowRatio = 1.0f - (float)gx / (float)gy;
@@ -781,32 +781,35 @@ void SAIL_MESH_LOD1::BuildVertex(unsigned int gx, unsigned int gy, int renderInd
     float invBlendA = 1.0f - blendA;
     float cornerAx = invBlendA * desc->m_cornerA[0];
     float edgeABx = blendA * desc->m_cornerB[0] + cornerAx;
-    float cornerCx = desc->m_cornerC[0];
+    float cornerCx = blendA * desc->m_cornerC[0] + cornerAx;
     float cornerAy = invBlendA * desc->m_cornerA[1];
     float edgeABy = blendA * desc->m_cornerB[1] + cornerAy;
-    float cornerCy = desc->m_cornerC[1];
+    float cornerCy = blendA * desc->m_cornerC[1] + cornerAy;
     float cornerAz = invBlendA * desc->m_cornerA[2];
     float edgeABz = blendA * desc->m_cornerB[2] + cornerAz;
-    float cornerCz = desc->m_cornerC[2];
+    float cornerCz = blendA * desc->m_cornerC[2] + cornerAz;
     float edgeFactor = (0.25f - (blendB - 0.7f) * (blendB - 0.7f)) * 4.0f;
     if (edgeFactor < 0.0f)
         edgeFactor = 0.0f;
     if (edgeFactor > 1.0f)
         edgeFactor = 1.0f;
-    SAIL_RENDER_VERTEX *renderVertex = &m_render[renderIndex];
-    float shade = (0.25f - (blendA - 0.5f) * (blendA - 0.5f)) * 4.0f * edgeFactor * 2.15f;
-    renderVertex->minPos = shade;
-    renderVertex->pos = shade;
-    vertex->x = ((blendA * cornerCx + cornerAx) - edgeABx) * blendB + edgeABx;
-    renderVertex->baseX = vertex->x;
-    vertex->y = ((blendA * cornerCy + cornerAy) - edgeABy) * blendB + edgeABy;
-    renderVertex->baseY = vertex->y;
-    vertex->z = ((blendA * cornerCz + cornerAz) - edgeABz) * blendB + edgeABz;
-    renderVertex->baseZ = vertex->z;
-    renderVertex->index = clothIndex;
+    float shade = (0.25f - (blendA - 0.5f) * (blendA - 0.5f)) * 4.0f;
+    shade *= edgeFactor;
+    shade *= 2.15f;
+    m_render[renderIndex].minPos = shade;
+    m_render[renderIndex].pos = shade;
+    vertex->x = (cornerCx - edgeABx) * blendB + edgeABx;
+    m_render[renderIndex].baseX = vertex->x;
+    vertex->y = (cornerCy - edgeABy) * blendB + edgeABy;
+    m_render[renderIndex].baseY = vertex->y;
+    vertex->z = (cornerCz - edgeABz) * blendB + edgeABz;
+    m_render[renderIndex].baseZ = vertex->z;
+    m_render[renderIndex].index = clothIndex;
     if (!g_scaleReadyLod1)
     {
-        float colorScale = (0.25f - (blendA - 0.3f) * (blendA - 0.3f)) * 4.0f * 0.1f + 0.9f;
+        float colorScale = (0.25f - (blendA - 0.3f) * (blendA - 0.3f)) * 4.0f;
+        colorScale *= 0.1f;
+        colorScale += 0.9f;
         g_colorScaleLod1[clothIndex] = colorScale;
         if (g_colorScaleLod1[clothIndex] > 1.0f)
             g_colorScaleLod1[clothIndex] = 1.0f;
