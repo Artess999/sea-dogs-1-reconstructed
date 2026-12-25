@@ -231,6 +231,23 @@ void CBOARDING_ACTOR::PlayHook()
     m_hook->SetAnimationPosition(m_actionPos);
 }
 
+static inline void MoveActionPos(float &pos, const BRD_ACTION_ENTRY *entry, float stepTime)
+{
+    pos = stepTime * entry->speed + pos;
+}
+
+static inline void ReverseActionPos(float &pos, const BRD_ACTION_ENTRY *entry, float stepTime)
+{
+    pos = pos - stepTime * entry->speed;
+}
+
+static inline void SpendActionPower(float &power, const BRD_ACTION_ENTRY *entry, float stepTime)
+{
+    power = power - (entry->power * entry->speed) * stepTime;
+    if (power < 0.0f)
+        power = 0.0f;
+}
+
 void CBOARDING_ACTOR::Advance(float delta)
 {
     m_hud->SetAlpha(m_energyLevel);
@@ -246,10 +263,10 @@ void CBOARDING_ACTOR::Advance(float delta)
             StartAction(63, 0.0f, 1.0f, 0);
     }
 
-    if (m_health <= 0.0f)
-        m_power = m_power - delta * 0.1f;
-    else
+    if (m_health > 0.0f)
         m_power = m_powerRegen * m_energyLevel * delta + m_power;
+    else
+        m_power = m_power - delta * 0.1f;
     if (m_power > 1.0f)
         m_power = 1.0f;
     if (m_power < 0.0f)
@@ -282,10 +299,8 @@ void CBOARDING_ACTOR::Advance(float delta)
                 return;
             }
             BRD_ACTION_ENTRY *entry = &m_actions[index];
-            m_actionPos = stepTime * entry->speed + m_actionPos;
-            m_power = m_power - entry->power * entry->speed * stepTime;
-            if (m_power < 0.0f)
-                m_power = 0.0f;
+            MoveActionPos(m_actionPos, entry, stepTime);
+            SpendActionPower(m_power, entry, stepTime);
             if (m_actionPos > m_actionEnd)
                 m_actionPos = m_actionEnd;
             if ((flags & 4) && !(flags & 0x20000) && m_actionPos >= m_hitPos)
@@ -295,7 +310,7 @@ void CBOARDING_ACTOR::Advance(float delta)
             }
             if (m_actionPos >= m_eventPos)
             {
-                OnEvent(7, (int)m_actions[index].id, 0);
+                OnEvent(7, (int)m_actions[m_currentAction].id, 0);
                 m_eventPos = 1000000.0f;
                 UpdateHud();
                 return;
@@ -303,7 +318,20 @@ void CBOARDING_ACTOR::Advance(float delta)
         }
         else
         {
-            if (flags & 0x10000)
+            if (!(flags & 0x10000))
+            {
+                BRD_ACTION_ENTRY *entry = &m_actions[index];
+                MoveActionPos(m_actionPos, entry, stepTime);
+                SpendActionPower(m_power, entry, stepTime);
+                if (m_actionPos >= m_actionEnd)
+                {
+                    m_actionPos = m_actionEnd;
+                    m_actionFlags = flags | 0x10000;
+                    UpdateHud();
+                    return;
+                }
+            }
+            else
             {
                 if (m_actionPos <= m_actionStart)
                 {
@@ -312,10 +340,8 @@ void CBOARDING_ACTOR::Advance(float delta)
                     return;
                 }
                 BRD_ACTION_ENTRY *entry = &m_actions[index];
-                m_actionPos = m_actionPos - stepTime * entry->speed;
-                m_power = m_power - entry->power * entry->speed * stepTime;
-                if (m_power < 0.0f)
-                    m_power = 0.0f;
+                ReverseActionPos(m_actionPos, entry, stepTime);
+                SpendActionPower(m_power, entry, stepTime);
                 if (m_actionPos < m_actionStart)
                 {
                     m_actionPos = m_actionStart;
@@ -323,65 +349,19 @@ void CBOARDING_ACTOR::Advance(float delta)
                     return;
                 }
             }
-            else
-            {
-                BRD_ACTION_ENTRY *entry = &m_actions[index];
-                m_actionPos = stepTime * entry->speed + m_actionPos;
-                m_power = m_power - entry->power * entry->speed * stepTime;
-                if (m_power < 0.0f)
-                    m_power = 0.0f;
-                if (m_actionPos >= m_actionEnd)
-                {
-                    m_actionFlags = flags | 0x10000;
-                    m_actionPos = m_actionEnd;
-                    UpdateHud();
-                    return;
-                }
-            }
         }
-        UpdateHud();
-        return;
     }
-
-    if (flags & 1)
+    else if ((flags & 1) == 0)
     {
-        if (!(flags & 0x10000))
+        if (m_actionPos <= m_actionStart)
         {
-            BRD_ACTION_ENTRY *entry = &m_actions[index];
-            m_actionPos = m_actionPos - stepTime * entry->speed;
-            m_power = m_power - entry->power * entry->speed * stepTime;
-            if (m_power < 0.0f)
-                m_power = 0.0f;
-            if (m_actionPos <= m_actionStart)
-            {
-                m_actionFlags = flags | 0x10000;
-                m_actionPos = m_actionStart;
-                UpdateHud();
-                return;
-            }
+            StopAction();
             UpdateHud();
             return;
         }
-        if (m_actionPos < m_actionEnd)
-        {
-            BRD_ACTION_ENTRY *entry = &m_actions[index];
-            m_actionPos = stepTime * entry->speed + m_actionPos;
-            m_power = m_power - entry->power * entry->speed * stepTime;
-            if (m_power < 0.0f)
-                m_power = 0.0f;
-            if (m_actionPos > m_actionEnd)
-                m_actionPos = m_actionEnd;
-            UpdateHud();
-            return;
-        }
-    }
-    else if (m_actionPos > m_actionStart)
-    {
         BRD_ACTION_ENTRY *entry = &m_actions[index];
-        m_actionPos = m_actionPos - stepTime * entry->speed;
-        m_power = m_power - entry->power * entry->speed * stepTime;
-        if (m_power < 0.0f)
-            m_power = 0.0f;
+        ReverseActionPos(m_actionPos, entry, stepTime);
+        SpendActionPower(m_power, entry, stepTime);
         if (m_actionPos < m_actionStart)
             m_actionPos = m_actionStart;
         if ((flags & 4) && !(flags & 0x20000) && m_actionPos <= m_hitPos)
@@ -391,15 +371,42 @@ void CBOARDING_ACTOR::Advance(float delta)
         }
         if (m_actionPos <= m_eventPos)
         {
-            OnEvent(7, (int)m_actions[index].id, 0);
-            m_eventPos = 1000000.0f;
+            OnEvent(7, (int)m_actions[m_currentAction].id, 0);
+            m_eventPos = -1000000.0f;
             UpdateHud();
             return;
         }
-        UpdateHud();
-        return;
     }
-    StopAction();
+    else
+    {
+        if (!(flags & 0x10000))
+        {
+            BRD_ACTION_ENTRY *entry = &m_actions[index];
+            ReverseActionPos(m_actionPos, entry, stepTime);
+            SpendActionPower(m_power, entry, stepTime);
+            if (m_actionPos <= m_actionStart)
+            {
+                m_actionPos = m_actionStart;
+                m_actionFlags = flags | 0x10000;
+                UpdateHud();
+                return;
+            }
+        }
+        else
+        {
+            if (m_actionPos >= m_actionEnd)
+            {
+                StopAction();
+                UpdateHud();
+                return;
+            }
+            BRD_ACTION_ENTRY *entry = &m_actions[index];
+            MoveActionPos(m_actionPos, entry, stepTime);
+            SpendActionPower(m_power, entry, stepTime);
+            if (m_actionPos > m_actionEnd)
+                m_actionPos = m_actionEnd;
+        }
+    }
     UpdateHud();
 }
 

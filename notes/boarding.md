@@ -8,7 +8,7 @@
 | toolchain | VS6 SP3 (`C2` 12.00.8447, module objects `0x0b/8447`; 10 module TUs) + RTM `VC98\LIB` (`0x0a/8168`); `/ML`, `/GX-` |
 | target flags | `libs: ["winmm.lib"]`, `cflags: ["/Od", "/Og", "/Oi", "/Ot", "/Oy", "/Ob1", "/Gs", "/Gy", "/Ow"]` |
 | fingerprint | `LIB-DIFF`: module objects match `0x000b20ff x11`; reference-only `0x000c1c7b x1` (product 12 build 7291); CRT count diffs `0x10000 55/53`, `0xa1fe8 82/74`. No compiler mismatch. |
-| reccmp (`--nolib`) | **98.94% Accuracy / 98.94% Progress**, **115 / 115 Implemented** (100.00%); 6 rows aligned |
+| reccmp (`--nolib`) | **99.35% Accuracy / 99.35% Progress**, **115 / 115 Implemented** (100.00%); 6 rows aligned |
 | `.text` | `0xdafa` accepted/analysis on both sides; reference `.text` `0xdbfa` |
 | datacmp | **123 variables, 0 issues** (all `MATCH`) |
 | vtables | **12 found, 100% match** |
@@ -70,10 +70,19 @@ body). The target remains IN PROGRESS in `plan.md`.
   trailing `return -1` after the `catch (int e)` throw reproduces the reference
   `this`/compiler-temp stack layout (frame `0x222fc`).
 - `CBOARDING_ACTOR::m_34` was corrected from a 16-bit field to `dword`
-  (reference reads/writes `[esi+34h]` as a dword), `StartAction`'s `flags`
-  parameter is `dword`, and the unused `entry` local in `Advance` was removed.
-  `StartAction` rose from 58.20% to 74.40%; `Advance` was restructured in the
-  reference branch order (non-`&2` first) to 52.43%.
+  (reference reads/writes `[esi+34h]` as a dword), and `StartAction`'s `flags`
+  parameter is `dword`. `StartAction` rose from 58.20% to 74.40%.
+- `CBOARDING_ACTOR::Advance` (`0x10001930`) is now 100%. The action-position
+  and power updates are factored into `MoveActionPos`/`ReverseActionPos` and
+  `SpendActionPower` inline helpers (the inline boundaries reproduce the
+  reference `fstp` position store and reload under `/Ow`), the power expression
+  keeps the `(power * speed) * stepTime` grouping, the forward-fallthrough
+  `flags & 0x10000` tests match the reference branch order, the clamp stores
+  order `m_actionPos` before setting `m_actionFlags`, the event-7 action id is
+  read through `m_actions[m_currentAction]`, and the reverse-direction event
+  resets `m_eventPos` to `-1000000.0f` (the reference stores `0xc9742400`).
+  The health branch is written `m_health > 0.0f` so regeneration is the
+  fallthrough path.
 - `CBOARDING_PLAYER::OnKeyUp` cases were reordered to 30..33, 34, 28, 29 and
   now match 100%.
 - `CBOARDING_PLAYER::OnKeyDown` is now 100%: splitting the start gate into
@@ -299,10 +308,6 @@ markers were invented:
 
 Current lowest rows after the second pass:
 
-- `CBOARDING_ACTOR::Advance` 52.43%: full four-way flag state machine is
-  present and now uses the dword flag field and the reference branch order
-  (bits 1/2/4/0x10000/0x20000, positions, power, hit events 6/7); remaining
-  differences are VC6's block placement and duplicate `UpdateHud` epilogues.
 - `CBoarding::Execute` 73.97%: functional identity now matches the reference
   (`0x10002a40`, `?Execute@CBoarding@@UAEKK@Z`; the earlier note calling this
   row `Realize` was a naming mix-up — `Realize` is `0x10002970` at 100%).
@@ -395,7 +400,8 @@ Current lowest rows after the second pass:
   `PlayHook` 100%, `CBOARDING_PLAYER::CheckAction` 100% (the negated
   `if (!m_attackModifier)` places the modifier action at the reference tail
   block while the normal branch loads the id through `eax`), and
-  `CBOARDING_ACTOR::GetActionPos2` ~80%.
+  `CBOARDING_ACTOR::GetActionPos2` ~80%,
+  `CBOARDING_ACTOR::Advance` 100%, and
   `CBOARDING_ACTOR::OnHit` reaches 100% with the opening attack-power read
   through a `self = this` base copy, which reproduces VC6's separate ECX load
   and callee-saved EDI opponent across `rand`.
