@@ -1318,20 +1318,19 @@ int ENGINE_SERVER::InvokeModuleCreate(dword handle)
 
 void ENGINE_SERVER::ReleaseResource(dword handle)
 {
-    unsigned short moduleIndex = (unsigned short)handle;
-    unsigned short dataIndex = (unsigned short)(handle >> 16);
+    int moduleIndex = (int)handle & 0xFFFF;
+    int dataIndex = ((int)handle >> 16) & 0xFFFF;
 
-    if ((int)moduleIndex < 0 || (int)moduleIndex >= m_moduleCount)
+    if (moduleIndex < 0 || moduleIndex >= m_moduleCount)
         return;
 
-    SERVER_MODULE *module = &m_modules[moduleIndex];
-    if (--module->refCount == 0)
+    if (--m_modules[moduleIndex].refCount == 0)
     {
-        FreeLibrary(module->hModule);
+        FreeLibrary(m_modules[moduleIndex].hModule);
         --m_loadedModules;
     }
 
-    if ((int)dataIndex < 0 || (int)dataIndex >= m_dataCount)
+    if (dataIndex < 0 || dataIndex >= m_dataCount)
         return;
     --m_data[dataIndex].refCount;
 }
