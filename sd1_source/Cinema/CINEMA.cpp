@@ -1388,8 +1388,9 @@ void CINEMA_FRAME::LoadModel(void *payload)
         float sourceX = model->m_boundsA.x;
         boundsX = sourceX;
     }
-    float meshRadius = service->GetBounds(texture, &model->m_boundsB.x, &model->m_boundsA.x);
-    model->m_radius = (meshRadius + (float)sqrt(boundsX * boundsX + boundsY * boundsY + boundsZ * boundsZ)) * 15.0f;
+    model->m_radius = (service->GetBounds(texture, &model->m_boundsB.x, &model->m_boundsA.x)
+                       + (float)sqrt(boundsX * boundsX + boundsY * boundsY + boundsZ * boundsZ))
+                      * 15.0f;
     memset(&model->unk_128, 0, sizeof(model->unk_128));
     model->x = record.x;
     model->y = record.y;

@@ -4,17 +4,16 @@ Status: **IN PROGRESS** (2026-12-23). **39/39** implemented,
 `datacmp` **100 variables / 0 issues**, `verexp` empty, all **4** catalogued
 vtables **100%**, `.text` parity between accepted and analysis builds, and the
 PE audit clean in the module range (`gap-unexplained 0`, `0 strong` structural
-starts). Thirty-seven of the 39 function rows and all four vtable rows are exact
-100.00%; `LoadModel` is effective 100.00% (raw 99.47, only a `test ebp`
-scheduling tie-break), and `ParseRecords` is the remaining raw open row at
-97.09%. Accuracy is **99.93%**, Progress **99.93%**.
+starts). Thirty-eight of the 39 function rows and all four vtable rows are exact
+100.00%; `ParseRecords` is the remaining raw open row at 97.09%. Accuracy is
+**99.93%**, Progress **99.93%**.
 
 ## Numbers
 
 | run | value |
 |---|---|
 | `reccmp --nolib` | Accuracy **99.93%**, Progress **99.93%**, Implemented **39 / 39** (`function_count` 39) |
-| exact rows | **37 / 39** functions + **4 / 4** vtables at raw 100.00%; `LoadModel` effective 100.00% (raw 99.47); open raw rows: `ParseRecords` 97.09, `LoadModel` 99.47 (effective) |
+| exact rows | **38 / 39** functions + **4 / 4** vtables at raw 100.00%; open raw row: `ParseRecords` 97.09 |
 | `reccmp-datacmp --all --verbose` | **100 variables, 0 issues** (all module `.data`/`.bss` globals and strings + `filebuf::openprot` MATCH; `g_bss_DFFC` zero and `g_bss_E000/E004` uninitialized MATCH) |
 | `reccmp-verexp` | empty |
 | `reccmp-vtable` | **4 tables, 100%** (`0x1000c0c8` CINEMA, `0x1000c0ec` Entity, `0x1000c11c` CINEMA_FRAME, `0x1000c188` ifstream) |
@@ -112,7 +111,7 @@ accepted/analysis parity.
 | 0x10002F50 | 266 | CINEMA_FRAME::CreateEventA | 100.00 |
 | 0x10003060 | 238 | CINEMA_FRAME::Advance | 100.00 |
 | 0x10003150 | 3229 | CINEMA_FRAME::ApplyEvent | 100.00 |
-| 0x10003E90 | 635 | CINEMA_FRAME::LoadModel | 100.00* (raw 99.47) |
+| 0x10003E90 | 635 | CINEMA_FRAME::LoadModel | 100.00 |
 | 0x10004110 | 324 | CINEMA_FRAME::Execute | 100.00 |
 | 0x10004260 | 346 | CINEMA_FRAME::UpdateModel | 100.00 |
 | 0x100043C0 | 264 | CINEMA_FRAME::GetRatio | 100.00 |
@@ -172,25 +171,25 @@ Current cleanup and layout fixes:
   This restores the reference separate `add ebp,0xc`/`add ebp,4` and
   `mov [ebp-4],eax` event-record stores; the loop-counter/input-base slot swap
   remains.
-- **`CINEMA_FRAME::LoadModel` 92.59 -> effective 100.00 (raw 99.47).** Updated
-  the `GetBounds` call to the shared `SERVICE` pointer signature; direct
-  `model->m_flags` updates reproduce the reference flag block and texture-call
-  schedule exactly. Bounds are snapshotted through scoped float temporaries
+- **`CINEMA_FRAME::LoadModel` 92.59 -> 100.00.** Updated the `GetBounds` call
+  to the shared `SERVICE` pointer signature and inlined it into the `m_radius`
+  expression (no `meshRadius` local), which restores the reference scheduler
+  placement of `test ebp` before the first `faddp`. Direct `model->m_flags`
+  updates reproduce the reference flag block and texture-call schedule exactly.
+  Bounds are snapshotted through scoped float temporaries
   (`sourceZ/sourceY/sourceX` from `m_boundsA.z/y/x`) into `boundsZ/boundsY/boundsX`,
   yielding the reference interleaved `fld`/`fstp` sequence with the service/lea/
   vtable/push schedule. Casting the `sqrt` result to `float` restores the
   reference `fst [esp+0x10]` spill, and `GetTrack` outputs use `trackKeyBase`/
   `trackKeyBase2` locals that reuse the dead bounds slots (frame remains
-  `0x264`). Every instruction matches except the scheduler placement of
-  `test ebp` (reference before the first `faddp`, ours after the `boundsZ`
-  multiply); reccmp marks the row effective 100.00%.
+  `0x264`). All 635 bytes match.
 - **`CINEMA_VIEW` layout**: `fov` is at `+0x10` (camera FOV in radians),
   followed by `pad14` and `pad18[6]` up to the `rect` at `+0x30`. The reference
   `fstp [esp+0x1c]` in `Realize` happens after `push &view`, so its effective
   address is `view+0x10`; writing it at `+0x14` left the camera FOV unset and
   reduced the cutscene to a background gradient.
 
-Remaining open residues in the current report:
+Remaining open residue in the current report:
 
 - **`CINEMA_FRAME::ParseRecords` 97.09.** Both loops, size arithmetic, payload
   branches, `ApplyEvent`/`CreateEvent` calls and output layout match; the
@@ -204,11 +203,6 @@ Remaining open residues in the current report:
   `memset`. Experimented with local base-pointer forms and `CINEMA_ID_PAYLOAD`
   style casts; VC6 rematerializes the base copy to the incoming slot, so the
   slot swap remains a source-shape residue.
-- **`CINEMA_FRAME::LoadModel` effective 100.00 (raw 99.47).** Calls to
-  `GetBounds`, `GetTrack`, `ComputeAnimation`, alpha events and suffix/path
-  logic are present. Residual is only the scheduler placement of `test ebp`
-  relative to the first `faddp`/`boundsZ` multiply; all other instructions and
-  stack slots match the reference exactly.
 
 ## Audit evidence (module range and outside)
 
