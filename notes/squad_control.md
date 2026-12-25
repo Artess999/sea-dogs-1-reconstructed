@@ -8,16 +8,16 @@ reccmp closure not reached).
 | item | result |
 |---|---|
 | module bodies | 84 (`ref_inventory --check-catalogue`: 84 module bodies, 94 markers incl. 10 LIBRARY rows; no missing module body) |
-| reccmp (`--nolib`) | **Accuracy 92.88%**, **Progress 92.88%**, **Implemented 100.00% (84 / 84)** |
+| reccmp (`--nolib`) | **Accuracy 93.45%**, **Progress 93.45%**, **Implemented 100.00% (84 / 84)** |
 | exact rows | 70 / 84 at 100.00% |
 | `datacmp --all --verbose` | **137 variables, 0 issues** |
 | `verexp` | empty |
 | vtables | **3 / 3, 100%** (`SQC_IDF`, `Entity`, `SQUAD_CONTROL`) |
-| `.text` parity | accepted == analysis **0xc2da bytes** (`build_debug_vc6.py`) |
+| `.text` parity | accepted == analysis **0xc2ea bytes** (`build_debug_vc6.py`) |
 | toolchain | VS6 SP3 `C2` 12.00.8447 (`0x0b/8447` module objects 11/11); CRT RTM `0x0a/8168`; `/ML`; fingerprint **LIB-DIFF** (benign CRT closure, ref-only product 12 build 7291) |
 | target flags | `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Gy","/Ow"]` in `tools/recon/targets.json` |
 
-The current report records `Accuracy 92.88%`, `Progress 92.88%`, with
+The current report records `Accuracy 93.45%`, `Progress 93.45%`, with
 **84 / 84 implemented** and **3 / 3 vtables at 100%**.
 
 ## Sea-save interface input fix (2026-12-22)
@@ -93,6 +93,22 @@ selection/cycle helpers so `CycleCommandNext`/`UpdateCommandState` call
 `CountInactive` externally as in the reference.
 
 ## Latest improvements
+
+- `SQUAD_CONTROL::CycleCommandNext` **49.44 -> 96.74**: clamped the wrapped
+  index through the member (`if (m_commandIndex >= 5) m_commandIndex = 0;`)
+  instead of the local `nextCommand`, which restores the reference
+  `edx`/`eax`/`ecx` register schedule, and initialized `attempts` before the
+  icon-reset loop so VC6 keeps zero in `ebp` and spills `attempts` to the
+  `push ecx` slot. All 87 reference instructions are present and functional
+  identity is reached. The remaining 3-instruction diff is a VC6 spill-store
+  tie-break: our clean `int attempts = 0;` source emits `xor ebp,ebp` and the
+  stack store in the preheader before `lea edi`/`mov ebx,5`, while the
+  reference schedules loop setup first and places `mov [esp+0x10], ebp` after
+  the icon loop. Initializing after the loop drops the zero-constant `ebp`
+  candidate entirely (`82` instructions, attempts in `ebp`); forcing the
+  candidate with an extra zero memory store switches the schedule to the
+  reference but adds that store. Accuracy/Progress **92.88 -> 93.45**,
+  `.text` parity `0xc2ea`.
 
 - `SQUAD_CONTROL::ADD_sco` **55.74 -> 100.00**: the reference body returns no
   value (`void`; the catalogue symbol is now
@@ -287,9 +303,8 @@ The lowest rows are `ProcessMessage(dword,dword,dword)` 33.69%,
 `Realize` 37.65%, `SQC_SHIP_DATA::Init` 38.22%, `SQC_SHIP_INFO::Init`
 42.29%, `ICON_HP::Update` 45.29%, `Execute` 45.32%, `SQC_SkipToChar`
 47.42%, `ProcessMessage(byte)` 48.18%, `SQC_ACTION_ICON::Setup` 49.26%,
-`CycleCommandNext` 49.44%,
 `SQC_SHIP_DATA::Draw` 85.92%, `SQC_ACTION_ICON::Draw` 90.72%,
-`SQC_COMMAND::Draw` 91.28%, `SQC_FindChar` 97.62%.
+`SQC_COMMAND::Draw` 91.28%, `CycleCommandNext` 96.74%, `SQC_FindChar` 97.62%.
 
 Notable structural causes:
 

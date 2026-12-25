@@ -127,10 +127,10 @@ int SQUAD_CONTROL::CycleActionPrev()
 
 int SQUAD_CONTROL::CycleCommandNext()
 {
+    int attempts = 0;
     for (int i = 0; i < 5; ++i)
         m_commandIcons[i].SetActive(0);
     SQC_SHIP_OBJECT *ship = m_playerShip;
-    int attempts = 0;
     int commandEnabled;
     do
     {
@@ -138,7 +138,7 @@ int SQUAD_CONTROL::CycleCommandNext()
         int nextCommand = m_commandIndex + 1;
         commandEnabled = 1;
         m_commandIndex = nextCommand;
-        if (nextCommand >= 5)
+        if (m_commandIndex >= 5)
             m_commandIndex = 0;
         switch (m_commandIndex)
         {
@@ -165,11 +165,11 @@ int SQUAD_CONTROL::CycleCommandNext()
             default:
                 break;
         }
-        int result = ++attempts;
+        ++attempts;
         if (attempts > 5)
         {
             m_uiMode = 1;
-            return result;
+            return attempts;
         }
     } while (!commandEnabled);
     if (m_commandIndex >= 5)
