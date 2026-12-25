@@ -32,10 +32,9 @@ struct CVECTOR
         z = (float)a;
     }
 
-// SHIP's reference carries out-of-line CVECTOR(float,float,float) and
-// LengthSq symbols (z_vec.cpp), while the other modules inline them.
+// SHIP's reference carries out-of-line CVECTOR::Set and LengthSq symbols
+// (z_vec.cpp), while the other modules inline them.
 #ifdef CVECTOR_OUT_OF_LINE
-#ifdef CVECTOR_INLINE_CTOR
     CVECTOR(float vx, float vy, float vz)
     {
         x = vx;
@@ -43,11 +42,8 @@ struct CVECTOR
         z = vz;
     }
 
+    CVECTOR &Set(float vx, float vy, float vz);
     float LengthSq() const;
-#else
-    CVECTOR(float vx, float vy, float vz);
-    float LengthSq() const;
-#endif
 #else
     CVECTOR(float _x, float _y, float _z)
     {
@@ -122,7 +118,12 @@ struct CVECTOR
     friend inline CVECTOR operator!(const CVECTOR &v)
     {
         float len = (float)sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
+#ifdef CVECTOR_OUT_OF_LINE
+        CVECTOR result;
+        return result.Set(v.x / len, v.y / len, v.z / len);
+#else
         return v / len;
+#endif
     }
 
     friend inline CVECTOR operator+(const CVECTOR &v)
@@ -179,10 +180,17 @@ struct CVECTOR
         return r;
     }
 
+#ifdef CVECTOR_OUT_OF_LINE
+    friend inline float operator|(CVECTOR lhs, const CVECTOR &rhs)
+    {
+        return lhs.x * rhs.x + lhs.y * rhs.y + lhs.z * rhs.z;
+    }
+#else
     friend inline float operator|(const CVECTOR &lhs, const CVECTOR &rhs)
     {
         return lhs.x * rhs.x + lhs.y * rhs.y + lhs.z * rhs.z;
     }
+#endif
 };
 
 #endif

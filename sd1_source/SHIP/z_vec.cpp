@@ -1,8 +1,12 @@
 #include <math.h>
 #include "SHIP.h"
 
-CVECTOR::CVECTOR(float xValue, float yValue, float zValue) : x(xValue), y(yValue), z(zValue)
+CVECTOR &CVECTOR::Set(float xValue, float yValue, float zValue)
 {
+    x = xValue;
+    y = yValue;
+    z = zValue;
+    return *this;
 }
 
 float CVECTOR::LengthSq() const

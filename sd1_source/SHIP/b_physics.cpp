@@ -5,23 +5,32 @@
 #include <math.h>
 #include "SHIP.h"
 
+static inline float ShipVectorLength(const CVECTOR *vec)
+{
+    return (float)sqrt(vec->x * vec->x + vec->y * vec->y + vec->z * vec->z);
+}
+
+static inline CVECTOR ShipUnitVector(const CVECTOR *vec)
+{
+    float length = (float)sqrt(vec->x * vec->x + vec->y * vec->y + vec->z * vec->z);
+    return CVECTOR(vec->x / length, vec->y / length, vec->z / length);
+}
+
 // 0x10001160: SHIP::Update(SHIP_STATE *state, CVECTOR *wind, float dtime)
 int SHIP::Update(SHIP_STATE *state, CVECTOR *wind, float dtime)
 {
     try
     {
         float windFactor = 1.0f;
-        PLAYER *player = m_player;
-        if (player)
+        if (m_player)
         {
-            windFactor = player->m_ship.m_crewRatio;
+            windFactor = m_player->m_ship.m_crewRatio;
             if (windFactor < 0.0f)
                 windFactor = 0.0f;
             else if (windFactor > 0.5f)
                 windFactor = 0.5f;
             windFactor = windFactor * 1.2f + 0.40000001f;
-            int stat = player->GetStat(0);
-            windFactor = (float)stat * windFactor;
+            windFactor = (float)m_player->GetStat(0) * windFactor;
             windFactor = windFactor * 0.088888891f + 0.2f;
         }
 
@@ -44,82 +53,52 @@ int SHIP::Update(SHIP_STATE *state, CVECTOR *wind, float dtime)
         float worldZY = cosZ * sinX * cosY + sinZ * sinY;
         float worldZZ = cosX * cosY;
 
-        float windLen = (float)sqrt(wind->x * wind->x + wind->y * wind->y + wind->z * wind->z);
-        float windNormInputX = wind->x / windLen;
-        float windNormInputY = wind->y / windLen;
-        float windNormInputZ = wind->z / windLen;
-        CVECTOR windNorm(windNormInputX, windNormInputY, windNormInputZ);
-        float windX = windNorm.x;
-        float windY = windNorm.y;
-        float windZ = windNorm.z;
-
-        float axisLen = (float)sqrt(worldZZ * worldZZ + worldYZ * worldYZ + worldXZ * worldXZ);
-        float axisX = worldXZ / axisLen;
-        float axisY = worldYZ / axisLen;
-        float axisZ = worldZZ / axisLen;
-        CVECTOR axis(axisX, axisY, axisZ);
-        float axisCopyX = axis.x;
-        float axisCopyY = axis.y;
-        float axisCopyZ = axis.z;
-
-        float dot = windZ * axisCopyZ + windY * axisCopyY + windX * axisCopyX;
+        CVECTOR axis = CVECTOR(worldXZ, worldYZ, worldZZ);
+        CVECTOR windNorm = !(*wind);
+        CVECTOR axisNorm = !axis;
+        float dot = windNorm.x * axisNorm.x + windNorm.y * axisNorm.y + windNorm.z * axisNorm.z;
         if (dot > 1.0f)
             dot = 1.0f;
         else if (dot < -1.0f)
             dot = -1.0f;
         float angle = (float)acos((double)dot);
 
-        float windSpeed = (float)sqrt(wind->x * wind->x + wind->y * wind->y + wind->z * wind->z);
-        float halfCos = (float)cos((double)(angle * 0.5f));
-        float lateralWindForce = ((1.0 - halfCos) * halfCos + 0.4000000059604645)
-                                 * (windSpeed * state->m_windForceScale) * state->m_sailState;
+        CVECTOR windForce;
+        windForce.x = ((1.0 - cos(angle * 0.5f)) * cos(angle * 0.5f) + 0.4000000059604645)
+                      * (ShipVectorLength(wind) * state->m_windForceScale) * state->m_sailState;
 
-        float windSideDot = windNorm.x * m_matrix.m00 + windNorm.y * m_matrix.m01 + windNorm.z * m_matrix.m02;
-        if (windSideDot < 0.0)
-            lateralWindForce = -lateralWindForce;
+        if ((ShipUnitVector(wind) | CVECTOR(m_matrix.m00, m_matrix.m01, m_matrix.m02)) < 0.0)
+            windForce.x = -windForce.x;
 
-        float forwardWindForce =
-            (halfCos * halfCos + 0.4000000059604645) * (windSpeed * state->m_windForceScale) * state->m_sailState;
+        windForce.y = 0.0f;
+        windForce.z = (cos(angle * 0.5f) * cos(angle * 0.5f) + 0.4000000059604645)
+                      * (ShipVectorLength(wind) * state->m_windForceScale) * state->m_sailState;
 
-        float forceX = -(state->m_turnDrag * state->m_speed.x);
-        float forceZ = -(state->m_speed.z * state->m_forwardDrag);
-        forceZ += forwardWindForce;
-        forceX += lateralWindForce;
+        CVECTOR dragForce;
+        dragForce.x = -(state->m_turnDrag * state->m_speed.x);
+        dragForce.y = 0.0f;
+        dragForce.z = -(state->m_speed.z * state->m_forwardDrag);
 
-        float windScale = windFactor * 0.30000001f;
-        float scaledForceZ = forceZ * windScale;
-        float scaledForceX = forceX * windScale;
-        float mass = state->m_mass;
-        float accelerationZ = scaledForceZ / mass;
-        float accelerationY = 0.0f / mass;
-        float accelerationX = scaledForceX / mass;
+        state->m_speed += (dragForce + windForce) * (windFactor * 0.30000001f) / state->m_mass;
 
-        state->m_speed.x = accelerationX + state->m_speed.x;
-        state->m_speed.y = accelerationY + state->m_speed.y;
-        state->m_speed.z = accelerationZ + state->m_speed.z;
+        CVECTOR moveStep = dtime * state->m_speed;
 
-        float stepZ = dtime * state->m_speed.z;
-        float stepY = dtime * state->m_speed.y;
-        float stepX = dtime * state->m_speed.x;
+        state->m_pos.x += moveStep.z * worldXZ + moveStep.y * worldXY + moveStep.x * worldXX;
+        state->m_pos.y += moveStep.z * worldYZ + moveStep.y * worldYY + moveStep.x * worldYX;
+        state->m_pos.z += moveStep.z * worldZZ + moveStep.y * worldZY + moveStep.x * worldZX;
 
-        state->m_pos.x = stepZ * worldXZ + stepY * worldXY + stepX * worldXX + state->m_pos.x;
-        state->m_pos.y = stepZ * worldYZ + stepY * worldYY + stepX * worldYX + state->m_pos.y;
-        state->m_pos.z = stepZ * worldZZ + stepY * worldZY + stepX * worldZX + state->m_pos.z;
-
-        float windSteerTorque = state->m_steer * state->m_windForceScale * windSpeed * 0.5f;
+        float windSteerTorque = state->m_steer * state->m_windForceScale * ShipVectorLength(wind) * 0.5f;
         float angularDragTorque = state->m_angSpeed.y * state->m_turnDrag * -0.039999999f;
         float sailLevelFactor = 1.0f;
-        int sailLevel = state->m_sailLevel;
-        if (sailLevel == 1)
+        if (state->m_sailLevel == 1)
             sailLevelFactor = 1.4f;
-        else if (sailLevel == 2)
+        else if (state->m_sailLevel == 2)
             sailLevelFactor = 0.60000002f;
-        float newAngSpeedY =
+        state->m_angSpeed.y =
             (angularDragTorque + windSteerTorque) * sailLevelFactor * windFactor / state->m_mass + state->m_angSpeed.y;
-        state->m_angSpeed.y = newAngSpeedY;
-        state->m_ang.y = newAngSpeedY * dtime + state->m_ang.y;
-        state->m_angSpeed.z = newAngSpeedY * 0.80000001f;
-        return sailLevel;
+        state->m_ang.y = state->m_angSpeed.y * dtime + state->m_ang.y;
+        state->m_angSpeed.z = state->m_angSpeed.y * 0.80000001f;
+        return state->m_sailLevel;
     }
     catch (int exceptionCode)
     {
