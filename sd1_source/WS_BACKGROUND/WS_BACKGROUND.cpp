@@ -353,58 +353,62 @@ void WS_BACKGROUND::QuadInit()
         }
     }
 
-    float quarter = 0.25f;
+    RECT_F base;
+    memset(&base, 0, sizeof(base));
+    base.right = 0.25f;
+    base.bottom = 0.25f;
+    RECT_F rect;
 
     for (int band = 0; band < 8; ++band)
     {
-        RECT_F rect;
-        rect.left = 0;
-        rect.right = quarter;
-        rect.bottom = quarter;
-        rect.top = 0;
-
         switch (band)
         {
             case 2:
-                rect.Offset(quarter, 0);
+                rect = base;
+                rect.Offset(0.25f, 0.0f);
                 break;
             case 3:
-                rect.Offset(quarter, 0.75f);
+                rect = base;
+                rect.Offset(0.25f, 0.75f);
                 break;
             case 0:
-                rect.Offset(0, quarter);
+                rect = base;
+                rect.Offset(0.0f, 0.25f);
                 break;
             case 1:
-                rect.Offset(quarter, quarter);
+                rect = base;
+                rect.Offset(0.75f, 0.25f);
                 break;
             case 4:
-                rect.Offset(0, 0);
+                rect = base;
+                rect.Offset(0.0f, 0.0f);
                 break;
             case 7:
-                rect.Offset(0, 0.75f);
+                rect = base;
+                rect.Offset(0.0f, 0.75f);
                 break;
             case 5:
-                rect.Offset(quarter, 0);
+                rect = base;
+                rect.Offset(0.75f, 0.0f);
                 break;
             case 6:
+                rect = base;
                 rect.Offset(0.75f, 0.75f);
                 break;
         }
 
-        WS_BACKGROUND_QUAD *q = &m_quad[band * 6];
-
-        q[0].x2 = rect.left;
-        q[0].y2 = rect.top;
-        q[1].x2 = rect.left;
-        q[1].y2 = rect.bottom;
-        q[2].x2 = rect.right;
-        q[2].y2 = rect.top;
-        q[3].x2 = rect.right;
-        q[3].y2 = rect.top;
-        q[4].x2 = rect.left;
-        q[4].y2 = rect.bottom;
-        q[5].x2 = rect.right;
-        q[5].y2 = rect.bottom;
+        m_quad[band * 6 + 0].x2 = rect.left;
+        m_quad[band * 6 + 1].x2 = rect.left;
+        m_quad[band * 6 + 2].x2 = rect.right;
+        m_quad[band * 6 + 0].y2 = rect.top;
+        m_quad[band * 6 + 1].y2 = rect.bottom;
+        m_quad[band * 6 + 2].y2 = rect.top;
+        m_quad[band * 6 + 3].x2 = rect.right;
+        m_quad[band * 6 + 4].x2 = rect.left;
+        m_quad[band * 6 + 5].x2 = rect.right;
+        m_quad[band * 6 + 3].y2 = rect.top;
+        m_quad[band * 6 + 4].y2 = rect.bottom;
+        m_quad[band * 6 + 5].y2 = rect.bottom;
     }
 }
 

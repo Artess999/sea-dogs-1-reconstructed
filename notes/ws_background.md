@@ -1,7 +1,7 @@
 # WS_BACKGROUND — first round record
 
-Status: **IN PROGRESS** (2026-12-23). 19 rows (18 module functions + the CRT
-startup), all implemented, Accuracy **93.42%**, Progress **93.42%**; `datacmp`
+Status: **IN PROGRESS** (2026-12-25). 19 rows (18 module functions + the CRT
+startup), all implemented, Accuracy **96.63%**, Progress **96.63%**; `datacmp`
 0 issues (5 globals, raw compare); both vtables 100; Rich set identical
 including counts (`COMPILER-MATCH`, two module objects like `WS_VMENU`).
 
@@ -9,7 +9,7 @@ including counts (`COMPILER-MATCH`, two module objects like `WS_VMENU`).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **93.42%**, Progress **93.42%**, Implemented 19/19 |
+| `reccmp --nolib` | Accuracy **96.63%**, Progress **96.63%**, Implemented 19/19 |
 | `datacmp --all` | 0 issues, 5 variables |
 | toolchain | VS6 SP3 (`C2` 12.00.8447) + RTM `VC98\LIB`, `/ML`; Rich identical including counts (39 / 1 / 45 / 3 / **2** / 9 / 3) |
 | target flags | `/O2` plus `/Ow` (`tools/recon/targets.json` row `WS_BACKGROUND`) |
@@ -32,7 +32,7 @@ including counts (`COMPILER-MATCH`, two module objects like `WS_VMENU`).
 | 0x100016a0 | slot 4, flag dispatch (65 B) | `?f4@WS_BACKGROUND@@UAEKKK@Z` | 100 |
 | 0x100016f0 | `ProcessMessage` (547 B) | `?ProcessMessage@WS_BACKGROUND@@UAEKPAE@Z` | 100 |
 | 0x10001960 | face expansion (125 B) | `?Faces@WS_BACKGROUND@@QAEXKM@Z` | 100 |
-| 0x100019e0 | quad init (483 B) | `?QuadInit@WS_BACKGROUND@@QAEXXZ` | 39.13 |
+| 0x100019e0 | quad init (483 B) | `?QuadInit@WS_BACKGROUND@@QAEXXZ` | 100 |
 | 0x10001bf0 | band layout (1120 B) | `?QuadBand@WS_BACKGROUND@@QAEXXZ` | 35.92 |
 | 0x10002070 | quad pass (387 B) | `?DrawQuads@WS_BACKGROUND@@QAEXXZ` | 100 |
 | 0x10002200 | `ret 0Ch` (slot 5) | `?f5@WS_BACKGROUND@@UAEKKKK@Z` | 100 |
@@ -161,17 +161,12 @@ at +0x18/+0x1C.
    area coordinates, then writes the six quads' corner pairs; the reference
    stores one of them from the FP stack, so the same value is written twice.
    The remaining gap is the exact per-case values and the scheduling.
-2. **`QuadInit` 0.3913** — the structure is right (zero 0x600, 48 quads with
-   `color/back/v/u`, then 8 bands with a switch on the offset and six corner
-   pairs) but the rect/switch scheduling still differs; reference wastes no
-   space between the band switch and the shared `Offset` call. Tried and
-   **rejected twice**: initialising the four rectangle fields inside every case
-   (which is where the reference's stores sit) scores *worse*, 0.3125, with the
-   `RECT_F` declared inside the loop and also with it declared outside (the
-   initialiser-before-switch form keeps 0.3966), because
-   the initialiser then stops being loop-invariant for the scheduler. The
-   per-case stores in the reference are tail-merged copies of one initialiser,
-   not eight source assignments.
+2. **`QuadInit` closed** (2026-12-25) — 0.3913 -> 1.0000. The WS_BACKGROUND
+   reference body is byte-identical to the XWINDOWS copy, so the XWINDOWS
+   source shape closes it too: `RECT_F base` zeroed through
+   `memset(&base, 0, sizeof(base))`, `base.right`/`base.bottom` set to `0.25f`,
+   per-case `rect = base` copies, and the 12 tail stores grouped as three `x2`,
+   three `y2`, three `x2`, three `y2`.
 
 ## Init closure (2026-12-23)
 
@@ -184,7 +179,7 @@ at +0x18/+0x1C.
 `/Ow` removes the store/load alias edge that kept the texture-call setup after
 the face stores; the reference hoists `m_service`, the `SERVICE` vtable and the
 first texture path ahead of them. With `/Ow` every other 100% row in the module
-stays 100%; `QuadInit` stays 39.13, `QuadBand` moves 36.67 -> 35.92.
+stays 100%; `QuadBand` moves 36.67 -> 35.92.
 
 ## Faces closure (2026-12-22)
 
@@ -217,7 +212,7 @@ The canonical signature is `?ProcessMessage@WS_BACKGROUND@@UAEKPAE@Z`
 (`unsigned char *`, queued as `WS_BACKGROUND::ProcessMessage(unsigned char *)`);
 the reference has no signature string for this module. `datacmp` remains 0
 issues, and the method left the queue after refresh (`reccmp --nolib`:
-Implemented 19/19, Accuracy 93.42%, Progress 93.42%).
+Implemented 19/19, Accuracy 96.63%, Progress 96.63%).
 
 ## Audit round (2026-12-13): residues are shape, not missing work
 
@@ -228,7 +223,7 @@ output) and the member-store sets:
 |---|---|---|---|
 | `DrawFrame` | 127 / 127 | 0 / 0 | pure ordering |
 | `QuadBand` | 274 / 249 | all 22 `[esi+off]` member stores present, same offsets and counts | scheduling/register |
-| `QuadInit` | 135 / 95 | 52 / 12 (the per-case rect rebuild, `0x3966`) | shape, reachable but not matched |
+| `QuadInit` | 135 / 135 | 0 / 0 | exact (closed 2026-12-25) |
 | `Init` | 150 / 150 | 0 / 0 | exact (closed 2026-12-23) |
 | `ProcessMessage` | 227 / 228 | 6 / 7 (head-copy base register) | register/order |
 | `Faces` | 24 / 22 | 3 / 1 (reference keeps `h` in an `[esp+8]` temp and reloads it for the second store) | scheduling |
@@ -239,14 +234,8 @@ traffic (`fild` 11/8, `fld` 13/8, `fsub` 10/4): the reference hoists
 them in cases 2/3 and 0/1.
 
 Shapes tried this round and **rejected by the score** (all reverted):
-- `QuadInit`, rect initialiser inside every case, with and without the
-  pre-switch initialiser: 0.3154 / 0.3154 (the compiler emits immediates where
-  the reference stores the two `0.25` values from `ebx`/`edi`).
-- `QuadInit`, `RECT_F rect = base;` template copy per band: 0.3125.
 - `QuadBand`, `w`/`h` floor results hoisted before the band switch: 0.3158.
-The reference's per-case rect stores are tail-merged copies of one initialiser
-with the `quarter` constant living in a stack slot and two registers; that shape
-was not reached from C++ this round.
+`QuadInit` closes with the exact XWINDOWS source shape (see Residues).
 
 ## Missed-method audit (2026-12-13)
 
