@@ -3,10 +3,51 @@
 Status: **IN PROGRESS** (target closure still open). Current RTM measurement:
 
 - `Implemented: 100.00% (97/97)`
-- `Accuracy: 85.45%`, `Progress: 85.45%`
-- `.text` accepted/analysis parity: `0x122f0` bytes on both sides
+- `Accuracy: 85.82%`, `Progress: 85.82%`
+- `.text` accepted/analysis parity: `0x125e0` bytes on both sides
 - `datacmp` 363 variables / 0 issues, `verexp` empty, 6/6 vtables 100%
 - C4715 is expected for `SendTargetEvent` (reference leaves EAX unchanged on non-return paths); existing `h_mapui.cpp` C4244 warnings remain
+
+## `NAVIGATOR::Realize` 50.54% -> 77.63% and quad-helper ABI correction (2026-12-25)
+
+Checked `0x10005700` against the REA IDA dump
+`ref/rea/ida/NAVIGATOR/asm/10005700.asm` and pseudocode
+`ref/rea/ida/NAVIGATOR/pseudocode/functions/10005700.c`. The quad helpers
+had the wrong calling convention and parameter grouping: reference call sites
+load `this` into ECX, copy the first four float arguments as one 16-byte
+struct, and for `BuildQuadColor`/`BuildQuadU`/`BuildQuadRot` copy a second
+16-byte UV struct. Restored `BuildQuad`, `BuildQuadColor`, `BuildQuadU`,
+`BuildQuadU2`, `BuildQuadRot` and `BuildRotatedQuad` as `NAVIGATOR` member
+methods taking `NAV_QUAD_RECT`/`NAV_QUAD_UV`/`NAV_QUAD_BASE` by value, and
+updated the `h_mapui.cpp` call sites and annotation symbols. `BuildQuad`,
+`BuildQuadColor`, `BuildQuadU`, `BuildQuadU2` and `BuildQuadRot` are now
+**100.00%**; `DrawMap` rises 46.40% -> 51.02%.
+
+`NAVIGATOR::Realize` was rewritten to the reference structure:
+
+1. `quadRect`/`quadUV` are function-scope `NAV_QUAD_*` locals reused for the
+   gauge-status, gauge-info, main-button and compass quads; `barTop` is a
+   local reused by the gauge status loop.
+2. The gauge status loop uses `switch (j)` with cases 1..3 and no default,
+   assigning the rect/UV fields per case; the threshold branch writes
+   `vBottom` before `vTop` with the reference `> 0.99000001f` polarity.
+3. The gauge info label loop uses `for (i = 1; i < 4; ++i)` with
+   `m_gauges[i]`, `xOffsets[i - 1]`, `yOffsets[i - 1]`, producing the
+   reference stack gauge-offset slot; the compass quad writes `bottom` before
+   `top`.
+4. `SetRenderState`, ammo, button, compass, wind and state-restore blocks were
+   aligned to the reference field/state order and `Double`/`Float` helper
+   forms checked against the REA dump.
+
+Residue: reference frame is `0x190` and ours `0x18c` (one missing 4-byte
+scalar stack slot around the label-loop `x`/`textWidth`/`current` temporaries);
+the remaining stack-slot assignment order (`panelLeft`/`barX`/`yoff`),
+status/info struct-field scheduling, and wind-text conversion scheduling
+(`(int)(float)MeasureCurrentText` emits `fild`/`__ftol` in the reference while
+our local form lets the optimizer fold/delay it) are VC6 scheduling/stack
+colouring ties. No missing reference logic. Module measured **85.82% /
+85.82%**, `Implemented 100.00% (97/97)`, `.text` parity `0x125e0`, `datacmp`
+363 variables / 0 issues, `verexp` empty, 6/6 vtables 100%.
 
 ## `NAVIGATOR::Execute` 55.71% -> 74.29% (functional identity pass, 2026-12-25)
 

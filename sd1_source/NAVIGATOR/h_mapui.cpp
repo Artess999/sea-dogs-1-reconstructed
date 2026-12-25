@@ -749,7 +749,9 @@ int NAVIGATOR::DrawMap()
             float quadBottom = (float)(compassCenterY - heightOffset);
             float quadTop = (float)(heightOffset + compassCenterY);
             float clipLeft = compassCenterX - 64.0f + 7.0f;
-            BuildQuadU(quadLeft, quadRight, quadTop, quadBottom, 0.0f, 1.0f, 1.0f, 0.0f, quad, clipLeft);
+            NAV_QUAD_RECT quadRect = {quadLeft, quadRight, quadTop, quadBottom};
+            NAV_QUAD_UV quadUV = {0.0f, 1.0f, 1.0f, 0.0f};
+            BuildQuadU(quadRect, quadUV, quad, clipLeft);
             m_renderService->DrawProjectedTriangles((dword)quad, (dword)(dword)g_babaTopTexture);
             m_renderService->DrawProjectedTriangles((dword)&quad[3], (dword)(dword)g_babaTopTexture);
 
@@ -761,7 +763,11 @@ int NAVIGATOR::DrawMap()
             quadBottom = (float)(compassCenterY2 - heightOffset2);
             quadTop = (float)(heightOffset2 + compassCenterY2);
             float clipRight = (float)(compassCenterX2 + 64.0 - 7.0);
-            BuildQuadU2(quadLeft, quadRight, quadTop, quadBottom, 0.0f, 1.0f, 1.0f, 0.0f, quad, clipRight);
+            quadRect.left = quadLeft;
+            quadRect.right = quadRight;
+            quadRect.top = quadTop;
+            quadRect.bottom = quadBottom;
+            BuildQuadU2(quadRect, quadUV, quad, clipRight);
             m_renderService->DrawProjectedTriangles((dword)quad, (dword)(dword)g_babaTopTexture);
             m_renderService->DrawProjectedTriangles((dword)&quad[3], (dword)(dword)g_babaTopTexture);
 
@@ -772,8 +778,11 @@ int NAVIGATOR::DrawMap()
             double compassCenterY3 = (double)m_map.m_compassCenterY;
             quadBottom = (float)(quadScale * scaleXExtent * 4.0 + compassCenterY3);
             quadTop = (float)(quadHalfWidth * scaleXExtent + compassCenterY3);
-            BuildQuadRot(quadLeft, quadRight, quadTop, quadBottom, 0.0f, 1.0f, 1.0f, 0.0f, quad,
-                         (int)(compassCenterY3 + 64.0 - 7.0));
+            quadRect.left = quadLeft;
+            quadRect.right = quadRight;
+            quadRect.top = quadTop;
+            quadRect.bottom = quadBottom;
+            BuildQuadRot(quadRect, quadUV, quad, (int)(compassCenterY3 + 64.0 - 7.0));
             m_renderService->DrawProjectedTriangles((dword)quad, (dword)(dword)g_babaBottomTexture);
             m_renderService->DrawProjectedTriangles((dword)&quad[3], (dword)(dword)g_babaBottomTexture);
         }
@@ -837,8 +846,8 @@ int NAVIGATOR::DrawMap()
                             markerAngle = refAngle + 3.141592653589793 - e->m_value[4];
                         float markerCos = (float)cos(markerAngle);
                         float markerSin = (float)sin(markerAngle);
-                        BuildRotatedQuad(markerOriginX, markerSizeY, markerSizeZ, markerOriginY, markerCenterX,
-                                         (float)markerCenterY, markerCos, markerSin, quad);
+                        NAV_QUAD_BASE markerRect = {markerOriginX, markerSizeY, markerSizeZ, markerOriginY};
+                        BuildRotatedQuad(markerRect, markerCenterX, (float)markerCenterY, markerCos, markerSin, quad);
                         SHIP_API *markerEntity = (SHIP_API *)m_api->GetEntity((dword)t->id);
                         int color;
                         if (markerEntity)

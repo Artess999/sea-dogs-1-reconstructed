@@ -756,19 +756,31 @@ public:
     float m_value[6];    // +0x140 .. +0x157
 };
 
-// The exported entity: 11-slot vtable, 0x7F438 bytes.
-void __stdcall BuildQuad(float left, float right, float top, float bottom, D3D_TLVERTEX *verts);
-void __stdcall BuildQuadColor(float left, float right, float top, float bottom, float uLeft, float uRight, float vTop,
-                              float vBottom, D3D_TLVERTEX *verts);
-void __stdcall BuildQuadU(float left, float right, float top, float bottom, float uLeft, float uRight, float vTop,
-                          float vBottom, D3D_TLVERTEX *verts, float clipX);
-void __stdcall BuildQuadU2(float left, float right, float top, float bottom, float uLeft, float uRight, float vTop,
-                           float vBottom, D3D_TLVERTEX *verts, float clipX);
-void __stdcall BuildQuadRot(float left, float right, float top, float bottom, float uLeft, float uRight, float vTop,
-                            float vBottom, D3D_TLVERTEX *verts, int clipY);
-void __stdcall BuildRotatedQuad(float originX, float width, float height, float originY, float offsetX, float offsetY,
-                                float cosAngle, float sinAngle, D3D_TLVERTEX *verts);
+struct NAV_QUAD_RECT
+{
+    float left;    // +0x00
+    float right;   // +0x04
+    float top;     // +0x08
+    float bottom;  // +0x0C
+};
 
+struct NAV_QUAD_UV
+{
+    float uLeft;    // +0x00
+    float uRight;   // +0x04
+    float vTop;     // +0x08
+    float vBottom;  // +0x0C
+};
+
+struct NAV_QUAD_BASE
+{
+    float originX;  // +0x00
+    float width;    // +0x04
+    float height;   // +0x08
+    float originY;  // +0x0C
+};
+
+// The exported entity: 11-slot vtable, 0x7F438 bytes.
 class NAVIGATOR : public NAVIGATOR_BASE
 {
 public:
@@ -800,6 +812,13 @@ public:
     int UpdateGame(float angleParam, int, int);
     int UpdateCompassUV(int id, void *, float scale);
     int RotateCompassUV(int id, void *);
+    void BuildQuad(NAV_QUAD_RECT rect, D3D_TLVERTEX *verts);
+    void BuildQuadColor(NAV_QUAD_RECT rect, NAV_QUAD_UV uv, D3D_TLVERTEX *verts);
+    void BuildQuadU(NAV_QUAD_RECT rect, NAV_QUAD_UV uv, D3D_TLVERTEX *verts, float clipX);
+    void BuildQuadU2(NAV_QUAD_RECT rect, NAV_QUAD_UV uv, D3D_TLVERTEX *verts, float clipX);
+    void BuildQuadRot(NAV_QUAD_RECT rect, NAV_QUAD_UV uv, D3D_TLVERTEX *verts, int clipY);
+    void BuildRotatedQuad(NAV_QUAD_BASE rect, float offsetX, float offsetY, float cosAngle, float sinAngle,
+                          D3D_TLVERTEX *verts);
 
     VAPI *m_api;               // +0x158
     VAPI *m_dispatch;          // +0x15C

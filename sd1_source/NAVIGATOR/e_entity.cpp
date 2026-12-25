@@ -941,7 +941,19 @@ dword NAVIGATOR::Execute(dword delta)
 long NAVIGATOR::Realize(dword, long viewIndex)
 {
     int i;
+    int j;
     int k;
+    NAV_QUAD_RECT quadRect;
+    NAV_QUAD_UV quadUV;
+    float x;
+    int textWidth;
+    int ids[4];
+    int modes[4];
+    float yOffsets[3];
+    float xOffsets[3];
+    int savedStates[4];
+    int oldStates[4];
+    char buffer[256];
 
     if (m_ui.m_currentShip && !m_api->GetCameraSlotByIndex(viewIndex))
     {
@@ -953,8 +965,6 @@ long NAVIGATOR::Realize(dword, long viewIndex)
         rect.bottom = height;
         rect.top = 0.0f;
         m_api->SetFontClipRect(rect, 0);
-        int ids[4];
-        int modes[4];
         ids[0] = 23;
         ids[1] = 27;
         ids[2] = 18;
@@ -964,15 +974,10 @@ long NAVIGATOR::Realize(dword, long viewIndex)
         modes[2] = 1;
         modes[3] = 1;
         m_api->SetFontCacheClipRect(0);
-        int panelStates[11];
-        for (i = 0; i < 11; ++i)
-            panelStates[i] = 0;
         for (i = 0; i < 4; ++i)
         {
-            int panelId = ids[i];
-            int savedState = (int)m_renderService->GetRenderState((dword)panelId, (dword)&panelStates[i + 7]);
-            panelStates[i + 3] = savedState;
-            m_renderService->SetRenderState((dword)panelId, (dword)modes[i]);
+            savedStates[i] = (int)m_renderService->GetRenderState((dword)ids[i], (dword)&oldStates[i]);
+            m_renderService->SetRenderState((dword)ids[i], (dword)modes[i]);
         }
         m_renderService->SetRenderState(RENDER_STATE_TEXTUREADDRESS, RENDER_TADDRESS_CLAMP);
         m_renderService->SetRenderState(RENDER_STATE_ZFUNC, RENDER_COMPARE_ALWAYS);
@@ -988,59 +993,62 @@ long NAVIGATOR::Realize(dword, long viewIndex)
                 dword mapMode = (dword)m_map.m_mapMode;
                 if (mapMode & 4)
                 {
-                    float barX = (mapMode & 1) ? 138.0f : 5.0f;
                     float panelLeft = (float)m_ui.m_width - 128.0f - 5.5f;
-                    float panelRight = panelLeft + 128.0f;
+                    float barX = (mapMode & 1) ? 138.0f : 5.0f;
                     float barTop = barX + 14.0f;
-                    BuildQuadColor(panelLeft, panelRight, barTop, barX, 0.0f, 1.0f, 0.4140625f, 0.2109375f,
-                                   m_map.m_verts);
+                    quadRect.left = panelLeft;
+                    quadRect.right = panelLeft + 128.0f;
+                    quadRect.top = barTop;
+                    quadRect.bottom = barX;
+                    quadUV.uLeft = 0.0f;
+                    quadUV.uRight = 1.0f;
+                    quadUV.vTop = 0.4140625f;
+                    quadUV.vBottom = 0.2109375f;
+                    BuildQuadColor(quadRect, quadUV, m_map.m_verts);
                     m_renderService->DrawProjectedTriangles((dword)&m_map.m_verts[0],
                                                             (dword)(dword)m_map.m_gunsStatusTexture);
                     m_renderService->DrawProjectedTriangles((dword)&m_map.m_verts[3],
                                                             (dword)(dword)m_map.m_gunsStatusTexture);
-                    for (int j = 1; j < 4; ++j)
+                    for (j = 1; j < 4; ++j)
                     {
-                        NAVIGATOR_SHIP_DATA *ship = m_ui.m_currentShip;
-                        float top = barX;
-                        float bottom = barX + 14.0f;
-                        float x0;
-                        float x1;
-                        float u0;
-                        float u1;
-                        if (j == 1)
+                        switch (j)
                         {
-                            x0 = panelLeft + 4.0f;
-                            x1 = ship->m_gauges[1].m_ratio * 39.0f + x0;
-                            u0 = 0.03125f;
-                            u1 = ship->m_gauges[1].m_ratio * 0.3046875f + 0.03125f;
+                            case 1:
+                                quadRect.left = panelLeft + 4.0f;
+                                quadRect.top = barTop;
+                                quadRect.bottom = barX;
+                                quadRect.right = m_ui.m_currentShip->m_gauges[1].m_ratio * 39.0f + quadRect.left;
+                                quadUV.uLeft = 0.03125f;
+                                quadUV.uRight = m_ui.m_currentShip->m_gauges[1].m_ratio * 0.3046875f + 0.03125f;
+                                break;
+                            case 2:
+                                quadRect.left = panelLeft + 44.0f;
+                                quadRect.top = barTop;
+                                quadRect.bottom = barX;
+                                quadRect.right = m_ui.m_currentShip->m_gauges[2].m_ratio * 40.0f + quadRect.left;
+                                quadUV.uLeft = 0.34375f;
+                                quadUV.uRight = m_ui.m_currentShip->m_gauges[2].m_ratio * 0.3125f + 0.34375f;
+                                break;
+                            case 3:
+                                quadRect.left = panelLeft + 85.0f;
+                                quadRect.top = barTop;
+                                quadRect.bottom = barX;
+                                quadRect.right = m_ui.m_currentShip->m_gauges[3].m_ratio * 40.0f + quadRect.left;
+                                quadUV.uLeft = 0.6640625f;
+                                quadUV.uRight = m_ui.m_currentShip->m_gauges[3].m_ratio * 0.3125f + 0.6640625f;
+                                break;
                         }
-                        else if (j == 2)
+                        if (m_ui.m_currentShip->m_gauges[j].m_ratio > 0.99000001f)
                         {
-                            x0 = panelLeft + 44.0f;
-                            x1 = ship->m_gauges[2].m_ratio * 40.0f + x0;
-                            u0 = 0.34375f;
-                            u1 = ship->m_gauges[2].m_ratio * 0.3125f + 0.34375f;
-                        }
-                        else
-                        {
-                            x0 = panelLeft + 85.0f;
-                            x1 = ship->m_gauges[3].m_ratio * 40.0f + x0;
-                            u0 = 0.6640625f;
-                            u1 = ship->m_gauges[3].m_ratio * 0.3125f + 0.6640625f;
-                        }
-                        float texV0;
-                        float texV1;
-                        if (ship->m_gauges[j].m_ratio <= 0.99000001f)
-                        {
-                            texV0 = 0.2109375f;
-                            texV1 = 0.0078125f;
+                            quadUV.vBottom = 0.4140625f;
+                            quadUV.vTop = 0.6171875f;
                         }
                         else
                         {
-                            texV0 = 0.6171875f;
-                            texV1 = 0.4140625f;
+                            quadUV.vBottom = 0.0078125f;
+                            quadUV.vTop = 0.2109375f;
                         }
-                        BuildQuadColor(x0, x1, bottom, top, u0, u1, texV0, texV1, m_map.m_verts);
+                        BuildQuadColor(quadRect, quadUV, m_map.m_verts);
                         m_renderService->DrawProjectedTriangles((dword)&m_map.m_verts[0],
                                                                 (dword)(dword)m_map.m_gunsStatusTexture);
                         m_renderService->DrawProjectedTriangles((dword)&m_map.m_verts[3],
@@ -1048,37 +1056,48 @@ long NAVIGATOR::Realize(dword, long viewIndex)
                     }
                 }
             }
-            if (!m_ui.m_hideInterface)
+        }
+
+        if (!m_ui.m_hideInterface)
+        {
+            if (m_ui.m_currentShip)
             {
-                if (m_ui.m_currentShip)
+                dword flags = (dword)m_map.m_mapMode;
+                if (flags & 2)
                 {
-                    dword flags = (dword)m_map.m_mapMode;
-                    if (flags & 2)
+                    float yoff = (flags & 4) ? 13.0f : 0.0f;
+                    float barX = (flags & 1) ? 138.0f : 5.0f;
+                    float panelLeft = (float)m_ui.m_width - 128.0f - 5.5f;
+                    float y0 = barX + yoff + 2.0f;
+                    float y1 = y0 + 58.0f;
+                    quadRect.left = panelLeft;
+                    quadRect.right = panelLeft + 128.0f;
+                    quadRect.top = y1;
+                    quadRect.bottom = y0;
+                    quadUV.uLeft = 0.0f;
+                    quadUV.uRight = 1.0f;
+                    quadUV.vTop = 0.921875f;
+                    quadUV.vBottom = 0.0f;
+                    BuildQuadColor(quadRect, quadUV, m_map.m_verts);
+                    m_renderService->DrawProjectedTriangles((dword)&m_map.m_verts[0],
+                                                            (dword)(dword)m_map.m_gunsInfoTexture);
+                    m_renderService->DrawProjectedTriangles((dword)&m_map.m_verts[3],
+                                                            (dword)(dword)m_map.m_gunsInfoTexture);
+                    xOffsets[0] = 13.0f;
+                    xOffsets[1] = 64.0f;
+                    xOffsets[2] = 114.0f;
+                    yOffsets[0] = 24.0f;
+                    yOffsets[1] = 5.0f;
+                    yOffsets[2] = 24.0f;
+                    for (i = 1; i < 4; ++i)
                     {
-                        float yoff = (flags & 4) ? 13.0f : 0.0f;
-                        float barX = (flags & 1) ? 138.0f : 5.0f;
-                        float panelLeft = (float)m_ui.m_width - 128.0f - 5.5f;
-                        float panelRight = panelLeft + 128.0f;
-                        float y0 = barX + yoff + 2.0f;
-                        float y1 = y0 + 58.0f;
-                        BuildQuadColor(panelLeft, panelRight, y1, y0, 0.0f, 1.0f, 0.921875f, 0.0f, m_map.m_verts);
-                        m_renderService->DrawProjectedTriangles((dword)&m_map.m_verts[0],
-                                                                (dword)(dword)m_map.m_gunsInfoTexture);
-                        m_renderService->DrawProjectedTriangles((dword)&m_map.m_verts[3],
-                                                                (dword)(dword)m_map.m_gunsInfoTexture);
-                        const float xoff[3] = {13.0f, 64.0f, 114.0f};
-                        const float yoffText[3] = {24.0f, 5.0f, 24.0f};
-                        char buffer[256];
-                        for (i = 0; i < 3; ++i)
-                        {
-                            m_api->SetCurrentFontPage((dword)m_map.m_font);
-                            sprintf(buffer, g_formatDecimalInt, m_ui.m_currentShip->m_gauges[i + 1].m_value);
-                            float x = panelLeft + xoff[i] + 2.0f;
-                            int textWidth = (int)m_api->MeasureCurrentText(buffer);
-                            int drawX = (int)(x - (float)textWidth * 0.5f);
-                            int drawY = (int)(barX + yoffText[i] + yoff);
-                            m_api->DrawCurrentPageText((dword)drawX, (dword)drawY, buffer);
-                        }
+                        m_api->SetCurrentFontPage((dword)m_map.m_font);
+                        sprintf(buffer, g_formatDecimalInt, m_ui.m_currentShip->m_gauges[i].m_value);
+                        x = panelLeft + xOffsets[i - 1] + 2.0f;
+                        textWidth = FloatToInt(TruncToFloat(m_api->MeasureCurrentText(buffer)));
+                        int drawX = (int)(x - (float)textWidth * 0.5f);
+                        int drawY = (int)(barX + yOffsets[i - 1] + yoff);
+                        m_api->DrawCurrentPageText((dword)drawX, (dword)drawY, buffer);
                     }
                 }
             }
@@ -1102,6 +1121,10 @@ long NAVIGATOR::Realize(dword, long viewIndex)
             m_ui.m_ammoCounts[NAV_AMMO_BOMBS] = m_ui.m_currentShip->GetItemCount(g_ammoItemNameBombs);
         }
         float buttonX = 5.0f;
+        quadUV.uLeft = 0.0062500001f;
+        quadUV.uRight = 1.0f;
+        quadUV.vTop = 0.7875000238f;
+        quadUV.vBottom = 0.0062500001f;
         if (!m_ui.m_hideInterface)
         {
             if (m_ui.m_currentShip)
@@ -1109,8 +1132,11 @@ long NAVIGATOR::Realize(dword, long viewIndex)
                 dword flags = m_ui.m_currentShip->m_statusFlags;
                 if ((flags & 2) && (flags & 0x40))
                 {
-                    BuildQuadColor(5.0f, 69.0f, 55.0f, 5.0f, 0.0062500001f, 1.0f, 0.7875000238f, 0.0062500001f,
-                                   m_map.m_verts);
+                    quadRect.left = 5.0f;
+                    quadRect.right = 69.0f;
+                    quadRect.top = 55.0f;
+                    quadRect.bottom = 5.0f;
+                    BuildQuadColor(quadRect, quadUV, m_map.m_verts);
                     dword tex = (dword)m_ui.m_cityButtonTexture;
                     m_renderService->DrawProjectedTriangles((dword)&m_map.m_verts[0], (dword)tex);
                     m_renderService->DrawProjectedTriangles((dword)&m_map.m_verts[3], (dword)tex);
@@ -1122,8 +1148,11 @@ long NAVIGATOR::Realize(dword, long viewIndex)
         {
             if (m_ui.m_currentShip && (m_ui.m_currentShip->m_statusFlags & 4))
             {
-                BuildQuadColor(buttonX, buttonX + 64.0f, 55.0f, 5.0f, 0.0062500001f, 1.0f, 0.7875000238f, 0.0062500001f,
-                               m_map.m_verts);
+                quadRect.left = buttonX;
+                quadRect.right = buttonX + 64.0f;
+                quadRect.top = 55.0f;
+                quadRect.bottom = 5.0f;
+                BuildQuadColor(quadRect, quadUV, m_map.m_verts);
                 dword tex = (dword)m_ui.m_boardButtonTexture;
                 m_renderService->DrawProjectedTriangles((dword)&m_map.m_verts[0], (dword)tex);
                 m_renderService->DrawProjectedTriangles((dword)&m_map.m_verts[3], (dword)tex);
@@ -1136,8 +1165,11 @@ long NAVIGATOR::Realize(dword, long viewIndex)
                     dword flags = m_ui.m_currentShip->m_statusFlags;
                     if ((flags & 0x10) && (flags & 0x40))
                     {
-                        BuildQuadColor(buttonX, buttonX + 64.0f, 55.0f, 5.0f, 0.0062500001f, 1.0f, 0.7875000238f,
-                                       0.0062500001f, m_map.m_verts);
+                        quadRect.left = buttonX;
+                        quadRect.right = buttonX + 64.0f;
+                        quadRect.top = 55.0f;
+                        quadRect.bottom = 5.0f;
+                        BuildQuadColor(quadRect, quadUV, m_map.m_verts);
                         dword tex = (dword)m_ui.m_assaultButtonTexture;
                         m_renderService->DrawProjectedTriangles((dword)&m_map.m_verts[0], (dword)tex);
                         m_renderService->DrawProjectedTriangles((dword)&m_map.m_verts[3], (dword)tex);
@@ -1174,25 +1206,27 @@ long NAVIGATOR::Realize(dword, long viewIndex)
                 m_renderService->SetRenderState((dword)ids[i], (dword)modes[i]);
             m_renderService->SetRenderState(RENDER_STATE_ALPHATESTENABLE, 1);
             m_renderService->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
-            int px = m_map.m_compassCenterX;
-            int py = m_map.m_compassCenterY;
-            BuildQuad((float)(px - 64), (float)(px + 64), (float)(py + 64), (float)(py - 64), m_map.m_verts);
+            NAV_QUAD_RECT compassRect;
+            compassRect.left = (float)(m_map.m_compassCenterX - 64);
+            compassRect.right = (float)(m_map.m_compassCenterX + 64);
+            compassRect.bottom = (float)(m_map.m_compassCenterY - 64);
+            compassRect.top = (float)(m_map.m_compassCenterY + 64);
+            BuildQuad(compassRect, m_map.m_verts);
             dword compassTex = (dword)m_map.m_compassGearTextureB;
             m_renderService->DrawProjectedTriangles((dword)&m_map.m_verts[0], (dword)compassTex);
             m_renderService->DrawProjectedTriangles((dword)&m_map.m_verts[3], (dword)compassTex);
             if (m_map.m_coordinator)
             {
                 m_api->SetCurrentFontPage((dword)m_map.m_font);
-                double windSpeed = m_map.m_coordinator->GetFloat(0);
-                double speed = current ? (double)current->m_speed.z * 33.0 : -1.0;
-                sprintf(m_map.m_speedText, g_formatSpeedFloat, speed);
-                sprintf(m_map.m_windSpeedText, g_formatWindSpeedFloat, windSpeed * 12.0);
-                int speedWidth = (int)m_api->MeasureCurrentText(m_map.m_speedText);
-                int speedX = (int)((double)(m_map.m_compassCenterX - 46) - (double)speedWidth * 0.5);
+                float windSpeed = m_map.m_coordinator->GetFloat(0);
+                sprintf(m_map.m_speedText, g_formatSpeedFloat, current ? current->m_speed.z * 33.0f : -1.0f);
+                sprintf(m_map.m_windSpeedText, g_formatWindSpeedFloat, windSpeed * 12.0f);
+                int speedWidth = DoubleToInt(TruncToDouble(m_api->MeasureCurrentText(m_map.m_speedText)));
+                int speedX = (int)((float)(m_map.m_compassCenterX - 46) - (float)speedWidth * 0.5f);
                 int speedY = (int)((double)(m_map.m_compassCenterY + 49));
                 m_api->DrawCurrentPageText((dword)speedX, (dword)speedY, m_map.m_speedText);
-                int windWidth = (int)m_api->MeasureCurrentText(m_map.m_windSpeedText);
-                int windX = (int)((double)(m_map.m_compassCenterX + 47) - (double)windWidth * 0.5);
+                int windWidth = DoubleToInt(TruncToDouble(m_api->MeasureCurrentText(m_map.m_windSpeedText)));
+                int windX = (int)((float)(m_map.m_compassCenterX + 47) - (float)windWidth * 0.5f);
                 int windY = (int)((double)(m_map.m_compassCenterY + 49));
                 m_api->DrawCurrentPageText((dword)windX, (dword)windY, m_map.m_windSpeedText);
             }
@@ -1201,8 +1235,8 @@ long NAVIGATOR::Realize(dword, long viewIndex)
         m_renderService->SetRenderState(RENDER_STATE_ALPHATESTENABLE, 0);
         for (k = 0; k < 4; ++k)
         {
-            if (!panelStates[k + 3])
-                m_renderService->SetRenderState((dword)ids[k], (dword)panelStates[k + 7]);
+            if (!savedStates[k])
+                m_renderService->SetRenderState((dword)ids[k], (dword)oldStates[k]);
         }
         m_renderService->SetRenderState(RENDER_STATE_TEXTUREADDRESS, RENDER_TADDRESS_WRAP);
         m_renderService->SetRenderState(RENDER_STATE_ZFUNC, RENDER_COMPARE_GREATEREQUAL);

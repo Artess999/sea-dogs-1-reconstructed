@@ -88,7 +88,7 @@ static __inline int NavFloatBits(float value)
     return bits.i;
 }
 
-void __stdcall BuildQuad(float left, float right, float top, float bottom, D3D_TLVERTEX *verts)
+void NAVIGATOR::BuildQuad(NAV_QUAD_RECT rect, D3D_TLVERTEX *verts)
 {
     memset(verts, 0, 0xC0);
     for (int i = 0; i < 6; ++i)
@@ -98,34 +98,33 @@ void __stdcall BuildQuad(float left, float right, float top, float bottom, D3D_T
         verts[i].rhw = 0.5f;
         verts[i].z = 0.99998999f;
     }
-    verts[0].x = left;
-    verts[0].y = bottom;
+    verts[0].x = rect.left;
+    verts[0].y = rect.bottom;
     verts[0].u = 0.0f;
     verts[0].v = 0.0f;
-    verts[1].x = left;
-    verts[1].y = top;
+    verts[1].x = rect.left;
+    verts[1].y = rect.top;
     verts[1].u = 0.0f;
     verts[1].v = 1.0f;
-    verts[2].x = right;
-    verts[2].y = bottom;
+    verts[2].x = rect.right;
+    verts[2].y = rect.bottom;
     verts[2].u = 1.0f;
     verts[2].v = 0.0f;
-    verts[3].x = right;
-    verts[3].y = bottom;
+    verts[3].x = rect.right;
+    verts[3].y = rect.bottom;
     verts[3].u = 1.0f;
     verts[3].v = 0.0f;
-    verts[4].x = left;
-    verts[4].y = top;
+    verts[4].x = rect.left;
+    verts[4].y = rect.top;
     verts[4].u = 0.0f;
     verts[4].v = 1.0f;
-    verts[5].x = right;
-    verts[5].y = top;
+    verts[5].x = rect.right;
+    verts[5].y = rect.top;
     verts[5].u = 1.0f;
     verts[5].v = 1.0f;
 }
 
-void __stdcall BuildQuadColor(float left, float right, float top, float bottom, float uLeft, float uRight, float vTop,
-                              float vBottom, D3D_TLVERTEX *verts)
+void NAVIGATOR::BuildQuadColor(NAV_QUAD_RECT rect, NAV_QUAD_UV uv, D3D_TLVERTEX *verts)
 {
     memset(verts, 0, 0xC0);
     for (int i = 0; i < 6; ++i)
@@ -135,34 +134,33 @@ void __stdcall BuildQuadColor(float left, float right, float top, float bottom, 
         verts[i].rhw = 0.5f;
         verts[i].z = 0.99998999f;
     }
-    verts[0].x = left;
-    verts[0].y = bottom;
-    verts[0].u = uLeft;
-    verts[0].v = vBottom;
-    verts[1].x = left;
-    verts[1].y = top;
-    verts[1].u = uLeft;
-    verts[1].v = vTop;
-    verts[2].x = right;
-    verts[2].y = bottom;
-    verts[2].u = uRight;
-    verts[2].v = vBottom;
-    verts[3].x = right;
-    verts[3].y = bottom;
-    verts[3].u = uRight;
-    verts[3].v = vBottom;
-    verts[4].x = left;
-    verts[4].y = top;
-    verts[4].u = uLeft;
-    verts[4].v = vTop;
-    verts[5].x = right;
-    verts[5].y = top;
-    verts[5].u = uRight;
-    verts[5].v = vTop;
+    verts[0].x = rect.left;
+    verts[0].y = rect.bottom;
+    verts[0].u = uv.uLeft;
+    verts[0].v = uv.vBottom;
+    verts[1].x = rect.left;
+    verts[1].y = rect.top;
+    verts[1].u = uv.uLeft;
+    verts[1].v = uv.vTop;
+    verts[2].x = rect.right;
+    verts[2].y = rect.bottom;
+    verts[2].u = uv.uRight;
+    verts[2].v = uv.vBottom;
+    verts[3].x = rect.right;
+    verts[3].y = rect.bottom;
+    verts[3].u = uv.uRight;
+    verts[3].v = uv.vBottom;
+    verts[4].x = rect.left;
+    verts[4].y = rect.top;
+    verts[4].u = uv.uLeft;
+    verts[4].v = uv.vTop;
+    verts[5].x = rect.right;
+    verts[5].y = rect.top;
+    verts[5].u = uv.uRight;
+    verts[5].v = uv.vTop;
 }
 
-void __stdcall BuildQuadU(float left, float right, float top, float bottom, float uLeft, float uRight, float vTop,
-                          float vBottom, D3D_TLVERTEX *verts, float clipX)
+void NAVIGATOR::BuildQuadU(NAV_QUAD_RECT rect, NAV_QUAD_UV uv, D3D_TLVERTEX *verts, float clipX)
 {
     memset(verts, 0, 0xC0);
     for (int i = 0; i < 6; ++i)
@@ -172,39 +170,38 @@ void __stdcall BuildQuadU(float left, float right, float top, float bottom, floa
         verts[i].rhw = 0.5f;
         verts[i].z = 0.99998999f;
     }
-    float width = right - left;
-    float du = uRight - uLeft;
-    float t = (left < clipX) ? (right - clipX) / width : 1.0f;
-    float x0 = right - t * width;
-    float u0 = uRight - t * du;
+    float width = rect.right - rect.left;
+    float du = uv.uRight - uv.uLeft;
+    float t = (rect.left < clipX) ? (rect.right - clipX) / width : 1.0f;
+    float x0 = rect.right - t * width;
+    float u0 = uv.uRight - t * du;
     verts[0].x = x0;
-    verts[0].y = bottom;
+    verts[0].y = rect.bottom;
     verts[0].u = u0;
-    verts[0].v = vBottom;
+    verts[0].v = uv.vBottom;
     verts[1].x = x0;
-    verts[1].y = top;
+    verts[1].y = rect.top;
     verts[1].u = u0;
-    verts[1].v = vTop;
-    verts[2].x = right;
-    verts[2].y = bottom;
-    verts[2].u = uRight;
-    verts[2].v = vBottom;
-    verts[3].x = right;
-    verts[3].y = bottom;
-    verts[3].u = uRight;
-    verts[3].v = vBottom;
+    verts[1].v = uv.vTop;
+    verts[2].x = rect.right;
+    verts[2].y = rect.bottom;
+    verts[2].u = uv.uRight;
+    verts[2].v = uv.vBottom;
+    verts[3].x = rect.right;
+    verts[3].y = rect.bottom;
+    verts[3].u = uv.uRight;
+    verts[3].v = uv.vBottom;
     verts[4].x = x0;
-    verts[4].y = top;
+    verts[4].y = rect.top;
     verts[4].u = u0;
-    verts[4].v = vTop;
-    verts[5].x = right;
-    verts[5].y = top;
-    verts[5].u = uRight;
-    verts[5].v = vTop;
+    verts[4].v = uv.vTop;
+    verts[5].x = rect.right;
+    verts[5].y = rect.top;
+    verts[5].u = uv.uRight;
+    verts[5].v = uv.vTop;
 }
 
-void __stdcall BuildQuadU2(float left, float right, float top, float bottom, float uLeft, float uRight, float vTop,
-                           float vBottom, D3D_TLVERTEX *verts, float clipX)
+void NAVIGATOR::BuildQuadU2(NAV_QUAD_RECT rect, NAV_QUAD_UV uv, D3D_TLVERTEX *verts, float clipX)
 {
     memset(verts, 0, 0xC0);
     for (int i = 0; i < 6; ++i)
@@ -214,39 +211,38 @@ void __stdcall BuildQuadU2(float left, float right, float top, float bottom, flo
         verts[i].rhw = 0.5f;
         verts[i].z = 0.99998999f;
     }
-    float width = left - right;
-    float du = uRight - uLeft;
-    float t = (left > clipX) ? (clipX - right) / width : 1.0f;
-    float x0 = t * width + right;
-    float u0 = uRight - t * du;
+    float width = rect.left - rect.right;
+    float du = uv.uRight - uv.uLeft;
+    float t = (rect.left > clipX) ? (clipX - rect.right) / width : 1.0f;
+    float x0 = t * width + rect.right;
+    float u0 = uv.uRight - t * du;
     verts[0].x = x0;
-    verts[0].y = bottom;
+    verts[0].y = rect.bottom;
     verts[0].u = u0;
-    verts[0].v = vBottom;
+    verts[0].v = uv.vBottom;
     verts[1].x = x0;
-    verts[1].y = top;
+    verts[1].y = rect.top;
     verts[1].u = u0;
-    verts[1].v = vTop;
-    verts[2].x = right;
-    verts[2].y = bottom;
-    verts[2].u = uRight;
-    verts[2].v = vBottom;
-    verts[3].x = right;
-    verts[3].y = bottom;
-    verts[3].u = uRight;
-    verts[3].v = vBottom;
+    verts[1].v = uv.vTop;
+    verts[2].x = rect.right;
+    verts[2].y = rect.bottom;
+    verts[2].u = uv.uRight;
+    verts[2].v = uv.vBottom;
+    verts[3].x = rect.right;
+    verts[3].y = rect.bottom;
+    verts[3].u = uv.uRight;
+    verts[3].v = uv.vBottom;
     verts[4].x = x0;
-    verts[4].y = top;
+    verts[4].y = rect.top;
     verts[4].u = u0;
-    verts[4].v = vTop;
-    verts[5].x = right;
-    verts[5].y = top;
-    verts[5].u = uRight;
-    verts[5].v = vTop;
+    verts[4].v = uv.vTop;
+    verts[5].x = rect.right;
+    verts[5].y = rect.top;
+    verts[5].u = uv.uRight;
+    verts[5].v = uv.vTop;
 }
 
-void __stdcall BuildQuadRot(float left, float right, float top, float bottom, float uLeft, float uRight, float vTop,
-                            float vBottom, D3D_TLVERTEX *verts, int clipY)
+void NAVIGATOR::BuildQuadRot(NAV_QUAD_RECT rect, NAV_QUAD_UV uv, D3D_TLVERTEX *verts, int clipY)
 {
     memset(verts, 0, 0xC0);
     for (int i = 0; i < 6; ++i)
@@ -256,53 +252,53 @@ void __stdcall BuildQuadRot(float left, float right, float top, float bottom, fl
         verts[i].rhw = 0.5f;
         verts[i].z = 0.99998999f;
     }
-    float height = top - bottom;
-    float dv = vTop - vBottom;
-    float t = (top > (float)clipY) ? ((float)clipY - bottom) / height : 1.0f;
-    float y0 = t * height + bottom;
-    float clippedV = t * dv + vBottom;
-    verts[0].x = left;
-    verts[0].y = bottom;
-    verts[0].u = uLeft;
-    verts[0].v = vBottom;
-    verts[1].x = left;
+    float height = rect.top - rect.bottom;
+    float dv = uv.vTop - uv.vBottom;
+    float t = (rect.top > (float)clipY) ? ((float)clipY - rect.bottom) / height : 1.0f;
+    float y0 = t * height + rect.bottom;
+    float clippedV = t * dv + uv.vBottom;
+    verts[0].x = rect.left;
+    verts[0].y = rect.bottom;
+    verts[0].u = uv.uLeft;
+    verts[0].v = uv.vBottom;
+    verts[1].x = rect.left;
     verts[1].y = y0;
-    verts[1].u = uLeft;
+    verts[1].u = uv.uLeft;
     verts[1].v = clippedV;
-    verts[2].x = right;
-    verts[2].y = bottom;
-    verts[2].u = uRight;
-    verts[2].v = vBottom;
-    verts[3].x = right;
-    verts[3].y = bottom;
-    verts[3].u = uRight;
-    verts[3].v = vBottom;
-    verts[4].x = left;
+    verts[2].x = rect.right;
+    verts[2].y = rect.bottom;
+    verts[2].u = uv.uRight;
+    verts[2].v = uv.vBottom;
+    verts[3].x = rect.right;
+    verts[3].y = rect.bottom;
+    verts[3].u = uv.uRight;
+    verts[3].v = uv.vBottom;
+    verts[4].x = rect.left;
     verts[4].y = y0;
-    verts[4].u = uLeft;
+    verts[4].u = uv.uLeft;
     verts[4].v = clippedV;
-    verts[5].x = right;
+    verts[5].x = rect.right;
     verts[5].y = y0;
-    verts[5].u = uRight;
+    verts[5].u = uv.uRight;
     verts[5].v = clippedV;
 }
 
-void __stdcall BuildRotatedQuad(float originX, float width, float height, float originY, float offsetX, float offsetY,
-                                float cosAngle, float sinAngle, D3D_TLVERTEX *verts)
+void NAVIGATOR::BuildRotatedQuad(NAV_QUAD_BASE rect, float offsetX, float offsetY, float cosAngle, float sinAngle,
+                                 D3D_TLVERTEX *verts)
 {
-    float halfWidth = width * 0.5f;
+    float halfWidth = rect.width * 0.5f;
     memset(verts, 0, 0xC0);
     float xs[4];
-    xs[0] = originX - halfWidth;
-    xs[1] = width - halfWidth;
-    xs[2] = width - halfWidth;
-    xs[3] = originX - halfWidth;
-    float halfHeight = height * 0.5f;
+    xs[0] = rect.originX - halfWidth;
+    xs[1] = rect.width - halfWidth;
+    xs[2] = rect.width - halfWidth;
+    xs[3] = rect.originX - halfWidth;
+    float halfHeight = rect.height * 0.5f;
     float ys[4];
-    ys[0] = originY - halfHeight;
-    ys[1] = originY - halfHeight;
-    ys[2] = height - halfHeight;
-    ys[3] = height - halfHeight;
+    ys[0] = rect.originY - halfHeight;
+    ys[1] = rect.originY - halfHeight;
+    ys[2] = rect.height - halfHeight;
+    ys[3] = rect.height - halfHeight;
     float us[4];
     us[0] = 0.0f;
     us[1] = 1.0f;
