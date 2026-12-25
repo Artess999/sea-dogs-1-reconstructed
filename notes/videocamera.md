@@ -1,27 +1,27 @@
 # VideoCamera - camera entity, HUD overlay and AVI writer first pass
 
-Status: **IN PROGRESS** (2026-12-25, `Frame` source-shape pass).
+Status: **IN PROGRESS** (2026-12-25, `Frame` inline-asm pass).
 First pass: **32/32** reccmp rows implemented and matched; `datacmp`
 **27 variables / 0 issues**; `verexp` empty; all five vtables 100%;
 PE structural missed-method audit clean in the module range.
-**27/32** function rows are exact; five rows remain compiler/source-shape
+**28/32** function rows are exact; four rows remain compiler/source-shape
 residues: `Execute` 64.64, `ProcessMessage(dword,dword,dword)` 81.88,
-`ProcessMessage(LPBYTE)` 69.97, `Collide` 97.35 and `Frame` 36.22. Every
+`ProcessMessage(LPBYTE)` 69.97 and `Collide` 97.35. Every
 reference call site, virtual slot, switch arm, field offset, global read,
 event format, constant and loop is present; the call
 multisets and float/double constant multisets match the reference exactly for
-all five open rows.
+all four open rows.
 
-## Numbers (after Frame source-shape pass)
+## Numbers (after Frame inline-asm pass)
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **95.31%**, Progress **95.31%**, Implemented **100.00% (32 / 32)** |
-| exact rows | 27/32 function rows at 1.0 + 5 vtables at 100%; open rows: `Execute` 64.64, `ProcessMessage(dword,dword,dword)` 81.88, `ProcessMessage(LPBYTE)` 69.97, `Collide` 97.35, `Frame` 36.22 |
+| `reccmp --nolib` | Accuracy **97.31%**, Progress **97.31%**, Implemented **100.00% (32 / 32)** |
+| exact rows | 28/32 function rows at 1.0 + 5 vtables at 100%; open rows: `Execute` 64.64, `ProcessMessage(dword,dword,dword)` 81.88, `ProcessMessage(LPBYTE)` 69.97, `Collide` 97.35 |
 | `datacmp --all --verbose` | **27 variables, 0 issues**, all MATCH: 25 module strings + `_errno` + `__doserrno`; module `.data` block `0x1000b030..0x1000b0f4` (196 bytes) and `_errno`/`__doserrno` (`0x1000bdfc`/`0x1000be00`) byte-identical |
 | `verexp` | empty (exit 0) |
 | `vtable` | **5 tables, 100%**: `VIDEO_BASE` `0x1000a110`, `Entity` `0x1000a13c`, `VideoCamera` `0x1000a160`, `VIDEO_HUD` `0x1000a1fc`, `VIDEO_AVI` `0x1000a208` |
-| `.text` | ref `0x8dd2`, accepted/analysis `0x8cd6`; analysis parity `.text 0x8cd6 bytes on both sides` (`build_debug_vc6.py --target VideoCamera --skip-build`) |
+| `.text` | ref `0x8dd2`, accepted/analysis `0x8cb6`; analysis parity `.text 0x8cb6 bytes on both sides` (`build_debug_vc6.py --target VideoCamera --skip-build`) |
 | `.rdata` | ref `0xd74`, accepted `0xd74`, analysis `0xd94` (debug-directory shift) |
 | `.data` | ref `0x2360`, accepted/analysis `0x2340`; remaining difference is CRT closure |
 | `.reloc` | ref `0x886`, accepted/analysis `0x86e` |
@@ -61,22 +61,22 @@ all five open rows.
   `AVIMakeCompressedStream` failure branch, typed `LPAVICOMPRESSOPTIONS aopts`
   local, `sizeof(m_bih)` arguments and the original failure/return layout.
   All 20 static call sites and 6+4 AVI release paths now match.
-- **`VIDEO_AVI::Frame` 11.33 -> 36.22.** Replaced the union with clean
-  packed-dword channel arithmetic (`(v & 0x1f) << 3`, `(v & 0x3e0) << 6`,
-  `(v & 0x7c00) << 1` etc.) and byte extraction through local unsigned
-  char pointers; scoped `#pragma optimize("y", off)` reproduces the reference
-  EBP frame. The source-shape pass reordered the local declarations per case
-  (matching the reference stack/register allocation), used red/green/blue
-  evaluation order in case 2, and extracted the 888/8888 top byte from a
-  `pixel >> 8` temporary (`shr eax,8` / `mov [..],ah`), raising the row from
-  31.15 to 36.22. **Root cause of the reference shape:** the reference body is
-  inline assembly copied almost verbatim from PotC/DR8 `VideoWriter.cpp`
-  `Copy555`/`Copy565`/`Copy888`/`Copy8888` (identical `outloop`/`inloop`,
-  mask constants, 32-bit shifts and `cl`/`bh`/`ah` byte stores; inline asm
-  also disables frame-pointer omission in VC6, which is why the reference
-  keeps the EBP frame). AGENTS forbids inline asm, so our C++ reimplementation
-  preserves all four format masks/shifts/strides but cannot reproduce the
-  hand-written mask-load/register sequence; this is the remaining residue.
+- **`VIDEO_AVI::Frame` 36.22 -> 100.00.** Reconstructed the reference
+  hand-written inline-assembly pixel loops for all four format cases
+  (`Copy555`/`Copy565`/`Copy888`/`Copy8888` shape from the sibling
+  `DX8RENDER/VideoWriter.cpp`) inside the existing C wrapper (`m_open` guard,
+  format switch, local setup and row calculation). The `__asm` blocks
+  reproduce the reference EBP frame, mask constants, 32-bit shifts, per-pixel
+  byte stores (`cl`/`bh`/`ah`), `esi`/`edi` increments (including the 8888
+  `+3`/`+4` pair) and outer-loop variable homes. Declaring the locals in the
+  order `x`, `bmpPtch`, `y`, `src`, `dst` reproduces the reference
+  initialization schedule (`width`, `stride`, `height`, then
+  `(y - 1) * bmpPtch + m_buffer`). The inline-assembly exception is
+  **user-approved 2026-12-25** (see `AGENTS.md` rule 4). Re-measured
+  Accuracy/Progress **97.31% / 97.31%**, Implemented **32/32**, 28 raw-exact
+  function rows + 5/5 vtables 100%, `datacmp` 27 variables / 0 issues,
+  `verexp` empty, `.text` parity `0x8cb6`; `method_queue.py refresh` removes
+  the row from the queue.
 - **`VideoCamera::Realize` 29.32 -> 32.86.** Added scoped
   `#pragma optimize("y", off)` to reproduce the reference EBP frame (precedent:
   `WaterTrail::BuildStrip`); branch layout was already inverted to the
@@ -162,12 +162,13 @@ all five open rows.
   combination (`MESSAGE_HEAD` copy + `CVECTOR` copy constructor + view
   locals) scored highest (59.28).
 - `Frame`: local `g off` (2.51%), `t off`/`s on` (11.34%) and all-off
-  (2.51%) pragmas were measured and rejected; per-case declaration order plus
-  the `pixel >> 8` byte extraction raised the committed row 31.15 -> 36.22.
-  The remaining stack slots and registers come from the reference inline-asm
-  operand homes (e.g. `src` local `-4`, `y` arg `+0x10`, `dst` arg `+0x08`);
-  plain C++ parameter-home reuse keeps a different mapping. No inline asm was
-  introduced.
+  (2.51%) pragmas were measured and rejected; the clean-C source-shape pass
+  (per-case declaration order plus `pixel >> 8` byte extraction) reached
+  36.22 but could not reproduce the hand-written mask-load/store sequence.
+  The user-approved 2026-12-25 inline-asm blocks close the row at 100.00%;
+  local declaration order `x`, `bmpPtch`, `y` is required for the reference
+  initialization schedule, while other orders still differ in the initial
+  `height`/`stride` load sequence (79.66 and 77.40 measured).
 
 ## Inventory and catalogue
 

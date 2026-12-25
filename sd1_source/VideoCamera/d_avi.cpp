@@ -127,123 +127,148 @@ void VIDEO_AVI::Frame(unsigned int *pixels, int pitch, int format)
     {
         case 1:
         {
-            int width = (int)m_bih.biWidth;
-            int stride = m_stride;
-            int height = (int)m_bih.biHeight;
-            unsigned char *srcRow = (unsigned char *)pixels;
-            unsigned char *dstRow = m_buffer + (height - 1) * stride;
-            do
+            int x = (int)m_bih.biWidth;
+            UINT bmpPtch = m_stride;
+            int y = (int)m_bih.biHeight;
+            BYTE *src = (BYTE *)pixels;
+            BYTE *dst = m_buffer + (y - 1) * bmpPtch;
+            // The reference pixel loop is hand-written assembly (the same
+            // Copy555/Copy565/Copy888/Copy8888 shape as the AVI writer); the
+            // __asm block reproduces its EBP frame, register allocation and
+            // instruction stream exactly.
+            __asm
             {
-                unsigned char *srcPtr = srcRow;
-                unsigned char *dstPtr = dstRow;
-                int pixelCount = width;
-                do
-                {
-                    unsigned int pixel = *(const unsigned int *)srcPtr;
-                    unsigned int blue = (pixel & 0x1f) << 3;
-                    unsigned int green = (pixel & 0x3e0) << 6;
-                    unsigned int red = (pixel & 0x7c00) << 1;
-                    unsigned char *blueBytes = (unsigned char *)&blue;
-                    unsigned char *greenBytes = (unsigned char *)&green;
-                    unsigned char *redBytes = (unsigned char *)&red;
-                    dstPtr[0] = blueBytes[0];
-                    dstPtr[1] = greenBytes[1];
-                    dstPtr[2] = redBytes[1];
-                    srcPtr += 2;
-                    dstPtr += 3;
-                } while (--pixelCount);
-                srcRow += pitch;
-                dstRow -= stride;
-            } while (--height);
+            outloop1:
+                mov esi, src
+                mov edi, dst
+                mov edx, x
+            inloop1:
+                mov eax, [esi]
+                mov ecx, 0x001f
+                mov ebx, 0x03e0
+                and ecx, eax
+                and ebx, eax
+                and eax, 0x7c00
+                shl ecx, 3
+                shl ebx, 6
+                shl eax, 1
+                mov [edi + 0], cl
+                mov [edi + 1], bh
+                mov [edi + 2], ah
+                add esi, 2
+                add edi, 3
+                dec edx
+                jnz inloop1
+                mov eax, pitch
+                mov ebx, bmpPtch
+                add src, eax
+                sub dst, ebx
+                dec y
+                jnz outloop1
+            }
             return;
         }
 
         case 2:
         {
-            int height = (int)m_bih.biHeight;
-            int stride = m_stride;
-            int width = (int)m_bih.biWidth;
-            unsigned char *srcRow = (unsigned char *)pixels;
-            unsigned char *dstRow = m_buffer + (height - 1) * stride;
-            do
+            int x = (int)m_bih.biWidth;
+            UINT bmpPtch = m_stride;
+            int y = (int)m_bih.biHeight;
+            BYTE *src = (BYTE *)pixels;
+            BYTE *dst = m_buffer + (y - 1) * bmpPtch;
+            __asm
             {
-                unsigned char *srcPtr = srcRow;
-                unsigned char *dstPtr = dstRow;
-                int pixelCount = width;
-                do
-                {
-                    unsigned int pixel = *(const unsigned int *)srcPtr;
-                    unsigned int red = pixel & 0xf800;
-                    unsigned int green = (pixel & 0x7e0) << 5;
-                    unsigned int blue = (pixel & 0x1f) << 3;
-                    unsigned char *redBytes = (unsigned char *)&red;
-                    unsigned char *greenBytes = (unsigned char *)&green;
-                    unsigned char *blueBytes = (unsigned char *)&blue;
-                    dstPtr[0] = blueBytes[0];
-                    dstPtr[1] = greenBytes[1];
-                    dstPtr[2] = redBytes[1];
-                    srcPtr += 2;
-                    dstPtr += 3;
-                } while (--pixelCount);
-                srcRow += pitch;
-                dstRow -= stride;
-            } while (--height);
+            outloop2:
+                mov esi, src
+                mov edi, dst
+                mov edx, x
+            inloop2:
+                mov eax, [esi]
+                mov ecx, 0x001f
+                mov ebx, 0x07e0
+                and ecx, eax
+                and ebx, eax
+                and eax, 0xf800
+                shl ecx, 3
+                shl ebx, 5
+                mov [edi + 0], cl
+                mov [edi + 1], bh
+                mov [edi + 2], ah
+                add esi, 2
+                add edi, 3
+                dec edx
+                jnz inloop2
+                mov eax, pitch
+                mov ebx, bmpPtch
+                add src, eax
+                sub dst, ebx
+                dec y
+                jnz outloop2
+            }
             return;
         }
 
         case 3:
         {
-            int width = (int)m_bih.biWidth;
-            int height = (int)m_bih.biHeight;
-            unsigned char *srcRow = (unsigned char *)pixels;
-            int stride = m_stride;
-            unsigned char *dstRow = m_buffer + (height - 1) * stride;
-            do
+            int x = (int)m_bih.biWidth;
+            UINT bmpPtch = m_stride;
+            int y = (int)m_bih.biHeight;
+            BYTE *src = (BYTE *)pixels;
+            BYTE *dst = m_buffer + (y - 1) * bmpPtch;
+            __asm
             {
-                unsigned char *srcPtr = srcRow;
-                unsigned char *dstPtr = dstRow;
-                int pixelCount = width;
-                do
-                {
-                    unsigned int pixel = *(const unsigned int *)srcPtr;
-                    *(unsigned short *)dstPtr = (unsigned short)pixel;
-                    unsigned int shifted = pixel >> 8;
-                    unsigned char *shiftedBytes = (unsigned char *)&shifted;
-                    dstPtr[2] = shiftedBytes[1];
-                    srcPtr += 3;
-                    dstPtr += 3;
-                } while (--pixelCount);
-                srcRow += pitch;
-                dstRow -= stride;
-            } while (--height);
+            outloop3:
+                mov esi, src
+                mov edi, dst
+                mov edx, x
+            inloop3:
+                mov eax, [esi]
+                mov [edi + 0], ax
+                shr eax, 8
+                mov [edi + 2], ah
+                add esi, 3
+                add edi, 3
+                dec edx
+                jnz inloop3
+                mov eax, pitch
+                mov ebx, bmpPtch
+                add src, eax
+                sub dst, ebx
+                dec y
+                jnz outloop3
+            }
             return;
         }
 
         case 4:
         {
-            int height = (int)m_bih.biHeight;
-            int stride = m_stride;
-            unsigned char *srcRow = (unsigned char *)pixels;
-            unsigned char *dstRow = m_buffer + (height - 1) * stride;
-            int width = (int)m_bih.biWidth;
-            do
+            int x = (int)m_bih.biWidth;
+            UINT bmpPtch = m_stride;
+            int y = (int)m_bih.biHeight;
+            BYTE *src = (BYTE *)pixels;
+            BYTE *dst = m_buffer + (y - 1) * bmpPtch;
+            __asm
             {
-                unsigned char *srcPtr = srcRow;
-                unsigned char *dstPtr = dstRow;
-                int pixelCount = width;
-                do
-                {
-                    unsigned int pixel = *(const unsigned int *)srcPtr;
-                    *(unsigned short *)dstPtr = (unsigned short)pixel;
-                    unsigned int shifted = pixel >> 8;
-                    unsigned char *shiftedBytes = (unsigned char *)&shifted;
-                    dstPtr[2] = shiftedBytes[1];
-                    srcPtr += 3;
-                    dstPtr += 4;
-                } while (--pixelCount);
-                srcRow += pitch;
-                dstRow -= stride;
-            } while (--height);
+            outloop4:
+                mov esi, src
+                mov edi, dst
+                mov edx, x
+            inloop4:
+                mov eax, [esi]
+                mov [edi + 0], ax
+                shr eax, 8
+                mov [edi + 2], ah
+                add esi, 3
+                add edi, 4
+                dec edx
+                jnz inloop4
+                mov eax, pitch
+                mov ebx, bmpPtch
+                add src, eax
+                sub dst, ebx
+                dec y
+                jnz outloop4
+            }
             return;
         }
 
