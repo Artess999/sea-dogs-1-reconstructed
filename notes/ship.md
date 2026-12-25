@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (reccmp closure not reached yet). All **58/58** reccmp
 function rows are implemented/matched at row level (`Implemented 100.00%`);
-reccmp `--nolib` Accuracy/Progress is **85.80%**; `datacmp` **171 variables /
+reccmp `--nolib` Accuracy/Progress is **86.59%**; `datacmp` **171 variables /
 0 issues**; empty `verexp`; all
 **5 vtables 100%**; annotations lint clean and PE missed-method audit clean.
 The target remains IN PROGRESS until reccmp closure. The rows below 100% are
@@ -14,15 +14,15 @@ placeholder comments, no simplified paths).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **85.80%**, Progress **85.80%**, Implemented **100.00% (58 / 58)** |
-| exact/inspected rows | 40 function rows raw 100% + all 5 vtable rows raw 100% (45 rows total); `SHIP::Sink` is effective 100% (raw 98.42%); exact rows include the Entity/SHIP_BASE stubs, controls lookup, CVECTOR ctor/LengthSq, SHIP_IDF lifecycle/load record/Open, VecDivide, SHIP::Execute, SHIP::f4, `SHIP::IsMode`, PLAYER::UpdateExperienceFor, PLAYER::ApplyDamage, `SHIP::CriticalHit`, Entity/SHIP destructors, CRT `_fopen`/`__fsopen`/`_srand` |
+| `reccmp --nolib` | Accuracy **86.59%**, Progress **86.59%**, Implemented **100.00% (58 / 58)** |
+| exact/inspected rows | 41 function rows raw 100% + all 5 vtable rows raw 100% (46 rows total), including `SHIP::ProcessMessage(dword,dword,dword)`; `SHIP::Sink` is effective 100% (raw 98.42%); exact rows include the Entity/SHIP_BASE stubs, controls lookup, CVECTOR ctor/LengthSq, SHIP_IDF lifecycle/load record/Open, VecDivide, SHIP::Execute, SHIP::f4, `SHIP::IsMode`, PLAYER::UpdateExperienceFor, PLAYER::ApplyDamage, `SHIP::CriticalHit`, Entity/SHIP destructors, CRT `_fopen`/`__fsopen`/`_srand` |
 | `reccmp-datacmp --all --verbose` | **171 variables, 0 issues** (all module strings, mutable globals, BSS buffers and `flt_1001E844[16]`) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **5 tables, 100%**: `SHIP_BASE` `0x1001b0e0`, `Entity` `0x1001b10c`, `SHIP_IDF` `0x1001b21c`, `SHIP` `0x1001b338`, `SHIP_MID` `0x1001b378` |
-| `.text` | accepted/analysis parity `.text 0x1652a bytes on both sides` (`build_debug_vc6.py --target SHIP`) |
+| `.text` | accepted/analysis parity `.text 0x165fa bytes on both sides` (`build_debug_vc6.py --target SHIP`) |
 | toolchain | VS6 **SP3** `C2` 12.00.**8447**, `CL` 12.00.8168, `C1`/`C1XX` 12.00.8472, `LINK` 6.00.8447 + RTM `VC98\LIB`, `/ML`; ref Rich 8 entries (module objects `0x0b/8447` x9), ours 7 entries (`0x0b/8447` x7); verdict **LIB-DIFF** (ref-only `0xc1c7b`, count diffs `0x10000` 57/56, `0xa1fe8` 92/90, `0xb20ff` 9/7, `0xc1c7b` 2/0) |
 | target row | `tools/recon/targets.json` SHIP cflags `/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy /Ow` (disables `/O2`'s `/Gf` string pooling so the `"\\"` literal takes C2's known-length `strcat` path); libs/ldflags empty |
-| source layout | `sd1_source/SHIP/`: `SHIP.h` (types/interfaces/layouts), `SHIP_data.h` + `0_data.cpp` (157 module strings + BSS/mutable globals and `flt_1001E844[16]`), `a_core.cpp` (path/IDF, PLAYER helpers, factory/destructor), `a_base.cpp` (SHIP_BASE/controls/f5 helpers), `b_physics.cpp` (UpdateState/WaveMotion), `c_ship.cpp` (Init, Execute, AdvancedExecute, f5, CriticalHit, Sink, HitEffect, UpdateSails, LoadDef), `e_giants.cpp` (Move, PointMove, ProcessMessage, OnWave), `z_vec.cpp` (CVECTOR, VecDivide) |
+| source layout | `sd1_source/SHIP/`: `SHIP.h` (types/interfaces/layouts), `SHIP_data.h` + `0_data.cpp` (157 module strings + BSS/mutable globals and `flt_1001E844[16]`), `a_core.cpp` (path/IDF, PLAYER helpers, factory/destructor), `a_base.cpp` (SHIP_BASE/controls helpers), `b_physics.cpp` (UpdateState/WaveMotion), `c_ship.cpp` (Init, Execute, AdvancedExecute, ProcessMessage, CriticalHit, Sink, HitEffect, UpdateSails, LoadDef), `e_giants.cpp` (Move, PointMove, ProcessMessage, OnWave), `z_vec.cpp` (CVECTOR, VecDivide) |
 | catalogue | `reccmp/annotations/SHIP.cpp`: 58 FUNCTION, 330 LIBRARY, 170 GLOBAL, 5 VTABLE markers; `ref_inventory --check-catalogue`: 58 module bodies, no missing module body |
 | annotations lint | `tools\reccmp\annotations_lint.py reccmp\annotations\SHIP.cpp --strict` clean (exit 0) |
 | `blindspots` | 396 IDA procedures; 387 annotated at start / 0 interior-only / 9 documented-unannotated, **0 blind**, **`gap-unexplained: 0` (0 with non-padding bytes)**; Ghidra 296 procedures / 275 same-start / 121 IDA-only / 0 Ghidra-only |
@@ -161,7 +161,7 @@ Reverse-engineered layout:
 - **SHIP::PointMove (0x1000B990)**: full repeated vector/dot/acos/cleanup/
   sail/heading branches and SEH handlers restored.
 - **c_ship routines**: Init (fixed speed/angSpeed zeroing and IDF dtor
-  lifecycle), f5 (control/sail/break/entry event loops), HitEffect (mesh
+  lifecycle), ProcessMessage(dword,dword,dword) (control/sail/break/entry event loops), HitEffect (mesh
   search/triangle nearest/event), Sink (goods keep/spawn/events), CriticalHit
   (random/crew/hull/exp/fall/cleanup/events + SEH), UpdateSails (flag/sail
   texture/entry events), CreateEntity/~SHIP (factory/dtor order).
@@ -202,8 +202,10 @@ Reverse-engineered layout:
   `jl`/`jmp` layout); `ResolveIni` pseudocode
   shape `52.14% -> 53.38%`; `UpdateState` wind-clamp branch order
   `34.98% -> 35.67%`.
-- **c_ship / e_giants loops and calls**: `f5` switch/active-expression shape
-  matched at `54.80%`; `CriticalHit` closes at **100.00%** with a `bool`
+- **c_ship / e_giants loops and calls**: `ProcessMessage(dword,dword,dword)`
+  matches **100.00%** (slot-5 message handler; `char` sail flag switch and a
+  single shared `return 1` after the break-based dispatch); `CriticalHit`
+  closes at **100.00%** with a `bool`
   return (reference callers test `al`), `SHIP_ENTITY::m_min`/`m_max` typed as
   `CVECTOR`, the reference chained `CVECTOR(float)` zeroing order, and the
   reference local-slot order (`multiplier`, `tgt` declared before the entry
@@ -233,7 +235,6 @@ as an excuse to omit logic.
 | 0x10004810 | SHIP::AdvancedExecute | 39.52% | all player/item/IDF/Move/storm logic + SEH present; reference manual ctor/dtor and stack/register shape differ |
 | 0x100051a0 | SHIP::Move | 26.73% | full normal path + sinking branch + nested SEH present; inlined geometry/raycast locals and stack/register scheduling differ |
 | 0x10009400 | SHIP::ProcessMessage | 42.82% | complete dispatch/event/combat/load tree + SEH present; reference uses sequential payload pointer and a `0x44a3c` frame, ours uses typed payload indexing and a `0x447c4` frame (diff `0x278`) |
-| 0x1000b6f0 | SHIP::f5 | 54.59% | full control/sail/break/entry loops and event arguments present; loop/local stack and jump-table layout still differ |
 | 0x1000b990 | SHIP::PointMove | 32.60% | full repeated vector/dot/heading/cleanup branches + SEH present; local arithmetic/scheduling differs |
 | 0x1000cb70 | SHIP::HitEffect | 51.43% | full mesh search/triangle nearest/event payload present; x87 matrix-transform scheduling/stack layout differs |
 | 0x1000cfc0 | SHIP::Sink | 98.42% (effective 100%) | implemented as `void` (`?Sink@SHIP@@UAEXPAVPLAYER@@@Z`, matching the reference's no-return-reload tail); the `spawnIndex` increment sits after `localOffsetZ` to reproduce the reference frame slots; the remaining raw diff is only `fidiv` scheduling position and `[eax+edi]`/`[edi+eax]` SIB operand print order |
@@ -243,7 +244,7 @@ as an excuse to omit logic.
 No byte patches, dummy variables, artificial volatility, inline assembly,
 pragmas or raw pointer arithmetic were used. All source files compile with
 the SP3 toolchain and the accepted/analysis `.text` sizes are identical
-(`0x1652a`).
+(`0x165fa`).
 
 ## Duplicate CRT seed global removed (2026-12-20)
 

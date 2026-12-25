@@ -575,9 +575,10 @@ int SHIP::AdvancedExecute(dword dtime)
 }
 
 // ---------------------------------------------------------------------------
-// 0x1000b6f0: SHIP::f5(dword msg, dword key, dword flags)
+// 0x1000b6f0: SHIP::ProcessMessage(dword msg, dword key, dword flags)
 // ---------------------------------------------------------------------------
-// SHIP::f5(dword msg, dword key, dword flags) -- reference 0x1000b6f0 (655 bytes)
+// SHIP::ProcessMessage(dword msg, dword key, dword flags) -- reference
+// 0x1000b6f0 (655 bytes)
 // Notes:
 //  - All SHIP_ENTRY and SHIP fields used below already exist in SHIP.h.
 //  - asc_1001D6C8 is a module-local "l" string literal not declared in
@@ -594,13 +595,12 @@ dword SHIP::ProcessMessage(dword msg, dword key, dword flags)
             {
                 case 1:
                     m_steerRight = 0;
-                    return 1;
+                    break;
                 case 0:
                     m_steerLeft = 0;
-                    return 1;
-                default:
-                    return 1;
+                    break;
             }
+            break;
         }
         case WM_KEYDOWN:
         {
@@ -619,17 +619,27 @@ dword SHIP::ProcessMessage(dword msg, dword key, dword flags)
                     m_state.m_sailState = (float)m_state.m_sailLevel * 0.5f;
                     for (int entryIndex = 0; entryIndex < m_entryCount; ++entryIndex)
                     {
-                        SHIP_ENTRY *entry = &m_entries[entryIndex];
-                        if (entry->m_type == 202)
+                        if (m_entries[entryIndex].m_type == 202)
                         {
-                            m_api->Send_Message(21, entry->m_entityId, 0, (char *)"l",
-                                                4098
-                                                    - (m_state.m_sailLevel == 0
-                                                       || (m_state.m_sailLevel == 1
-                                                           && (entry->m_subtype == 1 || entry->m_subtype == 4))));
+                            char sailFlag;
+                            int subtype = m_entries[entryIndex].m_subtype;
+                            switch (m_state.m_sailLevel)
+                            {
+                                case 0:
+                                    sailFlag = 1;
+                                    break;
+                                case 1:
+                                    sailFlag = (subtype == 1 || subtype == 4) ? 1 : 0;
+                                    break;
+                                default:
+                                    sailFlag = 0;
+                                    break;
+                            }
+                            m_api->Send_Message(21, m_entries[entryIndex].m_entityId, 0, (char *)"l",
+                                                sailFlag ? 4097 : 4098);
                         }
                     }
-                    return 1;
+                    break;
                 }
                 case 3:
                 {
@@ -644,31 +654,39 @@ dword SHIP::ProcessMessage(dword msg, dword key, dword flags)
                     m_state.m_sailState = (float)m_state.m_sailLevel * 0.5f;
                     for (int entryIndex = 0; entryIndex < m_entryCount; ++entryIndex)
                     {
-                        SHIP_ENTRY *entry = &m_entries[entryIndex];
-                        if (entry->m_type == 202)
+                        if (m_entries[entryIndex].m_type == 202)
                         {
-                            m_api->Send_Message(21, entry->m_entityId, 0, (char *)"l",
-                                                4098
-                                                    - (m_state.m_sailLevel == 0
-                                                       || (m_state.m_sailLevel == 1
-                                                           && (entry->m_subtype == 1 || entry->m_subtype == 4))));
+                            char sailFlag;
+                            int subtype = m_entries[entryIndex].m_subtype;
+                            switch (m_state.m_sailLevel)
+                            {
+                                case 0:
+                                    sailFlag = 1;
+                                    break;
+                                case 1:
+                                    sailFlag = (subtype == 1 || subtype == 4) ? 1 : 0;
+                                    break;
+                                default:
+                                    sailFlag = 0;
+                                    break;
+                            }
+                            m_api->Send_Message(21, m_entries[entryIndex].m_entityId, 0, (char *)"l",
+                                                sailFlag ? 4097 : 4098);
                         }
                     }
-                    return 1;
+                    break;
                 }
-                case 0:
-                    m_steerLeft = 1;
-                    return 1;
                 case 1:
                     m_steerRight = 1;
-                    return 1;
-                default:
-                    return 1;
+                    break;
+                case 0:
+                    m_steerLeft = 1;
+                    break;
             }
+            break;
         }
-        default:
-            return 1;
     }
+    return 1;
 }
 
 // SHIP::CriticalHit(PLAYER * iam, PLAYER * enemy, CVECTOR pnt)

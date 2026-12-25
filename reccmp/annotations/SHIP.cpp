@@ -17,8 +17,9 @@
 // - 0x10002fc3..0x10002fd0: padding before SHIP_IDF's scalar deleting
 //   destructor (documented gap start 0x10002fc3).
 // - 0x1000938d..0x1000b6f0: switch/jump tables, alignment padding and
-//   compiler-generated cleanup data belonging to Move, ProcessMessage and
-//   f5; no standalone game body (documented gap start 0x1000938d).
+//   compiler-generated cleanup data belonging to Move and the
+//   ProcessMessage overloads; no standalone game body (documented gap start
+//   0x1000938d).
 // - 0x100157ee..0x100157f0: padding before the CRTDLL procedure at
 //   0x100157f0 in the library region.
 // - 0x1001a66c..0x1001b000: padding, SEH funclets and CRT save area after
