@@ -1486,3 +1486,34 @@ differences are compiler tie-breaks and implementation-detail residues.
   sole caller and ignores the return value.
 - Report: Accuracy/Progress **84.73%** for `ENGINE`, Implemented **541/541**,
   `.text` parity `0x2b12a`.
+
+## G04_CACHE::GetFrameCount and G04_CACHE::DrawInstance (2026-12-25)
+
+- `G04_CACHE::GetFrameCount` (`0x410170`) is raised from 51.43% to **100.00%**.
+  REA (`ref/rea/ida/ENGINE/asm/410170.asm`; Ghidra `410170.c`) confirms the
+  bounds check and direct nested
+  `m_records[index].m_frames[m_records[index].m_animIndex]->m_count` access;
+  removing the local `record` pointer reproduces the reference index math.
+- `G04_CACHE::DrawInstance` (`0x4106B0`) is raised from 57.88% to **100.00%**.
+  REA (`ref/rea/ida/ENGINE/asm/4106B0.asm`; Ghidra `4106b0.c`) confirms the
+  complete behaviour: core-index/entity lookup, record-index check,
+  visibility test, camera-distance ratio, `0x2000` flag update, animated frame
+  selection/light realization, `GetFrameCount` loop with the `0x200` render
+  flag, and the `0x40` `DrawMesh` fallback. Source-shape fixes restore the
+  reference order/register allocation: compute the squared camera deltas inline
+  in the ratio expression; bind that expression to `const float &ratio` so the
+  ratio stays in its reference stack slot across the `inst->m_flags & 2`
+  branch instead of being sunk into the `frameCount > 1` block by `/Ow`;
+  test the field directly with the true-first branch/early return; use the
+  `flag = 0; if (inst->m_flags & 0x200) flag = 1;` form; and call the now
+  matching `GetFrameCount` for the inlined bounds/count path.
+- Naming recheck: neither `DrawInstance` nor `GetFrameCount` appears in
+  reference strings; the canonical annotations
+  `?DrawInstance@G04_CACHE@@QAEHHH@Z` and `?GetFrameCount@G04_CACHE@@QAEHH@Z`
+  confirm the existing names and signatures, and `modelHandle`/`coreItemId`
+  remain the semantic parameters.
+- Folded-stub markers remapped to the current PDB survivors after the rebuild:
+  `0x401D80` -> `?UnknownStub15@API_BASE_CON@@UAEKK@Z`, `0x410B70` ->
+  `_ENGINE_TraceLog`, `0x411C10` -> `?GetAnimTime@ICoreApi@@UAEMM@Z`.
+- Report: Accuracy/Progress **84.89%** for `ENGINE`, Implemented **541/541**,
+  `.text` parity `0x2b15a`.

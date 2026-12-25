@@ -24,8 +24,7 @@ int G04_CACHE::GetFrameCount(int index)
 {
     if (index < 0 || index >= m_records[0].m_headerMax)
         return -1;
-    G04_CACHE_RECORD *record = &m_records[index];
-    return record->m_frames[record->m_animIndex]->m_count;
+    return m_records[index].m_frames[m_records[index].m_animIndex]->m_count;
 }
 
 G04_TRACK *G04_CACHE::GetTrack(void **outKeyBase, void **outKeyBase2, int index, int subIndex)
@@ -205,51 +204,46 @@ int G04_CACHE::DrawInstance(int modelHandle, int coreItemId)
         return 0;
 
     ENGINE *ctx = lpContext;
-    dword flags = inst->m_flags;
-    float dx = inst->m_posX - ctx->m_camX;
-    float dy = inst->m_posY - ctx->m_camY;
-    float dz = inst->m_posZ - ctx->m_camZ;
-    float dist = (float)sqrt((double)(dx * dx + dy * dy + dz * dz));
-    flags |= 0x2000;
-    inst->m_flags = flags;
-    float ratio = (dist / inst->m_radius) * ctx->m_unk_9C450 * 2.0f;
+    const float &ratio = ((float)sqrt((double)((inst->m_posX - ctx->m_camX) * (inst->m_posX - ctx->m_camX)
+                                               + (inst->m_posY - ctx->m_camY) * (inst->m_posY - ctx->m_camY)
+                                               + (inst->m_posZ - ctx->m_camZ) * (inst->m_posZ - ctx->m_camZ)))
+                          / inst->m_radius)
+                         * ctx->m_unk_9C450 * 2.0f;
+    inst->m_flags |= 0x2000;
 
-    if ((flags & 2) == 0)
+    if (inst->m_flags & 2)
     {
-        if ((flags & 0x40) != 0)
-            ViewAs<ENGINE_G12_RENDERER>(lpContext)->DrawMesh(reinterpret_cast<ENGINE_G12_MESH *>(recordIndex));
+        if (recordIndex >= 0 && recordIndex < m_records[0].m_headerMax)
+        {
+            G04_CACHE_RECORD *record = &m_records[recordIndex];
+            int frameCount = record->m_count;
+            if (frameCount > 1)
+            {
+                int frame = -1 - (int)(ratio * -0.2f);
+                if (frame < 0)
+                    frame = 0;
+                if (frame >= frameCount)
+                    frame = frameCount - 1;
+                int oldFrame = record->m_animIndex;
+                if (frame >= 0 && frame < frameCount)
+                    record->m_animIndex = frame;
+                if (frame != oldFrame)
+                    ViewAddress<ENGINE_LIGHT_CACHE>(g_lightCache)
+                        ->RealizeNode(ViewAs<G10_LAYER_NODE>(inst), 0, modelHandle);
+            }
+        }
+
+        int drawCount = GetFrameCount(recordIndex);
+        int flag = 0;
+        if (inst->m_flags & 0x200)
+            flag = 1;
+        for (int i = 0; i < drawCount; ++i)
+            ViewAs<ENGINE>(lpContext)->RenderGeometry(recordIndex, i, flag);
         return 1;
     }
 
-    int drawCount = -1;
-    if (recordIndex >= 0 && recordIndex < m_records[0].m_headerMax)
-    {
-        G04_CACHE_RECORD *record = &m_records[recordIndex];
-        int frameCount = record->m_count;
-        if (frameCount > 1)
-        {
-            int frame = -1 - (int)(ratio * -0.2f);
-            if (frame < 0)
-                frame = 0;
-            if (frame >= frameCount)
-                frame = frameCount - 1;
-            int oldFrame = record->m_animIndex;
-            if (frame >= 0 && frame < frameCount)
-                record->m_animIndex = frame;
-            if (frame != oldFrame)
-                ViewAddress<ENGINE_LIGHT_CACHE>(g_lightCache)
-                    ->RealizeNode(ViewAs<G10_LAYER_NODE>(inst), 0, modelHandle);
-        }
-        G04_ANIM_SET *set = record->m_frames[record->m_animIndex];
-        drawCount = set->m_count;
-    }
-
-    int flag = (flags & 0x200) != 0 ? 1 : 0;
-    if (drawCount > 0)
-    {
-        for (int i = 0; i < drawCount; ++i)
-            ViewAs<ENGINE>(lpContext)->RenderGeometry(recordIndex, i, flag);
-    }
+    if (inst->m_flags & 0x40)
+        ViewAs<ENGINE_G12_RENDERER>(lpContext)->DrawMesh(reinterpret_cast<ENGINE_G12_MESH *>(recordIndex));
     return 1;
 }
 
