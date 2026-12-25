@@ -166,10 +166,28 @@ only by VC6 scheduling/register allocation/stack-slot choices.
    `(float)m_width * m_k` inside the case floor expressions (matches the
    reference's repeated width*k calculations across `_floor` calls); attempts:
    local band_w everywhere 46.97, all-inline 48.65, no local h2 45.47.
-   Remaining: reference frame 0x48 spills more expression temporaries and
-   chooses different x87/GPR slots; ours 0x20-era frame and 12 more
-   fst/fstp/add instructions, 23 fewer movs in the normalized multiset; all
-   correspond to the same statements.
+   Further source-shape attempts this round did not beat 51.16: four loop
+   width locals (band_fw; two width copies; floor; two corner copies) in
+   reference computation order 50.29, one local 51.16, short/char loop index
+   49.52 on the one-local shape (51.33 on the four-local shape), inline
+   `r`/case-local floor args 41.47, and per-file `/Op` 35.16 (it also drops
+   `DrawFrame`/`Faces`/`QuadInit`/`ProcessMessage(LPBYTE)` below 100, so the
+   reference TU is not `/Op`).
+   Frame analysis (not just a spill-size difference): the reference's 0x48
+   frame is laid out as six 8-byte-aligned slots from E-0x30..E-0x1, each
+   holding one of the six loop scalar floats (band_fw, band_fh and the four
+   width copies) in one half and an unused 4-byte half. Per C2
+   `stack_slot_alignment`/`enable_aligned_double_frame`, that padding means
+   each slot also carries a `double` (0x4008) temporary symbol whose result is
+   allocated to x87 rather than memory. The reference therefore keeps six
+   double temporaries plus the two extra face3 slots (E-0x48/E-0x44) disjoint
+   from the loop locals, and allocates the loop values as `ebx` index, `edi`
+   zero, `ebp` band_fw, `edx`/`ecx`/`eax` width copies loaded at the loop
+   header/back edge. Our source produces no such double temp symbols and a
+   compact 0x20/0x28 frame, so every stack displacement differs; the three
+   reference zero pairs before the pre-loop groups are dead zero-inits whose
+   stores the reference compiler retained. All remaining differences are
+   compiler allocation/spill tie-breaks; the statements are identical.
 2. **`XWINDOWS::ProcessMessage` 83.90%** - all three switch cases
    (0x0C/0x13/0x21), default forwarding, create/copy/alloc and both -1
    returns present. The cursor now advances through the payload (`++cursor.words`,
