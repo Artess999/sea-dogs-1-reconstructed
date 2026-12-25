@@ -3,24 +3,24 @@
 Status: **IN PROGRESS** (2026-12-25). First pass done: 23/23 module bodies
 implemented and matched, `datacmp` 3 variables / 0 issues, `verexp` empty,
 both vtables 100%, PE audit clean in the module range. One row is below 100
-in the current report (`FOUNTAIN_MESH::FOUNTAIN_MESH` 33.24); its differences
-are compiler register-role / address-materialisation / scheduling tie-breaks,
-with every reference statement, call and field update present.
+in the current report (`FOUNTAIN_MESH::FOUNTAIN_MESH` 98.78); its differences
+are a scheduler/register tie-break in the final header-pointer stores, with
+every reference statement, call and field update present.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.10%**, Progress **97.10%**, Implemented 23/23 |
+| `reccmp --nolib` | Accuracy **99.95%**, Progress **99.95%**, Implemented 23/23 |
 | `datacmp --all` | 3 variables, 0 issues (`g_tex1`, `g_tex2`, `g_mesh` all MATCH) |
 | `verexp` | empty |
 | `vtable` | 2 tables, 100% |
-| `.text` | ref `0x5142`, accepted/analysis `0x5172` (`.text` parity between accepted and analysis confirmed) |
+| `.text` | ref `0x5142`, accepted/analysis `0x5142` (`.text` parity between accepted and analysis confirmed) |
 | `.rdata` | ref `0x8ce`, accepted `0x8ce`, analysis `0x8ee` (debug directory; bytes differ only in relocated pointers/vtable slots) |
 | `.data` | ref `0x1778`, `0x1778` (same size; module globals match, differences are linker pointers/vtables) |
 | `.reloc` | ref `0x612`, ours `0x60c` |
 | toolchain | VS6 **SP3** (`0x0b/8447` module objects, **three** TUs) + RTM `VC98\LIB`, `/ML`, `/GX-`; target flags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`; Rich identical including counts, `COMPILER-MATCH` |
-| analysis parity | `.text` `0x5162` on both accepted and analysis builds |
+| analysis parity | `.text` `0x5142` on both accepted and analysis builds |
 | structure audit | no unexplained code/data span in the module range `0x10001000..0x10001bb3`; all unexplained spans start at `0x100032bc` or above (CRT range). `blindspots`: `gap-unexplained` 1 (0 non-padding bytes), 0 strong structure-only starts, 1 outside-IDA start (0 strong) |
 
 ## Inventory
@@ -37,7 +37,7 @@ module bodies are:
 | 0x10001000 | `FOUNTAIN_PARTICLE::Setup` (233 B) - coordinator colours, position, type, lifetime | `?Setup@FOUNTAIN_PARTICLE@@QAEXMMHPAVCOORDINATOR_API@@@Z` | 100 |
 | 0x100010f0 | `FOUNTAIN_PARTICLE::Update` (206 B) - age, sea-distance fade, packed colour | `?Update@FOUNTAIN_PARTICLE@@QAEXMMM@Z` | 100 |
 | 0x100011c0 | `FOUNTAIN_PARTICLE::AgeClamped` (25 B) - clamp to 0.999 | `?AgeClamped@FOUNTAIN_PARTICLE@@QAEMXZ` | 100 |
-| 0x100011e0 | `FOUNTAIN_MESH::FOUNTAIN_MESH` (608 B) - rotate quads, fan indices, 25-vertex template | `??0FOUNTAIN_MESH@@QAE@XZ` | 33.24 |
+| 0x100011e0 | `FOUNTAIN_MESH::FOUNTAIN_MESH` (608 B) - rotate quads, fan indices, 25-vertex template | `??0FOUNTAIN_MESH@@QAE@XZ` | 98.78 |
 | 0x10001440 | `FOUNTAIN_MESH::~FOUNTAIN_MESH` (1 B, empty `ret`) | `??1FOUNTAIN_MESH@@QAE@XZ` | 100 |
 | 0x10001450 | `FOUNTAIN_MESH::LoadTextures` (117 B) - resolve 3+3 texture groups via `v06` | `?LoadTextures@FOUNTAIN_MESH@@QAEXPAVSERVICE@@@Z` | 100 |
 | 0x100014d0 | `FOUNTAIN_MESH::RandType` (16 B) - `rand() % 3` | `?RandType@FOUNTAIN_MESH@@QAEHXZ` | 100 |
@@ -191,14 +191,20 @@ frames` (16), `+08 char *names[4]`, `+18 dword handles[4]`. `g_tex1[3]` at
 
 ## Residues
 
-1. **`FOUNTAIN_MESH::FOUNTAIN_MESH` 33.24 (current report).** Same loop bodies, arithmetic,
-   stores and pointer anchors (`0x134`, `0x3a0`, `0x20`) and same 8-byte frame;
-   residues are register-role permutations (`this` in `esi` vs `edi`, zero in
-   `ebx` vs `ebp`, `0.005f` in `ebp` vs `ebx`), a different tail ordering for
-   the header stores, and the fan-loop counter register (`edi` vs `esi`).
-   The rotated vertices use `volatile float *` views to stop VC6 forwarding
-   the stored x/z values across the negated vertices (the reference reloads
-   them from memory) and to keep the frame at 8 bytes.
+1. **`FOUNTAIN_MESH::FOUNTAIN_MESH` 98.78 (current report).** The body is
+   now instruction-identical through the two loops (162 of 164 matched
+   instructions, same 608-byte size, same 8-byte frame and register roles).
+   The fan-triangle loop uses direct `m_tri[8 + fanTriangleIndex]` indexing and
+   the splash-triangle indices are expressed from `vertexBase`, which
+   reproduces the reference register allocation and pointer anchors
+   (`0x134`, `0x3a0`, `0x20`). The remaining residue is the header-pointer
+   store scheduling at the end of the function: the reference emits
+   `lea ecx,[eax+0x1c]` before `pop edi`, stores `m_pTris` immediately, then
+   reuses `ecx` for `m_work`; our VC6 build pops `edi` first and keeps
+   `m_tri`/`m_work` in two registers (`ecx`/`edx`) with both stores after the
+   pops. All stores, values and control flow are identical; this is a backend
+   scheduling/coloring tie-break with one store/pointer-register role
+   difference.
 2. **`FOUNTAIN_MESH::Render` 100.00 (was 96.24).** Same instructions, offsets and calls;
    the first loop's colour store is scheduled before the pointer increment
    (`eax+0x20` vs `eax-0x0C` after the reference's increment), and the second

@@ -20,12 +20,10 @@ FOUNTAIN_MESH::FOUNTAIN_MESH()
     srand(GetTickCount() ^ (unsigned int)this);
 
     double angle = 0.0;
-
-    for (int vertexCursor = 2; vertexCursor < 18; vertexCursor += 4)
+    for (int vertexCursor = 2, fanVertexIndex = 0, triPairIndex = 0; vertexCursor < 18;
+         vertexCursor += 4, fanVertexIndex++, triPairIndex += 2)
     {
         int vertexBase = vertexCursor - 2;
-        int fanVertexIndex = (vertexCursor - 2) / 4;
-        int triPairIndex = (vertexCursor - 2) / 2;
         float halfCos = (float)(cos(angle) * 0.5);
         float halfSin = (float)(sin(angle) * 0.5);
 
@@ -65,14 +63,14 @@ FOUNTAIN_MESH::FOUNTAIN_MESH()
         m_template[20 + fanVertexIndex].u = (halfCos * 1.05f + 0.5f) * 0.25f;
         m_template[20 + fanVertexIndex].v = (halfSin * 1.05f + 0.5f) * 0.25f;
 
-        m_tri[triPairIndex].vertex0 = vertexCursor - 2;
-        m_tri[triPairIndex].vertex1 = vertexCursor - 1;
-        m_tri[triPairIndex].vertex2 = vertexCursor;
+        m_tri[triPairIndex].vertex0 = vertexBase;
+        m_tri[triPairIndex].vertex1 = vertexBase + 1;
+        m_tri[triPairIndex].vertex2 = vertexBase + 2;
         m_tri[triPairIndex].texture = 0;
 
-        m_tri[triPairIndex + 1].vertex0 = vertexCursor + 1;
-        m_tri[triPairIndex + 1].vertex1 = vertexCursor - 2;
-        m_tri[triPairIndex + 1].vertex2 = vertexCursor;
+        m_tri[triPairIndex + 1].vertex0 = vertexBase + 3;
+        m_tri[triPairIndex + 1].vertex1 = vertexBase;
+        m_tri[triPairIndex + 1].vertex2 = vertexBase + 2;
         m_tri[triPairIndex + 1].texture = 0;
 
         angle += 0.7853981633974475;
@@ -87,21 +85,20 @@ FOUNTAIN_MESH::FOUNTAIN_MESH()
 
     for (int fanTriangleIndex = 0; fanTriangleIndex < 8; fanTriangleIndex++)
     {
-        FOUNTAIN_TRI *fanTri = &m_tri[8 + fanTriangleIndex];
-        fanTri->vertex0 = fanTriangleIndex + 16;
-        fanTri->vertex1 = 24;
-        fanTri->vertex2 = ((fanTriangleIndex + 1) % 8) + 16;
-        fanTri->texture = 0;
+        m_tri[8 + fanTriangleIndex].vertex0 = fanTriangleIndex + 16;
+        m_tri[8 + fanTriangleIndex].vertex1 = 24;
+        m_tri[8 + fanTriangleIndex].vertex2 = ((fanTriangleIndex + 1) % 8) + 16;
+        m_tri[8 + fanTriangleIndex].texture = 0;
     }
 
     for (int templateIndex = 0; templateIndex < 25; templateIndex++)
         m_template[templateIndex].color2 = 0xFF000000;
 
-    m_pTris = m_tri;
     unk_14 = 0;
     unk_00 = 0;
     unk_18 = 0;
     m_verts = m_work;
+    m_pTris = m_tri;
     m_triCount = 16;
     m_vertCount = 25;
 }
