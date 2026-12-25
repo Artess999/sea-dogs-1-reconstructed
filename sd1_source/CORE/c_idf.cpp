@@ -360,20 +360,14 @@ const char *CORE_IDF::GetField(int index, const char *fieldName)
     if (index < 0)
         return 0;
     LoadRecord(index);
-    if (!m_fieldCount)
-        return 0;
-    unsigned int i = 0;
-    IDF_FIELD *field = m_fields;
-    do
+    for (unsigned int i = 0; i < m_fieldCount; ++i)
     {
-        if (!_strcmpi(fieldName, field->name))
+        if (!_strcmpi(fieldName, m_fields[i].name))
         {
             m_queryField = i;
-            return field->value;
+            return m_fields[i].value;
         }
-        ++i;
-        ++field;
-    } while (i < m_fieldCount);
+    }
     return 0;
 }
 
