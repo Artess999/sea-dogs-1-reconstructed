@@ -23,35 +23,28 @@ STATUS_UI_MANAGER::~STATUS_UI_MANAGER()
 // 0x10013510
 void STATUS_UI_MANAGER::Add(UI_PANEL *panel)
 {
-    if (!panel)
-        return;
-    int count = m_count;
-    int index = -1;
-    int i;
-    for (i = 0; i < count; ++i)
+    if (panel)
     {
-        if (m_widgets[i] == panel)
+        for (int i = 0; i < m_count; ++i)
         {
-            index = i;
-            break;
+            if (m_widgets[i] == panel)
+            {
+                for (int j = i - 1; j >= 0; --j)
+                    m_widgets[j + 1] = m_widgets[j];
+                m_widgets[0] = panel;
+                m_hover = 0;
+                m_prevHover = 0;
+                return;
+            }
         }
-    }
-    if (index >= 0)
-    {
-        for (i = index - 1; i >= 0; --i)
+        for (i = m_count - 1; i >= 0; --i)
             m_widgets[i + 1] = m_widgets[i];
         m_widgets[0] = panel;
+        m_count++;
+        panel->Start();
         m_hover = 0;
         m_prevHover = 0;
-        return;
     }
-    for (i = count - 1; i >= 0; --i)
-        m_widgets[i + 1] = m_widgets[i];
-    m_widgets[0] = panel;
-    m_count = count + 1;
-    panel->Start();
-    m_hover = 0;
-    m_prevHover = 0;
 }
 
 // 0x10013590

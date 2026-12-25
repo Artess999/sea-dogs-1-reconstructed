@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (2026-12-25; reccmp closure not reached yet). All
 **229/229** reccmp function rows are implemented/matched at row level
-(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **92.30%**;
+(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **92.48%**;
 `datacmp` **1078 variables / 0 issues**;
 empty `verexp`; all **12 vtables 100%**; annotations lint clean and the PE
 missed-method audit clean (`gap-unexplained: 0`, `0 strong` outside-IDA).
@@ -17,8 +17,8 @@ present).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **92.30%**, Progress **92.30%**, Implemented **100.00% (229 / 229)** |
-| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 195 rows raw 100%, 46 rows below 100% |
+| `reccmp --nolib` | Accuracy **92.48%**, Progress **92.48%**, Implemented **100.00% (229 / 229)** |
+| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 196 rows raw 100%, 45 rows below 100% |
 | `reccmp-datacmp --all --verbose` | **1078 variables, 0 issues** (`_holdrand` from `rand.obj` is not a PDB public) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **12 tables, 100%**: `Entity` `0x1001d120`, `STATUS_IDF` `0x1001d144`, `CLogBook` `0x1001d2f8`, `STATUS` `0x1001d45c`, `CSChest` `0x1001d798`, `CSGoods` `0x1001da3c`, `CSShip` `0x1001dc34`, `CSStuff` `0x1001dec0`, `CControl` `0x1001dee8`, `CButton` `0x1001df08`, `CEdit` `0x1001df28`, `CScroll` `0x1001df48` |
@@ -1051,3 +1051,16 @@ import or resource is missing.
   variables / 0 issues, `verexp` empty, 12 vtables 100%, `.text` parity
   `0x1b30a`; reccmp `--nolib` Accuracy/Progress **92.30%**, Implemented
   **229 / 229**.
+- **STATUS_UI_MANAGER::Add (0x10013510) exact and REA/naming recheck
+  (2026-12-25):** row is now `100%`. REA IDA/Ghidra bodies confirm the null
+  guard, widget lookup loop, existing-widget shift/return branch, new-widget
+  shift loop, `m_widgets[0] = panel`, `m_count++`, `panel->Start()` and the
+  `m_hover`/`m_prevHover` resets. Rewriting the body with direct `m_count`
+  references (no cached `count` or `index` locals), nested scoped loops and a
+  reused old-scope loop variable reproduces the reference `edx` count/index,
+  in-place `dec`/`inc`, interleaved `m_count` reload and exact branch layout.
+  No reference string names the method or `panel`; canonical
+  `?Add@STATUS_UI_MANAGER@@QAEXPAVUI_PANEL@@@Z` anchors the signature.
+  `datacmp` remains 1078 variables / 0 issues, `verexp` empty, 12 vtables 100%,
+  `.text` parity `0x1b30a`; reccmp `--nolib` Accuracy/Progress **92.48%**,
+  Implemented **229 / 229**.
