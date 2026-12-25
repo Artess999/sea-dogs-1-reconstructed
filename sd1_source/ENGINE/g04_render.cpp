@@ -706,6 +706,9 @@ void ENGINE::BlendRawSprite(int destId, int srcId, RECT *srcRect, RECT *destRect
 
 int ENGINE::FillSprite(int index, dword color)
 {
+    DDBLTFX fx;
+    fx.dwSize = sizeof(DDBLTFX);
+    fx.dwFillColor = color;
     if (index < 0x400)
     {
         IDirectDrawSurface4 *surface;
@@ -713,9 +716,6 @@ int ENGINE::FillSprite(int index, dword color)
             surface = m_renderSurface;
         else
             surface = (IDirectDrawSurface4 *)m_sprites[index];
-        DDBLTFX fx;
-        fx.dwSize = sizeof(DDBLTFX);
-        fx.dwFillColor = color;
         surface->Blt(0, 0, 0, 0x1000400, &fx);
     }
     return 0;

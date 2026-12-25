@@ -1293,3 +1293,28 @@ differences are compiler tie-breaks and implementation-detail residues.
   parameters.
 - Report: Accuracy/Progress **83.81%**, Implemented **541/541**, `datacmp`
   0 issues, `vercmp` 0 issues, 13/13 vtables 100%, `.text` parity `0x2b10a`.
+
+## ENGINE::FillSprite (2026-12-25)
+
+- `ENGINE::FillSprite` (`0x40B260`) improved from 61.22% to **93.88%**. REA
+  (`ref/rea/ida/ENGINE/asm/40B260.asm`) confirms the implementation: build the
+  `DDBLTFX` stack block (`dwSize = 0x64`, `dwFillColor = color`) before the
+  bounds test, select `m_renderSurface` for negative indices or
+  `m_sprites[index]` otherwise when `index < 0x400`, call `Blt(0, 0, 0,
+  0x1000400, &fx)`, and return 0. Moving the `DDBLTFX` declaration and its two
+  stores above the `if` restores the reference's scheduled initial stores and
+  register allocation.
+- Remaining residue is one dead store after the call:
+  `mov [esp+0x6c], eax` (the `Blt` HRESULT written to the caller's `color`
+  argument slot) before `xor eax, eax`. Functional behaviour is identical
+  (the slot is dead after the call). A local probe matrix on the RTM compiler
+  (ignored result, named `HRESULT` local, assignment to `color`, `FAILED`/
+  `SUCCEEDED` folds, `switch`, ternary, comma expression) shows VC6 eliminates
+  every non-volatile dead store; only artificial `volatile` or address-taken
+  scratch reproduces the instruction, which the matching rules forbid. No
+  source change was made for that residue.
+- Naming recheck: the canonical mangled symbol
+  `?FillSprite@ENGINE@@QAEHHK@Z` confirms `int __thiscall ENGINE::FillSprite(int,
+  unsigned long)`; no reference string mentions `FillSprite` or its parameters.
+- Report: Accuracy/Progress **83.874278%** for `ENGINE`, Implemented
+  **541/541**, 13/13 vtables 100%, `ENGINE::FillSprite` raw **93.88%**.
