@@ -1804,16 +1804,13 @@ int ENGINE_SERVER::DestroyCore(int handle)
 
 int ENGINE_SERVER::IsCoreValid(int handle)
 {
-    if (m_coreCount <= 0)
-        return 0;
-    if (handle < 0 || handle >= 1024)
-        return 0;
-    int index = m_coreIndexMap[handle];
-    if (index < 0 || index >= 1024)
-        return 0;
-    if (index >= m_coreCount)
-        return 0;
-    return m_cores[index] != 0;
+    if (m_coreCount > 0 && handle >= 0 && handle < 1024)
+    {
+        int index = m_coreIndexMap[handle];
+        if (index >= 0 && index < 1024 && index < m_coreCount && m_cores[index] != 0)
+            return 1;
+    }
+    return 0;
 }
 
 // ---------------------------------------------------------------------------
