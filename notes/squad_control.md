@@ -8,16 +8,16 @@ reccmp closure not reached).
 | item | result |
 |---|---|
 | module bodies | 84 (`ref_inventory --check-catalogue`: 84 module bodies, 94 markers incl. 10 LIBRARY rows; no missing module body) |
-| reccmp (`--nolib`) | **Accuracy 94.05%**, **Progress 94.05%**, **Implemented 100.00% (84 / 84)** |
-| exact rows | 71 / 84 at 100.00% |
+| reccmp (`--nolib`) | **Accuracy 94.67%**, **Progress 94.67%**, **Implemented 100.00% (84 / 84)** |
+| exact rows | 72 / 84 at 100.00% |
 | `datacmp --all --verbose` | **137 variables, 0 issues** |
 | `verexp` | empty |
 | vtables | **3 / 3, 100%** (`SQC_IDF`, `Entity`, `SQUAD_CONTROL`) |
-| `.text` parity | accepted == analysis **0xc2fa bytes** (`build_debug_vc6.py`) |
+| `.text` parity | accepted == analysis **0xc32a bytes** (`build_debug_vc6.py`) |
 | toolchain | VS6 SP3 `C2` 12.00.8447 (`0x0b/8447` module objects 11/11); CRT RTM `0x0a/8168`; `/ML`; fingerprint **LIB-DIFF** (benign CRT closure, ref-only product 12 build 7291) |
 | target flags | `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Gy","/Ow"]` in `tools/recon/targets.json` |
 
-The current report records `Accuracy 94.05%`, `Progress 94.05%`, with
+The current report records `Accuracy 94.67%`, `Progress 94.67%`, with
 **84 / 84 implemented** and **3 / 3 vtables at 100%**.
 
 ## Sea-save interface input fix (2026-12-22)
@@ -93,6 +93,18 @@ selection/cycle helpers so `CycleCommandNext`/`UpdateCommandState` call
 `CountInactive` externally as in the reference.
 
 ## Latest improvements
+
+- `SQUAD_CONTROL::ProcessMessage(LPBYTE)` **48.18 -> 100.00**: restored the
+  reference message-cursor shape (`SQC_MESSAGE_CURSOR cursor` with
+  `cursor.words = &((MESSAGE_CURSOR *)pMData)->head.id; head = ...->head;
+  cursor.words += 4;`), switched on `head.type`/`head.command` with explicit
+  `return 0` in each branch, and read the two payload words with repeated
+  `*cursor.words++` into `entityId`. The name-hash buckets of `entityId` (0),
+  `head` (2) and `cursor` (3) place the locals at reference slots
+  `-0x14`, `-0x24` and `-0x28`; direct returns move the shared epilogue into
+  the reference position before the out-of-line ADD/0E blocks and keep the
+  initial `je` short. Row is instruction-identical (0 diff); Accuracy/Progress
+  **94.42 -> 94.67**, 72 / 84 exact rows, `.text` parity `0xc32a`.
 
 - `SQC_ACTION_ICON::Setup` **49.26 -> 100.00**: switched the two
   `LoadTextureResource` calls and the `SetupEx` service argument to
@@ -311,7 +323,7 @@ stack-slot / RECT-call-shape tie-breaks, not missing statements or handlers.
 The lowest rows are `ProcessMessage(dword,dword,dword)` 33.69%,
 `Realize` 37.65%, `SQC_SHIP_DATA::Init` 38.22%, `SQC_SHIP_INFO::Init`
 42.29%, `ICON_HP::Update` 45.29%, `Execute` 45.32%, `SQC_SkipToChar`
-47.42%, `ProcessMessage(byte)` 48.18%,
+47.42%,
 `SQC_SHIP_DATA::Draw` 85.92%, `SQC_ACTION_ICON::Draw` 90.72%,
 `SQC_COMMAND::Draw` 91.28%, `CycleCommandNext` 96.74%, `SQC_FindChar` 97.62%.
 
@@ -366,7 +378,7 @@ Notable structural causes:
   fixes from pass2 removed the semantic field-store mismatch. `ICON_HP::Setup`,
   `SQC_QUAD::Setup` and `SQC_QUAD::SetRect` are now exact; `ICON_HP::SetRect`
   remains under the same shape.
-- `SQUAD_CONTROL::Realize` / `ProcessMessage` / helper loops: register choices,
+- `SQUAD_CONTROL::Realize` / `ProcessMessage(dword,dword,dword)` / helper loops: register choices,
   local spill slots, and switch layout; all reference branches, calls, event
   format globals and string/table data are present and `datacmp` is clean.
 - `SQC_FindChar` (97.62%): loop/block layout, allocation and every branch

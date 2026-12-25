@@ -153,29 +153,39 @@ dword SQUAD_CONTROL::ProcessMessage(LPBYTE pMData)
 {
     try
     {
+        SQC_MESSAGE_CURSOR cursor;
+        MESSAGE_HEAD head;
+        long entityId;
         if (pMData)
         {
-            MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pMData)->head;
-            if (head.type == 0x0E)
+            cursor.words = &((MESSAGE_CURSOR *)pMData)->head.id;
+            head = ((MESSAGE_CURSOR *)pMData)->head;
+            cursor.words += 4;
+            switch (head.type)
             {
-                DELALL_sco();
-                ADDALL_sco();
-                m_selectedIndex = FindPlayerIndex();
-            }
-            else if (head.type == 0x15)
-            {
-                if (head.command == 1)
-                {
-                    long shipId = (long)((MESSAGE_CURSOR *)pMData)->payload.word.word1;
-                    ADD_sco(shipId);
-                }
-                else if (head.command == 2)
-                {
-                    long shipId = (long)((MESSAGE_CURSOR *)pMData)->payload.word.word1;
-                    DEL_sco(shipId);
-                }
+                case 0x0E:
+                    DELALL_sco();
+                    ADDALL_sco();
+                    m_selectedIndex = FindPlayerIndex();
+                    return 0;
+                case 0x15:
+                    switch (head.command)
+                    {
+                        case 1:
+                            entityId = (long)*cursor.words++;
+                            entityId = (long)*cursor.words++;
+                            ADD_sco(entityId);
+                            return 0;
+                        case 2:
+                            entityId = (long)*cursor.words++;
+                            entityId = (long)*cursor.words++;
+                            DEL_sco(entityId);
+                            return 0;
+                    }
+                    return 0;
             }
         }
+        return 0;
     }
     catch (int errorCode)
     {
@@ -188,7 +198,6 @@ dword SQUAD_CONTROL::ProcessMessage(LPBYTE pMData)
         ((LOG *)g_logObject)->AppendTrace((void *)"SQUAD_CONTROL::ProcessMessage(LPBYTE pMData)");
         throw;
     }
-    return 0;
 }
 
 dword SQUAD_CONTROL::Execute(dword DeltaTime)

@@ -362,6 +362,12 @@ public:
     int m_lastFieldIndex;         // +0x222BC
 };
 
+// Cursor over the payload words passed to ProcessMessage.
+union SQC_MESSAGE_CURSOR
+{
+    dword *words;
+};
+
 // ---------------------------------------------------------------------------
 // The squad control entity (0x66844 bytes).
 // ---------------------------------------------------------------------------
