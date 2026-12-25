@@ -348,131 +348,152 @@ dword LCORE::ProcessMessage(dword iMsg, dword wParam, dword lParam)
 {
     try
     {
-        if (iMsg != WM_KEYDOWN)
+        switch (iMsg)
         {
-            if (iMsg == WM_KEYUP && g_controls.Find(0, wParam) == 15 && !m_paused)
-                m_api->GetSetTimeScale(1.0f, 0);
-            return 0;
-        }
-        if (wParam == 19)
-        {
-            if (m_paused)
-                SetPause(0);
-            else
-                SetPause(1);
-            return 0;
-        }
-        if (wParam == VK_ESCAPE)
-        {
-            if (m_sequenceTimer > 0)
-                m_sequenceTimer = 0;
-            if (!m_escapeBlocked && !m_mode)
-            {
-                VAPI *iface = m_slots[0].iface;
-                if (!iface || iface->FindEntityByName(g_dialogTerminalCheckName, 0) <= 0)
+            case WM_KEYDOWN:
+                switch (wParam)
                 {
-                    m_questCheckPending = 1;
-                    m_state = 1;
-                    strcpy(m_menuName, g_menuEsc);
-                    strcpy(m_subName, g_defaultSubName);
-                    if (!_strcmpi(m_menuName, g_menuCinema))
-                    {
-                        m_forceInterfaceReload = 1;
-                        m_cinemaMenu = 1;
-                        unk_988 = 0;
-                    }
+                    case 19:
+                        if (!m_paused)
+                        {
+                            SetPause(1);
+                            return 0;
+                        }
+                        SetPause(0);
+                        return 0;
+                    case 27:
+                        if (m_sequenceTimer > 0)
+                            m_sequenceTimer = 0;
+                        if (!m_escapeBlocked && !m_mode)
+                        {
+                            if (!m_slots[0].iface
+                                || m_slots[0].iface->FindEntityByName(g_dialogTerminalCheckName, 0) <= 0)
+                            {
+                                m_questCheckPending = 1;
+                                m_state = 1;
+                                if (g_menuEsc)
+                                {
+                                    strcpy(m_menuName, g_menuEsc);
+                                    strcpy(m_subName, g_defaultSubName);
+                                    if (!_strcmpi(m_menuName, g_menuCinema))
+                                    {
+                                        m_forceInterfaceReload = 1;
+                                        m_cinemaMenu = 1;
+                                        unk_988 = 0;
+                                    }
+                                }
+                            }
+                        }
+                        return 0;
+                    default:
+                        switch (g_controls.Find(0, wParam))
+                        {
+                            case 20:
+                                if (m_mode != 1 && m_mode != 2)
+                                {
+                                    m_questCheckPending = 1;
+                                    m_state = 1;
+                                    if (g_menuStatus)
+                                    {
+                                        strcpy(m_menuName, g_menuStatus);
+                                        strcpy(m_subName, g_defaultSubName);
+                                        if (!_strcmpi(m_menuName, g_menuCinema))
+                                        {
+                                            m_forceInterfaceReload = 1;
+                                            m_cinemaMenu = 1;
+                                            unk_988 = 0;
+                                        }
+                                    }
+                                }
+                                break;
+                            case 22:
+                            {
+                                if (m_mode)
+                                    break;
+                                if (!strlen(m_slots[0].name)
+                                    || m_slots[0].iface->FindEntityByName(g_dialogTerminalQuickSaveCheckName, 0) > 0)
+                                    return 0;
+                                m_api->DestroyCore(m_slots[1].handle);
+                                m_slots[1].handle = m_api->CreateCore(0);
+                                if (m_slots[1].handle > 0)
+                                {
+                                    m_slots[1].iface = (VAPI *)m_api->GetCoreInterface(m_slots[1].handle);
+                                    strcpy(m_slots[1].name, g_emptySlotName);
+                                }
+                                g_loadingFrame = 0;
+                                if (g_quickSaveImagePath)
+                                {
+                                    int tex = m_renderer->LoadSprite(g_quickSaveImagePath);
+                                    if (tex >= 0)
+                                    {
+                                        RECT src;
+                                        RECT rc;
+                                        m_renderer->GetSpriteRect(tex, &src);
+                                        LONG right = src.right;
+                                        rc.left = src.left;
+                                        rc.top = src.top;
+                                        rc.right = right;
+                                        rc.bottom = src.bottom;
+                                        OffsetRect(&rc, 5, 5);
+                                        m_renderer->DrawSpriteBlend(0, -1, tex, &rc, &src, 0);
+                                        m_renderer->ReleaseSprite(tex);
+                                    }
+                                }
+                                SaveGame(g_quickSavePath);
+                                int screen[2];
+                                m_api->GetScreenSize(screen);
+                                int fullRect[4];
+                                fullRect[0] = 0;
+                                fullRect[2] = screen[0];
+                                fullRect[1] = 0;
+                                fullRect[3] = screen[1];
+                                if (m_screenTexture >= 0)
+                                {
+                                    m_renderer->ReleaseSprite(m_screenTexture);
+                                    m_screenTexture = -1;
+                                }
+                                m_screenTexture = m_renderer->CreateSprite((RECT *)fullRect);
+                                if (m_screenTexture >= 0)
+                                    m_renderer->DrawSpriteBlend(0, m_screenTexture, -2, (RECT *)fullRect,
+                                                                (RECT *)fullRect, 0);
+                                if (m_screenTexture < 0)
+                                    break;
+                                int iconRect[4];
+                                iconRect[0] = 0;
+                                iconRect[1] = 0;
+                                iconRect[2] = 116;
+                                iconRect[3] = 89;
+                                int iconTexture = m_renderer->CreateSprite((RECT *)iconRect);
+                                RECT uvRect;
+                                m_renderer->GetSpriteRect(m_screenTexture, &uvRect);
+                                m_renderer->DrawSpriteBlend(0, iconTexture, m_screenTexture, (RECT *)iconRect, &uvRect,
+                                                            0);
+                                m_renderer->SaveScreenTga(iconTexture, g_quickSaveThumbnailPath);
+                                m_renderer->ReleaseSprite(iconTexture);
+                                break;
+                            }
+                            case 23:
+                                m_api->DestroyCore(m_slots[1].handle);
+                                m_slots[1].handle = m_api->CreateCore(0);
+                                if (m_slots[1].handle > 0)
+                                {
+                                    m_slots[1].iface = (VAPI *)m_api->GetCoreInterface(m_slots[1].handle);
+                                    strcpy(m_slots[1].name, g_loadSlotName);
+                                }
+                                LoadGame(g_quickSaveLoadPath);
+                                break;
+                            case 15:
+                                if (!m_mode && !m_paused)
+                                    m_api->GetSetTimeScale(5.0f, 0);
+                                break;
+                        }
+                        break;
                 }
-            }
-            return 0;
-        }
-        switch (g_controls.Find(0, wParam))
-        {
-            case 15:
-                if (!m_mode && !m_paused)
-                    m_api->GetSetTimeScale(5.0f, 0);
-                return 0;
-            case 20:
-                if (m_mode == 1 || m_mode == 2)
-                    return 0;
-                m_questCheckPending = 1;
-                m_state = 1;
-                strcpy(m_menuName, g_menuStatus);
-                strcpy(m_subName, g_defaultSubName);
-                if (_strcmpi(m_menuName, g_menuCinema))
-                    return 0;
-                m_forceInterfaceReload = 1;
-                m_cinemaMenu = 1;
-                unk_988 = 0;
-                return 0;
-            case 22:
-            {
-                if (m_mode)
-                    return 0;
-                if (!strlen(m_slots[0].name)
-                    || m_slots[0].iface->FindEntityByName(g_dialogTerminalQuickSaveCheckName, 0) > 0)
-                    return 0;
-                m_api->DestroyCore(m_slots[1].handle);
-                m_slots[1].handle = m_api->CreateCore(0);
-                if (m_slots[1].handle > 0)
-                {
-                    m_slots[1].iface = (VAPI *)m_api->GetCoreInterface(m_slots[1].handle);
-                    strcpy(m_slots[1].name, g_emptySlotName);
-                }
-                g_loadingFrame = 0;
-                int tex = m_renderer->LoadSprite(g_quickSaveImagePath);
-                if (tex >= 0)
-                {
-                    RECT src;
-                    m_renderer->GetSpriteRect(tex, &src);
-                    RECT rc = src;
-                    OffsetRect(&rc, 5, 5);
-                    m_renderer->DrawSpriteBlend(0, -1, tex, &rc, &src, 0);
-                    m_renderer->ReleaseSprite(tex);
-                }
-                SaveGame(g_quickSavePath);
-                int screenSize[2];
-                m_api->GetScreenSize((RECT *)screenSize);
-                int fullRect[4];
-                fullRect[0] = 0;
-                fullRect[2] = screenSize[0];
-                fullRect[1] = 0;
-                fullRect[3] = screenSize[1];
-                if (m_screenTexture >= 0)
-                {
-                    m_renderer->ReleaseSprite(m_screenTexture);
-                    m_screenTexture = -1;
-                }
-                int screenshotTexture = m_renderer->CreateSprite((RECT *)fullRect);
-                m_screenTexture = screenshotTexture;
-                if (screenshotTexture >= 0)
-                    m_renderer->DrawSpriteBlend(0, screenshotTexture, -2, (RECT *)fullRect, (RECT *)fullRect, 0);
-                if (m_screenTexture < 0)
-                    return 0;
-                int iconRect[4];
-                iconRect[0] = 0;
-                iconRect[1] = 0;
-                iconRect[2] = 116;
-                iconRect[3] = 89;
-                int iconTexture = m_renderer->CreateSprite((RECT *)iconRect);
-                RECT uvRect;
-                m_renderer->GetSpriteRect(m_screenTexture, &uvRect);
-                m_renderer->DrawSpriteBlend(0, iconTexture, m_screenTexture, (RECT *)iconRect, &uvRect, 0);
-                m_renderer->SaveScreenTga(iconTexture, g_quickSaveThumbnailPath);
-                m_renderer->ReleaseSprite(iconTexture);
-                return 0;
-            }
-            case 23:
-                m_api->DestroyCore(m_slots[1].handle);
-                m_slots[1].handle = m_api->CreateCore(0);
-                if (m_slots[1].handle > 0)
-                {
-                    m_slots[1].iface = (VAPI *)m_api->GetCoreInterface(m_slots[1].handle);
-                    strcpy(m_slots[1].name, g_loadSlotName);
-                }
-                LoadGame(g_quickSaveLoadPath);
-                return 0;
-            default:
-                return 0;
+                break;
+            case WM_KEYUP:
+                if (g_controls.Find(0, wParam) == 15 && !m_paused)
+                    m_api->GetSetTimeScale(1.0f, 0);
+                break;
         }
     }
     catch (int e)
@@ -486,6 +507,7 @@ dword LCORE::ProcessMessage(dword iMsg, dword wParam, dword lParam)
         g_log->AppendTrace((void *)g_lcoreProcessMessageArgsName);
         throw;
     }
+    return 0;
 }
 
 // ---------------------------------------------------------------------------

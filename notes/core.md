@@ -202,7 +202,7 @@ or handlers.
 | 0x1000e900 | `CORE_SCRIPT::CORE_SCRIPT` | 55.32 | Zero-fill/rep-stos register roles and field initialization schedule differ |
 | 0x10008f00 | `LCORE::AdvanceStoryLine` | 97.39 | `name[260]`, split bounds/`m_isOpen` early-return checks, clamp-before-advance branch layout and try/catch/return shape match; remaining residue is the clamp assignment order (`cur = count - 1; m_currentRecord = cur;` stores `cur` before `m_currentRecord` in our build) and the following `LoadRecord` receiver (`mov ecx, [ebx+esi*4+0x338]` vs reference `mov ecx, edx`), 3 instruction slots net; behavior matches |
 | 0x10001150 | `CORE_ACTION::LoadAction` | 55.50 | Inline parse loop/local layout and duplicated reference log sites differ |
-| 0x10004680 | `LCORE::ProcessMessage` (3-arg) | 55.99 | SEH frame and switch/branch scheduling differ; logic matches |
+| 0x10004680 | `LCORE::ProcessMessage` (3-arg) | 82.68 | Functional identity: nested `switch` dispatch, guards, rect copy and handlers match. Residue is frame/name-hash slot layout only: reference frame `0x190` vs ours `0x7c` (a 0x100-byte unreferenced local slot plus two 4-byte dead-init slots), local hash-bucket order, and the compiler tail-merging the two `SetPause` calls; no missing statement, guard, handler or body |
 | 0x100092d0 | `LCORE::CheckQuests` | 85.40 | Dispatcher/case order, separate buffer locals, direct AdvanceStoryLine call sites and reference self-compare bug restored; remaining differences are C2 tie-breaks: `players`/`found` stack slots swapped (0x1c/0x18 vs 0x18/0x1c), dead cursor increments folded to `lea` instead of `add`+`mov`, combined `mov ebp,[eax+ebp]` vs `add ebp,eax; mov ebp,[ebp]` in item/goods, and the item/goods success checks not cross-jumped |
 | 0x1000d5c0 | `CORE_PATH::ResolveIni` | 91.76 | C2 register/scheduling tie: prologue source-load hoist, `len` guard copy EAX vs EDX, IAT target hoist into EBX vs direct call + EBX strcat length; all statements match |
 | 0x1000ecb0 | `CORE_SCRIPT::LoadRecordByName` | 95.88 | Short early-failure block layout differs: reference shares the `count = 0; goto check` tail for m_isOpen/header/CreateFile and places it after the m_isOpen test; our source keeps a duplicate tail after the CreateFile check. Logic and all register roles match |
@@ -1261,3 +1261,36 @@ sizes are unchanged.
 `CORE_PLAYER::SaveRecord` and `LoadRecord` remain 100.00%, CORE
 Accuracy/Progress remain 87.48%, `datacmp` 462 MATCH / 0 issues, `verexp`
 empty and `.text` parity stays `0x150ca`.
+
+## LCORE::ProcessMessage (3-arg) functional identity and residue (2026-12-25)
+
+REA IDA/Ghidra at `0x10004680` confirms the full body: outer `switch (iMsg)`
+(`WM_KEYDOWN`/`WM_KEYUP`), inner `switch (wParam)` with `19` (pause toggle via
+two `SetPause` calls sharing the explicit-return epilogue) and `VK_ESCAPE`
+(sequence timer clear, dialog-terminal check, pending quest/state set, guarded
+`g_menuEsc` name copy, `"cinema"` flag update, return), and the controls
+`switch (g_controls.Find(0, wParam))` ordered `20` (status menu via
+`g_menuStatus`), `22` (quicksave slot reset, guarded `g_quickSaveImagePath`
+thumbnail draw, `SaveGame`, `GetScreenSize`/`fullRect` screenshot plus
+`CreateSprite`/`DrawSpriteBlend` and 116x89 icon TGA), `23` (quickload via
+`g_loadSlotName`/`LoadGame`), `15` (5.0f timescale). All cases and
+`WM_KEYUP` fall out of the `try` and share the `state = -1` return epilogue;
+`wParam == 19`/escape and the early case-22 `return 0`s share the explicit
+return epilogue; both catch handlers log the message string and rethrow. The
+canonical symbol `?ProcessMessage@LCORE@@UAEKKKK@Z` and reference string
+`"LCORE::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)"` confirm the
+signature and parameter names. Source fixes made for the reference shapes:
+outer `switch (iMsg)` with nested `switch (wParam)` and `return 0` after the
+catch handlers, `g_menuEsc`/`g_menuStatus`/`g_quickSaveImagePath` array-address
+guards, nested `if (!_strcmpi(m_menuName, g_menuCinema))` blocks, direct
+`m_screenTexture` assignment, `break` on the early case-22 `m_mode` and
+missing-screenshot exits, and the `LONG right` explicit rect-copy sequence.
+Row is 82.68% (CORE Accuracy 88.08, Implemented 114 / 114, `.text`
+parity `0x1514a`, `datacmp` 462 MATCH / 0 issues, `verexp` empty). Remaining
+residue is compiler frame/slot shape only: reference frame `0x190` vs ours
+`0x7c` (a 0x100-byte unreferenced local slot plus two 4-byte dead-init slots
+in the escape/case-20 branches), name-hash scope-order differences for all
+local slots, and the compiler tail-merging the two `SetPause(0/1)` calls into
+one; no missing statement, guard, handler or body. Adding unused locals to
+reserve the reference frame gap violates the AGENTS dummy-local rule, so the
+clean functional-identity source is kept.
