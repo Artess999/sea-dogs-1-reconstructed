@@ -41,6 +41,7 @@ extern LOG_OBJECT *g_logPointer;   // 0x77DD24
 extern LAYER *g_layerList[0x400];  // 0x7C55DC
 extern const float g_f_one_1;      // 0x4312DC
 extern const float g_f_half;       // 0x43130C
+extern const double g_d_zero;      // 0x4312A8
 
 // Globals defined by this group (g04_data.cpp).
 extern char g_localErrorText[256];

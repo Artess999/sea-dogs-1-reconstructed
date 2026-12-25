@@ -2,6 +2,13 @@
 #include "g_view.h"
 #include "g04_common.h"
 
+struct G04_VEC3
+{
+    float x;
+    float y;
+    float z;
+};
+
 // ---------------------------------------------------------------------------
 // Geometry / animation cache methods (0x410110..0x410AC0).
 // ---------------------------------------------------------------------------
@@ -72,80 +79,83 @@ float G04_CACHE::GetAnimTime(int index)
 double G04_CACHE::ComputeAnimation(int index, float time)
 {
     if (index < 0 || index >= m_records[0].m_headerMax)
-        return -1.0;
+        return g_f_negOne;
 
     G04_CACHE_RECORD *record = &m_records[index];
-    G04_ANIM_SET *set = record->m_frames[record->m_animIndex];
-    if (set->m_length < 2)
+    G04_ANIM_SET *anim = m_records[index].m_frames[m_records[index].m_animIndex];
+    if (anim->m_length < 2)
         return g_f_zero;
 
-    if (time >= 0.0f && (double)set->m_length > (double)time)
+    if (time >= g_d_zero && anim->m_length > time)
         record->m_animTime = time;
 
-    int trackCount = set->m_count;
-    if (trackCount > 0)
+    for (int i = 0; i < m_records[index].m_frames[m_records[index].m_animIndex]->m_count; ++i)
     {
-        for (int i = 0; i < trackCount; ++i)
+        G04_TRACK *track = m_records[index].m_frames[m_records[index].m_animIndex]->m_tracks[i];
+        if (time >= g_d_zero && track->m_count - 2 >= time)
         {
-            G04_TRACK *track = set->m_tracks[i];
-            if (time >= 0.0f && (double)(track->m_count - 2) >= (double)time)
-            {
-                double frameValue = floor((double)record->m_animTime);
-                float blend = (float)((double)record->m_animTime - frameValue);
-                int frame = (int)frameValue;
-                G04_KEYFRAME *from = track->KeyframeAt(frame);
-                G04_KEYFRAME *to = track->KeyframeAt(frame + 1);
+            byte *frameBase = track->m_keyData + 40 * track->m_frameBase;
+            double frameValue = floor(record->m_animTime);
+            float blend = record->m_animTime - frameValue;
+            int frame = (int)frameValue;
+            G04_KEYFRAME *key = reinterpret_cast<G04_KEYFRAME *>(
+                frameBase + 6 * track->m_keyOffset) + frame;
 
-                float rx = to->m_rotX - from->m_rotX;
-                float ry = to->m_rotY - from->m_rotY;
-                float rz = to->m_rotZ - from->m_rotZ;
-                float drx = rx;
-                float dry = ry;
-                if (rx > 3.1415925f)
-                    drx = rx - 6.2831855f;
-                if (drx < -3.1415925f)
-                    drx = drx + 6.283185f;
-                if (ry > 3.1415925f)
-                    dry = ry - 6.2831855f;
-                if (dry < -3.1415925f)
-                    dry = dry + 6.283185f;
-                if (rz > 3.1415925f)
-                    rz = rz - 6.2831855f;
-                if (rz < -3.1415925f)
-                    rz = rz + 6.283185f;
+            G04_VEC3 rot;
+            G04_VEC3 drot;
+            G04_VEC3 blended;
+            G04_VEC3 ang;
+            rot.x = key[1].m_rotX - key[0].m_rotX;
+            rot.y = key[1].m_rotY - key[0].m_rotY;
+            rot.z = key[1].m_rotZ - key[0].m_rotZ;
+            drot = rot;
+            if (rot.x > 3.1415925f)
+                drot.x = rot.x - 6.2831855f;
+            if (drot.x < -3.1415925f)
+                drot.x = drot.x + 6.283185f;
+            if (drot.y > 3.1415925f)
+                drot.y -= 6.2831855f;
+            if (drot.y < -3.1415925f)
+                drot.y += 6.283185f;
+            if (drot.z > 3.1415925f)
+                drot.z -= 6.2831855f;
+            if (drot.z < -3.1415925f)
+                drot.z += 6.283185f;
 
-                float angleX = drx * blend + from->m_rotX;
-                float angleY = dry * blend + from->m_rotY;
-                float angleZ = rz * blend + from->m_rotZ;
+            blended.x = drot.x * blend;
+            blended.y = drot.y * blend;
+            blended.z = drot.z * blend;
+            ang.x = blended.x + key[0].m_rotX;
+            ang.y = blended.y + key[0].m_rotY;
+            ang.z = blended.z + key[0].m_rotZ;
 
-                float cX = (float)cos((double)angleX);
-                float sX = (float)sin((double)angleX);
-                float cY = (float)cos((double)angleY);
-                float sY = (float)sin((double)angleY);
-                float cZ = (float)cos((double)angleZ);
-                float sZ = (float)sin((double)angleZ);
+            float cY = (float)cos((double)ang.y);
+            float sY = (float)sin((double)ang.y);
+            float cX = (float)cos((double)ang.x);
+            float sX = (float)sin((double)ang.x);
+            float cZ = (float)cos((double)ang.z);
+            float sZ = (float)sin((double)ang.z);
 
-                float sZsX = sZ * sX;
-                float cZsX = cZ * sX;
+            float sZsX = sZ * sX;
 
-                track->m_mat00 = -(sZsX * sY + cZ * cY);
-                track->m_mat01 = sZ * cX;
-                track->m_mat02 = sZsX * cY - cZ * sY;
-                track->m_mat10 = sZ * cY - cZsX * sY;
-                track->m_mat11 = cZ * cX;
-                track->m_mat12 = cZsX * cY + sZ * sY;
-                track->m_mat20 = -(cX * sY);
-                track->m_mat21 = -sX;
-                track->m_mat22 = cX * cY;
+            track->m_mat00 = -(sZsX * sY + cZ * cY);
+            float cZsX = cZ * sX;
+            track->m_mat10 = sZ * cY - cZsX * sY;
+            track->m_mat20 = -(cX * sY);
+            track->m_mat01 = sZ * cX;
+            track->m_mat11 = cZ * cX;
+            track->m_mat21 = -sX;
+            track->m_mat02 = sZsX * cY - cZ * sY;
+            g_animationUpdateCount++;
+            track->m_mat12 = cZsX * cY + sZ * sY;
+            track->m_mat22 = cX * cY;
 
-                track->m_transX = -from->m_posX - (to->m_posX - from->m_posX) * blend;
-                track->m_transY = (to->m_posY - from->m_posY) * blend + from->m_posY;
-                track->m_transZ = (to->m_posZ - from->m_posZ) * blend + from->m_posZ;
-                g_animationUpdateCount++;
-            }
+            track->m_transX = -key[0].m_posX - (key[1].m_posX - key[0].m_posX) * blend;
+            track->m_transY = (key[1].m_posY - key[0].m_posY) * blend + key[0].m_posY;
+            track->m_transZ = (key[1].m_posZ - key[0].m_posZ) * blend + key[0].m_posZ;
         }
     }
-    return (double)set->m_length;
+    return (double)anim->m_length;
 }
 
 float G04_CACHE::GetBounds(int index, float *outA, float *outB)
