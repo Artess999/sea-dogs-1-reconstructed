@@ -34,10 +34,10 @@ dword MESSAGE_TERMINAL::Init(void *_API)
     if (!_API)
         return 0;
 
+    g_log = (void *)((VAPI *)m_api)->GetLog();
+
     try
     {
-        g_log = (void *)((VAPI *)m_api)->GetLog();
-
         m_event = (VAPI *)((VAPI *)m_api)->GetCoreInterface(0xFFFFFFFF);
 
         if (!m_event)
@@ -67,66 +67,69 @@ dword MESSAGE_TERMINAL::Init(void *_API)
 
         dword texture = m_renderService->LoadTextureResource((dword) "icons\\message_terminal.tf");
 
-        RECT rc = {0, 0, 0x100, 0x32};
-        OffsetRect(&rc, 5, 5);
-
-        m_mainRect = rc;
-
         {
-            RECT uvA = {0, 1, 0x100, 0x40};
-            RECT uvB = {0, 1, 0x100, 0x34};
+            RECT base;
+            memset(&base, 0, sizeof(base));
+            base.right = 0x100;
+            base.bottom = 0x34;
+            base.top = 1;
+            RECT uvA = base;
+            uvA.bottom = 0x40;
+            RECT rc = base;
+            rc.bottom = 0x32;
+            rc.top = 0;
+            OffsetRect(&rc, 5, 5);
 
-            m_panel0.SetupTextured((long)texture, rc, m_renderService, uvA, uvB);
+            m_mainRect = rc;
+
+            m_panel0.SetupTextured((long)texture, rc, m_renderService, uvA, base);
         }
 
         texture = m_renderService->LoadTextureResource((dword) "icons\\message_terminal_ext.tf");
 
-        rc.left = 0;
-        rc.top = 0;
-        rc.right = 0x80;
-        rc.bottom = 0x32;
-        OffsetRect(&rc, 0xFD, 5);
-
-        m_extensionRect = rc;
-
         {
-            RECT uvA = {0, 1, 0x80, 0x40};
-            RECT uvB = {0, 1, 0x80, 0x34};
+            RECT base;
+            memset(&base, 0, sizeof(base));
+            base.right = 0x80;
+            base.bottom = 0x34;
+            base.top = 1;
+            RECT uvA = base;
+            uvA.bottom = 0x40;
+            RECT rc = base;
+            rc.bottom = 0x32;
+            rc.top = 0;
+            OffsetRect(&rc, 0xFD, 5);
 
-            m_panel1.SetupTextured((long)texture, rc, m_renderService, uvA, uvB);
+            m_extensionRect = rc;
+
+            m_panel1.SetupTextured((long)texture, rc, m_renderService, uvA, base);
         }
 
-        m_font = (long)((VAPI *)_API)->LoadFontPage("arial", 0x0A, 2);
+        m_font = (long)((VAPI *)m_api)->LoadFontPage("arial", 0x0A, 2);
 
         memset(m_textLines, 0, 0x300);
 
         m_visible = 1;
         m_lineCount = 0;
 
-        ((VAPI *)_API)->SetWatcher(1, m_id, 0);
-
-        rc.left = 0;
-        rc.top = 0;
-        rc.right = 0x40;
-        rc.bottom = 0x32;
-        OffsetRect(&rc, 5, 5);
-
-        texture = m_renderService->LoadTextureResource((dword) "icons\\time_a.tf");
+        ((VAPI *)m_api)->SetWatcher(1, m_id, 0);
 
         {
-            RECT uvA = {0, 0, 0x40, 0x40};
-            RECT uvB = {0, 0, 0x40, 0x33};
+            RECT rc = {0, 0, 0x40, 0x32};
+            OffsetRect(&rc, 5, 5);
+            RECT uvA2 = {0, 0, 0x40, 0x40};
+            RECT uvB2 = {0, 0, 0x40, 0x33};
 
-            m_panel2.SetupTextured((long)texture, rc, m_renderService, uvA, uvB);
-        }
+            texture = m_renderService->LoadTextureResource((dword) "icons\\time_a.tf");
 
-        texture = m_renderService->LoadTextureResource((dword) "icons\\uskorenie_frame1.tf");
+            m_panel2.SetupTextured((long)texture, rc, m_renderService, uvA2, uvB2);
 
-        {
-            RECT uvA = {0, 0, 0x40, 0x40};
-            RECT uvB = {0, 0, 0x40, 0x34};
+            RECT uvA3 = {0, 0, 0x40, 0x40};
+            RECT uvB3 = {0, 0, 0x40, 0x34};
 
-            m_panel3.SetupTextured((long)texture, rc, m_renderService, uvA, uvB);
+            texture = m_renderService->LoadTextureResource((dword) "icons\\uskorenie_frame1.tf");
+
+            m_panel3.SetupTextured((long)texture, rc, m_renderService, uvA3, uvB3);
         }
 
         return 1;
