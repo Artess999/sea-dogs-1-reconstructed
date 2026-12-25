@@ -135,3 +135,18 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
   shipped strings and preserved byte-for-byte.
 - Evidence: `notes/drunkard.md`.
 - Reconstruction status: preserved verbatim.
+
+### 9. `ISLAND::LoadContext` operator-precedence flag test (`ISLAND`, `0x100024a1`)
+
+- Source: `sd1_source/ISLAND/c_island.cpp:260`,
+  `ISLAND::LoadContext`: `if (!fortContext->m_extraState.m_flags & 1)`.
+- Because `!` binds tighter than `&`, this evaluates `(!m_flags) & 1`, i.e.
+  it tests whether the whole `m_flags` dword is zero, not whether bit 0 is
+  clear. The reference confirms this with `cmp edx,edi; sete cl; test cl,1`
+  at `0x100024ad..0x100024b4` (with `edi == 0`), and skips the state-reset
+  block whenever any flag bit is set. The likely intent was
+  `!(m_flags & 1)`.
+- Evidence: `ref/rea/ghidra/ISLAND/asm/10002270.asm` lines 171-188;
+  `notes/ISLAND.md` (`LoadContext` closure).
+- Reconstruction status: preserved verbatim (`!m_flags & 1`) to match the
+  reference byte-for-byte.

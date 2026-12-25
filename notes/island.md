@@ -3,8 +3,8 @@
 Status: **IN PROGRESS** (2026-12-25). First pass done: **40/40** catalogued
 module bodies implemented and matched (`Implemented == function_count`);
 `datacmp` **49 variables / 0 issues**; `verexp` empty; all **6 vtables 100%**;
-PE structural audit clean in the module range. Thirty-six rows are exact;
-four rows are open compiler codegen tie-breaks (register allocation,
+PE structural audit clean in the module range. Thirty-seven rows are exact;
+three rows are open compiler codegen tie-breaks (register allocation,
 stack-slot colouring, branch scheduling and inline expansion), with every
 reference call, branch, field offset, event and handler present.
 
@@ -12,12 +12,12 @@ reference call, branch, field offset, event and handler present.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.44%**, Progress **98.44%**, Implemented **100.00% (40 / 40)** |
-| exact rows | **36 / 40** function rows at 1.0 + **6 / 6** vtables at 100.00%; 4 open rows listed below |
+| `reccmp --nolib` | Accuracy **99.65%**, Progress **99.65%**, Implemented **100.00% (40 / 40)** |
+| exact rows | **37 / 40** function rows at 1.0 + **6 / 6** vtables at 100.00%; 3 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **49 variables, 0 issues** (all module globals/strings MATCH, including the dead shared parser format constants and `g_default`; the `.def` literal at `0x1000a140` is a STRING marker, not a GLOBAL) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **6 tables, 100%**: `ISLAND_BASE` `0x100090c0`, `Entity` `0x100090ec`, `ISLAND` `0x10009110`, `ISLAND_IDF` `0x1000916c`, `ISLAND_FORT_TIME` `0x10009174`, `ISLAND_FORT_DATA` `0x10009178` |
-| `.text` | ref **`0x75ec`**, accepted/analysis **`0x75fa`** (+14 bytes; analysis parity equal) |
+| `.text` | ref **`0x75ec`**, accepted/analysis **`0x75ea`** (-2 bytes; analysis parity equal) |
 | `.rdata` | ref **`0xa7f`**, accepted **`0xa7f`** equal size (constants/vtable block at `0x100090c0..0x1000919b`; exact tables 100), analysis **`0xa8f`** (debug-directory shift) |
 | `.data` | ref virtual **`0x2418`**, accepted/analysis **`0x2338`**; module initialized block `0x1000a030..0x1000a20b` is byte-identical to the reference, including forward string order and dead format data; remaining size difference is CRT/library closure |
 | `.reloc` | ref **`0x90a`**, ours **`0x776`** |
@@ -72,7 +72,7 @@ and **6 VTABLE** markers.
 | 0x10001740 | `ISLAND::f5` stub | `?f5@ISLAND@@UAEKKKK@Z` | 100 |
 | 0x10001750 | `ISLAND::ProcessMessage` (25/14/512/513/0x2000, cursor walk) | `?ProcessMessage@ISLAND@@UAEKPAE@Z` | 95.56 |
 | 0x100019e0 | `ISLAND::LoadModels` (.def load, model/ship entities, forts, flags) | `?LoadModels@ISLAND@@QAEHXZ` | 98.62 |
-| 0x10002270 | `ISLAND::LoadContext` (event 3023, state compare, script list) | `?LoadContext@ISLAND@@QAEXPAD@Z` | 51.83 |
+| 0x10002270 | `ISLAND::LoadContext` (event 3023, state compare, script list) | `?LoadContext@ISLAND@@QAEXPAD@Z` | 100 |
 | 0x10002500 | `ISLAND::FortYouCanEnter` (message, white flags, state sync) | `?FortYouCanEnter@ISLAND@@QAEXXZ` | 100 |
 | 0x100026c0 | `ISLAND::FortAssault` (message, flag entities, state sync, strength) | `?FortAssault@ISLAND@@QAEXXZ` | 100 |
 | 0x100028e0 | `ISLAND_IDF` ctor | `??0ISLAND_IDF@@QAE@XZ` | 100 |
@@ -174,11 +174,14 @@ and **6 VTABLE** markers.
    to its stack store (`load, store, load, store...`), while our `/Ow` build
    hoists the next loads above the preceding stack stores before interleaving
    the same 15 instructions in the same registers.
-4. **`ISLAND::LoadContext` 51.83** (ref and ours both 132 instructions):
-   purely register/stack-slot colouring; our compiler spills `this` into a
-   stack slot at entry (`sub esp,0x54` vs `0x50`) and swaps `ebp/esi` roles
-   in the FPU distance block and list loop. All event 3023/803 calls, state
-   compares, memsets and return points are present.
+Closed: **`ISLAND::LoadContext`** (51.83 -> 100) — accessing `m_worldFort`
+directly (no local cached across calls) removes the `this` stack spill and
+matches the event 3023 block; the script search is an indexed `while`
+(`scriptIndex < scriptList->count`) that strength-reduces to the `edi`
+record pointer without loop rotation; the strength branch is ordered
+`< 5` first; and the flag guard uses the reference's precedence form
+`if (!fortContext->m_extraState.m_flags & 1)`, which compiles to
+`cmp edx,edi; sete cl; test cl,1` (see `docs/original-engine-bugs.md` #9).
 
 Closed: **`FindMarker`** (52.76 -> 100) — copied the accepted
 `DIALOG_TERMINAL` / `ABORDAGE_LOADER` / `FORT_CANNON` `goto fail`/`goto found`

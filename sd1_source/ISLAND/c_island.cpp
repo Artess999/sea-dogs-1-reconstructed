@@ -197,18 +197,17 @@ dword ISLAND::ProcessMessage(LPBYTE pData)
 
 void ISLAND::LoadContext(char *name)
 {
-    ISLAND_FORT_DATA *eventFort = m_worldFort;
-    if (!eventFort)
+    if (!m_worldFort)
     {
         m_fort = 0;
         return;
     }
 
     VAPI *worldApi = (VAPI *)m_api->GetCoreInterface(-1);
-    eventFort->m_ptrs.m_statusFlags = (eventFort->m_ptrs.m_statusFlags & ~0x10u) | 2u;
+    m_worldFort->m_ptrs.m_statusFlags = (m_worldFort->m_ptrs.m_statusFlags & ~0x10u) | 2u;
 
     dword queryParams[18];
-    memcpy(queryParams, eventFort->m_region.m_params, sizeof(queryParams));
+    memcpy(queryParams, m_worldFort->m_region.m_params, sizeof(queryParams));
     queryParams[16] = 8;
 
     ISLAND_FORT_DATA *fortContext =
@@ -216,34 +215,28 @@ void ISLAND::LoadContext(char *name)
     if (!fortContext)
     {
         m_fort = 0;
-        ISLAND_FORT_DATA *sourceFort = m_worldFort;
-        ISLAND_SCRIPT_LIST *scriptList = (ISLAND_SCRIPT_LIST *)sourceFort->m_ptrs.m_scriptList;
+        ISLAND_SCRIPT_LIST *scriptList = (ISLAND_SCRIPT_LIST *)m_worldFort->m_ptrs.m_scriptList;
         if (scriptList)
         {
-            int scriptCount = scriptList->count;
             int scriptIndex = 0;
-            if (scriptCount > 0)
+            while (scriptIndex < scriptList->count)
             {
-                ISLAND_SCRIPT_RECORD *rec = &scriptList->records[0];
-                for (; _strcmpi(rec->name, name) != 0; ++rec)
+                if (_strcmpi(scriptList->records[scriptIndex].name, name) == 0)
                 {
-                    scriptCount = scriptList->count;
-                    if (++scriptIndex >= scriptList->count)
-                        return;
+                    m_fortIndex = scriptList->records[scriptIndex].m_fortIndex;
+                    return;
                 }
-                m_fortIndex = scriptList->records[scriptIndex].m_fortIndex;
-                return;
+                ++scriptIndex;
             }
         }
         return;
     }
 
-    ISLAND_FORT_DATA *worldFort = m_worldFort;
     m_fort = fortContext;
-    worldFort->m_ptrs.m_statusFlags &= ~2u;
+    m_worldFort->m_ptrs.m_statusFlags &= ~2u;
 
-    if (UIntToDouble(worldFort->m_time.unk_34[3]) * 0.03333333333333333
-            + UIntToDouble(worldFort->m_time.unk_34[5]) * 12.0 + UIntToDouble(worldFort->m_time.unk_34[4])
+    if (UIntToDouble(m_worldFort->m_time.unk_34[3]) * 0.03333333333333333
+            + UIntToDouble(m_worldFort->m_time.unk_34[5]) * 12.0 + UIntToDouble(m_worldFort->m_time.unk_34[4])
             - (UIntToDouble(fortContext->m_time.unk_34[3]) * 0.03333333333333333
                + UIntToDouble(fortContext->m_time.unk_34[5]) * 12.0 + UIntToDouble(fortContext->m_time.unk_34[4]))
         > 0.3)
@@ -256,21 +249,21 @@ void ISLAND::LoadContext(char *name)
         fortContext->m_extraState.m_flags &= ~1u;
     }
 
-    if (fortContext->m_state.m_strength >= 5)
+    if (fortContext->m_state.m_strength < 5)
+    {
+        fortContext->m_state.m_strength = 0;
+        m_worldFort->m_ptrs.m_statusFlags |= 0x10;
+    }
+    else
     {
         m_fortIndex = fortContext->m_region.m_fortIndex;
-        if ((fortContext->m_extraState.m_flags & 1) == 0)
+        if (!fortContext->m_extraState.m_flags & 1)
         {
             memset(fortContext->m_extraState.unk_7FC, 0, 0x40);
             memset(fortContext->m_state.unk_780, 0, 0x40);
             memset(fortContext->unk_14C, 0, 0x20);
             fortContext->m_extraState.m_flags |= 1;
         }
-    }
-    else
-    {
-        fortContext->m_state.m_strength = 0;
-        worldFort->m_ptrs.m_statusFlags |= 0x10;
     }
 }
 
