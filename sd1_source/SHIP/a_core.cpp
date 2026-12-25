@@ -18,19 +18,30 @@
 
 const char *__fastcall SHIP_FindDelimiter(const char *text, const char *delim)
 {
-    if (!text)
-        return 0;
-    if (!delim)
-        return 0;
     const char *cursor = text;
-    const char *delimStart = delim;
+    const char *delimStart;
+    int textLen;
+    int delimLen;
+    int scanPos;
+    /*
+     * Mirrors the reference's spilled-length tail test: spilledLength is
+     * assigned the same non-empty length inside the loop guard and is only
+     * read on the unreachable textLen <= 0 path (the earlier strlen guard
+     * already rejected empty strings). VC6 emits C4700 for that dead path, but
+     * this is the exact source shape that produces the reference 177-byte code.
+     */
+    int spilledLength;
+    if (!text || !delim)
+        goto fail;
+    delimStart = delim;
     if (!strlen(text))
-        return 0;
-    int textLen = (int)strlen(text);
-    int delimLen = (int)strlen(delim);
-    int scanPos = 0;
+        goto fail;
+    textLen = (int)strlen(text);
+    delimLen = (int)strlen(delim);
+    scanPos = 0;
     if (textLen > 0)
     {
+        spilledLength = textLen;
         do
         {
             const char *matchStart = cursor;
@@ -38,27 +49,13 @@ const char *__fastcall SHIP_FindDelimiter(const char *text, const char *delim)
             {
                 int matchIndex = 0;
                 if (delimLen <= 0)
-                    break;
+                    goto found;
                 while (1)
                 {
-                    char expected = *delim;
-                    char actual = *cursor;
-                    ++delim;
-                    ++cursor;
-                    if (actual != expected)
+                    if (*cursor++ != *delim++)
                         break;
-                    ++matchIndex;
-                    if (matchIndex >= delimLen)
-                    {
-                        if (*cursor == ' ')
-                        {
-                            do
-                            {
-                                ++cursor;
-                            } while (*cursor == ' ');
-                        }
-                        return cursor;
-                    }
+                    if (++matchIndex >= delimLen)
+                        goto found;
                 }
                 delim = delimStart;
                 cursor = matchStart;
@@ -66,18 +63,16 @@ const char *__fastcall SHIP_FindDelimiter(const char *text, const char *delim)
             ++cursor;
             ++scanPos;
         } while (scanPos < textLen);
-        return 0;
+        goto fail;
     }
-    if (textLen == 0)
-        return 0;
-    if (*cursor == ' ')
-    {
-        do
-        {
-            ++cursor;
-        } while (*cursor == ' ');
-    }
+    if (spilledLength == 0)
+        goto fail;
+found:
+    while (*cursor == ' ')
+        ++cursor;
     return cursor;
+fail:
+    return 0;
 }
 
 SHIP_PATH::~SHIP_PATH()
