@@ -74,14 +74,23 @@ int SQC_COMMAND::Setup(VAPI *api, SERVICE *service)
         return 0;
 
     strcpy(m_text, g_strNoCommand);
-    m_texture = service->LoadTextureResource((dword)g_strIconsCommandTextTf);
-    RECT rc = {0, 0, 128, 20};
-    RECT srcRect = {0, 0, 128, 20};
-    RECT texRect = {0, 0, 128, 128};
-    m_quad.SetupEx(m_texture, rc, service, texRect, srcRect);
-    m_font = api->LoadFontPage(g_strArial, 10, 0);
-    api->SetCurrentFontPage((dword)m_font);
-    m_textWidth = api->MeasureCurrentText(m_text);
+    m_texture = m_service->LoadTextureResource((dword)g_strIconsCommandTextTf);
+    RECT rc;
+    memset(&rc, 0, sizeof(rc));
+    rc.right = 128;
+    rc.bottom = 20;
+    RECT texRect;
+    memset(&texRect, 0, sizeof(texRect));
+    texRect.right = 128;
+    texRect.bottom = 128;
+    RECT srcRect;
+    memset(&srcRect, 0, sizeof(srcRect));
+    srcRect.right = 128;
+    srcRect.bottom = 20;
+    m_quad.SetupEx(m_texture, rc, m_service, texRect, srcRect);
+    m_font = m_api->LoadFontPage(g_strArial, 10, 0);
+    m_api->SetCurrentFontPage((dword)m_font);
+    m_textWidth = m_api->MeasureCurrentText(m_text);
     return 1;
 }
 

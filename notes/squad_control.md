@@ -8,16 +8,16 @@ reccmp closure not reached).
 | item | result |
 |---|---|
 | module bodies | 84 (`ref_inventory --check-catalogue`: 84 module bodies, 93 markers incl. 9 LIBRARY rows; no missing module body) |
-| reccmp (`--nolib`) | **Accuracy 91.28%**, **Progress 91.28%**, **Implemented 100.00% (84 / 84)** |
-| exact rows | 67 / 84 at 100.00% |
+| reccmp (`--nolib`) | **Accuracy 91.80%**, **Progress 91.80%**, **Implemented 100.00% (84 / 84)** |
+| exact rows | 68 / 84 at 100.00% |
 | `datacmp --all --verbose` | **137 variables, 0 issues** |
 | `verexp` | empty |
 | vtables | **3 / 3, 100%** (`SQC_IDF`, `Entity`, `SQUAD_CONTROL`) |
-| `.text` parity | accepted == analysis **0xc25a bytes** (`build_debug_vc6.py`) |
+| `.text` parity | accepted == analysis **0xc27a bytes** (`build_debug_vc6.py`) |
 | toolchain | VS6 SP3 `C2` 12.00.8447 (`0x0b/8447` module objects 11/11); CRT RTM `0x0a/8168`; `/ML`; fingerprint **LIB-DIFF** (benign CRT closure, ref-only product 12 build 7291) |
 | target flags | `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Gy","/Ow"]` in `tools/recon/targets.json` |
 
-The current report records `Accuracy 91.28%`, `Progress 91.28%`, with
+The current report records `Accuracy 91.80%`, `Progress 91.80%`, with
 **84 / 84 implemented** and **3 / 3 vtables at 100%**.
 
 ## Sea-save interface input fix (2026-12-22)
@@ -92,6 +92,14 @@ selection/cycle helpers so `CycleCommandNext`/`UpdateCommandState` call
 `CountInactive` externally as in the reference.
 
 ## Latest improvements
+
+- `SQC_COMMAND::Setup` **56.36 -> 100.00**: switched to the reference's
+  `m_api`/`m_service` member accesses and built the three local RECTs in
+  declaration order `rc`, `texRect`, `srcRect` with
+  `memset(&rect, 0, sizeof(rect))` followed by the `right`/`bottom` field
+  stores. That preserves the reference's zeroed frame slots and argument-pack
+  copy schedule instruction-for-instruction. Accuracy/Progress **91.28 ->
+  91.80**, 68 / 84 exact rows, `.text` parity `0xc27a`.
 
 - `SQC_FindChar` **61.08 -> 97.62**: restored the reference loop shape
   (`while (textLen > 0)` with `if (pos >= textLen) break;` and post-loop
@@ -246,7 +254,7 @@ selection/cycle helpers so `CycleCommandNext`/`UpdateCommandState` call
 ## Remaining residues (functional identity reached)
 
 Every reference module body has an implementation, including both catch
-handlers on all 13 EH functions. All 84 module rows are matched; the 17
+handlers on all 13 EH functions. All 84 module rows are matched; the 16
 non-exact rows are compiler register-allocation / scheduling / FPU / local
 stack-slot / RECT-call-shape tie-breaks, not missing statements or handlers.
 The lowest rows are `ProcessMessage(dword,dword,dword)` 33.69%,
@@ -254,8 +262,8 @@ The lowest rows are `ProcessMessage(dword,dword,dword)` 33.69%,
 42.29%, `ICON_HP::Update` 45.29%, `Execute` 45.32%, `SQC_SkipToChar`
 47.42%, `ProcessMessage(byte)` 48.18%, `SQC_ACTION_ICON::Setup` 49.26%,
 `CycleCommandNext` 49.44%, `ADD_sco` 55.74%, `SQC_SHIP_INFO::Draw` 56.28%,
-`SQC_COMMAND::Setup` 56.36%, `SQC_FindChar` 97.62%, `SQC_SHIP_DATA::Draw`
-84.51%, `SQC_COMMAND::Draw` 89.23%, `SQC_ACTION_ICON::Draw` 90.72%.
+`SQC_FindChar` 97.62%, `SQC_SHIP_DATA::Draw` 84.51%, `SQC_COMMAND::Draw`
+89.23%, `SQC_ACTION_ICON::Draw` 90.72%.
 
 Notable structural causes:
 
@@ -278,9 +286,10 @@ Notable structural causes:
   post-call x87 evaluation order (`fld x/fadd 6; fld y/fadd 27` vs `fld y/...;
   __ftol; fld x/...`). The gap is compiler frame packing over the same
   statements; filling it with unused locals would violate the style rule.
-- `SQC_SHIP_INFO::Init` / `SQC_ACTION_ICON::Setup` / `SQC_COMMAND::Setup`:
-  reference frame sizes now match; remaining differences are argument-pack
-  register choices and the order/place of the outgoing RECT temporaries.
+- `SQC_SHIP_INFO::Init` / `SQC_ACTION_ICON::Setup`: reference frame sizes now
+  match; remaining differences are argument-pack register choices and the
+  order/place of the outgoing RECT temporaries (the `SQC_COMMAND::Setup`
+  closure above shows the reference's `memset`-initialised RECT idiom).
 - `SQC_ACTION_ICON::Draw` (90.72%): both `SetupEx` branches, the merged
   `SetColor` constant push and the trailing `SetRect` are instruction-identical;
   only the prologue/epilogue allocation differs. The reference keeps `m_active`
