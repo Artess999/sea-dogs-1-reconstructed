@@ -43,8 +43,8 @@ Results:
 | Check | Result |
 |---|---|
 | `build_debug_vc6.py` `.text` parity | `0x155fa bytes on both sides` |
-| reccmp Accuracy | **95.07%** |
-| reccmp Progress | **95.07%** |
+| reccmp Accuracy | **95.24%** |
+| reccmp Progress | **95.24%** |
 | reccmp Implemented | **100.00% (196 / 196)** |
 | `function_count` | 196 (195 FUNCTION markers + automatically paired DLL entry point) |
 | perfect function rows | 168 of 196 |
@@ -272,8 +272,9 @@ slots. Largest remaining causes:
 - `RANSACK_FLEET_OVERLAY::AddShip` 58.91%: pointer-loop variants were tested and
   reverted (they scored lower); the current indexed loop keeps the reference
   behavior but the compiler hoists the first array element.
-- `RansackTransfer::UpdateRow` 60.14%: row update and text measure/blit calls
-  present; stack-frame/local layout differs.
+- `RansackTransfer::UpdateRow` 92.09%: row update and text measure/blit calls
+  present with the reference 0x38 frame; the first rect setup has a VC6 /Og
+  register-allocation/schedule residue (see the final section).
 - `RansackWindowButtonNotify` 60.00%: switch/dispatch layout and callee-saved
   register assignment residues.
 - `RansackCreateTextBox` 99.50%: last residue is one VC6 `lea` SIB base/index
@@ -319,7 +320,7 @@ slots. Largest remaining causes:
 | 58.91% | 0x100021c0 | RANSACK_FLEET_OVERLAY::AddShip |
 | 59.91% | 0x1000bdb0 | RansackPath::ResolveApp |
 | 60.00% | 0x10001ef0 | RansackWindowButtonNotify |
-| 60.14% | 0x10009610 | RansackTransfer::UpdateRow |
+| 92.09% | 0x10009610 | RansackTransfer::UpdateRow |
 | 99.50% | 0x100049e0 | RansackCreateTextBox |
 | 73.17% | 0x1000ef50 | RANSACK_UI_MANAGER::UiDispatch |
 | 91.67% | 0x1000e160 | RansackBlitBackground |
@@ -2129,3 +2130,48 @@ Implemented **196 / 196**, exact function rows **168 / 196** (174 effective
 100.00% rows), datacmp 710 variables / 0 issues, vtables 10/10 100%, `verexp`
 empty; `method_queue.py refresh` drops the row as effective 100.00% with the
 single SIB encoding residue documented above.
+
+## RansackTransfer::UpdateRow functional identity and scheduling residue (2026-12-25)
+
+REA IDA/Ghidra at `0x10009610` (436 bytes) and the reconstructed source are
+functionally identical: measure `g_strDigits` with the panel font, fetch the
+pixel-surface rect, build each row rect at `m_xShipOnBoard - width` and
+`m_xShopStore - width` with `itemIndex * height` y offset, blit the pixel
+surface through `DrawSpriteBlend` twice, then draw the own-ship and target-ship
+goods counts with `fontSize + 2` through `RansackDrawText`. The row is now
+**92.09%** (was 60.14%).
+
+The reference frame is `0x38`: outWidth/outHeight at `-0x34/-0x38`, the
+operation `RECT rc` at `-0x30..-0x21`, a 16-byte local at `-0x20..-0x11` whose
+`right`/`bottom` fields (`-0x18/-0x14`) hold the measured width/height, and
+`surfaceRect` at `-0x10..-0x1`. Modeling that local as `RECT sizeRect` whose
+`right`/`bottom` are copied into `rc` reproduces the reference stack frame,
+all local slots, all writes, calls and both rect offsets; the second rect
+setup and the remainder of the body are instruction-for-instruction identical.
+
+Remaining residue: only the first rect setup's instruction schedule/register
+allocation (18 vs 22 instructions, 92.09% matching). The reference loads
+outWidth/outHeight into EDX/EAX, stores `sizeRect.right`, zeroes `rc.top` in
+EDI before `itemIndex` reaches EDI, copies outHeight to EDX before `imul`, and
+reloads `sizeRect.right` into ECX for `rc.right`; our VC6 `/Og` build keeps
+outWidth in ECX, zeroes rc.left/top together in EDX after `imul`, and defers
+the width stores into the OffsetRect push shadow. All operands, offsets,
+stores, calls and branches are present; source-assignment-order, declaration
+order, struct-copy/aggregate/temporary/dx-dy variants and the TOWN
+`TWN_TRADE::DrawRowAdjust` sibling (which has the same reference schedule)
+show the same compiler canonicalization. The clean source is retained with
+this scheduling residue.
+
+Naming recheck: the canonical decorated symbol
+`?UpdateRow@RansackTransfer@@QAEHHH@Z` confirms
+`int __thiscall (int, int)`. No reference RANSACK DLL ASCII or UTF-16 string
+contains `UpdateRow`, `RansackTransfer`, `sizeRect`, `outWidth`, `outHeight` or
+`itemIndex`; semantic local names are retained.
+
+Measured with `SD1_TC=rtm`: `build.ps1 -Target RANSACK` and
+`build_debug_vc6.py --target RANSACK` report `.text 0x155fa bytes on both
+sides`; reccmp reports RansackTransfer::UpdateRow 92.09%, Accuracy
+**95.24%**, Progress **95.24%**, Implemented **196 / 196**, exact function rows
+**168 / 196**, datacmp 710 variables / 0 issues, vtables 10/10 100%, `verexp`
+empty; `method_queue.py refresh` leaves the row below 100% and it is marked
+`done` in the method queue.
