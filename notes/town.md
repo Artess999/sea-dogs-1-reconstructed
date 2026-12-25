@@ -1866,3 +1866,28 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   confirms `int __thiscall TWN_SHIPYARD::MouseMove(int)`; no reference TOWN DLL
   string mentions `MouseMove`, `delta` or `TWN_SHIPYARD`, so the semantic
   parameter name is retained.
+
+## `TWN_LoadImageVariant` exact match (2026-12-25)
+
+- Functional identity checked against REA IDA disassembly `0x100111a0`
+  (147 bytes): the function strips the `g_assetDelimiter` suffix from `name`
+  into `base` (guarding `name`, `base` and `&g_assetDelimiter`), formats
+  `"%s%s"` with `base` and `suffix` via `sprintf`, then returns
+  `TWN_LoadImage(buffer, prefix)`.
+- Source-shape fix that closed the row: replaced the hand-rolled copy loop
+  with `TWN_SplitToken(name, base, &g_assetDelimiter);`, which VC6 inlines
+  into the reference guard and copy-loop sequence (`bl` delimiter,
+  `edi+esi` offset copy); removed the non-reference `else base[0] = 0`
+  fallback so the failed-guard path falls straight through to `sprintf` as in
+  the reference, and the separate `delim` local no longer forces `edx` into
+  `ebp`.
+- `TWN_LoadImageVariant` is now **100.00%** and drops out of the method
+  queue; re-measured TOWN Accuracy/Progress **95.66% / 95.66%**, Implemented
+  **210 / 210**, perfect function rows **183 / 210**, `.text` parity
+  `0x1862a bytes on both sides`, `datacmp` 861 variables / 0 issues, 10/10
+  vtables 100%, `annotations_lint --strict` clean.
+- Naming recheck: decorated symbol `?TWN_LoadImageVariant@@YIHPBD00@Z`
+  confirms `int __fastcall TWN_LoadImageVariant(const char *, const char *,
+  const char *)`; no reference TOWN DLL string mentions
+  `TWN_LoadImageVariant`, `suffix` or `prefix`, so the semantic parameter
+  names are retained.
