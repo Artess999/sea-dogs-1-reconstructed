@@ -2459,3 +2459,37 @@ semantic names are kept. Measured after a full rebuild:
 `.text 0x1925a bytes on both sides`; reccmp `--nolib` row **100.00%**, Accuracy
 **94.89%**, Progress **92.98%**, Implemented **97.99% (195 / 199)**; `datacmp`
 738 variables, 0 issues; analysis parity clean; annotations lint clean.
+
+## `MAP_FONT::BlendSurfaces` exact match (2026-12-25)
+
+- Functional identity checked against REA IDA/Ghidra disassembly `0x1000f870`
+  (659 bytes): `LockSprite` source/destination, `GetSpriteRect` byte pitches,
+  flipped-screen 565 vs 555 shift/mask and `m_avgR/G/B` fill-color selection,
+  then the two-row 16-bit lane blend loop (`(p0 | p1) != 0`, fill zero 16-bit
+  lanes, low/high/green channel averages, two source rows per destination row)
+  and both `UnlockSprite` calls. The body is byte-for-byte the same hand-written
+  pixel-loop assembly as the sibling `BlendSurfaces` bodies
+  (`INTRODUCTION`, `MENU`, `TOWN`, `RANSACK`, `STATUS`), differing only in the
+  global addresses; the fill-color C part now uses the same `if (!m_hasAvg)`
+  branch form as the approved sibling implementations and the pixel loop is the
+  reference-matching `__asm` block under the **user-approved 2026-12-25**
+  inline-assembly exception (see `AGENTS.md` rule 4). No `#pragma optimize` is
+  needed because inline assembly itself disables `/Oy` frame-pointer omission
+  and reproduces the reference EBP frame, register allocation and spills.
+- Added the missing `GLOBAL` markers for the eleven blend globals
+  (`g_blendP0`, `g_blendSrcPitch`, `g_blendMask`, `g_blendDstPitch`,
+  `g_blendWidth`, `g_blendP1`, `g_blendHeight`, `g_blendCol`, `g_blendShift`,
+  `g_blendRow`, `g_blendAverage`) at `0x10055A4C`..`0x10055A8C` in
+  `reccmp/annotations/MAP.cpp`, resolving the previously unresolved `<OFFSET>`
+  operands in this row.
+- `MAP_FONT::BlendSurfaces` is now **100.00%** and drops out of the method
+  queue; re-measured after a full MAP rebuild: `.text 0x191fa bytes on both
+  sides`; reccmp `--nolib` Accuracy **95.55%**, Progress **93.63%**,
+  Implemented **97.99% (195 / 199)**; `datacmp` 749 variables / 0 issues;
+  `verexp` empty; annotations lint clean. `reccmp-vtable` finds 9 tables with
+  the same 7 pre-existing folded empty-stub naming mismatches as the HEAD
+  baseline (verified unchanged with the previous `4_font.cpp` source); this row
+  touches no vtable.
+- Naming recheck: decorated symbol `?BlendSurfaces@MAP_FONT@@QAEXHH@Z`
+  confirms the two `int` surface parameters; no reference MAP DLL string
+  mentions the method or its local names, so the semantic names are retained.

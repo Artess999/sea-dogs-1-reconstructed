@@ -2112,6 +2112,28 @@ char Default[4];
 char g_empty1[4];
 // GLOBAL: MAP 0x10055A48
 char g_empty2[4];
+// GLOBAL: MAP 0x10055A4C
+dword g_blendP0;
+// GLOBAL: MAP 0x10055A50
+dword g_blendSrcPitch;
+// GLOBAL: MAP 0x10055A54
+dword g_blendMask;
+// GLOBAL: MAP 0x10055A58
+dword g_blendDstPitch;
+// GLOBAL: MAP 0x10055A5C
+dword g_blendWidth;
+// GLOBAL: MAP 0x10055A74
+dword g_blendP1;
+// GLOBAL: MAP 0x10055A7C
+dword g_blendHeight;
+// GLOBAL: MAP 0x10055A80
+dword g_blendCol;
+// GLOBAL: MAP 0x10055A84
+byte g_blendShift;
+// GLOBAL: MAP 0x10055A88
+dword g_blendRow;
+// GLOBAL: MAP 0x10055A8C
+dword g_blendAverage;
 // GLOBAL: MAP 0x10055A90
 char g_fontLang[4];
 // GLOBAL: MAP 0x10055A98
