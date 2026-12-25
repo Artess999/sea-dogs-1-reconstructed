@@ -711,7 +711,7 @@ void PLANE::SetShipOrder(int id, int cmd, dword *arg)
                             m_records[index].m_flags &= ~6;
                             if (m_records[index].m_id != m_currentId)
                             {
-                                m_api->Send_Message(2007, m_records[index].m_id, m_id, "ll", cmd, orderArg);
+                                m_api->Send_Message(2007, id, m_id, "ll", cmd, orderArg);
                             }
                             if (orderArg != m_currentId)
                             {
@@ -722,13 +722,12 @@ void PLANE::SetShipOrder(int id, int cmd, dword *arg)
                                     for (k = 0; k < m_count; ++k)
                                     {
                                         if (orderArg == m_records[k].m_id)
-                                            break;
-                                    }
-                                    if (k < m_count)
-                                    {
-                                        if (k >= 0 && IsHostile(m_currentId, orderArg))
                                         {
-                                            SetShipOrder(orderArg, 5, (dword *)&m_currentId);
+                                            if (k >= 0 && IsHostile(m_currentId, orderArg))
+                                            {
+                                                SetShipOrder(orderArg, 5, (dword *)&m_currentId);
+                                            }
+                                            break;
                                         }
                                     }
                                     for (k = 0; k < m_count; ++k)
@@ -759,17 +758,14 @@ void PLANE::SetShipOrder(int id, int cmd, dword *arg)
                         {
                             m_records[index].m_order = cmd;
                             m_records[index].m_orderArg = (int)*arg;
-                            m_api->Send_Message(2007, m_records[index].m_id, m_id, "ll", cmd, *arg);
+                            m_api->Send_Message(2007, id, m_id, "ll", cmd, *arg);
                             return;
                         }
                         break;
                     case 4:
                         m_records[index].m_order = cmd;
-                        m_records[index].m_payload[0] = arg[1];
-                        m_records[index].m_payload[1] = arg[2];
-                        m_records[index].m_payload[2] = arg[3];
-                        m_api->Send_Message(2007, m_records[index].m_id, m_id, "ls", cmd, 12,
-                                            m_records[index].m_payload);
+                        memcpy(m_records[index].m_payload, &arg[1], 12);
+                        m_api->Send_Message(2007, id, m_id, "ls", cmd, 12, m_records[index].m_payload);
                         return;
                     default:
                         break;

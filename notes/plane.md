@@ -3,10 +3,13 @@
 Status: **IN PROGRESS** (2026-12-23). First pass done: **43/43**
 catalogued module bodies implemented and matched, `datacmp` 26 variables / 0
 issues, `verexp` empty, all four vtables 100%, PE audit clean in the module
-range. Thirty-seven rows are raw-exact; `HandleCommand2000` is effective 100.00*
+range. Thirty-eight rows are raw-exact; `HandleCommand2000` is effective 100.00*
 (raw 90.20, only temporary-register names differ in the switch case bodies).
-Five rows remain compiler stack/scheduling/register tie-breaks, with every
-reference call, field store, constant and branch present. `GetGroupRatio` is
+Four rows remain compiler stack/scheduling/register tie-breaks, with every
+reference call, field store, constant and branch present. `SetShipOrder` is
+raw-exact using `memcpy(m_records[index].m_payload, &arg[1], 12)` for the
+12-byte payload copy, which makes VC6 inline three dword moves and reproduces
+the reference `esi`/`edi`/`ebp`/`ebx` allocation. `GetGroupRatio` is
 now raw-exact using the reference's un-inverted target loop (`while (1)` with a
 top `break`) and shared `goto zero` error exits; `UpdateFleetOrders` is
 raw-exact with the locals in reference frame order and the index initialized
@@ -20,7 +23,7 @@ register assignment (count `eax` vs `ecx`, scan pointer `ecx` vs `eax`) and
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **96.14%**, Progress **96.14%**, Implemented 43/43 (5 rows effective below 100) |
+| `reccmp --nolib` | Accuracy **97.24%**, Progress **97.24%**, Implemented 43/43 (4 rows effective below 100) |
 | `datacmp --all` | 26 variables, 0 issues (real module data and dead reference data all MATCH) |
 | `verexp` | empty (exit 0, 0 lines) |
 | `vtable` | 4 tables, 100%: `0x1000a0b0` `PLANE_BASE`, `0x1000a0dc` `Entity`, `0x1000a100` `PLANE_IDF`, `0x1000a108` `PLANE` |
@@ -92,18 +95,17 @@ compiler allocation/order/scheduling. Exact per-row evidence from reccmp diffs:
 | 0x100022e0 | 89.13 | `PLANE::BuildTargeters` | first search loop uses `eax` for `recordCount` and `ecx` for the scan pointer (reference `ecx`/`eax`), with `lea esi`/copy scheduled before the guard test instead of after; second loop, epilogues and all branches/calls/stores match. |
 | 0x10002650 | 45.88 | `PLANE::AdvanceGroupOrder` | record-base temp and `value` stack slots swapped (`+0x18`/`+0x1c`); compiler reorders outer/inner loop tests and keeps extra found/branch checks; all `IsHostile/GetGroupRatio/SetShipOrder` calls and target-list logic present. |
 | 0x10002d10 | 90.20 raw / 100* eff | `PLANE::HandleCommand2000` | only temp register choice in `switch` case bodies (`mov ecx,[ecx]` vs `mov edx,[ecx]`); effective 100*. |
-| 0x10002db0 | 52.56 | `PLANE::SetShipOrder` | callee-saved allocation swap: ref `esi=this`, `edi=record base`, `ebp=id/orderArg`, `ebx=cmd`; ours `edi=this`, `esi=record base/id`, `ebp=orderArg`, `ebx=cmd`; all branches/calls/case order match. |
 | 0x100034a0 | 95.92 | `PLANE::ProcessMessage` | shared `break`/final `return 1` reproduces the duplicate `m_count` guard, case-2004 immediate store/epilogue and case-2300 loop register allocation; remaining diffs are only argument register/order: `AddShip` payload load uses `edx` vs ref `eax`, and cases 2007/2000 emit `lea ecx,[eax+0x14]; mov eax,[eax+0x10]` vs ref `mov ecx,[eax+0x10]; add eax,0x14` (same behavior, call args pushed in same order). |
 | 0x10003860 | 50.41 | `PLANE::IsHostile` | callee-saved allocation swap for `this`/`shipA` (`esi`/`edi` roles swapped); branch/return-value structure now matches (single shared return-1/return-0 paths), all calls/field tests same. |
 
 Rows at 100 include constructors/destructors and Entity stubs, every
 `PLANE_IDF` method, `PLANE::Init`, `PLANE::TickRecords`, `PLANE::GetGroupRatio`,
-`UpdateFleetOrders`, `EvaluateOrders` (raw-exact with the `valid` flag, inner
-`targetId` scope, local `shipId`, and `sqrtf`), `ChooseShipOrder` (raw-exact
-with the indexed friendly-record scan), `UpdateAmmoSelection`,
-`ProcessEngagements`, `UpdateShipEffects`, `Realize`, `GetFleetRatio`,
-`UpdateTactics`, `AddShip`, `IsOwnShip`, `PLANE_SHIP::GetSlot`, all four
-vtables and `CreateEntity`.
+`UpdateFleetOrders`, `SetShipOrder`, `EvaluateOrders` (raw-exact with the
+`valid` flag, inner `targetId` scope, local `shipId`, and `sqrtf`),
+`ChooseShipOrder` (raw-exact with the indexed friendly-record scan),
+`UpdateAmmoSelection`, `ProcessEngagements`, `UpdateShipEffects`, `Realize`,
+`GetFleetRatio`, `UpdateTactics`, `AddShip`, `IsOwnShip`,
+`PLANE_SHIP::GetSlot`, all four vtables and `CreateEntity`.
 
 ## Missing CRT code closure restored (2026-12-18)
 
