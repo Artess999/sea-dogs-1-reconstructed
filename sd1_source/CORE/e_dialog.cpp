@@ -177,22 +177,23 @@ int CORE_DIALOG::FindLinkAt(int offset)
     if (m_origData[offset + 1] != 'L')
         return 0;
     int commas = 0;
-    int limit = (int)m_dataSize - 1;
-    if (offset >= limit)
+    if (offset >= (int)m_dataSize - 1)
         return 0;
-    for (;;)
+    while (offset < (int)m_dataSize - 1)
     {
         char c = m_origData[offset];
         if (c == ',')
             ++commas;
         if (commas == 2)
-            break;
+        {
+            char next = m_origData[offset + 1];
+            return next == '1';
+        }
         if (c == '>')
             return 0;
-        if (++offset >= limit)
-            return 0;
+        ++offset;
     }
-    return m_origData[offset + 1] == '1';
+    return 0;
 }
 
 int CORE_DIALOG::FindTag(int start, char tag, char **out)
