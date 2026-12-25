@@ -822,50 +822,36 @@ int NAVIGATOR_MAP::PrunePath()
 {
     int startIndex = 0;
     int farthestIndex = 0;
-    int outCount = 0;
     int lastIndex = m_pathCount - 1;
-    int savedOutCount = 0;
-    int savedLastIndex = lastIndex;
+    int outCount = 0;
     if (lastIndex > 0)
     {
-        int outIndex = 0;
-        int savedOutIndex = 0;
         do
         {
             int candidateIndex = startIndex;
             if (startIndex < m_pathCount)
             {
-                int anchorIndex = startIndex;
-                int anchorStart = anchorIndex;
-                int probeIndex = anchorIndex;
-                while (1)
+                NAV_POINT *anchor = &m_path[startIndex];
+                NAV_POINT *probe = anchor;
+                do
                 {
-                    if (LineClear(m_path[anchorIndex].x, m_path[anchorIndex].y, m_path[probeIndex].x,
-                                  m_path[probeIndex].y))
+                    if (LineClear(anchor->x, anchor->y, probe->x, probe->y))
                         farthestIndex = candidateIndex;
                     ++candidateIndex;
-                    ++probeIndex;
-                    if (candidateIndex >= m_pathCount)
-                        break;
-                    anchorIndex = anchorStart;
-                }
-                lastIndex = savedLastIndex;
-                outCount = savedOutCount;
-                outIndex = savedOutIndex;
+                    ++probe;
+                } while (candidateIndex < m_pathCount);
             }
-            ++outIndex;
             ++outCount;
-            m_path[outIndex].x = m_path[farthestIndex].x;
-            m_path[outIndex].y = m_path[farthestIndex].y;
-            savedOutCount = outCount;
-            savedOutIndex = outIndex;
+            m_path[outCount] = m_path[farthestIndex];
             startIndex = farthestIndex;
         } while (farthestIndex < lastIndex);
     }
     m_path[outCount].x = m_path[lastIndex].x;
     m_path[outCount].y = m_path[lastIndex].y;
-    int newCount = outCount + 1;
-    int result = m_pathCount > newCount;
-    m_pathCount = newCount;
+    int result = 0;
+    if (m_pathCount > outCount + 1)
+        result = 1;
+    outCount += 1;
+    m_pathCount = outCount;
     return result;
 }

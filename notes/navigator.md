@@ -3,10 +3,43 @@
 Status: **IN PROGRESS** (target closure still open). Current RTM measurement:
 
 - `Implemented: 100.00% (97/97)`
-- `Accuracy: 92.03%`, `Progress: 92.03%`
-- `.text` accepted/analysis parity: `0x12520` bytes on both sides
+- `Accuracy: 92.77%`, `Progress: 92.77%`
+- `.text` accepted/analysis parity: `0x12510` bytes on both sides
 - `datacmp` 362 variables / 0 issues, `verexp` empty, 6/6 vtables 100%
 - C4715 is expected for `SendTargetEvent` (reference leaves EAX unchanged on non-return paths); existing `h_mapui.cpp` C4244 warnings remain
+
+## `NAVIGATOR_MAP::PrunePath` 28.77% -> 100.00% (2026-12-26)
+
+Checked `0x1000C760` against `ref/rea/ida/NAVIGATOR/asm/1000C760.asm`,
+`pseudocode/functions/1000C760.c` and the Ghidra dump. All logic is present and
+equivalent: `lastIndex = m_pathCount - 1`, guarded outer compression loop with
+`LineClear` candidate scan, farthest-reach update, in-place path compaction and
+tail copy, count update and the `m_pathCount > newCount` return. The body is
+instruction-for-instruction identical to the reference (74/74 instructions);
+`?PrunePath@NAVIGATOR_MAP@@QAEHXZ` matches the method.
+
+Source form that reproduces the reference register allocation, stack frame
+`0x10` and spill/reload schedule:
+
+1. Declare the outer locals in the order `startIndex`, `farthestIndex`,
+   `lastIndex`, `outCount`. This gives `startIndex=EAX`, `farthestIndex=EDI`,
+   `lastIndex=ECX`, `outCount=EBX` and later `candidateIndex=EBP`, `probe=EBX`.
+2. The inner scan uses `NAV_POINT *anchor = &m_path[startIndex]`,
+   `NAV_POINT *probe = anchor` and a bottom-tested
+   `do { ... ++candidateIndex; ++probe; } while (candidateIndex < m_pathCount)`.
+3. The outer store is the indexed aggregate copy
+   `m_path[outCount] = m_path[farthestIndex]` after `++outCount`, not an
+   explicit `NAV_POINT *out` pointer: VC6 strength-reduces the index to the
+   reference `EDX` path pointer while keeping `EBX` for `outCount`, whereas a
+   declared `out` pointer perturbed the inner-loop register colours.
+4. The final block uses `int result = 0; if (m_pathCount > outCount + 1)
+   result = 1; outCount += 1; m_pathCount = outCount;` so VC6 emits the
+   reference `xor eax,eax` / `inc ebx` / `cmp ecx,ebx` / `jle` / `mov eax,1`
+   sequence instead of `setg`.
+
+Module measured Accuracy **92.77%**, Progress **92.77%**, Implemented
+**100.00% (97/97)**, `.text` parity `0x12510`, `datacmp` 362 variables / 0
+issues, `verexp` empty, 6/6 vtables 100%.
 
 ## `NAVIGATOR_MAP::MarkPath` 30.77% -> 100.00% (2026-12-26)
 
