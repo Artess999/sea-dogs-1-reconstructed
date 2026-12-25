@@ -1341,3 +1341,26 @@ differences are compiler tie-breaks and implementation-detail residues.
   remains.
 - Report: Accuracy/Progress **83.95%**, Implemented **541/541**, `datacmp`
   0 issues, `vercmp` 0 issues, 13/13 vtables 100%, `.text` parity `0x2b0fa`.
+
+## LAYER::ProcessMessages (2026-12-25)
+
+- `LAYER::ProcessMessages` (`0x4135D0`) is at **97.06%** (was 60.47%).
+  REA (`ref/rea/ida/ENGINE/asm/4135D0.asm`) confirms the function walks the
+  stream buffer with a packet pointer, advances by each packet's `m_size`,
+  copies the header into a local `ENGINE_STREAM_PACKET` and uses the same
+  `result` accumulator as the stream offset. Replacing the separate offset and
+  buffer reload with this pointer walk, `result += size`, a saved `next`, and
+  the typed header copy reproduces the reference's stack frame, locals
+  (`total`, `next`, header fields) and every loop instruction, including the
+  `-1` exception path and in-place `memcpy` cleanup.
+- Remaining residue: the reference stores `total` to `[ebp-0x18]` just after
+  the `m_processAbort = 0` store inside the `total < 0xFFFF` branch; VC6 places
+  our identical spill store immediately before `jge`. Probed declaration order,
+  signed/const/long/header-copy forms, early-return and loop forms, and
+  declaration placement; all emit the same pre-branch spill. The instruction
+  set and behaviour are identical; this is a single scheduler/register-spill
+  placement tie-break.
+- Naming recheck: the canonical mangled symbol
+  `?ProcessMessages@LAYER@@QAEHXZ` and the trace string
+  `LAYER::ProcessMessages()` confirm the name and signature.
+- Report: Accuracy/Progress **84.01%** for `ENGINE`, Implemented **541/541**.

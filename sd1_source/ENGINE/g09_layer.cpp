@@ -790,17 +790,19 @@ signed int LAYER::ProcessMessages()
         if (total < 0xFFFF)
         {
             m_processAbort = 0;
-            int pos = 0;
-            while (pos < total)
+            ENGINE_STREAM_PACKET *packet = (ENGINE_STREAM_PACKET *)m_streamBuffer;
+            while (result < total)
             {
-                ENGINE_STREAM_PACKET *packet = (ENGINE_STREAM_PACKET *)(m_streamBuffer + pos);
-                int size = packet->m_size;
-                int next = pos + size;
+                ENGINE_STREAM_PACKET header = *packet;
+                int size = header.m_size;
+                result += size;
+                int next = result;
                 Transfer_Message((ENGINE_SERVER_MESSAGE *)packet);
                 result = m_processAbort;
                 if (result)
                     goto cleanup;
-                pos = next;
+                result = next;
+                packet = (ENGINE_STREAM_PACKET *)((char *)packet + size);
             }
             result = m_streamLength;
             if (result > total)
