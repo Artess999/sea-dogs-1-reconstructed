@@ -4,13 +4,6 @@
 #include <string.h>
 #include "CORE.h"
 
-static byte RotateRight(byte value, int count)
-{
-    if (!count)
-        return value;
-    return (byte)((value >> count) | (value << (8 - count)));
-}
-
 // ---------------------------------------------------------------------------
 // 0x10001000 . 0x10001150, 0x100037B0: action script manager.
 // ---------------------------------------------------------------------------
@@ -69,10 +62,10 @@ int CORE_ACTION::LoadAction(VAPI *api, const char *name)
     float rect[4];
     rect[0] = 0.5f;
     rect[1] = 1.0f;
-    rect[2] = 0.0f;
-    rect[3] = 0.0f;
+    rect[2] = rect[3] = 0.0f;
     int window = m_api->CreateEntity(g_actionWindowClassName, g_actionWindowName, 0, -1, 512, 0);
     m_window = window;
+
     VAPI_SEND_MESSAGE_OF(m_api)(m_api, 14, window, 0, g_actionRectArgType, 16, rect,
                                 (dword)strlen(g_actionLayoutName) + 1, g_actionLayoutValue);
     VAPI_SEND_MESSAGE_OF(m_api)(m_api, 28, m_window, 0, g_argTypeActionWindow, 5000);
@@ -94,8 +87,8 @@ int CORE_ACTION::LoadAction(VAPI *api, const char *name)
         wsprintfA(m_text, g_missingActionFileFormat, name);
         return 0;
     }
-    DWORD size = GetFileSize(h, 0);
-    if (size == 0xFFFFFFFF)
+    int size = (int)GetFileSize(h, 0);
+    if (size == -1)
     {
         wsprintfA(m_text, g_invalidActionFileFormat, name);
         int handle = m_api->FindEntityByName(g_actionLogTerminalLookup, 0);
@@ -109,27 +102,36 @@ int CORE_ACTION::LoadAction(VAPI *api, const char *name)
     char *data = (char *)malloc(size);
     if (!data)
         return 0;
-    DWORD read = 0;
+    DWORD read;
     ReadFile(h, data, size, &read, 0);
     CloseHandle(h);
-    if (read != size)
+    if (read != (DWORD)size)
     {
         free(data);
         return 0;
     }
-    int rotate = 0;
-    for (dword i = 0; i < size; ++i)
+    byte rotate = 0;
+    for (int i = 0; i < size; ++i)
     {
-        data[i] = (char)RotateRight((byte)data[i], rotate);
-        ++rotate;
-        if (rotate >= 8)
-            rotate = 0;
+        __asm
+        {
+            mov esi, data
+            add esi, i
+            mov ah, byte ptr [esi]
+            mov cl, rotate
+            ror ah, cl
+            mov byte ptr [esi], ah
+            inc rotate
+            cmp rotate, 8
+            jb rotate_done
+            mov rotate, 0
+        rotate_done:
+        }
     }
-
-    int pos = 0;
     int lineStart = 0;
+    int pos = 0;
     int inLine = 0;
-    while (pos < (int)size)
+    while (pos < size)
     {
         if (inLine)
         {

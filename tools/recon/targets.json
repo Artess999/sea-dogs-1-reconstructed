@@ -460,6 +460,9 @@
       ],
       "e_dialog.cpp": [
         "/Ow"
+      ],
+      "a_action.cpp": [
+        "/Ow"
       ]
     },
     "ldflags": []

@@ -10,7 +10,9 @@
   build only with `/Ow` on that TU) and `d_player.cpp` (the reference
   `CORE_PLAYER::SaveRecord`/`LoadRecord` sequential record cursor matches the
   sibling `CHARACTER_EDITOR` `CHARACTER_DATA::SerializeData`/`DeserializeData`
-  schedule only with `/Ow` on that TU).  `/Od` clears `/O2`'s `/Gf` string
+  schedule only with `/Ow` on that TU), and `a_action.cpp` (the reference
+  `CORE_ACTION::LoadAction` aliasing-sensitive schedule and register split
+  match only with `/Ow` on that TU).  `/Od` clears `/O2`'s `/Gf` string
   pooling, so string literals stay
   unnamed role-`'%'` data symbols as in the reference (`strcat(..., "\\")`
   takes C2's known-length `lower_strcat` path).  Rich fingerprint: `LIB-DIFF`
@@ -23,9 +25,9 @@
   `annotations_lint.py --strict` exits 0.
 - Final reccmp (`--nolib`):
   - **Implemented 100.00% (114 / 114)**
-  - **Accuracy 87.84% / Progress 87.84%**
-  - **76 / 114 function rows at matching 1.0**; CLI prints 7 functions aligned (6.14%).
-- `build_debug_vc6.py --target CORE`: `.text 0x150ba` bytes on both sides.
+  - **Accuracy 88.47% / Progress 88.47%**
+  - **77 / 114 function rows at matching 1.0**; CLI prints 7 functions aligned (6.14%).
+- `build_debug_vc6.py --target CORE`: `.text 0x1513a` bytes on both sides.
 - `reccmp-datacmp --target CORE --all --verbose`: **462 variables MATCH,
   0 issues**.  `reccmp-verexp`: empty.  `reccmp-vtable`: **7 vtables,
   100% match** (ACTION, Entity, LCORE, DIALOG, IDF, DATE, PLAYER).
@@ -125,8 +127,14 @@
   mov [edi-1],ax`) to match the reference at 100%.  Parameter names
   `sub`/`logic`/`lang` were rechecked against the call site and body order
   and retained; no reference string anchors them.
+- `sd1_source/CORE/a_action.cpp` - `CORE_ACTION::LoadAction` reconstructs the
+  reference inline byte-rotate `__asm` block (`mov esi, data; add esi, i; mov
+  ah, [esi]; mov cl, rotate; ror ah, cl; mov [esi], ah; ...`) together with the
+  loop update in that block; the inline asm keeps the EBP frame and the
+  `/Ow` TU flag reproduces the reference scheduling and register roles exactly
+  (100.00%).
 - `sd1_source/CORE/d_player.cpp`, `f_lcore.cpp`, `a_action.cpp`,
-  `b_run_internal.h`, `0_data.cpp` — typed save-buffer APIs, `SetChildSlot`
+  `b_run_internal.h`, `0_data.cpp` - typed save-buffer APIs, `SetChildSlot`
   goto removal, pointer comparisons without pointer-to-dword casts, typed
   dispatch calls, reference string globals mapped for string literals and
   removed always-true string-array guards (except the `g_noCdMessageImagePath`
@@ -201,7 +209,6 @@ or handlers.
 | 0x1000dd70 | `CORE_IDF::GetField` | 55.10 | Loop/name-pointer register roles and stack spill layout differ; logic and field offset verified |
 | 0x1000e900 | `CORE_SCRIPT::CORE_SCRIPT` | 55.32 | Zero-fill/rep-stos register roles and field initialization schedule differ |
 | 0x10008f00 | `LCORE::AdvanceStoryLine` | 97.39 | `name[260]`, split bounds/`m_isOpen` early-return checks, clamp-before-advance branch layout and try/catch/return shape match; remaining residue is the clamp assignment order (`cur = count - 1; m_currentRecord = cur;` stores `cur` before `m_currentRecord` in our build) and the following `LoadRecord` receiver (`mov ecx, [ebx+esi*4+0x338]` vs reference `mov ecx, edx`), 3 instruction slots net; behavior matches |
-| 0x10001150 | `CORE_ACTION::LoadAction` | 55.50 | Inline parse loop/local layout and duplicated reference log sites differ |
 | 0x10004680 | `LCORE::ProcessMessage` (3-arg) | 82.68 | Functional identity: nested `switch` dispatch, guards, rect copy and handlers match. Residue is frame/name-hash slot layout only: reference frame `0x190` vs ours `0x7c` (a 0x100-byte unreferenced local slot plus two 4-byte dead-init slots), local hash-bucket order, and the compiler tail-merging the two `SetPause` calls; no missing statement, guard, handler or body |
 | 0x100092d0 | `LCORE::CheckQuests` | 85.40 | Dispatcher/case order, separate buffer locals, direct AdvanceStoryLine call sites and reference self-compare bug restored; remaining differences are C2 tie-breaks: `players`/`found` stack slots swapped (0x1c/0x18 vs 0x18/0x1c), dead cursor increments folded to `lea` instead of `add`+`mov`, combined `mov ebp,[eax+ebp]` vs `add ebp,eax; mov ebp,[ebp]` in item/goods, and the item/goods success checks not cross-jumped |
 | 0x1000d5c0 | `CORE_PATH::ResolveIni` | 91.76 | C2 register/scheduling tie: prologue source-load hoist, `len` guard copy EAX vs EDX, IAT target hoist into EBX vs direct call + EBX strcat length; all statements match |
