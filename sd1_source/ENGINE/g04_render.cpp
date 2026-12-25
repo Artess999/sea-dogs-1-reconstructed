@@ -56,8 +56,8 @@ int ENGINE::ClearViewport()
     }
     D3DRECT rect;
     rect.x1 = 0;
-    rect.y1 = 0;
     rect.x2 = m_width;
+    rect.y1 = 0;
     rect.y2 = m_height;
     return m_viewport->Clear2(1, &rect, 3, 0, 0, 0);
 }
