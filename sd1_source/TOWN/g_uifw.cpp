@@ -2,13 +2,6 @@
 #include "ui_types.h"
 #include "TOWN.h"
 
-struct TOWN_WORD_BUFFER
-{
-    int lengths[256];         // +0x000 Count[0..255]
-    const char *starts[256];  // +0x400 Count[256..511]
-    int widths[256];          // +0x800 Count[512..767]
-};
-
 // 0x10002FB0
 int __fastcall TWN_LayoutPositions(const char *layout, RECT *rect, int *xOut, int *yOut)
 {
@@ -708,20 +701,20 @@ int __fastcall TWN_DrawTextBlock(TWN_TEXTPANEL *panel, TWN_WINDOW *window)
     int top;
     int lineIndex;
     int centerY;
-    int currentLine;
-    int nextCount;
+    int singleWord;
     int wordCount;
     int wordIndex;
     int lastIndex;
     int wordLength;
     int lineY;
     int x;
-    float totalWidth;
+    float offset;
     float spacing;
-    float xOffset;
     char word[1024];
     char destination[1024];
-    TOWN_WORD_BUFFER words;
+    int wordLengths[256];
+    const char *wordStarts[256];
+    int wordWidths[256];
     const char *scan;
     const char *cursor;
     char ch;
@@ -738,8 +731,8 @@ int __fastcall TWN_DrawTextBlock(TWN_TEXTPANEL *panel, TWN_WINDOW *window)
     minLines = lineCount;
     if (minLines > result)
         minLines = panel->m_visibleLines;
+    centerY = (panel->m_rect.bottom - minLines * panel->m_lineHeight - top) >> 1;
     lineIndex = panel->m_topLine;
-    centerY = (panel->m_rect.bottom - minLines * panel->m_lineHeight - top) / 2;
 
     if (lineIndex < lineIndex + result)
     {
@@ -751,12 +744,15 @@ int __fastcall TWN_DrawTextBlock(TWN_TEXTPANEL *panel, TWN_WINDOW *window)
                 strncpy(destination, line->start, line->count);
                 destination[line->count] = 0;
 
+                singleWord = 0;
                 lastIndex = panel->m_lineCount - 1;
-                nextCount = 0;
                 if (lineIndex < lastIndex)
-                    nextCount = panel->m_lines[lineIndex + 1].count;
+                {
+                    if (panel->m_lines[lineIndex + 1].count <= 1)
+                        singleWord = 1;
+                }
 
-                if (lineIndex == lastIndex || nextCount <= 1)
+                if (lineIndex == lastIndex || singleWord)
                 {
                     while (strlen(destination))
                     {
@@ -770,14 +766,14 @@ int __fastcall TWN_DrawTextBlock(TWN_TEXTPANEL *panel, TWN_WINDOW *window)
                 }
                 else
                 {
-                    totalWidth = 0.0f;
+                    offset = 0.0f;
                     wordCount = 0;
                     cursor = destination;
                     if (strlen(destination))
                     {
                         do
                         {
-                            words.starts[wordCount] = cursor;
+                            wordStarts[wordCount] = cursor;
                             scan = cursor;
                             out = word;
                             do
@@ -795,10 +791,11 @@ int __fastcall TWN_DrawTextBlock(TWN_TEXTPANEL *panel, TWN_WINDOW *window)
                             }
                             if (word[0])
                             {
-                                words.lengths[wordCount] = (int)strlen(word);
-                                g_townFont->MeasureFont(fontId, word, &words.widths[wordCount], 0);
+                                wordLengths[wordCount] = (int)strlen(word);
+                                int *width = &wordWidths[wordCount];
+                                g_townFont->MeasureFont(fontId, word, width, 0);
                                 ++wordCount;
-                                totalWidth += (float)words.widths[wordCount - 1];
+                                offset += (float)*width;
                             }
                         } while (strlen(scan));
                     }
@@ -806,22 +803,21 @@ int __fastcall TWN_DrawTextBlock(TWN_TEXTPANEL *panel, TWN_WINDOW *window)
                     spacing = 0.0f;
                     if (wordCount > 1)
                     {
-                        spacing = ((float)(panel->m_rect.right - panel->m_rect.left) - totalWidth - (float)wordCount)
+                        spacing = ((float)(panel->m_rect.right - panel->m_rect.left) - offset - (float)wordCount)
                                   / (float)(wordCount - 1);
                     }
 
-                    xOffset = 0.0f;
-                    currentLine = lineIndex;
+                    offset = 0.0f;
                     for (wordIndex = 0; wordIndex < wordCount; ++wordIndex)
                     {
-                        wordLength = words.lengths[wordIndex];
-                        strncpy(word, words.starts[wordIndex], wordLength);
+                        wordLength = wordLengths[wordIndex];
+                        strncpy(word, wordStarts[wordIndex], wordLength);
                         word[wordLength] = 0;
-                        lineY = top + centerY + panel->m_lineHeight * (currentLine - panel->m_topLine);
-                        x = (int)((double)panel->m_rect.left + (double)xOffset);
+                        lineY = top + centerY + panel->m_lineHeight * (lineIndex - panel->m_topLine);
+                        x = (int)((double)panel->m_rect.left + (double)offset);
                         TWN_DrawText(g_townFont, panel->m_fontName, panel->m_fontSize, (int)window->m_screenSurface, x,
                                      lineY, 0, 1, panel->m_color, g_strFormatStr_16, word);
-                        xOffset = (float)words.widths[wordIndex] + spacing + xOffset;
+                        offset = (float)wordWidths[wordIndex] + spacing + offset;
                     }
                 }
             }

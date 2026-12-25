@@ -2001,3 +2001,32 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
 - Naming recheck: decorated symbol `?Execute@TOWN@@UAEKK@Z` confirms
   `dword __thiscall TOWN::Execute(dword)`; no reference TOWN DLL string
   mentions `Execute` or its locals, so the semantic names are retained.
+
+## `TWN_DrawTextBlock` exact match (2026-12-25)
+
+- Functional identity checked against REA IDA disassembly `0x1000a050`
+  (961 bytes): the function blits the panel rank to the window surface,
+  selects the font, computes the min of line/visible counts and the vertical
+  centre, copies each visible `TEXT_LINE`, draws single/last lines with a
+  centring format, or splits wrapped lines into words, measures each word,
+  distributes leftover width and draws the words across the line.
+- Source-shape fixes that closed the row: the word scratch arrays are
+  separate locals (`wordLengths[256]`, `wordStarts[256]`, `wordWidths[256]`)
+  in the reference stack order after `word`/`destination` rather than a
+  struct; `centerY` uses `>> 1` and is computed before assigning `lineIndex`;
+  the single-line test uses a `singleWord` flag initialized before
+  `lastIndex` (the `if` sets it to 1, matching the reference `jg`/`mov 1`
+  branch instead of `setle`); `wordLengths` is assigned before taking the
+  `width` pointer so `lea edi, [widths]` is scheduled after `strlen`; and
+  one shared `offset` local serves as the total-width accumulator and then
+  the x-offset, reproducing the reference stack-slot reuse and 0x1424 frame.
+- `TWN_DrawTextBlock` is now **100.00%** and drops out of the method queue;
+  re-measured TOWN Accuracy/Progress **96.84% / 96.84%**, Implemented
+  **210 / 210**, perfect function rows **187 / 210**, `.text` parity
+  `0x1861a bytes on both sides`, `datacmp` 861 variables / 0 issues,
+  `verexp` empty.
+- Naming recheck: decorated symbol
+  `?TWN_DrawTextBlock@@YIHPAVTWN_TEXTPANEL@@PAVTWN_WINDOW@@@Z` confirms
+  `int __fastcall TWN_DrawTextBlock(TWN_TEXTPANEL *, TWN_WINDOW *)`; no
+  reference TOWN DLL string mentions the function or its locals, so the
+  semantic parameter names (`panel`, `window`) are retained.
