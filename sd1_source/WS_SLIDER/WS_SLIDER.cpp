@@ -56,7 +56,7 @@ dword WS_SLIDER::Init(void *api)
 
     m_texture = m_service->LoadTextureResource((dword) "gold.tf");
     m_handleW = (long)(g_height * 8.0f);
-    float margin = (float)m_handleW * 0.5f * g_height;
+    float margin = g_height * ((float)m_handleW * 0.5f);
     m_margin = (long)margin;
     m_value = 0;
     m_min = 0;
