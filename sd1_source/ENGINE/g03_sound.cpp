@@ -901,9 +901,10 @@ int CSOUND::InitMusic()
 }
 
 // 0x424830
+#pragma warning(push)
+#pragma warning(disable : 4716)
 dword CSOUND::ReleaseStreams()
 {
-    int result = 0;
     if (m_graph)
     {
         m_graph->Release();
@@ -921,12 +922,13 @@ dword CSOUND::ReleaseStreams()
     }
     if (m_basicAudio)
     {
-        result = m_basicAudio->Release();
+        m_basicAudio->Release();
         m_basicAudio = NULL;
     }
     m_musicDisabled = 1;
-    return result;
 }
+
+#pragma warning(pop)
 
 // 0x424890
 dword CSOUND::SetMasterVolume(float factor)

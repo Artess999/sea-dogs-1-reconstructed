@@ -302,3 +302,22 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
   (`g_strFormatInt8` at `0x10021dc4`).
 - Reconstruction status: preserved verbatim to match `ref/` (still passes only
   four destinations); the row now matches at 100%.
+
+### 18. `CSOUND::ReleaseStreams` falls off the end without returning a value (`ENGINE`, `0x424830`)
+
+- Source: `sd1_source/ENGINE/g03_sound.cpp`, `CSOUND::ReleaseStreams`.
+- The function is declared `dword` (`?ReleaseStreams@CSOUND@@QAEKXZ`) but the
+  reference has no value-setting `return` before its shared epilogue: after
+  releasing the last interface (`m_basicAudio`), `EAX` is left as the `Release`
+  `HRESULT` when that branch is taken, or as `0` from the null-pointer test
+  when it is skipped. Callers ignore the result, so this is non-void fall-off
+  undefined behaviour.
+- Evidence: REA IDA ASM `ref/rea/ida/ENGINE/asm/424830.asm` (and the Ghidra
+  dump `ref/rea/ghidra/ENGINE/asm/424830.asm`) at `0x424874..0x424889`:
+  `call [edx+8]`, `mov dword ptr [esi+8],0`,
+  `mov byte ptr [esi+0x46e8],1`, `pop esi`, `ret` with no `eax` assignment;
+  `notes/engine.md` `CSOUND::ReleaseStreams`.
+- Reconstruction status: preserved verbatim to match `ref/`; the source keeps
+  the four release branches with no final return, wrapped in
+  `#pragma warning(push/disable:4716/pop)` like the RANSACK fall-off
+  functions, and matches at 100%.

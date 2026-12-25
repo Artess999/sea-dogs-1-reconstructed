@@ -1550,3 +1550,22 @@ differences are compiler tie-breaks and implementation-detail residues.
   `int` parameter, and `handle`/`index`/`core` remain semantic names.
 - Report: Accuracy/Progress **85.05%** for `ENGINE`, Implemented **541/541**,
   `.text` parity `0x2b16a`.
+
+## CSOUND::ReleaseStreams (2026-12-25)
+
+- `CSOUND::ReleaseStreams` (`0x424830`) is raised from 56.76% to **100.00%**.
+  REA (`ref/rea/ida/ENGINE/asm/424830.asm` and the Ghidra dump) shows the
+  reference has no local result variable and no value-setting return: it
+  releases `m_graph`, `m_mediaControl`, `m_mediaSeeking`, `m_basicAudio` in
+  order, sets `m_musicDisabled = 1`, and returns with whatever `EAX` already
+  holds (the last `Release` result when the `m_basicAudio` branch is taken, or
+  `0` from the skipped null test). The source omits the local `result` and
+  final return under `#pragma warning(disable : 4716)`, matching the reference
+  instruction-for-instruction.
+- Naming recheck: the canonical symbol `?ReleaseStreams@CSOUND@@QAEKXZ`
+  confirms the `dword` return type, method name and no parameters; no
+  reference string names it, so the semantic name remains.
+- Recorded as an original-engine defect in `docs/original-engine-bugs.md`
+  entry 18.
+- Report: Accuracy/Progress **85.21%** for `ENGINE`, Implemented **541/541**,
+  `.text` parity `0x2b16a`.
