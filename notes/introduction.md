@@ -4,10 +4,10 @@ Status: **IN PROGRESS** (2026-12-25). All module bodies are implemented and
 matched (`Implemented == function_count`, **81/81**), module data is annotated
 and `datacmp` reports **226 variables / 0 issues**, `verexp` is empty, all
 **5/5 vtables are 100%**, missed-method audit is clean/documented, and
-`.text` accepted == analysis (`0xc040`). `reccmp --nolib` reports Accuracy
-**98.60%**, Progress **98.60%**; **76 of 81** function rows are
-effective-exact (75 raw 100.00% plus `INTRO_PATH::GetString` at 99.07% raw /
-effective 100%), the remaining 6 raw non-exact rows (5 effective non-exact)
+`.text` accepted == analysis (`0xbfd0`). `reccmp --nolib` reports Accuracy
+**99.52%**, Progress **99.52%**; **77 of 81** function rows are
+effective-exact (76 raw 100.00% plus `INTRO_PATH::GetString` at 99.07% raw /
+effective 100%), the remaining 5 raw non-exact rows (4 effective non-exact)
 are compiler register/scheduling/FP tie-breaks (no missing statements, handlers
 or bodies).
 
@@ -15,11 +15,11 @@ or bodies).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.60%**, Progress **98.60%**, Implemented **81/81** (76 effective-exact function rows + 5/5 vtables 100%) |
+| `reccmp --nolib` | Accuracy **99.52%**, Progress **99.52%**, Implemented **81/81** (76 raw-exact function rows + `INTRO_PATH::GetString` effective 100% + 5/5 vtables 100%) |
 | `datacmp --all` | 226 variables, 0 issues, all MATCH |
 | `verexp` | empty |
 | `vtable` | **5/5** tables 100%: `INTRODUCTION`, `Entity`, `INTRO_IDF`, `INTRO_ELEMENT`, `INTRO_TEXTBOX` |
-| `.text` | accepted == analysis `0xc040` (`build_debug_vc6.py`; reference `.text` virtual size is `0xbfda`; size is not an acceptance gate) |
+| `.text` | accepted == analysis `0xbfd0` (`build_debug_vc6.py`; reference `.text` virtual size is `0xbfda`; size is not an acceptance gate) |
 | toolchain | VS6 **SP3** `C2` 12.00.8447 (`0x0b/8447` module objects x14 in ref; our 10 TUs), RTM `VC98\LIB` CRT (`0x0a/8168`); `/ML`, target flags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`; fingerprint **LIB-DIFF** (ref-only product 12 build 7291 x3, ref has 4 more module objects) |
 | audit | `blindspots`: 0 blind, documented-unannotated 2 (`0x10004ba6`, `0x100022fe`), `gap-unexplained` 0 (0 with non-padding bytes), outside-IDA 3 weak / **0 strong**; `structure_audit`: no `code`/`unclassified`/strong span in the module code range `0x10001000..0x100069f3` (only the 3-byte `0x10004b4d` padding span); code/unclassified spans are all in the CRT region `>= 0x10006ca5` |
 
@@ -105,8 +105,8 @@ Ten translation units under `sd1_source/INTRODUCTION/`:
 
 ## Residues (compiler tie-breaks, not unfinished bodies)
 
-All 81 module bodies are implemented and matched. The 6 raw non-exact rows
-(5 effective non-exact after `INTRO_PATH::GetString`):
+All 81 module bodies are implemented and matched. The 5 raw non-exact rows
+(4 effective non-exact after `INTRO_PATH::GetString`):
 
 - `Layout` `0x100044a0` is exact (100%): REA confirmed the reference walks
   `m_lines` through a running `TEXT_LINE *outLine` pointer (width field
@@ -119,8 +119,29 @@ All 81 module bodies are implemented and matched. The 6 raw non-exact rows
   initialized after `line[0] = 0`, `breakScan` is declared before
   `breakCount`, and `++lineIndex` precedes `++outLine`. This reproduces the
   reference frame slots, control flow and register assignment without gotos.
-- `BlendSurfaces` 25.64% - short 16-bit mask/branchless arithmetic and typed
-  row-pointer/pitch register allocation differ; formula/masks/behavior match.
+- `INTRO_FONT::BlendSurfaces` `0x100054d0` is exact (100.00%): functional
+  identity checked against REA IDA/Ghidra disassembly (659 bytes): `LockSprite`
+  source/destination, `GetSpriteRect` byte pitches, flipped-screen 565 vs 555
+  shift/mask and `m_avgR/G/B` fill-color selection, then the two-row 16-bit
+  lane blend loop (`(p0 | p1) != 0`, fill zero 16-bit lanes, low/high/green
+  channel averages, two source rows per destination row) and both
+  `UnlockSprite` calls. The reference loop is the same hand-written pixel-loop
+  `__asm` block as the sibling `BlendSurfaces` bodies (`TWN_FONT`,
+  `MenuFont`, and the verified copies in `INTRODUCTION_NEW`/`MAP`/`STATUS`/
+  `RANSACK`), with the reference's 16-bit `neg cx` lane masks, per-row
+  `push/pop` row-base saves and global scratch state; the C setup uses the
+  inverted `if (!m_hasAvg)` branch form to match the reference branch layout,
+  and `g_blendRow = 0` is emitted at the start of the `__asm` block. The
+  inline-assembly exception is **user-approved 2026-12-25** (see `AGENTS.md`
+  rule 4; same approval as `TWN_FONT::BlendSurfaces`, `MenuFont::BlendSurfaces`
+  and `SaveSurfaceAsTga`). Re-measured Accuracy/Progress **99.52% / 99.52%**,
+  Implemented **81/81**, 76 raw-exact function rows + `INTRO_PATH::GetString`
+  effective 100%, 5/5 vtables 100%, `datacmp` 226 variables / 0 issues,
+  `verexp` empty, `.text` parity `0xbfd0`; `method_queue.py refresh` drops the
+  row from the queue. Naming recheck: no reference INTRODUCTION DLL string
+  mentions `BlendSurfaces` or its local names; the decorated symbol
+  `?BlendSurfaces@INTRO_FONT@@QAEXHH@Z` and semantic parameter names
+  `(destSurface, srcSurface)` are retained.
 - `IntroDrawText` 94.06% - the REA body is functionally matched and all frame
   slots now equal the reference layout (`0x00 xAligned/destX`, `0x04
   yAligned/previousFont`, `0x08 textRect`, `0x18 positionRect`, `0x28

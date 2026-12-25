@@ -2282,12 +2282,12 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   pixel-loop assembly as the sibling `BlendSurfaces` bodies
   (`INTRODUCTION`, `MENU`, `RANSACK`, `STATUS`, `MAP`); the fill-color C part
   now uses the same branch form as `INTRO_FONT::BlendSurfaces` and the pixel
-  loop is the reference-matching `__asm` block (the same inline-assembly
-  exception already used by `INTRO_FONT::BlendSurfaces` and
-  `MENU` `SaveSurfaceAsTga`/`MenuFont::BlendSurfaces`). No `#pragma optimize`
-  is needed because inline assembly itself disables `/Oy` frame-pointer
-  omission and reproduces the reference EBP frame, register allocation and
-  spills.
+  loop is the reference-matching `__asm` block under the user-approved
+  2026-12-25 inline-assembly exception (same as `INTRO_FONT::BlendSurfaces`,
+  `MenuFont::BlendSurfaces` and `MENU` `SaveSurfaceAsTga`; see `AGENTS.md`
+  rule 4). No `#pragma optimize` is needed because inline assembly itself
+  disables `/Oy` frame-pointer omission and reproduces the reference EBP
+  frame, register allocation and spills.
 - `TWN_FONT::BlendSurfaces` is now **100.00%** and drops out of the method
   queue; re-measured TOWN Accuracy/Progress **99.41% / 99.41%**, Implemented
   **210 / 210**, `.text` parity `0x1858a bytes on both sides`, `datacmp` 862
