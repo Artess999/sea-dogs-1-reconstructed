@@ -112,7 +112,11 @@ struct CVECTOR
 
     friend inline float operator~(const CVECTOR &v)
     {
+#ifdef CVECTOR_PAREN_LENGTH
+        return (v.x * v.x + v.y * v.y) + v.z * v.z;
+#else
         return v.x * v.x + v.y * v.y + v.z * v.z;
+#endif
     }
 
     friend inline CVECTOR operator!(const CVECTOR &v)

@@ -1651,6 +1651,11 @@
       "/Gy",
       "/Ow"
     ],
+    "file_cflags": {
+      "c_ship.cpp": [
+        "/Ow-"
+      ]
+    },
     "ldflags": []
   },
   "SKIP_TIME": {

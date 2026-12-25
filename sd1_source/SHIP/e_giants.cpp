@@ -16,13 +16,13 @@ void SHIP::Move(float ftime)
         if (player && !player->m_ship.m_hullCur)
         {
             player->m_state &= ~2u;
-            if (m_state.m_sinkAngVelX == 0.0f)
+            if (m_state.m_sinkAngVel.x == 0.0f)
             {
                 srand(GetTickCount());
                 float tilt = (rand() & 1) ? 0.003f : -0.003f;
-                m_state.m_sinkAngVelX = tilt / m_box.x;
+                m_state.m_sinkAngVel.x = tilt / m_box.x;
                 float tilt2 = (rand() & 1) ? 0.029999999f : -0.029999999f;
-                m_state.m_sinkAngVelZ = tilt2 / m_box.z;
+                m_state.m_sinkAngVel.z = tilt2 / m_box.z;
             }
 
             float sinkStep;
@@ -32,9 +32,9 @@ void SHIP::Move(float ftime)
                 sinkStep = (2.0f - m_state.m_pos.y) * ftime;
             m_state.m_pos.y -= sinkStep * 0.0099999998f;
 
-            float angStepX = ftime * m_state.m_sinkAngVelX;
-            float angStepY = ftime * m_state.m_sinkAngVelY;
-            float angStepZ = ftime * m_state.m_sinkAngVelZ;
+            float angStepX = ftime * m_state.m_sinkAngVel.x;
+            float angStepY = ftime * m_state.m_sinkAngVel.y;
+            float angStepZ = ftime * m_state.m_sinkAngVel.z;
             m_state.m_ang.x += angStepX;
             m_state.m_ang.y += angStepY;
             m_state.m_ang.z += angStepZ;

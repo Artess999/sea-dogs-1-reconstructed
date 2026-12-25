@@ -121,9 +121,7 @@ struct SHIP_STATE
     int m_sailLevel;     // +0x70 (SHIP+0x1C8)
     int m_cargoCapacity;  // +0x74 (SHIP+0x1CC)
     int unk_1D0;          // +0x78 (SHIP+0x1D0)
-    float m_sinkAngVelX;  // +0x7C (SHIP+0x1D4)
-    float m_sinkAngVelY;  // +0x80
-    float m_sinkAngVelZ;  // +0x84
+    CVECTOR m_sinkAngVel;  // +0x7C .. +0x87 (SHIP+0x1D4)
     CVECTOR m_navTarget;  // +0x88 .. +0x93
     dword m_entityId;    // +0x94 (SHIP+0x1EC)
     char m_enemyName[0x20];   // +0x98 (SHIP+0x1F0)
@@ -307,35 +305,7 @@ public:
 class SHIP : public SHIP_MID
 {
 public:
-    SHIP() : m_idf()
-    {
-        m_entries = 0;
-        m_lastDate = 0.0;
-        m_state.m_hullRepairFraction = 0.0;
-        m_state.m_plankCredit = 0.0;
-        m_alphablenderHandle = -1;
-        m_smokeHandle = -1;
-        m_damageHandle = -1;
-        m_watertrailHandle = -1;
-        m_state.m_sailLevel = 0;
-        m_stormRemaining = 0;
-        m_stormStrength = 0;
-        m_sinkSoundHandle = -1;
-        m_rotateSoundHandle = -1;
-        m_mainPlayer = 0;
-        m_damageTimer = 0;
-        memset(m_tailIds, 0xFF, sizeof(m_tailIds));
-        m_state.m_sinkAngVelX = 0.0f;
-        unk_48C0 = 0;
-        m_state.m_sinkAngVelY = 0.0f;
-        m_state.m_sinkAngVelZ = 0.0f;
-        strcpy(m_state.m_enemyName, g_defaultEnemyName);
-        strcpy(m_state.m_entityName, g_defaultEntityName);
-        m_steerLeft = 0;
-        m_steerRight = 0;
-        m_path = 0;
-        m_waypoints = 0;
-    }
+    SHIP();
 
     virtual ~SHIP();
 

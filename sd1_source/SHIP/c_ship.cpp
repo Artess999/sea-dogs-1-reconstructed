@@ -1,3 +1,5 @@
+#define CVECTOR_INLINE_CTOR
+#define CVECTOR_PAREN_LENGTH
 #include <windows.h>
 #include "log.h"
 #include <stdio.h>
@@ -359,48 +361,40 @@ struct SHIP_ITEM_QUERY
     float m_defaults[4];
 };
 
+static inline float ShipVecLength(const CVECTOR &vec)
+{
+    return sqrt(~vec);
+}
+
 int SHIP::AdvancedExecute(dword dtime)
 {
     try
     {
-        float px = m_value[0];
-        float py = m_value[1];
-        float pz = m_value[2];
-        float dx = m_state.m_pos.x - px;
-        float dy = m_state.m_pos.y - py;
-        float dz = m_state.m_pos.z - pz;
-        float dist = (float)sqrt(dx * dx + dy * dy + dz * dz);
-        if (dist > m_radius * 4.0f)
+        if (ShipVecLength(m_state.m_pos - CVECTOR(m_value[0], m_value[1], m_value[2])) > m_radius * 4.0f)
             m_spawnSettleCounter = 0;
 
-        m_state.m_pos.x = m_value[0];
-        m_state.m_pos.y = m_value[1];
-        m_state.m_pos.z = m_value[2];
-        m_state.m_ang.x = m_value[3];
-        m_state.m_ang.y = m_value[4];
-        m_state.m_ang.z = m_value[5];
+        m_state.m_pos = CVECTOR(m_value[0], m_value[1], m_value[2]);
+        m_state.m_ang = CVECTOR(m_value[3], m_value[4], m_value[5]);
 
         PLAYER *player = m_player;
         if (player)
         {
             m_state.m_windForceScale = 0.002f;
 
-            float crewFactor = 1.0f;
-            int crewCur = player->m_ship.m_crewCur;
-            int crewMax = player->m_ship.m_minCrew;
-            if (crewCur < crewMax)
-                crewFactor = 1.0f - (float)(crewMax - crewCur) * 0.8f / (float)crewMax;
+            float crewStrength = 1.0f;
+            if (player->m_ship.m_crewCur < player->m_ship.m_minCrew)
+                crewStrength = 1.0f
+                               - (float)(player->m_ship.m_minCrew - player->m_ship.m_crewCur) * 0.8f
+                                     / (float)player->m_ship.m_minCrew;
 
             float hullFactor = 1.0f;
             if (player->m_ship.m_hullRatio < 0.5f)
                 hullFactor = player->m_ship.m_hullRatio * 0.4f + 0.8f;
 
-            float rig = (player->m_rig.m_rigRatio + 0.1f) * 0.90909088f;
-            float force = rig * hullFactor;
-            m_state.m_forwardDrag = m_baseSpeedDrag / force;
-            float drag = force * crewFactor;
-            m_state.m_secondaryDrag = m_baseSecondaryDrag / drag;
-            m_state.m_turnDrag = m_baseTurnDrag / ((drag + 1.0f) * 0.5f);
+            float rigState = (player->m_rig.m_rigRatio + 0.1f) * 0.90909088f;
+            m_state.m_forwardDrag = m_baseSpeedDrag / (rigState * hullFactor);
+            m_state.m_secondaryDrag = m_baseSecondaryDrag / (rigState * hullFactor * crewStrength);
+            m_state.m_turnDrag = m_baseTurnDrag / ((rigState * hullFactor * crewStrength + 1.0f) * 0.5f);
 
             if (player->m_ship.m_hullCur > 0)
             {
@@ -413,18 +407,10 @@ int SHIP::AdvancedExecute(dword dtime)
                     m_state.m_ang.z = 0.0f;
                     m_state.m_ang.x = 0.0f;
                     m_state.m_pos.y = 0.0f;
-                    m_state.m_speed.x = 0.0f;
-                    m_state.m_speed.y = 0.0f;
-                    m_state.m_speed.z = 0.0f;
-                    m_state.m_angSpeed.x = 0.0f;
-                    m_state.m_angSpeed.y = 0.0f;
-                    m_state.m_angSpeed.z = 0.0f;
-                    m_waveDamping.x = 0.0f;
-                    m_waveDamping.y = 0.0f;
-                    m_waveDamping.z = 0.0f;
-                    m_waveAngularDamping.x = 0.0f;
-                    m_waveAngularDamping.y = 0.0f;
-                    m_waveAngularDamping.z = 0.0f;
+                    m_state.m_speed = CVECTOR(0.0f);
+                    m_state.m_angSpeed = CVECTOR(0.0f);
+                    m_waveDamping = CVECTOR(0.0f);
+                    m_waveAngularDamping = CVECTOR(0.0f);
                     m_value[3] = 0.0f;
                     m_value[5] = 0.0f;
                     m_renderService->UpdateEntityTransform(m_id);
@@ -432,39 +418,38 @@ int SHIP::AdvancedExecute(dword dtime)
 
                 SHIP_IDF idf;
                 bool opened = false;
-                int cargoWeight = 0;
+                int cargoAmount = 0;
                 dword itemId = m_api->FindEntityByName(g_strEntityNameItem, 0);
                 while (itemId != 0xFFFFFFFF)
                 {
                     SHIP_ENTITY *item = (SHIP_ENTITY *)m_api->GetEntity(itemId);
-                    float ex = item->m_matrix.m30 - m_matrix.m30;
-                    float ey = item->m_matrix.m31 - m_matrix.m31;
-                    float ez = item->m_matrix.m32 - m_matrix.m32;
-                    float itemDist = (float)sqrt(ex * ex + ey * ey + ez * ez);
-                    if (itemDist < m_radius)
+                    float distToItem =
+                        sqrt(~CVECTOR(item->m_matrix.m30 - m_matrix.m30, item->m_matrix.m31 - m_matrix.m31,
+                                      item->m_matrix.m32 - m_matrix.m32));
+                    if (distToItem < m_radius)
                     {
+                        int clearIndex;
                         if (!opened)
                         {
                             idf.Open(g_strWorldsGoodsIdf_0);
                             opened = true;
                             for (int goodsTypeIndex = 0; goodsTypeIndex < 128; ++goodsTypeIndex)
                             {
-                                if (!idf.GetField(goodsTypeIndex, g_strFieldName))
+                                const char *fieldName = idf.GetField(goodsTypeIndex, g_strFieldName);
+                                if (!fieldName)
                                     break;
-                                int type = 0;
-                                int weight = 0;
-                                const char *fieldText = idf.GetField(goodsTypeIndex, g_strFieldType);
-                                sscanf(fieldText, g_strFormatInt, &type);
-                                fieldText = idf.GetField(goodsTypeIndex, g_strFieldWeight);
-                                sscanf(fieldText, g_strFormatInt_0, &weight);
-                                if (type == 1)
+                                int goodsType;
+                                int goodsWeight;
+                                sscanf(idf.GetField(goodsTypeIndex, g_strFieldType), g_strFormatInt, &goodsType);
+                                sscanf(idf.GetField(goodsTypeIndex, g_strFieldWeight), g_strFormatInt_0, &goodsWeight);
+                                if (goodsType != 1)
                                 {
-                                    cargoWeight +=
-                                        (int)((float)player->m_ship.m_goods[goodsTypeIndex] * weight * 0.05f);
+                                    cargoAmount += player->m_ship.m_goods[goodsTypeIndex] * goodsWeight;
                                 }
                                 else
                                 {
-                                    cargoWeight += player->m_ship.m_goods[goodsTypeIndex] * weight;
+                                    cargoAmount +=
+                                        (int)((float)player->m_ship.m_goods[goodsTypeIndex] * goodsWeight * 0.05f);
                                 }
                             }
                         }
@@ -472,94 +457,88 @@ int SHIP::AdvancedExecute(dword dtime)
                         SHIP_ITEM_QUERY query;
                         query.m_defaults[0] = 0.3f;
                         query.m_defaults[1] = 0.7f;
-                        query.m_defaults[2] = 0.1f;
                         query.m_defaults[3] = 0.0f;
+                        query.m_defaults[2] = 0.1f;
                         int amount;
                         m_api->Send_Message(0x15, itemId, 0, g_strFormatLong2_0, &query.m_goodsIndex, &amount);
-                        int goodsIndex = query.m_goodsIndex;
-                        int weight = 0;
-                        const char *ws = idf.GetField(goodsIndex, g_strFieldWeight_0);
-                        sscanf(ws, g_strFormatInt_1, &weight);
+                        int itemWeight;
+                        sscanf(idf.GetField(query.m_goodsIndex, g_strFieldWeight_0), g_strFormatInt_1, &itemWeight);
 
-                        if (cargoWeight + amount * weight <= m_state.m_cargoCapacity)
+                        if (cargoAmount + amount * itemWeight > m_state.m_cargoCapacity)
                         {
-                            for (int tailIndex = 0; tailIndex < 32; ++tailIndex)
-                                m_tailIds[tailIndex] = 0xFFFFFFFF;
-                            player->m_ship.m_goods[goodsIndex] += amount;
+                            int tailSlot;
+                            for (tailSlot = 0; tailSlot < 32; ++tailSlot)
+                            {
+                                if (itemId == m_tailIds[tailSlot])
+                                    break;
+                            }
+                            if (tailSlot < 32)
+                            {
+                                itemId = m_api->SelectNextEntity();
+                                continue;
+                            }
+                            int holdMsg = (int)m_api->FindEntityByName(g_strEntityNameMessageTerminal, 0);
+                            if (holdMsg >= 0)
+                            {
+                                sprintf(m_formatBuffer, m_textHoldFull, m_goodsNames[query.m_goodsIndex]);
+                                m_api->Send_Message(0x0E, (dword)holdMsg, 0, g_strFormatSlice_0,
+                                                    (dword)(strlen(m_formatBuffer) + 1), m_formatBuffer);
+                            }
+                            for (tailSlot = 0; tailSlot < 32; ++tailSlot)
+                            {
+                                if (m_tailIds[tailSlot] == 0xFFFFFFFF)
+                                {
+                                    m_tailIds[tailSlot] = itemId;
+                                    break;
+                                }
+                            }
+                        }
+                        else
+                        {
+                            for (clearIndex = 0; clearIndex < 32; ++clearIndex)
+                                m_tailIds[clearIndex] = 0xFFFFFFFF;
+                            player->m_ship.m_goods[query.m_goodsIndex] += amount;
                             if (m_state.m_flags & 1)
                             {
                                 m_soundService->PlaySoundByName(g_strSoundShipItem, (dword)&m_state.m_pos, 0);
                                 m_soundService->PlaySoundByName(g_strSoundCatch, 0, 0);
-                                int msg = (int)m_api->FindEntityByName(g_strEntityNameMessageTerminal_0, 0);
-                                if (msg >= 0)
+                                int successMsg = (int)m_api->FindEntityByName(g_strEntityNameMessageTerminal_0, 0);
+                                if (successMsg >= 0)
                                 {
-                                    sprintf(m_formatBuffer, m_textYouGot, amount, m_goodsNames[goodsIndex]);
-                                    m_api->Send_Message(0x0E, (dword)msg, 0, g_strFormatSlice_1,
+                                    sprintf(m_formatBuffer, m_textYouGot, amount, m_goodsNames[query.m_goodsIndex]);
+                                    m_api->Send_Message(0x0E, (dword)successMsg, 0, g_strFormatSlice_1,
                                                         (dword)(strlen(m_formatBuffer) + 1), m_formatBuffer);
                                 }
                             }
                             m_api->Send_Command(12, 0, itemId, (char *)0);
                         }
-                        else
-                        {
-                            bool known = false;
-                            for (int tailCheckIndex = 0; tailCheckIndex < 32; ++tailCheckIndex)
-                            {
-                                if (itemId == m_tailIds[tailCheckIndex])
-                                {
-                                    known = true;
-                                    break;
-                                }
-                            }
-                            if (!known)
-                            {
-                                int msg = (int)m_api->FindEntityByName(g_strEntityNameMessageTerminal, 0);
-                                if (msg >= 0)
-                                {
-                                    sprintf(m_formatBuffer, m_textHoldFull, m_goodsNames[goodsIndex]);
-                                    m_api->Send_Message(0x0E, (dword)msg, 0, g_strFormatSlice_0,
-                                                        (dword)(strlen(m_formatBuffer) + 1), m_formatBuffer);
-                                }
-                                for (int freeTailIndex = 0; freeTailIndex < 32; ++freeTailIndex)
-                                {
-                                    if (m_tailIds[freeTailIndex] == 0xFFFFFFFF)
-                                    {
-                                        m_tailIds[freeTailIndex] = itemId;
-                                        break;
-                                    }
-                                }
-                            }
-                        }
                     }
                     itemId = m_api->SelectNextEntity();
                 }
-                if (opened)
+                if (opened == true)
                     idf.Close();
             }
         }
 
-        float dt = (float)dtime;
-        float seconds = (float)((double)dtime * 0.001f);
-        Move(seconds);
+        Move((float)dtime * 0.001f);
 
-        if (fabs(m_state.m_angSpeed.y) <= 0.02f)
+        if (fabs(m_state.m_angSpeed.y) > 0.02f)
         {
-            if (m_rotateSoundHandle != -1)
-                m_rotateSoundHandle = -1;
+            if (m_rotateSoundHandle == -1)
+                m_rotateSoundHandle =
+                    (int)m_soundService->PlaySoundByName(g_strSoundShipRotate, (dword)&m_state.m_pos, 0);
         }
-        else if (m_rotateSoundHandle == -1)
+        else if (m_rotateSoundHandle != -1)
         {
-            m_rotateSoundHandle = (int)m_soundService->PlaySoundByName(g_strSoundShipRotate, (dword)&m_state.m_pos, 0);
+            m_rotateSoundHandle = -1;
         }
 
         if (m_stormRemaining > 0.0)
         {
-            m_stormRemaining -= seconds;
-            int randomValue = rand();
+            m_stormRemaining -= (float)dtime * 0.001f;
             m_state.m_ang.z =
-                ((float)randomValue - 16383.5f) * m_stormStrength * dt * 0.0000030518511f + m_state.m_ang.z;
+                ((float)rand() - 16383.5f) * m_stormStrength * (float)dtime * 0.0000030518511f + m_state.m_ang.z;
         }
-        return 1;
     }
     catch (int exceptionCode)
     {
@@ -572,6 +551,7 @@ int SHIP::AdvancedExecute(dword dtime)
         g_log->AppendTrace((void *)"SHIP::AdvancedExecute(DWORD dtime)");
         throw;
     }
+    return 1;
 }
 
 // ---------------------------------------------------------------------------

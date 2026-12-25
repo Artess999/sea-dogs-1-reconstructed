@@ -498,24 +498,54 @@ int PLAYER::GetStat(int index)
 // reference 0x100038e0 (355 bytes)
 // Notes:
 //  - The reference is the normal factory expansion of `new SHIP()`: operator
-//    new(0x26EA0), the SHIP_BASE/Entity base constructor (sub_10001000), the
-//    member SHIP_IDF constructor (sub_10002F80), and the inlined SHIP()
-//    initializer from SHIP.h. The inline SHIP() constructor in SHIP.h already
-//    sets every field the reference sets in the factory:
+//    new(0x26EA0), then a tail jump to the out-of-line SHIP::SHIP() constructor
+//    at 0x10003900. The constructor sets every field the reference sets:
 //      m_entries=0; m_lastDate=0.0; m_state.m_hullRepairFraction=0.0;
 //      m_state.m_plankCredit=0.0;
 //      m_alphablenderHandle/m_smokeHandle/m_damageHandle/m_watertrailHandle=-1;
 //      m_state.m_sailLevel=0; m_stormRemaining=m_stormStrength=0;
 //      m_sinkSoundHandle=m_rotateSoundHandle=-1; m_mainPlayer=0; m_damageTimer=0;
-//      m_tailIds[32]=0xFFFFFFFF; m_state.m_sinkAngVelX/Y/Z=0;
+//      m_tailIds[32]=0xFFFFFFFF; m_state.m_sinkAngVel=CVECTOR(0.0f);
 //      unk_48C0=0; strcpy(m_state.m_enemyName, g_defaultEnemyName);
 //      strcpy(m_state.m_entityName, g_defaultEntityName); m_steerLeft=m_steerRight=0;
 //      m_path=0; m_waypoints=0.
 //  - No new fields, interfaces or strings are required. Keep `name` unused.
+//  - The constructor is out-of-line (non-inline) in the reference, so CreateEntity
+//    ends with `jmp ??0SHIP@@QAE@XZ`; its body at 0x10003900 is marked separately.
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
     return new SHIP();
+}
+
+// SHIP::SHIP() -- reference 0x10003900 (323 bytes, reached by CreateEntity)
+SHIP::SHIP() : m_idf()
+{
+    m_entries = 0;
+    m_alphablenderHandle = -1;
+    m_smokeHandle = -1;
+    m_damageHandle = -1;
+    m_watertrailHandle = -1;
+    m_state.m_sailLevel = 0;
+    m_stormRemaining = 0;
+    m_stormStrength = 0;
+    m_sinkSoundHandle = -1;
+    m_rotateSoundHandle = -1;
+    m_mainPlayer = 0;
+    m_lastDate = 0.0;
+    m_state.m_hullRepairFraction = 0.0;
+    m_state.m_plankCredit = 0.0;
+    m_damageTimer = 0;
+    for (int i = 0; i < 32; ++i)
+        m_tailIds[i] = 0xFFFFFFFF;
+    m_state.m_sinkAngVel = CVECTOR(0.0f);
+    unk_48C0 = 0;
+    strcpy(m_state.m_enemyName, g_defaultEnemyName);
+    strcpy(m_state.m_entityName, g_defaultEntityName);
+    m_steerLeft = 0;
+    m_steerRight = 0;
+    m_path = 0;
+    m_waypoints = 0;
 }
 
 // SHIP::~SHIP() -- reference 0x10003aa0 (280 bytes)
