@@ -226,15 +226,14 @@ void __fastcall MainMenuButtonNotify(MenuButton *button, MainMenuWindow *window)
 {
     BOOL clicked = button->m_clickCode == 1;
     int state = button->m_state;
-    int id = button->m_id;
     button->m_clickCode = 0;
 
     if (state == 1)
     {
         int previous = window->m_currentButton;
-        if (previous != id)
+        if (previous != button->m_id)
         {
-            window->m_currentButton = id;
+            window->m_currentButton = button->m_id;
             if (previous >= 0)
             {
                 MenuButton *oldButton = (MenuButton *)window->m_buttonSlots[previous].m_widget;
@@ -245,17 +244,27 @@ void __fastcall MainMenuButtonNotify(MenuButton *button, MainMenuWindow *window)
         }
     }
 
-    int drawState = state;
-    if (button->m_id == window->m_currentButton && drawState == 0)
-        drawState = 1;
-    int left = button->m_rect.left;
-    int top = button->m_rect.top;
-    DrawImageAt(window->m_screenSurface, window->m_buttonSlots[button->m_id].m_surfaces[drawState], left, top, 1);
+    if (button->m_id == window->m_currentButton && state == 0)
+        state = 1;
+    DrawImageAt(window->m_screenSurface, window->m_buttonSlots[button->m_id].m_surfaces[state], button->m_rect.left,
+                button->m_rect.top, 1);
 
     if (clicked)
     {
         switch (button->m_id)
         {
+            case 1:
+                RequestScreenSwitch(3);
+                break;
+
+            case 2:
+                RequestScreenSwitch(2);
+                break;
+
+            case 3:
+                VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 3002, 5, 0, 0);
+                break;
+
             case 0:
                 if (VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 3012, 5, 0, 0))
                 {
@@ -270,35 +279,24 @@ void __fastcall MainMenuButtonNotify(MenuButton *button, MainMenuWindow *window)
                     CopyFileA(g_strResourceIniMapparamCpy, g_strResourceIniMapparamIni_2, 0);
                     if (g_gameObject)
                     {
-                        MENU_GAME_SHIP_STATE *ship = reinterpret_cast<MENU_GAME_SHIP_STATE *>(g_gameObject);
-                        ship->m_hullCur = ship->m_hullMax;
-                        ship->m_hullRatio = 1.0f;
-                        ship->m_crewCur = ship->m_crewMax;
-                        ship->m_crewRatio = 0x3F800000;
-                        memset(&ship->m_rigBlock, 0, 0x50);
+                        reinterpret_cast<MENU_GAME_SHIP_STATE *>(g_gameObject)->m_hullCur =
+                            reinterpret_cast<MENU_GAME_SHIP_STATE *>(g_gameObject)->m_hullMax;
+                        reinterpret_cast<MENU_GAME_SHIP_STATE *>(g_gameObject)->m_hullRatio = 1.0f;
+                        reinterpret_cast<MENU_GAME_SHIP_STATE *>(g_gameObject)->m_crewCur =
+                            reinterpret_cast<MENU_GAME_SHIP_STATE *>(g_gameObject)->m_crewMax;
+                        reinterpret_cast<MENU_GAME_SHIP_STATE *>(g_gameObject)->m_crewRatio = 0x3F800000;
+                        memset(&reinterpret_cast<MENU_GAME_SHIP_STATE *>(g_gameObject)->m_rigBlock, 0, 0x50);
                     }
                     VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 3014, 5, 0, 0);
                 }
                 break;
 
-            case 1:
-                RequestScreenSwitch(3);
-                break;
-
-            case 2:
-                RequestScreenSwitch(2);
-                break;
-
-            case 3:
-                VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 3002, 5, 0, 0);
+            case 5:
+                RequestScreenSwitch(6);
                 break;
 
             case 4:
                 RequestScreenSwitch(1);
-                break;
-
-            case 5:
-                RequestScreenSwitch(6);
                 break;
 
             case 6:
