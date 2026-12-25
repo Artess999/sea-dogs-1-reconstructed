@@ -114,7 +114,7 @@ public:
     ~INTRO_PATH();
 
     void ResolveIni(char *source);
-    const char *ResolveAt(const char *app, char *source);
+    void ResolveAt(const char *app, char *source);
     char *GetString(const char *app, const char *key);
 
     char m_dir[0x100];       // +0x000
