@@ -625,34 +625,32 @@ int LCORE::LoadQuest(const char *name, int loadAction)
     if (!m_scripts[m_scriptCount])
         return 0;
     m_scripts[m_scriptCount]->SetBasePath(g_questDirectory);
-    if (m_scripts[m_scriptCount]->Open(name))
+    if (!m_scripts[m_scriptCount]->Open(name))
     {
-        m_scripts[m_scriptCount]->LoadRecord(0);
-        int newCount = m_scriptCount + 1;
-        m_scriptCount = newCount;
-        if (loadAction)
+        CORE_SCRIPT *failedScript = m_scripts[m_scriptCount];
+        if (failedScript)
         {
-            if (newCount > 0)
+            failedScript->FreeBuffer();
+            delete failedScript;
+        }
+        return 0;
+    }
+    m_scripts[m_scriptCount]->LoadRecord(0);
+    int newCount = m_scriptCount + 1;
+    m_scriptCount = newCount;
+    if (loadAction)
+    {
+        for (int i = 0; i < m_scriptCount; ++i)
+        {
+            if (!_strcmpi(m_scripts[i]->m_fileName, name))
             {
-                for (int i = 0; i < m_scriptCount; ++i)
-                {
-                    if (!_strcmpi(m_scripts[i]->m_fileName, name))
-                    {
-                        g_action.LoadAction(m_slots[0].iface, m_scripts[i]->m_recCommand);
-                        return 1;
-                    }
-                }
+                if (i >= 0)
+                    g_action.LoadAction(m_slots[0].iface, m_scripts[i]->m_recCommand);
+                break;
             }
         }
-        return 1;
     }
-    CORE_SCRIPT *failedScript = m_scripts[m_scriptCount];
-    if (failedScript)
-    {
-        failedScript->FreeBuffer();
-        delete failedScript;
-    }
-    return 0;
+    return 1;
 }
 
 // ---------------------------------------------------------------------------

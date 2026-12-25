@@ -25,8 +25,8 @@
   `annotations_lint.py --strict` exits 0.
 - Final reccmp (`--nolib`):
   - **Implemented 100.00% (114 / 114)**
-  - **Accuracy 89.25% / Progress 89.25%**
-  - **79 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
+  - **Accuracy 89.65% / Progress 89.65%**
+  - **80 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
 - `build_debug_vc6.py --target CORE`: `.text 0x1512a` bytes on both sides.
 - `reccmp-datacmp --target CORE --all --verbose`: **462 variables MATCH,
   0 issues**.  `reccmp-verexp`: empty.  `reccmp-vtable`: **7 vtables,
@@ -205,7 +205,6 @@ or handlers.
 | 0x1000c000 | `CORE_CompressFile` | 50.62 | RLE literal/run loops match; register allocation (edi/ebp roles), prologue and temporary ordering differ |
 | 0x1000cb40 | `LCORE::CheckMarques` | 52.08 | GetItem/TakeItem call schedule and register roles differ |
 | 0x1000c420 | `LCORE::GetLocationText` | 52.30 | Local buffer order/stack layout and `wsprintf` call shape differ; string globals mapped |
-| 0x10008dc0 | `LCORE::LoadQuest` | 54.36 | Inline `m_scripts[]` logic matches; local/register/frame ordering differs |
 | 0x1000dd70 | `CORE_IDF::GetField` | 55.10 | Loop/name-pointer register roles and stack spill layout differ; logic and field offset verified |
 | 0x10008f00 | `LCORE::AdvanceStoryLine` | 97.39 | `name[260]`, split bounds/`m_isOpen` early-return checks, clamp-before-advance branch layout and try/catch/return shape match; remaining residue is the clamp assignment order (`cur = count - 1; m_currentRecord = cur;` stores `cur` before `m_currentRecord` in our build) and the following `LoadRecord` receiver (`mov ecx, [ebx+esi*4+0x338]` vs reference `mov ecx, edx`), 3 instruction slots net; behavior matches |
 | 0x10004680 | `LCORE::ProcessMessage` (3-arg) | 82.68 | Functional identity: nested `switch` dispatch, guards, rect copy and handlers match. Residue is frame/name-hash slot layout only: reference frame `0x190` vs ours `0x7c` (a 0x100-byte unreferenced local slot plus two 4-byte dead-init slots), local hash-bucket order, and the compiler tail-merging the two `SetPause` calls; no missing statement, guard, handler or body |
