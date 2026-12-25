@@ -147,7 +147,11 @@ void CBOARDING_FIGHTER::OnEvent(int type, int id, char flag)
 
 void CBOARDING_FIGHTER::Update(float delta)
 {
-    if (m_power < m_attackPowerThreshold)
+    if (m_power >= m_attackPowerThreshold)
+    {
+        m_canAct = 1;
+    }
+    else
     {
         if (!m_canAct)
             return;
@@ -162,68 +166,62 @@ void CBOARDING_FIGHTER::Update(float delta)
             m_canAct = 0;
         }
     }
-    else
+
+    if (!m_canAct)
+        return;
+    if (!m_opponent)
+        return;
+    if (m_opponent->GetCurrentActionId() >= BRD_ACTION_HIT_2
+        && m_opponent->GetCurrentActionId() <= BRD_ACTION_TURN_RIGHT_ATTACK_4)
+        return;
+    if (GetCurrentActionId() >= BRD_ACTION_HIT_2)
+        return;
+    if (m_stopped)
+        return;
+
+    if (m_attackCooldown > 0.0f)
     {
-        m_canAct = 1;
+        m_attackCooldown = m_attackCooldown - delta;
+        return;
     }
 
-    if (m_canAct)
+    if (!m_followUpAttack)
     {
-        CBOARDING_ACTOR *opponent = m_opponent;
-        if (opponent)
+        int attackIndex = 0;
+        float *weightPtr = m_attackWeights;
+        do
         {
-            if ((opponent->GetCurrentActionId() < BRD_ACTION_HIT_2
-                 || m_opponent->GetCurrentActionId() > BRD_ACTION_TURN_RIGHT_ATTACK_4)
-                && GetCurrentActionId() < BRD_ACTION_HIT_2 && !m_stopped)
+            float weight = *weightPtr;
+            if ((float)rand() * 0.000030518509f <= weight)
             {
-                if (m_attackCooldown <= 0.0f)
+                if (m_followUpAttack)
                 {
-                    if (m_followUpAttack)
-                    {
-                        int bestIndex = 0;
-                        int weightIndex = 1;
-                        float *weightPtr = &m_attackWeights[1];
-                        float *best = &m_attackWeights[0];
-                        do
-                        {
-                            if (*best < *weightPtr)
-                            {
-                                bestIndex = weightIndex;
-                                best = weightPtr;
-                            }
-                            ++weightIndex;
-                            ++weightPtr;
-                        } while (weightIndex < 4);
-                        ChooseAttack(bestIndex);
-                        m_followUpAttack = 0;
-                    }
-                    else
-                    {
-                        int attackIndex = 0;
-                        float *weightPtr = m_attackWeights;
-                        do
-                        {
-                            float weight = *weightPtr;
-                            if ((float)rand() * 0.000030518509f <= weight)
-                            {
-                                if (m_followUpAttack || (float)rand() * 0.000030518509f > m_specialChance)
-                                    ChooseAttack(attackIndex);
-                                else
-                                    ChooseSpecial(attackIndex);
-                            }
-                            ++attackIndex;
-                            ++weightPtr;
-                        } while (attackIndex < 4);
-                        m_followUpAttack = 0;
-                    }
+                    ChooseAttack(attackIndex);
                 }
                 else
                 {
-                    m_attackCooldown = m_attackCooldown - delta;
+                    float specialChance = m_specialChance;
+                    if ((float)rand() * 0.000030518509f <= specialChance)
+                        ChooseSpecial(attackIndex);
+                    else
+                        ChooseAttack(attackIndex);
                 }
             }
-        }
+            ++attackIndex;
+            ++weightPtr;
+        } while (attackIndex < 4);
     }
+    else
+    {
+        int bestIndex = 0;
+        for (int weightIndex = 1; weightIndex < 4; ++weightIndex)
+        {
+            if (m_attackWeights[bestIndex] < m_attackWeights[weightIndex])
+                bestIndex = weightIndex;
+        }
+        ChooseAttack(bestIndex);
+    }
+    m_followUpAttack = 0;
 }
 
 void CBOARDING_FIGHTER::ChooseSpecial(int index)

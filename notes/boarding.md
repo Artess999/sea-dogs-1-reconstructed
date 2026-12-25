@@ -8,7 +8,7 @@
 | toolchain | VS6 SP3 (`C2` 12.00.8447, module objects `0x0b/8447`; 10 module TUs) + RTM `VC98\LIB` (`0x0a/8168`); `/ML`, `/GX-` |
 | target flags | `libs: ["winmm.lib"]`, `cflags: ["/Od", "/Og", "/Oi", "/Ot", "/Oy", "/Ob1", "/Gs", "/Gy", "/Ow"]` |
 | fingerprint | `LIB-DIFF`: module objects match `0x000b20ff x11`; reference-only `0x000c1c7b x1` (product 12 build 7291); CRT count diffs `0x10000 55/53`, `0xa1fe8 82/74`. No compiler mismatch. |
-| reccmp (`--nolib`) | **97.25% Accuracy / 97.25% Progress**, **115 / 115 Implemented** (100.00%); 6 rows aligned |
+| reccmp (`--nolib`) | **97.76% Accuracy / 97.76% Progress**, **115 / 115 Implemented** (100.00%); 6 rows aligned |
 | `.text` | `0xdafa` accepted/analysis on both sides; reference `.text` `0xdbfa` |
 | datacmp | **125 variables, 0 issues** (all `MATCH`) |
 | vtables | **12 found, 100% match** |
@@ -104,8 +104,7 @@ body). The target remains IN PROGRESS in `plan.md`.
   shape, and `STRING` catalogue markers for the two underscore literals.
 - `CBOARDING_ACTOR::LoadActionFile` builds the filename from the reference
   string literals (`"resource\\worlds\\characters\\"`, `"_b.idf"`), raising it
-  from 52.20% to 54.38%; `CBOARDING_FIGHTER::Update` selects the maximum
-  weight through pointer iteration (55.44% -> 57.55%).
+  from 52.20% to 54.38%.
 - `CBoarding::LoadActions` now returns explicitly at the end of its try block;
   VC6 suppresses the full EH state reset (`mov [ebp-4], -1`) on that return
   path, matching the reference epilogue and raising the row from 94.02% to
@@ -312,9 +311,6 @@ Current lowest rows after the second pass:
 - `CBOARDING_PLAYER::OnKeyDown` 57.23%: case order now matches; the `can`
   flag still lands in `bl` vs reference `al`, and the zero constant is not
   kept in `bl`, so the boolean branches use different registers.
-- `CBOARDING_FIGHTER::Update` 57.55%: formulas, weights, maximum-weight
-  selection, attack/special choices and `m_D0` cooldown are reconstructed;
-  loop/register layout and branch duplication differ.
 - `PLAYER::XpForLevel` 91.89%: the clean reference-shaped source
   (`step = 3000`, `i = 0`, positive-level block with `int total = level` and
   the `do`/`while` loop) matches every instruction except the two `level`
