@@ -593,23 +593,20 @@ int TWN_TRADE::CalcShipWeight()
     int count = m_goodsCount2;
     if (count > 0)
     {
-        TWN_TRADE_SHIP_VIEW *ship = TradeSelectedShip();
         for (int i = 0; i < count; ++i)
         {
             if (m_goods[i].type != 1)
-            {
-                total = m_goods[i].weight * ship->cargo[i] + total;
-            }
+                total = m_goods[i].weight * TradeSelectedShip()->cargo[i] + total;
             else
-            {
-                total = static_cast<int>(static_cast<float>(m_goods[i].weight) * ship->cargo[i] * 0.05f + total);
-            }
+                total = static_cast<int>(static_cast<float>(m_goods[i].weight) * TradeSelectedShip()->cargo[i] * 0.05f
+                                         + total);
         }
     }
-    TWN_TRADE_GOOD *good = &m_goods[m_selectedRow];
-    if (good->type != 1)
-        return m_quantity * good->weight * sign + total;
-    return static_cast<int>(static_cast<float>(m_quantity) * good->weight * sign * 0.05f + total);
+    if (m_goods[m_selectedRow].type != 1)
+        total = m_quantity * m_goods[m_selectedRow].weight * sign + total;
+    else
+        total = static_cast<int>(static_cast<float>(m_quantity) * m_goods[m_selectedRow].weight * sign * 0.05f + total);
+    return total;
 }
 
 // 0x1000C350

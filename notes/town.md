@@ -199,7 +199,7 @@ classes are:
    `TwnShipyardSumNotify` 100%, `TwnShipyardButtonNotify` 68.26%).
    `TWN_TRADE::DrawTradeInfo` 100%. Remaining float/scheduling
    residues are in `ApplyRepair`, `SelectShip`, `UpdateCost`, `UpdateInfo`,
-   `TWN_GAME_SHIP::UpdateExperience`, `CalcShipWeight`, `GenerateGoods`, `Input`,
+   `TWN_GAME_SHIP::UpdateExperience`, `GenerateGoods`, `Input`,
    `ChangeQuantity`, `DrawGoodsRows`, `DrawRowAdjust` and `MouseMove`; their
    diffs are x87 register/constant selection and local-slot/register-role
    swaps, with all statements and branches present. `GenerateGoods` is at
@@ -218,7 +218,6 @@ Rows below 70% (all verified as above):
 | 0x10011a40 | `TWN_BlitImageRect` | 36.73% |
 | 0x10008850 | `TOWN::ProcessMessage(unsigned char *)` | 37.44% |
 | 0x1000e010 | `TWN_TEXTPANEL::Layout` | 38.12% |
-| 0x1000c270 | `TWN_TRADE::CalcShipWeight` | 39.69% |
 | 0x10006e10 | `TWN_SHIPYARD::SelectShip` | 40.00% |
 | 0x1000c350 | `TWN_TRADE::DrawGoodsRows` | 43.06% |
 | 0x10006ba0 | `TWN_SHIPYARD::ApplyRepair` | 43.99% |
@@ -2152,4 +2151,27 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
 - Naming recheck: decorated symbol `?SelectShip@TWN_SHIPYARD@@QAEHH@Z`
   confirms `int __thiscall TWN_SHIPYARD::SelectShip(int)`; no reference TOWN
   DLL string mentions `SelectShip` or `index`, so the semantic names are
+  retained.
+
+## `TWN_TRADE::CalcShipWeight` effective match (2026-12-25)
+
+- Functional identity checked against REA IDA disassembly `0x1000c270`
+  (220 bytes): compute `total` as the signed cargo weight in `m_goodsCount2`
+  rows (type `1` goods use `weight * cargo * 0.05` and truncate after adding
+  `total`), then add the selected row's `m_quantity * weight * sign` (same
+  `0.05` float path for type `1`) with `sign = -1` when `m_tradeMode == 1`.
+- Source-shape fixes that closed the row: removed the `ship` and `good`
+  temporaries and used `TradeSelectedShip()->cargo[i]` inside the loop plus
+  direct `m_goods[m_selectedRow]` indexing in the tail; assigned the final
+  row cost back into `total` and returned `total`, which pins `total` in
+  `eax`, the constant `1` in `edx`, and restores the reference register roles,
+  `push`/`pop` order, x87 operand order and selected-row address folding.
+- `TWN_TRADE::CalcShipWeight` is now **100.00% effective** (`matching`
+  93.85%, remaining difference only the two commuted `weight`/`cargo`
+  operand pairs in the loop's integer and x87 multiply expressions) and drops
+  out of the method queue; re-measured TOWN Accuracy/Progress **98.22% /
+  98.22%**, Implemented **210 / 210**.
+- Naming recheck: decorated symbol `?CalcShipWeight@TWN_TRADE@@QAEHXZ`
+  confirms `int __thiscall TWN_TRADE::CalcShipWeight()`; no reference TOWN
+  DLL string mentions the method or its locals, so the semantic names are
   retained.
