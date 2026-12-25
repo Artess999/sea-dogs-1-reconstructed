@@ -5,21 +5,21 @@ implemented and matched (`Implemented == function_count`, **241/241**),
 module data is annotated (`datacmp`: **819 variables, 0 issues**),
 `verexp` is empty, all **14/14 vtables are 100%**, and the missed-method
 audit has blind 0 / gap-unexplained 0 / 0 strong structure-only starts.
-`reccmp --nolib` reports Accuracy **97.11%**, Progress **97.11%**:
-**221 of 241** function rows are exact (100.00%); the remaining 20 rows
-are open codegen/source-form residues (10 rows below 70%), listed below.
+`reccmp --nolib` reports Accuracy **97.35%**, Progress **97.35%**:
+**222 of 241** function rows are exact (100.00%); the remaining 19 rows
+are open codegen/source-form residues (9 rows below 70%), listed below.
 
 ## Numbers (final analysis build)
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.11%**, Progress **97.11%**, Implemented **100.00% (241 / 241)**; function_count 241 |
+| `reccmp --nolib` | Accuracy **97.35%**, Progress **97.35%**, Implemented **100.00% (241 / 241)**; function_count 241 |
 | exact function rows | **221 / 241** at 100.00%; 14 / 14 vtables at 100.00% |
 | `reccmp-datacmp --all --verbose` | **819 variables, 0 issues**, all MATCH |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **14 tables, 100% match**: `CreditsWindow`, `MenuIdf`, `KeyControlsWindow`, `LoadGameWindow`, `MainMenuWindow`, `MenuEntity`, `Entity`, `MessageBoxWindow`, `OptionsWindow`, `SaveGameWindow`, `MenuControl`, `MenuButton`, `MenuTextPanel`, `MenuEditBox` |
-| `build_debug_vc6.py --target MENU` | `.text` **0x18f82** bytes on both sides (accepted == analysis); ref `.text` virtual size 0x18eea / raw 0x19000 |
-| sections | ref `.text` 0x18eea/0x19000, `.rdata` 0xe2d/0x1000, `.data` 0x28518/0x3000, `.reloc` 0x1be8/0x2000; ours accepted `.text` 0x18f82/0x19000, `.rdata` 0xdcd/0x1000, `.data` 0x281d8/0x3000, `.reloc` 0x185c/0x2000 |
+| `build_debug_vc6.py --target MENU` | `.text` **0x18f72** bytes on both sides (accepted == analysis); ref `.text` virtual size 0x18eea / raw 0x19000 |
+| sections | ref `.text` 0x18eea/0x19000, `.rdata` 0xe2d/0x1000, `.data` 0x28518/0x3000, `.reloc` 0x1be8/0x2000; ours accepted `.text` 0x18f72/0x19000, `.rdata` 0xdcd/0x1000, `.data` 0x281d8/0x3000, `.reloc` 0x185c/0x2000 |
 | toolchain | VS6 **SP3** per fingerprint: ref module objects `0x0b/8447` x23 (C2 12.00.8447); RTM `VC98\LIB` CRT `0x0a/8168`; verdict **LIB-DIFF** (ref-only `0xc1c7b` product 12 build 7291 x3; count diffs `0x10000` 72/70, `0xa1fe8` 84/80, `0xb20ff` 23/31; our 29 TUs including data TUs) |
 | target row | `targets.json` MENU cflags `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Ow"]` with per-file `/Gy` on `path_2d.cpp`, `ui_controls.cpp` and `ui_manager.cpp` (folds the out-of-line empty stubs and `MenuUiManager::~MenuUiManager` into the reference `0x1000eef0` group), libs/ldflags empty. Global `/Gy` is wrong: it also folds inline COMDAT-ANY stubs and collapses unrelated virtuals. |
 | catalogue | **241 FUNCTION**, **178 LIBRARY**, **14 VTABLE**, **820 GLOBAL** + **2 STRING** markers; `annotations_lint.py --strict` exit 0; `ref_inventory.py --check-catalogue` exit 0 (see inventory quirk below) |
@@ -63,7 +63,9 @@ Other non-padding/module-range spans are `padding` (8 spans listed by JSON: 0x10
 
 ## Open residues / review notes
 
-All 241 module bodies are implemented from their pseudocode+asm, including every branch, string, call and field found in the reference; no body is a stub or placeholder. Accuracy is 97.11% because 20 open rows (10 below 70%) still differ in source form/codegen (local ordering, switch/loop shape, x87/float expression ordering, inline vs call, frame-pointer choice). These are open residues for review, not claimed irreducible.
+All 241 module bodies are implemented from their pseudocode+asm, including every branch, string, call and field found in the reference; no body is a stub or placeholder. Accuracy is 97.35% because 19 open rows (9 below 70%) still differ in source form/codegen (local ordering, switch/loop shape, x87/float expression ordering, inline vs call, frame-pointer choice). These are open residues for review, not claimed irreducible.
+
+`RequestScreenSwitch` 42.86 -> 100.00 (2026-12-25): functional identity checked against REA IDA/Ghidra disassembly `0x100060f0` (42 bytes: `screenIndex >= 0` guard, load `g_currentScreen`, set `g_screenSwitchPending = 1`, test current screen, set `g_pendingScreen = screenIndex`, then if current screen is non-negative load `g_screenWindows[currentScreen]` and tail-jump to virtual slot 2 via `jmp [eax+8]`). The reference has no explicit fallthrough return value and no stack frame: removing the `int result` local and the trailing `return result;` (leaving the reference's non-void fallthrough shape, C4715) lets VC6 hoist the `g_currentScreen` load before the two store statements, drop the prologue `push ecx`/epilogue reload, and emit the tail-call `jmp [eax+8]` instead of `call` + return. Re-measured Accuracy/Progress **97.35%**, 241/241 implemented, **222/241** exact function rows, 14/14 vtables 100%, `.text` parity `0x18f72`; `method_queue.py refresh` drops the row from the queue. Naming recheck: `ref/MODULES/MENU.dll` contains no `RequestScreenSwitch`, `screenSwitch`, or `currentScreen` string; the decorated symbol `?RequestScreenSwitch@@YIHH@Z` and semantic parameter `screenIndex` are retained.
 
 `SaveSurfaceAsTga` 46.33 -> 100.00 (2026-12-25): functional identity checked against REA IDA disassembly `0x10012320` (366 bytes: surface guard, `GetSpriteRect` header width/height, `fopen`/`fwrite` 18-byte header, `UnlockSprite`/`LockSprite`, pitch query, row-indexed loop with `QueryDisplayMode == 0` `memcpy` branch and flipped-screen 565->555 conversion branch, `fwrite` row, final `UnlockSprite`/`fclose`). The reference conversion loop is inline x86 assembly (`movzx eax, word ptr [esi]`; `mov ebx, eax`; `and eax, 1Fh`; `shr ebx, 1`; `and ebx, 7FE0h`; `or eax, ebx`; `mov [edi], ax`; `add esi, 2`; `add edi, 2`; `dec ecx`; `jnz`) and the `__asm` block is required to reproduce the reference EBP frame, local stack-slot ordering, register allocation and spills; VC6 SP3 C++ cannot emit the reference `movzx` form from clean C here (probes `p1..p10` all give `xor eax,eax; mov ax` or `mov ax`). This is a reference-matching inline-assembly exception: the source uses the same `__asm` conversion loop as the reference (like `MenuFont::BlendSurfaces` / `CORE_ACTION::LoadAction`) and all surrounding C statements are unchanged; no pragma optimize is needed because inline asm itself disables frame-pointer omission. Re-measured Accuracy/Progress **96.88%**, 241/241 implemented, **220/241** exact function rows, 14/14 vtables 100%, datacmp 819 variables / 0 issues, `verexp` empty, `.text` parity `0x18f82`; `method_queue.py refresh` drops the row from the queue. Naming recheck: `ref/MODULES/MENU.dll` contains no `SaveSurfaceAsTga` string; the decorated symbol `?SaveSurfaceAsTga@@YIXHPBD@Z` and semantic parameter names `(surface, filename)` are retained.
 

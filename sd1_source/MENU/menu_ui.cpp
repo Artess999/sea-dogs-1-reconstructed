@@ -51,17 +51,13 @@ void __fastcall LoadLayoutRect(const char *lpAppName, const char *lpKeyName, int
 // 0x100060F0: request a screen switch.
 int __fastcall RequestScreenSwitch(int screenIndex)
 {
-    int result;
-
     if (screenIndex >= 0)
     {
-        result = (int)g_currentScreen;
         g_screenSwitchPending = 1;
         g_pendingScreen = screenIndex;
         if ((int)g_currentScreen >= 0)
             return g_screenWindows[g_currentScreen]->Activate();
     }
-    return result;
 }
 
 // 0x10006400: parse xo/yo/xl/yl/xr/yr layout offsets.
