@@ -6,6 +6,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
+/* VC6 lays the CVECTOR(float) temporary fields out in reverse slot order here. */
+#define CVECTOR_FLOAT_REVERSE
 #include "SHIP.h"
 #include "game_views.h"
 
@@ -16,17 +18,6 @@ struct SHIP_VECTOR_FROM_FLOATS : CVECTOR
         x = xValue;
         y = yValue;
         z = zValue;
-    }
-};
-
-/* VC6 lays the CVECTOR(float) temporary fields out in reverse slot order here. */
-struct SHIP_VECTOR_FROM_FLOAT_REVERSED : CVECTOR
-{
-    SHIP_VECTOR_FROM_FLOAT_REVERSED(float value)
-    {
-        z = value;
-        y = value;
-        x = value;
     }
 };
 
@@ -781,7 +772,7 @@ bool SHIP::CriticalHit(PLAYER *iam, PLAYER *enemy, CVECTOR pnt)
                         src->m_flags = 0x812;
                         memset(&src->m_destX, 0, 0x18);
 
-                        tgt->m_min = SHIP_VECTOR_FROM_FLOAT_REVERSED(0.0f);
+                        tgt->m_min = CVECTOR(0.0f);
                         tgt->m_max = src->m_max;
 
                         m_entries[entrySlot].m_entityId = -1;
