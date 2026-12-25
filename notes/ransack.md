@@ -2416,3 +2416,51 @@ on both sides`; reccmp reports `RansackTransfer::RenderList (0x100097d0) is
 Implemented **196 / 196**, perfect function rows **173 / 196**, datacmp 711
 variables / 0 issues, vtables 10/10 100%, `verexp` empty, annotation lint
 clean; `method_queue.py refresh` drops the row from the queue.
+
+## RansackShipExchangeButtonNotify functional identity and matching closure (2026-12-25)
+
+REA IDA at `0x10007BC0` (883 bytes) and the reconstructed source are now
+instruction-for-instruction identical: save `clicked = (m_result == 1)` and
+`dragStep = m_dragStep`, clear both fields, blit
+`m_buttonSlots[id].m_surfaces[state]` at the button rect, then if
+`clicked || dragStep` switch on the button id: cases 7/8 scroll the description
+panel top line and `Update()`, 4/5 call `UpdateShipDisplay` for own/target,
+3 computes the rank-based limit and opens the swap confirmation or calls
+`SwapShips()`, 0 sets edit-help text or switches to screen 15, 2 switches to
+screen 0, and 6 handles the take-prize confirmation or host chain: `BuildChainList`
++ `GetEntity` owner fixup, prize state/ship/rig/extras copy, disable button 6,
+`g_targetShip` reassignment, `RemoveSlot`/`AddShip`, crew rebalance across
+the two ships, nation copy, and the `0x669`/`0x0E` messages; then
+`m_redraw = 1`. The row is now **100.00%** (was 51.23%).
+
+Source-shape details required for the reference codegen:
+
+- Keep `clicked` before `dragStep` and `if (clicked || dragStep)` so the
+  reference allocates `self` to EBX, `dragStep` to EBP, `clicked` to EDI and
+  reserves a 4-byte `push ecx` frame for `count`.
+- Leave `count` uninitialized before `BuildChainList` (the reference passes
+  `&count` with no zero store) and guard the loop with `if (ids)`; the `for`
+  loop supplies the count test.
+- After `SetEnabledState(0)` assign `g_targetShip` from
+  `static_cast<PLAYER *>(g_ownShip)->m_prizeShip` and use the global for the
+  post-call pointer so VC6 reloads it after `RemoveSlot`/`AddShip`; use direct
+  `reinterpret_cast<RANSACK_FLEET_OVERLAY *>(g_ownShip)` calls instead of a
+  local `fleet` that stayed live across both calls.
+- After `AddShip`, bind the short-lived `prizeShip`/`ownShip` locals and write
+  the crew rebalance as `ownShip->m_ship.m_crewCur += prizeShip->m_ship.m_crewCur - prizeShip->m_ship.m_minCrew;`
+  before `prizeShip->m_ship.m_crewCur = prizeShip->m_ship.m_minCrew;`,
+  reproducing the reference `sub ecx, edx; add edi, ecx` and store order.
+
+Naming recheck: the canonical decorated symbol
+`?RansackShipExchangeButtonNotify@@YIXPAVRansackButton@@PAVRansackShipExchange@@@Z`
+confirms `void __fastcall (RansackButton *, RansackShipExchange *)`. No
+reference RANSACK DLL ASCII or UTF-16 string contains the function name,
+parameter names or descriptive local names; semantic names are retained.
+
+Measured with `SD1_TC=rtm`: `build.ps1 -Target RANSACK` and
+`build_debug_vc6.py --target RANSACK --skip-build` report `.text 0x1562a bytes
+on both sides`; reccmp reports `RansackShipExchangeButtonNotify (0x10007bc0) is
+100.00% similar to the original`, Accuracy **96.69%**, Progress **96.69%**,
+Implemented **196 / 196**, perfect function rows **174 / 196**, datacmp 711
+variables / 0 issues, vtables 10/10 100%, `verexp` empty, annotation lint
+clean; `method_queue.py refresh` drops the row from the queue.

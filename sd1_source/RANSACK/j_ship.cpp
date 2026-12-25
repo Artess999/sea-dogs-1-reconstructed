@@ -606,8 +606,8 @@ int __fastcall RansackShipExchangeEditNotify(RansackTextPanel *edit, RansackShip
 // ---------------------------------------------------------------------------
 void __fastcall RansackShipExchangeButtonNotify(RansackButton *button, RansackShipExchange *self)
 {
-    int dragStep = button->m_dragStep;
     BOOL clicked = (button->m_result == 1);
+    int dragStep = button->m_dragStep;
     button->m_dragStep = 0;
     button->m_result = 0;
 
@@ -696,9 +696,9 @@ void __fastcall RansackShipExchangeButtonNotify(RansackButton *button, RansackSh
                 if (self->m_host)
                 {
                     int targetId = static_cast<PLAYER *>(g_targetShip)->m_profile.m_nodeHandle;
-                    int count = 0;
+                    int count;
                     int *ids = reinterpret_cast<int *>(self->m_host->BuildChainList(targetId, &count));
-                    if (ids && count > 0)
+                    if (ids)
                     {
                         for (int i = 0; i < count; ++i)
                         {
@@ -718,23 +718,23 @@ void __fastcall RansackShipExchangeButtonNotify(RansackButton *button, RansackSh
 
                     self->m_buttonSlots[6].m_widget->SetEnabledState(0);
 
-                    g_targetShip = prize;
-                    prize->m_profile.m_nodeHandle = targetId;
-                    prize->m_slot = 0;
-                    RANSACK_FLEET_OVERLAY *fleet = reinterpret_cast<RANSACK_FLEET_OVERLAY *>(g_ownShip);
-                    fleet->RemoveSlot(prize);
-                    fleet->AddShip(g_targetShip);
+                    g_targetShip = static_cast<PLAYER *>(g_ownShip)->m_prizeShip;
+                    static_cast<PLAYER *>(g_targetShip)->m_profile.m_nodeHandle = targetId;
+                    static_cast<PLAYER *>(g_targetShip)->m_slot = 0;
+                    reinterpret_cast<RANSACK_FLEET_OVERLAY *>(g_ownShip)->RemoveSlot(
+                        static_cast<PLAYER *>(g_targetShip));
+                    reinterpret_cast<RANSACK_FLEET_OVERLAY *>(g_ownShip)->AddShip(g_targetShip);
 
-                    if (prize->m_ship.m_crewCur < prize->m_ship.m_minCrew)
+                    PLAYER *prizeShip = static_cast<PLAYER *>(g_targetShip);
+                    PLAYER *ownShip = static_cast<PLAYER *>(g_ownShip);
+                    if (prizeShip->m_ship.m_crewCur < prizeShip->m_ship.m_minCrew)
                     {
-                        int adjusted = prize->m_ship.m_crewCur - prize->m_ship.m_minCrew
-                                       + static_cast<PLAYER *>(g_ownShip)->m_ship.m_crewCur;
-                        prize->m_ship.m_crewCur = prize->m_ship.m_minCrew;
-                        static_cast<PLAYER *>(g_ownShip)->m_ship.m_crewCur = adjusted;
+                        ownShip->m_ship.m_crewCur += prizeShip->m_ship.m_crewCur - prizeShip->m_ship.m_minCrew;
+                        prizeShip->m_ship.m_crewCur = prizeShip->m_ship.m_minCrew;
                     }
 
-                    prize->m_profile.m_nation = static_cast<PLAYER *>(g_ownShip)->m_profile.m_nation;
-                    self->m_host->Send_Message(0x669, prize->m_profile.m_nodeHandle, 0, 0);
+                    prizeShip->m_profile.m_nation = ownShip->m_profile.m_nation;
+                    self->m_host->Send_Message(0x669, prizeShip->m_profile.m_nodeHandle, 0, 0);
                     self->m_host->Send_Message(0x0E, self->m_host->FindEntityByName(g_strSquadControl_2, 0), 0, 0);
                 }
                 self->m_redraw = 1;
