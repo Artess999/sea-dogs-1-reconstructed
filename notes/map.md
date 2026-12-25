@@ -2493,3 +2493,39 @@ semantic names are kept. Measured after a full rebuild:
 - Naming recheck: decorated symbol `?BlendSurfaces@MAP_FONT@@QAEXHH@Z`
   confirms the two `int` surface parameters; no reference MAP DLL string
   mentions the method or its local names, so the semantic names are retained.
+
+## CMainMap::ShowCell functional identity and exact match (2026-12-25)
+
+REA IDA disassembly `0x10003BF0` (`0x10003BF0..0x10003DEC`, 588 bytes incl.
+SEH prologue and both catch funclets) confirms the complete body: `GetSpriteRect`,
+early `return 0` when `flag == 0 && m_cells[x][y] != 0`, mark the cell, compute
+the destination sprite start from `g_mapCellWidth`/`g_mapCellHeight`, lock the
+sprite and `m_mapOpenImage`, show the two `MessageBoxA` lock-failure errors,
+then compose the sprite over the map surface: `(*dst & 0xFFFFFF) |
+(min((src >> 24) + (*dst >> 24), 0xFF) << 24)`. Both catch handlers log through
+`g_log` unconditionally (`int` also logs the exception value) and rethrow.
+
+The previous source had no `try`/`catch`, so the SEH prologue, catch funclets
+and string references were missing, and it used untransposed loop bounds.
+The reference loop actually iterates `scanLine < rc.right` and
+`srcColumn < rc.bottom` while indexing the source with `rc.right` as its row
+stride; this original defect is preserved verbatim (see
+`docs/original-engine-bugs.md` entry 21). Moving all try-scope declarations to
+the top of the `try` block, naming them with semantic `/Od` name-hash bucket
+order (`readPos`, `lineOffset`, `topY`, `dstPixels`, `imagePixels`, `destWidth`,
+`inputWidth`, `scanLine`, `mapX`, `srcColumn`, `destXPos`, `colorPtr` before
+`resultAlpha`, `dy`), and using the reference expression shapes
+(`srcColumn + mapX`, `scanLine + topY`, `srcColumn + lineOffset + mapX`, and
+the ternary alpha clamp) reproduces every instruction and stack slot with an
+empty diff. The row is now **100.00%** and
+left the queue.
+
+Naming recheck: the canonical symbol `?ShowCell@CMainMap@@QAEHJJJJ@Z` and the
+reference trace string `"BOOL CMainMap::ShowCell(long x, long y, long flag,
+long sprite)"` confirm the four parameters `x`, `y`, `flag`, `sprite`; no
+reference MAP DLL string names the locals, so their semantic names are kept.
+
+Measured after a full MAP rebuild: `.text 0x1925a bytes on both sides`; reccmp
+`--nolib` row **100.00%**; Accuracy **95.92%**, Progress **94.96%**, Implemented
+**98.99% (197 / 199)**; `datacmp` 749 variables / 0 issues; analysis parity
+clean; annotations lint clean.

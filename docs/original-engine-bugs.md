@@ -358,3 +358,26 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
   initialization in `sd1_source/MAP/0_globals.cpp`; `notes/map.md`.
 - Reconstruction status: preserved verbatim to match `ref/` (the previous
   `if (missing != 0)` guard was removed); the row now matches at 100%.
+
+### 21. Transposed loop bounds and source stride in `CMainMap::ShowCell` / `ShowIslandCell` (`MAP`, `0x10003bf0` / `0x100039b0`)
+
+- Source: `sd1_source/MAP/10_cmainmap3.cpp`, `CMainMap::ShowCell`.
+- The reference loops use the sprite rectangle width (`rc.right`, `mapWidth
+  offset +0x18`/`[ebp-0x18]`) as the outer row count and the height (`rc.bottom`,
+  `[ebp-0x14]`) as the inner column count, while the destination strides by
+  `m_mapCloseRect.right` and the source offset advances by `rc.right`
+  (`srcWidth`). A correctly written rectangle copy would loop
+  `row < rc.bottom` and `col < rc.right`; for any non-square sprite the
+  reference therefore processes the wrong number of rows/columns and can read
+  beyond the source pixel row (and leaves part of the destination unrealized).
+- Evidence: REA IDA ASM `ref/rea/ida/MAP/asm/10003BF0.asm`:
+  `0x10003d3a cmp ecx, [ebp-0x18]` (outer count = `rc.right`),
+  `0x10003d48 cmp esi, [ebp-0x14]` (inner count = `rc.bottom`),
+  `0x10003d56` uses outer `ecx` for `dy`, `0x10003d76..0x10003d7e` uses inner
+  `esi` for the source/destination column, and `0x10003dce` advances the
+  source index by `rc.right`. `ShowIslandCell` at `0x100039b0` has the same
+  pattern (`0x10003ae1`/`0x10003aef`/`0x10003af4`/`0x10003afd`/`0x10003b78`).
+- Reconstruction status: preserved verbatim in `ShowCell` to match `ref/`
+  (the row matches at 100%); `ShowIslandCell` is still below closure and its
+  source currently keeps the untransposed bounds, so matching it will need the
+  same preservation.
