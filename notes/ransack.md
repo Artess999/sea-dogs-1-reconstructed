@@ -2710,3 +2710,42 @@ reports `.text 0x155aa bytes on both sides`; reccmp reports
 Accuracy **98.21%**, Progress **98.21%**, Implemented **100.00% (196 / 196)**,
 perfect rows **178 / 196**; datacmp **711 variables / 0 issues**; vtables
 **10/10 100%**; `verexp` empty; annotation lint `--strict` clean.
+
+## RansackClipRects exact match and naming recheck (2026-12-26)
+
+REA IDA at `0x1000E780` (382 bytes), with the Ghidra pseudocode cross-check,
+and the reconstructed source are functionally identical: snapshot the
+`bounds`, `dst` and `src` rectangle edges, compute float inverse X/Y scales
+with the nonzero reciprocal guards, and clip the left, top, right and bottom
+edges updating both `dst` and `src` coordinates through `__ftol`. The row
+closed from **49.62% to 100.00%**.
+
+The remaining differences were source-shape details:
+
+- `sourceScaleX` and `sourceScaleY` are both `float` locals (not double), with
+  the reciprocal written as `1.0f / sourceScaleX` and `1.0f / sourceScaleY`;
+  the reference keeps `sourceScaleY` on the x87 stack and compares against
+  float zero, matching the `fld dword [1.0]` / `fdiv` / `fdivr` sequence.
+- The clip formulas use plain int/float arithmetic without `(double)` casts,
+  so branches 2 and 4 emit the reference `fmul st(2)` against the live
+  `sourceScaleY` register instead of a copied extended multiply.
+- Declaration order `boundsRight`, `boundsBottom`, `boundsLeft`, `boundsTop`,
+  `dstLeft`, `dstTop`, `dstWidth`, `dstHeight`, `srcRight`, `srcLeft` before
+  `sourceScaleX`, then `srcBottom`, `srcTop` before `sourceScaleY`, reproduces
+  the reference stack-slot assignment and prologue load/subtract order
+  (`0x1000e787..0x1000e7db`). The redundant `originalDstLeft` local and
+  branch-local `dstLeft = originalDstLeft` reassignments were removed; the
+  post-call `dstLeft` reload comes from the compiler spill slot.
+
+Naming recheck: the canonical decorated symbol
+`?RansackClipRects@@YIXPAUtagRECT@@00@Z` confirms
+`void __fastcall (RECT *, RECT *, RECT *)`. No reference RANSACK DLL string
+contains `RansackClipRects` or its local names, so the semantic `src`, `dst`
+and `bounds` parameter names are retained.
+
+Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK --skip-build`
+reports `.text 0x1558a bytes on both sides`; reccmp reports
+`RansackClipRects (0x1000e780) is 100.00% similar to the original`,
+Accuracy **98.47%**, Progress **98.47%**, Implemented **100.00% (196 / 196)**,
+perfect rows **179 / 196**; datacmp **711 variables / 0 issues**; vtables
+**10/10 100%**; `verexp` empty; annotation lint `--strict` clean.
