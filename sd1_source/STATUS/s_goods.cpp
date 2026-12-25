@@ -767,15 +767,15 @@ void CSGoods::isDrawTovars()
     {
         if (m_goodVisibleCount > 0)
         {
-            int idx = m_goodIndexList[m_selectedIndex];
+            STATUS_GOODS_ENTRY *good = &m_goods[m_goodIndexList[m_selectedIndex]];
             if (m_redrawGoods)
             {
                 DrawTovars();
                 char Buffer[4096];
-                sprintf(Buffer, m_templates[m_goods[idx].m_type], m_goods[idx].m_params[0], m_goods[idx].m_params[1],
-                        m_goods[idx].m_params[2], m_goods[idx].m_params[3], m_goods[idx].m_params[4]);
+                sprintf(Buffer, m_templates[good->m_type], good->m_params[0], good->m_params[1], good->m_params[2],
+                        good->m_params[3], good->m_params[4]);
                 m_editInvChars->SetText(Buffer);
-                m_editInvText->SetText(m_goods[idx].m_text);
+                m_editInvText->SetText(m_goods[m_goodIndexList[m_selectedIndex]].m_text);
                 m_redrawGoods = 0;
             }
         }

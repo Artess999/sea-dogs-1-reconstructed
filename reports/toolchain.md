@@ -29,7 +29,7 @@ exist yet, so only the reference side is measured.
 | `cam_twn` | COUNT-DIFF | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | 0x10000 50/48, 0xa1fe8 66/53 |
 | `CAMERA_FOLLOW` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 52/49, 0xa1fe8 71/58, 0xc1c7b 1/0 |
 | `CANCLOUDS` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
-| `CANNON` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 53/51, 0xa1fe8 74/72, 0xb20ff 7/6, 0xc1c7b 2/0, 0xe1c83 18/19, 0x131f62 5/3 |
+| `CANNON` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 53/51, 0xa1fe8 74/72, 0xb20ff 7/6, 0xc1c7b 2/0, 0x131f62 5/3 |
 | `CHARACTER_EDITOR` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 49/48, 0xa1fe8 51/43, 0xc1c7b 1/0 |
 | `Cinema` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `CinemaSun` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 8 | 8 | - | - | - |
@@ -121,4 +121,4 @@ exist yet, so only the reference side is measured.
 | `WSPOPUP` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 61/51, 0xa1fe8 85/70, 0xc1c7b 2/0 |
 | `XWINDOWS` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `zombi` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 49/48, 0xa1fe8 77/74, 0xc1c7b 1/0 |
-| `ENGINE` | LIB-DIFF | 0x0a/8168, 0x0b/8168 | 10 | 7 | 0x0, 0x606b8, 0xc1c7b, 0x1d227e, 0x252233 | 0x606c7, 0x1923fa | 0x00000 5/0, 0x10000 119/116, 0x606b8 1/0, 0x606c7 0/1, 0xa1fe8 96/94, 0xb1fe8 44/52, 0xc1c7b 6/0, 0x1923fa 0/4, 0x1d227e 1/0, 0x252233 5/0 |
+| `ENGINE` | LIB-DIFF | 0x0a/8168, 0x0b/8168 | 10 | 8 | 0x0, 0x606b8, 0xc1c7b, 0x1d227e, 0x252233 | 0x606c7, 0xb20ff, 0x1923fa | 0x00000 5/0, 0x10000 119/116, 0x606b8 1/0, 0x606c7 0/1, 0xa1fe8 96/94, 0xb1fe8 44/10, 0xb20ff 0/42, 0xc1c7b 6/0, 0x1923fa 0/4, 0x1d227e 1/0, 0x252233 5/0 |
