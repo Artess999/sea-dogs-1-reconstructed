@@ -254,8 +254,9 @@ slots. Largest remaining causes:
 - `RansackFindToken` 50.00%: goto-free structured rewrite; reference uses
   stored loop counters/`tokenBase` on a 12-byte frame while our version keeps
   extra state on a 16-byte frame.
-- `RansackEntity::Execute` 50.30%: large body with many locals; all paths and
-  calls present, remaining diff is stack-frame/local layout and register order.
+- `RansackEntity::Execute` 91.88%: pointer setup, timing block and
+  screen-switch path match; remaining diff is own-scan cold-block layout and
+  target-scan register roles (see the Execute section at the end).
 - `RansackLoadImageVariant` 50.47%: reference emits redundant non-null checks
   around the stack buffer/delimiter and a pointer-difference copy loop; kept
   the clean null-safe source shape.
@@ -2529,3 +2530,65 @@ on both sides`; reccmp reports `RansackTransferButtonNotify (0x1000a170) is
 Implemented **196 / 196**, perfect function rows **175 / 196**, datacmp 711
 variables / 0 issues, vtables 10/10 100%, `verexp` empty, annotation lint
 clean; `method_queue.py refresh` drops the row from the queue.
+
+## RansackEntity::Execute functional identity and residue (2026-12-25)
+
+REA IDA at `0x10002BA0` (555 bytes) and the reconstructed source are
+functionally identical: reject a missing `g_targetShip`; lazily bind
+`g_ownShip` from `m_ship` (offset `0x50`) and reject null; cache
+`g_goldPtr` to `player->m_profile.m_items[0]` (`0x1D4`), copy the profile
+title (`0x178`) with `strcpy` to `g_strJonhGorynuch`, store `g_playerRankNum`
+from `m_profile.m_rankNum` (`0x1CC`) and `g_crewCurPtr` from
+`m_ship.m_crewCur` (`0x52C`); scan `g_worldData->m_ships[i].filename` against
+the own-ship model (`0x4F8`) and target-ship model, recording `-1` for an
+empty list or a missing ship; when `g_requestedScreen == 15`, clear the target
+hull (`0x51C`) if `g_clearTargetHullOnExit` is set, send dispatch message
+`3002/5/0/0` and return `1`; when a screen switch is pending, remove the
+active window if one is active, add the requested window, clear the pending
+flag and store the requested screen index; then read the cursor, blit the
+background, forward `delta` to `UiMouseMove`, update
+`g_lastFrameDelta`/`g_secondAccumulator`/`g_frameCounter`, and when the
+accumulator reaches 1000 store the frame count to `g_framesPerSecond` and
+clear the accumulator and frame counter; finally return `1`.
+
+The row improved from **50.30% to 91.88%** with these source-shape fixes:
+
+- Store `g_playerRankNum` before `g_crewCurPtr`, matching the reference
+  `lea [edx+0x52C]` before the inline `strcpy` tail and the rank load/store
+  after it.
+- Rewrite both ship searches with a separate `if (g_worldData->m_shipCount >
+  0)` guard and an explicit `while (1)` where a match breaks and an
+  incremented index reaching the count assigns `-1` and breaks. This removes
+  the duplicated condition call and gives the reference single-call loop,
+  `-1` failure assignment, and own-scan register roles.
+- Merge the screen-switch test into the reference
+  `if ((int)g_activeScreen < 0 || active window is active)` form with a
+  guarded `UiRemove` before the shared `UiAdd` tail.
+- Replace the temporary `frames`/`underLimit` locals with direct
+  `g_lastFrameDelta`, `g_secondAccumulator += delta`,
+  `g_frameCounter++` and `if ((int)g_secondAccumulator >= 1000)` statements,
+  and keep the `g_requestedScreen == 15` test as a plain comparison (the
+  reference compares the global in memory, and the same register allocation
+  reproduces the screen-switch tail).
+
+Remaining residue (no missing call, branch or body): the own-scan cold blocks
+are laid out after the loop in our build (`je` to the null path, failure `or
+esi,-1; jmp`), whereas the reference puts the shared success block before the
+loop (`jne` to the nonnull loop, failure falls through to the target block);
+and the target scan uses `esi` for `targetShipIndex`/`edi` for the byte
+offset in our build, swapped relative to the reference (`edi` index, `esi`
+offset), which also places the `g_targetShipIndex` store after `pop edi`.
+Every instruction is present and the control flow, calls, stack frame (`8`
+bytes), data flow and side effects are identical.
+
+Naming recheck: the canonical decorated symbol
+`?Execute@RansackEntity@@UAEKK@Z` confirms `dword __thiscall (dword)`. No
+reference RANSACK DLL ASCII or UTF-16 string contains `RansackEntity`,
+`Execute` or `delta`, so the semantic method/parameter names are retained.
+
+Measured with `SD1_TC=rtm`: `build.ps1 -Target RANSACK` and
+`build_debug_vc6.py --target RANSACK --skip-build` report `.text 0x155fa bytes
+on both sides`; reccmp reports `RansackEntity::Execute (0x10002ba0) is 91.88%
+similar to the original`, Accuracy **97.41%**, Progress **97.41%**,
+Implemented **100.00% (196 / 196)**, perfect function rows 176 / 196, datacmp
+711 variables / 0 issues.

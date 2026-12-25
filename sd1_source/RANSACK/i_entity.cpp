@@ -201,21 +201,20 @@ dword RansackEntity::Execute(dword delta)
         PLAYER *player = reinterpret_cast<PLAYER *>(g_ownShip);
         g_goldPtr = (dword)&player->m_profile.m_items[0];
         strcpy(g_strJonhGorynuch, player->m_profile.m_title);
-        g_crewCurPtr = (dword)&player->m_ship.m_crewCur;
         g_playerRankNum = (dword)player->m_profile.m_rankNum;
+        g_crewCurPtr = (dword)&player->m_ship.m_crewCur;
 
-        int shipIndex = -1;
+        int shipIndex;
+        int targetShipIndex;
         if (player)
         {
             shipIndex = 0;
-            if (g_worldData->m_shipCount <= 0)
+            if (g_worldData->m_shipCount > 0)
             {
-                shipIndex = -1;
-            }
-            else
-            {
-                while (_strcmpi(g_worldData->m_ships[shipIndex].filename, player->m_ship.m_model))
+                while (1)
                 {
+                    if (!_strcmpi(g_worldData->m_ships[shipIndex].filename, player->m_ship.m_model))
+                        break;
                     ++shipIndex;
                     if (shipIndex >= g_worldData->m_shipCount)
                     {
@@ -224,23 +223,43 @@ dword RansackEntity::Execute(dword delta)
                     }
                 }
             }
+            else
+            {
+                shipIndex = -1;
+            }
+        }
+        else
+        {
+            shipIndex = -1;
         }
         g_ownShipIndex = (dword)shipIndex;
 
-        int targetShipIndex = -1;
-        if (g_targetShip && g_worldData->m_shipCount > 0)
+        if (g_targetShip)
         {
-            PLAYER *target = reinterpret_cast<PLAYER *>(g_targetShip);
             targetShipIndex = 0;
-            while (_strcmpi(g_worldData->m_ships[targetShipIndex].filename, target->m_ship.m_model))
+            if (g_worldData->m_shipCount > 0)
             {
-                ++targetShipIndex;
-                if (targetShipIndex >= g_worldData->m_shipCount)
+                PLAYER *target = reinterpret_cast<PLAYER *>(g_targetShip);
+                while (1)
                 {
-                    targetShipIndex = -1;
-                    break;
+                    if (!_strcmpi(g_worldData->m_ships[targetShipIndex].filename, target->m_ship.m_model))
+                        break;
+                    ++targetShipIndex;
+                    if (targetShipIndex >= g_worldData->m_shipCount)
+                    {
+                        targetShipIndex = -1;
+                        break;
+                    }
                 }
             }
+            else
+            {
+                targetShipIndex = -1;
+            }
+        }
+        else
+        {
+            targetShipIndex = -1;
         }
         g_targetShipIndex = (dword)targetShipIndex;
     }
@@ -255,22 +274,13 @@ dword RansackEntity::Execute(dword delta)
 
     if (g_screenSwitchPending)
     {
-        if ((int)g_activeScreen < 0)
+        if ((int)g_activeScreen < 0 || static_cast<RansackWindowBase *>(g_screenWindows[g_activeScreen])->m_active)
         {
+            if ((int)g_activeScreen >= 0)
+                g_uiManager.UiRemove(g_screenWindows[g_activeScreen]);
             g_uiManager.UiAdd(g_screenWindows[g_requestedScreen]);
             g_screenSwitchPending = 0;
             g_activeScreen = g_requestedScreen;
-        }
-        else
-        {
-            RansackWindowBase *oldWindow = static_cast<RansackWindowBase *>(g_screenWindows[g_activeScreen]);
-            if (oldWindow->m_active)
-            {
-                g_uiManager.UiRemove(g_screenWindows[g_activeScreen]);
-                g_uiManager.UiAdd(g_screenWindows[g_requestedScreen]);
-                g_screenSwitchPending = 0;
-                g_activeScreen = g_requestedScreen;
-            }
         }
     }
 
@@ -279,14 +289,12 @@ dword RansackEntity::Execute(dword delta)
     RansackBlitBackground();
     g_uiManager.UiMouseMove((int)delta);
 
-    dword frames = g_frameCounter + 1;
-    bool underLimit = (int)(delta + g_secondAccumulator) < 1000;
     g_lastFrameDelta = delta;
     g_secondAccumulator += delta;
-    g_frameCounter = frames;
-    if (!underLimit)
+    g_frameCounter++;
+    if ((int)g_secondAccumulator >= 1000)
     {
-        g_framesPerSecond = frames;
+        g_framesPerSecond = g_frameCounter;
         g_secondAccumulator = 0;
         g_frameCounter = 0;
     }
