@@ -60,6 +60,4 @@ extern const float g_f_neg255;           // 0x431B88
 extern float g_invZScale;                // 0x4373F8 (1.0f)
 extern float g_depthFogScale;            // 0x437404 (G04 owner)
 
-int __stdcall ClipPolygonVertices(ENGINE_G12_VERTEX *verts, const float *plane, float distance, int count);
-
 #endif

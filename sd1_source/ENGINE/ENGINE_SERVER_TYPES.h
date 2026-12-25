@@ -1184,6 +1184,7 @@ public:
     void DrawGridSprite(float x, float y, float z, float size, int layer, float alpha, int columns, int rows,
                         int frame);
     void DrawProjectedTriangles(const ENGINE_G12_VERTEX *verts, int textureId);
+    int ClipPolygonVertices(ENGINE_G12_VERTEX *verts, const float *plane, float distance, int count);
     void DrawMesh(ENGINE_G12_MESH *mesh);
     void ApplyTransform(const ENGINE_G12_MATRIX4 *matrix);
 

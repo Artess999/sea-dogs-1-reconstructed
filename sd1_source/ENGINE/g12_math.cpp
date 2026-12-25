@@ -419,7 +419,7 @@ static __inline dword LerpColor(dword prev, dword cur, double blend)
     return ((dword)alpha << 24) | ((dword)red & 0xFF0000) | ((dword)green & 0xFF00) | ((dword)blue & 0xFF);
 }
 
-int __stdcall ClipPolygonVertices(ENGINE_G12_VERTEX *verts, const float *plane, float distance, int count)
+int ENGINE_G12_RENDERER::ClipPolygonVertices(ENGINE_G12_VERTEX *verts, const float *plane, float distance, int count)
 {
     int negativeCount = 0;
     for (int i = 0; i < count; ++i)
@@ -808,38 +808,30 @@ void ENGINE_G12_RENDERER::DrawProjectedTriangles(const ENGINE_G12_VERTEX *verts,
     memcpy(&buf[1], &verts[1], sizeof(ENGINE_G12_VERTEX));
     memcpy(&buf[2], &verts[2], sizeof(ENGINE_G12_VERTEX));
 
-    float width = (float)m_screenWidth;
-    float height = (float)m_screenHeight;
-    if (buf[0].x < g_f_zero || buf[0].x > width || buf[1].x < g_f_zero || buf[1].x > width || buf[2].x < g_f_zero
-        || buf[2].x > width || buf[0].y < g_f_zero || buf[0].y > height || buf[1].y < g_f_zero || buf[1].y > height
-        || buf[2].y < g_f_zero || buf[2].y > height)
+    if (verts[0].x < g_f_zero || verts[0].x > (float)m_screenWidth || verts[1].x < g_f_zero
+        || verts[1].x > (float)m_screenWidth || verts[2].x < g_f_zero || verts[2].x > (float)m_screenWidth
+        || verts[0].y < g_f_zero || verts[0].y > (float)m_screenHeight || verts[1].y < g_f_zero
+        || verts[1].y > (float)m_screenHeight || verts[2].y < g_f_zero || verts[2].y > (float)m_screenHeight)
     {
+        float width = (float)m_screenWidth;
         ENGINE_G12_VERTEX clipped[3];
-        float plane[3];
-        plane[0] = 1.0f;
-        plane[1] = 0.0f;
-        plane[2] = 0.0f;
-        int count = ClipPolygonVertices(buf, plane, (float)m_screenWidth, 3);
+        CVECTOR plane = CVECTOR(1.0f, 0.0f, 0.0f);
+        int count = ClipPolygonVertices(buf, plane.v, width, 3);
         if (count)
         {
-            plane[0] = -1.0f;
-            plane[1] = 0.0f;
-            plane[2] = 0.0f;
-            count = ClipPolygonVertices(buf, plane, 0.0f, count);
+            plane = CVECTOR(-1.0f, 0.0f, 0.0f);
+            count = ClipPolygonVertices(buf, plane.v, 0.0f, count);
         }
         if (count)
         {
-            plane[0] = 0.0f;
-            plane[1] = 1.0f;
-            plane[2] = 0.0f;
-            count = ClipPolygonVertices(buf, plane, (float)m_screenHeight, count);
+            float height = (float)m_screenHeight;
+            plane = CVECTOR(0.0f, 1.0f, 0.0f);
+            count = ClipPolygonVertices(buf, plane.v, height, count);
         }
         if (count)
         {
-            plane[0] = 0.0f;
-            plane[1] = -1.0f;
-            plane[2] = 0.0f;
-            count = ClipPolygonVertices(buf, plane, 0.0f, count);
+            plane = CVECTOR(0.0f, -1.0f, 0.0f);
+            count = ClipPolygonVertices(buf, plane.v, 0.0f, count);
         }
 
         if (count)
@@ -847,20 +839,19 @@ void ENGINE_G12_RENDERER::DrawProjectedTriangles(const ENGINE_G12_VERTEX *verts,
             for (int k = 0; k < 3; ++k)
             {
                 clipped[k] = buf[k];
-                clipped[k].z = g_f_depthMask - clipped[k].z;
+                clipped[k].z = g_f_depthMask - buf[k].z;
             }
             ++m_statVertices;
             ViewAs<ENGINE>(this)->BindTexture(textureId, 0);
             m_device->DrawPrimitive(4, 452, clipped, 3, 28);
             if (count > 3)
             {
-                int extra = count - 3;
-                for (int k = 0; k < extra; ++k)
+                for (int k = 0; count > 3; ++k, --count)
                 {
                     clipped[1] = buf[k + 2];
-                    clipped[1].z = g_f_depthMask - clipped[1].z;
+                    clipped[1].z = g_f_depthMask - buf[k + 2].z;
                     clipped[2] = buf[k + 3];
-                    clipped[2].z = g_f_depthMask - clipped[2].z;
+                    clipped[2].z = g_f_depthMask - buf[k + 3].z;
                     ++m_statVertices;
                     ViewAs<ENGINE>(this)->BindTexture(textureId, 0);
                     m_device->DrawPrimitive(4, 452, clipped, 3, 28);
@@ -870,8 +861,9 @@ void ENGINE_G12_RENDERER::DrawProjectedTriangles(const ENGINE_G12_VERTEX *verts,
     }
     else
     {
-        for (int k = 0; k < 3; ++k)
-            buf[k].z = g_f_depthMask - buf[k].z;
+        buf[0].z = g_f_depthMask - buf[0].z;
+        buf[1].z = g_f_depthMask - buf[1].z;
+        buf[2].z = g_f_depthMask - buf[2].z;
         ++m_statVertices;
         ViewAs<ENGINE>(this)->BindTexture(textureId, 0);
         m_device->DrawPrimitive(4, 452, buf, 3, 28);
