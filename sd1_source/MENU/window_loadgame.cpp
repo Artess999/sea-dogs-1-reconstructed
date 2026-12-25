@@ -121,55 +121,48 @@ int LoadGameWindow::RefreshFiles()
     HANDLE hFind = FindFirstFileA(g_strResourceSavesSav, &findData);
     memset(m_saveFiles, 0, sizeof(m_saveFiles));
     m_count = 0;
-    if (hFind == (HANDLE)-1)
-        return 0;
-
-    do
+    if (hFind != (HANDLE)-1)
     {
-        MENU_SAVE_ENTRY *entry = &m_saveFiles[m_count];
-        entry->lastWrite.dwLowDateTime = findData.ftLastWriteTime.dwLowDateTime;
-        entry->lastWrite.dwHighDateTime = findData.ftLastWriteTime.dwHighDateTime;
-        strncpy(entry->name, findData.cFileName, strlen(findData.cFileName) - 4);
-
-        char Buffer[256];
-        sprintf(Buffer, g_strSavesSTga, entry->name);
-        entry->surface = (dword)LoadImageUncached(Buffer, g_loadPreviewPrefix);
-        sprintf(Buffer, g_strResourceSavesSTxt, entry->name);
-        FILE *file = fopen(Buffer, g_strRb);
-        if (file)
+        do
         {
-            fread(entry->description, 1, 0x100, file);
-            fclose(file);
-        }
-        ++m_count;
-    } while (FindNextFileA(hFind, &findData) && m_count < 256);
+            m_saveFiles[m_count].lastWrite = findData.ftLastWriteTime;
+            strncpy(m_saveFiles[m_count].name, findData.cFileName, strlen(findData.cFileName) - 4);
 
-    int count = m_count;
-    if (count > 0)
-    {
-        for (int i = 0; i < count - 1; ++i)
-        {
-            for (int j = i + 1; j < count; ++j)
+            char Buffer[256];
+            sprintf(Buffer, g_strSavesSTga, m_saveFiles[m_count].name);
+            m_saveFiles[m_count].surface = (dword)LoadImageUncached(Buffer, g_loadPreviewPrefix);
+            sprintf(Buffer, g_strResourceSavesSTxt, m_saveFiles[m_count].name);
+            FILE *file = fopen(Buffer, g_strRb);
+            if (file)
             {
-                if (CompareFileTime(&m_saveFiles[i].lastWrite, &m_saveFiles[j].lastWrite) > 0)
+                fread(m_saveFiles[m_count].description, 1, 0x100, file);
+                fclose(file);
+            }
+            ++m_count;
+        } while (FindNextFileA(hFind, &findData) && m_count < 256);
+
+        for (int entryIndex = 0; entryIndex < m_count; ++entryIndex)
+        {
+            for (int nextIndex = entryIndex + 1; nextIndex < m_count; ++nextIndex)
+            {
+                if (CompareFileTime(&m_saveFiles[entryIndex].lastWrite, &m_saveFiles[nextIndex].lastWrite) > 0)
                 {
-                    MENU_SAVE_ENTRY temporary = m_saveFiles[i];
-                    m_saveFiles[i] = m_saveFiles[j];
-                    m_saveFiles[j] = temporary;
+                    MENU_SAVE_ENTRY temporary = m_saveFiles[entryIndex];
+                    m_saveFiles[entryIndex] = m_saveFiles[nextIndex];
+                    m_saveFiles[nextIndex] = temporary;
                 }
             }
         }
-    }
 
-    count = m_count;
-    m_selected = count - 1;
-    int pageCount = (m_columns + count - 1) / m_columns;
-    int scroll = 0;
-    if (pageCount > m_scrollBox->m_pageSize)
-        scroll = pageCount - 1;
-    m_scrollBox->SetScrollRange(scroll, 0, pageCount);
-    m_scrollBox->SetScrollPos(scroll);
-    return (int)FindClose(hFind);
+        m_selected = m_count - 1;
+        int pageCount = (m_columns + m_count - 1) / m_columns;
+        int scroll = 0;
+        if (pageCount > m_scrollBox->m_pageSize)
+            scroll = pageCount - 1;
+        m_scrollBox->SetScrollRange(scroll, 0, pageCount);
+        m_scrollBox->SetScrollPos(scroll);
+        return (int)FindClose(hFind);
+    }
 }
 
 // ref 0x10003E00
