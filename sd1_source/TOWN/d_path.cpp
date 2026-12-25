@@ -360,14 +360,15 @@ void TWN_PATH::GetRectKey(const char *app, const char *key, int *out, float scal
     ResolveApp(app, m_value);
     unsigned int outCount = 0;
     expanded[0] = 0;
-    if (m_value)
+    char *value = m_value;
+    if (value)
     {
         unsigned int in = 0;
-        if (strlen(m_value) + 1 != 0)
+        if (strlen(value) + 1 != 0)
         {
             do
             {
-                char c = m_value[in];
+                char c = value[in];
                 if (c == '$')
                 {
                     strcat(expanded, m_language);

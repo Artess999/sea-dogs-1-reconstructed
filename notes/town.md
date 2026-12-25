@@ -949,11 +949,13 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   dropping the `= 0` initializers from `left`/`top`/`width`/`height` removes
   the four extra zero stores and restores the reference stack slots and
   x87 conversion schedule.
-- `TWN_PATH::GetRectKey` is now **100% effective** (99.27% raw; the single
-  diff is the commutative operand order `[edx+ebx]` vs `[ebx+edx]` on
-  `m_value[in]`) and drops out of the method queue; re-measured TOWN
-  Accuracy/Progress **89.29% / 89.29%**, Implemented 210/210, 161/210 perfect
-  rows.
+- Reading the member string through a local `char *value = m_value` alias
+  restores the reference `[edx+ebx]` SIB operand order for `value[in]` (the
+  member-array form emitted `[ebx+edx]`), as in `TWN_PATH::GetIntList`.
+- `TWN_PATH::GetRectKey` is now **100.00%** raw and drops out of the method
+  queue; re-measured TOWN Accuracy/Progress **99.75% / 99.75%**, Implemented
+  210/210, `.text` parity `0x1855a`, `datacmp` 862 variables / 0 issues,
+  `verexp` empty.
 - Naming recheck: decorated symbol `?GetRectKey@TWN_PATH@@QAEXPBD0PAHMM@Z`
   confirms `void __thiscall TWN_PATH::GetRectKey(const char *, const char *,
   int *, float, float)`. No reference TOWN DLL/REA string mentions `GetRectKey`;
