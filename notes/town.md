@@ -961,6 +961,26 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   int *, float, float)`. No reference TOWN DLL/REA string mentions `GetRectKey`;
   the canonical name is retained.
 
+## `TWN_PATH::GetKeyInto` exact match (2026-12-26)
+
+- REA IDA disassembly `0x1000f110` (343 bytes) confirms the reconstruction is
+  functionally identical; the 99.23% row had one compiler tie-break diff,
+  `mov al, [edx+ebx]` vs `mov al, [ebx+edx]`, on `m_value[in]` in the `'$'`
+  expansion loop.
+- Reading the member string through a local `char *value = m_value` alias and
+  using the `for (unsigned int in = 0; in < strlen(m_value) + 1; ++in)` loop
+  shape (as in `RansackPath::GetKeyInto`) restores the reference `[edx+ebx]`
+  SIB operand order and register allocation.
+- `TWN_PATH::GetKeyInto` is now **100.00%** and drops out of the method queue;
+  re-measured TOWN Accuracy/Progress **99.75% / 99.75%**, Implemented 210/210,
+  200/210 perfect function rows, `.text` parity `0x1855a bytes on both sides`,
+  `datacmp` 862 variables / 0 issues, 10/10 vtables 100%, `verexp` empty,
+  `annotations_lint --strict` clean.
+- Naming recheck: decorated symbol `?GetKeyInto@TWN_PATH@@QAEXPBD0PAD@Z`
+  confirms `void __thiscall TWN_PATH::GetKeyInto(const char *, const char *,
+  char *)`. No reference TOWN DLL/REA string mentions `GetKeyInto`; the
+  canonical name and semantic parameter names are retained.
+
 ## `TWN_SHIPYARD::Create` exact match (2026-12-23)
 
 - REA IDA disassembly `0x10003d10` (4000 bytes, `0x10003d10..0x10004caf`)
