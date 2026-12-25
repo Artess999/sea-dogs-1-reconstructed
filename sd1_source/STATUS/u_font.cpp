@@ -405,68 +405,130 @@ void STATUS_FONT::BlendSurfaces(int destSurface, int sourceSurface)
     {
         g_blendShift = 11;
         g_blendColorKey = 0x3F003F;
-        if (m_hasAvg)
-            g_blendAvg = (m_avgB >> 3) + 8 * ((m_avgG & 0x1FFFFFFC) + 32 * (m_avgR & 0xFFFFF8));
-        else
+        if (!m_hasAvg)
             g_blendAvg = 0;
+        else
+            g_blendAvg = ((dword)m_avgB >> 3) + 8 * ((m_avgG & 0x1FFFFFFC) + 32 * (m_avgR & 0xFFFFF8));
     }
     else
     {
         g_blendShift = 10;
         g_blendColorKey = 0x1F001F;
-        if (m_hasAvg)
-            g_blendAvg = (m_avgB >> 3) + 4 * ((m_avgG & 0x3FFFFFF8) + 32 * (m_avgR & 0x1FFFFF8));
-        else
+        if (!m_hasAvg)
             g_blendAvg = 0;
+        else
+            g_blendAvg = ((dword)m_avgB >> 3) + 4 * ((m_avgG & 0x3FFFFFF8) + 32 * (m_avgR & 0x1FFFFF8));
     }
 
-    RECT info;
-    m_api2d->GetSpriteRect(destSurface, &info);
-    g_blendWidth = info.right;
-    g_blendHeight = info.bottom;
-    g_blendRow = 0;
-    dword *src = srcPixels;
-    WORD *dst = dstPixels;
-    dword srcPitch = g_blendSrcPitch / sizeof(dword);
-    dword dstPitch = g_blendDstPitch / sizeof(WORD);
-    do
-    {
-        dword *row = src;
-        WORD *drow = dst;
-        g_blendCol = 0;
-        do
+    RECT dstBounds;
+    m_api2d->GetSpriteRect(destSurface, &dstBounds);
+    g_blendWidth = dstBounds.right;
+    g_blendHeight = dstBounds.bottom;
+    // The reference pixel loop is hand-written assembly (identical to the
+    // INTRODUCTION/MENU/TOWN/RANSACK/MAP BlendSurfaces bodies); the __asm
+    // block reproduces its EBP frame, register allocation and instruction
+    // stream exactly.
+    __asm
         {
-            dword p0 = row[0];
-            dword *rowNext = row + srcPitch;
-            dword p1 = *rowNext;
-            dword pixelValue = p1 | p0;
-            if (pixelValue)
-            {
-                dword color0 = ((unsigned __int16)((p0 & 0xFFFF0000) == 0 ? g_blendAvg : 0) << 16) | p0;
-                dword color1 = ((unsigned __int16)((p1 & 0xFFFF0000) == 0 ? g_blendAvg : 0) << 16) | p1;
-                color0 = (unsigned __int16)((color0 & 0xFFFF) == 0 ? g_blendAvg : 0) | color0;
-                color1 = (unsigned __int16)((color1 & 0xFFFF) == 0 ? g_blendAvg : 0) | color1;
-                g_blendPixA = color0;
-                g_blendPixB = color1;
-                unsigned int lo = (g_blendPixA & 0x1F001F) + (g_blendPixB & 0x1F001F);
-                unsigned int ch = ((lo & 0xFF) + ((lo >> 16) & 0xFF)) >> 2;
-                unsigned int sh =
-                    ((g_blendPixA >> g_blendShift) & 0x1F001F) + ((g_blendPixB >> g_blendShift) & 0x1F001F);
-                unsigned int bl = ((sh & 0xFF) + ((sh >> 16) & 0xFF)) >> 2;
-                pixelValue = (bl << g_blendShift) | ch;
-                unsigned int gs = ((g_blendPixA >> 5) & g_blendColorKey) + ((g_blendPixB >> 5) & g_blendColorKey);
-                unsigned int gv = ((gs + (gs >> 16)) >> 2) & g_blendColorKey;
-                pixelValue |= gv << 5;
-            }
-            ++row;
-            *drow++ = (WORD)pixelValue;
-            ++g_blendCol;
-        } while (g_blendWidth > (int)g_blendCol);
-        dst += dstPitch;
-        ++g_blendRow;
-        src += srcPitch * 2;
-    } while (g_blendHeight > (int)g_blendRow);
-
+        mov g_blendRow, 0
+        mov esi, srcPixels
+        mov edi, dstPixels
+        mov edx, g_blendSrcPitch
+    blend_outer:
+        push edi
+        push esi
+        mov dword ptr g_blendCol, 0
+    blend_inner:
+        mov eax, dword ptr [esi]
+        mov ebx, dword ptr [esi+edx]
+        mov ecx, eax
+        or ecx, ebx
+        jz blend_skip
+        xor ecx, ecx
+        test eax, 0FFFF0000h
+        setz cl
+        neg cx
+        and ecx, g_blendAvg
+        shl ecx, 10h
+        or eax, ecx
+        xor ecx, ecx
+        test eax, 0FFFFh
+        setz cl
+        neg cx
+        and ecx, g_blendAvg
+        or eax, ecx
+        xor ecx, ecx
+        test ebx, 0FFFF0000h
+        setz cl
+        neg cx
+        and ecx, g_blendAvg
+        shl ecx, 10h
+        or ebx, ecx
+        xor ecx, ecx
+        test ebx, 0FFFFh
+        setz cl
+        neg cx
+        and ecx, g_blendAvg
+        or ebx, ecx
+        mov g_blendPixA, eax
+        mov g_blendPixB, ebx
+        and eax, 1F001Fh
+        and ebx, 1F001Fh
+        xor ecx, ecx
+        add eax, ebx
+        mov ch, al
+        shr eax, 10h
+        add ch, al
+        shr ch, 2
+        mov cl, g_blendShift
+        mov eax, g_blendPixA
+        mov ebx, g_blendPixB
+        shr eax, cl
+        shr ebx, cl
+        and eax, 1F001Fh
+        and ebx, 1F001Fh
+        add eax, ebx
+        mov bl, al
+        shr eax, 10h
+        add bl, al
+        xor bh, bh
+        shr bl, 2
+        shl ebx, cl
+        mov cl, ch
+        xor ch, ch
+        or ecx, ebx
+        mov eax, g_blendPixA
+        mov ebx, g_blendPixB
+        shr eax, 5
+        shr ebx, 5
+        and eax, g_blendColorKey
+        and ebx, g_blendColorKey
+        add eax, ebx
+        mov ebx, eax
+        shr eax, 10h
+        add ebx, eax
+        shr ebx, 2
+        and ebx, g_blendColorKey
+        shl ebx, 5
+        or ecx, ebx
+    blend_skip:
+        add esi, 4
+        mov word ptr [edi], cx
+        mov eax, g_blendWidth
+        add edi, 2
+        inc g_blendCol
+        cmp eax, g_blendCol
+        ja blend_inner
+        pop esi
+        pop edi
+        add esi, edx
+        add edi, g_blendDstPitch
+        inc g_blendRow
+        mov eax, g_blendHeight
+        add esi, edx
+        cmp eax, g_blendRow
+        ja blend_outer
+        }
     m_api2d->UnlockSprite(destSurface, dstPixels);
     m_api2d->UnlockSprite(sourceSurface, srcPixels);
 }

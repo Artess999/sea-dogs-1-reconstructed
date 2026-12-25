@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (2026-12-25; reccmp closure not reached yet). All
 **229/229** reccmp function rows are implemented/matched at row level
-(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **98.77%**;
+(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **99.30%**;
 `datacmp` **1078 variables / 0 issues**;
 empty `verexp`; all **12 vtables 100%**; annotations lint clean and the PE
 missed-method audit clean (`gap-unexplained: 0`, `0 strong` outside-IDA).
@@ -17,12 +17,12 @@ present).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.77%**, Progress **98.77%**, Implemented **100.00% (229 / 229)** |
-| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 220 rows raw 100%, 21 rows below 100% |
+| `reccmp --nolib` | Accuracy **99.30%**, Progress **99.30%**, Implemented **100.00% (229 / 229)** |
+| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 221 rows raw 100%, 20 rows below 100% |
 | `reccmp-datacmp --all --verbose` | **1078 variables, 0 issues** (`_holdrand` from `rand.obj` is not a PDB public) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **12 tables, 100%**: `Entity` `0x1001d120`, `STATUS_IDF` `0x1001d144`, `CLogBook` `0x1001d2f8`, `STATUS` `0x1001d45c`, `CSChest` `0x1001d798`, `CSGoods` `0x1001da3c`, `CSShip` `0x1001dc34`, `CSStuff` `0x1001dec0`, `CControl` `0x1001dee8`, `CButton` `0x1001df08`, `CEdit` `0x1001df28`, `CScroll` `0x1001df48` |
-| `.text` | accepted/analysis parity `.text 0x1b26a bytes on both sides` (`build_debug_vc6.py --target STATUS`) |
+| `.text` | accepted/analysis parity `.text 0x1b1ea bytes on both sides` (`build_debug_vc6.py --target STATUS`) |
 | toolchain | VS6 **SP3** `C2` 12.00.**8447**, `CL` 12.00.8168, `C1`/`C1XX` 12.00.8472, `LINK` 6.00.8447 + RTM `VC98\LIB`, `/ML`; ref Rich 8 entries (module objects `0x0b/8447` x20), ours 7 entries (`0x0b/8447` x17), ref-only `0xc1c7b`, count diffs `0x10000 73/70`, `0xa1fe8 86/81`, `0xb20ff 20/17`, verdict **LIB-DIFF** (AliasObj/closure residue; no missing code/import/resource) |
 | target row | `tools/recon/targets.json` STATUS `cflags` = `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Ow","/GX"]`, per-file `/Gy` on `s_chest.cpp`, `u_control.cpp`, `u_path.cpp`, `u_ui.cpp` (folds the empty ret stubs like the reference), `ldflags` = `[]`; `libs` unchanged (empty) |
 | source layout | `sd1_source/STATUS/`: `STATUS.h` (types/interfaces/layouts), `STATUS_data.h` + `0_data.cpp` (module strings/data), `0_globals.cpp` (module mutable globals), `a_idf.cpp` (STATUS_IDF methods, STATUS_DATA loaders/checks), `c_logbook.cpp` (CLogBook), `i_create.cpp` (token/rect/UI creation helpers), `p_player.cpp` (player advance/fire), `s_status.cpp` (STATUS + CreateEntity/switch/draw), `s_chest.*`, `s_goods.*`, `s_ship.*`, `s_stuff.*` (four panels + helpers), `u_control.cpp`, `u_font.cpp`, `u_misc.cpp`, `u_path.cpp`, `u_ui.cpp` (UI/control/font/path framework), `z_late.cpp` (out-of-line base methods, skill helpers, moved IDF ctor/find, CutToken, STATUS_DATA dtor) |
@@ -531,8 +531,8 @@ Catalogue/name decisions checked against the reference PE and PDB:
   now follow the reference pseudo-code; remaining low rows are register /
   frame / branch-layout residues.
 - **Low-row residue evidence:** top low rows are
-  `CSStuff::ProcessMessage` 23.4%, `STATUS_FONT::BlendSurfaces` 24.7%,
-  `CSGoods::Scroll_Tovar` 33.1%.
+  `CSStuff::ProcessMessage` 23.4%, `CSGoods::Scroll_Tovar` 79.2%,
+  `STATUS::Execute` 85.7%.
   These retain the full branch/call/field set; their differences are
   register allocation, branch layout and frame-slot ordering. In particular
   `CSStuff::ProcessMessage` reference switch table has only cases
@@ -1633,3 +1633,30 @@ import or resource is missing.
   inlined base-dtor tail. No reference string names the method or locals; the
   canonical PDB symbol `?ReleaseWidgets@STATUS_UI_WRAPPER@@QAEXXZ` anchors the
   identity and `widget` remains the semantic local name.
+
+- **STATUS_FONT::BlendSurfaces (0x10011AB0) exact match with approved inline
+  asm (2026-12-25):** row is now `100%` (up from 24.71%; STATUS
+  Accuracy/Progress 98.77 -> **99.30%**, Implemented 229 / 229, 221 rows raw
+  100% / 20 below 100%, `.text` parity `0x1b1ea`, `datacmp` 1078 variables / 0
+  issues, `verexp` empty, 12 vtables 100%). REA IDA disassembly
+  `0x10011AB0` (659 bytes) is byte-for-byte the same hand-written pixel-loop
+  assembly as the verified `TWN_FONT::BlendSurfaces` (`0x1000FFE0`, 659
+  bytes) and `MenuFont::BlendSurfaces` (`0x10010800`, 659 bytes), differing
+  only in the global addresses: `LockSprite` source/destination,
+  `GetSpriteRect` byte pitches (`g_blendSrcPitch`/`g_blendDstPitch`),
+  flipped-screen 565 vs 555 shift/mask and `m_avgR/G/B` fill-color selection
+  (`g_blendShift`, `g_blendColorKey`, `g_blendAvg`), then the two-row
+  16-bit lane blend loop (`(p0 | p1) != 0`, fill zero 16-bit lanes,
+  low/high/green channel averages into `g_blendPixA`/`g_blendPixB`,
+  `g_blendWidth`/`g_blendHeight`/`g_blendRow`/`g_blendCol` loop counters, two
+  source rows per destination row) and both `UnlockSprite` calls. The
+  fill-color C part now uses the same branch form as the TOWN/MENU/INTRODUCTION
+  siblings and the pixel loop uses the reference-matching `__asm` block under
+  the user-approved 2026-12-25 inline-assembly exception (see `AGENTS.md`
+  rule 4). No `#pragma optimize` is needed because inline assembly itself
+  disables `/Oy` frame-pointer omission and reproduces the reference EBP
+  frame, register allocation and instruction stream exactly. Naming recheck:
+  the decorated symbol `?BlendSurfaces@STATUS_FONT@@QAEXHH@Z` confirms the two
+  `int` surface parameters; no reference STATUS DLL string names the method or
+  local variables, so the semantic `destSurface`/`sourceSurface` names and the
+  existing STATUS global names are retained.
