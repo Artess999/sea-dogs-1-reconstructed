@@ -909,17 +909,19 @@ dword VideoCamera::ProcessMessage(LPBYTE pData)
     VIDEO_MESSAGE_CURSOR cursor;
     cursor.words = &((MESSAGE_CURSOR *)pData)->payload.word.word0;
 
-    switch (messageHead.type)
+    switch ((long)messageHead.type)
     {
         case 0x0E:
         {
-            memcpy(&m_cameraPos, cursor.words, sizeof(m_cameraPos));
+            m_cameraPos.x = *cursor.floats++;
+            m_cameraPos.y = *cursor.floats++;
+            m_cameraPos.z = *cursor.floats++;
             m_values.pos[0] = m_cameraPos.x;
             m_values.pos[1] = m_cameraPos.y;
             m_values.pos[2] = m_cameraPos.z;
-            m_values.pitch = cursor.floats[3];
-            m_values.yaw = cursor.floats[4];
-            m_values.roll = cursor.floats[5];
+            m_values.pitch = *cursor.floats++;
+            m_values.yaw = *cursor.floats++;
+            m_values.roll = *cursor.floats++;
             return 1;
         }
 
@@ -934,14 +936,13 @@ dword VideoCamera::ProcessMessage(LPBYTE pData)
             VIDEO_ENTITY *entity = (VIDEO_ENTITY *)m_api->GetEntity((dword)m_followEntityId);
             if (entity)
             {
-                m_cameraDistance = (m_distanceOffset + 2.0f
-                                    - (float)fabs(entity->matrix[1] * m_matrix[9] + entity->matrix[0] * m_matrix[8]
-                                                  + entity->matrix[2] * m_matrix[10]))
-                                   * entity->radius;
+                float facingDot = entity->matrix[1] * m_matrix[9] + entity->matrix[0] * m_matrix[8];
+                float facingDotZ = entity->matrix[2] * m_matrix[10];
+                m_cameraDistance = (m_distanceOffset + 2.0f - (float)fabs(facingDot + facingDotZ)) * entity->radius;
                 m_renderService->UpdateEntityTransform(m_id);
-                m_values.pos[0] = entity->matrix[12] - m_cameraDistance * m_matrix[8];
-                m_values.pos[1] = entity->matrix[13] - m_cameraDistance * m_matrix[9];
-                m_values.pos[2] = entity->matrix[14] - m_cameraDistance * m_matrix[10];
+                m_values.pos[0] = entity->matrix[12] - m_matrix[8] * m_cameraDistance;
+                m_values.pos[1] = entity->matrix[13] - m_matrix[9] * m_cameraDistance;
+                m_values.pos[2] = entity->matrix[14] - m_matrix[10] * m_cameraDistance;
 
                 int seaEntityId = (int)m_api->FindEntityByName(g_seaMsg, 0);
                 SEA_API *sea = (SEA_API *)m_api->GetEntity((dword)seaEntityId);
@@ -957,31 +958,30 @@ dword VideoCamera::ProcessMessage(LPBYTE pData)
             if (!view)
                 return 1;
 
-            float posX = m_values.pos[0];
             float posY = m_values.pos[1];
-            float posZ = m_values.pos[2];
-            view->x = posX;
             view->y = posY;
-            view->z = posZ;
+            view->x = m_values.pos[0];
+            view->z = m_values.pos[2];
 
             if (entity)
             {
-                float targetDx = entity->matrix[12] - view->x;
-                float targetDy = posY - view->y;
-                float targetDz = entity->matrix[14] - view->z;
-                float targetDistance = (float)sqrt(targetDz * targetDz + targetDy * targetDy + targetDx * targetDx);
-                float unitX = targetDx / targetDistance;
-                float unitY = targetDy / targetDistance;
-                float unitZ = targetDz / targetDistance;
-                m_values.yaw = (unitX < 0.0f) ? (float)(-acos(unitZ)) : (float)acos(unitZ);
-                float lookDx = entity->matrix[12] - view->x;
-                float lookDy = entity->matrix[13] - view->y;
-                float lookDz = entity->matrix[14] - view->z;
-                float lookDistance = (float)sqrt(lookDz * lookDz + lookDy * lookDy + lookDx * lookDx);
-                float lookUnitX = lookDx / lookDistance;
-                float lookUnitY = lookDy / lookDistance;
-                float lookUnitZ = lookDz / lookDistance;
-                m_values.pitch = (float)acos(lookUnitZ * unitZ + lookUnitY * unitY + lookUnitX * unitX);
+                CVECTOR target(entity->matrix[12], m_values.pos[1], entity->matrix[14]);
+                float dx = target.x - view->x;
+                float dy = target.y - view->y;
+                float dz = target.z - view->z;
+                float distance = (float)sqrt(dz * dz + dy * dy + dx * dx);
+                float nx = dx / distance;
+                float ny = dy / distance;
+                float nz = dz / distance;
+                m_values.yaw = (nx < 0.0f) ? (float)(-acos(nz)) : (float)acos(nz);
+                dx = entity->matrix[12] - view->x;
+                dy = entity->matrix[13] - view->y;
+                dz = entity->matrix[14] - view->z;
+                distance = (float)sqrt(dz * dz + dy * dy + dx * dx);
+                float lx = dx / distance;
+                float ly = dy / distance;
+                float lz = dz / distance;
+                m_values.pitch = (float)acos(lz * nz + ly * ny + lx * nx);
             }
 
             view->pitch = m_values.pitch;
@@ -1000,26 +1000,27 @@ dword VideoCamera::ProcessMessage(LPBYTE pData)
 
         case 0x7EA:
         {
-            if (cursor.words[0] != 0)
+            if (*cursor.words++ == 0)
             {
-                m_attachEntityId = (long)cursor.words[1];
-                return 1;
-            }
-            m_followEntityId = (long)cursor.words[1];
-            m_targetEntityId = (long)cursor.words[1];
-            if (m_targetMarkerId < 0)
-            {
-                m_targetMarkerId = (long)m_api->CreateEntityDefault(g_targetMsg, 0x40, 0);
-                if (m_followEntityId > 0 && m_targetMarkerId > 0)
+                m_followEntityId = (long)*cursor.words;
+                m_targetEntityId = (long)*cursor.words;
+                if (m_targetMarkerId < 0)
                 {
-                    VIDEO_ENTITY *destination = (VIDEO_ENTITY *)m_api->GetEntity((dword)m_targetMarkerId);
-                    VIDEO_ENTITY *source = (VIDEO_ENTITY *)m_api->GetEntity((dword)m_followEntityId);
-                    if (destination && source)
+                    m_targetMarkerId = (long)m_api->CreateEntityDefault(g_targetMsg, 0x40, 0);
+                    if (m_followEntityId > 0 && m_targetMarkerId > 0)
                     {
-                        destination->owner = source->owner;
-                        return 1;
+                        VIDEO_ENTITY *destination = (VIDEO_ENTITY *)m_api->GetEntity((dword)m_targetMarkerId);
+                        VIDEO_ENTITY *source = (VIDEO_ENTITY *)m_api->GetEntity((dword)m_followEntityId);
+                        if (destination && source)
+                        {
+                            destination->owner = source->owner;
+                        }
                     }
                 }
+            }
+            else
+            {
+                m_attachEntityId = (long)*cursor.words;
             }
             return 1;
         }
