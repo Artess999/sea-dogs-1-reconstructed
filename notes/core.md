@@ -23,9 +23,9 @@
   `annotations_lint.py --strict` exits 0.
 - Final reccmp (`--nolib`):
   - **Implemented 100.00% (114 / 114)**
-  - **Accuracy 87.48% / Progress 87.48%**
+  - **Accuracy 87.84% / Progress 87.84%**
   - **76 / 114 function rows at matching 1.0**; CLI prints 7 functions aligned (6.14%).
-- `build_debug_vc6.py --target CORE`: `.text 0x150ca` bytes on both sides.
+- `build_debug_vc6.py --target CORE`: `.text 0x150ba` bytes on both sides.
 - `reccmp-datacmp --target CORE --all --verbose`: **462 variables MATCH,
   0 issues**.  `reccmp-verexp`: empty.  `reccmp-vtable`: **7 vtables,
   100% match** (ACTION, Entity, LCORE, DIALOG, IDF, DATE, PLAYER).
@@ -88,7 +88,10 @@
   town controls attach to it.  `LoadInterface`, `LoadMain`, `LoadSublevel`,
   `LoadQuest`, `AdvanceStoryLine`, `SetStoryLineQuest` and `SomeEventA` use
   the direct `FindEntityByName`/`GetSelectedEntityId`/`Send_Message` call
-  shapes with full event arguments.
+  shapes with full event arguments.  `AdvanceStoryLine` uses the reference
+  `char name[260]` buffer, separate bounds (`sl_index < 0 || sl_index >=
+  m_scriptCount`) and `m_isOpen` early returns, and the clamp branch before
+  the advance branch with its shared return epilogue.
 - `sd1_source/CORE/i_save.cpp` — `SaveGame` now clears and writes
   **`m_prevLocation` in-place** (no local copy), matching `this + 0xF4`;
   the temp save-file name copy uses `memcpy(..., sizeof(aResourceSavesT))` to
@@ -197,7 +200,7 @@ or handlers.
 | 0x10008dc0 | `LCORE::LoadQuest` | 54.36 | Inline `m_scripts[]` logic matches; local/register/frame ordering differs |
 | 0x1000dd70 | `CORE_IDF::GetField` | 55.10 | Loop/name-pointer register roles and stack spill layout differ; logic and field offset verified |
 | 0x1000e900 | `CORE_SCRIPT::CORE_SCRIPT` | 55.32 | Zero-fill/rep-stos register roles and field initialization schedule differ |
-| 0x10008f00 | `LCORE::AdvanceStoryLine` | 55.46 | Inline `m_scripts[]` and local `name` frame/register roles differ; behavior matches |
+| 0x10008f00 | `LCORE::AdvanceStoryLine` | 97.39 | `name[260]`, split bounds/`m_isOpen` early-return checks, clamp-before-advance branch layout and try/catch/return shape match; remaining residue is the clamp assignment order (`cur = count - 1; m_currentRecord = cur;` stores `cur` before `m_currentRecord` in our build) and the following `LoadRecord` receiver (`mov ecx, [ebx+esi*4+0x338]` vs reference `mov ecx, edx`), 3 instruction slots net; behavior matches |
 | 0x10001150 | `CORE_ACTION::LoadAction` | 55.50 | Inline parse loop/local layout and duplicated reference log sites differ |
 | 0x10004680 | `LCORE::ProcessMessage` (3-arg) | 55.99 | SEH frame and switch/branch scheduling differ; logic matches |
 | 0x100092d0 | `LCORE::CheckQuests` | 85.40 | Dispatcher/case order, separate buffer locals, direct AdvanceStoryLine call sites and reference self-compare bug restored; remaining differences are C2 tie-breaks: `players`/`found` stack slots swapped (0x1c/0x18 vs 0x18/0x1c), dead cursor increments folded to `lea` instead of `add`+`mov`, combined `mov ebp,[eax+ebp]` vs `add ebp,eax; mov ebp,[ebp]` in item/goods, and the item/goods success checks not cross-jumped |

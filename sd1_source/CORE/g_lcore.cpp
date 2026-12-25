@@ -663,34 +663,33 @@ int LCORE::AdvanceStoryLine(long sl_index)
 {
     try
     {
-        if (sl_index < 0)
-            return 0;
-        if (sl_index >= m_scriptCount)
+        if (sl_index < 0 || sl_index >= m_scriptCount)
             return 0;
         if (!m_scripts[sl_index]->m_isOpen)
             return 0;
         CORE_Trace(this, g_checkOkTrace);
         int cur = m_scripts[sl_index]->GetCurrentRecord();
-        char name[256];
+        char name[260];
         name[0] = 0;
         if (cur < (int)m_scripts[sl_index]->m_recordCount)
             strcpy(name, m_scripts[sl_index]->m_recNext);
-        int next = cur + 1;
-        if (next < (int)m_scripts[sl_index]->m_recordCount)
+        cur++;
+        if (cur >= (int)m_scripts[sl_index]->m_recordCount)
         {
-            m_scripts[sl_index]->LoadRecord(next);
+            cur = (int)m_scripts[sl_index]->m_recordCount - 1;
+            m_scripts[sl_index]->m_currentRecord = cur;
+            m_scripts[sl_index]->LoadRecord(cur);
+            g_action.LoadAction(m_slots[0].iface, name);
+            return 1;
+        }
+        else
+        {
+            m_scripts[sl_index]->LoadRecord(cur);
             g_action.LoadAction(m_slots[0].iface, name);
             g_action.LoadAction(m_slots[0].iface, m_scripts[sl_index]->m_recCommand);
             m_questAdvanced = 1;
             CORE_Trace(this, g_storyAdvancedFormat, m_scripts[sl_index]->m_fileName, m_scripts[sl_index]->m_recName);
         }
-        else
-        {
-            m_scripts[sl_index]->m_currentRecord = (int)m_scripts[sl_index]->m_recordCount - 1;
-            m_scripts[sl_index]->LoadRecord((int)m_scripts[sl_index]->m_recordCount - 1);
-            g_action.LoadAction(m_slots[0].iface, name);
-        }
-        return 1;
     }
     catch (int e)
     {
@@ -703,6 +702,7 @@ int LCORE::AdvanceStoryLine(long sl_index)
         g_log->AppendTrace((void *)g_lcoreAdvanceStoryLineName);
         throw;
     }
+    return 1;
 }
 
 // ---------------------------------------------------------------------------
