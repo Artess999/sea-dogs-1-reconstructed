@@ -1084,16 +1084,9 @@ int PLANE::IsHostile(int idA, int idB)
     if (!shipB)
         return 0;
     sideA = shipA->m_side;
-    if (sideA == 1 || shipB->m_side == 1)
-    {
-        neutral = 1;
-    }
-    else
-    {
-        neutral = 0;
-        if (shipB->m_side == sideA)
-            return 0;
-    }
+    neutral = (sideA == 1 || shipB->m_side == 1);
+    if (!neutral && shipB->m_side == sideA)
+        return 0;
     if ((shipB->m_flags & 2)
         && (neutral || sideA != m_currentShip->m_side || !m_sideFlags || m_sideFlags[shipB->m_side] == 2))
         return 1;
