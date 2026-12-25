@@ -3,10 +3,10 @@
 Status: **IN PROGRESS** (2026-12-22). First pass done: **37/37** catalogued
 module bodies implemented and matched (`Implemented == function_count`);
 `datacmp` **181 variables / 0 issues**; `verexp` empty; all **3 vtables 100%**;
-PE structural audit clean in the module range. Thirty-six rows are effective
-100% (35 raw exact plus `SKIP_TIME::Init` at 99.63% effective); one row is open
-at 99.28 (`SKIP_TIME::SelectBehavior8`, store/branch placement), with every
-reference call, branch, field offset and event present. The target's reference
+PE structural audit clean in the module range. Thirty-six of 37 rows are raw
+exact 100%; one row is open at 99.28 (`SKIP_TIME::SelectBehavior8`,
+store/branch placement), with every reference call, branch, field offset and
+event present. The target's reference
 `/Ow` alias flag is in `targets.json`; the reference `3.0f` constant and
 Execute's nine float constants are emitted as compiler float literals rather
 than named globals. `CalcAngle` keeps its normalized value in a `float` local
@@ -18,7 +18,7 @@ than named globals. `CalcAngle` keeps its normalized value in a `float` local
 | run | value |
 |---|---|
 | `reccmp --nolib` | Accuracy **99.98%**, Progress **99.98%**, Implemented **100.00% (37 / 37)** |
-| exact rows | **35 / 37** function rows raw 1.0, plus `Init` 99.63% effective + **3 / 3** vtables at 100.00%; 1 open row listed below |
+| exact rows | **36 / 37** function rows raw 1.0 + **3 / 3** vtables at 100.00%; 1 open row listed below |
 | `reccmp-datacmp --all` | **181 variables, 0 issues** (174 initialized `.data` globals/strings + 7 named `.rdata` constants, all MATCH; Execute's nine compiler float literals and `3.0f` auto-match as FLOAT) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **3 tables, 100%**: `IDF` `0x1000a0b8`, `Entity` `0x1000a0c4`, `SKIP_TIME` `0x1000a0e8` (catalogue ref addresses) |
@@ -70,7 +70,7 @@ module body and only `_srand` in the non-module review list.
 | 0x10002d40 | `SKIP_TIME_WORLD::LoadAll` | `?LoadAll@SKIP_TIME_WORLD@@QAEXXZ` | 100 |
 | 0x10002dd0 | export `CreateEntity` (`new SKIP_TIME`) | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
 | 0x10002e10 | `SKIP_TIME` scalar deleting dtor | `??_ESKIP_TIME@@UAEPAXI@Z` | 100 |
-| 0x10002e80 | `SKIP_TIME::Init` | `?Init@SKIP_TIME@@UAEKPAX@Z` | 99.63 (effective; one reordered store, harmless) |
+| 0x10002e80 | `SKIP_TIME::Init` | `?Init@SKIP_TIME@@UAEKPAX@Z` | 100 |
 | 0x100032a0 | `SKIP_TIME::Execute` | `?Execute@SKIP_TIME@@UAEKK@Z` | 79.27 |
 | 0x10003650 | `SKIP_TIME::Realize` | `?Realize@SKIP_TIME@@UAEJKJ@Z` | 100 |
 | 0x100037c0 | `SKIP_TIME::ProcessMessage` | `?ProcessMessage@SKIP_TIME@@UAEKPAE@Z` | 100 |
@@ -163,10 +163,11 @@ navigator, ship links, config copies and tail state as documented above. The
 canonical decorated symbol remains `?Init@SKIP_TIME@@UAEKPAX@Z`; no reference
 SKIP_TIME DLL string contains `Init` or `api`.
 
-A fresh VS6 SP3 build reports `SKIP_TIME::Init (0x10002e80) is 100.00%*
-similar to the original` (effective match; raw 99.63% with the harmless
-reordered `faces` store already recorded above), Accuracy **99.98%**, Progress
-**99.98%**, Implemented **37 / 37**, datacmp 181 variables / 0 issues, vtables
-3/3 100%, `verexp` empty, annotation lint clean, `.text` parity `0x8c74` on
-both sides; `method_queue.py refresh` drops the row from the queue.
+A fresh VS6 SP3 build reports `SKIP_TIME::Init (0x10002e80) is 100.00%
+similar to the original` (raw exact match); ordering the `InitFace` fields as
+`x, y, u, tw, th, v, color, back` reproduces the reference scheduled stores.
+Accuracy **99.98%**, Progress **99.98%**, Implemented **37 / 37**, datacmp 181
+variables / 0 issues, vtables 3/3 100%, `verexp` empty, annotation lint clean,
+`.text` parity `0x8c74` on both sides; `method_queue.py refresh --matching`
+drops the row from the queue.
 
