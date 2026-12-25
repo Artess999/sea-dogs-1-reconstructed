@@ -359,37 +359,35 @@ long CMainMap::SetReputationMessage()
 
 void __fastcall CMainMap::ButtonCallback(CButton *b, char *Temp)
 {
-    CButton *button = static_cast<CButton *>(static_cast<CControl *>(b));
-    CMainMap *owner = reinterpret_cast<CMainMap *>(Temp);
     try
     {
-        int pressed = (button->m_result == 1) ? 1 : 0;
-        button->m_result = 0;
-        int oldState = button->m_state;
-        int dragStep = button->m_dragStep;
-        button->m_dragStep = 0;
-        if (pressed || dragStep)
+        CMainMap *owner = reinterpret_cast<CMainMap *>(Temp);
+        int isPressed = b->m_result == 1;
+        b->m_result = 0;
+        int oldState = b->m_state;
+        int dragStep = b->m_dragStep;
+        b->m_dragStep = 0;
+        if (isPressed || dragStep)
         {
-            switch (button->m_id)
+            int scrollStep;
+            switch (b->m_id)
             {
                 case 9:
                 {
-                    for (int scrollStep = 0; scrollStep < dragStep; ++scrollStep)
+                    for (scrollStep = 0; scrollStep < dragStep; ++scrollStep)
                     {
-                        CScrollBar *scroll = owner->m_scroll;
-                        if (scroll->m_scrollPos > 0)
-                            scroll->SetScrollPos(scroll->m_scrollPos - 1);
+                        if (owner->m_scroll->m_scrollPos > 0)
+                            owner->m_scroll->SetScrollPos(owner->m_scroll->m_scrollPos - 1);
                         owner->DrawIslands();
                     }
                     break;
                 }
                 case 10:
                 {
-                    for (int scrollStep = 0; scrollStep < dragStep; ++scrollStep)
+                    for (scrollStep = 0; scrollStep < dragStep; ++scrollStep)
                     {
-                        CScrollBar *scroll = owner->m_scroll;
-                        if (scroll->m_scrollPos + scroll->m_pageSize < scroll->m_scrollMax)
-                            scroll->SetScrollPos(scroll->m_scrollPos + 1);
+                        if (owner->m_scroll->m_scrollPos + owner->m_scroll->m_pageSize < owner->m_scroll->m_scrollMax)
+                            owner->m_scroll->SetScrollPos(owner->m_scroll->m_scrollPos + 1);
                         owner->DrawIslands();
                     }
                     break;
@@ -408,11 +406,8 @@ void __fastcall CMainMap::ButtonCallback(CButton *b, char *Temp)
                     owner->m_savedState[6] = -1;
                     owner->m_patternNations[0] = -1;
                     owner->m_patternNations[1] = -1;
-                    for (int patternIndex = 0; patternIndex < 24; ++patternIndex)
-                    {
-                        owner->m_enemyPatterns[0][patternIndex] = -1;
-                        owner->m_enemyPatterns[1][patternIndex] = -1;
-                    }
+                    memset(owner->m_enemyPatterns[0], -1, sizeof(owner->m_enemyPatterns[0]));
+                    memset(owner->m_enemyPatterns[1], -1, sizeof(owner->m_enemyPatterns[1]));
                     if (owner->m_messageType == 0x20)
                     {
                         g_player->m_reputationScore -= 5;
@@ -438,10 +433,8 @@ void __fastcall CMainMap::ButtonCallback(CButton *b, char *Temp)
                     break;
             }
         }
-        int action = button->m_id;
-        if (action >= 0 && action < 20)
-            MapBlitImage(owner->m_canvasSurface, owner->m_buttons[action].surfaces[oldState], button->m_rect.left,
-                         button->m_rect.top, 1);
+        MapBlitImage(owner->m_canvasSurface, owner->m_buttons[b->m_id].surfaces[oldState], b->m_rect.left,
+                     b->m_rect.top, 1);
         owner->m_redraw = 1;
     }
     catch (int e)

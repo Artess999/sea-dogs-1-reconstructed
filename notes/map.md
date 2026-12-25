@@ -931,6 +931,16 @@ folded empty-body symbol naming. Key groups:
   out-of-line after the source split. Only an extra `__ftol`/register-shape
   residue remains (and in `WaitForTime`, the compiler merges identical
   `SetMessages`/`DrawAnchors` branches; the reference keeps separate copies).
+- `ButtonCallback` (96.75%): the reference uses an unconditional redraw blit
+  (no `m_id` bounds check), one shared `scrollStep` slot for both scroll loops,
+  and two `memset(..., -1, ...)` fills that compile to the paired `rep stosd`;
+  the local `isPressed` name puts the early locals in the reference C1XX
+  scope-name-hash frame order (`dragStep`, `oldState`, `isPressed`, `owner`).
+  The remaining difference is the reference frame (`sub esp, 0x34`) having
+  three unreferenced outer-`try` stack slots after `owner`; they are dead local
+  declarations in the original source and are not reproduced here because
+  dummy variables are forbidden, leaving only `sub esp` and the shared
+  `scrollStep` slot offset (0x30 vs 0x24) mismatched.
 - `MAP_2D::AttachEditBoxButtons` (42.74%): matches reference call semantics
   (unconditional `SetSize`, including failure paths); our compiler shares two
   virtual call sites whereas the reference tail-duplicates four sites. The row
@@ -998,7 +1008,6 @@ folded empty-body symbol naming. Key groups:
 | 50.79% | 0x10008580 | CMainMap::SetMessages |
 | 52.54% | 0x10005640 | CMainMap::MapSailAndEvent |
 | 52.71% | 0x1000a290 | MAP::Execute |
-| 53.46% | 0x10008fe0 | CMainMap::ButtonCallback |
 | 55.52% | 0x10005480 | CMainMap::GetWar |
 | 55.81% | 0x1000b700 | MapCreateTextBox |
 | 57.97% | 0x10010de0 | MapClipScreenRects |
@@ -1043,6 +1052,7 @@ folded empty-body symbol naming. Key groups:
 | 80.75% | 0x10004f80 | CMainMap::GetShipType(int, long) |
 | 81.48% | 0x1000a140 | MapFillRect |
 | 81.90% | 0x10001c30 | CMainMap::LoadFlags |
+| 96.75% | 0x10008fe0 | CMainMap::ButtonCallback |
 
 </details>
 
