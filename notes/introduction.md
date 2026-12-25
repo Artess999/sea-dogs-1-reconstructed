@@ -5,7 +5,7 @@ matched (`Implemented == function_count`, **81/81**), module data is annotated
 and `datacmp` reports **226 variables / 0 issues**, `verexp` is empty, all
 **5/5 vtables are 100%**, missed-method audit is clean/documented, and
 `.text` accepted == analysis (`0xc060`). `reccmp --nolib` reports Accuracy
-**97.22%**, Progress **97.22%**; **75 of 81** function rows are
+**97.87%**, Progress **97.87%**; **75 of 81** function rows are
 effective-exact (74 raw 100.00% plus `INTRO_PATH::GetString` at 99.07% raw /
 effective 100%), the remaining 7 raw non-exact rows (6 effective non-exact)
 are compiler register/scheduling/FP tie-breaks (no missing statements, handlers
@@ -15,7 +15,7 @@ or bodies).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.22%**, Progress **97.22%**, Implemented **81/81** (75 effective-exact function rows + 5/5 vtables 100%) |
+| `reccmp --nolib` | Accuracy **97.87%**, Progress **97.87%**, Implemented **81/81** (75 effective-exact function rows + 5/5 vtables 100%) |
 | `datacmp --all` | 226 variables, 0 issues, all MATCH |
 | `verexp` | empty |
 | `vtable` | **5/5** tables 100%: `INTRODUCTION`, `Entity`, `INTRO_IDF`, `INTRO_ELEMENT`, `INTRO_TEXTBOX` |
@@ -112,8 +112,26 @@ All 81 module bodies are implemented and matched. The 7 raw non-exact rows
   row-pointer/pitch register allocation differ; formula/masks/behavior match.
 - `Layout` 40.73% - pointer/base register roles, 1024-byte stack buffer slot
   and spills differ.
-- `IntroDrawText` 41.32% - local RECT/var stack slot order and x87 constant
-  materialization differ; call order/args match.
+- `IntroDrawText` 94.06% - the REA body is functionally matched and all frame
+  slots now equal the reference layout (`0x00 xAligned/destX`, `0x04
+  yAligned/previousFont`, `0x08 textRect`, `0x18 positionRect`, `0x28
+  drawRect`, `0x38 alignRight`, `0x3c renderSurface`, `0x40 alignCenterX`,
+  `0x44 measuredWidth`, `0x48 alignCenterY`, `0x4c measuredHeight`, `0x50
+  alignBottom`, `0x54 srcRect`, `0x64 dstRect`, `0x74 surfaceRect`, `0x84
+  formattedText`). The earlier revision passed `renderSurface` instead of
+  `glyphSurface` to the first `DrawSpriteBlend`, swapped `char`/`int` flag
+  parameters, used double `0.5` constants and a struct copy for `positionRect`;
+  the reference calls `DrawSpriteBlend(0, glyphSurface, surface, &drawRect,
+  &positionRect, 0)`, reads `flags`/`flags2` as 32-bit argument slots (int
+  overload declared in the module header; shared `COMMON_H` declaration left
+  untouched for `INTRODUCTION_NEW`), multiplies by `0.5f` (x87 `fmul dword`),
+  and copies the `positionRect` fields in the order right/top/left/bottom.
+  The remaining difference is confined to the rect setup block (reference 69
+  instructions vs 73): the reference emits only the `left`/`right` shadow
+  copies of `drawRect` while this build keeps all four shadow fields and
+  reloads `positionRect` fields across the copy; the resulting 4 extra
+  instructions shift only the conditional branch targets. All remaining
+  instructions after the rect block match.
 - `ClipScreenRects` `0x10006510` is exact (100%): its REA IDA body is
   instruction-identical to `MapClipScreenRects` (same frame `0x28`, register
   roles and x87 sequence). The source uses the same shape (single-precision
