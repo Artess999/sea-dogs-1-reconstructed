@@ -66,6 +66,7 @@ void CFireFort::Reset()
     }
 }
 
+#pragma optimize("w", on)
 void CFireFort::Update(float x, float y, float z, int delta)
 {
     if (m_elapsed.u >= m_duration.u)
@@ -87,8 +88,8 @@ void CFireFort::Update(float x, float y, float z, int delta)
 
     if (m_handle < 0 && !m_started)
     {
-        m_handle = (long)g_soundService->PlaySoundByName("fortfire", (dword)pos, 1);
         m_started = 1;
+        m_handle = (long)g_soundService->PlaySoundByName("fortfire", (dword)pos, 1);
     }
 
     if (m_handle >= 0)
@@ -109,6 +110,7 @@ void CFireFort::Update(float x, float y, float z, int delta)
     m_elapsed.f += dt * 0.001f;
 }
 
+#pragma optimize("w", off)
 void CFireFort::SetUV(int quadIndex, int frameIndex)
 {
     int faceBase = quadIndex * 4;

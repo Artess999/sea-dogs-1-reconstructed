@@ -1,15 +1,13 @@
 # Smoke - first pass record
 
-Status: **IN PROGRESS** (2026-12-22). First pass done: **35/35** module bodies
+Status: **IN PROGRESS** (2026-12-26). First pass done: **35/35** module bodies
 implemented and matched (`Implemented == function_count`); `datacmp` **4
 variables / 0 issues**; `verexp` empty; all five vtables 100%; PE structural
-audit clean in the module range. Twenty-nine rows are raw-exact, three more are
-effective 100* (`CFireFort::Update`, `CSmoke::SpawnParticle` and
-`CSmokeContainer::Init`); the open rows (`CFireFort::Update`, `CSmoke::Init`,
-`CSmoke::Update`, `CSmoke::SpawnParticle`, `CSmokeContainer::Init`,
-`CSmokeContainer::ProcessMessage`) are source-order / stack-slot /
-register-allocation tie-breaks with every statement, call, branch and handler
-present.
+audit clean in the module range. Thirty rows are raw-exact, two more are
+effective 100* (`CSmoke::SpawnParticle` and `CSmokeContainer::Init`); the open
+rows (`CSmoke::Init`, `CSmoke::Update`, `CSmokeContainer::ProcessMessage`) are
+source-order / stack-slot / register-allocation tie-breaks with every
+statement, call, branch and handler present.
 
 ## Numbers
 
@@ -42,6 +40,14 @@ objects are 4 x `0x0b/8447`, matched by the four TUs
 `/Ob2` the out-of-line virtual destructors of `CFireFort` and `CSmoke` are
 called from the scalar deleting destructors instead of being inlined, and the
 Rich set itself is unaffected (Rich matched before and after).
+
+`CFireFort::Update` is wrapped in a local `#pragma optimize("w", on)` /
+`#pragma optimize("w", off)`. The reference sets `m_started = 1` before the
+`PlaySoundByName` call, and VC6 schedules that store between the final argument
+push and the call only under `/Ow`: with the default alias schedule the
+pre-call source order scores 98.21 and the post-call order 99.11, while `/Oa`
+also reallocates the rest of the function. All other functions in `b_fire.cpp`
+are unchanged by `/Ow`; `CFireFort::Update` is now raw-exact at 100.00%.
 
 ## Inventory and catalogue
 
@@ -83,7 +89,7 @@ reference's `add eax,0x10/4; mov [ebp+8],eax` parameter-slot updates.
 | 0x100011c0 | `CFireFort` plain destructor | `??1CFireFort@@UAE@XZ` | 100 |
 | 0x100011f0 | `CFireFort::Init` | `?Init@CFireFort@@QAEXMMMJ@Z` | 100 |
 | 0x10001290 | `CFireFort::Reset` | `?Reset@CFireFort@@QAEXXZ` | 100 |
-| 0x100012d0 | `CFireFort::Update` | `?Update@CFireFort@@QAEXMMMH@Z` | **99.11** (100.00*) |
+| 0x100012d0 | `CFireFort::Update` | `?Update@CFireFort@@QAEXMMMH@Z` | 100 |
 | 0x10001440 | `CFireFort::SetUV` | `?SetUV@CFireFort@@QAEXHH@Z` | 100 |
 | 0x100014d0 | `CFireFort::Prepare` | `?Prepare@CFireFort@@QAEXMMM@Z` | 100 |
 | 0x10001740 | `CFireFort::SetQuad` | `?SetQuad@CFireFort@@QAEXHMMMMMM@Z` | 100 |
@@ -140,18 +146,7 @@ All residue rows keep the same calls, branches, constants and values; no
 statement or handler is missing. Reccmp's per-row diffs show only the
 following codegen ties:
 
-1. **`CFireFort::Update` 99.11 (effective 100*).** Only the store of
-   `m_started = 1` sits after the `v01` call in our build (and before it in
-   the reference); all other instructions match (`s_firePhaseSpeed` global
-   matches 4 floats). Relative branch offsets differ by that one-store slot.
-   Compiler check: putting `m_started = 1` before the call, in the call
-   expression's arguments, or through an inline helper moves the store to the
-   start of the block before the call setup (98.21 raw, effective 100*); only
-   the after-call statement keeps the call setup exact. C2's region scheduler
-   (barrier at the call tuple plus ready-list index order) therefore leaves
-   the reference's store between the last `push` and the call unreachable
-   without an artificial dependency; the plain statement order is kept.
-2. **`CSmoke::Init` 91.25.** Computing `localX` before the scalar initialization
+1. **`CSmoke::Init` 91.25.** Computing `localX` before the scalar initialization
    block (`m_active`/`m_size`/`m_parity`/`m_countdown`) moves the stores into the
    first row's FPU latency window and raises the row from 88.75 to 91.25. The
    remainder is scheduler tie-break only: the reference starts the `m_active`/
@@ -164,7 +159,7 @@ following codegen ties:
    `fadd st(1)` + cleanup `fstp st(0)` instead of the reference `faddp`, so the
    clean contiguous transform form is kept. `/Ow`/`/Oa` do not close the row and
    lower the module total.
-3. **`CSmoke::Update` 92.27.** The entire particle update loop matches; the
+2. **`CSmoke::Update` 92.27.** The entire particle update loop matches; the
    spawn block differs only in stack/register allocation for the local
    `sinR`/`cosR` (reference materialises both in stack slots before pushing
    `SpawnParticle` args; ours folds them into the push slots and computes
@@ -183,11 +178,11 @@ following codegen ties:
    `mov ecx,[esp+0x10]` / `mov eax,[esp+0x1c]` interleave), but such
    artificial aliases exist only to force codegen and violate the repository
    clean-source rule; the plain local form is kept.
-4. **`CSmoke::SpawnParticle` 98.54 (effective 100*).** One operand order in
+3. **`CSmoke::SpawnParticle` 98.54 (effective 100*).** One operand order in
    the `ctrlZ` expression: reference emits `fld targetZ; fadd worldZ`; ours
    `fld worldZ; fadd targetZ`. X/Y control points and every other instruction
    match exactly.
-5. **`CSmokeContainer::Init` 96.49 (effective 100*).** All calls, globals and
+4. **`CSmokeContainer::Init` 96.49 (effective 100*).** All calls, globals and
    instructions match, including the first context-2 lookup on the parameter
    API, the second context-3 lookup reloaded through `m_api`, the parameter
    home-slot spill `[esp+0x14]`, the cached vtable across the nested
@@ -197,7 +192,7 @@ following codegen ties:
    `g_soundService` store sits right after the context-3 `GetService` call in
    ours (after the two `"coordinator"` pushes in the reference). No statement,
    call, branch or handler is missing.
-6. **`CSmokeContainer::ProcessMessage` 83.82.** The head copy, in-place
+5. **`CSmokeContainer::ProcessMessage` 83.82.** The head copy, in-place
    `LPBYTE data` payload cursor (`add eax,0x10/4; mov [ebp+8],eax`),
    `flags & 0x80` split, 32-cloud search/clear loops, `CSmoke::Init` argument
    order, `CFireFort::Reset` calls and both catch handlers are present and
@@ -221,7 +216,7 @@ following codegen ties:
    reference store at the else-loop head; and the spawn loop base/argument
    registers use eax instead of esi. Every statement, call, branch and handler
    is present; `COMMON_H/entity.h` is unchanged.
-7. **`CSmoke::Draw` 100.00.** Exact after the shared `SERVICE::DrawGridSprite`
+6. **`CSmoke::Draw` 100.00.** Exact after the shared `SERVICE::DrawGridSprite`
    signature was corrected to `float y`; the particle loop no longer needs a
    bit-cast temporary for the y coordinate.
 
