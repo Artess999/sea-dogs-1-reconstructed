@@ -2464,3 +2464,47 @@ on both sides`; reccmp reports `RansackShipExchangeButtonNotify (0x10007bc0) is
 Implemented **196 / 196**, perfect function rows **174 / 196**, datacmp 711
 variables / 0 issues, vtables 10/10 100%, `verexp` empty, annotation lint
 clean; `method_queue.py refresh` drops the row from the queue.
+
+## RansackTransferButtonNotify functional identity and matching closure (2026-12-25)
+
+REA IDA at `0x1000A170` (557 bytes) and the reconstructed source are now
+instruction-for-instruction identical: save `clicked = (m_result == 1)` and
+`dragStep = m_dragStep`, clear both fields, blit the button surface at the
+button rect, reset `m_hover = -1` and update the hovered button id for state 1
+(ids 0, 3 and 4), then if `clicked || dragStep != 0` switch on the button id:
+cases 8/10 and 9/11 scroll with `Input(256, 38/40, 0)` and return, case 7 walks
+the cargo weight loop and calls `AdjustItem` for available shop goods under
+capacity, cases 1/2 call `AdjustItem(+-dragStep, m_selectedIndex)` and return,
+case 0 switches to screen 15, case 5 switches to screen 1, and default falls
+through to `m_redraw = 1`.
+
+The row is **100.00%** (was 50.65%). Source-shape details required for the
+reference codegen:
+
+- Case 5 calls `RansackSwitchScreen(1)` through a `screen` local initialized
+  to 1 and changed to 15 in case 0; the shared call tail reuses the 1 loaded
+  for the state comparison. Case order in the source follows the reference
+  block order (8/10, 9/11, 7, 1, 2, 0/5, default).
+- In the case-7 weight loop, test `m_type != 1` in the integer branch first
+  (weight * goods) and the float branch with `(float)m_weight * m_goods *
+  0.05f`.
+- Keep `state = button->m_state` and initialize `id` from
+  `(state == 1) ? button->m_id : transfer->m_hover` before the hover guard;
+  this makes VC6 color `button` to ESI and `transfer` to EDI, reproduce the
+  entry schedule, and keep the case-7 commutative operand order (reference
+  loads weight from `[esi]` before multiplying `[ebx]`).
+
+Naming recheck: the canonical decorated symbol
+`?RansackTransferButtonNotify@@YIXPAVRansackButton@@PAVRansackTransfer@@@Z`
+confirms `void __fastcall (RansackButton *, RansackTransfer *)`. No reference
+RANSACK DLL ASCII or UTF-16 string contains `RansackTransferButtonNotify`,
+`RansackButton`, `RansackTransfer`, `dragStep`, `clicked`, `screen` or
+`state`; semantic names are retained.
+
+Measured with `SD1_TC=rtm`: `build.ps1 -Target RANSACK` and
+`build_debug_vc6.py --target RANSACK --skip-build` report `.text 0x1562a bytes
+on both sides`; reccmp reports `RansackTransferButtonNotify (0x1000a170) is
+100.00% similar to the original`, Accuracy **96.94%**, Progress **96.94%**,
+Implemented **196 / 196**, perfect function rows **175 / 196**, datacmp 711
+variables / 0 issues, vtables 10/10 100%, `verexp` empty, annotation lint
+clean; `method_queue.py refresh` drops the row from the queue.

@@ -604,64 +604,16 @@ void __fastcall RansackTransferButtonNotify(RansackButton *button, RansackTransf
     RansackBlitImage((int)transfer->m_screenSurface,
                      (int)reinterpret_cast<UI_BUTTON_STATE *>(button)->surfaces[button->m_state], button->m_rect.left,
                      button->m_rect.top, 1);
+    int screen = 1;
     transfer->m_hover = -1;
-    if (button->m_state == 1)
-    {
-        int id = button->m_id;
-        if (id == 0 || (id > 2 && id <= 4))
-            transfer->m_hover = id;
-    }
+    int state = button->m_state;
+    int id = (state == 1) ? button->m_id : transfer->m_hover;
+    if (state == 1 && (id == 0 || (id > 2 && id <= 4)))
+        transfer->m_hover = id;
     if (clicked || dragStep != 0)
     {
         switch (button->m_id)
         {
-            case 0:
-                RansackSwitchScreen(15);
-                break;
-            case 1:
-                transfer->AdjustItem(dragStep, transfer->m_selectedIndex);
-                transfer->m_redraw = 1;
-                return;
-            case 2:
-                transfer->AdjustItem(-dragStep, transfer->m_selectedIndex);
-                transfer->m_redraw = 1;
-                return;
-            case 5:
-                RansackSwitchScreen(15);
-                break;
-            case 7:
-                if ((int)g_ownShipIndex < 0)
-                    break;
-                {
-                    int capacity = g_worldData->m_ships[(int)g_ownShipIndex].capacity;
-                    int index = 3;
-                    if (transfer->m_itemCount > 3)
-                    {
-                        do
-                        {
-                            RANSACK_TRANSFER_SHIP_OVERLAY *ownShip = TransferShipOverlay(g_ownShip);
-                            int total = 0;
-                            int itemCount = transfer->m_weightItemCount;
-                            for (int i = 0; i < itemCount; ++i)
-                            {
-                                if (transfer->m_items[i].m_type == 1)
-                                    total = (int)((float)transfer->m_items[i].m_weight * ownShip->m_goods[i] * 0.05f
-                                                  + total);
-                                else
-                                    total = ownShip->m_goods[i] * transfer->m_items[i].m_weight + total;
-                            }
-                            if (total < capacity)
-                            {
-                                RANSACK_TRANSFER_SHIP_OVERLAY *shopShip = TransferShipOverlay(g_targetShip);
-                                int available = shopShip->m_goods[index];
-                                if (available > 0)
-                                    transfer->AdjustItem(available, index);
-                            }
-                            ++index;
-                        } while (index < transfer->m_itemCount);
-                    }
-                }
-                break;
             case 8:
             case 10:
                 if (dragStep > 0)
@@ -685,6 +637,52 @@ void __fastcall RansackTransferButtonNotify(RansackButton *button, RansackTransf
                     transfer->m_redraw = 1;
                     return;
                 }
+                break;
+            case 7:
+                if ((int)g_ownShipIndex < 0)
+                    break;
+                {
+                    int capacity = g_worldData->m_ships[(int)g_ownShipIndex].capacity;
+                    int index = 3;
+                    if (transfer->m_itemCount > 3)
+                    {
+                        do
+                        {
+                            RANSACK_TRANSFER_SHIP_OVERLAY *ownShip = TransferShipOverlay(g_ownShip);
+                            int total = 0;
+                            int itemCount = transfer->m_weightItemCount;
+                            for (int i = 0; i < itemCount; ++i)
+                            {
+                                if (transfer->m_items[i].m_type != 1)
+                                    total = ownShip->m_goods[i] * transfer->m_items[i].m_weight + total;
+                                else
+                                    total = (int)((float)transfer->m_items[i].m_weight * ownShip->m_goods[i] * 0.05f
+                                                  + total);
+                            }
+                            if (total < capacity)
+                            {
+                                RANSACK_TRANSFER_SHIP_OVERLAY *shopShip = TransferShipOverlay(g_targetShip);
+                                int available = shopShip->m_goods[index];
+                                if (available > 0)
+                                    transfer->AdjustItem(available, index);
+                            }
+                            ++index;
+                        } while (index < transfer->m_itemCount);
+                    }
+                }
+                break;
+            case 1:
+                transfer->AdjustItem(dragStep, transfer->m_selectedIndex);
+                transfer->m_redraw = 1;
+                return;
+            case 2:
+                transfer->AdjustItem(-dragStep, transfer->m_selectedIndex);
+                transfer->m_redraw = 1;
+                return;
+            case 0:
+                screen = 15;
+            case 5:
+                RansackSwitchScreen(screen);
                 break;
             default:
                 break;
