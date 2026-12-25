@@ -1,34 +1,33 @@
 # ABORDAGE_LOADER - first round record
 
-Status: **IN PROGRESS** (2026-12-23). First pass done: **50/50** catalogued
+Status: **IN PROGRESS** (2026-12-25). First pass done: **50/50** catalogued
 body rows implemented and matched (`Implemented == function_count`);
-`reccmp --nolib` reads Accuracy **98.89%**, Progress **98.89%**;
+`reccmp --nolib` reads Accuracy **99.79%**, Progress **99.79%**;
 `datacmp` **148 variables / 0 issues**; `verexp` empty; all **3 vtables 100%**;
-PE structural audit clean in the module range. Forty-seven function rows are
+PE structural audit clean in the module range. Forty-eight function rows are
 exact (`NormalizeAngle`, `CalcAngle`, `InitFace`, `Realize`, `ResolveIni`,
-`FindMarker`, `ProcessMessage(unsigned char *)` and the helper/loader bodies
-remain exact; `Execute` improved from 68.09% to **89.53%** in the 2026-12-23
-pass). Three rows are open compiler codegen tie-breaks (Init instruction
-scheduling, Execute frame-slot assignment and nonfade tail scheduling, and
-ExtractToken lazy save/loop order), with every reference call, branch, field
-offset, string, event and handler present.
+`FindMarker`, `ExtractToken`, `ProcessMessage(unsigned char *)` and the
+helper/loader bodies remain exact; `Execute` remains at **89.53%**). Two rows
+are open compiler codegen tie-breaks (Init instruction scheduling, and Execute
+frame-slot assignment and nonfade tail scheduling), with every reference call,
+branch, field offset, string, event and handler present.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.89%**, Progress **98.89%**, Implemented **100.00% (50 / 50)** |
-| exact rows | **47 / 50** function rows at 1.0 + **3 / 3** vtables at 100.00%; 3 open rows listed below |
+| `reccmp --nolib` | Accuracy **99.79%**, Progress **99.79%**, Implemented **100.00% (50 / 50)** |
+| exact rows | **48 / 50** function rows at 1.0 + **3 / 3** vtables at 100.00%; 2 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **148 variables, 0 issues** (all catalogued module globals/strings MATCH; literal-pool float/double constants except `g_zeroF`/`g_pi` are matched by value) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **3 tables, 100%**: `ABORDAGE_LOADER` `0x1000a0c8`, `Entity` `0x1000a0ec`, `IDF` `0x1000a17c` |
-| `.text` | ref **`0x8b3c`**, accepted/analysis **`0x8b22`** (-`0x1a`; analysis parity equal) |
+| `.text` | ref **`0x8b3c`**, accepted/analysis **`0x8b12`** (-`0x2a`; analysis parity equal) |
 | `.rdata` | ref **`0xa98`**, accepted **`0xa98`** (exact module constants/vtables layout; analysis shifts by debug-directory entry) |
 | `.data` | ref virtual **`0x24ed8`**, accepted/analysis **`0x3738`**; module initialized strings/constants/globals block matches the reference byte-for-byte (`datacmp` 148/148), remaining size difference is CRT/library closure |
 | `.reloc` | ref **`0xd16`**, ours **`0x8dc`** |
 | toolchain | VS6 **SP3** (`C2` 12.00.8447, module objects `0x0b/8447` x13 vs ref x14) + RTM `VC98\LIB`, `/ML`; Rich **`LIB-DIFF`** (verified benign discarded-TU/library closure: ref-only `0x0c1c7b` product 12 build 7291 = `AliasObj60` weak-alias objects x3; count diffs `0x10000` 63/50, `0xa1fe8` 81/65, `0xb20ff` 14/13, `0x131f62` 7/5; see "Rich LIB-DIFF" below) |
 | target row | `tools/recon/targets.json`: `libs` `[]`; cflags `/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy /Ow` (without `/Ow` accuracy drops to 86.78; default `/O2` drops to 87.70) |
-| analysis parity | `.text 0x8b22 bytes on both sides` (`build_debug_vc6.py --target ABORDAGE_LOADER --skip-build`) |
+| analysis parity | `.text 0x8b12 bytes on both sides` (`build_debug_vc6.py --target ABORDAGE_LOADER --skip-build`) |
 | structure audit | module range `0x10001000..0x10003683`: **no** `code`, `unclassified`, `data` or padding spans inside the module code range (there are 0 spans below `0x10003683`); no strong structure-only start; all unexplained spans are CRT/library at/above `0x100037c0`. `blindspots`: `gap-unexplained: 1 (0 with non-padding bytes)`, 2 outside-IDA starts (0 strong: `0x1000497b`, `0x1000870f`), Ghidra 178 procedures / 177 same-start / 29 IDA-only / 0 Ghidra-only |
 
 ## Inventory and catalogue
@@ -100,7 +99,7 @@ and **3 VTABLE** markers.
 | 0x10002fc0 | `ABORDAGE_LOADER_WORLD::LoadIslands` | `?LoadIslands@ABORDAGE_LOADER_WORLD@@QAEHXZ` | 100 |
 | 0x10003100 | `ABORDAGE_LOADER_WORLD::LoadAll` | `?LoadAll@ABORDAGE_LOADER_WORLD@@QAEXXZ` | 100 |
 | 0x10003190 | `FindMarker` (`#` marker / space scanner) | `FindMarker` | 100 |
-| 0x10003250 | `ExtractToken` (`#key#` tokenizer) | `ExtractToken` | 55.10 |
+| 0x10003250 | `ExtractToken` (`#key#` tokenizer) | `ExtractToken` | 100 |
 | 0x100032b0 | empty `ABORDAGE_LOADER_PATH` destructor (`ret`) | `??1ABORDAGE_LOADER_PATH@@QAE@XZ` | 100 |
 | 0x100032c0 | `ABORDAGE_LOADER_PATH` ctor (cwd + slash + dirs + interface.ini) | `??0ABORDAGE_LOADER_PATH@@QAE@PBD00@Z` | 100 |
 | 0x100033a0 | `ABORDAGE_LOADER_PATH::GetIniString` | `?GetIniString@ABORDAGE_LOADER_PATH@@QAEKPBD0PAD@Z` | 100 |
@@ -267,11 +266,7 @@ module debt.
    register/scheduler choices; every call, branch, field store, x87 arithmetic
    operation, string, camera event and entity write is present. Source
    declaration/order variants do not change the slot selection.
-3. **`ExtractToken` 55.10**: lazy callee-save placement (`ebp` pushed before
-   the argument guards in ours, after them in reference), loop rotation/
-   compare placement, and `ebx/ebp/edx` vs `ebp/edx` local roles; all three
-   null guards, delimiter scan, NUL terminator and positive-remaining
-   advance are present.
+
 ## Audit
 
 `blindspots --module ABORDAGE_LOADER`: 206 reference procedures, 169

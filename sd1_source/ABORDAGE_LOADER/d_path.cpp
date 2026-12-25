@@ -77,25 +77,18 @@ static const char *__fastcall ExtractToken(const char *source, char *destination
     if (!source || !destination || !delimiter)
         return 0;
 
-    int sourceLength = (int)strlen(source);
-    int remainingChars = sourceLength - 1;
-
-    if (sourceLength != 0)
+    char *dst = destination;
+    int remainingChars = (int)strlen(source);
+    while (remainingChars--)
     {
         char delimiterChar = *delimiter;
-        do
-        {
-            if (*source == delimiterChar)
-                break;
-            *destination++ = *source++;
-        } while (remainingChars--);
+        if (*source == delimiterChar)
+            break;
+        *dst++ = *source++;
     }
 
-    *destination = 0;
-
-    if (remainingChars > 0)
-        return source + 1;
-    return source;
+    *dst = 0;
+    return remainingChars > 0 ? source + 1 : source;
 }
 
 ABORDAGE_LOADER_PATH::~ABORDAGE_LOADER_PATH()
