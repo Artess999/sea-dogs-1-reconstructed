@@ -7,8 +7,8 @@
 
 struct MENU_FONT_GLYPH
 {
-    int cx;      // +0x00
-    int unk_04;  // +0x04
+    int unk_00;  // +0x00
+    int cx;      // +0x04
     int unk_08;  // +0x08
 };
 
@@ -28,8 +28,8 @@ struct MENU_FONT_ENTRY
     char faceName[0x100];         // +0x03C
     int bold;                     // +0x13C
     HFONT font;                   // +0x140
-    int unk_144;                  // +0x144
-    MENU_FONT_GLYPH glyphs[251];  // +0x148 .. +0xD0B
+    MENU_FONT_GLYPH glyphs[251];  // +0x144 .. +0xD07
+    int unk_d08;                  // +0xD08
 };
 
 union MENU_FONT_TAIL
