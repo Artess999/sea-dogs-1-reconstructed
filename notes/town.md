@@ -234,7 +234,6 @@ Rows below 70% (all verified as above):
 | 0x10002220 | `TWN_GAME_SHIP::UpdateExperience` | 53.40% |
 | 0x10002400 | `TWN_GAME_SHIP::GetSkill` | 55.88% |
 | 0x1000cdb0 | `TWN_TRADE::ChangeQuantity` | 55.94% |
-| 0x1000f900 | `TWN_2D::AttachEditBoxButtons` | 56.45% |
 | 0x10006940 | `TWN_SHIPYARD::Input` | 56.92% |
 | 0x10002380 | `TWN_GAME_SHIP::FleetAssign` | 57.50% |
 | 0x1000eac0 | `TWN_PATH::ResolveTemplate` | 58.06% |
@@ -1682,3 +1681,30 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   `int __thiscall TWN_SHIPYARD::Input(int, int, int)`; no reference TOWN DLL
   string mentions `Input`, `event`, `wParam` or `lParam`, so the semantic
   parameter names are retained.
+
+## `TWN_2D::AttachEditBoxButtons` exact match (2026-12-25)
+
+- Functional identity checked against REA IDA `0x1000f900` (377 bytes):
+  the reference validates `edit`, scans `m_widgets[0..m_widgetCount]` for it,
+  creates the UP button with id 0 / `rc1`, assigns `edit->m_scrollUp`, calls
+  `SetSize(60)`, then repeats for the DOWN button with id 1 / `rc2` and
+  `edit->m_scrollDown`. The reconstruction's duplicated `new`/`Setup`/widget
+  registration blocks were wrong in source shape: the reference is the
+  inlined body of two `TWN_2D::CreateButton` calls (the same function is at
+  `0x1000f720`). Calling `CreateButton(0, rc1, state, flags,
+  (int)TWN_NoopCallback, (int)edit)` and `CreateButton(1, rc2, ...)` lets
+  VC6 `/Ob2` inline both calls and reproduces the reference 134-instruction
+  sequence exactly: `esi` holds `this`, `edi` holds the button pointer, the
+  two inline call sites keep their three separate down failure/success
+  return tails, and every call/offset/branch matches.
+- `TWN_2D::AttachEditBoxButtons` is now **100.00%** and drops out of the method
+  queue; re-measured TOWN Accuracy/Progress **94.32% / 94.32%**, Implemented
+  **210 / 210**, perfect function rows **177 / 210**, `.text` parity
+  `0x1862a bytes on both sides`, `datacmp` 861 variables / 0 issues, 10/10
+  vtables 100%, `verexp` empty.
+- Naming recheck: decorated symbol
+  `?AttachEditBoxButtons@TWN_2D@@QAEXPAVTWN_EDITBOX@@PAUtagRECT@@1HH@Z`
+  confirms `void __thiscall TWN_2D::AttachEditBoxButtons(TWN_EDITBOX *,
+  RECT *, RECT *, int, int)`. No reference TOWN DLL string mentions
+  `AttachEditBoxButtons` or its local names, so the semantic names (`edit`,
+  `rc1`, `rc2`, `state`, `extraFlags`, `flags`, `up`, `down`) are retained.

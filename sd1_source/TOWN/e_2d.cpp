@@ -100,41 +100,11 @@ void TWN_2D::AttachEditBoxButtons(TWN_EDITBOX *edit, RECT *rc1, RECT *rc2, int s
 
     int flags = extraFlags | 0x10;
 
-    TWN_BUTTON *up = new TWN_BUTTON(m_owner);
-    if (up)
-    {
-        if (!up->Setup(0, rc1, state, flags, (int)TWN_NoopCallback, (int)edit))
-        {
-            static_cast<TWN_CONTROL *>(up)->~TWN_CONTROL();
-            operator delete(up);
-            up = 0;
-        }
-        else
-        {
-            m_widgets[m_widgetCount] = up;
-            m_widgets[m_widgetCount]->m_type = 0;
-            ++m_widgetCount;
-        }
-    }
+    TWN_BUTTON *up = CreateButton(0, rc1, state, flags, (int)TWN_NoopCallback, (int)edit);
     edit->m_scrollUp = up;
     up->SetSize(60);
 
-    TWN_BUTTON *down = new TWN_BUTTON(m_owner);
-    if (down)
-    {
-        if (!down->Setup(1, rc2, state, flags, (int)TWN_NoopCallback, (int)edit))
-        {
-            static_cast<TWN_CONTROL *>(down)->~TWN_CONTROL();
-            operator delete(down);
-            down = 0;
-        }
-        else
-        {
-            m_widgets[m_widgetCount] = down;
-            m_widgets[m_widgetCount]->m_type = 0;
-            ++m_widgetCount;
-        }
-    }
+    TWN_BUTTON *down = CreateButton(1, rc2, state, flags, (int)TWN_NoopCallback, (int)edit);
     edit->m_scrollDown = down;
     down->SetSize(60);
 }
