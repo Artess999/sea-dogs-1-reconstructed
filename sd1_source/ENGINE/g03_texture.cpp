@@ -95,52 +95,45 @@ int ENGINE::CreateTexture(const char *uni_name, int, int width, int height, int 
     try
     {
         char uniqueName[256];
-        wsprintfA(uniqueName, g_strTextureFileFormat, uni_name);
+        char *name = uniqueName;
+        wsprintfA(name, g_strTextureFileFormat, uni_name);
 
         int dataIndex = 0;
-        while (dataIndex < 2048)
-        {
-            if (!m_textureData[dataIndex].m_pixels)
-                break;
+        while (dataIndex < 2048 && m_textureData[dataIndex].m_pixels)
             ++dataIndex;
-        }
-        G03_TEXTURE_DATA *data = &m_textureData[dataIndex];
-        data->m_width = width;
-        data->m_height = height;
-        data->m_flags = 1;
-        data->m_pixels = (byte *)::operator new(2 * height * width);
+
+        m_textureData[dataIndex].m_width = width;
+        m_textureData[dataIndex].m_height = height;
+        m_textureData[dataIndex].m_flags = 1;
+        byte *pixels = (byte *)::operator new(2 * width * height);
         *outDataIndex = dataIndex;
+        m_textureData[dataIndex].m_pixels = pixels;
 
         for (int i = 0; i < 2048; ++i)
         {
-            if (_strcmpi(m_textureEntries[i].m_name, uniqueName) == 0)
+            if (_strcmpi(m_textureEntries[i].m_name, name) == 0)
                 return i;
         }
 
         int empty = 0;
-        while (empty < 2048)
-        {
-            if (m_textureEntries[empty].m_name[0] == 0)
-                break;
+        while (empty < 2048 && m_textureEntries[empty].m_name[0] != 0)
             ++empty;
-        }
         if (empty == 2048)
             return -1;
 
-        G03_TEXTURE_ENTRY *entry = &m_textureEntries[empty];
-        strcpy(entry->m_name, uniqueName);
-        if (entry->m_name[0] == '*')
+        strcpy(m_textureEntries[empty].m_name, name);
+        if (m_textureEntries[empty].m_name[0] == '*')
             return -1;
 
-        entry->m_surface = NULL;
-        entry->m_lastUsedFrame = 0;
-        entry->m_usage = 0;
-        entry->m_width = width;
-        entry->m_height = height;
-        entry->m_pixelFormat = format;
-        entry->m_data = data;
-        entry->m_width = data->m_width;
-        entry->m_height = data->m_height;
+        m_textureEntries[empty].m_surface = NULL;
+        m_textureEntries[empty].m_lastUsedFrame = 0;
+        m_textureEntries[empty].m_usage = 0;
+        m_textureEntries[empty].m_width = width;
+        m_textureEntries[empty].m_height = height;
+        m_textureEntries[empty].m_pixelFormat = format;
+        m_textureEntries[empty].m_data = &m_textureData[dataIndex];
+        m_textureEntries[empty].m_width = m_textureData[dataIndex].m_width;
+        m_textureEntries[empty].m_height = m_textureData[dataIndex].m_height;
         BindTexture(empty, 0);
         return empty;
     }
