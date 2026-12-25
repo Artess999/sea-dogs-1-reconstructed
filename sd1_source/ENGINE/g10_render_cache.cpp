@@ -398,17 +398,17 @@ void ENGINE_LIGHT_CACHE::InitLight(G10_LAYER_NODE *node, int layerSlot)
     int blue = (int)(layer->m_layerData.m_lightB * layer->m_layerData.m_lightScale * 255.0f);
     color = (dword)(((red << 8) | green) << 8 | blue);
 
-    dword flags = node->u.f.flags;
-    if ((flags & 2) == 0 || (flags & 0x0C00) == 0)
+    if ((node->u.f.flags & 2) == 0 || (node->u.f.flags & 0x0C00) == 0)
         return;
     int meshId = node->u.f.meshRef.meshId;
     if (meshId == -1)
         return;
 
     int maxCount = cache->SetAnimIndex(meshId, -1);
+    int i = 0;
     if (maxCount <= 0)
         return;
-    for (int i = 0; i < maxCount; ++i)
+    for (; i < maxCount; ++i)
     {
         cache->SetAnimIndex(meshId, i);
         int subCount = cache->GetFrameCount(meshId);
@@ -417,15 +417,18 @@ void ENGINE_LIGHT_CACHE::InitLight(G10_LAYER_NODE *node, int layerSlot)
             void *keyBase;
             void *keyBase2;
             G04_TRACK *sub = cache->GetTrack(&keyBase, &keyBase2, meshId, j);
-            if ((sub->m_flags & 0x10) == 0 && sub->m_frameBase > 0)
+            if ((sub->m_flags & 0x10) == 0)
             {
-                G10_GEOM_VERTEX *vertices = ViewAs<G10_GEOM_VERTEX>(keyBase);
-                for (int k = 0; k < sub->m_frameBase; ++k)
+                int vertexCount = sub->m_frameBase;
+                if (vertexCount > 0)
                 {
-                    if ((vertices[k].color2 & 0x1000000) == 0)
+                    for (int k = 0; k < vertexCount; ++k)
                     {
-                        vertices[k].color1 = color;
-                        vertices[k].color2 = 0;
+                        if ((ViewAs<G10_GEOM_VERTEX>(keyBase)[k].color2 & 0x1000000) == 0)
+                        {
+                            ViewAs<G10_GEOM_VERTEX>(keyBase)[k].color1 = color;
+                            ViewAs<G10_GEOM_VERTEX>(keyBase)[k].color2 = 0;
+                        }
                     }
                 }
             }
