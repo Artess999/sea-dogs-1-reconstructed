@@ -77,9 +77,7 @@ struct CAMERA_ENTITY
 struct CAMERA_VIEW
 {
     byte pad_000[0x18];  // +0x00 .. +0x17
-    float x;             // +0x18
-    float y;             // +0x1C
-    float z;             // +0x20
+    CVECTOR pos;         // +0x18 .. +0x23
     float pitch;         // +0x24
     float yaw;           // +0x28
     float roll;          // +0x2C
@@ -122,17 +120,19 @@ public:
     CAMERA_CONTROL_ENTRY m_entries[0x60];  // +0x104 ..
 };
 
+// One 4-byte message payload word.
+union CAMERA_FOLLOW_WORD
+{
+    dword d;
+    float f;
+};
+
 // Payload overlay for the message types this module handles. The payload
-// starts at MESSAGE::reserved (+0x10) and can be read as dwords or floats.
+// starts at MESSAGE::reserved (+0x10).
 struct CAMERA_FOLLOW_MESSAGE
 {
-    MESSAGE_HEAD head;  // +0x00
-
-    union
-    {
-        dword dwords[6];  // +0x10 ..
-        float floats[6];  // +0x10 ..
-    };
+    MESSAGE_HEAD head;             // +0x00
+    CAMERA_FOLLOW_WORD params[1];  // +0x10
 };
 
 class CAMERA_FOLLOW_BASE : public Entity
