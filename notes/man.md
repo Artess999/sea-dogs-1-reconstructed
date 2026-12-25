@@ -232,8 +232,11 @@ present in each residual body. The four open rows (plus the effective
 `MAN::ProcessMessage(DWORD,DWORD,DWORD)` at `0x10002150` is raw 100%: all
 seven dispatch handlers use `break` to a single final `return 1;` (no inner
 `default:`), so the compiler shrink-wraps `push ebx` after the `fade == 0`
-early return; WM_KEYDOWN switches on `Find(...) - 24` with cases 0/1/2/3/14/15,
-and WM_KEYUP switches on the raw `Find(...)` result with cases 24/25/26.
+early return; WM_KEYDOWN switches on `Find(MAN_CONTROL_GROUP_MAN, ...)` with
+named slots (`MAN_CONTROL_SLOT_ACTION`/`RUN`/`TURN_LEFT`/`TURN_RIGHT`/
+`FORWARD`/`BACK`, raw indices 27/26/38/39/24/25), and WM_KEYUP switches on the
+raw `Find(...)` result with slots 24/25/26 (`FORWARD`/`BACK`/`RUN`); the enum
+constants compile to the same switch tables.
 
 All other 27 function rows are raw 100% (including `MAN_CONTROLS::Find`,
 fixed by iterating `m_entries[i]` directly instead of an `entry *` local so

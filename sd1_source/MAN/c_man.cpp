@@ -281,34 +281,34 @@ dword MAN::ProcessMessage(dword msg, dword wParam, dword lParam)
     {
         case WM_KEYDOWN:
         {
-            switch (m_controls->Find(1, (int)wParam) - 24)
+            switch (m_controls->Find(MAN_CONTROL_GROUP_MAN, (int)wParam))
             {
-                case 3:
+                case MAN_CONTROL_SLOT_ACTION:
                     m_api->Send_Message(0x0B80, m_api->FindEntityByName("land_sector", 0), 0, 0, 0);
                     break;
-                case 2:
+                case MAN_CONTROL_SLOT_RUN:
                     m_idleTime = 0;
                     m_runEnabled = 1;
                     break;
-                case 14:
+                case MAN_CONTROL_SLOT_TURN_LEFT:
                     m_model->angle -= 0.062831856f;
                     m_idleTime = 0;
                     m_rotateRightKey = 0;
                     m_rotateLeftKey = 1;
                     break;
-                case 15:
+                case MAN_CONTROL_SLOT_TURN_RIGHT:
                     m_model->angle += 0.062831856f;
                     m_idleTime = 0;
                     m_rotateLeftKey = 0;
                     m_rotateRightKey = 1;
                     break;
-                case 0:
+                case MAN_CONTROL_SLOT_FORWARD:
                     m_idleTime = 0;
                     if (!m_controlsLocked)
                         m_walkForward = 1;
                     m_forwardKeyDown = 1;
                     break;
-                case 1:
+                case MAN_CONTROL_SLOT_BACK:
                     m_idleTime = 0;
                     if (!m_controlsLocked)
                     {
@@ -321,17 +321,17 @@ dword MAN::ProcessMessage(dword msg, dword wParam, dword lParam)
         }
         case WM_KEYUP:
         {
-            switch (m_controls->Find(1, (int)wParam))
+            switch (m_controls->Find(MAN_CONTROL_GROUP_MAN, (int)wParam))
             {
-                case 24:
+                case MAN_CONTROL_SLOT_FORWARD:
                     m_walkForward = 0;
                     m_forwardKeyDown = 0;
                     break;
-                case 25:
+                case MAN_CONTROL_SLOT_BACK:
                     m_walkBack = 0;
                     m_walkBackLatched = 0;
                     break;
-                case 26:
+                case MAN_CONTROL_SLOT_RUN:
                     m_stepDelay = 0;
                     m_runEnabled = 0;
                     break;

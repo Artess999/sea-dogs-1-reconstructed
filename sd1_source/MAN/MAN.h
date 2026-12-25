@@ -58,6 +58,24 @@ struct MAN_CONTROL_ENTRY
     dword m_altCode;  // +0x10 alternate binding code
 };
 
+// Control groups stored in MAN_CONTROL_ENTRY::m_type.
+enum MAN_CONTROL_GROUP
+{
+    MAN_CONTROL_GROUP_MAN = 1
+};
+
+// Fixed slots used by MAN's movement keys (the raw table indices returned
+// by MAN_CONTROLS::Find).
+enum MAN_CONTROL_SLOT
+{
+    MAN_CONTROL_SLOT_FORWARD = 24,
+    MAN_CONTROL_SLOT_BACK = 25,
+    MAN_CONTROL_SLOT_RUN = 26,
+    MAN_CONTROL_SLOT_ACTION = 27,
+    MAN_CONTROL_SLOT_TURN_LEFT = 38,
+    MAN_CONTROL_SLOT_TURN_RIGHT = 39
+};
+
 class MAN_CONTROLS
 {
 public:
