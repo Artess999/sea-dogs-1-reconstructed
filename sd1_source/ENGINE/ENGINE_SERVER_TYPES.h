@@ -188,6 +188,9 @@ struct CSOUND_TIMER
     float m_scale;             // +0x24
 
     CSOUND_TIMER();  // 0x426350 (G03)
+    ~CSOUND_TIMER()
+    {
+    }
     dword Update();  // 0x426370 (G03)
 };
 
@@ -292,47 +295,10 @@ class ENGINE_ENTITY;
 // that survive in individual reconstruction groups are kept as anonymous
 // unions at the same offsets; all layout differences now live in one place.
 // ---------------------------------------------------------------------------
-class ENGINE_SERVER
+// SERVER object layout and front-end methods.
+class SERVER
 {
 public:
-    // runtime / init
-    void ChangeMode(const ENGINE_CONFIG *config, int directCopy);
-    int Shutdown();
-    int OpenResourceStub(int type, dword name);
-    int LoadResourceByName(int type, const char *name);
-    void ReleaseLoadedResource(void *resource);
-    int SetErrorText(const char *text);
-
-    // frame
-    int SetWorldState(int mode, int handle, int value);
-
-    // messages / cores
-    int QueueMessage(const void *message);
-    int PushEvent(dword message, dword wParam, dword lParam);
-    void *ProcessSystemMessage(MESSAGE *message);
-    int CreateCore(const char *fileName);
-    int GetCoreIndex(int handle);
-    int GetCoreId(int handle);
-    int DestroyCore(int handle);
-    int IsCoreValid(int handle);
-    int SetCoreState(int handle, int shareMode, int paused, int shareLimit);
-    void *GetCoreVisual(int handle);
-    int MoveCoreZOrder(int handle, int direction);
-    void RenderCoreItem(int handle, int itemIndex);
-
-    // modules / resource names
-    int LoadModule(const char *name);
-    int RegisterData(const char *name);
-    int OpenResourceByName(const char *moduleName, const char *dataName);
-    int InvokeModuleCreate(dword handle);
-    void ReleaseResource(dword handle);
-    int GetResourceNames(dword handle, char **moduleName, char **dataName);
-    void ReleaseModule(int index);
-    void ReleaseModuleByName(const char *name);
-    void UnloadByName(const char *argModule, const char *argData);
-    int FindModule(const char *name);
-    int FindResourceHandle(const char *argModule, const char *argData);
-
     // layout: layers A (20 x 52) and B (20 x 52)
     union
     {
@@ -533,12 +499,6 @@ public:
     dword m_exclusiveLayerActive;  // +0x49A78
 
     dword m_unk_49A7C;  // +0x49A7C
-};
-
-// G01 SERVER methods layered on the shared layout.
-class SERVER : public ENGINE_SERVER
-{
-public:
     SERVER();   // 0x41e530
     ~SERVER();  // 0x41e760
 
@@ -561,7 +521,64 @@ public:
     void AppendTrace(const char *text);                                       // 0x422a30
     void NotifyExclusiveLayer();                                              // 0x422b90
     void SetSoundEnabled(dword enabled);                                      // 0x422bc0
+
+    // Inline view forwarders for SERVER methods that invoke core server calls.
+    int LoadModule(const char *name);
+    void *ProcessSystemMessage(MESSAGE *message);
 };
+
+// Server core/runtime methods layered on the shared SERVER layout.
+class ENGINE_SERVER : public SERVER
+{
+public:
+    // runtime / init
+    void ChangeMode(const ENGINE_CONFIG *config, int directCopy);
+    int Shutdown();
+    int OpenResourceStub(int type, dword name);
+    int LoadResourceByName(int type, const char *name);
+    void ReleaseLoadedResource(void *resource);
+    int SetErrorText(const char *text);
+
+    // frame
+    int SetWorldState(int mode, int handle, int value);
+
+    // messages / cores
+    int QueueMessage(const void *message);
+    int PushEvent(dword message, dword wParam, dword lParam);
+    void *ProcessSystemMessage(MESSAGE *message);
+    int CreateCore(const char *fileName);
+    int GetCoreIndex(int handle);
+    int GetCoreId(int handle);
+    int DestroyCore(int handle);
+    int IsCoreValid(int handle);
+    int SetCoreState(int handle, int shareMode, int paused, int shareLimit);
+    void *GetCoreVisual(int handle);
+    int MoveCoreZOrder(int handle, int direction);
+    void RenderCoreItem(int handle, int itemIndex);
+
+    // modules / resource names
+    int LoadModule(const char *name);
+    int RegisterData(const char *name);
+    int OpenResourceByName(const char *moduleName, const char *dataName);
+    int InvokeModuleCreate(dword handle);
+    void ReleaseResource(dword handle);
+    int GetResourceNames(dword handle, char **moduleName, char **dataName);
+    void ReleaseModule(int index);
+    void ReleaseModuleByName(const char *name);
+    void UnloadByName(const char *argModule, const char *argData);
+    int FindModule(const char *name);
+    int FindResourceHandle(const char *argModule, const char *argData);
+};
+
+inline int SERVER::LoadModule(const char *name)
+{
+    return static_cast<ENGINE_SERVER *>(this)->LoadModule(name);
+}
+
+inline void *SERVER::ProcessSystemMessage(MESSAGE *message)
+{
+    return static_cast<ENGINE_SERVER *>(this)->ProcessSystemMessage(message);
+}
 
 // ---------------------------------------------------------------------------
 // Canonical shared engine objects used by multiple reconstruction groups.

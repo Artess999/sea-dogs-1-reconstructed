@@ -95,10 +95,9 @@ SERVER::SERVER()  // 0x41e530
         m_layerFlags[i] = 0xFFFFFFFF;
     }
 
-    memset(m_zero_22AE4, 0, sizeof(m_zero_22AE4));
-
     m_layerCount = 0;
     m_traceSize = 0;
+    memset(m_zero_22AE4, 0, sizeof(m_zero_22AE4));
     m_unk_36AEC = 0;
     m_unk_36AF0 = 0;
     m_movieApi.m_unk_08 = 0;
@@ -116,17 +115,16 @@ SERVER::SERVER()  // 0x41e530
     m_auxHandle = 0;
     m_unk_498BC = 0;
     m_unk_36B78 = 0;
-    m_cursorSaved.x = 0;
-    m_cursorSaved.y = 0;
+    memset(&m_cursorSaved, 0, sizeof(m_cursorSaved));
 
-    memset(m_unk_0410, 0, sizeof(m_unk_0410));
     m_api.m_endSceneCountdown = 0;
     m_restartRequested = 0;
+    memset(m_unk_0410, 0, sizeof(m_unk_0410));
 
-    strcpy(m_config.language, g_strEnglishLocale);
     m_config.musicOff = 1;
     m_config.systemMonitor = 0;
     m_config.sleepTime = 0;
+    strcpy(m_config.language, g_strEnglishLocale);
     g_logPointer = &g_log;
     m_config.unk_94 = 0;
     m_unk_49A64 = 0;
