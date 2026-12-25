@@ -19,46 +19,40 @@ struct MAP_EVENT_MESSAGE
 
 void CMainMap::OpenIsland(char *_NewIslandName, BOOL set_ship)
 {
+    int i;
     try
     {
-        int islandIndex = -1;
-        for (int i = 0; i < m_islandCount; ++i)
+        for (i = 0; i < m_islandCount; ++i)
         {
             if (!_strcmpi(_NewIslandName, m_islands[i].name))
-            {
-                islandIndex = i;
                 break;
-            }
         }
-        if (islandIndex < 0 || islandIndex >= m_islandCount)
-            return;
-        int cell = m_islands[islandIndex].mapCell;
-        int row = cell / 20;
-        int col = cell % 20;
-        int tx = col * 60 + 30;
-        int ty = row * 60 + 30;
-        m_mapShiftX = (float)(tx - (int)((float)m_mapRect.right * g_half));
-        m_mapShiftY = (float)(ty - (int)((float)m_mapRect.bottom * g_half));
-        if (set_ship)
+        if (i < m_islandCount)
         {
-            m_shipX = (float)tx;
-            m_shipY = (float)ty;
+            int cell = m_islands[i].mapCell;
+            int cellRow = cell / 20;
+            int col = cell - cellRow * 20;
+            int shiftedX = (int)((float)(col * 60 + 30) - (float)m_mapRect.right * g_half);
+            int shiftedY = (int)((float)(cellRow * 60 + 30) - (float)m_mapRect.bottom * g_half);
+            m_mapShiftX = (float)shiftedX;
+            m_mapShiftY = (float)shiftedY;
+            if (set_ship)
+            {
+                m_shipX = (float)(col * 60 + 30);
+                m_shipY = (float)(cellRow * 60 + 30);
+            }
+            OpenIsland((long)i, (long)cell);
         }
-        OpenIsland((long)islandIndex, (long)cell);
     }
     catch (int e)
     {
-        if (g_log)
-        {
-            g_log->AppendTrace((void *)e);
-            g_log->AppendTrace(g_logOpenIslandByName);
-        }
+        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace(g_logOpenIslandByName);
         throw 0;
     }
     catch (...)
     {
-        if (g_log)
-            g_log->AppendTrace(g_logOpenIslandByName);
+        g_log->AppendTrace(g_logOpenIslandByName);
         throw;
     }
 }

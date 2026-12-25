@@ -1,5 +1,39 @@
 # MAP.dll - reconstruction notes (first pass)
 
+## CMainMap::OpenIsland(char *, int) functional identity and matching closure (2026-12-25)
+
+REA IDA at `0x10006420` (`0x10006420..0x100065b5`, main body plus both EH catch
+handlers) confirms the complete body: scan `m_islands[i].name` with `_strcmpi`
+from `i = 0` until a match, skip the body when `i >= m_islandCount`, read
+`m_islands[i].mapCell`, derive `cellRow = cell / 20` and
+`col = cell - cellRow * 20`, compute integer shifted coordinates
+`shiftedX = (int)((float)(col * 60 + 30) - (float)m_mapRect.right * g_half)`
+and the matching Y expression with `m_mapRect.bottom`, store them into
+`m_mapShiftX`/`m_mapShiftY`, set `m_shipX`/`m_shipY` to the cell centre floats
+when `set_ship` is nonzero, and call `OpenIsland((long)i, (long)cell)`. Both
+catch handlers log `g_logOpenIslandByName` unconditionally and rethrow (the
+`int` catch also appends the exception value).
+
+The 40.93% row used an `islandIndex = -1` search result and an early `return`
+when not found, kept separate `tx`/`ty` locals with the wrong shift expression
+(`tx - (int)(right * g_half)` instead of the float subtraction truncated once),
+and guarded the catches with `if (g_log)`. Removing `islandIndex` and wrapping
+the body in `if (i < m_islandCount)` shares the single epilogue, and declaring
+the integer shift results in locals with reference hash-bucket order
+(`col` 0, `shiftedX` 4, `cellRow` 6, `shiftedY` 7, `cell` 14; `i` at function
+scope) reproduces the reference frame and instruction stream exactly, leaving
+an empty diff. Naming recheck: the canonical decorated symbol
+`?OpenIsland@CMainMap@@QAEXPADH@Z` confirms
+`void __thiscall CMainMap::OpenIsland(char *, int)`, and the reference trace
+string `g_logOpenIslandByName` reads
+`"void CMainMap::OpenIsland(char *_NewIslandName,BOOL set_ship)"`, confirming
+the parameter names; no reference string names the locals, so the semantic
+names are kept. The row is now 100.00% with an empty diff and left the queue.
+Measured after a full rebuild: `.text 0x1924a bytes on both sides`; reccmp
+`--nolib` Accuracy **92.99%**, Progress **91.13%**, Implemented **97.99%
+(195 / 199)**; `datacmp` 738 variables, 0 issues; analysis parity clean;
+annotations lint clean.
+
 ## CMainMap::Execute functional identity and matching residue (2026-12-25)
 
 REA IDA at `0x100067f0` (`0x100067f0..0x1000794c`, main body plus both catch
