@@ -92,7 +92,7 @@ public:
         m_presetIndex = 11;
         m_dayFlag = 0;
         m_count = 0;
-        m_lastDay = 1;
+        m_cycleDays = 1;
         m_speed = 0.0f;
         m_flags = 0xFFFFFFFF;
         memset(m_presets, 0, sizeof(m_presets));
@@ -115,7 +115,7 @@ public:
     int m_dayFlag;      // +0x088
     int unk_08C;        // +0x08C
     int m_count;        // +0x090
-    int m_lastDay;      // +0x094
+    int m_cycleDays;    // +0x094
 
     SUN_PRESET m_presets[64];  // +0x098 .. +0x11B97
 

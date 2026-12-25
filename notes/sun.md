@@ -71,7 +71,7 @@ Two vtables (both 100%):
 Fixed fields:
 `+0x004..+0x083` base/padding (`m_0C=1` in Init), `+0x084 m_presetIndex`
 (initial 11, overwritten from the first ini line), `+0x088 m_dayFlag`,
-`+0x08C` unused, `+0x090 m_count`, `+0x094 m_lastDay`, `+0x098 m_presets[64]`
+`+0x08C` unused, `+0x090 m_count`, `+0x094 m_cycleDays`, `+0x098 m_presets[64]`
 (each 0x46C), `+0x11B98 m_angle` (pi/4 default), `+0x11B9C m_time` (hours,
 negative), `+0x11BA0 m_speed`, `+0x11BA4 m_flags` (default `0xFFFFFFFF`),
 `+0x11BA8 m_textureSun`, `+0x11BAC m_textureMoon`, `+0x11BB0 m_api`,
@@ -92,7 +92,7 @@ four 256-byte texture name buffers at +0x68/+0x168/+0x268/+0x368, and
 `m_windSpeed` at +0x468 (case 0 sets it to 1.0; case 30 parses it).
 
 The constructor inlined into `CreateEntity` initialises `m_presetIndex=11`,
-`m_dayFlag=0`, `m_count=0`, `m_lastDay=1`, `m_speed=0`, `m_flags=-1` and
+`m_dayFlag=0`, `m_count=0`, `m_cycleDays=1`, `m_speed=0`, `m_flags=-1` and
 `memset`s the 64 presets to zero.
 
 ## Behaviour
@@ -158,7 +158,7 @@ The constructor inlined into `CreateEntity` initialises `m_presetIndex=11`,
     non-null calls event slot `0xB8` with `(0xBC5,5,0,0)` and takes the
     returned pointer (else falls back to the message pointer); if the pointer
     is non-null overrides `m_time = -(wordE8*0.016666668f + wordEC)`; computes
-    `m_lastDay = ceil(lastPreset.angle*0.041666668f)`, normalises `m_time`
+    `m_cycleDays = ceil(lastPreset.angle*0.041666668f)`, normalises `m_time`
     into range with a `new == old` guard, scans presets for
     `preset[i].angle <= -m_time < preset[i+1].angle` (last preset if none),
     stores `m_presetIndex`, calls `UpdateWeather()` and returns 1.
@@ -278,7 +278,7 @@ no ref-only or ours-only entries. Those flags were added to the `SUN` row of
    `add eax,0x10; add eax,4` pointer materialisation), and the type-14
    `source` if/else matches the reference's `cmp eax,edi; je fallback; call
    ...; jmp; fallback: mov eax,[arg]` shape. The day-length expression uses
-   the `m_lastDay` field directly (matching the reference FPU condition),
+   the `m_cycleDays` field directly (matching the reference FPU condition),
    the type-14 `dayLength` local is scoped inside the branch, and the
    type-13 loop keeps the common subexpression in x87, matching the reference
    FPU schedule. Remaining differences are register allocation / schedule:
