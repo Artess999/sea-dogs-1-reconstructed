@@ -303,52 +303,46 @@ void CMainMap::DrawIslands()
     {
         if (m_currentIsland >= 0)
             m_editDesc->SetText(m_islands[m_currentIsland].text);
-        CEdit *edit = m_editIsland;
-        if (edit->m_enabled)
+        if (!m_editIsland->m_enabled)
+            return;
+        RECT rc = m_editIsland->m_rect;
+        MapBlitScaled(m_canvasSurface, m_backgroundSurface, &m_editIsland->m_rect, 0, 0, 0);
+        int textWidth;
+        int textHeight;
+        g_font->MeasureText(m_editIsland->m_fontName, m_editIsland->m_fontSize, 1, g_islandListMeasureChars, &textWidth,
+                            &textHeight);
+        int lineNo = 0;
+        int slot = m_scroll->m_scrollPos;
+        for (; slot < m_scroll->m_scrollPos + m_scroll->m_pageSize; ++slot)
         {
-            MapBlitScaled(m_canvasSurface, m_backgroundSurface, &edit->m_rect, 0, 0, 0);
-            int outWidth = 0;
-            int outHeight = 0;
-            g_font->MeasureText(edit->m_fontName, edit->m_fontSize, 1, g_islandListMeasureChars, &outWidth, &outHeight);
-            int line = 0;
-            int start = m_scroll->m_scrollPos;
-            int end = start + m_scroll->m_pageSize;
-            for (int pos = start; pos < end; ++pos)
+            if (slot >= m_visibleIslandCount)
+                continue;
+            int y = lineNo * textHeight + m_editIsland->m_rect.top;
+            int x = m_editIsland->m_rect.left;
+            if (m_visibleIslands[slot] == m_currentIsland)
             {
-                if (pos >= m_visibleIslandCount)
-                    continue;
-                int y = line * outHeight + edit->m_rect.top;
-                int x = edit->m_rect.left;
-                int islandIndex = m_visibleIslands[pos];
-                if (islandIndex == m_currentIsland)
-                {
-                    RECT hl;
-                    hl.left = x;
-                    hl.top = y;
-                    hl.right = edit->m_rect.right;
-                    hl.bottom = y + outHeight;
-                    MapBlitRect(m_canvasSurface, g_highlightTexture, &hl, 0);
-                }
-                MapDrawText(g_font, edit->m_fontName, edit->m_fontSize, m_canvasSurface, x, y, 0, 1,
-                            (COLORREF)edit->m_color, g_islandListTextFormat, m_islands[islandIndex].displayName);
-                ++line;
+                rc.left = m_editIsland->m_rect.left;
+                rc.right = m_editIsland->m_rect.right;
+                rc.top = y;
+                rc.bottom = y + textHeight;
+                MapBlitRect(m_canvasSurface, g_highlightTexture, &rc, 0);
             }
-            m_redraw = 1;
+            MapDrawText(g_font, m_editIsland->m_fontName, m_editIsland->m_fontSize, m_canvasSurface, x, y, 0, 1,
+                        (COLORREF)m_editIsland->m_color, g_islandListTextFormat,
+                        m_islands[m_visibleIslands[slot]].displayName);
+            ++lineNo;
         }
+        m_redraw = 1;
     }
     catch (int e)
     {
-        if (g_log)
-        {
-            g_log->AppendTrace((void *)e);
-            g_log->AppendTrace(g_logDrawIslands);
-        }
+        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace(g_logDrawIslands);
         throw 0;
     }
     catch (...)
     {
-        if (g_log)
-            g_log->AppendTrace(g_logDrawIslands);
+        g_log->AppendTrace(g_logDrawIslands);
         throw;
     }
 }

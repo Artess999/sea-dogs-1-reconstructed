@@ -1,5 +1,47 @@
 # MAP.dll - reconstruction notes (first pass)
 
+## CMainMap::DrawIslands functional identity and exact match (2026-12-25)
+
+REA IDA at `0x10007FF0` (`0x10007FF0..0x100081F0`, 508 bytes including both EH
+handlers) confirms the complete body: when `m_currentIsland >= 0`, set the
+description edit text to `m_islands[m_currentIsland].text`; leave early when
+`m_editIsland->m_enabled` is false; copy `m_editIsland->m_rect` into a local
+`rc`, blit the edit background, measure the `WICKED` text into `outWidth` and
+`outHeight`, then iterate `m_scroll->m_scrollPos .. m_scrollPos +
+m_scroll->m_pageSize`, skipping entries beyond `m_visibleIslandCount`. For each
+visible island it computes `y = line * outHeight + m_editIsland->m_rect.top`
+and `x = m_editIsland->m_rect.left`, highlights the selected entry with
+`MapBlitRect(m_canvasSurface, g_highlightTexture, &rc, 0)` using the fields in
+left/right/top/bottom order, draws the display name with `MapDrawText`, and
+advances the line counter; it sets `m_redraw = 1` after the loop. Both catch
+blocks log unconditionally (`int` also logs the exception value) and rethrow.
+
+Source-shape fixes: the reference passes `&m_editIsland->m_rect` (not `&rc`) to
+`MapBlitScaled`; keeping that call while still initializing `RECT rc = ...`
+preserves `eax` as the edit-rect pointer, producing the reference
+`add eax, 0Ch; mov ecx, eax` copy and also restoring the reference
+`MeasureText` argument-address register order. `textWidth`/`textHeight` are
+left uninitialized (the reference emits no zero stores) and `lineNo`/`slot`
+use the reference C1XX hash buckets (`rc` 2, `lineNo` 3, `slot` 4,
+`textWidth` 6, `textHeight` 9) to place the locals at `-0x20..-0x14`, `-0x24`,
+`-0x28`, `-0x2C`, `-0x30`; the loop-body `x`/`y` locals occupy `-0x34/-0x38`.
+The highlight writes `rc.left = m_editIsland->m_rect.left` (the separate `x`
+local remains for the `MapDrawText` argument), which matches the reference
+`imul edi, [ebp-0x30]` memory operand, keeps `x` in `ecx`, reloads
+`textHeight` in the highlight, and puts `&rc` in `eax` for `MapBlitRect`.
+The enabled check is written as an early return so the false edge skips the EH
+state clear as in the reference; both catches log unconditionally. The row is
+now 100.00% with an empty diff and left the queue.
+
+Naming recheck: the canonical decorated symbol `?DrawIslands@CMainMap@@QAEXXZ`
+confirms `void __thiscall CMainMap::DrawIslands()`, and the reference trace
+string `g_logDrawIslands` reads `"void CMainMap::DrawIslands()"`; no reference
+string names the locals, so the semantic names `rc`/`textWidth`/`textHeight`/
+`lineNo`/`slot`/`x`/`y` are kept. Measured after a full MAP rebuild: `.text
+0x1922a bytes on both sides`; reccmp `--nolib` row **100.00%**, Accuracy
+**93.61%**, Progress **91.73%**, Implemented **97.99% (195 / 199)**; `datacmp`
+738 variables, 0 issues; annotations lint clean.
+
 ## CEdit::Layout functional identity and exact match (2026-12-25)
 
 REA IDA disassembly `0x1000dae0` (488 bytes, `0x1000dae0..0x1000dcc8`)
