@@ -301,19 +301,17 @@ void ENGINE_LIGHT_CACHE::RealizeLayer(int layerSlot, int, int)
 // layerSlot cluster; returns the slot index.
 int ENGINE_LIGHT_CACHE::AddLight(int layerSlot, int)
 {
-    G10_RENDER_CLUSTER *cluster = &clusters[layerSlot];
-    if (cluster->count == 64)
+    if (clusters[layerSlot].count == 64)
         return -1;
 
     int slot = 0;
-    while (slot < 64 && cluster->ids[slot] != -1)
+    while (slot < 64 && clusters[layerSlot].ids[slot] != -1)
         ++slot;
 
     ENGINE_LIGHT_ITEM *item = new ENGINE_LIGHT_ITEM();
-    int index = cluster->count;
-    cluster->items[index] = item;
-    cluster->ids[slot] = index;
-    cluster->count = index + 1;
+    clusters[layerSlot].items[clusters[layerSlot].count] = item;
+    clusters[layerSlot].ids[slot] = clusters[layerSlot].count;
+    clusters[layerSlot].count++;
     return slot;
 }
 
