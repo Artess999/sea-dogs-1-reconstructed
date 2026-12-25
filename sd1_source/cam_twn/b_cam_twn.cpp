@@ -481,72 +481,82 @@ float CAM_TWN::chaek_free_pos(int id1, int id2)
 {
     try
     {
-        dword context[2];
-        context[0] = unk_364;
-        context[1] = 0xFFFFFFFF;
+        CVECTOR scanPoint;
+        dword traceContext[2];
+        float hitScalar;
+        traceContext[0] = unk_364;
+        traceContext[1] = 0xFFFFFFFF;
 
         float probeAngles[6] = {-1.5707964f, 1.5707964f, -0.7853982f, 0.7853982f, -2.3561945f, 2.3561945f};
 
-        CAM_TWN_ENTITY *entity1 = (CAM_TWN_ENTITY *)m_api->GetEntity((dword)id1);
-        CAM_TWN_ENTITY *entity2 = (CAM_TWN_ENTITY *)m_api->GetEntity((dword)id2);
-
-        CVECTOR direction(entity2->x - entity1->x, 0.0f, entity2->z - entity1->z);
-        direction = !direction;
-        float baseAngle = (float)atan2(direction.x, direction.z);
-
-        CVECTOR point1;
-        point1.x = entity1->x;
-        point1.z = entity1->z;
-        point1.y = 0.7f;
-        CVECTOR point2;
-        point2.x = entity2->x;
-        point2.z = entity2->z;
-        point2.y = 0.7f;
-        float radius = 1.1f;
-
-        CVECTOR midPoint;
-        midPoint.x = entity2->x - (entity2->x - entity1->x) * 0.5f;
-        midPoint.z = entity2->z - (entity2->z - entity1->z) * 0.5f;
-        midPoint.y = 0.94f;
-
-        m_lookAtX = midPoint.x;
-        m_lookAtY = 0.7f;
-        m_lookAtZ = midPoint.z;
-
-        CVECTOR probePoint;
+        CVECTOR secondPos;
+        CVECTOR endpoint;
         CVECTOR hitPoint;
-        float hitScalar;
-        int probeIndex;
-        for (probeIndex = 0; probeIndex < 6; ++probeIndex)
-        {
-            probePoint.x = (float)(sin(baseAngle + probeAngles[probeIndex]) * radius + midPoint.x);
-            probePoint.y = midPoint.y;
-            probePoint.z = (float)(cos(baseAngle + probeAngles[probeIndex]) * radius + midPoint.z);
+        CAM_TWN_ENTITY *endEntity;
+        int sampleIndex;
+        CAM_TWN_ENTITY *targetActor;
+        float middleHit;
+        float scanRange;
+        CVECTOR midpoint;
+        float baseRotation;
+        float entity1Hit;
+        float point2Hit;
 
-            float midHit =
-                m_renderService->TraceModel((dword)&probePoint, (dword)&midPoint, (dword)&hitScalar, (dword)&hitScalar,
-                                            (dword)&hitScalar, (dword)&hitPoint, 1, (dword)context);
-            float point1Hit =
-                m_renderService->TraceModel((dword)&probePoint, (dword)&point1, (dword)&hitScalar, (dword)&hitScalar,
-                                            (dword)&hitScalar, (dword)&hitPoint, 1, (dword)context);
-            float point2Hit =
-                m_renderService->TraceModel((dword)&probePoint, (dword)&point2, (dword)&hitScalar, (dword)&hitScalar,
-                                            (dword)&hitScalar, (dword)&hitPoint, 1, (dword)context);
-            if (midHit > 0.8f)
-                midHit = 999.0f;
-            if (point1Hit > 0.8f)
-                point1Hit = 999.0f;
+        targetActor = (CAM_TWN_ENTITY *)m_api->GetEntity((dword)id1);
+        endEntity = (CAM_TWN_ENTITY *)m_api->GetEntity((dword)id2);
+
+        endpoint.x = endEntity->x - targetActor->x;
+        endpoint.z = endEntity->z - targetActor->z;
+        endpoint.y = 0.0f;
+        endpoint = !endpoint;
+        baseRotation = (float)atan2(endpoint.x, endpoint.z);
+
+        endpoint.x = targetActor->x;
+        endpoint.z = targetActor->z;
+        endpoint.y = 0.7f;
+        secondPos.x = endEntity->x;
+        secondPos.z = endEntity->z;
+        secondPos.y = 0.7f;
+        scanRange = 1.1f;
+
+        midpoint.x = endEntity->x - (endEntity->x - targetActor->x) * 0.5f;
+        midpoint.z = endEntity->z - (endEntity->z - targetActor->z) * 0.5f;
+        midpoint.y = 0.94f;
+
+        m_lookAtX = midpoint.x;
+        m_lookAtY = 0.7f;
+        m_lookAtZ = midpoint.z;
+
+        for (sampleIndex = 0; sampleIndex < 6; ++sampleIndex)
+        {
+            scanPoint.x = (float)(sin(baseRotation + probeAngles[sampleIndex]) * scanRange + midpoint.x);
+            scanPoint.z = (float)(cos(baseRotation + probeAngles[sampleIndex]) * scanRange + midpoint.z);
+            scanPoint.y = midpoint.y;
+
+            middleHit =
+                m_renderService->TraceModel((dword)&scanPoint, (dword)&midpoint, (dword)&hitScalar, (dword)&hitScalar,
+                                            (dword)&hitScalar, (dword)&hitPoint, 1, (dword)traceContext);
+            entity1Hit =
+                m_renderService->TraceModel((dword)&scanPoint, (dword)&endpoint, (dword)&hitScalar, (dword)&hitScalar,
+                                            (dword)&hitScalar, (dword)&hitPoint, 1, (dword)traceContext);
+            point2Hit =
+                m_renderService->TraceModel((dword)&scanPoint, (dword)&secondPos, (dword)&hitScalar, (dword)&hitScalar,
+                                            (dword)&hitScalar, (dword)&hitPoint, 1, (dword)traceContext);
+            if (middleHit > 0.8f)
+                middleHit = 999.0f;
+            if (entity1Hit > 0.8f)
+                entity1Hit = 999.0f;
             if (point2Hit > 0.8f)
                 point2Hit = 999.0f;
-            if (midHit > 1.0f && point1Hit > 1.0f && point2Hit > 1.0f)
+            if (middleHit > 1.0f && entity1Hit > 1.0f && point2Hit > 1.0f)
                 break;
         }
 
-        if (probeIndex >= 6)
+        if (sampleIndex >= 6)
             m_freePosActive = 0;
-        m_savedFreeX = probePoint.x;
-        m_savedFreeZ = probePoint.z;
-        return probeAngles[probeIndex] + 3.141592653589793;
+        m_savedFreeX = scanPoint.x;
+        m_savedFreeZ = scanPoint.z;
+        return probeAngles[sampleIndex] + 3.141592653589793;
     }
     catch (char *errorText)
     {
