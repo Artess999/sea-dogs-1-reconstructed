@@ -209,7 +209,8 @@ All 114 reference module bodies plus the camera scalar deleting destructor
 - `CBoarding`: ctor `0x100023d0`, scalar dtor `0x100024f0`, dtor `0x10002520`,
   `Init` `0x10002570`, `ProcessMessage(LPBYTE)` `0x100026f0`,
   `ProcessMessage(dword, dword, dword)` `0x100027d0`,
-  `f4` `0x10002970`, `Realize` `0x10002a40`, `InitPlayers` `0x10003000`,
+  `Realize` `0x10002970`, `Execute` `0x10002a40`,
+  `Init(PLAYER *, PLAYER *)` `0x10003000`,
   `LoadDecoration` `0x10003c80`, `LoadMan` `0x100040d0`, `LoadActions`
   `0x10004610`, `Release` `0x10004720`, `CreateLight` `0x10004930`,
   `OnActorEvent` `0x10004a50`, `OnActorSide` `0x10004ac0`, `OnActorHit`
@@ -296,10 +297,18 @@ Current lowest rows after the second pass:
 - `CBOARDING_ACTOR::LoadActionFile` 54.38%: filename literals now inline like
   the reference; the remaining gap is the 8-byte larger stack frame and
   load-order/register allocation around the action table loop.
-- `CBoarding::Realize` 57.06%: every branch, constant, timed-substep actor
-  advance, hit-check and camera update matches the pseudocode; frame is
-  `0x5c` vs reference `0x70` because the original expression temporaries are
-  not kept as separate locals.
+- `CBoarding::Execute` 73.97%: functional identity now matches the reference
+  (`0x10002a40`, `?Execute@CBoarding@@UAEKK@Z`; the earlier note calling this
+  row `Realize` was a naming mix-up — `Realize` is `0x10002970` at 100%).
+  The camera/light/start-timer/actor/hit logic sits in the `m_movieStarted`
+  else branch outside `if (m_battleOn)`, uses the `m_hitTimer <= 0` branch
+  layout and hit thresholds on `m_attackSkill` (0.5 and the `HitCheck`
+  argument), `m_health` (0.25) and `m_power` (0.4). Remaining differences are
+  compiler frame/register residue: stack frame `0x68` vs `0x70`, local and
+  temporary slot ordering from C2 `pack_stack_slots`/`order_stack_object`
+  reference counts, `1.0f` constant hoisting into `edi`, and the coalesced
+  health argument temporary at the two `HitCheck` calls; no missing
+  statements, handlers or bodies.
 - `CBOARDING_PLAYER::OnKeyDown` 57.23%: case order now matches; the `can`
   flag still lands in `bl` vs reference `al`, and the zero constant is not
   kept in `bl`, so the boolean branches use different registers.

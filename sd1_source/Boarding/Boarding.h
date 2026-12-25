@@ -75,7 +75,7 @@ struct BRD_LIGHT
     dword unk_04;       // +0x04
     dword flags;        // +0x08
     CVECTOR pos;        // +0x0C .. +0x17
-    dword unk_18;       // +0x18
+    float unk_18;       // +0x18
     dword unk_1C;       // +0x1C
     dword unk_20;       // +0x20
     CVECTOR color;      // +0x24 .. +0x2F

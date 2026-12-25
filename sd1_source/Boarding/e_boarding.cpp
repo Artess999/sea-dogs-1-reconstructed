@@ -200,15 +200,13 @@ dword CBoarding::Execute(dword DeltaTime)
 {
     try
     {
-        float rawDelta = (float)DeltaTime;
         float seconds = (float)DeltaTime * 0.001f;
         m_totalTime = seconds + m_totalTime;
 
         if (m_introTimer >= 0)
         {
-            int timer = m_introTimer + (int)DeltaTime;
-            m_introTimer = timer;
-            if (timer > 2000)
+            m_introTimer += (int)DeltaTime;
+            if (m_introTimer > 2000)
             {
                 m_introTimer = -1;
                 EndBoarding();
@@ -222,6 +220,7 @@ dword CBoarding::Execute(dword DeltaTime)
                 PlayMovie(m_movieAction);
                 m_movieAction[0] = 0;
                 m_movieStarted = 1;
+                return 0;
             }
             else
             {
@@ -229,137 +228,149 @@ dword CBoarding::Execute(dword DeltaTime)
                 {
                     if (m_endKeyDelay > 0)
                         m_endKeyDelay -= (int)DeltaTime;
-                    if (m_orbitSpeed >= 1.0f)
+                    if (m_orbitSpeed < 1.0f)
                     {
-                        m_orbitSpeed = 1.0f;
+                        m_orbitSpeed = (float)DeltaTime * (m_playerWon ? 0.001f : 0.000099999997f) + m_orbitSpeed;
                     }
                     else
                     {
-                        if (m_playerWon)
-                            m_orbitSpeed = rawDelta * 0.001f + m_orbitSpeed;
-                        else
-                            m_orbitSpeed = rawDelta * 0.000099999997f + m_orbitSpeed;
+                        m_orbitSpeed = 1.0f;
                     }
 
-                    float speed = m_playerWon ? 3.0f : 1.0f;
-                    float orbitStep = rawDelta * speed * m_orbitSpeed;
+                    float orbitStep = (float)DeltaTime * (m_playerWon ? 3.0f : 1.0f) * m_orbitSpeed;
                     float dx = m_cameraDirection ? orbitStep * -0.2f : orbitStep * 0.2f;
-                    float dy = orbitStep * 0.0099999998f;
-                    m_camera.AddDelta(dx, dy);
+                    m_camera.AddDelta(dx, orbitStep * 0.0099999998f);
                     m_battleTimeLeft -= (int)DeltaTime;
                     if (m_battleTimeLeft < 0)
                         EndBoarding();
+                }
 
-                    if (m_lightObj)
+                if (m_lightObj)
+                {
+                    m_lightTimer += (int)DeltaTime;
+                    if (m_lightTimer > 50)
                     {
-                        m_lightTimer += (int)DeltaTime;
-                        if (m_lightTimer > 50)
-                        {
-                            m_lightObj->unk_18 = 0x3F800000;
-                            m_lightObj->unk_18 = 0;
-                            int randomValue = rand();
-                            float lightOffset = (float)randomValue * m_lightScale * 0.000030518509f;
-                            lightOffset = lightOffset - m_lightObj->intensity;
-                            float lightLimit = (float)m_lightTimer * m_lightScale * 0.001f;
-                            if (lightOffset > lightLimit)
-                                lightOffset = lightLimit;
-                            if (lightOffset < -lightLimit)
-                                lightOffset = -lightLimit;
-                            m_lightObj->intensity = lightOffset + m_lightObj->intensity;
-                            m_lightTimer = 0;
-                        }
+                        m_lightObj->unk_18 = 1.0f;
+                        m_lightObj->unk_18 = 0.0f;
+                        int randomValue = rand();
+                        float lightOffset = (float)randomValue * m_lightScale * 0.000030518509f;
+                        lightOffset = lightOffset - m_lightObj->intensity;
+                        float lightLimit = (float)m_lightTimer * m_lightScale * 0.001f;
+                        if (lightOffset > lightLimit)
+                            lightOffset = lightLimit;
+                        if (lightOffset < -lightLimit)
+                            lightOffset = -lightLimit;
+                        m_lightObj->intensity = lightOffset + m_lightObj->intensity;
+                        m_lightTimer = 0;
                     }
+                }
 
-                    if (m_startTimer >= 0)
+                if (m_startTimer < 0)
+                {
+                    if (!m_started)
                     {
-                        m_startTimer -= (int)DeltaTime;
-                    }
-                    else if (!m_started)
-                    {
-                        if (m_actorLeft->m_health > 0.0f)
-                            m_actorLeft->m_stopped = 0;
-                        if (m_actorRight->m_health > 0.0f)
-                            m_actorRight->m_stopped = 0;
+                        CBOARDING_ACTOR *actorLeft = m_actorLeft;
+                        if (actorLeft->m_health > 0.0f)
+                            actorLeft->m_stopped = 0;
+                        CBOARDING_ACTOR *actorRight = m_actorRight;
+                        if (actorRight->m_health > 0.0f)
+                            actorRight->m_stopped = 0;
                         m_started = 1;
                     }
+                }
+                else
+                {
+                    m_startTimer -= (int)DeltaTime;
+                }
 
-                    if (m_actorLeft && m_actorRight)
+                if (m_actorLeft && m_actorRight)
+                {
+                    float remaining = seconds;
+                    while (remaining > 0.0049999999f)
                     {
-                        float remaining = seconds;
-                        while (remaining > 0.0049999999f)
-                        {
-                            m_actorRight->Advance(0.0049999999f);
-                            m_actorLeft->Advance(0.0049999999f);
-                            remaining -= 0.0049999999f;
-                        }
-                        if (remaining > 0.0f)
-                        {
-                            m_actorRight->Advance(remaining);
-                            m_actorLeft->Advance(remaining);
-                        }
-                        m_actorRight->PlayHook();
-                        m_actorLeft->PlayHook();
+                        m_actorRight->Advance(0.0049999999f);
+                        m_actorLeft->Advance(0.0049999999f);
+                        remaining -= 0.0049999999f;
+                    }
+                    if (remaining > 0.0f)
+                    {
+                        m_actorRight->Advance(remaining);
+                        m_actorLeft->Advance(remaining);
+                    }
+                    m_actorRight->PlayHook();
+                    m_actorLeft->PlayHook();
 
-                        if (m_hitEnabled)
+                    if (m_hitEnabled)
+                    {
+                        if (m_hitTimer <= 0)
                         {
-                            if (m_hitTimer > 0)
+                            m_hitTimer += 500;
+                            float leftDamage = m_actorLeft->CalcDamage();
+                            float leftPower = m_actorLeft->m_attackSkill;
+                            if (leftPower > 0.5f)
                             {
-                                m_hitTimer -= (int)DeltaTime;
-                            }
-                            else
-                            {
-                                m_hitTimer += 500;
-                                float rightDmg = m_actorRight->CalcDamage();
-                                float leftPower = m_actorLeft->m_health;
-                                if (leftPower <= 0.5f)
+                                float leftHealth = m_actorLeft->m_health;
+                                if (leftHealth < 0.25f)
                                 {
-                                    if (m_actorRight->m_health > 0.5f)
+                                    if (leftDamage * 10.0f > m_actorLeft->m_health)
                                     {
-                                        float leftDmg = m_actorLeft->CalcDamage();
-                                        float rightPower = m_actorRight->m_health;
-                                        if (rightPower < 0.25f && leftDmg * 10.0f > rightPower
-                                            && m_actorRight->m_lastDamage < 0.40000001f
-                                            && HitCheck(leftPower, leftDmg, rightPower))
+                                        float leftStrength = m_actorLeft->m_power;
+                                        if (leftStrength < 0.40000001f
+                                            && HitCheck(leftPower, leftDamage, m_actorLeft->m_health))
                                         {
-                                            m_hitActor = m_actorRight;
-                                            m_actorRight->m_energyLevel = 10.0f;
+                                            m_hitActor = m_actorLeft;
+                                            m_actorLeft->m_energyLevel = 10.0f;
                                             m_hitEnabled = 0;
                                         }
                                     }
                                 }
-                                else
+                            }
+                            else
+                            {
+                                if (m_actorRight->m_attackSkill > 0.5f)
                                 {
-                                    float leftVal = m_actorLeft->m_health;
-                                    if (leftVal < 0.25f && rightDmg * 10.0f > leftVal
-                                        && m_actorLeft->m_lastDamage < 0.40000001f
-                                        && HitCheck(leftPower, rightDmg, leftVal))
+                                    float rightDamage = m_actorRight->CalcDamage();
+                                    float rightHealth = m_actorRight->m_health;
+                                    if (rightHealth < 0.25f)
                                     {
-                                        m_hitActor = m_actorLeft;
-                                        m_actorLeft->m_energyLevel = 10.0f;
-                                        m_hitEnabled = 0;
+                                        if (rightDamage * 10.0f > m_actorRight->m_health)
+                                        {
+                                            float rightStrength = m_actorRight->m_power;
+                                            if (rightStrength < 0.40000001f
+                                                && HitCheck(m_actorRight->m_attackSkill, rightDamage,
+                                                            m_actorRight->m_health))
+                                            {
+                                                m_hitActor = m_actorRight;
+                                                m_actorRight->m_energyLevel = 10.0f;
+                                                m_hitEnabled = 0;
+                                            }
+                                        }
                                     }
                                 }
                             }
                         }
-                    }
-
-                    if (m_hitActor)
-                    {
-                        float stay = 3.0f - m_hitActor->m_attackSkill;
-                        if (stay < 1.0f)
-                            stay = 1.0f;
-                        float value = m_hitActor->m_energyLevel - stay * seconds * 0.1f;
-                        m_hitActor->m_energyLevel = value;
-                        if (value < 0.5f)
-                            m_hitActor->m_energyLevel = 0.5f;
+                        else
+                        {
+                            m_hitTimer -= (int)DeltaTime;
+                        }
                     }
                 }
+
+                if (m_hitActor)
+                {
+                    float stay = 3.0f - m_hitActor->m_attackSkill;
+                    if (stay < 1.0f)
+                        stay = 1.0f;
+                    m_hitActor->m_energyLevel -= stay * seconds * 0.1f;
+                    if (m_hitActor->m_energyLevel < 0.5f)
+                        m_hitActor->m_energyLevel = 0.5f;
+                }
+
+                if (seconds < 0.0099999998f)
+                    seconds = 0.0099999998f;
+                m_camera.Update(seconds);
             }
         }
-
-        if (seconds < 0.0099999998f)
-            seconds = 0.0099999998f;
-        m_camera.Update(seconds);
         return 0;
     }
     catch (int e)
