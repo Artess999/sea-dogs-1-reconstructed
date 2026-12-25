@@ -308,82 +308,80 @@ int __fastcall BuildStrip(TRAIL_PARTICLE *prevParticle, TRAIL_PARTICLE *currPart
     float edge1Dz = currParticle->leftZ - prevParticle->leftZ;
     float edge1NegDz = -edge1Dz;
     g_edge1Line.nz = currParticle->leftX - prevParticle->leftX;
-    float edge1InvLen = 1.0f / sqrt(g_edge1Line.nz * g_edge1Line.nz + edge1NegDz * edge1NegDz);
-    g_edge1Line.nx = edge1NegDz * edge1InvLen;
-    g_edge1Line.nz *= edge1InvLen;
+    float invLen = 1.0f / (float)sqrt(g_edge1Line.nz * g_edge1Line.nz + edge1NegDz * edge1NegDz);
+    g_edge1Line.nx = edge1NegDz * invLen;
+    g_edge1Line.nz *= invLen;
     g_edge1Line.d = g_edge1Line.nx * prevParticle->leftX + g_edge1Line.nz * prevParticle->leftZ;
 
     float edge2Dz = currParticle->rightZ - prevParticle->rightZ;
     float edge2NegDx = -(currParticle->rightX - prevParticle->rightX);
     g_edge2Line.nz = edge2NegDx;
-    float edge2InvLen = 1.0f / sqrt(edge2NegDx * g_edge2Line.nz + edge2Dz * edge2Dz);
-    g_edge2Line.nx = edge2Dz * edge2InvLen;
-    g_edge2Line.nz = g_edge2Line.nz * edge2InvLen;
+    invLen = 1.0f / (float)sqrt(g_edge2Line.nz * g_edge2Line.nz + edge2Dz * edge2Dz);
+    g_edge2Line.nx = edge2Dz * invLen;
+    g_edge2Line.nz = g_edge2Line.nz * invLen;
     g_edge2Line.d = g_edge2Line.nz * prevParticle->rightZ + g_edge2Line.nx * prevParticle->rightX;
 
-    float lineCross = g_lineB.nz * g_lineA.nx - g_lineB.nx * g_lineA.nz;
-    if (fabsf(lineCross) > 0.0000099999997f)
-    {
-        float invCross = 1.0f / lineCross;
-        g_projectionMode = 1;
-        g_centerX = (g_lineB.nz * g_lineA.d - g_lineB.d * g_lineA.nz) * invCross;
-        g_centerZ = (g_lineB.d * g_lineA.nx - g_lineB.nx * g_lineA.d) * invCross;
-        g_centerDistanceA = g_edge1Line.nx * g_centerX + g_edge1Line.nz * g_centerZ - g_edge1Line.d;
-        g_centerDistanceB = g_edge2Line.nx * g_centerX + g_edge2Line.nz * g_centerZ - g_edge2Line.d;
-        float dx = prevParticle->leftX - currParticle->leftX;
-        float dz = prevParticle->leftZ - currParticle->leftZ;
-        float len2 = dx * dx + dz * dz;
-        if (len2 != 0.0f)
-        {
-            g_edgeLengthScale = 1.0f / sqrt(len2);
-        }
-        else
-        {
-            dx = prevParticle->rightX - currParticle->rightX;
-            dz = prevParticle->rightZ - currParticle->rightZ;
-            g_projectionMode = 5;
-            len2 = dx * dx + dz * dz;
-            g_edgeLengthScale = len2;
-            if (len2 != 0.0f)
-                g_edgeLengthScale = 1.0f / sqrt(len2);
-            else
-                g_projectionMode = 1;
-        }
-    }
-    else
+    float lineCross = g_lineA.nx * g_lineB.nz - g_lineA.nz * g_lineB.nx;
+    if (fabsf(lineCross) <= 0.0000099999997f)
     {
         float edgeCross = g_edge2Line.nz * g_edge1Line.nx - g_edge2Line.nx * g_edge1Line.nz;
-        if (fabsf(edgeCross) > 0.0000099999997f)
+        if (fabsf(edgeCross) <= 0.0000099999997f)
+        {
+            g_projectionMode = 2;
+        }
+        else
         {
             float invCross = 1.0f / edgeCross;
             g_projectionMode = 0;
             g_centerX = (g_edge2Line.nz * g_edge1Line.d - g_edge2Line.d * g_edge1Line.nz) * invCross;
             g_centerZ = (g_edge2Line.d * g_edge1Line.nx - g_edge2Line.nx * g_edge1Line.d) * invCross;
-            g_centerDistanceA = g_lineA.nx * g_centerX + g_lineA.nz * g_centerZ - g_lineA.d;
-            g_centerDistanceB = g_lineB.nx * g_centerX + g_lineB.nz * g_centerZ - g_lineB.d;
-            float dx = prevParticle->leftX - prevParticle->rightX;
+            g_centerDistanceA = g_centerZ * g_lineA.nz + g_centerX * g_lineA.nx - g_lineA.d;
+            g_centerDistanceB = g_centerZ * g_lineB.nz + g_centerX * g_lineB.nx - g_lineB.d;
             float dz = prevParticle->leftZ - prevParticle->rightZ;
+            float dx = prevParticle->leftX - prevParticle->rightX;
             float len2 = dx * dx + dz * dz;
             if (len2 != 0.0f)
             {
-                g_edgeLengthScale = 1.0f / sqrt(len2);
+                g_edgeLengthScale = 1.0f / (float)sqrt(len2);
             }
             else
             {
-                dx = currParticle->leftX - currParticle->rightX;
                 dz = currParticle->leftZ - currParticle->rightZ;
+                dx = currParticle->leftX - currParticle->rightX;
                 g_projectionMode = 4;
-                len2 = dx * dx + dz * dz;
-                g_edgeLengthScale = len2;
-                if (len2 != 0.0f)
-                    g_edgeLengthScale = 1.0f / sqrt(len2);
+                g_edgeLengthScale = dx * dx + dz * dz;
+                if (g_edgeLengthScale != 0.0f)
+                    g_edgeLengthScale = 1.0f / (float)sqrt(g_edgeLengthScale);
                 else
                     g_projectionMode = 0;
             }
         }
+    }
+    else
+    {
+        float invCross = 1.0f / lineCross;
+        g_projectionMode = 1;
+        g_centerX = (g_lineB.nz * g_lineA.d - g_lineB.d * g_lineA.nz) * invCross;
+        g_centerZ = (g_lineB.d * g_lineA.nx - g_lineB.nx * g_lineA.d) * invCross;
+        g_centerDistanceA = g_centerZ * g_edge1Line.nz + g_centerX * g_edge1Line.nx - g_edge1Line.d;
+        g_centerDistanceB = g_centerZ * g_edge2Line.nz + g_centerX * g_edge2Line.nx - g_edge2Line.d;
+        float dz = prevParticle->leftZ - currParticle->leftZ;
+        float dx = prevParticle->leftX - currParticle->leftX;
+        float len2 = dx * dx + dz * dz;
+        if (len2 != 0.0f)
+        {
+            g_edgeLengthScale = 1.0f / (float)sqrt(len2);
+        }
         else
         {
-            g_projectionMode = 2;
+            dz = prevParticle->rightZ - currParticle->rightZ;
+            dx = prevParticle->rightX - currParticle->rightX;
+            g_projectionMode = 5;
+            g_edgeLengthScale = dx * dx + dz * dz;
+            if (g_edgeLengthScale != 0.0f)
+                g_edgeLengthScale = 1.0f / (float)sqrt(g_edgeLengthScale);
+            else
+                g_projectionMode = 1;
         }
     }
 
@@ -398,70 +396,84 @@ int __fastcall BuildStrip(TRAIL_PARTICLE *prevParticle, TRAIL_PARTICLE *currPart
             break;
         g_polyCount = 3;
         TRAIL_FACE *face = &faces[*candidatePtr];
-        TRAIL_MESH_VERTEX *sourceVertex0 = &vertices[face->index0];
-        TRAIL_MESH_VERTEX *sourceVertex1 = &vertices[face->index1];
-        TRAIL_MESH_VERTEX *sourceVertex2 = &vertices[face->index2];
-        g_polyCur[0].x = sourceVertex0->x;
-        g_polyCur[0].y = sourceVertex0->y;
-        g_polyCur[0].z = sourceVertex0->z;
-        g_polyCur[1].x = sourceVertex1->x;
-        g_polyCur[1].y = sourceVertex1->y;
-        g_polyCur[1].z = sourceVertex1->z;
-        g_polyCur[2].x = sourceVertex2->x;
-        g_polyCur[2].y = sourceVertex2->y;
-        g_polyCur[2].z = sourceVertex2->z;
+        TRAIL_MESH_VERTEX *sourceVertex = &vertices[face->index0];
+        g_polyCur[0].x = sourceVertex->x;
+        g_polyCur[0].y = sourceVertex->y;
+        g_polyCur[0].z = sourceVertex->z;
+        sourceVertex = &vertices[face->index1];
+        g_polyCur[1].x = sourceVertex->x;
+        g_polyCur[1].y = sourceVertex->y;
+        g_polyCur[1].z = sourceVertex->z;
+        sourceVertex = &vertices[face->index2];
+        g_polyCur[2].x = sourceVertex->x;
+        g_polyCur[2].y = sourceVertex->y;
+        g_polyCur[2].z = sourceVertex->z;
 
         int flags = 0;
-        for (int i = 0; i < (int)g_polyCount; ++i)
+        for (dword i = 0; i < g_polyCount; ++i)
         {
             float value = g_lineA.Eval(g_polyCur[i]);
             g_polyCur[i].dist = value;
-            if (value > 0.0f)
-            {
-                g_polyCur[i].flag = 1;
-                flags |= 2;
-            }
-            else
+            if (value <= 0.0f)
             {
                 g_polyCur[i].flag = 0;
                 flags |= 1;
             }
+            else
+            {
+                g_polyCur[i].flag = 1;
+                flags |= 2;
+            }
         }
 
-        byte drop = 0;
+        byte keep;
         if (flags == 2)
         {
-            drop = 1;
+            keep = 0;
         }
-        else if (flags == 1)
+        else
+        {
+            if (flags == 1)
+            {
+                g_polyCount = 0;
+            }
+            else
+            {
+                int outVertexCount = 0;
+                if (g_polyCount)
+                {
+                    dword next = 1;
+                    for (dword i = 0; i < g_polyCount; ++i)
+                    {
+                        if (g_polyCur[i].flag)
+                        {
+                            g_polyOut[outVertexCount++].CopyXYZ(g_polyCur[i]);
+                        }
+                        dword nextIndex = next;
+                        if (nextIndex >= g_polyCount)
+                            nextIndex = 0;
+                        if (g_polyCur[i].flag != g_polyCur[nextIndex].flag)
+                        {
+                            IntersectClipVertices(&g_polyCur[i], &g_polyCur[nextIndex], &g_polyOut[outVertexCount]);
+                            ++outVertexCount;
+                        }
+                        ++next;
+                    }
+                }
+                g_polyCount = outVertexCount;
+                TRAIL_CLIP_VERTEX *swapBuffer = g_polyCur;
+                g_polyCur = g_polyOut;
+                g_polyOut = swapBuffer;
+            }
+            keep = 1;
+        }
+        g_dropCandidate = (keep == 0);
+
+        if (g_polyCount < 3)
         {
             g_polyCount = 0;
         }
         else
-        {
-            int outVertexCount = 0;
-            for (int i = 0; i < 3; ++i)
-            {
-                int nextIndex = (i + 1 < 3) ? i + 1 : 0;
-                if (g_polyCur[i].flag)
-                {
-                    g_polyOut[outVertexCount].CopyXYZ(g_polyCur[i]);
-                    ++outVertexCount;
-                }
-                if (g_polyCur[i].flag != g_polyCur[nextIndex].flag)
-                {
-                    IntersectClipVertices(&g_polyCur[i], &g_polyCur[nextIndex], &g_polyOut[outVertexCount]);
-                    ++outVertexCount;
-                }
-            }
-            TRAIL_CLIP_VERTEX *swapBuffer = g_polyCur;
-            g_polyCur = g_polyOut;
-            g_polyOut = swapBuffer;
-            g_polyCount = outVertexCount;
-        }
-        g_dropCandidate = drop;
-
-        if (g_polyCount >= 3)
         {
             ClipPolygon(&g_lineB);
             if (g_polyCount >= 3)
@@ -470,11 +482,11 @@ int __fastcall BuildStrip(TRAIL_PARTICLE *prevParticle, TRAIL_PARTICLE *currPart
                 if (g_polyCount >= 3)
                     ClipPolygon(&g_edge2Line);
             }
+            if (g_polyCount < 3)
+                g_polyCount = 0;
         }
-        if (g_polyCount < 3)
-            g_polyCount = 0;
 
-        if (drop)
+        if (g_dropCandidate)
         {
             int lastIndex = g_renderDesc.candidateCount - 1;
             g_renderDesc.candidateCount = lastIndex;
@@ -483,194 +495,184 @@ int __fastcall BuildStrip(TRAIL_PARTICLE *prevParticle, TRAIL_PARTICLE *currPart
             --candidatePtr;
         }
 
-        int polyCount = g_polyCount;
-        if (polyCount > 2)
+        for (dword k = 2; k < g_polyCount; ++k)
         {
-            for (int k = 2; k < polyCount; ++k)
+            if (outCount >= 2048)
+                break;
+            TRAIL_TRIANGLE_RECORD *rec = &g_renderTriangles[outCount];
+            TRAIL_MESH_VERTEX *vertex = &rec->vertices[0];
+
+            vertex[0].specular = 0xFF000000;
+            vertex[0].x = g_polyCur[0].x;
+            vertex[0].y = g_polyCur[0].y + heightOffset;
+            vertex[0].z = g_polyCur[0].z;
+            if ((g_projectionMode & ~4) == 0)
             {
-                if (outCount >= 2048)
-                    break;
-                TRAIL_TRIANGLE_RECORD *rec = &g_renderTriangles[outCount];
-                TRAIL_MESH_VERTEX *vertex0 = &rec->vertices[0];
-                TRAIL_MESH_VERTEX *vertex1 = &rec->vertices[1];
-                TRAIL_MESH_VERTEX *vertex2 = &rec->vertices[2];
-                TRAIL_CLIP_VERTEX *clip0 = &g_polyCur[0];
-                TRAIL_CLIP_VERTEX *clip1 = &g_polyCur[k - 1];
-                TRAIL_CLIP_VERTEX *clip2 = &g_polyCur[k];
-
-                vertex0->specular = 0xFF000000;
-                vertex0->x = clip0->x;
-                vertex0->y = clip0->y + heightOffset;
-                vertex0->z = clip0->z;
-                if ((g_projectionMode & ~4) == 0)
+                float outAx, outAz, outBx, outBz;
+                ProjectVertexToLines(&vertex[0], &outAx, &outAz, &outBx, &outBz, &g_lineA, &g_lineB);
+                if ((g_projectionMode & 4) == 0)
                 {
-                    float outAx, outAz, outBx, outBz;
-                    ProjectVertexToLines(vertex0, &outAx, &outAz, &outBx, &outBz, &g_lineA, &g_lineB);
-                    if ((g_projectionMode & 4) == 0)
+                    if (g_edgeLengthScale != 0.0f)
                     {
-                        if (g_edgeLengthScale != 0.0f)
-                        {
-                            float dx = prevParticle->leftX - outAx;
-                            float dz = prevParticle->leftZ - outAz;
-                            vertex0->u = sqrt(dx * dx + dz * dz) * g_edgeLengthScale;
-                        }
-                        else
-                        {
-                            vertex0->u = 0.0f;
-                        }
+                        float dx = prevParticle->leftX - outAx;
+                        float dz = prevParticle->leftZ - outAz;
+                        vertex[0].u = sqrt(dx * dx + dz * dz) * g_edgeLengthScale;
                     }
                     else
                     {
-                        float dx = currParticle->leftX - outAx;
-                        float dz = currParticle->leftZ - outAz;
-                        vertex0->u = sqrt(dx * dx + dz * dz) * g_edgeLengthScale;
+                        vertex[0].u = 0.0f;
                     }
-                    float spanZ = outAz - outBz;
-                    float spanX = outAx - outBx;
-                    float denom = spanZ * spanZ + spanX * spanX;
-                    if (denom == 0.0f)
-                    {
-                        vertex0->v = 0.0f;
-                    }
-                    else
-                    {
-                        float dz = vertex0->z - outAz;
-                        float dx = vertex0->x - outAx;
-                        vertex0->v = sqrt((dx * dx + dz * dz) / denom);
-                    }
-                }
-                else if ((g_projectionMode & ~4) == 1)
-                {
-                    ProjectVertexToEdges(vertex0, prevParticle, currParticle);
                 }
                 else
                 {
-                    vertex0->u = g_edge1Line.Eval(vertex0->x, vertex0->z);
-                    vertex0->v = g_lineA.Eval(vertex0->x, vertex0->z);
+                    float dx = currParticle->leftX - outAx;
+                    float dz = currParticle->leftZ - outAz;
+                    vertex[0].u = sqrt(dx * dx + dz * dz) * g_edgeLengthScale;
                 }
+                float spanX = outAx - outBx;
+                float spanZ = outAz - outBz;
+                float denom = spanX * spanX + spanZ * spanZ;
+                if (denom != 0.0f)
                 {
-                    float alphaValue = alphaDiff * vertex0->v + prevParticle->opacity;
-                    int red = (int)(alphaValue * g_colorPtr[0]);
-                    int green = (int)(alphaValue * g_colorPtr[1]);
-                    int blue = (int)(alphaValue * g_colorPtr[2]);
-                    vertex0->diffuse = (blue | ((green | (red << 8)) << 8));
-                }
-
-                vertex1->specular = 0xFF000000;
-                vertex1->x = clip1->x;
-                vertex1->y = clip1->y + heightOffset;
-                vertex1->z = clip1->z;
-                if ((g_projectionMode & ~4) == 0)
-                {
-                    float outAx, outAz, outBx, outBz;
-                    ProjectVertexToLines(vertex1, &outAx, &outAz, &outBx, &outBz, &g_lineA, &g_lineB);
-                    if ((g_projectionMode & 4) == 0)
-                    {
-                        if (g_edgeLengthScale != 0.0f)
-                        {
-                            float dx = prevParticle->leftX - outAx;
-                            float dz = prevParticle->leftZ - outAz;
-                            vertex1->u = sqrt(dx * dx + dz * dz) * g_edgeLengthScale;
-                        }
-                        else
-                        {
-                            vertex1->u = 0.0f;
-                        }
-                    }
-                    else
-                    {
-                        float dx = currParticle->leftX - outAx;
-                        float dz = currParticle->leftZ - outAz;
-                        vertex1->u = sqrt(dx * dx + dz * dz) * g_edgeLengthScale;
-                    }
-                    float spanZ = outAz - outBz;
-                    float spanX = outAx - outBx;
-                    float denom = spanZ * spanZ + spanX * spanX;
-                    if (denom == 0.0f)
-                    {
-                        vertex1->v = 0.0f;
-                    }
-                    else
-                    {
-                        float dz = vertex1->z - outAz;
-                        float dx = vertex1->x - outAx;
-                        vertex1->v = sqrt((dx * dx + dz * dz) / denom);
-                    }
-                }
-                else if ((g_projectionMode & ~4) == 1)
-                {
-                    ProjectVertexToEdges(vertex1, prevParticle, currParticle);
+                    float dz = vertex[0].z - outAz;
+                    float dx = vertex[0].x - outAx;
+                    vertex[0].v = sqrt((dx * dx + dz * dz) / denom);
                 }
                 else
                 {
-                    FinishVertexUV(vertex1, prevParticle, currParticle);
+                    vertex[0].v = 0.0f;
                 }
-                {
-                    float alphaValue = alphaDiff * vertex1->v + prevParticle->opacity;
-                    int red = (int)(alphaValue * g_colorPtr[0]);
-                    int green = (int)(alphaValue * g_colorPtr[1]);
-                    int blue = (int)(alphaValue * g_colorPtr[2]);
-                    vertex1->diffuse = (blue | ((green | (red << 8)) << 8));
-                }
-
-                vertex2->specular = 0xFF000000;
-                vertex2->x = clip2->x;
-                vertex2->y = clip2->y + heightOffset;
-                vertex2->z = clip2->z;
-                if ((g_projectionMode & ~4) == 0)
-                {
-                    float outAx, outAz, outBx, outBz;
-                    ProjectVertexToLines(vertex2, &outAx, &outAz, &outBx, &outBz, &g_lineA, &g_lineB);
-                    if ((g_projectionMode & 4) == 0)
-                    {
-                        if (g_edgeLengthScale != 0.0f)
-                        {
-                            float dx = prevParticle->leftX - outAx;
-                            float dz = prevParticle->leftZ - outAz;
-                            vertex2->u = sqrt(dx * dx + dz * dz) * g_edgeLengthScale;
-                        }
-                        else
-                        {
-                            vertex2->u = 0.0f;
-                        }
-                    }
-                    else
-                    {
-                        float dx = currParticle->leftX - outAx;
-                        float dz = currParticle->leftZ - outAz;
-                        vertex2->u = sqrt(dx * dx + dz * dz) * g_edgeLengthScale;
-                    }
-                    float spanZ = outAz - outBz;
-                    float spanX = outAx - outBx;
-                    float denom = spanZ * spanZ + spanX * spanX;
-                    if (denom == 0.0f)
-                    {
-                        vertex2->v = 0.0f;
-                    }
-                    else
-                    {
-                        float dz = vertex2->z - outAz;
-                        float dx = vertex2->x - outAx;
-                        vertex2->v = sqrt((dx * dx + dz * dz) / denom);
-                    }
-                }
-                else if ((g_projectionMode & ~4) == 1)
-                {
-                    ProjectVertexToEdges(vertex2, prevParticle, currParticle);
-                }
-                else
-                {
-                    FinishVertexUV(vertex2, prevParticle, currParticle);
-                }
-                {
-                    float alphaValue = alphaDiff * vertex2->v + prevParticle->opacity;
-                    int red = (int)(alphaValue * g_colorPtr[0]);
-                    int green = (int)(alphaValue * g_colorPtr[1]);
-                    int blue = (int)(alphaValue * g_colorPtr[2]);
-                    vertex2->diffuse = (blue | ((green | (red << 8)) << 8));
-                }
-                ++outCount;
             }
+            else if ((g_projectionMode & ~4) == 1)
+            {
+                ProjectVertexToEdges(&vertex[0], prevParticle, currParticle);
+            }
+            else
+            {
+                vertex[0].u = g_edge1Line.Eval(g_renderTriangles[outCount].vertices[0].x,
+                                               g_renderTriangles[outCount].vertices[0].z);
+                vertex[0].v =
+                    g_lineA.Eval(g_renderTriangles[outCount].vertices[0].x, g_renderTriangles[outCount].vertices[0].z);
+            }
+            {
+                float alphaValue = alphaDiff * vertex[0].v + prevParticle->opacity;
+                vertex[0].diffuse =
+                    (int)(alphaValue * g_colorPtr[2])
+                    | (((int)(alphaValue * g_colorPtr[1]) | ((int)(alphaValue * g_colorPtr[0]) << 8)) << 8);
+            }
+
+            vertex[1].specular = 0xFF000000;
+            vertex[1].x = g_polyCur[k - 1].x;
+            vertex[1].y = g_polyCur[k - 1].y + heightOffset;
+            vertex[1].z = g_polyCur[k - 1].z;
+            if ((g_projectionMode & ~4) == 0)
+            {
+                float outAx, outAz, outBx, outBz;
+                ProjectVertexToLines(&vertex[1], &outAx, &outAz, &outBx, &outBz, &g_lineA, &g_lineB);
+                if ((g_projectionMode & 4) == 0)
+                {
+                    if (g_edgeLengthScale != 0.0f)
+                    {
+                        float dx = prevParticle->leftX - outAx;
+                        float dz = prevParticle->leftZ - outAz;
+                        vertex[1].u = sqrt(dx * dx + dz * dz) * g_edgeLengthScale;
+                    }
+                    else
+                    {
+                        vertex[1].u = 0.0f;
+                    }
+                }
+                else
+                {
+                    float dx = currParticle->leftX - outAx;
+                    float dz = currParticle->leftZ - outAz;
+                    vertex[1].u = sqrt(dx * dx + dz * dz) * g_edgeLengthScale;
+                }
+                float spanX = outAx - outBx;
+                float spanZ = outAz - outBz;
+                float denom = spanX * spanX + spanZ * spanZ;
+                if (denom != 0.0f)
+                {
+                    float dz = vertex[1].z - outAz;
+                    float dx = vertex[1].x - outAx;
+                    vertex[1].v = sqrt((dx * dx + dz * dz) / denom);
+                }
+                else
+                {
+                    vertex[1].v = 0.0f;
+                }
+            }
+            else if ((g_projectionMode & ~4) == 1)
+            {
+                ProjectVertexToEdges(&vertex[1], prevParticle, currParticle);
+            }
+            else
+            {
+                FinishVertexUV(&vertex[1], prevParticle, currParticle);
+            }
+            {
+                float alphaValue = alphaDiff * vertex[1].v + prevParticle->opacity;
+                vertex[1].diffuse =
+                    (int)(alphaValue * g_colorPtr[2])
+                    | (((int)(alphaValue * g_colorPtr[1]) | ((int)(alphaValue * g_colorPtr[0]) << 8)) << 8);
+            }
+
+            vertex[2].specular = 0xFF000000;
+            vertex[2].x = g_polyCur[k].x;
+            vertex[2].y = g_polyCur[k].y + heightOffset;
+            vertex[2].z = g_polyCur[k].z;
+            if ((g_projectionMode & ~4) == 0)
+            {
+                float outAx, outAz, outBx, outBz;
+                ProjectVertexToLines(&vertex[2], &outAx, &outAz, &outBx, &outBz, &g_lineA, &g_lineB);
+                if ((g_projectionMode & 4) == 0)
+                {
+                    if (g_edgeLengthScale != 0.0f)
+                    {
+                        float dx = prevParticle->leftX - outAx;
+                        float dz = prevParticle->leftZ - outAz;
+                        vertex[2].u = sqrt(dx * dx + dz * dz) * g_edgeLengthScale;
+                    }
+                    else
+                    {
+                        vertex[2].u = 0.0f;
+                    }
+                }
+                else
+                {
+                    float dx = currParticle->leftX - outAx;
+                    float dz = currParticle->leftZ - outAz;
+                    vertex[2].u = sqrt(dx * dx + dz * dz) * g_edgeLengthScale;
+                }
+                float spanX = outAx - outBx;
+                float spanZ = outAz - outBz;
+                float denom = spanX * spanX + spanZ * spanZ;
+                if (denom != 0.0f)
+                {
+                    float dz = vertex[2].z - outAz;
+                    float dx = vertex[2].x - outAx;
+                    vertex[2].v = sqrt((dx * dx + dz * dz) / denom);
+                }
+                else
+                {
+                    vertex[2].v = 0.0f;
+                }
+            }
+            else if ((g_projectionMode & ~4) == 1)
+            {
+                ProjectVertexToEdges(&vertex[2], prevParticle, currParticle);
+            }
+            else
+            {
+                FinishVertexUV(&vertex[2], prevParticle, currParticle);
+            }
+            {
+                float alphaValue = alphaDiff * vertex[2].v + prevParticle->opacity;
+                vertex[2].diffuse =
+                    (int)(alphaValue * g_colorPtr[2])
+                    | (((int)(alphaValue * g_colorPtr[1]) | ((int)(alphaValue * g_colorPtr[0]) << 8)) << 8);
+            }
+            ++outCount;
         }
         ++candidateIndex;
         ++candidatePtr;
