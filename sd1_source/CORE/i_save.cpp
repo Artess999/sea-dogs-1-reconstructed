@@ -1146,23 +1146,31 @@ int LCORE::UpdateLoadingScreen()
     int pos = 0;
     while (pos < len)
     {
-        while (pos < len && !driveBuf[pos])
+        while (driveBuf[pos] == 0)
+        {
             ++pos;
-        if (pos >= len)
-            break;
+            if (pos >= len)
+                return 0;
+        }
         if (GetDriveTypeA(&driveBuf[pos]) == 3)
         {
             strcpy(path, &driveBuf[pos]);
-            char *end = path + strlen(path);
-            memcpy(end, g_cdCheckFileName, sizeof(g_cdCheckFileName));
+            strcat(path, "seadogs.dat");
             HANDLE h = CreateFileA(path, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
-            m_api->SetFrameFlags(4);
-            m_cdPresent = 1;
-            CloseHandle(h);
-            return 1;
+            if (h != INVALID_HANDLE_VALUE)
+            {
+                m_api->SetFrameFlags(4);
+                m_cdPresent = 1;
+                CloseHandle(h);
+                return 1;
+            }
         }
-        while (pos < len && driveBuf[pos])
+        while (driveBuf[pos] != 0)
+        {
             ++pos;
+            if (pos >= len)
+                return 0;
+        }
     }
     return 0;
 }

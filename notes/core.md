@@ -19,16 +19,16 @@
   (no compiler-product mismatch; counts `0xa1fe8` 72/70, `0xb20ff` 9/10,
   `0xc1c7b` 1/0; ref-only `0xc1c7b` is a library/linker object).
 - Catalogue: `reccmp/annotations/CORE.cpp` - 113 `FUNCTION` markers,
-  148 CRT `LIBRARY` markers, 7 `VTABLE` markers, 462 `GLOBAL` markers,
-  1 `STRING` marker and 13 `UNCOVERED` audit notes.
+  148 CRT `LIBRARY` markers, 7 `VTABLE` markers, 461 `GLOBAL` markers,
+  2 `STRING` markers and 13 `UNCOVERED` audit notes.
   `ref_inventory.py --check-catalogue` exits 0 with no missing module bodies;
   `annotations_lint.py --strict` exits 0.
 - Final reccmp (`--nolib`):
   - **Implemented 100.00% (114 / 114)**
-  - **Accuracy 92.80% / Progress 92.80%**
+  - **Accuracy 93.21% / Progress 93.21%**
   - **85 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
-- `build_debug_vc6.py --target CORE`: `.text 0x150ea` bytes on both sides.
-- `reccmp-datacmp --target CORE --all --verbose`: **462 variables MATCH,
+- `build_debug_vc6.py --target CORE`: `.text 0x150da` bytes on both sides.
+- `reccmp-datacmp --target CORE --all --verbose`: **461 variables MATCH,
   0 issues**.  `reccmp-verexp`: empty.  `reccmp-vtable`: **7 vtables,
   100% match** (ACTION, Entity, LCORE, DIALOG, IDF, DATE, PLAYER).
 - `blindspots --module CORE`: `blind: 66 procedures, 5532 bytes`,
@@ -106,8 +106,11 @@
   39.35 -> 41.68, project CORE Accuracy 78.62 -> 78.64). `LoadGame` uses typed player header
   records and typed save buffers. `SetPause`/`SaveGame` message events call
   `FindEntityByName` for the message terminal handle and pass `"s"`, length
-  and text to `VAPI_SEND_MESSAGE_OF`. `UpdateLoadingScreen` uses the reference loop/append shape
-  (including the 12-byte `seadogs.dat` append).  `CORE_CompressFile` and
+  and text to `VAPI_SEND_MESSAGE_OF`. `UpdateLoadingScreen` reconstructs the
+  pre-patch source shape (`while (driveBuf[pos] == 0)` / `while (driveBuf[pos] != 0)`
+  skip loops with `if (pos >= len) return 0`, handle check before the success
+  path, and `strcat(path, "seadogs.dat")`; `seadogs.dat` is a reference
+  `STRING`, not a global).  `CORE_CompressFile` and
   `CORE_DecompressFile` use `memcpy`/`memset` only as VC6 intrinsics; the
   disassembly contains no `_memcpy`/`_memset` call and reproduces the
   reference `rep movsd`/`rep movsb` and `rep stosd`/`rep stosb` dword-plus-tail
@@ -203,7 +206,7 @@ or handlers.
 | 0x1000b0f0 | `LCORE::LoadGame` | 41.97 | Typed headers/save buffers and remap logic match; frame 0x174 vs ref 0x2b8 from scoped buffers; inlined string/name scans differ |
 | 0x1000d410 | `CORE_FindDelimiter` | 42.21 | Reference `goto found` search skeleton retained; register allocation (`esi`/`edx`/`ebx`) and local spill order differ |
 | 0x100014a0 | `CORE_ACTION::RunAction` | 63.57 | Functional identity restored: `LogActionMessage` inlines the action-log blocks with `g_actionLog*` globals, `ParseQuotedValue` is inlined with the reference quote scan and 15/16-argument bound, the address-taken shared `amount` scratch restores frame `0x22940`, and the negative `slotIdx` guard is present. Residue is C2 stack-slot pair ordering (`cmd`/`prev` and `typePtr`/`textPtr`), the `rem` computation (`sub`/`dec` vs reference `or`/`sub`/`add`), and register/spill tie-breaks in the switch cases |
-| 0x1000c810 | `LCORE::UpdateLoadingScreen` | 44.23 | Reference loop/handling restored and 12-byte append matches; compiler loop/register roles and buffer frame (0x200 vs 0x208) differ |
+| 0x1000c810 | `LCORE::UpdateLoadingScreen` | 91.35 | Source matches the unpatched compiler output byte-for-byte (frame 0x208, loops, `strcat("seadogs.dat")`, handle check). Remaining residue is three binary patches in the reference image: `0x1000c84b` six NOPs replace `jle 0x1000c90e`, `0x1000c857` `EB 11` replaces `75 11`, and `0x1000c8ed` `EB 2C` replaces `75 2C`. Reccmp treats the skipped dead blocks in the reference as unreachable while our clean conditional branches keep them reachable; clean source cannot emit the patched NOPs/forced jumps |
 | 0x10006960 | `LCORE::LoadCharacterFiles` | 95.22 | Functional identity: loop/cleanup CFG, frame 0x254, local slots and all loader reads match. Residue is C2 register/scheduler tie-breaks: the isPlayer test keeps the player in EAX instead of ECX, the env block reuses one player load instead of reloading for the flags test, and the meta/name blocks use ECX/EDX for the array base instead of EDX/EAX |
 | 0x1000c000 | `CORE_CompressFile` | 96.48 | RLE loops, frame and registers match; four independent load/push/xor pairs schedule in opposite order (compiler list-scheduler tie) |
 | 0x1000dd70 | `CORE_IDF::GetField` | 55.10 | Loop/name-pointer register roles and stack spill layout differ; logic and field offset verified |
@@ -265,8 +268,8 @@ range `0x10001000..0x1000edc0` the spans and JSON classes are:
 | 0x10006781 | 8 | unclassified | first 8 bytes of the real 11-byte instruction `mov dword ptr [esp+0xd0],1` (`c7 84 24 d0 00 00 00 01`) at 0x10006781 inside `LCORE::Realize`; walker false split inside its immediate, IDA function 0x10006750..0x10006870 |
 | 0x1000be0a | 2 | padding | `8b ff` (`mov edi,edi`) alignment before SaveDialogFiles switch-table data at 0x1000be0c |
 | 0x1000c671 | 3 | padding | high three bytes of 4-byte GetLocationText/SetPause jump-table entry `0x1000c5c3` at 0x1000c670 (bytes `c3 c5 00 10`; low byte `c3` decodes as `ret`); switch-table data `0x1000c66c..0x1000c68f` |
-| 0x1000c859 | 17 | padding | cold/dead byte run inside the real UpdateLoadingScreen loop (IDA 0x1000c810..0x1000c94d); walker mis-seeds inside loop; not a body |
-| 0x1000c8ef | 4 | padding | second walker gap inside the same UpdateLoadingScreen loop; covered by IDA function 0x1000c810 |
+| 0x1000c859 | 17 | padding | dead original skip-loop bytes after the reference's patched `jmp` at 0x1000c857 (IDA 0x1000c810..0x1000c94d); walker mis-seeds inside loop; not a separate body |
+| 0x1000c8ef | 4 | padding | dead handle-failure restore (`mov esi,[esp+0x14]`) after the reference's patched `jmp` at 0x1000c8ed; covered by IDA function 0x1000c810 |
 
 The sole `code` span in `structure_audit` is `0x10014a9d` (27 bytes), in the
 CRT region outside the CORE module range (`0x10014a98` tail and

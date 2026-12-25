@@ -905,8 +905,6 @@ char g_dialogExtension[5] = ".dlg";
 
 // ref 0x10019bc0
 char g_questListExtension[4] = ".ql";
-// ref 0x1001a3b4
-char g_cdCheckFileName[12] = "seadogs.dat";
 
 // Function-name strings logged by the LCORE exception handlers.
 // ref 0x1001710c

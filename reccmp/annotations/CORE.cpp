@@ -1284,8 +1284,8 @@ char g_pauseTerminal[17] = "message_terminal";
 char g_unpauseArgType[2] = "s";
 // GLOBAL: CORE 0x1001a3a0
 char g_unpauseTerminal[17] = "message_terminal";
-// GLOBAL: CORE 0x1001a3b4
-char g_cdCheckFileName[12] = "seadogs.dat";
+// STRING: CORE 0x1001a3b4
+// "seadogs.dat"
 // GLOBAL: CORE 0x1001a3c0
 char g_dialogTerminalAutoSaveCheckName[16] = "dialog_terminal";
 // GLOBAL: CORE 0x1001a3d0
