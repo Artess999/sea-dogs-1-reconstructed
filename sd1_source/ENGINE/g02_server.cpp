@@ -1576,27 +1576,32 @@ int SERVER::ProcessMessages()
 {
     try
     {
-        int offset = 0;
-        if (m_messageSize < 0xFFFF)
+        int result = m_messageSize;
+        if (result < 0xFFFF)
         {
+            char *cursor = m_messageBuffer;
+            int offset = 0;
             m_messageAbort = 0;
             while (offset < m_messageSize)
             {
-                MESSAGE *message = reinterpret_cast<MESSAGE *>(m_messageBuffer + offset);
-                dword length = message->head.id;
+                MESSAGE *message = reinterpret_cast<MESSAGE *>(cursor);
+                MESSAGE_HEAD head = message->head;
+                dword length = head.id;
                 offset += (int)length;
                 Transfer_Message(message);
                 if (m_messageAbort)
                 {
-                    int result = m_messageAbort;
+                    int abort = m_messageAbort;
                     m_messageAbort = 0;
-                    return result;
+                    return abort;
                 }
+                cursor += length;
             }
             m_messageSize = 0;
             m_messageAbort = 0;
+            result = offset;
         }
-        return offset;
+        return result;
     }
     catch (char *text)
     {
