@@ -1990,6 +1990,8 @@ RECT g_messageEditRect = {0, 0, 0, 0};
 int g_sectorActive;
 // GLOBAL: MAP 0x10020734
 float g_timeRate;
+// GLOBAL: MAP 0x1002073C
+int g_moveSpeedRemainder;
 // GLOBAL: MAP 0x10020740
 char g_emptyDirs[6][4];
 // GLOBAL: MAP 0x10020758

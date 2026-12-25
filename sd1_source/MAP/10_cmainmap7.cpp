@@ -7,15 +7,30 @@
 
 BOOL CMainMap::Execute(DWORD DeltaTime)
 {
-    POINT pt;
-    char buffer[512];
-    char format[512];
-    char work[512];
-    RECT rc;
-    RECT cellRect;
-    int cells[9];
     try
     {
+        int sailGridY;
+        float sailCoordX;
+        int mapGridX;
+        float mainYSail;
+        int xShip;
+        int mainMoveDy;
+        int mapMoveDx;
+        int shipCoordY;
+        int nearIslandPos;
+        int cursorSpeed;
+        int cellRowY;
+        int colCell;
+        POINT pt;
+        int mapCells[9];
+        int inner;
+        int loopIdx;
+        char format[512];
+        int motion = 1;
+        char nationBuf[512];
+        float deltaStep;
+        char source[512];
+        RECT rc;
         MapGetCursor(&pt);
         g_cursorIndex = 0;
         g_cursorOffsetX = 0;
@@ -23,86 +38,74 @@ BOOL CMainMap::Execute(DWORD DeltaTime)
 
         if (m_messageOpen == 0)
         {
-            int cursorIndex = 0;
-            if (pt.x < 10)
-            {
-                if (pt.y > 9 && pt.y <= g_screenRect.bottom - 10)
-                {
-                    cursorIndex = 7;
-                    g_cursorIndex = 7;
-                    g_cursorOffsetY = -(g_cursorRects[6].bottom);
-                }
-                if (pt.x < 10)
-                {
-                    if (pt.y < 10)
-                    {
-                        cursorIndex = 8;
-                        g_cursorIndex = 8;
-                    }
-                    if (g_screenRect.bottom - 10 < pt.y)
-                    {
-                        cursorIndex = 6;
-                        g_cursorIndex = 6;
-                        g_cursorOffsetY = -(g_cursorRects[5].bottom);
-                    }
-                }
-            }
-            else
+            if (pt.x >= 10)
             {
                 if (pt.x <= g_screenRect.right - 10 && pt.y < 10)
                 {
-                    cursorIndex = 1;
                     g_cursorIndex = 1;
-                    g_cursorOffsetX = -(g_cursorRects[6].right);
+                    g_cursorOffsetX = -(g_cursorRects[6].right / 2);
                 }
-                if (pt.x <= g_screenRect.right - 10 && g_screenRect.bottom - 10 < pt.y)
+                if (pt.x <= g_screenRect.right - 10 && pt.y > g_screenRect.bottom - 10)
                 {
-                    cursorIndex = 5;
                     g_cursorIndex = 5;
                     g_cursorOffsetY = -(g_cursorRects[4].bottom);
-                    g_cursorOffsetX = -(g_cursorRects[6].right);
+                    g_cursorOffsetX = -(g_cursorRects[6].right / 2);
                 }
             }
-            int rightEdge = g_screenRect.right - 10;
-            if (rightEdge < pt.x && pt.y > 9 && pt.y <= g_screenRect.bottom - 10)
+            if (pt.x < 10)
             {
-                cursorIndex = 3;
-                g_cursorIndex = 3;
-                g_cursorOffsetY = -(g_cursorRects[2].bottom);
-                g_cursorOffsetX = -(g_cursorRects[2].right);
+                if (pt.y >= 10 && pt.y <= g_screenRect.bottom - 10)
+                {
+                    g_cursorIndex = 7;
+                    g_cursorOffsetY = -(g_cursorRects[6].bottom / 2);
+                }
             }
-            if (rightEdge < pt.x)
+            if (pt.x < 10)
             {
                 if (pt.y < 10)
                 {
-                    cursorIndex = 2;
+                    g_cursorIndex = 8;
+                }
+                if (pt.y > g_screenRect.bottom - 10)
+                {
+                    g_cursorIndex = 6;
+                    g_cursorOffsetY = -(g_cursorRects[5].bottom);
+                }
+            }
+            if (pt.x > g_screenRect.right - 10 && pt.y >= 10 && pt.y <= g_screenRect.bottom - 10)
+            {
+                g_cursorIndex = 3;
+                g_cursorOffsetY = -(g_cursorRects[2].bottom / 2);
+                g_cursorOffsetX = -(g_cursorRects[2].right);
+            }
+            if (pt.x > g_screenRect.right - 10)
+            {
+                if (pt.y < 10)
+                {
                     g_cursorIndex = 2;
                     g_cursorOffsetX = -(g_cursorRects[1].right);
                 }
-                if (rightEdge < pt.x && g_screenRect.bottom - 10 < pt.y)
+            }
+            if (pt.x > g_screenRect.right - 10)
+            {
+                if (pt.y > g_screenRect.bottom - 10)
                 {
-                    cursorIndex = 4;
                     g_cursorIndex = 4;
                     g_cursorOffsetX = -(g_cursorRects[3].right);
                     g_cursorOffsetY = -(g_cursorRects[3].bottom);
                 }
             }
-            g_api->SetCursorTexture((dword)g_cursorTex[cursorIndex]);
-            int speed = (int)(g_moveSpeedRemainder + (int)DeltaTime) / 10;
-            g_moveSpeedRemainder = (int)(g_moveSpeedRemainder + (int)DeltaTime) % 10;
-            cellRect = m_mapRect;
-            OffsetRect(&cellRect, (int)m_mapShiftX, (int)m_mapShiftY);
-            if (PtInRect(&cellRect, pt))
+            g_api->SetCursorTexture((dword)g_cursorTex[g_cursorIndex]);
+            g_moveSpeedRemainder += (int)DeltaTime;
+            cursorSpeed = g_moveSpeedRemainder / 10;
+            g_moveSpeedRemainder -= cursorSpeed * 10;
+            rc = m_mapRect;
+            OffsetRect(&rc, (int)m_mapPosX, (int)m_mapPosY);
+            if (!PtInRect(&rc, pt) && GetAsyncKeyState(VK_LBUTTON) < 0 || GetAsyncKeyState(VK_SHIFT) < 0)
             {
-                if (GetAsyncKeyState(VK_SHIFT) < 0)
-                    speed *= 4;
+                cursorSpeed *= 4;
             }
-            else if (GetAsyncKeyState(VK_LBUTTON) < 0)
-            {
-                speed *= 4;
-            }
-            bool moving = true;
-            if (speed == 0)
+            if (cursorSpeed == 0)
             {
                 m_redraw = 1;
             }
@@ -111,68 +114,63 @@ BOOL CMainMap::Execute(DWORD DeltaTime)
                 switch (g_cursorIndex)
                 {
                     case 1:
-                        if (m_mapShiftY <= 0.0f)
-                            moving = false;
-                        m_mapShiftY -= (float)speed;
+                        if (m_mapShiftY <= g_zeroFloat)
+                            motion = 0;
+                        m_mapShiftY -= (float)cursorSpeed;
                         m_redraw = 1;
                         break;
                     case 2:
-                        m_mapShiftX += (float)speed;
-                        m_mapShiftY -= (float)speed;
-                        m_redraw = 1;
+                        m_mapShiftX += (float)cursorSpeed;
+                        m_mapShiftY -= (float)cursorSpeed;
                         break;
                     case 3:
-                        m_mapShiftX += (float)speed;
-                        m_redraw = 1;
+                        m_mapShiftX += (float)cursorSpeed;
                         break;
                     case 4:
-                        m_mapShiftX += (float)speed;
-                        m_mapShiftY += (float)speed;
-                        m_redraw = 1;
+                        m_mapShiftX += (float)cursorSpeed;
+                        m_mapShiftY += (float)cursorSpeed;
                         break;
                     case 5:
-                        m_mapShiftY += (float)speed;
-                        m_redraw = 1;
+                        m_mapShiftY += (float)cursorSpeed;
                         break;
                     case 6:
-                        m_mapShiftY += (float)speed;
-                        m_mapShiftX -= (float)speed;
-                        m_redraw = 1;
+                        m_mapShiftY += (float)cursorSpeed;
+                        m_mapShiftX -= (float)cursorSpeed;
                         break;
                     case 7:
-                        if (m_mapShiftX <= 0.0f)
-                            moving = false;
-                        m_mapShiftX -= (float)speed;
-                        m_redraw = 1;
+                        if (m_mapShiftX <= g_zeroFloat)
+                            motion = 0;
+                        m_mapShiftX -= (float)cursorSpeed;
                         break;
                     case 8:
-                        if (m_mapShiftX <= 0.0f && m_mapShiftY <= 0.0f)
-                            moving = false;
-                        m_mapShiftY -= (float)speed;
-                        m_mapShiftX -= (float)speed;
-                        m_redraw = 1;
+                        if (m_mapShiftX <= g_zeroFloat && m_mapShiftY <= g_zeroFloat)
+                            motion = 0;
+                        m_mapShiftY -= (float)cursorSpeed;
+                        m_mapShiftX -= (float)cursorSpeed;
                         break;
                     default:
-                        moving = false;
+                        motion = 0;
                         break;
                 }
+                if (motion)
+                    m_redraw = 1;
             }
-            if (m_mapShiftX < 0.0f)
+            if (m_mapShiftX < g_zeroFloat)
                 m_mapShiftX = 0.0f;
-            if (m_mapShiftY < 0.0f)
+            if (m_mapShiftY < g_zeroFloat)
                 m_mapShiftY = 0.0f;
-            if ((float)m_mapCloseRect.right < (float)m_mapRect.right + m_mapShiftX)
+            if ((float)m_mapRect.right + m_mapShiftX > (float)m_mapCloseRect.right)
                 m_mapShiftX = (float)(m_mapCloseRect.right - m_mapRect.right);
-            if ((float)m_mapCloseRect.bottom < (float)m_mapRect.bottom + m_mapShiftY)
+            if ((float)m_mapRect.bottom + m_mapShiftY > (float)m_mapCloseRect.bottom)
                 m_mapShiftY = (float)(m_mapCloseRect.bottom - m_mapRect.bottom);
         }
 
-        float stepTime = (float)DeltaTime * g_deltaTimeFactor;
+        deltaStep = (float)DeltaTime * g_deltaTimeFactor;
         if (m_moving != 0 && m_messageOpen == 0)
         {
             m_redraw = 1;
-            g_timeRate = stepTime * g_sailingTimeRate;
-            m_moveProgress += stepTime;
+            g_timeRate = deltaStep * g_sailingTimeRate;
+            m_moveProgress += deltaStep;
             if (m_moveDistance < m_moveProgress)
             {
                 if (m_pendingSectorStart != 0)
@@ -181,209 +179,205 @@ BOOL CMainMap::Execute(DWORD DeltaTime)
             }
             m_shipX = (m_moveDeltaX * m_moveProgress) / m_moveDistance + m_moveStartX;
             m_shipY = (m_moveDeltaY * m_moveProgress) / m_moveDistance + m_moveStartY;
-            if (m_shipX < 0.0f)
+            if (m_shipX < g_zeroFloat)
                 m_shipX = 0.0f;
-            if (m_shipY < 0.0f)
+            if (m_shipY < g_zeroFloat)
                 m_shipY = 0.0f;
             if ((float)m_mapCloseRect.right < m_shipX)
                 m_shipX = (float)m_mapCloseRect.right;
             if ((float)m_mapCloseRect.bottom < m_shipY)
                 m_shipY = (float)m_mapCloseRect.bottom;
 
-            int cellX = (int)(m_shipX / (float)g_mapCellWidth);
-            int cellY = (int)(m_shipY / (float)g_mapCellHeight);
-
-            int gridX = (int)(m_shipX * g_cellGridScale);
-            int gridY = (int)(m_shipY * g_cellGridScale);
-            float sailX = (m_shipX - (float)(gridX * 60)) * g_cellGridScale + (float)gridX;
-            float sailY = (m_shipY - (float)(gridY * 60)) * g_cellGridScale + (float)gridY;
-            if (sailX != m_lastSailX || sailY != m_lastSailZ)
-                MapSailAndEvent(DeltaTime, sailX, sailY);
+            colCell = (int)(m_shipX / (float)g_mapCellWidth);
+            cellRowY = (int)(m_shipY / (float)g_mapCellHeight);
+            if (m_messageOpen == 0)
+            {
+                mapGridX = (int)(m_shipX * g_cellGridScale);
+                sailGridY = (int)(m_shipY * g_cellGridScale);
+                sailCoordX = (m_shipX - (float)(mapGridX * 60)) * g_cellGridScale + (float)mapGridX;
+                mainYSail = (m_shipY - (float)(sailGridY * 60)) * g_cellGridScale + (float)sailGridY;
+                if (sailCoordX != m_lastSailX || mainYSail != m_lastSailZ)
+                    MapSailAndEvent(DeltaTime, sailCoordX, mainYSail);
+            }
 
             rc = m_mapRect;
-            rc.left = g_mapCellWidth * cellX - (g_mapWidth - g_mapCellWidth) / 2;
-            rc.top = g_mapCellHeight * cellY - (g_mapHeight - g_mapCellHeight) / 2;
+            rc.left = g_mapCellWidth * colCell - (g_mapWidth - g_mapCellWidth) / 2;
+            rc.top = g_mapCellHeight * cellRowY - (g_mapHeight - g_mapCellHeight) / 2;
             rc.right = rc.left + g_mapWidth;
             rc.bottom = rc.top + g_mapWidth;
 
-            int gx = (int)(m_shipX * g_cellGridScale);
-            int gy = (int)(m_shipY * g_cellGridScale);
-            int negGy = (int)(m_shipY * g_negCellGridScale);
-            int ayTop = (int)((m_shipY - (float)(g_mapHeight / 2)) * g_cellGridScale);
-            int ayBot = (int)((m_shipY + (float)(g_mapHeight / 2)) * g_cellGridScale);
-            int gxR = (int)((m_shipX + (float)(g_mapWidth / 2)) * g_cellGridScale);
-            int gxL = (int)((m_shipX - (float)(g_mapWidth / 2)) * g_cellGridScale);
-            cells[0] = gx - negGy * 20;
-            cells[1] = gx + ayTop * 20;
-            cells[2] = gxR + ayTop * 20;
-            cells[3] = gxR + gy * 20;
-            cells[4] = gxR + ayBot * 20;
-            cells[5] = gx + ayBot * 20;
-            cells[6] = gxL + ayBot * 20;
-            cells[7] = gxL + gy * 20;
-            cells[8] = gxL + ayTop * 20;
+            mapCells[0] = (int)(m_shipX * g_cellGridScale) - 20 * (int)(m_shipY * g_negCellGridScale);
+            mapCells[1] =
+                (int)(m_shipX * g_cellGridScale) + 20 * (int)((m_shipY - (float)(g_mapHeight / 2)) * g_cellGridScale);
+            mapCells[2] = (int)((m_shipX + (float)(g_mapWidth / 2)) * g_cellGridScale)
+                          + 20 * (int)((m_shipY - (float)(g_mapHeight / 2)) * g_cellGridScale);
+            mapCells[3] =
+                20 * (int)(m_shipY * g_cellGridScale) - (int)((m_shipX + (float)(g_mapWidth / 2)) * g_negCellGridScale);
+            mapCells[4] = (int)((m_shipX + (float)(g_mapWidth / 2)) * g_cellGridScale)
+                          + 20 * (int)((m_shipY + (float)(g_mapHeight / 2)) * g_cellGridScale);
+            mapCells[5] =
+                (int)(m_shipX * g_cellGridScale) + 20 * (int)((m_shipY + (float)(g_mapHeight / 2)) * g_cellGridScale);
+            mapCells[6] = (int)((m_shipX - (float)(g_mapWidth / 2)) * g_cellGridScale)
+                          + 20 * (int)((m_shipY + (float)(g_mapHeight / 2)) * g_cellGridScale);
+            mapCells[7] =
+                20 * (int)(m_shipY * g_cellGridScale) - (int)((m_shipX - (float)(g_mapWidth / 2)) * g_negCellGridScale);
+            mapCells[8] = (int)((m_shipX - (float)(g_mapWidth / 2)) * g_cellGridScale)
+                          + 20 * (int)((m_shipY - (float)(g_mapHeight / 2)) * g_cellGridScale);
 
-            CheckCell(cells[0]);
-            if (ShowCell(cellX, cellY, 0, m_maskBlackImage))
+            CheckCell(mapCells[0]);
+            if (ShowCell(colCell, cellRowY, 0, m_maskBlackImage))
             {
                 MapBlitScaled(m_mapCloseImage, m_mapCloseSurface, &rc, 0, 0, 1);
                 MapBlitScaled(m_mapCloseImage, m_mapOpenImage, &rc, 0, 0, 1);
                 m_redraw = 1;
             }
 
-            int shipX =
-                (int)(g_mainMapA->m_shipX - g_mainMapA->m_mapShiftX + g_mainMapA->m_mapPosX - g_shipCenterOffset);
-            int shipY =
+            xShip = (int)(g_mainMapA->m_shipX - g_mainMapA->m_mapShiftX + g_mainMapA->m_mapPosX - g_shipCenterOffset);
+            shipCoordY =
                 (int)(g_mainMapA->m_shipY - g_mainMapA->m_mapShiftY + g_mainMapA->m_mapPosY - g_shipCenterOffset);
-            int dxTarget = (int)(m_targetX - m_moveStartX);
-            int dyTarget = (int)(m_targetY - m_moveStartY);
-            if (shipY > m_mapRect.top && shipY < m_mapRect.top + 30 && dyTarget < 0)
+            mapMoveDx = (int)(m_targetX - m_moveStartX);
+            mainMoveDy = (int)(m_targetY - m_moveStartY);
+            if (shipCoordY > m_mapRect.top && shipCoordY < m_mapRect.top + 30 && mainMoveDy < 0)
             {
                 m_mapShiftY -= (m_prevShipY - m_shipY);
                 m_redraw = 1;
             }
-            if (shipY > m_mapRect.bottom - 30 && shipY < m_mapRect.bottom && dyTarget > 0)
+            if (shipCoordY > m_mapRect.bottom - 30 && shipCoordY < m_mapRect.bottom && mainMoveDy > 0)
             {
                 m_mapShiftY -= (m_prevShipY - m_shipY);
                 m_redraw = 1;
             }
-            if (shipX > m_mapRect.right - 30 && shipX < m_mapRect.right && dxTarget > 0)
+            if (xShip > m_mapRect.right - 30 && xShip < m_mapRect.right && mapMoveDx > 0)
             {
                 m_mapShiftX -= (m_prevShipX - m_shipX);
                 m_redraw = 1;
             }
-            if (shipX > m_mapRect.left && shipX < m_mapRect.left + 30 && dxTarget < 0)
+            if (xShip > m_mapRect.left && xShip < m_mapRect.left + 30 && mapMoveDx < 0)
             {
                 m_mapShiftX -= (m_prevShipX - m_shipX);
                 m_redraw = 1;
             }
-            if (m_mapShiftX < 0.0f)
+            if (m_mapShiftX < g_zeroFloat)
                 m_mapShiftX = 0.0f;
-            if (m_mapShiftY < 0.0f)
+            if (m_mapShiftY < g_zeroFloat)
                 m_mapShiftY = 0.0f;
-            if ((float)m_mapCloseRect.right < (float)m_mapRect.right + m_mapShiftX)
+            if ((float)m_mapRect.right + m_mapShiftX > (float)m_mapCloseRect.right)
                 m_mapShiftX = (float)(m_mapCloseRect.right - m_mapRect.right);
-            if ((float)m_mapCloseRect.bottom < (float)m_mapRect.bottom + m_mapShiftY)
+            if ((float)m_mapRect.bottom + m_mapShiftY > (float)m_mapCloseRect.bottom)
                 m_mapShiftY = (float)(m_mapCloseRect.bottom - m_mapRect.bottom);
 
-            int nearIsland = -1;
-            for (int islandIndex = 0; islandIndex < m_islandCount; ++islandIndex)
+            nearIslandPos = -1;
+            for (loopIdx = 0; loopIdx < m_islandCount; ++loopIdx)
             {
-                for (int cellIndex = 0; cellIndex < 9; ++cellIndex)
+                for (inner = 0; inner < 9; ++inner)
                 {
-                    if (cells[cellIndex] == m_islands[islandIndex].mapCell)
+                    if (mapCells[inner] == m_islands[loopIdx].mapCell)
                     {
-                        if (cellIndex == 0)
-                            nearIsland = islandIndex;
-                        if (m_islands[islandIndex].active == 0)
-                            OpenIsland((long)islandIndex, (long)cells[cellIndex]);
+                        if (inner == 0)
+                            nearIslandPos = loopIdx;
+                        if (m_islands[loopIdx].active == 0)
+                            OpenIsland((long)loopIdx, (long)mapCells[inner]);
                     }
                 }
             }
-            if (m_nearIsland != nearIsland && nearIsland >= 0)
+            if (m_nearIsland != nearIslandPos && nearIslandPos >= 0)
             {
-                m_nearIsland = nearIsland;
-                int nation = m_islands[nearIsland].nation;
-                if (nation < 0)
+                m_nearIsland = nearIslandPos;
+                if (m_islands[nearIslandPos].nation >= 0)
                 {
-                    strcpy(format, g_islandNoNationTemplate);
-                    g_path->ResolveTemplate(format);
-                    sprintf(buffer, format, m_islands[nearIsland].displayName);
+                    sprintf(nationBuf, g_islandMessageNationTemplate,
+                            g_worldData.m_nations[m_islands[nearIslandPos].nation].name);
+                    g_path->ResolveTemplate(nationBuf);
+                    sprintf(source, m_messages[8].text, m_islands[nearIslandPos].displayName, nationBuf);
                 }
                 else
                 {
-                    sprintf(work, g_islandMessageNationTemplate, g_worldData.m_nations[nation].name);
-                    g_path->ResolveTemplate(work);
-                    sprintf(buffer, m_messages[8].text, work, m_islands[nearIsland].displayName);
+                    strcpy(format, g_islandNoNationTemplate);
+                    g_path->ResolveTemplate(format);
+                    sprintf(source, format, m_islands[nearIslandPos].displayName);
                 }
                 if (m_suppressIslandMessage == 0)
                 {
-                    SetMessages(1, 8, buffer);
+                    SetMessages(1, 8, source);
                     g_soundApi->PlaySoundByName(g_soundMapIsland, 0, 0);
                 }
             }
-            m_nearIsland = nearIsland;
+            m_nearIsland = nearIslandPos;
             m_prevShipX = m_shipX;
             m_prevShipY = m_shipY;
 
             if (m_cachedYears != g_player->m_time.dateParts[5] || m_cachedDays != g_player->m_time.dateParts[3]
                 || m_cachedMonths != g_player->m_time.dateParts[4])
             {
-                int month = g_player->m_time.dateParts[4];
-                const char *monthName = (month >= 1 && month <= 12) ? g_monthTable[month] : "";
-                sprintf(buffer, g_intAndStringFormat, g_player->m_time.dateParts[3], monthName);
-                m_editTime->SetText(buffer);
-                m_cachedSeconds = g_player->m_time.dateParts[0];
-                m_cachedMinutes = g_player->m_time.dateParts[1];
-                m_cachedHours = g_player->m_time.dateParts[2];
-                m_cachedDays = g_player->m_time.dateParts[3];
-                m_cachedMonths = g_player->m_time.dateParts[4];
-                m_cachedYears = g_player->m_time.dateParts[5];
+                sprintf(source, g_intAndStringFormat, g_player->m_time.dateParts[3],
+                        g_monthTable[g_player->m_time.dateParts[4]]);
+                m_editTime->SetText(source);
+                memcpy(&m_cachedSeconds, &g_player->m_time.dateParts[0], 6 * sizeof(int));
             }
         }
 
-        for (int fi = 0; fi < 4; ++fi)
-            g_flagCounts[fi] += (int)DeltaTime;
+        for (loopIdx = 0; loopIdx < 4; ++loopIdx)
+            g_flagCounts[loopIdx] += (int)DeltaTime;
 
         if (m_moving == 0
             && (m_cachedYears != g_player->m_time.dateParts[5] || m_cachedDays != g_player->m_time.dateParts[3]
                 || m_cachedHours != g_player->m_time.dateParts[2] || m_cachedMinutes != g_player->m_time.dateParts[1]
                 || m_cachedMonths != g_player->m_time.dateParts[4]))
         {
-            int hour = g_player->m_time.dateParts[2];
-            int minute = g_player->m_time.dateParts[1];
-            int day = g_player->m_time.dateParts[3];
-            int month = g_player->m_time.dateParts[4];
-            const char *monthName = (month >= 1 && month <= 12) ? g_monthTable[month] : "";
-            const char *period;
-            int displayHour = hour;
-            if (hour < 12)
-                period = g_periodAm;
+            if ((unsigned)g_player->m_time.dateParts[1] < 10)
+            {
+                sprintf(source, g_timeFormatSingleDigitMinute, g_player->m_time.dateParts[3],
+                        g_monthTable[g_player->m_time.dateParts[4]],
+                        (unsigned)g_player->m_time.dateParts[2] >= 12 ? g_player->m_time.dateParts[2] - 12
+                                                                      : g_player->m_time.dateParts[2],
+                        g_player->m_time.dateParts[1],
+                        (unsigned)g_player->m_time.dateParts[2] >= 12 ? g_periodPm : g_periodAm);
+            }
             else
-                period = g_periodPm;
-            if (displayHour >= 12)
-                displayHour -= 12;
-            if (minute < 10)
-                sprintf(buffer, g_timeFormatSingleDigitMinute, day, monthName, displayHour, minute, period);
-            else
-                sprintf(buffer, g_timeFormatDoubleDigitMinute, day, monthName, displayHour, minute, period);
-            m_editTime->SetText(buffer);
-            m_cachedSeconds = g_player->m_time.dateParts[0];
-            m_cachedMinutes = g_player->m_time.dateParts[1];
-            m_cachedHours = g_player->m_time.dateParts[2];
-            m_cachedDays = g_player->m_time.dateParts[3];
-            m_cachedMonths = g_player->m_time.dateParts[4];
-            m_cachedYears = g_player->m_time.dateParts[5];
+            {
+                sprintf(source, g_timeFormatDoubleDigitMinute, g_player->m_time.dateParts[3],
+                        g_monthTable[g_player->m_time.dateParts[4]],
+                        (unsigned)g_player->m_time.dateParts[2] >= 12 ? g_player->m_time.dateParts[2] - 12
+                                                                      : g_player->m_time.dateParts[2],
+                        g_player->m_time.dateParts[1],
+                        (unsigned)(unsigned)g_player->m_time.dateParts[2] >= 12 ? g_periodPmUnused : g_periodAmUnused);
+            }
+            m_editTime->SetText(source);
+            memcpy(&m_cachedSeconds, &g_player->m_time.dateParts[0], 6 * sizeof(int));
         }
 
         if (m_messageDelay == 0)
         {
-            if (g_player->m_time.dateParts[4] == g_playerMonth)
+            if (g_player->m_time.dateParts[4] != g_playerMonth)
             {
-                if (((m_moving != 0 && m_messageOpen == 0) || m_messageType == 7)
-                    && (int)(g_player->m_time.dateParts[3] / 7) != m_lastWeek)
-                {
-                    int week = g_player->m_time.dateParts[3] / 7;
-                    m_lastWeek = week;
-                    g_soundApi->PlaySoundByName(g_soundMapWeek, 0, 0);
-                    if (m_crewAngryFlag != 0 && week != 0)
-                    {
-                        TryBunt();
-                        m_crewSalary = CalculateCrewSalary();
-                        int msgIndex = (int)SetReputationMessage();
-                        sprintf(buffer, m_messages[msgIndex].text, m_crewSalary);
-                        SetMessages(1, 0x20, buffer);
-                    }
-                }
-            }
-            else
-            {
+                char work[256];
+                int msgIndex;
                 m_crewSalary = CalculateCrewSalary();
                 g_playerMonth = g_player->m_time.dateParts[4];
-                int msgIndex = (int)SetReputationMessage();
+                msgIndex = (int)SetReputationMessage();
                 sprintf(work, m_messages[6].text, m_crewSalary);
                 SetMessages(0, 0, 0);
                 SetMessages(1, 6, work);
+            }
+            else
+            {
+                if ((m_moving != 0 && m_messageOpen == 0) || m_messageType == 7)
+                {
+                    int week = (int)((unsigned)g_player->m_time.dateParts[3] / 7);
+                    if (m_lastWeek != week)
+                    {
+                        m_lastWeek = week;
+                        g_soundApi->PlaySoundByName(g_soundMapWeek, 0, 0);
+                        if (m_crewAngryFlag != 0 && week != 0)
+                        {
+                            TryBunt();
+                            m_crewSalary = CalculateCrewSalary();
+                            int msgIndex = (int)SetReputationMessage();
+                            sprintf(source, m_messages[msgIndex].text, m_crewSalary);
+                            SetMessages(1, 0x20, source);
+                        }
+                    }
+                }
             }
             if (m_currentAnchor >= 0)
                 WaitForTime(DeltaTime);
@@ -394,21 +388,17 @@ BOOL CMainMap::Execute(DWORD DeltaTime)
         }
         g_timeRate = 0.0f;
         m_map2d->ProcessEvent(&pt, 0x113, (int)DeltaTime, 0);
+        return 1;
     }
     catch (int e)
     {
-        if (g_log)
-        {
-            g_log->AppendTrace((void *)e);
-            g_log->AppendTrace(g_logExecute);
-        }
+        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace(g_logExecute);
         throw 0;
     }
     catch (...)
     {
-        if (g_log)
-            g_log->AppendTrace(g_logExecute);
+        g_log->AppendTrace(g_logExecute);
         throw;
     }
-    return 1;
 }

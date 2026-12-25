@@ -1,6 +1,54 @@
 # MAP.dll - reconstruction notes (first pass)
 
-## CMainMap::ProcessButtonYes functional identity and residue (2026-12-25)
+## CMainMap::Execute functional identity and matching residue (2026-12-25)
+
+REA IDA at `0x100067f0` (`0x100067f0..0x1000794c`, main body plus both catch
+funclets) confirms the complete body: acquire the cursor, select among the eight
+edge/corner cursors and half-rectangle offsets, advance the cursor movement
+speed (`g_moveSpeedRemainder` / 10 and remainder), apply arrow-key map scrolling
+with clamping, advance the moving-ship interpolation and `g_timeRate`, clamp
+ship/cell coordinates, compute the 3x3 map-cell offsets, refresh the visible
+cell, scroll the map near the ship, detect/announce nearby islands, update the
+edit-time text on date change, add the frame delta to `g_flagCounts[4]`, update
+the inactive-time clock text, run the monthly salary / weekly crew message and
+`MAP_PLAYER_TIME::TimeSet` / `MAP_PLAYER::PlayerUpdate` block, then zero
+`g_timeRate` and dispatch `m_map2d->ProcessEvent(&pt, 0x113, DeltaTime, 0)`.
+Both catches log unconditionally and rethrow (`int` also logs the exception
+value).
+
+Functional fixes from the 41.49% source: use `m_mapPosX`/`m_mapPosY` for the
+cursor-rect `OffsetRect` (the reference offsets fields `0x167BCC/BD0`, not
+`m_mapShiftX/Y`), divide the edge cursor offsets for `g_cursorRects[6].right`,
+`[6].bottom` and `[2].bottom` by 2, use the short-circuit key condition
+`(!PtInRect && LBUTTON) || SHIFT`, set `m_redraw` only when motion remains for
+cases 7/8, compare against `g_zeroFloat`, index `g_monthTable` without a bounds
+guard, use `g_periodPmUnused`/`g_periodAmUnused` for the >=10-minute time
+format, copy the six cached date fields with the reference `rep movsd`, pass
+`displayName` before the nation template in the island message, invert the
+month-change branch and compute the week `(unsigned)dateParts[3] / 7` once,
+and make the catches log unconditionally. Source-shape fixes: one shared `rc`
+for cursor and cell rectangles, separate cursor-zone `if` blocks matching the
+reference branch layout, all non-loop locals declared in the try scope in
+`/Od` name-hash bucket order (fields now match the reference frame exactly:
+`source` -0x220, `format` -0x628, `nationBuf` -0x424, `work` -0x790, `pt`
+-0x65c, `mapCells` -0x654, etc.), inline cell-offset formulas without extra
+intermediate locals, and branch-local `work`/`msgIndex` inside the month branch.
+
+Residue: the remaining diff is compiler codegen only — x87 operand ordering
+(`fld` of the field/local first vs the global first at `g_sailingTimeRate`,
+`g_cellGridScale`, `g_negCellGridScale` products), register/spill coloring and
+the signed negate/subtract form of the vertical cell offsets in the 3x3 grid
+block, and VC6's constant-1 register coalescing in the cursor drag block
+(`mov edi, 1` before `push 1` / `m_redraw = 1`). No missing statement, handler
+or body remains. Measured after a full rebuild: `.text 0x1927a bytes on both
+sides`; reccmp `--nolib` row **92.79%**, Accuracy **92.69%**, Progress
+**90.83%**, Implemented **97.99% (195 / 199)**; `datacmp` 738 variables, 0
+issues; analysis parity clean; annotations lint clean. Naming recheck: the
+canonical decorated symbol `?Execute@CMainMap@@UAEKK@Z` confirms
+`BOOL __thiscall CMainMap::Execute(DWORD DeltaTime)`, and the reference trace
+string `"BOOL CMainMap::Execute(DWORD DeltaTime)"` names the parameter
+`DeltaTime`; local names are not present in reference strings and the chosen
+semantic names reproduce the `/Od` bucket frame layout.
 
 REA IDA at `0x10008d30` (`0x10008d30..0x10008f00`, main body plus both catch
 funclets) confirms the complete body: call `SetMessages(0, 0, 0)`; switch on
