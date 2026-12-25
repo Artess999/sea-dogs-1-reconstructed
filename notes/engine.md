@@ -1463,3 +1463,26 @@ differences are compiler tie-breaks and implementation-detail residues.
   confirms the class and method name; no reference string names `Append` or
   its `text` parameter, and the semantic `text` name remains.
 - Report: Accuracy/Progress **84.50%** for `ENGINE`, Implemented **541/541**.
+
+## CSOUND::ControlSound (2026-12-25)
+
+- `CSOUND::ControlSound` (`0x423590`) is raised from 57.89% to **100.00%**.
+  REA (`ref/rea/ida/ENGINE/asm/423590.asm`; Ghidra `423590.asm`) confirms the
+  complete behaviour: guard on `m_dsound && !m_soundDisabled`; signed
+  `soundIdx = id & 0xFFFF` and `sub = (int)id >> 16` range checks; when the
+  buffer exists, start plays slot `0x30` (`Play(0, 0, 0)`) and otherwise stops
+  slot `0x48`; `id == -1` stops every buffer in the 768x16 table.
+- Functional detail restored: the reference returns the low `char` of the
+  `Play`/`Stop` `HRESULT` directly (`start && buffer` then the stop path as a
+  separate `if`), and the `-1` sweep / invalid-id paths fall through the
+  combined `if` without writing `AL` (the reference emits no `xor al, al`;
+  C4715 missing-return warning is expected). The previous source returned 0 on
+  every path and wrapped the checks as separate early returns, producing four
+  extra instructions and a different branch layout.
+- Naming recheck: no reference string names `ControlSound` or its parameters;
+  the canonical mangled symbol `?ControlSound@CSOUND@@QAEDID@Z` confirms the
+  `char` return and `(unsigned int, char)` parameters, and the semantic `id`/
+  `start` names remain. `ENGINE_SOUND_API::ControlSound` (`0x402F00`) is the
+  sole caller and ignores the return value.
+- Report: Accuracy/Progress **84.73%** for `ENGINE`, Implemented **541/541**,
+  `.text` parity `0x2b12a`.

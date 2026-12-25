@@ -285,37 +285,30 @@ int CSOUND::AllocateStreamBuffer()
 // 0x423590
 char CSOUND::ControlSound(unsigned int id, char start)
 {
-    if (!m_dsound)
-        return 0;
-    if (m_soundDisabled)
-        return 0;
-
-    unsigned int soundIdx = id & 0xFFFF;
-    int sub = (int)id >> 16;
-    if (soundIdx < 0x300 && sub >= 0 && sub < 16)
+    if (m_dsound && !m_soundDisabled)
     {
-        IDirectSoundBuffer *buf = m_sounds[soundIdx].m_buffers[sub];
-        if (buf)
+        int soundIdx = id & 0xFFFF;
+        int sub = (int)id >> 16;
+        if (soundIdx >= 0 && soundIdx < 0x300 && sub >= 0 && sub < 16)
         {
-            if (start)
-                buf->Play(0, 0, 0);
-            else
-                buf->Stop();
+            if (start && m_sounds[soundIdx].m_buffers[sub])
+                return (char)m_sounds[soundIdx].m_buffers[sub]->Play(0, 0, 0);
+            if (m_sounds[soundIdx].m_buffers[sub])
+                return (char)m_sounds[soundIdx].m_buffers[sub]->Stop();
         }
-    }
-    else if (id == (unsigned int)-1)
-    {
-        for (int i = 0; i < 768; ++i)
+        else if (id == (unsigned int)-1)
         {
-            for (int subIdx = 0; subIdx < 16; ++subIdx)
+            for (int i = 0; i < 768; ++i)
             {
-                IDirectSoundBuffer *buf = m_sounds[i].m_buffers[subIdx];
-                if (buf)
-                    buf->Stop();
+                for (int subIdx = 0; subIdx < 16; ++subIdx)
+                {
+                    IDirectSoundBuffer *buf = m_sounds[i].m_buffers[subIdx];
+                    if (buf)
+                        buf->Stop();
+                }
             }
         }
     }
-    return 0;
 }
 
 // 0x423660

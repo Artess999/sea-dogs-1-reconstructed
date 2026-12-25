@@ -266,3 +266,23 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
   `ref/rea/ida/INTRODUCTION/asm/100044A0.asm`.
 - Reconstruction status: preserved verbatim to match `ref/` (no line stores,
   same off-by-one subtraction order); `CEdit::Layout` matches at 100%.
+
+### 16. `CSOUND::ControlSound` returns an undefined `char` on fallthrough and error paths (`ENGINE`, `0x423590`)
+
+- Source: `sd1_source/ENGINE/g03_sound.cpp`, `CSOUND::ControlSound`.
+- The function is declared `char` (`?ControlSound@CSOUND@@QAEDID@Z`) but the
+  reference has no value-setting `return` on its shared exit: the
+  `m_dsound == 0` path leaves `EAX = 0` from the pointer load, the
+  `m_soundDisabled` path leaves `EAX` as the `m_dsound` pointer with `AL =
+  m_soundDisabled` (1), the out-of-range/null-buffer paths leave `AL` from the
+  index/load, and the `id == -1` sweep leaves the last `Stop` `HRESULT`. Only
+  the `start`/`Stop` buffer paths return the low byte of the `Play`/`Stop`
+  `HRESULT`. Callers (`ENGINE_SOUND_API::ControlSound`, `0x402F00`) ignore the
+  result, so this is non-void fall-off undefined behaviour.
+- Evidence: REA IDA ASM `ref/rea/ida/ENGINE/asm/423590.asm` (shared epilogue
+  `0x423656..0x423658` has no `xor al, al`; `0x4235a0` loads `AL` with
+  `m_soundDisabled`; the `Play`/`Stop` paths at `0x4235f8`/`0x423618` return
+  directly; `notes/engine.md` `CSOUND::ControlSound`).
+- Reconstruction status: preserved verbatim to match `ref/`; the source uses
+  the combined `if (m_dsound && !m_soundDisabled)` shape with no final return,
+  reproducing the reference body and the C4715 warning.
