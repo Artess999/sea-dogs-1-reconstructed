@@ -41,7 +41,7 @@ void CLogBook::SetCurrentQuest(long q)
 }
 
 // 0x1000CC70
-void __stdcall CSStuff::GetSkills(long code, long *our_points, long *officer_points)
+void CSStuff::GetSkills(long code, long *our_points, long *officer_points)
 {
     if ((int)code < 0 || code >= 9)
         return;

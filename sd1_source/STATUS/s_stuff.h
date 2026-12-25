@@ -45,7 +45,7 @@ public:
     virtual dword Execute(dword DeltaTime);
     virtual dword ProcessMessage(dword iMsg, dword wParam, dword lParam);
 
-    static void __stdcall GetSkills(long code, long *our_points, long *officer_points);
+    void GetSkills(long code, long *our_points, long *officer_points);
     void DrawSkills();
     void AddOneSkillPoint();
     void DelOneSkillPoint();

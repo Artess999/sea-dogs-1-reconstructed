@@ -315,24 +315,31 @@ void CSStuff::DrawSkills()
 {
     try
     {
+        RECT imageRect;
+        int xOffset;
+        int yOffset;
+        int usedHeight;
+        int row;
+        int step;
+        long ownPoints;
+        long otherPoints;
+        const char *sign;
+        int absPoints;
         ((CButton *)m_buttons[18].m_control)->SetState(1);
         ((CButton *)m_buttons[17].m_control)->SetState(m_skillFirst > 0);
         m_buttons[6].m_control->SetEnabled(0);
         m_buttons[14].m_control->SetEnabled(0);
 
-        RECT imageRect;
         g_api2d->GetSpriteRect(m_skillImages[0][0], &imageRect);
-        int xOffset = m_skillsRect.right - imageRect.right;
-        int yOffset = m_skillsRect.top;
+        xOffset = m_skillsRect.right - imageRect.right;
+        yOffset = m_skillsRect.top;
 
-        int row = m_skillFirst;
-        int usedHeight = 0;
-        m_skillDrawStart = row;
+        usedHeight = 0;
+        m_skillDrawStart = m_skillFirst;
+        row = m_skillFirst;
         while (row < m_skillOrderCount)
         {
-            int selected = m_selectedSkill;
-            int imageIndex = (row != selected) ? 1 : 0;
-            BlitImageAuto(m_canvasSurface, m_skillImages[row][imageIndex], xOffset, yOffset, 1);
+            BlitImageAuto(m_canvasSurface, m_skillImages[row][(row != m_selectedSkill) ? 1 : 0], xOffset, yOffset, 1);
 
             STATUS_DrawText(g_uiFont, m_labelSkillName.m_fontName, m_labelSkillName.m_fontSize, m_canvasSurface,
                             m_labelSkillName.m_x + xOffset, m_labelSkillName.m_y + yOffset, m_labelSkillName.m_flags, 0,
@@ -340,20 +347,17 @@ void CSStuff::DrawSkills()
 
             g_player->UpdateExperience(0);
 
-            long ownPoints = 0;
-            long otherPoints = 0;
+            otherPoints = 0;
             GetSkills(row, &ownPoints, &otherPoints);
             otherPoints -= g_player->m_level;
             if (otherPoints != 0)
             {
-                const char *sign = (otherPoints > 0) ? g_skillPointsPlus : g_skillPointsMinus;
-                long absPoints = otherPoints;
-                if (absPoints < 0)
-                    absPoints = -absPoints;
+                sign = (otherPoints > 0) ? g_skillPointsPlus : g_skillPointsMinus;
+                absPoints = abs((int)otherPoints);
                 STATUS_DrawText(g_uiFont, m_labelSkillPoints.m_fontName, m_labelSkillPoints.m_fontSize, m_canvasSurface,
                                 m_labelSkillPoints.m_x + xOffset, m_labelSkillPoints.m_y + yOffset,
                                 m_labelSkillPoints.m_flags, 0, m_labelSkillPoints.m_color, g_strFormatIntStrInt,
-                                (int)ownPoints, sign, (int)absPoints);
+                                (int)ownPoints, sign, absPoints);
             }
             else
             {
@@ -372,21 +376,18 @@ void CSStuff::DrawSkills()
                 if (m_lastSkillDesc != m_selectedSkill)
                 {
                     m_lastSkillDesc = m_selectedSkill;
-                    m_editSkillDesc->SetText(m_skillText[m_selectedSkill]);
+                    m_editSkillDesc->SetText(m_skillText[row]);
                 }
             }
 
             m_skillRowRects[row] = m_skillsRect;
             m_skillRowRects[row].top = yOffset;
-            m_skillRowRects[row].bottom = yOffset + m_skillDxDy[1];
+            m_skillRowRects[row].bottom = m_skillDxDy[1] + yOffset;
 
-            int step = m_skillDxDy[1];
-            int nextUsed = usedHeight + step;
+            step = m_skillDxDy[1];
             yOffset += step;
-            int height = m_skillsRect.bottom - m_skillsRect.top;
-            int span = step + nextUsed;
-            usedHeight = nextUsed;
-            if (span >= height)
+            usedHeight += step;
+            if (step + usedHeight >= m_skillsRect.bottom - m_skillsRect.top)
             {
                 m_skillDrawEnd = row + 1;
                 if (row == m_skillOrderCount - 1)

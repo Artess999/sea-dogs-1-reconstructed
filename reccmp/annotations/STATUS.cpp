@@ -2525,7 +2525,7 @@ void * __pRawDllMain;
 // ?Start@CSStuff@@UAEXXZ
 
 // FUNCTION: STATUS 0x1000cc70 SYMBOL
-// ?GetSkills@CSStuff@@SGXJPAJ0@Z
+// ?GetSkills@CSStuff@@QAEXJPAJ0@Z
 
 // FUNCTION: STATUS 0x1000ccd0 SYMBOL
 // ?DrawSkills@CSStuff@@QAEXXZ
