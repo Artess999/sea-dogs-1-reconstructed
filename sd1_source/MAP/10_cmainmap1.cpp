@@ -406,74 +406,69 @@ void CMainMap::LoadSprites()
 void CMainMap::LoadIslands()
 {
     char buffer[256];
-    char file[256];
-    MAP_PATH *path = 0;
     try
     {
-        path = new MAP_PATH(g_mapParamPathIslands, g_emptyDirs[4], g_gameInfo->name);
-        if (m_idf.Open(g_mapIslandsIdfPath))
+        const char *namePtr;
+        const char *flagsStr;
+        int position;
+        MAP_PATH *mapPath = new MAP_PATH(g_mapParamPathIslands, g_emptyDirs[4], g_gameInfo->name);
+        MAP_PLAYER_ISLAND_ENTRY *worldTable;
+        if (!m_idf.Open(g_mapIslandsIdfPath))
+            return;
+        m_visibleIslandCount = 0;
+        memset(m_islands, 0, sizeof(m_islands));
+        flagsStr = mapPath->GetKey(g_islandsSectionLoad, g_islandsListKey);
+        position = 0;
+        while (true)
         {
-            m_visibleIslandCount = 0;
-            memset(m_islands, 0, sizeof(m_islands));
-            const char *list = path->GetKey(g_islandsSectionLoad, g_islandsListKey);
-            int index = 0;
-            while (true)
+            namePtr = m_idf.FindField(position, g_islandNameFieldKey);
+            if (!namePtr)
+                break;
+            strcpy(m_islands[position].name, namePtr);
+            m_islands[position].active = 0;
+            if (flagsStr)
             {
-                const char *name = m_idf.FindField(index, g_islandNameFieldKey);
-                if (!name)
-                    break;
-                MAP_ISLAND_ENTRY *island = &m_islands[index];
-                strcpy(island->name, name);
-                island->active = 0;
-                if (list)
+                sscanf(flagsStr, g_islandActiveFormat, &m_islands[position].active);
+                flagsStr = MapFindToken(flagsStr, g_islandListDelim);
+            }
+            sscanf(m_idf.FindField(position, g_islandMapCellParseKey), g_islandMapCellParseFormat,
+                   &m_islands[position].mapCell, &m_islands[position].flagX, &m_islands[position].flagY);
+            strcpy(m_islands[position].className, m_idf.FindField(position, g_islandClassFieldKey));
+            strcpy(m_islands[position].town, m_idf.FindField(position, g_islandTownFieldKey));
+            m_islands[position].nation = -1;
+            worldTable = g_player->m_pWorldTable;
+            if (worldTable)
+            {
+                for (int j = 0; j < worldTable[0].count; ++j)
                 {
-                    sscanf(list, g_islandActiveFormat, &island->active);
-                    list = MapFindToken(list, g_islandListDelim);
-                }
-                sscanf(m_idf.FindField(index, g_islandMapCellParseKey), g_islandMapCellParseFormat, &island->mapCell,
-                       &island->flagX, &island->flagY);
-                const char *cls = m_idf.FindField(index, g_islandClassFieldKey);
-                if (cls)
-                    strcpy(island->className, cls);
-                const char *town = m_idf.FindField(index, g_islandTownFieldKey);
-                if (town)
-                    strcpy(island->town, town);
-                island->nation = -1;
-                MAP_PLAYER_ISLAND_ENTRY *plist = g_player ? g_player->m_pWorldTable : 0;
-                if (plist)
-                {
-                    int plistCount = plist[0].count;
-                    for (int j = 0; j < plistCount; ++j)
+                    if (!_strcmpi(namePtr, worldTable[j].name))
                     {
-                        if (!_strcmpi(name, plist[j].name))
-                        {
-                            island->nation = plist[j].nation;
-                            if (island->nation == 4)
-                                island->nation = 1;
-                            break;
-                        }
+                        m_islands[position].nation = worldTable[j].nation;
+                        if (m_islands[position].nation == 4)
+                            m_islands[position].nation = 1;
+                        break;
                     }
                 }
-                if (island->nation < 0)
-                    sscanf(m_idf.FindField(index, g_islandNationFieldKey), g_islandNationLoadFormat, &island->nation);
-                if (island->active != 0)
-                {
-                    m_visibleIslands[m_visibleIslandCount] = index;
-                    ++m_visibleIslandCount;
-                }
-                sprintf(file, g_islandTextFilePathFormat, g_gameInfo->name, name);
-                MapReadFile(file, island->text, 0x200);
-                sprintf(file, g_islandNameFilePathFormat, g_gameInfo->name, name);
-                MapReadFile(file, island->displayName, 0x40);
-                if (island->mapCell < 0)
-                    break;
-                ++index;
             }
-            m_islandCount = index;
-            m_scroll->SetScrollRange(0, 0, m_visibleIslandCount);
-            if (path)
-                delete path;
+            if (m_islands[position].nation < 0)
+                sscanf(m_idf.FindField(position, g_islandNationFieldKey), g_islandNationLoadFormat,
+                       &m_islands[position].nation);
+            if (m_islands[position].active != 0)
+            {
+                m_visibleIslands[m_visibleIslandCount] = position;
+                ++m_visibleIslandCount;
+            }
+            sprintf(buffer, g_islandTextFilePathFormat, g_gameInfo->name, namePtr);
+            MapReadFile(buffer, m_islands[position].text, 0x200);
+            sprintf(buffer, g_islandNameFilePathFormat, g_gameInfo->name, namePtr);
+            MapReadFile(buffer, m_islands[position].displayName, 0x40);
+            if (m_islands[position].mapCell < 0)
+                break;
+            ++position;
         }
+        m_islandCount = position;
+        m_scroll->SetScrollRange(0, 0, m_visibleIslandCount);
+        delete mapPath;
     }
     catch (int e)
     {

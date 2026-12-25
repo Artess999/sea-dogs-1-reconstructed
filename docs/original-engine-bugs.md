@@ -321,3 +321,20 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
   the four release branches with no final return, wrapped in
   `#pragma warning(push/disable:4716/pop)` like the RANSACK fall-off
   functions, and matches at 100%.
+
+### 19. `CMainMap::LoadIslands` leaks the `MAP_PATH` allocation when the islands IDF fails to open (`MAP`, `0x100033b0`)
+
+- Source: `sd1_source/MAP/10_cmainmap1.cpp`, `CMainMap::LoadIslands`.
+- The function allocates `new MAP_PATH(...)` and then checks
+  `m_idf.Open("RESOURCE\\WORLDS\\islands_x.idf")`. The `delete mapPath` call
+  is inside the success branch only; the failed-open path returns immediately, so
+  the 0x700-byte `MAP_PATH` object (and its internal state) is leaked whenever
+  the IDF cannot be opened.
+- Evidence: REA IDA ASM `ref/rea/ida/MAP/asm/100033B0.asm`: `operator new` at
+  `0x100033e6`, `MAP_PATH` constructor at `0x1000340e`, the failed-open
+  `jz 0x10003778` at `0x1000342e` jumps to the epilogue after the frame
+  restore label, while the destructor/`operator delete` call is at
+  `0x10003763`/`0x10003769` inside the success path after
+  `CScrollBar::SetScrollRange` at `0x10003746`; `notes/map.md`.
+- Reconstruction status: preserved verbatim to match `ref/` (early return on
+  failed open, same leak).

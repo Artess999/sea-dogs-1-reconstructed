@@ -1,5 +1,48 @@
 # MAP.dll - reconstruction notes (first pass)
 
+## CMainMap::LoadIslands functional identity and matching closure (2026-12-25)
+
+REA IDA at `0x100033b0` (`0x100033b0..0x10003788`, 985-byte main body plus both
+EH handlers) confirms the complete body: construct `MAP_PATH` for
+`RESOURCE\INI\mapparam.ini` with `g_emptyDirs[4]` and `g_gameInfo->name`; if
+`m_idf.Open("RESOURCE\\WORLDS\\islands_x.idf")` succeeds, clear
+`m_visibleIslandCount` and `m_islands`; read the comma-separated active flags
+list via `MAP_PATH::GetKey("Islands", "islands")`; loop `position` while
+`m_idf.FindField(position, "name")` is non-null, copy the name, parse the active
+flag, `map_cell` triple, class and town fields, match the island against
+`g_player->m_pWorldTable` with `_strcmpi` (mapping nation 4 to 1), parse `nation`
+when unmatched, append active islands to `m_visibleIslands`, format/read the
+`.txt` and `.nme` files into `text`/`displayName`, and stop after a negative
+`mapCell`; then store `m_islandCount`, call
+`m_scroll->SetScrollRange(0, 0, m_visibleIslandCount)`, and delete the path. Both
+catch handlers log unconditionally (`int` also logs the exception value) and
+rethrow. On `Open` failure the reference returns immediately without deleting
+the already-allocated `MAP_PATH` (see `docs/original-engine-bugs.md` entry 19).
+
+Source-shape fixes: use a single 256-byte `buffer` (the old code had an extra
+`file[256]`, giving a `0x244` frame instead of `0x144`); drop the null guards
+around the class/town `FindField` results and the `g_player` ternary (the
+reference copies both strings and dereferences `g_player->m_pWorldTable`
+unconditionally); index `m_islands[position]` directly instead of a local island
+pointer (restores the reference `this + 0x314*i` CSE slot and register
+allocation); use `plist[0].count` directly (no cached count); make the failed
+`Open` an early `return` so the false edge jumps past the state store as in the
+reference. Under `/Od`, VC6 orders frame slots by scope and then the 16-bucket
+name hash ascending (newest declaration first within a bucket). With all five
+working locals in the try scope, the reference slot order (`name` at `-0x114`,
+`list` at `-0x118`, `index` at `-0x11c`, `path` at `-0x120`, `plist` at
+`-0x124`, with `j` deeper in the `for` scope at `-0x128`) requires ascending
+buckets; the semantic names `namePtr` (bucket 0), `flagsStr` (1), `position`
+(3), `mapPath` (6) and `worldTable` (13) reproduce the exact frame. The row is
+now 100.00% with an empty diff and left the queue. Naming recheck: the canonical
+symbol `?LoadIslands@CMainMap@@QAEXXZ` confirms
+`void __thiscall CMainMap::LoadIslands()`, and the trace string
+`"void CMainMap::LoadIslands()"` names no parameters; local names are not present
+in reference strings. Measured after a full rebuild: `.text 0x192fa bytes on
+both sides`; reccmp `--nolib` Accuracy **91.89%**, Progress **90.04%**,
+Implemented **97.99% (195 / 199)**; `datacmp` 737 variables, 0 issues; analysis
+parity clean.
+
 ## MAP::ProcessMessage(LPBYTE) functional identity and matching closure (2026-12-25)
 
 REA IDA at `0x1000a420` (`0x1000a420..0x1000a4ea`, 205 bytes) confirms the
