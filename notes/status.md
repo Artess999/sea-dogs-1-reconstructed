@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (2026-12-25; reccmp closure not reached yet). All
 **229/229** reccmp function rows are implemented/matched at row level
-(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **95.79%**;
+(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **95.97%**;
 `datacmp` **1078 variables / 0 issues**;
 empty `verexp`; all **12 vtables 100%**; annotations lint clean and the PE
 missed-method audit clean (`gap-unexplained: 0`, `0 strong` outside-IDA).
@@ -17,12 +17,12 @@ present).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **95.79%**, Progress **95.79%**, Implemented **100.00% (229 / 229)** |
+| `reccmp --nolib` | Accuracy **95.97%**, Progress **95.97%**, Implemented **100.00% (229 / 229)** |
 | rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 210 rows raw 100%, 31 rows below 100% |
 | `reccmp-datacmp --all --verbose` | **1078 variables, 0 issues** (`_holdrand` from `rand.obj` is not a PDB public) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **12 tables, 100%**: `Entity` `0x1001d120`, `STATUS_IDF` `0x1001d144`, `CLogBook` `0x1001d2f8`, `STATUS` `0x1001d45c`, `CSChest` `0x1001d798`, `CSGoods` `0x1001da3c`, `CSShip` `0x1001dc34`, `CSStuff` `0x1001dec0`, `CControl` `0x1001dee8`, `CButton` `0x1001df08`, `CEdit` `0x1001df28`, `CScroll` `0x1001df48` |
-| `.text` | accepted/analysis parity `.text 0x1b29a bytes on both sides` (`build_debug_vc6.py --target STATUS`) |
+| `.text` | accepted/analysis parity `.text 0x1b28a bytes on both sides` (`build_debug_vc6.py --target STATUS`) |
 | toolchain | VS6 **SP3** `C2` 12.00.**8447**, `CL` 12.00.8168, `C1`/`C1XX` 12.00.8472, `LINK` 6.00.8447 + RTM `VC98\LIB`, `/ML`; ref Rich 8 entries (module objects `0x0b/8447` x20), ours 7 entries (`0x0b/8447` x17), ref-only `0xc1c7b`, count diffs `0x10000 73/70`, `0xa1fe8 86/81`, `0xb20ff 20/17`, verdict **LIB-DIFF** (AliasObj/closure residue; no missing code/import/resource) |
 | target row | `tools/recon/targets.json` STATUS `cflags` = `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Ow","/GX"]`, per-file `/Gy` on `s_chest.cpp`, `u_control.cpp`, `u_path.cpp`, `u_ui.cpp` (folds the empty ret stubs like the reference), `ldflags` = `[]`; `libs` unchanged (empty) |
 | source layout | `sd1_source/STATUS/`: `STATUS.h` (types/interfaces/layouts), `STATUS_data.h` + `0_data.cpp` (module strings/data), `0_globals.cpp` (module mutable globals), `a_idf.cpp` (STATUS_IDF methods, STATUS_DATA loaders/checks), `c_logbook.cpp` (CLogBook), `i_create.cpp` (token/rect/UI creation helpers), `p_player.cpp` (player advance/fire), `s_status.cpp` (STATUS + CreateEntity/switch/draw), `s_chest.*`, `s_goods.*`, `s_ship.*`, `s_stuff.*` (four panels + helpers), `u_control.cpp`, `u_font.cpp`, `u_misc.cpp`, `u_path.cpp`, `u_ui.cpp` (UI/control/font/path framework), `z_late.cpp` (out-of-line base methods, skill helpers, moved IDF ctor/find, CutToken, STATUS_DATA dtor) |
@@ -1382,3 +1382,32 @@ import or resource is missing.
   declaration order preserves the reference stack-slot layout. No reference
   string names the helper or its parameters; `app`/`key` match the
   `GetString` call roles.
+
+- **CLogBook::ListPages (0x10001F20) REA/reconstruction pass (2026-12-25):**
+  row is now `91.10%` (up from `48.18%`; STATUS Accuracy/Progress 95.79 ->
+  **95.97%**, Implemented 229 / 229, `.text` parity `0x1b28a`, `datacmp` 1078
+  variables / 0 issues, `verexp` empty, 12 vtables 100%). REA IDA/Ghidra asm
+  confirms the full word-wrap body and fixes a functional error in the prior
+  reconstruction: the fallback trim loop used `count = remain` (remain is zero
+  on the normal completion path, so the loop was dead). Restoring the reference
+  algorithm (`while (breakCount > 0)` backward scan ending at the trim loop;
+  `charCount` unchanged for the trailing trim; single shared space-skip loop;
+  single `breakScan`/`breakCount` setup before `if (*scan)`) and ordering the
+  initializers as `linesPerPage`, `maxWidth`, `linesLeft`, `glyphs`,
+  `m_lineCount`, `m_lines[0]`, `scan` reproduces the reference prologue and the
+  complete tail instruction-for-instruction. Remaining residue is one compiler
+  allocation/scheduling tie in the `maxWidth` setup: the reference loads
+  `m_editPage1->m_rect.left` into EBX, `right` into EDX, spills/reloads
+  `linesPerPage` for `linesLeft`, and assigns `linesLeft -0x14`,
+  `this -0x18`, `charCount -0x1C`, `glyphs -0x20`, `linesPerPage -0x24`,
+  `maxWidth -0x28`; our build folds `left` into `sub ebx,[ecx+0xC]`, forwards
+  `linesPerPage` into `linesLeft` (145 vs 147 instructions), swaps the
+  `linesPerPage`/`maxWidth` slots (`-0x28`/`-0x24`), and shifts only branch
+  displacements. Every branch, call, field, loop, EH handler and `IsEditChar`
+  check is present and matches; no missing statement or body. Source-shape
+  variants (statement/declaration order, explicit rect temporaries, types,
+  qualifiers and per-file flags) did not reproduce the reference register
+  split without artificial volatility; canonical names `linesPerPage`,
+  `maxWidth`, `linesLeft`, `glyphs`, `scan`, `lineWidth`, `charCount`,
+  `breakScan`, `breakCount` match their roles (no reference string names the
+  body locals except the canonical `CLogBook::ListPages(char *t)` signature).

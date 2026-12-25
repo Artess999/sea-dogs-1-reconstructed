@@ -219,90 +219,73 @@ void CLogBook::ListPages(char *t)
         if (fontId < 0)
             return;
 
+        int linesPerPage = m_editPage1->m_visibleLines;
+        int maxWidth = 2 * (m_editPage1->m_rect.right - m_editPage1->m_rect.left) - 0x14;
+        int linesLeft = linesPerPage;
+        STATUS_GLYPH *glyphs = g_uiFont->m_fonts[fontId].glyphs;
         m_lineCount = 0;
         m_lines[0] = t;
-        int linesPerPage = m_editPage1->m_visibleLines;
-        int widthMax = 2 * (m_editPage1->m_rect.right - m_editPage1->m_rect.left) - 0x14;
-        STATUS_GLYPH *glyphs = g_uiFont->m_fonts[fontId].glyphs;
-        int linesLeft = linesPerPage;
-        char *cursor = t;
+        char *scan = t;
 
         while (m_lineCount < 0x3FFF)
         {
             int lineWidth = 0;
-            int count = 0;
-            while (lineWidth < widthMax)
+            int charCount = 0;
+            for (; lineWidth < maxWidth; ++charCount)
             {
-                unsigned char ch = (unsigned char)*cursor;
+                char ch = *scan;
                 if (!ch)
                     break;
-                if (ch == 0x0D || ch == 0x0A)
+                if (ch == 13 || ch == 10)
                 {
-                    cursor++;
+                    ++scan;
                     break;
                 }
-                lineWidth += glyphs[ch].cx;
-                cursor++;
-                count++;
+                lineWidth += glyphs[(unsigned char)*scan++].cx;
             }
 
-            if (*cursor != 0)
+            char *breakScan = scan;
+            int breakCount = charCount;
+            if (*scan)
             {
-                if (count > 0)
+                while (breakCount > 0)
                 {
-                    char *backCursor = cursor;
-                    int remain = count;
-                    while (remain > 0)
-                    {
-                        if (!IsEditCharAllowed((unsigned char)*(backCursor - 1)))
-                            break;
-                        lineWidth -= glyphs[(unsigned char)*backCursor].cx;
-                        backCursor--;
-                        remain--;
-                    }
-                    if (remain > 0)
-                    {
-                        cursor = backCursor;
-                        while (*cursor == ' ')
-                            cursor++;
-                    }
-                    else
-                    {
-                        count = remain;
-                        while (count > 0 && lineWidth > widthMax)
-                        {
-                            lineWidth -= glyphs[(unsigned char)*cursor].cx;
-                            count--;
-                            cursor--;
-                        }
-                        while (*cursor == ' ')
-                            cursor++;
-                    }
+                    if (!IsEditCharAllowed((unsigned char)*(breakScan - 1)))
+                        break;
+                    lineWidth -= glyphs[(unsigned char)*breakScan].cx;
+                    --breakScan;
+                    --breakCount;
+                }
+                if (breakCount > 0)
+                {
+                    scan = breakScan;
+                    charCount = breakCount;
                 }
                 else
                 {
-                    while (*cursor == ' ')
-                        cursor++;
+                    while (charCount && lineWidth > maxWidth)
+                    {
+                        lineWidth -= glyphs[(unsigned char)*scan].cx;
+                        --charCount;
+                        --scan;
+                    }
                 }
             }
-            else
-            {
-                while (*cursor == ' ')
-                    cursor++;
-            }
+            while (*scan == ' ')
+                ++scan;
 
-            linesLeft--;
-            if (linesLeft == 0)
+            --linesLeft;
+            if (!linesLeft)
             {
                 linesLeft = linesPerPage;
-                m_lineCount++;
-                m_lines[m_lineCount] = cursor;
+                ++m_lineCount;
+                m_lines[m_lineCount] = scan;
             }
-            if (*cursor == 0)
+            if (!*scan)
             {
                 if (linesLeft != linesPerPage)
-                    m_lineCount++;
-                m_lines[m_lineCount] = cursor;
+                    ++m_lineCount;
+                m_lines[m_lineCount] = scan;
                 break;
             }
         }
