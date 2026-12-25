@@ -8,7 +8,9 @@ counts (`COMPILER-MATCH`); `.rdata` `0x992` and `.data` `0xe60` equal the
 reference, `.reloc` `0x5fe` against `0x604`. Module-range PE audit clean:
 `gap-unexplained` 0, 0 strong structure-only starts, no span in the module
 prefix (`0x10001000..0x10001d80`) outside a walked body. The target row carries
-`/Ow`; the only open rows are compiler tie-breaks in `Draw` and `Execute`.
+`/Ow`; the only open effective-deficit rows are compiler tie-breaks in `Draw`
+and `Execute` (`ProcessMessage(unsigned char *)` is an effective match at raw
+98.98%, a single register-selection tie documented below).
 
 ## Numbers
 
@@ -48,7 +50,7 @@ module**, 127 library, **0 unknown**; export `0x10001090`. IDA 146 / Ghidra
 | 0x10001710 | 165 | clamp value, recompute knob x, notify | `?SetValue@WS_SLIDER@@QAEKJ@Z` | 100 |
 | 0x100017c0 | 307 | cursor track mapping | `?TrackPoint@WS_SLIDER@@QAEXPAUtagPOINT@@@Z` | 100 |
 | 0x10001900 | 181 | recompute fill rect and send `0x387 "s"` | `?SetText@WS_SLIDER@@QAEXXZ` | 100 |
-| 0x100019c0 | 635 | slot 6: message dispatch | `?ProcessMessage@WS_SLIDER@@UAEKPAE@Z` | 100 |
+| 0x100019c0 | 635 | slot 6: message dispatch | `?ProcessMessage@WS_SLIDER@@UAEKPAE@Z` | 98.98* |
 | 0x10001c40 | 228 | slot 5: `WM_*` hit/drag | `?ProcessMessage@WS_SLIDER@@UAEKKKK@Z` | 100 |
 
 Vtables at **0x100070a0** (`WS_SLIDER`, 9 slots: 0 derived deleting
@@ -191,6 +193,24 @@ and `WS_SLIDER.cpp`.
    zone=edi` roles still chooses `offset=ecx` and no `mov ecx,ebx`/reload
    branch pair. The remaining difference is a register-coloring fixed point,
    not missing logic.
+3. **`ProcessMessage(unsigned char *)` raw 98.98 (effective match,
+   `100.00%*`).** The 0x0D arm is instruction-for-instruction identical except
+   for the `m_max` load/store register in the payload-range update:
+   reference `mov esi, [esi+4]; mov [ebx+0xa8], esi` versus ours
+   `mov edx, [esi+4]; mov [ebx+0xa8], edx` (the adjacent `m_min` load/store and
+   all other 619 bytes match). reccmp classes it as an effective match because
+   instruction count/opcodes and control flow are identical and only the
+   register name differs, so it contributes full effective accuracy and leaves
+   the effective queue on refresh. Clean source shapes that kept the surrounding
+   stream unchanged and still selected `edx` for `m_max`: the current cursor
+   `words[0]`/`words[1]` casts, dropping the `(long)` casts, splitting
+   `cursor.words++` from the value load, pointer-ahead `*(words+1)`, named
+   `minValue`/`maxValue` locals, a local `id = msg.id`, and a local
+   `MESSAGE *` view of `pData`. A local `dword *words = cursor.words` inside
+   the case changed the prologue/head copy and scored worse (96.16). The
+   remaining difference is a VC6 register-allocation tie on the dead cursor
+   pointer (`esi` reused as the load destination in the reference, `edx` in
+   ours), not missing logic.
 
 ## Next
 
