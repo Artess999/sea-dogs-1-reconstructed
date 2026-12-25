@@ -401,26 +401,28 @@ void CMainMap::DrawIslandsFlags()
 {
     try
     {
-        RECT rc = m_mapRect;
-        OffsetRect(&rc, (int)m_mapShiftX, (int)m_mapShiftY);
-        MapBlitRectAt(m_canvasSurface, m_mapCloseImage, &rc, (int)m_mapPosX, (int)m_mapPosY, 0);
-        for (int i = 0; i < m_islandCount; ++i)
+        RECT dstRect;
+        RECT flagImageRect;
+        int index;
+        int flagX;
+        int yPos;
+        unsigned int flagVariant;
+        dstRect = m_mapRect;
+        OffsetRect(&dstRect, (int)m_mapShiftX, (int)m_mapShiftY);
+        MapBlitRectAt(m_canvasSurface, m_mapCloseImage, &dstRect, (int)m_mapPosX, (int)m_mapPosY, 0);
+        for (index = 0; index < m_islandCount; ++index)
         {
-            MAP_ISLAND_ENTRY *isl = &m_islands[i];
-            if (isl->active == 0 || isl->nation < 0)
+            if (m_islands[index].active == 0 || m_islands[index].nation < 0)
                 continue;
-            int flagX = isl->flagX;
-            int flagY = isl->flagY;
-            int nation = isl->nation;
-            int missing = g_flagMissing[nation];
-            int flagIndex = 0;
-            if (missing != 0)
-                flagIndex = (g_flagCounts[nation] >> 8) % missing;
-            RECT flagRect = m_mapRect;
-            OffsetRect(&flagRect, (int)m_mapPosX, (int)m_mapPosY);
-            int dx = (int)((float)flagX - m_mapShiftX + m_mapPosX);
-            int dy = (int)((float)flagY - m_mapShiftY + m_mapPosY);
-            MapBlitClipped(m_canvasSurface, g_flagTextures[flagIndex + nation * 10], &flagRect, dx, dy, 1);
+            flagX = m_islands[index].flagX;
+            yPos = m_islands[index].flagY;
+            flagVariant = ((unsigned int)g_flagCounts[m_islands[index].nation] >> 8)
+                          % (unsigned int)g_flagMissing[m_islands[index].nation];
+            flagImageRect = m_mapRect;
+            OffsetRect(&flagImageRect, (int)m_mapPosX, (int)m_mapPosY);
+            MapBlitClipped(m_canvasSurface, g_flagTextures[flagVariant + m_islands[index].nation * 10], &flagImageRect,
+                           (int)((float)flagX - m_mapShiftX + m_mapPosX), (int)((float)yPos - m_mapShiftY + m_mapPosY),
+                           1);
         }
     }
     catch (int e)

@@ -338,3 +338,23 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
   `CScrollBar::SetScrollRange` at `0x10003746`; `notes/map.md`.
 - Reconstruction status: preserved verbatim to match `ref/` (early return on
   failed open, same leak).
+
+### 20. `CMainMap::DrawIslandsFlags` divides by `g_flagMissing[nation]` without a zero guard (`MAP`, `0x10008390`)
+
+- Source: `sd1_source/MAP/10_cmainmap4.cpp`, `CMainMap::DrawIslandsFlags`.
+- For every active island with `nation >= 0`, the reference computes the flag
+  texture index as unsigned
+  `((unsigned)g_flagCounts[nation] >> 8) % (unsigned)g_flagMissing[nation]`
+  with no test that `g_flagMissing[nation]` is nonzero.
+  `CMainMap::LoadFlags` only assigns `g_flagMissing[i] = j` when a
+  `flags\gerb%d-%d.tga` load fails (`0x10001cb1`); the array is zero-initialized
+  and is never set to 10, so if all ten flag textures for a nation load,
+  `g_flagMissing[nation]` stays 0 and the `div` at `0x1000847a` raises
+  divide-by-zero.
+- Evidence: REA IDA ASM `ref/rea/ida/MAP/asm/10008390.asm` at
+  `0x1000846e..0x10008481`: `mov eax, dword_100206F8[ecx*4]`, `shr eax, 8`,
+  `xor edx, edx`, `div dword_1002070C[ecx*4]`; `LoadFlags`
+  `ref/rea/ida/MAP/asm/10001C30.asm` at `0x10001c66`/`0x10001cb1`; data
+  initialization in `sd1_source/MAP/0_globals.cpp`; `notes/map.md`.
+- Reconstruction status: preserved verbatim to match `ref/` (the previous
+  `if (missing != 0)` guard was removed); the row now matches at 100%.

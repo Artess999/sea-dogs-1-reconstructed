@@ -1449,9 +1449,9 @@ folded empty-body symbol naming. Key groups:
   both builds; branch/register layout differs. `ShowCell` (34.76%) and
   `GetShipType` (35.76%) are same-shape branch/loop residues.
 - `MAP_2D::ProcessEvent` (31.42%), `CMainMap::ProcessPattern` (32.34%),
-  `UpdateIslandsLayer` (33.48%), `DrawIslandsFlags` (37.40%), `DrawAnchors`
-  (38.05%), `DrawIslands` (41.79%): all handlers/paths present; remaining diff
-  is switch/branch tree order and register/stack allocation.
+  `UpdateIslandsLayer` (33.48%), `DrawAnchors` (38.05%), `DrawIslands`
+  (41.79%): all handlers/paths present; remaining diff is switch/branch tree
+  order and register/stack allocation.
 - `CEdit::HandleKey` (37.12%) / `CEdit::Layout` (40.21%): switch/word-wrap and
   local-stack shape.
 - `OpenIsland` (39.07%), `Execute` (40.07%), `ProcessMessage(LPBYTE)` (41.15%),
@@ -1514,7 +1514,6 @@ folded empty-body symbol naming. Key groups:
 | 36.56% | 0x10010950 | MapBlitBackground |
 | 36.73% | 0x10011340 | MapBlitRectAt |
 | 37.04% | 0x10007980 | CMainMap::ProcessMessage(unsigned char *) |
-| 37.40% | 0x10008390 | CMainMap::DrawIslandsFlags |
 | 37.84% | 0x10007ff0 | CMainMap::DrawIslands |
 | 38.41% | 0x10004e60 | CMainMap::GetShipType(int, long, long) |
 | 40.21% | 0x1000dae0 | CEdit::Layout |
@@ -2353,3 +2352,41 @@ Measured after a full rebuild: `.text 0x1921a bytes on both sides`; reccmp
 **93.93%**, Progress **92.04%**, Implemented **97.99% (195 / 199)**; `datacmp`
 738 variables / 0 issues. `method_queue.py refresh` drops the row from the
 queue.
+
+## CMainMap::DrawIslandsFlags functional identity and exact match (2026-12-25)
+
+REA IDA/Ghidra disassembly `0x10008390` (`0x10008390..0x1000852e`, 415 bytes,
+catch funclets at `0x1000852f`/`0x10008563`) confirms the complete body: copy
+`m_mapRect` to a local, offset it by `(int)m_mapShiftX/Y`, blit `m_mapCloseImage`
+with `MapBlitRectAt(..., (int)m_mapPosX, (int)m_mapPosY, 0)`; then for every
+active island with `nation >= 0`, load `flagX`/`flagY`, compute the flag texture
+index as unsigned
+`((unsigned)g_flagCounts[nation] >> 8) % (unsigned)g_flagMissing[nation]`
+(no zero guard), copy `m_mapRect`, offset it by `(int)m_mapPosX/Y`, and call
+`MapBlitClipped` with `g_flagTextures[flagIndex + nation * 10]` and
+`(int)((float)flagX - m_mapShiftX + m_mapPosX)`,
+`(int)((float)flagY - m_mapShiftY + m_mapPosY)`. Both catch blocks log
+`g_logDrawIslandsFlags` (`"void CMainMap::DrawIslandsFlags()"`) through `g_log`
+and rethrow.
+
+The previous 37.40% source declared the loop-body locals inside the loop block,
+declared `int nation`, guarded the modulo with `if (missing != 0)` (the reference
+unconditionally uses unsigned `shr`/`div`), and precomputed `dx`/`dy` temporaries.
+Hoisting the locals into the `try` block, keeping the unsigned modulo inline,
+indexing `m_islands[index]` directly instead of through a pointer local, and
+inlining the `dx`/`dy` expressions into the call restores the reference
+instruction stream. The remaining stack-slot permutation was resolved by the
+`/Od` C1XX name-hash frame order: the semantic local names hash to ascending
+buckets `yPos` 2, `flagX` 5, `flagImageRect` 6, `dstRect` 9, `index` 12,
+`flagVariant` 13, reproducing the reference slots `flagY -0x14`, `flagX -0x18`,
+`flagRect -0x28..-0x1c`, `rc -0x38..-0x2c`, `i -0x3c`, `flagIndex -0x40`.
+
+Naming recheck: the canonical symbol `?DrawIslandsFlags@CMainMap@@QAEXXZ` and
+reference string `"void CMainMap::DrawIslandsFlags()"` confirm the method; no
+reference string names the locals, so their semantic names are retained.
+
+Re-measured after a full rebuild: `.text 0x1926a bytes on both sides`; reccmp
+`--nolib` row **100.00% matching** (0x10008390, recomp 0x100069c0); overall
+Accuracy **94.57%**, Progress **92.67%**, Implemented **97.99% (195 / 199)**;
+`datacmp` 738 variables / 0 issues; `verexp` empty; annotations lint clean.
+`method_queue.py refresh` drops the row from the queue.
