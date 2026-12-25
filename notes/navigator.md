@@ -3,10 +3,43 @@
 Status: **IN PROGRESS** (target closure still open). Current RTM measurement:
 
 - `Implemented: 100.00% (97/97)`
-- `Accuracy: 89.14%`, `Progress: 89.14%`
-- `.text` accepted/analysis parity: `0x125d0` bytes on both sides
+- `Accuracy: 89.39%`, `Progress: 89.39%`
+- `.text` accepted/analysis parity: `0x125c0` bytes on both sides
 - `datacmp` 362 variables / 0 issues, `verexp` empty, 6/6 vtables 100%
 - C4715 is expected for `SendTargetEvent` (reference leaves EAX unchanged on non-return paths); existing `h_mapui.cpp` C4244 warnings remain
+
+## `NAVIGATOR_MAP::LineClear` 38.40% -> 62.60% (functional identity pass, 2026-12-25)
+
+Checked `0x1000BBA0` against `ref/rea/ida/NAVIGATOR/asm/1000BBA0.asm`,
+`ref/rea/ida/NAVIGATOR/pseudocode/functions/1000BBA0.c` and the Ghidra dump.
+All logic is present and equivalent: Bresenham dx/dy setup, signed step
+selection, `abs` / maximum-step clamp at 2048, zero-step early return, centred
+sample bounds, obstacle hit returning 0, error accumulation/wrap, and loop exit
+returning 1.
+
+Source changes recovered from the reference instruction selection and liveness:
+
+1. The step triples use the positive form `(dx == 0) ? 0 : (dx > 0 ? 1 : -1)`
+   and `(dy == 0) ? 0 : (dy > 0 ? 1 : -1)`; this produces the reference
+   `setle`/`dec`/`and 2`/`dec` blocks for both step decisions.
+2. `steps` uses `(absDx > absDy) ? absDx : absDy`, matching the reference
+   `cmp`/`jg`/move block and signed loop/tail conditions.
+3. The cycle is written as an early `if (steps <= 0) return 1;` guard, then
+   `while (iter < steps)` with the bottom `++iter`. The grid lookups use
+   `m_width` directly and the nested `sampleX`/`sampleY` checks; the late
+   `errorX = 0;` initialization shifts the loop registers to the reference
+   roles (`EBP=errorX`, `ECX=errorY`, `ESI=steps`, `EDI=sampleX`) and the
+   reference acceptance/loop shape (`62.60%`).
+
+Residue: the reference frame is `0x1c` (7 locals, including a local slot for
+`stepX`/`curY` and a dead prologue store of `x0` at `[esp+0x24]`); ours is
+`0x14` and reuses argument stack slots for `iter`/`stepX`/`curY`/`width`,
+with corresponding stack-slot offsets and prologue/store scheduling
+differences. No missing branch, handler, or body remains; the row is **62.60%**
+with the remaining difference a VC6 register/stack-slot allocation residue.
+Module measured Accuracy **89.39%**, Progress **89.39%**, Implemented
+**100.00% (97/97)**, `.text` parity `0x125c0`, `datacmp` 362 variables / 0
+issues, `verexp` empty, 6/6 vtables 100%.
 
 ## `NAVIGATOR_MAP::NextDir` 39.66% -> 100.00% (2026-12-25)
 

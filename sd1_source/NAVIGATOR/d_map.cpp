@@ -326,29 +326,29 @@ int NAVIGATOR_MAP::Offscreen(int target, int *out)
 int NAVIGATOR_MAP::LineClear(int x0, int y0, int x1, int y1)
 {
     int dx = x1 - x0;
-    int errorX = 0;
+    int errorX;
     int dy = y1 - y0;
     int curY = y0;
-    int stepX = (x1 == x0) ? 0 : (dx <= 0 ? -1 : 1);
-    int stepY = dy ? (dy <= 0 ? -1 : 1) : 0;
+    int stepX = (dx == 0) ? 0 : (dx > 0 ? 1 : -1);
+    int stepY = (dy == 0) ? 0 : (dy > 0 ? 1 : -1);
     int absDx = abs(dx);
     int absDy = abs(dy);
-    int steps = (absDx <= absDy) ? absDy : absDx;
+    int steps = (absDx > absDy) ? absDx : absDy;
     if (steps >= 2048)
         steps = 2048;
     int errorY = 0;
     int iter = 0;
+    errorX = 0;
     if (steps <= 0)
         return 1;
-    int width = m_width;
-    int sampleX = x0 + width / 2;
-    while (1)
+    int sampleX = x0 + m_width / 2;
+    while (iter < steps)
     {
-        if (sampleX >= 0 && sampleX < width)
+        if (sampleX >= 0 && sampleX < m_width)
         {
             int sampleY = curY + m_height / 2;
-            if (sampleY >= 0 && sampleY < m_height && m_grid[sampleY * width + sampleX])
-                break;
+            if (sampleY >= 0 && sampleY < m_height && m_grid[sampleY * m_width + sampleX])
+                return 0;
         }
         errorX += absDx;
         errorY += absDy;
@@ -362,10 +362,9 @@ int NAVIGATOR_MAP::LineClear(int x0, int y0, int x1, int y1)
             errorY -= steps;
             curY += stepY;
         }
-        if (++iter >= steps)
-            return 1;
+        ++iter;
     }
-    return 0;
+    return 1;
 }
 
 int NAVIGATOR_MAP::LineClearTarget(int target, int x0, int y0, int x1, int y1)
