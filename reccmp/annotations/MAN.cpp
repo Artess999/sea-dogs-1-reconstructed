@@ -9,10 +9,13 @@
 //   (the indirect jump at 0x1000201d).
 // - 0x100020d3 and 0x100020d8..0x10002147: byte case-index table read at
 //   0x10002017.  The 0x100020d8 IDA mis-split also covers 0x10002153, an
-//   interior address of MAN::f5 whose real start is 0x10002150.
-// - 0x10002148..0x1000214f: alignment NOPs before MAN::f5.
+//   interior address of MAN::ProcessMessage(DWORD,DWORD,DWORD) whose real
+//   start is 0x10002150.
+// - 0x10002148..0x1000214f: alignment NOPs before
+//   MAN::ProcessMessage(DWORD,DWORD,DWORD).
 // - 0x100024e7..0x100024e8: alignment NOP and 7-entry switch jump table for
-//   MAN::f5 (indirect jump at 0x100023a7).  0x10002503 is the last byte of
+//   MAN::ProcessMessage(DWORD,DWORD,DWORD) (indirect jump at 0x100023a7).
+//   0x10002503 is the last byte of
 //   that table's last dword; 0x10002504..0x10002513 is the 16-byte case-index
 //   table read at 0x100023a1; 0x10002514..0x1000251f are alignment NOPs.
 // - 0x10003dab: alignment NOP after MAN::Realize.  0x10003dac..0x10003eef

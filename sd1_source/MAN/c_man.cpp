@@ -281,18 +281,33 @@ dword MAN::ProcessMessage(dword msg, dword wParam, dword lParam)
     {
         case WM_KEYDOWN:
         {
-            int controlIndex = m_controls->Find(1, (int)wParam);
-            controlIndex -= 24;
-            if ((unsigned int)controlIndex > 15)
-                return 1;
-            switch (controlIndex)
+            switch (m_controls->Find(1, (int)wParam) - 24)
             {
+                case 3:
+                    m_api->Send_Message(0x0B80, m_api->FindEntityByName("land_sector", 0), 0, 0, 0);
+                    break;
+                case 2:
+                    m_idleTime = 0;
+                    m_runEnabled = 1;
+                    break;
+                case 14:
+                    m_model->angle -= 0.062831856f;
+                    m_idleTime = 0;
+                    m_rotateRightKey = 0;
+                    m_rotateLeftKey = 1;
+                    break;
+                case 15:
+                    m_model->angle += 0.062831856f;
+                    m_idleTime = 0;
+                    m_rotateLeftKey = 0;
+                    m_rotateRightKey = 1;
+                    break;
                 case 0:
                     m_idleTime = 0;
                     if (!m_controlsLocked)
                         m_walkForward = 1;
                     m_forwardKeyDown = 1;
-                    return 1;
+                    break;
                 case 1:
                     m_idleTime = 0;
                     if (!m_controlsLocked)
@@ -300,51 +315,28 @@ dword MAN::ProcessMessage(dword msg, dword wParam, dword lParam)
                         m_walkBack = 1;
                         m_walkBackLatched = 1;
                     }
-                    return 1;
-                case 2:
-                    m_stepDelay = 0;
-                    m_runEnabled = 1;
-                    return 1;
-                case 3:
-                    m_api->Send_Message(0x0B80, m_api->FindEntityByName("land_sector", 0), 0, 0, 0);
-                    return 1;
-                case 14:
-                    m_model->angle -= 0.062831856f;
-                    m_idleTime = 0;
-                    m_rotateRightKey = 0;
-                    m_rotateLeftKey = 1;
-                    return 1;
-                case 15:
-                    m_model->angle += 0.062831856f;
-                    m_idleTime = 0;
-                    m_rotateLeftKey = 0;
-                    m_rotateRightKey = 1;
-                    return 1;
-                default:
-                    return 1;
+                    break;
             }
+            break;
         }
         case WM_KEYUP:
         {
-            int controlIndex = m_controls->Find(1, (int)wParam);
-            controlIndex -= 24;
-            switch (controlIndex)
+            switch (m_controls->Find(1, (int)wParam))
             {
-                case 0:
+                case 24:
                     m_walkForward = 0;
                     m_forwardKeyDown = 0;
-                    return 1;
-                case 1:
+                    break;
+                case 25:
                     m_walkBack = 0;
                     m_walkBackLatched = 0;
-                    return 1;
-                case 2:
+                    break;
+                case 26:
                     m_stepDelay = 0;
                     m_runEnabled = 0;
-                    return 1;
-                default:
-                    return 1;
+                    break;
             }
+            break;
         }
         case WM_MOUSEMOVE:
         {
@@ -378,13 +370,9 @@ dword MAN::ProcessMessage(dword msg, dword wParam, dword lParam)
             if (m_lookDeltaX > 0.1f)
                 m_rotateLeftKey = 1;
             if (m_lookDeltaX < -0.1f)
-            {
                 m_rotateRightKey = 1;
-                return 1;
-            }
-            return 1;
+            break;
         }
-        default:
-            return 1;
     }
+    return 1;
 }
