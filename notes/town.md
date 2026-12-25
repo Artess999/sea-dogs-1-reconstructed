@@ -1593,3 +1593,40 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   confirms `void __thiscall TWN_TRADE::GenerateGoods(int, int, int, int)`;
   no reference TOWN DLL string mentions `GenerateGoods` or its locals, so the
   semantic names (including the second `islandsIdf` IDF) are retained.
+
+## `TWN_PATH::ResolveTemplate` exact match and void UI signatures (2026-12-25)
+
+- REA IDA `0x1000eac0` (384 bytes) shows the reference returns no explicit
+  value: the `#key#` expansion loop uses the inlined `SplitPathToken` helper
+  with its `strlen`/delimiter checks, then `if (segment) strcat(...)` and an
+  inlined `strcpy(source, destination)` whose copy length remains in `eax`
+  (so callers see `strlen(destination) + 1` as leftover `eax`). The function
+  is `void`, not `const char *`: writing `if (p) { do { ... } while (p); ...
+  strcpy(...); }` with no `return` produces the reference `je` to the shared
+  epilogue and avoids the early-return block layout.
+- The local `const char *next = SplitPathToken(p, keyName,
+  &g_templateDelimiter); segment = next;` is required for the reference
+  register allocation: it makes VC6 spill `this` into the frame-base slot
+  (frame `0xc04`) and keep `p` in `edi`, `segment` in `ebp`, with `ebx`/`esi`
+  as copy temporaries. The inlined `strcat`/`strcpy` then match instruction
+  for instruction.
+- The same `void` return applies to the sibling UI methods whose reference
+  bodies fall off the end without materializing `eax`: `TWN_WINDOW::Create`,
+  `TWN_SHIPYARD::Create`, `TWN_TRADE::Create` and `TWN_PATH::GetKeyInto`
+  (declared `void` in `TOWN.h`/`shipyard.h`/`trade.h` and their catalogue
+  symbols updated to `UAEXXZ`/`QAEXPAD`/`QAEXPBD0PAD`). This also removed the
+  trailing `mov eax` residue in `TWN_SHIPYARD::Create` and
+  `TWN_TRADE::Create`.
+- `TWN_PATH::ResolveTemplate` is **100.00%** and drops out of the method
+  queue; `TWN_WINDOW::Create`, `TWN_SHIPYARD::Create` and
+  `TWN_TRADE::Create` are **100.00%** as well; `TWN_PATH::ResolveKey` is
+  **100.00%**. Re-measured TOWN Accuracy/Progress **93.71% / 93.71%**,
+  Implemented 210/210, `.text` parity `0x185fa bytes on both sides`,
+  `datacmp` 861 variables / 0 issues, 10/10 vtables 100%, `verexp` empty,
+  `annotations_lint --strict` clean.
+- Naming recheck: the canonical PDB names now carry the reconstructed void
+  signatures (`?ResolveTemplate@TWN_PATH@@QAEXPAD@Z`,
+  `?GetKeyInto@TWN_PATH@@QAEXPBD0PAD@Z`, `?Create@TWN_WINDOW@@UAEXXZ`,
+  `?Create@TWN_SHIPYARD@@UAEXXZ`, `?Create@TWN_TRADE@@UAEXXZ`); no reference
+  TOWN string mentions these names or local buffers, so semantic local names
+  (`destination`, `keyName`, `returned`, `segment`, `next`) are retained.

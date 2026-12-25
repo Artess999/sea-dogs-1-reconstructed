@@ -120,7 +120,7 @@ public:
         m_refresh = 1;
     }
 
-    virtual int Create() = 0;
+    virtual void Create() = 0;
     virtual void Show() = 0;
     virtual int Activate() = 0;
     virtual int AlwaysOne();
@@ -190,7 +190,7 @@ public:
     TWN_WINDOW();
     ~TWN_WINDOW();
 
-    virtual int Create();
+    virtual void Create();
     virtual void Show();
     virtual int Activate();
     virtual int Update();
@@ -505,12 +505,12 @@ class TWN_PATH
 public:
     TWN_PATH(const char *file, const char *dir, const char *lang);
     ~TWN_PATH();
-    const char *ResolveTemplate(char *source);
+    void ResolveTemplate(char *source);
     void ResolveKey(char *buffer, const char *token);
     const char *ResolveApp(const char *app, char *source);
     void ReadKey(const char *app, const char *key, char *out);
     char *GetKey(const char *app, const char *key);
-    const char *GetKeyInto(const char *app, const char *key, char *source);
+    void GetKeyInto(const char *app, const char *key, char *source);
     void ResolveText(char *source);
     void GetRectKey(const char *app, const char *key, int *out, float scaleX, float scaleY);
     void GetIntList(const char *app, const char *key, int *out, int count);

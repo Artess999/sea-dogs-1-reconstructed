@@ -126,7 +126,7 @@ public:
     TWN_SHIPYARD();
     ~TWN_SHIPYARD();
 
-    virtual int Create();                       // slot 0  0x10003D10
+    virtual void Create();                      // slot 0  0x10003D10
     virtual void Show();                        // slot 1  0x10004CC0
     virtual int Activate();                     // slot 2  0x10004CB0
     virtual int Update();                       // slot 4  0x10005600

@@ -100,7 +100,7 @@ TWN_PATH::TWN_PATH(const char *file, const char *dir, const char *lang)
 
 // 0x1000BC00
 // Expand #key# tokens from the localized interface.ini file.
-const char *TWN_PATH::ResolveTemplate(char *source)
+void TWN_PATH::ResolveTemplate(char *source)
 {
     char destination[1024];
     char keyName[1024];
@@ -108,41 +108,22 @@ const char *TWN_PATH::ResolveTemplate(char *source)
     memset(destination, 0, sizeof(destination));
     const char *segment = source;
     const char *p = TWN_FindToken(source, g_templateOpenMarker);
-    const char *result = p;
     if (p)
     {
         do
         {
             strncat(destination, segment, (size_t)(p - segment - 1));
-            segment = p;
-            int len = (int)strlen(segment) + 1;
-            char *dst = keyName;
-            int remaining = len - 2;
-            if (len != 1)
-            {
-                char delim = g_templateDelimiter;
-                do
-                {
-                    if (*segment == delim)
-                        break;
-                    *dst++ = *segment++;
-                } while (remaining--);
-            }
-            *dst = 0;
-            if (remaining > 0)
-                ++segment;
+            const char *next = SplitPathToken(p, keyName, &g_templateDelimiter);
+            segment = next;
             returned[0] = 0;
             GetPrivateProfileStringA(g_strIniAppName, keyName, g_templateDefault, returned, 0x400, m_interface);
             strcat(destination, returned);
             p = TWN_FindToken(segment, g_templateCloseMarker);
-            result = p;
         } while (p);
         if (segment)
             strcat(destination, segment);
-        result = (const char *)(strlen(destination) + 1);
-        memcpy(source, destination, (size_t)result);
+        strcpy(source, destination);
     }
-    return result;
 }
 
 // 0x1000BD80
@@ -308,7 +289,7 @@ char *TWN_PATH::GetKey(const char *app, const char *key)
 }
 
 // 0x1000C250
-const char *TWN_PATH::GetKeyInto(const char *app, const char *key, char *source)
+void TWN_PATH::GetKeyInto(const char *app, const char *key, char *source)
 {
     char expanded[1024];
     GetPrivateProfileStringA(app, key, g_getKeyDefault, m_value, 0x400, m_dir);
@@ -359,7 +340,7 @@ const char *TWN_PATH::GetKeyInto(const char *app, const char *key, char *source)
         }
     } while (i < strlen(m_value));
     source[out] = 0;
-    return ResolveTemplate(source);
+    ResolveTemplate(source);
 }
 
 // 0x1000C3B0

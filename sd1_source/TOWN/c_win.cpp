@@ -31,7 +31,7 @@ TWN_WINDOW::~TWN_WINDOW()
         g_api2d->ReleaseSprite(m_frameImage);
 }
 
-int TWN_WINDOW::Create()
+void TWN_WINDOW::Create()
 {
     m_ui2d = new TWN_2D(g_api, 0);
     m_frameImage = TWN_CreateImage(g_townPath->GetKey(g_strMessageBox, g_strBackground), g_pathPrefix);
@@ -53,10 +53,9 @@ int TWN_WINDOW::Create()
                      reinterpret_cast<char *>(&m_slots[1]), m_ui2d);
     TWN_CreateButton(g_strMessageBox_7, g_strLbCancel, -1, 3, 0, 15, (int)TWN_WindowButtonNotify, (int)this,
                      reinterpret_cast<char *>(&m_slots[3]), m_ui2d);
-    int result = TWN_CreateButton(g_strMessageBox_8, g_strLbRetry, -1, 4, 0, 15, (int)TWN_WindowButtonNotify, (int)this,
-                                  reinterpret_cast<char *>(&m_slots[4]), m_ui2d);
+    TWN_CreateButton(g_strMessageBox_8, g_strLbRetry, -1, 4, 0, 15, (int)TWN_WindowButtonNotify, (int)this,
+                     reinterpret_cast<char *>(&m_slots[4]), m_ui2d);
     m_buttonCount = 0;
-    return result;
 }
 
 void TWN_WINDOW::Show()

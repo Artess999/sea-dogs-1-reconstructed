@@ -76,7 +76,7 @@ int TWN_SHIPYARD::Activate()
 }
 
 // 0x10003D10 (slot 0)
-int TWN_SHIPYARD::Create()
+void TWN_SHIPYARD::Create()
 {
     char Buffer[256];
     UI_FORMAT parseBuffer;
@@ -378,7 +378,6 @@ int TWN_SHIPYARD::Create()
     m_dragTimer = 0;
     m_fleetIndex = 0;
     m_dragTarget = -1;
-    return reinterpret_cast<int>(g_worldData);
 }
 
 // 0x10004CC0 (slot 1)

@@ -36,7 +36,7 @@ TWN_TRADE::~TWN_TRADE()
 }
 
 // 0x1000A7C0
-int TWN_TRADE::Create()
+void TWN_TRADE::Create()
 {
     char Buffer[256];
 
@@ -204,8 +204,7 @@ int TWN_TRADE::Create()
     strcpy(m_exportLabel, g_strTradeExporting);
     g_townPath->ResolveTemplate(m_exportLabel);
     strcpy(m_importLabel, g_strTradeImporting);
-    const char *result = g_townPath->ResolveTemplate(m_importLabel);
-    return reinterpret_cast<int>(result);
+    g_townPath->ResolveTemplate(m_importLabel);
 }
 
 // 0x1000B2E0
