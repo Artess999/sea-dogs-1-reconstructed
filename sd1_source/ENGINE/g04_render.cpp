@@ -912,10 +912,9 @@ void ENGINE::TextureSlotUnused(int index)
 
 int ENGINE::BindTextureSlot(int slot, int textureIndex)
 {
-    G04_TEXTURE_ENTRY *entry = &m_textures[textureIndex];
-    m_slots[slot].m_width = entry->m_width;
-    m_slots[slot].m_height = entry->m_height;
-    m_slots[slot].m_data = entry;
+    m_slots[slot].m_data = &m_textures[textureIndex];
+    m_slots[slot].m_width = m_textures[textureIndex].m_width;
+    m_slots[slot].m_height = m_textures[textureIndex].m_height;
     if (m_slots[slot].m_surface != 0)
     {
         m_slots[slot].m_texture->Release();
