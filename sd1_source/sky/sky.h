@@ -24,17 +24,11 @@ struct SKY_FACE
     float th;     // +0x1C
 };
 
-// The type 0x0E message payload starting at message->reserved.
-struct SKY_MESSAGE_PAYLOAD
+// Typed cursor over the type 0x0E payload starting at message->reserved.
+union SKY_MESSAGE_CURSOR
 {
-    float texelScale;       // +0x00 (message +0x10)
-    float phaseSpeed;       // +0x04 (message +0x14)
-    dword rangeLowPacked;   // +0x08 (message +0x18)
-    dword colorPacked;      // +0x0C (message +0x1C)
-    dword rangeHighPacked;  // +0x10 (message +0x20)
-    dword color;            // +0x14 (message +0x24)
-    CVECTOR light;          // +0x18 (message +0x28)
-    float exponent;         // +0x24 (message +0x34)
+    dword *words;
+    float *floats;
 };
 
 // The view descriptor VAPI::v75 returns: camera position at +0x18 and the

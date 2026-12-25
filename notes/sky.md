@@ -2,13 +2,17 @@
 
 Status: **IN PROGRESS**. All 11 module bodies are implemented and matched,
 `datacmp` 0 variables / 0 issues, `verexp` empty, both vtables 100%, PE audit
-clean in the module range. Three raw rows remain below 100 (`SKY::SKY` 0.9167
-effective 100 aligned, `SKY::Realize` 92.49, `SKY::ProcessMessage` 51.69);
-`SKY::Execute` is closed at 100.00%. The remaining rows differ only in
+clean in the module range. Two raw rows remain below 100 (`SKY::SKY` 0.9167
+effective 100 aligned, `SKY::Realize` 92.49); `SKY::Execute` and
+`SKY::ProcessMessage` are closed at 100.00%. The remaining rows differ only in
 compiler codegen/layout tie-breaks and statement-for-statement functionality
-is complete. `SKY::Realize` was improved by reconstructing the sequential
-`dot`/`faceY` shade temporaries, `camPos = view->pos` copy, inline angle
-expressions, and loop-update ordering; the remaining 37/493 instruction
+is complete. `SKY::ProcessMessage` was reconstructed with the original
+payload cursor walk, the packed-color byte extraction order, and the CVECTOR
+`operator*=` normalisation; the module uses the same release flag set as the
+sibling weather modules (`/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy /Ow`, including
+`/Ow` alias analysis). `SKY::Realize` was improved by reconstructing the
+sequential `dot`/`faceY` shade temporaries, `camPos = view->pos` copy, inline
+angle expressions, and loop-update ordering; the remaining 37/493 instruction
 mismatches are x87 scheduling, stack-slot-coloring ties, and base-register
 addressing.
 
@@ -16,16 +20,16 @@ addressing.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **94.93%**, Progress **94.93%**, Implemented 11/11 |
+| `reccmp --nolib` | Accuracy **99.32%**, Progress **99.32%**, Implemented 11/11 |
 | `datacmp --all` | 0 variables, 0 issues |
 | `verexp` | empty |
 | `vtable` | 2 tables, 100% |
-| `.text` | ref `0x6b62`, accepted/analysis `0x6b52` (16 bytes smaller; `.text` parity between accepted and analysis confirmed) |
+| `.text` | ref `0x6b62`, accepted/analysis `0x6b62` (matches; `.text` parity between accepted and analysis confirmed) |
 | `.rdata` | ref `0x9a9`, accepted `0x9a9` (analysis `0x9c9`, debug directory) |
 | `.data` | ref `0x1040`, ours `0x1040` |
 | `.reloc` | ref `0x72c`, ours `0x72a` |
-| toolchain | VS6 **SP3** (`0x0b/8447` module object, **one** TU) + RTM `VC98\LIB`, `/ML`, `/GX-`; default `/O2` target flags; Rich identical including counts, `COMPILER-MATCH` |
-| analysis parity | `.text` `0x6b42` on both accepted and analysis builds |
+| toolchain | VS6 **SP3** (`0x0b/8447` module object, **one** TU) + RTM `VC98\LIB`, `/ML`, `/GX-`; target flags `/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy /Ow`; Rich identical including counts, `COMPILER-MATCH` |
+| analysis parity | `.text` `0x6b62` on both accepted and analysis builds |
 | structure audit | no span in the module range `0x10001000..0x10001b6f`; `gap-unexplained` 1 (0 non-padding bytes), 0 strong structure-only starts, 1 outside-IDA start (0 strong); the 4 `code` spans and 17 `unclassified` spans all lie in the CRT range above the module |
 
 ## Inventory
@@ -48,7 +52,7 @@ The real module prefix is `0x10001000..0x10001b6f`, then `??2` at
 | 0x10001180 | folded `ret 8`, returns 0 group | `?CreateState@Entity@@UAEKKK@Z` (survivor) | 100 |
 | 0x10001190 | `SKY::Realize` (2099 B) - dome grid draw | `?Realize@SKY@@UAEJKJ@Z` | 92.49 |
 | 0x100019d0 | `SKY::Execute` (75 B) - phase accumulator | `?Execute@SKY@@UAEKK@Z` | 100 |
-| 0x10001a20 | `SKY::ProcessMessage` (328 B) - type `0x0E` setup | `?ProcessMessage@SKY@@UAEKPAE@Z` | 51.69 |
+| 0x10001a20 | `SKY::ProcessMessage` (328 B) - type `0x0E` setup | `?ProcessMessage@SKY@@UAEKPAE@Z` | 100 |
 
 The folded `ret 8` survivor is `?CreateState@Entity@@UAEKKK@Z` for this
 translation-unit order (the ctor emits the vtables; `?f4@Entity` is the same
@@ -181,14 +185,9 @@ match the reference sizes. Target flags are the default `/O2` (`cflags` empty).
    shifted by one), the view-copy base-register `add eax,0x24` form, and the
    outer-loop end offsets. No statement, call, field update or handler is
    missing.
-3. **`SKY::ProcessMessage` 51.69.** Same fields, same extraction values and
-   the same normalisation (`fsqrt`, reciprocal, three multiplications). The
-   remaining differences are register/pointer scheduling and byte-extraction
-   ordering; no statement, call or field update is missing.
-
-Diagnostics outside acceptance: `.text` is 32 bytes smaller (`0x6b42` vs
-`0x6b62`), `.reloc` 2 bytes smaller (`0x72a` vs `0x72c`); `.rdata` and
-`.data` sizes match. Rich is `COMPILER-MATCH` (7 entries, counts equal).
+Diagnostics outside acceptance: `.reloc` is 2 bytes smaller (`0x72a` vs
+`0x72c`); `.text`, `.rdata` and `.data` sizes match. Rich is
+`COMPILER-MATCH` (7 entries, counts equal).
 
 ## Missed-method audit
 

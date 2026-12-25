@@ -213,39 +213,30 @@ dword SKY::ProcessMessage(LPBYTE pData)
         return 0;
 
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
+    SKY_MESSAGE_CURSOR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
 
     if (head.type == 0x0E)
     {
-        SKY_MESSAGE_PAYLOAD *payload = (SKY_MESSAGE_PAYLOAD *)&((MESSAGE_CURSOR *)pData)->payload.word.word0;
-        m_texelScale = payload->texelScale;
-        m_phaseSpeed = payload->phaseSpeed;
-
-        dword colorPacked = payload->colorPacked;
-        m_colorPacked = colorPacked;
-        dword rangeLowPacked = payload->rangeLowPacked;
+        m_texelScale = *cursor.floats++;
+        m_phaseSpeed = *cursor.floats++;
+        dword rangeLowPacked = *cursor.words++;
+        m_colorPacked = *cursor.words++;
         m_rangeLow = rangeLowPacked >> 24;
-        m_redScale = (colorPacked >> 16) & 0xFF;
-        m_greenScale = (colorPacked >> 8) & 0xFF;
-        m_blueScale = colorPacked & 0xFF;
-
-        dword rangeHighPacked = payload->rangeHighPacked;
-        m_rangeHigh = rangeHighPacked >> 24;
-
-        dword packedColor = payload->color;
-        m_color = packedColor;
+        m_redScale = (m_colorPacked >> 16) & 0xFF;
+        m_greenScale = (m_colorPacked >> 8) & 0xFF;
+        m_blueScale = m_colorPacked & 0xFF;
+        m_rangeHigh = (*cursor.words++) >> 24;
+        m_color = *cursor.words++;
         m_randomEnabled = ((long)m_color >> 24) & 1;
-        m_color = packedColor & 0xFFFFFF;
-
-        m_light.x = payload->light.x;
-        m_light.y = payload->light.y;
-        m_light.z = payload->light.z;
-        m_exponent = payload->exponent;
+        m_color &= 0xFFFFFF;
+        m_light.x = *cursor.floats++;
+        m_light.y = *cursor.floats++;
+        m_exponent = cursor.floats[1];
+        m_light.z = *cursor.floats;
 
         float invLength = 1.0f / (float)sqrt(m_light.x * m_light.x + m_light.y * m_light.y + m_light.z * m_light.z);
 
-        m_light.x *= invLength;
-        m_light.y *= invLength;
-        m_light.z = invLength * m_light.z;
+        m_light *= invLength;
     }
     return 1;
 }
