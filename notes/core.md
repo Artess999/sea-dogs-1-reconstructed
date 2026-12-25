@@ -25,9 +25,9 @@
   `annotations_lint.py --strict` exits 0.
 - Final reccmp (`--nolib`):
   - **Implemented 100.00% (114 / 114)**
-  - **Accuracy 95.47% / Progress 95.47%**
+  - **Accuracy 96.47% / Progress 96.47%**
   - **89 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
-- `build_debug_vc6.py --target CORE`: `.text 0x150da` bytes on both sides.
+- `build_debug_vc6.py --target CORE`: `.text 0x1503a` bytes on both sides.
 - `reccmp-datacmp --target CORE --all --verbose`: **461 variables MATCH,
   0 issues**.  `reccmp-verexp`: empty.  `reccmp-vtable`: **7 vtables,
   100% match** (ACTION, Entity, LCORE, DIALOG, IDF, DATE, PLAYER).
@@ -193,6 +193,34 @@ passing all format arguments to `VAPI_SEND_MESSAGE_OF(iface)(...)` fixes the
 former pass-2 mis-split without any SEH frame, duplicated register argument or
 ABI helper.
 
+## LCORE::LoadCharacters functional identity and residue (2026-12-25)
+
+REA IDA at `0x100083C0` confirms the complete body and branch order: after
+`CheckMarques`, selected-location copy, interface load and the player-goods
+zero loop, the world guards run the sea-character loop when both world flags
+are clear, the common sea/core load path under an independent
+`m_loadedSeaWorld` check, and the town path under an independent
+`m_loadedLandWorld` check; `return 1` after the catch handlers supplies the
+state-reset epilogue seen at `0x10008B8D`. Source shape restored to that
+structure with shared outer locals, inline `CORE_PLAYER::SetNodeHandle` /
+`GetNodeHandle` helpers (their inlined argument/return temporaries place the
+reference stack stores and `$T` slots), an inline `PlayerLocationMatches`
+helper with the combined `i < 0 || i >= m_playerCount` guard, `coreDataNode` /
+`townCopyNode` data-copy locals and a `CORE_NODE_POINTER` branch-temp union
+for the goods/sea/core pointer cache; the reference array-location filter
+keeps `m_location.type`.  Row is now **89.76%** (from 35.28%; CORE Accuracy
+96.47%, Progress 96.47%, Implemented 114 / 114, 89 / 114 rows at 1.0, `.text`
+parity `0x1503a`, `datacmp` 461 MATCH / 0 issues, `verexp` empty, `vtable`
+7/7 100%).  Remaining residue is C2 stack-slot/register tie-breaks: the
+reference emits immediate zero stores for `zeroArgBlock` where our compile
+uses a shared zero register, caches the goods/sea/core player pointer without
+a stack home store where our branch-temp stores it, hoists `1.0f` to a
+register instead of immediate stores, uses cached `m_players`/`test` for the
+selected-player guard, allocates separate vtable spill slots
+(`-0x74`/`-0x78`/`-0x7C`) where our compile reuses one, and shifts branch
+displacements by the few extra instructions.  Every reference statement,
+call, handler and branch is present and behaviour matches.
+
 ## LCORE::SaveGame functional identity and residue (2026-12-25)
 
 REA IDA at `0x1000A430` confirms the full save path and all calls. Source
@@ -228,7 +256,6 @@ or handlers.
 | 0x1000d130 | `CORE_DIALOG::FindTag` | 29.25 | Shared `CoreScanDelimiter` helper inlines into the two reference star/tag branches; register roles (`eax`/`edx`/`esi`) and repeated scan sequence remain |
 | 0x1000cf20 | `CORE_DIALOG::Parse` | 31.05 | Reference reuses its parameter stack slot for `out` and one shared FindTag loop; our structured outer/inner loop and register roles differ |
 | 0x10004d40 | `LCORE::ProcessMessage` | 32.40 | Flat switch matches all reference cases (including 2010); frame 0x39c vs ref 0x32c; reference array-address guards removed; event-call nesting and switch jump-table layout differ |
-| 0x100083c0 | `LCORE::LoadCharacters` | 36.09 | Reference nesting restored; location match uses `m_location.type` (`+0xEC`), fixing player-character creation in town; repeated continue/skip loop edges and local spill/register roles differ; reference array-address guards removed |
 | 0x1000c210 | `CORE_DecompressFile` | 96.12 | Frame 0x18, callee-saved roles, stack slots and the shared `byte len` temp reusing the dead argument slot now match; the RLE copy/fill loops expand to the reference `rep movsd`/`rep stosd` forms. Remaining residue is instruction-order tie-breaks only: the `got != size` test loads through EAX in the reference instead of comparing memory, the fill-branch argument setup interleaves the length conversion and value load differently, and the literal branch emits the destination LEA before the length zero-extension |
 | 0x100014a0 | `CORE_ACTION::RunAction` | 63.57 | Functional identity restored: `LogActionMessage` inlines the action-log blocks with `g_actionLog*` globals, `ParseQuotedValue` is inlined with the reference quote scan and 15/16-argument bound, the address-taken shared `amount` scratch restores frame `0x22940`, and the negative `slotIdx` guard is present. Residue is C2 stack-slot pair ordering (`cmd`/`prev` and `typePtr`/`textPtr`), the `rem` computation (`sub`/`dec` vs reference `or`/`sub`/`add`), and register/spill tie-breaks in the switch cases |
 | 0x1000c810 | `LCORE::UpdateLoadingScreen` | 91.35 | Source matches the unpatched compiler output byte-for-byte (frame 0x208, loops, `strcat("seadogs.dat")`, handle check). Remaining residue is three binary patches in the reference image: `0x1000c84b` six NOPs replace `jle 0x1000c90e`, `0x1000c857` `EB 11` replaces `75 11`, and `0x1000c8ed` `EB 2C` replaces `75 2C`. Reccmp treats the skipped dead blocks in the reference as unreachable while our clean conditional branches keep them reachable; clean source cannot emit the patched NOPs/forced jumps |

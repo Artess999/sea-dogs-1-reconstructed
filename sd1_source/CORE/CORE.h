@@ -311,6 +311,16 @@ public:
     int RemoveChildSlot(CORE_PLAYER *other);
     int FindChildSlot(CORE_PLAYER *other);
 
+    int GetNodeHandle() const
+    {
+        return m_profile.nodeHandle;
+    }
+
+    void SetNodeHandle(int handle)
+    {
+        m_profile.nodeHandle = handle;
+    }
+
     byte unk_004[0x80];             // +0x004 .. +0x083
     int m_nextRank;                 // +0x084 experience required for next rank
     int m_levelUpPending;           // +0x088
