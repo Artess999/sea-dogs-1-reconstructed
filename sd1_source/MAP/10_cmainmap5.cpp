@@ -19,34 +19,21 @@ void CMainMap::SetMessages(BOOL flag, long message, char *txt)
     {
         if (flag && (g_pendingIslandOpen || m_messageDelay != 0))
             return;
-        if (m_messageOpen == 0)
+        if (m_messageOpen != 0)
+        {
+            if (flag)
+                return;
+        }
+        else
         {
             if (flag && m_pendingMessage >= 0 && m_pendingMessage != message)
                 return;
         }
-        else if (flag)
-        {
-            return;
-        }
         m_messageOpen = flag;
-        if (flag == 0)
-        {
-            CButton *exitButton = static_cast<CButton *>(m_buttons[0].widget);
-            exitButton->SetState(1);
-            m_editMessages->SetEnabled(0);
-            static_cast<CControl *>(m_buttons[4].widget)->SetEnabled(0);
-            static_cast<CControl *>(m_buttons[5].widget)->SetEnabled(0);
-            static_cast<CControl *>(m_buttons[6].widget)->SetEnabled(0);
-            static_cast<CControl *>(m_buttons[11].widget)->SetEnabled(0);
-            static_cast<CControl *>(m_buttons[12].widget)->SetEnabled(0);
-            static_cast<CControl *>(m_buttons[7].widget)->SetEnabled(0);
-            static_cast<CControl *>(m_buttons[8].widget)->SetEnabled(0);
-        }
-        else
+        if (flag)
         {
             g_player->m_time.TimeSet(0.0f);
-            CButton *exitButton = static_cast<CButton *>(m_buttons[0].widget);
-            exitButton->SetState(0);
+            static_cast<CButton *>(m_buttons[0].widget)->SetState(0);
             static_cast<CControl *>(m_buttons[11].widget)->SetTitle(g_yes1DefaultTitle);
             static_cast<CControl *>(m_buttons[12].widget)->SetTitle(g_no1DefaultTitle);
             static_cast<CControl *>(m_buttons[5].widget)->SetTitle(g_yesDefaultTitle);
@@ -63,58 +50,62 @@ void CMainMap::SetMessages(BOOL flag, long message, char *txt)
             DrawIslandsFlags();
             rc = m_mapRect;
             OffsetRect(&rc, (int)m_mapPosX, (int)m_mapPosY);
-            int shipX = (int)(m_shipX - m_mapShiftX + m_mapPosX - (float)(m_shipRect.right / 2));
-            int shipY = (int)(m_shipY - m_mapShiftY + m_mapPosY - (float)(m_shipRect.bottom / 2));
-            MapBlitClipped(m_canvasSurface, m_shipImage, &rc, shipX, shipY, 1);
+            MapBlitClipped(m_canvasSurface, m_shipImage, &rc,
+                           (int)(m_shipX - m_mapShiftX + m_mapPosX - (float)(m_shipRect.right / 2)),
+                           (int)(m_shipY - m_mapShiftY + m_mapPosY - (float)(m_shipRect.bottom / 2)), 1);
             if (m_currentAnchor >= 0)
             {
-                int anchorX = (int)(m_shipX - m_mapShiftX + m_mapPosX - (float)(m_anchorRect.right / 2));
-                int anchorY = (int)(m_shipY - m_mapShiftY + m_mapPosY - (float)(m_anchorRect.bottom / 2));
-                MapBlitClipped(m_canvasSurface, m_anchorTexture, &rc, anchorX, anchorY, 1);
+                MapBlitClipped(m_canvasSurface, m_anchorTexture, &rc,
+                               (int)(m_shipX - m_mapShiftX + m_mapPosX - (float)(m_anchorRect.right / 2)),
+                               (int)(m_shipY - m_mapShiftY + m_mapPosY - (float)(m_anchorRect.bottom / 2)), 1);
             }
-            RECT msgRect;
-            msgRect.left = 0;
-            msgRect.top = 0;
-            msgRect.right = m_messageRect.right - m_messageRect.left;
-            msgRect.bottom = m_messageRect.bottom - m_messageRect.top;
+            rc = m_messageRect;
+            rc.right -= rc.left;
+            rc.bottom -= rc.top;
+            rc.left = 0;
+            rc.top = 0;
             if (g_mapMessageTexture2 < 0)
-                g_mapMessageTexture2 = MapCreateSurface(&msgRect);
+                g_mapMessageTexture2 = MapCreateSurface(&rc);
             MapBlitRectAt(g_mapMessageTexture2, m_canvasSurface, &m_messageRect, 0, 0, 0);
-            MapBlitRect(g_mapMessageTexture2, m_messageTexture, &msgRect, 0);
-            if (!txt)
-                txt = g_emptyMessage;
-            m_editMessages->SetText(txt);
+            MapBlitRect(g_mapMessageTexture2, m_messageTexture, &rc, 0);
+            m_editMessages->SetText(txt ? txt : g_emptyMessage);
             m_editMessages->SetEnabled(1);
-            int msgNumber = m_messages[message].number;
-            static_cast<CControl *>(m_buttons[4].widget)->SetEnabled(msgNumber == 1 ? 1 : 0);
-            static_cast<CControl *>(m_buttons[5].widget)->SetEnabled(msgNumber == 0 ? 1 : 0);
-            static_cast<CControl *>(m_buttons[6].widget)->SetEnabled(msgNumber == 0 ? 1 : 0);
-            static_cast<CControl *>(m_buttons[11].widget)->SetEnabled(msgNumber == 4 ? 1 : 0);
-            static_cast<CControl *>(m_buttons[12].widget)->SetEnabled(msgNumber == 4 ? 1 : 0);
-            if (msgNumber == 3)
+            static_cast<CControl *>(m_buttons[4].widget)->SetEnabled(m_messages[message].number == 1 ? 1 : 0);
+            static_cast<CControl *>(m_buttons[5].widget)->SetEnabled(m_messages[message].number == 0 ? 1 : 0);
+            static_cast<CControl *>(m_buttons[6].widget)->SetEnabled(m_messages[message].number == 0 ? 1 : 0);
+            static_cast<CControl *>(m_buttons[11].widget)->SetEnabled(m_messages[message].number == 4 ? 1 : 0);
+            static_cast<CControl *>(m_buttons[12].widget)->SetEnabled(m_messages[message].number == 4 ? 1 : 0);
+            if (m_messages[message].number == 3)
             {
                 static_cast<CControl *>(m_buttons[7].widget)->SetEnabled(1);
                 static_cast<CControl *>(m_buttons[8].widget)->SetEnabled(1);
                 m_selectedNation = m_islands[m_nearIsland].nation;
-                m_redraw = 1;
-                return;
             }
+            m_redraw = 1;
         }
-        m_redraw = 1;
+        else
+        {
+            static_cast<CButton *>(m_buttons[0].widget)->SetState(1);
+            m_editMessages->SetEnabled(0);
+            static_cast<CControl *>(m_buttons[4].widget)->SetEnabled(0);
+            static_cast<CControl *>(m_buttons[5].widget)->SetEnabled(0);
+            static_cast<CControl *>(m_buttons[6].widget)->SetEnabled(0);
+            static_cast<CControl *>(m_buttons[11].widget)->SetEnabled(0);
+            static_cast<CControl *>(m_buttons[12].widget)->SetEnabled(0);
+            static_cast<CControl *>(m_buttons[7].widget)->SetEnabled(0);
+            static_cast<CControl *>(m_buttons[8].widget)->SetEnabled(0);
+            m_redraw = 1;
+        }
     }
     catch (int e)
     {
-        if (g_log)
-        {
-            g_log->AppendTrace((void *)e);
-            g_log->AppendTrace(g_logSetMessages);
-        }
+        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace(g_logSetMessages);
         throw 0;
     }
     catch (...)
     {
-        if (g_log)
-            g_log->AppendTrace(g_logSetMessages);
+        g_log->AppendTrace(g_logSetMessages);
         throw;
     }
 }

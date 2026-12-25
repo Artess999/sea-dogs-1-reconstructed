@@ -1,5 +1,38 @@
 # MAP.dll - reconstruction notes (first pass)
 
+## CMainMap::SetMessages functional identity and matching closure (2026-12-25)
+
+REA IDA/Ghidra at `0x10008580` (`0x10008580..0x10008A4D`) confirms the complete
+body: reject flag updates while pending/delay or while the message is already
+open, accept a matching pending message, then either close the message
+(`CButton::SetState(1)`, disable the editor and the eight controls) or open it
+(`MAP_PLAYER_TIME::TimeSet(0)`, reset the button state, set the four default
+titles, play `mapevent2` and the pay titles for message 6, store the message
+type, copy/shift `m_mapRect`, draw islands flags, blit the ship and optional
+anchor clipped to the shifted rect, build the message texture, set the edit
+text and enable the type-dependent buttons, select the island nation for
+message 3, and set `m_redraw` on both paths). Both catch blocks log
+`g_logSetMessages` (the `int` catch also logs the exception value) without a
+null guard on `g_log`, matching the reference. Source-shape fixes: restore the
+reference guard order (`if (m_messageOpen != 0) ... else ...`), write
+`if (flag)` with the close branch out-of-line, inline the ship/anchor
+coordinates into the `MapBlitClipped` calls, reuse the single `RECT rc` for the
+message rect (`rc = m_messageRect; rc.right -= rc.left; rc.bottom -= rc.top;
+rc.left = 0; rc.top = 0;`), use `txt ? txt : g_emptyMessage`, read
+`m_messages[message].number` directly instead of a scalar/pointer local, and
+place `m_redraw = 1` after the message-3 check inside the open branch (plus in
+the close branch) instead of an early `return`. These choices reproduce the
+reference frame `0x30`, register allocation, epilogues and the EH state stores
+exactly (empty diff). Naming recheck: the canonical decorated symbol
+`?SetMessages@CMainMap@@QAEXHJPAD@Z` confirms
+`void __thiscall CMainMap::SetMessages(BOOL, long, char *)`, and the reference
+trace string `g_logSetMessages` reads
+`"void CMainMap::SetMessages(BOOL flag,long message,char *txt)"`, confirming
+the parameter names. The row is now 100.00% (`51.66 -> 100.00`) and left the
+queue. Measured after a full rebuild: `.text 0x1920a bytes on both sides`;
+reccmp `--nolib` Accuracy **89.77%**, Progress **87.97%**, Implemented
+**97.99% (195 / 199)**; `datacmp` 736 variables, 0 issues; `verexp` empty.
+
 ## MAP_2D::MAP_2D functional identity and matching closure (2026-12-25)
 
 REA IDA/Ghidra at `0x1000EE90` (`0x1000EE90..0x1000EF1E`, 145 bytes) confirms
