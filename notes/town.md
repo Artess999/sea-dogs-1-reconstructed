@@ -1968,3 +1968,36 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   reference TOWN DLL string mentions `TWN_ClipRects`, `ClipRects` or its
   locals, so the semantic parameter names (`src`, `dst`, `bounds`) are
   retained.
+
+## `TOWN::Execute` source-shape reconstruction (2026-12-25)
+
+- Functional identity checked against REA IDA disassembly `0x10008460`
+  (874 bytes): the method initializes the town from `m_ship` on the first
+  call (ship pointer, reputation price modifier with +/-5 rounding and
+  +/-30 clamp, trade skill bonus clamp 95, region match and goods
+  regeneration, face/gold/crew/rank pointer setup, ship-index lookup and
+  fleet list), then processes the pending screen switch, cursor/background/
+  mouse-move calls and frame-time accounting.
+- The original accesses `g_playerShip` and `g_worldData` through their
+  globals rather than caching a ship pointer; `g_playerShip` now has the
+  semantic `TWN_GAME_SHIP *` type (`TOWN.h`, `z_globals.cpp`). Matching the
+  reference schedule required loading day/month/year from `g_playerShip`,
+  reading the saved `g_regionEntry` back after `GenerateGoods`, writing
+  `m_shipRankNumPtr` before `m_crewCurPtr`, and using the `for` ship-search
+  shape with the else `-1` branch.
+- Remaining residue is a VC6 register-allocation/scheduling tie-break in
+  the ship-index loop and one popped-register/store interleave at the end
+  of the fleet loop: the reference keeps the ship filename pointer in
+  `ebx`, index in `edi`, record offset in `esi`, and folds the exhausted
+  path into the shared `-1` store, while our build swaps the index/offset
+  pair, reloads the filename per iteration, and leaves an extra
+  `cmp`/`jne` before the `-1` store; `g_fleetCount` stores before `pop edi`
+  instead of between the two pops. All branches, calls, fields and values
+  are otherwise instruction-identical.
+- `TOWN::Execute` is **90.83%** (46.00 -> 90.83); re-measured TOWN
+  Accuracy/Progress **96.59% / 96.59%**, Implemented **210 / 210**, perfect
+  function rows **186 / 210**, 10/10 vtables 100%, `datacmp` 861 variables /
+  0 issues, `verexp` empty.
+- Naming recheck: decorated symbol `?Execute@TOWN@@UAEKK@Z` confirms
+  `dword __thiscall TOWN::Execute(dword)`; no reference TOWN DLL string
+  mentions `Execute` or its locals, so the semantic names are retained.

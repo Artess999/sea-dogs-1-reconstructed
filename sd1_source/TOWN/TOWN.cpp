@@ -180,16 +180,15 @@ dword TOWN::Execute(dword delta)
 {
     if (!g_playerShip)
     {
-        TWN_GAME_SHIP *ship = reinterpret_cast<TWN_GAME_SHIP *>(m_ship);
-        g_playerShip = ship;
-        if (!ship)
+        g_playerShip = reinterpret_cast<TWN_GAME_SHIP *>(m_ship);
+        if (!g_playerShip)
             return 0;
 
-        g_selectedShip = ship;
+        g_selectedShip = g_playerShip;
         g_unk_1F550 = 0;
 
-        int modifierValue = ship->m_reputationScore;
-        int roundedValue = (modifierValue >= 0) ? modifierValue + 5 : modifierValue - 5;
+        int modifierValue = g_playerShip->m_reputationScore;
+        int roundedValue = (modifierValue < 0) ? modifierValue - 5 : modifierValue + 5;
         int roundedModifier = 10 * (roundedValue / 10);
         g_priceModifier = roundedModifier;
         if (roundedModifier < -30)
@@ -197,27 +196,22 @@ dword TOWN::Execute(dword delta)
         else if (roundedModifier > 30)
             g_priceModifier = 30;
 
-        g_tradeSkillBonus = (dword)(5 * ship->GetSkill(2u));
+        g_tradeSkillBonus = (dword)(5 * g_playerShip->GetSkill(2u));
         if ((int)g_tradeSkillBonus > 95)
             g_tradeSkillBonus = 95;
 
-        TWN_REGION_TABLE *regions = ship->regions;
-        if (regions && regions->count > 0)
+        TWN_REGION_TABLE *regions = g_playerShip->regions;
+        if (regions)
         {
-            int index = 0;
-            while (_strcmpi(ship->islandName, regions->entries[index].name))
+            for (int index = 0; index < regions->count; ++index)
             {
-                ++index;
-                if (index >= regions->count)
-                    break;
-            }
-            if (index < regions->count)
-            {
+                if (_strcmpi(g_playerShip->islandName, regions->entries[index].name))
+                    continue;
                 TWN_REGION_ENTRY *entry = &regions->entries[index];
                 g_regionEntry = (dword)entry;
-                dword day = ship->m_day;
-                dword month = ship->m_month;
-                dword year = ship->m_year;
+                dword day = g_playerShip->m_day;
+                dword month = g_playerShip->m_month;
+                dword year = g_playerShip->m_year;
                 if (!entry->m_lastYear)
                 {
                     entry->m_lastYear = year;
@@ -228,40 +222,42 @@ dword TOWN::Execute(dword delta)
                 trade->GenerateGoods((int)(day + 367 * (year - entry->m_lastYear) + 31 * (month - entry->m_lastMonth)
                                            - entry->m_lastDay),
                                      (int)entry->m_lastYear, (int)entry->m_lastMonth, (int)entry->m_lastDay);
+                entry = reinterpret_cast<TWN_REGION_ENTRY *>(g_regionEntry);
                 entry->m_lastYear = year;
                 entry->m_lastDay = day;
                 entry->m_lastMonth = month;
+                break;
             }
         }
 
         g_faceImage = (dword)TWN_LoadImage(g_strFace0Tga, g_strFaces);
-        g_goldPtr = reinterpret_cast<dword>(&ship->items[0]);
-        strcpy(g_strJonhGorynuch, ship->title);
-        g_crewCurPtr = &ship->crewCur;
-        g_shipRankNumPtr = &ship->m_rankNum;
+        g_goldPtr = reinterpret_cast<dword>(&g_playerShip->items[0]);
+        strcpy(g_strJonhGorynuch, g_playerShip->title);
+        g_shipRankNumPtr = &g_playerShip->m_rankNum;
+        g_crewCurPtr = &g_playerShip->crewCur;
 
-        int shipIndex = -1;
-        TWN_DATA *world = g_worldData;
-        if (ship && world->m_shipCount > 0)
+        int shipIndex;
+        if (g_playerShip)
         {
-            shipIndex = 0;
-            while (_strcmpi(world->m_ships[shipIndex].filename, ship->filename))
+            for (shipIndex = 0; shipIndex < g_worldData->m_shipCount; ++shipIndex)
             {
-                ++shipIndex;
-                if (shipIndex >= world->m_shipCount)
-                {
-                    shipIndex = -1;
+                if (!_strcmpi(g_worldData->m_ships[shipIndex].filename, g_playerShip->filename))
                     break;
-                }
             }
+            if (shipIndex == g_worldData->m_shipCount)
+                shipIndex = -1;
+        }
+        else
+        {
+            shipIndex = -1;
         }
         g_shipIndex = shipIndex;
-        g_fleetShips[0] = ship;
+        g_fleetShips[0] = g_playerShip;
         g_fleetCount = 1;
         int count = 1;
         for (int i = 0; i < 7; ++i)
         {
-            TWN_GAME_SHIP *other = ship->fleet[i];
+            TWN_GAME_SHIP *other = g_playerShip->fleet[i];
             if (other && strlen(other->filename))
             {
                 g_fleetShips[count++] = other;
@@ -272,15 +268,10 @@ dword TOWN::Execute(dword delta)
 
     if (g_screenSwitchPending)
     {
-        if ((int)g_activeScreen < 0)
+        if ((int)g_activeScreen < 0 || g_screenWindows[g_activeScreen]->m_active)
         {
-            g_uiManager.UiAdd(g_screenWindows[g_requestedScreen]);
-            g_screenSwitchPending = 0;
-            g_activeScreen = g_requestedScreen;
-        }
-        else if (g_screenWindows[g_activeScreen]->m_active)
-        {
-            g_uiManager.UiRemove(g_screenWindows[g_activeScreen]);
+            if ((int)g_activeScreen >= 0)
+                g_uiManager.UiRemove(g_screenWindows[g_activeScreen]);
             g_uiManager.UiAdd(g_screenWindows[g_requestedScreen]);
             g_screenSwitchPending = 0;
             g_activeScreen = g_requestedScreen;
@@ -292,14 +283,12 @@ dword TOWN::Execute(dword delta)
     TWN_BlitBackground();
     g_uiManager.UiMouseMove((int)delta);
 
-    dword frames = g_frameCounter + 1;
-    bool underLimit = (int)(delta + g_secondAccumulator) < 1000;
     g_lastFrameDelta = delta;
     g_secondAccumulator += delta;
-    g_frameCounter = frames;
-    if (!underLimit)
+    g_frameCounter++;
+    if ((int)g_secondAccumulator >= 1000)
     {
-        g_framesPerSecond = frames;
+        g_framesPerSecond = g_frameCounter;
         g_secondAccumulator = 0;
         g_frameCounter = 0;
     }

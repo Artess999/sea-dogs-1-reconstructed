@@ -22,6 +22,8 @@
 #include "service.h"
 #include "TOWN_strings.h"
 
+struct TWN_GAME_SHIP;
+
 // ---------------------------------------------------------------------------
 // Engine interfaces.
 // ---------------------------------------------------------------------------
@@ -668,7 +670,7 @@ extern dword g_regionEntry;
 extern void *g_tradeWindow;
 extern void *g_shipyardWindow;
 extern void *g_dialogWindow;
-extern void *g_playerShip;
+extern TWN_GAME_SHIP *g_playerShip;
 extern void *g_selectedShip;
 extern dword g_goldPtr;
 extern int *g_shipRankNumPtr;
