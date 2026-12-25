@@ -25,9 +25,9 @@
   `annotations_lint.py --strict` exits 0.
 - Final reccmp (`--nolib`):
   - **Implemented 100.00% (114 / 114)**
-  - **Accuracy 91.74% / Progress 91.74%**
-  - **84 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
-- `build_debug_vc6.py --target CORE`: `.text 0x1500a` bytes on both sides.
+  - **Accuracy 92.20% / Progress 92.20%**
+  - **85 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
+- `build_debug_vc6.py --target CORE`: `.text 0x1501a` bytes on both sides.
 - `reccmp-datacmp --target CORE --all --verbose`: **462 variables MATCH,
   0 issues**.  `reccmp-verexp`: empty.  `reccmp-vtable`: **7 vtables,
   100% match** (ACTION, Entity, LCORE, DIALOG, IDF, DATE, PLAYER).
@@ -205,7 +205,6 @@ or handlers.
 | 0x100014a0 | `CORE_ACTION::RunAction` | 44.30 | Reference duplicates inline log blocks; our `LogMessage` call shape, case-local frame and switch/layout differ |
 | 0x1000c810 | `LCORE::UpdateLoadingScreen` | 44.23 | Reference loop/handling restored and 12-byte append matches; compiler loop/register roles and buffer frame (0x200 vs 0x208) differ |
 | 0x10006960 | `LCORE::LoadCharacterFiles` | 46.15 | File/loader branches match; frame 0x258 vs ref 0x254 and register/local spill roles differ; reference array-address guards removed |
-| 0x1000d270 | `CORE_DIALOG::SetState` | 47.91 | Logic matches; nested loop layout, local `linkName` and register roles differ |
 | 0x1000c000 | `CORE_CompressFile` | 96.48 | RLE loops, frame and registers match; four independent load/push/xor pairs schedule in opposite order (compiler list-scheduler tie) |
 | 0x1000dd70 | `CORE_IDF::GetField` | 55.10 | Loop/name-pointer register roles and stack spill layout differ; logic and field offset verified |
 | 0x10008f00 | `LCORE::AdvanceStoryLine` | 97.39 | `name[260]`, split bounds/`m_isOpen` early-return checks, clamp-before-advance branch layout and try/catch/return shape match; remaining residue is the clamp assignment order (`cur = count - 1; m_currentRecord = cur;` stores `cur` before `m_currentRecord` in our build) and the following `LoadRecord` receiver (`mov ecx, [ebx+esi*4+0x338]` vs reference `mov ecx, edx`), 3 instruction slots net; behavior matches |
@@ -1418,3 +1417,30 @@ mentions the method or its parameters, so the semantic `index`, `header`,
 leaks the second handle when `index` is not found (loop exhausts into an inline
 return-0 epilogue that skips `CloseHandle`); the matched source preserves that
 behaviour (`docs/original-engine-bugs.md` entry 10).
+
+## CORE_DIALOG::SetState functional identity and naming recheck (2026-12-25)
+
+REA IDA/Ghidra at `0x1000D270` (404 bytes, frame `8`) confirms the complete
+body: `Parse(pathName)` gate; outer `start = m_currentOffset` scan loop with
+`FindTag(pos, '*', &linkName)` and the `'L'`/`'N'` tag dispatch; on `'L'`
+update `start`, walk `i` over commas in `m_origData` to compare each edited
+link name with `nodeName`, then scan `p` from the tag position for the second
+comma, stop at `'>'` returning 0, write `'1'`/`'0'` at `p + 1`, and on a
+non-null `m_origData` open `m_fileName` for write, `WriteFile` the original
+buffer and close the handle; all failure paths return 1. Source fixes that
+reproduce the reference: outer scan is `while (1)` (VC6 peels `for (;;)` into
+a rotated header, while `while (1)` keeps the reference shared header and
+`lea esi, [start + 1]`), a single `pos` is reused for `FindTag` results and
+the `++pos` retry path, the comma scan uses a separate `for (int i = pos; ...)`
+and `for (int p = pos; ...)` with direct `(int)m_dataSize` compares (no cached
+limit register), `start` is a stack-resident `DWORD` whose address is reused
+by the `WriteFile` byte-count argument (the reference's `NumberOfBytesWritten`
+slot is the same `[esp + 0x1c]` slot as `start`), and the nested p-scan loop
+is followed by the outer `'L'` loop break. Row is now 100.00%
+(`0x1000D270`; CORE Accuracy/Progress 92.20%, 85 / 114 function rows at 1.0,
+`.text` parity `0x1501a` on both sides, `datacmp` 462 MATCH / 0 issues,
+`verexp` empty). Naming recheck: the canonical
+decorated symbol `?SetState@CORE_DIALOG@@QAEHPADPBDH@Z` confirms
+`int __thiscall CORE_DIALOG::SetState(char *, const char *, int)`; no
+reference DLL/trace string anchors the parameters, so `pathName`, `nodeName`
+and `state` stay.

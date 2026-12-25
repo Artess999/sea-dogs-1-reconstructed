@@ -249,16 +249,16 @@ int CORE_DIALOG::SetState(char *pathName, const char *nodeName, int state)
 {
     if (!Parse(pathName))
         return 0;
-    int start = m_currentOffset;
+    DWORD start = m_currentOffset;
     char *linkName;
-    for (;;)
+    while (1)
     {
-        int scan = start + 1;
-        if (!m_origData || scan < 0)
+        int pos = start + 1;
+        if (!m_origData || pos < 0)
             return 1;
         for (;;)
         {
-            int pos = FindTag(scan, '*', &linkName);
+            pos = FindTag(pos, '*', &linkName);
             if (pos < 0)
                 return 1;
             char c = m_origData[pos + 1];
@@ -267,59 +267,48 @@ int CORE_DIALOG::SetState(char *pathName, const char *nodeName, int state)
                 start = pos;
                 if (pos < 0)
                     return 1;
-                int limit = (int)m_dataSize;
-                if (pos < limit)
+                for (int i = pos; i < (int)m_dataSize; ++i)
                 {
-                    for (;;)
+                    if (m_origData[i] == ',')
                     {
-                        if (m_origData[pos] == ',')
+                        m_editData[i] = 0;
+                        if (!_strcmpi(nodeName, linkName))
                         {
-                            m_editData[pos] = 0;
-                            if (!_strcmpi(nodeName, linkName))
+                            int commas = 0;
+                            for (int p = pos; p < (int)m_dataSize; ++p)
                             {
-                                int commas = 0;
-                                int p = start;
-                                while (p < limit)
+                                char ch = m_origData[p];
+                                if (ch == ',')
+                                    ++commas;
+                                if (commas == 2)
                                 {
-                                    char ch = m_origData[p];
-                                    if (ch == ',')
-                                        ++commas;
-                                    if (commas == 2)
+                                    if (state)
+                                        m_origData[p + 1] = '1';
+                                    else
+                                        m_origData[p + 1] = '0';
+                                    if (m_origData)
                                     {
-                                        if (state)
-                                            m_origData[p + 1] = '1';
-                                        else
-                                            m_origData[p + 1] = '0';
-                                        if (m_origData)
+                                        HANDLE h = CreateFileA(m_fileName, 0x40000000u, 1u, 0, 2u, 0x80u, 0);
+                                        if (h != (HANDLE)-1)
                                         {
-                                            HANDLE h = CreateFileA(m_fileName, 0x40000000u, 1u, 0, 2u, 0x80u, 0);
-                                            if (h != (HANDLE)-1)
-                                            {
-                                                DWORD written = 0;
-                                                WriteFile(h, m_origData, m_dataSize, &written, 0);
-                                                CloseHandle(h);
-                                            }
+                                            WriteFile(h, m_origData, m_dataSize, &start, 0);
+                                            CloseHandle(h);
                                         }
-                                        return 1;
                                     }
-                                    if (ch == '>')
-                                        return 0;
-                                    ++p;
+                                    return 1;
                                 }
-                                break;
+                                if (ch == '>')
+                                    return 0;
                             }
                         }
-                        ++pos;
-                        if (pos >= limit)
-                            break;
                     }
                 }
                 break;
             }
             if (c != 'N')
             {
-                scan = pos + 1;
-                if (scan >= 0 && scan <= (int)m_dataSize)
+                ++pos;
+                if (pos >= 0 && pos <= (int)m_dataSize)
                     continue;
             }
             return 1;
