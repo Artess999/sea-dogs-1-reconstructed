@@ -70,22 +70,14 @@ const char *__fastcall SQC_SkipToChar(const char *text, char *out, const char *s
     if (!text || !out || !stop)
         return 0;
 
-    const char *src = text;
     char *dst = out;
-    int len = (int)strlen(text);
-    int remain = len - 1;
-    if (len != 0)
+    int count = (int)strlen(text);
+    while (count--)
     {
-        char delimiter = *stop;
-        do
-        {
-            if (*src == delimiter)
-                break;
-            *dst++ = *src++;
-        } while (remain--);
+        if (*text == *stop)
+            break;
+        *dst++ = *text++;
     }
     *dst = 0;
-    if (remain <= 0)
-        return src;
-    return src + 1;
+    return count > 0 ? text + 1 : text;
 }

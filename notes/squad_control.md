@@ -8,8 +8,8 @@ reccmp closure not reached).
 | item | result |
 |---|---|
 | module bodies | 84 (`ref_inventory --check-catalogue`: 84 module bodies, 94 markers incl. 10 LIBRARY rows; no missing module body) |
-| reccmp (`--nolib`) | **Accuracy 94.67%**, **Progress 94.67%**, **Implemented 100.00% (84 / 84)** |
-| exact rows | 72 / 84 at 100.00% |
+| reccmp (`--nolib`) | **Accuracy 95.29%**, **Progress 95.29%**, **Implemented 100.00% (84 / 84)** |
+| exact rows | 73 / 84 at 100.00% |
 | `datacmp --all --verbose` | **137 variables, 0 issues** |
 | `verexp` | empty |
 | vtables | **3 / 3, 100%** (`SQC_IDF`, `Entity`, `SQUAD_CONTROL`) |
@@ -17,7 +17,7 @@ reccmp closure not reached).
 | toolchain | VS6 SP3 `C2` 12.00.8447 (`0x0b/8447` module objects 11/11); CRT RTM `0x0a/8168`; `/ML`; fingerprint **LIB-DIFF** (benign CRT closure, ref-only product 12 build 7291) |
 | target flags | `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Gy","/Ow"]` in `tools/recon/targets.json` |
 
-The current report records `Accuracy 94.67%`, `Progress 94.67%`, with
+The current report records `Accuracy 95.29%`, `Progress 95.29%`, with
 **84 / 84 implemented** and **3 / 3 vtables at 100%**.
 
 ## Sea-save interface input fix (2026-12-22)
@@ -93,6 +93,14 @@ selection/cycle helpers so `CycleCommandNext`/`UpdateCommandState` call
 `CountInactive` externally as in the reference.
 
 ## Latest improvements
+
+- `SQC_SkipToChar` **47.42 -> 100.00**: the reference scans from the
+  parameter `text` directly, uses the post-decrement loop condition
+  `while (count--)` with `*stop` dereferenced in the body (VC6 hoists the
+  delimiter load after the loop guard), and returns
+  `count > 0 ? text + 1 : text` so the tail merges with the null-argument
+  epilogue. The 90-byte body is instruction-identical. Accuracy/Progress
+  **94.67 -> 95.29**, 73 / 84 exact rows, `.text` parity `0xc32a`.
 
 - `SQUAD_CONTROL::ProcessMessage(LPBYTE)` **48.18 -> 100.00**: restored the
   reference message-cursor shape (`SQC_MESSAGE_CURSOR cursor` with
@@ -322,8 +330,7 @@ non-exact rows are compiler register-allocation / scheduling / FPU / local
 stack-slot / RECT-call-shape tie-breaks, not missing statements or handlers.
 The lowest rows are `ProcessMessage(dword,dword,dword)` 33.69%,
 `Realize` 37.65%, `SQC_SHIP_DATA::Init` 38.22%, `SQC_SHIP_INFO::Init`
-42.29%, `ICON_HP::Update` 45.29%, `Execute` 45.32%, `SQC_SkipToChar`
-47.42%,
+42.29%, `ICON_HP::Update` 45.29%, `Execute` 45.32%,
 `SQC_SHIP_DATA::Draw` 85.92%, `SQC_ACTION_ICON::Draw` 90.72%,
 `SQC_COMMAND::Draw` 91.28%, `CycleCommandNext` 96.74%, `SQC_FindChar` 97.62%.
 
@@ -387,7 +394,7 @@ Notable structural causes:
   (2/84 reference instructions). VC6 folds a direct `textLen == 0` test into
   flag reuse and changes the register allocation; the equivalent unsigned
   `+2` form preserves the reference shape without forbidden volatility.
-  `SQC_SkipToChar` / `GetString`: branch/register tie-breaks and the original
+  `GetString`: branch/register tie-breaks and the original
   fall-through/missing-return epilogue shape; semantically identical for
   normal callers.
 - `AddShip`: reference has a dead `ent->m_08` read into an unused local; our
