@@ -147,10 +147,12 @@ void DT_PATH::GetKey(char *buffer, const char *key)
     }
 }
 
+#pragma warning(push)
+#pragma warning(disable : 4716)
 const char *DT_PATH::ResolveAt(const char *app, char *source)
 {
-    char iniValue[1024];
-    char expandedValue[1024];
+    char returned[1024];
+    char expanded[1024];
     char destination[1024];
     char keyName[1024];
     memset(destination, 0, sizeof(destination));
@@ -193,30 +195,30 @@ const char *DT_PATH::ResolveAt(const char *app, char *source)
                 afterKey = 0;
                 segmentResume = afterKey;
             }
-            GetPrivateProfileStringA(app, keyName, &g_iniDefaultValues[4], iniValue, 0x400, m_ini);
-            ResolveIni(iniValue);
-            ResolveAt(app, iniValue);
-            expandedValue[0] = 0;
+            GetPrivateProfileStringA(app, keyName, &g_iniDefaultValues[4], returned, 0x400, m_dir);
+            ResolveIni(returned);
+            ResolveAt(app, returned);
             unsigned int expandedLength = 0;
-            if (iniValue)
+            expanded[0] = 0;
+            if (returned)
             {
-                for (unsigned int charIndex = 0; charIndex < strlen(iniValue) + 1; ++charIndex)
+                for (unsigned int charIndex = 0; charIndex < strlen(returned) + 1; ++charIndex)
                 {
-                    char ch = iniValue[charIndex];
+                    char ch = returned[charIndex];
                     if (ch == 36)
                     {
-                        strcat(expandedValue, m_language);
-                        expandedLength = (unsigned int)strlen(expandedValue);
+                        strcat(expanded, m_language);
+                        expandedLength = (unsigned int)strlen(expanded);
                     }
                     else
                     {
-                        expandedValue[expandedLength++] = ch;
+                        expanded[expandedLength++] = ch;
                     }
-                    expandedValue[expandedLength] = 0;
+                    expanded[expandedLength] = 0;
                 }
-                strcpy(iniValue, expandedValue);
+                strcpy(returned, expanded);
             }
-            strcat(destination, iniValue);
+            strcat(destination, returned);
             marker = FindMarker(afterKey, g_iniAtNextMarker);
             if (!marker)
                 break;
@@ -224,11 +226,11 @@ const char *DT_PATH::ResolveAt(const char *app, char *source)
         }
         if (segmentResume)
             strcat(destination, segmentResume);
-        marker = (const char *)(strlen(destination) + 1);
-        memcpy(source, destination, (size_t)marker);
+        strcpy(source, destination);
     }
-    return marker;
 }
+
+#pragma warning(pop)
 
 char *DT_PATH::GetString(const char *app, const char *key)
 {

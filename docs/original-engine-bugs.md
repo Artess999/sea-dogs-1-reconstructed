@@ -649,3 +649,39 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
   `notes/fantoms.md` (`GetShipName` REA identity and compiler-source recheck).
 - Reconstruction status: preserved verbatim to match `ref/`; the guard and the
   missing success return are not fixed.
+
+### 35. `DT_PATH::ResolveAt` passes `m_dir` instead of `m_ini` to `GetPrivateProfileStringA` (`DIALOG_TERMINAL`, `0x10004580`)
+
+- Source: `sd1_source/DIALOG_TERMINAL/b_path.cpp`, `DT_PATH::ResolveAt`.
+- `DT_PATH` stores the assembled base path in `m_dir` (`+0x000`) and the
+  formatted `RESOURCE\TEXTS\%s\INI\interface.ini` path in `m_ini` (`+0x500`).
+  `ResolveIni` passes `m_ini` (`add ecx, 0x500` before the call at
+  `0x1000447d`), but `ResolveAt` passes `EBX` (`this`, i.e. `m_dir`) directly
+  at `0x10004645`. `GetString` likewise uses `m_dir`.
+- Evidence: `ref/rea/ida/DIALOG_TERMINAL/asm/10004580.asm` lines 10, 74, 83
+  (`mov ebx, ecx`; `push ebx ; lpFileName`); constructor
+  `ref/rea/ida/DIALOG_TERMINAL/asm/100042F0.asm` lines 79-87 populates
+  `this + 0x500` via `sprintf`; compare `100043D0.asm` line 70 (`add ecx, 500h`).
+- Effect: `@key` substitution in `ResolveAt` reads the base path/name stored in
+  `m_dir` instead of the formatted interface INI path; for an empty-file
+  `DT_PATH` `m_dir` is a directory path. The sibling `STATUS_PATH::ResolveAt`
+  has the same `m_dir` call.
+- Reconstruction status: preserved verbatim to match `ref/` (`m_dir` passed).
+
+### 36. `DT_PATH::ResolveAt` has no success-path return value (`DIALOG_TERMINAL`, `0x10004580`)
+
+- Source: `sd1_source/DIALOG_TERMINAL/b_path.cpp`, `DT_PATH::ResolveAt`.
+- The function is declared returning `const char *`, but the `if (marker)` body
+  ends with `strcpy(source, destination)` and falls off the end. The success
+  path leaves EAX as the inlined `strcpy` length (`strlen(destination) + 1`)
+  instead of a pointer; the failure path branches directly to the shared
+  epilogue with EAX still zero from `FindMarker`.
+- Evidence: `ref/rea/ida/DIALOG_TERMINAL/asm/10004580.asm` lines 208-226
+  (shared epilogue, no `mov eax,edi`/`xor eax,eax`; `mov eax, ecx` at line
+  214 is the inlined `strcpy` length); `ref/rea/ghidra/DIALOG_TERMINAL/asm/10004580.asm`
+  lines 208-226. Our source uses `#pragma warning(disable : 4716)` for the
+  same VC6 C4716 shape and matches the reference epilogue.
+- Effect: undefined C++ return value on success; all callers (`GetString`,
+  recursive `ResolveAt`) ignore the result, so the game does not observe it.
+- Reconstruction status: preserved verbatim to match `ref/` (no final
+  `return`; EAX leftover retained).

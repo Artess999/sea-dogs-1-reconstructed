@@ -7,9 +7,9 @@
   earlier passes.
 - Catalogue: `reccmp/annotations/DIALOG_TERMINAL.cpp` (50 module functions, 4 vtables,
   CRT LIBRARY markers, 83 GLOBAL + 1 STRING data markers).
-- reccmp (nolib): **Accuracy 99.01% / Progress 99.01%**, Implemented **100.00% (50/50)**.
+- reccmp (nolib): **Accuracy 99.10% / Progress 99.10%**, Implemented **100.00% (50/50)**.
 - 45 of 50 functions are at 100.00%; all 4 vtables are 100.00%.
-- `build_debug_vc6.py --target DIALOG_TERMINAL`: `.text 0xa4a2 bytes accepted/analysis` (ref `0xa45c`).
+- `build_debug_vc6.py --target DIALOG_TERMINAL`: `.text 0xa482 bytes accepted/analysis` (ref `0xa45c`).
 - datacmp: **83 variables MATCH, 0 issues**.
 - verexp: empty (exit 0).
 - vtable: 4 vtables found, 100% match.
@@ -229,6 +229,39 @@ Target flags in `tools/recon/targets.json` (committed with 98148e7):
   the reference `EDX`, and the final `memcpy` length materializes `dec/inc`
   instead of folding into the `not ecx` strlen expansion. All calls, guards,
   branch targets and data references match.
+
+### ResolveAt functional fix and 88.18% pass (2026-12-26)
+
+- REA recheck (`ref/rea/ida/DIALOG_TERMINAL/asm/10004580.asm` and
+  `ref/rea/ghidra/DIALOG_TERMINAL/asm/10004580.asm`) found a real semantic
+  mismatch in the earlier source: `ResolveAt` passes `EBX` (`this`, i.e.
+  `m_dir`) as `lpFileName` to `GetPrivateProfileStringA` at `0x10004645`,
+  exactly like the `STATUS_PATH::ResolveAt` sibling; it does not pass
+  `m_ini`. `ResolveIni` separately uses `m_ini` (`this + 0x500`). Changed the
+  call to `m_dir`.
+- Replaced `iniValue`/`expandedValue` with the sibling `returned`/`expanded`
+  locals, changed the trailing `strlen + 1`/`memcpy` to the reference inlined
+  `strcpy(source, destination)` and the reference no-return wrapper
+  (`if (marker) { ... strcpy(...); }`, with `#pragma warning(disable : 4716)`).
+  This restores the shared epilogue and leaves EAX as the inlined `strcpy`
+  length on success, matching the reference; the array slots now match the
+  reference `returned`/`expanded`/`destination`/`keyName` order and the
+  `0x1008` frame.
+- Compiler-source and `/FAs` probe checks confirmed that the `/Od` frame
+  layout and the `afterKey`/`segmentResume` callee-saved register choice depend
+  on the front-end local list/reference order; tested branch/common
+  `segmentResume` assignments, declaration orders, loop shapes, simple
+  `while (len--)` token form, and names. None reproduced the reference's
+  combined `afterKey`/`segmentResume` slot and register allocation without
+  regressing elsewhere.
+- Remaining diff is the documented C2 tie: reference keeps `afterKey` at
+  `[esp+0x10]`, `segmentResume` at `[esp+0x14]`, stores `segmentResume`
+  commonly before the call and reloads `[esp+0x14]` at the loop top; ours
+  stores `segmentResume` in both branches, reloads `[esp+0x10]` through ESI,
+  omits the redundant `keyCursor` null test, uses EAX for the `len` guard
+  (reference EDX), and orders the `GetPrivateProfileStringA` argument setup
+  registers differently. All statements, calls, branches, guards and data
+  references match; 83.56 -> 88.18 (overall Accuracy 99.01 -> 99.10).
 
 ## SelectIndex pass (2026-12-23)
 
@@ -465,7 +498,7 @@ Tried and reverted (did not improve instruction match):
 | 0x10002130 | DIALOG_TERMINAL::ProcessMessage(LPBYTE) | 95.05% | case-7 C2 scheduler tie-break: reference emits `mov ebx,[edx]` then `add edx,4` late; ours emits `add edx,4` early and loads `[edx-4]` late (sched_break_dep_by_displacement), shifting one lea and xor/and slot; jump/table offsets +1 |
 | 0x10002580 | DIALOG_TERMINAL::Render | 98.48% | 7 instructions: first draw-loop argument-copy temps use `ecx` instead of `eax` and `lea ecx,[quad]` lands after the copies; `overflow` emits `fild [content]; fisub [diff]` instead of `fild [diff]; fisubr [content]` (C2 operand-lowering/register-allocation tie; instruction multiset, branches, calls, constants and all 0x110 frame offsets match) |
 | 0x100043d0 | DT_PATH::ResolveIni | 93.19% | C2 register/scheduling tie: prologue source/marker loads before `rep stosd` (vs ECX load + `mov ebp,ecx` after clear), import-target hoist into EBX (vs direct call + EBX first strcat length) |
-| 0x10004580 | DT_PATH::ResolveAt | 83.56% | C2 slot/register tie: `afterKey`/`segmentResume` stack slots and `expandedValue`/`destination` stack order swapped (all array displacements +0x400), token `len` temp EAX vs EDX, final `memcpy` length `dec/inc` vs folded `not ecx` |
+| 0x10004580 | DT_PATH::ResolveAt | 88.18% | C2 slot/register tie: branch-assigned `segmentResume` store vs common store, loop-top reload uses ESI from `[esp+0x10]` instead of `[esp+0x14]`, omitted redundant `keyCursor` null test, token `len` guard EAX vs EDX, and `GetPrivateProfileStringA` argument-setup register order; statements/calls/branches/data match |
 
 ## Missing CRT code closure restored (2026-12-18)
 
