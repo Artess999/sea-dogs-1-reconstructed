@@ -1,10 +1,10 @@
 # CANNON - reconstruction record
 
-Status: **IN PROGRESS** (2026-12-25). Second pass complete: **70/70**
+Status: **IN PROGRESS** (2026-12-26). Second pass complete: **70/70**
 module bodies implemented and matched (`Implemented == function_count`);
 `datacmp` **212 variables / 0 issues**; `verexp` empty; all **5 vtables
-100%**; PE structural audit clean in the module range. **63 / 70** function
-rows are raw 100%; the remaining 7 rows are compiler/source-shape residues
+100%**; PE structural audit clean in the module range. **64 / 70** function
+rows are raw 100%; the remaining 6 rows are compiler/source-shape residues
 (register allocation, stack-slot colouring, branch scheduling, x87 spill
 order, and cursor/reader local layout). The target remains IN PROGRESS until
 reccmp closure.
@@ -26,12 +26,12 @@ Second pass (2026-12-19) focused on the low source-shape rows:
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.14%**, Progress **98.14%**, Implemented **100.00% (70 / 70)** |
-| exact rows | **63 / 70** functions raw 100%; **5 / 5** vtables 100.00%; 7 open rows listed below |
+| `reccmp --nolib` | Accuracy **98.16%**, Progress **98.16%**, Implemented **100.00% (70 / 70)** |
+| exact rows | **64 / 70** functions raw 100%; **5 / 5** vtables 100.00%; 6 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **212 variables, 0 issues** (all module strings, month tables, `g_log`, `g_keyTable` MATCH) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **5 tables, 100%**: `CANNON_BASE` `0x100110c8` (11 slots), `Entity` `0x100110f4` (9), `CANNON` `0x10011514` (11), `CANNON_IDF` `0x10011624` (2), `CANNON_LIGHT` `0x1001162c` (1); no `CANNON_WORLD` vtable |
-| `.text` | ref `0xf18a`, accepted/analysis **`0xf03a`**; analysis/accepted `.text` both `0xf03a` |
+| `.text` | ref `0xf18a`, accepted/analysis **`0xf10a`**; analysis/accepted `.text` both `0xf10a` |
 | `.rdata` / `.data` / `.reloc` | ref `0x1aef` / `0x2ad8` / `0x1132`; accepted `0x16ef` / `0x32b8` / `0x1060`; analysis `.rdata` debug-directory shift, `.data`/`.reloc` equal accepted |
 | toolchain | VS6 **SP3** (`C2` 12.00.**8447**, `C1`/`C1XX` 12.00.8472, `CL` 12.00.8168, `LINK` 6.00.8447) + RTM `VC98\LIB`, `/ML`, `/GX-`; Rich **LIB-DIFF**: ref 8 entries / ours 7, ref-only `0xc1c7b` (product 12 build 7291 x2), count diffs `0x10000` 53/51, `0xa1fe8` 74/72, `0xb20ff` 7/6, `0xc1c7b` 2/0, `0x131f62` 5/3; ours has 6 module objects `0x0b/8447` (ref 7) |
 | target row | `tools/recon/targets.json` CANNON: `libs` `[]`; cflags `["/Od", "/Og", "/Oi", "/Ot", "/Oy", "/Ob2", "/Gs", "/Gy", "/Ow"]` (unchanged from HEAD) |
@@ -50,7 +50,14 @@ The 145 LIBRARY markers are the inventory library bodies plus the explicit
 `0x1000931c __DllMainCRTStartup@12` marker; `--check-catalogue` lists only
 library/EH non-module markers in its review list.
 
-Exact rows (63): the first-pass 29 plus `CANNON::GetMaximumDistance(long)` and
+Exact rows (64): the first-pass 29 plus `CANNON::ProcessMessage(unsigned char *)`
+(the per-case `break` + shared `return 1` switch shape, with a function-scoped
+`#pragma optimize("p", on)` restoring VC6 float-consistency codegen so the
+case-14 call pushes the loaded `edi` directly instead of `mov esi,edi; push
+esi`; compiler evidence: `apply_function_optimize_flags` bit `0x40000`,
+`mark_operand_register_candidate`/`number_register_candidate_symbols` exclude
+type-class `0x4000` float operands unless float consistency is set),
+`CANNON::GetMaximumDistance(long)` and
 `CANNON::GetMaximumDistance(void)` (explicit `(float)sqrt(...)` cast plus
 hash-bucket-ordered semantic local names `firingAngle`, `maxRange`, `cosAngle`,
 `sinAngle`, `muzzlePoint`, `gravityConst`, `startHeight`, `trajectory`
@@ -220,7 +227,7 @@ recompiled PDB) (with the existing
 
 ## Residues (compiler codegen; all statements present)
 
-Current open rows (7), `Accuracy` per row:
+Current open rows (6), `Accuracy` per row:
 
 1. `CANNON::Fire` **56.71** - recovered the shared file-local inline
    `NormalizeAngleF`/`BearingRaw` source shapes (the latter matching
@@ -257,16 +264,7 @@ Current open rows (7), `Accuracy` per row:
    check and the flagship `else` before return-0; source-shape probes
    (condition polarity/De Morgan, branch swapping, else-if/nesting, explicit
    returns, assignment guards) leave this order unchanged.
-3. `CANNON::ProcessMessage(unsigned char *)` **98.84** - frame `0x22310`,
-   cursor/local slots, switch arms, eight inline epilogues, local IDF
-   destructor/events and catch funclets match the reference. The switch now
-   uses per-case `break` plus a single `return 1` after the switch (and the
-   command-2 path falls through to the shared case-515 word load), which lets
-   VC6 duplicate the return tail into each predecessor; all epilogues and
-   branch layout match. Remaining residue is one register-allocation
-   tie-break in case 14: ref `push edi`, ours `mov esi,edi; push esi`, which
-   also shifts subsequent branch targets by two bytes; behavior is identical.
-4. `CANNON::isCanFire` **73.71** - instruction sequence matches the
+3. `CANNON::isCanFire` **73.71** - instruction sequence matches the
    reference after normalisation except one dead store: ref
    `0x100049b2 mov [ebp-0x2c], 0x3d4ccccd` (a `0.05f` local initializer with
    no subsequent read). Compiler-source findings applied: VC6 `/Oi` lowers
@@ -291,7 +289,7 @@ Current open rows (7), `Accuracy` per row:
    FE locals and BearingRaw/NormalizeAngleF C2 temps off the reference stack
    offsets. All semantic instructions, branches, calls, events and formulas
    match.
-5. `CANNON::Execute` **82.10** - the body now uses the inline
+4. `CANNON::Execute` **82.10** - the body now uses the inline
    `NormalizeAngleF` helper (matching the reference angle/fullCycles compiler
    temps), direct `m_ship->m_crewCount` / `m_ship->m_minCrew` expressions,
    the shared outer `i` / `item` counters and shared `dx` / `dz`, the
@@ -308,7 +306,7 @@ Current open rows (7), `Accuracy` per row:
    (`mov esi,1; mov [hit],esi`, then pushes `esi` to `Send_Message`) while our
    clean source stores the immediate and reloads `esi` before the call (same
    CFG, one-byte size tie and branch offsets).
-6. `CANNON::CalculateAllSkills` **92.49** - REA IDA (`ref/rea/ida/CANNON/asm/10004B40.asm`,
+5. `CANNON::CalculateAllSkills` **92.49** - REA IDA (`ref/rea/ida/CANNON/asm/10004B40.asm`,
     0x10004b40, 0x245 bytes) confirms the complete body, both catch funclets
     and every statement/formula/clamp; the canonical name is also the log
     string `"CANNON::CalculateAllSkills()"`. The reference body has no named
@@ -333,7 +331,7 @@ Current open rows (7), `Accuracy` per row:
     `coordination` local store and slot permutation are the only differences.
     Functional identity is complete; residue is the compiler/source-shape
     slot layout only.
-7. `CANNON::LoadCannon` **98.57** - the reference stores the `FindItemIndex`
+6. `CANNON::LoadCannon` **98.57** - the reference stores the `FindItemIndex`
     result into a local (`ammoIndex` at `-0x14`), which is now restored; the
     only remaining diff is the frame size (`sub esp, 0x18` vs `0x14`): one
     unaccessed 4-byte dead-local slot at `-0x18` before the catch
