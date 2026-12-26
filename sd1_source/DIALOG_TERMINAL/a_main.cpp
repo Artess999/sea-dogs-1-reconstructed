@@ -746,7 +746,8 @@ void DIALOG_TERMINAL::UpdateSlide(int delta)
     const void *surfaceData = m_api->GetCamera(0);
     double screenHeight = (double)m_screenH;
     memcpy(surfaceDesc, surfaceData, 0x61);
-    double panelTopY = screenHeight - screenHeight * 0.24 + m_slide;
+    double panelInset = screenHeight * 0.24;
+    double panelTopY = screenHeight - panelInset + m_slide;
     surfaceDesc[0] = 1;
     surfaceDesc[15] = TruncToDword(panelTopY + 1.0);
     if (notify)

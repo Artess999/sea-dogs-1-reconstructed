@@ -8,8 +8,8 @@
 - Catalogue: `reccmp/annotations/DIALOG_TERMINAL.cpp` (50 module functions, 4 vtables,
   CRT LIBRARY markers, 83 GLOBAL + 1 STRING data markers).
 - reccmp (nolib): **Accuracy 98.98% / Progress 98.98%**, Implemented **100.00% (50/50)**.
-- 42 of 50 functions are at 100.00%; all 4 vtables are 100.00%.
-- `build_debug_vc6.py --target DIALOG_TERMINAL`: `.text 0xa492 bytes accepted/analysis` (ref `0xa45c`).
+- 43 of 50 functions are at 100.00%; all 4 vtables are 100.00%.
+- `build_debug_vc6.py --target DIALOG_TERMINAL`: `.text 0xa4a2 bytes accepted/analysis` (ref `0xa45c`).
 - datacmp: **83 variables MATCH, 0 issues**.
 - verexp: empty (exit 0).
 - vtable: 4 vtables found, 100% match.
@@ -68,22 +68,14 @@ Target flags in `tools/recon/targets.json` (committed with 98148e7):
   `fsubr [m_slide]` / `fadd [m_slide]` forms exactly.
 - The state dispatch is `if (m_slideState > 0) ... else if (m_slideState < 0) ...`,
   which emits the reference `jge` guard on the second branch.
-- 82.79 -> 98.20. The remaining difference is only the tail scheduler placement
+- 82.79 -> 98.20. The remaining difference was the tail scheduler placement
   of `fadd [m_slide]`/`fadd 1.0` relative to the `memcpy` `movsb` and
-  `surfaceDesc[0] = 1` store (same instructions, same operands and order of
-  x87 ops); tested source orderings, declaration hoists, casts/helpers and CPU
-  flags all left the grouped ordering.
-- Rechecked the residue: instruction bytes and operands are identical after
-  `fsubr st(1)`; only the C2 list-scheduler order differs (reference
-  `movsb / fadd m_slide / store 1 / fadd 1.0`, ours `fadd m_slide / fadd 1.0 /
-  movsb / store 1`). Re-tested statement/declaration order, typed
-  `ENGINE_CAMERA_RECORD`/struct copy, split-copy forms, pointer/reference
-  aliases, nested scopes, inline helpers, direct casts and conversion
-  temporaries; all lower to the same grouped tail or add/change instructions.
-  A `/G3../G6` x `/Ow` x `/Oa` x `/Os,/Ot` x `/Ob1,/Ob2` x `/Oy` flag sweep
-  (160 combinations) reached only `/G6`'s `fadd m_slide / movsb / fadd 1.0 /
-  store 1` order, never the reference interleave, so this remains a clean C2
-  scheduling tie-break.
+  `surfaceDesc[0] = 1` store.
+- Closed at 100.00 with a separate `double panelInset = screenHeight * 0.24;`
+  temporary (`panelTopY = screenHeight - panelInset + m_slide`); this changes
+  the C2 dependency/priority graph so the reference interleave `movsb /
+  fadd m_slide / store 1 / fadd 1.0` is emitted, without changing any x87
+  operation or operand. The function is now byte-identical to the reference.
 
 ## ProcessMessage(DWORD,DWORD,DWORD) pass (2026-12-22)
 
