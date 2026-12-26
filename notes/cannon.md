@@ -26,12 +26,12 @@ Second pass (2026-12-19) focused on the low source-shape rows:
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.68%**, Progress **98.68%**, Implemented **100.00% (70 / 70)** |
+| `reccmp --nolib` | Accuracy **98.89%**, Progress **98.89%**, Implemented **100.00% (70 / 70)** |
 | exact rows | **64 / 70** functions raw 100%; **5 / 5** vtables 100.00%; 6 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **213 variables, 0 issues** (all module strings, month tables, `g_log`, `g_keyTable`, `_TI1H` MATCH) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **5 tables, 100%**: `CANNON_BASE` `0x100110c8` (11 slots), `Entity` `0x100110f4` (9), `CANNON` `0x10011514` (11), `CANNON_IDF` `0x10011624` (2), `CANNON_LIGHT` `0x1001162c` (1); no `CANNON_WORLD` vtable |
-| `.text` | ref `0xf18a`, accepted/analysis **`0xf10a`**; analysis/accepted `.text` both `0xf10a` |
+| `.text` | ref `0xf18a`, accepted/analysis **`0xf12a`**; analysis/accepted `.text` both `0xf12a` |
 | `.rdata` / `.data` / `.reloc` | ref `0x1aef` / `0x2ad8` / `0x1132`; accepted `0x16ef` / `0x32b8` / `0x106c`; analysis `.rdata` debug-directory shift, `.data`/`.reloc` equal accepted |
 | toolchain | VS6 **SP3** (`C2` 12.00.**8447**, `C1`/`C1XX` 12.00.8472, `CL` 12.00.8168, `LINK` 6.00.8447) + RTM `VC98\LIB`, `/ML`, `/GX-`; Rich **LIB-DIFF**: ref 8 entries / ours 7, ref-only `0xc1c7b` (product 12 build 7291 x2), count diffs `0x10000` 53/51, `0xa1fe8` 74/72, `0xb20ff` 7/6, `0xc1c7b` 2/0, `0x131f62` 5/3; ours has 6 module objects `0x0b/8447` (ref 7) |
 | target row | `tools/recon/targets.json` CANNON: `libs` `[]`; cflags `["/Od", "/Og", "/Oi", "/Ot", "/Oy", "/Ob2", "/Gs", "/Gy", "/Ow"]` (unchanged from HEAD) |
@@ -229,20 +229,34 @@ recompiled PDB) (with the existing
 
 Current open rows (6), `Accuracy` per row:
 
-1. `CANNON::Fire` **56.71** - recovered the shared file-local inline
+1. `CANNON::Fire` **71.25** - recovered the shared file-local inline
    `NormalizeAngleF`/`BearingRaw` source shapes (the latter matching
    `d_actions.cpp` including the final `- pi`), corrected the target/fort
    `GetBortFromAngleForShip` calls, moved `bort`/`buffer` to function scope,
    shared the try-scope target/shooter/loop locals with hash-bucket-aligned
-   names, direct `m_targets`/`m_fortShots`/filter-list accesses, vector-shot
-   aim copy, and removed the spurious record/filter/fraction locals and
-   extra pi subtraction.  Instruction count remains 1213 vs 1297 because the
-   reference frame `0x3f8` has 44 unaccessed slots (0x144..0x180,
-   0x198..0x1bc, etc.) and extra one-store locals from the original source;
-   our clean source frame is `0x368`.  Remaining residue is that frame/local
-   hash layout plus inline spill/register tie-breaks (e.g. the conditional
-   knippels lift without a named local); every branch, event, filter list
-   and state store matches.
+   names, direct `m_targets`/`m_fortShots`/filter-list accesses, and vector-shot
+   aim copy.  Reference caller code proves `GetMaximumDistance(long)` returns
+   `float` (`fcomp dword ptr [dist2]`) while `GetMaximumDistance(void)` stays
+   `double`; the long overload and its catalogue symbol
+   (`?GetMaximumDistance@CANNON@@QAEMJ@Z`) are now corrected.  Removed the
+   invented FE locals (`gunportData`, `barrelNode`, `lookAzimuth`, `squadId`)
+   in favour of the reference direct `m_borts[bort]`/`m_guns[...]` expressions
+   and inlined calls; BearingRaw parameters/call arguments are Z-before-X so
+   the target/fort inline argument copies match.  All 40 non-catch locals are
+   declared at the top of one nested try block with semantic hash-bucket names
+   and declaration order reproducing the reference FE layout: try scope
+   `-0x118..-0x140` (including the `-0x128` filler slot via `myNation`) and the
+   target FE slots `dz=-0x184`, `dist2=-0x18C`, `struckObject=-0x194`,
+   `dx=-0x1C0`, `filterSize=-0x1D0`, `bufferHitB=-0x1DC`,
+   `endPoint=-0x1F8..-0x200` are exact.  Our FE region is 60 slots
+   (`frame 0x348`) vs the reference 92 slots (`0x3F8`); the 32 remaining slots
+   are the reference's unaccessed FE holes (and the dead `var_190`
+   GetMaximumDistance store).  Reproducing them would require unused filler
+   locals, forbidden by the style rules, so the post-catch C2 temp slots stay
+   shifted by `0x80` (e.g. reference `var_3C4` vs our `var_314`) and the
+   remaining diffs are register allocation around `bort`/`edi` (bort reload),
+   inline helper spill order, the ternary knippels lift branch, and the
+   nation-block dead temp stores.
 2. `CANNON::isEnemy` **88.89** - recovered with file-local inline
    `GetShipNation`/`GetShipFlagId` helpers (the 12 inlined field-load temps
    `-0x44..-0x70`), top-level `try` locals ordered to the reference VC6

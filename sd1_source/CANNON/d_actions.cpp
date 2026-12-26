@@ -621,7 +621,7 @@ double CANNON::GetMaximumDistance()
     }
 }
 
-double CANNON::GetMaximumDistance(long bort)
+float CANNON::GetMaximumDistance(long bort)
 {
     try
     {

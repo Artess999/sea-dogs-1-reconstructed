@@ -389,7 +389,7 @@ public:
     int GetBortFromAngle(float angle);
     int GetBortFromAngleForShip(float angle);
     double GetMaximumDistance();
-    double GetMaximumDistance(long bort);
+    float GetMaximumDistance(long bort);
     BOOL isCanFire(long bort, CVECTOR *v_src, CVECTOR *v_dst);
     void CalculateAllSkills();
     void Fire();
