@@ -1,23 +1,19 @@
-# ABORDAGE_LOADER - first round record
+# ABORDAGE_LOADER - closure record
 
-Status: **IN PROGRESS** (2026-12-25). First pass done: **50/50** catalogued
-body rows implemented and matched (`Implemented == function_count`);
-`reccmp --nolib` reads Accuracy **99.79%**, Progress **99.79%**;
-`datacmp` **148 variables / 0 issues**; `verexp` empty; all **3 vtables 100%**;
-PE structural audit clean in the module range. Forty-nine function rows are
-exact (`NormalizeAngle`, `CalcAngle`, `InitFace`, `Init`, `Realize`,
-`ResolveIni`, `FindMarker`, `ExtractToken`, `ProcessMessage(unsigned char *)`
-and the helper/loader bodies remain exact; `Execute` remains at **89.53%**).
-One row is an open compiler codegen tie-break (Execute frame-slot assignment
-and nonfade tail scheduling), with every reference call, branch, field offset,
-string, event and handler present.
+Status: **CLOSED** (2026-12-26). All **50/50** catalogued body rows are
+implemented and exact (`Implemented == function_count`); `reccmp --nolib`
+reads Accuracy **100.00%**, Progress **100.00%**; `datacmp` **148 variables /
+0 issues**; `verexp` empty; all **3 vtables 100%**; PE structural audit clean
+in the module range. No function residue rows remain open. The only remaining
+diagnostic difference is the benign linker/CRT-closure residue documented
+under "Rich LIB-DIFF" below.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.79%**, Progress **99.79%**, Implemented **100.00% (50 / 50)** |
-| exact rows | **49 / 50** function rows at 1.0 + **3 / 3** vtables at 100.00%; 1 open row listed below |
+| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented **100.00% (50 / 50)** |
+| exact rows | **50 / 50** function rows at 1.0 + **3 / 3** vtables at 100.00% |
 | `reccmp-datacmp --all --verbose` | **148 variables, 0 issues** (all catalogued module globals/strings MATCH; literal-pool float/double constants except `g_zeroF`/`g_pi` are matched by value) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **3 tables, 100%**: `ABORDAGE_LOADER` `0x1000a0c8`, `Entity` `0x1000a0ec`, `IDF` `0x1000a17c` |
@@ -73,7 +69,7 @@ and **3 VTABLE** markers.
 | 0x100011b0 | `InitFace` (fill 0x20-byte face) | `InitFace` | 100 |
 | 0x100011f0 | `ABORDAGE_LOADER::~ABORDAGE_LOADER` | `??1ABORDAGE_LOADER@@UAE@XZ` | 100 |
 | 0x10001230 | `ABORDAGE_LOADER::Init` (services, path, faces, nodes, loaders, event 2030) | `?Init@ABORDAGE_LOADER@@UAEKPAX@Z` | 100 |
-| 0x10001670 | `ABORDAGE_LOADER::Execute` (tick/fade, node placement, travel interpolation) | `?Execute@ABORDAGE_LOADER@@UAEKK@Z` | 89.53 |
+| 0x10001670 | `ABORDAGE_LOADER::Execute` (tick/fade, node placement, travel interpolation) | `?Execute@ABORDAGE_LOADER@@UAEKK@Z` | 100 |
 | 0x10001ab0 | `ABORDAGE_LOADER::Realize` (check v73, textures, fade end, events 3007/0x0e/2030) | `?Realize@ABORDAGE_LOADER@@UAEJKJ@Z` | 100 |
 | 0x10001e10 | `ABORDAGE_LOADER::ProcessMessage` (0x0e boarding setup, 0x17 v77) | `?ProcessMessage@ABORDAGE_LOADER@@UAEKPAE@Z` | 100 |
 | 0x10002010 | `ABORDAGE_LOADER::f5` stub | `?f5@ABORDAGE_LOADER@@UAEKKKK@Z` | 100 |
@@ -240,9 +236,8 @@ Findings:
 - Consequence for `.text`: ref `0x8b3c` vs ours `0x8b12` (`-0x2a` = 42 B);
   `strchr.obj` is included at `0x100037c0`, and the remaining 42 B are pull-order
   padding and alignment from the 14-vs-13 object reference order. No module body,
-  call, branch, field access or string is missing: all 50 rows are
-  implemented and the open row deficits are the compiler codegen tie-breaks
-  listed below.
+  call, branch, field access or string is missing: all 50 rows are implemented
+  and exact at 100.00%.
 
 Closing the Rich verdict would mean reconstructing the exact undefined
 symbols and dead BSS of 8 unobserved source units, a search over unobservable
@@ -251,18 +246,15 @@ align only the `0xb20ff` count and the verdict would remain `LIB-DIFF`. The
 difference is therefore recorded as benign linker/CRT-closure residue, not
 module debt.
 
-## Residues (compiler codegen, all statements present)
+## Residues
 
-1. **`Execute` 89.53**: solved the functional/codegen mismatches by using
-   literal-pool constants, signed `fadeState`/`shadeLevel`, the single-return
-   `if/else` fade/nonfade layout (which restores the reference lazy
-   `ebx/edi` shrink-wrap and guard block layout), and an explicit start-Y
-   local for the nonfade `entity1Y` reuse. The remaining diff is compiler
-   frame-slot assignment for temporaries (reference `[esp+0x14]/0x18/0x1c`
-   vs our rotated `[esp+0x10]/0x14/0x18` slots) plus a few nonfade tail
-   register/scheduler choices; every call, branch, field store, x87 arithmetic
-   operation, string, camera event and entity write is present. Source
-   declaration/order variants do not change the slot selection.
+No open function codegen residue rows. `Execute` is exact at **100.00%**:
+the reference temporary stack-slot coloring is reproduced by the inline
+sin/cos angle expressions (no `nodeAngle` local), nonfade `nodeFlags`/`m_fov`
+written before the vector geometry, the `entity1->m_position[0]` store
+placed after the `entity2` position stores, and the implicit double-to-float
+assignment from `CalcAngle(...) + g_pi` (no outer cast). The remaining
+Rich/link diagnostics are the benign closure differences documented below.
 
 ## Audit
 
