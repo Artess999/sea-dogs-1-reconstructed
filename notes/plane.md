@@ -1,16 +1,15 @@
 # PLANE - naval projectile/ammo entity
 
-Status: **IN PROGRESS** (2026-12-26). First pass done: **43/43**
-catalogued module bodies implemented and matched, `datacmp` 26 variables / 0
-issues, `verexp` empty, all four vtables 100%, PE audit clean in the module
-range. All module rows are raw-exact except `BuildTargeters` (89.13) and
-`HandleCommand2000` (raw 96.08, effective 100.00*, only the case-5 argument-pointer
-register differs). `ProcessMessage` is raw-exact after
+Status: **CLOSED** (2026-12-26). **43/43** catalogued module bodies
+implemented and matched; `reccmp --nolib` reads Accuracy **100.00%**, Progress
+**100.00%**, Implemented **43/43**. `datacmp` 26 variables / 0 issues, `verexp`
+empty, all four vtables 100%, PE audit clean in the module range.
+`HandleCommand2000` is the only raw tie-break (raw 96.08, effective 100.00*,
+only the case-5 argument-pointer register differs); every other module row is
+raw-exact. `ProcessMessage` is raw-exact after
 binding the converted command/ship-id payload words to const references in
 their case blocks, which keeps the temporary definitions ahead of the
-call-argument copies (see the ProcessMessage note below). Two rows
-remain compiler stack/scheduling/register tie-breaks, with every reference
-call, field store, constant and branch present. `AdvanceGroupOrder`
+call-argument copies (see the ProcessMessage note below). `AdvanceGroupOrder`
 is raw-exact after putting `targetId` first in the lookup comparison and
 using top-tested `while (1)` target-list scans; this reproduces the reference
 frame slots, loop layout and second-loop register swap. `IsHostile` is now
@@ -24,23 +23,26 @@ now raw-exact using the reference's un-inverted target loop (`while (1)` with a
 top `break`) and shared `goto zero` error exits; `UpdateFleetOrders` is
 raw-exact with the locals in reference frame order and the index initialized
 before the `if (0 >= m_count)` guard, which makes VC6 assign `ebx` to the index
-and `eax` to the shared zero temporary. `BuildTargeters` now has the reference
-control flow and second-loop code; only the first search loop's caller-saved
-register assignment (count `eax` vs `ecx`, scan pointer `ecx` vs `eax`) and
-`lea`/test scheduling differ (raw 89.13%).
+and `eax` to the shared zero temporary. `BuildTargeters` is raw-exact: keeping
+separate base/scan pointers (`PLANE_RECORD *record`, `*scan = record`) and
+routing the zero-count guard and `matchIndex < 0` check through the shared
+`goto zero` error exit while the loop-exhaustion `return 0` stays a separate
+block produces the reference `ecx` count / `eax` scan registers, the
+`lea esi,[edi+0x3a4]; mov eax,esi` preheader after `test ecx; jle`, and the
+two return-0 blocks.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.75%**, Progress **99.75%**, Implemented 43/43 (2 rows below 100: `BuildTargeters`, `HandleCommand2000` effective 100*) |
+| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 43/43 (all rows 100%; `HandleCommand2000` raw 96.08, effective 100.00*) |
 | `datacmp --all` | 26 variables, 0 issues (real module data and dead reference data all MATCH) |
 | `verexp` | empty (exit 0, 0 lines) |
 | `vtable` | 4 tables, 100%: `0x1000a0b0` `PLANE_BASE`, `0x1000a0dc` `Entity`, `0x1000a100` `PLANE_IDF`, `0x1000a108` `PLANE` |
 | `.text` | ref `0x82bc`, accepted/analysis `0x8294` (accepted == analysis; `build_debug_vc6.py`: `.text 0x8294 bytes on both sides`) |
 | `.rdata` | ref `0x9ce`, accepted `0x95e`, analysis `0x96e` (debug-directory shift); module string/constant block matches bytes/order |
-| `.data` | ref `0x24b8`, accepted/analysis `0x2478`; module block `0x1000b030..0x1000b378` byte-identical |
-| `.reloc` | ref `0x8b8`, accepted/analysis `0x7d8` |
+| `.data` | ref `0x24b8`, accepted/analysis `0x2498`; module block `0x1000b030..0x1000b378` byte-identical |
+| `.reloc` | ref `0x8b8`, accepted/analysis `0x7da` |
 | toolchain | VS6 **SP3** (`C2` 12.00.8447, four module objects `0x0b/8447`) + RTM `VC98\LIB`, `/ML`, `/GX-`, target flags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`; fingerprint `LIB-DIFF` (module TUs match 4/4; remaining Rich differences are CRT/startup objects: product 12/7291 x1 ref-only and CRT counts x68/x15/x5 vs x60/x12/x3) |
 | audit | `blindspots`: `gap-unexplained` 1 (0 with non-padding bytes), 0 strong outside-IDA starts; `structure_audit`: module range `0x10001000..0x10003950` has only padding/data (details below) |
 
@@ -95,14 +97,13 @@ dead strings, `g_taskNames`, month table, `g_dateFormat`, etc.) and annotated so
     relocated jump-table/data positions after `HandleCommand2000`/`UpdateFleetOrders`
     switch tables); `0x10007138` is in CRT. All are weak; none strong.
 
-## Residual rows (first-pass tie-breaks)
+## Residual row (effective 100%)
 
-Every reference body/call/field/branch is present in these rows; differences are
-compiler allocation/order/scheduling. Exact per-row evidence from reccmp diffs:
+Every reference body/call/field/branch is present in this row; the difference
+is compiler register allocation. Exact evidence from the reccmp diff:
 
 | address | row | function | observed difference (same behavior) |
 |---|---:|---|---|
-| 0x100022e0 | 89.13 | `PLANE::BuildTargeters` | first search loop uses `eax` for `recordCount` and `ecx` for the scan pointer (reference `ecx`/`eax`), with `lea esi`/copy scheduled before the guard test instead of after; second loop, epilogues and all branches/calls/stores match. |
 | 0x10002d10 | 96.08 raw / 100* eff | `PLANE::HandleCommand2000` | case 5 loads the argument pointer into `edx` (`mov edx,[esp+0x14]`) instead of the reference `ecx` (`mov ecx,[esp+0x14]`); the following load/store and grouped case block match, leaving only those two instructions. |
 
 `HandleCommand2000` rechecked against REA on 2026-12-26: IDA and Ghidra

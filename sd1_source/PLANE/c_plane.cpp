@@ -328,18 +328,23 @@ int PLANE::BuildTargeters(int id, int *out)
         *out = 0;
     int recordCount = m_count;
     int matchIndex = 0;
-    PLANE_RECORD *record = m_records;
-    for (;; ++matchIndex, ++record)
+    PLANE_RECORD *record;
+    PLANE_RECORD *scan;
+    int i;
+    if (matchIndex >= recordCount)
+        goto zero;
+    record = m_records;
+    scan = record;
+    for (;; ++matchIndex, ++scan)
     {
         if (matchIndex >= recordCount)
             return 0;
-        if (id == record->m_id)
+        if (id == scan->m_id)
             break;
     }
     if (matchIndex < 0)
-        return 0;
-    int i = 0;
-    record = m_records;
+        goto zero;
+    i = 0;
     for (; i < m_count; ++i, ++record)
     {
         if (id != record->m_id && IsHostile(id, record->m_id) && record->m_order == 5 && record->m_orderArg == id)
@@ -352,6 +357,8 @@ int PLANE::BuildTargeters(int id, int *out)
         }
     }
     return targetCount;
+zero:
+    return 0;
 }
 
 void PLANE::ChooseShipOrder(int index)
