@@ -2,16 +2,15 @@
 
 Status: **IN PROGRESS**. All 49 module bodies are implemented and matched;
 remaining rows are compiler tie-breaks only (listed below). Accuracy/Progress
-**99.11%**, 43 / 49 function rows raw exact, `QUEST_EDITOR::Init` effective
-100.00% (raw 98.95), 3 / 3 vtables 100%, `datacmp` 314/0, `verexp` empty,
-missed-method audit clean in the module code range.
+**99.11%**, 44 / 49 function rows raw exact, 3 / 3 vtables 100%, `datacmp`
+314/0, `verexp` empty, missed-method audit clean in the module code range.
 
 ## Numbers
 
 | run | value |
 |---|---|
 | `reccmp --nolib` | Accuracy **99.11%**, Progress **99.11%**, Implemented **100.00% (49 / 49)** |
-| exact rows | **43 / 49** rows at 1.0; `QUEST_EDITOR::Init` raw 98.95 / effective 100.00; `QUEST_EDITOR::ProcessMessage(unsigned char *)` 96.96; `QUEST_FILE::SaveRecord` 95.47; `QUEST_FILE::DeleteRecord` 84.58; `QUEST_FILE::ReplaceRecord` 86.17; `QUEST_FILE::ReadHeader` 93.33; **3 / 3** vtables at 100.00%; open rows below |
+| exact rows | **44 / 49** rows at 1.0; `QUEST_EDITOR::ProcessMessage(unsigned char *)` 96.96; `QUEST_FILE::SaveRecord` 95.47; `QUEST_FILE::DeleteRecord` 84.58; `QUEST_FILE::ReplaceRecord` 86.17; `QUEST_FILE::ReadHeader` 93.33; **3 / 3** vtables at 100.00%; open rows below |
 | `reccmp-datacmp --all --verbose` | **314 variables, 0 issues** |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **3 tables, 100%**: `QUEST_EDITOR`, `Entity`, `QUEST_IDF` |
@@ -72,7 +71,7 @@ annotated `// STRING: QUEST_EDITOR 0x1000b6c0 // ".ql"`.
 | 0x10001600 | 100.00 | folded Entity `f4` |
 | 0x10001610 | 100.00 | folded Entity `f5` |
 | 0x10001620 | 100.00 | Entity scalar deleting destructor |
-| 0x10001640 | 98.95 (eff 100.00) | `QUEST_EDITOR::Init` |
+| 0x10001640 | 100.00 | `QUEST_EDITOR::Init` |
 | 0x10001900 | 100.00 | `QUEST_EDITOR::Realize` |
 | 0x10001910 | 100.00 | `QUEST_EDITOR::f5` |
 | 0x10001950 | 96.96 | `QUEST_EDITOR::ProcessMessage` |
@@ -131,19 +130,18 @@ annotated `// STRING: QUEST_EDITOR 0x1000b6c0 // ".ql"`.
 3. **Unused parameters unnamed.** `CreateEntity(char *)`, `Realize(dword)`,
    `f4(dword, dword)`, `f5(dword msg, dword wparam, dword)` replace the
    `(void)x;` statements; decorated names and PDB rows are unchanged.
-4. **`Init` improved 94.46 -> 98.95 raw / effective 100.00.** The reference
-   layout matches with locals declared in reverse order (`float middleBottom;`
-   before `float lineHeight = m_lineHeight;`), `m_leftPaneRect.top = m_lineHeight`
-   (bit copy plus FPU load), deferred `middleBottom = 1.0 - (lineHeight +
-   lineHeight)` (double constant as in ref `fsubr qword [1.0]`), and
-   `m_contentListRect.top` before `bottom`. This reproduces the reference FPU
-   sequence exactly, including the `fst [arg]` spill through the dead incoming
-   `api` slot and `fstp [m_contentListRect.top]`. `m_used = 0` sits between the
-   two `memset`s, matching reference order. The only raw residue is instruction
-   scheduling of the independent `m_questList = -1` store
-   (`0x10001234` vs `0x10001868`) and the first `m_recordListRect` copy load
-   (`mov edi,[eax]` one instruction early); the instruction sequence is complete
-   and reccmp marks the row effective 100.00%.
+4. **`Init` 100.00 raw.** The reference layout matches with locals declared in
+   reverse order (`float middleBottom;` before `float lineHeight = m_lineHeight;`),
+   `m_leftPaneRect.top = m_lineHeight` (bit copy plus FPU load), deferred
+   `middleBottom = 1.0 - lineHeight * 2.0` (double constant as in ref
+   `fsubr qword [1.0]`), and `m_contentListRect.top` before `bottom`. This
+   reproduces the reference FPU sequence exactly, including the `fst [arg]` spill
+   through the dead incoming `api` slot and `fstp [m_contentListRect.top]`.
+   Placing `m_questList = -1` between `m_questListRect = m_leftPaneRect` and
+   `m_questListRect.bottom = 0.5f` reproduces the reference scheduler placement
+   of the store and the first `m_recordListRect` copy load, so the whole body
+   matches instruction-for-instruction. `m_used = 0` sits between the two
+   `memset`s, matching reference order.
 5. **`QUEST_FILE::GetRecordName`** `89.04 -> 100`: `goto fail` shared error
    exit with `HANDLE hFile` declared before the checks, matching the
    `ACTION_QUEST_FILE::GetRecordName` fix in ACTION_EDITOR.
@@ -190,13 +188,6 @@ annotated `// STRING: QUEST_EDITOR 0x1000b6c0 // ".ql"`.
 
 ## Residues (compiler tie-breaks only, all logic present)
 
-- **`QUEST_EDITOR::Init` 98.95 raw / effective 100.00**: all rectangle values,
-  FPU sequence (`fld st(0)`, `fadd`, `fsubr [1.0]`, `fst [esp+0x1c]`,
-  `fstp [0x1bc]`, `mov ecx,[esp+0x1c]`, `fstp [0x1cc]`), `lineHeight` reuse
-  and `m_used=0` order match. Raw residue is scheduler placement only: the
-  independent `m_questList = -1` store is emitted at `0x10001234` instead of
-  `0x10001868`, and `mov edi,[eax]` (recordList copy) is emitted one slot before
-  the `questListRect` top store. No missing instruction or statement.
 - **`QUEST_EDITOR::ProcessMessage(unsigned char *)` 96.96**: every case,
   handler, callback, string address and message cursor offset matches.
   Remaining residue is VC6 register allocation/scheduling:

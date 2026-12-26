@@ -55,7 +55,7 @@ dword QUEST_EDITOR::Init(void *api)
     m_rightPaneRect.left = 0.75f;
     m_rightPaneRect.right = 1.0f;
 
-    middleBottom = 1.0 - (lineHeight + lineHeight);
+    middleBottom = 1.0 - lineHeight * 2.0;
     m_wizardRect.left = 0.25f;
     m_wizardRect.right = 0.75f;
     m_wizardRect.bottom = 1.0f;
@@ -65,9 +65,8 @@ dword QUEST_EDITOR::Init(void *api)
     m_contentListRect.top = lineHeight;
     m_contentListRect.bottom = middleBottom;
 
-    m_questList = -1;
-
     m_questListRect = m_leftPaneRect;
+    m_questList = -1;
     m_questListRect.bottom = 0.5f;
 
     m_recordListRect = m_leftPaneRect;
