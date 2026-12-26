@@ -30,12 +30,9 @@ union BSP_ADDRESS_VIEW
     byte *m_bytes;
 };
 
-static BspNode *BspNodeAtByteOffset(BspNode *base, dword byteOffset)
+static __inline BspNode *BspNodeAtByteOffset(BspNode *base, dword byteOffset)
 {
-    BSP_ADDRESS_VIEW view;
-    view.m_node = base;
-    view.m_bytes += byteOffset;
-    return view.m_node;
+    return reinterpret_cast<BspNode *>(byteOffset + reinterpret_cast<dword>(base));
 }
 
 static BspNode *BspNodeFromWordCursor(dword *cursor)
@@ -446,155 +443,354 @@ BspNode *BspBuildNode::Build(GeometryTriangle **triangles, int count)
     return result;
 }
 
-#pragma optimize("y", on)
-#pragma optimize("w", on)
+#pragma optimize("g", off)
+
+struct DVECTOR
+{
+    union
+    {
+        struct
+        {
+            double x;
+            double y;
+            double z;
+        };
+
+        double m_v[3];
+    };
+
+    double &operator[](int index)
+    {
+        return m_v[index];
+    }
+
+    const double &operator[](int index) const
+    {
+        return m_v[index];
+    }
+
+    DVECTOR()
+    {
+    }
+
+    DVECTOR(double a)
+    {
+        x = a;
+        y = a;
+        z = a;
+    }
+
+    DVECTOR(double _x, double _y, double _z)
+    {
+        x = _x;
+        y = _y;
+        z = _z;
+    }
+
+    DVECTOR(double a[3])
+    {
+        x = a[0];
+        y = a[1];
+        z = a[2];
+    }
+
+    DVECTOR(const CVECTOR &d)
+    {
+        x = d.x;
+        y = d.y;
+        z = d.z;
+    }
+
+    inline DVECTOR &operator+=(const DVECTOR &v)
+    {
+        x += v.x;
+        y += v.y;
+        z += v.z;
+        return *this;
+    }
+
+    inline DVECTOR &operator-=(const DVECTOR &v)
+    {
+        x -= v.x;
+        y -= v.y;
+        z -= v.z;
+        return *this;
+    }
+
+    inline DVECTOR &operator*=(const DVECTOR &v)
+    {
+        x *= v.x;
+        y *= v.y;
+        z *= v.z;
+        return *this;
+    }
+
+    inline DVECTOR &operator/=(const DVECTOR &v)
+    {
+        x /= v.x;
+        y /= v.y;
+        z /= v.z;
+        return *this;
+    }
+
+    void Normalize()
+    {
+        double len = sqrt(x * x + y * y + z * z);
+        double inv = g_d_one / len;
+        x *= inv;
+        y *= inv;
+        z *= inv;
+    }
+
+    inline DVECTOR &operator/=(double f)
+    {
+        double _f = 1.0 / f;
+        x *= _f;
+        y *= _f;
+        z *= _f;
+        return *this;
+    }
+
+    friend inline double operator~(const DVECTOR &v)
+    {
+        return v.x * v.x + v.y * v.y + v.z * v.z;
+    }
+
+    friend inline DVECTOR operator!(const DVECTOR &v)
+    {
+        double len = 1.0 / sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
+        return DVECTOR(v.x * len, v.y * len, v.z * len);
+    }
+
+    friend inline DVECTOR operator+(const DVECTOR &v)
+    {
+        return v;
+    }
+
+    friend inline DVECTOR operator+(const DVECTOR &v1, const DVECTOR &v2)
+    {
+        return DVECTOR(v1.x + v2.x, v1.y + v2.y, v1.z + v2.z);
+    }
+
+    friend inline DVECTOR operator-(const DVECTOR &v)
+    {
+        return DVECTOR(-v.x, -v.y, -v.z);
+    }
+
+    friend inline DVECTOR operator-(const DVECTOR &v1, const DVECTOR &v2)
+    {
+        return DVECTOR(v1.x - v2.x, v1.y - v2.y, v1.z - v2.z);
+    }
+
+    friend inline DVECTOR operator*(const DVECTOR &v1, const DVECTOR &v2)
+    {
+        return DVECTOR(v1.x * v2.x, v1.y * v2.y, v1.z * v2.z);
+    }
+
+    friend inline DVECTOR operator*(const DVECTOR &v1, double f)
+    {
+        return DVECTOR(v1.x * f, v1.y * f, v1.z * f);
+    }
+
+    friend inline DVECTOR operator/(const DVECTOR &v1, const DVECTOR &v2)
+    {
+        return DVECTOR(v1.x / v2.x, v1.y / v2.y, v1.z / v2.z);
+    }
+
+    friend inline DVECTOR operator/(const DVECTOR &v1, double f)
+    {
+        double _f = 1.0 / f;
+        return DVECTOR(v1.x * _f, v1.y * _f, v1.z * _f);
+    }
+
+    friend inline DVECTOR operator^(const DVECTOR &v1, const DVECTOR &v2)
+    {
+        DVECTOR r;
+        r[0] = v1[1] * v2[2] - v1[2] * v2[1];
+        r[1] = v1[2] * v2[0] - v1[0] * v2[2];
+        r[2] = v1[0] * v2[1] - v1[1] * v2[0];
+        return r;
+    }
+
+    friend inline double operator|(const DVECTOR &v1, const DVECTOR &v2)
+    {
+        return v1.x * v2.x + v1.y * v2.y + v1.z * v2.z;
+    }
+};
+
+struct CVECTOR_FROM_DVECTOR : public CVECTOR
+{
+    CVECTOR_FROM_DVECTOR(const DVECTOR &v)
+    {
+        x = (float)v.x;
+        y = (float)v.y;
+        z = (float)v.z;
+    }
+};
+
+struct GeometryVertexKeyDV
+{
+    dword m_index;  // +0x00
+    dword m_pad;    // +0x04
+    DVECTOR m_pos;  // +0x08
+};
+
+struct GeometryTriangleDV
+{
+    dword m_id;                  // +0x00
+    dword m_pad04;               // +0x04
+    GeometryVertexKeyDV m_v[3];  // +0x08
+    DVECTOR m_normal;            // +0x68
+    double m_d;                  // +0x80
+};
+
+struct BspNodeDV
+{
+    BspNode *m_back;   // +0x00
+    BspNode *m_front;  // +0x04
+    CVECTOR m_normal;  // +0x08
+    float m_d;         // +0x14
+    dword m_ids[1];    // +0x18
+};
+
+struct BspBuildNodeCtor : public BspBuildNode
+{
+    BspBuildNodeCtor()
+    {
+    }
+};
 
 // 0x403db0
 BspNode *EngineGeometry::LoadGeometry(int model, HANDLE hFile)
 {
-    GeometryFileHeader header;
+    GeometryFileHeader geometryHeader;
     DWORD bytesRead;
+    BspNode *baseNode;
 
-    ReadFile(hFile, &header, 0x14, &bytesRead, 0);
-    if (header.m_version == 1)
+    ReadFile(hFile, &geometryHeader, 0x14, &bytesRead, 0);
+    if (geometryHeader.m_version == 1)
     {
-        dword *source = static_cast<dword *>(::operator new(4 * ((int)header.m_dataBytes / 4)));
-        BspNode *outBase = static_cast<BspNode *>(::operator new(
-            4 * ((((unsigned int)(24 * (header.m_countA + header.m_countB))) >> 2) + (int)header.m_dataBytes / 4)));
-        ReadFile(hFile, source, header.m_dataBytes, &bytesRead, 0);
+        dword *source = new dword[(int)geometryHeader.m_dataBytes / 4];
+        dword *cursor = source;
+        baseNode = reinterpret_cast<BspNode *>(
+            new dword[(int)geometryHeader.m_dataBytes / 4
+                      + (((unsigned int)(24 * (geometryHeader.m_countB + geometryHeader.m_countA))) >> 2)]);
+        ReadFile(hFile, cursor, geometryHeader.m_dataBytes, &bytesRead, 0);
 
-        BSP_OUTPUT_CURSOR outCursor(outBase);
-        dword *src = source;
-        for (int i = 0; i < (int)(header.m_countB + header.m_countA); ++i)
+        BspNodeDV *nodeCursor = ViewAs<BspNodeDV>(baseNode);
+        for (int index = 0; index < (int)(geometryHeader.m_countA + geometryHeader.m_countB); ++index)
         {
-            BspNode *node = outCursor.Node();
-            if (*src)
-                node->m_front = BspNodeAtByteOffset(outBase, *src);
+            if (*cursor)
+                nodeCursor->m_front = BspNodeAtByteOffset(baseNode, *cursor);
             else
-                node->m_front = 0;
-            ++src;
-            if (*src)
-                node->m_back = BspNodeAtByteOffset(outBase, *src);
+                nodeCursor->m_front = 0;
+            ++cursor;
+            if (*cursor)
+                nodeCursor->m_back = BspNodeAtByteOffset(baseNode, *cursor);
             else
-                node->m_back = 0;
-            ++src;
+                nodeCursor->m_back = 0;
+            ++cursor;
 
-            dword *idWrite = outCursor.Ids();
-            while ((int)*src >= 0)
+            dword *ids = &nodeCursor->m_ids[0];
+            while ((int)*cursor >= 0)
             {
-                *idWrite = *src;
-                ++idWrite;
-                ++src;
+                *ids = *cursor;
+                ++ids;
+                ++cursor;
             }
-            *idWrite = *src;
-            ++idWrite;
-            ++src;
+            *ids = *cursor;
+            ++ids;
+            ++cursor;
 
-            GeometryVertex *vertices;
-            GeometryTriangleIndices *indices;
-            dword firstId = node->m_ids[0];
-            G07FetchGroup(reinterpret_cast<G04_CACHE *>(this), &vertices, &indices, model,
-                          (firstId & 0x7fff0000u) >> 16);
-            GeometryTriangleIndices &triIndices = indices[firstId & 0xffffu];
-            GeometryVertex *vertex0 = &vertices[triIndices.m_index[0]];
-            GeometryVertex *vertex1 = &vertices[triIndices.m_index[1]];
-            GeometryVertex *vertex2 = &vertices[triIndices.m_index[2]];
+            GeometryVertex *nodeVerts;
+            GeometryTriangleIndices *geomIndices;
+            GeometryGroup *track = reinterpret_cast<GeometryGroup *>(ViewAs<G04_CACHE>(this)->GetTrack(
+                reinterpret_cast<void **>(&nodeVerts), reinterpret_cast<void **>(&geomIndices), model,
+                static_cast<int>(nodeCursor->m_ids[0] & 0x7fff0000u) >> 16));
+            dword faceIndex = nodeCursor->m_ids[0] & 0xffffu;
+            GeometryVertex *triVertex0 = &nodeVerts[geomIndices[faceIndex].m_index[0]];
+            GeometryVertex *vertex1 = &nodeVerts[geomIndices[faceIndex].m_index[1]];
+            GeometryVertex *pVertex2 = &nodeVerts[geomIndices[faceIndex].m_index[2]];
 
-            double point0[3] = {vertex0->m_x, vertex0->m_y, vertex0->m_z};
-            double point1[3] = {vertex1->m_x, vertex1->m_y, vertex1->m_z};
-            double point2[3] = {vertex2->m_x, vertex2->m_y, vertex2->m_z};
-            double edge1[3] = {point1[0] - point0[0], point1[1] - point0[1], point1[2] - point0[2]};
-            double edge2[3] = {point2[0] - point0[0], point2[1] - point0[1], point2[2] - point0[2]};
-            double nx = edge1[1] * edge2[2] - edge1[2] * edge2[1];
-            double ny = edge1[2] * edge2[0] - edge1[0] * edge2[2];
-            double nz = edge1[0] * edge2[1] - edge1[1] * edge2[0];
-            double len = sqrt(nx * nx + ny * ny + nz * nz);
-            double inv = 1.0 / len;
-            nx *= inv;
-            ny *= inv;
-            nz *= inv;
-            node->m_normal[0] = (float)nx;
-            node->m_normal[1] = (float)ny;
-            node->m_normal[2] = (float)nz;
-            node->m_d = (float)(nz * point0[2] + ny * point0[1] + nx * point0[0]);
+            DVECTOR vertexPos0 = DVECTOR(triVertex0->m_x, triVertex0->m_y, triVertex0->m_z);
+            DVECTOR p1 = DVECTOR(vertex1->m_x, vertex1->m_y, vertex1->m_z);
+            DVECTOR point2 = DVECTOR(pVertex2->m_x, pVertex2->m_y, pVertex2->m_z);
+            DVECTOR faceNormal = (p1 - vertexPos0) ^ (point2 - vertexPos0);
+            faceNormal.Normalize();
+            nodeCursor->m_normal = CVECTOR_FROM_DVECTOR(faceNormal);
+            nodeCursor->m_d = (float)(faceNormal | vertexPos0);
 
-            outCursor.Advance(idWrite);
+            nodeCursor = ViewAs<BspNodeDV>(ids);
         }
 
-        ::operator delete(source);
-        return outBase;
+        delete[] source;
+        return baseNode;
     }
 
-    BspNode *outBase = static_cast<BspNode *>(
-        ::operator new(4 * (header.m_extra + (((unsigned int)(24 * (header.m_countA + header.m_countB))) >> 2))));
-    g_geometryBitBuffer = static_cast<byte *>(::operator new(header.m_dataBytes));
+    baseNode = reinterpret_cast<BspNode *>(
+        new dword[(((unsigned int)(24 * (geometryHeader.m_countB + geometryHeader.m_countA))) >> 2)
+                  + geometryHeader.m_extra]);
+    g_geometryBitBuffer = new byte[geometryHeader.m_dataBytes];
     g_geometryBitPosition = 0;
-    ReadFile(hFile, g_geometryBitBuffer, header.m_dataBytes, &bytesRead, 0);
+    ReadFile(hFile, g_geometryBitBuffer, geometryHeader.m_dataBytes, &bytesRead, 0);
 
     int totalTriangles = 0;
-    G04_CACHE *globalGeometry = GetGlobalG04Cache();
-    int groupCount = globalGeometry->GetFrameCount(model);
-    for (int j = 0; j < groupCount; ++j)
+    int frameCount = ViewAs<G04_CACHE>(&g_geometryCache)->GetFrameCount(model);
+    GeometryVertex *vertexData;
+    GeometryTriangleIndices *trackIndices;
+    int loopIndex;
+    for (loopIndex = 0; loopIndex < frameCount; ++loopIndex)
     {
-        GeometryVertex *vertices;
-        GeometryTriangleIndices *indices;
-        GeometryGroup *group = G07FetchGroup(globalGeometry, &vertices, &indices, model, j);
+        GeometryGroup *group = reinterpret_cast<GeometryGroup *>(
+            ViewAs<G04_CACHE>(&g_geometryCache)
+                ->GetTrack(reinterpret_cast<void **>(&vertexData), reinterpret_cast<void **>(&trackIndices), model,
+                           loopIndex));
         totalTriangles += group->m_triangleCount;
     }
 
-    GeometryTriangle **triangleList = static_cast<GeometryTriangle **>(::operator new(4 * totalTriangles));
-    int triangleCount = 0;
-    for (int j2 = 0; j2 < groupCount; ++j2)
+    GeometryTriangleDV **triangleList = new GeometryTriangleDV *[totalTriangles];
+    int meshTriCount = 0;
+    for (loopIndex = 0; loopIndex < frameCount; ++loopIndex)
     {
-        GeometryVertex *vertices;
-        GeometryTriangleIndices *indices;
-        GeometryGroup *group = G07FetchGroup(globalGeometry, &vertices, &indices, model, j2);
+        GeometryGroup *group = reinterpret_cast<GeometryGroup *>(
+            ViewAs<G04_CACHE>(&g_geometryCache)
+                ->GetTrack(reinterpret_cast<void **>(&vertexData), reinterpret_cast<void **>(&trackIndices), model,
+                           loopIndex));
         for (int k = 0; k < (int)group->m_triangleCount; ++k)
         {
-            GeometryTriangle *triangle = new GeometryTriangle();
-            const GeometryTriangleIndices &triIndices = indices[k];
+            triangleList[meshTriCount] = new GeometryTriangleDV();
             for (int n = 0; n < 3; ++n)
             {
-                GeometryVertex *vertex = &vertices[triIndices.m_index[n]];
-                triangle->m_v[n].m_x = (double)vertex->m_x;
-                triangle->m_v[n].m_y = (double)vertex->m_y;
-                triangle->m_v[n].m_z = (double)vertex->m_z;
+                GeometryVertex *vertex = &vertexData[trackIndices[k].m_index[n]];
+                triangleList[meshTriCount]->m_v[n].m_pos = DVECTOR(vertex->m_x, vertex->m_y, vertex->m_z);
                 int ii = 0;
-                while (ii < (int)group->m_vertexCount
-                       && (vertices[ii].m_x != vertex->m_x || vertices[ii].m_y != vertex->m_y
-                           || vertices[ii].m_z != vertex->m_z))
+                for (; ii < (int)group->m_vertexCount; ++ii)
                 {
-                    ++ii;
+                    if (vertexData[ii].m_x == vertex->m_x && vertexData[ii].m_y == vertex->m_y
+                        && vertexData[ii].m_z == vertex->m_z)
+                    {
+                        break;
+                    }
                 }
-                triangle->m_v[n].m_index = (dword)ii | ((dword)j2 << 16);
+                triangleList[meshTriCount]->m_v[n].m_index = ((dword)loopIndex << 16) | (dword)ii;
             }
 
-            double point0[3] = {triangle->m_v[0].m_x, triangle->m_v[0].m_y, triangle->m_v[0].m_z};
-            double point1[3] = {triangle->m_v[1].m_x, triangle->m_v[1].m_y, triangle->m_v[1].m_z};
-            double point2[3] = {triangle->m_v[2].m_x, triangle->m_v[2].m_y, triangle->m_v[2].m_z};
-            double edge1[3] = {point1[0] - point0[0], point1[1] - point0[1], point1[2] - point0[2]};
-            double edge2[3] = {point2[0] - point0[0], point2[1] - point0[1], point2[2] - point0[2]};
-            double nx = edge1[1] * edge2[2] - edge1[2] * edge2[1];
-            double ny = edge1[2] * edge2[0] - edge1[0] * edge2[2];
-            double nz = edge1[0] * edge2[1] - edge1[1] * edge2[0];
-            double len = sqrt(nx * nx + ny * ny + nz * nz);
-            double inv = 1.0 / len;
-            triangle->m_normal[0] = nx * inv;
-            triangle->m_normal[1] = ny * inv;
-            triangle->m_normal[2] = nz * inv;
-            triangle->m_d = point0[0] * triangle->m_normal[0] + point0[1] * triangle->m_normal[1]
-                            + point0[2] * triangle->m_normal[2];
-            triangle->m_id = (dword)k | ((dword)j2 << 16);
-            triangleList[triangleCount++] = triangle;
+            triangleList[meshTriCount]->m_normal =
+                (triangleList[meshTriCount]->m_v[1].m_pos - triangleList[meshTriCount]->m_v[0].m_pos)
+                ^ (triangleList[meshTriCount]->m_v[2].m_pos - triangleList[meshTriCount]->m_v[0].m_pos);
+            triangleList[meshTriCount]->m_normal.Normalize();
+            triangleList[meshTriCount]->m_d =
+                triangleList[meshTriCount]->m_v[0].m_pos | triangleList[meshTriCount]->m_normal;
+            triangleList[meshTriCount]->m_id = ((dword)loopIndex << 16) | (dword)k;
+            ++meshTriCount;
         }
     }
 
-    g_nextVertexKey = triangleList[triangleCount - 1]->m_v[2].m_index + 1;
-    g_bspNodeWrite = outBase;
-    BspBuildNode *tree = new BspBuildNode();
-    tree->Build(triangleList, totalTriangles);
-    ::operator delete(g_geometryBitBuffer);
-    if (tree)
-        delete tree;
-    return outBase;
+    g_nextVertexKey = triangleList[meshTriCount - 1]->m_v[2].m_index + 1;
+    g_bspNodeWrite = baseNode;
+    BspBuildNode *nodeTree = new BspBuildNodeCtor();
+    nodeTree->Build(reinterpret_cast<GeometryTriangle **>(triangleList), totalTriangles);
+    delete[] g_geometryBitBuffer;
+    delete nodeTree;
+    return baseNode;
 }
