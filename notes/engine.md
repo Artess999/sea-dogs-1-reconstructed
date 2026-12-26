@@ -2922,3 +2922,16 @@ inline `__asm` blocks in four ENGINE bodies.
   `G04_CACHE::GetBounds` remain **100.00%**; ENGINE Accuracy/Progress
   **97.94% / 97.58%**, Implemented **543/545**, `.text` parity **0x2f56a bytes
   on both sides**, `datacmp --all --verbose` **0 issues**.
+
+## ENGINE frustum vector state (2026-12-26)
+
+- Removed the local `ENGINE_VECTOR3F` POD from
+  `sd1_source/ENGINE/ENGINE_SERVER_TYPES.h`. The `ENGINE` renderer state's
+  `m_frustumPlane[4]` field is now a `CVECTOR` array; the layout-overlapping
+  `m_corners[4][3]` union was replaced and the `G04_CACHE::IsInstanceVisible`
+  dot products read the same storage through `CVECTOR::v`.
+- Verification: `reccmp --nolib` has no row changes; `G04_CACHE::IsInstanceVisible`
+  remains **100.00%** and `ENGINE::RenderGeometry` remains **59.80%**
+  (unchanged); ENGINE Accuracy/Progress **97.94% / 97.58%**, Implemented
+  **543/545**, `.text` parity **0x2f56a bytes on both sides**, `datacmp --all
+  --verbose` **502 variables / 0 issues**.

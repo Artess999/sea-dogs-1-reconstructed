@@ -1385,13 +1385,6 @@ public:
 };
 
 // G11 engine renderer state object.
-struct ENGINE_VECTOR3F
-{
-    float x;
-    float y;
-    float z;
-};
-
 class ENGINE_RENDER_DEVICE;
 
 // G03 texture-cache descriptors (view over ENGINE texture slots).
@@ -1639,11 +1632,7 @@ public:
         dword m_processedTriangles;
     };
 
-    union
-    {
-        float m_corners[4][3];              // +0x09C3C0 .. +0x09C3EF
-        ENGINE_VECTOR3F m_frustumPlane[4];  // +0x09C3C0 .. +0x09C3EF
-    };
+    CVECTOR m_frustumPlane[4];  // +0x09C3C0 .. +0x09C3EF
 
     union
     {
