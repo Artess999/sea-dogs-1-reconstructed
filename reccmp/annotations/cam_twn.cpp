@@ -126,6 +126,8 @@ char g_controlsValuesFormat[15];
 void * g_log;
 // GLOBAL: cam_twn 0x1000bcb4
 void * g_controls;
+// GLOBAL: cam_twn 0x100098f8
+void * _TI1H;
 
 // VTABLE: cam_twn 0x100090c0
 // class CAM_TWN_BASE {};
