@@ -202,19 +202,41 @@ Key layouts:
    cached-path differences are compiler-canonical term order/orientation
    (`fld`/`fmul` operand swaps), with some column-0 products and most transform
    terms matching exactly. All statements, calls and handlers are present.
-3. **`SortEntries` 95.28 (was 52.31).** All 127 reference instructions match
-   except six stack-slot operands: the compiler assigns `leftPos` to the
-   incoming `start` slot `[esp+0x18]` and `pStart` to the incoming `manager`
-   slot `[esp+0x14]`, while the reference stores `leftPos` at `[esp+0x14]`
-   and `pStart` at `[esp+0x18]` (setup stores, two left-take accesses and the
-   final-copy load). Using the parameters directly as the remaining-count
-   variables (no `leftRemain`/`rightRemain` locals), initializing `pRight`
-   before `pLeft`, initializing `pStart` from `&manager->m_entries[leftPos]`,
-   and the `if`/`else` merge loop with `unsigned int outCount` / `outCount > 0`
-   reproduce the reference prologue, register assignment, compare, loop
-   branches, copy blocks and final `jbe`/`dec`; the remaining residue is the
-   frame-slot tie between `leftPos` and `pStart`. All statements, calls and
-   handlers are present.
+3. **`SortEntries` 95.28 (was 52.31).** The reference assigns `leftPos` to
+   the incoming `manager` slot `[esp+0x14]`, `pStart` to the incoming `start`
+   slot `[esp+0x18]` and `rightPos` to `[esp+0x1c]`; our build swaps the first
+   two (`leftPos` at `[esp+0x18]`, `pStart` at `[esp+0x14]`) at the setup
+   stores, the two left-take accesses, the copy-left access and the final-copy
+   load. The final-copy pair is also ordered `dst = pStart` then
+   `src = manager->m_temp` in our build versus `src` then `dst` in the
+   reference (reccmp shows the two loads as one extra plus one missing
+   instruction; the remaining rows match). Using the parameters directly as
+   the remaining-count variables (no `leftRemain`/`rightRemain` locals),
+   initializing `pRight` before `pLeft`, initializing `pStart` from
+   `&manager->m_entries[leftPos]`, and the `if`/`else` merge loop with
+   `unsigned int outCount` / `outCount > 0` reproduce the reference prologue,
+   register assignment, compare, loop branches, copy blocks and final
+   `jbe`/`dec`. Compiler-source check (`pack_frame_locals` /
+   `order_stack_object` / `pack_stack_slots`, run after register allocation
+   and before scheduling): the free parameter-slot order is fixed by the
+   pre-schedule parameter-home references and the local order by stack-operand
+   reference counts. Source probes (init/declaration permutations, pointer
+   expressions, scopes, loop/control-flow spellings, extra/reused temporaries,
+   type/qualifier/flag variants, parameter aliases and label variants) either
+   preserve the baseline layout and instruction stream or add instructions
+   without closing the tie. One structural probe does flip the slots to the
+   reference mapping: initializing `pStart = pLeft` (or an equivalent pointer
+   alias such as `pLeft + 0`, `*&pLeft`, `&pLeft[0]`, a comma/ternary/cast
+   alias) puts `leftPos` at `[esp+0x14]`, `pStart` at `[esp+0x18]` and
+   `rightPos` at `[esp+0x1c]`, but it also swaps the register roles
+   (`pLeft` moves from `ebx` to `edx`, `pRight` from `edx` to `ebx`), splits
+   the `start` parameter load into both recursive arms (130 instructions
+   instead of 127) and leaves the final-copy load swap, yielding 85.60% rather
+   than a match. Writing the final copy `src` before `dst` likewise adds
+   `mov eax,edi; sub eax,edi; add eax,edx` (130 instructions) regardless of
+   expression spelling; keeping `dst` first gives the reference loop body but
+   the swapped load pair. All statements, calls and handlers are present; the
+   remaining row is a VC6 frame-packing/register tie-break.
 
 `SetMatrix` became exact (68.97 -> 100.00): the forward pointer loop was
 replaced by the indexed loop `for (dword i = 0; i < m_count; ++i)
