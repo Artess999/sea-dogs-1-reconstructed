@@ -136,7 +136,8 @@ long WATER_TRAIL::Realize(dword delta, long viewIndex)
             color.z = 255.0f;
     }
 
-    float alpha = 1.0f - distanceFactor * 0.0000125f;
+    float fade = distanceFactor * 0.0000125f;
+    float alpha = 1.0f - fade;
     m_renderService->SetRenderState(RENDER_STATE_CULLMODE, RENDER_CULL_NONE);
     m_renderService->SetRenderState(RENDER_STATE_SRCBLEND, RENDER_BLEND_ONE);
     m_renderService->SetRenderState(RENDER_STATE_DESTBLEND, RENDER_BLEND_ONE);
