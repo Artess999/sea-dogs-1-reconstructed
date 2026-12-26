@@ -793,6 +793,22 @@ differences are compiler tie-breaks and implementation-detail residues.
   `?SetDisplayMode@ENGINE@@UAEPBDHHHHHPAUHWND__@@@Z` and semantic names
   remain. Accuracy/Progress is **82.11%**, Implemented **541/541**, 13/13
   vtables 100%.
+- `ENGINE::SetDisplayMode` (`0x4088D0`) is now **94.33%** (was 94.11%).
+  Two source fixes: the filter fallback is `(dword)&m_gammaControl`
+  (`+0x90174`, the gamma-control field at `0x4091D9`), not
+  `(dword)&m_primarySurface` (`+0x90168`); and the initial field order
+  `m_width = width; m_height = height; m_flags = flags; m_hwnd = hwnd;`
+  reproduces the reference prologue register allocation/order (`edx=flags`,
+  `eax=width`, `ecx=height`, `edx=hwnd`) and also aligns the `needed`
+  multiply operand order (`m_height * m_width`). Remaining residue is VC6
+  register allocation in the early COM setup: ours holds `&m_ddraw` in
+  `esi` and spills `&m_primarySurface` to the stack (the reference keeps
+  `&m_primarySurface` in `esi` and `&m_ddraw` in `edi`), which shifts the
+  low stack-slot coloring (`esp+0x04`/`esp+0x08`/`esp+0x18`) and the later
+  `filter`/`SetRenderState` register choice; plus the viewport `fidiv`
+  schedule (same class as `ResetDirect3D`). No missing branch, call, field
+  or semantic difference remains. Accuracy/Progress is **97.90%/97.54%**,
+  Implemented **543/545** (ENGINE overall), 13/13 vtables 100%.
 - `EngineRenderDevice::ResetDirect3D` (`0x409470`) is now 99.53% (was 77.07%).
   REA (`0x409470`..`0x409EF0`, IDA/Ghidra assembly) confirms the complete
   behaviour: release the six interfaces, update dimensions/projection with the

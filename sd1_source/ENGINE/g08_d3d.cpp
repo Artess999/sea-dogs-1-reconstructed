@@ -33,9 +33,9 @@ void EngineRenderDevice::FlipToGDISurface()
 // ---------------------------------------------------------------------------
 const char *ENGINE::SetDisplayMode(int adapterIndex, int width, int height, int colorDepth, int flags, HWND hwnd)
 {
-    m_flags = flags;
     m_width = width;
     m_height = height;
+    m_flags = flags;
     m_hwnd = hwnd;
     m_centerX = (float)(width / 2);
     m_projScale = 1.0f;
@@ -267,7 +267,7 @@ const char *ENGINE::SetDisplayMode(int adapterIndex, int width, int height, int 
     else if (filterCaps & 0x02)
         filter = 2;
     else
-        filter = (dword)&m_primarySurface;
+        filter = (dword)&m_gammaControl;
 
     caps.dwCaps = 0x10001000;
     m_ddraw->lpVtbl->GetAvailableVidMem(m_ddraw, &caps, &total, &m_vidMemCaps10002000Free);
