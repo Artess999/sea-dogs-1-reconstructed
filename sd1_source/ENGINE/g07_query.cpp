@@ -3,6 +3,9 @@
 #include <math.h>
 #include "g07_geometry.h"
 
+extern const float g_f_zero;   // 0x4312A0 (g12_math.cpp)
+extern const float g_f_one_1;  // 0x4312DC (g12_math.cpp)
+
 static __inline bool ObjectSegmentRangeTest(const GeometryObject *object, const float *start, const float *end)
 {
     float segmentDx = end[0] - start[0];
@@ -298,87 +301,90 @@ char EngineGeometry::IntersectMesh(GeometryMesh *mesh, const float *start, const
 {
     char result = 0;
     int triangleIndex = 0;
-    if (mesh->m_triangleCount <= 0)
-        return result;
-
     for (triangleIndex = 0; triangleIndex < mesh->m_triangleCount; ++triangleIndex)
     {
         GeometryMeshTriangle &tri = mesh->m_triangles[triangleIndex];
-        GeometryMeshVertex *vertex0 = &mesh->m_vertices[tri.m_index[0]];
-        GeometryMeshVertex *vertex1 = &mesh->m_vertices[tri.m_index[1]];
-        GeometryMeshVertex *vertex2 = &mesh->m_vertices[tri.m_index[2]];
+        GeometryVec3 vertex0Vec = *reinterpret_cast<GeometryVec3 *>(&mesh->m_vertices[tri.m_index[0]]);
 
-        float rayDx = end[0] - start[0];
-        float rayDy = end[1] - start[1];
-        float rayDz = end[2] - start[2];
-        float vertex0X = vertex0->m_x;
-        float vertex0Y = vertex0->m_y;
-        float vertex0Z = vertex0->m_z;
-        float edge1X = vertex1->m_x - vertex0X;
-        float edge1Y = vertex1->m_y - vertex0Y;
-        float edge1Z = vertex1->m_z - vertex0Z;
-        float edge2X = vertex2->m_x - vertex0X;
-        float edge2Y = vertex2->m_y - vertex0Y;
-        float edge2Z = vertex2->m_z - vertex0Z;
-        float crossRayEdge2X = edge2Z * rayDy - edge2Y * rayDz;
-        float crossRayEdge2Y = rayDz * edge2X - edge2Z * rayDx;
-        float crossRayEdge2Z = edge2Y * rayDx - rayDy * edge2X;
-        double determinant =
-            (double)crossRayEdge2Z * edge1Z + (double)crossRayEdge2Y * edge1Y + (double)crossRayEdge2X * edge1X;
-        if (determinant <= -0.000001 || determinant >= 0.000001)
+        float rayDir[3];
+        rayDir[0] = end[0] - start[0];
+        rayDir[1] = end[1] - start[1];
+        rayDir[2] = end[2] - start[2];
+        float vertex0X = vertex0Vec.m_x;
+        float vertex0Y = vertex0Vec.m_y;
+        float vertex0Z = vertex0Vec.m_z;
+        GeometryMeshVertex *vertex1 = &mesh->m_vertices[tri.m_index[1]];
+        GeometryVec3 edge1Result;
+        edge1Result.m_x = vertex1->m_x - vertex0X;
+        edge1Result.m_y = vertex1->m_y - vertex0Y;
+        edge1Result.m_z = vertex1->m_z - vertex0Z;
+        float edge1[3];
+        GeometryVec3 *edge1View = reinterpret_cast<GeometryVec3 *>(edge1);
+        *edge1View = edge1Result;
+        GeometryMeshVertex *vertex2 = &mesh->m_vertices[tri.m_index[2]];
+        GeometryVec3 edge2Result;
+        edge2Result.m_x = vertex2->m_x - vertex0X;
+        edge2Result.m_y = vertex2->m_y - vertex0Y;
+        edge2Result.m_z = vertex2->m_z - vertex0Z;
+        float edge2[3];
+        GeometryVec3 *edge2View = reinterpret_cast<GeometryVec3 *>(edge2);
+        *edge2View = edge2Result;
+        float crossRayEdge2[3];
+        crossRayEdge2[0] = edge2Result.m_z * rayDir[1] - edge2Result.m_y * rayDir[2];
+        crossRayEdge2[1] = rayDir[2] * edge2Result.m_x - edge2Result.m_z * rayDir[0];
+        crossRayEdge2[2] = edge2Result.m_y * rayDir[0] - rayDir[1] * edge2Result.m_x;
+        float determinant = crossRayEdge2[2] * edge1Result.m_z + crossRayEdge2[1] * edge1Result.m_y
+                            + crossRayEdge2[0] * edge1Result.m_x;
+        if (determinant <= -0.000001f || determinant >= 0.000001f)
         {
-            float invDeterminant = (float)(1.0 / determinant);
-            float startZ = start[2] - vertex0Z;
-            float startY = start[1] - vertex0Y;
-            float startX = start[0] - vertex0X;
+            float invDeterminant = g_f_one_1 / determinant;
             GeometryVec3 relative;
-            relative.Set(startX, startY, startZ);
-            float relativeX = relative.m_x;
-            float relativeY = relative.m_y;
-            float relativeZ = relative.m_z;
-            double baryU = ((double)crossRayEdge2Z * relativeZ + (double)crossRayEdge2Y * relativeY
-                            + (double)crossRayEdge2X * relativeX)
-                           * invDeterminant;
-            float baryUf = (float)baryU;
-            if (baryU >= 0.0f && baryUf <= 1.0)
+            GeometryVec3 *relativePtr = relative.Set(start[0] - vertex0X, start[1] - vertex0Y, start[2] - vertex0Z);
+            float relativeVec[3];
+            relativeVec[0] = relativePtr->m_x;
+            relativeVec[1] = relativePtr->m_y;
+            relativeVec[2] = relativePtr->m_z;
+            float baryU = (crossRayEdge2[2] * relativeVec[2] + crossRayEdge2[1] * relativeVec[1]
+                           + crossRayEdge2[0] * relativeVec[0])
+                          * invDeterminant;
+            if (baryU >= g_f_zero && baryU <= g_d_one)
             {
-                float crossRelEdge1X = relativeY * edge1Z - relativeZ * edge1Y;
-                float crossRelEdge1Y = relativeZ * edge1X - edge1Z * relativeX;
-                double crossRelEdge1Z = (double)edge1Y * relativeX - (double)relativeY * edge1X;
-                float crossRelEdge1Zf = (float)crossRelEdge1Z;
-                double baryV =
-                    (crossRelEdge1Z * rayDz + (double)crossRelEdge1Y * rayDy + (double)crossRelEdge1X * rayDx)
+                float crossRelEdge1[3];
+                crossRelEdge1[0] = relativeVec[1] * edge1[2] - relativeVec[2] * edge1[1];
+                crossRelEdge1[1] = relativeVec[2] * edge1[0] - edge1[2] * relativeVec[0];
+                crossRelEdge1[2] = edge1[1] * relativeVec[0] - relativeVec[1] * edge1[0];
+                float baryV =
+                    (crossRelEdge1[2] * rayDir[2] + crossRelEdge1[1] * rayDir[1] + crossRelEdge1[0] * rayDir[0])
                     * invDeterminant;
-                if (baryV >= 0.0f && baryV + baryUf <= 1.0)
+                if (baryV >= g_f_zero && baryV + baryU <= g_d_one)
                 {
-                    double hitDistance = ((double)crossRelEdge1Y * edge2Y + (double)crossRelEdge1Zf * edge2Z
-                                          + (double)crossRelEdge1X * edge2X)
-                                         * invDeterminant;
-                    if (hitDistance >= 0.0f && hitDistance <= 1.0)
+                    float hitDistance =
+                        (crossRelEdge1[1] * edge2[1] + crossRelEdge1[2] * edge2[2] + crossRelEdge1[0] * edge2[0])
+                        * invDeterminant;
+                    if (hitDistance >= g_f_zero && hitDistance <= g_d_one)
                     {
-                        g_bestHitDistance = (float)hitDistance;
-                        float edge1[3] = {edge1X, edge1Y, edge1Z};
-                        float edge2[3] = {edge2X, edge2Y, edge2Z};
+                        g_bestHitDistance = hitDistance;
                         float crossNormal[3];
-                        GeometryCross(crossNormal, edge1, edge2);
-                        float len = (float)sqrt(GeometryLengthSquared(crossNormal));
-                        float normal[3];
-                        GeometryScaleVector(normal, crossNormal, len);
+                        float *crossPtr = GeometryCross(crossNormal, edge1, edge2);
+                        float len = (float)sqrt(GeometryLengthSquared(crossPtr));
+                        float scaledNormal[3];
+                        float *scaledPtr = GeometryScaleVector(scaledNormal, crossPtr, len);
+                        float normal[3] = {scaledPtr[0], scaledPtr[1], scaledPtr[2]};
                         float direction[3];
-                        GeometrySubtractVector(direction, end, start);
-                        if (GeometryDot(normal, direction) >= 0.0)
-                        {
-                            float neg[3];
-                            GeometryNegateVector(neg, normal);
-                            g_hitNormal[0] = neg[0];
-                            g_hitNormal[1] = neg[1];
-                            g_hitNormal[2] = neg[2];
-                        }
-                        else
+                        float *directionPtr = GeometrySubtractVector(direction, end, start);
+                        if (GeometryDot(normal, directionPtr) < g_d_zero)
                         {
                             g_hitNormal[0] = normal[0];
                             g_hitNormal[1] = normal[1];
                             g_hitNormal[2] = normal[2];
+                        }
+                        else
+                        {
+                            float neg[3];
+                            float *negPtr = GeometryNegateVector(neg, normal);
+                            g_hitNormal[0] = negPtr[0];
+                            g_hitNormal[1] = negPtr[1];
+                            g_hitNormal[2] = negPtr[2];
                         }
                         g_hitTriangleIndex = (dword)triangleIndex;
                         g_hitGroupIndex = 0xffffffffu;

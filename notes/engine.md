@@ -2575,3 +2575,39 @@ inline `__asm` blocks in four ENGINE bodies.
   `datacmp --all --verbose` **504 variables / 0 issues**, `verexp` empty,
   ENGINE vtable coverage **15 matched / 0 original-unmatched**;
   `method_queue.py refresh` removes the row from the queue.
+
+## EngineGeometry::IntersectMesh (2026-12-26)
+
+- `EngineGeometry::IntersectMesh` (`0x406130`, 1041 bytes) is raised from
+  **28.41%** to **88.15%**. REA (`ref/rea/ida/ENGINE/asm/406130.asm`; Ghidra
+  `pseudocode/functions/406130.c`) confirms the complete ray/triangle loop:
+  per-triangle vertex/edge extraction, determinant epsilon guard, inverse
+  determinant, `GeometryVec3::Set` relative origin, barycentric U/V checks,
+  hit distance, cross/length/scale normal with its copy, direction subtraction,
+  dot-based normal sign selection, and the hit-group/triangle/result writes.
+- Source shape: declare the per-triangle references after the ray and edge
+  computation so VC6 keeps `mesh`/`start`/`end` in `ebp`/`esi`/`edi` with the
+  reference loop induction; materialize the vector groups through
+  `GeometryVec3` locals and the reference `GeometryVec3` typed-view copy (the
+  same pattern as the `Geometry*` helpers), plus `float[3]` buffers for
+  `rayDir`, `relativeVec`, `crossRayEdge2`, `crossRelEdge1`; capture the helper
+  return pointers (`Set`/`Cross`/`LengthSquared`/`ScaleVector`/`SubtractVector`/
+  `NegateVector`), seed `invDeterminant` from `g_f_one_1`, compare against
+  `g_f_zero`/`g_d_one`/`g_d_zero`, and invert the final dot branch so the
+  normal-copy fallthrough matches the reference layout. This reproduces the
+  reference frame size **0xC8** and all 20 stack-slot groups at the exact
+  reference offsets and instruction count **270**.
+- Naming recheck: the canonical annotation symbol
+  `?IntersectMesh@EngineGeometry@@QAEDPAUGeometryMesh@@PBM1@Z` confirms the
+  member name and `(GeometryMesh *, const float *, const float *)` signature;
+  no reference string mentions the method or parameters, so `mesh`/`start`/
+  `end` and the semantic vector names remain.
+- Remaining residue: VC6's c2 commutative-operand sort/x87 scheduling still
+  reorders a few commutative FMUL loads (`crossRayEdge2[1]/[2]`, barycentric
+  `baryU`/`crossRelEdge1`, `hitDistance`) and the edge/relative/normal/negate
+  struct-copy stores relative to the reference; all branches, calls, stack
+  slots and arithmetic expressions match and no statement/handler is missing.
+- Verification: `reccmp --nolib` IntersectMesh **88.15%** (was 28.41%),
+  ENGINE Accuracy/Progress **96.17% / 96.17%**, Implemented **545/545**,
+  `datacmp --all --verbose` **504 variables / 0 issues**. The method remains
+  below 100 and is marked `done` in the method queue as residue.
