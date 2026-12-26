@@ -77,6 +77,26 @@ def load(provider: str, target: str, name: str):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def is_ida_switch_table(target: str, row: dict) -> bool:
+    """True when IDA materialised an indirect switch table as a procedure.
+
+    IDA names such pseudo-bodies ``sub_<addr>`` but its assembly marks the
+    first entry with ``indirect table for switch statement``.  They are data
+    embedded in the owning function, not module functions.
+    """
+    addr = int(row["addr"], 16)
+    path = REF / "rea" / "ida" / target / "asm" / f"{addr:X}.asm"
+    try:
+        lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+    except OSError:
+        return False
+    for line in lines:
+        if not line.strip() or line.startswith("//"):
+            continue
+        return "; indirect table for switch statement" in line
+    return False
+
+
 def is_library_name(name: str) -> bool:
     if not name or name in ("sub_",):
         return False
@@ -97,6 +117,8 @@ def build(target: str) -> dict:
 
     records: dict[int, dict] = {}
     for row in ida:
+        if is_ida_switch_table(target, row):
+            continue
         addr = int(row["addr"], 16)
         records[addr] = {
             "addr": addr,
