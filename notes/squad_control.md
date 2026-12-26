@@ -7,18 +7,18 @@ reccmp closure not reached).
 
 | item | result |
 |---|---|
-| module bodies | 84 (`ref_inventory --check-catalogue`: 84 module bodies, 94 markers incl. 10 LIBRARY rows; no missing module body) |
-| reccmp (`--nolib`) | **Accuracy 99.49%**, **Progress 99.49%**, **Implemented 100.00% (84 / 84)** |
-| exact rows | 69 / 84 at 100.00% |
-| `datacmp --all --verbose` | **138 variables, 0 issues** |
+| module bodies | 84 (`ref_inventory --check-catalogue`: 84 module bodies; no missing module body) |
+| reccmp (`--nolib`) | **Accuracy 99.89%**, **Progress 99.89%**, **Implemented 100.00% (84 / 84)** |
+| exact rows | 82 / 84 at 100.00% |
+| `datacmp --all --verbose` | **139 variables, 0 issues** |
 | `verexp` | empty |
 | vtables | **3 / 3, 100%** (`SQC_IDF`, `Entity`, `SQUAD_CONTROL`) |
 | `.text` parity | object code sections identical; linked `.text` sizes accepted **0xc42a** vs analysis **0xc41a** (linker COMDAT layout/padding delta reported by `build_debug_vc6.py`) |
 | toolchain | VS6 SP3 `C2` 12.00.8447 (`0x0b/8447` module objects 11/11); CRT RTM `0x0a/8168`; `/ML`; fingerprint **LIB-DIFF** (benign CRT closure, ref-only product 12 build 7291) |
 | target flags | `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Gy","/Ow"]` in `tools/recon/targets.json` |
 
-The current report records `Accuracy 99.49%`, `Progress 99.49%`, with
-**84 / 84 implemented**, **69 / 84 exact module rows**, and **3 / 3 vtables at
+The current report records `Accuracy 99.89%`, `Progress 99.89%`, with
+**84 / 84 implemented**, **82 / 84 exact module rows**, and **3 / 3 vtables at
 100%**.
 
 ## SQC_SHIP_DATA::Draw closure (2026-12-26)
@@ -92,13 +92,14 @@ at its original name) so the object sorts between `e_action.obj` and
 ## Source layout
 
 18 TUs under `sd1_source/SQUAD_CONTROL/` plus `SQUAD_CONTROL.h` and
-`reccmp/annotations/SQUAD_CONTROL.cpp` (84 FUNCTION, 11 LIBRARY [including
+`reccmp/annotations/SQUAD_CONTROL.cpp` (84 FUNCTION, 12 LIBRARY [including
 `??1SQC_PATH@@QAE@XZ` at `0x100033d0`, `_sprintf` at `0x10006f00`, `__ftol`
-at `0x10006fa4`, `__chkstk` at `0x10007410`, `_strncat`
+at `0x10006fa4`, `__CxxThrowException@8` at `0x100073ce`, `__chkstk` at
+`0x10007410`, `_strncat`
 at `0x10007440`, `??3@YAXPAX@Z` at `0x10007563`, `_free` at `0x1000756e`,
 `_malloc` at `0x1000759d`, `??2@YAPAXI@Z` at `0x10007611`,
 `__DllMainCRTStartup@12` at `0x100076d7` and `__strcmpi` at `0x1000d2e0`],
-137 GLOBAL, 3 VTABLE markers, plus audit notes). The main
+139 GLOBAL, 3 VTABLE markers, plus audit notes). The main
 entity TU is `e_entity.cpp` (formerly `j_entity.cpp`); the other split pairs
 are unchanged. Small functions
 are split into separate TUs (`b_quad`/`b2_quad_draw`, `g_path`/`g2_path2`,
@@ -383,25 +384,28 @@ the stack-probe call resolves on both sides. Module Accuracy/Progress
 ## Remaining residues (functional identity reached)
 
 Every reference module body has an implementation, including both catch
-handlers on all 13 EH functions. All 84 module rows are matched; the 15
-non-exact rows in the current report are `SQC_ACTION_ICON::Draw` 94.42%,
-`DELALL_sco` 95.08%, `ICON_HP::SetState` 95.89%, `ADDALL_sco` 96.10%,
-`ICON_HP::Flash` 96.47%, `CycleCommandNext` 96.74%, `ICON_HP::Realize`
-96.84%, `ADD_sco` 96.84%, `ProcessMessage(unsigned char *)` 96.91%, `DEL_sco`
-97.30%, `SelectOtherPrev` 98.01%, `Execute` 98.40%, `Init` 99.31%, `Realize`
-99.58% and `ProcessMessage(unsigned long, unsigned long, unsigned long)`
-99.62%. `SQC_SHIP_DATA::Draw` is now 100.00%.
+handlers on all 13 EH functions. All 84 module rows are matched; the 2
+non-exact rows in the current report are `SQC_ACTION_ICON::Draw` 94.42% and
+`CycleCommandNext` 96.74%. The other 13 previously non-exact EH rows
+(`ICON_HP::Realize`/`SetState`/`Flash`, `Init`, `ProcessMessage` both
+overloads, `Execute`, `Realize`, `ADD_sco`, `ADDALL_sco`, `DELALL_sco`,
+`DEL_sco`, `SelectOtherPrev`) were only unresolved symbol labels on the
+`throw 0` descriptor push and `__CxxThrowException@8` calls; marking the
+reference `_TI1H` at `0x1000e8b0` (GLOBAL) and `__CxxThrowException@8` at
+`0x100073ce` (LIBRARY) resolves them and moves all 13 rows to 100.00%.
 
 `SQUAD_CONTROL::ProcessMessage(dword,dword,dword)` is **100.00%**
-(`0x10004570`, instruction-identical). The entity-lookup block closes when the
-`GetEntity` argument reads the member element directly,
+(`0x10004570`, instruction-identical, 0 diff). The entity-lookup block closes
+when the `GetEntity` argument reads the member element directly,
 `m_entries[m_selectedIndex].m_data.m_target->m_id`, instead of through the
 `targetObj` local. VC6 then CSEs the load into `esi` while keeping the
 assignment home store/check in `eax` (`mov esi,[...]; mov eax,esi;
 mov [ebp-0x68],eax; cmp eax,edi`), matching the reference register allocation
 through the entity sends and eliminating the downstream tail-merge
 difference. All statements, calls, branches, handlers and data references
-match the reference.
+match the reference; the catch handler's `throw 0` descriptor push resolves
+through the `_TI1H` GLOBAL marker and its `__CxxThrowException@8` calls
+through the LIBRARY marker.
 
 Notable structural causes:
 
@@ -427,9 +431,9 @@ Notable structural causes:
   redundant field writes, and optimization-flag/pragma variants in a scratch
   TU: the reference shape is a C2 allocator/scheduler tie-break over the same
   statements, not a missing statement or handler.
-- `SQUAD_CONTROL::Realize` / `ProcessMessage(dword,dword,dword)` / helper loops: register choices,
-  local spill slots, and switch layout; all reference branches, calls, event
-  format globals and string/table data are present and `datacmp` is clean.
+- `CycleCommandNext` (96.74%): register-allocation / scheduling tie-break over
+  the same statements; all reference branches, calls, event format globals and
+  string/table data are present and `datacmp` is clean.
 - `SQC_FindChar` **97.62 -> 100.00**: closed by porting the shared scanner
   idiom already verified in `ABORDAGE_LOADER`/`MENU`/`SHIP`/`ISLAND`:
   `goto fail`/`goto found`, `if (textLen > 0)` with `spilledLength = textLen`

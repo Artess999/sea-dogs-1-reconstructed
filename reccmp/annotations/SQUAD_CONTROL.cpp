@@ -452,6 +452,8 @@ void * g_keyTable;
 char g_pathPrefix[4];
 // GLOBAL: SQUAD_CONTROL 0x10011700
 char g_pathSuffix[16];
+// GLOBAL: SQUAD_CONTROL 0x1000e8b0
+void * _TI1H;
 
 // Vtables.
 // VTABLE: SQUAD_CONTROL 0x1000e164
@@ -466,6 +468,8 @@ class SQUAD_CONTROL {};
 // __ftol
 // LIBRARY: SQUAD_CONTROL 0x10006f00 SYMBOL
 // _sprintf
+// LIBRARY: SQUAD_CONTROL 0x100073ce SYMBOL
+// __CxxThrowException@8
 // LIBRARY: SQUAD_CONTROL 0x10007410 SYMBOL
 // __chkstk
 // LIBRARY: SQUAD_CONTROL 0x10007440 SYMBOL
