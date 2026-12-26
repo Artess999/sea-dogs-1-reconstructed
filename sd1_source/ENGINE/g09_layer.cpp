@@ -1140,56 +1140,89 @@ int LAYER::ProcessInput(int message, int wParam, int lParam)
         return 1;
     }
 
-    if (m_watcherLimit >= 0)
+    if (m_watcherLimit < 0)
     {
         int count = m_watcherCount;
-        if (count > 0)
+        int i = 0;
+        while (i < count)
         {
-            int i = 0;
-            do
+            if (m_stopFlag)
+                return 1;
+            int id = m_watchers[i].m_id;
+            int valid = 0;
+            if (m_entityCount != 0 && id >= 10 && id < 0x2800)
             {
-                if (m_stopFlag)
-                    return 1;
-                ENGINE_WATCHER *watcher = &m_watchers[i];
-                int id = watcher->m_id;
-                ENGINE_ENTITY *entity = FindEntityInline(id);
+                int index = m_handleMap[id];
+                if (index >= 0 && index < m_entityCount && m_entities[index] != 0)
+                    valid = 1;
+            }
+            if (valid != 0)
+            {
+                ENGINE_ENTITY *entity = m_entities[m_handleMap[id]];
                 if (entity != 0)
+                    entity->ProcessMessage(message, wParam, lParam);
+            }
+            else
+            {
+                int wc = m_watcherCount;
+                for (int j = 0; j < wc; ++j)
                 {
-                    if (watcher->m_limit < m_watcherLimit)
-                        entity->ProcessMessage(message, wParam, lParam);
+                    if (id == m_watchers[j].m_id)
+                    {
+                        int last = wc - 1;
+                        m_watchers[j] = m_watchers[last];
+                        if (j == last)
+                            m_watchers[j].m_id = -1;
+                        --m_watcherCount;
+                        break;
+                    }
                 }
-                else
-                {
-                    RemoveWatcherInline(id);
-                }
-                count = m_watcherCount;
-                ++i;
-            } while (i < count);
+            }
+            ++i;
+            count = m_watcherCount;
         }
     }
     else
     {
         int count = m_watcherCount;
-        if (count > 0)
+        int i = 0;
+        while (i < count)
         {
-            int i = 0;
-            do
+            if (m_stopFlag)
+                return 1;
+            ENGINE_WATCHER *watcher = &m_watchers[i];
+            int id = watcher->m_id;
+            int valid = 0;
+            if (m_entityCount != 0 && id >= 10 && id < 0x2800)
             {
-                if (m_stopFlag)
-                    return 1;
-                int id = m_watchers[i].m_id;
-                ENGINE_ENTITY *entity = FindEntityInline(id);
-                if (entity != 0)
-                {
+                int index = m_handleMap[id];
+                if (index >= 0 && index < m_entityCount && m_entities[index] != 0)
+                    valid = 1;
+            }
+            if (valid != 0)
+            {
+                ENGINE_ENTITY *entity = m_entities[m_handleMap[id]];
+                if (entity != 0 && watcher->m_limit < m_watcherLimit)
                     entity->ProcessMessage(message, wParam, lParam);
-                }
-                else
+            }
+            else
+            {
+                int wc = m_watcherCount;
+                for (int j = 0; j < wc; ++j)
                 {
-                    RemoveWatcherInline(id);
+                    if (id == m_watchers[j].m_id)
+                    {
+                        int last = wc - 1;
+                        m_watchers[j] = m_watchers[last];
+                        if (j == last)
+                            m_watchers[j].m_id = -1;
+                        --m_watcherCount;
+                        break;
+                    }
                 }
-                count = m_watcherCount;
-                ++i;
-            } while (i < count);
+            }
+            ++i;
+            count = m_watcherCount;
         }
     }
     return 1;
