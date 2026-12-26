@@ -483,17 +483,13 @@ void CMainMap::LoadAnchors()
     }
     catch (int e)
     {
-        if (g_log)
-        {
-            g_log->AppendTrace((void *)e);
-            g_log->AppendTrace(g_logLoadAnchors);
-        }
+        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace(g_logLoadAnchors);
         throw 0;
     }
     catch (...)
     {
-        if (g_log)
-            g_log->AppendTrace(g_logLoadAnchors);
+        g_log->AppendTrace(g_logLoadAnchors);
         throw;
     }
 }
