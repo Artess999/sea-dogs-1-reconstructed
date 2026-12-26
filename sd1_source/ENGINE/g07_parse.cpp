@@ -1,6 +1,10 @@
+// The reference BSP builder keeps an EBP frame and reloads aliased globals.
+#pragma optimize("w", off)
+#pragma optimize("y", off)
 #include <windows.h>
 #include "g_view.h"
 #include <math.h>
+#include <string.h>
 #include "g07_geometry.h"
 
 struct GeometryFileHeader
@@ -63,95 +67,74 @@ struct BSP_OUTPUT_CURSOR
     }
 };
 
-static __inline double PointPlaneDistance(const GeometryVertexKey &key, const double planeNormal[3], double planeD,
-                                          dword key0, dword key1, dword key2)
+static __inline bool GetPointPlaneDot(const double *point, dword vertexKey, const double planeNormal[3], dword key0,
+                                      dword key1, dword key2, double *dotProduct)
 {
-    if (key.m_index == key0 || key.m_index == key1 || key.m_index == key2)
-        return 0.0;
-    return planeNormal[0] * key.m_x + planeNormal[1] * key.m_y + planeNormal[2] * key.m_z - planeD;
+    g_tempVertexKey = vertexKey;
+    if (vertexKey == key0 || vertexKey == key1 || vertexKey == key2)
+        return false;
+    *dotProduct = planeNormal[0] * point[0] + planeNormal[1] * point[1] + planeNormal[2] * point[2];
+    return true;
+}
+
+struct DoubleVector
+{
+    double m_x;
+    double m_y;
+    double m_z;
+};
+
+struct BspBuildScratch
+{
+    DoubleVector m_intersection2;
+    DoubleVector m_intersection1;
+    DoubleVector m_scaled2;
+    DoubleVector m_scaled1;
+    DoubleVector m_edge2;
+    DoubleVector m_edge1;
+    double m_planeDot[3];
+};
+
+static __inline void CopyIntersectionPosition(GeometryVertexKey &vertex, const DoubleVector &position)
+{
+    memcpy(&vertex.m_x, &position, sizeof(position));
+}
+
+static __inline void SubtractVertexPosition(DoubleVector &result, const GeometryVertexKey &to,
+                                            const GeometryVertexKey &from)
+{
+    result.m_x = to.m_x - from.m_x;
+    result.m_y = to.m_y - from.m_y;
+    result.m_z = to.m_z - from.m_z;
+}
+
+static __inline void ScalePosition(DoubleVector &result, const DoubleVector &in, double scale)
+{
+    result.m_x = in.m_x * scale;
+    result.m_y = in.m_y * scale;
+    result.m_z = in.m_z * scale;
+}
+
+static __inline void OffsetPosition(DoubleVector &result, const DoubleVector &in, const GeometryVertexKey &origin)
+{
+    result.m_x = in.m_x + origin.m_x;
+    result.m_y = in.m_y + origin.m_y;
+    result.m_z = in.m_z + origin.m_z;
 }
 
 // 0x403140
 BspNode *BspBuildNode::Build(GeometryTriangle **triangles, int count)
 {
+    BspBuildScratch scratch;
+    double product;
+    double denominator1;
+    double fraction1;
+    double denominator2;
+
     g_bestScore = 0xffffffffu;
     g_bestTriangleIndex = 0;
 
-    if (count <= 10)
-    {
-        for (g_candidateLoop = 0; g_candidateLoop < count; ++g_candidateLoop)
-        {
-            g_curSplitCount = 0;
-            g_frontCount = 0;
-            m_backCount = 0;
-
-            GeometryTriangle *candidate = triangles[g_candidateLoop];
-            g_currentTriangle = candidate;
-            g_planeKey0 = candidate->m_v[0].m_index;
-            g_planeKey1 = candidate->m_v[1].m_index;
-            g_planeKey2 = candidate->m_v[2].m_index;
-            g_candidateNormal = candidate->m_normal;
-            g_candidatePlaneD = candidate->m_d;
-
-            g_otherLoop = 0;
-            while (1)
-            {
-                if (g_otherLoop != g_candidateLoop)
-                {
-                    GeometryTriangle *other = triangles[g_otherLoop];
-                    g_currentTriangle = other;
-
-                    g_vertexDistances[0] = PointPlaneDistance(other->m_v[0], g_candidateNormal, g_candidatePlaneD,
-                                                              g_planeKey0, g_planeKey1, g_planeKey2);
-                    g_vertexDistances[1] = PointPlaneDistance(other->m_v[1], g_candidateNormal, g_candidatePlaneD,
-                                                              g_planeKey0, g_planeKey1, g_planeKey2);
-                    g_vertexDistances[2] = PointPlaneDistance(other->m_v[2], g_candidateNormal, g_candidatePlaneD,
-                                                              g_planeKey0, g_planeKey1, g_planeKey2);
-
-                    if (g_vertexDistances[0] * g_vertexDistances[0] >= (0.00001 * 0.00001)
-                        || g_vertexDistances[1] * g_vertexDistances[1] >= (0.00001 * 0.00001)
-                        || g_vertexDistances[2] * g_vertexDistances[2] >= (0.00001 * 0.00001))
-                    {
-                        if (g_vertexDistances[0] < -0.00001 || g_vertexDistances[1] < -0.00001
-                            || g_vertexDistances[2] < -0.00001)
-                        {
-                            if (g_vertexDistances[0] > 0.00001 || g_vertexDistances[1] > 0.00001
-                                || g_vertexDistances[2] > 0.00001)
-                                ++g_curSplitCount;
-                            else
-                                ++m_backCount;
-                        }
-                        else
-                        {
-                            ++g_frontCount;
-                        }
-                    }
-                }
-
-                ++g_otherLoop;
-                if (g_otherLoop >= count)
-                    break;
-            }
-
-            int back = m_backCount;
-            int front = g_frontCount;
-            int diff;
-            if (front <= back)
-                diff = back - front;
-            else
-                diff = front - back;
-            g_curScore = diff + 10 * g_curSplitCount;
-            if ((dword)g_curScore < g_bestScore)
-            {
-                g_bestTriangleIndex = g_candidateLoop;
-                g_bestScore = (dword)g_curScore;
-                g_bestBackCount = back;
-                g_bestFrontCount = front;
-                g_bestSplitCount = g_curSplitCount;
-            }
-        }
-    }
-    else
+    if (count > 10)
     {
         int bits = (int)ceil(log((double)count) / log(2.0));
         int bitIndex = 0;
@@ -160,13 +143,84 @@ BspNode *BspBuildNode::Build(GeometryTriangle **triangles, int count)
             int bitPos = g_geometryBitPosition;
             do
             {
-                int value =
-                    (((g_geometryBitBuffer[bitPos >> 3] >> (bitPos & 7)) & 1) << bitIndex) | g_bestTriangleIndex;
+                g_bestTriangleIndex |= ((g_geometryBitBuffer[bitPos >> 3] >> (bitPos & 7)) & 1) << bitIndex;
                 ++bitPos;
                 ++bitIndex;
-                g_bestTriangleIndex = value;
             } while (bitIndex < bits);
             g_geometryBitPosition = bitPos;
+        }
+    }
+    else
+    {
+        for (g_candidateLoop = 0; g_candidateLoop < count; ++g_candidateLoop)
+        {
+            g_curSplitCount = 0;
+            g_frontCount = 0;
+            m_backCount = 0;
+
+            GeometryTriangle *candidate = triangles[g_candidateLoop];
+            g_planeKey0 = candidate->m_v[0].m_index;
+            g_planeKey1 = candidate->m_v[1].m_index;
+            g_planeKey2 = candidate->m_v[2].m_index;
+            g_candidateNormal = candidate->m_normal;
+            g_candidatePlaneD = candidate->m_d;
+
+            for (g_otherLoop = 0; g_otherLoop < count; ++g_otherLoop)
+            {
+                if (g_otherLoop == g_candidateLoop)
+                    continue;
+
+                g_currentTriangle = triangles[g_otherLoop];
+                if (GetPointPlaneDot(&g_currentTriangle->m_v[0].m_x, g_currentTriangle->m_v[0].m_index,
+                                     g_candidateNormal, g_planeKey0, g_planeKey1, g_planeKey2, &scratch.m_planeDot[2]))
+                    g_vertexDistances[0] = scratch.m_planeDot[2] - g_candidatePlaneD;
+                else
+                    g_vertexDistances[0] = 0.0;
+                if (GetPointPlaneDot(&g_currentTriangle->m_v[1].m_x, g_currentTriangle->m_v[1].m_index,
+                                     g_candidateNormal, g_planeKey0, g_planeKey1, g_planeKey2, &scratch.m_planeDot[1]))
+                    g_vertexDistances[1] = scratch.m_planeDot[1] - g_candidatePlaneD;
+                else
+                    g_vertexDistances[1] = 0.0;
+                if (GetPointPlaneDot(&g_currentTriangle->m_v[2].m_x, g_currentTriangle->m_v[2].m_index,
+                                     g_candidateNormal, g_planeKey0, g_planeKey1, g_planeKey2, &scratch.m_planeDot[0]))
+                    g_vertexDistances[2] = scratch.m_planeDot[0] - g_candidatePlaneD;
+                else
+                    g_vertexDistances[2] = 0.0;
+
+                if (g_vertexDistances[0] * g_vertexDistances[0] >= (0.00001 * 0.00001)
+                    || g_vertexDistances[1] * g_vertexDistances[1] >= (0.00001 * 0.00001)
+                    || g_vertexDistances[2] * g_vertexDistances[2] >= (0.00001 * 0.00001))
+                {
+                    if (g_vertexDistances[0] < -0.00001 || g_vertexDistances[1] < -0.00001
+                        || g_vertexDistances[2] < -0.00001)
+                    {
+                        if (g_vertexDistances[0] > 0.00001 || g_vertexDistances[1] > 0.00001
+                            || g_vertexDistances[2] > 0.00001)
+                            ++g_curSplitCount;
+                        else
+                            ++m_backCount;
+                    }
+                    else
+                    {
+                        ++g_frontCount;
+                    }
+                }
+            }
+
+            int diff;
+            if (g_frontCount > m_backCount)
+                diff = g_frontCount - m_backCount;
+            else
+                diff = m_backCount - g_frontCount;
+            g_curScore = 10 * g_curSplitCount + diff;
+            if ((dword)g_curScore < g_bestScore)
+            {
+                g_bestTriangleIndex = g_candidateLoop;
+                g_bestScore = (dword)g_curScore;
+                g_bestBackCount = m_backCount;
+                g_bestFrontCount = g_frontCount;
+                g_bestSplitCount = g_curSplitCount;
+            }
         }
     }
 
@@ -186,192 +240,180 @@ BspNode *BspBuildNode::Build(GeometryTriangle **triangles, int count)
     ++g_bspIdWrite;
     g_frontCount = 0;
     g_nodeIdCount = 1;
-    g_otherLoop = 0;
 
-    if (count > 0)
+    for (g_otherLoop = 0; g_otherLoop < count; ++g_otherLoop)
     {
-        while (1)
+        g_currentTriangle = triangles[g_otherLoop];
+
+        if (GetPointPlaneDot(&g_currentTriangle->m_v[0].m_x, g_currentTriangle->m_v[0].m_index,
+                             g_planeTriangle.m_normal, g_planeTriangle.m_v[0].m_index, g_planeTriangle.m_v[1].m_index,
+                             g_planeTriangle.m_v[2].m_index, &scratch.m_planeDot[0]))
+            g_vertexDistances[0] = scratch.m_planeDot[0] - g_planeTriangle.m_d;
+        else
+            g_vertexDistances[0] = 0.0;
+        if (GetPointPlaneDot(&g_currentTriangle->m_v[1].m_x, g_currentTriangle->m_v[1].m_index,
+                             g_planeTriangle.m_normal, g_planeTriangle.m_v[0].m_index, g_planeTriangle.m_v[1].m_index,
+                             g_planeTriangle.m_v[2].m_index, &scratch.m_planeDot[1]))
+            g_vertexDistances[1] = scratch.m_planeDot[1] - g_planeTriangle.m_d;
+        else
+            g_vertexDistances[1] = 0.0;
+        if (GetPointPlaneDot(&g_currentTriangle->m_v[2].m_x, g_currentTriangle->m_v[2].m_index,
+                             g_planeTriangle.m_normal, g_planeTriangle.m_v[0].m_index, g_planeTriangle.m_v[1].m_index,
+                             g_planeTriangle.m_v[2].m_index, &scratch.m_planeDot[2]))
+            g_vertexDistances[2] = scratch.m_planeDot[2] - g_planeTriangle.m_d;
+        else
+            g_vertexDistances[2] = 0.0;
+
+        if (g_vertexDistances[0] * g_vertexDistances[0] < (0.00001 * 0.00001)
+            && g_vertexDistances[1] * g_vertexDistances[1] < (0.00001 * 0.00001)
+            && g_vertexDistances[2] * g_vertexDistances[2] < (0.00001 * 0.00001))
         {
-            GeometryTriangle *triangle = triangles[g_otherLoop];
-            g_currentTriangle = triangle;
-
-            g_vertexDistances[0] = PointPlaneDistance(triangle->m_v[0], g_planeTriangle.m_normal, g_planeTriangle.m_d,
-                                                      g_planeTriangle.m_v[0].m_index, g_planeTriangle.m_v[1].m_index,
-                                                      g_planeTriangle.m_v[2].m_index);
-            g_vertexDistances[1] = PointPlaneDistance(triangle->m_v[1], g_planeTriangle.m_normal, g_planeTriangle.m_d,
-                                                      g_planeTriangle.m_v[0].m_index, g_planeTriangle.m_v[1].m_index,
-                                                      g_planeTriangle.m_v[2].m_index);
-            g_vertexDistances[2] = PointPlaneDistance(triangle->m_v[2], g_planeTriangle.m_normal, g_planeTriangle.m_d,
-                                                      g_planeTriangle.m_v[0].m_index, g_planeTriangle.m_v[1].m_index,
-                                                      g_planeTriangle.m_v[2].m_index);
-
-            if (g_vertexDistances[0] * g_vertexDistances[0] < (0.00001 * 0.00001)
-                && g_vertexDistances[1] * g_vertexDistances[1] < (0.00001 * 0.00001)
-                && g_vertexDistances[2] * g_vertexDistances[2] < (0.00001 * 0.00001))
+            int found = 0;
+            if (g_nodeIdCount > 0)
             {
-                int found = 0;
-                if (g_nodeIdCount > 0)
+                dword *idCursor = g_bspIdWrite - 1;
+                while (found < g_nodeIdCount)
                 {
-                    dword *idCursor = g_bspIdWrite - 1;
-                    while (found < g_nodeIdCount)
-                    {
-                        if (*idCursor == triangle->m_id)
-                            break;
-                        ++found;
-                        --idCursor;
-                    }
+                    if (*idCursor == g_currentTriangle->m_id)
+                        break;
+                    ++found;
+                    --idCursor;
                 }
-                if (found == g_nodeIdCount)
-                {
-                    *g_bspIdWrite = triangle->m_id;
-                    ++g_bspIdWrite;
-                    ++g_nodeIdCount;
-                }
-                ::operator delete(triangle);
             }
-            else if (!(g_vertexDistances[0] < -0.00001 || g_vertexDistances[1] < -0.00001
-                       || g_vertexDistances[2] < -0.00001))
+            if (found == g_nodeIdCount)
             {
-                m_frontTriangles[g_frontCount] = triangle;
-                ++g_frontCount;
+                *g_bspIdWrite = g_currentTriangle->m_id;
+                ++g_bspIdWrite;
+                ++g_nodeIdCount;
             }
-            else if (!(g_vertexDistances[0] > 0.00001 || g_vertexDistances[1] > 0.00001
-                       || g_vertexDistances[2] > 0.00001))
+            ::operator delete(g_currentTriangle);
+        }
+        else if (!(g_vertexDistances[0] < -0.00001 || g_vertexDistances[1] < -0.00001
+                   || g_vertexDistances[2] < -0.00001))
+        {
+            m_frontTriangles[g_frontCount] = g_currentTriangle;
+            ++g_frontCount;
+        }
+        else if (!(g_vertexDistances[0] > 0.00001 || g_vertexDistances[1] > 0.00001 || g_vertexDistances[2] > 0.00001))
+        {
+            m_backTriangles[m_backCount] = g_currentTriangle;
+            ++m_backCount;
+        }
+        else
+        {
+            int odd;
+            if (g_vertexDistances[2] * g_vertexDistances[1] < 0.0)
             {
-                m_backTriangles[m_backCount] = triangle;
+                odd = 1;
+                if (g_vertexDistances[2] * g_vertexDistances[0] < 0.0)
+                    odd = 2;
+            }
+            else
+            {
+                odd = 0;
+            }
+            g_oddVertex = odd;
+            g_nextVertexIndex = odd + 1;
+            if (g_nextVertexIndex > 2)
+                g_nextVertexIndex = odd - 2;
+            g_prevVertexIndex = odd - 1;
+            if (g_prevVertexIndex < 0)
+                g_prevVertexIndex += 3;
+
+            product = g_vertexDistances[g_oddVertex] * g_vertexDistances[g_nextVertexIndex];
+            if (product < 0.0)
+                denominator1 = g_vertexDistances[g_oddVertex] - g_vertexDistances[g_nextVertexIndex];
+            else
+                denominator1 = g_vertexDistances[g_oddVertex] + g_vertexDistances[g_nextVertexIndex];
+            fraction1 = g_vertexDistances[g_oddVertex] / denominator1;
+            if (fraction1 < 0.0)
+                fraction1 = -fraction1;
+
+            SubtractVertexPosition(scratch.m_edge1, g_currentTriangle->m_v[g_nextVertexIndex],
+                                   g_currentTriangle->m_v[g_oddVertex]);
+            ScalePosition(scratch.m_scaled1, scratch.m_edge1, fraction1);
+            OffsetPosition(scratch.m_intersection1, scratch.m_scaled1, g_currentTriangle->m_v[g_oddVertex]);
+            CopyIntersectionPosition(g_intersection1, scratch.m_intersection1);
+            g_intersection1.m_index = (dword)g_nextVertexKey;
+            ++g_nextVertexKey;
+
+            if (product < 0.0)
+                denominator2 = g_vertexDistances[g_oddVertex] - g_vertexDistances[g_prevVertexIndex];
+            else
+                denominator2 = g_vertexDistances[g_prevVertexIndex] + g_vertexDistances[g_oddVertex];
+            g_secondEdgeT = g_vertexDistances[g_oddVertex] / denominator2;
+            if (g_secondEdgeT < 0.0)
+                g_secondEdgeT = -g_secondEdgeT;
+
+            SubtractVertexPosition(scratch.m_edge2, g_currentTriangle->m_v[g_prevVertexIndex],
+                                   g_currentTriangle->m_v[g_oddVertex]);
+            ScalePosition(scratch.m_scaled2, scratch.m_edge2, g_secondEdgeT);
+            OffsetPosition(scratch.m_intersection2, scratch.m_scaled2, g_currentTriangle->m_v[g_oddVertex]);
+            CopyIntersectionPosition(g_intersection2, scratch.m_intersection2);
+            g_intersection2.m_index = (dword)g_nextVertexKey;
+            ++g_nextVertexKey;
+
+            GeometryTriangle *sourceA = g_currentTriangle;
+            GeometryTriangle *triangleA = new GeometryTriangle();
+            g_lastAllocatedTriangle = triangleA;
+            triangleA->m_id = sourceA->m_id;
+            memcpy(triangleA->m_normal, sourceA->m_normal, sizeof(triangleA->m_normal));
+            triangleA->m_d = sourceA->m_d;
+            triangleA->m_v[0] = sourceA->m_v[g_oddVertex];
+            triangleA->m_v[1] = g_intersection1;
+            triangleA->m_v[2] = g_intersection2;
+            if (g_vertexDistances[g_oddVertex] < 0.0)
+            {
+                m_backTriangles[m_backCount] = triangleA;
                 ++m_backCount;
             }
             else
             {
-                int odd;
-                if (g_vertexDistances[2] * g_vertexDistances[1] < 0.0)
-                {
-                    odd = 1;
-                    if (g_vertexDistances[2] * g_vertexDistances[0] < 0.0)
-                        odd = 2;
-                }
-                else
-                {
-                    odd = 0;
-                }
-                g_oddVertex = odd;
-                int next = odd + 1;
-                if (next > 2)
-                    next = odd - 2;
-                g_nextVertexIndex = next;
-                int prev = odd - 1;
-                if (prev < 0)
-                    prev += 3;
-                g_prevVertexIndex = prev;
-
-                double product = g_vertexDistances[odd] * g_vertexDistances[next];
-                double dOdd = g_vertexDistances[odd];
-                double denominator1;
-                if (product < 0.0)
-                    denominator1 = dOdd - g_vertexDistances[next];
-                else
-                    denominator1 = dOdd + g_vertexDistances[next];
-                double fraction1 = dOdd / denominator1;
-                if (fraction1 < 0.0)
-                    fraction1 = -fraction1;
-
-                double edgeDx1 = triangle->m_v[next].m_x - triangle->m_v[odd].m_x;
-                double edgeDy1 = triangle->m_v[next].m_y - triangle->m_v[odd].m_y;
-                double edgeDz1 = triangle->m_v[next].m_z - triangle->m_v[odd].m_z;
-                g_intersection1.m_x = edgeDx1 * fraction1 + triangle->m_v[odd].m_x;
-                g_intersection1.m_y = edgeDy1 * fraction1 + triangle->m_v[odd].m_y;
-                g_intersection1.m_z = edgeDz1 * fraction1 + triangle->m_v[odd].m_z;
-                g_intersection1.m_index = (dword)g_nextVertexKey;
-                ++g_nextVertexKey;
-
-                double denominator2;
-                if (product < 0.0)
-                    denominator2 = dOdd - g_vertexDistances[prev];
-                else
-                    denominator2 = g_vertexDistances[prev] + dOdd;
-                double fraction2 = dOdd / denominator2;
-                if (fraction2 < 0.0)
-                    fraction2 = -fraction2;
-                g_secondEdgeT = fraction2;
-
-                double edgeDx2 = triangle->m_v[prev].m_x - triangle->m_v[odd].m_x;
-                double edgeDy2 = triangle->m_v[prev].m_y - triangle->m_v[odd].m_y;
-                double edgeDz2 = triangle->m_v[prev].m_z - triangle->m_v[odd].m_z;
-                g_intersection2.m_x = edgeDx2 * fraction2 + triangle->m_v[odd].m_x;
-                g_intersection2.m_y = edgeDy2 * fraction2 + triangle->m_v[odd].m_y;
-                g_intersection2.m_z = edgeDz2 * fraction2 + triangle->m_v[odd].m_z;
-                g_intersection2.m_index = (dword)g_nextVertexKey;
-                ++g_nextVertexKey;
-
-                GeometryTriangle *triangleA = new GeometryTriangle();
-                g_lastAllocatedTriangle = triangleA;
-                triangleA->m_id = triangle->m_id;
-                triangleA->m_normal[0] = triangle->m_normal[0];
-                triangleA->m_normal[1] = triangle->m_normal[1];
-                triangleA->m_normal[2] = triangle->m_normal[2];
-                triangleA->m_d = triangle->m_d;
-                triangleA->m_v[0] = triangle->m_v[odd];
-                triangleA->m_v[1] = g_intersection1;
-                triangleA->m_v[2] = g_intersection2;
-                if (dOdd < 0.0)
-                {
-                    m_backTriangles[m_backCount] = triangleA;
-                    ++m_backCount;
-                }
-                else
-                {
-                    m_frontTriangles[g_frontCount] = triangleA;
-                    ++g_frontCount;
-                }
-
-                GeometryTriangle *triangleB = new GeometryTriangle();
-                g_lastAllocatedTriangle = triangleB;
-                triangleB->m_id = triangle->m_id;
-                triangleB->m_normal[0] = triangle->m_normal[0];
-                triangleB->m_normal[1] = triangle->m_normal[1];
-                triangleB->m_normal[2] = triangle->m_normal[2];
-                triangleB->m_d = triangle->m_d;
-                triangleB->m_v[0] = g_intersection1;
-                triangleB->m_v[1] = triangle->m_v[next];
-                triangleB->m_v[2] = triangle->m_v[prev];
-                if (dOdd >= 0.0)
-                {
-                    m_backTriangles[m_backCount] = triangleB;
-                    ++m_backCount;
-                }
-                else
-                {
-                    m_frontTriangles[g_frontCount] = triangleB;
-                    ++g_frontCount;
-                }
-
-                GeometryTriangle *triangleC = new GeometryTriangle();
-                g_lastAllocatedTriangle = triangleC;
-                triangleC->m_id = triangle->m_id;
-                triangleC->m_normal[0] = triangle->m_normal[0];
-                triangleC->m_normal[1] = triangle->m_normal[1];
-                triangleC->m_normal[2] = triangle->m_normal[2];
-                triangleC->m_d = triangle->m_d;
-                triangleC->m_v[0] = g_intersection2;
-                triangleC->m_v[1] = g_intersection1;
-                triangleC->m_v[2] = triangle->m_v[prev];
-                if (dOdd >= 0.0)
-                {
-                    m_backTriangles[m_backCount] = triangleC;
-                    ++m_backCount;
-                }
-                else
-                {
-                    m_frontTriangles[g_frontCount] = triangleC;
-                    ++g_frontCount;
-                }
-
-                ::operator delete(triangle);
+                m_frontTriangles[g_frontCount] = triangleA;
+                ++g_frontCount;
             }
 
-            ++g_otherLoop;
-            if (g_otherLoop >= count)
-                break;
+            GeometryTriangle *sourceB = g_currentTriangle;
+            GeometryTriangle *triangleB = new GeometryTriangle();
+            g_lastAllocatedTriangle = triangleB;
+            triangleB->m_id = sourceB->m_id;
+            memcpy(triangleB->m_normal, sourceB->m_normal, sizeof(triangleB->m_normal));
+            triangleB->m_d = sourceB->m_d;
+            triangleB->m_v[0] = g_intersection1;
+            triangleB->m_v[1] = sourceB->m_v[g_nextVertexIndex];
+            triangleB->m_v[2] = sourceB->m_v[g_prevVertexIndex];
+            if (g_vertexDistances[g_oddVertex] >= 0.0)
+            {
+                m_backTriangles[m_backCount] = triangleB;
+                ++m_backCount;
+            }
+            else
+            {
+                m_frontTriangles[g_frontCount] = triangleB;
+                ++g_frontCount;
+            }
+
+            GeometryTriangle *sourceC = g_currentTriangle;
+            GeometryTriangle *triangleC = new GeometryTriangle();
+            g_lastAllocatedTriangle = triangleC;
+            triangleC->m_id = sourceC->m_id;
+            memcpy(triangleC->m_normal, sourceC->m_normal, sizeof(triangleC->m_normal));
+            triangleC->m_d = sourceC->m_d;
+            triangleC->m_v[0] = g_intersection2;
+            triangleC->m_v[1] = g_intersection1;
+            triangleC->m_v[2] = sourceC->m_v[g_prevVertexIndex];
+            if (g_vertexDistances[g_oddVertex] >= 0.0)
+            {
+                m_backTriangles[m_backCount] = triangleC;
+                ++m_backCount;
+            }
+            else
+            {
+                m_frontTriangles[g_frontCount] = triangleC;
+                ++g_frontCount;
+            }
+
+            ::operator delete(g_currentTriangle);
         }
     }
 
@@ -403,6 +445,9 @@ BspNode *BspBuildNode::Build(GeometryTriangle **triangles, int count)
     }
     return result;
 }
+
+#pragma optimize("y", on)
+#pragma optimize("w", on)
 
 // 0x403db0
 BspNode *EngineGeometry::LoadGeometry(int model, HANDLE hFile)
