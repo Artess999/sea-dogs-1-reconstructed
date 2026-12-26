@@ -869,13 +869,13 @@ dword Camera::ProcessMessage(LPBYTE pData)
                 pTarget = (CAMERA_ENTITY *)m_api->GetEntity((dword)m_targetId);
                 if (pTarget)
                 {
-                    faceDot = pTarget->matrix[0] * m_matrix[8] + pTarget->matrix[1] * m_matrix[9]
-                              + pTarget->matrix[2] * m_matrix[10];
+                    faceDot = pTarget->matrix[0] * m_matrix[8]
+                              + (pTarget->matrix[1] * m_matrix[9] + (pTarget->matrix[2] * m_matrix[10]));
                     m_viewDistance = (m_distanceBias + 2.0f - (float)fabs(faceDot)) * pTarget->radius;
                     m_renderService->UpdateEntityTransform(m_id);
                     m_values.pos[0] = pTarget->matrix[12] - m_viewDistance * m_matrix[8];
                     m_values.pos[1] = pTarget->matrix[13] - m_matrix[9] * m_viewDistance;
-                    m_values.pos[2] = pTarget->matrix[14] - m_viewDistance * m_matrix[10];
+                    m_values.pos[2] = pTarget->matrix[14] - m_viewDistance * (m_matrix[10]);
 
                     seaIface = (SEA_API *)m_api->GetEntity((dword)m_api->FindEntityByName(g_strSea_2, 0));
                     if (seaIface)

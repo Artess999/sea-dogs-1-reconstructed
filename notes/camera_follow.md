@@ -2,12 +2,12 @@
 
 Shared `CVECTOR` definition lives in `COMMON_H/cvector.h` (layout and inline operators shared with the other camera/geometry modules).
 
-Status: **IN PROGRESS** (2026-12-26). `Camera::trace` and seventeen other rows are exact **100.00%** matches; `Camera::ProcessMessage(unsigned char *)` is at **98.77%** and target accuracy is **96.94%**. The remaining residues are `Camera::Execute` (43.50%), `Camera::ProcessMessage(unsigned char *)` (98.77%), and `Camera::Move` (92.20%).
+Status: **IN PROGRESS** (2026-12-26). `Camera::trace`, `Camera::ProcessMessage(unsigned char *)` and seventeen other rows are exact **100.00%** matches; target accuracy is **96.94%**. The remaining residues are `Camera::Execute` (43.50%) and `Camera::Move` (92.20%).
 
 `datacmp` **28 variables / 0 issues**; `verexp` empty; all three module tables
 100%; PE structural missed-method audit has no strong structure-only start in
-the module range (one documented jump-table-edge byte). Eighteen rows are exact
-(including `CVECTOR::CVECTOR` and `Camera::trace`); three rows remain
+the module range (one documented jump-table-edge byte). Nineteen rows are exact
+(including `CVECTOR::CVECTOR`, `Camera::ProcessMessage(unsigned char *)` and `Camera::trace`); two rows remain
 compiler/source-shape residues, none with missing logic or a missing call.
 
 ## Numbers
@@ -15,7 +15,7 @@ compiler/source-shape residues, none with missing logic or a missing call.
 | run | value |
 |---|---|
 | `reccmp --nolib` | Accuracy **96.94%**, Progress **96.94%**, Implemented **100.00% (21 / 21)** |
-| exact rows | `CVECTOR::CVECTOR` and all module rows at 100% except the three open rows: `Camera::Execute` 43.50, `Camera::ProcessMessage(unsigned char *)` 98.77, `Camera::Move` 92.20 |
+| exact rows | `CVECTOR::CVECTOR` and all module rows at 100% except the two open rows: `Camera::Execute` 43.50, `Camera::Move` 92.20 |
 | `datacmp --all --verbose` | **28 variables, 0 issues**, all MATCH: 5 function-name strings, 20 `.data` strings (including dead `g_llE`), `g_log`, `g_eventData`; module `.data` block bytes and zero BSS pair match |
 | `verexp` | empty (0 lines, exit 0) |
 | `vtable` | **3 tables, 100%**: `CAMERA_FOLLOW_BASE` `0x1000c0d0`, `Entity` `0x1000c0fc`, `Camera` `0x1000c218` |
@@ -44,6 +44,15 @@ compiler/source-shape residues, none with missing logic or a missing call.
   `GetLength` helper fixes the `len`/return-copy slot order; every instruction,
   memory offset, control-flow edge, call, constant and temporary copy layer
   matches (frame `0x1a8`).
+- **`Camera::ProcessMessage(unsigned char *)` exact.** Parenthesizing the
+  right-associated `faceDot` sum and the `m_matrix[10]` operand of the
+  `pos[2]` product steers C2's symbol/part allocation order so the commutative
+  x87 lowering emits the reference operand order for both the dot-product
+  terms (`matrix[2]*m_matrix[10]`, `matrix[1]*m_matrix[9]`, add,
+  `matrix[0]*m_matrix[8]`, add) and `m_viewDistance * m_matrix[10]`
+  (`fld m_matrix[10]; fmul m_viewDistance`). All six message cases, both catch
+  funclets, the seven inline `ret 1` epilogues, frame `0x1ac` and every other
+  instruction match.
 - **`Move` layout and control flow.** The `try`-scope locals hold the query
   variables; the loop-body locals are hash-ordered to reproduce the reference
   frame size `0x310` and every named/local slot offset (`worldPosA -204`,
@@ -87,7 +96,7 @@ folded ret-4 zero body is catalogued as `?Realize@CAMERA_FOLLOW_BASE@@UAEKK@Z`.
 
 ## Residues (all rows open in `reports/reccmp/CAMERA_FOLLOW.json`)
 
-The three open rows have the same semantic call/field/constant coverage as the
+The two open rows have the same semantic call/field/constant coverage as the
 reference; remaining differences are source-shape local-variable/stack-slot
 layout, CVECTOR temporary/copy counts, and VC6 instruction/register selection.
 No reference call, handler or field write is missing.
@@ -108,30 +117,7 @@ No reference call, handler or field write is missing.
    free-camera blocks, and the `m_matrix[8..9] * m_viewDistance` load order
    in the target-position transform. No call, handler, field or branch is
    missing.
-2. **`Camera::ProcessMessage(unsigned char *)` 98.77% (frame `0x1ac` on
-   both sides).** Reconstructed the six message cases (`0x17`, `0x0E`,
-   `0x14`, `0x7EA`, `0x13`, `0x7ED`, default), the `CVECTOR` view and
-   normalization path, sea `WaveHeight` clamp, both catch funclets
-   and all seven inline `ret 1` epilogues. Per-case `break` with one
-   `return 1` after the switch, including `break` for the early exits,
-   reproduces the reference duplicated epilogue layout; the `0x7EA`/`0x13`
-   case order, `m_values.pos` expression forms, yaw branch polarity
-   (`dir.x >= 0.0f`), `faceDot`, and `CAMERA_VIEW::pos`/payload word types
-   are aligned with REA. The shared `GetLength` helper resolves both
-   `operator!` normalization temp-slot hunks; the two remaining hunks are x87
-   instruction-order tie-breaks only:
-   - `faceDot` x87 product association: reference evaluates
-     `matrix[2]*m_matrix[10]`, `matrix[1]*m_matrix[9]`, add,
-     `matrix[0]*m_matrix[8]`, add; our flat sum emits
-     `matrix[1]*m_matrix[9]`, `matrix[0]*m_matrix[8]`, add,
-     `matrix[2]*m_matrix[10]`, add. All 18 source permutations/parenthesizations
-     and CVECTOR/dot forms were tried; VC6 canonicalizes the commutative FP
-     term order.
-   - `m_values.pos[2]` x87 multiplication operand order: reference
-     `fld m_matrix[10]; fmul m_viewDistance`, ours `fld m_viewDistance;
-     fmul m_matrix[10]`; swapping source operands does not change VC6's
-     canonical load order (pos[0]/pos[1] match).
-3. **`Camera::Move` 92.20% (ref frame `0x310`, 641 compared ins vs ours 641
+2. **`Camera::Move` 92.20% (ref frame `0x310`, 641 compared ins vs ours 641
    ins, same frame `0x310`).** All calls (including the single out-of-line
    `CVECTOR` constructor call at `normalDir`), field accesses, branches,
    exception handlers and stack offsets match. The remaining mismatches are
