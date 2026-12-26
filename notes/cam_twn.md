@@ -19,8 +19,8 @@ descriptors).
 | run | value |
 |---|---|
 | `reccmp --nolib` | Accuracy **97.69%**, Progress **97.69%**, Implemented **100.00% (21 / 21)** |
-| exact rows | 16/21 functions at 1.0 + 3 vtables at 100%; effective row: `CAM_TWN::CheckZombi` 100.00%* (raw 95.08); open rows: `CAM_TWN::Execute` 86.13, `CAM_TWN::ProcessMessage(DWORD,DWORD,DWORD)` 94.08, `CAM_TWN::chaek_free_pos` 78.82, `CAM_TWN::ProcessMessage(MESSAGE*)` 92.37 |
-| `datacmp --all --verbose` | **27 variables, 0 issues**, all MATCH: `g_funcInitName`, `g_funcCheckName`, `g_funcExecuteName`, `g_funcXyzName`, `g_funcSetVertName`, `g_funcProcessName`, `g_funcCheckPosName`, `g_funcFreePosName`, `g_funcProcessDataName`, `g_model`, `g_ballCff`, `g_zombi`, `g_drunkard`, `g_manExec`, `g_lOn`, `g_manOn`, `g_lOff`, `g_manOff`, `g_manDead`, `g_manProcA`, `g_manProcB`, `g_controlsIni`, `g_controlFormat`, `g_controlsSection`, `g_controlsValuesFormat`, `g_log`, `g_controls` |
+| exact rows | 16/21 functions at 1.0 + 3 vtables at 100%; effective row: `CAM_TWN::CheckZombi` 100.00%* (raw 95.08); open rows: `CAM_TWN::Execute` 86.13, `CAM_TWN::ProcessMessage(DWORD,DWORD,DWORD)` 94.08, `CAM_TWN::chaek_free_pos` 78.82, `CAM_TWN::ProcessMessage(BYTE*)` 92.37 |
+| `datacmp --all --verbose` | **28 variables, 0 issues**, all MATCH: `g_funcInitName`, `g_funcCheckName`, `g_funcExecuteName`, `g_funcXyzName`, `g_funcSetVertName`, `g_funcProcessName`, `g_funcCheckPosName`, `g_funcFreePosName`, `g_funcProcessDataName`, `_TI1H`, `g_model`, `g_ballCff`, `g_zombi`, `g_drunkard`, `g_manExec`, `g_lOn`, `g_manOn`, `g_lOff`, `g_manOff`, `g_manDead`, `g_manProcA`, `g_manProcB`, `g_controlsIni`, `g_controlFormat`, `g_controlsSection`, `g_controlsValuesFormat`, `g_log`, `g_controls` |
 | `verexp` | empty (exit 0) |
 | `vtable` | **3 tables, 100%**: `CAM_TWN_BASE` `0x100090c0`, `Entity` `0x100090ec`, `CAM_TWN` `0x10009300` |
 | `.text` | ref `0x71ba`, accepted/analysis `0x714a` (analysis parity equal: `0x714a` both sides); module prefix ref `0x10001000..0x10002920` |
@@ -367,28 +367,35 @@ differences are compiler code-generation choices, not missing statements.
      `len` before them (`len` at `-a8` vs `-0xb8`), causing seven
      displacement-only instruction diffs (the same known inline-temp ordering
      tie-break documented for `CAM_TWN::xyztoaxay`).
-6. **`CAM_TWN::ProcessMessage(MESSAGE*)` 92.37 (100-instruction reference
-   body; 223/240 instructions matched).** REA IDA/Ghidra confirm all 13
+6. **`CAM_TWN::ProcessMessage(BYTE*)` 92.37 (240-instruction reference
+   body plus 22-instruction catch funclets; 242/262 instructions matched).**
+   REA IDA/Ghidra confirm all 13
    calls, all nine switch arms (20, 23, 2026, 2434, 4554, 4566, 5434, 9100,
    9111), the 3 `v40`/`v42`/`v46` message paths and every field offset. The
    clean source now reproduces the reference sequence exactly: head copy at
    `+0`, payload cursor `param = (CAM_TWN_WORD *)pData; param += 4;` (the
    reference's two `[ebp-0x68]` cursor stores), signed `switch
    ((int)messageHead.type)` comparison tree, and the two captured `GetEntity`
-   result locals in case 9100. The 223 matched instructions are identical
-   including operand order; the 17 remaining hunks are only frame/slot
-   displacements (`sub esp,0x78` vs `0x34`, plus the head-field, cursor,
-   targetId, GetEntity-result and manEntityId stores). The reference has 28
-   local dwords (`-0x14..-0x80`) where ours has 11; the 17 extra slots are
-   never read or written by the body or either catch funclet, i.e.
-   unreferenced dead locals in the original source. Per the compiler-source
-   evidence recorded for `LAND_SECTOR::LoadGoodsWeight`
-   (`notes/land_sector.md`), VC6 /Od assigns per-block frame slots in
-   name-hash order (`c1xx/declarations/hash_scope_emit_il.c`; probes
+   result locals in case 9100. The 242 matched instructions are identical
+   including operand order; the 20 remaining instructions are only frame/slot
+   displacements (`sub esp,0x78` vs `0x34`, plus the 19 head-field, cursor,
+   targetId, GetEntity-result, manEntityId and catch-handler accesses).
+   The reference frame is 29 dwords (`-0x14..-0x84`): 11 slots for the same
+   locals (4 for `messageHead`, `param`, `targetId`, `targetEntity`,
+   `manEntityId`, `manEntity`, catch `errorText` and `$T`), one compiler temp
+   home at `-0x84`, and 17 slots that are never read or written by the body or
+   either catch funclet. Our `/Fc` listing confirms the clean frame is 12
+   dwords (`sub esp,0x34`): the same 11 local slots plus one compiler temp
+   home at `-0x40`. Per the compiler-source evidence recorded for
+   `LAND_SECTOR::LoadGoodsWeight` (`notes/land_sector.md`), VC6 /Od assigns
+   per-block frame slots in name-hash order
+   (`c1xx/declarations/hash_scope_emit_il.c`; probes
    `c1-od-locals-in-name-hash-order`, `c2-od-frame-newest-first-within-a-bucket`;
    `c2/frame/stack_frame_layout_pass.c`) and unreferenced locals inside an EH
-   function still reserve frame slots. Declaring unused locals to reserve
-   them is forbidden by the style rule, so clean source remains at 92.92%.
+   function still reserve frame slots. Declaring 17 unused locals to reserve
+   those slots is forbidden by the style rule, so clean source remains at
+   92.37%. The 2026-12-27 recheck confirmed the reference slots and our
+   listing match this accounting with no missing statement, call or handler.
 ## Audit
 
 `blindspots --module cam_twn`: 196 reference procedures, 32 annotated at
