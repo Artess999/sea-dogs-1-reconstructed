@@ -265,115 +265,93 @@ int ENGINE_RENDER_CACHE::ResetColors()
 // ---------------------------------------------------------------------------
 // 0x40E860: draw formatted text with the bitmap font.
 // ---------------------------------------------------------------------------
-static void ENGINE_DrawFontGlyph(ENGINE_RENDER_CACHE *font, int *x, int y, unsigned char ch)
-{
-    int index = SignedCharToInt(ch);
-    RECT *glyphRect = &font->m_glyphRects[index];
-    RECT rc = *glyphRect;
-    int width = rc.right - rc.left;
-    OffsetRect(&rc, *x - rc.left, y - rc.top);
-    lpContext->DrawSpriteBlend(font->m_targetLayer, font->m_currentHandle, &rc, glyphRect, 1);
-    *x += width;
-}
-
-static void ENGINE_DrawFontString(ENGINE_RENDER_CACHE *font, int *x, int y, const char *text)
-{
-    while (*text)
-        ENGINE_DrawFontGlyph(font, x, y, (unsigned char)*text++);
-}
-
 void ENGINE_DrawFormattedText(ENGINE_RENDER_CACHE *font, int x, int y, const char *format, ...)
 {
-    if (!font || !format)
+    if (!format)
         return;
 
     font->m_currentHandle = font->m_entries[0].GetHandle();
 
+    int curX = x;
+    int curY = y;
+    RECT rc;
+    int pos = 0;
     va_list args;
     va_start(args, format);
-
-    int pos = 0;
     while (format[pos])
     {
-        char ch = format[pos];
-        if (ch == '\n')
+        switch (format[pos])
         {
-            ++pos;
-            x = 0;
-            y += font->m_lineHeight;
-            continue;
-        }
-
-        if (ch == '%')
-        {
-            if (!format[pos + 1])
+            case '\n':
+                ++pos;
+                curX = 0;
+                curY += font->m_lineHeight;
                 break;
-            ++pos;
-            memset(g_textFormatBuffer, 0, 0x100);
-            bool renderBuffer = false;
-
-            switch (format[pos])
+            case '%':
             {
-                case 'b':
+                if (!format[pos + 1])
+                    continue;
+                ++pos;
+                memset(g_textFormatBuffer, 0, 0x100);
+                switch (format[pos])
                 {
-                    int value = va_arg(args, int);
-                    _itoa(value, g_textFormatBuffer, 2);
-                    ++pos;
-                    renderBuffer = true;
-                    break;
+                    case 'c':
+                    {
+                        int color = va_arg(args, int);
+                        if (color >= 0 && color < font->m_colorCount)
+                            font->m_currentHandle = font->m_entries[color].GetHandle();
+                        ++pos;
+                        continue;
+                    }
+                    case 'f':
+                        _gcvt(va_arg(args, double), 6, g_textFormatBuffer);
+                        ++pos;
+                        break;
+                    case 'd':
+                        _itoa(va_arg(args, int), g_textFormatBuffer, 10);
+                        ++pos;
+                        break;
+                    case 'h':
+                        _itoa(va_arg(args, int), g_textFormatBuffer, 16);
+                        ++pos;
+                        break;
+                    case 'b':
+                        _itoa(va_arg(args, int), g_textFormatBuffer, 2);
+                        ++pos;
+                        break;
+                    case 's':
+                        ++pos;
+                        strcpy(g_textFormatBuffer, va_arg(args, const char *));
+                        break;
+                    default:
+                        continue;
                 }
-                case 'c':
+
+                const char *p = g_textFormatBuffer;
+                while (*p)
                 {
-                    int value = va_arg(args, int);
-                    if (value >= 0 && value < font->m_colorCount)
-                        font->m_currentHandle = font->m_entries[value].GetHandle();
-                    ++pos;
-                    break;
+                    rc = font->m_glyphRects[SignedCharToInt(*p)];
+                    int width = rc.right - rc.left;
+                    OffsetRect(&rc, curX - rc.left, curY - rc.top);
+                    lpContext->DrawSpriteBlend(font->m_targetLayer, font->m_currentHandle, &rc,
+                                               &font->m_glyphRects[SignedCharToInt(*p)], 1);
+                    curX += width;
+                    ++p;
                 }
-                case 'd':
-                {
-                    int value = va_arg(args, int);
-                    _itoa(value, g_textFormatBuffer, 10);
-                    ++pos;
-                    renderBuffer = true;
-                    break;
-                }
-                case 'f':
-                {
-                    double value = va_arg(args, double);
-                    _gcvt(value, 6, g_textFormatBuffer);
-                    ++pos;
-                    renderBuffer = true;
-                    break;
-                }
-                case 'h':
-                {
-                    int value = va_arg(args, int);
-                    _itoa(value, g_textFormatBuffer, 16);
-                    ++pos;
-                    renderBuffer = true;
-                    break;
-                }
-                case 's':
-                {
-                    const char *s = va_arg(args, const char *);
-                    if (s)
-                        strcpy(g_textFormatBuffer, s);
-                    ++pos;
-                    renderBuffer = true;
-                    break;
-                }
-                default:
-                    break;
+                break;
             }
-
-            if (renderBuffer)
-                ENGINE_DrawFontString(font, &x, y, g_textFormatBuffer);
-            continue;
+            default:
+            {
+                rc = font->m_glyphRects[SignedCharToInt(format[pos])];
+                int width = rc.right - rc.left;
+                OffsetRect(&rc, curX - rc.left, curY - rc.top);
+                lpContext->DrawSpriteBlend(font->m_targetLayer, font->m_currentHandle, &rc,
+                                           &font->m_glyphRects[SignedCharToInt(format[pos])], 1);
+                curX += width;
+                ++pos;
+                break;
+            }
         }
-
-        ENGINE_DrawFontGlyph(font, &x, y, (unsigned char)ch);
-        ++pos;
     }
 
     va_end(args);

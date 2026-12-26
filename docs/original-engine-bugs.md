@@ -460,3 +460,20 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
   `m_sprites` starts at `+0x98178`).
 - Reconstruction status: preserved verbatim (no `index >= 0` guard) to match
   the reference; `ENGINE::GetSpriteDC` matches 100.00%.
+
+### 26. Trailing `%` hangs and `%s` overflows the format buffer (`ENGINE`, `0x40e860`)
+
+- Source: `sd1_source/ENGINE/g05_bfont.cpp`, `ENGINE_DrawFormattedText`.
+- At `0x40e942..0x40e948` the `%` handler tests `format[pos + 1]` and, when it
+  is zero, jumps directly to the loop condition at `0x40eb42` without
+  advancing `pos`. The loop then reads the same `%` again and repeats
+  forever. The `%s` case at `0x40ea57..0x40ea8d` inlines `strcpy` into the
+  256-byte `g_textFormatBuffer` with neither a NULL check nor a length check.
+- Effect: a format string ending in a bare `%` spins forever; `%s` with a
+  NULL pointer dereferences null, and a long `%s` argument overflows the
+  global buffer.
+- Evidence: `ref/rea/ida/ENGINE/asm/40E860.asm` lines `0x40e942`, `0x40e948`,
+  `0x40eb42`, and `0x40ea57..0x40ea8d`.
+- Reconstruction status: preserved (`if (!format[pos + 1]) continue;` and an
+  unconditional `strcpy(g_textFormatBuffer, va_arg(args, const char *));`);
+  the residual match difference is scheduling/register allocation only.
