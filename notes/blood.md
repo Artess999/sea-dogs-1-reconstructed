@@ -3,15 +3,15 @@
 Status: **IN PROGRESS** (2026-12-26). First pass done: **19/19** module bodies
 implemented and matched, `datacmp` 1 variable / 0 issues, `verexp` empty, all
 three vtables 100, PE audit clean in the module range. Seventeen function rows
-are effective-matched; the two open rows (`BLOOD::Spawn` and
-`BLOOD_ITEM::Update`) are compiler scheduling / x87-operand tie-breaks, with no
-statement, call or handler missing. `BLOOD_ITEM::Spawn` is 100.00% raw.
+are effective-matched; the two open rows (`BLOOD::Spawn` 90.95 and
+`BLOOD_ITEM::Update` 92.42) are compiler scheduling / x87-operand tie-breaks,
+with no statement, call or handler missing. `BLOOD_ITEM::Spawn` is 100.00% raw.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.74%**, Progress **98.74%**, Implemented 19/19 |
+| `reccmp --nolib` | Accuracy **99.13%**, Progress **99.13%**, Implemented 19/19 |
 | `datacmp --all` | 1 variable, 0 issues (`s_texture = -1`) |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% |
@@ -60,7 +60,7 @@ inventory's 18 module bodies. Two translation units: `BLOOD.cpp` links first
 | 0x100015d0 | BLOOD_ITEM scalar deleting destructor (30 B) | `??_GBLOOD_ITEM@@UAEPAXI@Z` | 100 |
 | 0x100015f0 | `BLOOD_ITEM::~BLOOD_ITEM` (7 B, vptr only) | `??1BLOOD_ITEM@@UAE@XZ` | 100 |
 | 0x10001600 | `BLOOD_ITEM::Spawn` (338 B), fills 32 vertices/velocities | `?Spawn@BLOOD_ITEM@@QAEXPAM0PAUBLOOD_FRAME@@@Z` | 100 |
-| 0x10001760 | `BLOOD_ITEM::Update` (378 B), fall/blend/draw | `?Update@BLOOD_ITEM@@QAEXPAVSERVICE@@K@Z` | 85.17 |
+| 0x10001760 | `BLOOD_ITEM::Update` (378 B), fall/blend/draw | `?Update@BLOOD_ITEM@@QAEXPAVSERVICE@@K@Z` | 92.42 |
 
 Vtables: **0x10006098** `BLOOD` (9 slots), **0x100060bc** `Entity` (9 slots),
 **0x100060e0** `BLOOD_ITEM` (1 slot, scalar deleting destructor). All three
@@ -216,14 +216,27 @@ the rest of the module's rows are unchanged. `~BLOOD` went 31.88 -> 100 and
    reference's scheduled positions requires interleaving them inside x87
    terms, which changes the lowering (`fadd`/`fstp st(0)`) and drops the row to
    88.36. No clean source form found that closes either tie-break.
-2. **`BLOOD_ITEM::Update` 85.17 (current report).** All velocity, fall, flag, shade clamp,
-   colour and service calls are present, and the `void` signature/0x0C frame
-   match the reference. The reference stores the velocity update with
-   `fstp [ebp]` before the x product and reloads `vel.y` for the y product;
-   ours computes the x displacement first (`fst [ebp]` keeps the updated
-   velocity on the x87 stack) and uses different spill slots/vertex base
-   (`[esp+0x10]`/`[esp+0x14]` vs `[esp+0x14]`/`[esp+0x18]`, EDI base y vs z).
-   FPU scheduling and induction-pointer tie-break only.
+2. **`BLOOD_ITEM::Update` 92.42 (current report).** All velocity, fall, flag,
+   shade clamp, colour and service calls are present, and the `void`
+   signature/0x0C frame match the reference. The loop keeps the reference
+   `fstp [ebp]` velocity store/reload, `fmul` order/operand shape, `dy`/`dz`
+   spills, `position`/`velocity` induction bases (`edi = ebx+0x11` for
+   `m_vertex[i].x` pointer, `ebp = ebx+0x40c` for the velocity row) and the
+   `[edi-8]`/`[edi-4]`/`[edi]`/`[edi-0x14]` object accesses. The source uses
+   local `velocity` and `position` pointers (array reads stay on `m_vel`) to
+   pin those bases and force the reference store/reload. What remains is a
+   pure VC6 tie-break: the reference executes the `vel.y -= gravity` block
+   (`fld [ebp]; fsub; fstp [ebp]`) before the x-product block
+   (`fld st(0); fmul [ebp-4]`), while ours emits the same two blocks in the
+   opposite order; the delta-conversion temp/`gravity` and `dy`/`dz` spill
+   slots are cyclically permuted (`[esp+0x14..0x18]` + spills `0x10`/`0x14`
+   vs reference `[esp+0x10..0x14]` + spills `0x14`/`0x18`), and the prologue
+   places `lea edi`/`fild`/`lea ebp` one slot apart. Tested clean statement
+   orders (update-first vs dx-first), all array/pointer access mixes, local
+   pointer/alias forms, declarations/scopes, operand parentheses/commas,
+   inline helpers, and compiler flags (`/O*`, `/G3`-`/G6`, `/Ow`, `/Oa`,
+   `/Op`, `/Ob*`): each trade closes only one of the two scheduling/spill
+   tie-breaks and never both. No statement, call or x87 operation is missing.
 3. **Sections / Rich header.** `.text` is `0x4e22` against `0x4e1c` (0x6
    longer; the CRT closure differs), while `.rdata` (`0x87e`), `.data` (`0xd38`)
    and `.reloc` (`0x57a`) match exactly. Rich is `LIB-DIFF`: module objects

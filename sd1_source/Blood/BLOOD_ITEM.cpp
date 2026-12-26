@@ -56,18 +56,19 @@ void BLOOD_ITEM::Update(SERVICE *service, dword delta)
 
         float gravity = (float)delta * 0.009800001f;
         float step = (float)delta * 0.001f;
-        float dx, dy, dz;
 
         for (int vertexIndex = 0; vertexIndex < 32; ++vertexIndex)
         {
-            dx = step * m_vel[vertexIndex][0];
-            m_vel[vertexIndex][1] -= gravity;
-            dy = step * m_vel[vertexIndex][1];
-            dz = step * m_vel[vertexIndex][2];
+            float *velocity = m_vel[vertexIndex];
+            float dx = step * m_vel[vertexIndex][0];
+            velocity[1] -= gravity;
+            float dy = step * m_vel[vertexIndex][1];
+            float dz = step * m_vel[vertexIndex][2];
 
-            m_vertex[vertexIndex].x += dx;
-            m_vertex[vertexIndex].y += dy;
-            m_vertex[vertexIndex].z += dz;
+            float *position = &m_vertex[vertexIndex].x;
+            position[0] += dx;
+            position[1] += dy;
+            position[2] += dz;
 
             m_free &= (m_vertex[vertexIndex].y < 0.0f);
 
