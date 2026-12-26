@@ -8,8 +8,8 @@ reccmp closure not reached).
 | item | result |
 |---|---|
 | module bodies | 84 (`ref_inventory --check-catalogue`: 84 module bodies, 94 markers incl. 10 LIBRARY rows; no missing module body) |
-| reccmp (`--nolib`) | **Accuracy 99.51%**, **Progress 99.51%**, **Implemented 100.00% (84 / 84)** |
-| exact rows | 78 / 84 at 100.00% |
+| reccmp (`--nolib`) | **Accuracy 99.54%**, **Progress 99.54%**, **Implemented 100.00% (84 / 84)** |
+| exact rows | 79 / 84 at 100.00% |
 | `datacmp --all --verbose` | **138 variables, 0 issues** |
 | `verexp` | empty |
 | vtables | **3 / 3, 100%** (`SQC_IDF`, `Entity`, `SQUAD_CONTROL`) |
@@ -17,8 +17,8 @@ reccmp closure not reached).
 | toolchain | VS6 SP3 `C2` 12.00.8447 (`0x0b/8447` module objects 11/11); CRT RTM `0x0a/8168`; `/ML`; fingerprint **LIB-DIFF** (benign CRT closure, ref-only product 12 build 7291) |
 | target flags | `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Gy","/Ow"]` in `tools/recon/targets.json` |
 
-The current report records `Accuracy 99.51%`, `Progress 99.51%`, with
-**84 / 84 implemented**, **78 / 84 exact module rows**, and **3 / 3 vtables at
+The current report records `Accuracy 99.54%`, `Progress 99.54%`, with
+**84 / 84 implemented**, **79 / 84 exact module rows**, and **3 / 3 vtables at
 100%**.
 
 ## Sea-save interface input fix (2026-12-22)
@@ -355,12 +355,12 @@ the stack-probe call resolves on both sides. Module Accuracy/Progress
 ## Remaining residues (functional identity reached)
 
 Every reference module body has an implementation, including both catch
-handlers on all 13 EH functions. All 84 module rows are matched; the 6
+handlers on all 13 EH functions. All 84 module rows are matched; the 5
 non-exact rows are compiler register-allocation / scheduling / FPU / local
 stack-slot tie-breaks, not missing statements or handlers.
 The lowest rows are `SQC_SHIP_DATA::Draw` 85.92%, `SQC_ACTION_ICON::Draw`
 90.72%, `SQC_COMMAND::Draw` 91.28%, `ProcessMessage(dword,dword,dword)`
-96.64%, `CycleCommandNext` 96.74%, `SQC_FindChar` 97.62%.
+96.64%, `CycleCommandNext` 96.74%.
 
 `SQUAD_CONTROL::ProcessMessage(dword,dword,dword)` was raised from 33.69% to
 96.64% by restoring the shared outer frame locals (`eventBuf[18]`, `flags`,
@@ -413,12 +413,15 @@ Notable structural causes:
 - `SQUAD_CONTROL::Realize` / `ProcessMessage(dword,dword,dword)` / helper loops: register choices,
   local spill slots, and switch layout; all reference branches, calls, event
   format globals and string/table data are present and `datacmp` is clean.
-- `SQC_FindChar` (97.62%): loop/block layout, allocation and every branch
-  offset match the reference; only the post-loop zero test is
-  `add ebx,2; cmp ebx,2` instead of `mov eax,[esp+0x18]; test eax,eax`
-  (2/84 reference instructions). VC6 folds a direct `textLen == 0` test into
-  flag reuse and changes the register allocation; the equivalent unsigned
-  `+2` form preserves the reference shape without forbidden volatility.
+- `SQC_FindChar` **97.62 -> 100.00**: closed by porting the shared scanner
+  idiom already verified in `ABORDAGE_LOADER`/`MENU`/`SHIP`/`ISLAND`:
+  `goto fail`/`goto found`, `if (textLen > 0)` with `spilledLength = textLen`
+  inside the guard, `do/while (pos < textLen)` + `goto fail`, and the dead-path
+  `if (spilledLength == 0) goto fail;` tail. VC6 hoists the length store and
+  emits the reference `mov eax,[esp+0x18]; test eax,eax; je` (177 bytes, 84/84
+  instructions exact), with the same C4700 dead-path warning as the sibling
+  modules. Module Accuracy/Progress **99.27 -> 99.54%**, 79/84 exact rows,
+  `datacmp` 138 variables / 0 issues.
   `GetString`: branch/register tie-breaks and the original
   fall-through/missing-return epilogue shape; semantically identical for
   normal callers.
