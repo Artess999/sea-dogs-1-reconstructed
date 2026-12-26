@@ -42,12 +42,12 @@ Results:
 
 | Check | Result |
 |---|---|
-| `build_debug_vc6.py` `.text` parity | `0x1551a bytes on both sides` |
-| reccmp Accuracy | **99.74%** |
-| reccmp Progress | **99.74%** |
+| `build_debug_vc6.py` `.text` parity | `0x1552a bytes on both sides` |
+| reccmp Accuracy | **99.78%** |
+| reccmp Progress | **99.78%** |
 | reccmp Implemented | **100.00% (196 / 196)** |
 | `function_count` | 196 (195 FUNCTION markers + automatically paired DLL entry point) |
-| perfect function rows | 191 of 196 |
+| perfect function rows | 192 of 196 |
 | vtables | 10/10, **100% match** (`IDF`, `RansackWindow`, `Entity`, `RansackEntity`, `RansackShipExchange`, `RansackTransfer`, `RansackControl`, `RansackButton`, `RansackTextPanel`, `RansackEditBox`) |
 | datacmp | **711 variables, 0 issues** |
 | verexp | empty (no export mismatches; `nolib ok`, `full ok`) |
@@ -224,7 +224,7 @@ documented as non-bodies below.
 
 All 196 reccmp rows are implemented and paired; `Implemented` is 196/196.
 The remaining Accuracy gap is instruction-level codegen in function bodies.
-191 rows are exact 100.00%; the remaining 5 rows below 100% raw matching are
+192 rows are exact 100.00%; the remaining 4 rows below 100% raw matching are
 listed below (sorted worst first). No row is missing a body; checked differences
 are register allocation, stack-frame/temporary layout, block layout, or
 instruction scheduling. Remaining causes:
@@ -240,12 +240,9 @@ instruction scheduling. Remaining causes:
 - `RansackEntity::Execute` 91.88%: pointer setup, timing block and
   screen-switch path match; remaining diff is own-scan cold-block layout and
   target-scan register roles (see the Execute section at the end).
-- `RansackTransfer::UpdateRow` 92.09%: row update and text measure/blit calls
-  present with the reference 0x38 frame; the first rect setup has a VC6 /Og
-  register-allocation/schedule residue (see the final section).
 
 <details>
-<summary>All 5 rows below 100% matching (current report)</summary>
+<summary>All 4 rows below 100% matching (current report)</summary>
 
 | Matching | Address | Function |
 |---:|---|---|
@@ -253,7 +250,6 @@ instruction scheduling. Remaining causes:
 | 89.82% | 0x1000ba60 | RansackFindToken |
 | 91.67% | 0x1000e160 | RansackBlitBackground |
 | 91.88% | 0x10002ba0 | RansackEntity::Execute |
-| 92.09% | 0x10009610 | RansackTransfer::UpdateRow |
 </details>
 
 ## `RansackLoadImageVariant` exact match (2026-12-25)
@@ -2837,3 +2833,31 @@ Accuracy **99.71%**, Progress **99.71%**, Implemented **100.00% (196 / 196)**,
 perfect function rows **186 / 196**; datacmp **711 variables / 0 issues**;
 vtables **10/10 100%**; `verexp` empty; annotation lint `--strict` clean.
 `method_queue.py refresh` drops the row from the queue.
+
+## RansackTransfer::UpdateRow exact match (2026-12-26)
+
+- Functional identity rechecked against REA IDA `0x10009610` (436 bytes) and
+  Ghidra: measure `g_strDigits` with the panel font, fetch the pixel-surface
+  rect, build the row rect at `m_xShipOnBoard - width` and
+  `m_xShopStore - width` with `itemIndex * height`, blit the pixel surface
+  through `DrawSpriteBlend` twice, then draw the own-ship and target-ship
+  goods counts with `fontSize + 2` through `RansackDrawText`.
+- Source-shape fix that closed the row: use the same clean RECT form as the
+  matching TOWN sibling `TWN_TRADE::DrawRowAdjust`: declare
+  `RECT sizeRect = {0, 0, outWidth, outHeight};` and `RECT rc = sizeRect;`
+  before the first `OffsetRect`, then restore `rc = sizeRect;` before the
+  second `OffsetRect`. This replaces the manual field assignments and
+  reproduces the reference first rect setup schedule/register allocation as
+  well as the 0x38 stack frame. The row is now **100.00%**.
+- Naming recheck: decorated symbol `?UpdateRow@RansackTransfer@@QAEHHH@Z`
+  confirms `int __thiscall (int, int)`. No reference RANSACK DLL ASCII or
+  UTF-16 string contains `UpdateRow`, `RansackTransfer`, `sizeRect`,
+  `outWidth`, `outHeight` or `itemIndex`; semantic names are retained.
+- Measured with `SD1_TC=rtm`: `build.ps1 -Target RANSACK` and
+  `build_debug_vc6.py --target RANSACK --skip-build` report
+  `.text 0x1552a bytes on both sides`; reccmp reports
+  `RansackTransfer::UpdateRow (0x10009610) is 100.00% similar to the
+  original`, Accuracy **99.78%**, Progress **99.78%**, Implemented
+  **100.00% (196 / 196)**, perfect function rows **192 / 196**; datacmp
+  **711 variables / 0 issues**; vtables 10/10 100%; `verexp` empty;
+  `method_queue.py refresh` drops the row from the queue.
