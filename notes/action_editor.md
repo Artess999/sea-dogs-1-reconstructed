@@ -1,17 +1,18 @@
 # ACTION_EDITOR - reconstruction record
 
-Status: **IN PROGRESS** (2026-12-23). First pass was committed at
+Status: **IN PROGRESS** (2026-12-26). First pass was committed at
 `501e0ad` (94.94%), second pass at **97.61%**; the current pass is at
-**Accuracy 99.77% / Progress 99.77%**, **45 / 47** rows raw exact, 47 / 47
+**Accuracy 99.86% / Progress 99.86%**, **46 / 47** rows raw exact, 47 / 47
 implemented, all 3 vtables 100%, `datacmp` 285/0, `verexp` empty,
-missed-method audit clean in the module code range.
+missed-method audit clean in the module code range. The single remaining open
+row is `ACTION_QUEST_FILE::ReadHeader` (93.33).
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.77%**, Progress **99.77%**, Implemented **100.00% (47 / 47)** |
-| exact rows | **45 / 47** rows at 1.0; **3 / 3** vtables at 100.00%; 2 open rows below |
+| `reccmp --nolib` | Accuracy **99.86%**, Progress **99.86%**, Implemented **100.00% (47 / 47)** |
+| exact rows | **46 / 47** rows at 1.0; **3 / 3** vtables at 100.00%; 1 open row below |
 | `reccmp-datacmp --all --verbose` | **285 variables, 0 issues** |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **3 tables, 100%**: `ACTION_EDITOR` `0x100090c0`, `Entity` `0x100090e4`, `ACTION_IDF` `0x10009110` |
@@ -67,7 +68,7 @@ all 47 module markers match the current PDB (see `reccmp/annotations/ACTION_EDIT
 | 0x10001c30 | 100.00 | `ACTION_EDITOR::BuildMenu` |
 | 0x10001db0 | 100.00 | `ACTION_EDITOR::BuildActionList` |
 | 0x10002060 | 100.00 | `ACTION_EDITOR::BuildEdit` |
-| 0x10002160 | 95.63 | `ACTION_EDITOR::BuildActionContent` |
+| 0x10002160 | 100.00 | `ACTION_EDITOR::BuildActionContent` |
 | 0x100023b0 | 100.00 | `ACTION_EDITOR::LoadActionRecord` |
 | 0x100024c0 | 100.00 | `ACTION_EDITOR::BuildCommands` |
 | 0x10002640 | 100.00 | `ACTION_EDITOR::BuildObjects` |
@@ -349,6 +350,24 @@ raw exact at 100.00%.
 - Row `0x10001390` is now raw exact at 100.00%; remaining module open rows
   are `BuildActionContent` (95.63) and `ACTION_QUEST_FILE::ReadHeader`
   (93.33).
+
+## Eighth-pass fix (`BuildActionContent`)
+
+**`ACTION_EDITOR::BuildActionContent` 95.63 -> 100.00**: functional identity
+checked against REA IDA disassembly `0x10002160` (183 instructions: content
+list creation/messages, action-file open, GetFileSize/ReadFile record loop
+with `FormatAction` and item notification, `m_used = 0`, CloseHandle). The
+reference uses direct `&m_used`/`m_used` accesses inside the loop, so the
+pointer local `usedSizePtr` was removed; `lea ebx,[esi+0x46d0]` is now formed
+only in the loop preheader after `fileSize > 0`, leaving `ebx` free as the
+earlier vtable temporary. Writing the `GetFileSize` failure as an early
+`if (fileSize == -1) { CloseHandle(hFile); return m_contentList; }` lets VC6
+tail-merge it with the normal `m_used = 0; CloseHandle(hFile);` path and, via
+the extra return edge outside the loop, keeps the `ebp` save/restore eager in
+the function prologue/epilogue (`push ebx; push ebp; push esi; ...`) instead
+of shrink-wrapping `push ebp` after the INVALID_HANDLE_VALUE check. Row
+`0x10002160` is raw exact at 100.00%; the only remaining module open row is
+`ACTION_QUEST_FILE::ReadHeader` (93.33).
 
 ## Audit notes
 

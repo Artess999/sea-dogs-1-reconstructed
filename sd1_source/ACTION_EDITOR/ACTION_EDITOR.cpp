@@ -459,7 +459,6 @@ long ACTION_EDITOR::BuildActionContent(char *name)
     HANDLE hFile;
     int fileSize;
     DWORD bytesRead;
-    dword *usedSizePtr = &m_used;
 
     if (m_contentList > 0)
         VAPI_SEND_COMMAND_OF(m_api)(m_api, 12, 0, m_contentList, 0);
@@ -480,22 +479,24 @@ long ACTION_EDITOR::BuildActionContent(char *name)
         if (hFile == INVALID_HANDLE_VALUE)
             return m_contentList;
         fileSize = (int)GetFileSize(hFile, NULL);
-        if (fileSize != -1)
+        if (fileSize == -1)
         {
-            if (fileSize > 0)
-            {
-                do
-                {
-                    ReadFile(hFile, usedSizePtr, 4, &bytesRead, NULL);
-                    ReadFile(hFile, m_buffer, *usedSizePtr, &bytesRead, NULL);
-                    fileSize += -4 - (int)*usedSizePtr;
-                    char *formattedText = FormatAction();
-                    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38B, m_contentList, m_id, g_contentItemFormat,
-                                                  strlen(formattedText) + 1, formattedText);
-                } while (fileSize > 0);
-            }
-            m_used = 0;
+            CloseHandle(hFile);
+            return m_contentList;
         }
+        if (fileSize > 0)
+        {
+            do
+            {
+                ReadFile(hFile, &m_used, 4, &bytesRead, NULL);
+                ReadFile(hFile, m_buffer, m_used, &bytesRead, NULL);
+                fileSize += -4 - (int)m_used;
+                char *formattedText = FormatAction();
+                (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38B, m_contentList, m_id, g_contentItemFormat,
+                                              strlen(formattedText) + 1, formattedText);
+            } while (fileSize > 0);
+        }
+        m_used = 0;
         CloseHandle(hFile);
     }
     return m_contentList;
