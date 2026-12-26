@@ -232,10 +232,9 @@ void SKIP_TIME::SelectBehavior8()
     float selectedSpeed = m_world.ships[selectedShipIndex].m_speedRate;
     if (primarySpeed + primarySpeed >= selectedSpeed)
     {
-        linkIndex = 0;
-        SKIP_SHIP_LINK *shipLink = m_world.shipLinks;
-        while (linkIndex < m_world.shipLinkCount)
+        for (linkIndex = 0; linkIndex < m_world.shipLinkCount; ++linkIndex)
         {
+            SKIP_SHIP_LINK *shipLink = &m_world.shipLinks[linkIndex];
             SKIP_ENTITY *linkedEntity = (SKIP_ENTITY *)m_world.api->GetEntity(shipLink->id);
             if (linkedEntity)
             {
@@ -277,17 +276,14 @@ void SKIP_TIME::SelectBehavior8()
                     }
                 }
             }
-            ++linkIndex;
-            ++shipLink;
         }
         return;
     }
 
     spread = rand() % 4 + 3;
-    linkIndex = 0;
-    SKIP_SHIP_LINK *shipLink = m_world.shipLinks;
-    while (linkIndex < m_world.shipLinkCount)
+    for (linkIndex = 0; linkIndex < m_world.shipLinkCount; ++linkIndex)
     {
+        SKIP_SHIP_LINK *shipLink = &m_world.shipLinks[linkIndex];
         SKIP_ENTITY *linkedEntity = (SKIP_ENTITY *)m_world.api->GetEntity(shipLink->id);
         if (linkedEntity)
         {
@@ -312,8 +308,6 @@ void SKIP_TIME::SelectBehavior8()
                 }
             }
         }
-        ++linkIndex;
-        ++shipLink;
     }
 }
 

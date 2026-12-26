@@ -1,12 +1,12 @@
 # SKIP_TIME - first round record
 
-Status: **IN PROGRESS** (2026-12-22). First pass done: **37/37** catalogued
+Status: **IN PROGRESS** (2026-12-26). First pass done: **37/37** catalogued
 module bodies implemented and matched (`Implemented == function_count`);
 `datacmp` **181 variables / 0 issues**; `verexp` empty; all **3 vtables 100%**;
 PE structural audit clean in the module range. Thirty-six of 37 rows are raw
-exact 100%; one row is open at 99.28 (`SKIP_TIME::SelectBehavior8`,
-store/branch placement), with every reference call, branch, field offset and
-event present. The target's reference
+exact 100%; one row is open at 99.76 (`SKIP_TIME::SelectBehavior8`, single
+store/push scheduling placement), with every reference call, branch, field
+offset and event present. The target's reference
 `/Ow` alias flag is in `targets.json`; the reference `3.0f` constant and
 Execute's nine float constants are emitted as compiler float literals rather
 than named globals. `CalcAngle` keeps its normalized value in a `float` local
@@ -17,8 +17,8 @@ than named globals. `CalcAngle` keeps its normalized value in a `float` local
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.98%**, Progress **99.98%**, Implemented **100.00% (37 / 37)** |
-| exact rows | **36 / 37** function rows raw 1.0 + **3 / 3** vtables at 100.00%; 1 open row listed below |
+| `reccmp --nolib` | Accuracy **99.99%**, Progress **99.99%**, Implemented **100.00% (37 / 37)** |
+| exact rows | **36 / 37** function rows raw 1.0 + **3 / 3** vtables at 100.00%; 1 open row listed below (`SelectBehavior8` 99.76) |
 | `reccmp-datacmp --all` | **181 variables, 0 issues** (174 initialized `.data` globals/strings + 7 named `.rdata` constants, all MATCH; Execute's nine compiler float literals and `3.0f` auto-match as FLOAT) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **3 tables, 100%**: `IDF` `0x1000a0b8`, `Entity` `0x1000a0c4`, `SKIP_TIME` `0x1000a0e8` (catalogue ref addresses) |
@@ -71,11 +71,11 @@ module body and only `_srand` in the non-module review list.
 | 0x10002dd0 | export `CreateEntity` (`new SKIP_TIME`) | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
 | 0x10002e10 | `SKIP_TIME` scalar deleting dtor | `??_ESKIP_TIME@@UAEPAXI@Z` | 100 |
 | 0x10002e80 | `SKIP_TIME::Init` | `?Init@SKIP_TIME@@UAEKPAX@Z` | 100 |
-| 0x100032a0 | `SKIP_TIME::Execute` | `?Execute@SKIP_TIME@@UAEKK@Z` | 79.27 |
+| 0x100032a0 | `SKIP_TIME::Execute` | `?Execute@SKIP_TIME@@UAEKK@Z` | 100 |
 | 0x10003650 | `SKIP_TIME::Realize` | `?Realize@SKIP_TIME@@UAEJKJ@Z` | 100 |
 | 0x100037c0 | `SKIP_TIME::ProcessMessage` | `?ProcessMessage@SKIP_TIME@@UAEKPAE@Z` | 100 |
 | 0x10003870 | `SKIP_TIME::IsOwnShip` | `?IsOwnShip@SKIP_TIME@@QAEHH@Z` | 100 |
-| 0x100038e0 | `SKIP_TIME::SelectBehavior8` | `?SelectBehavior8@SKIP_TIME@@QAEXXZ` | 99.28 |
+| 0x100038e0 | `SKIP_TIME::SelectBehavior8` | `?SelectBehavior8@SKIP_TIME@@QAEXXZ` | 99.76 |
 | 0x10003ed0 | `SKIP_TIME::SelectBehaviorDefault` | `?SelectBehaviorDefault@SKIP_TIME@@QAEXXZ` | 100 |
 | 0x10004000 | `SKIP_TIME::SelectBehavior7` | `?SelectBehavior7@SKIP_TIME@@QAEXXZ` | 100 |
 | 0x10004270 | `SKIP_TIME::AddShip` | `?AddShip@SKIP_TIME@@QAEHH@Z` | 100 |
@@ -122,12 +122,21 @@ module body and only `_srand` in the non-module review list.
 
 ## Residues (compiler codegen, all statements present)
 
-1. **`SKIP_TIME::SelectBehavior8` 99.28**: the inlined angle normalization now
-   matches the reference (`fld st(0)`, `fmul [g_inv2Pi]`, `fxch st(1)`) after
-   `CalcAngle` keeps its value in a `float` local; the remaining difference is
-   branch placement of the two loop-entry `jle` checks and one scheduled
-   `eventPosition[1] = 0` store. Every branch, call, field offset and event
-   (`2016`/`2032`/`1639`) is present.
+1. **`SKIP_TIME::SelectBehavior8` 99.76**: the two loop preconditions now
+   match after expressing the loops as `for (linkIndex = 0; ...)` with
+   `SKIP_SHIP_LINK *shipLink = &m_world.shipLinks[linkIndex]` (the reference
+   emits `jle` before the loop-base `lea`; the old `while` emitted the `lea`
+   first). The only remaining difference is one scheduler placement:
+   `eventPosition[0] = ...; eventPosition[1] = 0.0f; eventPosition[2] = ...;`
+   schedules the zero store before the four `Send_Message(2016, ...)` argument
+   pushes (ours `mov [esp+0x30],0`; reference `mov [esp+0x40],0` after the
+   pushes). Every branch, call, field offset and event (`2016`/`2032`/`1639`)
+   is present. The VC6 scheduler sources (`sched_ready_insert`,
+   `sched_compute_priorities`, `sched_break_dep_by_displacement`) show this is
+   a ready-list/index tie; assignment-order, temporary, struct, scalar,
+   memset, helper, literal-type, declaration-order, CPU-target (`/G4`/`/G5`)
+   and alias-flag variants were compiled and did not flip it without breaking
+   other matched instructions.
 
 ## Audit notes
 
@@ -166,8 +175,8 @@ SKIP_TIME DLL string contains `Init` or `api`.
 A fresh VS6 SP3 build reports `SKIP_TIME::Init (0x10002e80) is 100.00%
 similar to the original` (raw exact match); ordering the `InitFace` fields as
 `x, y, u, tw, th, v, color, back` reproduces the reference scheduled stores.
-Accuracy **99.98%**, Progress **99.98%**, Implemented **37 / 37**, datacmp 181
-variables / 0 issues, vtables 3/3 100%, `verexp` empty, annotation lint clean,
-`.text` parity `0x8c74` on both sides; `method_queue.py refresh --matching`
-drops the row from the queue.
+Current build: Accuracy **99.99%**, Progress **99.99%**, Implemented **37 / 37**,
+datacmp 181 variables / 0 issues, vtables 3/3 100%, `verexp` empty, annotation
+lint clean, `.text` parity `0x8c74` on both sides; `method_queue.py refresh
+--matching` keeps only `SelectBehavior8` (99.76) below 100.
 
