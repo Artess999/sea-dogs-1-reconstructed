@@ -263,16 +263,13 @@ void ENGINE_FONT_MANAGER::DrawText(int fontIndex, float *rect, const char *text,
 {
     if (fontIndex < 0 || fontIndex >= 0x100)
         return;
-    ENGINE_FONT_DATA *font = m_fonts[fontIndex];
-    if (!font)
+    if (!m_fonts[fontIndex])
         return;
 
     if (flags & 1)
     {
-        float width = rect[1] - rect[0];
-        int measured = MeasureText(fontIndex, text);
-        m_scaleX = (float)((double)width / (double)measured);
-        m_scaleY = (float)((double)(rect[2] - rect[3]) / (double)font->m_fontHeight);
+        m_scaleX = (rect[1] - rect[0]) / (float)MeasureText(fontIndex, text);
+        m_scaleY = (rect[2] - rect[3]) / (float)m_fonts[fontIndex]->m_fontHeight;
     }
     else
     {
@@ -280,38 +277,36 @@ void ENGINE_FONT_MANAGER::DrawText(int fontIndex, float *rect, const char *text,
         m_scaleY = 1.0f;
     }
 
-    static const int s_states[3] = {23, 18, 17};
-    static const int s_values[3] = {8, 1, 1};
-
-    ENGINE *g04 = ViewAs<ENGINE>(lpContext);
-    int results[3];
-    dword oldValues[3];
-    int i;
-    for (i = 0; i < 3; ++i)
-        results[i] = g04->GetRenderState(s_states[i], &oldValues[i]);
-    for (i = 0; i < 3; ++i)
-        g04->SetRenderState(s_states[i], (dword)s_values[i]);
-
-    if (text)
+    if (m_fonts[fontIndex])
     {
-        const unsigned char *p = (const unsigned char *)text;
+        int states[3] = {23, 18, 17};
+        int values[3] = {8, 1, 1};
+        int results[3];
+        dword oldValues[3];
+        float pos[4];
+        int i;
+        for (i = 0; i < 3; ++i)
+            results[i] = lpContext->GetRenderState(states[i], &oldValues[i]);
+        for (i = 0; i < 3; ++i)
+            lpContext->SetRenderState(states[i], (dword)values[i]);
+
         float x = rect[0];
         float y = rect[3];
+        const unsigned char *p = (const unsigned char *)text;
         while (*p)
         {
-            float pos[4];
             pos[0] = x * m_scaleX;
             pos[3] = y;
             int advance = DrawGlyphQuad(fontIndex, pos, *p);
-            x = (float)((double)advance + (double)x);
+            x = x + (float)advance;
             ++p;
         }
-    }
 
-    for (i = 0; i < 3; ++i)
-    {
-        if (!results[i])
-            g04->SetRenderState(s_states[i], oldValues[i]);
+        for (i = 0; i < 3; ++i)
+        {
+            if (!results[i])
+                lpContext->SetRenderState(states[i], oldValues[i]);
+        }
     }
 }
 
