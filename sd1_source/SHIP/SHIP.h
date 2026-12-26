@@ -328,7 +328,7 @@ public:
     void Ship2Ship(PLAYER *player);
     bool CriticalHit(PLAYER *iam, PLAYER *enemy, CVECTOR pnt);
     void HitEffect(float x, float y, float z, char flag);
-    int UpdateSails();
+    void UpdateSails();
     bool IsMode(int mode);
 
     SHIP_STATE m_state;           // +0x158 .. +0x22F

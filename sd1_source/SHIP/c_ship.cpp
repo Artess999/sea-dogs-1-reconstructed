@@ -1000,7 +1000,7 @@ void SHIP::HitEffect(float x, float y, float z, char flag)
 //    (same potential null dereference as the original).
 //  - No new struct fields, interfaces or string globals are required.
 
-int SHIP::UpdateSails()
+void SHIP::UpdateSails()
 {
     int entryIndex;
     word flagTexture;
@@ -1045,7 +1045,6 @@ int SHIP::UpdateSails()
                                 (dword)textureA);
         }
     }
-    return m_entryCount;
 }
 
 // ---------------------------------------------------------------------------
