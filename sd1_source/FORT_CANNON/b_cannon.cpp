@@ -428,8 +428,8 @@ void FORT_CANNON::FireShot(int shotIndex, float *targetPos)
         {
             int kind = 2;
             float speed = (float)(rand() + rand() - 0x8000) * 1.5258789e-5f;
+            speed = (speed * 0.1f + 1.0f) * 15.0f;
             float spread = 0.1f;
-            speed = (speed * spread + 1.0f) * 15.0f;
             if (m_fort)
             {
                 float valueFactor = (float)m_fort->GetSkill(3) * 0.11111111f;
@@ -449,7 +449,7 @@ void FORT_CANNON::FireShot(int shotIndex, float *targetPos)
             float discriminant = 1.0f - ((targetPos[1] - shotPos.y) / dist + flightTerm) * flightTerm * 4.0f;
             if (discriminant >= 0.0f)
             {
-                float yawOffset = (float)atan2((1.0f - (float)sqrt(discriminant)) / (flightTerm + flightTerm), 1.0);
+                float yawOffset = (float)atan((1.0f - (float)sqrt(discriminant)) / (flightTerm + flightTerm));
                 float pitch = (float)asin(((shotPos.x - targetPos[0]) * m_shots[shotIndex].m_yawCos
                                            - (shotPos.z - targetPos[2]) * m_shots[shotIndex].m_yawSin)
                                           / dist);
@@ -465,15 +465,16 @@ void FORT_CANNON::FireShot(int shotIndex, float *targetPos)
                     kind = (rand() & 1) == 0 ? 3 : 1;
                 }
 
-                float jitteredYawOffset = (float)(rand() + rand() - 0x8000) * 1.5258789e-5f;
-                jitteredYawOffset = (jitteredYawOffset * spread + 1.0f) * yawOffset;
-                float jitteredAim = (float)(rand() + rand() - 0x8000) * 1.5258789e-5f;
-                jitteredAim = (jitteredAim * spread + 1.0f) * aim;
+                CVECTOR jitter;
+                jitter.x = (float)(rand() + rand() - 0x8000) * 1.5258789e-5f;
+                jitter.x = (jitter.x * spread + 1.0f) * yawOffset;
+                jitter.y = (float)(rand() + rand() - 0x8000) * 1.5258789e-5f;
+                jitter.y = (jitter.y * spread + 1.0f) * aim;
 
                 dword ballisticId = m_api->CreateEntityDefault(g_strBallistic, 0xFFFFFFFF, 0);
                 m_api->Send_Message(0xBABA, ballisticId, m_id, g_strFormatL, kind);
                 m_api->Send_Message(0x0E, ballisticId, m_id, g_strFormatBallistic, m_ownerId, shotPos.x, shotPos.y,
-                                    shotPos.z, jitteredYawOffset, jitteredAim, speed, m_falloffScale);
+                                    shotPos.z, jitter.x, jitter.y, speed, m_falloffScale);
                 m_shots[shotIndex].m_timer =
                     m_shotInterval
                     - (int)((float)(rand() * m_shotSpread) * 3.0518509e-5f + (float)m_shotSpread * -0.5f);
@@ -483,11 +484,12 @@ void FORT_CANNON::FireShot(int shotIndex, float *targetPos)
                                     m_shots[shotIndex].pos.y, m_shots[shotIndex].pos.z, m_shots[shotIndex].m_pitch,
                                     m_shots[shotIndex].m_yaw, m_shots[shotIndex].m_roll);
 
+                CVECTOR pos = m_shots[shotIndex].pos;
                 float sinPitch = (float)sin(m_shots[shotIndex].m_pitch);
                 float sinYaw = (float)sin(m_shots[shotIndex].m_yaw);
                 float cosPitch = (float)cos(m_shots[shotIndex].m_pitch);
                 float cosYaw = (float)cos(m_shots[shotIndex].m_yaw);
-                CVECTOR pos = m_shots[shotIndex].pos;
+                float velocityZ = cosYaw * cosPitch;
                 int best = -1;
                 int minTimer = 0x7FFFFFFF;
                 for (int gunIndex = 0; gunIndex < 4; ++gunIndex)
@@ -500,8 +502,9 @@ void FORT_CANNON::FireShot(int shotIndex, float *targetPos)
                 }
                 if (best >= 0)
                 {
-                    m_guns[best].Launch(pos.x, pos.y, pos.z, cosPitch * sinYaw, sinPitch, cosYaw * cosPitch);
+                    m_guns[best].Launch(pos.x, pos.y, pos.z, cosPitch * sinYaw, sinPitch, velocityZ);
                 }
+                pos = m_shots[shotIndex].pos;
                 m_soundService->PlaySoundByName(g_strFgun, (dword)&pos, 0);
             }
         }

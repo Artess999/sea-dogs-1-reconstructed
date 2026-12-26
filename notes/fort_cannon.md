@@ -13,12 +13,12 @@ handler present.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.22%**, Progress **98.22%**, Implemented **100.00% (35 / 35)**; 31 function rows raw 100 + 4 / 4 vtables |
+| `reccmp --nolib` | Accuracy **98.62%**, Progress **98.62%**, Implemented **100.00% (35 / 35)**; 31 function rows raw 100 + 4 / 4 vtables |
 | exact rows | **31 / 35** function rows at 1.0 + **4 / 4** vtables at 100.00%; 4 effective-open rows listed below |
 | `reccmp-datacmp --all --verbose` | **44 variables, 0 issues** (all module globals/strings MATCH, including dead parser format tables and `g_default`) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **4 tables, 100%**: `FORT_CANNON_BASE` `0x1000a0c0`, `Entity` `0x1000a0ec`, `FORT_CANNON` `0x1000a118`, `FORT_CANNON_GUN` `0x1000a1d4` |
-| `.text` | accepted/analysis **`0x87be`** (ref `0x87bc`); analysis parity `.text 0x87be bytes on both sides` (`build_debug_vc6.py --target FORT_CANNON --skip-build`) |
+| `.text` | accepted/analysis **`0x87ce`** (ref `0x87bc`); analysis parity `.text 0x87ce bytes on both sides` (`build_debug_vc6.py --target FORT_CANNON --skip-build`) |
 | `.rdata` / `.data` | ref virtual `0xb84` / `0x2538`, accepted `0xb74` / `0x2460`, analysis `0xb94` / `0x2460` (debug-directory shift in `.rdata`; module initialized data block byte-identical in `datacmp`, remaining size delta is CRT/library closure) |
 | `.reloc` | ref **`0x98a`**, ours **`0x854`** |
 | toolchain | VS6 **SP3** (`C2` 12.00.8447, module objects `0x0b/8447` x5) + RTM `VC98\LIB`, `/ML`, `/GX-`; fingerprint `LIB-DIFF`: ref-only Rich entry `0x0c1c7b` (product 12 build 7291 x1); count diffs `0x10000` 49/46, `0xa1fe8` 70/63, `0xe1c83` 21/18, `0x131f62` 5/3 |
@@ -72,7 +72,7 @@ markers.
 | 0x100015d0 | `FORT_CANNON::ProcessMessage` (0e/15/200/7d3/3000/3001/ca00/cacc/ecec) | `?ProcessMessage@FORT_CANNON@@UAEKPAUMESSAGE@@@Z` | 98.71 |
 | 0x10001970 | `FORT_CANNON::DistributeShots` | `?DistributeShots@FORT_CANNON@@QAEXXZ` | 100 |
 | 0x10001a60 | `FORT_CANNON::SpawnShot` (pos/angles + height ray fan) | `?SpawnShot@FORT_CANNON@@QAEKUVEC3@@0K@Z` | 100 |
-| 0x10001d90 | `FORT_CANNON::FireShot` (ballistic/cloud/gun/fgun events) | `?FireShot@FORT_CANNON@@QAEXHPAM@Z` | 83.02 |
+| 0x10001d90 | `FORT_CANNON::FireShot` (ballistic/cloud/gun/fgun events) | `?FireShot@FORT_CANNON@@QAEXHPAM@Z` | 96.90 |
 | 0x10002280 | `FORT_CANNON::AddTarget` | `?AddTarget@FORT_CANNON@@QAEKK@Z` | 100 |
 | 0x10002320 | `FORT_CANNON::SelectTarget` (angle/height/score select) | `?SelectTarget@FORT_CANNON@@QAEHHPAM@Z` | 60.81 |
 | 0x10002870 | `FORT_CANNON::ApplyDamage` (falloff, kill events, fort shot map) | `?ApplyDamage@FORT_CANNON@@QAEXMUVEC3@@KK@Z` | 93.87 |
@@ -213,23 +213,24 @@ helper, so the semantic names are kept.
    assignment/copy-construction, pointer-temp, indexed/post-increment reads
    and function-scope declaration without changing the pair. All statements
    are present.
-2. **`FORT_CANNON::FireShot` 83.02**: recovered source forms close the
-   earlier mismatches: local `CVECTOR shotPos` snapshot for distance/ballistic,
-   direct `m_shots[shotIndex].pos` fields for the cloud event, split
-   `jitteredYawOffset`/`jitteredAim` two-step chains so the reference emits
-   `fmul 1.5258789e-5f` then `fmul spread` (not constant-folded), `atan2` double
-   `1.0`, `rand() * m_shotSpread` order, and the tangent/aim/Launch/fgun
-   sequence now match instruction-for-instruction. Remaining differences are
-   C2 stack-slot colouring/CSE tie-breaks: frame `0x34` vs `0x44` because the
-   compiler reuses the dead `dist`/`aim` slots for `jitteredYawOffset`/
-   `jitteredAim` instead of placing them in fresh slots (`0x44`/`0x48`), and
-   it rematerialises `&m_shots[shotIndex].pos` (`lea ebx,[edi+0x22c]`) at the
-   cloud event instead of spilling it to `[esp+0x28]` from the start; those
-   shift the shotPos/pos slot offsets by 4 and leave the later gun-loop/Launch
-   registers (`edx`/`edi` timer pointer, `ebx`/`edx` temp) swapped. All
-   branches, discriminant, clamp, random rolls, events (`0xBABA`, `0x0E`
+2. **`FORT_CANNON::FireShot` 96.90**: recovered source forms now match the
+   reference frame `0x44` and stack-slot layout: three `CVECTOR` locals
+   (`shotPos`, `pos` and `CVECTOR jitter` whose `.x`/`.y` hold the two
+   jittered angles), `float velocityZ = cosYaw * cosPitch;` before the gun
+   loop, `CVECTOR pos` copied before the sin/cos block and re-copied before
+   the `fgun` sound call, `atan(...)` (the `fld1`/`fpatan` form, not
+   `atan2(...,1.0)` which pulls a double constant), and `speed = (speed*0.1f
+   + 1.0f) * 15.0f` before `float spread = 0.1f`. All branches,
+   discriminant, clamp, random rolls, events (`0xBABA`, `0x0E`
    ballistic/cloud, `0x0E` cannon cloud), gun Launch and fgun service call are
-   present and ordered as reference.
+   present and ordered as reference. Remaining differences are compiler
+   tie-breaks: the C2 optimizer caches `m_shotSpread` in `ebx`/`[esp+0x20]`
+   for the timer expression while the reference keeps two direct
+   `[esi+0x4A58]` memory operands; the x87 allocator keeps `cosPitch` in a
+   register across the gun loop where the reference spills/reloads it via the
+   dead yawOffset stack slot (`fst`/`fld [esp+0x1c]`); and `or ecx,-1`
+   schedules one instruction earlier, leaving branch displacements off by the
+   four-byte code-size difference.
 3. **`FORT_CANNON::SelectTarget` 60.81**: frame `0x28` matches, as do the
    candidate loop acceptance order, `targetData` register use, distance/score
    branch orientation and output store order. Remaining differences are C2
