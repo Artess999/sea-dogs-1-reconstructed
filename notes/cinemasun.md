@@ -209,6 +209,21 @@ reference `.data` literal placement and `Init`'s exact constant/order. Baseline
      instructions later relative to the `fstp qword [esp]` stores; same
      registers and same arguments, only independent load placement differs.
    No missing statement, call, field or branch.
+   Compiler-source audit (2026-12-26): `c2/sched/schedule_instructions.c`
+   runs the list scheduler because `/Og` leaves global optimization enabled;
+   `sched_compute_priorities.c` ranks tuples by height/successor/pipe flags and
+   `sched_ready_insert.c` breaks equal-priority ties by tuple index
+   (pre-schedule order). Isolated rebuilds of the same source with every
+   dependency-respecting ordering of the three `m_sun*` and three `temp.*`
+   assignments (90 orders), all normalization orders, sqrt operand/tree
+   permutations, declaration hoisting, local sun scalars, explicit field copies,
+   CVECTOR constructor/assignment forms, return-by-value `ColorToVec`, pointer/
+   cast argument forms, sky local/alias/virtual-call forms, header `const`/
+   `void`/return-type variants, `/G3`-`/G6`/`/GB`, and `#pragma optimize`
+   letter toggles either leave the binary byte-identical to the 97.36 form or
+   regress it; none changes only these three scheduler windows to the
+   reference order. The ten-instruction difference is therefore a VC6
+   scheduler tie-break (pre-schedule tuple order/priority), not missing code.
 2. **`CINEMASUN::LoadWeatherIni` 85.87%** (source shape now follows the
    reference: `lineCursor = tokenBuffer - 1` in the outer parse loop, a single
    `currentKey` key-match loop, the indexed value loop with `lineCursor`, and
