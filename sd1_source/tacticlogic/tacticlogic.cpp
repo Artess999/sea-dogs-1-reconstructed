@@ -389,6 +389,7 @@ int TACTICLOGIC::StartBattle(const char *missingName, char *oceanName)
 int TACTICLOGIC::LoadNames()
 {
     int i = 0;
+    int j;
     char *dst;
     const char *name;
     int count;
@@ -419,18 +420,18 @@ int TACTICLOGIC::LoadNames()
 
     count = m_idf.m_recordCount;
     m_itemsCount = count;
-    i = 0;
+    j = 0;
     if (count > 0)
     {
         dst = &g_items[0][0];
         do
         {
-            name = m_idf.FindField(i, g_nameField2);
+            name = m_idf.FindField(j, g_nameField2);
             if (name)
                 strcpy(dst, name);
-            ++i;
+            ++j;
             dst += 32;
-        } while (i < count);
+        } while (j < count);
     }
     m_idf.Close();
     return 1;
