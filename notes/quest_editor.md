@@ -168,7 +168,18 @@ annotated `// STRING: QUEST_EDITOR 0x1000b6c0 // ".ql"`.
    (the same fix that took `ACTION_QUEST_FILE::ReadHeader` to 93.33). Plain
    early returns score 90.65 (header copy matches, three separate return
    epilogues), all-guard `goto fail` 87.69, nested-if 91.20, and a final
-   fall-through return 80.00.
+   fall-through return 80.00. Compiler-source check: C1 lowers every
+   `goto fail` to a conditional branch plus tunnel/trampoline; C2
+   `flowgraph/invert_jcc_over_jmp.c` collapses the guard tunnel, and
+   `postopt/block_mover.c` first loop can rotate a skipped body behind an
+   unconditional jump to the fail block only while that tunnel survives.
+   Flat all-guard `goto` still leaves the fail block after the last guard, and
+   probes of nested/positive/`else`/loop/`switch`/short-circuit/`break`/
+   `return`/duplicate-guard/label-chain/declaration/condition-spelling forms
+   all canonicalize to either the 2-return merged tail or the 3-return layout
+   with fail after the last successor guard; none produces the reference
+   guard-1 fallthrough rotation. `/Os`, RTM/SP3 C1/C2 and flag-order probes
+   behave the same, so the clean 93.33 form is kept.
 8. **`QUEST_EDITOR::ProcessMessage(unsigned char *)` 84.33 -> 96.96.**
    Fixed the two `%s.ql` global uses to the reference addresses
    (`0x1000b6c4` for name-edit open, `0x1000b714` for quest-list open);
@@ -271,7 +282,13 @@ annotated `// STRING: QUEST_EDITOR 0x1000b6c0 // ".ql"`.
   places a second identical `goto fail` epilogue after the invalid-handle
   check (`0x100051a4`), so both guards branch forward to it. Plain returns,
   all-guard goto, nested-if and final-return forms were measured lower
-  (90.65 / 87.69 / 91.20 / 80.00). Same residue as ACTION_EDITOR (93.33).
-  `GetRecordName` is 100.00 in QUEST, closed via `goto fail` shared error
-  exit; `LoadRecord` is 100.00 in QUEST (two DWORD counters + signed size
-  compare).
+  (90.65 / 87.69 / 91.20 / 80.00). `c2/flowgraph/invert_jcc_over_jmp.c`
+  collapses the guard-1 branch-over-jump tunnel (the only route that could
+  let `c2/postopt/block_mover.c`'s first loop rotate the body behind the fail
+  block), and the source-shape sweep (positive/negative/nested/else/goto/
+  loop/switch/short-circuit/break/return/label-chain/duplicate-guard/scope/
+  condition-spelling variants, `/Os`, RTM/SP3 toolchains) only yields the
+  2-return merged tail or the 3-return last-guard fail placement. Same residue
+  as ACTION_EDITOR (93.33). `GetRecordName` is 100.00 in QUEST, closed via
+  `goto fail` shared error exit; `LoadRecord` is 100.00 in QUEST (two DWORD
+  counters + signed size compare).
