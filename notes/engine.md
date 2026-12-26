@@ -2703,3 +2703,24 @@ inline `__asm` blocks in four ENGINE bodies.
 - Verification: `reccmp --nolib` FindRoot **100.00%**, ENGINE
   Accuracy/Progress **97.88% / 97.52%**, `.text` parity **0x2f56a bytes on
   both sides**; `method_queue.py refresh` removes the row from the queue.
+
+## FontTexturePage::CreatePageTexture (2026-12-26)
+
+- `FontTexturePage::CreatePageTexture` (`0x40C9B0`, 443 bytes) is raised from
+  98.28% to **100.00%**. The two remaining differences were the missing
+  `and eax,0FFh` before `shr eax,2; and eax,1` on the italic flag and the
+  scheduler placement of `mov eax,esi` after `test ecx,ecx`.
+- Source shape: normalize the italic bit with an explicit `if/else` assigning
+  `italic = 1`/`0` instead of a direct masked initializer; VC6 keeps the
+  `m_flags & 0xFF` mask before the shift and schedules the row-toggle copy
+  after the height test, matching the reference instruction-for-instruction.
+- Naming recheck: the canonical symbol
+  `?CreatePageTexture@FontTexturePage@@QAEHHHHPAX@Z` confirms the class, `int`
+  return and `int` slot/width/height plus `void *` bits parameters; no
+  reference string names the method or parameters, so the semantic names
+  remain.
+- Verification: `reccmp --nolib` CreatePageTexture **100.00%**, ENGINE
+  Accuracy/Progress **97.88% / 97.52%**, `datacmp --all --verbose` **504
+  variables / 0 issues**, `update_html.py ENGINE` wrote `ENGINE.html`,
+  `ENGINE_full.html` and refreshed `index.html`; `method_queue.py refresh`
+  removes the row from the queue.

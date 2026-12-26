@@ -317,7 +317,11 @@ int FontTexturePage::CreatePageTexture(int slot, int width, int height, void *bi
         return -1;
     }
 
-    int italic = ((m_flags & 0xFFu) >> 2) & 1;
+    int italic;
+    if (((m_flags & 0xFFu) >> 2) & 1)
+        italic = 1;
+    else
+        italic = 0;
     const byte *srcBase = (const byte *)bits;
 
     int pixelToggle = 1;
