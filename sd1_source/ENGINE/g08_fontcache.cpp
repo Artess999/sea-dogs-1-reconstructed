@@ -78,10 +78,9 @@ int FontTextureCache::LoadPage(const char *faceName, int number, int style)
     int i;
     for (i = 0; i < 0x100; ++i)
     {
-        FontTexturePage *page = m_pages[i];
-        if (page && _strcmpi(name, page->m_faceKey) == 0 && style == page->m_flags)
+        if (m_pages[i] && _strcmpi(name, m_pages[i]->m_faceKey) == 0 && style == m_pages[i]->m_flags)
         {
-            page->AddRef();
+            m_pages[i]->AddRef();
             return i;
         }
     }
@@ -90,18 +89,16 @@ int FontTextureCache::LoadPage(const char *faceName, int number, int style)
     {
         if (!m_pages[i])
         {
-            FontTexturePage *page = new FontTexturePage;
-            m_pages[i] = page;
-            if (page)
+            m_pages[i] = new FontTexturePage;
+            if (m_pages[i])
             {
-                page->AttachDevice(m_device);
-                if (page->Load(faceName, number, style))
+                m_pages[i]->AttachDevice(m_device);
+                if (m_pages[i]->Load(faceName, number, style))
                 {
-                    page->AddRef();
+                    m_pages[i]->AddRef();
                     return i;
                 }
-                page->~FontTexturePage();
-                delete page;
+                delete m_pages[i];
                 m_pages[i] = 0;
             }
         }

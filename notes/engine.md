@@ -2391,3 +2391,28 @@ inline `__asm` blocks in four ENGINE bodies.
   --verbose` **505 variables / 0 issues**, `verexp` empty, vtables **100%**,
   `.text` parity **0x2b4ca bytes on both sides**; `method_queue.py refresh`
   removes the row from the queue.
+
+## FontTextureCache::LoadPage (2026-12-26)
+
+- `FontTextureCache::LoadPage` (`0x408580`, 343 bytes) is raised from 29.38%
+  to **100.00%**. REA (`ref/rea/ida/ENGINE/asm/408580.asm`; Ghidra `408580.c`)
+  confirms the `%s%d%d` cache key from `wsprintfA`, the existing-page scan on
+  `name`, `m_faceKey` and `m_flags` with `AddRef`, the free-slot scan that
+  constructs a `FontTexturePage`, `AttachDevice`, `Load`, and the failure
+  cleanup that deletes the page and clears the slot, and the final `-1`.
+- Source shape: access `m_pages[i]` directly instead of hoisting a local
+  `FontTexturePage *page`; the local kept the page in a callee-saved register
+  across `_strcmpi` and spilled `this`, growing the frame to `0x108` and
+  splitting the shared `AddRef` tail. Removing the local restores the
+  reference `0x104` frame, the EBX index / ESI base / EDI slot-address roles,
+  and the shared AddRef tail. The previous explicit destructor call before
+  `delete` is removed because the reference emits only the destructor from
+  `delete`.
+- Naming recheck: the canonical symbol
+  `?LoadPage@FontTextureCache@@QAEHPBDHH@Z` confirms the class and
+  `(const char *, int, int)` signature; no reference string names the method
+  or parameters, so the semantic names remain.
+- Verification: `reccmp --nolib` LoadPage **100.00%**, ENGINE
+  Accuracy/Progress **92.98%**, Implemented **545/545**, `datacmp --all
+  --verbose` **505 variables / 0 issues**, `.text` parity **0x2b4ca bytes on
+  both sides**; `method_queue.py refresh` removes the row from the queue.
