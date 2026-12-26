@@ -13,24 +13,28 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
     return new CSmokeContainer;
 }
 
-dword CSmokeContainer::Init(void *api)
+#pragma optimize("w", on)
+
+dword CSmokeContainer::Init(void *_API)
 {
-    g_log = (LOG *)((VAPI *)api)->GetLog();
-    m_api = (VAPI *)api;
+    VAPI *api = (VAPI *)_API;
+    g_log = (LOG *)api->GetLog();
+    m_api = api;
     if (!api)
         return 0;
 
-    m_service = (SERVICE *)m_api->GetService(((VAPI *)api)->GetLayerId(), 2);
+    m_service = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
     if (!m_service)
         return 0;
 
-    api = m_api;
     SOUND_API *sound = (SOUND_API *)m_api->GetService(m_api->GetLayerId(), 3);
     g_soundService = sound;
     m_coord = (COORDINATOR_API *)m_api->GetEntity(m_api->FindEntityByName("coordinator", "coordinator"));
     m_flags = 0x11;
     return 1;
 }
+
+#pragma optimize("", on)
 
 dword CSmokeContainer::ProcessMessage(LPBYTE data)
 {

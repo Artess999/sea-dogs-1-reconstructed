@@ -3,9 +3,8 @@
 Status: **IN PROGRESS** (2026-12-26). First pass done: **35/35** module bodies
 implemented and matched (`Implemented == function_count`); `datacmp` **4
 variables / 0 issues**; `verexp` empty; all five vtables 100%; PE structural
-audit clean in the module range. Thirty-one rows are raw-exact, one more is
-effective 100* (`CSmokeContainer::Init`); the open rows (`CSmoke::Init`,
-`CSmoke::Update`, `CSmokeContainer::ProcessMessage`) are
+audit clean in the module range. Thirty-two rows are raw-exact; the open rows
+(`CSmoke::Init`, `CSmoke::Update`, `CSmokeContainer::ProcessMessage`) are
 source-order / stack-slot / register-allocation tie-breaks with every
 statement, call, branch and handler present.
 
@@ -104,7 +103,7 @@ reference's `add eax,0x10/4; mov [ebp+8],eax` parameter-slot updates.
 | 0x10001e90 | `CSmoke::SpawnParticle` | `?SpawnParticle@CSmoke@@QAEEHMM@Z` | 100 |
 | 0x100020d0 | `CreateEntity` - `new CSmokeContainer` (0x16064) | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
 | 0x10002120 | `CSmokeContainer` scalar deleting destructor (32 clouds) | `??_GCSmokeContainer@@UAEPAXI@Z` | 100 |
-| 0x10002160 | `CSmokeContainer::Init` | `?Init@CSmokeContainer@@UAEKPAX@Z` | **96.49** (100.00*) |
+| 0x10002160 | `CSmokeContainer::Init` | `?Init@CSmokeContainer@@UAEKPAX@Z` | 100 |
 | 0x10002220 | `CSmokeContainer::ProcessMessage` | `?ProcessMessage@CSmokeContainer@@UAEKPAUMESSAGE@@@Z` | **83.82** |
 | 0x100023c0 | `CSmokeContainer::f4` (draw 32 clouds) | `?f4@CSmokeContainer@@UAEKKK@Z` | 100 |
 | 0x10002400 | `CSmokeContainer::Realize` (coordinator wind, update) | `?Realize@CSmokeContainer@@UAEKK@Z` | 100 |
@@ -183,17 +182,7 @@ operand order to the reference `fld targetZ; fadd worldZ`.
    `mov ecx,[esp+0x10]` / `mov eax,[esp+0x1c]` interleave), but such
    artificial aliases exist only to force codegen and violate the repository
    clean-source rule; the plain local form is kept.
-3. **`CSmokeContainer::Init` 96.49 (effective 100*).** All calls, globals and
-   instructions match, including the first context-2 lookup on the parameter
-   API, the second context-3 lookup reloaded through `m_api`, the parameter
-   home-slot spill `[esp+0x14]`, the cached vtable across the nested
-   `FindEntityByName`/`GetEntity` calls, and all vtable slot indices and
-   values. Only two intra-block orderings differ: `test edi,edi` is scheduled
-   after the `g_log`/`m_api` stores in ours (before in the reference), and the
-   `g_soundService` store sits right after the context-3 `GetService` call in
-   ours (after the two `"coordinator"` pushes in the reference). No statement,
-   call, branch or handler is missing.
-4. **`CSmokeContainer::ProcessMessage` 83.82.** The head copy, in-place
+3. **`CSmokeContainer::ProcessMessage` 83.82.** The head copy, in-place
    `LPBYTE data` payload cursor (`add eax,0x10/4; mov [ebp+8],eax`),
    `flags & 0x80` split, 32-cloud search/clear loops, `CSmoke::Init` argument
    order, `CFireFort::Reset` calls and both catch handlers are present and
@@ -217,9 +206,17 @@ operand order to the reference `fld targetZ; fadd worldZ`.
    reference store at the else-loop head; and the spawn loop base/argument
    registers use eax instead of esi. Every statement, call, branch and handler
    is present; `COMMON_H/entity.h` is unchanged.
-5. **`CSmoke::Draw` 100.00.** Exact after the shared `SERVICE::DrawGridSprite`
+4. **`CSmoke::Draw` 100.00.** Exact after the shared `SERVICE::DrawGridSprite`
    signature was corrected to `float y`; the particle loop no longer needs a
    bit-cast temporary for the y coordinate.
+
+`CSmokeContainer::Init` is raw-exact after using a local `VAPI *api` for the
+`GetLog`/`m_api` setup, reading `GetLayerId()` through `m_api`, and wrapping
+the function in `#pragma optimize("w", on)` / `#pragma optimize("", on)`. The
+reference schedule places `test edi,edi` before the `g_log`/`m_api` stores and
+sinks the `g_soundService` store below the two `"coordinator"` pushes and the
+`m_api` reload; `/Ow` schedules both blocks that way while the reset restores
+the command-line defaults for the rest of the TU.
 
 "effective 100*" rows are reported with `*` by reccmp because only relative
 branch/segment offsets or behavior-preserving intra-block instruction order
