@@ -73,71 +73,64 @@ int CSOUND::LoadSound(int variant)
     }
 
     char fileName[256];
-    const char *soundName = m_sounds[m_currentSound].m_fileName;
-    if (variant >= 0)
-        wsprintfA(fileName, g_strResourceSoundsNumberedWavFormat, soundName, variant);
+    if (variant < 0)
+        wsprintfA(fileName, g_strResourceSoundsWavFormat, m_sounds[m_currentSound].m_fileName);
     else
-        wsprintfA(fileName, g_strResourceSoundsWavFormat, soundName);
+        wsprintfA(fileName, g_strResourceSoundsNumberedWavFormat, m_sounds[m_currentSound].m_fileName, variant);
 
     HMMIO hmmio = mmioOpenA(fileName, NULL, 0x10000u);
-    if (!hmmio)
-        return 0;
-
-    MMCKINFO riff;
-    memset(&riff, 0, sizeof(riff));
-    riff.fccType = mmioFOURCC('W', 'A', 'V', 'E');
-    if (mmioDescend(hmmio, &riff, NULL, MMIO_FINDRIFF) != 0)
-        return 0;
-
-    MMCKINFO fmtChunk;
-    memset(&fmtChunk, 0, sizeof(fmtChunk));
-    fmtChunk.ckid = mmioFOURCC('f', 'm', 't', ' ');
-    if (mmioDescend(hmmio, &fmtChunk, &riff, MMIO_FINDCHUNK) != 0)
-        return 0;
-    if (mmioRead(hmmio, (HPSTR)&m_waveFormat, 18) == -1)
-        return 0;
-    if (mmioAscend(hmmio, &fmtChunk, 0) != 0)
-        return 0;
-
-    MMCKINFO dataChunk;
-    memset(&dataChunk, 0, sizeof(dataChunk));
-    dataChunk.ckid = mmioFOURCC('d', 'a', 't', 'a');
-    if (mmioDescend(hmmio, &dataChunk, &riff, MMIO_FINDCHUNK) != 0)
-        return 0;
-
-    DWORD ckSize = dataChunk.cksize;
-    G03_SOUND_ENTRY *entry = &m_sounds[m_currentSound];
-    entry->m_dataSize = ckSize;
-    entry->m_flags = 1;
-    memset(&m_bufferDesc, 0, sizeof(m_bufferDesc));
-    m_bufferDesc.dwSize = sizeof(DSBUFFERDESC);
-    m_bufferDesc.dwFlags = DSBCAPS_GETCURRENTPOSITION2 | DSBCAPS_CTRLPOSITIONNOTIFY | DSBCAPS_CTRLVOLUME
-                           | DSBCAPS_CTRLPAN | DSBCAPS_CTRLFREQUENCY;
-    m_bufferDesc.dwBufferBytes = ckSize;
-    m_bufferDesc.lpwfxFormat = &m_waveFormat;
-    if (m_dsound->CreateSoundBuffer(&m_bufferDesc, &entry->m_buffers[0], NULL) != DS_OK)
+    if (hmmio)
     {
-        mmioClose(hmmio, 0);
-        return 0;
+        MMCKINFO riff;
+        riff.fccType = mmioFOURCC('W', 'A', 'V', 'E');
+        if (mmioDescend(hmmio, &riff, NULL, MMIO_FINDRIFF) == 0)
+        {
+            MMCKINFO chunk;
+            chunk.ckid = mmioFOURCC('f', 'm', 't', ' ');
+            if (mmioDescend(hmmio, &chunk, &riff, MMIO_FINDCHUNK) == 0)
+            {
+                if (mmioRead(hmmio, (HPSTR)&m_waveFormat, 18) != -1)
+                {
+                    if (mmioAscend(hmmio, &chunk, 0) == 0)
+                    {
+                        chunk.ckid = mmioFOURCC('d', 'a', 't', 'a');
+                        if (mmioDescend(hmmio, &chunk, &riff, MMIO_FINDCHUNK) == 0)
+                        {
+                            m_sounds[m_currentSound].m_dataSize = chunk.cksize;
+                            m_sounds[m_currentSound].m_flags = 1;
+                            memset(&m_bufferDesc, 0, sizeof(m_bufferDesc));
+                            m_bufferDesc.dwSize = sizeof(DSBUFFERDESC);
+                            m_bufferDesc.dwFlags = DSBCAPS_GETCURRENTPOSITION2 | DSBCAPS_CTRLPOSITIONNOTIFY
+                                                   | DSBCAPS_CTRLVOLUME | DSBCAPS_CTRLPAN | DSBCAPS_CTRLFREQUENCY;
+                            m_bufferDesc.dwBufferBytes = chunk.cksize;
+                            m_bufferDesc.lpwfxFormat = &m_waveFormat;
+                            if (m_dsound->CreateSoundBuffer(&m_bufferDesc, &m_sounds[m_currentSound].m_buffers[0], NULL)
+                                == DS_OK)
+                            {
+                                void *audio1;
+                                DWORD bytes1;
+                                void *audio2;
+                                DWORD bytes2;
+                                if (m_sounds[m_currentSound].m_buffers[0]->Lock(0, chunk.cksize, &audio1, &bytes1,
+                                                                                &audio2, &bytes2, 0)
+                                    == DS_OK)
+                                {
+                                    if (mmioRead(hmmio, (HPSTR)audio1, chunk.cksize) != -1)
+                                    {
+                                        m_sounds[m_currentSound].m_buffers[0]->Unlock(audio1, bytes1, audio2, bytes2);
+                                        mmioClose(hmmio, 0);
+                                        return 1;
+                                    }
+                                }
+                            }
+                            mmioClose(hmmio, 0);
+                        }
+                    }
+                }
+            }
+        }
     }
-
-    void *audio1 = NULL;
-    DWORD bytes1 = 0;
-    void *audio2 = NULL;
-    DWORD bytes2 = 0;
-    if (entry->m_buffers[0]->Lock(0, ckSize, &audio1, &bytes1, &audio2, &bytes2, 0) != DS_OK)
-    {
-        mmioClose(hmmio, 0);
-        return 0;
-    }
-    if (mmioRead(hmmio, (HPSTR)audio1, ckSize) == -1)
-    {
-        mmioClose(hmmio, 0);
-        return 0;
-    }
-    entry->m_buffers[0]->Unlock(audio1, bytes1, audio2, bytes2);
-    mmioClose(hmmio, 0);
-    return 1;
+    return 0;
 }
 
 // 0x423140

@@ -2363,3 +2363,31 @@ inline `__asm` blocks in four ENGINE bodies.
 - Verification: `reccmp --nolib` ApplySpecular **34.50%**, ENGINE
   Accuracy/Progress **92.62%**, Implemented **545/545**; method queue entry
   marked done as below 100 after the residue above was recorded.
+
+## CSOUND::LoadSound (2026-12-26)
+
+- `CSOUND::LoadSound` (`0x422E80`, 703 bytes) is raised from 30.08% to
+  **100.00%**. REA (`ref/rea/ida/ENGINE/asm/422E80.asm`; Ghidra `422E80.c`)
+  confirms the logging branch, the negative-variant plain `%s.wav` filename
+  versus the numbered `%s%d.wav` form, the nested RIFF/fmt/data chunk descent,
+  the single reused MMCKINFO for fmt and data, the wave-format read and
+  ascend, and the buffer create/lock/read/unlock sequence with `mmioClose`
+  only inside the data-chunk block after the create/lock/read chain plus the
+  success path.
+- Source shape: use nested `if` blocks instead of early returns so the open
+  and chunk-descent failures share the final `return 0` epilogue; drop the
+  memsets on the two MMCKINFO locals (the reference only writes `fccType` and
+  `ckid`), reuse one `chunk` for the fmt and data chunks, and access
+  `m_sounds[m_currentSound]` and `chunk.cksize` directly instead of keeping
+  `entry`/`ckSize` locals. Those locals forced a larger frame and put `ckSize`
+  in a stack slot; removing them restores the reference `0x138` frame and the
+  EBX/EBP roles (including the local `push ebp`/`pop ebp` save around the
+  buffer creation). The lock out-parameters stay uninitialized before `Lock`.
+- Naming recheck: the canonical symbol `?LoadSound@CSOUND@@QAEHH@Z` confirms
+  the class and `int` argument/return; no reference string names the method
+  or parameter, so `variant` remains semantic.
+- Verification: `reccmp --nolib` LoadSound **100.00%**, ENGINE
+  Accuracy/Progress **92.75%**, Implemented **545/545**, `datacmp --all
+  --verbose` **505 variables / 0 issues**, `verexp` empty, vtables **100%**,
+  `.text` parity **0x2b4ca bytes on both sides**; `method_queue.py refresh`
+  removes the row from the queue.
