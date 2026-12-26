@@ -1080,27 +1080,28 @@ differences are compiler tie-breaks and implementation-detail residues.
   is **82.57% Accuracy / 82.57% Progress**, **541/541 implemented**, all 13
   vtables at 100%.
 
-## LAYER::_DeleteEntity (2026-12-26)
+## LAYER::_DeleteEntity (2026-12-27)
 
-- `LAYER::_DeleteEntity` (`0x412610`) now matches **99.79%** (was 97.25%).
+- `LAYER::_DeleteEntity` (`0x412610`) now matches **100.00%** (was 99.80%).
   REA (`0x412610`..`0x412CB5`) confirms the behaviour is functionally identical;
   the reference trace string `_DeleteEntity(long Id,BOOL free_entity_memory)`
   confirms the method and parameter names. Evaluating `int type` before
-  `int serviceId` (both loaded from the same `ENGINE_ENTITY`) aligns the four
-  remaining VC6 allocation/scheduling hunks with the reference: the
+  `int serviceId` (both loaded from the same `ENGINE_ENTITY`) aligns the
   post-`ProcessEvent` entity/field load schedule and `edi` serviceId spill,
   the `m_issued` `MoveEntitySlot` target-pointer register, the
   `type == m_currentPriority` slot-address temporary (`edx`), and the coupled
   `[ebp-0x18]` reload/`m_slots[type].m_last` store.
-  The single remaining difference is the order of two independent spill reloads
-  after event removal (`mov ebx,[ebp-0x14]`/`mov edi,[ebp+8]`): the reference
-  reloads `slotIndex` then `Id`, while our build reloads `Id` then `slotIndex`.
-  Same registers and behaviour; this is a VC6 reload-placement/scheduler
-  tie-break (the candidate reloads are inserted from the live-in/live-out
-  bitsets), and clean statement/declaration permutations did not change it.
-  No instruction, statement or exception handler is missing.
-- Accuracy/Progress is **97.89%** / **97.53%**, Implemented **543/545**,
-  `.text` parity `0x2f56a`.
+  The last residue was the order of two independent spill reloads after event
+  removal (`mov ebx,[ebp-0x14]` for `slotIndex` and `mov edi,[ebp+8]` for `Id`):
+  the reference reloads `slotIndex` then `Id`, while the previous source
+  reloaded `Id` then `slotIndex`. Copying the handle argument into a local
+  `entityId` after the `m_entityCount == 0` guard and using it for the rest of
+  the body aligns VC6's live-range ordering while the compiler coalesces the
+  copy to the same argument home; the emitted prologue, reloads and frame stay
+  byte-identical to the reference, with no missing instruction, statement or
+  exception handler.
+- Accuracy/Progress is **98.02%** / **97.66%**, Implemented **543/545**,
+  `.text` parity `0x2f59a`.
 
 ## LAYER::AppendStream (2026-12-23)
 

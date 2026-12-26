@@ -324,9 +324,10 @@ BOOL LAYER::_DeleteEntity(int Id, int free_entity_memory)
     {
         if (m_entityCount == 0)
             return 0;
+        int entityId = Id;
         int slotIndex;
-        if (Id >= 10 && Id < 0x2800)
-            slotIndex = m_handleMap[Id];
+        if (entityId >= 10 && entityId < 0x2800)
+            slotIndex = m_handleMap[entityId];
         else
             slotIndex = -1;
         if (slotIndex >= m_entityCount || slotIndex < 0)
@@ -334,9 +335,9 @@ BOOL LAYER::_DeleteEntity(int Id, int free_entity_memory)
         if (m_entities[slotIndex] == 0)
             return 0;
 
-        if (m_executingId1 == Id || m_executingId2 == Id)
+        if (m_executingId1 == entityId || m_executingId2 == entityId)
         {
-            m_baseApi.Send_Message(12, 0, Id, 0);
+            m_baseApi.Send_Message(12, 0, entityId, 0);
             m_entities[slotIndex]->m.m_active = 0;
             return 1;
         }
@@ -344,7 +345,7 @@ BOOL LAYER::_DeleteEntity(int Id, int free_entity_memory)
         if (free_entity_memory)
         {
             if (m_entities[slotIndex]->m.m_flags2 & 1)
-                RemoveWatcherInline(Id);
+                RemoveWatcherInline(entityId);
             if (m_entities[slotIndex]->m.m_flags2 & 4)
             {
                 int count = m_eventCount;
@@ -352,7 +353,7 @@ BOOL LAYER::_DeleteEntity(int Id, int free_entity_memory)
                 {
                     for (int j = 0; j < count; ++j)
                     {
-                        if (Id == m_events[j].m_entityHandle)
+                        if (entityId == m_events[j].m_entityHandle)
                         {
                             int last = count - 1;
                             m_events[j] = m_events[last];
@@ -368,13 +369,13 @@ BOOL LAYER::_DeleteEntity(int Id, int free_entity_memory)
             {
                 for (int k = 0; k < m_cameraCount; ++k)
                 {
-                    if (m_cameras[k].m_entityA == Id)
+                    if (m_cameras[k].m_entityA == entityId)
                         m_cameras[k].m_entityA = -1;
-                    if (m_cameras[k].m_entityB == Id)
+                    if (m_cameras[k].m_entityB == entityId)
                         m_cameras[k].m_entityB = -1;
                 }
             }
-            int eventData = Id;
+            int eventData = entityId;
             ProcessEvent(2, 4, &eventData);
         }
 
@@ -450,7 +451,7 @@ BOOL LAYER::_DeleteEntity(int Id, int free_entity_memory)
         --m_entityCount;
         if (free_entity_memory)
         {
-            m_handleMap[Id] = -1;
+            m_handleMap[entityId] = -1;
             m_baseApi.ReleaseLoadedResource(savedEntity);
             if (savedEntity != 0)
                 delete savedEntity;
