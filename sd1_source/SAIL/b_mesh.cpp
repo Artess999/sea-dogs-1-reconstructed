@@ -1166,7 +1166,7 @@ void SAIL_MESH_LOD1_LOW::BlendTarget(int index)
 void SAIL_MESH_LOD1_LOW::CommitVertex(int index)
 {
     SAIL_RENDER_VERTEX *renderVertex = &m_render[index];
-    float offset = m_normalOffset * renderVertex->pos;
+    float offset = m_normalOffset * m_render[index].pos;
     SAIL_VERTEX *vertex = &m_verts[renderVertex->index];
     vertex->x = offset * m_normalX + renderVertex->baseX;
     vertex->y = offset * m_normalY + renderVertex->baseY;
