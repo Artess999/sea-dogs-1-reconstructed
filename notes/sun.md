@@ -1,6 +1,6 @@
 # SUN - sun/moon/sky weather controller
 
-Status: **IN PROGRESS** (2026-12-25). First pass done: **13/13** module bodies
+Status: **IN PROGRESS** (2026-12-27). First pass done: **13/13** module bodies
 implemented and matched (`Implemented == function_count`), `datacmp` 2 variables
 / 0 issues, `verexp` empty, both vtables 100%, module `.data`/`.rdata` blocks
 match the reference, Rich **COMPILER-MATCH** (7/7 entries identical), and the
@@ -14,13 +14,13 @@ in our source.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **93.24%**, Progress **93.24%**, Implemented **13 / 13** (`function_count` 13) |
-| exact rows | **10 / 13** functions + **2 / 2** vtables at 100.00%; open: `Realize` 51.30, `LoadWeatherIni` 86.47, `ProcessMessage` 74.39 |
+| `reccmp --nolib` | Accuracy **94.62%**, Progress **94.62%**, Implemented **13 / 13** (`function_count` 13) |
+| exact rows | **10 / 13** functions + **2 / 2** vtables at 100.00%; open: `Realize` 69.23, `LoadWeatherIni` 86.47, `ProcessMessage` 74.39 |
 | `reccmp-datacmp --all --verbose` | **2 variables, 0 issues** (`g_funderTime`, `g_defaultTexture`, both MATCH) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **2 tables, 100%** (`0x1000a0c0` SUN, `0x1000a0e4` Entity; IDA merged the two adjacent 9-slot tables into one 18-slot listing) |
-| `build_debug_vc6.py` | `.text 0x86b0 bytes on both sides` |
-| `.text` | ref `0x8790`, accepted/analysis **`0x86b0`** (-0xe0) |
+| `build_debug_vc6.py` | `.text 0x86e0 bytes on both sides` |
+| `.text` | ref `0x8790`, accepted/analysis **`0x86e0`** (-0xb0) |
 | `.rdata` | ref `0xab9`, accepted **`0xab9`** (equal), analysis `0xad9` (+0x20 debug directory) |
 | `.data` | ref `0x24a0`, accepted/analysis **`0x24a0`** (equal) |
 | `.reloc` | ref `0x8c6`, accepted/analysis **`0x8c4`** (-2) |
@@ -186,7 +186,8 @@ compare MATCH.
 - Module `.rdata` constant block `0x1000a108..0x1000a177` (float/double
   constants) is **byte-identical** to the reference.
 - Full `.data` size `0x24a0` equal, `.rdata` accepted `0xab9` equal (analysis
-  `0xad9` has the +0x20 debug directory), `.reloc` `0x8c6` equal.
+  `0xad9` has the +0x20 debug directory), `.reloc` `0x8c6` vs accepted/analysis
+  `0x8c4` (-2).
 
 ## Toolchain and flags
 
@@ -198,41 +199,50 @@ no ref-only or ours-only entries. Those flags were added to the `SUN` row of
 
 ## Residues (no missing call, branch, arm or handler)
 
-1. **`SUN::Realize` 51.30** (ref 0x1f00-0x11e0 = 0xd20 bytes incl. padding / IDA
-   3349 B; ours `0x11e0..0x1e04` = 0xc24 = 3108 B; normalized harness 527/477
-   lines, 436 matched instructions vs 414 before). All 54 call sites and all 11
+1. **`SUN::Realize` 69.23** (ref 0x1f00-0x11e0 = 0xd20 bytes incl. padding / IDA
+   3349 B; ours `0x11e0..0x1e40` = 0xc60 = 3168 B). All 54 call sites and all 11
    virtual-dispatch offsets/counts match exactly (8x+0x30, 3x+0x40, 7x+0x38,
    4x+0xa8, 2x+0xb8, 4x+0x18, 2x+0xa0, 1x+0x124, 1x+0x12c, 6x+0x6c, 4x+0x28).
    The frame is `0x1b4` like the reference and the aggregate slots match: `dir`
    at `0x38`, `face` at `0x48`, `colorAmbient` at `0xa8`, `colorDirect` at
    `0xb4` (`ColorToVec` returns `CVECTOR` by value so the reference's temp-copy
-   sequence is reproduced; direct `dir` component assignments and their order
-   give the reference density packing). The sun-quad source now uses distinct
-   positive/negative size locals (`posSize`/`negSize`/`negSize2`/`size`/`size2`)
-   for the separate signed terms; this prevents `/Og` from factoring the
-   reference's independent multiplies and aligns the sun face block and second
-   draw. Remaining differences (no missing call, branch, arm or handler):
-   - three no-op `(int)(float)` round-trips used by the reference to rebuild
-     `m_fogColor` byte-by-byte before `SetInt(2, fogColor)` (3 `__ftol` calls,
-     ~20 instructions). We use the equivalent `cur->m_fogColor & 0xFFFFFF`;
-     the pack is already a 24-bit RGB value so the result is identical on every
-     channel; a literal cast chain is forbidden by the style guide.
-   - dead reads of the **next** preset (`next = (idx == m_count-1) ? 0 : idx+1`;
-     `next->m_fogColor` and `next->m_skyColor` are loaded and immediately
-     overwritten/never used in the reference). Keeping them would require
+   sequence is reproduced). Functional identity was re-checked against the
+   reference assembly: every reference call, branch, switch arm, field update
+   and handler has a counterpart in our source. Source-shape fixes raised the
+   row from 51.30 to 69.23:
+   - the sun/moon vertex blocks evaluate coordinate terms in the reference's
+     order (`-size*...` terms before the positive terms), use the reference's
+     `tw`/`th`/`color`/`back` property order, and inline the repeated `99999`
+     offset expressions;
+   - the coordinator wind expression is passed inline to `SetFloat` so VC6
+     emits the reference's direct stack argument instead of a local reload;
+   - unused negative-size locals were removed (`-m_sunSize`/`-m_moonSize` used
+     directly), the single `size` local is declared next to `m_moonSize` where
+     the reference keeps it live, and the local declaration order in the top,
+     light and moon blocks was aligned to C2's stack-slot density/sorting
+     (`C1XX` scope hash + `sort_stack_slots_by_density`), bringing most scalar
+     stack slots into the reference density order.
+   Remaining differences (no missing call, branch, arm or handler):
+   - the reference computes a branchless `nextIndex` and loads
+     `nextPreset->m_fogColor`/`next->m_skyColor` into stack temporaries that are
+     immediately overwritten (next preset spills/loads at `0x18`/`0x44`). Our
+     source has no next-preset use; keeping those dead reads would require
      unused dummy locals, forbidden by the style guide (precedent:
      `WSPOPUP::Init` dead RECT local in `notes/wspopup.md`).
-   - scalar stack-slot assignment, register choice and FPU-stack scheduling:
-     the reference keeps its scalar temps in a different density order
-     (`fogDensity` at `0x1c`, `specular` at `0x24`, `ambient` at `0x2c`,
-     `fogColor` at `0x30`, `contrast` at `0x34`; ours `contrast` `0x20`,
-     `ambient` `0x24`, `fogMax` `0x2c`, `specular` `0x30`, `fogDensity` `0x34`),
-     and its `fld`/`faddp`/`fxch` schedule still differs from ours in the
-     direction normalisation and the moon vertex block (C2 factors the moon
-     face-1 positive terms with one local; the reference emits independent
-     multiplies). Every arithmetic step, edge/clamp, render state, event
-     argument order, texture lookup, face vertex/uv/colour update and the final
-     `sprintf` is present and verified against the reference
+   - three no-op `(int)(float)` round-trips used by the reference to rebuild
+     `m_fogColor` byte-by-byte before `SetInt(2, fogColor)` (3 `__ftol` calls,
+     ~20 instructions). We use the equivalent `preset->m_fogColor & 0xFFFFFF`;
+     the pack is already a 24-bit RGB value so the result is identical on every
+     channel; a literal cast chain is forbidden by the style guide.
+   - stack-slot allocation, register roles and FPU-stack scheduling: C2 allocates
+     scalar slots by density over the whole CFG, so the remaining difference in
+     the top block, coordinator calls, sky event and sun/moon vertex FPU
+     registers still shifts some slot offsets and `eax`/`edx` choices. The
+     reference keeps `-m_sunSize` copies on the x87 stack while our compiler
+     spills/reloads some of them, and its coordinator/sky call sequences use
+     different scratch registers. Every arithmetic step, edge/clamp, render
+     state, event argument order, texture lookup, face vertex/uv/colour update
+     and the final `sprintf` is present and verified against the reference
      pseudocode/assembly.
 2. **`SUN::LoadWeatherIni` 86.47** (our function incl. jump table
    `0x10001eb0..0x10003110`; ref `0x10001fc0..0x100031f0`; code mnemonics now

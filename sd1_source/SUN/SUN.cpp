@@ -69,23 +69,19 @@ long SUN::Realize(dword, long viewIndex)
 
     int presetIndex = m_presetIndex;
     SUN_PRESET *preset = &m_presets[presetIndex];
-
-    long fogColor = preset->m_fogColor & 0xFFFFFF;
     int fogMax = FloatToInt(preset->m_fogMax);
     float contrast = preset->m_contrast;
+    long fogColor = preset->m_fogColor & 0xFFFFFF;
     float ambient = preset->m_ambient;
     float fogDensity = preset->m_fogDensity;
     CVECTOR colorAmbient = ColorToVec(preset->m_ambientSpectrum);
-    float specular = preset->m_specular;
-    CVECTOR colorDirect = ColorToVec(preset->m_directSpectrum);
-    int presetFlags = preset->m_flags;
-    float moonAngle = preset->m_moonAngle;
-
-    m_dayFlag = (((presetFlags >> 1) & 1) > 0.5f) ? 1 : 0;
-
     float cosAngle = (float)cos(m_angle);
+    float specular = preset->m_specular;
+    int presetFlags = preset->m_flags;
+    CVECTOR colorDirect = ColorToVec(preset->m_directSpectrum);
     float sinAngle = (float)sin(m_angle);
-
+    float moonAngle = preset->m_moonAngle;
+    m_dayFlag = (((presetFlags >> 1) & 1) > 0.5f) ? 1 : 0;
     double phase = ((int)((float)(presetFlags & 1) + 0.5f) * moonAngle - m_time + 12.0) * 0.2617993950843811;
     float phaseCos = (float)cos(phase);
     float phaseNegSin = (float)(-sin(phase));
@@ -98,8 +94,8 @@ long SUN::Realize(dword, long viewIndex)
     float scale = contrast / (float)sqrt(phaseZ * phaseZ + phaseY * phaseY + phaseNegSin * phaseNegSin);
     CVECTOR dir;
     dir.x = scale * phaseNegSin;
-    dir.z = scale * phaseZ;
     dir.y = scale * phaseY;
+    dir.z = scale * phaseZ;
     float length = (float)sqrt(dir.x * dir.x + dir.y * dir.y + dir.z * dir.z);
     float invLength = 1.0f / length;
     dir.x = invLength * dir.x;
@@ -146,8 +142,7 @@ long SUN::Realize(dword, long viewIndex)
             m_coordinator->SetInt(5, (dword)preset->m_skySpecular);
             m_coordinator->SetInt(6, TruncToDword(preset->m_skyBrightArea));
 
-            float wind = ((float)rand() * 0.0000061037022f + 0.9f) * preset->m_windSpeed;
-            m_coordinator->SetFloat(0, wind);
+            m_coordinator->SetFloat(0, ((float)rand() * 0.0000061037022f + 0.9f) * preset->m_windSpeed);
         }
 
         long skyHandle = (long)m_api->FindEntityByName("sky", 0);
@@ -184,10 +179,9 @@ long SUN::Realize(dword, long viewIndex)
     float lightNegSin = -lightSin;
     float lightYS = lightSin * sinAngle;
     float lightYC = lightCos * sinAngle;
-    float lightXS = lightSin * cosAngle;
     float lightNegSinA = -sinAngle;
+    float lightXS = lightSin * cosAngle;
     float lightXC = lightCos * cosAngle;
-
     m_sunSize = preset->m_sunSize;
 
     long lflareHandle = (long)m_api->FindEntityByName("l_flare", 0);
@@ -204,63 +198,53 @@ long SUN::Realize(dword, long viewIndex)
 
     int sunShade = 128 - (int)(lightYC * -25499744.0f / m_sunSize);
 
-    if (sunShade >= 0)
-    {
-        if (sunShade > 255)
-            sunShade = 255;
-    }
-    else
+    if (sunShade < 0)
     {
         sunShade = 0;
+    }
+    else if (sunShade > 255)
+    {
+        sunShade = 255;
     }
 
     dword sunColor = sunShade | ((sunShade | (sunShade << 8)) << 8);
 
     if (sunColor)
     {
-        float negSize = -m_sunSize;
         float posSize = m_sunSize;
-        float offsetX = lightNegSin * 99999.0f;
-        float offsetY = lightYC * 99999.0f;
-        float offsetZ = lightXC * 99999.0f;
-
-        billboardFaces[0].color = sunColor;
-        billboardFaces[0].back = 0xFF000000;
         billboardFaces[0].tw = 0.0f;
         billboardFaces[0].th = 0.0f;
-        billboardFaces[1].color = sunColor;
-        billboardFaces[1].back = 0xFF000000;
+        billboardFaces[0].color = sunColor;
+        billboardFaces[0].back = 0xFF000000;
         billboardFaces[1].tw = 0.0f;
         billboardFaces[1].th = 1.0f;
-        billboardFaces[2].color = sunColor;
-        billboardFaces[2].back = 0xFF000000;
+        billboardFaces[1].color = sunColor;
+        billboardFaces[1].back = 0xFF000000;
         billboardFaces[2].tw = 1.0f;
         billboardFaces[2].th = 0.0f;
-
-        billboardFaces[0].x = negSize * lightCos + offsetX;
-        billboardFaces[0].y = posSize * cosAngle + negSize * lightYS + offsetY;
-        billboardFaces[0].z = posSize * lightNegSinA + negSize * lightXS + offsetZ;
-
+        billboardFaces[2].color = sunColor;
+        billboardFaces[2].back = 0xFF000000;
+        billboardFaces[0].x = (-m_sunSize) * lightCos + (lightNegSin * 99999.0f);
+        billboardFaces[0].y = (-m_sunSize) * lightYS + posSize * cosAngle + (lightYC * 99999.0f);
+        billboardFaces[0].z = (-m_sunSize) * lightXS + posSize * lightNegSinA + (lightXC * 99999.0f);
         float size = m_sunSize;
-        billboardFaces[1].x = size * lightCos + offsetX;
-        billboardFaces[1].y = posSize * cosAngle + size * lightYS + offsetY;
-        billboardFaces[1].z = posSize * lightNegSinA + size * lightXS + offsetZ;
-
+        billboardFaces[1].x = size * lightCos + (lightNegSin * 99999.0f);
+        billboardFaces[1].y = size * lightYS + size * cosAngle + (lightYC * 99999.0f);
+        billboardFaces[1].z = size * lightXS + size * lightNegSinA + (lightXC * 99999.0f);
         float negSize2 = -m_sunSize;
-        billboardFaces[2].x = negSize2 * lightCos + offsetX;
-        billboardFaces[2].y = negSize * cosAngle + negSize2 * lightYS + offsetY;
-        billboardFaces[2].z = negSize * lightNegSinA + negSize2 * lightXS + offsetZ;
-
+        billboardFaces[2].x = negSize2 * lightCos + (lightNegSin * 99999.0f);
+        billboardFaces[2].y = negSize2 * lightYS + (-m_sunSize) * cosAngle + (lightYC * 99999.0f);
+        billboardFaces[2].z = negSize2 * lightXS + (-m_sunSize) * lightNegSinA + (lightXC * 99999.0f);
         m_renderer->DrawClippedPolygon((dword)m_textureSun, (dword)&billboardFaces[0], 0);
 
         float size2 = m_sunSize;
-        billboardFaces[0].color = sunColor;
-        billboardFaces[0].back = 0xFF000000;
         billboardFaces[0].tw = 1.0f;
         billboardFaces[0].th = 1.0f;
-        billboardFaces[0].x = size2 * lightCos + offsetX;
-        billboardFaces[0].y = negSize2 * cosAngle + size2 * lightYS + offsetY;
-        billboardFaces[0].z = negSize2 * lightNegSinA + size2 * lightXS + offsetZ;
+        billboardFaces[0].color = sunColor;
+        billboardFaces[0].back = 0xFF000000;
+        billboardFaces[0].x = size2 * lightCos + (lightNegSin * 99999.0f);
+        billboardFaces[0].y = size2 * lightYS + negSize2 * cosAngle + (lightYC * 99999.0f);
+        billboardFaces[0].z = size2 * lightXS + negSize2 * lightNegSinA + (lightXC * 99999.0f);
 
         m_renderer->DrawClippedPolygon((dword)m_textureSun, (dword)&billboardFaces[0], 0);
     }
@@ -270,62 +254,52 @@ long SUN::Realize(dword, long viewIndex)
     float moonPhaseSin = (float)sin(moonPhase);
     float moonCosAngle = (float)cos(m_angle);
     float moonSinAngle = (float)sin(m_angle);
+    float moonNegSin = -moonSinAngle;
     float moonLat = moonPhaseSin * moonSinAngle;
     float moonY = moonPhaseCos * moonSinAngle;
     float moonLon = moonPhaseSin * moonCosAngle;
-    float moonNegSin = -moonSinAngle;
-
+    float negPhaseSin = -moonPhaseSin;
     m_moonSize = preset->m_moonSize;
+    float size = m_moonSize;
 
-    int moonShade = 128 - (int)(moonY * -25499744.0f / preset->m_moonSize);
+    int moonShade = 128 - (int)(moonY * -25499744.0f / m_moonSize);
 
-    if (moonShade >= 0)
-    {
-        if (moonShade > 255)
-            moonShade = 255;
-    }
-    else
+    if (moonShade < 0)
     {
         moonShade = 0;
+    }
+    else if (moonShade > 255)
+    {
+        moonShade = 255;
     }
 
     dword moonColor = moonShade | ((moonShade | (moonShade << 8)) << 8);
 
     if (moonColor)
     {
-        float negSize = -preset->m_moonSize;
-        float posSize = preset->m_moonSize;
-        float negPhaseSin = -moonPhaseSin;
-        float offsetX = negPhaseSin * 99999.0f;
-        float offsetY = moonY * 99999.0f;
-        float offsetZ = moonPhaseCos * moonCosAngle * 99999.0f;
-
-        billboardFaces[0].color = moonColor;
-        billboardFaces[0].back = 0xFF000000;
+        float negSize = -m_moonSize;
+        float posSize = m_moonSize;
         billboardFaces[0].tw = 0.0f;
         billboardFaces[0].th = 0.0f;
-        billboardFaces[1].color = moonColor;
-        billboardFaces[1].back = 0xFF000000;
+        billboardFaces[0].color = moonColor;
+        billboardFaces[0].back = 0xFF000000;
         billboardFaces[1].tw = 0.0f;
         billboardFaces[1].th = 1.0f;
-        billboardFaces[2].color = moonColor;
-        billboardFaces[2].back = 0xFF000000;
+        billboardFaces[1].color = moonColor;
+        billboardFaces[1].back = 0xFF000000;
         billboardFaces[2].tw = 1.0f;
         billboardFaces[2].th = 0.0f;
-
-        billboardFaces[0].x = negSize * moonPhaseCos + offsetX;
-        billboardFaces[0].y = posSize * moonCosAngle + negSize * moonLat + offsetY;
-        billboardFaces[0].z = posSize * moonNegSin + negSize * moonLon + offsetZ;
-
-        float size = m_moonSize;
-        billboardFaces[1].x = size * moonPhaseCos + offsetX;
-        billboardFaces[1].y = size * moonCosAngle + size * moonLat + offsetY;
-        billboardFaces[1].z = size * moonNegSin + size * moonLon + offsetZ;
-
-        float negSize2 = -m_moonSize;
-        billboardFaces[2].x = negSize2 * moonPhaseCos + offsetX;
-        billboardFaces[2].y = negSize2 * moonCosAngle + negSize2 * moonLat + offsetY;
-        billboardFaces[2].z = negSize2 * moonNegSin + negSize2 * moonLon + offsetZ;
+        billboardFaces[2].color = moonColor;
+        billboardFaces[2].back = 0xFF000000;
+        billboardFaces[0].x = negSize * moonPhaseCos + (negPhaseSin * 99999.0f);
+        billboardFaces[0].y = negSize * moonLat + posSize * moonCosAngle + (moonY * 99999.0f);
+        billboardFaces[0].z = negSize * moonLon + posSize * moonNegSin + (moonPhaseCos * moonCosAngle * 99999.0f);
+        billboardFaces[1].x = size * moonPhaseCos + (negPhaseSin * 99999.0f);
+        billboardFaces[1].y = size * moonLat + size * moonCosAngle + (moonY * 99999.0f);
+        billboardFaces[1].z = size * moonLon + size * moonNegSin + (moonPhaseCos * moonCosAngle * 99999.0f);
+        billboardFaces[2].x = (-m_moonSize) * moonPhaseCos + (negPhaseSin * 99999.0f);
+        billboardFaces[2].y = (-m_moonSize) * moonLat + negSize * moonCosAngle + (moonY * 99999.0f);
+        billboardFaces[2].z = (-m_moonSize) * moonLon + negSize * moonNegSin + (moonPhaseCos * moonCosAngle * 99999.0f);
 
         m_renderer->DrawClippedPolygon((dword)m_textureMoon, (dword)&billboardFaces[0], 0);
 
@@ -334,9 +308,9 @@ long SUN::Realize(dword, long viewIndex)
         billboardFaces[0].th = 1.0f;
         billboardFaces[0].color = moonColor;
         billboardFaces[0].back = 0xFF000000;
-        billboardFaces[0].x = size2 * moonPhaseCos + offsetX;
-        billboardFaces[0].y = -size2 * moonCosAngle + size2 * moonLat + offsetY;
-        billboardFaces[0].z = -size2 * moonNegSin + size2 * moonLon + offsetZ;
+        billboardFaces[0].x = size2 * moonPhaseCos + (negPhaseSin * 99999.0f);
+        billboardFaces[0].y = size2 * moonLat + (-m_moonSize) * moonCosAngle + (moonY * 99999.0f);
+        billboardFaces[0].z = size2 * moonLon + (-m_moonSize) * moonNegSin + (moonPhaseCos * moonCosAngle * 99999.0f);
 
         m_renderer->DrawClippedPolygon((dword)m_textureMoon, (dword)&billboardFaces[0], 0);
     }
