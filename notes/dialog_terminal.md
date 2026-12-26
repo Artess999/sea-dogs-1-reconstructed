@@ -8,7 +8,7 @@
 - Catalogue: `reccmp/annotations/DIALOG_TERMINAL.cpp` (50 module functions, 4 vtables,
   CRT LIBRARY markers, 83 GLOBAL + 1 STRING data markers).
 - reccmp (nolib): **Accuracy 98.98% / Progress 98.98%**, Implemented **100.00% (50/50)**.
-- 44 of 50 functions are at 100.00%; all 4 vtables are 100.00%.
+- 45 of 50 functions are at 100.00%; all 4 vtables are 100.00%.
 - `build_debug_vc6.py --target DIALOG_TERMINAL`: `.text 0xa4a2 bytes accepted/analysis` (ref `0xa45c`).
 - datacmp: **83 variables MATCH, 0 issues**.
 - verexp: empty (exit 0).
@@ -326,6 +326,19 @@ Tried and reverted (did not improve instruction match):
   reversed `[edx+esi]` / `[eax+esi]`. The function body is now identical to the
   reference; 97.20% raw matching -> 100.00% (queue item closed).
 
+## FindTag pass
+
+- Replaced the local pointer copy `char *rawData = m_rawData;` with the same
+  reference alias idiom used by `SelectRecord`: `char *&rawData = m_rawData;`.
+  The alias changes C2's `fold_address_expression` operand order for the
+  `rawData + scanPos` address and matches the reference SIB base/index bytes
+  (`[eax+edx]`, `[eax+edx+1]`, `lea [eax+edx+2]` instead of `[edx+eax]`).
+  All 104 instructions, registers, branches, stack slots, calls and constants
+  match; raw matching 95.19 -> 100.00%.
+- The function is closed (no remaining raw difference); the other listed
+  closures (`UpdateSlide`, `IsLinkOne`, `GetLink`, `DT_PATH::DT_PATH`) are
+  reflected in the current report below.
+
 ## Data / catalogue notes
 
 - `DT_QUAD::Setup` takes `RECT_F` by value (the reference caller copies the
@@ -374,11 +387,6 @@ Tried and reverted (did not improve instruction match):
 | 0x100012e0 | DIALOG_TERMINAL::Layout | 80.08% | pure C2 store scheduling order around x87 ops (same instruction multiset) |
 | 0x10002130 | DIALOG_TERMINAL::ProcessMessage(LPBYTE) | 95.05% | case-7 C2 scheduler tie-break: reference emits `mov ebx,[edx]` then `add edx,4` late; ours emits `add edx,4` early and loads `[edx-4]` late (sched_break_dep_by_displacement), shifting one lea and xor/and slot; jump/table offsets +1 |
 | 0x10002580 | DIALOG_TERMINAL::Render | 98.48% | 7 instructions: first draw-loop argument-copy temps use `ecx` instead of `eax` and `lea ecx,[quad]` lands after the copies; `overflow` emits `fild [content]; fisub [diff]` instead of `fild [diff]; fisubr [content]` (C2 operand-lowering/register-allocation tie; instruction multiset, branches, calls, constants and all 0x110 frame offsets match) |
-| 0x10002c50 | DIALOG_TERMINAL::UpdateSlide | 98.20% | two-instruction C2 scheduler swap in tail: reference interleaves `movsb`/`surfaceDesc[0]=1` between `fsubr`/`fadd m_slide`/`fadd 1.0`; ours groups the two `fadd`s before `movsb` |
-| 0x10003e50 | DT_TEXT::IsLinkOne | 55.26% | register choice (no EBX) and epilogue order |
-| 0x10003f70 | DT_TEXT::FindTag | 95.19% (effective 100%, 104/104) | five commutative SIB addressing operands only: reference `[eax+edx]`, ours `[edx+eax]`; all instructions, registers, branches, stack slots, calls and constants match |
-| 0x100040b0 | DT_TEXT::GetLink | 97.20% | `[edx+esi]` vs `[esi+edx]` operand order on tag/loop char |
-| 0x100042f0 | DT_PATH::DT_PATH | 100.00% | exact with literal backslash `strcat` |
 | 0x100043d0 | DT_PATH::ResolveIni | 91.76% | C2 register tie: import-target hoist into EBX (vs direct call + EBX strcat length), `len` guard copy EAX vs EDX, and prologue source-load scheduling |
 | 0x10004580 | DT_PATH::ResolveAt | 83.56% | C2 slot/register tie: `afterKey`/`segmentResume` stack slots and `expandedValue`/`destination` stack order swapped (all array displacements +0x400), token `len` temp EAX vs EDX, final `memcpy` length `dec/inc` vs folded `not ecx` |
 

@@ -187,7 +187,7 @@ int DT_TEXT::FindTag(int start, char tag, char **out)
     int dataSize = (int)m_fileSize;
     if (start >= dataSize)
         return -1;
-    char *rawData = m_rawData;
+    char *&rawData = m_rawData;
     if (!rawData)
         return -1;
     int isWildcard = 0;
