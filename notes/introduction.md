@@ -5,7 +5,7 @@ matched (`Implemented == function_count`, **81/81**), module data is annotated
 and `datacmp` reports **226 variables / 0 issues**, `verexp` is empty, all
 **5/5 vtables are 100%**, missed-method audit is clean/documented, and
 `.text` accepted == analysis (`0xbfb0`). `reccmp --nolib` reports Accuracy
-**99.70%**, Progress **99.70%**; **79 of 81** function rows are raw-exact
+**99.88%**, Progress **99.88%**; **79 of 81** function rows are raw-exact
 (100.00%), the remaining 2 raw non-exact rows are compiler
 register/scheduling/FP tie-breaks (no missing statements, handlers or
 bodies).
@@ -14,7 +14,7 @@ bodies).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.70%**, Progress **99.70%**, Implemented **81/81** (79 raw-exact function rows + 5/5 vtables 100%) |
+| `reccmp --nolib` | Accuracy **99.88%**, Progress **99.88%**, Implemented **81/81** (79 raw-exact function rows + 5/5 vtables 100%) |
 | `datacmp --all` | 226 variables, 0 issues, all MATCH |
 | `verexp` | empty |
 | `vtable` | **5/5** tables 100%: `INTRODUCTION`, `Entity`, `INTRO_IDF`, `INTRO_ELEMENT`, `INTRO_TEXTBOX` |
@@ -187,16 +187,20 @@ below record the exact closures and the remaining ResolveAt tie-break:
   EBX for the inline `strcat` length. Re-measured Accuracy/Progress
   **99.70% / 99.70%**, 79 raw-exact function rows; `method_queue.py refresh`
   drops the row from the queue.
-- `ResolveAt` 81.80% - the reference `ResolveAt` is a `void` member
+- `ResolveAt` 96.63% - the reference `ResolveAt` is a `void` member
   (`?ResolveAt@INTRO_PATH@@QAEXPBDPAD@Z`); its EAX leftover is the inlined
   `strcpy` length and callers ignore it. It resolves against `m_dir` (`this+0`),
-  not `m_ini`, and the key/expansion loops and `do`/`while(marker)` control
-  flow now match the reference bodies. The remaining diff is a C2
-  register-allocation tie-break: the reference keeps `this` in EBX and spills
-  `afterKey`/`segmentResume` to the two stack slots, while the rebuilt C2 keeps
-  `segmentResume`/`afterKey` in EBX and spills `this`/`segmentResume`, shifting
-  the call-setup, loop-reload and tail stack offsets. All calls, branches,
-  string loops, token parsing and data references match.
+  not `m_ini`. The loop is now the reference top-tested `while (marker)` with
+  the tail guarded by `if (source)` (which preserves the reference null-source
+  return and avoids the null `strcpy` path). This matches the reference C2
+  allocation: `this` in EBX, `marker` in EDI, `segmentResume`/`app` in ESI,
+  `keyCursor` in EBP, `0x1008` frame with `afterKey`/`segmentResume` stack
+  slots, and all body calls, branches, string loops, token parsing and data
+  references. The remaining 6-instruction diff is the `if (marker)`/do-while
+  loop-block shape: the reference reloads `segmentResume` at the top of the
+  back edge and reloads `EDI` before the tail, while the rebuilt body reloads
+  `ESI` in the latch, keeps the tail reachable on the initial-null path, and
+  adds the `if (source)` tail test; branch targets shift accordingly.
 - `ProcessMessage(unsigned char *)` `0x10002170` is exact (100%): remove the
   redundant inner `return 1;` from the type-23 arm so VC6 shrink-wraps the
   `push esi`/`push edi` saves after the null-check return and shares the
