@@ -433,6 +433,7 @@ void SAIL_MESH::ChangeColors(int blockedColor, int normalColor)
 
 void SAIL_MESH::UpdateNeighbors(int index)
 {
+    int group2 = 0;
     int group = g_map32[index];
     dword blockedColor = m_blockedColor;
     unsigned int blockedCount = 0;
@@ -448,7 +449,7 @@ void SAIL_MESH::UpdateNeighbors(int index)
         m_faces8[group].color = blockedColor;
     else
         m_faces8[group].color = m_normalColor;
-    int group2 = g_group8Map[group];
+    group2 = g_group8Map[group];
     blockedCount = 0;
     if (m_faces8[g_group8[group2 * 4 + 0]].color == blockedColor)
         ++blockedCount;

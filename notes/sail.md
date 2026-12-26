@@ -4,8 +4,8 @@ Status: **IN PROGRESS** (2026-12-26). All **86/86** reccmp
 function rows are implemented (`Implemented 100.00%`); reccmp `--nolib`
 Accuracy/Progress is **99.92%**, with `datacmp` **34 variables / 0 issues**,
 empty `verexp`, all **9 vtables 100%**, and a clean PE missed-method audit
-(0 blind, 0 unexplained gaps, 0 strong structure-only starts). 79 functions
-are raw 100% (82 effective including 3 reccmp-effective rows); the
+(0 blind, 0 unexplained gaps, 0 strong structure-only starts). 80 functions
+are raw 100% (82 effective including 2 reccmp-effective rows); the
 remaining 4 rows are compiler/source-shape residues (scheduling, x87 spill,
 stack-home swap, register choice, block layout) with every branch, field
 offset, call, string and data byte present. The target remains IN PROGRESS
@@ -16,7 +16,7 @@ until reccmp closure.
 | run | value |
 |---|---|
 | `reccmp --nolib` | Accuracy **99.92%**, Progress **99.92%**, Implemented **100.00% (86 / 86)** |
-| exact rows | **79 / 86** functions raw 100%; 3 reccmp-effective (`SAIL::SAIL`, `SAIL_MESH::UpdateNeighbors`, `SAIL_MESH_LOD1_LOW::CommitVertex`) = **82 / 86** effective 100%; 9 / 9 vtables 100.00%; 4 open rows listed below |
+| exact rows | **80 / 86** functions raw 100%; 2 reccmp-effective (`SAIL::SAIL`, `SAIL_MESH_LOD1_LOW::CommitVertex`) = **82 / 86** effective 100%; 9 / 9 vtables 100.00%; 4 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **34 variables, 0 issues** (tables, month names/date format, module strings, globals) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **9 tables, 100%**: `SAIL_BASE` `0x100100d0`, `Entity` `0x100100fc`, `SAIL` `0x10010124`, `SAIL_CLOTH` `0x1001023c`, `SAIL_MESH` `0x100102c0`, `SAIL_MESH_LOD0` `0x10010308`, `SAIL_MESH_LOD1` `0x10010370`, `SAIL_MESH_LOD1_LOW` `0x100103a4`, `ifstream` `0x100108ac` |
@@ -200,6 +200,12 @@ Reverse-engineered layout:
   the base fields while computing `offset = scale * m_normalOffset *
   m_render[index].pos` directly; the unparenthesized direct operand reproduces
   the reference FPU order, register assignment and schedule exactly (100.00%).
+- `SAIL_MESH::UpdateNeighbors`: matches 100.00% when the `group2` local is
+  declared with a default `0` initializer at the top and assigned
+  `g_group8Map[group]` after the first face-color pass; VC6 then encodes the
+  tail stores with the pointer base as the SIB base (`[ecx+edx+0Ch]` /
+  `[eax+edx+0Ch]`). Without the top initializer the same instructions encode
+  base/index swapped (`[edx+ecx+0Ch]` / `[edx+eax+0Ch]`), 97.30% raw.
 - `SAIL_MESH::ChangeColors`/`SAIL_MESH_LOD1::ChangeColors` follow the reference
   face-color propagation (each lower face whose color was `m_color2` updates
   the paired upper-slot face to `a`; non-matching lower face gets `b`), with
