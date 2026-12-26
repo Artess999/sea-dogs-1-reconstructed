@@ -1539,65 +1539,65 @@ int LAYER::UpdateCamera(int slot, const ENGINE_CAMERA_RECORD *desc)
 {
     if (desc == 0)
         return 0;
-    if (m_cameraCount <= 0)
-        return 0;
-    if (slot < 0 || slot >= 0x20)
-        return 0;
-    int index = m_cameraIndexMap[slot];
-    if (index < 0 || index >= 0x20)
+    int index = GetCameraIndexBySlot(slot);
+    if (index < 0)
         return 0;
 
-    ENGINE_CAMERA_RECORD *record = &m_cameras[index];
     dword flags = desc->m_flags;
     if (flags & 0x20)
-        record->m_enabled = desc->m_enabled;
+        m_cameras[index].m_enabled = desc->m_enabled;
     if (flags & 4)
     {
-        record->m_entityB = desc->m_entityB;
-        record->m_entityA = desc->m_entityA;
-        ENGINE_ENTITY *entityA = FindEntityInline(desc->m_entityA);
-        if (entityA != 0)
-            entityA->m.m_flags2 |= 2;
-        ENGINE_ENTITY *entityB = FindEntityInline(record->m_entityB);
-        if (entityB != 0)
-            entityB->m.m_flags2 |= 2;
+        m_cameras[index].m_entityB = desc->m_entityB;
+        m_cameras[index].m_entityA = desc->m_entityA;
+        int entityA = m_cameras[index].m_entityA;
+        if (m_entityCount != 0 && entityA >= 10 && entityA < 0x2800)
+        {
+            int mapped = m_handleMap[entityA];
+            if (mapped >= 0 && mapped < m_entityCount && m_entities[mapped] != 0)
+            {
+                ENGINE_ENTITY *resolvedA = m_entities[m_handleMap[entityA]];
+                if (resolvedA != 0)
+                    resolvedA->m.m_flags2 |= 2;
+            }
+        }
+        int entityB = m_cameras[index].m_entityB;
+        if (m_entityCount != 0 && entityB >= 10 && entityB < 0x2800)
+        {
+            int mapped = m_handleMap[entityB];
+            if (mapped >= 0 && mapped < m_entityCount && m_entities[mapped] != 0)
+            {
+                ENGINE_ENTITY *resolvedB = m_entities[m_handleMap[entityB]];
+                if (resolvedB != 0)
+                    resolvedB->m.m_flags2 |= 2;
+            }
+        }
     }
     if (flags & 0x10)
     {
-        record->m_unk_40 = desc->m_unk_40;
-        record->m_unk_14 = desc->m_unk_14;
+        m_cameras[index].m_unk_40 = desc->m_unk_40;
+        m_cameras[index].m_unk_14 = desc->m_unk_14;
     }
     if (flags & 1)
-    {
-        record->m_rect[0] = desc->m_rect[0];
-        record->m_rect[1] = desc->m_rect[1];
-        record->m_rect[2] = desc->m_rect[2];
-        record->m_rect[3] = desc->m_rect[3];
-    }
+        memcpy(m_cameras[index].m_rect, desc->m_rect, sizeof(m_cameras[index].m_rect));
     if (flags & 2)
     {
-        record->m_vecB[0] = desc->m_vecB[0];
-        record->m_vecB[1] = desc->m_vecB[1];
-        record->m_vecB[2] = desc->m_vecB[2];
-        record->m_vecA[0] = desc->m_vecA[0];
-        record->m_vecA[1] = desc->m_vecA[1];
-        record->m_vecA[2] = desc->m_vecA[2];
+        memcpy(m_cameras[index].m_vecB, desc->m_vecB, sizeof(m_cameras[index].m_vecB));
+        memcpy(m_cameras[index].m_vecA, desc->m_vecA, sizeof(m_cameras[index].m_vecA));
     }
     if (flags & 8)
-        record->m_fov = desc->m_fov;
+        m_cameras[index].m_fov = desc->m_fov;
 
-    int width = (int)record->m_rect[2] - (int)record->m_rect[0];
-    int height = (int)record->m_rect[3] - (int)record->m_rect[1];
-    record->m_width = width;
-    record->m_height = height;
-    record->m_centerX = (int)record->m_rect[0] + width / 2;
-    record->m_centerY = (int)record->m_rect[1] + height / 2;
-
-    float tangent = (float)tan(1.570000f - record->m_fov * 0.5f);
-    record->m_tan = tangent;
-    if (tangent != 0.0f && record->m_width != 0)
+    float fov = m_cameras[index].m_fov;
+    float tangent = (float)tan(1.570000f - fov * g_f_half);
+    m_cameras[index].m_width = (int)m_cameras[index].m_rect[2] - (int)m_cameras[index].m_rect[0];
+    m_cameras[index].m_height = (int)m_cameras[index].m_rect[3] - (int)m_cameras[index].m_rect[1];
+    m_cameras[index].m_centerX = (int)m_cameras[index].m_rect[0] + m_cameras[index].m_width / 2;
+    m_cameras[index].m_centerY = (int)m_cameras[index].m_rect[1] + m_cameras[index].m_height / 2;
+    m_cameras[index].m_tan = tangent;
+    if (tangent != g_f_zero && m_cameras[index].m_width != 0)
     {
-        record->m_aspect = (float)record->m_height / (float)record->m_width / tangent;
+        m_cameras[index].m_aspect = (float)m_cameras[index].m_height / (float)m_cameras[index].m_width / tangent;
     }
     return 1;
 }
