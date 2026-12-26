@@ -707,17 +707,13 @@ BOOL CMainMap::GetWar(long exist_layer, long x, long y, long first_nation, long 
     }
     catch (int e)
     {
-        if (g_log)
-        {
-            g_log->AppendTrace((void *)e);
-            g_log->AppendTrace(g_logGetWar);
-        }
+        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace(g_logGetWar);
         throw 0;
     }
     catch (...)
     {
-        if (g_log)
-            g_log->AppendTrace(g_logGetWar);
+        g_log->AppendTrace(g_logGetWar);
         throw;
     }
 }
