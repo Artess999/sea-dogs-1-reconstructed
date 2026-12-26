@@ -957,13 +957,7 @@ long NAVIGATOR::Realize(dword, long viewIndex)
 
     if (m_ui.m_currentShip && !m_api->GetCameraSlotByIndex(viewIndex))
     {
-        float width = (float)m_ui.m_width;
-        float height = (float)m_ui.m_height;
-        RECT_F rect;
-        rect.left = 0.0f;
-        rect.right = width;
-        rect.bottom = height;
-        rect.top = 0.0f;
+        RECT_F rect = {0.0f, (float)m_ui.m_width, (float)m_ui.m_height, 0.0f};
         m_api->SetFontClipRect(rect, 0);
         ids[0] = 23;
         ids[1] = 27;
@@ -994,12 +988,14 @@ long NAVIGATOR::Realize(dword, long viewIndex)
                 if (mapMode & 4)
                 {
                     float panelLeft = (float)m_ui.m_width - 128.0f - 5.5f;
-                    float barX = (mapMode & 1) ? 138.0f : 5.0f;
-                    float barTop = barX + 14.0f;
+                    float barX = 138.0f;
+                    if (!(mapMode & 1))
+                        barX = 5.0f;
                     quadRect.left = panelLeft;
                     quadRect.right = panelLeft + 128.0f;
-                    quadRect.top = barTop;
                     quadRect.bottom = barX;
+                    float barTop = barX + 14.0f;
+                    quadRect.top = barTop;
                     quadUV.uLeft = 0.0f;
                     quadUV.uRight = 1.0f;
                     quadUV.vTop = 0.4140625f;
@@ -1065,19 +1061,23 @@ long NAVIGATOR::Realize(dword, long viewIndex)
                 dword flags = (dword)m_map.m_mapMode;
                 if (flags & 2)
                 {
-                    float yoff = (flags & 4) ? 13.0f : 0.0f;
-                    float barX = (flags & 1) ? 138.0f : 5.0f;
+                    float yoff = 0.0f;
+                    if (flags & 4)
+                        yoff = 13.0f;
                     float panelLeft = (float)m_ui.m_width - 128.0f - 5.5f;
-                    float y0 = barX + yoff + 2.0f;
-                    float y1 = y0 + 58.0f;
+                    float barX = 138.0f;
+                    if (!(flags & 1))
+                        barX = 5.0f;
                     quadRect.left = panelLeft;
                     quadRect.right = panelLeft + 128.0f;
-                    quadRect.top = y1;
-                    quadRect.bottom = y0;
                     quadUV.uLeft = 0.0f;
                     quadUV.uRight = 1.0f;
+                    float y0 = barX + yoff + 2.0f;
+                    float y1 = y0 + 58.0f;
                     quadUV.vTop = 0.921875f;
                     quadUV.vBottom = 0.0f;
+                    quadRect.bottom = y0;
+                    quadRect.top = y1;
                     BuildQuadColor(quadRect, quadUV, m_map.m_verts);
                     m_renderService->DrawProjectedTriangles((dword)&m_map.m_verts[0],
                                                             (dword)(dword)m_map.m_gunsInfoTexture);
@@ -1094,10 +1094,10 @@ long NAVIGATOR::Realize(dword, long viewIndex)
                         m_api->SetCurrentFontPage((dword)m_map.m_font);
                         sprintf(buffer, g_formatDecimalInt, m_ui.m_currentShip->m_gauges[i].m_value);
                         x = panelLeft + xOffsets[i - 1] + 2.0f;
-                        textWidth = FloatToInt(TruncToFloat(m_api->MeasureCurrentText(buffer)));
-                        int drawX = (int)(x - (float)textWidth * 0.5f);
-                        int drawY = (int)(barX + yOffsets[i - 1] + yoff);
-                        m_api->DrawCurrentPageText((dword)drawX, (dword)drawY, buffer);
+                        textWidth = (int)(float)m_api->MeasureCurrentText(buffer);
+                        float drawX = x - (float)textWidth * 0.5f;
+                        float drawY = barX + yOffsets[i - 1] + yoff;
+                        m_api->DrawCurrentPageText((dword)(int)drawX, (dword)(int)drawY, buffer);
                     }
                 }
             }
@@ -1121,10 +1121,10 @@ long NAVIGATOR::Realize(dword, long viewIndex)
             m_ui.m_ammoCounts[NAV_AMMO_BOMBS] = m_ui.m_currentShip->GetItemCount(g_ammoItemNameBombs);
         }
         float buttonX = 5.0f;
-        quadUV.uLeft = 0.0062500001f;
-        quadUV.uRight = 1.0f;
         quadUV.vTop = 0.7875000238f;
+        quadUV.uLeft = 0.0062500001f;
         quadUV.vBottom = 0.0062500001f;
+        quadUV.uRight = 1.0f;
         if (!m_ui.m_hideInterface)
         {
             if (m_ui.m_currentShip)
@@ -1212,22 +1212,21 @@ long NAVIGATOR::Realize(dword, long viewIndex)
             compassRect.bottom = (float)(m_map.m_compassCenterY - 64);
             compassRect.top = (float)(m_map.m_compassCenterY + 64);
             BuildQuad(compassRect, m_map.m_verts);
-            dword compassTex = (dword)m_map.m_compassGearTextureB;
-            m_renderService->DrawProjectedTriangles((dword)&m_map.m_verts[0], (dword)compassTex);
-            m_renderService->DrawProjectedTriangles((dword)&m_map.m_verts[3], (dword)compassTex);
+            m_renderService->DrawProjectedTriangles((dword)&m_map.m_verts[0], (dword)m_map.m_compassGearTextureB);
+            m_renderService->DrawProjectedTriangles((dword)&m_map.m_verts[3], (dword)m_map.m_compassGearTextureB);
             if (m_map.m_coordinator)
             {
                 m_api->SetCurrentFontPage((dword)m_map.m_font);
                 float windSpeed = m_map.m_coordinator->GetFloat(0);
                 sprintf(m_map.m_speedText, g_formatSpeedFloat, current ? current->m_speed.z * 33.0f : -1.0f);
                 sprintf(m_map.m_windSpeedText, g_formatWindSpeedFloat, windSpeed * 12.0f);
-                int speedWidth = DoubleToInt(TruncToDouble(m_api->MeasureCurrentText(m_map.m_speedText)));
+                int speedWidth = (int)(float)m_api->MeasureCurrentText(m_map.m_speedText);
                 int speedX = (int)((float)(m_map.m_compassCenterX - 46) - (float)speedWidth * 0.5f);
-                int speedY = (int)((double)(m_map.m_compassCenterY + 49));
+                int speedY = (int)(float)(m_map.m_compassCenterY + 49);
                 m_api->DrawCurrentPageText((dword)speedX, (dword)speedY, m_map.m_speedText);
-                int windWidth = DoubleToInt(TruncToDouble(m_api->MeasureCurrentText(m_map.m_windSpeedText)));
+                int windWidth = (int)(float)m_api->MeasureCurrentText(m_map.m_windSpeedText);
                 int windX = (int)((float)(m_map.m_compassCenterX + 47) - (float)windWidth * 0.5f);
-                int windY = (int)((double)(m_map.m_compassCenterY + 49));
+                int windY = (int)(float)(m_map.m_compassCenterY + 49);
                 m_api->DrawCurrentPageText((dword)windX, (dword)windY, m_map.m_windSpeedText);
             }
         }

@@ -2080,3 +2080,41 @@ The independent boundary audit (`docs/parser-boundary-audit-2026-12-26.md`; full
 Changed rows: `0x100037e0` NAVIGATOR::ProcessMessage(unsigned char *), `0x1000f780` _strcmp, `0x10011575` ___crtGetStringTypeA, `0x1001261e` ___crtLCMapStringA.
 
 Canonical `--nolib` and `_full` reports were regenerated after the parser boundary fix.
+
+## `NAVIGATOR::Realize` 77.63% -> 93.80% (2026-12-26)
+
+Rechecked `0x10005700` against `ref/rea/ida/NAVIGATOR/asm/10005700.asm` and
+reconstructed the reference source forms for the HUD blocks:
+
+1. `RECT_F rect` is aggregate-initialized from `m_ui.m_width`/`m_ui.m_height`
+   for `SetFontClipRect` (removed the temporary `width`/`height` locals), which
+   matches the reference prologue fild/fstp schedule.
+2. The single-line ternaries for `barX` and `yoff` are assignment + `if`
+   overrides (`barX = 138.0f; if (!(flags & 1)) barX = 5.0f;`), matching the
+   reference default-store/branch shape in both gauge blocks.
+3. The gauge status/info quad fields are written in reference order: left,
+   right, bottom/top, then `quadUV` fields; `barTop` is computed after
+   `quadRect.bottom` and `quadRect.top = barTop` follows it. The button
+   `quadUV` initializer stores in the reference order (vTop, uLeft, vBottom,
+   uRight).
+4. The label loop uses float intermediates (`float drawX`, `float drawY`) so
+   the call-site `__ftol` sequence and right-to-left push order match the
+   reference (`drawY` ftol, push; `drawX` ftol, push), and the measure cast is
+   `(int)(float)MeasureCurrentText`.
+5. The speed/wind width and coordinate conversions use the reference
+   float round-trip (`(int)(float)MeasureCurrentText(...)`,
+   `(int)(float)(m_compassCenterY + 49)`) instead of the previous double
+   wrappers, and the compass texture is passed directly at both call sites
+   (no cached `compassTex` local), matching the reference reload sequence.
+
+Remaining residue is compiler tie-break only: the frame is now `0x190` and
+arrays/struct fields match, but the scalar stack-slot packing keeps the
+`panelLeft`/`barX` pair at `-0x164` and `speedWidth`/`current` at `-0x168`
+instead of the reference `-0x168`/`-0x164`/`-0x160`/`-0x15C` grouping; the
+compass speed block also schedules centerY before centerX (reference x87
+order evaluates the x term first), and a few prologue/first-block stores have
+one-instruction scheduling differences. No missing logic or handler remains.
+
+Module measured **94.95% / 94.95%**, Implemented **100.00% (97/97)**,
+`.text` parity `0x12590`, `datacmp` 362 variables / 0 issues, `verexp` empty,
+6/6 vtables 100%.
