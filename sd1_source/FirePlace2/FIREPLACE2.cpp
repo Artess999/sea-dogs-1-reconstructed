@@ -69,6 +69,8 @@ FIREPLACE2::~FIREPLACE2()
         m_renderer->RemoveLight(m_secondNodeHandle);
 }
 
+#pragma optimize("w", on)
+
 dword FIREPLACE2::Init(void *api)
 {
     m_api = (VAPI *)api;
@@ -100,6 +102,8 @@ dword FIREPLACE2::Init(void *api)
     m_firstNodeHandle = -1;
     return 1;
 }
+
+#pragma optimize("w", off)
 
 long FIREPLACE2::Realize(dword delta, long)
 {
