@@ -548,6 +548,8 @@ char g_lcoreLoadCharactersName[24] = "LCORE::LoadCharacters()";
 char g_lcoreAdvanceStoryLineName[39] = "LCORE::AdvanceStoryLine(long sl_index)";
 // GLOBAL: CORE 0x10017294
 char g_lcoreSetStoryLineQuestName[63] = "LCORE::SetStoryLineQuest(char * story_name, char * quest_name)";
+// GLOBAL: CORE 0x100178d0
+void * _TI1H;
 // GLOBAL: CORE 0x10019050
 char *g_cmdNames[14] = {
 // GLOBAL: CORE 0x10019088
