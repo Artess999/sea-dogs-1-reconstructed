@@ -2457,8 +2457,8 @@ char g_strResourceImagesDirG04[17];
 // GLOBAL: ENGINE 0x00436EDC
 char g_strCannotOpenTgaFile[21];
 
-// GLOBAL: ENGINE 0x00436EF4
-char g_strFileIsNot16Bit[22];
+// STRING: ENGINE 0x00436EF4
+// "\nfile is not a 16 bit"
 
 // GLOBAL: ENGINE 0x00436F0C
 char g_strEngineErrorMaxSpritesAlt[26];

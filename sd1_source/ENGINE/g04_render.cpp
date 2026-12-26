@@ -217,8 +217,8 @@ char *ENGINE::LoadSprite(int *outIndex, const char *fileName)
         desc.dwSize = sizeof(DDSURFACEDESC2);
         desc.dwFlags = 0x1007;
         desc.dwWidth = header.m_width;
-        desc.dwHeight = header.m_height;
         desc.ddsCaps.dwCaps = 0x840;
+        desc.dwHeight = header.m_height;
         desc.ddpfPixelFormat = ddpf;
         IDirectDrawSurface4 **surfaceSlot = (IDirectDrawSurface4 **)&m_sprites[index];
         hr = m_ddraw->CreateSurface(&desc, surfaceSlot, 0);
@@ -316,7 +316,7 @@ char *ENGINE::LoadSprite(int *outIndex, const char *fileName)
     }
 
     strcpy(g_localErrorText, fullName);
-    memcpy(g_localErrorText + strlen(g_localErrorText), g_strFileIsNot16Bit, 22);
+    strcat(g_localErrorText, "\nfile is not a 16 bit");
     return g_localErrorText;
 }
 

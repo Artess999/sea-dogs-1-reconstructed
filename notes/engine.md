@@ -2794,3 +2794,32 @@ inline `__asm` blocks in four ENGINE bodies.
 - Verification: no source change; reccmp row remains **97.57%** (281/288
   instruction matches), and the method queue marks `ENGINE:0x40c2f0` done as
   a compiler IV base-displacement residue (not an original-engine bug).
+
+## ENGINE::LoadSprite (2026-12-26)
+
+- `ENGINE::LoadSprite` (`0x40A3A0`, 1926 bytes) is raised from **94.28%** to
+  **95.38%** matching (was 550/584, now 557/584 instruction matches). The
+  source uses the reference's `DDSURFACEDESC2` field-store order (`dwWidth`,
+  `ddsCaps.dwCaps`, `dwHeight`) and appends the constant error suffix with
+  the literal `strcat(g_localErrorText, "\nfile is not a 16 bit")`, so VC6
+  emits the reference's fixed 22-byte copy (`rep movsd` x5 + `movsw`).
+- The reference string at `0x436EF4` is a string literal used only here, not
+  a global variable; the catalogue marker is changed from `GLOBAL` to `STRING`
+  (matching how the `"\n"` literal of `SERVER::AppendTrace` is catalogued).
+  `g04_render.cpp` needs the same per-file `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy
+  /Ow` profile as `g01_trace.cpp`/`g02_server.cpp`; the literal `strcat`
+  constant-folding and the reference descriptor schedule reproduce under it.
+- Remaining 27 differing instructions are compiler register/slot-allocation
+  tie-breaks only, functionally identical: the reference keeps the
+  `surfaceSlot` address in stack slot `0x30` (`mov ebx,[ebx]` for the Lock
+  receiver, fallback `mov ebx/ebp,[esp+0x30]` at depth checks, `esi` reload at
+  Unlock) while ours keeps that address in `ebx` and loads the receiver into
+  `eax`; consequently the `ddpf`/`desc` register colorings and the `idx` slot
+  (`0x30` vs `0x34`) shift. Candidate source forms (surface variable/pointer
+  aliases, declaration scopes/order, temp-buffer types, descriptor orders,
+  and flag matrices) did not change the allocator tie without losing the
+  matching depth-8 branch; probe evidence is from VC6 RTM 12.00.8168.
+- Verification: `reccmp --nolib` LoadSprite **95.38%**, ENGINE
+  Accuracy/Progress **97.90% / 97.54%**, `datacmp --all --verbose` **0
+  issues**; `method_queue.py refresh` keeps the row and it is marked done as
+  a register/slot-allocation residue.

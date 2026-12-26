@@ -1505,7 +1505,9 @@
       "RAIN_EXPORTS"
     ],
     "libs": [],
-    "cflags": ["/Ow"],
+    "cflags": [
+      "/Ow"
+    ],
     "ldflags": []
   },
   "RANSACK": {
@@ -2471,8 +2473,21 @@
       "g05_geom.cpp": [
         "/Od",
         "/Oi"
+      ],
+      "g04_render.cpp": [
+        "/Od",
+        "/Og",
+        "/Oi",
+        "/Ot",
+        "/Oy",
+        "/Ob2",
+        "/Gs",
+        "/Gy",
+        "/Ow"
       ]
     },
-    "ldflags": ["/INCLUDE:__CIsqrt"]
+    "ldflags": [
+      "/INCLUDE:__CIsqrt"
+    ]
   }
 }
