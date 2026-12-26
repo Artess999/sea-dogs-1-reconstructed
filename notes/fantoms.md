@@ -1,6 +1,6 @@
 # FANTOMS - world/cargo entity reconstruction
 
-Status: **IN PROGRESS** (2026-12-22, fourth pass). First pass complete:
+Status: **IN PROGRESS** (2026-12-26, fifth pass). First pass complete:
 **42/42** catalogued module bodies implemented and matched
 (`Implemented == function_count`); `datacmp` **7 variables / 0 issues**;
 `verexp` empty; all five vtables **100%**; PE structural missed-method audit
@@ -12,13 +12,13 @@ call, branch, field offset, string and store present.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.44%**, Progress **99.44%**, Implemented **42 / 42** (`function_count` 42) |
+| `reccmp --nolib` | Accuracy **99.56%**, Progress **99.56%**, Implemented **42 / 42** (`function_count` 42) |
 | exact rows | **40 / 42** function rows at 100%; 5 / 5 vtables 100%; 2 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **7 variables, 0 issues**, all MATCH: `g_fantoms_005` (`0.05f`), `g_fantoms_9` (`9.0f`), `g_fantoms_12` (`12.0f`), `g_fantoms_1p5` (`1.5f`), `g_zero` (`"0"`), `__adjust_fdiv`, `__pRawDllMain` |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **5 tables, 100%**: `Entity`, `FANTOMS`, `IDF`, `FantomTime`, `FantomShip` |
-| `build_debug_vc6.py` | `.text 0xaba0 bytes on both sides` (accepted vs analysis) |
-| `.text` | ref **0xabcc**, accepted **0xabb0** (-0x1c); module code range ref `0x10001000..0x10005070`; ProcessMessage PDB extent 0x1a66 vs ref IDA 0x1a6b (-5 bytes, see residues) |
+| `build_debug_vc6.py` | `.text 0xabb0 bytes on both sides` (accepted vs analysis) |
+| `.text` | ref **0xabcc**, accepted **0xabb0** (-0x1c); module code range ref `0x10001000..0x10005070`; ProcessMessage PDB extent 0x1a67 vs ref IDA 0x1a6b (-4 bytes, see residues) |
 | `.rdata` | ref **0xa30**, accepted **0xa30** (exact size), analysis **0xa50** (debug directory +0x20) |
 | `.data` | ref **0x29b8**, accepted/analysis **0x29b8**; module data block `0x1000d030..0x1000d86f` byte-identical; first data diff is CRT at `0x1000d870` |
 | `.reloc` | ref **0xaac**, ours **0xa50** (-0x5c) |
@@ -319,6 +319,39 @@ instructions/calls/branches/fields are present; function extent is
 `0x1a66` vs reference `0x1a6b` (-5 bytes). This is a stack-slot
 coloring/register-allocation tie-break, not missing logic.
 
+## ProcessMessage source-shape pass (2026-12-26)
+
+Rechecked the REA IDA body (`ref/rea/ida/FANTOMS/asm/10001530.asm`,
+`ref/rea/ida/FANTOMS/pseudocode/functions/10001530.c`) and naming: no
+reference literal carries `ProcessMessage` or `pData`; canonical
+`ProcessMessage(LPBYTE pData)` stays. Three reference source shapes were
+restored:
+
+- Money branch polarity: both flag branches now test `if (!m_event.m_flag)`
+  with the false-body first. This matches the reference `test; jne` layout and
+  lets VC6 strength-reduce the `200`/`100`/`400`/`2000 * classBonus` and
+  `500`/`300`/`200`/`2000 * shipClass` multiplications into the reference
+  `lea`/`shl` chains instead of `imul`.
+- The trait factor (`13 - owner->m_rankNum`, clamped to 1) is declared and
+  recomputed inside the 9-iteration trait loop, as the reference does; the loop
+  now matches instruction-for-instruction apart from register names.
+- Crew setup loads `minCrew` before `maxCrew`; `minCrew` is stored before the
+  scale-4 conditional and `maxCrew` after it, matching the reference store
+  order.
+
+ProcessMessage rose **86.92 -> 91.85%**; module accuracy/progress
+**99.44 -> 99.56%**. Remaining row differences are 13 diff blocks: the
+`isLarge`/`maxHp`/`hp`/`crew` stack-slot grouping (`isLarge` at `-0x284` vs
+reference `-0x27c`, reference separates `maxHp`/`maxCrew` at `-0x284` from
+`hp`/`crew` at `-0x26c`), the resulting `ebp` register choice (`shipClass` vs
+`isLarge`), event-setup scheduling around `sprintf`/`fantomNumber`, seven
+inlined `CalcWeight` copies whose register order (ecx/edx) differs with the
+base cargo variable live across the call, and branch displacements from the
+4-byte extent difference. All calls, branches, field offsets, strings and
+stores remain present. Verification: `reccmp --nolib` **99.56 / 99.56,
+42/42**; `datacmp` **7 variables / 0 issues**; `verexp` empty; vtable **5
+tables / 100%**; `.text 0xabb0` on both accepted and analysis sides.
+
 ## Row table
 
 | ref address | row name | score | note |
@@ -336,7 +369,7 @@ coloring/register-allocation tie-break, not missing logic.
 | 0x100012f0 | `FANTOMS::GetShipName` | 89.66 | single-scan fallthrough `strcpy`; register-allocation/epilogue tie-breaks |
 | 0x100013e0 | `FANTOMS::LoadGoods` | 100 | |
 | 0x100014d0 | `FANTOMS::CalcWeight` | 100 | |
-| 0x10001530 | `FANTOMS::ProcessMessage` | 86.92 | cursor word-walk prologue matches ref; frame 0x284; 21 inlined CalcWeight + 23 calls (ref 21/23); residual stack-slot grouping/register allocation (see section below) |
+| 0x10001530 | `FANTOMS::ProcessMessage` | 91.85 | cursor word-walk prologue matches ref; frame 0x284; money branches, trait loop and crew order aligned to ref; 21 inlined CalcWeight + 23 calls (ref 21/23); residual stack-slot grouping/register allocation (see section below) |
 | 0x10002fa0 | `IDF::IDF` | 100 | |
 | 0x10002ff0 | `IDF::\`scalar deleting destructor'` | 100 | |
 | 0x10003070 | `IDF::~IDF` | 100 | |
