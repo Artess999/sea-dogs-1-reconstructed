@@ -1970,3 +1970,25 @@ inline `__asm` blocks in four ENGINE bodies.
   Implemented **545/545**, ProcessInput **90.29%**, `LAYER::ExecuteNormal`
   **96.52%**, `datacmp --all --verbose` **504 variables / 0 issues**, `.text`
   parity **0x2b30a bytes on both sides** (RTM back end, `SD1_TC=rtm`).
+
+## G04_CACHE::DrawInstanceSimple (2026-12-26)
+
+- `G04_CACHE::DrawInstanceSimple` (`0x410860`) is raised from 38.24% to
+  **100.00%**. REA (`ref/rea/ida/ENGINE/asm/410860.asm`; Ghidra
+  `410860.c`) confirms the null/record-index guards, `m_flags |= 0x2000`,
+  animated `m_animIndex = 0` reset and `GetFrameCount` render loop, and the
+  `0x40` `DrawMesh` fallback.
+- Source shape: a single `return 1;` after `if (instance->m_flags & 2) { ... }
+  else if (instance->m_flags & 0x40) { ... }` (true-first, shared return) makes
+  VC6 shrink-wrap `push ebx` after the two early-return checks, test the stored
+  flags directly in `ebx`/`al`, and duplicate the return epilogue into both
+  branches exactly as the reference does. Direct `instance->m_flags` accesses
+  and calling the existing `GetFrameCount` (instead of a local `G04_ANIM_SET`)
+  reproduce the reference `mov ebx,[eax+0xc]`/`or bh,0x20` and inlined
+  `GetFrameCount` index math.
+- Naming recheck: the canonical symbol
+  `?DrawInstanceSimple@G04_CACHE@@QAEHPAUG04_TEXTURE_INSTANCE@@@Z` confirms the
+  class, return type and `G04_TEXTURE_INSTANCE *` parameter; reference strings
+  do not name the method or parameter, so `instance`/`drawCount` remain.
+- Verification: `reccmp --nolib` target **100.00%**, `datacmp --all --verbose`
+  **504 variables / 0 issues**.

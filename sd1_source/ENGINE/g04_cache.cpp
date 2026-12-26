@@ -268,29 +268,22 @@ int G04_CACHE::DrawInstanceSimple(G04_TEXTURE_INSTANCE *instance)
     if (recordIndex == -1)
         return 0;
 
-    dword flags = instance->m_flags | 0x2000;
-    instance->m_flags = flags;
-    if ((flags & 2) == 0)
+    instance->m_flags |= 0x2000;
+    if (instance->m_flags & 2)
     {
-        if ((flags & 0x40) != 0)
-            ViewAs<ENGINE_G12_RENDERER>(lpContext)->DrawMesh(reinterpret_cast<ENGINE_G12_MESH *>(recordIndex));
-        return 1;
-    }
+        if (recordIndex >= 0 && recordIndex < m_records[0].m_headerMax)
+        {
+            if (m_records[recordIndex].m_count > 0)
+                m_records[recordIndex].m_animIndex = 0;
+        }
 
-    int drawCount = -1;
-    if (recordIndex >= 0 && recordIndex < m_records[0].m_headerMax)
-    {
-        G04_CACHE_RECORD *record = &m_records[recordIndex];
-        if (record->m_count > 0)
-            record->m_animIndex = 0;
-        G04_ANIM_SET *set = record->m_frames[record->m_animIndex];
-        drawCount = set->m_count;
-    }
-
-    if (drawCount > 0)
-    {
+        int drawCount = GetFrameCount(recordIndex);
         for (int i = 0; i < drawCount; ++i)
             ViewAs<ENGINE>(lpContext)->RenderGeometry(recordIndex, i, 1);
+    }
+    else if (instance->m_flags & 0x40)
+    {
+        ViewAs<ENGINE_G12_RENDERER>(lpContext)->DrawMesh(reinterpret_cast<ENGINE_G12_MESH *>(recordIndex));
     }
     return 1;
 }
