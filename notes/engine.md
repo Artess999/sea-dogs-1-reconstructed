@@ -885,7 +885,16 @@ differences are compiler tie-breaks and implementation-detail residues.
   stream, never swapping only the two slot operands. A 2026-12-22 recheck
   confirmed functional identity against the IDA/Ghidra dumps and verified that
   no reference string names `ResetDirect3D` or its parameters; `width`/`height`
-  remain the canonical names.
+  remain the canonical names. A 2026-12-26 compiler-source follow-up confirmed
+  the refcounts from the stack-home operands (`gamma` 3: store, `filter`
+  reference, final QueryInterface; `primary` 2: store, final QueryInterface;
+  `width` 2: store, `fidiv`) and the tie dynamics (removing the `filter`
+  `&m_gamma` reference moves gamma into the 500-density tie and the three slots
+  settle to primary/width/gamma). Source probes with member/reference pointers,
+  parameter/local renames, declarations, redundant reads/stores and `this`
+  aliases either compile byte-identically with the same layout or change
+  instructions; the remaining `0x2c`/`0x30` swap is the VC6
+  `order_stack_object`/`sort_stack_slots_by_density` tie residue.
 - **`0x415820` `LAYER::Add_ChainNode` (100.00%, was 67.39%)**: REA confirms
   the recursive chain append, the first-child lookup, the sibling walk with
   the `g_strInfinityCycleAlt2` cycle check, and both `catch` handlers. The
