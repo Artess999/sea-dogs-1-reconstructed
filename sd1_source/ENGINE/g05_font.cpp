@@ -8,6 +8,9 @@
 #include <math.h>
 #include "g05_gdi.h"
 
+// Shared float constant (g12_math.cpp, 0x4312DC).
+extern const float g_f_one_1;
+
 // ---------------------------------------------------------------------------
 // ENGINE_FONT_MANAGER methods (global g_fontManager, 0x711F78).
 // ---------------------------------------------------------------------------
@@ -231,28 +234,23 @@ int ENGINE_FONT_MANAGER::MeasureText(int fontIndex, const char *text)
 {
     if (fontIndex < 0 || fontIndex >= 0x100)
         return 0;
-    ENGINE_FONT_DATA *font = m_fonts[fontIndex];
-    if (!font)
+    if (!m_fonts[fontIndex])
         return 0;
 
     double total = g_f_zero;
-    const unsigned char *p = (const unsigned char *)text;
+    const char *p = text;
     while (*p)
     {
-        unsigned char glyphIndex = font->m_charMap[*p];
-        ENGINE_GLYPH_BOUNDS *bounds = &font->m_glyphs[glyphIndex];
-        m_glyphRect.left = bounds->left;
-        m_glyphRect.right = bounds->right;
-        m_glyphRect.bottom = bounds->bottom;
-        m_glyphRect.top = bounds->top;
+        int glyphIndex = m_fonts[fontIndex]->m_charMap[*p];
+        m_glyphRect = m_fonts[fontIndex]->m_glyphs[glyphIndex];
         m_tempRect.left = 0.0f;
         m_tempRect.top = 0.0f;
 
-        float width = (m_glyphRect.right - m_glyphRect.left) * 256.0f + 1.0f;
+        float width = (m_glyphRect.right - m_glyphRect.left) * 256.0f + g_f_one_1;
         m_tempRect.right = width;
         m_tempRect.bottom = (m_glyphRect.bottom - m_glyphRect.top) * 256.0f;
 
-        if ((int)glyphIndex < font->m_glyphCount)
+        if (glyphIndex < m_fonts[fontIndex]->m_glyphCount)
             total += (double)width;
 
         ++p;
