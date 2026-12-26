@@ -12,7 +12,7 @@ and handler present.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.29%**, Progress **99.29%**, Implemented **35 / 35** (`function_count` 35) |
+| `reccmp --nolib` | Accuracy **99.36%**, Progress **99.36%**, Implemented **35 / 35** (`function_count` 35) |
 | `reccmp-datacmp --all --verbose` | **4 variables, 0 issues**: `s_firePhaseSpeed`, `g_fireFortTexture`, `g_soundService`, `g_log` - all MATCH |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **5 tables, 100%** (`0x100080a8`, `0x100080d4`, `0x10008108`, `0x10008138`, `0x100081a8`) |
@@ -96,7 +96,7 @@ reference's `add eax,0x10/4; mov [ebp+8],eax` parameter-slot updates.
 | 0x100018c0 | `CSmoke` ctor | `??0CSmoke@@QAE@XZ` | 100 |
 | 0x10001920 | `CSmoke` scalar deleting destructor | `??_GCSmoke@@UAEPAXI@Z` | 100 |
 | 0x10001950 | `CSmoke` plain destructor | `??1CSmoke@@UAE@XZ` | 100 |
-| 0x10001970 | `CSmoke::Init` | `?Init@CSmoke@@QAEXMMMHPAMJKMM@Z` | **91.25** |
+| 0x10001970 | `CSmoke::Init` | `?Init@CSmoke@@QAEXMMMHPAMJKMM@Z` | **93.75** |
 | 0x10001a70 | `CSmoke::Transform` | `?Transform@CSmoke@@QAEXPAM@Z` | 100 |
 | 0x10001ad0 | `CSmoke::Update` | `?Update@CSmoke@@QAEXKMM@Z` | 100 |
 | 0x10001d10 | `CSmoke::Draw` | `?Draw@CSmoke@@QAEXPAVSERVICE@@@Z` | 100 |
@@ -150,19 +150,32 @@ following codegen ties:
 expression folds back to the same direct memory load but flips that add's
 operand order to the reference `fld targetZ; fadd worldZ`.
 
-1. **`CSmoke::Init` 91.25.** Computing `localX` before the scalar initialization
-   block (`m_active`/`m_size`/`m_parity`/`m_countdown`) moves the stores into the
-   first row's FPU latency window and raises the row from 88.75 to 91.25. The
-   remainder is scheduler tie-break only: the reference starts the `m_active`/
-   `m_size`/`m_parity` stores before `faddp`/`fmul matrix[0]`, while ours emits
-   `faddp`/`fmul matrix[0]` first; the reference stores `m_countdown` during the
-   `localZ` row while ours stores it at the end of `localY`. From `0x19ec` to
-   `ret 0x24` the two streams are identical. All 840 whole-block orders of the
-   independent assignment/transform blocks were byte-compared to the reference;
-   none is exact, and splitting `localX` across the field stores makes VC6 emit
-   `fadd st(1)` + cleanup `fstp st(0)` instead of the reference `faddp`, so the
-   clean contiguous transform form is kept. `/Ow`/`/Oa` do not close the row and
-   lower the module total.
+1. **`CSmoke::Init` 93.75.** Placing `m_active`/`m_size` between the
+   `localX += offsetZ * matrix[2]` and `localX += offsetX * matrix[0]` terms,
+   `m_parity` after the last term, `m_countdown` between `m_fade` and
+   `m_elapsed`, and storing `m_localZ` after the zero stores raises the row from
+   91.25 to 93.75. The instruction multiset is identical to the reference (80
+   instructions, same call/data/branch operands); only two C2 tie-break groups
+   remain. In the first row the reference emits
+   `faddp; fld st(3); mov size; mov dl,bl` as
+   `mov dl,bl; mov size; faddp; fld st(3)` (a four-slot scheduler reorder), and
+   for the countdown/zero/loop tail the reference allocates the countdown
+   temporary to `eax` and hoists `mov edx,0x20`, while ours allocates it to
+   `edx` and emits `mov edx,0x20` after `fild`; from the loop onward the streams
+   are identical (the `fireExtentX`/`fireExtentZ` registers match the reference
+   in this allocation). Checked against C2's `c2/regalloc` scores/tie ordering
+   and `c2/sched` priority graph: source-order permutations of the 21 statements
+   (including all 120 late-order permutations and all 210 scalar placements),
+   combined/direct row expressions, inline transform/fire helpers, local
+   aliases/references, const/register/cast/literal/loop/index/declaration-order
+   variants, block scopes and optimization pragmas/flags (`/Ow`, `/Oa`, `/Op`,
+   `/Os`, `/Ot`, `/Ob1`, `/Oi-`, `/G3`-`/G6`, sizing/security flags) do not
+   produce both the reference early schedule and its countdown register; all
+   keep the same statements and calls, and none closes the row. All 840
+   whole-block orders were previously byte-compared, and splitting all three
+   scalar stores across the last `localX` term makes VC6 emit `fadd st(1)` +
+   cleanup `fstp st(0)` instead of `faddp`, so the current split is the closest
+   clean form.
 2. **`CSmokeContainer::ProcessMessage` 83.82.** The head copy, in-place
    `LPBYTE data` payload cursor (`add eax,0x10/4; mov [ebp+8],eax`),
    `flags & 0x80` split, 32-cloud search/clear loops, `CSmoke::Init` argument

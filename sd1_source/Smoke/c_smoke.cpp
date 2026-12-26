@@ -29,13 +29,11 @@ void CSmoke::Init(float x, float y, float z, int duration, float *matrix, long f
 
     float localX = offsetY * matrix[1];
     localX += offsetZ * matrix[2];
-    localX += offsetX * matrix[0];
-    m_localX = localX;
-
     m_active = 1;
     m_size = 0.3f;
+    localX += offsetX * matrix[0];
     m_parity = (byte)(flags & 1);
-    m_countdown = countdown;
+    m_localX = localX;
 
     float localY = offsetX * matrix[4];
     localY += offsetY * matrix[5];
@@ -45,11 +43,12 @@ void CSmoke::Init(float x, float y, float z, int duration, float *matrix, long f
     float localZ = offsetX * matrix[8];
     localZ += offsetY * matrix[9];
     localZ += offsetZ * matrix[10];
-    m_localZ = localZ;
-
     m_spawnAccum = 0;
     m_fade = 0.0f;
+    m_countdown = countdown;
     m_elapsed = 0.0f;
+    m_localZ = localZ;
+
     m_duration = (float)duration;
     m_invDuration = 1.0f / m_duration;
 
