@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (2026-12-26). Second pass complete: **70/70**
 module bodies implemented and matched (`Implemented == function_count`);
-`datacmp` **212 variables / 0 issues**; `verexp` empty; all **5 vtables
+`datacmp` **213 variables / 0 issues**; `verexp` empty; all **5 vtables
 100%**; PE structural audit clean in the module range. **64 / 70** function
 rows are raw 100%; the remaining 6 rows are compiler/source-shape residues
 (register allocation, stack-slot colouring, branch scheduling, x87 spill
@@ -28,14 +28,14 @@ Second pass (2026-12-19) focused on the low source-shape rows:
 |---|---|
 | `reccmp --nolib` | Accuracy **98.16%**, Progress **98.16%**, Implemented **100.00% (70 / 70)** |
 | exact rows | **64 / 70** functions raw 100%; **5 / 5** vtables 100.00%; 6 open rows listed below |
-| `reccmp-datacmp --all --verbose` | **212 variables, 0 issues** (all module strings, month tables, `g_log`, `g_keyTable` MATCH) |
+| `reccmp-datacmp --all --verbose` | **213 variables, 0 issues** (all module strings, month tables, `g_log`, `g_keyTable`, `_TI1H` MATCH) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **5 tables, 100%**: `CANNON_BASE` `0x100110c8` (11 slots), `Entity` `0x100110f4` (9), `CANNON` `0x10011514` (11), `CANNON_IDF` `0x10011624` (2), `CANNON_LIGHT` `0x1001162c` (1); no `CANNON_WORLD` vtable |
 | `.text` | ref `0xf18a`, accepted/analysis **`0xf10a`**; analysis/accepted `.text` both `0xf10a` |
 | `.rdata` / `.data` / `.reloc` | ref `0x1aef` / `0x2ad8` / `0x1132`; accepted `0x16ef` / `0x32b8` / `0x1060`; analysis `.rdata` debug-directory shift, `.data`/`.reloc` equal accepted |
 | toolchain | VS6 **SP3** (`C2` 12.00.**8447**, `C1`/`C1XX` 12.00.8472, `CL` 12.00.8168, `LINK` 6.00.8447) + RTM `VC98\LIB`, `/ML`, `/GX-`; Rich **LIB-DIFF**: ref 8 entries / ours 7, ref-only `0xc1c7b` (product 12 build 7291 x2), count diffs `0x10000` 53/51, `0xa1fe8` 74/72, `0xb20ff` 7/6, `0xc1c7b` 2/0, `0x131f62` 5/3; ours has 6 module objects `0x0b/8447` (ref 7) |
 | target row | `tools/recon/targets.json` CANNON: `libs` `[]`; cflags `["/Od", "/Og", "/Oi", "/Ot", "/Oy", "/Ob2", "/Gs", "/Gy", "/Ow"]` (unchanged from HEAD) |
-| catalogue | `reccmp/annotations/CANNON.cpp`: 70 FUNCTION, 145 LIBRARY, 212 GLOBAL, 5 VTABLE markers; `ref_inventory --check-catalogue` reports `module bodies: 70, marked: 215`; no missing module body |
+| catalogue | `reccmp/annotations/CANNON.cpp`: 70 FUNCTION, 145 LIBRARY, 213 GLOBAL, 5 VTABLE markers; `ref_inventory --check-catalogue` reports `module bodies: 70, marked: 215`; no missing module body; `GLOBAL 0x10011b90 void * _TI1H` names the MSVC6 `__TI1H` ThrowInfo that every `try/catch` handler pushes |
 | structure audit | module range `0x10001000..0x10008910`: no `span_classes`/`unexplained_spans` entries in range; all 34 audit spans start at `0x10008a1f` or later (library/CRT region); `structure_only_strong` empty; `code_span_starts` only `0x1000d815` (`__seh_longjmp_unwind@4`, library); `rtti_unmarked` empty (`type_info` at `0x10013948`) |
 | `blindspots` | 296 reference procedures; 215 annotated at start, 0 interior-only, 0 documented-unannotated; **gap-unexplained: 3 (0 with non-padding bytes)**; 2 outside-IDA starts (**0 strong**), 0 Ghidra-only |
 

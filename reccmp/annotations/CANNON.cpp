@@ -566,6 +566,8 @@ char * g_months[12];
 void * g_log;
 // GLOBAL: CANNON 0x10014504
 void * g_keyTable;
+// GLOBAL: CANNON 0x10011b90
+void * _TI1H;
 
 // VTABLE: CANNON 0x100110c8
 class CANNON_BASE {};
