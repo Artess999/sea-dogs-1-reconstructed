@@ -210,7 +210,13 @@ and `WS_SLIDER.cpp`.
    the case changed the prologue/head copy and scored worse (96.16). The
    remaining difference is a VC6 register-allocation tie on the dead cursor
    pointer (`esi` reused as the load destination in the reference, `edx` in
-   ours), not missing logic.
+   ours), not missing logic. A raw-matching follow-up checked the old
+   `dword *arg` / `MESSAGE *` forms, pointer-parameter and local
+   declaration/name variants, literal/cast spellings, `break`/two-`if`/ternary
+   shapes, equivalent `0x385`/`0x387` rewrites, and per-function flags (`/Oa`,
+   `/Ob0`/`/Ob2`, `/O1`, `/Os`, `/Ot`, `/Ox`, `/Oy-`, `/G3`-`/G6`, `/Oi-`,
+   `/Og-`); every instruction-identical form still chose `edx`, and no flag
+   selected `esi`.
 
 ## Next
 
