@@ -236,25 +236,18 @@ int ENGINE_RENDER_CACHE::ResetColors()
     int count = m_colorCount;
     m_targetLayer = -2;
 
-    ENGINE *g04 = ViewAs<ENGINE>(lpContext);
     int i;
-    for (i = 0; i < count; ++i)
+    for (i = 0; i < m_colorCount; ++i)
     {
-        int handle = m_entries[i].GetHandle();
-        g04->SetSpriteSystemLocked(handle, 0);
-        g04->ReleaseSprite(handle);
+        ViewAs<ENGINE>(lpContext)->SetSpriteSystemLocked(*reinterpret_cast<const int *>(m_entries[i].m_handleBytes), 0);
+        ViewAs<ENGINE>(lpContext)->ReleaseSprite(*reinterpret_cast<const int *>(m_entries[i].m_handleBytes));
     }
 
     for (i = 0; i < count; ++i)
     {
-        byte red = m_entries[i].m_bytes[0];
-        byte green = m_entries[i].m_bytes[1];
-        byte blue = m_entries[i].m_bytes[2];
-        byte fallbackRed = m_entries[i].m_bytes[3];
-        byte fallbackGreen = m_entries[i].m_bytes[4];
-        byte fallbackBlue = m_entries[i].m_bytes[5];
         m_colorCount = i;
-        AddColor(red, green, blue, fallbackRed, fallbackGreen, fallbackBlue);
+        AddColor(m_entries[i].m_bytes[0], m_entries[i].m_bytes[1], m_entries[i].m_bytes[2], m_entries[i].m_bytes[3],
+                 m_entries[i].m_bytes[4], m_entries[i].m_bytes[5]);
     }
 
     return 1;
