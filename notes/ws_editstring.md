@@ -1,20 +1,20 @@
 # WS_EDITSTRING — first round record
 
 Status: **IN PROGRESS** (2026-12-26). 17 module functions plus the two
-`RECT_F` helpers, all implemented, Accuracy **99.88%**, Progress **99.88%**;
+`RECT_F` helpers, all implemented, Accuracy **99.91%**, Progress **99.91%**;
 `datacmp` 0 issues (2 variables, matched); both vtables 100; `verexp` empty;
 Rich set identical including counts (`COMPILER-MATCH`). The target row carries
 `/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy /Ow`, which clears `/O2`'s `/Gf` string
 pooling so repeated literals stay separate as in the reference; `/Ow` closed
 `Layout` (85.91 -> 100), storing `m_visible` before `GetScreenSize` closed
 `Init`, and the separate literals closed `ProcessMessage` (99.39 -> 100).
-Residue: `Realize` 0.9777.
+Residue: `Realize` 0.9833.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.88%**, Progress **99.88%**, Implemented 18/18 |
+| `reccmp --nolib` | Accuracy **99.91%**, Progress **99.91%**, Implemented 18/18 |
 | `datacmp --all` | 0 issues, 2 variables (`g_widget`, `g_rowHeight`, matched) |
 | `verexp` | empty |
 | `vtable` | 2 tables, both 100 |
@@ -92,9 +92,10 @@ controls keep in `d_types.h` but this module defines out of line).
 - `Realize` draws the frame (`vapi 0x5c`, `v23`), the caption from `m_scroll`
   (`vapi 0x54`, `v21`), the frame again with `drawRect.right += 2.0f`, and
   then the caret as the string `"|"` measured from a copy of
-  `m_text[m_scroll..m_cursor)`. The caret blinks with
-  `m_caretOn = (timeGetTime() % 500) > 250` and is drawn only when
-  `m_caretOn && m_active && m_inside`.
+  `m_text[m_scroll..m_cursor)`. A local `blink` is initialized from
+  `m_caretOn`, updated with `(timeGetTime() % 500) > 250` under `if
+  (m_active)`, copied back to `m_caretOn`, and guards the caret draw with
+  `blink && m_active && m_inside`.
 - `ProcessMessage` answers `0x0D`, `0x385`, `0x387`, `0x388`, `0x389`, `0x38A`,
   `0x38B`, `0x38C`, `0x390` (returns the buffer address), `0x398`, `0x399`
   (float scale, event `"f"`) and `0x39A`. `0x385` also stores
@@ -114,24 +115,27 @@ controls keep in `d_types.h` but this module defines out of line).
 
 ## Residues
 
-1. **`Realize` 0.9777.** Frame (`0x218`), slots, statements and almost every
-   instruction match the reference. Two fixes got it from 0.7887 to 0.9777:
-   the second `SetFontClipRect` shifts `drawRect.right` (not `top`) by 2.0 and
-   the uncentered-text branch evaluates `frameWidth = right - left` before
-   `MeasureText`. The remaining residue is a register-allocation/control-flow
-   tie-break around the caret blink. The reference source is the un-nested pair
-   `if (m_active) m_caretOn = ...;` followed by
-   `if (m_caretOn && m_active && m_inside) ...`; that emits a reload/test of
-   `m_caretOn` after the store and puts the comparison result in `eax` (also
-   colouring `edx`/`eax` in the caret's `strncpy`/`MeasureText` calls). Our
-   compiler colours those temporaries differently in the un-nested form
-   (`sbb ecx` and swapped `eax`/`edx` roles, 26 instruction differences), while
-   nesting the second check under `if (m_active)` gives identical semantics
-   without the redundant reload/test and recovers the reference colouring for
-   every other instruction (only 4 row differences: two early `je` targets, the
-   caret branch target and the missing reload/test). The 4-byte shorter body is
-   absorbed by `.text` alignment, so `Layout`/`ProcessMessage` tables stay at
-   their reference addresses.
+1. **`Realize` 0.9833.** Frame (`0x218`), slots, statements and every
+   instruction except four match the reference. The reference blink block is
+   the un-nested pair `if (m_active) m_caretOn = ...;` followed by
+   `if (m_caretOn && m_active && m_inside) ...`; with a plain member store that
+   source compiles at 86.11 (the `cvt.i32(cmp.gt)` result is coloured `ecx`
+   instead of `eax` and the caret block swaps `ecx`/`edx`/`eax`). Keeping the
+   blink state in a named local (`long blink = m_caretOn;`, updated under
+   `if (m_active)`, then `m_caretOn = blink;`, condition `blink && ...`)
+   recovers the reference `eax` colouring for the blink and the whole caret
+   block, raising it to 98.33. Only four rows differ: the compiler loads
+   `blink` from `m_caretOn` before the branch and keeps it in `eax` across the
+   join (`mov ecx,[m_active]; mov eax,[m_caretOn]; test ecx,ecx`) instead of
+   reloading `m_caretOn` after the join (`mov eax,[m_active]; test eax,eax;
+   je ...; ... mov eax,[m_caretOn]; test ...`). Compiler evidence:
+   `c2/lower/lower_select_sbb.c` materialises the unsigned `> 250` comparison
+   through `sbb`/`neg` and ties the result temp; giving that temp a second use
+   changes the allocator's colouring enough to recover the reference colours.
+   An idempotent duplicate store (`m_caretOn = blink; m_caretOn = blink;`)
+   reaches 100.00% (the redundant store is removed after register allocation),
+   but that is an artificial register-shaping statement, so the clean
+   single-store local form is kept.
 
 ## Missed-method audit (2026-12-13)
 

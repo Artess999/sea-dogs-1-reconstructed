@@ -128,23 +128,26 @@ long WS_EDITSTRING::Realize(dword, long)
     drawRect.right = drawRect.right + 2.0f;
     m_api->SetFontClipRect(drawRect, 0);
 
+    long blink = m_caretOn;
+
     if (m_active)
     {
-        m_caretOn = (timeGetTime() % 500) > 250;
+        blink = (timeGetTime() % 500) > 250;
+        m_caretOn = blink;
+    }
 
-        if (m_caretOn && m_active && m_inside)
-        {
-            char visibleText[0x200];
+    if (blink && m_active && m_inside)
+    {
+        char visibleText[0x200];
 
-            strncpy(visibleText, m_text + m_scroll, m_cursor - m_scroll);
-            visibleText[m_cursor - m_scroll] = 0;
+        strncpy(visibleText, m_text + m_scroll, m_cursor - m_scroll);
+        visibleText[m_cursor - m_scroll] = 0;
 
-            long textWidth = (long)m_api->MeasureText(m_font, visibleText);
-            drawRect.left = (float)textWidth + drawRect.left;
-            drawRect.Floor();
+        long textWidth = (long)m_api->MeasureText(m_font, visibleText);
+        drawRect.left = (float)textWidth + drawRect.left;
+        drawRect.Floor();
 
-            m_api->DrawFontText(m_font, &drawRect, "|", 0);
-        }
+        m_api->DrawFontText(m_font, &drawRect, "|", 0);
     }
 
     return 0;
