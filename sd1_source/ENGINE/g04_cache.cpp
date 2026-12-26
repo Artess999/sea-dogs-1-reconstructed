@@ -83,6 +83,9 @@ float G04_CACHE::GetAnimTime(int index)
     return m_records[index].m_animTime;
 }
 
+// The reference schedule keeps the animation counter as a load/inc/store split
+// around the matrix math; it needs the non-aliasing/no-Oa model of this TU.
+#pragma optimize("aw", off)
 double G04_CACHE::ComputeAnimation(int index, float time)
 {
     if (index < 0 || index >= m_records[0].m_headerMax)
@@ -164,6 +167,8 @@ double G04_CACHE::ComputeAnimation(int index, float time)
     }
     return (double)anim->m_length;
 }
+
+#pragma optimize("", on)
 
 float G04_CACHE::GetBounds(int index, float *outA, float *outB)
 {

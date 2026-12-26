@@ -234,8 +234,11 @@ differences are compiler tie-breaks and implementation-detail residues.
     seed `total` from `g_f_zero`, and `G04_CACHE::ComputeAnimation`/`GetBounds`/
     `GetInstanceDistance` (`0x4102C0`/`0x410650`/`0x410A50`) return `g_f_zero`
     for their zero paths, matching the reference `fld dword ptr [g_f_zero]`.
-    `GetInstanceDistance` is 100%; the other rows keep only scheduling/
-    register residues.
+    All three rows are 100%. `ComputeAnimation` uses a function-local
+    `#pragma optimize("aw", off)` so VC6 emits the reference load/inc/store
+    split for `g_animationUpdateCount` around the matrix math instead of a
+    fused memory increment; `GetBounds` and `GetInstanceDistance` keep the
+    normal `/Ow` model.
   - `G04_CACHE::AnimateInstance` (`0x410AC0`) now matches at 100%: the draw
     count is a ternary over `index` with the direct nested
     `m_records[index].m_frames[m_records[index].m_animIndex]->m_count`
