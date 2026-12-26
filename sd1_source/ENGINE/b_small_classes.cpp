@@ -105,8 +105,8 @@ ENGINE_FONT_MANAGER::~ENGINE_FONT_MANAGER()
 
 GEOMETRY::GEOMETRY()
 {
-    m_records[0].m_unk_00 = 0;
-    m_records[0].m_unk_04 = 0;
+    m_count = 0;
+    m_cacheLimit = 0;
     for (int i = 0; i < 0x1000; ++i)
     {
         m_records[i].m_partCount = 0;
@@ -116,7 +116,7 @@ GEOMETRY::GEOMETRY()
 
 GEOMETRY::~GEOMETRY()
 {
-    for (int i = 0; i < m_records[0].m_unk_00; ++i)
+    for (int i = 0; i < m_count; ++i)
     {
         if (m_records[i].m_partCount)
             operator delete(m_records[i].m_parts[0]);

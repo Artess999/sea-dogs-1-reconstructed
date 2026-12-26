@@ -829,6 +829,11 @@ struct ENGINE_GEOM_MATERIAL
     int m_subRecordCount;  // +0x24
 };
 
+struct ENGINE_GEOM_RAW_VECTOR
+{
+    dword m_unk[3];
+};
+
 struct ENGINE_GEOM_SUBMESH
 {
     dword m_skinCount;                // +0x00
@@ -836,9 +841,7 @@ struct ENGINE_GEOM_SUBMESH
     dword m_vertexCount;              // +0x08
     dword m_indexCount;               // +0x0C
     dword m_unk_10;                   // +0x10
-    dword m_unk_14;                   // +0x14
-    dword m_unk_18;                   // +0x18
-    dword m_unk_1C;                   // +0x1C
+    ENGINE_GEOM_RAW_VECTOR m_unk_14;  // +0x14 .. +0x1F
     dword m_flags;                    // +0x20
     dword m_unk_24;                   // +0x24
     ENGINE_GEOM_MATERIAL m_material;  // +0x28 .. +0x4F
@@ -848,9 +851,7 @@ struct ENGINE_GEOM_SUBMESH
 
 struct ENGINE_GEOM_SUBHDR
 {
-    dword m_unk_00;         // +0x00
-    dword m_unk_04;         // +0x04
-    dword m_unk_08;         // +0x08
+    ENGINE_GEOM_RAW_VECTOR m_unk_00;  // +0x00 .. +0x0B
     float m_scale;          // +0x0C
     dword m_unk_10;         // +0x10
     dword m_materialIndex;  // +0x14
@@ -887,21 +888,15 @@ union ENGINE_GEOM_EXTRA
 
 struct ENGINE_GEOM_RECORD
 {
-    int m_unk_00;                  // +0x0000 (record 0: cache count)
-    int m_unk_04;                  // +0x0004 (record 0: cache total)
-    int m_unk_08;                  // +0x0008
-    int m_unk_0C;                  // +0x000C
-    float m_extentX;               // +0x0010
-    float m_extentY;               // +0x0014
-    float m_extentZ;               // +0x0018
-    float m_minX;                  // +0x001C
-    float m_minY;                  // +0x0020
-    float m_minZ;                  // +0x0024
-    float m_radius;                // +0x0028
-    int m_partCount;               // +0x002C
-    ENGINE_GEOM_PART *m_parts[4];  // +0x0030 .. +0x003F
-    ENGINE_GEOM_EXTRA m_extra;     // +0x0040
-    char m_fileName[0xF8];         // +0x0044 .. +0x013B
+    int m_unk_00;                  // +0x0000
+    int m_unk_04;                  // +0x0004
+    CVECTOR m_extent;              // +0x0008 .. +0x0013
+    CVECTOR m_min;                 // +0x0014 .. +0x001F
+    float m_radius;                // +0x0020
+    int m_partCount;               // +0x0024
+    ENGINE_GEOM_PART *m_parts[4];  // +0x0028 .. +0x0037
+    ENGINE_GEOM_EXTRA m_extra;     // +0x0038
+    char m_fileName[256];          // +0x003C .. +0x013B
 };
 
 class GEOMETRY
@@ -911,7 +906,9 @@ public:
     ~GEOMETRY();
     int LoadFile(const char *fname, long pos);
 
-    ENGINE_GEOM_RECORD m_records[0x1000];  // +0x0000
+    int m_count;                           // +0x0000
+    int m_cacheLimit;                      // +0x0004
+    ENGINE_GEOM_RECORD m_records[0x1000];  // +0x0008
 };
 
 // Engine.ini file-name holder (global g_iniName at 0x7c8d30).

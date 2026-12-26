@@ -2459,6 +2459,10 @@
         "/Gs",
         "/Gy",
         "/Ow"
+      ],
+      "g05_geom.cpp": [
+        "/Od",
+        "/Oi"
       ]
     },
     "ldflags": ["/INCLUDE:__CIsqrt"]
