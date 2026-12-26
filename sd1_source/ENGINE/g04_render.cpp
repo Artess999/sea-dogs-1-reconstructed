@@ -6,10 +6,25 @@
 // Engine renderer / sprite / texture methods (0x40A000..0x40C2C0).
 // ---------------------------------------------------------------------------
 
-static word G04_ReadU16(const byte *data)
+#pragma pack(push, 1)
+
+struct G04_TGA_HEADER
 {
-    return (word)(data[0] | (data[1] << 8));
-}
+    byte m_idLength;        // +0x00
+    byte m_colorMapType;    // +0x01
+    byte m_imageType;       // +0x02
+    word m_colorMapOrigin;  // +0x03
+    word m_colorMapLength;  // +0x05
+    byte m_colorMapDepth;   // +0x07
+    word m_xOrigin;         // +0x08
+    word m_yOrigin;         // +0x0A
+    word m_width;           // +0x0C
+    word m_height;          // +0x0E
+    byte m_depth;           // +0x10
+    byte m_descriptor;      // +0x11
+};
+
+#pragma pack(pop)
 
 struct G04_TEXTURE_FILE_HEADER
 {
@@ -161,8 +176,9 @@ char *ENGINE::LoadSprite(int *outIndex, const char *fileName)
     if (hr != 0)
         return DirectDrawErrorMessage(hr);
 
-    char fullName[260];
-    strcpy(fullName, g_strResourceImagesDirG04);
+    char fullName[256];
+    memcpy(fullName, g_strResourceImagesDirG04, 17);
+    memset(fullName + 17, 0, sizeof(fullName) - 17);
     strcat(fullName, fileName);
     HANDLE hFile = CreateFileA(fullName, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
     if (hFile == INVALID_HANDLE_VALUE)
@@ -172,86 +188,86 @@ char *ENGINE::LoadSprite(int *outIndex, const char *fileName)
         return g_localErrorText;
     }
 
-    byte header[18];
+    G04_TGA_HEADER header;
     DWORD read;
-    ReadFile(hFile, header, 0x12, &read, 0);
-    word width = G04_ReadU16(header + 12);
-    word height = G04_ReadU16(header + 14);
-    byte depth = header[16];
+    ReadFile(hFile, &header, 0x12, &read, 0);
 
-    if (depth == 0x20)
+    if (header.m_depth == 0x20)
     {
-        int pixelCount = width * height;
-        byte *pixels = (byte *)operator new(4 * pixelCount);
+        byte *pixels = (byte *)operator new(4 * header.m_width * header.m_height);
         m_sprites[index] = pixels;
-        if (height > 0)
+        byte *row = pixels + 4 * header.m_width * (header.m_height - 1);
+        for (int y = 0; y < header.m_height; ++y)
         {
-            byte *row = pixels + 4 * width * (height - 1);
-            for (int y = 0; y < height; ++y)
-            {
-                ReadFile(hFile, row, 4 * width, &read, 0);
-                row -= 4 * width;
-            }
+            ReadFile(hFile, row, 4 * header.m_width, &read, 0);
+            row -= 4 * header.m_width;
         }
         CloseHandle(hFile);
-        m_spriteFlags[index] |= 1;
-        m_spriteHeights[index] = height;
-        m_spriteWidths[index] = width;
         *outIndex = index;
+        m_spriteFlags[index] |= 1;
+        m_spriteHeights[index] = header.m_height;
+        m_spriteWidths[index] = header.m_width;
         return 0;
     }
 
-    if (depth == 0x10 || depth == 0x08)
+    if (header.m_depth == 0x10 || header.m_depth == 0x08)
     {
         DDSURFACEDESC2 desc;
         memset(&desc, 0, sizeof(desc));
         desc.dwSize = sizeof(DDSURFACEDESC2);
         desc.dwFlags = 0x1007;
-        desc.dwHeight = height;
-        desc.dwWidth = width;
-        desc.ddpfPixelFormat = ddpf;
+        desc.dwWidth = header.m_width;
+        desc.dwHeight = header.m_height;
         desc.ddsCaps.dwCaps = 0x840;
-        hr = m_ddraw->CreateSurface(&desc, (LPDIRECTDRAWSURFACE4 *)&m_sprites[index], 0);
+        desc.ddpfPixelFormat = ddpf;
+        IDirectDrawSurface4 **surfaceSlot = (IDirectDrawSurface4 **)&m_sprites[index];
+        hr = m_ddraw->CreateSurface(&desc, surfaceSlot, 0);
         if (hr != 0)
             return DirectDrawErrorMessage(hr);
 
-        IDirectDrawSurface4 *surface = (IDirectDrawSurface4 *)m_sprites[index];
-        hr = surface->Lock(0, &desc, 1, 0);
+        hr = (*surfaceSlot)->Lock(0, &desc, 1, 0);
         if (hr != 0)
             return DirectDrawErrorMessage(hr);
 
         byte palette[768];
-        byte *temp8 = 0;
-        byte *temp16 = 0;
-        if (depth == 0x08)
+        byte *temp8 = (byte *)&m_sprites[index];
+        byte *temp16 = (byte *)&m_sprites[index];
+        if (header.m_depth == 0x08)
         {
-            temp8 = (byte *)malloc(width * height);
-            word origin = G04_ReadU16(header + 3);
-            word cmapLength = G04_ReadU16(header + 5);
-            ReadFile(hFile, palette + 3 * origin, 3 * cmapLength, &read, 0);
-            ReadFile(hFile, temp8, width * height, &read, 0);
+            temp8 = (byte *)malloc(header.m_width * header.m_height);
+            ReadFile(hFile, palette + 3 * header.m_colorMapOrigin, 3 * header.m_colorMapLength, &read, 0);
+            ReadFile(hFile, temp8, header.m_width * header.m_height, &read, 0);
         }
-        if (depth == 0x10)
+        if (header.m_depth == 0x10)
         {
-            temp16 = (byte *)malloc(2 * width * height);
-            ReadFile(hFile, temp16, 2 * width * height, &read, 0);
+            temp16 = (byte *)malloc(2 * header.m_width * header.m_height);
+            ReadFile(hFile, temp16, 2 * header.m_width * header.m_height, &read, 0);
         }
 
         WORD *dst = (WORD *)desc.lpSurface;
-        int pitch = desc.lPitch / 2;
-        bool is555 = (ddpf.dwGBitMask == 0x3E0);
 
-        if (depth == 0x10)
+        if (header.m_depth == 0x10)
         {
             WORD *src = (WORD *)temp16;
-            for (int y = 0; y < height; ++y)
+            if (ddpf.dwGBitMask == 0x3E0)
             {
-                for (int x = 0; x < width; ++x)
+                for (dword y = 0; y < header.m_height; ++y)
                 {
-                    WORD pixelValue = src[(height - y - 1) * width + x];
-                    if (!is555)
-                        pixelValue = (WORD)((pixelValue & 0x1F) | (2 * (pixelValue & 0xFFE0)));
-                    dst[y * pitch + x] = pixelValue;
+                    for (dword x = 0; x < header.m_width; ++x)
+                    {
+                        dst[y * (desc.lPitch >> 1) + x] = src[(header.m_height - y - 1) * header.m_width + x];
+                    }
+                }
+            }
+            else
+            {
+                for (dword y = 0; y < header.m_height; ++y)
+                {
+                    for (dword x = 0; x < header.m_width; ++x)
+                    {
+                        WORD pixelValue = src[(header.m_height - y - 1) * header.m_width + x];
+                        dst[y * (desc.lPitch >> 1) + x] = (WORD)((pixelValue & 0x1F) | (2 * (pixelValue & 0xFFE0)));
+                    }
                 }
             }
             free(temp16);
@@ -259,28 +275,40 @@ char *ENGINE::LoadSprite(int *outIndex, const char *fileName)
         else
         {
             byte *src = temp8;
-            for (int y = 0; y < height; ++y)
+            if (ddpf.dwGBitMask == 0x3E0)
             {
-                for (int x = 0; x < width; ++x)
+                for (dword y = 0; y < header.m_height; ++y)
                 {
-                    byte idx = src[(height - y - 1) * width + x];
-                    WORD pixelValue =
-                        (WORD)((palette[3 * idx] >> 3)
-                               + 4 * ((palette[3 * idx + 1] & 0xF8) + 32 * (palette[3 * idx + 2] & 0xF8)));
-                    if (!is555)
-                        pixelValue = (WORD)((pixelValue & 0x1F) | (2 * (pixelValue & 0xFFE0)));
-                    dst[y * pitch + x] = pixelValue;
+                    for (dword x = 0; x < header.m_width; ++x)
+                    {
+                        byte idx = src[(header.m_height - y - 1) * header.m_width + x];
+                        dst[y * (desc.lPitch >> 1) + x] =
+                            (WORD)((palette[3 * idx] >> 3) + ((palette[3 * idx + 1] << 2) & 0xFFE0)
+                                   + ((palette[3 * idx + 2] << 7) & 0xFC00));
+                    }
+                }
+            }
+            else
+            {
+                for (dword y = 0; y < header.m_height; ++y)
+                {
+                    for (dword x = 0; x < header.m_width; ++x)
+                    {
+                        byte idx = src[(header.m_height - y - 1) * header.m_width + x];
+                        WORD pixelValue = (WORD)((palette[3 * idx] >> 3) + ((palette[3 * idx + 1] << 2) & 0xFFE0)
+                                                 + ((palette[3 * idx + 2] << 7) & 0xFC00));
+                        dst[y * (desc.lPitch >> 1) + x] = (WORD)((pixelValue & 0x1F) | (2 * (pixelValue & 0xFFE0)));
+                    }
                 }
             }
             free(temp8);
         }
 
-        surface->Unlock(0);
+        (*surfaceSlot)->Unlock(0);
         CloseHandle(hFile);
         DDCOLORKEY colorKey;
         colorKey.dwColorSpaceLowValue = 0;
-        colorKey.dwColorSpaceHighValue = 0;
-        hr = surface->SetColorKey(8, &colorKey);
+        hr = (*surfaceSlot)->SetColorKey(8, &colorKey);
         if (hr != 0)
             return DirectDrawErrorMessage(hr);
         *outIndex = index;
@@ -288,7 +316,7 @@ char *ENGINE::LoadSprite(int *outIndex, const char *fileName)
     }
 
     strcpy(g_localErrorText, fullName);
-    strcat(g_localErrorText, g_strFileIsNot16Bit);
+    memcpy(g_localErrorText + strlen(g_localErrorText), g_strFileIsNot16Bit, 22);
     return g_localErrorText;
 }
 
