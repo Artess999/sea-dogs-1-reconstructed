@@ -1003,7 +1003,7 @@
 // ?LoadFont@IEngineApi@@UAEJPBD0@Z
 
 // FUNCTION: ENGINE 0x004119F0 SYMBOL
-// ?SetFontCacheClipRect@IEngineApi@@UAEXPBX@Z
+// ?ReleaseLoadedResource@IEngineApi@@UAEXPAX@Z
 
 // FUNCTION: ENGINE 0x00411A00 SYMBOL
 // ?DrawGlyphQuad@IEngineApi@@UAEJJPAME@Z
@@ -1087,7 +1087,7 @@
 // ?DrawSpriteQuads@ICoreApi@@UAEXKKKKKK@Z
 
 // FUNCTION: ENGINE 0x00411C10 SYMBOL
-// ?GetAnimTime@ICoreApi@@UAEMM@Z
+// ?GetMusicProgress@ISoundApi@@UAEMK@Z
 
 // FUNCTION: ENGINE 0x00411C20 SYMBOL
 // ??_EISoundApi@@UAEPAXI@Z

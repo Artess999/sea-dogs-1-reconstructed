@@ -3062,3 +3062,24 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
   `?ClipPolygonVertices@ENGINE_G12_RENDERER@@QAEHPAUENGINE_G12_VERTEX@@PBMMH@Z`;
   reference strings do not name the method or parameters. The method stays
   below 100 and is marked done in the queue.
+
+## Folded stub vtable name remap (2026-12-27)
+
+A live vtable audit of all 105 analysis builds (`compare_vtables`) found only
+ENGINE still below 100%: `IEngineApi` (0.8737), `IRenderApi` (0.9375),
+`ICoreApi` (0.7778), and `ISoundApi` (0.7143). All slot differences came from
+two ICF-folded stubs whose catalogue names did not match our analysis PDB:
+
+- Reference `0x4119F0` was catalogued `?SetFontCacheClipRect@IEngineApi@@UAEXPBX@Z`;
+  our build's survivor is `?ReleaseLoadedResource@IEngineApi@@UAEXPAX@Z` at
+  recomp `0x401F30`.
+- Reference `0x411C10` was catalogued `?GetAnimTime@ICoreApi@@UAEMM@Z`; our
+  build's survivor is `?GetMusicProgress@ISoundApi@@UAEMK@Z` at recomp
+  `0x402690`.
+
+Re-pointing both `SYMBOL` markers to the PDB survivors (folded-name rule)
+restores the two missing function pairings and all vtable slots; no source
+changed. Measured with the existing analysis build: `reccmp-vtable` **15/15
+tables 100%**; reccmp `--nolib` **Implemented 100.00% (545 / 545)**, Accuracy
+**98.03%**, Progress **98.03%**; `datacmp --all --verbose` 502 variables,
+0 issues; `verexp` empty; annotations lint clean.
