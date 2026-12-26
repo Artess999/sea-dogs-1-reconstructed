@@ -12,7 +12,10 @@
   sibling `CHARACTER_EDITOR` `CHARACTER_DATA::SerializeData`/`DeserializeData`
   schedule only with `/Ow` on that TU), and `a_action.cpp` (the reference
   `CORE_ACTION::LoadAction` aliasing-sensitive schedule and register split
-  match only with `/Ow` on that TU).  `/Od` clears `/O2`'s `/Gf` string
+  match only with `/Ow` on that TU); `g_lcore.cpp` uses function-scoped
+  `#pragma optimize("w", on)` around `LCORE::OpenDialogTerminal` and
+  `LCORE::AdvanceStoryLine` for the same aliasing-sensitive schedules.
+  `/Od` clears `/O2`'s `/Gf` string
   pooling, so string literals stay
   unnamed role-`'%'` data symbols as in the reference (`strcat(..., "\\")`
   takes C2's known-length `lower_strcat` path).  Rich fingerprint: `LIB-DIFF`
@@ -25,10 +28,10 @@
   `annotations_lint.py --strict` exits 0.
 - Final reccmp (`--nolib`):
   - **Implemented 100.00% (114 / 114)**
-  - **Accuracy 97.80% / Progress 97.80%**
-  - **92 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
-- `build_debug_vc6.py --target CORE`: `.text 0x155aa` bytes on both sides.
-- `reccmp-datacmp --target CORE --all --verbose`: **461 variables MATCH,
+  - **Accuracy 97.85% / Progress 97.85%**
+  - **95 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
+- `build_debug_vc6.py --target CORE`: `.text 0x1559a` bytes on both sides.
+- `reccmp-datacmp --target CORE --all --verbose`: **462 variables MATCH,
   0 issues**.  `reccmp-verexp`: empty.  `reccmp-vtable`: **7 vtables,
   100% match** (ACTION, Entity, LCORE, DIALOG, IDF, DATE, PLAYER).
 - `blindspots --module CORE`: `blind: 66 procedures, 5532 bytes`,
@@ -93,7 +96,10 @@
   shapes with full event arguments.  `AdvanceStoryLine` uses the reference
   `char name[260]` buffer, separate bounds (`sl_index < 0 || sl_index >=
   m_scriptCount`) and `m_isOpen` early returns, and the clamp branch before
-  the advance branch with its shared return epilogue.
+  the advance branch with its shared return epilogue; assigning
+  `m_currentRecord = m_recordCount - 1; cur = m_currentRecord;` inside a
+  `#pragma optimize("w", on)` scope reproduces the reference clamp store
+  order and `mov ecx, edx` `LoadRecord` receiver (100.00%).
 - `sd1_source/CORE/i_save.cpp` — `SaveGame` now clears and writes
   **`m_prevLocation` in-place** (no local copy), matching `this + 0xF4`;
   the temp save-file name copy uses `memcpy(..., sizeof(aResourceSavesT))` to
@@ -276,7 +282,6 @@ or handlers.
 | 0x10006960 | `LCORE::LoadCharacterFiles` | 96.34 | Functional identity: loop/cleanup CFG, frame 0x254, local slots and all loader reads match. Residue is C2 register/scheduler tie-breaks: the isPlayer test keeps the player in EAX instead of ECX, the env block reuses one player load instead of reloading for the flags test, and the meta/name blocks use ECX/EDX for the array base instead of EDX/EAX |
 | 0x1000c000 | `CORE_CompressFile` | 96.48 | RLE loops, frame and registers match; four independent load/push/xor pairs schedule in opposite order (compiler list-scheduler tie) |
 | 0x1000dd70 | `CORE_IDF::GetField` | 55.10 | Loop/name-pointer register roles and stack spill layout differ; logic and field offset verified |
-| 0x10008f00 | `LCORE::AdvanceStoryLine` | 97.39 | `name[260]`, split bounds/`m_isOpen` early-return checks, clamp-before-advance branch layout and try/catch/return shape match; remaining residue is the clamp assignment order (`cur = count - 1; m_currentRecord = cur;` stores `cur` before `m_currentRecord` in our build) and the following `LoadRecord` receiver (`mov ecx, [ebx+esi*4+0x338]` vs reference `mov ecx, edx`), 3 instruction slots net; behavior matches |
 | 0x10004680 | `LCORE::ProcessMessage` (3-arg) | 82.68 | Functional identity: nested `switch` dispatch, guards, rect copy and handlers match. Residue is frame/name-hash slot layout only: reference frame `0x190` vs ours `0x7c` (a 0x100-byte unreferenced local slot plus two 4-byte dead-init slots), local hash-bucket order, and the compiler tail-merging the two `SetPause` calls; no missing statement, guard, handler or body |
 | 0x100092d0 | `LCORE::CheckQuests` | 85.40 | Dispatcher/case order, separate buffer locals, direct AdvanceStoryLine call sites and reference self-compare bug restored; remaining differences are C2 tie-breaks: `players`/`found` stack slots swapped (0x1c/0x18 vs 0x18/0x1c), dead cursor increments folded to `lea` instead of `add`+`mov`, combined `mov ebp,[eax+ebp]` vs `add ebp,eax; mov ebp,[ebp]` in item/goods, and the item/goods success checks not cross-jumped |
 | 0x1000d5c0 | `CORE_PATH::ResolveIni` | 91.76 | C2 register/scheduling tie: prologue source-load hoist, `len` guard copy EAX vs EDX, IAT target hoist into EBX vs direct call + EBX strcat length; all statements match |

@@ -687,6 +687,10 @@ int LCORE::LoadQuest(const char *name, int loadAction)
 // 0x10008F00: AdvanceStoryLine.
 // ---------------------------------------------------------------------------
 
+// The reference keeps the record pointer in a register across the clamp's
+// field store and schedules the stored value before the local update; VC6 /Ow
+// reproduces both for this function.
+#pragma optimize("w", on)
 int LCORE::AdvanceStoryLine(long sl_index)
 {
     try
@@ -704,8 +708,8 @@ int LCORE::AdvanceStoryLine(long sl_index)
         cur++;
         if (cur >= (int)m_scripts[sl_index]->m_recordCount)
         {
-            cur = (int)m_scripts[sl_index]->m_recordCount - 1;
-            m_scripts[sl_index]->m_currentRecord = cur;
+            m_scripts[sl_index]->m_currentRecord = (int)m_scripts[sl_index]->m_recordCount - 1;
+            cur = m_scripts[sl_index]->m_currentRecord;
             m_scripts[sl_index]->LoadRecord(cur);
             g_action.LoadAction(m_slots[0].iface, name);
             return 1;
@@ -732,6 +736,8 @@ int LCORE::AdvanceStoryLine(long sl_index)
     }
     return 1;
 }
+
+#pragma optimize("", on)
 
 // ---------------------------------------------------------------------------
 // 0x100090F0: SetStoryLineQuest.
