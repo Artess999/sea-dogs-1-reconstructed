@@ -570,17 +570,13 @@ void __fastcall CMainMap::EditAnchorCallback(CEdit *e, char *Temp)
     }
     catch (int e)
     {
-        if (g_log)
-        {
-            g_log->AppendTrace((void *)e);
-            g_log->AppendTrace(g_logEditAnchorCallback);
-        }
+        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace(g_logEditAnchorCallback);
         throw 0;
     }
     catch (...)
     {
-        if (g_log)
-            g_log->AppendTrace(g_logEditAnchorCallback);
+        g_log->AppendTrace(g_logEditAnchorCallback);
         throw;
     }
 }

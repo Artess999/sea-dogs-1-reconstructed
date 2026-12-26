@@ -1639,7 +1639,7 @@ annotations lint clean. Naming recheck: the canonical decorated symbol
 `int __fastcall MapLayoutPositions(const char *, RECT *, int *, int *)`; no
 reference string names the parameters, so the semantic names are kept.
 
-## CMainMap::EditAnchorCallback functional identity and naming recheck (2026-12-23)
+## CMainMap::EditAnchorCallback functional identity and naming recheck (2026-12-23, rechecked 2026-12-27)
 
 REA IDA at `0x10009710` (`0x10009710..0x100098AE`, 414 bytes plus SEH
 handlers) confirms the complete body: when `e->m_result == 100` and
@@ -1662,12 +1662,15 @@ expressing the condition as `island != -2` with the `-1` test nested and the
 `-2` date check in the `else` branch reproduces the reference instruction stream
 exactly. Added the `g_soundApi` GLOBAL marker at `0x100559E8`, which resolves
 the `<OFFSET2>` operand. The row is now 100.00% with an empty diff and left the
-queue. Measured after a full rebuild: `.text 0x192aa bytes on both sides`;
-reccmp `--nolib` Accuracy **83.08%**, Progress **82.25%**, Implemented
-**197 / 199**; `datacmp` 698 variables, 0 issues; `verexp` empty; annotations
-lint clean. Naming recheck: the reference trace string `g_logEditAnchorCallback`
-reads `"void CMainMap::EditAnchorCallback(CEdit *e, char *Temp)"` and the
-canonical decorated symbol is `?EditAnchorCallback@CMainMap@@SIXPAVCEdit@@PAD@Z`,
+queue. On recheck (2026-12-27) the catch funclets again showed extra `test ecx,
+ecx; je` pairs: the reference calls `g_log->AppendTrace` directly with no null
+guard. Removing the redundant `if (g_log)` guards from both catch handlers
+restores the reference instruction stream and 100.00% matching. Measured after
+the rebuild: reccmp `--nolib` on the current tree shows the row at 100.00% and
+leaves the queue; `datacmp` 749 variables, 0 issues; `verexp` empty. Naming
+recheck: the reference trace string `g_logEditAnchorCallback` reads `"void
+CMainMap::EditAnchorCallback(CEdit *e, char *Temp)"` and the canonical
+decorated symbol is `?EditAnchorCallback@CMainMap@@SIXPAVCEdit@@PAD@Z`,
 confirming the existing `static void __fastcall` declaration and `e`/`Temp`
 parameter names; the remaining locals use semantic names.
 
