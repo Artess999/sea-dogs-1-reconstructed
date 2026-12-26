@@ -293,7 +293,7 @@ or handlers.
 | 0x10004680 | `LCORE::ProcessMessage` (3-arg) | 82.81 | Functional identity: nested `switch` dispatch, guards, rect copy and handlers match. Residue is frame/name-hash slot layout only: reference frame `0x190` vs ours `0x7c` (a 0x100-byte unreferenced local slot plus two 4-byte dead-init slots), local hash-bucket order, and the compiler tail-merging the two `SetPause` calls; no missing statement, guard, handler or body |
 | 0x100092d0 | `LCORE::CheckQuests` | 85.40 | Dispatcher/case order, separate buffer locals, direct AdvanceStoryLine call sites and reference self-compare bug restored; remaining differences are C2 tie-breaks: `players`/`found` stack slots swapped (0x1c/0x18 vs 0x18/0x1c), dead cursor increments folded to `lea` instead of `add`+`mov`, combined `mov ebp,[eax+ebp]` vs `add ebp,eax; mov ebp,[ebp]` in item/goods, and the item/goods success checks not cross-jumped |
 | 0x1000d5c0 | `CORE_PATH::ResolveIni` | 91.76 | C2 register/scheduling tie: prologue source-load hoist, `len` guard copy EAX vs EDX, IAT target hoist into EBX vs direct call + EBX strcat length; all statements match |
-| 0x1000ecb0 | `CORE_SCRIPT::LoadRecordByName` | 95.88 | Short early-failure block layout differs: reference shares the `count = 0; goto check` tail for m_isOpen/header/CreateFile and places it after the m_isOpen test; our source keeps a duplicate tail after the CreateFile check. Logic and all register roles match |
+| 0x1000ecb0 | `CORE_SCRIPT::LoadRecordByName` | 95.88 | Compiler block-layout tie-break: reference shares the `count = 0; goto check` tail for m_isOpen/header/CreateFile after the m_isOpen test and branches header/CreateFile backward to it; our clean goto form places the labelled join block after the last predecessor (CreateFile) and keeps the early inline copy. Logic and all register roles match; see compiler-source audit below |
 | 0x10003b50 | `LCORE::~LCORE` | 98.78 | Full deallocation order and register/prologue match, and the loop-end compare resolves to `NewFileName` on both sides after the BSS split (plain char-array `z_globals.cpp` linked immediately after `0_data.cpp`, class-typed `g_controls`/`g_action` in aligned `zz_globals.cpp`). Only the final loading-texture sign check encodes `cmp eax,ebx` instead of the reference `test eax,eax` (VC6 constant-candidate promotion) |
 
 The `0x10003580` find-loop immediate now resolves through the shared
@@ -1212,6 +1212,32 @@ VC6 relocate the labeled block after the CreateFile check.  Naming recheck:
 the canonical decorated symbol `?LoadRecordByName@CORE_SCRIPT@@QAEHPAD@Z`
 confirms `int __thiscall CORE_SCRIPT::LoadRecordByName(char *)`; no reference
 DLL/trace string mentions it, so the semantic parameter name `name` is kept.
+
+Compiler-source and probe audit (2026-12-27): C2 builds the initial CFG in C1
+tuple order and runs `cfg_remove_unreachable_blocks` -> `cfg_dfs_rpo` ->
+`cfg_relayout_rpo` (`c2/flowgraph/optimize_flow_graph_initial.c`,
+`cfg_build_edges.c`, `cfg_dfs_rpo.c`, `cfg_relayout_rpo.c`): the labelled
+`fail` join block is laid out after its last linear predecessor, so a single
+source label shared by m_isOpen/header/CreateFile always lands after the
+CreateFile test (the 96-instruction form), never after the first m_isOpen
+branch; `c2/postopt/block_mover.c` and `jump_optimize_sweep.c` preserve that
+order rather than rotating the label block. A source branch-over-jump tunnel
+(`invert_branch_over_jump`, `c2/common/invert_branch_over_jump.c`) can put an
+early fail block after the m_isOpen test (`jnz body; fail; body`), but only
+while that block has the single m_isOpen predecessor; adding header/CreateFile
+targets moves it back, and the all-inline tunnel form leaves duplicate inline
+failure tails and swaps the reference `count=ebx`/`i=edi` register roles to
+`edi`/`ebx`. Probe sweeps over goto/inline/else/short-circuit/switch/do-while
+tunnel forms, fail-label placements and optimization flags reproduced only the
+known layouts (98-instruction duplicate tail, 96-instruction shared block after
+CreateFile, or 100-instruction tunnel duplicates); no clean source form reached
+the reference early shared-block rotation. The functional-identity 95.88%
+source (the original inline m_isOpen tail plus shared `fail:` tail) is kept.
+Naming recheck: `ref/MODULES/CORE.dll` contains no `LoadRecordByName` or
+`CORE_SCRIPT` string, and the canonical symbol
+`?LoadRecordByName@CORE_SCRIPT@@QAEHPAD@Z` still confirms
+`int __thiscall CORE_SCRIPT::LoadRecordByName(char *)`; the semantic parameter
+name `name` stays.
 
 ## CORE_PATH::ResolveIni functional identity, signature and residue (2026-12-24)
 
