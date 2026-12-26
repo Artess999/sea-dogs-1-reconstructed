@@ -146,7 +146,13 @@ Row → module map (jump table at `0x10001218`): 0 `character_editor`,
    `GetScreenSize` setup uses `lea ecx`/`mov eax,[esi]` where the reference
    has `lea eax`/`mov edx,[esi]`; and the `screenSize[1]` load/store uses
    `edx` instead of `ecx`. Every call, store, branch, frame offset and operand
-   is present.
+   is present. Direct VC6 probes over `/O2 /Ow` component flags and
+   per-function `#pragma optimize`, zero-source types (`RECT`, `RECT_F`,
+   `POINT`, `SIZE`, long arrays), all zero-field assignments, 24 zero-struct
+   field orders and all viewBox assignment orders cap at the same 91.76%
+   (78/85 instructions): the reference zero-constant split/register choice is
+   the same VC6 backend tie-break recorded for `SEA_SECTOR::Init` and
+   `DEMOLOGIC::Init`, not a missing statement.
 3. **`.data` 0xEC0 vs 0xE80.** The reference keeps two string literals that no
    code references — `"character_editor"` at `0x100071cc` and
    `"tools_shipeditor"` at `0x100071e0` (the first copies of both sit earlier,
