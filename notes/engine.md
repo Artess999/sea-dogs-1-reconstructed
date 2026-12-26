@@ -1887,9 +1887,9 @@ inline `__asm` blocks in four ENGINE bodies.
   dead-store-eliminate their derived vtables, reproducing the reference body:
   stores to `ENGINE_BASE`, `SERVER_API_BASE_4`, `ISoundApi`, `IRenderApi` and
   `ICoreApi` vtables, then `add ecx, 0x824; jmp ENGINE_IDF::~ENGINE_IDF`.
-- Folded-stub marker remaps required by this rebuild: `0x410B70` тЖТ
+- Folded-stub marker remaps required by this rebuild: `0x410B70` →
   `_ENGINE_TraceLog` (the log/stub group at recomp `0x418620`) and `0x411C10`
-  тЖТ `?GetAnimTime@ICoreApi@@UAEMM@Z` (folded with
+  → `?GetAnimTime@ICoreApi@@UAEMM@Z` (folded with
   `ISoundApi::GetMusicProgress` at recomp `0x402630`). With these, all 15
   catalogued vtables are 100% and Implemented is **545/545**.
 - Naming recheck: no reference string names the thunk or destructor; the thunk
