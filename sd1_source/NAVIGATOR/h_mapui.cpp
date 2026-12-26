@@ -534,38 +534,33 @@ int NAVIGATOR::BuildMapMask()
 
 void NAVIGATOR::UpdateTargets(int delta)
 {
+    int idx;
     if (!_strcmpi(m_world.m_mapName, g_oceanMapNameSkipTargets))
         return;
 
-    int idx;
     if (!m_ui.m_filterEnemies)
     {
-        idx = 0;
-        if (m_map.m_targetCount > 0)
+        for (idx = 0; idx < m_map.m_targetCount; ++idx)
         {
-            do
+            if (m_map.m_targets[idx].id != m_map.m_currentId)
             {
-                if (m_map.m_targets[idx].id != m_map.m_currentId)
+                SHIP_API *e = (SHIP_API *)m_api->GetEntity((dword)m_map.m_targets[idx].id);
+                if (e && !(e->unk_40 & 0x48))
                 {
-                    SHIP_API *e = (SHIP_API *)m_api->GetEntity((dword)m_map.m_targets[idx].id);
-                    if (e && !(e->unk_40 & 0x48))
+                    m_map.m_targets[idx].m_visibilityTimer += delta;
+                    if (m_map.m_targets[idx].m_visibilityTimer >= 4000)
+                        m_map.m_targets[idx].m_visibilityTimer = 4000;
+                    m_map.m_targets[idx].m_highlightTimer += delta;
+                    if (m_map.m_targets[idx].m_highlightTimer >= 4000)
                     {
-                        m_map.m_targets[idx].m_visibilityTimer += delta;
-                        if (m_map.m_targets[idx].m_visibilityTimer >= 4000)
-                            m_map.m_targets[idx].m_visibilityTimer = 4000;
-                        m_map.m_targets[idx].m_highlightTimer += delta;
-                        if (m_map.m_targets[idx].m_highlightTimer >= 4000)
-                        {
-                            m_map.m_targets[idx].m_highlightTimer = 4000;
-                            if (m_map.m_targets[idx].m_highlightEnabled)
-                                m_api->SetChainField((dword)m_map.m_targets[idx].id, 2, 4096, 1);
-                            m_map.m_targets[idx].m_highlightEnabled = 1;
-                            m_map.m_targets[idx].m_highlightApplied = 1;
-                        }
+                        m_map.m_targets[idx].m_highlightTimer = 4000;
+                        if (m_map.m_targets[idx].m_highlightEnabled)
+                            m_api->SetChainField((dword)m_map.m_targets[idx].id, 2, 4096, 1);
+                        m_map.m_targets[idx].m_highlightEnabled = 1;
+                        m_map.m_targets[idx].m_highlightApplied = 1;
                     }
                 }
-                ++idx;
-            } while (idx < m_map.m_targetCount);
+            }
         }
     }
 
@@ -581,7 +576,7 @@ void NAVIGATOR::UpdateTargets(int delta)
     {
         do
         {
-            if (i != idx)
+            if (idx != i)
             {
                 SHIP_API *e = (SHIP_API *)m_api->GetEntity((dword)m_map.m_targets[i].id);
                 if (e)
@@ -593,12 +588,11 @@ void NAVIGATOR::UpdateTargets(int delta)
                     else
                     {
                         int x0 = (int)(cur->m_matrix[12] / m_map.m_worldToMapScale);
-                        int y0 = (int)(cur->m_matrix[14] / m_map.m_worldToMapScale);
-                        int x1 = (int)(e->m_matrix[12] / m_map.m_worldToMapScale);
+                        int out[5];
+                        out[4] = (int)(cur->m_matrix[14] / m_map.m_worldToMapScale);
+                        out[1] = (int)(e->m_matrix[12] / m_map.m_worldToMapScale);
                         int y1 = (int)(e->m_matrix[14] / m_map.m_worldToMapScale);
-                        int out[4];
-                        out[1] = x1;
-                        if (!m_map.CheckPoint(x0, y0, x1, y1, 32, 24, out))
+                        if (!m_map.CheckPoint(x0, out[4], out[1], y1, 32, 24, out))
                         {
                             if (m_map.m_targets[i].m_highlightEnabled)
                                 m_api->SetChainField((dword)m_map.m_targets[i].id, 2, -4097, 2);

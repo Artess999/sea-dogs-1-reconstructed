@@ -3,10 +3,41 @@
 Status: **IN PROGRESS** (target closure still open). Current RTM measurement:
 
 - `Implemented: 100.00% (97/97)`
-- `Accuracy: 94.76%`, `Progress: 94.76%`
+- `Accuracy: 94.79%`, `Progress: 94.79%`
 - `.text` accepted/analysis parity: `0x12550` bytes on both sides
 - `datacmp` 362 variables / 0 issues, `verexp` empty, 6/6 vtables 100%
 - C4715 is expected for `SendTargetEvent` (reference leaves EAX unchanged on non-return paths); existing `h_mapui.cpp` C4244 warnings remain
+
+## `NAVIGATOR::UpdateTargets` 78.14% -> 80.22% (functional identity + stack layout pass, 2026-12-26)
+
+Rechecked `0x100083C0` against `ref/rea/ida/NAVIGATOR/asm/100083C0.asm`,
+the IDA pseudocode and the raw reference disassembly. All timer accumulation/
+clamps, highlight set/reset, `GetEntity`/`SetChainField` payloads, uninitialised
+`idx` skip path, both loop bounds, the four matrix/scale `__ftol` conversions,
+`CheckPoint(x0, y0, x1, y1, 32, 24, out)` and the `out[0]` visibility reset are
+present and equivalent.
+
+The decisive frame-layout finding is that the reference `0x1c` frame holds one
+20-byte local stack object at `[esp+0x18..0x2b]` (the `CheckPoint` output
+buffer): `out[0]` at `+0x18` is passed as `blocked`, `out[1]` at `+0x1c` holds
+`x1`, and `out[4]` at `+0x28` holds `y0`, with the `idx`/`i` spill slots at
+`+0x10`/`+0x14`. Expressing the block with `int out[5]`, `out[4] = cur->y`,
+`out[1] = e->x` and `CheckPoint(x0, out[4], out[1], y1, 32, 24, out)` (instead
+of separate `x1`/`y0` locals and `out[4]`) reproduces the reference frame,
+all stack-slot offsets, the `__ftol`/store schedule and the entire
+`CheckPoint` call/push sequence. Using `if (idx != i)` also matches the
+reference `cmp ebx,eax` operand order in the second loop.
+
+Residue: `idx` is still stack-resident (`[esp+0x10]`) in our first loop while
+the reference keeps it in `ebx`, spills/reloads it around the `x0` block and
+restores it at `0x10008618`; ours allocates `ebx` to the loop-live `4000`
+constant instead, updates `idx` through its stack slot and merges the two
+`visibilityTimer = 0` tails. That single C2 register-allocation tie accounts for
+the remaining three diff hunks (including the missing `mov ebx,[esp+0x10]` on
+the `filterEnemies` skip path); no missing branch, call or statement remains.
+Module measured Accuracy **94.79%**, Progress **94.79%**, Implemented
+**100.00% (97/97)**, `.text` parity `0x12550`, `datacmp` 362 variables / 0
+issues, `verexp` empty, 6/6 vtables 100%.
 
 ## `NAVIGATOR::UpdateGame` 79.50% -> 82.27% (functional identity pass, 2026-12-26)
 
