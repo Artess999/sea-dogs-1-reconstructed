@@ -51,8 +51,9 @@ dword MAN::Init(void *api)
     unk_2247C = 0;
     unk_22430 = 0;
     unk_22480 = 0;
-    m_actionId = (dword)m_actions[0].start_action;
-    m_actionEnd = (dword)m_actions[0].end_action;
+    int actionIndex = 0;
+    m_actionId = (dword)m_actions[actionIndex].start_action;
+    m_actionEnd = (dword)m_actions[actionIndex].end_action;
     m_accumulatedTime = 0;
     unk_22470 = 1;
     unk_22C1C = 0;
@@ -65,7 +66,7 @@ dword MAN::Init(void *api)
     unk_22C38 = 0;
     unk_22C3C = 0;
     unk_22C40 = 0;
-    memset(&m_visible, 0, sizeof(m_visible));
+    m_visible = 0;
     unk_22C44 = 0;
     unk_22C14 = 0;
     m_runEnabled = 0;
