@@ -89,9 +89,9 @@ struct FORT_RAW_VEC3
     }
 };
 
-__inline dword FORT::SendFortEvent(CVECTOR *hitPosition, FORT_RAW_VEC3 *direction)
+__inline dword FORT::SendFortEvent(CVECTOR hitPosition, FORT_RAW_VEC3 direction)
 {
-    dword eventId = (dword)m_api->Send_Event_For_Reply(0x0E, 0, 0, g_ss, 12, hitPosition, 12, direction);
+    dword eventId = (dword)m_api->Send_Event_For_Reply(0x0E, 0, 0, g_ss, 12, &hitPosition, 12, &direction);
     return eventId;
 }
 
@@ -207,8 +207,7 @@ dword FORT::ProcessMessage(LPBYTE pData)
 
                 m_api->Send_Message(0x200, m_ownerId, m_id, g_fsll, dmg, 12, &position, sourceHandle, m_id);
 
-                m_api->CreateEntityDefault(g_explosion, 40,
-                                           SendFortEvent(&CVECTOR(position), &FORT_RAW_VEC3(dirVector)));
+                m_api->CreateEntityDefault(g_explosion, 40, SendFortEvent(position, dirVector));
 
                 if (m_damageHandle != -1)
                 {

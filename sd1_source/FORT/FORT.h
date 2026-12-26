@@ -139,7 +139,7 @@ public:
     virtual dword ProcessMessage(LPBYTE pData);
 
     void FindTarget(float x, float y, float z, float dirYawSin, float dirYawCosine);
-    dword SendFortEvent(CVECTOR *hitPosition, FORT_RAW_VEC3 *direction);
+    dword SendFortEvent(CVECTOR hitPosition, FORT_RAW_VEC3 direction);
     char UpdateTarget(dword packedTarget, int index);
     void CollectTargets(int index, float x, float y, float z);
     void ReleaseTargets(int index);
