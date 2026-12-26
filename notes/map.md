@@ -1,5 +1,27 @@
 # MAP.dll - reconstruction notes (first pass)
 
+## CMainMap::CalculateOurEnemyHP catch-handler fix (2026-12-27)
+
+REA IDA at `0x10005230` shows both catch funclets (`0x10005310` /
+`0x10005344`) load `g_log` (`0x10055114`) and call `AppendTrace` directly with
+no null test, as in the other MAP EH bodies. The source's `if (g_log)` guards
+emitted two extra `test ecx, ecx; je` pairs, which were the only differences in
+the 97.98% row. Removing both guards makes the row **100.00%** with an empty
+diff. Functional identity recheck: the body sums
+`g_worldData.m_ships[m_enemyPatterns[i][j]].hitPoint` over rows with a
+non-negative `m_patternNations[i]` and a non-negative ship index, adds
+`g_player->unk_518` and each non-null `g_player->unk_12C[i]->unk_518` for
+`i = 1..7`, writes the optional `our_hp`/`enemy_hp` outputs, and rethrows from
+both log handlers. Naming recheck: the canonical decorated symbol
+`?CalculateOurEnemyHP@CMainMap@@QAEXPAJ0@Z` and the reference trace string
+`g_logCalculateOurEnemyHP` (`"void CMainMap::CalculateOurEnemyHP(long *our_hp,
+long *enemy_hp)"`) confirm the signature and both parameter names; no reference
+MAP string names the locals, so their semantic names are kept. Measured after a
+full MAP rebuild: `.text 0x191da bytes on both sides` (analysis parity); reccmp
+`--nolib` Accuracy **99.37%**, Progress **97.87%**, Implemented **98.49% (196 /
+199)**; `datacmp` 749 variables, 0 issues; `verexp` empty. The method left the
+queue.
+
 ## CMainMap::LoadSprites catch-handler fix (2026-12-27)
 
 REA IDA at `0x10003240` shows both catch funclets (`0x10003354` /
