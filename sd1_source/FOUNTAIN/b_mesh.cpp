@@ -20,6 +20,7 @@ FOUNTAIN_MESH::FOUNTAIN_MESH()
     srand(GetTickCount() ^ (unsigned int)this);
 
     double angle = 0.0;
+    FOUNTAIN_TRI *tri = m_tri;
     for (int vertexCursor = 2, fanVertexIndex = 0, triPairIndex = 0; vertexCursor < 18;
          vertexCursor += 4, fanVertexIndex++, triPairIndex += 2)
     {
@@ -85,20 +86,20 @@ FOUNTAIN_MESH::FOUNTAIN_MESH()
 
     for (int fanTriangleIndex = 0; fanTriangleIndex < 8; fanTriangleIndex++)
     {
-        m_tri[8 + fanTriangleIndex].vertex0 = fanTriangleIndex + 16;
-        m_tri[8 + fanTriangleIndex].vertex1 = 24;
-        m_tri[8 + fanTriangleIndex].vertex2 = ((fanTriangleIndex + 1) % 8) + 16;
-        m_tri[8 + fanTriangleIndex].texture = 0;
+        tri[8 + fanTriangleIndex].vertex0 = fanTriangleIndex + 16;
+        tri[8 + fanTriangleIndex].vertex1 = 24;
+        tri[8 + fanTriangleIndex].vertex2 = ((fanTriangleIndex + 1) % 8) + 16;
+        tri[8 + fanTriangleIndex].texture = 0;
     }
 
     for (int templateIndex = 0; templateIndex < 25; templateIndex++)
         m_template[templateIndex].color2 = 0xFF000000;
 
+    m_pTris = m_tri;
     unk_14 = 0;
     unk_00 = 0;
     unk_18 = 0;
     m_verts = m_work;
-    m_pTris = m_tri;
     m_triCount = 16;
     m_vertCount = 25;
 }
