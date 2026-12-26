@@ -509,26 +509,20 @@ void ENGINE_LIGHT_ITEM::FreeData()
     if (count == 0)
         return;
 
-    for (int gi = 0; gi < count; ++gi)
+    for (int i = 0; i < count; ++i)
     {
-        G10_LIGHT_GROUP *grp = &groups[gi];
-        int meshId = grp->meshId;
-        int saved = G10_GeomCache()->GetAnimIndex(grp->meshId);
-        G10_GeomCache()->SetAnimIndex(meshId, grp->selection);
-
-        int recCount = grp->count;
-        for (int j = 0; j < recCount; ++j)
+        int saved = G10_GeomCache()->GetAnimIndex(groups[i].meshId);
+        G10_GeomCache()->SetAnimIndex(groups[i].meshId, groups[i].selection);
+        for (int j = 0; j < groups[i].count; ++j)
         {
-            G10_LIGHT_RECORD *rec = &grp->records[j];
             void *keyBase;
             void *keyBase2;
-            G10_GeomCache()->GetTrack(&keyBase, &keyBase2, meshId, rec->submeshIndex);
-            G10_GEOM_VERTEX *verts = ViewAs<G10_GEOM_VERTEX>(keyBase);
-            verts[rec->vertexIndex].color1 = rec->color1;
-            verts[rec->vertexIndex].color2 = rec->color2;
+            G10_GeomCache()->GetTrack(&keyBase, &keyBase2, groups[i].meshId, groups[i].records[j].submeshIndex);
+            ViewAs<G10_GEOM_VERTEX>(keyBase)[groups[i].records[j].vertexIndex].color1 = groups[i].records[j].color1;
+            ViewAs<G10_GEOM_VERTEX>(keyBase)[groups[i].records[j].vertexIndex].color2 = groups[i].records[j].color2;
         }
-        operator delete(grp->records);
-        G10_GeomCache()->SetAnimIndex(meshId, saved);
+        operator delete(groups[i].records);
+        G10_GeomCache()->SetAnimIndex(groups[i].meshId, saved);
     }
     operator delete(groups);
     groups = 0;
