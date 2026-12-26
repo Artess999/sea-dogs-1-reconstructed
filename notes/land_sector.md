@@ -472,6 +472,18 @@ codegen residue:
   in ours (register tie-break); the `Send_Message` vtable temp is `-0x98`
   vs reference `-0xac` (same missing helper/dead frame slots); the loop
   back-edge jump displacement differs with the shorter direct-distance code.
+- Compiler-source recheck (2026-12-26): the reference four-store distance
+  block matches an inlined `CalcDistance(playerX, playerZ, scanX, scanZ)`
+  helper with float parameters (the float-parameter form reproduces the
+  exact load/store order), but C2 assigns the inlined callee's locals before
+  the `SetVector`/`SetNodeVector` inline locals, shifting all five triplets
+  to `-0x68..-0xa0` (frame `0x9c`) and measuring 91.21%, so the direct
+  expression stays. The early-return shared block persists across `while`,
+  `for(;;)`, `for`-header, declaration placement before/inside `try` or
+  after the guards, explicit `== 0`/`!= 0` comparisons and explicit `dword`
+  return casts; C2's `duplicate_exit_block_into_predecessors` only duplicates
+  the reduced probe's exit block when the runtime function's predecessor
+  layout is absent, so no clean source form forces the inline guard blocks.
 
 Naming recheck: the reference EH name string is
 `long LAND_SECTOR::Execute(DWORD DeltaTime)`; the function, parameter and
