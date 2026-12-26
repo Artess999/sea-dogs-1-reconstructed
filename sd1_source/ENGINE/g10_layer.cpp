@@ -95,72 +95,43 @@ int LAYER::Unlink(long child_id)
 {
     try
     {
-        int count = m_entityCount;
-        if (!count)
-            return 0;
-        if (child_id < 0x0A || child_id >= 0x2800)
-            return 0;
-        G10_LAYER_NODE **list = m_nodes;
-        int *map = m_handleMap;
-        int index = map[child_id];
-        if (index < 0 || index >= count)
-            return 0;
-        G10_LAYER_NODE *child = list[index];
+        G10_LAYER_NODE *child = FindNodeInline((int)child_id);
         if (!child)
             return 0;
 
         int parentId = child->u.f.parentId;
         if (parentId < 0)
             return 1;
-        if (parentId < 0x0A || parentId >= 0x2800)
-            return 0;
-        int parentIndex = map[parentId];
-        if (parentIndex < 0 || parentIndex >= count)
-            return 0;
-        G10_LAYER_NODE *parent = list[parentIndex];
+
+        G10_LAYER_NODE *parent = FindNodeInline(parentId);
         if (!parent)
             return 0;
 
-        int prev = child->u.f.prevSibling;
-        int parentNodeId = parent->u.f.id;
-        if (prev == parentNodeId)
+        if (child->u.f.prevSibling == parent->u.f.id)
         {
             int next = child->u.f.nextSibling;
             parent->u.f.firstChild = next;
-            if (next >= 0x0A && next < 0x2800)
-            {
-                int nextIndex = map[next];
-                if (nextIndex >= 0 && nextIndex < count)
-                {
-                    G10_LAYER_NODE *nextNode = list[nextIndex];
-                    if (nextNode)
-                        nextNode->u.f.prevSibling = parentNodeId;
-                }
-            }
+            G10_LAYER_NODE *nextNode = FindNodeInline(next);
+            if (nextNode)
+                nextNode->u.f.prevSibling = parent->u.f.id;
             child->u.f.parentId = -1;
             child->u.f.prevSibling = -1;
             child->u.f.nextSibling = -1;
             return 1;
         }
 
-        if (prev < 0x0A || prev >= 0x2800)
-            return 0;
-        int prevIndex = map[prev];
-        if (prevIndex < 0 || prevIndex >= count)
-            return 0;
-        G10_LAYER_NODE *prevNode = list[prevIndex];
-        if (!prevNode)
+        G10_LAYER_NODE *prev = FindNodeInline(child->u.f.prevSibling);
+        if (!prev)
             return 0;
 
         int next = child->u.f.nextSibling;
-        prevNode->u.f.nextSibling = next;
+        prev->u.f.nextSibling = next;
         int nextIndex = GetHandleSlot(next);
         if (nextIndex >= 0 && nextIndex < m_entityCount && m_nodes[nextIndex])
         {
-            int mapIndex = m_handleMap[next];
-            G10_LAYER_NODE *nextNode = m_nodes[mapIndex];
+            G10_LAYER_NODE *nextNode = m_nodes[m_handleMap[next]];
             if (nextNode)
-                nextNode->u.f.prevSibling = prevNode->u.f.id;
+                nextNode->u.f.prevSibling = prev->u.f.id;
         }
 
         child->u.f.parentId = -1;
