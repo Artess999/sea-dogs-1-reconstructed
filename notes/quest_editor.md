@@ -206,6 +206,19 @@ annotated `// STRING: QUEST_EDITOR 0x1000b6c0 // ".ql"`.
   remaining source forms tried (local value/info temps, direct memcpy,
   helper return values, formatLength scoping) produced identical register
   choices, so the clean form is kept.
+  - Compiler-source check: `C2.DLL` 12.00.8447 `select_local_register.c`
+    rotates local picks through `g_local_register_order` (rotatable prefix
+    EAX/ECX/EDX), bypassed only by `order_next` copy/base preferences or
+    conflicts. The `0x38D` index and `0x1F40` `m_used` update are local
+    rotation picks; the reference phase lands on EAX where ours lands on
+    EDX/ECX. Additional probes (direct `memcpy` at all append sites, helper
+    body/parameter/cast/type variants, local pointer/value aliases, hoisted or
+    reordered declarations, case/brace/scope permutations, member signedness,
+    per-function `#pragma optimize` toggles and flag variants) either collapsed
+    to the same post-opt IL (front-end `/Bk` IL confirms helper inlining and
+    direct `memcpy` are identical before C2) or changed the emitted stream /
+    block layout; none moved the two rotation picks without breaking other
+    matched instructions.
 - **`QUEST_FILE::SaveRecord` 95.47**: full read/increment/append/write-header
   path present. Routing the fileHeader, first CreateFile, post-increment
   m_opened and final CreateFile failures through `goto fail` makes VC6 merge
