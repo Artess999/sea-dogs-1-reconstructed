@@ -231,8 +231,13 @@ and `WS_SLIDER.cpp`.
    struct, union, pointer-typed and after-store copy-chain shapes, inline
    helpers, case/declaration/name-hash order and equivalent other-arm forms
    produced only those three states; no clean source shape selects `esi`
-   while preserving the other arms' reference register allocation. The clean
-   source is left unchanged.
+   while preserving the other arms' reference register allocation. A
+   2026-12-27 `/Bk` IL-dump check confirmed the split: the one-sided `hi[2]`
+   chain adds a surviving live range that shifts the later-arm colour order,
+   while the symmetric chain returns the later arms to the reference stream
+   with the value/min swap. Direct `dword`/`int`/`long`/`unsigned long`
+   pointer cursor forms, value/min member types and declaration placements
+   reproduce only those same states, so the clean source is left unchanged.
 
 ## Next
 
