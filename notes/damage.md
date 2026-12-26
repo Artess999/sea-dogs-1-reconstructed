@@ -5,9 +5,11 @@ Status: **CLOSED** (2026-12-23). First pass plus review rework complete:
 (`Implemented == function_count`); `reccmp --nolib` reports Accuracy
 **100.00%**, Progress **100.00%**, Implemented **100.00% (25 / 25)**;
 `datacmp` **14 variables / 0 issues**; `verexp` empty; all **3 vtables
-100%**; PE structural audit clean in the module code range. Twenty-four
-function rows are exact; `CreateEntity` keeps raw 0.9722 and displays as
-`100.00%*`. `SetStain` matches exactly through the merged `aSize` variable
+100%**; PE structural audit clean in the module code range. All twenty-five
+function rows are exact. `CreateEntity` matches exactly through the
+positive-branch form `if (damage) { ... return damage; } return 0;`, which
+makes VC6 place the `push edi` save before the `DAMAGE_BASE` constructor call.
+`SetStain` matches exactly through the merged `aSize` variable
 (squared length then `sqrt`), the direct duplicate `.v` writes without a
 temporary, the single pre-loop loop-index zero store, and the `/Od`
 name-hash bucket slot layout for all 28 locals (`ty` at `-0x14` through
@@ -41,7 +43,7 @@ volatility, inline assembly, cast chains or `COMMON_H` hacks were added.
 | run | value |
 |---|---|
 | `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented **100.00% (25 / 25)** |
-| exact rows | **24 / 25** function rows at 1.0 + **3 / 3** vtables at 100.00% (27 / 28 JSON rows; `CreateEntity` raw `0.9722` displays as `100.00%*`); no open display rows |
+| exact rows | **25 / 25** function rows at 1.0 + **3 / 3** vtables at 100.00% (28 / 28 JSON rows); no open rows |
 | `reccmp-datacmp --all --verbose` | **14 variables, 0 issues**: 12 exception strings + `g_holeTf` + `g_log` |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **3 tables, 100%**: `DAMAGE_BASE` `0x100080b0`, `Entity` `0x100080dc`, `DAMAGE` `0x10008358` |
@@ -91,7 +93,7 @@ implemented as the overrides `DAMAGE::Realize` (slot 3) and `DAMAGE::f4`
 | 0x10001110 | base `SetValue`: `m_value[index]=value` | `?SetValue@DAMAGE_BASE@@UAEKKM@Z` | 100 |
 | 0x10001130 | folded base `ProcessMessage`/`Realize` `ret 4` stub | `?ProcessMessage@DAMAGE_BASE@@UAEKPAUMESSAGE@@@Z` | 100 |
 | 0x10001140 | base `f4`: `mov eax,1; ret 8` | `?f4@DAMAGE_BASE@@UAEKKK@Z` | 100 |
-| 0x10001150 | export `CreateEntity`: `srand(GetTickCount()); new DAMAGE` + field init | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 97.22 |
+| 0x10001150 | export `CreateEntity`: `srand(GetTickCount()); new DAMAGE` + field init | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
 | 0x100011e0 | `DAMAGE::Init`: log, context 2/3 services, flags `0x51`, `hole.tf`, 16 sets, ramp | `?Init@DAMAGE@@UAEKPAX@Z` | 100 |
 | 0x10001370 | `DAMAGE::ProcessMessage`: type 14 restore loop / type 25 stain | `?ProcessMessage@DAMAGE@@UAEKPAUMESSAGE@@@Z` | 100 |
 | 0x10001570 | slot3 `Execute`: per-stain elapsed/FreeStain loop | `?Realize@DAMAGE@@UAEKK@Z` | 100 |
@@ -169,10 +171,12 @@ Module data:
 
 ## Residues (codegen/stack-allocation/source-form, all statements present)
 
-1. **`CreateEntity` 97.22.** Unchanged. Only instruction-order difference:
-   reference emits `push edi` before the `DAMAGE_BASE` ctor call, ours after it;
-   same allocation, ctor call, field initialization (`m_164`, stains, value,
-   render info) and return paths.
+1. **`CreateEntity` 100.00 (resolved, was 97.22).** No residue: structuring
+   the null check as `if (damage) { ... return damage; } return 0;` makes VC6
+   place the `push edi` callee-save before the `DAMAGE_BASE` constructor call,
+   matching the reference; allocation, ctor call, field initialization
+   (`m_164`, stains, value, render info) and return paths are otherwise
+   unchanged.
 2. **`DAMAGE::ProcessMessage` 100.00 (resolved, was 79.73).** No residue: the
    typed `DAMAGE_MESSAGE_CURSOR` union emits the reference sequential
    `add esi,4`/cursor-spill pattern, and the early-return type-14 tail
@@ -227,8 +231,7 @@ Module data:
    residue remains.
 7. **`DAMAGE_BASE`/Entity stubs, `Init`, slot3 Execute, slot4 `f4`, `CodeDamageState`,
    `DecodeDamageState`, `CopyVertex`, `_srand` and vtables**: all exact
-   (100.00%). Note `CreateEntity` is rounded `100.00%*` in the console while
-   the JSON raw value is 0.9722.
+   (100.00%). `CreateEntity` is exact as well after the positive-branch fix.
 
 ### Diagnostics outside acceptance
 
@@ -266,8 +269,8 @@ no missing body; review list is exactly the 9 library markers above.
   (100.00) after the `aSize` merge and name-hash slot pass; `RestoreStain`
   is exact (100.00) after the name-hash slot pass and CSE-form fix;
   `MoveByNormal` is exact (100.00) through the inline
-  edge/cross/normalize/update helpers. `CreateEntity` keeps raw 0.9722 and
-  displays as `100.00%*`; no row is below reccmp closure display.
+  edge/cross/normalize/update helpers. `CreateEntity` is exact (100.00)
+  through the positive-branch null check; no row is below reccmp closure.
 - The 15 float constants in `.rdata` are emitted as literal-pool constants
   and left unannotated as `GLOBAL` to keep the codegen matching; `datacmp`
   therefore reports 14 named variables, all 0 issues, while accepted `.rdata`

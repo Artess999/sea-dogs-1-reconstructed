@@ -39,17 +39,19 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
 {
     srand(GetTickCount());
     DAMAGE *damage = new DAMAGE;
-    if (!damage)
-        return 0;
-    damage->m_entity = 0;
-    memset(damage->m_stains, 0, sizeof(damage->m_stains));
-    memset(damage->m_value, 0, sizeof(damage->m_value));
-    damage->m_render.m_stainCount = 0;
-    damage->m_render.m_vertexCount = 0;
-    damage->m_render.m_sets = damage->m_sets;
-    damage->m_render.m_type = 2;
-    damage->m_render.m_vertices = damage->m_vertices;
-    return damage;
+    if (damage)
+    {
+        damage->m_entity = 0;
+        memset(damage->m_stains, 0, sizeof(damage->m_stains));
+        memset(damage->m_value, 0, sizeof(damage->m_value));
+        damage->m_render.m_stainCount = 0;
+        damage->m_render.m_vertexCount = 0;
+        damage->m_render.m_sets = damage->m_sets;
+        damage->m_render.m_type = 2;
+        damage->m_render.m_vertices = damage->m_vertices;
+        return damage;
+    }
+    return 0;
 }
 
 dword DAMAGE::Init(void *_API)
