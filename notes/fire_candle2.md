@@ -1,7 +1,8 @@
 # Fire_Candle2 - closed record
 
-Status: **CLOSED** (2026-12-17). 18 module functions, all implemented,
-Accuracy **100.00%**, Progress **100.00%**, Implemented 18/18. `datacmp` 0
+Status: **CLOSED** (2026-12-17; raw residue cleared 2026-12-26). 18 module
+functions, all implemented, Accuracy **100.00%**, Progress **100.00%**,
+Implemented 18/18, all 18 rows raw exact. `datacmp` 0
 variables / 0 issues; `verexp` empty; all three vtables 100; Rich set identical
 including counts (`COMPILER-MATCH`). `.rdata` `0x892`, `.data` `0xd40`,
 `.text` `0x4712` and `.reloc` `0x568` equal the reference. Structure audit:
@@ -14,7 +15,7 @@ no `code`/`unclassified` span inside the module range `0x10001000 ..
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 18/18 (17 rows raw exact; `ProcessMessage` raw 0.97546 / effective 100) |
+| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 18/18 (all 18 rows raw exact) |
 | `datacmp --all` | 0 variables, 0 issues |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% |
@@ -22,10 +23,7 @@ no `code`/`unclassified` span inside the module range `0x10001000 ..
 | `.rdata` / `.data` / `.reloc` | identical (`0x892` / `0xd40` / `0x568`) |
 | toolchain | VS6 SP3 (`C2` 12.00.8447) + RTM `VC98\LIB`, `/ML`, `/GX-`, target flag `/Ow`; Rich identical including counts (38 / 1 / 40 / 3 / 2 / 10 / 3) |
 
-Every function row and all three tables are effective 100. `ProcessMessage`
-carries a small raw scheduling residue (the loop position calculation below)
-but qualifies as an effective match; `Init` and the other 17 rows are raw
-exact.
+Every function row and all three tables are raw 100.
 
 ## Inventory
 
@@ -50,7 +48,7 @@ crosscheck ok (21 IDA-only). `--check-catalogue` reports no missing module body.
 | 0x10001180 | deleting destructor (class) | `??_EFIRE_CANDLE2@@UAEPAXI@Z` | 100 |
 | 0x100011a0 | `Init` (172 B) | `?Init@FIRE_CANDLE2@@UAEKPAX@Z` | 100 |
 | 0x10001250 | destructor (59 B) | `??1FIRE_CANDLE2@@UAE@XZ` | 100 |
-| 0x10001290 | `ProcessMessage` (593 B) | `?ProcessMessage@FIRE_CANDLE2@@UAEKPAUMESSAGE@@@Z` | 100* (raw 0.9755) |
+| 0x10001290 | `ProcessMessage` (593 B) | `?ProcessMessage@FIRE_CANDLE2@@UAEKPAUMESSAGE@@@Z` | 100 |
 | 0x100014f0 | `Realize` (113 B) | `?Realize@FIRE_CANDLE2@@UAEKK@Z` | 100 |
 | 0x10001570 | `f4` (250 B) | `?f4@FIRE_CANDLE2@@UAEKKK@Z` | 100 |
 
@@ -129,14 +127,20 @@ the row drops out of the report).
 - `Init` 0.9783 -> 100 (2026-12-17): replacing the second `memset` with the
   explicit 64-iteration fill loop above aligns the scheduler order of
   `lea edi, [esi+0x560]` with the reference; every instruction matches.
-- **`ProcessMessage` raw 0.97546 / effective 100 (closed 2026-12-17).** The
-  typed payload cursor reproduces the reference payload walk (`eax = message +
-  0x10`, `add eax,4` between the x/y and z/id pairs) and closes the module:
-  `.text` is `0x4712` on both sides and every call/store/value matches. The
-  remaining raw differences are scheduler placements in the particle-position
-  calculation (`fld [frame.x]` vs `fld [m_pos.x]` operand order, the `lea edx`
-  address computation for `m_points[m_664]`, and the y store interleave around
-  the `z` x87 store), which reccmp accepts as an effective match.
+- **`ProcessMessage` raw 0.97546 -> 100 (2026-12-26).** The typed payload
+  cursor reproduces the reference payload walk (`eax = message + 0x10`, `add
+  eax,4` between the x/y and z/id pairs); `.text` is `0x4712` on both sides.
+  The spawn-offset block builds the position through the `__forceinline`
+  `MakeFireCandlePos(float, float, float)` helper (the helper's return
+  assignment reproduces the constructor-call tuple order that schedules
+  `lea edx, [m_points + index]` after `mov eax, [spawnOffset.x]` and the y
+  store after `fstp [spawnOffset.z]`). The local `const FIRE_CANDLE2_POS
+  &origin = m_pos;` reference used in the x expression makes the x87 operand
+  rank emit `fld [frame.x]` before `fadd [m_pos.x]`; y/z keep `m_pos`
+  directly. Do not add user-defined constructors to `FIRE_CANDLE2_POS` to get
+  the same tuple order: their COMDATs perturb ICF survivor names on the folded
+  stubs (`??_GFIRE_CANDLE2_BASE`, `?Execute@FIRE_CANDLE2_BASE`) and break the
+  catalogue/vtables.
 - The earlier raw `dword *values = &message->reserved` + `*values++` +
   `m_pos.bits[i]` shortcut was rejected because it used untyped pointer
   arithmetic and `bits[]` type-punning and bypassed typed payload views. It was

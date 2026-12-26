@@ -4,6 +4,15 @@
 #include "Fire_Candle2.h"
 #include "message_cursor.h"
 
+static __forceinline FIRE_CANDLE2_POS MakeFireCandlePos(float x, float y, float z)
+{
+    FIRE_CANDLE2_POS result;
+    result.x = x;
+    result.y = y;
+    result.z = z;
+    return result;
+}
+
 FIRE_CANDLE2_BASE::FIRE_CANDLE2_BASE()
 {
     memset(unk_84, 0, 0x40);
@@ -90,7 +99,6 @@ FIRE_CANDLE2::~FIRE_CANDLE2()
 
 dword FIRE_CANDLE2::ProcessMessage(LPBYTE pData)
 {
-    FIRE_CANDLE2_POS spawnOffset;
     long frameSetId;
     long frameCount;
     long frameIndex;
@@ -127,9 +135,10 @@ dword FIRE_CANDLE2::ProcessMessage(LPBYTE pData)
                     FIRE_CANDLE2_OBJ *nodeObject;
                     FIRE_CANDLE2_POS nodeScale;
 
-                    spawnOffset.x = frameRecord->pos.x + m_pos.x;
-                    spawnOffset.y = frameRecord->pos.y + m_pos.y + 0.01f;
-                    spawnOffset.z = frameRecord->pos.z + m_pos.z;
+                    const FIRE_CANDLE2_POS &origin = m_pos;
+                    FIRE_CANDLE2_POS spawnOffset =
+                        MakeFireCandlePos(frameRecord->pos.x + origin.x, frameRecord->pos.y + m_pos.y + 0.01f,
+                                          frameRecord->pos.z + m_pos.z);
                     m_points[m_spawnedCount] = spawnOffset;
 
                     m_state[m_spawnedCount].textureIndex = rand() % 2;

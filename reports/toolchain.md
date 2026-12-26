@@ -35,7 +35,7 @@ exist yet, so only the reference side is measured.
 | `CinemaSun` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 8 | 8 | - | - | - |
 | `coordinator` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `CORE` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 66/65, 0xa1fe8 72/70, 0xb20ff 9/11, 0xc1c7b 1/0 |
-| `DAMAGE` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 7 | 6 | 0xb20ff | - | 0xb1fe8 10/12, 0xb20ff 2/0 |
+| `DAMAGE` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `DemoLogic` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 9 | 8 | 0xc1c7b | - | 0x10000 50/49, 0xc1c7b 1/0, 0x131f62 5/3 |
 | `DIALOG_EDITOR` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 48/42, 0xa1fe8 46/39, 0xc1c7b 1/0 |
 | `DIALOG_TERMINAL` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 52/50, 0xa1fe8 73/64, 0xb20ff 5/6, 0xc1c7b 1/0 |
