@@ -1,27 +1,27 @@
 # VideoCamera - camera entity, HUD overlay and AVI writer first pass
 
-Status: **IN PROGRESS** (2026-12-26, `ProcessMessage(dword,dword,dword)` source-shape pass).
+Status: **IN PROGRESS** (2026-12-26, `ProcessMessage(LPBYTE)` exact-match pass).
 First pass: **32/32** reccmp rows implemented and matched; `datacmp`
 **27 variables / 0 issues**; `verexp` empty; all five vtables 100%;
 PE structural missed-method audit clean in the module range.
-**29/32** function rows are exact; three rows remain compiler/source-shape
-residues: `Execute` 64.61, `ProcessMessage(dword,dword,dword)` 96.29 and
-`ProcessMessage(LPBYTE)` 69.97. Every
+**30/32** function rows are exact; two rows remain compiler/source-shape
+residues: `Execute` 64.61 and `ProcessMessage(dword,dword,dword)` 96.29.
+Every
 reference call site, virtual slot, switch arm, field offset, global read,
 event format, constant and loop is present; the call
 multisets and float/double constant multisets match the reference exactly for
-the three open rows.
+the two open rows.
 
-## Numbers (after ProcessMessage dword pass)
+## Numbers (after ProcessMessage LPBYTE pass)
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.84%**, Progress **97.84%**, Implemented **100.00% (32 / 32)** |
-| exact rows | 29/32 function rows at 1.0 + 5 vtables at 100%; open rows: `Execute` 64.61, `ProcessMessage(dword,dword,dword)` 96.29, `ProcessMessage(LPBYTE)` 69.97 |
+| `reccmp --nolib` | Accuracy **98.78%**, Progress **98.78%**, Implemented **100.00% (32 / 32)** |
+| exact rows | 30/32 function rows at 1.0 + 5 vtables at 100%; open rows: `Execute` 64.61, `ProcessMessage(dword,dword,dword)` 96.29 |
 | `datacmp --all --verbose` | **27 variables, 0 issues**, all MATCH: 25 module strings + `_errno` + `__doserrno`; module `.data` block `0x1000b030..0x1000b0f4` (196 bytes) and `_errno`/`__doserrno` (`0x1000bdfc`/`0x1000be00`) byte-identical |
 | `verexp` | empty (exit 0) |
 | `vtable` | **5 tables, 100%**: `VIDEO_BASE` `0x1000a110`, `Entity` `0x1000a13c`, `VideoCamera` `0x1000a160`, `VIDEO_HUD` `0x1000a1fc`, `VIDEO_AVI` `0x1000a208` |
-| `.text` | ref `0x8dd2`, accepted/analysis `0x8cc6`; analysis parity `.text 0x8cc6 bytes on both sides` (`build_debug_vc6.py --target VideoCamera --skip-build`) |
+| `.text` | ref `0x8dd2`, accepted/analysis `0x8cb6`; analysis parity `.text 0x8cb6 bytes on both sides` (`build_debug_vc6.py --target VideoCamera --skip-build`) |
 | `.rdata` | ref `0xd74`, accepted `0xd74`, analysis `0xd94` (debug-directory shift) |
 | `.data` | ref `0x2360`, accepted/analysis `0x2340`; remaining difference is CRT closure |
 | `.reloc` | ref `0x886`, accepted/analysis `0x86c` |
@@ -111,6 +111,19 @@ the three open rows.
   hoisted across the attached/non-attached branch (4 bytes shorter code).
   Functional identity is intact: all call sites, virtual slots, constants,
   switch tables and loops match.
+- **`VideoCamera::ProcessMessage(LPBYTE)` 69.97 -> 100.00.** Rebuilt the
+  source shape from the exact `CAMERA_FOLLOW::Camera::ProcessMessage(LPBYTE)`
+  sibling: switch cases `break` into the single final `return 1;` (restoring
+  VC6's shrink-wrapped `push ebx`/`push edi` after the null check and the
+  shared return-1 epilogue), `VIDEO_VIEW` carries a `CVECTOR pos` at `+0x18`
+  and the target/pitch math uses the shared `CVECTOR` `operator-`/`operator!`/
+  `operator|` with `CVECTOR dir`/`cameraDir` locals (reproducing the reference
+  x87 spills and frame `0x28`), the sea lookup is one nested
+  `m_api->GetEntity(m_api->FindEntityByName(...))` expression (caching the API
+  vtable across both calls in `ebx`), and the three position products use the
+  `CAMERA_FOLLOW` operand arrangement with the compiler-folded
+  `(m_matrix[8] * 1.0f)` identity steering C2's commutative x87 operand order
+  for `pos[0]`. All 355 reference instructions now match exactly; row 100.00%.
 - **`VideoCamera::ProcessMessage(LPBYTE)` 59.28 -> 69.97.** Reconstructed the
   cursor increments for the `0x0E` and `0x7EA` payload paths (emitting the
   reference `add eax,4` cursor advances and the `if (*cursor.words++ == 0)`

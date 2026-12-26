@@ -859,6 +859,10 @@ dword VideoCamera::ProcessMessage(LPBYTE pData)
     MESSAGE_HEAD messageHead = ((MESSAGE_CURSOR *)pData)->head;
     VIDEO_MESSAGE_CURSOR cursor;
     cursor.words = &((MESSAGE_CURSOR *)pData)->payload.word.word0;
+    VIDEO_ENTITY *entity;
+    VIDEO_VIEW *view;
+    CVECTOR dir;
+    CVECTOR cameraDir;
 
     switch ((long)messageHead.type)
     {
@@ -873,7 +877,7 @@ dword VideoCamera::ProcessMessage(LPBYTE pData)
             m_values.pitch = *cursor.floats++;
             m_values.yaw = *cursor.floats++;
             m_values.roll = *cursor.floats++;
-            return 1;
+            break;
         }
 
         case 0x13:
@@ -884,19 +888,18 @@ dword VideoCamera::ProcessMessage(LPBYTE pData)
             m_savedCameraPos = CVECTOR(m_values.pos[0], m_values.pos[1], m_values.pos[2]);
             m_previousEntityId = -1;
 
-            VIDEO_ENTITY *entity = (VIDEO_ENTITY *)m_api->GetEntity((dword)m_followEntityId);
+            entity = (VIDEO_ENTITY *)m_api->GetEntity((dword)m_followEntityId);
             if (entity)
             {
                 float facingDot = entity->matrix[1] * m_matrix[9] + entity->matrix[0] * m_matrix[8];
                 float facingDotZ = entity->matrix[2] * m_matrix[10];
                 m_cameraDistance = (m_distanceOffset + 2.0f - (float)fabs(facingDot + facingDotZ)) * entity->radius;
                 m_renderService->UpdateEntityTransform(m_id);
-                m_values.pos[0] = entity->matrix[12] - m_matrix[8] * m_cameraDistance;
+                m_values.pos[0] = entity->matrix[12] - (m_matrix[8] * 1.0f) * m_cameraDistance;
                 m_values.pos[1] = entity->matrix[13] - m_matrix[9] * m_cameraDistance;
-                m_values.pos[2] = entity->matrix[14] - m_matrix[10] * m_cameraDistance;
+                m_values.pos[2] = entity->matrix[14] - m_cameraDistance * (m_matrix[10]);
 
-                int seaEntityId = (int)m_api->FindEntityByName(g_seaMsg, 0);
-                SEA_API *sea = (SEA_API *)m_api->GetEntity((dword)seaEntityId);
+                SEA_API *sea = (SEA_API *)m_api->GetEntity((dword)m_api->FindEntityByName(g_seaMsg, 0));
                 if (sea)
                 {
                     float seaHeight = sea->WaveHeight(m_values.pos[0], m_values.pos[2]) + 0.1f;
@@ -905,49 +908,39 @@ dword VideoCamera::ProcessMessage(LPBYTE pData)
                 }
             }
 
-            VIDEO_VIEW *view = (VIDEO_VIEW *)m_api->GetCamera(0);
+            view = (VIDEO_VIEW *)m_api->GetCamera(0);
             if (!view)
-                return 1;
+                break;
 
-            float posY = m_values.pos[1];
-            view->y = posY;
-            view->x = m_values.pos[0];
-            view->z = m_values.pos[2];
+            view->pos.x = m_values.pos[0];
+            view->pos.y = m_values.pos[1];
+            view->pos.z = m_values.pos[2];
 
             if (entity)
             {
-                CVECTOR target(entity->matrix[12], m_values.pos[1], entity->matrix[14]);
-                float dx = target.x - view->x;
-                float dy = target.y - view->y;
-                float dz = target.z - view->z;
-                float distance = (float)sqrt(dz * dz + dy * dy + dx * dx);
-                float nx = dx / distance;
-                float ny = dy / distance;
-                float nz = dz / distance;
-                m_values.yaw = (nx < 0.0f) ? (float)(-acos(nz)) : (float)acos(nz);
-                dx = entity->matrix[12] - view->x;
-                dy = entity->matrix[13] - view->y;
-                dz = entity->matrix[14] - view->z;
-                distance = (float)sqrt(dz * dz + dy * dy + dx * dx);
-                float lx = dx / distance;
-                float ly = dy / distance;
-                float lz = dz / distance;
-                m_values.pitch = (float)acos(lz * nz + ly * ny + lx * nx);
+                dir = !(CVECTOR(entity->matrix[12], view->pos.y, entity->matrix[14]) - view->pos);
+                if (dir.x >= 0.0f)
+                    m_values.yaw = (float)acos(dir.z);
+                else
+                    m_values.yaw = -(float)acos(dir.z);
+
+                cameraDir = !(CVECTOR(entity->matrix[12], entity->matrix[13], entity->matrix[14]) - view->pos);
+                m_values.pitch = (float)acos(dir | cameraDir);
             }
 
             view->pitch = m_values.pitch;
             view->yaw = m_values.yaw;
             view->roll = m_values.roll;
-            return 1;
+            break;
         }
 
         case 0x14:
             m_mouseSensitivity = cursor.floats[0];
-            return 1;
+            break;
 
         case 0x17:
             m_api->SetupCursor(2, 0);
-            return 1;
+            break;
 
         case 0x7EA:
         {
@@ -973,14 +966,15 @@ dword VideoCamera::ProcessMessage(LPBYTE pData)
             {
                 m_attachEntityId = (long)*cursor.words;
             }
-            return 1;
+            break;
         }
 
         case 0x7ED:
             (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 13, m_targetMarkerId, -1, g_llMsg, cursor.words[0], 0);
-            return 1;
+            break;
 
         default:
-            return 1;
+            break;
     }
+    return 1;
 }

@@ -76,12 +76,10 @@ struct VIDEO_ENTITY
 struct VIDEO_VIEW
 {
     char pad_00[0x18];  // +0x00 .. +0x17
-    float x;           // +0x18
-    float y;           // +0x1C
-    float z;           // +0x20
-    float pitch;       // +0x24
-    float yaw;         // +0x28
-    float roll;        // +0x2C
+    CVECTOR pos;        // +0x18 .. +0x23
+    float pitch;        // +0x24
+    float yaw;          // +0x28
+    float roll;         // +0x2C
 };
 
 // The sea object reached through VAPI::v40; slot 11 (+0x2C) is WaveHeight.
