@@ -1061,27 +1061,27 @@ differences are compiler tie-breaks and implementation-detail residues.
   is **82.57% Accuracy / 82.57% Progress**, **541/541 implemented**, all 13
   vtables at 100%.
 
-## LAYER::_DeleteEntity (2026-12-23)
+## LAYER::_DeleteEntity (2026-12-26)
 
-- `LAYER::_DeleteEntity` (`0x412610`) now matches **97.25%** (was 66.17%).
-  REA (`0x412610`..`0x412CB5`) confirms the existing behaviour is functionally
-  identical; the reference trace string
-  `_DeleteEntity(long Id,BOOL free_entity_memory)` confirms the method and
-  parameter names. The free-entity checks read `m_entities[slotIndex]`
-  directly (no cached local), `MoveEntitySlot` writes
-  `m_entities[toIndex]->m_slotIndex` without a local alias, and the priority
-  update uses the reference's split `if (type != 0x200)` cleanup /
-  `else if (m_issued < m_scanIndex) m_active = 0` shape, direct
-  `m_issued`/`m_scanIndex` updates, and explicit `return 1`/`return 0`.
-  Removing the redundant `savedEntity = 0` store and the extra `to`/`issued`
-  locals also removed the extra stack frame and body instructions.
-  Residue is VC6 register allocation/scheduling only: the event-loop exit
-  reload order (`ebx`/`edi`), the service-id/free-check schedule after
-  `ProcessEvent`, the `type == 0x200` moved-pointer register, and the
-  `type == m_currentPriority` address temporary (`ecx` vs `edx`). No
-  instruction, statement or exception handler is missing.
-- Accuracy/Progress is **82.84%**, Implemented **541/541**, 13/13 vtables
-  100%, `.text` parity `0x2b04a`.
+- `LAYER::_DeleteEntity` (`0x412610`) now matches **99.79%** (was 97.25%).
+  REA (`0x412610`..`0x412CB5`) confirms the behaviour is functionally identical;
+  the reference trace string `_DeleteEntity(long Id,BOOL free_entity_memory)`
+  confirms the method and parameter names. Evaluating `int type` before
+  `int serviceId` (both loaded from the same `ENGINE_ENTITY`) aligns the four
+  remaining VC6 allocation/scheduling hunks with the reference: the
+  post-`ProcessEvent` entity/field load schedule and `edi` serviceId spill,
+  the `m_issued` `MoveEntitySlot` target-pointer register, the
+  `type == m_currentPriority` slot-address temporary (`edx`), and the coupled
+  `[ebp-0x18]` reload/`m_slots[type].m_last` store.
+  The single remaining difference is the order of two independent spill reloads
+  after event removal (`mov ebx,[ebp-0x14]`/`mov edi,[ebp+8]`): the reference
+  reloads `slotIndex` then `Id`, while our build reloads `Id` then `slotIndex`.
+  Same registers and behaviour; this is a VC6 reload-placement/scheduler
+  tie-break (the candidate reloads are inserted from the live-in/live-out
+  bitsets), and clean statement/declaration permutations did not change it.
+  No instruction, statement or exception handler is missing.
+- Accuracy/Progress is **97.89%** / **97.53%**, Implemented **543/545**,
+  `.text` parity `0x2f56a`.
 
 ## LAYER::AppendStream (2026-12-23)
 

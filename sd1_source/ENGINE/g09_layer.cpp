@@ -362,8 +362,8 @@ BOOL LAYER::_DeleteEntity(int Id, int free_entity_memory)
         }
 
         ENGINE_ENTITY *entity = m_entities[slotIndex];
-        int serviceId = entity->m.m_serviceId;
         int type = entity->m.m_type;
+        int serviceId = entity->m.m_serviceId;
         ENGINE_ENTITY *savedEntity;
         if (free_entity_memory)
             savedEntity = entity;
