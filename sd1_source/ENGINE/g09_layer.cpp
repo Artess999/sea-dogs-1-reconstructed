@@ -132,8 +132,135 @@ __forceinline void LAYER::ComputeEntityMatrix(ENGINE_ENTITY *entity, ENGINE_ENTI
 
 int LAYER::AllocSlot(int priority)
 {
-    if (priority == 0x200)
+    if (priority != 0x200)
     {
+        if (priority == 10000)
+        {
+
+        if (m_active)
+        {
+            MoveEntitySlot(m_scanIndex, m_issued + 1);
+            ++m_scanIndex;
+            ++m_issued;
+        }
+        int cur = m_currentPriority;
+        if (cur >= 0)
+        {
+            for (int p = cur; p >= 0; --p)
+            {
+                if (m_slots[p].m_used)
+                {
+                    MoveEntitySlot(m_slots[p].m_first, m_slots[p].m_last + 1);
+                    ++m_slots[p].m_first;
+                    ++m_slots[p].m_last;
+                }
+            }
+        }
+        m_slots[0].m_first = 0;
+        if (m_slots[0].m_used == 0)
+        {
+            m_slots[0].m_last = 0;
+            m_slots[0].m_used = 1;
+        }
+        return 0;
+        }
+        else
+        {
+
+            if (m_currentPriority < 0)
+                m_currentPriority = priority;
+            int cur = m_currentPriority;
+            if (priority < cur)
+            {
+                int nextUsed = cur;
+                if (m_active)
+                {
+                    MoveEntitySlot(m_scanIndex, m_issued + 1);
+                    ++m_scanIndex;
+                    ++m_issued;
+                }
+                for (int p = cur; p > priority; --p)
+                {
+                    if (m_slots[p].m_used)
+                    {
+                        MoveEntitySlot(m_slots[p].m_first, m_slots[p].m_last + 1);
+                        ++m_slots[p].m_first;
+                        ++m_slots[p].m_last;
+                        nextUsed = p;
+                    }
+                }
+                if (m_slots[priority].m_used)
+                    return ++m_slots[priority].m_last;
+
+                int base = m_slots[nextUsed].m_first - 1;
+                m_slots[priority].m_first = base;
+                m_slots[priority].m_last = base;
+                m_slots[priority].m_used = 1;
+                return m_slots[priority].m_last;
+            }
+            if (priority == cur)
+            {
+                if (m_active)
+                {
+                    MoveEntitySlot(m_scanIndex, m_issued + 1);
+                    ++m_scanIndex;
+                    ++m_issued;
+                }
+                if (m_slots[priority].m_used)
+                    return ++m_slots[priority].m_last;
+
+                int prev = -1;
+                for (int i = 0; i < priority; ++i)
+                {
+                    if (m_slots[i].m_used)
+                        prev = i;
+                }
+                m_slots[priority].m_used = 1;
+                if (prev == -1)
+                {
+                    m_slots[priority].m_first = 0;
+                    m_slots[priority].m_last = m_slots[priority].m_first;
+                    return m_slots[priority].m_first;
+                }
+                m_slots[priority].m_first = m_slots[prev].m_last + 1;
+                m_slots[priority].m_last = m_slots[priority].m_first;
+                return m_slots[priority].m_first;
+            }
+            if (priority > cur && cur >= 0)
+            {
+                if (m_active)
+                {
+                    MoveEntitySlot(m_scanIndex, m_issued + 1);
+                    ++m_scanIndex;
+                    ++m_issued;
+                }
+                m_slots[priority].m_used = 1;
+                int base = m_slots[m_currentPriority].m_last + 1;
+                m_slots[priority].m_first = base;
+                m_slots[priority].m_last = base;
+                m_currentPriority = priority;
+                return m_slots[priority].m_last;
+            }
+            if (priority > cur && cur < 0)
+            {
+                if (m_active)
+                {
+                    MoveEntitySlot(m_scanIndex, m_issued + 1);
+                    ++m_scanIndex;
+                    ++m_issued;
+                }
+                m_slots[priority].m_used = 1;
+                m_slots[priority].m_first = 0;
+                m_slots[priority].m_last = 0;
+                m_currentPriority = priority;
+                return m_slots[priority].m_last;
+            }
+            return -1;
+        }
+    }
+    else
+    {
+
         if (m_active)
             return ++m_issued;
         m_active = 1;
@@ -148,137 +275,6 @@ int LAYER::AllocSlot(int priority)
         m_issued = result;
         return result;
     }
-
-    if (priority == 10000)
-    {
-        if (m_active)
-        {
-            MoveEntitySlot(m_scanIndex, m_issued + 1);
-            ++m_scanIndex;
-            ++m_issued;
-        }
-        int cur = m_currentPriority;
-        if (cur >= 0)
-        {
-            for (int p = cur; p >= 0; --p)
-            {
-                if (m_slots[p].m_used)
-                {
-                    int from = m_slots[p].m_first;
-                    int to = m_slots[p].m_last + 1;
-                    MoveEntitySlot(from, to);
-                    m_slots[p].m_first = from + 1;
-                    m_slots[p].m_last = to;
-                }
-            }
-        }
-        if (m_slots[0].m_used == 0)
-        {
-            m_slots[0].m_last = 0;
-            m_slots[0].m_used = 1;
-        }
-        m_slots[0].m_first = 0;
-        return 0;
-    }
-
-    if (m_currentPriority < 0)
-        m_currentPriority = priority;
-    int cur = m_currentPriority;
-
-    if (priority < cur)
-    {
-        int oldCur = cur;
-        if (m_active)
-        {
-            MoveEntitySlot(m_scanIndex, m_issued + 1);
-            ++m_scanIndex;
-            ++m_issued;
-        }
-        int nextUsed = oldCur;
-        int p = oldCur;
-        while (p > priority)
-        {
-            if (m_slots[p].m_used)
-            {
-                int from = m_slots[p].m_first;
-                int to = m_slots[p].m_last + 1;
-                MoveEntitySlot(from, to);
-                m_slots[p].m_first = from + 1;
-                m_slots[p].m_last = to;
-                nextUsed = p;
-            }
-            --p;
-        }
-        if (m_slots[priority].m_used)
-            return ++m_slots[priority].m_last;
-
-        int base = m_slots[nextUsed].m_first - 1;
-        m_slots[priority].m_used = 1;
-        m_slots[priority].m_first = base;
-        m_slots[priority].m_last = base;
-        return base;
-    }
-
-    if (priority == cur)
-    {
-        if (m_active)
-        {
-            MoveEntitySlot(m_scanIndex, m_issued + 1);
-            ++m_scanIndex;
-            ++m_issued;
-        }
-        if (m_slots[priority].m_used)
-            return ++m_slots[priority].m_last;
-
-        int prev = -1;
-        for (int i = 0; i < priority; ++i)
-        {
-            if (m_slots[i].m_used)
-                prev = i;
-        }
-        m_slots[priority].m_used = 1;
-        int base;
-        if (prev == -1)
-            base = 0;
-        else
-            base = m_slots[prev].m_last + 1;
-        m_slots[priority].m_first = base;
-        m_slots[priority].m_last = base;
-        return base;
-    }
-
-    if (priority > cur && cur >= 0)
-    {
-        if (m_active)
-        {
-            MoveEntitySlot(m_scanIndex, m_issued + 1);
-            ++m_scanIndex;
-            ++m_issued;
-        }
-        int base = m_slots[m_currentPriority].m_last + 1;
-        m_slots[priority].m_used = 1;
-        m_slots[priority].m_first = base;
-        m_slots[priority].m_last = base;
-        m_currentPriority = priority;
-        return base;
-    }
-
-    if (priority > cur && cur < 0)
-    {
-        if (m_active)
-        {
-            MoveEntitySlot(m_scanIndex, m_issued + 1);
-            ++m_scanIndex;
-            ++m_issued;
-        }
-        m_slots[priority].m_used = 1;
-        m_slots[priority].m_first = 0;
-        m_slots[priority].m_last = 0;
-        m_currentPriority = priority;
-        return 0;
-    }
-
-    return -1;
 }
 
 int LAYER::GetHandleSlot(int handle)

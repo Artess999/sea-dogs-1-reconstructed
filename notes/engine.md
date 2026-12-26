@@ -2172,3 +2172,26 @@ inline `__asm` blocks in four ENGINE bodies.
   Accuracy/Progress **91.76%**, Implemented **545/545**, `datacmp --all
   --verbose` **504 variables / 0 issues**, `.text` parity **0x2b3aa bytes on
   both sides**; `method_queue.py done ENGINE:0x416530` marks the row complete.
+
+
+## LAYER::AllocSlot (2026-12-26)
+
+- `LAYER::AllocSlot` (`0x411F40`, 1607 bytes) is raised from 41.73% to
+  **62.13%**. REA (`ref/rea/ida/ENGINE/asm/411F40.asm`) confirms the
+  0x200/10000 special-priority branches, the lower-priority insertion scan,
+  the equal-priority `prev` scan, and the greater-priority slot placement.
+- Source shape mirrors the reference statement order: the new lower-priority
+  slot stores `m_first`, `m_last`, then `m_used` and returns `m_last`; the
+  equal-priority path mirrors `m_last = m_first` returns; both entity-slot
+  loops post-increment `m_first`/`m_last`; the 10000 path sets
+  `m_slots[0].m_first = 0` before the `m_used` check.
+- Residue (compiler tie-break): VC6 assigns the inlined `MoveEntitySlot`
+  `m_entities` pointer to `eax` and the next issued index to `edx` (reference
+  uses `edx`/`eax`), and it forwards the `m_issued + 1` argument to the
+  post-increment instead of reloading `m_issued` after the inline stores
+  (2 instructions per inlined copy). The remaining differences are register
+  allocation/scheduling tie-breaks in the inlined slot moves, not missing
+  logic or handlers.
+- Verification: `reccmp --nolib` AllocSlot **62.13%**, ENGINE
+  Accuracy/Progress **92.01%**, Implemented **545/545**;
+  `method_queue.py done ENGINE:0x411f40` marks the row complete.
