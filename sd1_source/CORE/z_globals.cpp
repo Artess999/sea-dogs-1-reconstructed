@@ -1,12 +1,9 @@
 #include <windows.h>
 #include "CORE.h"
 
-CORE_CONTROLS g_controls;
-CORE_ACTION g_action;
-
 // BSS layout: g_loadingTextures (0_data.cpp) is immediately followed by
-// NewFileName as in the reference; g_defaultIniValue follows in the same
-// bucket-ordered group.
+// NewFileName as in the reference; plain char arrays keep this TU's .bss
+// 4-byte aligned so no padding is inserted between the two objects.
 char NewFileName[260];
 char g_defaultIniValue[16];
 

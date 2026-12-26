@@ -286,7 +286,7 @@ or handlers.
 | 0x100092d0 | `LCORE::CheckQuests` | 85.40 | Dispatcher/case order, separate buffer locals, direct AdvanceStoryLine call sites and reference self-compare bug restored; remaining differences are C2 tie-breaks: `players`/`found` stack slots swapped (0x1c/0x18 vs 0x18/0x1c), dead cursor increments folded to `lea` instead of `add`+`mov`, combined `mov ebp,[eax+ebp]` vs `add ebp,eax; mov ebp,[ebp]` in item/goods, and the item/goods success checks not cross-jumped |
 | 0x1000d5c0 | `CORE_PATH::ResolveIni` | 91.76 | C2 register/scheduling tie: prologue source-load hoist, `len` guard copy EAX vs EDX, IAT target hoist into EBX vs direct call + EBX strcat length; all statements match |
 | 0x1000ecb0 | `CORE_SCRIPT::LoadRecordByName` | 95.88 | Short early-failure block layout differs: reference shares the `count = 0; goto check` tail for m_isOpen/header/CreateFile and places it after the m_isOpen test; our source keeps a duplicate tail after the CreateFile check. Logic and all register roles match |
-| 0x10003b50 | `LCORE::~LCORE` | 98.78 | Full deallocation order and register/prologue match; only the final loading-texture sign check encodes `cmp eax,ebx` instead of the reference `test eax,eax` (VC6 constant-candidate promotion) |
+| 0x10003b50 | `LCORE::~LCORE` | 98.78 | Full deallocation order and register/prologue match, and the loop-end compare resolves to `NewFileName` on both sides after the BSS split (plain char-array `z_globals.cpp` linked immediately after `0_data.cpp`, class-typed `g_controls`/`g_action` in aligned `zz_globals.cpp`). Only the final loading-texture sign check encodes `cmp eax,ebx` instead of the reference `test eax,eax` (VC6 constant-candidate promotion) |
 
 The `0x10003580` find-loop immediate now resolves through the shared
 `g_cmdNames` entity offset, so both `CORE_ACTION::FindCommand` and
@@ -1123,12 +1123,17 @@ Source fixes to the reference shape:
   plain for-loop emits the reference `cmp [m_scriptCount], ebx; jle` and the
   reference `ebx` zero/loop-counter, `ebp` script-pointer roles (including the
   late `push ebp`/`pop ebp` around the script loop);
-- move `NewFileName` and `g_defaultIniValue` definitions from `0_data.cpp` into
-  `z_globals.cpp`.  VC6 orders each TU's `.bss` by identifier-hash bucket; the
-  split yields the reference `.bss` adjacency `g_loadingTextures` followed by
-  `NewFileName`, so the loop-end immediate resolves to `NewFileName` on both
-  sides (`g_defaultIniValue` follows in the same bucket-ordered group).
-  `datacmp` remains 462 variables / 0 issues.
+- keep `NewFileName` and `g_defaultIniValue` in `z_globals.cpp`, but move the
+  class-typed `g_controls` and `g_action` definitions to a separate
+  `zz_globals.cpp` linked after it.  VC6 gives a TU `.bss` the alignment of its
+  largest object: class objects force 8-byte alignment and inserted a 4-byte
+  gap after `0_data.cpp`'s `g_loadingTextures` (which already ends the
+  `0_data.cpp` contribution and is followed by `NewFileName` in address order
+  only when the next contribution starts immediately).  With `z_globals.cpp`
+  holding only plain `char` arrays its `.bss` aligns to 4 bytes and starts at
+  `g_loadingTextures + 12`, so `NewFileName` is adjacent to it and the loop-end
+  immediate resolves to `NewFileName` on both sides.  `datacmp` remains 462
+  variables / 0 issues.
 
 Row is now 98.78% (81/82 instructions; up from 67.48).  The only remaining
 instruction difference is the sign test of `g_loadingTextures[i]`: reference
@@ -1137,15 +1142,16 @@ instruction difference is the sign test of `g_loadingTextures[i]`: reference
 `c2/ir/tuple_allows_constant_candidate.c`, `c2/postopt/final_lowering_peepholes.c`)
 shows the mechanism: `tuple_allows_constant_candidate` refuses to promote the
 compare's immediate zero only when the compare's first source is a non-web
-(hard) register; for our web register first source it promotes the zero to the
-shared constant candidate in `ebx` and `final_lowering_peepholes` never applies
-the `cmp reg,0 -> test reg,reg` rewrite.  The reference compare keeps the
-immediate zero through that pass and is rewritten to `test`.  Equivalent source
-forms (positive/negative/continue tests, local/register/pointer temporaries,
-different loop indices/heads, casts/constant spellings, and `/Ow`/optimization
-flags) reproduce the reference instruction sequence but leave this same
-constant-candidate promotion.  CORE Accuracy/Progress **84.35%**, Implemented
-114 / 114, 70 / 114 function rows at 1.0, `.text` parity `0x14fea`, `verexp`
+(hard) register or a lowering temporary (class 3); for our web register first
+source it promotes the zero to the shared constant candidate in `ebx` and
+`final_lowering_peepholes` never applies the `cmp reg,0 -> test reg,reg`
+rewrite.  The reference compare keeps the immediate zero through that pass and
+is rewritten to `test`.  Equivalent source forms (positive/negative/continue
+tests, local/register/pointer temporaries, different loop indices/heads,
+casts/constant spellings, inline accessors, and `/Ow`/optimization flags)
+reproduce the reference instruction sequence but leave this same
+constant-candidate promotion.  CORE Accuracy/Progress **97.86%**, Implemented
+114 / 114, 95 / 114 function rows at 1.0, `.text` parity `0x1559a`, `verexp`
 empty, `datacmp` 462 / 0.
 
 ## CORE_ReadChunk functional identity and naming recheck (2026-12-23)
