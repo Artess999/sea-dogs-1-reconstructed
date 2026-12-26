@@ -898,8 +898,8 @@ void SHIP::HitEffect(float x, float y, float z, char flag)
     SHIP_ENTITY *model = (SHIP_ENTITY *)(dword)m_api->GetEntity((dword)m_modelId);
     dword modelHandle = model->m_meshHandle;
 
-    float dx = x - model->m_matrix.m30;
     float dy = y - model->m_matrix.m31;
+    float dx = x - model->m_matrix.m30;
     float dz = z - model->m_matrix.m32;
     float lx = dx * model->m_matrix.m00;
     lx += dy * model->m_matrix.m01;
@@ -920,30 +920,26 @@ void SHIP::HitEffect(float x, float y, float z, char flag)
 
     void *verts = 0;
     void *tris = 0;
-    int triangleIndex;
-    int groupIndex;
 
-    for (groupIndex = 0; groupIndex < groupCount; ++groupIndex)
+    for (int trackIndex = 0; trackIndex < groupCount; ++trackIndex)
     {
         SHIP_MESH_RESULT *meshResult =
-            (SHIP_MESH_RESULT *)m_renderService->GetTrack((dword)&verts, (dword)&tris, modelHandle, groupIndex);
+            (SHIP_MESH_RESULT *)m_renderService->GetTrack((dword)&verts, (dword)&tris, modelHandle, trackIndex);
         if (!meshResult || !verts || !tris)
             continue;
 
         int triCount = (int)meshResult->m_triangleCount;
         unsigned short *indices = (unsigned short *)tris;
+        SHIP_MESH_VERTEX *meshVertices = (SHIP_MESH_VERTEX *)verts;
 
-        for (triangleIndex = 0; triangleIndex < triCount; ++triangleIndex, indices += 3)
+        for (int triangleIndex = 0; triangleIndex < triCount; ++triangleIndex, indices += 3)
         {
-            float centroidX = (((SHIP_MESH_VERTEX *)verts)[indices[2]].x + ((SHIP_MESH_VERTEX *)verts)[indices[0]].x
-                               + ((SHIP_MESH_VERTEX *)verts)[indices[1]].x)
-                              * 0.33333334f;
-            float centroidY = (((SHIP_MESH_VERTEX *)verts)[indices[0]].y + ((SHIP_MESH_VERTEX *)verts)[indices[2]].y
-                               + ((SHIP_MESH_VERTEX *)verts)[indices[1]].y)
-                              * 0.33333334f;
-            float centroidZ = (((SHIP_MESH_VERTEX *)verts)[indices[0]].z + ((SHIP_MESH_VERTEX *)verts)[indices[2]].z
-                               + ((SHIP_MESH_VERTEX *)verts)[indices[1]].z)
-                              * 0.33333334f;
+            float centroidX =
+                (meshVertices[indices[2]].x + meshVertices[indices[0]].x + meshVertices[indices[1]].x) * 0.33333334f;
+            float centroidY =
+                (meshVertices[indices[0]].y + meshVertices[indices[2]].y + meshVertices[indices[1]].y) * 0.33333334f;
+            float centroidZ =
+                (meshVertices[indices[0]].z + meshVertices[indices[2]].z + meshVertices[indices[1]].z) * 0.33333334f;
 
             float dist = (lx - centroidX) * (lx - centroidX) + (ly - centroidY) * (ly - centroidY)
                          + (lz - centroidZ) * (lz - centroidZ);
@@ -951,7 +947,7 @@ void SHIP::HitEffect(float x, float y, float z, char flag)
             if (dist < bestDist)
             {
                 bestDist = dist;
-                bestGroup = groupIndex;
+                bestGroup = trackIndex;
                 bestTri = triangleIndex;
             }
         }
@@ -976,16 +972,18 @@ void SHIP::HitEffect(float x, float y, float z, char flag)
                            + ((SHIP_MESH_VERTEX *)verts)[indices[3 * bestTri + 2]].z)
                           * 0.33333334f;
 
-        float wx = centroidZ * model->m_matrix.m20 + centroidX * model->m_matrix.m00 + centroidY * model->m_matrix.m10
-                   + model->m_matrix.m30;
-        float wy = centroidZ * model->m_matrix.m21 + centroidX * model->m_matrix.m01 + centroidY * model->m_matrix.m11
-                   + model->m_matrix.m31;
-        float wz = centroidY * model->m_matrix.m12 + centroidZ * model->m_matrix.m22 + centroidX * model->m_matrix.m02
-                   + model->m_matrix.m32;
+        float worldPosX = centroidZ * model->m_matrix.m20 + centroidX * model->m_matrix.m00
+                          + centroidY * model->m_matrix.m10 + model->m_matrix.m30;
+        float worldPosY = centroidZ * model->m_matrix.m21;
+        worldPosY += centroidX * model->m_matrix.m01;
+        worldPosY += centroidY * model->m_matrix.m11;
+        worldPosY += model->m_matrix.m31;
+        float worldPosZ = centroidY * model->m_matrix.m12 + centroidZ * model->m_matrix.m22
+                          + centroidX * model->m_matrix.m02 + model->m_matrix.m32;
 
         float cosAngle = cos(m_value[4]);
-        m_api->Send_Message(0x0E, (dword)m_smokeHandle, 0, g_strSmokeEventFormat, 600, (rand() & 1) | 0x600, wx, wy, wz,
-                            cosAngle, sin(m_value[4]));
+        m_api->Send_Message(0x0E, (dword)m_smokeHandle, 0, g_strSmokeEventFormat, 600, (rand() & 1) | 0x600, worldPosX,
+                            worldPosY, worldPosZ, cosAngle, sin(m_value[4]));
     }
 }
 

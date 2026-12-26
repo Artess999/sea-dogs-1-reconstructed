@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (reccmp closure not reached yet). All **59/59** reccmp
 function rows are implemented/matched at row level (`Implemented 100.00%`);
-reccmp `--nolib` Accuracy/Progress is **95.04%**; `datacmp` **175 variables /
+reccmp `--nolib` Accuracy/Progress is **95.10%**; `datacmp` **175 variables /
 0 issues**; empty `verexp`; all
 **5 vtables 100%**; annotations lint clean and PE missed-method audit clean.
 The target remains IN PROGRESS until reccmp closure. The rows below 100% are
@@ -14,7 +14,7 @@ placeholder comments, no simplified paths).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **95.04%**, Progress **95.04%**, Implemented **100.00% (59 / 59)** |
+| `reccmp --nolib` | Accuracy **95.10%**, Progress **95.10%**, Implemented **100.00% (59 / 59)** |
 | exact/inspected rows | 49 function rows raw 100% + all 5 vtable rows raw 100% (54 rows total); `CreateEntity` (0x100038e0) and the split-out out-of-line `SHIP::SHIP` constructor (0x10003900) both raw 100%; exact rows include the folded Entity/SHIP_BASE stubs, controls lookup, CVECTOR::Set/LengthSq, SHIP_IDF lifecycle/load record/Open and scalar deleting destructor, VecDivide, `SHIP::Init`, `SHIP::f2`, `SHIP::Execute`, `SHIP::IsMode`, `SHIP::CriticalHit`, `SHIP::Sink`, PLAYER::UpdateExperienceFor, PLAYER::ApplyDamage, Entity/SHIP destructors, CRT `_fopen`/`__fsopen`/`_srand` |
 | `reccmp-datacmp --all --verbose` | **175 variables, 0 issues** (all module strings, mutable globals, the three INI `g_iniHashDelimiter` arrays, BSS buffers, `flt_1001E844[16]` and the `_TI1H`/`_TI2PAD` RTTI throw-info globals) |
 | `reccmp-verexp` | empty (exit 0) |
@@ -251,7 +251,7 @@ as an excuse to omit logic.
 | 0x100051a0 | SHIP::Move | 33.19% | full normal path + sinking branch + nested SEH present; reconstructed reference CVECTOR source idioms for the sinking physics, wind/back-point/raycast setup, enemy direction/distance and steering dot products, ship-ship future/normalized-vector steering and post-entity distance, plus the entry sail-level switch; remaining diff is VC6 stack-slot density ordering and the still-scalar inline geometry/raycast branches |
 | 0x10009400 | SHIP::ProcessMessage | 55.73% | rewritten to the reference `MESSAGE_HEAD head` + sequential `SHIP_MESSAGE_CURSOR` payload reads, `switch ((int)head.type)` signed dispatch tree, reference `0x44a4c` frame (ref `0x44a3c`, diff `0x10`) with hash-ordered top locals, inline `CVECTOR(float,float,float)` in this TU (`z_process.cpp`), CVECTOR arithmetic in the 0x19/7D0 paths, `memset` dest clear and CVECTOR `m_min`/`m_max` copies; fixed missing sub-cases 1/2 (enemy assignment + 0x7D7 event) and 9 (`m_entityId = sender`). Remaining diff is inner-scope/C2 temp slot layout, return-block placement and jump offsets |
 | 0x1000b990 | SHIP::PointMove | 48.29% | all reference blocks, calls, CVECTOR temporaries, cleanup `delete[]` shapes, steering clamps and tail arithmetic are present and compile to the same instruction/copy-group structure (976 main-body instructions plus matched SEH handlers vs 1000 reference; frame 0x3ec vs 0x400). Remaining residue is VC6 `/Od` local name-hash/stack-slot layout (named locals and anonymous `$T` slots differ in offset/order), register/pointer-temp allocation ties (eax/edx/ecx choices and extra/missing dead pointer stores in the final-block normalization setup), and branch-offset effects; no missing logic, calls, fields or handlers. |
-| 0x1000cb70 | SHIP::HitEffect | 88.55% | full mesh search/triangle nearest/event payload present; `flag` is a `char` parameter (`?HitEffect@SHIP@@QAEXMMMD@Z`, byte test) and the reference keeps `this` in EBP, matching the target frame/register/prologue and the transform/delta/squares order; remaining diffs are x/y argument-slot reuse swapped for `groupIndex`/`triangleIndex` and `wx`/`wy`, the first-loop Y/Z `fadd` order, and the final-block `cosAngle` float-temp spill / `m_api` load placement |
+| 0x1000cb70 | SHIP::HitEffect | 92.41% | full mesh search/triangle nearest/event payload present; `flag` is a `char` parameter (`?HitEffect@SHIP@@QAEXMMMD@Z`, byte test) and the reference keeps `this` in EBP, matching the target frame/register/prologue; typed `meshVertices` access in the search loop, worldPosY statement accumulation and the delta declaration order match the reference loop/final stack slots, inner Y/Z centroid `fadd` order and worldPosY multiply order. Remaining diffs are VC6 x87 scheduling/order residue: delta evaluation emits y/x swapped under the slot-colouring order, the lx first `faddp` placement relative to SetAnimIndex argument setup differs, one final `sub esp,8` is scheduled later, and `cosAngle` stays in an x87 register instead of spilling/reloading as a float temp. |
 | 0x1000d990 | SHIP::OnWave | 28.59% | full OBB SAT/response and island mesh collision logic present; inline SubVec/CrossVec/TransformMeshVertex and reference-order SAT diff/edge + island CVECTOR hit-normal/corrected/reflected shapes improved the row; remaining diff is the inline rotation-axis/bounds helpers, call-site CVECTOR Set shapes, and named local stack-slot density |
 
 `CreateEntity` (`0x100038e0`) and the out-of-line `SHIP::SHIP` constructor
