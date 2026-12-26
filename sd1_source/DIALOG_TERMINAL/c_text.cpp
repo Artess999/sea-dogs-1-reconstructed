@@ -286,15 +286,14 @@ int DT_TEXT::FindTag(int start, char tag, char **out)
 int DT_TEXT::GetLink(int index, const char **out)
 {
     *out = 0;
-    char *rawData = m_rawData;
-    if (!rawData)
+    if (!m_rawData)
         return 0;
     if (index < 0 || index >= m_linkCount)
         return 0;
     int tagPos = (int)m_links[index].m_tag;
-    if (rawData[tagPos] != '<')
+    if (m_rawData[tagPos] != '<')
         return 0;
-    if (rawData[tagPos + 1] != 'L')
+    if (m_rawData[tagPos + 1] != 'L')
         return 0;
     int commaCount = 0;
     int scanPos = tagPos;
@@ -302,7 +301,7 @@ int DT_TEXT::GetLink(int index, const char **out)
         return 0;
     while (1)
     {
-        char ch = rawData[scanPos];
+        char ch = m_rawData[scanPos];
         if (ch == ',')
             ++commaCount;
         if (commaCount == 3)

@@ -8,7 +8,7 @@
 - Catalogue: `reccmp/annotations/DIALOG_TERMINAL.cpp` (50 module functions, 4 vtables,
   CRT LIBRARY markers, 83 GLOBAL + 1 STRING data markers).
 - reccmp (nolib): **Accuracy 98.98% / Progress 98.98%**, Implemented **100.00% (50/50)**.
-- 43 of 50 functions are at 100.00%; all 4 vtables are 100.00%.
+- 44 of 50 functions are at 100.00%; all 4 vtables are 100.00%.
 - `build_debug_vc6.py --target DIALOG_TERMINAL`: `.text 0xa4a2 bytes accepted/analysis` (ref `0xa45c`).
 - datacmp: **83 variables MATCH, 0 issues**.
 - verexp: empty (exit 0).
@@ -316,6 +316,15 @@ Tried and reverted (did not improve instruction match):
   offsets; only the first-loop temp-register/`lea` placement and the overflow
   `fisub`/`fisubr` operand form remain (7 instruction differences, C2
   register-allocation/operand-lowering tie-breaks).
+
+## GetLink pass
+
+- Removed the local `char *rawData = m_rawData;` copy and indexed
+  `m_rawData[tagPos]` / `m_rawData[scanPos]` directly. The member access makes C2
+  keep `m_rawData` in ESI as the base and emit the reference SIB forms
+  `[esi+edx]`, `[esi+edx+1]` and `[esi+eax]`; the local copy made C2 emit the
+  reversed `[edx+esi]` / `[eax+esi]`. The function body is now identical to the
+  reference; 97.20% raw matching -> 100.00% (queue item closed).
 
 ## Data / catalogue notes
 
