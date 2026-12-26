@@ -1,23 +1,23 @@
 # VideoCamera - camera entity, HUD overlay and AVI writer first pass
 
-Status: **IN PROGRESS** (2026-12-26, `Execute` inline-asm pass).
+Status: **IN PROGRESS** (2026-12-26, `Collide` 100.00% pass).
 First pass: **32/32** reccmp rows implemented and matched; `datacmp`
 **27 variables / 0 issues**; `verexp` empty; all five vtables 100%;
 PE structural missed-method audit clean in the module range.
-**28/32** function rows are exact; four rows remain compiler/source-shape
-residues: `Execute` 64.61, `ProcessMessage(dword,dword,dword)` 81.88,
-`ProcessMessage(LPBYTE)` 69.97 and `Collide` 97.35. Every
+**29/32** function rows are exact; three rows remain compiler/source-shape
+residues: `Execute` 64.61, `ProcessMessage(dword,dword,dword)` 81.88 and
+`ProcessMessage(LPBYTE)` 69.97. Every
 reference call site, virtual slot, switch arm, field offset, global read,
 event format, constant and loop is present; the call
 multisets and float/double constant multisets match the reference exactly for
-all four open rows.
+the three open rows.
 
-## Numbers (after Execute inline-asm pass)
+## Numbers (after Collide pass)
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.31%**, Progress **97.31%**, Implemented **100.00% (32 / 32)** |
-| exact rows | 28/32 function rows at 1.0 + 5 vtables at 100%; open rows: `Execute` 64.61, `ProcessMessage(dword,dword,dword)` 81.88, `ProcessMessage(LPBYTE)` 69.97, `Collide` 97.35 |
+| `reccmp --nolib` | Accuracy **97.39%**, Progress **97.39%**, Implemented **100.00% (32 / 32)** |
+| exact rows | 29/32 function rows at 1.0 + 5 vtables at 100%; open rows: `Execute` 64.61, `ProcessMessage(dword,dword,dword)` 81.88, `ProcessMessage(LPBYTE)` 69.97 |
 | `datacmp --all --verbose` | **27 variables, 0 issues**, all MATCH: 25 module strings + `_errno` + `__doserrno`; module `.data` block `0x1000b030..0x1000b0f4` (196 bytes) and `_errno`/`__doserrno` (`0x1000bdfc`/`0x1000be00`) byte-identical |
 | `verexp` | empty (exit 0) |
 | `vtable` | **5 tables, 100%**: `VIDEO_BASE` `0x1000a110`, `Entity` `0x1000a13c`, `VideoCamera` `0x1000a160`, `VIDEO_HUD` `0x1000a1fc`, `VIDEO_AVI` `0x1000a208` |
@@ -137,18 +137,19 @@ all four open rows.
   not remove it, and `/Os` or `g off` changed frame/codegen more. Kept the
   clean local buffer; remaining differences are frame-relative stack
   operands and switch-handler block layout.
-- **`VideoCamera::Collide` 34.62 -> 97.35.** Rebuilt around the reference
+- **`VideoCamera::Collide` 34.62 -> 100.00.** Rebuilt around the reference
   source shape: direct `indices[triangleIndex * 3 + ...]` expressions (no
   `triangleBase`/`triangleIndexPtr` locals), `CVECTOR` temporaries for
   `pointRel`/`edgeB`/`edgeC`/`ab`/`ac`/`normal`, `operator^` cross products
   with the reference `pointCross.y * edgeCross.y < 0.0` early break, and
   reuse of one `triVertex` pointer for the second and third triangle corners
-  (as in `CAMERA_FOLLOW::trace`); `operator|` computes `planeOffset`.
-  Frame, stack slots, registers and the full normal/intersection math now
-  match except 6 of 226 instructions: the reference evaluates the
-  `planeOffset` dot product in z,y,x order (retaining `triA[0]` for a final
-  `fstp st(0)`), while VC6 emits the same `operator|` as y,z,x. All calls,
-  fields, constants and loop/edge control flow are exact.
+  (as in `CAMERA_FOLLOW::trace`). The missing `CVECTOR(float a[3])` array
+  constructor was added to `COMMON_H/cvector.h`; `CVECTOR triPos(triA)` plus
+  `triPos.x * normal.x + normal.y * triPos.y + normal.z * triPos.z` reproduces
+  the reference `planeOffset` x87 sequence, and the incremental
+  `mirrorPlaneDistance` accumulation (`normal.y`, `+ pointDotZ`, `+ pointDotX`,
+  `- planeOffset`) reproduces the reference return expression and operand
+  order. `Collide` is now an exact row (`100.00%`).
 
 ## Attempts / compiler probes checked (not committed)
 

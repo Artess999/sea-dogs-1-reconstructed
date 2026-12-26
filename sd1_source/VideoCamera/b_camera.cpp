@@ -84,14 +84,18 @@ float VideoCamera::Collide(dword handle, float **outVerts, dword **outIdx, float
             CVECTOR cross = ab ^ ac;
             float crossLength = (float)sqrt(cross.z * cross.z + cross.y * cross.y + cross.x * cross.x);
             CVECTOR normal(cross.x / crossLength, cross.y / crossLength, cross.z / crossLength);
-            float planeOffset = normal | CVECTOR(triA[0], triA[1], triA[2]);
+            CVECTOR triPos(triA);
+            float planeOffset = triPos.x * normal.x + normal.y * triPos.y + normal.z * triPos.z;
             float pointDotX = normal.x * point[0];
             float pointDotZ = normal.z * point[2];
             float planeDistance = pointDotX - normal.y + pointDotZ - planeOffset;
             *outVerts = vertices;
             *outIdx = (dword *)(indices + triangleIndex * 3);
-            return (planeDistance + planeDistance) / (planeDistance - (normal.y + pointDotZ + pointDotX - planeOffset))
-                   - 1.0f;
+            float mirrorPlaneDistance = normal.y;
+            mirrorPlaneDistance += pointDotZ;
+            mirrorPlaneDistance += pointDotX;
+            mirrorPlaneDistance -= planeOffset;
+            return (planeDistance + planeDistance) / (planeDistance - mirrorPlaneDistance) - 1.0f;
         }
         ++triangleIndex;
     }

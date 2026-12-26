@@ -72,6 +72,13 @@ struct CVECTOR
         z = (float)_z;
     }
 
+    CVECTOR(float a[3])
+    {
+        x = a[0];
+        y = a[1];
+        z = a[2];
+    }
+
     CVECTOR *Copy(const CVECTOR *src);
 
     inline CVECTOR &operator+=(const CVECTOR &v)
