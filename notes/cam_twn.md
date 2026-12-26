@@ -5,8 +5,8 @@ Shared `CVECTOR` definition lives in `COMMON_H/cvector.h` (layout and inline ope
 Status: **IN PROGRESS** (2026-12-25). First pass done: **21/21** catalogued
 module bodies implemented and matched; `datacmp` **27 variables / 0 issues**;
 `verexp` empty; all three vtables 100%; PE structural missed-method audit
-clean in the module range. Fifteen module rows are exact, one more
-(`CAM_TWN::CheckZombi`) is an effective 100.00% match (raw 94.06), and five
+clean in the module range. Sixteen module rows are exact, one more
+(`CAM_TWN::CheckZombi`) is an effective 100.00% match (raw 94.06), and four
 rows remain compiler generation residues (instruction scheduling, stack-slot
 colouring, branch layout and the folded/duplicated tails described below). Every
 reference call, switch arm, field offset, global read, event format and catch
@@ -18,8 +18,8 @@ descriptors).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.26%**, Progress **97.26%**, Implemented **100.00% (21 / 21)** |
-| exact rows | 15/21 functions at 1.0 + 3 vtables at 100%; effective row: `CAM_TWN::CheckZombi` 100.00%* (raw 94.06); open rows: `CAM_TWN::Execute` 86.11, `CAM_TWN::xyztoaxay` 88.71, `CAM_TWN::ProcessMessage(DWORD,DWORD,DWORD)` 95.27, `CAM_TWN::chaek_free_pos` 79.49, `CAM_TWN::ProcessMessage(MESSAGE*)` 92.92 |
+| `reccmp --nolib` | Accuracy **97.74%**, Progress **97.74%**, Implemented **100.00% (21 / 21)** |
+| exact rows | 16/21 functions at 1.0 + 3 vtables at 100%; effective row: `CAM_TWN::CheckZombi` 100.00%* (raw 94.06); open rows: `CAM_TWN::Execute` 86.11, `CAM_TWN::ProcessMessage(DWORD,DWORD,DWORD)` 95.27, `CAM_TWN::chaek_free_pos` 78.21, `CAM_TWN::ProcessMessage(MESSAGE*)` 92.92 |
 | `datacmp --all --verbose` | **27 variables, 0 issues**, all MATCH: `g_funcInitName`, `g_funcCheckName`, `g_funcExecuteName`, `g_funcXyzName`, `g_funcSetVertName`, `g_funcProcessName`, `g_funcCheckPosName`, `g_funcFreePosName`, `g_funcProcessDataName`, `g_model`, `g_ballCff`, `g_zombi`, `g_drunkard`, `g_manExec`, `g_lOn`, `g_manOn`, `g_lOff`, `g_manOff`, `g_manDead`, `g_manProcA`, `g_manProcB`, `g_controlsIni`, `g_controlFormat`, `g_controlsSection`, `g_controlsValuesFormat`, `g_log`, `g_controls` |
 | `verexp` | empty (exit 0) |
 | `vtable` | **3 tables, 100%**: `CAM_TWN_BASE` `0x100090c0`, `Entity` `0x100090ec`, `CAM_TWN` `0x10009300` |
@@ -91,10 +91,10 @@ virtual override (`Realize` in our `entity.h` slot naming) and
 | 0x10001180 | `CAM_TWN::Init`: log, context-2/3 services, control event 0xBD4, fields, v77/v78/v62 | `?Init@CAM_TWN@@UAEKPAX@Z` | 100 |
 | 0x10001490 | `CAM_TWN` scalar deleting dtor: v62(0,m_id,0), active=0, base vptr, delete | `??_GCAM_TWN@@UAEPAXI@Z` | 100 |
 | 0x100014e0 | `CAM_TWN::CheckZombi`: query `zombi`/`drunkard` handles, v40 lookup, xz distance < 0.5 | `?CheckZombi@CAM_TWN@@QAEHXZ` | 100.00* |
-| 0x10001670 | slot-3 `Execute(DWORD time)`: follow/man camera, height clamp, trunk trace, xyztoaxay, push-out, view v05 | `?Realize@CAM_TWN@@UAEKK@Z` | 60.29 |
-| 0x10001d70 | `xyztoaxay`: two horizontal CVECTOR normalizations and atan2 Y/X angles | `?xyztoaxay@CAM_TWN@@QAEXMMMMMMPAM0@Z` | 88.71 |
+| 0x10001670 | slot-3 `Execute(DWORD time)`: follow/man camera, height clamp, trunk trace, xyztoaxay, push-out, view v05 | `?Realize@CAM_TWN@@UAEKK@Z` | 86.11 |
+| 0x10001d70 | `xyztoaxay`: two horizontal CVECTOR normalizations and atan2 Y/X angles | `?xyztoaxay@CAM_TWN@@QAEXMMMMMMPAM0@Z` | 100 |
 | 0x10001f50 | slot-5 `ProcessMessage(DWORD,DWORD,DWORD)`: v33 gate, 0x100/0x101/0x200 mouse/key handling, events 0x77F | `?f5@CAM_TWN@@UAEKKKK@Z` | 95.27 |
-| 0x100021b0 | `chaek_free_pos`: midpoint/look target 0.7, six-radius 1.1 scan with three v32 traces, fallback | `?chaek_free_pos@CAM_TWN@@QAEMHH@Z` | 79.49 |
+| 0x100021b0 | `chaek_free_pos`: midpoint/look target 0.7, six-radius 1.1 scan with three v32 traces, fallback | `?chaek_free_pos@CAM_TWN@@QAEMHH@Z` | 78.21 |
 | 0x100025a0 | slot-6 `ProcessMessage(BYTE*)`: 9 message types, man/free-pos/event handling | `?ProcessMessage@CAM_TWN@@UAEKPAE@Z` | 92.92 |
 | 0x100028f0 | `CAM_TWN_CONTROLS::Find`: 96-entry stride-0x14 control lookup | `?Find@CAM_TWN_CONTROLS@@QAEHHH@Z` | 100 |
 
@@ -260,27 +260,11 @@ differences are compiler code-generation choices, not missing statements.
    vs `-0xe0..-0xec`) plus two minor x87 scheduling choices (the
    `cameraHeight + freePosHeight` add operand order and one value reload
    between `p1` and `p3`).
-3. **`CAM_TWN::xyztoaxay` 88.71 (124-instruction reference, 110 matched).**
-   The body now emits the exact reference 124-instruction sequence and frame
-   `0x84`: explicit `heading` field stores in reference order `x`, `z`, `y`
-   (the inline CVECTOR constructor scalar-replaced the initial vector), a named
-   `angle` float for the `fst [ebp-0x20]` + `fstp [ptr]` pair, and an explicit
-   `return;` at the end of the try body (restores `wait` and removes the
-   fallthrough EH-state `mov [ebp-4],-1`). All 5 calls match. The 14 remaining
-   instruction hunks are displacement-only: in both normalizations `operator!`
-   has the reference's return-copy temporary `copyB` before the length slot
-   (`copyB` `-0x4c..-0x44`, `len` `-0x50`, `copyA` `-0x5c..-0x54`), while our
-   build orders the length slot before `copyB` (`len` `-0x44`, `copyB`
-   `-0x50..-0x48`, `copyA` `-0x5c..-0x54`); every other local and temp
-   (`heading`, `angle`, `errorText`, `copyC`, throw temp, division args, second
-   normalization) matches exactly. C2's frame-home pass
-   (`assign_temp_homes_in_reference_order`) sees the inlined `operator!` local
-   `len` and `$T` return copy symbols in a different order; tested
-   declaration order, const/value/ref signatures, member vs friend,
-   inline keyword/placement, casts, expression parenthesization, local
-   names/scope/declaration order and field-statement permutations, all emitting
-   the same 124 instructions with the same slot order. Compiler temp-allocation
-   tie-break residue.
+3. **`CAM_TWN::xyztoaxay` 100 (resolved 2026-12-26).** The explicitly ordered
+   `heading` stores, named `angle` temp and explicit try `return` already
+   emitted the reference 124-instruction body and frame `0x84`; the shared
+   `CVECTOR::GetLength` helper (`COMMON_H/cvector.h`) then placed the `len`
+   temp home after the return-copy temp, closing the row at 100%.
 4. **`CAM_TWN::f5` 95.27 (148-instruction reference; 141 matched).** The
    source shape now reproduces the reference body exactly except for seven
    stack-displacement instructions: `case 256` uses the nested `switch
@@ -291,16 +275,40 @@ differences are compiler code-generation choices, not missing statements.
    `fild` words are compiler temporaries). `cursorPos[2]` is declared in the
    try block after `timeScale` (same name-hash bucket; newest declaration
    first) so it gets `-0x18/-0x14` and `timeScale` `-0x1c`; `mouseX`/`mouseY`
-   are in the case-512 block. The reference frame also has one unreferenced
-   dword slot at `-0x20` between `timeScale` and `mouseX` (the `-0x34` gap
-   before the aligned `fild` temp is compiler alignment, also present in our
-   build after the shift): all reference instructions and calls are present,
-   only the frame is `0x2c` vs `0x30`, `mouseX`/`mouseY` are `-0x20/-0x24`
-   instead of `-0x24/-0x28`, and the two `fild` temp pairs are `-0x34/-0x38`
-   instead of `-0x38/-0x3c`. Reserving the dead slot would require an unused
-   local (forbidden), so the seven remaining mismatches are stack-slot
-   residue.
-5. **`CAM_TWN::chaek_free_pos` 79.49 (234-instruction reference, 186 matched).**
+   are in the case-512 block. All reference instructions and calls are
+   present, only the frame is `0x2c` vs `0x30`, `mouseX`/`mouseY` are
+   `-0x20/-0x24` instead of `-0x24/-0x28`, and the two `fild` temp pairs are
+   `-0x34/-0x38` instead of `-0x38/-0x3c`.
+
+   Compiler-source/probe recheck (2026-12-26): an `/Fc` listing and `cvdump`
+   on `b_cam_twn.obj` show our frame packs `cursorPos` (`-0x18`, 8 bytes),
+   `timeScale` (`-0x1c`), `mouseX` (`-0x20`), `mouseY` (`-0x24`),
+   `errorText` (`-0x28`), `$T` throw temp (`-0x2c`), one unaccessed 4-byte
+   compiler temp home at `-0x30`, and the two 4-byte int-to-float conversion
+   temp homes at `-0x34`/`-0x38`. The reference `sub esp,0x30` keeps that
+   same unaccessed temp home (`-0x34`) and adds one extra 4-byte home at
+   `-0x20` between `timeScale` and `mouseX`. C1XX emits scope locals in
+   16-bucket name-hash order (`c1xx/declarations/hash_scope_emit_il.c`) and C2
+   `assign_temp_homes_in_reference_order` reserves a separate home for every
+   emitted symbol even when unreferenced
+   (`c2/common/assign_temp_homes_in_reference_order.c`,
+   `c2/ir/frame_alloc_local.c`; EH path in
+   `c2/frame/stack_frame_layout_pass.c`). A temporary probe adding one
+   unreferenced try-scope local (bucket 8) reproduces the reference frame
+   `0x30` and every offset (`mouseX -0x24`, `mouseY -0x28`, `fild` pairs
+   `-0x38/-0x3c`), confirming the extra `-0x20` slot is a dead source local in
+   the original try scope, not a missing statement or hidden compiler temp;
+   adding one would violate the no-dummy-locals rule, so clean source stays at
+   95.27%.
+
+   Naming recheck: the reference EH/log string at `0x10009234` is
+   `"long CAM_TWN::ProcessMessage(DWORD Msg,DWORD wParam,DWORD lParam)"` and
+   the canonical PDB symbol `?ProcessMessage@CAM_TWN@@UAEKKKK@Z` confirms
+   `unsigned long __thiscall CAM_TWN::ProcessMessage(unsigned long, unsigned
+   long, unsigned long)`; the parameter names `Msg`, `wParam`, `lParam` match
+   the reference string, and no reference string names the locals, so their
+   semantic names stay.
+5. **`CAM_TWN::chaek_free_pos` 78.21 (234-instruction reference).**
    All 10 calls match (two `v40` lookups, three `v32` traces per angle,
    `LOG::v01` pairs), every branch, constant, x87 operation and object field
    offset matches (`m_418/41C/420` midpoint with `0.7f` look height vs `0.94f`
