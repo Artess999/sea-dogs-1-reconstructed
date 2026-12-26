@@ -280,16 +280,17 @@ The `0x10003580` find-loop immediate now resolves through the shared
 `g_cmdNames` entity offset, so both `CORE_ACTION::FindCommand` and
 `CORE_ACTION::FindArgDesc` are at 100.00%.
 
-`LCORE::HandlePlayerDeath` (0x10009A30) is at 97.80%.  The body uses the
-reference two-case `switch (packet->argument)` for 2011/2018, restores the
+`LCORE::HandlePlayerDeath` (0x10009A30) is at 100.00%.  The body uses the
+reference two-case `switch` for 2011/2018, restores the
 `g_menu*`/`g_subMenu*` array-address guards with the `g_defaultSubName`
 fallback, matches the tick-bit branch order, returns early after the
 player-death cinematic setup, and inlines `FindEntityByName` as the
 `Send_Message` argument so the trailing zero arguments schedule before the
-nested call.  The sole residue is the dispatch address shape: the reference
-computes `add eax,0x10; add eax,4; mov eax,[eax]` while the equivalent typed
-`packet->player` member access compiles to `mov eax,[eax+0x14]` with identical
-semantics and register roles.
+nested call.  The packet payload is read through the `CORE_PACKET_FIELD`
+word cursor over `&packet->argument`: loading the event word and advancing
+the cursor by one dword reproduces the reference
+`mov ecx,[eax+0x10]; add eax,0x10; add eax,4; mov eax,[eax]` address shape
+exactly.
 
 Rows above 70% (e.g. `LCORE::LoadSublevel` 91.00,
 `LCORE::LoadMain` 94.31, `FindChildSlot` 76.92,

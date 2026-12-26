@@ -496,6 +496,13 @@ struct CORE_PACKET
     };
 };
 
+// 4-byte word cursor over the packet payload (packet + 0x10).
+union CORE_PACKET_FIELD
+{
+    dword value;
+    CORE_PLAYER *player;
+};
+
 struct CORE_UI_NODE;
 
 struct CORE_UI_NODE

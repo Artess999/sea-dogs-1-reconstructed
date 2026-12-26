@@ -1041,10 +1041,13 @@ void LCORE::HandlePlayerDeath(CORE_PACKET *packet)
     if (!packet)
         return;
     CORE_PLAYER *p = 0;
-    switch (packet->argument)
+    CORE_PACKET_FIELD *fields = (CORE_PACKET_FIELD *)&packet->argument;
+    dword argument = fields[0].value;
+    ++fields;
+    switch (argument)
     {
         case 2011:
-            p = packet->player;
+            p = fields[0].player;
             if (p->m_profile.isPlayer == 1)
             {
                 if (GetTickCount() & 1)
@@ -1130,7 +1133,7 @@ void LCORE::HandlePlayerDeath(CORE_PACKET *packet)
             }
             break;
         case 2018:
-            p = packet->player;
+            p = fields[0].player;
             if (p && p->m_profile.isPlayer == 1)
             {
                 if (GetTickCount() & 1)
