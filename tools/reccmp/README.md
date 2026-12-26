@@ -119,10 +119,10 @@ reported. `--check-json BASE.json CUR.json` is offline and writes nothing.
 
 ## Local reccmp patch
 
-`D:\reccmp` is used editable and carries local patches; the snapshot lives at
-`tools/reccmp/patches/reccmp-local-full.patch`. `snapshot_local_patch.ps1`
-rewrites it and `-Check` verifies the snapshot against upstream `HEAD`.
-Reinstalling unpatched reccmp lowers the affected rows again.
+`D:\reccmp` is used editable and carries the local patches as uncommitted
+changes on upstream `master`; inspect that checkout directly. No patch snapshot
+is stored in this repository. Reinstalling unpatched reccmp lowers the affected
+rows again.
 
 ## Commands
 
