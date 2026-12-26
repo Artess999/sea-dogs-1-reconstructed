@@ -1379,6 +1379,19 @@ differences are compiler tie-breaks and implementation-detail residues.
   `?ProcessMessages@LAYER@@QAEHXZ` and the trace string
   `LAYER::ProcessMessages()` confirm the name and signature.
 - Report: Accuracy/Progress **84.01%** for `ENGINE`, Implemented **541/541**.
+- Re-verified 2026-12-26 after the RTM 8168 rebuild
+  (`SD1_TC=rtm`): `LAYER::ProcessMessages` remains **97.06%** while `ENGINE`
+  reads Accuracy **97.89%**, Progress **97.53%**, Implemented **543/545**.
+  The remaining delta is exactly the single `mov [ebp-0x18], edx` placement.
+  Compiler research (`c2/regalloc/build_live_ranges.c`): when a register
+  candidate definition is live out of its block, the spill store is inserted
+  immediately after the defining tuple.  Our one-definition `total` is loaded
+  in the pre-branch block, so the store is emitted before `jge`; a separate
+  branch-block definition can only be obtained with a second alias base
+  (`self`/pointer load), which VC6 turns into a `mov edx, ecx` copy and a
+  different condition register, not the reference's single edx value.  No
+  clean source form with identical instruction stream and registers moves only
+  the store.
 
 ## FontTextureCache::SetPose (2026-12-25)
 
