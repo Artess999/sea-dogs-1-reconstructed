@@ -3,10 +3,30 @@
 Status: **IN PROGRESS** (target closure still open). Current RTM measurement:
 
 - `Implemented: 100.00% (97/97)`
-- `Accuracy: 94.73%`, `Progress: 94.73%`
+- `Accuracy: 94.74%`, `Progress: 94.74%`
 - `.text` accepted/analysis parity: `0x12580` bytes on both sides
 - `datacmp` 362 variables / 0 issues, `verexp` empty, 6/6 vtables 100%
 - C4715 is expected for `SendTargetEvent` (reference leaves EAX unchanged on non-return paths); existing `h_mapui.cpp` C4244 warnings remain
+
+## `NAVIGATOR::UpdateCompass` 82.80% -> 83.15% (functional identity pass, 2026-12-26)
+
+Functional identity rechecked against `ref/rea/ida/NAVIGATOR/asm/10006510.asm`,
+`pseudocode/functions/10006510.c` and the Ghidra dump. The fan loop, compass
+angle wrap, entity/target scans, bearing math, target marker test and render
+state restore are all present. Extracting the bearing slope into
+`float ratio = (e->m_matrix[14] - shipScreenZ) / (targetScreenX - shipScreenX);`
+before the `if (targetScreenX > shipScreenX)` branch reproduces the reference
+`fdivrp; fld targetX; fcomp shipX; fld1; fpatan` scheduling, raising the row
+from 82.80% to 83.15% (module Accuracy/Progress 94.73 -> 94.74%).
+
+Residue: reference frame is `0x220` (8 scalar slots) vs ours `0x21c` (7);
+reference slot order is `endX/endY/temp/nextAngle/centerX/centerY/oldX/oldY`
+while ours is `oldX/oldY/endX/endY/nextAngle/centerY/centerX`, and the
+reference fan vertex stores are ordered `x0,x1,y0,y1,colors` while ours are
+`x0,y0,colors,x1,y1`. The remaining diff is C2 stack-slot coloring and
+register scheduling only; no missing logic. Module measured Accuracy
+**94.74%**, Progress **94.74%**, Implemented **100.00% (97/97)**, `datacmp`
+362 variables / 0 issues, `verexp` empty, `.text` parity `0x12580`.
 
 ## `NAVIGATOR::ReduceMip` 100.00% closure (2026-12-26)
 

@@ -106,11 +106,11 @@ void NAVIGATOR::UpdateCompass()
                     }
                     else
                     {
-                        float atanAngle = atan((e->m_matrix[14] - shipScreenZ) / (targetScreenX - shipScreenX));
+                        float ratio = (e->m_matrix[14] - shipScreenZ) / (targetScreenX - shipScreenX);
                         if (targetScreenX > shipScreenX)
-                            bearingAngle = 1.5707963267948966 - atanAngle;
+                            bearingAngle = 1.5707963267948966 - atan(ratio);
                         else
-                            bearingAngle = 4.71238898038469 - atanAngle;
+                            bearingAngle = 4.71238898038469 - atan(ratio);
                     }
                     float worldBearing = bearingAngle - 3.141592653589793;
                     if (worldBearing >= 6.283185307179586)
