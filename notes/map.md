@@ -1,5 +1,22 @@
 # MAP.dll - reconstruction notes (first pass)
 
+## CMainMap::Init catch-handler fix (2026-12-27)
+
+REA IDA at `0x10001D30` shows the catch funclets `0x100029A8` (`catch (int)`)
+and `0x100029E5` (`catch (...)`) load `g_log` (`0x10055114`) and call
+`AppendTrace` directly with no null test. The source's `if (g_log)` guards
+emitted two extra `test ecx, ecx; je` pairs that accounted for the 99.78% row.
+Removing both guards makes the catch handlers reproduce the reference's
+unconditional `g_log` dereference; the row is now **100.00%** with an empty
+diff. Naming recheck: the canonical decorated symbol
+`?Init@CMainMap@@UAEXXZ` and reference trace string `g_logInit`
+(`"void CMainMap::Init()"`) confirm `void __thiscall CMainMap::Init(void)`;
+no reference MAP string names the locals, so their semantic names are kept.
+Measured after a full MAP rebuild: `.text 0x1925a bytes on both sides`
+(analysis parity); reccmp `--nolib` Accuracy **99.28%**, Progress **97.78%**,
+Implemented **98.49% (196 / 199)**; `datacmp` 749 variables, 0 issues; `verexp`
+empty.
+
 ## CEdit::HandleKey functional identity and exact match (2026-12-26)
 
 REA IDA at `0x1000DFD0` (`0x1000DFD0..0x1000E19D`, 461 bytes, with its
