@@ -1,21 +1,21 @@
 # TOOLS_LAUNCHER — tools menu record
 
-Status: **IN PROGRESS** (2026-12-23). First pass done: 13/13 module bodies
+Status: **IN PROGRESS** (2026-12-26). First pass done: 13/13 module bodies
 implemented and matched, `datacmp` 0 issues, `verexp` empty, both vtables 100,
 PE audit clean. Two rows are open, both in the two out-of-line helpers:
-`BuildMenu` 83.61 and `Load` 91.76 (scheduler/register choices only, no missing
+`BuildMenu` 95.14 and `Load` 91.76 (scheduler/register choices only, no missing
 statement). The target row carries `/Ow`; the current final report reads
-98.11%.
+98.99%.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.11%**, Progress **98.11%**, Implemented 13/13 |
+| `reccmp --nolib` | Accuracy **98.99%**, Progress **98.99%**, Implemented 13/13 |
 | `datacmp --all` | 1 variable, 0 issues (`g_items`, pointer array matches element by element) |
 | `verexp` | empty |
 | `vtable` | 2 tables, 100% |
-| `.text` | ref `0x4772`, ours `0x4752` (-0x20; accepted == analysis) |
+| `.text` | ref `0x4772`, ours `0x4772` (accepted == analysis) |
 | `.rdata` | `0x897` on both sides |
 | `.data` | ref `0xec0`, ours `0xe80` (see residues) |
 | `.reloc` | ref `0x59c`, ours `0x594` |
@@ -41,7 +41,7 @@ code is the prefix `0x10001000..0x10001700`; `0x10001700` is `??2`
 | 0x10001240 | `ret 0C` | `?f5@TOOLS_LAUNCHER@@UAEKKKK@Z` | 100 |
 | 0x10001250 | `ProcessMessage` | `?ProcessMessage@TOOLS_LAUNCHER@@UAEKPAUMESSAGE@@@Z` | 100 |
 | 0x10001380 | `ret 8` | `?f4@TOOLS_LAUNCHER@@UAEKKK@Z` | 100 |
-| 0x10001390 | `BuildMenu()` (0x263 bytes) | `?BuildMenu@TOOLS_LAUNCHER@@QAEKXZ` | 83.61 |
+| 0x10001390 | `BuildMenu()` (0x263 bytes) | `?BuildMenu@TOOLS_LAUNCHER@@QAEKXZ` | 95.14 |
 | 0x10001600 | `Load(name)` (0x100 bytes) | `?Load@TOOLS_LAUNCHER@@QAEPAXPAD@Z` | 91.76 |
 
 The derived `f4`/`f5` at 0x10001380/0x10001240 have the same bytes as the
@@ -121,20 +121,22 @@ Row → module map (jump table at `0x10001218`): 0 `character_editor`,
 
 ## Residues
 
-1. **`BuildMenu` 83.61.** The reference frame is 0x8C; ours is 0x7C. The
-   missing 0x10 is a dead 16-byte `RECT_F`-shaped stack slot between
-   `controlRect` and the view box: the reference writes only its bottom/top
-   dwords to zero before `GetScreenSize` (`0x1000140E`/`0x10001416`), and the
-   slot is never read again. The same dead slot exists in `Load` (below). It
-   also keeps the zero constant live in `eax` and its copies in `edi`/`ebp`
-   for the box's left/top, makes `CreateEntityDefault` push `ebp` instead of an
-   immediate `0`, and shifts the 0x38A argument setup by one instruction. Our
-   clean source keeps the live `memset(&controlRect, 0, sizeof(controlRect))`
-   and `memset(&viewBox.left, 0, sizeof(long) * 2)` forms (plain field
-   assignments regress the offsets to 79.67 and aggregate-init `controlRect` to
-   83.29). Adding the dead local would only be a dummy-variable hack, forbidden
-   by the style rule (same precedent as `WSPOPUP::Init`, `notes/wspopup.md`).
-   No statement is missing.
+1. **`BuildMenu` 95.14.** Frame `0x8C`, the stack-slot layout and the zero
+   prologue match the reference: `long screenSize[2]`, a `RECT zeroRect`
+   cleared with `memset` (its unread right/bottom fields retain the reference's
+   two zero stores at `+0x08`/`+0x0C`; its left/top fields supply the view-box
+   origin) and `RECT_F controlRect` cleared with `memset` (the four reference
+   zero stores). The remaining 8-instruction difference is a VC6 register
+   rotation/schedule in the view-box setup after `GetScreenSize`: the
+   reference loads `screenSize[0]` in `eax` and `screenSize[1]` in `ecx`,
+   delays `lea eax,[viewBox]` until after the five field stores and calls
+   `AddCamera` through `edx`; our build loads them in `ecx`/`edx`, hoists
+   `lea ecx` before the stores and calls through `eax`. All 120 view-box
+   field-assignment orders, declaration/zero-source permutations and `memset`
+   orderings produce the same allocation; every call and store is present.
+   `CreateEntityDefault` now pushes `ebp` and the 0x38A schedule matches. The
+   ninth mismatch is the row-loop `g_items + 9` literal symbolization recorded
+   in residue 4.
 2. **`Load` 91.76.** Frame `0x7C` now matches: `long screenSize[6]` covers
    the screen-buffer tail stores at +0x10/+0x14 (the same six-long screen
    buffer idiom as `DEMOLOGIC`/`SEA_SECTOR`) and the zero-initialized

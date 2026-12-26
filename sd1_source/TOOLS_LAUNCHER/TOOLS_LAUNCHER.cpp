@@ -144,10 +144,10 @@ dword TOOLS_LAUNCHER::ProcessMessage(dword, dword, dword)
 // to the box's top right corner, and the screen size is halved and pushed to
 // the interface twice (slots 4 and 1).
 //
-// The reference frame (0x8C) carries unreferenced dead locals; the source
-// keeps the live box memset: the box's left/top come from a memset in the
-// reference, not from the constant pool (a plain `= 0` moves the zero iota
-// into the prologue and changes every stack offset of the body).
+// The 16-byte zeroRect is cleared with memset: its left/top fields supply the
+// view box origin, and VC6 keeps the zero stores for the unread right/bottom
+// fields (the reference's extra pair at +0x08/+0x0C). The controlRect memset
+// produces the four reference zero stores for the clip box before it is filled.
 dword TOOLS_LAUNCHER::BuildMenu()
 {
     if ((long)m_screen[0].index >= 0)
@@ -165,14 +165,17 @@ dword TOOLS_LAUNCHER::BuildMenu()
         return 0;
 
     long screenSize[2];
+    RECT zeroRect;
     RECT_F controlRect;
+    memset(&zeroRect, 0, sizeof(zeroRect));
     memset(&controlRect, 0, sizeof(controlRect));
 
     view->GetScreenSize(screenSize);
 
     LAUNCHER_VIEW viewBox;
     viewBox.mode = 1;
-    memset(&viewBox.left, 0, sizeof(long) * 2);
+    viewBox.left = zeroRect.left;
+    viewBox.top = zeroRect.top;
     viewBox.right = screenSize[0];
     viewBox.bottom = screenSize[1];
     view->AddCamera(&viewBox);
@@ -181,7 +184,6 @@ dword TOOLS_LAUNCHER::BuildMenu()
     controlRect.right = 0.6f;
     controlRect.top = 0.35f;
     controlRect.bottom = 0.65f;
-
     m_menu = (void *)view->CreateEntityDefault("ws_vmenu", 0x200, 0);
 
     (VAPI_SEND_MESSAGE_OF(view))(view, 0x385, (dword)m_menu, -1, "l", 0x87);
