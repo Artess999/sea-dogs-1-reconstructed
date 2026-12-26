@@ -805,6 +805,9 @@ const char g_funcLoadGoodsWeight[36];
 // GLOBAL: land_sector 0x1000e3c4
 const char g_funcCalcVirtualWeight[52];
 
+// GLOBAL: land_sector 0x1000e9b0
+void * _TI1H;
+
 // VTABLE: land_sector 0x1000e0e0
 // class Entity {};
 // VTABLE: land_sector 0x1000e104
