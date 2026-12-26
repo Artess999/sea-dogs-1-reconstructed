@@ -217,6 +217,22 @@ and `WS_SLIDER.cpp`.
    `/Ob0`/`/Ob2`, `/O1`, `/Os`, `/Ot`, `/Ox`, `/Oy-`, `/G3`-`/G6`, `/Oi-`,
    `/Og-`); every instruction-identical form still chose `edx`, and no flag
    selected `esi`.
+   A 2026-12-26 compiler-source follow-up (`c2/regalloc/score_live_ranges.c`,
+   `coalesce_copy_live_ranges.c`, `choose_register_for_live_range.c`,
+   `build_colour_queue.c`) confirmed the remaining choice is the colour-queue
+   tie on the dead cursor pointer. Local aggregate/copy-chain forms expose the
+   three attractor states: direct loads give `(value,min,max) = (eax,ecx,edx)`
+   with only the two target-register instructions differing; a one-sided
+   `long hi[2]` chain on `m_max` makes the 0x0D arm exact (`eax,ecx,esi`) but
+   adds one net live range, shifting the colour-queue hash order for the
+   later `0x388`/`0x38A` arms (23 changed ops, 195 insn); symmetric
+   `limits[2]`/`lo[2]`+`hi[2]` chains restore the later arms but swap
+   `value`/`min` to `(ecx,eax,esi)` (4 diffs). A grid over local array,
+   struct, union, pointer-typed and after-store copy-chain shapes, inline
+   helpers, case/declaration/name-hash order and equivalent other-arm forms
+   produced only those three states; no clean source shape selects `esi`
+   while preserving the other arms' reference register allocation. The clean
+   source is left unchanged.
 
 ## Next
 
