@@ -740,3 +740,21 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
   the bogus pointer is not observed; the no-token path returns null as intended.
 - Reconstruction status: preserved verbatim to match `ref/` (`if (p)` block
   with `#pragma warning(disable : 4716)`, no final return; stale EAX kept).
+
+### 40. Uninitialized `out[3]` passed to the fire event (`exp_piece`, `0x10001600`)
+
+- Source: `sd1_source/exp_piece/exp_piece.cpp`, `EXP_PIECE::Execute`, branch
+  `if (speed > 1.0f)`: `(long)out[3]` is passed as the long argument of the
+  `0xBC` `"lfff"` event.
+- `TraceModel` (`ENGINE.exe` `0x404d00`) writes only `normalOut[0..2]`; in the
+  reference call at `0x1000177e` the normal buffer is at `esp+0x54` and the
+  event argument load at `0x100018b1` reads the adjacent slot `esp+0x60`
+  (normal+12), which is never written before that load. The reference passes
+  uninitialized stack contents as the long event parameter.
+- Evidence: `ref/rea/ida/exp_piece/asm/10001600.asm` at `0x1000177e` and
+  `0x100018b1`; `ref/rea/ida/ENGINE/asm/404D00.asm` final normal writes;
+  `notes/exp_piece.md` (`Execute` behaviour/residue).
+- Effect: the `"fire"` creation event receives an arbitrary long value
+  (entity/owner parameter) instead of a deterministic id; the rest of the
+  call is valid. Reconstruction status: preserved (`float out[4]` with
+  uninitialized `out[3]`) to match `ref/`.

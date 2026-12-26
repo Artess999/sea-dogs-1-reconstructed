@@ -177,12 +177,22 @@ emitted in a different order. The reference `_rand` (`0x10001b69`) and `__ftol` 
    `velocity = velocity - normal * (dot * 2.0f)`. It matches the reference's
    337-instruction body functionally with 322 instructions, frame `0x74`
    against `0x6c`, and all 8 calls, handlers, fields and constants present.
-   Remaining differences are VC6 codegen/scheduling tie-breaks: expression
-   temporary stack-slot reuse, the x87 reflection multiply order,
-   `fdiv st(1)` vs `fdiv` memory operand for `0.6/speed`, `fcom` vs
-   `fld`+`fcomp`, and velocity prologue store scheduling. Standalone VC6
-   probes confirmed the reference `fdiv st(1)`/`fcom` shapes are context
-   dependent, and alternate clean operator/stack layouts did not close them.
+   Reference frame slots (`esp` after the prologue `sub esp,0x6c`): `0x00`
+   `frac`, `0x04` `speed`/`factor`, `0x08` delta/probe, `0x10` `info`, `0x18`
+   `pos`, `0x24` `oldPos`, `0x30` `velocity`, `0x3c` `velocity2` copy, `0x48`
+   temp vector, `0x54` `out[4]`, `0x64`/`0x68` scalar reflection temps.
+   Ours has a separate `factor` slot at `0x08` (because VC6 reloads `speed`
+   for both comparisons) shifting every later slot by 4, and a 12-byte temp
+   block at `0x58` where the reference has scalar y/z spills at `0x64`/`0x68`
+   after `out`. Reference factor block is `fld speed; fld 0.6; fdiv st(1);
+   fstp factor; fcom 0.6; ... fcomp 1.0`; ours is `fld 0.6; fdiv [speed];
+   fstp factor; fld speed; fcomp 0.6; ... fld speed; fcomp 1.0`. `/Os`
+   produces the reference factor sequence but breaks the rest of the module
+   (the target is `/Ot`). Clean source trials (`velocity2` copy plus fieldwise
+   scaling, `~velocity`, `(normal + normal) * dot`, scalar reflection temps,
+   saved check local, `velocity *= factor`, constructor/operator forms,
+   `out[3]`/`out[6]`, /G5/G6/GX/Oa) either keep this layout/codegen or score
+   lower; the best correct form remains the current source at 62.22.
 2. **Folded stubs / section sizes.** Our folded Entity stubs link in the order
    `f5` (`0x10001050`), ret-4 zero (`0x10001060`), ret-8 zero (`0x10001070`),
    scalar deleting destructor (`0x10001080`), `Init` (`0x100010a0`) against
@@ -206,3 +216,8 @@ their real starts.
 - The explosion piece velocity/position/normal locals and their arithmetic
   use the original common `CVECTOR` (`COMMON_H/cvector.h`); the duplicate local
   struct/operators were removed and the trace endpoints read `v[3]`.
+- `TraceModel` writes the normal at `out[0..2]` only (ENGINE `0x404d00` stores
+  `normalOut[0..2]`); the reference `Execute` passes `(long)out[3]` — an
+  uninitialized stack slot — as the long argument of the `0xBC` `"lfff"`
+  event. Recorded in `docs/original-engine-bugs.md` #40; our source preserves
+  the expression.
