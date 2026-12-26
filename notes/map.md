@@ -2857,7 +2857,7 @@ change emitted instructions while cascading register allocation across the
 function, so the clean source is retained. The row remains below 100% and is
 marked `done` in the method queue.
 
-## MAP_PATH::ResolveApp functional identity and register residue (2026-12-25)
+## MAP_PATH::ResolveApp functional identity and exact match (2026-12-27)
 
 REA IDA disassembly `0x1000E680` (624 bytes) and the reconstructed source are
 functionally identical: clear `destination`, find the first `@` marker with
@@ -2867,38 +2867,33 @@ split the token with the file-local `SplitTemplateToken` helper (null guards,
 source`), assign `segment = next`, read
 `GetPrivateProfileStringA(app, keyName, g_empty1, returned, 0x400, m_path)`,
 call `ResolveTemplate(returned)` and `ResolveApp(app, returned)`, expand `$`
-from `m_language` into `expanded` with the `strlen(returned) + 1` loop, copy
-back with `strcpy(returned, expanded)`, append to `destination`, look up the
-next `@` via `MapFindToken(next, g_appTokenEnd)`, append the trailing
-`segment`, and finish with the inlined `strcpy(source, destination)`. The row
-rose from **50.34% to 83.60%** after switching to the reference-shaped inline
-helper and expansion loop.
+from `m_language` into `expanded`, copy back with
+`strcpy(returned, expanded)`, append to `destination`, look up the next `@` via
+`MapFindToken(next, g_appTokenEnd)`, append the trailing `segment`, and finish
+with the inlined `strcpy(source, destination)`.
 
-Remaining residue is the same VC6 `/Og` register-colouring tie-break documented
-for `TWN_PATH::ResolveApp`, `MenuPath::ResolveApp` and `RansackPath::ResolveApp`:
-the reference keeps `this` in `ebx` and spills `next`/`segment` to the two
-scalar slots, while our build spills `this` and keeps `next` in `ebx` (which
-also removes the shrink-wrapped `push ebx` and adds reloads for `this`).
-Probing with the real MAP compiler flags and the `MSVC6-decomp` regalloc
-references (`score_live_ranges.c`, `insert_live_range_by_priority.c`) showed it
-is a near-threshold priority tie: forcing one extra `ResolveTemplate`/`ResolveApp`
-call flips the allocation to the exact reference instruction stream (minus the
-probe call), and direct inline/helper variants either change the guard/helper
-register roles or keep the same spill choice. Source-shape probes covering
-helper bodies/signatures/parameter order, pointer constness, declaration/scope
-order, loop/branch forms, aliases, casts, `register`, and compiler sub-flags
-all canonicalized to the same clean-source spill choice. Naming recheck: no
-reference MAP DLL string mentions `ResolveApp`, `MAP_PATH`, `SplitTemplateToken`,
-`segment`, `next` or the local buffer names; the canonical decorated symbol
-`?ResolveApp@MAP_PATH@@QAEXPBDPAD@Z` confirms
+The row is now **100.00% matching** with an empty diff and the full 221
+instruction reference body. The previous 83.60% residue was the VC6 `/Og`
+live-range allocation tie between `this` and `next` (`this` spilled, `next` in
+`ebx`, and copy propagation of the tail `segment` use to `next`). Using the
+reference `TWN_PATH::ResolveApp` expansion-loop shape fixes both: the
+`for (unsigned int in = 0; in < strlen(returned) + 1; ++in)` loop writes
+`expanded[out] = 0` in each branch and contains the no-op invariant
+`next = segment;` at loop entry; C2 eliminates the invariant store while
+anchoring the post-loop tail comparison to `segment`. C2 then keeps `this` in
+`ebx`, spills `next` and `segment` to the two scalar slots, and emits the
+reference prologue, loop branches, shared epilogue and instruction stream
+exactly. Naming recheck: no reference MAP DLL string mentions `ResolveApp`,
+`MAP_PATH`, `SplitTemplateToken`, `segment`, `next` or the local buffer names;
+the canonical decorated symbol `?ResolveApp@MAP_PATH@@QAEXPBDPAD@Z` confirms
 `void __thiscall MAP_PATH::ResolveApp(const char *, char *)`, so the semantic
 names are retained.
 
-Measured after a full rebuild: `.text 0x1922a bytes on both sides`; reccmp
-`--nolib` on the row **83.60% matching** (0.835955), overall Accuracy
-**90.20%**, Progress **88.38%**, Implemented **97.99% (195 / 199)**; `datacmp`
-736 variables / 0 issues; `verexp` empty; annotations lint clean. The row
-remains below 100% and is marked `done` in the method queue.
+Measured after a full rebuild: accepted/analysis `.text` parity `0x1912a
+bytes`; reccmp `--nolib` on the row **100.00% matching**, overall Accuracy
+**99.71%**, Progress **99.71%**, Implemented **100.00% (199 / 199)**; `datacmp`
+749 variables / 0 issues; `verexp` empty; reports regenerated. The row left the
+method queue.
 
 ## CMainMap::EditMessagesCallback functional identity and register residue (2026-12-25)
 
