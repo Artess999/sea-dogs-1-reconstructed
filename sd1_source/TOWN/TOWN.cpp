@@ -169,6 +169,19 @@ dword TOWN::Init(void *apiArg)
     return 1;
 }
 
+static __inline int __fastcall TWN_FindShipIndexLocal(const void *shipObject)
+{
+    if (!shipObject)
+        return -1;
+    const TOWN_SHIP_MODEL_REF *ship = reinterpret_cast<const TOWN_SHIP_MODEL_REF *>(shipObject);
+    for (int i = 0; i < g_worldData->m_shipCount; ++i)
+    {
+        if (!_strcmpi(g_worldData->m_ships[i].filename, ship->filename))
+            return i;
+    }
+    return -1;
+}
+
 dword TOWN::Execute(dword delta)
 {
     if (!g_playerShip)
@@ -229,34 +242,17 @@ dword TOWN::Execute(dword delta)
         g_shipRankNumPtr = &g_playerShip->m_rankNum;
         g_crewCurPtr = &g_playerShip->crewCur;
 
-        int shipIndex;
-        if (g_playerShip)
-        {
-            for (shipIndex = 0; shipIndex < g_worldData->m_shipCount; ++shipIndex)
-            {
-                if (!_strcmpi(g_worldData->m_ships[shipIndex].filename, g_playerShip->filename))
-                    break;
-            }
-            if (shipIndex == g_worldData->m_shipCount)
-                shipIndex = -1;
-        }
-        else
-        {
-            shipIndex = -1;
-        }
-        g_shipIndex = shipIndex;
+        g_shipIndex = static_cast<dword>(TWN_FindShipIndexLocal(g_playerShip));
         g_fleetShips[0] = g_playerShip;
         g_fleetCount = 1;
-        int count = 1;
         for (int i = 0; i < 7; ++i)
         {
             TWN_GAME_SHIP *other = g_playerShip->fleet[i];
             if (other && strlen(other->filename))
             {
-                g_fleetShips[count++] = other;
+                g_fleetShips[g_fleetCount++] = other;
             }
         }
-        g_fleetCount = count;
     }
 
     if (g_screenSwitchPending)

@@ -2557,3 +2557,36 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   **210 / 210**, **205/210** exact function rows, `.text` parity
   `0x1856a bytes on both sides`, `datacmp` 862 variables / 0 issues, 10/10
   vtables 100%, `verexp` empty, `annotations_lint --strict` clean.
+
+## `TOWN::Execute` exact match (2026-12-26)
+
+- Functional identity rechecked against REA IDA disassembly `0x10008460`
+  (874 bytes): the reconstruction already carried every branch, call and
+  handler; the 90.83% residue was source shape in the initial ship-index
+  lookup and fleet-count setup.
+- The reference inlines the same lookup loop as `TWN_FindShipIndex`
+  (`0x1000a6c0`), including the `return i` found path placed after the
+  function epilogue (`0x100087bf`) and the `edi` index / `esi` offset /
+  `ebx` filename-pointer register assignment. A file-local
+  `static __inline int __fastcall TWN_FindShipIndexLocal(const void *)` in
+  `TOWN.cpp` reproduces that inlined shape exactly. The exported
+  `TWN_FindShipIndex` stays in `b_data.cpp`: moving the real definition to
+  `TOWN.cpp` perturbs the `/OPT:ICF` folded empty-body survivor names and
+  costs three function rows plus three vtable rows, while leaving
+  `b_data.cpp` untouched keeps the linkage and vtable layout at 210/210
+  and 10/10.
+- The fleet setup writes `g_fleetShips[g_fleetCount++] = other;` directly
+  instead of using a local `count` with pre-/post-loop `g_fleetCount`
+  stores. That restores the reference pre-loop `g_fleetCount = 1` store,
+  the `ebp` counter schedule and the `mov ebp, 1` placement before the
+  `g_shipIndex`/`g_fleetShips` stores.
+- `TOWN::Execute` is now **100.00%** (raw matching 100.00%, zero diff
+  instructions) and drops out of the matching method queue; re-measured
+  TOWN Accuracy/Progress **99.81% / 99.81%**, Implemented **210 / 210**,
+  **206/210** exact function rows, `.text` parity
+  `0x1855a bytes on both sides`, `datacmp` 862 variables / 0 issues, 10/10
+  vtables 100%, `verexp` empty, `annotations_lint --strict` clean.
+- Naming recheck: decorated symbol `?Execute@TOWN@@UAEKK@Z` confirms
+  `dword __thiscall TOWN::Execute(dword)`. No reference TOWN DLL string
+  mentions `Execute`, `delta`, `shipIndex` or `count`; the canonical method
+  name and semantic local names are retained.
