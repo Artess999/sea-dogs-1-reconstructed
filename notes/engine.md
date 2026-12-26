@@ -2052,3 +2052,25 @@ inline `__asm` blocks in four ENGINE bodies.
   Accuracy/Progress **90.62%**, Implemented **545/545**, `datacmp --all
   --verbose` **504 variables / 0 issues**, `verexp` empty, vtables **15/15
   100%**, `.text` parity **0x2b34a bytes on both sides**.
+
+## CSOUND::StopAllVoices (2026-12-26)
+
+- `CSOUND::StopAllVoices` (`0x423770`, 113 bytes) is raised from 37.11% to
+  **100.00%**. REA (`ref/rea/ida/ENGINE/asm/423770.asm`) confirms the entry
+  guard on `m_dsound`, the descending `0x300` outer and `0x10` inner loops
+  over `G03_SOUND_ENTRY::m_buffers`, the `Stop()` plus release-until-zero
+  loop per non-null buffer, and the final `m_dsound->Release()` with
+  `m_dsound = NULL`.
+- Source shape: pointer-walking `do`/`while` loops with countdown locals
+  produce the reference `lea ebx,[ebp+0x48cc]`, `add ebx,0x220` and `dec`
+  loop counters; a `do { } while ((*buffers)->Release() != 0)` form emits
+  the single rotated `test`/`jnz` release loop; keeping one `result` local
+  over the `if (m_dsound)` block yields the shared epilogue with `je` over
+  the body and `eax = 0` on the null path.
+- Naming recheck: the canonical symbol is
+  `?StopAllVoices@CSOUND@@QAEKXZ`; reference strings do not name the method,
+  so `StopAllVoices` remains.
+- Verification: `reccmp --nolib` StopAllVoices **100.00%**, ENGINE
+  Accuracy/Progress **91.11%**, Implemented **545/545**, `datacmp --all
+  --verbose` **504 variables / 0 issues**; `method_queue.py refresh` removes
+  the row from the queue.

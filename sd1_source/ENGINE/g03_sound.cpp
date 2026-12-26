@@ -338,23 +338,32 @@ void CSOUND::ReleaseSound(unsigned int id)
 // 0x423770
 dword CSOUND::StopAllVoices()
 {
-    if (!m_dsound)
-        return 0;
-    for (int i = 0; i < 768; ++i)
+    dword result = (dword)m_dsound;
+    if (result != 0)
     {
-        for (int sub = 0; sub < 16; ++sub)
+        G03_SOUND_ENTRY *sound = m_sounds;
+        int soundCount = 768;
+        do
         {
-            IDirectSoundBuffer *buf = m_sounds[i].m_buffers[sub];
-            if (buf)
+            IDirectSoundBuffer **buffers = sound->m_buffers;
+            int subCount = 16;
+            do
             {
-                buf->Stop();
-                while (buf->Release() != 0)
-                    ;
-            }
-        }
+                if (*buffers)
+                {
+                    (*buffers)->Stop();
+                    do
+                    {
+                    } while ((*buffers)->Release() != 0);
+                }
+                ++buffers;
+            } while (--subCount);
+            ++sound;
+        } while (--soundCount);
+
+        result = m_dsound->Release();
+        m_dsound = NULL;
     }
-    dword result = m_dsound->Release();
-    m_dsound = NULL;
     return result;
 }
 
