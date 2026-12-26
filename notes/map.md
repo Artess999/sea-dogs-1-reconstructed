@@ -1189,17 +1189,16 @@ open-map sprite and copy its alpha bytes into `m_cells`, write the cell block,
 quantise the grid from the cell stride, then write the island list, ship point,
 map shift, first-start and crew-angry keys before re-saving each sprite entry
 with the preserved token tail and calling `_flushall`; both catch blocks log
-`g_logSaveAllFiles` and rethrow. The 99.30% row was measured against a stale
-analysis binary whose PDB still exposed the folded `CUiFindToken` call target
-for `MapFindToken` and an unpaired destructor call. Rebuilding the analysis
-binary from the current source pairs both call targets and the row is now
-100.00% with an empty diff. Naming recheck: the canonical decorated symbol
+`g_logSaveAllFiles` unconditionally (no `g_log` null guard) and rethrow. The
+guarded catch handlers added two `test ecx, ecx; je` checks absent from the
+reference; removing the `if (g_log)` guards makes the row 100.00% with an empty
+diff. Naming recheck: the canonical decorated symbol
 `?SaveAllFiles@CMainMap@@QAEXXZ` confirms `void __thiscall CMainMap::SaveAllFiles(void)`,
 and the reference trace string `g_logSaveAllFiles` reads
 `"void CMainMap::SaveAllFiles()"`; no reference string renames the semantic
 locals, so they are kept. Measured after a full analysis rebuild: `.text
-0x191fa bytes on both sides`; reccmp `--nolib` Accuracy **86.55%**, Progress
-**86.55%**, Implemented **100.00% (199 / 199)**; `datacmp` 703 variables,
+0x1924a bytes on both sides`; reccmp `--nolib` Accuracy **99.28%**, Progress
+**97.79%**, Implemented **98.49% (196 / 199)**; `datacmp` 749 variables,
 0 issues.
 
 ## MAP_UI_MANAGER::MAP_UI_MANAGER functional identity and matching closure (2026-12-23)

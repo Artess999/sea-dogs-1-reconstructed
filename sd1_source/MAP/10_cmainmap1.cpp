@@ -140,17 +140,13 @@ void CMainMap::SaveAllFiles()
     }
     catch (int e)
     {
-        if (g_log)
-        {
-            g_log->AppendTrace((void *)e);
-            g_log->AppendTrace(g_logSaveAllFiles);
-        }
+        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace(g_logSaveAllFiles);
         throw 0;
     }
     catch (...)
     {
-        if (g_log)
-            g_log->AppendTrace(g_logSaveAllFiles);
+        g_log->AppendTrace(g_logSaveAllFiles);
         throw;
     }
 }
