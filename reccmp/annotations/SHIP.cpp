@@ -1719,6 +1719,9 @@ char g_pathLogic[4];
 // GLOBAL: SHIP 0x1001e9a0
 char g_pathSub[4];
 
+// GLOBAL: SHIP 0x1001bb40
+void * _TI1H;
+
 // GLOBAL: SHIP 0x1001bc70
 void * _TI2PAD;
 

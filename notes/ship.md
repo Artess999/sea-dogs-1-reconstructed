@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (reccmp closure not reached yet). All **59/59** reccmp
 function rows are implemented/matched at row level (`Implemented 100.00%`);
-reccmp `--nolib` Accuracy/Progress is **94.88%**; `datacmp` **174 variables /
+reccmp `--nolib` Accuracy/Progress is **94.91%**; `datacmp` **175 variables /
 0 issues**; empty `verexp`; all
 **5 vtables 100%**; annotations lint clean and PE missed-method audit clean.
 The target remains IN PROGRESS until reccmp closure. The rows below 100% are
@@ -14,16 +14,16 @@ placeholder comments, no simplified paths).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **94.88%**, Progress **94.88%**, Implemented **100.00% (59 / 59)** |
-| exact/inspected rows | 49 function rows raw 100% + all 5 vtable rows raw 100% (54 rows total); `CreateEntity` (0x100038e0) and the split-out out-of-line `SHIP::SHIP` constructor (0x10003900) both raw 100%; exact rows include the folded Entity/SHIP_BASE stubs, controls lookup, CVECTOR::Set/LengthSq, SHIP_IDF lifecycle/load record/Open and scalar deleting destructor, VecDivide, `SHIP::Init`, `SHIP::f2`, `SHIP::IsMode`, `SHIP::CriticalHit`, `SHIP::Sink`, PLAYER::UpdateExperienceFor, PLAYER::ApplyDamage, Entity/SHIP destructors, CRT `_fopen`/`__fsopen`/`_srand` |
-| `reccmp-datacmp --all --verbose` | **174 variables, 0 issues** (all module strings, mutable globals, the three INI `g_iniHashDelimiter` arrays, BSS buffers and `flt_1001E844[16]`) |
+| `reccmp --nolib` | Accuracy **94.91%**, Progress **94.91%**, Implemented **100.00% (59 / 59)** |
+| exact/inspected rows | 49 function rows raw 100% + all 5 vtable rows raw 100% (54 rows total); `CreateEntity` (0x100038e0) and the split-out out-of-line `SHIP::SHIP` constructor (0x10003900) both raw 100%; exact rows include the folded Entity/SHIP_BASE stubs, controls lookup, CVECTOR::Set/LengthSq, SHIP_IDF lifecycle/load record/Open and scalar deleting destructor, VecDivide, `SHIP::Init`, `SHIP::f2`, `SHIP::Execute`, `SHIP::IsMode`, `SHIP::CriticalHit`, `SHIP::Sink`, PLAYER::UpdateExperienceFor, PLAYER::ApplyDamage, Entity/SHIP destructors, CRT `_fopen`/`__fsopen`/`_srand` |
+| `reccmp-datacmp --all --verbose` | **175 variables, 0 issues** (all module strings, mutable globals, the three INI `g_iniHashDelimiter` arrays, BSS buffers, `flt_1001E844[16]` and the `_TI1H`/`_TI2PAD` RTTI throw-info globals) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **5 tables, 100%**: `SHIP_BASE` `0x1001b0e0`, `Entity` `0x1001b10c`, `SHIP_IDF` `0x1001b21c`, `SHIP` `0x1001b338`, `SHIP_MID` `0x1001b378` |
 | `.text` | accepted/analysis parity `.text 0x185ca bytes on both sides` (`build_debug_vc6.py --target SHIP --skip-build`) |
 | toolchain | VS6 **SP3** `C2` 12.00.**8447**, `CL` 12.00.8168, `C1`/`C1XX` 12.00.8472, `LINK` 6.00.8447 + RTM `VC98\LIB`, `/ML`; ref Rich 8 entries (module objects `0x0b/8447` x9), ours 7 entries (`0x0b/8447` x8); verdict **LIB-DIFF** (ref-only `0xc1c7b`, count diffs `0x10000` 57/56, `0xa1fe8` 92/90, `0xb20ff` 9/8, `0xc1c7b` 2/0) |
 | target row | `tools/recon/targets.json` SHIP cflags `/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy /Ow` (disables `/O2`'s `/Gf` string pooling so the `"\\"` literal takes C2's known-length `strcat` path), with `file_cflags` `z_vec.cpp: ["/Ob2"]` for the inline scalar-deleting-destructor copy; libs/ldflags empty |
 | source layout | `sd1_source/SHIP/`: `SHIP.h` (types/interfaces/layouts), `SHIP_data.h` + `0_data.cpp` (157 module strings + BSS/mutable globals and `flt_1001E844[16]`), `a_core.cpp` (path/IDF load/query, PLAYER helpers, factory/out-of-line SHIP constructor/destructor), `a_base.cpp` (SHIP_BASE/controls helpers), `b_physics.cpp` (UpdateState/WaveMotion), `c_ship.cpp` (Init, Execute, AdvancedExecute, ProcessMessage, CriticalHit, Sink, HitEffect, UpdateSails, LoadDef), `e_giants.cpp` (Move, PointMove, OnWave), `z_process.cpp` (ProcessMessage(BYTE*)), `z_vec.cpp` (CVECTOR, VecDivide, out-of-line SHIP_IDF constructor/destructor) |
-| catalogue | `reccmp/annotations/SHIP.cpp`: 59 FUNCTION, 330 LIBRARY, 174 GLOBAL, 1 STRING, 5 VTABLE markers; `ref_inventory --check-catalogue`: 58 IDA module bodies (CreateEntity's 355-byte IDA procedure includes the separate out-of-line `SHIP::SHIP` constructor at 0x10003900, now marked separately in reccmp), no missing module body |
+| catalogue | `reccmp/annotations/SHIP.cpp`: 59 FUNCTION, 330 LIBRARY, 175 GLOBAL, 1 STRING, 5 VTABLE markers; the `_TI1H` RTTI throw-info global (`0x1001bb40`, IDA `__TI1H`) is catalogued like the sibling `_TI2PAD` marker, which resolves the `throw 0` operand in `SHIP::Execute`; `ref_inventory --check-catalogue`: 58 IDA module bodies (CreateEntity's 355-byte IDA procedure includes the separate out-of-line `SHIP::SHIP` constructor at 0x10003900, now marked separately in reccmp), no missing module body |
 | annotations lint | `tools\reccmp\annotations_lint.py reccmp\annotations\SHIP.cpp --strict` clean (exit 0) |
 | `blindspots` | 396 IDA procedures; 387 annotated at start / 0 interior-only / 9 documented-unannotated, **0 blind**, **`gap-unexplained: 0` (0 with non-padding bytes)**; Ghidra 296 procedures / 275 same-start / 121 IDA-only / 0 Ghidra-only |
 | structure audit | module code range `0x10001000..0x10002ce0` (first module FUNCTION to first LIBRARY `nullsub_1`): only span `0x10002bd9` (3 B padding); no `code` or `unclassified` span in range; `structure_only_strong` empty |
