@@ -12,7 +12,7 @@ every reference call, branch, field offset, event and handler present.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.84%**, Progress **97.84%**, Implemented **100.00% (35 / 35)**; 30 function rows raw 100 + 4 / 4 vtables |
+| `reccmp --nolib` | Accuracy **97.96%**, Progress **97.96%**, Implemented **100.00% (35 / 35)**; 30 function rows raw 100 + 4 / 4 vtables |
 | exact rows | **30 / 35** function rows at 1.0 + **4 / 4** vtables at 100.00%; 5 effective-open rows listed below |
 | `reccmp-datacmp --all --verbose` | **44 variables, 0 issues** (all module globals/strings MATCH, including dead parser format tables and `g_default`) |
 | `reccmp-verexp` | empty (exit 0) |
@@ -68,7 +68,7 @@ markers.
 | 0x100011c0 | `FORT_CANNON` scalar deleting dtor | `??_EFORT_CANNON@@UAEPAXI@Z` | 100 |
 | 0x10001220 | `FORT_CANNON::Init` (services, path, gun slots, event 3013) | `?Init@FORT_CANNON@@UAEKPAX@Z` | 100 |
 | 0x100014d0 | `FORT_CANNON::Execute` (shot timers, target/fire) | `?Execute@FORT_CANNON@@UAEKK@Z` | 100 |
-| 0x100015d0 | `FORT_CANNON::ProcessMessage` (0e/15/200/7d3/3000/3001/ca00/cacc/ecec) | `?ProcessMessage@FORT_CANNON@@UAEKPAUMESSAGE@@@Z` | 95.79 |
+| 0x100015d0 | `FORT_CANNON::ProcessMessage` (0e/15/200/7d3/3000/3001/ca00/cacc/ecec) | `?ProcessMessage@FORT_CANNON@@UAEKPAUMESSAGE@@@Z` | 98.71 |
 | 0x10001970 | `FORT_CANNON::DistributeShots` | `?DistributeShots@FORT_CANNON@@QAEXXZ` | 100 |
 | 0x10001a60 | `FORT_CANNON::SpawnShot` (pos/angles + height ray fan) | `?SpawnShot@FORT_CANNON@@QAEKUVEC3@@0K@Z` | 100 |
 | 0x10001d90 | `FORT_CANNON::FireShot` (ballistic/cloud/gun/fgun events) | `?FireShot@FORT_CANNON@@QAEXHPAM@Z` | 83.02 |
@@ -197,21 +197,25 @@ markers.
    guard copy into EAX (ref EDX). Source variants that move `cursor` to
    function scope or change the token loop shape suppress the import hoist but
    alter the frame/register roles and score lower (76.60-89.53).
-2. **`FORT_CANNON::ProcessMessage` 95.79**: the message payload now uses the
+2. **`FORT_CANNON::ProcessMessage` 98.71**: the message payload now uses the
    reference's typed cursor (`FORT_CANNON_MESSAGE_CURSOR`, `eax=message+0x10`
    with `add eax,..`/cursor increments), a signed `switch ((int)head.type)`,
    the local `id`/`lastTarget` command-2 form, the `0xCA00` double-pointer
    slot (`**cursor.outSlot = &m_shots[0]`) and the direct `m_shotCount`
    0xECEC loop. Frame `0x18`, switch tree, all payload offsets, event/API
    calls (`a31`, `a35`, `a40`, `a42`, `a46`), target-removal
-   copy-then-`id=-1` rule and return values match. Two codegen tie-breaks
-   remain: (a) in the 0x200 arm the reference keeps `pos.y` in `ebp` and
-   `pos.z` in `ebx`, while ours colors them `ebx`/`ebp` (the load pair and
-   the call-copy stores are swapped); (b) in the 0x7D3 arm the reference
-   emits `mov dword ptr [esi+0x228], 1` then `mov eax, 1`, while ours reuses
-   `eax` (`mov eax, 1; mov dword ptr [esi+0x228], eax`); this 4-byte shorter
-   store encoding shifts every later branch displacement by 4, accounting for
-   the branch-offset rows in the diff. All statements are present.
+   copy-then-`id=-1` rule and return values match. The 0x7D3 arm uses
+   `m_started = 1; break;` (falling through to the function-end `return 1`)
+   rather than an explicit `return 1`; that emits the reference
+   `mov dword ptr [esi+0x228], 1` then `mov eax, 1` sequence and restores all
+   branch displacements. One register-coloring tie-break remains: in the
+   0x200 arm the reference keeps `pos.y` in `ebp` and `pos.z` in `ebx`, while
+   ours colors them `ebx`/`ebp` (the load pair and the call-copy stores are
+   swapped). `CVECTOR pos = *cursor.vectors++;` pre-scheduled member
+   definitions drive C2's colour queue tie-break; tried declaration order,
+   assignment/copy-construction, pointer-temp, indexed/post-increment reads
+   and function-scope declaration without changing the pair. All statements
+   are present.
 3. **`FORT_CANNON::FireShot` 83.02**: recovered source forms close the
    earlier mismatches: local `CVECTOR shotPos` snapshot for distance/ballistic,
    direct `m_shots[shotIndex].pos` fields for the cloud event, split

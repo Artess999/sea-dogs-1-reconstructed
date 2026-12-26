@@ -240,7 +240,7 @@ dword FORT_CANNON::ProcessMessage(LPBYTE pData)
         }
         case 0x7D3:
             m_started = 1;
-            return 1;
+            break;
         case 0x3000:
             DistributeShots();
             return 1;
