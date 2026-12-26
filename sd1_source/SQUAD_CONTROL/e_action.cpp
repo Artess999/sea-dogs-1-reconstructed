@@ -114,7 +114,10 @@ dword SQC_COMMAND::SetText(const char *text)
 void SQC_COMMAND::Draw(RECT *rc)
 {
     m_visible = 1;
-    RECT texRect = {0, 0, 128, 32};
+    RECT texRect;
+    memset(&texRect, 0, sizeof(texRect));
+    texRect.right = 128;
+    texRect.bottom = 32;
     RECT srcRect = {0, 0, 128, 20};
     m_quad.SetupEx(m_texture, *rc, m_service, texRect, srcRect);
     m_quad.SetRect(rc);

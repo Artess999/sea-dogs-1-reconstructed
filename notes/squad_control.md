@@ -8,17 +8,17 @@ reccmp closure not reached).
 | item | result |
 |---|---|
 | module bodies | 84 (`ref_inventory --check-catalogue`: 84 module bodies, 94 markers incl. 10 LIBRARY rows; no missing module body) |
-| reccmp (`--nolib`) | **Accuracy 99.58%**, **Progress 99.58%**, **Implemented 100.00% (84 / 84)** |
-| exact rows | 80 / 84 at 100.00% |
+| reccmp (`--nolib`) | **Accuracy 99.68%**, **Progress 99.68%**, **Implemented 100.00% (84 / 84)** |
+| exact rows | 81 / 84 at 100.00% |
 | `datacmp --all --verbose` | **138 variables, 0 issues** |
 | `verexp` | empty |
 | vtables | **3 / 3, 100%** (`SQC_IDF`, `Entity`, `SQUAD_CONTROL`) |
-| `.text` parity | accepted == analysis **0xc40a bytes** (`build_debug_vc6.py`) |
+| `.text` parity | accepted == analysis **0xc41a bytes** (`build_debug_vc6.py`) |
 | toolchain | VS6 SP3 `C2` 12.00.8447 (`0x0b/8447` module objects 11/11); CRT RTM `0x0a/8168`; `/ML`; fingerprint **LIB-DIFF** (benign CRT closure, ref-only product 12 build 7291) |
 | target flags | `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Gy","/Ow"]` in `tools/recon/targets.json` |
 
-The current report records `Accuracy 99.58%`, `Progress 99.58%`, with
-**84 / 84 implemented**, **80 / 84 exact module rows**, and **3 / 3 vtables at
+The current report records `Accuracy 99.68%`, `Progress 99.68%`, with
+**84 / 84 implemented**, **81 / 84 exact module rows**, and **3 / 3 vtables at
 100%**.
 
 ## Sea-save interface input fix (2026-12-22)
@@ -94,6 +94,8 @@ selection/cycle helpers so `CycleCommandNext`/`UpdateCommandState` call
 `CountInactive` externally as in the reference.
 
 ## Latest improvements
+
+- `SQC_COMMAND::Draw` **91.28 -> 100.00**: built the `texRect` argument as `RECT texRect; memset(&texRect, 0, sizeof(texRect)); texRect.right = 128; texRect.bottom = 32;` while keeping `RECT srcRect = {0, 0, 128, 20};`. The inlined `memset` makes VC6 retain the reference two dead zero stores in the shared local slot and the derived zero-register schedule, and restores the reference final `fld y`/`mov ebx` order before `push esi`; the 99-instruction body now has 0 diff. Accuracy/Progress **99.58 -> 99.68**, 81 / 84 exact module rows, `.text` parity `0xc41a`.
 
 - `ICON_HP::Update` **45.29 -> 100.00**: split the two owner/service guards; assign `m_faces[6..11].x` before `int width` and compute `du` from `(m_rect.right - m_rect.left)` so VC6 keeps the reference `0xc` frame (`du` at `-0xc`, shared temp at `-0x8`, width at `-0x4`) and emits `fild`/`fdivr`; iterate `m_bars[i]` directly with repeated independent face expressions so the loop uses the reference `edi`/`ebp` countdown and recomputes each x/y product; bind `crewCur`/`crewMax` as float locals for `fild`/`fild`/`fdivp`; and make `SQC_ICON_BAR` offsets and crew counts signed `int` so conversions emit `fild dword`. Body is instruction-identical (0 diff). Accuracy/Progress **95.95 -> 96.60**, 75 / 84 exact rows, `.text` parity `0xc33a`.
 
@@ -226,8 +228,8 @@ selection/cycle helpers so `CycleCommandNext`/`UpdateCommandState` call
   the existing `RECT_F` layout (`left`/`top`). Using a named `RECT_F pos` and
   `pos.left`/`pos.top` preserves the reference x87 evaluation order (`fild
   rc->left`, `fild rc->top`, width calculation, `fadd st(1)`) without the
-  artificial `float pos[4]` index trick; row remains **89.23%**, module
-  Accuracy/Progress **89.10%** (63 / 84 exact).
+  artificial `float pos[4]` index trick (later closed at 100.00%; see the
+  latest improvements entry).
 - `SQUAD_CONTROL::SelectOtherPrev` **82.81 -> 100.00**: moved the loop counter
   `i` and final return outside the `try`, made the second scan use
   `if (active) continue;`, and read the ship id through the inline
@@ -363,11 +365,11 @@ the stack-probe call resolves on both sides. Module Accuracy/Progress
 ## Remaining residues (functional identity reached)
 
 Every reference module body has an implementation, including both catch
-handlers on all 13 EH functions. All 84 module rows are matched; the 4
+handlers on all 13 EH functions. All 84 module rows are matched; the 3
 non-exact rows are compiler register-allocation / scheduling / FPU / local
 stack-slot tie-breaks, not missing statements or handlers.
 The lowest rows are `SQC_SHIP_DATA::Draw` 85.92%, `SQC_ACTION_ICON::Draw`
-90.72%, `SQC_COMMAND::Draw` 91.28%, `CycleCommandNext` 96.74%.
+90.72%, `CycleCommandNext` 96.74%.
 
 `SQUAD_CONTROL::ProcessMessage(dword,dword,dword)` is **100.00%**
 (`0x10004570`, instruction-identical). The entity-lookup block closes when the
@@ -409,14 +411,6 @@ Notable structural causes:
   scratch TU: the reference shape is a VC6 C2 register-allocation /
   rematerialization tie-break over the same statements, not a missing
   statement or handler.
-- `SQC_COMMAND::Draw` (89.23%): the clean `RECT_F pos` source uses `pos.left`/`pos.top`
-  for the text origin and matches the reference body/x87 order; the remaining diff is
-  the reference prologue's two dead zero stores at local frame +8/+0xC (and the
-  zero-register setup derived from them), plus the final call scheduling `fld y` /
-  `mov ebx` before `push esi`. VC6 DSE eliminates those dead stores for `RECT_F`/array
-  initializers (full, partial, float-literal, `+=`) and explicit dead field writes;
-  both `__ftol` call targets also render as `<OFFSET5>` vs `__ftol (UNK)` because
-  0x10006fa4 is unannotated library code. Clean scalar `x`/`y` forms score 78.12-78.53%.
 - `SQUAD_CONTROL::Realize` / `ProcessMessage(dword,dword,dword)` / helper loops: register choices,
   local spill slots, and switch layout; all reference branches, calls, event
   format globals and string/table data are present and `datacmp` is clean.
