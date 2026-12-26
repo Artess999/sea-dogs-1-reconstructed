@@ -1512,25 +1512,16 @@ int LAYER::GetCameraSlotByIndex(int index)
 
 int LAYER::RemoveCamera(int slot)
 {
-    int count = m_cameraCount;
-    if (count <= 0)
+    int index = GetCameraIndexBySlot(slot);
+    if (index < 0)
         return 0;
-    if (slot < 0 || slot >= 0x20)
-        return 0;
-    int index = m_cameraIndexMap[slot];
-    if (index < 0 || index >= 0x20)
-        return 0;
-    int last = count - 1;
-    if (index < last)
+    for (int i = index; i < m_cameraCount - 1; ++i)
     {
-        for (int i = index; i < last; ++i)
-        {
-            m_cameras[i] = m_cameras[i + 1];
-            m_cameraIndexMap[m_cameras[i].m_slot] = i;
-        }
+        m_cameras[i] = m_cameras[i + 1];
+        m_cameraIndexMap[m_cameras[i].m_slot] = i;
     }
     m_cameraIndexMap[slot] = -1;
-    m_cameraCount = count - 1;
+    m_cameraCount--;
     return 1;
 }
 

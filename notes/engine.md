@@ -2257,3 +2257,24 @@ inline `__asm` blocks in four ENGINE bodies.
   --verbose` **505 variables / 0 issues**, `verexp` empty, vtables **100%**,
   `.text` parity **0x2b4fa bytes on both sides**; `method_queue.py refresh`
   removes the row from the queue.
+
+## LAYER::RemoveCamera (2026-12-26)
+
+- `LAYER::RemoveCamera` (`0x414BE0`, 148 bytes) is raised from 37.25% to
+  **100.00%**. REA (`ref/rea/ida/ENGINE/asm/414BE0.asm`) confirms the
+  camera-count/slot/mapped-index guards, the forward shift of the packed
+  `0x61`-byte `m_cameras` records, the `m_cameraIndexMap` rebuild, and the
+  trailing slot clear and count decrement.
+- Source shape: obtain the mapped index through `GetCameraIndexBySlot(slot)`
+  and test it for `< 0`, so VC6 inlines the shared guard chain and reproduces
+  the reference layout (shared return block before the shift loop and
+  `jl` into the loop); iterate with `i < m_cameraCount - 1` directly instead
+  of a cached `last` local, so the back-edge reloads `m_cameraCount`, and
+  decrement `m_cameraCount` in place.
+- Naming recheck: the mangled symbol `?RemoveCamera@LAYER@@QAEHH@Z` confirms
+  the class, `int` return and single `int` slot parameter; no reference string
+  names the method, so the canonical semantic names remain.
+- Verification: `reccmp --nolib` RemoveCamera **100.00%**, ENGINE
+  Accuracy/Progress **92.49%**, Implemented **545/545**, `datacmp --all
+  --verbose` **505 variables / 0 issues**, `.text` parity **0x2b4fa bytes on
+  both sides**; `method_queue.py refresh` removes the row from the queue.
