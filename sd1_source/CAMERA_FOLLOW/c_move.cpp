@@ -28,7 +28,8 @@ CVECTOR Camera::Move(CVECTOR prev_pos, CVECTOR pos)
         CAMERA_MESH_ENTRY *hitList;
         int hitNum;
         int hitIndex;
-        CVECTOR viewAngles = CVECTOR(0.0f);
+        CVECTOR viewAngles;
+        viewAngles = CVECTOR(0.0f);
 
         hitList = (CAMERA_MESH_ENTRY *)m_renderService->QueryCollision(
             (dword)&pos, (dword)&viewAngles, (dword)&queryExtents, (dword)&hitNum, 24, (dword)m_targetIds);
@@ -51,7 +52,7 @@ CVECTOR Camera::Move(CVECTOR prev_pos, CVECTOR pos)
                 CAMERA_ENTITY *hitEntity;
                 dword oldState;
                 CVECTOR farPos;
-                int triangleIndex;
+                dword triangleIndex;
                 CAMERA_MESH_INFO *mesh;
                 CVECTOR vertexWorldC;
                 CVECTOR normalDir;
@@ -67,7 +68,7 @@ CVECTOR Camera::Move(CVECTOR prev_pos, CVECTOR pos)
                 if (!mesh)
                     throw g_strGeometryError;
 
-                triangleIndex = (int)(hitList[hitIndex].packedInfo & 0xFFFF);
+                triangleIndex = hitList[hitIndex].packedInfo & 0xFFFF;
                 firstPoint = &points[triList[triangleIndex].indices[0]];
                 secondVertex = &points[triList[triangleIndex].indices[1]];
                 thirdPoint = &points[triList[triangleIndex].indices[2]];
@@ -94,13 +95,11 @@ CVECTOR Camera::Move(CVECTOR prev_pos, CVECTOR pos)
                                  + thirdPoint->pos.z * hitEntity->matrix[10] + hitEntity->matrix[14];
 
                 normalDir = MakeNormal((vertexWorldB - worldPosA) ^ (vertexWorldC - worldPosA));
-                planeDistance = normalDir.x * worldPosA.x + normalDir.y * worldPosA.y + normalDir.z * worldPosA.z;
+                planeDistance = normalDir | worldPosA;
 
                 farPos = prev_pos + (pos - prev_pos) * 99.9f;
-                prevDist =
-                    prev_pos.x * normalDir.x + prev_pos.y * normalDir.y + prev_pos.z * normalDir.z - planeDistance;
-                farPlaneDistance =
-                    farPos.x * normalDir.x + farPos.y * normalDir.y + farPos.z * normalDir.z - planeDistance;
+                prevDist = (prev_pos | normalDir) - planeDistance;
+                farPlaneDistance = (farPos | normalDir) - planeDistance;
                 if (farPlaneDistance * prevDist < 0.0f)
                 {
                     hitOffset = (farPos - prev_pos) * (prevDist / (prevDist - farPlaneDistance));

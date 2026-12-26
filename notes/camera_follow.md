@@ -2,7 +2,7 @@
 
 Shared `CVECTOR` definition lives in `COMMON_H/cvector.h` (layout and inline operators shared with the other camera/geometry modules).
 
-Status: **IN PROGRESS** (2026-12-26). `Camera::trace`, `Camera::ProcessMessage(unsigned char *)` and seventeen other rows are exact **100.00%** matches; target accuracy is **96.94%**. The remaining residues are `Camera::Execute` (43.50%) and `Camera::Move` (92.20%).
+Status: **IN PROGRESS** (2026-12-26). `Camera::trace`, `Camera::ProcessMessage(unsigned char *)` and seventeen other rows are exact **100.00%** matches; target accuracy is **97.12%**. The remaining residues are `Camera::Execute` (43.50%) and `Camera::Move` (95.94%).
 
 `datacmp` **28 variables / 0 issues**; `verexp` empty; all three module tables
 100%; PE structural missed-method audit has no strong structure-only start in
@@ -14,8 +14,8 @@ compiler/source-shape residues, none with missing logic or a missing call.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **96.94%**, Progress **96.94%**, Implemented **100.00% (21 / 21)** |
-| exact rows | `CVECTOR::CVECTOR` and all module rows at 100% except the two open rows: `Camera::Execute` 43.50, `Camera::Move` 92.20 |
+| `reccmp --nolib` | Accuracy **97.12%**, Progress **97.12%**, Implemented **100.00% (21 / 21)** |
+| exact rows | `CVECTOR::CVECTOR` and all module rows at 100% except the two open rows: `Camera::Execute` 43.50, `Camera::Move` 95.94 |
 | `datacmp --all --verbose` | **28 variables, 0 issues**, all MATCH: 5 function-name strings, 20 `.data` strings (including dead `g_llE`), `g_log`, `g_eventData`; module `.data` block bytes and zero BSS pair match |
 | `verexp` | empty (0 lines, exit 0) |
 | `vtable` | **3 tables, 100%**: `CAMERA_FOLLOW_BASE` `0x1000c0d0`, `Entity` `0x1000c0fc`, `Camera` `0x1000c218` |
@@ -63,14 +63,17 @@ compiler/source-shape residues, none with missing logic or a missing call.
   both return blocks. Inline `VectorLength`/`NormalizeVector`/`MakeNormal`
   helpers reproduce the single out-of-line `CVECTOR(...)` call and its three
   copy layers without emitting extra module bodies.
-- **`Move` residue.** All calls, field accesses, handlers, branches and stack
-  offsets now match; the remaining 100 mismatched instructions are VC6 `/Og`
-  commutative operand/term ordering in the nine world-transform products, the
-  two plane-dot expressions, `normalDir * prevDist`, and the two vector
-  additions. Source operand order and declaration/name changes do not alter
-  this ordering under `/Od /Og`; changing compact flags removes the pointer
-  register cache and departs from the reference elsewhere. It is left as a
-  compiler tie-break residue, not missing logic.
+- **`Move` residue.** All calls, field accesses, handlers, branches, frame
+  allocations and stack offsets match; the plane dot product, `prevDist`,
+  `farPlaneDistance`, normalization, `scaledOffset` and `nextPos` instruction
+  streams are exact. The dot products use the shared `CVECTOR::operator|`
+  rather than expanded scalar terms, `viewAngles` is declared then assigned,
+  and `triangleIndex` is a `dword`; these source forms steer C2 temporary
+  symbol allocation and the commutative x87 lowering. The single remaining
+  hunk is 26 reference instructions from `/Og` operand/term ordering in the
+  nine `worldPos`/`vertexWorld` point-transform products (operand side swaps
+  and term order); semantic coverage, calls, stores and frame offsets are
+  complete.
 
 ## Inventory and catalogue
 
@@ -117,16 +120,16 @@ No reference call, handler or field write is missing.
    free-camera blocks, and the `m_matrix[8..9] * m_viewDistance` load order
    in the target-position transform. No call, handler, field or branch is
    missing.
-2. **`Camera::Move` 92.20% (ref frame `0x310`, 641 compared ins vs ours 641
+2. **`Camera::Move` 95.94% (ref frame `0x310`, 641 compared ins vs ours 641
    ins, same frame `0x310`).** All calls (including the single out-of-line
    `CVECTOR` constructor call at `normalDir`), field accesses, branches,
-   exception handlers and stack offsets match. The remaining mismatches are
-   VC6 `/Og` commutative operand ordering (`fld`/`fmul` operand side and
-   left-to-right term order) in the world-transform products, the two dot
-   products, `normalDir * prevDist`, and the two vector additions. Reordering
-   source operands/terms, renaming locals, or changing declaration order does
-   not change the ordering; removing `/Og` changes pointer-cache codegen
-   elsewhere. No call, handler, field or branch is missing.
+   exception handlers and stack offsets match; the plane, normalization,
+   scaled-offset and next-position sequences are exact. The remaining 26
+   mismatched reference instructions are all in the point-transform x87
+   products (`worldPosA`/`vertexWorldB`/`vertexWorldC`), where VC6 `/Og`
+   chooses commutative `fld`/`fmul` operand side and term order from its
+   temporary-symbol hashes. No call, handler, field, store, branch or frame
+   slot is missing; the remaining difference is compiler tie-break ordering.
 
 ## Audit evidence
 
