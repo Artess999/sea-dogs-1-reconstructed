@@ -18,7 +18,7 @@ present).
 | run | value |
 |---|---|
 | `reccmp --nolib` | Accuracy **99.72%**, Progress **99.72%**, Implemented **100.00% (229 / 229)** |
-| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 231 rows raw 100%, 10 rows below 100% |
+| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 233 rows raw 100%, 8 rows below 100% |
 | `reccmp-datacmp --all --verbose` | **1078 variables, 0 issues** (`_holdrand` from `rand.obj` is not a PDB public) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **12 tables, 100%**: `Entity` `0x1001d120`, `STATUS_IDF` `0x1001d144`, `CLogBook` `0x1001d2f8`, `STATUS` `0x1001d45c`, `CSChest` `0x1001d798`, `CSGoods` `0x1001da3c`, `CSShip` `0x1001dc34`, `CSStuff` `0x1001dec0`, `CControl` `0x1001dee8`, `CButton` `0x1001df08`, `CEdit` `0x1001df28`, `CScroll` `0x1001df48` |
@@ -532,8 +532,8 @@ Catalogue/name decisions checked against the reference PE and PDB:
   now follow the reference pseudo-code; remaining low rows are register /
   frame / branch-layout residues.
 - **Low-row residue evidence:** top low rows are `STATUS::Execute` 85.7%,
-  `CSStuff::AddOneSkillPoint` 85.7%, `CSStuff::DelOneSkillPoint` 85.7% and
-  `STATUS_PATH::ResolveAt` 87.2%.
+  `STATUS_PATH::ResolveAt` 87.2%, `CSStuff::CalculateVirtualMoney` 89.3% and
+  `CLogBook::ListPages` 91.1%.
   These retain the full branch/call/field set; their differences are
   register allocation, branch layout and frame-slot ordering.
 - **BlitImageRect (0x10013330) exact and REA recheck:** like the neighboring
@@ -1732,3 +1732,24 @@ import or resource is missing.
   `STATUS.h` and removed from the five derived constructors; all five now emit
   the reference ordering and match at 100%. The canonical `??0CSChest@@QAE@XZ`
   symbol and `"CSChest::CSChest()"` log string anchor the constructor identity.
+
+- **CSStuff::AddOneSkillPoint (0x1000D080) and CSStuff::DelOneSkillPoint
+  (0x1000D0D0) exact (2026-12-26):** rows are now `100%` (from 85.71%; STATUS
+  `--nolib` Accuracy/Progress remains 99.72%, Implemented 229 / 229, 233 rows
+  raw 100% / 8 below 100%, `.text` parity `0x1b1ca`, `datacmp` 1078 variables /
+  0 issues, 12 vtables 100%). REA IDA/Ghidra bodies confirm the guards
+  (`m_freeSkillPoints <= 0`, `m_selectedSkill < 0`, `m_stats[skill] == 9` for
+  Add, `<= 0` for Del) and the two adjustments. The only diff was the register
+  holding the final stat load/inc/store: both reference bodies use `esi`
+  (already saved for the free-skill-points value) where ours used `ecx`
+  (`this`). In the reference source the `m_rebuild = 1` assignment follows the
+  stat update, so `ecx` stays live across the update and VC6 allocates `esi`;
+  the compiler still hoists the independent `mov [ecx+0x3c],1` before the stat
+  load, giving the exact reference order (`dec/inc esi; mov [ecx+0x3c],1; mov
+  [eax+0x3e0],esi; mov esi,[eax+edx*4+0x83c]; inc/dec esi; mov ...`). Moving
+  `m_rebuild = 1` after the stat update in both methods reproduces it. The
+  redundant `STUFF_PLAYER_VIEW` cast was removed because `STATUS_PLAYER`
+  already declares `m_freeSkillPoints` and `m_stats`; no reference string or
+  symbol names the locals, and the canonical catalogue symbols
+  `?AddOneSkillPoint@CSStuff@@QAEXXZ` / `?DelOneSkillPoint@CSStuff@@QAEXXZ`
+  anchor the identity.

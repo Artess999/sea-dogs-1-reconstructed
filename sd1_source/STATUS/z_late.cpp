@@ -61,33 +61,31 @@ void CSStuff::GetSkills(long code, long *our_points, long *officer_points)
 // 0x1000D080
 void CSStuff::AddOneSkillPoint()
 {
-    STUFF_PLAYER_VIEW *player = (STUFF_PLAYER_VIEW *)g_player;
-    if (player->m_freeSkillPoints <= 0)
+    if (g_player->m_freeSkillPoints <= 0)
         return;
     int skill = m_selectedSkill;
     if (skill < 0)
         return;
     if (g_player->m_stats[skill] == 9)
         return;
-    --player->m_freeSkillPoints;
-    m_rebuild = 1;
+    --g_player->m_freeSkillPoints;
     ++g_player->m_stats[skill];
+    m_rebuild = 1;
 }
 
 // 0x1000D0D0
 void CSStuff::DelOneSkillPoint()
 {
-    STUFF_PLAYER_VIEW *player = (STUFF_PLAYER_VIEW *)g_player;
-    if (player->m_freeSkillPoints <= 0)
+    if (g_player->m_freeSkillPoints <= 0)
         return;
     int skill = m_selectedSkill;
     if (skill < 0)
         return;
     if (g_player->m_stats[skill] <= 0)
         return;
-    ++player->m_freeSkillPoints;
-    m_rebuild = 1;
+    ++g_player->m_freeSkillPoints;
     --g_player->m_stats[skill];
+    m_rebuild = 1;
 }
 
 // 0x1000D120
