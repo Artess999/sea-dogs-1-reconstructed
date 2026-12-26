@@ -81,9 +81,9 @@ dword WS_BUTTON::Init(void *api)
     if (!m_service)
         return 0;
 
+    m_visible = 1;
     m_api->GetScreenSize(&m_screenWidth);
 
-    m_visible = 1;
     g_height = (float)m_screenWidth * 0.00125f;
 
     m_10E4 = 1;

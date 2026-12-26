@@ -3,9 +3,8 @@
 Status: **CLOSED** (first pass 2026-12-14; `Realize`, `f4`, `f5` and
 `ProcessMessage` closed 2026-12-18). 16 rows with the CRT startup; Accuracy
 **100.00%**, Progress **100.00%**, Implemented 16/16; `datacmp` 3 variables /
-0 issues, `verexp` empty, both vtables 100, audits clean. Fourteen rows are raw
-100 (`Realize`, `f4`, `f5`, `SetText` and `ProcessMessage` all exact); `Init`
-is raw 96.81 effective 100. The target row
+0 issues, `verexp` empty, both vtables 100, audits clean. All fifteen module
+rows are raw 100 (`Init` closed 2026-12-26). The target row
 carries `/Ow`; it raised Accuracy 97.70 -> 97.99 before the named-row closure
 passes. `f4` closed by restoring the reference helper as a free `__fastcall
 SetBox(RECT_F r, WS_BOX * box)` (rectangle argument first, box pointer
@@ -17,7 +16,7 @@ the shared `done:` exit and the reference declaration order.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 16/16 (15 rows raw exact; `Init` raw 0.9681 / effective 100) |
+| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 16/16 (all rows raw 100) |
 | toolchain | reference has **two** module objects (0x0b/8447) and **5** LNK 5.12 entries (0x13/8034) against 3 in the other WS modules; fingerprint SP3 |
 
 ## Inventory
@@ -35,7 +34,7 @@ the shared `done:` exit and the reference declaration order.
 | 0x10001170 | `ret 0Ch` | `?f5@Entity@@UAEKKKK@Z` | — |
 | 0x10001180 | deleting `Delete` of `Entity` | `?Delete@Entity@@UAEKK@Z` | — |
 | 0x100011a0 | deleting destructor (73 B) | `??_GWS_BUTTON@@UAEPAXI@Z` | 100 |
-| 0x100011f0 | `Init` (318 B) | `?Init@WS_BUTTON@@UAEKPAX@Z` | 96.81 raw / effective 100 |
+| 0x100011f0 | `Init` (318 B) | `?Init@WS_BUTTON@@UAEKPAX@Z` | 100 |
 | 0x10001330 | `Realize` (191 B) | `?Realize@WS_BUTTON@@UAEKK@Z` | 100 |
 | 0x100013f0 | slot 4, draw pass (503 B) | `?f4@WS_BUTTON@@UAEKKK@Z` | 100 |
 | 0x100015f0 | `SetText` (291 B) | `?SetText@WS_BUTTON@@QAEXXZ` | 100 |
@@ -490,10 +489,21 @@ Closure checks:
 
 | item | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 16/16 (15 rows raw exact; `Init` raw 96.81 / effective 100) |
+| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 16/16 (all rows raw 100) |
 | `datacmp --all` | 3 variables / 0 issues |
 | `verexp` | empty |
 | `vtable` | 2 tables, 100% |
 | `.text` | `0x4b32` on both sides |
 | Rich | SP3 module objects (`0x0b/8447` x2), `LIB-DIFF` |
 | audits | `blindspots`: `gap-unexplained: 0` (0 non-padding), 0 strong structure-only; `structure_audit`: no strong structure-only start; weak outside-IDA starts are the `0x10001918` switch table and CRT helper `0x100053c8` |
+
+## `Init` raw 100 (2026-12-26)
+
+`Init` sat at raw 0.9681 (effective 100) with three scheduled instructions out
+of place: the `m_visible = 1` store after the `GetScreenSize` call, the
+`g_height` multiply, and the `GetFont(0)` push. Assignment order was the cause:
+issuing `m_visible = 1` before `m_api->GetScreenSize(&m_screenWidth)` restores
+the reference block (`mov [esi+0x0c],1` before the indirect call) and the
+remaining two instructions follow into place. The 318-byte body is now exact
+(raw 1.0000), and with every row exact `update_html.py` drops the canonical
+nolib report as designed.
