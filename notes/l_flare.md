@@ -1,26 +1,28 @@
 # l_flare - lens-flare entity
 
-Status: **IN PROGRESS** (2026-12-24). 17/17 module bodies implemented and
+Status: **IN PROGRESS** (2026-12-27). 17/17 module bodies implemented and
 matched, `datacmp` 1 variable / 0 issues (`g_records`), `verexp` empty, all three
 vtables 100%, Rich `COMPILER-MATCH`, PE audit clean in the module range. With
 target flag `/Ow` sixteen rows are exact; the only open row is the compiler
-tie-break `L_FLARE::Realize` 62.47. `L_FLARE::DrawQuad` closed at 100.00% after
+tie-break `L_FLARE::Realize` 66.16. `L_FLARE::DrawQuad` closed at 100.00% after
 restoring the original frame shape (`long viewSize[2]`, `corners[6]`,
 `triangle[4]`, corner field-assignment order, and parenthesized clip-division
 numerators). `Realize` was raised from 43.66 by reconstructing the original
 vector-operator source shape (`CVECTOR` inline operators, struct
 `m_sun`/`m_center`, the `-screenCenter.z` offset, and the record-field pointer
-loop), and from 61.29 by matching the explicit product association in the view
-projection (parenthesized `viewDepth` terms and the `sinRoll`/`cosRoll`
-third-term products). A flag sweep (see Flag sweep) found no flag set that
-raises the effective score above the earlier 94.88 baseline; the current source
-measures 97.79 with `/Ow`.
+loop), from 61.29 by matching the explicit product association in the view
+projection, and from 62.47 to 66.16 by correcting the `TraceModel` normal-output
+buffer to three floats (the engine writes `normalOut[0..2]`) and by statement
+ordering that changes VC6 stack-slot allocation and packing toward the
+reference frame. A flag sweep (see Flag sweep) found no flag set that raises
+the effective score above the earlier 94.88 baseline; the current source
+measures 98.01 with `/Ow`.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.79%**, Progress **97.79%**, Implemented 17/17 (raw sum 16.61966, effective sum 16.61966, 1 below-100 row: `Realize` 62.47%) |
+| `reccmp --nolib` | Accuracy **98.01%**, Progress **98.01%**, Implemented 17/17 (raw sum 16.66164, effective sum 16.66164, 1 below-100 row: `Realize` 66.16%) |
 | `datacmp --all` | 1 variable, 0 issues (`g_records` MATCH) |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% |
@@ -53,7 +55,7 @@ prefix `0x10001000..0x10001c4e`; `0x10001c50` is `??3` (operator delete).
 | 0x10001140 | `mov eax,1; ret 8` | `?f4@L_FLARE_BASE@@UAEKKK@Z` | 100 |
 | 0x10001150 | `CreateEntity`: `new 0x39C`, base ctor, derived vptr, `m_sunValid=0` | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
 | 0x10001190 | `L_FLARE::Init` (265 B) - contexts, view, four textures, copy layout table | `?Init@L_FLARE@@UAEKPAX@Z` | 100 |
-| 0x100012a0 | `L_FLARE::Realize` (1506 B) - project the sun, trace, fade, draw 17 flares | `?Realize@L_FLARE@@UAEJKJ@Z` | 62.47 |
+| 0x100012a0 | `L_FLARE::Realize` (1506 B) - project the sun, trace, fade, draw 17 flares | `?Realize@L_FLARE@@UAEJKJ@Z` | 66.16 |
 | 0x10001890 | `L_FLARE::DrawQuad` (790 B) - clipped quad, two `v12` triangles | `?DrawQuad@L_FLARE@@QAEXJJJKK@Z` | 100 |
 | 0x10001bb0 | `L_FLARE::ProcessMessage` (107 B) - type 0x0E stores the sun position | `?ProcessMessage@L_FLARE@@UAEKPAE@Z` | 100 |
 | 0x10001c20 | `L_FLARE::Execute` (46 B) - `m_step = (float)delta * 0.001f` | `?Execute@L_FLARE@@UAEKK@Z` | 100 |
@@ -157,10 +159,12 @@ tw, th`); `back` is `0xFF000000` and the texture coordinates are `tw/th`
   `projX = x*invZ*scale + (float)(width/2)`;
   `y = (sx*cz*cy + sz*sy)*dz + (sx*cz*sy - sz*cy)*dx + cz*cx*dy`;
   `projY = (float)(height/2) - y*invZ*scale`. The endpoint of the trace ray is
-  `pos + (dx,dy,dz) * 1000.0f / sqrt(dx*dx+dy*dy+dz*dz)`. The sun is visible
+  `pos + (dx,dy,dz) * 1000.0f / sqrt(dx*dx+dy*dy+dz*dz)`. The normal-output
+  buffer is `float traceResult[3]`; `EngineGeometry::TraceModel` writes
+  `normalOut[0..2]` only (three floats). The sun is visible
   only if `m_sunY >= 0`, `z >= 0`, `0 <= projX <= widthf`,
   `0 <= projY <= height`, and `renderer->v32(pos, end, &probe, &probe,
-  &probe, out, 3, 0) > 1.0f`. Visible raises `m_fade` by `m_step*3` (clamped
+  &probe, normalOut, 3, 0) > 1.0f`. Visible raises `m_fade` by `m_step*3` (clamped
   to 1), stores the projected coordinates in `m_center*` and `m_visible = 1`;
   otherwise lowers it (clamped to 0), `m_visible = 0`, and keeps the previous
   projected centre. `m_alpha = m_base * m_fade`; if zero, return 1. Builds
@@ -209,29 +213,29 @@ No flag combination raised the effective score beyond 94.88 on the earlier
 source: the `f4`/`DrawQuad` gaps are source-expression stack-layout / FPU
 scheduling differences, not optimization switches. `/Ow` is kept because it
 makes the two previously aligned rows exact (raw below-100 rows 4 -> 2).
-After the vector-operator source reshape, the DrawQuad frame/source-order fix
-and the projection product-association fix the current `/Ow` build measures
-97.79 effective; the flag sweep was not repeated.
+After the vector-operator source reshape, the DrawQuad frame/source-order fix,
+the projection product-association fix, the three-float normal-output buffer,
+and statement ordering for stack-slot packing the current `/Ow` build measures
+98.01 effective; the flag sweep was not repeated.
 
 ## Residues
 
-1. **`Realize` 62.47.** Same 14 calls (one `v32`, six `__ftol`, one
+1. **`Realize` 66.16.** Same 14 calls (one `v32`, six `__ftol`, one
    `DrawQuad`, six `v27`), same 3 `fcos`/3 `fsin`, `fsqrt`, four `fild`
    conversions, 44 `fmul`, 10 `faddp`, 2 `fchs`, 2 `fsubp`, and the same
-   branch/compare/field updates. The source now uses the original
-   `CVECTOR` operator form: inline `+`/`-`/`*`, `m_sun` and `m_center` as
-   vectors, `m_sunOffset.z = -m_screenCenter.z`, and a pointer into the
-   record's `size` field (`p[-1]` pos, `p[0]` size, `p[1..3]` rgb,
-   `((dword *)p)[-2]` texture) with a do/while count loop. Remaining
-   difference: frame `0x90` vs `0x8C` and instruction count
-   391 vs 403 non-NOP (93 mov / 54 fld / 31 fstp vs 99 / 57 / 34;
-   `fsubr` 2 vs 5). Explicit grouping of the `viewDepth` terms and of the
-   `sinRoll`/`cosRoll` third-term products fixed the reference's operand
-   evaluation order. The projection block still has different
-   halfW/halfH scheduling (ours hoists the integer divide into the fcos
-   latency), `fsub` instead of `fsubr` for the sun-pos operand order, a
-   direct `m_sunOffset` field write instead of the reference `CVECTOR`
-   temporary, and stack-slot layout differences; all are
+   branch/compare/field updates. The source uses the original `CVECTOR`
+   vector form, `m_sunOffset.z = -m_screenCenter.z`, `float
+   traceResult[3]` for `normalOut`, and a pointer into the record's `size`
+   field (`p[-1]` pos, `p[0]` size, `p[1..3]` rgb, `((dword *)p)[-2]`
+   texture). Remaining difference: frame `0x84` vs `0x8C` (33 vs 35 slots)
+   and instruction count 392 vs 403 non-NOP (93 mov / 55 fld / 32 fstp /
+   4 fst vs 99 / 57 / 34 / 4; `fsub` 8 vs 5, `fsubr` 2 vs 5). Explicit
+   grouping of the `viewDepth` terms and of the `sinRoll`/`cosRoll`
+   third-term products fixes the reference's operand evaluation order. The
+   projection block still has different halfW/halfH scheduling, `fsub`
+   instead of `fsubr` for the sun-pos operand order, a direct `m_sunOffset`
+   field write instead of the reference `CVECTOR` temporary, and
+   stack-slot packing/register differences; all are
    scheduler/register/layout tie-breaks with no missing statement.
 2. **`DrawQuad` closed.** All 183 instructions and the `0x14C` frame now match:
    `long viewSize[2]` reserves the 8-byte prologue slot (`viewSize[0]` at

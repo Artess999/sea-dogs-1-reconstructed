@@ -59,8 +59,8 @@ long L_FLARE::Realize(dword, long)
 {
 
     LFLARE_VIEW *view = m_view;
-    long width = view->right - view->left;
     long height = view->bottom - view->top;
+    long width = view->right - view->left;
     CVECTOR viewPos = view->pos;
     CVECTOR viewAngles = view->angle;
 
@@ -72,19 +72,19 @@ long L_FLARE::Realize(dword, long)
     float sinRoll = (float)sin(viewAngles.z);
 
     float widthFloat = (float)width;
-    float projectionScale = view->project * widthFloat * 0.5f;
+    float projectionScale = (view->project * 0.5f) * widthFloat;
 
     float sunDx = m_sun.x - viewPos.x;
-    float sunDy = m_sun.y - viewPos.y;
     float sunDz = m_sun.z - viewPos.z;
+    float sunDy = m_sun.y - viewPos.y;
 
     float viewDepth = (cosPitch * cosYaw) * sunDz;
     viewDepth = viewDepth + (cosPitch * sinYaw) * sunDx;
     viewDepth = viewDepth + (-sinPitch) * sunDy;
     float invDepth = 1.0f / viewDepth;
 
-    float halfWidth = width / 2;
     float halfHeight = height / 2;
+    float halfWidth = width / 2;
 
     CVECTOR projected;
     projected.z = 0.0f;
@@ -107,7 +107,7 @@ long L_FLARE::Realize(dword, long)
     CVECTOR rayEnd = viewPos + sunDelta * (1000.0f / distance);
 
     float hitParam;
-    float traceResult[6];
+    float traceResult[3];
 
     if (m_sun.y < 0.0f || viewDepth < 0.0f || projected.x < 0.0f || projected.x > widthFloat || projected.y < 0.0f
         || height < projected.y
