@@ -1910,55 +1910,43 @@ int ENGINE_SERVER::MoveCoreZOrder(int handle, int direction)
 
 int ENGINE_SERVER::SetWorldState(int mode, int handle, int value)
 {
-    m_api.m_endSceneCountdown = value;
-    g_activeEntityId = 0;
+    g_server.m_api.m_endSceneCountdown = value;
+    g_server.m_messageCount = 0;
 
-    int result;
-    if (mode == 0)
+    switch (mode)
     {
-        result = m_coreCount;
-        for (int i = 0; i < m_coreCount; ++i)
+        case 0:
         {
-            m_cores[i]->SetLayerRange(0, 0);
-            result = m_coreCount;
+            for (int i = 0; i < g_server.m_coreCount; ++i)
+                g_server.m_cores[i]->SetLayerRange(0, 0);
+            break;
+        }
+        case 1:
+        {
+            for (int i = 0; i < g_server.m_coreCount; ++i)
+                g_server.m_cores[i]->SetLayerRange(1, 1);
+            break;
+        }
+        case 2:
+        {
+            if (g_server.m_coreCount > 0)
+            {
+                if (handle < 0 || handle >= 1024)
+                    return handle;
+                int target = g_server.m_coreIndexMap[handle];
+                if (target < 0 || target >= 1024)
+                    return handle;
+                for (int i = 0; i < g_server.m_coreCount; ++i)
+                {
+                    if (i == target)
+                        g_server.m_cores[i]->SetLayerRange(0, 0);
+                    else
+                        g_server.m_cores[i]->SetLayerRange(1, 1);
+                }
+                m_state = 4;
+                m_frameActive = 1;
+            }
+            break;
         }
     }
-    else if (mode == 1)
-    {
-        result = m_coreCount;
-        for (int i = 0; i < m_coreCount; ++i)
-        {
-            m_cores[i]->SetLayerRange(1, 1);
-            result = m_coreCount;
-        }
-    }
-    else
-    {
-        result = mode - 2;
-        if (mode == 2 && m_coreCount > 0)
-        {
-            if (handle < 0 || handle >= 1024)
-            {
-                result = handle;
-                return result;
-            }
-            int target = m_coreIndexMap[handle];
-            if (target < 0 || target >= 1024)
-            {
-                result = handle;
-                return result;
-            }
-            for (int i = 0; i < m_coreCount; ++i)
-            {
-                if (i == target)
-                    m_cores[i]->SetLayerRange(0, 0);
-                else
-                    m_cores[i]->SetLayerRange(1, 1);
-            }
-            result = m_coreCount;
-            m_state = 4;
-            m_frameActive = 1;
-        }
-    }
-    return result;
 }

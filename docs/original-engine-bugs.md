@@ -500,3 +500,24 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
 - Reconstruction status: preserved in the source (`m_v0` adds `halfW`,
   `m_u1` adds `halfH`) with an explanatory comment so the body matches at
   100.00%.
+
+### 28. `ENGINE_SERVER::SetWorldState` returns leftover `eax` on most paths (`ENGINE`, `0x422120`)
+
+- Source: `sd1_source/ENGINE/g02_server.cpp`, `ENGINE_SERVER::SetWorldState`.
+- The symbol is declared returning `int` (`?SetWorldState@ENGINE_SERVER@@QAEHHHH@Z`),
+  but the reference has no `mov eax, ...` before the shared epilogue at
+  `0x422233`. Mode 0 and mode 1 return the loop-reloaded `m_coreCount` left in
+  `eax`; mode 2 with a valid core returns the same loop value; mode 2 with
+  `m_coreCount <= 0` returns the dispatch residual `0`; any other mode returns
+  the dispatch residual `mode - 2`. Only the two invalid-handle cases return a
+  deliberate value (`handle`). VC6 warns `C4715` for the reconstructed switch,
+  matching the reference code shape.
+- Effect: every call path except the invalid-handle early returns returns an
+  unspecified leftover register value; the only caller (`API_BASE_CON::SetWorldState`,
+  `0x402720`) is `void` and ignores it.
+- Evidence: `ref/rea/ida/ENGINE/asm/422120.asm` (`0x422120..0x422237`),
+  especially the epilogues at `0x4221c1`, `0x4221d6`, `0x422204`, `0x422208`,
+  `0x422233`; `ref/rea/ida/ENGINE/asm/402720.asm` discards the return.
+- Reconstruction status: preserved verbatim (switch cases without a final
+  `return`, early `return handle;` in the two invalid-handle checks); the row
+  matches at 100.00%.
