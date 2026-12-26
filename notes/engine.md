@@ -2278,3 +2278,25 @@ inline `__asm` blocks in four ENGINE bodies.
   Accuracy/Progress **92.49%**, Implemented **545/545**, `datacmp --all
   --verbose` **505 variables / 0 issues**, `.text` parity **0x2b4fa bytes on
   both sides**; `method_queue.py refresh` removes the row from the queue.
+
+## LAYER::AddWatcher (2026-12-26)
+
+- `LAYER::AddWatcher` (`0x4143D0`, 152 bytes) is raised from 36.73% to
+  **100.00%**. REA (`ref/rea/ida/ENGINE/asm/4143D0.asm`) confirms the watcher
+  count cap (`< 256`), handle/entity validation, `m_flags2 |= 1`, duplicate
+  watcher scan, append of `m_id`/`m_limit`, and trailing count increment.
+- Source shape: resolve the entity slot through `GetHandleSlot(handle)` and
+  test `< 0` so VC6 inlines the shared handle/index guard chain and places the
+  early-return epilogues exactly as the reference does; loop directly with
+  `for (int i = 0; i < count; ++i)` (no outer `if (count > 0)`, which added a
+  duplicate test), and increment `m_watcherCount++` in place so the reference
+  reloads the count before storing it.
+- Naming recheck: the mangled symbol `?AddWatcher@LAYER@@QAEHHH@Z` confirms
+  the class and `int AddWatcher(int, int)` signature; `API_BASE_CON::SetWatcher`
+  (`0x402950`) passes its handle and limit arguments straight through, and no
+  reference string names the method, so the canonical semantic names remain.
+- Verification: the compiled body is byte-identical to the 152-byte reference
+  function; `reccmp --nolib` AddWatcher **100.00%**, ENGINE Accuracy/Progress
+  **92.62%**, Implemented **545/545**, `datacmp --all --verbose` **505
+  variables / 0 issues**; `method_queue.py refresh` removes the row from the
+  queue.

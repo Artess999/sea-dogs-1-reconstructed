@@ -1231,26 +1231,21 @@ int LAYER::AddWatcher(int handle, int limit)
     int count = m_watcherCount;
     if (count >= 256)
         return 0;
-    if (handle < 10 || handle >= 0x2800)
-        return 0;
-    int index = m_handleMap[handle];
+    int index = GetHandleSlot(handle);
     if (index < 0)
         return 0;
     ENGINE_ENTITY *entity = m_entities[index];
     if (entity == 0)
         return 0;
     entity->m.m_flags2 |= 1;
-    if (count > 0)
+    for (int i = 0; i < count; ++i)
     {
-        for (int i = 0; i < count; ++i)
-        {
-            if (m_watchers[i].m_id == handle)
-                return 1;
-        }
+        if (m_watchers[i].m_id == handle)
+            return 1;
     }
     m_watchers[count].m_id = handle;
     m_watchers[count].m_limit = limit;
-    m_watcherCount = count + 1;
+    m_watcherCount++;
     return 1;
 }
 
