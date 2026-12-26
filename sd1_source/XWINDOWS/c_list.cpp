@@ -437,7 +437,8 @@ dword WS_LIST::ProcessMessage(dword msg, dword wparam, dword lparam)
             else
                 m_inside = 0;
 
-            dword ev = (dword)(VAPI_SEND_EVENT_FOR_REPLY_OF(m_api))(m_api, 0x397, 0, m_id, g_l397, (dword)m_inside);
+            dword inside = (dword)m_inside;
+            dword ev = (dword)(VAPI_SEND_EVENT_FOR_REPLY_OF(m_api))(m_api, 0x397, 0, m_id, g_l397, inside);
             m_bgChild->ProcessMessage((LPBYTE)ev);
 
             if ((float)x > m_upRect.left && (float)x < m_upRect.right && (float)y > m_upRect.top
@@ -473,7 +474,8 @@ dword WS_LIST::ProcessMessage(dword msg, dword wparam, dword lparam)
             else
                 m_inside = 0;
 
-            dword ev = (dword)(VAPI_SEND_EVENT_FOR_REPLY_OF(m_api))(m_api, 0x397, 0, m_id, g_l397, (dword)m_inside);
+            dword inside = (dword)m_inside;
+            dword ev = (dword)(VAPI_SEND_EVENT_FOR_REPLY_OF(m_api))(m_api, 0x397, 0, m_id, g_l397, inside);
             m_bgChild->ProcessMessage((LPBYTE)ev);
 
             m_scrollDnPressed = 0;
@@ -535,7 +537,8 @@ dword WS_LIST::ProcessMessage(dword msg, dword wparam, dword lparam)
                 m_inside = 0;
             }
 
-            dword ev = (dword)(VAPI_SEND_EVENT_FOR_REPLY_OF(m_api))(m_api, 0x397, 0, m_id, g_l397, (dword)m_inside);
+            dword inside = (dword)m_inside;
+            dword ev = (dword)(VAPI_SEND_EVENT_FOR_REPLY_OF(m_api))(m_api, 0x397, 0, m_id, g_l397, inside);
             m_bgChild->ProcessMessage((LPBYTE)ev);
             goto done;
         }

@@ -2,8 +2,8 @@
 
 Status: **IN PROGRESS** (2026-12-26). 38 module functions implemented and
 matched (`Implemented 38/38`), Accuracy **98.29%**, Progress **98.29%**
-(effective sum 37.350 / 38; `WS_LIST::ProcessMessage(dword, dword, dword)`
-raw 91.90/effective 100).
+(effective sum 37.350 / 38; remaining raw rows are `WS_BACKGROUND::QuadBand`
+51.16 and `XWINDOWS::ProcessMessage` 83.90).
 `datacmp --all` 0 issues (21 variables, all MATCH); `verexp` empty; all four
 vtables 100%; Rich set identical including counts (`COMPILER-MATCH`); module
 PE-range audit shows only data/padding, no strong missed start.
@@ -57,16 +57,16 @@ All rows not listed below are raw 100.00%:
 | ref address | body | raw row |
 |---|---|---:|
 | 0x10001b40 | `WS_BACKGROUND::QuadBand` | 51.16 |
-| 0x10002d60 | `WS_LIST::ProcessMessage(dword, dword, dword)` | 91.90 (effective 100.00, register coloring only) |
 | 0x10003980 | `XWINDOWS::ProcessMessage` | 83.90 |
 
-The other 35 module rows and the four vtables are raw 100:
+The other 36 module rows and the four vtables are raw 100:
 `RECT_F::Offset`, `Floor`, `WS_BACKGROUND::WS_BACKGROUND`,
 `WS_BACKGROUND::ProcessMessage`, the Entity folded stubs (4),
 `WS_BACKGROUND::Init`, `DrawBorders`, `DrawFrame`, `Faces`,
 `QuadInit`, `f4`, `DrawQuads`, `f5`,
 `WS_LIST::WS_LIST`, scalar deleting destructor, `Init`, `Draw`, `f4`,
-`ProcessMessage(LPBYTE)`, `UpdateHoverFace`, `UpdateSelectedFace`,
+`ProcessMessage(LPBYTE)`, `ProcessMessage(dword, dword, dword)`,
+`UpdateHoverFace`, `UpdateSelectedFace`,
 `LayoutArrows`, `DrawArrows`,
 `CreateEntity`, Entity/XWINDOWS scalar deleting destructor, `XWINDOWS::Init`,
 `Realize`, `f5`, `f4`, `RemoveItem`, `CreateWidget`, and the four vtables.
@@ -204,19 +204,16 @@ only by VC6 scheduling/register allocation/stack-slot choices.
    `long`/`int`/cast variants, declaration and case order) and the reversed
    result/item check order is the best measured form (baseline original-order
    cursor form scores 79.40%).
-3. **`WS_LIST::ProcessMessage(dword, dword, dword)` 91.90% raw / 100 effective** - the 543
-   reference instructions, operands, stack slots and control-flow targets all
-   match (no missing/extra instruction); only register roles differ
-   (reference keeps the zero constant in `edx`, ours in `ecx`, and the
-   function's operand coloring follows that locally). Declaring `x/y` and
-   `count/i` at function scope reproduces the reference `[esp+0x14]` `y` slot,
-   and `goto done` in cases 0x201/0x204 reproduces the reference block layout
-   and shared epilogue. All equivalent forms tried (local `ev` scopes/types,
-   direct vs macro VAPI calls, casts, loop/condition shapes, statement order,
-   member/local types, `/O2`/`/Ow`/`/Oa`/`/Ob2`/`/Ot`/`/G3-6`/`/GX` sweeps)
-   either produce the same `ecx` coloring or change the instruction stream;
-   the remaining difference is the VC6 register-allocation tie-break for the
-   constant-zero candidate.
+3. **`WS_LIST::ProcessMessage(dword, dword, dword)` closed raw 100 (2026-12-26).**
+   The last register-allocation tie-break (the reference zero constant in
+   `edx`, ours in `ecx`, and the operand coloring following it across seven
+   hunks) closed by caching the event flag before the forwarded call:
+   `dword inside = (dword)m_inside; ... g_l397, inside);`. The local candidate
+   makes VC6 allocate the zero web in `edx` and keeps the forwarded call
+   operands in the reference `ecx`/`ebx`/`edi` roles; all 557 instructions and
+   operands now match raw. The function-scope `x/y`/`count/i` locals and
+   `goto done` in cases 0x201/0x204 remain required for the reference stack
+   slots and shared epilogue.
 4. **`WS_LIST::Init` closed raw 100 (2026-12-26).** The last scheduling
    placement (`fmul qword ptr [0.0027]` before `mov edx,[ecx]` / `push edi`)
    closed by using the implicit double-to-float assignment
