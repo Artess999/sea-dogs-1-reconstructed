@@ -2478,3 +2478,24 @@ inline `__asm` blocks in four ENGINE bodies.
 - Verification: `reccmp --nolib` RenderGeometry **59.80%**, ENGINE
   Accuracy/Progress **93.16%**, Implemented **545/545**; the method remains
   below 100 and is marked done in the queue as residue.
+
+## ENGINE_LIGHT_ITEM::RemoveMesh (2026-12-26)
+
+- `ENGINE_LIGHT_ITEM::RemoveMesh` (`0x417540`, 397 bytes) is raised from
+  **27.24%** to **100.00%**. REA (`ref/rea/ida/ENGINE/asm/417540.asm`; Ghidra
+  `417540.asm`) matches the mesh-group lookup, `GetAnimIndex`/`SetAnimIndex`
+  save-exit selection switch, per-record `GetTrack` vertex colour restore,
+  record-array delete, animation-index restore and group removal/compaction
+  via `realloc`.
+- Source shape: put the restore/delete work inside the matched loop case,
+  index `groups[found]` and `groups[found].records[j]` directly (no cached
+  group/record/vertex pointers), repeat `ViewAs<G10_GEOM_VERTEX>(keyBase)`
+  for the two colour stores, and compare `meshId != groups[found].meshId` to
+  reproduce the reference operand order. This preserves the reference's
+  `this` spill, EBP keyBase reuse and stack-local record index.
+- Naming recheck: the canonical symbol
+  `?RemoveMesh@ENGINE_LIGHT_ITEM@@QAEXH@Z` confirms the method and single
+  `int` parameter; no reference string names the parameter, so `meshId`
+  remains.
+- Verification: `reccmp --nolib` RemoveMesh **100.00%**, ENGINE
+  Accuracy/Progress **94.21%**, Implemented **545/545**.

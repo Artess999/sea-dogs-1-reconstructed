@@ -467,41 +467,40 @@ void ENGINE_LIGHT_ITEM::RemoveMesh(int meshId)
     int found = 0;
     for (; found < count; ++found)
     {
-        if (groups[found].meshId == meshId)
-            break;
+        if (meshId != groups[found].meshId)
+            continue;
+
+        int saved = G10_GeomCache()->GetAnimIndex(groups[found].meshId);
+        G10_GeomCache()->SetAnimIndex(groups[found].meshId, groups[found].selection);
+        for (int j = 0; j < groups[found].count; ++j)
+        {
+            void *keyBase;
+            void *keyBase2;
+            G10_GeomCache()->GetTrack(&keyBase, &keyBase2, groups[found].meshId, groups[found].records[j].submeshIndex);
+            ViewAs<G10_GEOM_VERTEX>(keyBase)[groups[found].records[j].vertexIndex].color1 =
+                groups[found].records[j].color1;
+            ViewAs<G10_GEOM_VERTEX>(keyBase)[groups[found].records[j].vertexIndex].color2 =
+                groups[found].records[j].color2;
+        }
+        operator delete(groups[found].records);
+        G10_GeomCache()->SetAnimIndex(groups[found].meshId, saved);
+        break;
     }
-    if (found == count)
-        return;
 
-    G10_LIGHT_GROUP *grp = &groups[found];
-    int saved = G10_GeomCache()->GetAnimIndex(grp->meshId);
-    G10_GeomCache()->SetAnimIndex(grp->meshId, grp->selection);
-
-    int recCount = grp->count;
-    for (int j = 0; j < recCount; ++j)
+    if (found != count)
     {
-        G10_LIGHT_RECORD *rec = &grp->records[j];
-        void *keyBase;
-        void *keyBase2;
-        G10_GeomCache()->GetTrack(&keyBase, &keyBase2, grp->meshId, rec->submeshIndex);
-        G10_GEOM_VERTEX *verts = ViewAs<G10_GEOM_VERTEX>(keyBase);
-        verts[rec->vertexIndex].color1 = rec->color1;
-        verts[rec->vertexIndex].color2 = rec->color2;
+        int newCount = count - 1;
+        count = newCount;
+        if (newCount == 0)
+        {
+            operator delete(groups);
+            groups = 0;
+            count = 0;
+            return;
+        }
+        groups[found] = groups[newCount];
+        groups = (G10_LIGHT_GROUP *)realloc(groups, 16 * newCount);
     }
-    operator delete(grp->records);
-    G10_GeomCache()->SetAnimIndex(grp->meshId, saved);
-
-    int newCount = count - 1;
-    count = newCount;
-    if (newCount == 0)
-    {
-        operator delete(groups);
-        groups = 0;
-        count = 0;
-        return;
-    }
-    groups[found] = groups[newCount];
-    groups = (G10_LIGHT_GROUP *)realloc(groups, 16 * newCount);
 }
 
 // 0x4176D0: release all per-mesh bindings of the light and restore colours.
