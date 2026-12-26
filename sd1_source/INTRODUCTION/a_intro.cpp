@@ -305,11 +305,11 @@ int INTRODUCTION::LoadConfig(int recordIndex)
     m_rectB = m_rectA;
     m_rectC = m_rectA;
     m_rectB.right -= m_rectB.left;
+    m_rectB.left = 0;
     m_rectB.bottom -= m_rectB.top;
     dword fontColor = m_fontColor;
     m_rectC.right += 10;
     RECT rect = m_rectA;
-    m_rectB.left = 0;
     m_rectB.top = 0;
 
     INTRO_TEXTBOX *textBox =

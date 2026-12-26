@@ -5,7 +5,7 @@ matched (`Implemented == function_count`, **81/81**), module data is annotated
 and `datacmp` reports **226 variables / 0 issues**, `verexp` is empty, all
 **5/5 vtables are 100%**, missed-method audit is clean/documented, and
 `.text` accepted == analysis (`0xbfc0`). `reccmp --nolib` reports Accuracy
-**99.59%**, Progress **99.59%**; **78 of 81** function rows are raw-exact
+**99.60%**, Progress **99.60%**; **78 of 81** function rows are raw-exact
 (100.00%), the remaining 3 raw non-exact rows are compiler
 register/scheduling/FP tie-breaks (no missing statements, handlers or
 bodies).
@@ -14,7 +14,7 @@ bodies).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.59%**, Progress **99.59%**, Implemented **81/81** (78 raw-exact function rows + 5/5 vtables 100%) |
+| `reccmp --nolib` | Accuracy **99.60%**, Progress **99.60%**, Implemented **81/81** (78 raw-exact function rows + 5/5 vtables 100%) |
 | `datacmp --all` | 226 variables, 0 issues, all MATCH |
 | `verexp` | empty |
 | `vtable` | **5/5** tables 100%: `INTRODUCTION`, `Entity`, `INTRO_IDF`, `INTRO_ELEMENT`, `INTRO_TEXTBOX` |
@@ -207,7 +207,21 @@ All 81 module bodies are implemented and matched. The 3 raw non-exact rows:
   and `memset(m_title, 0, sizeof(m_title))` last. This lets `/Og` keep `ecx`
   for the `-1` stores, defer the `rep stosd` setup and place the vtable store
   between `lea edi` and the final two stores.
-- `LoadConfig` 93.48% - the rectA fractional math is float (`m_rectB.right -= m_rectB.left` etc. and a local `fontColor`/`textBox` pair match the frame/layout and register assignment); the remaining diff is the instruction order of the rect stack copy vs. the bottom-height subtraction and argument setup (all calls, branches, field offsets and data references match).
+- `LoadConfig` 93.91% (216/230): the rectA fractional math is float and the
+  direct compound rect assignments order (`m_rectB = m_rectA; m_rectC =
+  m_rectA; m_rectB.right -= m_rectB.left; m_rectB.left = 0; m_rectB.bottom -=
+  m_rectB.top;` then `fontColor`, `m_rectC.right += 10`, `RECT rect =
+  m_rectA`, `m_rectB.top = 0`) is the closest clean source ordering (baseline
+  `left/top` at end was 93.48%). REA IDA/Ghidra 823-byte body matches all 230
+  instruction forms, calls, branches, field offsets and data references; the
+  remaining 15-instruction diff is a C2 regalloc/list-scheduler tie-break
+  (reference allocates the rect temp copy through EDX and holds the bottom
+  height in ECX while the rebuilt C2 splits the temp-copy scratch across
+  ECX/EDX/EAX and stores the bottom edge earlier). Exhaustive statement-order
+  permutations (B/C/R fixed, plus F-position variants) and local
+  `width`/`height` forms did not produce the reference schedule; MSVC6 C2
+  `sched_compute_priorities`/`sched_ready_insert` confirm the tie is resolved by
+  node index/register pressure rather than a missing statement.
 - `Realize` `0x10001a00` is exact (100%): the shade write is computed inside
   the 5-face loop as `m_shade | (m_shade << 8) | (m_shade << 16)`, the
   per-line `dx` uses a `(float)` cast (VC6 folds the `(double)` round-trip),
