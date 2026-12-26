@@ -515,12 +515,8 @@ long CMainMap::GetShipType(BOOL merchant, long min_class, long max_class)
             shipIndex = GetShipType(merchant, shipClass);
             ++shipClass;
             if (shipClass > min_class)
-            {
                 shipClass = max_class;
-                ++attempts;
-                continue;
-            }
-            if (shipClass < max_class)
+            else if (shipClass < max_class)
                 shipClass = min_class;
             ++attempts;
         }

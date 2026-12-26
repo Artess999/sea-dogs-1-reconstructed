@@ -2628,7 +2628,7 @@ Re-measured after a full rebuild: `.text 0x1931a bytes on both sides`; reccmp
 `datacmp` 737 variables / 0 issues; `verexp` empty; annotations lint clean.
 `method_queue.py refresh` drops the row from the queue.
 
-## CMainMap::GetShipType(BOOL, long, long) functional identity and register residue (2026-12-25)
+## CMainMap::GetShipType(BOOL, long, long) functional identity and exact match (2026-12-26)
 
 REA IDA disassembly `0x10004E60` (281 bytes, body `0x10004E60..0x10004F78`
 with the two catch funclets at `0x10004F2C`/`0x10004F60`) confirms the complete
@@ -2647,17 +2647,17 @@ post-loop `if (shipIndex < 0)` source shape (instead of returning `result`
 inside the loop), declaring `attempts = 0` and `shipIndex = -1` before the
 `rand()` seed, and naming the locals for the `/Od` C1XX name-hash buckets:
 `attempts` (4) at `-0x14`, `shipClass` (7) at `-0x18`, `shipIndex` (11) at
-`-0x1c`, inner loop `i` (9) at `-0x20`. All instructions, control flow and
-stack slots then match the reference; the only residual diff is C2
-register-colouring swapping the two parameter homes (`min_class` is `edi` and
-`max_class` is `ebx` in the reference, `ebx`/`edi` in our build, with
-`shipClass` in `esi` on both sides). reccmp scores the row **88.31% matching**
-(0.883117) and **effective true** (register-only difference). Probes with
-operand/condition order, expression grouping, declaration order, local types
-and names, overload definition order, and parameter names all kept the same
-clean-source colouring, matching the `score_live_ranges.c` /
-`insert_live_range_by_priority.c` priority-tie behaviour documented for other
-MAP residues.
+`-0x1c`, inner loop `i` (9) at `-0x20`. The final 88.31% residue was C2
+register-colouring swapping the two parameter homes (`min_class` was in `ebx`
+and `max_class` in `edi`, against the reference `min_class` in `edi` and
+`max_class` in `ebx`, with `shipClass` in `esi` on both sides). Writing the
+same loop update as the natural `if (shipClass > min_class) shipClass =
+max_class; else if (shipClass < max_class) shipClass = min_class; ++attempts;`
+keeps the reference instruction stream (VC6 still tail-duplicates the shared
+`++attempts` onto both loop paths) while shifting the live-range priority so
+C2 chooses `edi` for `min_class` and `ebx` for `max_class` exactly as in the
+reference. The row is now **100.00% matching** with an empty diff and left the
+method queue.
 
 Naming recheck: the decorated symbol `?GetShipType@CMainMap@@QAEJHJJ@Z` confirms
 `long __thiscall CMainMap::GetShipType(int, long, long)` (`BOOL` as `int`), and
@@ -2665,11 +2665,11 @@ the reference trace string `g_logGetShipTypeByClassRange` reads
 `"long CMainMap::GetShipType(BOOL merchant, long min_class, long max_class)"`;
 the canonical parameter names and signature are retained.
 
-Measured after a full rebuild: `.text 0x1921a bytes on both sides`; reccmp
-`--nolib` on the row **88.31% matching / effective true**, overall Accuracy
-**93.93%**, Progress **92.04%**, Implemented **97.99% (195 / 199)**; `datacmp`
-738 variables / 0 issues. `method_queue.py refresh` drops the row from the
-queue.
+Measured after a full rebuild: `.text 0x1926a bytes on both sides` (accepted
+and analysis parity); reccmp `--nolib` on the row **100.00% matching**, overall
+Accuracy **99.57%**, Progress **98.07%**, Implemented **98.49% (196 / 199)**;
+`datacmp` 749 variables / 0 issues. `method_queue.py refresh --matching` drops
+the row from the queue.
 
 ## CMainMap::DrawIslandsFlags functional identity and exact match (2026-12-25)
 
