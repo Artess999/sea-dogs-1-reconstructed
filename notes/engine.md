@@ -2010,3 +2010,21 @@ inline `__asm` blocks in four ENGINE bodies.
   or parameters, so `rootId`, `field`, `value` and `mode` remain.
 - Verification: `reccmp --nolib` SetChainField **100.00%** (65/65 instructions,
   type 1); `method_queue.py refresh` removes the row from the queue.
+
+## ENGINE_G12_RENDERER::ApplyCamera (2026-12-26)
+
+- `ENGINE_G12_RENDERER::ApplyCamera` (`0x41BC40`) is raised from 38.51% to
+  **89.37%**. REA (`ref/rea/ida/ENGINE/asm/41BC40.asm`) confirms the rotation
+  matrix build, the `useMatrix` branch swapping orientation/matrix values, the
+  position delta and the view-to-clip matrix products.
+- Source shape: the c00..c03 rows use the reference's sequential `+=` form
+  (the flat expression form reorders those terms in VC6), the c10..c23 rows
+  stay flat, and the global tail starts with `g_clipM00 = c00` so the
+  reference's c01 stack spill and reuse of argument slots are reproduced.
+- Remaining residue: compiler stack-slot assignment cycles `r00/r01/r10`
+  (`esp+4/esp+c/esp+8` vs reference `esp+4/esp+8/esp+c`), leaving the
+  `useMatrix` value-load/store schedule and the late global-store scheduling
+  slightly different; one c01 third-product operand load order also differs.
+  Behaviour is identical; `datacmp` reports 0 issues.
+- Verification: `reccmp --nolib` ApplyCamera **89.37%**, ENGINE Accuracy/Progress
+  **90.38%**, Implemented **545/545**, `datacmp --all --verbose` 0 issues.

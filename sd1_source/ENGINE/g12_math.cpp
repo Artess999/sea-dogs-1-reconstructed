@@ -350,43 +350,42 @@ void ENGINE_G12_RENDERER::ApplyCamera(float posX, float posY, float posZ, float 
     float dy = posY - m_posY;
     float dz = posZ - m_posZ;
 
-    float orient0 = m_orient[0];
-    float orient1 = m_orient[1];
-    float orient2 = m_orient[2];
-    float orient3 = m_orient[3];
-    float orient4 = m_orient[4];
-    float orient5 = m_orient[5];
-    float orient6 = m_orient[6];
-    float orient7 = m_orient[7];
-    float orient8 = m_orient[8];
-
-    float c00 = m_view[2] * orient6 + orient0 * m_view[0] + m_view[1] * orient3;
+    float c00 = m_view[2] * m_orient[6];
+    c00 += m_orient[0] * m_view[0];
+    c00 += m_view[1] * m_orient[3];
     m_cameraRotation[0][0] = c00;
-    float c01 = m_view[1] * orient4 + orient7 * m_view[2] + orient1 * m_view[0];
+    float c01 = m_view[1] * m_orient[4];
+    c01 += m_orient[7] * m_view[2];
+    c01 += m_orient[1] * m_view[0];
     m_cameraRotation[0][1] = c01;
-    float c02 = orient2 * m_view[0] + orient8 * m_view[2] + m_view[1] * orient5;
+    float c02 = m_orient[2] * m_view[0];
+    c02 += m_orient[8] * m_view[2];
+    c02 += m_view[1] * m_orient[5];
     m_cameraRotation[0][2] = c02;
-    float c03 = dy * m_view[1] + dz * m_view[2] + dx * m_view[0];
+    float c03 = dy * m_view[1];
+    c03 += dz * m_view[2];
+    c03 += dx * m_view[0];
     m_cameraPosition[0] = c03;
 
-    float c10 = orient0 * m_view[3] + m_view[5] * orient6 + m_view[4] * orient3;
+    float c10 = m_orient[0] * m_view[3] + m_view[5] * m_orient[6] + m_view[4] * m_orient[3];
     m_cameraRotation[1][0] = c10;
-    float c11 = m_view[4] * orient4 + orient7 * m_view[5] + m_view[3] * orient1;
+    float c11 = m_view[4] * m_orient[4] + m_orient[7] * m_view[5] + m_view[3] * m_orient[1];
     m_cameraRotation[1][1] = c11;
-    float c12 = orient2 * m_view[3] + m_view[5] * orient8 + m_view[4] * orient5;
+    float c12 = m_orient[2] * m_view[3] + m_view[5] * m_orient[8] + m_view[4] * m_orient[5];
     m_cameraRotation[1][2] = c12;
     float c13 = dy * m_view[4] + dz * m_view[5] + dx * m_view[3];
     m_cameraPosition[1] = c13;
 
-    float c20 = m_view[8] * orient6 + orient0 * m_view[6] + orient3 * m_view[7];
+    float c20 = m_view[8] * m_orient[6] + m_view[6] * m_orient[0] + m_orient[3] * m_view[7];
     m_cameraRotation[2][0] = c20;
-    float c21 = m_view[6] * orient1 + m_view[8] * orient7 + m_view[7] * orient4;
+    float c21 = m_view[6] * m_orient[1] + m_view[8] * m_orient[7] + m_view[7] * m_orient[4];
     m_cameraRotation[2][1] = c21;
-    float c22 = m_view[8] * orient8 + m_view[7] * orient5 + m_view[6] * orient2;
+    float c22 = m_view[8] * m_orient[8] + m_orient[5] * m_view[7] + m_view[6] * m_orient[2];
     m_cameraRotation[2][2] = c22;
-    float c23 = dx * m_view[6] + dy * m_view[7] + dz * m_view[8];
+    float c23 = dz * m_view[8] + dx * m_view[6] + dy * m_view[7];
     m_cameraPosition[2] = c23;
 
+    g_clipM00 = c00;
     g_clipM01 = c01;
     g_clipM02 = c02;
     g_clipTx = c03;
@@ -399,9 +398,8 @@ void ENGINE_G12_RENDERER::ApplyCamera(float posX, float posY, float posZ, float 
     g_clipM22 = c22;
     g_clipTz = c23;
     g_projScaleCached = m_projScale;
-    g_screenCenterY = m_centerY;
-    g_clipM00 = c00;
     g_screenCenterX = m_centerX;
+    g_screenCenterY = m_centerY;
     g_planeScaleACached = m_projTan;
     g_planeScaleBCached = m_projAspect;
 }
