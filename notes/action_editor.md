@@ -369,6 +369,28 @@ of shrink-wrapping `push ebp` after the INVALID_HANDLE_VALUE check. Row
 `0x10002160` is raw exact at 100.00%; the only remaining module open row is
 `ACTION_QUEST_FILE::ReadHeader` (93.33).
 
+## `ReadHeader` residue audit (compiler-source check)
+
+**`ACTION_QUEST_FILE::ReadHeader` remains 93.33** with no missing statement or
+handler. REA IDA/Ghidra (`0x10004a90`, 177 bytes / 45 instructions) and the
+current build have the same instruction set and the same `ReadFile` failure
+epilogue; both guards (`if (!headerBuffer)` and invalid handle) are present.
+The reference shares the first `return 0` epilogue at `0x10004aa1` with both
+guards (backward `jz`s from `0x10004aaf` / `0x10004af2`), while our hybrid
+`goto fail` form puts the shared fail block at `0x10004af4` and keeps the first
+return local. The reference layout is the all-guard `goto` CFG with the shared
+block rotated before the body: `plain` returns score 90.65 (four local zero
+epilogues, with the dead-buffer branch eliding `xor eax`), all-guard `goto`
+scores 87.69 (block after the invalid-handle check), nested/`else`/`switch`/
+loop and positive-`ReadFile` forms score 80.00–91.20. Compiler-source check:
+`c2/flowgraph/duplicate_exit_block_into_predecessors.c` duplicates the return
+epilogue into predecessors under its `local_c * iVar3 < 9` heuristic;
+`c2/postopt/block_mover.c` / `jump_optimize_sweep.c` place the labelled `goto`
+block after the last branch and do not rotate it to the first return without
+breaking the clean source shape (`sink_common_tail_pair.c` only merges
+conditional branches to one label). No further clean source form reached the
+reference rotation; the 93.33 form is kept as a documented block-layout residue.
+
 ## Audit notes
 
 - Module code range `0x10001000..0x10004c10`: no `code` or `unclassified`
