@@ -2195,3 +2195,36 @@ inline `__asm` blocks in four ENGINE bodies.
 - Verification: `reccmp --nolib` AllocSlot **62.13%**, ENGINE
   Accuracy/Progress **92.01%**, Implemented **545/545**;
   `method_queue.py done ENGINE:0x411f40` marks the row complete.
+
+## FontTexturePage::Load (2026-12-26)
+
+- `FontTexturePage::Load` (`0x40CDD0`, 727 bytes) is raised from 40.33% to
+  **83.68%**. REA (`ref/rea/ida/ENGINE/asm/40CDD0.asm`; Ghidra `40CDD0.c`)
+  confirms the GDI font creation (`ANTIALIASED_QUALITY`, `VARIABLE_PITCH`,
+  flag bit 2 = 700 weight, flag bit 0 = italic), the 32..255 area scan, the
+  `sqrt`/`floor`/`g_d_one`/`__ftol` side computation, the highest-set-bit
+  power-of-two rounding, the single-page vs multi-page atlas loop with the
+  four-page failure path, and the `m_glyphs` 0x500-byte clear.
+- Source shape: unsigned areaSum/limit/startChar/current/x/y, explicit
+  `size.cx = 0`/`size.cy = 0` initialization, `size.cy * size.cx`, two
+  `SIZE` locals, `start` saved before `current = startChar & 0xFF`, factor
+  rounding in the `for (bitIndex = 0; bitIndex < 32; ++bitIndex)` break
+  path, structured `overflow` flag instead of a goto (compiles identically
+  to the reference two-path inner-loop exit), and `do`-style single-page /
+  multi-page branch order.
+- Residue (register allocation): the frame and local stack slots match the
+  reference exactly, but VC6 assigns `pointSize` to `ESI` and `flags` to
+  `EBX` (reference `pointSize` = `EBX`, `flags` = `ESI`), which also rotates
+  the caller-saved temporaries in the area loop (`ECX` vs `EAX`),
+  `wsprintfA` argument setup, and inner-loop update (`lea eax` vs
+  `lea edx`); the 1-byte `str[1]` zero store uses `al` vs immediate `0`.
+  There are no missing logic paths, handlers or bodies; remaining mismatches
+  are register-allocation/scheduling differences.
+- Naming recheck: the canonical symbol
+  `?Load@FontTexturePage@@QAEHPBDHH@Z` confirms the class, `int` return,
+  `const char *` and two `int` parameters; no reference string names them,
+  so `faceName`/`pointSize`/`flags` remain semantic.
+- Verification: `reccmp --nolib` Load **83.68%**, ENGINE Accuracy/Progress
+  **92.12%**, Implemented **545/545**, `datacmp --all --verbose` **505
+  variables / 0 issues**, `verexp` empty, vtables **100%**;
+  `method_queue.py done ENGINE:0x40cdd0` marks the row complete.

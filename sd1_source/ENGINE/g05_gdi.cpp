@@ -433,10 +433,8 @@ int FontTexturePage::Load(const char *faceName, int pointSize, int flags)
     if (height < 0)
         m_fontHeight = -height;
 
-    int weight = (flags & 2) ? 700 : 0;
-    int italic = flags & 1;
-    HFONT font = CreateFontA(height, 0, 0, 0, weight, italic, 0, 0, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS,
-                             CLIP_DEFAULT_PRECIS, DEFAULT_QUALITY, DEFAULT_PITCH | FF_DONTCARE, faceName);
+    HFONT font = CreateFontA(height, 0, 0, 0, (flags & 2) ? 700 : 0, (byte)flags & 1, 0, 0, DEFAULT_CHARSET,
+                             OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, ANTIALIASED_QUALITY, VARIABLE_PITCH, faceName);
     if (!font)
         return 0;
 
@@ -445,114 +443,96 @@ int FontTexturePage::Load(const char *faceName, int pointSize, int flags)
     SetBkColor(dc, 0);
     SetTextAlign(dc, TA_LEFT | TA_TOP);
 
-    int areaSum = 0;
+    unsigned int areaSum = 0;
     SIZE size;
+    size.cx = 0;
     char str[2];
     str[1] = 0;
+    size.cy = 0;
     for (int charCode = 32; charCode < 256; ++charCode)
     {
         str[0] = (char)charCode;
         GetTextExtentPoint32A(dc, str, 1, &size);
-        areaSum += size.cx * size.cy;
+        areaSum += size.cy * size.cx;
     }
 
-    int side = (int)(floor(sqrt((double)areaSum)) + 1.0);
+    int side = (int)(floor(sqrt((double)(int)areaSum)) + g_d_one);
 
     unsigned int factor = (unsigned int)side;
     unsigned int bit = 0x80000000u;
-    int bitIndex = 0;
-    while ((factor & bit) == 0)
+    int bitIndex;
+    for (bitIndex = 0; bitIndex < 32; ++bitIndex)
     {
-        bit >>= 1;
-        ++bitIndex;
-        if (bitIndex >= 32)
+        if ((factor & bit) != 0)
+        {
+            if (bit < factor)
+                factor = bit * 2;
+            else
+                factor = bit;
             break;
-    }
-    if (bitIndex < 32)
-    {
-        if (bit < factor)
-            factor = bit * 2;
-        else
-            factor = bit;
+        }
+        bit >>= 1;
     }
 
     wsprintfA(m_faceKey, g_strFormatStringIntIntAlt, faceName, pointSize, flags);
 
-    int limit = m_maxTextureSize;
-    if (limit <= 0)
+    if (m_maxTextureSize > 0)
     {
-        memset(m_glyphs, 0, 0x500);
-        SelectObject(dc, oldFont);
-        DeleteDC(dc);
-        DeleteObject(font);
-        return 1;
-    }
-
-    if ((int)factor <= limit)
-    {
-        BuildAtlasPage(dc, 0, 0x20, 0xFF, (int)factor, (int)factor);
-        m_atlasWidth = (int)factor;
-        m_atlasHeight = (int)factor;
-    }
-    else
-    {
-        m_atlasWidth = limit;
-        m_atlasHeight = limit;
-
-        int page = 0;
-        int startChar = 32;
-        bool success = false;
-        while (page < 4)
+        if (factor > (unsigned int)m_maxTextureSize)
         {
-            int current = startChar & 0xFF;
-            int start = startChar;
-            int x = 0;
-            int y = 0;
-            int nextStart = 0;
+            m_atlasWidth = m_maxTextureSize;
+            m_atlasHeight = m_maxTextureSize;
 
-            if (current <= 0xFF)
+            int page = 0;
+            unsigned int startChar = 32;
+            while (startChar != 0)
             {
-                for (;;)
+                if (page >= 4)
+                {
+                    SelectObject(dc, oldFont);
+                    DeleteDC(dc);
+                    DeleteObject(font);
+                    return 0;
+                }
+
+                unsigned int limit = m_maxTextureSize;
+                unsigned int x = 0;
+                unsigned int y = 0;
+                bool overflow = false;
+                int start = startChar;
+                unsigned int current = startChar & 0xFF;
+
+                while (current <= 0xFF)
                 {
                     char ch = (char)current;
-                    GetTextExtentPoint32A(dc, &ch, 1, &size);
+                    SIZE extent;
+                    GetTextExtentPoint32A(dc, &ch, 1, &extent);
 
-                    if (y + size.cy + 1 > limit)
+                    if (extent.cy + 1 + y > limit)
                     {
-                        nextStart = current;
+                        startChar = current;
+                        overflow = true;
                         break;
                     }
-                    if (size.cx + x + 1 > limit)
+                    if (extent.cx + 1 + x > limit)
                     {
+                        y = extent.cy + 2 + y;
                         x = 0;
-                        y += size.cy + 2;
                     }
                     ++current;
-                    x += size.cx + 2;
-                    if (current > 0xFF)
-                    {
-                        nextStart = 0;
-                        break;
-                    }
+                    x = x + 2 + extent.cx;
                 }
+                if (!overflow)
+                    startChar = 0;
+                BuildAtlasPage(dc, page, start, 0xFF, m_maxTextureSize, m_maxTextureSize);
+                ++page;
             }
-
-            BuildAtlasPage(dc, page, start, 0xFF, limit, limit);
-            ++page;
-            if (nextStart == 0)
-            {
-                success = true;
-                break;
-            }
-            startChar = nextStart;
         }
-
-        if (!success)
+        else
         {
-            SelectObject(dc, oldFont);
-            DeleteDC(dc);
-            DeleteObject(font);
-            return 0;
+            BuildAtlasPage(dc, 0, 0x20, 0xFF, (int)factor, (int)factor);
+            m_atlasWidth = (int)factor;
+            m_atlasHeight = (int)factor;
         }
     }
 
