@@ -3,10 +3,42 @@
 Status: **IN PROGRESS** (target closure still open). Current RTM measurement:
 
 - `Implemented: 100.00% (97/97)`
-- `Accuracy: 95.27%`, `Progress: 95.27%`
-- `.text` accepted/analysis parity: `0x12550` bytes on both sides
-- `datacmp` 362 variables / 0 issues, `verexp` empty, 6/6 vtables 100%
+- `Accuracy: 95.49%`, `Progress: 95.49%`
+- `.text` accepted/analysis parity: `0x12540` bytes on both sides
+- `datacmp` 0 issues, `verexp` empty, 6/6 vtables 100%
 - C4715 is expected for `SendTargetEvent` (reference leaves EAX unchanged on non-return paths); existing `h_mapui.cpp` C4244 warnings remain
+
+## `NAVIGATOR::BuildMapData` 74.08% -> 95.08% (2026-12-27)
+
+Functional identity remains intact and the source form now reproduces the
+reference stack layout and instruction stream except for three register/scheduling
+ties. Source changes recovered from the reference bodies (`0x10006D80`, IDA asm
+and pseudocode, and targeted `/FAs` probes):
+
+1. Reuse one function-scope loop variable `i` for both texture pixel loops and
+   the mipmap level loop. This reproduces the reference slot-0x10 symbol with nine
+   references and makes the whole local frame match (`mem` 0x28, `srcBot` 0x1c,
+   `dest` 0x20, `srcTop` 0x24, `top` 0x2c, `bot` 0x30, `out` 0x34, `count` 0x38,
+   `srcOff` 0x40, `hdr` 0x5c..0x6c).
+2. Swap the textured branch local declarations to `value` (grid) then `texel`
+   (`texData`): this reproduces the reference texture conversion schedule and
+   register order (the branch now matches instruction-for-instruction).
+3. Take mipmap `w`/`h` from `hdr.width`/`hdr.height`, declare `dstOff` before
+   `srcOff`, and order the row pointer updates `srcBot += 4*w; dest += w;`;
+   `srcTop += 4*w;`. This reproduces the reference outer-loop init/update order
+   and the `i` reload/increment sequence.
+4. Implement the inner blend loop as a top pointer over `top[0]`/`top[1]` with
+   `srcBot[col*2]`/`srcBot[col*2+1]` indexed loads and `dest[col]` stores: the
+   loop body, expression, and update sequence match reference exactly.
+
+Remaining residue: the inner-loop pointer copy setup is scheduled `top, out, bot`
+instead of reference `out, bot, top`; the outer-loop tail assigns the `h*w`
+product and `i` to `eax`/`edx` swapped relative to reference; and the first
+`WriteFile` call uses `eax`/`ecx` for the `&written`/`&hdr` LEAs where the
+reference uses `ecx`/`edx`. These are register/scheduling ties only; no missing
+branch, call, or statement remains. BuildMapData is **95.08%** (module Accuracy
+**95.49%**, Progress **95.49%**, Implemented **100.00% (97/97)**, `.text`
+parity `0x12540`, `datacmp` 0 issues, `verexp` empty, 6/6 vtables 100%).
 
 ## `NAVIGATOR::Execute` 74.29% -> 84.54% (2026-12-27)
 

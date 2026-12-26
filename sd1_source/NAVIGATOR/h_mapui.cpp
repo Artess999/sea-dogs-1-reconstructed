@@ -292,21 +292,22 @@ int NAVIGATOR::BuildMapData()
         CloseHandle(file);
         return 0;
     }
+    int i;
     if (texData)
     {
         for (int row = 0; row < 256; ++row)
         {
-            for (int x = 0; x < 256; ++x)
+            for (i = 0; i < 256; ++i)
             {
-                mem[row * 256 + x] = (unsigned short)((
-                    (m_world.m_mapGrid[255 - row][x] * (texData[row * 256 + x] & 0x1F) / 31)
-                    | (32
-                       * (((m_world.m_mapGrid[255 - row][x] * (texData[row * 256 + x] >> 11) / 31) << 6)
-                          | (m_world.m_mapGrid[255 - row][x] * ((texData[row * 256 + x] >> 5) & 0x3F) / 31)))));
-                if (!mem[row * 256 + x])
-                    mem[row * 256 + x] = 8;
-                if (row <= 3 || row >= 253 || x <= 2 || x >= 253)
-                    mem[row * 256 + x] = 8;
+                unsigned short value = m_world.m_mapGrid[255 - row][i];
+                unsigned short texel = texData[row * 256 + i];
+                mem[row * 256 + i] = (unsigned short)((
+                    (value * (texel & 0x1F) / 31)
+                    | (32 * (((value * (texel >> 11) / 31) << 6) | (value * ((texel >> 5) & 0x3F) / 31)))));
+                if (!mem[row * 256 + i])
+                    mem[row * 256 + i] = 8;
+                if (row <= 3 || row >= 253 || i <= 2 || i >= 253)
+                    mem[row * 256 + i] = 8;
             }
         }
     }
@@ -314,26 +315,26 @@ int NAVIGATOR::BuildMapData()
     {
         for (int row = 0; row < 256; ++row)
         {
-            for (int x = 0; x < 256; ++x)
+            for (i = 0; i < 256; ++i)
             {
-                unsigned short c = m_world.m_mapGrid[255 - row][x];
+                unsigned short c = m_world.m_mapGrid[255 - row][i];
                 unsigned short v = (unsigned short)(c | (32 * (c | (c << 6))));
-                mem[row * 256 + x] = v;
+                mem[row * 256 + i] = v;
                 if (!v)
-                    mem[row * 256 + x] = 8;
-                if (row == 0 || row == 255 || x == 0 || x == 255)
-                    mem[row * 256 + x] = 8;
+                    mem[row * 256 + i] = 8;
+                if (row == 0 || row == 255 || i == 0 || i == 255)
+                    mem[row * 256 + i] = 8;
             }
         }
     }
 
     ReduceMip(mem);
 
-    int w = 256;
-    int h = 256;
-    int srcOff = 0;
+    int w = hdr.width;
+    int h = hdr.height;
     int dstOff = 0;
-    for (int j = 0; j < hdr.levels - 1; ++j)
+    int srcOff = 0;
+    for (i = 0; i < hdr.levels - 1; ++i)
     {
         dstOff += w * h;
         w /= 2;
@@ -348,26 +349,23 @@ int NAVIGATOR::BuildMapData()
                 if (w > 0)
                 {
                     unsigned short *top = srcTop;
-                    unsigned short *bot = srcBot;
-                    unsigned short *out = dest;
                     for (int col = 0; col < w; ++col)
                     {
-                        unsigned short a = top[0];
-                        unsigned short b = top[1];
-                        unsigned short c = bot[0];
-                        unsigned short d = bot[1];
-                        *out = (unsigned short)(((((a & 0x7E0) + (b & 0x7E0) + (c & 0x7E0) + (d & 0x7E0)) >> 2) & 0x7E0)
-                                                + ((((a & 0xF800) + (b & 0xF800) + (c & 0xF800) + (d & 0xF800)) >> 2)
-                                                   & 0xF800)
-                                                + ((((a & 0x1F) + (b & 0x1F) + (c & 0x1F) + (d & 0x1F)) >> 2) & 0x1F));
+                        int a = top[0];
+                        int b = top[1];
+                        int c = srcBot[col * 2];
+                        int d = srcBot[col * 2 + 1];
+                        dest[col] =
+                            (unsigned short)(((((a & 0x7E0) + (b & 0x7E0) + (c & 0x7E0) + (d & 0x7E0)) >> 2) & 0x7E0)
+                                             + ((((a & 0xF800) + (b & 0xF800) + (c & 0xF800) + (d & 0xF800)) >> 2)
+                                                & 0xF800)
+                                             + ((((a & 0x1F) + (b & 0x1F) + (c & 0x1F) + (d & 0x1F)) >> 2) & 0x1F));
                         top += 2;
-                        bot += 2;
-                        ++out;
                     }
                 }
+                srcBot += 4 * w;
                 dest += w;
                 srcTop += 4 * w;
-                srcBot += 4 * w;
             }
         }
         srcOff += 4 * w * h;
