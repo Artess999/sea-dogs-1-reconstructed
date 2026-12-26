@@ -1776,3 +1776,13 @@ import or resource is missing.
   only in the `CLogBook::ProcessMessage` log string, and the canonical
   `?Dispatch@STATUS_UI_MANAGER@@QAEKKKK@Z` symbol anchors the signature.
   `method_queue.py refresh` removes the row from the queue.
+
+## Parser boundary audit (2026-12-26)
+
+The independent boundary audit (`docs/parser-boundary-audit-2026-12-26.md`; full per-project report `reports/reccmp/parser-boundary-audit-2026-12-26.md`) confirms **61** repaired function boundary/instruction-set row(s) in this target; all now match the independent oracle (`ok`, or adjudicated `eh_outside_limit` warning only).
+
+- EH funclets: 61
+
+Changed rows: `0x100016c0` CLogBook::Init, `0x10001c90` CLogBook::Start, `0x10001db0` CLogBook::SetCurrentQuest, `0x10001f20` CLogBook::ListPages, `0x10002130` CLogBook::Realize, `0x10002280` CLogBook::Execute, `0x10002370` CLogBook::ProcessMessage, `0x10002440` CLogBook::NewPage (+53 more; see report).
+
+Canonical `--nolib` and `_full` reports were regenerated after the parser boundary fix.

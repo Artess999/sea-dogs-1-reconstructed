@@ -197,3 +197,13 @@ as `100.00%*` in the CLI rounded display; raw JSON matching is 0.9960 /
 - `BuildUI` loads nation names from `worlds.idf` inside an `idf` scope and
   assigns `m_nationCount` after the `idf` destructor; map rectangle comes
   directly from screen width/height constants.
+
+## Parser boundary audit (2026-12-26)
+
+The independent boundary audit (`docs/parser-boundary-audit-2026-12-26.md`; full per-project report `reports/reccmp/parser-boundary-audit-2026-12-26.md`) confirms **2** repaired function boundary/instruction-set row(s) in this target; all now match the independent oracle (`ok`, or adjudicated `eh_outside_limit` warning only).
+
+- EH funclets: 2
+
+Changed rows: `0x10009d6e` ___crtGetStringTypeA, `0x1000b2ce` ___crtLCMapStringA.
+
+Canonical `--nolib` and `_full` reports were regenerated after the parser boundary fix.

@@ -2590,3 +2590,13 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   `dword __thiscall TOWN::Execute(dword)`. No reference TOWN DLL string
   mentions `Execute`, `delta`, `shipIndex` or `count`; the canonical method
   name and semantic local names are retained.
+
+## Parser boundary audit (2026-12-26)
+
+The independent boundary audit (`docs/parser-boundary-audit-2026-12-26.md`; full per-project report `reports/reccmp/parser-boundary-audit-2026-12-26.md`) confirms **2** repaired function boundary/instruction-set row(s) in this target; all now match the independent oracle (`ok`, or adjudicated `eh_outside_limit` warning only).
+
+- EH funclets: 2
+
+Changed rows: `0x1001725e` ___crtGetStringTypeA, `0x100186b8` ___crtLCMapStringA.
+
+Canonical `--nolib` and `_full` reports were regenerated after the parser boundary fix.

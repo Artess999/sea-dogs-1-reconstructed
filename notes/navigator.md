@@ -1975,3 +1975,15 @@ Source-form facts recovered from the reference:
   `offsetAlongBase` temp/spill ordering, one `add edx,-3` vs `sub edx,3`,
   and register-role differences in the target tail). No missing logic or
   unreproduced branch remains.
+
+## Parser boundary audit (2026-12-26)
+
+The independent boundary audit (`docs/parser-boundary-audit-2026-12-26.md`; full per-project report `reports/reccmp/parser-boundary-audit-2026-12-26.md`) confirms **4** repaired function boundary/instruction-set row(s) in this target; all now match the independent oracle (`ok`, or adjudicated `eh_outside_limit` warning only).
+
+- DATA_TAB padding trimmed: 1
+- EH funclets: 2
+- trailing padding trimmed: 1
+
+Changed rows: `0x100037e0` NAVIGATOR::ProcessMessage(unsigned char *), `0x1000f780` _strcmp, `0x10011575` ___crtGetStringTypeA, `0x1001261e` ___crtLCMapStringA.
+
+Canonical `--nolib` and `_full` reports were regenerated after the parser boundary fix.

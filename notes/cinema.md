@@ -255,3 +255,13 @@ vtable row is 100.00%.
 
 - The Cinema position/bounds fields and parse locals use the original common
   `CVECTOR` (`COMMON_H/cvector.h`).
+
+## Parser boundary audit (2026-12-26)
+
+The independent boundary audit (`docs/parser-boundary-audit-2026-12-26.md`; full per-project report `reports/reccmp/parser-boundary-audit-2026-12-26.md`) confirms **3** repaired function boundary/instruction-set row(s) in this target; all now match the independent oracle (`ok`, or adjudicated `eh_outside_limit` warning only).
+
+- EH funclets: 3
+
+Changed rows: `0x100080fb` ___FrameUnwindToState, `0x10009d31` ___crtLCMapStringA, `0x10009f80` ___crtGetStringTypeA.
+
+Canonical `--nolib` and `_full` reports were regenerated after the parser boundary fix.

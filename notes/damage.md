@@ -285,3 +285,13 @@ no missing body; review list is exactly the 9 library markers above.
   (`COMMON_H/cvector.h`); `MakeEdge`/`MakeCross` return and store `CVECTOR`,
   `MakeVec3` returns `CVECTOR`, and `MoveByNormal` scales in place with the
   shared scalar `operator*=`.
+
+## Parser boundary audit (2026-12-26)
+
+The independent boundary audit (`docs/parser-boundary-audit-2026-12-26.md`; full per-project report `reports/reccmp/parser-boundary-audit-2026-12-26.md`) confirms **12** repaired function boundary/instruction-set row(s) in this target; all now match the independent oracle (`ok`, or adjudicated `eh_outside_limit` warning only).
+
+- EH funclets: 12
+
+Changed rows: `0x100011e0` DAMAGE::Init, `0x10001370` DAMAGE::ProcessMessage, `0x10001570` DAMAGE::Execute, `0x10001660` DAMAGE::Realize, `0x10001b70` DAMAGE::CodeDamageState, `0x10001cc0` DAMAGE::DecodeDamageState, `0x10001db0` DAMAGE::SetStain, `0x10002400` DAMAGE::FreeStain (+4 more; see report).
+
+Canonical `--nolib` and `_full` reports were regenerated after the parser boundary fix.

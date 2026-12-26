@@ -3066,3 +3066,13 @@ Measured after a full MAP rebuild: `.text 0x1926a bytes on both sides`; reccmp
 Implemented **98.49% (196 / 199)**; `datacmp` 749 variables / 0 issues;
 `verexp` empty; analysis parity clean; annotations lint clean; the row left
 the matching method queue.
+
+## Parser boundary audit (2026-12-26)
+
+The independent boundary audit (`docs/parser-boundary-audit-2026-12-26.md`; full per-project report `reports/reccmp/parser-boundary-audit-2026-12-26.md`) confirms **52** repaired function boundary/instruction-set row(s) in this target; all now match the independent oracle (`ok`, or adjudicated `eh_outside_limit` warning only).
+
+- EH funclets: 52
+
+Changed rows: `0x100015e0` CMainMap::CMainMap, `0x10001700` CMainMap::SaveAllFiles, `0x10001b60` CMainMap::~CMainMap, `0x10001c30` CMainMap::LoadFlags, `0x10001d30` CMainMap::Init, `0x10002a00` CMainMap::UpdateIslandsLayer, `0x10002ba0` CMainMap::LoadPatterns, `0x10002f90` CMainMap::LoadMessages (+44 more; see report).
+
+Canonical `--nolib` and `_full` reports were regenerated after the parser boundary fix.

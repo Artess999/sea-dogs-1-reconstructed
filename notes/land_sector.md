@@ -679,3 +679,13 @@ object is not named by any reference string and stays the semantic
   the two former helper overloads now share one type, the state-scale helper
   stays `SetVector` (z/y/x stores) and the render-node helper is
   `SetNodeVector` (x/y/z stores), preserving both reference schedules.
+
+## Parser boundary audit (2026-12-26)
+
+The independent boundary audit (`docs/parser-boundary-audit-2026-12-26.md`; full per-project report `reports/reccmp/parser-boundary-audit-2026-12-26.md`) confirms **18** repaired function boundary/instruction-set row(s) in this target; all now match the independent oracle (`ok`, or adjudicated `eh_outside_limit` warning only).
+
+- EH funclets: 18
+
+Changed rows: `0x10001b20` LAND_SECTOR::Init, `0x10001e10` LAND_SECTOR::Execute, `0x10002770` LAND_SECTOR::ProcessMessage(unsigned long, unsigned long, unsigned long), `0x10002830` LAND_SECTOR::ProcessMessage(unsigned char *), `0x100033f0` LAND_SECTOR::Check_dlg, `0x100035c0` LAND_SECTOR::Check_exit, `0x100037d0` LAND_SECTOR::setfantom, `0x10003950` LAND_SECTOR::setzombie (+10 more; see report).
+
+Canonical `--nolib` and `_full` reports were regenerated after the parser boundary fix.

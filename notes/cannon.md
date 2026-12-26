@@ -394,3 +394,13 @@ keeps `/GX-` (default) with explicit `try/catch` (warning C4530 expected).
 Second pass added `CANNON_IDF`/`CANNON_MESSAGE_CURSOR` type entries already
 in `CANNON.h`, `CANNON_WORLD::GetField` inline declaration, and the 14
 restored `GLOBAL` markers in `reccmp/annotations/CANNON.cpp`.
+
+## Parser boundary audit (2026-12-26)
+
+The independent boundary audit (`docs/parser-boundary-audit-2026-12-26.md`; full per-project report `reports/reccmp/parser-boundary-audit-2026-12-26.md`) confirms **29** repaired function boundary/instruction-set row(s) in this target; all now match the independent oracle (`ok`, or adjudicated `eh_outside_limit` warning only).
+
+- EH funclets: 29
+
+Changed rows: `0x10001200` CANNON::Init, `0x10001630` CANNON::CalculateAngleForCannon, `0x10001880` CANNON::CalculateAngle, `0x10001ad0` CANNON::CheckAngleX, `0x10001bd0` CANNON::GetFirstCannonIdxFromBort, `0x10001c90` CANNON::Execute, `0x100029c0` CANNON::FireSingleCannon, `0x10003050` CANNON::ProcessMessage(unsigned char *) (+21 more; see report).
+
+Canonical `--nolib` and `_full` reports were regenerated after the parser boundary fix.

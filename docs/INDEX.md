@@ -24,7 +24,7 @@ reports, 2026-12-26):
 | in progress (first pass done, open residues) | 64 |
 | open (no first pass) | 0 |
 | canonical `--nolib` reports | 105 |
-| project Accuracy / Progress | 98.91% / 98.80% |
+| project Accuracy / Progress | 98.97% / 98.86% |
 | pilot | `TOUCH` |
 
 Per-target facts and residue evidence live in `notes/<target>.md`. Initial
@@ -41,6 +41,7 @@ No round logs or per-target pass histories live in this document or in
 | [`INDEX.md`](INDEX.md) | this map |
 | [`TOOLS.md`](TOOLS.md) | what each tool decides and when |
 | [`original-engine-bugs.md`](original-engine-bugs.md) | defects found in the original shipped engine code (not reconstruction errors) |
+| [`parser-boundary-audit-2026-12-26.md`](parser-boundary-audit-2026-12-26.md) | sea-dogs-1 parser boundary audit: validator result, fixed functions, category counts and metric impact |
 | [`fountain-alpha-state-bug.md`](fountain-alpha-state-bug.md) | transparency state-leak bug in the original `FOUNTAIN`/`NAVIGATOR` render path |
 | [`unmarked-debt.md`](unmarked-debt.md) | markers without a recompiled counterpart |
 | [`weather-test-experiments.md`](weather-test-experiments.md) | temporary local weather test key/overlay experiment (uncommitted, not reference) |

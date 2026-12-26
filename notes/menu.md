@@ -278,3 +278,13 @@ Warnings kept from reference-shaped code: `menu_ui.cpp` uninitialized `center` f
 
 
 `KeyControlsWindow::HitTest` 96.72 -> 100.00 (2026-12-26): the two remaining operand-order mismatches were VC6 C2's commutative `+` cost sort (`c2/ir/compute_tree_cost_and_sort.c`, `pack_expression_cost`, `compare_operand_cost_desc`), which ordered `load(y)` ahead of `load(self->m_controlsRect.top)`. Introducing the semantic local alias `KeyControlsWindow *self = this;` and accessing the window's members through it changes the member operand's expression cost so `m_controlsRect.top` sorts first; C2 then removes the alias pointer and emits the reference `mov ecx, [ebp+0x2a4a8+4]` / `mov eax, [y]` order with all 122 instructions matching exactly. Re-measured MENU `--nolib` Accuracy/Progress **99.85% / 99.85%**, Implemented **241 / 241**; `datacmp` 818 variables / 0 issues; `verexp` empty; `.text` parity `0x18ef2`; the row left the method queue. Naming recheck: the decorated symbol `?HitTest@KeyControlsWindow@@QAEHPAUtagPOINT@@@Z` confirms `int __thiscall HitTest(POINT *)`; no reference MENU string mentions the method or its locals, so the semantic names (`pt`, `self`, `y`, `rc`, `group`, `g`, `j`, `bottom`) are kept.
+
+## Parser boundary audit (2026-12-26)
+
+The independent boundary audit (`docs/parser-boundary-audit-2026-12-26.md`; full per-project report `reports/reccmp/parser-boundary-audit-2026-12-26.md`) confirms **2** repaired function boundary/instruction-set row(s) in this target; all now match the independent oracle (`ok`, or adjudicated `eh_outside_limit` warning only).
+
+- EH funclets: 2
+
+Changed rows: `0x1001806e` ___crtGetStringTypeA, `0x10019100` ___crtLCMapStringA.
+
+Canonical `--nolib` and `_full` reports were regenerated after the parser boundary fix.

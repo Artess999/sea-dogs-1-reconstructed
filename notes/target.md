@@ -305,3 +305,13 @@ Reccmp closure is not reached yet: the 3 raw-open rows in the table above.
 They are compiler register/stack/x87 scheduling residues, not missing
 bodies/statements/handlers; the target remains **IN PROGRESS** until those
 rows are closed to 100.00%.
+
+## Parser boundary audit (2026-12-26)
+
+The independent boundary audit (`docs/parser-boundary-audit-2026-12-26.md`; full per-project report `reports/reccmp/parser-boundary-audit-2026-12-26.md`) confirms **2** repaired function boundary/instruction-set row(s) in this target; all now match the independent oracle (`ok`, or adjudicated `eh_outside_limit` warning only).
+
+- EH funclets: 2
+
+Changed rows: `0x1000a41d` ___crtGetStringTypeA, `0x1000b4de` ___crtLCMapStringA.
+
+Canonical `--nolib` and `_full` reports were regenerated after the parser boundary fix.

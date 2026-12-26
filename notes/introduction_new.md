@@ -458,3 +458,13 @@ the original `if (!m_hasAvg)` branch layout. Verified after rebuild
 **97.58%**, `INTRO_FONT::BlendSurfaces` **100.00%** (73/78 exact rows),
 `datacmp --all` 223 variables / 0 issues, `verexp` empty, vtables 5/5 100%,
 `.text` parity `0xbda0` on both sides.
+
+## Parser boundary audit (2026-12-26)
+
+The independent boundary audit (`docs/parser-boundary-audit-2026-12-26.md`; full per-project report `reports/reccmp/parser-boundary-audit-2026-12-26.md`) confirms **2** repaired function boundary/instruction-set row(s) in this target; all now match the independent oracle (`ok`, or adjudicated `eh_outside_limit` warning only).
+
+- EH funclets: 2
+
+Changed rows: `0x1000b455` ___crtGetStringTypeA, `0x1000c04d` ___crtLCMapStringA.
+
+Canonical `--nolib` and `_full` reports were regenerated after the parser boundary fix.

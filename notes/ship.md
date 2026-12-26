@@ -360,3 +360,13 @@ is Accuracy **94.67%**, Progress **94.67%**, Implemented **100.00% (59 / 59)**;
   **94.85% / 94.85%**, Implemented **100.00% (59 / 59)**,
   `reccmp-datacmp --all --verbose` **174 variables / 0 issues**, `.text` parity
   **0x185ca bytes on both sides**.
+
+## Parser boundary audit (2026-12-26)
+
+The independent boundary audit (`docs/parser-boundary-audit-2026-12-26.md`; full per-project report `reports/reccmp/parser-boundary-audit-2026-12-26.md`) confirms **11** repaired function boundary/instruction-set row(s) in this target; all now match the independent oracle (`ok`, or adjudicated `eh_outside_limit` warning only).
+
+- EH funclets: 11
+
+Changed rows: `0x10001160` SHIP::Update, `0x10001990` SHIP::WaveMotion, `0x100040d0` SHIP::Execute, `0x10004810` SHIP::AdvancedExecute, `0x100051a0` SHIP::Move, `0x10009400` SHIP::ProcessMessage(unsigned char *), `0x1000b990` SHIP::PointMove, `0x1000d290` SHIP::CriticalHit (+3 more; see report).
+
+Canonical `--nolib` and `_full` reports were regenerated after the parser boundary fix.

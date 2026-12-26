@@ -218,3 +218,13 @@ without limiting the inline depth of the `NSEA_MID` class body, so the implicit
 - All `NSEA_VEC3` values, globals and helper signatures use the original
   common `CVECTOR` (`COMMON_H/cvector.h`); `MakeVec` returns `CVECTOR`, and
   `Copy` is the shared `CVECTOR::Copy` member (still the same module body).
+
+## Parser boundary audit (2026-12-26)
+
+The independent boundary audit (`docs/parser-boundary-audit-2026-12-26.md`; full per-project report `reports/reccmp/parser-boundary-audit-2026-12-26.md`) confirms **2** repaired function boundary/instruction-set row(s) in this target; all now match the independent oracle (`ok`, or adjudicated `eh_outside_limit` warning only).
+
+- EH funclets: 2
+
+Changed rows: `0x10008afe` ___crtGetStringTypeA, `0x10008c47` ___crtLCMapStringA.
+
+Canonical `--nolib` and `_full` reports were regenerated after the parser boundary fix.

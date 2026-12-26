@@ -2963,3 +2963,15 @@ inline `__asm` blocks in four ENGINE bodies.
   Implemented **543/545**, `.text` parity **0x2f56a bytes on both sides**,
   `datacmp --all --verbose` **502 variables / 0 issues**; `method_queue.py
   refresh` drops `ENGINE:0x41fdf0` from the queue.
+
+## Parser boundary audit (2026-12-26)
+
+The independent boundary audit (`docs/parser-boundary-audit-2026-12-26.md`; full per-project report `reports/reccmp/parser-boundary-audit-2026-12-26.md`) confirms **34** repaired function boundary/instruction-set row(s) in this target; all now match the independent oracle (`ok`, or adjudicated `eh_outside_limit` warning only).
+
+- DATA_TAB padding trimmed: 1
+- EH funclets: 32
+- trailing padding trimmed: 1
+
+Changed rows: `0x4023a0` API_BASE_CON::Send_Message, `0x407d20` DirectDrawErrorMessage, `0x40b2c0` ENGINE::SpriteLock, `0x40ecd0` GEOMETRY::LoadFile, `0x412610` LAYER::_DeleteEntity, `0x412de0` LAYER::CreateEntity, `0x4131c0` LAYER::Transfer_Message, `0x4133d0` LAYER::ExecuteServerMessage (+26 more; see report).
+
+Canonical `--nolib` and `_full` reports were regenerated after the parser boundary fix.

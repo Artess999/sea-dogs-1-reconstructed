@@ -275,3 +275,13 @@ differ; the console prints 100.00% for them.
   `CSmoke` geometry/draw/particle functions; 28 functions are counted aligned
   by reccmp. The open residue rows above account for the remaining ~0.73%
   accuracy loss; none contains a missing statement, call, handler or branch.
+
+## Parser boundary audit (2026-12-26)
+
+The independent boundary audit (`docs/parser-boundary-audit-2026-12-26.md`; full per-project report `reports/reccmp/parser-boundary-audit-2026-12-26.md`) confirms **1** repaired function boundary/instruction-set row(s) in this target; all now match the independent oracle (`ok`, or adjudicated `eh_outside_limit` warning only).
+
+- EH funclets: 1
+
+Changed rows: `0x10002220` CSmokeContainer::ProcessMessage.
+
+Canonical `--nolib` and `_full` reports were regenerated after the parser boundary fix.

@@ -157,3 +157,13 @@ No reference call, handler or field write is missing.
 ## Missing LIBC closure closed (2026-12-19)
 
 `tools/recon/targets.json` adds `/INCLUDE:` roots for the missing `LIBC.LIB` chain: `__iob`, `__freebuf`, `_calloc`, `__close`, `__fcloseall`, `__commit`, `__dosmaperr`, `_fclose`, `_fflush`, `__ftol`, `__allmul`, `__allshl`, `__lseek`, `__stricmp`, `__aulldiv`, `__aullrem`, `__write`. The restored members are `_file.obj`, `_freebuf.obj`, `calloc.obj`, `close.obj`, `closeall.obj`, `commit.obj`, `dosmap.obj`, `fclose.obj`, `fflush.obj`, `ftol.obj`, `llmul.obj`, `llshl.obj`, `lseek.obj`, `osfinfo.obj` (its referenced COMDATs pulled transitively), `stricmp.obj`, `ulldiv.obj`, `ullrem.obj`, `write.obj`. `KERNEL32` imports now match the reference (`CloseHandle`, `FlushFileBuffers`, `GetLastError`, `SetFilePointer`, `SetStdHandle` restored); the missing-code scan is clean. ICF survivor selection changed with the CRT members, so markers `0x10001070` (`Entity::ProcessMessage`) now use `?LoadState@Entity@@UAEKK@Z` and `0x10001090` (`Entity::`scalar deleting destructor'`) uses `??_GCAMERA_FOLLOW_BASE@@UAEPAXI@Z`; all 21 rows and all 3 vtables are restored. Final `.text` is `0xa35a` accepted/analysis vs reference `0xae4a`; `reccmp --nolib` 87.66% / 87.66% with 21/21 Implemented, `datacmp` 28 variables / 0 issues, vtables 3/3 100%, `verexp` empty. Remaining Rich differences are `0xc1c7b` AliasObj and closure counts (`0x10000 52/49`, `0xa1fe8 71/58`); no missing library code or imports remain.
+
+## Parser boundary audit (2026-12-26)
+
+The independent boundary audit (`docs/parser-boundary-audit-2026-12-26.md`; full per-project report `reports/reccmp/parser-boundary-audit-2026-12-26.md`) confirms **5** repaired function boundary/instruction-set row(s) in this target; all now match the independent oracle (`ok`, or adjudicated `eh_outside_limit` warning only).
+
+- EH funclets: 5
+
+Changed rows: `0x10001410` Camera::Execute, `0x100031e0` Camera::ProcessMessage(unsigned long, unsigned long, unsigned long), `0x10003d40` Camera::ProcessMessage(unsigned char *), `0x100046c0` Camera::Move, `0x10005280` Camera::trace.
+
+Canonical `--nolib` and `_full` reports were regenerated after the parser boundary fix.

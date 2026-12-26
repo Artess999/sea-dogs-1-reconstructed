@@ -183,3 +183,12 @@ changing module code. `.text` is now `0x603a` accepted/analysis vs ref
 ours; imports are unchanged.
 ICF folded survivor names shifted with the new library members; catalogue markers 0x10001050 `?ProcessMessage` -> `?Execute`, 0x10001090 `??_GFORT_BASE` -> `??_GEntity`, 0x10001130 `?Realize@FORT_BASE` -> `?ProcessMessage@FORT_BASE`; reccmp row counts/accuracy and vtable match are restored.
 
+## Parser boundary audit (2026-12-26)
+
+The independent boundary audit (`docs/parser-boundary-audit-2026-12-26.md`; full per-project report `reports/reccmp/parser-boundary-audit-2026-12-26.md`) confirms **3** repaired function boundary/instruction-set row(s) in this target; all now match the independent oracle (`ok`, or adjudicated `eh_outside_limit` warning only).
+
+- EH funclets: 3
+
+Changed rows: `0x100011e0` FORT::Init, `0x10001370` FORT::ProcessMessage, `0x10001820` FORT::Execute.
+
+Canonical `--nolib` and `_full` reports were regenerated after the parser boundary fix.

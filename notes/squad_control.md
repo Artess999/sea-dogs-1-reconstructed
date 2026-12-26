@@ -465,3 +465,13 @@ other modules; `--nolib` excludes it, so `function_count` is the reference 84.
 ## Missing LIBC members closed (2026-12-19)
 
 `tools/recon/targets.json` adds `/INCLUDE:__allmul` and `/INCLUDE:__allshl`, restoring the reference `LIBC.LIB` members `llmul.obj` and `llshl.obj`. The missing-code scan is clean (no ref-only or ours-only code members), imports are identical to the reference, and `.text` parity is `0xc0ea` accepted/analysis (reference `.text` `0xc43a`). Metrics: `reccmp --nolib` 85.95% with 84/84 Implemented, `datacmp` 137 variables / 0 issues, all 3 vtables 100%, `verexp` empty. Remaining Rich differences are `0xc1c7b` AliasObj and closure counts (`0x10000 55/54`, `0xa1fe8 69/59`, `0xb20ff 11/18`); no missing library code remains.
+
+## Parser boundary audit (2026-12-26)
+
+The independent boundary audit (`docs/parser-boundary-audit-2026-12-26.md`; full per-project report `reports/reccmp/parser-boundary-audit-2026-12-26.md`) confirms **13** repaired function boundary/instruction-set row(s) in this target; all now match the independent oracle (`ok`, or adjudicated `eh_outside_limit` warning only).
+
+- EH funclets: 13
+
+Changed rows: `0x10001be0` ICON_HP::Realize, `0x10001fc0` ICON_HP::SetState, `0x100020b0` ICON_HP::Flash, `0x10003ed0` SQUAD_CONTROL::Init, `0x10004570` SQUAD_CONTROL::ProcessMessage(unsigned long, unsigned long, unsigned long), `0x10005020` SQUAD_CONTROL::ProcessMessage(unsigned char *), `0x10005140` SQUAD_CONTROL::Execute, `0x100053d0` SQUAD_CONTROL::Realize (+5 more; see report).
+
+Canonical `--nolib` and `_full` reports were regenerated after the parser boundary fix.

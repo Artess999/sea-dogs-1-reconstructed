@@ -208,3 +208,13 @@ differences are CRT/link closure diagnostics outside acceptance. The final
 the IDF failure-path layout came from the inline `LoadNationsInto` helper, and
 the repeated call-setup swaps closed by restoring the reference parameter order
 of `CreateEditControl`/`CreateBackgroundControl` (geometry before text/style).
+
+## Parser boundary audit (2026-12-26)
+
+The independent boundary audit (`docs/parser-boundary-audit-2026-12-26.md`; full per-project report `reports/reccmp/parser-boundary-audit-2026-12-26.md`) confirms **2** repaired function boundary/instruction-set row(s) in this target; all now match the independent oracle (`ok`, or adjudicated `eh_outside_limit` warning only).
+
+- EH funclets: 2
+
+Changed rows: `0x1000a93e` ___crtGetStringTypeA, `0x1000ceee` ___crtLCMapStringA.
+
+Canonical `--nolib` and `_full` reports were regenerated after the parser boundary fix.

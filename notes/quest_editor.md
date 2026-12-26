@@ -292,3 +292,13 @@ annotated `// STRING: QUEST_EDITOR 0x1000b6c0 // ".ql"`.
   as ACTION_EDITOR (93.33). `GetRecordName` is 100.00 in QUEST, closed via
   `goto fail` shared error exit; `LoadRecord` is 100.00 in QUEST (two DWORD
   counters + signed size compare).
+
+## Parser boundary audit (2026-12-26)
+
+The independent boundary audit (`docs/parser-boundary-audit-2026-12-26.md`; full per-project report `reports/reccmp/parser-boundary-audit-2026-12-26.md`) confirms **2** repaired function boundary/instruction-set row(s) in this target; all now match the independent oracle (`ok`, or adjudicated `eh_outside_limit` warning only).
+
+- EH funclets: 2
+
+Changed rows: `0x10007f0e` ___crtGetStringTypeA, `0x10008dce` ___crtLCMapStringA.
+
+Canonical `--nolib` and `_full` reports were regenerated after the parser boundary fix.

@@ -342,3 +342,12 @@ Everything else is 1.0000: `Find`, `MT_PANEL::MT_PANEL`, `Setup`,
 
 The reference links the multithreaded static CRT (`__getptd`, `__lock`, `__unlock`, `__mtinitlocks`, `__mtdeletelocks`, `__lock_file`, `__unlock_file`), not single-thread `LIBC`. `targets.json` now overrides `/ML` with `/MT` (keeping `/GX`) and adds `/INCLUDE:` for the remaining 11 LIBCMT members missing from `.text` (dosmap, llshl, close, commit, lseek, write, _file, _freebuf, closeall, fclose, fflush). Imports are now identical to the reference (57 KERNEL32 + USER32 `GetCursorPos`, including the critical-section/TLS APIs); `.text` is `0x743a` accepted/analysis vs ref `0x73ea`. ICF folded marker symbols `0x10002050` -> `?ProcessMessage@Entity` and `0x10002070` -> `?f4@Entity`, restoring `reccmp` 96.33 / 20/20 and both vtables 100%. Missing code-member scan is clean; remaining Rich COUNT-DIFF (`0x10000` 76/74, `0xa1fe8` 95/82) is data-only/unmarked closure counts.
 
+## Parser boundary audit (2026-12-26)
+
+The independent boundary audit (`docs/parser-boundary-audit-2026-12-26.md`; full per-project report `reports/reccmp/parser-boundary-audit-2026-12-26.md`) confirms **4** repaired function boundary/instruction-set row(s) in this target; all now match the independent oracle (`ok`, or adjudicated `eh_outside_limit` warning only).
+
+- EH funclets: 4
+
+Changed rows: `0x100014c0` MESSAGE_TERMINAL::Init, `0x10001990` MESSAGE_TERMINAL::ProcessMessage(unsigned long, unsigned long, unsigned long), `0x10001a90` MESSAGE_TERMINAL::ProcessMessage(unsigned char *), `0x10001c70` MESSAGE_TERMINAL::Realize.
+
+Canonical `--nolib` and `_full` reports were regenerated after the parser boundary fix.

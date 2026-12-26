@@ -484,3 +484,13 @@ a dword flags argument (symbol `?StartAction@...QAEEHMMK@Z` is annotated).
 ## Missing LIBC member closed (2026-12-19)
 
 `tools/recon/targets.json` adds `/INCLUDE:__allshl` for `Boarding`, restoring the reference `LIBC.LIB` member `llshl.obj` (`__allshl`). The missing-code scan against the VC6 static libraries is clean (no ref-only or ours-only code members), imports are identical to the reference, and the `.text` parity is `0xd8aa` accepted/analysis vs reference `0xdbfa`. Metrics are unchanged: `reccmp --nolib` 89.82% / 89.82%, Implemented 115/115, `datacmp` 129 variables / 0 issues, all 12 vtables 100%, `verexp` empty. Remaining Rich differences are `0xc1c7b` AliasObj and closure counts (`0x10000 55/53`, `0xa1fe8 82/74`, `0xb20ff 11/10`); no missing library code remains.
+
+## Parser boundary audit (2026-12-26)
+
+The independent boundary audit (`docs/parser-boundary-audit-2026-12-26.md`; full per-project report `reports/reccmp/parser-boundary-audit-2026-12-26.md`) confirms **16** repaired function boundary/instruction-set row(s) in this target; all now match the independent oracle (`ok`, or adjudicated `eh_outside_limit` warning only).
+
+- EH funclets: 16
+
+Changed rows: `0x10002570` CBoarding::Init(void *), `0x100026f0` CBoarding::ProcessMessage(unsigned char *), `0x100027d0` CBoarding::ProcessMessage(unsigned long, unsigned long, unsigned long), `0x10002970` CBoarding::Realize, `0x10002a40` CBoarding::Execute, `0x10003000` CBoarding::Init(class PLAYER *, class PLAYER *), `0x10003c80` CBoarding::LoadDecoration, `0x100040d0` CBoarding::LoadMan (+8 more; see report).
+
+Canonical `--nolib` and `_full` reports were regenerated after the parser boundary fix.

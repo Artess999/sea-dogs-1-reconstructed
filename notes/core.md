@@ -1623,3 +1623,14 @@ register/frame-codegen differences from removing the branch: frame 0x208 ->
 92 / 114 rows at 1.0 unchanged, `.text` parity `0x155ca` -> `0x155aa`,
 `datacmp` 461 variables / 0 issues, `verexp` empty, `vtable` 7/7 100%. No
 other function row changed.
+
+## Parser boundary audit (2026-12-26)
+
+The independent boundary audit (`docs/parser-boundary-audit-2026-12-26.md`; full per-project report `reports/reccmp/parser-boundary-audit-2026-12-26.md`) confirms **14** repaired function boundary/instruction-set row(s) in this target; all now match the independent oracle (`ok`, or adjudicated `eh_outside_limit` warning only).
+
+- DATA_TAB padding trimmed: 1
+- EH funclets: 13
+
+Changed rows: `0x100014a0` CORE_ACTION::RunAction, `0x10003d80` LCORE::Init, `0x10004440` LCORE::Execute, `0x10004680` LCORE::ProcessMessage(unsigned long, unsigned long, unsigned long), `0x10004d40` LCORE::ProcessMessage(unsigned char *), `0x10007150` LCORE::LoadInterface, `0x100078b0` LCORE::LoadMain, `0x10007f00` LCORE::LoadSublevel (+6 more; see report).
+
+Canonical `--nolib` and `_full` reports were regenerated after the parser boundary fix.

@@ -449,3 +449,13 @@ A fresh VS6 SP3 build reports `INTRODUCTION::Init (0x10001110) is 100.00%
 similar to the original`, Accuracy **95.10%**, Progress **95.10%**,
 Implemented **81 / 81**, datacmp 226 variables / 0 issues, vtables 5/5 100%,
 `verexp` empty; `method_queue.py refresh` drops the row from the queue.
+
+## Parser boundary audit (2026-12-26)
+
+The independent boundary audit (`docs/parser-boundary-audit-2026-12-26.md`; full per-project report `reports/reccmp/parser-boundary-audit-2026-12-26.md`) confirms **2** repaired function boundary/instruction-set row(s) in this target; all now match the independent oracle (`ok`, or adjudicated `eh_outside_limit` warning only).
+
+- EH funclets: 2
+
+Changed rows: `0x1000b6d5` ___crtGetStringTypeA, `0x1000c2cd` ___crtLCMapStringA.
+
+Canonical `--nolib` and `_full` reports were regenerated after the parser boundary fix.

@@ -395,3 +395,12 @@ unclassified or padding span); all 38 spans are CRT/library at or above
 
 `tools/recon/targets.json` passes `/INCLUDE:` for the 15 LIBC.LIB members missing from our `.text` (dosmap, calloc, llmul, llshl, ulldiv, ullrem, close, commit, lseek, write, _file, _freebuf, closeall, fclose, fflush). Module code is unchanged by that CRT closure; `.text` is now `0x719a` vs ref `0x71ba`; no reference code member is absent; imports are identical to ref. ICF folded `?CreateState@Entity` at marker `0x10001060` to the PDB survivor `?f4@Entity`; row count/accuracy and vtables are restored (`reccmp` 87.91 / 21/21). Remaining Rich difference is COUNT-DIFF data-only closure counts (`0x10000` 50/48, `0xa1fe8` 66/53).
 
+## Parser boundary audit (2026-12-26)
+
+The independent boundary audit (`docs/parser-boundary-audit-2026-12-26.md`; full per-project report `reports/reccmp/parser-boundary-audit-2026-12-26.md`) confirms **7** repaired function boundary/instruction-set row(s) in this target; all now match the independent oracle (`ok`, or adjudicated `eh_outside_limit` warning only).
+
+- EH funclets: 7
+
+Changed rows: `0x10001180` CAM_TWN::Init, `0x100014e0` CAM_TWN::CheckZombi, `0x10001670` CAM_TWN::Execute, `0x10001d70` CAM_TWN::xyztoaxay, `0x10001f50` CAM_TWN::ProcessMessage(unsigned long, unsigned long, unsigned long), `0x100021b0` CAM_TWN::chaek_free_pos, `0x100025a0` CAM_TWN::ProcessMessage(unsigned char *).
+
+Canonical `--nolib` and `_full` reports were regenerated after the parser boundary fix.
