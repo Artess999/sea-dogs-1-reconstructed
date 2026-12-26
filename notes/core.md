@@ -25,8 +25,8 @@
   `annotations_lint.py --strict` exits 0.
 - Final reccmp (`--nolib`):
   - **Implemented 100.00% (114 / 114)**
-  - **Accuracy 98.11% / Progress 98.11%**
-  - **90 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
+  - **Accuracy 98.14% / Progress 98.14%**
+  - **93 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
 - `build_debug_vc6.py --target CORE`: `.text 0x155ca` bytes on both sides.
 - `reccmp-datacmp --target CORE --all --verbose`: **461 variables MATCH,
   0 issues**.  `reccmp-verexp`: empty.  `reccmp-vtable`: **7 vtables,
@@ -275,7 +275,6 @@ or handlers.
 | 0x1000d5c0 | `CORE_PATH::ResolveIni` | 91.76 | C2 register/scheduling tie: prologue source-load hoist, `len` guard copy EAX vs EDX, IAT target hoist into EBX vs direct call + EBX strcat length; all statements match |
 | 0x1000ecb0 | `CORE_SCRIPT::LoadRecordByName` | 95.88 | Short early-failure block layout differs: reference shares the `count = 0; goto check` tail for m_isOpen/header/CreateFile and places it after the m_isOpen test; our source keeps a duplicate tail after the CreateFile check. Logic and all register roles match |
 | 0x10003b50 | `LCORE::~LCORE` | 98.78 | Full deallocation order and register/prologue match; only the final loading-texture sign check encodes `cmp eax,ebx` instead of the reference `test eax,eax` (VC6 constant-candidate promotion) |
-| 0x10008c00 | `LCORE::OpenDialogTerminal` | 98.73 | Two call-setup instructions (`mov edx,[ebx]` vtable load and `push NewFileName`) differ in order under `/Ow`-off scheduling; `/Ow` reproduces reference exactly but regresses HandlePlayerDeath (see section below) |
 
 The `0x10003580` find-loop immediate now resolves through the shared
 `g_cmdNames` entity offset, so both `CORE_ACTION::FindCommand` and
@@ -1058,7 +1057,7 @@ parameter names; the inlined helper is not named by any reference string and
 keeps the semantic name `FindScriptByName`.  `.text` parity is `0x14fda` on
 both sides, `datacmp` stays 462 MATCH / 0 issues and `verexp` stays empty.
 
-## LCORE::OpenDialogTerminal functional identity and residue (2026-12-23)
+## LCORE::OpenDialogTerminal functional identity and naming (2026-12-26)
 
 REA IDA at `0x10008C00` (434 bytes) confirms the complete body: load
 `iface = m_slots[m_mode].iface` first, reject `m_selectedPlayer < 0`, scan
@@ -1078,19 +1077,19 @@ of caching a `CORE_PLAYER *p` local; the local `p` kept the repeated
 `m_profile.name` address live in `ebp` across the calls.  Naming recheck:
 canonical symbol `?OpenDialogTerminal@LCORE@@QAEHPAVCORE_PLAYER@@@Z` confirms
 `int __thiscall LCORE::OpenDialogTerminal(CORE_PLAYER *)`; no reference
-DLL/trace string names the parameter, so `player` stays.  Row is 98.73% (up
-from 68.34; CORE Accuracy 84.08%, Implemented 114 / 114, 70 / 114 rows at
-1.0, `datacmp` 462 variables / 0 issues, `verexp` empty, `.text` parity
-`0x14fea`).  Remaining residue: the reference schedules the vtable load
-(`mov edx,[ebx]`) before the first inline `strlen` scan and the final
-`push NewFileName` after the scan address setup; our compile schedules the
-push before the scan and the load after the store.  Adding per-file `/Ow` for
-`g_lcore.cpp` reproduces the reference order exactly (OpenDialogTerminal
-100.00, LoadCharacters 35.28 -> 37.18) but regresses HandlePlayerDeath
-60.67 -> 48.69 and drops CORE Accuracy 84.08 -> 84.00, so the target flags
-stay without `/Ow` per the SaveAuto/SetPause precedent; adding an explicit
-local dispatch-table pointer also fixes this block but perturbs later register
-roles and drops overall CORE Accuracy to 83.99, so it is not kept.
+DLL/trace string names the parameter, so `player` stays.  Row is 100.00%
+(0x10008C00).  The last residue was scheduling order: the reference issues the
+vtable load (`mov edx,[ebx]`) before the first inline `strlen` scan and the
+final `push NewFileName` after the scan address setup, while the baseline
+build issued the push before the scan and the load after the store.
+`#pragma optimize("w", on)` around `LCORE::OpenDialogTerminal` reproduces the
+reference order exactly, and `#pragma optimize("", on)` after the function
+restores the command-line optimization word for the following functions
+(a `"w", off` pragma leaves the altered flag set for later functions and
+regresses LoadQuest/AdvanceStoryLine/SetStoryLineQuest/HandlePlayerDeath/
+CheckMarques).  The target flags stay without a global `/Ow`.  CORE Accuracy
+98.14%, Progress 98.14%, Implemented 114 / 114, 93 / 114 function rows at 1.0,
+`datacmp` 461 variables / 0 issues, `verexp` empty, `.text` parity `0x155ca`.
 
 ## LCORE::~LCORE functional identity and residue (2026-12-23)
 

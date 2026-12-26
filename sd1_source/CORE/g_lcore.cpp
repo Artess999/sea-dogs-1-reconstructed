@@ -598,6 +598,10 @@ int LCORE::LoadCharacters()
 // 0x10008C00: OpenDialogTerminal.
 // ---------------------------------------------------------------------------
 
+// The reference schedules the vtable load for the message send before the
+// inline strlen scan and the filename argument push after the scan address
+// setup; VC6 /Ow reproduces that scheduling for this function.
+#pragma optimize("w", on)
 int LCORE::OpenDialogTerminal(CORE_PLAYER *player)
 {
     VAPI *iface = m_slots[m_mode].iface;
@@ -634,6 +638,8 @@ int LCORE::OpenDialogTerminal(CORE_PLAYER *player)
     m_audio->PlaySoundByName(m_players[idx]->m_profile.name, 0, 0);
     return 1;
 }
+
+#pragma optimize("", on)
 
 // ---------------------------------------------------------------------------
 // 0x10008DC0: LoadQuest.
