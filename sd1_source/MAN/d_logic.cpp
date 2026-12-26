@@ -763,13 +763,15 @@ void MAN::LoadActions(const char *filename)
                 ++actionIndex;
                 candidateName += 40;
             }
-            if (matched)
+            if (!matched)
             {
-                sscanf(m_idf.FindField(recordIndex, "name"), "%s", m_actions[actionIndex].name);
-                sscanf(m_idf.FindField(recordIndex, "start_action"), "%d", &m_actions[actionIndex].start_action);
-                sscanf(m_idf.FindField(recordIndex, "end_action"), "%d", &m_actions[actionIndex].end_action);
-                sscanf(m_idf.FindField(recordIndex, "speed"), "%d", &m_actions[actionIndex].speed);
+                ++recordIndex;
+                continue;
             }
+            sscanf(m_idf.FindField(recordIndex, "name"), "%s", m_actions[actionIndex].name);
+            sscanf(m_idf.FindField(recordIndex, "start_action"), "%d", &m_actions[actionIndex].start_action);
+            sscanf(m_idf.FindField(recordIndex, "end_action"), "%d", &m_actions[actionIndex].end_action);
+            sscanf(m_idf.FindField(recordIndex, "speed"), "%d", &m_actions[actionIndex].speed);
             ++recordIndex;
         }
         m_idf.Close();

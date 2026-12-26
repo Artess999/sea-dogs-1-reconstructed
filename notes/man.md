@@ -1,21 +1,20 @@
 # MAN - reconstruction record
 
-Status: **IN PROGRESS** (2026-12-25). `reccmp --nolib` reads Accuracy/Progress
+Status: **IN PROGRESS** (2026-12-26). `reccmp --nolib` reads Accuracy/Progress
 **98.42%** with **32/32** module bodies implemented (`Implemented ==
 function_count`), `datacmp` **20 variables / 0 issues**, `verexp` empty, all
 **5 vtables 100%**, and a clean PE missed-method audit (0 blind, 0 unexplained
-gaps, 0 strong structure-only starts). Twenty-seven rows are raw 100% plus one
-effective `100.00%` row (`LoadActions` 96.14 raw); four rows remain open
-compiler codegen tie-breaks (x87/register scheduling, stack-slot colouring,
-branch layout, constant hoisting). Every reference call, switch arm, field
-offset, string, event and data byte is present.
+gaps, 0 strong structure-only starts). Twenty-eight rows are raw 100%; four
+rows remain open compiler codegen tie-breaks (x87/register scheduling,
+stack-slot colouring, branch layout, constant hoisting). Every reference call,
+switch arm, field offset, string, event and data byte is present.
 
 ## Numbers
 
 | run | value |
 |---|---|
 | `reccmp --nolib` | Accuracy **98.42%**, Progress **98.42%**, Implemented **100.00% (32 / 32)** |
-| exact rows | **27 / 32** raw 100% + `MAN::LoadActions` effective `100.00%*` (raw JSON 0.9614) + **5 / 5** vtables at 100.00%; 4 open rows listed below |
+| exact rows | **28 / 32** raw 100% + **5 / 5** vtables at 100.00%; 4 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **20 variables, 0 issues** (all remaining `.data` globals MATCH); 87 `STRING` markers cover the module literal block; 33 `.rdata` constants are compiler literal-pool entries emitted from numeric literals, not named globals |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **5 tables, 100%**: `MAN_BASE` `0x1000c0c0`, `Entity` `0x1000c0ec`, `MAN_IDF` `0x1000c110`, `MAN` `0x1000c118`, `MAN_CORE` `0x1000c144` |
@@ -100,7 +99,7 @@ value directly.
 | 0x100029b0 | `MAN::CheckCollision` | `?CheckCollision@MAN@@QAEXXZ` | 67.90 |
 | 0x100031a0 | `MAN::Execute(DWORD)` | `?Execute@MAN@@UAEKK@Z` | 93.08 |
 | 0x10003ef0 | `MAN::f2` stub (`mov eax,1; ret 4`) | `?f2@MAN@@UAEKK@Z` | 100 |
-| 0x10003f00 | `MAN::LoadActions` | `?LoadActions@MAN@@QAEXPBD@Z` | 96.14 (`100.00%*`) |
+| 0x10003f00 | `MAN::LoadActions` | `?LoadActions@MAN@@QAEXPBD@Z` | 100 |
 | 0x10004980 | `MAN::LoadSnd` | `?LoadSnd@MAN@@QAEXPBD@Z` | 100 |
 
 ## Object and interface layout
@@ -150,8 +149,8 @@ value directly.
 ## Residues (compiler codegen, all statements present)
 
 Every reference call target/offset, field write, branch and switch arm is
-present in each residual body. The four open rows (plus the effective
-`LoadActions` row) are compiler codegen tie-breaks:
+present in each residual body. The four open rows are compiler codegen
+tie-breaks:
 
 1. **`MAN::Init` 96.49**: all 10 vtable calls match (slots `0x74`, `0x7C`,
    `0xA8`, `0xB8`, `0xC8` x2, `0xEC` x2, `0xF0`, `0xF8`) and all
@@ -223,17 +222,11 @@ present in each residual body. The four open rows (plus the effective
    shared `fstp`, the `GetAsyncKeyState`/reverse `ComputeAnimation` call sites
    share a tail that the reference keeps separate, and callee-saved pops sit
    after the exit test instead of before it.
-5. **`MAN::LoadActions` 96.14 raw / `100.00%*` effective**: loops use
-   `while (1) { if (cond) break; ... }` to match the reference unrotated
-   layout; all 12 calls (`Open` via slot 4, 6 `FindField`, 4 `sscanf`,
-   `Close`) match, only callee-saved roles differ (`ebx = this+0x170`,
-   `ebp = record` in ref). Reported as effective `100.00%*`. Re-checked
-   against `ref/rea` on 2026-12-26: local `MAN_IDF` pointer/reference,
-   moving `recordIndex` declaration scope, early-return vs enclosing `if`,
-   `while (cond)`/`for` loop forms, post-increment, a `register` local and
-   goto/flag match structures either keep the same swap or reduce `.text`
-   parity; the residual `ebx`/`ebp` role tie-break is not reachable from
-   the clean source shape.
+5. **`MAN::LoadActions` 100**: loops use `while (1) { if (cond) break; ... }`
+   to match the reference unrotated layout; all 12 calls (`Open` via slot 4,
+   6 `FindField`, 4 `sscanf`, `Close`) match, and the guarded
+   `if (!matched) { ++recordIndex; continue; }` early-continue form restores
+   the reference callee-saved roles (`ebx = this+0x170`, `ebp = record`).
 
 `MAN::ProcessMessage(DWORD,DWORD,DWORD)` at `0x10002150` is raw 100%: all
 seven dispatch handlers use `break` to a single final `return 1;` (no inner
@@ -244,7 +237,7 @@ named slots (`MAN_CONTROL_SLOT_ACTION`/`RUN`/`TURN_LEFT`/`TURN_RIGHT`/
 raw `Find(...)` result with slots 24/25/26 (`FORWARD`/`BACK`/`RUN`); the enum
 constants compile to the same switch tables.
 
-All other 27 function rows are raw 100% (including `MAN_CONTROLS::Find`,
+All remaining 27 function rows are raw 100% (including `MAN_CONTROLS::Find`,
 fixed by iterating `m_entries[i]` directly instead of an `entry *` local so
 the induction pointer bases at `m_0C` with `add ecx,0x110`), and every
 vtable table is 100%.
