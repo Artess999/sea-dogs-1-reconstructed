@@ -210,6 +210,26 @@ screen size.
    prototype, zeroing-form, and target-flag permutations were tried; all
    either canonicalise to this code or drop `ebx` entirely (`memset`/loop
    block fill), so no clean source form reproduces the split.
+   Re-checked 2026-12-27 against the VC6 backend (`c2/regalloc/
+   promote_immediates_to_candidates.c`, `make_constant_candidate_operand.c`,
+   `memory_operand_saving.c`, `build_colour_queue.c`, `prune_low_use_live_
+   ranges.c`): immediate 0 becomes a register candidate only when its
+   weighted savings cross the colouring threshold. Direct VC6 probes show
+   the threshold is 4 eligible literal-zero memory stores (4 `mov [mem],0`
+   uses); a `memset` fill temp is a register def excluded by
+   `tuple_allows_constant_candidate` case 1 and adds no weight, and
+   pushes/compares (test/cmp lowering) add none. The reference nevertheless
+   promotes `ebx` while using only two visible literal-zero memory stores
+   (`view.top`, `m_timerElapsed`) and a separate `edx`/`ecx` temp for
+   `screenData[3..5]` + `view.left`. Tested clean substitutes for the temp
+   (`memset` 12/8/4-byte variants, loop block fill, local RECT/P3
+   zero-initialisation or memset, explicit zero fields, local zero
+   variables, `view.top` before `memset`, DEMOLOGIC statement order):
+   all either keep `ebx` for the four stores (96.03, baseline) or demote
+   `ebx` completely (Init 70.30..78.63, Accuracy 97.88..98.47). No clean
+   source form reaches the reference zero-candidate/temp topology; the row
+   stays an open VC6 backend tie-break at 96.03 (project Accuracy/Progress
+   99.72%).
 2. **`SEA_SECTOR::~SEA_SECTOR` 98.18 raw / 100 effective.** The derived vptr
    store is scheduled one instruction earlier than the reference
    (`push "alphablender"` comes before the store vs after it). All releases
