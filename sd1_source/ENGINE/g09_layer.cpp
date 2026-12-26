@@ -1597,43 +1597,36 @@ int LAYER::UpdateCamera(int slot, const ENGINE_CAMERA_RECORD *desc)
 
 int LAYER::MoveCamera(int slot, int direction)
 {
-    if (m_cameraCount <= 0)
-        return 0;
-    if (slot < 0 || slot >= 0x20)
-        return 0;
-    int index = m_cameraIndexMap[slot];
-    if (index < 0 || index >= 0x20)
+    int index = GetCameraIndexBySlot(slot);
+    if (index < 0)
         return 0;
 
-    ENGINE_CAMERA_RECORD temp = m_cameras[index];
-    if (direction == 0)
+    switch (direction)
     {
-        if (index > 0)
+        case 0:
         {
+            ENGINE_CAMERA_RECORD temp = m_cameras[index];
             for (int i = index; i > 0; --i)
             {
                 m_cameras[i] = m_cameras[i - 1];
                 m_cameraIndexMap[m_cameras[i].m_slot] = i;
             }
+            m_cameras[0] = temp;
+            m_cameraIndexMap[temp.m_slot] = 0;
+            break;
         }
-        m_cameras[0] = temp;
-        m_cameraIndexMap[temp.m_slot] = 0;
-        return 1;
-    }
-    if (direction == 1)
-    {
-        int last = m_cameraCount - 1;
-        if (index < last)
+        case 1:
         {
-            for (int i = index; i < last; ++i)
+            ENGINE_CAMERA_RECORD temp = m_cameras[index];
+            for (int i = index; i < m_cameraCount - 1; ++i)
             {
                 m_cameras[i] = m_cameras[i + 1];
                 m_cameraIndexMap[m_cameras[i].m_slot] = i;
             }
+            m_cameras[m_cameraCount - 1] = temp;
+            m_cameraIndexMap[temp.m_slot] = m_cameraCount - 1;
+            break;
         }
-        m_cameras[last] = temp;
-        m_cameraIndexMap[temp.m_slot] = last;
-        return 1;
     }
     return 1;
 }
