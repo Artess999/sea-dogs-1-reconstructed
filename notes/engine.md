@@ -2228,3 +2228,32 @@ inline `__asm` blocks in four ENGINE bodies.
   **92.12%**, Implemented **545/545**, `datacmp --all --verbose` **505
   variables / 0 issues**, `verexp` empty, vtables **100%**;
   `method_queue.py done ENGINE:0x40cdd0` marks the row complete.
+
+## FontTexturePage::DrawGlyph (2026-12-26)
+
+- `FontTexturePage::DrawGlyph` (`0x40D210`, 694 bytes) is raised from 35.88% to
+  **100.00%**. REA (`ref/rea/ida/ENGINE/asm/40D210.asm`; Ghidra `40D210.asm`)
+  confirms the device/range checks, texture-handle flush through
+  `BindTexture`, `m_uv`/`m_glyphRectTemp` copy plus `OffsetRect`, the four
+  rejection and four edge-clamp tests with `fidiv` atlas scaling, and the
+  six-vertex `DrawPrimitive` submission.
+- Source shape: access `m_glyphs[ch]` directly instead of keeping a glyph
+  pointer local (restores the `lea eax,[edi+edi*4]` / `[ebp+70h]` /
+  `[ebp+60h]` indexing); model the glyph's first four floats as
+  `ENGINE_GDIFONT_UV m_uv` so `m_uv = m_glyphs[ch].m_uv` emits the reference
+  dword-by-dword struct copy; drop the eight float coordinate/texture locals
+  so the vertex writes stay in x87/direct form with no spill frame; and group
+  the six `m_x`/`m_y` assignments before the six `m_u`/`m_v` assignments to
+  reproduce the reference scheduler order (`push` placement, temp slots
+  `[esp+0x28]`/`[esp+0x30]`, recalculated `lea`/`fidiv` order and final call
+  sequence instruction-for-instruction).
+- Naming recheck: the canonical symbol `?DrawGlyph@FontTexturePage@@QAEHEHH@Z`
+  confirms the class, `int` return, `unsigned char` character and two `int`
+  coordinates; no reference string names the method or parameters, so
+  `ch`/`x`/`y` remain semantic and `ENGINE_GDIFONT_GLYPH::m_uv` matches the
+  existing `ENGINE_GDIFONT_UV` layout.
+- Verification: `reccmp --nolib` DrawGlyph **100.00%**, ENGINE
+  Accuracy/Progress **92.44%**, Implemented **545/545**, `datacmp --all
+  --verbose` **505 variables / 0 issues**, `verexp` empty, vtables **100%**,
+  `.text` parity **0x2b4fa bytes on both sides**; `method_queue.py refresh`
+  removes the row from the queue.

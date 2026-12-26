@@ -393,10 +393,10 @@ int FontTexturePage::BuildAtlasPage(HDC hdc, int slot, int firstChar, int lastCh
             glyph->m_rect.top = 0;
             glyph->m_rect.right = size.cx;
             glyph->m_rect.bottom = size.cy;
-            glyph->m_u0 = (float)x / fWidth + halfW;
-            glyph->m_v0 = (float)y / fHeight + halfH;
-            glyph->m_u1 = (float)(x + size.cx) / fWidth + halfW;
-            glyph->m_v1 = (float)(y + size.cy) / fHeight + halfH;
+            glyph->m_uv.m_u0 = (float)x / fWidth + halfW;
+            glyph->m_uv.m_v0 = (float)y / fHeight + halfH;
+            glyph->m_uv.m_u1 = (float)(x + size.cx) / fWidth + halfW;
+            glyph->m_uv.m_v1 = (float)(y + size.cy) / fHeight + halfH;
 
             x += size.cx + 1;
         }
@@ -606,23 +606,17 @@ int FontTexturePage::DrawGlyph(unsigned char ch, int x, int y)
     if (!m_device || ch < 0x20 || ch >= 0x100)
         return 0;
 
-    ENGINE_GDIFONT_GLYPH *glyph = &m_glyphs[ch];
-    if (m_currentTextureHandle != glyph->m_textureHandle)
+    if (m_currentTextureHandle != m_glyphs[ch].m_textureHandle)
     {
-        lpContext->BindTexture((int)glyph->m_textureHandle, 0);
-        m_currentTextureHandle = glyph->m_textureHandle;
+        lpContext->BindTexture((int)m_glyphs[ch].m_textureHandle, 0);
+        m_currentTextureHandle = m_glyphs[ch].m_textureHandle;
     }
 
-    m_uv.m_u0 = glyph->m_u0;
-    m_uv.m_v0 = glyph->m_v0;
-    m_uv.m_u1 = glyph->m_u1;
-    m_uv.m_v1 = glyph->m_v1;
-
-    m_glyphRectTemp = glyph->m_rect;
+    m_uv = m_glyphs[ch].m_uv;
+    m_glyphRectTemp = m_glyphs[ch].m_rect;
     OffsetRect(&m_glyphRectTemp, x, y);
 
-    bool clip = (m_clipEnabled != 0);
-    if (clip)
+    if (m_clipEnabled)
     {
         if (m_glyphRectTemp.right < m_clipRect.left)
             return 0;
@@ -659,42 +653,34 @@ int FontTexturePage::DrawGlyph(unsigned char ch, int x, int y)
         }
     }
 
-    float left = (float)m_glyphRectTemp.left;
-    float top = (float)m_glyphRectTemp.top;
-    float right = (float)m_glyphRectTemp.right;
-    float bottom = (float)m_glyphRectTemp.bottom;
-    float texU0 = m_uv.m_u0;
-    float texV0 = m_uv.m_v0;
-    float texU1 = m_uv.m_u1;
-    float texV1 = m_uv.m_v1;
-
     // Triangle 1: (left, top), (left, bottom), (right, top)
-    m_vertices[0].m_x = left;
-    m_vertices[0].m_y = top;
-    m_vertices[0].m_u = texU0;
-    m_vertices[0].m_v = texV0;
-    m_vertices[1].m_x = left;
-    m_vertices[1].m_y = bottom;
-    m_vertices[1].m_u = texU0;
-    m_vertices[1].m_v = texV1;
-    m_vertices[2].m_x = right;
-    m_vertices[2].m_y = top;
-    m_vertices[2].m_u = texU1;
-    m_vertices[2].m_v = texV0;
+    m_vertices[0].m_x = (float)m_glyphRectTemp.left;
+    m_vertices[0].m_y = (float)m_glyphRectTemp.top;
+    m_vertices[1].m_x = (float)m_glyphRectTemp.left;
+    m_vertices[1].m_y = (float)m_glyphRectTemp.bottom;
+    m_vertices[2].m_x = (float)m_glyphRectTemp.right;
+    m_vertices[2].m_y = (float)m_glyphRectTemp.top;
 
     // Triangle 2: (right, top), (left, bottom), (right, bottom)
-    m_vertices[3].m_x = right;
-    m_vertices[3].m_y = top;
-    m_vertices[3].m_u = texU1;
-    m_vertices[3].m_v = texV0;
-    m_vertices[4].m_x = left;
-    m_vertices[4].m_y = bottom;
-    m_vertices[4].m_u = texU0;
-    m_vertices[4].m_v = texV1;
-    m_vertices[5].m_x = right;
-    m_vertices[5].m_y = bottom;
-    m_vertices[5].m_u = texU1;
-    m_vertices[5].m_v = texV1;
+    m_vertices[3].m_x = (float)m_glyphRectTemp.right;
+    m_vertices[3].m_y = (float)m_glyphRectTemp.top;
+    m_vertices[4].m_x = (float)m_glyphRectTemp.left;
+    m_vertices[4].m_y = (float)m_glyphRectTemp.bottom;
+    m_vertices[5].m_x = (float)m_glyphRectTemp.right;
+    m_vertices[5].m_y = (float)m_glyphRectTemp.bottom;
+
+    m_vertices[0].m_u = m_uv.m_u0;
+    m_vertices[0].m_v = m_uv.m_v0;
+    m_vertices[1].m_u = m_uv.m_u0;
+    m_vertices[1].m_v = m_uv.m_v1;
+    m_vertices[2].m_u = m_uv.m_u1;
+    m_vertices[2].m_v = m_uv.m_v0;
+    m_vertices[3].m_u = m_uv.m_u1;
+    m_vertices[3].m_v = m_uv.m_v0;
+    m_vertices[4].m_u = m_uv.m_u0;
+    m_vertices[4].m_v = m_uv.m_v1;
+    m_vertices[5].m_u = m_uv.m_u1;
+    m_vertices[5].m_v = m_uv.m_v1;
 
     ENGINE_RENDERER *renderer = ViewAs<ENGINE_RENDERER>(m_device);
     renderer->m_vtable->m_drawPrimitive(renderer, 4, 0x1C4, m_vertices, 6, 28);

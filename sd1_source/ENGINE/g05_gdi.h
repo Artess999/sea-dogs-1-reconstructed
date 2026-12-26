@@ -79,20 +79,6 @@ extern ENGINE *lpContext;
 // ---------------------------------------------------------------------------
 // GDI bitmap font atlas (the big object allocated by 0x408580, size 0x2A90).
 // ---------------------------------------------------------------------------
-struct ENGINE_GDIFONT_GLYPH
-{
-    float m_u0;             // +0x00
-    float m_v0;             // +0x04
-    float m_u1;             // +0x08
-    float m_v1;             // +0x0C
-    RECT m_rect;            // +0x10
-    dword m_textureHandle;  // +0x20
-    dword m_page;           // +0x24
-};
-
-// Vertex used by the GDI atlas (0x20 bytes, D3DFVF_XYZRHW | DIFFUSE |
-// SPECULAR | TEX1); m_z/m_rhw/m_diffuse/m_specular are set by the constructor.
-
 struct ENGINE_GDIFONT_UV
 {
     float m_u0;  // +0x00
@@ -100,6 +86,17 @@ struct ENGINE_GDIFONT_UV
     float m_u1;  // +0x08
     float m_v1;  // +0x0C
 };
+
+struct ENGINE_GDIFONT_GLYPH
+{
+    ENGINE_GDIFONT_UV m_uv;  // +0x00
+    RECT m_rect;            // +0x10
+    dword m_textureHandle;  // +0x20
+    dword m_page;           // +0x24
+};
+
+// Vertex used by the GDI atlas (0x20 bytes, D3DFVF_XYZRHW | DIFFUSE |
+// SPECULAR | TEX1); m_z/m_rhw/m_diffuse/m_specular are set by the constructor.
 
 class FontTexturePage
 {
