@@ -6,15 +6,6 @@
 #include "drunkard.h"
 #include "message_cursor.h"
 
-static char g_worldFormat[] = "RESOURCE\\WORLDS\\%s";
-static char g_model[] = "model";
-static char g_btl1[] = "btl1";
-static char g_btl2[] = "btl2";
-static char g_mug1[] = "mug1";
-static char g_mug2[] = "mug2";
-static char g_errorUpdate[] = "error";
-static char g_maxPrior[] = "max_prior=0";
-
 extern char g_animTypes[];
 extern char g_nameRecord[];
 extern char g_characters[];
@@ -100,10 +91,10 @@ dword DRUNKARD::ProcessMessage(LPBYTE pData)
             memcpy(m_modelName, cursor.bytes, nameLength);
             cursor.bytes += nameLength;
 
-            sprintf(m_modelPath, g_worldFormat, m_modelName);
+            sprintf(m_modelPath, "RESOURCE\\WORLDS\\%s", m_modelName);
             LoadAnimSet(m_modelPath);
 
-            m_modelHandle = m_api->CreateEntityDefault(g_model, 2, 0);
+            m_modelHandle = m_api->CreateEntityDefault("model", 2, 0);
             m_target = (GAME_TARGET *)m_api->GetEntity(m_modelHandle);
 
             if (m_target)
@@ -136,34 +127,29 @@ dword DRUNKARD::ProcessMessage(LPBYTE pData)
                 m_modelName[4] = 0;
 
                 // Four-character frame tags plus the NUL copied into name[4].
-                if (memcmp(m_modelName, g_btl1, 5) == 0)
+                if (strcmp(m_modelName, "btl1") == 0)
                     m_btl1[m_btl1Count++] = m_currentFrame;
-                if (memcmp(m_modelName, g_btl2, 5) == 0)
+                if (strcmp(m_modelName, "btl2") == 0)
                     m_btl2[m_btl2Count++] = m_currentFrame;
-                if (memcmp(m_modelName, g_mug1, 5) == 0)
+                if (strcmp(m_modelName, "mug1") == 0)
                     m_mug1[m_mug1Count++] = m_currentFrame;
-                if (memcmp(m_modelName, g_mug2, 5) == 0)
+                if (strcmp(m_modelName, "mug2") == 0)
                     m_mug2[m_mug2Count++] = m_currentFrame;
             }
 
             m_animHandle = m_animObject;
             m_service->ComputeAnimation(m_animObject, 0.0f);
 
-            unk_23150 = cursor.words[0];
-            cursor.words += 1;
-            m_wordFloat.u = cursor.words[0];
-            cursor.words += 1;
+            unk_23150 = *cursor.words++;
+            m_wordFloat.u = *cursor.words++;
             m_target->m_x = m_wordFloat.f;
-            m_wordFloat.u = cursor.words[0];
-            cursor.words += 1;
+            m_wordFloat.u = *cursor.words++;
             m_target->m_y = m_wordFloat.f;
-            m_wordFloat.u = cursor.words[0];
-            cursor.words += 1;
+            m_wordFloat.u = *cursor.words++;
             m_target->m_z = m_wordFloat.f;
-            m_wordFloat.u = cursor.words[0];
-            cursor.words += 1;
-            unk_2317C = cursor.words[0];
-            unk_7C = cursor.words[0];
+            m_wordFloat.u = *cursor.words;
+            unk_2317C = cursor.words[1];
+            unk_7C = cursor.words[1];
             m_values.f[4] = m_target->m_angle = m_wordFloat.f;
             m_values.f[0] = m_target->m_x;
             m_values.f[1] = m_target->m_y;
@@ -177,10 +163,14 @@ dword DRUNKARD::ProcessMessage(LPBYTE pData)
         }
         break;
         case 0x2380:
+            m_mode = 1;
+            break;
         case 0x238C:
             m_mode = 1;
             break;
         case 0x2381:
+            m_mode = 0;
+            break;
         case 0x2397:
             m_mode = 0;
             break;
@@ -212,7 +202,7 @@ dword DRUNKARD::Execute(dword delta)
                     m_totalWeight += m_anims[weightIndex].priority;
 
                 if (!m_totalWeight)
-                    MessageBoxA(NULL, g_maxPrior, g_errorUpdate, 0);
+                    MessageBoxA(NULL, "max_prior=0", "error", 0);
 
                 srand(rand() * m_id + GetTickCount() % m_id);
                 int roll = rand() % m_totalWeight;

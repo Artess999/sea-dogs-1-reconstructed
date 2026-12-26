@@ -89,22 +89,22 @@
 // LIBRARY: drunkard 0x10008c90 SYMBOL
 // __strcmpi
 
-// GLOBAL: drunkard 0x1000a034
-char g_worldFormat[19];
-// GLOBAL: drunkard 0x1000a048
-char g_model[6];
-// GLOBAL: drunkard 0x1000a050
-char g_btl1[5];
-// GLOBAL: drunkard 0x1000a058
-char g_btl2[5];
-// GLOBAL: drunkard 0x1000a060
-char g_mug1[5];
-// GLOBAL: drunkard 0x1000a068
-char g_mug2[5];
-// GLOBAL: drunkard 0x1000a070
-char g_errorUpdate[6];
-// GLOBAL: drunkard 0x1000a078
-char g_maxPrior[12];
+// STRING: drunkard 0x1000a034
+// "RESOURCE\\WORLDS\\%s"
+// STRING: drunkard 0x1000a048
+// "model"
+// STRING: drunkard 0x1000a050
+// "btl1"
+// STRING: drunkard 0x1000a058
+// "btl2"
+// STRING: drunkard 0x1000a060
+// "mug1"
+// STRING: drunkard 0x1000a068
+// "mug2"
+// STRING: drunkard 0x1000a070
+// "error"
+// STRING: drunkard 0x1000a078
+// "max_prior=0"
 // GLOBAL: drunkard 0x1000a168
 char g_animTypes[31];
 // GLOBAL: drunkard 0x1000a188

@@ -2,26 +2,26 @@
 
 Status: **IN PROGRESS**. First pass complete: **28/28**
 catalogued module bodies implemented and matched
-(`Implemented == function_count`); `datacmp` **25 variables / 0 issues**;
+(`Implemented == function_count`); `datacmp` **17 variables / 0 issues**;
 `verexp` empty; all five vtables **100%**; PE structural audit clean in the
-module range. 26 function rows are exact 100.00% (including `DRUNKARD::Execute`);
-two rows are compiler register/scheduling/stack-colour residues with every
-reference operation, call, branch and store present: `DRUNKARD::ProcessMessage`
-**83.05**, `DRUNKARD::LoadAnimSet` **95.43**.
+module range. 27 function rows are exact 100.00% (including
+`DRUNKARD::ProcessMessage` and `DRUNKARD::Execute`); one row remains a
+compiler register/scheduling/stack-colour residue with every reference
+operation, call, branch and store present: `DRUNKARD::LoadAnimSet` **95.43**.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.23%**, Progress **99.23%**, Implemented **28 / 28** (`function_count` 28) |
-| exact function rows | **26 / 28** at 100.00%; two open rows listed below |
-| `reccmp-datacmp --all --verbose` | **25 variables, 0 issues**, all 25 module string-array GLOBAL markers MATCH |
+| `reccmp --nolib` | Accuracy **99.84%**, Progress **99.84%**, Implemented **28 / 28** (`function_count` 28) |
+| exact function rows | **27 / 28** at 100.00%; one open row listed below |
+| `reccmp-datacmp --all --verbose` | **17 variables, 0 issues**, all 17 remaining module string-array GLOBAL markers MATCH; the eight `b_drunkard` strings are compiler literals annotated with STRING markers |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **5 tables, 100%** (`0x100090c0` `DRUNKARD_BASE`, `0x100090ec` `Entity`, `0x10009110` `DRUNKARD`, `0x1000913c` `DRUNKARD_MIDDLE`, `0x10009168` `DRUNKARD_FILE`) |
-| `build_debug_vc6.py` | `.text 0x7d4c bytes on both sides` |
-| `.text` | ref **0x7d1c**, accepted/analysis **0x7d4c** (+0x30) |
+| `build_debug_vc6.py` | `.text 0x7d3c bytes on both sides` |
+| `.text` | ref **0x7d1c**, accepted/analysis **0x7d3c** (+0x20) |
 | `.rdata` | ref **0xa21**, accepted **0xa31** (+0x10), analysis **0xa51** (+0x20 debug directory) |
-| `.data` | ref **0x2418**, accepted/analysis **0x2358** (-0xc0); 25 module string GLOBAL markers all MATCH; difference is CRT/library closure data (see below) |
+| `.data` | ref **0x2418**, accepted/analysis **0x2358** (-0xc0); the 17 c_load GLOBAL markers and eight b_drunkard STRING literals match; difference is CRT/library closure data (see below) |
 | `.reloc` | ref **0x8a0**, accepted/analysis **0x82e** (-0x72) |
 | toolchain | VS6 **SP3** (`C2` 12.00.8447, `C1`/`C1XX` 12.00.8472, `CL` 12.00.8168, `LINK` 6.00.8447) + RTM `VC98\LIB`, `/ML`; 4 module TUs (`0x0b/8447` x4); Rich verdict **LIB-DIFF** (ref-only `0x0c1c7b` x1, count diffs `0x10000` 48/47, `0xa1fe8` 68/65, `0xe1c83` 15/14) |
 | target flags | `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Gy","/Ow"]` added to the default `/O2` base in `tools/recon/targets.json` |
@@ -69,7 +69,7 @@ base 0x100010c0 `?Realize@DRUNKARD_BASE@@UAEKK@Z` (both base `Realize` and
 | 0x10001150 | 58 | `CreateEntity`: `new DRUNKARD` (`0x2333C`), inlined ctor stores | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
 | 0x10001190 | 49 | `DRUNKARD` scalar deleting destructor (destroys file member/fields, deletes if flag) | `??_EDRUNKARD@@UAEPAXI@Z` | 100 |
 | 0x100011d0 | 280 | `DRUNKARD::Init`: VAPI contexts 2/3, screen size, flags 0x1B, queue clear, `srand(GetTickCount())` | `?Init@DRUNKARD@@UAEKPAX@Z` | 100 |
-| 0x100012f0 | 1005 | `DRUNKARD::ProcessMessage`: type `0x7E9` model load/anim service/4 frame arrays; `0x2380/0x238C`/`0x2381/0x2397` mode | `?ProcessMessage@DRUNKARD@@UAEKPAUMESSAGE@@@Z` | 83.05 |
+| 0x100012f0 | 1005 | `DRUNKARD::ProcessMessage`: type `0x7E9` model load/anim service/4 frame arrays; `0x2380/0x238C`/`0x2381/0x2397` mode | `?ProcessMessage@DRUNKARD@@UAEKPAUMESSAGE@@@Z` | 100 |
 | 0x100016e0 | 5 | 3-dword `ProcessMessage` overload (`ret 0C`, 0) | `?ProcessMessage@DRUNKARD@@UAEKKKK@Z` | 100 |
 | 0x100016f0 | 1201 | `DRUNKARD::Execute`: 32 ms accumulator, 15-slot animation queue, weighted random choice, frame advance, btl1/btl2/mug1/mug2 visibility flags, service `v23` | `?Execute@DRUNKARD@@UAEKK@Z` | 100 |
 | 0x10001bb0 | 8 | `DRUNKARD::f2` (`mov eax,1; ret 4`) | `?f2@DRUNKARD@@UAEKK@Z` | 100 |
@@ -121,9 +121,10 @@ defines the complete 0x2333C object layout.
   reads the leading length and the sequential tail dwords, the byte view
   skips the variable-length model name; these are typed byte/word cursor
   steps (no `char *` cast or raw pointer arithmetic). The four frame tags are
-  named static `char` arrays (`g_btl1`, `g_btl2`, `g_mug1`, `g_mug2`)
-  compared with `memcmp(..., 5)` so the compiler emits the same inline
-  `repe cmpsb` fixed-length form as the reference.
+  `strcmp(m_modelName, "btl1"/"btl2"/"mug1"/"mug2")` against compiler string
+  literals; VC6 converts each literal-length `strcmp` to the reference inline
+  fixed-length `repe cmpsb` and places the eight `b_drunkard` literals in the
+  exact reference `.data` order.
 - `DRUNKARD` has an explicit inline `virtual ~DRUNKARD() {}` so its scalar
   deleting destructor stores the `DRUNKARD` vtable (matches reference); the
   file destructor is out-of-line in `d_file.cpp`, so the `DRUNKARD` dtor calls
@@ -131,22 +132,19 @@ defines the complete 0x2333C object layout.
 - Reference string literals match byte-for-byte, including the original typo
   `"error load druncard prior"` at `0x1000a208` and the duplicate `"name"`
   entries at `0x1000a188/0x1000a1b8/0x1000a1c0/0x1000a1d0`.
-- **Module `.data` block matches layout exactly.** Our `0x1000a030..0x1000a225`
-  (502 bytes = `0x1f6`) is byte-for-byte identical to reference
-  `0x1000a034..0x1000a229` (verified by direct slice comparison), shifted -4
-  because the reference has an extra CRT/library dword `0x00000001` at
-  `0x1000a030` before the module block. Within the block both sides have the
-  same order: `g_worldFormat`, `g_model`, `g_btl1`, `g_btl2`, `g_mug1`,
-  `g_mug2`, `g_errorUpdate`, `g_maxPrior`, then the `LoadAnimSet` local
-  name-literal block (`do_some1`..`btl_on`, `"0"`), then the 17 c_load string
-  arrays `g_animTypes`, `g_nameRecord`, `g_characters`, `g_animFileField`,
-  `g_nameWhile`, `g_nameMatch`, `g_zero` (`"0"`), `g_fmtString`,
-  `g_nameScan`, `g_fmtInt0`, `g_startAction`, `g_fmtInt1`, `g_endAction`,
-  `g_fmtInt2`, `g_class`, `g_loadError`, `g_errorLoad`. To make this layout
-  reproduce, `LoadAnimSet` lives in `b_drunkard.cpp` (so its local name-literal
-  block follows the b_drunkard arrays) and `c_load.cpp` holds only the 17
-  shared string-array definitions; moving it reduced `.text` from `0x7d4c`
-  to `0x7d2c` without changing any row score.
+- **Module `.data` layout matches the reference order.** The eight
+  `b_drunkard.cpp` strings (`"RESOURCE\\WORLDS\\%s"`, `"model"`, the four
+  frame tags, `"error"`, `"max_prior=0"`) are compiler string literals emitted
+  in reference order at `0x1000a030..`, then the `LoadAnimSet` name-literal
+  block (`do_some1`..`btl_on`, `"0"`), then the 17 c_load string arrays at the
+  reference addresses `0x1000a168..` (`g_animTypes`..`g_errorLoad`). The
+  `strcmp(candidateName, "0")` literal is emitted separately from the
+  `animNames` `"0"` entry, adding 4 bytes at `0x1000a160` (the reference keeps
+  that slot as its CRT `.data` prefix at `0x1000a030..0x1000a033`), while the
+  c_load globals align with reference and `datacmp` reports 17 variables /
+  0 issues. To make this order reproduce, `LoadAnimSet` lives in
+  `b_drunkard.cpp` and `c_load.cpp` holds only the 17 shared string-array
+  definitions.
 - **`.data` size difference is CRT/library closure data, not module data.**
   Reference `.data` is `0x2418`, ours `0x2358` (-0xc0). Beyond the 4-byte
   `0x00000001` prefix at `0x1000a030`, reference `.data` contains CRT data
@@ -158,7 +156,7 @@ defines the complete 0x2333C object layout.
   This corresponds to the Rich `LIB-DIFF` (ref-only LNK 5.12 entry
   `0x0c1c7b`) and the different CRT closure; our module data block itself
   matches exactly.
-- `.text` is `0x7d4c` vs reference `0x7d1c` (+0x30). Our PDB places
+- `.text` is `0x7d3c` vs reference `0x7d1c` (+0x20). Our PDB places
   `Execute`/`f2` before the pointer `ProcessMessage` compared with the
   reference layout; all 28 module bodies and all calls are present, and
   `build_debug_vc6.py` confirms accepted/analysis `.text` parity.
@@ -186,10 +184,14 @@ defines the complete 0x2333C object layout.
     uniformly in all four tag branches removed the `(dword)frame` /
     `(DRUNKARD_FRAME *)` type puns; the compiler keeps the frame in `eax`
     for the first branch and reloads the field later.
-  - Named static arrays for `g_btl1`..`g_mug2` were required to annotate
-    their reference `GLOBAL`s and make `datacmp` check them. `memcmp(m_modelName,
-    g_btlN, 5)` emits the reference inline `repe cmpsb` with `ecx=5` while
-    keeping those named globals in the code.
+  - The four frame tags are `strcmp(m_modelName, "btl1"/"btl2"/"mug1"/"mug2")`
+    against compiler string literals, which is the exact reference form: VC6
+    converts each literal-length `strcmp` to the inline fixed-length `repe
+    cmpsb` (`ecx=5`) and emits the reference `mov ecx,5` schedule and literal
+    pool order. Named static arrays compared with `memcmp(..., 5)` emitted the
+    same comparison instructions but scheduled `mov ecx,5` earlier in the
+    three tail compares; those eight reference strings are annotated as
+    `STRING` markers in `reccmp/annotations/drunkard.cpp`.
   - Moving `LoadAnimSet` into `b_drunkard.cpp` and leaving `c_load.cpp` as
     the 17 shared string-array definitions produced the reference module
     `.data` layout (502-byte block equal); `LoadAnimSet` remained **83.99**.
@@ -200,7 +202,7 @@ defines the complete 0x2333C object layout.
     in the c_load block. Comparing with `memcmp(name, g_zero, 2)` compiles
     to a direct 2-byte word compare (`mov cx`/`cmp cx`) instead of the
     reference `repe cmpsb` with `ecx=2`, lowering `LoadAnimSet` from
-    **86.60** to **83.99** (+25th datacmp variable).
+    **86.60** to **83.99** (one of the c_load GLOBAL variables).
   - Earlier `LoadAnimSet` source variants: changing the inner `for(;;)` to
     `while (strcmp(...) != 0)` + post-check raised the row to 87.37 before
     the data/layout rework but was not kept; a `for(;;)` head-field variant
@@ -220,29 +222,21 @@ defines the complete 0x2333C object layout.
     the reference schedule (`lea edi` before `mov ecx,0x11` / `xor eax,eax`);
     the `memset` form scheduled `lea edi` after those setup instructions.
   - `ProcessMessage`: signed switch dispatch on `(int)head.type`, direct
-    `m_target` member accesses (no local target/extra-word aliases),
-    `memset` zeroing of `unk_128`, `GetBounds(m_target->m_animHandle,
-    m_target->m_boundsB, m_target->m_boundsA)`, and typed cursor word reads
-    (`cursor.words[0]` + `cursor.words += 1`) raise the row from 68.55 to
-    **83.05** with the module at **99.23%**.
+    `m_target` member accesses, `memset` zeroing of `unk_128`,
+    `GetBounds(m_target->m_animHandle, m_target->m_boundsB,
+    m_target->m_boundsA)`, typed cursor word reads, separate single-label
+    mode cases (`case 0x2380: m_mode = 1; break;` etc., which makes VC6 keep
+    zero in `ecx` from the prologue through the `m_mode = 0` arm), `strcmp`
+    against the frame-tag string literals, and the cursor tail
+    (`*cursor.words` plus `cursor.words[1]`) give the exact 267-instruction /
+    1005-byte reference body at **100.00%**.
 
 ## Residues (functional identity, tie-break differences)
 
-No missing handler, body, call, loop or store remains in any of these rows;
+No missing handler, body, call, loop or store remains in the open row;
 the differences are VC6 scheduler/register-allocator/spill choices.
 
-1. **`DRUNKARD::ProcessMessage` 83.05** (ref 267 ins / 1005 B / 10 calls;
-   ours 270 / 1015 / 10). All message handling, type `0x7E9` case, all 10
-   calls, four frame name comparisons (`btl1`/`btl2`/`mug1`/`mug2`), typed
-   payload cursor, target writes and mode transitions are present. Remaining
-   differences are VC6 tie-breaks: the reference keeps a zero constant in
-   `ecx` from the prologue through the `m_mode = 0` arm (saving `esi` before
-   the switch), the switch arms/epilogues and tag-compare setup are scheduled
-   in a different order, the target block uses a different register for the
-   bounds pointers (extra `xor edi`/reload), and the payload copy/cursor tail
-   differ in load/store scheduling and `[ebx+4]` addressing. No reference
-   call, branch, handler or store is missing.
-2. **`DRUNKARD::LoadAnimSet` 95.43** (ref 545 ins / 2160 B / 18 calls; ours
+1. **`DRUNKARD::LoadAnimSet` 95.43** (ref 545 ins / 2160 B / 18 calls; ours
    549 / 2196 / 18). Path stripping, both file opens, character lookup,
    direct nested `_strcmpi(FindField(...), path)`, 45x45 name table search,
    four `sscanf` field parses, weight sum and error box are all present.
@@ -259,7 +253,7 @@ the differences are VC6 scheduler/register-allocator/spill choices.
    reference `repe cmpsb` (`ecx=2`) but its literal address differs: the
    reference uses the c_load-block `"0"` at `0x1000a1c8` (annotated
    `g_zero`), while `b_drunkard.cpp` emits its literal in the local
-   animNames pool at `0x1000a164`; using the external `g_zero` changes the
+   animNames literal pool; using the external `g_zero` changes the
    `strcmp` lowering from constant-length `repe cmpsb` to the generic byte
    loop and also alters the frame/register allocation. All calls, branches
    and field offsets match. `DRUNKARD_FILE::Open` is now exact 100%.
@@ -282,18 +276,19 @@ the differences are VC6 scheduler/register-allocator/spill choices.
 
 ## Doubts / follow-ups
 
-- Achieving 100% on the two residue rows would require matching VC6's
-  register/scheduling tie-breaks by further source permutation; the current
-  rows have complete behavior and all reference calls/operations, so this is
-  recorded as residue rather than unfinished logic. `ProcessMessage` and
-  `LoadAnimSet` are the largest opportunities.
-- The module `.data` block now matches the reference layout and bytes exactly;
-  the remaining `.data` size delta (-0xc0) is CRT/library closure data
+- Achieving 100% on `DRUNKARD::LoadAnimSet` would require matching VC6's
+  register/scheduling tie-breaks by further source permutation; the row has
+  complete behavior and all reference calls/operations, so this is recorded
+  as residue rather than unfinished logic.
+- The module `.data` string blocks match the reference order (c_load globals
+  at the reference addresses; one 4-byte duplicate `"0"` literal from
+  `LoadAnimSet` fills the reference CRT-prefix slot at `0x1000a030`); the
+  remaining `.data` size delta (-0xc0) is CRT/library closure data
   (`January`..`December`, date format, pointer table and the 4-byte prefix),
   matching the reference-only library object in Rich `LIB-DIFF`.
 - Reference `.text` layout has the pointer `ProcessMessage` before the 3-dword
   `ProcessMessage`/`Execute`/`f2`, with `LoadAnimSet` after `f2`; source/TU
-  definition order and the remaining residue body sizes account for the +0x30
+  definition order and the remaining residue body size account for the +0x20
   `.text` delta. No acceptance gate uses raw `.text` size, but reordering would
   be needed for closer byte layout.
 
@@ -302,7 +297,7 @@ the differences are VC6 scheduler/register-allocator/spill choices.
 The reference's discarded closure member(s) `__ftol` (`ftol.obj`) were missing from our
 `.text`. `tools/recon/targets.json` now passes the corresponding
 `/INCLUDE:` linker flag(s), so LINK pulls the exact `LIBC.LIB` members without
-changing module code. `.text` is now `0x7d4c` accepted/analysis vs ref
+changing module code. `.text` is now `0x7d3c` accepted/analysis vs ref
 `0x7d1c`; the missing-member scan reports no reference code member absent from
 ours; imports are unchanged.
 
