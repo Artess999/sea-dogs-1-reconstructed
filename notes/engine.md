@@ -2126,3 +2126,23 @@ inline `__asm` blocks in four ENGINE bodies.
   Accuracy/Progress **91.58%**, Implemented **545/545**, `datacmp --all
   --verbose` **504 variables / 0 issues**, `.text` parity **0x2b36a bytes on
   both sides**; `method_queue.py refresh` removes the row from the queue.
+
+## GeometryScaleVector (2026-12-26)
+
+- `GeometryScaleVector` (`0x405C30`, 63 bytes) is raised from 33.33% to
+  **100.00%**. REA (`ref/rea/ida/ENGINE/asm/405C30.asm`) confirms the three
+  single-precision divisions `in[i] / scale` evaluated in x, y, z order,
+  spilled to the three result stack slots, copied to `out`, and `out`
+  returned.
+- Source shape: materializing the result in a `GeometryVec3 result` local and
+  copying it through a `reinterpret_cast<GeometryVec3 *>` matches the existing
+  `GeometryNegateVector`/`GeometrySubtractVector` pattern and reproduces the
+  reference stack slots, x/y copy scheduling between the z divide and its
+  `fstp`, and register allocation exactly.
+- Naming recheck: the canonical symbol is
+  `?GeometryScaleVector@@YIPAMPAMPBMM@Z`; no reference string names the
+  function or parameters, so `out`/`in`/`scale` remain semantic.
+- Verification: `reccmp --nolib` GeometryScaleVector **100.00%**, ENGINE
+  Accuracy/Progress **91.73%**, Implemented **545/545**, `datacmp --all
+  --verbose` **504 variables / 0 issues**, `.text` parity **0x2b3ba bytes on
+  both sides**; `method_queue.py refresh` removes the row from the queue.

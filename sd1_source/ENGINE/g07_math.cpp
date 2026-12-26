@@ -5,17 +5,12 @@
 // 0x405c30
 float *__fastcall GeometryScaleVector(float *out, const float *in, float scale)
 {
-    double scaledZDouble;
-    float scaledX;
-    float scaledY;
-    float scaledZ;
-    scaledX = in[0] / scale;
-    scaledY = in[1] / scale;
-    scaledZDouble = in[2] / scale;
-    out[0] = scaledX;
-    out[1] = scaledY;
-    scaledZ = (float)scaledZDouble;
-    out[2] = scaledZ;
+    GeometryVec3 result;
+    result.m_x = in[0] / scale;
+    result.m_y = in[1] / scale;
+    result.m_z = in[2] / scale;
+    GeometryVec3 *outVector = reinterpret_cast<GeometryVec3 *>(out);
+    *outVector = result;
     return out;
 }
 
