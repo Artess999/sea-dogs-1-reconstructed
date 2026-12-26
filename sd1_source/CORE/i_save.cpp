@@ -1142,6 +1142,9 @@ void LCORE::GetLocationText(CORE_LOCATION *loc, char *out)
 // 0x1000C690: SetPause.
 // ---------------------------------------------------------------------------
 
+// The reference schedules the fade/paused stores between the GetSetTimeScale
+// argument pushes; VC6 /Ow reproduces that ordering for this tail of the TU.
+#pragma optimize("w", on)
 void LCORE::SetPause(int pause)
 {
     if (pause)

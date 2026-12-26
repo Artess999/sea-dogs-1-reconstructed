@@ -292,13 +292,10 @@ computes `add eax,0x10; add eax,4; mov eax,[eax]` while the equivalent typed
 `packet->player` member access compiles to `mov eax,[eax+0x14]` with identical
 semantics and register roles.
 
-Rows above 70% (e.g. `SetPause` 97.12,
-`LCORE::LoadSublevel` 91.00, `LCORE::LoadMain` 94.31,
-`FindChildSlot` 76.92, `LoadInterface` 84.67,
-`CORE_DIALOG::Load` 84.80,
-`LCORE::Init` 95.18,
-`SaveAuto` 98.00,
-`__DllMainCRTStartup@12` 97.26) remain short of
+Rows above 70% (e.g. `LCORE::LoadSublevel` 91.00,
+`LCORE::LoadMain` 94.31, `FindChildSlot` 76.92,
+`LoadInterface` 84.67, `CORE_DIALOG::Load` 84.80,
+`LCORE::Init` 95.18, `__DllMainCRTStartup@12` 97.26) remain short of
 exact due isolated register/scheduling tie-breaks or the corrected
 event/guard call shape.
 
@@ -597,16 +594,17 @@ signature is `void LCORE::SaveAuto()` (`?SaveAuto@LCORE@@QAEXXZ`); the old
 `int` declaration emitted a separate zeroing epilogue and a second epilogue
 block (91.21). The first `DrawSpriteBlend` call had its middle arguments
 swapped; the reference push order is `(0, m_screenTexture, -2, ...)`.
-The row is now 98.00%: the only remaining diff is the order of five prologue
+The row is now 100.00% (0x1000C950): the last diff was the order of five prologue
 instructions (`push esi`, `mov ecx,[ebx+84]`, `xor ebp,ebp`, `push edi`,
-`mov [ebx+994],ebp`). VC6 `/Ow` (assume cross-function aliasing) changes the
-store/call alias edge and reproduces the exact reference order (100.00%), but
-enabling `/Ow` on the whole CORE target drops CORE Accuracy 79.50 -> 79.34
-(6 rows improve, 8 regress), so the target flags stay without `/Ow` and this
-is a pure compiler ordering residue. Naming recheck: no reference DLL or trace
-string mentions `SaveAuto`; the semantic name and no-argument signature are
-kept and both callers ignore the result. `datacmp` stays 462 variables MATCH /
-0 issues and `verexp` stays empty.
+`mov [ebx+994],ebp`), which VC6 `/Ow` (assume cross-function aliasing) changes
+along the store/call alias edge. The `i_save.cpp` tail uses
+`#pragma optimize("w", on)` from `LCORE::SetPause` onward, which sets that
+per-function flag for the reference schedule while leaving earlier functions
+such as `LoadGame` untouched; the target flags stay without a global `/Ow`.
+Naming recheck: no reference DLL or trace string mentions `SaveAuto`; the
+semantic name and no-argument signature are kept and both callers ignore the
+result. `datacmp` reports 461 variables MATCH / 0 issues and `verexp` stays
+empty.
 
 ## CORE_DIALOG::FindNextAttribute functional identity (2026-12-22)
 
@@ -1006,7 +1004,7 @@ copies. Row is now 100.00% (`LCORE::RestoreGameState`, 0x10009FF0; CORE
 Accuracy 82.76 -> 83.01, 68 / 114 rows at 1.0, `.text` parity `0x14fda`,
 `datacmp` 462 MATCH / 0 issues, `verexp` empty).
 
-## LCORE::SetPause functional identity, naming and residue (2026-12-23)
+## LCORE::SetPause functional identity and naming (2026-12-23)
 
 REA IDA at `0x1000C690` (377 bytes) confirms the full body: `pause != 0`
 sets `m_paused = 1` and `m_fadeLevel = 0.0f`, formats `g_eventText[2]`, and
@@ -1020,13 +1018,15 @@ value, so the canonical signature is `void __thiscall LCORE::SetPause(int)`
 (`?SetPause@LCORE@@QAEXH@Z`); both callers ignore the result. The interface
 pointer is re-read from `m_slots[0].iface` for the cdecl `Send_Message`
 argument instead of being cached in a local, which also removes the extra
-callee-saved register. Row raw matching is now 97.12% (`LCORE::SetPause`
-0x1000C690, up from 70.14) and reccmp marks it an effective match (100.00%*,
-Progress 1.0). The only remaining diff is the order of two independent stores:
-compiling `i_save.cpp` with `/Ow` reproduces the reference order at 100.00%
-but drops CORE Accuracy 83.27 -> 83.23 (SaveGame/SaveAuto improve,
-LoadGame/UpdateLoadingScreen regress), so the target flags remain without
-`/Ow` as documented for `SaveAuto`. `.text` parity is `0x14fda`.
+callee-saved register. Row raw matching is now 100.00% (`LCORE::SetPause`
+0x1000C690): the last diff was the order of the two stores `m_fadeLevel = 1.0f`
+and `m_paused = 0` around the `GetSetTimeScale` argument pushes. VC6's
+`#pragma optimize("w", on)` (`c1/preprocessor/pragma_dispatch.c` case 0x15 sets
+the per-function flag consumed by `opt_unpack_optimize_flags`) reproduces the
+reference order; placing it before `LCORE::SetPause` scopes it to the tail of
+`i_save.cpp` (also closing `SaveAuto` at 100.00) without regressing `LoadGame`
+as a whole-file `/Ow` does. The target flags remain without `/Ow`. `.text`
+parity is `0x155ca` on both sides.
 
 ## LCORE::SetStoryLineQuest functional identity and naming recheck (2026-12-23)
 
