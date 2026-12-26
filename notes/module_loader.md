@@ -2,12 +2,12 @@
 
 Status: **CLOSED** (2026-12-13). 11 module functions, all implemented,
 Accuracy **100.00%**, Progress **100.00%** (effective), Implemented 11/11; the
-raw score is 99.83 - `Init` is 0.9815 and an *effective* match. `datacmp` 0
+raw score is 100.00 (`Init` is exact under `/Ow` scheduling). `datacmp` 0
 issues; `verexp` empty; both vtables 100; Rich set identical including the
 compiler/build keys (`COMPILER-MATCH`). PE structural audit: no span in the
 module range but `padding`/`data`, no strong structure-only start.
 
-Residues: the link order of the five folded `Entity` bodies (bodies identical,
+Residue: the link order of the five folded `Entity` bodies (bodies identical,
 addresses permuted) and the `.data` margin below. Neither is a missing body.
 
 ## Numbers
@@ -15,7 +15,7 @@ addresses permuted) and the `.data` margin below. Neither is a missing body.
 | run | value |
 |---|---|
 | `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 11/11 |
-| raw function rows | 10 at 1.0000, `Init` 0.9815 (effective 1.0) |
+| raw function rows | 11 at 1.0000 (raw 100.00) |
 | `datacmp --all` | 1 variable, 0 issues (`g_pending` MATCH) |
 | `verexp` | empty |
 | `vtable` | 2 tables, 100% |
@@ -40,7 +40,7 @@ Ghidra 100 (19 IDA-only), crosscheck ok.
 | 0x10001040 | `xor eax,eax; ret 4` (folded 4-way) | `?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z` (survivor) | 100 |
 | 0x10001050 | `xor eax,eax; ret 0Ch` | `?f5@Entity@@UAEKKKK@Z` | 100 |
 | 0x10001060 | scalar deleting destructor (32 B) | `??_GMODULE_LOADER@@UAEPAXI@Z` | 100 |
-| 0x10001080 | `Init` (185 B) | `?Init@MODULE_LOADER@@UAEKPAX@Z` | 98.15 effective 100 |
+| 0x10001080 | `Init` (185 B) | `?Init@MODULE_LOADER@@UAEKPAX@Z` | 100 |
 | 0x10001140 | `Realize` (431 B) | `?Realize@MODULE_LOADER@@UAEKK@Z` | 100 |
 | 0x100012f0 | `ret 0Ch`, returns 0 | `?f5@MODULE_LOADER@@UAEKKKK@Z` | 100 |
 | 0x10001300 | `ret 4`, returns 0 | `?ProcessMessage@MODULE_LOADER@@UAEKPAUMESSAGE@@@Z` | 100 |
@@ -59,6 +59,12 @@ and fold as usual.
 - **Object 0x90.** `+0x84` api, `+0x88` world interface, `+0x8C` the slot 0x51
   context. No constructor: `CreateEntity` is `operator new(0x90)` plus one
   vptr store, and the engine zeroes nothing else.
+- **`Init`** scheduling (`0x100010ad`/`0x100010ae`): the reference pushes the
+  `GetCoreInterface` argument (`eax` from `CreateCore(0)`) before storing it to
+  `m_contextIndex` (`[esi+0x8C]`). Plain `/O2` stores first; the translation
+  unit's `/Ow` scheduling (`#pragma optimize("w", on)` in `MODULE_LOADER.cpp`)
+  produces the reference push/store order and keeps `Execute` byte-identical
+  (raw row 98.15 -> 100.00).
 - **`Init`** is `api->v51(0)`, then `api->v60(context)` for the *world*, then
   `world->v29(&size[2])` (two longs), a 0x64-byte view descriptor handed to
   `world->v68`, `api->v30(4)`, and the pending flag `g_pending = 1` at
@@ -146,9 +152,5 @@ coincidence of one guessed symbol sequence.
 
 ## What a next pass could try
 
-- The one raw instruction difference in `Init`: the reference stores `m_8C`
-  *after* pushing it as the `v60` argument, ours stores before. Every source
-  shape tried (separate statement, nested assignment) keeps the store first;
-  the row is an effective match.
 - `.text` `-16`: two 8-byte asm bodies (`__NLG_Notify`, `RtlUnwind`) that IDA
   splits differently; the same deficit `PLAYER` documents.

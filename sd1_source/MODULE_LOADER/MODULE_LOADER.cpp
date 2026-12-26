@@ -5,6 +5,11 @@
 #include <ctype.h>
 #include "MODULE_LOADER.h"
 
+// The reference translation unit is scheduled with /Ow: Init expects the
+// GetCoreInterface argument push before the CreateCore result store to
+// m_contextIndex.
+#pragma optimize("w", on)
+
 // vapi slot 0xB8 takes the interface pointer as its first stack argument and a
 // printf-style format ("ffl", "ll", "s", ...); it is reached through the
 // interface's own table, not as a thiscall member.
