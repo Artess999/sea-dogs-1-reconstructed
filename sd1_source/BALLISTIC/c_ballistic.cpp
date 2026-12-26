@@ -91,9 +91,8 @@ dword BALLISTIC::ProcessMessage(LPBYTE pData)
     {
         m_traceFilter = *cursor.words++;
         m_flightTime = 0;
-        memcpy(m_value, cursor.words, 5 * sizeof(float));
-        cursor.words += 5;
-
+        for (int i = 0; i < 5; ++i)
+            m_value[i] = *cursor.floats++;
         float power = *cursor.floats++;
         m_damage = *cursor.floats;
 

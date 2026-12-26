@@ -1,15 +1,14 @@
 # BALLISTIC - cannonball projectile entity
 
-Status: **IN PROGRESS** (2026-12-23). **24/24** catalogued module bodies
-implemented and matched, `datacmp` 2 variables / 0 issues (`g_textures`,
-`g_resource` both MATCH), `verexp` empty, all four vtables 100%, Rich
-`LIB-DIFF` (five module objects match), PE audit clean in the module range.
-Twenty-three function rows are exact in function order and bytes (plus the four
-vtables); the one open row is a three-instruction scheduler tie-break in
-`BALLISTIC::ProcessMessage` (98.91), with every reference instruction, call,
-field store, constant and branch present. `BALLISTIC::Execute`,
-`BALLISTIC::Realize` and `BALLISTIC_CLOUD::BALLISTIC_CLOUD` are exact
-(100.00). `BALLISTIC::Execute` uses the shared `CVECTOR` operators for the
+Status: **CLOSED** (2026-12-27). **24/24** catalogued module bodies implemented
+and matched at Accuracy **100.00%**, Progress **100.00%**, `datacmp` 2 variables
+/ 0 issues (`g_textures`, `g_resource` both MATCH), `verexp` empty, all four
+vtables 100%, Rich `LIB-DIFF` (five module objects match), PE audit clean in the
+module range. All 24 function rows are 100.00%; the payload copy in
+`BALLISTIC::ProcessMessage` is a five-float loop (`for (int i = 0; i < 5; ++i)
+m_value[i] = *cursor.floats++;`), which `/Oi` lowers to `rep movsd` with the
+reference instruction schedule (a `memcpy` call left a three-instruction
+scheduler tie-break). `BALLISTIC::Execute` uses the shared `CVECTOR` operators for the
 position/collision/normal vectors, `out = normal` for the trace output update,
 and a direct `m_maxRange` numerator in the range clamp.
 
@@ -17,7 +16,7 @@ and a direct `m_maxRange` numerator in the range clamp.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.95%**, Progress **99.95%**, Implemented 24/24 (raw sum 23.989130, effective sum 23.989130; 1 row below 100) |
+| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 24/24 (raw sum 24.000000, effective sum 24.000000; 0 rows below 100) |
 | `datacmp --all` | 2 variables, 0 issues (`g_textures` MATCH, `g_resource` MATCH) |
 | `verexp` | empty |
 | `vtable` | 4 tables, 100% (`0x10007098`, `0x100070c4`, `0x100070e8`, `0x100070fc`) |
@@ -67,7 +66,7 @@ CRT markers.
 | 0x10001320 | 36 | atexit thunk: release `g_textures[4]` through `VAPI::v08`, reset `-1` | `$E2` (name-matched, no `SYMBOL`) | 100 |
 | 0x10001350 | 49 | `BALLISTIC` scalar deleting destructor - derived vptr, trail dtor, Entity vptr, delete | `??_GBALLISTIC@@UAEPAXI@Z` | 100 |
 | 0x10001390 | 282 | `BALLISTIC::Init` - context 2 service, six cached texture/gantel handles, flags | `?Init@BALLISTIC@@UAEKPAX@Z` | 100 |
-| 0x100014b0 | 1081 | `BALLISTIC::ProcessMessage` - type 0x0E payload, coordinator/ship queries, ballistic time, switch type | `?ProcessMessage@BALLISTIC@@UAEKPAUMESSAGE@@@Z` | 98.91 |
+| 0x100014b0 | 1081 | `BALLISTIC::ProcessMessage` - type 0x0E payload, coordinator/ship queries, ballistic time, switch type | `?ProcessMessage@BALLISTIC@@UAEKPAUMESSAGE@@@Z` | 100 |
 | 0x10001900 | 961 | `BALLISTIC::Execute` - flight integration, trace, collision event/ground fountain, trail | `?Execute@BALLISTIC@@UAEKK@Z` | 100 |
 | 0x10001cd0 | 818 | `BALLISTIC::Realize` - sprite/trail/cloud draw batches and render states | `?Realize@BALLISTIC@@UAEJKJ@Z` | 100 |
 | 0x10002010 | 330 | `BALLISTIC_CLOUD::BALLISTIC_CLOUD` - 4 random cloud records (position + 3x3 matrix) | `??0BALLISTIC_CLOUD@@QAE@XZ` | 100 |
@@ -268,19 +267,14 @@ C2 12.00.8447, LINK 6.00.8447, RTM `VC98\LIB`, `/ML /GX-`; target flags
 
 ## Residues
 
-1. **`BALLISTIC::ProcessMessage` 98.91 (1081-byte reference body).** Every
-   reference instruction, call, handler, field offset, global read, event
-   format, branch and switch arm is present, and the function/jump-table
-   layout matches the reference addresses. The only remaining difference is
-   the relative order of three independent instructions in the payload
-   extraction block (`0x1503..0x154c`): the reference schedules the
-   `m_flightTime = 0` store at `0x151c`, the power stack spill `[esp+0x2c]` at
-   `0x1534`, and the first `FindEntityByName` push at `0x153f` around
-   `add eax,0x14` / `rep movsd` / the vtable load; our compiler emits the same
-   three instructions at `0x151f`, `0x152e`, `0x153a` around the same
-   instructions. Moving the source statements, declarations and pointer forms
-   did not change the scheduler priority, and every other instruction matches
-   exactly; this is a pure VC6 scheduler tie-break, not missing behaviour.
+1. **No open acceptance rows.** `BALLISTIC::ProcessMessage` (1081-byte
+   reference body) matches at 100.00%: the five payload floats are copied
+   with a loop over `*cursor.floats++`, which VC6 `/Oi` expands to the
+   reference `rep movsd` sequence and schedule. Expressing the same copy as a
+   `memcpy` produced a three-instruction scheduler tie-break in the
+   `0x1503..0x154c` block (`m_flightTime = 0`, the power stack spill and the
+   first `FindEntityByName` push); the loop form reproduces the reference
+   ordering exactly.
 2. **Diagnostics outside acceptance.** `.text` is `0x5770` against reference
    `0x578c` (0x1c short), `.reloc` `0x62e` against `0x676`, and `.data`
    `0xdc0` against `0xdf8`; `.rdata` accepted size matches (`0x8e2`). The
