@@ -555,6 +555,7 @@ int CEdit::InputChar(unsigned int ch)
 
 void CEdit::HandleKey(int key)
 {
+    int cursor;
     switch (key)
     {
         case VK_DELETE:
@@ -565,47 +566,53 @@ void CEdit::HandleKey(int key)
                 m_clearFlag = 0;
             }
             int len = (int)strlen(m_text);
-            if (len <= 0)
-                return;
-            int cursor = m_cursor;
-            if (cursor < len)
+            if (len > 0)
             {
-                memcpy(&m_text[cursor], &m_text[cursor + 1], 0xFFE - cursor);
+                cursor = m_cursor;
+                if (cursor >= len)
+                {
+                    m_redraw = 1;
+                    break;
+                }
+                memcpy(&m_text[m_cursor], &m_text[m_cursor + 1], 0xFFE - m_cursor);
                 m_redraw = 1;
-                return;
+                break;
             }
             break;
         }
         case VK_LEFT:
+            cursor = m_cursor;
             m_clearFlag = 0;
-            if (m_cursor > 0)
+            if (cursor <= 0)
             {
                 m_redraw = 1;
-                --m_cursor;
-                return;
+                break;
             }
-            break;
+            m_cursor = --cursor;
+            m_redraw = 1;
+            return;
         case VK_RIGHT:
             m_clearFlag = 0;
-            if ((unsigned int)m_cursor < strlen(m_text))
+            if ((unsigned int)m_cursor >= strlen(m_text))
             {
-                ++m_cursor;
                 m_redraw = 1;
-                return;
+                break;
             }
+            m_cursor = m_cursor + 1;
+            m_redraw = 1;
             break;
         case VK_RETURN:
             m_clearFlag = 0;
             m_result = 1;
             m_redraw = 1;
-            return;
+            break;
         case VK_END:
         case VK_HOME:
         case VK_UP:
         case VK_DOWN:
             m_clearFlag = 0;
             m_redraw = 1;
-            return;
+            break;
         case VK_BACK:
         {
             if (m_clearFlag)
@@ -617,23 +624,25 @@ void CEdit::HandleKey(int key)
             int len = (int)strlen(m_text);
             if (len >= 0)
             {
-                if (m_cursor > 0)
+                cursor = m_cursor;
+                if (cursor > 0)
                 {
-                    if (m_cursor == len)
-                        m_text[m_cursor - 1] = 0;
+                    if (cursor != len)
+                        memcpy(&m_text[cursor - 1], &m_text[cursor], 0xFFF - cursor);
                     else
-                        memcpy(&m_text[m_cursor - 1], &m_text[m_cursor], 0xFFF - m_cursor);
+                        m_text[len - 1] = 0;
+                    cursor = m_cursor - 1;
+                    m_cursor = cursor;
                     m_redraw = 1;
-                    --m_cursor;
                 }
             }
+            m_redraw = 1;
             break;
         }
         default:
+            m_redraw = 1;
             break;
     }
-    m_redraw = 1;
-    return;
 }
 
 void CEdit::OnNotify()

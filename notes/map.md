@@ -1,5 +1,42 @@
 # MAP.dll - reconstruction notes (first pass)
 
+## CEdit::HandleKey functional identity and exact match (2026-12-26)
+
+REA IDA at `0x1000DFD0` (`0x1000DFD0..0x1000E19D`, 461 bytes, with its
+52-byte case map at `0x1000E1BC` and 7-dword jump table at `0x1000E1A0`)
+confirms the complete body: dispatch `key` in `8..0x2E` to `VK_DELETE`,
+`VK_LEFT`, `VK_RIGHT`, `VK_RETURN`, `VK_END`/`VK_HOME`/`VK_UP`/`VK_DOWN`,
+`VK_BACK`, or the default exit; on editable keys reset `m_clearFlag`, clear
+`m_text` only on the first guarded keystroke, shift the text with the
+reference `strlen` length and `memcpy` calls for Delete/Backspace, update
+`m_cursor`, set `m_result` on Return, and set `m_redraw = 1` on every exit
+path (including no-op keys and the Backspace tail).
+
+Source-shape fix that closed the 97.66% row: express each exit path's
+`m_redraw = 1` explicitly (with explicit `break` on no-op/failure paths and
+`return` only on the Left/Delete insert paths) instead of relying on one
+post-switch `m_redraw = 1; return;` tail. That matches the sibling
+`TWN_TEXTPANEL::HandleKey` shape: VC6's post-optimizer cross-jumps the
+break-exit redraw tails into one shared block but leaves the VK_LEFT
+fallthrough return inline (`jle` to the shared tail followed by `dec eax`,
+`mov [m_cursor], eax`, `mov [m_redraw], 1`), so the reference block layout
+is reproduced exactly. The Backspace branch uses `if (cursor != len)` for
+the `memcpy` path and `m_text[len - 1] = 0` for the other, which selects the
+reference `ecx`/strlen index and `je` layout; the two-step
+`cursor = m_cursor - 1; m_cursor = cursor;` keeps the reference `eax`
+temporary for the copy length.
+
+The row is now **100.00%** with an empty diff and left the method queue.
+Naming recheck: the canonical decorated symbol `?HandleKey@CEdit@@QAEXH@Z`
+confirms `void CEdit::HandleKey(int)`; no reference MAP string names the
+parameter or locals, and the existing `CEdit` fields (`m_cursor`,
+`m_clearFlag`, `m_text`, `m_result`, `m_redraw`) match
+`sd1_source/COMMON_H/ui_controls.h`, so the parameter `key` and local
+`cursor` keep their semantic names. Measured after a full MAP rebuild:
+`.text 0x1926a bytes on both sides` (analysis parity); reccmp `--nolib`
+Accuracy **99.59%**, Progress **98.09%**, Implemented **98.49% (196 / 199)**;
+`datacmp` 749 variables, 0 issues.
+
 ## CMainMap::Init functional identity and exact match (2026-12-26)
 
 REA IDA at `0x10001d30` (`0x10001d30..0x10003497`) confirms the complete body
