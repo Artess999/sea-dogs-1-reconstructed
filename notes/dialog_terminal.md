@@ -7,7 +7,7 @@
   earlier passes.
 - Catalogue: `reccmp/annotations/DIALOG_TERMINAL.cpp` (50 module functions, 4 vtables,
   CRT LIBRARY markers, 83 GLOBAL + 1 STRING data markers).
-- reccmp (nolib): **Accuracy 98.98% / Progress 98.98%**, Implemented **100.00% (50/50)**.
+- reccmp (nolib): **Accuracy 99.01% / Progress 99.01%**, Implemented **100.00% (50/50)**.
 - 45 of 50 functions are at 100.00%; all 4 vtables are 100.00%.
 - `build_debug_vc6.py --target DIALOG_TERMINAL`: `.text 0xa4a2 bytes accepted/analysis` (ref `0xa45c`).
 - datacmp: **83 variables MATCH, 0 issues**.
@@ -182,6 +182,30 @@ Target flags in `tools/recon/targets.json` (committed with 98148e7):
   for the `len` guard copy, and schedules the `source` load before the
   `destination` clear (`mov ebp,[source]` vs `mov ecx,[source]` after
   `rep stosd`). All statements, guards, calls, branches and data match.
+
+### ResolveIni token-loop pass (2026-12-26)
+
+- Replaced the separate `remaining`/`len` guard and delimiter temporary with
+  the canonical `int len = (int)strlen(cursor); char *dst = keyName;
+  while (len--) { if (*cursor == g_iniKeyDelim[0]) break; *dst++ = *cursor++; }
+  *dst = 0; if (len > 0) ++cursor;` form (the same shape used by the 93.19%
+  SHIP/STATUS sibling rows).  It preserves the reference token-loop instruction
+  stream and selects EDX for the length guard, removing the token-guard and
+  tail-strcat register hunks: 91.76 -> 93.19 (overall Accuracy 98.98 -> 99.01).
+- Remaining diff: the C2 prologue schedules `mov ebp,[source]` and the marker
+  address load before `rep stosd` (reference loads source into ECX after the
+  clear and copies `mov ebp,ecx`), and the loop-invariant import load is kept
+  in EBX (`mov ebx,[imp]; call ebx`) instead of the direct `call [imp]`, which
+  also forces the first inline `strcat` length save to EDX (reference EBX).
+  All statements, guards, calls, branches and data match.
+- Compiler-source checks: `/Bk` IL dumps show the cursor declaration/assignment
+  scope controls whether C2 puts `this` in EBX or spills it, while the hoisted
+  import target tracks a free callee-saved register (`cache_loop_memory_base`
+  / live-range allocation).  Source probes (cursor/marker ordering, early
+  return, loop forms, declaration scopes, casts/address spellings, inline
+  wrappers, pointer aliases, braces, compiler-flag variants, RTM toolchain)
+  either leave this tie or change the loop/prologue instruction count; no
+  clean source form reproduced the reference EBX/direct-call allocation.
 
 ## ResolveAt pass (2026-12-23)
 
@@ -440,7 +464,7 @@ Tried and reverted (did not improve instruction match):
 | 0x100012e0 | DIALOG_TERMINAL::Layout | 80.08% | pure C2 store scheduling order around x87 ops (same instruction multiset) |
 | 0x10002130 | DIALOG_TERMINAL::ProcessMessage(LPBYTE) | 95.05% | case-7 C2 scheduler tie-break: reference emits `mov ebx,[edx]` then `add edx,4` late; ours emits `add edx,4` early and loads `[edx-4]` late (sched_break_dep_by_displacement), shifting one lea and xor/and slot; jump/table offsets +1 |
 | 0x10002580 | DIALOG_TERMINAL::Render | 98.48% | 7 instructions: first draw-loop argument-copy temps use `ecx` instead of `eax` and `lea ecx,[quad]` lands after the copies; `overflow` emits `fild [content]; fisub [diff]` instead of `fild [diff]; fisubr [content]` (C2 operand-lowering/register-allocation tie; instruction multiset, branches, calls, constants and all 0x110 frame offsets match) |
-| 0x100043d0 | DT_PATH::ResolveIni | 91.76% | C2 register tie: import-target hoist into EBX (vs direct call + EBX strcat length), `len` guard copy EAX vs EDX, and prologue source-load scheduling |
+| 0x100043d0 | DT_PATH::ResolveIni | 93.19% | C2 register/scheduling tie: prologue source/marker loads before `rep stosd` (vs ECX load + `mov ebp,ecx` after clear), import-target hoist into EBX (vs direct call + EBX first strcat length) |
 | 0x10004580 | DT_PATH::ResolveAt | 83.56% | C2 slot/register tie: `afterKey`/`segmentResume` stack slots and `expandedValue`/`destination` stack order swapped (all array displacements +0x400), token `len` temp EAX vs EDX, final `memcpy` length `dec/inc` vs folded `not ecx` |
 
 ## Missing CRT code closure restored (2026-12-18)

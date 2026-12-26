@@ -111,24 +111,16 @@ void DT_PATH::ResolveIni(char *source)
             cursor = marker;
             if (cursor && keyName && g_iniKeyDelim)
             {
-                int remaining = (int)strlen(cursor);
-                int len = remaining;
+                int len = (int)strlen(cursor);
                 char *dst = keyName;
-                --remaining;
-                if (len != 0)
+                while (len--)
                 {
-                    char delim = g_iniKeyDelim[0];
-                    while (1)
-                    {
-                        if (*cursor == delim)
-                            break;
-                        *dst++ = *cursor++;
-                        if (!remaining--)
-                            break;
-                    }
+                    if (*cursor == g_iniKeyDelim[0])
+                        break;
+                    *dst++ = *cursor++;
                 }
                 *dst = 0;
-                if (remaining > 0)
+                if (len > 0)
                     ++cursor;
             }
             else
