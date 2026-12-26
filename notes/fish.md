@@ -7,17 +7,18 @@ range. The former `CreateEntity` residue was a catalogue split: the reference
 has an out-of-line `FISH::FISH` constructor at `0x10001290`, tail-jumped from
 `CreateEntity`; IDA/Ghidra had merged it into `CreateEntity`. With the
 constructor emitted after `CreateEntity` (non-inline) both bodies match the
-reference bytes exactly. `FISH_UNIT::Update` (raw 96.81) is an effective 100
-compiler tie-break with every reference statement, call, field update and
-branch present; `FISH_GROUP::Update` is raw 100 after writing the loop through
-direct `m_units[i]` member accesses with `m_visible` assigned before the
-sin/cos loads.
+reference bytes exactly. `FISH_UNIT::Update` is raw 100 after keeping the
+pitch sine in its own local before multiplying by `step` and seeding the z
+scale from `cos(m_yaw)` before the in-place `cos(m_pitch)` multiply;
+`FISH_GROUP::Update` is raw 100 after writing the loop through direct
+`m_units[i]` member accesses with `m_visible` assigned before the sin/cos
+loads.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented **27/27** (1 raw tie-break row, effective 100) |
+| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented **27/27** (all raw 100%) |
 | `datacmp --all` | 1 variable, 0 issues (`__pRawDllMain` MATCH) |
 | `verexp` | empty |
 | `vtable` | 4 tables, 100% |
@@ -46,7 +47,7 @@ after `CreateEntity`'s `ret` at `0x1000128a`, and the flow start is visible to
 | 0x10001000 | `FISH_UNIT::FISH_UNIT` (42 B) - zero unit fields, speed 0.25 | `??0FISH_UNIT@@QAE@XZ` | 100 |
 | 0x10001030 | `FISH_UNIT` scalar deleting destructor | `??_EFISH_UNIT@@UAEPAXI@Z` | 100 |
 | 0x10001050 | `FISH_UNIT::~FISH_UNIT` (vptr store) | `??1FISH_UNIT@@UAE@XZ` | 100 |
-| 0x10001060 | `FISH_UNIT::Update` (301 B) - heading/pitch integration, water clamp | `?Update@FISH_UNIT@@QAEXM@Z` | 96.81 effective 100 |
+| 0x10001060 | `FISH_UNIT::Update` (301 B) - heading/pitch integration, water clamp | `?Update@FISH_UNIT@@QAEXM@Z` | 100 |
 | 0x10001190 | `FISH_UNIT::MakeMatrix` (224 B) - 4x4 rotation/translation matrix | `?MakeMatrix@FISH_UNIT@@QAEXPAM@Z` | 100 |
 | 0x10001270 | `CreateEntity` (32 B) - `new 0x6A4`, null check, tail-jump to `FISH::FISH` | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
 | 0x10001290 | `FISH::FISH` (128 B) - Entity vtable, 16 group + 16 unit ctors, FISH vtable, seed | `??0FISH@@QAE@XZ` | 100 |
@@ -188,14 +189,18 @@ accumulators `m_forceX/m_forceZ` at +2C/+30.
 
 ## Residues
 
-1. **`FISH_UNIT::Update` raw 96.81 / effective 100.** The reference uses
-   `fmul st(1)` where our build loads/multiplies in two steps for the yaw
-   product, and uses `fchs; fmul; fadd` where ours folds the negation of pitch
-   into `fsubr`; same values and order of updates, reccmp scores the row
-   effective because the result is indistinguishable.
+None: all 27 function rows are raw 100%.
 
 ## Gotchas
 
+- **`FISH_UNIT::Update` source shape drives the FPU sequence.** Keep the
+  pitch sine in a local before multiplying by `step` (`float verticalDelta =
+  -(float)sin(m_pitch); m_y += verticalDelta * step;`) so VC6 emits
+  `fsin; fchs; fmul st(1); fadd` instead of sinking the negation after the
+  multiply or folding it into `fsubr`. Seed the z scale with
+  `float horizontalScale = (float)cos(m_yaw); horizontalScale *=
+  (float)cos(m_pitch); m_z += horizontalScale * step;`; writing the two `cos`
+  calls in one expression makes VC6 load `m_pitch` first.
 - **`FISH_GROUP::Update` source shape drives the schedule.** Keep the
   function-scope `float inverseDistance = 0.0f;` initializer and the reuse of
   `offsetX`/`offsetZ` for the combined force (together they reproduce the

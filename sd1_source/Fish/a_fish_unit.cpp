@@ -45,9 +45,11 @@ void FISH_UNIT::Update(float delta)
 
     float step = delta * m_speed;
     m_x += (float)sin(m_yaw) * step;
-    float verticalDelta = -(float)sin(m_pitch) * step;
-    m_y += verticalDelta;
-    m_z += (float)cos(m_yaw) * (float)cos(m_pitch) * step;
+    float verticalDelta = -(float)sin(m_pitch);
+    m_y += verticalDelta * step;
+    float horizontalScale = (float)cos(m_yaw);
+    horizontalScale *= (float)cos(m_pitch);
+    m_z += horizontalScale * step;
 
     if (m_y > 0.0f)
         m_y = 0.0f;
