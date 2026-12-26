@@ -21,10 +21,10 @@ below). Structure audit: `gap-unexplained` 0, 0 strong structure-only starts, no
 | `.rdata` / `.data` / `.reloc` | identical (`0x87f` / `0xd20` / `0x57c`) |
 | toolchain | VS6 SP3 (`C2` 12.00.8447) + RTM `VC98\LIB`, `/ML`, `/GX-`; Rich identical including counts (38 / 1 / 40 / 3 / 1 / 10 / 3) |
 
-All rows are at 100: the factory, every Entity stub including the deleting
-destructor, `Init`, `ProcessMessage`, both effective rows (`Realize` 0.9814
-effective 100, `Execute` 0.9661 effective 100) and both tables. The target row
-carries `/Ow`; no open row remains.
+All rows are raw 100 except `Execute` (0.9661, effective 100): the factory,
+every Entity stub including the deleting destructor, `Init`, `ProcessMessage`,
+`Realize` and both tables are exact. The target row carries `/Ow`; no open
+effective row remains.
 
 ## Inventory
 
@@ -42,7 +42,7 @@ first body, the TOUCH shape). IDA 120 / Ghidra 103, crosscheck ok (18 IDA-only).
 | 0x10001050 | `xor eax,eax; ret 8` | `?CreateState@Entity@@UAEKKK@Z` | 100 |
 | 0x10001060 | deleting destructor | catalogued `??_EEXPLOSION@@UAEPAXI@Z` | 100 |
 | 0x10001080 | `Init` (620 B) | `?Init@EXPLOSION@@UAEKPAX@Z` | 100 |
-| 0x100012f0 | `Realize` (472 B) | `?Realize@EXPLOSION@@UAEJKJ@Z` | 0.9814 (effective 100) |
+| 0x100012f0 | `Realize` (472 B) | `?Realize@EXPLOSION@@UAEJKJ@Z` | 100 |
 | 0x100014d0 | `ProcessMessage` (197 B) | `?ProcessMessage@EXPLOSION@@UAEKPAE@Z` | 100 |
 | 0x100015a0 | `Execute` (168 B) | `?Execute@EXPLOSION@@UAEKK@Z` | 0.9661 (effective 100) |
 
@@ -89,9 +89,12 @@ the catalogue; the reference addresses, bodies and vtables all match.
   walks the particles backwards and for `ratio < 1.0f` computes
   `frame = (int)(ratio*8.0f)`,
   `weight = ratio < 0.5f ? 1.0f - 2*ratio : (ratio-0.5f)*2`,
-  `t = counter * 0.001f`, `len = |vel|`, `speed = len*t - t*t*0.0005f`, a
-  **second** `|vel|` for the normalization, `pos = vel/len * speed` (again
-  through a struct local), `scale = (1-ratio)*0.15f`, then
+  `t = counter * 0.001f`, `len = |vel|`, `speed = len*t - (t*t*0.0005f)`, a
+  **second** `|vel|` for the normalization,
+  `normalizedVelocity = velocity / velocityLength`,
+  `position = normalizedVelocity * speed` (both through the `CVECTOR`
+  operators, with `position` then copied into the particle),
+  `scale = (1-ratio)*0.15f`, then
   `DrawGridSprite(pos.x+m_84, pos.y+m_88, pos.z+m_8C, scale, m_handle, weight,
   4, 4, frame)`. The two lengths come from an **inlined helper taking the vector
   by `const` reference** (`EXPLOSION_LENGTH`): VC6 inlines it twice and does
@@ -126,20 +129,16 @@ the catalogue; the reference addresses, bodies and vtables all match.
 
 ## Residues
 
-- `Realize` 0.9814 (0.7750 -> 0.9814): 472 bytes, the complete reference
-  instruction multiset and operands. The two `fsqrt` blocks, anchor `this+0x374`,
-  normalization spills and fill-then-copy particle stores now match exactly.
-  The only difference is a three-instruction C2 scheduler placement in the tail:
-  the reference emits `mov [ecx+8],ebp; mov ecx,[edi+0x37c]; mov
-  edx,[edi+0x10]; mov ebp,[ecx]` before `fstp st(0); fld 1.0; fsub [esi-0x18]`,
-  while ours places `fstp st(0); fld 1.0` before the first two moves and `fsub`
-  before the last two. All instructions and operands are present and identical;
-  only the independent integer-chain/x87-chain order differs. Direct indexing
-  raised the row from 97.52 (local particle pointer) to 98.14; further clean
-  source orders/aliases and `/G3`-`/G6` did not remove the residual scheduler
-  swap.
-- `ProcessMessage` matches exactly (197 B); its former register-coloring
-  residue is resolved by the shared payload-body pointer above.
+No open function residue: `Realize` and `ProcessMessage` match exactly (472 B
+and 197 B), and only `Execute` remains effective 100 / raw 0.9661 (a compiler
+register/branch tie-break with all statements and calls present). `Realize`
+closes raw 100 with the `CVECTOR` operator forms
+`normalizedVelocity = velocity / velocityLength` and
+`position = normalizedVelocity * speed`, plus the parenthesized
+`(elapsedTime * elapsedTime * 0.0005f)` right-hand side of `speed`; this
+reproduces the reference scheduler placement of the integer tail chain
+`mov [ecx+8],ebp; mov ecx,[edi+0x37c]; mov edx,[edi+0x10]; mov ebp,[ecx]`
+before `fstp st(0); fld 1.0; fsub [esi-0x18]` and `push edx; push ecx; fmul`.
 
 - The message body, emitter origin and direction vectors use the original
   common `CVECTOR` (`COMMON_H/cvector.h`); the closed target remains at

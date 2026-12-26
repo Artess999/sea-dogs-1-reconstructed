@@ -120,17 +120,12 @@ long EXPLOSION::Realize(dword, long)
 
             elapsedTime = (float)m_particle[particleIndex].counter * 0.001f;
 
-            speed = EXPLOSION_LENGTH(velocity) * elapsedTime - elapsedTime * elapsedTime * 0.0005f;
+            speed = EXPLOSION_LENGTH(velocity) * elapsedTime - (elapsedTime * elapsedTime * 0.0005f);
 
             velocityLength = EXPLOSION_LENGTH(velocity);
 
-            normalizedVelocity.x = velocity.x / velocityLength;
-            normalizedVelocity.y = velocity.y / velocityLength;
-            normalizedVelocity.z = velocity.z / velocityLength;
-
-            position.x = normalizedVelocity.x * speed;
-            position.y = normalizedVelocity.y * speed;
-            position.z = normalizedVelocity.z * speed;
+            normalizedVelocity = velocity / velocityLength;
+            position = normalizedVelocity * speed;
             m_particle[particleIndex].pos = position;
 
             scale = (1.0f - m_particle[particleIndex].ratio) * 0.15f;
