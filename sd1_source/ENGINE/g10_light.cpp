@@ -340,13 +340,13 @@ void ENGINE_LIGHT_ITEM::ApplyMesh(int, int layerSlot, G10_LAYER_NODE *node)
     float lz = dx * node->matrix[2][0] + dy * node->matrix[2][1] + dz * node->matrix[2][2];
 
     float range;
-    if (exponent > 0.0f)
-        range = (float)pow((double)scale * 32.0, 1.0 / (double)exponent);
-    else
+    if (!(exponent > 0.0f))
         range = 999.9000244140625f;
+    else
+        range = (float)pow((double)scale * 32.0, 1.0 / (double)exponent);
 
     float dist = (float)sqrt((double)(lz * lz + ly * ly + lx * lx));
-    if (range + node->radius < dist)
+    if (dist > range + node->radius)
         return;
 
     float baseRed = r * 255.0f;
@@ -359,6 +359,7 @@ void ENGINE_LIGHT_ITEM::ApplyMesh(int, int layerSlot, G10_LAYER_NODE *node)
     int count = mesh->count;
     if (count <= 0)
         return;
+    int redScaled, greenScaled, blueScaled;
     G10_MESH_VERTEX *verts = mesh->vertices;
     for (int i = 0; i < count; ++i)
     {
@@ -394,14 +395,17 @@ void ENGINE_LIGHT_ITEM::ApplyMesh(int, int layerSlot, G10_LAYER_NODE *node)
             blueOut = 0xFF;
         vertex->color1 = redOut | greenOut | blueOut;
 
+        redScaled = FloatToInt(litRed * 0.1f);
+        greenScaled = FloatToInt(litGreen * 0.1f);
+        blueScaled = FloatToInt(litBlue * 0.1f);
         dword oldColor2 = vertex->color2;
-        dword red2 = (oldColor2 & 0x00FF0000) + (TruncToDword(litRed * 0.1f) << 16);
+        dword red2 = (oldColor2 & 0x00FF0000) + ((dword)redScaled << 16);
         if (red2 > 0x00FF0000)
             red2 = 0x00FF0000;
-        dword green2 = (oldColor2 & 0x0000FF00) + (TruncToDword(litGreen * 0.1f) << 8);
+        dword green2 = (oldColor2 & 0x0000FF00) + ((dword)greenScaled << 8);
         if (green2 > 0x0000FF00)
             green2 = 0x0000FF00;
-        dword blue2 = (oldColor2 & 0x000000FF) + TruncToDword(litBlue * 0.1f);
+        dword blue2 = (oldColor2 & 0x000000FF) + (dword)blueScaled;
         if (blue2 > 0xFF)
             blue2 = 0xFF;
         vertex->color2 = red2 | green2 | blue2;
