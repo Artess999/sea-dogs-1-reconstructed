@@ -9,6 +9,13 @@ struct G04_VEC3
     float z;
 };
 
+struct G04_CACHE_BOUNDS
+{
+    G04_VEC3 m_boundsA;  // +0x00
+    G04_VEC3 m_boundsB;  // +0x0C
+    float m_radius;      // +0x18
+};
+
 // ---------------------------------------------------------------------------
 // Geometry / animation cache methods (0x410110..0x410AC0).
 // ---------------------------------------------------------------------------
@@ -163,14 +170,10 @@ float G04_CACHE::GetBounds(int index, float *outA, float *outB)
     if (index < 0 || index >= m_records[0].m_headerMax)
         return g_f_zero;
 
-    G04_CACHE_RECORD *record = &m_records[index];
-    outA[0] = record->m_unk_10;
-    outA[1] = record->m_unk_14;
-    outA[2] = record->m_unk_18;
-    outB[0] = record->m_unk_1C;
-    outB[1] = record->m_unk_20;
-    outB[2] = record->m_unk_24;
-    return record->m_unk_28;
+    G04_CACHE_BOUNDS *bounds = reinterpret_cast<G04_CACHE_BOUNDS *>(&m_records[index].m_unk_10);
+    *reinterpret_cast<G04_VEC3 *>(outA) = bounds->m_boundsA;
+    *reinterpret_cast<G04_VEC3 *>(outB) = bounds->m_boundsB;
+    return bounds->m_radius;
 }
 
 int G04_CACHE::IsInstanceVisible(int modelHandle, int coreItemId)

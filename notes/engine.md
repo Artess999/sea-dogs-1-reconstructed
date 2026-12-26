@@ -2102,3 +2102,27 @@ inline `__asm` blocks in four ENGINE bodies.
   **91.26%**, Implemented **545/545**, `datacmp --all --verbose` **504
   variables / 0 issues**, `.text` parity `0x2b3da` bytes on both sides;
   `method_queue.py refresh` removes the row from the queue.
+
+## G04_CACHE::GetBounds (2026-12-26)
+
+- `G04_CACHE::GetBounds` (`0x410650`, 88 bytes) is raised from 34.48% to
+  **100.00%**. REA (`ref/rea/ida/ENGINE/asm/410650.asm`; Ghidra
+  `410650.asm`) shows the signed index guard returning `g_f_zero`, a `0x13C`
+  stride record lookup with the bounds block based at `record + 0x10`, two
+  12-byte vector copies to `outA`/`outB`, and the radius return loaded from
+  `record + 0x28`. The reference `push esi`/`pop esi` pair and register roles
+  come from the two POD vector assignments, not from a loop.
+- Source shape: a local `G04_CACHE_BOUNDS` view (`G04_VEC3 m_boundsA`,
+  `G04_VEC3 m_boundsB`, `float m_radius`) over the record's seven existing
+  float fields, with the two `reinterpret_cast<G04_VEC3 *>` vector
+  assignments, reproduces the reference instruction sequence and scheduling
+  exactly.
+- Naming recheck: the canonical symbol is
+  `?GetBounds@G04_CACHE@@QAEMHPAM0@Z`; no reference string names the method or
+  its parameters, so `index`/`outA`/`outB` remain semantic, and the
+  `G04_CACHE_BOUNDS` fields follow the existing `m_boundsA`/`m_boundsB`/
+  `m_boundsRadius` naming in `ENGINE_CORE_API`.
+- Verification: `reccmp --nolib` GetBounds **100.00%**, ENGINE
+  Accuracy/Progress **91.58%**, Implemented **545/545**, `datacmp --all
+  --verbose` **504 variables / 0 issues**, `.text` parity **0x2b36a bytes on
+  both sides**; `method_queue.py refresh` removes the row from the queue.
