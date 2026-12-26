@@ -1022,34 +1022,34 @@ int LAYER::ExecuteNormal(dword DeltaTime)
 
 void LAYER::UpdateEntityTransform(int handle)
 {
-    if (m_entityCount == 0)
-        return;
-    if (handle < 10 || handle >= 0x2800)
-        return;
-    int index = m_handleMap[handle];
-    if (index < 0 || index >= m_entityCount)
-        return;
-    ENGINE_ENTITY *entity = m_entities[index];
-    if (entity == 0)
-        return;
-    if (!(entity->m.m_flags & 0x10))
-        return;
-    int owner = entity->m.m_ownerId;
-    if (owner > 0)
+    if (m_entityCount != 0 && handle >= 10 && handle < 0x2800)
     {
-        if (owner >= 0x2800 || owner < 10)
-            return;
-        int parentIndex = m_handleMap[owner];
-        if (parentIndex < 0 || parentIndex >= m_entityCount)
-            return;
-        ENGINE_ENTITY *parent = m_entities[parentIndex];
-        if (parent == 0)
-            return;
-        ComputeEntityMatrix(entity, parent);
-    }
-    else
-    {
-        ComputeEntityMatrix(entity, 0);
+        int index = m_handleMap[handle];
+        if (index >= 0 && index < m_entityCount && m_entities[index] != 0)
+        {
+            ENGINE_ENTITY *entity = m_entities[m_handleMap[handle]];
+            if (entity != 0 && (entity->m.m_flags & 0x10))
+            {
+                int owner = entity->m.m_ownerId;
+                if (owner <= 0)
+                {
+                    ComputeEntityMatrix(entity, 0);
+                }
+                else if (ReadOwner(entity) < 0x2800)
+                {
+                    if (owner >= 10 && owner < 0x2800)
+                    {
+                        int parentIndex = m_handleMap[owner];
+                        if (parentIndex >= 0 && parentIndex < m_entityCount && m_entities[parentIndex] != 0)
+                        {
+                            ENGINE_ENTITY *parent = m_entities[m_handleMap[owner]];
+                            if (parent != 0)
+                                ComputeEntityMatrix(entity, parent);
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 

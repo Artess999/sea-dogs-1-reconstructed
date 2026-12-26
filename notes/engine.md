@@ -2416,3 +2416,33 @@ inline `__asm` blocks in four ENGINE bodies.
   Accuracy/Progress **92.98%**, Implemented **545/545**, `datacmp --all
   --verbose` **505 variables / 0 issues**, `.text` parity **0x2b4ca bytes on
   both sides**; `method_queue.py refresh` removes the row from the queue.
+
+## LAYER::UpdateEntityTransform (2026-12-26)
+
+- `LAYER::UpdateEntityTransform` (`0x413CF0`, 155 instructions) is raised from
+  **33.00%** to **88.31%**. REA (`ref/rea/ida/ENGINE/asm/413CF0.asm`; Ghidra
+  `413CF0.c`) confirms the handle validation (`m_entityCount`, range
+  10..0x27FF, `m_handleMap` bounds, non-null `m_entities[index]`), the
+  `m_flags & 0x10` guard, the owner split (`owner <= 0` computes the
+  parentless matrix; otherwise a valid non-null parent at `owner < 0x2800` is
+  resolved through the entity table) and the inlined `ComputeEntityMatrix`
+  paths (root rotation matrix or parent-relative angle add and matrix
+  multiply).
+- Source shape: nested `if` guards and the `m_entities[m_handleMap[handle]]`
+  re-index reproduce the reference double entity-null test, and the same
+  predicate-plus-re-index shape for the parent restores the reference parent
+  lookup tests. Naming recheck: the canonical symbol
+  `?UpdateEntityTransform@LAYER@@QAEXH@Z` confirms the method and `int`
+  parameter; no reference string names the parameter, so `handle` remains.
+- Residue: the reference keeps a second `cmp eax,0x2800; jge` in the parent
+  path that VC6 CSEs against the outer `ReadOwner(entity) < 0x2800` guard, and
+  the inlined `G03_Matrix4::SetFromAngles` call setup uses a VC6
+  register/schedule tie (our build stages arguments through `EAX/ECX/EDX` and
+  places the trailing `lea ecx` after the last push, while the reference
+  alternates `EAX/EDX` and places `lea ecx` before the final push). This is
+  the same call-setup residue already recorded for `LAYER::ExecuteNormal`;
+  behaviour is identical.
+- Verification: `reccmp --nolib` UpdateEntityTransform **88.31%**, ENGINE
+  Accuracy/Progress **93.16%**, Implemented **545/545**, `datacmp --all
+  --verbose` **505 variables / 0 issues**; the method remains below 100 and is
+  marked done in the queue as residue.
