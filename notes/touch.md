@@ -11,7 +11,7 @@ set, and the PE structural audit finds no missed module body
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented **9/9**; 8 rows raw exact, `TOUCH::Execute` raw matching 98.36% (effective True) |
+| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented **9/9**; all 9 module rows raw exact |
 | `datacmp --all` | 0 issues (`Variables: 5`) |
 | `verexp` | empty |
 | analysis vs accepted `.text` | `0x4322` bytes on both sides |
@@ -36,7 +36,7 @@ overrides and the shared `Entity` base bodies in the two adjacent vtables at
 | 0x100010f0 | `Entity::Init` | 100 |
 | 0x10001100 | `Entity::ProcessMessage(unsigned long)` (`ret 4`, returns 0) | 100 |
 | 0x10001110 | `TOUCH::ProcessMessage` | 100 |
-| 0x100011f0 | `TOUCH::Execute` | 98.36 raw / 100 effective |
+| 0x100011f0 | `TOUCH::Execute` | 100 |
 
 ## Contract facts proved by TOUCH
 
@@ -69,19 +69,15 @@ overrides and the shared `Entity` base bodies in the two adjacent vtables at
   (`float *dst = scene->m_value; const float *src = &scene->m_pos.x;` with
   `dst[i] = src[i]`). Direct field assignments let VC6 pipeline the loads,
   and `memcpy`/`CVECTOR` struct assignment change the sequence further and
-  lower the row (88.52 / 54.96 / 35.29 respectively). The reference schedules
-  the `m_service` load (`[esi+0x48c]`) one instruction before the final store
-  (`[eax+0x154]`); our build places it immediately after that store. That is
-  a pure scheduler tie-break: no instruction is missing and functional
-  behaviour is identical, giving raw matching 98.36% / effective 100.00%
-  (reccmp prints `100.00%*`).
+  lower the row (88.52 / 54.96 / 35.29 respectively). The `m_service` pointer
+  is cached in a local (`SERVICE *service = m_service;`) before the final
+  component copy and invoked through that local; this makes C2 emit the
+  service load at `[esi+0x48c]` before the final store to `[eax+0x154]` and
+  reproduces the reference schedule exactly (100.00%).
 
 ## Residue
 
-None outstanding. The only raw diff is the single scheduler tie-break in
-`TOUCH::Execute` described above (reference `mov ecx,[esi+0x48c]` before the
-last `mov [eax+0x154],edx`; ours after), which the effective metric accepts
-at 100.00%.
+None outstanding. All 9 module functions and both vtables match raw 100.00%.
 
 ## History (details in git)
 

@@ -43,8 +43,9 @@ dword TOUCH::Execute(dword delta)
         dst[2] = src[2];
         dst[3] = src[3];
         dst[4] = src[4];
+        SERVICE *service = m_service;
         dst[5] = src[5];
-        m_service->UpdateEntityTransform(scene->m_id);
+        service->UpdateEntityTransform(scene->m_id);
     }
     return 1;
 }
