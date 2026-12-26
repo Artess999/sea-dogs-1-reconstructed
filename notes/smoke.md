@@ -105,8 +105,8 @@ reference's `add eax,0x10/4; mov [ebp+8],eax` parameter-slot updates.
 | 0x10002120 | `CSmokeContainer` scalar deleting destructor (32 clouds) | `??_GCSmokeContainer@@UAEPAXI@Z` | 100 |
 | 0x10002160 | `CSmokeContainer::Init` | `?Init@CSmokeContainer@@UAEKPAX@Z` | 100 |
 | 0x10002220 | `CSmokeContainer::ProcessMessage` | `?ProcessMessage@CSmokeContainer@@UAEKPAUMESSAGE@@@Z` | **83.82** |
-| 0x100023c0 | `CSmokeContainer::f4` (draw 32 clouds) | `?f4@CSmokeContainer@@UAEKKK@Z` | 100 |
-| 0x10002400 | `CSmokeContainer::Realize` (coordinator wind, update) | `?Realize@CSmokeContainer@@UAEKK@Z` | 100 |
+| 0x100023c0 | `CSmokeContainer::Realize` (draw 32 clouds) | `?Realize@CSmokeContainer@@UAEJKJ@Z` | 100 |
+| 0x10002400 | `CSmokeContainer::Execute` (coordinator wind, update) | `?Execute@CSmokeContainer@@UAEKK@Z` | 100 |
 
 ## Object layout and behaviour notes
 
@@ -136,7 +136,7 @@ reference's `add eax,0x10/4; mov [ebp+8],eax` parameter-slot updates.
   context-3 service; `ProcessMessage` handles type `0x0E` with payload
   duration/flags/floats, bit 0x80 clears all clouds (`m_active=0` +
   `CFireFort::Reset`), otherwise activates the first inactive cloud;
-  `f4` draws active clouds; `Realize` reads coordinator slots at vtable
+  `Realize` draws active clouds; `Execute` reads coordinator slots at vtable
   `+0x2C(1)` / `+0x2C(0)*0.2f` for angle/radius and updates active clouds.
 
 ## Residues (compiler tie-breaks only)
