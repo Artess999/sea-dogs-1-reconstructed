@@ -213,6 +213,31 @@ differences are compiler code-generation choices, not missing statements.
    form moves the loop-2 picks without adding instructions. The remaining
    difference is a local-rotation register-choice tie-break ignored by the
    effective metric.
+
+   Follow-up compiler-source check against `C2.DLL` 12.00.8447: the
+   initialised `g_local_register_order` at `0x107adff4` is
+   `[1,2,3,7,8,4,6,0]` (EAX, ECX, EDX, ESI, EDI, EBX, EBP, 0), so
+   selecting EAX leaves the cursor on ECX, selecting EDX advances past the
+   rotatable prefix and wraps to EAX, and `select_local_register.c` only
+   bypasses the rotation through the `order_next` preference (or a conflict
+   against EDX). Thus the reference loop-2 FindEntityByName can only pick EAX
+   if its vtable temp has an EAX preference or if EDX is unavailable at that
+   selection; after loop-1 SelectNextEntity the cursor is on ECX. Additional
+   2026-12-26 probes tested both mechanisms without finding a clean source
+   form: VAPI `FindEntityByName`/`GetEntity`/`SelectNextEntity`
+   return/parameter combinations, global string linkage/constness,
+   entityId/entity type and cast matrices (`int`/`long`/`dword`/unsigned,
+   `void*`/`char*`), `register`/const/volatile qualifiers, alternative local
+   names in the same C1XX hash buckets (0/7), C++ reference aliases
+   (`const int&`, `VAPI&`, pointer/entity references), inline identity/cast/
+   accessor/reference helper wrappers around loop-1 and loop-2 operations,
+   pointer/array/offset field spellings, float identity expressions and local
+   float temporaries, labels/empty scopes and goto CFG shapes, scoped and
+   initialised declarations, and arithmetic/cast/comma wrappers around the
+   calls. Every variant either emitted the baseline 124-instruction listing
+   (including the two handler-thunk bytes) with the same `eax,edx,eax`/
+   `edx,eax,edx` picks or added instructions/stack slots; none moved the
+   rotation to the reference picks at unchanged output.
 2. **`CAM_TWN::Execute` 86.11 (308-instruction reference body / 399 including
    catch funclets).** All 13 calls match and are in reference order; the
    `m_4F0` selection uses the reference `jne` fixed-id layout, the locked
