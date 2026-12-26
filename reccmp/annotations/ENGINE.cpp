@@ -2634,6 +2634,9 @@ char g_strFormatEntityPathAlt[21];
 // GLOBAL: ENGINE 0x004373A4
 char g_strTraceRemoveLightNegativeId[42];
 
+// GLOBAL: ENGINE 0x004373D0
+float g_lightColor2Scale;
+
 // GLOBAL: ENGINE 0x004373D8
 char g_strWindowClassName[14];
 
