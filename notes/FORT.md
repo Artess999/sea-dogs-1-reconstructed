@@ -5,7 +5,7 @@ module bodies implemented and matched; `datacmp` **18 variables / 0 issues**;
 `verexp` empty; all three vtables 100%; Rich `LIB-DIFF` (3 module TUs
 `0x0b/8447` match); PE structural audit clean in the module range. Nineteen
 rows are exact; two rows are open compiler tie-breaks:
-`FORT::ProcessMessage` 0.9468 and `FORT::FindTarget` 0.7831. Every reference
+`FORT::ProcessMessage` 0.9468 and `FORT::FindTarget` 0.8510. Every reference
 statement, call, handler, field offset, global read, event format and switch
 arm is present.
 
@@ -13,17 +13,17 @@ arm is present.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.71%**, Progress **98.71%**, Implemented **100.00% (21 / 21)** |
-| exact rows | 19/21 functions at 1.0 + 3 vtables at 100%; open rows: `ProcessMessage` 0.9468, `FindTarget` 0.7831 |
+| `reccmp --nolib` | Accuracy **99.04%**, Progress **99.04%**, Implemented **100.00% (21 / 21)** |
+| exact rows | 19/21 functions at 1.0 + 3 vtables at 100%; open rows: `ProcessMessage` 0.9468, `FindTarget` 0.8510 |
 | `datacmp --all --verbose` | **18 variables, 0 issues**, all MATCH: `g_funcInitName`, `g_funcProcessName`, `g_funcExecuteName`, `g_smoke`, `g_damage`, `g_fortCannon1`, `g_fortCannon2`, `g_fort`, `g_fsll`, `g_llFff`, `g_fhit`, `g_fortExecuteSys`, `g_ss`, `g_explosion`, `g_lLFffFf`, `g_log`, `_TI1H`, `_TI2PAD` |
 | `verexp` | empty (exit 0) |
 | `vtable` | **3 tables, 100%**: `FORT_BASE` `0x100080a8`, `Entity` `0x100080d4`, `FORT` `0x10008150` |
-| `.text` | ref `0x60ba`, accepted/analysis `0x60ea` (analysis parity equal: `0x60ea` both sides) |
+| `.text` | ref `0x60ba`, accepted/analysis `0x60ca` (analysis parity equal: `0x60ca` both sides) |
 | `.rdata` | ref `0xc3d`, accepted `0xc2d`, analysis `0xc5d` (debug-directory shift) |
 | `.data` | ref `0xef8`, accepted/analysis `0xe40` (module string/global block exact at `0x10009030..0x100090c7`, `g_log` `0x10009960`) |
 | `.reloc` | ref `0x794`, ours `0x73c` |
 | toolchain | VS6 **SP3** (`0x0b/8447` module objects, **3** TUs) + RTM `VC98\LIB`, `/ML`, `/GX-`; `CL.EXE` 12.00.8168, `C1`/`C1XX` 12.00.8472, `C2` 12.00.8447, `LINK` 6.00.8447; target flags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`; Rich `LIB-DIFF` |
-| analysis parity | `.text 0x60ea bytes on both sides` (`build_debug_vc6.py --target FORT`) |
+| analysis parity | `.text 0x60ca bytes on both sides` (`build_debug_vc6.py --target FORT`) |
 | structure audit | module range `0x10001000..0x10002060`: **0** audit spans (no `code`/`unclassified`/`padding` span in the module range), 0 strong structure-only starts; all 37 audit spans are CRT/library at or above `0x10002127`; `blindspots`: `gap-unexplained: 2 (0 with non-padding bytes)`, 2 outside-IDA weak starts (`0x100017cc` is ProcessMessage EH metadata bytes, `0x100068e8` is CRT), 0 strong |
 
 The `/GX` alternative was tested and rejected: it adds SEH frames to
@@ -75,7 +75,7 @@ is clean.
 | 0x10001370 | `FORT::ProcessMessage`: lazy damage handle, message 0x0E/0x19/0xF0AA, target update/release, fsll/ss/ll_fff/fhit events, FindTarget | `?ProcessMessage@FORT@@UAEKPAE@Z` | 94.68 |
 | 0x100017e0 | `FORT::f4`: release valid records, `m_meshService->v26(m_id)` | `?f4@FORT@@UAEKKK@Z` | 100 |
 | 0x10001820 | `FORT::Realize`: throw `g_fortExecuteSys` if `!m_50`, release valid records | `?Realize@FORT@@UAEKK@Z` | 100 |
-| 0x10001900 | `FORT::FindTarget`: slot search, matrix transform, nearest point search, key/collect/event/verify | `?FindTarget@FORT@@QAEXMMMMM@Z` | 78.31 |
+| 0x10001900 | `FORT::FindTarget`: slot search, matrix transform, nearest point search, key/collect/event/verify | `?FindTarget@FORT@@QAEXMMMMM@Z` | 85.10 |
 | 0x10001c90 | `FORT::UpdateTarget`: key tolerance, group/point search, collect/release | `?UpdateTarget@FORT@@QAEDKH@Z` | 100 |
 | 0x10001e10 | `FORT::CollectTargets`: group point release list, distance filter 0.09, 128 nearest hits | `?CollectTargets@FORT@@QAEXHMMM@Z` | 100 |
 | 0x10001fa0 | `FORT::ReleaseTargets`: clear point `+0x14/+0x18` per record hit, grouped `v21` lookup | `?ReleaseTargets@FORT@@QAEXH@Z` | 100 |
@@ -139,19 +139,27 @@ is clean.
    CRT `.data` (normalized by the `GLOBAL` marker in reccmp). Every reference
    statement, call, handler, field offset, global read, event format and switch
    arm is present.
-2. **`FORT::FindTarget` 78.31 (912-byte reference body).** All logic is
-   present: 16-slot scan, matrix translation/transform `tx/ty/tz`, group point
-   loop, squared-distance `<=` best, key derivation and final key verify.
-   The source now reuses the `x/y/z` working parameters for the transformed
-   delta and target coordinates while saving the shell originals for the smoke
-   event, matching the reference argument/home-slot layout, the forward
-   transform loads and the `ez/ey/ex` point-loop order. The remaining difference is
-   integer register allocation/spill selection: the reference spills `slot`
-   to `[esp+0x10]` and keeps `best`/`gi` in `ebx`/`ebp`; our build keeps
-   `slot` in `ebp`, `gi` in `ebx` and spills `best` to `[esp+0x10]`, with the
-   resulting post-loop register roles. No call, event operand, key step,
-   transform or store is absent.
-3. **Diagnostics outside acceptance.** `.text` is 0x30 longer (`0x60ea` vs
+2. **`FORT::FindTarget` 85.10 (912-byte reference body).** All logic is
+   present: 16-slot scan (pointer walk over `m_records`), matrix
+   translation/transform `tx/ty/tz`, group point loop, squared-distance `<=`
+   best, key derivation and final key verify. The source reuses the `x/y/z`
+   working parameters for the transformed delta and target coordinates while
+   saving the shell originals for the smoke event, matching the reference
+   argument/home-slot layout, the forward transform loads and the `ez/ey/ex`
+   point-loop order; the point loop is `while (left > 0)`, the first key branch
+   is laid out as `if (!m_systemData) ... else ...`, and the success path
+   returns with a shared zero-target tail. Those forms match the reference
+   point-loop preheader and final block layout. The reference spills `slot` to
+   `[esp+0x10]` and keeps `best`/`gi` in `ebx`/`ebp`; our build also spills
+   `slot` to `[esp+0x10]`, but the remaining integer coloring swaps
+   `best`/`gi` (`best` in `ebp`, `gi` in `ebx`) and reloads `slot` into `edi`
+   rather than `ebp`, with the resulting post-loop register roles. The
+   `slot > 15` exit test emits `cmp ecx,0xf; jg` instead of the reference
+   `cmp ecx,0x10; jge`. Source probes around the loop/conditions, casts,
+   header-signature variants, inline key helpers and per-function options
+   either keep the coloring or change instruction forms; no call, event
+   operand, key step, transform or store is absent.
+3. **Diagnostics outside acceptance.** `.text` is 0x10 longer (`0x60ca` vs
    `0x60ba`), `.rdata` accepted `0xc2d` vs `0xc3d` (analysis `0xc5d`),
    `.data` `0xe40` vs `0xef8`, `.reloc` `0x73c` vs `0x794`. Rich is
    `LIB-DIFF`: the three module TUs `0x0b/8447 x3` match the reference; the

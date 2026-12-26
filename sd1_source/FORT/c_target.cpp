@@ -8,12 +8,13 @@ extern char g_lLFffFf[];
 void FORT::FindTarget(float x, float y, float z, float dirYawSin, float dirYawCosine)
 {
     int slot;
-    for (slot = 0; slot < 16; ++slot)
+    FORT_RECORD *rec = m_records;
+    for (slot = 0; slot < 16; ++slot, ++rec)
     {
-        if (m_records[slot].id < 0)
+        if (rec->id < 0)
             break;
     }
-    if (slot >= 16)
+    if (slot > 15)
         return;
 
     float shellPosX = x;
@@ -46,7 +47,7 @@ void FORT::FindTarget(float x, float y, float z, float dirYawSin, float dirYawCo
         {
             FORT_POINT *p = points;
             int left = count;
-            do
+            while (left > 0)
             {
                 float ez = p->z - tz;
                 float ey = p->y - ty;
@@ -63,7 +64,7 @@ void FORT::FindTarget(float x, float y, float z, float dirYawSin, float dirYawCo
                 ++p;
                 ++total;
                 --left;
-            } while (left);
+            }
         }
     }
 
@@ -73,15 +74,15 @@ void FORT::FindTarget(float x, float y, float z, float dirYawSin, float dirYawCo
     m_records[slot].id = best;
 
     dword key;
-    if (m_systemData)
+    if (!m_systemData)
+    {
+        key = 0xFFFFFFFF;
+    }
+    else
     {
         FORT_EVENT_DATA *eventData =
             (FORT_EVENT_DATA *)((VAPI *)m_api->GetCoreInterface(-1))->Send_Message(0xBC5, 0, 0xFFFFFFFF, 0);
         key = ((eventData->day + 31 * eventData->month + 365 * eventData->year) % 0xFFFE) + 1;
-    }
-    else
-    {
-        key = 0xFFFFFFFF;
     }
     m_records[slot].key = key;
 
@@ -103,14 +104,12 @@ void FORT::FindTarget(float x, float y, float z, float dirYawSin, float dirYawCo
                 (FORT_EVENT_DATA *)((VAPI *)m_api->GetCoreInterface(-1))->Send_Message(0xBC5, 0, 0xFFFFFFFF, 0);
             dword currentKey = ((eventData->day + 31 * eventData->month + 365 * eventData->year) % 0xFFFE) + 1;
             if (m_records[slot].key == currentKey)
+            {
                 m_systemData->targets[slot] = (m_records[slot].key << 16) | ((dword)m_records[slot].id & 0xFFFF);
-            else
-                m_systemData->targets[slot] = 0;
+                return;
+            }
         }
-        else
-        {
-            m_systemData->targets[slot] = 0;
-        }
+        m_systemData->targets[slot] = 0;
     }
 }
 
