@@ -237,10 +237,9 @@ int ENGINE_FONT_MANAGER::MeasureText(int fontIndex, const char *text)
         return 0;
 
     double total = g_f_zero;
-    const char *p = text;
-    while (*p)
+    for (int index = 0; text[index]; ++index)
     {
-        int glyphIndex = m_fonts[fontIndex]->m_charMap[*p];
+        int glyphIndex = m_fonts[fontIndex]->m_charMap[text[index]];
         m_glyphRect = m_fonts[fontIndex]->m_glyphs[glyphIndex];
         m_tempRect.left = 0.0f;
         m_tempRect.top = 0.0f;
@@ -251,8 +250,6 @@ int ENGINE_FONT_MANAGER::MeasureText(int fontIndex, const char *text)
 
         if (glyphIndex < m_fonts[fontIndex]->m_glyphCount)
             total += (double)width;
-
-        ++p;
     }
     return (int)total;
 }

@@ -2865,3 +2865,30 @@ inline `__asm` blocks in four ENGINE bodies.
   Accuracy/Progress **97.90% / 97.54%**, `datacmp --all --verbose` **0
   issues**; `method_queue.py refresh` keeps the row and it is marked done as
   a register/slot-allocation residue.
+
+## ENGINE_FONT_MANAGER::MeasureText (2026-12-26)
+
+- `ENGINE_FONT_MANAGER::MeasureText` (`0x40DE30`) is raised from 91.04% to
+  **100.00%** matching. REA IDA `ref/rea/ida/ENGINE/asm/40DE30.asm` and Ghidra
+  `pseudocode/functions/40DE30.c` show the reference walks the string with a
+  pointer in the argument slot and tests the first byte before entering the
+  loop.
+- Source shape: rewriting the loop from a local `p` pointer to
+  `for (int index = 0; text[index]; ++index)` with direct
+  `m_fonts[fontIndex]->m_charMap[text[index]]` indexing makes VC6 strength
+  reduce the index to the reference `ebx`/`[esp+0x14]` pointer induction
+  (`c2/globopt/strength_reduce_loop.c`,
+  `sr_materialize_iv_address_uses.c`), reproducing the reference
+  `fld g_f_zero` / `push ebx` / `mov ebx,text` / `mov dl,[ebx]` check,
+  `lea esi,[ecx+0x4d4]` spill order and shared `pop ebx` after `__ftol`
+  instruction-for-instruction. The previous local-pointer form left only the
+  pointer-spill rotation tie-break (91.04%).
+- Naming recheck: canonical symbol
+  `?MeasureText@ENGINE_FONT_MANAGER@@QAEHHPBD@Z`; no reference string names
+  the locals; `index` remains semantic.
+- Verification: `reccmp --nolib` MeasureText **100.00%**, ENGINE
+  Accuracy/Progress **97.92% / 97.56%**, Implemented **543/545**, `.text`
+  parity **0x2f56a bytes on both sides**, `datacmp --all --verbose` **502
+  variables / 0 issues**; `update_html.py ENGINE` wrote `ENGINE.html`,
+  `ENGINE_full.html` and refreshed `index.html`; `method_queue.py refresh`
+  removes the row from the queue, so it is not marked `done`.
