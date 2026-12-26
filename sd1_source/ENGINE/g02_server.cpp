@@ -1775,29 +1775,22 @@ int ENGINE_SERVER::GetCoreId(int handle)
 
 int ENGINE_SERVER::DestroyCore(int handle)
 {
-    if (m_coreCount <= 0)
-        return 0;
-    if (handle < 0 || handle >= 1024)
+    if (GetCoreIndex(handle) < 0)
         return 0;
     int index = m_coreIndexMap[handle];
-    if (index < 0 || index >= 1024)
-        return 0;
-    LAYER *core = m_cores[index];
-    if (!core)
+    if (!m_cores[index])
         return 0;
 
-    delete core;
+    delete m_cores[index];
     m_cores[index] = 0;
 
-    int last = m_coreCount - 1;
-    if (index < last)
+    if (index < m_coreCount - 1)
     {
         do
         {
-            LAYER *next = m_cores[index + 1];
-            m_cores[index] = next;
-            m_coreIndexMap[next->m_layerTag] = index;
-            next->SetLayerIndex(index);
+            m_cores[index] = m_cores[index + 1];
+            m_coreIndexMap[m_cores[index]->m_layerTag] = index;
+            m_cores[index]->SetLayerIndex(index);
             ++index;
         } while (index < m_coreCount - 1);
     }
