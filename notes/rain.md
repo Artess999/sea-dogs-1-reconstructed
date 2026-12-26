@@ -194,3 +194,14 @@ instruction exact (`Accuracy 100.00%`, `Progress 100.00%`).
 - The source files are `sd1_source/Rain/RAIN.h`, `a_base.cpp`, `b_rain.cpp`;
   `targets.json` carries `"cflags": ["/Ow"]` for Rain. Rich remains
   `COMPILER-MATCH`; `/Oa`/`/Os`/`/Oy-` or `/Op` do not reproduce the reference.
+
+## RAIN_DROP vector type replaced by CVECTOR (2026-12-26)
+
+- Removed the local `RAIN_DROP` three-float POD from `sd1_source/Rain/RAIN.h`.
+  `RAIN::m_drops[700]` and the `Init`/`DrawDrops`/`Execute` locals now use the
+  shared `CVECTOR` type; the local `CVECTOR + RAIN_DROP` overload in
+  `b_rain.cpp` was removed in favour of the shared `CVECTOR` operator.
+- Verification: `reccmp --nolib` has no row changes; Rain Accuracy/Progress
+  remain **100.00% / 100.00%**, Implemented **100.00% (18 / 18)**,
+  `reccmp-datacmp --all --verbose` **1 variable / 0 issues**, `.text` parity
+  **0x5382 bytes on both sides**.

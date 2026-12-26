@@ -13,13 +13,6 @@
 // Rain.dll: falling rain drops with a splash ring on the sea surface.
 // The object is 0x60D4 bytes: the standard 0x158 entity base, the two texture
 // handles, the drop and splash pools, and the view/service pointers.
-struct RAIN_DROP
-{
-    float x;  // +0x00
-    float y;  // +0x04
-    float z;  // +0x08
-};
-
 struct RAIN_SPLASH
 {
     CVECTOR pos;  // +0x00
@@ -127,7 +120,7 @@ public:
 
     long m_dropTexture;            // +0x158 (cloud.tf)
     long m_splashTexture;          // +0x15C (spl_rain.tf)
-    RAIN_DROP m_drops[700];        // +0x160 .. +0x222F
+    CVECTOR m_drops[700];          // +0x160 .. +0x222F
     int m_dropCount;               // +0x2230
     RAIN_SPLASH m_splashes[1000];  // +0x2234 .. +0x60B3
     int m_splashCount;             // +0x60B4

@@ -8,11 +8,6 @@
 #define RAIN_MAX_DROPS 700
 #define RAIN_MAX_SPLASHES 1000
 
-static inline CVECTOR operator+(const CVECTOR &left, const RAIN_DROP &right)
-{
-    return CVECTOR(left.x + right.x, left.y + right.y, left.z + right.z);
-}
-
 // The drop mesh is built into a pair of module-local buffers. The reference
 // leaves an unreferenced 8-byte slot between the vertices and the triangles;
 // keep the slot so the buffers sit at the module's .data offsets.
@@ -66,7 +61,7 @@ dword RAIN::Init(void *api)
         return 0;
 
     m_dropCount = 100;
-    RAIN_DROP originDrop;
+    CVECTOR originDrop;
     for (int dropIndex = 0; dropIndex < m_dropCount; ++dropIndex)
         m_drops[dropIndex] = originDrop;
 
@@ -113,7 +108,7 @@ void RAIN::DrawDrops()
     {
         for (int dropIndex = 0; dropIndex < dropCount; ++dropIndex)
         {
-            RAIN_DROP drop = m_drops[dropIndex];
+            CVECTOR drop = m_drops[dropIndex];
 
             vertices[0].color = 0x00555555;
             CVECTOR yzTopBack = viewPos + drop + CVECTOR(0.0f, 0.007f, -0.0003f);
@@ -221,7 +216,7 @@ dword RAIN::Execute(dword delta)
     {
         if (m_dropCount < RAIN_MAX_DROPS)
         {
-            RAIN_DROP drop;
+            CVECTOR drop;
             float randomValue = (float)rand() / 32767.0f;
             drop.x = randomValue * 0.8f - 0.4f;
             drop.y = 1.5f;
