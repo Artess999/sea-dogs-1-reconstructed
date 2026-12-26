@@ -61,8 +61,8 @@ void TACTIC::DrawShips()
     float halfHeight = (g_mapRect.bottom - g_mapRect.top) * 0.5f;
     float radiusSq;
     radiusSq = halfHeight * halfHeight;
-    float centerY = halfHeight + g_mapRect.top;
     float centerX = (g_mapRect.right - g_mapRect.left) * 0.5f + g_mapRect.left;
+    float centerY = halfHeight + g_mapRect.top;
 
     int ourFormation = (int)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38E, m_ourCountSpin, 0xFFFFFFFF, 0);
     int enemyFormation = (int)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38E, m_enemyCountSpin, 0xFFFFFFFF, 0);
@@ -134,20 +134,21 @@ void TACTIC::DrawShips()
                         break;
                 }
 
-                double gridX = (float)(cell % 9 - 4) * 3.0f;
-                double gridY = (float)(cell / 9 - 4) * 3.0f;
-                float rotatedX = gridY * sinAngle + gridX * cosAngle;
+                float gridX = (float)(cell % 9 - 4) * 3.0f;
+                float gridY = (float)(cell / 9 - 4) * 3.0f;
                 float rotatedY = gridY * cosAngle - gridX * sinAngle;
                 float scale = g_mapScale / (g_drawScale * 1.25f);
+                float rotatedX = gridY * sinAngle + gridX * cosAngle;
                 float pixelX = rotatedX / scale + originX;
                 float pixelY = rotatedY / scale + originY;
-
                 RECT_F quadCoords;
                 quadCoords.left = pixelX + centerX;
                 quadCoords.right = pixelX + centerX + 1.0f;
                 quadCoords.top = pixelY + centerY;
                 quadCoords.bottom = pixelY + centerY + 1.0f;
-                if (pixelY * pixelY + pixelX * pixelX > radiusSq)
+                if ((rotatedY / scale + originY) * (rotatedY / scale + originY)
+                        + (rotatedX / scale + originX) * (rotatedX / scale + originX)
+                    > radiusSq)
                 {
                     outOfBounds = 1;
                 }
@@ -184,9 +185,9 @@ void TACTIC::DrawShips()
                     float offsetX = cornerXOffsets[cornerIndex] * 0.0235;
                     float offsetY = cornerYOffsets[cornerIndex] * 0.0435;
                     float rotatedY = (float)(offsetY * cosAngle - offsetX * sinAngle);
-                    marker[cornerIndex].y = (float)(rotatedY * screenHeight + originY + centerY);
                     marker[cornerIndex].x =
                         (float)((offsetY * sinAngle + offsetX * cosAngle) * screenWidth + originX + centerX);
+                    marker[cornerIndex].y = (float)(rotatedY * screenHeight + originY + centerY);
                 }
                 marker[4] = marker[0];
                 m_service->DrawProjectedTriangles((dword)&marker[0], m_windTexture);
