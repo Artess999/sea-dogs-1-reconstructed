@@ -386,20 +386,15 @@ dword WS_SLIDER::ProcessMessage(dword msg, dword, dword)
             if (!m_rect.IsInside(point.x, point.y))
                 return 0;
 
-            long cursorX = point.x;
-            long knobX = m_knobX;
-
             m_dragOffset = -300;
 
-            if (cursorX < knobX)
+            if (point.x < m_knobX)
                 m_drag = 0;
 
-            long knobRight = knobX + m_handleW;
-
-            if (cursorX > knobRight)
+            if (point.x > m_knobX + m_handleW)
                 m_drag = 2;
 
-            if (cursorX >= knobX && cursorX <= knobRight)
+            if (point.x >= m_knobX && point.x <= m_knobX + m_handleW)
                 m_drag = 1;
 
             TrackPoint(&point);
