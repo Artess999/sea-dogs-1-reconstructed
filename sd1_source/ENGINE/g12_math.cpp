@@ -100,63 +100,36 @@ void ENGINE_G12_RENDERER::SetupCamera(float posX, float posY, float posZ, float 
     m_cosNegZ = cos(negZ);
     m_sinNegZ = sin(negZ);
 
-    float invTan = m_projInvTan;
-    float aspect = m_projAspect;
-    float negInvTan = -invTan;
-    float negAspect = -aspect;
-    float savedNegInvTan = negInvTan;
-    float savedAspect = aspect;
-    float savedNegInvTan2 = negInvTan;
-    float frustum0X = negAspect - savedAspect;
-    float frustum0Y = negInvTan - negInvTan;
-    float frustum0Z = savedAspect * negInvTan - negInvTan * negAspect;
-    float frustum0Length = sqrt(frustum0X * frustum0X + frustum0Z * frustum0Z + frustum0Y * frustum0Y);
-    GeometryVec3 temp;
-    GeometryVec3 *pvec = temp.Set(frustum0X / frustum0Length, frustum0Y / frustum0Length, frustum0Z / frustum0Length);
-    m_frustum[0].x = pvec->m_x;
-    m_frustum[0].y = pvec->m_y;
-    m_frustum[0].z = pvec->m_z;
+    CVECTOR v1(-m_projInvTan, -m_projAspect, 1.0f);
+    CVECTOR v2(-m_projInvTan, m_projAspect, 1.0f);
 
-    float invTan2 = m_projInvTan;
-    negInvTan = invTan2;
-    float aspect2 = m_projAspect;
-    negAspect = aspect2;
-    float aspect2Saved = negAspect;
-    float invTan2Saved = negInvTan;
-    float frustum3X = savedAspect - negAspect;
-    float frustum3Y = negInvTan - savedNegInvTan2;
-    float frustum3Z = negAspect * savedNegInvTan - savedAspect * negInvTan;
-    float frustum3Length = sqrt(frustum3X * frustum3X + frustum3Z * frustum3Z + frustum3Y * frustum3Y);
-    pvec = temp.Set(frustum3X / frustum3Length, frustum3Y / frustum3Length, frustum3Z / frustum3Length);
-    m_frustum[3].x = pvec->m_x;
-    m_frustum[3].y = pvec->m_y;
-    m_frustum[3].z = pvec->m_z;
-
-    float invTan3 = m_projInvTan;
-    float aspect3 = m_projAspect;
-    float negAspect3 = -aspect3;
-    float frustum1X = aspect2Saved - negAspect3;
-    float frustum1Y = invTan3 - invTan2Saved;
-    float frustum1Z = negAspect3 * negInvTan - negAspect * invTan3;
-    float frustum1Length = sqrt(frustum1Z * frustum1Z + frustum1Y * frustum1Y + frustum1X * frustum1X);
-    pvec = temp.Set(frustum1X / frustum1Length, frustum1Y / frustum1Length, frustum1Z / frustum1Length);
-    m_frustum[1].x = pvec->m_x;
-    m_frustum[1].y = pvec->m_y;
-    m_frustum[1].z = pvec->m_z;
-
-    float negInvTan4 = -m_projInvTan;
-    float negAspect4 = -m_projAspect;
-    float frustum2X = negAspect3 - negAspect4;
-    float frustum2Y = negInvTan4 - invTan3;
-    float frustum2Z = negAspect4 * invTan3 - negAspect3 * negInvTan4;
-    temp.m_x = frustum2X;
-    temp.m_y = frustum2Y;
-    temp.m_z = frustum2Z;
-    float frustum2Length = (float)sqrt(GeometryLengthSquared(&temp.m_x));
-    pvec = temp.Set(frustum2X / frustum2Length, frustum2Y / frustum2Length, frustum2Z / frustum2Length);
-    m_frustum[2].x = pvec->m_x;
-    m_frustum[2].y = pvec->m_y;
-    m_frustum[2].z = pvec->m_z;
+    {
+        CVECTOR plane = v1 ^ v2;
+        float len = (float)sqrt(plane.x * plane.x + plane.z * plane.z + plane.y * plane.y);
+        GeometryVec3 temp;
+        m_frustum[0] = *reinterpret_cast<CVECTOR *>(temp.Set(plane.x / len, plane.y / len, plane.z / len));
+    }
+    {
+        v1 = CVECTOR(m_projInvTan, m_projAspect, 1.0f);
+        CVECTOR plane = v2 ^ v1;
+        float len = (float)sqrt(plane.x * plane.x + plane.z * plane.z + plane.y * plane.y);
+        GeometryVec3 temp;
+        m_frustum[3] = *reinterpret_cast<CVECTOR *>(temp.Set(plane.x / len, plane.y / len, plane.z / len));
+    }
+    {
+        v2 = CVECTOR(m_projInvTan, -m_projAspect, 1.0f);
+        CVECTOR plane = v1 ^ v2;
+        float len = (float)sqrt(plane.x * plane.x + plane.z * plane.z + plane.y * plane.y);
+        GeometryVec3 temp;
+        m_frustum[1] = *reinterpret_cast<CVECTOR *>(temp.Set(plane.x / len, plane.y / len, plane.z / len));
+    }
+    {
+        v1 = CVECTOR(-m_projInvTan, -m_projAspect, 1.0f);
+        CVECTOR plane = v2 ^ v1;
+        float len = (float)sqrt(GeometryLengthSquared(&plane.x));
+        GeometryVec3 temp;
+        m_frustum[2] = *reinterpret_cast<CVECTOR *>(temp.Set(plane.x / len, plane.y / len, plane.z / len));
+    }
 }
 
 // ---------------------------------------------------------------------------
