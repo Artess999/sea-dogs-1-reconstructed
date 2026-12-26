@@ -571,3 +571,20 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
   block). With signed arithmetic the check would not fire.
 - Reconstruction status: preserved verbatim to match `ref/` (`m_itemCapacity`
   remains `dword` and the comparison order/types are unchanged).
+
+### 31. `TWN_CreateTextBox` passes four pointers to an eight-conversion `sscanf` format (`TOWN`, `0x1000A420`)
+
+- Source: `sd1_source/TOWN/g_uifw.cpp`, `TWN_CreateTextBox`.
+- The helper calls `sscanf(g_townPath->GetKey(app, key), g_strFormatInt8,
+  &selector, &xCoord, &yCoord, &bottomCoord)` with only four destination
+  pointers for `g_strFormatInt8`'s eight `%d` conversions
+  (`"%d,%d,%d,%d,%d,%d,%d,%d"`). If the parsed layout value contains more than
+  four numbers, `sscanf` reads four nonexistent variadic pointer arguments off
+  the stack and writes through them, causing undefined behaviour / stack
+  corruption.
+- Evidence: `ref/rea/ida/TOWN/asm/1000A420.asm` at
+  `0x1000a426..0x1000a455` (`push` of four `lea` pointers, then
+  `push offset aDDDDDDDD` and `_sscanf`) and `sd1_source/TOWN/z_strings.cpp`
+  (`g_strFormatInt8`).
+- Reconstruction status: preserved verbatim to match `ref/` (still passes only
+  four destinations); the row now matches at 100.00%.

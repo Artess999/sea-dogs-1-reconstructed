@@ -2481,3 +2481,34 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   reference TOWN DLL string mentions `UiDispatch`, `event`, `wParam`, `lParam`
   or `hit`; the canonical method name and semantic names (including the
   resolved `hit` index) are retained.
+
+## `TWN_CreateTextBox` exact match (2026-12-26)
+
+- Functional identity rechecked against REA IDA disassembly `0x1000a420`
+  (660 bytes, 200 instructions): same `GetKey`/`sscanf` call, sprite rect
+  reads, x87 coordinate math, layout/box stores, `CreateEditBox`, `OffsetRect`
+  pair, button attach, decor rect calls and `TWN_FillRect` tail. The remaining
+  97.50% residue was resolved in both parts:
+  - the three decor `RECT` temporaries are block-scoped locals (three
+    distinct `RECT` declarations inside each `selector == -1` / `-2` block),
+    so C2 merges the two mutually exclusive scopes into the reference
+    `0x60`/`0x70`/`0x80` slots with the reference ordering; previously shared
+    outer `r36`/`r37`/`r38` locals forced the mirrored `0x80`/`0x70`/`0x60`
+    order;
+  - storing `layout->yPos` before `layout->xPos2` and reading `layout->yPos` in
+    `top = layout->yPos + rectA.bottom + 1` reproduces the reference
+    `lea ecx, [ebx + ecx + 1]` operand order while keeping every other
+    instruction and schedule identical.
+- `TWN_CreateTextBox` is now **100.00%** (zero diff instructions) and drops
+  out of the matching method queue; re-measured TOWN Accuracy/Progress
+  **99.76% / 99.76%**, Implemented **210 / 210**, **205/210** exact function
+  rows, `.text` parity `0x1855a bytes on both sides`, `datacmp` 862 variables
+  / 0 issues, 10/10 vtables 100%, `verexp` empty, `annotations_lint --strict`
+  clean.
+- Naming recheck: decorated symbol
+  `?TWN_CreateTextBox@@YIHPBD0PAXPAVTWN_2D@@H1HH@Z` confirms the parameter
+  types; no reference TOWN DLL string mentions the local names, so the
+  semantic names (including the block-scoped `decorRect1`/`2`/`3` scratch
+  rects) are retained. The four-pointer call to the eight-conversion
+  `g_strFormatInt8` is recorded as an original-engine bug
+  (`docs/original-engine-bugs.md` item 31).

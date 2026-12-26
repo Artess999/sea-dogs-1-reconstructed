@@ -846,9 +846,7 @@ int __fastcall TWN_CreateTextBox(const char *app, const char *key, void *surface
     RECT box;
     RECT rc1;
     RECT rc2;
-    RECT r36;
-    RECT r37;
-    RECT r38;
+
     TWN_EDITBOX *edit;
     UI_EDITBOX_LAYOUT *layout;
 
@@ -866,12 +864,12 @@ int __fastcall TWN_CreateTextBox(const char *app, const char *key, void *surface
     xPos = (int)(xCoord * g_uiScaleX - offset);
     layout->xPos = xPos;
     yPos = (int)(yCoord * g_uiScaleY);
-    layout->xPos2 = xPos;
     layout->yPos = yPos;
+    layout->xPos2 = xPos;
     bottom = (int)(bottomCoord * g_uiScaleY - 0.6f - rectB.bottom);
     layout->bottom = bottom;
     layout->xPos3 = xPos;
-    top = yPos + rectA.bottom + 1;
+    top = layout->yPos + rectA.bottom + 1;
     layout->top = top;
     height = bottom - top;
     layout->height = height;
@@ -891,15 +889,21 @@ int __fastcall TWN_CreateTextBox(const char *app, const char *key, void *surface
 
     if (selector == -1)
     {
-        g_api2d->GetSpriteRect(g_decorImages[1][4], &r36);
-        g_api2d->GetSpriteRect(g_decorImages[1][5], &r37);
-        g_api2d->GetSpriteRect(g_decorImages[1][6], &r38);
+        RECT decorRect1;
+        RECT decorRect2;
+        RECT decorRect3;
+        g_api2d->GetSpriteRect(g_decorImages[1][4], &decorRect1);
+        g_api2d->GetSpriteRect(g_decorImages[1][5], &decorRect2);
+        g_api2d->GetSpriteRect(g_decorImages[1][6], &decorRect3);
     }
     if (selector == -2)
     {
-        g_api2d->GetSpriteRect(g_decorImages[2][4], &r38);
-        g_api2d->GetSpriteRect(g_decorImages[2][5], &r37);
-        g_api2d->GetSpriteRect(g_decorImages[2][6], &r36);
+        RECT decorRect1;
+        RECT decorRect2;
+        RECT decorRect3;
+        g_api2d->GetSpriteRect(g_decorImages[2][4], &decorRect1);
+        g_api2d->GetSpriteRect(g_decorImages[2][5], &decorRect2);
+        g_api2d->GetSpriteRect(g_decorImages[2][6], &decorRect3);
     }
     if (selector >= 0)
     {
