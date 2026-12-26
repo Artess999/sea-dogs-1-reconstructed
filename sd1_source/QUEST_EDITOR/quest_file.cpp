@@ -307,13 +307,17 @@ int QUEST_FILE::ReplaceRecord(int recordIndex, QUEST_RECORD *newRecord)
     wsprintfA(m_path, g_questPathFormatCreate, m_dir, m_file);
     hFile = CreateFileA(m_path, GENERIC_WRITE, FILE_SHARE_READ, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
     if (hFile == INVALID_HANDLE_VALUE)
-        goto failFree;
+    {
+        free(dataBuffer);
+        return 0;
+    }
 
     memset(m_header, 0, sizeof(m_header));
     if (!WriteFile(hFile, m_header, 12, &bytesRead, NULL))
     {
         CloseHandle(hFile);
-        goto failFree;
+        free(dataBuffer);
+        return 0;
     }
     CloseHandle(hFile);
 
@@ -328,7 +332,7 @@ int QUEST_FILE::ReplaceRecord(int recordIndex, QUEST_RECORD *newRecord)
             {
                 memcpy(&recordData, scanCursor, sizeof(recordData));
                 recordData.data = scanCursor + sizeof(recordData);
-                scanCursor = (byte *)recordData.data;
+                scanCursor += sizeof(recordData);
                 if ((int)bytesRead == recordIndex)
                     SaveRecord(newRecord);
                 else
@@ -359,8 +363,6 @@ int QUEST_FILE::ReplaceRecord(int recordIndex, QUEST_RECORD *newRecord)
     m_header[1] = fileHeader[1];
     m_header[2] = fileHeader[2];
     return 1;
-failFree:
-    free(dataBuffer);
 fail:
     return 0;
 }

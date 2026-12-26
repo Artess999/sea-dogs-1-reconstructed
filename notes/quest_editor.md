@@ -2,15 +2,15 @@
 
 Status: **IN PROGRESS**. All 49 module bodies are implemented and matched;
 remaining rows are compiler tie-breaks only (listed below). Accuracy/Progress
-**99.12%**, 44 / 49 function rows raw exact, 3 / 3 vtables 100%, `datacmp`
+**99.15%**, 44 / 49 function rows raw exact, 3 / 3 vtables 100%, `datacmp`
 314/0, `verexp` empty, missed-method audit clean in the module code range.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.12%**, Progress **99.12%**, Implemented **100.00% (49 / 49)** |
-| exact rows | **44 / 49** rows at 1.0; `QUEST_EDITOR::ProcessMessage(unsigned char *)` 96.96; `QUEST_FILE::SaveRecord` 96.00; `QUEST_FILE::DeleteRecord` 84.58; `QUEST_FILE::ReplaceRecord` 86.17; `QUEST_FILE::ReadHeader` 93.33; **3 / 3** vtables at 100.00%; open rows below |
+| `reccmp --nolib` | Accuracy **99.15%**, Progress **99.15%**, Implemented **100.00% (49 / 49)** |
+| exact rows | **44 / 49** rows at 1.0; `QUEST_EDITOR::ProcessMessage(unsigned char *)` 96.96; `QUEST_FILE::SaveRecord` 96.00; `QUEST_FILE::DeleteRecord` 84.58; `QUEST_FILE::ReplaceRecord` 87.68; `QUEST_FILE::ReadHeader` 93.33; **3 / 3** vtables at 100.00%; open rows below |
 | `reccmp-datacmp --all --verbose` | **314 variables, 0 issues** |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **3 tables, 100%**: `QUEST_EDITOR`, `Entity`, `QUEST_IDF` |
@@ -98,7 +98,7 @@ annotated `// STRING: QUEST_EDITOR 0x1000b6c0 // ".ql"`.
 | 0x100044c0 | 100.00 | `QUEST_FILE::Open` |
 | 0x10004570 | 96.00 | `QUEST_FILE::SaveRecord` |
 | 0x10004760 | 84.58 | `QUEST_FILE::DeleteRecord` |
-| 0x10004b30 | 86.17 | `QUEST_FILE::ReplaceRecord` |
+| 0x10004b30 | 87.68 | `QUEST_FILE::ReplaceRecord` |
 | 0x10004f10 | 100.00 | `QUEST_FILE::LoadRecord` |
 | 0x10005110 | 100.00 | `QUEST_FILE::GetIndex` |
 | 0x10005120 | 100.00 | `QUEST_FILE::Load` |
@@ -256,24 +256,24 @@ annotated `// STRING: QUEST_EDITOR 0x1000b6c0 // ".ql"`.
   `bytesRead`/`dataBuffer`/`fileHeader`, the missing loop scratch spill of the
   next-pointer at the bytesRead slot, and `m_header` zero-fill / CreateFile
   zero-argument register scheduling. No missing branch or statement.
-- **`QUEST_FILE::ReplaceRecord` 86.17**: full read-all / recreate / copy-or-
-  replace / header-update path present; frame `0x12c` matches. The local stack
-  layout now matches the reference exactly (`bytesRead` at `0x10`, `this`
-  `0x14`, `dataBuffer` `0x18`, `scanCursor` `0x1c`, `fileHeader` `0x20`,
-  `bytesReadFile` `0x2c`, `recordData` `0x30`): the temporary `fileSize` was
-  folded into `bytesRead`, `bytesRead` is reused as the record-loop counter
-  (as in the reference), the record header zero-fill uses
-  `memset(m_header, 0, sizeof(m_header))`, `recordData.data`/`scanCursor` use
-  the reference's two-step pointer update, and the dead guards/CreateFile
-  failures route through shared `failFree`/`fail` labels. Residue is only VC6
-  register allocation/block scheduling: the loop counter stays in `eax` on our
-  side instead of being reloaded from the slot with `scanCursor` held in
-  `eax`; the inlined `Open` `strcpy` loop and the final header-copy move use a
-  rotated register order; the shared `fail` epilogue is tail-duplicated into
-  `failFree` with `xor eax,eax` before the pops and placed at the final
-  CreateFile check instead of falling through immediately after `failFree`;
-  the final CreateFile check branch polarity differs. No missing branch,
-  handler or statement.
+- **`QUEST_FILE::ReplaceRecord` 87.68**: full read-all / recreate / copy-or-
+  replace / header-update path present; frame `0x12c` and local stack layout
+  match the reference exactly (`bytesRead` at `0x10`, `this` `0x14`,
+  `dataBuffer` `0x18`, `scanCursor` `0x1c`, `fileHeader` `0x20`,
+  `bytesReadFile` `0x2c`, `recordData` `0x30`): the temporary `fileSize` is
+  folded into `bytesRead`, `bytesRead` is reused as the record-loop counter,
+  the record header zero-fill uses `memset(m_header, 0, sizeof(m_header))`,
+  the create/write failures free `dataBuffer` directly and return, and the
+  loop updates `recordData.data` and `scanCursor` from the same pointer
+  expression before the conditional `SaveRecord` call. Remaining residue is
+  VC6 register allocation/block scheduling: the loop counter stays in `eax`
+  instead of being reloaded from the slot with `scanCursor` held in `eax`
+  (and `bytesRead` therefore has one fewer stack reference, which also swaps
+  the density-sorted `bytesRead`/`this` and `dataBuffer`/`scanCursor` slots in
+  the L-order variants); the inlined `Open` `strcpy` loop and final
+  header-copy move use a rotated register order; the `fail` epilogue is placed
+  at the final CreateFile check instead of falling through after the write
+  failure cleanup. No missing branch, handler or statement.
 - **`QUEST_FILE::ReadHeader` 93.33**: all guards, file open/read/close, header
   copy and return value match the reference byte-for-byte. Residue is only
   fail-block placement: the reference branches the dead `if (!headerBuffer)`
