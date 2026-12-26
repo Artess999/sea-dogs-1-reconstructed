@@ -506,6 +506,9 @@ void ENGINE::DrawSpriteClipped(int srcId, RECT *destRect, RECT *srcRect, dword f
     if (srcId < 0 || srcId >= 0x400 || m_sprites[srcId] == 0)
         return;
 
+    RECT srcCopy;
+    RECT dstCopy;
+
     if ((m_spriteFlags[srcId] & 1) != 0)
     {
         BlendRawSprite(-2, srcId, srcRect, destRect);
@@ -515,11 +518,16 @@ void ENGINE::DrawSpriteClipped(int srcId, RECT *destRect, RECT *srcRect, dword f
     DDSURFACEDESC2 desc;
     memset(&desc, 0, sizeof(desc));
     desc.dwSize = sizeof(DDSURFACEDESC2);
-    IDirectDrawSurface4 *sourceSurface = (IDirectDrawSurface4 *)m_sprites[srcId];
-    sourceSurface->GetSurfaceDesc(&desc);
+    ((IDirectDrawSurface4 *)m_sprites[srcId])->GetSurfaceDesc(&desc);
 
-    RECT srcCopy = *srcRect;
-    RECT dstCopy = *destRect;
+    dstCopy.left = destRect->left;
+    dstCopy.top = destRect->top;
+    dstCopy.right = destRect->right;
+    dstCopy.bottom = destRect->bottom;
+    srcCopy.top = srcRect->top;
+    srcCopy.left = srcRect->left;
+    srcCopy.bottom = srcRect->bottom;
+    srcCopy.right = srcRect->right;
 
     if (dstCopy.right >= m_width)
     {
@@ -553,7 +561,7 @@ void ENGINE::DrawSpriteClipped(int srcId, RECT *destRect, RECT *srcRect, dword f
         bltFlags = flags;
     bltFlags |= 0x1000000;
 
-    m_renderSurface->Blt(&dstCopy, sourceSurface, &srcCopy, bltFlags, 0);
+    m_renderSurface->Blt(&dstCopy, (IDirectDrawSurface4 *)m_sprites[srcId], &srcCopy, bltFlags, 0);
 }
 
 void ENGINE::BlendRawSprite(int destId, int srcId, RECT *srcRect, RECT *destRect)
