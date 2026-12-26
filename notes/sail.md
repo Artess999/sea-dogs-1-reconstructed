@@ -2,11 +2,11 @@
 
 Status: **IN PROGRESS** (2026-12-26). All **86/86** reccmp
 function rows are implemented (`Implemented 100.00%`); reccmp `--nolib`
-Accuracy/Progress is **99.93%**, with `datacmp` **34 variables / 0 issues**,
+Accuracy/Progress is **99.96%**, with `datacmp` **34 variables / 0 issues**,
 empty `verexp`, all **9 vtables 100%**, and a clean PE missed-method audit
-(0 blind, 0 unexplained gaps, 0 strong structure-only starts). 83 functions
-are raw 100%; the remaining 3 rows are compiler/source-shape residues (scheduling,
-x87 spill, stack-home swap, register choice, block layout) with every branch,
+(0 blind, 0 unexplained gaps, 0 strong structure-only starts). 84 functions
+are raw 100%; the remaining 2 rows are compiler/source-shape residues
+(scheduling, x87 spill, stack-home swap) with every branch,
 field offset, call, string and data byte present. The target remains IN
 PROGRESS until reccmp closure.
 
@@ -14,8 +14,8 @@ PROGRESS until reccmp closure.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.93%**, Progress **99.93%**, Implemented **100.00% (86 / 86)** |
-| exact rows | **83 / 86** functions raw 100%; 9 / 9 vtables 100.00%; 3 open rows listed below |
+| `reccmp --nolib` | Accuracy **99.96%**, Progress **99.96%**, Implemented **100.00% (86 / 86)** |
+| exact rows | **84 / 86** functions raw 100%; 9 / 9 vtables 100.00%; 2 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **34 variables, 0 issues** (tables, month names/date format, module strings, globals) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **9 tables, 100%**: `SAIL_BASE` `0x100100d0`, `Entity` `0x100100fc`, `SAIL` `0x10010124`, `SAIL_CLOTH` `0x1001023c`, `SAIL_MESH` `0x100102c0`, `SAIL_MESH_LOD0` `0x10010308`, `SAIL_MESH_LOD1` `0x10010370`, `SAIL_MESH_LOD1_LOW` `0x100103a4`, `ifstream` `0x100108ac` |
@@ -121,13 +121,16 @@ Reverse-engineered layout:
   `GetGoods("Sailcloth")` / `ConsumeItem("Sailcloth")`; then updates the
   target-relative wind angle (`+0x150` value clamped +0.5), calls
   `UpdateWind`, blends vectors from coordinator `GetVector`/`GetFloat`,
-  updates section vertex colors and calls `ApplyColors`. The row is at 97.58%;
-  the only diff is the x87 operand form for the three gain multiplies and
-  bias adds after `colorBias` is stored (`fld st(0); fmul [esp+...]` /
-  `fld [bias]; fadd [esp+...]` instead of the reference's
-  `fld [esp+...]; fmul st(1)` / `fld [esp+...]; fadd [bias]`, plus the
-  extra stack pop), with identical earlier instructions, branches, offsets
-  and data. Note the `UpdateWind` call passes `GetFloat(0)` directly,
+  updates section vertex colors and calls `ApplyColors`. The owner handle,
+  wind update and color update are inside the `if (m_coordinator && m_cloth)`
+  guard so a missing coordinator/cloth takes the reference early branch to
+  the epilogue and returns 1. For the color gain/bias updates, reading each
+  component through a local `channel` before the multiply/add makes VC6 keep
+  the component as the left operand of the commutative operation
+  (`fld [channel]; fmul st(1)` and `fld [channel]; fadd [bias]`) instead of
+  copying the gain on the x87 stack (`fld st(0); fmul [channel]`), and also
+  removes the trailing stack pop; with that source shape the row matches
+  100.00%. Note the `UpdateWind` call passes `GetFloat(0)` directly,
   `windFactor = (float)rand() * windStrength` reproduces the reference
   `fmul windStrength` before `fimul delta`, and the date branch is written
   as `if (m_lastDate != 0.0)` with the zero-date path as a single expression.
@@ -245,12 +248,11 @@ documented (not marked) in `reccmp/annotations/SAIL.cpp`; `blindspots` reports
 
 ## Residual rows (no missing statement / handler / body)
 
-`reccmp --nolib` reports 86 function rows, 83 raw 100%; remaining
+`reccmp --nolib` reports 86 function rows, 84 raw 100%; remaining
 compiler/source-shape differences:
 
 | reference | row | match |
 |---|---|---|
-| `0x10001ce0` | `SAIL::Execute` | 97.58% |
 | `0x10003eb0` | `SAIL_MESH_LOD0::Advance` | 99.39% |
 | `0x10006a10` | `SAIL_MESH_LOD1::BuildVertex` | 97.13% |
 
@@ -264,13 +266,6 @@ Representative causes (all resolved to the same logic as `ref/`):
   `CreateEntity` exact; `SAIL_BASE::SAIL_BASE` matches 100.00% after zeroing
   `unk_104` with `memset` (the reference forms `lea ecx, [edx+0x104]` and
   stores through it before setting the `m_value` dword count).
-- `SAIL::Execute`: only the x87 operand form of the color gain/bias updates
-  differs (`fld st(0); fmul [esp+...]` / `fld [bias]; fadd [esp+...]` plus a
-  trailing `fstp st(0)` vs the reference `fld [esp+...]; fmul st(1)` /
-  `fld [esp+...]; fadd [bias]`); all branches, field offsets, calls, strings
-  and constants match. Tested explicit assignment/operand order, compound
-  assignment, temporaries, helper inlining and declaration placement without
-  changing the VC6 tie-break.
 - `SAIL_MESH::BuildVertex` matches 100.00%: write `u`/`v`/`color`/`specular`
   directly through `m_verts[index]`, compute `int renderIndex = gx + gy * 5`
   after the weights and access `m_render[renderIndex]` directly, inline

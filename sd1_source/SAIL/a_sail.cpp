@@ -838,84 +838,91 @@ dword SAIL::Execute(dword delta)
                 }
             }
         }
-    }
-    float relativeWindAngle = 0.0f;
-    int ownerHandle = m_ownerHandle;
-    if (ownerHandle >= 0)
-    {
-        SAIL_TARGET *owner = (SAIL_TARGET *)m_api->GetEntity(ownerHandle);
-        if (owner)
+        float relativeWindAngle = 0.0f;
+        int ownerHandle = m_ownerHandle;
+        if (ownerHandle >= 0)
         {
-            relativeWindAngle = m_coordinator->GetFloat(1) - owner->yaw;
-            if (m_cloth->GetWindAngleEnabled())
+            SAIL_TARGET *owner = (SAIL_TARGET *)m_api->GetEntity(ownerHandle);
+            if (owner)
             {
-                float turns = (relativeWindAngle + m_sailAngle) * 0.159154937f;
-                float wrappedAngle = (turns - TruncToFloat(turns)) * 6.28318548f;
-                if (wrappedAngle < -3.14159274f)
-                    wrappedAngle += 6.28318548f;
-                if (wrappedAngle > 3.14159274f)
-                    wrappedAngle -= 6.28318548f;
-                float angleDelta = wrappedAngle - m_value[4];
-                m_value[4] = angleDelta * m_cloth->m_scale * delta * 9.99999975e-05f + m_value[4];
-                if (m_value[4] > 0.5f)
-                    m_value[4] = 0.5f;
-                if (m_value[4] < -0.5f)
-                    m_value[4] = -0.5f;
+                relativeWindAngle = m_coordinator->GetFloat(1) - owner->yaw;
+                if (m_cloth->GetWindAngleEnabled())
+                {
+                    float turns = (relativeWindAngle + m_sailAngle) * 0.159154937f;
+                    float wrappedAngle = (turns - TruncToFloat(turns)) * 6.28318548f;
+                    if (wrappedAngle < -3.14159274f)
+                        wrappedAngle += 6.28318548f;
+                    if (wrappedAngle > 3.14159274f)
+                        wrappedAngle -= 6.28318548f;
+                    float angleDelta = wrappedAngle - m_value[4];
+                    m_value[4] = angleDelta * m_cloth->m_scale * delta * 9.99999975e-05f + m_value[4];
+                    if (m_value[4] > 0.5f)
+                        m_value[4] = 0.5f;
+                    if (m_value[4] < -0.5f)
+                        m_value[4] = -0.5f;
+                }
             }
         }
-    }
-    else
-    {
-        m_ownerHandle = (int)m_api->FindRoot(m_id);
-    }
-    m_cloth->UpdateWind(relativeWindAngle, m_coordinator->GetFloat(0));
-    int coordinatorState = m_coordinator->GetInt(1);
-    if (coordinatorState != m_lastCoordinatorState || m_colorRefreshTimer != 0)
-    {
-        if (m_colorRefreshTimer > 0)
-            m_colorRefreshTimer--;
-        m_lastCoordinatorState = coordinatorState;
-        CVECTOR colorVec;
-        CVECTOR auxColor;
-        m_coordinator->GetVec3(2, &colorVec);
-        m_coordinator->GetVec3(0, &auxColor);
-        colorVec.x *= 0.5f;
-        colorVec.y *= 0.5f;
-        colorVec.z *= 0.5f;
-        auxColor.x *= 0.5f;
-        auxColor.y *= 0.5f;
-        auxColor.z *= 0.5f;
-        colorVec.x += auxColor.x;
-        colorVec.y += auxColor.y;
-        colorVec.z += auxColor.z;
-        m_coordinator->GetVec3(1, &auxColor);
-        float colorGain = m_coordinator->GetFloat(2);
-        float colorBias = (colorVec.z * 0.2f + colorVec.y * 0.5f + colorVec.x * 0.3f) * 0.1f;
-        colorVec.x = colorVec.x * colorGain;
-        colorVec.y = colorVec.y * colorGain;
-        colorVec.z = colorVec.z * colorGain;
-        colorVec.x = colorVec.x + colorBias;
-        colorVec.y = colorVec.y + colorBias;
-        colorVec.z = colorVec.z + colorBias;
-        if (colorVec.x > 1.0f)
-            colorVec.x = 1.0f;
-        if (colorVec.y > 1.0f)
-            colorVec.y = 1.0f;
-        if (colorVec.z > 1.0f)
-            colorVec.z = 1.0f;
-        if (m_sections)
+        else
         {
-            dword packedColor = (TruncToDword(colorVec.x * 255.0f) << 16) | (TruncToDword(colorVec.y * 255.0f) << 8)
-                                | TruncToDword(colorVec.z * 255.0f);
-            for (int sectionIndex = 0; sectionIndex < m_sectionCount; ++sectionIndex)
-            {
-                SAIL_SECTION *section = &m_sections[sectionIndex];
-                SAIL_DESC_VERTEX *descVerts = (SAIL_DESC_VERTEX *)section->m_verts;
-                for (unsigned int vertexIndex = 0; vertexIndex < (unsigned int)section->m_vertCount; ++vertexIndex)
-                    descVerts[vertexIndex].color = packedColor;
-            }
+            m_ownerHandle = (int)m_api->FindRoot(m_id);
         }
-        m_cloth->ApplyColors(colorVec.v, auxColor.v);
+        m_cloth->UpdateWind(relativeWindAngle, m_coordinator->GetFloat(0));
+        int coordinatorState = m_coordinator->GetInt(1);
+        if (coordinatorState != m_lastCoordinatorState || m_colorRefreshTimer != 0)
+        {
+            if (m_colorRefreshTimer > 0)
+                m_colorRefreshTimer--;
+            m_lastCoordinatorState = coordinatorState;
+            CVECTOR colorVec;
+            CVECTOR auxColor;
+            m_coordinator->GetVec3(2, &colorVec);
+            m_coordinator->GetVec3(0, &auxColor);
+            colorVec.x *= 0.5f;
+            colorVec.y *= 0.5f;
+            colorVec.z *= 0.5f;
+            auxColor.x *= 0.5f;
+            auxColor.y *= 0.5f;
+            auxColor.z *= 0.5f;
+            colorVec.x += auxColor.x;
+            colorVec.y += auxColor.y;
+            colorVec.z += auxColor.z;
+            m_coordinator->GetVec3(1, &auxColor);
+            float colorGain = m_coordinator->GetFloat(2);
+            float colorBias = (colorVec.z * 0.2f + colorVec.y * 0.5f + colorVec.x * 0.3f) * 0.1f;
+            float channel;
+            channel = colorVec.x;
+            colorVec.x = channel * colorGain;
+            channel = colorVec.y;
+            colorVec.y = channel * colorGain;
+            channel = colorVec.z;
+            colorVec.z = channel * colorGain;
+            channel = colorVec.x;
+            colorVec.x = channel + colorBias;
+            channel = colorVec.y;
+            colorVec.y = channel + colorBias;
+            channel = colorVec.z;
+            colorVec.z = channel + colorBias;
+            if (colorVec.x > 1.0f)
+                colorVec.x = 1.0f;
+            if (colorVec.y > 1.0f)
+                colorVec.y = 1.0f;
+            if (colorVec.z > 1.0f)
+                colorVec.z = 1.0f;
+            if (m_sections)
+            {
+                dword packedColor = (TruncToDword(colorVec.x * 255.0f) << 16) | (TruncToDword(colorVec.y * 255.0f) << 8)
+                                    | TruncToDword(colorVec.z * 255.0f);
+                for (int sectionIndex = 0; sectionIndex < m_sectionCount; ++sectionIndex)
+                {
+                    SAIL_SECTION *section = &m_sections[sectionIndex];
+                    SAIL_DESC_VERTEX *descVerts = (SAIL_DESC_VERTEX *)section->m_verts;
+                    for (unsigned int vertexIndex = 0; vertexIndex < (unsigned int)section->m_vertCount; ++vertexIndex)
+                        descVerts[vertexIndex].color = packedColor;
+                }
+            }
+            m_cloth->ApplyColors(colorVec.v, auxColor.v);
+        }
     }
     return 1;
 }
