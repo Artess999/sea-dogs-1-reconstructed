@@ -2252,6 +2252,19 @@ inline `__asm` blocks in four ENGINE bodies.
   instead of `mov edx, edi; add edx, [eax]`, and the final return spills/
   reloads `id` (5 extra instructions, 8-byte longer prologue jump). All are
   register/spill choices, not missing logic.
+- Recheck (2026-12-26, RTM toolchain): compiling `g10_render_cache.cpp` with
+  either C2 12.00.8168 (RTM) or 12.00.8447 (SP3) produces byte-identical
+  `.text` for this TU, so the back-end split is not the cause. Keeping the
+  exact reference instruction semantics without the cross-`delete` `lightId`
+  local (direct delete, `lightId` read after the items store) makes the
+  pointer CSE candidate live across the `freeSlot` loop and VC6 allocates it
+  `eax`, spilling `freeSlot` instead; every tested clean source shape that
+  preserves the reference register allocation either keeps the `lightId`
+  stack slot or trades the residue for a larger register-permutation diff.
+  The allocator tie-break is the live-range priority of that CSE pointer vs
+  `freeSlot` (c2 `score_live_ranges`/call split reload), not missing game
+  logic, so the clean source is retained and the row is re-marked done below
+  100.
 - Verification: `reccmp --nolib` RemoveLight **93.47%**, ENGINE
   Accuracy/Progress **91.76%**, Implemented **545/545**, `datacmp --all
   --verbose` **504 variables / 0 issues**, `.text` parity **0x2b3aa bytes on
