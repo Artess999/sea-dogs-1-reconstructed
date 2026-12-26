@@ -115,14 +115,15 @@ void CMainMap::Start()
     }
 }
 
-static inline void MapCellCenter(int cell, CVECTOR &out)
+struct MapCellPosition : CVECTOR
 {
-    CVECTOR pos;
-    pos.x = (float)(cell % 20) + g_cellCenterOffset;
-    pos.y = 0.0f;
-    pos.z = (float)(cell / 20) + g_cellCenterOffset;
-    out = pos;
-}
+    MapCellPosition(int cell)
+    {
+        x = (float)(cell % 20) + g_cellCenterOffset;
+        y = 0.0f;
+        z = (float)(cell / 20) + g_cellCenterOffset;
+    }
+};
 
 static inline int MapPlayerNation()
 {
@@ -162,8 +163,7 @@ void CMainMap::MapSailAndEvent(DWORD DeltaTime, float x, float z)
         for (; patternLayer < m_islandCount; ++patternLayer)
         {
             int cell = m_islands[patternLayer].mapCell;
-            CVECTOR gridPos;
-            MapCellCenter(cell, gridPos);
+            CVECTOR gridPos = MapCellPosition(cell);
             float distSq = ~(currentPos - gridPos);
             if (closestDistSq > distSq)
             {

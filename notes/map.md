@@ -2491,7 +2491,7 @@ after a full rebuild: `.text 0x1919a bytes on both sides`; reccmp `--nolib`
 Accuracy **88.35%**, Progress **86.58%**, Implemented **97.99% (195 / 199)**;
 `datacmp` 731 variables, 0 issues; annotations lint clean.
 
-## CMainMap::MapSailAndEvent functional identity and matching progress (2026-12-25)
+## CMainMap::MapSailAndEvent functional identity and register residue (2026-12-26)
 
 REA IDA at `0x10005640` (`0x10005640..0x10006420`) confirms the complete body:
 update `m_prevHour` from `g_player->m_time.dateParts[2]`; early-return when
@@ -2505,8 +2505,7 @@ compute thresholds/rolls, `CalculateOurEnemyHP`, `GetWar`, sounds and event
 templates; then update messages, anchor reset/`DrawAnchors`, event timer and
 last event type, and store last-sail coordinates. Both catches log
 `g_logMapSailAndEvent` (the `int` catch also logs `e`) and rethrow. All calls,
-branches, handlers and call ordering are present; the source uses the
-reference-shaped inline cell-centre and player-nation helpers plus the named
+branches, handlers and call ordering are present; the source uses the named
 local hash placement (`textBuf`/`formatLine`/`source`/`stageText`/`msgText`,
 `fleetIndex`, `previousHour`, `currentPos`, `shipsFound`, `nearIslandIndex`,
 `closestDistSq`, `sumDensity`, `patternLayer`, `ourHitPoints`, `adversaryHP`,
@@ -2514,25 +2513,47 @@ local hash placement (`textBuf`/`formatLine`/`source`/`stageText`/`msgText`,
 `nationIndex`, `pattern`, `patternNum`, `eventType`, `shipTotal`, `pickedIdx`,
 `layerIndex`, `threshold`, `roll`, `relations`, `e`), and the `try` scope
 frame layout matches the reference at `-0x14..-0x594` with frame `0x5e4`.
-Remaining differences are two VC6 codegen tie-breaks, not missing behavior:
-(1) the inlined cell-centre local `CVECTOR pos` temp home is placed after the
-subtraction/throw temps (ours: V3 `-0x5AC..-0x5A4`, throw `-0x5B0`, pos
-`-0x5BC..-0x5B4`; reference: pos `-0x5AC..-0x5A4`, V3 `-0x5B8..-0x5B0`, throw
-`-0x5BC`), with identical instructions apart from those displacements; and
-(2) the fleet branch zero store/call argument is colored as `eax` + immediate
-`push 0` (`xor eax,eax; mov m_eventType,eax; mov m_savedState[6],eax; ... push
-0`) where the reference keeps the zero in callee-saved `edi` (`xor edi,edi; ...
-push edi`), which also makes the reference `push edi` one byte shorter and
-shifts the two dependent branch displacements by one byte. Adding a source
-local for the zero gives a `0x5e8` frame (extra slot), so it is not the
-reference source shape; tested literals/chain assignments/locals/helpers and
-kept the clean literal source. Measured after a full rebuild:
-`.text 0x191ba bytes on both sides`; reccmp `--nolib` on the row
-**97.91% matching** (116 matched chunks vs 38 diff items; 4 diff blocks),
-overall Accuracy **89.04%**, Progress **89.04%**, Implemented **100.00%
-(199 / 199)**, vtables 9/9 100%, `datacmp` 731 variables / 0 issues,
-`verexp` empty, annotation lint `--strict` clean, `.text` analysis/accepted
-parity clean. The row remains in the method queue for residue tracking.
+The cell-centre temporary is now constructed as a `MapCellPosition`
+temporary (`CVECTOR gridPos = MapCellPosition(cell);`) whose constructor
+fills x/y/z in source order. That emits the reference instructions with the
+parse-time CVECTOR temp at `-0x5AC..-0x5A4`, operator- copy at
+`-0x5B8..-0x5B0`, throw object at `-0x5BC`, and difference temp at
+`-0x5C8..-0x5C0`; the earlier out-parameter helper put its inlined local after
+the operator- and throw temps and shifted the same instructions. All 928
+instructions of the body now match the reference in order, operands and stack
+offsets except the fleet-branch zero register below.
+
+Remaining difference is one VC6 constant-candidate/register-coloring tie-break
+in the fleet hourly branch. The reference materializes the zero once in
+callee-saved `edi` (`xor edi,edi; mov m_eventType,edi; mov m_savedState[6],edi`)
+and reuses it at the later `ProcessPattern(0, ...)` call (`push edi`); our
+build colors that shared zero candidate as `eax` for the two stores and
+rematerializes the call argument as immediate `push 0`, making the call one
+byte longer and shifting three dependent branch displacements by one byte.
+MSVC6-decomp evidence: `promote_immediates_to_candidates` and
+`make_constant_candidate_operand` share immediate constant candidates via the
+value hash, `handle_unprofitable_live_range` / `split_constant_range_at_blocks`
+split or demote them, and `choose_register_for_live_range` colors the split
+piece; the reference zero candidate spans from the two stores through the
+do-while loop and intervening calls to `ProcessPattern`, forcing a
+callee-saved register (`ebx` is `this`, `esi` is live in the loop, leaving
+`edi`), while our build splits/rematerializes it in `eax`. Probed source
+variants that preserve the 928-instruction stream (literal spellings/types,
+casts, chain assignments, const/static/enum/inline zero helpers, nested
+conditions, loop syntaxes, helper/struct names/orders/signatures, local and
+member field types, declaration scopes, and added no-op casts) either keep
+`eax`/`push 0` or change instruction bytes or the frame; changing later literal
+constants or the loop to `while` flips to `edi` only by changing emitted
+instructions, so it is not a valid match. The residue is a compiler
+register-color tie-break, not missing behavior.
+
+Measured after a full rebuild: `.text 0x1926a bytes on both sides`; reccmp
+`--nolib` on the row **99.12% matching** (0.991180, 3 diff blocks: the fleet
+store/register pair and the two shifted jumps), overall Accuracy **99.58%**,
+Progress **98.08%**, Implemented **98.49% (196 / 199)**; `datacmp` 749
+variables / 0 issues, `verexp` empty, annotation lint `--strict` clean,
+`.text` analysis/accepted parity clean. The row remains below 100% and is
+marked `done` in the method queue.
 
 ## MAP_PATH::ResolveApp functional identity and register residue (2026-12-25)
 
