@@ -119,6 +119,36 @@ Target flags in `tools/recon/targets.json` (committed with 98148e7):
   `/Od /Og /Oi /Ot` flag orderings; they lower to the same post-regalloc tuple
   order and schedule.
 
+### ProcessMessage(LPBYTE) residue re-check (2026-12-26)
+
+- Rechecked `0x10002130` against the compiler sources and fresh isolated
+  compiles. The source already has the reference's exact instruction multiset,
+  frame (`0x218`), registers and data references; only the case-7 schedule
+  differs (`add edx,4` before the second `mov ebx,[edx]`, which turns the load
+  into `[edx-4]`).
+- Confirmed the case-7 block is one scheduling window: `sched_region_end`
+  stops at branches/calls and the block is below its `0x51`-tuple cap. In
+  `sched_compute_priorities` / `sched_break_dep_by_displacement` the softened
+  WAR edge between the second load and `add edx,4` is resolved by the C2
+  list-scheduler priority (`sched_ready_insert` ties use tuple index), matching
+  the existing residue description.
+- Additional variants beyond the earlier pass: all semantic orderings of the
+  first/second string loads and copies, pointer/union/struct views
+  (`MESSAGE_PAYLOAD_STRING *`, raw `dword *`, inline cursor helpers), const and
+  register qualifiers, explicit conversions, inferred pointer temporaries and
+  no-op expression forms all lower to the same post-RA tuple order and
+  schedule. Compiler options `/G3`-`/G5`, `/GB`, `/Gd`, `/Gr`, `/Gv`, `/Gw`,
+  `/Gx`, `/Oa`, `/Oz`, `/Ow-` and `/O2` without `/Ot`, plus mixed C1XX/C2
+  builds (8168/8472/8447) and per-function `#pragma optimize` letter probes,
+  either compile byte-identically or change other instructions; `/G6` changes
+  the schedule but does not reproduce the reference. `/Os`/`/Oz` do not
+  reproduce the jump-table code shape. Naming recheck: reference
+  `DIALOG_TERMINAL.dll` has no string naming `ProcessMessage` or its parameter;
+  the canonical decorated symbol `?ProcessMessage@DIALOG_TERMINAL@@UAEKPAE@Z`
+  and semantic `pData` argument are kept.
+- The row stays a pure scheduling residue at 95.05%; functional identity is
+  complete and the queue item is marked done.
+
 ## Execute pass (2026-12-23)
 
 - Replaced the local scroll snapshots (`scrollPositive`/`scrollNegative`,
