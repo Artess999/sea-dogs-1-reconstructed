@@ -140,18 +140,18 @@ void LAND_SECTOR::setfantom()
     }
 }
 
-int LAND_SECTOR::setzombie(long entity_id1, LAND_PLAYER *pl_ptr)
+int LAND_SECTOR::setzombie(long entity_id1, PLAYER *pl_ptr)
 {
     try
     {
         char modelName[92];
         int locationIndex;
         int secondIndex;
-        int entityClass = CheckModelType(pl_ptr->m_modelName);
+        int entityClass = CheckModelType(pl_ptr->m_profile.m_model);
         int entityId = -1;
         int spawnFlag = 1;
 
-        if (pl_ptr->m_isPlayer == 1)
+        if (pl_ptr->m_profile.m_isPlayer == 1)
         {
             locationIndex = 0;
             for (; locationIndex < m_locationCount; ++locationIndex)
@@ -167,7 +167,7 @@ int LAND_SECTOR::setzombie(long entity_id1, LAND_PLAYER *pl_ptr)
             }
         }
 
-        if (pl_ptr->m_isPlayer == 1)
+        if (pl_ptr->m_profile.m_isPlayer == 1)
         {
             locationIndex = 0;
             for (; locationIndex < m_locationCount; ++locationIndex)
@@ -175,7 +175,7 @@ int LAND_SECTOR::setzombie(long entity_id1, LAND_PLAYER *pl_ptr)
                 if (m_locations[locationIndex].type == 4
                     && strcmp(m_locations[locationIndex].name, m_locationName) == 0)
                 {
-                    strcpy(modelName, pl_ptr->m_modelName);
+                    strcpy(modelName, pl_ptr->m_profile.m_model);
                     if (_strcmpi(m_locationTypeName, g_strCave) == 0)
                         strcpy(modelName, g_strCharactersHeroFkCff);
                     spawnFlag = 0;
@@ -203,16 +203,16 @@ int LAND_SECTOR::setzombie(long entity_id1, LAND_PLAYER *pl_ptr)
                     case 7:
                         entityId = (int)m_api->CreateEntityDefault(g_strDrunkard, 4, 0);
                         m_locations[locationIndex].entityId = entityId;
-                        m_api->Send_Message(2025, (dword)entityId, 0, g_strSlffff, strlen(pl_ptr->m_modelName) + 1,
-                                            pl_ptr->m_modelName, (dword)entityId, m_locations[locationIndex].x,
-                                            m_locations[locationIndex].y, m_locations[locationIndex].z,
-                                            m_locations[locationIndex].angle);
+                        m_api->Send_Message(2025, (dword)entityId, 0, g_strSlffff,
+                                            strlen(pl_ptr->m_profile.m_model) + 1, pl_ptr->m_profile.m_model,
+                                            (dword)entityId, m_locations[locationIndex].x, m_locations[locationIndex].y,
+                                            m_locations[locationIndex].z, m_locations[locationIndex].angle);
                         m_locations[locationIndex].player = pl_ptr;
                         return entityId;
                     case 11:
                     case 12:
                         spawnFlag = 0;
-                        strcpy(modelName, pl_ptr->m_modelName);
+                        strcpy(modelName, pl_ptr->m_profile.m_model);
                         entityId = (int)m_api->CreateEntityDefault(g_strZombi_3, 4, 0);
                         m_api->Send_Message(2025, (dword)entityId, 0, g_strSslffffll, strlen(modelName) + 1, modelName,
                                             strlen(m_locationTypeName) + 1, m_locationTypeName, m_activeModelId,
@@ -228,7 +228,7 @@ int LAND_SECTOR::setzombie(long entity_id1, LAND_PLAYER *pl_ptr)
                             spawnFlag = 0;
                         if (m_msgB.type == 3)
                             spawnFlag = 0;
-                        strcpy(modelName, pl_ptr->m_modelName);
+                        strcpy(modelName, pl_ptr->m_profile.m_model);
                         entityId = (int)m_api->CreateEntityDefault(g_strZombi_4, 4, 0);
                         m_api->Send_Message(2025, (dword)entityId, 0, g_strSslffffl_2, strlen(modelName) + 1, modelName,
                                             strlen(m_locationTypeName) + 1, m_locationTypeName, m_activeModelId,
@@ -316,7 +316,7 @@ int LAND_SECTOR::LoadLocation()
                 (GAME_ENTITY_VIEW *)m_api->GetEntity(m_api->FindEntityByName(g_strCoordinator, 0));
             if (coordinatorModel)
             {
-                int playerHour = m_player->m_hour;
+                int playerHour = m_player->m_date.m_hour;
                 if (m_msgB.type == 2 && (playerHour > 20 || playerHour < 5))
                 {
                     m_makeLightActive = 1;
@@ -532,8 +532,8 @@ int LAND_SECTOR::LoadLocatinFile(char *name)
                 m_api->CreateEntityDefault(g_strSky, 4, 0);
                 dword sunHandle = m_api->CreateEntityDefault(g_strSun, 5, 0);
                 GAME_ENTITY_VIEW *sunModel = (GAME_ENTITY_VIEW *)m_api->GetEntity(sunHandle);
-                LAND_PLAYER *myPlayer = m_player;
-                playerEra = (float)myPlayer->m_hour;
+                PLAYER *myPlayer = m_player;
+                playerEra = (float)myPlayer->m_date.m_hour;
                 m_api->Send_Message(14, sunHandle, 0, g_strFfl, playerEra, 0.0f, -1);
                 if (sunModel)
                     sunModel->Realize(1, 0);
@@ -710,7 +710,7 @@ void LAND_SECTOR::LoadGoodsWeight()
     }
 }
 
-long LAND_SECTOR::CalculateVirtualWeight(LAND_PLAYER *p)
+long LAND_SECTOR::CalculateVirtualWeight(PLAYER *p)
 {
     try
     {
@@ -721,12 +721,12 @@ long LAND_SECTOR::CalculateVirtualWeight(LAND_PLAYER *p)
         {
             if (m_types[itemIndex] != 1)
             {
-                totalWeight += m_weights[itemIndex] * p->m_goods[itemIndex];
+                totalWeight += m_weights[itemIndex] * p->m_ship.m_goods[itemIndex];
             }
             else
             {
-                totalWeight =
-                    (long)((float)m_weights[itemIndex] * (float)p->m_goods[itemIndex] * 0.05f + (float)totalWeight);
+                totalWeight = (long)((float)m_weights[itemIndex] * (float)p->m_ship.m_goods[itemIndex] * 0.05f
+                                     + (float)totalWeight);
             }
         }
         return totalWeight;

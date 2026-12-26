@@ -204,7 +204,7 @@ dword LAND_SECTOR::Execute(dword DeltaTime)
             location = 0;
             while (location < m_locationCount && m_targetEntityId != m_locations[location].entityId)
                 ++location;
-            strcpy(m_selectedName, m_locations[location].player->m_title);
+            strcpy(m_selectedName, m_locations[location].player->m_profile.m_title);
             wsprintfA(g_popupText, g_strFormatStr, m_selectedName);
             m_api->Send_Message(13, g_popupId, 0, g_strS, strlen(g_popupText) + 1, g_popupText);
             m_api->Send_Message(0x24, g_popupId, 0, g_strLll, 0, 300, 300);
@@ -394,7 +394,7 @@ dword LAND_SECTOR::ProcessMessage(LPBYTE pData)
         MESSAGE_HEAD msgHeader;
         GAME_ENTITY_VIEW *modelItem;
         LAND_PAYLOAD_CURSOR messageCursor;
-        LAND_PLAYER *playerPtr;
+        PLAYER *playerPtr;
         VAPI *popupInterface;
         int shipRec;
         char *keyRef;
@@ -437,7 +437,7 @@ dword LAND_SECTOR::ProcessMessage(LPBYTE pData)
                 if (!m_locationLoaded)
                     break;
                 m_spawnedCharacterCount++;
-                playerPtr = (LAND_PLAYER *)(*messageCursor.words++);
+                playerPtr = (PLAYER *)(*messageCursor.words++);
                 idNode = setzombie(idNode, playerPtr);
                 modelItem = (GAME_ENTITY_VIEW *)m_api->GetEntity((dword)idNode);
                 if (modelItem)
@@ -539,7 +539,7 @@ dword LAND_SECTOR::ProcessMessage(LPBYTE pData)
                             capNum = CalculateVirtualWeight(playerPtr);
                             if (recordReader.Open(g_strResourceWorldsShipsIdf))
                             {
-                                shipRec = recordReader.FindRecord(g_strFilename, playerPtr->m_shipFile);
+                                shipRec = recordReader.FindRecord(g_strFilename, playerPtr->m_ship.m_model);
                                 if (shipRec >= 0)
                                 {
                                     sscanf(recordReader.FindField(shipRec, g_strCapacity), g_strFormatInt,

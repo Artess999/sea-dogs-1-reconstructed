@@ -66,7 +66,7 @@
 // FUNCTION: land_sector 0x100037d0 SYMBOL
 // ?setfantom@LAND_SECTOR@@QAEXXZ
 // FUNCTION: land_sector 0x10003950 SYMBOL
-// ?setzombie@LAND_SECTOR@@QAEHJPAULAND_PLAYER@@@Z
+// ?setzombie@LAND_SECTOR@@QAEHJPAVPLAYER@@@Z
 // FUNCTION: land_sector 0x10003ff0 SYMBOL
 // ?LoadLocation@LAND_SECTOR@@QAEHXZ
 // FUNCTION: land_sector 0x100044b0 SYMBOL
@@ -80,7 +80,7 @@
 // FUNCTION: land_sector 0x10005290 SYMBOL
 // ?LoadGoodsWeight@LAND_SECTOR@@QAEXXZ
 // FUNCTION: land_sector 0x10005420 SYMBOL
-// ?CalculateVirtualWeight@LAND_SECTOR@@QAEJPAULAND_PLAYER@@@Z
+// ?CalculateVirtualWeight@LAND_SECTOR@@QAEJPAVPLAYER@@@Z
 // FUNCTION: land_sector 0x10005d4c SYMBOL
 // _srand
 // LIBRARY: land_sector 0x10003fe4 SYMBOL

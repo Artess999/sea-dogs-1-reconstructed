@@ -108,7 +108,9 @@ Refinements made during matching:
   and reordered switch arms (5/6/7, 11/12, 2/3), with `entityClass`,
   `spawnFlag`, `locationIndex`, `secondIndex` naming; residual is reference
   stack-slot order/frame `0x94` vs `0x8c` (including reference unaccessed
-  slots). All switch cases, events and field stores match.
+  slots). All switch cases, events and field stores match. The player
+  parameter and `m_player` use the shared `COMMON_H` `PLAYER` type from the
+  canonical reference signature strings (also `CalculateVirtualWeight`).
 - `LoadLocatinFile` / `LoadLocSound` / `loadpoint` / `CheckModelType` /
   `CalculateVirtualWeight` are 100%; `LoadGoodsWeight` is 98.84% (only the
   `mov eax, 0x222dc` frame-size immediate; see the frame evidence below).
@@ -424,31 +426,40 @@ Compiler-source/probe check: at `/Od` C1 lists locals by
 (`c1xx/declarations/hash_scope_emit_il.c`, `msvc6-model/src/bss.rs` and
 `frameorder.rs`), and C2 assigns their frame homes in that order. Our names
 hash to buckets `entityId` 0, `locationIndex` 1, `entityClass` 2,
-`spawnFlag` 4, `secondIndex` 5, `modelName` 7, exactly reproducing our frame.
-The reference order requires five scalar slots before `modelName` (buckets 0,
-1, 2, 4, 5) followed by the two role variables after the array (buckets >=7):
-the two unused reference slots are two unreferenced source locals with
-buckets 1 and 4, while the original role names hashed after `modelName`.
-A probe compiled with the module flags (`/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy
-/Ow /GX-`) reproduces the current layout; adding two unaccessed ints at
-buckets 1 and 4 and probing the role variables with buckets 9/10 reproduces
-the reference offsets `-0x14..-0x88`, `modelName -0x80`, catch `e -0x8c`,
-throw temp `-0x90` exactly. Neither unused slot is ever read or written in
-the reference body or funclets, and their original names cannot be recovered
-from the binary. Adding dead locals to shift the frame would violate the
-AGENTS rule against dummy variables; moving the role names after the array
-without the two dead slots would instead shift `modelName` and all array
-accesses off the reference offsets, lowering the match, so the clean source
-keeps its current bucket order and stops at 91.22% with complete functional
-identity.
+`spawnFlag` 4, `secondIndex` 5, `modelName` 7, exactly reproducing our frame;
+the our-build `.debug$S` `S_LOCAL` records confirm those offsets (`entityId
+-0x14`, `locationIndex -0x18`, `entityClass -0x1c`, `spawnFlag -0x20`,
+`secondIndex -0x24`, `modelName -0x80`, catch `e -0x84`). The reference order
+requires five scalar slots before `modelName` (buckets 0, 1, 2, 4, 5)
+followed by the two role variables after the array (buckets >=7): the two
+unused reference slots are two unreferenced source locals with buckets 1 and
+4, while the original role names hashed after `modelName`. A probe compiled
+with the module flags (`/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow /GX-`)
+reproduces the current layout; adding two unaccessed ints at buckets 1 and 4
+and probing the role variables with buckets 9/10 reproduces the reference
+offsets `-0x14..-0x88`, `modelName -0x80`, catch `e -0x8c`, throw temp
+`-0x90` exactly. Neither unused slot is ever read or written in the
+reference body or funclets (the normalized reccmp diff differs only in the
+frame size `0x94` vs `0x8c`, stack displacements and relative jump
+displacements), and their original names cannot be recovered from the
+binary. Adding dead locals to shift the frame would violate the AGENTS rule
+against dummy variables; moving the role names after the array without the
+two dead slots would instead shift `modelName` and all array accesses off
+the reference offsets, lowering the match, so the clean source keeps its
+current bucket order and stops at 91.22% with complete functional identity.
 
 Naming recheck: the canonical reference string (`0x1000e284`) is
-`"int LAND_SECTOR::setzombie(long entity_id1,PLAYER* pl_ptr)"`; the function
-and parameter names match, and the module-local `LAND_PLAYER` field view has
-the same offsets (`m_isPlayer +0x1C4`, `m_modelName +0x3E8`) as the shared
-`PLAYER` view. No reference string names the locals, so the semantic names
-`modelName`, `locationIndex`, `secondIndex`, `entityClass`, `entityId` and
-`spawnFlag` remain.
+`"int LAND_SECTOR::setzombie(long entity_id1,PLAYER* pl_ptr)"` and
+`CalculateVirtualWeight` names `PLAYER *p`. The synthetic `LAND_PLAYER` view
+was replaced by the shared `COMMON_H` `PLAYER` type (`m_profile.m_isPlayer`
++0x1C4, `m_profile.m_model` +0x3E8, `m_date.m_hour` +0xEC, `m_ship.m_model`
++0x4F8, `m_ship.m_goods` +0x560, `m_profile.m_title` +0x178) and the
+catalogue symbols updated to `?setzombie@LAND_SECTOR@@QAEHJPAVPLAYER@@@Z` and
+`?CalculateVirtualWeight@LAND_SECTOR@@QAEJPAVPLAYER@@@Z`; generated code and
+the target totals are unchanged (Accuracy 98.44%, Progress 98.44%, 41/41
+implemented, `CalculateVirtualWeight` 100.00%). No reference string names the
+locals, so the semantic names `modelName`, `locationIndex`, `secondIndex`,
+`entityClass`, `entityId` and `spawnFlag` remain.
 
 ### `Execute` (0x10001e10) residue evidence
 

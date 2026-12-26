@@ -17,25 +17,13 @@
 #include "sound_api.h"
 #include "api2d.h"
 #include "game_views.h"
+#include "player_types.h"
 #include "engine_views.h"
 #include "LAND_SECTOR_strings.h"
 
 class LAND_SECTOR_PATH;
 class LAND_SECTOR_IDF;
 class LAND_SECTOR;
-
-struct LAND_PLAYER
-{
-    byte pad_000[0xEC];   // +0x000 .. +0x0EB
-    unsigned int m_hour;  // +0x0EC
-    byte pad_0F0[0x88];   // +0x0F0 .. +0x177
-    char m_title[0x4C];   // +0x178 .. +0x1C3 title/name string
-    int m_isPlayer;       // +0x1C4
-    byte pad_1C8[0x220];  // +0x1C8 .. +0x3E7
-    char m_modelName[0x110];  // +0x3E8 .. +0x4F7 model name buffer
-    char m_shipFile[0x68];    // +0x4F8 .. +0x55F ship file
-    int m_goods[128];         // +0x560 .. +0x75F goods counts
-};
 
 struct LAND_LOCATION
 {
@@ -51,7 +39,7 @@ struct LAND_LOCATION
     float sizeY;          // +0x024
     float sizeZ;          // +0x028
     int entityId;         // +0x02C
-    LAND_PLAYER *player;  // +0x030
+    PLAYER *player;       // +0x030
     char name[0x4C];      // +0x034 .. +0x07F
 };
 
@@ -169,20 +157,20 @@ public:
     int Check_dlg(float x, float z, float ay);
     int Check_exit(float x, float z, float ay, int mode);
     void setfantom();
-    int setzombie(long entity_id1, LAND_PLAYER *pl_ptr);
+    int setzombie(long entity_id1, PLAYER *pl_ptr);
     int LoadLocation();
     void loadpoint(FILE *f_id, int i);
     int LoadLocatinFile(char *name);
     void LoadLocSound(char *filename);
     int CheckModelType(char *name);
     void LoadGoodsWeight();
-    long CalculateVirtualWeight(LAND_PLAYER *p);
+    long CalculateVirtualWeight(PLAYER *p);
 
     dword m_id;                     // +0x004
     byte pad_008[4];                // +0x008
     dword m_flags;                  // +0x00C
     byte pad_010[0x40];             // +0x010 .. +0x04F
-    LAND_PLAYER *m_player;          // +0x050
+    PLAYER *m_player;               // +0x050
     byte pad_054[0x30];             // +0x054 .. +0x083
     VAPI *m_api;                    // +0x084
     API2D *m_api2d;                 // +0x088
