@@ -267,6 +267,17 @@ remaining row difference is therefore the forbidden unreferenced frame slot
 plus VC6 `/Ot` exit-block duplication; the clean direct source is kept at
 89.47%.
 
+Recheck (2026-12-26, `/Bk` IL and C2 decomp): the direct-return IL has two
+`ret.i32` sites followed by `goto` to one exit label; under `/Ot`,
+`duplicate_exit_block_into_predecessors` copies the exit block into both
+predecessors. `/Os` or `#pragma optimize("t", off)` produces one shared tail
+but switches the body to `sahf`, `__EH_prolog` and `leave` (131 instructions),
+unlike the reference. An inlined helper wrapping the loop produces a single
+shared epilogue but moves the locals after catch `e` (`e -0x14`) and changes
+the frame order; local copy/pointer/const forms and a plain unreferenced local
+confirm that no clean source form produces the reference shared epilogue
+without the forbidden dead slot. The clean direct source remains at 89.47%.
+
 ### `LoadLocation` (0x10003ff0) residue evidence
 
 REA IDA/Ghidra (`ref/rea/*/land_sector/asm/10003FF0.asm` and
