@@ -4,6 +4,7 @@
 #include "g07_geometry.h"
 
 extern const float g_f_zero;   // 0x4312A0 (g12_math.cpp)
+extern const double g_d_zero;  // 0x4312A8 (g12_math.cpp)
 extern const float g_f_one_1;  // 0x4312DC (g12_math.cpp)
 
 static __inline void TransformWorldToObject(const GeometryObject *object, float posX, float posY, float posZ,
@@ -164,101 +165,123 @@ char EngineGeometry::TraceBsp(BspNode *node, const double *start, const double *
 // 0x4055e0
 char EngineGeometry::TraceMeshTriangles(const float *start, const float *end, int model)
 {
-    int modelValue = model;
-    char result = 0;
-    char hitFlag = 0;
-    GeometryModelData *modelData = (GeometryModelData *)m_records[model].m_parts[0];
-    if (modelData->m_groupCount <= 0)
-        return result;
+    char result;
+    int groupIndex;
+    int triangleIndex;
+    GeometryVertex *vertices;
+    GeometryTriangleIndices *indices;
+    GeometryGroup *group;
+    GeometryVertex *vertex;
+    float triPos[3][3];
+    float edge1X, edge1Y, edge1Z;
+    float edge2X, edge2Y, edge2Z;
+    float crossX, crossY, crossZ;
+    float normalInput[3];
+    float normalLength;
+    float normalBuffer[3];
+    float *normal;
+    float normalX, normalY, normalZ;
+    float planeD, startDist, endDist, hitT;
+    float segmentDx, segmentDy, segmentDz;
+    float hitX, hitY, hitZ;
+    float fromV0X, fromV0Y, fromV0Z;
+    float baryCrossX, baryCrossY, baryCrossZ, baryCross2Y, baryCross2Z;
+    float edge3X, edge3Y, edge3Z;
+    float fromV1X, fromV1Y, fromV1Z;
+    float edge3CrossX, edge3CrossY;
 
-    for (int groupIndex = 0; groupIndex < modelData->m_groupCount; ++groupIndex)
+    result = 0;
+    if (((GeometryModelData *)m_records[model].m_parts[0])->m_groupCount <= 0)
+        return result;
+    for (groupIndex = 0; groupIndex < ((GeometryModelData *)m_records[model].m_parts[0])->m_groupCount; ++groupIndex)
     {
-        GeometryVertex *vertices;
-        GeometryTriangleIndices *indices;
-        GeometryGroup *group =
-            G07FetchGroup(reinterpret_cast<G04_CACHE *>(this), &vertices, &indices, modelValue, groupIndex);
-        for (int triangleIndex = 0; triangleIndex < (int)group->m_triangleCount; ++triangleIndex)
+        group = G07FetchGroup(reinterpret_cast<G04_CACHE *>(this), &vertices, &indices, model, groupIndex);
+        for (triangleIndex = 0; triangleIndex < (int)group->m_triangleCount; ++triangleIndex)
         {
             GeometryTriangleIndices &tri = indices[triangleIndex];
-            GeometryVertex *triVerts[3];
-            triVerts[0] = &vertices[tri.m_index[0]];
-            triVerts[1] = &vertices[tri.m_index[1]];
-            triVerts[2] = &vertices[tri.m_index[2]];
+            vertex = &vertices[tri.m_index[0]];
+            triPos[0][0] = vertex->m_z * group->m_axisZ[0] + group->m_axisY[0] * vertex->m_y
+                           + group->m_axisX[0] * vertex->m_x + group->m_origin[0];
+            triPos[0][1] = group->m_axisX[1] * vertex->m_x + vertex->m_z * group->m_axisZ[1]
+                           + vertex->m_y * group->m_axisY[1] + group->m_origin[1];
+            triPos[0][2] = group->m_axisY[2] * vertex->m_y + vertex->m_x * group->m_axisX[2]
+                           + vertex->m_z * group->m_axisZ[2] + group->m_origin[2];
 
-            float triPos[3][3];
-            for (int cornerIndex = 0; cornerIndex < 3; ++cornerIndex)
+            vertex = &vertices[tri.m_index[1]];
+            triPos[1][0] = vertex->m_z * group->m_axisZ[0] + group->m_axisY[0] * vertex->m_y
+                           + group->m_axisX[0] * vertex->m_x + group->m_origin[0];
+            triPos[1][1] = group->m_axisX[1] * vertex->m_x + vertex->m_z * group->m_axisZ[1]
+                           + vertex->m_y * group->m_axisY[1] + group->m_origin[1];
+            triPos[1][2] = group->m_axisY[2] * vertex->m_y + vertex->m_x * group->m_axisX[2]
+                           + vertex->m_z * group->m_axisZ[2] + group->m_origin[2];
+
+            vertex = &vertices[tri.m_index[2]];
+            triPos[2][0] = vertex->m_z * group->m_axisZ[0] + group->m_axisY[0] * vertex->m_y
+                           + group->m_axisX[0] * vertex->m_x + group->m_origin[0];
+            triPos[2][1] = group->m_axisX[1] * vertex->m_x + vertex->m_z * group->m_axisZ[1]
+                           + vertex->m_y * group->m_axisY[1] + group->m_origin[1];
+            triPos[2][2] = group->m_axisY[2] * vertex->m_y + vertex->m_x * group->m_axisX[2]
+                           + vertex->m_z * group->m_axisZ[2] + group->m_origin[2];
+
+            edge1X = triPos[1][0] - triPos[0][0];
+            edge1Y = triPos[1][1] - triPos[0][1];
+            edge1Z = triPos[1][2] - triPos[0][2];
+            edge2X = triPos[2][0] - triPos[0][0];
+            edge2Y = triPos[2][1] - triPos[0][1];
+            edge2Z = triPos[2][2] - triPos[0][2];
+            crossX = edge2Z * edge1Y - edge2Y * edge1Z;
+            crossY = edge1Z * edge2X - edge2Z * edge1X;
+            crossZ = edge2Y * edge1X - edge1Y * edge2X;
+
+            normalInput[0] = crossX;
+            normalInput[1] = crossY;
+            normalInput[2] = crossZ;
+            normalLength = (float)sqrt(crossZ * crossZ + crossY * crossY + crossX * crossX);
+            normal = GeometryScaleVector(normalBuffer, normalInput, normalLength);
+            normalX = normal[0];
+            normalY = normal[1];
+            normalZ = normal[2];
+
+            planeD = normalZ * triPos[0][2] + normalY * triPos[0][1] + normalX * triPos[0][0];
+            startDist = normalX * start[0] + normalZ * start[2] + normalY * start[1] - planeD;
+            endDist = normalZ * end[2] + normalY * end[1] + normalX * end[0] - planeD;
+            if (endDist * startDist < g_f_zero)
             {
-                triPos[cornerIndex][0] = triVerts[cornerIndex]->m_z * group->m_axisZ[0]
-                                         + group->m_axisY[0] * triVerts[cornerIndex]->m_y
-                                         + group->m_axisX[0] * triVerts[cornerIndex]->m_x + group->m_origin[0];
-                triPos[cornerIndex][1] = group->m_axisX[1] * triVerts[cornerIndex]->m_x
-                                         + triVerts[cornerIndex]->m_z * group->m_axisZ[1]
-                                         + triVerts[cornerIndex]->m_y * group->m_axisY[1] + group->m_origin[1];
-                triPos[cornerIndex][2] = group->m_axisY[2] * triVerts[cornerIndex]->m_y
-                                         + triVerts[cornerIndex]->m_x * group->m_axisX[2]
-                                         + triVerts[cornerIndex]->m_z * group->m_axisZ[2] + group->m_origin[2];
-            }
-
-            float edge1X = triPos[1][0] - triPos[0][0];
-            float edge1Y = triPos[1][1] - triPos[0][1];
-            float edge1Z = triPos[1][2] - triPos[0][2];
-            float edge2X = triPos[2][0] - triPos[0][0];
-            float edge2Y = triPos[2][1] - triPos[0][1];
-            float edge2Z = triPos[2][2] - triPos[0][2];
-            float crossX = edge2Z * edge1Y - edge2Y * edge1Z;
-            float crossY = edge1Z * edge2X - edge2Z * edge1X;
-            float crossZ = edge2Y * edge1X - edge1Y * edge2X;
-
-            float normalLength = (float)sqrt(crossZ * crossZ + crossY * crossY + crossX * crossX);
-            float normalInput[3] = {crossX, crossY, crossZ};
-            float normal[3];
-            GeometryScaleVector(normal, normalInput, normalLength);
-
-            double planeD =
-                (double)normal[2] * triPos[0][2] + (double)normal[1] * triPos[0][1] + (double)normal[0] * triPos[0][0];
-            float startDist = (float)((double)normal[0] * start[0] + (double)normal[2] * start[2]
-                                      + (double)normal[1] * start[1] - planeD);
-            double endDist =
-                (double)normal[2] * end[2] + (double)normal[1] * end[1] + (double)normal[0] * end[0] - planeD;
-            if (endDist * startDist < 0.0)
-            {
-                float hitT = (float)(startDist / (startDist - endDist));
+                hitT = startDist / (startDist - endDist);
                 if (hitT < g_bestHitDistance)
                 {
-                    double segmentDx = (double)end[0] - start[0];
-                    float segmentDy = end[1] - start[1];
-                    float segmentDz = end[2] - start[2];
-                    float offsetY = segmentDy * hitT;
-                    float offsetZ = segmentDz * hitT;
-                    float hitX = (float)(segmentDx * hitT + start[0]);
-                    float hitY = offsetY + start[1];
-                    float hitZ = offsetZ + start[2];
+                    segmentDx = end[0] - start[0];
+                    segmentDy = end[1] - start[1];
+                    segmentDz = end[2] - start[2];
+                    hitX = segmentDx * hitT + start[0];
+                    hitY = segmentDy * hitT + start[1];
+                    hitZ = segmentDz * hitT + start[2];
 
-                    double fromV0X = (double)hitX - triPos[0][0];
-                    double fromV0Y = (double)hitY - triPos[0][1];
-                    double fromV0Z = (double)hitZ - triPos[0][2];
-                    double baryCrossX = fromV0Z * edge1Y - fromV0Y * edge1Z;
-                    double baryCrossY = edge1Z * fromV0X - fromV0Z * edge1X;
-                    double baryCrossZ = fromV0Y * edge1X - edge1Y * fromV0X;
-                    double baryCross2Y = fromV0Y * edge2Z - fromV0Z * edge2Y;
-                    double baryCross2Z = fromV0Z * edge2X - edge2Z * fromV0X;
+                    fromV0X = hitX - triPos[0][0];
+                    fromV0Y = hitY - triPos[0][1];
+                    fromV0Z = hitZ - triPos[0][2];
+                    baryCrossX = fromV0Z * edge1Y - fromV0Y * edge1Z;
+                    baryCrossY = edge1Z * fromV0X - fromV0Z * edge1X;
+                    baryCrossZ = fromV0Y * edge1X - edge1Y * fromV0X;
+                    baryCross2Y = fromV0Y * edge2Z - fromV0Z * edge2Y;
+                    baryCross2Z = fromV0Z * edge2X - edge2Z * fromV0X;
                     if ((fromV0X * edge2Y - fromV0Y * edge2X) * baryCrossZ + baryCross2Z * baryCrossY
                             + baryCross2Y * baryCrossX
-                        >= 0.0)
+                        >= g_d_zero)
                     {
-                        double edge3X = (double)triPos[2][0] - triPos[1][0];
-                        double edge3Y = (double)triPos[2][1] - triPos[1][1];
-                        double edge3Z = (double)triPos[2][2] - triPos[1][2];
-                        double fromV1X = (double)hitX - triPos[1][0];
-                        double fromV1Y = (double)hitY - triPos[1][1];
-                        double fromV1Z = (double)hitZ - triPos[1][2];
-                        double edge3CrossX = fromV1Y * edge3Z - fromV1Z * edge3Y;
-                        double edge3CrossY = fromV1Z * edge3X - edge3Z * fromV1X;
+                        edge3X = triPos[2][0] - triPos[1][0];
+                        edge3Y = triPos[2][1] - triPos[1][1];
+                        edge3Z = triPos[2][2] - triPos[1][2];
+                        fromV1X = hitX - triPos[1][0];
+                        fromV1Y = hitY - triPos[1][1];
+                        fromV1Z = hitZ - triPos[1][2];
+                        edge3CrossX = fromV1Y * edge3Z - fromV1Z * edge3Y;
+                        edge3CrossY = fromV1Z * edge3X - edge3Z * fromV1X;
                         if ((edge3Y * fromV1X - fromV1Y * edge3X) * baryCrossZ + edge3CrossY * baryCrossY
                                 + edge3CrossX * baryCrossX
-                            < 0.0)
+                            < g_d_zero)
                         {
-                            if (segmentDx * normal[0] + segmentDz * normal[2] + segmentDy * normal[1] >= 0.0)
+                            if (segmentDx * normalX + segmentDz * normalZ + segmentDy * normalY >= g_d_zero)
                             {
                                 g_hitNormal[0] = -normal[0];
                                 g_hitNormal[1] = -normal[1];
@@ -273,14 +296,14 @@ char EngineGeometry::TraceMeshTriangles(const float *start, const float *end, in
                             g_hitGroupIndex = (dword)groupIndex;
                             g_hitTriangleIndex = (dword)triangleIndex;
                             g_bestHitDistance = hitT;
-                            hitFlag = 1;
+                            result = 1;
                         }
                     }
                 }
             }
         }
     }
-    return hitFlag;
+    return result;
 }
 
 // 0x406130
