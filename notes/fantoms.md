@@ -249,6 +249,36 @@ and inverted-`if` loop shapes, `strcpy` return-value/intrinsic forms,
 clean source form reached the reference colouring; the row stays **89.66%**
 with functional identity complete.
 
+## GetShipName compiler-source recheck (2026-12-26)
+
+Rechecked against REA IDA `0x100012f0` (`87` instructions / `0xef` bytes) and
+`ref/rea/ida/FANTOMS/pseudocode/functions/100012F0.c`: the body is functionally
+identical (null return, tautological bounds check plus count guard,
+`*result = 0` invalid path, retry loop with `attempts = 1` / post-increment
+1024 cap, retry `strcpy` returning 0, success `used = 1` + inlined `strcpy`
+whose stale EAX is the inline length). No reference literal contains
+`GetShipName` or its parameter names; canonical naming is unchanged.
+
+Compiler-source recheck: `c2/regalloc/build_live_ranges.c` assigns live-range
+`web->tie = tuple_ordinal` walking each block backwards; `build_colour_queue.c`
+inserts by priority/tie and `choose_register_for_live_range.c` picks the lowest
+cost in `g_class_register_order` after neighbour/preference costs. The residue
+is exactly those colour decisions: our retry temporary is `eax` vs reference
+`ecx`, and in the success address/copy chain our `lea` temp is `eax` and the
+inlined `strcpy` count temp `edx` vs reference `edx`/`eax`. Re-tried clean
+forms: else-return puts the null branch on the retry epilogue (matching the
+`je` target) but materialises the else value with `xor eax,eax` (row 89.14%,
+worse); void tail-merges the two `strcpy` copies; flat/pointer/reference row
+indexing, local `rand`/row/name/result aliases, inline accessors, const /
+register qualifiers, declaration orders/scopes, guard and loop spellings,
+casts, comparisons and no-op identities all normalise to the same IL and 87
+instructions; `/Os` changes the frame/loop shape, `/G6` changes scheduling,
+and the RTM toolchain gives the same colour choice. The clean baseline source
+(outer `if (result)`, no else) remains the best form at **89.66%**; branch
+target/register colouring is recorded as a VC6 tie-break residue, and the two
+original defects (broken bounds guard and missing success return) are recorded
+in `docs/original-engine-bugs.md`.
+
 ## ProcessMessage REA identity and source-shape pass (2026-12-22)
 
 REA IDA `0x10001530` (`ref/rea/ida/FANTOMS/asm/10001530.asm` and

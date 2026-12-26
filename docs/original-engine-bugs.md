@@ -629,3 +629,23 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
   return value, so the game does not observe it.
 - Reconstruction status: preserved verbatim to match `ref/` (`return` only in
   the loop; no fallback return).
+
+### 34. `FANTOMS::GetShipName` bounds guard is tautologically false and success path has no return (`FANTOMS`, `0x100012F0`)
+
+- Source: `sd1_source/FANTOMS/a_fantoms.cpp`, `FANTOMS::GetShipName`.
+- The guard is compiled from `!(nation >= 0 || nation < FANTOMS_NATION_LIMIT)
+  || m_data.m_nameCounts[nation] <= 0`. Because the two comparisons are
+  OR-ed, the negated expression is false for every value; the reference
+  assembly emits `test ebx,ebx; jge valid; cmp ebx,5; jge invalid`, where both
+  `jge`s target the valid path (the `cmp`/`jge invalid` branch is unreachable
+  for negative values too and `nation >= 5` jumps straight to valid). A
+  negative or `>= 5` nation therefore indexes `m_nameCounts[nation]` and
+  `m_names[nation]` out of bounds instead of taking the invalid path.
+- The success path (`used = 1; strcpy(...); break`) has no `return` statement
+  in the `dword` function (VC6 C4715); the reference returns the stale EAX left
+  by the inlined `strcpy` (length + 1), while callers ignore it.
+- Evidence: `ref/rea/ida/FANTOMS/asm/100012F0.asm` lines 15-27 (guard/test),
+  lines 69-91 (success block, no `xor eax,eax` before `ret 8`);
+  `notes/fantoms.md` (`GetShipName` REA identity and compiler-source recheck).
+- Reconstruction status: preserved verbatim to match `ref/`; the guard and the
+  missing success return are not fixed.
