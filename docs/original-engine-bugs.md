@@ -547,5 +547,7 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
 - Evidence: `ref/rea/ida/ENGINE/asm/4251F0.asm` at those addresses;
   `notes/engine.md` `ENGINE::BindTexture` entry.
 - Reconstruction status: preserved verbatim to match `ref/` (including the
-  bare fallthroughs and `#pragma optimize("", off)`); reccmp 99.88% with only
-  the RVA `0x401000` symbol-label residue at `0x42591A`.
+  bare fallthroughs and `#pragma optimize("", off)`); reccmp 99.75% with only
+  two reccmp symbolization residues: the RVA `0x401000` symbol-label at
+  `0x42591A` and the `0x401808` immediate rendered as `<OFFSET4>` at
+  `0x4257A8` (`notes/engine.md`, `ENGINE::BindTexture`).

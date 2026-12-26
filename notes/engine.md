@@ -2627,3 +2627,42 @@ inline `__asm` blocks in four ENGINE bodies.
   `.text` parity **0x2f56a bytes on both sides**, `datacmp --all --verbose`
   **504 variables / 0 issues**; `method_queue.py refresh --matching` removes
   the row from the queue.
+
+## ENGINE::BindTexture (2026-12-26)
+
+- `ENGINE::BindTexture` (`0x4251F0`, 3680-byte span) is functionally identical
+  to the reference: REA (`ref/rea/ida/ENGINE/asm/4251F0.asm`; Ghidra
+  `pseudocode/functions/4251F0.c`) and the reccmp diff show no missing
+  statement, handler, call target or branch; only two immediate operands are
+  rendered differently by reccmp's address symbolizer. Matching is **99.75%**
+  (previously 99.88%).
+- The two residues are both `DDSCAPS2` flag constants that coincide with code
+  addresses:
+  - `desc.ddsCaps.dwCaps = DDSCAPS_SYSTEMMEMORY | DDSCAPS_COMPLEX |
+    DDSCAPS_TEXTURE | DDSCAPS_MIPMAP` (`0x401808`, instruction `0x4257A8`).
+    Reference `0x401808` is alignment NOP padding between
+    `ENGINE_CORE_API::AnimateInstance` (`0x4017F0`, size `0x16`) and
+    `SetGamma` (`0x401810`), so the reference leaves the raw immediate. In our
+    analysis image `WinMain` starts at `0x401800` with PDB size `0x15D`, so
+    reccmp treats `0x401808` as an interior address and renders `<OFFSET4>`
+    while the reference side keeps `0x401808`.
+  - `capsData.dwCaps = DDSCAPS_TEXTURE | DDSCAPS_MIPMAP` (`0x401000`,
+    instruction `0x42591A`). Reccmp resolves `0x401000` in each image: the
+    reference has `ENGINE_API_OBJECT::ENGINE_API_OBJECT` at `0x401000`, while
+    our analysis image has `ENGINE_IDF::~ENGINE_IDF` there (its
+    `ENGINE_API_OBJECT::ENGINE_API_OBJECT` is at `0x4014F0` because the
+    object/link order differs).
+- Raw instruction comparison confirms the constants and all non-relocation
+  bytes are identical; the only byte differences in the span are relative
+  call/jump displacements caused by the different code layout. No source edit
+  can change reccmp's symbolization without changing the reference instruction
+  or altering unrelated link layout.
+- Naming recheck: the canonical symbol `?BindTexture@ENGINE@@QAEHHH@Z`
+  confirms `int ENGINE::BindTexture(int, int)` (`__thiscall`); callers pass
+  the texture-cache index and stage slot, and no reference string names the
+  parameters, so `texIndex`/`stage` remain semantic.
+- Verification: `reccmp --nolib` BindTexture **99.75%**, ENGINE
+  Accuracy/Progress **97.88% / 97.52%**, Implemented **545/545**,
+  `.text` parity **0x2f56a bytes on both sides**, `datacmp --all --verbose`
+  **504 variables / 0 issues**; the row remains below 100 and is marked
+  `done` in the method queue as reccmp symbolization residue.
