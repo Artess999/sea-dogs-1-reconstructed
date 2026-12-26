@@ -2904,3 +2904,43 @@ The independent boundary audit (`docs/parser-boundary-audit-2026-12-26.md`; full
 Changed rows: `0x10013915` ___crtGetStringTypeA, `0x10015c8d` ___crtLCMapStringA.
 
 Canonical `--nolib` and `_full` reports were regenerated after the parser boundary fix.
+
+## RansackPath::ResolveApp if-guard structure update (2026-12-26)
+
+- Rechecked the REA IDA body `0x1000BDB0` (624 bytes): the reference has a
+  single shared epilogue, not an early-return epilogue. On the initial
+  no-token path `FindToken` leaves EAX zero and `jz` jumps directly to the
+  final epilogue; the normal path falls off the end after the inlined
+  `strcpy(source, destination)`, leaving EAX as `strlen(destination) + 1`.
+  This is an original-engine missing-return defect (recorded in
+  `docs/original-engine-bugs.md`).
+- Rewrote `ResolveApp` around `if (p) { do { ... } while (p); if (segment)
+  strcat(destination, segment); strcpy(source, destination); }` with the
+  repository's existing VC6 C4716 pragma pattern (`#pragma warning(push)`,
+  `disable : 4716`, `pop`). The control flow, single epilogue, branch layout,
+  prologue register saves, helper inlining, recursive calls, expansion loop,
+  tail copy and all data/call targets now match the reference; the row rises
+  from **82.85% to 83.60%** (Accuracy/Progress **99.87%**, Implemented
+  **196 / 196**, perfect rows **194 / 196**).
+- Remaining residue is the C2 global-optimizer copy-equivalence propagation
+  documented in `c2/globopt/find_available_copy_source.c`: the copy
+  `segment = next` is available across the loop exits, so our build replaces
+  the tail uses of `segment` with `next` before register allocation. That also
+  gives `next` enough score to take `ebx`, pressing `this` to the stack slot
+  (the reference keeps `this` in `ebx`, spills `next` to `[esp+0x10]` and
+  `segment` to `[esp+0x14]`). Source-level probes covering declaration order,
+  scope, `if (p)`/`while`/`for` layouts, helper bodies/signatures, pointer
+  types/casts, inline assignment helpers, and expression rewrites all
+  canonicalize to the same copy-equivalence choice. A volatile-qualified read
+  would suppress the propagation, and the compiler-source recheck confirms
+  the mechanism is the operand `0x40` side-effect bit set in
+  `c2/ilread/reader_load_value.c`; artificial volatility is forbidden by the
+  style rules, so the clean source stays at the register/copy-propagation
+  residue.
+- Naming recheck unchanged: `?ResolveApp@RansackPath@@QAEPBDPBDPAD@Z`; no
+  reference RANSACK DLL string mentions the method or locals.
+- Measured with `SD1_TC=rtm`: `build.ps1 -Target RANSACK` and
+  `build_debug_vc6.py --target RANSACK --skip-build` report
+  `.text 0x1553a bytes on both sides`; reccmp reports
+  `RansackPath::ResolveApp (0x1000bdb0) is 83.60% similar to the original`,
+  Accuracy **99.87%**, Progress **99.87%**, Implemented **196 / 196**.

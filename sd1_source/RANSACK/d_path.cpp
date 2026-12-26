@@ -149,6 +149,8 @@ void RansackPath::ResolveKey(char *buffer, const char *token)
 
 // 0x1000BDB0
 // Expand @key@ tokens from the main INI file (m_dir).
+#pragma warning(push)
+#pragma warning(disable : 4716)
 const char *RansackPath::ResolveApp(const char *app, char *source)
 {
     char returned[1024];
@@ -158,48 +160,51 @@ const char *RansackPath::ResolveApp(const char *app, char *source)
     memset(destination, 0, sizeof(destination));
     const char *segment = source;
     const char *p = RansackFindToken(source, g_strAt);
-    if (!p)
-        return 0;
-    do
+    if (p)
     {
-        strncat(destination, segment, (size_t)(p - segment - 1));
-        const char *next = SplitPathToken(p, keyName, &g_appDelimiter);
-        segment = next;
-        GetPrivateProfileStringA(app, keyName, g_readKeyDefault, returned, 0x400, m_dir);
-        ResolveTemplate(returned);
-        ResolveApp(app, returned);
-        unsigned int out = 0;
-        expanded[0] = 0;
-        if (returned)
+        do
         {
-            unsigned int in = 0;
-            if (strlen(returned) + 1 != 0)
+            strncat(destination, segment, (size_t)(p - segment - 1));
+            const char *next = SplitPathToken(p, keyName, &g_appDelimiter);
+            segment = next;
+            GetPrivateProfileStringA(app, keyName, g_readKeyDefault, returned, 0x400, m_dir);
+            ResolveTemplate(returned);
+            ResolveApp(app, returned);
+            unsigned int out = 0;
+            expanded[0] = 0;
+            if (returned)
             {
-                do
+                unsigned int in = 0;
+                if (strlen(returned) + 1 != 0)
                 {
-                    char c = returned[in];
-                    if (c == '$')
+                    do
                     {
-                        strcat(expanded, m_language);
-                        out = (unsigned int)strlen(expanded);
-                    }
-                    else
-                    {
-                        expanded[out++] = c;
-                    }
-                    expanded[out] = 0;
-                    ++in;
-                } while (in < strlen(returned) + 1);
+                        char c = returned[in];
+                        if (c == '$')
+                        {
+                            strcat(expanded, m_language);
+                            out = (unsigned int)strlen(expanded);
+                        }
+                        else
+                        {
+                            expanded[out++] = c;
+                        }
+                        expanded[out] = 0;
+                        ++in;
+                    } while (in < strlen(returned) + 1);
+                }
+                strcpy(returned, expanded);
             }
-            strcpy(returned, expanded);
-        }
-        strcat(destination, returned);
-        p = RansackFindToken(next, g_strAt_2);
-    } while (p);
-    if (segment)
-        strcat(destination, segment);
-    strcpy(source, destination);
+            strcat(destination, returned);
+            p = RansackFindToken(next, g_strAt_2);
+        } while (p);
+        if (segment)
+            strcat(destination, segment);
+        strcpy(source, destination);
+    }
 }
+
+#pragma warning(pop)
 
 // 0x1000C020
 void RansackPath::ReadKey(const char *app, const char *key, char *out)

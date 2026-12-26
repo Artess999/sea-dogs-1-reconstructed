@@ -685,3 +685,21 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
   recursive `ResolveAt`) ignore the result, so the game does not observe it.
 - Reconstruction status: preserved verbatim to match `ref/` (no final
   `return`; EAX leftover retained).
+
+### 37. `RansackPath::ResolveApp` has no success-path return value (`RANSACK`, `0x1000BDB0`)
+
+- Source: `sd1_source/RANSACK/d_path.cpp`, `RansackPath::ResolveApp`.
+- The function returns `const char *`, but its normal path ends with
+  `strcpy(source, destination)` inside `if (p)` and falls off the end. The
+  initial no-token path jumps to the shared epilogue with EAX zero from
+  `RansackFindToken`; the normal path returns the stale EAX left by the
+  inlined `strcpy` (`strlen(destination) + 1`) as if it were a pointer.
+- Evidence: `ref/rea/ida/RANSACK/asm/1000BDB0.asm` lines 22, 208-226
+  (`jz loc_1000C014` shared epilogue; `mov eax, ecx` from inlined `strcpy`
+  length; no `xor eax,eax` on the normal path); REA IDA body and compiler
+  source recheck in `notes/ransack.md`.
+- Effect: callers (`ReadKey`, `GetKey`, `GetKeyInto`, `GetRectKey`,
+  `GetIntList`, recursive `ResolveApp`) ignore the return value, so the bogus
+  pointer is not observed; the no-token path returns null as intended.
+- Reconstruction status: preserved verbatim to match `ref/` (`if (p)` block
+  with `#pragma warning(disable : 4716)`, no final return; stale EAX kept).
