@@ -1282,9 +1282,7 @@ int LAYER::AddEvent(int handle, int eventCode, int fieldIndex, int mask)
     int count = m_eventCount;
     if (count >= 256)
         return 0;
-    if (handle < 10 || handle >= 0x2800)
-        return 0;
-    int index = m_handleMap[handle];
+    int index = GetHandleSlot(handle);
     if (index < 0)
         return 0;
     ENGINE_ENTITY *entity = m_entities[index];
@@ -1292,17 +1290,14 @@ int LAYER::AddEvent(int handle, int eventCode, int fieldIndex, int mask)
         return 0;
     entity->m.m_flags2 |= 4;
     ENGINE_EVENT_ENTRY entry;
-    entry.m_eventCode = eventCode;
     entry.m_entityHandle = handle;
+    entry.m_eventCode = eventCode;
     entry.m_fieldIndex = fieldIndex;
     entry.m_mask = mask;
-    if (count > 0)
+    for (int i = 0; i < count; ++i)
     {
-        for (int i = 0; i < count; ++i)
-        {
-            if (memcmp(&entry, &m_events[i], sizeof(entry)) == 0)
-                return 1;
-        }
+        if (memcmp(&entry, &m_events[i], sizeof(entry)) == 0)
+            return 1;
     }
     m_events[count] = entry;
     ++m_eventCount;
