@@ -189,6 +189,19 @@ int __fastcall RansackSwitchScreen(int index)
 
 #pragma warning(pop)
 
+int __fastcall RansackFindShipIndex(const void *shipObject)
+{
+    if (!shipObject)
+        return -1;
+    const PLAYER *ship = reinterpret_cast<const PLAYER *>(shipObject);
+    for (int i = 0; i < g_worldData->m_shipCount; ++i)
+    {
+        if (!_strcmpi(g_worldData->m_ships[i].filename, ship->m_ship.m_model))
+            return i;
+    }
+    return -1;
+}
+
 // 0x10002BA0
 dword RansackEntity::Execute(dword delta)
 {
@@ -207,64 +220,8 @@ dword RansackEntity::Execute(dword delta)
         g_playerRankNum = (dword)player->m_profile.m_rankNum;
         g_crewCurPtr = (dword)&player->m_ship.m_crewCur;
 
-        int shipIndex;
-        int targetShipIndex;
-        if (player)
-        {
-            shipIndex = 0;
-            if (g_worldData->m_shipCount > 0)
-            {
-                while (1)
-                {
-                    if (!_strcmpi(g_worldData->m_ships[shipIndex].filename, player->m_ship.m_model))
-                        break;
-                    ++shipIndex;
-                    if (shipIndex >= g_worldData->m_shipCount)
-                    {
-                        shipIndex = -1;
-                        break;
-                    }
-                }
-            }
-            else
-            {
-                shipIndex = -1;
-            }
-        }
-        else
-        {
-            shipIndex = -1;
-        }
-        g_ownShipIndex = (dword)shipIndex;
-
-        if (g_targetShip)
-        {
-            targetShipIndex = 0;
-            if (g_worldData->m_shipCount > 0)
-            {
-                PLAYER *target = reinterpret_cast<PLAYER *>(g_targetShip);
-                while (1)
-                {
-                    if (!_strcmpi(g_worldData->m_ships[targetShipIndex].filename, target->m_ship.m_model))
-                        break;
-                    ++targetShipIndex;
-                    if (targetShipIndex >= g_worldData->m_shipCount)
-                    {
-                        targetShipIndex = -1;
-                        break;
-                    }
-                }
-            }
-            else
-            {
-                targetShipIndex = -1;
-            }
-        }
-        else
-        {
-            targetShipIndex = -1;
-        }
-        g_targetShipIndex = (dword)targetShipIndex;
+        g_ownShipIndex = (dword)RansackFindShipIndex(player);
+        g_targetShipIndex = (dword)RansackFindShipIndex(g_targetShip);
     }
 
     if (g_requestedScreen == 15)

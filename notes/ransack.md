@@ -18,6 +18,9 @@
   - `c_widget.cpp`: `Ransack2D::~Ransack2D` shares the TU with
     `RansackControl::~RansackControl` so the trivial control destructor is
     inlined exactly as in the reference.
+  - `i_entity.cpp`: defines `RansackFindShipIndex` in the same TU as
+    `RansackEntity::Execute`, so VC6 `/Ob2` inlines both ship scans into
+    `Execute`; other TUs keep out-of-line calls to the helper.
 
 ## Measured state (final analysis build, `SD1_TC=rtm`)
 
@@ -43,11 +46,11 @@ Results:
 | Check | Result |
 |---|---|
 | `build_debug_vc6.py` `.text` parity | `0x1552a bytes on both sides` |
-| reccmp Accuracy | **99.78%** |
-| reccmp Progress | **99.78%** |
+| reccmp Accuracy | **99.82%** |
+| reccmp Progress | **99.82%** |
 | reccmp Implemented | **100.00% (196 / 196)** |
 | `function_count` | 196 (195 FUNCTION markers + automatically paired DLL entry point) |
-| perfect function rows | 192 of 196 |
+| perfect function rows | 193 of 196 |
 | vtables | 10/10, **100% match** (`IDF`, `RansackWindow`, `Entity`, `RansackEntity`, `RansackShipExchange`, `RansackTransfer`, `RansackControl`, `RansackButton`, `RansackTextPanel`, `RansackEditBox`) |
 | datacmp | **711 variables, 0 issues** |
 | verexp | empty (no export mismatches; `nolib ok`, `full ok`) |
@@ -224,7 +227,7 @@ documented as non-bodies below.
 
 All 196 reccmp rows are implemented and paired; `Implemented` is 196/196.
 The remaining Accuracy gap is instruction-level codegen in function bodies.
-192 rows are exact 100.00%; the remaining 4 rows below 100% raw matching are
+193 rows are exact 100.00%; the remaining 3 rows below 100% raw matching are
 listed below (sorted worst first). No row is missing a body; checked differences
 are register allocation, stack-frame/temporary layout, block layout, or
 instruction scheduling. Remaining causes:
@@ -237,19 +240,15 @@ instruction scheduling. Remaining causes:
 - `RansackFindToken` 89.82%: main body and register allocation match; the
   unsigned zero-length tail guard is the residue (see the FindToken section).
 - `RansackBlitBackground` 91.67%: verified source-shape/register residue.
-- `RansackEntity::Execute` 91.88%: pointer setup, timing block and
-  screen-switch path match; remaining diff is own-scan cold-block layout and
-  target-scan register roles (see the Execute section at the end).
 
 <details>
-<summary>All 4 rows below 100% matching (current report)</summary>
+<summary>All 3 rows below 100% matching (current report)</summary>
 
 | Matching | Address | Function |
 |---:|---|---|
 | 82.85% | 0x1000bdb0 | RansackPath::ResolveApp |
 | 89.82% | 0x1000ba60 | RansackFindToken |
 | 91.67% | 0x1000e160 | RansackBlitBackground |
-| 91.88% | 0x10002ba0 | RansackEntity::Execute |
 </details>
 
 ## `RansackLoadImageVariant` exact match (2026-12-25)
@@ -2459,7 +2458,7 @@ Implemented **196 / 196**, perfect function rows **175 / 196**, datacmp 711
 variables / 0 issues, vtables 10/10 100%, `verexp` empty, annotation lint
 clean; `method_queue.py refresh` drops the row from the queue.
 
-## RansackEntity::Execute functional identity and residue (2026-12-25)
+## RansackEntity::Execute functional identity and closure (2026-12-26)
 
 REA IDA at `0x10002BA0` (555 bytes) and the reconstructed source are
 functionally identical: reject a missing `g_targetShip`; lazily bind
@@ -2479,16 +2478,23 @@ background, forward `delta` to `UiMouseMove`, update
 accumulator reaches 1000 store the frame count to `g_framesPerSecond` and
 clear the accumulator and frame counter; finally return `1`.
 
-The row improved from **50.30% to 91.88%** with these source-shape fixes:
+The row closed at **100.00%** (was 91.88%) by restoring the reference helper
+call shape: both scans are `RansackFindShipIndex(player)` and
+`RansackFindShipIndex(g_targetShip)`, with the helper definition in
+`i_entity.cpp` (same TU as `Execute`) so VC6 inlines both copies. This emits
+the reference own-scan layout (null path first, shared success tail before the
+loop, `jne` to the nonnull loop), the target-scan register roles (`edi` index,
+`esi` byte offset) and the `g_targetShipIndex` store before `pop edi`; other
+TUs keep out-of-line calls to the helper.
+The earlier source-shape fixes retained in the body are:
 
 - Store `g_playerRankNum` before `g_crewCurPtr`, matching the reference
   `lea [edx+0x52C]` before the inline `strcpy` tail and the rank load/store
   after it.
-- Rewrite both ship searches with a separate `if (g_worldData->m_shipCount >
-  0)` guard and an explicit `while (1)` where a match breaks and an
-  incremented index reaching the count assigns `-1` and breaks. This removes
-  the duplicated condition call and gives the reference single-call loop,
-  `-1` failure assignment, and own-scan register roles.
+- Keep the helper's for-loop scan (`for (int i = 0; i <
+  g_worldData->m_shipCount; ++i)`) with early returns for a null object and a
+  match; when inlined this yields the reference pre-loop count guard, shared
+  `-1` failure block and single-match exit.
 - Merge the screen-switch test into the reference
   `if ((int)g_activeScreen < 0 || active window is active)` form with a
   guarded `UiRemove` before the shared `UiAdd` tail.
@@ -2499,27 +2505,20 @@ The row improved from **50.30% to 91.88%** with these source-shape fixes:
   reference compares the global in memory, and the same register allocation
   reproduces the screen-switch tail).
 
-Remaining residue (no missing call, branch or body): the own-scan cold blocks
-are laid out after the loop in our build (`je` to the null path, failure `or
-esi,-1; jmp`), whereas the reference puts the shared success block before the
-loop (`jne` to the nonnull loop, failure falls through to the target block);
-and the target scan uses `esi` for `targetShipIndex`/`edi` for the byte
-offset in our build, swapped relative to the reference (`edi` index, `esi`
-offset), which also places the `g_targetShipIndex` store after `pop edi`.
-Every instruction is present and the control flow, calls, stack frame (`8`
-bytes), data flow and side effects are identical.
-
 Naming recheck: the canonical decorated symbol
-`?Execute@RansackEntity@@UAEKK@Z` confirms `dword __thiscall (dword)`. No
-reference RANSACK DLL ASCII or UTF-16 string contains `RansackEntity`,
-`Execute` or `delta`, so the semantic method/parameter names are retained.
+`?Execute@RansackEntity@@UAEKK@Z` confirms `dword __thiscall (dword)`; the
+helper symbol `?RansackFindShipIndex@@YIHPBX@Z` confirms
+`int __fastcall (const void *)`. No reference RANSACK DLL ASCII or UTF-16
+string contains `RansackEntity`, `Execute` or `delta`, so the semantic
+method/parameter names are retained.
 
 Measured with `SD1_TC=rtm`: `build.ps1 -Target RANSACK` and
-`build_debug_vc6.py --target RANSACK --skip-build` report `.text 0x155fa bytes
-on both sides`; reccmp reports `RansackEntity::Execute (0x10002ba0) is 91.88%
-similar to the original`, Accuracy **97.41%**, Progress **97.41%**,
-Implemented **100.00% (196 / 196)**, perfect function rows 176 / 196, datacmp
-711 variables / 0 issues.
+`build_debug_vc6.py --target RANSACK --skip-build` report `.text 0x1552a bytes
+on both sides`; reccmp reports `RansackEntity::Execute (0x10002ba0) is 100.00%
+similar to the original`, Accuracy **99.82%**, Progress **99.82%**,
+Implemented **100.00% (196 / 196)**, perfect function rows 193 / 196, datacmp
+711 variables / 0 issues, vtables 10/10 100%, `verexp` empty, annotation lint
+clean.
 
 ## RansackFont::BlendSurfaces exact match (2026-12-25)
 
