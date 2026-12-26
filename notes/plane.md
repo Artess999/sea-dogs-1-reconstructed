@@ -4,8 +4,8 @@ Status: **IN PROGRESS** (2026-12-26). First pass done: **43/43**
 catalogued module bodies implemented and matched, `datacmp` 26 variables / 0
 issues, `verexp` empty, all four vtables 100%, PE audit clean in the module
 range. All module rows are raw-exact except `BuildTargeters` (89.13) and
-`HandleCommand2000` (raw 90.20, effective 100.00*, only temporary-register
-names differ in the switch case bodies). `ProcessMessage` is raw-exact after
+`HandleCommand2000` (raw 96.08, effective 100.00*, only the case-5 argument-pointer
+register differs). `ProcessMessage` is raw-exact after
 binding the converted command/ship-id payload words to const references in
 their case blocks, which keeps the temporary definitions ahead of the
 call-argument copies (see the ProcessMessage note below). Two rows
@@ -103,21 +103,29 @@ compiler allocation/order/scheduling. Exact per-row evidence from reccmp diffs:
 | address | row | function | observed difference (same behavior) |
 |---|---:|---|---|
 | 0x100022e0 | 89.13 | `PLANE::BuildTargeters` | first search loop uses `eax` for `recordCount` and `ecx` for the scan pointer (reference `ecx`/`eax`), with `lea esi`/copy scheduled before the guard test instead of after; second loop, epilogues and all branches/calls/stores match. |
-| 0x10002d10 | 90.20 raw / 100* eff | `PLANE::HandleCommand2000` | only temp register choice in `switch` case bodies (`mov ecx,[ecx]` vs `mov edx,[ecx]`); effective 100*. |
+| 0x10002d10 | 96.08 raw / 100* eff | `PLANE::HandleCommand2000` | case 5 loads the argument pointer into `edx` (`mov edx,[esp+0x14]`) instead of the reference `ecx` (`mov ecx,[esp+0x14]`); the following load/store and grouped case block match, leaving only those two instructions. |
 
 `HandleCommand2000` rechecked against REA on 2026-12-26: IDA and Ghidra
 bodies match the source logic and every reference instruction, constant and
-branch is present. The raw 90.20% is only the C2 local register allocator
-(`c2/regalloc/local_color_registers.c`, `select_local_register.c`) choosing
-`mov edx,[ecx]` for the value load where the reference reuses the base
-register `mov ecx,[ecx]` in case 5, and swapping the pointer/value pair
-(`edx`/`ecx`) in the grouped cases. Recompiling the same body with all
-installed front-end/back-end combinations (C1XX 8168/8472, C2 8168/8447) and
-with equivalent source shapes (local temporaries, pointer/reference/field
-aliases, type/expression variants, switch/default/return/CFG forms, header
-include and template changes) leaves the same register pair; the allocator
-state is a compiler tie-break, not missing behaviour. Effective score is
-100% (raw 90.20%).
+branch is present. The grouped `case 1/2/6/7` block is now exact
+(`mov edx,[esp+0x14]; mov ecx,[edx]; mov [eax+0x3bc],ecx`). The remaining
+difference is two instructions in case 5: our C2 output uses
+`mov edx,[esp+0x14]; ... mov ecx,[edx]`, while the reference reuses the base
+register (`mov ecx,[esp+0x14]; ... mov ecx,[ecx]`). The C2 local register
+allocator (`c2/regalloc/local_color_registers.c`,
+`select_local_register.c`) and `split_memory_operands_g5` choose the
+temporary pair from rotation state; the record-reference/field-switch source
+shape changes that state enough to fix the grouped block, but the case-5
+argument-pointer temporary remains `edx`. Recompiling with all installed
+front-end/back-end combinations (C1XX 8168/8472, C2 8168/8447) and with
+equivalent source shapes (temporaries, pointer/reference/field aliases,
+type/expression variants, switch/default/return/CFG forms, header include
+and template changes) leaves the same pair. The source shape also keeps
+`HandleCommand2000` out of line: the final form avoids inlining into
+`ProcessMessage` (using the record reference for the flags access as well
+would let `/Ob2` inline the body and change `ProcessMessage`), so
+`ProcessMessage(unsigned char *)` stays raw-exact. Effective score is 100%
+(raw 96.08%, 49/51 instructions).
 
 `PLANE::ProcessMessage` is raw-exact: the reference loads the payload word
 (`mov ecx,[eax+0x10]`) before forming the payload address

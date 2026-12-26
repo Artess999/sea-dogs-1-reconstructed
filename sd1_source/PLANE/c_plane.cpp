@@ -671,18 +671,19 @@ void PLANE::HandleCommand2000(int id, int cmd, dword *arg)
         {
             if (index >= 0 && index < m_count)
             {
-                m_records[index].m_extCmd = cmd;
-                switch (cmd)
+                PLANE_RECORD &record = m_records[index];
+                record.m_extCmd = cmd;
+                switch (m_records[index].m_extCmd)
                 {
                     case 5:
-                        m_records[index].m_extArg = (int)*arg;
+                        record.m_extArg = (int)*arg;
                         m_records[index].m_flags &= ~6;
                         return;
                     case 1:
                     case 2:
                     case 6:
                     case 7:
-                        m_records[index].m_extArg = (int)*arg;
+                        record.m_extArg = (int)*arg;
                         return;
                 }
             }
