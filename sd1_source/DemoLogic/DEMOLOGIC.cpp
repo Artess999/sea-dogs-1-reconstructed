@@ -133,16 +133,14 @@ dword DEMOLOGIC::Init(void *api)
     int bandHeight = screenSize[1] * 17 / 100;
 
     DEMOLOGIC_VIEW view;
-    view.top = bandHeight;
-    view.left = 0;
     view.mode = 0x0D;
     view.scale = 1.2f;
-    view.unk_0C = -1;
+    memset(&screenSize[3], 0, 12);
+    view.top = bandHeight;
     view.right = screenSize[0];
     view.bottom = screenSize[1] - bandHeight;
-    screenSize[3] = 0;
-    screenSize[4] = 0;
-    screenSize[5] = 0;
+    view.left = screenSize[3];
+    view.unk_0C = -1;
     view.handle = m_camera;
 
     m_viewHandle = m_api->AddCamera(&view);

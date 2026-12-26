@@ -1,18 +1,18 @@
 # DemoLogic - demo scenario loader (`Resource\Desc\*.dem`)
 
-Status: **IN PROGRESS** (2026-12-23). First pass done: **20/20** catalogued
+Status: **IN PROGRESS** (2026-12-26). First pass done: **20/20** catalogued
 module bodies implemented and matched, `datacmp` 2 variables / 0 issues
 (`filebuf::openprot`, `__pRawDllMain` both MATCH), `verexp` empty, all four vtables 100%, Rich
 `LIB-DIFF` (module objects match), PE audit clean in the module range. Nineteen
 rows are exact; the single open row is a compiler scheduling/register tie-break
-(`DEMOLOGIC::Init` 92.93). `DEMOLOGIC::Load` is now 100.00%, including its frame
+(`DEMOLOGIC::Init` 96.00). `DEMOLOGIC::Load` is now 100.00%, including its frame
 layout, register roles and branch layout.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.65%**, Progress **99.65%**, Implemented 20/20 (1 row below 100) |
+| `reccmp --nolib` | Accuracy **99.80%**, Progress **99.80%**, Implemented 20/20 (1 row below 100) |
 | `datacmp --all` | 2 variables, 0 issues (`filebuf::openprot`, `__pRawDllMain` MATCH) |
 | `verexp` | empty |
 | `vtable` | 4 tables, 100% (`0x100090c0`, `0x100090e4`, `0x10009110`, `0x10009114`) |
@@ -45,7 +45,7 @@ catalogue therefore marks all **20** real module bodies as `FUNCTION`.
 | 0x10001070 | 8 | `mov eax,1; ret 4` (Entity `Init` / DEMOLOGIC `Execute`, ICF-folded) | `?Execute@DEMOLOGIC@@UAEKK@Z` | 100 |
 | 0x10001080 | 30 | DEMOLOGIC scalar deleting destructor | `??_GDEMOLOGIC@@UAEPAXI@Z` | 100 |
 | 0x100010a0 | 8 | module `DllMain` (`return TRUE; ret 0Ch`) | `_DllMain@12` | 100 |
-| 0x100010b0 | 392 | `DEMOLOGIC::Init` - services, view descriptor, camera handle, cleared slot tables | `?Init@DEMOLOGIC@@UAEKPAX@Z` | 92.93 |
+| 0x100010b0 | 392 | `DEMOLOGIC::Init` - services, view descriptor, camera handle, cleared slot tables | `?Init@DEMOLOGIC@@UAEKPAX@Z` | 96.00 |
 | 0x10001240 | 222 | `DEMOLOGIC::~DEMOLOGIC` - cleanup, release coordinator/touch/sea/sky/sun | `??1DEMOLOGIC@@UAE@XZ` | 100 |
 | 0x10001320 | 114+8 | `DEMOLOGIC::f5` - condition `(0x100, 0x1B)` then `v60(-1)` event `"ss"` (tail return block at `0x10001392`) | `?f5@DEMOLOGIC@@UAEKKKK@Z` | 100 |
 | 0x100013a0 | 90 | `DEMOLOGIC::ProcessMessage` - type `0x0E` copies `reserved` bytes from `argument` into a 0x40 buffer and calls `Load` | `?ProcessMessage@DEMOLOGIC@@UAEKPAUMESSAGE@@@Z` | 100 |
@@ -286,19 +286,21 @@ product 12 build 7291 x1, product 19 `0x131f62` 5/3, product 14 `0xe1c83`
 
 ## Residues
 
-1. **`DEMOLOGIC::Init` 92.93.** Every call, value, field offset and store is
-   present. The first 73 instructions match the reference after the `/Ow`
-   target flag and clean source-statement alignment (`unk_94`/`unk_90`, then
-   `bandHeight`, `view.top`, `view.left`, `view.mode`, `view.scale`,
-   `view.unk_0C`, `view.right`, `view.bottom`, the three `screenSize` zeros,
-   `view.handle`). The remaining difference is the VC6 zero-constant split:
-   the reference has `xor edi,edi` plus a fresh `mov eax,edi` copy for
-   `view.left` and uses `edi` for `screenSize[3..5]`; our typed source reuses
-   the persistent `ebx` zero for all four stores and schedules those stores
-   slightly later. Re-verified against the VC6 backend: the same split appears
-   in `SEA_SECTOR::Init` (where it uses `edx`/`ecx`); clean source-order, type,
-   zeroing-form (`memset`/loop drop `ebx` entirely) and target-flag
-   permutations do not reproduce it.
+1. **`DEMOLOGIC::Init` 96.00.** Every call, value, field offset and store is
+   present, and the body is 100 instructions like the reference. The source
+   zeros `screenSize[3..5]` with `memset(&screenSize[3], 0, 12)` and assigns
+   `view.left = screenSize[3]`; the prefix through
+   `mov [view+0x10],0x3f99999a` matches exactly. The remaining difference is a
+   single VC6 zero-constant/temp split in the tail: the reference keeps `edi`
+   for all three `screenSize[3..5]` stores and copies `mov eax,edi` for
+   `view.left`; our source forwards the memset zero to `screenSize[3]` and
+   `view.left` in `eax`, so `screenSize[3]` stores from `eax` later (at
+   `[esp+0x18]`) while `screenSize[4]/[5]` store from `edi`, shifting two
+   stores by one slot. Clean source-order, type/union, aggregate/RECT copy,
+   identity-expression, split/larger memset, helper/loop and target-flag
+   permutations all cap at 29/35 tail instructions (96.00%). The same split
+   appears in `SEA_SECTOR::Init` (`edx`/`ecx`); synthetic temp arrays can
+   reproduce the topology but not cleanly, so they were not used.
 2. **CRT closure / Rich / sections.** `LIB-DIFF` from missing CRT/MASM
    members pulled by the statically linked iostream/ifstream closure; `.text`
    `0x7be6` accepted/analysis against `0x7bf6` (0x10 short), `.rdata` `0xd12`
