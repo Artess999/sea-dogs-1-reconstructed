@@ -23,16 +23,16 @@ under `C:\Program Files (x86)\1C\Sea Dogs\backup`. Method:
 - No other executable or DLL contains a matching code patch; only
   `CORE.dll` imports `GetDriveTypeA`/`GetLogicalDriveStringsA`.
 
-## Known exception: `CORE.dll` — `LCORE::UpdateLoadingScreen`
+## Known exception: `CORE.dll` - `LCORE::UpdateLoadingScreen`
 
 `ref/MODULES/CORE.dll` (SHA-256 `7c34e8c9...`) contains three binary patches in
 `LCORE::UpdateLoadingScreen` (`0x1000c810`), all in the CD-check path:
 
 | Address | Original bytes | Patched bytes | Effect |
 |---|---|---|---|
-| `0x1000c84b` | `7E C1` (`jle 0x1000c90e`, after `cmp esi, ebx`) | `90 90 90 90 90 90` | Six NOPs remove the early `return 0` when `GetLogicalDriveStringsA` returns length `<= 0`. |
+| `0x1000c84b` | `0F 8E BD 00 00 00` (`jle 0x1000c90e`, near conditional jump; next instruction at `0x1000c851`, relative `+0xbd`) | `90 90 90 90 90 90` | Six NOPs remove the early `return 0` when `GetLogicalDriveStringsA` returns length `<= 0`. |
 | `0x1000c857` | `75 11` (`jne 0x1000c86a`, after `test al, al`) | `EB 11` | Forces the first drive-string entry into the drive-processing body. |
-| `0x1000c8ed` | `75 2C` (`jne 0x1000c91b`, after `cmp esi, -1`) | `EB 2C` | Unconditional jump to the success block after `CreateFileA("...seadogs.dat")` — the no-CD bypass. The success path runs `SetFrameFlags(4)`, sets `m_cdPresent = 1`, `CloseHandle(h)` and returns `1` even when the handle is `INVALID_HANDLE_VALUE`. |
+| `0x1000c8ed` | `75 2C` (`jne 0x1000c91b`, after `cmp esi, -1`) | `EB 2C` | Unconditional jump to the success block after `CreateFileA("...seadogs.dat")` - the no-CD bypass. The success path runs `SetFrameFlags(4)`, sets `m_cdPresent = 1`, `CloseHandle(h)` and returns `1` even when the handle is `INVALID_HANDLE_VALUE`. |
 
 ### How our source handles them
 
@@ -51,12 +51,12 @@ bytes and unreachable dead blocks while our clean unconditional source omits the
 handle test, the `LCORE::UpdateLoadingScreen` row drops from 91.35% to 54.19%
 (C2 also reallocates registers and shrinks the frame from `0x208` to `0x200`
 after the branch removal). Only that row changed; CORE Accuracy/Progress moved
-98.12% → 97.80%. Recorded in `notes/core.md`:
+98.12% -> 97.80%. Recorded in `notes/core.md`:
 
-- `notes/core.md` § "LCORE::UpdateLoadingScreen GOG no-CD behavior (2026-12-26)"
-  (`0x1000c810`, full evidence and measurements);
-- `notes/core.md` § "Per-row residues below 70% (all implemented and matched
-  1:1)" (`0x1000c810` row).
+- `notes/core.md` section "LCORE::UpdateLoadingScreen GOG no-CD behavior
+  (2026-12-26)" (`0x1000c810`, full evidence and measurements);
+- `notes/core.md` section "Per-row residues below 70% (all implemented and
+  matched 1:1)" (`0x1000c810` row).
 
 ## No other binary patches
 
