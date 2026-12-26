@@ -4,7 +4,7 @@ Status: **IN PROGRESS** (2026-12-26). **78/78** function rows implemented and
 matched (`Implemented == function_count`), all module bodies present in the
 catalogue, `datacmp` 223 variables / 0 issues, `verexp` empty, all **5/5
 vtables 100%**, missed-method audit clean/documented, `.text` accepted ==
-analysis (`0xbd60`). **75 of 78** function rows are exact (100.00%); 3 rows
+analysis (`0xbd50`). **76 of 78** function rows are exact (100.00%); 2 rows
 remain compiler register/scheduling/FP tie-breaks. `INTRO_FONT::BlendSurfaces`
 uses the user-approved (2026-12-25) reference-matching `__asm` pixel loop and
 is exact (100.00%). Raw pointer arithmetic in
@@ -17,11 +17,11 @@ labels.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.68%**, Progress **99.68%**, Implemented **78/78** (75 exact function rows + 5/5 vtables 100%) |
+| `reccmp --nolib` | Accuracy **99.75%**, Progress **99.75%**, Implemented **78/78** (76 exact function rows + 5/5 vtables 100%) |
 | `datacmp --all` | 223 variables, 0 issues, all MATCH |
 | `verexp` | empty |
 | `vtable` | **5/5** tables 100%: `INTRODUCTION`, `Entity`, `INTRO_IDF`, `INTRO_ELEMENT`, `INTRO_TEXTBOX` |
-| `.text` | accepted == analysis `0xbd60` (`build_debug_vc6.py`); reference `.text` virtual size is `0xbd5a` (size is not an acceptance gate) |
+| `.text` | accepted == analysis `0xbd50` (`build_debug_vc6.py`); reference `.text` virtual size is `0xbd5a` (size is not an acceptance gate) |
 | toolchain | VS6 **SP3** `C2` 12.00.8447 (`0x0b/8447` module objects x10) + RTM `VC98\LIB` (`0x0a/8168` CRT); `/ML`, target flags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`; fingerprint **LIB-DIFF** (ref-only product 12 build 7291 x3; ref has 14 module objects vs our 10 TUs) |
 | audit | `blindspots`: 0 blind, 0 strong outside-IDA, `gap-unexplained` 2 (0 with non-padding bytes); `structure_audit`: no `code` or strong outside start in module range; module range has only padding + one documented 1-byte switch-table span |
 
@@ -265,24 +265,8 @@ Key layout facts verified against `ref`:
 
 All module bodies are implemented and all functional controls/calls/field
 accesses are present; `Implemented 78/78`. The remaining rows mismatch on VC6
-instruction/register/stack placement. The 3 non-exact rows:
+instruction/register/stack placement. The 2 non-exact rows:
 
-- `IntroDrawText` **94.06%** - the reference body is functionally matched and
-  all frame slots equal the reference layout (`0x10 xAligned/destX`, `0x14
-  yAligned/previousFont`, `0x18 textRect`, `0x28 positionRect`, `0x38 drawRect`,
-  `0x48 alignRight`, `0x4c renderSurface`, `0x50 alignCenterX`, `0x54
-  measuredWidth`, `0x58 alignCenterY`, `0x5c measuredHeight`, `0x60
-  alignBottom`, `0x64 srcRect`, `0x74 dstRect`, `0x84 surfaceRect`, `0x94
-  formattedText`). Fixed in the port of the sibling `INTRODUCTION` form:
-  `glyphSurface` first `DrawSpriteBlend` destination, 32-bit `int flags/flags2`
-  overload, single-precision `0.5f` (x87 `fmul dword`), positionRect field copy
-  right/top/left/bottom, and `drawRect = positionRect`. The remaining difference
-  is confined to the rect setup block (reference 69 instructions vs this build's
-  73): the reference emits only the left/right shadow copies of `drawRect`
-  while this build keeps all four shadow fields and reloads `positionRect`
-  fields across the copy; the x87/arithmetic shape also differs in `add reg,reg`
-  vs `shl reg,1` for the doubled widths. All instructions outside the block
-  match.
 - `ResolveIni` 91.76% - uses the canonical `void` signature and inlined token
   extraction/`strcpy` tail; its remaining diff is C2 register/scheduling
   tie-breaks (source-load scheduling, IAT target hoist into EBX vs direct call,
@@ -310,6 +294,22 @@ instruction/register/stack placement. The 3 non-exact rows:
 
 Exact-row evidence:
 
+- `IntroDrawText` `0x10005dc0` is exact (100.00%): the reference body is the
+  same text-draw shape as the sibling `INTRODUCTION` `IntroDrawText`
+  (`0x10005c80`, instruction-identical modulo call targets/addresses). There is
+  no `result` local: return the `ReleaseSprite` result directly in the success
+  path, copy both rects from `textRect` (`drawRect = textRect; positionRect =
+  textRect;`), then convert `drawRect` in place (`drawRect.right -= drawRect.left;
+  drawRect.left = 0; drawRect.bottom -= drawRect.top; drawRect.top = 0;
+  drawRect.right += drawRect.right; drawRect.bottom += drawRect.bottom;`) and
+  test `drawRect.right` / `drawRect.bottom`; this reproduces the reference
+  `add reg,reg` doubled widths, the left/right-only copy schedule, and all 318
+  instructions. The non-success fallthrough paths have no explicit return
+  statement (matching the reference leftover EAX; `C4715` warning); recorded in
+  `docs/original-engine-bugs.md` entry 32. Naming rechecked: no reference
+  `INTRODUCTION_NEW` string names `IntroDrawText` or its locals; the decorated
+  symbol `?IntroDrawText@@YAJPAVINTRO_FONT@@PADHHHHHHK1ZZ` and semantic
+  parameter names are retained.
 - `INTRO_FONT::INTRO_FONT` `0x100059f0` is exact (100%): store `m_api = api`
   first and take both service calls through `m_api` (not the `api` parameter),
   so VC6 reloads `[esi]` before `GetService`, keeps `ecx`/`edi` for the

@@ -588,3 +588,24 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
   (`g_strFormatInt8`).
 - Reconstruction status: preserved verbatim to match `ref/` (still passes only
   four destinations); the row now matches at 100.00%.
+
+### 32. `IntroDrawText` returns an undefined value on all non-success paths (`INTRODUCTION`, `0x10005c80`; same body in `INTRODUCTION_NEW`, `0x10005dc0`)
+
+- Source: `sd1_source/INTRODUCTION/i_drawtext.cpp`,
+  `sd1_source/INTRODUCTION_NEW/i_drawtext.cpp`, `IntroDrawText`.
+- The function is declared returning `long` and only has a `return` inside the
+  success path after `ReleaseSprite(glyphSurface)`. The `fontId < 0`,
+  `measuredWidth <= 0` / `measuredHeight <= 0`, and `drawRect` zero-width /
+  zero-height failure branches jump straight to the shared epilogue without
+  setting EAX, so the returned value is whatever `GetFont` / `MeasureFont`
+  / the rect tests left in EAX (the negative `fontId` or the measured width).
+  The success path returns the `ReleaseSprite(glyphSurface)` result.
+- Evidence: `ref/rea/ida/INTRODUCTION_NEW/asm/10005DC0.asm` lines 30-31, 48-50,
+  78-80, 318-323 (shared epilogue, no `xor eax,eax`; `jl`/`jle`/`jz` to
+  `0x100061B5`); identical shape in
+  `ref/rea/ida/INTRODUCTION/asm/10005C80.asm`.
+- Effect: undefined return value on every failure path (VC6 C4715); callers
+  ignore the result.
+- Reconstruction status: preserved verbatim to match `ref/` (no fallback
+  `return`; no final `return`; the reference 318-instruction body matches at
+  100.00%).
