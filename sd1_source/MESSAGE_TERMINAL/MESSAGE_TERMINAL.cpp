@@ -137,12 +137,12 @@ dword MESSAGE_TERMINAL::Init(void *_API)
     catch (int e)
     {
         ((LOG *)g_log)->AppendTrace((void *)e);
-        ((LOG *)g_log)->AppendTrace((void *)">MESSAGE_TERMINAL::Init(void * _API)");
+        ((LOG *)g_log)->AppendTrace((void *)"MESSAGE_TERMINAL::Init(void * _API)");
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->AppendTrace((void *)">MESSAGE_TERMINAL::Init(void * _API)");
+        ((LOG *)g_log)->AppendTrace((void *)"MESSAGE_TERMINAL::Init(void * _API)");
         throw;
     }
 }

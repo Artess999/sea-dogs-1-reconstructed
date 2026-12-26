@@ -1,8 +1,8 @@
 # MESSAGE_TERMINAL - reconstruction record
 
-Status: **IN PROGRESS** (2026-12-25). Current final `reccmp --nolib`:
-Accuracy **98.82%**, Progress **98.82%**, Implemented **100.00% (20 / 20)**;
-`datacmp` 0 issues; both vtables 100%. Only `Realize` remains below 100%. The toolchain fingerprint says SP3
+Status: **IN PROGRESS** (2026-12-26). Current final `reccmp --nolib`:
+Accuracy **98.86%**, Progress **98.86%**, Implemented **100.00% (20 / 20)**;
+both vtables 100%. Only `Realize` remains below 100% (77.11%). The toolchain fingerprint says SP3
 (`0x0b/8447` x3 module objects, 76 CRT entries) and the reference **links the
 C++ exception runtime**, so this target is the one exception to plan
 decision 8 (`/GX-`): it needs `/GX`. The pass history below is retained as
@@ -310,19 +310,20 @@ operand as a data symbol where the reference has
 
 ## Residues (2026-12-25)
 
-Accuracy = Progress = **98.82%**, `Implemented 20/20`, `datacmp` 0 (2 vars),
-`verexp` empty, both vtables 100.
+Accuracy = Progress = **98.86%**, `Implemented 20/20`, both vtables 100.
 
-`Init` 0x100014c0 is now exact (1.0000). Its RECT construction follows the
+`Init` 0x100014c0 is exact (1.0000). Its RECT construction follows the
 WSPOPUP pattern: a zeroed `base` RECT with field assignments in
 `right`, `bottom`, `top` order, an `uvA` copy with changed `bottom`, and the
 destination `rc` copy with `bottom` then `top` changed before `OffsetRect`;
 the panel-2/3 uv literals are declared after `OffsetRect` and before the
-texture lookup.
+texture lookup. The catch literals match the reference exactly (no leading
+`>`), and the catalogue resolves the EH operands with `GLOBAL 0x10009970
+void * _TI1H` and `LIBRARY 0x10002553 __CxxThrowException@8`.
 
 | row | similarity | residue |
 |---|---|---|
-| `f4` 0x10001c70 | 0.7643 | FPU schedule now matches: keeping `leftPos = left + 10.0f` lets VC6 emit the reference's `fld left; fadd 10; fld top; fadd 3; fstp top; __ftol` order. The residue is only VC6 stack-slot packing: frame 0x90 vs 0x8c, `flags` pairs with `rc2` where the reference pairs it with `left`/`bottom`/`top`, and `left`/`bottom` pair with `j`/the `__ftol` temp where the reference keeps those separate. `c2/frame/order_stack_object.c` and `pack_stack_slots.c` order equal-size objects by references (density-sorted after packing above 0x80); clean statement/declaration/type/name permutations that preserve the 249-instruction stream do not change this pairing. |
+| `f4` 0x10001c70 | 0.7711 | FPU schedule now matches: keeping `leftPos = left + 10.0f` lets VC6 emit the reference's `fld left; fadd 10; fld top; fadd 3; fstp top; __ftol` order. The residue is only VC6 stack-slot packing: frame 0x90 vs 0x8c, `flags` pairs with `rc2` where the reference pairs it with `left`/`bottom`/`top`, and `left`/`bottom` pair with `j`/the `__ftol` temp where the reference keeps those separate. `c2/frame/order_stack_object.c` and `pack_stack_slots.c` order equal-size objects by references (density-sorted after packing above 0x80); clean statement/declaration/type/name permutations that preserve the 249-instruction stream do not change this pairing. |
 
 `ProcessMessage` 0x10001990 (three-argument overload) is exact: the typed
 catch logs the caught value `(void *)e` (not `&e`) and rethrows `throw 0`; its
