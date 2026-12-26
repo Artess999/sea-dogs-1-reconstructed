@@ -102,6 +102,20 @@ compiler allocation/order/scheduling. Exact per-row evidence from reccmp diffs:
 | 0x10002d10 | 90.20 raw / 100* eff | `PLANE::HandleCommand2000` | only temp register choice in `switch` case bodies (`mov ecx,[ecx]` vs `mov edx,[ecx]`); effective 100*. |
 | 0x100034a0 | 95.92 | `PLANE::ProcessMessage` | shared `break`/final `return 1` reproduces the duplicate `m_count` guard, case-2004 immediate store/epilogue and case-2300 loop register allocation; remaining diffs are only argument register/order: `AddShip` payload load uses `edx` vs ref `eax`, and cases 2007/2000 emit `lea ecx,[eax+0x14]; mov eax,[eax+0x10]` vs ref `mov ecx,[eax+0x10]; add eax,0x14` (same behavior, call args pushed in same order). |
 
+`HandleCommand2000` rechecked against REA on 2026-12-26: IDA and Ghidra
+bodies match the source logic and every reference instruction, constant and
+branch is present. The raw 90.20% is only the C2 local register allocator
+(`c2/regalloc/local_color_registers.c`, `select_local_register.c`) choosing
+`mov edx,[ecx]` for the value load where the reference reuses the base
+register `mov ecx,[ecx]` in case 5, and swapping the pointer/value pair
+(`edx`/`ecx`) in the grouped cases. Recompiling the same body with all
+installed front-end/back-end combinations (C1XX 8168/8472, C2 8168/8447) and
+with equivalent source shapes (local temporaries, pointer/reference/field
+aliases, type/expression variants, switch/default/return/CFG forms, header
+include and template changes) leaves the same register pair; the allocator
+state is a compiler tie-break, not missing behaviour. Effective score is
+100% (raw 90.20%).
+
 Rows at 100 include constructors/destructors and Entity stubs, every
 `PLANE_IDF` method, `PLANE::Init`, `PLANE::TickRecords`, `PLANE::GetGroupRatio`,
 `UpdateFleetOrders`, `SetShipOrder`, `EvaluateOrders` (raw-exact with the
