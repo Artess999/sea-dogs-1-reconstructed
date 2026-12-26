@@ -163,6 +163,9 @@ Catalogue/name decisions checked against the reference PE and PDB:
   direct `g_player->m_children[childIndex]` accesses match the reference
   cur-then-ratio store order. REA body recheck confirms every branch, call, field
   and SEH handler; the canonical `"CSStuff::Init()"` string anchors the name.
+  The `catch (int)` `throw 0` ThrowInfo pointer at `0x1001e4c8` is catalogued as
+  `_TI1H` (`void *`), so the remaining exception-type reference resolves on both
+  sides and the row is exact (`100.00%`).
 - **`CSStuff::DrawOfficers` (0x1000d180) exact and naming/REA recheck (2026-12-22):**
   row is now `100%`. REA IDA/Ghidra bodies confirm every branch, call, field
   and offset. Source-shape closure: `rowHeight` is left uninitialized for

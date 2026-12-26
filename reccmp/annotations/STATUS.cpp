@@ -2194,6 +2194,8 @@ char g_crewPriceEmptyText[4];
 char g_crewAmountEmptyText[4];
 // GLOBAL: STATUS 0x10049CB4
 void * __pRawDllMain;
+// GLOBAL: STATUS 0x1001e4c8
+void * _TI1H;
 
 // Module functions.
 // FUNCTION: STATUS 0x10001000 SYMBOL
