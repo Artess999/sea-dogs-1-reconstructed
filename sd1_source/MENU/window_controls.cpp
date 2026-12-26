@@ -364,7 +364,8 @@ void KeyControlsWindow::ClampScroll()
                     m_scrollY = (int)((double)m_scrollY - (itemBottom - bottomLimit));
                 break;
             }
-            y = (int)((double)m_groups[g].rect.bottom + g_groupSpacing * g_uiScaleY + (double)y);
+            float scaleY = g_uiScaleY;
+            y = (int)((double)m_groups[g].rect.bottom + g_groupSpacing * scaleY + (double)y);
         }
     }
 
