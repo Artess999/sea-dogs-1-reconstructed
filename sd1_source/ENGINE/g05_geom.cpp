@@ -151,6 +151,11 @@ int GEOMETRY::LoadFile(const char *fname, long pos)
                 g_server.NotifyExclusiveLayer();
             }
 
+            if (geomFileHeader.m_meshCount <= 0)
+            {
+                __asm { int 3 }
+            }
+
             ENGINE_GEOM_MATERIAL *materialArray = new ENGINE_GEOM_MATERIAL[geomFileHeader.m_meshCount];
             ENGINE_GEOM_SUBRECORD **subRecordTable = new ENGINE_GEOM_SUBRECORD *[geomFileHeader.m_meshCount];
 

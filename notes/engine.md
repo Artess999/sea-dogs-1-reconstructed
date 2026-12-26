@@ -2611,3 +2611,19 @@ inline `__asm` blocks in four ENGINE bodies.
   ENGINE Accuracy/Progress **96.17% / 96.17%**, Implemented **545/545**,
   `datacmp --all --verbose` **504 variables / 0 issues**. The method remains
   below 100 and is marked `done` in the method queue as residue.
+
+## GEOMETRY::LoadFile (2026-12-26)
+
+- `GEOMETRY::LoadFile` (`0x40ecd0`, 5176 bytes) is closed at **100.00%**
+  matching with 0 diff. The method uses per-file `/Od /Oi`; the source
+  reconstructs the cache scan, resource load, material/submesh parsing,
+  duplicate-mesh copy/reflection, index decompression, skin-angle
+  normalization, and exception handlers.
+- The mesh count guard
+  `if (geomFileHeader.m_meshCount <= 0) { __asm { int 3 } }` reproduces the
+  reference `cmp [ebp-0x38], 0; jg +1; int 3`. The inline asm block was
+  explicitly approved by the user on 2026-12-26.
+- Verification: `reccmp --nolib` GEOMETRY::LoadFile **100.00%** (0 diff),
+  `.text` parity **0x2f56a bytes on both sides**, `datacmp --all --verbose`
+  **504 variables / 0 issues**; `method_queue.py refresh --matching` removes
+  the row from the queue.
