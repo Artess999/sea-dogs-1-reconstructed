@@ -279,6 +279,20 @@ only.
    - The row is therefore recorded as a compiler-irreducible residue unless a
      compliant source form for the two non-candidate operands is found; every
      call, branch, field access and arithmetic operation already matches.
+   - Compiler-source trace (2026-12-26): the only non-candidate memory
+     operands are per-occurrence `flags & 0x40` (set by `reader_load_value`
+     from IL `volatile` qualifiers) and symbols whose storage has
+     `storage->flags5 & 0x40` (set by `compute_alias_points_to` when any
+     volatile-classified operand of that storage exists). `pass_mark_register_candidates`
+     then skips every operand of that storage. A volatile parameter plus a
+     non-volatile local bound reproduces the stack loads but schedules
+     `push esi` before `mov ebx,[level]` (36/37); the reference prologue
+     order needs a non-volatile parameter load. Clean variants rechecked with
+     the exact target flags (local qualifiers/const/register, cast and address
+     identities, aggregate/memcpy copies, inline helper and wrapper forms, and
+     a calling-convention/CPU flag sweep) all fold to the 35/37 register body.
+     No compliant source form reaches the two memory reloads; only artificial
+     `volatile` (on the two reads or the parameter) does.
 
 ## Audit notes
 
