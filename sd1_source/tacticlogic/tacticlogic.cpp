@@ -498,7 +498,7 @@ int TACTICLOGIC::LoadShips()
     i = 0;
     shipSlot = g_allShips + 8;
     shipName = m_result.m_shipNamesB[0];
-    do
+    for (; i < 8; i++)
     {
         if (strlen(shipName))
         {
@@ -514,8 +514,8 @@ int TACTICLOGIC::LoadShips()
             fread(&(*shipSlot)->m_body.m_rankNum, 4, 1, file);
             fread(&(*shipSlot)->m_state, 0x2F0, 1, file);
             fread((*shipSlot)->unk_4B0, 0x24, 1, file);
-            fclose(file);
             cannonballs = (*shipSlot)->m_state.m_ammoName;
+            fclose(file);
             strcpy(cannonballs, g_cannonballs2);
             (*shipSlot)->m_body.m_isPlayer = 0;
             (*shipSlot)->m_body.m_nation = m_result.m_enemyTeam;
@@ -526,8 +526,7 @@ int TACTICLOGIC::LoadShips()
             shipSlot++;
         }
         shipName += 0x40;
-        ++i;
-    } while (i < 8);
+    }
 
     (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 2008, (dword)m_seaSectorId, m_id, g_resultFormatS, 0x550, &m_result);
     g_battleStarted = 1;

@@ -5,15 +5,14 @@ module bodies implemented and matched (`Implemented == function_count`);
 `datacmp` **160 variables / 0 issues**; `verexp` empty; all **5 vtables 100%**;
 PE missed-method audit clean in the module code range. Thirty-seven function
 rows are exact at 1.0; one effective row (`LoadShips`) remains open as a
-compiler codegen tie-break (stack-slot colouring, argument-push scheduling and
-shared early-return layout), with every reference call, branch, field offset,
-event and handler present.
+compiler codegen tie-break (stack-home retention and copy/push scheduling),
+with every reference call, branch, field offset, event and handler present.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.60%**, Progress **99.60%**, Implemented **100.00% (38 / 38)** |
+| `reccmp --nolib` | Accuracy **99.73%**, Progress **99.73%**, Implemented **100.00% (38 / 38)** |
 | exact rows | **37 / 38** function rows at 1.0 + **5 / 5** vtables at 100.00%; 1 open row (`LoadShips`) listed below |
 | `reccmp-datacmp --all --verbose` | **160 variables, 0 issues** |
 | `reccmp-verexp` | empty (exit 0) |
@@ -83,7 +82,7 @@ event and handler present.
 | 0x10002870 | `TACTICLOGIC::f4` | `?f4@TACTICLOGIC@@UAEKKK@Z` | 100 |
 | 0x10002880 | `TACTICLOGIC::StartBattle` | `?StartBattle@TACTICLOGIC@@QAEHPBDPAD@Z` | 100 |
 | 0x10002c30 | `TACTICLOGIC::LoadNames` | `?LoadNames@TACTICLOGIC@@QAEHXZ` | 100 |
-| 0x10002d70 | `TACTICLOGIC::LoadShips` | `?LoadShips@TACTICLOGIC@@QAEHXZ` | 84.97 |
+| 0x10002d70 | `TACTICLOGIC::LoadShips` | `?LoadShips@TACTICLOGIC@@QAEHXZ` | 89.85 |
 
 ## Source and data layout
 
@@ -153,18 +152,20 @@ All open rows were checked instruction-by-instruction with
 handler has a counterpart in our body. The remaining differences are compiler
 tie-breaks:
 
-1. **`TACTICLOGIC::LoadShips` 84.97**: all ship loading, table setup,
+1. **`TACTICLOGIC::LoadShips` 89.85**: all ship loading, table setup,
     `fread`/`fclose` calls, link setup, event 2001 calls, counters and final
-    event 2008 call match. Initializer statement order and the signed
-    `shipSlot`/`g_allShips` comparison now match the reference prologue and
-    first-loop branch; the remaining differences are stack-slot colouring for
-    `cannonballs`/`playerLoaded` (the compiler rematerializes `cannonballs` in
-    the second loop where the reference keeps its stack home), copy-address
-    scheduling in the first loop, argument-push scheduling/register roles in
-    the second-loop event call, and the shared early-return block layout. The
-    source preserves the reference semantics that the `slot` pointer advances
-    only when a non-empty ship name is loaded (slot increment inside the
-    non-empty branch), not on every array index.
+    event 2008 call match. The second loop uses the reference `for` shape
+    (`for (; i < 8; i++)`), so its shared early-return block layout now matches;
+    keeping the `cannonballs` assignment before `fclose` retains its stack home
+    and matches the reference stack-slot order (`shipName`/`i`/`cannonballs`/
+    `playerLoaded`). The remaining differences are compiler tie-breaks:
+    the first-loop copy-address scheduling (our store of the loop-1 pointer
+    lands before `repne scasb` where the reference schedules it after), the
+    loop-2 `fclose` spill from evaluating the pointer before the call (the
+    reference computes it after the call), and the resulting loop-2 event-call
+    register roles/push schedule. The source preserves the reference semantics
+    that the `slot` pointer advances only when a non-empty ship name is loaded
+    (slot increment inside the non-empty branch), not on every array index.
 
 ## Audit
 
