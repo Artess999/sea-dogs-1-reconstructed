@@ -473,13 +473,15 @@ int RansackShipExchange::SwapShips()
     static_cast<PLAYER *>(g_ownShip)->m_ship = static_cast<PLAYER *>(g_targetShip)->m_ship;
     static_cast<PLAYER *>(g_targetShip)->m_ship = temp4D4;
 
-    int oldTargetId = static_cast<PLAYER *>(g_targetShip)->m_profile.m_nodeHandle;
-    static_cast<PLAYER *>(g_targetShip)->m_profile.m_nodeHandle =
-        static_cast<PLAYER *>(g_ownShip)->m_profile.m_nodeHandle;
-    static_cast<PLAYER *>(g_ownShip)->m_profile.m_nodeHandle = oldTargetId;
+    int oldOwnNode = static_cast<PLAYER *>(g_ownShip)->m_profile.m_nodeHandle;
+    int oldTargetNode = static_cast<PLAYER *>(g_targetShip)->m_profile.m_nodeHandle;
+    static_cast<PLAYER *>(g_ownShip)->m_profile.m_nodeHandle = oldTargetNode;
+    static_cast<PLAYER *>(g_targetShip)->m_profile.m_nodeHandle = oldOwnNode;
 
+    int oldTargetId = static_cast<PLAYER *>(g_ownShip)->m_profile.m_nodeHandle;
     SHIP_API *targetObject = reinterpret_cast<SHIP_API *>(m_host->GetEntity(oldTargetId));
-    m_host->GetEntity(static_cast<PLAYER *>(g_targetShip)->m_profile.m_nodeHandle);
+    int oldOwnId = static_cast<PLAYER *>(g_targetShip)->m_profile.m_nodeHandle;
+    m_host->GetEntity(oldOwnId);
 
     PLAYER_RIG_DATA temp7EC = static_cast<PLAYER *>(g_ownShip)->m_rig;
     static_cast<PLAYER *>(g_ownShip)->m_rig = static_cast<PLAYER *>(g_targetShip)->m_rig;
