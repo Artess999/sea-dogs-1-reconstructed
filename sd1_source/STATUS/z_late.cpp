@@ -94,9 +94,9 @@ void CSStuff::DelOneSkillPoint()
 void CSStuff::ProcessOfficersOrder()
 {
     int count = 0;
+    int i = 0;
     int *dst = &m_officerOrder[0];
-    int i;
-    for (i = 0; i < 6; ++i)
+    for (; i < 6; ++i)
     {
         if (g_player->m_slots[i])
         {

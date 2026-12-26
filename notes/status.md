@@ -1702,3 +1702,20 @@ import or resource is missing.
   EOF with no symbol line so `ref_inventory --check-catalogue` still sees the
   IDA pseudo-body marked while reccmp keeps the table inside the ProcessMessage
   extent (previously it split the extent at 0x1000e11c and penalised the row).
+
+- **CSStuff::ProcessOfficersOrder (0x1000D120) exact and REA/naming recheck
+  (2026-12-26):** row is now `100%` (was raw 96.97%; STATUS `--nolib`
+  Accuracy/Progress remains 99.72%, Implemented 229 / 229, `.text` parity
+  `0x1b1ca`, `datacmp` 1078 variables / 0 issues, `verexp` empty, 12 vtables
+  100%). REA IDA/Ghidra bodies confirm the 81-byte body: first pass over the
+  six `g_player->m_slots` pointers writes each present officer index into
+  `m_officerOrder` while counting present officers, second pass over the same
+  slots fills the remaining entries with each absent index. The only diff was
+  the schedule of the independent `xor eax,eax` (loop index) and
+  `lea edx,[ecx+0x12134]` (destination pointer) prologue instructions;
+  declaring `int i = 0;` before `int *dst = &m_officerOrder[0];` and using an
+  empty for-init reproduces the reference `xor eax,eax` then `lea edx` order
+  exactly. The canonical `g_strLogCSStuffProcessOfficersOrder` string
+  (`"CSStuff::ProcessOfficersOrder()"`) anchors the method name; no reference
+  string names the locals, so the semantic `count`/`i`/`dst`/`j` names are
+  retained.
