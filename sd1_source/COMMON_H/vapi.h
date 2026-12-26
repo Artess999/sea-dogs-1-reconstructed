@@ -136,7 +136,7 @@ public:
     virtual void ReleaseFontPage(long index);
     virtual void SetFontColor(long red, long green, long blue);
     virtual void SetCurrentPageAux(long value);
-    virtual dword GetFontHeight();
+    virtual long GetFontHeight();
     virtual long MeasureCurrentText(char *text);
     virtual long DrawCurrentPageText(long x, long y, char *text);
 };

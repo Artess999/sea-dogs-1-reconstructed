@@ -180,8 +180,7 @@ long TARGET::Realize(dword delta, long viewIndex)
 
         if (cameraEntity && m_items)
         {
-            dword viewHandle = m_api->GetCameraSlotByIndex(viewIndex);
-            m_api->GetCamera(viewHandle);
+            m_api->GetCamera((dword)m_api->GetCameraSlotByIndex(viewIndex));
 
             float posX = cameraEntity->m_posX;
             float posY = cameraEntity->m_posY;
@@ -207,9 +206,9 @@ long TARGET::Realize(dword delta, long viewIndex)
             filterIds[filterCount++] = m_items->m_profile.m_nodeHandle;
             filterIds[filterCount] = 0xFFFFFFFF;
 
-            dword hitId = 0xFFFFFFFF;
-            dword hitFlag = 0;
-            dword hitParam = 0;
+            dword hitId;
+            dword hitFlag;
+            dword hitParam;
             float hitPoint[3];
             float hitFraction = m_service->TraceModel((dword)rayStart, (dword)rayEnd, (dword)&hitId, (dword)&hitFlag,
                                                       (dword)&hitParam, (dword)hitPoint, 0x18, (dword)filterIds);

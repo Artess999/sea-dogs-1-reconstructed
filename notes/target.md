@@ -1,8 +1,8 @@
 # TARGET - reconstruction record
 
-Status: **IN PROGRESS**. Current: **99.41%**, **53 / 56** function rows exact,
+Status: **IN PROGRESS**. Current: **99.50%**, **53 / 56** function rows exact,
 4/4 vtables exact, 3 open rows (`ResolveIni` 0.9319, `UpdateGeometry` 0.9518,
-`Realize` 0.7875); `TARGET::Init` and `TARGET_QUAD::Setup` are closed at
+`Realize` 0.8362); `TARGET::Init` and `TARGET_QUAD::Setup` are closed at
 **100.00%**. `datacmp` **203 variables / 0 issues**; `verexp` empty; all
 **4 vtables 100%**; module range clean except the documented embedded
 `TARGET::Realize` jump-table byte.
@@ -11,7 +11,7 @@ Status: **IN PROGRESS**. Current: **99.41%**, **53 / 56** function rows exact,
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.41%**, Progress **99.41%**, Implemented **100.00% (56 / 56)** |
+| `reccmp --nolib` | Accuracy **99.50%**, Progress **99.50%**, Implemented **100.00% (56 / 56)** |
 | exact rows | **53 / 56** function rows raw 1.0 + **4 / 4** vtables 100.00%; 3 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **203 variables, 0 issues** (the two `" "` separators are `STRING` markers at `0x1000e998`/`0x1000e99c`, no longer named `GLOBAL`s) |
 | `reccmp-verexp` | empty (exit 0) |
@@ -182,7 +182,7 @@ at +0xD0, tail 0x60).
 | 0x10003850 | `TARGET::Init` | 100 | exact |
 | 0x10004030 | `TARGET::UpdateGeometry` | 95.18 | residue (x87 live-range split of `bandHeight` adds duplicate `fst`/`fstp` and reuses its slot for `innerTop`) |
 | 0x100043e0 | `TARGET::Execute` | 100 | exact |
-| 0x10004530 | `TARGET::Realize` | 78.75 | residue (small-slot pack/density order, text-loop spill and ray temp scheduling) |
+| 0x10004530 | `TARGET::Realize` | 83.62 | residue (small-slot pack/density order, text-loop spill, quad x87 split and ray temp scheduling) |
 | 0x10004fe0..0x10005060 | ProcessMessage/f5/Matrix::Build | 100 / 100 / 100 | all exact (Build closed third pass) |
 | 0x1000d0d0..0x1000d134 | four vtables | 100 | all exact |
 
@@ -245,7 +245,7 @@ tie-breaks:
   panelRect.right = 0x50;`). This reproduces the reference panel instruction
   stream (direct `OffsetRect` import calls, `edi`/`esi` constant registers,
   no RECT stack slots) and the exact `0x223ec` frame.
-- **`TARGET::Realize` 78.75**: recovered the reference source forms that
+- **`TARGET::Realize` 83.62**: recovered the reference source forms that
   close the call-side and branch differences: `TARGET_QUAD::Setup` takes a
   16-byte `RECT_F` by value (matches the reference `sub esp,0x10` struct
   copy in both calls; the body still matches 100%), the rect fields are
@@ -256,15 +256,21 @@ tie-breaks:
   `islandIndex >= 0`, the ship class test uses `m_shipClass != 7`, and the
   separator `strcat` calls use `" "` literals (the literal `mov ax, [str]`
   word stores match; the two data globals became `STRING` markers).
-  Remaining differences are C2 frame-slot `pack_stack_locals`/density
-  ordering of the small slots (C2 sorts slots by `refs*1000/size`, leaving
-  `glassLevel`, `lineY`, the timer `size[2]` and the clip/rect/hitPoint slot
-  at different stack offsets), the text-loop `textWidth` spill and
-  lineY/x87 evaluation order, the ray-block `posX/posY/posZ` temporaries
-  (ours stay in x87/register form instead of the reference memory `fadd`s),
-  `edi` vs `ebp` as the hoisted zero/2 registers, and shifted jump-table
-  offsets. All branches, switch cases, calls, handlers, strings and
-  statements are present.
+  The later source-fidelity pass removed the invented initializers on the
+  TraceModel output locals (`hitId`/`hitFlag`/`hitParam` are still
+  uninitialized in the reference, which lets C2 merge `hitFlag`/`hitParam`
+  and restores the hoisted zero/2 allocation: `edi=0`, `ebp=2`), nested the
+  camera-slot call (`GetCamera(GetCameraSlotByIndex(viewIndex))`), and
+  corrected `VAPI::GetFontHeight` to signed `long` (`fild dword` instead of
+  the unsigned 64-bit conversion). Remaining differences are C2 frame-slot
+  `pack_stack_locals`/density ordering of the small slots (C2 sorts slots by
+  `refs*1000/size`, leaving `glassLevel`, `lineY`, the two `size[2]` arrays,
+  `half` and the clip/rect/hitPoint slot at different stack offsets), the
+  text-loop `textWidth` spill and lineY/x87 evaluation order, the quad-block
+  duplicate `half` `fst`/`fstp` split, the ray-block `posX/posY/posZ`
+  temporaries (ours stay in x87/register form instead of the reference
+  memory `fadd`s), and shifted jump-table offsets. All branches, switch
+  cases, calls, handlers, strings and statements are present.
 
 ## Audit evidence (non-code span in module range)
 
