@@ -130,8 +130,18 @@ dword LINKER::Execute(dword delta)
     if (!matrix)
         return 0;
 
-    m_pos.x = m_offset.x * matrix->m00 + m_offset.y * matrix->m10 + m_offset.z * matrix->m20 + matrix->x;
-    m_pos.y = m_offset.x * matrix->m01 + m_offset.y * matrix->m11 + m_offset.z * matrix->m21 + matrix->y;
-    m_pos.z = m_offset.x * matrix->m02 + m_offset.y * matrix->m12 + m_offset.z * matrix->m22 + matrix->z;
+    float dot;
+
+    dot = m_offset.y * matrix->m10;
+    dot += m_offset.z * matrix->m20;
+    m_pos.x = dot + m_offset.x * matrix->m00 + matrix->x;
+
+    dot = m_offset.y * matrix->m11;
+    dot += m_offset.x * matrix->m01;
+    m_pos.y = dot + m_offset.z * matrix->m21 + matrix->y;
+
+    dot = m_offset.y * matrix->m12;
+    dot += m_offset.x * matrix->m02;
+    m_pos.z = dot + m_offset.z * matrix->m22 + matrix->z;
     return 1;
 }

@@ -11,7 +11,7 @@
 // LINKER.dll: a pivot that keeps one node attached to another node's matrix.
 // Two classes, as in MODEL: the default base (the 9 Entity slots plus the two
 // value setters, object prefix 0x158) and the instance the factory returns
-// (overrides Init, Realize and ProcessMessage, object 0x178).
+// (overrides Init, Execute and ProcessMessage, object 0x178).
 // 0x10) and the translation at +0x84.
 struct LINKER_MATRIX
 {

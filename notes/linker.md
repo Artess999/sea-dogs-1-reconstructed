@@ -2,8 +2,7 @@
 
 Status: **CLOSED** (2026-12-17). 16 module functions, all implemented and
 matched; `reccmp --nolib` Accuracy **100.00%** / Progress **100.00%**,
-Implemented 16/16. Fifteen rows are raw 100 and `Realize` is aligned (raw
-88.06, effective 100). `datacmp` 0 issues; `verexp` empty; all three vtables
+Implemented 16/16. All sixteen rows are raw 100. `datacmp` 0 issues; `verexp` empty; all three vtables
 100; `.text` **0x4472 = the reference**, `.rdata`/`.data`/`.reloc` identical;
 Rich set identical including counts (`COMPILER-MATCH`); audit clean. Target
 flag `/Ow`.
@@ -44,12 +43,12 @@ crosscheck ok (22 IDA-only).
 | 0x10001180 | `Init` (101 B) | `?Init@LINKER@@UAEKPAX@Z` | 100 |
 | 0x100011f0 | `ProcessMessage` (150 B) | `?ProcessMessage@LINKER@@UAEKPAUMESSAGE@@@Z` | 100 |
 | 0x10001290 | `Update` (183 B) | `?Update@LINKER@@QAEXXZ` | 100 |
-| 0x10001350 | `Realize` (221 B) | `?Realize@LINKER@@UAEKK@Z` | raw 88.06 / 100 effective |
+| 0x10001350 | `Execute` (221 B) | `?Execute@LINKER@@UAEKK@Z` | 100 |
 
 Vtables: **0x10006098** `LINKER_BASE` (11 slots), **0x100060c4** `Entity`
 (9 slots), **0x100060e8** `LINKER` (11 slots). Same class chain as MODEL:
-`Entity` <- `LINKER_BASE` (adds `SetValue` and `Set6`) <- `LINKER` (overrides
-`Init`, `Realize` and `ProcessMessage`). The factory constructs the base out of
+`Entity` <- `LINKER_BASE` (adds `SetValue` and `SetAllValues`) <- `LINKER` (overrides
+`Init`, `Execute` and `ProcessMessage`). The factory constructs the base out of
 line and overwrites the vptr with the `LINKER` table, so the base constructor
 stores only its own vptr.
 
@@ -78,7 +77,7 @@ stores only its own vptr.
   local offset and rotates the remainder: `x*m00 + y*m10 + z*m20` per axis
   (the reference's field order at +0x54/+0x64/+0x74 with the translation at
   +0x84).
-- **`Realize`** returns 0 while `m_15C < 0` or `m_160 < 0`, then transforms the
+- **`Execute`** returns 0 while `m_15C < 0` or `m_160 < 0`, then transforms the
   offset **forward** through the same matrix into `m_pos` at `+0x140` and
   returns 1.
 - **Two module objects, one source.** `.text` now equals the reference byte for
@@ -104,9 +103,13 @@ stores only its own vptr.
   `/Ow` the row is 45 instructions but 40/45 matching (0.9111), with loads
   sinking after each `add`; with `/Ow` the whole 150-byte body, including the
   `v40` call and `Update()` tail, is exact.
-- `Realize` aligned (raw 88.06, effective 100): only the FPU term order inside
-  the three products differs (the reference loads the `y` term first in all
-  three axes); the instruction set and result are identical.
+- `Execute` exact (100, 2026-12-26): a reusable local `float dot` accumulates
+  the first two products with `=` then `+=` and the assignment adds the
+  remaining product plus translation. The reference FPU order is
+  `y*m10 + z*m20 + x*m00 + tx` for X and `y*m1k + x*m0k + z*m2k + ty/z` for
+  Y/Z; the flat one-line sums canonicalised to a different pair order
+  (Z before Y) at 88.06. The local accumulator reproduces the reference
+  instruction stream exactly and closes the last raw row.
 - `__DllMainCRTStartup@12` is a **library** row: the reference's PE entry
   (0x10001551) is marked `LIBRARY` in the catalogue, the same way TOUCH marks
   0x100013f1. Without that marker reccmp reports the entry point as a function
