@@ -33,7 +33,7 @@ static inline float NormalizeAngleF(float angle)
     return angle;
 }
 
-static inline float BearingRaw(float fromX, float fromZ, float toX, float toZ)
+static inline float BearingRaw(float fromX, float fromZ, float toZ, float toX)
 {
     float xShift = toX - fromX;
     float zShift = toZ - fromZ;
@@ -42,7 +42,7 @@ static inline float BearingRaw(float fromX, float fromZ, float toX, float toZ)
     float slope = zShift / xShift;
     float direction;
     if (toX > fromX)
-        direction = (float)(1.570796326794897 - atan(slope));
+        direction = (float)(1.5707963267948966 - atan(slope));
     else
         direction = (float)(4.71238898038469 - atan(slope));
     return (float)(direction - 3.141592653589793);
@@ -672,25 +672,25 @@ BOOL CANNON::isCanFire(long bort, CVECTOR *v_src, CVECTOR *v_dst)
         float shipBearing;
         CVECTOR anchorPoint = *v_src;
         CVECTOR targetPoint = *v_dst;
-        float sourceZ;
+        float fromPointZ;
         float trajectoryCoef;
         CVECTOR gunPos;
         shipEntity = (CANNON_ENTITY *)m_api->GetEntity((dword)m_ship->m_entityId);
         if (!shipEntity)
             return 0;
+        fromPointZ = targetPoint.z;
         rawFromX = targetPoint.x;
-        sourceZ = targetPoint.z;
-        shipBearing =
-            NormalizeAngleF(shipEntity->m_yaw - BearingRaw(rawFromX, sourceZ, shipEntity->m_posX, shipEntity->m_posZ));
+        shipBearing = NormalizeAngleF(shipEntity->m_yaw
+                                      - BearingRaw(rawFromX, fromPointZ, shipEntity->m_posZ, shipEntity->m_posX));
         if ((int)bort != GetBortFromAngleForShip(shipBearing))
             return 0;
         shotRange = m_borts[bort].m_fireRange * m_fireRangeMod;
-        rangeDistance = (float)sqrt((anchorPoint.z - targetPoint.z) * (anchorPoint.z - targetPoint.z)
-                                    + (anchorPoint.x - targetPoint.x) * (anchorPoint.x - targetPoint.x));
+        rangeDistance = (float)sqrt((anchorPoint.x - targetPoint.x) * (anchorPoint.x - targetPoint.x)
+                                    + (anchorPoint.z - targetPoint.z) * (anchorPoint.z - targetPoint.z));
         if (rangeDistance == 0.0f)
             return 0;
         gunPos = m_guns[GetFirstCannonIdxFromBort(bort)].m_localPosition;
-        gunLevel = gunPos.z * m_matrix[9] + gunPos.y * m_matrix[5] + gunPos.x * m_matrix[1] + m_matrix[13];
+        gunLevel = gunPos.x * m_matrix[1] + gunPos.y * m_matrix[5] + gunPos.z * m_matrix[9] + m_matrix[13];
         targetHeight = targetPoint.y;
         slope = (targetHeight - gunLevel) / rangeDistance;
         trajectoryCoef = rangeDistance * 4.9050002f / (shotRange * shotRange);

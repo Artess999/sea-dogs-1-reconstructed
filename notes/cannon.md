@@ -26,7 +26,7 @@ Second pass (2026-12-19) focused on the low source-shape rows:
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.36%**, Progress **98.36%**, Implemented **100.00% (70 / 70)** |
+| `reccmp --nolib` | Accuracy **98.41%**, Progress **98.41%**, Implemented **100.00% (70 / 70)** |
 | exact rows | **64 / 70** functions raw 100%; **5 / 5** vtables 100.00%; 6 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **213 variables, 0 issues** (all module strings, month tables, `g_log`, `g_keyTable`, `_TI1H` MATCH) |
 | `reccmp-verexp` | empty (exit 0) |
@@ -264,7 +264,7 @@ Current open rows (6), `Accuracy` per row:
    check and the flagship `else` before return-0; source-shape probes
    (condition polarity/De Morgan, branch swapping, else-if/nesting, explicit
    returns, assignment guards) leave this order unchanged.
-3. `CANNON::isCanFire` **73.71** - instruction sequence matches the
+3. `CANNON::isCanFire` **78.44** - instruction sequence matches the
    reference after normalisation except one dead store: ref
    `0x100049b2 mov [ebp-0x2c], 0x3d4ccccd` (a `0.05f` local initializer with
    no subsequent read). Compiler-source findings applied: VC6 `/Oi` lowers
@@ -274,21 +274,27 @@ Current open rows (6), `Accuracy` per row:
    for the shot arc). `BearingRaw` now computes `zShift` before the zero test,
    branches on `toX > fromX`, and returns the final bearing
    (`direction - 3.141592653589793`) in the same inline temp slot as the
-   reference; `isCanFire` reuses one local (`radicand`) for the under-root and
-   arc angle, calls `GetFirstCannonIdxFromBort` inline in the muzzle index
+   reference; the inline call order copies target Z then X and ship Z then X
+   (matching the reference/Fire inline copies), `rangeDistance` evaluates the
+   X term before the Z term, `gunLevel` evaluates the matrix terms X, Y, Z
+   (VC6 reverses the addition chain), and the PI/2 literal is the exact
+   `1.5707963267948966` double (the old `1.570796326794897` differed by 1
+   ULP). `isCanFire` reuses one local (`radicand`) for the under-root and arc
+   angle, calls `GetFirstCannonIdxFromBort` inline in the muzzle index
    expression, and returns through `if (!CheckAngleX(...)) return 0; return 1;`.
    Locals were renamed/ordered by VC6's C1XX identifier hash buckets (bucket =
    folded name hash & 0xf) so `anchorPoint`, `slope`, `shotRange`,
    `trajectoryCoef`, `targetPoint`, `shipBearing`, `radicand` and
-   `targetHeight` land on the reference slots (`-0x14..-0x48`). Remaining
-   residue: the reference frame is `0xc4` vs our `0x8c`; both have 33 used
-   local slots, but the reference has 15 unaccessed slots vs our 1 (14 extra
-   holes; 13 FE local gaps plus one C2 gap). Reproducing those holes plus the
-   dead `0.05f` initializer would require unused/filler local declarations,
-   which the style rules forbid; the shifted frame also keeps the remaining
-   FE locals and BearingRaw/NormalizeAngleF C2 temps off the reference stack
-   offsets. All semantic instructions, branches, calls, events and formulas
-   match.
+   `targetHeight` land on the reference slots (`-0x14..-0x48`); `fromPointZ`
+   (bucket 10) replaces the misleading `sourceZ` name without moving its slot.
+   Remaining residue: the reference frame is `0xc4` vs our `0x8c`; both have
+   33 used local slots, but the reference has 15 unaccessed slots vs our 1
+   (14 extra holes; 13 FE local gaps plus one C2 gap). Reproducing those holes
+   plus the dead `0.05f` initializer would require unused/filler local
+   declarations, which the style rules forbid; the shifted frame also keeps
+   the remaining FE locals and BearingRaw/NormalizeAngleF C2 temps off the
+   reference stack offsets. All semantic instructions, branches, calls, events
+   and formulas match.
 4. `CANNON::Execute` **96.25** - the body uses the inline
    `NormalizeAngleF` helper (matching the reference angle/fullCycles compiler
    temps), direct `m_ship->m_crewCount` / `m_ship->m_minCrew` expressions,
