@@ -322,15 +322,28 @@ Current lowest rows after the second pass:
   reference counts, `1.0f` constant hoisting into `edi`, and the coalesced
   health argument temporary at the two `HitCheck` calls; no missing
   statements, handlers or bodies.
-- `PLAYER::XpForLevel` 91.89%: the clean reference-shaped source
-  (`step = 3000`, `i = 0`, positive-level block with `int total = level` and
-  the `do`/`while` loop) matches every instruction except the two `level`
-  reads; our build keeps `level` in `ebx` (`mov edi,ebx` / `mov eax,ebx`)
-  while the reference reloads the stack argument (`mov edi,[esp+0x14]` /
-  `mov eax,[esp+0x10]`). The identical body and the same C2 copy-coalescing
-  residue are documented under `CHARACTER_DATA::CalcExperience` in
-  `notes/character_editor.md`; reproducing the reloads needs the forbidden
-  artificial `volatile` qualifier, so the clean source stays at 91.89%.
+- `PLAYER::XpForLevel` (0x10006740) 91.89%: functional identity and naming
+  rechecked against REA IDA/Ghidra and the 0x10006650 call site (no reference
+  string names the helper; the canonical `PLAYER` member with one int argument
+  stays). The clean reference-shaped source (`step = 3000`, `i = 0`,
+  positive-level block with `int total = level` and the `do`/`while` loop)
+  matches every instruction except the two `level` reads; our build keeps
+  `level` in `ebx` (`mov edi,ebx` / `mov eax,ebx`) while the reference reloads
+  the stack argument (`mov edi,[esp+0x14]` / `mov eax,[esp+0x10]`).
+  Compiler-source check (2026-12-26): operand flag `0x40` is set only by
+  `c2/ilread/reader_load_value` for IL loads carrying the volatile qualifier
+  bit `0x800` (`reader_assign_op` / `il_read_tree` pass
+  `rec->qualifiers & 0x800`); `c2/lower/pass_mark_register_candidates` marks
+  only kind-2 operands without flag `0x40` as register candidates, and
+  `c2/regalloc/compute_block_local_sets` then assigns them candidate homes
+  (`ebx` for `level`). Clean probes (local copies, `const`/`register`/struct/
+  union/bitfield parameters, pointer/reference and inline helpers, identity/
+  ternary/control-flow variants, C front end, and `/Oa`/`/Ow-`/`/Op`/`/Os`/
+  `/Oz`/`/O1`/`/O2`/`G3-G6`/`Ob0-2`) all keep `mov edi,ebx` / `mov eax,ebx`;
+  only volatile-qualified reads reproduce the reference 37/37, and that
+  qualifier is artificial/forbidden. The identical bytes and same C2 residue
+  appear in `CHARACTER_DATA::CalcExperience` (`0x10003d60`,
+  `notes/character_editor.md`). The clean source stays at 91.89%.
 - `CBOARDING_CAMERA::Update` 89.26%: the main block and both key branches
   match the reference after using direct `m_target` accesses (as in
   `UpdateOrbit`) and the parenthesized unary-minus y update shape. The
