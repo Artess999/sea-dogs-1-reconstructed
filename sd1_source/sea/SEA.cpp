@@ -456,15 +456,14 @@ float SEA::CalcWaveHeight(float x, float z)
     float dirWave3 = x * g_cosWave[3] + z * g_sinWave[3];
     for (unsigned int layerIndex = 0; layerIndex <= 2; ++layerIndex)
     {
-        float amplitude = g_waveTime * g_amp[layerIndex + 1];
-        int tableIndex2 =
-            ((int)((dirWave2 * g_ampSq[layerIndex + 1] - amplitude + g_phaseData[(layerIndex + 1) * 4 + 0])
-                   * g_tableScale))
-            & 0x3FF;
-        int tableIndex1 =
-            ((int)((dirWave3 * g_ampSq[layerIndex + 1] - amplitude + g_phaseData[(layerIndex + 1) * 4 + 1])
-                   * g_tableScale))
-            & 0x3FF;
+        int tableIndex2 = ((int)((dirWave2 * g_ampSq[layerIndex + 1] - g_waveTime * g_amp[layerIndex + 1]
+                                  + g_phaseData[(layerIndex + 1) * 4 + 0])
+                                 * g_tableScale))
+                          & 0x3FF;
+        int tableIndex1 = ((int)((dirWave3 * g_ampSq[layerIndex + 1] - g_waveTime * g_amp[layerIndex + 1]
+                                  + g_phaseData[(layerIndex + 1) * 4 + 1])
+                                 * g_tableScale))
+                          & 0x3FF;
         float waveSample = g_cosTable[tableIndex1] * g_waveCoef[layerIndex * 4 + 5];
         waveSum = waveSum + g_cosTable[tableIndex2] * g_waveCoef[layerIndex * 4 + 4] + waveSample;
     }
