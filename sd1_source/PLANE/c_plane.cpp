@@ -939,12 +939,18 @@ dword PLANE::ProcessMessage(LPBYTE pData)
     switch (messageType)
     {
         case 2007:
-            SetShipOrder(head.source, cursor->payload.word.word0, &cursor->payload.word.word1);
+        {
+            const int &commandArg = (int)cursor->payload.word.word0;
+            SetShipOrder(head.source, commandArg, &cursor->payload.word.word1);
             ProcessEngagements();
             return 1;
+        }
         case 2000:
-            HandleCommand2000(head.source, cursor->payload.word.word0, &cursor->payload.word.word1);
+        {
+            const int &commandArg = (int)cursor->payload.word.word0;
+            HandleCommand2000(head.source, commandArg, &cursor->payload.word.word1);
             return 1;
+        }
         case 2004:
             m_active = 1;
             break;
@@ -976,9 +982,11 @@ dword PLANE::ProcessMessage(LPBYTE pData)
             switch (head.command)
             {
                 case 1:
-                    targetId = (int)cursor->payload.word.word1;
-                    AddShip(targetId);
+                {
+                    const int &shipId = (int)cursor->payload.word.word1;
+                    AddShip(shipId);
                     return 1;
+                }
                 case 2:
                 {
                     targetId = (int)cursor->payload.word.word1;

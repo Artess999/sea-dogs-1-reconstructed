@@ -1,12 +1,16 @@
 # PLANE - naval projectile/ammo entity
 
-Status: **IN PROGRESS** (2026-12-25). First pass done: **43/43**
+Status: **IN PROGRESS** (2026-12-26). First pass done: **43/43**
 catalogued module bodies implemented and matched, `datacmp` 26 variables / 0
 issues, `verexp` empty, all four vtables 100%, PE audit clean in the module
-range. Forty rows are raw-exact; `HandleCommand2000` is effective 100.00*
-(raw 90.20, only temporary-register names differ in the switch case bodies).
-Two rows remain compiler stack/scheduling/register tie-breaks, with every
-reference call, field store, constant and branch present. `AdvanceGroupOrder`
+range. All module rows are raw-exact except `BuildTargeters` (89.13) and
+`HandleCommand2000` (raw 90.20, effective 100.00*, only temporary-register
+names differ in the switch case bodies). `ProcessMessage` is raw-exact after
+binding the converted command/ship-id payload words to const references in
+their case blocks, which keeps the temporary definitions ahead of the
+call-argument copies (see the ProcessMessage note below). Two rows
+remain compiler stack/scheduling/register tie-breaks, with every reference
+call, field store, constant and branch present. `AdvanceGroupOrder`
 is raw-exact after putting `targetId` first in the lookup comparison and
 using top-tested `while (1)` target-list scans; this reproduces the reference
 frame slots, loop layout and second-loop register swap. `IsHostile` is now
@@ -29,7 +33,7 @@ register assignment (count `eax` vs `ecx`, scan pointer `ecx` vs `eax`) and
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.65%**, Progress **99.65%**, Implemented 43/43 (2 rows effective below 100) |
+| `reccmp --nolib` | Accuracy **99.75%**, Progress **99.75%**, Implemented 43/43 (2 rows below 100: `BuildTargeters`, `HandleCommand2000` effective 100*) |
 | `datacmp --all` | 26 variables, 0 issues (real module data and dead reference data all MATCH) |
 | `verexp` | empty (exit 0, 0 lines) |
 | `vtable` | 4 tables, 100%: `0x1000a0b0` `PLANE_BASE`, `0x1000a0dc` `Entity`, `0x1000a100` `PLANE_IDF`, `0x1000a108` `PLANE` |
@@ -100,7 +104,6 @@ compiler allocation/order/scheduling. Exact per-row evidence from reccmp diffs:
 |---|---:|---|---|
 | 0x100022e0 | 89.13 | `PLANE::BuildTargeters` | first search loop uses `eax` for `recordCount` and `ecx` for the scan pointer (reference `ecx`/`eax`), with `lea esi`/copy scheduled before the guard test instead of after; second loop, epilogues and all branches/calls/stores match. |
 | 0x10002d10 | 90.20 raw / 100* eff | `PLANE::HandleCommand2000` | only temp register choice in `switch` case bodies (`mov ecx,[ecx]` vs `mov edx,[ecx]`); effective 100*. |
-| 0x100034a0 | 95.92 | `PLANE::ProcessMessage` | shared `break`/final `return 1` reproduces the duplicate `m_count` guard, case-2004 immediate store/epilogue and case-2300 loop register allocation; remaining diffs are only argument register/order: `AddShip` payload load uses `edx` vs ref `eax`, and cases 2007/2000 emit `lea ecx,[eax+0x14]; mov eax,[eax+0x10]` vs ref `mov ecx,[eax+0x10]; add eax,0x14` (same behavior, call args pushed in same order). |
 
 `HandleCommand2000` rechecked against REA on 2026-12-26: IDA and Ghidra
 bodies match the source logic and every reference instruction, constant and
@@ -116,13 +119,30 @@ include and template changes) leaves the same register pair; the allocator
 state is a compiler tie-break, not missing behaviour. Effective score is
 100% (raw 90.20%).
 
+`PLANE::ProcessMessage` is raw-exact: the reference loads the payload word
+(`mov ecx,[eax+0x10]`) before forming the payload address
+(`add eax,0x14`), and case 21/1 overwrites the payload base in place
+(`mov eax,[eax+0x14]`). VC6's `globopt/forward_propagate_definitions.c` only
+propagates single-def/single-use, non-address-taken front-end temps, so a
+plain scalar local is folded back into the call-argument tree and re-emitted in
+reverse source order (`lea ecx,[eax+0x14]; mov eax,[eax+0x10]`, with case 21/1
+using `edx`). Binding the `dword`-to-`int` converted payload value to a const
+reference (`const int &commandArg = (int)cursor->payload.word.word0;` in cases
+2007/2000, `const int &shipId = (int)cursor->payload.word.word1;` in case 21/1)
+keeps the temporary definition ahead of the call-argument copies; VC6 removes
+the temporary object but preserves the definition order, yielding the reference
+`mov ecx,[eax+0x10]; add eax,0x14` and `mov eax,[eax+0x14]` register
+allocation. The conversion is semantically the same `int` command/id argument
+passed to the callee. Recompiled analysis and full `reccmp` rows are 100.00%
+for `PLANE::ProcessMessage(unsigned char *)`.
+
 Rows at 100 include constructors/destructors and Entity stubs, every
 `PLANE_IDF` method, `PLANE::Init`, `PLANE::TickRecords`, `PLANE::GetGroupRatio`,
 `UpdateFleetOrders`, `SetShipOrder`, `EvaluateOrders` (raw-exact with the
 `valid` flag, inner `targetId` scope, local `shipId`, and `sqrtf`),
 `ChooseShipOrder` (raw-exact with the indexed friendly-record scan),
 `AdvanceGroupOrder`, `UpdateAmmoSelection`, `ProcessEngagements`,
-`UpdateShipEffects`, `Realize`,
+`UpdateShipEffects`, `Realize`, `ProcessMessage`,
 `GetFleetRatio`, `UpdateTactics`, `AddShip`, `IsOwnShip`, `IsHostile`,
 `PLANE_SHIP::GetSlot`, all four vtables and `CreateEntity`.
 
