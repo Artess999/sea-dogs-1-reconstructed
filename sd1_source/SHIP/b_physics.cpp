@@ -3,6 +3,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
+/* VC6 lays the CVECTOR(float) temporary fields out in reverse slot order here. */
+#define CVECTOR_FLOAT_REVERSE
 #include "SHIP.h"
 
 static inline float ShipVectorLength(const CVECTOR *vec)

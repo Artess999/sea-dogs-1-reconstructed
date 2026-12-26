@@ -228,7 +228,8 @@ Reverse-engineered layout:
   closes at **100.00%** with a `bool`
   return (reference callers test `al`), `SHIP_ENTITY::m_min`/`m_max` typed as
   `CVECTOR`, the reference reverse-slot `CVECTOR(float)` zeroing order via
-  `CVECTOR_FLOAT_REVERSE` before the `SHIP.h` include in `c_ship.cpp`, and the
+  `CVECTOR_FLOAT_REVERSE` before the `SHIP.h` includes in `b_physics.cpp` (for
+  WaveMotion's final zeroing order) and `c_ship.cpp`, and the
   reference local-slot order (`multiplier`, `tgt` declared before the entry
   loop); `LoadDef` second switch array slots and record/value shape `88.34%`, `UpdateSails` branch/texture/loop shape `99.61%`; `WaveMotion` closes to raw/effective 100.00% after reconstructing the `CVECTOR m_box` length via `~m_box`, the `CVECTOR` torque local and the reference local declaration/symbol-hash layout (the latter also matching the 0x78 frame and every stack slot).
 - `annotations/SHIP.cpp` folded markers were remapped to the final PDB
