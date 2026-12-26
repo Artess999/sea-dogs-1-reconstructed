@@ -937,6 +937,18 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   `int TWN_BlitBackground()`. No reference TOWN DLL/REA string mentions
   `TWN_BlitBackground`; the semantic name and `surface`/`dx`/`dy` locals are
   retained.
+- Compiler-source recheck (2026-12-26): the row stays **91.67%**. The guard
+  body is functionally exact and, with `dy`/`dx` loaded inside the guard,
+  matches the reference instruction order. Forcing `shrink_wrap_callee_saves`
+  to bail out in a probe (unreachable `_alloca` sets `fn->flags & 0x80`)
+  reproduces the reference post-branch load order, but `fn->flags & 0xc0` also
+  disables `/Oy` and adds an EBP frame; it is not a clean source form. The
+  remaining clean choices in `c2/frame/shrink_wrap_callee_saves.c` are an
+  unreachable last block, inline-asm stack clobber, or a register move from
+  `esp`; the `choose_frame_pointer_mode` aligned-frame skip requires a double
+  operand (type `0x4008`). `sched_region_end` / `sched_build_dependency_graph`
+  stop at the conditional branch, so pre-guard initializers cannot sink past
+  `jl`. Marked done in the method queue as a documented residue.
 
 ## `TWN_PATH::GetRectKey` match (2026-12-23)
 
