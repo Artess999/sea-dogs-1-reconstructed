@@ -46,8 +46,15 @@ dword SQC_ACTION_ICON::SetActive(dword active)
 
 void SQC_ACTION_ICON::Draw(RECT *rc)
 {
-    RECT texRect = {0, 0, 64, 64};
-    RECT srcRect = {0, 0, 64, 50};
+    RECT texRect;
+    memset(&texRect, 0, sizeof(texRect));
+    texRect.right = 64;
+    texRect.bottom = 64;
+    RECT srcRect;
+    srcRect.left = 0;
+    srcRect.top = 0;
+    srcRect.right = 64;
+    srcRect.bottom = 50;
     if (m_active)
     {
         m_quad.SetupEx(m_texActive, *rc, m_service, texRect, srcRect);

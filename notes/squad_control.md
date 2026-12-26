@@ -8,16 +8,16 @@ reccmp closure not reached).
 | item | result |
 |---|---|
 | module bodies | 84 (`ref_inventory --check-catalogue`: 84 module bodies, 94 markers incl. 10 LIBRARY rows; no missing module body) |
-| reccmp (`--nolib`) | **Accuracy 99.68%**, **Progress 99.68%**, **Implemented 100.00% (84 / 84)** |
+| reccmp (`--nolib`) | **Accuracy 99.73%**, **Progress 99.73%**, **Implemented 100.00% (84 / 84)** |
 | exact rows | 81 / 84 at 100.00% |
 | `datacmp --all --verbose` | **138 variables, 0 issues** |
 | `verexp` | empty |
 | vtables | **3 / 3, 100%** (`SQC_IDF`, `Entity`, `SQUAD_CONTROL`) |
-| `.text` parity | accepted == analysis **0xc41a bytes** (`build_debug_vc6.py`) |
+| `.text` parity | object code sections identical; linked `.text` sizes accepted **0xc42a** vs analysis **0xc41a** (linker COMDAT layout/padding delta reported by `build_debug_vc6.py`) |
 | toolchain | VS6 SP3 `C2` 12.00.8447 (`0x0b/8447` module objects 11/11); CRT RTM `0x0a/8168`; `/ML`; fingerprint **LIB-DIFF** (benign CRT closure, ref-only product 12 build 7291) |
 | target flags | `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Gy","/Ow"]` in `tools/recon/targets.json` |
 
-The current report records `Accuracy 99.68%`, `Progress 99.68%`, with
+The current report records `Accuracy 99.73%`, `Progress 99.73%`, with
 **84 / 84 implemented**, **81 / 84 exact module rows**, and **3 / 3 vtables at
 100%**.
 
@@ -94,6 +94,8 @@ selection/cycle helpers so `CycleCommandNext`/`UpdateCommandState` call
 `CountInactive` externally as in the reference.
 
 ## Latest improvements
+
+- `SQC_ACTION_ICON::Draw` **90.72 -> 94.42**: rebuilt the local RECT setup as `texRect` through `memset` plus right/bottom stores and `srcRect` through explicit field stores (`left`/`top`/`right`/`bottom`), which reproduces the reference register schedule (`mov eax, esi`, `mov edx, esi`, `xor ebx, ebx`) and compiles to a 98-instruction body. The remaining difference is the VC6 C2 prologue register-allocation / scheduling tie-break (`test esi, esi` vs `cmp esi, ebx`, the delayed `mov [esp+0x14], ebx`, and the branch displacement); exhaustive statement-order, memset/aggregate/field, alias, condition, name, and optimization-switch variants in a scratch TU did not reproduce that allocation. Accuracy/Progress **99.68 -> 99.73**, 81 / 84 exact module rows, `datacmp` 138 variables / 0 issues, `verexp` empty, 3/3 vtables 100%. Object code sections are identical between accepted and analysis builds; linked `.text` is `0xc42a` accepted vs `0xc41a` analysis from COMDAT layout/padding.
 
 - `SQC_COMMAND::Draw` **91.28 -> 100.00**: built the `texRect` argument as `RECT texRect; memset(&texRect, 0, sizeof(texRect)); texRect.right = 128; texRect.bottom = 32;` while keeping `RECT srcRect = {0, 0, 128, 20};`. The inlined `memset` makes VC6 retain the reference two dead zero stores in the shared local slot and the derived zero-register schedule, and restores the reference final `fld y`/`mov ebx` order before `push esi`; the 99-instruction body now has 0 diff. Accuracy/Progress **99.58 -> 99.68**, 81 / 84 exact module rows, `.text` parity `0xc41a`.
 
@@ -369,7 +371,7 @@ handlers on all 13 EH functions. All 84 module rows are matched; the 3
 non-exact rows are compiler register-allocation / scheduling / FPU / local
 stack-slot tie-breaks, not missing statements or handlers.
 The lowest rows are `SQC_SHIP_DATA::Draw` 85.92%, `SQC_ACTION_ICON::Draw`
-90.72%, `CycleCommandNext` 96.74%.
+94.42%, `CycleCommandNext` 96.74%.
 
 `SQUAD_CONTROL::ProcessMessage(dword,dword,dword)` is **100.00%**
 (`0x10004570`, instruction-identical). The entity-lookup block closes when the
@@ -399,18 +401,18 @@ Notable structural causes:
   post-call x87 evaluation order (`fld x/fadd 6; fld y/fadd 27` vs `fld y/...;
   __ftol; fld x/...`). The gap is compiler frame packing over the same
   statements; filling it with unused locals would violate the style rule.
-- `SQC_ACTION_ICON::Draw` (90.72%): both `SetupEx` branches, the merged
-  `SetColor` constant push and the trailing `SetRect` are instruction-identical;
-  only the prologue/epilogue allocation differs. The reference keeps `m_active`
-  out of `esi` until after zeroing `eax`/`edx` from `esi`, spills `0` to
-  `[esp+0x14]`/`[esp+0x18]`/`[esp+0x1c]`, compares `esi` against the zero in
-  `ebx`, and reloads the spilled `srcRect.top` in the else branch; our compile
-  loads `m_active` early into `esi`, rematerializes the zeros with `xor`, and
-  uses `test esi, esi`. Tried RECT declaration order, aggregate/partial/field
-  initializers, local aliases/caches and optimization-flag variants in a
-  scratch TU: the reference shape is a VC6 C2 register-allocation /
-  rematerialization tie-break over the same statements, not a missing
-  statement or handler.
+- `SQC_ACTION_ICON::Draw` (94.42%): both `SetupEx` branches, the merged
+  `SetColor` constant push and the trailing `SetRect` are instruction-identical
+  and the body is 98 instructions. The residual is the VC6 C2 prologue
+  register-allocation / scheduling tie-break: the reference places
+  `mov edi, 0x40` between the zero stores, tests with `cmp esi, ebx`, and keeps
+  `mov [esp+0x14], ebx` before the branch, while the reconstructed source emits
+  `test esi, esi` and the rearranged zero-register setup/branch displacement.
+  Tried RECT declaration order, aggregate/memset/field initializers, statement
+  interleavings, local aliases/caches, local/parameter names, conditions,
+  redundant field writes, and optimization-flag/pragma variants in a scratch
+  TU: the reference shape is a C2 allocator/scheduler tie-break over the same
+  statements, not a missing statement or handler.
 - `SQUAD_CONTROL::Realize` / `ProcessMessage(dword,dword,dword)` / helper loops: register choices,
   local spill slots, and switch layout; all reference branches, calls, event
   format globals and string/table data are present and `datacmp` is clean.
