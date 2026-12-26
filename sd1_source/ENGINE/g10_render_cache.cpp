@@ -34,32 +34,34 @@ ENGINE_LIGHT_CACHE::~ENGINE_LIGHT_CACHE()
 // the lights attached to the layer's renderable nodes.
 void ENGINE_LIGHT_CACHE::ResetLayer(int layerSlot)
 {
-    int layerIndex = G10_Server()->GetCoreIndex(layerSlot);
+    int i;
+    int layerIndex;
+    LAYER *layer;
+    G10_LAYER_NODE *node;
+
+    layerIndex = G10_Server()->GetCoreIndex(layerSlot);
     if (layerIndex < 0)
         return;
 
-    G10_RENDER_CLUSTER *cluster = &clusters[layerSlot];
-    for (int i = cluster->count - 1; i >= 0; --i)
-        cluster->items[i]->FreeData();
+    for (i = clusters[layerSlot].count - 1; i > -1; --i)
+        clusters[layerSlot].items[i]->FreeData();
 
-    LAYER *layer = g_server.m_layerPtrs[layerIndex];
+    layer = g_server.m_layerPtrs[layerIndex];
     if (!layer)
         return;
     if ((layer->m_flags & 1) == 0)
         return;
-    if (layer->m_entityCount <= 0)
-        return;
 
-    for (int n = 0; n < layer->m_entityCount; ++n)
+    for (i = 0; i < layer->m_entityCount; ++i)
     {
-        G10_LAYER_NODE *node = (G10_LAYER_NODE *)layer->m_nodes[n];
+        node = (G10_LAYER_NODE *)layer->m_nodes[i];
         if (node->u.f.flags & 0x0C00)
         {
             node->oldMatrix[2][1] = 0.0f;
             node->oldMatrix[2][0] = 100.0f;
             InitLight(node, layerSlot);
-            layer = g_server.m_layerPtrs[layerIndex];
         }
+        layer = g_server.m_layerPtrs[layerIndex];
     }
 }
 
