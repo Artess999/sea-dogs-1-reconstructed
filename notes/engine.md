@@ -1900,3 +1900,33 @@ inline `__asm` blocks in four ENGINE bodies.
   **504 variables / 0 issues**, `.text` parity **0x2b1ca bytes on both
   sides**, `update_html.py ENGINE` wrote `ENGINE.html`, `ENGINE_full.html`
   and refreshed `index.html`.
+
+## CollisionWorld::Query (2026-12-26)
+
+- `CollisionWorld::Query` (`0x4074D0`) now has the verified reference control
+  flow: the `(flags & 3) == 1` handle loop dereferences `LAYER::GetEntity`
+  directly without the old null check; the else branch reloads
+  `g_server.m_layerPtrs[layerIndex]` per iteration, walks the filter list
+  with pointer increments, and selects the second filter with a
+  `switch (filterKind)` (`8` = `m_filterIdB`, `0x10` = `m_id`, `0x18` =
+  `m_filterIdC`). `TestObject` is still called before the `(flags & 4)` early
+  exit check.
+- Source shape matching VC6: the rotation matrix is computed in column order
+  (`m00`, `m10`, `m20`, `m01`, `m11`, `m21`, `m02`, `m12`, `m22`), corners and
+  rotation rows use a POD `CollisionVector`/`MakeCollisionVector` assignment
+  so the reference stack vector temporaries and copy ordering are reproduced,
+  and the distance check copies `obj->m_position` through a local
+  `CollisionVector` before subtracting `origin`. `CollisionQueryState`'s
+  corner/rotation-row members are now `CollisionVector` (layout-preserving,
+  with the existing padding fields; no dynamic initializer added).
+- Residue: Query matches **70.18%** raw, not effective. The remaining diff is
+  a VC6 register-allocation tie: the reference keeps `origin` in `ebx`,
+  `handles` in `esi`, `this`/object in `ebp`, and its `this`/`layerIndex`
+  local slots at `[esp+0x30]` / `[esp+0x2c]`; our build picks a cyclic
+  register permutation (`edi`/`ebx`/`ebp`/`esi`, with those two local slots
+  swapped), which also moves two loop-reload instructions and the epilogue
+  stack pointer in the diff. Instruction set, operands and branch structure
+  otherwise match; no functional difference.
+- Report: Accuracy/Progress **89.58% / 89.58%** for `ENGINE`, Implemented
+  **545/545**, Query **70.18%**, `datacmp` **504 variables / 0 issues**,
+  `verexp` empty, `.text` parity **0x2b2da bytes on both sides**.
