@@ -123,15 +123,14 @@ dword FLAG::Init(void *api)
     unsigned short column = 0;
     for (int vertexIndex = 0; vertexIndex < 33; ++vertexIndex)
     {
-        FLAG_VERTEX *vertex = &vertices[vertexIndex];
-        vertex->color = 0x00FFFFFF;
-        vertex->specular = 0;
-        vertex->z = (float)((double)rowIndex * segmentStep);
-        vertex->y = (float)(column * m_width * 0.5f);
-        vertex->x = 0.0f;
-        vertex->unk_0C = 1.0f;
-        vertex->unk_10 = 0.0f;
-        vertex->unk_14 = 0.0f;
+        vertices[vertexIndex].color = 0x00FFFFFF;
+        vertices[vertexIndex].specular = 0;
+        vertices[vertexIndex].z = (float)((double)rowIndex * segmentStep);
+        vertices[vertexIndex].y = (float)(column * m_width * 0.5f);
+        vertices[vertexIndex].x = 0.0f;
+        vertices[vertexIndex].unk_0C = 1.0f;
+        vertices[vertexIndex].unk_10 = 0.0f;
+        vertices[vertexIndex].unk_14 = 0.0f;
         ++column;
         if (column == 3)
         {
@@ -140,7 +139,7 @@ dword FLAG::Init(void *api)
         }
     }
 
-    double invSegments = 1.0 / (double)m_segments;
+    double invSegments = (double)(1.0 / (double)m_segments);
     rowIndex = 0;
     unsigned short faceColumn = 0;
     for (int faceIndex = 0; faceIndex < 40; ++faceIndex)

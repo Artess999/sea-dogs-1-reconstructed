@@ -15,10 +15,10 @@ loop is present in our source and has a counterpart in the reference.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.41%**, Progress **97.41%**, Implemented **24 / 24** (`function_count` 24) |
+| `reccmp --nolib` | Accuracy **97.49%**, Progress **97.49%**, Implemented **24 / 24** (`function_count` 24) |
 | exact function rows | **22 / 24** at 100.00%: `FLAG_BASE::FLAG_BASE`, `Entity::Realize`, `Entity::Init`, `Entity::ProcessMessage` (both overloads), `Entity::scalar deleting destructor`, `FLAG_BASE::Init`, `FLAG_BASE::SetAllValues`, `FLAG_BASE::SetValue`, `FLAG_BASE::ProcessMessage`, `FLAG_BASE::Realize`, `CreateEntity`, `FLAG::scalar deleting destructor`, `FLAG::RebuildMesh`, `FLAG::Realize`, `FLAG_AddVectors`, `FLAG_VEC4::FLAG_VEC4`, `FLAG_VEC4::operator=`, `FLAG_POINT::FLAG_POINT`, `FLAG_DIRECTION::FLAG_DIRECTION`, `FLAG::UpdateWave`, `FLAG::ProcessMessage` |
 | effective function rows | **22 / 24**: all exact rows (including `FLAG::RebuildMesh` at raw 100.00%) |
-| open function rows | `FLAG::Init` 87.55, `FLAG::Render` 50.36 |
+| open function rows | `FLAG::Init` 89.43, `FLAG::Render` 50.36 |
 | `reccmp-datacmp --all --verbose` | **1 variable, 0 issues** (`g_waveBase` at `0x1000b030` = 13.0 MATCH) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **3 tables, 100%** (`FLAG_BASE` `0x1000a0a0`, `Entity` `0x1000a0cc`, `FLAG` `0x1000a0f0`; IDA merged the three adjacent tables into one 31-slot listing) |
@@ -57,7 +57,7 @@ because `build.ps1` links objects in directory order.
 | 0x10001140 | 8 | `FLAG_BASE::f4` (return 1) | `?f4@FLAG_BASE@@UAEKKK@Z` | 100 |
 | 0x10001150 | 41 | `CreateEntity`: `new 0x1B0`, base ctor, FLAG vtable | `?CreateEntity@@YAPAVEntity@@XZ` | 100 |
 | 0x10001180 | 81 | `FLAG` scalar deleting destructor (frees mesh faces/vertices/mesh) | `??_GFLAG@@UAEPAXI@Z` | 100 |
-| 0x100011e0 | 1024 | `FLAG::Init` - service/coordinator, field defaults, 33 verts / 40 faces | `?Init@FLAG@@UAEKPAX@Z` | 87.55 |
+| 0x100011e0 | 1024 | `FLAG::Init` - service/coordinator, field defaults, 33 verts / 40 faces | `?Init@FLAG@@UAEKPAX@Z` | 89.43 |
 | 0x100015f0 | 528 | `FLAG::RebuildMesh` - Q-mode 62 verts / 60 faces | `?RebuildMesh@FLAG@@QAEXXZ` | 100 |
 | 0x10001800 | 234 | `FLAG::Realize` - delta accumulation, LOD thresholds, render states | `?Realize@FLAG@@UAEJKJ@Z` | 100 |
 | 0x100018f0 | 6586 | `FLAG::Render` - 3x11 / 2x31 vertex wave animation | `?Render@FLAG@@QAEHKK@Z` | 50.36 |
@@ -200,22 +200,28 @@ frame-size/stack-slot or register-role choice it cannot be steered by
 changing the source without dummy variables or non-idiomatic hacks, which
 the style guide forbids.
 
-1. **`FLAG::Init` 87.55**. All 4 face cases, 33 vertex and 40 face
+1. **`FLAG::Init` 89.43**. All 4 face cases, 33 vertex and 40 face
    iterations, field defaults, coordinator/service setup and both
-   allocations are present; the face loop and switch body now match
-   instruction-for-instruction. `unk_110`/`unk_128` are `CVECTOR` fields
-   zeroed by local `CVECTOR` block temporaries; the remaining difference is
-   that the reference schedules two zero-vector copies through one shared
-   12-byte stack temporary, interleaving the two destinations per
-   component (`A.x`, `B.x`, `A.y`, `B.y`, `B.z`, `A.z`) and pushing `ebp`
-   at the first zero load, while VC6 lowers our two source scopes
-   sequentially (same 261-instruction count, different scratch registers
-   and stack-slot order). The same scheduling state leaves the
-   vertex-loop `y` multiply block after the four constant field stores,
-   moves the faces-pointer/rowIndex reloads before `fdivr`, and shifts
-   the jump-table entries by 4 bytes; no statement, call, field update or
-   handler is missing. Constant `0x3ee66667` for `m_134` is 0.45000002f
-   (reference exact bits; `0.45f` rounds to `0x3ee66666`).
+   allocations are present; the vertex loop, post-loop setup, face loop
+   and switch body now match instruction-for-instruction. The direct
+   `vertices[vertexIndex].field` form reproduces the reference vertex-loop
+   schedule (the local `FLAG_VERTEX *vertex` alias changed c2 tuple order),
+   and the outer cast `(double)(1.0 / (double)m_segments)` reproduces the
+   reference post-loop `fstp`/`fdivr` ordering (same expression shape as
+   `FLAG::RebuildMesh`). The remaining difference is confined to the first
+   field-init scheduling window: `unk_110`/`unk_128` are `CVECTOR` fields
+   zeroed by local `CVECTOR` block temporaries; the reference schedules
+   the two zero-vector copies through one shared 12-byte stack temporary,
+   interleaving the two destinations per component (`A.x`, `B.x`, `A.y`,
+   `B.y`, `B.z`, `A.z`) and using `ebp`/`edx` for the copies, while VC6
+   lowers our source to the same 261-instruction multiset sequentially
+   with different scratch registers/stack-slot order. Source variants for
+   the zero-vector construction, local/alias forms, constant propagation,
+   statement order and compiler front-end/option combinations did not
+   change that register-allocation tie; no statement, call, field update
+   or handler is missing, and the jump-table address offset follows from
+   the same one-byte body difference. Constant `0x3ee66667` for `m_134` is
+   0.45000002f (reference exact bits; `0.45f` rounds to `0x3ee66666`).
 2. **`FLAG::Render` 50.36** (ours `0x19d0` against ref `0x19c0`; 1595 vs
    1626 instructions). This is the large cloth animation and its source shape
    is the biggest residue. Every coordinator call (same six virtual offsets),
