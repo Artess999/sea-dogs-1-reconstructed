@@ -265,15 +265,15 @@ void TRAIL_PARTICLE::Render(SERVICE *renderer, float alpha, float *color)
         g_renderDesc.unk_18 = -1;
         g_renderDesc.triangleCount = 0;
         g_renderDesc.vertexCount = 0;
-        memset(g_renderDesc.matrix, 0, sizeof(g_renderDesc.matrix));
+        memset(g_trailMatrix, 0, sizeof(g_trailMatrix));
         g_renderDesc.indices = g_indices;
         g_renderDesc.vertices = &g_renderTriangles[0].vertices[0];
-        g_renderDesc.matrix[0] = 1.0f;
-        g_renderDesc.matrix[5] = 1.0f;
-        g_renderDesc.matrix[10] = 1.0f;
-        g_renderDesc.matrix[15] = 1.0f;
+        g_trailMatrix[0] = 1.0f;
+        g_trailMatrix[5] = 1.0f;
+        g_trailMatrix[10] = 1.0f;
+        g_trailMatrix[15] = 1.0f;
     }
-    renderer->ApplyTransform((dword)g_renderDesc.matrix);
+    renderer->ApplyTransform((dword)g_trailMatrix);
 
     TRAIL_PARTICLE *current = tail;
     while (current->prev)

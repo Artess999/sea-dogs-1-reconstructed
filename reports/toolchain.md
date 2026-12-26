@@ -106,7 +106,7 @@ exist yet, so only the reference side is measured.
 | `TOWN` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 66/63, 0xa1fe8 85/80, 0xb20ff 19/20, 0xc1c7b 3/0 |
 | `twn_fontoms` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0xa1fe8 63/60, 0xc1c7b 1/0 |
 | `VideoCamera` | COUNT-DIFF | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | 0x10000 68/64 |
-| `WaterTrail` | NO-RICH | 0x0a/8168, 0x0b/8168+8447 | 7 | 0 | 0x10000, 0x420ff, 0xa1fe8, 0xb1fe8, 0xb20ff, 0xe1c83, 0x131f62 | - | 0x10000 39/0, 0x420ff 1/0, 0xa1fe8 49/0, 0xb1fe8 3/0, 0xb20ff 5/0, 0xe1c83 16/0, 0x131f62 3/0 |
+| `WaterTrail` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `WS_BACKGROUND` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `WS_BUTTON` | COUNT-DIFF | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | 0x10000 40/39, 0xa1fe8 45/39 |
 | `WS_EDITSTRING` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |

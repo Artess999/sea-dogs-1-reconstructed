@@ -86,6 +86,7 @@ float g_centerZ;
 TRAIL_LINE g_lineA;
 dword g_unk_57C7C;
 TRAIL_RENDER_DESC g_renderDesc;
+float g_trailMatrix[16];
 SEA_API *g_seaObject;
 float *g_colorPtr;
 byte g_unk_57CE8[0x204];

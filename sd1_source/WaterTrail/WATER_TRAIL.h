@@ -145,7 +145,6 @@ struct TRAIL_RENDER_DESC
     dword unk_14;                 // +0x14
     dword unk_18;                 // +0x18
     dword candidateCount;         // +0x1C
-    float matrix[16];             // +0x20 .. +0x5F
 };
 
 class WATER_TRAIL;
@@ -363,6 +362,7 @@ extern float g_centerZ;
 extern TRAIL_LINE g_lineA;
 extern dword g_unk_57C7C;
 extern TRAIL_RENDER_DESC g_renderDesc;
+extern float g_trailMatrix[16];
 extern SEA_API *g_seaObject;
 extern float *g_colorPtr;
 extern byte g_unk_57CE8[0x204];

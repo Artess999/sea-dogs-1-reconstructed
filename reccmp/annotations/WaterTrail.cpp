@@ -178,7 +178,9 @@ float g_lineA[3];
 // GLOBAL: WaterTrail 0x10057c7c
 dword g_unk_57C7C;
 // GLOBAL: WaterTrail 0x10057c80
-char g_renderDesc[0x60];
+char g_renderDesc[0x20];
+// GLOBAL: WaterTrail 0x10057ca0
+float g_trailMatrix[16];
 // GLOBAL: WaterTrail 0x10057ce0
 SEA_API *g_seaObject;
 // GLOBAL: WaterTrail 0x10057ce4
