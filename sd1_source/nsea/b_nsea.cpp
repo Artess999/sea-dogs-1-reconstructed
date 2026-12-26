@@ -796,10 +796,10 @@ void NSEA::ColorizeVertices()
     NSEA_VERTEX *v = m_mesh.m_vertices;
     while (v < m_mesh.m_vertices + m_mesh.m_vertexCount)
     {
-        CVECTOR vdir = MakeVec(v->x - m_cam.x, v->y - m_cam.y, v->z - m_cam.z);
+        CVECTOR vdir = MakeVec(v->pos.x - m_cam.x, v->pos.y - m_cam.y, v->pos.z - m_cam.z);
         float dist = (float)sqrt(~vdir);
         vdir = vdir / dist;
-        CVECTOR n(v->nx, v->ny, v->nz);
+        CVECTOR n(v->normal.x, v->normal.y, v->normal.z);
         float nlen = (float)sqrt(n.x * n.x + n.y * n.y + n.z * n.z);
         CVECTOR divTmp;
         CVECTOR nn = *Vec3Div(&divTmp, &n, nlen);
@@ -848,12 +848,12 @@ void NSEA::FillPatchVertices(NSEA_VERTEX *verts, int x0, int z0, int cells, int 
             int c = rows;
             do
             {
-                p->nz = 0.0f;
-                p->x = x;
-                p->y = m_origin.y;
-                p->nx = 0.0f;
-                p->z = z;
-                p->ny = m_cellScale;
+                p->normal.z = 0.0f;
+                p->pos.x = x;
+                p->pos.y = m_origin.y;
+                p->normal.x = 0.0f;
+                p->pos.z = z;
+                p->normal.y = m_cellScale;
                 x += step;
                 ++p;
             } while (--c);
@@ -885,9 +885,9 @@ void NSEA::FillPatchVertices(NSEA_VERTEX *verts, int x0, int z0, int cells, int 
                         do
                         {
                             NSEA_GRID_CELL *cell = &grid[(row & (dim - 1)) * dim + (col & (dim - 1))];
-                            p->y += cell->m_height.m_re;
-                            p->nx += cell->m_normal.m_re;
-                            p->nz += cell->m_normal.m_im;
+                            p->pos.y += cell->m_height.m_re;
+                            p->normal.x += cell->m_normal.m_re;
+                            p->normal.z += cell->m_normal.m_im;
                             ++p;
                             ++col;
                         } while (col <= endX);
@@ -947,9 +947,9 @@ void NSEA::FillPatchVertices(NSEA_VERTEX *verts, int x0, int z0, int cells, int 
                                         float nzc = nz0;
                                         for (int cc = 0; cc < factor; ++cc)
                                         {
-                                            p->y += hc;
-                                            p->nx += nxc;
-                                            p->nz += nzc;
+                                            p->pos.y += hc;
+                                            p->normal.x += nxc;
+                                            p->normal.z += nzc;
                                             ++p;
                                             hc = (h1 - h0) * inv + hc;
                                             nxc = (nx1 - nx0) * inv + nxc;
@@ -976,9 +976,9 @@ void NSEA::FillPatchVertices(NSEA_VERTEX *verts, int x0, int z0, int cells, int 
                             {
                                 for (int rr = 0; rr < factor; ++rr)
                                 {
-                                    p->y += h;
-                                    p->nx += nx;
-                                    p->nz += nz;
+                                    p->pos.y += h;
+                                    p->normal.x += nx;
+                                    p->normal.z += nz;
                                     h += heightStep;
                                     nx += normalXStep;
                                     nz += normalZStep;
@@ -1009,9 +1009,9 @@ void NSEA::FillPatchVertices(NSEA_VERTEX *verts, int x0, int z0, int cells, int 
                         {
                             for (int rr = 0; rr < factor; ++rr)
                             {
-                                p->y += h0;
-                                p->nx += nx0;
-                                p->nz += nz0;
+                                p->pos.y += h0;
+                                p->normal.x += nx0;
+                                p->normal.z += nz0;
                                 ++p;
                                 h0 += dh;
                                 nx0 += dnx;
@@ -1021,9 +1021,9 @@ void NSEA::FillPatchVertices(NSEA_VERTEX *verts, int x0, int z0, int cells, int 
                     } while (col < endX);
                 }
                 NSEA_GRID_CELL *node = &grid[(row & (dim - 1)) * dim + (col & (dim - 1))];
-                p->y += node->m_height.m_re;
-                p->nx += node->m_normal.m_re;
-                p->nz += node->m_normal.m_im;
+                p->pos.y += node->m_height.m_re;
+                p->normal.x += node->m_normal.m_re;
+                p->normal.z += node->m_normal.m_im;
             }
         }
         ++layer;
@@ -1041,9 +1041,9 @@ void NSEA::AddRowCorrection(NSEA_VERTEX *verts, int x, int z, int cells, int lod
         int n = cells + 1;
         do
         {
-            p->y = m_origin.y;
-            p->nz = 0.0f;
-            p->nx = 0.0f;
+            p->pos.y = m_origin.y;
+            p->normal.z = 0.0f;
+            p->normal.x = 0.0f;
             p += 2;
         } while (--n);
     }
@@ -1063,9 +1063,9 @@ void NSEA::AddRowCorrection(NSEA_VERTEX *verts, int x, int z, int cells, int lod
                 int endX = x + cells;
                 for (int col = x; col <= endX; ++col)
                 {
-                    p->y += grid[(col & (dim - 1)) + (z & (dim - 1)) * dim].m_height.m_re;
-                    p->nx += grid[(col & (dim - 1)) + (z & (dim - 1)) * dim].m_normal.m_re;
-                    p->nz += grid[(col & (dim - 1)) + (z & (dim - 1)) * dim].m_normal.m_im;
+                    p->pos.y += grid[(col & (dim - 1)) + (z & (dim - 1)) * dim].m_height.m_re;
+                    p->normal.x += grid[(col & (dim - 1)) + (z & (dim - 1)) * dim].m_normal.m_re;
+                    p->normal.z += grid[(col & (dim - 1)) + (z & (dim - 1)) * dim].m_normal.m_im;
                     p += 2;
                 }
             }
@@ -1107,9 +1107,9 @@ void NSEA::AddRowCorrection(NSEA_VERTEX *verts, int x, int z, int cells, int lod
                             int k = factor;
                             do
                             {
-                                p->y += h;
-                                p->nx += nx;
-                                p->nz += nz;
+                                p->pos.y += h;
+                                p->normal.x += nx;
+                                p->normal.z += nz;
                                 p += 2;
                                 h += dh;
                                 nx += dnx;
@@ -1120,9 +1120,9 @@ void NSEA::AddRowCorrection(NSEA_VERTEX *verts, int x, int z, int cells, int lod
                     } while (col < startX + (cells >> shift));
                 }
                 NSEA_GRID_CELL *end = &(*gridBase)[(startZ & (m_baseGrid - 1)) * m_baseGrid + (col & (m_baseGrid - 1))];
-                p->y += end->m_height.m_re;
-                p->nx += end->m_normal.m_re;
-                p->nz += end->m_normal.m_im;
+                p->pos.y += end->m_height.m_re;
+                p->normal.x += end->m_normal.m_re;
+                p->normal.z += end->m_normal.m_im;
             }
         }
         ++layer;
@@ -1140,9 +1140,9 @@ void NSEA::AddColumnCorrection(NSEA_VERTEX *verts, int x, int z, int cells, int 
         int n = cells + 1;
         do
         {
-            p->y = m_origin.y;
-            p->nz = 0.0f;
-            p->nx = 0.0f;
+            p->pos.y = m_origin.y;
+            p->normal.z = 0.0f;
+            p->normal.x = 0.0f;
             p += stride;
         } while (--n);
     }
@@ -1162,9 +1162,9 @@ void NSEA::AddColumnCorrection(NSEA_VERTEX *verts, int x, int z, int cells, int 
                 int endZ = z + cells;
                 for (int row = z; row <= endZ; ++row)
                 {
-                    p->y += grid[(row & (dim - 1)) * dim + (x & (dim - 1))].m_height.m_re;
-                    p->nx += grid[(row & (dim - 1)) * dim + (x & (dim - 1))].m_normal.m_re;
-                    p->nz += grid[(row & (dim - 1)) * dim + (x & (dim - 1))].m_normal.m_im;
+                    p->pos.y += grid[(row & (dim - 1)) * dim + (x & (dim - 1))].m_height.m_re;
+                    p->normal.x += grid[(row & (dim - 1)) * dim + (x & (dim - 1))].m_normal.m_re;
+                    p->normal.z += grid[(row & (dim - 1)) * dim + (x & (dim - 1))].m_normal.m_im;
                     p += stride;
                 }
             }
@@ -1198,9 +1198,9 @@ void NSEA::AddColumnCorrection(NSEA_VERTEX *verts, int x, int z, int cells, int 
                             int k = factor;
                             do
                             {
-                                p->y += h;
-                                p->nx += nx;
-                                p->nz += nz;
+                                p->pos.y += h;
+                                p->normal.x += nx;
+                                p->normal.z += nz;
                                 p += stride;
                                 nz += dnz;
                                 h += dh;
@@ -1210,9 +1210,9 @@ void NSEA::AddColumnCorrection(NSEA_VERTEX *verts, int x, int z, int cells, int 
                     } while (row < endZ);
                 }
                 NSEA_GRID_CELL *end = &grid[(row & mask) * dim + (startX & mask)];
-                p->y += end->m_height.m_re;
-                p->nx += end->m_normal.m_re;
-                p->nz += end->m_normal.m_im;
+                p->pos.y += end->m_height.m_re;
+                p->normal.x += end->m_normal.m_re;
+                p->normal.z += end->m_normal.m_im;
             }
         }
         ++layer;
@@ -1228,9 +1228,9 @@ void NSEA::AddCornerVertex(NSEA_VERTEX *vert, int x, int z, int lod)
     int level = lod;
     NSEA_GRID_CELL **gridBase = &m_lods[0].m_grids[0];
     NSEA_GRID_CELL **gridLevel = gridBase + lod;
-    vert->y = m_origin.y;
-    vert->nz = 0.0f;
-    vert->nx = 0.0f;
+    vert->pos.y = m_origin.y;
+    vert->normal.z = 0.0f;
+    vert->normal.x = 0.0f;
     do
     {
         if (lod < layer + 5)
@@ -1239,18 +1239,18 @@ void NSEA::AddCornerVertex(NSEA_VERTEX *vert, int x, int z, int lod)
             {
                 int dim = m_baseGrid >> level;
                 int mask = dim - 1;
-                vert->y += (*gridLevel)[(mask & x) + (mask & z) * dim].m_height.m_re;
-                vert->nx += (*gridLevel)[(mask & x) + (mask & z) * dim].m_normal.m_re;
-                vert->nz += (*gridLevel)[(mask & x) + (mask & z) * dim].m_normal.m_im;
+                vert->pos.y += (*gridLevel)[(mask & x) + (mask & z) * dim].m_height.m_re;
+                vert->normal.x += (*gridLevel)[(mask & x) + (mask & z) * dim].m_normal.m_re;
+                vert->normal.z += (*gridLevel)[(mask & x) + (mask & z) * dim].m_normal.m_im;
             }
             else
             {
                 int shift = layer - lod;
                 int dim = m_baseGrid;
                 int mask = dim - 1;
-                vert->y += (*gridBase)[(mask & (x >> shift)) + (mask & (z >> shift)) * dim].m_height.m_re;
-                vert->nx += (*gridBase)[(mask & (x >> shift)) + (mask & (z >> shift)) * dim].m_normal.m_re;
-                vert->nz += (*gridBase)[(mask & (x >> shift)) + (mask & (z >> shift)) * dim].m_normal.m_im;
+                vert->pos.y += (*gridBase)[(mask & (x >> shift)) + (mask & (z >> shift)) * dim].m_height.m_re;
+                vert->normal.x += (*gridBase)[(mask & (x >> shift)) + (mask & (z >> shift)) * dim].m_normal.m_re;
+                vert->normal.z += (*gridBase)[(mask & (x >> shift)) + (mask & (z >> shift)) * dim].m_normal.m_im;
             }
         }
         ++layer;
@@ -1632,8 +1632,9 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
 
     int total = rowLen * rowLen;
     int vertexCount = total;
-    float camX = m_cam.x;
-    float camZ = m_cam.z;
+    CVECTOR cam;
+    cam.x = m_cam.x;
+    cam.z = m_cam.z;
 
     // Top skirt.
     if (flags & 0x2000)
@@ -1644,30 +1645,20 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
             NSEA_VERTEX *dst = &m_mesh.m_vertices[vertexCount];
             int n = rowLen;
             vertexCount += rowLen;
+            CVECTOR dir;
+            dir.y = 0.0f;
             do
             {
-                float oy = src->y;
-                CVECTOR dir;
-                dir.x = src->x - camX;
-                dir.y = 0.0f;
-                dir.z = src->z - camZ;
+                CVECTOR pos = src->pos;
+                dir.x = pos.x - cam.x;
+                dir.z = pos.z - cam.z;
                 float len = (float)sqrt(dir.x * dir.x + dir.z * dir.z + dir.y * dir.y);
-                float yoff = (dir.y / len) * 10000.0f;
-                float zoff = (dir.z / len) * 10000.0f;
-                dst->x = (dir.x / len) * 10000.0f + camX;
-                dst->y = yoff + oy;
-                dst->z = zoff + camZ;
-                CVECTOR normal;
-                normal.x = 0.0f;
-                normal.y = 1.0f;
-                normal.z = 0.0f;
-                dst->nx = normal.x;
-                dst->ny = normal.y;
-                dst->nz = normal.z;
+                CVECTOR scaled = dir / len * 10000.0f;
+                dst->pos = MakeVec(scaled.x + cam.x, scaled.y + pos.y, scaled.z + cam.z);
+                dst->normal = MakeVec(0.0f, 1.0f, 0.0f);
                 ++src;
                 ++dst;
-                --n;
-            } while (n);
+            } while (--n);
         }
         if (cells > 0)
         {
@@ -1699,24 +1690,20 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
             NSEA_VERTEX *dst = &m_mesh.m_vertices[vertexCount];
             int n = rowLen;
             vertexCount += rowLen;
+            CVECTOR dir;
+            dir.y = 0.0f;
             do
             {
-                float oy = src->y;
-                float dx = src->x - camX;
-                float dz = src->z - camZ;
-                float len = (float)sqrt(dz * dz + dx * dx + 0.0f);
-                float yoff = (0.0f / len) * 10000.0f;
-                dz = (dz / len) * 10000.0f;
-                dst->x = (dx / len) * 10000.0f + camX;
-                dst->y = yoff + oy;
-                dst->z = dz + camZ;
-                dst->nx = 0.0f;
-                dst->ny = 1.0f;
-                dst->nz = 0.0f;
+                CVECTOR pos = src->pos;
+                dir.x = pos.x - cam.x;
+                dir.z = pos.z - cam.z;
+                float len = (float)sqrt(dir.x * dir.x + dir.z * dir.z + dir.y * dir.y);
+                CVECTOR scaled = dir / len * 10000.0f;
+                dst->pos = MakeVec(scaled.x + cam.x, scaled.y + pos.y, scaled.z + cam.z);
+                dst->normal = MakeVec(0.0f, 1.0f, 0.0f);
                 ++dst;
                 --src;
-                --n;
-            } while (n);
+            } while (--n);
         }
         int edgeVertex = last;
         if (cells > 0)
@@ -1753,24 +1740,20 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
             NSEA_VERTEX *dst = &m_mesh.m_vertices[vertexCount];
             int n = rowLen;
             vertexCount += rowLen;
+            CVECTOR dir;
+            dir.y = 0.0f;
             do
             {
-                float oy = src->y;
-                float dx = src->x - camX;
-                float dz = src->z - camZ;
-                float len = (float)sqrt(dz * dz + dx * dx + 0.0f);
-                float yoff = (0.0f / len) * 10000.0f;
-                dz = (dz / len) * 10000.0f;
-                dst->x = (dx / len) * 10000.0f + camX;
-                dst->y = yoff + oy;
-                dst->z = dz + camZ;
-                dst->nx = 0.0f;
-                dst->ny = 1.0f;
-                dst->nz = 0.0f;
+                CVECTOR pos = src->pos;
+                dir.x = pos.x - cam.x;
+                dir.z = pos.z - cam.z;
+                float len = (float)sqrt(dir.x * dir.x + dir.z * dir.z + dir.y * dir.y);
+                CVECTOR scaled = dir / len * 10000.0f;
+                dst->pos = MakeVec(scaled.x + cam.x, scaled.y + pos.y, scaled.z + cam.z);
+                dst->normal = MakeVec(0.0f, 1.0f, 0.0f);
                 ++dst;
                 src += rowLen;
-                --n;
-            } while (n);
+            } while (--n);
         }
         int edgeVertex = cells;
         if (cells > 0)
@@ -1808,24 +1791,20 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
             NSEA_VERTEX *dst = &m_mesh.m_vertices[vertexCount];
             int n = rowLen;
             vertexCount += rowLen;
+            CVECTOR dir;
+            dir.y = 0.0f;
             do
             {
-                float oy = src->y;
-                float dx = src->x - camX;
-                float dz = src->z - camZ;
-                float len = (float)sqrt(dz * dz + dx * dx + 0.0f);
-                float yoff = (0.0f / len) * 10000.0f;
-                dz = (dz / len) * 10000.0f;
-                dst->x = (dx / len) * 10000.0f + camX;
-                dst->y = yoff + oy;
-                dst->z = dz + camZ;
-                dst->nx = 0.0f;
-                dst->ny = 1.0f;
-                dst->nz = 0.0f;
+                CVECTOR pos = src->pos;
+                dir.x = pos.x - cam.x;
+                dir.z = pos.z - cam.z;
+                float len = (float)sqrt(dir.x * dir.x + dir.z * dir.z + dir.y * dir.y);
+                CVECTOR scaled = dir / len * 10000.0f;
+                dst->pos = MakeVec(scaled.x + cam.x, scaled.y + pos.y, scaled.z + cam.z);
+                dst->normal = MakeVec(0.0f, 1.0f, 0.0f);
                 ++dst;
                 src -= rowLen;
-                --n;
-            } while (n);
+            } while (--n);
         }
         int edgeVertex = edgeStart;
         if (cells > 0)

@@ -98,12 +98,8 @@ inline void NSEA_InitLods(NSEA_LOD *lods);
 
 struct NSEA_VERTEX
 {
-    float x;         // +0x00
-    float y;         // +0x04
-    float z;         // +0x08
-    float nx;        // +0x0c
-    float ny;        // +0x10
-    float nz;        // +0x14
+    CVECTOR pos;     // +0x00 (x, y, z)
+    CVECTOR normal;  // +0x0c (nx, ny, nz)
     float u;         // +0x18
     float v;         // +0x1c
     dword diffuse;   // +0x20

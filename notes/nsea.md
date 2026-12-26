@@ -3,19 +3,19 @@
 Status: **IN PROGRESS** (2026-12-26). **69/69** catalogued module bodies
 implemented and matched, `Implemented == function_count`, `datacmp` 6
 variables / 0 issues, `verexp` empty, PE audit clean in the module range,
-`.text` parity accepted == analysis (`0x8902`), and **all 4/4 vtables 100%**.
-`NSEA::NSEA` is the aligned row (effective 100.00%); 12 remaining effective
-rows are compiler stack/scheduling/register tie-breaks.
+`.text` parity accepted == analysis (`0x8c32`), and **all 4/4 vtables 100%**.
+Accuracy/Progress **91.85%**; the remaining rows below 100 are compiler
+stack/scheduling/register tie-breaks and the open `BuildPatch` frame/residue.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **91.72%**, Progress **91.72%**, Implemented 69/69 (1 aligned row + 56 raw-exact function rows + 4/4 vtables 100%) |
+| `reccmp --nolib` | Accuracy **91.85%**, Progress **91.85%**, Implemented 69/69 (3 aligned functions / 4.35%, 4/4 vtables 100%) |
 | `datacmp --all` | 6 variables, 0 issues, all MATCH (`g_skyEnv`, `g_ambientColor`, `g_deadVecA`, `g_deadVecC`, `g_deadVecB`, `g_nseaTime`) |
 | `verexp` | empty (exit 0, 0 lines) |
 | `vtable` | **4/4 tables 100%** (`NSEA_BASE`, `Entity`, `NSEA`, `NSEA_MID`) |
-| `.text` | accepted == analysis `0x8962` (`build_debug_vc6.py`); module body layout matches reference pull order |
+| `.text` | accepted == analysis `0x8c32` (`build_debug_vc6.py`); module body layout matches reference pull order |
 | toolchain | VS6 **SP3** (`C2` 12.00.8447, three module objects `0x0b/8447`) + RTM `VC98\LIB`, `/ML`, target flags `/Od /Og /Oi /Ot /Ob1 /Oy /Gs /Gy /Ow`; fingerprint **COMPILER-MATCH** (7/7 Rich entries, no ref/ours-only) |
 | audit | `blindspots`: 0 blind, 0 strong outside-IDA, `gap-unexplained` 1 (0 with non-padding bytes); `structure_audit`: all spans in module range `0x10001000..0x10005bb0` are padding/data; no `code`/`unclassified` span or strong outside start in range |
 
@@ -82,10 +82,21 @@ Key layout facts verified against `ref`:
     order, and four symmetric recursive child calls in both the leaf and
     `0xfe` branches. VC6 tail-recursion elimination and exit-block duplication
     then produce the reference loop tail, header reload and two epilogues.
-  - `BuildPatch` writes triangles through an incrementing `NSEA_TRI * t`
-    (`t->a/b/c/texture` + `++t`) with direct `m_material` stores, in the
-    reference's interior/top/right/bottom/left band order, then emits the four
-    skirts and calls `ColorizeVertices()`/`v13`. Result: **16.69%**.
+  - `BuildPatch` (`0x10004220`) writes triangles through an incrementing
+    `NSEA_TRI * t` (`t->a/b/c/texture` + `++t`) with direct `m_material`
+    stores, in the reference's interior/top/right/bottom/left band order.
+    `NSEA_VERTEX` now carries `CVECTOR pos` / `CVECTOR normal` members
+    (offsets +0x00/+0x0c, same 0x28-byte layout), which reproduces the
+    reference skirt vertex copies: `CVECTOR pos = src->pos`,
+    `dir = pos - cam`, `scaled = dir / len * 10000.0f`,
+    `dst->pos = MakeVec(...)`, `dst->normal = MakeVec(0,1,0)` for all four
+    skirts. Result: **25.79%** (up from 16.69%). Remaining residue: our frame
+    is `0x80` vs `0x74` (x0/z0/cells are stack locals instead of overwriting
+    the dead argument homes as in the reference, adding three lower slots and
+    shifting pointers/spills); `dir.y` is constant-folded instead of the
+    reference's hoisted zero stack slot, and the reference x87 term order
+    `dir.z^2 + dir.y^2 + dir.x^2` on the top skirt differs. All bands, skirts,
+    constants and calls are present.
   - `AddColumnCorrection` uses typed pointer walks over `m_lods` grid arrays
     (`gridBase += sizeof(NSEA_LOD) / sizeof(NSEA_GRID_CELL *)`,
     `gridLevel += sizeof(NSEA_LOD) / sizeof(NSEA_GRID_CELL *) - 1`), a
@@ -164,7 +175,7 @@ loop-pointer vs index addressing, x87 scheduling, or CSE decisions.
 
 | address | row | function | observed difference |
 |---|---:|---|---|
-| 0x10004220 | 16.69 | `NSEA::BuildPatch` | Large function; pointer-walk triangles and skirts are in place, but reference keeps many more explicit stack temporaries (bands and skirt float/vector locals), and local declaration ordering differs. All triangle bands, skirts, counts and `ColorizeVertices`/`v13` calls match. |
+| 0x10004220 | 25.79 | `NSEA::BuildPatch` | Large function; `NSEA_VERTEX` uses `CVECTOR pos`/`normal` and the four skirts now match the reference's vector copies/`MakeVec` member assignments and object layout. Remaining: frame `0x80` vs `0x74` (x0/z0/cells occupy stack slots instead of dead argument homes, adding 3 lower slots and shifting spills), `dir.y` constant-folding vs the hoisted zero stack slot, top-skirt x87 term order, and triangle-band register/spill tie-breaks. All triangle bands, skirts, counts and `ColorizeVertices`/`v13` calls match. |
 | 0x100038b0 | 44.61 | `NSEA::AddRowCorrection` | Pointer walk over `gridBase`/`gridLevel` with `level`/`layer` counters now matches the reference's outer loop, init pass, direct row pass and interpolated pre-multiplied slope interpolation (inline `(*gridBase)[...]` indexing and inline `startX` bound); frame size is `0x30` on both sides and `lod` is in `esi` on both. Remaining differences are VC6 register/stack allocation: our `this`/`x`/`layer` homes are `edx`/`ebx`/`ebp` vs the reference `ebx`/`edx`/`edi`, the reference keeps `grid` in `ebx` and the interpolated `endX` on the stack, and our spill-slot order differs (`this` at `0x18` vs reference `0x14`). Same masks, interpolation, gradients, inner factor loop and end-node updates. |
 | 0x10003da0 | 44.44 | `NSEA::AddCornerVertex` | Typed pointer walk (`gridLevel = gridBase + lod`) and duplicated branch update blocks match; remaining differences are the prologue/scheduler register choice (`this`/`layer`/`x` vs. the reference `x=esi`, `layer=ebp`, `z` memory) and the resulting grid-pointer spill/arg-slot placement (`gridLevel`/`level` frame slots vs. the reference `arg0` slot). |
 | 0x100053e0 | 30.62 | `FFT1D` | Complex multiply/subtract/add helpers and field-copy updates reproduce the four eight-byte update staging temporaries. Remaining: reference has seven staging complex temporaries (also for the two multiplies and twiddle), a `0x70` frame vs our `0x50`, keeps `n` in `EBX`/`pData` in `EBP` with `data` spilled (ours keeps `data` in `EBP` and spills `n`), and uses `+4`-biased `pA`/`pB` pointers; VC6 x87 scheduling/register allocation differs in the inner butterfly and twiddle. |
