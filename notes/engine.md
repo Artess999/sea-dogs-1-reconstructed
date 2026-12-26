@@ -3084,3 +3084,46 @@ changed. Measured with the existing analysis build: `reccmp-vtable` **15/15
 tables 100%**; reccmp `--nolib` **Implemented 100.00% (545 / 545)**, Accuracy
 **98.03%**, Progress **98.03%**; `datacmp --all --verbose` 502 variables,
 0 issues; `verexp` empty; annotations lint clean.
+
+## ENGINE::RenderClippedGeometry (2026-12-27)
+
+- `ENGINE::RenderClippedGeometry` (`0x418770`, 2600 bytes) is raised from
+  **82.82%** to **95.31%**. REA (`ref/rea/ida/ENGINE/asm/418770.asm`;
+  `pseudocode/functions/418770.c`) confirms the full path: `GetTrack`
+  out-parameters, camera/transform vertex projection with plane-scale clip
+  flags, 64-vertex batch flush, per-triangle clip-count packing, back-face
+  determinant test, clipped-vertex screen bound loop, fragment expansion for
+  `m_clipCount > 3`, unclipped pass-through vertex copy, and final texture
+  stage/submesh draw.
+- Source-shape fixes to instruction identity: split the determinant into
+  local deltas and `det`/`det +=` terms in the reference order (matching the
+  x87 load/spill sequence and, through stack-slot packing, all local frame
+  slots); write interpolated/fragment `screenY` as
+  `m_screenOffsetY - (float)(proj * m_clipB[...])` so the reference emits
+  `fsubr`; index the unclipped pass-through loop through
+  `indexStart[triIndex * 3 + k]` so it reloads the index pointer/byte offset;
+  and use a bounds-loop reject flag so the break-path check keeps the
+  reference `cmp [esp+0x20], 1` / `jle` shape without the extra `valid < 3`
+  compare.
+- Remaining residue is compiler tie-break only: the transform loop's loop
+  pointer is biased to `g_transformedVertices + 8` (`clipZ`) where the
+  reference uses `+4` (`clipY`); every instruction and field access is exact
+  after normalizing that bias (all `[esi+disp]` accesses shift by 4). Minor
+  scheduling/register residues remain in the preheader count spill order
+  (`mov [esp+0x18],eax` before vs after `jle`), the clipped-vertex loop
+  pointer-init hoist order/register (`eax` vs `ecx`), two indexed
+  `g_alphaRamp[alphaIndex]` operand orders (`[edx+eax]` vs `[eax+edx]`), and
+  the valid-loop increment schedule (`add esi,0x28` first vs last). Source
+  experiments with loop forms, field/struct grouping, declaration and copy
+  ordering, local hoisting, and backend flags left the bias/order tie-breaks
+  unchanged; no missing statement, branch, call or field offset remains.
+- Naming recheck: the canonical symbol
+  `?RenderClippedGeometry@ENGINE@@QAEXHHK@Z` confirms the method and
+  `(int, int, unsigned long)` signature; no reference string names the method
+  or parameters, so the semantic names remain.
+- Verification: RTM build `build.ps1 -Target ENGINE` + `build_debug_vc6.py
+  --target ENGINE --skip-build` `.text` parity `0x2f58a`; `reccmp --nolib`
+  RenderClippedGeometry **95.31%**, ENGINE Accuracy/Progress **98.06%**,
+  Implemented **545 / 545**; `datacmp --all --verbose` 502 variables /
+  0 issues; `verexp` empty. The row remains below 100 and is marked done in
+  the method queue.

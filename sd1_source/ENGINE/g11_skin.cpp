@@ -452,15 +452,15 @@ void ENGINE::RenderClippedGeometry(int geometryIndex, int meshIndex, dword)
 
                 if ((header.flags & 1) == 0)
                 {
-                    double det = ((m_clipA[1] - m_clipA[0]) * (m_clipB[2] - m_clipB[0])
-                                  - (m_clipA[2] - m_clipA[0]) * (m_clipB[1] - m_clipB[0]))
-                                     * m_clipC[0]
-                                 + ((m_clipC[1] - m_clipC[0]) * (m_clipA[2] - m_clipA[0])
-                                    - (m_clipC[2] - m_clipC[0]) * (m_clipA[1] - m_clipA[0]))
-                                       * m_clipB[0]
-                                 + ((m_clipC[2] - m_clipC[0]) * (m_clipB[1] - m_clipB[0])
-                                    - (m_clipC[1] - m_clipC[0]) * (m_clipB[2] - m_clipB[0]))
-                                       * m_clipA[0];
+                    double b2Delta = m_clipB[2] - m_clipB[0];
+                    double a1Delta = m_clipA[1] - m_clipA[0];
+                    double b1Delta = m_clipB[1] - m_clipB[0];
+                    double a2Delta = m_clipA[2] - m_clipA[0];
+                    double c2Delta = m_clipC[2] - m_clipC[0];
+                    double c1Delta = m_clipC[1] - m_clipC[0];
+                    double det = (a1Delta * b2Delta - a2Delta * b1Delta) * m_clipC[0];
+                    det += (c1Delta * a2Delta - c2Delta * a1Delta) * m_clipB[0];
+                    det += (c2Delta * b1Delta - c1Delta * b2Delta) * m_clipA[0];
                     if (!(det < g_d_zero))
                         continue;
                 }
@@ -472,6 +472,7 @@ void ENGINE::RenderClippedGeometry(int geometryIndex, int meshIndex, dword)
                 int clipN = m_clipCount;
                 int kept = 3;
                 int valid = 0;
+                bool reject = false;
 
                 while (valid < 3)
                 {
@@ -499,18 +500,22 @@ void ENGINE::RenderClippedGeometry(int geometryIndex, int meshIndex, dword)
 
                     double proj = invZ * m_projScale;
                     out.screenX = (float)(proj * m_clipA[valid] + m_screenOffsetX);
-                    out.screenY = (float)(m_screenOffsetY - proj * m_clipB[valid]);
+                    out.screenY = m_screenOffsetY - (float)(proj * m_clipB[valid]);
 
                     if (!(out.screenX < m_clipRight && out.screenX >= m_clipLeft && out.screenY < m_clipBottom
                           && out.screenY >= m_clipTop))
+                    {
+                        if (valid <= 1)
+                            reject = true;
+                        else
+                            kept = 0;
                         break;
+                    }
                     ++valid;
                 }
 
-                if (valid <= 1)
+                if (reject)
                     continue;
-                if (valid < 3)
-                    kept = 0;
 
                 if (clipN > 3)
                 {
@@ -544,7 +549,7 @@ void ENGINE::RenderClippedGeometry(int geometryIndex, int meshIndex, dword)
 
                         double proj = invZ * m_projScale;
                         g_clippedVertexBuffer[dstIdx + 2].screenX = (float)(proj * m_clipA[k] + m_screenOffsetX);
-                        g_clippedVertexBuffer[dstIdx + 2].screenY = (float)(m_screenOffsetY - proj * m_clipB[k]);
+                        g_clippedVertexBuffer[dstIdx + 2].screenY = m_screenOffsetY - (float)(proj * m_clipB[k]);
 
                         if (g_clippedVertexBuffer[dstIdx + 2].screenX < m_clipRight
                             && g_clippedVertexBuffer[dstIdx + 2].screenX >= m_clipLeft
@@ -566,7 +571,7 @@ void ENGINE::RenderClippedGeometry(int geometryIndex, int meshIndex, dword)
                 {
                     for (int k = 0; k < 3; ++k)
                     {
-                        const ENGINE_TRANSFORMED_VERTEX *tv = &g_transformedVertices[tri[k]];
+                        const ENGINE_TRANSFORMED_VERTEX *tv = &g_transformedVertices[indexStart[triIndex * 3 + k]];
                         ENGINE_SCREEN_VERTEX &out = g_clippedVertexBuffer[outputVertexCount + k];
                         out.screenX = tv->screenX;
                         out.screenY = tv->screenY;
