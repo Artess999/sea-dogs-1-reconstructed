@@ -41,8 +41,14 @@ dword g_cheatFlag;                // 0x9a3dd4
 dword g_intermediateMoviePlayed;  // 0x9a3dd8
 dword g_moviePlaying;             // 0x9a3ddc
 char g_typedBuffer[0x40];  // 0x7c9344
-char *g_traceBuffer;       // 0x7c8e38 (Block)
-int g_traceLength;         // 0x7c8e3c
+// Trace buffer state is also viewed as ENGINE_ERROR_STRING (data at +0,
+// capacity at +4) through &g_traceBuffer in the reference, so keep
+// g_traceLength directly after it.
+#pragma data_seg(".trcb$A")
+char *g_traceBuffer = 0;  // 0x7c8e38 (Block)
+#pragma data_seg(".trcb$B")
+int g_traceLength = 0;  // 0x7c8e3c
+#pragma data_seg()
 
 // ---------------------------------------------------------------------------
 // Trace buffer lifetime helper (0x41e4f0 initializer, 0x41e510 cleanup).

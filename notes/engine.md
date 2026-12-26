@@ -2935,3 +2935,31 @@ inline `__asm` blocks in four ENGINE bodies.
   (unchanged); ENGINE Accuracy/Progress **97.94% / 97.58%**, Implemented
   **543/545**, `.text` parity **0x2f56a bytes on both sides**, `datacmp --all
   --verbose` **502 variables / 0 issues**.
+
+## ENGINE_SERVER::LoadResourceByName (2026-12-26)
+
+- `ENGINE_SERVER::LoadResourceByName` (`0x41FDF0`) now matches the reference
+  at **100.00%** (was 98.75%). REA (`ref/rea/ida/ENGINE/asm/41FDF0.asm`)
+  confirms the reference inline `AppendErrorMessage` writes the length through
+  `g_traceLength` (`0x007C8E3C`), directly after `g_traceBuffer`
+  (`0x007C8E38`).
+- The trace state is also accessed as `ENGINE_ERROR_STRING` (`data` at +0,
+  `capacity` at +4) through `&g_traceBuffer` by `ENGINE_ERROR_STRING::Clear` /
+  `Append` calls in `ChangeMode` and `AppendTraceText`. VC6's BSS layout put
+  `g_soundCount` immediately after `g_traceBuffer` in this reconstruction, so
+  the generic `str->capacity` store resolved to `g_soundCount` instead of
+  `g_traceLength` (both a matching difference and a runtime aliasing error).
+  Placed the two zero-initialized globals in ordered `.trcb$A`/`.trcb$B`
+  data-segment subsections in `g01_globals.cpp` so `g_traceBuffer + 4` is
+  `g_traceLength` as in the reference; the inline code now emits
+  `mov [g_traceLength], ecx`. `SERVER::Transfer_Message` (`0x421770`) uses the
+  same helper and also rises to **100.00%** (was 98.65%).
+- Naming recheck: the reference contains `LoadResource` (API name), `"Loading
+  geometry: %s"`, `"Loading texture: %s"` and `"Bad resource: %s not loaded"`;
+  the canonical `?LoadResourceByName@ENGINE_SERVER@@QAEHHPBD@Z` confirms the
+  method and `(int type, const char *name)` parameters.
+- Verification: `reccmp --nolib` LoadResourceByName **100.00%**,
+  Transfer_Message **100.00%**, ENGINE Accuracy/Progress **97.94% / 97.58%**,
+  Implemented **543/545**, `.text` parity **0x2f56a bytes on both sides**,
+  `datacmp --all --verbose` **502 variables / 0 issues**; `method_queue.py
+  refresh` drops `ENGINE:0x41fdf0` from the queue.
