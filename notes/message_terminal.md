@@ -1,8 +1,13 @@
 # MESSAGE_TERMINAL - reconstruction record
 
-Status: **IN PROGRESS** (2026-12-26). Current final `reccmp --nolib`:
-Accuracy **98.86%**, Progress **98.86%**, Implemented **100.00% (20 / 20)**;
-both vtables 100%. Only `Realize` remains below 100% (77.11%). The toolchain fingerprint says SP3
+Status: **CLOSED** (2026-12-26). Current final `reccmp --nolib`:
+Accuracy **100.00%**, Progress **100.00%**, Implemented **100.00% (20 / 20)**;
+both vtables 100%; `datacmp` 0 issues; `verexp` empty. `Realize` closed by
+using the original `RECT_F` local (left/right/bottom/top at offsets 0/4/8/C)
+for the float rectangle: its 16-byte object shares the dead `flags` slot and
+places the three stored fields at the reference offsets `-0x20`/`-0x18`/`-0x14`
+(`right` stays on the x87 stack), together with function-scope locals and
+element-wise array initialization. The toolchain fingerprint says SP3
 (`0x0b/8447` x3 module objects, 76 CRT entries) and the reference **links the
 C++ exception runtime**, so this target is the one exception to plan
 decision 8 (`/GX-`): it needs `/GX`. The pass history below is retained as
@@ -323,7 +328,7 @@ void * _TI1H` and `LIBRARY 0x10002553 __CxxThrowException@8`.
 
 | row | similarity | residue |
 |---|---|---|
-| `f4` 0x10001c70 | 0.7711 | FPU schedule now matches: keeping `leftPos = left + 10.0f` lets VC6 emit the reference's `fld left; fadd 10; fld top; fadd 3; fstp top; __ftol` order. The residue is only VC6 stack-slot packing: frame 0x90 vs 0x8c, `flags` pairs with `rc2` where the reference pairs it with `left`/`bottom`/`top`, and `left`/`bottom` pair with `j`/the `__ftol` temp where the reference keeps those separate. `c2/frame/order_stack_object.c` and `pack_stack_slots.c` order equal-size objects by references (density-sorted after packing above 0x80); clean statement/declaration/type/name permutations that preserve the 249-instruction stream do not change this pairing. |
+| `f4` 0x10001c70 | 1.0000 | Closed: the float rectangle is a `RECT_F` local (`left`/`right`/`bottom`/`top` at +0/+4/+8/+C), so its 16-byte stack object shares the dead `flags` slot; the stored fields land at `-0x20`/`-0x18`/`-0x14` and `right` stays in x87, giving the reference frame `0x8c` and exact slot pairing. |
 
 `ProcessMessage` 0x10001990 (three-argument overload) is exact: the typed
 catch logs the caught value `(void *)e` (not `&e`) and rethrows `throw 0`; its

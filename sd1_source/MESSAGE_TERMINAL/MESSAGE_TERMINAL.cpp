@@ -156,13 +156,25 @@ dword MESSAGE_TERMINAL::Execute(dword delta)
 
 long MESSAGE_TERMINAL::Realize(dword DeltaTime, long viewport_code)
 {
+    float fade;
+    long ids[4];
+    long flags[4];
+    long old[4];
+    long state[4];
+    long shift;
+    RECT rc;
+    RECT rc2;
+    RECT_F rectF;
+    RECT clip;
+    long x;
+    long j;
+    long lineHeight;
 
     try
     {
         if (m_keyDown)
             return 0;
 
-        float fade;
         ((VAPI *)m_api)->GetSetTimeScale(-1.0f, &fade);
 
         if (!m_visible)
@@ -171,11 +183,14 @@ long MESSAGE_TERMINAL::Realize(dword DeltaTime, long viewport_code)
                 return 0;
         }
 
-        long ids[4] = {D3DRENDERSTATE_ZFUNC, D3DRENDERSTATE_ALPHABLENDENABLE, D3DRENDERSTATE_TEXTUREMIN,
-                       D3DRENDERSTATE_TEXTUREMAG};
-        long flags[4] = {8, 0, 1, 1};
-        long old[4];
-        long state[4];
+        ids[0] = D3DRENDERSTATE_ZFUNC;
+        ids[1] = D3DRENDERSTATE_ALPHABLENDENABLE;
+        ids[2] = D3DRENDERSTATE_TEXTUREMIN;
+        ids[3] = D3DRENDERSTATE_TEXTUREMAG;
+        flags[0] = 8;
+        flags[1] = 0;
+        flags[2] = 1;
+        flags[3] = 1;
 
         for (int i = 0; i < 4; ++i)
         {
@@ -185,7 +200,7 @@ long MESSAGE_TERMINAL::Realize(dword DeltaTime, long viewport_code)
 
         m_renderService->SetRenderState(D3DRENDERSTATE_ZFUNC, 8);
 
-        long shift = 0;
+        shift = 0;
 
         if (fade > 1.0f)
         {
@@ -216,61 +231,60 @@ long MESSAGE_TERMINAL::Realize(dword DeltaTime, long viewport_code)
                     shift = 1;
             }
 
-            RECT rc = m_mainRect;
+            rc = m_mainRect;
 
             if (shift)
                 OffsetRect(&rc, 0x42, 0);
 
             m_panel0.SetRect(&rc);
 
-            float left = (float)rc.left;
-            float right = (float)rc.right;
-            float top = (float)rc.top;
-            float bottom = (float)rc.bottom;
+            rectF.left = (float)rc.left;
+            rectF.right = (float)rc.right;
+            rectF.top = (float)rc.top;
+            rectF.bottom = (float)rc.bottom;
 
             if (m_textHeight >= 0xFA)
             {
-                RECT rc2 = m_extensionRect;
+                rc2 = m_extensionRect;
 
                 if (shift)
                     OffsetRect(&rc2, 0x42, 0);
 
                 m_panel1.SetRect(&rc2);
-                right = (float)rc2.right;
+                rectF.right = (float)rc2.right;
 
                 if (m_textHeight >= 0x172)
                 {
-                    RECT rc3 = m_extensionRect;
-                    OffsetRect(&rc3, 0x78, 0);
+                    rc2 = m_extensionRect;
+                    OffsetRect(&rc2, 0x78, 0);
 
                     if (shift)
-                        OffsetRect(&rc3, 0x42, 0);
+                        OffsetRect(&rc2, 0x42, 0);
 
-                    m_panel1.SetRect(&rc3);
-                    right = (float)rc3.right;
+                    m_panel1.SetRect(&rc2);
+                    rectF.right = (float)rc2.right;
                 }
             }
 
-            float leftPos = left + 10.0f;
-            top = top + 3.0f;
+            float leftPos = rectF.left + 10.0f;
+            rectF.top = rectF.top + 3.0f;
 
-            RECT clip;
-            long x = (long)leftPos;
+            x = (long)leftPos;
             clip.left = x;
-            clip.right = (long)right;
-            clip.top = (long)top;
-            clip.bottom = (long)bottom;
+            clip.right = (long)rectF.right;
+            clip.top = (long)rectF.top;
+            clip.bottom = (long)rectF.bottom;
 
             ((VAPI *)m_api)->SetFontCacheClipRect(&clip);
             ((VAPI *)m_api)->SetCurrentFontPage(m_font);
             ((VAPI *)m_api)->SetFontColor(0xFF, 0xFF, 0xC8);
 
-            for (long j = 0; j < 3; ++j)
+            for (j = 0; j < 3; ++j)
             {
-                ((VAPI *)m_api)->DrawCurrentPageText((dword)x, (long)top, &m_textLines[j << 8]);
+                ((VAPI *)m_api)->DrawCurrentPageText((dword)x, (long)rectF.top, &m_textLines[j << 8]);
 
-                long lineHeight = (long)((VAPI *)m_api)->GetFontHeight();
-                top = (float)lineHeight + top;
+                lineHeight = (long)((VAPI *)m_api)->GetFontHeight();
+                rectF.top = (float)lineHeight + rectF.top;
             }
         }
 
