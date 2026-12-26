@@ -1467,6 +1467,31 @@ frame, branches and behavior match. Naming recheck: canonical symbol
 string anchors parameter or local names, so `lpFileName`, `outName`, `h`,
 `size`, `buf`, `got`, `litCount`, `run`, `pos`, `k`, `p`, `j` stay.
 
+Compiler-source and source-shape follow-up (2026-12-27): rechecked the REA
+IDA/Ghidra disassembly and pseudocode at `0x1000C000` (519 bytes, 200
+instructions); the body, operands, frame and register roles still match, and
+the only four differences are the independent instruction pairs listed above.
+In the decompiled C2 (`D:\msvc6-research\MSVC6-decomp\c2\sched`) those are
+`schedule_instructions.c` windows ordered by `sched_compute_priorities.c` and
+`sched_ready_insert.c` (equal-priority ties use tuple index); no tuple, call or
+stack slot is missing. Source-shape probes that compile to the same 200-instruction
+body (condition polarity/`else`/`!`, `while`/`for`/`do-while`/manual loop
+inversion/inner `break` loops, declaration order/scope and C89-vs-C++ placement,
+`int`/`dword`/`long`/`size_t` locals, `byte`/`unsigned char` pointers, casts,
+macros/`NULL`, inline call wrappers, and a C-frontend probe of the same function)
+all canonicalize byte-identically to our baseline schedule; layout-changing
+forms (out-of-line `goto`, narrowed `pos`, `int litCount`) change branch layout
+or instruction count (185/197/198/203/205) and do not match the reference.
+Compiler-option probes (`/O2` vs target `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy`,
+`/Ow`, `/Oa`, `/Oi-`, `/Ot-`, `/Ob0`, `/Gs-`, `/Gy-`, `/J`, `/G3`-`/G5`,
+`/Gf`, `/GF`, `/GA`, `/GD`, `/Gm`, `/GR-`, `/EHs`, `/Zd`, and `#pragma
+optimize` letters a/g/p/s/t/w) leave the schedule unchanged; `/G6` and `/Oy-`
+move three pairs only by changing instruction selection or adding an EBP frame
+(the reference has no frame pointer and uses the non-folded compare), `/Os`,
+`/O1`, `/Od` change loop/frame code, and RTM C2 8168 plus RTM-frontend/SP3-C2
+mixtures give the same schedule. The row remains a compiler list-scheduler
+residue at 96.48% with the clean functional-identity source retained.
+
 ## CORE_SCRIPT::LoadRecordAt functional identity and naming recheck (2026-12-25)
 
 REA IDA/Ghidra at `0x1000EA80` (510 bytes, frame `0x124`) confirms the complete
