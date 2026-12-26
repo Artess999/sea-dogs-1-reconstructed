@@ -1057,22 +1057,28 @@ void LAYER::UpdateEntityTransform(int handle)
 
 int LAYER::UpdateCameras()
 {
-    int count = m_cameraCount;
-    if (count <= 0)
-        return count;
     int i = 0;
+    if (m_cameraCount <= 0)
+        return m_cameraCount;
     while (i < m_cameraCount)
     {
-        ENGINE_CAMERA_RECORD *record = &m_cameras[i];
-        ENGINE_ENTITY *entity = FindEntityInline(record->m_entityA);
-        if (entity != 0)
+        int handle = m_cameras[i].m_entityA;
+        if (m_entityCount != 0 && handle >= 10 && handle < 0x2800)
         {
-            record->m_vecA[0] = entity->m_matrix[12];
-            record->m_vecA[1] = entity->m_matrix[13];
-            record->m_vecA[2] = entity->m_matrix[14];
-            record->m_vecB[0] = entity->m_angle[0];
-            record->m_vecB[1] = entity->m_angle[1];
-            record->m_vecB[2] = entity->m_angle[2];
+            int index = m_handleMap[handle];
+            if (index >= 0 && index < m_entityCount && m_entities[index] != 0)
+            {
+                ENGINE_ENTITY *entity = m_entities[m_handleMap[handle]];
+                if (entity != 0)
+                {
+                    m_cameras[i].m_vecA[0] = entity->m_matrix[12];
+                    m_cameras[i].m_vecA[1] = entity->m_matrix[13];
+                    m_cameras[i].m_vecA[2] = entity->m_matrix[14];
+                    m_cameras[i].m_vecB[0] = entity->m_angle[0];
+                    m_cameras[i].m_vecB[1] = entity->m_angle[1];
+                    m_cameras[i].m_vecB[2] = entity->m_angle[2];
+                }
+            }
         }
         ++i;
     }
