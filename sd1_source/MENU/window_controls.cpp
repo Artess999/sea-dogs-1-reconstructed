@@ -270,24 +270,25 @@ void KeyControlsWindow::SelectItem(int group, int item, int highlight)
 // ref 0x10002740
 int KeyControlsWindow::HitTest(POINT *pt)
 {
-    if (!pt || !PtInRect(&m_controlsRect, *pt))
+    KeyControlsWindow *self = this;
+    if (!pt || !PtInRect(&self->m_controlsRect, *pt))
         return -1;
 
-    int y = m_scrollY;
+    int y = self->m_scrollY;
     RECT rc;
-    MENU_KEY_GROUP *group = &m_groups[0];
+    MENU_KEY_GROUP *group = &self->m_groups[0];
     for (int g = 0; g < 6; ++g, ++group)
     {
         if (group->count)
         {
             rc = group->rect;
-            OffsetRect(&rc, m_controlsRect.left, m_controlsRect.top + y);
+            OffsetRect(&rc, self->m_controlsRect.left, self->m_controlsRect.top + y);
             if (PtInRect(&rc, *pt))
             {
                 for (int j = 0; j < group->count; ++j)
                 {
                     rc = group->items[j].rect;
-                    OffsetRect(&rc, m_controlsRect.left, m_controlsRect.top + y);
+                    OffsetRect(&rc, self->m_controlsRect.left, self->m_controlsRect.top + y);
                     if (PtInRect(&rc, *pt))
                         return ((unsigned short)j) | ((unsigned short)g << 16);
                 }
