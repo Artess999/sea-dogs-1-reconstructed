@@ -99,36 +99,27 @@ void TARGET_PATH::ResolveIni(char *source)
     char destination[1024];
     char keyName[1024];
     char returned[1024];
-    const char *cursor;
-
     memset(destination, 0, sizeof(destination));
-    cursor = source;
     const char *marker = FindMarker(source, g_iniTagOpenMarker);
     if (marker)
     {
-        char *iniFile = m_ini;
+        const char *cursor = source;
         do
         {
             strncat(destination, cursor, marker - cursor - 1);
             cursor = marker;
-            char *dst = keyName;
-            if (cursor && dst && g_iniTagDelimiter)
+            if (cursor && keyName && g_iniTagDelimiter)
             {
-                int remainingChars = (int)strlen(cursor) - 1;
-                if (remainingChars >= 0)
+                int len = (int)strlen(cursor);
+                char *dst = keyName;
+                while (len--)
                 {
-                    char delimiterChar = *g_iniTagDelimiter;
-                    while (1)
-                    {
-                        if (*cursor == delimiterChar)
-                            break;
-                        *dst++ = *cursor++;
-                        if (!remainingChars--)
-                            break;
-                    }
+                    if (*cursor == g_iniTagDelimiter[0])
+                        break;
+                    *dst++ = *cursor++;
                 }
                 *dst = 0;
-                if (remainingChars > 0)
+                if (len > 0)
                     ++cursor;
             }
             else
@@ -136,14 +127,12 @@ void TARGET_PATH::ResolveIni(char *source)
                 cursor = 0;
             }
             returned[0] = 0;
-            GetPrivateProfileStringA(g_iniSectionName, keyName, Default.m_iniDefault, returned, 0x400, iniFile);
+            GetPrivateProfileStringA(g_iniSectionName, keyName, Default.m_iniDefault, returned, 0x400, m_ini);
             strcat(destination, returned);
             marker = FindMarker(cursor, g_iniTagCloseMarker);
         } while (marker);
-
         if (cursor)
             strcat(destination, cursor);
-
         strcpy(source, destination);
     }
 }

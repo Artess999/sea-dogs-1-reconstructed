@@ -1,7 +1,7 @@
 # TARGET - reconstruction record
 
-Status: **IN PROGRESS**. Current: **99.24%**, **53 / 56** function rows exact,
-4/4 vtables exact, 3 open rows (`ResolveIni` 0.8345, `UpdateGeometry` 0.9518,
+Status: **IN PROGRESS**. Current: **99.41%**, **53 / 56** function rows exact,
+4/4 vtables exact, 3 open rows (`ResolveIni` 0.9319, `UpdateGeometry` 0.9518,
 `Realize` 0.7875); `TARGET::Init` and `TARGET_QUAD::Setup` are closed at
 **100.00%**. `datacmp` **203 variables / 0 issues**; `verexp` empty; all
 **4 vtables 100%**; module range clean except the documented embedded
@@ -11,12 +11,12 @@ Status: **IN PROGRESS**. Current: **99.24%**, **53 / 56** function rows exact,
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.24%**, Progress **99.24%**, Implemented **100.00% (56 / 56)** |
+| `reccmp --nolib` | Accuracy **99.41%**, Progress **99.41%**, Implemented **100.00% (56 / 56)** |
 | exact rows | **53 / 56** function rows raw 1.0 + **4 / 4** vtables 100.00%; 3 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **203 variables, 0 issues** (the two `" "` separators are `STRING` markers at `0x1000e998`/`0x1000e99c`, no longer named `GLOBAL`s) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **4 tables, 100%**: `TARGET_BASE` `0x1000d0d0`, `Entity` `0x1000d0fc`, `IDF` `0x1000d128`, `TARGET` `0x1000d134` |
-| `.text` | ref **`0xb2fc`**, accepted/analysis **`0xb2f0`** (`-0xc`; analysis parity equal) |
+| `.text` | ref **`0xb2fc`**, accepted/analysis **`0xb300`** (`+0x4`; analysis parity equal) |
 | `.rdata` | ref **`0xaaf`**, accepted **`0xaaf`** equal; analysis **`0xacf`** (debug-directory shift) |
 | `.data` | ref virtual **`0x366d8`**, accepted/analysis **`0x365f8`** (`-0xe0`; module initialized data/strings match by name, remaining difference is CRT/library closure) |
 | `.reloc` | ref **`0xe10`**, ours **`0xcf0`** |
@@ -129,6 +129,30 @@ at +0xD0, tail 0x60).
   saved length instead of `ebx`), and the remaining-character setup uses the
   signed `js` check.
 
+### Sixth-pass changes (99.24 -> 99.41)
+
+- **`TARGET_PATH::ResolveIni`** 83.45 -> **93.19%**: replaced the custom
+  `remainingChars` decrement loop and hoisted `iniFile` local with the canonical
+  sibling source shape (DIALOG_TERMINAL/STATUS/SHIP): `memset` before
+  `FindMarker`, `int len = (int)strlen(cursor); char *dst = keyName; while
+  (len--) { if (*cursor == g_iniTagDelimiter[0]) break; *dst++ = *cursor++; }
+  *dst = 0; if (len > 0) ++cursor;`, and `m_ini` passed directly to
+  `GetPrivateProfileStringA`. The token-guard and tail-strcat register hunks
+  disappear (the function body matches the sibling 93.19% residue exactly).
+  Remaining diff is the C2 local-register tie: the source load is
+  `mov ebp,[source]` before `rep stosd` (reference `mov ecx,[source]` after the
+  clear and `mov ebp,ecx`), and the inline `strcat` length uses `edx` (reference
+  `ebx`), leaving `ebx` free for `cache_loop_memory_base`
+  (`c2/regalloc/cache_loop_memory_base.c`) to cache the
+  `GetPrivateProfileStringA` IAT target (`mov ebx,[imp]; call ebx` instead of
+  the direct IAT call). Source probes with `cursor` initialized before the
+  `FindMarker` call restore the reference `ecx/ebp` prologue and direct call but
+  move `this` into `ebx` and shrink the frame to `0xc00` (not the reference
+  `0xc04`/stack-slot `this`), while declaration/loop/assignment variants keep
+  the 93.19% body unchanged; compiler flag variants (`/Ow-`, `/Ot`/`/Os`,
+  `/Oa`, `/Op`, `/O1`, `/G3`..`/G6`) leave the same tie or change other rows, so
+  the canonical form is kept.
+
 ### Function map (open rows are residues; the other 52 function rows are raw 1.0)
 
 | ref address | body | row | note |
@@ -138,7 +162,7 @@ at +0xD0, tail 0x60).
 | 0x100010b0..0x10001140 | `TARGET_BASE` virtuals | 100 | all exact |
 | 0x10001150..0x10001420 | `TARGET_PANEL` ctor/Setup/SetupTextured/Draw | 100 | all exact |
 | 0x10001450 | `FindMarker` | 100 | exact |
-| 0x10001510..0x10001600 | `TARGET_PATH` dtor/ctor/ResolveIni | 100 / 100 / 83.45 | dtor/ctor exact; ResolveIni residue |
+| 0x10001510..0x10001600 | `TARGET_PATH` dtor/ctor/ResolveIni | 100 / 100 / 93.19 | dtor/ctor exact; ResolveIni residue |
 | 0x10001780..0x10001ca0 | `IDF` ctor/dtor/Open/Close/LoadIndex/LoadRecord/FindField | 100 | all exact |
 | 0x10001d10..0x10001d90 | `TARGET_SYSTEMDATA` GetItemCount/FindTypeA/FindTypeB | 100 | exact |
 | 0x10001df0..0x10001e30 | `TARGET_DATA` ctor/dtor | 100 | exact; dtor 5-byte jmp to `IDF` dtor |
@@ -168,17 +192,22 @@ All remaining rows have every reference call, branch, field offset, handler,
 string and statement present; they are VC6 register/stack/FPU scheduling
 tie-breaks:
 
-- **`TARGET_PATH::ResolveIni` 83.45**: the reference inlines
-  `ExtractToken`/token extraction and `GetPrivateProfileStringA`, with
-  `this` on the stack, `p` in `ebp`, `dst` in `esi` and `marker` in `edi`.
-  Our source matches the frame (`0xc04`), array layout, check order, inner scan
-  loop and offsets; remaining differences are VC6 register allocation: `this`
-  is kept in `esi` until the hoisted `m_ini` pointer is stored, the profile
-  import address is cached in `ebx` across the loop (so the inlined `strcat`
-  uses `edx` for its saved length instead of `ebx`), and the remaining setup
-  uses `dec; dec; js` rather than saving `srcLength` in `edx` and testing it.
-  Every check (`src`/`dst`/`delim`), token scan, profile lookup, `strcat` and
-  final `strcpy` matches.
+- **`TARGET_PATH::ResolveIni` 93.19**: the reference inlines token extraction,
+  `GetPrivateProfileStringA` and the CRT `strcat`/`strcpy` copies, with `this`
+  on the stack, `p` in `ebp`, `dst` in `esi` and `marker` in `edi`.
+  Our canonical source matches the frame (`0xc04`), array layout, check order,
+  inner scan loop, offsets and copy blocks; the remaining differences are a C2
+  local-register tie: the source load is `mov ebp,[source]` before `rep stosd`
+  (reference loads `ecx` after the clear and copies `mov ebp,ecx`), and the
+  first inline `strcat` length is saved in `edx` (reference `ebx`). That leaves
+  `ebx` free for `cache_loop_memory_base`
+  (`c2/regalloc/cache_loop_memory_base.c`) to cache the
+  `GetPrivateProfileStringA` IAT target across the loop (`mov ebx,[imp]; call
+  ebx` vs the reference direct IAT call). Initializing `cursor` before the
+  `FindMarker` call restores the prologue/direct-call shape but allocates
+  `this` to `ebx` and shrinks the frame to `0xc00`; declaration/loop/flag
+  probes either keep this tie or change other instructions. All statements,
+  guards, calls, branches and data match.
 - **`TARGET::UpdateGeometry` 95.18**: the reference C2 x87 allocator splits the
   single `bandHeight` live range at its two uses (`x87_range_fits_stack` /
   `x87_split_if_live_at` in `c2/regalloc/allocate_x87_live_ranges.c` and
