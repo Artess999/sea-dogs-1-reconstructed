@@ -5,8 +5,8 @@ Shared `CVECTOR` definition lives in `COMMON_H/cvector.h` (layout and inline ope
 Status: **IN PROGRESS** (2026-12-25). First pass done: **21/21** catalogued
 module bodies implemented and matched; `datacmp` **27 variables / 0 issues**;
 `verexp` empty; all three vtables 100%; PE structural missed-method audit
-clean in the module range. Sixteen module rows are exact, one more
-(`CAM_TWN::CheckZombi`) is an effective 100.00% match (raw 95.08), and four
+clean in the module range. Seventeen module rows are exact, one more
+(`CAM_TWN::CheckZombi`) is an effective 100.00% match (raw 95.08), and three
 rows remain compiler generation residues (instruction scheduling, stack-slot
 colouring, branch layout and the folded/duplicated tails described below). Every
 reference call, switch arm, field offset, global read, event format and catch
@@ -18,12 +18,12 @@ descriptors).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.74%**, Progress **97.74%**, Implemented **100.00% (21 / 21)** |
-| exact rows | 16/21 functions at 1.0 + 3 vtables at 100%; effective row: `CAM_TWN::CheckZombi` 100.00%* (raw 95.08); open rows: `CAM_TWN::Execute` 87.20, `CAM_TWN::ProcessMessage(DWORD,DWORD,DWORD)` 94.08, `CAM_TWN::chaek_free_pos` 78.82, `CAM_TWN::ProcessMessage(BYTE*)` 92.37 |
+| `reccmp --nolib` | Accuracy **98.75%**, Progress **98.75%**, Implemented **100.00% (21 / 21)** |
+| exact rows | 17/21 functions at 1.0 + 3 vtables at 100%; effective row: `CAM_TWN::CheckZombi` 100.00%* (raw 95.08); open rows: `CAM_TWN::Execute` 87.20, `CAM_TWN::ProcessMessage(DWORD,DWORD,DWORD)` 94.08, `CAM_TWN::ProcessMessage(BYTE*)` 92.37 |
 | `datacmp --all --verbose` | **28 variables, 0 issues**, all MATCH: `g_funcInitName`, `g_funcCheckName`, `g_funcExecuteName`, `g_funcXyzName`, `g_funcSetVertName`, `g_funcProcessName`, `g_funcCheckPosName`, `g_funcFreePosName`, `g_funcProcessDataName`, `_TI1H`, `g_model`, `g_ballCff`, `g_zombi`, `g_drunkard`, `g_manExec`, `g_lOn`, `g_manOn`, `g_lOff`, `g_manOff`, `g_manDead`, `g_manProcA`, `g_manProcB`, `g_controlsIni`, `g_controlFormat`, `g_controlsSection`, `g_controlsValuesFormat`, `g_log`, `g_controls` |
 | `verexp` | empty (exit 0) |
 | `vtable` | **3 tables, 100%**: `CAM_TWN_BASE` `0x100090c0`, `Entity` `0x100090ec`, `CAM_TWN` `0x10009300` |
-| `.text` | ref `0x71ba`, accepted/analysis `0x714a` (analysis parity equal: `0x714a` both sides); module prefix ref `0x10001000..0x10002920` |
+| `.text` | ref `0x71ba`, accepted/analysis `0x715a` (analysis parity equal: `0x715a` both sides); module prefix ref `0x10001000..0x10002920` |
 | `.rdata` | ref `0x1060`, accepted `0xf70`, analysis `0xf90` (debug-directory shift); module block `0x2f4` bytes at ref `0x100090c0..0x100093b4` / accepted `0x100080a8..0x1000839c` same size/order, only relocated pointers differ |
 | `.data` | ref `0x2260`, accepted/analysis `0xe20`; module initialized block `0xd0` bytes at ref `0x1000b040..0x1000b110` / accepted `0x10009030..0x10009100` byte-identical except pointer relocations; the earlier pre-module `0x10` bytes and the remaining size difference are CRT closure |
 | `.reloc` | ref `0xa32`, ours `0x800` |
@@ -94,7 +94,7 @@ virtual override (`Realize` in our `entity.h` slot naming) and
 | 0x10001670 | slot-3 `Execute(DWORD time)`: follow/man camera, height clamp, trunk trace, xyztoaxay, push-out, view v05 | `?Realize@CAM_TWN@@UAEKK@Z` | 87.20 |
 | 0x10001d70 | `xyztoaxay`: two horizontal CVECTOR normalizations and atan2 Y/X angles | `?xyztoaxay@CAM_TWN@@QAEXMMMMMMPAM0@Z` | 100 |
 | 0x10001f50 | slot-5 `ProcessMessage(DWORD,DWORD,DWORD)`: v33 gate, 0x100/0x101/0x200 mouse/key handling, events 0x77F | `?f5@CAM_TWN@@UAEKKKK@Z` | 94.08 |
-| 0x100021b0 | `chaek_free_pos`: midpoint/look target 0.7, six-radius 1.1 scan with three v32 traces, fallback | `?chaek_free_pos@CAM_TWN@@QAEMHH@Z` | 78.82 |
+| 0x100021b0 | `chaek_free_pos`: midpoint/look target 0.7, six-radius 1.1 scan with three v32 traces, fallback | `?chaek_free_pos@CAM_TWN@@QAEMHH@Z` | 100 |
 | 0x100025a0 | slot-6 `ProcessMessage(BYTE*)`: 9 message types, man/free-pos/event handling | `?ProcessMessage@CAM_TWN@@UAEKPAE@Z` | 92.37 |
 | 0x100028f0 | `CAM_TWN_CONTROLS::Find`: 96-entry stride-0x14 control lookup | `?Find@CAM_TWN_CONTROLS@@QAEHHH@Z` | 100 |
 
@@ -113,9 +113,13 @@ virtual override (`Realize` in our `entity.h` slot naming) and
   +0x410/+0x414 free xz, +0x418/+0x41C/+0x420 look xyz, +0x424 fixed
   man id, +0x4F0 use fixed man id flag, +0x4F8 yaw offset`. Note the 4-byte
   pad at `+0x4F4` (object is 0x510, not 0x50c).
-- `CVECTOR` (local helper in `CAM_TWN.h`): 3 floats, inline `operator/`
-  component division and `operator!` = length normalize; reproduces the
-  reference's repeated CVECTOR return/copy temporaries.
+- `CVECTOR` (`COMMON_H/cvector.h`): 3 floats, inline `operator/` component
+  division and `operator!` = length normalize; reproduces the reference's
+  repeated CVECTOR return/copy temporaries.
+- `CVECTOR4` (`CAM_TWN.h`): four-float homogeneous vector matching the sibling
+  PotC `COMMON_H/CVector4.h`; the `chaek_free_pos` `midpoint` occupies a
+  16-byte home with x/y/z at `-0x7c/-0x78/-0x74` and an unaccessed w at
+  `-0x70`.
 - `VAPI` (shared `COMMON_H` interface): 79 slots through v78; slot 0x84
   `v33(float, void*)` has the real signature, `v46` is the variadic cdecl
   event entry.
@@ -349,33 +353,29 @@ differences are compiler code-generation choices, not missing statements.
    long, unsigned long)`; the parameter names `Msg`, `wParam`, `lParam` match
    the reference string, and no reference string names the locals, so their
    semantic names stay.
-5. **`CAM_TWN::chaek_free_pos` 78.82 (234-instruction reference).**
+5. **`CAM_TWN::chaek_free_pos` 100 (resolved 2026-12-27).**
    All 10 calls match (two `v40` lookups, three `v32` traces per angle,
    `LOG::v01` pairs), every branch, constant, x87 operation and object field
    offset matches (`m_418/41C/420` midpoint with `0.7f` look height vs `0.94f`
    midpoint height, radius `1.1f`, `0.8f` -> 999, `1.0f` free test,
-   `m_40C/m_410/m_414`, `angles[i]+pi`), and the instruction count is now
-   identical (234). The direction vector is reused for the first trace endpoint
-   as in the reference (`endpoint`, a single 12-byte slot). Renaming/reordering
-   the outer locals by the C1XX name-hash buckets reproduces the reference slot
-   layout exactly through `endEntity` (`hitScalar` -0x14, `traceContext`
-   -0x18/-0x1c, `scanPoint` -0x20..-0x28, `endpoint` -0x2c..-0x34,
-   `secondPos` -0x38..-0x40, `probeAngles` -0x44..-0x58, `scanRange` -0x5c,
-   `middleHit` -0x60, `targetActor` -0x64, `sampleIndex` -0x68, `endEntity`
-   -0x6c). Two residues remain:
-   - The reference has an unaccessed 4-byte slot at `-0x70` (bucket 10 between
-     `endEntity` and `midpoint`) with frame `0xc8` vs our `0xc4`; every local
-     from `midpoint` (-0x74/-0x78/-0x7c) through `hitPoint` (-0x94), the catch
-     handler and the C2 temp homes is shifted by 4 bytes. A probe with one
-     unused 4-byte bucket-10 local reproduces the entire frame and all offsets
-     and raises raw matching to 97.01%, confirming the slot is an unreferenced
-     declaration in the original source; keeping it would violate the
-     no-dummy-locals rule.
-   - Reference C2 assigns the inlined `operator!` `len` temp home after the
-     three intermediate CVECTOR copy temps (`-b4/-b0/-ac`), while our C2 emits
-     `len` before them (`len` at `-a8` vs `-0xb8`), causing seven
-     displacement-only instruction diffs (the same known inline-temp ordering
-     tie-break documented for `CAM_TWN::xyztoaxay`).
+   `m_40C/m_410/m_414`, `angles[i]+pi`), and the direction vector is reused
+   for the first trace endpoint as in the reference (`endpoint`, a single
+   12-byte slot). Renaming/reordering the outer locals by the C1XX name-hash
+   buckets reproduces the reference slot layout exactly through `endEntity`
+   (`hitScalar` -0x14, `traceContext` -0x18/-0x1c, `scanPoint` -0x20..-0x28,
+   `endpoint` -0x2c..-0x34, `secondPos` -0x38..-0x40, `probeAngles`
+   -0x44..-0x58, `scanRange` -0x5c, `middleHit` -0x60, `targetActor` -0x64,
+   `sampleIndex` -0x68, `endEntity` -0x6c). The former 4-byte frame gap is
+   the unused fourth float of a 16-byte `CVECTOR4 midpoint` (x/y/z at
+   `-0x7c/-0x78/-0x74`, w at `-0x70`), matching the 16-byte home the reference
+   allocates for `midpoint` (frame `0xc8`; all catch and C2 temp homes shifted
+   4 bytes below it). The sibling PotC `COMMON_H/CVector4.h` provides the same
+   four-float vector type; modeling `midpoint` as `CVECTOR4` instead of a
+   12-byte `CVECTOR` closes the entire row at 100% (all 255 body/funclet
+   instructions match including branch displacements), without an unused
+   local. Naming recheck: the reference string `g_funcFreePosName` fixes
+   `float CAM_TWN::chaek_free_pos(int id1,int id2)` and the parameter names;
+   no reference string names the locals.
 6. **`CAM_TWN::ProcessMessage(BYTE*)` 92.37 (240-instruction reference
    body plus 22-instruction catch funclets; 242/262 instructions matched).**
    REA IDA/Ghidra confirm all 13

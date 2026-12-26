@@ -497,7 +497,7 @@ float CAM_TWN::chaek_free_pos(int id1, int id2)
         CAM_TWN_ENTITY *targetActor;
         float middleHit;
         float scanRange;
-        CVECTOR midpoint;
+        CVECTOR4 midpoint;
         float baseRotation;
         float entity1Hit;
         float point2Hit;

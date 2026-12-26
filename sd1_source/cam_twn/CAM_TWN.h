@@ -16,6 +16,12 @@ class CAM_TWN_CONTROLS;
 
 // The game's three-float vector. Normalization is the inline operator! built
 // on operator/ (the reference inlines both, including their return temporaries).
+// The four-float homogeneous vector matches the sibling engine's CVECTOR4 and
+// the 16-byte midpoint home in chaek_free_pos (x/y/z at +0/+4/+8, unused w).
+struct CVECTOR4
+{
+    float x, y, z, w;
+};
 
 // An engine entity looked up through VAPI v40; the camera reads its position
 // at +0x140..+0x148 and its facing angle at +0x150.
