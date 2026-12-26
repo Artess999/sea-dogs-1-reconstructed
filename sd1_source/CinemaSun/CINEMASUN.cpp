@@ -279,11 +279,13 @@ void CINEMASUN::Apply()
 void CINEMASUN::LoadWeatherIni()
 {
     int periodIndex = 0;
-    char tokenBuffer[256];
+    char tokenBufferStorage[256];
+    char (&tokenBuffer)[256] = tokenBufferStorage;
     char headerBuffer[32];
     char *endPtr;
     DWORD bytesRead;
     int currentKey;
+    int headerIndex;
     HANDLE fileHandle;
     char discardChar;
     char *lineCursor;
@@ -331,31 +333,31 @@ void CINEMASUN::LoadWeatherIni()
         CreateFileA(g_weatherIni, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (fileHandle != INVALID_HANDLE_VALUE)
     {
-        currentKey = 0;
+        headerIndex = 0;
         ReadFile(fileHandle, headerBuffer, 1, &bytesRead, NULL);
         if (headerBuffer[0] != '\n')
         {
             char *readPtr = headerBuffer;
             do
             {
+                ++headerIndex;
                 ++readPtr;
-                ++currentKey;
                 ReadFile(fileHandle, readPtr, 1, &bytesRead, NULL);
             } while (*readPtr != '\n');
         }
-        headerBuffer[currentKey - 1] = 0;
+        headerBuffer[headerIndex - 1] = 0;
 
         int tokenLength;
         for (;;)
         {
-            lineCursor = tokenBuffer - 1;
             tokenLength = 0;
             memset(tokenBuffer, 0, sizeof(tokenBuffer));
             while (1)
             {
                 if (!ReadFile(fileHandle, &tokenBuffer[tokenLength], 1, &bytesRead, NULL) || !bytesRead)
                     goto done;
-                char tokenChar = tokenBuffer[tokenLength++];
+                ++tokenLength;
+                char tokenChar = tokenBuffer[tokenLength - 1];
                 if (tokenChar == ' ' || tokenChar == '\t')
                     break;
             }
@@ -363,11 +365,9 @@ void CINEMASUN::LoadWeatherIni()
             tokenBuffer[tokenLength - 1] = 0;
             SetFilePointer(fileHandle, -1, NULL, FILE_CURRENT);
 
-            currentKey = 0;
-            while (lstrcmpiA(tokenBuffer, keyNames[currentKey]) != 0)
+            for (currentKey = 0; currentKey < 31; ++currentKey)
             {
-                ++currentKey;
-                if (currentKey >= 31)
+                if (lstrcmpiA(tokenBuffer, keyNames[currentKey]) == 0)
                     break;
             }
             if (currentKey >= 31)
@@ -383,6 +383,7 @@ void CINEMASUN::LoadWeatherIni()
             SetFilePointer(fileHandle, -1, NULL, FILE_CURRENT);
 
             lineIndex = 0;
+            lineCursor = tokenBuffer - 1;
             while (1)
             {
                 if (!ReadFile(fileHandle, &lineCursor[lineIndex + 1], 1, &bytesRead, NULL))
@@ -392,16 +393,13 @@ void CINEMASUN::LoadWeatherIni()
                 {
                     if (lineCursor[lineIndex] != '\n')
                     {
-                        while (1)
+                        do
                         {
-                            if (ReadFile(fileHandle, &discardChar, 1, &bytesRead, NULL) != 1)
-                                break;
-                            if (bytesRead != 1 || discardChar == '\n')
-                                break;
-                        }
+                        } while (ReadFile(fileHandle, &discardChar, 1, &bytesRead, NULL) == 1 && bytesRead == 1
+                                 && discardChar != '\n');
                     }
                     if (lineCursor[lineIndex] == '\n')
-                        lineCursor[lineIndex - 1] = 0;
+                        tokenBuffer[lineIndex - 2] = 0;
                     else if (bytesRead == 1)
                         lineCursor[lineIndex] = 0;
 
@@ -412,8 +410,7 @@ void CINEMASUN::LoadWeatherIni()
                             break;
                         case 1:
                             m_presets[periodIndex].m_angle = (float)strtoul(tokenBuffer, &endPtr, 0) * 24.0f;
-                            m_presets[periodIndex].m_angle =
-                                (float)(strtod(endPtr + 1, &endPtr) + m_presets[periodIndex].m_angle);
+                            m_presets[periodIndex].m_angle += (float)strtod(endPtr + 1, &endPtr);
                             break;
                         case 2:
                             m_presets[periodIndex].m_fogColor = (dword)strtoul(tokenBuffer, &endPtr, 0) << 16;

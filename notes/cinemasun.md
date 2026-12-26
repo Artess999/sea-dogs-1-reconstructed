@@ -5,28 +5,27 @@ catalogued module bodies implemented and matched (the 16 inventory module
 bodies plus the reference's own `_DllMain@12` body), `datacmp` **12 variables /
 0 issues**, `verexp` empty, both vtables **100%**, `.text` parity between
 accepted and analysis builds, and the PE audit clean in the module range.
-Fifteen function rows and both vtable rows are exact 100.00%; the two open
-rows are compiler scheduler / register-allocation tie-breaks:
-`CINEMASUN::Apply` **97.36** and `CINEMASUN::LoadWeatherIni` **85.87**. Every
-reference call, statement, field update, switch arm and branch has a
-counterpart in our source. Apply has the reference's exact 1309-byte body and
-379 instructions on both sides; the module `.text` is `0x5ff6` vs ref `0x5fe6`
-(+0x10).
+Sixteen function rows and both vtable rows are exact 100.00%; the one open
+row is a compiler scheduler / register-allocation tie-break:
+`CINEMASUN::Apply` **97.36**. Every reference call, statement, field update,
+switch arm and branch has a counterpart in our source. Apply has the
+reference's exact 1309-byte body and 379 instructions on both sides; the
+module `.text` matches ref at `0x5fe6`.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.01%**, Progress **99.01%**, Implemented **17 / 17** (`function_count` 17) |
-| exact rows | **15 / 17** functions + **2 / 2** vtables at 100.00%; open rows: `Apply` 97.36, `LoadWeatherIni` 85.87 |
+| `reccmp --nolib` | Accuracy **99.84%**, Progress **99.84%**, Implemented **17 / 17** (`function_count` 17) |
+| exact rows | **16 / 17** functions + **2 / 2** vtables at 100.00%; open row: `Apply` 97.36 |
 | `reccmp-datacmp --all --verbose` | **12 variables, 0 issues** (`g_coordinatorClass`, `g_coordinatorType`, `g_sky`, `g_skyFormat`, `g_skyAgain`, `g_sea`, `g_model`, `g_modelFormat`, `g_weatherIni`, `g_hInstance`, `g_cinemaSun`, `g_defaultTexture` all MATCH) |
 | `reccmp-verexp` | empty |
 | `reccmp-vtable` | **2 tables, 100%** (`0x100070a8` `CINEMASUN`, `0x100070cc` `Entity`; IDA merged the two adjacent 9-slot tables into one 18-slot listing) |
-| `build_debug_vc6.py` | `.text 0x5ff6 bytes on both sides` |
-| `.text` | ref `0x5fe6`, accepted/analysis **`0x5ff6`** (+0x10) |
+| `build_debug_vc6.py` | `.text 0x5fe6 bytes on both sides` |
+| `.text` | ref `0x5fe6`, accepted/analysis **`0x5fe6`** (equal) |
 | `.rdata` | ref `0x8af`, accepted **`0x8af`** (equal), analysis `0x8cf` (+0x20 debug directory) |
 | `.data` | ref `0xf40`, accepted/analysis **`0xf40`** (equal size; module string block same bytes/order) |
-| `.reloc` | ref `0x6ce`, accepted/analysis `0x6d2` (+0x4) |
+| `.reloc` | ref `0x6ce`, accepted/analysis **`0x6ce`** (equal) |
 | toolchain | VS6 **SP3** (`0x0b/8447` module object, 1 TU) + RTM `VC98\LIB`, `/ML`, `/GX-`; flag set `/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy /Ow` |
 | Rich | **`LIB-DIFF`**: all module/CRT product entries and counts match except one reference-only library entry `0x000606c7` (product 6, build 1735, x1); ref 8 entries / ours 7 |
 | structure audit | module range `0x10001000..0x10002b8f` (first module function through before first library marker `??2@YAPAXI@Z` at `0x10002b90`): **0 spans**; `structure_only_outside` 2 (`0x10002b10` jump table, `0x10005a9f`), **0 strong**; `code_span_starts` only CRT `0x100053b1`, `0x10006f95`; `blindspots`: 129 procedures, 27 annotated at start, 0 interior-only, 0 documented-unannotated, 102 blind CRT (16079 B), `gap-unexplained` 1 (0 non-padding bytes), Ghidra 111 same-start / 0 Ghidra-only |
@@ -63,7 +62,7 @@ For the 16 inventory module bodies:
 | 0x10001400 | 1309 | `CINEMASUN::Apply` - coordinator parameters, sun vector, sky/sea/model events and texture handles | `?Apply@CINEMASUN@@QAEXXZ` | 97.36 |
 | 0x10001920 | 190 | `CINEMASUN::f4` - render states, sun/moon texture by day/night flag, `v11` billboard | `?f4@CINEMASUN@@UAEKKK@Z` | 100 |
 | 0x100019e0 | 8 | `CINEMASUN::Realize` (`mov eax,1; ret 4`) | `?Realize@CINEMASUN@@UAEKK@Z` | 100 |
-| 0x100019f0 | 4384 | `CINEMASUN::LoadWeatherIni` - initialize 25x4 textures, 31-keyword table, read `RESOURCE\weather.ini`, parse 30 field cases, count/close | `?LoadWeatherIni@CINEMASUN@@QAEXXZ` | 85.87 |
+| 0x100019f0 | 4384 | `CINEMASUN::LoadWeatherIni` - initialize 25x4 textures, 31-keyword table, read `RESOURCE\weather.ini`, parse 30 field cases, count/close | `?LoadWeatherIni@CINEMASUN@@QAEXXZ` | 100 |
 | 0x10002ec5 | 23 | CRT `strtoul` wrapper (`_strtoxl(..., FL_UNSIGNED=1)`) classified module by reachability | `_strtoul` | 100 |
 
 The extra real module body `0x10001050` (`_DllMain@12`) is exact 100.
@@ -224,31 +223,20 @@ reference `.data` literal placement and `Init`'s exact constant/order. Baseline
    regress it; none changes only these three scheduler windows to the
    reference order. The ten-instruction difference is therefore a VC6
    scheduler tie-break (pre-schedule tuple order/priority), not missing code.
-2. **`CINEMASUN::LoadWeatherIni` 85.87%** (source shape now follows the
-   reference: `lineCursor = tokenBuffer - 1` in the outer parse loop, a single
-   `currentKey` key-match loop, the indexed value loop with `lineCursor`, and
-   the CRLF NUL write one byte before the newline; frame `0x59c`, keyNames at
-   `+0x30`, tokenBuffer at `+0x48c`, headerBuffer at `+0x58c`, temp at
-   `+0x28` all match). Every one of the 31 keyword rows, all 30 switch arms
-   (0..29 plus default for `wind_speed`), all 25x4 texture initializations,
-   the first-line skip, whitespace skip, value-read/line-flush loop,
-   `lstrcmpiA` lookup, `strtoul`/`strtod`/`strcat` calls and final
-   `m_count = period+1` + `CloseHandle` is present. Remaining differences:
-   - stack slot rotation: our `lineCursor` is at `+0x1c`, `hFile` at `+0x20`,
-     `discardChar` at `+0x27`; the reference has `hFile` at `+0x1c`,
-     `discardChar` at `+0x23`, `lineCursor` at `+0x24` (`bytesRead` `+0x14`
-     and `currentKey` `+0x18` match);
-   - register allocation: our compiler keeps `hFile` in `esi` across the key
-     whitespace/value loops and reloads `lineCursor` from the stack, while
-     the reference keeps `lineCursor` in `esi` and reloads `hFile` per
-     `ReadFile`; this also swaps `esi`/`edi` in the header/cursor loops;
-   - the first token loop is strength-reduced in our build to an advancing
-     `edi` pointer plus `esi` index (reference recomputes
-     `[esp+esi+0x48c]` from the index only); the key lookup loop is peeled
-     once (reference has one shared `lstrcmpiA` call site); case 1 uses
-     `edi` instead of `esi` for the preset address and schedules its final
-     `fstp` before `add esp,0x14`.
-   No missing handler, branch, call or data annotation.
+2. **`CINEMASUN::LoadWeatherIni` 100.00%** (closed by restoring the original
+   source shape: a separate `headerIndex` for the first-line length, which
+   shares the `+0x18` stack home with `currentKey` and restores the
+   `hFile`/`currentKey` slot ordering; the positive
+   `do { } while (ReadFile(...) == 1 && bytesRead == 1 && discardChar != '\n')`
+   CRLF flush loop, which emits the reference `mov ecx,[bytesRead]` reload and
+   reuse in `else if` and yields the exact `0x1120` body; and the local array
+   reference `char (&tokenBuffer)[256] = tokenBufferStorage;`, which keeps
+   VC6 C2's commutative operand-cost order so the NUL store encodes
+   `[eax+esi]` rather than the swapped `[esi+eax]`). All 31 keyword rows, 30
+   switch arms, 25x4 texture initializations, first-line/whitespace skips,
+   value/discard loops, `lstrcmpiA`, `strtoul`/`strtod`/`strcat` calls and
+   final `m_count = period+1` + `CloseHandle` now match the reference with
+   zero residue.
 
 ## Gotchas / decisions for review
 
