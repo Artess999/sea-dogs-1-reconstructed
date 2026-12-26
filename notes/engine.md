@@ -1186,29 +1186,34 @@ differences are compiler tie-breaks and implementation-detail residues.
 - Accuracy/Progress is **83.36%**, Implemented **541/541**, 13/13 vtables
   100%, `.text` parity `0x2b06a`.
 
-## ENGINE_FONT_MANAGER::WrapText (2026-12-24)
+## ENGINE_FONT_MANAGER::WrapText (2026-12-26)
 
-- `ENGINE_FONT_MANAGER::WrapText` (`0x40E0B0`) is now **96.51%** similar
-  (was 63.16%). REA (`0x40E0B0`..`0x40E1C3`) confirms the complete behaviour:
+- `ENGINE_FONT_MANAGER::WrapText` (`0x40E0B0`) now matches **100.00%** (was
+  96.51%). REA (`0x40E0B0`..`0x40E1C3`) confirms the complete behaviour:
   validate the font slot, initialize `lineOrigin` from `m_clipRect.left + 1.0f`,
-  scan the NUL-terminated text with a `do`/`while (*p)` loop, measure each word
-  with `MeasureWord`, wrap and record byte offsets in `m_lineStarts` when the
-  measured word plus `lineX` reaches `m_clipRect.right`, and advance `lineX` by
-  the glyph bounds width plus font spacing. Moving `charIndex` and `out` inside
-  the `if (*p)` block, using a signed `const char *` cursor for `m_charMap`,
-  referencing the glyph bounds directly, and counting lines in `lineCount`
-  restores the reference register allocation (`ebx` font index, `ebp` line
-  count), stack slots and instruction texts. Remaining residue is VC6
-  scheduling/code-shape only: the reference uses the shared `g_f_one_1`
-  (`0x4312DC`) global in `fadd` whereas the source literal produces
-  `[1.0 (FLOAT)]`, and `charIndex = 0` is placed after `je` in our build versus
-  before the text test in the reference (shift of `je` displacement).
+  scan the NUL-terminated text with a `do`/`while (*text)` loop, measure each
+  word with `MeasureWord`, wrap and record byte offsets in `m_lineStarts` when
+  the measured word plus `lineX` reaches `m_clipRect.right`, and advance
+  `lineX` by the glyph bounds width plus font spacing.
+- Two source-shape details close the row. The reference's `0x4312DC` operand is
+  the shared `1.0f` compiler literal (COMDAT-pooled by the linker), not a
+  mutable/global object; converting ENGINE's synthetic `g_f_one_1` uses to
+  `1.0f` literals and removing the synthetic GLOBAL marker makes VC6 emit
+  `fld [esi+4E4]; fadd [1.0f]` in the reference order (an `extern const float`
+  global instead canonicalized to `fld g_f_one_1; fadd [esi+4E4]`). Using the
+  `text` parameter directly as the cursor (no local `p`) and declaring
+  `charIndex` outside the `if (*text)` guard restores the reference register
+  allocation (`ebx` font index, `ebp` line count) and places
+  `mov [esp+0x20],ebp` before the loop test.
 - Naming recheck: the canonical mangled symbol
   `?WrapText@ENGINE_FONT_MANAGER@@QAEHHPAPAXPBD@Z` confirms the method,
   `int` return, `int` font slot, `void **` line starts and `const char *`
   text; no reference string mentions `WrapText` or its parameters.
-- Accuracy/Progress is **83.49%**, Implemented **541/541**, 13/13 vtables
-  100%, `.text` parity `0x2b08a`.
+- Verification: `reccmp --nolib` WrapText **100.00%**, ENGINE
+  Accuracy/Progress **97.90% / 97.54%**, Implemented **543/545**, `datacmp
+  --all --verbose` **503 variables / 0 issues**, `verexp` empty, `.text`
+  parity **0x2f56a bytes on both sides**; `method_queue.py refresh` removes
+  the row from the queue.
 
 ## GeometryCross (2026-12-24)
 
@@ -1864,25 +1869,16 @@ inline `__asm` blocks in four ENGINE bodies.
   scanline conversion loop is the same approved inline-asm form; `pitch` is
   left uninitialized before `LockScreen`, the falling row pointer is updated
   in place, and the dword shift math matches the reference.
-- `SERVER::Realize_Layers` (`0x4205C0`): **99.78%** (was 51.05%). Restored the
+- `SERVER::Realize_Layers` (`0x4205C0`): **100.00%** (was 51.05%). Restored the
   four rdtsc points (start/end in each `m_flags & 1` branch, saving/subtracting
   through `g_renderTicks` and storing `item->m_time`), switched the layer/camera
   accesses to direct `m_cores[ci]` indexing, copied the camera rect into a
   local `RECT`, expressed the centre coordinates with the reference local
   variable form and `g_f_half`, restored the direct intro projection
   expressions, and matched the unsigned cheat-decode loop and signed
-  end-scene countdown checks. All instructions, operands, branches and SEH
-  handlers match `0x4205C0`; the single remaining row diff is the reload pair
-  at the inner-loop exit (`0x420998`): the reference loads `ci` into `edi`
-  before `li` into `eax`, while our VC6 build emits the same two reloads in
-  the opposite order (`mov eax,[ebp-0x28]` then `mov edi,[ebp-0x2c]`). This is
-  a compiler tie-break, not a source difference: with the pre-`SERVER`-layout
-  header (`4faa0e68`) the identical source compiles to the reference order and
-  closes at 100.00%, while the current header combination flips only those two
-  independent reloads. Reordering/hoisting the loop declarations, `!= 0`
-  spellings, alternate loop updates, renamed locals and moving the inline
-  `SERVER::LoadModule`/`ProcessSystemMessage` forwarders out of the header all
-  leave the order unchanged; no semantic or instruction difference remains.
+  end-scene countdown checks. All instructions, operands, branches, SEH
+  handlers and the inner-loop exit reload order (`mov edi,[ebp-0x2c]` before
+  `mov eax,[ebp-0x28]`) match `0x4205C0`; no residue remains.
 - `LAYER::ExecuteNormal` (`0x413930`): **96.52%** (was 45.23%). Restored both
   rdtsc blocks (`g_engineTickSaved` save/subtract/store), left the catch
   `outA`/`outB` outputs uninitialized, moved `m_executingId1 = -1` inside the

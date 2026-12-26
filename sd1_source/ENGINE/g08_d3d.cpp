@@ -2,7 +2,6 @@
 #include "g_view.h"
 #include <string.h>
 
-extern const float g_f_one_1;  // 0x4312DC (g12_math.cpp)
 extern const float g_f_half;   // 0x43130C (g12_math.cpp)
 
 unsigned int g_gammaRamp[0x4000];
@@ -44,7 +43,7 @@ const char *ENGINE::SetDisplayMode(int adapterIndex, int width, int height, int 
     g_alphaRamp = (byte *)g_gammaRamp;
     m_centerY = (float)(height / 2);
 
-    ViewAs<ENGINE>(this)->SetProjection(1.2272952f, (float)width - g_f_one_1, (float)height - 51.0f,
+    ViewAs<ENGINE>(this)->SetProjection(1.2272952f, (float)width - 1.0f, (float)height - 51.0f,
                                         (float)width * g_f_half - g_f_half, (float)height * g_f_half - 25.5f);
 
     m_gammaControl = 0;
@@ -374,7 +373,7 @@ char *EngineRenderDevice::ResetDirect3D(int width, int height)
     m_halfHeight = (float)(height / 2);
     m_projScale = 1.0f;
 
-    ViewAs<ENGINE>(this)->SetProjection(1.2272952f, (float)width - g_f_one_1, (float)height - 51.0f,
+    ViewAs<ENGINE>(this)->SetProjection(1.2272952f, (float)width - 1.0f, (float)height - 51.0f,
                                         (float)width * g_f_half - g_f_half, (float)height * g_f_half - 25.5f);
 
     HRESULT hr;

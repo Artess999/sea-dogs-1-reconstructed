@@ -694,7 +694,7 @@ void ENGINE::BlendRawSprite(int destId, int srcId, RECT *srcRect, RECT *destRect
                     DWORD srcPixel = sourceData[srcY * m_spriteWidths[srcId] + srcX];
                     int dstPixel = targetBase[(destRect->top + y) * pitch + destRect->left + x];
                     float alphaFactor = (float)(srcPixel >> 24) * 0.0039215689f;
-                    float invFactor = g_f_one_1 - alphaFactor;
+                    float invFactor = 1.0f - alphaFactor;
                     int red = (int)((float)((dstPixel >> 11) & 0x1F) * invFactor
                                     + (float)((srcPixel >> 19) & 0x1F) * alphaFactor);
                     int green = (int)((float)((dstPixel >> 6) & 0x1F) * invFactor
@@ -717,7 +717,7 @@ void ENGINE::BlendRawSprite(int destId, int srcId, RECT *srcRect, RECT *destRect
                     DWORD srcPixel = sourceData[srcY * m_spriteWidths[srcId] + srcX];
                     int dstPixel = targetBase[(destRect->top + y) * pitch + destRect->left + x];
                     float alphaFactor = (float)(srcPixel >> 24) * 0.0039215689f;
-                    float invFactor = g_f_one_1 - alphaFactor;
+                    float invFactor = 1.0f - alphaFactor;
                     int red = (int)((float)((dstPixel >> 10) & 0x1F) * invFactor
                                     + (float)((srcPixel >> 19) & 0x1F) * alphaFactor);
                     int green = (int)((float)((dstPixel >> 5) & 0x1F) * invFactor
@@ -867,8 +867,8 @@ void ENGINE::SetProjection(float fov, float width, float height, float centerX, 
     m_tanHalfFov = tanHalfFov;
     float aspectRatio = height / width / tanHalfFov;
     m_planeScaleB = aspectRatio;
-    m_planeInvA = g_f_one_1 / tanHalfFov;
-    m_planeInvB = g_f_one_1 / aspectRatio;
+    m_planeInvA = 1.0f / tanHalfFov;
+    m_planeInvB = 1.0f / aspectRatio;
 
     float halfWidth = width;
     halfWidth *= g_f_half;
@@ -1021,7 +1021,7 @@ float *ENGINE::ProjectToScreen(const float *world, float *screen)
 
 float *ENGINE::UnprojectFromScreen(const float *screen, float *world)
 {
-    float invScale = g_f_one_1 / m_projScale;
+    float invScale = 1.0f / m_projScale;
     float vx = (screen[0] - m_centerX) * invScale;
     float vy = (m_centerY - screen[1]) * invScale;
     float de = (m_invProj[3]) * m_invProj[4];

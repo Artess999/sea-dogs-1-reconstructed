@@ -18,7 +18,6 @@ extern ENGINE_G12_VERTEX g_screenVertices[256];  // 0x44FF58 (g12_math.cpp)
 extern float g_accumulatedArea;                  // 0x44D5CC (g04_data.cpp)
 extern const double g_d_one;                     // 0x4312D0 (g12_math.cpp)
 extern const float g_f_zero;                     // 0x4312A0 (g12_math.cpp)
-extern const float g_f_one_1;                    // 0x4312DC (g12_math.cpp)
 extern const float g_f_half;                     // 0x43130C (g12_math.cpp)
 extern float g_depthFogScale;                    // 0x437404 (g04 owner)
 
@@ -64,8 +63,8 @@ void RECT_F::Offset(float dx, float dy)
 void ENGINE::DrawSpriteQuads(int, int textureId, int gridWidth, int gridHeight, int count,
                              ENGINE_SPRITE_INSTANCE *sprites)
 {
-    float invWidth = g_f_one_1 / (float)gridWidth;
-    float invHeight = g_f_one_1 / (float)gridHeight;
+    float invWidth = 1.0f / (float)gridWidth;
+    float invHeight = 1.0f / (float)gridHeight;
 
     BindTexture(textureId, 0);
     m_renderer->m_vtable->m_setRenderState(m_renderer, D3DRENDERSTATE_CULLMODE, D3DCULL_NONE);
@@ -107,7 +106,7 @@ void ENGINE::DrawSpriteQuads(int, int textureId, int gridWidth, int gridHeight, 
             g_screenVertices[0].x = tx * m_projScale / tz + m_screenCenterX - halfWidth;
             g_screenVertices[0].y = m_screenCenterY - ty * m_projScale / tz - halfWidth;
             g_screenVertices[0].z = g_depthFogScale / tz;
-            g_screenVertices[0].rhw = g_f_one_1 / tz;
+            g_screenVertices[0].rhw = 1.0f / tz;
 
             g_screenVertices[2] = g_screenVertices[0];
             g_screenVertices[2].x = tx * m_projScale / tz + m_screenCenterX + halfWidth;
@@ -196,7 +195,7 @@ void ENGINE::DrawSpriteQuads(int, int textureId, int gridWidth, int gridHeight, 
 // ---------------------------------------------------------------------------
 void ENGINE::SetGamma(float gamma)
 {
-    if (gamma == g_f_one_1 && g_lastGamma == g_f_one_1)
+    if (gamma == 1.0f && g_lastGamma == 1.0f)
         return;
 
     g_lastGamma = (int)gamma;

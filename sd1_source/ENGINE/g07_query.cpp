@@ -5,7 +5,6 @@
 
 extern const float g_f_zero;   // 0x4312A0 (g12_math.cpp)
 extern const double g_d_zero;  // 0x4312A8 (g12_math.cpp)
-extern const float g_f_one_1;  // 0x4312DC (g12_math.cpp)
 
 static __inline void TransformWorldToObject(const GeometryObject *object, float posX, float posY, float posZ,
                                             const float *start, const float *end, float startLocal[3],
@@ -347,7 +346,7 @@ char EngineGeometry::IntersectMesh(GeometryMesh *mesh, const float *start, const
                             + crossRayEdge2[0] * edge1Result.m_x;
         if (determinant <= -0.000001f || determinant >= 0.000001f)
         {
-            float invDeterminant = g_f_one_1 / determinant;
+            float invDeterminant = 1.0f / determinant;
             GeometryVec3 relative;
             GeometryVec3 *relativePtr = relative.Set(start[0] - vertex0X, start[1] - vertex0Y, start[2] - vertex0Z);
             float relativeVec[3];

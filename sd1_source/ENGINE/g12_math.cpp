@@ -15,7 +15,6 @@
 extern const float g_f_zero = 0.0f;                 // 0x4312A0
 extern const double g_d_zero = 0.0;                 // 0x4312A8
 extern const double g_d_one = 1.0;                  // 0x4312D0
-extern const float g_f_one_1 = 1.0f;                // 0x4312DC
 extern const float g_f_half = 0.5f;                 // 0x43130C
 extern const float g_f_depthMask = 0.99998999f;     // 0x431B50
 extern const double g_d_256 = 256.0;                // 0x431B78
@@ -631,9 +630,9 @@ void ENGINE_G12_RENDERER::DrawGridSprite(float x, float y, float z, float size, 
                                          int rows, int frame)
 {
     int cell = frame % (rows * columns);
-    float invColumns = g_f_one_1 / columns;
+    float invColumns = 1.0f / columns;
     int sheet = frame / (rows * columns);
-    float invRows = g_f_one_1 / rows;
+    float invRows = 1.0f / rows;
     layer += sheet;
     float texU0 = (float)(cell % columns) * invColumns;
     float texV0 = (float)(cell / columns) * invRows;
@@ -660,7 +659,7 @@ void ENGINE_G12_RENDERER::DrawGridSprite(float x, float y, float z, float size, 
     g_screenVertices[0].x = tx * m_projScale / tz + m_centerX - halfWidth;
     g_screenVertices[0].y = m_centerY - ty * m_projScale / tz - halfWidth;
     g_screenVertices[0].z = g_depthFogScale / tz;
-    g_screenVertices[0].rhw = g_f_one_1 / tz;
+    g_screenVertices[0].rhw = 1.0f / tz;
     float scaledAlpha = alpha;
     scaledAlpha *= g_f_neg255;
     g_screenVertices[0].color0 = (dword)0xFFFFFF - (TruncToDword(scaledAlpha) << 24);

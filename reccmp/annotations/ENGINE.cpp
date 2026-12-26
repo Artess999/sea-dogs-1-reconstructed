@@ -1701,9 +1701,6 @@ const double g_d_zero;
 // GLOBAL: ENGINE 0x004312D0
 const double g_d_one;
 
-// GLOBAL: ENGINE 0x004312DC
-const float g_f_one_1;
-
 // GLOBAL: ENGINE 0x004312E8
 char g_strTraceEngineSpriteLock[28];
 

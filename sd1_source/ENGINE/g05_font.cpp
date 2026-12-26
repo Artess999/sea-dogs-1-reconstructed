@@ -8,8 +8,7 @@
 #include <math.h>
 #include "g05_gdi.h"
 
-// Shared float constant (g12_math.cpp, 0x4312DC).
-extern const float g_f_one_1;
+// Float literals pool to the shared .rdata constant at 0x4312DC.
 
 // ---------------------------------------------------------------------------
 // ENGINE_FONT_MANAGER methods (global g_fontManager, 0x711F78).
@@ -246,7 +245,7 @@ int ENGINE_FONT_MANAGER::MeasureText(int fontIndex, const char *text)
         m_tempRect.left = 0.0f;
         m_tempRect.top = 0.0f;
 
-        float width = (m_glyphRect.right - m_glyphRect.left) * 256.0f + g_f_one_1;
+        float width = (m_glyphRect.right - m_glyphRect.left) * 256.0f + 1.0f;
         m_tempRect.right = width;
         m_tempRect.bottom = (m_glyphRect.bottom - m_glyphRect.top) * 256.0f;
 
@@ -323,15 +322,13 @@ int ENGINE_FONT_MANAGER::WrapText(int fontIndex, void **lineStarts, const char *
     float lineOrigin = m_clipRect.left + 1.0f;
     float lineX = lineOrigin;
     int lineCount = 0;
-    const char *p = text;
-
-    if (*p)
+    int charIndex = 0;
+    if (*text)
     {
-        int charIndex = 0;
         int *out = m_lineStarts;
         do
         {
-            int wordWidth = MeasureWord(fontIndex, p);
+            int wordWidth = MeasureWord(fontIndex, text);
             if ((float)wordWidth + lineX >= m_clipRect.right)
             {
                 ++lineCount;
@@ -342,7 +339,7 @@ int ENGINE_FONT_MANAGER::WrapText(int fontIndex, void **lineStarts, const char *
             }
 
             ENGINE_FONT_DATA *font = m_fonts[fontIndex];
-            unsigned char glyphIndex = font->m_charMap[*p];
+            unsigned char glyphIndex = font->m_charMap[*text];
             if ((int)glyphIndex <= font->m_glyphCount)
             {
                 float width = (font->m_glyphs[glyphIndex].right - font->m_glyphs[glyphIndex].left) * 256.0f;
@@ -350,8 +347,8 @@ int ENGINE_FONT_MANAGER::WrapText(int fontIndex, void **lineStarts, const char *
             }
 
             ++charIndex;
-            p++;
-        } while (*p);
+            text++;
+        } while (*text);
     }
 
     return lineCount;

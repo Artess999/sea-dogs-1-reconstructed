@@ -316,7 +316,6 @@ void ENGINE::RenderGeometry(int geometryIndex, int meshIndex, dword flags)
 // ---------------------------------------------------------------------------
 
 extern const double g_d_zero;
-extern const float g_f_one_1;
 
 void ENGINE::RenderClippedGeometry(int geometryIndex, int meshIndex, dword)
 {
@@ -495,7 +494,7 @@ void ENGINE::RenderClippedGeometry(int geometryIndex, int meshIndex, dword)
                     out.specular = (m_clipColor1[valid] & 0x00FFFFFF) | ((dword)alpha << 24);
 
                     out.fog = g_depthFogScale * invZ;
-                    if (out.fog >= g_f_one_1)
+                    if (out.fog >= 1.0f)
                         out.fog = 1.0f;
 
                     double proj = invZ * m_projScale;
@@ -540,7 +539,7 @@ void ENGINE::RenderClippedGeometry(int geometryIndex, int meshIndex, dword)
                             (m_clipColor1[k] & 0x00FFFFFF) | ((dword)alpha << 24);
 
                         g_clippedVertexBuffer[dstIdx + 2].fog = g_depthFogScale * invZ;
-                        if (g_clippedVertexBuffer[dstIdx + 2].fog >= g_f_one_1)
+                        if (g_clippedVertexBuffer[dstIdx + 2].fog >= 1.0f)
                             g_clippedVertexBuffer[dstIdx + 2].fog = 1.0f;
 
                         double proj = invZ * m_projScale;

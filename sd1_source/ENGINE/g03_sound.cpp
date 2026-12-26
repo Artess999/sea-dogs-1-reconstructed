@@ -51,8 +51,8 @@ dword CSOUND::InitDirectSound(HWND hwnd)
 
     m_musicDisabled = (g_server.m_config.musicOff != 0);
     m_soundDisabled = (g_server.m_config.soundOff != 0);
-    m_musicVolume = (int)((g_f_one_1 - g_server.m_config.musicVolume) * -5000.0f);
-    m_soundVolume = (int)((g_f_one_1 - g_server.m_config.soundVolume) * -5000.0f);
+    m_musicVolume = (int)((1.0f - g_server.m_config.musicVolume) * -5000.0f);
+    m_soundVolume = (int)((1.0f - g_server.m_config.soundVolume) * -5000.0f);
     m_defaultSub.m_pan = 0;
     m_defaultSub.m_volume = m_soundVolume;
     m_defaultSub.m_mode = 1;
@@ -412,8 +412,8 @@ int CSOUND::SetSoundParam(unsigned int id, int type, int value)
                     float dy = pc[1] - m_listenerPos[1];
                     float dz = pc[2] - m_listenerPos[2];
                     float dist = sqrt(dz * dz + dy * dy + dx * dx);
-                    if (dist >= g_f_one_1)
-                        vol = (int)((float)vol - (dist - g_f_one_1) * 200.0f);
+                    if (dist >= 1.0f)
+                        vol = (int)((float)vol - (dist - 1.0f) * 200.0f);
                     if (vol > 0)
                         vol = 0;
                     else if (vol < -10000)
@@ -530,7 +530,7 @@ dword CSOUND::Execute(dword deltaTime)
 
     if (g_server.m_config.changeFlags & 1)
     {
-        int vol = (int)((g_f_one_1 - g_server.m_config.soundVolume) * -5000.0f);
+        int vol = (int)((1.0f - g_server.m_config.soundVolume) * -5000.0f);
         int i;
         if (g_server.m_config.soundOff)
         {
@@ -574,7 +574,7 @@ dword CSOUND::Execute(dword deltaTime)
 
     if (g_server.m_config.changeFlags & 2)
     {
-        int vol = (int)((g_f_one_1 - g_server.m_config.musicVolume) * -5000.0f);
+        int vol = (int)((1.0f - g_server.m_config.musicVolume) * -5000.0f);
         if (g_server.m_config.musicOff)
         {
             ControlMusic(0);
@@ -754,7 +754,7 @@ float CSOUND::GetMusicProgress(char *name)
     m_mediaSeeking->GetPositions(&current, NULL);
     __int64 total = m_musicLength;
     if (current >= total)
-        return g_f_one_1;
+        return 1.0f;
     return (float)(100 * current / total) * 0.01f;
 }
 
@@ -895,11 +895,11 @@ void CSOUND::SetMasterVolume(float factor)
     if (m_basicAudio)
     {
         float musicRange = (float)(-10000 - m_musicVolume);
-        int volume = (int)(musicRange * (g_f_one_1 - factor) + (float)m_musicVolume);
+        int volume = (int)(musicRange * (1.0f - factor) + (float)m_musicVolume);
         m_basicAudio->put_Volume(volume);
     }
     float soundRange = (float)(-10000 - m_soundVolume);
-    int soundVolume = (int)(soundRange * (g_f_one_1 - factor) + (float)m_soundVolume);
+    int soundVolume = (int)(soundRange * (1.0f - factor) + (float)m_soundVolume);
     for (int i = 0; i < m_soundCount; ++i)
     {
         for (int sub = 0; sub < 16; ++sub)
