@@ -340,18 +340,20 @@ void CBOARDING_CAMERA::Update(float delta)
         if (GetAsyncKeyState(VK_LBUTTON) < 0)
         {
             float elevationAngle = m_target->elevation;
+            float elevationZ = m_target->elevation;
             float yawCos = (float)cos(m_target->yaw);
             m_target->x = (float)sin(m_target->yaw) * (float)cos(m_target->elevation) * 0.1f + m_target->x;
             m_target->y = (-(float)sin(elevationAngle)) * 0.1f + m_target->y;
-            m_target->z = (float)cos(elevationAngle) * yawCos * 0.1f + m_target->z;
+            m_target->z = (float)cos(elevationZ) * yawCos * 0.1f + m_target->z;
         }
         if (GetAsyncKeyState(VK_RBUTTON) < 0)
         {
             float elevationAngle = m_target->elevation;
+            float elevationZ = m_target->elevation;
             float yawCos = (float)cos(m_target->yaw);
             m_target->x = m_target->x - (float)sin(m_target->yaw) * (float)cos(m_target->elevation) * 0.1f;
             m_target->y = m_target->y - (-(float)sin(elevationAngle)) * 0.1f;
-            m_target->z = m_target->z - (float)cos(elevationAngle) * yawCos * 0.1f;
+            m_target->z = m_target->z - (float)cos(elevationZ) * yawCos * 0.1f;
         }
     }
 }

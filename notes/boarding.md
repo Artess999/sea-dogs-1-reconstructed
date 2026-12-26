@@ -8,7 +8,7 @@
 | toolchain | VS6 SP3 (`C2` 12.00.8447, module objects `0x0b/8447`; 10 module TUs) + RTM `VC98\LIB` (`0x0a/8168`); `/ML`, `/GX-` |
 | target flags | `libs: ["winmm.lib"]`, `cflags: ["/Od", "/Og", "/Oi", "/Ot", "/Oy", "/Ob1", "/Gs", "/Gy", "/Ow"]` |
 | fingerprint | `LIB-DIFF`: module objects match `0x000b20ff x11`; reference-only `0x000c1c7b x1` (product 12 build 7291); CRT count diffs `0x10000 55/53`, `0xa1fe8 82/74`. No compiler mismatch. |
-| reccmp (`--nolib`) | **99.35% Accuracy / 99.35% Progress**, **115 / 115 Implemented** (100.00%); 6 rows aligned |
+| reccmp (`--nolib`) | **99.45% Accuracy / 99.45% Progress**, **115 / 115 Implemented** (100.00%); 6 rows aligned |
 | `.text` | `0xdafa` accepted/analysis on both sides; reference `.text` `0xdbfa` |
 | datacmp | **123 variables, 0 issues** (all `MATCH`) |
 | vtables | **12 found, 100% match** |
@@ -27,6 +27,16 @@ body). The target remains IN PROGRESS in `plan.md`.
 
 ### Second-pass changes
 
+- `CBOARDING_CAMERA::Update` (`0x100052f0`) is now 100%: each locked-button
+  branch keeps a separate `elevationAngle` local for the `sin` y update and
+  `elevationZ = m_target->elevation` for the `cos` z update alongside `yawCos`.
+  The reference allocates the z elevation local to the memory home (`mov
+  ecx,[target+0xc]; mov [esp+0x14],ecx` then `fld [esp+0x14]; fcos`), keeps
+  the y local's value on the x87 stack for `fsin`, and stores `yawCos` in the
+  frame slot (`fstp [esp+0xc]`, `push ecx`/`pop ecx`). With the single shared
+  elevation local the compiler kept it in x87 across both `sin` and `cos` and
+  emitted an extra `fld st(0)`; the two-local shape reproduces all 152
+  reference instructions.
 - `CBoarding::ProcessMessage(unsigned long, unsigned long, unsigned long)`
   (`0x100027d0`) is now 100%: assigning the looked-up key back to `wParam`
   reuses the argument slot (`mov [ebp+arg_4], edi`), writing the `0x101` case
@@ -344,15 +354,6 @@ Current lowest rows after the second pass:
   qualifier is artificial/forbidden. The identical bytes and same C2 residue
   appear in `CHARACTER_DATA::CalcExperience` (`0x10003d60`,
   `notes/character_editor.md`). The clean source stays at 91.89%.
-- `CBOARDING_CAMERA::Update` 89.26%: the main block and both key branches
-  match the reference after using direct `m_target` accesses (as in
-  `UpdateOrbit`) and the parenthesized unary-minus y update shape. The
-  remaining delta is the reference's extra `push ecx`/`pop ecx` frame slot and
-  the associated raw-bits home store/reload of `elevationAngle` (the
-  reference spills it to the dead `delta` argument slot and reloads it for
-  `cos(elevationAngle)` in `z`); our build keeps `elevationAngle` in the x87
-  register and duplicates it with `fld st(0)` before `y`. Functionally
-  identical, compiler x87 live-range/spill tie-break.
 - `CBOARDING_ACTOR::StartAction` 88.62%: its condition uses `fabs` directly
   (reference `fabs` without the `fcom 0` / `fchs` pair), `m_actionFlags ^= 2`
   follows the `m_hitPos` assignment in the reverse branch so VC6 keeps the
@@ -410,7 +411,10 @@ Current lowest rows after the second pass:
   the `fld [target+0c]` reload and `esi` parameter saves),
   `CBOARDING_CAMERA::UpdateOrbit` 100%
   (direct `m_target` accesses keep the reference `fsin`/`fcos` pair and avoid
-  VC6 caching `cos(elevation)` across the x/y/z stores), `CBOARDING_ACTOR::CBOARDING_ACTOR` 98%+,
+  VC6 caching `cos(elevation)` across the x/y/z stores),
+  `CBOARDING_CAMERA::Update` 100% (the separate `elevationZ` local reproduces
+  the reference x87/frame split: the y elevation stays in x87 for `fsin`, the
+  z elevation gets the dead-argument home, and `yawCos` gets the frame slot), `CBOARDING_ACTOR::CBOARDING_ACTOR` 98%+,
   `CBOARDING_ACTOR::SetActionPos`/`StopAction`/`GetCurrentActionId`/`FindAction`/
   `PlayHook` 100%, `CBOARDING_PLAYER::CheckAction` 100% (the negated
   `if (!m_attackModifier)` places the modifier action at the reference tail
