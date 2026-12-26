@@ -61,6 +61,7 @@ dword SHADOW::ProcessMessage(LPBYTE pData)
 
 long SHADOW::Realize(dword, long viewContext)
 {
+    SHADOW_FACE corners[4];
 
     m_palette = ((SHADOW_PALETTE *)m_service->GetLayerData())->m_table;
 
@@ -83,40 +84,41 @@ long SHADOW::Realize(dword, long viewContext)
 
     alpha >>= 8;
 
-    dword color = (alpha << 16) | (alpha << 8) | alpha;
+    dword color = alpha;
+    dword pair = (color << 8) | color;
 
-    SHADOW_FACE corners[4];
+    color |= pair << 8;
 
-    corners[0].u = 0.5f;
     corners[0].color = color;
     corners[0].backColor = 0xFF000000;
+    corners[0].u = 0.5f;
     corners[0].x = node->x - 0.25f;
     corners[0].y = node->y + m_offset;
     corners[0].z = node->z - 0.25f;
     corners[0].texU = 0.0f;
     corners[0].texV = 0.0f;
 
-    corners[1].u = 0.5f;
     corners[1].color = color;
     corners[1].backColor = 0xFF000000;
+    corners[1].u = 0.5f;
     corners[1].x = node->x + 0.25f;
     corners[1].y = node->y + m_offset;
     corners[1].z = node->z - 0.25f;
     corners[1].texU = 1.0f;
     corners[1].texV = 0.0f;
 
-    corners[2].u = 0.5f;
     corners[2].color = color;
     corners[2].backColor = 0xFF000000;
+    corners[2].u = 0.5f;
     corners[2].x = node->x - 0.25f;
     corners[2].y = node->y + m_offset;
     corners[2].z = node->z + 0.25f;
     corners[2].texU = 0.0f;
     corners[2].texV = 1.0f;
 
-    corners[3].u = 0.5f;
     corners[3].color = color;
     corners[3].backColor = 0xFF000000;
+    corners[3].u = 0.5f;
     corners[3].x = node->x + 0.25f;
     corners[3].y = node->y + m_offset;
     corners[3].z = node->z + 0.25f;

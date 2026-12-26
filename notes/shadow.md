@@ -8,17 +8,15 @@ structural audit: `gap-unexplained` 0, no strong structure-only start, and no
 `code`/`unclassified` span in `0x10001000..0x100014c0` (the module's only
 code-class span is the CRT `__seh_longjmp_unwind@4` jump table).
 
-One row is an effective-only match: `f4` (raw 0.6684). It is the same
-instructions in a different register/schedule assignment - reccmp scores it
-100% effective because nothing observes the order. No statement, handler or
-body is missing. `ProcessMessage` is a raw 100 under `/Ow` scheduling.
+All module rows match at raw 100.00%. `ProcessMessage` is a raw 100 under `/Ow`
+scheduling.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 10/10 (raw sum 9.6684) |
-| rows raw below 100 / effective below 100 | 1 / 0 (`f4` 0.6684) |
+| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 10/10 (raw sum 10.0000) |
+| rows raw below 100 / effective below 100 | 0 / 0 |
 | `datacmp --all` | 1 variable, 0 issues |
 | `verexp` | empty |
 | `vtable` | 2 tables, 100% |
@@ -42,20 +40,19 @@ identical, so this is not a behavioural difference.
 | ref address | body | our symbol | row |
 |---|---|---|---|
 | 0x10001000 | `CreateEntity`: `new 0x9C`, vptr + `[+0x84] = -1` inlined (there is no separate constructor body) | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
-| 0x10001030 | `ret 0Ch`, returns 0 | `?f5@Entity@@UAEKKKK@Z` | 100 |
-| 0x10001040 | `ret 8`, returns 0 (folded pair) | `?f4@Entity@@UAEKKK@Z` (survivor) | 100 |
+| 0x10001030 | `ret 0Ch`, returns 0 | `?ProcessMessage@Entity@@UAEKKKK@Z` | 100 |
+| 0x10001040 | `ret 8`, returns 0 (folded pair) | `?Realize@Entity@@UAEJKJ@Z` (survivor) | 100 |
 | 0x10001050 | `mov eax,1; ret 4` | `?Init@Entity@@UAEKPAX@Z` | 100 |
-| 0x10001060 | `ret 4`, returns 0 (folded 4-way) | `?Execute@Entity@@UAEKK@Z` (survivor) | 100 |
+| 0x10001060 | `ret 4`, returns 0 (folded 4-way) | `?f2@Entity@@UAEKK@Z` (survivor) | 100 |
 | 0x10001070 | scalar deleting destructor (32 B), stores the Entity table | `??_ESHADOW@@UAEPAXI@Z` | 100 |
 | 0x10001090 | `SHADOW::Init` (195 B) | `?Init@SHADOW@@UAEKPAX@Z` | 100 |
-| 0x10001160 | `SHADOW::ProcessMessage` (89 B) | `?ProcessMessage@SHADOW@@UAEKPAUMESSAGE@@@Z` | 100 |
-| 0x100011c0 | `SHADOW::f4` (746 B), the draw | `?f4@SHADOW@@UAEKKK@Z` | 100 effective |
-| 0x100014b0 | `ret 4`, returns 0 | `?Realize@SHADOW@@UAEKK@Z` | 100 |
+| 0x10001160 | `SHADOW::ProcessMessage` (89 B) | `?ProcessMessage@SHADOW@@UAEKPAE@Z` | 100 |
+| 0x100011c0 | `SHADOW::Realize` (746 B), the draw | `?Realize@SHADOW@@UAEJKJ@Z` | 100 |
+| 0x100014b0 | `ret 4`, returns 0 | `?Execute@SHADOW@@UAEKK@Z` | 100 |
 
 Vtables: **0x10006098** `SHADOW` (9 slots), **0x100060bc** `Entity` (9 slots).
-The class overrides `Init`, `Realize`, `f4` and `ProcessMessage`; slot 2
-(Execute) and slot 7 (LoadState) stay the shared Entity bodies, slot 8 the folded
-`ret 8`. `Realize` is a separate body only because the source declared it.
+The class overrides `Init`, `Execute`, `Realize` and `ProcessMessage(LPBYTE)`;
+the other slots stay the shared folded Entity bodies.
 IDA's `vtables.json` reports 0x10006098 with 18 entries: that is the two 9-slot
 tables printed as one run.
 
@@ -80,9 +77,9 @@ tables printed as one run.
   immediately). It copies the four head dwords, and for `head.type == 0x0E`
   stores `message->reserved` in `+0x84` and re-resolves it through `v40`; a zero
   answer means -1. It always returns 0.
-- **`f4`** first refreshes the shade ramp from `SERVICE::v29()`, resolves the
-  target node with `v40(+0x84)` and returns 0 when it is gone. The shade comes
-  from the horizontal distance only:
+- **`Realize`** first refreshes the shade ramp from `SERVICE::v29()`, resolves
+  the target node with `v40(+0x84)` and returns 0 when it is gone. The shade
+  comes from the horizontal distance only:
   `index = (long)((float)sqrt(dx*dx + dz*dz) * 255.0f)` clamped to 0xFFFF, the
   byte at `m_palette[index]`, squared, shifted right 8 and stored as
   `(a<<16)|(a<<8)|a` (the reference's shift/or tree, not a multiply by 0x010101,
@@ -103,15 +100,18 @@ tables printed as one run.
   schedules the `GetEntity` argument push before the `+0x84` target store, as
   `/Ow` does; plain `/O2` writes the store before the push (0.9655). The
   pragma resets to command-line options after the function, keeping `Init` and
-  `f4` at their `/O2` schedules.
+  `Realize` at their `/O2` schedules.
+- **`Realize` needs its source shape for raw 100.** Each corner assigns
+  `backColor` before `u` so the scheduler emits the `u = 0.5` store after the
+  colour stores (otherwise 0.6684). The shade replication is
+  `dword color = alpha; dword pair = (color << 8) | color; color |= pair << 8;`
+  so VC6 keeps alpha in eax and the shifted pair in ecx; a single
+  `(alpha<<16)|(alpha<<8)|alpha` expression swaps those registers and leaves
+  the row at 0.6845.
 
 ## Residues
 
-1. **`f4` 0.6684 raw, effective 1.0.** The colour chain runs in eax in the
-   reference and in ecx in ours, and the four `u = 0.5` stores sit one slot
-   later in the reference's schedule. Every reference instruction has a
-   counterpart in the same body; the arithmetic, the six calls per face and the
-   draw order match.
+None. All 10 module rows match at raw 100.00%.
 
 ## Gotchas
 
