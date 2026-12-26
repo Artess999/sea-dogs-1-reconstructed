@@ -1,5 +1,37 @@
 # MAP.dll - reconstruction notes (first pass)
 
+## CMainMap::EditMessagesCallback functional identity and exact match (2026-12-27)
+
+REA IDA at `0x10009480` (`0x10009480..0x100096f7`, 643 bytes plus both EH catch
+handlers) confirms the complete body: mark `m_redraw`, copy `m_messageRect` into
+`rc`, copy the edit rect into `g_messageEditRect`, call `MapBlitImage` with
+`m_canvasSurface`, `g_mapMessageTexture2` and the message rect origin, pick the
+masked/text buffer from `e->m_mode`, compute `top`, the clamped `textBlock` using
+`m_lineHeight`, and the half-height `bottom`, then loop the visible lines
+copying each `m_lines[i]` start/count into a local buffer with `strncpy`, writing
+the terminator and drawing via `MapDrawText` with the centred X and computed Y.
+After the loop it calls `Update()` on the `m_buttons[4/5/6/11/12/7/8].widget`
+controls in that order. Both catch handlers log `g_logEditMessagesCallback`
+unconditionally (`int` also logs the exception value) and rethrow.
+
+Source-shape fix that closed the 62.72% row: the source used the `top` local in
+the `bottom` expression, which made VC6 reassociate the subtraction as
+`bottom - textBlock - top` and shifted the allocator's ecx/edx roles across the
+whole body (even the seven `Update` calls and both catch handlers). Using the
+same field expression as the sibling `CMainMap::EditCallback`
+(`e->m_rect.bottom - e->m_rect.top - textBlock`) restores the reference
+`bottom - top - textBlock` evaluation and every register role, producing an
+empty diff. The row is now **100.00%** and left the method queue.
+
+Naming recheck: the canonical decorated symbol
+`?EditMessagesCallback@CMainMap@@SIXPAVCEdit@@PAD@Z` and reference trace string
+`g_logEditMessagesCallback` (`"void CMainMap::EditMessagesCallback(CEdit *e,
+char *Temp)"`) confirm the static `__fastcall` signature and `e`/`Temp`
+parameter names; no reference MAP string names the locals, so their semantic
+names are kept. Measured after a full MAP rebuild and analysis parity check
+(`.text 0x1912a bytes on both sides`): reccmp `--nolib` **199 / 199
+implemented**, Accuracy **99.89%**, Progress **99.89%**.
+
 ## MapBlitBackground compiler-source residue recheck (2026-12-27)
 
 REA IDA `0x10010950` confirms the already-reconstructed body is functionally

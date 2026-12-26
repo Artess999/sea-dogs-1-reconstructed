@@ -475,7 +475,7 @@ void __fastcall CMainMap::EditMessagesCallback(CEdit *e, char *Temp)
         const char *sourceText = (e->m_mode == 1) ? e->m_maskedText : e->m_text;
         int top = e->m_rect.top;
         int textBlock = ((e->m_lineCount > e->m_visibleLines) ? e->m_visibleLines : e->m_lineCount) * e->m_lineHeight;
-        int bottom = (int)((float)(e->m_rect.bottom - top - textBlock) * g_half);
+        int bottom = (int)((float)(e->m_rect.bottom - e->m_rect.top - textBlock) * g_half);
         char text[256];
         for (int i = e->m_topLine; i < e->m_topLine + e->m_visibleLines; ++i)
         {
