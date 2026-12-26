@@ -159,11 +159,12 @@ volatile/cast variants, and the `SHELF.h` layout experiments.
    still differs; this is the main open row. Named `ScaleVector`/`AddVector`
    helpers matched 41.26 but duplicate the shared `CVECTOR` operators and were
    not kept; explicit component projection math is the clean form.
-2. **`GenerateHeights` 70.31.** Same instruction multiset/control flow,
-   identical 7 calls / 15 jcc / 5 jmp / frame, 256 instructions both sides;
+2. **`GenerateHeights` 70.31.** Same control flow/instruction count
+   (identical 7 calls / 15 jcc / 5 jmp / frame, 256 instructions both sides);
    difference is compiler register and scheduling choice in the midpoint
    blocks (`v` in `eax` vs reference `ecx`, load `b` before `imul`, store via
-   `al` vs `cl`), not missing logic. REA pseudocode confirms the current
+   `al` vs `cl`, with the reference's four `mov ecx,eax` replacing four
+   `g_height` reloads), not missing logic. REA pseudocode confirms the current
    algorithm (four midpoint blocks, centre average, recursive tail loop) is
    functionally identical. Rechecked source variants: stepwise/temp/idempotent
    arithmetic expressions, inline and auto-inlined helpers, cached-index and
@@ -171,7 +172,14 @@ volatile/cast variants, and the `SHELF.h` layout experiments.
    manual `while` loop all normalise to the same 256-instruction listing;
    cached index changes only the compare operand order, and the reference
    register tie-break was not reachable. Source permutations and all tested
-   flags did not flip it.
+   flags did not flip it. Compiler-source audit (`MSVC6-decomp`
+   `c2/emit/emit_tree_as_tuples.c`, `c2/misc/pack_expression_cost.c`,
+   `c2/regalloc/build_live_ranges.c`): the commutative root `add` emits the
+   higher-rank operand subtree first, `pack_expression_cost` adds +7 depth to
+   the `rand()` call on the noise side, and the reverse tuple-ordinal live
+   range tie therefore always colours the noise/shift range before the
+   average reload ranges (`eax` vs reference `ecx`). Clean source forms
+   canonicalize to that same tree, so this remains a compiler tie-break.
 3. **Diagnostics outside acceptance:** `.text` `0x5302` against `0x53b2`
    (-0xb0), `.rdata` accepted and `.data` equal, `.reloc` `0x5ac` against
    `0x5a8`, Rich `COMPILER-MATCH`, analysis `.text` equal to accepted
