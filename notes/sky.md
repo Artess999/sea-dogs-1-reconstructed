@@ -2,11 +2,11 @@
 
 Status: **IN PROGRESS**. All 11 module bodies are implemented and matched,
 `datacmp` 0 variables / 0 issues, `verexp` empty, both vtables 100%, PE audit
-clean in the module range. Two raw rows remain below 100 (`SKY::SKY` 0.9167
-effective 100 aligned, `SKY::Realize` 92.49); `SKY::Execute` and
-`SKY::ProcessMessage` are closed at 100.00%. The remaining rows differ only in
-compiler codegen/layout tie-breaks and statement-for-statement functionality
-is complete. `SKY::ProcessMessage` was reconstructed with the original
+clean in the module range. One raw row remains below 100 (`SKY::Realize`
+92.49); `SKY::SKY`, `SKY::Execute` and `SKY::ProcessMessage` are closed at
+100.00%. The remaining row differs only in compiler codegen/layout tie-breaks
+and statement-for-statement functionality is complete. `SKY::ProcessMessage`
+was reconstructed with the original
 payload cursor walk, the packed-color byte extraction order, and the CVECTOR
 `operator*=` normalisation; the module uses the same release flag set as the
 sibling weather modules (`/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy /Ow`, including
@@ -44,7 +44,7 @@ The real module prefix is `0x10001000..0x10001b6f`, then `??2` at
 |---|---|---|---|
 | 0x10001000 | `CreateEntity` (27 B): `new 0xD8`, tail-jumps to the ctor | `?CreateEntity@@YAPAVEntity@@XZ` | 100 |
 | 0x10001020 | `SKY::Init` (74 B) | `?Init@SKY@@UAEKPAX@Z` | 100 |
-| 0x10001070 | `SKY::SKY` (180 B) | `??0SKY@@QAE@XZ` | 91.67 raw (100 eff aligned) |
+| 0x10001070 | `SKY::SKY` (180 B) | `??0SKY@@QAE@XZ` | 100 |
 | 0x10001130 | `ret 0C`, returns 0 | `?f5@Entity@@UAEKKKK@Z` | 100 |
 | 0x10001140 | shared scalar deleting destructor (writes Entity table, `??3`) | `??_GSKY@@UAEPAXI@Z` | 100 |
 | 0x10001160 | `mov eax,1; ret 4` | `?Init@Entity@@UAEKPAX@Z` | 100 |
@@ -136,6 +136,9 @@ types.
 - **Construct**: sets the ctor fields from the table above, `m_handle = -1`,
   assigns a local `CVECTOR light = {0,0,1}` to `m_light` (reproducing the
   reference 0x0C stack frame and `lea` to `+0xC0`), vptr to the SKY table.
+  Placing `m_handle` before `m_phase`, the two 0.5 stores after them, and the
+  local light after the random fields reproduces the reference store order
+  and `edx`/`ecx` constant registers at 100.00%.
 - **Init**: stores `api`, takes the context-2 service through `v50(2)`/`v59`,
   sets `m_flags = 1`, returns 1; returns 0 on null api/service.
 - **Execute(delta)**: `float phase = (float)delta * m_A0 + m_84;
@@ -163,18 +166,12 @@ No module globals (`datacmp` 0 variables). The module `.rdata` holds the
 double `0.6366385484641095` at `0x100080A0`, the two 9-slot vtables, and the
 nine float literals `0.5, 1.0, 120, 125, 0.1, 200, 1100, 0.2, 60` at
 `0x100080F0..0x10008113`; accepted `.rdata` (`0x9a9`) and `.data` (`0x1040`)
-match the reference sizes. Target flags are the default `/O2` (`cflags` empty).
+match the reference sizes. Target flags are `/Od /Og /Oi /Ot /Oy /Ob1 /Gs
+/Gy /Ow`.
 
 ## Residues
 
-1. **`SKY::SKY` raw 0.9167 (33/36 instructions), effective 100 aligned.**
-   Grouping `+0xC0..+0xC8` into `CVECTOR m_light` and assigning the local
-   `{0,0,1}` vector reproduced the reference 0x0C stack frame, `lea` to
-   `+0xC0`, the `edx`/`ecx` constant registers and 33 of 36 instruction slots
-   (38.10 -> 91.67 raw). The only remaining ordering differences are the
-   `m_84` store position relative to `m_10` and the two dead light-zero
-   stores relative to `m_88/m_BC/m_B8`; every value is identical.
-2. **`SKY::Realize` 92.49.** All statements are present; call counts match
+1. **`SKY::Realize` 92.49.** All statements are present; call counts match
    exactly (30 calls: 4 `__CIpow`, 16 `__ftol`, 3 `_rand`, 2 `v10`, `v27` x3,
    `v28`, `v75`). The fourth vertex reloads `face[0].color = m_B4` after the
    first `v10`; all four `fpatan`/`fabs` computations, the `fimul`/`fiadd` P3

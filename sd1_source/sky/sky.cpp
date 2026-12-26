@@ -28,20 +28,21 @@ dword SKY::Init(void *api)
 
 SKY::SKY()
 {
+    m_handle = -1;
     m_phase = 0.0f;
     unk_8C = 0.5f;
     unk_98 = 0.5f;
-    m_handle = -1;
     m_texelScale = 0.002f;
     m_phaseSpeed = 0.0f;
     m_exponent = 1.0f;
 
-    CVECTOR initialLight(0.0f, 0.0f, 1.0f);
-    m_light = initialLight;
-
     unk_88 = 0.0f;
     m_randomEnabled = 0;
     m_randomTimer = 0;
+
+    CVECTOR initialLight(0.0f, 0.0f, 1.0f);
+    m_light = initialLight;
+
     m_rangeLow = 0xFF;
     m_colorPacked = 0;
     m_redScale = 0;
