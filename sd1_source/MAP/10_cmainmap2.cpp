@@ -161,10 +161,10 @@ void CMainMap::Init()
         m_messageTexture =
             MapLoadImage(g_path->GetKey(g_mainMapSectionMessageSprite, g_messageSpriteKey), ReturnedString);
         g_api2d->GetSpriteRect(m_messageTexture, &m_messageRect);
-        m_messageRect.right = (int)((float)m_messageRect.right * g_screenRect.right * g_messageWidthScale);
-        m_messageRect.bottom = (int)((float)m_messageRect.bottom * g_screenRect.bottom * g_messageHeightScale);
-        OffsetRect(&m_messageRect, (int)(g_uiScaleX * g_designHalfWidth - (float)m_messageRect.right * g_half),
-                   (int)(g_uiScaleY * g_designHalfHeight - (float)m_messageRect.bottom * g_half));
+        m_messageRect.right = (int)(((float)m_messageRect.right * 1.0f) * g_screenRect.right * g_messageWidthScale);
+        m_messageRect.bottom = (int)(((float)m_messageRect.bottom * 1.0f) * g_screenRect.bottom * g_messageHeightScale);
+        OffsetRect(&m_messageRect, (int)((g_uiScaleX * 1.0f) * g_designHalfWidth - (float)m_messageRect.right * g_half),
+                   (int)((g_uiScaleY * 1.0f) * g_designHalfHeight - (float)m_messageRect.bottom * g_half));
 
         LoadFlags();
         for (curIdx = 0; curIdx < 1200; ++curIdx)

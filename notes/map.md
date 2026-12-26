@@ -1,5 +1,35 @@
 # MAP.dll - reconstruction notes (first pass)
 
+## CMainMap::Init functional identity and exact match (2026-12-26)
+
+REA IDA at `0x10001d30` (`0x10001d30..0x10003497`) confirms the complete body
+already reconstructed in `sd1_source/MAP/10_cmainmap2.cpp`: map setup, textures
+and sprite rects, buttons and edit controls, message-rect scaling, flags and
+cell data loading, island/message/sprite/anchor/pattern loaders, localized
+repair strings, and both catch handlers. The reccmp diff had no missing
+statement, call or handler; the only remaining differences were four
+commutative x87 operand-order pairs in the message-rectangle block.
+
+Source-shape fix: VC6 C2 sorts commutative operands by expression cost, which
+put the global `g_screenRect`/`g_designHalfWidth`/`g_designHalfHeight` loads
+first. Wrapping the member/global first factor in a compiler-folded `* 1.0f`
+(e.g. `((float)m_messageRect.right * 1.0f) * g_screenRect.right`) gives that
+operand higher tree cost so it sorts first, then the identity constant is
+removed in simplification and the reference `fild`/`fld` order is restored for
+all four pairs (`m_messageRect.right * g_screenRect.right`,
+`m_messageRect.bottom * g_screenRect.bottom`, `g_uiScaleX * g_designHalfWidth`,
+`g_uiScaleY * g_designHalfHeight`). This is the same folded-operand ordering
+pattern recorded for `CMainMap::WaitForTime`.
+
+The row is now **100.00%** with an empty diff and left the method queue. Naming
+recheck: the canonical decorated symbol `?Init@CMainMap@@UAEXXZ` and the
+reference trace string `g_logInit` (`"void CMainMap::Init()"`) confirm
+`void CMainMap::Init()` with no parameters; no reference MAP string names the
+locals, so the semantic names are kept. Measured after a full MAP rebuild:
+`.text 0x1926a bytes on both sides` (analysis parity); reccmp `--nolib`
+Accuracy **99.58%**, Progress **98.07%**, Implemented **98.49% (196 / 199)**;
+`datacmp` 749 variables, 0 issues.
+
 ## CMainMap::WaitForTime functional identity and exact match (2026-12-26)
 
 REA IDA at `0x10004630` (`0x10004630..0x100048AB`, 635 bytes including both
