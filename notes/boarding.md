@@ -387,6 +387,24 @@ Current lowest rows:
   reproduces the reference register allocation and the whole loop; only the
   `/Os` prologue peepholes remain (`cmp dword ptr [esi+0x222b4], 0` instead of
   `mov/test`, and `push dword ptr [esp+8]` instead of `mov/push`).
+  Compiler-source diagnosis (`c2/regalloc/score_live_ranges.c`): under
+  `g_opt_favor_speed` the block weight `local_18 = 1 << loop_depth` scales
+  every scored operand in the loop. The hash has one preheader definition use
+  plus one loop compare use, while the induction pointer's in-loop `add`
+  consumes two scored operands (read/write), so `/Ot` gives the pointer higher
+  live-range priority and colours it first (`edx`), forcing the hash to a new
+  callee-saved `edi`. With `/Os` the missing loop weight leaves the scores tied
+  and the earlier hash definition wins the tie, which is why only the register
+  allocation matches. Both reference instruction forms (`mov/test` for the
+  keys guard and `mov/push` for the name argument) are produced only by
+  `split_memory_operands_g5`, which runs only when `g_opt_global` and
+  `g_opt_favor_speed` are both non-zero, so `/Os` cannot emit them. Exhaustive
+  source-shape probes under the real Boarding flags (declaration/type/cast
+  variants, local key/temp copies, all loop condition/increment and explicit
+  pointer forms, inline helpers, redundant/tautological comparisons, and every
+  `#pragma optimize` letter) canonicalize to either the `/Ot` (extra `edi`) or
+  the `/Os` (two folded memory operands) form; no clean C/C++ shape produces
+  the reference `mov/test` + `mov/push` + `edx`-hash/`esi`-pointer combination.
   Rows at 100% now include
   `CBoarding::CBoarding` (the initialization store order lets VC6 emit the
   reference `ecx=-1` / `eax=0` / `ecx=1` constant split, vtable-store placement
