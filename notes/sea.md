@@ -170,7 +170,19 @@ name differ. `SEA::BuildWaveTables` is effective 100% (`100.00%*`).
    `fst [reg]` / `fadd [g_heightSum]` sequence and epilogue store order. All
    calls, branches, stores and stack slots match; the only raw difference is a
    VC6 register-allocation swap (`ebx`/`edi`) between the phase/coefficient
-   walk pointers and the inner phase/angle cursors in two loops.
+   walk pointers and the inner phase/angle cursors in two loops. Compiler-source
+   check (`c2/regalloc/build_live_ranges.c`,
+   `insert_live_range_by_priority.c`, `choose_register_for_live_range.c`,
+   `score_live_ranges.c`): the colour queue keys on each web's `tie` (tuple
+   ordinal from the reverse tuple walk) and the class register order, and the
+   swap is a priority tie between the outer pointer's latch-block web and the
+   inner loop cursor. Source-shape probes (declaration order/scope/names,
+   aliases, pointer-reset assignment forms, statement-order permutations,
+   `do`/`while`/`for` spellings, redundant casts, and function-scoped `/Ow`
+   pragmas) either compile to the same register choice or change the
+   instruction stream; no clean form moves only the `ebx`/`edi` roles. Functional
+   identity is complete; this is an effective-100% register-colouring
+   tie-break residue.
 
 ## Audit notes
 
