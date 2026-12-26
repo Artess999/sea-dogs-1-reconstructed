@@ -441,8 +441,18 @@ int FontTexturePage::Load(const char *faceName, int pointSize, int flags)
     if (height < 0)
         m_fontHeight = -height;
 
-    HFONT font = CreateFontA(height, 0, 0, 0, (flags & 2) ? 700 : 0, (byte)flags & 1, 0, 0, DEFAULT_CHARSET,
-                             OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, ANTIALIASED_QUALITY, VARIABLE_PITCH, faceName);
+    int italic;
+    if ((byte)flags & 1)
+        italic = 1;
+    else
+        italic = 0;
+    int weight;
+    if (flags & 2)
+        weight = 700;
+    else
+        weight = 0;
+    HFONT font = CreateFontA(height, 0, 0, 0, weight, italic, 0, 0, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS,
+                             CLIP_DEFAULT_PRECIS, ANTIALIASED_QUALITY, VARIABLE_PITCH, faceName);
     if (!font)
         return 0;
 
@@ -453,15 +463,14 @@ int FontTexturePage::Load(const char *faceName, int pointSize, int flags)
 
     unsigned int areaSum = 0;
     SIZE size;
-    size.cx = 0;
     char str[2];
     str[1] = 0;
-    size.cy = 0;
+    ZeroMemory(&size, sizeof(size));
     for (int charCode = 32; charCode < 256; ++charCode)
     {
         str[0] = (char)charCode;
         GetTextExtentPoint32A(dc, str, 1, &size);
-        areaSum += size.cy * size.cx;
+        areaSum += size.cx * size.cy;
     }
 
     int side = (int)(floor(sqrt((double)(int)areaSum)) + g_d_one);
