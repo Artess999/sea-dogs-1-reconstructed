@@ -1,12 +1,12 @@
 # INTRODUCTION - first-pass reconstruction
 
-Status: **IN PROGRESS** (2026-12-25). All module bodies are implemented and
+Status: **IN PROGRESS** (2026-12-26). All module bodies are implemented and
 matched (`Implemented == function_count`, **81/81**), module data is annotated
 and `datacmp` reports **226 variables / 0 issues**, `verexp` is empty, all
 **5/5 vtables are 100%**, missed-method audit is clean/documented, and
-`.text` accepted == analysis (`0xbfd0`). `reccmp --nolib` reports Accuracy
-**99.52%**, Progress **99.52%**; **77 of 81** function rows are raw-exact
-(100.00%), the remaining 4 raw non-exact rows are compiler
+`.text` accepted == analysis (`0xbfc0`). `reccmp --nolib` reports Accuracy
+**99.59%**, Progress **99.59%**; **78 of 81** function rows are raw-exact
+(100.00%), the remaining 3 raw non-exact rows are compiler
 register/scheduling/FP tie-breaks (no missing statements, handlers or
 bodies).
 
@@ -14,11 +14,11 @@ bodies).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.52%**, Progress **99.52%**, Implemented **81/81** (77 raw-exact function rows + 5/5 vtables 100%) |
+| `reccmp --nolib` | Accuracy **99.59%**, Progress **99.59%**, Implemented **81/81** (78 raw-exact function rows + 5/5 vtables 100%) |
 | `datacmp --all` | 226 variables, 0 issues, all MATCH |
 | `verexp` | empty |
 | `vtable` | **5/5** tables 100%: `INTRODUCTION`, `Entity`, `INTRO_IDF`, `INTRO_ELEMENT`, `INTRO_TEXTBOX` |
-| `.text` | accepted == analysis `0xbfd0` (`build_debug_vc6.py`; reference `.text` virtual size is `0xbfda`; size is not an acceptance gate) |
+| `.text` | accepted == analysis `0xbfc0` (`build_debug_vc6.py`; reference `.text` virtual size is `0xbfda`; size is not an acceptance gate) |
 | toolchain | VS6 **SP3** `C2` 12.00.8447 (`0x0b/8447` module objects x14 in ref; our 10 TUs), RTM `VC98\LIB` CRT (`0x0a/8168`); `/ML`, target flags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`; fingerprint **LIB-DIFF** (ref-only product 12 build 7291 x3, ref has 4 more module objects) |
 | audit | `blindspots`: 0 blind, documented-unannotated 2 (`0x10004ba6`, `0x100022fe`), `gap-unexplained` 0 (0 with non-padding bytes), outside-IDA 3 weak / **0 strong**; `structure_audit`: no `code`/`unclassified`/strong span in the module code range `0x10001000..0x100069f3` (only the 3-byte `0x10004b4d` padding span); code/unclassified spans are all in the CRT region `>= 0x10006ca5` |
 
@@ -104,7 +104,7 @@ Ten translation units under `sd1_source/INTRODUCTION/`:
 
 ## Residues (compiler tie-breaks, not unfinished bodies)
 
-All 81 module bodies are implemented and matched. The 4 raw non-exact rows:
+All 81 module bodies are implemented and matched. The 3 raw non-exact rows:
 
 - `Layout` `0x100044a0` is exact (100%): REA confirmed the reference walks
   `m_lines` through a running `TEXT_LINE *outLine` pointer (width field
@@ -140,26 +140,21 @@ All 81 module bodies are implemented and matched. The 4 raw non-exact rows:
   mentions `BlendSurfaces` or its local names; the decorated symbol
   `?BlendSurfaces@INTRO_FONT@@QAEXHH@Z` and semantic parameter names
   `(destSurface, srcSurface)` are retained.
-- `IntroDrawText` 94.06% - the REA body is functionally matched and all frame
-  slots now equal the reference layout (`0x00 xAligned/destX`, `0x04
-  yAligned/previousFont`, `0x08 textRect`, `0x18 positionRect`, `0x28
-  drawRect`, `0x38 alignRight`, `0x3c renderSurface`, `0x40 alignCenterX`,
-  `0x44 measuredWidth`, `0x48 alignCenterY`, `0x4c measuredHeight`, `0x50
-  alignBottom`, `0x54 srcRect`, `0x64 dstRect`, `0x74 surfaceRect`, `0x84
-  formattedText`). The earlier revision passed `renderSurface` instead of
-  `glyphSurface` to the first `DrawSpriteBlend`, swapped `char`/`int` flag
-  parameters, used double `0.5` constants and a struct copy for `positionRect`;
-  the reference calls `DrawSpriteBlend(0, glyphSurface, surface, &drawRect,
-  &positionRect, 0)`, reads `flags`/`flags2` as 32-bit argument slots (int
-  overload declared in the module header; shared `COMMON_H` declaration left
-  untouched for `INTRODUCTION_NEW`), multiplies by `0.5f` (x87 `fmul dword`),
-  and copies the `positionRect` fields in the order right/top/left/bottom.
-  The remaining difference is confined to the rect setup block (reference 69
-  instructions vs 73): the reference emits only the `left`/`right` shadow
-  copies of `drawRect` while this build keeps all four shadow fields and
-  reloads `positionRect` fields across the copy; the resulting 4 extra
-  instructions shift only the conditional branch targets. All remaining
-  instructions after the rect block match.
+- `IntroDrawText` `0x10005c80` is exact (100.00%): the reference body is the
+  same text-draw shape as `MAP` `MapDrawText` (`sd1_source/MAP/4_font.cpp`).
+  After `CreateSprite(&textRect)`, both rects copy from `textRect`
+  (`drawRect = textRect; positionRect = textRect;`), then `drawRect` is
+  converted in place (`drawRect.right -= drawRect.left; drawRect.left = 0;
+  drawRect.bottom -= drawRect.top; drawRect.top = 0; drawRect.right +=
+  drawRect.right; drawRect.bottom += drawRect.bottom;`) and the two guards
+  test `drawRect.right` / `drawRect.bottom`. The earlier `2 * (...)` result
+  local forced `shl` and four extra copy instructions; dropping the local
+  return value and using the in-place `+=` shape reproduces the reference
+  `add eax,eax` / `add edx,edx` schedule and all 318 instructions with an
+  empty diff. Naming rechecked: no reference INTRODUCTION DLL string names
+  `IntroDrawText` or its locals; the decorated symbol
+  `?IntroDrawText@@YAJPAVINTRO_FONT@@PADHHHHHHK1ZZ` and semantic parameter
+  names are retained.
 - `ClipScreenRects` `0x10006510` is exact (100%): its REA IDA body is
   instruction-identical to `MapClipScreenRects` (same frame `0x28`, register
   roles and x87 sequence). The source uses the same shape (single-precision

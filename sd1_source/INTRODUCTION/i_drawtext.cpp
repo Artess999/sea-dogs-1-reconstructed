@@ -7,7 +7,6 @@
 long __cdecl IntroDrawText(INTRO_FONT *font, char *face, int size, int surface, int x, int y, int flags, int flags2,
                            COLORREF color, char *fmt, ...)
 {
-    LONG result;
     LONG fontId;
     int glyphSurface;
     HDC textDC;
@@ -38,11 +37,9 @@ long __cdecl IntroDrawText(INTRO_FONT *font, char *face, int size, int surface, 
     yAligned = 0;
     vsprintf(formattedText, fmt, va);
     fontId = font->GetFont(face, size);
-    result = fontId;
     if (fontId >= 0)
     {
         font->MeasureFont(fontId, formattedText, &measuredWidth, &measuredHeight);
-        result = measuredWidth;
         textRect.left = 0;
         textRect.right = measuredWidth;
         textRect.top = 0;
@@ -50,17 +47,15 @@ long __cdecl IntroDrawText(INTRO_FONT *font, char *face, int size, int surface, 
         if (measuredWidth > 0 && measuredHeight > 0)
         {
             renderSurface = (int)font->m_api2d->CreateSprite(&textRect);
-            positionRect.right = textRect.right;
-            positionRect.top = textRect.top;
-            positionRect.left = textRect.left;
-            positionRect.bottom = textRect.bottom;
-            drawRect = positionRect;
-            result = 2 * (textRect.right - textRect.left);
+            drawRect = textRect;
+            positionRect = textRect;
+            drawRect.right = drawRect.right - drawRect.left;
             drawRect.left = 0;
+            drawRect.bottom = drawRect.bottom - drawRect.top;
             drawRect.top = 0;
-            drawRect.right = result;
-            drawRect.bottom = 2 * (textRect.bottom - textRect.top);
-            if (result != 0)
+            drawRect.right += drawRect.right;
+            drawRect.bottom += drawRect.bottom;
+            if (drawRect.right != 0)
             {
                 if (drawRect.bottom != 0)
                 {
@@ -128,5 +123,4 @@ long __cdecl IntroDrawText(INTRO_FONT *font, char *face, int size, int surface, 
             }
         }
     }
-    return result;
 }
