@@ -311,26 +311,34 @@ Current open rows (6), `Accuracy` per row:
     and every statement/formula/clamp; the canonical name is also the log
     string `"CANNON::CalculateAllSkills()"`. The reference body has no named
     locals besides catch `exceptionCode`: frame map is `-0x10` saved esp,
-    `-0x14` **unaccessed**, `-0x18` catch `exceptionCode`, `-0x1c` `throw 0`
-    temp, `-0x20` **unaccessed** frame slack, `-0x24`/`-0x28`/`-0x2c`/`-0x30`
-    the four compiler conversion temps (accuracy, reload, minReload, penalty).
+    `-0x14` **unaccessed** (one unreferenced try-scope FE local), `-0x18`
+    catch `exceptionCode`, `-0x1c` `throw 0` temp, `-0x20` **unaccessed**
+    `/GX-` EH guard slot, `-0x24`/`-0x28`/`-0x2c`/`-0x30` the four compiler
+    conversion temps (accuracy, reload, minReload, penalty).
     Compiler-source check: C1XX emits locals in `(scope, name-hash bucket)`
-    order and C2 `/Od` reserves a frame home even for unreferenced locals
-    (`c1xx/declarations/hash_scope_emit_il.c`,
-    `c2/frame/stack_frame_layout_pass.c`; probes
-    `c1-od-locals-in-name-hash-order`, `c1-od-locals-in-declaration-order-when-the-hash-agrees`).
-    A clean direct-expression variant with no named locals compiles the body
-    to the reference's exact instruction sequence/size (same 0x1f7 body, same
-    catch funclets) except every stack offset is shifted by 4 bytes: it gives
-    `-0x14` catch, `-0x18` throw temp, `-0x1c` slack, `-0x20..-0x2c` temps,
-    frame `0x20` (92.06%). The missing reference slot at `-0x14` is one
-    unaccessed outer/try-scope source local declared before catch; adding it
-    would reproduce the reference frame `0x24` and exact offsets, but is a
-    forbidden dead/dummy-local hack. The current named-local source keeps the
-    reference frame `0x24` and scores slightly higher (92.49); its extra
+    order (`c1xx/declarations/hash_scope_emit_il.c`); C2
+    `init_frame_layout_state` reserves `g_frame_eh_record` at `-0x10` and,
+    with `/GX-` (`g_opt_eh_enabled == 0`), the `g_eh_guard_local` slot next
+    (`c2/frame/init_frame_layout_state.c:22-35`,
+    `c2/frame/pack_frame_locals.c:14-21`; `assign_eh_object_homes.c` places
+    catch objects). `read_function_symbols`/`fe_symbol_assign_frame`
+    (`c2/ilread/read_function_symbols.c:66-68`,
+    `c2/ir/fe_symbol_assign_frame.c:16-21`) gives even an unreferenced auto
+    local a frame home, which is the sole source of the extra `-0x14` slot
+    (probes `c1-od-locals-in-name-hash-order`,
+    `c1-od-locals-in-declaration-order-when-the-hash-agrees`).
+    A clean direct-expression variant with no named locals compiles to the
+    reference's exact main-body instruction sequence/size (frame `0x20`,
+    catch `-0x14`, throw temp `-0x18`, guard `-0x1c`, temps `-0x20..-0x2c`)
+    and scores 92.06%. The current named-local source keeps the reference
+    frame `0x24` (no prologue mismatch) and scores 92.49%; its extra
     `coordination` local store and slot permutation are the only differences.
-    Functional identity is complete; residue is the compiler/source-shape
-    slot layout only.
+    Re-probed the flags with `const int`, `const float`, initialized and
+    used locals: C1XX still emits a stack home store for every referenced
+    local, so the only zero-code slot construct is a truly unreferenced local
+    or an unevaluated `sizeof` use (forbidden filler hack). Functional
+    identity is complete; residue is the compiler/source-shape slot layout
+    only.
 6. `CANNON::LoadCannon` **98.57** - the reference stores the `FindItemIndex`
     result into a local (`ammoIndex` at `-0x14`), which is now restored; the
     only remaining diff is the frame size (`sub esp, 0x18` vs `0x14`): one
