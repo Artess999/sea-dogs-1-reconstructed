@@ -158,9 +158,8 @@ dword CANCLOUDS::Execute(dword delta)
                     (float)(rand() - 0x3FFF) * s_rand_scale * 0.0005f + (float)fabs(particle->vz) * 0.001f + 0.0008f;
                 particle->ratio = 1.0f;
 
-                if (spawned >= spawnTarget)
+                if (spawned++ >= spawnTarget)
                     break;
-                ++spawned;
             }
         }
     }

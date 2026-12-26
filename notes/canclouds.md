@@ -3,14 +3,14 @@
 Status: **IN PROGRESS** (2026-12-26). First pass done: 10/10 module bodies
 implemented and matched, `datacmp` 0 issues, `verexp` empty, both vtables 100,
 PE audit clean. `ProcessMessage` is closed at 100.00; one row is open
-(`Execute` 86.68), a compiler codegen tie-break (register allocation, stack-slot
+(`Execute` 87.90), a compiler codegen tie-break (register allocation, stack-slot
 order and instruction order), with no statement missing.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.67%**, Progress **98.67%**, Implemented 10/10 |
+| `reccmp --nolib` | Accuracy **98.79%**, Progress **98.79%**, Implemented 10/10 |
 | `datacmp --all` | 3 variables, 0 issues (`s_rand_scale`, `g_texture`, `g_eventData`) |
 | `verexp` | empty |
 | `vtable` | 2 tables, 100% |
@@ -38,7 +38,7 @@ code is the prefix `0x10001000..0x100017d6`; `0x100017e0` is `??2`
 | 0x10001080 | `Init(api)` (247 B) | `?Init@CANCLOUDS@@UAEKPAX@Z` | 100 |
 | 0x10001180 | `f4(a,b)` — draw pass (312 B) | `?f4@CANCLOUDS@@UAEKKK@Z` | 100 |
 | 0x100012c0 | `ProcessMessage` (235 B) | `?ProcessMessage@CANCLOUDS@@UAEKPAUMESSAGE@@@Z` | 100 |
-| 0x100013b0 | `Execute(delta)` - spawn/update (1063 B) | `?Execute@CANCLOUDS@@UAEKK@Z` | 86.68 |
+| 0x100013b0 | `Execute(delta)` - spawn/update (1063 B) | `?Execute@CANCLOUDS@@UAEKK@Z` | 87.90 |
 
 `CreateEntity` is `new CANCLOUDS` (size `0x47C`); the base vtable at
 `0x100060C0` shares the Entity destructor and the three stubs. The derived
@@ -140,7 +140,7 @@ The event is **5 arguments** here: `VAPI_SEND_COMMAND_OF(m_api)(m_api, 0x0C, 0, 
   and radius-first trig schedule instruction-identical (all 73 instructions
   match; no raw pointer arithmetic or volatile is used).
 
-- **`Execute` 86.68.** Every statement matches; the reference and our code
+- **`Execute` 87.90.** Every statement matches; the reference and our code
    execute the same spawn/update math and event path (`ProcessMessage`/`Execute`
    checked against the REA disassembly). The remaining gap is compiler
    tie-breaks: the reference keeps `ebx` as the zero constant and spills
@@ -152,10 +152,24 @@ The event is **5 arguments** here: `VAPI_SEND_COMMAND_OF(m_api)(m_api, 0x0C, 0, 
    first velocity expression and uses integer moves into
    `[esp+0x20]/[esp+0x1c]/[esp+0x18]`; the counter/limit conversion scratch
    slots are swapped (`0x30/0x28` vs `0x28/0x30`) and the first horizontal clamp
-   emits `fld st(0)` one instruction later. Moving the independent position
-   zero-initialisation after the `vx` assignment and writing the horizontal
-   clamp as an `if` plus one ternary reproduce the reference register roles and
-   most of the layout; no instruction is missing.
+   emits `fld st(0)` one instruction later. Writing the spawn-count check as
+   `if (spawned++ >= spawnTarget) break;` keeps the same spawn count (spawned is
+   dead after the loop) and raises the row 86.68 -> 87.90 by reproducing the
+   reference post-loop scheduling around the increment; the reference still
+   increments only on the non-break path.
+   Tail type note: the reference converts both the unsigned `counter` and
+   `limit` with zero-extended 64-bit qword slots (`mov [esp+0x34],ebx` and
+   `mov [esp+0x2c],ebx`, then `fild qword [esp+0x30]`/`fidiv dword [esp+0x28]`),
+   which a `dword limit` header (or an unsigned cast in the ratio division)
+   reproduces. With that change VC6 spills `spawned` as in the reference, but
+   the direction copies remain folded to integer moves and lose the `dirX`/speed
+   slot sharing, growing the frame `0x28 -> 0x2c` and lowering the row to
+   82.27; it is therefore not kept until the fold/stack-slot residue is solved.
+   Compiler-source check: `c2/regalloc/fold_x87_copy_sequences.c` converts the
+   adjacent `fld`/`fstp` direction copies to integer moves; a local
+   `CVECTOR dir(m_directionX, ...)` produces the surviving `fld`/`fstp` copies
+   but in forward order and a 12-byte contiguous local slot, lowering the row.
+   No instruction is missing.
 
 ## Missed-method audit
 
