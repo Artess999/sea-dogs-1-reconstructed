@@ -20,35 +20,36 @@ float g_lightColor2Scale = 0.1f;
 // 0x4168A0: initialise a fresh light item.
 ENGINE_LIGHT_ITEM::ENGINE_LIGHT_ITEM()
 {
-    count = 0;
-    groups = 0;
+    CVECTOR v;
+
+    unk_40 = 1.0f;
     flags = 0;
-    x = 0.0f;
-    y = 0.0f;
-    z = 0.0f;
-    unk_18 = 0.0f;
-    unk_1C = 1.0f;
-    unk_20 = 0.0f;
-    r = 1.0f;
-    g = 1.0f;
-    b = 1.0f;
+
+    // Snapshot of the light position (oldPos at +0x50, pos at +0x0C).
+    v = CVECTOR(0.0f, 0.0f, 0.0f);
+    memcpy(&unk_50, &v, 12);
+    memcpy(&x, &v, 12);
+
+    // Snapshot of the light colour (colour2 at +0x5C, colour at +0x24).
+    v = CVECTOR(1.0f, 1.0f, 1.0f);
+    memcpy(&unk_5C, &v, 12);
+    memcpy(&r, &v, 12);
+
     scale = 0.0f;
     exponent = 1.0f;
-    unk_38 = 0.9999000f;
-    unk_3C = 1.0f;
-    unk_40 = 1.0f;
     unk_44 = -1.0f;
+
+    // Snapshot of the light direction (oldDir at +0x68, dir at +0x18).
+    v = CVECTOR(0.0f, 1.0f, 0.0f);
+    memcpy(&unk_68, &v, 12);
+    memcpy(&unk_18, &v, 12);
+
+    count = 0;
+    groups = 0;
     unk_48 = 0.9999000f;
+    unk_38 = 0.9999000f;
     unk_4C = 1.0f;
-    unk_50 = 0.0f;
-    unk_54 = 0.0f;
-    unk_58 = 0.0f;
-    unk_5C = 1.0f;
-    unk_60 = 1.0f;
-    unk_64 = 1.0f;
-    unk_68 = 0.0f;
-    unk_6C = 1.0f;
-    unk_70 = 0.0f;
+    unk_3C = 1.0f;
 }
 
 ENGINE_LIGHT_ITEM::~ENGINE_LIGHT_ITEM()
