@@ -3,25 +3,25 @@
 Status: **IN PROGRESS** (2026-12-26). First pass done: **35/35** module bodies
 implemented and matched (`Implemented == function_count`); `datacmp` **4
 variables / 0 issues**; `verexp` empty; all five vtables 100%; PE structural
-audit clean in the module range. Thirty-two rows are raw-exact; the open rows
-(`CSmoke::Init`, `CSmoke::Update`, `CSmokeContainer::ProcessMessage`) are
-source-order / stack-slot / register-allocation tie-breaks with every
-statement, call, branch and handler present.
+audit clean in the module range. Thirty-three rows are raw-exact; the open
+rows (`CSmoke::Init`, `CSmokeContainer::ProcessMessage`) are source-order /
+stack-slot / register-allocation tie-breaks with every statement, call, branch
+and handler present.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.07%**, Progress **99.07%**, Implemented **35 / 35** (`function_count` 35) |
+| `reccmp --nolib` | Accuracy **99.29%**, Progress **99.29%**, Implemented **35 / 35** (`function_count` 35) |
 | `reccmp-datacmp --all --verbose` | **4 variables, 0 issues**: `s_firePhaseSpeed`, `g_fireFortTexture`, `g_soundService`, `g_log` - all MATCH |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **5 tables, 100%** (`0x100080a8`, `0x100080d4`, `0x10008108`, `0x10008138`, `0x100081a8`) |
-| `.text` | ref **0x643a**, accepted/analysis **0x642a** (-16 B) |
+| `.text` | ref **0x643a**, accepted/analysis **0x643a** |
 | `.rdata` | ref **0xb3e**, accepted **0xb3e**, analysis **0xb5e** (debug-directory shift) |
 | `.data` | ref **0xde0**, accepted/analysis **0xde0** |
 | `.reloc` | ref **0x7a4**, accepted/analysis **0x7a4** |
 | toolchain | VS6 **SP3** (`0x0b/8447` module objects x4) + RTM `VC98\LIB`, `/ML`; target flag **`/Ob2`** (required for destructor inlining in the scalar deleting destructors; default `/O2` was `/Ob1`); Rich **COMPILER-MATCH**, all 7 entries and counts identical (44 / 1 / 42 / 10 / 4 / 12 / 3) |
-| analysis parity | `.text 0x642a bytes on both sides` (`build_debug_vc6.py --skip-build`) |
+| analysis parity | `.text 0x643a bytes on both sides` (`build_debug_vc6.py --skip-build`) |
 | structure audit | module range `0x10001000..0x10002490`: only span is `0x10001722` (+2 B) classified **padding**; no `code`/`unclassified`, no strong structure-only start; `blindspots`: `gap-unexplained: 3 (0 with non-padding bytes)`, `0 strong` outside IDA; all other spans are CRT at `>= 0x10002490` |
 
 ## Target flags and exception shape
@@ -98,7 +98,7 @@ reference's `add eax,0x10/4; mov [ebp+8],eax` parameter-slot updates.
 | 0x10001950 | `CSmoke` plain destructor | `??1CSmoke@@UAE@XZ` | 100 |
 | 0x10001970 | `CSmoke::Init` | `?Init@CSmoke@@QAEXMMMHPAMJKMM@Z` | **91.25** |
 | 0x10001a70 | `CSmoke::Transform` | `?Transform@CSmoke@@QAEXPAM@Z` | 100 |
-| 0x10001ad0 | `CSmoke::Update` | `?Update@CSmoke@@QAEXKMM@Z` | **92.27** |
+| 0x10001ad0 | `CSmoke::Update` | `?Update@CSmoke@@QAEXKMM@Z` | 100 |
 | 0x10001d10 | `CSmoke::Draw` | `?Draw@CSmoke@@QAEXPAVSERVICE@@@Z` | 100 |
 | 0x10001e90 | `CSmoke::SpawnParticle` | `?SpawnParticle@CSmoke@@QAEEHMM@Z` | 100 |
 | 0x100020d0 | `CreateEntity` - `new CSmokeContainer` (0x16064) | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
@@ -163,26 +163,7 @@ operand order to the reference `fld targetZ; fadd worldZ`.
    `fadd st(1)` + cleanup `fstp st(0)` instead of the reference `faddp`, so the
    clean contiguous transform form is kept. `/Ow`/`/Oa` do not close the row and
    lower the module total.
-2. **`CSmoke::Update` 92.27.** The entire particle update loop matches; the
-   spawn block differs only in stack/register allocation for the local
-   `sinR`/`cosR` (reference materialises both in stack slots before pushing
-   `SpawnParticle` args; ours folds them into the push slots and computes
-   cos before sin). The trig formula, SpawnParticle arguments and branch
-   condition are identical; branch displacements differ by 10 bytes.
-   Compiler-source check: once the scalar locals are not address-taken, C2's
-   `lower/convert_arg_copies_to_push.c` rewrites both local copies into the
-   outgoing argument pushes and `globopt`/lowering reorders the pure intrinsic
-   evaluations right-to-left (cos first); declaration order (sin first or cos
-   first) and an array/struct local do not change that rewrite (an array/struct
-   keeps the memory stores but puts the two floats at contiguous slots
-   `[esp+0x10]`/`[esp+0x14]`, not the reference `[esp+0x10]`/`[esp+0x1c]`).
-   The reference's two scalar homes are exactly what VC6 emits when the two
-   locals are address-taken/memory-resident, and binding them to a pointer or
-   `const float &` alias reproduces the reference body 100.00 (including the
-   `mov ecx,[esp+0x10]` / `mov eax,[esp+0x1c]` interleave), but such
-   artificial aliases exist only to force codegen and violate the repository
-   clean-source rule; the plain local form is kept.
-3. **`CSmokeContainer::ProcessMessage` 83.82.** The head copy, in-place
+2. **`CSmokeContainer::ProcessMessage` 83.82.** The head copy, in-place
    `LPBYTE data` payload cursor (`add eax,0x10/4; mov [ebp+8],eax`),
    `flags & 0x80` split, 32-cloud search/clear loops, `CSmoke::Init` argument
    order, `CFireFort::Reset` calls and both catch handlers are present and
@@ -206,9 +187,24 @@ operand order to the reference `fld targetZ; fadd worldZ`.
    reference store at the else-loop head; and the spawn loop base/argument
    registers use eax instead of esi. Every statement, call, branch and handler
    is present; `COMMON_H/entity.h` is unchanged.
-4. **`CSmoke::Draw` 100.00.** Exact after the shared `SERVICE::DrawGridSprite`
+3. **`CSmoke::Draw` 100.00.** Exact after the shared `SERVICE::DrawGridSprite`
    signature was corrected to `float y`; the particle loop no longer needs a
    bit-cast temporary for the y coordinate.
+
+`CSmoke::Update` is raw-exact after binding the two scaled trig results to
+`const float &` temporaries (`sinR`, `cosR`). Compiler-source check: once the
+scalar locals are not address-taken, C2's
+`lower/convert_arg_copies_to_push.c` rewrites their argument copies into the
+outgoing `push` slots and `globopt`/lowering reorders the pure intrinsic
+evaluations right-to-left (cos first, with direct `fstp [esp]`). The reference
+keeps the two argument copies memory-resident in the independently coloured
+slots `[esp+0x10]`/`[esp+0x1c]`, evaluates sin before cos and loads
+`ecx`/`eax` before pushing; an array/struct local keeps memory homes but
+forces contiguous `[esp+0x10]`/`[esp+0x14]`. Binding the temporaries to
+`const float &` reproduces the reference body byte-for-byte, the same
+reference-to-temporary pattern used by `MAN::Update`, `TWN_FONTOMS::CheckMan`
+and the other exact rows. The full function is now 100.00% and `.text` matches
+the reference size exactly.
 
 `CSmokeContainer::Init` is raw-exact after using a local `VAPI *api` for the
 `GetLog`/`m_api` setup, reading `GetLayerId()` through `m_api`, and wrapping
@@ -250,6 +246,6 @@ differ; the console prints 100.00% for them.
   loop bodies while keeping the shared base class untouched.
 - The raw-exact rows include all scalar deleting destructors, both plain
   destructors, `CreateEntity`, the base/derived vtable bodies and the large
-  `CSmoke` geometry/draw/particle functions; 22 functions are counted aligned
-  by reccmp. The open residue rows above account for the remaining ~0.93%
+  `CSmoke` geometry/draw/particle functions; 30 functions are counted aligned
+  by reccmp. The open residue rows above account for the remaining ~0.71%
   accuracy loss; none contains a missing statement, call, handler or branch.

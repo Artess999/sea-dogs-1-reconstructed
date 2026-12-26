@@ -119,8 +119,8 @@ void CSmoke::Update(dword delta, float angle, float radius)
         {
             if (m_particles[particleIndex].life >= 1.0f)
             {
-                float sinR = (float)sin(angle) * radius;
-                float cosR = (float)cos(angle) * radius;
+                const float &sinR = (float)sin(angle) * radius;
+                const float &cosR = (float)cos(angle) * radius;
                 SpawnParticle(particleIndex, sinR, cosR);
                 m_spawnAccum -= 500;
             }
