@@ -1753,3 +1753,21 @@ import or resource is missing.
   symbol names the locals, and the canonical catalogue symbols
   `?AddOneSkillPoint@CSStuff@@QAEXXZ` / `?DelOneSkillPoint@CSStuff@@QAEXXZ`
   anchor the identity.
+
+- **STATUS_UI_MANAGER::Dispatch (0x10013870) exact (2026-12-26):** row is now
+  `100%` (up from 99.51%; STATUS `--nolib` Accuracy/Progress remains 99.72%,
+  Implemented 229 / 229, 234 rows raw 100% / 7 below 100%, `.text` parity
+  `0x1b1ca`, `datacmp` 1078 variables / 0 issues, `verexp` empty, 12 vtables
+  100%). The sole diff was the first scan's `jle`/`mov edi,esi` schedule. An
+  explicit pointer `p = m_widgets` coalesced with index in one block and
+  scheduled `mov edi,esi` before `jle`; array indexing alone made C2 create a
+  pointer induction whose live-range tie stole `ebx` from the loop index (swapping
+  `ebx`/`edi` from the guard through `ProcessMessage`). Keeping a separate scan
+  counter `int i = 0; int index;` and assigning `index = i` on the found-widget
+  break (and `index = -1` on exhaustion) reproduces the reference
+  `xor ebx,ebx; test eax,eax; jle; mov edi,esi` schedule and register roles with
+  all 205 instructions exact. Naming recheck: no STATUS string mentions
+  `Dispatch` or `STATUS_UI_MANAGER`; the `iMsg`/`wParam`/`lParam` bytes occur
+  only in the `CLogBook::ProcessMessage` log string, and the canonical
+  `?Dispatch@STATUS_UI_MANAGER@@QAEKKKK@Z` symbol anchors the signature.
+  `method_queue.py refresh` removes the row from the queue.

@@ -175,22 +175,24 @@ dword STATUS_UI_MANAGER::Dispatch(dword iMsg, dword wParam, dword lParam)
         m_prevHover = -1;
     POINT pt;
     GetCursorPoint(&pt);
-    int index = 0;
-    UI_PANEL **p = m_widgets;
+    int i = 0;
+    int index;
     for (;;)
     {
-        if (index >= m_count)
+        if (i >= m_count)
         {
             index = -1;
             break;
         }
-        UI_PANEL *w = *p;
+        UI_PANEL *w = m_widgets[i];
         RECT rc = w->m_screenRect;
         OffsetRect(&rc, w->m_offsetX, w->m_offsetY);
-        if (PtInRect(&rc, pt) || (*p)->m_modal)
+        if (PtInRect(&rc, pt) || m_widgets[i]->m_modal)
+        {
+            index = i;
             break;
-        ++index;
-        ++p;
+        }
+        ++i;
     }
     if (m_hover >= 0)
         index = m_hover;
