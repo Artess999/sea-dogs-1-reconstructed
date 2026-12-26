@@ -172,6 +172,21 @@ and `WS_SLIDER.cpp`.
    one bar/knob reference) with an unchanged instruction stream.
    The function is behaviourally complete; remaining work is a VC6 stack-slot
    density + FPU live-range tie-break, not missing source.
+   A 2026-12-27 compiler-source pass confirmed the reference count tie directly:
+   the reference body has 13 stack-memory operands on the `rect` slot and 14 on
+   the shared `bar`/`knob` slot, while every source form that emits the
+   reference `bar.top` read reproduces the same 149 instructions modulo the
+   0x10 slot swap. Scalar temporaries (`barTop`/`barBottom`, field locals,
+   casts), inline getters/identity helpers returning `RECT_F`, explicit field
+   copies, `memcpy` copies, union aliases, reference/pointer aliases, bare/void
+   expressions, dead constant branches and duplicate stores are all folded or
+   canonicalized before `stack_frame_layout_pass`; no clean source construct
+   left one extra counted `rect` operand while preserving the reference
+   instruction stream. Late-pass candidates (`final_lowering_peepholes`,
+   `late_register_value_cse`, `late_stack_temp_forwarding`) only remove
+   duplicate stores through pointer-based memory (which do not count as stack
+   objects) or x87 register copies, so they cannot supply the missing `rect`
+   operand without changing the emitted body.
 2. **`Execute` 88.57 (was 79.14).** Logic and all call/branch targets match.
    Reordering the preamble to
    `offset; x; zone = delta; pos; m_dragOffset = offset;` (instead of
