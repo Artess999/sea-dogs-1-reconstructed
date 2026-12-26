@@ -1,9 +1,9 @@
 # STATUS - reconstruction record
 
-Status: **IN PROGRESS** (2026-12-26; reccmp closure not reached yet). All
+Status: **IN PROGRESS** (2026-12-27; reccmp closure not reached yet). All
 **229/229** reccmp function rows are implemented/matched at row level
-(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **99.74%**;
-`datacmp` **1078 variables / 0 issues**;
+(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **99.82%**;
+`datacmp` **1079 variables / 0 issues**;
 empty `verexp`; all **12 vtables 100%**; annotations lint clean and the PE
 missed-method audit clean (`gap-unexplained: 0`, `0 strong` outside-IDA).
 The target remains IN PROGRESS until reccmp closure. Rows below 100% are
@@ -17,9 +17,9 @@ present).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.74%**, Progress **99.74%**, Implemented **100.00% (229 / 229)** |
-| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 235 rows raw 100%, 6 rows below 100% |
-| `reccmp-datacmp --all --verbose` | **1078 variables, 0 issues** (`_holdrand` from `rand.obj` is not a PDB public) |
+| `reccmp --nolib` | Accuracy **99.82%**, Progress **99.82%**, Implemented **100.00% (229 / 229)** |
+| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 237 rows raw 100%, 4 rows below 100% |
+| `reccmp-datacmp --all --verbose` | **1079 variables, 0 issues** (`_holdrand` from `rand.obj` is not a PDB public) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **12 tables, 100%**: `Entity` `0x1001d120`, `STATUS_IDF` `0x1001d144`, `CLogBook` `0x1001d2f8`, `STATUS` `0x1001d45c`, `CSChest` `0x1001d798`, `CSGoods` `0x1001da3c`, `CSShip` `0x1001dc34`, `CSStuff` `0x1001dec0`, `CControl` `0x1001dee8`, `CButton` `0x1001df08`, `CEdit` `0x1001df28`, `CScroll` `0x1001df48` |
 | `.text` | accepted/analysis parity `.text 0x1b1ca bytes on both sides` (`build_debug_vc6.py --target STATUS`) |
@@ -903,6 +903,29 @@ Catalogue/name decisions checked against the reference PE and PDB:
   `eax`; none yields the mixed reference pair without volatile. No prohibited
   volatility/asm was added; row remains raw **93.71%**, STATUS reccmp
   `--nolib` Accuracy/Progress **99.73%**, Implemented **229 / 229**.
+- **CSStuff::ButtonCallback (0x1000E3E0) closure and REA/naming recheck
+  (2026-12-27):** row is now raw **100.00%** (up from 94.08%); STATUS
+  `--nolib` Accuracy/Progress **99.74 -> 99.82%**, Implemented **229 / 229**,
+  `.text` parity `0x1b1ca`, `datacmp` **1079 variables / 0 issues**, `verexp`
+  empty, 12 vtables 100%, annotations lint clean, `blindspots`
+  `gap-unexplained: 0` (0 strong), structure audit clean. The sole residual
+  was the case-13 multiply operand (`imul ebx,[ebp-0x14]` vs `imul ebx,eax`):
+  not the multiply source shape, but the preceding loop shape. Writing the
+  case-13 affordability loop with the cached `CalculateVirtualMoney()` result
+  (`int virtualMoney = self->CalculateVirtualMoney(); while (virtualMoney < 0)
+  { --self->m_crewAmount; virtualMoney = self->CalculateVirtualMoney(); }`)
+  inside the case-13 block makes C2 use the `count` home memory operand in
+  the multiply and removes the 1-byte branch/jump-table displacement shift,
+  while every other instruction (prologue, both multiplies' result path, both
+  EH catch handlers) stays identical. REA IDA/Ghidra pseudocode confirms the
+  reference loop evaluates `CalculateVirtualMoney()`, decrements
+  `m_crewAmount`, and re-evaluates until non-negative; the cached
+  `virtualMoney` name follows that role (no reference string names locals;
+  canonical `"CSStuff::ButtonCallback(CButton *b, char *Temp)"` anchors method
+  and parameters; `clicked`/`count`/`shift` names rechecked against the
+  IDA/Ghidra temporaries). Remaining below-100 rows are
+  `STATUS::Execute` 88.09%, `CSStuff::CalculateVirtualMoney` 89.32%,
+  `STATUS_PATH::ResolveIni` 93.19%, `STATUS_PATH::ResolveAt` 87.19%.
 - **STATUS_EditTextCallback (0x100068C0) exact and REA recheck (2026-12-23):**
   row is now `100%`. REA IDA/Ghidra bodies confirm the edit-text layout body:
   `m_redraw = 1`, `BlitRect`, `GetFont`, vertical centering with the

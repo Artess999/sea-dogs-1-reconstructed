@@ -962,9 +962,15 @@ void __fastcall CSStuff::ButtonCallback(CButton *b, char *Temp)
                     self->DrawCrew();
                     break;
                 case 13:
+                {
                     self->m_crewAmount += shift * count;
-                    while (self->CalculateVirtualMoney() < 0)
+                    int virtualMoney = self->CalculateVirtualMoney();
+                    while (virtualMoney < 0)
+                    {
                         --self->m_crewAmount;
+                        virtualMoney = self->CalculateVirtualMoney();
+                    }
+                }
                     if (self->m_crewMode == 8 && g_tavernInfo)
                     {
                         int diff = g_tavernInfo->m_crewAvailable - self->m_crewAmount;
