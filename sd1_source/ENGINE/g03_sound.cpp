@@ -830,31 +830,35 @@ int CSOUND::ControlMusic(int value)
 int CSOUND::InitMusic()
 {
     ReleaseStreams();
-    if (CoCreateInstance(g03_clsidFilterGraph, NULL, CLSCTX_INPROC_SERVER, g03_iidGraphBuilder, (LPVOID *)&m_graph) < 0)
+    if (CoCreateInstance(g03_clsidFilterGraph, NULL, CLSCTX_INPROC_SERVER, g03_iidGraphBuilder, (LPVOID *)&m_graph)
+        >= 0)
     {
-        m_graph = NULL;
-        return 0;
+        if (m_graph->QueryInterface(g03_iidMediaControl, (void **)&m_mediaControl) < 0)
+        {
+            ReleaseStreams();
+            return 0;
+        }
+        if (m_graph->QueryInterface(g03_iidMediaSeeking, (void **)&m_mediaSeeking) < 0)
+        {
+            ReleaseStreams();
+            return 0;
+        }
+        if (m_graph->QueryInterface(g03_iidBasicAudio, (void **)&m_basicAudio) < 0)
+        {
+            ReleaseStreams();
+            return 0;
+        }
+        m_musicDisabled = 0;
+        return 1;
     }
-    if (m_graph->QueryInterface(g03_iidMediaControl, (void **)&m_mediaControl) < 0)
-    {
-        ReleaseStreams();
-        return 0;
-    }
-    if (m_graph->QueryInterface(g03_iidMediaSeeking, (void **)&m_mediaSeeking) < 0)
-    {
-        ReleaseStreams();
-        return 0;
-    }
-    if (m_graph->QueryInterface(g03_iidBasicAudio, (void **)&m_basicAudio) < 0)
-    {
-        ReleaseStreams();
-        return 0;
-    }
-    m_musicDisabled = 0;
-    return 1;
+    m_graph = NULL;
+    return 0;
 }
 
 // 0x424830
+// Keep the reference call boundary: the original rebuild calls ReleaseStreams
+// from InitMusic instead of expanding it at the four call sites.
+#pragma auto_inline(off)
 #pragma warning(push)
 #pragma warning(disable : 4716)
 dword CSOUND::ReleaseStreams()
@@ -883,6 +887,7 @@ dword CSOUND::ReleaseStreams()
 }
 
 #pragma warning(pop)
+#pragma auto_inline(on)
 
 // 0x424890
 void CSOUND::SetMasterVolume(float factor)
