@@ -2300,3 +2300,32 @@ inline `__asm` blocks in four ENGINE bodies.
   **92.62%**, Implemented **545/545**, `datacmp --all --verbose` **505
   variables / 0 issues**; `method_queue.py refresh` removes the row from the
   queue.
+
+## CSOUND::SetSoundParam (2026-12-26)
+
+- `CSOUND::SetSoundParam` (`0x4237F0`) is raised from 33.18% to **72.15%**.
+  REA (`ref/rea/ida/ENGINE/asm/4237F0.asm`, Ghidra dump) confirms the dsound /
+  `m_soundDisabled` guard, signed `soundIdx = id & 0xFFFF` / `sub = id >> 16`
+  extraction (with negative ids using `value` for both), the 3/0/1/2 switch,
+  the 2D `SetPan`+`SetVolume` path, and the 3D volume-distance and
+  pan-angle path.
+- Functional fixes from REA: `g_f_one_1` and `g_f_zero` replace literals; the
+  positional path copies the three source floats into `pc[3]`, stores them to
+  `m_sounds[...].m_pos[3]`, uses `atan(axis2Dot / axis1Dot)` (reference
+  `fdiv`/`fld1`/`fpatan`, not `atan2` with a literal), and clamps volume/pan
+  with the reference `if (vol > 0) ... else if (vol < -10000) ...` shape.
+  `g03_sound.h` keeps the existing `m_x`/`m_y`/`m_z` fields and adds a
+  layout-preserving `m_pos[3]` union view.
+- Naming recheck: the canonical symbol
+  `?SetSoundParam@CSOUND@@QAEHIHH@Z` confirms the method and
+  `(unsigned int, int, int)` signature; no reference string names the method
+  or its parameters, so the semantic `id`/`type`/`value` names remain.
+- Remaining residue is VC6 register/stack tie-break: the reference keeps `id`
+  in `ecx` and reloads `value` per case, while our build keeps `value` in
+  `ecx` and `id` in `eax`; this swaps the dead argument slots for the local
+  base/dx/dy/dz values, keeps `dist` in the x87 stack instead of
+  `fstp`/`fld`, and gives a different case-1/2 block register layout. No
+  missing branch, statement or handler remains.
+- Verification: `reccmp --nolib` SetSoundParam **72.15%**, ENGINE
+  Accuracy/Progress **92.62%**, Implemented **545/545**; method queue entry
+  marked done as below 100 after the residue above was recorded.

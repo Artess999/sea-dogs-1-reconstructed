@@ -22,9 +22,18 @@ struct G03_SUBSOUND
     int m_volume;  // +0x00  -10000..0
     int m_pan;     // +0x04  -10000..10000
     int m_mode;    // +0x08  0 = 3D positional, 1 = 2D default
-    float m_x;     // +0x0C
-    float m_y;     // +0x10
-    float m_z;     // +0x14
+
+    union
+    {
+        struct
+        {
+            float m_x;  // +0x0C
+            float m_y;  // +0x10
+            float m_z;  // +0x14
+        };
+
+        float m_pos[3];  // +0x0C .. +0x14
+    };
 };
 
 struct G03_SOUND_ENTRY
