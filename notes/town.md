@@ -2512,3 +2512,36 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   rects) are retained. The four-pointer call to the eight-conversion
   `g_strFormatInt8` is recorded as an original-engine bug
   (`docs/original-engine-bugs.md` item 31).
+
+## `TWN_SHIPYARD::UpdateInfo` highlight-order refinement (2026-12-26)
+
+- Functional identity rechecked against REA IDA disassembly `0x10006120`
+  (1793 bytes): the reconstruction has every statement, branch, call and
+  handler of the reference; the remaining single diff hunk is only the VC6
+  register-colouring/scheduling tie-break in the first row-render block.
+- The highlight `RECT` field assignments were in the wrong source order
+  (`left`, `top`, `right`, `bottom`). Trying all 24 assignment orders with
+  VC6 shows `left`, `bottom`, `right`, `top` produces the reference store
+  order and reduces the function residue to one hunk: raw matching
+  **97.29%** (from **96.02%**), TOWN Accuracy/Progress **99.77% / 99.77%**.
+- Remaining residue is one compiler tie-break, not missing work: the
+  reference keeps the reloaded `height` value live across the
+  `row - m_scroll->m_scrollPos` subtraction in `edx` (so `eax` serves
+  `m_rect.top`/`m_rect.left`, `m_selectedRow` is compared in memory, and
+  the highlight args/schedule match), while our build colors that reload
+  into `eax` after `sub esi, eax` (spilling `m_selectedRow` to `edx` and
+  shifting the same block's store order). Source probes under SP3 8447
+  (commutative/cast/unsigned/split/compound y-expression forms, local
+  aliases, declaration order/scope/name changes, comparison operand swaps,
+  `while`/`for` loop forms, `register`, zero-init, blank lines, and all 24
+  highlight assignment orders) all canonicalized to the same schedule; the
+  RTM backend produces the same block. Forcing `edx` would require
+  forbidden dummy/volatile/inline-asm tricks, so the clean source with the
+  best matching field order is retained and the residue is recorded here.
+- Naming recheck: decorated symbol `?UpdateInfo@TWN_SHIPYARD@@QAEXXZ`
+  confirms `void __thiscall TWN_SHIPYARD::UpdateInfo()`. No reference TOWN
+  DLL string mentions `UpdateInfo`; the semantic local names are retained.
+- Re-measured TOWN: Accuracy/Progress **99.77% / 99.77%**, Implemented
+  **210 / 210**, **205/210** exact function rows, `.text` parity
+  `0x1856a bytes on both sides`, `datacmp` 862 variables / 0 issues, 10/10
+  vtables 100%, `verexp` empty, `annotations_lint --strict` clean.

@@ -914,9 +914,9 @@ void TWN_SHIPYARD::UpdateInfo()
                 {
                     RECT highlight;
                     highlight.left = left;
-                    highlight.top = y;
-                    highlight.right = m_editShip->m_rect.right;
                     highlight.bottom = y + height;
+                    highlight.right = m_editShip->m_rect.right;
+                    highlight.top = y;
                     TWN_BlitRect(static_cast<int>(m_screenSurface), static_cast<int>(g_whiteOverlayImage), &highlight,
                                  0);
                 }
