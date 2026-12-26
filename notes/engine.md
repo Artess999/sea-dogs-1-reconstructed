@@ -2675,3 +2675,19 @@ inline `__asm` blocks in four ENGINE bodies.
   `.text` parity **0x2f56a bytes on both sides**, `datacmp --all --verbose`
   **504 variables / 0 issues**; the row remains below 100 and is marked
   `done` in the method queue as reccmp symbolization residue.
+
+## LAYER::FindRoot (2026-12-26)
+
+- `LAYER::FindRoot` (`0x415640`) closes at **100.00%** matching (was 99.21%).
+  The remaining diff was the loop's next-parent test order:
+  `test esi,esi; mov eax,esi; jge` against the reference `mov eax,esi;
+  test eax,eax; jge`.
+- Source shape: comparing `parentNode->u.f.parentId` with `parent` and then
+  assigning `parent = parentNode->u.f.parentId` again makes VC6 CSE merge the
+  two loads into one `mov esi,[edx+0x20]` but keeps the copy into `eax` before
+  the sign test, matching the reference exactly without changing behaviour.
+- Naming recheck: reference trace string `"LAYER::FindRoot(long child_id)"`
+  confirms `FindRoot` and `child_id`.
+- Verification: `reccmp --nolib` FindRoot **100.00%**, ENGINE
+  Accuracy/Progress **97.88% / 97.52%**, `.text` parity **0x2f56a bytes on
+  both sides**; `method_queue.py refresh` removes the row from the queue.

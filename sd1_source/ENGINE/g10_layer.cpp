@@ -199,10 +199,9 @@ int LAYER::FindRoot(long child_id)
             if (!parentNode)
                 return -1;
 
-            int grand = parentNode->u.f.parentId;
-            if (grand == parent)
+            if (parentNode->u.f.parentId == parent)
                 return -1;
-            parent = grand;
+            parent = parentNode->u.f.parentId;
             if (parent < 0)
                 return parentNode->u.f.id;
 
