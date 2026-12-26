@@ -2,10 +2,10 @@
 
 ## Result (refined pass)
 
-- reccmp (`--nolib`): **Accuracy 98.76%**, **Progress 98.76%**,
+- reccmp (`--nolib`): **Accuracy 98.55%**, **Progress 98.55%**,
   **Implemented 100.00% (41 / 41)**, vtables 3 / 3 **100%**
   (`Entity`, `LAND_SECTOR_IDF`, `LAND_SECTOR`).
-- `datacmp --all --verbose`: **198 variables, 0 issues**.
+- `datacmp --all --verbose`: **199 variables, 0 issues**.
 - `verexp`: empty. `annotations_lint.py`: clean (exit 0).
 - `ref_inventory.py --target land_sector --check-catalogue
   reccmp/annotations/land_sector.cpp`: pass (exit 0); all 40 module bodies
@@ -138,20 +138,22 @@ Refinements made during matching:
 - `f5` 86.21%: reference has four extra unaccessed stack slots
   (frame `0x222dc` vs `0x222cc`); our ctor/dtor/return body is instruction-
   identical apart from those offsets.
-- `Execute` 96.30% (79.05 -> 96.30%): source aligned to the reference slot/hash
-  layout and control-flow shape. `SetVector` is now used for both render-node
-  position/colour assignments as well as state scale (four extra inline vector
+- `Execute` 93.16%: source aligned to the reference slot/hash layout and
+  control-flow shape. `SetVector` is used for both render-node
+  position/colour assignments as well as state scale (five inline vector
   triplets, matching the reference temp copies), the scan loop is a `while`
   loop with the reference `SelectNextEntity`/`GetEntity` update block, and the
-  local names/declaration order reproduce the reference slots
-  (`xDelta`/`zDelta`/`rotX`/`rotZ`, `scanModel`, `location`, `exitIndex`,
-  `scanId`, `destination[20]`, `lightNode`, `effectState`). The distance check
-  is the clean direct `sqrt` expression; the reference's inlined CalcDistance
-  helper adds four slots and eight store/load instructions but makes the
-  vector temp slots miss the reference offsets, dropping the measured row to
-  91.21%. `SetVector(CVECTOR&)` assigns `z,y,x` so the all-ones state
-  scale stores match the reference order. `SetNodeVector(CVECTOR&)` keeps
-  `x,y,z` and matches all four render-node copies.
+  outer-scope local names reproduce the reference frame offsets through
+  `lightNode` (`xDelta` bucket 2 at `-0x18`, `zDelta` 4 at `-0x1c`,
+  `scanModel` 6 at `-0x20`, `location`/`exitIndex` 8 at `-0x24/-0x28`,
+  `scanId` 9 at `-0x2c`, `rotX` 12 at `-0x30`, `rotZ` 14 at `-0x34`,
+  `destination`/`lightNode` 15 at `-0x48/-0x4c`). The distance check is the
+  clean direct `sqrt` expression; an inlined `CalcDistance` helper adds four
+  slots and eight store/load instructions but moves the five SetVector temp
+  triples down by `0x10`, dropping the measured row to 88.25%.
+  `SetVector(CVECTOR&)` assigns `z,y,x` so the all-ones state scale stores
+  match the reference order. `SetNodeVector(CVECTOR&)` keeps `x,y,z` and
+  matches all four render-node copies.
 - `ProcessMessage(dword,dword,dword)` 86.21% (82.35 -> 86.21%): adds the
   reference `LAND_SECTOR_IDF recordReader;` declaration before `return 1;`, so
   the ctor (`0x10001400`), return-temp store and dtor (`0x100014d0`) match the
@@ -181,9 +183,9 @@ Exact per-function reccmp percentages from the final analysis build:
   `CreateEntity`, destructor, `f2`, `Realize`, `setfantom`, `loadpoint`,
   `LoadLocatinFile`, `LoadLocSound`, `CheckModelType`,
   `CalculateVirtualWeight`, `_srand`, vtables).
-- 98.84 `LoadGoodsWeight`; 96.30 `Execute`; 96.10 `LoadLocation`; 91.22
-  `setzombie`; 90.87 `ProcessMessage(LPBYTE)`; 89.47 `Check_dlg`; 86.21
-  `ProcessMessage(dword,dword,dword)`.
+- 96.26 `LoadGoodsWeight`; 95.44 `LoadLocation`; 93.16 `Execute`; 91.00
+  `setzombie`; 89.97 `ProcessMessage(LPBYTE)`; 88.89 `Check_dlg`; 86.00
+  `ProcessMessage(dword,dword,dword)` (current reccmp report).
 - `Check_exit` is 100% raw and effective.
 
 The remaining stack-slot differences are reference-only unaccessed frame
@@ -463,49 +465,60 @@ REA IDA/Ghidra (`ref/rea/*/land_sector/asm/10001E10.asm` and
 early guards, zombie scan/rotation/selection, `Check_dlg`/`Check_exit` popup
 and location lookup, effect creation with five `SetVector` copies, and the
 sound timer branches, plus both catch funclets. The clean source keeps every
-statement, branch, call and field store; reccmp reports 0.9630225 with only
-codegen residue:
+statement, branch, call and field store; current reccmp reports `0.931571`
+(93.16%) with only codegen/layout residue:
 
-- Reference frame is `0xa0`, ours `0x8c`. Reference has the inlined
-  `CalcDistance` helper's four float temporaries at `-0xa4..-0x98` (four
-  stores plus four memory-operand `fld`/`fsub`s). Our direct `sqrt` expression
-  loads the fields straight into x87 (same formula/result, no helper slots).
-  Restoring the helper source reproduces those eight instructions but changes
-  C2 temp allocation order, moving the five `SetVector` triplets off the
-  reference `-0x58..-0x90` slots and lowering the row to 91.21%; the direct
-  form is therefore kept because it maximizes functional code alignment.
-- Reference also has an unreferenced 4-byte slot at `-0x14` (and
-  `effectState` at `-0x50`); ours occupies `-0x14` with `effectState` and
-  leaves the reference state slot unmatched. Adding a dead local to restore
-  the exact frame would violate the AGENTS dummy-locals rule.
-- Reference early-return blocks are three inline `mov eax,1; jmp epilogue`
-  blocks; ours shares one `mov eax,1` return block after the catch handler.
-  Source shapes probed with the module flags (sequential `if`, braces,
-  `else if`, nested `if`s, single outer return, declarations before/inside
-  `try`) all produce the shared block, so this is a VC6 block-layout
-  tie-break, not a missing statement.
-- The `xDelta = rotX` copy picks `mov ecx` in the reference and `mov eax`
-  in ours (register tie-break); the `Send_Message` vtable temp is `-0x98`
-  vs reference `-0xac` (same missing helper/dead frame slots); the loop
-  back-edge jump displacement differs with the shorter direct-distance code.
-- Compiler-source recheck (2026-12-26): the reference four-store distance
-  block matches an inlined `CalcDistance(playerX, playerZ, scanX, scanZ)`
-  helper with float parameters (the float-parameter form reproduces the
-  exact load/store order), but C2 assigns the inlined callee's locals before
-  the `SetVector`/`SetNodeVector` inline locals, shifting all five triplets
-  to `-0x68..-0xa0` (frame `0x9c`) and measuring 91.21%, so the direct
-  expression stays. The early-return shared block persists across `while`,
-  `for(;;)`, `for`-header, declaration placement before/inside `try` or
-  after the guards, explicit `== 0`/`!= 0` comparisons and explicit `dword`
-  return casts; C2's `duplicate_exit_block_into_predecessors` only duplicates
-  the reduced probe's exit block when the runtime function's predecessor
-  layout is absent, so no clean source form forces the inline guard blocks.
+- Frame `0xa0` (reference) versus `0x8c` (ours). C1XX emits locals in
+  `(scope, ident_key(name) & 0xf)` order (`c1xx/declarations/hash_scope_emit_il.c`
+  with `ident_key = (h >> 16) ^ (h & 0xffff)`, `h = h*4 + (h >> 4) + c`,
+  newest declaration first within a bucket), and C2's
+  `stack_frame_layout_pass` allocates homes in that order
+  (`c2/ir/fe_symbol_assign_frame.c` -> `frame_alloc_local`). Our outer-scope
+  names place `xDelta` 2, `zDelta` 4, `scanModel` 6, `location`/`exitIndex` 8,
+  `scanId` 9, `rotX` 12, `rotZ` 14 and `destination`/`lightNode` 15 at the
+  exact reference offsets `-0x18..-0x4c`. The `-0x14` slot is the reference's
+  unreferenced bucket-0/1 outer local; our `effectState` (bucket 0) fills that
+  slot so all later outer slots stay aligned, while the reference's
+  `effectState` is a nested-scope local at `-0x50` (catch `e` at `-0x54`).
+  Restoring the nested scope without an unused bucket-0/1 declaration would
+  shift every outer local by `0x4`; adding a dead local solely for the slot
+  is forbidden by the AGENTS dummy-locals rule.
+- The reference four-store distance block is an inlined
+  `CalcDistance(playerX, playerZ, scanX, scanZ)` float-parameter helper
+  (formal order matches the `-0x98/-0x9c/-0xa0/-0xa4` loads/stores and the
+  `fld/fsub` order). With the current source its C2 inline parameter group is
+  allocated at `-0x58..-0x64` before the five `SetVector` `CVECTOR` temp
+  groups, shifting all 15 SetVector slots down by `0x10` (frame `0x9c`) and
+  measuring 88.25%; the clean direct `sqrt` expression keeps all five
+  SetVector triples at the reference `-0x58..-0x90` and is kept.
+- Reference early-return blocks are three inline `je skip; mov eax,1; jmp
+  epilogue` blocks with the catch funclets after the epilogue; ours merges the
+  three `return 1` guards into one shared `mov eax,1` block after the catch
+  funclets (branches `jne/je shared`) and ends the normal path with
+  `mov eax,esi; jmp epilogue`. C2 pipeline evidence
+  (`c2/driver/compile_functions.c`): the first `jump_optimize` runs with
+  `g_jumpopt_no_crossjump = 1`, then `final_lowering_peepholes`,
+  `g_jumpopt_no_crossjump = 0`, and a second `jump_optimize` runs; the shared
+  exit-block merge is optimizer residue. Probed source shapes under the module
+  flags all normalize to the shared block: braces/`else`/nested `if`, explicit
+  gotos, constant/helper-return/enum/ternary/cast/const/volatile local forms,
+  `do { } while (0)`, `while`/`for(;;)` loop headers, declaration placement
+  before/inside `try`/after guards, condition polarities and explicit
+  `==0`/`!=0` forms. Only disabling `g_opt_global` (e.g. `#pragma
+  optimize("g", off)`) reproduces the raw inline guard blocks, but it changes
+  the whole function's frame/prologue and is not the reference codegen.
+- Remaining tie-breaks: the `xDelta = rotX` copy uses `ecx` in the reference
+  and `eax` in ours; the `Send_Message` vtable spill is `-0x98` vs `-0xac`
+  (the missing helper/unused slots); the loop back-edge displacement follows
+  the shorter direct-distance body. No reference statement, branch, handler,
+  call or field store is missing.
 
 Naming recheck: the reference EH name string is
 `long LAND_SECTOR::Execute(DWORD DeltaTime)`; the function, parameter and
-field accesses match it, and no reference string names the locals. The
-semantic local names (`xDelta`, `zDelta`, `rotX`, `rotZ`, `scanModel`,
-`location`, `exitIndex`, `scanId`, `destination`, `lightNode`,
+field accesses match it (`dword` is the project's `unsigned long` base return
+type, codegen-identical to the string's `long`), and no reference string names
+the locals. The semantic local names (`xDelta`, `zDelta`, `rotX`, `rotZ`,
+`scanModel`, `location`, `exitIndex`, `scanId`, `destination`, `lightNode`,
 `effectState`) are kept and hash-aligned to the reference frame slots.
 `CalcDistance` is not named by any reference string; its inlined form is
 described above.
