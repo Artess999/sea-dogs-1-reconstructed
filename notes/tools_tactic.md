@@ -54,6 +54,45 @@ Cflags added for `TOOLS_TACTIC` in `tools/recon/targets.json`:
 | 0x10003210 | `TACTIC::DrawShips` | 81.41% | FPU/x87 expression scheduling and stack-slot local layout; counts declared after the VAPI formation calls, bounds test written as `> radiusSq` with `outOfBounds` first, and float marker offsets now match the reference branch/schedule prefix; remaining transform/marker `rotatedY` spill/store order, prologue x87 copies, `InitQuad` copy register order and scalar slot permutation are compiler tie-breaks. |
 | 0x100037a0 | `TACTIC::Realize` | 90.36% | x87 expression/store scheduling in the wind-quad transform (`x` evaluated before the `rotatedY` spill/reload in our build) and register order in the outgoing `g_mapRect` by-value copy for `InitQuad`; array stack-slot order, initialization/reset/loop and function body match; behavior complete. |
 
+## `TACTIC::Realize` residue check (2026-12-26)
+
+Functional identity rechecked against the IDA dump (`ref/rea/ida/TOOLS_TACTIC/asm/100037A0.asm`):
+all render-state save/restore calls, wind-quad initialization/reset/transform,
+sector-map loop, `DrawShips` call and the two `InitQuad`/`DrawProjectedTriangles`
+pairs are present and in the reference field/call order. Only two codegen
+residues remain:
+
+- Wind-quad transform loop (`0x1000392b..0x10003974`): the reference computes
+  `rotatedY = offsetY * cosAngle - offsetX * sinAngle`, stores it with
+  `fstp dword ptr [esp+0x38]` before `x`, then reloads it for `y` (`fld`). Our
+  `/Og` build evaluates the `x` chain before `rotatedY` and keeps the value in
+  x87 (`fst`, no reload). Under `/Od` alone the same source emits the reference
+  order `rotatedY, x, y`, so this is C2's `/Og` x87 live-range/scheduling
+  decision, not a missing statement. The reference and our build have the same
+  frame slots (`cornerXOffsets` 0x10, `cornerYOffsets` 0x20, `rotatedY` 0x38,
+  `screenHeight` 0x40, `screenWidth` 0x48) and identical setup/teardown code.
+- `InitQuad(mapBorder, g_mapRect)` by-value copy (`0x10003a9c..0x10003ac7`):
+  reference uses `edx` as the outgoing stack destination, `eax` as the dword
+  source temp, and sets `ecx = mapBorder` before the stores; our build uses
+  `ecx` as destination with `edx`/`eax` temps and sets `ecx` after. A local
+  `RECT_F` copy variant produced an `edi`/`esi` four-dword copy (not reference)
+  and was reverted.
+
+Compiler-source checks (`D:\msvc6-research`): `c2/x87/x87_score_live_ranges.c`,
+`x87_queue_live_ranges.c` (queue tie is the tuple ordinal),
+`c2/regalloc/allocate_x87_live_ranges.c`, `build_live_ranges.c`,
+`c2/frame/sort_stack_slots_by_density.c` and the `MSVC6-tooling` `/Od`
+name-hash/density probes. Source variants tried without matching the reference:
+reordered offsets/statements, uninitialized vs initialized declarations,
+function-scope hoisting of locals, explicit casts, float/double offset types,
+const/register, inline `rotatedY` cast, pointer/array/struct wrappers, array
+declaration swaps, moved declarations/functions, and `/O`/`/G` flag subsets and
+CPU targets. Any extra float cast or wrapper changes the stack-slot density
+sort and shifts the otherwise matching frame; no clean source form produced the
+reference `fstp`/`fld` schedule while keeping the reference frame and block 1.
+The row remains a VC6 compiler scheduling/register-allocation tie-break at
+90.36% (`Implemented` stays 100%, `datacmp` 0 issues).
+
 All other bodies are 100% in reccmp (`BuildSaveBlock` and `LoadTactic` show
 as `100.00%*` in the CLI rounded display; raw JSON matching is 0.9960 /
 0.9971 as listed above).
