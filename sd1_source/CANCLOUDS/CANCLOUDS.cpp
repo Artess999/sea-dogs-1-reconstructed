@@ -85,21 +85,22 @@ dword CANCLOUDS::ProcessMessage(LPBYTE pData)
     if (!pData)
         return 0;
 
-    MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
+    CANCLOUDS_HEAD_STORAGE header;
+    header.head = ((MESSAGE_CURSOR *)pData)->head;
     CANCLOUDS_MESSAGE_CURSOR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
 
-    if (head.type == 0x0E)
+    if (header.head.type == 0x0E)
     {
         m_offsetX = *cursor.floats++;
         m_offsetY = *cursor.floats++;
         m_offsetZ = *cursor.floats++;
 
-        float angle = cursor.floats[1];
         float radius = cursor.floats[0];
+        header.fields.angle = cursor.floats[1];
 
-        m_directionX = (float)sin(angle) * (float)cos(radius);
+        m_directionX = (float)sin(header.fields.angle) * (float)cos(radius);
         m_directionY = -(float)sin(radius);
-        m_directionZ = (float)cos(angle) * (float)cos(radius);
+        m_directionZ = (float)cos(header.fields.angle) * (float)cos(radius);
 
         if (m_node)
         {

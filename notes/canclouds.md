@@ -1,24 +1,24 @@
 # CANCLOUDS — smoke cloud record
 
-Status: **IN PROGRESS** (2026-12-23). First pass done: 10/10 module bodies
+Status: **IN PROGRESS** (2026-12-26). First pass done: 10/10 module bodies
 implemented and matched, `datacmp` 0 issues, `verexp` empty, both vtables 100,
-PE audit clean. Two rows are open (`ProcessMessage` 87.50 and `Execute` 86.32);
-both are compiler codegen tie-breaks (register allocation, stack-slot reuse and
-instruction order), and no statement is missing.
+PE audit clean. `ProcessMessage` is closed at 100.00; one row is open
+(`Execute` 86.68), a compiler codegen tie-break (register allocation, stack-slot
+order and instruction order), with no statement missing.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.38%**, Progress **97.38%**, Implemented 10/10 |
+| `reccmp --nolib` | Accuracy **98.67%**, Progress **98.67%**, Implemented 10/10 |
 | `datacmp --all` | 3 variables, 0 issues (`s_rand_scale`, `g_texture`, `g_eventData`) |
 | `verexp` | empty |
 | `vtable` | 2 tables, 100% |
-| `.text` | ref `0x4872`, ours `0x4852` (32 bytes short) |
+| `.text` | ref `0x4872`, ours `0x4862` (16 bytes short) |
 | `.rdata` | accepted `0x8bf` on both sides; analysis `0x8df` (debug directory) |
 | `.data` | ref `0xd40`, ours `0xd20` |
 | `.reloc` | `0x5a6` on both sides |
-| toolchain | VS6 **SP3** (`0x0b/8447` module object, **one** TU) + RTM `VC98\LIB`, `/ML`; Rich identical including counts, `COMPILER-MATCH` |
+| toolchain | VS6 **SP3** (`0x0b/8447` module object, **one** TU) + RTM `VC98\LIB`, `/ML`; target flag `/Ow`; Rich identical including counts, `COMPILER-MATCH` |
 
 ## Inventory
 
@@ -37,8 +37,8 @@ code is the prefix `0x10001000..0x100017d6`; `0x100017e0` is `??2`
 | 0x10001070 | folded `ret 8`, returns 0 group | `?f4@Entity@@UAEKKK@Z` (survivor) | 100 |
 | 0x10001080 | `Init(api)` (247 B) | `?Init@CANCLOUDS@@UAEKPAX@Z` | 100 |
 | 0x10001180 | `f4(a,b)` — draw pass (312 B) | `?f4@CANCLOUDS@@UAEKKK@Z` | 100 |
-| 0x100012c0 | `ProcessMessage` (235 B) | `?ProcessMessage@CANCLOUDS@@UAEKPAUMESSAGE@@@Z` | 87.50 |
-| 0x100013b0 | `Execute(delta)` - spawn/update (1063 B) | `?Execute@CANCLOUDS@@UAEKK@Z` | 86.32 |
+| 0x100012c0 | `ProcessMessage` (235 B) | `?ProcessMessage@CANCLOUDS@@UAEKPAUMESSAGE@@@Z` | 100 |
+| 0x100013b0 | `Execute(delta)` - spawn/update (1063 B) | `?Execute@CANCLOUDS@@UAEKK@Z` | 86.68 |
 
 `CreateEntity` is `new CANCLOUDS` (size `0x47C`); the base vtable at
 `0x100060C0` shares the Entity destructor and the three stubs. The derived
@@ -127,20 +127,20 @@ The event is **5 arguments** here: `VAPI_SEND_COMMAND_OF(m_api)(m_api, 0x0C, 0, 
 
 ## Residues
 
-1. **`ProcessMessage` 87.50.** Every statement matches. Hoisting the cursor
-   initialization out of the type branch reproduces the reference prologue and
-   head copy (`add eax,0x10` before the header copy, payload pointer kept in
-   `eax`). Remaining differences are VC6 stack-slot/FPU tie-breaks: the
-   reference keeps `radius` in the x87 stack, spills `angle` into the reused
-   head slot `[esp+8]`, stores `cos(radius)` in the dead argument slot
-   `[esp+0x18]` (frame `0x10`); ours evaluates angle first, keeps both in the
-   x87 stack and reloads them, or (with radius-first declarations) puts `angle`
-   in the argument slot and `cos(radius)` in a new local slot (frame `0x14`),
-   which shifts every displacement. The offset-copy load order and the two
-   node-vtable call registers (`eax`/`edx`) also differ. The trig sequence,
-   radius/angle math, wind formula and node slot offset match instruction for
-   instruction.
-2. **`Execute` 86.32.** Every statement matches; the reference and our code
+- **`ProcessMessage` closed at 100.00.** The target row carries `/Ow`, which
+  restores the reference no-alias payload-load schedule (`mov ecx,[eax]; mov
+  edx,[eax+4]; add eax,4; ...`) and the node-call register order. The reference
+  spills the angle into the dead `head.type` word of the copied message head
+  (`[esp+8]`, offset +4 from the 16-byte head frame home) and keeps
+  `cos(radius)` in the dead argument slot (`[esp+0x18]`, frame `0x10`); VC6's
+  `pack_stack_slots` only reuses a dead slot when `slot.size <= 2*obj.size`, so
+  a separate 4-byte local cannot join the 16-byte head slot. `CANCLOUDS_HEAD_STORAGE`
+  overlays a `MESSAGE_HEAD head` and a field view with `float angle` at +4 so
+  the angle view shares the dead head.type word while keeping the header copy
+  and radius-first trig schedule instruction-identical (all 73 instructions
+  match; no raw pointer arithmetic or volatile is used).
+
+- **`Execute` 86.68.** Every statement matches; the reference and our code
    execute the same spawn/update math and event path (`ProcessMessage`/`Execute`
    checked against the REA disassembly). The remaining gap is compiler
    tie-breaks: the reference keeps `ebx` as the zero constant and spills

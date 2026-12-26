@@ -312,7 +312,9 @@
       "CANCLOUDS_EXPORTS"
     ],
     "libs": [],
-    "cflags": [],
+    "cflags": [
+      "/Ow"
+    ],
     "ldflags": []
   },
   "CANNON": {
