@@ -743,60 +743,62 @@ int LAYER::ExecuteServerMessage(ENGINE_SERVER_MESSAGE *pMData)
 {
     try
     {
-        int event = pMData->m_event;
-        switch (event)
+        ENGINE_STREAM_PACKET header = *(const ENGINE_STREAM_PACKET *)pMData;
+        // Cursor at m_length; the payload cases advance it past the length word.
+        dword *pData = &pMData->m_length;
+        // Keep the case order: VC6 emits the switch blocks in source order.
+        switch (header.m_message)
         {
-            case 11:
-            {
-                ENGINE_CREATE_PAYLOAD payload = pMData->m_payload.m_create;
-                CreateEntity(payload.m_name, payload.m_category, payload.m_configId, (int)payload.m_unused,
-                             payload.m_type, 0);
-                return 0;
-            }
-            case 12:
-                _DeleteEntity(pMData->m_argument, 1);
-                return 0;
-            case 15:
-            {
-                int serviceId = (int)pMData->m_length;
-                int count = m_entityCount;
-                for (int i = 0; i < count; ++i)
-                {
-                    ENGINE_ENTITY *entity = m_entities[i];
-                    if (entity != 0 && entity->m.m_serviceId == serviceId)
-                        entity->ProcessMessage((LPBYTE)pMData);
-                }
-                return 0;
-            }
             case 16:
             {
-                int count = m_entityCount;
-                for (int i = 0; i < count; ++i)
+                for (int i = 0; i < m_entityCount; ++i)
                     m_entities[i]->ProcessMessage((LPBYTE)pMData);
-                return 0;
+                break;
             }
-            case 17:
-            {
-                dword length = pMData->m_length;
-                if (length < 0x100)
-                {
-                    memcpy(g_sharedMessageBuffer, pMData->m_payload.m_text, length);
-                    g_sharedMessageBuffer[length] = 0;
-                    SetExclusiveEntity(pMData->m_argument, g_sharedMessageBuffer);
-                }
-                return 0;
-            }
-            case 32:
-                m_stopFlag = 1;
-                return 0;
             case 34:
-                m_layerMode = pMData->m_argument;
-                return 0;
+                m_layerMode = header.m_source;
+                break;
             case 41:
                 return m_layerMode;
-            default:
-                return 0;
+            case 17:
+            {
+                dword length = *pData;
+                ++pData;
+                if (length < 0x100)
+                {
+                    memcpy(g_sharedMessageBuffer, pData, length);
+                    g_sharedMessageBuffer[length] = 0;
+                    SetExclusiveEntity(header.m_source, g_sharedMessageBuffer);
+                }
+                break;
+            }
+            case 15:
+            {
+                int serviceId = (int)*pData;
+                for (int i = 0; i < m_entityCount; ++i)
+                {
+                    ENGINE_ENTITY *entity = m_entities[i];
+                    if (entity->m.m_serviceId == serviceId)
+                        entity->ProcessMessage((LPBYTE)pMData);
+                }
+                break;
+            }
+            case 11:
+            {
+                ++pData;
+                ENGINE_CREATE_PAYLOAD payload = *(ENGINE_CREATE_PAYLOAD *)pData;
+                CreateEntity(payload.m_name, payload.m_category, payload.m_configId, (int)payload.m_unused,
+                             payload.m_type, 0);
+                break;
+            }
+            case 12:
+                _DeleteEntity(header.m_source, 1);
+                break;
+            case 32:
+                m_stopFlag = 1;
+                break;
         }
+        return 0;
     }
     catch (char *errorText)
     {
