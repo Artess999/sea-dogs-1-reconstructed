@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (2026-12-26; reccmp closure not reached yet). All
 **229/229** reccmp function rows are implemented/matched at row level
-(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **99.72%**;
+(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **99.73%**;
 `datacmp` **1078 variables / 0 issues**;
 empty `verexp`; all **12 vtables 100%**; annotations lint clean and the PE
 missed-method audit clean (`gap-unexplained: 0`, `0 strong` outside-IDA).
@@ -17,8 +17,8 @@ present).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.72%**, Progress **99.72%**, Implemented **100.00% (229 / 229)** |
-| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 233 rows raw 100%, 8 rows below 100% |
+| `reccmp --nolib` | Accuracy **99.73%**, Progress **99.73%**, Implemented **100.00% (229 / 229)** |
+| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 235 rows raw 100%, 6 rows below 100% |
 | `reccmp-datacmp --all --verbose` | **1078 variables, 0 issues** (`_holdrand` from `rand.obj` is not a PDB public) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **12 tables, 100%**: `Entity` `0x1001d120`, `STATUS_IDF` `0x1001d144`, `CLogBook` `0x1001d2f8`, `STATUS` `0x1001d45c`, `CSChest` `0x1001d798`, `CSGoods` `0x1001da3c`, `CSShip` `0x1001dc34`, `CSStuff` `0x1001dec0`, `CControl` `0x1001dee8`, `CButton` `0x1001df08`, `CEdit` `0x1001df28`, `CScroll` `0x1001df48` |
@@ -1407,25 +1407,21 @@ import or resource is missing.
   `breakScan`, `breakCount` match their roles (no reference string names the
   body locals except the canonical `CLogBook::ListPages(char *t)` signature).
 
-- **CSStuff::EditHelpCallback (0x1000E8E0) source-shape pass (2026-12-25):**
-  row is now `98.02%` (up from `48.00%`; STATUS Accuracy/Progress 95.99 ->
-  **96.19%**, Implemented 229 / 229). REA IDA/reccmp confirm the full body is
-  functionally identical: `self->m_redraw = 1`, `BlitRect(self->m_canvasSurface,
-  self->m_backgroundSurface, &e->m_rect, 0, 0, 0)`, `lines =
-  min(e->m_lineCount, e->m_visibleLines)`, `offset = (bottom - top - lines *
-  lineHeight) >> 1`, the per-line loop redrawing visible lines with `strncpy`/
-  `destination[count] = 0`, inline `x = (left + right) >> 1` and `y = (line -
-  m_topLine) * m_lineHeight + offset + top`, `STATUS_DrawText(...,
-  g_strFormatStr_12, destination)`, and both EH handlers. Source-shape fixes:
-  drop the hoisted `lineEnd` local (frame returns to `sub esp, 0x418` with
-  `destination` at `ebp-0x424`), split `product = lines * e->m_lineHeight`
-  before the `bottom - e->m_rect.top - product` shift, and index `e->m_lines`
-  directly instead of through a `TEXT_LINE *` local. Remaining residue is one
-  register/scheduling tie only: the loop-condition reload emits visibleLines
-  into EDX then topLine into ECX, whereas the reference emits topLine into EDX
-  then visibleLines into ECX; every instruction, branch, call, field offset and
-  EH handler is otherwise identical. Source operand/statement reorderings did
-  not change that commutative-temporary assignment.
+- **CSStuff::EditHelpCallback (0x1000E8E0) exact and REA recheck
+  (2026-12-26):** row is now `100%` (up from `98.02%`; STATUS Accuracy/Progress
+  99.72 -> **99.73%**, Implemented 229 / 229, `.text` parity `0x1b1ca`,
+  `datacmp` 1078 variables / 0 issues, `verexp` empty, 12 vtables 100%). REA
+  IDA/reccmp confirm the full body: `self->m_redraw = 1`, `BlitRect(...)`,
+  `lines = min(e->m_lineCount, e->m_visibleLines)`, `offset = (bottom - top -
+  lines * lineHeight) >> 1`, the visible-line redraw loop (`strncpy` + NUL,
+  inline x/y, `STATUS_DrawText` with `g_strFormatStr_12`), and both EH
+  handlers. The last residue was the loop-condition commutative operand order:
+  using the shared ternary min idiom `int lines = e->m_lineCount >
+  e->m_visibleLines ? e->m_visibleLines : e->m_lineCount;` makes VC6 emit the
+  reference `mov edx,[esi+0x1988]` / `mov ecx,[esi+0x198c]` order (C2 operand
+  rank tie-break) while keeping all 124 instructions otherwise identical. No
+  reference string names the locals; the canonical
+  `CSStuff::EditHelpCallback(CEdit *e, char *Temp)` signature anchors `e`/`Temp`.
 
 - **CLogBook::ButtonCallback (0x10002650) exact and REA recheck
   (2026-12-25):** row is now `100%` (up from 47.40%; STATUS Accuracy/Progress

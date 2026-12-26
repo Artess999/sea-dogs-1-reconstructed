@@ -1045,9 +1045,7 @@ void __fastcall CSStuff::EditHelpCallback(CEdit *e, char *Temp)
         BlitRect(self->m_canvasSurface, self->m_backgroundSurface, &e->m_rect, 0, 0, 0);
 
         int top = e->m_rect.top;
-        int lines = e->m_lineCount;
-        if (lines > e->m_visibleLines)
-            lines = e->m_visibleLines;
+        int lines = e->m_lineCount > e->m_visibleLines ? e->m_visibleLines : e->m_lineCount;
         int product = lines * e->m_lineHeight;
         int offset = (e->m_rect.bottom - e->m_rect.top - product) >> 1;
         for (int line = e->m_topLine; line < e->m_topLine + e->m_visibleLines; ++line)
