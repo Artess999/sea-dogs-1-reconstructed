@@ -56,38 +56,46 @@ ENGINE_G12_VERTEX g_screenVertices[256];                 // 0x44FF58
 // derive the four frustum planes.  GeometryVec3::Set and
 // GeometryLengthSquared (0x406550 and 0x406600) come from G07.
 // ---------------------------------------------------------------------------
+static __inline CVECTOR CrossProduct(const CVECTOR &lhs, const CVECTOR &rhs)
+{
+    CVECTOR result;
+    result.x = (lhs.y * rhs.z) - lhs.z * rhs.y;
+    result.y = (lhs.z * rhs.x - lhs.x * rhs.z);
+    result.z = ((lhs.x * rhs.y) - (lhs.y * rhs.x));
+    return result;
+}
+
 void ENGINE_G12_RENDERER::SetupCamera(float posX, float posY, float posZ, float angleX, float angleY, float angleZ)
 {
-    float cosY = cos(angleY);
     m_posX = posX;
     m_posY = posY;
     m_posZ = posZ;
     m_angleX = angleX;
     m_angleY = angleY;
     m_angleZ = angleZ;
-    m_cosY = cosY;
+    m_cosY = cos(angleY);
     float sinY = sin(angleY);
     m_sinY = sinY;
     float cosX = cos(angleX);
     m_cosX = cosX;
     float sinX = sin(angleX);
-    float cosZ = cos(angleZ);
     m_sinX = sinX;
-    m_cosZ = cosZ;
-    float sinZ = sin(angleZ);
-    m_sinZ = sinZ;
+    m_cosZ = cos(angleZ);
+    m_sinZ = sin(angleZ);
 
-    float sinZSinX = sinZ * sinX;
-    m_view[0] = sinY * sinZSinX + cosZ * cosY;
-    m_view[1] = sinZ * cosX;
-    m_view[2] = cosY * sinZSinX - cosZ * sinY;
-    float cosZSinX = cosZ * sinX;
-    m_view[3] = sinY * cosZSinX - sinZ * cosY;
-    m_view[4] = cosZ * cosX;
-    m_view[5] = cosY * cosZSinX + sinZ * sinY;
-    m_view[6] = cosX * sinY;
+    float sinZSinX = m_sinZ * m_sinX;
+    float view0Term = m_sinY * sinZSinX;
+    m_view[0] = view0Term + m_cosZ * m_cosY;
+    m_view[1] = m_sinZ * m_cosX;
+    m_view[2] = m_cosY * sinZSinX - m_cosZ * m_sinY;
+    float cosZSinX = m_cosZ * m_sinX;
+    m_view[3] = m_sinY * cosZSinX - m_sinZ * m_cosY;
+    m_view[4] = m_cosZ * m_cosX;
+    float view5Term = m_cosY * cosZSinX;
+    m_view[5] = view5Term + m_sinZ * m_sinY;
+    m_view[6] = m_cosX * m_sinY;
     m_view[7] = -sinX;
-    m_view[8] = cosX * cosY;
+    m_view[8] = m_cosX * m_cosY;
 
     float negY = -angleY;
     m_cosNegY = cos(negY);
@@ -103,28 +111,34 @@ void ENGINE_G12_RENDERER::SetupCamera(float posX, float posY, float posZ, float 
     CVECTOR v2(-m_projInvTan, m_projAspect, 1.0f);
 
     {
-        CVECTOR plane = v1 ^ v2;
-        float len = (float)sqrt(plane.x * plane.x + plane.z * plane.z + plane.y * plane.y);
+        CVECTOR plane = CrossProduct(v1, v2);
+        float lengthSq = plane.x * plane.x;
+        lengthSq += plane.z * plane.z;
+        lengthSq += plane.y * plane.y;
+        float len = (float)sqrt(lengthSq);
         GeometryVec3 temp;
         m_frustum[0] = *reinterpret_cast<CVECTOR *>(temp.Set(plane.x / len, plane.y / len, plane.z / len));
     }
     {
         v1 = CVECTOR(m_projInvTan, m_projAspect, 1.0f);
-        CVECTOR plane = v2 ^ v1;
-        float len = (float)sqrt(plane.x * plane.x + plane.z * plane.z + plane.y * plane.y);
+        CVECTOR plane = CrossProduct(v2, v1);
+        float lengthSq = plane.x * plane.x;
+        lengthSq += plane.z * plane.z;
+        lengthSq += plane.y * plane.y;
+        float len = (float)sqrt(lengthSq);
         GeometryVec3 temp;
         m_frustum[3] = *reinterpret_cast<CVECTOR *>(temp.Set(plane.x / len, plane.y / len, plane.z / len));
     }
     {
         v2 = CVECTOR(m_projInvTan, -m_projAspect, 1.0f);
-        CVECTOR plane = v1 ^ v2;
+        CVECTOR plane = CrossProduct(v1, v2);
         float len = (float)sqrt(plane.x * plane.x + plane.z * plane.z + plane.y * plane.y);
         GeometryVec3 temp;
         m_frustum[1] = *reinterpret_cast<CVECTOR *>(temp.Set(plane.x / len, plane.y / len, plane.z / len));
     }
     {
         v1 = CVECTOR(-m_projInvTan, -m_projAspect, 1.0f);
-        CVECTOR plane = v2 ^ v1;
+        CVECTOR plane = CrossProduct(v2, v1);
         float len = (float)sqrt(GeometryLengthSquared(&plane.x));
         GeometryVec3 temp;
         m_frustum[2] = *reinterpret_cast<CVECTOR *>(temp.Set(plane.x / len, plane.y / len, plane.z / len));
