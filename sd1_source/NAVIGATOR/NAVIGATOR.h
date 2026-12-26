@@ -827,7 +827,7 @@ public:
     int IsFriendlyTarget(int id);
     int SendTargetEvent(NAV_EVENT_PACKET *data, int, int);
     int CheckTargets(int ignoreId, CVECTOR *pos);
-    int ReduceMip(unsigned short *pixels);
+    void ReduceMip(unsigned short *pixels);
     CVECTOR *FindNearbyPoint(CVECTOR *out, int id, CVECTOR *pos);
     int UpdateGame(float angleParam, int, int);
     int UpdateCompassUV(int id, void *, float scale);

@@ -3,10 +3,26 @@
 Status: **IN PROGRESS** (target closure still open). Current RTM measurement:
 
 - `Implemented: 100.00% (97/97)`
-- `Accuracy: 94.41%`, `Progress: 94.41%`
+- `Accuracy: 94.50%`, `Progress: 94.50%`
 - `.text` accepted/analysis parity: `0x12580` bytes on both sides
 - `datacmp` 362 variables / 0 issues, `verexp` empty, 6/6 vtables 100%
 - C4715 is expected for `SendTargetEvent` (reference leaves EAX unchanged on non-return paths); existing `h_mapui.cpp` C4244 warnings remain
+
+## `NAVIGATOR::ReduceMip` 100.00% closure (2026-12-26)
+
+`0x10006C80` is now an exact 88/88 instruction match (`Accuracy 100.00%`).
+The reference function returns `void` (the `BuildMapData` caller pushes its
+argument and ignores EAX; the `0xFE00` in EAX is simply the loop counter left by
+the outer-loop increment). With `void`, the reference prologue stores the
+constant zero directly, and writing the block accesses through
+`pixels + (i + column) + row * 256` / `pixels[i + column]` (with the
+function-scope `const int &column = j` alias) yields the reference register
+roles (`edx` = i+j, `ecx` = pixels, `eax` = block pointer) and schedule. The
+per-file `/d2Loop12` setting in `tools/recon/targets.json` is still required for
+the un-optimized loop shape. Header declaration and catalogue symbol updated to
+`?ReduceMip@NAVIGATOR@@QAEXPAG@Z`. Module measured Accuracy **94.50%**, Progress
+**94.50%**, Implemented **100.00% (97/97)**; `datacmp` 362 variables / 0 issues,
+`verexp` empty, 6/6 vtables 100%, `.text` parity `0x12580`.
 
 ## `NAVIGATOR_MAP::FindPath3` 14.09% -> 51.70% (functional identity pass, 2026-12-26)
 
@@ -764,10 +780,10 @@ and keeps `i`/`j` as plain stack locals (88 instructions). Putting this one
 method in `h_mapui_reducemip.cpp` with per-file `/d2Loop12` (c2 `-Loop12`)
 reproduces that loop shape without changing the other `h_mapui.cpp` functions
 (module-wide `/d2Loop12` had dropped `UpdateCompass` 82.80 -> 78.21). The row
-is **90.91%**; the remaining residue is the register/schedule tie for the
-backedge-carried loop temp (`eax` vs the reference `ecx`/`edx` roles), with no
-missing logic or data. Module measured **84.81% / 84.81%**, `.text` parity
-`0x12290`, `datacmp` 363 variables / 0 issues, `verexp` empty.
+reached **90.91%** at this pass; the register/schedule residue was closed to
+**100.00%** by the `void`-signature and direct-index closure recorded at the top
+of this file. Module measured **94.50% / 94.50%** after the closure, `.text`
+parity `0x12580`, `datacmp` 362 variables / 0 issues, `verexp` empty.
 
 ## `NAVIGATOR::UpdateTargets` residue recheck (78.14%)
 
