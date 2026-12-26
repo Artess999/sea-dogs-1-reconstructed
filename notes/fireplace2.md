@@ -1,21 +1,20 @@
 # FirePlace2 — rotated two-triangle flame record
 
-Status: **IN PROGRESS** (2026-12-26). 18/18 module bodies implemented and
-matched, `datacmp` 0 issues (0 variables), `verexp` empty, all three vtables
-100, PE audit clean. `Init`, `Realize` and `Execute` are closed at raw 100.00;
-one raw row remains open (`ProcessMessage` 57.72), which is also the effective
-open row. It is a compiler codegen tie-break (register roles and stack-slot
-materialization), and no statement is missing.
+Status: **CLOSED** (2026-12-27). 18/18 module bodies implemented and matched,
+`datacmp` 0 issues (0 variables), `verexp` empty, all three vtables 100, PE
+audit clean. Every row, including `ProcessMessage`, is at raw 100.00;
+`reccmp --nolib` reads Accuracy 100.00%, Progress 100.00%, Implemented 18/18.
+`.text` parity is `0x49e2` on both sides.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.65%**, Progress **97.65%**, Implemented 18/18 |
+| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 18/18 |
 | `datacmp --all` | 0 variables, 0 issues |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% |
-| `.text` | ref `0x49e2`, ours `0x49d2` (16 bytes short) |
+| `.text` | `0x49e2` on both sides |
 | `.rdata` | accepted `0x8b0` on both sides; analysis `0x8d0` (debug directory) |
 | `.data` | `0xd20` on both sides |
 | `.reloc` | `0x58c` on both sides |
@@ -46,7 +45,7 @@ code is the prefix `0x10001000..0x1000197d`; `0x10001980` is `??3`
 | 0x100011a0 | derived `~FIREPLACE2` (91 B, out-of-line) | `??1FIREPLACE2@@UAE@XZ` | 100 |
 | 0x10001200 | derived `Init(api)` (232 B) | `?Init@FIREPLACE2@@UAEKPAX@Z` | 100 |
 | 0x100012f0 | derived `Realize(delta, long)` - animation + rotated triangles (793 B) | `?Realize@FIREPLACE2@@UAEJKJ@Z` | 100 |
-| 0x10001610 | derived `ProcessMessage` (620 B) | `?ProcessMessage@FIREPLACE2@@UAEKPAE@Z` | 57.72 |
+| 0x10001610 | derived `ProcessMessage` (620 B) | `?ProcessMessage@FIREPLACE2@@UAEKPAE@Z` | 100 |
 | 0x10001880 | derived `Execute(delta)` (253 B) | `?Execute@FIREPLACE2@@UAEKK@Z` | 100 |
 
 The second translation unit (`FIREPLACE2_TU2.cpp`) is an empty object, the same
@@ -162,29 +161,30 @@ position at `+0x0C`, colour at `+0x24`, and the two floats at `+0x30`/`+0x34`.
 
 1. **`Init` raw 100 (closed 2026-12-26).** The reference schedules the
    `m_flags = 0x19` store between the `"fire2.tf"` push and the virtual `v06`
-   call; a per-function `#pragma optimize("w", on)` around `Init` reproduces that
-   ordering while leaving `ProcessMessage` on the module's non-`/Ow` build.
+   call; a per-function `#pragma optimize("w", on)` around `Init`, followed by
+   `#pragma optimize("", on)`, reproduces that ordering while leaving `Realize`
+   and `Execute` on the module's command-line options.
 2. **`Realize` raw 100 (closed 2026-12-23).** Each vertex's half-extent is a
    scoped local (`m_radius * -0.5f` / `m_radius * 0.5f`) so C2 does not merge
    the rotated products, and the two height-based y values start at `m_height`
    before the x computation and add `pos.y` afterwards; the face field order
    keeps constants first and `u` after the coordinates. The generated stream is
    202/202 instructions with 0 diff and no missing vertex, field or draw call.
-2. **`ProcessMessage` 57.72.** Every statement matches. The type dispatch is a
-   `switch (head.type)` so VC6 emits the reference `sub ecx, 0x0D / dec ecx`
-   layout with the `0x0E` body as fall-through; the height payload is written
-   through `float *heightPtr = &m_height` so both radius/height field stores
-   precede their field comparisons, and the local position is a `CVECTOR`
-   copied into `node->pos` before overwriting z with the `+0.7f` offset. The
-   remaining diff is register/frame materialization: the reference keeps the
-   computed x/y in callee-saved `edi`/`ebx` across the renderer calls, spills
-   z to its own slot and has a `0x28` frame with separate position, colour and
-   `MESSAGE_HEAD` slots, while our build uses a `0x1c` frame and reloads x/y/z
-   from stack after the calls; it also schedules the payload cursor as
-   load/store pairs without `/Ow` (the module builds without module-wide `/Ow`,
-   because `/Ow` lowers this row to 48.32; `Init` opts in per function). All field
-   writes, zero checks, renderer calls and node fields are present with the
-   same values.
+2. **`ProcessMessage` raw 100 (closed 2026-12-27).** The reference schedules
+   this function with `/Ow` while the rest of the module remains on the
+   command-line options: the file primes function pragmas with a top-level
+   `#pragma optimize("w", on)`, enables `"w"` around `Init` and
+   `ProcessMessage`, and restores `#pragma optimize("", on)` after each so
+   `Realize` and `Execute` keep the command-line options. The 0x0E body builds
+   `CVECTOR posValue(...); pos = posValue;` so VC6 keeps the computed x/y in
+   callee-saved `edi`/`ebx` and uses the reference `0x28` frame;
+   `radiusPtr`/`heightPtr` force the radius/height field stores before the zero
+   checks, and `m_node` is written directly (no local `node` pointer) so the
+   renderer node field order, colour-base advance and epilogue match
+   instruction-for-instruction. In type 0x0D the payload reads assign
+   `m_remainingX`/`m_remainingZ` directly, then typed field pointers perform
+   the two subtractions; this keeps the reference store/reload order and makes
+   the whole row raw 100.
 3. **`Execute` raw 100 (closed 2026-12-26).** Declaring `long remainingFrames
    = m_fadeFrames;` before the branch and computing/updating `deltaX` before
    `deltaZ` restores the reference's register roles (ecx = frames, edx = node

@@ -1,3 +1,4 @@
+#pragma optimize("w", on)
 #include <windows.h>
 #include "engine_views.h"
 #include "face.h"
@@ -103,7 +104,7 @@ dword FIREPLACE2::Init(void *api)
     return 1;
 }
 
-#pragma optimize("w", off)
+#pragma optimize("", on)
 
 long FIREPLACE2::Realize(dword delta, long)
 {
@@ -211,6 +212,8 @@ long FIREPLACE2::Realize(dword delta, long)
     return 1;
 }
 
+#pragma optimize("w", on)
+
 dword FIREPLACE2::ProcessMessage(LPBYTE pData)
 {
     MESSAGE_HEAD head;
@@ -220,18 +223,21 @@ dword FIREPLACE2::ProcessMessage(LPBYTE pData)
         return 0xFFFFFFFF;
 
     head = ((MESSAGE_CURSOR *)pData)->head;
-    FIREPLACE2_MESSAGE_CURSOR cursor;
-    cursor.words = &((MESSAGE_CURSOR *)pData)->payload.word.word0;
+    FIREPLACE2_MESSAGE_CURSOR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
 
     switch (head.type)
     {
         case 0x0D:
+        {
             m_remainingX = *cursor.floats++;
             m_remainingZ = *cursor.floats++;
             m_fadeFrames = (long)*cursor.words;
-            m_remainingX -= m_radius;
-            m_remainingZ -= m_height;
+            float *remainingX = &m_remainingX;
+            float *remainingZ = &m_remainingZ;
+            *remainingX -= m_radius;
+            *remainingZ -= m_height;
             break;
+        }
 
         case 0x0E:
         {
@@ -239,16 +245,16 @@ dword FIREPLACE2::ProcessMessage(LPBYTE pData)
             m_pos.y = *cursor.floats++;
             m_pos.z = *cursor.floats++;
             m_dir.y = *cursor.floats++;
-            m_radius = *cursor.floats++;
+            float *radiusPtr = &m_radius;
+            *radiusPtr = *cursor.floats++;
             float *heightPtr = &m_height;
             *heightPtr = *cursor.floats;
 
             if (m_radius == 0.0f || m_height == 0.0f)
                 return 0;
 
-            pos.x = m_radius * 0.5f + m_pos.x + 0.06f;
-            pos.y = m_height * 0.5f + m_pos.y + 0.09f;
-            pos.z = m_pos.z - 0.15f;
+            CVECTOR posValue(m_radius * 0.5f + m_pos.x + 0.06f, m_height * 0.5f + m_pos.y + 0.09f, m_pos.z - 0.15f);
+            pos = posValue;
 
             FIREPLACE2_STATE *state = (FIREPLACE2_STATE *)m_renderer->GetLayerData();
             state->unk_00 = 0;
@@ -260,16 +266,13 @@ dword FIREPLACE2::ProcessMessage(LPBYTE pData)
             m_secondNodeHandle = m_renderer->AddLight();
             if (m_secondNodeHandle >= 0)
             {
-                float farNodeZ = pos.z + 0.7f;
-                RENDER_NODE_UNION *node = (RENDER_NODE_UNION *)m_renderer->GetLight((dword)m_secondNodeHandle);
-
-                node->m_kind = 2;
-                m_node = node;
-                node->pos = pos;
-                node->pos.z = farNodeZ;
-                node->colour = CVECTOR(1.0f, 0.46f, 0.2f);
-                node->m_exponent = 3.0f;
-                node->m_scale = 0.0f;
+                pos.z += 0.7f;
+                m_node = (RENDER_NODE_UNION *)m_renderer->GetLight((dword)m_secondNodeHandle);
+                m_node->m_kind = 2;
+                m_node->pos = pos;
+                m_node->m_exponent = 3.0f;
+                m_node->m_scale = 0.0f;
+                m_node->colour = CVECTOR(1.0f, 0.46f, 0.2f);
             }
             break;
         }
@@ -278,6 +281,8 @@ dword FIREPLACE2::ProcessMessage(LPBYTE pData)
     m_ready = 1;
     return 1;
 }
+
+#pragma optimize("", on)
 
 dword FIREPLACE2::Execute(dword delta)
 {
