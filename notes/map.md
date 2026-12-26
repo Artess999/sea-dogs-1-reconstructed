@@ -1,5 +1,22 @@
 # MAP.dll - reconstruction notes (first pass)
 
+## MapBlitBackground compiler-source residue recheck (2026-12-27)
+
+REA IDA `0x10010950` confirms the already-reconstructed body is functionally
+complete and instruction-identical except for the documented four-instruction
+entry-save/load-order residue (`91.67%`, 44/48). Rechecked the compiler-source
+paths: `c2/frame/shrink_wrap_callee_saves.c` keeps the entry block's `de` bits a
+subset of its own uses, so entry `push ebx`/`push edi` require either an entry
+tuple touching `ebx`/`edi` or an early bail-out. The bail-outs are inline-asm
+stack clobber, an unreachable last block, or a non-EBP move from `esp` (alloca/
+EH/setjmp markers), and the front-end markers that generate the last case also
+clear `/Oy` and add an EBP frame, none matching the reference. A probe showed
+`shrink_wrap_callee_saves` can hoist a save to entry when a second CFG block uses
+the register, but that needs an extra branch surviving to final code. Post-shrink
+peepholes/late CSE only remove identity or redundant register copies; no clean C
+form produces such an entry tuple while keeping the offsets in the body. The
+clean source stays at `91.67%`; the residue remains a compiler tie-break.
+
 ## CMainMap::ProcessButtonYes residue recheck (2026-12-27)
 
 REA IDA at `0x10008D30` (`0x10008D30..0x10008E6A` main body, catch funclets
