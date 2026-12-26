@@ -2525,3 +2525,27 @@ inline `__asm` blocks in four ENGINE bodies.
   Accuracy/Progress **94.41%**, Implemented **545/545**, `datacmp --all
   --verbose` **505 variables / 0 issues**, `verexp` empty; `method_queue.py
   refresh` removes the row from the queue.
+
+## LAYER::SetCameraVectors (2026-12-26)
+
+- `LAYER::SetCameraVectors` (`0x4150A0`, 115 bytes) is raised from **27.03%**
+  to **100.00%**. REA (`ref/rea/ida/ENGINE/asm/4150a0.asm`; Ghidra
+  `pseudocode/functions/4150A0.c`) confirms the camera-count/slot/mapped-index
+  guard chain (`0` on invalid count, slot or index), the two 12-byte vector
+  copies into `m_vecA`/`m_vecB` of the indexed packed camera record, and the
+  success return `1`.
+- Source shape: obtain the mapped index through `GetCameraIndexBySlot(slot)`
+  and test it for `< 0`, so VC6 inlines the shared guard chain and reproduces
+  the reference layout (shared `xor eax,eax; ret 0Ch` block before the copy
+  and `jl` into the success block); copy the vectors with `memcpy` so VC6
+  emits the reference `push esi` / two destination-pointer (`lea`/`add`)
+  sequence for the two 12-byte copies.
+- Naming recheck: the canonical symbol
+  `?SetCameraVectors@LAYER@@QAEHHPBM0@Z` confirms the `int` return and
+  `(int, float const *, float const *)` signature; no reference string names
+  the method or parameters, so the semantic `slot`/`vecA`/`vecB` names remain.
+- Verification: `reccmp --nolib` SetCameraVectors **100.00%**, ENGINE
+  Progress/Accuracy **94.26% / 94.61%** (shared working-tree build),
+  `datacmp --all --verbose` **505 variables / 0 issues**, `.text` parity
+  **0x2b57a bytes on both sides**; `method_queue.py refresh` removes the row
+  from the queue.

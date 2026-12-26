@@ -1639,19 +1639,10 @@ int LAYER::MoveCamera(int slot, int direction)
 
 int LAYER::SetCameraVectors(int slot, const float *vecA, const float *vecB)
 {
-    if (m_cameraCount <= 0)
+    int index = GetCameraIndexBySlot(slot);
+    if (index < 0)
         return 0;
-    if (slot < 0 || slot >= 0x20)
-        return 0;
-    int index = m_cameraIndexMap[slot];
-    if (index < 0 || index >= 0x20)
-        return 0;
-    ENGINE_CAMERA_RECORD *record = &m_cameras[index];
-    record->m_vecA[0] = vecA[0];
-    record->m_vecA[1] = vecA[1];
-    record->m_vecA[2] = vecA[2];
-    record->m_vecB[0] = vecB[0];
-    record->m_vecB[1] = vecB[1];
-    record->m_vecB[2] = vecB[2];
+    memcpy(m_cameras[index].m_vecA, vecA, sizeof(m_cameras[index].m_vecA));
+    memcpy(m_cameras[index].m_vecB, vecB, sizeof(m_cameras[index].m_vecB));
     return 1;
 }
