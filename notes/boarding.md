@@ -8,7 +8,7 @@
 | toolchain | VS6 SP3 (`C2` 12.00.8447, module objects `0x0b/8447`; 10 module TUs) + RTM `VC98\LIB` (`0x0a/8168`); `/ML`, `/GX-` |
 | target flags | `libs: ["winmm.lib"]`, `cflags: ["/Od", "/Og", "/Oi", "/Ot", "/Oy", "/Ob1", "/Gs", "/Gy", "/Ow"]` |
 | fingerprint | `LIB-DIFF`: module objects match `0x000b20ff x11`; reference-only `0x000c1c7b x1` (product 12 build 7291); CRT count diffs `0x10000 55/53`, `0xa1fe8 82/74`. No compiler mismatch. |
-| reccmp (`--nolib`) | **99.32% Accuracy / 99.32% Progress**, **115 / 115 Implemented** (100.00%); 6 rows aligned |
+| reccmp (`--nolib`) | **99.55% Accuracy / 99.55% Progress**, **115 / 115 Implemented** (100.00%); 3 rows below 100 |
 | `.text` | `0xdbca` accepted/analysis on both sides; reference `.text` `0xdbfa` |
 | datacmp | **124 variables, 0 issues** (all `MATCH`) |
 | vtables | **12 found, 100% match** |
@@ -343,16 +343,9 @@ markers were invented:
 
 ## Residues (compiler/source-shape, not missing logic)
 
-Current lowest rows after the second pass:
+Current lowest rows:
 
-- `CBoarding::Init(PLAYER *, PLAYER *)` (`0x10003000`) 99.56%: all 1568 real
-  reference instructions match. The only diff is the seven trailing `90`
-  alignment NOP bytes (`0x10003c79..0x10003c7f`) that reccmp's reference
-  window includes because the function ends with `call __CxxThrowException@8`
-  (not a terminator) and the next marker is `0x10003c80`. Both PDB/IDA extents
-  are the same `0xc79` bytes, so the bytes are linker alignment padding outside
-  the compiled function; this is a tool-window residue, not missing logic.
-- `CBoarding::Execute` 73.97%: functional identity now matches the reference
+- `CBoarding::Execute` 74.61%: functional identity matches the reference
   (`0x10002a40`, `?Execute@CBoarding@@UAEKK@Z`; the earlier note calling this
   row `Realize` was a naming mix-up — `Realize` is `0x10002970` at 100%).
   The camera/light/start-timer/actor/hit logic sits in the `m_movieStarted`
