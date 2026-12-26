@@ -4,19 +4,19 @@ Status: **IN PROGRESS** (2026-12-26). All **86/86** reccmp
 function rows are implemented (`Implemented 100.00%`); reccmp `--nolib`
 Accuracy/Progress is **99.92%**, with `datacmp` **34 variables / 0 issues**,
 empty `verexp`, all **9 vtables 100%**, and a clean PE missed-method audit
-(0 blind, 0 unexplained gaps, 0 strong structure-only starts). 80 functions
-are raw 100% (82 effective including 2 reccmp-effective rows); the
-remaining 4 rows are compiler/source-shape residues (scheduling, x87 spill,
-stack-home swap, register choice, block layout) with every branch, field
-offset, call, string and data byte present. The target remains IN PROGRESS
-until reccmp closure.
+(0 blind, 0 unexplained gaps, 0 strong structure-only starts). 81 functions
+are raw 100% (82 effective including 1 reccmp-effective row); the
+remaining 4 effective rows are compiler/source-shape residues (scheduling,
+x87 spill, stack-home swap, register choice, block layout) with every branch,
+field offset, call, string and data byte present. The target remains IN
+PROGRESS until reccmp closure.
 
 ## Numbers
 
 | run | value |
 |---|---|
 | `reccmp --nolib` | Accuracy **99.92%**, Progress **99.92%**, Implemented **100.00% (86 / 86)** |
-| exact rows | **80 / 86** functions raw 100%; 2 reccmp-effective (`SAIL::SAIL`, `SAIL_MESH_LOD1_LOW::CommitVertex`) = **82 / 86** effective 100%; 9 / 9 vtables 100.00%; 4 open rows listed below |
+| exact rows | **81 / 86** functions raw 100%; 1 reccmp-effective (`SAIL_MESH_LOD1_LOW::CommitVertex`) = **82 / 86** effective 100%; 9 / 9 vtables 100.00%; 4 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **34 variables, 0 issues** (tables, month names/date format, module strings, globals) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **9 tables, 100%**: `SAIL_BASE` `0x100100d0`, `Entity` `0x100100fc`, `SAIL` `0x10010124`, `SAIL_CLOTH` `0x1001023c`, `SAIL_MESH` `0x100102c0`, `SAIL_MESH_LOD0` `0x10010308`, `SAIL_MESH_LOD1` `0x10010370`, `SAIL_MESH_LOD1_LOW` `0x100103a4`, `ifstream` `0x100108ac` |
@@ -156,8 +156,12 @@ Reverse-engineered layout:
   (`<OFFSET6>` vs our PDB symbol), giving 99.69%.
 - `CreateEntity` tail-jumps to the out-of-line `SAIL::SAIL` constructor; the
   separate catalogue marker at `0x100012d0` matches the reference split
-  boundary and brings `CreateEntity` to 100%; `SAIL::SAIL` differs only in
-  high-dword store scheduling (93.33%).
+  boundary and brings `CreateEntity` to 100%. `SAIL::SAIL` matches 100.00%
+  when the two double zero initializers (`m_wearAccum`, `m_lastDate`) follow
+  `m_clothReleased = 0` instead of appearing before the pointer fields: VC6
+  hoists their low-dword zero stores to the first zero-store slot while the
+  high-dword stores stay at the source position after the byte store, which
+  reproduces the reference split exactly.
 - `SAIL_MESH`/`SAIL_MESH_LOD1` constructors build vertices, face catalogs and
   initial `m_active = m_next` at the current LOD. `SAIL_MESH::SAIL_MESH`
   computes the two edge lengths through the `EdgeLengthSquared` inline
@@ -232,8 +236,8 @@ documented (not marked) in `reccmp/annotations/SAIL.cpp`; `blindspots` reports
 
 ## Residual rows (no missing statement / handler / body)
 
-`reccmp --nolib` reports 86 function rows, 79 raw 100% (82 effective
-including the 3 reccmp-effective rows); remaining compiler/source-shape
+`reccmp --nolib` reports 86 function rows, 81 raw 100% (82 effective
+including the 1 reccmp-effective row); remaining compiler/source-shape
 differences:
 
 | reference | row | match |

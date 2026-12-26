@@ -142,8 +142,6 @@ SAIL::SAIL()
     m_ownerHandle = -1;
     m_lastCoordinatorState = -1;
     m_furlTimer = 1.0f;
-    m_wearAccum = 0.0;
-    m_lastDate = 0.0;
     m_api = 0;
     m_renderService = 0;
     m_soundService = 0;
@@ -154,6 +152,8 @@ SAIL::SAIL()
     unk_18 = 0;
     m_sections = 0;
     m_clothReleased = 0;
+    m_wearAccum = 0.0;
+    m_lastDate = 0.0;
     m_lodTimer = 0;
     m_colorRefreshTimer = 20;
     m_clothValueBias = 0.0625f;
