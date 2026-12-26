@@ -275,7 +275,10 @@ void TWN_FONTOMS::UpdateDirection(dword)
     else
     {
         if (((mask & 2) > 0) && m_speed > g_zeroF)
-            m_target->m_angle += g_turnStep;
+        {
+            float angle = m_target->m_angle;
+            m_target->m_angle = angle + g_turnStep;
+        }
         if (((mask & 4) > 0) && m_speed > g_zeroF)
             m_target->m_angle -= g_turnStep;
     }

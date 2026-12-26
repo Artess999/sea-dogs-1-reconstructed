@@ -5,16 +5,15 @@ catalogued module bodies implemented and matched
 (`Implemented == function_count`), Accuracy **100.00%**, Progress **100.00%**;
 `datacmp` **12 variables / 0 issues**; `verexp` empty; all four vtables
 **100%**; PE structural missed-method audit clean in the module code range.
-34 function rows are exact raw 100%; two rows (`UpdateDirection` 96.61 raw,
-`LoadActions` 96.05 raw) are 100.00% effective with only x87 operand order or
-callee-saved register roles differing.
+35 function rows are exact raw 100%; `LoadActions` (96.05 raw) is 100.00%
+effective with only callee-saved register roles differing.
 
 ## Numbers
 
 | run | value |
 |---|---|
 | `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented **36 / 36** (`function_count` 36) |
-| exact rows | **34 / 36** function rows at raw 100% + `UpdateDirection` 96.61 raw / effective 100% + `LoadActions` 96.05 raw / effective 100%; 4 / 4 vtables 100%; effective-only residues listed below |
+| exact rows | **35 / 36** function rows at raw 100% + `LoadActions` 96.05 raw / effective 100%; 4 / 4 vtables 100%; effective-only residue listed below |
 | `reccmp-datacmp --all --verbose` | **12 variables, 0 issues**, all MATCH: `g_dist2`, `g_zeroF`, `g_nearDist`, `g_farDist`, `g_oneF`, `g_traceRadius`, `g_halfD`, `g_pi6F`, `g_turnStep`, `g_turnMul`, `g_slowScale`, `g_speedScale` |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **4 tables, 100%**: `TWN_FONTOMS_BASE` `0x100090b8`, `Entity` `0x100090e4`, `TWN_IDF` `0x10009108`, `TWN_FONTOMS` `0x10009110` |
@@ -95,7 +94,7 @@ C++ export name `?CreateEntity@@YAPAVEntity@@PAD@Z`.
 | 0x10001930 | 404 | `TWN_FONTOMS::CheckZombi` (zombi scan, distance/side/front bitmask) | `?CheckZombi@TWN_FONTOMS@@QAEHXZ` | 100 |
 | 0x10001ad0 | 404 | `TWN_FONTOMS::CheckMan` (same for `"man"`) | `?CheckMan@TWN_FONTOMS@@QAEHXZ` | 100 |
 | 0x10001c70 | 489 | `TWN_FONTOMS::CheckTrace` (3-point v32 traces, bitmask) | `?CheckTrace@TWN_FONTOMS@@QAEHXZ` | 100 |
-| 0x10001e60 | 217 | `TWN_FONTOMS::UpdateDirection` (combine masks, angle step/speed) | `?UpdateDirection@TWN_FONTOMS@@QAEXK@Z` | 96.61 raw / 100 eff |
+| 0x10001e60 | 217 | `TWN_FONTOMS::UpdateDirection` (combine masks, angle step/speed) | `?UpdateDirection@TWN_FONTOMS@@QAEXK@Z` | 100 |
 | 0x10001f40 | 996 | `TWN_FONTOMS::Execute` (33 ms loop, action queue, speed, event, v23, movement) | `?Execute@TWN_FONTOMS@@UAEKK@Z` | 100 |
 | 0x10002330 | 137 | `TWN_FONTOMS::SetQueue` (write up to 4 future queue slots) | `?SetQueue@TWN_FONTOMS@@QAEXHHHH@Z` | 100 |
 | 0x100023c0 | 8 | `TWN_FONTOMS::Execute` (`mov eax,1; ret 4`) | `?Execute@TWN_FONTOMS@@UAEKK@Z` | 100 |
@@ -149,17 +148,10 @@ CreateState, SetValue, Set6), `Entity` at `0x100090e4` (9 slots),
 
 ## Effective-only residues (not reccmp-closure blockers)
 
-Both affected rows are effective 100.00% and exact for all observed calls,
+The remaining row is effective 100.00% and exact for all observed calls,
 branches, offsets and stores.
 
-1. **`TWN_FONTOMS::UpdateDirection` 96.61 raw / 100.00 effective.** Two
-   instructions differ only in x87 operand order for the two angle-step
-   updates: reference `fld [eax+150]; fadd g_turnStep` vs ours
-   `fld g_turnStep; fadd [eax+150]` (same subtraction order pair);
-   reccmp's effective match treats this as equal. All three
-   `CheckZombi/Man/Trace` calls, mask tests, angle step/direction/speed
-   stores are exact.
-2. **`TWN_FONTOMS::LoadActions` 96.05 raw / 100.00% effective.** Both loops
+1. **`TWN_FONTOMS::LoadActions` 96.05 raw / 100.00% effective.** Both loops
    use `while (1)` with a top `break` so VC6 leaves them unrotated, the
    inner result is carried by a `bool matched` flag (compiled away to a
    direct branch), and `m_actions[row]` is indexed directly so the action
