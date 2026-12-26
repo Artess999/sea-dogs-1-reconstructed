@@ -293,7 +293,7 @@ int ENGINE_LIGHT_CACHE::AddLight(int layerSlot, int)
 }
 
 // 0x416530: remove the light registered in slot of layerSlot.
-int ENGINE_LIGHT_CACHE::RemoveLight(int Layer_code, int id)
+void ENGINE_LIGHT_CACHE::RemoveLight(int Layer_code, int id)
 {
     try
     {
@@ -308,17 +308,15 @@ int ENGINE_LIGHT_CACHE::RemoveLight(int Layer_code, int id)
                 clusters[Layer_code].items[i]->FreeData();
                 --i;
             }
-            int lightId = clusters[Layer_code].ids[id];
-            if (clusters[Layer_code].items[lightId])
-                delete clusters[Layer_code].items[lightId];
+            if (clusters[Layer_code].items[clusters[Layer_code].ids[id]])
+                delete clusters[Layer_code].items[clusters[Layer_code].ids[id]];
             int freeSlot = 0;
             while (freeSlot < 64 && clusters[Layer_code].ids[freeSlot] != clusters[Layer_code].count)
                 ++freeSlot;
             clusters[Layer_code].items[clusters[Layer_code].ids[id]] =
                 clusters[Layer_code].items[clusters[Layer_code].count];
-            clusters[Layer_code].ids[freeSlot] = lightId;
+            clusters[Layer_code].ids[freeSlot] = clusters[Layer_code].ids[id];
             clusters[Layer_code].ids[id] = -1;
-            id = lightId;
         }
     }
     catch (char *errorText)
@@ -332,7 +330,6 @@ int ENGINE_LIGHT_CACHE::RemoveLight(int Layer_code, int id)
         g_logPointer->AppendTrace(g_strTraceRemoveLight);
         throw;
     }
-    return id;
 }
 
 // 0x4166B0: locate the light item stored in the given cluster slot.

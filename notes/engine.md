@@ -2251,44 +2251,32 @@ inline `__asm` blocks in four ENGINE bodies.
   --verbose` **504 variables / 0 issues**, `.text` parity **0x2b3ba bytes on
   both sides**; `method_queue.py refresh` removes the row from the queue.
 
-## ENGINE_LIGHT_CACHE::RemoveLight (2026-12-26)
+## ENGINE_LIGHT_CACHE::RemoveLight (2026-12-27)
 
-- `ENGINE_LIGHT_CACHE::RemoveLight` (`0x416530`, 369 bytes) is raised from
-  36.99% to **93.47%**. REA (`ref/rea/ida/ENGINE/asm/416530.asm`) confirms the
-  negative-id fast return, `c000` count decrement, backwards `FreeData` loop
-  over `ids[id]`, conditional item delete, free-slot scan, and the
-  items/ids compaction; the trace strings
-  `"RemoveLight(long Layer_code, long id)"` and
+- `ENGINE_LIGHT_CACHE::RemoveLight` (`0x416530`, 369 bytes) now matches the
+  reference at **100.00%**. REA (`ref/rea/ida/ENGINE/asm/416530.asm`) confirms
+  the negative-id fast exit, `count` decrement, backwards `FreeData` loop over
+  `ids[id]`, conditional item delete, free-slot scan, and items/ids compaction;
+  the trace strings `"RemoveLight(long Layer_code, long id)"` and
   `"RemoveLight(long Layer_code, long id < 0)"` confirm the parameter names.
-- Source shape: direct `clusters[Layer_code]` expressions, `count--` before
-  `i = count`, the `i > ids[id] - 1` loop, the free-slot `while` kept left-to-
-  right (`freeSlot < 64 && ...`), and caching the removed `lightId` before the
-  delete reproduce the reference prologue, count block, loop, catch blocks,
-  delete register order and free-slot loop. The id write/read return keeps the
-  parameter memory-resident across the EH region.
-- Residue (compiler tie-break): the local `lightId` occupies the 4-byte slot
-  that the reference catch object would use, so the frame is `sub esp, 0x14`
-  instead of `0x10`; the delete block loads `lightId` before `lea edx, ...`
-  instead of `mov edx, edi; add edx, [eax]`, and the final return spills/
-  reloads `id` (5 extra instructions, 8-byte longer prologue jump). All are
-  register/spill choices, not missing logic.
-- Recheck (2026-12-26, RTM toolchain): compiling `g10_render_cache.cpp` with
-  either C2 12.00.8168 (RTM) or 12.00.8447 (SP3) produces byte-identical
-  `.text` for this TU, so the back-end split is not the cause. Keeping the
-  exact reference instruction semantics without the cross-`delete` `lightId`
-  local (direct delete, `lightId` read after the items store) makes the
-  pointer CSE candidate live across the `freeSlot` loop and VC6 allocates it
-  `eax`, spilling `freeSlot` instead; every tested clean source shape that
-  preserves the reference register allocation either keeps the `lightId`
-  stack slot or trades the residue for a larger register-permutation diff.
-  The allocator tie-break is the live-range priority of that CSE pointer vs
-  `freeSlot` (c2 `score_live_ranges`/call split reload), not missing game
-  logic, so the clean source is retained and the row is re-marked done below
-  100.
-- Verification: `reccmp --nolib` RemoveLight **93.47%**, ENGINE
-  Accuracy/Progress **91.76%**, Implemented **545/545**, `datacmp --all
-  --verbose` **504 variables / 0 issues**, `.text` parity **0x2b3aa bytes on
-  both sides**; `method_queue.py done ENGINE:0x416530` marks the row complete.
+- Return type correction: the function is **void**, not `int`. The reference
+  epilogue leaves `eax` untouched, so the leftover `eax` from the prologue
+  `test eax, eax` (negative `id`) or the final `mov eax, [ecx]` (stored
+  `ids[id]`) is not a return value; Ghidra also reports the function as
+  `void`. The catalogue symbol is updated from
+  `?RemoveLight@ENGINE_LIGHT_CACHE@@QAEHHH@Z` to
+  `?RemoveLight@ENGINE_LIGHT_CACHE@@QAEXHH@Z`.
+- Source shape: `if (id >= 0)` inside the `try`, direct
+  `clusters[Layer_code]` expressions with no local `lightId` (the delete
+  condition and `delete` use `clusters.items[clusters.ids[id]]`, and the
+  final update stores `ids[freeSlot] = ids[id]` before clearing `ids[id]`),
+  `count--` before `i = count`, the `i > ids[id] - 1` loop, and the left-to-
+  right free-slot `while` reproduce the reference frame (`sub esp, 0x10`),
+  register allocation and instruction schedule exactly.
+- Verification: `reccmp --nolib` RemoveLight **100.00%**, ENGINE
+  Accuracy/Progress **98.04%**, Implemented **545/545**, `datacmp --all
+  --verbose` **502 variables / 0 issues**, `.text` parity **0x2f59a bytes on
+  both sides**; `method_queue.py refresh` removes the row from the queue.
 
 
 ## LAYER::AllocSlot (2026-12-26)
