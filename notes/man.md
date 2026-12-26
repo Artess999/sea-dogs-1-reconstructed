@@ -227,7 +227,13 @@ present in each residual body. The four open rows (plus the effective
    `while (1) { if (cond) break; ... }` to match the reference unrotated
    layout; all 12 calls (`Open` via slot 4, 6 `FindField`, 4 `sscanf`,
    `Close`) match, only callee-saved roles differ (`ebx = this+0x170`,
-   `ebp = record` in ref). Reported as effective `100.00%*`.
+   `ebp = record` in ref). Reported as effective `100.00%*`. Re-checked
+   against `ref/rea` on 2026-12-26: local `MAN_IDF` pointer/reference,
+   moving `recordIndex` declaration scope, early-return vs enclosing `if`,
+   `while (cond)`/`for` loop forms, post-increment, a `register` local and
+   goto/flag match structures either keep the same swap or reduce `.text`
+   parity; the residual `ebx`/`ebp` role tie-break is not reachable from
+   the clean source shape.
 
 `MAN::ProcessMessage(DWORD,DWORD,DWORD)` at `0x10002150` is raw 100%: all
 seven dispatch handlers use `break` to a single final `return 1;` (no inner
