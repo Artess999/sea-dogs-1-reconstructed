@@ -64,7 +64,7 @@ exist yet, so only the reference side is measured.
 | `ISLAND` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 50/48, 0xa1fe8 68/58, 0xc1c7b 1/0, 0x131f62 7/5 |
 | `ITEM` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `l_flare` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
-| `land_sector` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 60/56, 0xa1fe8 80/85, 0xb20ff 5/7, 0xc1c7b 1/0, 0xe1c83 18/24 |
+| `land_sector` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 60/56, 0xa1fe8 80/79, 0xb20ff 5/7, 0xc1c7b 1/0 |
 | `Lightning` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `Linker` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `Make_Light` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
@@ -121,4 +121,4 @@ exist yet, so only the reference side is measured.
 | `WSPOPUP` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 61/51, 0xa1fe8 85/70, 0xc1c7b 2/0 |
 | `XWINDOWS` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `zombi` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 49/48, 0xa1fe8 77/74, 0xc1c7b 1/0 |
-| `ENGINE` | LIB-DIFF | 0x0a/8168, 0x0b/8168 | 10 | 7 | 0x0, 0x606b8, 0xc1c7b, 0x1d227e, 0x252233 | 0x606c7, 0x1923fa | 0x00000 5/0, 0x10000 119/116, 0x606b8 1/0, 0x606c7 0/1, 0xa1fe8 96/94, 0xb1fe8 44/52, 0xc1c7b 6/0, 0x1923fa 0/4, 0x1d227e 1/0, 0x252233 5/0 |
+| `ENGINE` | LIB-DIFF | 0x0a/8168, 0x0b/8168 | 10 | 8 | 0x0, 0x606b8, 0xc1c7b, 0x1d227e, 0x252233 | 0x606c7, 0xb20ff, 0x1923fa | 0x00000 5/0, 0x10000 119/116, 0x606b8 1/0, 0x606c7 0/1, 0xa1fe8 96/94, 0xb1fe8 44/10, 0xb20ff 0/42, 0xc1c7b 6/0, 0x1923fa 0/4, 0x1d227e 1/0, 0x252233 5/0 |

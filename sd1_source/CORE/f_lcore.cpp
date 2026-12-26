@@ -616,15 +616,14 @@ int LCORE::LoadCharacterFiles()
             m_prevLocation = current->m_profile.location;
             m_prevLocation.type = 0;
             CORE_ENV *env = (CORE_ENV *)m_api->GetGameConfig();
-            CORE_PLAYER *envPlayer = m_players[i];
             if (env)
-                envPlayer->m_block.flags = env->flags;
-            if (envPlayer->m_block.flags & 4)
-                envPlayer->m_profile.freeSkillPoints = 5;
-            else if (envPlayer->m_block.flags & 8)
-                envPlayer->m_profile.freeSkillPoints = 4;
+                m_players[i]->m_block.flags = env->flags;
+            if (m_players[i]->m_block.flags & 4)
+                m_players[i]->m_profile.freeSkillPoints = 5;
+            else if (m_players[i]->m_block.flags & 8)
+                m_players[i]->m_profile.freeSkillPoints = 4;
             else
-                envPlayer->m_profile.freeSkillPoints = 3;
+                m_players[i]->m_profile.freeSkillPoints = 3;
         }
         m_players[i]->SetNameTables(&g_goodsNames[0][0], &g_itemNames[0][0]);
         CORE_PLAYER *metaPlayer = m_players[i];
@@ -647,10 +646,9 @@ int LCORE::LoadCharacterFiles()
         }
         m_players[i]->UpdateExperience(0);
         m_players[i]->m_date.Set(1601, 6, 12, 17, 0);
-        CORE_PLAYER *savedPlayer = m_players[i];
-        savedPlayer->m_state = 3;
-        if (savedPlayer->m_profile.isPlayer == 1)
-            savedPlayer->m_shipSkills.unk_000[2] = 5;
+        m_players[i]->m_state = 3;
+        if (m_players[i]->m_profile.isPlayer == 1)
+            m_players[i]->m_shipSkills.unk_000[2] = 5;
     }
     FindClose(hFind);
     free(buf);
