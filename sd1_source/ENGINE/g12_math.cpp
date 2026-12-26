@@ -830,187 +830,213 @@ void ENGINE_G12_RENDERER::DrawProjectedTriangles(const ENGINE_G12_VERTEX *verts,
 // ---------------------------------------------------------------------------
 // 0x41D5A0: project and clip a triangle mesh, batching triangles by group.
 // ---------------------------------------------------------------------------
+#pragma optimize("g", off)
 void ENGINE_G12_RENDERER::DrawMesh(ENGINE_G12_MESH *mesh)
 {
     if (mesh->triCount <= 0 || mesh->vertCount < 3)
         return;
 
     g_activeDepthAlphaScale = g_clipScaleB;
-    int backface = (int)(mesh->flags & 1);
-    int vertCount = mesh->vertCount;
-    ENGINE_G12_MODEL_VERTEX *modelVertex = mesh->verts;
-    ENGINE_TRANSFORMED_VERTEX *transformedVertex = g_transformedVertices;
+    int backface = mesh->flags & 1;
+    int vertexCount = mesh->vertCount;
+    ENGINE_G12_MODEL_VERTEX *verts = mesh->verts;
+    ENGINE_TRANSFORMED_VERTEX *vertex = g_transformedVertices;
 
-    int vi = 0;
     do
     {
-        float clipX = modelVertex->x * g_clipM00 + modelVertex->y * g_clipM01 + modelVertex->z * g_clipM02 + g_clipTx;
-        float clipY = modelVertex->y * g_clipM11 + g_clipTy + modelVertex->x * g_clipM10 + modelVertex->z * g_clipM12;
-        float clipZPartial = modelVertex->z * g_clipM22 + modelVertex->x * g_clipM20;
-        float clipZOffset = modelVertex->y * g_clipM21 + g_clipTz;
-        transformedVertex->clipX = clipX;
-        float clipZ = clipZPartial + clipZOffset;
-        transformedVertex->clipZ = clipZ;
-        transformedVertex->clipY = clipY;
+        float clipX = verts->x * g_clipM00 + verts->y * g_clipM01 + verts->z * g_clipM02 + g_clipTx;
+        float clipY = verts->y * g_clipM11 + g_clipTy + verts->x * g_clipM10 + verts->z * g_clipM12;
+        float clipZ = verts->z * g_clipM22 + verts->x * g_clipM20 + verts->y * g_clipM21 + g_clipTz;
+        vertex->clipX = clipX;
+        vertex->clipY = clipY;
+        vertex->clipZ = clipZ;
         float scaledClipX = g_planeScaleACached * clipX;
-        transformedVertex->clipFlags[0] = (scaledClipX > clipZ);
-        transformedVertex->clipFlags[1] = (-scaledClipX > clipZ);
+        vertex->clipFlags[0] = scaledClipX > clipZ;
+        vertex->clipFlags[1] = -scaledClipX > clipZ;
         float scaledClipZ = g_planeScaleBCached * clipZ;
-        transformedVertex->clipFlags[2] = (scaledClipZ < clipY);
-        transformedVertex->clipFlags[3] = (-scaledClipZ > clipY);
-        float invZ = g_invZScale / clipZ;
+        vertex->clipFlags[2] = scaledClipZ < clipY;
+        vertex->clipFlags[3] = -scaledClipZ > clipY;
         int alphaIndex = (int)(g_activeDepthAlphaScale * clipZ);
         if (alphaIndex < 0)
             alphaIndex = 0;
         if (alphaIndex > 0xFFFF)
             alphaIndex = 0xFFFF;
-        dword alpha = g_alphaRamp[alphaIndex];
-        transformedVertex->color = modelVertex->color1 | (alpha << 24);
-        transformedVertex->diffuse = modelVertex->color0;
-        transformedVertex->texU = modelVertex->u;
-        transformedVertex->texV = modelVertex->v;
-        transformedVertex->invZ = invZ;
-        transformedVertex->fog = g_depthFogScale * invZ;
+        vertex->color = verts->color1 | ((dword)g_alphaRamp[alphaIndex] << 24);
+        vertex->diffuse = verts->color0;
+        vertex->texU = verts->u;
+        vertex->texV = verts->v;
+        float invZ = g_invZScale / clipZ;
+        vertex->invZ = invZ;
+        vertex->fog = g_depthFogScale * invZ;
         float scale = invZ * g_projScaleCached;
-        transformedVertex->screenY = g_screenCenterY - clipY * scale;
-        transformedVertex->screenX = clipX * scale + g_screenCenterX;
-        ++modelVertex;
-        ++transformedVertex;
-    } while (++vi < vertCount);
+        vertex->screenY = g_screenCenterY - clipY * scale;
+        vertex->screenX = clipX * scale + g_screenCenterX;
+        ++verts;
+        ++vertex;
+    } while (--vertexCount);
 
     int outCount = 0;
+    int group = mesh->tris[0].group;
     int triangleIndex = 0;
     int triCount = mesh->triCount;
-    while (triangleIndex < triCount)
+    ENGINE_G12_TRIANGLE *triangles = mesh->tris;
+    ENGINE_G12_TRIANGLE *tri;
+    ENGINE_G12_MODEL_VERTEX *mv;
+    int idx;
+    int i;
+    int k;
+
+    for (;;)
     {
-        int group = mesh->tris[triangleIndex].group;
-        while (outCount < 200 && triangleIndex < triCount && mesh->tris[triangleIndex].group == group)
+        m_polyCount = 3;
+        int doClip = 0;
+        while (outCount < 200 && triangleIndex < triCount && group == triangles[triangleIndex].group)
         {
-            m_polyCount = 3;
-            ENGINE_G12_TRIANGLE *tri = &mesh->tris[triangleIndex];
-            float area = 0.0f;
-            bool visible = true;
+            tri = &triangles[triangleIndex];
             if (backface)
             {
-                float ax = g_transformedVertices[tri->index[0]].clipX;
-                float ay = g_transformedVertices[tri->index[0]].clipY;
-                float az = g_transformedVertices[tri->index[0]].clipZ;
-                float bx = g_transformedVertices[tri->index[1]].clipX;
-                float by = g_transformedVertices[tri->index[1]].clipY;
-                float bz = g_transformedVertices[tri->index[1]].clipZ;
-                float cx = g_transformedVertices[tri->index[2]].clipX;
-                float cy = g_transformedVertices[tri->index[2]].clipY;
-                float cz = g_transformedVertices[tri->index[2]].clipZ;
-                float termX = ((bx - ax) * (cy - ay) - (cx - ax) * (by - ay)) * az;
-                float termY = ((by - ay) * (cz - az) - (cy - ay) * (bz - az)) * ax;
-                float termZ = ((bz - az) * (cx - ax) - (cz - az) * (bx - ax)) * ay;
-                area = termX + termY + termZ;
+                const ENGINE_TRANSFORMED_VERTEX *va = &g_transformedVertices[tri->index[0]];
+                const ENGINE_TRANSFORMED_VERTEX *vb = &g_transformedVertices[tri->index[1]];
+                const ENGINE_TRANSFORMED_VERTEX *vc = &g_transformedVertices[tri->index[2]];
+                float area = ((vb->clipY - va->clipY) * (vc->clipZ - va->clipZ)
+                              - (vc->clipY - va->clipY) * (vb->clipZ - va->clipZ))
+                                 * va->clipX
+                             + ((vc->clipX - va->clipX) * (vb->clipZ - va->clipZ)
+                                - (vb->clipX - va->clipX) * (vc->clipZ - va->clipZ))
+                                   * va->clipY
+                             + ((vc->clipY - va->clipY) * (vb->clipX - va->clipX)
+                                - (vb->clipY - va->clipY) * (vc->clipX - va->clipX))
+                                   * va->clipZ;
                 if (!(area > 0.0f))
-                    visible = false;
-            }
-            if (visible)
-            {
-                dword clipSum = 0;
-                for (int vi = 0; vi < 3; ++vi)
                 {
-                    int idx = tri->index[vi];
-                    const ENGINE_TRANSFORMED_VERTEX *p = &g_transformedVertices[idx];
-                    dword clipFlags;
-                    memcpy(&clipFlags, &p->clipFlags[0], sizeof(clipFlags));
-                    clipSum += clipFlags;
-                    ENGINE_G12_VERTEX *out = &g_screenVertices[outCount + vi];
-                    out->x = p->screenX;
-                    out->y = p->screenY;
-                    out->z = p->fog;
-                    out->rhw = p->invZ;
-                    out->color0 = p->diffuse;
-                    out->color1 = p->color;
-                    out->u = p->texU;
-                    out->v = p->texV;
+                    if (++triangleIndex == triCount)
+                        break;
+                    continue;
                 }
-                memcpy(&g_clipCounts, &clipSum, sizeof(clipSum));
-                if ((clipSum & (clipSum >> 1)) == 0)
+            }
+
+            dword clipSum = 0;
+            for (i = 0; i < 3; ++i)
+            {
+                idx = tri->index[i];
+                dword flags;
+                memcpy(&flags, &g_transformedVertices[idx].clipFlags[0], sizeof(flags));
+                clipSum += flags;
+                g_screenVertices[outCount + i].x = g_transformedVertices[idx].screenX;
+                g_screenVertices[outCount + i].y = g_transformedVertices[idx].screenY;
+                g_screenVertices[outCount + i].z = g_transformedVertices[idx].fog;
+                g_screenVertices[outCount + i].rhw = g_transformedVertices[idx].invZ;
+                g_screenVertices[outCount + i].color0 = g_transformedVertices[idx].diffuse;
+                g_screenVertices[outCount + i].color1 = g_transformedVertices[idx].color;
+                g_screenVertices[outCount + i].u = g_transformedVertices[idx].texU;
+                g_screenVertices[outCount + i].v = g_transformedVertices[idx].texV;
+            }
+            memcpy(&g_clipCounts, &clipSum, sizeof(clipSum));
+            if ((clipSum & (clipSum >> 1)) == 0)
+            {
+                if (!clipSum)
                 {
-                    if (clipSum)
+                    outCount += 3;
+                }
+                else
+                {
+                    doClip = 1;
+                    break;
+                }
+            }
+            if (++triangleIndex == triCount)
+                break;
+        }
+        if (doClip)
+        {
+            tri = &triangles[triangleIndex];
+            for (k = 0; k < 3; ++k)
+            {
+                idx = tri->index[k];
+                m_clipX[k] = g_transformedVertices[idx].clipX;
+                m_clipY[k] = g_transformedVertices[idx].clipY;
+                m_clipZ[k] = g_transformedVertices[idx].clipZ;
+                m_polyColor0[k] = g_transformedVertices[idx].diffuse;
+                m_polyColor1[k] = g_transformedVertices[idx].color;
+                mv = &mesh->verts[idx];
+                m_polyU[k] = mv->u;
+                m_polyV[k] = mv->v;
+            }
+            if (ViewAs<ENGINE>(this)->ClipPolygon())
+            {
+                int inserted = 0;
+                int rejectCount = 0;
+                for (k = 0; k < m_polyCount; ++k)
+                {
+                    if (k < 3)
                     {
-                        for (int j = 0; j < 3; ++j)
+                        float invZ = (float)(g_d_one / m_clipZ[k]);
+                        float x = m_centerX + m_projScale * m_clipX[k] * invZ;
+                        g_screenVertices[outCount + k].x = x;
+                        float y = m_centerY - m_projScale * m_clipY[k] * invZ;
+                        g_screenVertices[outCount + k].y = y;
+                        float z = (float)(g_depthFogScale / m_clipZ[k]);
+                        g_screenVertices[outCount + k].z = z;
+                        g_screenVertices[outCount + k].rhw = invZ;
+                        g_screenVertices[outCount + k].u = m_polyU[k];
+                        g_screenVertices[outCount + k].v = m_polyV[k];
+                        g_screenVertices[outCount + k].color0 = m_polyColor0[k];
+                        g_screenVertices[outCount + k].color1 = m_polyColor1[k];
+                        if (g_screenVertices[outCount + k].x >= m_clipRight
+                            || g_screenVertices[outCount + k].x < m_clipLeft
+                            || g_screenVertices[outCount + k].y >= m_clipBottom
+                            || g_screenVertices[outCount + k].y < m_clipTop)
                         {
-                            int idx = tri->index[j];
-                            ENGINE_G12_MODEL_VERTEX *mv = &mesh->verts[idx];
-                            m_clipX[j] = g_transformedVertices[idx].clipX;
-                            m_clipY[j] = g_transformedVertices[idx].clipY;
-                            m_clipZ[j] = g_transformedVertices[idx].clipZ;
-                            m_polyColor0[j] = g_transformedVertices[idx].diffuse;
-                            m_polyColor1[j] = g_transformedVertices[idx].color;
-                            m_polyU[j] = mv->u;
-                            m_polyV[j] = mv->v;
-                        }
-                        if (ViewAs<ENGINE>(this)->ClipPolygon())
-                        {
-                            int inserted = 0;
-                            int rejectCount = 0;
-                            for (int k = 0; k < m_polyCount; ++k)
-                            {
-                                if (k >= 3)
-                                {
-                                    int baseIndex = outCount + k + inserted;
-                                    g_screenVertices[baseIndex] = g_screenVertices[outCount];
-                                    g_screenVertices[baseIndex + 1] = g_screenVertices[baseIndex - 1];
-                                    double invZ = g_d_one / m_clipZ[k];
-                                    ENGINE_G12_VERTEX *out = &g_screenVertices[baseIndex + 2];
-                                    out->x = (float)(m_projScale * m_clipX[k] * invZ + m_centerX);
-                                    out->y = (float)(m_centerY - m_projScale * m_clipY[k] * invZ);
-                                    out->z = (float)(g_depthFogScale / m_clipZ[k]);
-                                    out->rhw = (float)invZ;
-                                    out->u = m_polyU[k];
-                                    out->v = m_polyV[k];
-                                    out->color0 = m_polyColor0[k];
-                                    out->color1 = m_polyColor1[k];
-                                    if (out->x >= m_clipRight || out->x < m_clipLeft || out->y >= m_clipBottom
-                                        || out->y < m_clipTop)
-                                    {
-                                        ++rejectCount;
-                                    }
-                                    inserted += 2;
-                                }
-                                else
-                                {
-                                    double invZ = g_d_one / m_clipZ[k];
-                                    ENGINE_G12_VERTEX *out = &g_screenVertices[outCount + k];
-                                    out->x = (float)(m_projScale * m_clipX[k] * invZ + m_centerX);
-                                    out->y = (float)(m_centerY - m_projScale * m_clipY[k] * invZ);
-                                    out->z = (float)(g_depthFogScale / m_clipZ[k]);
-                                    out->rhw = (float)invZ;
-                                    out->u = m_polyU[k];
-                                    out->v = m_polyV[k];
-                                    out->color0 = m_polyColor0[k];
-                                    out->color1 = m_polyColor1[k];
-                                    if (out->x >= m_clipRight || out->x < m_clipLeft || out->y >= m_clipBottom
-                                        || out->y < m_clipTop)
-                                    {
-                                        ++rejectCount;
-                                    }
-                                }
-                            }
-                            if (!rejectCount)
-                                outCount += 3 * (m_polyCount - 2);
+                            ++rejectCount;
                         }
                     }
                     else
                     {
-                        outCount += 3;
+                        g_screenVertices[outCount + k + inserted] = g_screenVertices[outCount];
+                        g_screenVertices[outCount + k + inserted + 1] = g_screenVertices[outCount + k + inserted - 1];
+                        float invZ = (float)(g_d_one / m_clipZ[k]);
+                        float x = m_centerX + m_projScale * m_clipX[k] * invZ;
+                        g_screenVertices[outCount + k + inserted + 2].x = x;
+                        float y = m_centerY - m_projScale * m_clipY[k] * invZ;
+                        g_screenVertices[outCount + k + inserted + 2].y = y;
+                        float z = (float)(g_depthFogScale / m_clipZ[k]);
+                        g_screenVertices[outCount + k + inserted + 2].z = z;
+                        g_screenVertices[outCount + k + inserted + 2].rhw = invZ;
+                        g_screenVertices[outCount + k + inserted + 2].u = m_polyU[k];
+                        g_screenVertices[outCount + k + inserted + 2].v = m_polyV[k];
+                        g_screenVertices[outCount + k + inserted + 2].color0 = m_polyColor0[k];
+                        g_screenVertices[outCount + k + inserted + 2].color1 = m_polyColor1[k];
+                        if (g_screenVertices[outCount + k + inserted + 2].x >= m_clipRight
+                            || g_screenVertices[outCount + k + inserted + 2].x < m_clipLeft
+                            || g_screenVertices[outCount + k + inserted + 2].y >= m_clipBottom
+                            || g_screenVertices[outCount + k + inserted + 2].y < m_clipTop)
+                        {
+                            ++rejectCount;
+                        }
+                        inserted += 2;
                     }
                 }
+                if (!rejectCount)
+                    outCount += 3 * (m_polyCount - 2);
             }
-            ++triangleIndex;
+            if (++triangleIndex < triCount)
+                continue;
         }
         if (outCount > 0)
         {
             ViewAs<ENGINE>(this)->SendEntityCommand((dword)g_screenVertices, outCount, group);
             outCount = 0;
         }
+        if (triangleIndex < mesh->triCount)
+        {
+            group = triangles[triangleIndex].group;
+            continue;
+        }
+        break;
     }
 }
+
+#pragma optimize("g", on)
 
 // ---------------------------------------------------------------------------
 // 0x41DF50: compose the stored view matrix with an external transform.
