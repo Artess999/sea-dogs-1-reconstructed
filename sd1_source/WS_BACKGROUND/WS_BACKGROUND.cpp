@@ -418,6 +418,8 @@ void WS_BACKGROUND::QuadInit()
 // used instead of in named locals.
 void WS_BACKGROUND::QuadBand()
 {
+    float band_w = (float)m_width * m_k;
+
     Faces(0, 0);
 
     m_face[0].x = m_area.left;
@@ -465,7 +467,6 @@ void WS_BACKGROUND::QuadBand()
     m_face3[5].y = (float)h2 + m_area.top;
 
     float band_fw = (float)floor(m_area.right - m_area.left);
-    float band_w = (float)m_width * m_k;
     float band_fh = (float)floor(m_area.bottom - m_area.top);
 
     for (long band = 0; band < 8; ++band)

@@ -1,7 +1,7 @@
 # WS_BACKGROUND — first round record
 
 Status: **IN PROGRESS** (2026-12-25). 19 rows (18 module functions + the CRT
-startup), all implemented, Accuracy **97.59%**, Progress **97.59%**; `datacmp`
+startup), all implemented, Accuracy **97.65%**, Progress **97.65%**; `datacmp`
 0 issues (5 globals, raw compare); both vtables 100; Rich set identical
 including counts (`COMPILER-MATCH`, two module objects like `WS_VMENU`).
 
@@ -9,7 +9,7 @@ including counts (`COMPILER-MATCH`, two module objects like `WS_VMENU`).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.59%**, Progress **97.59%**, Implemented 19/19 |
+| `reccmp --nolib` | Accuracy **97.65%**, Progress **97.65%**, Implemented 19/19 |
 | `datacmp --all` | 0 issues, 5 variables |
 | toolchain | VS6 SP3 (`C2` 12.00.8447) + RTM `VC98\LIB`, `/ML`; Rich identical including counts (39 / 1 / 45 / 3 / **2** / 9 / 3) |
 | target flags | `/O2` plus `/Ow` (`tools/recon/targets.json` row `WS_BACKGROUND`) |
@@ -33,7 +33,7 @@ including counts (`COMPILER-MATCH`, two module objects like `WS_VMENU`).
 | 0x100016f0 | `ProcessMessage` (547 B) | `?ProcessMessage@WS_BACKGROUND@@UAEKPAE@Z` | 100 |
 | 0x10001960 | face expansion (125 B) | `?Faces@WS_BACKGROUND@@QAEXKM@Z` | 100 |
 | 0x100019e0 | quad init (483 B) | `?QuadInit@WS_BACKGROUND@@QAEXXZ` | 100 |
-| 0x10001bf0 | band layout (1120 B) | `?QuadBand@WS_BACKGROUND@@QAEXXZ` | 54.14 |
+| 0x10001bf0 | band layout (1120 B) | `?QuadBand@WS_BACKGROUND@@QAEXXZ` | 55.26 |
 | 0x10002070 | quad pass (387 B) | `?DrawQuads@WS_BACKGROUND@@QAEXXZ` | 100 |
 | 0x10002200 | `ret 0Ch` (slot 5) | `?f5@WS_BACKGROUND@@UAEKKKK@Z` | 100 |
 | 0x10002400 | `__DllMainCRTStartup@12` | (CRT, auto-matched) | 100 |
@@ -148,11 +148,12 @@ at +0x18/+0x1C.
 
 ## Residues
 
-1. **`QuadBand` 0.5414** — functional body and all band values are present;
+1. **`QuadBand` 0.5526** — functional body and all band values are present;
    remaining diff is VC6 register allocation / stack-slot scheduling. Best
-   source shape (2026-12-25): `long h2 = 0; if (m_widget) h2 = ...;` placed
-   after the `m_face` corner stores; `float band_fw = floor(right-left);
-   float band_w = (float)m_width * m_k; float band_fh = floor(bottom-top);`;
+   source shape (2026-12-27): `float band_w = (float)m_width * m_k;` declared
+   before `Faces(0, 0)`; `long h2 = 0; if (m_widget) h2 = ...;` placed after
+   the `m_face` corner stores; `float band_fw = floor(right-left);` and
+   `float band_fh = floor(bottom-top);` stay after the `m_face3` stores;
    cases 0-3 use `band_w`, cases 4-7 use inline `(float)m_width * m_k` for the
    `r.right`/`r.bottom` corner fields (the reference recomputes width*k after
    the `floor(bottom-top)` call, W1 vs W2), and the quad stores are grouped like
@@ -161,7 +162,9 @@ at +0x18/+0x1C.
    (44.36), separate four `band_w`/`band_h`/`band_w2`/`band_h2` locals
    (46.55, matches the two-slot W stores but loses the loop register coloring),
    unchained vs chained corner assignment (54.14 vs 53.83), ungrouped tail
-   (53.20), emission-order tail (53.93). The reference additionally emits dead
+   (53.20), emission-order tail (53.93), explicit `double` floor-argument
+   locals (49.26; emits a qword frame store the reference does not). The
+   reference additionally emits dead
    zero stores to its W/fw/fh stack slots and keeps `band` in `ebx`,
    `band_fw` in `ebp` and the zero constant in `edi`; all tries still allocate
    the loop index to `edi` in a 0x20 frame instead of the reference 0x48 frame.
