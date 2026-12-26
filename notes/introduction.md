@@ -4,9 +4,9 @@ Status: **IN PROGRESS** (2026-12-26). All module bodies are implemented and
 matched (`Implemented == function_count`, **81/81**), module data is annotated
 and `datacmp` reports **226 variables / 0 issues**, `verexp` is empty, all
 **5/5 vtables are 100%**, missed-method audit is clean/documented, and
-`.text` accepted == analysis (`0xbfc0`). `reccmp --nolib` reports Accuracy
-**99.60%**, Progress **99.60%**; **78 of 81** function rows are raw-exact
-(100.00%), the remaining 3 raw non-exact rows are compiler
+`.text` accepted == analysis (`0xbfb0`). `reccmp --nolib` reports Accuracy
+**99.70%**, Progress **99.70%**; **79 of 81** function rows are raw-exact
+(100.00%), the remaining 2 raw non-exact rows are compiler
 register/scheduling/FP tie-breaks (no missing statements, handlers or
 bodies).
 
@@ -14,11 +14,11 @@ bodies).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.60%**, Progress **99.60%**, Implemented **81/81** (78 raw-exact function rows + 5/5 vtables 100%) |
+| `reccmp --nolib` | Accuracy **99.70%**, Progress **99.70%**, Implemented **81/81** (79 raw-exact function rows + 5/5 vtables 100%) |
 | `datacmp --all` | 226 variables, 0 issues, all MATCH |
 | `verexp` | empty |
 | `vtable` | **5/5** tables 100%: `INTRODUCTION`, `Entity`, `INTRO_IDF`, `INTRO_ELEMENT`, `INTRO_TEXTBOX` |
-| `.text` | accepted == analysis `0xbfc0` (`build_debug_vc6.py`; reference `.text` virtual size is `0xbfda`; size is not an acceptance gate) |
+| `.text` | accepted == analysis `0xbfb0` (`build_debug_vc6.py`; reference `.text` virtual size is `0xbfda`; size is not an acceptance gate) |
 | toolchain | VS6 **SP3** `C2` 12.00.8447 (`0x0b/8447` module objects x14 in ref; our 10 TUs), RTM `VC98\LIB` CRT (`0x0a/8168`); `/ML`, target flags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`; fingerprint **LIB-DIFF** (ref-only product 12 build 7291 x3, ref has 4 more module objects) |
 | audit | `blindspots`: 0 blind, documented-unannotated 2 (`0x10004ba6`, `0x100022fe`), `gap-unexplained` 0 (0 with non-padding bytes), outside-IDA 3 weak / **0 strong**; `structure_audit`: no `code`/`unclassified`/strong span in the module code range `0x10001000..0x100069f3` (only the 3-byte `0x10004b4d` padding span); code/unclassified spans are all in the CRT region `>= 0x10006ca5` |
 
@@ -104,7 +104,9 @@ Ten translation units under `sd1_source/INTRODUCTION/`:
 
 ## Residues (compiler tie-breaks, not unfinished bodies)
 
-All 81 module bodies are implemented and matched. The 3 raw non-exact rows:
+All 81 module bodies are implemented and matched. Two raw non-exact rows
+remain (`INTRODUCTION::LoadConfig` and `INTRO_PATH::ResolveAt`); the entries
+below record the exact closures and the remaining ResolveAt tie-break:
 
 - `Layout` `0x100044a0` is exact (100%): REA confirmed the reference walks
   `m_lines` through a running `TEXT_LINE *outLine` pointer (width field
@@ -173,23 +175,28 @@ All 81 module bodies are implemented and matched. The 3 raw non-exact rows:
   and register allocation. Naming rechecked: no reference string names
   `ClipRects` or its parameters; `srcRect`/`dstRect`/`clipRect` match the
   reference argument roles.
-- `ResolveAt` 81.80%, `ResolveIni` 91.76% - the reference `ResolveAt` is a
-  `void` member (`?ResolveAt@INTRO_PATH@@QAEXPBDPAD@Z`); its EAX leftover is the
-  inlined `strcpy` length and callers ignore it. It resolves against `m_dir`
-  (`this+0`), not `m_ini`, and the key/expansion loops and `do`/`while(marker)`
-  control flow now match the reference bodies. The remaining diff is a C2
+- `ResolveIni` `0x10004e80` is exact (100.00%): the shared sibling source
+  shape uses the file-local `static __inline char *ExtractIniToken(const
+  char *, char *, const char *)` helper (inline expansion, no standalone
+  symbol), initializes `cursor = source` after the `destination` clear and
+  before `FindMarker(source, g_iniHashMarker)`, stores `const char *next =
+  ExtractIniToken(marker, keyName, g_iniKeyDelim)` before `cursor = next`,
+  keeps the canonical `void` signature and inlined `strcpy` tail (leaving
+  `strlen(destination)+1` in EAX). This reproduces the reference `0xc04`
+  frame with `this` spilled to `[esp+4]`, direct `call dword ptr [IAT]`, and
+  EBX for the inline `strcat` length. Re-measured Accuracy/Progress
+  **99.70% / 99.70%**, 79 raw-exact function rows; `method_queue.py refresh`
+  drops the row from the queue.
+- `ResolveAt` 81.80% - the reference `ResolveAt` is a `void` member
+  (`?ResolveAt@INTRO_PATH@@QAEXPBDPAD@Z`); its EAX leftover is the inlined
+  `strcpy` length and callers ignore it. It resolves against `m_dir` (`this+0`),
+  not `m_ini`, and the key/expansion loops and `do`/`while(marker)` control
+  flow now match the reference bodies. The remaining diff is a C2
   register-allocation tie-break: the reference keeps `this` in EBX and spills
-  `afterKey`/`segmentResume` to the two stack slots, while the rebuilt C2
-  keeps `segmentResume`/`afterKey` in EBX and spills `this`/`segmentResume`,
-  shifting the call-setup, loop-reload and tail stack offsets. All calls,
-  branches, string loops, token parsing and data references match.
-  `ResolveIni` uses the canonical
-  `void` signature and sibling inlined token extraction/`strcpy` tail (the
-  reference leaves `strlen(destination)+1` in EAX after the inlined copy); its
-  remaining diff is C2 register/scheduling tie-breaks: source-load scheduling
-  (EBP load before memset vs ECX load then EBP), IAT target hoist into EBX vs
-  direct `call [IAT]`, len-guard copy EAX vs EDX, and the resulting `strcat`
-  length temporary EDX vs EBX.
+  `afterKey`/`segmentResume` to the two stack slots, while the rebuilt C2 keeps
+  `segmentResume`/`afterKey` in EBX and spills `this`/`segmentResume`, shifting
+  the call-setup, loop-reload and tail stack offsets. All calls, branches,
+  string loops, token parsing and data references match.
 - `ProcessMessage(unsigned char *)` `0x10002170` is exact (100%): remove the
   redundant inner `return 1;` from the type-23 arm so VC6 shrink-wraps the
   `push esi`/`push edi` saves after the null-check return and shares the
