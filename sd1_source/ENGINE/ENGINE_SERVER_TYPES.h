@@ -138,13 +138,13 @@ public:
     virtual dword SetValue(dword index, float value);
     virtual dword SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5);
 
-    dword m_pad_04[2];  // +0x04 .. +0x0B
-    dword m_flags;      // +0x0C
-    int m_texture;      // +0x10 (-1 when no cursor texture)
-    dword m_unk_14;     // +0x14
-    dword m_unk_18;     // +0x18 (1)
-    byte m_unk_1C[0x68];  // +0x1C .. +0x83
-    int m_matrix[16];   // +0x84 .. +0xC3 (camera matrix)
+    dword m_pad_04[2];     // +0x04 .. +0x0B
+    dword m_flags;         // +0x0C
+    int m_texture;         // +0x10 (-1 when no cursor texture)
+    dword m_unk_14;        // +0x14
+    dword m_unk_18;        // +0x18 (1)
+    byte m_unk_1C[0x68];   // +0x1C .. +0x83
+    int m_matrix[16];      // +0x84 .. +0xC3 (camera matrix)
     byte m_unk_C4[0x40];   // +0xC4 .. +0x103
     dword m_unk_104[3];    // +0x104 .. +0x10F
     float m_boundsB0;      // +0x110
@@ -157,8 +157,8 @@ public:
     int m_unk_12C;         // +0x12C
     int m_unk_130;         // +0x130
     float m_boundsRadius;  // +0x134
-    dword m_unk_138;    // +0x138
-    dword m_unk_13C;    // +0x13C
+    dword m_unk_138;       // +0x138
+    dword m_unk_13C;       // +0x13C
 
     union
     {
@@ -194,9 +194,11 @@ struct CSOUND_TIMER
     float m_scale;             // +0x24
 
     CSOUND_TIMER();  // 0x426350 (G03)
+
     ~CSOUND_TIMER()
     {
     }
+
     dword Update();  // 0x426370 (G03)
 };
 
@@ -361,7 +363,7 @@ public:
         EXCLUSIVE_ENTITY *m_exclusiveEntity;
     };
 
-    HWND m_hwnd;            // +0x36B18
+    HWND m_hwnd;                    // +0x36B18
     CSOUND_TIMER m_frameTimer;      // +0x36B1C..+0x36B43
     CSOUND_TIMER m_secondaryTimer;  // +0x36B44..+0x36B6B
 
@@ -505,8 +507,8 @@ public:
     dword m_exclusiveLayerActive;  // +0x49A78
 
     dword m_unk_49A7C;  // +0x49A7C
-    SERVER();   // 0x41e530
-    ~SERVER();  // 0x41e760
+    SERVER();           // 0x41e530
+    ~SERVER();          // 0x41e760
 
     MCIERROR PlayMovie(const char *fileName);                                   // 0x41e7a0
     dword ProcessSystemMessages_Direct(dword msg, dword wParam, dword lParam);  // 0x41e820
@@ -520,13 +522,13 @@ public:
     int ProcessMessages();                                                      // 0x421940
     int Execute();                                                              // 0x422240
     dword SetFrameFlags(dword flags);                                           // 0x422910
-    dword SetCursorValue(dword value);                                        // 0x422930
-    void SetupCursor(dword mode, POINT *pos);                                 // 0x422950
-    dword GetCursorValue();                                                   // 0x422a10
-    POINT *GetCursorPosPtr();                                                 // 0x422a20
-    void AppendTrace(const char *text);                                       // 0x422a30
-    void NotifyExclusiveLayer();                                              // 0x422b90
-    void SetSoundEnabled(dword enabled);                                      // 0x422bc0
+    dword SetCursorValue(dword value);                                          // 0x422930
+    void SetupCursor(dword mode, POINT *pos);                                   // 0x422950
+    dword GetCursorValue();                                                     // 0x422a10
+    POINT *GetCursorPosPtr();                                                   // 0x422a20
+    void AppendTrace(const char *text);                                         // 0x422a30
+    void NotifyExclusiveLayer();                                                // 0x422b90
+    void SetSoundEnabled(dword enabled);                                        // 0x422bc0
 
     // Inline view forwarders for SERVER methods that invoke core server calls.
     int LoadModule(const char *name);
@@ -969,12 +971,12 @@ struct G04_RENDER_SLOT
 
 struct G04_KEYFRAME
 {
-    float m_posX;   // +0x00
-    float m_posY;   // +0x04
-    float m_posZ;   // +0x08
-    float m_rotX;   // +0x0C
-    float m_rotY;   // +0x10
-    float m_rotZ;   // +0x14
+    float m_posX;    // +0x00
+    float m_posY;    // +0x04
+    float m_posZ;    // +0x08
+    float m_rotX;    // +0x0C
+    float m_rotY;    // +0x10
+    float m_rotZ;    // +0x14
     float m_unk_18;  // +0x18
 };
 
@@ -1258,8 +1260,8 @@ class EngineGeometry : public GEOMETRY
 {
 public:
     BspNode *LoadGeometry(int model, HANDLE hFile);
-    double TraceModel(int model, const float *start, const float *end, dword *objectIdOut, dword *groupOut,
-                      dword *triangleOut, float *normalOut, char flags, const dword *idList);
+    float TraceModel(int model, const float *start, const float *end, dword *objectIdOut, dword *groupOut,
+                     dword *triangleOut, float *normalOut, dword flags, const dword *idList);
     char TraceMeshTriangles(const float *start, const float *end, int model);
     char TraceBsp(BspNode *node, const double *start, const double *end);
     char IntersectMesh(GeometryMesh *mesh, const float *start, const float *end);
@@ -1563,21 +1565,21 @@ public:
         ENGINE_RENDERER *m_renderer;
     };
 
-    IDirect3DViewport3 *m_viewport;       // +0x09C180
-    IDirectDrawClipper *m_clipper;        // +0x09C184
-    dword m_vidMemCaps10002000Free;       // +0x09C188
-    dword m_vidMemCaps1000Free;           // +0x09C18C
-    dword m_unk_9C190;                    // +0x09C190
-    GUID m_deviceGuids[4];                // +0x09C194 .. +0x09C1D3
-    char *m_deviceNames;                  // +0x09C1D4
-    double m_clipA[10];                   // +0x09C1D8
-    double m_clipB[10];                   // +0x09C228
-    double m_clipC[10];                   // +0x09C278
-    float m_clipU[10];                    // +0x09C2C8
-    float m_clipV[10];                    // +0x09C2F0
-    dword m_clipColor0[10];               // +0x09C318
-    dword m_clipColor1[10];               // +0x09C340
-    int m_clipCount;                      // +0x09C368
+    IDirect3DViewport3 *m_viewport;  // +0x09C180
+    IDirectDrawClipper *m_clipper;   // +0x09C184
+    dword m_vidMemCaps10002000Free;  // +0x09C188
+    dword m_vidMemCaps1000Free;      // +0x09C18C
+    dword m_unk_9C190;               // +0x09C190
+    GUID m_deviceGuids[4];           // +0x09C194 .. +0x09C1D3
+    char *m_deviceNames;             // +0x09C1D4
+    double m_clipA[10];              // +0x09C1D8
+    double m_clipB[10];              // +0x09C228
+    double m_clipC[10];              // +0x09C278
+    float m_clipU[10];               // +0x09C2C8
+    float m_clipV[10];               // +0x09C2F0
+    dword m_clipColor0[10];          // +0x09C318
+    dword m_clipColor1[10];          // +0x09C340
+    int m_clipCount;                 // +0x09C368
 
     void *m_lockedScreen;  // +0x09C36C
 

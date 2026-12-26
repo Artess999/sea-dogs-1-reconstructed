@@ -6,35 +6,22 @@
 extern const float g_f_zero;   // 0x4312A0 (g12_math.cpp)
 extern const float g_f_one_1;  // 0x4312DC (g12_math.cpp)
 
-static __inline bool ObjectSegmentRangeTest(const GeometryObject *object, const float *start, const float *end)
+static __inline void TransformWorldToObject(const GeometryObject *object, float posX, float posY, float posZ,
+                                            const float *start, const float *end, float startLocal[3],
+                                            float endLocal[3])
 {
-    float segmentDx = end[0] - start[0];
-    float segmentDz = end[2] - start[2];
-    float objectDx = object->m_pos[0] - start[0];
-    float objectDz = object->m_pos[2] - start[2];
-    float crossX = (object->m_pos[1] - start[1]) * segmentDz - objectDz * (end[1] - start[1]);
-    float crossY = objectDz * segmentDx - segmentDz * objectDx;
-    float px = object->m_pos[0] - start[0];
-    float py = object->m_pos[1] - start[1];
-    float dx = end[0] - start[0];
-    float dy = end[1] - start[1];
-    float dz = end[2] - start[2];
-    float cz = px * dy - py * dx;
-    double cx = crossX;
-    double cy = crossY;
-    double distSq = (cx * cx + cy * cy + cz * cz) / (dx * dx + dy * dy + dz * dz);
-    double radius = object->m_radius;
-    return radius * radius > distSq;
-}
-
-static __inline void TransformWorldToObject(const GeometryObject *object, const float *world, float out[3])
-{
-    float px = world[0] - object->m_pos[0];
-    float py = world[1] - object->m_pos[1];
-    float pz = world[2] - object->m_pos[2];
-    out[0] = px * object->m_row0[0] + pz * object->m_row0[2] + py * object->m_row0[1];
-    out[1] = pz * object->m_row1[2] + py * object->m_row1[1] + px * object->m_row1[0];
-    out[2] = px * object->m_row2[0] + pz * object->m_row2[2] + py * object->m_row2[1];
+    float px = start[0] - posX;
+    float py = start[1] - posY;
+    float pz = start[2] - posZ;
+    float ex = end[0] - posX;
+    float ey = end[1] - posY;
+    float ez = end[2] - posZ;
+    startLocal[0] = pz * object->m_row0[2] + py * object->m_row0[1] + px * object->m_row0[0];
+    startLocal[1] = px * object->m_row1[0] + py * object->m_row1[1] + pz * object->m_row1[2];
+    startLocal[2] = pz * object->m_row2[2] + py * object->m_row2[1] + px * object->m_row2[0];
+    endLocal[0] = ez * object->m_row0[2] + ey * object->m_row0[1] + ex * object->m_row0[0];
+    endLocal[1] = ex * object->m_row1[0] + ey * object->m_row1[1] + ez * object->m_row1[2];
+    endLocal[2] = ez * object->m_row2[2] + ey * object->m_row2[1] + ex * object->m_row2[0];
 }
 
 // 0x405c70
@@ -398,8 +385,8 @@ char EngineGeometry::IntersectMesh(GeometryMesh *mesh, const float *start, const
 }
 
 // 0x404d00
-double EngineGeometry::TraceModel(int model, const float *start, const float *end, dword *objectIdOut, dword *groupOut,
-                                  dword *triangleOut, float *normalOut, char flags, const dword *idList)
+float EngineGeometry::TraceModel(int model, const float *start, const float *end, dword *objectIdOut, dword *groupOut,
+                                 dword *triangleOut, float *normalOut, dword flags, const dword *idList)
 {
     int modelSlot = ViewAs<ENGINE_SERVER>(&g_server)->GetCoreIndex(model);
     if (modelSlot < 0)
@@ -413,108 +400,226 @@ double EngineGeometry::TraceModel(int model, const float *start, const float *en
         if (idList[0] != 0xffffffffu)
         {
             const dword *idCursor = idList;
-            while (*idCursor != 0xffffffffu)
+            do
             {
                 ++idCursor;
                 ++filterCount;
-            }
+            } while (*idCursor != 0xffffffffu);
         }
-        filterCount++;
+        ++filterCount;
     }
 
     int filterMode = flags & 3;
-    if (filterMode != 1)
+    if (filterMode == 1)
     {
-        LAYER *modelResource = g_server.m_layerPtrs[modelSlot];
-        for (int objIndex = 0; objIndex < modelResource->m_entityCount; ++objIndex)
+        if (idList[0] != 0xffffffffu)
         {
-            GeometryObject *object = (GeometryObject *)modelResource->m_entities[objIndex];
+            const dword *idPtr = idList;
+            do
+            {
+                GeometryObject *object = (GeometryObject *)g_server.m_layerPtrs[modelSlot]->GetEntity((int)*idPtr);
+                if (!object)
+                    continue;
+
+                float posX = object->m_pos[0];
+                float posY = object->m_pos[1];
+                float posZ = object->m_pos[2];
+                float dx = end[0] - start[0];
+                float dy = end[1] - start[1];
+                float dz = end[2] - start[2];
+                float px = posX - start[0];
+                float py = posY - start[1];
+                float pz = posZ - start[2];
+                float cx = py * dz - pz * dy;
+                float cy = pz * dx - px * dz;
+                float cz = px * dy - dx * py;
+                float radius = object->m_radius;
+                float distSq = (cx * cx + cy * cy + cz * cz) / (dy * dy + dz * dz + dx * dx);
+                if (!(distSq < radius * radius))
+                    continue;
+
+                dword objFlags = object->m_flags;
+                int useCache = objFlags & 2;
+                if (useCache && object->m_geometry.m_cacheIndex == -1)
+                    continue;
+                int useMesh = objFlags & 0x40;
+                if (useMesh && !object->m_geometry.m_cacheIndex)
+                    continue;
+
+                float startLocal[3];
+                float endLocal[3];
+                TransformWorldToObject(object, posX, posY, posZ, start, end, startLocal, endLocal);
+
+                if (useCache)
+                {
+                    int cacheIndex = object->m_geometry.m_cacheIndex;
+                    GeometryModelData *modelData = (GeometryModelData *)m_records[cacheIndex].m_parts[0];
+                    g_activeGroupTable = &modelData->m_groups[0];
+                    if (modelData->m_useTriangleScan == 0)
+                    {
+                        BspNode *root = (BspNode *)m_records[cacheIndex].m_extra.m_pointer;
+                        if (root)
+                        {
+                            double startD[3] = {startLocal[0], startLocal[1], startLocal[2]};
+                            double endD[3] = {endLocal[0], endLocal[1], endLocal[2]};
+                            if (TraceBsp(root, startD, endD) && g_treeHitT < g_bestHitDistance)
+                            {
+                                g_bestHitDistance = g_treeHitT;
+                                g_hitTriangleIndex = g_bspHitTriangleIndex;
+                                g_hitGroupIndex = g_bspHitGroupIndex;
+                                g_hitNormal[0] = g_treeHitNormal[0];
+                                g_hitNormal[1] = g_treeHitNormal[1];
+                                g_hitNormal[2] = g_treeHitNormal[2];
+                                *objectIdOut = object->m_id;
+                            }
+                        }
+                    }
+                    else
+                    {
+                        char hit = TraceMeshTriangles(startLocal, endLocal, cacheIndex);
+                        if (hit)
+                            *objectIdOut = object->m_id;
+                    }
+                }
+                else
+                {
+                    if (useMesh)
+                    {
+                        char hit = IntersectMesh(object->m_geometry.m_mesh, startLocal, endLocal);
+                        if (hit)
+                            *objectIdOut = object->m_id;
+                    }
+                }
+            } while (*++idPtr != 0xffffffffu);
+        }
+    }
+    else
+    {
+        for (int objIndex = 0; objIndex < g_server.m_layerPtrs[modelSlot]->m_entityCount; ++objIndex)
+        {
+            GeometryObject *object = (GeometryObject *)g_server.m_layerPtrs[modelSlot]->m_entities[objIndex];
             dword objFlags = object->m_flags;
             if ((objFlags & 8) == 0)
                 continue;
 
             if (filterMode != 3)
             {
-                int listIndex = 0;
-                dword value = idList[0];
-                if (filterMode)
+                int foundIndex = 0;
+                dword handle = idList[0];
+                if (filterMode == 0)
                 {
-                    if (value != 0xffffffffu)
+                    if (handle != 0xffffffffu)
                     {
                         const dword *idCursor = idList;
-                        while (value != 0xffffffffu)
+                        while (1)
                         {
-                            if (object->m_id3 == value)
+                            if (object->m_id2 == handle)
                                 break;
-                            value = idCursor[1];
                             ++idCursor;
-                            ++listIndex;
+                            handle = *idCursor;
+                            ++foundIndex;
+                            if (handle == 0xffffffffu)
+                                break;
                         }
-                    }
-                }
-                else if (value != 0xffffffffu)
-                {
-                    const dword *idCursor = idList;
-                    while (value != 0xffffffffu)
-                    {
-                        if (object->m_id2 == value)
-                            break;
-                        value = idCursor[1];
-                        ++idCursor;
-                        ++listIndex;
-                    }
-                }
-                if (idList[listIndex] == 0xffffffffu)
-                    continue;
-            }
-
-            if (extraFilter)
-            {
-                int listIndex = filterCount;
-                if (extraFilter == 8)
-                {
-                    dword value = idList[filterCount];
-                    const dword *idCursor = &idList[filterCount];
-                    while (value != 0xffffffffu)
-                    {
-                        if (object->m_id2 == value)
-                            break;
-                        value = idCursor[1];
-                        ++idCursor;
-                        ++listIndex;
-                    }
-                }
-                else if (extraFilter == 16)
-                {
-                    dword value = idList[filterCount];
-                    const dword *idCursor = &idList[filterCount];
-                    while (value != 0xffffffffu)
-                    {
-                        if (object->m_id == value)
-                            break;
-                        value = idCursor[1];
-                        ++idCursor;
-                        ++listIndex;
                     }
                 }
                 else
                 {
-                    dword value = idList[filterCount];
-                    const dword *idCursor = &idList[filterCount];
-                    while (value != 0xffffffffu)
+                    if (handle != 0xffffffffu)
                     {
-                        if (object->m_id3 == value)
-                            break;
-                        value = idCursor[1];
-                        ++idCursor;
-                        ++listIndex;
+                        const dword *idCursor = idList;
+                        while (1)
+                        {
+                            if (object->m_id3 == handle)
+                                break;
+                            ++idCursor;
+                            handle = *idCursor;
+                            ++foundIndex;
+                            if (handle == 0xffffffffu)
+                                break;
+                        }
                     }
                 }
-                if (idList[listIndex] != 0xffffffffu)
+                if (idList[foundIndex] == 0xffffffffu)
                     continue;
             }
 
-            if (!ObjectSegmentRangeTest(object, start, end))
+            if (extraFilter != 0)
+            {
+                int filterIndex = filterCount;
+                if (extraFilter == 8)
+                {
+                    dword handle = idList[filterCount];
+                    if (handle != 0xffffffffu)
+                    {
+                        const dword *idCursor = &idList[filterCount];
+                        while (1)
+                        {
+                            if (object->m_id2 == handle)
+                                break;
+                            ++idCursor;
+                            handle = *idCursor;
+                            ++filterIndex;
+                            if (handle == 0xffffffffu)
+                                break;
+                        }
+                    }
+                }
+                else if (extraFilter == 0x10)
+                {
+                    dword handle = idList[filterCount];
+                    if (handle != 0xffffffffu)
+                    {
+                        const dword *idCursor = &idList[filterCount];
+                        while (1)
+                        {
+                            if (object->m_id == handle)
+                                break;
+                            ++idCursor;
+                            handle = *idCursor;
+                            ++filterIndex;
+                            if (handle == 0xffffffffu)
+                                break;
+                        }
+                    }
+                }
+                else if (extraFilter == 0x18)
+                {
+                    dword handle = idList[filterCount];
+                    if (handle != 0xffffffffu)
+                    {
+                        const dword *idCursor = &idList[filterCount];
+                        while (1)
+                        {
+                            if (object->m_id3 == handle)
+                                break;
+                            ++idCursor;
+                            handle = *idCursor;
+                            ++filterIndex;
+                            if (handle == 0xffffffffu)
+                                break;
+                        }
+                    }
+                }
+                if (idList[filterIndex] != 0xffffffffu)
+                    continue;
+            }
+
+            float posX = object->m_pos[0];
+            float posY = object->m_pos[1];
+            float posZ = object->m_pos[2];
+            float dx = end[0] - start[0];
+            float dy = end[1] - start[1];
+            float dz = end[2] - start[2];
+            float px = posX - start[0];
+            float py = posY - start[1];
+            float pz = posZ - start[2];
+            float cx = py * dz - pz * dy;
+            float cy = pz * dx - px * dz;
+            float cz = px * dy - dx * py;
+            float radius = object->m_radius;
+            float distSq = (cx * cx + cy * cy + cz * cz) / (dy * dy + dz * dz + dx * dx);
+            if (!(distSq < radius * radius))
                 continue;
 
             if ((objFlags & 2) && object->m_geometry.m_cacheIndex == -1)
@@ -525,131 +630,41 @@ double EngineGeometry::TraceModel(int model, const float *start, const float *en
             char hit = 0;
             float startLocal[3];
             float endLocal[3];
-            TransformWorldToObject(object, start, startLocal);
-            TransformWorldToObject(object, end, endLocal);
+            TransformWorldToObject(object, posX, posY, posZ, start, end, startLocal, endLocal);
 
             if ((objFlags & 2) != 0)
             {
                 int cacheIndex = object->m_geometry.m_cacheIndex;
                 GeometryModelData *modelData = (GeometryModelData *)m_records[cacheIndex].m_parts[0];
                 g_activeGroupTable = &modelData->m_groups[0];
-                if (modelData->m_useTriangleScan)
+                if (modelData->m_useTriangleScan == 0)
+                {
+                    BspNode *root = (BspNode *)m_records[cacheIndex].m_extra.m_pointer;
+                    if (!root)
+                        continue;
+                    double startD[3] = {startLocal[0], startLocal[1], startLocal[2]};
+                    double endD[3] = {endLocal[0], endLocal[1], endLocal[2]};
+                    if (TraceBsp(root, startD, endD) && g_treeHitT < g_bestHitDistance)
+                    {
+                        g_bestHitDistance = g_treeHitT;
+                        g_hitGroupIndex = g_bspHitGroupIndex;
+                        g_hitTriangleIndex = g_bspHitTriangleIndex;
+                        g_hitNormal[0] = g_treeHitNormal[0];
+                        g_hitNormal[1] = g_treeHitNormal[1];
+                        g_hitNormal[2] = g_treeHitNormal[2];
+                        hit = 1;
+                    }
+                }
+                else
                 {
                     hit = TraceMeshTriangles(startLocal, endLocal, cacheIndex);
-                    if ((objFlags & 0x40) != 0)
-                        hit = IntersectMesh(object->m_geometry.m_mesh, startLocal, endLocal);
-                    if (hit)
-                        *objectIdOut = object->m_id;
-                    continue;
                 }
-                BspNode *root = (BspNode *)m_records[cacheIndex].m_extra.m_pointer;
-                if (!root)
-                    continue;
-                double startD[3] = {startLocal[0], startLocal[1], startLocal[2]};
-                double endD[3] = {endLocal[0], endLocal[1], endLocal[2]};
-                if (TraceBsp(root, startD, endD) && g_treeHitT < g_bestHitDistance)
-                {
-                    g_bestHitDistance = g_treeHitT;
-                    g_hitGroupIndex = g_bspHitGroupIndex;
-                    g_hitTriangleIndex = g_bspHitTriangleIndex;
-                    g_hitNormal[0] = g_treeHitNormal[0];
-                    g_hitNormal[1] = g_treeHitNormal[1];
-                    g_hitNormal[2] = g_treeHitNormal[2];
-                    hit = 1;
-                }
-                if ((objFlags & 0x40) != 0)
-                    hit = IntersectMesh(object->m_geometry.m_mesh, startLocal, endLocal);
-                if (hit)
-                    *objectIdOut = object->m_id;
-                continue;
             }
 
             if ((objFlags & 0x40) != 0)
                 hit = IntersectMesh(object->m_geometry.m_mesh, startLocal, endLocal);
             if (hit)
                 *objectIdOut = object->m_id;
-        }
-    }
-    else if (idList[0] != 0xffffffffu)
-    {
-        LAYER *modelResource = g_server.m_layerPtrs[modelSlot];
-        const dword *idPtr = idList;
-        while (*idPtr != 0xffffffffu)
-        {
-            GeometryObject *object = (GeometryObject *)modelResource->GetEntity((int)*idPtr);
-            if (!object)
-            {
-                ++idPtr;
-                continue;
-            }
-
-            if (!ObjectSegmentRangeTest(object, start, end))
-            {
-                ++idPtr;
-                continue;
-            }
-
-            dword objFlags = object->m_flags;
-            int useCache = objFlags & 2;
-            if (useCache && object->m_geometry.m_cacheIndex == -1)
-            {
-                ++idPtr;
-                continue;
-            }
-            int useMesh = objFlags & 0x40;
-            if (useMesh && !object->m_geometry.m_cacheIndex)
-            {
-                ++idPtr;
-                continue;
-            }
-
-            char hit = 0;
-            float startLocal[3];
-            float endLocal[3];
-            TransformWorldToObject(object, start, startLocal);
-            TransformWorldToObject(object, end, endLocal);
-
-            if (!useCache)
-            {
-                if (useMesh)
-                {
-                    hit = IntersectMesh(object->m_geometry.m_mesh, startLocal, endLocal);
-                    if (hit)
-                        *objectIdOut = object->m_id;
-                }
-                ++idPtr;
-                continue;
-            }
-
-            int cacheIndex = object->m_geometry.m_cacheIndex;
-            GeometryModelData *modelData = (GeometryModelData *)m_records[cacheIndex].m_parts[0];
-            g_activeGroupTable = &modelData->m_groups[0];
-            if (modelData->m_useTriangleScan)
-            {
-                hit = TraceMeshTriangles(startLocal, endLocal, cacheIndex);
-                if (hit)
-                    *objectIdOut = object->m_id;
-                ++idPtr;
-                continue;
-            }
-
-            BspNode *root = (BspNode *)m_records[cacheIndex].m_extra.m_pointer;
-            if (root)
-            {
-                double startD[3] = {startLocal[0], startLocal[1], startLocal[2]};
-                double endD[3] = {endLocal[0], endLocal[1], endLocal[2]};
-                if (TraceBsp(root, startD, endD) && g_treeHitT < g_bestHitDistance)
-                {
-                    g_bestHitDistance = g_treeHitT;
-                    g_hitTriangleIndex = g_bspHitTriangleIndex;
-                    g_hitGroupIndex = g_bspHitGroupIndex;
-                    g_hitNormal[0] = g_treeHitNormal[0];
-                    g_hitNormal[1] = g_treeHitNormal[1];
-                    g_hitNormal[2] = g_treeHitNormal[2];
-                    *objectIdOut = object->m_id;
-                }
-            }
-            ++idPtr;
         }
     }
 

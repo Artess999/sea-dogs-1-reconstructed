@@ -158,7 +158,7 @@ void ENGINE_LIGHT_ITEM::ApplyDiffuse(int mode, int layerSlot, G10_LAYER_NODE *no
                 world[2] += node->matrix[3][2];
 
                 trace = (float)G10_Geometry()->TraceModel(layerSlot, &x, world, &scratch, &scratch, &scratch, outNormal,
-                                                          (char)1, refs);
+                                                          1, refs);
                 if (trace < g_f_depthMask)
                     continue;
             }

@@ -184,7 +184,7 @@ float ENGINE_CORE_API::TraceModel(dword start, dword end, dword objectIdOut, dwo
 {
     return (float)ViewAs<EngineGeometry>(&g_geometryCache)
         ->TraceModel((int)m_nLayerId, (const float *)start, (const float *)end, (dword *)objectIdOut, (dword *)groupOut,
-                     (dword *)triangleOut, (float *)normalOut, (char)flags, (const dword *)idList);
+                     (dword *)triangleOut, (float *)normalOut, flags, (const dword *)idList);
 }
 
 void ENGINE_CORE_API::ProjectToScreen(dword, dword world, dword screen)

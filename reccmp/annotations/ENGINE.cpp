@@ -589,7 +589,7 @@
 // $E69
 
 // FUNCTION: ENGINE 0x00404D00 SYMBOL
-// ?TraceModel@EngineGeometry@@QAENHPBM0PAK11PAMDPBK@Z
+// ?TraceModel@EngineGeometry@@QAEMHPBM0PAK11PAMKPBK@Z
 
 // FUNCTION: ENGINE 0x004055E0 SYMBOL
 // ?TraceMeshTriangles@EngineGeometry@@QAEDPBM0H@Z
