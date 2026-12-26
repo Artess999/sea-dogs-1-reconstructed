@@ -15,15 +15,15 @@ loop is present in our source and has a counterpart in the reference.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.49%**, Progress **97.49%**, Implemented **24 / 24** (`function_count` 24) |
+| `reccmp --nolib` | Accuracy **97.58%**, Progress **97.58%**, Implemented **24 / 24** (`function_count` 24) |
 | exact function rows | **22 / 24** at 100.00%: `FLAG_BASE::FLAG_BASE`, `Entity::Realize`, `Entity::Init`, `Entity::ProcessMessage` (both overloads), `Entity::scalar deleting destructor`, `FLAG_BASE::Init`, `FLAG_BASE::SetAllValues`, `FLAG_BASE::SetValue`, `FLAG_BASE::ProcessMessage`, `FLAG_BASE::Realize`, `CreateEntity`, `FLAG::scalar deleting destructor`, `FLAG::RebuildMesh`, `FLAG::Realize`, `FLAG_AddVectors`, `FLAG_VEC4::FLAG_VEC4`, `FLAG_VEC4::operator=`, `FLAG_POINT::FLAG_POINT`, `FLAG_DIRECTION::FLAG_DIRECTION`, `FLAG::UpdateWave`, `FLAG::ProcessMessage` |
 | effective function rows | **22 / 24**: all exact rows (including `FLAG::RebuildMesh` at raw 100.00%) |
-| open function rows | `FLAG::Init` 89.43, `FLAG::Render` 50.36 |
+| open function rows | `FLAG::Init` 89.43, `FLAG::Render` 52.42 |
 | `reccmp-datacmp --all --verbose` | **1 variable, 0 issues** (`g_waveBase` at `0x1000b030` = 13.0 MATCH) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **3 tables, 100%** (`FLAG_BASE` `0x1000a0a0`, `Entity` `0x1000a0cc`, `FLAG` `0x1000a0f0`; IDA merged the three adjacent tables into one 31-slot listing) |
-| `build_debug_vc6.py` | `.text 0x86f2 bytes on both sides` |
-| `.text` | ref `0x86d2`, accepted/analysis **`0x86f2`** (+0x20) |
+| `build_debug_vc6.py` | `.text 0x8622 bytes on both sides` |
+| `.text` | ref `0x86d2`, accepted/analysis **`0x8622`** (-0xb0) |
 | `.rdata` | ref `0xaaa`, accepted **`0xaaa`**, analysis `0xaca` (literal-pool order differs, see below) |
 | `.data` | ref `0x1060`, accepted/analysis **`0x1060`**; module block `0x1000b030..0x1000b04c` byte-identical to ref |
 | `.reloc` | ref `0x7e6`, accepted/analysis **`0x7dc`** (-0xa) |
@@ -60,7 +60,7 @@ because `build.ps1` links objects in directory order.
 | 0x100011e0 | 1024 | `FLAG::Init` - service/coordinator, field defaults, 33 verts / 40 faces | `?Init@FLAG@@UAEKPAX@Z` | 89.43 |
 | 0x100015f0 | 528 | `FLAG::RebuildMesh` - Q-mode 62 verts / 60 faces | `?RebuildMesh@FLAG@@QAEXXZ` | 100 |
 | 0x10001800 | 234 | `FLAG::Realize` - delta accumulation, LOD thresholds, render states | `?Realize@FLAG@@UAEJKJ@Z` | 100 |
-| 0x100018f0 | 6586 | `FLAG::Render` - 3x11 / 2x31 vertex wave animation | `?Render@FLAG@@QAEHKK@Z` | 50.36 |
+| 0x100018f0 | 6586 | `FLAG::Render` - 3x11 / 2x31 vertex wave animation | `?Render@FLAG@@QAEHKK@Z` | 52.42 |
 | 0x100032b0 | 88 | `FLAG_AddVectors` (w=1 sum into out) | `?FLAG_AddVectors@@YIAAUFLAG_VEC4@@AAU1@ABU1@1@Z` | 100 |
 | 0x10003310 | 60 | `FLAG_VEC4::FLAG_VEC4(x,y,z,w)` | `??0FLAG_VEC4@@QAE@NNNN@Z` | 100 |
 | 0x10003350 | 55 | `FLAG_VEC4::operator=` (copy ctor folded here) | `??4FLAG_VEC4@@QAEAAU0@ABU0@@Z` | 100 |
@@ -222,22 +222,30 @@ the style guide forbids.
    or handler is missing, and the jump-table address offset follows from
    the same one-byte body difference. Constant `0x3ee66667` for `m_134` is
    0.45000002f (reference exact bits; `0.45f` rounds to `0x3ee66666`).
-2. **`FLAG::Render` 50.36** (ours `0x19d0` against ref `0x19c0`; 1595 vs
-   1626 instructions). This is the large cloth animation and its source shape
-   is the biggest residue. Every coordinator call (same six virtual offsets),
+2. **`FLAG::Render` 52.42** (ours `0x1900` bytes, 1541 instructions
+   against ref 1626). This is the large cloth animation and its source shape
+   is the biggest residue. Every coordinator call (same virtual offsets),
    UpdateWave call, view fetch, LOD threshold, render-state path, both mode
-   branches, all 8 prelude vector constructions and all 8 helper call types
+   branches, all vector constructions and all helper call types
    (3310/3390/33d0/3350/32b0) are present. Reference-matched expression shape
    was recovered for the coordinator colour average/scale (x,y,z term order
    and separate scale/add), the amplitude branches (direct `m_waveValue`),
    mode-2 wave-period ordering and signed phase comparison, `segmentDistance`
    reuse in wave amplitudes, vector length summation order, and the
-   double-precision `0.1` / `(double)vertexIndex` wave terms. Remaining
-   differences are compiler register / stack-slot / x87 scheduling residues
-   (frame `0x62c` vs ref `0x5ec`, helper-return temporaries and stack-colour
-   order, operand stack offsets, and the missing reference x87 preload/cleanup
-   sequences for the double-vector lengths). No statement, call, branch or
-   field update is missing; the remaining rows are compiler tie-breaks.
+   double-precision `0.1` / `(double)vertexIndex` wave terms. The helper call
+   profile now matches the reference sequences: mode-2 scaling/adding uses
+   inline nested `FLAG_ScaleVec` temporaries instead of persistent offsetA/B
+   assignments, mode-2/1 direction scaling is likewise nested in the point
+   additions, `upRaw` uses a direct `FLAG_VEC4(...)` temporary and `upCross`
+   a direct `FLAG_DIRECTION(...)` temporary, while the four dead
+   offsetA/offsetB constructor calls remain (the reference emits them). The
+   only call-count difference is one tail-merged operator= in the mode-0/1
+   vertex-zero `edgePoint2` assignment. Remaining differences are compiler
+   register / stack-slot / x87 scheduling residues (frame `0x634` vs ref
+   `0x5ec`, stack-colour reuse across branches, operand stack offsets, and
+   the missing reference x87 preload/cleanup sequences for the double-vector
+   lengths). No statement, call, branch or field update is missing; the
+   remaining rows are compiler tie-breaks.
 ## Missed-method audit
 
 - `blindspots.py --module FLAG`: 232 reference procedures, 39 annotated at
@@ -300,8 +308,8 @@ the style guide forbids.
   catalogue comment records its role, and `ref_inventory --check-catalogue`
   reports no missing module body.
 - **No changes to `plan.md` / `docs/INDEX.md`** (left for the lead after
-  review). No files outside FLAG, its catalogue, `notes/FLAG.md` and the
-  FLAG row of `tools/recon/targets.json` were modified.
+  review). Files changed for this target are confined to FLAG's source,
+  catalogue, `notes/flag.md` and the FLAG row of `tools/recon/targets.json`.
 
 - The view/color/zero local vectors and the base `unk_110`/`unk_128` fields
   use the original common `CVECTOR` (`COMMON_H/cvector.h`); `FLAG_VEC4` and

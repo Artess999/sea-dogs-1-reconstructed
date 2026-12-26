@@ -474,7 +474,9 @@ int FLAG::Render(dword timeAccum, dword viewIndex)
         sideDir.y /= sideLength;
         sideDir.z /= sideLength;
 
-        FLAG_VEC4 upRaw = FLAG_CrossVec(ribbonDir, sideDir);
+        FLAG_VEC4 upRaw = FLAG_VEC4(ribbonDir.y * sideDir.z - ribbonDir.z * sideDir.y,
+                                    ribbonDir.z * sideDir.x - ribbonDir.x * sideDir.z,
+                                    ribbonDir.x * sideDir.y - ribbonDir.y * sideDir.x, 0.0);
         FLAG_VEC4 upDir;
         upDir = FLAG_NegVec(upRaw);
         double upLength = sqrt(upDir.y * upDir.y + upDir.z * upDir.z + upDir.x * upDir.x);
@@ -517,11 +519,9 @@ int FLAG::Render(dword timeAccum, dword viewIndex)
                 float phase = (float)vertexIndex * angleStep - baseAngle;
                 float wave1 = (sin(phase) * waveAmplitude + (waveAmplitude + waveAmplitude) * sin(phase * 0.33333334f))
                               * invSegments * segmentDistance;
-                offsetA = FLAG_ScaleVec(sideDir, wave1, 0.0);
-                spinePoint = FLAG_AddVec(spinePoint, offsetA, 1.0);
+                spinePoint = FLAG_AddVec(spinePoint, FLAG_ScaleVec(sideDir, wave1, 0.0), 1.0);
                 float wave2 = sin(phase) * invSegments * segmentDistance * 0.008f;
-                offsetB = FLAG_ScaleVec(upDir, wave2, 0.0);
-                spinePoint = FLAG_AddVec(spinePoint, offsetB, 1.0);
+                spinePoint = FLAG_AddVec(spinePoint, FLAG_ScaleVec(upDir, wave2, 0.0), 1.0);
                 double stepLength =
                     sqrt(stepVector.y * stepVector.y + stepVector.z * stepVector.z + stepVector.x * stepVector.x);
                 stepVector.x /= stepLength;
@@ -530,11 +530,9 @@ int FLAG::Render(dword timeAccum, dword viewIndex)
                 if (vertexIndex > 2)
                 {
                     float wave3 = sin(phase + phase) * invSegments * twistAmplitude * segmentDistance;
-                    offsetA = FLAG_ScaleVec(stepVector, wave3, 0.0);
-                    spinePoint = FLAG_SubVec(spinePoint, offsetA, 1.0);
+                    spinePoint = FLAG_SubVec(spinePoint, FLAG_ScaleVec(stepVector, wave3, 0.0), 1.0);
                 }
-                offsetB = FLAG_ScaleVec(upDir, m_width, 0.0);
-                edgePoint1 = FLAG_AddVec(spinePoint, offsetB, 1.0);
+                edgePoint1 = FLAG_AddVec(spinePoint, FLAG_ScaleVec(upDir, m_width, 0.0), 1.0);
             }
             scratch = spinePoint;
             outVertex[0].x = (float)spinePoint.x;
@@ -601,7 +599,9 @@ int FLAG::Render(dword timeAccum, dword viewIndex)
     sideDir.y /= sideLength;
     sideDir.z /= sideLength;
 
-    FLAG_VEC4 upCross = FLAG_DirCross(ribbonDir, sideDir);
+    FLAG_VEC4 upCross = FLAG_DIRECTION(ribbonDir.y * sideDir.z - ribbonDir.z * sideDir.y,
+                                       ribbonDir.z * sideDir.x - ribbonDir.x * sideDir.z,
+                                       ribbonDir.x * sideDir.y - ribbonDir.y * sideDir.x);
     FLAG_VEC4 upDir;
     upDir = FLAG_DirNeg(upCross);
     double upLength = sqrt(upDir.x * upDir.x + upDir.y * upDir.y + upDir.z * upDir.z);
@@ -634,17 +634,14 @@ int FLAG::Render(dword timeAccum, dword viewIndex)
             float phase = (float)vertexIndex * angleStep - baseAngle;
             float waveSide = sin(phase) * lateralAmplitude * (float)vertexIndex * 0.1;
             double waveUp = (double)vertexIndex * 0.1f * sin(phase + phase) * waveAmplitude;
-            offsetA = FLAG_DirScale(upDir, waveUp);
-            spinePoint = FLAG_PointSum(spinePoint, offsetA);
+            spinePoint = FLAG_PointSum(spinePoint, FLAG_DirScale(upDir, waveUp));
             edgePoint1 = FLAG_PointSum(spinePoint, widthHalf);
             edgePoint2 = FLAG_PointSum(edgePoint1, widthHalf);
-            offsetA = FLAG_DirScale(sideDir, waveSide);
-            edgePoint1 = FLAG_PointSum(edgePoint1, offsetA);
+            edgePoint1 = FLAG_PointSum(edgePoint1, FLAG_DirScale(sideDir, waveSide));
             waveSide = (float)(waveSide * 0.8);
-            offsetA = FLAG_DirScale(sideDir, waveSide);
-            spinePoint = FLAG_PointSum(spinePoint, offsetA);
-            offsetB = FLAG_DirScale(sideDir, waveSide);
-            edgePoint2 = FLAG_AddVectors(offsetA, edgePoint2, offsetB);
+            spinePoint = FLAG_PointSum(spinePoint, FLAG_DirScale(sideDir, waveSide));
+            FLAG_VEC4 addOut;
+            edgePoint2 = FLAG_AddVectors(addOut, edgePoint2, FLAG_DirScale(sideDir, waveSide));
         }
         scratch = spinePoint;
         outVertex[0].x = (float)spinePoint.x;
