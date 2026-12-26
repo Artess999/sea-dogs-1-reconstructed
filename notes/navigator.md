@@ -1335,6 +1335,21 @@ then tail-duplicates the constant-0 return epilogue
 `result = _strcmpi(...)` form with the single shared epilogue is retained at
 94.69% raw / 100% effective.
 
+Follow-up recheck (2026-12-26): additional clean source shapes all compiled to
+the same 113-instruction body with only the six loop-register operands
+swapped: explicit `char *`/`char (*)[64]`/integer-offset row pointers and
+update orders, top-tested `while (1)`/`do..while`/goto-label loops, found-flag
+polarity, duplicated/else send tails, switch case permutations, loop-carried
+index/pointer copies, mode-propagated bounds, algebraic identity expressions
+and redundant labels/gotos. `score_live_ranges.c` explains the tie: the index
+is live-through in the call block that references the row pointer, while the
+pointer has no matching penalty; the only shapes that raised index priority
+(`result = 0` in the match branch, doubled/extra index updates, extra index
+conditions) changed the emitted instruction stream or added the duplicated
+epilogue. Mixed SP3/RTM C1/C1XX/C2 components and `/Oa`/`/Ow`/`/Ox`/`/G3`-
+`/G6`/`/d2Loop#` switches also produced the same colouring, so the residue is
+not reachable from a clean source form under the reference flags.
+
 ## Fourteenth pass: `NAVIGATOR::BuildMapMask` 78.00 -> 100%
 
 `BuildMapMask` had two separate issues:
