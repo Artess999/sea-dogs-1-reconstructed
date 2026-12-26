@@ -17,12 +17,12 @@ structure-only starts.
 | `vtable` | 3 tables, 100% |
 | `.text` | `0x48e2` (same as reference) |
 | `.rdata` / `.data` / `.reloc` | identical (`0x8aa` / `0xd00` / `0x57e`) |
-| toolchain | VS6 SP3 (`C2` 12.00.8447) + RTM `VC98\LIB`, `/ML`, `/GX-`; Rich identical including counts (39 / 1 / 45 / 3 / 2 / 9 / 3) |
+| toolchain | VS6 SP3 (`C2` 12.00.8447) + RTM `VC98\LIB`, `/ML`, `/GX-`, `/Ow` (`tools/recon/targets.json`); Rich identical including counts (39 / 1 / 45 / 3 / 2 / 9 / 3) |
 
 Rows at 100: the constructor, both class tables, every Entity stub, the
 `FIRE_BASE` methods, the factory, `FIRE::Init`, `FIRE::Realize` and
-`ProcessMessage` (effective 100, raw matching 0.9919). Residue: `Execute`
-0.9254 (only the update-loop base anchor; body and prologue match).
+`ProcessMessage` (raw matching 100). Residue: `Execute` 0.9254 (only the
+update-loop base anchor; body and prologue match).
 
 The reference calls `_rand` and `__ftol` directly; both are now LIBRARY rows
 (0x100018f3 / 0x100018cc), without which every call site showed as
@@ -51,8 +51,8 @@ body.
 | 0x10001150 | `CreateEntity`, `new 0x880`, **no argument** | `?CreateEntity@@YAPAVEntity@@XZ` | 100 |
 | 0x10001180 | `Init` (146 B) | `?Init@FIRE@@UAEKPAX@Z` | 100 |
 | 0x10001220 | `Realize` (294 B) | `?Realize@FIRE@@UAEJKJ@Z` | 100 |
-| 0x10001350 | `ProcessMessage` (427 B) | `?ProcessMessage@FIRE@@UAEKPAE@Z` | 99.19 (effective 100) |
-| 0x10001500 | `Execute` (850 B) | `?Execute@FIRE@@UAEKK@Z` | 78.03 |
+| 0x10001350 | `ProcessMessage` (427 B) | `?ProcessMessage@FIRE@@UAEKPAE@Z` | 100 |
+| 0x10001500 | `Execute` (850 B) | `?Execute@FIRE@@UAEKK@Z` | 92.54 |
 
 Vtables: **0x10006098** `FIRE_BASE` (11 slots), **0x100060c4** `Entity`
 (9 slots), **0x100060e8** `FIRE` (11 slots), all 100.
@@ -124,13 +124,6 @@ Vtables: **0x10006098** `FIRE_BASE` (11 slots), **0x100060c4** `Entity`
 
 ## Residues
 
-- `ProcessMessage` raw 0.9919 (effective 100): the byte stream matches the
-  reference except for one scheduler move in the payload load: our build
-  stores `m_pos.y` (`mov [esi+0x144],ecx`) before loading `m_pos.z`
-  (`mov eax,[eax+4]`), while the reference loads both dwords and then stores y.
-  The instructions are the same and the API/vector body is byte-identical;
-  source permutations of the cursor reads/temps either select fld/fstp stores
-  or change the addressing, so this is left as a VC6 scheduling tie-break.
 - `Execute` 0.9254: prologue, spawn loop and update-loop instruction stream
   (all 39 loop instructions, same scheduling and stack slots) now match the
   reference. The only remaining difference is the loop induction pointer's

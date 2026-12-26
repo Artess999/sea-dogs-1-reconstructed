@@ -770,7 +770,9 @@
       "FIRE_EXPORTS"
     ],
     "libs": [],
-    "cflags": [],
+    "cflags": [
+      "/Ow"
+    ],
     "ldflags": []
   },
   "FIRE1": {
