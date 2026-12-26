@@ -100,20 +100,21 @@ void ENGINE_SERVER::ChangeMode(const ENGINE_CONFIG *config, int directCopy)
                 {
                     g_traceLength = (int)strlen(error) + 1;
                     g_traceBuffer = (char *)malloc(g_traceLength);
+                    if (!g_traceBuffer)
+                        goto trace_log;
                 }
-                if (g_traceBuffer)
+                else
                 {
                     if (g_traceLength > (int)strlen(error))
-                    {
-                        strcpy(g_traceBuffer, error);
-                    }
-                    else
-                    {
-                        ENGINE_ERROR_STRING *trace = ViewAs<ENGINE_ERROR_STRING>(&g_traceBuffer);
-                        trace->Clear();
-                        trace->Append(error);
-                    }
+                        goto trace_copy;
+                    ENGINE_ERROR_STRING *trace = ViewAs<ENGINE_ERROR_STRING>(&g_traceBuffer);
+                    trace->Clear();
+                    trace->Append(error);
+                    goto trace_log;
                 }
+trace_copy:
+                strcpy(g_traceBuffer, error);
+trace_log:
                 WriteTraceLog(g_traceBuffer);
 
                 if (m_config.systemMonitor)
