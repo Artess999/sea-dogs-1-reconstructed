@@ -190,30 +190,37 @@ int MenuUiManager::Dispatch(int event, int wParam, int lParam)
     POINT pt;
     GetMenuCursorPos(&pt);
     int index = 0;
-    MenuControl **p = widgets;
-    for (;;)
+    int hit;
+    if (count > 0)
     {
-        if (index >= count)
+        for (;;)
         {
-            index = -1;
-            break;
+            if (index >= count)
+            {
+                index = -1;
+                break;
+            }
+            MenuWindowBase *w = reinterpret_cast<MenuWindowBase *>(widgets[index]);
+            RECT rc = w->m_screenRect;
+            OffsetRect(&rc, (int)w->m_offsetX, (int)w->m_offsetY);
+            if (PtInRect(&rc, pt) || reinterpret_cast<MenuWindowBase *>(widgets[index])->m_modal)
+                break;
+            ++index;
         }
-        MenuWindowBase *w = reinterpret_cast<MenuWindowBase *>(*p);
-        RECT rc = w->m_screenRect;
-        OffsetRect(&rc, (int)w->m_offsetX, (int)w->m_offsetY);
-        if (PtInRect(&rc, pt) || reinterpret_cast<MenuWindowBase *>(*p)->m_modal)
-            break;
-        ++index;
-        ++p;
+        hit = index;
+    }
+    else
+    {
+        hit = -1;
     }
     if (active >= 0)
-        index = active;
+        hit = active;
     if (active < 0 && pressed >= 0 && event != WM_MOUSEMOVE)
-        index = pressed;
-    if (reinterpret_cast<MenuWindowBase *>(widgets[0])->m_modal && index != 0)
+        hit = pressed;
+    if (reinterpret_cast<MenuWindowBase *>(widgets[0])->m_modal && hit != 0)
         return 1;
-    if (index >= 0)
-        reinterpret_cast<MenuWindowBase *>(widgets[index])->Input(event, wParam, lParam);
+    if (hit >= 0)
+        reinterpret_cast<MenuWindowBase *>(widgets[hit])->Input(event, wParam, lParam);
     switch (event)
     {
         case WM_LBUTTONDOWN:
