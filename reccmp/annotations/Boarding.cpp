@@ -925,6 +925,8 @@ LOG * g_logObject;
 byte g_blockKey;
 // GLOBAL: Boarding 0x100122dd
 byte g_attackKey;
+// GLOBAL: Boarding 0x1000fb20
+void * _TI1H;
 
 
 // Deliberately unannotated bodies and structural gaps (documented for the

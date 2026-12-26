@@ -8,9 +8,9 @@
 | toolchain | VS6 SP3 (`C2` 12.00.8447, module objects `0x0b/8447`; 10 module TUs) + RTM `VC98\LIB` (`0x0a/8168`); `/ML`, `/GX-` |
 | target flags | `libs: ["winmm.lib"]`, `cflags: ["/Od", "/Og", "/Oi", "/Ot", "/Oy", "/Ob1", "/Gs", "/Gy", "/Ow"]` |
 | fingerprint | `LIB-DIFF`: module objects match `0x000b20ff x11`; reference-only `0x000c1c7b x1` (product 12 build 7291); CRT count diffs `0x10000 55/53`, `0xa1fe8 82/74`. No compiler mismatch. |
-| reccmp (`--nolib`) | **99.23% Accuracy / 99.23% Progress**, **115 / 115 Implemented** (100.00%); 6 rows aligned |
+| reccmp (`--nolib`) | **99.32% Accuracy / 99.32% Progress**, **115 / 115 Implemented** (100.00%); 6 rows aligned |
 | `.text` | `0xdbca` accepted/analysis on both sides; reference `.text` `0xdbfa` |
-| datacmp | **123 variables, 0 issues** (all `MATCH`) |
+| datacmp | **124 variables, 0 issues** (all `MATCH`) |
 | vtables | **12 found, 100% match** |
 | verexp | **empty (0 differences)** |
 | inventory | 114 module bodies + 1 compiler-generated camera scalar deleting destructor (`0x100051c0`, inventory `unknown`); `--check-catalogue` reports no missing module body |
@@ -78,7 +78,8 @@ body). The target remains IN PROGRESS in `plan.md`.
   `strcpy` and jumps to the single send/cleanup exit (`goto send`), the `%i`
   and `.cff` literals are `STRING` catalogue entries, and one unreachable
   trailing `return -1` after the `catch (int e)` throw reproduces the reference
-  `this`/compiler-temp stack layout (frame `0x222fc`).
+  `this`/compiler-temp stack layout (frame `0x222fc`); the `throw 0` descriptor
+  push matches through the `_TI1H` GLOBAL marker at `0x1000fb20`.
 - `CBOARDING_ACTOR::m_34` was corrected from a 16-bit field to `dword`
   (reference reads/writes `[esi+34h]` as a dword), and `StartAction`'s `flags`
   parameter is `dword`. `StartAction` rose from 58.20% to 74.40%.
@@ -283,7 +284,10 @@ All 114 reference module bodies plus the camera scalar deleting destructor
   `0x10011574`, the `LoadMan` format/extension literals `0x10011528` (`%i`)
   and `0x1001152c` (`.cff`), and the `LoadActionFile` filename literals
   `0x10011218` (`"resource\\worlds\\characters\\"`) and `0x10011234`
-  (`"_b.idf"`), which use `STRING` markers (123 variables compared, 0 issues);
+  (`"_b.idf"`), which use `STRING` markers (124 variables compared, 0 issues);
+  the compiler's int throw descriptor `__TI1H` at `0x1000fb20` is marked as
+  `_TI1H` (the same convention as `ENGINE`), so every `catch (int e)` `throw 0`
+  push resolves to the recompiled descriptor instead of an unnamed offset;
   the catalogue uses
   the wrong-free PDB symbol names for vtables and references, including MI
   `{for CBOARDING_IFACE}` and `{for CBOARDING_BASE}`.
@@ -457,7 +461,7 @@ a dword flags argument (symbol `?StartAction@...QAEEHMMK@Z` is annotated).
    `LoadActionFile`). `EndBoarding`, `LoadMan` and `LoadActionFile` use literal
    arguments with `STRING` catalogue markers; the obsolete filename globals
    `g_strResourceWorldsCharactersDir`/`g_strBIdfSuffix` were removed from
-   `0_data.cpp`, keeping datacmp at 123 variables / 0 issues.
+   `0_data.cpp`, keeping datacmp at 124 variables / 0 issues.
 5. **Unknown camera scalar dtor**: `0x100051c0` is marked as `FUNCTION`
    despite inventory class `unknown`; it is the compiler-generated scalar
    deleting destructor for `CBOARDING_CAMERA` and matches our PDB
