@@ -2881,3 +2881,33 @@ inline `__asm` blocks in four ENGINE bodies.
   variables / 0 issues**; `update_html.py ENGINE` wrote `ENGINE.html`,
   `ENGINE_full.html` and refreshed `index.html`; `method_queue.py refresh`
   removes the row from the queue, so it is not marked `done`.
+
+## ENGINE::CreateTexture (2026-12-26)
+
+- `ENGINE::CreateTexture(char const *, int, int, int, int, int *)`
+  (`0x424C50`) is raised from **90.20%** to **96.13%** matching. Removing the
+  spurious local `char *name = uniqueName;` alias (use `uniqueName` directly
+  in `wsprintfA`, `_strcmpi` and `strcpy`) and materializing
+  `int pixelCount = width * height;` for `operator new(2 * pixelCount)`
+  reproduces all 174 reference instructions under the RTM 12.00.8168 backend:
+  `imul eax, ecx; add eax, eax`, the loop-1 `eax`/`edx`/`ecx` temporary
+  rotation, the loop-2 `edx`/`cl` scan and the inlined `strcpy` expansion.
+  The extra pointer symbol shifted C2's local register rotation cursor
+  (`c2/regalloc/select_local_register.c`); the `pixelCount` local keeps the
+  by-2 multiply as `add` rather than `shl`.
+- Remaining reccmp difference is only the 14 trailing `0x90` alignment-padding
+  bytes after the final non-terminator `call __CxxThrowException@8` at
+  `0x424E7D`..`0x424E8F`: the reference parser continues past the call to the
+  next marker, while our PDB `S_GPROC32` length ends at the call. Our binary
+  has the same 14 NOPs at the same aligned gap; no source change can give the
+  padding a recompiled counterpart (the same strict-window artifact documented
+  for `LAYER::CreateEntity_By_LogicName`). All 174 real instructions match;
+  the row remains **96.13%** and is marked `done` in the method queue.
+- Naming recheck: the trace string `ENGINE::CreateTexture(char * uni_name)`
+  confirms the canonical method/parameter name; the symbol
+  `?CreateTexture@ENGINE@@QAEHPBDHHHHPAH@Z` is unchanged.
+- Verification: `reccmp --nolib` CreateTexture **96.13%**, ENGINE
+  Accuracy/Progress **97.81% / 97.45%**, Implemented **543/545**, `.text`
+  parity **0x2f56a bytes on both sides**, `datacmp --all --verbose` **502
+  variables / 0 issues**; `update_html.py ENGINE` wrote `ENGINE.html`,
+  `ENGINE_full.html` and refreshed `index.html`.

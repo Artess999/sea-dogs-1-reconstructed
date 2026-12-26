@@ -76,8 +76,7 @@ int ENGINE::CreateTexture(const char *uni_name, int, int width, int height, int 
     try
     {
         char uniqueName[256];
-        char *name = uniqueName;
-        wsprintfA(name, g_strTextureFileFormat, uni_name);
+        wsprintfA(uniqueName, g_strTextureFileFormat, uni_name);
 
         int dataIndex = 0;
         while (dataIndex < 2048 && m_textureData[dataIndex].m_pixels)
@@ -86,13 +85,14 @@ int ENGINE::CreateTexture(const char *uni_name, int, int width, int height, int 
         m_textureData[dataIndex].m_width = width;
         m_textureData[dataIndex].m_height = height;
         m_textureData[dataIndex].m_flags = 1;
-        byte *pixels = (byte *)::operator new(2 * width * height);
+        int pixelCount = width * height;
+        byte *pixels = (byte *)::operator new(2 * pixelCount);
         *outDataIndex = dataIndex;
         m_textureData[dataIndex].m_pixels = pixels;
 
         for (int i = 0; i < 2048; ++i)
         {
-            if (_strcmpi(m_textureEntries[i].m_name, name) == 0)
+            if (_strcmpi(m_textureEntries[i].m_name, uniqueName) == 0)
                 return i;
         }
 
@@ -102,7 +102,7 @@ int ENGINE::CreateTexture(const char *uni_name, int, int width, int height, int 
         if (empty == 2048)
             return -1;
 
-        strcpy(m_textureEntries[empty].m_name, name);
+        strcpy(m_textureEntries[empty].m_name, uniqueName);
         if (m_textureEntries[empty].m_name[0] == '*')
             return -1;
 
