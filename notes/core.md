@@ -28,9 +28,9 @@
   `annotations_lint.py --strict` exits 0.
 - Final reccmp (`--nolib`):
   - **Implemented 100.00% (114 / 114)**
-  - **Accuracy 97.85% / Progress 97.85%**
-  - **95 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
-- `build_debug_vc6.py --target CORE`: `.text 0x1559a` bytes on both sides.
+  - **Accuracy 97.92% / Progress 97.92%**
+  - **97 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
+- `build_debug_vc6.py --target CORE`: `.text 0x155aa` bytes on both sides.
 - `reccmp-datacmp --target CORE --all --verbose`: **462 variables MATCH,
   0 issues**.  `reccmp-verexp`: empty.  `reccmp-vtable`: **7 vtables,
   100% match** (ACTION, Entity, LCORE, DIALOG, IDF, DATE, PLAYER).
@@ -129,6 +129,17 @@
   reference `rep movsd`/`rep movsb` and `rep stosd`/`rep stosb` dword-plus-tail
   expansion.  A hand-written scalar dword loop was tested and compiled to
   scalar instructions, so the intrinsic source form is retained.
+  `CORE_DecompressFile` matches 100.00%: the read-failure path uses a
+  standard single-exit cleanup block (`goto read_fail` before the success
+  block, label after it), which reproduces the reference `mov eax,[got]` /
+  `push ebx` / `cmp eax,esi` compare sequence.  The shared run-length byte
+  is kept through a function-scope byte reference (`byte lenValue;
+  byte &len = lenValue;`) so VC6's alias pass marks the stack slot
+  memory-resident; the reference scheduler then sees the byte store/load
+  as memory dependencies (latency 0) and emits the fill broadcast and
+  literal destination LEA in the reference order.  A plain byte local is
+  treated as a spilled register (latency 1) and reorders those moves
+  without changing any other statement.
 - `sd1_source/CORE/e_dialog.cpp`, `c_idf.cpp` - `CoreScanDelimiter` scans a
   cached `char c` and a `found` flag (the two inlined star/tag copies match
   the reference scan loops); `FindTag` validates `pos`/data up front, sets
@@ -275,13 +286,11 @@ or handlers.
 | Address | Row | Score | Evidence / residue |
 |---|---|---:|---|
 | 0x1000d130 | `CORE_DIALOG::FindTag` | 90.38 | Functional identity: validation/loop CFG, frame, registers (`edx` pos, `esi` this/scan index, `edi` dataSize/`p`, `ecx` inTag, `bl` tag/scan char, `ebp` scan index), stack slots (`star` `[esp+0x14]`, `dataSize` `[esp+0x18]`, `tagPos` `[esp+0x20]`), both inlined `CoreScanDelimiter` copies, null path (`jne`/`xor`/`jmp`) and tail epilogue all match. Residue is the early `star` flag test: `star = 0; if (tag == '*') star = 1;` is evaluated before validation (the reference emits it after the checks), which is required to reproduce the reference C2 register allocation; the early block adds `mov al, tag`/`cmp al,'*'` before the checks and omits the reference's post-check `mov bl,tag` block, shifting the preamble branch offsets. Any source move of the flag test after the checks switches C2 to the default allocation (`pos` in `esi`, `this` in `ebp`, `dataSize` in `ebx`) and loses ~0.45 of the match, so the clean early form is retained |
-| 0x10004d40 | `LCORE::ProcessMessage` | 89.75 | Functional identity: every case body, guard, packet cursor update, helper expansion and both catch handlers match. Source uses inline `UpdateLoading`, `SetCoreMenu`, `ProcessStoryPacket` and `FindScript` helpers; residue is missing original unreferenced helper-local slots (reference frame `0x32c` vs ours `0x318`, holes at `-0x178`, `-0x1a0`, `-0x1ac`, `-0x1b0`, `-0x2d8`), helper-local/temp slot offsets shifted by those holes (including 19 inlined-strcpy temps), two extra header local stores for `msgCmd`/`dialogPlayer`, and C2 block-order tie-break in the `3010` location switch (shared cinema tail after the middle branch rather than the first, shifting jump-table offsets) |
-| 0x1000c210 | `CORE_DecompressFile` | 96.12 | Frame 0x18, callee-saved roles, stack slots and the shared `byte len` temp reusing the dead argument slot now match; the RLE copy/fill loops expand to the reference `rep movsd`/`rep stosd` forms. Remaining residue is instruction-order tie-breaks only: the `got != size` test loads through EAX in the reference instead of comparing memory, the fill-branch argument setup interleaves the length conversion and value load differently, and the literal branch emits the destination LEA before the length zero-extension |
-| 0x100014a0 | `CORE_ACTION::RunAction` | 63.57 | Functional identity restored: `LogActionMessage` inlines the action-log blocks with `g_actionLog*` globals, `ParseQuotedValue` is inlined with the reference quote scan and 15/16-argument bound, the address-taken shared `amount` scratch restores frame `0x22940`, and the negative `slotIdx` guard is present. Residue is C2 stack-slot pair ordering (`cmd`/`prev` and `typePtr`/`textPtr`), the `rem` computation (`sub`/`dec` vs reference `or`/`sub`/`add`), and register/spill tie-breaks in the switch cases |
+| 0x10004d40 | `LCORE::ProcessMessage` | 89.86 | Functional identity: every case body, guard, packet cursor update, helper expansion and both catch handlers match. Source uses inline `UpdateLoading`, `SetCoreMenu`, `ProcessStoryPacket` and `FindScript` helpers; residue is missing original unreferenced helper-local slots (reference frame `0x32c` vs ours `0x318`, holes at `-0x178`, `-0x1a0`, `-0x1ac`, `-0x1b0`, `-0x2d8`), helper-local/temp slot offsets shifted by those holes (including 19 inlined-strcpy temps), two extra header local stores for `msgCmd`/`dialogPlayer`, and C2 block-order tie-break in the `3010` location switch (shared cinema tail after the middle branch rather than the first, shifting jump-table offsets) |
+| 0x100014a0 | `CORE_ACTION::RunAction` | 63.53 | Functional identity restored: `LogActionMessage` inlines the action-log blocks with `g_actionLog*` globals, `ParseQuotedValue` is inlined with the reference quote scan and 15/16-argument bound, the address-taken shared `amount` scratch restores frame `0x22940`, and the negative `slotIdx` guard is present. Residue is C2 stack-slot pair ordering (`cmd`/`prev` and `typePtr`/`textPtr`), the `rem` computation (`sub`/`dec` vs reference `or`/`sub`/`add`), and register/spill tie-breaks in the switch cases |
 | 0x1000c810 | `LCORE::UpdateLoadingScreen` | 54.19 | Functional identity with the GOG reference: on a fixed drive the success path (`SetFrameFlags(4)`, `m_cdPresent = 1`, `CloseHandle(h)`, `return 1`) now runs unconditionally even when `CreateFileA("...seadogs.dat")` fails, matching the GOG image's no-CD patch; normal Windows drive strings are non-empty so the loop guards do not affect the result. The reference image carries three binary patches: `0x1000c84b` six NOPs replace `jle 0x1000c90e`, `0x1000c857` `EB 11` replaces `75 11`, and `0x1000c8ed` `EB 2C` replaces `75 2C` (unconditional jump into the success block). Because the reference still contains the patched conditional bytes and unreachable dead blocks while our clean unconditional source omits the handle test, the row drops from 91.35 (pre-patch source byte match) to 54.19; C2 also reallocates registers and shrinks the frame from 0x208 to 0x200 after the branch removal. Only this row changed; module Accuracy/Progress moved 98.12% -> 97.80% |
 | 0x1000c000 | `CORE_CompressFile` | 96.48 | RLE loops, frame and registers match; four independent load/push/xor pairs schedule in opposite order (compiler list-scheduler tie) |
-| 0x1000dd70 | `CORE_IDF::GetField` | 55.10 | Loop/name-pointer register roles and stack spill layout differ; logic and field offset verified |
-| 0x10004680 | `LCORE::ProcessMessage` (3-arg) | 82.68 | Functional identity: nested `switch` dispatch, guards, rect copy and handlers match. Residue is frame/name-hash slot layout only: reference frame `0x190` vs ours `0x7c` (a 0x100-byte unreferenced local slot plus two 4-byte dead-init slots), local hash-bucket order, and the compiler tail-merging the two `SetPause` calls; no missing statement, guard, handler or body |
+| 0x10004680 | `LCORE::ProcessMessage` (3-arg) | 82.81 | Functional identity: nested `switch` dispatch, guards, rect copy and handlers match. Residue is frame/name-hash slot layout only: reference frame `0x190` vs ours `0x7c` (a 0x100-byte unreferenced local slot plus two 4-byte dead-init slots), local hash-bucket order, and the compiler tail-merging the two `SetPause` calls; no missing statement, guard, handler or body |
 | 0x100092d0 | `LCORE::CheckQuests` | 85.40 | Dispatcher/case order, separate buffer locals, direct AdvanceStoryLine call sites and reference self-compare bug restored; remaining differences are C2 tie-breaks: `players`/`found` stack slots swapped (0x1c/0x18 vs 0x18/0x1c), dead cursor increments folded to `lea` instead of `add`+`mov`, combined `mov ebp,[eax+ebp]` vs `add ebp,eax; mov ebp,[ebp]` in item/goods, and the item/goods success checks not cross-jumped |
 | 0x1000d5c0 | `CORE_PATH::ResolveIni` | 91.76 | C2 register/scheduling tie: prologue source-load hoist, `len` guard copy EAX vs EDX, IAT target hoist into EBX vs direct call + EBX strcat length; all statements match |
 | 0x1000ecb0 | `CORE_SCRIPT::LoadRecordByName` | 95.88 | Short early-failure block layout differs: reference shares the `count = 0; goto check` tail for m_isOpen/header/CreateFile and places it after the m_isOpen test; our source keeps a duplicate tail after the CreateFile check. Logic and all register roles match |

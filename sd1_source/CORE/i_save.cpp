@@ -179,53 +179,59 @@ int __stdcall CORE_DecompressFile(const char *lpFileName, const char *outName)
     dword got;
     ReadFile(src, buf, size, &got, 0);
     if (got != size)
+        goto read_fail;
     {
         CloseHandle(src);
-        free(buf);
-        return 0;
-    }
-    CloseHandle(src);
-    dword outSize;
-    memcpy(&outSize, buf, sizeof(outSize));
-    byte *out = (byte *)malloc(outSize + 16);
-    if (!out)
-    {
-        free(buf);
-        return 0;
-    }
-    int pos = 4;
-    int outPos = 0;
-    byte len;
-    while (pos < (int)size)
-    {
-        byte tag = buf[pos++];
-        if (tag & 0x80)
+        dword outSize;
+        memcpy(&outSize, buf, sizeof(outSize));
+        byte *out = (byte *)malloc(outSize + 16);
+        if (!out)
         {
-            len = tag & 0x7F;
-            memset(out + outPos, buf[pos], len);
-            outPos += len;
-            ++pos;
+            free(buf);
+            return 0;
         }
-        else
+        int pos = 4;
+        int outPos = 0;
+        // Keep the shared run-length temporary memory-resident as in the
+        // reference; a plain byte local is treated as a spilled register by
+        // the scheduler and emits the surrounding moves in a different order.
+        byte lenValue;
+        byte &len = lenValue;
+        while (pos < (int)size)
         {
-            len = tag & 0x7F;
-            memcpy(out + outPos, buf + pos, len);
-            outPos += len;
-            pos += len;
+            byte tag = buf[pos++];
+            if (tag & 0x80)
+            {
+                len = tag & 0x7F;
+                memset(out + outPos, buf[pos], len);
+                outPos += len;
+                ++pos;
+            }
+            else
+            {
+                len = tag & 0x7F;
+                memcpy(out + outPos, buf + pos, len);
+                outPos += len;
+                pos += len;
+            }
         }
-    }
-    HANDLE dst = CreateFileA(outName, 0x40000000u, 1u, 0, 2u, 0x80u, 0);
-    if (dst == (HANDLE)-1)
-    {
+        HANDLE dst = CreateFileA(outName, 0x40000000u, 1u, 0, 2u, 0x80u, 0);
+        if (dst == (HANDLE)-1)
+        {
+            free(buf);
+            free(out);
+            return 0;
+        }
+        WriteFile(dst, out, outSize, &got, 0);
+        CloseHandle(dst);
         free(buf);
         free(out);
-        return 0;
+        return 1;
     }
-    WriteFile(dst, out, outSize, &got, 0);
-    CloseHandle(dst);
+read_fail:
+    CloseHandle(src);
     free(buf);
-    free(out);
-    return 1;
+    return 0;
 }
 
 // ---------------------------------------------------------------------------
