@@ -646,11 +646,25 @@ store, the destructor (`0x100014d0`), and both catch funclets (trace with
 source body is instruction-identical apart from the frame offsets below.
 
 Residual reccmp 86.21% (25/29 instructions) is the reference frame `0x222dc`
-vs ours `0x222cc`: the reference keeps four extra 4-byte outer-scope slots
-(0x10 bytes) that no body or funclet instruction reads or writes, shifting
-the object base to `-0x222d4` (ours `-0x222d0`) and the return temporary to
-`-0x222e8` (ours `-0x222d8`); the reference catch value is at `-0x222e4`.
-Those four slots are unreferenced source locals; adding dead locals to shift
+vs ours `0x222cc`: the reference keeps four extra 4-byte slots (0x10 bytes)
+that no body or funclet instruction reads or writes. The split is one slot
+above the object at `-0x14` and three slots below it at `-0x222d8`,
+`-0x222dc`, `-0x222e0`, shifting the object base to `-0x222d4` (ours
+`-0x222d0`), the catch value to `-0x222e4` (ours `-0x222d4`), the return
+temporary to `-0x222e8` (ours `-0x222d8`), and the `throw 0` temporary to
+`-0x222ec` (ours `-0x222dc`). The extra slots are unreferenced source locals:
+C1XX emits auto symbols by scope hash bucket (`hash_scope_emit_il`, hash
+`hash*4 + (hash>>4) + char`, bucket `hash & 0xf`, newest declaration first
+inside a bucket), and C2 `assign_temp_homes_in_reference_order` plus
+`fe_symbol_assign_frame` gives every emitted auto local, including unused
+ones, a frame home. Probes with the module flags confirm that outer-scope
+unused locals are homed before the try-scope symbols and that try-scope
+unused locals are homed in hash order with `recordReader`; the reference's
+one-above/three-below split therefore corresponds to one unused 4-byte
+outer-scope local plus 12 bytes of try-scope unused locals ordered after
+`recordReader`, before catch `e`. The probes also show `/Og` under `/GX-`
+keeps stores to referenced locals in this EH function, so these slots cannot
+come from optimized-away computations. Adding unused locals solely to reproduce
 the frame would violate the AGENTS dummy-variable rule, so the clean source
 stays at 86.21% with complete functional identity.
 
