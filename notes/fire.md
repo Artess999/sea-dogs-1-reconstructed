@@ -1,30 +1,27 @@
-# FIRE - first round record
+# FIRE - closed record
 
-Status: **IN PROGRESS** (2026-12-23). 16 module functions, all implemented,
-Accuracy **99.53%**, Progress **99.53%**, Implemented 16/16. `datacmp` 0 issues;
-`verexp` empty; all three vtables 100; Rich set identical including counts
-(`COMPILER-MATCH`). `.rdata`/`.data`/`.reloc` match the reference; `.text` size
-matches (`0x48e2`). Structure audit: `gap-unexplained` 0, 0 strong
+Status: **CLOSED** (2026-12-26). 16 module functions, all implemented,
+Accuracy **100.00%**, Progress **100.00%**, Implemented 16/16. `datacmp` 0
+issues; `verexp` empty; all three vtables 100; Rich set identical including
+counts (`COMPILER-MATCH`). `.rdata`/`.data`/`.reloc` match the reference;
+`.text` size matches (`0x48e2`). Structure audit: `gap-unexplained` 0, 0 strong
 structure-only starts.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.53%**, Progress **99.53%**, Implemented 16/16 |
+| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 16/16 (all 16 rows raw 100.00) |
 | `datacmp --all` | 0 variables, 0 issues |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% |
-| `.text` | `0x48e2` (same as reference) |
+| `.text` | `0x48e2` on both sides (`build_debug_vc6.py` parity) |
 | `.rdata` / `.data` / `.reloc` | identical (`0x8aa` / `0xd00` / `0x57e`) |
 | toolchain | VS6 SP3 (`C2` 12.00.8447) + RTM `VC98\LIB`, `/ML`, `/GX-`, `/Ow` (`tools/recon/targets.json`); Rich identical including counts (39 / 1 / 45 / 3 / 2 / 9 / 3) |
 
-Rows at 100: the constructor, both class tables, every Entity stub, the
-`FIRE_BASE` methods, the factory, `FIRE::Init`, `FIRE::Realize` and
-`ProcessMessage` (raw matching 100). Residue: `Execute` 0.9254 (only the
-update-loop base anchor; body and prologue match).
+All 16 function rows and the three tables are at 100.
 
-The reference calls `_rand` and `__ftol` directly; both are now LIBRARY rows
+The reference calls `_rand` and `__ftol` directly; both are LIBRARY rows
 (0x100018f3 / 0x100018cc), without which every call site showed as
 `<OFFSETn>` on the reference side and counted as a mismatch.
 
@@ -52,7 +49,7 @@ body.
 | 0x10001180 | `Init` (146 B) | `?Init@FIRE@@UAEKPAX@Z` | 100 |
 | 0x10001220 | `Realize` (294 B) | `?Realize@FIRE@@UAEJKJ@Z` | 100 |
 | 0x10001350 | `ProcessMessage` (427 B) | `?ProcessMessage@FIRE@@UAEKPAE@Z` | 100 |
-| 0x10001500 | `Execute` (850 B) | `?Execute@FIRE@@UAEKK@Z` | 92.54 |
+| 0x10001500 | `Execute` (850 B) | `?Execute@FIRE@@UAEKK@Z` | 100 |
 
 Vtables: **0x10006098** `FIRE_BASE` (11 slots), **0x100060c4** `Entity`
 (9 slots), **0x100060e8** `FIRE` (11 slots), all 100.
@@ -111,12 +108,19 @@ Vtables: **0x10006098** `FIRE_BASE` (11 slots), **0x100060c4** `Entity`
   origin + `(rand() - 0x3FFF) * 9.1555529e-07f` per axis, velocity =
   `0.1f / |m_dir| * dir` plus the same jitter, limit =
   `0x9C4 - (int)((rand() - 0x3FFF) * 700 * -3.0518509e-05f)`, counter 0, ratio
-  0. The update loop walks the array backwards (`pos += vel * step` with the
-  float 1.0f skip test, `counter += delta`, `ratio = counter / limit` compared
-  against double 1.0) and, when nothing is alive and the timer is negative,
-  calls the vapi command table
-  `((VAPI_SEND_COMMAND_OF(m_api))(m_api, 0x0C, 0, (word)m_id, 0))` - the same slot
-  `0xB4` shape the WS modules use.
+  0. The update loop walks the array backwards: the reference component update
+  iterates the particle velocity with `float *vel = p->velocity.v;` and
+  `p->pos.x += *vel++ * step;` through x/y/z, then `age += delta`,
+  `ratio = (float)age / limit`, and the `ratio < 1.0` count. Because the write
+  and read of each address are one compound assignment, VC6's equal-use
+  induction-variable merge picks the surviving pointer anchor from the address
+  candidate order; the pointer walk over the `CVECTOR::v` array yields the
+  reference anchor `m_particles[49].velocity.y` (`esi + 0x870`) with the same
+  39-instruction update body, where direct field accesses anchor at
+  `m_particles[49].pos.y` (`+0x858`). The update loop also calls the vapi
+  command table `((VAPI_SEND_COMMAND_OF(m_api))(m_api, 0x0C, 0, (word)m_id, 0))`
+  when nothing is alive and the timer is negative - the same slot `0xB4` shape
+  the WS modules use.
 - **Two module objects, one source.** `.rdata`/`.data`/`.reloc` match with
   `FIRE.cpp` alone, so `FIRE_TU2.cpp` reproduces the empty second object; the
   Rich set is then identical, including the CRT pulls (`rand`, `sin`, `cos`,
@@ -124,17 +128,4 @@ Vtables: **0x10006098** `FIRE_BASE` (11 slots), **0x100060c4** `Entity`
 
 ## Residues
 
-- `Execute` 0.9254: prologue, spawn loop and update-loop instruction stream
-  (all 39 loop instructions, same scheduling and stack slots) now match the
-  reference. The only remaining difference is the loop induction pointer's
-  folded base offset: the reference anchors `ecx` at `esi + 0x870`
-  (`m_particles[49].velocity.y`), so its memory operands use negative/`+4`
-  displacements, while our build anchors at `esi + 0x858`
-  (`m_particles[49].pos.y`) with the equivalent positive displacements. This is
-  a VC6 induction-variable candidate tie-break
-  (`c2/globopt/merge_parallel_induction_variables.c` keeps the derived IV with
-  the largest use count; the source shape chooses which field address survives).
-  A probe confirmed that adding an identity write to `p->velocity.y` (which VC6
-  eliminates completely from the instruction stream) makes the update loop
-  byte-identical, but that would be an artificial no-op added only to steer
-  compiler candidate selection, so it is left out per the style rules.
+None.

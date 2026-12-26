@@ -213,9 +213,10 @@ dword FIRE::Execute(dword delta)
         if (p->lifeRatio >= 1.0f)
             continue;
 
-        p->pos.x += p->velocity.x * step;
-        p->pos.y += p->velocity.y * step;
-        p->pos.z += p->velocity.z * step;
+        float *vel = p->velocity.v;
+        p->pos.x += *vel++ * step;
+        p->pos.y += *vel++ * step;
+        p->pos.z += *vel++ * step;
         p->age += delta;
         p->lifeRatio = (float)p->age / p->lifetime;
 
