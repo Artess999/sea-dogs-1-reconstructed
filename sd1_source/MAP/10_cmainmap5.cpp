@@ -162,17 +162,13 @@ BOOL CMainMap::Sail2Island(long island)
     }
     catch (int e)
     {
-        if (g_log)
-        {
-            g_log->AppendTrace((void *)e);
-            g_log->AppendTrace(g_logSail2Island);
-        }
+        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace(g_logSail2Island);
         throw 0;
     }
     catch (...)
     {
-        if (g_log)
-            g_log->AppendTrace(g_logSail2Island);
+        g_log->AppendTrace(g_logSail2Island);
         throw;
     }
 }

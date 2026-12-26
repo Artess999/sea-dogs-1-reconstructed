@@ -1,5 +1,28 @@
 # MAP.dll - reconstruction notes (first pass)
 
+## CMainMap::Sail2Island catch-handler fix (2026-12-27)
+
+REA IDA at `0x100098B0` shows both catch funclets (`0x100099A3` /
+`0x100099D7`) load `g_log` (`0x10055114`) and call `AppendTrace` directly with
+no null test, as in the other MAP EH bodies. The source's `if (g_log)` guards
+emitted two extra `test ecx, ecx; je` pairs, which were the only differences in
+the 97.98% row. Removing both guards makes the row **100.00%** with an empty
+diff. Functional identity recheck: the body maps `island` through
+`m_visibleIslands`, returns 0 when it equals `m_currentIsland`; otherwise it
+loads `m_islands[islandIndex].mapCell`, computes `row = cell / 20` and
+`col = cell - row * 20`, sets `m_targetX = col * 60 + 30` and
+`m_targetY = row * 60 + 30`, calls `GoGoGo()` when `g_pendingIslandOpen == 0`,
+stores `m_currentIsland`, calls `DrawIslands()` and returns 1; both catch blocks
+log `g_logSail2Island` and rethrow. Naming recheck: the canonical decorated
+symbol `?Sail2Island@CMainMap@@QAEHJ@Z` and the reference trace string
+`g_logSail2Island` (`"BOOL CMainMap::Sail2Island(long island)"`) confirm
+`BOOL __thiscall CMainMap::Sail2Island(long island)`; no reference MAP string
+names the local cell coordinates, so the semantic `row`/`col` names are kept.
+Measured after a full MAP rebuild: `.text 0x191ca bytes on both sides`
+(analysis parity); reccmp `--nolib` Accuracy **99.38%**, Progress **97.88%**,
+Implemented **98.49% (196 / 199)**; `datacmp` 749 variables, 0 issues; `verexp`
+empty. The method left the queue.
+
 ## CMainMap::CalculateOurEnemyHP catch-handler fix (2026-12-27)
 
 REA IDA at `0x10005230` shows both catch funclets (`0x10005310` /
