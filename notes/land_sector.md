@@ -2,7 +2,7 @@
 
 ## Result (refined pass)
 
-- reccmp (`--nolib`): **Accuracy 98.44%**, **Progress 98.44%**,
+- reccmp (`--nolib`): **Accuracy 98.70%**, **Progress 98.70%**,
   **Implemented 100.00% (41 / 41)**, vtables 3 / 3 **100%**
   (`Entity`, `LAND_SECTOR_IDF`, `LAND_SECTOR`).
 - `datacmp --all --verbose`: **198 variables, 0 issues**.
@@ -18,7 +18,7 @@
   objects are SP3 `0x0b/8447` (5 objects) with CRT objects `0x0a/8168`, one
   linker `0xc/7291` item; our build is `LIB-DIFF` (7 module objects
   `0x0b/8447`, CRT/library closure only).
-- Sections: accepted/analysis `.text` `0xc26a` vs reference `.text`
+- Sections: accepted/analysis `.text` `0xc25a` vs reference `.text`
   `0xc2ba` (the clean Execute/ProcessMessage/Realize source still omits the
   reference-only dead locals, self-copy and dead rotation reassignments);
   accepted and analysis `.text` are identical. `.rdata` accepted `0x1524`
@@ -32,8 +32,8 @@
   `.reloc` `0xd10` vs reference `0xdfa` (same impact of shifted data/literal
   references and our object split).
 - Warnings kept deliberately: C4530 (try/catch with `/GX-`), C4244 (double
-  constants), C4700 `idNode` in `ProcessMessage` and `n` in `FindMarker`
-  (both are the reference's own uninitialized-local behaviour).
+  constants), C4700 `idNode` in `ProcessMessage` and `lengthCheck` in
+  `FindMarker` (both are the reference's own uninitialized-local behaviour).
 
 ## Source layout
 
@@ -123,24 +123,13 @@ Refinements made during matching:
   reference instruction-for-instruction.
 - `LAND_SECTOR_PATH::LAND_SECTOR_PATH` is 100% (reference literal backslash
   `strcat(m_dir, "\\")` form).
-- `ResolveIni` 69.44 -> 83.45 -> 89.53%: restored the reference `.text`
-  frame `0xc04` (spilled `this` slot), shared epilogue and direct
-  `GetPrivateProfileStringA` import call. The condition
-  `if (marker && keyName && g_iniKeyDelim)` matches the reference asm: it
-  tests the `marker` pointer, the `keyName` array address and the
-  `g_iniKeyDelim` array address, but does not test `g_iniKeyDelim[0]` before
-  the branch; the delimiter byte is read only inside the branch. The token
-  cursor `dst` is initialized before the loop and reset after each token
-  block, keeping the reference loop/frame pressure and its spilled-`this`
-  prologue. Changed signature to `void` (matches the reference tail, which
-  leaves EAX from inline `strcpy` and has no return-value store; both call
-  sites ignore EAX) and updated the catalogue symbol to
-  `?ResolveIni@LAND_SECTOR_PATH@@QAEXPAD@Z`. Remaining differences are VC6
-  register allocation in the token-extraction block (key buffer in `ebx`
-  plus reset `lea ebx` sites vs reference `esi`, signed `js` vs
-  `test edx,edx; jz`) and the inline `strcat` saved-length register
-  (`edx` vs reference `ebx`); no logic, call, buffer or branch is missing.
-  See the `ResolveIni` residue section below.
+- `ResolveIni` is 100%: the token extraction uses the sibling
+  `ExtractIniToken` inline helper (source/out/delim guard, `strlen` length
+  guard and delimiter scan advancing the source cursor), matching the
+  reference `.text` frame `0xc04`, shared epilogue, register allocation and
+  inline `strcat`/`strcpy` forms instruction-for-instruction. Signature is
+  `void` and the catalogue symbol stays
+  `?ResolveIni@LAND_SECTOR_PATH@@QAEXPAD@Z`.
 - `Check_dlg` 89.47%: logic/conditions/FPU constants match; reference has one
   extra unaccessed slot (frame `0x28` vs `0x24`) and shares the return
   epilogue (`jmp wait`) while ours duplicates it. See the `Check_dlg`
@@ -183,13 +172,13 @@ Refinements made during matching:
 Exact per-function reccmp percentages from the final analysis build:
 
 - 100.00: all functions except those listed below (including `FindMarker`,
-  all `LAND_SECTOR_IDF` methods, all `LAND_SECTOR_PATH` helpers except
-  `ResolveIni`, `CreateEntity`, destructor, `f2`, `Realize`, `setfantom`,
-  `loadpoint`, `LoadLocatinFile`, `LoadLocSound`, `CheckModelType`,
+  all `LAND_SECTOR_IDF` methods, all `LAND_SECTOR_PATH` helpers,
+  `CreateEntity`, destructor, `f2`, `Realize`, `setfantom`, `loadpoint`,
+  `LoadLocatinFile`, `LoadLocSound`, `CheckModelType`,
   `CalculateVirtualWeight`, `_srand`, vtables).
 - 98.84 `LoadGoodsWeight`; 96.30 `Execute`; 96.10 `LoadLocation`; 91.22
   `setzombie`; 89.47 `Check_dlg`; 88.53 `ProcessMessage(LPBYTE)`; 86.21
-  `ProcessMessage(dword,dword,dword)`; 89.53 `ResolveIni`.
+  `ProcessMessage(dword,dword,dword)`.
 - `Check_exit` is 100% raw and effective.
 
 The remaining stack-slot differences are reference-only unaccessed frame
@@ -198,30 +187,18 @@ slots (seen in `ProcessMessage`, `Check_dlg`, `LoadLocation`,
 order, register save order, return-block tail merging). No reference statement,
 branch, handler, event or data initializer is knowingly missing.
 
-### `ResolveIni` (0x10001210) residue evidence
+### `ResolveIni` (0x10001210) closure evidence
 
 REA IDA/Ghidra (`ref/rea/*/land_sector/asm/10001210.asm` and
 `pseudocode/functions/10001210.c`) confirm the complete 384-byte reference
 body: destination clear, initial `FindMarker(source, "#")`, loop with
-`strncat`, `#key#` token extraction (`strlen(marker)`, delimiter scan,
-NUL termination, optional cursor advance), `GetPrivateProfileStringA` lookup
-into `returned`, inline `strcat`, next-marker `FindMarker`, final inline
-`strcat` for the tail and inline `strcpy(source, destination)`. No statement,
-call, branch, buffer or handler is missing.
-
-Frame/layout match: reference frame `0xc04` with `this` spilled at the frame
-slot and direct `call dword ptr [import]`; our source restores both by keeping
-the token output cursor `dst` initialized before the loop and reset after the
-token block, so `this` is spilled and the shared epilogue (`pop esi; pop ebx;
-pop edi; pop ebp; add esp,0xc04; ret 4`) matches. reccmp: 89.53%.
-
-Remaining differences are VC6 register/scheduling choices: the persistent
-cursor occupies `ebx` (token stores `[ebx]` plus reset `lea ebx` sites) whereas
-the reference token cursor is `esi`; the token-length guard uses `dec ecx;
-dec ecx; js` instead of `mov edx,ecx; dec ecx; test edx,edx; jz`; the inline
-`strcat` saved length uses `edx` instead of `ebx`; and the loop-back branch
-displacement differs by those instruction lengths. All functional code and
-data flow match.
+`strncat`, `#key#` token extraction, `GetPrivateProfileStringA` lookup into
+`returned`, inline `strcat`, next-marker `FindMarker`, final inline `strcat`
+for the tail and inline `strcpy(source, destination)`. The source keeps the
+shared `ExtractIniToken` helper shape used by the exact sibling
+`ISLAND_PATH`/`FORT_CANNON_PATH` implementations and matches the reference
+body 100.00%, including the `0xc04` frame, spilled `this`, shared epilogue
+and register allocation.
 
 Naming recheck: the reference DLL has no `ResolveIni` signature string; the
 method name is the v1 path-helper name used across the sibling modules and
@@ -229,7 +206,8 @@ the parameter `source` stays. Return type is `void` as in
 `TARGET_PATH`/`ABORDAGE_LOADER_PATH`/`SQC_PATH::ResolveIni` (the reference
 tail leaves EAX from inline `strcpy` but stores no return value; both call
 sites in `GetKey` ignore EAX). No reference string names the locals, so the
-semantic names `scan`, `marker`, `dst`, `remaining` remain.
+semantic names follow the sibling `cursor`/`marker`/`destination`/`keyName`/
+`returned` convention.
 
 ### `Check_dlg` (0x100033f0) residue evidence
 
@@ -456,10 +434,11 @@ was replaced by the shared `COMMON_H` `PLAYER` type (`m_profile.m_isPlayer`
 +0x4F8, `m_ship.m_goods` +0x560, `m_profile.m_title` +0x178) and the
 catalogue symbols updated to `?setzombie@LAND_SECTOR@@QAEHJPAVPLAYER@@@Z` and
 `?CalculateVirtualWeight@LAND_SECTOR@@QAEJPAVPLAYER@@@Z`; generated code and
-the target totals are unchanged (Accuracy 98.44%, Progress 98.44%, 41/41
-implemented, `CalculateVirtualWeight` 100.00%). No reference string names the
-locals, so the semantic names `modelName`, `locationIndex`, `secondIndex`,
-`entityClass`, `entityId` and `spawnFlag` remain.
+the target totals are captured in the result header above (Accuracy 98.70%,
+Progress 98.70%, 41/41 implemented, `CalculateVirtualWeight` 100.00%). No
+reference string names the locals, so the semantic names `modelName`,
+`locationIndex`, `secondIndex`, `entityClass`, `entityId` and `spawnFlag`
+remain.
 
 ### `Execute` (0x10001e10) residue evidence
 

@@ -78,58 +78,44 @@ LAND_SECTOR_PATH::LAND_SECTOR_PATH(const char *file, const char *dir, const char
         sprintf(m_ini, g_strResourceTextsIniInterfaceIni, lang);
 }
 
+static __inline char *ExtractIniToken(const char *source, char *out, const char *delim)
+{
+    if (!source || !out || !delim)
+        return 0;
+    char *dst = out;
+    int remaining = (int)strlen(source);
+    while (remaining-- != 0)
+    {
+        if (*source == *delim)
+            break;
+        *dst++ = *source++;
+    }
+    *dst = 0;
+    return remaining > 0 ? (char *)(source + 1) : (char *)source;
+}
+
 void LAND_SECTOR_PATH::ResolveIni(char *source)
 {
     char destination[1024];
     char keyName[1024];
     char returned[1024];
-    const char *scan;
-    const char *marker;
-    char *dst;
-
     memset(destination, 0, sizeof(destination));
-    scan = source;
-    marker = FindMarker(source, g_iniHashMarker);
+    const char *cursor = source;
+    const char *marker = FindMarker(source, g_iniHashMarker);
     if (marker)
     {
-        dst = keyName;
         do
         {
-            strncat(destination, scan, marker - scan - 1);
-            scan = marker;
-            if (marker && keyName && g_iniKeyDelim)
-            {
-                int remaining = (int)strlen(marker) - 1;
-                if (remaining >= 0)
-                {
-                    char delim = g_iniKeyDelim[0];
-                    while (1)
-                    {
-                        if (*scan == delim)
-                            break;
-                        *dst++ = *scan++;
-                        if (!remaining--)
-                            break;
-                    }
-                }
-                *dst = 0;
-                if (remaining > 0)
-                    ++scan;
-            }
-            else
-            {
-                scan = 0;
-            }
-            dst = keyName;
+            strncat(destination, cursor, (size_t)(marker - cursor - 1));
+            const char *next = ExtractIniToken(marker, keyName, g_iniKeyDelim);
+            cursor = next;
             returned[0] = 0;
             GetPrivateProfileStringA(g_strIniAppName, keyName, g_defaultStrings, returned, 0x400, m_ini);
             strcat(destination, returned);
-            marker = FindMarker(scan, g_iniNextMarker);
+            marker = FindMarker(cursor, g_iniNextMarker);
         } while (marker);
-
-        if (scan)
-            strcat(destination, scan);
-
+        if (cursor)
+            strcat(destination, cursor);
         strcpy(source, destination);
     }
 }
