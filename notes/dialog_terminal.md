@@ -317,6 +317,29 @@ Tried and reverted (did not improve instruction match):
   `fisub`/`fisubr` operand form remain (7 instruction differences, C2
   register-allocation/operand-lowering tie-breaks).
 
+### Render residue re-check (2026-12-26)
+
+- Re-read the reference `0x10002580` body and re-ran the SP3 compiler on
+  `Render` variants; no clean source form changes the two ties.
+- Overflow: reference `fild [esp+0x10]; fisubr [esi+0x69be8]` is emitted by
+  `lower_x87_binary_op` only when the right operand is already an x87 stack
+  symbol (`fild` of the diff). A plain
+  `(float)m_contentHeight - (float)(m_textRect.bottom - m_textRect.top)`
+  loads `fild content` then folds the right cast into `fisub [temp]`.
+  Probes confirm `fisubr` appears only when an earlier control-flow boundary
+  keeps a `float textHeight` local live (`if (1) {}` or a dead branch; no
+  extra emitted instructions). That boundary is artificial in this body, so
+  the clean expression is retained and the operand-form tie is documented as
+  residue.
+- First draw loop: reference keeps `&quad` in `ecx` from `lea ecx,[esp+0x70]`
+  before the rect stores and uses `eax` for the four float-to-outgoing-field
+  copies; ours schedules the `lea` just before the call and reuses `ecx` for
+  the copies. Swapping `quad`/`rect` declarations, hoisting `quad`/`rect` out
+  of the loop, commuting the scale multiplies, compound assignment, and local
+  `left`/`right` temporaries either leave the same 7-instruction diff or
+  regress (local temporaries 98.48 -> 89.86). Frame offsets, calls, branches,
+  FPU ops and instruction multiset match.
+
 ## GetLink pass
 
 - Removed the local `char *rawData = m_rawData;` copy and indexed
