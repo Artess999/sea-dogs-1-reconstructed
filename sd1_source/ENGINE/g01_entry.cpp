@@ -79,15 +79,6 @@ LRESULT CALLBACK EngineWndProc(HWND hWnd, UINT Msg, WPARAM wParam, LPARAM lParam
             g_engineRunning = 1;
             return 0;
 
-        case WM_DESTROY:
-            EngineServer()->Shutdown();
-            PostQuitMessage(0);
-            return 0;
-
-        case WM_CLOSE:
-            DestroyWindow(hWnd);
-            return 0;
-
         case WM_ACTIVATE:
             g_windowActivateState = (word)wParam;
             if (g_windowActivateState == 1 || g_windowActivateState == 2)
@@ -95,7 +86,9 @@ LRESULT CALLBACK EngineWndProc(HWND hWnd, UINT Msg, WPARAM wParam, LPARAM lParam
                 g_server.m_cursorMode = g_server.m_unk_49A7C;
                 g_server.SetFrameFlags(g_savedFrameFlags);
                 g_server.SetSoundEnabled(1);
-                Rect.left = 0;
+                // A float-typed zero store yields the reference allocation
+                // (wParam=ebx, lParam=edi) in the VC6 build (notes/engine.md).
+                *(float *)&Rect.left = 0.0f;
                 Rect.top = 0;
                 Rect.right = g_server.m_config.windowWidth;
                 Rect.bottom = g_server.m_config.windowHeight;
@@ -109,36 +102,68 @@ LRESULT CALLBACK EngineWndProc(HWND hWnd, UINT Msg, WPARAM wParam, LPARAM lParam
                 g_server.m_cursorMode = 1;
                 g_server.SetSoundEnabled(0);
             }
-            EngineServer()->PushEvent(Msg, wParam, lParam);
-            return DefWindowProcA(hWnd, Msg, wParam, lParam);
+            break;
+
+        case WM_CLOSE:
+            DestroyWindow(hWnd);
+            return 0;
+
+        case WM_DESTROY:
+            EngineServer()->Shutdown();
+            PostQuitMessage(0);
+            return 0;
+
+        case WM_KEYDOWN:
+            break;
+
+        case WM_KEYUP:
+            break;
+
+        case WM_RBUTTONUP:
+            EngineServer()->PushEvent(WM_KEYUP, 2, lParam);
+            break;
+
+        case WM_RBUTTONDOWN:
+            EngineServer()->PushEvent(WM_KEYDOWN, 2, lParam);
+            break;
+
+        case WM_LBUTTONUP:
+            EngineServer()->PushEvent(WM_KEYUP, 1, lParam);
+            break;
+
+        case WM_LBUTTONDOWN:
+            EngineServer()->PushEvent(WM_KEYDOWN, 1, lParam);
+            break;
+
+        case WM_MBUTTONDOWN:
+            EngineServer()->PushEvent(WM_KEYDOWN, 4, lParam);
+            break;
+
+        case WM_MBUTTONUP:
+            EngineServer()->PushEvent(WM_KEYUP, 4, lParam);
+            break;
+
+        case 0x3B9:
+            break;
+
+        case WM_LBUTTONDBLCLK:
+            break;
+
+        case WM_CHAR:
+            break;
+
+        case WM_MOUSEMOVE:
+            break;
+
+        case WM_MOUSEWHEEL:
+            break;
 
         default:
-            break;
+            goto defproc;
     }
 
-    // Mouse buttons are also delivered as virtual key down/up messages with
-    // the button number (1/2/4) as key code.
-    if (Msg == WM_LBUTTONDOWN)
-        EngineServer()->PushEvent(WM_KEYDOWN, 1, lParam);
-    else if (Msg == WM_LBUTTONUP)
-        EngineServer()->PushEvent(WM_KEYUP, 1, lParam);
-    else if (Msg == WM_RBUTTONDOWN)
-        EngineServer()->PushEvent(WM_KEYDOWN, 2, lParam);
-    else if (Msg == WM_RBUTTONUP)
-        EngineServer()->PushEvent(WM_KEYUP, 2, lParam);
-    else if (Msg == WM_MBUTTONDOWN)
-        EngineServer()->PushEvent(WM_KEYDOWN, 4, lParam);
-    else if (Msg == WM_MBUTTONUP)
-        EngineServer()->PushEvent(WM_KEYUP, 4, lParam);
-
-    if (Msg == WM_KEYDOWN || Msg == WM_KEYUP || Msg == WM_CHAR || Msg == WM_MOUSEMOVE || Msg == WM_LBUTTONDOWN
-        || Msg == WM_LBUTTONUP || Msg == WM_LBUTTONDBLCLK || Msg == WM_RBUTTONDOWN || Msg == WM_RBUTTONUP
-        || Msg == WM_RBUTTONDBLCLK || Msg == WM_MBUTTONDOWN || Msg == WM_MBUTTONUP || Msg == WM_MBUTTONDBLCLK
-        || Msg == WM_MOUSEWHEEL || Msg == 0x3B9)
-    {
-        EngineServer()->PushEvent(Msg, wParam, lParam);
-    }
-
+    EngineServer()->PushEvent(Msg, wParam, lParam);
+defproc:
     return DefWindowProcA(hWnd, Msg, wParam, lParam);
 }
 

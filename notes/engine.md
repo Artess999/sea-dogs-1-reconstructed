@@ -1887,9 +1887,9 @@ inline `__asm` blocks in four ENGINE bodies.
   dead-store-eliminate their derived vtables, reproducing the reference body:
   stores to `ENGINE_BASE`, `SERVER_API_BASE_4`, `ISoundApi`, `IRenderApi` and
   `ICoreApi` vtables, then `add ecx, 0x824; jmp ENGINE_IDF::~ENGINE_IDF`.
-- Folded-stub marker remaps required by this rebuild: `0x410B70` →
+- Folded-stub marker remaps required by this rebuild: `0x410B70` тЖТ
   `_ENGINE_TraceLog` (the log/stub group at recomp `0x418620`) and `0x411C10`
-  → `?GetAnimTime@ICoreApi@@UAEMM@Z` (folded with
+  тЖТ `?GetAnimTime@ICoreApi@@UAEMM@Z` (folded with
   `ISoundApi::GetMusicProgress` at recomp `0x402630`). With these, all 15
   catalogued vtables are 100% and Implemented is **545/545**.
 - Naming recheck: no reference string names the thunk or destructor; the thunk
@@ -2549,3 +2549,29 @@ inline `__asm` blocks in four ENGINE bodies.
   `datacmp --all --verbose` **505 variables / 0 issues**, `.text` parity
   **0x2b57a bytes on both sides**; `method_queue.py refresh` removes the row
   from the queue.
+
+## EngineWndProc (2026-12-26)
+
+- `EngineWndProc` (`0x417C80`, 546 bytes, 155 instructions) is raised from
+  **89.19%** to **100.00%**. REA (`ref/rea/ida/ENGINE/asm/417C80.asm`; Ghidra
+  `pseudocode/functions/417C80.c`) shows the single `switch (Msg)` with the
+  input cases as empty `break`s, mouse-button cases pushing
+  `WM_KEYDOWN`/`WM_KEYUP` with button `1`/`2`/`4`, and the shared
+  `PushEvent(Msg, wParam, lParam)` tail reached by both the input cases and
+  `default: goto defproc;`, followed by `DefWindowProcA`.
+- Register-allocation quirk: with both `Rect.left = 0;` and `Rect.top = 0;`
+  VC6 promotes the integer zero constant candidate above `lParam`, yielding
+  `wParam=ebp`, `lParam=ebx`. Keeping the first zero store float-typed
+  (`*(float *)&Rect.left = 0.0f;` while `Rect.top = 0;`) emits the same
+  `mov dword ptr [esp+0Ch], 0` instruction but avoids the integer candidate,
+  giving the reference map `wParam=ebx`, `Msg=esi`, `lParam=edi` and exact
+  instruction layout. `/Ob2 /GX /Ow` with the RTM toolchain is required.
+- Naming recheck: the canonical symbol
+  `?EngineWndProc@@YGJPAUHWND__@@IIJ@Z` and the standard `WinMain` message
+  names confirm the signature; no reference string names locals.
+- Verification: `reccmp --nolib` EngineWndProc **100.00%**, ENGINE
+  Accuracy/Progress **95.40% / 95.22%** (shared working-tree build),
+  Implemented **544/545**, `.text` parity **0x2b53a bytes on both sides**,
+  `datacmp --all --verbose` **504 variables / 0 issues**, `verexp` empty,
+  ENGINE vtable coverage **15 matched / 0 original-unmatched**;
+  `method_queue.py refresh` removes the row from the queue.
