@@ -39,6 +39,9 @@ dword SHADOW::Init(void *api)
     return 1;
 }
 
+// The reference translation unit schedules ProcessMessage with /Ow: the
+// GetEntity argument push comes before the target-id store.
+#pragma optimize("w", on)
 dword SHADOW::ProcessMessage(LPBYTE pData)
 {
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
@@ -53,6 +56,8 @@ dword SHADOW::ProcessMessage(LPBYTE pData)
     }
     return 0;
 }
+
+#pragma optimize("", on)
 
 long SHADOW::Realize(dword, long viewContext)
 {

@@ -8,17 +8,17 @@ structural audit: `gap-unexplained` 0, no strong structure-only start, and no
 `code`/`unclassified` span in `0x10001000..0x100014c0` (the module's only
 code-class span is the CRT `__seh_longjmp_unwind@4` jump table).
 
-Two rows are effective-only matches: `ProcessMessage` (raw 0.9655) and `f4`
-(raw 0.6684). Both are the same instructions in a different schedule/register
-assignment - reccmp scores them 100% effective because nothing observes the
-order. No statement, handler or body is missing.
+One row is an effective-only match: `f4` (raw 0.6684). It is the same
+instructions in a different register/schedule assignment - reccmp scores it
+100% effective because nothing observes the order. No statement, handler or
+body is missing. `ProcessMessage` is a raw 100 under `/Ow` scheduling.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 10/10 (raw sum 9.6340) |
-| rows raw below 100 / effective below 100 | 2 / 0 (`ProcessMessage` 0.9655, `f4` 0.6684) |
+| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 10/10 (raw sum 9.6684) |
+| rows raw below 100 / effective below 100 | 1 / 0 (`f4` 0.6684) |
 | `datacmp --all` | 1 variable, 0 issues |
 | `verexp` | empty |
 | `vtable` | 2 tables, 100% |
@@ -48,7 +48,7 @@ identical, so this is not a behavioural difference.
 | 0x10001060 | `ret 4`, returns 0 (folded 4-way) | `?Execute@Entity@@UAEKK@Z` (survivor) | 100 |
 | 0x10001070 | scalar deleting destructor (32 B), stores the Entity table | `??_ESHADOW@@UAEPAXI@Z` | 100 |
 | 0x10001090 | `SHADOW::Init` (195 B) | `?Init@SHADOW@@UAEKPAX@Z` | 100 |
-| 0x10001160 | `SHADOW::ProcessMessage` (89 B) | `?ProcessMessage@SHADOW@@UAEKPAUMESSAGE@@@Z` | 100 effective |
+| 0x10001160 | `SHADOW::ProcessMessage` (89 B) | `?ProcessMessage@SHADOW@@UAEKPAUMESSAGE@@@Z` | 100 |
 | 0x100011c0 | `SHADOW::f4` (746 B), the draw | `?f4@SHADOW@@UAEKKK@Z` | 100 effective |
 | 0x100014b0 | `ret 4`, returns 0 | `?Realize@SHADOW@@UAEKK@Z` | 100 |
 
@@ -98,14 +98,16 @@ tables printed as one run.
 - **`Init` and `ProcessMessage` need their source shape**, too: the
   `VAPI * api = (VAPI *)m_api;` local before the message store is what makes the
   reference load `m_api` before the payload; without it the two instructions
-  swap and the row stops at 0.9310.
+  swap and the row stops at 0.9310. `ProcessMessage` is wrapped in
+  `#pragma optimize("w", on)` / `#pragma optimize("", on)`: the reference
+  schedules the `GetEntity` argument push before the `+0x84` target store, as
+  `/Ow` does; plain `/O2` writes the store before the push (0.9655). The
+  pragma resets to command-line options after the function, keeping `Init` and
+  `f4` at their `/O2` schedules.
 
 ## Residues
 
-1. **`ProcessMessage` 0.9655 raw, effective 1.0.** Two instruction positions:
-   the reference loads `m_api` before the message payload and stores `+0x84`
-   after the push, ours does payload / api / store / push. Same instructions.
-2. **`f4` 0.6684 raw, effective 1.0.** The colour chain runs in eax in the
+1. **`f4` 0.6684 raw, effective 1.0.** The colour chain runs in eax in the
    reference and in ecx in ours, and the four `u = 0.5` stores sit one slot
    later in the reference's schedule. Every reference instruction has a
    counterpart in the same body; the arithmetic, the six calls per face and the
