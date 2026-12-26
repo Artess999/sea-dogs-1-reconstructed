@@ -703,3 +703,21 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
   pointer is not observed; the no-token path returns null as intended.
 - Reconstruction status: preserved verbatim to match `ref/` (`if (p)` block
   with `#pragma warning(disable : 4716)`, no final return; stale EAX kept).
+
+### 38. `MenuPath::ResolveApp` has no success-path return value (`MENU`, `0x1000F1A0`)
+
+- Source: `sd1_source/MENU/path_2d.cpp`, `MenuPath::ResolveApp`.
+- The function returns `const char *`, but its normal path ends with
+  `strcpy(source, destination)` inside `if (p)` and falls off the end. The
+  initial no-token path jumps to the shared epilogue with EAX zero from
+  `FindLayoutToken`; the normal path returns the stale EAX left by the inlined
+  `strcpy` (`strlen(destination) + 1`) as if it were a pointer.
+- Evidence: `ref/rea/ida/MENU/asm/1000F1A0.asm` lines 22, 208-226
+  (`jz loc_1000F404` shared epilogue; `mov eax, ecx` from inlined `strcpy`
+  length; no `xor eax,eax` on the normal path); REA IDA body and compiler
+  source recheck in `notes/menu.md`.
+- Effect: callers (`ReadKey`, `GetKey`, `GetKeyCopy`, `GetInt`, `GetIntList`,
+  `GetRect`, `GetPoint`, recursive `ResolveApp`) ignore the return value, so
+  the bogus pointer is not observed; the no-token path returns null as intended.
+- Reconstruction status: preserved verbatim to match `ref/` (`if (p)` block
+  with `#pragma warning(disable : 4716)`, no final return; stale EAX kept).

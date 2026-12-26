@@ -94,6 +94,8 @@ char *MenuPath::GetKeyByName(const char *name)
 }
 
 // 0x1000F1A0
+#pragma warning(push)
+#pragma warning(disable : 4716)
 const char *MenuPath::ResolveApp(const char *app, char *source)
 {
     char returned[1024];
@@ -104,48 +106,51 @@ const char *MenuPath::ResolveApp(const char *app, char *source)
     memset(destination, 0, sizeof(destination));
     const char *segment = source;
     const char *p = FindLayoutToken(source, g_strAppOpenMarker);
-    if (!p)
-        return 0;
-    do
+    if (p)
     {
-        strncat(destination, segment, (size_t)(p - segment - 1));
-        const char *next = SplitTemplateToken(p, keyName, (const char *)&g_appTokenDelimiter);
-        segment = next;
-        GetPrivateProfileStringA(app, keyName, (const char *)g_readKeyDefault, returned, 0x400, m_file);
-        ResolveTemplate(returned);
-        ResolveApp(app, returned);
-        unsigned int out = 0;
-        expanded[0] = 0;
-        if (returned)
+        do
         {
-            unsigned int in = 0;
-            if (strlen(returned) + 1 != 0)
+            strncat(destination, segment, (size_t)(p - segment - 1));
+            const char *next = SplitTemplateToken(p, keyName, (const char *)&g_appTokenDelimiter);
+            segment = next;
+            GetPrivateProfileStringA(app, keyName, (const char *)g_readKeyDefault, returned, 0x400, m_file);
+            ResolveTemplate(returned);
+            ResolveApp(app, returned);
+            unsigned int out = 0;
+            expanded[0] = 0;
+            if (returned)
             {
-                do
+                unsigned int in = 0;
+                if (strlen(returned) + 1 != 0)
                 {
-                    char c = returned[in];
-                    if (c == '$')
+                    do
                     {
-                        strcat(expanded, m_language);
-                        out = (unsigned int)strlen(expanded);
-                    }
-                    else
-                    {
-                        expanded[out++] = c;
-                    }
-                    expanded[out] = 0;
-                    ++in;
-                } while (in < strlen(returned) + 1);
+                        char c = returned[in];
+                        if (c == '$')
+                        {
+                            strcat(expanded, m_language);
+                            out = (unsigned int)strlen(expanded);
+                        }
+                        else
+                        {
+                            expanded[out++] = c;
+                        }
+                        expanded[out] = 0;
+                        ++in;
+                    } while (in < strlen(returned) + 1);
+                }
+                strcpy(returned, expanded);
             }
-            strcpy(returned, expanded);
-        }
-        strcat(destination, returned);
-        p = FindLayoutToken(next, g_strNextAppOpenMarker);
-    } while (p);
-    if (segment)
-        strcat(destination, segment);
-    strcpy(source, destination);
+            strcat(destination, returned);
+            p = FindLayoutToken(next, g_strNextAppOpenMarker);
+        } while (p);
+        if (segment)
+            strcat(destination, segment);
+        strcpy(source, destination);
+    }
 }
+
+#pragma warning(pop)
 
 // 0x1000F410
 void MenuPath::ReadKey(const char *app, const char *key, char *out)

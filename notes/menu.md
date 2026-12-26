@@ -288,3 +288,35 @@ The independent boundary audit (`docs/parser-boundary-audit-2026-12-26.md`; full
 Changed rows: `0x1001806e` ___crtGetStringTypeA, `0x10019100` ___crtLCMapStringA.
 
 Canonical `--nolib` and `_full` reports were regenerated after the parser boundary fix.
+
+## MenuPath::ResolveApp if-guard structure update (2026-12-26)
+
+- Rechecked REA IDA body `0x1000F1A0` (624 bytes): the reference has a single
+  shared epilogue. On the no-token path `FindLayoutToken` leaves EAX zero and
+  `jz loc_1000F404` jumps to the shared epilogue; the normal path falls off the
+  end after the inlined `strcpy(source, destination)`, leaving EAX as
+  `strlen(destination) + 1`. This is the original-engine missing-return defect
+  recorded in `docs/original-engine-bugs.md`.
+- Rewrote `ResolveApp` around `if (p) { do { ... } while (p); if (segment)
+  strcat(destination, segment); strcpy(source, destination); }` with the
+  shared VC6 C4716 pragma pattern. The control flow, branch layout, prologue
+  register saves, helper inlining, recursive calls, expansion loop and tail
+  copy now match the reference; the row rises from **82.41% to 83.15%**
+  (Accuracy/Progress **99.89%**, Implemented **241 / 241**, perfect rows
+  **238 / 241**, `.text` parity `0x18ef2`, datacmp 818 variables / 0 issues).
+- Remaining residue is the C2 global-optimizer copy propagation documented in
+  `c2/globopt/find_available_copy_source.c`: the copy `segment = next` is
+  available at the loop exits, so our build replaces tail uses of `segment`
+  with `next` before register allocation. That gives `next` enough score to
+  take `ebx`, pressing `this` to the stack slot (the reference keeps `this` in
+  `ebx`, spills `next` to `[esp+0x10]` and `segment` to `[esp+0x14]`).
+  Probes covering assignment role swaps, predeclared/alias/temp chains,
+  pointer types/casts, helper/member/standalone inline expansion, moved
+  `segment = next` positions, tail expression forms, and alternate loop or
+  reduced single-variable shapes all canonicalize to the same copy-equivalence
+  choice or change the emitted instruction stream. A volatile-qualified read
+  would suppress propagation, but artificial volatility is forbidden by the
+  style rules, so the clean source stays at the register/copy-propagation
+  residue.
+- Naming recheck unchanged: `?ResolveApp@MenuPath@@QAEPBDPBDPAD@Z`; no reference
+  MENU DLL string mentions the method or locals.
