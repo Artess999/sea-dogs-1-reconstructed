@@ -281,66 +281,53 @@ int FontTexturePage::CreatePageTexture(int slot, int width, int height, void *bi
     char name[256];
     wsprintfA(name, g_strFormatStringInt, m_faceKey, slot);
 
-    ENGINE *g03 = ViewAs<ENGINE>(lpContext);
-    ENGINE *g04 = ViewAs<ENGINE>(lpContext);
-    int result = g03->CreateTexture(name, 1, width, height, 2, &m_textureBuffer[slot]);
+    int result = lpContext->CreateTexture(name, 1, width, height, 2, &m_textureBuffer[slot]);
     m_textureHandle[slot] = (dword)result;
     if (result < 0)
     {
         if (m_textureBuffer[slot] >= 0)
-            g04->FreeTexture(m_textureBuffer[slot]);
+            lpContext->FreeTexture(m_textureBuffer[slot]);
         m_textureBuffer[slot] = -1;
         return -1;
     }
 
-    dword textureWidth = 0;
-    dword textureHeight = 0;
-    dword format = 0;
-    void *lockBits = g04->GetTextureInfo(m_textureBuffer[slot], &textureWidth, &textureHeight, &format);
-    if (!lockBits)
+    dword textureWidth;
+    dword textureHeight;
+    dword format;
+    word *destBase = (word *)lpContext->GetTextureInfo(m_textureBuffer[slot], &textureWidth, &textureHeight, &format);
+    if (!destBase)
     {
-        g04->FreeTexture(m_textureBuffer[slot]);
+        lpContext->FreeTexture(m_textureBuffer[slot]);
         m_textureBuffer[slot] = -1;
         return -1;
     }
 
-    int italic = ((m_flags & 0xFF) >> 2) & 1;
-    word *destBase = (word *)lockBits;
+    int italic = ((m_flags & 0xFFu) >> 2) & 1;
     const byte *srcBase = (const byte *)bits;
 
     int pixelToggle = 1;
     int rowToggle = 1;
     for (int row = 0; row < (int)textureHeight; ++row)
     {
-        word *dest = destBase;
         for (int col = 0; col < (int)textureWidth; ++col)
         {
             const byte *src = srcBase + 4 * (col + textureWidth * row);
-            dword pixel;
-            memcpy(&pixel, src, 4);
-            word value;
-            if (pixel)
-            {
-                word shifted = (word)((word)src[0] << 8);
-                value = (word)((~shifted) | 0x0FFF);
-            }
+            if (*(const dword *)src == 0)
+                destBase[col] = 0xF000;
             else
-            {
-                value = 0xF000;
-            }
+                destBase[col] = (word)((~((word)src[0] << 8)) | 0x0FFF);
             if (italic && pixelToggle)
-                value = 0xF000;
-            *dest++ = value;
+                destBase[col] = 0xF000;
             pixelToggle = !pixelToggle;
         }
-        pixelToggle = rowToggle;
+        pixelToggle = (rowToggle != 0);
         rowToggle = !rowToggle;
         destBase += (int)textureWidth;
     }
 
-    g04->TextureSlotUnused(m_textureBuffer[slot]);
-    g04->BindTextureSlot((int)m_textureHandle[slot], m_textureBuffer[slot]);
-    g03->BindTexture((int)m_textureHandle[slot], 0);
+    lpContext->TextureSlotUnused(m_textureBuffer[slot]);
+    lpContext->BindTextureSlot((int)m_textureHandle[slot], m_textureBuffer[slot]);
+    lpContext->BindTexture((int)m_textureHandle[slot], 0);
     return (int)m_textureHandle[slot];
 }
 
