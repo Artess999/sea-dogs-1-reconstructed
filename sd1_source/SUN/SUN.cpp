@@ -681,19 +681,14 @@ dword SUN::ProcessMessage(LPBYTE pData)
 
             m_cycleDays = (int)ceil(m_presets[m_count - 1].m_angle * 0.041666668f);
 
-            if (-m_time >= m_cycleDays * 24.0f)
+            while (-m_time >= m_cycleDays * 24.0f)
             {
-                float dayLength = m_cycleDays * 24.0f;
-                float oldTime;
+                double oldTime = m_time;
+                float newTime = m_time + m_cycleDays * 24.0f;
+                m_time = newTime;
 
-                do
-                {
-                    oldTime = m_time;
-                    m_time = oldTime + dayLength;
-
-                    if (oldTime == m_time)
-                        break;
-                } while (-m_time >= dayLength);
+                if (newTime == oldTime)
+                    break;
             }
 
             int presetIndex = 0;
@@ -704,8 +699,11 @@ dword SUN::ProcessMessage(LPBYTE pData)
             {
                 SUN_PRESET *preset = &m_presets[1];
 
-                while (currentTime < preset[-1].m_angle || currentTime >= preset->m_angle)
+                while (1)
                 {
+                    if (currentTime >= preset[-1].m_angle && currentTime < preset->m_angle)
+                        break;
+
                     ++presetIndex;
                     ++preset;
 
@@ -752,8 +750,11 @@ dword SUN::ProcessMessage(LPBYTE pData)
             {
                 SUN_PRESET *preset = &m_presets[1];
 
-                while (currentTime < preset[-1].m_angle || currentTime >= preset->m_angle)
+                while (1)
                 {
+                    if (currentTime >= preset[-1].m_angle && currentTime < preset->m_angle)
+                        break;
+
                     ++presetIndex;
                     ++preset;
 

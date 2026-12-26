@@ -74,7 +74,7 @@ struct SUN_TIME_SOURCE
 {
     byte pad0[0xE8];  // +0x00 .. +0xE7
     dword m_minute;   // +0xE8
-    int m_hour;       // +0xEC
+    dword m_hour;     // +0xEC
 };
 
 // The sky entity reached through VAPI v42/v40: texture handle at +0x10.

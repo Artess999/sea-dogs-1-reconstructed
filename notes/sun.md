@@ -14,13 +14,13 @@ in our source.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **92.14%**, Progress **92.14%**, Implemented **13 / 13** (`function_count` 13) |
-| exact rows | **10 / 13** functions + **2 / 2** vtables at 100.00%; open: `Realize` 51.30, `LoadWeatherIni` 86.47, `ProcessMessage` 60.00 |
+| `reccmp --nolib` | Accuracy **93.24%**, Progress **93.24%**, Implemented **13 / 13** (`function_count` 13) |
+| exact rows | **10 / 13** functions + **2 / 2** vtables at 100.00%; open: `Realize` 51.30, `LoadWeatherIni` 86.47, `ProcessMessage` 74.39 |
 | `reccmp-datacmp --all --verbose` | **2 variables, 0 issues** (`g_funderTime`, `g_defaultTexture`, both MATCH) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **2 tables, 100%** (`0x1000a0c0` SUN, `0x1000a0e4` Entity; IDA merged the two adjacent 9-slot tables into one 18-slot listing) |
-| `build_debug_vc6.py` | `.text 0x8690 bytes on both sides` |
-| `.text` | ref `0x8790`, accepted/analysis **`0x8690`** (-0x100) |
+| `build_debug_vc6.py` | `.text 0x86b0 bytes on both sides` |
+| `.text` | ref `0x8790`, accepted/analysis **`0x86b0`** (-0xe0) |
 | `.rdata` | ref `0xab9`, accepted **`0xab9`** (equal), analysis `0xad9` (+0x20 debug directory) |
 | `.data` | ref `0x24a0`, accepted/analysis **`0x24a0`** (equal) |
 | `.reloc` | ref `0x8c6`, accepted/analysis **`0x8c4`** (-2) |
@@ -49,7 +49,7 @@ reachability; it is emitted by calling `strtoul` and matches 100%.
 | 0x10001f00 | 183 | `SUN::Execute` - funder timer/event, time-of-day advance | `?Execute@SUN@@UAEKK@Z` | 100 |
 | 0x10001fc0 | 4523 | `SUN::LoadWeatherIni` - 64x4 textures, 31-key table, ini parse | `?LoadWeatherIni@SUN@@QAEXXZ` | 86.47 |
 | 0x100031f0 | 267 | `SUN::UpdateWeather` - `sea_sector` check, coordinator flags 11 | `?UpdateWeather@SUN@@QAEXXZ` | 100 |
-| 0x10003300 | 768 | `SUN::ProcessMessage` - types 13/14 time/speed/flags | `?ProcessMessage@SUN@@UAEKPAE@Z` | 60.00 |
+| 0x10003300 | 768 | `SUN::ProcessMessage` - types 13/14 time/speed/flags | `?ProcessMessage@SUN@@UAEKPAE@Z` | 74.39 |
 | 0x10003a71 | 23 | CRT `strtoul` wrapper (`_strtoxl(...,1)`) | `_strtoul` | 100 |
 
 The scalar deleting destructor body is ICF-folded with `Entity`'s; our PDB
@@ -276,27 +276,41 @@ no ref-only or ours-only entries. Those flags were added to the `SUN` row of
      because the compiler's `hFile`/register split differs; its two extra
      `fstp`/`fadd` scheduling slots are scheduled around `add esp,0x14`
      differently. Same operations, compiler tie-break only.
-3. **`SUN::ProcessMessage` 60.00** (ours starts at `0x10003200`, 153
-   instructions vs the reference's 160; ref extent `0x300` = 768 B). All
-   calls/branches match: `v60(-1)` + event
-   slot `0xB8` on the type-14 path, two `ceil` and two `__ftol` calls and the
-   two `UpdateWeather` call sites in type 14; type 13 returns without
-   `UpdateWeather` (matches reference). The payload is read through
-   `SUN_MESSAGE_FIELD` (`fields++` reproduces the reference's
-   `add eax,0x10; add eax,4` pointer materialisation), and the type-14
-   `source` if/else matches the reference's `cmp eax,edi; je fallback; call
-   ...; jmp; fallback: mov eax,[arg]` shape. The day-length expression uses
-   the `m_cycleDays` field directly (matching the reference FPU condition),
-   the type-14 `dayLength` local is scoped inside the branch, and the
-   type-13 loop keeps the common subexpression in x87, matching the reference
-   FPU schedule. Remaining differences are register allocation / schedule:
-   the reference keeps the message parameter in `eax` and uses `edi` as
-   constant zero; ours keeps message in `edi`, so the prologue pushes/stores
-   differ and operands swap between `eax`, `ecx` and `edx`; the head copy
-   uses `edx` vs the reference's temporary `ebx` push/pop. The type-14
-   old-time equality sequence in x87 and the duplicate `UpdateWeather` tails
-   (compiler tail-merges ours) remain source-shape / scheduler residues; no
-   logic is missing.
+3. **`SUN::ProcessMessage` 74.39**. All calls, branches, switch arms,
+   field updates and tail sites now match the reference: the function has
+   the reference's two `UpdateWeather` call sites in type 14, the duplicated
+   type-13 return tails, and the `ceil`/`__ftol` calls. Recovered source
+   shapes:
+   - `SUN_TIME_SOURCE::m_hour` is `dword` (unsigned), not `int`; this
+     reproduces the reference's two zero-extended qword temp stores around
+     `fild qword`/`fmul`/`fiadd` in `m_time = -(m_minute * 0.016666668f +
+     m_hour)`.
+   - the type-14 day normalisation is a plain
+     `while (-m_time >= m_cycleDays * 24.0f)` loop using
+     `double oldTime = m_time; float newTime = m_time + m_cycleDays * 24.0f;
+     m_time = newTime; if (newTime == oldTime) break;` — this matches the
+     reference x87 guard/loop sequence instruction for instruction.
+   - the type-14 and type-13 preset scans use
+     `while (1) { if (currentTime >= preset[-1].m_angle && currentTime <
+     preset->m_angle) break; ++presetIndex; ++preset; ... }`, which restores
+     the reference's `jl` loop back-edge and duplicated return/UpdateWeather
+     tails (5 `ret 4` sites including the null guard).
+   Remaining difference is only global register allocation: the reference
+   allocates the message parameter to `eax` with the constant zero in `edi`,
+   so the type-14 fallback reloads `pData` from the incoming argument slot
+   and the loop index/last-index registers are `ecx`/`edx`; ours allocates
+   `pData` to `edi` (constant zero rematerialised as immediates), so the
+   prologue, header copy temporary (`ebx` push/pop vs `ecx`), `pData`
+   accesses (`lea eax,[edi+0x10]` vs `add eax,0x10`) and the preset-scan
+   index/last-index roles (`edx`/`ecx`) swap. `m_presetIndex` store placement
+   in the duplicated tails follows that register split (`ecx` before
+   `mov ecx,esi` vs `edx` after). Removing the post-call `pData` fallback use
+   (test only) immediately flips the allocator to the reference layout, so
+   this is a callee-saved-register priority tie between the parameter and
+   the zero constant; no instruction, call, branch, arm or handler is
+   missing. Source-shape variants (explicit comparisons, local cursor/message
+   pointers, declaration order/scope, loop-condition rewrites, flag probes)
+   did not flip the tie.
 
 ## Missed-method audit
 
