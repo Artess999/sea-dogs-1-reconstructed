@@ -14,8 +14,8 @@ in our source.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **92.07%**, Progress **92.07%**, Implemented **13 / 13** (`function_count` 13) |
-| exact rows | **10 / 13** functions + **2 / 2** vtables at 100.00%; open: `Realize` 51.30, `LoadWeatherIni` 85.59, `ProcessMessage` 60.00 |
+| `reccmp --nolib` | Accuracy **92.14%**, Progress **92.14%**, Implemented **13 / 13** (`function_count` 13) |
+| exact rows | **10 / 13** functions + **2 / 2** vtables at 100.00%; open: `Realize` 51.30, `LoadWeatherIni` 86.47, `ProcessMessage` 60.00 |
 | `reccmp-datacmp --all --verbose` | **2 variables, 0 issues** (`g_funderTime`, `g_defaultTexture`, both MATCH) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **2 tables, 100%** (`0x1000a0c0` SUN, `0x1000a0e4` Entity; IDA merged the two adjacent 9-slot tables into one 18-slot listing) |
@@ -47,7 +47,7 @@ reachability; it is emitted by calling `strtoul` and matches 100%.
 | 0x100010c0 | 275 | `SUN::Init` | `?Init@SUN@@UAEKPAX@Z` | 100 |
 | 0x100011e0 | 3349 | `SUN::Realize` - coordinator/sky/l_flare events, sun/moon quads, debug day string | `?Realize@SUN@@UAEJKJ@Z` | 51.30 |
 | 0x10001f00 | 183 | `SUN::Execute` - funder timer/event, time-of-day advance | `?Execute@SUN@@UAEKK@Z` | 100 |
-| 0x10001fc0 | 4523 | `SUN::LoadWeatherIni` - 64x4 textures, 31-key table, ini parse | `?LoadWeatherIni@SUN@@QAEXXZ` | 85.59 |
+| 0x10001fc0 | 4523 | `SUN::LoadWeatherIni` - 64x4 textures, 31-key table, ini parse | `?LoadWeatherIni@SUN@@QAEXXZ` | 86.47 |
 | 0x100031f0 | 267 | `SUN::UpdateWeather` - `sea_sector` check, coordinator flags 11 | `?UpdateWeather@SUN@@QAEXXZ` | 100 |
 | 0x10003300 | 768 | `SUN::ProcessMessage` - types 13/14 time/speed/flags | `?ProcessMessage@SUN@@UAEKPAE@Z` | 60.00 |
 | 0x10003a71 | 23 | CRT `strtoul` wrapper (`_strtoxl(...,1)`) | `_strtoul` | 100 |
@@ -234,13 +234,15 @@ no ref-only or ours-only entries. Those flags were added to the `SUN` row of
      argument order, texture lookup, face vertex/uv/colour update and the final
      `sprintf` is present and verified against the reference
      pseudocode/assembly.
-2. **`SUN::LoadWeatherIni` 85.59** (our function incl. jump table
+2. **`SUN::LoadWeatherIni` 86.47** (our function incl. jump table
    `0x10001eb0..0x10003110`; ref `0x10001fc0..0x100031f0`; code mnemonics now
    agree at 0.9688 ratio). All 31 keyword rows, all 31 cases 0..30, all 64x4
    texture initialisations, the first-line parse, whitespace/value/flush loops,
-   CRLF terminating writes, all RGB `strtoul` parsing (through the shared
-   `static inline ParseWeatherColor` helper), all `strtod` calls and
-   `CloseHandle` are present and functionally identical to the reference.
+   CRLF terminating writes, all RGB `strtoul` parsing, all `strtod` calls and
+   `CloseHandle` are present and functionally identical to the reference. The
+   five colour cases (2, 6, 8, 13, 15) are expanded inline as in the reference;
+   removing the old `ParseWeatherColor` helper restores the reference's two
+   shared colour tails and their register/scheduling differences.
    Source-shape fixes that recovered the alignment:
    - the trailing flush loop is written with explicit
      `ReadFile(...) != 1` / `bytesRead != 1 || trailingChar == '\n'` break
@@ -270,11 +272,10 @@ no ref-only or ours-only entries. Those flags were added to the `SUN` row of
      keeps `bytesRead` in `ecx`; ours reloads the `inputBuffer-1` base into
      `eax`/`ecx` and compares the `bytesRead` slot. The `lineIndex` is in
      `edi` on both sides and the flush loop now matches.
-   - the colour cases are inlined through `ParseWeatherColor`; our compiler
-     produces the two shared tails as B (case 2/13/15) and A (case 6/8),
-     whereas the reference has A after case 2 (cases 2/6/8) and B after
-     case 15 (cases 13/15). Same instruction content, different tail-merge
-     layout; avoiding `goto` spaghetti is per the style guide.
+   - case 1 picks `edi` instead of the reference `esi` for the preset address
+     because the compiler's `hFile`/register split differs; its two extra
+     `fstp`/`fadd` scheduling slots are scheduled around `add esp,0x14`
+     differently. Same operations, compiler tie-break only.
 3. **`SUN::ProcessMessage` 60.00** (ours starts at `0x10003200`, 153
    instructions vs the reference's 160; ref extent `0x300` = 768 B). All
    calls/branches match: `v60(-1)` + event

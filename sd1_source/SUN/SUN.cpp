@@ -22,13 +22,6 @@ static inline CVECTOR ColorToVec(long color)
     return colorVec;
 }
 
-static inline void ParseWeatherColor(long *colorField, char *text, char **endPtr)
-{
-    *colorField = (long)strtoul(text, endPtr, 0) << 16;
-    *colorField |= (long)strtoul(*endPtr + 1, endPtr, 0) << 8;
-    *colorField |= (long)strtoul(*endPtr + 1, endPtr, 0);
-}
-
 __declspec(dllexport) Entity *CreateEntity()
 {
     return new SUN;
@@ -516,7 +509,9 @@ void SUN::LoadWeatherIni()
                             (float)(strtod(endPtr + 1, &endPtr) + m_presets[periodIndex].m_angle);
                         break;
                     case 2:
-                        ParseWeatherColor(&m_presets[periodIndex].m_fogColor, inputBuffer, &endPtr);
+                        m_presets[periodIndex].m_fogColor = (long)strtoul(inputBuffer, &endPtr, 0) << 16;
+                        m_presets[periodIndex].m_fogColor |= (long)strtoul(endPtr + 1, &endPtr, 0) << 8;
+                        m_presets[periodIndex].m_fogColor |= (long)strtoul(endPtr + 1, &endPtr, 0);
                         break;
                     case 3:
                         m_presets[periodIndex].m_fogMax = (int)strtoul(inputBuffer, &endPtr, 0);
@@ -528,13 +523,17 @@ void SUN::LoadWeatherIni()
                         m_presets[periodIndex].m_ambient = (float)strtod(inputBuffer, &endPtr);
                         break;
                     case 6:
-                        ParseWeatherColor(&m_presets[periodIndex].m_ambientSpectrum, inputBuffer, &endPtr);
+                        m_presets[periodIndex].m_ambientSpectrum = (long)strtoul(inputBuffer, &endPtr, 0) << 16;
+                        m_presets[periodIndex].m_ambientSpectrum |= (long)strtoul(endPtr + 1, &endPtr, 0) << 8;
+                        m_presets[periodIndex].m_ambientSpectrum |= (long)strtoul(endPtr + 1, &endPtr, 0);
                         break;
                     case 7:
                         m_presets[periodIndex].m_skyBrightArea = (float)strtod(inputBuffer, &endPtr);
                         break;
                     case 8:
-                        ParseWeatherColor(&m_presets[periodIndex].m_directSpectrum, inputBuffer, &endPtr);
+                        m_presets[periodIndex].m_directSpectrum = (long)strtoul(inputBuffer, &endPtr, 0) << 16;
+                        m_presets[periodIndex].m_directSpectrum |= (long)strtoul(endPtr + 1, &endPtr, 0) << 8;
+                        m_presets[periodIndex].m_directSpectrum |= (long)strtoul(endPtr + 1, &endPtr, 0);
                         break;
                     case 9:
                         m_presets[periodIndex].m_specular = (float)strtod(inputBuffer, &endPtr);
@@ -549,13 +548,17 @@ void SUN::LoadWeatherIni()
                         m_presets[periodIndex].m_skyFogNear = (int)strtoul(inputBuffer, &endPtr, 0);
                         break;
                     case 13:
-                        ParseWeatherColor(&m_presets[periodIndex].m_skySpecular, inputBuffer, &endPtr);
+                        m_presets[periodIndex].m_skySpecular = (long)strtoul(inputBuffer, &endPtr, 0) << 16;
+                        m_presets[periodIndex].m_skySpecular |= (long)strtoul(endPtr + 1, &endPtr, 0) << 8;
+                        m_presets[periodIndex].m_skySpecular |= (long)strtoul(endPtr + 1, &endPtr, 0);
                         break;
                     case 14:
                         m_presets[periodIndex].m_skyFogFar = (int)strtoul(inputBuffer, &endPtr, 0);
                         break;
                     case 15:
-                        ParseWeatherColor(&m_presets[periodIndex].m_skyColor, inputBuffer, &endPtr);
+                        m_presets[periodIndex].m_skyColor = (long)strtoul(inputBuffer, &endPtr, 0) << 16;
+                        m_presets[periodIndex].m_skyColor |= (long)strtoul(endPtr + 1, &endPtr, 0) << 8;
+                        m_presets[periodIndex].m_skyColor |= (long)strtoul(endPtr + 1, &endPtr, 0);
                         break;
                     case 16:
                         m_presets[periodIndex].m_skyTile = (float)strtod(inputBuffer, &endPtr);
