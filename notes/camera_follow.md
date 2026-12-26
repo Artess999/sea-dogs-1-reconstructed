@@ -2,9 +2,9 @@
 
 Shared `CVECTOR` definition lives in `COMMON_H/cvector.h` (layout and inline operators shared with the other camera/geometry modules).
 
-Status: **IN PROGRESS** (2026-12-26). `Camera::trace`, `Camera::ProcessMessage(unsigned char *)` and seventeen other rows are exact **100.00%** matches; target accuracy is **97.12%**. The remaining residues are `Camera::Execute` (43.50%) and `Camera::Move` (95.94%).
+Status: **IN PROGRESS** (2026-12-26). `Camera::trace`, both `Camera::ProcessMessage` overloads and sixteen other rows are exact **100.00%** matches; target accuracy is **97.15%**. The remaining residues are `Camera::Execute` (44.06%) and `Camera::Move` (96.07%).
 
-`datacmp` **28 variables / 0 issues**; `verexp` empty; all three module tables
+`datacmp` **29 variables / 0 issues**; `verexp` empty; all three module tables
 100%; PE structural missed-method audit has no strong structure-only start in
 the module range (one documented jump-table-edge byte). Nineteen rows are exact
 (including `CVECTOR::CVECTOR`, `Camera::ProcessMessage(unsigned char *)` and `Camera::trace`); two rows remain
@@ -14,9 +14,9 @@ compiler/source-shape residues, none with missing logic or a missing call.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.12%**, Progress **97.12%**, Implemented **100.00% (21 / 21)** |
-| exact rows | `CVECTOR::CVECTOR` and all module rows at 100% except the two open rows: `Camera::Execute` 43.50, `Camera::Move` 95.94 |
-| `datacmp --all --verbose` | **28 variables, 0 issues**, all MATCH: 5 function-name strings, 20 `.data` strings (including dead `g_llE`), `g_log`, `g_eventData`; module `.data` block bytes and zero BSS pair match |
+| `reccmp --nolib` | Accuracy **97.15%**, Progress **97.15%**, Implemented **100.00% (21 / 21)** |
+| exact rows | `CVECTOR::CVECTOR` and all module rows at 100% except the two open rows: `Camera::Execute` 44.06, `Camera::Move` 96.07 |
+| `datacmp --all --verbose` | **29 variables, 0 issues**, all MATCH: 5 function-name strings, 20 `.data` strings (including dead `g_llE`), `g_log`, `g_eventData`, `_TI1H`, `_TI2PAD`; module `.data` block bytes and zero BSS pair match |
 | `verexp` | empty (0 lines, exit 0) |
 | `vtable` | **3 tables, 100%**: `CAMERA_FOLLOW_BASE` `0x1000c0d0`, `Entity` `0x1000c0fc`, `Camera` `0x1000c218` |
 | `.text` | reference `0xae4a`; accepted and analysis builds both **`0xaeca`**; `build_debug_vc6.py --target CAMERA_FOLLOW --skip-build` reports `.text 0xaeca bytes on both sides` |
@@ -44,6 +44,11 @@ compiler/source-shape residues, none with missing logic or a missing call.
   `GetLength` helper fixes the `len`/return-copy slot order; every instruction,
   memory offset, control-flow edge, call, constant and temporary copy layer
   matches (frame `0x1a8`).
+- **`Camera::ProcessMessage(dword, dword, dword)` exact.** The only residue was the
+  `throw 0` catch handler's `push` operand: the reference targets `_TI1H` at
+  `0x1000c910`, which had no catalogue marker, so reccmp rendered it
+  `<OFFSET29>`. Adding `GLOBAL: CAMERA_FOLLOW 0x1000c910 void * _TI1H` closes
+  the row at 100.00%.
 - **`Camera::ProcessMessage(unsigned char *)` exact.** Parenthesizing the
   right-associated `faceDot` sum and the `m_matrix[10]` operand of the
   `pos[2]` product steers C2's symbol/part allocation order so the commutative
@@ -145,7 +150,7 @@ No reference call, handler or field write is missing.
   starts; code spans `0x10007245` and `0x10009385` are CRT outside the module
   range; all other spans are CRT/library.
 - `.data`/`.rdata` string constants and float constants remain in reference
-  order; `datacmp --all --verbose` confirms 28/28 MATCH and 0 issues.
+  order; `datacmp --all --verbose` confirms 29/29 MATCH and 0 issues.
 - `tools/recon/annotations_lint.py reccmp\annotations\CAMERA_FOLLOW.cpp` is
   clean.
 
