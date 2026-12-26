@@ -2118,3 +2118,45 @@ one-instruction scheduling differences. No missing logic or handler remains.
 Module measured **94.95% / 94.95%**, Implemented **100.00% (97/97)**,
 `.text` parity `0x12590`, `datacmp` 362 variables / 0 issues, `verexp` empty,
 6/6 vtables 100%.
+
+## `NAVIGATOR::ProcessMessage` 74.43% -> 95.11% (2026-12-27)
+
+Reconstructed the payload-relative message handlers around the reference
+`NAV_MSG_*` layouts, a single `switch (type)`, early `return 0` exits matching
+the reference shared epilogue, and the function-scope `NAVIGATOR_IDF idf`
+lifetime (frame `0x445bc`, `idf` at `[esp+0x4c]`, `islandIdf` at
+`[esp+0x2230c]`). Structural source forms recovered from the reference:
+
+- Case 19 `.tf` uses a string literal (`g_suffixTf` removed) so VC6 emits the
+  fixed immediate copy instead of a variable-array load.
+- Case 2004 copies `NAV_MSG_COMBAT::m_args` into `NAV_COMBAT_ARGS` and calls
+  `UpdateGame(NAV_COMBAT_ARGS)` by value (new reference ABI symbol
+  `?UpdateGame@NAVIGATOR@@QAEHUNAV_COMBAT_ARGS@@@Z`); `m_waypointTarget` is
+  POD `NAV_VECTOR3`; camera fields are copied through `NAV_VECTOR3`.
+- Case 2034 copies the float payload through `memcpy` to reproduce the
+  reference `mov/fld` sequence.
+- Case 2026 uses `goto target_found` for the target search so the found edge
+  jumps directly to the store and the loop end falls through to `or ecx,-1`.
+- Case 3019's `count`, `listSize` and `ships[64]` are one contiguous struct
+  (`NAV_COMBAT_SHIPS g_combatShips`), which reproduces the reference reload of
+  `count` after the array store and the `edx`/`lea eax` tail schedule.
+
+Remaining difference is compiler tie-break only (no missing instruction,
+handler or body):
+
+- Case 2020: reference loads `msg->m_id` before the index multiply and keeps
+  `eax` stepping (`add eax,8`, then `mov edx,eax; add eax,0x10`); ours computes
+  the index first and uses `lea edx,[eax+8]` plus `add eax,0x18` (2 bytes
+  shorter, which shifts all intra-function jump offsets in the report).
+- Stack slot allocation: reference puts `screen` at `[esp+0x2c]`, `locate` at
+  `[esp+0x34]`, and lets the case-2004 early-hour qword conversion temp share
+  `screen`'s slot; ours puts `locate` at `0x2c`, `screen` at `0x38` and the
+  temp in the `0x10` scalar/combat slot. `order_stack_object`/slot joining
+  probes (+GetScreenSize refs) move `screen`/`locate` but not the temp's slot.
+- Case 21 and nearby cases differ only in register choice (`eax` vs `ecx` for
+  `m_id`) and scheduling/jump-offset bytes.
+
+Module measured **95.17% / 95.17%**, Implemented **100.00% (97/97)**,
+`ProcessMessage` **95.11%**, `UpdateGame` **82.27%**, `.text` parity
+`0x12520`, `datacmp` 359 variables / 0 issues, `verexp` empty, 6/6 vtables
+100%.

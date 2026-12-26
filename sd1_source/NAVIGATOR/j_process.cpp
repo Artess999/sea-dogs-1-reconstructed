@@ -14,9 +14,6 @@ dword NAVIGATOR::ProcessMessage(LPBYTE pData)
     NAV_SCREEN_COORD screen;
     CVECTOR locate;
     CVECTOR nearbyOut;
-    float angle;
-    int combatArg0;
-    int combatArg1;
     NAVIGATOR_IDF idf;
     if (!pData)
         return 0xFFFFFFFF;
@@ -49,7 +46,7 @@ dword NAVIGATOR::ProcessMessage(LPBYTE pData)
             m_map.m_view = view;
             m_map.m_compassFanTexture = (int)m_renderService->LoadTextureResource((dword)g_compassFanTexturePath);
             strcpy(m_world.m_mapPath, m_world.m_mapName);
-            strcat(m_world.m_mapPath, g_suffixTf);
+            strcat(m_world.m_mapPath, ".tf");
             InitMapTexture(m_world.m_mapPath);
             if (!_strcmpi(m_world.m_mapName, g_oceanMapNameCheck))
             {
@@ -57,7 +54,7 @@ dword NAVIGATOR::ProcessMessage(LPBYTE pData)
                 m_map.m_worldToMapScale = scale;
                 m_map.m_worldToMapScaleY = m_map.m_viewBaseX1 / (scale * 256.0f);
             }
-            break;
+            return 0;
         }
         case 14:
         {
@@ -105,13 +102,13 @@ dword NAVIGATOR::ProcessMessage(LPBYTE pData)
                 }
             }
             LoadMap();
-            break;
+            return 0;
         }
         case 23:
             m_map.m_abordageTriggered = 0;
             m_dispatch->Send_Message(517, 5, 0, g_abordageResetEventFormat, (dword)strlen(m_world.m_statusText) + 1,
                                      m_world.m_statusText, 10, 700);
-            break;
+            return 0;
         case 21:
         {
             NAV_MSG_COMMAND *msg = reinterpret_cast<NAV_MSG_COMMAND *>(pData);
@@ -126,22 +123,20 @@ dword NAVIGATOR::ProcessMessage(LPBYTE pData)
                 default:
                     break;
             }
-            break;
+            return 0;
         }
         case 514:
         {
             NAV_MSG_CAMERA *msg = reinterpret_cast<NAV_MSG_CAMERA *>(pData);
             m_ui.m_cameraActive = 0;
-            m_ui.m_camX = msg->m_x;
-            m_ui.m_camY = msg->m_y;
-            m_ui.m_camZ = msg->m_z;
-            break;
+            m_ui.m_camPos = msg->m_pos;
+            return 0;
         }
         case 2009:
         {
             NAV_MSG_MAP_DESC *msg = reinterpret_cast<NAV_MSG_MAP_DESC *>(pData);
             memcpy(&m_ui.m_viewMap, &msg->m_desc, sizeof(m_ui.m_viewMap));
-            break;
+            return 0;
         }
         case 2004:
         {
@@ -153,14 +148,12 @@ dword NAVIGATOR::ProcessMessage(LPBYTE pData)
                     dword sunId = m_api->FindEntityByName(g_sunEntityName, 0);
                     m_api->Send_Message(14, sunId, 0xFFFFFFFF, g_eventFormatFfl, (double)hourValue, 1.0, -1);
                 }
-                break;
+                return 0;
             }
             NAV_MSG_COMBAT *msg = reinterpret_cast<NAV_MSG_COMBAT *>(pData);
-            angle = msg->m_angle;
+            NAV_COMBAT_ARGS combat = msg->m_args;
             m_map.m_combatState = 2004;
             m_ui.m_fantomCount = 0;
-            combatArg0 = msg->m_combatArg0;
-            combatArg1 = msg->m_combatArg1;
             g_fantomId = (int)m_api->CreateEntityDefault(g_fantomEntityName, 512, 0);
             if (_strcmpi(m_world.m_mapPath, g_oceanMapPathCompare) && !m_ui.m_cameraActive && g_townNationData[0] >= 0)
             {
@@ -177,39 +170,34 @@ dword NAVIGATOR::ProcessMessage(LPBYTE pData)
                     for (int j = 0; j < rand() % 3; ++j)
                     {
                         int shipFlag = rand() % 2;
-                        int slotIndex = 0;
-                        while (m_map.m_skyEvent.m_shipSlots[nationSlot][slotIndex] >= 0)
+                        for (int slotIndex = 0; slotIndex < 24; ++slotIndex)
                         {
-                            ++slotIndex;
-                            if (slotIndex >= 24)
+                            if (m_map.m_skyEvent.m_shipSlots[nationSlot][slotIndex] < 0)
+                            {
+                                m_map.m_skyEvent.m_shipSlots[nationSlot][slotIndex] =
+                                    m_world.RandomShip(rand() % 3 + 4, shipFlag);
+                                ++m_ui.m_fantomCount;
                                 break;
-                        }
-                        if (slotIndex < 24)
-                        {
-                            int randomShipClass = rand();
-                            m_map.m_skyEvent.m_shipSlots[nationSlot][slotIndex] =
-                                m_world.RandomShip(randomShipClass % 3 + 4, shipFlag);
-                            ++m_ui.m_fantomCount;
+                            }
                         }
                     }
                     for (int k = 0; k < rand() % 4; ++k)
                     {
-                        int slotIndex = 0;
-                        while (m_map.m_skyEvent.m_shipSlots[nationSlot][slotIndex] >= 0)
+                        for (int slotIndex = 0; slotIndex < 24; ++slotIndex)
                         {
-                            ++slotIndex;
-                            if (slotIndex >= 24)
+                            if (m_map.m_skyEvent.m_shipSlots[nationSlot][slotIndex] < 0)
+                            {
+                                m_map.m_skyEvent.m_shipSlots[nationSlot][slotIndex] = m_world.RandomShip(7, 0);
                                 break;
+                            }
                         }
-                        if (slotIndex < 24)
-                            m_map.m_skyEvent.m_shipSlots[nationSlot][slotIndex] = m_world.RandomShip(7, 0);
                     }
                 }
             }
             if (m_map.m_skyEvent.m_nationA >= 0 && m_map.m_skyEvent.m_state >= 0)
                 m_api->Send_Message(14, (dword)g_fantomId, 0xFFFFFFFF, g_fantomEventFormat, (dword)m_ui.m_currentShip,
                                     232, &m_map.m_skyEvent);
-            UpdateGame(angle, combatArg0, combatArg1);
+            UpdateGame(combat);
             if (m_ui.m_currentShip)
             {
                 float hourValue = DwordToFloat(m_ui.m_currentShip->m_hour);
@@ -235,7 +223,7 @@ dword NAVIGATOR::ProcessMessage(LPBYTE pData)
                 strcpy(m_world.m_statusText, g_statusSt);
             m_dispatch->Send_Message(517, 5, 0, g_statusEventFormat, (dword)strlen(m_world.m_statusText) + 1,
                                      m_world.m_statusText, 10, 700);
-            break;
+            return 0;
         }
         case 516:
         {
@@ -245,7 +233,7 @@ dword NAVIGATOR::ProcessMessage(LPBYTE pData)
             int planeId = (int)m_api->FindEntityByName(g_planeEntityName, 0);
             m_api->Send_Message(516, (dword)planeId, 0, g_skyEventFormat, length, &m_map.m_skyEvent);
             m_map.m_skyEventActive = 0;
-            break;
+            return 0;
         }
         case 2020:
         {
@@ -254,26 +242,24 @@ dword NAVIGATOR::ProcessMessage(LPBYTE pData)
             NAV_MSG_WAYPOINT *msg = reinterpret_cast<NAV_MSG_WAYPOINT *>(pData);
             m_map.m_waypoints[m_map.m_waypointCount].id = msg->m_id;
             m_map.m_waypoints[m_map.m_waypointCount].m_to = msg->m_to;
-            m_map.m_waypointTarget.x = msg->m_from.x;
-            m_map.m_waypointTarget.y = msg->m_from.y;
-            m_map.m_waypointTarget.z = msg->m_from.z;
+            m_map.m_waypointTarget = msg->m_from;
             m_map.m_waypoints[m_map.m_waypointCount].m_from = msg->m_from;
             ++m_map.m_waypointCount;
-            break;
+            return 0;
         }
         case 2034:
         {
             NAV_MSG_FLOAT *msg = reinterpret_cast<NAV_MSG_FLOAT *>(pData);
-            m_map.m_mapScaleFactor = msg->m_value;
+            memcpy(&m_map.m_mapScaleFactor, &msg->m_value, sizeof(m_map.m_mapScaleFactor));
             if (m_map.m_mapScaleFactor < 0.0f)
                 m_map.m_mapScaleFactor = 0.0f;
             m_map.m_mapScaleFactor = (float)sqrt((double)m_map.m_mapScaleFactor);
-            break;
+            return 0;
         }
         case 2031:
             if (!m_ui.m_cameraActive)
                 return (dword)&m_ui.m_camX;
-            break;
+            return 0;
         case 2032:
         {
             NAV_MSG_TARGET_POS *msg = reinterpret_cast<NAV_MSG_TARGET_POS *>(pData);
@@ -295,7 +281,7 @@ dword NAVIGATOR::ProcessMessage(LPBYTE pData)
                 if (id == m_map.m_currentId)
                     m_api->Send_Message(2033, (dword)id, 0, 0);
             }
-            break;
+            return 0;
         }
         case 2026:
         {
@@ -304,16 +290,13 @@ dword NAVIGATOR::ProcessMessage(LPBYTE pData)
             int id = msg->m_id;
             int found = 0;
             m_map.m_trackedTargetId = id;
-            if (count > 0)
+            for (; found < count; ++found)
             {
-                for (; found < count; ++found)
-                {
-                    if (m_map.m_targets[found].id == id)
-                        break;
-                }
+                if (m_map.m_targets[found].id == id)
+                    goto target_found;
             }
-            if (found >= count)
-                found = -1;
+            found = -1;
+target_found:
             m_map.m_currentIndex = found;
             m_map.m_currentId = id;
             SHIP_API *e = (SHIP_API *)m_api->GetEntity((dword)id);
@@ -353,8 +336,8 @@ dword NAVIGATOR::ProcessMessage(LPBYTE pData)
                                 }
                                 else
                                 {
-                                    const char *nation = islandIdf.GetField(fieldIndex, g_fieldIslandNationInfo);
-                                    sscanf(nation, g_formatIslandInfoInt, &g_townNationData[0]);
+                                    sscanf(islandIdf.GetField(fieldIndex, g_fieldIslandNationInfo),
+                                           g_formatIslandInfoInt, &g_townNationData[0]);
                                 }
                                 const char *town = islandIdf.GetField(fieldIndex, g_fieldIslandTownInfo);
                                 if (town && strlen(town))
@@ -379,7 +362,7 @@ dword NAVIGATOR::ProcessMessage(LPBYTE pData)
                     SelectAmmo(m_ui.m_currentShip->m_ammoName);
                 }
             }
-            break;
+            return 0;
         }
         case 2027:
         {
@@ -387,50 +370,43 @@ dword NAVIGATOR::ProcessMessage(LPBYTE pData)
             m_ui.m_selectedAmmoType = msg->m_id;
             if (m_ui.m_currentShip)
                 SelectAmmo(m_ui.m_currentShip->m_ammoName);
-            break;
+            return 0;
         }
         case 2028:
         {
             NAV_MSG_AMMO *msg = reinterpret_cast<NAV_MSG_AMMO *>(pData);
             SelectAmmo(msg->m_name);
-            break;
+            return 0;
         }
         case 3019:
         {
-            memset(&g_combatShipCount, 0,
-                   sizeof(g_combatShipCount) + sizeof(g_combatShipListSize) + sizeof(g_combatShips));
-            if (m_map.m_targetCount > 0)
+            int idx = 0;
+            memset(&g_combatShips, 0, sizeof(g_combatShips));
+            for (; idx < m_map.m_targetCount; ++idx)
             {
-                int idx = 0;
-                NAV_TARGET_RECORD *target = &m_map.m_targets[0];
-                while (idx < m_map.m_targetCount)
+                int targetId = m_map.m_targets[idx].id;
+                if (targetId != m_map.m_currentId)
                 {
-                    int targetId = target->id;
-                    if (targetId != m_map.m_currentId)
+                    SHIP_API *e = (SHIP_API *)m_api->GetEntity((dword)targetId);
+                    if (e)
                     {
-                        SHIP_API *e = (SHIP_API *)m_api->GetEntity((dword)targetId);
-                        if (e)
+                        NAVIGATOR_SHIP_DATA *ship = ((NAVIGATOR_SHIP_DATA *)e->m_player);
+                        if (ship && ship->m_shipCategory == 2)
                         {
-                            NAVIGATOR_SHIP_DATA *ship = ((NAVIGATOR_SHIP_DATA *)e->m_player);
-                            if (ship && ship->m_shipCategory == 2)
-                            {
-                                g_combatShips[g_combatShipCount] = ship;
-                                ++g_combatShipCount;
-                            }
+                            g_combatShips.m_ships[g_combatShips.m_count] = ship;
+                            ++g_combatShips.m_count;
                         }
                     }
-                    ++idx;
-                    ++target;
                 }
             }
-            g_combatShipListSize = 4 * g_combatShipCount;
-            return (dword)&g_combatShipCount;
+            g_combatShips.m_listSize = 4 * g_combatShips.m_count;
+            return (dword)&g_combatShips;
         }
         case 3020:
             m_map.m_combatStarted = 1;
-            break;
+            return 0;
         default:
-            break;
+            return 0;
     }
     return 0;
 }

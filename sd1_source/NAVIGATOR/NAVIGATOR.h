@@ -423,9 +423,18 @@ struct NAV_MSG_WAYPOINT
 struct NAV_MSG_CAMERA
 {
     dword m_reserved;  // +0x00 (message +0x10)
-    float m_x;         // +0x04 (message +0x14)
-    float m_y;         // +0x08 (message +0x18)
-    float m_z;         // +0x0C (message +0x1C)
+
+    union
+    {
+        struct
+        {
+            float m_x;  // +0x04 (message +0x14)
+            float m_y;  // +0x08 (message +0x18)
+            float m_z;  // +0x0C (message +0x1C)
+        };
+
+        NAV_VECTOR3 m_pos;
+    };
 };
 
 struct NAV_MSG_MAP_DESC
@@ -469,12 +478,28 @@ struct NAV_MSG_FLOAT
     float m_value;  // +0x00 (message +0x10)
 };
 
+struct NAV_COMBAT_ARGS
+{
+    float m_angle;
+    int m_combatArg0;
+    int m_combatArg1;
+};
+
 struct NAV_MSG_COMBAT
 {
     dword m_reserved;  // +0x00 (message +0x10)
-    float m_angle;     // +0x04 (message +0x14)
-    int m_combatArg0;  // +0x08 (message +0x18)
-    int m_combatArg1;  // +0x0C (message +0x1C)
+
+    union
+    {
+        struct
+        {
+            float m_angle;     // +0x04 (message +0x14)
+            int m_combatArg0;  // +0x08 (message +0x18)
+            int m_combatArg1;  // +0x0C (message +0x1C)
+        };
+
+        NAV_COMBAT_ARGS m_args;
+    };
 };
 
 struct NAV_SCREEN_COORD
@@ -531,7 +556,7 @@ public:
     NAV_WAYPOINT m_waypoints[32];      // outer 0x0728A8 rel +0x0C1A0
     int m_waypointCount;               // outer 0x072C28 rel +0x0C520
     NAV_ROUTE_POINT m_routes[64];      // outer 0x072C2C rel +0x0C524
-    CVECTOR m_waypointTarget;          // outer 0x072F2C .. 0x072F37
+    NAV_VECTOR3 m_waypointTarget;      // outer 0x072F2C .. 0x072F37
     COORDINATOR_API *m_coordinator;    // outer 0x072F38 rel +0x0C830
     int m_viewportId;                  // outer 0x072F3C rel +0x0C834
     int m_viewParam;                   // outer 0x072F40 rel +0x0C838
@@ -714,9 +739,18 @@ public:
     NAV_MAP_DESCRIPTOR m_viewMap;               // outer 0x07F354 .. 0x07F39B
     int m_width;                                // outer 0x07F39C rel +0x01204
     int m_height;                               // outer 0x07F3A0 rel +0x01208
-    float m_camX;                               // outer 0x07F3A4 rel +0x0120C
-    float m_camY;                               // outer 0x07F3A8 rel +0x01210
-    float m_camZ;                               // outer 0x07F3AC rel +0x01214
+
+    union
+    {
+        struct
+        {
+            float m_camX;  // outer 0x07F3A4 rel +0x0120C
+            float m_camY;  // outer 0x07F3A8 rel +0x01210
+            float m_camZ;  // outer 0x07F3AC rel +0x01214
+        };
+
+        NAV_VECTOR3 m_camPos;
+    };
     int m_targetMode;                           // outer 0x07F3B0 rel +0x01218
     int m_fantomCount;                          // outer 0x07F3B4 rel +0x0121C
     int m_hideInterface;                        // outer 0x07F3B8 rel +0x01220; hide HUD while control 21 is held
@@ -829,7 +863,7 @@ public:
     int CheckTargets(int ignoreId, CVECTOR *pos);
     void ReduceMip(unsigned short *pixels);
     CVECTOR *FindNearbyPoint(CVECTOR *out, int id, CVECTOR *pos);
-    int UpdateGame(float angleParam, int, int);
+    int UpdateGame(NAV_COMBAT_ARGS params);
     int UpdateCompassUV(int id, void *, float scale);
     int RotateCompassUV(int id, void *);
     void BuildQuad(NAV_QUAD_RECT rect, D3D_TLVERTEX *verts);
@@ -856,9 +890,15 @@ extern int g_babaTopTexture;      // ref 0x10016F2C
 extern int g_babaBottomTexture;   // ref 0x10016F28
 extern KEY_TABLE *g_keyTable;     // ref 0x10017AA8
 extern int g_fantomId;            // ref 0x10016F30
-extern int g_combatShipCount;     // ref 0x100179A0
-extern int g_combatShipListSize;  // ref 0x100179A4
-extern void *g_combatShips[64];   // ref 0x100179A8
+
+struct NAV_COMBAT_SHIPS
+{
+    int m_count;        // +0x00; ref 0x100179A0
+    int m_listSize;     // +0x04; ref 0x100179A4
+    void *m_ships[64];  // +0x08; ref 0x100179A8
+};
+
+extern NAV_COMBAT_SHIPS g_combatShips;
 
 // Standalone clock object embedded in the static manager.
 class NAV_CLOCK

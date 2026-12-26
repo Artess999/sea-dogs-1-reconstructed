@@ -7,9 +7,7 @@ int g_babaTopTexture = 0;
 int g_babaBottomTexture = 0;
 KEY_TABLE *g_keyTable = 0;
 int g_fantomId = 0;
-int g_combatShipCount = 0;
-int g_combatShipListSize = 0;
-void *g_combatShips[64];
+NAV_COMBAT_SHIPS g_combatShips;
 
 int NAVIGATOR_SHIP_DATA::GetItemCount(const char *name)
 {

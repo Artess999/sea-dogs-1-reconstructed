@@ -1062,13 +1062,14 @@ found:
 
 #pragma warning(push)
 #pragma warning(disable : 4716)
-int NAVIGATOR::UpdateGame(float angleParam, int, int)
+
+int NAVIGATOR::UpdateGame(NAV_COMBAT_ARGS params)
 {
     int listCount = 0;
     srand(GetTickCount());
     if (m_ui.m_currentShip)
     {
-        angleParam = m_ui.m_currentShip->m_angle;
+        params.m_angle = m_ui.m_currentShip->m_angle;
         CVECTOR pos;
         memset(&pos, 0, sizeof(pos));
         CVECTOR tgtPos;
@@ -1086,8 +1087,8 @@ int NAVIGATOR::UpdateGame(float angleParam, int, int)
                 float dist = (float)sqrt((double)worldEnt->m_boxX * worldEnt->m_boxX
                                          + (double)worldEnt->m_boxZ * worldEnt->m_boxZ)
                              + 10.0f;
-                pos.x = (float)(cos((double)angleParam) * dist);
-                pos.z = (float)(sin((double)angleParam) * dist);
+                pos.x = (float)(cos((double)params.m_angle) * dist);
+                pos.z = (float)(sin((double)params.m_angle) * dist);
             }
         }
         pos.x = (float)(int)(pos.x / g_gridStep) * g_gridStep;

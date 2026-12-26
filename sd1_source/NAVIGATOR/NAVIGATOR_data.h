@@ -212,7 +212,6 @@ extern char g_statusEventFormat[4];
 // ref 0x100158bc
 extern char g_compassFanTexturePath[20];
 // ref 0x100158d0
-extern char g_suffixTf[4];
 // ref 0x100158d4
 extern char g_oceanMapNameCheck[6];
 // ref 0x100158dc

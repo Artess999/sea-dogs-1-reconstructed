@@ -219,8 +219,7 @@ char g_statusSt[3] = "St";
 char g_statusEventFormat[4] = "sll";
 // ref 0x100158bc
 char g_compassFanTexturePath[20] = "toolbar\\t256x256.tf";
-// ref 0x100158d0
-char g_suffixTf[4] = ".tf";
+// ref 0x100158d0 is the string literal ".tf" in this function.
 // ref 0x100158d4
 char g_oceanMapNameCheck[6] = "ocean";
 // ref 0x100158dc
