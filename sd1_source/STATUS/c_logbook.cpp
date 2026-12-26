@@ -7,16 +7,6 @@
 // 0x100015F0
 CLogBook::CLogBook()
 {
-    m_initialized = 0;
-    m_stopRequested = 1;
-    m_backgroundSurface = -1;
-    m_canvasSurface = -1;
-    m_redraw = 1;
-    unk_40 = 0;
-    m_canBringToFront = 0;
-    m_modal = 0;
-    unk_5C = 0;
-    m_rebuild = 1;
     m_questText = 0;
     m_wrapper = 0;
 }

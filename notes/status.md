@@ -18,7 +18,7 @@ present).
 | run | value |
 |---|---|
 | `reccmp --nolib` | Accuracy **99.72%**, Progress **99.72%**, Implemented **100.00% (229 / 229)** |
-| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 225 rows raw 100%, 16 rows below 100% |
+| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 231 rows raw 100%, 10 rows below 100% |
 | `reccmp-datacmp --all --verbose` | **1078 variables, 0 issues** (`_holdrand` from `rand.obj` is not a PDB public) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **12 tables, 100%**: `Entity` `0x1001d120`, `STATUS_IDF` `0x1001d144`, `CLogBook` `0x1001d2f8`, `STATUS` `0x1001d45c`, `CSChest` `0x1001d798`, `CSGoods` `0x1001da3c`, `CSShip` `0x1001dc34`, `CSStuff` `0x1001dec0`, `CControl` `0x1001dee8`, `CButton` `0x1001df08`, `CEdit` `0x1001df28`, `CScroll` `0x1001df48` |
@@ -1719,3 +1719,16 @@ import or resource is missing.
   (`"CSStuff::ProcessOfficersOrder()"`) anchors the method name; no reference
   string names the locals, so the semantic `count`/`i`/`dst`/`j` names are
   retained.
+
+- **CSChest::CSChest (0x10006EE0) exact (2026-12-26):** row is now `100%` (up
+  from 93.75%; STATUS `--nolib` Accuracy/Progress remains 99.72%, Implemented
+  229 / 229, 231 rows raw 100% / 10 below 100%, `.text` parity `0x1b1ca`, 12
+  vtables 100%). The sole diff was the vtable store position: the reference
+  initializes the ten common `UI_PANEL` fields first and writes
+  `CSChest::vftable` just before the derived `m_wrapper` zero store. The other
+  four panel constructors (`CLogBook::CLogBook`, `CSGoods::CSGoods`,
+  `CSShip::CSShip`, `CSStuff::CSStuff`) had the same shape, so the shared
+  common-field initializer was restored as inline `UI_PANEL::UI_PANEL()` in
+  `STATUS.h` and removed from the five derived constructors; all five now emit
+  the reference ordering and match at 100%. The canonical `??0CSChest@@QAE@XZ`
+  symbol and `"CSChest::CSChest()"` log string anchor the constructor identity.
