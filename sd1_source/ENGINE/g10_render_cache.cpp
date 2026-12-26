@@ -340,8 +340,7 @@ ENGINE_LIGHT_ITEM *ENGINE_LIGHT_CACHE::GetLight(int layerSlot, int slot)
 {
     if (slot < 0)
         return 0;
-    G10_RENDER_CLUSTER *cluster = &clusters[layerSlot];
-    return cluster->items[cluster->ids[slot]];
+    return clusters[layerSlot].items[clusters[layerSlot].ids[slot]];
 }
 
 // 0x4166E0: drop the cached bindings for one geometry id from every cluster.
