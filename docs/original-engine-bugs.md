@@ -521,3 +521,31 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
 - Reconstruction status: preserved verbatim (switch cases without a final
   `return`, early `return handle;` in the two invalid-handle checks); the row
   matches at 100.00%.
+
+### 29. `ENGINE::BindTexture` undefined return and uninitialized locals (`ENGINE`, `0x4251F0`)
+
+- Source: `sd1_source/ENGINE/g03_texture.cpp`, `ENGINE::BindTexture`.
+- The symbol is declared returning `int` (`?BindTexture@ENGINE@@QAEHHH@Z`),
+  but the reference falls through the shared epilogue at `0x42603E` without
+  setting `eax` on the cached-stage path (`m_textureStages[stage] == texIndex`,
+  `0x4253FF`), leaving `this` as the return value; the final `SetTexture`
+  assignment at `0x426035` also `mov [ebp-0x14], eax` and falls through with
+  the call result still in `eax`. VC6 warns `C4715` for the reconstructed
+  source.
+- The low-detail path (`0x4255BB..0x42561F`) unconditionally calls
+  `SetFilePointer(handle, ...)` even for memory-backed textures, where
+  `handle` was never assigned, and unconditionally advances `pixelBuffer`
+  even for file-backed textures, where `pixelBuffer` was never initialized.
+- `DDSCAPS2 capsData` at `0x42591A` only initializes `dwCaps`; the remaining
+  `DDSCAPS2` fields are passed uninitialized to `GetAttachedSurface`.
+- The `switch (textureHeader.m_format)` at `0x425654` has cases 0..2 and no
+  default; any other format leaves the mask and depth locals uninitialized.
+  The file path also does not zero `textureHeader` before `ReadFile` and
+  ignores `CreateFileA` failure.
+- The second `DDSURFACEDESC2` is zeroed by `memset` at `0x425ABC` and never
+  sets `ddpfPixelFormat.dwSize` before `CreateSurface`.
+- Evidence: `ref/rea/ida/ENGINE/asm/4251F0.asm` at those addresses;
+  `notes/engine.md` `ENGINE::BindTexture` entry.
+- Reconstruction status: preserved verbatim to match `ref/` (including the
+  bare fallthroughs and `#pragma optimize("", off)`); reccmp 99.88% with only
+  the RVA `0x401000` symbol-label residue at `0x42591A`.
