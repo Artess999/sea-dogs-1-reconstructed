@@ -256,8 +256,29 @@ the differences are VC6 scheduler/register-allocator/spill choices.
    remaining schedule/register spots: `this` reload around `memset` uses
    `esi` instead of `edx`, and candidate-name/animIndex initialization is a
    few instructions apart. Comparison `strcmp(candidateName, "0")` emits the
-   reference `repe cmpsb` (`ecx=2`); all calls, branches and field offsets
-   match. `DRUNKARD_FILE::Open` is now exact 100%.
+   reference `repe cmpsb` (`ecx=2`) but its literal address differs: the
+   reference uses the c_load-block `"0"` at `0x1000a1c8` (annotated
+   `g_zero`), while `b_drunkard.cpp` emits its literal in the local
+   animNames pool at `0x1000a164`; using the external `g_zero` changes the
+   `strcmp` lowering from constant-length `repe cmpsb` to the generic byte
+   loop and also alters the frame/register allocation. All calls, branches
+   and field offsets match. `DRUNKARD_FILE::Open` is now exact 100%.
+   Compiler-source follow-up (2026-12-26): the reference weight body is
+   exactly VC6's rotated ascending-count loop (`test ebp,ebp; jle; lea
+   eax,[ecx+0x22534]; ...; dec ebp; jne`), which our source reproduces with
+   `for (int i = 0; i < animRecord; ++i) m_totalWeight +=
+   m_anims[i].priority;`. That source form, however, changes C2 global
+   register coloring: `this`, `&m_file` and `animRecord` rotate through
+   `ebx`/`ebp`/`esi` and the reference spill layout is lost; the direct
+   `FindField` variant moves further to a different permutation. Exhaustive
+   source probes over loop keyword/shape (`while(1)`, `for(;;)`, `do/while`,
+   pointer/countdown forms), declaration/scope order, temporary `FindField`
+   locals, condition polarities, constness/type spellings and target flag
+   variants (`/Oa`, `/G5`, `/G6`, `/Os`, `/Ow-`, `/Ob0`/`/Ob1`) either
+   normalize to the same code or lower the row; no clean source form keeps
+   the reference ascending weight body and restores the reference global
+   register allocation. The `do/while` form is kept as the closest clean
+   functional match.
 
 ## Doubts / follow-ups
 
