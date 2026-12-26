@@ -165,9 +165,23 @@ tie-break:
    right/front trig terms separately with a final `FSUBRP`; our frame is
    `0x74`, colours those three into dead hit slots, forwards the division
    results in x87 without the store/reload, and hoists both angles before the
-   trig pairs. Declaration order, explicit casts, and float/double variants
-   were tested; forcing memory residency with volatile restores the layout
-   but is not acceptable source. This is the largest codegen residue.
+   trig pairs. C1XX IL capture (`/Bk`) confirms the source expressions lower
+   to the reference's `cvt.f32`/`cvt.f64` trees and `op59` parentheses;
+   moving all slide temporaries to function scope as distinct ZOMBI-style
+   locals, adding explicit `(float)` casts, compound assignments, `zSlide`
+   locals, algebraically equivalent `zDelta` groupings, and float/double
+   permutations of all 18 temporaries leave the 506-instruction body
+   unchanged or only move `fxch`/`fdiv` counts; none reaches the reference's
+   522-instruction schedule or `FSUBRP`. Flag sweeps over `/Od /Og /Oi /Ot /Oy
+   /Ob2 /Gs /Gy /Ow` toggles, ordering, `/Os`, `/Ox`, `/Oa`, `/Ow-`, `/Op-`,
+   `/G4`-`/G6`, and language flags also do not produce the reference layout.
+   Compiler-source check (`c2/frame/pack_frame_locals.c`,
+   `sort_stack_slots_by_density.c`, `c2/x87/x87_score_live_ranges.c`,
+   `x87_prune_unprofitable_ranges.c`): the reference frame exceeds 0x80 (so a
+   pack path would invoke the density sort) yet its slots interleave sizes in
+   declaration order and retain dedicated x87-pruned homes; forcing memory
+   residency with volatile changes the schedule but still stays at 0x74 and
+   is not acceptable source. This is the largest codegen residue.
 ## `MAN::Update` closure
 
 `MAN::Update` is raw 100.00% (`0x10002520`; all 7 call paths, branches, field
