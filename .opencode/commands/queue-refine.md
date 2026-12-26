@@ -3,14 +3,14 @@ description: Взять следующий непроработанный мет
 subagent: false
 ---
 
-Очередь сейчас работает в режиме сырого `matching` (effective-очередь исчерпана, а matching включает и effective-строки). Возьми в работу следующий непроработанный метод из неё:
+Возьми в работу следующий непроработанный метод из очереди:
 
 ```powershell
-python tools\recon\method_queue.py refresh --matching
+python tools\recon\method_queue.py refresh
 python tools\recon\method_queue.py take-next
 ```
 
-`take-next` сразу ставит отметку `taken`, поэтому метод не будет выбран повторно, даже если работа прервётся. Не запускай `refresh` без `--matching`: это переключит очередь обратно на `effective` и потеряет отметки `done` у matching-методов.
+`take-next` сразу ставит отметку `taken`, поэтому метод не будет выбран повторно, даже если работа прервётся.
 
 Сразу после выбора метода переименуй текущую сессию в `<module>:<name>` — модуль и имя функции из выбранной записи очереди (например, `ENGINE:ENGINE_G12_RENDERER::DrawClippedPolygon`).
 
@@ -23,7 +23,7 @@ python tools\recon\method_queue.py take-next
 После того как отчёт обновлён, пересобери очередь:
 
 ```powershell
-python tools\recon\method_queue.py refresh --matching
+python tools\recon\method_queue.py refresh
 ```
 
 Если метод стал 100%, он исчезнет из очереди. Если остался ниже 100%, отметь завершение работы (id из вывода `take-next`):

@@ -8,10 +8,8 @@ items (``done: false``).  It is rebuilt from the canonical ``--nolib`` reports
 lowest; the next method is the first item that is neither ``taken`` nor
 ``done`` from a module without an active ``taken: true, done: false`` method.
 
-By default a row is considered finished when reccmp marks it ``effective`` (the
-project accuracy metric), so effective rows are not listed.  ``--matching``
-switches the queue to raw ``matching`` instead and includes those rows with
-their raw percentage.
+The queue is built from raw ``matching``: every function row below 100% raw
+matching is included, regardless of reccmp's ``effective`` flag.
 
 On every refresh, ``taken`` and ``done`` are preserved by ``module:address``
 for rows that remain below 100; rows that reached 100 or disappeared from the
@@ -24,7 +22,6 @@ changing the queue.
 Usage (from the repository root)::
 
     python tools/recon/method_queue.py refresh
-    python tools/recon/method_queue.py refresh --matching
     python tools/recon/method_queue.py next
     python tools/recon/method_queue.py take-next
     python tools/recon/method_queue.py done TOUCH:0x100011f0
@@ -53,7 +50,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import regress  # noqa: E402
 
 QUEUE_VERSION = 1
-DEFAULT_METRIC = "effective"
+QUEUE_METRIC = "matching"
 
 
 class QueueError(RuntimeError):
@@ -73,7 +70,7 @@ def load_queue(path: Path) -> dict:
     try:
         text = path.read_text(encoding="utf-8")
     except FileNotFoundError:
-        return {"version": QUEUE_VERSION, "metric": DEFAULT_METRIC, "items": []}
+        return {"version": QUEUE_VERSION, "metric": QUEUE_METRIC, "items": []}
     except OSError as error:
         raise QueueError(f"cannot read queue {path}: {error}") from error
     try:
@@ -95,19 +92,18 @@ def _cell(value: object) -> str:
 def render_markdown(queue: dict) -> str:
     """Render unfinished items as a compact Markdown table for chat input."""
     lines = [
-        "| module | name | matching | effective | taken |",
-        "|---|---|---:|---|---|",
+        "| module | name | matching | taken |",
+        "|---|---|---:|---|",
     ]
     for item in queue["items"]:
         if item.get("done", False):
             continue
         lines.append(
-            "| %s | %s | %.2f%% | %s | %s |"
+            "| %s | %s | %.2f%% | %s |"
             % (
                 _cell(item["module"]),
                 _cell(item["name"]),
                 100.0 * item["matching"],
-                "yes" if item["effective"] else "no",
                 "yes" if item.get("taken", False) else "no",
             )
         )
@@ -137,9 +133,7 @@ def item_id(module: str, address: str) -> str:
     return f"{module}:{address}"
 
 
-def collect_items(
-    reports_dir: Path, modules: Iterable[str], matching: bool = False
-) -> list[dict]:
+def collect_items(reports_dir: Path, modules: Iterable[str]) -> list[dict]:
     """Collect below-100 function rows from the canonical ``--nolib`` reports."""
     items: list[dict] = []
     for module in modules:
@@ -155,8 +149,6 @@ def collect_items(
                 continue
             if row["matching"] >= 1.0:
                 continue
-            if not matching and row["effective"]:
-                continue
             items.append(
                 {
                     "id": item_id(module, address),
@@ -164,7 +156,6 @@ def collect_items(
                     "address": address,
                     "name": row["name"],
                     "matching": row["matching"],
-                    "effective": row["effective"],
                     "taken": False,
                     "done": False,
                 }
@@ -184,7 +175,6 @@ def refresh(
     reports_dir: Path,
     queue_path: Path,
     modules: Iterable[str],
-    matching: bool = False,
 ) -> dict:
     """Rebuild the queue from reports, preserving ``taken`` for survivors."""
     previous = load_queue(queue_path)
@@ -195,14 +185,14 @@ def refresh(
         )
         for item in previous["items"]
     }
-    items = collect_items(reports_dir, modules, matching=matching)
+    items = collect_items(reports_dir, modules)
     for item in items:
         taken, done = flags_by_id.get(item["id"], (False, False))
         item["taken"] = taken
         item["done"] = done
     queue = {
         "version": QUEUE_VERSION,
-        "metric": "matching" if matching else DEFAULT_METRIC,
+        "metric": QUEUE_METRIC,
         "items": items,
     }
     write_queue(queue_path, queue)
@@ -277,7 +267,6 @@ def build_parser() -> argparse.ArgumentParser:
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     refresh_parser = subparsers.add_parser("refresh")
-    refresh_parser.add_argument("--matching", action="store_true")
     refresh_parser.add_argument("--reports", type=Path, default=None)
     refresh_parser.add_argument("--queue", type=Path, default=None)
 
@@ -399,7 +388,6 @@ def main(argv: list[str] | None = None, root: Path | None = None) -> int:
                     reports_dir,
                     queue_path,
                     canonical_modules(base),
-                    matching=args.matching,
                 )
                 for item in queue["items"]:
                     if item["id"] in claims:
@@ -411,7 +399,7 @@ def main(argv: list[str] | None = None, root: Path | None = None) -> int:
                 save_claims(queue_path, claims)
                 print(
                     f"{len(queue['items'])} methods below 100 "
-                    f"({queue['metric']}) -> {queue_path}"
+                    f"(matching) -> {queue_path}"
                 )
             elif args.command == "next":
                 queue = load_queue(queue_path)
