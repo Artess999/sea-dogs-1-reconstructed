@@ -1,20 +1,20 @@
 # MAN - reconstruction record
 
 Status: **IN PROGRESS** (2026-12-26). `reccmp --nolib` reads Accuracy/Progress
-**98.74%** with **32/32** module bodies implemented (`Implemented ==
+**99.00%** with **32/32** module bodies implemented (`Implemented ==
 function_count`), `datacmp` **20 variables / 0 issues**, `verexp` empty, all
 **5 vtables 100%**, and a clean PE missed-method audit (0 blind, 0 unexplained
-gaps, 0 strong structure-only starts). Thirty rows are raw 100%; two rows
-remain open compiler codegen tie-breaks (x87/register scheduling, stack-slot
-colouring). Every reference call, switch arm, field offset, string, event and
-data byte is present.
+gaps, 0 strong structure-only starts). Thirty-one rows are raw 100%; one row
+remains open as a compiler codegen tie-break (x87/register scheduling,
+stack-slot colouring). Every reference call, switch arm, field offset, string,
+event and data byte is present.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.74%**, Progress **98.74%**, Implemented **100.00% (32 / 32)** |
-| exact rows | **30 / 32** raw 100% + **5 / 5** vtables at 100.00%; 2 open rows listed below |
+| `reccmp --nolib` | Accuracy **99.00%**, Progress **99.00%**, Implemented **100.00% (32 / 32)** |
+| exact rows | **31 / 32** raw 100% + **5 / 5** vtables at 100.00%; 1 open row listed below |
 | `reccmp-datacmp --all --verbose` | **20 variables, 0 issues** (all remaining `.data` globals MATCH); 87 `STRING` markers cover the module literal block; 33 `.rdata` constants are compiler literal-pool entries emitted from numeric literals, not named globals |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **5 tables, 100%**: `MAN_BASE` `0x1000c0c0`, `Entity` `0x1000c0ec`, `MAN_IDF` `0x1000c110`, `MAN` `0x1000c118`, `MAN_CORE` `0x1000c144` |
@@ -95,7 +95,7 @@ value directly.
 | 0x100017a0 | `MAN::Init` | `?Init@MAN@@UAEKPAX@Z` | 100 |
 | 0x10001a80 | `MAN::ProcessMessage(MESSAGE *)` | `?ProcessMessage@MAN@@UAEKPAUMESSAGE@@@Z` | 100 |
 | 0x10002150 | `MAN::ProcessMessage(DWORD,DWORD,DWORD)` | `?ProcessMessage@MAN@@UAEKKKK@Z` | 100 |
-| 0x10002520 | `MAN::Update(int)` | `?Update@MAN@@QAEXH@Z` | 91.90 |
+| 0x10002520 | `MAN::Update(int)` | `?Update@MAN@@QAEXH@Z` | 100 |
 | 0x100029b0 | `MAN::CheckCollision` | `?CheckCollision@MAN@@QAEXXZ` | 67.90 |
 | 0x100031a0 | `MAN::Execute(DWORD)` | `?Execute@MAN@@UAEKK@Z` | 100 |
 | 0x10003ef0 | `MAN::f2` stub (`mov eax,1; ret 4`) | `?f2@MAN@@UAEKK@Z` | 100 |
@@ -149,31 +149,10 @@ value directly.
 ## Residues (compiler codegen, all statements present)
 
 Every reference call target/offset, field write, branch and switch arm is
-present in each residual body. The two open rows are compiler codegen
-tie-breaks:
+present in the residual body. The single open row is a compiler codegen
+tie-break:
 
-1. **`MAN::Update` 91.90**: all 7 calls (`_rand`, `_srand`, `GetTickCount`
-   via the IAT, and vcall slots `0xA0`, `0xA8`, `0xAC`, `0xB8`) match.
-   Correcting the `m_positions[]` indices, inverting `if (fabs(v11) < 0.25f)`
-   to put the reference branch inline, and reusing the angle expressions
-   raised 60.31 -> 80.92. Further reconstruction of the source forms raised
-   it to 91.90: `lateralOffset` is `float` (the reference compares the second
-   sign test with a dword zero), the zombie distance uses `dz`/`dx` with
-   squared-term `const float &` temporaries (forcing the reference stack
-   temporaries), `probeForwardX`/`probeForwardZ` are `double` (the reference
-   keeps `probeForwardZ` as a qword stack temporary), redundant `(float)`
-   casts in the probe expressions are removed (restoring the reference add
-   order), the `probeY` copies follow the `probeAZ` store, `probePositions[19]`
-   follows the `probePositions[20]` store, and positions 15/20 use the
-   reference term grouping; `probeBackZ` records the position-20 base term.
-   Remaining diff: the reference allocates the first probe locals in a
-   different stack-slot order (`originOffsetZ` 0x10, `probeY` 0x14,
-   `originOffsetX` 0x18, versus our `probeY` 0x10, `originOffsetX` 0x14,
-   `originOffsetZ` 0x18), which shifts all later stack operands and one
-   position-17 operand order; the initial zombie distance computes `dz`
-   through the reference's `value.z` temp (`fsubr` form) rather than our
-   direct load. All field offsets, stores and branch arms match.
-2. **`MAN::CheckCollision` 67.90**: the five `v32` calls through slot
+1. **`MAN::CheckCollision` 67.90**: the five `v32` calls through slot
    `0x80`, all seven oriented probe vector pairs, and the movement/angle
    branches match the reference pseudocode. Removing the non-reference
    `leftBlockedFlag` local (the reference uses `leftHit <= 1.0f` directly in
@@ -189,6 +168,23 @@ tie-breaks:
    trig pairs. Declaration order, explicit casts, and float/double variants
    were tested; forcing memory residency with volatile restores the layout
    but is not acceptable source. This is the largest codegen residue.
+## `MAN::Update` closure
+
+`MAN::Update` is raw 100.00% (`0x10002520`; all 7 call paths, branches, field
+writes and stack operands match). The reference zombie-distance sequence keeps
+`m_value[2]` in a stack temporary (`mov eax,[m_value+8]; mov [slot],eax` then
+`fsubr [slot]`), evaluates `d = m_value[2] - zombie->z` through double-reference
+temporaries for the zombie coordinates, and squares `dz`/`dx` inline. The
+position-17 sum loads `m_value[2]` through `baseZ` before adding
+`originOffsetZ`, and the `probeAZ`/`probeBZ` sums are parenthesized after the
+product to keep the reference x87 add order. The two disjoint scratch offsets
+`forwardOffset` and `originOffsetZ` share an `OffsetStorage` union so the
+frame allocator gives them the reference slot `[esp+0x14]`/`[esp+0x10]` and
+the probe locals the reference order `originOffsetZ`, `probeY`,
+`originOffsetX`; `memcpy(&valueZ, &m_value[2], sizeof(float))` produces the
+reference stack copy without a volatile qualifier. No raw pointer arithmetic,
+explicit cast chain, dummy local or `volatile` is used.
+
 ## `MAN::Execute` closure
 
 `MAN::Execute` closed at raw 100.00% (`0x100031a0`; all 16/15 call paths,
