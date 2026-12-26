@@ -2,20 +2,19 @@
 
 Status: **IN PROGRESS** (2026-12-26). All **86/86** reccmp
 function rows are implemented (`Implemented 100.00%`); reccmp `--nolib`
-Accuracy/Progress is **99.96%**, with `datacmp` **34 variables / 0 issues**,
+Accuracy/Progress is **99.99%**, with `datacmp` **34 variables / 0 issues**,
 empty `verexp`, all **9 vtables 100%**, and a clean PE missed-method audit
-(0 blind, 0 unexplained gaps, 0 strong structure-only starts). 84 functions
-are raw 100%; the remaining 2 rows are compiler/source-shape residues
-(scheduling, x87 spill, stack-home swap) with every branch,
-field offset, call, string and data byte present. The target remains IN
-PROGRESS until reccmp closure.
+(0 blind, 0 unexplained gaps, 0 strong structure-only starts). 85 functions
+are raw 100%; the remaining 1 row is a compiler/source-shape residue
+(scheduling, x87 spill) with every branch, field offset, call, string and
+data byte present. The target remains IN PROGRESS until reccmp closure.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.96%**, Progress **99.96%**, Implemented **100.00% (86 / 86)** |
-| exact rows | **84 / 86** functions raw 100%; 9 / 9 vtables 100.00%; 2 open rows listed below |
+| `reccmp --nolib` | Accuracy **99.99%**, Progress **99.99%**, Implemented **100.00% (86 / 86)** |
+| exact rows | **85 / 86** functions raw 100%; 9 / 9 vtables 100.00%; 1 open row listed below |
 | `reccmp-datacmp --all --verbose` | **34 variables, 0 issues** (tables, month names/date format, module strings, globals) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **9 tables, 100%**: `SAIL_BASE` `0x100100d0`, `Entity` `0x100100fc`, `SAIL` `0x10010124`, `SAIL_CLOTH` `0x1001023c`, `SAIL_MESH` `0x100102c0`, `SAIL_MESH_LOD0` `0x10010308`, `SAIL_MESH_LOD1` `0x10010370`, `SAIL_MESH_LOD1_LOW` `0x100103a4`, `ifstream` `0x100108ac` |
@@ -248,13 +247,12 @@ documented (not marked) in `reccmp/annotations/SAIL.cpp`; `blindspots` reports
 
 ## Residual rows (no missing statement / handler / body)
 
-`reccmp --nolib` reports 86 function rows, 84 raw 100%; remaining
-compiler/source-shape differences:
+`reccmp --nolib` reports 86 function rows, 85 raw 100%; remaining
+compiler/source-shape difference:
 
 | reference | row | match |
 |---|---|---|
 | `0x10003eb0` | `SAIL_MESH_LOD0::Advance` | 99.39% |
-| `0x10006a10` | `SAIL_MESH_LOD1::BuildVertex` | 97.13% |
 
 Representative causes (all resolved to the same logic as `ref/`):
 
@@ -275,17 +273,20 @@ Representative causes (all resolved to the same logic as `ref/`):
   `zValue` temporary before storing `vertex->x` and
   `m_render[renderIndex].baseX`. This reproduces the reference x87
   evaluation order, stack slots, GPR allocation and scheduling exactly.
-- `SAIL_MESH_LOD1::BuildVertex` (97.13%) and `Advance`: constants (including
+- `SAIL_MESH_LOD1::BuildVertex` matches 100.00%: constants (including the
   `0.05f` ramp floor and `0.6/0.99` LOD1_LOW constants) and formulas match.
-  `BuildVertex` writes `u`/`v`/`color`/`specular` directly through
-  `m_verts[clothIndex]` before taking the `vertex` pointer, indexes
-  `m_render[renderIndex]` directly, computes each coordinate's `cornerC` mix
-  as `blendA * cornerC + cornerA`, and splits the shade and colourScale
+  It writes `u`/`v`/`color`/`specular` directly through `m_verts[clothIndex]`
+  before taking the `vertex` pointer, indexes `m_render[renderIndex]`
+  directly, computes each coordinate's `cornerC` mix as
+  `blendA * cornerC + cornerA`, and splits the shade and colourScale
   `* 4.0f` from the following `* edgeFactor`/`* 0.1f` factors so VC6 does not
-  fold `4.0f * 2.15f` / `4.0f * 0.1f` into one constant. The row now matches
-  all 174 instructions, registers, branches, calls and field offsets; only
-  the stack home of the `(float)gy` conversion temporary and `normY` is
-  swapped (`[esp+0x24]`/`[esp+0x18]`, 5 memory operands).
+  fold `4.0f * 2.15f` / `4.0f * 0.1f` into one constant. The initial
+  normalized-Y weight and the resulting first blend factor share one variable
+  (`blendA = (float)gy * 0.25f;` then `blendA = (...) * blendA;`), which
+  assigns the `(float)gy` conversion temporary to `[esp+0x24]` and the blend
+  value to `[esp+0x18]` as in the reference; separate `normY`/`blendA` locals
+  swapped those stack homes at 97.13%. All 174 instructions, registers,
+  branches, calls and field offsets match.
   For `SAIL_MESH_LOD0::Advance` all statements, offsets, calls and data are
   present; the 99.39% diff is the level-1 noise fetch schedule
   (`mov eax,[esi+50]` hoisted above the mask/first sample, first sample temp

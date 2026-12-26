@@ -771,11 +771,11 @@ void SAIL_MESH_LOD1::BuildVertex(unsigned int gx, unsigned int gy, int renderInd
     m_verts[clothIndex].color = 0xFFFFFF;
     m_verts[clothIndex].specular = 0;
     SAIL_VERTEX *vertex = &m_verts[clothIndex];
-    float normY = (float)gy * 0.25f;
+    float blendA = (float)gy * 0.25f;
     float rowRatio = 1.0f;
     if (gy != 0)
         rowRatio = 1.0f - (float)gx / (float)gy;
-    float blendA = (1.0f - (0.25f - (rowRatio - 0.5f) * (rowRatio - 0.5f)) * 0.15f) * normY;
+    blendA = (1.0f - (0.25f - (rowRatio - 0.5f) * (rowRatio - 0.5f)) * 0.15f) * blendA;
     float blendB = (1.0f - (0.25f - (blendA - 0.4f) * (blendA - 0.4f)) * 0.5f) * rowRatio;
     if (blendB > 1.0f)
         blendB = 1.0f;
