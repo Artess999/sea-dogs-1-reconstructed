@@ -803,38 +803,33 @@ int CSOUND::PlayMusic(const char *name, char loop)
 // 0x4246B0
 int CSOUND::ControlMusic(int value)
 {
-    if (m_musicDisabled)
-        return 0;
-    if (!m_basicAudio)
+    if (m_musicDisabled || !m_basicAudio)
         return 0;
     if (value == -1)
     {
         m_musicLoop = 0;
         return 1;
     }
-    if (value != 0)
+    if (value == 0)
     {
-        if (m_musicFading)
-        {
-            int scaled = m_musicFadeRemaining / value;
-            float fscaled = (float)scaled;
-            long volume = 0;
-            m_basicAudio->get_Volume(&volume);
-            int delta = (int)(-8000.0f / fscaled);
-            volume += delta;
-            m_basicAudio->put_Volume(volume);
-        }
-        else
-        {
-            m_musicFadeRemaining = value;
-            m_musicFading = 1;
-        }
+        m_mediaControl->Stop();
+        m_musicFading = 0;
+        m_musicActive = 0;
+        m_musicLoop = 0;
         return 1;
     }
-    m_mediaControl->Stop();
-    m_musicFading = 0;
-    m_musicActive = 0;
-    m_musicLoop = 0;
+    if (!m_musicFading)
+    {
+        m_musicFadeRemaining = value;
+        m_musicFading = 1;
+        return 1;
+    }
+    long volume = m_musicFadeRemaining / value;
+    float fscaled = (float)volume;
+    m_basicAudio->get_Volume(&volume);
+    int delta = (int)(-8000.0f / fscaled);
+    volume += delta;
+    m_basicAudio->put_Volume(volume);
     return 1;
 }
 

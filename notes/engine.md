@@ -2028,3 +2028,27 @@ inline `__asm` blocks in four ENGINE bodies.
   Behaviour is identical; `datacmp` reports 0 issues.
 - Verification: `reccmp --nolib` ApplyCamera **89.37%**, ENGINE Accuracy/Progress
   **90.38%**, Implemented **545/545**, `datacmp --all --verbose` 0 issues.
+
+## CSOUND::ControlMusic (2026-12-26)
+
+- `CSOUND::ControlMusic` (`0x4246B0`, 211 bytes) is raised from 37.50% to
+  **100.00%**. REA (`ref/rea/ida/ENGINE/asm/4246B0.asm`) confirms the entry
+  guard (`m_musicDisabled || !m_basicAudio` -> shared `return 0` epilogue),
+  `value == -1` clearing `m_musicLoop`, `value == 0` stopping `m_mediaControl`
+  and clearing the three music flags, the non-fading start path, and the
+  fading path that computes `m_musicFadeRemaining / value`, queries the
+  current volume through the same stack slot, adjusts it by
+  `(int)(-8000.0f / fscaled)` and writes it back.
+- Source shape: combining the disabled/basic-audio checks into one early
+  return restores the shared failure epilogue; laying out the `value == -1`,
+  `value == 0`, `!m_musicFading` and fade paths as linear early returns
+  reproduces the reference branch order and block layout; reusing one
+  `long volume` local for the scaled count and `get_Volume` target removes
+  the zero-initialization store and matches the reference stack-slot reuse.
+- Naming recheck: the canonical symbol is
+  `?ControlMusic@CSOUND@@QAEHH@Z`; reference strings do not name the method
+  or parameter, so `ControlMusic` and `value` remain.
+- Verification: `reccmp --nolib` ControlMusic **100.00%**, ENGINE
+  Accuracy/Progress **90.62%**, Implemented **545/545**, `datacmp --all
+  --verbose` **504 variables / 0 issues**, `verexp` empty, vtables **15/15
+  100%**, `.text` parity **0x2b34a bytes on both sides**.
