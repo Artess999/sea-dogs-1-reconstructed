@@ -2,10 +2,10 @@
 // Nameref markers only: not compiled and in no project.
 // Alignment and data notes: 0x100011c3 and 0x10001250 gap is padding before
 // the destructor body; 0x10001a25 is padding before the destructor thunk;
-// 0x1000f7c3 is padding before a CRT procedure; 0x100076d1..0x100078d0 is
-// padding followed by the 84-byte + 3-byte switch table at 0x100076fc, the
-// InitMapTexture starts at 0x10007750 (IDA mis-split its prologue into the
-// 0x10007755 body) and
+// 0x1000f7c3 is padding before a CRT procedure; 0x100076d1..0x1000774f is the
+// 3-byte alignment padding, 40-byte jump table and 84-byte case map emitted
+// inside ProcessMessage's reference extent, the InitMapTexture starts at
+// 0x10007750 (IDA mis-split its prologue into the 0x10007755 body) and
 // alignment before DrawMap at 0x100078d0.
 
 // FUNCTION: NAVIGATOR 0x10001000 SYMBOL
@@ -102,8 +102,6 @@
 // ?SelectAmmo@NAVIGATOR@@QAEXPAD@Z
 // FUNCTION: NAVIGATOR 0x10007470 SYMBOL
 // ?ProcessMessage@NAVIGATOR@@UAEKKKK@Z
-// LIBRARY: NAVIGATOR 0x100076FC SYMBOL
-// embedded_switch_table
 // FUNCTION: NAVIGATOR 0x10007750 SYMBOL
 // ?InitMapTexture@NAVIGATOR@@QAEHPAD@Z
 // FUNCTION: NAVIGATOR 0x100078D0 SYMBOL
