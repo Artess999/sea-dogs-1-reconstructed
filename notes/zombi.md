@@ -173,7 +173,18 @@ tie-breaks under `/Od /Og /O1-style /Ob1`:
    places them between the vtable load and the call; and the loop fill-value
    `mov eax, ebp` is emitted just before `rep stosd` in ours, while the
    reference emits it right after the `m_actionEnd` store. All statements,
-   calls, fields and values are present.
+   calls, fields and values are present. Compiler-source recheck
+   (`c2/alias/alias_collect_field_classes.c`): secondary field classes cap the
+   overlap bit at `0x1f`, so this function's 67 `[esi+off]` fields saturate into
+   shared bit-31 alias chains; that chain keeps the two flag stores before the
+   `GetScreenSize` call setup (including its vtable load) and keeps the loop
+   fill copy late. `#pragma optimize("w", on)` matches the call region
+   (`load/lea/push/push/vtable/store/store/call`) but yields a 130-instruction
+   body: `/Ow` DSE removes `m_pointCount = 0` and the scheduler hoists `fild`,
+   `lea edi` and the fill copy ahead of the pure zero stores. Loop forms/types,
+   declaration placement, comma/pointer/base-helper flag forms and `/Oa`,
+   `/Os`, `/G6`, `/Ob`, `/Op` variants were measured; none reproduces all 131
+   reference instructions, so the conservative build remains the best form.
 2. **`ZOMBI::ProcessMessage` 98.49**: all 8 message types (3, `0x7E9`, `0xBD2`,
    `0x2381`, `0x238C`, `0x2396`, `0x2397`, `0x2398`) and every call/field/string
    present. The row matches the reference instruction-for-instruction except
