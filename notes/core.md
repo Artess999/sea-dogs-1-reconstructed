@@ -315,7 +315,7 @@ exactly.
 Rows above 70% (e.g. `LCORE::LoadSublevel` 91.00,
 `LCORE::LoadMain` 94.31, `FindChildSlot` 76.92,
 `LoadInterface` 84.67, `CORE_DIALOG::Load` 84.80,
-`LCORE::Init` 95.18, `__DllMainCRTStartup@12` 97.26) remain short of
+`LCORE::Init` 94.47, `__DllMainCRTStartup@12` 97.26) remain short of
 exact due isolated register/scheduling tie-breaks or the corrected
 event/guard call shape.
 
@@ -852,23 +852,33 @@ canonical decorated symbol `?FindRecord@CORE_IDF@@QAEHPBD0@Z` confirms
 DLL/trace string mentions the method, so the semantic parameter names
 `fieldName` and `fieldValue` stay.
 
-## LCORE::Init functional identity and naming recheck (2026-12-23)
+## LCORE::Init functional identity and residue (recheck 2026-12-27)
 
-REA IDA/Ghidra at `0x10003D80` confirms the 1004-byte body. Restored the
-reference shapes that drove the match from 76.23% to 95.18%: `CORE_PATH` has
-an out-of-line empty destructor (folded with `CORE_Trace`; `delete path` calls
-it), one shared loop variable with the first loading loop as a `while`,
-`memset(g_marqueStates, 0, sizeof(g_marqueStates))` before the individual
-state stores, direct `m_slots[i]` field stores without temporaries, the
-`if (g_menuDefault)` guard wrapping both name copies and the cinema check, and
-the function-scope `path` declaration (VC6 `/Od` lays locals out by name-hash
-bucket, so `path`/`i`/`env` now take the reference register roles). The
-remaining difference is compiler frame shape: the reference reserves an
-unreferenced 4-byte local slot and one hidden cleanup temp storing zero after
-the `m_location` copy, which shifts the frame (`0x34` vs `0x2c`), the strcpy
-temp (`ebp-0x40` vs `ebp-0x38`) and the new/delete temps by one slot. Naming
-recheck: the canonical decorated symbol `?Init@LCORE@@UAEKPAX@Z` confirms
-`dword __thiscall LCORE::Init(void *)`; no reference string overrides it.
+REA IDA/Ghidra at `0x10003D80` confirms the complete 1004-byte body;
+reccmp measures `LCORE::Init` at 94.47% with a 997-byte recomp. Every
+instruction matches except the reference's write-only
+`mov dword ptr [ebp-0x38], 0` after the `m_location` copy (`0x10003fbc`), plus
+the frame/slot shape. Reference frame is `0x34` vs ours `0x2c`: reference has
+an unreferenced front-end slot at `-0x14`, `i` `-0x18`, `env` `-0x1c`, `path`
+`-0x20`, catch `e` `-0x24`, new temp `-0x28`, delete temps `-0x2c`/`-0x30`,
+throw temp `-0x34`, write-only zero C2 slot `-0x38`, bottom slack `-0x3c`,
+strcpy spill `-0x40`; ours has `path` `-0x14`, `i` `-0x18`, `env` `-0x1c`,
+`e` `-0x20`, new temp `-0x24`, delete temps `-0x28`/`-0x2c`, throw temp
+`-0x30`, slack `-0x34`, strcpy spill `-0x38`. A `/Bk` IL dump of
+`f_lcore.cpp` confirms C1XX emits only the scope/bucket-ordered front-end
+locals (`path` bucket 3, `i` bucket 9, try-scope `env`, catch `e`), while the
+`m_location` copy is a direct `asg b72`/`rep movsd` with no `ctemp`; the
+reference's extra `-0x14` front-end slot and the post-throw write-only zero
+temp are therefore not produced by any clean source form here. A probe with
+`int probe = 0;` in the try block emits the same 7-byte zero store and restores
+the 1004-byte size, but places `probe` at `-0x20` and still leaves frame
+`0x30`; adding the unreferenced local/zero-store locals would be the forbidden
+dummy locals (same rule as `LAND_SECTOR::LoadLocation`), so the clean source
+is kept. Naming recheck: the canonical decorated symbol
+`?Init@LCORE@@UAEKPAX@Z` confirms `dword __thiscall LCORE::Init(void *)`; no
+reference string overrides it. Fresh measurement 2026-12-27: `LCORE::Init`
+94.47%, CORE Accuracy/Progress 97.91%, Implemented 114 / 114, `.text`
+`0x155aa` bytes on both sides.
 
 ## CORE_ACTION::CORE_ACTION functional identity and naming recheck (2026-12-23)
 
