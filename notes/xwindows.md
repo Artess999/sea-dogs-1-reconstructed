@@ -1,9 +1,9 @@
 # XWINDOWS - first pass record
 
-Status: **IN PROGRESS** (2026-12-26). 38 module functions implemented and
-matched (`Implemented 38/38`), Accuracy **98.37%**, Progress **98.37%**
-(effective sum 37.381 / 38; remaining raw rows are `WS_BACKGROUND::QuadBand`
-51.16 and `XWINDOWS::ProcessMessage` 86.89).
+Status: **IN PROGRESS** (2026-12-27). 38 module functions implemented and
+matched (`Implemented 38/38`), Accuracy **98.42%**, Progress **98.42%**
+(effective sum 37.400 / 38; remaining raw rows are `WS_BACKGROUND::QuadBand`
+53.10 and `XWINDOWS::ProcessMessage` 86.89).
 `datacmp --all` 0 issues (21 variables, all MATCH); `verexp` empty; all four
 vtables 100%; Rich set identical including counts (`COMPILER-MATCH`); module
 PE-range audit shows only data/padding, no strong missed start.
@@ -12,7 +12,7 @@ PE-range audit shows only data/padding, no strong missed start.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.37%**, Progress **98.37%**, Implemented **38 / 38** |
+| `reccmp --nolib` | Accuracy **98.42%**, Progress **98.42%**, Implemented **38 / 38** |
 | `datacmp --all --verbose` | **21 variables, 0 issues** (all MATCH) |
 | `verexp` | empty |
 | `vtable` | 4 tables, **100%** (`WS_BACKGROUND` 0x10009098, `Entity` 0x100090bc, `WS_LIST` 0x100090ec, `XWINDOWS` 0x10009128) |
@@ -56,7 +56,7 @@ All rows not listed below are raw 100.00%:
 
 | ref address | body | raw row |
 |---|---|---:|
-| 0x10001b40 | `WS_BACKGROUND::QuadBand` | 51.16 |
+| 0x10001b40 | `WS_BACKGROUND::QuadBand` | 53.10 |
 | 0x10003980 | `XWINDOWS::ProcessMessage` | 86.89 |
 
 The other 36 module rows and the four vtables are raw 100:
@@ -159,34 +159,33 @@ All residues below have every reference branch, call, field offset and
 constant present; no reference body/case/statement is omitted. They differ
 only by VC6 scheduling/register allocation/stack-slot choices.
 
-1. **`WS_BACKGROUND::QuadBand` 51.16%** - all 8 bands, 3 face boxes, floor
+1. **`WS_BACKGROUND::QuadBand` 53.10%** - all 8 bands, 3 face boxes, floor
    calls, Offset calls and 12 quad stores present. Best source form uses local
-   `h2`, local `band_w` for face3/rect fields and inline
-   `(float)m_width * m_k` inside the case floor expressions (matches the
-   reference's repeated width*k calculations across `_floor` calls); attempts:
-   local band_w everywhere 46.97, all-inline 48.65, no local h2 45.47.
-   Further source-shape attempts this round did not beat 51.16: four loop
-   width locals (band_fw; two width copies; floor; two corner copies) in
-   reference computation order 50.29, one local 51.16, short/char loop index
-   49.52 on the one-local shape (51.33 on the four-local shape), inline
-   `r`/case-local floor args 41.47, and per-file `/Op` 35.16 (it also drops
+   `h2`, `float band_w = (float)m_width * m_k;` before `Faces(0, 0)`, inline
+   `(float)m_width * m_k` in face3 and in the corner cases' floor/rect
+   expressions (matches the reference's repeated width*k calculations across
+   `_floor` calls), and the interleaved `m_quad[band * 6 + k]` tail; moving
+   `band_w` before `Faces` raised the row from 51.16 to 53.10 (original tail
+   53.10 vs grouped tail 53.00). Attempts this round: four loop width locals
+   (`band_fw`, `band_w`, `band_h`, `band_fh`, `band_w2`, `band_h2`) in
+   reference computation order 47.89 (grouped direct tail) / 48.85 (pointer
+   tail), one width local everywhere 46.97, all-inline 48.65, no local h2
+   45.47, long `h2` 53.10, direct grouped quad tail on the one-local form
+   51.06, `int` loop index 53.10, field-assignment permutations 47.51-47.89,
+   local width copies before `Faces` 53.00, all initialisers before `Faces`
+   47.10, per-file `/Op` 35.16 (it also drops
    `DrawFrame`/`Faces`/`QuadInit`/`ProcessMessage(LPBYTE)` below 100, so the
    reference TU is not `/Op`).
-   Frame analysis (not just a spill-size difference): the reference's 0x48
-   frame is laid out as six 8-byte-aligned slots from E-0x30..E-0x1, each
-   holding one of the six loop scalar floats (band_fw, band_fh and the four
-   width copies) in one half and an unused 4-byte half. Per C2
-   `stack_slot_alignment`/`enable_aligned_double_frame`, that padding means
-   each slot also carries a `double` (0x4008) temporary symbol whose result is
-   allocated to x87 rather than memory. The reference therefore keeps six
-   double temporaries plus the two extra face3 slots (E-0x48/E-0x44) disjoint
-   from the loop locals, and allocates the loop values as `ebx` index, `edi`
-   zero, `ebp` band_fw, `edx`/`ecx`/`eax` width copies loaded at the loop
-   header/back edge. Our source produces no such double temp symbols and a
-   compact 0x20/0x28 frame, so every stack displacement differs; the three
-   reference zero pairs before the pre-loop groups are dead zero-inits whose
-   stores the reference compiler retained. All remaining differences are
-   compiler allocation/spill tie-breaks; the statements are identical.
+   Frame analysis: the reference's 0x48 frame has 12 accessed 4-byte slots
+   (face3 temporaries, `RECT_F r`, six loop values) plus six dead 4-byte
+   slots that C2 allocates at stack layout and then eliminates in a late pass;
+   the three reference zero pairs before the pre-loop groups are dead
+   zero-inits whose stores the reference compiler retained. Our source
+   produces no dead slots (0x20/0x28 compact frame), so every stack
+   displacement differs; the reference allocates the loop values as `ebx`
+   index, `edi` zero, `ebp` band_fw, `edx`/`ecx`/`eax` width copies loaded at
+   the loop header/back edge. All remaining differences are compiler
+   allocation/spill tie-breaks; the statements are identical.
 2. **`XWINDOWS::ProcessMessage` 86.89%** - all three switch cases
    (0x0C/0x13/0x21), default forwarding, create/copy/alloc and both -1
    returns present. The cursor advances through the payload (`++cursor.words`,

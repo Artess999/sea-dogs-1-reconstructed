@@ -380,6 +380,8 @@ void WS_BACKGROUND::QuadInit()
 
 void WS_BACKGROUND::QuadBand()
 {
+    float band_w = (float)m_width * m_k;
+
     Faces(0, 0);
 
     m_face[0].x = m_area.left;
@@ -409,8 +411,6 @@ void WS_BACKGROUND::QuadBand()
     m_face2[4].y = h2 + m_area.top;
     m_face2[5].x = m_area.right;
     m_face2[5].y = h2 + m_area.top;
-
-    float band_w = (float)m_width * m_k;
 
     m_face3[0].x = (float)m_width * m_k * 0.5f + m_area.left;
     m_face3[0].y = (h2 + m_area.top) - (float)m_width * m_k;
