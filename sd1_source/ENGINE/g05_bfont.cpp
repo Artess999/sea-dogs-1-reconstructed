@@ -36,10 +36,8 @@ ENGINE_RENDER_CACHE::ENGINE_RENDER_CACHE()
 // 0x40E230
 ENGINE_RENDER_CACHE::~ENGINE_RENDER_CACHE()
 {
-    int count = m_colorCount;
-    ENGINE *g04 = ViewAs<ENGINE>(lpContext);
-    for (int i = 0; i < count; ++i)
-        g04->ReleaseSprite(m_entries[i].GetHandle());
+    for (int i = 0; i < m_colorCount; ++i)
+        ViewAs<ENGINE>(lpContext)->ReleaseSprite(m_entries[i].GetHandle());
 }
 
 // 0x40E260
