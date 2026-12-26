@@ -198,7 +198,19 @@ differences are compiler code-generation choices, not missing statements.
    aliases/intermediate result locals (those add instructions), an inline
    distance helper, and per-function `#pragma optimize` switches; only
    disabling `/Og` changes the picks, but it also changes the function layout
-   to 167 instructions, so it is not a source-legal route. The remaining
+   to 167 instructions, so it is not a source-legal route. Further probes in a
+   minimal TU confirm the cursor is fixed for every control-flow spelling that
+   emits the same stream (`while`/`for`/`do`/comma-assignment conditions,
+   `if`/`else`/`continue`/goto), call-expression wrappers (deref/array/casts,
+   inline `m_api` accessor, tiny inline conversion helpers), local variable
+   names/types/initializers, literal spellings, and VAPI parameter/return type
+   combinations; tested optimization-flag/CPU-target combinations and
+   per-function pragmas either keep the baseline picks or change the emitted
+   stream (e.g. `/Ot` off yields all-`eax` and a 114-instruction stream). The
+   only source change that flips cursor parity is an extra local read/stack
+   temp (`int tmp = entityId;` makes the picks start `edx,eax,...` but adds
+   `mov eax,[ebp-14]; mov [tmp],eax` and grows the frame), so no clean source
+   form moves the loop-2 picks without adding instructions. The remaining
    difference is a local-rotation register-choice tie-break ignored by the
    effective metric.
 2. **`CAM_TWN::Execute` 86.11 (308-instruction reference body / 399 including
