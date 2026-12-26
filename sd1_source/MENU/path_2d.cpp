@@ -568,9 +568,8 @@ int Menu2D::Reset()
     result = m_widgetCount;
     for (int i = 0; i < result; ++i)
     {
-        MenuControl *w = m_widgets[i];
-        w->m_clickCode = 0;
-        w->Update();
+        m_widgets[i]->m_clickCode = 0;
+        m_widgets[i]->Update();
         result = m_widgetCount;
     }
     m_closeFlag = 0;
