@@ -2781,8 +2781,8 @@ char g_strModulesDirAlt[9];
 // GLOBAL: ENGINE 0x0043780C
 char g_strExtensionDll[5];
 
-// GLOBAL: ENGINE 0x00437814
-short g_newlineString;
+// STRING: ENGINE 0x00437814
+// "\n"
 
 // GLOBAL: ENGINE 0x00437818
 char g_strLoadingSound[18];

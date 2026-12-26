@@ -2436,6 +2436,17 @@
       "/Ow"
     ],
     "file_cflags": {
+      "g01_trace.cpp": [
+        "/Od",
+        "/Og",
+        "/Oi",
+        "/Ot",
+        "/Oy",
+        "/Ob2",
+        "/Gs",
+        "/Gy",
+        "/Ow"
+      ],
       "g02_server.cpp": [
         "/Od",
         "/Og",

@@ -1,7 +1,7 @@
 #include "g01_types.h"
 
 // ---------------------------------------------------------------------------
-// Trace buffer append helpers (Block / g_traceLength).
+// Trace buffer append helper (Block / g_traceLength).
 // ---------------------------------------------------------------------------
 
 static void AppendTracePart(const char *text)
@@ -9,24 +9,19 @@ static void AppendTracePart(const char *text)
     if (!text)
         return;
 
-    dword len = (dword)strlen(text);
     if (!g_traceBuffer)
     {
-        dword alloc = len + 1;
-        g_traceLength = alloc;
-        g_traceBuffer = (char *)malloc(alloc);
+        g_traceLength = (int)strlen(text) + 1;
+        g_traceBuffer = (char *)malloc(g_traceLength);
         if (g_traceBuffer)
-            memcpy(g_traceBuffer, text, alloc);
+            strcpy(g_traceBuffer, text);
     }
     else
     {
-        dword oldLen = g_traceLength;
-        dword newLen = oldLen + len;
-        g_traceLength = newLen;
-        char *buf = (char *)realloc(g_traceBuffer, newLen);
-        g_traceBuffer = buf;
-        if (buf)
-            memcpy(&buf[oldLen - 1], text, len + 1);
+        g_traceLength += (int)strlen(text);
+        g_traceBuffer = (char *)realloc(g_traceBuffer, g_traceLength);
+        if (g_traceBuffer)
+            strcat(g_traceBuffer, text);
     }
 }
 

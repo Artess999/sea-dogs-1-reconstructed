@@ -30,7 +30,6 @@ static void AppendTraceText(const char *text)
 }
 
 char g_traceMessageBuffer[260];
-short g_newlineString = 10;
 const float g_cameraAngleSpeed = 0.001f;
 
 // ---------------------------------------------------------------------------
@@ -476,10 +475,10 @@ int SERVER::Init(HWND hwnd)
                 AppendTraceText(text);
             }
         }
-        if (g_traceBuffer && g_traceLength > (int)strlen(ViewAs<const char>(&g_newlineString)))
-            strcpy(g_traceBuffer, ViewAs<const char>(&g_newlineString));
+        if (g_traceBuffer && g_traceLength > (int)strlen("\n"))
+            strcpy(g_traceBuffer, "\n");
         else
-            AppendTraceText(ViewAs<const char>(&g_newlineString));
+            AppendTraceText("\n");
 
         WriteTraceLog(g_traceBuffer);
         if (m_config.systemMonitor)
@@ -507,10 +506,10 @@ int SERVER::Init(HWND hwnd)
             }
             AppendTraceText(g_strTraceServerInit);
         }
-        if (g_traceBuffer && g_traceLength > (int)strlen(ViewAs<const char>(&g_newlineString)))
-            strcpy(g_traceBuffer, ViewAs<const char>(&g_newlineString));
+        if (g_traceBuffer && g_traceLength > (int)strlen("\n"))
+            strcpy(g_traceBuffer, "\n");
         else
-            AppendTraceText(ViewAs<const char>(&g_newlineString));
+            AppendTraceText("\n");
 
         WriteTraceLog(g_traceBuffer);
         if (m_config.systemMonitor)

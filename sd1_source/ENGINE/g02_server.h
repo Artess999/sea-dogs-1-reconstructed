@@ -128,7 +128,6 @@ extern int g_soundBufferCount;
 extern const float g_mbScale;
 extern const unsigned char g_creditsEncoded[0x25];
 extern char g_traceMessageBuffer[260];
-extern short g_newlineString;
 extern const float g_cameraAngleSpeed;
 
 #endif
