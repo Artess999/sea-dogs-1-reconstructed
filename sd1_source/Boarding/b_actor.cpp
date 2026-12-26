@@ -103,6 +103,10 @@ int CBOARDING_ACTOR::FindAction(int id)
     return -1;
 }
 
+// The reference keeps the this-field stores before the m_actions entry loads. VC6's /Ow
+// implies /Oa (apply_function_optimize_flags), letting the scheduler treat the entry pointer
+// as disjoint from this fields and hoist the loads; disable both alias options per function.
+#pragma optimize("aw", off)
 byte CBOARDING_ACTOR::StartAction(int id, float delay, float hitFraction, dword flags)
 {
     int index = FindAction(id);
@@ -152,6 +156,8 @@ byte CBOARDING_ACTOR::StartAction(int id, float delay, float hitFraction, dword 
     m_eventPos = 1000000.0f;
     return 1;
 }
+
+#pragma optimize("", on)
 
 void CBOARDING_ACTOR::SetActionPos(float progress)
 {

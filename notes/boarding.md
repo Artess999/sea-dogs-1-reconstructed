@@ -8,8 +8,8 @@
 | toolchain | VS6 SP3 (`C2` 12.00.8447, module objects `0x0b/8447`; 10 module TUs) + RTM `VC98\LIB` (`0x0a/8168`); `/ML`, `/GX-` |
 | target flags | `libs: ["winmm.lib"]`, `cflags: ["/Od", "/Og", "/Oi", "/Ot", "/Oy", "/Ob1", "/Gs", "/Gy", "/Ow"]` |
 | fingerprint | `LIB-DIFF`: module objects match `0x000b20ff x11`; reference-only `0x000c1c7b x1` (product 12 build 7291); CRT count diffs `0x10000 55/53`, `0xa1fe8 82/74`. No compiler mismatch. |
-| reccmp (`--nolib`) | **99.45% Accuracy / 99.45% Progress**, **115 / 115 Implemented** (100.00%); 6 rows aligned |
-| `.text` | `0xdafa` accepted/analysis on both sides; reference `.text` `0xdbfa` |
+| reccmp (`--nolib`) | **99.23% Accuracy / 99.23% Progress**, **115 / 115 Implemented** (100.00%); 6 rows aligned |
+| `.text` | `0xdbca` accepted/analysis on both sides; reference `.text` `0xdbfa` |
 | datacmp | **123 variables, 0 issues** (all `MATCH`) |
 | vtables | **12 found, 100% match** |
 | verexp | **empty (0 differences)** |
@@ -189,6 +189,17 @@ body). The target remains IN PROGRESS in `plan.md`.
   comparisons load both real values before comparing. The `!m_api` check is
   structured so the LoadDecoration call sits in its `m_api` branch and shares
   the reference tail epilogue.
+- `CBOARDING_ACTOR::StartAction` is now 100%: the condition uses `fabs`
+  directly, `m_actionFlags ^= 2` follows the `m_hitPos` assignment in the
+  reverse branch, and `m_actionPos` is a nested conditional expression.
+  VC6's `/Ow` implies `/Oa` (`c2/ilread/apply_function_optimize_flags.c` sets
+  `g_opt_assume_no_alias` when `g_opt_assume_no_alias_across_calls` is set), so
+  the alias refinement treated the `m_actions` entry pointer as disjoint from
+  `this` fields and the scheduler hoisted the condition/branch x87 loads above
+  the `[esi+0x34]`/`[esi+0x24]`/`[esi+0x28]` stores. Wrapping the function in
+  `#pragma optimize("aw", off)` / `#pragma optimize("", on)` restores the
+  conservative alias order and matches all 123 reference instructions; the
+  pragma is scoped to the function and leaves the rest of the TU unchanged.
 
 ## Structure and layout
 
@@ -354,19 +365,6 @@ Current lowest rows after the second pass:
   qualifier is artificial/forbidden. The identical bytes and same C2 residue
   appear in `CHARACTER_DATA::CalcExperience` (`0x10003d60`,
   `notes/character_editor.md`). The clean source stays at 91.89%.
-- `CBOARDING_ACTOR::StartAction` 88.62%: its condition uses `fabs` directly
-  (reference `fabs` without the `fcom 0` / `fchs` pair), `m_actionFlags ^= 2`
-  follows the `m_hitPos` assignment in the reverse branch so VC6 keeps the
-  duplicated `fadd`/`fstp` leaves, and `m_actionPos` is a nested conditional
-  expression (reference common `fld`/`fstp`). The remaining difference is
-  instruction scheduling only: the same 123 instructions and registers are
-  emitted, but VC6 `/Ow` alias refinement treats the `m_actions` entry pointer
-  as disjoint from `this` fields, so the scheduler moves the condition x87
-  loads above the `[esi+0x34]` flags store and the branch x87 loads above the
-  `[esi+0x24]`/`[esi+0x28]` stores. Without `/Ow` the function is 100% and the
-  reference keeps stores before loads, which is the conservative alias order;
-  a per-function `#pragma optimize` would be required to reproduce it under
-  the target's mandatory `/Ow`, so it stays an alias/scheduling residue.
 - `CBOARDING_IDF::FindName` 81.82%: the plain `/Ot` build allocates the
   loop pointer to `edx` and spills the hash to `edi` (extra `push edi`),
   whereas the reference uses `edx` for the hash and reuses the now-dead
