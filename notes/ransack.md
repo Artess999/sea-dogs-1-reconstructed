@@ -47,7 +47,7 @@ Results:
 | reccmp Progress | **99.71%** |
 | reccmp Implemented | **100.00% (196 / 196)** |
 | `function_count` | 196 (195 FUNCTION markers + automatically paired DLL entry point) |
-| perfect function rows | 188 of 196 |
+| perfect function rows | 189 of 196 |
 | vtables | 10/10, **100% match** (`IDF`, `RansackWindow`, `Entity`, `RansackEntity`, `RansackShipExchange`, `RansackTransfer`, `RansackControl`, `RansackButton`, `RansackTextPanel`, `RansackEditBox`) |
 | datacmp | **711 variables, 0 issues** |
 | verexp | empty (no export mismatches; `nolib ok`, `full ok`) |
@@ -224,10 +224,9 @@ documented as non-bodies below.
 
 All 196 reccmp rows are implemented and paired; `Implemented` is 196/196.
 The remaining Accuracy gap is instruction-level codegen in function bodies.
-188 rows are exact 100.00%; the remaining 8 rows below 100% raw matching are
-listed below (sorted worst first; `RansackEntity::ProcessMessage(unsigned char *)`
-and `RANSACK_UI_MANAGER::UiDispatch` are effective 100.00%*).
-No row is missing a body; checked differences are register allocation,
+189 rows are exact 100.00%; the remaining 7 rows below 100% raw matching are
+listed below (sorted worst first; `RANSACK_UI_MANAGER::UiDispatch` is effective
+100.00%*). No row is missing a body; checked differences are register allocation,
 stack-frame/temporary layout, block layout, or instruction scheduling. Remaining
 causes:
 
@@ -251,11 +250,9 @@ causes:
   register-allocation/schedule residue (see the final section).
 - `RansackShipExchange::SwapShips` 94.12%: only the initial block's
   global-pointer register roles remain (see the section below).
-- `RansackEntity::ProcessMessage(unsigned char *)` 98.84% (effective 100.00%*):
-  one epilogue-scheduling residue (`pop edi` placement; see the section below).
 
 <details>
-<summary>All 8 rows below 100% matching (current report)</summary>
+<summary>All 7 rows below 100% matching (current report)</summary>
 
 | Matching | Address | Function |
 |---:|---|---|
@@ -266,7 +263,6 @@ causes:
 | 91.88% | 0x10002ba0 | RansackEntity::Execute |
 | 92.09% | 0x10009610 | RansackTransfer::UpdateRow |
 | 94.12% | 0x10007800 | RansackShipExchange::SwapShips |
-| 98.84% | 0x10002e50 | RansackEntity::ProcessMessage(unsigned char *) |
 </details>
 
 ## `RansackLoadImageVariant` exact match (2026-12-25)
@@ -1867,20 +1863,17 @@ UTF-16 string contains `RansackEntity`, `ProcessMessage` or `pData`; the four
 `#RansackItemFound#`, `#RansackMoreItemFound#` and related), so the existing
 canonical method and `pData` parameter names are retained.
 
-Remaining raw residue: **98.84%** (85 of 86 instruction positions), a single
-epilogue-scheduling difference: the reference places `pop edi` between the
-`m_goods[1]` and `m_goods[2]` stores, while our identical instruction stream
-places it before `m_goods[0]`. The row is flagged `effective: true`, and
-`method_queue.py refresh` drops it from the queue.
-
-Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK` reports
-`.text 0x1561a bytes on both sides`; reccmp reports
-`RansackEntity::ProcessMessage(unsigned char *) (0x10002e50) is 100.00%*
-similar to the original`, Accuracy **94.10%**, Progress **94.10%**,
-Implemented **196 / 196**, perfect function rows **165 / 196**; datacmp 710
-variables / 0 issues, vtables 10/10 100%, `verexp` empty, annotation lint
-clean, blindspots gap-unexplained 0 and structure audit 0 strong
-structure-only starts.
+Raw closure (2026-12-26): the single 98.84% residue was the reference `pop edi`
+position between the `m_goods[1]` and `m_goods[2]` stores. Removing the local
+`target` reassignment and addressing the three goods stores directly through
+`reinterpret_cast<PLAYER *>(g_targetShip)` (the same global reload after the
+dispatcher call, but a direct global access in each store expression)
+reproduces the reference instruction stream exactly, including the `pop edi`
+placement. reccmp reports `RansackEntity::ProcessMessage(unsigned char *)
+(0x10002e50) is 100.00% similar to the original`; the row is no longer in the
+method queue. Re-measured with `SD1_TC=rtm`: `.text 0x1551a bytes on both
+sides`, Accuracy **99.71%**, Progress **99.71%**, Implemented **100.00%
+(196 / 196)**, perfect function rows **189 / 196**.
 
 ## RANSACK_UI_MANAGER::RANSACK_UI_MANAGER functional identity and matching closure (2026-12-24)
 

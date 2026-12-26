@@ -355,11 +355,10 @@ dword RansackEntity::ProcessMessage(LPBYTE pData)
             if (g_dispatch && target->m_profile.m_isPlayer != 2)
             {
                 VAPI_SEND_MESSAGE_OF(g_dispatch)(g_dispatch, 21, 5, 0, g_strLl, 2011, target);
-                target = reinterpret_cast<PLAYER *>(g_targetShip);
             }
-            target->m_ship.m_goods[0] = 0;
-            target->m_ship.m_goods[1] = 0;
-            target->m_ship.m_goods[2] = 0;
+            reinterpret_cast<PLAYER *>(g_targetShip)->m_ship.m_goods[0] = 0;
+            reinterpret_cast<PLAYER *>(g_targetShip)->m_ship.m_goods[1] = 0;
+            reinterpret_cast<PLAYER *>(g_targetShip)->m_ship.m_goods[2] = 0;
             break;
         }
     }
