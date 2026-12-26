@@ -1,5 +1,30 @@
 # MAP.dll - reconstruction notes (first pass)
 
+## Folded base-stub names for vtable closure (2026-12-27)
+
+Seven vtable rows were below 100% (`Entity`, `CMainMap`,
+`MAP_WINDOW_BASE`, `MAP`, `CControl`, `CButton`, `CScrollBar`). Every slot
+difference came from three ICF-folded stubs whose reference addresses serve
+multiple table slots and whose catalogue `SYMBOL` markers did not name this
+build's analysis-PDB survivor:
+
+- `0x10001010` (ret-4 zero stubs in `Entity`/`MAP` tables) was `?f2@Entity@@UAEKK@Z`;
+  our build exposes `?Execute@Entity@@UAEKK@Z` at the matching `0x10011180`.
+- `0x100016D0` (inline `return 1` stubs in `Entity`/`MAP_WINDOW_BASE` tables)
+  was `?Init@Entity@@UAEKPAX@Z`; our build exposes
+  `?ProcessMessage@MAP_WINDOW_BASE@@UAEHPAE@Z` at the matching `0x10002290`.
+- `0x1000D3B0` (shared empty stubs in `MAP_WINDOW_BASE` and control `OnNotify`
+  slots) was `?v9@MAP_WINDOW_BASE@@UAEXXZ`; our build exposes
+  `?Start@MAP_WINDOW_BASE@@UAEXXZ` at the matching `0x10002260`.
+
+Re-pointing the three `SYMBOL` markers to the PDB survivors (the folded-name
+rule) restores the missing function pairings and all vtable slots; no source
+changed. Measured with the existing analysis build: `reccmp-vtable` **9/9
+tables 100%**; reccmp `--nolib` **Implemented 100.00% (199 / 199)**, Accuracy
+**99.59%**, Progress **99.59%** (was 196 / 199, Accuracy 99.58% / Progress
+98.08%); `datacmp` 749 variables, 0 issues; `verexp` empty; annotations lint
+clean.
+
 ## CMainMap::ButtonCallback frame-residue recheck (2026-12-27)
 
 REA IDA at `0x10008FE0` (`0x10008FE0..0x1000922E`, 590 bytes, catch funclets
