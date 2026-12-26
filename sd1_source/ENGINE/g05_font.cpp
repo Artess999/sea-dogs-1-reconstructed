@@ -199,24 +199,19 @@ int ENGINE_FONT_MANAGER::MeasureWord(int fontIndex, const char *text)
 {
     if (fontIndex < 0 || fontIndex >= 0x100)
         return 0;
-    ENGINE_FONT_DATA *font = m_fonts[fontIndex];
-    if (!font)
+    if (!m_fonts[fontIndex])
         return 0;
 
     double total = g_f_zero;
-    const unsigned char *p = (const unsigned char *)text;
-    while (*p)
+    const char *p = text;
+    while (*p && *p != ' ')
     {
-        unsigned char character = *p;
-        if (character == ' ' || character == '\r' || character == '\n' || character == 0)
-            break;
+        const char *current = p;
+        if (*current == '\r' || *current == '\n')
+            return (int)total;
 
-        unsigned char glyphIndex = font->m_charMap[character];
-        ENGINE_GLYPH_BOUNDS *bounds = &font->m_glyphs[glyphIndex];
-        m_glyphRect.left = bounds->left;
-        m_glyphRect.right = bounds->right;
-        m_glyphRect.bottom = bounds->bottom;
-        m_glyphRect.top = bounds->top;
+        int glyphIndex = m_fonts[fontIndex]->m_charMap[*current];
+        m_glyphRect = m_fonts[fontIndex]->m_glyphs[glyphIndex];
         m_tempRect.left = 0.0f;
         m_tempRect.top = 0.0f;
 
@@ -224,9 +219,8 @@ int ENGINE_FONT_MANAGER::MeasureWord(int fontIndex, const char *text)
         m_tempRect.right = width;
         m_tempRect.bottom = (m_glyphRect.bottom - m_glyphRect.top) * 256.0f;
 
-        if ((int)glyphIndex < font->m_glyphCount)
+        if (glyphIndex < m_fonts[fontIndex]->m_glyphCount)
             total += (double)width;
-
         ++p;
     }
     return (int)total;
