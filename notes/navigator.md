@@ -287,24 +287,34 @@ shifted by `0x1c`. The 12-byte local slots are also ordered
 to the bottom with `add ebp,2`. No missing branch, handler, statement or call
 remains; these are C2 stack-layout/scheduling residues.
 
-## `NAVIGATOR_MAP::StepToClear` 36.44% -> 86.31% (functional identity pass, 2026-12-25)
+## `NAVIGATOR_MAP::StepToClear` 36.44% -> 86.31% -> 92.12% (functional identity pass, 2026-12-26)
 
 Checked `0x1000B5F0` against `ref/rea/ida/NAVIGATOR/asm/1000b5f0.asm`,
-`pseudocode/functions/1000b5f0.c` and the Ghidra dump. All logic matches:
-initial `StepDir` probe, 8-direction ray init, 128-pass clear search with
-x-before-y bounds checks and grid sampling, probe output on boundary/obstacle,
-single struct-copy ray output, and `probeDir` fallback.
+`pseudocode/functions/1000b5f0.c`, the Ghidra dump and the RTM compiler
+(`/Bk` IL dump + `/FAs` probes). All logic matches: initial `StepDir` probe,
+8-direction ray init, 128-pass clear search with x-before-y bounds checks and
+grid sampling, probe output on boundary/obstacle, single struct-copy ray
+output, and `probeDir` fallback.
 
-Source shape that reproduces the reference `.text` frame `0x5C`, stack slot
-order and register roles: `probeDir` is a `NAV_POINT` aggregate initialized via
-the `StepDir` return pointer, the `dirPoint` temporary is block-scoped before
-the `probeDir` copy, and both the ray result and fallback use `NAV_POINT`
-aggregate assignment (`*out = ...`). Remaining residue is VC6 scheduling only:
-reference loads `probeDir.x`/width in a slightly different order after the
-call, and the loop computes `rayX` as `mov ecx, ebp; mov edi, [ray.x];
-add ecx, edi` where ours emits `mov ecx, [ray.x]; add ecx, ebp` (one
-instruction shorter, shifting branch displacements). No missing branch,
-handler or body remains.
+Reference instruction forms recovered from source-shape probes:
+`probe = *from; --probe.x; --probe.y;` reproduces the reference StepDir call
+setup (reference pushes `1`, stores `probe`, computes `&probe` after the push,
+then `&dirPoint`), and `probeDir = *StepDir(&dirPoint, from, &probe, 1);`
+inside the block-scoped `dirPoint` reproduces the reference post-call schedule
+(loads `dir->x`, width, stores `probeDir.x`, loads `dir->y`, copies width,
+stores `probeDir.y`). The frame stays `0x5C`, stack slot order and register
+roles match, and all 119 other instructions are identical.
+
+Residue: for `int rayX = (m_width / 2) + rayPoints[dirIndex].x;` the reference
+emits `mov ecx, ebp; mov edi, [ray.x]; add ecx, edi`, while our RTM compile
+emits `mov ecx, [ray.x]; add ecx, ebp` (one instruction shorter, shifting the
+branch displacements). IL dump confirms the C1 tuple is
+`add(div(load(m_width), 2), load(ray.x))`; reversing the source operands,
+using a `ray` pointer/reference, `halfWidth` locals at any scope, const/
+register/unsigned qualifiers, reused locals, split assignments, and flag
+sweeps (`/Oa /Op /Oh /Ob2 /Gs /Ot /Oi /O1 /Os /Ox /O2`) either reproduce the
+same commuted form or diverge elsewhere. No missing branch, handler or body
+remains; this is a C2 operand-tie/register-allocation tie-break residue.
 
 ## `NAVIGATOR_MAP::FindPath2` 36.75% -> 91.91% (functional identity pass, 2026-12-25)
 
@@ -1781,7 +1791,7 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
 | 0x1000bfe0 | `ScanBlock` | 41.31 | Present and functionally verified: 2048 clamp, boundary zero load, x/y Bresenham accumulators, block outputs and `a6/a7/a8`. Residue is VC6 `/Og` register/stack-slot allocation and `cellValue` branch threading (reference frame `0x24` vs ours `0x18`). |
 | 0x10003500 | `BuildRotatedQuad` | 33.54 | Actual transform `x'=a5+a7*x+a8*y`, `y'=a6+a7*y-a8*x`, U `{0,1,1,0}`, V `{0,0,1,1}` fixed in pass 2. Remaining is register allocation/local array stack layout (no missing math). |
 | 0x100089d0 | `FindNearbyPoint` | 34.29 | Present: island/fort ids, s37, NaN/grid-step throws, radial s31 loops, CheckTargets, 0xFFFF cap, both radius passes, allowed goto found. Source-form/stack layout residue; clean `CVECTOR` stays (raw `&v26` cast rejected). |
-| 0x1000b5f0 | `StepToClear` | 36.44 | Present: initial StepDir probe, 8-dir init, 128-pass clear search, validation and output. Reference goto loop differs. |
+| 0x1000b5f0 | `StepToClear` | 92.12 | Functionally identical: `probe=*from` decrements, `probeDir=*StepDir(...)`, 8-dir init, 128-pass clear search, bounds/output. Residue: rayX add C2 operand-tie (`mov ecx, ebp` + temp x load vs our commuted `mov ecx,[x]; add ecx,ebp`). |
 | 0x1000c180 | `FindPath2` | 36.75 | Present: start/end checks, ScanBlock, FindPath3 retry (255), PrunePath loop (16), path bounds. Source-form residue. |
 | 0x10005700 | `NAVIGATOR::f4` | 37.71 | All calls/fields/quad panels/overlays/coordinator present; v76 zeroing, locals and x87 temporary/stack layout still differ from reference. Unresolved source form. |
 | 0x1000bce0 | `LineClearTarget` | 37.74 | Present: bounds-safe sample, target compare, Bresenham accumulators/clamp, return values. Source-form residue. |

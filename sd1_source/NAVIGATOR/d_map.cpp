@@ -166,13 +166,12 @@ NAV_POINT *NAVIGATOR_MAP::StepToClear(NAV_POINT *out, NAV_POINT *from)
     int dirIndex;
     int i;
 
-    probe.x = from->x - 1;
-    probe.y = from->y - 1;
+    probe = *from;
+    --probe.x;
+    --probe.y;
     {
         NAV_POINT dirPoint;
-        NAV_POINT *dir = StepDir(&dirPoint, from, &probe, 1);
-        probeDir.x = dir->x;
-        probeDir.y = dir->y;
+        probeDir = *StepDir(&dirPoint, from, &probe, 1);
     }
     gridX = (m_width / 2) + probeDir.x;
     if (gridX >= 0 && gridX < m_width)
