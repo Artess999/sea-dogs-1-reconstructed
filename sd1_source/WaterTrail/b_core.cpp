@@ -40,10 +40,11 @@ void WATER_TRAIL_CORE::SetBaseSize(float value)
 int WATER_TRAIL_CORE::Spawn(int trailIndex, float px, float pz, float power, float sinv, float cosv, float size,
                             float pAx, float pAz)
 {
-    int minValue = (int)m_counts[0];
-    int selected = 0;
     byte allEqual = 1;
-    for (int i = 1; i < 64; ++i)
+    int minValue = (int)m_counts[0];
+    int i = 1;
+    int selected = 0;
+    for (; i < 64; ++i)
     {
         int value = (int)m_counts[i];
         if (minValue > value)
