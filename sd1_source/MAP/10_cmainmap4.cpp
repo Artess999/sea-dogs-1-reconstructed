@@ -69,17 +69,13 @@ void CMainMap::OpenIsland(long i, long cell)
     }
     catch (int e)
     {
-        if (g_log)
-        {
-            g_log->AppendTrace((void *)e);
-            g_log->AppendTrace(g_logOpenIslandByIndex);
-        }
+        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace(g_logOpenIslandByIndex);
         throw 0;
     }
     catch (...)
     {
-        if (g_log)
-            g_log->AppendTrace(g_logOpenIslandByIndex);
+        g_log->AppendTrace(g_logOpenIslandByIndex);
         throw;
     }
 }
