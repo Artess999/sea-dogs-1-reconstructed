@@ -227,7 +227,7 @@ documented as non-bodies below.
 
 All 196 reccmp rows are implemented and paired; `Implemented` is 196/196.
 The remaining Accuracy gap is instruction-level codegen in function bodies.
-193 rows are exact 100.00%; the remaining 3 rows below 100% raw matching are
+194 rows are exact 100.00%; the remaining 2 rows below 100% raw matching are
 listed below (sorted worst first). No row is missing a body; checked differences
 are register allocation, stack-frame/temporary layout, block layout, or
 instruction scheduling. Remaining causes:
@@ -237,17 +237,14 @@ instruction scheduling. Remaining causes:
   both `@` markers; only the VC6 register-coloring residue remains (reference
   keeps `this` in `ebx` and spills `next`/`segment`; our build spills `this` and
   keeps `next` in `ebx`).
-- `RansackFindToken` 89.82%: main body and register allocation match; the
-  unsigned zero-length tail guard is the residue (see the FindToken section).
 - `RansackBlitBackground` 91.67%: verified source-shape/register residue.
 
 <details>
-<summary>All 3 rows below 100% matching (current report)</summary>
+<summary>All 2 rows below 100% matching (current report)</summary>
 
 | Matching | Address | Function |
 |---:|---|---|
 | 82.85% | 0x1000bdb0 | RansackPath::ResolveApp |
-| 89.82% | 0x1000ba60 | RansackFindToken |
 | 91.67% | 0x1000e160 | RansackBlitBackground |
 </details>
 
@@ -2592,17 +2589,11 @@ through the end of the outer loop:
   [esp+0x18]`; the updated source reproduces this allocation and all main-body
   instructions (0..60).
 
-Remaining VC6 `/Og` residue: the 8-byte reference tail block
-`mov eax,[esp+0x18]; test eax,eax; jz fail` is emitted for an unsigned
-zero-length test. Writing `textLength == 0` / `!textLength` (and casts, alias
-locals, declaration/assignment order, label/else forms) lets the optimizer
-merge/flag-reuse the guard and flips register allocation to spill `start` to
-`[esp+0x18]` and keep `textLength` in `ebx`, losing the exact main body.
-Keeping the equivalent unsigned check `if (textLength < 1)` preserves the
-reference main body and allocation but compiles to the 5-byte
-`cmp ebx,1; jb fail`, so the function is 174 bytes vs 177 and branch
-displacements after the tail differ by 3 bytes; the clean source is left as
-the residue. No `volatile`, dummy locals, or byte patches are used.
+Resolved in the closure section below: the shared FindMarker scanner idiom
+with the dead-path `spilledLength` guard (`if (spilledLength == 0) goto
+fail;`) emits the reference 8-byte tail block
+`mov eax,[esp+0x18]; test eax,eax; jz fail` while keeping the reference
+main body and register allocation.
 
 Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK --skip-build`
 reports `.text 0x155aa bytes on both sides`; reccmp reports
@@ -2873,3 +2864,33 @@ vtables **10/10 100%**; `verexp` empty; annotation lint `--strict` clean.
   **100.00% (196 / 196)**, perfect function rows **192 / 196**; datacmp
   **711 variables / 0 issues**; vtables 10/10 100%; `verexp` empty;
   `method_queue.py refresh` drops the row from the queue.
+
+## RansackFindToken exact match (2026-12-26)
+
+- Functional identity rechecked against REA IDA `0x1000BA60` (177 bytes) and
+  the Ghidra pseudocode: null `text`/`token` guards, empty-`text` `strlen`
+  guard, `textLength`/`tokenLength` lengths, outer scan with token match,
+  mismatch restore of `tokenBase`/`start`, leading-space skip and null return
+  are unchanged; the reference body is byte-identical to the accepted shared
+  `FindMarker` scanner (`TWN_FindToken`, `MapFindToken`, etc.).
+- Source-shape fix that closed the row: port the shared FindMarker scanner
+  idiom (`int textLength`/`int tokenLength`, `p = text` initialization,
+  `goto fail`/`goto found`, mismatch restore after the inner `while (1)`, and
+  the dead-path `spilledLength` assigned in the `textLength > 0` guard and read
+  by `if (spilledLength == 0) goto fail;`). The dead-path variable splits the
+  two zero-length checks for VC6 so the loop guard keeps `test ebx,ebx; jle`
+  and the tail emits `mov eax,[esp+0x18]; test eax,eax; jz fail`; the compiled
+  body is instruction-for-instruction identical (177 bytes, zero reccmp diff).
+- Naming recheck: canonical decorated symbol `?RansackFindToken@@YIPBDPBD0@Z`
+  confirms `const char *__fastcall (const char *, const char *)`; no reference
+  RANSACK DLL string contains `RansackFindToken` or its local names, so the
+  semantic names (`text`, `token`, `p`, `tokenBase`, `textLength`,
+  `tokenLength`, `index`, `start`, `matched`, `spilledLength`) are retained.
+- Measured with `SD1_TC=rtm`: `build.ps1 -Target RANSACK` and
+  `build_debug_vc6.py --target RANSACK --skip-build` report
+  `.text 0x1553a bytes on both sides`; reccmp reports
+  `RansackFindToken (0x1000ba60) is 100.00% similar to the original`, Accuracy
+  **99.87%**, Progress **99.87%**, Implemented **100.00% (196 / 196)**,
+  perfect function rows **194 / 196**; datacmp **711 variables / 0 issues**;
+  vtables **10/10 100%**; `verexp` empty; `method_queue.py refresh` drops the
+  row from the queue.

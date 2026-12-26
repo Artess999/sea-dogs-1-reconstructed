@@ -12,22 +12,31 @@ char g_templateDefault[4];
 // character following the token with leading spaces skipped.
 const char *__fastcall RansackFindToken(const char *text, const char *token)
 {
-    const char *p;
+    const char *p = text;
     const char *tokenBase;
-    unsigned int textLength;
+    int textLength;
     int tokenLength;
     int index;
-    p = text;
+    /*
+     * Mirrors the reference's spilled-length tail test: spilledLength is
+     * assigned the same non-empty length inside the loop guard and is only
+     * read on the unreachable textLength <= 0 path (the earlier strlen
+     * guard already rejected empty strings). VC6 emits C4700 for that dead
+     * path, but this is the exact source shape that produces the reference
+     * 177-byte code.
+     */
+    int spilledLength;
     if (!text || !token)
         goto fail;
     tokenBase = token;
     if (!strlen(text))
         goto fail;
-    textLength = strlen(text);
-    tokenLength = strlen(token);
+    textLength = (int)strlen(text);
+    tokenLength = (int)strlen(token);
     index = 0;
-    if ((int)textLength > 0)
+    if (textLength > 0)
     {
+        spilledLength = textLength;
         do
         {
             const char *start = p;
@@ -39,26 +48,23 @@ const char *__fastcall RansackFindToken(const char *text, const char *token)
                 while (1)
                 {
                     if (*p++ != *token++)
-                    {
-                        token = tokenBase;
-                        p = start;
                         break;
-                    }
-                    matched++;
-                    if (matched >= tokenLength)
+                    if (++matched >= tokenLength)
                         goto found;
                 }
+                token = tokenBase;
+                p = start;
             }
-            p++;
-            index++;
-        } while (index < (int)textLength);
+            ++p;
+            ++index;
+        } while (index < textLength);
         goto fail;
     }
-    if (textLength < 1)
+    if (spilledLength == 0)
         goto fail;
 found:
     while (*p == ' ')
-        p++;
+        ++p;
     return p;
 fail:
     return 0;
