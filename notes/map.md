@@ -757,7 +757,7 @@ Measured after a full rebuild: `.text 0x1924a bytes on both sides`; reccmp
 (195 / 199)**; `datacmp` 738 variables, 0 issues; analysis parity clean;
 annotations lint clean.
 
-## CMainMap::Execute functional identity and matching residue (2026-12-25)
+## CMainMap::Execute functional identity and exact match (2026-12-25)
 
 REA IDA at `0x100067f0` (`0x100067f0..0x1000794c`, main body plus both catch
 funclets) confirms the complete body: acquire the cursor, select among the eight
@@ -785,23 +785,32 @@ format, copy the six cached date fields with the reference `rep movsd`, pass
 month-change branch and compute the week `(unsigned)dateParts[3] / 7` once,
 and make the catches log unconditionally. Source-shape fixes: one shared `rc`
 for cursor and cell rectangles, separate cursor-zone `if` blocks matching the
-reference branch layout, all non-loop locals declared in the try scope in
-`/Od` name-hash bucket order (fields now match the reference frame exactly:
-`source` -0x220, `format` -0x628, `nationBuf` -0x424, `work` -0x790, `pt`
--0x65c, `mapCells` -0x654, etc.), inline cell-offset formulas without extra
-intermediate locals, and branch-local `work`/`msgIndex` inside the month branch.
+reference branch layout, non-loop locals declared at function scope in `/Od`
+name-hash bucket order (fields match the reference frame exactly: `source`
+-0x220, `format` -0x628, `nationBuf` -0x424, `work` -0x790, `pt` -0x65c,
+`mapCells` -0x654, etc.), `motion = 1` assigned at the start of the try block,
+inline cell-offset formulas without extra intermediate locals, and branch-local
+`work`/`msgIndex` inside the month branch.
 
-Residue: the remaining diff is compiler codegen only — x87 operand ordering
-(`fld` of the field/local first vs the global first at `g_sailingTimeRate`,
-`g_cellGridScale`, `g_negCellGridScale` products), register/spill coloring and
-the signed negate/subtract form of the vertical cell offsets in the 3x3 grid
-block, and VC6's constant-1 register coalescing in the cursor drag block
-(`mov edi, 1` before `push 1` / `m_redraw = 1`). No missing statement, handler
-or body remains. Measured after a full rebuild: `.text 0x1927a bytes on both
-sides`; reccmp `--nolib` row **92.79%**, Accuracy **92.69%**, Progress
-**90.83%**, Implemented **97.99% (195 / 199)**; `datacmp` 738 variables, 0
-issues; analysis parity clean; annotations lint clean. Naming recheck: the
-canonical decorated symbol `?Execute@CMainMap@@UAEKK@Z` confirms
+Exact-match fixes: wrap the desired-first x87 operands in the compiler-folded
+identity `(deltaStep * 1.0f)` / `(m_shipX * 1.0f)` / `(m_shipY * 1.0f)` so C2
+sorts them ahead of the global scale operands and the x87 load order matches
+`g_sailingTimeRate`, `g_cellGridScale` and `g_negCellGridScale`. For the 3x3
+grid block, `mainMoveDy` is initialized to `-20` at function scope and the
+vertical additions are written as `x - mainMoveDy * (int)(...)`; C2 propagates
+the constant `-20` into the cell expressions, eliminates the dead initializer,
+and emits the reference shared negate/shift/subtract vertical-term sequence
+before `mainMoveDy` is reassigned to the ship Y move delta. The cursor drag
+block uses `if (cursorSpeed != 0) { switch ... } if (motion) m_redraw = 1;`
+(equivalent because `motion` stays 1 when the switch is skipped), restoring the
+reference branch layout and avoiding VC6's constant-1 register coalescing so
+`push 1` and both `m_redraw = 1` stores stay immediate.
+
+The row is now **100.00%** with an empty diff and left the queue. Measured
+after a full rebuild: `.text 0x1913a bytes on both sides`; reccmp `--nolib`
+Accuracy **99.62%**, Progress **99.62%**; `datacmp` 749 variables, 0 issues;
+analysis parity clean. Naming recheck: the canonical decorated symbol
+`?Execute@CMainMap@@UAEHK@Z` confirms
 `BOOL __thiscall CMainMap::Execute(DWORD DeltaTime)`, and the reference trace
 string `"BOOL CMainMap::Execute(DWORD DeltaTime)"` names the parameter
 `DeltaTime`; local names are not present in reference strings and the chosen

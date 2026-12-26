@@ -7,30 +7,32 @@
 
 BOOL CMainMap::Execute(DWORD DeltaTime)
 {
+    int sailGridY;
+    float sailCoordX;
+    int mapGridX;
+    float mainYSail;
+    int xShip;
+    // Holds the -20 grid row step while mapCells is built, then the Y move delta.
+    int mainMoveDy = -20;
+    int mapMoveDx;
+    int shipCoordY;
+    int nearIslandPos;
+    int cursorSpeed;
+    int cellRowY;
+    int colCell;
+    POINT pt;
+    int mapCells[9];
+    int inner;
+    int loopIdx;
+    char format[512];
+    int motion;
+    char nationBuf[512];
+    float deltaStep;
+    char source[512];
+    RECT rc;
     try
     {
-        int sailGridY;
-        float sailCoordX;
-        int mapGridX;
-        float mainYSail;
-        int xShip;
-        int mainMoveDy;
-        int mapMoveDx;
-        int shipCoordY;
-        int nearIslandPos;
-        int cursorSpeed;
-        int cellRowY;
-        int colCell;
-        POINT pt;
-        int mapCells[9];
-        int inner;
-        int loopIdx;
-        char format[512];
-        int motion = 1;
-        char nationBuf[512];
-        float deltaStep;
-        char source[512];
-        RECT rc;
+        motion = 1;
         MapGetCursor(&pt);
         g_cursorIndex = 0;
         g_cursorOffsetX = 0;
@@ -105,11 +107,7 @@ BOOL CMainMap::Execute(DWORD DeltaTime)
             {
                 cursorSpeed *= 4;
             }
-            if (cursorSpeed == 0)
-            {
-                m_redraw = 1;
-            }
-            else
+            if (cursorSpeed != 0)
             {
                 switch (g_cursorIndex)
                 {
@@ -152,9 +150,9 @@ BOOL CMainMap::Execute(DWORD DeltaTime)
                         motion = 0;
                         break;
                 }
-                if (motion)
-                    m_redraw = 1;
             }
+            if (motion)
+                m_redraw = 1;
             if (m_mapShiftX < g_zeroFloat)
                 m_mapShiftX = 0.0f;
             if (m_mapShiftY < g_zeroFloat)
@@ -169,7 +167,7 @@ BOOL CMainMap::Execute(DWORD DeltaTime)
         if (m_moving != 0 && m_messageOpen == 0)
         {
             m_redraw = 1;
-            g_timeRate = deltaStep * g_sailingTimeRate;
+            g_timeRate = (deltaStep * 1.0f) * g_sailingTimeRate;
             m_moveProgress += deltaStep;
             if (m_moveDistance < m_moveProgress)
             {
@@ -192,8 +190,8 @@ BOOL CMainMap::Execute(DWORD DeltaTime)
             cellRowY = (int)(m_shipY / (float)g_mapCellHeight);
             if (m_messageOpen == 0)
             {
-                mapGridX = (int)(m_shipX * g_cellGridScale);
-                sailGridY = (int)(m_shipY * g_cellGridScale);
+                mapGridX = (int)((m_shipX * 1.0f) * g_cellGridScale);
+                sailGridY = (int)((m_shipY * 1.0f) * g_cellGridScale);
                 sailCoordX = (m_shipX - (float)(mapGridX * 60)) * g_cellGridScale + (float)mapGridX;
                 mainYSail = (m_shipY - (float)(sailGridY * 60)) * g_cellGridScale + (float)sailGridY;
                 if (sailCoordX != m_lastSailX || mainYSail != m_lastSailZ)
@@ -206,23 +204,23 @@ BOOL CMainMap::Execute(DWORD DeltaTime)
             rc.right = rc.left + g_mapWidth;
             rc.bottom = rc.top + g_mapWidth;
 
-            mapCells[0] = (int)(m_shipX * g_cellGridScale) - 20 * (int)(m_shipY * g_negCellGridScale);
-            mapCells[1] =
-                (int)(m_shipX * g_cellGridScale) + 20 * (int)((m_shipY - (float)(g_mapHeight / 2)) * g_cellGridScale);
+            mapCells[0] = (int)((m_shipX * 1.0f) * g_cellGridScale) - 20 * (int)((m_shipY * 1.0f) * g_negCellGridScale);
+            mapCells[1] = (int)((m_shipX * 1.0f) * g_cellGridScale)
+                          - mainMoveDy * (int)((m_shipY - (float)(g_mapHeight / 2)) * g_cellGridScale);
             mapCells[2] = (int)((m_shipX + (float)(g_mapWidth / 2)) * g_cellGridScale)
-                          + 20 * (int)((m_shipY - (float)(g_mapHeight / 2)) * g_cellGridScale);
-            mapCells[3] =
-                20 * (int)(m_shipY * g_cellGridScale) - (int)((m_shipX + (float)(g_mapWidth / 2)) * g_negCellGridScale);
+                          - mainMoveDy * (int)((m_shipY - (float)(g_mapHeight / 2)) * g_cellGridScale);
+            mapCells[3] = 20 * (int)((m_shipY * 1.0f) * g_cellGridScale)
+                          - (int)((m_shipX + (float)(g_mapWidth / 2)) * g_negCellGridScale);
             mapCells[4] = (int)((m_shipX + (float)(g_mapWidth / 2)) * g_cellGridScale)
-                          + 20 * (int)((m_shipY + (float)(g_mapHeight / 2)) * g_cellGridScale);
-            mapCells[5] =
-                (int)(m_shipX * g_cellGridScale) + 20 * (int)((m_shipY + (float)(g_mapHeight / 2)) * g_cellGridScale);
+                          - mainMoveDy * (int)((m_shipY + (float)(g_mapHeight / 2)) * g_cellGridScale);
+            mapCells[5] = (int)((m_shipX * 1.0f) * g_cellGridScale)
+                          - mainMoveDy * (int)((m_shipY + (float)(g_mapHeight / 2)) * g_cellGridScale);
             mapCells[6] = (int)((m_shipX - (float)(g_mapWidth / 2)) * g_cellGridScale)
-                          + 20 * (int)((m_shipY + (float)(g_mapHeight / 2)) * g_cellGridScale);
-            mapCells[7] =
-                20 * (int)(m_shipY * g_cellGridScale) - (int)((m_shipX - (float)(g_mapWidth / 2)) * g_negCellGridScale);
+                          - mainMoveDy * (int)((m_shipY + (float)(g_mapHeight / 2)) * g_cellGridScale);
+            mapCells[7] = 20 * (int)((m_shipY * 1.0f) * g_cellGridScale)
+                          - (int)((m_shipX - (float)(g_mapWidth / 2)) * g_negCellGridScale);
             mapCells[8] = (int)((m_shipX - (float)(g_mapWidth / 2)) * g_cellGridScale)
-                          + 20 * (int)((m_shipY - (float)(g_mapHeight / 2)) * g_cellGridScale);
+                          - mainMoveDy * (int)((m_shipY - (float)(g_mapHeight / 2)) * g_cellGridScale);
 
             CheckCell(mapCells[0]);
             if (ShowCell(colCell, cellRowY, 0, m_maskBlackImage))
