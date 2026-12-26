@@ -47,9 +47,8 @@ void FORT_CANNON_GUN::Launch(float x, float y, float z, float vx, float vy, floa
 
 void FORT_CANNON_GUN::Update(dword delta)
 {
-    int timer = m_timer - (int)delta;
-    m_timer = timer;
-    if (timer < 0)
+    m_timer -= (int)delta;
+    if (m_timer < 0)
     {
         m_timer = 0;
         m_service->RemoveLight((dword)m_handle);
@@ -68,6 +67,6 @@ void FORT_CANNON_GUN::Update(dword delta)
         node->pos.x = node->pos.x + vel.x;
         node->pos.y = node->pos.y + vel.y;
         node->pos.z = node->pos.z + vel.z;
-        node->m_scale = (float)timer * 2.0e-5f;
+        node->m_scale = (float)m_timer * 2.0e-5f;
     }
 }

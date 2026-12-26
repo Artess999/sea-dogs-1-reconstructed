@@ -3,9 +3,8 @@
 Status: **IN PROGRESS** (2026-12-25). First pass done: **35/35** catalogued
 function rows implemented and matched (`Implemented == function_count`);
 `datacmp` **44 variables / 0 issues**; `verexp` empty; all **4 vtables 100%**;
-PE structural audit clean in the module range. Twenty-nine function rows are
-exact and `FORT_CANNON_GUN::Update` is effective 100 (raw 90.74); five rows
-remain below 100% as compiler codegen tie-breaks (register allocation,
+PE structural audit clean in the module range. Thirty function rows are exact;
+five rows remain below 100% as compiler codegen tie-breaks (register allocation,
 stack-slot colouring, address-form/scheduling and constant reassociation), with
 every reference call, branch, field offset, event and handler present.
 
@@ -13,8 +12,8 @@ every reference call, branch, field offset, event and handler present.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.84%**, Progress **97.84%**, Implemented **100.00% (35 / 35)**; 29 function rows raw 100 + 4 / 4 vtables |
-| exact rows | **29 / 35** function rows at 1.0 + **4 / 4** vtables at 100.00%; `FORT_CANNON_GUN::Update` effective 100 (raw 90.74); 5 effective-open rows listed below |
+| `reccmp --nolib` | Accuracy **97.84%**, Progress **97.84%**, Implemented **100.00% (35 / 35)**; 30 function rows raw 100 + 4 / 4 vtables |
+| exact rows | **30 / 35** function rows at 1.0 + **4 / 4** vtables at 100.00%; 5 effective-open rows listed below |
 | `reccmp-datacmp --all --verbose` | **44 variables, 0 issues** (all module globals/strings MATCH, including dead parser format tables and `g_default`) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **4 tables, 100%**: `FORT_CANNON_BASE` `0x1000a0c0`, `Entity` `0x1000a0ec`, `FORT_CANNON` `0x1000a118`, `FORT_CANNON_GUN` `0x1000a1d4` |
@@ -85,7 +84,7 @@ markers.
 | 0x100031e0 | `FORT_CANNON_GUN` scalar deleting dtor | `??_GFORT_CANNON_GUN@@UAEPAXI@Z` | 100 |
 | 0x10003220 | `FORT_CANNON_GUN` dtor body | `??1FORT_CANNON_GUN@@UAE@XZ` | 100 |
 | 0x10003240 | `FORT_CANNON_GUN::Launch` (node allocate/color/pos) | `?Launch@FORT_CANNON_GUN@@QAEXMMMMMM@Z` | 100 |
-| 0x10003320 | `FORT_CANNON_GUN::Update` (timer/segment move) | `?Update@FORT_CANNON_GUN@@QAEXK@Z` | 100* (raw 90.74) |
+| 0x10003320 | `FORT_CANNON_GUN::Update` (timer/segment move) | `?Update@FORT_CANNON_GUN@@QAEXK@Z` | 100 |
 | 0x100033e0 | `FORT_CANNON_DATA::UpdateExperience` (levels/links/bonus) | `?UpdateExperience@FORT_CANNON_DATA@@QAEHH@Z` | 100 |
 | 0x10003540 | `FORT_CANNON_DATA::GetSkill` | `?GetSkill@FORT_CANNON_DATA@@QAEHH@Z` | 100 |
 
@@ -255,13 +254,6 @@ markers.
     (`14`, `61610`, `513`, `a46` message strings), falloff math, gun launch
     variants, health-total/shot-count ratio, `m_fort->m_strength`/
     `m_shotHealthBits` and `UpdateExperience` thresholds are present.
-6. **`FORT_CANNON_GUN::Update` 90.74 (effective 100)**: expired arm
-    register/push/store ordering differs (reference loads handle into `eax`,
-    pushes before `m_timer=0` and loads vtable into `edx`; ours uses
-    `edx`/`eax` ordering and stores `m_timer=0` earlier), plus the timer
-    local/m_timer store order is reversed; the `fild qword` unsigned-delta
-    conversion, local `CVECTOR velocity` copy, segment add and `timer*2e-5f`
-    all match.
 
 ## Audit
 
