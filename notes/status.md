@@ -881,6 +881,22 @@ Catalogue/name decisions checked against the reference PE and PDB:
   locals. `datacmp` remains 1078 variables / 0 issues, `verexp` empty,
   12 vtables 100%, `.text` parity `0x1b30a`; reccmp `--nolib`
   Accuracy/Progress **89.71%**.
+- **CSStuff::ButtonCallback (0x1000E3E0) compiler-source recheck (2026-12-26):**
+  REA IDA body re-confirms functional identity (all branches, calls, fields,
+  switch blocks and both SEH handlers match); the only row difference stays
+  the case-13 operand encoding (`imul ebx,[ebp-0x14]` vs `imul ebx,eax`).
+  Compiler evidence: `c2/regalloc/local_color_registers.c` resets the
+  holder/rotation state per function, and declaration-order permutations
+  show the operand mode follows C2's local register assignment of `count`:
+  both case-12/13 multiplies switch together between `imul ebx,eax` and the
+  folded `imul ebx,[ebp-0x14]`. Exhaustive clean variants (48 declaration/
+  initialization orderings, expression/assignment/operand-order/cast forms,
+  braced case locals and aliases/pointers/inline helpers, lexical/`try`
+  scopes, guard and case-label/default order, downstream loop/condition
+  rewrites) reproduce the reference prologue only with both multiplies in
+  `eax`; none yields the mixed reference pair without volatile. No prohibited
+  volatility/asm was added; row remains raw **93.71%**, STATUS reccmp
+  `--nolib` Accuracy/Progress **99.73%**, Implemented **229 / 229**.
 - **STATUS_EditTextCallback (0x100068C0) exact and REA recheck (2026-12-23):**
   row is now `100%`. REA IDA/Ghidra bodies confirm the edit-text layout body:
   `m_redraw = 1`, `BlitRect`, `GetFont`, vertical centering with the
