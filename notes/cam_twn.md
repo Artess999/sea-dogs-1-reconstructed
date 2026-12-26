@@ -191,8 +191,16 @@ differences are compiler code-generation choices, not missing statements.
    in our build whereas the reference starts loop 2 on `eax`. Variants
    (`do`/`while`, `while (true)`, `for (;;)`, `if`/`else`, scoped locals,
    distinct id variables, entity declared in the loop) all measured raw
-   <=94.06; the remaining difference is a register-choice tie-break ignored by
-   the effective metric.
+   <=94.06. Additional 2026-12-26 probes confirmed the emitted layout stays at
+   `0x190` bytes / 125 instructions with the same alternating picks for
+   declaration reordering, declarations moved before `try`, cast removal,
+   nested `if`/`else` loop forms, extra scope braces, `continue`, local
+   aliases/intermediate result locals (those add instructions), an inline
+   distance helper, and per-function `#pragma optimize` switches; only
+   disabling `/Og` changes the picks, but it also changes the function layout
+   to 167 instructions, so it is not a source-legal route. The remaining
+   difference is a local-rotation register-choice tie-break ignored by the
+   effective metric.
 2. **`CAM_TWN::Execute` 86.11 (308-instruction reference body / 399 including
    catch funclets).** All 13 calls match and are in reference order; the
    `m_4F0` selection uses the reference `jne` fixed-id layout, the locked
