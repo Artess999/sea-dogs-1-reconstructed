@@ -18,7 +18,7 @@ PE structural audit clean in the module range.
 | `.rdata` | ref **0x904**, accepted **0x904**, analysis **0x924** (debug-directory shift) |
 | `.data` | ref/accepted/analysis **0xe18**; the module block from `0x10008030` through `0x100080ad` is byte-identical to the reference in both accepted and analysis builds, including the forward string order |
 | `.reloc` | ref **0x650**, accepted/analysis **0x644** |
-| toolchain | VS6 **SP3** (`0x0b/8447` module objects, **7** TUs) + RTM `VC98\LIB`, `/ML`, `/GX-`; `CL.EXE` 12.00.8168, `C1`/`C1XX` 12.00.8472, `C2` 12.00.8447, `LINK` 6.00.8447; target flags **`/Ob2`** added to the default `/O2`; Rich `COMPILER-MATCH` (all 7 entries and counts identical: 39 / 1 / 43 / 3 / 7 / 10 / 3) |
+| toolchain | VS6 **SP3** (`0x0b/8447` module objects, **7** TUs) + RTM `VC98\LIB`, `/ML`, `/GX-`; `CL.EXE` 12.00.8168, `C1`/`C1XX` 12.00.8472, `C2` 12.00.8447, `LINK` 6.00.8447; target flags **`/Ob2`** added to the default `/O2`, plus per-file **`/Ow`** for `b_group.cpp`; Rich `COMPILER-MATCH` (all 7 entries and counts identical: 39 / 1 / 43 / 3 / 7 / 10 / 3) |
 | analysis parity | `.text 0x5682 bytes on both sides` (`build_debug_vc6.py --skip-build`) |
 | structure audit | module range `0x10001000..0x100020ff`: **0** unexplained spans, no `code`/`unclassified` span, no strong structure-only start; all 33 audit spans are CRT/library at or above `0x100037fc`; `blindspots`: `gap-unexplained: 0 (0 with non-padding bytes)`, outside-IDA 1 **weak** (`0x10005f18`), 0 strong |
 
@@ -28,6 +28,16 @@ destructors, and `.text` is `0x5612`; with `/Ob2` the four static initializer
 bodies, the two plain/duplicate deleting destructors, and `.text` (`0x5682`)
 match the reference. It is recorded in
 `tools/recon/targets.json` for EXPLOSION_X only.
+
+`b_group.cpp` carries a per-file **`/Ow`** in `file_cflags`. The reference
+`EXPLOSION_X_GROUP::Activate` schedules the `m_active = 1` store between the
+virtual-call receiver load (`mov eax,[edi]; mov ecx,edi`) and
+`call [eax+0xa8]`; without `/Ow` the compiler's alias edges keep the store
+before the receiver load, and with `/Ow` the body matches 37/37 instructions
+(all three group methods stay exact). The flag is file-local: compiling
+`d_item.cpp` with `/Ow` changes `EXPLOSION_X_ITEM::Init` loop/register
+generation away from the reference, so the other TUs keep the default
+aliasing model.
 
 ## Inventory and catalogue
 
@@ -63,7 +73,7 @@ CRT `LIBRARY` markers.
 | 0x10001140 | base `f4` (`mov eax,1; ret 8`) | `?f4@EXPLOSION_X_BASE@@UAEKKK@Z` | 100 |
 | 0x10001150 | `EXPLOSION_X_GROUP` ctor (vptr + active=0) | `??0EXPLOSION_X_GROUP@@QAE@XZ` | 100 |
 | 0x10001160 | group scalar deleting dtor | `??_EEXPLOSION_X_GROUP@@UAEPAXI@Z` | 100 |
-| 0x10001180 | group `Activate` (64 sparks, `"fountain"`, random registry texture) | `?Activate@EXPLOSION_X_GROUP@@QAEXPAVVAPI@@PAVEXPLOSION_X_REGISTRY@@PAUCVECTOR@@@Z` | raw 0.9730 / effective 100* |
+| 0x10001180 | group `Activate` (64 sparks, `"fountain"`, random registry texture) | `?Activate@EXPLOSION_X_GROUP@@QAEXPAVVAPI@@PAVEXPLOSION_X_REGISTRY@@PAUCVECTOR@@@Z` | 100 |
 | 0x100011e0 | group `Update(dt)` over 64 sparks | `?Update@EXPLOSION_X_GROUP@@QAEXM@Z` | 100 |
 | 0x10001230 | group `Draw()` over 64 sparks | `?Draw@EXPLOSION_X_GROUP@@QAEXXZ` | 100 |
 | 0x10001260 | `CreateEntity` - `new 0x168`, base ctor, derived vptr, zero array/count | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
@@ -176,10 +186,12 @@ markers and MATCH in `datacmp`.
 
 ## Residues (compiler tie-breaks only; no missing statements/calls/handlers)
 
-`EXPLOSION_X_GROUP::Activate` (raw 0.9730) and `EXPLOSION_X_MANAGER::Remove`
-(raw 0.9545) are **effective 100*** in reccmp (only relative branch offsets
-due layout); all 46 functions are exact/effective 100 and all seven vtables
-are exact. `EXPLOSION_X::ProcessMessage` reaches raw 100 with the local
+`EXPLOSION_X_MANAGER::Remove` (raw 0.9545) is **effective 100*** in reccmp
+(only the `cmp` operand order `cmp edi,[ecx]` vs `cmp [ecx],edi` differs);
+the other 45 functions are exact and all seven vtables are exact.
+`EXPLOSION_X_GROUP::Activate` reaches 37/37 with the per-file `/Ow` on
+`b_group.cpp` described above. `EXPLOSION_X::ProcessMessage` reaches raw 100
+with the local
 `groupCount` snapshot and conditional `groups` alias: loading the alias only
 for a non-empty array places the `m_groups` load after the `test/jbe` guard
 and lets VC6 emit the reference `lea edx,[eax*4]`, reload
@@ -235,8 +247,8 @@ reference `jl` branch, the `this`/index `ebx`/`esi` callee-saved roles, the
   globals, derived), `d_item.cpp`, `e_manager.cpp`, `f_registry.cpp`,
   `g_spark.cpp`; Rich module contribution `0x0b/8447` x7.
 - Build config only: `tools/recon/targets.json` EXPLOSION_X `cflags:
-  ["/Ob2"]`; no byte patches, no `__FILE__`/`__LINE__`, no Cyrillic, strings
-  match reference bytes.
+  ["/Ob2"]` and `file_cflags: {"b_group.cpp": ["/Ow"]}`; no byte patches, no
+  `__FILE__`/`__LINE__`, no Cyrillic, strings match reference bytes.
 
 - The explosion message, spark origin and group activation vectors use the
   original common `CVECTOR` (`COMMON_H/cvector.h`); the closed target stays at

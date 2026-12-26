@@ -650,6 +650,11 @@
     "cflags": [
       "/Ob2"
     ],
+    "file_cflags": {
+      "b_group.cpp": [
+        "/Ow"
+      ]
+    },
     "ldflags": []
   },
   "Fakel": {
