@@ -1,29 +1,27 @@
 # ISLAND - first round record
 
-Status: **IN PROGRESS** (2026-12-26). First pass done: **40/40** catalogued
-module bodies implemented and matched (`Implemented == function_count`);
+Status: **CLOSED** (2026-12-26). **40/40** catalogued module bodies
+implemented and matched (`Implemented == function_count`);
 `datacmp` **49 variables / 0 issues**; `verexp` empty; all **6 vtables 100%**;
-PE structural audit clean in the module range. Thirty-nine rows are exact;
-one row is an open compiler codegen tie-break (register allocation and
-branch scheduling), with every reference call, branch, field offset, event
-and handler present.
+PE structural audit clean in the module range. All forty function rows are
+exact (100.00%).
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.79%**, Progress **99.79%**, Implemented **100.00% (40 / 40)** |
-| exact rows | **39 / 40** function rows at 1.0 + **6 / 6** vtables at 100.00%; 1 open row listed below |
+| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented **100.00% (40 / 40)** |
+| exact rows | **40 / 40** function rows at 1.0 + **6 / 6** vtables at 100.00% |
 | `reccmp-datacmp --all --verbose` | **49 variables, 0 issues** (all module globals/strings MATCH, including the dead shared parser format constants and `g_default`; the `.def` literal at `0x1000a140` is a STRING marker, not a GLOBAL) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **6 tables, 100%**: `ISLAND_BASE` `0x100090c0`, `Entity` `0x100090ec`, `ISLAND` `0x10009110`, `ISLAND_IDF` `0x1000916c`, `ISLAND_FORT_TIME` `0x10009174`, `ISLAND_FORT_DATA` `0x10009178` |
-| `.text` | ref **`0x75ec`**, accepted/analysis **`0x75ea`** (-2 bytes; analysis parity equal) |
+| `.text` | ref **`0x75ec`**, accepted/analysis **`0x75da`** (-0x12 bytes; analysis parity equal) |
 | `.rdata` | ref **`0xa7f`**, accepted **`0xa7f`** equal size (constants/vtable block at `0x100090c0..0x1000919b`; exact tables 100), analysis **`0xa8f`** (debug-directory shift) |
 | `.data` | ref virtual **`0x2418`**, accepted/analysis **`0x2338`**; module initialized block `0x1000a030..0x1000a20b` is byte-identical to the reference, including forward string order and dead format data; remaining size difference is CRT/library closure |
 | `.reloc` | ref **`0x90a`**, ours **`0x776`** |
 | toolchain | VS6 **SP3** (`C2` 12.00.8447, module objects `0x0b/8447` x5) + RTM `VC98\LIB`, `/ML`, `/GX-`; Rich **`LIB-DIFF`** (ref-only `0x0c1c7b` product 12 build 7291 x1; count diffs `0x10000` 50/48, `0xa1fe8` 68/58, `0xe1c83` 16/14, `0x131f62` 7/5) |
 | target row | `tools/recon/targets.json`: `libs` `winmm.lib` (`timeGetTime`); cflags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`. `/Ob2` is reference-required: without it the `ISLAND_IDF`/`ISLAND_FORT_DATA` scalar deleting destructors are calls instead of inlined bodies (IDF scalar dtor 37.50 -> 100, vtable rows drop otherwise). `/Ow` is reference-required for scheduling (`ISLAND_IDF::LoadIndex` 97.44 -> 100, and it also improves `ISLAND::Init`, `LoadModels`, `FortYouCanEnter`, `FortAssault` without regressing any row) |
-| analysis parity | `.text 0x75ea bytes on both sides` (`build_debug_vc6.py --target ISLAND --skip-build`) |
+| analysis parity | `.text 0x75da bytes on both sides` (`build_debug_vc6.py --target ISLAND --skip-build`) |
 | structure audit | module range `0x10001000..0x10003070`: only span `0x10002239` size 3 **padding** (gap after walked body); no `code`/`unclassified`, no strong structure-only start; all other spans are CRT/library at or above `0x10003070`; `blindspots`: `gap-unexplained: 2 (0 with non-padding bytes)`, 3 outside-IDA starts (0 strong), Ghidra 155 procedures / 155 same-start / 30 IDA-only / 0 Ghidra-only |
 
 ## Inventory and catalogue
@@ -63,7 +61,7 @@ and **6 VTABLE** markers.
 | 0x10001150 | `FindMarker` (`#`/space scanner) | `FindMarker` | 100 |
 | 0x10001210 | empty `ISLAND_PATH` dtor | `??1ISLAND_PATH@@QAE@XZ` | 100 |
 | 0x10001220 | `ISLAND_PATH` ctor (cwd + slash + dirs + interface.ini) | `??0ISLAND_PATH@@QAE@PBD00@Z` | 100 |
-| 0x10001300 | `ISLAND_PATH::ResolveIni` (`#key#` -> INI lookup) | `?ResolveIni@ISLAND_PATH@@QAEXPAD@Z` | 91.76 |
+| 0x10001300 | `ISLAND_PATH::ResolveIni` (`#key#` -> INI lookup) | `?ResolveIni@ISLAND_PATH@@QAEXPAD@Z` | 100 |
 | 0x10001480 | `ISLAND_PATH::GetKey` (`#%s#` + resolve) | `?GetKey@ISLAND_PATH@@QAEPADPBD@Z` | 100 |
 | 0x100014c0 | export `CreateEntity` (`new ISLAND`) | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
 | 0x10001520 | `ISLAND::Init` (services, seed, event 3013, path info) | `?Init@ISLAND@@UAEKPAX@Z` | 100 |
@@ -135,23 +133,23 @@ and **6 VTABLE** markers.
   rather than `GLOBAL`. All 49 variables MATCH in `datacmp`; the module
   initialized `.data` block is byte-identical to ref.
 
-## Residues (compiler codegen, all statements present)
+## Residues
 
-1. **`ISLAND_PATH::ResolveIni` 91.76**: signature restored to the canonical
-   `void ResolveIni(char *source)` (`?ResolveIni@ISLAND_PATH@@QAEXPAD@Z`; the
-   reference tail is an inline `strcpy` copy block whose leftover EAX is
-   `strlen + 1`, not an explicit return). Frame `0xc04` matches on both sides;
-   the marker condition includes `keyName`, and key extraction uses the
-   reference `remaining = strlen(scan)` / `len = remaining` / `--remaining`
-   split with the `while (1)` loop and post-decrement guard. Every `#` split,
-   key extraction, `GetPrivateProfileStringA` lookup, `strcat` append, final
-   `strcat` and inline `strcpy` copy is present. Remaining raw differences are
-   C2 register-allocation/scheduler ties: the prologue loads `source` into
-   `ebp` before `memset` (reference reloads it into `ecx` after `memset` and
-   copies to `ebp`), the length guard copies `len` to `eax` instead of `edx`,
-   and the loop-invariant `GetPrivateProfileStringA` import target hoists into
-   `ebx` (reference calls the IAT entry directly and reserves `ebx` for the
-   inlined `strcat` length).
+None: all 40 function rows are at 100.00% and all 6 vtables at 100.00%.
+
+Closed: **`ISLAND_PATH::ResolveIni`** (91.76 -> 100) — restored the shared
+MAP `ResolveTemplate` source shape: the file-local `__inline ExtractIniToken`
+helper (`if (!source || !out || !delim) return 0;` plus the `remaining--`
+loop and `remaining > 0 ? source + 1 : source` result), `cursor = source`
+initialized after the clear and before `FindMarker`, and `const char *next`
+holding the helper result before `cursor = next`. That yields the reference
+`0xc04` frame with `this` spilled to `[esp+4]`, the `source`/marker loads
+after `rep stosd`, direct `call dword ptr [GetPrivateProfileStringA]`, and
+EBX for the inline `strcat` length. Canonical symbol
+`?ResolveIni@ISLAND_PATH@@QAEXPAD@Z` confirms `void ResolveIni(char *source)`;
+no reference string mentions the method or helper, so the semantic names are
+kept.
+
 Closed: **`ISLAND::ProcessMessage`** (95.56 -> 100) - the two trailing
 payload words are kept in the local `dword extraValues[2]` array instead of
 separate scalar locals. VC6 forward propagation otherwise moves single-use
