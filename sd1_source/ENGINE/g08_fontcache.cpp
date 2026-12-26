@@ -123,17 +123,14 @@ void FontTextureCache::ReleasePage(int index)
 {
     if (index < 0 || index >= 0x100)
         return;
-    FontTexturePage *page = m_pages[index];
-    if (!page)
+    if (!m_pages[index])
         return;
-    page->ReleaseRef();
-    if (page->GetRefCount() <= 0)
+    m_pages[index]->ReleaseRef();
+    if (m_pages[index]->GetRefCount() <= 0)
     {
+        FontTexturePage *page = m_pages[index];
         if (page)
-        {
-            page->~FontTexturePage();
             delete page;
-        }
         m_pages[index] = 0;
     }
 }
