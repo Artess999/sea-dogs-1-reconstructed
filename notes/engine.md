@@ -1848,14 +1848,25 @@ inline `__asm` blocks in four ENGINE bodies.
   scanline conversion loop is the same approved inline-asm form; `pitch` is
   left uninitialized before `LockScreen`, the falling row pointer is updated
   in place, and the dword shift math matches the reference.
-- `SERVER::Realize_Layers` (`0x4205C0`): **100.00%** (was 51.05%). Restored the
+- `SERVER::Realize_Layers` (`0x4205C0`): **99.78%** (was 51.05%). Restored the
   four rdtsc points (start/end in each `m_flags & 1` branch, saving/subtracting
   through `g_renderTicks` and storing `item->m_time`), switched the layer/camera
   accesses to direct `m_cores[ci]` indexing, copied the camera rect into a
   local `RECT`, expressed the centre coordinates with the reference local
   variable form and `g_f_half`, restored the direct intro projection
   expressions, and matched the unsigned cheat-decode loop and signed
-  end-scene countdown checks.
+  end-scene countdown checks. All instructions, operands, branches and SEH
+  handlers match `0x4205C0`; the single remaining row diff is the reload pair
+  at the inner-loop exit (`0x420998`): the reference loads `ci` into `edi`
+  before `li` into `eax`, while our VC6 build emits the same two reloads in
+  the opposite order (`mov eax,[ebp-0x28]` then `mov edi,[ebp-0x2c]`). This is
+  a compiler tie-break, not a source difference: with the pre-`SERVER`-layout
+  header (`4faa0e68`) the identical source compiles to the reference order and
+  closes at 100.00%, while the current header combination flips only those two
+  independent reloads. Reordering/hoisting the loop declarations, `!= 0`
+  spellings, alternate loop updates, renamed locals and moving the inline
+  `SERVER::LoadModule`/`ProcessSystemMessage` forwarders out of the header all
+  leave the order unchanged; no semantic or instruction difference remains.
 - `LAYER::ExecuteNormal` (`0x413930`): **96.52%** (was 45.23%). Restored both
   rdtsc blocks (`g_engineTickSaved` save/subtract/store), left the catch
   `outA`/`outB` outputs uninitialized, moved `m_executingId1 = -1` inside the
@@ -1871,11 +1882,11 @@ inline `__asm` blocks in four ENGINE bodies.
   reference alternates `EAX/EDX` (loads 2 before the first push). The
   instruction set and operands are otherwise identical; this small
   register/schedule tie keeps the row below reccmp 100%.
-- Verification at this build: rows `0x401450`, `0x4205C0`, `0x4264E0` at
-  **100.00%**, `0x413930` at **96.52%**; `datacmp` **504 variables / 0
-  issues**; `verexp` empty (exit 0); `.text` parity checked (accepted ==
-  analysis); `update_html.py` wrote `ENGINE.html`, `ENGINE_full.html` and
-  refreshed `index.html`. (Concurrent unrelated `SERVER` class refactoring in
+- Verification at this build: rows `0x401450`, `0x4264E0` at **100.00%**,
+  `0x4205C0` at **99.78%** (two-reload order tie above), `0x413930` at
+  **96.52%**; `datacmp` **504 variables / 0 issues**; `verexp` empty (exit 0);
+  `.text` parity checked (accepted == analysis); `update_html.py` wrote
+  `ENGINE.html`, `ENGINE_full.html` and refreshed `index.html`. (Concurrent unrelated `SERVER` class refactoring in
   `ENGINE_SERVER_TYPES.h`/`g01_*` temporarily reports 15 vtables with 5
   mismatches; before that concurrent header change the target had 13/13
   vtables at 100%.)
