@@ -3,10 +3,41 @@
 Status: **IN PROGRESS** (target closure still open). Current RTM measurement:
 
 - `Implemented: 100.00% (97/97)`
-- `Accuracy: 94.79%`, `Progress: 94.79%`
+- `Accuracy: 95.27%`, `Progress: 95.27%`
 - `.text` accepted/analysis parity: `0x12550` bytes on both sides
 - `datacmp` 362 variables / 0 issues, `verexp` empty, 6/6 vtables 100%
 - C4715 is expected for `SendTargetEvent` (reference leaves EAX unchanged on non-return paths); existing `h_mapui.cpp` C4244 warnings remain
+
+## `NAVIGATOR::Execute` 74.29% -> 84.54% (2026-12-27)
+
+Rechecked `0x100048E0` against `ref/rea/ida/NAVIGATOR/asm/100048E0.asm` and
+pseudocode. Source changes recovered from the reference body:
+
+1. Removed the inner `return 0` so the null and normal paths share the single
+   reference epilogue and callee-saved prologue.
+2. Swapped the equality operands in the abordage-ship search
+   (`ts->m_flagship == m_ui.m_currentShip->m_abordageShips[i]`) and used the
+   direct `m_map` fields for the fort cannon id and the selected target ship
+   (`m_ui.m_selectedTargetShip` reloaded from the field instead of a local
+   pointer), matching the reference load/store/register sequence.
+3. Restored the waypoint clearing as direct
+   `waypointStart = *m_map.StepToClear(&out, &waypointStart)` (and the same
+   for `waypointEnd`) without the extra pointer local.
+4. Declared the geometry vectors as aggregates (`CVECTOR forward`,
+   `targetForward`, `targetDir`) while keeping scalar `diffX`/`diffZ`.
+   The aggregate form prevents VC6 `/Og` from forwarding the single-def
+   direction divisions into the final dot-product expression, reproducing
+   the reference x87 spill/operation order (stores of targetForward.z,
+   diffX, diffZ, targetDir divisions before the forward length/vector block).
+
+The row rises 74.29% -> 84.54% (+10.25); module Accuracy/Progress **95.27%**,
+Implemented **100.00% (97/97)**, 7 functions aligned, `.text` parity `0x12550`.
+
+Residue: reference frame is `0x50`, ours `0x48` (two fewer 4-byte scalar
+slots). The residual diff hunks are C2 stack-slot ordering/sharing ties
+(`CVECTOR` slot order and waypoint/scalar slot merge order), the currentShip
+field-load order, the currentIndex post-loop compare, the duplicate fort
+nation check, and x87 register-choice ties; no missing logic remains.
 
 ## `NAVIGATOR::UpdateTargets` 78.14% -> 80.22% (functional identity + stack layout pass, 2026-12-26)
 

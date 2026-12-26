@@ -594,7 +594,7 @@ dword NAVIGATOR::Execute(dword delta)
                                         int found = 0;
                                         for (k = 0; k < 8; ++k)
                                         {
-                                            if (m_ui.m_currentShip->m_abordageShips[i] == ts->m_flagship)
+                                            if (ts->m_flagship == m_ui.m_currentShip->m_abordageShips[i])
                                             {
                                                 found = 1;
                                                 break;
@@ -620,12 +620,9 @@ dword NAVIGATOR::Execute(dword delta)
 
         m_world.m_targetScanTimer -= (int)delta;
         int currentIndex = 0;
-        for (; currentIndex < m_map.m_targetCount; ++currentIndex)
-        {
-            if (m_map.m_targets[currentIndex].id == m_map.m_currentId)
-                break;
-        }
-        if (currentIndex >= m_map.m_targetCount)
+        while (currentIndex < m_map.m_targetCount && m_map.m_targets[currentIndex].id != m_map.m_currentId)
+            ++currentIndex;
+        if (currentIndex == m_map.m_targetCount)
             currentIndex = -1;
         m_map.m_currentIndex = currentIndex;
         if (m_map.m_fortId < 0)
@@ -641,10 +638,10 @@ dword NAVIGATOR::Execute(dword delta)
         m_map.m_fortEventTimer = fortTimer;
         if (fortTimer < 0 && m_map.m_fortCannonId > 0)
         {
-            int fortCannon = m_map.m_fortCannonId;
-            dword fortEventResult = (dword)m_api->Send_Message(51916, (dword)fortCannon, (dword)m_map.m_currentId, 0);
+            dword fortEventResult =
+                (dword)m_api->Send_Message(51916, (dword)m_map.m_fortCannonId, (dword)m_map.m_currentId, 0);
             m_map.m_fortEventState = (int)fortEventResult;
-            SHIP_API *fortEnt = (SHIP_API *)m_api->GetEntity((dword)fortCannon);
+            SHIP_API *fortEnt = (SHIP_API *)m_api->GetEntity((dword)m_map.m_fortCannonId);
             if (!fortEnt)
             {
                 m_map.m_fortEventState = 1;
@@ -711,8 +708,9 @@ dword NAVIGATOR::Execute(dword delta)
             SHIP_API *cur = (SHIP_API *)m_api->GetEntity((dword)m_map.m_currentId);
             if (cur)
             {
-                float forwardX = (float)(cos(cur->m_value[4]) * cur->m_speed.z);
-                float forwardZ = (float)(sin(cur->m_value[4]) * cur->m_speed.z);
+                CVECTOR forward;
+                forward.x = (float)(cos(cur->m_value[4]) * cur->m_speed.z);
+                forward.z = (float)(sin(cur->m_value[4]) * cur->m_speed.z);
                 float vec[3];
                 for (i = 0; i < m_map.m_targetCount; ++i)
                 {
@@ -774,32 +772,37 @@ dword NAVIGATOR::Execute(dword delta)
                                     && boardingValue * 0.0125f + cur->m_boxX + e->m_boxX + 0.14f > dist
                                     && (e->unk_40 & 4))
                                 {
-                                    float targetForwardX = (float)(cos(e->m_value[4]) * e->m_speed.z);
-                                    float targetForwardZ = (float)(sin(e->m_value[4]) * e->m_speed.z);
-                                    float diffX = forwardX - targetForwardX;
-                                    float diffZ = forwardZ - targetForwardZ;
-                                    float targetLen =
-                                        (float)sqrt(targetForwardX * targetForwardX + targetForwardZ * targetForwardZ);
-                                    float targetDirX = targetForwardX / targetLen;
-                                    float targetDirY = 0.0f / targetLen;
-                                    float targetDirZ = targetForwardZ / targetLen;
-                                    float len = (float)sqrt(forwardX * forwardX + forwardZ * forwardZ);
-                                    vec[0] = forwardX / len;
+                                    CVECTOR targetForward;
+                                    targetForward.x = (float)(cos(e->m_value[4]) * e->m_speed.z);
+                                    targetForward.z = (float)(sin(e->m_value[4]) * e->m_speed.z);
+                                    float diffX = forward.x - targetForward.x;
+                                    float diffZ = forward.z - targetForward.z;
+                                    float targetLen = (float)sqrt(targetForward.x * targetForward.x
+                                                                  + targetForward.z * targetForward.z);
+                                    CVECTOR targetDir;
+                                    targetDir.x = targetForward.x / targetLen;
+                                    targetDir.y = 0.0f / targetLen;
+                                    targetDir.z = targetForward.z / targetLen;
+                                    float len = (float)sqrt(forward.x * forward.x + forward.z * forward.z);
+                                    vec[0] = forward.x / len;
                                     vec[1] = 0.0f / len;
-                                    vec[2] = forwardZ / len;
-                                    if (diffZ * diffZ + diffX * diffX < 0.039999999f
-                                        && fabs(vec[0] * targetDirX + vec[1] * targetDirY + vec[2] * targetDirZ) > 0.82)
+                                    vec[2] = forward.z / len;
+                                    if (diffX * diffX + diffZ * diffZ < 0.039999999f
+                                        && fabs(vec[0] * targetDir.x + vec[1] * targetDir.y + vec[2] * targetDir.z)
+                                               > 0.82)
                                     {
-                                        NAVIGATOR_SHIP_DATA *tship = ((NAVIGATOR_SHIP_DATA *)e->m_player);
                                         m_ui.m_targetMode = 2;
-                                        m_ui.m_selectedTargetShip = tship;
-                                        if (tship && CanTarget(tship->m_entityId))
+                                        m_ui.m_selectedTargetShip = ((NAVIGATOR_SHIP_DATA *)e->m_player);
+                                        if (m_ui.m_selectedTargetShip
+                                            && CanTarget(m_ui.m_selectedTargetShip->m_entityId))
                                         {
                                             float ourCrewPower = (float)(m_ui.m_currentShip->m_crewCount
                                                                          * (m_ui.m_currentShip->GetSkill(6) + 1));
                                             float enemyCrewPower =
-                                                (float)(tship->m_crewCount * (tship->GetSkill(6) + 1)) * 1.2f;
-                                            if (tship->m_nation == 1)
+                                                (float)(m_ui.m_selectedTargetShip->m_crewCount
+                                                        * (m_ui.m_selectedTargetShip->GetSkill(6) + 1))
+                                                * 1.2f;
+                                            if (m_ui.m_selectedTargetShip->m_nation == 1)
                                                 enemyCrewPower = enemyCrewPower + enemyCrewPower;
                                             if (enemyCrewPower >= ourCrewPower)
                                             {
@@ -807,7 +810,8 @@ dword NAVIGATOR::Execute(dword delta)
                                                                     strlen(g_abordageLoaderName) + 1,
                                                                     g_abordageLoaderData);
                                                 m_api->Send_Message(14, 3, 0, g_abordagePairEventFormat,
-                                                                    m_ui.m_currentShip->m_entityId, tship->m_entityId);
+                                                                    m_ui.m_currentShip->m_entityId,
+                                                                    m_ui.m_selectedTargetShip->m_entityId);
                                                 m_map.m_abordageTriggered = 1;
                                             }
                                         }
@@ -893,8 +897,8 @@ dword NAVIGATOR::Execute(dword delta)
         }
         if (m_map.m_waypointCount)
         {
-            NAV_POINT waypointEnd;
             NAV_POINT waypointStart;
+            NAV_POINT waypointEnd;
             NAV_POINT out;
             waypointStart.x = (int)(m_map.m_waypoints[0].m_from.x / m_map.m_worldToMapScale);
             waypointStart.y = (int)(m_map.m_waypoints[0].m_from.z / m_map.m_worldToMapScale);
@@ -903,13 +907,11 @@ dword NAVIGATOR::Execute(dword delta)
             int clear = m_map.FindPath2(waypointStart.x, waypointStart.y, waypointEnd.x, waypointEnd.y);
             if (!clear)
             {
-                NAV_POINT *clearedPoint = m_map.StepToClear(&out, &waypointStart);
-                waypointStart = *clearedPoint;
+                waypointStart = *m_map.StepToClear(&out, &waypointStart);
                 clear = m_map.FindPath2(waypointStart.x, waypointStart.y, waypointEnd.x, waypointEnd.y);
                 if (!clear)
                 {
-                    clearedPoint = m_map.StepToClear(&out, &waypointEnd);
-                    waypointEnd = *clearedPoint;
+                    waypointEnd = *m_map.StepToClear(&out, &waypointEnd);
                     clear = m_map.FindPath2(waypointStart.x, waypointStart.y, waypointEnd.x, waypointEnd.y);
                 }
             }
@@ -933,7 +935,6 @@ dword NAVIGATOR::Execute(dword delta)
             for (i = 0; i < m_map.m_waypointCount; ++i)
                 m_map.m_waypoints[i] = m_map.m_waypoints[i + 1];
         }
-        return 0;
     }
     return 0;
 }
