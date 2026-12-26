@@ -27,175 +27,143 @@ dword g_geometryCullFlag;                            // 0x44D720
 
 static const double ENGINE_CLIP_EPSILON = 1.0e-10;
 
-static dword LerpColor(dword color0, dword color1, double blend)
+// Inlined helpers.  The reference body has each clip stage expanded in place,
+// so these are statement macros to keep the four copies identical to the
+// reference instruction stream.
+static __forceinline dword LerpColor(dword color0, dword color1, double blend)
 {
-    int alpha0 = (int)(color0 >> 24);
-    int alpha1 = (int)(color1 >> 24);
-    int blue0 = (int)(color0 & 0x000000FF);
-    int blue1 = (int)(color1 & 0x000000FF);
-    int red0 = (int)(color0 & 0x00FF0000);
-    int red1 = (int)(color1 & 0x00FF0000);
-    int green0 = (int)(color0 & 0x0000FF00);
-    int green1 = (int)(color1 & 0x0000FF00);
-
-    int alpha = (int)((double)(alpha1 - alpha0) * blend + (double)alpha0);
-    int blue = (int)((double)(blue1 - blue0) * blend + (double)blue0);
-    int red = (int)((double)(red1 - red0) * blend + (double)red0);
-    int green = (int)((double)(green1 - green0) * blend + (double)green0);
-
-    return ((dword)alpha << 24) | ((dword)red & 0x00FF0000) | ((dword)green & 0x0000FF00) | ((dword)blue & 0x000000FF);
+    int alpha = (int)((double)((int)(color1 >> 24) - (int)(color0 >> 24)) * blend + (double)(int)(color0 >> 24));
+    int blue = (int)((double)((int)(color1 & 0xFF) - (int)(color0 & 0xFF)) * blend + (double)(int)(color0 & 0xFF));
+    int red =
+        (int)((double)((int)(color1 & 0xFF0000) - (int)(color0 & 0xFF0000)) * blend + (double)(int)(color0 & 0xFF0000));
+    int green =
+        (int)((double)((int)(color1 & 0xFF00) - (int)(color0 & 0xFF00)) * blend + (double)(int)(color0 & 0xFF00));
+    return ((dword)alpha << 24) | ((dword)red & 0xFF0000) | ((dword)green & 0xFF00) | ((dword)blue & 0xFF);
 }
 
-static void CopyClipVertex(ENGINE *self, int dst, int src)
-{
-    self->m_clipA[dst] = self->m_clipA[src];
-    self->m_clipB[dst] = self->m_clipB[src];
-    self->m_clipC[dst] = self->m_clipC[src];
-    self->m_clipU[dst] = self->m_clipU[src];
-    self->m_clipV[dst] = self->m_clipV[src];
-    self->m_clipColor0[dst] = self->m_clipColor0[src];
-    self->m_clipColor1[dst] = self->m_clipColor1[src];
-}
+#define COPY_CLIP_VERTEX(dst, src)                                                                                     \
+    {                                                                                                                  \
+        self->m_clipA[dst] = self->m_clipA[src];                                                                       \
+        self->m_clipB[dst] = self->m_clipB[src];                                                                       \
+        self->m_clipC[dst] = self->m_clipC[src];                                                                       \
+        self->m_clipU[dst] = self->m_clipU[src];                                                                       \
+        self->m_clipV[dst] = self->m_clipV[src];                                                                       \
+        self->m_clipColor0[dst] = self->m_clipColor0[src];                                                             \
+        self->m_clipColor1[dst] = self->m_clipColor1[src];                                                             \
+    }
 
 // Intersect the edge prev -> cur with the plane Y = scale * X and write the
 // result to a scratch slot of the polygon arrays.
-static void ComputeIntersection(ENGINE *self, double *clipX, double *clipY, double *clipOther, float scale, int cur,
-                                int prev, int scratch)
-{
-    if (clipX[cur] == clipX[prev])
-        clipX[cur] = clipX[cur] + ENGINE_CLIP_EPSILON;
-
-    double dx = clipX[cur] - clipX[prev];
-    double dy = clipY[cur] - clipY[prev];
-    double intersectionX = (dx * clipY[prev] - dy * clipX[prev]) / ((double)scale * dx - dy);
-
-    clipX[scratch] = intersectionX;
-    clipY[scratch] = (double)scale * intersectionX;
-    clipOther[scratch] = clipOther[prev] + (clipOther[cur] - clipOther[prev]) * (intersectionX - clipX[prev]) / dx;
-
-    double ratio = (intersectionX - clipX[prev]) / dx;
-    self->m_clipU[scratch] = (float)(self->m_clipU[prev] + (self->m_clipU[cur] - self->m_clipU[prev]) * ratio);
-    self->m_clipV[scratch] = (float)(self->m_clipV[prev] + (self->m_clipV[cur] - self->m_clipV[prev]) * ratio);
-    self->m_clipColor0[scratch] = LerpColor(self->m_clipColor0[prev], self->m_clipColor0[cur], ratio);
-    self->m_clipColor1[scratch] = LerpColor(self->m_clipColor1[prev], self->m_clipColor1[cur], ratio);
-}
+#define COMPUTE_INTERSECTION(X, Y, OTHER, SCALE, cur, prev, scratch)                                                   \
+    {                                                                                                                  \
+        if (self->X[cur] == self->X[prev])                                                                             \
+            self->X[cur] = self->X[cur] + ENGINE_CLIP_EPSILON;                                                         \
+        self->X[scratch] =                                                                                             \
+            ((self->X[cur] - self->X[prev]) * self->Y[prev] - (self->Y[cur] - self->Y[prev]) * self->X[prev])          \
+            / ((double)self->SCALE * (self->X[cur] - self->X[prev]) - (self->Y[cur] - self->Y[prev]));                 \
+        self->Y[scratch] = (double)self->SCALE * self->X[scratch];                                                     \
+        self->OTHER[scratch] = self->OTHER[prev]                                                                       \
+                               + (self->OTHER[cur] - self->OTHER[prev]) * (self->X[scratch] - self->X[prev])           \
+                                     / (self->X[cur] - self->X[prev]);                                                 \
+        double ratio = (self->X[scratch] - self->X[prev]) / (self->X[cur] - self->X[prev]);                            \
+        self->m_clipU[scratch] = (float)(self->m_clipU[prev] + (self->m_clipU[cur] - self->m_clipU[prev]) * ratio);    \
+        self->m_clipV[scratch] = (float)(self->m_clipV[prev] + (self->m_clipV[cur] - self->m_clipV[prev]) * ratio);    \
+        self->m_clipColor0[scratch] = LerpColor(self->m_clipColor0[prev], self->m_clipColor0[cur], ratio);             \
+        self->m_clipColor1[scratch] = LerpColor(self->m_clipColor1[prev], self->m_clipColor1[cur], ratio);             \
+    }
 
 // Clip the current polygon against one of the four frustum planes:
 //   plane 0: A*scaleA > C        plane 1: -A*scaleA > C
 //   plane 2: C*scaleB < B        plane 3: -C*scaleB > B
 // The scale fields already carry the sign the reference expects.
-static int ClipAgainstPlane(ENGINE *self, int plane)
+#define CLIP_AGAINST_PLANE(X, Y, OTHER, SCALE, OUT_TEST, INSIDE_TEST)                                                  \
+    {                                                                                                                  \
+        int i = 0;                                                                                                     \
+        int prev;                                                                                                      \
+        while (i < self->m_clipCount)                                                                                  \
+        {                                                                                                              \
+            if ((double)self->SCALE * self->X[i] OUT_TEST self->Y[i])                                                  \
+            {                                                                                                          \
+                prev = i - 1;                                                                                          \
+                if (prev < 0)                                                                                          \
+                    prev = self->m_clipCount - 1;                                                                      \
+                if (!((double)self->SCALE * self->X[prev] OUT_TEST self->Y[prev]))                                     \
+                    break;                                                                                             \
+            }                                                                                                          \
+            ++i;                                                                                                       \
+        }                                                                                                              \
+        if (i >= self->m_clipCount)                                                                                    \
+            return 1;                                                                                                  \
+        COMPUTE_INTERSECTION(X, Y, OTHER, SCALE, i, prev, 7)                                                           \
+        int next = i + 1;                                                                                              \
+        if (next >= self->m_clipCount)                                                                                 \
+            next = 0;                                                                                                  \
+        int cur;                                                                                                       \
+        if ((double)self->SCALE * self->X[next] INSIDE_TEST self->Y[next])                                             \
+        {                                                                                                              \
+            for (int k = self->m_clipCount; k > next; --k)                                                             \
+                COPY_CLIP_VERTEX(k, k - 1)                                                                             \
+            if (i > next)                                                                                              \
+                ++i;                                                                                                   \
+            ++self->m_clipCount;                                                                                       \
+            cur = next;                                                                                                \
+        }                                                                                                              \
+        else                                                                                                           \
+        {                                                                                                              \
+            int candidate = next;                                                                                      \
+            cur = next + 1;                                                                                            \
+            if (cur >= self->m_clipCount)                                                                              \
+                cur = 0;                                                                                               \
+            for (;;)                                                                                                   \
+            {                                                                                                          \
+                if ((double)self->SCALE * self->X[cur] INSIDE_TEST self->Y[cur])                                       \
+                    break;                                                                                             \
+                int deleted = candidate;                                                                               \
+                for (int k = deleted; k < self->m_clipCount - 1; ++k)                                                  \
+                    COPY_CLIP_VERTEX(k, k + 1)                                                                         \
+                --self->m_clipCount;                                                                                   \
+                if (deleted < i)                                                                                       \
+                    --i;                                                                                               \
+                if (deleted < cur)                                                                                     \
+                    --cur;                                                                                             \
+                if (self->m_clipCount <= 2)                                                                            \
+                    return 0;                                                                                          \
+                candidate = cur;                                                                                       \
+                ++cur;                                                                                                 \
+                if (cur >= self->m_clipCount)                                                                          \
+                    cur = 0;                                                                                           \
+            }                                                                                                          \
+        }                                                                                                              \
+        int prev2 = cur - 1;                                                                                           \
+        if (prev2 < 0)                                                                                                 \
+            prev2 = self->m_clipCount - 1;                                                                             \
+        COMPUTE_INTERSECTION(X, Y, OTHER, SCALE, cur, prev2, 8)                                                        \
+        int dst = i + 1;                                                                                               \
+        COPY_CLIP_VERTEX(dst - 1, 7)                                                                                   \
+        if (dst >= self->m_clipCount)                                                                                  \
+            dst = 0;                                                                                                   \
+        COPY_CLIP_VERTEX(dst, 8)                                                                                       \
+        return 1;                                                                                                      \
+    }
+
+static __forceinline int ClipPlane2(ENGINE *self)
 {
-    double *clipX;
-    double *clipY;
-    double *clipOther;
-    float scale;
-    bool greater;
+    CLIP_AGAINST_PLANE(m_clipC, m_clipB, m_clipA, m_planeScaleB, <, >)
+}
 
-    if (plane <= 1)
-    {
-        clipX = self->m_clipA;
-        clipY = self->m_clipC;
-        clipOther = self->m_clipB;
-        scale = self->m_planeScaleA;
-        greater = true;
-    }
-    else
-    {
-        clipX = self->m_clipC;
-        clipY = self->m_clipB;
-        clipOther = self->m_clipA;
-        scale = self->m_planeScaleB;
-        greater = (plane == 3);
-    }
+static __forceinline int ClipPlane3(ENGINE *self)
+{
+    CLIP_AGAINST_PLANE(m_clipC, m_clipB, m_clipA, m_planeScaleB, >, <)
+}
 
-    int vertexCount = self->m_clipCount;
-    if (vertexCount <= 0)
-        return 1;
+static __forceinline int ClipPlane0(ENGINE *self)
+{
+    CLIP_AGAINST_PLANE(m_clipA, m_clipC, m_clipB, m_planeScaleA, >, <)
+}
 
-    int i = 0;
-    while (i < vertexCount)
-    {
-        double lhs = (double)scale * clipX[i];
-        bool out = greater ? (lhs > clipY[i]) : (lhs < clipY[i]);
-        if (out)
-        {
-            int prev = (i == 0) ? vertexCount - 1 : i - 1;
-            double lhsPrev = (double)scale * clipX[prev];
-            bool prevOut = greater ? (lhsPrev > clipY[prev]) : (lhsPrev < clipY[prev]);
-            if (!prevOut)
-                break;
-        }
-        ++i;
-    }
-
-    if (i >= vertexCount)
-        return 1;
-
-    int prev = (i == 0) ? vertexCount - 1 : i - 1;
-    ComputeIntersection(self, clipX, clipY, clipOther, scale, i, prev, 7);
-
-    int next = i + 1;
-    if (next >= vertexCount)
-        next = 0;
-
-    double lhsNext = (double)scale * clipX[next];
-    bool nextInside = greater ? (lhsNext < clipY[next]) : (lhsNext > clipY[next]);
-
-    int cur;
-    if (nextInside)
-    {
-        for (int k = vertexCount - 1; k >= next; --k)
-            CopyClipVertex(self, k + 1, k);
-        ++vertexCount;
-        if (i > next)
-            ++i;
-        cur = next;
-    }
-    else
-    {
-        int candidate = next;
-        cur = next + 1;
-        if (cur >= vertexCount)
-            cur = 0;
-        for (;;)
-        {
-            double lhsCur = (double)scale * clipX[cur];
-            bool curInside = greater ? (lhsCur < clipY[cur]) : (lhsCur > clipY[cur]);
-            if (curInside)
-                break;
-            int deleted = candidate;
-            for (int k = deleted; k < vertexCount - 1; ++k)
-                CopyClipVertex(self, k, k + 1);
-            --vertexCount;
-            if (deleted < i)
-                --i;
-            if (deleted < cur)
-                --cur;
-            if (vertexCount <= 2)
-            {
-                self->m_clipCount = vertexCount;
-                return 0;
-            }
-            candidate = cur;
-            ++cur;
-            if (cur >= vertexCount)
-                cur = 0;
-        }
-    }
-
-    int prev2 = cur - 1;
-    if (prev2 < 0)
-        prev2 = vertexCount - 1;
-    ComputeIntersection(self, clipX, clipY, clipOther, scale, cur, prev2, 8);
-
-    int dst = i + 1;
-    CopyClipVertex(self, dst - 1, 7);
-    if (dst >= vertexCount)
-        dst = 0;
-    CopyClipVertex(self, dst, 8);
-    self->m_clipCount = vertexCount;
-    return 1;
+static __forceinline int ClipPlane1(ENGINE *self)
+{
+    CLIP_AGAINST_PLANE(m_clipA, m_clipC, m_clipB, m_planeScaleA, >, <)
 }
 
 // ---------------------------------------------------------------------------
@@ -644,17 +612,17 @@ void ENGINE::RenderClippedGeometry(int geometryIndex, int meshIndex, dword)
 
 int ENGINE::ClipPolygon()
 {
-    if (g_clipCounts.plane2 != 0 && m_clipCount > 0)
+    if (g_clipCounts.plane2 != 0)
     {
-        if (!ClipAgainstPlane(this, 2))
+        if (!ClipPlane2(this))
             return 0;
     }
 
     m_planeScaleB = -m_planeScaleB;
 
-    if (g_clipCounts.plane3 != 0 && m_clipCount > 0)
+    if (g_clipCounts.plane3 != 0)
     {
-        if (!ClipAgainstPlane(this, 3))
+        if (!ClipPlane3(this))
             return 0;
     }
 
@@ -675,7 +643,7 @@ int ENGINE::ClipPolygon()
         return 0;
     if (outsideCount != 0)
     {
-        if (!ClipAgainstPlane(this, 0))
+        if (!ClipPlane0(this))
             return 0;
     }
 
@@ -696,7 +664,7 @@ int ENGINE::ClipPolygon()
     m_planeScaleA = -m_planeScaleA;
     if (outsideCount != 0)
     {
-        if (!ClipAgainstPlane(this, 1))
+        if (!ClipPlane1(this))
             return 0;
     }
     m_planeScaleA = -m_planeScaleA;
