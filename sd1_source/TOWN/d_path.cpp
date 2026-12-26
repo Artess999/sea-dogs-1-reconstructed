@@ -173,7 +173,7 @@ void TWN_PATH::ResolveText(char *source)
 
 // 0x1000BDB0
 // Expand @key@ tokens from the main INI file (m_dir).
-const char *TWN_PATH::ResolveApp(const char *app, char *source)
+void TWN_PATH::ResolveApp(const char *app, char *source)
 {
     char returned[1024];
     char destination[1024];
@@ -183,7 +183,7 @@ const char *TWN_PATH::ResolveApp(const char *app, char *source)
     const char *segment = source;
     const char *p = TWN_FindToken(source, g_appOpenMarker);
     if (!p)
-        return 0;
+        return;
     do
     {
         strncat(destination, segment, (size_t)(p - segment - 1));
@@ -196,24 +196,22 @@ const char *TWN_PATH::ResolveApp(const char *app, char *source)
         expanded[0] = 0;
         if (returned)
         {
-            unsigned int in = 0;
-            if (strlen(returned) + 1 != 0)
+            for (unsigned int in = 0; in < strlen(returned) + 1; ++in)
             {
-                do
+                // Keep the token cursor anchored to the current segment while expanding.
+                next = segment;
+                char c = returned[in];
+                if (c == '$')
                 {
-                    char c = returned[in];
-                    if (c == '$')
-                    {
-                        strcat(expanded, m_language);
-                        out = (unsigned int)strlen(expanded);
-                    }
-                    else
-                    {
-                        expanded[out++] = c;
-                    }
+                    strcat(expanded, m_language);
+                    out = (unsigned int)strlen(expanded);
                     expanded[out] = 0;
-                    ++in;
-                } while (in < strlen(returned) + 1);
+                }
+                else
+                {
+                    expanded[out++] = c;
+                    expanded[out] = 0;
+                }
             }
             strcpy(returned, expanded);
         }

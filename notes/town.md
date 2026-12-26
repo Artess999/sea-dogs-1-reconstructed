@@ -1487,26 +1487,28 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   inlined `strcpy(source, destination)`.
 - Added a file-local inline `SplitPathToken` with the exact `TWN_SplitToken`
   body (`if (!s || !out || !delim) return 0`, `remaining--` loop, ternary
-  `s + 1 : s`) and rewrote `ResolveApp` to the reference control flow: early
-  `if (!p) return 0;`, `do { ... } while (p);`, helper result in `next`,
-  `segment = next` before the profile read, same failure-return behavior as
-  `ResolveTemplate` (`strcpy` tail), and the reference `in < strlen(returned)
-  + 1` loop condition. This removes the manual split code, the `memcpy`
-  `result` pair and the `<=`-condition residue.
-- `TWN_PATH::ResolveApp` rose from **60.81% to 82.85%**; re-measured TOWN
-  Accuracy/Progress **92.82% / 92.82%**, Implemented 210/210, perfect function
-  rows 171/210. Remaining residue is a VC6 register-coloring tie-break: the
-  reference keeps `this` in `ebx` and spills `next`/`segment` to the two
-  scalar slots, while our build spills `this` and keeps `next` in `ebx` (the
-  helper, expansion loop, tail copy and all branches/calls are instruction-
-  identical otherwise). Source-shape variants tested against the real
-  compiler (helper declaration forms, pointer scopes/declarations, name-hash
-  renames, loop forms, aliases, register keyword and early-return layouts)
-  all canonicalize to the same spill choice.
-- Naming recheck: decorated symbol `?ResolveApp@TWN_PATH@@QAEPBDPBDPAD@Z`
-  confirms `const char *__thiscall TWN_PATH::ResolveApp(const char *, char *)`;
-  no reference TOWN DLL string mentions `ResolveApp`, `segment`, `next`,
-  `SplitPathToken` or the local buffer names, so the semantic names are kept.
+  `s + 1 : s`) and kept the reference control flow: early `if (!p) return;`,
+  helper result in `next`, `segment = next` before the profile read, `strcpy`
+  tail, and the reference `in < strlen(returned) + 1` loop condition.
+- The reference has one shared epilogue on both paths with no EAX setup, so
+  `ResolveApp` is `void` (`?ResolveApp@TWN_PATH@@QAEXPBDPAD@Z`); updated
+  `TOWN.h` and the catalogue symbol.
+- The `$` language expansion loop is the same clean `for (unsigned int in = 0;
+  in < strlen(returned) + 1; ++in)` form as `GetKey`/`GetKeyInto`, with the
+  terminator store in each branch. Re-anchoring `next = segment` at loop entry
+  (a no-op invariant between the two semantic token pointers, eliminated by
+  C2) keeps the tail comparison on the `segment` variable; this reproduces the
+  reference allocation (`this` in `ebx`, `next` and `segment` in the two stack
+  slots, tail loading `segment` from `[esp+0x14]`) and the full 221-instruction
+  body.
+- `TWN_PATH::ResolveApp` is now **100.00%**; re-measured TOWN
+  Accuracy/Progress **99.93% / 99.93%**, Implemented 210/210, `.text` parity
+  `0x1854a` bytes on both sides, `datacmp` 862 variables / 0 issues, 10/10
+  vtables 100%, `verexp` empty, `annotations_lint --strict` clean.
+- Naming recheck: the reference TOWN DLL carries no exported symbol for this
+  method; no reference TOWN DLL string mentions `ResolveApp`, `segment`,
+  `next`, `SplitPathToken` or the local buffer names, so the semantic names
+  are kept.
 
 ## `TWN_SHIPYARD::UpdateMode` exact match (2026-12-24)
 

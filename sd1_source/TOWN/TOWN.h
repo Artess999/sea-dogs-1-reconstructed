@@ -508,7 +508,7 @@ public:
     ~TWN_PATH();
     void ResolveTemplate(char *source);
     void ResolveKey(char *buffer, const char *token);
-    const char *ResolveApp(const char *app, char *source);
+    void ResolveApp(const char *app, char *source);
     void ReadKey(const char *app, const char *key, char *out);
     char *GetKey(const char *app, const char *key);
     void GetKeyInto(const char *app, const char *key, char *source);
