@@ -142,8 +142,7 @@ void WS_BUTTON::SetText()
     {
         double h = (flags & 2) ? ((double)m_screenWidth * 0.0054 + 4.0) : 0.0;
 
-        double right = (double)m_rect.left + h;
-        m_rect.right = (float)right;
+        m_rect.right = m_rect.left + h;
 
         long width = (long)m_api->MeasureText(0, m_data);
 

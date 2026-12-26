@@ -4,8 +4,8 @@ Status: **CLOSED** (first pass 2026-12-14; `Realize`, `f4`, `f5` and
 `ProcessMessage` closed 2026-12-18). 16 rows with the CRT startup; Accuracy
 **100.00%**, Progress **100.00%**, Implemented 16/16; `datacmp` 3 variables /
 0 issues, `verexp` empty, both vtables 100, audits clean. Fourteen rows are raw
-100 (`Realize`, `f4`, `f5` and `ProcessMessage` all exact); `Init` is raw
-96.81 effective 100 and `SetText` raw 98.65 effective 100. The target row
+100 (`Realize`, `f4`, `f5`, `SetText` and `ProcessMessage` all exact); `Init`
+is raw 96.81 effective 100. The target row
 carries `/Ow`; it raised Accuracy 97.70 -> 97.99 before the named-row closure
 passes. `f4` closed by restoring the reference helper as a free `__fastcall
 SetBox(RECT_F r, WS_BOX * box)` (rectangle argument first, box pointer
@@ -17,7 +17,7 @@ the shared `done:` exit and the reference declaration order.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 16/16 (14 rows raw exact; `Init` raw 0.9681 / effective 100, `SetText` raw 0.9865 / effective 100) |
+| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 16/16 (15 rows raw exact; `Init` raw 0.9681 / effective 100) |
 | toolchain | reference has **two** module objects (0x0b/8447) and **5** LNK 5.12 entries (0x13/8034) against 3 in the other WS modules; fingerprint SP3 |
 
 ## Inventory
@@ -38,7 +38,7 @@ the shared `done:` exit and the reference declaration order.
 | 0x100011f0 | `Init` (318 B) | `?Init@WS_BUTTON@@UAEKPAX@Z` | 96.81 raw / effective 100 |
 | 0x10001330 | `Realize` (191 B) | `?Realize@WS_BUTTON@@UAEKK@Z` | 100 |
 | 0x100013f0 | slot 4, draw pass (503 B) | `?f4@WS_BUTTON@@UAEKKK@Z` | 100 |
-| 0x100015f0 | `SetText` (291 B) | `?SetText@WS_BUTTON@@QAEXXZ` | 98.65 raw / effective 100 |
+| 0x100015f0 | `SetText` (291 B) | `?SetText@WS_BUTTON@@QAEXXZ` | 100 |
 | 0x10001720 | `ProcessMessage` (503 B) | `?ProcessMessage@WS_BUTTON@@UAEKPAUMESSAGE@@@Z` | 100 |
 | 0x10001940 | slot 5, mouse (383 B) | `?f5@WS_BUTTON@@UAEKKKK@Z` | 100 |
 
@@ -279,6 +279,22 @@ six CRT functions and each needs a marker at its own reference address (from
 prologue again: our build saves `esi`/`edi` before the NULL check, the reference
 after it.
 
+## `SetText` raw 100 (2026-12-26)
+
+The final 3 diff lines were the x87 store of `m_rect.right` scheduled before
+`mov eax,[ecx]; push edx; push 0` instead of after `push 0`. The reference source
+assigns the double expression straight to the float field:
+
+```c
+m_rect.right = m_rect.left + h;
+```
+
+A separate `double right` local or an explicit `(float)` cast changes VC6's
+scheduler and restores the earlier store, keeping the row at 0.9865. The direct
+form matches the reference exactly (291 bytes, raw 1.0000); it keeps the C4244
+double-to-float warning at `/W3`, which is expected because the binary has no
+alternative cast shape with this schedule.
+
 ## `SetText` 0.8456 -> 0.9730: one hoist
 
 The row's diff was the widget pointer being read twice - once for the flag-0x80
@@ -474,7 +490,7 @@ Closure checks:
 
 | item | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 16/16 (14 rows raw exact; `Init` raw 96.81 / effective 100, `SetText` raw 98.65 / effective 100) |
+| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 16/16 (15 rows raw exact; `Init` raw 96.81 / effective 100) |
 | `datacmp --all` | 3 variables / 0 issues |
 | `verexp` | empty |
 | `vtable` | 2 tables, 100% |
