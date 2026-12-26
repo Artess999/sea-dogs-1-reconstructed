@@ -334,22 +334,28 @@ Current open rows (6), `Accuracy` per row:
 6. `CANNON::LoadCannon` **98.57** - the reference stores the `FindItemIndex`
     result into a local (`ammoIndex` at `-0x14`), which is now restored; the
     only remaining diff is the frame size (`sub esp, 0x18` vs `0x14`): one
-    unaccessed 4-byte dead-local slot at `-0x18` before the catch
-    `exceptionCode`/throw-temporary slots (same class as `LAND_SECTOR`,
+    unaccessed 4-byte dead-local slot at `-0x18`, shifting our catch
+    `exceptionCode` (`-0x18` -> reference `-0x1c`) and `throw 0` temp
+    (`-0x1c` -> reference `-0x20`) by 4 bytes (same class as `LAND_SECTOR`,
     documented there). Adding a dummy local to reserve it is forbidden; all
     live instructions, returns, active/consume/strcmpi logic and both catch
     funclets match modulo that slot shift. Canonical name/parameter rechecked
     against the reference log string `"CANNON::LoadCannon(long idx)"`; kept.
-    REA IDA (`ref/rea/ida/CANNON`) and Ghidra confirm the complete body and
-    the unaccessed frame slot. Compiler-source/probe check with the module
-    flags: VC6 `/Od` (`assign_temp_homes_in_reference_order`,
-    `pack_frame_locals`) reserves a 4-byte frame home for a declared local
-    even when unreferenced; a probe with an unreferenced local in the `try`
-    block reproduces the reference offsets (dead slot at `-0x18`, catch
-    `exceptionCode` at `-0x1c`, `throw 0` temp at `-0x20`). The slot is
-    therefore an extra dead local declaration in the original source, not a
-    missing statement or hidden compiler temporary; the clean source remains
-    at 98.57%.
+    REA IDA (`ref/rea/ida/CANNON/asm/10003E20.asm`) and Ghidra pseudocode
+    confirm the complete body and the unaccessed frame slot. Compiler-source/
+    probe check with the module flags: C1XX emits all scope locals and C2
+    `read_function_symbols`/`fe_symbol_assign_frame` reserves a 4-byte frame
+    home for an unreferenced auto local
+    (`c1xx/declarations/hash_scope_emit_il.c`,
+    `c2/ilread/read_function_symbols.c`, `c2/ir/fe_symbol_assign_frame.c`); a
+    probe with an unreferenced local in the `try` block reproduces the
+    reference offsets exactly (dead slot at `-0x18`, catch `exceptionCode` at
+    `-0x1c`, `throw 0` temp at `-0x20`, frame `0x18`), while expression-shape
+    variants (`== 0`, ternary, cast), alias locals and a `const` local either
+    leave the frame at `0x14` or add stack stores. The slot is therefore an
+    extra dead local declaration in the original source, not a missing
+    statement or hidden compiler temporary; the clean source remains at
+    98.57%.
 
 ## Audit
 
