@@ -203,6 +203,19 @@ the rest of the module's rows are unchanged. `~BLOOD` went 31.88 -> 100 and
    `count` at `[P+0x18]`). No statement, call, handler or x87 operation is
    missing; both remaining differences are VC6 scheduler/frame-layout
    tie-breaks.
+   Recheck against `D:/msvc6-research/MSVC6-decomp`: `order_stack_object` /
+   `pack_stack_slots` order scalar slots by stack-operand reference count and
+   encounter order before `schedule_instructions`; the scheduler splits the
+   block into 0x51-tuple windows (`sched_region_end`) and schedules ready
+   nodes by DAG height with tuple-index tie-breaks. Local names, declaration
+   order, `long`/`dword` spellings, cast placement, loop/if forms, constant
+   store placement, `register`, aliases, `static __inline` helpers and all
+   tested VC6 codegen flags (`/Oa`, `/Ob2`, `/Os`, `/Op`, `/Ox`, `/G4`-`/G6`,
+   `/Ow`, explicit `/O2` flag set, mixed RTM front end) leave the scalar slot
+   layout unchanged or reduce the match; moving the constant stores to the
+   reference's scheduled positions requires interleaving them inside x87
+   terms, which changes the lowering (`fadd`/`fstp st(0)`) and drops the row to
+   88.36. No clean source form found that closes either tie-break.
 2. **`BLOOD_ITEM::Update` 85.17 (current report).** All velocity, fall, flag, shade clamp,
    colour and service calls are present, and the `void` signature/0x0C frame
    match the reference. The reference stores the velocity update with

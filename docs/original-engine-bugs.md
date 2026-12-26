@@ -609,3 +609,23 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
 - Reconstruction status: preserved verbatim to match `ref/` (no fallback
   `return`; no final `return`; the reference 318-instruction body matches at
   100.00%).
+
+### 33. `BLOOD::Spawn` returns an undefined value on early-exit paths (`Blood`, `0x100012a0`)
+
+- Source: `sd1_source/Blood/BLOOD.cpp`, `BLOOD::Spawn`.
+- The function returns `dword` but its only `return` statement is inside the
+  frame loop (`return apiResult` after the frame-count test). The null
+  `targetNode`, negative `modelId` and `GetFrameCount <= 0` branches all jump
+  to the shared epilogue without setting EAX, so the returned value is the
+  leftover register: 0 from `GetEntity` on the null path, the `targetNode`
+  pointer on the negative-id path, and the frame count on the non-positive
+  path.
+- Evidence: `ref/rea/ida/Blood/asm/100012A0.asm`: `0x100012c2` / `0x100012d1`
+  / `0x100012f1` jump to the shared epilogue at `0x100015b2`, which has no
+  `xor eax,eax`; `0x100012a0` body has no other `ret`. Our build reproduces
+  the same VC6 C4715 warning.
+- Effect: undefined C++ return value on all failure/non-positive paths (in
+  practice the last result in EAX); `BLOOD::ProcessMessage` ignores the
+  return value, so the game does not observe it.
+- Reconstruction status: preserved verbatim to match `ref/` (`return` only in
+  the loop; no fallback return).
