@@ -305,12 +305,11 @@ int __fastcall BuildStrip(TRAIL_PARTICLE *prevParticle, TRAIL_PARTICLE *currPart
     g_lineA.d = g_lineA.nz * prevParticle->z + g_lineA.nx * prevParticle->x;
     g_lineB.d = g_lineB.nz * currParticle->z + g_lineB.nx * currParticle->x;
 
-    float edge1Dz = currParticle->leftZ - prevParticle->leftZ;
-    float edge1NegDz = -edge1Dz;
+    float edge1NegDz = -(currParticle->leftZ - prevParticle->leftZ);
     g_edge1Line.nz = currParticle->leftX - prevParticle->leftX;
     float invLen = 1.0f / (float)sqrt(g_edge1Line.nz * g_edge1Line.nz + edge1NegDz * edge1NegDz);
     g_edge1Line.nx = edge1NegDz * invLen;
-    g_edge1Line.nz *= invLen;
+    g_edge1Line.nz = g_edge1Line.nz * invLen;
     g_edge1Line.d = g_edge1Line.nx * prevParticle->leftX + g_edge1Line.nz * prevParticle->leftZ;
 
     float edge2Dz = currParticle->rightZ - prevParticle->rightZ;
@@ -321,7 +320,7 @@ int __fastcall BuildStrip(TRAIL_PARTICLE *prevParticle, TRAIL_PARTICLE *currPart
     g_edge2Line.nz = g_edge2Line.nz * invLen;
     g_edge2Line.d = g_edge2Line.nz * prevParticle->rightZ + g_edge2Line.nx * prevParticle->rightX;
 
-    float lineCross = g_lineA.nx * g_lineB.nz - g_lineA.nz * g_lineB.nx;
+    float lineCross = g_lineB.nz * g_lineA.nx - g_lineB.nx * g_lineA.nz;
     if (fabsf(lineCross) <= 0.0000099999997f)
     {
         float edgeCross = g_edge2Line.nz * g_edge1Line.nx - g_edge2Line.nx * g_edge1Line.nz;
@@ -379,7 +378,10 @@ int __fastcall BuildStrip(TRAIL_PARTICLE *prevParticle, TRAIL_PARTICLE *currPart
             g_projectionMode = 5;
             g_edgeLengthScale = dx * dx + dz * dz;
             if (g_edgeLengthScale != 0.0f)
-                g_edgeLengthScale = 1.0f / (float)sqrt(g_edgeLengthScale);
+            {
+                float invScale = 1.0f / (float)sqrt(g_edgeLengthScale);
+                g_edgeLengthScale = invScale;
+            }
             else
                 g_projectionMode = 1;
         }
@@ -388,8 +390,6 @@ int __fastcall BuildStrip(TRAIL_PARTICLE *prevParticle, TRAIL_PARTICLE *currPart
     int outCount = 0;
     int candidateIndex = 0;
     int *candidatePtr = g_candidates;
-    if (g_renderDesc.candidateCount <= 0)
-        return 0;
     while (candidateIndex < (int)g_renderDesc.candidateCount)
     {
         if (outCount >= 2048)
@@ -440,25 +440,22 @@ int __fastcall BuildStrip(TRAIL_PARTICLE *prevParticle, TRAIL_PARTICLE *currPart
             else
             {
                 int outVertexCount = 0;
-                if (g_polyCount)
+                dword next = 1;
+                for (dword i = 0; i < g_polyCount; ++i)
                 {
-                    dword next = 1;
-                    for (dword i = 0; i < g_polyCount; ++i)
+                    if (g_polyCur[i].flag)
                     {
-                        if (g_polyCur[i].flag)
-                        {
-                            g_polyOut[outVertexCount++].CopyXYZ(g_polyCur[i]);
-                        }
-                        dword nextIndex = next;
-                        if (nextIndex >= g_polyCount)
-                            nextIndex = 0;
-                        if (g_polyCur[i].flag != g_polyCur[nextIndex].flag)
-                        {
-                            IntersectClipVertices(&g_polyCur[i], &g_polyCur[nextIndex], &g_polyOut[outVertexCount]);
-                            ++outVertexCount;
-                        }
-                        ++next;
+                        g_polyOut[outVertexCount++].CopyXYZ(g_polyCur[i]);
                     }
+                    dword nextIndex = next;
+                    if (nextIndex >= g_polyCount)
+                        nextIndex = 0;
+                    if (g_polyCur[i].flag != g_polyCur[nextIndex].flag)
+                    {
+                        IntersectClipVertices(&g_polyCur[i], &g_polyCur[nextIndex], &g_polyOut[outVertexCount]);
+                        ++outVertexCount;
+                    }
+                    ++next;
                 }
                 g_polyCount = outVertexCount;
                 TRAIL_CLIP_VERTEX *swapBuffer = g_polyCur;
@@ -516,7 +513,8 @@ int __fastcall BuildStrip(TRAIL_PARTICLE *prevParticle, TRAIL_PARTICLE *currPart
                     {
                         float dx = prevParticle->leftX - outAx;
                         float dz = prevParticle->leftZ - outAz;
-                        vertex[0].u = sqrt(dx * dx + dz * dz) * g_edgeLengthScale;
+                        float dist = sqrt(dx * dx + dz * dz);
+                        vertex[0].u = dist * g_edgeLengthScale;
                     }
                     else
                     {
@@ -527,7 +525,8 @@ int __fastcall BuildStrip(TRAIL_PARTICLE *prevParticle, TRAIL_PARTICLE *currPart
                 {
                     float dx = currParticle->leftX - outAx;
                     float dz = currParticle->leftZ - outAz;
-                    vertex[0].u = sqrt(dx * dx + dz * dz) * g_edgeLengthScale;
+                    float dist = sqrt(dx * dx + dz * dz);
+                    vertex[0].u = dist * g_edgeLengthScale;
                 }
                 float spanX = outAx - outBx;
                 float spanZ = outAz - outBz;
@@ -536,7 +535,8 @@ int __fastcall BuildStrip(TRAIL_PARTICLE *prevParticle, TRAIL_PARTICLE *currPart
                 {
                     float dz = vertex[0].z - outAz;
                     float dx = vertex[0].x - outAx;
-                    vertex[0].v = sqrt((dx * dx + dz * dz) / denom);
+                    float vValue = sqrt((dx * dx + dz * dz) / denom);
+                    vertex[0].v = vValue;
                 }
                 else
                 {
@@ -556,9 +556,8 @@ int __fastcall BuildStrip(TRAIL_PARTICLE *prevParticle, TRAIL_PARTICLE *currPart
             }
             {
                 float alphaValue = alphaDiff * vertex[0].v + prevParticle->opacity;
-                vertex[0].diffuse =
-                    (int)(alphaValue * g_colorPtr[2])
-                    | (((int)(alphaValue * g_colorPtr[1]) | ((int)(alphaValue * g_colorPtr[0]) << 8)) << 8);
+                vertex[0].diffuse = ((int)(alphaValue * g_colorPtr[0]) << 16) | ((int)(alphaValue * g_colorPtr[1]) << 8)
+                                    | (int)(alphaValue * g_colorPtr[2]);
             }
 
             vertex[1].specular = 0xFF000000;
@@ -575,7 +574,8 @@ int __fastcall BuildStrip(TRAIL_PARTICLE *prevParticle, TRAIL_PARTICLE *currPart
                     {
                         float dx = prevParticle->leftX - outAx;
                         float dz = prevParticle->leftZ - outAz;
-                        vertex[1].u = sqrt(dx * dx + dz * dz) * g_edgeLengthScale;
+                        float dist = sqrt(dx * dx + dz * dz);
+                        vertex[1].u = dist * g_edgeLengthScale;
                     }
                     else
                     {
@@ -586,7 +586,8 @@ int __fastcall BuildStrip(TRAIL_PARTICLE *prevParticle, TRAIL_PARTICLE *currPart
                 {
                     float dx = currParticle->leftX - outAx;
                     float dz = currParticle->leftZ - outAz;
-                    vertex[1].u = sqrt(dx * dx + dz * dz) * g_edgeLengthScale;
+                    float dist = sqrt(dx * dx + dz * dz);
+                    vertex[1].u = dist * g_edgeLengthScale;
                 }
                 float spanX = outAx - outBx;
                 float spanZ = outAz - outBz;
@@ -595,7 +596,8 @@ int __fastcall BuildStrip(TRAIL_PARTICLE *prevParticle, TRAIL_PARTICLE *currPart
                 {
                     float dz = vertex[1].z - outAz;
                     float dx = vertex[1].x - outAx;
-                    vertex[1].v = sqrt((dx * dx + dz * dz) / denom);
+                    float vValue = sqrt((dx * dx + dz * dz) / denom);
+                    vertex[1].v = vValue;
                 }
                 else
                 {
@@ -612,9 +614,8 @@ int __fastcall BuildStrip(TRAIL_PARTICLE *prevParticle, TRAIL_PARTICLE *currPart
             }
             {
                 float alphaValue = alphaDiff * vertex[1].v + prevParticle->opacity;
-                vertex[1].diffuse =
-                    (int)(alphaValue * g_colorPtr[2])
-                    | (((int)(alphaValue * g_colorPtr[1]) | ((int)(alphaValue * g_colorPtr[0]) << 8)) << 8);
+                vertex[1].diffuse = ((int)(alphaValue * g_colorPtr[0]) << 16) | ((int)(alphaValue * g_colorPtr[1]) << 8)
+                                    | (int)(alphaValue * g_colorPtr[2]);
             }
 
             vertex[2].specular = 0xFF000000;
@@ -631,7 +632,8 @@ int __fastcall BuildStrip(TRAIL_PARTICLE *prevParticle, TRAIL_PARTICLE *currPart
                     {
                         float dx = prevParticle->leftX - outAx;
                         float dz = prevParticle->leftZ - outAz;
-                        vertex[2].u = sqrt(dx * dx + dz * dz) * g_edgeLengthScale;
+                        float dist = sqrt(dx * dx + dz * dz);
+                        vertex[2].u = dist * g_edgeLengthScale;
                     }
                     else
                     {
@@ -642,7 +644,8 @@ int __fastcall BuildStrip(TRAIL_PARTICLE *prevParticle, TRAIL_PARTICLE *currPart
                 {
                     float dx = currParticle->leftX - outAx;
                     float dz = currParticle->leftZ - outAz;
-                    vertex[2].u = sqrt(dx * dx + dz * dz) * g_edgeLengthScale;
+                    float dist = sqrt(dx * dx + dz * dz);
+                    vertex[2].u = dist * g_edgeLengthScale;
                 }
                 float spanX = outAx - outBx;
                 float spanZ = outAz - outBz;
@@ -651,7 +654,8 @@ int __fastcall BuildStrip(TRAIL_PARTICLE *prevParticle, TRAIL_PARTICLE *currPart
                 {
                     float dz = vertex[2].z - outAz;
                     float dx = vertex[2].x - outAx;
-                    vertex[2].v = sqrt((dx * dx + dz * dz) / denom);
+                    float vValue = sqrt((dx * dx + dz * dz) / denom);
+                    vertex[2].v = vValue;
                 }
                 else
                 {
@@ -668,9 +672,8 @@ int __fastcall BuildStrip(TRAIL_PARTICLE *prevParticle, TRAIL_PARTICLE *currPart
             }
             {
                 float alphaValue = alphaDiff * vertex[2].v + prevParticle->opacity;
-                vertex[2].diffuse =
-                    (int)(alphaValue * g_colorPtr[2])
-                    | (((int)(alphaValue * g_colorPtr[1]) | ((int)(alphaValue * g_colorPtr[0]) << 8)) << 8);
+                vertex[2].diffuse = ((int)(alphaValue * g_colorPtr[0]) << 16) | ((int)(alphaValue * g_colorPtr[1]) << 8)
+                                    | (int)(alphaValue * g_colorPtr[2]);
             }
             ++outCount;
         }
