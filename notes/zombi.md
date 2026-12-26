@@ -214,14 +214,27 @@ tie-breaks under `/Od /Og /O1-style /Ob1`:
    The right-slide guard is the positive `if (rightHit <= 1.0f &&
    frontRightHit <= 1.0f)` form; this keeps `rightSideBlocked` in its
    reference stack slot and raised the row 66.73 -> 67.27 (frame `0x7c` ->
-   `0x80`). Residual is stack-slot placement: ref frame `0xa4` has separate
-   slots for `v59`/`v60`/`v61`/`v72` and temp holes; ours is `0x80` because
-   VC6 propagates/fuses single-use values (`xComponent`/`frontProbeX`/
-   `rightZDirection`/`leftZDirection`) and merges non-overlapping scalar slots,
-   plus x87 scheduling/argument spawn order. Declaration scope/order, explicit
-   float casts, block-local double/cast style, alias flags, and float vs double
-   variants were tested; all-float function-scope locals with the positive
-   guard are best.
+   `0x80`). Residual is stack-slot placement and x87 scheduling: ref frame
+   `0xa4` has 37 referenced 4-byte slots (`0x10..0xb0`: centerPos/probes,
+   targetPair, hit/flags and dedicated `xComponent`/`xVector`/`frontProbeX`/
+   `leftZDirection`/`rightZDirection` homes) plus unreferenced slots at
+   `0x30`/`0x3c`/`0x94`/`0x98`; ours is `0x80` because VC6 globally forwards/
+   fuses the single-use temp values and colors them into dead hit/flag slots
+   (`xVector` into `centerHit`, etc.), so `pack_stack_slots` stays at the
+   `0x80` boundary and never runs the `>0x80` density sort. Compiler-source
+   recheck (`c2/frame/pack_stack_slots.c`, `sort_stack_slots_by_density.c`,
+   `c2/driver/compile_functions.c`): stack layout runs before
+   `schedule_instructions`/`late_stack_temp_forwarding`, so the extra reference
+   spills are upstream IR/liveness differences, not a layout-only tie-break.
+   Removing `/Od` (effective `/O2`), toggling `/Oa`/`/Ow`/`/Oi`/`/Ot`/`/Os`/
+   `/Ox`/`/Op`/`/Ob`/`/G5`/`/G6`, `#pragma optimize` letters
+   (`a`/`w`/`s`/`i`/`t`/`g`), array declaration order, block-local/shared
+   scopes, explicit float casts, `const float &` bindings, double temp types,
+   and slide-statement permutations all keep the `0x80` frame (or regress the
+   match); only prohibited artificial `volatile` forces the extra homes (and
+   still stops at 67.86). All reference arguments/fields/branches and float
+   literals are present, so this remains the largest compiler codegen residue
+   in the target.
 4. **`ZOMBI::Execute` 98.93**: every call, field, literal, branch and switch
    arm is present and the whole body now matches the reference instruction for
    instruction, including the tracking/point-target nested `else` chain with
