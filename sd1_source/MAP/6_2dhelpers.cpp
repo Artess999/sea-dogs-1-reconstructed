@@ -528,38 +528,41 @@ int MAP_UI_MANAGER::UiDispatch(int event, int wParam, int lParam)
     POINT pt;
     MapGetCursor(&pt);
     int index = 0;
-    MAP_WINDOW_BASE **p = widgets;
-    for (;;)
+    int hit;
+    if (count > 0)
     {
-        if (index >= count)
+        for (;;)
         {
-            index = -1;
-            break;
+            if (index >= count)
+            {
+                index = -1;
+                break;
+            }
+            MAP_WINDOW_BASE *w = widgets[index];
+            RECT rc = w->m_screenRect;
+            OffsetRect(&rc, w->m_offsetX, w->m_offsetY);
+            if (PtInRect(&rc, pt) || widgets[index]->m_modal)
+                break;
+            ++index;
         }
-        MAP_WINDOW_BASE *w = *p;
-        RECT rc = w->m_screenRect;
-        OffsetRect(&rc, w->m_offsetX, w->m_offsetY);
-        if (PtInRect(&rc, pt) || (*p)->m_modal)
-            break;
-        ++index;
-        ++p;
+        hit = index;
+    }
+    else
+    {
+        hit = -1;
     }
     if (active >= 0)
-        index = active;
+        hit = active;
     if (active < 0 && pressed >= 0 && event != WM_MOUSEMOVE)
-        index = pressed;
-    if (widgets[0]->m_modal && index != 0)
+        hit = pressed;
+    if (widgets[0]->m_modal && hit != 0)
         return 1;
-    if (index >= 0)
-        widgets[index]->ProcessMessage(event, wParam, lParam);
+    if (hit >= 0)
+    {
+        widgets[hit]->ProcessMessage(event, wParam, lParam);
+    }
     switch (event)
     {
-        case WM_LBUTTONUP:
-        {
-            pressed = active;
-            active = -1;
-            return 1;
-        }
         case WM_LBUTTONDOWN:
         {
             MapGetCursor(&pt);
@@ -596,6 +599,12 @@ int MAP_UI_MANAGER::UiDispatch(int event, int wParam, int lParam)
                 ++index;
             }
             active = index;
+            break;
+        }
+        case WM_LBUTTONUP:
+        {
+            pressed = active;
+            active = -1;
             break;
         }
     }

@@ -2940,3 +2940,41 @@ the semantic names are kept.
 Measured after a full MAP rebuild: `.text 0x1929a bytes on both sides`; reccmp
 `--nolib` row **100.00%**; Accuracy **98.75%**, Progress **97.27%**,
 Implemented **98.49% (196 / 199)**; analysis parity clean.
+
+## MAP_UI_MANAGER::UiDispatch exact match (2026-12-26)
+
+REA IDA disassembly `0x10011820` (`0x10011820..0x10011A49`, 554 bytes, 205
+instructions) confirms the reconstruction is functionally identical: reject
+`count <= 0` with 1; clear `pressed` on `WM_LBUTTONDOWN`; refresh the cursor
+with `MapGetCursor`; scan widgets for the first containing rect or modal
+window, then override the hit with `active` and independently with `pressed`
+when `active < 0 && pressed >= 0 && event != WM_MOUSEMOVE`; reject when
+`widgets[0]->m_modal && hit != 0`; dispatch the virtual
+`ProcessMessage(event, wParam, lParam)` on a valid hit; and handle the switch
+cases `WM_LBUTTONDOWN` (refresh cursor, scan, `UiBringToFront`, refresh
+cursor, scan, set `active`) and `WM_LBUTTONUP` (`pressed = active;
+active = -1`).
+
+The row closed from raw 99.51% to **100.00%** (empty diff, 205 instructions)
+by mirroring the verified TOWN/RANSACK `UiDispatch` source shape:
+
+- The first scan resolves `int hit` alongside the scan counter `index`
+  (`if (count > 0) { for (;;) { ... } hit = index; } else hit = -1;`) using
+  array-indexed `widgets[index]`; the `active`/`pressed` overrides, modal check
+  and `ProcessMessage` call use `hit`. This reproduces the reference `ebx`
+  index / `edi` pointer coloring and the `jle` targeting the shared
+  `or ebx,-1` exhaustion block.
+- `WM_LBUTTONUP` writes `pressed = active; active = -1;` and breaks to the
+  shared `return 1`, matching the reference `ecx` temporary store order.
+
+Naming recheck: the canonical decorated symbol
+`?UiDispatch@MAP_UI_MANAGER@@QAEHHHH@Z` confirms
+`int __thiscall MAP_UI_MANAGER::UiDispatch(int, int, int)`; no reference MAP
+string mentions `UiDispatch`, `event`, `wParam`, `lParam` or `hit`, so the
+canonical method name and semantic local names are retained.
+
+Measured after a full MAP rebuild: `.text 0x1926a bytes on both sides`; reccmp
+`--nolib` row **100.00%**; Accuracy **99.57%**, Progress **98.07%**,
+Implemented **98.49% (196 / 199)**; `datacmp` 749 variables / 0 issues;
+`verexp` empty; analysis parity clean; annotations lint clean; the row left
+the matching method queue.
