@@ -2329,3 +2329,37 @@ inline `__asm` blocks in four ENGINE bodies.
 - Verification: `reccmp --nolib` SetSoundParam **72.15%**, ENGINE
   Accuracy/Progress **92.62%**, Implemented **545/545**; method queue entry
   marked done as below 100 after the residue above was recorded.
+
+## ENGINE_LIGHT_ITEM::ApplySpecular (2026-12-26)
+
+- `ENGINE_LIGHT_ITEM::ApplySpecular` (`0x417040`, 1272 bytes) is raised from
+  30.61% to **34.50%**. REA (`ref/rea/ida/ENGINE/asm/417040.asm`, Ghidra
+  `417040.c`) confirms the range/distance rejection, base colour scaling,
+  per-submesh centre distance and inverse-transform of the light vector,
+  per-vertex normal dot and squared-distance specular attenuation with
+  `expHalf = (exponent + 1.0) * -0.5`, record append with the 256-entry
+  capacity growth, colour accumulation/clamping, and the trailing `0x2000000`
+  vertex mark, `0x20` submesh mark and `g_lightPassCounterB` increment.
+- Functional fix from REA: group creation leaves the `G10_LIGHT_GROUP::selection`
+  field untouched in the reference; the previous source called
+  `GetAnimIndex` and stored it. That write is removed. The matrix/local
+  expressions use the reference evaluation order for the FPU chains and the
+  inner vertex loop indexes `ViewAs<G10_GEOM_VERTEX>(keyBase)[vi]` directly.
+- Naming recheck: the canonical symbol
+  `?ApplySpecular@ENGINE_LIGHT_ITEM@@QAEXHPAUG10_LAYER_NODE@@@Z` confirms the
+  class and `(int, G10_LAYER_NODE *)` signature; the first argument is unused
+  in the reference body, and no reference string names the method or its
+  parameters.
+- Remaining residue is compiler codegen, not missing logic: the reference has
+  an EBP frame (`sub esp, 0x78`), extra spill copies, and six direct
+  `fistp dword [ebp-var_2C]` conversions, while clean C with
+  `TruncToDword` emits `__ftol` calls in an FPO body (`0x68` frame size);
+  `/QIfist` in this toolchain lowers to `fistp qword` through a 64-bit temp,
+  not the reference `fistp dword`. The second `pow` is also an inlined x87
+  `fyl2x`/`f2xm1` sequence in the reference versus a `__CIpow` call in our
+  build. The reference `fistp dword` fingerprint appears in other ENGINE
+  bodies as well; per AGENTS.md it is kept as clean C residue without
+  user-approved inline asm. No missing branch, statement or handler remains.
+- Verification: `reccmp --nolib` ApplySpecular **34.50%**, ENGINE
+  Accuracy/Progress **92.62%**, Implemented **545/545**; method queue entry
+  marked done as below 100 after the residue above was recorded.
