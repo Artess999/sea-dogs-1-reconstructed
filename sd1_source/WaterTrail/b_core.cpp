@@ -75,28 +75,25 @@ void WATER_TRAIL_CORE::Update(dword delta, float *pointA, float *pointB, float s
     if (power > 0.025f)
     {
         CVECTOR a, b;
-        a.x = pointA[0];
-        a.y = pointA[1];
-        a.z = pointA[2];
-        b.x = pointB[0];
-        b.y = pointB[1];
-        b.z = pointB[2];
+        memcpy(&a, pointA, sizeof(a));
+        memcpy(&b, pointB, sizeof(b));
+        CVECTOR mid;
         for (int j = 0; j < 8; ++j)
         {
-            CVECTOR sample = b;
-            sample += a;
-            sample *= 0.5f;
-            if (g_sea->WaveHeight(sample.x, sample.z) > sample.y)
+            mid = a;
+            mid += b;
+            mid *= 0.5f;
+            if (g_sea->WaveHeight(mid.x, mid.z) > mid.y)
             {
-                a = sample;
+                a = mid;
             }
             else
             {
-                b = sample;
+                b = mid;
             }
         }
-        CVECTOR mid = b;
-        mid += a;
+        mid = a;
+        mid += b;
         mid *= 0.5f;
         if (started)
         {
@@ -105,7 +102,17 @@ void WATER_TRAIL_CORE::Update(dword delta, float *pointA, float *pointB, float s
             last.x = lastX;
             last.y = a.y;
             last.z = lastZ;
-            CVECTOR step = (mid - last) / (float)frames;
+            CVECTOR step;
+            CVECTOR diff;
+            if (frames)
+            {
+                diff.x = mid.x - last.x;
+                diff.y = mid.y - last.y;
+                diff.z = mid.z - last.z;
+                step.x = diff.x / (float)frames;
+                step.y = diff.y / (float)frames;
+                step.z = diff.z / (float)frames;
+            }
             if (frames)
             {
                 float spawnX = lastX + step.x;
