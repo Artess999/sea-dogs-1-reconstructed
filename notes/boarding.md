@@ -177,19 +177,29 @@ body). The target remains IN PROGRESS in `plan.md`.
   copy. VC6 CSE keeps the tag in `ecx`, promotes the `~2u` mask to `ebx`,
   reloads `side` into `cl` after the call, and tail-merges only the final
   `item->flags` store, matching the reference bytes.
-- `CBoarding::Init(PLAYER *, PLAYER *)` (`0x10003000`) is now 100%: the
-  function is reconstructed in its own translation unit `e_init.cpp` (the 11th
-  module object; `targets.json` gives that file `/Oy-`, matching the
-  reference's repeated epilogues while the other `e_boarding.cpp` methods keep
-  the module's `/Oy` codegen). Its outer frame locals use the `/Od` name-hash
-  order (`rivalPower`, `rightName`, `realPower`, `layerPtr`/`minCrew`,
-  `mansPos`, `cameraDesc`/`currentNode`/`leftName`, `highestCrew`, `lightEnt`),
-  the view descriptor is the full 0x64-byte `BRD_VIEW_DESC`, the view fields
-  restore 0.6f (`0x3f19999a`), the CVECTOR light arguments are inline
-  temporaries, `InitActorState` is an inline helper, and the min/max crew
-  comparisons load both real values before comparing. The `!m_api` check is
-  structured so the LoadDecoration call sits in its `m_api` branch and shares
-  the reference tail epilogue.
+- `CBoarding::Init(PLAYER *, PLAYER *)` (`0x10003000`) is reconstructed in its
+  own translation unit `e_init.cpp` (the 11th module object; `targets.json`
+  gives that file `/Oy-`, matching the reference's repeated epilogues while
+  the other `e_boarding.cpp` methods keep the module's `/Oy` codegen).
+  REA IDA lists the function as `0x10003000` size `0xc79` (3193 bytes); the
+  argument names `RealPlayer`/`RivalPlayer` are confirmed by the reference
+  log string at `0x1000f25c`
+  (`"CBoarding::Init(PLAYER * RealPlayer, PLAYER * RivalPlayer)"`). Its outer
+  frame locals use the `/Od` name-hash order (`rivalPower`, `rightName`,
+  `realPower`, `layerPtr`/`minCrew`, `mansPos`,
+  `cameraDesc`/`currentNode`/`leftName`, `highestCrew`, `lightEnt`), the view
+  descriptor is the full 0x64-byte `BRD_VIEW_DESC`, the view fields restore
+  0.6f (`0x3f19999a`), the CVECTOR light arguments are inline temporaries,
+  `InitActorState` is an inline helper, and the min/max crew comparisons load
+  both real values before comparing. The `!m_api` check is structured so the
+  LoadDecoration call sits in its `m_api` branch and shares the reference tail
+  epilogue. All 1568 real reference instructions match; the row reports
+  99.56% only because reccmp's reference window extends from the `0x10003000`
+  marker to the next marker `0x10003c80` and includes the seven trailing
+  alignment `90` NOP bytes after the final
+  `call __CxxThrowException@8` at `0x10003c74`. The PDB extent of our function
+  is the same `0xc79` bytes (IDA size), so those bytes are linker alignment
+  padding, not function code.
 - `CBOARDING_ACTOR::StartAction` is now 100%: the condition uses `fabs`
   directly, `m_actionFlags ^= 2` follows the `m_hitPos` assignment in the
   reverse branch, and `m_actionPos` is a nested conditional expression.
@@ -335,6 +345,13 @@ markers were invented:
 
 Current lowest rows after the second pass:
 
+- `CBoarding::Init(PLAYER *, PLAYER *)` (`0x10003000`) 99.56%: all 1568 real
+  reference instructions match. The only diff is the seven trailing `90`
+  alignment NOP bytes (`0x10003c79..0x10003c7f`) that reccmp's reference
+  window includes because the function ends with `call __CxxThrowException@8`
+  (not a terminator) and the next marker is `0x10003c80`. Both PDB/IDA extents
+  are the same `0xc79` bytes, so the bytes are linker alignment padding outside
+  the compiled function; this is a tool-window residue, not missing logic.
 - `CBoarding::Execute` 73.97%: functional identity now matches the reference
   (`0x10002a40`, `?Execute@CBoarding@@UAEKK@Z`; the earlier note calling this
   row `Realize` was a naming mix-up — `Realize` is `0x10002970` at 100%).
