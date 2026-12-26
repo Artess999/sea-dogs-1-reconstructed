@@ -319,20 +319,18 @@ dword MAN::Execute(dword delta)
         soundPos[0] = m_value[0];
         soundPos[1] = m_value[1];
         soundPos[2] = m_value[2];
-        dword modelFlags = m_model->m_flags;
-        if (m_visible == 0)
-            modelFlags &= ~0x1000;
+        if (m_visible)
+            m_model->m_flags |= 0x1000;
         else
-            modelFlags |= 0x1000;
-        m_model->m_flags = modelFlags;
-        m_updateTime += delta;
-        m_accumulatedTime = delta + m_stepRemainder;
+            m_model->m_flags &= ~0x1000;
         dword stepPeriod = m_stepDelay + 40;
+        m_updateTime += delta;
+        m_accumulatedTime = m_stepRemainder + delta;
         m_stepPeriod = stepPeriod;
         m_stepRemainder = m_accumulatedTime % stepPeriod;
 
         dword stepCount = 0;
-        if (m_accumulatedTime / stepPeriod)
+        if (m_accumulatedTime / stepPeriod > 0)
         {
             do
             {
@@ -341,11 +339,17 @@ dword MAN::Execute(dword delta)
                     m_walkBack = 0;
                 m_moveSpeed = 0.0f;
                 if (actionState < 10)
-                    m_moveSpeed = (float)m_actions[m_actionRing[(int)m_actionRingIndex]].speed * 0.00010000000474974513f
-                                  * actionState;
+                {
+                    float scaledSpeed =
+                        (float)m_actions[m_actionRing[(int)m_actionRingIndex]].speed * 0.00010000000474974513f;
+                    m_moveSpeed = scaledSpeed * actionState;
+                }
                 if (actionState > 0x41 && actionState < 0x4B)
-                    m_moveSpeed = (float)m_actions[m_actionRing[(int)m_actionRingIndex]].speed * 0.00010000000474974513f
-                                  * (75 - actionState);
+                {
+                    float scaledSpeed =
+                        (float)m_actions[m_actionRing[(int)m_actionRingIndex]].speed * 0.00010000000474974513f;
+                    m_moveSpeed = scaledSpeed * (75 - actionState);
+                }
                 if (actionState >= 10 && actionState <= 30)
                     m_moveSpeed = (float)m_actions[m_actionRing[(int)m_actionRingIndex]].speed * 0.001f;
                 if (m_actionRing[(int)m_actionRingIndex] == 0)
@@ -471,8 +475,6 @@ dword MAN::Execute(dword delta)
                             else
                                 m_actionRing[((int)m_actionRingIndex + 1) % 15] = 25;
                             break;
-                        default:
-                            break;
                     }
 
                     if (m_walkBack)
@@ -514,9 +516,9 @@ dword MAN::Execute(dword delta)
 
                 int currentRingIndex = (int)m_actionRingIndex;
                 dword currentRingState = m_actionRing[currentRingIndex];
-                if (currentRingState == 6)
+                if (m_actionRing[currentRingIndex] == 6)
                     m_model->angle += 0.052359879f;
-                if (currentRingState == 7)
+                if (m_actionRing[currentRingIndex] == 7)
                     m_model->angle -= 0.052359879f;
                 if (m_scriptedRotation)
                 {
@@ -647,25 +649,24 @@ dword MAN::Execute(dword delta)
                     dword actionIndex = m_actionRing[(int)m_actionRingIndex];
                     if (m_actions[actionIndex].start_action < m_actions[actionIndex].end_action)
                     {
-                        dword currentActionId = m_actionId;
-                        if (currentActionId == 334)
+                        if (m_actionId == 334)
                         {
                             m_meshService->ComputeAnimation(m_animationHandle, 334.0f);
                             m_api->Send_Message(0x1539, unk_22C5C, 0, "lb", unk_22C88, (int)unk_22C9D);
                         }
                         else
                         {
-                            float currentActionFrame = (float)currentActionId;
-                            m_actionId = currentActionId + 1;
+                            float currentActionFrame = (float)m_actionId;
+                            m_actionId = m_actionId + 1;
                             m_meshService->ComputeAnimation(m_animationHandle, currentActionFrame);
                         }
                     }
                     dword reverseActionIndex = m_actionRing[(int)m_actionRingIndex];
                     if (m_actions[reverseActionIndex].start_action > m_actions[reverseActionIndex].end_action)
                     {
-                        dword oldActionId = m_actionId;
-                        m_actionId = oldActionId - 1;
-                        m_meshService->ComputeAnimation(m_animationHandle, (float)oldActionId);
+                        float reverseActionFrame = (float)m_actionId;
+                        m_actionId = m_actionId - 1;
+                        m_meshService->ComputeAnimation(m_animationHandle, reverseActionFrame);
                     }
                 }
 

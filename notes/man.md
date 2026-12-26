@@ -1,24 +1,24 @@
 # MAN - reconstruction record
 
 Status: **IN PROGRESS** (2026-12-26). `reccmp --nolib` reads Accuracy/Progress
-**98.53%** with **32/32** module bodies implemented (`Implemented ==
+**98.74%** with **32/32** module bodies implemented (`Implemented ==
 function_count`), `datacmp` **20 variables / 0 issues**, `verexp` empty, all
 **5 vtables 100%**, and a clean PE missed-method audit (0 blind, 0 unexplained
-gaps, 0 strong structure-only starts). Twenty-nine rows are raw 100%; three
-rows remain open compiler codegen tie-breaks (x87/register scheduling,
-stack-slot colouring, branch layout, constant hoisting). Every reference call,
-switch arm, field offset, string, event and data byte is present.
+gaps, 0 strong structure-only starts). Thirty rows are raw 100%; two rows
+remain open compiler codegen tie-breaks (x87/register scheduling, stack-slot
+colouring). Every reference call, switch arm, field offset, string, event and
+data byte is present.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.53%**, Progress **98.53%**, Implemented **100.00% (32 / 32)** |
-| exact rows | **29 / 32** raw 100% + **5 / 5** vtables at 100.00%; 3 open rows listed below |
+| `reccmp --nolib` | Accuracy **98.74%**, Progress **98.74%**, Implemented **100.00% (32 / 32)** |
+| exact rows | **30 / 32** raw 100% + **5 / 5** vtables at 100.00%; 2 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **20 variables, 0 issues** (all remaining `.data` globals MATCH); 87 `STRING` markers cover the module literal block; 33 `.rdata` constants are compiler literal-pool entries emitted from numeric literals, not named globals |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **5 tables, 100%**: `MAN_BASE` `0x1000c0c0`, `Entity` `0x1000c0ec`, `MAN_IDF` `0x1000c110`, `MAN` `0x1000c118`, `MAN_CORE` `0x1000c144` |
-| `.text` | ref virtual **`0xa60c`**, accepted/analysis **`0xa578`**; analysis parity `.text 0xa578` on both sides |
+| `.text` | ref virtual **`0xa60c`**, accepted/analysis **`0xa588`**; analysis parity `.text 0xa588` on both sides |
 | `.rdata` | ref **`0xadc`**, accepted **`0xaec`**, analysis **`0xb0c`** (debug-directory shift `0x1c` at `0x1000c0c0` plus 4-byte alignment before constants); module block `0x1000c0c0..0x1000c21c`: accepted vtables sit at the reference addresses/order (slots differ only in relocated function addresses; all 5 tables 100% by symbol), constants `0x1000c170..0x1000c21c` are byte-identical to ref, analysis constants at `0x1000c190..0x1000c23c` are byte-identical |
 | `.data` | ref virtual **`0x2598`**, accepted/analysis **`0x2558`**; module initialized block **`0x1000d030..0x1000d447`** (`0x418` bytes) is byte-identical to ref, including all literal strings, dead controls/model globals, month pointer table/names and date format; remaining delta is CRT closure |
 | `.reloc` | ref **`0xaec`**, accepted/analysis **`0xa72`** |
@@ -97,7 +97,7 @@ value directly.
 | 0x10002150 | `MAN::ProcessMessage(DWORD,DWORD,DWORD)` | `?ProcessMessage@MAN@@UAEKKKK@Z` | 100 |
 | 0x10002520 | `MAN::Update(int)` | `?Update@MAN@@QAEXH@Z` | 91.90 |
 | 0x100029b0 | `MAN::CheckCollision` | `?CheckCollision@MAN@@QAEXXZ` | 67.90 |
-| 0x100031a0 | `MAN::Execute(DWORD)` | `?Execute@MAN@@UAEKK@Z` | 93.08 |
+| 0x100031a0 | `MAN::Execute(DWORD)` | `?Execute@MAN@@UAEKK@Z` | 100 |
 | 0x10003ef0 | `MAN::f2` stub (`mov eax,1; ret 4`) | `?f2@MAN@@UAEKK@Z` | 100 |
 | 0x10003f00 | `MAN::LoadActions` | `?LoadActions@MAN@@QAEXPBD@Z` | 100 |
 | 0x10004980 | `MAN::LoadSnd` | `?LoadSnd@MAN@@QAEXPBD@Z` | 100 |
@@ -149,7 +149,7 @@ value directly.
 ## Residues (compiler codegen, all statements present)
 
 Every reference call target/offset, field write, branch and switch arm is
-present in each residual body. The three open rows are compiler codegen
+present in each residual body. The two open rows are compiler codegen
 tie-breaks:
 
 1. **`MAN::Update` 91.90**: all 7 calls (`_rand`, `_srand`, `GetTickCount`
@@ -189,34 +189,32 @@ tie-breaks:
    trig pairs. Declaration order, explicit casts, and float/double variants
    were tested; forcing memory residency with volatile restores the layout
    but is not acceptable source. This is the largest codegen residue.
-3. **`MAN::Execute` 93.08**: rewriting the loop action/state switches and
-   direct ring accesses to match the reference source structure raised
-   63.34 -> 83.15. Aligning source shapes with the reference code generator
-   then raised it to 93.08: the `!m_walkForward` switch cases follow the
-   reference handler block order (0x24/0x25, 0x26, 2/3, default); the next
-   ring index is `(char)(m_actionRingIndex + 1) % 15`; `m_actionRing[nextIndex]`
-   is accessed directly instead of through a value local; `m_idleTime += delta`
-   precedes the `soundPos` copies; the 36/37/38 run-ring switch indexes use
-   direct field expressions; the `!m_runEnabled` nested branch is expressed as
-   `> 0x25` with the `== 38` branch inside; `m_moveSpeed` precedes
-   `m_stepDelay = 8`; and the normal action advance uses an explicit
-   `currentActionFrame`. All 16/15 call paths (`Update`, `rand`,
-   `CheckCollision`, `GetAsyncKeyState`, four `v46` slot `0xB8`, two `v42`
-   slot `0xA8`, one `v01` slot `0x4`, five `v23` slot `0x5C` paths, plus the
-   shared/tail-merged reverse-action `v23`) and all switch tables are
-   present. Remaining diff is compiler scheduling/register allocation:
-   `ebp`/`edi` are saved earlier than the reference prologue (which keeps
-   `eax`/`ecx`/`edx` through the sound-position copies), two speed-table
-   multiplications emit `fimul` before `fmul` instead of after, the two
-   independent `currentRingState == 6/7` branches are tail-merged into one
-   shared `fstp`, the `GetAsyncKeyState`/reverse `ComputeAnimation` call sites
-   share a tail that the reference keeps separate, and callee-saved pops sit
-   after the exit test instead of before it.
-4. **`MAN::LoadActions` 100**: loops use `while (1) { if (cond) break; ... }`
-   to match the reference unrotated layout; all 12 calls (`Open` via slot 4,
-   6 `FindField`, 4 `sscanf`, `Close`) match, and the guarded
-   `if (!matched) { ++recordIndex; continue; }` early-continue form restores
-   the reference callee-saved roles (`ebx = this+0x170`, `ebp = record`).
+## `MAN::Execute` closure
+
+`MAN::Execute` closed at raw 100.00% (`0x100031a0`; all 16/15 call paths,
+switch tables, field writes and branch arms match the reference):
+`m_model->m_flags` is updated with the direct `if (m_visible) ... |= ...;
+else ... &= ...;` branch (no local flags temporary), which restores the setup
+register allocation and defers `push ebp/edi` to the loop; `stepPeriod` is
+computed before `m_updateTime += delta;` and `m_accumulatedTime =
+m_stepRemainder + delta;`; the loop guard uses `> 0` for the reference `jbe`;
+the two speed expressions stage `(float)speed * 0.0001f` in `scaledSpeed`
+before multiplying by the action count; the forward/reverse animation advance
+uses `float` frame locals with direct `(float)m_actionId` casts and
+`m_actionId = m_actionId + 1` / `- 1` (no copied id locals), restoring the
+reference memory-temporary call sequences and removing the shared call tail;
+the angle tests read `m_actionRing[currentRingIndex] == 6` / `== 7` directly,
+preventing the shared `fstp`; and the `!m_walkForward` switch has no explicit
+`default:`, so the case 2/3 block precedes the shared store-4 block. No
+volatile qualifier or dummy local is used.
+
+## `MAN::LoadActions` closure
+
+`MAN::LoadActions` is raw 100%: loops use `while (1) { if (cond) break; ... }`
+to match the reference unrotated layout; all 12 calls (`Open` via slot 4,
+6 `FindField`, 4 `sscanf`, `Close`) match, and the guarded
+`if (!matched) { ++recordIndex; continue; }` early-continue form restores
+the reference callee-saved roles (`ebx = this+0x170`, `ebp = record`).
 
 `MAN::ProcessMessage(DWORD,DWORD,DWORD)` at `0x10002150` is raw 100%: all
 seven dispatch handlers use `break` to a single final `return 1;` (no inner
@@ -246,7 +244,7 @@ facts restore the reference schedule and the duplicate `m_visible = 0` store:
   keeps them interleaved with the two stores, and keeps the first `m_visible`
   store live. No volatile qualifier or dummy is used.
 
-All remaining 27 other function rows are raw 100% (including
+All remaining 30 function rows are raw 100% (including
 `MAN_CONTROLS::Find`, fixed by iterating `m_entries[i]` directly instead of an
 `entry *` local so the induction pointer bases at `m_0C` with
 `add ecx,0x110`), and every vtable table is 100%.
@@ -301,7 +299,7 @@ All remaining 27 other function rows are raw 100% (including
 The reference's discarded closure member(s) `__ftol` (`ftol.obj`) were missing from our
 `.text`. `tools/recon/targets.json` now passes the corresponding
 `/INCLUDE:` linker flag(s), so LINK pulls the exact `LIBC.LIB` members without
-changing module code. `.text` is now `0xa558` accepted/analysis vs ref
+changing module code. `.text` is now `0xa588` accepted/analysis vs ref
 `0xa60c`; the missing-member scan reports no reference code member absent from
 ours; imports are unchanged.
 
