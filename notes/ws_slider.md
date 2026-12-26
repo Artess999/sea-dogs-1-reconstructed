@@ -208,6 +208,20 @@ and `WS_SLIDER.cpp`.
    zone=edi` roles still chooses `offset=ecx` and no `mov ecx,ebx`/reload
    branch pair. The remaining difference is a register-coloring fixed point,
    not missing logic.
+   A 2026-12-27 clean-source recheck against `try_if_convert_diamond` and
+   `operand_is_unsafe_for_if_convert` confirmed that the reference diamond is
+   the un-converted `if (cursorX < knobX) dragZone = 0; else dragZone = delta;`
+   shape. Every clean arm spelling (`long`/`int`/`unsigned`/`dword`/enum
+   `dragZone`, `0`/`0L`/`0UL`, casts, local copies, non-volatile pointer/
+   reference/deref aliases, inline identity, compound `m_dragOffset += delta`
+   preamble, direct-member conditions, and the `cursorX - knobX < 0` form)
+   either if-converts to the branchless `setl`/`dec`/`and` select (73.76%) or,
+   for the arithmetic-difference condition, lowers to a `sub`/`sets` select;
+   none reaches the branchy diamond. The decompiled blocker is the operand
+   `flags & 0x40` check (volatile); the plain parameter arm is a safe operand,
+   so the exact 71/71 form still requires the artificial volatile alias the
+   style rules forbid. The current clean body remains the best clean source
+   shape at 88.57%.
 3. **`ProcessMessage(unsigned char *)` raw 98.98 (effective match,
    `100.00%*`).** The 0x0D arm is instruction-for-instruction identical except
    for the `m_max` load/store register in the payload-range update:
