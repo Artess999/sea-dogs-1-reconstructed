@@ -221,17 +221,17 @@ void TWN_TRADE::GenerateGoods(int elapsedDays, int lastYear, int lastMonth, int 
 
     int islandIndex = g_worldData->FindIsland(TradePlayerShip()->islandName);
     g_regionFlags = 0;
-    int plusCount = 0;
     int minusCount = 0;
+    int plusCount = 0;
     int bangCount = 0;
 
     sprintf(Buffer, g_strResourceImagesGoodsIslandsGst, TradePlayerShip()->islandName);
     FILE *fp = fopen(Buffer, g_strReadMode3);
     if (fp)
     {
+        char *bangPtr = bangList[0];
         char *minusPtr = minusList[0];
         char *plusPtr = plusList[0];
-        char *bangPtr = bangList[0];
         while (1)
         {
             if (feof(fp))
@@ -325,7 +325,7 @@ void TWN_TRADE::GenerateGoods(int elapsedDays, int lastYear, int lastMonth, int 
             if (islandIndex >= 0)
             {
                 price =
-                    static_cast<int>(static_cast<float>(g_worldData->m_islands[islandIndex].type[2]) * 0.01f * price);
+                    static_cast<int>((static_cast<float>(g_worldData->m_islands[islandIndex].type[2]) * 0.01f) * price);
             }
 
             int baseQuantity = 0;
@@ -358,8 +358,9 @@ void TWN_TRADE::GenerateGoods(int elapsedDays, int lastYear, int lastMonth, int 
                 quantity = 5 * baseQuantity;
             int baseStock = quantity / m_goods[goodIndex].weight;
 
-            m_goods[goodIndex].buyPrice = TradeRegionStock()->stockA[goodIndex];
-            m_goods[goodIndex].sellPrice = TradeRegionStock()->stockB[goodIndex];
+            TWN_TRADE_REGION_VIEW *region = TradeRegionStock();
+            m_goods[goodIndex].buyPrice = region->stockA[goodIndex];
+            m_goods[goodIndex].sellPrice = region->stockB[goodIndex];
 
             if (elapsedDays > 0)
             {
@@ -398,10 +399,10 @@ void TWN_TRADE::GenerateGoods(int elapsedDays, int lastYear, int lastMonth, int 
                 }
             }
 
-            if (static_cast<int>(TradeRegionStock()->stock[goodIndex]) > baseStock)
+            unsigned short *stockPtr = &TradeRegionStock()->stock[goodIndex];
+            if (*stockPtr > baseStock)
             {
-                TradeRegionStock()->stock[goodIndex] =
-                    static_cast<unsigned short>(baseStock - rand() % (baseStock / 3 + 1));
+                *stockPtr = static_cast<unsigned short>(baseStock - rand() % (baseStock / 3 + 1));
             }
 
             int buy = m_goods[goodIndex].buyPrice;
@@ -418,7 +419,7 @@ void TWN_TRADE::GenerateGoods(int elapsedDays, int lastYear, int lastMonth, int 
                 m_goods[goodIndex].sellPrice = 1;
             if (m_goods[goodIndex].sellPrice > m_goods[goodIndex].buyPrice)
                 m_goods[goodIndex].sellPrice = m_goods[goodIndex].buyPrice;
-            if (m_goods[goodIndex].sellPrice == m_goods[goodIndex].buyPrice)
+            if (m_goods[goodIndex].buyPrice == m_goods[goodIndex].sellPrice)
                 m_goods[goodIndex].sellPrice -= rand() % 2;
             if (m_goods[goodIndex].sellPrice <= 1)
                 m_goods[goodIndex].sellPrice = 1;

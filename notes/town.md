@@ -1602,7 +1602,7 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   confirms two `int` parameters; no reference TOWN string mentions the
   callback or its local/parameter names, so the semantic names are retained.
 
-## `TWN_TRADE::GenerateGoods` reconstruction (2026-12-25)
+## `TWN_TRADE::GenerateGoods` reconstruction (2026-12-26)
 
 - Functional identity checked against REA IDA `0x1000b2e0` (2173 bytes):
   the reference constructs and destroys two `TWN_IDF` locals (the second is
@@ -1610,34 +1610,34 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   with pointer-walking copies, walks `goods.idf` for up to 32 goods, builds
   found flags, rolled price/quantity/stock state, writes the `elapsedDays`
   loop and stock clamp, applies the price modifier/price delta and clamps,
-  then sets state/image. The reconstruction now represents the second IDF
-  local (`islandsIdf`, constructor/destructor side effects), uses the
-  reference top-tested `while (1) { if (feof(fp)) break; ... }` island-list
-  loop and minus/plus/bang pointer order, leaves `goodClass`/`price`
-  uninitialized before `sscanf`, uses uninitialized `priceFactor`, adds the
-  `int buy` local in the price-delta block and `signed char buyByte`/
-  `sellByte` locals around the stock byte stores.
-- The reference frame (`0x47bbc`) and all object/array/string slots now match
-  exactly; the remaining residue is a C2 stack-slot density/coloring rotation
-  of four same-size scalars and the hidden `stockOffset` induction temp:
-  `minusCount` at `0x2c`, `stockOffset` at `0x30`, `foundMinus` at `0x34`,
-  `bangCount` at `0x38`, `plusCount` at `0x3c` in the reference versus
-  `stockOffset`/`plusCount`/`bangCount`/`foundMinus`/`minusCount` in our
-  build. Coupled register choices follow: the stock clamp keeps
-  `stockOffset` in `ecx` and reloads it instead of using `edi` and reloading
-  `g_regionEntry`, and the price-update/`g_regionFlags` register operands are
-  swapped. All instructions/statements/branches are present; source-shape
-  tests against VC6 (helper vs direct region cast, local region pointer,
-  declaration/loop/expression variants, extra locals, byte-local forms and
-  loop order) either keep this four-slot permutation or rotate unrelated
-  slots away from the reference frame, so this is recorded as a compiler
-  tie-break residue.
-- `TWN_TRADE::GenerateGoods` rose from **60.05% to 89.21%**; re-measured TOWN
-  Accuracy/Progress **93.51% / 93.51%**, Implemented 210/210, `.text` parity
-  `0x1860a bytes on both sides`, `datacmp` 861 variables / 0 issues,
-  10/10 vtables 100%, `verexp` empty, `annotations_lint --strict` clean,
-  blindspots/structure audit unchanged (0 strong outside-IDA, 0 unexplained
-  module bytes).
+  then sets state/image. The reconstruction represents the second IDF local
+  (`islandsIdf`, constructor/destructor side effects), uses the reference
+  top-tested `while (1) { if (feof(fp)) break; ... }` island-list loop and
+  bang/minus/plus pointer declaration order, leaves `goodClass`/`price`
+  uninitialized before `sscanf`, uses uninitialized `priceFactor`, and keeps
+  the `int buy` and `signed char buyByte`/`sellByte` locals.
+- Source-shape fixes against the reference disassembly: the island price
+  product is grouped as `(float(type[2]) * 0.01f) * price` so x87 emits
+  `fmul 0.01f` before `fimul price`; `priceDelta` and `buy` are loaded
+  through a local `TWN_TRADE_REGION_VIEW *region`; the stock clamp uses a
+  local `stockPtr` for the entry, which restores the reference frame layout
+  (`minusCount` `0x2c`, `stockOffset` `0x30`, `foundMinus` `0x34`,
+  `bangCount` `0x38`, `plusCount` `0x3c`) and all named/temp scalar slots;
+  the counters are declared minus/plus/bang; the equality check is written
+  `buyPrice == sellPrice`.
+- Remaining residue: with `stockPtr` the clamp emits `lea edi,[edx+eax]` and
+  stores directly through `[edi]` instead of loading `stockOffset` into
+  `edi` and reloading `g_regionEntry` (`mov [edi+edx],si`), which also leaves
+  the end-of-loop `stockOffset` reload in `eax` instead of reusing `edi`.
+  The day-loop `g_regionFlags`/`goodClass` operand registers are
+  `ecx`/`edx` versus the reference `edx`/`ecx`, the price-update
+  `g_priceModifier`/`g_tradeSkillBonus`/`buy`/`price` temps swap `eax`/`ecx`,
+  and the equality compare keeps one extra reload/reordered compare. All
+  statements, branches, calls and data references are present; these are
+  C2 register-colouring/scheduling tie-breaks.
+- `TWN_TRADE::GenerateGoods` rose from **89.21% to 95.57%**; re-measured TOWN
+  Accuracy/Progress **99.84% / 99.84%**, Implemented **210 / 210**, `datacmp`
+  862 variables / 0 issues, vtables 100% in reccmp.
 - Naming recheck: decorated symbol `?GenerateGoods@TWN_TRADE@@QAEXHHHH@Z`
   confirms `void __thiscall TWN_TRADE::GenerateGoods(int, int, int, int)`;
   no reference TOWN DLL string mentions `GenerateGoods` or its locals, so the
