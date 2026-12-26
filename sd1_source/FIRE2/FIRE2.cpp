@@ -155,7 +155,7 @@ dword FIRE2::ProcessMessage(LPBYTE pData)
             float frameAux;
             FIRE2_FRAME *frame = (FIRE2_FRAME *)m_service->GetTrack((dword)&frameScale, (dword)&frameAux, m_handle, i);
 
-            if (!memcmp(frame->name, "up", 3))
+            if (!strcmp(frame->name, "up"))
             {
                 m_height = frame->height + 0.025f;
                 break;

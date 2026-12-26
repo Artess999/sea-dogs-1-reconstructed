@@ -1,6 +1,6 @@
 # Fire2 - closed record
 
-Status: **CLOSED** (2026-12-22). 16 module functions, all implemented,
+Status: **CLOSED** (2026-12-26). 16 module functions, all implemented,
 Accuracy **100.00%**, Progress **100.00%**, Implemented 16/16. `datacmp` 0
 issues; `verexp` empty; all three vtables 100; Rich set identical including
 counts (`COMPILER-MATCH`). `.text` `0x45f2` on both sides, `.rdata` `0x8cb`
@@ -14,19 +14,19 @@ Structure audit: `gap-unexplained` 0, 0 strong structure-only starts, and no
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 16/16 (15 function rows raw exact; `ProcessMessage` raw 98.68 / effective 100) |
+| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 16/16 (all 16 function rows raw 100.00) |
 | `datacmp --all` | 0 variables, 0 issues |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% |
 | `.text` | `0x45f2` on both sides |
 | `.rdata` / `.data` | identical (`0x8cb` / `0xd40`) |
 | `.reloc` | ours `0x570`, reference `0x572` |
-| toolchain | VS6 SP3 (`C2` 12.00.8447) + RTM `VC98\LIB`, `/ML`, `/GX-`, target flag `/Ow`; Rich identical including counts (39 / 1 / 40 / 3 / 2 / 9 / 5) |
+| toolchain | VS6 SP3 (`C2` 12.00.8447) + RTM `VC98\LIB`, `/ML`, `/GX-`, target flags `/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy /Ow`; Rich identical including counts (39 / 1 / 40 / 3 / 2 / 9 / 5) |
 | `build_debug_vc6.py` | `.text 0x45f2 bytes on both sides` |
 
 Rows at 100: the constructor, every Entity stub, the base class methods, the
-factory, `FIRE2::Init`, `FIRE2::Realize`, the three tables, and
-`FIRE2::ProcessMessage` (raw 98.68, effective 100; see Residues).
+factory, `FIRE2::Init`, `FIRE2::Realize`, `FIRE2::ProcessMessage`, and the
+three tables.
 
 ## Inventory
 
@@ -50,7 +50,7 @@ crosscheck ok (24 IDA-only). `--check-catalogue` reports no missing module body.
 | 0x10001160 | deleting destructor | `??_GEntity@@UAEPAXI@Z` | 100 |
 | 0x10001180 | `Init` (380 B) | `?Init@FIRE2@@UAEKPAX@Z` | 100 |
 | 0x10001300 | `f4` (257 B) | `?f4@FIRE2@@UAEKKK@Z` | 100 |
-| 0x10001410 | `ProcessMessage` (237 B) | `?ProcessMessage@FIRE2@@UAEKPAUMESSAGE@@@Z` | 100* (raw 98.68) |
+| 0x10001410 | `ProcessMessage` (237 B) | `?ProcessMessage@FIRE2@@UAEKPAUMESSAGE@@@Z` | 100 |
 | 0x10001500 | `Realize` (137 B) | `?Realize@FIRE2@@UAEKK@Z` | 100 |
 
 Vtables: **0x100060a0** `FIRE2_BASE` (11 slots), **0x100060cc** `Entity`
@@ -108,11 +108,15 @@ points at it.
   `m_clock`, and every 100 ms steps `m_frame` (16 frames), then `m_generation`
   (16 generations, which sets `m_textureSelector = 1` and returns 0 - the engine
   drops the entity). Clearing the generation clears `m_textureSelector` again.
-- **The `"up"` compare is `memcmp(name, "up", 3)`.** `strcmp` with the same
-  argument produces the VC6 *intrinsic* byte loop (`mov dl,[eax] ... sbb`),
-  while the reference has the compact `mov edi, "up"; lea esi, [eax+0x24];
-  mov ecx, 3; xor edx, edx; repe cmpsb`, which is `memcmp`'s constant-size
-  expansion. A probe TU with `/FA` settled it.
+- **The `"up"` compare is `strcmp(frame->name, "up")`.** Under the target
+  flags (`/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy /Ow`) VC6 expands the constant
+  literal `strcmp` to the reference's exact sequence `mov edi, "up";
+  lea esi, [eax+0x24]; mov ecx, 3; xor edx, edx; repe cmpsb` (3 bytes,
+  including the terminating NUL). `memcmp(frame->name, "up", 3)` emits the same
+  instructions but schedules `mov ecx,3` before `mov edi`/`lea esi`
+  (`lower_memcmp.c` vs `lower_strcmp_inline.c`), leaving raw 98.68; plain
+  `/O2 /Ow` lowers `strcmp` to the byte-loop intrinsic instead. A probe TU
+  with `/FA` and the backend sources settled it.
 - **The texture pick must be `if (float > 0.5f) x = 0; else x = 1;`.** The
   plain `bool x = expr;` form materialises *true* as the default (`mov
   byte [slot], 1; jne; mov byte [slot], 0`) at 97.30; the if/else with the
@@ -132,15 +136,13 @@ points at it.
   sequence and `eax` reuse. Passing the `m_boundsA`/`m_boundsB` pointers
   through the shared `SERVICE::GetBounds(dword, float *, float *)` interface
   reproduces the reference exactly.
-- **`ProcessMessage` raw 98.68 / effective 100 (closed 2026-12-17).** The
-  typed `FIRE2_MESSAGE_CURSOR` union reproduces the reference payload walk
+- **`ProcessMessage` raw 100 (2026-12-26).** The typed
+  `FIRE2_MESSAGE_CURSOR` union reproduces the reference payload walk
   (`add eax,0x10` in the prologue and `add eax,4` between x/y and z) without
-  raw pointer casts. Enabling the target flag `/Ow` closes the remaining
-  scheduling difference; every call/store/value and register role matches
-  (`ebx` = this, `ebp` = frame index). The only raw difference is the placement
-  of `mov ecx,3` inside the constant-size `memcmp(..., "up", 3)` expansion
-  (`mov ecx,3` before `mov edi`/`lea esi` vs after `lea esi`), which reccmp
-  accepts as an effective match.
+  raw pointer casts, and `strcmp(frame->name, "up")` under the explicit target
+  flags reproduces the constant-size `repe cmpsb` expansion in the reference
+  order (`edi`, `lea esi`, `ecx`). All instructions, calls, stores and register
+  roles match (`ebx` = this, `ebp` = frame index); no raw residue remains.
 
 - All vector fields and locals use the original common `CVECTOR`
   (`COMMON_H/cvector.h`); `SetAllValues` takes float parameters with direct
