@@ -140,13 +140,11 @@ fail:
 int QUEST_FILE::DeleteRecord(int recordIndex)
 {
     dword fileHeader[3];
-    DWORD bytesRead;
     DWORD bytesReadFile;
     DWORD fileSize;
     byte *dataBuffer;
     QUEST_RECORD recordData;
     HANDLE hFile;
-    byte *scanCursor;
 
     if (!m_opened)
         return 0;
@@ -158,10 +156,13 @@ int QUEST_FILE::DeleteRecord(int recordIndex)
     if (hFile == INVALID_HANDLE_VALUE)
         goto fail;
 
-    if (!ReadFile(hFile, fileHeader, 12, &bytesRead, NULL))
     {
-        CloseHandle(hFile);
-        return 0;
+        DWORD bytesRead;
+        if (!ReadFile(hFile, fileHeader, 12, &bytesRead, NULL))
+        {
+            CloseHandle(hFile);
+            return 0;
+        }
     }
     CloseHandle(hFile);
     if ((int)fileHeader[1] <= 0)
@@ -198,27 +199,29 @@ int QUEST_FILE::DeleteRecord(int recordIndex)
     if (hFile == INVALID_HANDLE_VALUE)
         goto failFree;
 
-    m_header[0] = 0;
-    m_header[1] = 0;
-    m_header[2] = 0;
-    if (!WriteFile(hFile, m_header, 12, &bytesRead, NULL))
+    memset(m_header, 0, sizeof(m_header));
     {
-        CloseHandle(hFile);
-        goto failFree;
+        DWORD headerWritten;
+        if (!WriteFile(hFile, m_header, 12, &headerWritten, NULL))
+        {
+            CloseHandle(hFile);
+            goto failFree;
+        }
     }
     CloseHandle(hFile);
 
     Open(m_file);
 
     {
-        scanCursor = dataBuffer + 12;
+        byte *scanCursor = dataBuffer + 12;
         for (int currentRecordIndex = 0; currentRecordIndex < (int)fileHeader[1]; ++currentRecordIndex)
         {
             memcpy(&recordData, scanCursor, sizeof(recordData));
-            recordData.data = scanCursor + sizeof(recordData);
+            scanCursor += sizeof(recordData);
+            recordData.data = scanCursor;
             if (currentRecordIndex != recordIndex)
                 SaveRecord(&recordData);
-            scanCursor = (byte *)recordData.data + recordData.size;
+            scanCursor += recordData.size;
         }
     }
     --fileHeader[1];
@@ -232,10 +235,13 @@ int QUEST_FILE::DeleteRecord(int recordIndex)
     if (hFile == INVALID_HANDLE_VALUE)
         goto fail;
 
-    if (!WriteFile(hFile, fileHeader, 12, &bytesRead, NULL))
     {
-        CloseHandle(hFile);
-        return 0;
+        DWORD headerWritten;
+        if (!WriteFile(hFile, fileHeader, 12, &headerWritten, NULL))
+        {
+            CloseHandle(hFile);
+            return 0;
+        }
     }
     CloseHandle(hFile);
 
