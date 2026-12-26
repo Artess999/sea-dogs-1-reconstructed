@@ -75,6 +75,19 @@ char g_dialogPath[0x104];
 char g_emptyStrings[16];
 char g_linkText[0x104];
 
+static __inline void InitFace(TEXTURED_FACE *face, dword color, float x, float y, float u, float v, float a, float b,
+                              dword back)
+{
+    face->x = x;
+    face->y = y;
+    face->u = u;
+    face->a = a;
+    face->b = b;
+    face->v = v;
+    face->color = color;
+    face->back = back;
+}
+
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
     return new DIALOG_TERMINAL;
@@ -161,9 +174,9 @@ void DIALOG_TERMINAL::Layout(float slide)
     float ratio = slide / height;
     m_layout.left = 0.0f;
     m_layout.right = 1.0f;
-    float bottomCoord = (float)(ratio + 1.0);
+    float bottomCoord = ratio + 1.0;
     m_layout.bottom = bottomCoord;
-    m_layout.top = (float)(ratio + 0.76);
+    m_layout.top = ratio + 0.76;
 
     m_leftPanelRect = m_layout;
     m_textAreaRect = m_layout;
@@ -177,12 +190,14 @@ void DIALOG_TERMINAL::Layout(float slide)
 
     m_leftPanelRect.left = width * 0.015f;
     m_leftPanelRect.right = width * 0.15f;
-    m_leftPanelRect.top = (float)((m_leftPanelRect.top + 0.015) * height);
+    m_leftPanelRect.top += 0.015;
+    m_leftPanelRect.top *= height;
     m_leftPanelRect.bottom = height * m_leftPanelRect.bottom;
 
     m_textAreaRect.left = width * 0.04f;
     m_textAreaRect.right = width * 0.9f;
-    m_textAreaRect.top = (m_textAreaRect.top + 0.02333333f) * height;
+    m_textAreaRect.top += 0.023333333f;
+    m_textAreaRect.top *= height;
     m_textAreaRect.bottom = (m_textAreaRect.bottom - 0.02f) * height;
 
     float faceXLeft = width * 0.925f;
@@ -194,118 +209,24 @@ void DIALOG_TERMINAL::Layout(float slide)
     float faceYLower = height * 0.06666667f + faceYUpper;
     float faceYInset = faceYLower - faceYStep;
 
-    m_faces[0].x = faceXLeft;
-    m_faces[0].y = faceYUpper;
-    m_faces[0].u = 0.0f;
-    m_faces[0].a = 0.0f;
-    m_faces[0].b = 1.0f;
-    m_faces[0].v = 0.5f;
-    m_faces[0].color = 0x00FFFFFF;
-    m_faces[0].back = 0xFF000000;
-
-    m_faces[1].x = faceXMiddle;
-    m_faces[1].y = faceYBase;
-    m_faces[1].u = 0.0f;
-    m_faces[1].a = 0.125f;
-    m_faces[1].b = 0.0f;
-    m_faces[1].v = 0.5f;
-    m_faces[1].color = 0x00FFFFFF;
-    m_faces[1].back = 0xFF000000;
-
-    m_faces[2].x = faceXRight;
-    m_faces[2].y = faceYUpper;
-    m_faces[2].u = 0.0f;
-    m_faces[2].a = 0.25f;
-    m_faces[2].b = 1.0f;
-    m_faces[2].v = 0.5f;
-    m_faces[2].color = 0x00FFFFFF;
-    m_faces[2].back = 0xFF000000;
-
-    m_faces[3].x = faceXLeft;
-    m_faces[3].y = faceYUpper;
-    m_faces[3].u = 0.0f;
-    m_faces[3].a = 0.25f;
-    m_faces[3].b = 1.0f;
-    m_faces[3].v = 0.5f;
-    m_faces[3].color = 0x00FFFFFF;
-    m_faces[3].back = 0xFF000000;
-
-    m_faces[4].x = faceXMiddle;
-    m_faces[4].y = faceYBase;
-    m_faces[4].u = 0.0f;
-    m_faces[4].a = 0.375f;
-    m_faces[4].b = 0.0f;
-    m_faces[4].v = 0.5f;
-    m_faces[4].color = 0x00FFFFFF;
-    m_faces[4].back = 0xFF000000;
-
-    m_faces[5].x = faceXRight;
-    m_faces[5].y = faceYUpper;
-    m_faces[5].u = 0.0f;
-    m_faces[5].a = 0.5f;
-    m_faces[5].b = 1.0f;
-    m_faces[5].v = 0.5f;
-    m_faces[5].color = 0x00FFFFFF;
-    m_faces[5].back = 0xFF000000;
-
-    m_faces[6].x = faceXLeft;
-    m_faces[6].y = faceYInset;
-    m_faces[6].u = 0.0f;
-    m_faces[6].a = 0.5f;
-    m_faces[6].b = 0.0f;
-    m_faces[6].v = 0.5f;
-    m_faces[6].color = 0x00FFFFFF;
-    m_faces[6].back = 0xFF000000;
-
-    m_faces[7].x = faceXMiddle;
-    m_faces[7].y = faceYLower;
-    m_faces[7].u = 0.0f;
-    m_faces[7].a = 0.625f;
-    m_faces[7].b = 1.0f;
-    m_faces[7].v = 0.5f;
-    m_faces[7].color = 0x00FFFFFF;
-    m_faces[7].back = 0xFF000000;
-
-    m_faces[8].x = faceXRight;
-    m_faces[8].y = faceYInset;
-    m_faces[8].u = 0.0f;
-    m_faces[8].a = 0.75f;
-    m_faces[8].b = 0.0f;
-    m_faces[8].v = 0.5f;
-    m_faces[8].color = 0x00FFFFFF;
-    m_faces[8].back = 0xFF000000;
-
-    m_faces[9].x = faceXLeft;
-    m_faces[9].y = faceYInset;
-    m_faces[9].u = 0.0f;
-    m_faces[9].a = 0.75f;
-    m_faces[9].b = 0.0f;
-    m_faces[9].v = 0.5f;
-    m_faces[9].color = 0x00FFFFFF;
-    m_faces[9].back = 0xFF000000;
-
-    m_faces[10].x = faceXMiddle;
-    m_faces[10].y = faceYLower;
-    m_faces[10].u = 0.0f;
-    m_faces[10].a = 0.875f;
-    m_faces[10].b = 1.0f;
-    m_faces[10].v = 0.5f;
-    m_faces[10].color = 0x00FFFFFF;
-    m_faces[10].back = 0xFF000000;
-
-    m_faces[11].x = faceXRight;
-    m_faces[11].y = faceYInset;
-    m_faces[11].u = 0.0f;
-    m_faces[11].a = 1.0f;
-    m_faces[11].b = 0.0f;
-    m_faces[11].v = 0.5f;
-    m_faces[11].color = 0x00FFFFFF;
-    m_faces[11].back = 0xFF000000;
+    InitFace(&m_faces[0], 0x00FFFFFF, faceXLeft, faceYUpper, 0.0f, 0.5f, 0.0f, 1.0f, 0xFF000000);
+    InitFace(&m_faces[1], 0x00FFFFFF, faceXMiddle, faceYBase, 0.0f, 0.5f, 0.125f, 0.0f, 0xFF000000);
+    InitFace(&m_faces[2], 0x00FFFFFF, faceXRight, faceYUpper, 0.0f, 0.5f, 0.25f, 1.0f, 0xFF000000);
+    InitFace(&m_faces[3], 0x00FFFFFF, faceXLeft, faceYUpper, 0.0f, 0.5f, 0.25f, 1.0f, 0xFF000000);
+    InitFace(&m_faces[4], 0x00FFFFFF, faceXMiddle, faceYBase, 0.0f, 0.5f, 0.375f, 0.0f, 0xFF000000);
+    InitFace(&m_faces[5], 0x00FFFFFF, faceXRight, faceYUpper, 0.0f, 0.5f, 0.5f, 1.0f, 0xFF000000);
+    InitFace(&m_faces[6], 0x00FFFFFF, faceXLeft, faceYInset, 0.0f, 0.5f, 0.5f, 0.0f, 0xFF000000);
+    InitFace(&m_faces[7], 0x00FFFFFF, faceXMiddle, faceYLower, 0.0f, 0.5f, 0.625f, 1.0f, 0xFF000000);
+    InitFace(&m_faces[8], 0x00FFFFFF, faceXRight, faceYInset, 0.0f, 0.5f, 0.75f, 0.0f, 0xFF000000);
+    InitFace(&m_faces[9], 0x00FFFFFF, faceXLeft, faceYInset, 0.0f, 0.5f, 0.75f, 0.0f, 0xFF000000);
+    InitFace(&m_faces[10], 0x00FFFFFF, faceXMiddle, faceYLower, 0.0f, 0.5f, 0.875f, 1.0f, 0xFF000000);
+    InitFace(&m_faces[11], 0x00FFFFFF, faceXRight, faceYInset, 0.0f, 0.5f, 1.0f, 0.0f, 0xFF000000);
 
     memset(&unk_rect508, 0, sizeof(unk_rect508));
     unk_rect508.right = 0.01f;
     unk_rect508.bottom = 0.01f;
-    float slideUnit = m_layout.top - (float)m_lineHeight / (float)m_screenH;
+    float lineHeight = (float)m_lineHeight;
+    float slideUnit = m_layout.top - lineHeight / (float)m_screenH;
     unk_rect508.Offset(0.02f, slideUnit);
     unk_rect508.top = m_layout.top - 0.0016666667f;
 }

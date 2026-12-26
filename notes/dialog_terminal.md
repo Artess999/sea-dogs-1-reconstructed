@@ -7,8 +7,8 @@
   earlier passes.
 - Catalogue: `reccmp/annotations/DIALOG_TERMINAL.cpp` (50 module functions, 4 vtables,
   CRT LIBRARY markers, 83 GLOBAL + 1 STRING data markers).
-- reccmp (nolib): **Accuracy 99.10% / Progress 99.10%**, Implemented **100.00% (50/50)**.
-- 45 of 50 functions are at 100.00%; all 4 vtables are 100.00%.
+- reccmp (nolib): **Accuracy 99.50% / Progress 99.50%**, Implemented **100.00% (50/50)**.
+- 46 of 50 functions are at 100.00%; all 4 vtables are 100.00%.
 - `build_debug_vc6.py --target DIALOG_TERMINAL`: `.text 0xa482 bytes accepted/analysis` (ref `0xa45c`).
 - datacmp: **83 variables MATCH, 0 issues**.
 - verexp: empty (exit 0).
@@ -54,6 +54,25 @@ Target flags in `tools/recon/targets.json` (committed with 98148e7):
   pure C2 memory-store scheduling order: the same face stores are interleaved
   around the FPU ops/constants in a different order (no missing instructions,
   branches, calls, values or offsets).
+
+### Layout closure (2026-12-26)
+
+- Rechecked the reference `0x100012e0` body and the earlier probe: the
+  instruction multiset was already identical. The residual was C2 tuple
+  grouping/window placement, which depends on source syntax even when the
+  machine instruction sequence is unchanged.
+- Restored the original source shape for `DIALOG_TERMINAL::Layout`:
+  a static `__inline InitFace(face, color, x, y, u, v, a, b, back)` helper
+  (the shared sibling helper body order `x,y,u,a,b,v,color,back`), implicit
+  conversions for `bottomCoord` and `m_layout.top`, compound statement splits
+  for `m_leftPanelRect.top` (`+= 0.015; *= height`) and
+  `m_textAreaRect.top` (`+= 0.023333333f; *= height`), and the explicit
+  `lineHeight` temporary before `slideUnit`. The literal is
+  `0.023333333f` (bits `0x3cbf258c`, not `0x3cbf258a`).
+- The compiled Layout now matches the reference body instruction-for-instruction
+  at 100.00% (256/256 instructions, 1241 bytes); `.text` parity remains
+  `0xa482` bytes, datacmp 0 issues, catalogue check clean. Overall module
+  Accuracy/Progress moved 99.10% -> 99.50%.
 
 ## UpdateSlide pass (2026-12-22)
 
@@ -494,7 +513,6 @@ Tried and reverted (did not improve instruction match):
 
 | Address | Function | Match | Remaining difference |
 |---|---|---:|---|
-| 0x100012e0 | DIALOG_TERMINAL::Layout | 80.08% | pure C2 store scheduling order around x87 ops (same instruction multiset) |
 | 0x10002130 | DIALOG_TERMINAL::ProcessMessage(LPBYTE) | 95.05% | case-7 C2 scheduler tie-break: reference emits `mov ebx,[edx]` then `add edx,4` late; ours emits `add edx,4` early and loads `[edx-4]` late (sched_break_dep_by_displacement), shifting one lea and xor/and slot; jump/table offsets +1 |
 | 0x10002580 | DIALOG_TERMINAL::Render | 98.48% | 7 instructions: first draw-loop argument-copy temps use `ecx` instead of `eax` and `lea ecx,[quad]` lands after the copies; `overflow` emits `fild [content]; fisub [diff]` instead of `fild [diff]; fisubr [content]` (C2 operand-lowering/register-allocation tie; instruction multiset, branches, calls, constants and all 0x110 frame offsets match) |
 | 0x100043d0 | DT_PATH::ResolveIni | 93.19% | C2 register/scheduling tie: prologue source/marker loads before `rep stosd` (vs ECX load + `mov ebp,ecx` after clear), import-target hoist into EBX (vs direct call + EBX first strcat length) |
