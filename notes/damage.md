@@ -4,7 +4,7 @@ Status: **CLOSED** (2026-12-23). First pass plus review rework complete:
 **25/25** catalogued module bodies implemented and matched
 (`Implemented == function_count`); `reccmp --nolib` reports Accuracy
 **100.00%**, Progress **100.00%**, Implemented **100.00% (25 / 25)**;
-`datacmp` **14 variables / 0 issues**; `verexp` empty; all **3 vtables
+`datacmp` **15 variables / 0 issues**; `verexp` empty; all **3 vtables
 100%**; PE structural audit clean in the module code range. All twenty-five
 function rows are exact. `CreateEntity` matches exactly through the
 positive-branch form `if (damage) { ... return damage; } return 0;`, which
@@ -44,7 +44,7 @@ volatility, inline assembly, cast chains or `COMMON_H` hacks were added.
 |---|---|
 | `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented **100.00% (25 / 25)** |
 | exact rows | **25 / 25** function rows at 1.0 + **3 / 3** vtables at 100.00% (28 / 28 JSON rows); no open rows |
-| `reccmp-datacmp --all --verbose` | **14 variables, 0 issues**: 12 exception strings + `g_holeTf` + `g_log` |
+| `reccmp-datacmp --all --verbose` | **15 variables, 0 issues**: 12 exception strings + `_TI1H` + `g_holeTf` + `g_log` |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **3 tables, 100%**: `DAMAGE_BASE` `0x100080b0`, `Entity` `0x100080dc`, `DAMAGE` `0x10008358` |
 | `.text` | ref **`0x6f0a`**, accepted/analysis **`0x6f0a`** (exact; analysis parity `.text 0x6f0a bytes on both sides`) |
@@ -55,7 +55,7 @@ volatility, inline assembly, cast chains or `COMMON_H` hacks were added.
 | target row | `tools/recon/targets.json`: `libs` `[]`, cflags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`; `/GX-` default emits the reference SEH/catch funclets with the expected C4530 warning (same pattern as FORT) |
 | analysis parity | `.text 0x6f0a bytes on both sides` (`python tools\reccmp\build_debug_vc6.py --target DAMAGE`) |
 | structure audit | module range `0x10001000..0x10002ea0` (first module `FUNCTION` to first `LIBRARY`): **0** spans; all 33 audit spans are CRT/library above the module range (`padding=315B/23s`, `data=93B/3s`, `code=27B/1s`, `unclassified=26B/6s`); `structure_only_strong` empty, weak outside `0x10007738`; `blindspots`: `gap-unexplained: 1 (0 with non-padding bytes)`, 0 strong outside-IDA, Ghidra 178 procedures / 153 same-start / 33 IDA-only / 0 Ghidra-only |
-| catalogue | `ref_inventory --check-catalogue`: **25 module bodies, marked, no missing body**; annotation has **25 FUNCTION**, **9 LIBRARY**, **14 GLOBAL**, **3 VTABLE** markers; `annotations_lint.py` clean (exit 0) |
+| catalogue | `ref_inventory --check-catalogue`: **25 module bodies, marked, no missing body**; annotation has **25 FUNCTION**, **9 LIBRARY**, **15 GLOBAL**, **3 VTABLE** markers; `GLOBAL 0x100088a0 void * _TI1H` names the MSVC6 `__TI1H` ThrowInfo pushed by every `try/catch` handler; `annotations_lint.py` clean (exit 0) |
 
 ## Inventory and catalogue
 
@@ -164,7 +164,8 @@ Module data:
   deliberately not `GLOBAL`-annotated because inventing named globals in
   source changes VC6's x87 operand order (global const loads before the other
   operand) and would lower function matching while duplicating the constant
-  pool. `datacmp` therefore verifies the 14 real named module variables.
+  pool. `datacmp` therefore verifies the 15 real named module variables
+  (including `_TI1H`).
 - Vtables: `DAMAGE_BASE` and `Entity` are emitted by `a_base.cpp`, `DAMAGE` by
   `b_damage.cpp`; accepted `.rdata` has the same 3-table layout (`0x100080b0`,
   `0x100080dc`, `0x10008358`) and all vtable rows are 100%.
