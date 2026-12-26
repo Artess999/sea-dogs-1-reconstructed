@@ -63,8 +63,8 @@ int LAND_SECTOR::Check_exit(float x, float z, float ay, int mode)
         while (loopIndex < m_locationCount)
         {
             if (m_locations[loopIndex].type == mode && x > m_locations[loopIndex].minX
-                && m_locations[loopIndex].sizeX + m_locations[loopIndex].minX > x && z > m_locations[loopIndex].minZ
-                && m_locations[loopIndex].sizeZ + m_locations[loopIndex].minZ > z)
+                && (m_locations[loopIndex].minX + m_locations[loopIndex].sizeX) > x && z > m_locations[loopIndex].minZ
+                && (m_locations[loopIndex].minZ + m_locations[loopIndex].sizeZ) > z)
             {
                 m_api->Send_Message(0x23E7, m_api->FindEntityByName(g_strMan_6, 0), 0, 0);
                 m_targetX = m_locations[loopIndex].sizeX * 0.5f + m_locations[loopIndex].minX;

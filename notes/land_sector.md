@@ -84,10 +84,11 @@ Refinements made during matching:
   are intentionally omitted; no unused or dummy locals and no
   self-assignments remain. The uninitialized `idNode` C4700 warning is
   preserved.
-- `Check_exit` matches reference effective 100% (`100.00%*`, raw 96.95: only
-  two commutative x87 `fadd` operand-order swaps). `Check_dlg` uses the same
-  literal/condition layout; its residual is frame/slot placement plus return
-  epilogue tail merging.
+- `Check_exit` matches reference 100% (raw and effective): parenthesizing the
+  two box-sum comparisons `(minX + sizeX) > x` / `(minZ + sizeZ) > z` gives
+  VC6 the reference x87 `fld size; fadd min` operand order. `Check_dlg` uses
+  the same literal/condition layout; its residual is frame/slot placement plus
+  return epilogue tail merging.
 - `setfantom` uses the reference's natural `for` loop, early return on a bad
   outer condition, and `return` when the three-item counter reaches zero;
   it is 100% matched.
@@ -187,8 +188,7 @@ Exact per-function reccmp percentages from the final analysis build:
 - 98.84 `LoadGoodsWeight`; 96.30 `Execute`; 96.10 `LoadLocation`; 91.22
   `setzombie`; 89.47 `Check_dlg`; 88.53 `ProcessMessage(LPBYTE)`; 86.21
   `ProcessMessage(dword,dword,dword)`; 89.53 `ResolveIni`.
-- `Check_exit` raw 96.95, reported `100.00%*` (effective match) because the
-  only diff is the commutative x87 `fadd` load order in the two box checks.
+- `Check_exit` is 100% raw and effective.
 
 The remaining stack-slot differences are reference-only unaccessed frame
 slots (seen in `ProcessMessage`, `Check_dlg`, `LoadLocation`,
