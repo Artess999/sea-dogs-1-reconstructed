@@ -310,10 +310,20 @@ Compiler-source/probe check: in this `/Od /Og` C++ EH function the frame order
 follows C1XX's scope emission (`c1xx/declarations/hash_scope_emit_il.c`:
 buckets ascending in each scope, newest declaration first within a bucket)
 with scopes emitted in source order; the name bucket is
-`hash16 % 16` for `hash16 = (h >> 16) ^ (h & 0xffff)`. Probes with the module
-flags confirm unreferenced locals in an EH function still reserve frame slots,
-and that used locals (including constants and pointer aliases) always emit a
-stack store/load. Our frame order after the `fireId` scope/name fix is:
+`hash16 % 16` for `hash16 = (h >> 16) ^ (h & 0xffff)`. C2's frame pass
+(`c2/frame/stack_frame_layout_pass.c`) uses
+`assign_temp_homes_in_reference_order` under `/Od`; every front-end local
+gets its slot while the symbol list is read (`c2/ir/fe_symbol_assign_frame.c`
+-> `frame_alloc_local`), whereas C2-only body temps (IL `CTEMP` through
+`c2/ilread/reader_eh_object_local.c`, plus spill homes) are allocated after
+all front-end locals, at the bottom of the frame. A `/Bk` IL dump of our
+`d_loaders.cpp` confirms the `LoadLocation` `.sy` local list is exactly our
+nine named locals in hash order with no extra compiler local, so the three
+reference gaps interleaved *inside* the outer try scope cannot be C2 temps.
+Probes with the module flags confirm unreferenced locals in an EH function
+still reserve frame slots, and that used locals (including constants and
+pointer aliases) always emit a stack store/load. Our frame order after the
+`fireId` scope/name fix is:
 outer scope [`fireId` b3, `locationModel` b6, `renderService` b8,
 `locationScanIndex` b9], then `if (locationModel)` [`coordinatorModel` b8],
 `if (m_alphaBlenderId >= 0)` [`alphaBlender` b10],
