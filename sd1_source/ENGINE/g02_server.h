@@ -111,7 +111,7 @@ extern dword g_moviePlaying;
 extern int g_textureNameCount;
 extern int g_loadedTextureCount;
 extern int g_loadedTextureBytes;
-extern byte g_debugLineHeight;
+extern int g_debugLineHeight;
 extern dword g_activeEntityId;
 extern byte *g_alphaRamp;
 extern const float g_f_zero;

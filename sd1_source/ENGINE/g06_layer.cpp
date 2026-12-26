@@ -240,7 +240,7 @@ int __cdecl ApiBaseConSendMessage(API_BASE_CON *target, long message, long desti
 // ---------------------------------------------------------------------------
 dword g_controlFlags;
 dword g_activeEntityId;
-byte g_debugLineHeight;
+int g_debugLineHeight;
 float g_sensitivity;
 dword g_displaySizeA;
 dword g_displaySizeB;

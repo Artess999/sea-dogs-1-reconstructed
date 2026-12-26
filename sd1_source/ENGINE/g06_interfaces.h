@@ -149,7 +149,7 @@ extern dword g_unk_7C75F0;
 // G06-owned shared globals (defined in g06_layer.cpp).
 extern dword g_controlFlags;    // 0x7B4840
 extern dword g_activeEntityId;  // 0x7B54A8
-extern byte g_debugLineHeight;  // 0x7C87F4
+extern int g_debugLineHeight;   // 0x7C87F4
 extern float g_sensitivity;     // 0x7B489C
 extern dword g_displaySizeA;    // 0x7C75F4
 extern dword g_displaySizeB;    // 0x7C75F8

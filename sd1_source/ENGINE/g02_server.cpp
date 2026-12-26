@@ -799,77 +799,79 @@ void SERVER::Realize_Core()
         }
         lpContext->ClearViewport();
 
-        int mode = m_movieApi.m_unk_08;
-        if (mode == 0)
+        int line;
+        int x;
+        switch (m_movieApi.m_unk_08)
         {
-            if (!g_traceBuffer)
+            case 0:
             {
-                dword state = m_savedState;
-                m_state = state;
-                if (state)
-                    m_frameActive = 1;
-                m_quitFlag = 0;
-            }
-            ENGINE_DrawFormattedText(&g_renderCache, 0, 0, g_strStormEngineSplash, 1, 5);
-            ENGINE_DrawFormattedText(&g_renderCache, 0, g_debugLineHeight, g_strExceptionsStack, 1);
-            ENGINE_DrawFormattedText(&g_renderCache, 0, 2 * g_debugLineHeight, g_traceBuffer);
-        }
-        else if (mode == 1)
-        {
-            int textures = 0;
-            for (int t = 0; t < 1024; ++t)
-            {
-                if (lpContext->m_textureHandles[t])
-                    ++textures;
-            }
-
-            ENGINE_DrawFormattedText(&g_renderCache, 0, 0, g_strDebugLayersLoadedModules, 1, m_coreCount, 0, 1,
-                                     m_loadedModules, 0, 1, m_coreName, 0, 1, m_objectCount, 0, 1, g_renderedItemCount);
-
-            int lineHeight = g_debugLineHeight;
-            ENGINE_DrawFormattedText(&g_renderCache, 0, lineHeight, g_strDebugTexturesMemory, 1, g_textureNameCount, 0,
-                                     1, g_loadedTextureCount, 0, 1, (double)g_loadedTextureBytes * g_mbScale);
-
-            ENGINE_DrawFormattedText(&g_renderCache, 0, 2 * lineHeight, g_strDebugSoundsBuffers, 1, g_soundCount, 0, 1,
-                                     g_soundBufferCount, 0, 1, textures);
-
-            int line = 3;
-            int y = line * lineHeight;
-            int x = 0;
-            for (int i = 0; i < m_moduleCount; ++i)
-            {
-                if (m_modules[i].refCount)
+                if (!g_traceBuffer)
                 {
-                    ENGINE_DrawFormattedText(&g_renderCache, x, y, g_strFormatNameCharInt, m_modules[i].name, 1,
-                                             m_modules[i].refCount);
-                    int next = line + 1;
-                    if (next * lineHeight <= (int)m_config.windowHeight - lineHeight)
-                    {
-                        line = next;
-                    }
-                    else
-                    {
-                        line = 2;
-                        x = (int)m_config.windowWidth / 2;
-                    }
-                    y = line * lineHeight;
+                    dword state = m_savedState;
+                    m_state = state;
+                    if (state)
+                        m_frameActive = 1;
+                    m_quitFlag = 0;
                 }
+                ENGINE_DrawFormattedText(&g_renderCache, 0, 0, g_strStormEngineSplash, 1, 5);
+                ENGINE_DrawFormattedText(&g_renderCache, 0, g_debugLineHeight, g_strExceptionsStack, 1);
+                ENGINE_DrawFormattedText(&g_renderCache, 0, 2 * g_debugLineHeight, g_traceBuffer);
+                break;
             }
-        }
-        else if (mode == 2)
-        {
-            ENGINE_DrawFormattedText(&g_renderCache, 0, 0, g_strTopSleepers, 0x14);
-            ENGINE_DrawFormattedText(&g_renderCache, 0, g_debugLineHeight, g_strDebugExecute, 0x14);
-            ENGINE_DrawFormattedText(&g_renderCache, 0x140, g_debugLineHeight, g_strDebugRealize, 0x14);
-
-            int line = 2;
-            for (int i = 0; i < m_tableLayerCount; ++i)
+            case 1:
             {
-                ENGINE_DrawFormattedText(&g_renderCache, 0, line * g_debugLineHeight, g_strFormatNameCharIntAlt1,
-                                         m_layersB[i].name, 1, m_layersB[i].unk_00);
-                ENGINE_DrawFormattedText(&g_renderCache, 0x140, line * g_debugLineHeight, g_strFormatNameCharIntAlt2,
-                                         m_layersA[i].name, 1, m_layersA[i].unk_00);
-                ++line;
+                int textures = 0;
+                for (int t = 0; t < 1024; ++t)
+                {
+                    if (lpContext->m_textureHandles[t])
+                        ++textures;
+                }
+
+                ENGINE_DrawFormattedText(&g_renderCache, 0, 0, g_strDebugLayersLoadedModules, 1, m_coreCount, 0, 1,
+                                         m_loadedModules, 0, 1, m_coreName, 0, 1, m_objectCount, 0, 1,
+                                         g_renderedItemCount);
+
+                ENGINE_DrawFormattedText(&g_renderCache, 0, g_debugLineHeight, g_strDebugTexturesMemory, 1,
+                                         g_textureNameCount, 0, 1, g_loadedTextureCount, 0, 1,
+                                         g_mbScale * (double)g_loadedTextureBytes);
+
+                ENGINE_DrawFormattedText(&g_renderCache, 0, 2 * g_debugLineHeight, g_strDebugSoundsBuffers, 1,
+                                         g_soundCount, 0, 1, g_soundBufferCount, 0, 1, textures);
+
+                line = 3;
+                x = 0;
+                for (int i = 0; i < m_moduleCount; ++i)
+                {
+                    if (m_modules[i].refCount > 0)
+                    {
+                        ENGINE_DrawFormattedText(&g_renderCache, x, line * g_debugLineHeight, g_strFormatNameCharInt,
+                                                 m_modules[i].name, 1, m_modules[i].refCount);
+                        ++line;
+                        if (line * g_debugLineHeight > (int)m_config.windowHeight - g_debugLineHeight)
+                        {
+                            line = 2;
+                            x = (int)m_config.windowWidth / 2;
+                        }
+                    }
+                }
+                break;
+            }
+            case 2:
+            {
+                ENGINE_DrawFormattedText(&g_renderCache, 0, 0, g_strTopSleepers, 0x14);
+                ENGINE_DrawFormattedText(&g_renderCache, 0, g_debugLineHeight, g_strDebugExecute, 0x14);
+                ENGINE_DrawFormattedText(&g_renderCache, 0x140, g_debugLineHeight, g_strDebugRealize, 0x14);
+
+                line = 2;
+                for (int i = 0; i < m_tableLayerCount; ++i)
+                {
+                    ENGINE_DrawFormattedText(&g_renderCache, 0, line * g_debugLineHeight, g_strFormatNameCharIntAlt1,
+                                             m_layersB[i].name, 1, m_layersB[i].unk_00);
+                    ENGINE_DrawFormattedText(&g_renderCache, 0x140, line * g_debugLineHeight,
+                                             g_strFormatNameCharIntAlt2, m_layersA[i].name, 1, m_layersA[i].unk_00);
+                    ++line;
+                }
+                break;
             }
         }
         lpContext->FlipFrame();
