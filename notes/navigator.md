@@ -3,10 +3,52 @@
 Status: **IN PROGRESS** (target closure still open). Current RTM measurement:
 
 - `Implemented: 100.00% (97/97)`
-- `Accuracy: 94.74%`, `Progress: 94.74%`
-- `.text` accepted/analysis parity: `0x12580` bytes on both sides
+- `Accuracy: 94.76%`, `Progress: 94.76%`
+- `.text` accepted/analysis parity: `0x12550` bytes on both sides
 - `datacmp` 362 variables / 0 issues, `verexp` empty, 6/6 vtables 100%
 - C4715 is expected for `SendTargetEvent` (reference leaves EAX unchanged on non-return paths); existing `h_mapui.cpp` C4244 warnings remain
+
+## `NAVIGATOR::UpdateGame` 79.50% -> 82.27% (functional identity pass, 2026-12-26)
+
+Functional identity was rechecked against `ref/rea/ida/NAVIGATOR/asm/10008E20.asm`,
+the IDA pseudocode and the Ghidra dump. All camera/mode, friendly-count,
+target/fort/boarding/sky-event, send-loop and state-10 logic is present and
+equivalent; the canonical `?UpdateGame@NAVIGATOR@@QAEHMHH@Z` symbol, return
+type and argument order were rechecked against the caller at `0x10003fd3` (the
+reference has no strings naming the method or its parameters).
+
+Source changes recovered from the reference body:
+
+1. Replaced the two early `return 0` guards with the reference nested
+   `if (m_ui.m_currentShip) { ... if (cur) { ... } }` structure, producing the
+   single shared epilogue and `je` targets instead of duplicated inline
+   `xor eax,eax; ret` tails; wrapped in the repo's established
+   `#pragma warning(push/disable : 4716/pop)` pattern.
+2. Zero-initialised `pos` and `tgtPos` with `memset(&pos, 0, sizeof(pos))` /
+   `memset(&tgtPos, 0, sizeof(tgtPos))`; VC6 emits the reference
+   `xor ecx/edx` plus register zero stores and the prologue/progress match
+   rose from 79.50% to 81.79%.
+3. Replaced `atan2(ratio, 1.0)` with `float ratio = (pos.z - camZ) / dx` and
+   `atan(ratio)` in the mode blocks, written as
+   `angle = HALF_PI - (float)atan(ratio)` / `3HALF_PI - (float)atan(ratio)` in
+   the branches. This reproduces the reference `fdivrp`, `fld pos.x`,
+   `fcomp camX`, `fld1`, `fpatan` schedule and `fld1` (not qword `1.0`),
+   raising the row from 81.79% to 82.27%.
+
+Residue: the reference frame `0x480` and arrays `0x90`/`0x290`, `pos`,
+`shipHeading`, `remaining`, `spawnOffsetCount`, `offsetX` and `outTarget`
+slots match, but VC6 stack-slot density sorting still places `tgtPos`
+(ours `0x34` vs ref `0x28`), `cosBase`/`sinBase` (`0x28`/`0x4c` vs
+`0x4c`/`0x34`), `out`+base (`0x5c` vs ref `0x3c` shared with
+`baseX`/`baseZ`), `listCount`, `friendlyOffsetCount`, `defaultAngleOffset`,
+`angleBase`, `offsetZ` and `shipClassId` differently; `ts` stays in EBP while
+the reference spills it to `0x48` and keeps `baseY` in EBP, and `angleParam`
+uses its own `[esp+0x490]` parameter home instead of a local packed into
+`[esp+0x494]`. Remaining branch displacements and instruction counts follow
+from these slots; no missing branch, call, statement or body remains. Module
+measured Accuracy **94.76%**, Progress **94.76%**, Implemented **100.00%
+(97/97)**, `.text` parity `0x12550`, `datacmp` 362 variables / 0 issues,
+`verexp` empty, 6/6 vtables 100%.
 
 ## `NAVIGATOR::UpdateCompass` 82.80% -> 83.15% (functional identity pass, 2026-12-26)
 
