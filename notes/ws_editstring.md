@@ -1,18 +1,20 @@
 # WS_EDITSTRING — first round record
 
-Status: **IN PROGRESS** (2026-12-23). 17 module functions plus the two
-`RECT_F` helpers, all implemented, Accuracy **99.84%**, Progress **99.84%**;
+Status: **IN PROGRESS** (2026-12-26). 17 module functions plus the two
+`RECT_F` helpers, all implemented, Accuracy **99.88%**, Progress **99.88%**;
 `datacmp` 0 issues (2 variables, matched); both vtables 100; `verexp` empty;
 Rich set identical including counts (`COMPILER-MATCH`). The target row carries
-`/Ow`, which closed `Layout` (85.91 -> 100), and storing `m_visible` before
-`GetScreenSize` closed `Init`. Residues: `Realize` 0.9777, `ProcessMessage`
-0.9939.
+`/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy /Ow`, which clears `/O2`'s `/Gf` string
+pooling so repeated literals stay separate as in the reference; `/Ow` closed
+`Layout` (85.91 -> 100), storing `m_visible` before `GetScreenSize` closed
+`Init`, and the separate literals closed `ProcessMessage` (99.39 -> 100).
+Residue: `Realize` 0.9777.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.84%**, Progress **99.84%**, Implemented 18/18 |
+| `reccmp --nolib` | Accuracy **99.88%**, Progress **99.88%**, Implemented 18/18 |
 | `datacmp --all` | 0 issues, 2 variables (`g_widget`, `g_rowHeight`, matched) |
 | `verexp` | empty |
 | `vtable` | 2 tables, both 100 |
@@ -44,7 +46,7 @@ reported as function bodies. The real function set is:
 | 0x100012d0 | `Execute` (22 B, cursor) | `?Execute@WS_EDITSTRING@@UAEKK@Z` | 100 |
 | 0x100012f0 | `Realize` (draw, 677 B) | `?Realize@WS_EDITSTRING@@UAEJKJ@Z` | 97.77 |
 | 0x100015a0 | layout / clip (291 B) | `?Layout@WS_EDITSTRING@@QAEXXZ` | 100 |
-| 0x100016d0 | `ProcessMessage` (997 B) | `?ProcessMessage@WS_EDITSTRING@@UAEKPAUMESSAGE@@@Z` | 99.39 |
+| 0x100016d0 | `ProcessMessage` (997 B) | `?ProcessMessage@WS_EDITSTRING@@UAEKPAUMESSAGE@@@Z` | 100 |
 | 0x10001ae0 | scroll clamp (213 B) | `?AdjustScroll@WS_EDITSTRING@@QAEXXZ` | 100 |
 | 0x10001bc0 | insert one character (242 B) | `?InsertChar@WS_EDITSTRING@@QAEXK@Z` | 100 |
 | 0x10001cc0 | keyboard handler (537 B) | `?KeyPress@WS_EDITSTRING@@QAEXK@Z` | 100 |
@@ -130,17 +132,6 @@ controls keep in `d_types.h` but this module defines out of line).
    caret branch target and the missing reload/test). The 4-byte shorter body is
    absorbed by `.text` alignment, so `Layout`/`ProcessMessage` tables stay at
    their reference addresses.
-2. **`ProcessMessage` 0.9939.** Every handler, instruction and the `0x114`
-   stack frame match the reference. The switch bodies follow the reference
-   order (`0x398` before `0x38C`/`0x390`; `(long)msg.type` keeps the signed `jg`),
-   and `0x399` copies the payload dword into `m_scale` before the `fld` (a float
-   assignment instead kept the value on the x87 stack and was 6 bytes shorter).
-   The only residue is the two absolute switch-table operands
-   (`byte ptr [eax+0x10001ad0]`, `jmp [ecx*4+0x10001ab8]`): the tables are at
-   the reference addresses, but the linker `/OPT:ICF` folds our identical COMDAT
-   string literals (`"l"`, `"s"`) while the reference keeps each literal
-   separate, so reccmp's `<OFFSETn>` numbering differs by one across the two
-   table operands.
 
 ## Missed-method audit (2026-12-13)
 
