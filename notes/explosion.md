@@ -21,10 +21,9 @@ below). Structure audit: `gap-unexplained` 0, 0 strong structure-only starts, no
 | `.rdata` / `.data` / `.reloc` | identical (`0x87f` / `0xd20` / `0x57c`) |
 | toolchain | VS6 SP3 (`C2` 12.00.8447) + RTM `VC98\LIB`, `/ML`, `/GX-`; Rich identical including counts (38 / 1 / 40 / 3 / 1 / 10 / 3) |
 
-All rows are raw 100 except `Execute` (0.9661, effective 100): the factory,
-every Entity stub including the deleting destructor, `Init`, `ProcessMessage`,
-`Realize` and both tables are exact. The target row carries `/Ow`; no open
-effective row remains.
+Every function row is raw 100: the factory, every Entity stub including the
+deleting destructor, `Init`, `Execute`, `ProcessMessage`, `Realize` and both
+tables are exact. The target row carries `/Ow`; no open row remains.
 
 ## Inventory
 
@@ -44,7 +43,7 @@ first body, the TOUCH shape). IDA 120 / Ghidra 103, crosscheck ok (18 IDA-only).
 | 0x10001080 | `Init` (620 B) | `?Init@EXPLOSION@@UAEKPAX@Z` | 100 |
 | 0x100012f0 | `Realize` (472 B) | `?Realize@EXPLOSION@@UAEJKJ@Z` | 100 |
 | 0x100014d0 | `ProcessMessage` (197 B) | `?ProcessMessage@EXPLOSION@@UAEKPAE@Z` | 100 |
-| 0x100015a0 | `Execute` (168 B) | `?Execute@EXPLOSION@@UAEKK@Z` | 0.9661 (effective 100) |
+| 0x100015a0 | `Execute` (168 B) | `?Execute@EXPLOSION@@UAEKK@Z` | 100 |
 
 Vtables: **0x10006098** `EXPLOSION` (9 slots - the class adds no virtuals of its
 own) and **0x100060bc** `Entity` (9 slots), both 100.
@@ -121,6 +120,11 @@ the catalogue; the reference addresses, bodies and vtables all match.
   `ratio = (float)counter / limit`, `if (ratio < 1.0) ++alive;`; when nothing is
   alive and the budget went negative it calls the cdecl api slot `0xB4` with
   `(api, 0x0C, 0, (word)m_id, 0)`, the same shape FIRE and the WS modules use.
+  The `aliveCount` declaration uses `particleIndex` first and its zero is
+  assigned after the budget subtraction (`long particleIndex; long aliveCount;
+  m_budget -= (long)delta; aliveCount = 0;`): VC6 then schedules
+  `sub eax,esi; push edi; xor ebp,ebp; mov [ecx+0xA0],eax; xor ebx,ebx` as the
+  reference body, exact at 168 B.
 - **The globals are `static float s_rand_scale = 1.0f/32767.0f; static long
   s_texture = -1;`.** `const` on the float puts it in `.rdata` and shifts both
   vtables by 0x28; non-const lands at `0x10007030` as the reference has it.
@@ -129,10 +133,9 @@ the catalogue; the reference addresses, bodies and vtables all match.
 
 ## Residues
 
-No open function residue: `Realize` and `ProcessMessage` match exactly (472 B
-and 197 B), and only `Execute` remains effective 100 / raw 0.9661 (a compiler
-register/branch tie-break with all statements and calls present). `Realize`
-closes raw 100 with the `CVECTOR` operator forms
+No open function residue: `Init`, `Execute`, `Realize` and `ProcessMessage`
+all match the reference exactly (620 B, 168 B, 472 B and 197 B). `Realize`
+uses the `CVECTOR` operator forms
 `normalizedVelocity = velocity / velocityLength` and
 `position = normalizedVelocity * speed`, plus the parenthesized
 `(elapsedTime * elapsedTime * 0.0005f)` right-hand side of `speed`; this

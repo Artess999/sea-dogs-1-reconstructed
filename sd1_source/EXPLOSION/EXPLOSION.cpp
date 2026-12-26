@@ -170,10 +170,11 @@ dword EXPLOSION::ProcessMessage(LPBYTE pData)
 
 dword EXPLOSION::Execute(dword delta)
 {
-    long aliveCount = 0;
     long particleIndex;
+    long aliveCount;
 
     m_budget -= (long)delta;
+    aliveCount = 0;
 
     for (particleIndex = 19; particleIndex >= 0; --particleIndex)
     {
