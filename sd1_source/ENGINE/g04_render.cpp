@@ -935,11 +935,10 @@ void ENGINE::FreeTexture(int index)
 
 void *ENGINE::GetTextureInfo(int index, dword *outA, dword *outB, dword *outC)
 {
-    G04_TEXTURE_ENTRY *entry = &m_textures[index];
-    *outA = entry->m_width;
-    *outB = entry->m_height;
-    *outC = entry->m_bpp;
-    return entry->m_data;
+    *outA = m_textures[index].m_width;
+    *outB = m_textures[index].m_height;
+    *outC = m_textures[index].m_bpp;
+    return m_textures[index].m_data;
 }
 
 void ENGINE::TextureSlotUnused(int index)
