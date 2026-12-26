@@ -187,6 +187,14 @@ tie-breaks under `/Od /Og /O1-style /Ob1`:
    payload slots (`0x22D48` dword/float union), `GetBounds` arguments, memset
    zeroing of `unk_128`, the points loop and the `0x22E1C` temporary NUL now
    match the reference. The `.data` literal block and strings are byte-identical.
+   Compiler-source check (`D:\msvc6-research\MSVC6-decomp\c2\regalloc\fold_increment_into_address.c`
+   and `mark_register_pressure_splits.c`): the pass recognizes only a
+   single-use address operand whose preceding tuple is `inc`/`dec`/`add`, so
+   the `separatorIndex` post-increment is folded as soon as it has one
+   address use; forcing a second use (guard or duplicated-arm branch) keeps
+   the `inc ecx` but leaves a dead `cmp` instruction, and every alternate
+   pointer/pointer-difference/copy expression is canonicalized back to the
+   same `lea ...0x23829`.
 3. **`ZOMBI::AvoidCollisions` 67.27**: rewritten with function-scope clean
    locals and no branch-local declarations: all probe vectors are built from
    `start[0]`/`start[2]` and `m_model->angle`, the five `v32` calls/arguments
