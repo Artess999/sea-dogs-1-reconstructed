@@ -18,7 +18,7 @@ present).
 | run | value |
 |---|---|
 | `reccmp --nolib` | Accuracy **99.72%**, Progress **99.72%**, Implemented **100.00% (229 / 229)** |
-| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 224 rows raw 100%, 17 rows below 100% |
+| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 225 rows raw 100%, 16 rows below 100% |
 | `reccmp-datacmp --all --verbose` | **1078 variables, 0 issues** (`_holdrand` from `rand.obj` is not a PDB public) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **12 tables, 100%**: `Entity` `0x1001d120`, `STATUS_IDF` `0x1001d144`, `CLogBook` `0x1001d2f8`, `STATUS` `0x1001d45c`, `CSChest` `0x1001d798`, `CSGoods` `0x1001da3c`, `CSShip` `0x1001dc34`, `CSStuff` `0x1001dec0`, `CControl` `0x1001dee8`, `CButton` `0x1001df08`, `CEdit` `0x1001df28`, `CScroll` `0x1001df48` |
@@ -401,10 +401,13 @@ Catalogue/name decisions checked against the reference PE and PDB:
   delta` (matching the reference `movsx eax, ax` / dword store), and pass `iMsg`
   directly instead of a mutable message local. `datacmp` remains 1078
   variables / 0 issues, `verexp` empty, 12 vtables 100%.
-- **CSChest::Init (0x10006FD0) effective closure and REA recheck (2026-12-23):**
-  row is effective 100.00% (raw 99.70%; the only residual is the compiler
-  scheduling tie-break that places `mov ebx, 0xf` one instruction earlier
-  than the reference). REA IDA/Ghidra bodies confirm the new wrapper,
+- **CSChest::Init (0x10006FD0) raw closure and REA recheck (2026-12-26):**
+  row is now raw 100.00% (was effective 100% / raw 99.70%; the only residual
+  was the compiler scheduling tie-break that placed `mov ebx, 0xf` one
+  instruction earlier than the reference). Declaring `int buttonFlags = 15;`
+  at the start of the `try` block instead of before it makes VC6 emit the
+  reference order (`push 0x838`; `mov [ebp-4], edi`; `mov ebx, 0xf`; call
+  `operator new`) exactly. REA IDA/Ghidra bodies confirm the new wrapper,
   background texture/working-surface setup, title loop, all 10 button
   creations, edit/scroll controls, inventory fields and `GetRectEx` call.
   Source-shape closure: `#pragma inline_depth(0)` around `Init` keeps
@@ -415,7 +418,7 @@ Catalogue/name decisions checked against the reference PE and PDB:
   `mov edi, ebx` / `or edi, 0x10` constant allocation. The canonical
   `"void CSChest::Init()"` string anchors the method name; it has no
   parameters. `datacmp` remains 1078 variables / 0 issues, `verexp` empty,
-  12 vtables 100%.
+  12 vtables 100%, `.text` parity `0x1b1ca`.
 - **STATUS::Init (0x10004500) closure and REA recheck (2026-12-22):**
   row is now `100%`. The reference runs `g_log = api->GetLog()` and
   `DeleteFileA(g_strStatusErrFileName)` before the `try` block (the MSVC EH

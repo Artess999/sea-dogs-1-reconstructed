@@ -232,9 +232,9 @@ CSChest::~CSChest()
 
 void CSChest::Init()
 {
-    int buttonFlags = 15;
     try
     {
+        int buttonFlags = 15;
         m_wrapper = new STATUS_UI_WRAPPER(g_api, 0);
         const char *background = g_path->GetString(g_strSChest, g_strBackground_0);
         m_backgroundSurface = LoadTextureName(background, g_texturePath);
