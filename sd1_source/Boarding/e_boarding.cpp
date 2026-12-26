@@ -196,6 +196,12 @@ long CBoarding::Realize(dword DeltaTime, long viewport_code)
     }
 }
 
+static inline void ActivateActor(CBOARDING_ACTOR *actor)
+{
+    if (actor->m_health > 0.0f)
+        actor->m_stopped = 0;
+}
+
 dword CBoarding::Execute(dword DeltaTime)
 {
     try
@@ -238,8 +244,8 @@ dword CBoarding::Execute(dword DeltaTime)
                     }
 
                     float orbitStep = (float)DeltaTime * (m_playerWon ? 3.0f : 1.0f) * m_orbitSpeed;
-                    float dx = m_cameraDirection ? orbitStep * -0.2f : orbitStep * 0.2f;
-                    m_camera.AddDelta(dx, orbitStep * 0.0099999998f);
+                    m_camera.AddDelta(m_cameraDirection ? orbitStep * -0.2f : orbitStep * 0.2f,
+                                      orbitStep * 0.0099999998f);
                     m_battleTimeLeft -= (int)DeltaTime;
                     if (m_battleTimeLeft < 0)
                         EndBoarding();
@@ -250,16 +256,25 @@ dword CBoarding::Execute(dword DeltaTime)
                     m_lightTimer += (int)DeltaTime;
                     if (m_lightTimer > 50)
                     {
-                        m_lightObj->unk_18 = 1.0f;
-                        m_lightObj->unk_18 = 0.0f;
-                        int randomValue = rand();
-                        float lightOffset = (float)randomValue * m_lightScale * 0.000030518509f;
+                        // The shipped code has identical arms: the 1.0 test
+                        // is dead and both paths reset unk_18 to 0.0f.
+                        if (m_lightObj->unk_18 == 1.0f)
+                        {
+                            m_lightObj->unk_18 = 1.0f;
+                            m_lightObj->unk_18 = 0.0f;
+                        }
+                        else
+                        {
+                            m_lightObj->unk_18 = 1.0f;
+                            m_lightObj->unk_18 = 0.0f;
+                        }
+                        float lightOffset = (float)rand() * m_lightScale * 0.000030518509f;
                         lightOffset = lightOffset - m_lightObj->intensity;
-                        float lightLimit = (float)m_lightTimer * m_lightScale * 0.001f;
-                        if (lightOffset > lightLimit)
-                            lightOffset = lightLimit;
-                        if (lightOffset < -lightLimit)
-                            lightOffset = -lightLimit;
+                        float maxOffset = (float)m_lightTimer * m_lightScale * 0.001f;
+                        if (lightOffset > maxOffset)
+                            lightOffset = maxOffset;
+                        if (lightOffset < -maxOffset)
+                            lightOffset = -maxOffset;
                         m_lightObj->intensity = lightOffset + m_lightObj->intensity;
                         m_lightTimer = 0;
                     }
@@ -269,12 +284,8 @@ dword CBoarding::Execute(dword DeltaTime)
                 {
                     if (!m_started)
                     {
-                        CBOARDING_ACTOR *actorLeft = m_actorLeft;
-                        if (actorLeft->m_health > 0.0f)
-                            actorLeft->m_stopped = 0;
-                        CBOARDING_ACTOR *actorRight = m_actorRight;
-                        if (actorRight->m_health > 0.0f)
-                            actorRight->m_stopped = 0;
+                        ActivateActor(m_actorLeft);
+                        ActivateActor(m_actorRight);
                         m_started = 1;
                     }
                 }
@@ -306,17 +317,15 @@ dword CBoarding::Execute(dword DeltaTime)
                         {
                             m_hitTimer += 500;
                             float leftDamage = m_actorLeft->CalcDamage();
-                            float leftPower = m_actorLeft->m_attackSkill;
-                            if (leftPower > 0.5f)
+                            if (m_actorLeft->m_attackSkill > 0.5f)
                             {
-                                float leftHealth = m_actorLeft->m_health;
-                                if (leftHealth < 0.25f)
+                                if (m_actorLeft->GetHealth() < 0.25f)
                                 {
-                                    if (leftDamage * 10.0f > m_actorLeft->m_health)
+                                    if (leftDamage * 10.0f > m_actorLeft->GetHealth())
                                     {
-                                        float leftStrength = m_actorLeft->m_power;
-                                        if (leftStrength < 0.40000001f
-                                            && HitCheck(leftPower, leftDamage, m_actorLeft->m_health))
+                                        if (m_actorLeft->GetPower() < 0.40000001f
+                                            && HitCheck(m_actorLeft->m_attackSkill, leftDamage,
+                                                        m_actorLeft->GetHealth()))
                                         {
                                             m_hitActor = m_actorLeft;
                                             m_actorLeft->m_energyLevel = 10.0f;
@@ -330,15 +339,13 @@ dword CBoarding::Execute(dword DeltaTime)
                                 if (m_actorRight->m_attackSkill > 0.5f)
                                 {
                                     float rightDamage = m_actorRight->CalcDamage();
-                                    float rightHealth = m_actorRight->m_health;
-                                    if (rightHealth < 0.25f)
+                                    if (m_actorRight->GetHealth() < 0.25f)
                                     {
-                                        if (rightDamage * 10.0f > m_actorRight->m_health)
+                                        if (rightDamage * 10.0f > m_actorRight->GetHealth())
                                         {
-                                            float rightStrength = m_actorRight->m_power;
-                                            if (rightStrength < 0.40000001f
+                                            if (m_actorRight->GetPower() < 0.40000001f
                                                 && HitCheck(m_actorRight->m_attackSkill, rightDamage,
-                                                            m_actorRight->m_health))
+                                                            m_actorRight->GetHealth()))
                                             {
                                                 m_hitActor = m_actorRight;
                                                 m_actorRight->m_energyLevel = 10.0f;
@@ -354,16 +361,16 @@ dword CBoarding::Execute(dword DeltaTime)
                             m_hitTimer -= (int)DeltaTime;
                         }
                     }
-                }
 
-                if (m_hitActor)
-                {
-                    float stay = 3.0f - m_hitActor->m_attackSkill;
-                    if (stay < 1.0f)
-                        stay = 1.0f;
-                    m_hitActor->m_energyLevel -= stay * seconds * 0.1f;
-                    if (m_hitActor->m_energyLevel < 0.5f)
-                        m_hitActor->m_energyLevel = 0.5f;
+                    if (m_hitActor)
+                    {
+                        float stay = 3.0f - m_hitActor->m_attackSkill;
+                        if (stay < 1.0f)
+                            stay = 1.0f;
+                        m_hitActor->m_energyLevel -= stay * seconds * 0.1f;
+                        if (m_hitActor->m_energyLevel < 0.5f)
+                            m_hitActor->m_energyLevel = 0.5f;
+                    }
                 }
 
                 if (seconds < 0.0099999998f)

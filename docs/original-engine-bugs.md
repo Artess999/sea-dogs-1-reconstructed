@@ -704,7 +704,26 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
 - Reconstruction status: preserved verbatim to match `ref/` (`if (p)` block
   with `#pragma warning(disable : 4716)`, no final return; stale EAX kept).
 
-### 38. `MenuPath::ResolveApp` has no success-path return value (`MENU`, `0x1000F1A0`)
+### 38. Dead `unk_18 == 1.0f` test and identical branches in `CBoarding::Execute` (`Boarding`, `0x10002A40`)
+
+- Source: `sd1_source/Boarding/e_boarding.cpp`, `CBoarding::Execute`, light
+  flicker block (`if (m_lightObj->unk_18 == 1.0f)`).
+- The reference compares `m_lightObj->unk_18` against `1.0f`
+  (`0x10002C19: cmp dword ptr [eax+18h], edi`) and discards the flags: both
+  paths unconditionally store `1.0f` then `0.0f` into `unk_18`
+  (`0x10002C1C: mov [eax+18h], edi`, `0x10002C1F: mov [eax+18h], ecx`). The
+  comparison has no observable effect and `unk_18` is always left at `0.0f`.
+  Both arms of the original `if/else` were identical (or equivalent).
+- Evidence: `ref/rea/ida/Boarding/asm/10002A40.asm` lines 135-138 (raw bytes
+  `39 78 18 89 78 18 89 48 18`), IDA/Ghidra pseudocode and the Boarding
+  method-queue closure notes in `notes/boarding.md`.
+- Effect: none on game state (the test is dead; the field always becomes
+  `0.0f`); it is an accidental/vestigial branch in the shipped code.
+- Reconstruction status: preserved verbatim to match `ref/`: the source keeps
+  the identical `if/else` arms, which also reproduce the reference constant
+  register allocation (`edi = 1.0f`, `ecx = 0`).
+
+### 39. `MenuPath::ResolveApp` has no success-path return value (`MENU`, `0x1000F1A0`)
 
 - Source: `sd1_source/MENU/path_2d.cpp`, `MenuPath::ResolveApp`.
 - The function returns `const char *`, but its normal path ends with

@@ -8,7 +8,7 @@
 | toolchain | VS6 SP3 (`C2` 12.00.8447, module objects `0x0b/8447`; 10 module TUs) + RTM `VC98\LIB` (`0x0a/8168`); `/ML`, `/GX-` |
 | target flags | `libs: ["winmm.lib"]`, `cflags: ["/Od", "/Og", "/Oi", "/Ot", "/Oy", "/Ob1", "/Gs", "/Gy", "/Ow"]` |
 | fingerprint | `LIB-DIFF`: module objects match `0x000b20ff x11`; reference-only `0x000c1c7b x1` (product 12 build 7291); CRT count diffs `0x10000 55/53`, `0xa1fe8 82/74`. No compiler mismatch. |
-| reccmp (`--nolib`) | **99.55% Accuracy / 99.55% Progress**, **115 / 115 Implemented** (100.00%); 3 rows below 100 |
+| reccmp (`--nolib`) | **99.77% Accuracy / 99.77% Progress**, **115 / 115 Implemented** (100.00%); 2 rows below 100 |
 | `.text` | `0xdbca` accepted/analysis on both sides; reference `.text` `0xdbfa` |
 | datacmp | **124 variables, 0 issues** (all `MATCH`) |
 | vtables | **12 found, 100% match** |
@@ -341,22 +341,28 @@ markers were invented:
   `0x10006ad0`, `0x1000726c`, `0x1000a120`, `0x1000d5d0`) have no strong
   candidate and are likewise documented.
 
+### `CBoarding::Execute` closure (2026-12-26)
+
+`CBoarding::Execute` (`0x10002a40`, `?Execute@CBoarding@@UAEKK@Z`) is now
+100.00%: all 1566 real reference instructions match, frame `0x70`, locals and
+C2 temps land on the reference slots (`seconds` at `-0x14` through `leftPower`
+at `-0x7C`). The source-shape details recovered against `ref/rea/ida` and
+compiler probes are: the inline `GetHealth()`/`GetPower()` actor getters and
+`ActivateActor` helper materialize the reference hidden `$T` temps (health,
+power and actor-pointer stores); `maxOffset` is the semantic name whose C1XX
+hash bucket follows `lightOffset` (`-0x1C` before `-0x20`); the dx conditional
+and `(float)rand()` are inlined expressions; the `m_hitActor` stay block belongs
+inside `if (m_actorLeft && m_actorRight)`; and the light flicker block's
+`unk_18 == 1.0f` test has identical arms in the shipped code (dead compare,
+stores `1.0f` then `0.0f` unconditionally), which also drives VC6's constant
+allocation of `1.0` into `edi` and `0` into `ecx` across the light check and
+reset stores. The dead compare is recorded in `docs/original-engine-bugs.md`.
+`method_queue.py refresh` removes the row from the queue.
+
 ## Residues (compiler/source-shape, not missing logic)
 
 Current lowest rows:
 
-- `CBoarding::Execute` 74.61%: functional identity matches the reference
-  (`0x10002a40`, `?Execute@CBoarding@@UAEKK@Z`; the earlier note calling this
-  row `Realize` was a naming mix-up — `Realize` is `0x10002970` at 100%).
-  The camera/light/start-timer/actor/hit logic sits in the `m_movieStarted`
-  else branch outside `if (m_battleOn)`, uses the `m_hitTimer <= 0` branch
-  layout and hit thresholds on `m_attackSkill` (0.5 and the `HitCheck`
-  argument), `m_health` (0.25) and `m_power` (0.4). Remaining differences are
-  compiler frame/register residue: stack frame `0x68` vs `0x70`, local and
-  temporary slot ordering from C2 `pack_stack_slots`/`order_stack_object`
-  reference counts, `1.0f` constant hoisting into `edi`, and the coalesced
-  health argument temporary at the two `HitCheck` calls; no missing
-  statements, handlers or bodies.
 - `PLAYER::XpForLevel` (0x10006740) 91.89%: functional identity and naming
   rechecked against REA IDA/Ghidra and the 0x10006650 call site (no reference
   string names the helper; the canonical `PLAYER` member with one int argument

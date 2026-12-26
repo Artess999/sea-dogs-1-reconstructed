@@ -318,6 +318,16 @@ public:
     void ClampWeights(float *weights, float upper, float lower);
     float CalcDamage();
 
+    float GetHealth() const
+    {
+        return m_health;
+    }
+
+    float GetPower() const
+    {
+        return m_power;
+    }
+
     const char *m_stepSound;      // +0x04
     CBOARDING_HUD *m_hud;         // +0x08
     CBOARDING_ACTOR *m_opponent;  // +0x0C
