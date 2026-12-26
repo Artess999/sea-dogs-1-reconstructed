@@ -278,8 +278,10 @@ All 114 reference module bodies plus the camera scalar deleting destructor
 - `BoardingStrHash` is declared `__stdcall` in the source (the reference
   `0x10005970` ends `ret 4`), so its PDB symbol is
   `?BoardingStrHash@@YGHPBD@Z` (`__stdcall` mangling), not the cdecl
-  `@@YA...` form. `CBOARDING_ACTOR::Update`, `OnKeyDown` and
-  `OnKeyUp` fold under ICF to one `ret 4` stub; the catalogue maps the
+  `@@YA...` form. The original loop shape is the `for (int index = 0;
+  text[index]; ++index)` accumulator: VC6 emits the reference `[ecx+esi+1]`
+  SIB form and `BoardingStrHash` is now 100%. `CBOARDING_ACTOR::Update`,
+  `OnKeyDown` and `OnKeyUp` fold under ICF to one `ret 4` stub; the catalogue maps the
   reference `0x100018f0` row to the survivor `OnKeyUp` symbol, and the
   vtable itself points all three slots at the folded address.
 

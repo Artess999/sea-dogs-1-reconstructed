@@ -26,14 +26,10 @@ int PLAYER::GetStat(int index)
 int __stdcall BoardingStrHash(const char *text)
 {
     int result = 0;
-    int index = 0;
-    char ch = text[0];
-    while (ch)
+    for (int index = 0; text[index]; ++index)
     {
-        result += ch;
+        result += text[index];
         result += result << index;
-        ch = text[index + 1];
-        ++index;
     }
     return result;
 }
