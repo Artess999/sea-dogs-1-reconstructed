@@ -6,7 +6,7 @@ Status: **IN PROGRESS** (2026-12-25). First pass done: **21/21** catalogued
 module bodies implemented and matched; `datacmp` **27 variables / 0 issues**;
 `verexp` empty; all three vtables 100%; PE structural missed-method audit
 clean in the module range. Sixteen module rows are exact, one more
-(`CAM_TWN::CheckZombi`) is an effective 100.00% match (raw 94.06), and four
+(`CAM_TWN::CheckZombi`) is an effective 100.00% match (raw 95.08), and four
 rows remain compiler generation residues (instruction scheduling, stack-slot
 colouring, branch layout and the folded/duplicated tails described below). Every
 reference call, switch arm, field offset, global read, event format and catch
@@ -19,7 +19,7 @@ descriptors).
 | run | value |
 |---|---|
 | `reccmp --nolib` | Accuracy **97.74%**, Progress **97.74%**, Implemented **100.00% (21 / 21)** |
-| exact rows | 16/21 functions at 1.0 + 3 vtables at 100%; effective row: `CAM_TWN::CheckZombi` 100.00%* (raw 94.06); open rows: `CAM_TWN::Execute` 86.11, `CAM_TWN::ProcessMessage(DWORD,DWORD,DWORD)` 95.27, `CAM_TWN::chaek_free_pos` 78.21, `CAM_TWN::ProcessMessage(MESSAGE*)` 92.92 |
+| exact rows | 16/21 functions at 1.0 + 3 vtables at 100%; effective row: `CAM_TWN::CheckZombi` 100.00%* (raw 95.08); open rows: `CAM_TWN::Execute` 86.11, `CAM_TWN::ProcessMessage(DWORD,DWORD,DWORD)` 95.27, `CAM_TWN::chaek_free_pos` 78.21, `CAM_TWN::ProcessMessage(MESSAGE*)` 92.92 |
 | `datacmp --all --verbose` | **27 variables, 0 issues**, all MATCH: `g_funcInitName`, `g_funcCheckName`, `g_funcExecuteName`, `g_funcXyzName`, `g_funcSetVertName`, `g_funcProcessName`, `g_funcCheckPosName`, `g_funcFreePosName`, `g_funcProcessDataName`, `g_model`, `g_ballCff`, `g_zombi`, `g_drunkard`, `g_manExec`, `g_lOn`, `g_manOn`, `g_lOff`, `g_manOff`, `g_manDead`, `g_manProcA`, `g_manProcB`, `g_controlsIni`, `g_controlFormat`, `g_controlsSection`, `g_controlsValuesFormat`, `g_log`, `g_controls` |
 | `verexp` | empty (exit 0) |
 | `vtable` | **3 tables, 100%**: `CAM_TWN_BASE` `0x100090c0`, `Entity` `0x100090ec`, `CAM_TWN` `0x10009300` |
@@ -171,8 +171,8 @@ All open rows have the same reference call multiset and the same object-field
 offset multiset as our build (checked function by function); the remaining
 differences are compiler code-generation choices, not missing statements.
 
-1. **`CAM_TWN::CheckZombi` 100.00%* effective (raw 94.06, 95/101
-   instructions).** REA IDA/Ghidra and the reference assembly confirm both
+1. **`CAM_TWN::CheckZombi` 100.00%* effective (raw 95.08).** REA IDA/Ghidra
+   and the reference assembly confirm both
    `zombi` and `drunkard` loops call `v42`/`v40`/`v43` in order, call `v40`
    before the `id<=0` break, and test `(z-z1)^2+(x-x1)^2 < 0.5` in double;
    the catch funclets match. The source now uses the reference loop shape
@@ -190,8 +190,8 @@ differences are compiler code-generation choices, not missing statements.
    local temp selection; loop 1's three selections leave the cursor on `edx`
    in our build whereas the reference starts loop 2 on `eax`. Variants
    (`do`/`while`, `while (true)`, `for (;;)`, `if`/`else`, scoped locals,
-   distinct id variables, entity declared in the loop) all measured raw
-   <=94.06. Additional 2026-12-26 probes confirmed the emitted layout stays at
+   distinct id variables, entity declared in the loop) all measured raw below
+   100%. Additional 2026-12-26 probes confirmed the emitted layout stays at
    `0x190` bytes / 125 instructions with the same alternating picks for
    declaration reordering, declarations moved before `try`, cast removal,
    nested `if`/`else` loop forms, extra scope braces, `continue`, local
@@ -238,6 +238,23 @@ differences are compiler code-generation choices, not missing statements.
    (including the two handler-thunk bytes) with the same `eax,edx,eax`/
    `edx,eax,edx` picks or added instructions/stack slots; none moved the
    rotation to the reference picks at unchanged output.
+
+   Final 2026-12-27 compiler-source/probe recheck: the cursor transitions are
+   exact (`EAX` -> `ECX`; `EDX` -> wrap to `EAX`), so the reference loop-2
+   `eax` pick requires a prior extra selection that wraps the cursor or an
+   `EDX` unavailability/preference at that temp. Re-tested unchanged-output
+   routes against the live source: all equivalent loop spellings (`while`,
+   `for`, `do`, comma condition, nested `if`/`else`, goto, braces) emit the
+   baseline picks; call/argument/field spelling and cast variations, inline
+   value/reference getters and conversion helpers, dead or `if(0)` branches,
+   identities/comma/cancellation expressions, unreachable `goto` blocks,
+   extra scoped declarations, and post-RA fold candidates either disappear
+   before `local_color_registers` (leaving the baseline) or add instructions,
+   frame slots or global-candidate register changes. A local `VAPI`/entity
+   alias or a temporary result local resets local picks only by adding code or
+   a frame slot, which changes the reference layout. Thus no clean source form
+   reaches raw 100% without an invented dead tuple/local, and the row remains
+   a local-register rotation tie-break (effective 100.00%).
 2. **`CAM_TWN::Execute` 86.11 (308-instruction reference body / 399 including
    catch funclets).** All 13 calls match and are in reference order; the
    `m_4F0` selection uses the reference `jne` fixed-id layout, the locked
