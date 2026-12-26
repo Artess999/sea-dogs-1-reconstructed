@@ -84,15 +84,14 @@ dword XWINDOWS::ProcessMessage(LPBYTE pData)
 
             XW_WIDGET *item = CreateWidget(cursor.text);
 
-            long result = m_count;
-
-            if (result >= 0x100)
-                return 0xFFFFFFFF;
-
             if (!item)
                 return 0xFFFFFFFF;
 
             int slot = 0;
+            long result = m_count;
+
+            if (result >= 0x100)
+                return 0xFFFFFFFF;
 
             while (slot < 0x100)
             {

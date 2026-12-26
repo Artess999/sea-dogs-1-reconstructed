@@ -1,9 +1,9 @@
 # XWINDOWS - first pass record
 
 Status: **IN PROGRESS** (2026-12-26). 38 module functions implemented and
-matched (`Implemented 38/38`), Accuracy **98.29%**, Progress **98.29%**
-(effective sum 37.350 / 38; remaining raw rows are `WS_BACKGROUND::QuadBand`
-51.16 and `XWINDOWS::ProcessMessage` 83.90).
+matched (`Implemented 38/38`), Accuracy **98.37%**, Progress **98.37%**
+(effective sum 37.381 / 38; remaining raw rows are `WS_BACKGROUND::QuadBand`
+51.16 and `XWINDOWS::ProcessMessage` 86.89).
 `datacmp --all` 0 issues (21 variables, all MATCH); `verexp` empty; all four
 vtables 100%; Rich set identical including counts (`COMPILER-MATCH`); module
 PE-range audit shows only data/padding, no strong missed start.
@@ -12,7 +12,7 @@ PE-range audit shows only data/padding, no strong missed start.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.29%**, Progress **98.29%**, Implemented **38 / 38** |
+| `reccmp --nolib` | Accuracy **98.37%**, Progress **98.37%**, Implemented **38 / 38** |
 | `datacmp --all --verbose` | **21 variables, 0 issues** (all MATCH) |
 | `verexp` | empty |
 | `vtable` | 4 tables, **100%** (`WS_BACKGROUND` 0x10009098, `Entity` 0x100090bc, `WS_LIST` 0x100090ec, `XWINDOWS` 0x10009128) |
@@ -57,7 +57,7 @@ All rows not listed below are raw 100.00%:
 | ref address | body | raw row |
 |---|---|---:|
 | 0x10001b40 | `WS_BACKGROUND::QuadBand` | 51.16 |
-| 0x10003980 | `XWINDOWS::ProcessMessage` | 83.90 |
+| 0x10003980 | `XWINDOWS::ProcessMessage` | 86.89 |
 
 The other 36 module rows and the four vtables are raw 100:
 `RECT_F::Offset`, `Floor`, `WS_BACKGROUND::WS_BACKGROUND`,
@@ -187,23 +187,29 @@ only by VC6 scheduling/register allocation/stack-slot choices.
    reference zero pairs before the pre-loop groups are dead zero-inits whose
    stores the reference compiler retained. All remaining differences are
    compiler allocation/spill tie-breaks; the statements are identical.
-2. **`XWINDOWS::ProcessMessage` 83.90%** - all three switch cases
+2. **`XWINDOWS::ProcessMessage` 86.89%** - all three switch cases
    (0x0C/0x13/0x21), default forwarding, create/copy/alloc and both -1
-   returns present. The cursor now advances through the payload (`++cursor.words`,
+   returns present. The cursor advances through the payload (`++cursor.words`,
    giving the reference `lea edx,[+0x10]` / `add edx,4` access), the slot scan
    is the reference `while (slot < 0x100)` / `goto found` form with the
    loop-body `cmp [edx],-1` and `inc/add/cmp/jl` sequence matching, and the
-   item/result checks/order allocate `item` in `esi` and `result` in `eax`
-   (result check precedes item check in our emitted block order). Remaining
-   differences: `edi` is saved globally rather than shrink-wrapped into
-   case 0x21 (so head copies use `[esp+0xc]/[esp+0x14]` instead of `+8/+0x10`,
-   and all epilogues pop `edi`); the `push edx` for `CreateWidget` is
-   scheduled after `repne scasb` instead of before it in the inline `strcpy`
-   block. Every reference branch, call, field offset and constant is present;
-   checked many loop/condition/locals forms (`while`/`for`/pointer/break/goto`,
-   `long`/`int`/cast variants, declaration and case order) and the reversed
-   result/item check order is the best measured form (baseline original-order
-   cursor form scores 79.40%).
+   item/result checks allocate `item` in `esi` and `result` in `eax` with the
+   item check preceding the count load. Initializing `int slot = 0;` before
+   `long result = m_count;` after the item check is what selects this
+   reference allocation and check order (83.90 -> 86.89); moving the slot
+   initialization after the result check regresses to 79.40% and swaps the
+   result/item registers. Remaining differences are compiler tie-breaks:
+   `edi` is saved globally rather than shrink-wrapped into case 0x21 (so head
+   copies use `[esp+0xc]/[esp+0x14]` instead of `+8/+0x10`, all epilogues pop
+   `edi` and branch displacements shift); `xor ecx,ecx` for `slot = 0` is
+   scheduled before the `result >= 0x100` compare instead of after its
+   branch; and `push edx` for `CreateWidget` is scheduled after `sub edi,ecx`
+   instead of before `repne scasb` in the inline `strcpy` block. Every
+   reference branch, call, field offset and constant is present; checked many
+   declaration/initialization orders, loop/condition forms
+   (`while`/`for`/pointer/break/goto), pointer preinit and tail statement
+   permutations (a preinit `int *map = m_map` shifts the scan pointer to
+   `edi`, not the reference `edx`).
 3. **`WS_LIST::ProcessMessage(dword, dword, dword)` closed raw 100 (2026-12-26).**
    The last register-allocation tie-break (the reference zero constant in
    `edx`, ours in `ecx`, and the operand coloring following it across seven
