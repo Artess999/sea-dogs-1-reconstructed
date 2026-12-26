@@ -211,7 +211,8 @@ byte CSmoke::SpawnParticle(int particleIndex, float sinOffset, float cosOffset)
 
     m_particles[particleIndex].ctrlX = (midX - (m_worldX + m_particles[particleIndex].targetX) * 0.25f) * 4.0f;
     m_particles[particleIndex].ctrlY = (midY - (m_worldY + m_particles[particleIndex].targetY) * 0.25f) * 4.0f;
-    m_particles[particleIndex].ctrlZ = (midZ - (m_worldZ + m_particles[particleIndex].targetZ) * 0.25f) * 4.0f;
+    float targetZ = m_particles[particleIndex].targetZ;
+    m_particles[particleIndex].ctrlZ = (midZ - (m_worldZ + targetZ) * 0.25f) * 4.0f;
 
     m_particles[particleIndex].frame = m_fade;
     m_particles[particleIndex].alphaStart = m_fade;
