@@ -1397,34 +1397,24 @@ import or resource is missing.
   string names the helper or its parameters; `app`/`key` match the
   `GetString` call roles.
 
-- **CLogBook::ListPages (0x10001F20) REA/reconstruction pass (2026-12-25):**
-  row is now `91.10%` (up from `48.18%`; STATUS Accuracy/Progress 95.79 ->
-  **95.97%**, Implemented 229 / 229, `.text` parity `0x1b28a`, `datacmp` 1078
-  variables / 0 issues, `verexp` empty, 12 vtables 100%). REA IDA/Ghidra asm
-  confirms the full word-wrap body and fixes a functional error in the prior
-  reconstruction: the fallback trim loop used `count = remain` (remain is zero
-  on the normal completion path, so the loop was dead). Restoring the reference
-  algorithm (`while (breakCount > 0)` backward scan ending at the trim loop;
-  `charCount` unchanged for the trailing trim; single shared space-skip loop;
-  single `breakScan`/`breakCount` setup before `if (*scan)`) and ordering the
-  initializers as `linesPerPage`, `maxWidth`, `linesLeft`, `glyphs`,
-  `m_lineCount`, `m_lines[0]`, `scan` reproduces the reference prologue and the
-  complete tail instruction-for-instruction. Remaining residue is one compiler
-  allocation/scheduling tie in the `maxWidth` setup: the reference loads
-  `m_editPage1->m_rect.left` into EBX, `right` into EDX, spills/reloads
-  `linesPerPage` for `linesLeft`, and assigns `linesLeft -0x14`,
-  `this -0x18`, `charCount -0x1C`, `glyphs -0x20`, `linesPerPage -0x24`,
-  `maxWidth -0x28`; our build folds `left` into `sub ebx,[ecx+0xC]`, forwards
-  `linesPerPage` into `linesLeft` (145 vs 147 instructions), swaps the
-  `linesPerPage`/`maxWidth` slots (`-0x28`/`-0x24`), and shifts only branch
-  displacements. Every branch, call, field, loop, EH handler and `IsEditChar`
-  check is present and matches; no missing statement or body. Source-shape
-  variants (statement/declaration order, explicit rect temporaries, types,
-  qualifiers and per-file flags) did not reproduce the reference register
-  split without artificial volatility; canonical names `linesPerPage`,
-  `maxWidth`, `linesLeft`, `glyphs`, `scan`, `lineWidth`, `charCount`,
-  `breakScan`, `breakCount` match their roles (no reference string names the
-  body locals except the canonical `CLogBook::ListPages(char *t)` signature).
+- **CLogBook::ListPages (0x10001F20) exact and REA/naming recheck
+  (2026-12-26):** row is now `100%` (up from `91.10%`; STATUS Accuracy/Progress
+  **99.78%**, Implemented 229 / 229, `datacmp` 1078 variables / 0 issues,
+  `verexp` empty, 12 vtables 100%). REA IDA/Ghidra asm confirms the full
+  word-wrap body: `while (breakCount > 0)` backward scan ending at the trim
+  loop, `charCount` unchanged for the trailing trim, single shared space-skip
+  loop, and a single `breakScan`/`breakCount` setup before `if (*scan)`.
+  Source-shape closure: split the four local declarations (`linesPerPage`,
+  `maxWidth`, `linesLeft`, `glyphs`) from their initializers and put
+  `char *scan = t;` before the assignments, then assign `linesPerPage`,
+  `maxWidth`, `linesLeft`, `glyphs`, `m_lineCount`, `m_lines[0]` in that order.
+  This reproduces the reference prologue allocation and spill: `left` in EBX,
+  `right`/width in EDX, `linesPerPage` spilled to `[ebp-0x24]` and reloaded
+  into ECX for `linesLeft`, `maxWidth` in `[ebp-0x28]`, plus the exact reload
+  order and all 168 instructions. Canonical names `linesPerPage`, `maxWidth`,
+  `linesLeft`, `glyphs`, `scan`, `lineWidth`, `charCount`, `breakScan`,
+  `breakCount` match their roles; no reference string names the body locals
+  beyond the canonical `CLogBook::ListPages(char *t)` signature.
 
 - **CSStuff::EditHelpCallback (0x1000E8E0) exact and REA recheck
   (2026-12-26):** row is now `100%` (up from `98.02%`; STATUS Accuracy/Progress

@@ -209,13 +209,17 @@ void CLogBook::ListPages(char *t)
         if (fontId < 0)
             return;
 
-        int linesPerPage = m_editPage1->m_visibleLines;
-        int maxWidth = 2 * (m_editPage1->m_rect.right - m_editPage1->m_rect.left) - 0x14;
-        int linesLeft = linesPerPage;
-        STATUS_GLYPH *glyphs = g_uiFont->m_fonts[fontId].glyphs;
+        int linesPerPage;
+        int maxWidth;
+        int linesLeft;
+        STATUS_GLYPH *glyphs;
+        char *scan = t;
+        linesPerPage = m_editPage1->m_visibleLines;
+        maxWidth = 2 * (m_editPage1->m_rect.right - m_editPage1->m_rect.left) - 0x14;
+        linesLeft = linesPerPage;
+        glyphs = g_uiFont->m_fonts[fontId].glyphs;
         m_lineCount = 0;
         m_lines[0] = t;
-        char *scan = t;
 
         while (m_lineCount < 0x3FFF)
         {
