@@ -113,8 +113,8 @@ anchor island is `-1` and the month is 6, `-2` and the month is `0x12`, or
 `> 0` and the expiry day matches; convert `m_shipX`/`m_shipY` to grid cells
 with `g_cellGridScale`, rebuild the fractional world coordinates, and call
 `MapSailAndEvent(DeltaTime, worldPositionX, worldPositionY)`. Both catch
-handlers log unconditionally through `g_log` (`int` also logs the exception
-value) and rethrow.
+handlers log unconditionally through `g_log` (no null guard; `int` also logs
+the exception value) and rethrow.
 
 Source-shape fix that closed the 97.52% row: the only remaining difference was
 the operand order of the two grid-cell multiplications (`fld g_cellGridScale;

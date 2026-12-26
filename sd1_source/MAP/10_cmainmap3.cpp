@@ -332,17 +332,13 @@ void CMainMap::WaitForTime(DWORD DeltaTime)
     }
     catch (int e)
     {
-        if (g_log)
-        {
-            g_log->AppendTrace((void *)e);
-            g_log->AppendTrace(g_logWaitForTime);
-        }
+        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace(g_logWaitForTime);
         throw 0;
     }
     catch (...)
     {
-        if (g_log)
-            g_log->AppendTrace(g_logWaitForTime);
+        g_log->AppendTrace(g_logWaitForTime);
         throw;
     }
 }
