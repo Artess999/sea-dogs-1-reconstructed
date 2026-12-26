@@ -235,15 +235,15 @@ void FLAG::RebuildMesh()
     mesh->faceCount = 60;
     mesh->vertexCount = 62;
 
-    double segmentStep = (double)m_length / (double)m_segments;
+    double segmentStep = (double)(m_length / (double)m_segments);
     unsigned short rowIndex = 0;
     unsigned short column = 0;
     for (int vertexIndex = 0; vertexIndex < 62; ++vertexIndex)
     {
         vertices[vertexIndex].color = 0x00FFFFFF;
         vertices[vertexIndex].specular = 0;
-        vertices[vertexIndex].z = (float)((double)rowIndex * segmentStep);
-        vertices[vertexIndex].y = (float)(column * m_width);
+        vertices[vertexIndex].z = rowIndex * segmentStep;
+        vertices[vertexIndex].y = column * m_width;
         vertices[vertexIndex].x = 0.0f;
         vertices[vertexIndex].unk_0C = 1.0f;
         vertices[vertexIndex].unk_10 = 0.0f;
@@ -256,15 +256,15 @@ void FLAG::RebuildMesh()
         }
     }
 
-    double invSegments = 1.0 / (double)m_segments;
+    double invSegments = (double)(1.0 / m_segments);
     rowIndex = 0;
     unsigned short faceColumn = 0;
     for (int faceIndex = 0; faceIndex < 60; ++faceIndex)
     {
         FLAG_FACE *face = &faces[faceIndex];
         int vertexBase = 2 * rowIndex;
-        float uCoord = (float)((double)rowIndex * invSegments);
-        float nextUCoord = (float)((double)(rowIndex + 1) * invSegments);
+        float uCoord = rowIndex * invSegments;
+        float nextUCoord = (rowIndex + 1) * invSegments;
         face->color = oldColor;
         switch (faceColumn)
         {

@@ -5,9 +5,9 @@ implemented and matched (`Implemented == function_count`), `datacmp` 1 variable
 / 0 issues, `verexp` empty, all three vtables 100%, Rich **COMPILER-MATCH**
 (7/7 entries identical), and the PE audit is clean in the module range
 (`gap-unexplained: 0`, no strong structure-only start, no code/unclassified
-span). Twenty-one function rows and all three vtables are exact 100%;
-`FLAG::RebuildMesh` is effective at raw 97.30% (scheduling-only residue). The
-two open rows are compiler register / stack-slot / scheduling / source-shape
+span). Twenty-two function rows and all three vtables are exact 100%;
+`FLAG::RebuildMesh` is now raw 100.00% (all 148 instructions aligned). The two
+open rows are compiler register / stack-slot / scheduling / source-shape
 residues listed below; every call, branch, field update, handler and mesh
 loop is present in our source and has a counterpart in the reference.
 
@@ -16,8 +16,8 @@ loop is present in our source and has a counterpart in the reference.
 | run | value |
 |---|---|
 | `reccmp --nolib` | Accuracy **97.41%**, Progress **97.41%**, Implemented **24 / 24** (`function_count` 24) |
-| exact function rows | **21 / 24** at 100.00%: `FLAG_BASE::FLAG_BASE`, `Entity::Realize`, `Entity::Init`, `Entity::ProcessMessage` (both overloads), `Entity::scalar deleting destructor`, `FLAG_BASE::Init`, `FLAG_BASE::SetAllValues`, `FLAG_BASE::SetValue`, `FLAG_BASE::ProcessMessage`, `FLAG_BASE::Realize`, `CreateEntity`, `FLAG::scalar deleting destructor`, `FLAG::Realize`, `FLAG_AddVectors`, `FLAG_VEC4::FLAG_VEC4`, `FLAG_VEC4::operator=`, `FLAG_POINT::FLAG_POINT`, `FLAG_DIRECTION::FLAG_DIRECTION`, `FLAG::UpdateWave`, `FLAG::ProcessMessage` |
-| effective function rows | **22 / 24**: the 21 exact rows plus `FLAG::RebuildMesh` (effective `100.00%*`, raw 97.30 — 4 scheduling-only instructions) |
+| exact function rows | **22 / 24** at 100.00%: `FLAG_BASE::FLAG_BASE`, `Entity::Realize`, `Entity::Init`, `Entity::ProcessMessage` (both overloads), `Entity::scalar deleting destructor`, `FLAG_BASE::Init`, `FLAG_BASE::SetAllValues`, `FLAG_BASE::SetValue`, `FLAG_BASE::ProcessMessage`, `FLAG_BASE::Realize`, `CreateEntity`, `FLAG::scalar deleting destructor`, `FLAG::RebuildMesh`, `FLAG::Realize`, `FLAG_AddVectors`, `FLAG_VEC4::FLAG_VEC4`, `FLAG_VEC4::operator=`, `FLAG_POINT::FLAG_POINT`, `FLAG_DIRECTION::FLAG_DIRECTION`, `FLAG::UpdateWave`, `FLAG::ProcessMessage` |
+| effective function rows | **22 / 24**: all exact rows (including `FLAG::RebuildMesh` at raw 100.00%) |
 | open function rows | `FLAG::Init` 87.55, `FLAG::Render` 50.36 |
 | `reccmp-datacmp --all --verbose` | **1 variable, 0 issues** (`g_waveBase` at `0x1000b030` = 13.0 MATCH) |
 | `reccmp-verexp` | empty (exit 0) |
@@ -58,7 +58,7 @@ because `build.ps1` links objects in directory order.
 | 0x10001150 | 41 | `CreateEntity`: `new 0x1B0`, base ctor, FLAG vtable | `?CreateEntity@@YAPAVEntity@@XZ` | 100 |
 | 0x10001180 | 81 | `FLAG` scalar deleting destructor (frees mesh faces/vertices/mesh) | `??_GFLAG@@UAEPAXI@Z` | 100 |
 | 0x100011e0 | 1024 | `FLAG::Init` - service/coordinator, field defaults, 33 verts / 40 faces | `?Init@FLAG@@UAEKPAX@Z` | 87.55 |
-| 0x100015f0 | 528 | `FLAG::RebuildMesh` - Q-mode 62 verts / 60 faces | `?RebuildMesh@FLAG@@QAEXXZ` | 97.30 (effective) |
+| 0x100015f0 | 528 | `FLAG::RebuildMesh` - Q-mode 62 verts / 60 faces | `?RebuildMesh@FLAG@@QAEXXZ` | 100 |
 | 0x10001800 | 234 | `FLAG::Realize` - delta accumulation, LOD thresholds, render states | `?Realize@FLAG@@UAEJKJ@Z` | 100 |
 | 0x100018f0 | 6586 | `FLAG::Render` - 3x11 / 2x31 vertex wave animation | `?Render@FLAG@@QAEHKK@Z` | 50.36 |
 | 0x100032b0 | 88 | `FLAG_AddVectors` (w=1 sum into out) | `?FLAG_AddVectors@@YIAAUFLAG_VEC4@@AAU1@ABU1@1@Z` | 100 |
@@ -216,28 +216,7 @@ the style guide forbids.
    the jump-table entries by 4 bytes; no statement, call, field update or
    handler is missing. Constant `0x3ee66667` for `m_134` is 0.45000002f
    (reference exact bits; `0.45f` rounds to `0x3ee66666`).
-2. **`FLAG::RebuildMesh` 97.30, effective** (148 instructions on both sides;
-   reccmp reports `100.00%*` and the row is out of the effective queue).
-   Functional and structural identity is complete: the Q-mode face loop uses
-   the two-case `switch (faceColumn)`, the vertex loop writes
-   `vertices[vertexIndex]` directly (no local vertex pointer), `oldColor` is
-   taken from the saved `oldFaces` before the delete, and the face-loop
-   prelude computes `vertexBase`/`uCoord`/`nextUCoord` before storing
-   `face->color`. The remaining difference is scheduler ordering only:
-   - reference `fdiv st(1)` is at 0x1000168c before the mesh field stores /
-     `add esp` / loop-register clears; ours emits the same `fdiv` at
-     0x100016b8 after them;
-   - reference `fstp st(0)` + `fdivr qword [1.0]` are at 0x10001714/1716
-     before `mov edx,[esp+0x1c]` + `xor ebp,ebp`; ours emits them after
-     those two setup instructions;
-   - the `nextUCoord` spill `fstp dword ptr [esp+0x10]` is one instruction
-     after `sub esi,ebx` in the reference and before it in ours (0x10001760
-     vs 0x1000176e).
-   Every call, branch, field update, offset and immediate matches; the four
-   moved instructions are VC6 `/Od /Og` list-scheduler tie-breaks (same
-   priority graph, no missing operation), and source-order/declaration/flag
-   permutations do not change them without non-idiomatic tricks.
-3. **`FLAG::Render` 50.36** (ours `0x19d0` against ref `0x19c0`; 1595 vs
+2. **`FLAG::Render` 50.36** (ours `0x19d0` against ref `0x19c0`; 1595 vs
    1626 instructions). This is the large cloth animation and its source shape
    is the biggest residue. Every coordinator call (same six virtual offsets),
    UpdateWave call, view fetch, LOD threshold, render-state path, both mode
@@ -301,6 +280,16 @@ the style guide forbids.
   `and 0xFFFF` / `fild qword` / `cmp dx,N` conversions.
 - **`m_134 = 0.45000002f`** in `RebuildMesh` is deliberate: the reference
   immediate is `0x3ee66667`, which is not what `0.45f` compiles to in VC6.
+- **`RebuildMesh` expression casts set the VC6 c2 schedule**: the exact
+  reference order of the three x87/integer pairs (`fdiv st(1)` after
+  `[edi+0x14]`, `fstp`/`fdivr` before `mov edx,[esp+0x1c]`, `fstp [esp+0x10]`
+  after `sub esi,ebx`) is reproduced by writing `segmentStep`/`invSegments`
+  with an outer `(double)(...)` cast around the quotient
+  (`(double)(m_length / (double)m_segments)` and
+  `(double)(1.0 / m_segments)`) and using implicit double-to-float
+  assignments for `uCoord`/`nextUCoord`/vertex fields. The explicit cast
+  tuples change c2's list-scheduler ties without changing the final 148
+  instructions; reordering or removing them regresses the row to 97.30%.
 - **The switch byte table `0x100036c8` is data, not a function**; the
   catalogue comment records its role, and `ref_inventory --check-catalogue`
   reports no missing module body.
