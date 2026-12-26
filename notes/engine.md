@@ -1909,7 +1909,7 @@ inline `__asm` blocks in four ENGINE bodies.
   end-scene countdown checks. All instructions, operands, branches, SEH
   handlers and the inner-loop exit reload order (`mov edi,[ebp-0x2c]` before
   `mov eax,[ebp-0x28]`) match `0x4205C0`; no residue remains.
-- `LAYER::ExecuteNormal` (`0x413930`): **96.52%** (was 45.23%). Restored both
+- `LAYER::ExecuteNormal` (`0x413930`): **97.24%** (was 45.23%). Restored both
   rdtsc blocks (`g_engineTickSaved` save/subtract/store), left the catch
   `outA`/`outB` outputs uninitialized, moved `m_executingId1 = -1` inside the
   inner `try` after `Execute`, declared `entity` inside the active branch so
@@ -1945,10 +1945,23 @@ inline `__asm` blocks in four ENGINE bodies.
     flag sweep) either collapse to the same C2 output or change other matched
     instructions; none moves the two-register rotation without breaking the
     exact prefix/suffix. No semantic or instruction difference remains; the
-    row stays at **96.52%** as a compiler register-allocation tie.
+    row stays at **97.24%** as a compiler register-allocation tie.
+- Re-verification `2026-12-27` against the current `reports/reccmp/ENGINE.json`
+  (`0x413930` matching **0.97244**): the only diff is still the
+  `SetFromAngles` call setup (`0x413b93..0x413bc4`, seven instructions), and
+  every branch, call, field offset, SEH handler and post-call computation is
+  identical. Compiler-source check (`c2/regalloc/local_color_registers.c`,
+  `select_local_register.c`): the local rotation cursor cycles
+  `EAX -> ECX -> EDX`; the reference skips `ECX` for all six field loads,
+  which requires `ECX` to be held (the `m_entities` base temp or an earlier
+  `thisarg` `lea` tuple) at that point. Clean probe variants (single
+  `FindEntityInline` lookup, direct lookup expansion, pointer/reference/array/
+  struct temp, inline helpers, direct body expansion, literal forms and flag
+  sweeps) all collapse to the same `EAX/ECX/EDX` C2 output; no clean source
+  form reproduces the reference rotation without breaking the matched prefix.
 - Verification at this build: rows `0x401450`, `0x4264E0` at **100.00%**,
   `0x4205C0` at **99.78%** (two-reload order tie above), `0x413930` at
-  **96.52%**; `datacmp` **504 variables / 0 issues**; `verexp` empty (exit 0);
+  **97.24%**; `datacmp` **504 variables / 0 issues**; `verexp` empty (exit 0);
   `.text` parity checked (accepted == analysis); `update_html.py` wrote
   `ENGINE.html`, `ENGINE_full.html` and refreshed `index.html`. (Concurrent unrelated `SERVER` class refactoring in
   `ENGINE_SERVER_TYPES.h`/`g01_*` temporarily reports 15 vtables with 5
