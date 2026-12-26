@@ -686,11 +686,8 @@ int LAYER::Transfer_Message(ENGINE_SERVER_MESSAGE *pTemp)
         if (m_entityCount != 0 && type >= 10 && type < 0x2800)
         {
             int index = m_handleMap[type];
-            if (index >= 0 && index < m_entityCount)
-            {
-                if (m_entities[index] != 0)
-                    entity = m_entities[index];
-            }
+            if (index >= 0 && index < m_entityCount && m_entities[index] != 0)
+                entity = m_entities[m_handleMap[type]];
         }
         if (entity == 0)
         {
@@ -704,7 +701,6 @@ int LAYER::Transfer_Message(ENGINE_SERVER_MESSAGE *pTemp)
             wsprintfA(m_errorBuffer, g_strTraceLayerTransferMessage, outB);
         }
 
-        ENGINE_ENTITY *target = 0;
         switch (type)
         {
             case 0:
@@ -715,14 +711,15 @@ int LAYER::Transfer_Message(ENGINE_SERVER_MESSAGE *pTemp)
                 break;
             case 4:
             {
-                if (m_entityCount != 0 && m_selectedEntityId >= 10 && m_selectedEntityId < 0x2800)
+                int id = m_selectedEntityId;
+                if (m_entityCount != 0 && id >= 10 && id < 0x2800)
                 {
-                    int index = m_handleMap[m_selectedEntityId];
-                    if (index >= 0 && index < m_entityCount)
+                    int index = m_handleMap[id];
+                    if (index >= 0 && index < m_entityCount && m_entities[index] != 0)
                     {
-                        ENGINE_ENTITY *candidate = m_entities[index];
-                        if (candidate != 0)
-                            target = candidate;
+                        ENGINE_ENTITY *entity = m_entities[m_handleMap[id]];
+                        if (entity != 0)
+                            return entity->ProcessMessage((LPBYTE)pTemp);
                     }
                 }
                 break;
@@ -732,18 +729,16 @@ int LAYER::Transfer_Message(ENGINE_SERVER_MESSAGE *pTemp)
                 if (m_entityCount != 0 && type >= 10 && type < 0x2800)
                 {
                     int index = m_handleMap[type];
-                    if (index >= 0 && index < m_entityCount)
+                    if (index >= 0 && index < m_entityCount && m_entities[index] != 0)
                     {
-                        ENGINE_ENTITY *candidate = m_entities[index];
-                        if (candidate != 0)
-                            target = candidate;
+                        ENGINE_ENTITY *entity = m_entities[m_handleMap[type]];
+                        if (entity != 0)
+                            return entity->ProcessMessage((LPBYTE)pTemp);
                     }
                 }
                 break;
             }
         }
-        if (target != 0)
-            return target->ProcessMessage((LPBYTE)pTemp);
         return 0;
     }
     catch (char *errorText)

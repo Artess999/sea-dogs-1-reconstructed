@@ -3127,3 +3127,25 @@ tables 100%**; reccmp `--nolib` **Implemented 100.00% (545 / 545)**, Accuracy
   Implemented **545 / 545**; `datacmp --all --verbose` 502 variables /
   0 issues; `verexp` empty. The row remains below 100 and is marked done in
   the method queue.
+
+## LAYER::Transfer_Message (2026-12-27)
+
+- `LAYER::Transfer_Message` (`0x4131C0`) closes at **100.00%** (was
+  81.84%). REA (`ref/rea/ida/ENGINE/asm/4131C0.asm`;
+  `pseudocode/functions/4131C0.c`) gives the reference shape: the trace lookup
+  tests `m_entities[index] != 0` and then re-loads
+  `m_entities[m_handleMap[type]]` before its second null check; case 4 reads
+  `int id = m_selectedEntityId` before the `m_entityCount` test so the count
+  load is not hoisted ahead of the dispatch; the case 4/default tails share
+  the `index` range check and re-load `m_entities[m_handleMap[id/type]]` for
+  the second null test; `break` plus the final `return 0` gives the reference
+  block order.
+- Naming recheck: reference strings contain `LAYER::Transfer_Message(BYTE *
+  pTemp)`; the canonical symbol is
+  `?Transfer_Message@LAYER@@QAEHPAUENGINE_SERVER_MESSAGE@@@Z`, so the
+  method/parameter names remain.
+- Verification: RTM build `build.ps1 -Target ENGINE`; `build_debug_vc6.py
+  --target ENGINE --skip-build` `.text` parity `0x2f58a` bytes on both sides;
+  `reccmp --nolib` Transfer_Message **100.00%**, ENGINE Accuracy/Progress
+  **98.10%**, Implemented **545 / 545**; `datacmp --all --verbose` 502
+  variables / 0 issues; the row drops from the method queue.
