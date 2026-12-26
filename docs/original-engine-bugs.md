@@ -477,3 +477,26 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
 - Reconstruction status: preserved (`if (!format[pos + 1]) continue;` and an
   unconditional `strcpy(g_textFormatBuffer, va_arg(args, const char *));`);
   the residual match difference is scheduling/register allocation only.
+
+### 27. Swapped half-texel offsets in `FontTexturePage::BuildAtlasPage` (`ENGINE`, `0x40cb70`)
+
+- Source: `sd1_source/ENGINE/g05_gdi.cpp`, `FontTexturePage::BuildAtlasPage`.
+- The function computes `halfH = 0.5f / height` (stored at `[esp+0x28]` at
+  `0x40cc21`) and `halfW = 0.5f / width` (stored at `[esp+0x24]` at
+  `0x40cc3a`), but applies `halfW` to the vertical `v0` coordinate and `halfH`
+  to the horizontal `u1` coordinate: `0x40ccfc..0x40cd04` computes
+  `v0 = y / fHeight + [esp+0x24]`, and `0x40cd0b..0x40cd1d` computes
+  `u1 = (x + size.cx) / fWidth + [esp+0x28]`. The other two coordinates use the
+  matching half extents (`u0` adds `halfW`, `v1` adds `halfH`).
+- Evidence: `ref/rea/ida/ENGINE/asm/40CB70.asm` (`0x40cbe0..0x40cc3a` for
+  the two reciprocals, `0x40ccb1..0x40cd33` for the four UV stores). The same
+  swapped use of the width/height half-texel values is present in the later
+  PotC 1.03 descendant `DX8RENDER/font3d.cpp`, confirming the original form.
+- Effect: for a non-square atlas page, `v0` would use the width half-texel
+  and `u1` the height half-texel. Both current callers in
+  `FontTexturePage::Load` pass equal width and height (`factor`/`factor` and
+  `m_maxTextureSize`/`m_maxTextureSize`), so the two values are numerically
+  equal today and the defect is latent.
+- Reconstruction status: preserved in the source (`m_v0` adds `halfW`,
+  `m_u1` adds `halfH`) with an explanatory comment so the body matches at
+  100.00%.

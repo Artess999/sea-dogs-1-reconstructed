@@ -18,6 +18,7 @@ extern ENGINE_G12_VERTEX g_screenVertices[256];  // 0x44FF58 (g12_math.cpp)
 extern float g_accumulatedArea;                  // 0x44D5CC (g04_data.cpp)
 extern const double g_d_one;                     // 0x4312D0 (g12_math.cpp)
 extern const float g_f_one_1;                    // 0x4312DC (g12_math.cpp)
+extern const float g_f_half;                     // 0x43130C (g12_math.cpp)
 
 static int g_lastGamma = 1;  // 0x436EA8
 
@@ -335,55 +336,58 @@ int FontTexturePage::CreatePageTexture(int slot, int width, int height, void *bi
 // atlas page texture from it.
 int FontTexturePage::BuildAtlasPage(HDC hdc, int slot, int firstChar, int lastChar, int width, int height)
 {
+    char str[2];
+    SIZE size;
     BITMAPINFO pbmi;
     memset(&pbmi, 0, sizeof(BITMAPINFOHEADER));
     pbmi.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
     pbmi.bmiHeader.biWidth = width;
     pbmi.bmiHeader.biHeight = -height;
     pbmi.bmiHeader.biPlanes = 1;
-    pbmi.bmiHeader.biBitCount = 32;
     pbmi.bmiHeader.biCompression = BI_RGB;
+    pbmi.bmiHeader.biBitCount = 32;
 
-    void *ppvBits = 0;
+    void *ppvBits;
     HGDIOBJ hBitmap = CreateDIBSection(hdc, &pbmi, DIB_RGB_COLORS, &ppvBits, 0, 0);
     HGDIOBJ hOld = SelectObject(hdc, hBitmap);
 
-    float fWidth = (float)width;
-    float fHeight = (float)height;
-    float halfW = 0.5f / fWidth;
-    float halfH = 0.5f / fHeight;
-
     int x = 0;
     int y = 0;
-    int startChar = firstChar & 0xFF;
-    int endChar = lastChar & 0xFF;
 
-    if (startChar <= endChar)
+    float fHeight = (float)height;
+    float halfH = g_f_half / fHeight;
+    float fWidth = (float)width;
+    float halfW = g_f_half / fWidth;
+
+    unsigned int start = (unsigned int)firstChar & 0xFF;
+    unsigned int last = (unsigned int)lastChar & 0xFF;
+    unsigned int first = start;
+
+    if (first <= last)
     {
-        char ch = (char)startChar;
-        for (int charCode = startChar; charCode <= endChar; ++charCode)
+        for (; first <= last; ++first)
         {
-            ch = (char)charCode;
-            SIZE size;
-            GetTextExtentPoint32A(hdc, &ch, 1, &size);
+            str[0] = (char)first;
+            GetTextExtentPoint32A(hdc, str, 1, &size);
 
-            if (size.cx + x + 2 > width)
+            if ((unsigned int)(size.cx + x + 2) > (unsigned int)width)
             {
                 x = 0;
                 y += size.cy + 2;
             }
-            ExtTextOutA(hdc, x, y, 2, 0, &ch, 1, 0);
+            ExtTextOutA(hdc, x, y, 2, 0, str, 1, 0);
 
-            ENGINE_GDIFONT_GLYPH *glyph = &m_glyphs[(unsigned char)charCode];
-            glyph->m_page = (dword)slot;
-            glyph->m_rect.left = 0;
-            glyph->m_rect.top = 0;
-            glyph->m_rect.right = size.cx;
-            glyph->m_rect.bottom = size.cy;
-            glyph->m_uv.m_u0 = (float)x / fWidth + halfW;
-            glyph->m_uv.m_v0 = (float)y / fHeight + halfH;
-            glyph->m_uv.m_u1 = (float)(x + size.cx) / fWidth + halfW;
-            glyph->m_uv.m_v1 = (float)(y + size.cy) / fHeight + halfH;
+            m_glyphs[first].m_page = (dword)slot;
+            m_glyphs[first].m_rect.left = 0;
+            m_glyphs[first].m_rect.top = 0;
+            m_glyphs[first].m_rect.right = size.cx;
+            m_glyphs[first].m_rect.bottom = size.cy;
+            // The reference offsets v0 by half the width and u1 by half the
+            // height; preserve the original swap.
+            m_glyphs[first].m_uv.m_u0 = (float)x / fWidth + halfW;
+            m_glyphs[first].m_uv.m_v0 = (float)y / fHeight + halfW;
+            m_glyphs[first].m_uv.m_u1 = (float)(x + size.cx) / fWidth + halfH;
+            m_glyphs[first].m_uv.m_v1 = (float)(y + size.cy) / fHeight + halfH;
 
             x += size.cx + 1;
         }
@@ -398,10 +402,10 @@ int FontTexturePage::BuildAtlasPage(HDC hdc, int slot, int firstChar, int lastCh
     }
 
     DeleteObject(hBitmap);
-    if (startChar <= endChar)
+    if (start <= last)
     {
-        for (int charCode = startChar; charCode <= endChar; ++charCode)
-            m_glyphs[(unsigned char)charCode].m_textureHandle = (dword)handle;
+        for (unsigned int i = start; i <= last; ++i)
+            m_glyphs[i].m_textureHandle = (dword)handle;
     }
     return 1;
 }
