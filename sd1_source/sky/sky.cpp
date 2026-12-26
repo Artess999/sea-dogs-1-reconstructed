@@ -149,25 +149,24 @@ long SKY::Realize(dword, long)
             do
             {
                 SKY_FACE face[3];
-                face[0].y = 125.0f - radius0 * 0.1f;
                 float angle0 = (float)column * 120.0f - halfAngle;
-
                 face[0].x = angle0 * cosAngle - sin0;
+                face[0].y = 125.0f - radius0 * 0.1f;
                 face[0].z = cos0 + angle0 * sinAngle;
                 face[0].tw = face[0].x * m_texelScale + m_phase;
                 face[0].th = face[0].z * m_texelScale + m_phase;
                 SKY_SET_SHADE(face[0], radius0);
 
                 float angle1 = angle0 + 120.0f;
-                face[1].y = 125.0f - radius0 * 0.1f;
                 face[1].x = angle1 * cosAngle - sin0;
+                face[1].y = 125.0f - radius0 * 0.1f;
                 face[1].z = cos0 + angle1 * sinAngle;
                 face[1].tw = face[1].x * m_texelScale + m_phase;
                 face[1].th = face[1].z * m_texelScale + m_phase;
                 SKY_SET_SHADE(face[1], radius0);
 
-                face[2].y = 125.0f - radius1 * 0.1f;
                 face[2].x = angle0 * cosAngle - sin1;
+                face[2].y = 125.0f - radius1 * 0.1f;
                 face[2].z = cos1 + angle0 * sinAngle;
                 face[2].tw = face[2].x * m_texelScale + m_phase;
                 face[2].th = face[2].z * m_texelScale + m_phase;

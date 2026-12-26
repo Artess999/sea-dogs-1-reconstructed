@@ -3,7 +3,7 @@
 Status: **IN PROGRESS**. All 11 module bodies are implemented and matched,
 `datacmp` 0 variables / 0 issues, `verexp` empty, both vtables 100%, PE audit
 clean in the module range. One raw row remains below 100 (`SKY::Realize`
-92.49); `SKY::SKY`, `SKY::Execute` and `SKY::ProcessMessage` are closed at
+92.70); `SKY::SKY`, `SKY::Execute` and `SKY::ProcessMessage` are closed at
 100.00%. The remaining row differs only in compiler codegen/layout tie-breaks
 and statement-for-statement functionality is complete. `SKY::ProcessMessage`
 was reconstructed with the original
@@ -12,15 +12,16 @@ payload cursor walk, the packed-color byte extraction order, and the CVECTOR
 sibling weather modules (`/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy /Ow`, including
 `/Ow` alias analysis). `SKY::Realize` was improved by reconstructing the
 sequential `dot`/`faceY` shade temporaries, `camPos = view->pos` copy, inline
-angle expressions, and loop-update ordering; the remaining 37/493 instruction
-mismatches are x87 scheduling, stack-slot-coloring ties, and base-register
-addressing.
+angle expressions, and loop-update ordering. Writing the first three face
+vertices in x/y/z field order also matches the reference's expression schedule
+and raises the row to 92.70; the remaining instruction mismatches are x87
+scheduling, stack-slot-coloring ties, and base-register addressing.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.32%**, Progress **99.32%**, Implemented 11/11 |
+| `reccmp --nolib` | Accuracy **99.34%**, Progress **99.34%**, Implemented 11/11 |
 | `datacmp --all` | 0 variables, 0 issues |
 | `verexp` | empty |
 | `vtable` | 2 tables, 100% |
@@ -50,7 +51,7 @@ The real module prefix is `0x10001000..0x10001b6f`, then `??2` at
 | 0x10001160 | `mov eax,1; ret 4` | `?Init@Entity@@UAEKPAX@Z` | 100 |
 | 0x10001170 | folded `ret 4`, returns 0 group | `?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z` (survivor) | 100 |
 | 0x10001180 | folded `ret 8`, returns 0 group | `?CreateState@Entity@@UAEKKK@Z` (survivor) | 100 |
-| 0x10001190 | `SKY::Realize` (2099 B) - dome grid draw | `?Realize@SKY@@UAEJKJ@Z` | 92.49 |
+| 0x10001190 | `SKY::Realize` (2099 B) - dome grid draw | `?Realize@SKY@@UAEJKJ@Z` | 92.70 |
 | 0x100019d0 | `SKY::Execute` (75 B) - phase accumulator | `?Execute@SKY@@UAEKK@Z` | 100 |
 | 0x10001a20 | `SKY::ProcessMessage` (328 B) - type `0x0E` setup | `?ProcessMessage@SKY@@UAEKPAE@Z` | 100 |
 
@@ -171,12 +172,12 @@ match the reference sizes. Target flags are `/Od /Og /Oi /Ot /Oy /Ob1 /Gs
 
 ## Residues
 
-1. **`SKY::Realize` 92.49.** All statements are present; call counts match
+1. **`SKY::Realize` 92.70.** All statements are present; call counts match
    exactly (30 calls: 4 `__CIpow`, 16 `__ftol`, 3 `_rand`, 2 `v10`, `v27` x3,
    `v28`, `v75`). The fourth vertex reloads `face[0].color = m_B4` after the
    first `v10`; all four `fpatan`/`fabs` computations, the `fimul`/`fiadd` P3
    form and the packed shade formula are present. Remaining mismatches are
-   37/493 instructions: x87 scheduling of the radius1/sin/cos precompute and
+   x87 scheduling of the radius1/sin/cos precompute and
    its `fst`/`fstp` spill grouping, a cyclic stack-slot-coloring tie among
    `accumulatedStep`/`step`/`sin0`/`y1`/`offsetZ0` (with `fsub`/`fadd` slots
    shifted by one), the view-copy base-register `add eax,0x24` form, and the
