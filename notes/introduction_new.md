@@ -4,8 +4,8 @@ Status: **IN PROGRESS** (2026-12-26). **78/78** function rows implemented and
 matched (`Implemented == function_count`), all module bodies present in the
 catalogue, `datacmp` 223 variables / 0 issues, `verexp` empty, all **5/5
 vtables 100%**, missed-method audit clean/documented, `.text` accepted ==
-analysis (`0xbd50`). **76 of 78** function rows are exact (100.00%); 2 rows
-remain compiler register/scheduling/FP tie-breaks. `INTRO_FONT::BlendSurfaces`
+analysis (`0xbd40`). **77 of 78** function rows are exact (100.00%); 1 row
+remains compiler register/scheduling tie-breaks. `INTRO_FONT::BlendSurfaces`
 uses the user-approved (2026-12-25) reference-matching `__asm` pixel loop and
 is exact (100.00%). Raw pointer arithmetic in
 game code was removed in the second pass; `Layout` removed its goto flow,
@@ -17,11 +17,11 @@ labels.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.75%**, Progress **99.75%**, Implemented **78/78** (76 exact function rows + 5/5 vtables 100%) |
+| `reccmp --nolib` | Accuracy **99.86%**, Progress **99.86%**, Implemented **78/78** (77 exact function rows + 5/5 vtables 100%) |
 | `datacmp --all` | 223 variables, 0 issues, all MATCH |
 | `verexp` | empty |
 | `vtable` | **5/5** tables 100%: `INTRODUCTION`, `Entity`, `INTRO_IDF`, `INTRO_ELEMENT`, `INTRO_TEXTBOX` |
-| `.text` | accepted == analysis `0xbd50` (`build_debug_vc6.py`); reference `.text` virtual size is `0xbd5a` (size is not an acceptance gate) |
+| `.text` | accepted == analysis `0xbd40` (`build_debug_vc6.py`); reference `.text` virtual size is `0xbd5a` (size is not an acceptance gate) |
 | toolchain | VS6 **SP3** `C2` 12.00.8447 (`0x0b/8447` module objects x10) + RTM `VC98\LIB` (`0x0a/8168` CRT); `/ML`, target flags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`; fingerprint **LIB-DIFF** (ref-only product 12 build 7291 x3; ref has 14 module objects vs our 10 TUs) |
 | audit | `blindspots`: 0 blind, 0 strong outside-IDA, `gap-unexplained` 2 (0 with non-padding bytes); `structure_audit`: no `code` or strong outside start in module range; module range has only padding + one documented 1-byte switch-table span |
 
@@ -207,7 +207,15 @@ Key layout facts verified against `ref`:
   literal key extraction at `g_hashA/B/C` / `g_atA/B/C`, INI lookup through
   `GetPrivateProfileStringA` (`ResolveIni` uses `m_ini`, `ResolveAt` uses
   `m_dir`), recursive `$` language substitution in `ResolveAt`, and copy
-  length `strlen(destination)+1` after the inlined copy. `ResolveAt`
+  length `strlen(destination)+1` after the inlined copy. `ResolveIni`
+  `0x10004fc0` is exact (100.00%): the file-local inline `ExtractIniToken`
+  helper (`if (!source || !out || !delim) return 0;`, `remaining--` loop with
+  post-decrement guard, `remaining > 0 ? source + 1 : source` result) and
+  `cursor = source` initialized after the clear and before `FindMarker`, with
+  `const char *next = ExtractIniToken(...)` stored before `cursor = next`,
+  reproduce the reference `0xc04` frame with `this` spilled to `[esp+4]`,
+  direct `call dword ptr [GetPrivateProfileStringA]` and EBX for the inline
+  `strcat` length. `ResolveAt`
   `0x10005140` is exact (100.00%): it reuses `marker` as the next-segment
   cursor (`marker = keyCursor` in the token branch, `marker = 0` in the
   else branch, `segmentResume = marker`, `FindMarker(marker, ...)`) rather
@@ -265,22 +273,9 @@ Key layout facts verified against `ref`:
 
 All module bodies are implemented and all functional controls/calls/field
 accesses are present; `Implemented 78/78`. The remaining rows mismatch on VC6
-instruction/register/stack placement. The 2 non-exact rows:
+instruction/register/stack placement. The 1 non-exact row:
 
-- `ResolveIni` 91.76% - uses the canonical `void` signature and inlined token
-  extraction/`strcpy` tail; its remaining diff is C2 register/scheduling
-  tie-breaks (source-load scheduling, IAT target hoist into EBX vs direct call,
-  len-guard copy EAX vs EDX, strcat length temp EDX vs EBX). Source-form
-  probes for `ResolveIni` (cursor initialized before
-  vs inside the initial marker guard, `len = strlen+1`/`remaining = len-2`
-  split, top/block local declarations and renamed locals, early-return and
-  `while (1)` loop shapes, string-literal vs global marker operands, `/O1`
-  `/Os` `/O2` and `/Oa`/`/Ow` variants) all stayed at or below 91.76%; moving
-  `cursor = source` before `FindMarker` drops to 80.87% (keeps `this` in EBX
-  instead of spilling it), and removing `/Og` drops to 34.50%, confirming the
-  four remaining differences are C2 register-allocation/scheduler tie-breaks
-  rather than missing logic.
-- `LoadConfig` **88.50%** - the four `m_rectA` edges now multiply the
+- `LoadConfig` **88.94%** - the four `m_rectA` edges now multiply the
   `m_size` int in single precision in reference evaluation order
   (`left`, `right`, `top`, `bottom`), removing the 8-byte double temporary
   and restoring the reference stack frame `0x222dc` and FPU sequence.
