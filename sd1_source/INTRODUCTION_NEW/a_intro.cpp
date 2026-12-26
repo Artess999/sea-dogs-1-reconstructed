@@ -274,8 +274,8 @@ int INTRODUCTION::LoadConfig(int recordIndex)
     m_fracRight = 0.8f;
     m_fracBottom = 0.8f;
     m_fontColor = 0xFFFFFF;
-    m_fontSize = 45;
     strcpy(m_fontName, g_strSeaDogs);
+    m_fontSize = 45;
 
     if (!idf.Open(g_strResourceWorldsIntroductionIdf))
         return 0;
@@ -314,19 +314,19 @@ int INTRODUCTION::LoadConfig(int recordIndex)
 
     m_rectB = m_rectA;
     m_rectC = m_rectA;
-    RECT rect = m_rectA;
-
-    int width = m_rectB.right - m_rectB.left;
+    m_rectB.right -= m_rectB.left;
     m_rectB.left = 0;
-    int height = m_rectB.bottom - m_rectB.top;
-    m_rectB.top = 0;
-    m_rectB.right = width;
-    m_rectB.bottom = height;
+    m_rectB.bottom -= m_rectB.top;
+    dword fontColor = m_fontColor;
     m_rectC.right += 10;
+    RECT rect = m_rectA;
+    m_rectB.top = 0;
 
-    m_textBox = m_wrapper->CreateText(0, &rect, m_font, m_fontName, m_fontSize, m_surfaceA, IgnoreTextNotify, this);
+    INTRO_TEXTBOX *textBox =
+        m_wrapper->CreateText(0, &rect, m_font, m_fontName, m_fontSize, m_surfaceA, IgnoreTextNotify, this);
+    textBox->m_color = fontColor;
+    m_textBox = textBox;
     idf.Close();
-    m_textBox->m_color = m_fontColor;
     return 1;
 }
 

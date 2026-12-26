@@ -17,11 +17,11 @@ labels.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.86%**, Progress **99.86%**, Implemented **78/78** (77 exact function rows + 5/5 vtables 100%) |
+| `reccmp --nolib` | Accuracy **99.92%**, Progress **99.92%**, Implemented **78/78** (77 exact function rows + 5/5 vtables 100%) |
 | `datacmp --all` | 223 variables, 0 issues, all MATCH |
 | `verexp` | empty |
 | `vtable` | **5/5** tables 100%: `INTRODUCTION`, `Entity`, `INTRO_IDF`, `INTRO_ELEMENT`, `INTRO_TEXTBOX` |
-| `.text` | accepted == analysis `0xbd40` (`build_debug_vc6.py`); reference `.text` virtual size is `0xbd5a` (size is not an acceptance gate) |
+| `.text` | accepted == analysis `0xbd30` (`build_debug_vc6.py`); reference `.text` virtual size is `0xbd5a` (size is not an acceptance gate) |
 | toolchain | VS6 **SP3** `C2` 12.00.8447 (`0x0b/8447` module objects x10) + RTM `VC98\LIB` (`0x0a/8168` CRT); `/ML`, target flags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`; fingerprint **LIB-DIFF** (ref-only product 12 build 7291 x3; ref has 14 module objects vs our 10 TUs) |
 | audit | `blindspots`: 0 blind, 0 strong outside-IDA, `gap-unexplained` 2 (0 with non-padding bytes); `structure_audit`: no `code` or strong outside start in module range; module range has only padding + one documented 1-byte switch-table span |
 
@@ -275,17 +275,25 @@ All module bodies are implemented and all functional controls/calls/field
 accesses are present; `Implemented 78/78`. The remaining rows mismatch on VC6
 instruction/register/stack placement. The 1 non-exact row:
 
-- `LoadConfig` **88.94%** - the four `m_rectA` edges now multiply the
+- `LoadConfig` **93.91%** - the four `m_rectA` edges multiply the
   `m_size` int in single precision in reference evaluation order
-  (`left`, `right`, `top`, `bottom`), removing the 8-byte double temporary
-  and restoring the reference stack frame `0x222dc` and FPU sequence.
-  Remaining differences are VC6 register-allocation tie-breaks: the
-  `&m_fontSize` address temp stays in `edi` through the rect block (ref
-  rematerializes `[ebx+0x34cb0]` at `CreateText`), so the struct-copy temp
-  uses `ebp` and width/font-colour registers differ. Permuting independent
-  source statements (font-size init before `strcpy`, `m_rectB.left = 0`
-  between width and height, `idf.Close()` before the colour store) picks
-  the closest clean allocation.
+  (`left`, `right`, `top`, `bottom`), preserving the reference stack frame
+  `0x222dc` and FPU sequence; `strcpy(m_fontName, g_strSeaDogs)` precedes
+  `m_fontSize = 45` so `&m_fontSize` is `edi` through the font `sscanf`
+  (and rematerialized for `CreateText`). The rect block now uses the sibling
+  `INTRODUCTION` compound form (`m_rectB.right -= m_rectB.left;` etc.), a
+  local `fontColor`, and `textBox->m_color = fontColor; m_textBox = textBox;
+  idf.Close();`, matching every instruction, call, field offset and data
+  reference except one 46-instruction scheduling window. The remaining
+  difference is a C2 list-scheduler tie: the reference issues the width
+  `sub edi,edx` and stack `rect` copies before the height bottom load/store
+  chain, while our C2 prioritizes the height chain (`sched_compute_priorities
+  /sched_ready_insert` use height/successor/pipe priority and tuple-index
+  ties). All 1260 statement-order permutations of the direct rect block,
+  simple-assignment/local-`width`/`height` forms, declaration hoisting,
+  reference locals, copy orders and alternate compiler flags were measured;
+  none changes only that window to the reference order, so this remains a
+  documented compiler tie-break.
 
 Exact-row evidence:
 
