@@ -232,11 +232,12 @@ dword ACTION_EDITOR::ProcessMessage(LPBYTE pData)
                         memcpy(m_buffer + m_used, cursor.bytes + 4, textLength);
                         m_used += textLength;
                         BuildWizard();
+                        char *format = g_types[m_selectedType].format;
                         int formatLength = (int)strlen(g_types[m_selectedType].format);
                         int fieldIndex = ++m_fieldIndex;
                         if (fieldIndex >= formatLength)
                             BuildObjects();
-                        else if (g_types[m_selectedType].format[fieldIndex] == 'l')
+                        else if (format[fieldIndex] == 'l')
                         {
                             m_mode = 4;
                             m_rightList = CreateEdit(m_rightList, m_rightListRect);
@@ -315,7 +316,15 @@ dword ACTION_EDITOR::ProcessMessage(LPBYTE pData)
                 default:
                     return 0;
             }
-            break;
+            BuildWizard();
+            {
+                int formatLength = (int)strlen(g_types[m_selectedType].format);
+                int fieldIndex = ++m_fieldIndex;
+                if (fieldIndex < formatLength)
+                    return 0;
+            }
+            BuildObjects();
+            return 0;
 
         case 0x394:
             if (head.command == (dword)m_contentList)
@@ -327,25 +336,33 @@ dword ACTION_EDITOR::ProcessMessage(LPBYTE pData)
             return 0;
 
         case 0x396:
-            if (head.command == (dword)m_contentList)
-                DeleteActionRecord((int)*cursor.words);
+        {
+            int recordIndex;
+            memcpy(&recordIndex, cursor.ints, sizeof(recordIndex));
+            if (head.command != (dword)m_contentList)
+                return 0;
+            DeleteActionRecord(recordIndex);
             return 0;
+        }
 
         case 0x1F40:
+        {
             memcpy(m_buffer + m_used, cursor.words, sizeof(dword));
             m_used += 4;
             memcpy(m_buffer + m_used, cursor.bytes + 4, 0x48);
             m_used += 0x48;
-            break;
-    }
+            BuildWizard();
+            int formatLength = (int)strlen(g_types[m_selectedType].format);
+            int fieldIndex = ++m_fieldIndex;
+            if (fieldIndex < formatLength)
+                return 0;
+        }
+            BuildObjects();
+            return 0;
 
-    BuildWizard();
-    int formatLength = (int)strlen(g_types[m_selectedType].format);
-    int fieldIndex = ++m_fieldIndex;
-    if (fieldIndex < formatLength)
-        return 0;
-    BuildObjects();
-    return 0;
+        default:
+            return 0;
+    }
 }
 
 long ACTION_EDITOR::Realize(dword, long)

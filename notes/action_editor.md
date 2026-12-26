@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (2026-12-23). First pass was committed at
 `501e0ad` (94.94%), second pass at **97.61%**; the current pass is at
-**Accuracy 99.69% / Progress 99.69%**, **44 / 47** rows raw exact, 47 / 47
+**Accuracy 99.77% / Progress 99.77%**, **45 / 47** rows raw exact, 47 / 47
 implemented, all 3 vtables 100%, `datacmp` 285/0, `verexp` empty,
 missed-method audit clean in the module code range.
 
@@ -10,8 +10,8 @@ missed-method audit clean in the module code range.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.69%**, Progress **99.69%**, Implemented **100.00% (47 / 47)** |
-| exact rows | **44 / 47** rows at 1.0; **3 / 3** vtables at 100.00%; 3 open rows below |
+| `reccmp --nolib` | Accuracy **99.77%**, Progress **99.77%**, Implemented **100.00% (47 / 47)** |
+| exact rows | **45 / 47** rows at 1.0; **3 / 3** vtables at 100.00%; 2 open rows below |
 | `reccmp-datacmp --all --verbose` | **285 variables, 0 issues** |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **3 tables, 100%**: `ACTION_EDITOR` `0x100090c0`, `Entity` `0x100090e4`, `ACTION_IDF` `0x10009110` |
@@ -62,7 +62,7 @@ all 47 module markers match the current PDB (see `reccmp/annotations/ACTION_EDIT
 | 0x100010e0 | 100.00 | `ACTION_EDITOR::Init` |
 | 0x10001340 | 100.00 | `ACTION_EDITOR::Realize` |
 | 0x10001350 | 100.00 | `ACTION_EDITOR::f5` |
-| 0x10001390 | 96.40 | `ACTION_EDITOR::ProcessMessage` |
+| 0x10001390 | 100.00 | `ACTION_EDITOR::ProcessMessage` |
 | 0x10001c20 | 100.00 | `ACTION_EDITOR::f4` |
 | 0x10001c30 | 100.00 | `ACTION_EDITOR::BuildMenu` |
 | 0x10001db0 | 100.00 | `ACTION_EDITOR::BuildActionList` |
@@ -289,7 +289,8 @@ all 47 module markers match the current PDB (see `reccmp/annotations/ACTION_EDIT
   the post-switch/post-case path jumps back to `0x15ab`, matching the
   reference block layout. The `m_hmenu` selected-index handling is a two-case
   `switch`, producing the reference `sub eax,3 / jz / dec eax / jnz` chain.
-- Remaining residue is five small compiler tie-breaks (no missing logic):
+- The five small compiler tie-breaks recorded at this pass (no missing
+  logic; closed by the seventh-pass fix):
   - `0x1F40`: our `m_used += 4` uses `ecx` then copies to `eax` (reference
     uses `eax`), and the shared `m_used` temp is `eax` vs reference `ebx`
     with `mov ecx,ebp` after the store vs before it;
@@ -329,6 +330,25 @@ the `for` header (`for (recordIndex = 0; ...)`) changes the front-end tuple
 order that C2 uses for the edge-copy pass, while the dead declaration
 initializer is eliminated and the machine code stays identical; the row is now
 raw exact at 100.00%.
+
+## Seventh-pass fix (`ProcessMessage` 96.40 -> 100.00)
+
+- Restored the explicit `default: return 0;` in the outer type switch and
+  inlined the `0x393` mode-4 and `0x1F40` tail sequences, matching the
+  reference shared `strlen`/field-index suffix placement and zeroed return
+  epilogue (`0x100015ab`, `0x10001b5b`, `0x10001b8e`).
+- Mode 2 keeps `strlen(g_types[m_selectedType].format)` direct but uses a
+  local `char *format` for the `'l'` compare; this yields the reference
+  `cmp byte ptr [eax+edx], 0x6c` addressing order while preserving the
+  `edx` format pointer / `eax` field-index scheduling.
+- Case `0x396` copies the payload dword via
+  `memcpy(&recordIndex, cursor.ints, sizeof(recordIndex))` before the
+  command compare. VC6 keeps the load ahead of the compare as
+  `mov eax,[m_contentList]; mov ebx,[ebx]; cmp esi,eax; jne`, matching the
+  reference block length and restoring every branch displacement.
+- Row `0x10001390` is now raw exact at 100.00%; remaining module open rows
+  are `BuildActionContent` (95.63) and `ACTION_QUEST_FILE::ReadHeader`
+  (93.33).
 
 ## Audit notes
 
