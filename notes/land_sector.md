@@ -360,14 +360,21 @@ name hash (probes `c1-od-locals-in-name-hash-order`,
 `c2-od-frame-newest-first-within-a-bucket`); the C2 frame pass
 (`c2/frame/stack_frame_layout_pass.c` ->
 `assign_temp_homes_in_reference_order`) gives each emitted local a frame
-home. Probes with the module flags confirm unreferenced locals inside an EH
+home. Under the target flag order (`/O2 /Od /Og /Oi /Ot /Oy /Ob2 ...`), `/Og`
+re-enables optimization for ordinary functions, but this C++ EH function
+still takes the reference-order path because `/GX-` leaves
+`g_opt_eh_enabled == 0` while `fn->flags & 0x10000` is set, and
+`read_function_symbols` calls `fe_symbol_assign_frame` for every emitted auto
+local. Probes with the module flags confirm unreferenced locals inside an EH
 function still reserve frame slots, while used int/pointer/const/reference
-aliases emit stack accesses and cannot reproduce this body. A probe matching
-this function's scopes with two uninitialized unreferenced 4-byte locals
-declared in the loop body before `nameValue` reproduces the reference layout
-exactly (`idf`/`recordIndex`/`nameValue` unchanged, the two dead slots
-between `nameValue` and `e`, `e` shifted by 8, frame `0x222dc`); initializing
-them emits stores, so the original declarations were truly uninitialized.
+aliases emit stack accesses and cannot reproduce this body; inline-helper
+locals and parameters are dropped from the caller frame, so the two slots are
+not an inlining artifact. A probe matching this function's scopes with two
+uninitialized unreferenced 4-byte locals declared in the loop body before
+`nameValue` reproduces the reference layout exactly
+(`idf`/`recordIndex`/`nameValue` unchanged, the two dead slots between
+`nameValue` and `e`, `e` shifted by 8, frame `0x222dc`); initializing them
+emits stores, so the original declarations were truly uninitialized.
 Thus the two reference slots are extra dead local declarations in the
 original source. Adding them would violate the AGENTS rule against
 unused/dummy locals just to shift frame allocation; the clean source remains
