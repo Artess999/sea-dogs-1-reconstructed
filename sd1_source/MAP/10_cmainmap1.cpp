@@ -366,17 +366,13 @@ void CMainMap::LoadSprites()
     }
     catch (int e)
     {
-        if (g_log)
-        {
-            g_log->AppendTrace((void *)e);
-            g_log->AppendTrace(g_logLoadSprites);
-        }
+        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace(g_logLoadSprites);
         throw 0;
     }
     catch (...)
     {
-        if (g_log)
-            g_log->AppendTrace(g_logLoadSprites);
+        g_log->AppendTrace(g_logLoadSprites);
         throw;
     }
 }
