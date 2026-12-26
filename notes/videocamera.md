@@ -1,27 +1,27 @@
 # VideoCamera - camera entity, HUD overlay and AVI writer first pass
 
-Status: **IN PROGRESS** (2026-12-26, `ProcessMessage(LPBYTE)` exact-match pass).
+Status: **IN PROGRESS** (2026-12-27, `VideoCamera::Execute` reconstruction pass).
 First pass: **32/32** reccmp rows implemented and matched; `datacmp`
 **27 variables / 0 issues**; `verexp` empty; all five vtables 100%;
 PE structural missed-method audit clean in the module range.
 **30/32** function rows are exact; two rows remain compiler/source-shape
-residues: `Execute` 64.61 and `ProcessMessage(dword,dword,dword)` 96.29.
+residues: `Execute` 96.61 and `ProcessMessage(dword,dword,dword)` 96.29.
 Every
 reference call site, virtual slot, switch arm, field offset, global read,
 event format, constant and loop is present; the call
 multisets and float/double constant multisets match the reference exactly for
 the two open rows.
 
-## Numbers (after ProcessMessage LPBYTE pass)
+## Numbers (after Execute reconstruction pass)
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.78%**, Progress **98.78%**, Implemented **100.00% (32 / 32)** |
-| exact rows | 30/32 function rows at 1.0 + 5 vtables at 100%; open rows: `Execute` 64.61, `ProcessMessage(dword,dword,dword)` 96.29 |
+| `reccmp --nolib` | Accuracy **99.78%**, Progress **99.78%**, Implemented **100.00% (32 / 32)** |
+| exact rows | 30/32 function rows at 1.0 + 5 vtables at 100%; open rows: `Execute` 96.61, `ProcessMessage(dword,dword,dword)` 96.29 |
 | `datacmp --all --verbose` | **27 variables, 0 issues**, all MATCH: 25 module strings + `_errno` + `__doserrno`; module `.data` block `0x1000b030..0x1000b0f4` (196 bytes) and `_errno`/`__doserrno` (`0x1000bdfc`/`0x1000be00`) byte-identical |
 | `verexp` | empty (exit 0) |
 | `vtable` | **5 tables, 100%**: `VIDEO_BASE` `0x1000a110`, `Entity` `0x1000a13c`, `VideoCamera` `0x1000a160`, `VIDEO_HUD` `0x1000a1fc`, `VIDEO_AVI` `0x1000a208` |
-| `.text` | ref `0x8dd2`, accepted/analysis `0x8cb6`; analysis parity `.text 0x8cb6 bytes on both sides` (`build_debug_vc6.py --target VideoCamera --skip-build`) |
+| `.text` | ref `0x8dd2`, accepted/analysis `0x8dd6` (4 bytes longer); analysis parity `.text 0x8dd6 bytes on both sides` (`build_debug_vc6.py --target VideoCamera`) |
 | `.rdata` | ref `0xd74`, accepted `0xd74`, analysis `0xd94` (debug-directory shift) |
 | `.data` | ref `0x2360`, accepted/analysis `0x2340`; remaining difference is CRT closure |
 | `.reloc` | ref `0x886`, accepted/analysis `0x86c` |
@@ -32,6 +32,24 @@ the two open rows.
 
 ## Changes in the review pass
 
+- **`VideoCamera::Execute` 64.61 -> 96.61.** Rebuilt the attached collision
+  and non-attached camera loops with the reference `CVECTOR` operators:
+  explicit edge-vector components, horizontal normal/perp cross products with
+  `CVECTOR(0, 1, 0)`, `normal | position` dot products, unit-vector copies,
+  explicit per-axis travel/scaled-normal/point math, and the reference
+  `CVECTOR` return motion loop and yaw/pitch direction block. Corrected the
+  collision branch order (`collisionDistance <= 1.0f` first), accumulated
+  `facingDot` in the reference term order, nested the sea lookup, restored the
+  `targetIds` increment, and moved the `bestT` update to the inner side-T
+  success block before the `currentPlaneDist` check. Frame size now matches
+  the reference (`0x14c`), as do all stack slots and the new operand order.
+  Remaining 38-instruction residue is compiler codegen only: eax/ecx choices
+  in the unit-vector and point copies, the perp zero-negation sequence
+  (`fsubr` vs `fld`/`fsub`/`fstp`), `fcom` vs `fld st(0)`/`fcomp` for the
+  side-T check, x87 dot-product component order in `hitDot`, and
+  `m_cameraDistance * m_matrix[]` load order. All calls, virtual slots,
+  branch targets (apart from code-size displacement), fields, constants and
+  loop structure match; `datacmp` 27/0, `verexp` empty, vtable 5/5 at 100%.
 - **`VideoCamera::Execute` 64.64 -> 64.61.** Added the reference
   `__asm fninit` (`0x10002350`, between `lookUnitZ` and the pitch
   `acos` call) to `sd1_source/VideoCamera/b_camera.cpp`; the exception is

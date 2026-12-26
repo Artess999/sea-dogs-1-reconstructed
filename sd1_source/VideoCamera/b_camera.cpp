@@ -177,8 +177,6 @@ dword VideoCamera::Init(void *api)
     return 1;
 }
 
-#pragma optimize("y", off)
-
 dword VideoCamera::Execute(dword delta)
 {
     if (m_recording)
@@ -264,7 +262,11 @@ dword VideoCamera::Execute(dword delta)
             dword *idx;
             float collisionDistance = Collide(obj->handle, &verts, &idx, &desiredPos.x);
 
-            if (collisionDistance > 1.0f)
+            if (collisionDistance <= 1.0f)
+            {
+                desiredPos.y = collisionDistance + m_collisionOffset;
+            }
+            else
             {
                 float bestT = 1.0f;
                 long parts = m_renderService->GetFrameCount(obj->handle);
@@ -286,71 +288,36 @@ dword VideoCamera::Execute(dword delta)
                                 if (nextEdge == 3)
                                     nextEdge = 0;
                                 int vertexIndex = meshIdx[base + edgeIndex];
-                                float vertexX = meshVerts[vertexIndex * 10];
-                                float vertexZ = meshVerts[vertexIndex * 10 + 2];
+                                CVECTOR edgeStartVec =
+                                    CVECTOR(meshVerts[vertexIndex * 10], 0.0f, meshVerts[vertexIndex * 10 + 2]);
                                 int nextVertexIndex = meshIdx[base + nextEdge];
-                                float nextVertexX = meshVerts[nextVertexIndex * 10];
-                                float nextVertexZ = meshVerts[nextVertexIndex * 10 + 2];
-
-                                float edgeDx = nextVertexX - vertexX;
-                                float edgeDy = 0.0f;
-                                float normalZ = -(nextVertexZ - vertexZ);
-                                float edgeLength = (float)sqrt(edgeDx * edgeDx + edgeDy * edgeDy + normalZ * normalZ);
-                                float planeNormalX = normalZ / edgeLength;
-                                float planeNormalY = edgeDy / edgeLength;
-                                float planeNormalZ = edgeDx / edgeLength;
-                                float planeOffset = planeNormalX * vertexX + planeNormalZ * vertexZ;
-                                float targetPlaneDist = (planeNormalY * desiredPos.y + planeNormalZ * desiredPos.z
-                                                         + planeNormalX * desiredPos.x)
-                                                        - planeOffset;
-                                float currentPlaneDist = (planeNormalZ * m_cameraPos.z + planeNormalY * m_cameraPos.y
-                                                          + planeNormalX * m_cameraPos.x)
-                                                         - planeOffset;
+                                CVECTOR edgeEndVec =
+                                    CVECTOR(meshVerts[nextVertexIndex * 10], 0.0f, meshVerts[nextVertexIndex * 10 + 2]);
+                                CVECTOR edge(edgeEndVec.x - edgeStartVec.x, 0.0f, edgeEndVec.z - edgeStartVec.z);
+                                CVECTOR normal = !(edge ^ CVECTOR(0.0f, 1.0f, 0.0f));
+                                CVECTOR unitNormal = normal;
+                                float planeOffset = normal | edgeStartVec;
+                                float targetPlaneDist = (normal | desiredPos) - planeOffset;
+                                float currentPlaneDist = (normal | m_cameraPos) - planeOffset;
                                 float hitT = targetPlaneDist / (targetPlaneDist - currentPlaneDist);
-                                float unitX = planeNormalX;
-                                float unitY = planeNormalY;
-                                float unitZ = planeNormalZ;
-
                                 if (0.0 <= hitT && hitT <= bestT)
                                 {
-                                    float deltaX = m_cameraPos.x - desiredPos.x;
-                                    float deltaY = m_cameraPos.y - desiredPos.y;
-                                    float deltaZ = m_cameraPos.z - desiredPos.z;
-                                    float zero = 0.0f;
-                                    float perpDy = 0.0f;
-                                    float perpZ = zero - deltaZ;
-                                    float perpX = deltaX - zero;
-                                    float perpLength = (float)sqrt(perpX * perpX + perpDy * perpDy + perpZ * perpZ);
-                                    float perpNormalZ = perpZ / perpLength;
-                                    float perpNormalY = perpDy / perpLength;
-                                    float perpNormalX = perpX / perpLength;
-                                    float perpPlane = perpNormalY * desiredPos.y + perpNormalX * desiredPos.z
-                                                      + perpNormalZ * desiredPos.x;
-                                    float sideStart = perpNormalZ * vertexX + perpNormalX * vertexZ + 0.0f - perpPlane;
-                                    float sideEnd =
-                                        (perpNormalZ * nextVertexX + perpNormalX * nextVertexZ + 0.0f) - perpPlane;
+                                    CVECTOR ray = m_cameraPos - desiredPos;
+                                    CVECTOR perp = !(ray ^ CVECTOR(0.0f, 1.0f, 0.0f));
+                                    float perpPlane = perp | desiredPos;
+                                    float sideStart = (perp | edgeStartVec) - perpPlane;
+                                    float sideEnd = (perp | edgeEndVec) - perpPlane;
                                     float sideT = sideStart / (sideStart - sideEnd);
                                     if (0.0 <= sideT && sideT <= 1.0)
                                     {
-                                        if (0.0 < currentPlaneDist)
-                                        {
-                                            unitX = -unitX;
-                                            unitY = -unitY;
-                                            unitZ = -unitZ;
-                                        }
-                                        float travelX = m_cameraPos.x - desiredPos.x;
-                                        float travelY = m_cameraPos.y - desiredPos.y;
-                                        float travelZ = m_cameraPos.z - desiredPos.z;
-                                        float scaledNx = unitX * 1.01f;
-                                        float scaledNy = unitY * 1.01f;
-                                        float scaledNz = unitZ * 1.01f;
-                                        float hitDot =
-                                            travelX * hitT * unitX + travelZ * hitT * unitZ + travelY * hitT * unitY;
-                                        float shiftX = scaledNx * hitDot;
-                                        float shiftY = scaledNy * hitDot;
                                         bestT = hitT;
-                                        point = CVECTOR(shiftX + desiredPos.x, shiftY + desiredPos.y,
-                                                        hitDot * scaledNz + desiredPos.z);
+                                        if (0.0 < currentPlaneDist)
+                                            unitNormal = -unitNormal;
+                                        CVECTOR travel = m_cameraPos - desiredPos;
+                                        CVECTOR offset = travel * hitT;
+                                        CVECTOR scaledNormal = unitNormal * 1.01f;
+                                        float hitDot = unitNormal | offset;
+                                        point = scaledNormal * hitDot + desiredPos;
                                     }
                                 }
                             }
@@ -360,23 +327,19 @@ dword VideoCamera::Execute(dword delta)
                 }
                 desiredPos = point;
                 collisionDistance = Collide(obj->handle, &verts, &idx, &desiredPos.x);
-                if (collisionDistance > 1.0f)
-                {
-                    desiredPos = m_cameraPos;
-                }
-                else
+                if (collisionDistance <= 1.0f)
                 {
                     desiredPos.y = collisionDistance + m_collisionOffset;
                 }
-            }
-            else
-            {
-                desiredPos.y = collisionDistance + m_collisionOffset;
+                else
+                {
+                    desiredPos = m_cameraPos;
+                }
             }
 
             m_values.pos[0] = desiredPos.x;
-            m_values.pos[2] = desiredPos.z;
             m_values.pos[1] = desiredPos.y;
+            m_values.pos[2] = desiredPos.z;
             m_renderService->UpdateEntityTransform(m_id);
             dword targetId = m_api->FindEntityByName(g_target, 0);
             m_renderService->UpdateEntityTransform(targetId);
@@ -406,8 +369,9 @@ dword VideoCamera::Execute(dword delta)
         m_targetIds[targetCount++] = (long)entity->id;
     }
     m_targetIds[targetCount] = -1;
-    m_targetIds[targetCount + 1] = m_targetEntityId;
-    m_targetIds[targetCount + 2] = -1;
+    ++targetCount;
+    m_targetIds[targetCount] = m_targetEntityId;
+    m_targetIds[targetCount + 1] = -1;
 
     if (m_targetEntityId == -1)
     {
@@ -434,10 +398,10 @@ dword VideoCamera::Execute(dword delta)
     VIDEO_ENTITY *obj = (VIDEO_ENTITY *)m_api->GetEntity((dword)m_followEntityId);
     if (obj != 0)
     {
-        m_cameraDistance =
-            (m_distanceOffset + 2.0f
-             - (float)fabs(obj->matrix[2] * m_matrix[10] + obj->matrix[1] * m_matrix[9] + obj->matrix[0] * m_matrix[8]))
-            * obj->radius;
+        float facingDot = obj->matrix[2] * m_matrix[10];
+        facingDot += obj->matrix[1] * m_matrix[9];
+        facingDot += obj->matrix[0] * m_matrix[8];
+        m_cameraDistance = (m_distanceOffset + 2.0f - (float)fabs(facingDot)) * obj->radius;
         m_renderService->UpdateEntityTransform(m_id);
         desiredPos.x = obj->matrix[12] - m_cameraDistance * m_matrix[8];
         desiredPos.y = obj->matrix[13] - m_cameraDistance * m_matrix[9];
@@ -457,8 +421,7 @@ dword VideoCamera::Execute(dword delta)
                     m_distanceOffset = 0.0f;
             }
         }
-        int seaEntityId = (int)m_api->FindEntityByName(g_sea, 0);
-        SEA_API *sea = (SEA_API *)m_api->GetEntity((dword)seaEntityId);
+        SEA_API *sea = (SEA_API *)m_api->GetEntity((dword)m_api->FindEntityByName(g_sea, 0));
         if (sea)
         {
             float seaHeight = sea->WaveHeight(desiredPos.x, desiredPos.z) + 0.1f;
@@ -499,70 +462,44 @@ dword VideoCamera::Execute(dword delta)
 
     for (int iteration = 0; iteration < 10; ++iteration)
     {
-        float deltaX = m_cameraPos.x - desiredPos.x;
-        float deltaY = m_cameraPos.y - desiredPos.y;
-        float deltaZ = m_cameraPos.z - desiredPos.z;
-        if ((float)sqrt(deltaZ * deltaZ + deltaY * deltaY + deltaX * deltaX) <= 0.03f)
+        CVECTOR distanceVec = m_cameraPos - desiredPos;
+        if ((float)sqrt(~distanceVec) <= 0.03f)
         {
             desiredPos = MoveTo(m_cameraPos, desiredPos);
             break;
         }
-        float dirX = desiredPos.x - m_cameraPos.x;
-        float dirY = desiredPos.y - m_cameraPos.y;
-        float dirZ = desiredPos.z - m_cameraPos.z;
-        float moveLength = (float)sqrt(dirZ * dirZ + dirY * dirY + dirX * dirX);
-        float unitX = dirX / moveLength;
-        float unitY = dirY / moveLength;
-        float unitZ = dirZ / moveLength;
-        CVECTOR candidatePos;
-        candidatePos.x = unitX * 0.03f + m_cameraPos.x;
-        candidatePos.y = unitY * 0.03f + m_cameraPos.y;
-        candidatePos.z = unitZ * 0.03f + m_cameraPos.z;
+        CVECTOR direction = desiredPos - m_cameraPos;
+        CVECTOR unitDir = !direction;
+        CVECTOR offset = unitDir * 0.03f;
+        CVECTOR candidatePos = m_cameraPos + offset;
         m_cameraPos = MoveTo(m_cameraPos, candidatePos);
     }
 
-    float remainingX = m_cameraPos.x - desiredPos.x;
-    float remainingY = m_cameraPos.y - desiredPos.y;
-    float remainingZ = m_cameraPos.z - desiredPos.z;
-    if (0.03f < (float)sqrt(remainingZ * remainingZ + remainingY * remainingY + remainingX * remainingX))
+    CVECTOR remainVec = m_cameraPos - desiredPos;
+    if (0.03f < (float)sqrt(~remainVec))
     {
         desiredPos = m_cameraPos;
         if (obj != 0)
         {
-            float deltaX = obj->matrix[12];
-            float deltaY = desiredPos.y;
-            float deltaZ = obj->matrix[14];
-            deltaX = deltaX - desiredPos.x;
-            deltaY = deltaY - desiredPos.y;
-            deltaZ = deltaZ - desiredPos.z;
-            float horizontalDistance = (float)sqrt(deltaZ * deltaZ + deltaY * deltaY + deltaX * deltaX);
-            float unitX = deltaX / horizontalDistance;
-            float unitY = deltaY / horizontalDistance;
-            float unitZ = deltaZ / horizontalDistance;
-            m_values.yaw = (unitX < 0.0f) ? (float)(-acos(unitZ)) : (float)acos(unitZ);
-            float lookDx = obj->matrix[12];
-            float lookDy = obj->matrix[13];
-            float lookDz = obj->matrix[14];
-            lookDx = lookDx - desiredPos.x;
-            lookDy = lookDy - desiredPos.y;
-            lookDz = lookDz - desiredPos.z;
-            float lookDistance = (float)sqrt(lookDz * lookDz + lookDy * lookDy + lookDx * lookDx);
-            float lookUnitX = lookDx / lookDistance;
-            float lookUnitY = lookDy / lookDistance;
-            float lookUnitZ = lookDz / lookDistance;
+            CVECTOR targetPos(obj->matrix[12], desiredPos.y, obj->matrix[14]);
+            CVECTOR yawDir = !(targetPos - desiredPos);
+            if (yawDir.x >= 0.0f)
+                m_values.yaw = (float)acos(yawDir.z);
+            else
+                m_values.yaw = -(float)acos(yawDir.z);
+            targetPos = CVECTOR(obj->matrix[12], obj->matrix[13], obj->matrix[14]);
+            CVECTOR pitchDir = !(targetPos - desiredPos);
             __asm { fninit }
-            m_values.pitch = (float)acos(lookUnitZ * unitZ + lookUnitY * unitY + lookUnitX * unitX);
+            m_values.pitch = (float)acos(pitchDir | yawDir);
         }
     }
 
-    m_cameraPos = desiredPos;
     m_values.pos[0] = desiredPos.x;
     m_values.pos[1] = desiredPos.y;
     m_values.pos[2] = desiredPos.z;
+    m_cameraPos = desiredPos;
     return 1;
 }
-
-#pragma optimize("y", on)
 
 dword VideoCamera::ProcessMessage(dword msg, dword wparam, dword lparam)
 {
