@@ -1,8 +1,8 @@
 # EXPLOSION_X - first round record
 
 Status: **DONE** (2026-12-22): `reccmp --nolib` Accuracy **100.00%**,
-Progress **100.00%**, Implemented **46 / 46**. All 46 module bodies are exact
-or effective 100; `datacmp` **9 variables / 0 issues**; `verexp` empty; all
+Progress **100.00%**, Implemented **46 / 46**. All 46 module bodies are exact;
+`datacmp` **9 variables / 0 issues**; `verexp` empty; all
 seven vtables 100%; Rich set identical (`COMPILER-MATCH`, 7 module objects);
 PE structural audit clean in the module range.
 
@@ -95,7 +95,7 @@ CRT `LIBRARY` markers.
 | 0x10001a20 | manager scalar deleting dtor | `??_EEXPLOSION_X_MANAGER@@UAEPAXI@Z` | 100 |
 | 0x10001a70 | manager plain dtor (called by CRTs atexit) | `??1EXPLOSION_X_MANAGER@@UAE@XZ` | 100 |
 | 0x10001ab0 | manager `Add` (find free slot/realloc/grow, new item, Init(api,parent)) | `?Add@EXPLOSION_X_MANAGER@@QAEXPAVVAPI@@PAX@Z` | 100 |
-| 0x10001b40 | manager virtual `Remove` (null matching slot) | `?Remove@EXPLOSION_X_MANAGER@@UAEXPAVEXPLOSION_X_ITEM@@@Z` | raw 0.9545 / effective 100* |
+| 0x10001b40 | manager virtual `Remove` (null matching slot) | `?Remove@EXPLOSION_X_MANAGER@@UAEXPAVEXPLOSION_X_ITEM@@@Z` | 100 |
 | 0x10001b80 | manager `Update(dt)` (each item Realize) | `?Update@EXPLOSION_X_MANAGER@@QAEXM@Z` | 100 |
 | 0x10001bb0 | manager `Render(service)` (v35 matrix, states, each item Draw, restore) | `?Render@EXPLOSION_X_MANAGER@@QAEXPAVSERVICE@@@Z` | 100 |
 | 0x10001c30 | manager `RemoveByParent(parent)` (matching item delete) | `?RemoveByParent@EXPLOSION_X_MANAGER@@QAEXPAX@Z` | 100 |
@@ -186,9 +186,10 @@ markers and MATCH in `datacmp`.
 
 ## Residues (compiler tie-breaks only; no missing statements/calls/handlers)
 
-`EXPLOSION_X_MANAGER::Remove` (raw 0.9545) is **effective 100*** in reccmp
-(only the `cmp` operand order `cmp edi,[ecx]` vs `cmp [ecx],edi` differs);
-the other 45 functions are exact and all seven vtables are exact.
+No residues remain: all 46 module functions and all seven vtables are exact
+(raw 100.00% and effective 100.00%). `EXPLOSION_X_MANAGER::Remove` reaches
+100% with the equality operand order `item == m_slots[i]`: VC6 then emits the
+reference `cmp edi,[ecx]` instead of `cmp [ecx],edi`.
 `EXPLOSION_X_GROUP::Activate` reaches 37/37 with the per-file `/Ow` on
 `b_group.cpp` described above. `EXPLOSION_X::ProcessMessage` reaches raw 100
 with the local

@@ -49,7 +49,7 @@ void EXPLOSION_X_MANAGER::Remove(EXPLOSION_X_ITEM *item)
 {
     for (int i = 0; i < m_capacity; ++i)
     {
-        if (m_slots[i] == item)
+        if (item == m_slots[i])
         {
             m_slots[i] = 0;
             return;
