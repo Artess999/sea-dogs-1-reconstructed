@@ -8,17 +8,17 @@ reccmp closure not reached).
 | item | result |
 |---|---|
 | module bodies | 84 (`ref_inventory --check-catalogue`: 84 module bodies, 94 markers incl. 10 LIBRARY rows; no missing module body) |
-| reccmp (`--nolib`) | **Accuracy 99.54%**, **Progress 99.54%**, **Implemented 100.00% (84 / 84)** |
-| exact rows | 79 / 84 at 100.00% |
+| reccmp (`--nolib`) | **Accuracy 99.58%**, **Progress 99.58%**, **Implemented 100.00% (84 / 84)** |
+| exact rows | 80 / 84 at 100.00% |
 | `datacmp --all --verbose` | **138 variables, 0 issues** |
 | `verexp` | empty |
 | vtables | **3 / 3, 100%** (`SQC_IDF`, `Entity`, `SQUAD_CONTROL`) |
-| `.text` parity | accepted == analysis **0xc3ea bytes** (`build_debug_vc6.py`) |
+| `.text` parity | accepted == analysis **0xc40a bytes** (`build_debug_vc6.py`) |
 | toolchain | VS6 SP3 `C2` 12.00.8447 (`0x0b/8447` module objects 11/11); CRT RTM `0x0a/8168`; `/ML`; fingerprint **LIB-DIFF** (benign CRT closure, ref-only product 12 build 7291) |
 | target flags | `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Gy","/Ow"]` in `tools/recon/targets.json` |
 
-The current report records `Accuracy 99.54%`, `Progress 99.54%`, with
-**84 / 84 implemented**, **79 / 84 exact module rows**, and **3 / 3 vtables at
+The current report records `Accuracy 99.58%`, `Progress 99.58%`, with
+**84 / 84 implemented**, **80 / 84 exact module rows**, and **3 / 3 vtables at
 100%**.
 
 ## Sea-save interface input fix (2026-12-22)
@@ -363,23 +363,22 @@ the stack-probe call resolves on both sides. Module Accuracy/Progress
 ## Remaining residues (functional identity reached)
 
 Every reference module body has an implementation, including both catch
-handlers on all 13 EH functions. All 84 module rows are matched; the 5
+handlers on all 13 EH functions. All 84 module rows are matched; the 4
 non-exact rows are compiler register-allocation / scheduling / FPU / local
 stack-slot tie-breaks, not missing statements or handlers.
 The lowest rows are `SQC_SHIP_DATA::Draw` 85.92%, `SQC_ACTION_ICON::Draw`
-90.72%, `SQC_COMMAND::Draw` 91.28%, `ProcessMessage(dword,dword,dword)`
-96.64%, `CycleCommandNext` 96.74%.
+90.72%, `SQC_COMMAND::Draw` 91.28%, `CycleCommandNext` 96.74%.
 
-`SQUAD_CONTROL::ProcessMessage(dword,dword,dword)` was raised from 33.69% to
-96.64% by restoring the shared outer frame locals (`eventBuf[18]`, `flags`,
-`playerIdx`, `ship`, `targetObj`, `entity`, `planeEntity`, `messagePtr`) with
-the reference `/Od` bucket order, using one `eventBuf` across all event sends,
-matching the reference switch-case order and early-return tails, and removing
-the extra `SetSquadActive(1)` from the action 1/2 branch. The remaining diff is
-the reference `targetObj` register allocation in the entity lookup block
-(`esi` keeping `targetObj` live across calls) and its downstream effect on the
-two entity sends and the escape/catch register picks; all statements, calls,
-branches, handlers and data references match.
+`SQUAD_CONTROL::ProcessMessage(dword,dword,dword)` is **100.00%**
+(`0x10004570`, instruction-identical). The entity-lookup block closes when the
+`GetEntity` argument reads the member element directly,
+`m_entries[m_selectedIndex].m_data.m_target->m_id`, instead of through the
+`targetObj` local. VC6 then CSEs the load into `esi` while keeping the
+assignment home store/check in `eax` (`mov esi,[...]; mov eax,esi;
+mov [ebp-0x68],eax; cmp eax,edi`), matching the reference register allocation
+through the entity sends and eliminating the downstream tail-merge
+difference. All statements, calls, branches, handlers and data references
+match the reference.
 
 Notable structural causes:
 

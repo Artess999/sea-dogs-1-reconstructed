@@ -572,7 +572,8 @@ dword SQUAD_CONTROL::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                                             targetObj = (SQC_SHIP_OBJECT *)m_entries[m_selectedIndex].m_data.m_target;
                                             if (targetObj)
                                             {
-                                                entity = (SQC_ENTITY *)m_api->GetEntity(targetObj->m_id);
+                                                entity = (SQC_ENTITY *)m_api->GetEntity(
+                                                    m_entries[m_selectedIndex].m_data.m_target->m_id);
                                                 if (entity)
                                                 {
                                                     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 17, 0, 2, g_strFormatS_12,
