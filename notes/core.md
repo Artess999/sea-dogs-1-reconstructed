@@ -1597,7 +1597,9 @@ call remains.
 
 ## LCORE::UpdateLoadingScreen GOG no-CD behavior (2026-12-26)
 
-The GOG reference `CORE.dll` (backup and `ref/MODULES/CORE.dll`, SHA-256
+The full audit of all GOG reference PEs is in
+`docs/gog-binary-patches.md` (these three patches are the only known binary
+patches in the 105-file reference set). The GOG reference `CORE.dll` (backup and `ref/MODULES/CORE.dll`, SHA-256
 `7c34e8c9...`) is the shipped image with three binary patches in
 `LCORE::UpdateLoadingScreen` (`0x1000c810`): `0x1000c84b` six NOPs, and
 `0x1000c857` `EB 11` / `0x1000c8ed` `EB 2C` replacing conditional jumps. The

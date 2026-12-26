@@ -41,6 +41,7 @@ No round logs or per-target pass histories live in this document or in
 | [`INDEX.md`](INDEX.md) | this map |
 | [`TOOLS.md`](TOOLS.md) | what each tool decides and when |
 | [`original-engine-bugs.md`](original-engine-bugs.md) | defects found in the original shipped engine code (not reconstruction errors) |
+| [`gog-binary-patches.md`](gog-binary-patches.md) | known binary patches in the GOG reference PEs and how the source handles them |
 | [`parser-boundary-audit-2026-12-26.md`](parser-boundary-audit-2026-12-26.md) | sea-dogs-1 parser boundary audit: validator result, fixed functions, category counts and metric impact |
 | [`fountain-alpha-state-bug.md`](fountain-alpha-state-bug.md) | transparency state-leak bug in the original `FOUNTAIN`/`NAVIGATOR` render path |
 | [`unmarked-debt.md`](unmarked-debt.md) | markers without a recompiled counterpart |
