@@ -18,8 +18,8 @@ descriptors).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.74%**, Progress **97.74%**, Implemented **100.00% (21 / 21)** |
-| exact rows | 16/21 functions at 1.0 + 3 vtables at 100%; effective row: `CAM_TWN::CheckZombi` 100.00%* (raw 95.08); open rows: `CAM_TWN::Execute` 86.11, `CAM_TWN::ProcessMessage(DWORD,DWORD,DWORD)` 95.27, `CAM_TWN::chaek_free_pos` 78.21, `CAM_TWN::ProcessMessage(MESSAGE*)` 92.92 |
+| `reccmp --nolib` | Accuracy **97.69%**, Progress **97.69%**, Implemented **100.00% (21 / 21)** |
+| exact rows | 16/21 functions at 1.0 + 3 vtables at 100%; effective row: `CAM_TWN::CheckZombi` 100.00%* (raw 95.08); open rows: `CAM_TWN::Execute` 86.13, `CAM_TWN::ProcessMessage(DWORD,DWORD,DWORD)` 94.08, `CAM_TWN::chaek_free_pos` 78.82, `CAM_TWN::ProcessMessage(MESSAGE*)` 92.37 |
 | `datacmp --all --verbose` | **27 variables, 0 issues**, all MATCH: `g_funcInitName`, `g_funcCheckName`, `g_funcExecuteName`, `g_funcXyzName`, `g_funcSetVertName`, `g_funcProcessName`, `g_funcCheckPosName`, `g_funcFreePosName`, `g_funcProcessDataName`, `g_model`, `g_ballCff`, `g_zombi`, `g_drunkard`, `g_manExec`, `g_lOn`, `g_manOn`, `g_lOff`, `g_manOff`, `g_manDead`, `g_manProcA`, `g_manProcB`, `g_controlsIni`, `g_controlFormat`, `g_controlsSection`, `g_controlsValuesFormat`, `g_log`, `g_controls` |
 | `verexp` | empty (exit 0) |
 | `vtable` | **3 tables, 100%**: `CAM_TWN_BASE` `0x100090c0`, `Entity` `0x100090ec`, `CAM_TWN` `0x10009300` |
@@ -91,11 +91,11 @@ virtual override (`Realize` in our `entity.h` slot naming) and
 | 0x10001180 | `CAM_TWN::Init`: log, context-2/3 services, control event 0xBD4, fields, v77/v78/v62 | `?Init@CAM_TWN@@UAEKPAX@Z` | 100 |
 | 0x10001490 | `CAM_TWN` scalar deleting dtor: v62(0,m_id,0), active=0, base vptr, delete | `??_GCAM_TWN@@UAEPAXI@Z` | 100 |
 | 0x100014e0 | `CAM_TWN::CheckZombi`: query `zombi`/`drunkard` handles, v40 lookup, xz distance < 0.5 | `?CheckZombi@CAM_TWN@@QAEHXZ` | 100.00* |
-| 0x10001670 | slot-3 `Execute(DWORD time)`: follow/man camera, height clamp, trunk trace, xyztoaxay, push-out, view v05 | `?Realize@CAM_TWN@@UAEKK@Z` | 86.11 |
+| 0x10001670 | slot-3 `Execute(DWORD time)`: follow/man camera, height clamp, trunk trace, xyztoaxay, push-out, view v05 | `?Realize@CAM_TWN@@UAEKK@Z` | 86.13 |
 | 0x10001d70 | `xyztoaxay`: two horizontal CVECTOR normalizations and atan2 Y/X angles | `?xyztoaxay@CAM_TWN@@QAEXMMMMMMPAM0@Z` | 100 |
-| 0x10001f50 | slot-5 `ProcessMessage(DWORD,DWORD,DWORD)`: v33 gate, 0x100/0x101/0x200 mouse/key handling, events 0x77F | `?f5@CAM_TWN@@UAEKKKK@Z` | 95.27 |
-| 0x100021b0 | `chaek_free_pos`: midpoint/look target 0.7, six-radius 1.1 scan with three v32 traces, fallback | `?chaek_free_pos@CAM_TWN@@QAEMHH@Z` | 78.21 |
-| 0x100025a0 | slot-6 `ProcessMessage(BYTE*)`: 9 message types, man/free-pos/event handling | `?ProcessMessage@CAM_TWN@@UAEKPAE@Z` | 92.92 |
+| 0x10001f50 | slot-5 `ProcessMessage(DWORD,DWORD,DWORD)`: v33 gate, 0x100/0x101/0x200 mouse/key handling, events 0x77F | `?f5@CAM_TWN@@UAEKKKK@Z` | 94.08 |
+| 0x100021b0 | `chaek_free_pos`: midpoint/look target 0.7, six-radius 1.1 scan with three v32 traces, fallback | `?chaek_free_pos@CAM_TWN@@QAEMHH@Z` | 78.82 |
+| 0x100025a0 | slot-6 `ProcessMessage(BYTE*)`: 9 message types, man/free-pos/event handling | `?ProcessMessage@CAM_TWN@@UAEKPAE@Z` | 92.37 |
 | 0x100028f0 | `CAM_TWN_CONTROLS::Find`: 96-entry stride-0x14 control lookup | `?Find@CAM_TWN_CONTROLS@@QAEHHH@Z` | 100 |
 
 ## Object and interface layout
@@ -255,7 +255,7 @@ differences are compiler code-generation choices, not missing statements.
    a frame slot, which changes the reference layout. Thus no clean source form
    reaches raw 100% without an invented dead tuple/local, and the row remains
    a local-register rotation tie-break (effective 100.00%).
-2. **`CAM_TWN::Execute` 86.11 (308-instruction reference body / 399 including
+2. **`CAM_TWN::Execute` 86.13 (308-instruction reference body / 399 including
    catch funclets).** All 13 calls match and are in reference order; the
    `m_4F0` selection uses the reference `jne` fixed-id layout, the locked
    branch has the reference early-return `SetSoundParams`/return tail merged
@@ -282,9 +282,11 @@ differences are compiler code-generation choices, not missing statements.
    emitted the reference 124-instruction body and frame `0x84`; the shared
    `CVECTOR::GetLength` helper (`COMMON_H/cvector.h`) then placed the `len`
    temp home after the return-copy temp, closing the row at 100%.
-4. **`CAM_TWN::f5` 95.27 (148-instruction reference; 141 matched).** The
-   source shape now reproduces the reference body exactly except for seven
-   stack-displacement instructions: `case 256` uses the nested `switch
+4. **`CAM_TWN::f5` 94.08 (169-instruction reference including catch funclets;
+   159 matched = 148-instruction body + 21-instruction funclets).** The
+   source shape now reproduces the reference body exactly except for ten
+   stack-displacement instructions (seven in the body and three in the catch
+   handler): `case 256` uses the nested `switch
    (wParam)` (`sub eax,0x115; je; dec eax; jne`), the outer switch arms use
    `return 0;` (which reproduces the reference epilogue placement after the
    case-512 block and prevents the cross-jump tail merging), and case 512
@@ -294,8 +296,9 @@ differences are compiler code-generation choices, not missing statements.
    first) so it gets `-0x18/-0x14` and `timeScale` `-0x1c`; `mouseX`/`mouseY`
    are in the case-512 block. All reference instructions and calls are
    present, only the frame is `0x2c` vs `0x30`, `mouseX`/`mouseY` are
-   `-0x20/-0x24` instead of `-0x24/-0x28`, and the two `fild` temp pairs are
-   `-0x34/-0x38` instead of `-0x38/-0x3c`.
+   `-0x20/-0x24` instead of `-0x24/-0x28`, the `fild` temp pairs are
+   `-0x34/-0x38` instead of `-0x38/-0x3c`, and the catch-handler
+   `errorText`/`$T` slots are shifted by the same four bytes.
 
    Compiler-source/probe recheck (2026-12-26): an `/Fc` listing and `cvdump`
    on `b_cam_twn.obj` show our frame packs `cursorPos` (`-0x18`, 8 bytes),
@@ -311,12 +314,24 @@ differences are compiler code-generation choices, not missing statements.
    (`c2/common/assign_temp_homes_in_reference_order.c`,
    `c2/ir/frame_alloc_local.c`; EH path in
    `c2/frame/stack_frame_layout_pass.c`). A temporary probe adding one
-   unreferenced try-scope local (bucket 8) reproduces the reference frame
-   `0x30` and every offset (`mouseX -0x24`, `mouseY -0x28`, `fild` pairs
-   `-0x38/-0x3c`), confirming the extra `-0x20` slot is a dead source local in
-   the original try scope, not a missing statement or hidden compiler temp;
-   adding one would violate the no-dummy-locals rule, so clean source stays at
-   95.27%.
+   unreferenced try-scope local (any name whose hash bucket sorts after the
+   bucket-6 `cursorPos`/`timeScale` pair, e.g. bucket 8) reproduces the
+   reference frame `0x30` and every offset (`mouseX -0x24`, `mouseY -0x28`,
+   `errorText -0x2c`, `$T -0x30`, `fild` pairs `-0x38/-0x3c`), confirming the
+   extra `-0x20` slot is a dead source local in the original try scope, not a
+   missing statement or hidden compiler temp.
+
+   Final 2026-12-27 compiler-source/probe recheck: the canonical symbol is
+   still `?ProcessMessage@CAM_TWN@@UAEKKKK@Z` / `unsigned long __thiscall
+   CAM_TWN::ProcessMessage(unsigned long, unsigned long, unsigned long)` and
+   the EH string fixes the parameter names `Msg`/`wParam`/`lParam`; no naming
+   change was needed. An initialized local (`const float`/`const dword`,
+   including `case`-label constants) always emits an initialization store even
+   at `/Od`; a reference/pointer alias emits instructions; and `timeScale`
+   array/double widening shifts `timeScale` itself to `-0x20`. Only a
+   completely unreferenced 4-byte try-scope local reserves `-0x20` with no
+   extra code, so no source-legal change can reserve it under the
+   no-dummy-locals rule; clean source stays at 94.08%.
 
    Naming recheck: the reference EH/log string at `0x10009234` is
    `"long CAM_TWN::ProcessMessage(DWORD Msg,DWORD wParam,DWORD lParam)"` and
@@ -325,7 +340,7 @@ differences are compiler code-generation choices, not missing statements.
    long, unsigned long)`; the parameter names `Msg`, `wParam`, `lParam` match
    the reference string, and no reference string names the locals, so their
    semantic names stay.
-5. **`CAM_TWN::chaek_free_pos` 78.21 (234-instruction reference).**
+5. **`CAM_TWN::chaek_free_pos` 78.82 (234-instruction reference).**
    All 10 calls match (two `v40` lookups, three `v32` traces per angle,
    `LOG::v01` pairs), every branch, constant, x87 operation and object field
    offset matches (`m_418/41C/420` midpoint with `0.7f` look height vs `0.94f`
@@ -352,7 +367,7 @@ differences are compiler code-generation choices, not missing statements.
      `len` before them (`len` at `-a8` vs `-0xb8`), causing seven
      displacement-only instruction diffs (the same known inline-temp ordering
      tie-break documented for `CAM_TWN::xyztoaxay`).
-6. **`CAM_TWN::ProcessMessage(MESSAGE*)` 92.92 (100-instruction reference
+6. **`CAM_TWN::ProcessMessage(MESSAGE*)` 92.37 (100-instruction reference
    body; 223/240 instructions matched).** REA IDA/Ghidra confirm all 13
    calls, all nine switch arms (20, 23, 2026, 2434, 4554, 4566, 5434, 9100,
    9111), the 3 `v40`/`v42`/`v46` message paths and every field offset. The
