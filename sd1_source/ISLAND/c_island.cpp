@@ -270,6 +270,8 @@ void ISLAND::LoadContext(char *name)
 int ISLAND::LoadModels()
 {
     int i;
+    dword posA[3];
+    dword posB[3];
     strcpy(m_modelsDir, g_strResourceDesc);
     strcat(m_modelsDir, m_modelsID);
     strcat(m_modelsDir, ".def");
@@ -363,8 +365,6 @@ int ISLAND::LoadModels()
             continue;
         }
 
-        dword posA[3];
-        dword posB[3];
         posA[0] = rec->posAX;
         posA[1] = rec->posAY;
         posA[2] = rec->posAZ;

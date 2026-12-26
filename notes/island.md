@@ -1,19 +1,19 @@
 # ISLAND - first round record
 
-Status: **IN PROGRESS** (2026-12-25). First pass done: **40/40** catalogued
+Status: **IN PROGRESS** (2026-12-26). First pass done: **40/40** catalogued
 module bodies implemented and matched (`Implemented == function_count`);
 `datacmp` **49 variables / 0 issues**; `verexp` empty; all **6 vtables 100%**;
-PE structural audit clean in the module range. Thirty-seven rows are exact;
-three rows are open compiler codegen tie-breaks (register allocation,
-stack-slot colouring, branch scheduling and inline expansion), with every
-reference call, branch, field offset, event and handler present.
+PE structural audit clean in the module range. Thirty-eight rows are exact;
+two rows are open compiler codegen tie-breaks (register allocation and
+branch scheduling), with every reference call, branch, field offset, event
+and handler present.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.65%**, Progress **99.65%**, Implemented **100.00% (40 / 40)** |
-| exact rows | **37 / 40** function rows at 1.0 + **6 / 6** vtables at 100.00%; 3 open rows listed below |
+| `reccmp --nolib` | Accuracy **99.68%**, Progress **99.68%**, Implemented **100.00% (40 / 40)** |
+| exact rows | **38 / 40** function rows at 1.0 + **6 / 6** vtables at 100.00%; 2 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **49 variables, 0 issues** (all module globals/strings MATCH, including the dead shared parser format constants and `g_default`; the `.def` literal at `0x1000a140` is a STRING marker, not a GLOBAL) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **6 tables, 100%**: `ISLAND_BASE` `0x100090c0`, `Entity` `0x100090ec`, `ISLAND` `0x10009110`, `ISLAND_IDF` `0x1000916c`, `ISLAND_FORT_TIME` `0x10009174`, `ISLAND_FORT_DATA` `0x10009178` |
@@ -71,7 +71,7 @@ and **6 VTABLE** markers.
 | 0x100016e0 | `ISLAND::Realize` (clip flag update from fort indices) | `?Realize@ISLAND@@UAEKK@Z` | 100 |
 | 0x10001740 | `ISLAND::f5` stub | `?f5@ISLAND@@UAEKKKK@Z` | 100 |
 | 0x10001750 | `ISLAND::ProcessMessage` (25/14/512/513/0x2000, cursor walk) | `?ProcessMessage@ISLAND@@UAEKPAE@Z` | 95.56 |
-| 0x100019e0 | `ISLAND::LoadModels` (.def load, model/ship entities, forts, flags) | `?LoadModels@ISLAND@@QAEHXZ` | 98.62 |
+| 0x100019e0 | `ISLAND::LoadModels` (.def load, model/ship entities, forts, flags) | `?LoadModels@ISLAND@@QAEHXZ` | 100 |
 | 0x10002270 | `ISLAND::LoadContext` (event 3023, state compare, script list) | `?LoadContext@ISLAND@@QAEXPAD@Z` | 100 |
 | 0x10002500 | `ISLAND::FortYouCanEnter` (message, white flags, state sync) | `?FortYouCanEnter@ISLAND@@QAEXXZ` | 100 |
 | 0x100026c0 | `ISLAND::FortAssault` (message, flag entities, state sync, strength) | `?FortAssault@ISLAND@@QAEXXZ` | 100 |
@@ -166,14 +166,13 @@ and **6 VTABLE** markers.
    hoists the two extra-value loads above the block stores and reuses `esi`
    for the vtable. Every load/store, call argument and field offset is
    present with the same values.
-3. **`ISLAND::LoadModels` 98.62**: every type case, parent/depth loop,
-   entity creation, event (`14`, `514`, `13` `bw/b/bf`, `76, 4.5`), field
-   copy, three-dword `memset`, `.def` literal append and final link loop
-   matches. The only raw difference is scheduler ordering of the six
-   position load/store pairs: reference keeps each `rec->pos*` load adjacent
-   to its stack store (`load, store, load, store...`), while our `/Ow` build
-   hoists the next loads above the preceding stack stores before interleaving
-   the same 15 instructions in the same registers.
+Closed: **`ISLAND::LoadModels`** (98.62 -> 100) — moving the `posA[3]` and
+`posB[3]` local declarations to function scope restores the reference
+scheduler ordering of the six `rec->pos*` load/store pairs (each load stays
+adjacent to its stack store) without changing any instruction, register or
+stack offset; the original VC6 source declared these shared loop temporaries
+at function scope.
+
 Closed: **`ISLAND::LoadContext`** (51.83 -> 100) — accessing `m_worldFort`
 directly (no local cached across calls) removes the `this` stack spill and
 matches the event 3023 block; the script search is an indexed `while`
