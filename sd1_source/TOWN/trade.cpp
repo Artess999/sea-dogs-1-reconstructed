@@ -593,12 +593,13 @@ int TWN_TRADE::CalcShipWeight()
     int count = m_goodsCount2;
     if (count > 0)
     {
+        TWN_TRADE_GOOD *goods = m_goods;
         for (int i = 0; i < count; ++i)
         {
-            if (m_goods[i].type != 1)
-                total = m_goods[i].weight * TradeSelectedShip()->cargo[i] + total;
+            if (goods[i].type != 1)
+                total = goods[i].weight * TradeSelectedShip()->cargo[i] + total;
             else
-                total = static_cast<int>(static_cast<float>(m_goods[i].weight) * TradeSelectedShip()->cargo[i] * 0.05f
+                total = static_cast<int>(static_cast<float>(goods[i].weight) * TradeSelectedShip()->cargo[i] * 0.05f
                                          + total);
         }
     }

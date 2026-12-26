@@ -2207,9 +2207,10 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   `push`/`pop` order, x87 operand order and selected-row address folding.
 - `TWN_TRADE::CalcShipWeight` is now **100.00% effective** (`matching`
   93.85%, remaining difference only the two commuted `weight`/`cargo`
-  operand pairs in the loop's integer and x87 multiply expressions) and drops
-  out of the method queue; re-measured TOWN Accuracy/Progress **98.22% /
-  98.22%**, Implemented **210 / 210**.
+  operand pairs in the loop's integer and x87 multiply expressions; closed by
+  the exact match on 2026-12-26 below) and drops out of the method queue;
+  re-measured TOWN Accuracy/Progress **98.22% / 98.22%**, Implemented
+  **210 / 210**.
 - Naming recheck: decorated symbol `?CalcShipWeight@TWN_TRADE@@QAEHXZ`
   confirms `int __thiscall TWN_TRADE::CalcShipWeight()`; no reference TOWN
   DLL string mentions the method or its locals, so the semantic names are
@@ -2405,3 +2406,25 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   `int __fastcall TWN_ParseFormat(const char *, const char *, int, void *)`;
   no reference TOWN DLL string mentions `TWN_ParseFormat` or its parameter
   names, so the canonical symbol and semantic names are retained.
+
+## `TWN_TRADE::CalcShipWeight` exact match (2026-12-26)
+
+- Functional identity rechecked against REA IDA disassembly `0x1000c270`
+  (220 bytes, 65 instructions): same signed cargo-weight loop and selected-row
+  tail, `0.05f` float path, sign, branches and x87 sequence.
+- The earlier 93.85% residue was the two commuted multiply operand pairs in the
+  loop: VC6 sorts commutative operands by packed expression cost/hash, and with
+  direct `m_goods[i]` indexing it emitted cargo (`[edi]`) into `ecx`/`fild`
+  and weight (`[esi]`) as the memory operand. Introducing the local alias
+  `TWN_TRADE_GOOD *goods = m_goods;` for the loop changes the operand rank
+  without altering the schedule, producing `mov ecx,[esi]; imul ecx,[edi]` and
+  `fild [esi]; fimul [edi]` exactly.
+- `TWN_TRADE::CalcShipWeight` is now **100.00%** (raw matching 100.00%, zero
+  diff instructions) and drops out of the method queue; re-measured TOWN
+  Accuracy/Progress **99.75% / 99.75%**, Implemented **210 / 210**, 202/210
+  exact function rows, `.text` parity `0x1855a bytes on both sides`, `datacmp`
+  862 variables / 0 issues, 10/10 vtables 100%, `verexp` empty.
+- Naming recheck: decorated symbol `?CalcShipWeight@TWN_TRADE@@QAEHXZ`
+  confirms `int __thiscall TWN_TRADE::CalcShipWeight()`; no reference TOWN
+  DLL string mentions the method or its locals, so the semantic names
+  (`goods`, `total`, `sign`, `count`) are retained.
