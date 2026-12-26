@@ -3,8 +3,8 @@
 Status: **IN PROGRESS** (2026-12-26). First pass done: **40/40** catalogued
 module bodies implemented and matched (`Implemented == function_count`);
 `datacmp` **49 variables / 0 issues**; `verexp` empty; all **6 vtables 100%**;
-PE structural audit clean in the module range. Thirty-eight rows are exact;
-two rows are open compiler codegen tie-breaks (register allocation and
+PE structural audit clean in the module range. Thirty-nine rows are exact;
+one row is an open compiler codegen tie-break (register allocation and
 branch scheduling), with every reference call, branch, field offset, event
 and handler present.
 
@@ -12,8 +12,8 @@ and handler present.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.68%**, Progress **99.68%**, Implemented **100.00% (40 / 40)** |
-| exact rows | **38 / 40** function rows at 1.0 + **6 / 6** vtables at 100.00%; 2 open rows listed below |
+| `reccmp --nolib` | Accuracy **99.79%**, Progress **99.79%**, Implemented **100.00% (40 / 40)** |
+| exact rows | **39 / 40** function rows at 1.0 + **6 / 6** vtables at 100.00%; 1 open row listed below |
 | `reccmp-datacmp --all --verbose` | **49 variables, 0 issues** (all module globals/strings MATCH, including the dead shared parser format constants and `g_default`; the `.def` literal at `0x1000a140` is a STRING marker, not a GLOBAL) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **6 tables, 100%**: `ISLAND_BASE` `0x100090c0`, `Entity` `0x100090ec`, `ISLAND` `0x10009110`, `ISLAND_IDF` `0x1000916c`, `ISLAND_FORT_TIME` `0x10009174`, `ISLAND_FORT_DATA` `0x10009178` |
@@ -70,7 +70,7 @@ and **6 VTABLE** markers.
 | 0x10001670 | `ISLAND` scalar deleting dtor (free models, fort data, path) | `??_EISLAND@@UAEPAXI@Z` | 100 |
 | 0x100016e0 | `ISLAND::Realize` (clip flag update from fort indices) | `?Realize@ISLAND@@UAEKK@Z` | 100 |
 | 0x10001740 | `ISLAND::f5` stub | `?f5@ISLAND@@UAEKKKK@Z` | 100 |
-| 0x10001750 | `ISLAND::ProcessMessage` (25/14/512/513/0x2000, cursor walk) | `?ProcessMessage@ISLAND@@UAEKPAE@Z` | 95.56 |
+| 0x10001750 | `ISLAND::ProcessMessage` (25/14/512/513/0x2000, cursor walk) | `?ProcessMessage@ISLAND@@UAEKPAE@Z` | 100 |
 | 0x100019e0 | `ISLAND::LoadModels` (.def load, model/ship entities, forts, flags) | `?LoadModels@ISLAND@@QAEHXZ` | 100 |
 | 0x10002270 | `ISLAND::LoadContext` (event 3023, state compare, script list) | `?LoadContext@ISLAND@@QAEXPAD@Z` | 100 |
 | 0x10002500 | `ISLAND::FortYouCanEnter` (message, white flags, state sync) | `?FortYouCanEnter@ISLAND@@QAEXXZ` | 100 |
@@ -152,21 +152,18 @@ and **6 VTABLE** markers.
    and the loop-invariant `GetPrivateProfileStringA` import target hoists into
    `ebx` (reference calls the IAT entry directly and reserves `ebx` for the
    inlined `strcat` length).
-2. **`ISLAND::ProcessMessage` 95.56**: restored to the reference
-   `ISLAND_MESSAGE_CURSOR` payload-word walk (`*++cursor.words`,
-   `*cursor.words++`, `cursor.words += N`) and the `ISLAND_MESSAGE_FLOAT`
-   raw-bit view for the type-512 float word. Case 25, case 14 (including the
-   `memset(&m_notifyDataA, 0, 12)` intrinsic and `if (LoadModels())` branch
-   order) and the type-513/0x2000 paths now match; all five switch arms,
-   events (`512`, `514`, `ss`, `explosion`, `islandhit`), field offsets and
-   return values are exact. The remaining raw difference is the scheduler
-   ordering in case 512: the reference stores `payloadBlock[0]` and
-   `payloadBlock[1]` before loading `extraValueA`/`extraValueB`, then loads
-   `payloadBlock[2]` and uses `edi` for the `Send_Message` vtable; our build
-   hoists the two extra-value loads above the block stores and reuses `esi`
-   for the vtable. Every load/store, call argument and field offset is
-   present with the same values.
-Closed: **`ISLAND::LoadModels`** (98.62 -> 100) — moving the `posA[3]` and
+Closed: **`ISLAND::ProcessMessage`** (95.56 -> 100) - the two trailing
+payload words are kept in the local `dword extraValues[2]` array instead of
+separate scalar locals. VC6 forward propagation otherwise moves single-use
+scalar locals into the variadic `Send_Message` arguments in right-to-left
+order, which defeats register reuse and the reference block-copy schedule;
+the two-element array preserves the source order (`extraValues[0]`, then
+`extraValues[1]`), so the allocator colours them to `esi` and `edx`, the
+block copy to `esi`/`eax`, and the call vtable to `edi`, matching the whole
+652-byte reference body. All statements, branches, events and offsets are
+unchanged.
+
+Closed: **`ISLAND::LoadModels`** (98.62 -> 100) - moving the `posA[3]` and
 `posB[3]` local declarations to function scope restores the reference
 scheduler ordering of the six `rec->pos*` load/store pairs (each load stays
 adjacent to its stack store) without changing any instruction, register or

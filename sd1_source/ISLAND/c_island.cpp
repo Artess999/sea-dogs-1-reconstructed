@@ -116,11 +116,10 @@ dword ISLAND::ProcessMessage(LPBYTE pData)
     ISLAND_MESSAGE_CURSOR cursor;
     int msgType;
     int intValue;
-    int extraValueA;
-    int extraValueB;
     dword payloadA[3];
     dword payloadB[3];
     dword payloadBlock[3];
+    dword extraValues[2];
     int msgCommand;
     ISLAND_MESSAGE_FLOAT floatValue;
 
@@ -175,11 +174,11 @@ dword ISLAND::ProcessMessage(LPBYTE pData)
             cursor.words += 3;
             payloadBlock[0] = blockPtr[0];
             payloadBlock[1] = blockPtr[1];
-            extraValueA = (int)cursor.words[0];
-            extraValueB = (int)cursor.words[1];
+            extraValues[0] = cursor.words[0];
+            extraValues[1] = cursor.words[1];
             payloadBlock[2] = blockPtr[2];
             m_api->Send_Message(512, (dword)m_mainModelId, m_id, g_strFormatFsll, floatValue.value, intValue,
-                                payloadBlock, extraValueA, extraValueB);
+                                payloadBlock, extraValues[0], extraValues[1]);
             return 0xFFFFFFFF;
         }
         case 513:
