@@ -394,13 +394,13 @@ LONG __cdecl MenuDrawText(MenuFont *font, char *face, int size, int surface, int
                     alignCenterX = flags & 1;
                     if ((flags & 1) != 0)
                     {
-                        OffsetRect(&rc, (LONG)(x - textRect.right * g_half), 0);
+                        OffsetRect(&rc, (LONG)(x - textRect.right * 0.5f), 0);
                         xPositioned = 1;
                     }
                     alignCenterY = flags & 4;
                     if ((flags & 4) != 0)
                     {
-                        OffsetRect(&rc, 0, (LONG)(y - textRect.bottom * g_half));
+                        OffsetRect(&rc, 0, (LONG)(y - textRect.bottom * 0.5f));
                         yPositioned = 1;
                     }
                     alignRight = flags & 2;
@@ -433,9 +433,9 @@ LONG __cdecl MenuDrawText(MenuFont *font, char *face, int size, int surface, int
                     targetY = y;
                     targetX = x;
                     if (alignCenterX)
-                        targetX = (LONG)(x - textRect.right * g_half);
+                        targetX = (LONG)(x - textRect.right * 0.5f);
                     if (alignCenterY)
-                        targetY = (LONG)(y - textRect.bottom * g_half);
+                        targetY = (LONG)(y - textRect.bottom * 0.5f);
                     if (alignRight)
                         targetX -= textRect.right;
                     if (alignBottom)

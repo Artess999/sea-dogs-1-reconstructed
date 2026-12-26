@@ -10,7 +10,6 @@ float g_oneFloat = 1.0f;                    // 0x3f800000
 float g_keyColumnOffset = 20.0f;            // 0x41a00000
 float g_scrollBarMargin = 40.0f;            // 0x42200000
 float g_scrollStepPixels = 30.0f;           // 0x41f00000
-float g_half = 0.5f;                        // 0x3f000000
 float g_cursorBlinkOffset = 3.0f;           // 0x40400000
 float g_scaleBaseY = 0.00166666671f;        // 0x3ada740e
 float g_scaleBaseX = 0.00124999997f;        // 0x3aa3d70a

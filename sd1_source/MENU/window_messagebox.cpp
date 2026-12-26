@@ -181,7 +181,7 @@ void MessageBoxWindow::OpenDialog(int surface, char *source, int callbackData, i
     if (m_dialogFlags & 0x10)
         m_buttonOrder[m_buttonCount++] = 4;
 
-    int x = (int)(g_dialogCenterX * g_uiScaleX - (float)(130 * m_buttonCount - 130) * g_half);
+    int x = (int)(g_dialogCenterX * g_uiScaleX - (float)(130 * m_buttonCount - 130) * 0.5f);
     m_currentButton = 0;
     DrawImageAt(m_backgroundSurface, surface, 0, 0, 0);
     DrawImageRect(m_backgroundSurface, m_backgroundImage, &m_frameRect, 0);
@@ -294,7 +294,7 @@ void __fastcall MessageBoxEditNotify(MenuTextPanel *edit, MessageBoxWindow *wind
     int lineHeight;
     int top = edit->m_rect.top;
     g_menuFont->MeasureText(edit->m_fontName, edit->m_fontSize, 1, g_strAbcd_4, 0, &lineHeight);
-    int yOffset = (int)((edit->m_rect.bottom - edit->m_lineCount * lineHeight - edit->m_rect.top) * g_half);
+    int yOffset = (int)((edit->m_rect.bottom - edit->m_lineCount * lineHeight - edit->m_rect.top) * 0.5f);
     char Destination[256];
     for (int i = edit->m_topLine; i < edit->m_topLine + edit->m_visibleLines; ++i)
     {
@@ -303,7 +303,7 @@ void __fastcall MessageBoxEditNotify(MenuTextPanel *edit, MessageBoxWindow *wind
             TEXT_LINE *line = &edit->m_lines[i];
             strncpy(Destination, line->start, line->count);
             Destination[line->count] = 0;
-            int x = (int)((edit->m_rect.left + edit->m_rect.right) * g_half);
+            int x = (int)((edit->m_rect.left + edit->m_rect.right) * 0.5f);
             int y = top + yOffset + lineHeight * (i - edit->m_topLine);
             MenuDrawText(g_menuFont, edit->m_fontName, edit->m_fontSize, window->m_screenSurface, x, y, 1, 1,
                          edit->m_color, g_strFormatStr_8, Destination);

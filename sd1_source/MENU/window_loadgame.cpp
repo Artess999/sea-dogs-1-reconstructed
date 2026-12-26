@@ -544,14 +544,14 @@ void __fastcall LoadGameEditTextNotify(MenuTextPanel *panel, LoadGameWindow *win
     window->m_redraw = 1;
     int top = panel->m_rect.top;
     g_menuFont->MeasureText(panel->m_fontName, panel->m_fontSize, 1, g_strAbcd_3, 0, &lineHeight);
-    int topOffset = (int)((panel->m_rect.bottom - panel->m_lineCount * lineHeight - panel->m_rect.top) * g_half);
+    int topOffset = (int)((panel->m_rect.bottom - panel->m_lineCount * lineHeight - panel->m_rect.top) * 0.5f);
     for (int line = panel->m_topLine; line < panel->m_topLine + panel->m_visibleLines; ++line)
     {
         if (line < panel->m_lineCount)
         {
             strncpy(Destination, panel->m_lines[line].start, panel->m_lines[line].count);
             Destination[panel->m_lines[line].count] = 0;
-            int x = (int)((double)(panel->m_rect.left + panel->m_rect.right) * g_half);
+            int x = (int)((panel->m_rect.left + panel->m_rect.right) * 0.5f);
             int y = top + topOffset + (line - panel->m_topLine) * lineHeight;
             MenuDrawText(g_menuFont, panel->m_fontName, panel->m_fontSize, window->m_screenSurface, x, y, 1, 1,
                          panel->m_color, g_strFormatStr_4, Destination);
@@ -569,7 +569,7 @@ int __fastcall LoadGameEditFileNameNotify(MenuTextPanel *panel, LoadGameWindow *
     {
         strncpy(Destination, panel->m_lines[line].start, panel->m_lines[line].count);
         Destination[panel->m_lines[line].count] = 0;
-        int x = (int)((double)(panel->m_rect.left + panel->m_rect.right) * g_half);
+        int x = (int)((panel->m_rect.left + panel->m_rect.right) * 0.5f);
         int y = centerY - panel->m_fontSize / 2;
         MenuDrawText(g_menuFont, panel->m_fontName, panel->m_fontSize, window->m_screenSurface, x, y, 1, 1,
                      panel->m_color, Destination);
@@ -586,7 +586,7 @@ int __fastcall LoadGameEditFileNameNotify(MenuTextPanel *panel, LoadGameWindow *
         g_menuFont->MeasureText(panel->m_fontName, panel->m_fontSize, 1, Destination, &widthPrefix, 0);
         return MenuDrawText(g_menuFont, panel->m_fontName, panel->m_fontSize, window->m_screenSurface,
                             (int)((double)(widthPrefix - widthFull / 2)
-                                  + (double)(panel->m_rect.left + panel->m_rect.right) * g_half
+                                  + (panel->m_rect.left + panel->m_rect.right) * 0.5f
                                   - g_cursorBlinkOffset * g_uiScaleX),
                             centerY - panel->m_fontSize / 2, 0, 1, panel->m_color, g_strLoadGameCursor);
     }

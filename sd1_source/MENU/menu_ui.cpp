@@ -520,9 +520,9 @@ int __fastcall ParseTextFormat(const char *lpAppName, const char *lpKeyName, int
     finalX = formatDesc->x;
     finalY = formatDesc->y;
     if (formatDesc->flags & 1)
-        finalX = (int)(finalX - formatDesc->rect.right * g_half);
+        finalX = (int)(finalX - formatDesc->rect.right * 0.5f);
     if (formatDesc->flags & 4)
-        finalY = (int)(finalY - formatDesc->rect.bottom * g_half);
+        finalY = (int)(finalY - formatDesc->rect.bottom * 0.5f);
     if (formatDesc->flags & 2)
         finalX -= formatDesc->rect.right;
     if (formatDesc->flags & 8)
@@ -901,9 +901,9 @@ int __fastcall ParseControlEntry(const char *app, const char *key, void *out)
     finalY = controlFormat->y;
     flags = controlFormat->flags;
     if (flags & 1)
-        finalX = (int)((double)finalX - (double)controlFormat->rect.right * g_half);
+        finalX = (int)((double)finalX - controlFormat->rect.right * 0.5f);
     if (flags & 4)
-        finalY = (int)((double)finalY - (double)controlFormat->rect.bottom * g_half);
+        finalY = (int)((double)finalY - controlFormat->rect.bottom * 0.5f);
     if (flags & 2)
         finalX -= controlFormat->rect.right;
     if (flags & 8)

@@ -91,8 +91,8 @@ void OptionsWindow::Create()
     g_api2d->ReleaseSprite(m_backgroundSurface);
     m_backgroundSurface = backgroundSurface;
     m_soundTest = -1;
-    memcpy(&g_optionSettings, g_vapi->GetGameConfig(), 0xE4);
-    memcpy(&g_optionBackupSettings, g_vapi->GetGameConfig(), 0xE4);
+    g_optionSettings = *(ENGINE_CONFIG *)g_vapi->GetGameConfig();
+    g_optionBackupSettings = *(ENGINE_CONFIG *)g_vapi->GetGameConfig();
 
     m_toggle[0] = g_optionSoundOff != 0;
     m_toggle[1] = g_optionMusicOff != 0;
@@ -158,10 +158,10 @@ void OptionsWindow::Create()
     int polsunImage = LoadImageCached(g_menuPath->GetKey(g_strOptions_19, g_strPolsunSprite), g_pathPrefix);
     m_polsunHeight = (float)(m_rectPolsunLeft.bottom - m_rectPolsunLeft.top);
     m_polsunWidth = (float)(m_rectPolsunLeft.right - m_sliderWidth - m_rectPolsunLeft.left);
-    OffsetRect(&m_rectPolsunLeft, (int)(m_pointPolsunLeft.x - m_polsunWidth * g_half),
-               (int)(m_pointPolsunLeft.y - m_polsunHeight * g_half));
-    OffsetRect(&m_rectPolsunRight, (int)(m_pointPolsunRight.x - m_polsunWidth * g_half),
-               (int)(m_pointPolsunRight.y - m_polsunHeight * g_half));
+    OffsetRect(&m_rectPolsunLeft, (int)(m_pointPolsunLeft.x - m_polsunWidth * 0.5f),
+               (int)(m_pointPolsunLeft.y - m_polsunHeight * 0.5f));
+    OffsetRect(&m_rectPolsunRight, (int)(m_pointPolsunRight.x - m_polsunWidth * 0.5f),
+               (int)(m_pointPolsunRight.y - m_polsunHeight * 0.5f));
 
     ((MenuButton *)m_slots[8].m_widget)
         ->OffsetPosition((int)(g_optionSoundVolume * m_polsunWidth + m_rectPolsunLeft.left),
@@ -182,9 +182,9 @@ void OptionsWindow::Create()
     DrawImageAt(m_backgroundSurface, polsunImage, m_rectPolsunRight.left,
                 ((MenuButton *)m_slots[10].m_widget)->m_rect.top, 1);
 
-    OptionsSlotView(&m_slots[8])->m_sliderRect = m_rectPolsunLeft;
-    OptionsSlotView(&m_slots[9])->m_sliderRect = m_rectPolsunLeft;
-    OptionsSlotView(&m_slots[10])->m_sliderRect = m_rectPolsunRight;
+    ((MENU_OPTION_SLOT_VIEW *)&m_slots[8])->m_sliderRect = m_rectPolsunLeft;
+    ((MENU_OPTION_SLOT_VIEW *)&m_slots[9])->m_sliderRect = m_rectPolsunLeft;
+    ((MENU_OPTION_SLOT_VIEW *)&m_slots[10])->m_sliderRect = m_rectPolsunRight;
 
     for (int i = 0; i < m_resolutionCount; ++i)
     {
@@ -646,7 +646,7 @@ void __fastcall OptionsEditNotify(MenuTextPanel *edit, OptionsWindow *window)
     int top = edit->m_rect.top;
     g_menuFont->MeasureText(edit->m_fontName, edit->m_fontSize, 1, g_strAbcd_5, 0, &lineHeight);
     int lines = edit->m_lineCount <= edit->m_visibleLines ? edit->m_lineCount : edit->m_visibleLines;
-    int yOffset = (int)((edit->m_rect.bottom - lineHeight * lines - edit->m_rect.top) * g_half);
+    int yOffset = (int)((edit->m_rect.bottom - lineHeight * lines - edit->m_rect.top) * 0.5f);
     char Destination[256];
     for (int i = edit->m_topLine; i < edit->m_topLine + edit->m_visibleLines; ++i)
     {

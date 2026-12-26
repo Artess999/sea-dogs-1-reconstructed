@@ -926,8 +926,6 @@ float g_keyColumnOffset;
 float g_scrollBarMargin;
 // GLOBAL: MENU 0x1001a198
 float g_scrollStepPixels;
-// GLOBAL: MENU 0x1001a19c
-float g_half;
 // GLOBAL: MENU 0x1001a1c8
 float g_cursorBlinkOffset;
 // GLOBAL: MENU 0x1001a23c

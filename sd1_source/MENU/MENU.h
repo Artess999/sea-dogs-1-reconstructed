@@ -252,7 +252,6 @@ extern float g_oneFloat;
 extern float g_keyColumnOffset;
 extern float g_scrollBarMargin;
 extern float g_scrollStepPixels;
-extern float g_half;
 extern float g_cursorBlinkOffset;
 extern float g_scaleBaseY;
 extern float g_scaleBaseX;
