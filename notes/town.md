@@ -2452,3 +2452,32 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   confirms `float __thiscall TWN_SHIPYARD::GetRigPercent()`; no reference TOWN
   DLL string mentions `GetRigPercent` or `TWN_SHIPYARD`, so the canonical name
   is retained.
+
+## `TWN_UI_MANAGER::UiDispatch` exact match (2026-12-26)
+
+- REA IDA disassembly `0x10011f20` (554 bytes, 205 instructions) confirms the
+  reconstruction is functionally identical; this supersedes the 2026-12-23
+  effective-only note and closes the raw register-coloring residue at
+  **100.00%** (zero diff instructions). Mirroring the verified RANSACK
+  `RANSACK_UI_MANAGER::UiDispatch` source shape gives the reference register
+  allocation and branch layout:
+  - the first scan resolves `int hit` alongside the scan counter `index`
+    (`if (this->count > 0) { for (;;) { ... } hit = index; } else hit = -1;`),
+    with the `active`/`pressed` overrides, modal check and `Input` call using
+    `hit`; this produces the reference `ebx` index / `edi` pointer split and
+    the `jle` targeting the shared `or ebx,-1` exhaustion block;
+  - `WM_LBUTTONUP` writes `this->pressed = this->active; this->active = -1;`
+    directly instead of staging a local `active` temporary, restoring the
+    reference `ecx` temporary and the caller-saved register roles in the two
+    later `WM_LBUTTONDOWN` scans.
+- `TWN_UI_MANAGER::UiDispatch` is now **100.00%** (raw matching 100.00%) and
+  drops out of the matching method queue; re-measured TOWN Accuracy/Progress
+  **99.75% / 99.75%**, Implemented **210 / 210**, **204/210** exact function
+  rows, `.text` parity `0x1855a bytes on both sides`, `datacmp` 862 variables /
+  0 issues, 10/10 vtables 100%, `verexp` empty, `annotations_lint --strict`
+  clean.
+- Naming recheck: decorated symbol `?UiDispatch@TWN_UI_MANAGER@@QAEHHHH@Z`
+  confirms `int __thiscall TWN_UI_MANAGER::UiDispatch(int, int, int)`. No
+  reference TOWN DLL string mentions `UiDispatch`, `event`, `wParam`, `lParam`
+  or `hit`; the canonical method name and semantic names (including the
+  resolved `hit` index) are retained.

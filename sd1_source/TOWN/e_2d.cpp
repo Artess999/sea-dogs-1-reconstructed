@@ -798,29 +798,38 @@ int TWN_UI_MANAGER::UiDispatch(int event, int wParam, int lParam)
     POINT pt;
     TWN_GetCursor(&pt);
     int index = 0;
-    for (;;)
+    int hit;
+    if (this->count > 0)
     {
-        if (index >= this->count)
+        for (;;)
         {
-            index = -1;
-            break;
+            if (index >= this->count)
+            {
+                index = -1;
+                break;
+            }
+            TWN_WINDOW_BASE *w = static_cast<TWN_WINDOW_BASE *>(this->widgets[index]);
+            RECT rc = w->m_screenRect;
+            OffsetRect(&rc, (int)w->m_offsetX, (int)w->m_offsetY);
+            if (PtInRect(&rc, pt) || static_cast<TWN_WINDOW_BASE *>(this->widgets[index])->m_modal)
+                break;
+            ++index;
         }
-        TWN_WINDOW_BASE *w = static_cast<TWN_WINDOW_BASE *>(this->widgets[index]);
-        RECT rc = w->m_screenRect;
-        OffsetRect(&rc, (int)w->m_offsetX, (int)w->m_offsetY);
-        if (PtInRect(&rc, pt) || static_cast<TWN_WINDOW_BASE *>(this->widgets[index])->m_modal)
-            break;
-        ++index;
+        hit = index;
+    }
+    else
+    {
+        hit = -1;
     }
     if (this->active >= 0)
-        index = this->active;
+        hit = this->active;
     if (this->active < 0 && this->pressed >= 0 && event != WM_MOUSEMOVE)
-        index = this->pressed;
-    if (static_cast<TWN_WINDOW_BASE *>(this->widgets[0])->m_modal && index != 0)
+        hit = this->pressed;
+    if (static_cast<TWN_WINDOW_BASE *>(this->widgets[0])->m_modal && hit != 0)
         return 1;
-    if (index >= 0)
+    if (hit >= 0)
     {
-        static_cast<TWN_WINDOW_BASE *>(this->widgets[index])->Input(event, wParam, lParam);
+        static_cast<TWN_WINDOW_BASE *>(this->widgets[hit])->Input(event, wParam, lParam);
     }
     switch (event)
     {
@@ -864,9 +873,8 @@ int TWN_UI_MANAGER::UiDispatch(int event, int wParam, int lParam)
         }
         case WM_LBUTTONUP:
         {
-            int active = this->active;
+            this->pressed = this->active;
             this->active = -1;
-            this->pressed = active;
             break;
         }
     }
