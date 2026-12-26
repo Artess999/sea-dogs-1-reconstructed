@@ -1898,6 +1898,28 @@ inline `__asm` blocks in four ENGINE bodies.
   reference alternates `EAX/EDX` (loads 2 before the first push). The
   instruction set and operands are otherwise identical; this small
   register/schedule tie keeps the row below reccmp 100%.
+  - Compiler-source check: `c2/regalloc/local_color_registers.c` resets
+    `g_local_rotation_cursor = g_local_register_order` and
+    `c2/regalloc/select_local_register.c` rotates local picks through the
+    `EAX/ECX/EDX` prefix, bypassed only by `order_next` copy/base preferences
+    or conflicts. The `SetFromAngles` `thisarg` (`lea ecx,[ebp-74]`) is lowered
+    after the argument push tuples, so in our build `ECX` is free when local
+    color assigns the six argument loads and the cursor cycles all three
+    registers; the reference must have `ECX` unavailable/conflicted for those
+    temporaries (or a different local rotation state), which yields its
+    `EAX/EDX` alternation. `/Bk` front-end IL confirms the six loads and
+    constant push are emitted in the reference order, and the same wrong
+    allocation is reproduced with both RTM C2 12.00.8168 and SP3 C2
+    12.00.8447. Source forms preserving the rest of the instruction stream
+    (helper split/direct/inverted, pointer/reference/temp placement, parameter
+    swap/extra/scale params, const/static/local/float-buffer storage,
+    getter/wrapper/member accessors, cast/no-op/assignment argument forms,
+    `FindEntityInline`/parent-lookup/`ReadOwner` variants, function-scope
+    declarations, post-call aliases, `#pragma optimize` and an optimization
+    flag sweep) either collapse to the same C2 output or change other matched
+    instructions; none moves the two-register rotation without breaking the
+    exact prefix/suffix. No semantic or instruction difference remains; the
+    row stays at **96.52%** as a compiler register-allocation tie.
 - Verification at this build: rows `0x401450`, `0x4264E0` at **100.00%**,
   `0x4205C0` at **99.78%** (two-reload order tie above), `0x413930` at
   **96.52%**; `datacmp` **504 variables / 0 issues**; `verexp` empty (exit 0);
