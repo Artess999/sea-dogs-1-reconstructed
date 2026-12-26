@@ -2615,12 +2615,16 @@ constants or the loop to `while` flips to `edi` only by changing emitted
 instructions, so it is not a valid match. The residue is a compiler
 register-color tie-break, not missing behavior.
 
-Measured after a full rebuild: `.text 0x1926a bytes on both sides`; reccmp
-`--nolib` on the row **99.12% matching** (0.991180, 3 diff blocks: the fleet
-store/register pair and the two shifted jumps), overall Accuracy **99.58%**,
-Progress **98.08%**, Implemented **98.49% (196 / 199)**; `datacmp` 749
-variables / 0 issues, `verexp` empty, annotation lint `--strict` clean,
-`.text` analysis/accepted parity clean. The row remains below 100% and is
+Re-verified after a full MAP rebuild (2026-12-27): `.text 0x1922a bytes on
+both sides` (analysis/accepted parity clean); reccmp `--nolib` on the row
+**99.14% matching** (0.991379, 3 diff blocks: the fleet `eax`/`edi` store
+pair, `push 0`/`push edi`, and the resulting shifted jump displacements),
+overall Accuracy **99.29%**, Progress **97.79%**, Implemented **98.49%
+(196 / 199)**; `datacmp` 749 variables / 0 issues, `verexp` empty.
+Additional clean source-shape probes (expression/cast/loop forms, declaration
+order, field/local types, helper shapes) either canonicalize to the same IL or
+change emitted instructions while cascading register allocation across the
+function, so the clean source is retained. The row remains below 100% and is
 marked `done` in the method queue.
 
 ## MAP_PATH::ResolveApp functional identity and register residue (2026-12-25)
