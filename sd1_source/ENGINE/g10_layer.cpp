@@ -390,31 +390,25 @@ int LAYER::SetChainField(long rootId, int field, dword value, int mode)
     if (field >= 0x20)
         return 0;
     Build_ChainList(rootId);
-    int count = m_chainCount;
-    if (count > 0)
+    for (int i = 0; i < m_chainCount; ++i)
     {
-        int m_nodesCount = m_entityCount;
-        G10_LAYER_NODE **list = m_nodes;
-        int *map = m_handleMap;
-        for (int i = 0; i < count; ++i)
+        int id = m_chain[i];
+        if (!IsValidNode(id))
+            continue;
+        G10_LAYER_NODE *node = m_nodes[m_handleMap[id]];
+        if (!node)
+            continue;
+        switch (mode)
         {
-            int id = m_chain[i];
-            if (!m_nodesCount)
-                continue;
-            if (id < 0x0A || id >= 0x2800)
-                continue;
-            int index = map[id];
-            if (index < 0 || index >= m_nodesCount)
-                continue;
-            G10_LAYER_NODE *node = list[index];
-            if (!node)
-                continue;
-            if (mode == 0)
+            case 0:
                 node->u.fields[field] = value;
-            else if (mode == 1)
+                break;
+            case 1:
                 node->u.fields[field] |= value;
-            else if (mode == 2)
+                break;
+            case 2:
                 node->u.fields[field] &= value;
+                break;
         }
     }
     return 1;

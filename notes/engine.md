@@ -1992,3 +1992,21 @@ inline `__asm` blocks in four ENGINE bodies.
   do not name the method or parameter, so `instance`/`drawCount` remain.
 - Verification: `reccmp --nolib` target **100.00%**, `datacmp --all --verbose`
   **504 variables / 0 issues**.
+
+## LAYER::SetChainField (2026-12-26)
+
+- `LAYER::SetChainField` (`0x415AB0`, 175 bytes) is raised from 37.68% to
+  **100.00%**. REA (`ref/rea/ida/ENGINE/asm/415AB0.asm`) confirms the
+  `field >= 0x20` early return, `Build_ChainList(rootId)`, the chain loop with
+  node validation, and the mode switch (`0` assign, `1` bitwise OR, `2`
+  bitwise AND) on `node + 4 + field * 4`.
+- Source shape: the loop tests `m_chainCount` inline, validates each id via
+  `IsValidNode` followed by the `m_nodes[m_handleMap[id]]` re-index and caller
+  null check (preserving the reference's double node-null test), and uses a
+  `switch (mode)` so VC6 emits the reference `sub ecx,0; jz; dec ecx; jz;
+  dec ecx; jnz` dispatch and hoists the chain count/value registers.
+- Naming recheck: the canonical symbol is
+  `?SetChainField@LAYER@@QAEHJHKH@Z`; reference strings do not name the method
+  or parameters, so `rootId`, `field`, `value` and `mode` remain.
+- Verification: `reccmp --nolib` SetChainField **100.00%** (65/65 instructions,
+  type 1); `method_queue.py refresh` removes the row from the queue.
