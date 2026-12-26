@@ -312,7 +312,7 @@ dword CAM_TWN::Execute(dword time)
                     p1.x = m_value[0];
                     p1.y = m_value[1] - 0.2f;
                     p1.z = m_value[2];
-                    p3.x = m_value[0];
+                    p3.x = p1.x;
                     p3.z = m_value[2];
                     p3.y = m_value[1] + 0.25f;
 

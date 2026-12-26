@@ -18,8 +18,8 @@ descriptors).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.69%**, Progress **97.69%**, Implemented **100.00% (21 / 21)** |
-| exact rows | 16/21 functions at 1.0 + 3 vtables at 100%; effective row: `CAM_TWN::CheckZombi` 100.00%* (raw 95.08); open rows: `CAM_TWN::Execute` 86.13, `CAM_TWN::ProcessMessage(DWORD,DWORD,DWORD)` 94.08, `CAM_TWN::chaek_free_pos` 78.82, `CAM_TWN::ProcessMessage(BYTE*)` 92.37 |
+| `reccmp --nolib` | Accuracy **97.74%**, Progress **97.74%**, Implemented **100.00% (21 / 21)** |
+| exact rows | 16/21 functions at 1.0 + 3 vtables at 100%; effective row: `CAM_TWN::CheckZombi` 100.00%* (raw 95.08); open rows: `CAM_TWN::Execute` 87.20, `CAM_TWN::ProcessMessage(DWORD,DWORD,DWORD)` 94.08, `CAM_TWN::chaek_free_pos` 78.82, `CAM_TWN::ProcessMessage(BYTE*)` 92.37 |
 | `datacmp --all --verbose` | **28 variables, 0 issues**, all MATCH: `g_funcInitName`, `g_funcCheckName`, `g_funcExecuteName`, `g_funcXyzName`, `g_funcSetVertName`, `g_funcProcessName`, `g_funcCheckPosName`, `g_funcFreePosName`, `g_funcProcessDataName`, `_TI1H`, `g_model`, `g_ballCff`, `g_zombi`, `g_drunkard`, `g_manExec`, `g_lOn`, `g_manOn`, `g_lOff`, `g_manOff`, `g_manDead`, `g_manProcA`, `g_manProcB`, `g_controlsIni`, `g_controlFormat`, `g_controlsSection`, `g_controlsValuesFormat`, `g_log`, `g_controls` |
 | `verexp` | empty (exit 0) |
 | `vtable` | **3 tables, 100%**: `CAM_TWN_BASE` `0x100090c0`, `Entity` `0x100090ec`, `CAM_TWN` `0x10009300` |
@@ -91,7 +91,7 @@ virtual override (`Realize` in our `entity.h` slot naming) and
 | 0x10001180 | `CAM_TWN::Init`: log, context-2/3 services, control event 0xBD4, fields, v77/v78/v62 | `?Init@CAM_TWN@@UAEKPAX@Z` | 100 |
 | 0x10001490 | `CAM_TWN` scalar deleting dtor: v62(0,m_id,0), active=0, base vptr, delete | `??_GCAM_TWN@@UAEPAXI@Z` | 100 |
 | 0x100014e0 | `CAM_TWN::CheckZombi`: query `zombi`/`drunkard` handles, v40 lookup, xz distance < 0.5 | `?CheckZombi@CAM_TWN@@QAEHXZ` | 100.00* |
-| 0x10001670 | slot-3 `Execute(DWORD time)`: follow/man camera, height clamp, trunk trace, xyztoaxay, push-out, view v05 | `?Realize@CAM_TWN@@UAEKK@Z` | 86.13 |
+| 0x10001670 | slot-3 `Execute(DWORD time)`: follow/man camera, height clamp, trunk trace, xyztoaxay, push-out, view v05 | `?Realize@CAM_TWN@@UAEKK@Z` | 87.20 |
 | 0x10001d70 | `xyztoaxay`: two horizontal CVECTOR normalizations and atan2 Y/X angles | `?xyztoaxay@CAM_TWN@@QAEXMMMMMMPAM0@Z` | 100 |
 | 0x10001f50 | slot-5 `ProcessMessage(DWORD,DWORD,DWORD)`: v33 gate, 0x100/0x101/0x200 mouse/key handling, events 0x77F | `?f5@CAM_TWN@@UAEKKKK@Z` | 94.08 |
 | 0x100021b0 | `chaek_free_pos`: midpoint/look target 0.7, six-radius 1.1 scan with three v32 traces, fallback | `?chaek_free_pos@CAM_TWN@@QAEMHH@Z` | 78.82 |
@@ -255,28 +255,37 @@ differences are compiler code-generation choices, not missing statements.
    a frame slot, which changes the reference layout. Thus no clean source form
    reaches raw 100% without an invented dead tuple/local, and the row remains
    a local-register rotation tie-break (effective 100.00%).
-2. **`CAM_TWN::Execute` 86.13 (308-instruction reference body / 399 including
-   catch funclets).** All 13 calls match and are in reference order; the
-   `m_4F0` selection uses the reference `jne` fixed-id layout, the locked
-   branch has the reference early-return `SetSoundParams`/return tail merged
-   with the unlocked tail, the free branch uses the reference
-   `hit <= 1.0f` condition orientation and `p2.x/p2.z/p2.y` order, and all
-   field offsets, constants, clamps and both traces match. The reference
-   frame is `0xe0` with 49 named dwords; our frame is `0x94` with 30 named
-   dwords. The 19 extra reference dwords are never referenced by the body or
-   either catch funclet (the same unreferenced-local class documented for
-   `LAND_SECTOR::LoadGoodsWeight` and `CAM_TWN::ProcessMessage(MESSAGE*)`), so
-   clean source cannot reserve them. All 30 used locals are declared at the
+2. **`CAM_TWN::Execute` 87.20 (44 diff blocks / 53 differing instructions:
+   45 stack displacements, the frame-size immediate, five relative jumps and
+   the two x87 operands of one `fadd`).** All 13 calls match and are in
+   reference order; the `m_4F0` selection uses the reference `jne` fixed-id
+   layout, the locked branch has the reference early-return
+   `SetSoundParams`/return tail merged with the unlocked tail, the free branch
+   uses the reference `hit <= 1.0f` condition orientation and `p2.x/p2.z/p2.y`
+   order, and all field offsets, constants, clamps and both traces match.
+   Writing `p3.x = p1.x` (just after `p1.x = m_value[0]`) reproduces the
+   reference x87 reuse: `fst [p1.x]` keeps the value on the x87 stack across
+   `p1.y`, and `fstp [p3.x]` consumes it, removing the extra reload and
+   extra instruction. The reference frame is `0xe0`; our frame is `0x94`.
+   The `0x4c` difference is 19 dwords that are never referenced by the body
+   or either catch funclet (gaps at `-0x18`, `-0x4c..-0x74`, `-0x88` and
+   `-0xbc..-0xd0`). These are unreferenced try-scope source declarations of
+   the same class documented for `LAND_SECTOR::LoadGoodsWeight` and
+   `CAM_TWN::ProcessMessage(MESSAGE*)`: a `/Od /Og` try/catch probe confirms
+   that unreferenced declarations reserve frame slots while assigned scalar
+   locals are referenced, so clean source cannot reserve the 19 slots without
+   adding forbidden dead locals. All used locals are declared at the
    try-scope with names chosen to place the reachable set at the reference
-   offsets (`result`/`outScalar` -0x14, `context` -0x20/-0x1c, `p1` -0x2c,
-   first trace endpoint -0x38, second trace endpoint -0x44, `rayHit` -0x48,
-   `manPos` -0x80, `cameraDist` -0x84); the other used locals fill the 13
-   unreferenced top slots of our frame so their offsets stay shallower than
-   the reference. Remaining mismatches are therefore stack displacements for
-   those deeper locals (and the shifted compiler temp slots `-0x94..-0xa0`
-   vs `-0xe0..-0xec`) plus two minor x87 scheduling choices (the
-   `cameraHeight + freePosHeight` add operand order and one value reload
-   between `p1` and `p3`).
+   offsets (`result` -0x14, `context` -0x20/-0x1c, `p1` -0x2c, `p2` -0x38,
+   `p3` -0x44, `rayHit` -0x48, `manPos` -0x80, `cameraDist` -0x84); the
+   other used locals fill the reference's 11-slot and single-slot gaps
+   (`-0x18`, `-0x4c..-0x74`, `-0x88`) so the reachable offsets stay aligned.
+   Remaining mismatches are therefore stack displacements for the locals
+   deeper than the compressed frame (and the shifted compiler temp slots
+   `-0x94..-0xa0` vs `-0xe0..-0xec`), plus the x87 `fadd` operand order
+   (`fld m_freePosHeight; fadd m_cameraHeight` vs the reference
+   `fld m_cameraHeight; fadd m_freePosHeight`). Swapping the source addition
+   operands does not change the emitted order; it is a compiler tie-break.
 3. **`CAM_TWN::xyztoaxay` 100 (resolved 2026-12-26).** The explicitly ordered
    `heading` stores, named `angle` temp and explicit try `return` already
    emitted the reference 124-instruction body and frame `0x84`; the shared
