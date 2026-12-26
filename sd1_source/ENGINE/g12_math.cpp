@@ -410,12 +410,12 @@ void ENGINE_G12_RENDERER::ApplyCamera(float posX, float posY, float posZ, float 
 // 0x41CAE0: clip a convex polygon against one plane.  Returns the resulting
 // vertex count (stdcall, 4 arguments).
 // ---------------------------------------------------------------------------
-static __inline dword LerpColor(dword prev, dword cur, double blend)
+static __inline dword LerpColor(dword cur, dword prev, double blend)
 {
-    int alpha = (int)((double)((int)(prev >> 24) - (int)(cur >> 24)) * blend + TruncToDouble(cur >> 24));
-    int green = (int)((double)((int)(prev & 0xFF00) - (int)(cur & 0xFF00)) * blend + TruncToDouble(cur & 0xFF00));
-    int blue = (int)((double)((int)(prev & 0xFF) - (int)(cur & 0xFF)) * blend + TruncToDouble(cur & 0xFF));
-    int red = (int)((double)((int)(prev & 0xFF0000) - (int)(cur & 0xFF0000)) * blend + TruncToDouble(cur & 0xFF0000));
+    int alpha = (int)((double)((int)(prev >> 24) - (int)(cur >> 24)) * blend + (double)(int)(cur >> 24));
+    int green = (int)((double)((int)(prev & 0xFF00) - (int)(cur & 0xFF00)) * blend + (double)(int)(cur & 0xFF00));
+    int blue = (int)((double)((int)(prev & 0xFF) - (int)(cur & 0xFF)) * blend + (double)(int)(cur & 0xFF));
+    int red = (int)((double)((int)(prev & 0xFF0000) - (int)(cur & 0xFF0000)) * blend + (double)(int)(cur & 0xFF0000));
     return ((dword)alpha << 24) | ((dword)red & 0xFF0000) | ((dword)green & 0xFF00) | ((dword)blue & 0xFF);
 }
 
@@ -431,121 +431,107 @@ int ENGINE_G12_RENDERER::ClipPolygonVertices(ENGINE_G12_VERTEX *verts, const flo
     if (negativeCount == count || negativeCount == 0)
         return negativeCount;
 
-    int current = 0;
-    float curDist = 0.0f;
-    float prevDist = 0.0f;
-    int prevIndex = 0;
-    for (;;)
+    int firstIndex = 0;
+    float curDist;
+    float prevDist;
+    int prevIndex;
+    if (count > 0)
     {
-        curDist = verts[current].x * plane[0] + verts[current].z * plane[2] + plane[1] * verts[current].y - distance;
-        if (curDist > g_d_zero)
+        for (;;)
         {
-            prevIndex = current - 1;
-            if (current < 1)
-                prevIndex = count - 1;
-            prevDist = verts[prevIndex].x * plane[0] + verts[prevIndex].z * plane[2] + plane[1] * verts[prevIndex].y
-                       - distance;
-            if (prevDist <= g_d_zero)
-                break;
-        }
-        if (++current >= count)
-            return count;
-    }
-
-    int firstIndex = current;
-    float blend = curDist / (curDist - prevDist);
-    ENGINE_G12_VERTEX *prev = &verts[prevIndex];
-    ENGINE_G12_VERTEX *cur = &verts[current];
-    ENGINE_G12_VERTEX intersectionA;
-    intersectionA.x = (prev->x - cur->x) * blend + cur->x;
-    intersectionA.y = (prev->y - cur->y) * blend + cur->y;
-    intersectionA.z = (prev->z - cur->z) * blend + cur->z;
-    intersectionA.u = (prev->u - cur->u) * blend + cur->u;
-    intersectionA.v = (prev->v - cur->v) * blend + cur->v;
-    intersectionA.rhw = 0.5f;
-    intersectionA.color0 = LerpColor(prev->color0, cur->color0, blend);
-    intersectionA.color1 = LerpColor(prev->color1, cur->color1, blend);
-
-    int nextUnwrappedIndex = current + 1;
-    int nextIndex = nextUnwrappedIndex;
-    if (nextIndex >= count)
-        nextIndex = 0;
-    int remaining = count;
-    int next = nextIndex;
-    float nextDist = verts[next].x * plane[0] + verts[next].z * plane[2] + plane[1] * verts[next].y - distance;
-
-    if (nextDist > g_d_zero)
-    {
-        for (int j = remaining - 1;; --j)
-        {
-            int removed = next;
-            ++next;
-            if (next >= remaining)
-                next = 0;
-            nextDist = verts[next].x * plane[0] + verts[next].z * plane[2] + plane[1] * verts[next].y - distance;
-            if (nextDist <= g_f_zero)
-                break;
-            if (removed < j)
+            if (firstIndex >= count)
+                return count;
+            curDist = verts[firstIndex].x * plane[0] + verts[firstIndex].z * plane[2] + plane[1] * verts[firstIndex].y
+                      - distance;
+            if (curDist > g_d_zero)
             {
-                int destIndex = removed;
-                int shiftCount = j - removed;
-                do
-                {
-                    verts[destIndex] = verts[destIndex + 1];
-                    ++destIndex;
-                    --shiftCount;
-                } while (shiftCount);
+                prevIndex = firstIndex - 1;
+                if (firstIndex < 1)
+                    prevIndex = count - 1;
+                prevDist = verts[prevIndex].x * plane[0] + verts[prevIndex].z * plane[2] + plane[1] * verts[prevIndex].y
+                           - distance;
+                if (prevDist <= g_d_zero)
+                    break;
             }
-            --remaining;
-            if (removed < firstIndex)
-                --firstIndex;
-            if (removed < next)
-                --next;
+            ++firstIndex;
         }
-    }
-    else
-    {
-        if (remaining > next)
+
+        double blend = curDist / (curDist - prevDist);
+        ENGINE_G12_VERTEX intersectionA;
+        intersectionA.x = (verts[prevIndex].x - verts[firstIndex].x) * blend + verts[firstIndex].x;
+        intersectionA.y = (verts[prevIndex].y - verts[firstIndex].y) * blend + verts[firstIndex].y;
+        intersectionA.z = (verts[prevIndex].z - verts[firstIndex].z) * blend + verts[firstIndex].z;
+        intersectionA.u = (verts[prevIndex].u - verts[firstIndex].u) * blend + verts[firstIndex].u;
+        intersectionA.v = (verts[prevIndex].v - verts[firstIndex].v) * blend + verts[firstIndex].v;
+        intersectionA.color0 = LerpColor(verts[firstIndex].color0, verts[prevIndex].color0, blend);
+        intersectionA.color1 = LerpColor(verts[firstIndex].color1, verts[prevIndex].color1, blend);
+        intersectionA.rhw = 0.5f;
+
+        int next = firstIndex + 1;
+        if (next >= count)
+            next = 0;
+        float nextDist = verts[next].x * plane[0] + verts[next].z * plane[2] + plane[1] * verts[next].y - distance;
+
+        if (nextDist <= g_d_zero)
         {
-            int destIndex = remaining;
-            int shiftCount = remaining - next;
-            do
+            if (count > next)
             {
-                verts[destIndex] = verts[destIndex - 1];
-                --destIndex;
-                --shiftCount;
-            } while (shiftCount);
+                for (int destIndex = count; destIndex > next; --destIndex)
+                    verts[destIndex] = verts[destIndex - 1];
+            }
+            if (firstIndex > next)
+                firstIndex = firstIndex + 1;
+            ++count;
         }
-        if (firstIndex > next)
-            firstIndex = nextUnwrappedIndex;
-        ++remaining;
+        else
+        {
+            for (int j = count - 1;;)
+            {
+                int removed = next;
+                ++next;
+                if (next >= count)
+                    next = 0;
+                nextDist = verts[next].x * plane[0] + verts[next].z * plane[2] + plane[1] * verts[next].y - distance;
+                if (nextDist <= g_f_zero)
+                    break;
+                if (removed < j)
+                {
+                    for (int destIndex = removed; destIndex < j; ++destIndex)
+                        verts[destIndex] = verts[destIndex + 1];
+                }
+                --count;
+                --j;
+                if (removed < firstIndex)
+                    --firstIndex;
+                if (removed < next)
+                    --next;
+            }
+        }
+
+        int secondPrevIndex = next - 1;
+        if (secondPrevIndex < 0)
+            secondPrevIndex = count - 1;
+        float nextDistance = verts[next].x * plane[0] + verts[next].z * plane[2] + verts[next].y * plane[1] - distance;
+        float secondPrevDistance = verts[secondPrevIndex].x * plane[0] + verts[secondPrevIndex].z * plane[2]
+                                   + verts[secondPrevIndex].y * plane[1] - distance;
+        double blend2 = nextDistance / (nextDistance - secondPrevDistance);
+        ENGINE_G12_VERTEX intersectionB;
+        intersectionB.x = (verts[secondPrevIndex].x - verts[next].x) * blend2 + verts[next].x;
+        intersectionB.y = (verts[secondPrevIndex].y - verts[next].y) * blend2 + verts[next].y;
+        intersectionB.z = (verts[secondPrevIndex].z - verts[next].z) * blend2 + verts[next].z;
+        intersectionB.u = (verts[secondPrevIndex].u - verts[next].u) * blend2 + verts[next].u;
+        intersectionB.v = (verts[secondPrevIndex].v - verts[next].v) * blend2 + verts[next].v;
+        intersectionB.color0 = LerpColor(verts[next].color0, verts[secondPrevIndex].color0, blend2);
+        intersectionB.color1 = LerpColor(verts[next].color1, verts[secondPrevIndex].color1, blend2);
+        intersectionB.rhw = 0.5f;
+
+        verts[firstIndex] = intersectionA;
+        int secondIndex = firstIndex + 1;
+        if (secondIndex >= count)
+            secondIndex = 0;
+        verts[secondIndex] = intersectionB;
     }
-
-    int secondPrevIndex = next - 1;
-    if (secondPrevIndex < 0)
-        secondPrevIndex = remaining - 1;
-    ENGINE_G12_VERTEX *nextVertex = &verts[next];
-    ENGINE_G12_VERTEX *secondPrevVertex = &verts[secondPrevIndex];
-    float nextDistance = nextVertex->x * plane[0] + nextVertex->z * plane[2] + plane[1] * nextVertex->y - distance;
-    float secondPrevDistance =
-        secondPrevVertex->x * plane[0] + secondPrevVertex->z * plane[2] + plane[1] * secondPrevVertex->y - distance;
-    float blend2 = nextDistance / (nextDistance - secondPrevDistance);
-    ENGINE_G12_VERTEX intersectionB;
-    intersectionB.x = (secondPrevVertex->x - nextVertex->x) * blend2 + nextVertex->x;
-    intersectionB.y = (secondPrevVertex->y - nextVertex->y) * blend2 + nextVertex->y;
-    intersectionB.z = (secondPrevVertex->z - nextVertex->z) * blend2 + nextVertex->z;
-    intersectionB.u = (secondPrevVertex->u - nextVertex->u) * blend2 + nextVertex->u;
-    intersectionB.v = (secondPrevVertex->v - nextVertex->v) * blend2 + nextVertex->v;
-    intersectionB.rhw = 0.5f;
-    intersectionB.color0 = LerpColor(secondPrevVertex->color0, nextVertex->color0, blend2);
-    intersectionB.color1 = LerpColor(secondPrevVertex->color1, nextVertex->color1, blend2);
-
-    verts[firstIndex] = intersectionA;
-    int secondIndex = firstIndex + 1;
-    if (secondIndex >= remaining)
-        secondIndex = 0;
-    verts[secondIndex] = intersectionB;
-    return remaining;
+    return count;
 }
 
 // ---------------------------------------------------------------------------
