@@ -1185,6 +1185,19 @@ scheduler's branch barrier prevents sinking them after `jl`. No flag
 changes this, and source-order/declaration permutations were checked; the
 row remains a documented VC6 schedule/shape residue.
 
+Rechecked with the real RTM passes (`c1/c2` 12.00.8168, both with the RTM cl
+and the 12.00.8168 driver): the four sibling reference bodies
+(`RansackBlitBackground`, `MapBlitBackground`, `DrawDraggedImage`,
+`TWN_BlitBackground`) are instruction-identical 142-byte functions and all
+four reconstruct at 91.67% (44/48 instructions). Emitting the offsets as body
+loads from a local copy (the 83.33% form) makes the two pushes shrink-wrap
+into the guarded block; emitting them in the entry block (91.67%) keeps the
+prologue saves but leaves the loads before `test`/`jl`. Probes over optimization
+levels/flags, CPU targets, declaration/initialization orders, loop/switch/early
+return/goto forms, helper-inline forms, local `API2D*` aliases and both exact
+C++/C front ends reproduce only those two shapes; no clean source form yields
+entry callee saves with the loads in the guarded block.
+
 Naming recheck: the canonical decorated symbol
 `?RansackBlitBackground@@YAXXZ` confirms `void __cdecl RansackBlitBackground(void)`.
 No reference RANSACK DLL string contains `RansackBlitBackground` or its local
