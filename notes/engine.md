@@ -2724,3 +2724,39 @@ inline `__asm` blocks in four ENGINE bodies.
   variables / 0 issues**, `update_html.py ENGINE` wrote `ENGINE.html`,
   `ENGINE_full.html` and refreshed `index.html`; `method_queue.py refresh`
   removes the row from the queue.
+
+## ENGINE::DrawSpriteQuads (2026-12-26)
+
+- `ENGINE::DrawSpriteQuads` (`0x40C2F0`, 1169 bytes) remains at **97.57%**
+  matching (was 97.57%). REA IDA `asm/40C2F0.asm` and Ghidra
+  `pseudocode/functions/40C2F0.c` confirm functional identity: the same
+  `BindTexture`/render-state calls, grid UV arithmetic, camera-space row
+  transform, clip/reject branches, six-vertex quad assembly, area threshold
+  and `SendEntityCommand` submission are present in the same order.
+- The seven differing instructions are all one compiler addressing tie-break:
+  the reference loop induction pointer is `lea ebp,[edx+8]` (base at the
+  `m_y` field, `+0x8`) with field displacements `-4/0/+4/+8/+0x10/+0x14`,
+  while ours is `lea ebp,[edx+0xc]` (base at `m_z`, `+0xC`) with
+  `-8/-4/0/+4/+0xC/+0x10`. Every effective address is identical.
+- Compiler-source evidence: `c2/globopt/widen_iv_subfield_uses.c` +
+  `replace_iv_subfield_use.c` derive a loop IV per sprite field access, and
+  `merge_parallel_induction_variables.c` resolves the equal-use tie by
+  keeping the candidate in the second loop-tuple position. Probes with this
+  same VC6 RTM backend and flags show the chosen base offset is the offset
+  of the second field access in loop IR. The current source field order
+  (`m_cell`, `m_z`, `m_y`, `m_x`) therefore yields `m_z` (`+0xC`).
+  Alternative natural reorderings that put `m_y` second (`z,y,x` before the
+  cell/UV block, or splitting them around it) do produce `lea [edx+8]`, but
+  they also move the `fld/fsub` pairs into the `idiv` latency slot or change
+  the x87 stack schedule; they no longer match the reference instruction
+  sequence. The current source keeps the exact reference schedule and all
+  semantics; the remaining difference is the IV base-displacement tie-break.
+- Naming recheck: the shared `SPRITE_TRAIL_VERTEX` layout in
+  `COMMON_H/face.h` confirms the 0x20-byte field layout (`unk_00`, `x`, `y`,
+  `z`, `m_size`, `m_rotation`, `color`, `m_frameIndex`); no reference string
+  mentions `DrawSpriteQuads` or its parameters/struct. The canonical symbol
+  `?DrawSpriteQuads@ENGINE@@QAEXHHHHHPAUENGINE_SPRITE_INSTANCE@@@Z` and the
+  semantic names remain.
+- Verification: no source change; reccmp row remains **97.57%** (281/288
+  instruction matches), and the method queue marks `ENGINE:0x40c2f0` done as
+  a compiler IV base-displacement residue (not an original-engine bug).
