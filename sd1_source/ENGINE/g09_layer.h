@@ -271,6 +271,7 @@ public:
 
     // Inline helpers mirroring the reference's expanded code.
     ENGINE_ENTITY *FindEntityInline(int handle);
+    ENGINE_ENTITY *ValidateEntityInline(int handle);
     int IsValidNode(int handle);
     G10_LAYER_NODE *FindNodeInline(int handle);
     void MoveEntitySlot(int fromIndex, int toIndex);

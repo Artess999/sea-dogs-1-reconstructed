@@ -2017,43 +2017,32 @@ inline `__asm` blocks in four ENGINE bodies.
 
 ## LAYER::ProcessInput (2026-12-26)
 
-- `LAYER::ProcessInput` (`0x414190`, 570 bytes) improved from **41.93%** to
-  **90.29%**. REA (`ref/rea/ida/ENGINE/asm/414190.asm`)
-  confirms the mode-0 dispatch: three range checks and the exclusive-entity
-  `ProcessMessage` call, followed by two watcher-loop copies selected by
-  `m_watcherLimit` (`< 0` passes every watcher; `>= 0` requires
-  `watcher->m_limit < m_watcherLimit`). Each iteration checks `m_stopFlag`,
-  validates the watcher id (`m_entityCount`, handle range 10..0x27ff,
-  `m_handleMap`, index bounds, non-null `m_entities[index]`) and re-indexes
-  `m_entities[m_handleMap[id]]`; missing/invalid watchers are compacted out by
-  swapping the last watcher into the found slot.
-- Source shape restored: the branch order (`m_watcherLimit < 0` first),
-  `while (i < count)` loop with `++i; count = m_watcherCount;` at the bottom,
-  inline validation predicate with a separate `valid` flag/re-index, and the
-  inline watcher-removal swap loop reproduce the reference register allocation
-  (`edx` counter, `esi` this, `ebx` watcher base, `ebp` index, `edi` watcher
-  id) and the two-test entity lookup (`cmp dword ptr [ecx+eax*4],0` followed
-  by the typed reload/test).
-- Residue: the reference preserves an extra `test edx,edx; jle` guard at the
-  entry of each inlined watcher-removal loop (the `if (count > 0)` guard plus
-  the `for` loop test). Every source form that emits that guard raises the
-  counter live-range priority in VC6's allocator and swaps the outer counter
-  to `ecx` / the predicate count to `edx`, costing many more matches; the
-  committed clean form keeps the reference register assignment and exact
-  instruction order everywhere else, leaving those two missing instructions
-  per loop copy as a compiler tie-break residue.
+- `LAYER::ProcessInput` (`0x414190`, 570 bytes) matches **100.00%**. REA
+  (`ref/rea/ida/ENGINE/asm/414190.asm`) confirms the mode-0 dispatch: three
+  range checks and the exclusive-entity `ProcessMessage` call, followed by two
+  watcher-loop copies selected by `m_watcherLimit` (`< 0` passes every watcher;
+  `>= 0` requires `watcher->m_limit < m_watcherLimit`). Each iteration checks
+  `m_stopFlag`, validates the watcher id (`m_entityCount`, handle range
+  10..0x27ff, `m_handleMap`, index bounds, non-null `m_entities[index]`) and
+  re-indexes `m_entities[m_handleMap[id]]`; missing/invalid watchers are
+  compacted out by swapping the last watcher into the found slot.
+- Source shape: the branch order (`m_watcherLimit < 0` first), `while (i < count)`
+  loop with `++i; count = m_watcherCount;` at the bottom, inline
+  `ValidateEntityInline(id)` (validation predicate plus the re-indexed entity
+  reload that preserves the double null test) and inline
+  `RemoveWatcherInline(id)` (the `if (count > 0)` guard plus the swap loop)
+  reproduce the reference instruction stream and register allocation
+  (`edx` counter, `ecx` predicate count, `esi` this, `ebx` watcher base, `ebp`
+  index, `edi` watcher id).
 - Naming recheck: the canonical decorated symbol
   `?ProcessInput@LAYER@@QAEHHHH@Z` and parameter order are unchanged; reference
   strings do not name the function parameters, so `message`, `wParam`,
   `lParam`, `m_watcherLimit`, `m_stopFlag`, `m_watchers` and `m_entityCount`
-  remain. `FindEntityInline` was left in its original local-pointer form; the
-  ProcessInput entity lookup uses the inline validation predicate plus the
-  `m_entities[m_handleMap[id]]` re-index that produces the reference's double
-  null test.
-- Verification: `reccmp --nolib` **Accuracy 90.21% / Progress 90.21%**,
-  Implemented **545/545**, ProcessInput **90.29%**, `LAYER::ExecuteNormal`
-  **96.52%**, `datacmp --all --verbose` **504 variables / 0 issues**, `.text`
-  parity **0x2b30a bytes on both sides** (RTM back end, `SD1_TC=rtm`).
+  remain. `ValidateEntityInline` is a local inline helper mirroring the
+  reference's expanded validation/reload sequence.
+- Verification: `reccmp --nolib` ENGINE **Accuracy 97.94% / Progress 97.58%**,
+  Implemented **543/545**, ProcessInput **100.00%**, `datacmp --all --verbose`
+  **502 variables / 0 issues** (RTM back end, `SD1_TC=rtm`).
 
 ## G04_CACHE::DrawInstanceSimple (2026-12-26)
 
