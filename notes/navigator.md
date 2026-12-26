@@ -1311,8 +1311,8 @@ explains the earlier duplicated epilogue: under `/Ot` (`g_opt_favor_speed`) a
 small exit block is copied into predecessors, so a separate early `return`
 produced its own inline epilogue.
 
-Result: `NAVIGATOR::UpdateModeText` is **100.00% effective** (`94.69%` raw).
-The only remaining difference is a register-colouring tie-break in the
+Result at this pass: `NAVIGATOR::UpdateModeText` is **100.00% effective**
+(`94.69%` raw). The only remaining difference is a register-colouring tie-break in the
 `a2 == 1` loop: the reference keeps the index in `esi` and the row pointer in
 `edi`; ours swaps those two roles (`xor esi,esi; lea edi,...` vs
 `xor edi,edi; lea esi,...`), while every instruction and data flow is
@@ -1347,8 +1347,44 @@ pointer has no matching penalty; the only shapes that raised index priority
 (`result = 0` in the match branch, doubled/extra index updates, extra index
 conditions) changed the emitted instruction stream or added the duplicated
 epilogue. Mixed SP3/RTM C1/C1XX/C2 components and `/Oa`/`/Ow`/`/Ox`/`/G3`-
-`/G6`/`/d2Loop#` switches also produced the same colouring, so the residue is
-not reachable from a clean source form under the reference flags.
+`/G6`/`/d2Loop#` switches also produced the same colouring; the closure below
+shows the missing source detail was a post-loop use of `musicSlot`.
+
+## `NAVIGATOR::UpdateModeText` raw closure (2026-12-26)
+
+The loop colouring was closed at **100.00% raw** (`matching` 1.0, `113/113`
+instructions, 330-byte body, `diffs=0`) with the index declared outside the
+`for` initializer and the idempotent post-loop guard kept inside the
+`mode == 1` block:
+
+```cpp
+bool send = true;
+int musicSlot;
+if (mode == 1)
+{
+    for (musicSlot = 0; musicSlot < 4; ++musicSlot)
+    {
+        result = _strcmpi(currentText, m_world.m_musicNames[musicSlot]);
+        if (!result)
+        {
+            send = false;
+            break;
+        }
+    }
+    if (musicSlot < 4)
+        send = false;
+}
+```
+
+The guard is semantically redundant (`send` is already false on the `break`
+path and `musicSlot == 4` after a full run), but it keeps `musicSlot` live
+across the loop exit during VC6 live-range scoring. That removes the index
+live-through penalty relative to the row pointer in
+`c2/regalloc/score_live_ranges.c`; VC6 then folds the guard away, leaving the
+reference's single shared epilogue and colours (`esi` = index, `edi` = row
+pointer). Verified with RTM 8168: `.text 0x12580` on both sides, reccmp
+`Implemented 100.00% (97/97)`, `Accuracy 94.41%`, `Progress 94.41%`,
+`datacmp` 362 variables / 0 issues, `verexp` empty, `vtable` 6/6 100%.
 
 ## Fourteenth pass: `NAVIGATOR::BuildMapMask` 78.00 -> 100%
 
@@ -1786,7 +1822,7 @@ body; the row remains the VC6 post-regalloc stack-object ordering tie at
   `NAVIGATOR::~NAVIGATOR` **100%** (seventh pass);
   `NAVIGATOR_WORLD::RandomShip` **100%** (eighth pass);
   `NAVIGATOR_SHIP_DATA::GetItemCount` **100%** (ninth pass);
-  `NAVIGATOR::UpdateModeText` **100% effective** (raw 94.69%, register-role tie; fifteenth pass);
+  `NAVIGATOR::UpdateModeText` **100%** (raw closed with the post-loop `musicSlot < 4` guard; fifteenth pass);
   `NAVIGATOR::ReduceMip` **90.91%** (pointer address fixed; isolated
   `h_mapui_reducemip.cpp` + `/d2Loop12`; see top note);
   `NAVIGATOR::InitMapTexture` **100%** (tenth pass);
