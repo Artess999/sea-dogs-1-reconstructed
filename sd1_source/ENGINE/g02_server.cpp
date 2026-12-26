@@ -1856,50 +1856,43 @@ void *ENGINE_SERVER::GetCoreVisual(int handle)
 
 int ENGINE_SERVER::MoveCoreZOrder(int handle, int direction)
 {
-    if (m_coreCount <= 0)
-        return 0;
-    if (handle < 0 || handle >= 1024)
-        return 0;
-    int index = m_coreIndexMap[handle];
-    if (index < 0 || index >= 1024)
+    int index = GetCoreIndex(handle);
+    if (index < 0)
         return 0;
     LAYER *core = m_cores[index];
     if (!core)
         return 0;
 
-    if (direction == 0)
+    switch (direction)
     {
-        while (index > 0)
+        case 0:
         {
-            LAYER *prev = m_cores[index - 1];
-            m_cores[index] = prev;
-            m_coreIndexMap[prev->m_layerTag] = index;
-            prev->SetLayerIndex(index);
-            --index;
+            for (int i = index; i > 0; --i)
+            {
+                m_cores[i] = m_cores[i - 1];
+                m_coreIndexMap[m_cores[i]->m_layerTag] = i;
+                m_cores[i]->SetLayerIndex(i);
+            }
+            m_cores[0] = core;
+            core->SetLayerIndex(0);
+            m_coreIndexMap[core->m_layerTag] = 0;
+            break;
         }
-        m_cores[0] = core;
-        core->SetLayerIndex(0);
-        m_coreIndexMap[core->m_layerTag] = 0;
-        return 1;
-    }
 
-    if (direction != 1)
-        return 1;
-
-    if (index < m_coreCount - 1)
-    {
-        do
+        case 1:
         {
-            LAYER *next = m_cores[index + 1];
-            m_cores[index] = next;
-            m_coreIndexMap[next->m_layerTag] = index;
-            next->SetLayerIndex(index);
-            ++index;
-        } while (index < m_coreCount - 1);
+            for (int i = index; i < m_coreCount - 1; ++i)
+            {
+                m_cores[i] = m_cores[i + 1];
+                m_coreIndexMap[m_cores[i]->m_layerTag] = i;
+                m_cores[i]->SetLayerIndex(i);
+            }
+            m_cores[m_coreCount - 1] = core;
+            m_cores[m_coreCount - 1]->SetLayerIndex(m_coreCount - 1);
+            m_coreIndexMap[core->m_layerTag] = m_coreCount - 1;
+            break;
+        }
     }
-    m_cores[m_coreCount - 1] = core;
-    core->SetLayerIndex(m_coreCount - 1);
-    m_coreIndexMap[core->m_layerTag] = m_coreCount - 1;
     return 1;
 }
 
