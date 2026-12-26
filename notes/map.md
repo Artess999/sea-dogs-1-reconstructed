@@ -1,5 +1,40 @@
 # MAP.dll - reconstruction notes (first pass)
 
+## CMainMap::WaitForTime functional identity and exact match (2026-12-26)
+
+REA IDA at `0x10004630` (`0x10004630..0x100048AB`, 635 bytes including both
+EH catch funclets at `0x1000485E`/`0x10004892`) confirms the complete body:
+reject a missing `g_player` or a message-open state other than type 7; compute
+`deltaRate = (float)DeltaTime * g_deltaTimeFactor`, advance `m_timeFactor` by
+`(float)DeltaTime * g_anchorTimeStep` (clamped to `300.0f` above
+`g_designHalfHeight`), and set `g_timeRate = g_anchorTimeRate * (deltaRate *
+m_timeFactor)`; open the anchor message when no message is open and a current
+anchor exists; clear the message/anchor and call `DrawAnchors` when the current
+anchor island is `-1` and the month is 6, `-2` and the month is `0x12`, or
+`> 0` and the expiry day matches; convert `m_shipX`/`m_shipY` to grid cells
+with `g_cellGridScale`, rebuild the fractional world coordinates, and call
+`MapSailAndEvent(DeltaTime, worldPositionX, worldPositionY)`. Both catch
+handlers log unconditionally through `g_log` (`int` also logs the exception
+value) and rethrow.
+
+Source-shape fix that closed the 97.52% row: the only remaining difference was
+the operand order of the two grid-cell multiplications (`fld g_cellGridScale;
+fmul [m_shipX]` versus the reference `fld [m_shipX]; fmul g_cellGridScale`).
+VC6 C2 sorts commutative expression operands by operand cost, which puts the
+global first for a plain `m_shipX * g_cellGridScale`; wrapping the member in a
+compiler-folded `* 1.0f` preserves the value while restoring the reference
+member-first x87 operand order and making both positions match byte-for-byte.
+
+The row is now **100.00%** with an empty diff and left the method queue. Naming
+recheck: the canonical decorated symbol `?WaitForTime@CMainMap@@QAEXK@Z` and
+the reference trace string `g_logWaitForTime` (`"void
+CMainMap::WaitForTime(DWORD DeltaTime)"`) confirm the signature and
+`DeltaTime` parameter name; no reference MAP string names the locals, so the
+semantic names are kept. Measured after a full MAP rebuild: `.text 0x1926a
+bytes on both sides` (analysis parity); reccmp `--nolib` Accuracy **99.57%**,
+Progress **98.07%**, Implemented **98.49% (196 / 199)**; `datacmp` 749
+variables, 0 issues; `verexp` empty.
+
 ## ``MAP::`scalar deleting destructor'`` functional identity and exact match (2026-12-26)
 
 REA IDA at `0x10009AE0` (`0x10009AE0..0x10009B5B`, 123 bytes) confirms the
