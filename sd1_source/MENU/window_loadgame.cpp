@@ -19,6 +19,11 @@
 // Load game screen (vtable 0x1001A1A0, 0x29648 bytes).
 // ---------------------------------------------------------------------------
 
+static void AppendSaveExtension(char *buffer)
+{
+    strcat(buffer, ".sav");
+}
+
 // ref 0x100034E0
 LoadGameWindow::LoadGameWindow()
 {
@@ -258,7 +263,7 @@ int LoadGameWindow::Input(int msg, int wParam, int lParam)
             {
                 case VK_RETURN:
                     sprintf(Buffer, m_saveFiles[m_selected].name);
-                    strcat(Buffer, ".sav");
+                    AppendSaveExtension(Buffer);
                     VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 3015, 5, 0, g_strSaveRequestTag,
                                                          strlen(Buffer) + 1, Buffer);
                     m_refresh = 1;
@@ -319,42 +324,34 @@ int LoadGameWindow::Input(int msg, int wParam, int lParam)
         }
         case WM_LBUTTONUP:
         {
-            int firstRow = m_scrollBox->m_scrollPos;
-            int endRow = firstRow + m_rows;
-            if (firstRow < endRow)
+            for (int row = m_scrollBox->m_scrollPos; row < m_scrollBox->m_scrollPos + m_rows; ++row)
             {
-                for (int row = firstRow; row < endRow; ++row)
+                for (int col = 0; col < m_columns; ++col)
                 {
-                    int rowBase = row * m_columns;
-                    for (int col = 0; col < m_columns; ++col)
-                    {
-                        int index = rowBase + col;
-                        if (index >= m_count)
-                            continue;
-                        int cellHeight = m_iconRect.bottom;
-                        int cellWidth = m_iconRect.right;
-                        int y = m_iconsRect.top + (row - m_scrollBox->m_scrollPos) * cellHeight;
-                        int x = m_iconsRect.left + col * cellWidth;
-                        if (point.x < x || point.x > x + cellWidth || point.y < y || point.y > y + cellHeight)
-                            continue;
+                    int index = row * m_columns + col;
+                    if (index >= m_count)
+                        continue;
+                    int y = m_iconsRect.top + (row - m_scrollBox->m_scrollPos) * m_iconRect.bottom;
+                    int x = m_iconsRect.left + col * m_iconRect.right;
+                    if (point.x < x || point.x > x + m_iconRect.right || point.y < y || point.y > y + m_iconRect.bottom)
+                        continue;
 
-                        g_soundApi->PlaySoundByName(g_strClick, 0, 0);
-                        DWORD elapsed = GetTickCount() - m_lastClickTick;
-                        m_lastClickTick = GetTickCount();
-                        if (m_selected == index && elapsed <= 0x190)
-                        {
-                            sprintf(Buffer, m_saveFiles[m_selected].name);
-                            strcat(Buffer, ".sav");
-                            VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 3015, 5, 0, g_strSaveRequestTag,
-                                                                 strlen(Buffer) + 1, Buffer);
-                            m_refresh = 1;
-                            RequestScreenSwitch(0);
-                            return 1;
-                        }
-                        m_selected = index;
-                        RenderFiles();
+                    g_soundApi->PlaySoundByName(g_strClick, 0, 0);
+                    DWORD elapsed = GetTickCount() - m_lastClickTick;
+                    m_lastClickTick = GetTickCount();
+                    if (m_selected == index && elapsed <= 0x190)
+                    {
+                        sprintf(Buffer, m_saveFiles[m_selected].name);
+                        AppendSaveExtension(Buffer);
+                        VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 3015, 5, 0, g_strSaveRequestTag,
+                                                             strlen(Buffer) + 1, Buffer);
+                        m_refresh = 1;
+                        RequestScreenSwitch(0);
                         return 1;
                     }
+                    m_selected = index;
+                    RenderFiles();
+                    return 1;
                 }
             }
             break;
@@ -485,7 +482,7 @@ void __fastcall LoadGameButtonNotify(MenuButton *button, LoadGameWindow *window)
                 break;
             case 1:
                 sprintf(Buffer, window->m_saveFiles[window->m_selected].name);
-                strcat(Buffer, ".sav");
+                AppendSaveExtension(Buffer);
                 VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 3015, 5, 0, g_strSaveRequestTag,
                                                      strlen(Buffer) + 1, Buffer);
                 window->m_refresh = 1;
@@ -526,7 +523,7 @@ void __fastcall LoadGameEditFilesNotify(MenuTextPanel *panel, LoadGameWindow *wi
                 g_soundApi->PlaySoundByName(g_strClick_3, 0, 0);
                 char Buffer[256];
                 sprintf(Buffer, window->m_saveFiles[window->m_selected].name);
-                strcat(Buffer, ".sav");
+                AppendSaveExtension(Buffer);
                 VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 3015, 5, 0, g_strSaveRequestTag,
                                                      strlen(Buffer) + 1, Buffer);
                 window->m_refresh = 1;
