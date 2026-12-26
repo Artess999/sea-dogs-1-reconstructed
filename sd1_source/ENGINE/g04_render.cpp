@@ -25,13 +25,10 @@ BOOL CALLBACK G04_DDrawEnumCallback(GUID *lpGUID, LPSTR lpDescription, LPSTR lpD
     ENGINE *ctx = ViewAs<ENGINE>(lpContext);
     if (ctx->m_deviceCount != 0)
     {
-        GUID *dst = &ctx->m_deviceGuids[ctx->m_deviceCount];
-        *dst = *lpGUID;
+        ctx->m_deviceGuids[ctx->m_deviceCount] = *lpGUID;
     }
-    if (ctx->m_deviceNames != 0)
-    {
-        strcpy(ctx->m_deviceNames + 0x100 * ctx->m_deviceCount, lpDescription);
-    }
+    strcpy(ctx->m_deviceNames, lpDescription);
+    ctx->m_deviceNames += 0x100;
     ctx->m_deviceCount++;
     return 1;
 }
