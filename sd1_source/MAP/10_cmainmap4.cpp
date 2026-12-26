@@ -426,17 +426,13 @@ void CMainMap::DrawIslandsFlags()
     }
     catch (int e)
     {
-        if (g_log)
-        {
-            g_log->AppendTrace((void *)e);
-            g_log->AppendTrace(g_logDrawIslandsFlags);
-        }
+        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace(g_logDrawIslandsFlags);
         throw 0;
     }
     catch (...)
     {
-        if (g_log)
-            g_log->AppendTrace(g_logDrawIslandsFlags);
+        g_log->AppendTrace(g_logDrawIslandsFlags);
         throw;
     }
 }

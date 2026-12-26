@@ -2806,9 +2806,11 @@ index as unsigned
 (no zero guard), copy `m_mapRect`, offset it by `(int)m_mapPosX/Y`, and call
 `MapBlitClipped` with `g_flagTextures[flagIndex + nation * 10]` and
 `(int)((float)flagX - m_mapShiftX + m_mapPosX)`,
-`(int)((float)flagY - m_mapShiftY + m_mapPosY)`. Both catch blocks log
-`g_logDrawIslandsFlags` (`"void CMainMap::DrawIslandsFlags()"`) through `g_log`
-and rethrow.
+`(int)((float)flagY - m_mapShiftY + m_mapPosY)`. Both catch blocks call
+`g_log->AppendTrace` unconditionally (the reference has no `if (g_log)` null
+check; funclets `0x1000852f` and `0x10008563` load `g_log` and immediately
+dispatch the virtual call) and rethrow. Removing the guards restored the two
+catch funclets to the reference instruction stream.
 
 The previous 37.40% source declared the loop-body locals inside the loop block,
 declared `int nation`, guarded the modulo with `if (missing != 0)` (the reference
@@ -2826,11 +2828,10 @@ Naming recheck: the canonical symbol `?DrawIslandsFlags@CMainMap@@QAEXXZ` and
 reference string `"void CMainMap::DrawIslandsFlags()"` confirm the method; no
 reference string names the locals, so their semantic names are retained.
 
-Re-measured after a full rebuild: `.text 0x1926a bytes on both sides`; reccmp
-`--nolib` row **100.00% matching** (0x10008390, recomp 0x100069c0); overall
-Accuracy **94.57%**, Progress **92.67%**, Implemented **97.99% (195 / 199)**;
-`datacmp` 738 variables / 0 issues; `verexp` empty; annotations lint clean.
-`method_queue.py refresh` drops the row from the queue.
+Re-measured after a full rebuild: reccmp `--nolib` row **100.00% matching**
+(0x10008390, recomp 0x10006aa0); overall Accuracy **99.32%**, Progress
+**97.82%**, Implemented **98.49% (196 / 199)**. `method_queue.py refresh`
+drops the row from the queue.
 
 ## MapBlitRectAt functional identity and exact match (2026-12-25)
 
