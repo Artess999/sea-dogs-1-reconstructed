@@ -19,16 +19,15 @@ static int *TwnShipyardGold()
 // 0x10005270
 float TWN_SHIPYARD::GetRigPercent()
 {
-    TWN_GAME_SHIP *ship = reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip);
-    if (ship->m_maxRig <= 0)
-        ship->m_maxRig = 16;
+    if (reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->m_maxRig <= 0)
+        reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->m_maxRig = 16;
 
     float total = 0.0f;
-    int count = ship->m_maxRig;
+    int count = reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->m_maxRig;
     if (count > 0)
     {
-        int *mask = ship->m_rigDamage;
-        int rows = ship->m_maxRig;
+        int *mask = reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->m_rigDamage;
+        int rows = reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->m_maxRig;
         do
         {
             float cleared = 0.0f;

@@ -2428,3 +2428,27 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   confirms `int __thiscall TWN_TRADE::CalcShipWeight()`; no reference TOWN
   DLL string mentions the method or its locals, so the semantic names
   (`goods`, `total`, `sign`, `count`) are retained.
+
+## `TWN_SHIPYARD::GetRigPercent` exact match (2026-12-26)
+
+- Functional identity rechecked against REA IDA disassembly `0x10005270`
+  (149 bytes): clamp `m_maxRig` to 16 when non-positive, sum each rig row's
+  cleared-bit percentage over `m_maxRig` rows, convert `cleared` with
+  `(cleared * 0.03125f - 0.0625f) * 1.0666667f` clamped at zero, and return
+  `total / (float)count * 100.0f`.
+- The remaining 80.00% raw-matching residue was only a register swap: the
+  local `TWN_GAME_SHIP *ship` cache put the ship in `eax` and the count in
+  `ecx`, while the reference keeps the ship in `ecx` and the count in `eax`
+  (`mov ecx,[g_selectedShip]; mov eax,[ecx+0x7f0]`). Accessing
+  `reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)` directly lets VC6 CSE
+  the global load into `ecx` and reproduces every reference instruction.
+- `TWN_SHIPYARD::GetRigPercent` is now **100.00%** (raw matching 100.00%, zero
+  diff instructions) and drops out of the matching method queue; re-measured
+  TOWN Accuracy/Progress **99.75% / 99.75%**, Implemented **210 / 210**,
+  203/210 exact function rows, `.text` parity `0x1855a bytes on both sides`,
+  `datacmp` 862 variables / 0 issues, 10/10 vtables 100%, `verexp` empty,
+  `annotations_lint --strict` clean.
+- Naming recheck: decorated symbol `?GetRigPercent@TWN_SHIPYARD@@QAEMXZ`
+  confirms `float __thiscall TWN_SHIPYARD::GetRigPercent()`; no reference TOWN
+  DLL string mentions `GetRigPercent` or `TWN_SHIPYARD`, so the canonical name
+  is retained.
