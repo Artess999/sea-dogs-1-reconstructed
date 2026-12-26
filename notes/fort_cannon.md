@@ -74,7 +74,7 @@ markers.
 | 0x10001d90 | `FORT_CANNON::FireShot` (ballistic/cloud/gun/fgun events) | `?FireShot@FORT_CANNON@@QAEXHPAM@Z` | 83.02 |
 | 0x10002280 | `FORT_CANNON::AddTarget` | `?AddTarget@FORT_CANNON@@QAEKK@Z` | 100 |
 | 0x10002320 | `FORT_CANNON::SelectTarget` (angle/height/score select) | `?SelectTarget@FORT_CANNON@@QAEHHPAM@Z` | 60.81 |
-| 0x10002870 | `FORT_CANNON::ApplyDamage` (falloff, kill events, fort shot map) | `?ApplyDamage@FORT_CANNON@@QAEXMUVEC3@@KK@Z` | 93.00 |
+| 0x10002870 | `FORT_CANNON::ApplyDamage` (falloff, kill events, fort shot map) | `?ApplyDamage@FORT_CANNON@@QAEXMUVEC3@@KK@Z` | 93.87 |
 | 0x10002e50 | `FindMarker` (`#`/space scanner) | `FindMarker` | 100 |
 | 0x10002f10 | empty `FORT_CANNON_PATH` dtor | `??1FORT_CANNON_PATH@@QAE@XZ` | 100 |
 | 0x10002f20 | `FORT_CANNON_PATH` ctor (cwd + slash + dirs + interface.ini) | `??0FORT_CANNON_PATH@@QAE@PBD00@Z` | 100 |
@@ -245,16 +245,23 @@ markers.
    m_170 capture, `m_AC & 2`, range 225, non-zero, aim cos, height
    interpolation, candidate predicate, score modifiers, min distance/penalty,
    nearest-4 fallback and final y offset) is present and ordered as ref.
-5. **`FORT_CANNON::ApplyDamage` 93.00**: frame `0x34` matches and the stack
+5. **`FORT_CANNON::ApplyDamage` 93.87**: frame `0x34` matches and the stack
     slots line up (including `shotX`/`shotZ`/`launchY`, `velocityX`,
-    `velocityZ`, `sinPitch`, `cosPitch` slot reuse). Remaining difference:
-    reference keeps `cosPitch` in a stack slot (`fst`/reload around the gun
-    selection loop) and computes the X velocity inside the `best >= 0` branch,
-    while our compiler computes `velocityX` before that loop into the same
-    slot and keeps `cosPitch` in the x87 stack; the early `lea edi,
-    [ebx-0x10]` pointer form vs `[ebx-0x10]` loads and some scheduler order
-    around the loop also differ. The `dz`-then-`dx` falloff order and the
-    `char bitShift` form of the 2-bit health map now match; all event IDs
+    `velocityZ`, `sinPitch`, `cosPitch` slot reuse). Passing the first
+    `Send_Message(14, ..., &m_shots[shotIndex].pos.x)` argument as a pointer
+    directly (no `(dword)` cast) restores the reference `lea edi,[ebx-0x10]`
+    CSE and `[edi]` pos.x loads across the two message calls. Remaining
+    difference: reference keeps `cosPitch` in a stack slot (`fst`/reload around
+    the gun selection loop) and computes the X velocity inside the `best >= 0`
+    branch, while our compiler computes `velocityX` before that loop into the
+    same slot and keeps `cosPitch` in the x87 stack; putting the X velocity
+    inline in the branch lets the x87 allocator keep both `sinYaw` and
+    `cosPitch` in registers and shifts every later stack slot by 4 bytes
+    (86.24%), so the outer `velocityX` form is kept. Source-order, operand-order,
+    declaration-scope and flag experiments (`/Oa`, `/Op`, `/Ob1`, `/Ox`,
+    `/O2`, `-Zi`, `-G*`) did not reproduce the reference `cosPitch` spill and
+    changed the wider module report instead. The `dz`-then-`dx` falloff order
+    and the `char bitShift` form of the 2-bit health map match; all event IDs
     (`14`, `61610`, `513`, `a46` message strings), falloff math, gun launch
     variants, health-total/shot-count ratio, `m_fort->m_strength`/
     `m_shotHealthBits` and `UpdateExperience` thresholds are present.

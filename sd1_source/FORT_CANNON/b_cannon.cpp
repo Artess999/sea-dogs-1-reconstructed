@@ -717,7 +717,7 @@ void FORT_CANNON::ApplyDamage(float damage, CVECTOR pos, dword sourceId, dword t
             if (newHealth <= 0.0f)
             {
                 m_shots[shotIndex].m_health = 0.0f;
-                m_api->Send_Message(14, (dword)m_explosionId, 0, g_strFormatS, 12, (dword)&m_shots[shotIndex].pos.x);
+                m_api->Send_Message(14, (dword)m_explosionId, 0, g_strFormatS, 12, &m_shots[shotIndex].pos.x);
                 float shotYawSin = (float)sin(m_shots[shotIndex].m_yaw);
                 float shotYawCos = (float)cos(m_shots[shotIndex].m_yaw);
                 m_api->Send_Message(61610, sourceId, m_id, g_strFormatFffff, m_shots[shotIndex].pos.x,
