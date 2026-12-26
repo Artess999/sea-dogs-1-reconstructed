@@ -2,17 +2,16 @@
 
 Status: **IN PROGRESS** (2026-12-26). 18/18 module bodies implemented and
 matched, `datacmp` 0 issues (0 variables), `verexp` empty, all three vtables
-100, PE audit clean. `Init` and `Realize` are closed at raw 100.00; two raw
-rows remain open (`ProcessMessage` 57.72 and `Execute` 97.06), which are also
-the effective open rows. Both remaining rows are compiler codegen tie-breaks
-(FPU scheduling, register roles and stack-slot materialization), and no
-statement is missing.
+100, PE audit clean. `Init`, `Realize` and `Execute` are closed at raw 100.00;
+one raw row remains open (`ProcessMessage` 57.72), which is also the effective
+open row. It is a compiler codegen tie-break (register roles and stack-slot
+materialization), and no statement is missing.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.49%**, Progress **97.49%**, Implemented 18/18 |
+| `reccmp --nolib` | Accuracy **97.65%**, Progress **97.65%**, Implemented 18/18 |
 | `datacmp --all` | 0 variables, 0 issues |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% |
@@ -48,7 +47,7 @@ code is the prefix `0x10001000..0x1000197d`; `0x10001980` is `??3`
 | 0x10001200 | derived `Init(api)` (232 B) | `?Init@FIREPLACE2@@UAEKPAX@Z` | 100 |
 | 0x100012f0 | derived `Realize(delta, long)` - animation + rotated triangles (793 B) | `?Realize@FIREPLACE2@@UAEJKJ@Z` | 100 |
 | 0x10001610 | derived `ProcessMessage` (620 B) | `?ProcessMessage@FIREPLACE2@@UAEKPAE@Z` | 57.72 |
-| 0x10001880 | derived `Execute(delta)` (253 B) | `?Execute@FIREPLACE2@@UAEKK@Z` | 97.06 |
+| 0x10001880 | derived `Execute(delta)` (253 B) | `?Execute@FIREPLACE2@@UAEKK@Z` | 100 |
 
 The second translation unit (`FIREPLACE2_TU2.cpp`) is an empty object, the same
 pattern as `FIRE`, `FIRE1` and `Fakels_Group`; it reproduces the two
@@ -152,9 +151,10 @@ position at `+0x0C`, colour at `+0x24`, and the two floats at `+0x30`/`+0x34`.
   sets `m_180 = 1` and returns 1.
 - `Execute`: returns -1 until `m_180`; first call (`m_181 == 0`) sets `m_181 = 1`
   and returns 0; otherwise calls `rand()` (result discarded), clears `m_181`,
-  and if `m_174 > 0` with `frames = m_174`: `dx = (double)delta / (double)frames
-  * m_178`, `dz = (double)delta / (double)frames * m_17C`, subtracts them from
-  `m_178`/`m_17C`, adds them to `m_18C`/`m_190`; when `m_194->m_30 < 0.75f`
+  and if `m_174 > 0` with `frames = m_174`: `float ratio =
+  (float)((double)delta / (double)frames)`, `dx = ratio * m_178`,
+  `dz = ratio * m_17C`, subtracts them from `m_178`/`m_17C`, adds them to
+  `m_18C`/`m_190`; when `m_194->m_30 < 0.75f`
   moves it toward 0.75 by `(0.75f - m_30) * (double)delta / (double)frames`;
   then `m_174 = frames - delta`. Returns 1.
 
@@ -185,18 +185,16 @@ position at `+0x0C`, colour at `+0x24`, and the two floats at `+0x30`/`+0x34`.
    because `/Ow` lowers this row to 48.32; `Init` opts in per function). All field
    writes, zero checks, renderer calls and node fields are present with the
    same values.
-3. **`Execute` 97.06.** Declaring `long remainingFrames = m_fadeFrames;` before
-   the branch and computing/updating `deltaX` before `deltaZ` restored the
-   reference's register roles (ecx = frames, edx = node pointer), stack spill
-   of frames and instruction order. One pair remains: the reference duplicates
-   the x87 ratio (`fld st(0); fmul [m_178]`), ours pushes the field first (`fld
-   [m_178]; fmul st(1)`); the values, control flow and all stores match.
-   Compiler-source reading (`c2/lower/lower_x87_binary_op.c`,
-   `c2/x87/x87_eliminate_fld_stack_copy.c`) shows these are the two legal
-   commutative-multiply stack forms; both leave the same stack before the
-   `fstp [deltaX]`. Swapping the source operands, removing/reordering the
-   ratio locals, changing casts, and compound-assigning the scale all build
-   to the same pair, so this is a VC6 x87 tie-break residue.
+3. **`Execute` raw 100 (closed 2026-12-26).** Declaring `long remainingFrames
+   = m_fadeFrames;` before the branch and computing/updating `deltaX` before
+   `deltaZ` restores the reference's register roles (ecx = frames, edx = node
+   pointer), stack spill of frames and instruction order. Declaring the shared
+   quotient as `float ratio` selects the reference's x87 multiply form
+   (`fld st(0); fmul [m_178]`) instead of the double-ratio tie-break (`fld
+   [m_178]; fmul st(1)`). Compiler-source reading
+   (`c2/lower/lower_x87_binary_op.c`, `c2/x87/x87_arith_peephole.c`) confirms
+   the two commutative-multiply stack forms; the float-typed ratio matches the
+   reference stream at 100%.
 
 ## Missed-method audit
 

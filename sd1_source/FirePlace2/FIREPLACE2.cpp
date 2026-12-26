@@ -298,10 +298,10 @@ dword FIREPLACE2::Execute(dword delta)
     {
         double deltaTime = (double)delta;
         double frameCount = (double)remainingFrames;
-        double ratio = deltaTime / frameCount;
-        float deltaX = (float)(ratio * m_remainingX);
+        float ratio = (float)(deltaTime / frameCount);
+        float deltaX = ratio * m_remainingX;
         m_remainingX -= deltaX;
-        float deltaZ = (float)(ratio * m_remainingZ);
+        float deltaZ = ratio * m_remainingZ;
         m_remainingZ -= deltaZ;
         m_radius += deltaX;
         m_height += deltaZ;
