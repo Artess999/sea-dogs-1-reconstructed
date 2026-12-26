@@ -239,7 +239,7 @@ public:
     virtual dword Execute(dword delta);
 
     void OpenFile(const char *filename);
-    void ParseRecords(void *data, int count);
+    void ParseRecords(CINEMA_RECORD *data, int count);
     dword CreateEvent(CINEMA_RECORD record, void *payload);
     dword Advance(float *time);
     dword ApplyEvent(CINEMA_RECORD record, void *payload);

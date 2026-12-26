@@ -32,7 +32,7 @@ exist yet, so only the reference side is measured.
 | `CANNON` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 53/51, 0xa1fe8 74/72, 0xb20ff 7/6, 0xc1c7b 2/0, 0x131f62 5/3 |
 | `CHARACTER_EDITOR` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 49/48, 0xa1fe8 51/43, 0xc1c7b 1/0 |
 | `Cinema` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
-| `CinemaSun` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 8 | 8 | - | - | - |
+| `CinemaSun` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0x606c7 | - | 0x606c7 1/0 |
 | `coordinator` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `CORE` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 66/65, 0xa1fe8 72/70, 0xb20ff 9/11, 0xc1c7b 1/0 |
 | `DAMAGE` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |

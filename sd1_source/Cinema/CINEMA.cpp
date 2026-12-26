@@ -881,7 +881,7 @@ void CINEMA_FRAME::OpenFile(const char *FileName)
     byte *recordData = (byte *)operator new(dataSize);
     memset(recordData, 0, dataSize);
     file.read((char *)recordData, dataSize);
-    ParseRecords(recordData, header.recordCount);
+    ParseRecords((CINEMA_RECORD *)recordData, header.recordCount);
     operator delete(recordData);
 
     if (m_trackCount > 0)
@@ -904,29 +904,28 @@ void CINEMA_FRAME::OpenFile(const char *FileName)
 }
 
 // 0x10002d90
-void CINEMA_FRAME::ParseRecords(void *data, int count)
+void CINEMA_FRAME::ParseRecords(CINEMA_RECORD *data, int count)
 {
     CINEMA_RECORD *record;
-    CINEMA_RECORD *sourceRecord;
+    CINEMA_RECORD *startRecord = data;
     CINEMA_RECORD *destRecord;
     byte *payload;
     int totalSize = 0;
 
     m_recordCount = count;
-    sourceRecord = (CINEMA_RECORD *)data;
 
     for (int i = count; i > 0; --i)
     {
-        record = sourceRecord;
-        sourceRecord = record->AfterHeader();
+        record = data;
+        data = record->AfterHeader();
         if (record->size == 0)
         {
             payload = 0;
         }
         else
         {
-            payload = sourceRecord->Bytes();
-            sourceRecord = sourceRecord->Advance(record->size);
+            payload = data->Bytes();
+            data = data->Advance(record->size);
         }
         if (record->time == 0)
         {
@@ -944,19 +943,19 @@ void CINEMA_FRAME::ParseRecords(void *data, int count)
     memset(m_records, 0, totalSize);
 
     destRecord = m_records;
-    sourceRecord = (CINEMA_RECORD *)data;
+    data = startRecord;
     for (int j = count; j > 0; --j)
     {
-        record = sourceRecord;
-        sourceRecord = record->AfterHeader();
+        record = data;
+        data = record->AfterHeader();
         if (record->size == 0)
         {
             payload = 0;
         }
         else
         {
-            payload = sourceRecord->Bytes();
-            sourceRecord = sourceRecord->Advance(record->size);
+            payload = data->Bytes();
+            data = data->Advance(record->size);
         }
         if (record->time != 0)
         {

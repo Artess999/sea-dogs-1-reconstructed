@@ -1,19 +1,18 @@
 # Cinema - cutscene / in-engine cinema controller
 
-Status: **IN PROGRESS** (2026-12-23). **39/39** implemented,
+Status: **CLOSED** (2026-12-26). **39/39** implemented,
 `datacmp` **100 variables / 0 issues**, `verexp` empty, all **4** catalogued
 vtables **100%**, `.text` parity between accepted and analysis builds, and the
 PE audit clean in the module range (`gap-unexplained 0`, `0 strong` structural
-starts). Thirty-eight of the 39 function rows and all four vtable rows are exact
-100.00%; `ParseRecords` is the remaining raw open row at 97.09%. Accuracy is
-**99.93%**, Progress **99.93%**.
+starts). All **39** function rows and all four vtable rows are exact 100.00%.
+Accuracy is **100.00%**, Progress **100.00%**.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.93%**, Progress **99.93%**, Implemented **39 / 39** (`function_count` 39) |
-| exact rows | **38 / 39** functions + **4 / 4** vtables at raw 100.00%; open raw row: `ParseRecords` 97.09 |
+| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented **39 / 39** (`function_count` 39) |
+| exact rows | **39 / 39** functions + **4 / 4** vtables at raw 100.00% |
 | `reccmp-datacmp --all --verbose` | **100 variables, 0 issues** (all module `.data`/`.bss` globals and strings + `filebuf::openprot` MATCH; `g_bss_DFFC` zero and `g_bss_E000/E004` uninitialized MATCH) |
 | `reccmp-verexp` | empty |
 | `reccmp-vtable` | **4 tables, 100%** (`0x1000c0c8` CINEMA, `0x1000c0ec` Entity, `0x1000c11c` CINEMA_FRAME, `0x1000c188` ifstream) |
@@ -107,7 +106,7 @@ accepted/analysis parity.
 | 0x10002860 | 447 | CINEMA_FRAME::Init | 100.00 |
 | 0x10002A20 | 396 | CINEMA_FRAME::~CINEMA_FRAME | 100.00 |
 | 0x10002BB0 | 468 | CINEMA_FRAME::OpenFile | 100.00 |
-| 0x10002D90 | 444 | CINEMA_FRAME::ParseRecords | 97.09 |
+| 0x10002D90 | 444 | CINEMA_FRAME::ParseRecords | 100.00 |
 | 0x10002F50 | 266 | CINEMA_FRAME::CreateEventA | 100.00 |
 | 0x10003060 | 238 | CINEMA_FRAME::Advance | 100.00 |
 | 0x10003150 | 3229 | CINEMA_FRAME::ApplyEvent | 100.00 |
@@ -165,12 +164,21 @@ Current cleanup and layout fixes:
   directly to `coord->SetFloat` instead of the `DwordBitsToFloat` union helper
   aligns the live-range preferences for case 6's flag-coordinate copies and
   vtable temporaries. All 1084 instructions and branch schedules match.
-- **`CINEMA_FRAME::ParseRecords` 92.86 -> 97.09.** After `destRecord` advances
-  past the record header, the event id is written through
+- **`CINEMA_FRAME::ParseRecords` 92.86 -> 97.09 -> 100.00.** After `destRecord`
+  advances past the record header, the event id is written through
   `((CINEMA_ID_PAYLOAD *)destRecord)->id` before `destRecord->Advance(sizeof(dword))`.
   This restores the reference separate `add ebp,0xc`/`add ebp,4` and
-  `mov [ebp-4],eax` event-record stores; the loop-counter/input-base slot swap
-  remains.
+  `mov [ebp-4],eax` event-record stores. The final slot order comes from the
+  parameter type and iterator form: `ParseRecords` takes `CINEMA_RECORD *data`
+  (`reccmp/annotations/Cinema.cpp` symbol
+  `?ParseRecords@CINEMA_FRAME@@QAEXPAUCINEMA_RECORD@@H@Z`) and advances that
+  parameter directly as the record-stream cursor in each loop, saving the
+  original start in the `startRecord` local (`startRecord = data;` then
+  `data = startRecord;` before the second pass). This makes the parameter's
+  incoming slot dead after the prologue, so `pack_stack_slots` colours the
+  first loop counter into the dead `data` argument slot (`[esp+0x1c]`), while
+  the saved start pointer occupies the local slot (`[esp+0x10]`). All 444 bytes
+  and every instruction now match the reference.
 - **`CINEMA_FRAME::LoadModel` 92.59 -> 100.00.** Updated the `GetBounds` call
   to the shared `SERVICE` pointer signature and inlined it into the `m_radius`
   expression (no `meshRadius` local), which restores the reference scheduler
@@ -189,20 +197,10 @@ Current cleanup and layout fixes:
   address is `view+0x10`; writing it at `+0x14` left the camera FOV unset and
   reduced the cutscene to a background gradient.
 
-Remaining open residue in the current report:
-
-- **`CINEMA_FRAME::ParseRecords` 97.09.** Both loops, size arithmetic, payload
-  branches, `ApplyEvent`/`CreateEvent` calls and output layout match; the
-  event-record branch now writes the id payload after `AfterHeader()` via
-  `CINEMA_ID_PAYLOAD` before the 4-byte `Advance`, which reproduces the
-  reference `add ebp,0xc; add ebp,4; ... mov [ebp-4],eax` sequence. Residual:
-  the first-loop count/data stack slots are swapped (`[esp+0x10]`/`[esp+0x1c]`):
-  the reference stores the input base pointer at `[esp+0x10]` and reuses the
-  incoming `data` slot `[esp+0x1c]` for the loop counter, while ours stores the
-  loop counter in `[esp+0x10]` and reloads `data` from `[esp+0x1c]` after
-  `memset`. Experimented with local base-pointer forms and `CINEMA_ID_PAYLOAD`
-  style casts; VC6 rematerializes the base copy to the incoming slot, so the
-  slot swap remains a source-shape residue.
+Remaining open residue in the current report: none. The last `ParseRecords`
+slot swap was resolved by making the record cursor the typed `data` parameter
+itself and saving the initial pointer in `startRecord`; every function and
+vtable row is 100.00%.
 
 ## Audit evidence (module range and outside)
 
