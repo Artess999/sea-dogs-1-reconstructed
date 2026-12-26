@@ -124,76 +124,65 @@ void ENGINE_LIGHT_CACHE::RealizeNode(G10_LAYER_NODE *node, int, int layerSlot)
 // 0x415FC0: realize one layer slot's nodes into its light cluster.
 void ENGINE_LIGHT_CACHE::RealizeLayer(int layerSlot, int, int)
 {
+    int i;
+    int j;
+    int n;
     int layerIndex = G10_Server()->GetCoreIndex(layerSlot);
     if (layerIndex < 0)
         return;
 
-    int i;
-    int j;
-    int n;
     G10_RENDER_CLUSTER *cluster = &clusters[layerSlot];
+    ENGINE_LIGHT_ITEM **items = cluster->items;
 
     // First pass: swap every dynamic (bit 2) item with following non-dynamic
     // items, keeping the slot-to-item id table in sync.
     for (i = 0; i < cluster->count; ++i)
     {
-        if ((cluster->items[i]->flags & 2) == 0)
+        if ((items[i]->flags & 2) == 0)
             continue;
-        int count = cluster->count;
-        for (j = i + 1; j < count; ++j)
+        for (j = i + 1; j < cluster->count; ++j)
         {
-            if (cluster->items[j]->flags & 2)
+            if (items[j]->flags & 2)
                 continue;
 
             int slotIndex1 = 0;
-            while (slotIndex1 < 64 && cluster->ids[slotIndex1] != i)
+            while (slotIndex1 < 64 && clusters[layerSlot].ids[slotIndex1] != i)
                 ++slotIndex1;
             int slotIndex2 = 0;
-            while (slotIndex2 < 64 && cluster->ids[slotIndex2] != j)
+            while (slotIndex2 < 64 && clusters[layerSlot].ids[slotIndex2] != j)
                 ++slotIndex2;
 
-            ENGINE_LIGHT_ITEM *tmp = cluster->items[i];
-            cluster->items[i] = cluster->items[j];
-            cluster->items[j] = tmp;
-            cluster->ids[slotIndex1] = j;
-            cluster->ids[slotIndex2] = i;
-            count = cluster->count;
+            ENGINE_LIGHT_ITEM *tmp = items[i];
+            items[i] = items[j];
+            items[j] = tmp;
+            clusters[layerSlot].ids[slotIndex1] = j;
+            clusters[layerSlot].ids[slotIndex2] = i;
         }
     }
 
     // Find the first settled item that has to stay dynamic.
-    int dynamicStart = 0;
+    for (i = 0; i < cluster->count; ++i)
     {
-        int count = cluster->count;
-        i = 0;
-        if (count > 0)
-        {
-            for (; i < count; ++i)
-            {
-                ENGINE_LIGHT_ITEM *item = cluster->items[i];
-                if ((item->flags & 2) == 0)
-                    continue;
-                float dx = item->unk_50 - item->x;
-                float dy = item->unk_54 - item->y;
-                float dz = item->unk_58 - item->z;
-                float dist = (float)sqrt((double)(dz * dz + dy * dy + dx * dx));
-                if (dist > 0.029999999f)
-                    break;
-                if (fabs(item->unk_44 - item->scale) > 0.05000000074505806)
-                    break;
-                float dot = item->unk_70 * item->unk_20 + item->unk_6C * item->unk_1C + item->unk_68 * item->unk_18;
-                if (dot < 0.995f)
-                    break;
-            }
-        }
-        dynamicStart = i;
+        ENGINE_LIGHT_ITEM *item = items[i];
+        if ((item->flags & 2) == 0)
+            continue;
+        float dx = item->unk_50 - item->x;
+        float dy = item->unk_54 - item->y;
+        float dz = item->unk_58 - item->z;
+        float dist = (float)sqrt((double)(dz * dz + dy * dy + dx * dx));
+        if (dist > 0.029999999f)
+            break;
+        if (fabs(item->unk_44 - item->scale) > 0.05000000074505806)
+            break;
+        float dot = item->unk_70 * item->unk_20 + item->unk_6C * item->unk_1C + item->unk_68 * item->unk_18;
+        if (dot < 0.995f)
+            break;
     }
+    int dynamicStart = i;
 
-    LAYER *layer = g_server.m_layerPtrs[layerIndex];
-    int nodeCount = layer->m_entityCount;
-    for (n = 0; n < nodeCount; ++n)
+    for (n = 0; n < g_server.m_layerPtrs[layerIndex]->m_entityCount; ++n)
     {
-        G10_LAYER_NODE *node = (G10_LAYER_NODE *)layer->m_nodes[n];
+        G10_LAYER_NODE *node = g_server.m_layerPtrs[layerIndex]->m_nodes[n];
         dword flags = node->u.f.flags;
         if ((flags & 2) == 0 || (flags & 0x0C00) == 0 || (flags & 0x2000) == 0 || node->u.f.meshRef.meshId == -1)
             continue;
@@ -208,6 +197,9 @@ void ENGINE_LIGHT_CACHE::RealizeLayer(int layerSlot, int, int)
         }
         else
         {
+            float dx = node->oldMatrix[3][0] - node->matrix[3][0];
+            float dy = node->oldMatrix[3][1] - node->matrix[3][1];
+            float dz = node->oldMatrix[3][2] - node->matrix[3][2];
             float dot = node->oldMatrix[2][2] * node->matrix[2][2] + node->matrix[2][1] * node->oldMatrix[2][1]
                         + node->matrix[2][0] * node->oldMatrix[2][0];
             if (dot <= 0.9996f)
@@ -216,9 +208,6 @@ void ENGINE_LIGHT_CACHE::RealizeLayer(int layerSlot, int, int)
             }
             else
             {
-                float dx = node->oldMatrix[3][0] - node->matrix[3][0];
-                float dy = node->oldMatrix[3][1] - node->matrix[3][1];
-                float dz = node->oldMatrix[3][2] - node->matrix[3][2];
                 float dist = (float)sqrt((double)(dz * dz + dy * dy + dx * dx));
                 if (dist >= 0.029999999f)
                     update = true;
@@ -229,70 +218,56 @@ void ENGINE_LIGHT_CACHE::RealizeLayer(int layerSlot, int, int)
             continue;
 
         memcpy(node->oldMatrix, node->matrix, 0x40);
-        int meshId = node->u.f.meshRef.meshId;
-        for (i = cluster->count - 1; i >= 0; --i)
-            cluster->items[i]->RemoveMesh(meshId);
+        for (j = cluster->count - 1; j > -1; --j)
+            items[j]->RemoveMesh(node->u.f.meshRef.meshId);
 
-        for (i = 0; i < cluster->count; ++i)
+        for (j = 0; j < cluster->count; ++j)
         {
-            ENGINE_LIGHT_ITEM *item = cluster->items[i];
             if (node->u.f.flags & 0x400)
             {
-                item->ApplyDiffuse(1, layerSlot, node);
+                items[j]->ApplyDiffuse(1, layerSlot, node);
             }
-            else if (cache->m_records[meshId].m_frames[0]->m_length <= 0)
+            else if (cache->m_records[node->u.f.meshRef.meshId].m_frames[0]->m_length > 0)
             {
-                item->ApplyDiffuse(2, layerSlot, node);
+                items[j]->ApplySpecular(layerSlot, node);
             }
             else
             {
-                item->ApplySpecular(layerSlot, node);
+                items[j]->ApplyDiffuse(2, layerSlot, node);
             }
         }
     }
 
     // Discard outdated items at and after dynamicStart.
-    int count = cluster->count;
-    if (count - 1 > dynamicStart - 1)
-    {
-        for (i = count - 1; i >= dynamicStart; --i)
-            cluster->items[i]->FreeData();
-    }
+    for (i = cluster->count - 1; i > dynamicStart - 1; --i)
+        items[i]->FreeData();
 
     // Refresh the remaining dynamic items and snapshot their state.
-    layer = g_server.m_layerPtrs[layerIndex];
-    nodeCount = layer->m_entityCount;
-    for (n = 0; n < nodeCount; ++n)
+    for (n = 0; n < g_server.m_layerPtrs[layerIndex]->m_entityCount; ++n)
     {
-        G10_LAYER_NODE *node = (G10_LAYER_NODE *)layer->m_nodes[n];
+        G10_LAYER_NODE *node = g_server.m_layerPtrs[layerIndex]->m_nodes[n];
         dword flags = node->u.f.flags;
         if ((flags & 2) == 0 || node->u.f.meshRef.meshId == -1 || (flags & 0x0C00) == 0 || (flags & 0x2000) == 0)
             continue;
 
         node->u.f.flags = flags & ~0x2000u;
-        int k = dynamicStart;
-        for (i = dynamicStart; i < cluster->count; ++i, ++k)
+        for (j = dynamicStart; j < cluster->count; ++j)
         {
-            ENGINE_LIGHT_ITEM *item = cluster->items[i];
             if (node->u.f.flags & 0x400)
             {
-                item->ApplyDiffuse(1, layerSlot, node);
+                items[j]->ApplyDiffuse(1, layerSlot, node);
             }
-            else if (cache->m_records[node->u.f.meshRef.meshId].m_frames[0]->m_length <= 0)
+            else if (cache->m_records[node->u.f.meshRef.meshId].m_frames[0]->m_length > 0)
             {
-                item->ApplyDiffuse(2, layerSlot, node);
+                items[j]->ApplySpecular(layerSlot, node);
             }
             else
             {
-                item->ApplySpecular(layerSlot, node);
+                items[j]->ApplyDiffuse(2, layerSlot, node);
             }
-            item->unk_50 = item->x;
-            item->unk_54 = item->y;
-            item->unk_58 = item->z;
-            item->unk_68 = item->unk_18;
-            item->unk_6C = item->unk_1C;
-            item->unk_70 = item->unk_20;
-            item->unk_44 = item->scale;
+            memcpy(&items[j]->unk_50, &items[j]->x, 12);
+            memcpy(&items[j]->unk_68, &items[j]->unk_18, 12);
+            items[j]->unk_44 = items[j]->scale;
         }
     }
 }
