@@ -3023,3 +3023,33 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
   **502 variables / 0 issues**, `verexp`/vtable rows unchanged;
   `update_html.py ENGINE` refreshed the canonical and full reports and the
   index. The method remains below 100 and is marked done in the queue.
+
+## ENGINE_G12_RENDERER::ClipPolygonVertices (2026-12-26)
+
+- `ENGINE_G12_RENDERER::ClipPolygonVertices` (`0x41CAE0`) remains at
+  **88.79%** (`0x424160` recomp, 536 reference instructions / 534 ours). The
+  reconstruction is functionally complete: all control flow, vertex
+  interpolation, color-lerp arithmetic, loop/copy paths, constants and
+  `__ftol` conversions are present and match the reference semantics; the
+  method is below 100 only through VC6 x87/integer tie-breaks.
+- Residue: the reference frame places `curDist` at `[esp+0x28]` (shared with
+  `intersectionA.x`) while our build puts it at `[esp+0x14]` because
+  `pack_stack_slots`/`join_or_create_stack_slot` group the stack symbols
+  differently; this changes the scheduler window for the two color-lerp
+  blocks. The reference computes `blend2` with
+  `fld st(1); fsub st,st(1); fdivp st(2),st; fstp st(0)`, while our build
+  uses the `fsubr st(1); fdivp st(1),st` equivalent. The remaining differences
+  are operand-load order in two float plane-distance terms and register/slot
+  rotation in the `color1` lerp blocks (the `color0` blocks match).
+- Source-shape experiments: pointer locals (worse), explicit distances as
+  `double`, `float` blends, cast variants, intermediate channel variables,
+  reversed/permuted commutative distance/color statements, declaration and
+  scope moves, array intersection storage, and local renames all leave the
+  residue or lower the match; RTM and SP3 back ends produce the same result
+  for this TU. Compiler-source checks point to the x87 regalloc/scheduler
+  (`c2/regalloc`, `c2/sched/sched_fp_*`) and stack-slot packing (`c2/frame`)
+  tie-breaks rather than a missing statement.
+- Naming recheck: the canonical symbol is
+  `?ClipPolygonVertices@ENGINE_G12_RENDERER@@QAEHPAUENGINE_G12_VERTEX@@PBMMH@Z`;
+  reference strings do not name the method or parameters. The method stays
+  below 100 and is marked done in the queue.
