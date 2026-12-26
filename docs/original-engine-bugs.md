@@ -758,3 +758,22 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
   (entity/owner parameter) instead of a deterministic id; the rest of the
   call is valid. Reconstruction status: preserved (`float out[4]` with
   uninitialized `out[3]`) to match `ref/`.
+
+### 41. `FALL::Execute` reads an uninitialized target slot when state bit 0 is clear (`FALL`, `0x10001210`)
+
+- Source: `sd1_source/FALL/b_fall.cpp`, `FALL::Execute`, target-list setup
+  (`long targets[4]; int targetCount = 0;`).
+- The code fills `targets[targetCount]` with `"island"`/`"fort"` handles and
+  conditionally writes `"model"` only when `m_state & 1` is set, but then
+  unconditionally tests `targets[targetCount] != -1` and increments
+  `targetCount` when true. With `m_state & 1` clear, `targets[targetCount]`
+  was never written, so the comparison reads uninitialized stack data; a
+  non-`-1` value also leaves that garbage entry in the list passed to
+  `QueryCollision` before the terminating `-1`.
+- Evidence: `ref/rea/ida/FALL/asm/10001210.asm` at `0x10001c78` (`test byte
+  ptr [ebp+158h], 1; jz 0x10001c9e`), `0x10001c9e` (`mov edx,[esp+ecx*4+...]`
+  reading the slot with no preceding store), and `0x10001c9e..0x10001cad`
+  comparing against `-1` and incrementing `ecx`.
+- Effect: the collision filter array can include an arbitrary stack value and
+  the `QueryCollision` target count can vary with leftover stack contents;
+  reconstruction status: preserved verbatim to match `ref/`.

@@ -83,9 +83,7 @@ public:
     char pad_0C4[0x40];   // +0x0C4 .. +0x103
     dword unk_104[3];     // +0x104 .. +0x10F
     char pad_110[0x0C];   // +0x110 .. +0x11B
-    float m_halfExtentX;  // +0x11C
-    float m_halfExtentY;  // +0x120
-    float m_halfExtentZ;  // +0x124
+    CVECTOR m_size;       // +0x11C
     char pad_128[0x18];   // +0x128 .. +0x13F
 
     union
