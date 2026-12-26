@@ -11,16 +11,6 @@
 #include "SHIP.h"
 #include "game_views.h"
 
-struct SHIP_VECTOR_FROM_FLOATS : CVECTOR
-{
-    SHIP_VECTOR_FROM_FLOATS(float xValue, float yValue, float zValue)
-    {
-        x = xValue;
-        y = yValue;
-        z = zValue;
-    }
-};
-
 struct SHIP_DATE_PAYLOAD
 {
     dword unk_00;
@@ -315,8 +305,8 @@ dword SHIP::Execute(dword delta)
         for (int settleIteration = 0; settleIteration < 200; ++settleIteration)
         {
             m_renderService->UpdateEntityTransform(m_id);
-            m_state.m_pos = SHIP_VECTOR_FROM_FLOATS(m_value[0], m_value[1], m_value[2]);
-            m_state.m_ang = SHIP_VECTOR_FROM_FLOATS(m_value[3], m_value[4], m_value[5]);
+            m_state.m_pos = CVECTOR(m_value[0], m_value[1], m_value[2]);
+            m_state.m_ang = CVECTOR(m_value[3], m_value[4], m_value[5]);
             WaveMotion(0.03f);
             m_value[0] = m_state.m_pos.x;
             m_value[1] = m_state.m_pos.y;
@@ -1382,7 +1372,7 @@ int SHIP::LoadDef()
             m_box.x = (float)fabs(entity->m_min.x) + entity->m_max.x;
             m_box.y = (float)fabs(entity->m_min.y) + entity->m_max.y;
             m_box.z = (float)fabs(entity->m_min.z) + entity->m_max.z;
-            m_meshOffset = SHIP_VECTOR_FROM_FLOATS(entity->m_destX, entity->m_destY, entity->m_destZ);
+            m_meshOffset = CVECTOR(entity->m_destX, entity->m_destY, entity->m_destZ);
             m_radius = entity->m_radius;
 
             dword damageDefIndex = entity->m_damageIndex + 1;

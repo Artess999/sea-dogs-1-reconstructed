@@ -349,3 +349,14 @@ matches the reference ascending order). No logic change; SHIP `reccmp --nolib`
 is Accuracy **94.67%**, Progress **94.67%**, Implemented **100.00% (59 / 59)**;
 `datacmp` 174 variables / 0 issues; vtables 5 tables / 100%; `.text` parity
 `0x174da`.
+
+## SHIP_VECTOR_FROM_FLOATS removal (2026-12-26)
+
+- Removed the local `SHIP_VECTOR_FROM_FLOATS : CVECTOR` helper from
+  `sd1_source/SHIP/c_ship.cpp`. `SHIP::Execute` and `SHIP::LoadDef` now assign
+  the shared `CVECTOR(x, y, z)` directly at the three call sites.
+- Verification: `reccmp --nolib` has no row changes (`SHIP::Execute` remains
+  **99.79%**, `SHIP::LoadDef` **88.34%**); SHIP Accuracy/Progress
+  **94.85% / 94.85%**, Implemented **100.00% (59 / 59)**,
+  `reccmp-datacmp --all --verbose` **174 variables / 0 issues**, `.text` parity
+  **0x185ca bytes on both sides**.
