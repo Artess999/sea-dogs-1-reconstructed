@@ -1310,8 +1310,9 @@ void SAIL_MESH_LOD0::Advance(int delta)
         {
             SAIL_RENDER_VERTEX *render = m_render;
             dword noiseIndex = g_noiseIndex & 0x3FFF;
-            render[10].force = (float)g_noise[noiseIndex] * m_turbulence;
+            int sample0 = g_noise[noiseIndex];
             noiseIndex = (noiseIndex + 1) & 0x3FFF;
+            render[10].force = (float)sample0 * m_turbulence;
             render[12].force = (float)g_noise[noiseIndex] * m_turbulence;
             noiseIndex = (noiseIndex + 1) & 0x3FFF;
             render[14].force = (float)g_noise[noiseIndex] * m_turbulence;
@@ -1321,10 +1322,11 @@ void SAIL_MESH_LOD0::Advance(int delta)
         }
         else if (currentLevel == 0)
         {
-            SAIL_RENDER_VERTEX *render = m_render;
             dword noiseIndex = g_noiseIndex & 0x3FFF;
-            render[5].force = (float)g_noise[noiseIndex] * m_turbulence;
+            int sample0 = g_noise[noiseIndex];
+            SAIL_RENDER_VERTEX *render = m_render;
             noiseIndex = (noiseIndex + 1) & 0x3FFF;
+            render[5].force = (float)sample0 * m_turbulence;
             render[6].force = (float)g_noise[noiseIndex] * m_turbulence;
             noiseIndex = (noiseIndex + 1) & 0x3FFF;
             render[7].force = (float)g_noise[noiseIndex] * m_turbulence;

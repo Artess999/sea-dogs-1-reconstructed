@@ -180,10 +180,14 @@ Reverse-engineered layout:
   level-1 interior rows 12 and 14 include their fourth neighbor and omit the
   velocity smoothing pass present on the edge rows), and the `> 100` branch
   is written first so VC6 lays out the scaled-helper blocks before the commit
-  blocks. `SAIL_MESH_LOD0::Advance` is now 99.16%; only noise-block
-  instruction scheduling/register assignment (first sample/pointer load order
-  and tail-merged `g_noiseIndex` store) and the resulting early-branch
-  displacement remain. `SAIL_MESH_LOD1_LOW::Advance` matches 100.00%: the
+  blocks. `SAIL_MESH_LOD0::Advance` is at 99.39%: both noise branches compute
+  the first sample through a staged `sample0` local before loading `render`;
+  the remaining divergence is level-1 scheduling/register choice (the render
+  pointer load is hoisted before the mask/first sample, the first sample uses
+  `edx`, and `inc ecx` precedes `fild`) plus the tail-merged final
+  `g_noiseIndex` store in both branches and the resulting early-branch
+  displacement. Level 0 matches every other instruction and register.
+  `SAIL_MESH_LOD1_LOW::Advance` matches 100.00%: the
   transition condition is a bitwise `&` of three `== 0` comparisons (VC6
   emits `setcc`/`and`), the step gate is `m_stepTimer >= 100`, the level test
   is `if (m_level <= 1)` with `m_level == 1` falling through and `jnz` to the
@@ -247,7 +251,7 @@ compiler/source-shape differences:
 | reference | row | match |
 |---|---|---|
 | `0x10001ce0` | `SAIL::Execute` | 97.58% |
-| `0x10003eb0` | `SAIL_MESH_LOD0::Advance` | 99.16% |
+| `0x10003eb0` | `SAIL_MESH_LOD0::Advance` | 99.39% |
 | `0x10006a10` | `SAIL_MESH_LOD1::BuildVertex` | 97.13% |
 
 Representative causes (all resolved to the same logic as `ref/`):
@@ -288,13 +292,14 @@ Representative causes (all resolved to the same logic as `ref/`):
   the stack home of the `(float)gy` conversion temporary and `normY` is
   swapped (`[esp+0x24]`/`[esp+0x18]`, 5 memory operands).
   For `SAIL_MESH_LOD0::Advance` all statements, offsets, calls and data are
-  present; the 99.16% diff is the level-1/level-0 noise fetch schedule
-  (`mov eax,[esi+50]` hoisted above the first sample, sample temp in `edx`
-  instead of `eax`, `inc ecx` placed before `fild`, and the common
-  `g_noiseIndex` tail store merged after the branch instead of before the
-  last `fmul`/`fstp`) plus the early `jne` displacement that depends on that
-  block size. `SAIL_MESH_LOD1_LOW::Advance` now matches all 670 instructions
-  at 100.00%.
+  present; the 99.39% diff is the level-1 noise fetch schedule
+  (`mov eax,[esi+50]` hoisted above the mask/first sample, first sample temp
+  in `edx` instead of `eax`, `inc ecx` before `fild`) and the common
+  `g_noiseIndex` tail store merged after the branch in both branches instead
+  of before the last `fmul`/`fstp`, plus the early `jne` displacement that
+  depends on that block size. Level 0 matches all other instructions and
+  registers. `SAIL_MESH_LOD1_LOW::Advance` matches all 670 instructions at
+  100.00%.
 - `SAIL_MESH_LOD0::MoveVertexToward`: rewriting the target/source vertices as
   local vertex indices (as in `AddVertexPosition`) instead of held pointers
   produces the reference register allocation and matches 100.00%.
