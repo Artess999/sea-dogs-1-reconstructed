@@ -1,11 +1,11 @@
 # FORT - fort entity first pass
 
 Status: **IN PROGRESS**. First pass done: **21/21** catalogued
-module bodies implemented and matched; `datacmp` **17 variables / 0 issues**;
+module bodies implemented and matched; `datacmp` **18 variables / 0 issues**;
 `verexp` empty; all three vtables 100%; Rich `LIB-DIFF` (3 module TUs
 `0x0b/8447` match); PE structural audit clean in the module range. Nineteen
 rows are exact; two rows are open compiler tie-breaks:
-`FORT::ProcessMessage` 0.9435 and `FORT::FindTarget` 0.7831. Every reference
+`FORT::ProcessMessage` 0.9468 and `FORT::FindTarget` 0.7831. Every reference
 statement, call, handler, field offset, global read, event format and switch
 arm is present.
 
@@ -13,15 +13,15 @@ arm is present.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.70%**, Progress **98.70%**, Implemented **100.00% (21 / 21)** |
-| exact rows | 19/21 functions at 1.0 + 3 vtables at 100%; open rows: `ProcessMessage` 0.9435, `FindTarget` 0.7831 |
-| `datacmp --all --verbose` | **17 variables, 0 issues**, all MATCH: `g_funcInitName`, `g_funcProcessName`, `g_funcExecuteName`, `g_smoke`, `g_damage`, `g_fortCannon1`, `g_fortCannon2`, `g_fort`, `g_fsll`, `g_llFff`, `g_fhit`, `g_fortExecuteSys`, `g_ss`, `g_explosion`, `g_lLFffFf`, `g_log`, `_TI2PAD` |
+| `reccmp --nolib` | Accuracy **98.71%**, Progress **98.71%**, Implemented **100.00% (21 / 21)** |
+| exact rows | 19/21 functions at 1.0 + 3 vtables at 100%; open rows: `ProcessMessage` 0.9468, `FindTarget` 0.7831 |
+| `datacmp --all --verbose` | **18 variables, 0 issues**, all MATCH: `g_funcInitName`, `g_funcProcessName`, `g_funcExecuteName`, `g_smoke`, `g_damage`, `g_fortCannon1`, `g_fortCannon2`, `g_fort`, `g_fsll`, `g_llFff`, `g_fhit`, `g_fortExecuteSys`, `g_ss`, `g_explosion`, `g_lLFffFf`, `g_log`, `_TI1H`, `_TI2PAD` |
 | `verexp` | empty (exit 0) |
 | `vtable` | **3 tables, 100%**: `FORT_BASE` `0x100080a8`, `Entity` `0x100080d4`, `FORT` `0x10008150` |
 | `.text` | ref `0x60ba`, accepted/analysis `0x60ea` (analysis parity equal: `0x60ea` both sides) |
 | `.rdata` | ref `0xc3d`, accepted `0xc2d`, analysis `0xc5d` (debug-directory shift) |
 | `.data` | ref `0xef8`, accepted/analysis `0xe40` (module string/global block exact at `0x10009030..0x100090c7`, `g_log` `0x10009960`) |
-| `.reloc` | ref `0x794`, ours `0x726` |
+| `.reloc` | ref `0x794`, ours `0x73c` |
 | toolchain | VS6 **SP3** (`0x0b/8447` module objects, **3** TUs) + RTM `VC98\LIB`, `/ML`, `/GX-`; `CL.EXE` 12.00.8168, `C1`/`C1XX` 12.00.8472, `C2` 12.00.8447, `LINK` 6.00.8447; target flags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`; Rich `LIB-DIFF` |
 | analysis parity | `.text 0x60ea bytes on both sides` (`build_debug_vc6.py --target FORT`) |
 | structure audit | module range `0x10001000..0x10002060`: **0** audit spans (no `code`/`unclassified`/`padding` span in the module range), 0 strong structure-only starts; all 37 audit spans are CRT/library at or above `0x10002127`; `blindspots`: `gap-unexplained: 2 (0 with non-padding bytes)`, 2 outside-IDA weak starts (`0x100017cc` is ProcessMessage EH metadata bytes, `0x100068e8` is CRT), 0 strong |
@@ -48,10 +48,13 @@ six interior catch funclets of `Init`/`ProcessMessage`/`Realize`
 `0x100070b0`). They are not catalogued; the catalogue has 21 `FUNCTION`
 markers, 11 `LIBRARY` markers (CRT/C++ EH helpers, including
 `__CxxThrowException@8` at `0x100024ce` and `__DllMainCRTStartup@12` at
-`0x1000267b`), 17 `GLOBAL` markers and 3 `VTABLE` markers.
+`0x1000267b`), 18 `GLOBAL` markers and 3 `VTABLE` markers.
 `ref_inventory --check-catalogue reccmp\annotations\FORT.cpp` reports no
 missing module body; the review list is exactly the 11 library markers.
-`annotations_lint.py reccmp\annotations\FORT.cpp` is clean.
+`GLOBAL 0x10008678 void * _TI1H` names the MSVC6 `__TI1H` ThrowInfo pushed by
+the `try/catch` funclets, so the parser-boundary rows resolve it by name
+instead of an unnamed offset. `annotations_lint.py reccmp\annotations\FORT.cpp`
+is clean.
 
 | ref address | body | catalogue symbol / row name | row |
 |---|---|---:|---:|
@@ -69,7 +72,7 @@ missing module body; the review list is exactly the 11 library markers.
 | 0x10001150 | export `CreateEntity`: `new FORT` | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
 | 0x10001180 | `FORT` scalar deleting dtor: release `m_164`/`m_168` via `m_api->v37`, derived/base vptr, delete | `??_EFORT@@UAEPAXI@Z` | 100 |
 | 0x100011e0 | `FORT::Init`: log, context-2/3 services, flags/40/164, smoke handle `v35("smoke",0x21,0)`, `v40` owner, init 16 records | `?Init@FORT@@UAEKPAX@Z` | 100 |
-| 0x10001370 | `FORT::ProcessMessage`: lazy damage handle, message 0x0E/0x19/0xF0AA, target update/release, fsll/ss/ll_fff/fhit events, FindTarget | `?ProcessMessage@FORT@@UAEKPAE@Z` | 94.35 |
+| 0x10001370 | `FORT::ProcessMessage`: lazy damage handle, message 0x0E/0x19/0xF0AA, target update/release, fsll/ss/ll_fff/fhit events, FindTarget | `?ProcessMessage@FORT@@UAEKPAE@Z` | 94.68 |
 | 0x100017e0 | `FORT::f4`: release valid records, `m_meshService->v26(m_id)` | `?f4@FORT@@UAEKKK@Z` | 100 |
 | 0x10001820 | `FORT::Realize`: throw `g_fortExecuteSys` if `!m_50`, release valid records | `?Realize@FORT@@UAEKK@Z` | 100 |
 | 0x10001900 | `FORT::FindTarget`: slot search, matrix transform, nearest point search, key/collect/event/verify | `?FindTarget@FORT@@QAEXMMMMM@Z` | 78.31 |
@@ -113,7 +116,7 @@ missing module body; the review list is exactly the 11 library markers.
 
 ## Residues
 
-1. **`FORT::ProcessMessage` 94.35 (1113-byte reference body).** The source
+1. **`FORT::ProcessMessage` 94.68 (1113-byte reference body).** The source
    uses the reference's `FORT_MESSAGE_CURSOR` payload cursor walk, including the
    repeated zero-length/skip float reads, the jump-table switch
    (`2.5/0.7/0.3`), the explicit local layout and the inlined
@@ -148,9 +151,9 @@ missing module body; the review list is exactly the 11 library markers.
    `slot` in `ebp`, `gi` in `ebx` and spills `best` to `[esp+0x10]`, with the
    resulting post-loop register roles. No call, event operand, key step,
    transform or store is absent.
-3. **Diagnostics outside acceptance.** `.text` is 0x80 short (`0x603a` vs
+3. **Diagnostics outside acceptance.** `.text` is 0x30 longer (`0x60ea` vs
    `0x60ba`), `.rdata` accepted `0xc2d` vs `0xc3d` (analysis `0xc5d`),
-   `.data` `0xe40` vs `0xef8`, `.reloc` `0x726` vs `0x794`. Rich is
+   `.data` `0xe40` vs `0xef8`, `.reloc` `0x73c` vs `0x794`. Rich is
    `LIB-DIFF`: the three module TUs `0x0b/8447 x3` match the reference; the
    reference-only entry is product 12 build 7291 x1 (`0x0c1c7b`) and the
    library closure counts differ as on the other SP3 targets

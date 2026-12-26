@@ -103,6 +103,8 @@ char g_explosion[10];
 char g_lLFffFf[11];
 // GLOBAL: FORT 0x10009960
 void * g_log;
+// GLOBAL: FORT 0x10008678
+void * _TI1H;
 // GLOBAL: FORT 0x100087a8
 void * _TI2PAD;
 
