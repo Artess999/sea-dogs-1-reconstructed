@@ -381,17 +381,13 @@ void CMainMap::DrawAnchors()
     }
     catch (int e)
     {
-        if (g_log)
-        {
-            g_log->AppendTrace((void *)e);
-            g_log->AppendTrace(g_logDrawAnchors);
-        }
+        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace(g_logDrawAnchors);
         throw 0;
     }
     catch (...)
     {
-        if (g_log)
-            g_log->AppendTrace(g_logDrawAnchors);
+        g_log->AppendTrace(g_logDrawAnchors);
         throw;
     }
 }

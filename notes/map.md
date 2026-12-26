@@ -1,5 +1,20 @@
 # MAP.dll - reconstruction notes (first pass)
 
+## CMainMap::DrawAnchors catch-handler fix (2026-12-27)
+
+REA IDA at `0x100081f0` shows both catch funclets (`0x1000833f` / `0x10008373`)
+load `g_log` and call `AppendTrace` directly with no null test, as in the other
+MAP EH bodies. The source's `if (g_log)` guards emitted two extra
+`test ecx, ecx; je` pairs, which were the only differences in the 98.51% row.
+Removing both guards makes the row **100.00%** with an empty diff. Naming
+recheck: the canonical decorated symbol `?DrawAnchors@CMainMap@@QAEXXZ` and the
+reference trace string `g_logDrawAnchors` (`"void CMainMap::DrawAnchors()"`)
+confirm `void __thiscall CMainMap::DrawAnchors(void)`; no reference MAP string
+names the locals, so their semantic names are kept. Measured after a full MAP
+rebuild: `.text 0x191fa bytes on both sides` (analysis parity); reccmp `--nolib`
+Accuracy **99.32%**, Progress **97.83%**, Implemented **98.49% (196 / 199)**;
+`datacmp` 749 variables, 0 issues; `verexp` empty.
+
 ## CMainMap::Start catch-handler fix (2026-12-27)
 
 REA IDA at `0x10003e40` shows both catch funclets load `g_log` and call
