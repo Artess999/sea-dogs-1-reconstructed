@@ -658,8 +658,8 @@ long SEA::Realize(dword, long viewIndex)
     for (int phaseRingIndex = 0; phaseRingIndex < (int)m_ringCount; ++phaseRingIndex)
     {
         float phaseValue = m_pPhaseOffsets[phaseRingIndex] - scrollOffset;
-        float doubleStep = m_pSteps[phaseRingIndex] + m_pSteps[phaseRingIndex];
         m_pPhaseOffsets[phaseRingIndex] = phaseValue;
+        float doubleStep = m_pSteps[phaseRingIndex] + m_pSteps[phaseRingIndex];
         if (phaseValue > 0.0f)
         {
             double wrapPeriods = ceil(phaseValue / doubleStep);
@@ -691,7 +691,7 @@ long SEA::Realize(dword, long viewIndex)
             radialTotal += maxSegment - firstSegment + 1;
             do
             {
-                float radialValue = m_pSteps[buildRingIndex] * (double)segmentIndex + m_pPhaseOffsets[buildRingIndex]
+                float radialValue = (double)segmentIndex * m_pSteps[buildRingIndex] + m_pPhaseOffsets[buildRingIndex]
                                     + offsetAccumulator;
                 if (radialValue < 0.0f)
                     radialValue = 0.0f;
@@ -699,7 +699,7 @@ long SEA::Realize(dword, long viewIndex)
                 ++segmentIndex;
             } while (segmentIndex <= maxSegment);
         }
-        double deltaRadius = m_pSteps[buildRingIndex] * DwordToDouble(maxSegment);
+        double deltaRadius = DwordToDouble(maxSegment) * m_pSteps[buildRingIndex];
         m_pRingCounts[buildRingIndex] = (dword)(maxSegment - firstSegment);
         offsetAccumulator = offsetAccumulator + deltaRadius;
     }
@@ -768,15 +768,14 @@ long SEA::Realize(dword, long viewIndex)
                 float dirWave3 = wx * g_cosWave[3] + wz * g_sinWave[3];
                 for (int layerIndex = 0; layerIndex <= 2; ++layerIndex)
                 {
-                    float amplitude = g_waveTime * g_amp[layerIndex + 1];
-                    int tableIndex2 =
-                        ((int)((dirWave2 * g_ampSq[layerIndex + 1] - amplitude + g_phaseData[(layerIndex + 1) * 4 + 0])
-                               * g_tableScale))
-                        & 0x3FF;
-                    int tableIndex1 =
-                        ((int)((dirWave3 * g_ampSq[layerIndex + 1] - amplitude + g_phaseData[(layerIndex + 1) * 4 + 1])
-                               * g_tableScale))
-                        & 0x3FF;
+                    int tableIndex2 = ((int)((dirWave2 * g_ampSq[layerIndex + 1] - g_waveTime * g_amp[layerIndex + 1]
+                                              + g_phaseData[(layerIndex + 1) * 4 + 0])
+                                             * g_tableScale))
+                                      & 0x3FF;
+                    int tableIndex1 = ((int)((dirWave3 * g_ampSq[layerIndex + 1] - g_waveTime * g_amp[layerIndex + 1]
+                                              + g_phaseData[(layerIndex + 1) * 4 + 1])
+                                             * g_tableScale))
+                                      & 0x3FF;
                     float waveSample = g_cosTable[tableIndex1] * g_waveCoef[layerIndex * 4 + 5];
                     waveSum = waveSum + g_cosTable[tableIndex2] * g_waveCoef[layerIndex * 4 + 4] + waveSample;
                 }
@@ -817,12 +816,11 @@ long SEA::Realize(dword, long viewIndex)
                     }
                     else
                     {
-                        char *cellMap = m_pMap;
                         int cellOffset = cellX + width * cellY;
-                        terrain = (float)cellMap[cellOffset + 1] * invFracZ * fracX
-                                  + (float)cellMap[cellOffset + width + 1] * fracZ * fracX
-                                  + (float)cellMap[cellOffset] * invFracZ * invFracX
-                                  + (float)cellMap[cellOffset + width] * invFracX * fracZ;
+                        terrain = (float)m_pMap[cellOffset + 1] * invFracZ * fracX
+                                  + (float)m_pMap[cellOffset + width + 1] * fracZ * fracX
+                                  + (float)m_pMap[cellOffset] * invFracZ * invFracX
+                                  + (float)m_pMap[cellOffset + width] * invFracX * fracZ;
                     }
                 }
 
@@ -845,23 +843,22 @@ long SEA::Realize(dword, long viewIndex)
                     float sumX = 0.0f;
                     for (int layerIndex = 0; layerIndex <= 2; ++layerIndex)
                     {
-                        float amplitude = g_waveTime * g_amp[layerIndex + 1];
-                        int idxZ2 =
-                            ((int)((dirZ2 * g_ampSq[layerIndex + 1] - amplitude + g_phaseData[(layerIndex + 1) * 4 + 0])
-                                   * g_tableScale))
-                            & 0x3FF;
-                        int idxZ3 =
-                            ((int)((dirZ3 * g_ampSq[layerIndex + 1] - amplitude + g_phaseData[(layerIndex + 1) * 4 + 1])
-                                   * g_tableScale))
-                            & 0x3FF;
-                        int idxX2 =
-                            ((int)((dirX2 * g_ampSq[layerIndex + 1] - amplitude + g_phaseData[(layerIndex + 1) * 4 + 0])
-                                   * g_tableScale))
-                            & 0x3FF;
-                        int idxX3 =
-                            ((int)((dirX3 * g_ampSq[layerIndex + 1] - amplitude + g_phaseData[(layerIndex + 1) * 4 + 1])
-                                   * g_tableScale))
-                            & 0x3FF;
+                        int idxZ2 = ((int)((dirZ2 * g_ampSq[layerIndex + 1] - g_waveTime * g_amp[layerIndex + 1]
+                                            + g_phaseData[(layerIndex + 1) * 4 + 0])
+                                           * g_tableScale))
+                                    & 0x3FF;
+                        int idxZ3 = ((int)((dirZ3 * g_ampSq[layerIndex + 1] - g_waveTime * g_amp[layerIndex + 1]
+                                            + g_phaseData[(layerIndex + 1) * 4 + 1])
+                                           * g_tableScale))
+                                    & 0x3FF;
+                        int idxX2 = ((int)((dirX2 * g_ampSq[layerIndex + 1] - g_waveTime * g_amp[layerIndex + 1]
+                                            + g_phaseData[(layerIndex + 1) * 4 + 0])
+                                           * g_tableScale))
+                                    & 0x3FF;
+                        int idxX3 = ((int)((dirX3 * g_ampSq[layerIndex + 1] - g_waveTime * g_amp[layerIndex + 1]
+                                            + g_phaseData[(layerIndex + 1) * 4 + 1])
+                                           * g_tableScale))
+                                    & 0x3FF;
                         sumZ = sumZ + g_cosTable[idxZ2] * g_waveCoef[layerIndex * 4 + 4]
                                + g_cosTable[idxZ3] * g_waveCoef[layerIndex * 4 + 5];
                         sumX = sumX + g_cosTable[idxX2] * g_waveCoef[layerIndex * 4 + 4]
@@ -914,14 +911,14 @@ long SEA::Realize(dword, long viewIndex)
             }
 
             int vertexCount = (int)m_vertexCount;
-            SEA_VERTEX *vertices = m_vertices;
-            float centerY = vertices[vertexCount - 2].y;
-            vertices[vertexCount - 2].y =
-                centerY - (centerY - 0.5f * (vertices[vertexCount - 1].y + vertices[vertexCount - 3].y)) * blendWeight;
+            float centerY = m_vertices[vertexCount - 2].y;
+            m_vertices[vertexCount - 2].y =
+                centerY
+                - (centerY - 0.5f * (m_vertices[vertexCount - 1].y + m_vertices[vertexCount - 3].y)) * blendWeight;
 
-            dword centerDiffuse = vertices[vertexCount - 2].diffuse;
-            dword nextDiffuse = vertices[vertexCount - 1].diffuse;
-            dword prevDiffuse = vertices[vertexCount - 3].diffuse;
+            dword centerDiffuse = m_vertices[vertexCount - 2].diffuse;
+            dword nextDiffuse = m_vertices[vertexCount - 1].diffuse;
+            dword prevDiffuse = m_vertices[vertexCount - 3].diffuse;
             float redChannel = (float)(centerDiffuse & 0xFF0000);
             float blueChannel = (float)(centerDiffuse & 0xFF);
             float greenChannel = (float)(centerDiffuse & 0xFF00);
@@ -939,7 +936,7 @@ long SEA::Realize(dword, long viewIndex)
                                  - (blueChannel - (float)((nextDiffuse & 0xFF) + (prevDiffuse & 0xFF)) * 0.5f)
                                        * blendWeight))
                    & 0xFF);
-            vertices[vertexCount - 2].diffuse = blendedColor;
+            m_vertices[vertexCount - 2].diffuse = blendedColor;
         }
     }
 

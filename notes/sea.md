@@ -1,6 +1,6 @@
 # SEA - reconstruction record
 
-Status: **IN PROGRESS** (2026-12-26). First pass complete: **24/24**
+Status: **IN PROGRESS** (2026-12-27). First pass complete: **24/24**
 catalogued module bodies implemented and matched
 (`Implemented == function_count`); `datacmp` **15 variables / 0 issues**;
 `verexp` empty; all **3 vtables 100%**; PE structural audit clean in the
@@ -17,18 +17,18 @@ other trace callers) instead of the earlier separate trace-hit model.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.04%**, Progress **98.04%**, Implemented **100.00% (24 / 24)** (raw sum 23.529577) |
+| `reccmp --nolib` | Accuracy **98.06%**, Progress **98.06%**, Implemented **100.00% (24 / 24)** (raw sum 23.535211) |
 | exact rows | **23 / 24** function rows at raw 1.0 + **3 / 3** vtables at 100% (26 / 27 JSON rows); 1 raw open row listed below |
 | `reccmp-datacmp --all --verbose` | **15 variables, 0 issues** (all MATCH) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **3 tables, 100%**: `SEA_BASE` `0x1000a0a0`, `Entity` `0x1000a0cc`, `SEA` `0x1000a0f0` |
-| `.text` | ref **`0x8702`**, accepted/analysis **`0x86b2`** (-`0x50`); analysis parity `.text 0x86b2 bytes on both sides` |
+| `.text` | ref **`0x8702`**, accepted/analysis **`0x86c2`** (-`0x40`); analysis parity `.text 0x86c2 bytes on both sides` |
 | `.rdata` | ref **`0xa4c`**, accepted **`0xa4c`**, analysis **`0xa5c`** (+`0x10` debug-directory shift) |
 | `.data` | ref **`0x2160`**, accepted/analysis **`0x2120`** (BSS/CRT closure shift; data matches by name via `datacmp`) |
 | `.reloc` | ref **`0x8e0`**, ours **`0x89e`** |
 | toolchain | VS6 SP3 (`0x0b/8447` module objects x3) + RTM `VC98\LIB`, `/ML`, `/GX-`; Rich **`COMPILER-MATCH`** (all 7 entries identical, 0 ref-only/ours-only) |
 | target row | `tools/recon/targets.json`: DLL `sea.dll`, `libs` `[]`, `/Ow`; three translating units keep the reference 3 Rich module objects |
-| analysis parity | `.text 0x86b2 bytes on both sides` (`python tools\reccmp\build_debug_vc6.py --target sea`) |
+| analysis parity | `.text 0x86c2 bytes on both sides` (`python tools\reccmp\build_debug_vc6.py --target sea`) |
 | structure audit | module code range `0x10001000..0x100033c0` = first module `FUNCTION` to first `LIBRARY`: **0** spans. All 47 audit spans are above the module range (first at `0x10003629`; `padding=2578B/29s`, `data=62B/2s`, `code=2024B/4s`, `unclassified=720B/12s`); `structure_only_strong` empty, only weak outside-IDA start `0x10008f98` (0 strong). `blindspots`: 36 annotated at start, 0 interior only, 202 blind procedures (CRT/library), `gap-unexplained: 2 (0 with non-padding bytes)`, Ghidra 144 procedures / 142 same-start / 96 IDA-only / 0 Ghidra-only |
 | catalogue | `ref_inventory --check-catalogue`: **24 module bodies, all marked, no missing body**; annotation has **24 FUNCTION**, **12 LIBRARY**, **15 GLOBAL**, **3 VTABLE** markers; `annotations_lint.py` clean (exit 0) |
 
@@ -74,7 +74,7 @@ The class hierarchy matches the reference vtables and slots:
 | 0x100011a0 | `SEA::Init`: services, state/vector init, tables, coordinator sync | `?Init@SEA@@UAEKPAX@Z` | 100 |
 | 0x10001530 | `SEA::GetSaved` | `?GetSaved@SEA@@UAEKXZ` | 100 |
 | 0x10001540 | `SEA` scalar deleting destructor | `??_GSEA@@UAEPAXI@Z` | 100 |
-| 0x100015c0 | `SEA::Realize`: trace/camera/wave mesh generation, colors, service writes | `?Realize@SEA@@UAEJKJ@Z` | 52.96 |
+| 0x100015c0 | `SEA::Realize`: trace/camera/wave mesh generation, colors, service writes | `?Realize@SEA@@UAEJKJ@Z` | 53.52 |
 | 0x10002830 | `SEA::Execute`: coordinator state/config/island/direction sync | `?Execute@SEA@@UAEKK@Z` | 100 |
 | 0x10002c50 | `SEA::BuildWaveTables`: sum tables, normalise coefficients | `?BuildWaveTables@SEA@@QAEXXZ` | 100 |
 | 0x10002e70 | `SEA::GenerateCosTable`: 1024-entry cosine table | `?GenerateCosTable@SEA@@QAEXXZ` | 100 |
@@ -148,26 +148,32 @@ The remaining raw-open row is complete functionally: every reference call,
 branch handler and store has a recompiled counterpart; only source-form
 scheduling, register choice or stack-slot layout differs.
 
-1. **`SEA::Realize` 52.96** - largest residue. The trace/camera/radial/vertex
+1. **`SEA::Realize` 53.52** - largest residue. The trace/camera/radial/vertex
    paths follow the reference source forms: `float probe; float traceOut[6];`,
    `CVECTOR` operator-= camera shift, signed height-loop counters,
    `CVECTOR tx/tz` constant assignment before the fused normal loop,
    `sqrt(normal.x^2 + normal.y^2 + normal.z^2)` order, single-expression
    bilinear terrain interpolation, duplicate `invSqrtZ`, `++first` radial
-   setup, two-pointer block generation, and the reworked post-loop y/color
-   smoothing with integer mask sums. The build-ring radial pass now indexes
+   setup, two-pointer block generation, and the post-loop y/color smoothing
+   with integer mask sums. The build-ring radial pass indexes
    `m_pSteps`/`m_pCounts` directly with a `float` accumulator compared against
-   float zero, the scroll sum is evaluated as two ordered terms, and the phase
-   wrap reads/writes keep the reference array-then-local order. User-approved
+   float zero, the scroll sum is evaluated as two ordered terms, the phase wrap
+   stores `phaseValue` back to the array before computing `doubleStep`, and the
+   wave height/normal passes inline `g_waveTime * g_amp[...]` instead of a
+   local `amplitude`; the smoothing pass indexes `m_vertices[...]` directly and
+   the terrain fallback indexes `m_pMap[...]` directly. User-approved
    2026-12-26 inline asm restores the reference timing read after
    `brightScale`: `dword timingStamp; __asm { rdtsc; mov timingStamp, eax }`.
    VC6 colours `timingStamp` into the dead `viewIndex` parameter slot and emits
-   the reference `rdtsc` / `mov [ebp+arg_4], eax` pair (both instructions now
-   match at 0x10001c36/0x10001c38). Remaining differences are stack-slot
-   colouring and FPU/register scheduling across the large mesh loop (frame
-   0x17c vs 0x174; normalX/Y not spilled; phase-wrap `val` kept in x87;
-   diffuse/specular packing register roles). Every call, branch and field
-   access is present and matched.
+   the reference `rdtsc` / `mov [ebp+arg_4], eax` pair (both instructions match
+   at 0x10001c36/0x10001c38). Remaining differences are stack-slot colouring
+   and FPU/register scheduling across the large mesh loop (frame 0x17c vs
+   0x174; `probe` shares the parameter slot instead of `var_C`, shifting the
+   trace/vector slot merge; phase-wrap `phaseValue` kept in x87 rather than
+   spilled/reloaded; radial `m_pSteps` pointer induction occupying `edi` while
+   `radialTotal` spills; normalX/Y not spilled; diffuse/specular packing
+   register roles). Every call, branch and field access is present and
+   matched.
 
 ## Audit notes
 
