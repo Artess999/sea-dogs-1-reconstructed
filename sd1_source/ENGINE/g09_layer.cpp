@@ -8,6 +8,8 @@
 #include "ENGINE_strings.h"
 #include "g03_util.h"
 
+extern const float g_f_half;  // 0x43130C (g12_math.cpp)
+
 // Globals local to the LAYER translation unit.
 char g_sharedMessageBuffer[0x100];
 dword g_engineTickSaved;
@@ -1418,72 +1420,76 @@ int LAYER::AddCamera(const ENGINE_CAMERA_RECORD *desc)
     if (slot >= 0x20)
         return -1;
 
-    ENGINE_CAMERA_RECORD *record = &m_cameras[count];
-    memcpy(record, desc, sizeof(ENGINE_CAMERA_RECORD));
-    record->m_slot = slot;
+    memcpy(&m_cameras[count], desc, sizeof(ENGINE_CAMERA_RECORD));
+    m_cameras[count].m_slot = slot;
     m_cameraIndexMap[slot] = count;
 
-    dword flags = record->m_flags;
-    if (flags & 0x20)
-        record->m_enabled = desc->m_enabled;
+    dword flags = m_cameras[count].m_flags;
+    if (!(flags & 0x20))
+        m_cameras[count].m_enabled = 1;
     else
-        record->m_enabled = 1;
+        m_cameras[count].m_enabled = desc->m_enabled;
 
-    if (flags & 4)
+    if (!(flags & 4))
     {
-        ENGINE_ENTITY *entityA = FindEntityInline(record->m_entityA);
-        if (entityA != 0)
-            entityA->m.m_flags2 |= 2;
-        ENGINE_ENTITY *entityB = FindEntityInline(record->m_entityB);
-        if (entityB != 0)
-            entityB->m.m_flags2 |= 2;
+        m_cameras[count].m_entityB = -1;
+        m_cameras[count].m_entityA = -1;
     }
     else
     {
-        record->m_entityA = -1;
-        record->m_entityB = -1;
+        int entityA = m_cameras[count].m_entityA;
+        if (m_entityCount != 0 && entityA >= 10 && entityA < 0x2800)
+        {
+            int index = m_handleMap[entityA];
+            if (index >= 0 && index < m_entityCount && m_entities[index] != 0)
+            {
+                ENGINE_ENTITY *resolvedA = m_entities[m_handleMap[entityA]];
+                if (resolvedA != 0)
+                    resolvedA->m.m_flags2 |= 2;
+            }
+        }
+        int entityB = m_cameras[count].m_entityB;
+        if (m_entityCount != 0 && entityB >= 10 && entityB < 0x2800)
+        {
+            int index = m_handleMap[entityB];
+            if (index >= 0 && index < m_entityCount && m_entities[index] != 0)
+            {
+                ENGINE_ENTITY *resolvedB = m_entities[m_handleMap[entityB]];
+                if (resolvedB != 0)
+                    resolvedB->m.m_flags2 |= 2;
+            }
+        }
     }
 
     if (!(flags & 0x10))
     {
-        record->m_unk_40 = 0;
-        record->m_unk_14 = 0;
+        m_cameras[count].m_unk_40 = 0;
+        m_cameras[count].m_unk_14 = 0;
     }
     if (!(flags & 1))
-    {
-        record->m_rect[0] = 0;
-        record->m_rect[1] = 0;
-        record->m_rect[2] = 0;
-        record->m_rect[3] = 0;
-    }
+        memset(m_cameras[count].m_rect, 0, sizeof(m_cameras[count].m_rect));
     if (!(flags & 2))
     {
-        record->m_vecB[0] = 0.0f;
-        record->m_vecB[1] = 0.0f;
-        record->m_vecB[2] = 0.0f;
-        record->m_vecA[0] = 0.0f;
-        record->m_vecA[1] = 0.0f;
-        record->m_vecA[2] = 0.0f;
+        memset(m_cameras[count].m_vecB, 0, sizeof(m_cameras[count].m_vecB));
+        memset(m_cameras[count].m_vecA, 0, sizeof(m_cameras[count].m_vecA));
     }
     if (!(flags & 8))
-        record->m_fov = 1.22f;
+        m_cameras[count].m_fov = 1.22f;
 
-    int width = (int)record->m_rect[2] - (int)record->m_rect[0];
-    int height = (int)record->m_rect[3] - (int)record->m_rect[1];
-    record->m_width = width;
-    record->m_height = height;
-    record->m_centerX = (int)record->m_rect[0] + width / 2;
-    record->m_centerY = (int)record->m_rect[1] + height / 2;
-
-    float tangent = (float)tan(1.570000f - record->m_fov * 0.5f);
-    record->m_tan = tangent;
-    if (tangent != 0.0f && record->m_width != 0)
+    float fov = m_cameras[count].m_fov;
+    float tangent = (float)tan(1.570000f - fov * g_f_half);
+    m_cameras[count].m_width = (int)m_cameras[count].m_rect[2] - (int)m_cameras[count].m_rect[0];
+    m_cameras[count].m_height = (int)m_cameras[count].m_rect[3] - (int)m_cameras[count].m_rect[1];
+    m_cameras[count].m_centerX = (int)m_cameras[count].m_rect[0] + m_cameras[count].m_width / 2;
+    m_cameras[count].m_centerY = (int)m_cameras[count].m_rect[1] + m_cameras[count].m_height / 2;
+    m_cameras[count].m_tan = tangent;
+    if (tangent != g_f_zero && m_cameras[count].m_width != 0)
     {
-        record->m_aspect = (float)record->m_height / (float)record->m_width / tangent;
+        m_cameras[count].m_aspect = (float)m_cameras[count].m_height / (float)m_cameras[count].m_width / tangent;
     }
-    record->m_renderValue = -1.0f;
+    m_cameras[count].m_renderValue = -1.0f;
     ++m_cameraCount;
-    return record->m_slot;
+    return m_cameras[count].m_slot;
 }
 
 int LAYER::GetCameraIndexBySlot(int slot)

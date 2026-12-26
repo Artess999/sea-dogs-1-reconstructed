@@ -2499,3 +2499,29 @@ inline `__asm` blocks in four ENGINE bodies.
   remains.
 - Verification: `reccmp --nolib` RemoveMesh **100.00%**, ENGINE
   Accuracy/Progress **94.21%**, Implemented **545/545**.
+
+## LAYER::AddCamera (2026-12-26)
+
+- `LAYER::AddCamera` (`0x414900`, 635 bytes) is raised from **30.53%** to
+  **100.00%**. REA (`ref/rea/ida/ENGINE/asm/414900.asm`; Ghidra
+  `414900.c`) confirms the descriptor/slot guards, the 0x61-byte packed record
+  copy, enabled/entity-clearing flag paths, frustum geometry, and the tangent
+  aspect computation.
+- Source shape: access `m_cameras[count]` directly instead of caching a record
+  pointer, clear `m_rect`/`m_vecB`/`m_vecA` with `memset` (giving the reference
+  per-branch zero and `lea ecx` layout), keep a local `fov` and use the shared
+  `g_f_half`/`g_f_zero` globals (matching the reference `fld fov; fmul g_f_half`
+  and `fcomp g_f_zero` operands), and use the inline entity validation plus
+  `m_entities[m_handleMap[handle]]` re-index to preserve the reference's two
+  null tests (`test ebp; je; mov eax,ebp; test eax; je`). The `flags & 4` branch
+  is expressed as the reference's else-first block storing `m_entityB` before
+  `m_entityA`, and the `flags & 0x20` path likewise places the default
+  `m_enabled = 1` first.
+- Naming recheck: the canonical symbol
+  `?AddCamera@LAYER@@QAEHPBUENGINE_CAMERA_RECORD@@@Z` confirms the class, `int`
+  return, and single descriptor parameter; no reference string names the method
+  or parameter, so `desc` remains.
+- Verification: `reccmp --nolib` AddCamera **100.00%**, ENGINE
+  Accuracy/Progress **94.41%**, Implemented **545/545**, `datacmp --all
+  --verbose` **505 variables / 0 issues**, `verexp` empty; `method_queue.py
+  refresh` removes the row from the queue.
