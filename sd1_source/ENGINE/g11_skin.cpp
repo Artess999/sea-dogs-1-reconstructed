@@ -13,17 +13,6 @@ static int G11_BindTexture(ENGINE *self, int textureIndex, int stage)
     return self->BindTexture(textureIndex, stage);
 }
 
-static ENGINE_GEOMETRY_DATA *G11_FindGeometry(GEOMETRY *cache, ENGINE_MESH_VERTEX **vertexStart,
-                                              const word **indexStart, int geometryIndex, int meshIndex)
-{
-    void *base = 0;
-    void *indices = 0;
-    G04_TRACK *track = reinterpret_cast<G04_CACHE *>(cache)->GetTrack(&base, &indices, geometryIndex, meshIndex);
-    *vertexStart = static_cast<ENGINE_MESH_VERTEX *>(base);
-    *indexStart = static_cast<const word *>(indices);
-    return reinterpret_cast<ENGINE_GEOMETRY_DATA *>(track);
-}
-
 // ---------------------------------------------------------------------------
 // Globals owned by this translation unit.
 // ---------------------------------------------------------------------------
@@ -222,10 +211,11 @@ void ENGINE::RenderGeometry(int geometryIndex, int meshIndex, dword flags)
         g_activeDepthAlphaScale = g_clipScaleB;
 
     int savedMeshIndex = meshIndex;
-    ENGINE_MESH_VERTEX *vertexStart = 0;
-    const word *indexStart = 0;
-    ENGINE_GEOMETRY_DATA *geometry =
-        G11_FindGeometry(&g_geometryCache, &vertexStart, &indexStart, geometryIndex, meshIndex);
+    word *indexStart;
+    ENGINE_GEOMETRY_DATA *geometry = reinterpret_cast<ENGINE_GEOMETRY_DATA *>(
+        reinterpret_cast<G04_CACHE *>(&g_geometryCache)
+            ->GetTrack(reinterpret_cast<void **>(&meshIndex), reinterpret_cast<void **>(&indexStart), geometryIndex,
+                       meshIndex));
     ENGINE_GEOMETRY_HEADER &header = geometry->header;
 
     if ((header.flags & 2) != 0)
@@ -236,32 +226,33 @@ void ENGINE::RenderGeometry(int geometryIndex, int meshIndex, dword flags)
 
     if (header.enabled > 0)
     {
-        float rot00 = m_cameraRotation[0][0];
-        float rot01 = m_cameraRotation[0][1];
-        float rot02 = m_cameraRotation[0][2];
-        float rot10 = m_cameraRotation[1][0];
-        float rot11 = m_cameraRotation[1][1];
-        float rot12 = m_cameraRotation[1][2];
-        float rot20 = m_cameraRotation[2][0];
-        float rot21 = m_cameraRotation[2][1];
-        float rot22 = m_cameraRotation[2][2];
-        float (*m)[4] = header.transform;
+        g_clipM00 = m_cameraRotation[0][1] * header.transform[0][1] + m_cameraRotation[0][0] * header.transform[0][0]
+                    + header.transform[0][2] * m_cameraRotation[0][2];
+        g_clipM01 = header.transform[1][2] * m_cameraRotation[0][2] + m_cameraRotation[0][0] * header.transform[1][0]
+                    + m_cameraRotation[0][1] * header.transform[1][1];
+        g_clipM02 = m_cameraRotation[0][0] * header.transform[2][0] + header.transform[2][2] * m_cameraRotation[0][2]
+                    + m_cameraRotation[0][1] * header.transform[2][1];
 
-        g_clipM00 = rot01 * m[0][1] + rot00 * m[0][0] + rot02 * m[0][2];
-        g_clipM01 = rot02 * m[1][2] + rot00 * m[1][0] + rot01 * m[1][1];
-        g_clipM02 = rot00 * m[2][0] + rot02 * m[2][2] + rot01 * m[2][1];
+        g_clipM10 = m_cameraRotation[1][1] * header.transform[0][1] + m_cameraRotation[1][2] * header.transform[0][2]
+                    + m_cameraRotation[1][0] * header.transform[0][0];
+        g_clipM11 = m_cameraRotation[1][2] * header.transform[1][2] + m_cameraRotation[1][1] * header.transform[1][1]
+                    + m_cameraRotation[1][0] * header.transform[1][0];
+        g_clipM12 = header.transform[2][0] * m_cameraRotation[1][0] + m_cameraRotation[1][2] * header.transform[2][2]
+                    + m_cameraRotation[1][1] * header.transform[2][1];
 
-        g_clipM10 = rot11 * m[0][1] + rot12 * m[0][2] + rot10 * m[0][0];
-        g_clipM11 = rot12 * m[1][2] + rot11 * m[1][1] + rot10 * m[1][0];
-        g_clipM12 = rot10 * m[2][0] + rot12 * m[2][2] + rot11 * m[2][1];
+        g_clipM20 = m_cameraRotation[2][0] * header.transform[0][0] + m_cameraRotation[2][2] * header.transform[0][2]
+                    + m_cameraRotation[2][1] * header.transform[0][1];
+        g_clipM21 = m_cameraRotation[2][0] * header.transform[1][0] + header.transform[1][1] * m_cameraRotation[2][1]
+                    + m_cameraRotation[2][2] * header.transform[1][2];
+        g_clipM22 = m_cameraRotation[2][0] * header.transform[2][0] + m_cameraRotation[2][2] * header.transform[2][2]
+                    + header.transform[2][1] * m_cameraRotation[2][1];
 
-        g_clipM20 = rot20 * m[0][0] + rot22 * m[0][2] + rot21 * m[0][1];
-        g_clipM21 = rot20 * m[1][0] + m[1][1] * rot21 + rot22 * m[1][2];
-        g_clipM22 = rot20 * m[2][0] + rot22 * m[2][2] + m[2][1] * rot21;
-
-        g_clipTx = m[3][2] * rot02 + rot00 * m[3][0] + rot01 * m[3][1] + m_cameraPosition[0];
-        g_clipTy = rot12 * m[3][2] + rot11 * m[3][1] + rot10 * m[3][0] + m_cameraPosition[1];
-        g_clipTz = rot20 * m[3][0] + m[3][1] * rot21 + rot22 * m[3][2] + m_cameraPosition[2];
+        g_clipTx = header.transform[3][2] * m_cameraRotation[0][2] + m_cameraRotation[0][0] * header.transform[3][0]
+                   + m_cameraRotation[0][1] * header.transform[3][1] + m_cameraPosition[0];
+        g_clipTy = m_cameraRotation[1][2] * header.transform[3][2] + m_cameraRotation[1][1] * header.transform[3][1]
+                   + m_cameraRotation[1][0] * header.transform[3][0] + m_cameraPosition[1];
+        g_clipTz = m_cameraRotation[2][0] * header.transform[3][0] + header.transform[3][1] * m_cameraRotation[2][1]
+                   + m_cameraRotation[2][2] * header.transform[3][2] + m_cameraPosition[2];
     }
 
     float centerClipX = g_clipM02 * header.centerZ + g_clipM01 * header.centerY + g_clipM00 * header.centerX + g_clipTx;
@@ -277,11 +268,12 @@ void ENGINE::RenderGeometry(int geometryIndex, int meshIndex, dword flags)
     float distPlane2 =
         centerClipZ * m_frustumPlane[2].z + centerClipY * m_frustumPlane[2].y + centerClipX * m_frustumPlane[2].x;
 
-    float radius = header.radius;
-    if (!(distPlane0 <= radius && distPlane1 <= radius && distPlane3 <= radius && distPlane2 <= radius))
+    if (!(distPlane0 <= header.radius && distPlane1 <= header.radius && distPlane3 <= header.radius
+          && distPlane2 <= header.radius))
         return;
 
-    if (-distPlane0 < radius || -distPlane1 < radius || -distPlane3 < radius || -distPlane2 < radius)
+    if (-distPlane0 < header.radius || -distPlane1 < header.radius || -distPlane3 < header.radius
+        || -distPlane2 < header.radius)
     {
         RenderClippedGeometry(geometryIndex, savedMeshIndex, flags);
         return;
@@ -292,52 +284,53 @@ void ENGINE::RenderGeometry(int geometryIndex, int meshIndex, dword flags)
     float offX = m_screenOffsetX;
     float offY = m_screenOffsetY;
 
-    for (int i = 0; i < vertexCount; ++i)
+    const ENGINE_MESH_VERTEX *src = reinterpret_cast<ENGINE_MESH_VERTEX *>(meshIndex);
+    ENGINE_SCREEN_VERTEX *dst = g_geometryVertexBuffer;
+    do
     {
-        const ENGINE_MESH_VERTEX &src = vertexStart[i];
-        ENGINE_SCREEN_VERTEX &dst = g_geometryVertexBuffer[i];
-
-        float zClip = src.x * g_clipM20 + src.y * g_clipM21 + src.z * g_clipM22 + g_clipTz;
-        float xyPart = src.x * g_clipM00 + src.y * g_clipM01;
+        float zClip = src->x * g_clipM20 + src->y * g_clipM21 + src->z * g_clipM22 + g_clipTz;
+        float xyPart = src->x * g_clipM00 + src->y * g_clipM01;
         int alphaIndex = (int)(g_activeDepthAlphaScale * zClip);
         float invZ = g_invZScale / zClip;
 
         if (alphaIndex < 0)
             alphaIndex = 0;
-        else if (alphaIndex > 0xFFFF)
+        if (alphaIndex > 0xFFFF)
             alphaIndex = 0xFFFF;
 
         byte alpha = g_alphaRamp[alphaIndex];
 
-        dst.diffuse = src.diffuse;
-        dst.specular = (src.specular & 0x00FFFFFF) | ((dword)alpha << 24);
-        dst.tex0u = src.texU;
-        dst.tex0v = src.texV;
+        dst->diffuse = src->diffuse;
+        dst->specular = (src->specular & 0x00FFFFFF) | ((dword)alpha << 24);
+        dst->tex0u = src->texU;
+        dst->tex0v = src->texV;
 
-        float zPart = src.z * g_clipM02 + g_clipTx;
-        float yBase = src.x * g_clipM10 + g_clipTy;
-        float yClip = src.y * g_clipM11 + yBase + src.z * g_clipM12;
-
-        dst.invZ = invZ;
-        dst.fog = g_depthFogScale * invZ;
-
+        float zPart = src->z * g_clipM02 + g_clipTx;
+        dst->invZ = invZ;
+        float yBase = src->x * g_clipM10;
+        dst->fog = g_depthFogScale * invZ;
+        yBase += g_clipTy;
         float proj = invZ * projScale;
-        dst.screenX = (zPart + xyPart) * proj + offX;
-        dst.screenY = offY - proj * yClip;
-        dst.tex1u = src.texU * g_secondTextureScale;
-        dst.tex1v = src.texV * g_secondTextureScale;
-    }
+        float yClip = src->y * g_clipM11 + yBase + src->z * g_clipM12;
+
+        dst->screenX = (zPart + xyPart) * proj + offX;
+        dst->screenY = offY - proj * yClip;
+        dst->tex1u = src->texU * g_secondTextureScale;
+        dst->tex1v = src->texV * g_secondTextureScale;
+        ++src;
+        ++dst;
+    } while (--vertexCount);
 
     g_geometryCullFlag = header.flags & 1;
-    if (g_geometryCullFlag)
-        m_renderDeviceInterface->SetRenderState(RENDER_STATE_CULLMODE, RENDER_CULL_NONE);
-    else
+    if (!g_geometryCullFlag)
         m_renderDeviceInterface->SetRenderState(RENDER_STATE_CULLMODE, RENDER_CULL_CCW);
+    else
+        m_renderDeviceInterface->SetRenderState(RENDER_STATE_CULLMODE, RENDER_CULL_NONE);
 
     for (int subIndex = 0; subIndex < header.submeshCount; ++subIndex)
     {
         ENGINE_SUBMESH &sub = header.submeshes[subIndex];
-        G11_BindTexture(this, sub.textureIndex, subIndex);
+        BindTexture(sub.textureIndex, subIndex);
         m_renderDeviceInterface->SetTextureStageState((dword)subIndex, TEXTURE_STAGE_COLORARG1, sub.stageValue2);
         m_renderDeviceInterface->SetTextureStageState((dword)subIndex, TEXTURE_STAGE_COLORARG2, sub.stageValue3);
         m_renderDeviceInterface->SetTextureStageState((dword)subIndex, TEXTURE_STAGE_COLOROP, sub.stageValue1);

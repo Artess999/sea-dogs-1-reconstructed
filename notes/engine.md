@@ -2446,3 +2446,35 @@ inline `__asm` blocks in four ENGINE bodies.
   Accuracy/Progress **93.16%**, Implemented **545/545**, `datacmp --all
   --verbose` **505 variables / 0 issues**; the method remains below 100 and is
   marked done in the queue as residue.
+
+## ENGINE::RenderGeometry (2026-12-26)
+
+- `ENGINE::RenderGeometry` (`0x418110`, 1618 bytes) is raised from **28.48%**
+  to **59.80%**. REA (`ref/rea/ida/ENGINE/asm/418110.asm`;
+  `pseudocode/functions/418110.c`) confirms the alpha-scale selection,
+  `G04_CACHE::GetTrack` out-parameters (vertex pointer written into the
+  `meshIndex` stack slot and index pointer in a local), the submesh-scale and
+  camera/transform matrix block, centre frustum distances and rejection/clip
+  tests, the transform loop, cull-state switch, per-submesh texture-stage
+  setup, triangle counter update and indexed draw with the trailing stage-1
+  disable.
+- Source shape fixes: call `GetTrack` directly with the parameter/output
+  storage instead of the old `G11_FindGeometry` helper, remove the copied
+  rotation locals and local radius so the matrix and comparisons use the
+  reference field accesses, restore the pointer `do`/`while (--vertexCount)`
+  transform loop with the reference statement order, invert the cull-flag
+  branch so the zero/CCW path falls through, and keep the submesh reference
+  local for the loop.
+- Residue is compiler/asm-shape: the reference has an EBP frame with the
+  `fnstcw`/`and 0xFCFF`/`fldcw` precision-control pair, an inline
+  `or 0x300`/`fldcw` restore and `fistp dword` conversion; clean C emits an
+  FPO body and `__ftol` calls, so the frame/addressing, loop x87 stack
+  schedule and several VC6 register choices remain different. Every branch,
+  call, field offset and arithmetic expression matches `ref/`; no missing
+  statement or handler.
+- Naming recheck: the canonical symbol `?RenderGeometry@ENGINE@@QAEXHHK@Z`
+  confirms the method and `(int, int, unsigned long)` signature; no reference
+  string names the method or parameters, so the semantic names remain.
+- Verification: `reccmp --nolib` RenderGeometry **59.80%**, ENGINE
+  Accuracy/Progress **93.16%**, Implemented **545/545**; the method remains
+  below 100 and is marked done in the queue as residue.
