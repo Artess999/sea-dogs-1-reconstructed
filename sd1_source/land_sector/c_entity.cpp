@@ -397,8 +397,8 @@ dword LAND_SECTOR::ProcessMessage(LPBYTE pData)
         PLAYER *playerPtr;
         VAPI *popupInterface;
         int shipRec;
-        char *keyRef;
-        GAME_ENTITY_VIEW *fieldModel;
+        char *keyText;
+        GAME_ENTITY_VIEW *fieldEntity;
 
         if (!pData)
             return 0;
@@ -550,10 +550,10 @@ dword LAND_SECTOR::ProcessMessage(LPBYTE pData)
                                     g_popupId = m_api->CreateEntityDefault(g_strWspopup_3, 0x200, 0);
                                     m_api->Send_Message(14, g_popupId, 0, g_strSs_3, 16, &g_popupParams[0],
                                                         strlen(g_strGorodCff_6) + 1, g_strGorodCff_5);
-                                    keyRef = m_path->GetKey(g_strTownOverload1);
-                                    m_api->Send_Message(13, g_popupId, 0, g_strS_4, strlen(keyRef) + 1, keyRef);
-                                    keyRef = m_path->GetKey(g_strTownOverload2);
-                                    m_api->Send_Message(13, g_popupId, 0, g_strS_5, strlen(keyRef) + 1, keyRef);
+                                    keyText = m_path->GetKey(g_strTownOverload1);
+                                    m_api->Send_Message(13, g_popupId, 0, g_strS_4, strlen(keyText) + 1, keyText);
+                                    keyText = m_path->GetKey(g_strTownOverload2);
+                                    m_api->Send_Message(13, g_popupId, 0, g_strS_5, strlen(keyText) + 1, keyText);
                                     m_api->Send_Message(0x24, g_popupId, 0, g_strLll_3, 0, 300, 300);
                                     recordReader.Close();
                                     m_realizePaused = 0;
@@ -569,9 +569,9 @@ dword LAND_SECTOR::ProcessMessage(LPBYTE pData)
                     uiApi = (VAPI *)m_api->GetCoreInterface(0xFFFFFFFF);
                     if (uiApi)
                     {
-                        fieldModel = (GAME_ENTITY_VIEW *)m_api->GetEntity(m_targetEntityId);
-                        if (fieldModel)
-                            uiApi->Send_Message(0xBC1, 5, (dword)fieldModel->m_owner, 0);
+                        fieldEntity = (GAME_ENTITY_VIEW *)m_api->GetEntity(m_targetEntityId);
+                        if (fieldEntity)
+                            uiApi->Send_Message(0xBC1, 5, (dword)fieldEntity->m_owner, 0);
                         m_api->Send_Message(0x238C, m_api->FindEntityByName(m_viewName, 0), 0, g_strL_4,
                                             m_targetEntityId);
                         m_api->Send_Message(0x238C, m_api->FindEntityByName(g_strMan_3, 0), 0, g_strL_5, 1);

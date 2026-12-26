@@ -2,7 +2,7 @@
 
 ## Result (refined pass)
 
-- reccmp (`--nolib`): **Accuracy 98.70%**, **Progress 98.70%**,
+- reccmp (`--nolib`): **Accuracy 98.76%**, **Progress 98.76%**,
   **Implemented 100.00% (41 / 41)**, vtables 3 / 3 **100%**
   (`Entity`, `LAND_SECTOR_IDF`, `LAND_SECTOR`).
 - `datacmp --all --verbose`: **198 variables, 0 issues**.
@@ -79,8 +79,9 @@ Refinements made during matching:
   the source, matching the reference's return-temporary allocation order. The
   role locals have distinct semantic names (`trackApi`, `recordReader`,
   `uiApi`, `musicString`, `modelItem`, `messageCursor`, `popupInterface`,
-  `fieldModel`). The reference-only leading-payload-word store (`firstVal`)
-  and the two unreferenced outer-scope slots (one unaccessed, one self-copy)
+  `fieldEntity`, `keyText`). The reference-only leading-payload-word store
+  (`firstVal`) and the two unreferenced outer-scope slots (one unaccessed,
+  one self-copy)
   are intentionally omitted; no unused or dummy locals and no
   self-assignments remain. The uninitialized `idNode` C4700 warning is
   preserved.
@@ -157,12 +158,16 @@ Refinements made during matching:
   reference instruction-for-instruction; residual is the frame size
   `0x222dc` vs `0x222cc` (four reference-only unaccessed outer slots) and the
   resulting offsets.
-- `ProcessMessage(LPBYTE)` 88.53%: the typed payload cursor restores the reference's
-  cursor-store sequence, and `trackApi = 0` / case-3005 `playerPtr = m_player`
-  restore the dead reference statements; frame is `0x22434` vs reference
-  `0x22440`. Three reference-only outer-scope locals remain omitted: the
-  unaccessed slot at `-0x223ec`, the self-copy slot at `-0x223f0`, and the
-  slot at `-0x223f8` written from the leading payload word before the two
+- `ProcessMessage(LPBYTE)` 90.87% (88.53 -> 90.87): the typed payload cursor
+  restores the reference's cursor-store sequence, and `trackApi = 0` /
+  case-3005 `playerPtr = m_player` restore the dead reference statements;
+  hash-aligned local names (`keyText`, `fieldEntity`) place `idNode` through
+  `shipRec` on the exact reference slots (`-0x223f4` .. `-0x2241c`), including
+  the 16-byte `msgHeader` base at `-0x22408`. Frame remains `0x22434` vs
+  reference `0x22440` because three reference-only outer-scope locals cannot
+  be reproduced without unreferenced/self-assigned variables: the unaccessed
+  slot at `-0x223ec`, the self-copy slot at `-0x223f0`, and the slot at
+  `-0x223f8` written from the leading payload word before the two
   `m_msgA`/`m_msgB` copies (the old `firstVal`). All arms/handlers/arguments,
   the `rep movsd` copies, the cursor updates and the `idNode`
   uninitialized-use warning match.
@@ -177,7 +182,7 @@ Exact per-function reccmp percentages from the final analysis build:
   `LoadLocatinFile`, `LoadLocSound`, `CheckModelType`,
   `CalculateVirtualWeight`, `_srand`, vtables).
 - 98.84 `LoadGoodsWeight`; 96.30 `Execute`; 96.10 `LoadLocation`; 91.22
-  `setzombie`; 89.47 `Check_dlg`; 88.53 `ProcessMessage(LPBYTE)`; 86.21
+  `setzombie`; 90.87 `ProcessMessage(LPBYTE)`; 89.47 `Check_dlg`; 86.21
   `ProcessMessage(dword,dword,dword)`.
 - `Check_exit` is 100% raw and effective.
 
@@ -445,8 +450,8 @@ was replaced by the shared `COMMON_H` `PLAYER` type (`m_profile.m_isPlayer`
 +0x4F8, `m_ship.m_goods` +0x560, `m_profile.m_title` +0x178) and the
 catalogue symbols updated to `?setzombie@LAND_SECTOR@@QAEHJPAVPLAYER@@@Z` and
 `?CalculateVirtualWeight@LAND_SECTOR@@QAEJPAVPLAYER@@@Z`; generated code and
-the target totals are captured in the result header above (Accuracy 98.70%,
-Progress 98.70%, 41/41 implemented, `CalculateVirtualWeight` 100.00%). No
+the target totals are captured in the result header above (Accuracy 98.76%,
+Progress 98.76%, 41/41 implemented, `CalculateVirtualWeight` 100.00%). No
 reference string names the locals, so the semantic names `modelName`,
 `locationIndex`, `secondIndex`, `entityClass`, `entityId` and `spawnFlag`
 remain.
@@ -583,19 +588,42 @@ described above.
 REA IDA/Ghidra (`ref/rea/*/land_sector/asm/10002830.asm` and
 `pseudocode/functions/10002830.c`) confirm the complete reference body:
 every switch arm, `m_msgA`/`m_msgB`/`m_msgC` copy, cursor update, call,
-return and both catch funclets match the reconstructed source. Residual
-reccmp 88.53% is caused by the reference frame `0x22440` vs ours `0x22434`:
-the reference declares three more outer-scope locals than the clean source
-(positions between `capNum` and `idNode`/`msgHeader`):
-`-0x223ec` is never read or written; `-0x223f0` is only loaded and stored back
-to itself at the end of case 2944; `-0x223f8` receives the leading payload
-word (`*messageCursor.words`) before the 2009/3000 body copies and is never
-read again. Reproducing them needs an unused local and a self-assignment,
-which the AGENTS dummy-variable rule forbids; they also shift every later
-local and return-temporary slot by 4-12 bytes. The remaining non-offset
-diffs are register tie-breaks (case-3005 `m_player` load `edx` vs `eax`;
-case-9211 vtable-pointer registers in the three interface calls) and the
-return-temporary slot order already matched by source order.
+return and both catch funclets match the reconstructed source.
+
+Reference frame is `0x22440`, ours `0x22434` (three missing 4-byte outer
+slots). Outer-scope slot map: reference has `trackApi -0x14`,
+`recordReader -0x222d4`, `uiApi -0x222d8`, `musicData -0x223e4`,
+`capNum -0x223e8`, an unaccessed slot `-0x223ec`, a self-copy slot
+`-0x223f0`, `idNode -0x223f4`, a payload-word slot `-0x223f8`,
+`msgHeader -0x22408`, `modelItem -0x2240c`, `messageCursor -0x22410`,
+`playerPtr -0x22414`, `popupInterface -0x22418`, `shipRec -0x2241c`,
+`keyRef -0x22420`, `fieldModel -0x22424`, `musicString -0x22428`, catch
+`e -0x2242c`. Hash-aligned local names (`keyText` b5, `fieldEntity` b5)
+give our frame `fieldEntity -0x223ec`, `keyText -0x223f0`, `idNode -0x223f4`,
+`musicString -0x223f8`, `msgHeader -0x22408`, `modelItem -0x2240c`,
+`messageCursor -0x22410`, `playerPtr -0x22414`, `popupInterface -0x22418`,
+`shipRec -0x2241c`, `e -0x22420`. This aligns `idNode` through `shipRec`
+with the reference slots (messageCursor 7 references, playerPtr 3, msgHeader
+prologue stores, idNode/modelItem 2 each, popupInterface/shipRec 1 each),
+raising the row from 88.53% to 90.87%. The three sacrificed locals
+(`fieldEntity`, `keyText`, `musicString`) now sit on the reference dead-slot
+addresses and still miss their reference roles at `-0x22424`, `-0x22420`
+and `-0x22428` (4 store instructions), while catch `e` and every
+return-temporary slot are shifted by `0xc`.
+
+The three reference-only slots cannot be reproduced cleanly: `-0x223ec` is
+never read or written; `-0x223f0` is only loaded and stored back to itself at
+`0x1000329d`/`0x100032a3` at the end of case 2944; `-0x223f8` receives the
+leading payload word (`*messageCursor.words`) at `0x10002b3d` (case 2009)
+and `0x10002de0` (case 3000) before the body copies and is never read again.
+The reference `mov reg,[slot]; mov [slot],reg` self-copy at `-0x223f0` is
+unique across all 20,669 IDA dumps in `ref/rea/ida/*/asm/`. Reproducing
+these slots needs unreferenced locals and a self-assignment, which the AGENTS
+dummy-variable rule forbids; the clean source keeps 90.87% with complete
+functional identity. The remaining non-offset diffs are register tie-breaks
+(case-3005 `m_player` load `edx` vs `eax`; case-9211 vtable-pointer registers
+in the three interface calls) and branch displacements caused by the omitted
+dead instructions.
 
 Naming recheck: the reference LPBYTE handler's EH name string
 (`0x1000e1a4`) is the duplicated three-argument text
@@ -604,6 +632,9 @@ Naming recheck: the reference LPBYTE handler's EH name string
 the LPBYTE parameter or its locals. The PDB/report name
 `ProcessMessage(unsigned char *)` is canonical, `pData` is the semantic
 LPBYTE parameter name, and no reference string names the local roles.
+The renamed locals stay semantic: `keyText` is the `LAND_SECTOR_PATH::GetKey`
+string sent to the popup, and `fieldEntity` is the selected target
+`GAME_ENTITY_VIEW` whose `m_owner` is sent to the UI.
 
 ### `ProcessMessage` (0x10002770, three-argument handler) residue evidence
 
