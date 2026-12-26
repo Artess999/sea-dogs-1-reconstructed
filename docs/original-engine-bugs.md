@@ -551,3 +551,23 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
   two reccmp symbolization residues: the RVA `0x401000` symbol-label at
   `0x42591A` and the `0x401808` immediate rendered as `<OFFSET4>` at
   `0x4257A8` (`notes/engine.md`, `ENGINE::BindTexture`).
+
+### 30. `AlphaBlender::ProcessMessage` capacity shrink check underflows (`AlphaBlender`, `0x100012D0`)
+
+- Source: `sd1_source/AlphaBlender/AlphaBlender.h` (`EnsureItemCapacity`) and
+  `sd1_source/AlphaBlender/b_alphablender.cpp` (`AlphaBlender::ProcessMessage`
+  cases `0x10001`/`0x10002`).
+- The growth helper first sets `m_itemCapacity = needed + 32`, then tests
+  `needed < m_itemCapacity - 64`. `m_itemCapacity` is an unsigned `dword`, so
+  when `needed < 32` (the normal first insert from the constructor's zero
+  capacity, or any small case-`0x10002` growth) `m_itemCapacity - 64`
+  underflows to a huge value and the shrink branch runs too: it sets the same
+  capacity and calls `realloc` a second time on the freshly reallocated block.
+- Evidence: `ref/rea/ida/AlphaBlender/asm/100012D0.asm` at `0x1000137f..0x100013d7`
+  and `0x10001488..0x100014e0` (`sub eax,0x40` / `sub ecx,0x40` followed by the
+  unsigned `jae`/`jnb` skip test).
+- Effect: redundant `realloc` calls for small capacities (same size, so the
+  allocation result and data are unchanged; still wasteful and can move the
+  block). With signed arithmetic the check would not fire.
+- Reconstruction status: preserved verbatim to match `ref/` (`m_itemCapacity`
+  remains `dword` and the comparison order/types are unchanged).

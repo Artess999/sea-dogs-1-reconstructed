@@ -165,6 +165,29 @@ Key layouts:
    making case 0x10001 use an old-items-first helper body) also reorder the
    reference case-0x10001 realloc blocks, so this local-register-rotation tie
    is left as compiler entropy; all statements/calls are present.
+   Compiler-source check against `C2.DLL` 12.00.8447 confirmed both spots are
+   `select_local_register.c` rotation picks over
+   `g_local_register_order = [EAX, ECX, EDX, ESI, EDI, EBX, EBP]` (the
+   message-pointer temp and both realloc old-pointer temps are local register
+   candidates; the size temp then takes the other free register). The source
+   was probed with equivalent loop shapes (`for`/`while`/`do`, nested
+   `if`/`continue`, direct indexing, pointer arithmetic, key-in-loop),
+   realloc shapes (`oldItems` scope/declaration/order/cast/type/size temp,
+   `sizeof`/commutative size spellings, inline/fastcall/accessor helpers),
+   prologue/head copy forms, helper-body and inline-method order variants,
+   function-scope local reuse, `const`/reference/type/register variants,
+   earlier-case condition/spelling variants, and per-function
+   `#pragma optimize` toggles (`a/w/aw/g/t/s/y/p/l`). Every variant either
+   emitted the same instruction stream with the same rotation picks, added
+   or changed instructions, or (when a case-0x10001 helper body changed the
+   cursor phase enough to fix the preheader) broke the matched case-0x10001
+   realloc blocks. No clean source form adds the invisible local-selection
+   rotation needed for the reference picks; functional identity is complete
+   (`ref/rea/ida/AlphaBlender/asm/100012D0.asm`) with no missing statement,
+   call or handler. Naming recheck: `ref/MODULES/AlphaBlender.dll` contains
+   no `ProcessMessage`, `AlphaBlender::`, or local-variable strings (only the
+   module/class name `AlphaBlender.dll`), so the reconstructed semantic names
+   and signatures are retained.
 2. **`AddRecord` 85.98 (was 72.18).** Capacity/realloc/zeroing, all three
    vertex transform paths, cached A*B matrix product and cache invalidation
    are present. The final key block is exact: copying the first origin through
