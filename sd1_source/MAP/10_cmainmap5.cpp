@@ -126,17 +126,13 @@ void CMainMap::PressExit()
     }
     catch (int e)
     {
-        if (g_log)
-        {
-            g_log->AppendTrace((void *)e);
-            g_log->AppendTrace(g_logPressExit);
-        }
+        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace(g_logPressExit);
         throw 0;
     }
     catch (...)
     {
-        if (g_log)
-            g_log->AppendTrace(g_logPressExit);
+        g_log->AppendTrace(g_logPressExit);
         throw;
     }
 }
@@ -195,17 +191,13 @@ BOOL CMainMap::TryBuntInSea()
     }
     catch (int e)
     {
-        if (g_log)
-        {
-            g_log->AppendTrace((void *)e);
-            g_log->AppendTrace(g_logTryBuntInSea);
-        }
+        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace(g_logTryBuntInSea);
         throw 0;
     }
     catch (...)
     {
-        if (g_log)
-            g_log->AppendTrace(g_logTryBuntInSea);
+        g_log->AppendTrace(g_logTryBuntInSea);
         throw;
     }
     return 0;
@@ -231,17 +223,13 @@ void CMainMap::TryBunt()
     }
     catch (int e)
     {
-        if (g_log)
-        {
-            g_log->AppendTrace((void *)e);
-            g_log->AppendTrace(g_logTryBunt);
-        }
+        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace(g_logTryBunt);
         throw 0;
     }
     catch (...)
     {
-        if (g_log)
-            g_log->AppendTrace(g_logTryBunt);
+        g_log->AppendTrace(g_logTryBunt);
         throw;
     }
 }
@@ -332,17 +320,13 @@ long CMainMap::SetReputationMessage()
     }
     catch (int e)
     {
-        if (g_log)
-        {
-            g_log->AppendTrace((void *)e);
-            g_log->AppendTrace(g_logSetReputationMessage);
-        }
+        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace(g_logSetReputationMessage);
         throw 0;
     }
     catch (...)
     {
-        if (g_log)
-            g_log->AppendTrace(g_logSetReputationMessage);
+        g_log->AppendTrace(g_logSetReputationMessage);
         throw;
     }
 }
@@ -429,17 +413,13 @@ void __fastcall CMainMap::ButtonCallback(CButton *b, char *Temp)
     }
     catch (int e)
     {
-        if (g_log)
-        {
-            g_log->AppendTrace((void *)e);
-            g_log->AppendTrace(g_logButtonCallback);
-        }
+        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace(g_logButtonCallback);
         throw 0;
     }
     catch (...)
     {
-        if (g_log)
-            g_log->AppendTrace(g_logButtonCallback);
+        g_log->AppendTrace(g_logButtonCallback);
         throw;
     }
 }

@@ -181,17 +181,13 @@ BOOL CMainMap::Stop()
     }
     catch (int e)
     {
-        if (g_log)
-        {
-            g_log->AppendTrace((void *)e);
-            g_log->AppendTrace(g_logStop);
-        }
+        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace(g_logStop);
         throw 0;
     }
     catch (...)
     {
-        if (g_log)
-            g_log->AppendTrace(g_logStop);
+        g_log->AppendTrace(g_logStop);
         throw;
     }
 }
@@ -237,17 +233,13 @@ BOOL CMainMap::Realize()
     }
     catch (int e)
     {
-        if (g_log)
-        {
-            g_log->AppendTrace((void *)e);
-            g_log->AppendTrace(g_logRealize);
-        }
+        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace(g_logRealize);
         throw 0;
     }
     catch (...)
     {
-        if (g_log)
-            g_log->AppendTrace(g_logRealize);
+        g_log->AppendTrace(g_logRealize);
         throw;
     }
 }
@@ -272,17 +264,13 @@ void CMainMap::CheckCell(long CELL)
     }
     catch (int e)
     {
-        if (g_log)
-        {
-            g_log->AppendTrace((void *)e);
-            g_log->AppendTrace(g_logCheckCell);
-        }
+        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace(g_logCheckCell);
         throw 0;
     }
     catch (...)
     {
-        if (g_log)
-            g_log->AppendTrace(g_logCheckCell);
+        g_log->AppendTrace(g_logCheckCell);
         throw;
     }
 }
@@ -443,17 +431,13 @@ long CMainMap::GetNationFromLayer(long layer, long x, long z, long near_island, 
     }
     catch (int e)
     {
-        if (g_log)
-        {
-            g_log->AppendTrace((void *)e);
-            g_log->AppendTrace(g_logGetNationFromLayer);
-        }
+        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace(g_logGetNationFromLayer);
         throw 0;
     }
     catch (...)
     {
-        if (g_log)
-            g_log->AppendTrace(g_logGetNationFromLayer);
+        g_log->AppendTrace(g_logGetNationFromLayer);
         throw;
     }
 }

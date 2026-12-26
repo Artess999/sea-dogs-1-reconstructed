@@ -28,17 +28,13 @@ CMainMap::CMainMap()
     }
     catch (int e)
     {
-        if (g_log)
-        {
-            g_log->AppendTrace((void *)e);
-            g_log->AppendTrace(g_logCMainMapCtor);
-        }
+        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace(g_logCMainMapCtor);
         throw 0;
     }
     catch (...)
     {
-        if (g_log)
-            g_log->AppendTrace(g_logCMainMapCtor);
+        g_log->AppendTrace(g_logCMainMapCtor);
         throw;
     }
 }
@@ -55,17 +51,13 @@ CMainMap::~CMainMap()
     }
     catch (int e)
     {
-        if (g_log)
-        {
-            g_log->AppendTrace((void *)e);
-            g_log->AppendTrace(g_logCMainMapDtor);
-        }
+        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace(g_logCMainMapDtor);
         throw 0;
     }
     catch (...)
     {
-        if (g_log)
-            g_log->AppendTrace(g_logCMainMapDtor);
+        g_log->AppendTrace(g_logCMainMapDtor);
         throw;
     }
 }
@@ -172,17 +164,13 @@ void CMainMap::LoadFlags()
     }
     catch (int e)
     {
-        if (g_log)
-        {
-            g_log->AppendTrace((void *)e);
-            g_log->AppendTrace(g_logLoadFlags);
-        }
+        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace(g_logLoadFlags);
         throw 0;
     }
     catch (...)
     {
-        if (g_log)
-            g_log->AppendTrace(g_logLoadFlags);
+        g_log->AppendTrace(g_logLoadFlags);
         throw;
     }
 }

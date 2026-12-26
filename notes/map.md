@@ -1,5 +1,36 @@
 # MAP.dll - reconstruction notes (first pass)
 
+## CMainMap::GetNationFromLayer catch-handler fix (2026-12-27)
+
+REA IDA at `0x10004D40` (`0x10004D40..0x10004E59`) shows both catch funclets
+(`0x10004E0C` / `0x10004E40`) load `g_log` (`0x10055114`) and call
+`AppendTrace` directly with no null test, as in the other MAP EH bodies. The
+source's `if (g_log)` guards emitted two extra `test ecx, ecx; je` pairs,
+which were the only differences in the 97.94% row. Removing both guards makes
+the row **100.00%** with an empty diff. Functional identity recheck: the body
+reads `m_patterns[layer][x][z]`, returns -1 when zero, stores it to the optional
+`pattern`, returns `nation = layer` except for `layer == 4`, which selects
+`m_islands[near_island].nation` when `near_island >= 0` else -1 and rerolls a
+non-null `pattern <= 0x14` when `nation == 1` with
+`rand() % m_patternCount2 + 0x15`; both catch blocks log
+`g_logGetNationFromLayer` and rethrow. Naming recheck: the canonical decorated
+symbol `?GetNationFromLayer@CMainMap@@QAEJJJJJPAJ@Z` and the reference trace
+string `g_logGetNationFromLayer` (`"long CMainMap::GetNationFromLayer(long
+layer, long x, long z, long near_island, long *pattern)"`) confirm the
+signature and parameter names; the semantic local `nation` is kept.
+
+The same unconditional-`AppendTrace` catch-handler fix was completed for the
+remaining guarded MAP EH bodies while rebuilding: `CMainMap::Stop`,
+`CMainMap::Realize`, `CMainMap::CheckCell` (`10_cmainmap3.cpp`), `CMainMap::CMainMap`,
+`CMainMap::~CMainMap`, `CMainMap::LoadFlags` (`10_cmainmap1.cpp`), and
+`CMainMap::PressExit`, `CMainMap::TryBuntInSea`, `CMainMap::TryBunt`,
+`CMainMap::SetReputationMessage`, `CMainMap::ButtonCallback` (`10_cmainmap5.cpp`).
+All of those rows except `ButtonCallback` (95.43%, remaining non-guard
+residue) now match at **100.00%**. Measured after a full MAP rebuild:
+`.text 0x1912a bytes on both sides` (analysis parity); reccmp `--nolib` Accuracy
+**99.58%**, Progress **98.08%**, Implemented **98.49% (196 / 199)**; `datacmp`
+749 variables, 0 issues; `verexp` empty. The method left the queue.
+
 ## CMainMap::Sail2Island catch-handler fix (2026-12-27)
 
 REA IDA at `0x100098B0` shows both catch funclets (`0x100099A3` /
