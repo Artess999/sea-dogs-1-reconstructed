@@ -424,18 +424,14 @@ int LAYER::SetChainField(long rootId, int field, dword value, int mode)
 // neighbour inside its ordering group, unless it is at that group's edge.
 int LAYER::MoveInOrder(long id, int down)
 {
-    int count = m_entityCount;
-    if (!count)
+    if (!IsValidNode((int)id))
         return 1;
-    if (id < 0x0A || id >= 0x2800)
-        return 1;
-    int *map = m_handleMap;
-    int index = map[id];
-    if (index < 0 || index >= count)
-        return 1;
+    int index = m_handleMap[id];
     G10_LAYER_NODE *node = m_nodes[index];
-    if (!node)
-        return 1;
+    // The reference keeps this redundant negative-index guard (returning 0
+    // after IsValidNode already returned 1 for a negative index).
+    if (index < 0)
+        return 0;
 
     int group = node->u.f.group;
     if (group == 10000)
