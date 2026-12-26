@@ -566,6 +566,7 @@ dword VideoCamera::Execute(dword delta)
 
 dword VideoCamera::ProcessMessage(dword msg, dword wparam, dword lparam)
 {
+    dword cursorPos[2];
     switch (msg)
     {
         case WM_KEYDOWN:
@@ -724,7 +725,9 @@ dword VideoCamera::ProcessMessage(dword msg, dword wparam, dword lparam)
                     bool shiftDown = shiftState != 0;
                     if (shiftDown)
                         ShowCursor(1);
-                    m_recording = m_writer.Open(m_filename, m_screenWidth, m_screenHeight, (byte)shiftDown);
+                    unsigned int screenWidth = m_screenWidth;
+                    unsigned int screenHeight = m_screenHeight;
+                    m_recording = m_writer.Open(m_filename, screenWidth, screenHeight, (byte)shiftDown);
                     if (shiftDown)
                         ShowCursor(0);
                     m_api->SetupCursor(0, 0);
@@ -781,13 +784,14 @@ dword VideoCamera::ProcessMessage(dword msg, dword wparam, dword lparam)
             if (!m_mouseLookEnabled)
                 return 0;
             VIDEO_ENTITY *entity = (VIDEO_ENTITY *)m_api->GetEntity((dword)m_followEntityId);
-            dword cursorPos[2];
             m_api->GetCursorState(cursorPos);
             float cursorScale = (m_zoom - 0.3f) * 0.8333333f + 0.25f;
             long deltaX = (long)(lparam & 0xFFFF) - (long)cursorPos[0];
             long deltaY = (long)(lparam >> 16) - (long)cursorPos[1];
             float yawDelta = (float)deltaX * cursorScale * m_mouseSensitivity;
-            float pitchDelta = cursorScale * (float)deltaY * m_mouseSensitivity;
+            float pitchDelta = (float)deltaY;
+            pitchDelta *= cursorScale;
+            pitchDelta *= m_mouseSensitivity;
             if (m_attached)
             {
                 m_values.yaw = yawDelta + m_values.yaw;
@@ -798,7 +802,8 @@ dword VideoCamera::ProcessMessage(dword msg, dword wparam, dword lparam)
                     m_values.pitch = -1.6f;
                 return 0;
             }
-            m_values.yaw = yawDelta + m_values.yaw;
+            float yawStep = yawDelta;
+            m_values.yaw = yawStep + m_values.yaw;
             if (!entity)
             {
                 m_values.pitch = pitchDelta + m_values.pitch;
