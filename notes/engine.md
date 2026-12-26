@@ -2975,3 +2975,34 @@ The independent boundary audit (`docs/parser-boundary-audit-2026-12-26.md`; full
 Changed rows: `0x4023a0` API_BASE_CON::Send_Message, `0x407d20` DirectDrawErrorMessage, `0x40b2c0` ENGINE::SpriteLock, `0x40ecd0` GEOMETRY::LoadFile, `0x412610` LAYER::_DeleteEntity, `0x412de0` LAYER::CreateEntity, `0x4131c0` LAYER::Transfer_Message, `0x4133d0` LAYER::ExecuteServerMessage (+26 more; see report).
 
 Canonical `--nolib` and `_full` reports were regenerated after the parser boundary fix.
+
+
+## ENGINE_G12_RENDERER::UpdateCamera (2026-12-26)
+
+- `ENGINE_G12_RENDERER::UpdateCamera` (`0x41B870`) is raised from 89.96% to
+  **93.89%** (`0x423860` recomp). All 197 non-`mov` instructions (the complete
+  x87, memory-store and epilogue sequence) match the reference in exact order
+  and operands; the 229-instruction body differs only in the placement/order
+  of the integer `mov` global load/store block (the reference starts the
+  global store burst at c21, ours at c20; first differing instruction is
+  index 168).
+- Source shape: row-0/row-1 and row-2 matrix terms use the two-statement
+  `c += b + d` / `c = a + b; c += d` groupings that preserve the reference x87
+  evaluation order and stack-slot allocation, and `g_clipM20`/`g_clipM21`
+  are assigned before `g_clipM01` to change the VC6 scheduler's global-store
+  window without changing any arithmetic or memory result. Compiler-source
+  checks (`D:\msvc6-research\MSVC6-decomp\c2\sched/*`) confirm the residue is
+  scheduling/priority placement of the integer reload/store tuples; RTM and
+  SP3 back ends produce the same instruction sequence for this TU, and
+  `g6`/`g5`/`g4`/`g3` CPU-target probes do not reproduce the reference
+  placement.
+- Naming recheck: the canonical symbol is
+  `?UpdateCamera@ENGINE_G12_RENDERER@@QAEXMMMMMM@Z`; reference strings do not
+  name the method or parameters, so `UpdateCamera` and the positional
+  `posX/posY/posZ/angleX/angleY/angleZ` names remain.
+- Verification: `reccmp --nolib` UpdateCamera **93.89%**, ENGINE
+  Accuracy/Progress **97.96% / 97.60%**, Implemented **543/545 (99.63%)**,
+  `.text` parity **0x2f57a bytes on both sides**, `datacmp --all --verbose`
+  **502 variables / 0 issues**, `verexp`/vtable rows unchanged;
+  `update_html.py ENGINE` refreshed the canonical and full reports and the
+  index. The method remains below 100 and is marked done in the queue.
