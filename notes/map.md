@@ -1,5 +1,46 @@
 # MAP.dll - reconstruction notes (first pass)
 
+## CMainMap::ButtonCallback frame-residue recheck (2026-12-27)
+
+REA IDA at `0x10008FE0` (`0x10008FE0..0x1000922E`, 590 bytes, catch funclets
+`0x100091E1`/`0x10009215`) confirms the complete body and both handlers:
+`isPressed = (m_result == 1)`, clear `m_result`/`m_dragStep`, save
+`m_state`/`m_dragStep`, dispatch on `m_id` (`4/5/11 -> ProcessButtonYes`,
+`8 -> StartNewSector(m_nearIsland)`, `6/12 -> clear savedState[6]/
+patternNations/enemyPatterns, optional 0x20 reputation -5 / crew-angry /
+pendingMessage 0xB, SetMessages(0,0,0), optional 6 same update`, `7 -> clear
+patternNations + SetMessages`, `0 -> PressExit`, `9/10 -> scroll loops calling
+SetScrollPos/DrawIslands`), then the unconditional `MapBlitImage` with
+`m_buttons[m_id].surfaces[oldState]` and `m_redraw = 1`. Both catch handlers log
+`g_logButtonCallback` unconditionally and rethrow (`throw 0`/`throw;`). The
+clean source already reproduces every instruction; the only diff is the frame
+size (`sub esp, 0x34` vs `0x28`) and three slot displacements: the reference
+has three unaccessed 4-byte slots at `-0x24/-0x28/-0x2c` between `owner`
+(`-0x20`) and `scrollStep` (`-0x30`).
+
+Compiler-source check: C1XX emits FE locals per scope in name-hash bucket order
+(`c1xx/declarations/hash_scope_emit_il.c`; C1XX buckets in
+`probes/il/scope-hash.*`), and C2's `read_function_symbols.c:66-68` calls
+`fe_symbol_assign_frame` for every emitted auto local
+(`c2/ir/fe_symbol_assign_frame.c` -> `frame_alloc_local.c`), so an unreferenced
+auto local still gets a frame home; `c2/frame/stack_frame_layout_pass.c` takes
+`assign_temp_homes_in_reference_order` for this `/Og` + `/GX-` EH function
+(`fn->flags & 0x10000 && g_opt_eh_enabled == 0`). Probes with MAP's flags
+(`/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Ow /Gy /GX-`) confirm used
+int/pointer/const/initialized locals always emit stack accesses, while
+uninitialized unreferenced locals in the `if` scope reserve slots; three such
+locals (buckets 0/1/3) place `scrollStep` at `-0x30`, catch `e` at `-0x34` and
+the `throw 0` temp at `-0x38`. These are therefore dead source declarations in
+the original; adding unused locals to shift the frame is forbidden by the
+AGENTS dummy-local rule, so the clean source stays at **95.43%** with complete
+functional identity. Naming recheck: the canonical decorated symbol
+`?ButtonCallback@CMainMap@@SIXPAVCButton@@PAD@Z` and reference string
+`g_logButtonCallback` (`"void CMainMap::ButtonCallback(CButton *b, char *Temp)"`)
+confirm the static `__fastcall` signature and `b`/`Temp` parameter names; the
+semantic locals keep the reference slot order. Re-measured after the parity
+check (`.text 0x1912a bytes on both sides`): reccmp `--nolib` Accuracy
+**99.58%**, Progress **98.08%**, Implemented **98.49% (196 / 199)**.
+
 ## CMainMap::GetNationFromLayer catch-handler fix (2026-12-27)
 
 REA IDA at `0x10004D40` (`0x10004D40..0x10004E59`) shows both catch funclets
