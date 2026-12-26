@@ -35,42 +35,40 @@ dword SHADER::Init(void *api)
     m_api->GetScreenSize(screenSize);
 
     g_face[0].color = 0xFFFFFF;
-    g_face[0].back = 0xFF000000;
-    g_face[1].color = 0xFFFFFF;
-    g_face[1].back = 0xFF000000;
-    g_face[2].color = 0xFFFFFF;
-    g_face[2].back = 0xFF000000;
-    g_face[3].color = 0xFFFFFF;
-    g_face[3].back = 0xFF000000;
-
-    g_face[1].x = (float)screenSize[0];
-    g_face[2].x = (float)screenSize[0];
-    g_face[2].y = (float)screenSize[1];
-    g_face[3].y = (float)screenSize[1];
-
     g_face[0].x = 0.0f;
     g_face[0].y = 0.0f;
     g_face[0].u = 0.0f;
     g_face[0].a = 0.0f;
     g_face[0].b = 0.0f;
     g_face[0].v = 0.5f;
+    g_face[0].back = 0xFF000000;
 
+    g_face[1].color = 0xFFFFFF;
+    g_face[1].x = (float)screenSize[0];
     g_face[1].y = 0.0f;
     g_face[1].u = 0.0f;
     g_face[1].a = 0.0f;
     g_face[1].b = 0.0f;
     g_face[1].v = 0.5f;
+    g_face[1].back = 0xFF000000;
 
+    g_face[2].color = 0xFFFFFF;
+    g_face[2].x = (float)screenSize[0];
+    g_face[2].y = (float)screenSize[1];
     g_face[2].u = 0.0f;
     g_face[2].a = 0.0f;
     g_face[2].b = 0.0f;
     g_face[2].v = 0.5f;
+    g_face[2].back = 0xFF000000;
 
+    g_face[3].color = 0xFFFFFF;
     g_face[3].x = 0.0f;
+    g_face[3].y = (float)screenSize[1];
     g_face[3].u = 0.0f;
     g_face[3].a = 0.0f;
     g_face[3].b = 0.0f;
     g_face[3].v = 0.5f;
+    g_face[3].back = 0xFF000000;
 
     g_face[4] = g_face[0];
 

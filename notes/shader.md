@@ -1,8 +1,8 @@
 # SHADER — screen veil record
 
 Status: **CLOSED** (2026-12-17). 17/17 module bodies implemented and matched;
-`reccmp --nolib` Accuracy **100.00%** / Progress **100.00%**. Sixteen rows are
-raw 100 and `Init` is aligned (raw 96.90, effective 100). `datacmp` 0 issues,
+`reccmp --nolib` Accuracy **100.00%** / Progress **100.00%**. All seventeen
+rows are raw 100. `datacmp` 0 issues,
 `verexp` empty, all three vtables 100, PE audit clean; Rich identical including
 counts (`COMPILER-MATCH`). The target row carries `/Ow`.
 
@@ -41,7 +41,7 @@ counts (`COMPILER-MATCH`). The target row carries `/Ow`.
 | 0x10001140 | `mov eax,1; ret 8` | `?f4@SHADER_BASE@@UAEKKK@Z` | 100 |
 | 0x10001150 | `CreateEntity` (0x198 bytes) | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
 | 0x10001180 | `SHADER` scalar deleting destructor | `??_ESHADER@@UAEPAXI@Z` | 100 |
-| 0x100011c0 | `Init(api)` (604 B) | `?Init@SHADER@@UAEKPAX@Z` | raw 96.90 / 100 effective |
+| 0x100011c0 | `Init(api)` (604 B) | `?Init@SHADER@@UAEKPAX@Z` | 100 |
 | 0x10001420 | `Realize(delta)`, returns 1 | `?Realize@SHADER@@UAEKK@Z` | 100 |
 | 0x10001430 | `f4(delta, unused)` (420 B) | `?f4@SHADER@@UAEKKK@Z` | 100 |
 | 0x100015e0 | `ProcessMessage` (325 B) | `?ProcessMessage@SHADER@@UAEKPAUMESSAGE@@@Z` | 100 |
@@ -144,12 +144,13 @@ gained the `v09(float)` alpha; nothing else calls those slots and
 
 ## Residues
 
-1. **`Init` aligned (raw 96.90, effective 100).** The 30 global stores and the
-   five-face copy match instruction for instruction except one placement: our
-   four `back` stores stay grouped after the copy where the reference spreads
-   them to the end of each face block. `/Ow` also moved `m_0C = 1` into the
-   reference position between the vtable load and the `v29` call. The remaining
-   difference is a scheduler choice; reccmp marks the row aligned.
+1. **`Init` exact (100, 2026-12-26).** The source must initialize each face as
+   one complete block (`color`, its position/uv fields, then `back`) instead of
+   grouping all four colours/backs before the zero blocks. With the per-face
+   order VC6 keeps both constants live (`ecx = 0xFFFFFF`, `eax = 0xFF000000`)
+   and reproduces the reference's interleaved `back` stores and `mov ecx, 8`
+   placement. The earlier grouped-order source was a raw 96.90 scheduler
+   residue (effective 100).
 2. **`f4` exact (100, 2026-12-17).** The formula shape matters: `float span =
    (float)m_end` before the expression, `float ratio = ... / span + m_base` and
    a separate `m_ratio = ratio` are what produce the reference's `fild end` /
