@@ -8,8 +8,8 @@ reccmp closure not reached).
 | item | result |
 |---|---|
 | module bodies | 84 (`ref_inventory --check-catalogue`: 84 module bodies, 94 markers incl. 10 LIBRARY rows; no missing module body) |
-| reccmp (`--nolib`) | **Accuracy 99.73%**, **Progress 99.73%**, **Implemented 100.00% (84 / 84)** |
-| exact rows | 81 / 84 at 100.00% |
+| reccmp (`--nolib`) | **Accuracy 99.49%**, **Progress 99.49%**, **Implemented 100.00% (84 / 84)** |
+| exact rows | 69 / 84 at 100.00% |
 | `datacmp --all --verbose` | **138 variables, 0 issues** |
 | `verexp` | empty |
 | vtables | **3 / 3, 100%** (`SQC_IDF`, `Entity`, `SQUAD_CONTROL`) |
@@ -17,9 +17,25 @@ reccmp closure not reached).
 | toolchain | VS6 SP3 `C2` 12.00.8447 (`0x0b/8447` module objects 11/11); CRT RTM `0x0a/8168`; `/ML`; fingerprint **LIB-DIFF** (benign CRT closure, ref-only product 12 build 7291) |
 | target flags | `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Gy","/Ow"]` in `tools/recon/targets.json` |
 
-The current report records `Accuracy 99.73%`, `Progress 99.73%`, with
-**84 / 84 implemented**, **81 / 84 exact module rows**, and **3 / 3 vtables at
+The current report records `Accuracy 99.49%`, `Progress 99.49%`, with
+**84 / 84 implemented**, **69 / 84 exact module rows**, and **3 / 3 vtables at
 100%**.
+
+## SQC_SHIP_DATA::Draw closure (2026-12-26)
+
+`SQC_SHIP_DATA::Draw` **85.92 -> 100.00** (`0x100030a0`, 500 bytes, 142 / 142
+instructions). The reference frame is a 16-byte `RECT` plus a 16-byte `RECT_F`
+local (`sub esp, 0x20`): `RECT_F pos` places `pos.left` at `-0x10` and
+`pos.top` at `-0x04` (the two unused `RECT_F` fields account for the 8-byte
+gap), matching the reference loads `fld [esp+0x20]`/`fld [esp+0x2c]`.
+`RECT rcFlag; memset(&rcFlag, 0, sizeof(rcFlag));` followed by
+`rcFlag.right = 19; rcFlag.bottom = 17;` reproduces the reference four zero
+stores and their schedule. Setting `pos.left`/`pos.top` before the clip call,
+then `pos.left += 6.0f; pos.top += 27.0f;` after `SetFontCacheClipRect(0)`,
+reproduces the reference x87 evaluation order (`fld x/fadd 6.0; fld y/fadd
+27.0`) and the two `__ftol` argument pushes; this mirrors the existing
+`SQC_COMMAND::Draw` idiom. `datacmp` 138 variables / 0 issues, `verexp` empty,
+3 / 3 vtables 100%.
 
 ## Sea-save interface input fix (2026-12-22)
 
@@ -367,11 +383,14 @@ the stack-probe call resolves on both sides. Module Accuracy/Progress
 ## Remaining residues (functional identity reached)
 
 Every reference module body has an implementation, including both catch
-handlers on all 13 EH functions. All 84 module rows are matched; the 3
-non-exact rows are compiler register-allocation / scheduling / FPU / local
-stack-slot tie-breaks, not missing statements or handlers.
-The lowest rows are `SQC_SHIP_DATA::Draw` 85.92%, `SQC_ACTION_ICON::Draw`
-94.42%, `CycleCommandNext` 96.74%.
+handlers on all 13 EH functions. All 84 module rows are matched; the 15
+non-exact rows in the current report are `SQC_ACTION_ICON::Draw` 94.42%,
+`DELALL_sco` 95.08%, `ICON_HP::SetState` 95.89%, `ADDALL_sco` 96.10%,
+`ICON_HP::Flash` 96.47%, `CycleCommandNext` 96.74%, `ICON_HP::Realize`
+96.84%, `ADD_sco` 96.84%, `ProcessMessage(unsigned char *)` 96.91%, `DEL_sco`
+97.30%, `SelectOtherPrev` 98.01%, `Execute` 98.40%, `Init` 99.31%, `Realize`
+99.58% and `ProcessMessage(unsigned long, unsigned long, unsigned long)`
+99.62%. `SQC_SHIP_DATA::Draw` is now 100.00%.
 
 `SQUAD_CONTROL::ProcessMessage(dword,dword,dword)` is **100.00%**
 (`0x10004570`, instruction-identical). The entity-lookup block closes when the
@@ -393,14 +412,9 @@ Notable structural causes:
   allocation requires the reference's exact statement/liveness shape; declaration
   permutations do not change it). `f5` keeps its committed block-scoped form
   with equivalent logic/EH handlers.
-- `SQC_SHIP_DATA::Draw` (84.51%): the guard/colour/SetRect control flow and
-  120 / 142 instructions match the reference exactly. The reference `/Og`
-  frame is `0x20` with separate `rcFlag -0x20`, `x -0x10`, `y -0x4` slots and
-  an 8-byte gap, while our source packs `rcFlag -0x10`, `x -0x14` and `y` into
-  the dead `rc` argument slot (`0x14` frame); the changed frame also shifts the
-  post-call x87 evaluation order (`fld x/fadd 6; fld y/fadd 27` vs `fld y/...;
-  __ftol; fld x/...`). The gap is compiler frame packing over the same
-  statements; filling it with unused locals would violate the style rule.
+- `SQC_SHIP_DATA::Draw` is closed at 100.00% (see the 2026-12-26 closure
+  section); the earlier `0x14` frame gap was the missing 16-byte `RECT_F`
+  `pos` local whose `.left`/`.top` fields occupy `-0x10`/`-0x04`.
 - `SQC_ACTION_ICON::Draw` (94.42%): both `SetupEx` branches, the merged
   `SetColor` constant push and the trailing `SetRect` are instruction-identical
   and the body is 98 instructions. The residual is the VC6 C2 prologue

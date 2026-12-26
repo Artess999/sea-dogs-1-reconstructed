@@ -157,16 +157,20 @@ int SQC_SHIP_DATA::Draw(RECT *rc)
         else
             m_quad1.SetRect(rc);
 
-        RECT rcFlag = {0};
+        RECT rcFlag;
+        memset(&rcFlag, 0, sizeof(rcFlag));
         rcFlag.right = 19;
         rcFlag.bottom = 17;
         OffsetRect(&rcFlag, rc->left + 2, rc->top + 2);
         m_quad3.SetRect(&rcFlag);
 
-        float x = (float)rc->left;
-        float y = (float)rc->top;
+        RECT_F pos;
+        pos.left = (float)rc->left;
+        pos.top = (float)rc->top;
         m_api->SetFontCacheClipRect(0);
-        return m_api->DrawCurrentPageText(TruncToDword(x + 6.0f), TruncToDword(y + 27.0f), m_class);
+        pos.left += 6.0f;
+        pos.top += 27.0f;
+        return m_api->DrawCurrentPageText(TruncToDword(pos.left), TruncToDword(pos.top), m_class);
     }
 }
 
