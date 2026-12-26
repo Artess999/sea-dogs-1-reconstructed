@@ -1,5 +1,30 @@
 # MAP.dll - reconstruction notes (first pass)
 
+## CMainMap::ProcessButtonYes residue recheck (2026-12-27)
+
+REA IDA at `0x10008D30` (`0x10008D30..0x10008E6A` main body, catch funclets
+`0x10008E6B`/`0x10008E9F`) confirms complete functional identity: the clean
+source reproduces every body instruction, the switch jump-table layout, and
+both unconditional catch handlers (`AppendTrace(e)` + `AppendTrace` +
+`throw 0`; `AppendTrace` + `throw`). The only diffs are the reference frame
+`sub esp, 0x14` vs `0x10`, the unreferenced zero-store `wait; mov [ebp-0x14],
+edi` before `SetMessages`, and the resulting 4-byte shifts in the catch/throw
+slots and jump-table relative offsets.
+
+Compiler-source check: `c2/emit/encode_instruction.c:103` emits prefix byte
+`0x9b` (FWAIT) when `g_x86_op_flags[t->op] & 0x200`;
+`c2/lower/lower_float_move_as_integer.c` keeps the floating-move tuple op while
+rewriting `float x = 0.0f;` to an integer `mov`, so the `0x9b` prefix survives
+as `fwait; mov [ebp-0x14], <zero>`. A probe under MAP's flags (`/Od /Og /Oi
+/Ot /Oy /Ob2 /Gs /Ow /Gy /GX-`) produces exactly that pair and the 0x14 frame
+for a top-of-try `float x = 0.0f;`; it also shows any float/double construct in
+a try/catch function emits `fwait` at the try entry/exit blocks (try/catch-only
+probes have none). Adding the unused declaration would raise the row to 100%,
+but it is an unused variable added only for codegen, forbidden by the AGENTS
+dummy-local rule. Current report row: **92.62%** (`0.926174`); MAP reccmp
+`--nolib` **199 / 199 implemented**, Accuracy **99.62%**, Progress **99.62%**.
+The clean source keeps its complete functional identity and the residue stays.
+
 ## Folded base-stub names for vtable closure (2026-12-27)
 
 Seven vtable rows were below 100% (`Entity`, `CMainMap`,
