@@ -1319,6 +1319,22 @@ The only remaining difference is a register-colouring tie-break in the
 otherwise identical. This is an effective match in reccmp
 (`c2/regalloc/choose_register_for_live_range.c` colour tie).
 
+Recheck (2026-12-26, RTM 8168): functional identity re-verified against
+`ref/rea/ida/NAVIGATOR/asm/10004790.asm` and the Ghidra dump. The loop
+colour tie is stable under clean source-form probes: explicit row pointer or
+array-index forms, pointer-first/counter-first update orders, `for`/`while`
+loop shapes, counter update spellings (`++`, `++` postfix, `+=`, `= + 1`),
+aliases (`NAVIGATOR_WORLD &`, `NAVIGATOR_WORLD *`, `char (*)[64]`,
+`const char *`), declaration scope/name changes, mode switch vs if-chain,
+goto/switch control flow, an inlined loop helper, and flag/pragma probes.
+Using `if (!_strcmpi(...)) { result = 0; send = false; break; }` does flip the
+loop to the reference `esi`=index / `edi`=row-pointer colours, but VC6 `/Ot`
+then tail-duplicates the constant-0 return epilogue
+(`duplicate_exit_block_into_predecessors`), adding a second epilogue with
+`xor eax,eax` and wasting 4 of 330 bytes (96.14% raw), so the clean
+`result = _strcmpi(...)` form with the single shared epilogue is retained at
+94.69% raw / 100% effective.
+
 ## Fourteenth pass: `NAVIGATOR::BuildMapMask` 78.00 -> 100%
 
 `BuildMapMask` had two separate issues:
