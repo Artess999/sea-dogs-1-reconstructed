@@ -196,9 +196,14 @@ tie-breaks:
   `array[2]`/struct band slots, and `/O2 /Os /Op /GX` flag changes - either
   the canonical IR stayed identical or the emitted schedule/slots diverged
   (the two-slot aggregate form matched the instruction sequence but placed
-  the aggregate at `[esp+0x18]/[esp+0x1c]` and scored 91.03). The current
-  scalar source is the cleanest form and the remaining row is the x87 split
-  allocation tie-break.
+  the aggregate at `[esp+0x18]/[esp+0x1c]` and scored 91.03). A re-check
+  against the C2 x87 split code (`x87_range_fits_stack`, `x87_split_if_live_at`,
+  `split_uncolourable_live_range`) confirmed the same conclusion: extra
+  two-variable/two-slot forms produce 156 instructions/929 bytes but permute
+  the slots and delay the `Default` face5 stores, while operator/qualifier/
+  statement-placement variants canonicalize to the 155-instruction form. The
+  current scalar source is the cleanest form and the remaining row is the x87
+  split allocation tie-break.
 - **`TARGET::Init` closed to 100.00%**: recovered the source-level forms that
   remove the extra 16-byte `_rcC3` RECT home and match the reference register
   allocation. `GetBounds` receives `m_boundsB, m_boundsA` in that order; the
