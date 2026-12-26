@@ -235,8 +235,8 @@ void WATER_TRAIL::UpdateTrail(dword delta)
     head->z = newZ;
     head->dirSin = sinHeading;
     head->dirCos = cosHeading;
-    float dx = newX - anchorX;
     float dz = newZ - anchorZ;
+    float dx = newX - anchorX;
     float distSqMinus = dx * dx + dz * dz - 0.01f;
 
     spawnElapsed += delta;
@@ -277,7 +277,7 @@ void WATER_TRAIL::UpdateTrail(dword delta)
             for (int i = 1; i < 32; ++i)
             {
                 TRAIL_PARTICLE *previous = m_particles[i].prev;
-                if (!previous
+                if (!m_particles[i].prev
                     || ((float)m_particles[i].age >= m_particles[i].life && (float)previous->age >= previous->life))
                 {
                     chosen = &m_particles[i];
@@ -306,11 +306,11 @@ void WATER_TRAIL::UpdateTrail(dword delta)
                 TRAIL_PARTICLE *oldHead = head->next;
                 if (oldHead)
                     oldHead->prev = chosen;
-                chosen->next = oldHead;
+                chosen->dirSin = head->dirSin;
                 chosen->x = head->x;
                 chosen->z = head->z;
-                chosen->dirSin = head->dirSin;
                 chosen->dirCos = head->dirCos;
+                chosen->next = oldHead;
                 chosen->prev = head;
                 head->next = chosen;
                 chosen->age = 0;
