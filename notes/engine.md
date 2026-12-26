@@ -1352,6 +1352,19 @@ differences are compiler tie-breaks and implementation-detail residues.
   every non-volatile dead store; only artificial `volatile` or address-taken
   scratch reproduces the instruction, which the matching rules forbid. No
   source change was made for that residue.
+- Residue recheck (2026-12-26) against the decompiled C2 sources and the RTM
+  compiler (12.00.8168, exact `g04_render.cpp` flags):
+  `c2/ilread/reader_load_value.c` sets operand flag `0x40` only when the IL
+  load/store carries the volatile
+  qualifier (`0x800`); `c2/ir/node_has_side_effects.c` treats that flag as a
+  side effect, so ordinary `color = Blt(...)` / local `HRESULT` stores are
+  removed by `c2/globopt/liveness_transfer_tuple.c` and
+  `globopt_dead_code_elim.c`. Re-probed plain assignment to `color`/`index`/
+  locals, pointer/reference stores, `if`/`switch`/loop/ternary/comma/condition
+  folds, `FAILED`/`SUCCEEDED`, `/Zi` and `/Og-` variants: only a volatile
+  destination emits `mov [esp+0x6c], eax`, and `/Og-` changes the whole
+  function shape. No clean non-volatile source form matches the reference
+  while preserving the rest of the body.
 - Naming recheck: the canonical mangled symbol
   `?FillSprite@ENGINE@@QAEHHK@Z` confirms `int __thiscall ENGINE::FillSprite(int,
   unsigned long)`; no reference string mentions `FillSprite` or its parameters.
