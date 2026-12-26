@@ -244,6 +244,7 @@ dword CANNON::Execute(dword dtime)
     try
     {
         int i;
+        int player;
         int item;
         m_gunReadyTimer -= (int)dtime;
         if (m_gunReadyTimer <= 0)
@@ -523,7 +524,8 @@ dword CANNON::Execute(dword dtime)
             }
         }
 
-        if ((m_ship->m_isPlayer == 0 || m_ship->m_isPlayer == 2) && (m_ship->m_flags & 2))
+        player = m_ship->m_isPlayer;
+        if ((player == 0 || player == 2) && (m_ship->m_flags & 2))
         {
             m_autoFireTimer -= (int)dtime;
             if (m_autoFireTimer < 0)

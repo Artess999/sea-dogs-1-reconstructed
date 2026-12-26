@@ -26,13 +26,13 @@ Second pass (2026-12-19) focused on the low source-shape rows:
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.16%**, Progress **98.16%**, Implemented **100.00% (70 / 70)** |
+| `reccmp --nolib` | Accuracy **98.36%**, Progress **98.36%**, Implemented **100.00% (70 / 70)** |
 | exact rows | **64 / 70** functions raw 100%; **5 / 5** vtables 100.00%; 6 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **213 variables, 0 issues** (all module strings, month tables, `g_log`, `g_keyTable`, `_TI1H` MATCH) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **5 tables, 100%**: `CANNON_BASE` `0x100110c8` (11 slots), `Entity` `0x100110f4` (9), `CANNON` `0x10011514` (11), `CANNON_IDF` `0x10011624` (2), `CANNON_LIGHT` `0x1001162c` (1); no `CANNON_WORLD` vtable |
 | `.text` | ref `0xf18a`, accepted/analysis **`0xf10a`**; analysis/accepted `.text` both `0xf10a` |
-| `.rdata` / `.data` / `.reloc` | ref `0x1aef` / `0x2ad8` / `0x1132`; accepted `0x16ef` / `0x32b8` / `0x1060`; analysis `.rdata` debug-directory shift, `.data`/`.reloc` equal accepted |
+| `.rdata` / `.data` / `.reloc` | ref `0x1aef` / `0x2ad8` / `0x1132`; accepted `0x16ef` / `0x32b8` / `0x106c`; analysis `.rdata` debug-directory shift, `.data`/`.reloc` equal accepted |
 | toolchain | VS6 **SP3** (`C2` 12.00.**8447**, `C1`/`C1XX` 12.00.8472, `CL` 12.00.8168, `LINK` 6.00.8447) + RTM `VC98\LIB`, `/ML`, `/GX-`; Rich **LIB-DIFF**: ref 8 entries / ours 7, ref-only `0xc1c7b` (product 12 build 7291 x2), count diffs `0x10000` 53/51, `0xa1fe8` 74/72, `0xb20ff` 7/6, `0xc1c7b` 2/0, `0x131f62` 5/3; ours has 6 module objects `0x0b/8447` (ref 7) |
 | target row | `tools/recon/targets.json` CANNON: `libs` `[]`; cflags `["/Od", "/Og", "/Oi", "/Ot", "/Oy", "/Ob2", "/Gs", "/Gy", "/Ow"]` (unchanged from HEAD) |
 | catalogue | `reccmp/annotations/CANNON.cpp`: 70 FUNCTION, 145 LIBRARY, 213 GLOBAL, 5 VTABLE markers; `ref_inventory --check-catalogue` reports `module bodies: 70, marked: 215`; no missing module body; `GLOBAL 0x10011b90 void * _TI1H` names the MSVC6 `__TI1H` ThrowInfo that every `try/catch` handler pushes |
@@ -289,23 +289,32 @@ Current open rows (6), `Accuracy` per row:
    FE locals and BearingRaw/NormalizeAngleF C2 temps off the reference stack
    offsets. All semantic instructions, branches, calls, events and formulas
    match.
-4. `CANNON::Execute` **82.10** - the body now uses the inline
+4. `CANNON::Execute` **96.25** - the body uses the inline
    `NormalizeAngleF` helper (matching the reference angle/fullCycles compiler
    temps), direct `m_ship->m_crewCount` / `m_ship->m_minCrew` expressions,
    the shared outer `i` / `item` counters and shared `dx` / `dz`, the
    cameraUsable-scope local set with hash-bucket-ordered semantic names, the
    reference `CVECTOR` stores (`aimPoint`, `zeroVector`, `shooterPos`,
    `muzzlePoint`), and the non-static `GetBortFromAngle` call (`ecx=this`).
-   All events, loops, comparisons, stores and Fire dispatch match. The
-   remaining diff is two compiler/source-shape residues: (a) the reference
-   frame has an unaccessed 4-byte local slot at `-0x24` between `item` and
-   `ammo`, so the reference frame is `0xf0` versus our `0xec`; reserving it
-   would require an unused dummy local (forbidden, same class as LoadCannon /
-   CalculateAllSkills), and it shifts every later stack operand by 4; (b) on
-   the fort-shot hit path the reference keeps the `hit` value cached in `esi`
-   (`mov esi,1; mov [hit],esi`, then pushes `esi` to `Send_Message`) while our
-   clean source stores the immediate and reloads `esi` before the call (same
-   CFG, one-byte size tie and branch offsets).
+   The final player-type test now extracts the repeated member access into
+   the meaningful local `player` (hash bucket 4, declared before `item`).
+   That places the local in the reference's otherwise unaccessed `-0x24`
+   frame slot, restoring the reference `0xf0` frame and every later stack
+   offset (the earlier 82.10 run was 4 bytes short, `0xec`, and mismatched
+   every shifted stack operand). All events, loops, comparisons, stores and
+   Fire dispatch match. Remaining diff: (a) the reference had no code at
+   `-0x24`; our used `player` local adds one dead store
+   (`mov [ebp-0x24],eax`) before its test plus branch-displacement rows that
+   cross that extra store. Reserving the slot without a reference is only
+   possible with an unused dummy local, which the style rules forbid;
+   (b) on the fort-shot hit path the reference keeps the `hit` value cached
+   in `esi` (`mov esi,1; mov [hit],esi`, then pushes `esi` to `Send_Message`)
+   while our source stores the immediate and reloads `esi` just before the
+   push (same CFG, three instruction-row tie-break plus the affected branch
+   offsets). Compiler probes (`D:\msvc6-research\MSVC6-decomp`: C1XX emits
+   scope locals in hash-bucket order; C2 `/Od /Og` keeps stack stores in EH
+   functions) confirm the frame ordering and why a referenced outer local
+   necessarily leaves the dead store.
 5. `CANNON::CalculateAllSkills` **92.49** - REA IDA (`ref/rea/ida/CANNON/asm/10004B40.asm`,
     0x10004b40, 0x245 bytes) confirms the complete body, both catch funclets
     and every statement/formula/clamp; the canonical name is also the log
