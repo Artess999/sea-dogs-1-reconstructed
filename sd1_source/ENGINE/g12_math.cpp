@@ -290,10 +290,10 @@ void ENGINE_G12_RENDERER::ApplyCamera(float posX, float posY, float posZ, float 
         m_orient[7] = r13;
         m_orient[8] = r23;
 
+        matrix->m[0][0] = r00;
         matrix->m[1][0] = r01;
         matrix->m[2][0] = r20;
         matrix->m[0][1] = r10;
-        matrix->m[0][0] = r00;
         matrix->m[1][1] = r11;
         matrix->m[2][1] = r21;
         matrix->m[2][2] = r23;

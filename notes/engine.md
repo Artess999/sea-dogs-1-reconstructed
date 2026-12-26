@@ -2086,21 +2086,38 @@ inline `__asm` blocks in four ENGINE bodies.
 
 ## ENGINE_G12_RENDERER::ApplyCamera (2026-12-26)
 
-- `ENGINE_G12_RENDERER::ApplyCamera` (`0x41BC40`) is raised from 38.51% to
-  **89.37%**. REA (`ref/rea/ida/ENGINE/asm/41BC40.asm`) confirms the rotation
+- `ENGINE_G12_RENDERER::ApplyCamera` (`0x41BC40`) is raised from 89.37% to
+  **93.02%**. REA (`ref/rea/ida/ENGINE/asm/41BC40.asm`) confirms the rotation
   matrix build, the `useMatrix` branch swapping orientation/matrix values, the
   position delta and the view-to-clip matrix products.
 - Source shape: the c00..c03 rows use the reference's sequential `+=` form
   (the flat expression form reorders those terms in VC6), the c10..c23 rows
   stay flat, and the global tail starts with `g_clipM00 = c00` so the
   reference's c01 stack spill and reuse of argument slots are reproduced.
-- Remaining residue: compiler stack-slot assignment cycles `r00/r01/r10`
-  (`esp+4/esp+c/esp+8` vs reference `esp+4/esp+8/esp+c`), leaving the
-  `useMatrix` value-load/store schedule and the late global-store scheduling
-  slightly different; one c01 third-product operand load order also differs.
-  Behaviour is identical; `datacmp` reports 0 issues.
-- Verification: `reccmp --nolib` ApplyCamera **89.37%**, ENGINE Accuracy/Progress
-  **90.38%**, Implemented **545/545**, `datacmp --all --verbose` 0 issues.
+  Ordering the `matrix->m[...]` writes as `m[0][0], m[1][0], m[2][0],
+  m[0][1]` makes VC6's stack-slot coloring match the reference
+  (`r00`/`r01`/`r10` in `esp+4`/`esp+8`/`esp+c`) and reproduces the
+  `useMatrix` branch instruction-for-instruction.
+- Remaining residue: the c01 third product uses `fld view[0]; fmul
+  orient[1]` where the reference uses `fld orient[1]; fmul view[0]` (same
+  commutative multiply), and VC6's scheduler places/orders the integer global
+  load/store moves differently across the c20..c23 x87 tail (all x87
+  arithmetic, member stores, stack slots and branch code match exactly).
+  Expression-form probes (`+=`, parentheses, mixed grouping), declaration
+  moves and global-order permutations preserve the x87 stream only for the
+  current shapes; the scheduler residue is a priority/index tie in
+  `c2/sched` (`sched_compute_priorities`/`sched_ready_insert`), as in
+  `UpdateCamera`. Behaviour is identical; `datacmp` reports 0 issues.
+- Naming recheck: the canonical symbol is
+  `?ApplyCamera@ENGINE_G12_RENDERER@@QAEXMMMMMMPAUENGINE_G12_MATRIX4@@H@Z`;
+  the reference has no strings naming the method or its parameters, so
+  `ApplyCamera`, the positional `posX/posY/posZ/angleX/angleY/angleZ` names,
+  `matrix` and `useMatrix` remain.
+- Verification: `reccmp --nolib` ApplyCamera **93.02%** (280/301
+  instructions), ENGINE Accuracy/Progress **97.97% / 97.61%**, Implemented
+  **543/545**, `datacmp --all --verbose` **502 variables / 0 issues**;
+  `update_html.py ENGINE` refreshed the canonical and full reports and the
+  index.
 
 ## CSOUND::ControlMusic (2026-12-26)
 
