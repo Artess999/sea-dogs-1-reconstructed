@@ -774,12 +774,9 @@ int __fastcall RansackTransferShopDescNotify(RansackTextPanel *panel, RansackTra
     int top = panel->m_rect.top;
     int lineHeight;
     RansackMeasureText(g_ransackFont, panel->m_fontName, panel->m_fontSize, 1, g_strABCD_5, 0, &lineHeight);
-    int visible = panel->m_visibleLines;
-    int lines = panel->m_lineCount;
-    if (lines > visible)
-        lines = visible;
+    int lines = panel->m_lineCount > panel->m_visibleLines ? panel->m_visibleLines : panel->m_lineCount;
     int yOffset = (int)((panel->m_rect.bottom - lineHeight * lines - panel->m_rect.top) * 0.5f);
-    int result = panel->m_topLine + visible;
+    int result = panel->m_topLine + panel->m_visibleLines;
     int lineIndex = panel->m_topLine;
     if (lineIndex < result)
     {

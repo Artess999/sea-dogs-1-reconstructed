@@ -47,7 +47,7 @@ Results:
 | reccmp Progress | **99.71%** |
 | reccmp Implemented | **100.00% (196 / 196)** |
 | `function_count` | 196 (195 FUNCTION markers + automatically paired DLL entry point) |
-| perfect function rows | 187 of 196 |
+| perfect function rows | 188 of 196 |
 | vtables | 10/10, **100% match** (`IDF`, `RansackWindow`, `Entity`, `RansackEntity`, `RansackShipExchange`, `RansackTransfer`, `RansackControl`, `RansackButton`, `RansackTextPanel`, `RansackEditBox`) |
 | datacmp | **711 variables, 0 issues** |
 | verexp | empty (no export mismatches; `nolib ok`, `full ok`) |
@@ -224,10 +224,9 @@ documented as non-bodies below.
 
 All 196 reccmp rows are implemented and paired; `Implemented` is 196/196.
 The remaining Accuracy gap is instruction-level codegen in function bodies.
-187 rows are exact 100.00%; the remaining 9 rows below 100% raw matching are
-listed below (sorted worst first; `RansackEntity::ProcessMessage(unsigned char *)`,
-`RansackTransferShopDescNotify` and `RANSACK_UI_MANAGER::UiDispatch` are
-effective 100.00%*).
+188 rows are exact 100.00%; the remaining 8 rows below 100% raw matching are
+listed below (sorted worst first; `RansackEntity::ProcessMessage(unsigned char *)`
+and `RANSACK_UI_MANAGER::UiDispatch` are effective 100.00%*).
 No row is missing a body; checked differences are register allocation,
 stack-frame/temporary layout, block layout, or instruction scheduling. Remaining
 causes:
@@ -254,11 +253,9 @@ causes:
   global-pointer register roles remain (see the section below).
 - `RansackEntity::ProcessMessage(unsigned char *)` 98.84% (effective 100.00%*):
   one epilogue-scheduling residue (`pop edi` placement; see the section below).
-- `RansackTransferShopDescNotify` 99.02% (effective 100.00%*): one adjacent
-  independent load-pair order residue.
 
 <details>
-<summary>All 9 rows below 100% matching (current report)</summary>
+<summary>All 8 rows below 100% matching (current report)</summary>
 
 | Matching | Address | Function |
 |---:|---|---|
@@ -270,7 +267,6 @@ causes:
 | 92.09% | 0x10009610 | RansackTransfer::UpdateRow |
 | 94.12% | 0x10007800 | RansackShipExchange::SwapShips |
 | 98.84% | 0x10002e50 | RansackEntity::ProcessMessage(unsigned char *) |
-| 99.02% | 0x1000a660 | RansackTransferShopDescNotify |
 </details>
 
 ## `RansackLoadImageVariant` exact match (2026-12-25)
@@ -1639,7 +1635,7 @@ function rows **160 / 196**, datacmp 710 variables / 0 issues, vtables 10/10
 100%, `verexp` empty, annotation lint clean; `method_queue.py refresh` drops
 the row from the queue.
 
-## RansackTransferShopDescNotify functional identity and naming recheck (2026-12-24)
+## RansackTransferShopDescNotify functional identity and exact match (2026-12-24; closed 2026-12-26)
 
 REA IDA at `0x1000A660` (`sub_1000A660`, 311 bytes) and the reconstructed
 source are functionally identical: set `transfer->m_redraw = 1`, blit the panel
@@ -1652,14 +1648,12 @@ each visible line from `m_topLine` through `m_topLine + m_visibleLines` with
 `m_topLine + visible`, then assigned the `RansackDrawText` result per drawn
 line).
 
-The remaining instruction difference is a compiler scheduling tie-break:
-declaring `visible` before `lines` makes VC6 emit the pair as
-`mov edi, [esi+0x198c]` then `mov eax, [esi+0x1980]` instead of the reference
-order (`m_lineCount` then `m_visibleLines`), while it reproduces the reference
-loop-tail `m_topLine`/`m_visibleLines` load order. The lines-first form emits
-the early pair in reference order but swaps the loop-tail pair (raw 98.04%).
-The visible-first form is accepted as an effective match: reccmp reports
-**100.00%*** (raw 99.02%, one adjacent independent load-pair order residue).
+The former adjacent load-pair residue was resolved by writing the clamp as a
+single minimum expression and reading `panel->m_visibleLines` directly for the
+vertical bound: `int lines = panel->m_lineCount > panel->m_visibleLines ?
+panel->m_visibleLines : panel->m_lineCount;`. VC6 emits both the early
+`m_lineCount`/`m_visibleLines` pair and the loop-tail `m_topLine`/`m_visibleLines`
+pair in the reference order, closing the row at **100.00%** (raw and effective).
 
 Naming recheck: the canonical decorated symbol
 `?RansackTransferShopDescNotify@@YIHPAVRansackTextPanel@@PAVRansackTransfer@@@Z`
@@ -1669,10 +1663,10 @@ RANSACK DLL ASCII or UTF-16 string contains `RansackTransferShopDescNotify`,
 parameter names are retained.
 
 Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK` reports
-`.text 0x155fa bytes on both sides`; reccmp reports
-`RansackTransferShopDescNotify (0x1000a660) is 100.00%* similar to the original`,
-Accuracy **92.90%**, Progress **92.90%**, Implemented **196 / 196**, perfect
-function rows **160 / 196**, datacmp 710 variables / 0 issues, vtables 10/10
+`.text 0x1551a bytes on both sides`; reccmp reports
+`RansackTransferShopDescNotify (0x1000a660) is 100.00% similar to the original`,
+Accuracy **99.71%**, Progress **99.71%**, Implemented **196 / 196**, perfect
+function rows **188 / 196**, datacmp 711 variables / 0 issues, vtables 10/10
 100%, `verexp` empty; `method_queue.py refresh` drops the row from the queue.
 
 ## RansackDrawText functional identity and matching closure (2026-12-24)
