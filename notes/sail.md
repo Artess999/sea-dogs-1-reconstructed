@@ -2,10 +2,10 @@
 
 Status: **IN PROGRESS** (2026-12-26). All **86/86** reccmp
 function rows are implemented (`Implemented 100.00%`); reccmp `--nolib`
-Accuracy/Progress is **99.92%**, with `datacmp` **34 variables / 0 issues**,
+Accuracy/Progress is **99.93%**, with `datacmp` **34 variables / 0 issues**,
 empty `verexp`, all **9 vtables 100%**, and a clean PE missed-method audit
-(0 blind, 0 unexplained gaps, 0 strong structure-only starts). 82 functions
-are raw 100%; the remaining 4 rows are compiler/source-shape residues (scheduling,
+(0 blind, 0 unexplained gaps, 0 strong structure-only starts). 83 functions
+are raw 100%; the remaining 3 rows are compiler/source-shape residues (scheduling,
 x87 spill, stack-home swap, register choice, block layout) with every branch,
 field offset, call, string and data byte present. The target remains IN
 PROGRESS until reccmp closure.
@@ -14,8 +14,8 @@ PROGRESS until reccmp closure.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.92%**, Progress **99.92%**, Implemented **100.00% (86 / 86)** |
-| exact rows | **82 / 86** functions raw 100%; 9 / 9 vtables 100.00%; 4 open rows listed below |
+| `reccmp --nolib` | Accuracy **99.93%**, Progress **99.93%**, Implemented **100.00% (86 / 86)** |
+| exact rows | **83 / 86** functions raw 100%; 9 / 9 vtables 100.00%; 3 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **34 variables, 0 issues** (tables, month names/date format, module strings, globals) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **9 tables, 100%**: `SAIL_BASE` `0x100100d0`, `Entity` `0x100100fc`, `SAIL` `0x10010124`, `SAIL_CLOTH` `0x1001023c`, `SAIL_MESH` `0x100102c0`, `SAIL_MESH_LOD0` `0x10010308`, `SAIL_MESH_LOD1` `0x10010370`, `SAIL_MESH_LOD1_LOW` `0x100103a4`, `ifstream` `0x100108ac` |
@@ -183,7 +183,7 @@ Reverse-engineered layout:
   blocks. `SAIL_MESH_LOD0::Advance` is now 99.16%; only noise-block
   instruction scheduling/register assignment (first sample/pointer load order
   and tail-merged `g_noiseIndex` store) and the resulting early-branch
-  displacement remain. `SAIL_MESH_LOD1_LOW::Advance` is 99.40%: the
+  displacement remain. `SAIL_MESH_LOD1_LOW::Advance` matches 100.00%: the
   transition condition is a bitwise `&` of three `== 0` comparisons (VC6
   emits `setcc`/`and`), the step gate is `m_stepTimer >= 100`, the level test
   is `if (m_level <= 1)` with `m_level == 1` falling through and `jnz` to the
@@ -193,12 +193,15 @@ Reverse-engineered layout:
   branches, level-1 noise computes both `sample` locals before the stores,
   and the offset multiply at the three sites is split into
   `offset = pos; offset = offset * normalOffset;` to reproduce the reference
-  x87 operand order. Only the first level-0 noise sample differs (4 reference
-  instructions: ref keeps `noiseIndex` in ecx and loads sample0 into eax then
-  reuses eax for `m_render`, loading `[esi+0x50]` after the stack spill and
-  scheduling `inc ecx` after `fild`; ours uses eax/ecx swapped with `lea ecx`
-  and hoists the `[esi+0x50]` load), with all branches, offsets, calls,
-  constants and remaining 666 instructions identical.
+  x87 operand order. The level-0 noise first sample keeps `noiseIndex` in
+  `ecx` and loads the sample into `eax`, spills it to the `[esp+0xc]` arg
+  home, then reuses `eax` for `m_render` (`mov eax,[esi+0x50]` after the
+  spill), `inc ecx` after `fild`: declaring
+  `int sample0 = g_noise[noiseIndex]` followed by
+  `SAIL_RENDER_VERTEX *render = m_render` before the increment, then assigning
+  `render[1].force = (float)sample0 * m_turbulence`, forces VC6 to
+  materialize the sample before the pointer load and reproduces the reference
+  register allocation/schedule exactly.
 - `SAIL_MESH_LOD0::CommitVertex`: keeps the local `renderVertex` pointer for
   the base fields while computing `offset = scale * m_normalOffset *
   m_render[index].pos` directly; the unparenthesized direct operand reproduces
@@ -238,7 +241,7 @@ documented (not marked) in `reccmp/annotations/SAIL.cpp`; `blindspots` reports
 
 ## Residual rows (no missing statement / handler / body)
 
-`reccmp --nolib` reports 86 function rows, 82 raw 100%; remaining
+`reccmp --nolib` reports 86 function rows, 83 raw 100%; remaining
 compiler/source-shape differences:
 
 | reference | row | match |
@@ -246,7 +249,6 @@ compiler/source-shape differences:
 | `0x10001ce0` | `SAIL::Execute` | 97.58% |
 | `0x10003eb0` | `SAIL_MESH_LOD0::Advance` | 99.16% |
 | `0x10006a10` | `SAIL_MESH_LOD1::BuildVertex` | 97.13% |
-| `0x100070f0` | `SAIL_MESH_LOD1_LOW::Advance` | 99.40% |
 
 Representative causes (all resolved to the same logic as `ref/`):
 
@@ -291,14 +293,8 @@ Representative causes (all resolved to the same logic as `ref/`):
   instead of `eax`, `inc ecx` placed before `fild`, and the common
   `g_noiseIndex` tail store merged after the branch instead of before the
   last `fmul`/`fstp`) plus the early `jne` displacement that depends on that
-  block size. `SAIL_MESH_LOD1_LOW::Advance` has only the first level-0 noise
-  sample's register allocation/schedule residue: reference loads
-  `g_noiseIndex` into ecx, sign-extends the byte into eax, spills it, loads
-  `m_render` into eax after the spill, `fild`s then `inc ecx`, while ours
-  assigns eax to the index, ecx to the sample, moves the incremented index
-  with `lea ecx,[eax+1]`, and loads `m_render` before `fild`; the remaining
-  666 instructions (including all branch/control-flow structure, offsets,
-  constants and calls) match the reference.
+  block size. `SAIL_MESH_LOD1_LOW::Advance` now matches all 670 instructions
+  at 100.00%.
 - `SAIL_MESH_LOD0::MoveVertexToward`: rewriting the target/source vertices as
   local vertex indices (as in `AddVertexPosition`) instead of held pointers
   produces the reference register allocation and matches 100.00%.

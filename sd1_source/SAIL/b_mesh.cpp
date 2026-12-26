@@ -1831,23 +1831,25 @@ void SAIL_MESH_LOD1_LOW::Advance(int delta)
         else if (currentLevel == 0)
         {
             dword noiseIndex = g_noiseIndex & 0x3FFF;
-            m_render[1].force = (float)g_noise[noiseIndex] * m_turbulence;
+            int sample0 = g_noise[noiseIndex];
+            SAIL_RENDER_VERTEX *render = m_render;
             noiseIndex = (noiseIndex + 1) & 0x3FFF;
-            m_render[3].force = (float)g_noise[noiseIndex] * m_turbulence;
+            render[1].force = (float)sample0 * m_turbulence;
+            render[3].force = (float)g_noise[noiseIndex] * m_turbulence;
             noiseIndex = (noiseIndex + 1) & 0x3FFF;
-            m_render[4].force = (float)g_noise[noiseIndex] * m_turbulence;
+            render[4].force = (float)g_noise[noiseIndex] * m_turbulence;
             noiseIndex = (noiseIndex + 1) & 0x3FFF;
-            m_render[6].force = (float)g_noise[noiseIndex] * m_turbulence;
+            render[6].force = (float)g_noise[noiseIndex] * m_turbulence;
             noiseIndex = (noiseIndex + 1) & 0x3FFF;
-            m_render[7].force = (float)g_noise[noiseIndex] * m_turbulence;
+            render[7].force = (float)g_noise[noiseIndex] * m_turbulence;
             noiseIndex = (noiseIndex + 1) & 0x3FFF;
-            m_render[8].force = (float)g_noise[noiseIndex] * m_turbulence;
+            render[8].force = (float)g_noise[noiseIndex] * m_turbulence;
             noiseIndex = (noiseIndex + 1) & 0x3FFF;
-            m_render[11].force = (float)g_noise[noiseIndex] * m_turbulence;
+            render[11].force = (float)g_noise[noiseIndex] * m_turbulence;
             noiseIndex = (noiseIndex + 1) & 0x3FFF;
-            m_render[12].force = (float)g_noise[noiseIndex] * m_turbulence;
+            render[12].force = (float)g_noise[noiseIndex] * m_turbulence;
             noiseIndex = (noiseIndex + 1) & 0x3FFF;
-            m_render[13].force = (float)g_noise[noiseIndex] * m_turbulence;
+            render[13].force = (float)g_noise[noiseIndex] * m_turbulence;
             g_noiseIndex = noiseIndex + 1;
         }
     }
