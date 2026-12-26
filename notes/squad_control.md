@@ -142,7 +142,15 @@ selection/cycle helpers so `CycleCommandNext`/`UpdateCommandState` call
   candidate entirely (`82` instructions, attempts in `ebp`); forcing the
   candidate with an extra zero memory store switches the schedule to the
   reference but adds that store. Accuracy/Progress **92.88 -> 93.45**,
-  `.text` parity `0xc2ea`.
+  `.text` parity `0xc2ea`. A further compiler-source recheck
+  (`c2/regalloc/promote_immediates_to_candidates`, `global_color_registers`:
+  the live zero candidate only exists while a zero definition precedes the
+  icon loop) confirmed that moving `attempts = 0` after the loop always makes
+  `attempts` the `ebp` candidate and leaves `push 0` immediate (82
+  instructions) across declaration, type, loop-form and condition
+  permutations; making `commandEnabled` byte-sized flips `attempts` to the
+  stack but changes the tail to `bl`/`test bl,bl` and moves `ship` to `edi`, so
+  it is not a valid form. The 96.74% form remains the cleanest match.
 
 - `SQUAD_CONTROL::ADD_sco` **55.74 -> 100.00**: the reference body returns no
   value (`void`; the catalogue symbol is now
