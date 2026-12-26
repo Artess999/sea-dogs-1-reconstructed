@@ -2,15 +2,15 @@
 
 Status: **IN PROGRESS**. All 49 module bodies are implemented and matched;
 remaining rows are compiler tie-breaks only (listed below). Accuracy/Progress
-**99.11%**, 44 / 49 function rows raw exact, 3 / 3 vtables 100%, `datacmp`
+**99.12%**, 44 / 49 function rows raw exact, 3 / 3 vtables 100%, `datacmp`
 314/0, `verexp` empty, missed-method audit clean in the module code range.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.11%**, Progress **99.11%**, Implemented **100.00% (49 / 49)** |
-| exact rows | **44 / 49** rows at 1.0; `QUEST_EDITOR::ProcessMessage(unsigned char *)` 96.96; `QUEST_FILE::SaveRecord` 95.47; `QUEST_FILE::DeleteRecord` 84.58; `QUEST_FILE::ReplaceRecord` 86.17; `QUEST_FILE::ReadHeader` 93.33; **3 / 3** vtables at 100.00%; open rows below |
+| `reccmp --nolib` | Accuracy **99.12%**, Progress **99.12%**, Implemented **100.00% (49 / 49)** |
+| exact rows | **44 / 49** rows at 1.0; `QUEST_EDITOR::ProcessMessage(unsigned char *)` 96.96; `QUEST_FILE::SaveRecord` 96.00; `QUEST_FILE::DeleteRecord` 84.58; `QUEST_FILE::ReplaceRecord` 86.17; `QUEST_FILE::ReadHeader` 93.33; **3 / 3** vtables at 100.00%; open rows below |
 | `reccmp-datacmp --all --verbose` | **314 variables, 0 issues** |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **3 tables, 100%**: `QUEST_EDITOR`, `Entity`, `QUEST_IDF` |
@@ -96,7 +96,7 @@ annotated `// STRING: QUEST_EDITOR 0x1000b6c0 // ".ql"`.
 | 0x10004350 | 100.00 | `QUEST_FILE::SetDirectory` |
 | 0x10004390 | 100.00 | `QUEST_FILE::Create` |
 | 0x100044c0 | 100.00 | `QUEST_FILE::Open` |
-| 0x10004570 | 95.47 | `QUEST_FILE::SaveRecord` |
+| 0x10004570 | 96.00 | `QUEST_FILE::SaveRecord` |
 | 0x10004760 | 84.58 | `QUEST_FILE::DeleteRecord` |
 | 0x10004b30 | 86.17 | `QUEST_FILE::ReplaceRecord` |
 | 0x10004f10 | 100.00 | `QUEST_FILE::LoadRecord` |
@@ -219,15 +219,20 @@ annotated `// STRING: QUEST_EDITOR 0x1000b6c0 // ".ql"`.
     direct `memcpy` are identical before C2) or changed the emitted stream /
     block layout; none moved the two rotation picks without breaking other
     matched instructions.
-- **`QUEST_FILE::SaveRecord` 95.47**: full read/increment/append/write-header
-  path present. Routing the fileHeader, first CreateFile, post-increment
-  m_opened and final CreateFile failures through `goto fail` makes VC6 merge
-  them into one return-0 block (matching the reference's single shared tail
-  semantics). Residue: the reference places that shared block at the second
-  CreateFile failure (so all five failure branches converge there), while our
-  build keeps the second CreateFile failure inline at that point and places
-  the goto label block at the final CreateFile check; the dead-argument
-  write-counter slot described above also remains.
+- **`QUEST_FILE::SaveRecord` 96.00**: full read/increment/append/write-header
+  path present. The final header WriteFile counter is a block-scoped
+  `DWORD headerWritten`; VC6 reuses the dead incoming `record` argument slot
+  for it (`lea eax,[esp+0x2c]`, matching the reference) while the frame stays
+  `0x18`. Routing the fileHeader, first CreateFile, post-increment m_opened
+  and final CreateFile failures through `goto fail` makes VC6 merge them into
+  one return-0 block (matching the reference's single shared tail semantics).
+  Residue: the reference places that shared block at the second CreateFile
+  failure (so all five failure branches converge there), while our build
+  keeps the second CreateFile failure inline at that point and places the goto
+  label block at the final CreateFile check; the dead-argument write-counter
+  slot is now matched. Splitting the late failures onto a second identical
+  return label was measured at 97.07 but duplicates a failure block only to
+  steer VC6 block placement, so the single-label clean form is kept.
 - **`QUEST_FILE::DeleteRecord` 84.58**: full read-all / recreate / copy-or-
   replace / header-update path present; frame `0x12c` matches. Uses shared
   `failFree`/`fail` blocks for the dead-header guard, first CreateFile failure,

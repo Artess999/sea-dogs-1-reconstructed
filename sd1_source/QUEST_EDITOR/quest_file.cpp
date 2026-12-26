@@ -119,10 +119,13 @@ int QUEST_FILE::SaveRecord(QUEST_RECORD *record)
     if (hFile == INVALID_HANDLE_VALUE)
         goto fail;
 
-    if (!WriteFile(hFile, fileHeader, 12, &bytesWritten, NULL))
     {
-        CloseHandle(hFile);
-        return 0;
+        DWORD headerWritten;
+        if (!WriteFile(hFile, fileHeader, 12, &headerWritten, NULL))
+        {
+            CloseHandle(hFile);
+            return 0;
+        }
     }
     CloseHandle(hFile);
 
