@@ -504,26 +504,22 @@ int CANNON::isEnemy(long id)
                     }
                     if (GetShipNation(otherShip) != GetShipNation(m_ship) && (otherShip->m_flags & 2))
                     {
-                        if (eitherIs1)
-                            return 1;
-                        if (!m_teamFlags)
-                            return 1;
-                        if (!m_flagship)
-                            return 1;
-                        if (GetShipNation(m_ship) != GetShipNation(m_flagship) && m_flagship != m_ship)
+                        if (!eitherIs1 && m_teamFlags && m_flagship)
                         {
-                            if (GetShipNation(otherShip) != GetShipNation(m_flagship))
-                                return 1;
-                            ourNationValue = GetShipNation(m_ship);
-                            if (m_teamFlags[ourNationValue] == 2)
-                                return 1;
+                            if (GetShipNation(m_ship) == GetShipNation(m_flagship) || m_flagship == m_ship)
+                            {
+                                targetNationForFlag = GetShipNation(otherShip);
+                                if (m_teamFlags[targetNationForFlag] != 2)
+                                    return 0;
+                            }
+                            else if (GetShipNation(otherShip) == GetShipNation(m_flagship))
+                            {
+                                ourNationValue = GetShipNation(m_ship);
+                                if (m_teamFlags[ourNationValue] != 2)
+                                    return 0;
+                            }
                         }
-                        else
-                        {
-                            targetNationForFlag = GetShipNation(otherShip);
-                            if (m_teamFlags[targetNationForFlag] == 2)
-                                return 1;
-                        }
+                        return 1;
                     }
                 }
             }

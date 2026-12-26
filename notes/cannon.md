@@ -1,6 +1,6 @@
 # CANNON - reconstruction record
 
-Status: **IN PROGRESS** (2026-12-26). Second pass complete: **70/70**
+Status: **IN PROGRESS** (2026-12-27). Second pass complete: **70/70**
 module bodies implemented and matched (`Implemented == function_count`);
 `datacmp` **213 variables / 0 issues**; `verexp` empty; all **5 vtables
 100%**; PE structural audit clean in the module range. **64 / 70** function
@@ -26,7 +26,7 @@ Second pass (2026-12-19) focused on the low source-shape rows:
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.41%**, Progress **98.41%**, Implemented **100.00% (70 / 70)** |
+| `reccmp --nolib` | Accuracy **98.68%**, Progress **98.68%**, Implemented **100.00% (70 / 70)** |
 | exact rows | **64 / 70** functions raw 100%; **5 / 5** vtables 100.00%; 6 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **213 variables, 0 issues** (all module strings, month tables, `g_log`, `g_keyTable`, `_TI1H` MATCH) |
 | `reccmp-verexp` | empty (exit 0) |
@@ -243,27 +243,34 @@ Current open rows (6), `Accuracy` per row:
    hash layout plus inline spill/register tie-breaks (e.g. the conditional
    knippels lift without a named local); every branch, event, filter list
    and state store matches.
-2. `CANNON::isEnemy` **67.42** - recovered with file-local inline
+2. `CANNON::isEnemy` **88.89** - recovered with file-local inline
    `GetShipNation`/`GetShipFlagId` helpers (the 12 inlined field-load temps
    `-0x44..-0x70`), top-level `try` locals ordered to the reference VC6
-   hash-bucket slots, and the nested guard/boolean/flagship team-flag flow;
-   the 132-instruction body matches the reference instruction multiset and
-   operands modulo two residues. (a) Frame/layout: the reference frame `0x68`
-   reserves an unaccessed 4-byte local slot at `-0x28` before the catch
-   `exceptionCode`/`throw 0` slots; with the clean nine-local source the frame
-   is `0x64`, shifting `exceptionCode` and all twelve helper temps by 4 bytes.
-   Reserving that slot requires an unused dummy local (forbidden, same class as
-   `Execute`/`LoadCannon`/`CalculateAllSkills`). `ourNationValue` (VC6 bucket
-   10) occupies `-0x28`, preserving the reference offsets of
-   `ownShipFriend` (`-0x2c`), `opponentFriend` (`-0x30`) and
-   `targetNationForFlag` (`-0x34`); only its store differs (`-0x28` vs ref
-   `-0x38`). (b) Block layout: the reference keeps the shared return-1
-   epilogue early after the friend test and the shared return-0 epilogue
-   before the flagship `else` block, while the clean source lays out the same
-   CFG/instruction multiset with the return-1 epilogue after the final ship
-   check and the flagship `else` before return-0; source-shape probes
-   (condition polarity/De Morgan, branch swapping, else-if/nesting, explicit
-   returns, assignment guards) leave this order unchanged.
+   hash-bucket slots, and the team-flag flow written as in the reference
+   decompiled control shape:
+   `if (!eitherIs1 && m_teamFlags && m_flagship) { if (own == flagshipNation
+   || flagship == m_ship) { target = other; if (teamFlags[target] != 2)
+   return 0; } else if (other == flagshipNation) { our = own; if
+   (teamFlags[our] != 2) return 0; } } return 1;`. Eliminating the separate
+   inner `return 1` in the flagship else path lets VC6 keep the single shared
+   return-1 epilogue immediately after the friend test and place the shared
+   return-0 epilogue before the out-of-line flagship `else` block, matching
+   the reference block order exactly (143/143 instructions, same branches and
+   operands). The only remaining residue is the frame slot: the reference
+   frame `0x68` reserves one unaccessed 4-byte auto-local slot at `-0x28`
+   (hash bucket 10, between `cannonObject` at `-0x24` and `ownShipFriend` at
+   `-0x2c`). The clean nine-local source has frame `0x64`; `ourNationValue`
+   (bucket 10) takes `-0x28`, preserving the reference offsets of
+   `ownShipFriend`/`opponentFriend`/`targetNationForFlag` but storing itself
+   at `-0x28` instead of `-0x38`, and shifting `exceptionCode` (`-0x38` vs
+   `-0x3c`), the `throw 0` temp (`-0x3c` vs `-0x40`) and all twelve inline
+   helper temps (`-0x40..-0x6c` vs `-0x44..-0x70`) by 4 bytes: 17 operand
+   differences. Reserving the slot requires an unused dummy local (forbidden,
+   same class as `Execute`/`LoadCannon`/`CalculateAllSkills`); swapping
+   `ourNationValue` to a bucket-13+ name only shifts the other three locals
+   wrong and lowers the row. The source-shape search confirmed VC6 C1XX emits
+   the bucket-ordered frame homes and that the dead slot is a source-level
+   unreferenced auto local, not a compiler temporary.
 3. `CANNON::isCanFire` **78.44** - instruction sequence matches the
    reference after normalisation except one dead store: ref
    `0x100049b2 mov [ebp-0x2c], 0x3d4ccccd` (a `0.05f` local initializer with
