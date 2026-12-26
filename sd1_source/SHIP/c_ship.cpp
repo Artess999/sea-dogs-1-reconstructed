@@ -854,13 +854,12 @@ void SHIP::Sink(PLAYER *player)
 
             float localOffsetX = (float)(rand() - 0x4000) * m_box.x * 0.000030518509f;
             float spreadOffsetZ = spawnIndex * m_box.z;
-            float localOffsetZ = (spreadOffsetZ + spreadOffsetZ) / keptGoods - m_box.z;
+            float localOffsetZ = spreadOffsetZ * 2.0f / keptGoods - m_box.z;
 
-            float px = localOffsetZ * m_matrix.m20 + localOffsetX * m_matrix.m00 + m_matrix.m30;
-            float py = localOffsetZ * m_matrix.m21 + localOffsetX * m_matrix.m01 + m_matrix.m31;
-            float pz = localOffsetZ * m_matrix.m22 + localOffsetX * m_matrix.m02 + m_matrix.m32;
+            float px = (localOffsetZ * m_matrix.m20) + (localOffsetX * m_matrix.m00) + m_matrix.m30;
+            float py = (localOffsetZ * m_matrix.m21) + (localOffsetX * m_matrix.m01) + m_matrix.m31;
+            float pz = (localOffsetZ * m_matrix.m22) + (localOffsetX * m_matrix.m02) + m_matrix.m32;
             ++spawnIndex;
-
             m_api->Send_Message(0x0E, itemId, 0, g_strItemDropEventFormat, goodsIndex, amount, px, py, pz, 0.0f, 0.0f,
                                 0.0f, 0.0f, 0.0f, 0.0f);
             player->m_ship.m_goods[goodsIndex] = 0;
