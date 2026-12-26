@@ -17,8 +17,10 @@
 extern ENGINE_G12_VERTEX g_screenVertices[256];  // 0x44FF58 (g12_math.cpp)
 extern float g_accumulatedArea;                  // 0x44D5CC (g04_data.cpp)
 extern const double g_d_one;                     // 0x4312D0 (g12_math.cpp)
+extern const float g_f_zero;                     // 0x4312A0 (g12_math.cpp)
 extern const float g_f_one_1;                    // 0x4312DC (g12_math.cpp)
 extern const float g_f_half;                     // 0x43130C (g12_math.cpp)
+extern float g_depthFogScale;                    // 0x437404 (g04 owner)
 
 static int g_lastGamma = 1;  // 0x436EA8
 
@@ -62,119 +64,131 @@ void RECT_F::Offset(float dx, float dy)
 void ENGINE::DrawSpriteQuads(int, int textureId, int gridWidth, int gridHeight, int count,
                              ENGINE_SPRITE_INSTANCE *sprites)
 {
-    float invW = 1.0f / (float)gridWidth;
-    float invH = 1.0f / (float)gridHeight;
+    float invWidth = g_f_one_1 / (float)gridWidth;
+    float invHeight = g_f_one_1 / (float)gridHeight;
 
-    lpContext->BindTexture(textureId, 0);
-
-    ENGINE_RENDERER *renderer = m_renderer;
-    renderer->m_vtable->m_setRenderState(renderer, D3DRENDERSTATE_CULLMODE, D3DCULL_NONE);
+    BindTexture(textureId, 0);
+    m_renderer->m_vtable->m_setRenderState(m_renderer, D3DRENDERSTATE_CULLMODE, D3DCULL_NONE);
 
     if (count > 0)
     {
         for (int i = 0; i < count; ++i)
         {
             ENGINE_SPRITE_INSTANCE *sprite = &sprites[i];
-
             int cell = sprite->m_cell;
-            float texU0 = (float)(cell % gridWidth) * invW;
-            float texV0 = (float)(cell / gridWidth) * invH;
-            float texU1 = texU0 + invW;
-            float texV1 = texV0 + invH;
+            float texU0 = (float)(cell % gridWidth) * invWidth;
+            float texV0 = (float)(cell / gridWidth) * invHeight;
+            float texU1 = texU0 + invWidth;
+            float texV1 = texV0 + invHeight;
 
-            float dx = sprite->m_x - m_cameraX;
-            float dy = sprite->m_y - m_cameraY;
             float dz = sprite->m_z - m_cameraZ;
-
-            float px = dx * m_viewRow0[0] + dy * m_viewRow0[1] + dz * m_viewRow0[2];
-            float py = dx * m_viewRow1[0] + dy * m_viewRow1[1] + dz * m_viewRow1[2];
-            float depth = dx * m_viewRow2[0] + dy * m_viewRow2[1] + dz * m_viewRow2[2];
-
-            if (depth < 0.0f)
+            float dy = sprite->m_y - m_cameraY;
+            float dx = sprite->m_x - m_cameraX;
+            float tx = dy * m_viewRow0[1];
+            tx += dx * m_viewRow0[0];
+            tx += dz * m_viewRow0[2];
+            float ty = dy * m_viewRow1[1];
+            ty += dx * m_viewRow1[0];
+            ty += dz * m_viewRow1[2];
+            float tz = dy * m_viewRow2[1];
+            tz += dx * m_viewRow2[0];
+            tz += dz * m_viewRow2[2];
+            if (tz < g_f_zero)
                 continue;
 
-            float half = sprite->m_size * m_projectionScale * 0.5f / depth;
-            float sx = px * m_projectionScale / depth + m_screenCenterX;
-            float sy = m_screenCenterY - py * m_projectionScale / depth;
+            float halfWidth = sprite->m_size;
+            halfWidth *= m_projScale;
+            halfWidth *= g_f_half;
+            halfWidth /= tz;
+            g_screenVertices[0].u = texU0;
+            g_screenVertices[0].v = texV0;
+            g_screenVertices[0].color0 = sprite->m_color;
+            g_screenVertices[0].color1 = 0xFF000000;
+            g_screenVertices[0].x = tx * m_projScale / tz + m_screenCenterX - halfWidth;
+            g_screenVertices[0].y = m_screenCenterY - ty * m_projScale / tz - halfWidth;
+            g_screenVertices[0].z = g_depthFogScale / tz;
+            g_screenVertices[0].rhw = g_f_one_1 / tz;
 
-            float x0 = sx - half;
-            float y0 = sy - half;
-            float x1 = sx + half;
-            float y1 = sy + half;
+            g_screenVertices[2] = g_screenVertices[0];
+            g_screenVertices[2].x = tx * m_projScale / tz + m_screenCenterX + halfWidth;
+            g_screenVertices[2].y = m_screenCenterY - ty * m_projScale / tz + halfWidth;
+            g_screenVertices[2].u = texU1;
+            g_screenVertices[2].v = texV1;
 
-            float z = 0.02f / depth;
-            float w = 1.0f / depth;
-            dword color = sprite->m_color;
-
-            if (!((float)m_screenWidth > x0 && x1 >= 0.0f && y0 < m_clipBottom && y1 >= m_clipTop))
-                continue;
-
-            if (x0 < m_clipLeft)
+            if ((float)m_screenWidth > g_screenVertices[0].x && g_screenVertices[2].x >= g_f_zero
+                && g_screenVertices[0].y < m_clipBottom && g_screenVertices[2].y >= m_clipTop)
             {
-                texU0 = (m_clipLeft + 0.5f - x0) * invW * 0.5f / half + texU0;
-                x0 = m_clipLeft + 0.5f;
-            }
-            if (y0 < m_clipTop)
-            {
-                texV0 = (m_clipTop + 0.5f - y0) * invH * 0.5f / half + texV0;
-                y0 = m_clipTop + 0.5f;
-            }
-            if (x1 > m_clipRight)
-            {
-                texU1 = texU1 - (x1 - m_clipRight + 0.5f) * invW * 0.5f / half;
-                x1 = m_clipRight - 0.5f;
-            }
-            if (y1 > m_clipBottom)
-            {
-                texV1 = texV1 - (y1 - m_clipBottom + 0.5f) * invH * 0.5f / half;
-                y1 = m_clipBottom - 0.5f;
-            }
+                if (g_screenVertices[0].x < m_clipLeft)
+                {
+                    float newX = m_clipLeft;
+                    newX += g_f_half;
+                    float newU = newX - g_screenVertices[0].x;
+                    newU *= invWidth;
+                    newU *= g_f_half;
+                    newU /= halfWidth;
+                    newU += texU0;
+                    g_screenVertices[0].u = newU;
+                    g_screenVertices[0].x = newX;
+                }
+                if (g_screenVertices[0].y < m_clipTop)
+                {
+                    float newY = m_clipTop;
+                    newY += g_f_half;
+                    float newV = newY - g_screenVertices[0].y;
+                    newV *= invHeight;
+                    newV *= g_f_half;
+                    newV /= halfWidth;
+                    newV += texV0;
+                    g_screenVertices[0].v = newV;
+                    g_screenVertices[0].y = newY;
+                }
 
-            ENGINE_G12_VERTEX *vtx = g_screenVertices;
-            for (int vertexIndex = 0; vertexIndex < 6; ++vertexIndex)
-            {
-                vtx[vertexIndex].z = z;
-                vtx[vertexIndex].rhw = w;
-                vtx[vertexIndex].color0 = color;
-                vtx[vertexIndex].color1 = 0xFF000000;
+                for (int j = 1; j < 6; ++j)
+                {
+                    if (j != 2)
+                        g_screenVertices[j] = g_screenVertices[0];
+                }
+
+                if (g_screenVertices[2].x > m_clipRight)
+                {
+                    float newU = g_screenVertices[2].x - m_clipRight;
+                    newU += g_f_half;
+                    newU *= invWidth;
+                    newU *= g_f_half;
+                    newU /= halfWidth;
+                    g_screenVertices[2].u = texU1 - newU;
+                    g_screenVertices[2].x = m_clipRight - g_f_half;
+                }
+                if (g_screenVertices[2].y > m_clipBottom)
+                {
+                    float newV = g_screenVertices[2].y - m_clipBottom;
+                    newV += g_f_half;
+                    newV *= invHeight;
+                    newV *= g_f_half;
+                    newV /= halfWidth;
+                    g_screenVertices[2].v = texV1 - newV;
+                    g_screenVertices[2].y = m_clipBottom - g_f_half;
+                }
+
+                g_screenVertices[1].x = g_screenVertices[2].x;
+                g_screenVertices[1].u = g_screenVertices[2].u;
+                g_screenVertices[4] = g_screenVertices[2];
+                g_screenVertices[5].y = g_screenVertices[2].y;
+                g_screenVertices[5].v = g_screenVertices[2].v;
+
+                float area =
+                    (g_screenVertices[2].y - g_screenVertices[0].y) * (g_screenVertices[2].x - g_screenVertices[0].x)
+                    - (g_screenVertices[1].y - g_screenVertices[0].y) * (g_screenVertices[2].x - g_screenVertices[0].x);
+                if (g_accumulatedArea < 240000.0f)
+                    SendEntityCommand((dword)g_screenVertices, 6, (dword)textureId);
+                else if (area < 4800.0f)
+                    SendEntityCommand((dword)g_screenVertices, 6, (dword)textureId);
+                g_accumulatedArea += area;
             }
-
-            // First triangle: top-left, top-right, bottom-right.
-            vtx[0].x = x0;
-            vtx[0].y = y0;
-            vtx[0].u = texU0;
-            vtx[0].v = texV0;
-            vtx[1].x = x1;
-            vtx[1].y = y0;
-            vtx[1].u = texU1;
-            vtx[1].v = texV0;
-            vtx[2].x = x1;
-            vtx[2].y = y1;
-            vtx[2].u = texU1;
-            vtx[2].v = texV1;
-            // Second triangle: top-left, bottom-right, bottom-left.
-            vtx[3].x = x0;
-            vtx[3].y = y0;
-            vtx[3].u = texU0;
-            vtx[3].v = texV0;
-            vtx[4].x = x1;
-            vtx[4].y = y1;
-            vtx[4].u = texU1;
-            vtx[4].v = texV1;
-            vtx[5].x = x0;
-            vtx[5].y = y1;
-            vtx[5].u = texU0;
-            vtx[5].v = texV1;
-
-            float area = (x1 - x0) * (y1 - y0);
-            if (g_accumulatedArea < 240000.0f || area < 4800.0f)
-                SendEntityCommand((dword)g_screenVertices, 6, (dword)textureId);
-            g_accumulatedArea += area;
         }
     }
 
-    renderer = m_renderer;
-    renderer->m_vtable->m_setRenderState(renderer, D3DRENDERSTATE_CULLMODE, D3DCULL_CCW);
+    m_renderer->m_vtable->m_setRenderState(m_renderer, D3DRENDERSTATE_CULLMODE, D3DCULL_CCW);
 }
 
 // ---------------------------------------------------------------------------
