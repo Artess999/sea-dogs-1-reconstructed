@@ -13,7 +13,7 @@ handler present.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.62%**, Progress **98.62%**, Implemented **100.00% (35 / 35)**; 31 function rows raw 100 + 4 / 4 vtables |
+| `reccmp --nolib` | Accuracy **98.70%**, Progress **98.70%**, Implemented **100.00% (35 / 35)**; 31 function rows raw 100 + 4 / 4 vtables |
 | exact rows | **31 / 35** function rows at 1.0 + **4 / 4** vtables at 100.00%; 4 effective-open rows listed below |
 | `reccmp-datacmp --all --verbose` | **44 variables, 0 issues** (all module globals/strings MATCH, including dead parser format tables and `g_default`) |
 | `reccmp-verexp` | empty (exit 0) |
@@ -74,7 +74,7 @@ markers.
 | 0x10001a60 | `FORT_CANNON::SpawnShot` (pos/angles + height ray fan) | `?SpawnShot@FORT_CANNON@@QAEKUVEC3@@0K@Z` | 100 |
 | 0x10001d90 | `FORT_CANNON::FireShot` (ballistic/cloud/gun/fgun events) | `?FireShot@FORT_CANNON@@QAEXHPAM@Z` | 96.90 |
 | 0x10002280 | `FORT_CANNON::AddTarget` | `?AddTarget@FORT_CANNON@@QAEKK@Z` | 100 |
-| 0x10002320 | `FORT_CANNON::SelectTarget` (angle/height/score select) | `?SelectTarget@FORT_CANNON@@QAEHHPAM@Z` | 60.81 |
+| 0x10002320 | `FORT_CANNON::SelectTarget` (angle/height/score select) | `?SelectTarget@FORT_CANNON@@QAEHHPAM@Z` | 63.79 |
 | 0x10002870 | `FORT_CANNON::ApplyDamage` (falloff, kill events, fort shot map) | `?ApplyDamage@FORT_CANNON@@QAEXMUVEC3@@KK@Z` | 93.87 |
 | 0x10002e50 | `FindMarker` (`#`/space scanner) | `FindMarker` | 100 |
 | 0x10002f10 | empty `FORT_CANNON_PATH` dtor | `??1FORT_CANNON_PATH@@QAE@XZ` | 100 |
@@ -231,18 +231,25 @@ helper, so the semantic names are kept.
    dead yawOffset stack slot (`fst`/`fld [esp+0x1c]`); and `or ecx,-1`
    schedules one instruction earlier, leaving branch displacements off by the
    four-byte code-size difference.
-3. **`FORT_CANNON::SelectTarget` 60.81**: frame `0x28` matches, as do the
+3. **`FORT_CANNON::SelectTarget` 63.79**: frame `0x28` matches, as do the
    candidate loop acceptance order, `targetData` register use, distance/score
-   branch orientation and output store order. Remaining differences are C2
-   register-allocation/stack-colouring tie-breaks: `shotIndex` and the target
-   pointer swap EBX/EDI (the entity induction pointer ESI is aligned), the
-   three early float temps use reversed slots (`dz`,`dx`,`distanceSq` at
-   `0x10/0x14/0x18` vs ref `0x18/0x14/0x10`), and later targetX/targetZ and
-   filter-loop temporaries colour to different slots/registers. Every
-   condition (`m_4A5C`, health, m_50/m_1C8, targetCount, 256 cap, entity/logic,
-   m_170 capture, `m_AC & 2`, range 225, non-zero, aim cos, height
-   interpolation, candidate predicate, score modifiers, min distance/penalty,
-   nearest-4 fallback and final y offset) is present and ordered as ref.
+   branch orientation and output store order. Restructuring the post-filter
+   selection to the reference's count-1 early branch, `kept == 0` fallback
+   before the main `else` path and duplicated x/y/z output removed the
+   previous block-layout and shared-output mismatch (60.81 -> 63.79). Remaining
+   differences are C2 register-allocation/stack-colouring and scheduling
+   tie-breaks: `shotIndex` and the target pointer swap EBX/EDI (the entity
+   induction pointer ESI is aligned); the three early float temps use reversed
+   slots (`dz`,`dx`,`distanceSq` at `0x10/0x14/0x18` vs ref `0x18/0x14/0x10`)
+   and later targetX/targetZ/filter-loop temporaries colour to different
+   slots/registers; the candidate cap test is merged into the loop latch with
+   a memory compare instead of the reference top `cmp edx,0x100` with the
+   bottom EDX reload; and the two penalty score stores stay fused in x87
+   instead of the reference's separate `fstp`/reload pair. Every condition
+   (`m_4A5C`, health, m_50/m_1C8, targetCount, 256 cap, entity/logic, m_170
+   capture, `m_AC & 2`, range 225, non-zero, aim cos, height interpolation,
+   candidate predicate, score modifiers, min distance/penalty, nearest-4
+   fallback and final y offset) is present and ordered as ref.
 4. **`FORT_CANNON::ApplyDamage` 93.87**: frame `0x34` matches and the stack
     slots line up (including `shotX`/`shotZ`/`launchY`, `velocityX`,
     `velocityZ`, `sinPitch`, `cosPitch` slot reuse). Passing the first

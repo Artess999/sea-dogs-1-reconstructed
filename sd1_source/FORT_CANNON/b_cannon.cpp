@@ -613,7 +613,29 @@ int FORT_CANNON::SelectTarget(int shotIndex, float *outPos)
                                 outPos[2] = targetEntity->m_z;
                                 return 1;
                             }
-                            if (kept != 0)
+                            if (kept == 0)
+                            {
+                                float bestDiff = 225.0f;
+                                int best = -1;
+                                for (int candidateIndex = kept; candidateIndex < candidateCount; ++candidateIndex)
+                                {
+                                    float diff = fabs(4.0f - m_candidates[candidateIndex]->dist);
+                                    if (diff < bestDiff)
+                                    {
+                                        bestDiff = diff;
+                                        best = candidateIndex;
+                                    }
+                                }
+                                if (best >= 0)
+                                {
+                                    FORT_CANNON_ENTITY *targetEntity = m_candidates[best]->entity;
+                                    outPos[0] = targetEntity->m_x;
+                                    outPos[1] = targetEntity->m_y;
+                                    outPos[2] = targetEntity->m_z;
+                                    return 1;
+                                }
+                            }
+                            else
                             {
                                 float minDist = 225.0f;
                                 for (int keptIndex = 0; keptIndex < kept; ++keptIndex)
@@ -657,25 +679,6 @@ int FORT_CANNON::SelectTarget(int shotIndex, float *outPos)
                                 outPos[0] = targetEntity->m_x;
                                 outPos[2] = targetEntity->m_z;
                                 outPos[1] = targetEntity->m_maxY * 0.1f + targetEntity->m_minY + targetEntity->m_y;
-                                return 1;
-                            }
-                            float bestDiff = 225.0f;
-                            int best = -1;
-                            for (int candidateIndex = kept; candidateIndex < candidateCount; ++candidateIndex)
-                            {
-                                float diff = fabs(4.0f - m_candidates[candidateIndex]->dist);
-                                if (diff < bestDiff)
-                                {
-                                    bestDiff = diff;
-                                    best = candidateIndex;
-                                }
-                            }
-                            if (best >= 0)
-                            {
-                                FORT_CANNON_ENTITY *targetEntity = m_candidates[best]->entity;
-                                outPos[0] = targetEntity->m_x;
-                                outPos[1] = targetEntity->m_y;
-                                outPos[2] = targetEntity->m_z;
                                 return 1;
                             }
                         }
