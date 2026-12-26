@@ -4,9 +4,9 @@ Status: **IN PROGRESS** (2026-12-26). First pass complete: **24/24**
 catalogued module bodies implemented and matched
 (`Implemented == function_count`); `datacmp` **15 variables / 0 issues**;
 `verexp` empty; all **3 vtables 100%**; PE structural audit clean in the
-module code range. Twenty-two function rows are raw 1.0; two rows are open
-source-form/scheduling/register-allocation residues, and one of those
-(`SEA::BuildWaveTables`) is effective 100%. No raw
+module code range. Twenty-three function rows are raw 1.0; one row
+(`SEA::Realize`) is an open source-form/scheduling/register-allocation
+residue. No raw
 pointer arithmetic, dummy variables, volatility, cast
 chains or `COMMON_H` edits were added; the only inline assembly is the
 user-approved 2026-12-26 `rdtsc` timing read in `SEA::Realize`. `SEA::Realize`
@@ -17,8 +17,8 @@ other trace callers) instead of the earlier separate trace-hit model.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.04%**, Progress **98.04%**, Implemented **100.00% (24 / 24)** (raw sum 23.385742) |
-| exact rows | **22 / 24** function rows at raw 1.0 + **3 / 3** vtables at 100% (25 / 27 JSON rows; `SEA::BuildWaveTables` raw `0.85616` displays as `100.00%*`); 2 raw open rows listed below |
+| `reccmp --nolib` | Accuracy **98.04%**, Progress **98.04%**, Implemented **100.00% (24 / 24)** (raw sum 23.529577) |
+| exact rows | **23 / 24** function rows at raw 1.0 + **3 / 3** vtables at 100% (26 / 27 JSON rows); 1 raw open row listed below |
 | `reccmp-datacmp --all --verbose` | **15 variables, 0 issues** (all MATCH) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **3 tables, 100%**: `SEA_BASE` `0x1000a0a0`, `Entity` `0x1000a0cc`, `SEA` `0x1000a0f0` |
@@ -76,7 +76,7 @@ The class hierarchy matches the reference vtables and slots:
 | 0x10001540 | `SEA` scalar deleting destructor | `??_GSEA@@UAEPAXI@Z` | 100 |
 | 0x100015c0 | `SEA::Realize`: trace/camera/wave mesh generation, colors, service writes | `?Realize@SEA@@UAEJKJ@Z` | 52.96 |
 | 0x10002830 | `SEA::Execute`: coordinator state/config/island/direction sync | `?Execute@SEA@@UAEKK@Z` | 100 |
-| 0x10002c50 | `SEA::BuildWaveTables`: sum tables, normalise coefficients | `?BuildWaveTables@SEA@@QAEXXZ` | 85.62* |
+| 0x10002c50 | `SEA::BuildWaveTables`: sum tables, normalise coefficients | `?BuildWaveTables@SEA@@QAEXXZ` | 100 |
 | 0x10002e70 | `SEA::GenerateCosTable`: 1024-entry cosine table | `?GenerateCosTable@SEA@@QAEXXZ` | 100 |
 | 0x10002f60 | `SEA::WaveHeight`: phase-interpolated wave height | `?WaveHeight@SEA@@UAEMMM@Z` | 100 |
 | 0x10003040 | `SEA::ProcessMessage`: type 14 / type 159 message payloads | `?ProcessMessage@SEA@@UAEKPAUMESSAGE@@@Z` | 100 |
@@ -111,6 +111,12 @@ payload words back through the previous offsets. That form reproduces the
 reference two-epilogue layout, immediate field store and `add ebx, 4` cursor
 bump; the whole function matches.
 
+`SEA::BuildWaveTables` matches raw 100: the phase fill uses a `phaseBase`
+row pointer with indexed `phaseIndex` writes, and the coefficient loop keeps
+`coefBase`/`dirIndex` with a `const float &spectrumScale` alias so VC6 colours
+the phase/coefficient pointers to `ebx` and the inner cursors to `edi` and
+emits the reference `m_spectrumScale^4` schedule.
+
 `SEA::CalcWaveHeight` hoists the two loop-invariant direction dot products
 (`dir2`, `dir3`) before the loop in that order; VC6 then emits the reference
 pre-loop FPU stack layout (sum, dir2, dir3). Inlining `g_waveTime * g_amp[...]`
@@ -138,10 +144,9 @@ Rich `COMPILER-MATCH` fingerprint.
 
 ## Open rows and residues
 
-Both raw-open rows are complete functionally: every reference call,
+The remaining raw-open row is complete functionally: every reference call,
 branch handler and store has a recompiled counterpart; only source-form
-scheduling, register choice, stack-slot layout or one global-layout symbol
-name differ. `SEA::BuildWaveTables` is effective 100% (`100.00%*`).
+scheduling, register choice or stack-slot layout differs.
 
 1. **`SEA::Realize` 52.96** - largest residue. The trace/camera/radial/vertex
    paths follow the reference source forms: `float probe; float traceOut[6];`,
@@ -163,26 +168,6 @@ name differ. `SEA::BuildWaveTables` is effective 100% (`100.00%*`).
    0x17c vs 0x174; normalX/Y not spilled; phase-wrap `val` kept in x87;
    diffuse/specular packing register roles). Every call, branch and field
    access is present and matched.
-
-2. **`SEA::BuildWaveTables` 85.62* (effective 100.00%)** - the coefficient sum
-   uses the stored cursor value (`g_heightSum += *coefCursor`) and the row
-   pointer advances before the cursor reset, reproducing the reference
-   `fst [reg]` / `fadd [g_heightSum]` sequence and epilogue store order. All
-   calls, branches, stores and stack slots match; the only raw difference is a
-   VC6 register-allocation swap (`ebx`/`edi`) between the phase/coefficient
-   walk pointers and the inner phase/angle cursors in two loops. Compiler-source
-   check (`c2/regalloc/build_live_ranges.c`,
-   `insert_live_range_by_priority.c`, `choose_register_for_live_range.c`,
-   `score_live_ranges.c`): the colour queue keys on each web's `tie` (tuple
-   ordinal from the reverse tuple walk) and the class register order, and the
-   swap is a priority tie between the outer pointer's latch-block web and the
-   inner loop cursor. Source-shape probes (declaration order/scope/names,
-   aliases, pointer-reset assignment forms, statement-order permutations,
-   `do`/`while`/`for` spellings, redundant casts, and function-scoped `/Ow`
-   pragmas) either compile to the same register choice or change the
-   instruction stream; no clean form moves only the `ebx`/`edi` roles. Functional
-   identity is complete; this is an effective-100% register-colouring
-   tie-break residue.
 
 ## Audit notes
 
