@@ -78,6 +78,8 @@ STATUS_PATH::STATUS_PATH(const char *file, const char *dir, const char *lang)
 }
 
 // 0x10010090
+#pragma warning(push)
+#pragma warning(disable : 4716)
 const char *STATUS_PATH::ResolveIni(char *source)
 {
     char destination[1024];
@@ -85,40 +87,43 @@ const char *STATUS_PATH::ResolveIni(char *source)
     char returned[1024];
     memset(destination, 0, sizeof(destination));
     const char *mark = FindMarker(source, g_iniHashMarker);
-    if (!mark)
-        return 0;
-    const char *cursor = source;
-    do
+    if (mark)
     {
-        strncat(destination, cursor, mark - cursor - 1);
-        cursor = mark;
-        if (cursor && keyName && g_iniKeyDelim)
+        const char *cursor = source;
+        do
         {
-            int len = (int)strlen(cursor);
-            char *dst = keyName;
-            while (len--)
+            strncat(destination, cursor, mark - cursor - 1);
+            cursor = mark;
+            if (cursor && keyName && g_iniKeyDelim)
             {
-                if (*cursor == g_iniKeyDelim[0])
-                    break;
-                *dst++ = *cursor++;
+                int len = (int)strlen(cursor);
+                char *dst = keyName;
+                while (len--)
+                {
+                    if (*cursor == g_iniKeyDelim[0])
+                        break;
+                    *dst++ = *cursor++;
+                }
+                *dst = 0;
+                if (len > 0)
+                    ++cursor;
             }
-            *dst = 0;
-            if (len > 0)
-                ++cursor;
-        }
-        else
-        {
-            cursor = 0;
-        }
-        returned[0] = 0;
-        GetPrivateProfileStringA(g_strIniMainSection, keyName, g_defaultStrings, returned, 0x400, m_ini);
-        strcat(destination, returned);
-        mark = FindMarker(cursor, g_iniNextMarker);
-    } while (mark);
-    if (cursor)
-        strcat(destination, cursor);
-    strcpy(source, destination);
+            else
+            {
+                cursor = 0;
+            }
+            returned[0] = 0;
+            GetPrivateProfileStringA(g_strIniMainSection, keyName, g_defaultStrings, returned, 0x400, m_ini);
+            strcat(destination, returned);
+            mark = FindMarker(cursor, g_iniNextMarker);
+        } while (mark);
+        if (cursor)
+            strcat(destination, cursor);
+        strcpy(source, destination);
+    }
 }
+
+#pragma warning(pop)
 
 // 0x10010210
 const char *STATUS_PATH::ResolveHashString(char *buffer, const char *text)

@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (2026-12-26; reccmp closure not reached yet). All
 **229/229** reccmp function rows are implemented/matched at row level
-(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **99.73%**;
+(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **99.74%**;
 `datacmp` **1078 variables / 0 issues**;
 empty `verexp`; all **12 vtables 100%**; annotations lint clean and the PE
 missed-method audit clean (`gap-unexplained: 0`, `0 strong` outside-IDA).
@@ -17,7 +17,7 @@ present).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.73%**, Progress **99.73%**, Implemented **100.00% (229 / 229)** |
+| `reccmp --nolib` | Accuracy **99.74%**, Progress **99.74%**, Implemented **100.00% (229 / 229)** |
 | rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 235 rows raw 100%, 6 rows below 100% |
 | `reccmp-datacmp --all --verbose` | **1078 variables, 0 issues** (`_holdrand` from `rand.obj` is not a PDB public) |
 | `reccmp-verexp` | empty (exit 0) |
@@ -191,32 +191,35 @@ Catalogue/name decisions checked against the reference PE and PDB:
   `datacmp` remains 1078 variables / 0 issues, `verexp` empty, 12 vtables 100%,
   `.text` parity `0x1b30a`.
 - **STATUS_PATH::ResolveIni (0x10010090) functional identity and REA recheck
-  (2026-12-24):** row is now 91.87% (up from 60.07; STATUS Accuracy/Progress
-  91.98 -> 92.12, Implemented 229 / 229, `.text` parity `0x1b2ea`, `datacmp`
-  1078 variables / 0 issues, `verexp` empty). REA IDA/Ghidra asm confirms the
-  384-byte body: zero `destination[1024]`; `mark = FindMarker(source,
-  g_iniHashMarker)` with the no-marker early exit; per `#` segment `strncat`
-  of the preceding text; the guarded key extraction (`cursor && keyName &&
-  g_iniKeyDelim` pointer test, `len = strlen(cursor)`, `while (len--)` copy up
-  to `g_iniKeyDelim[0]`, terminator and `if (len > 0) ++cursor` delimiter
-  step); `GetPrivateProfileStringA(g_strIniMainSection, keyName,
-  g_defaultStrings, returned, 0x400, m_ini)`; `strcat(destination,
-  returned)`; loop on `FindMarker(cursor, g_iniNextMarker)`; trailing
-  `if (cursor) strcat(destination, cursor)`; and the inline `strcpy(source,
-  destination)` tail whose leftover EAX is `strlen + 1` (no explicit return,
-  C4715 expected). Moving `cursor = source` after the early marker guard gives
-  the reference `0xC04` frame, `this` stack slot, `destination`/`keyName`/
-  `returned` hash-bucket offsets (`-3072`/`-2048`/`-1024`), `ebp` cursor and
-  `edi` mark roles; key-loop instructions match exactly. The array names
+  (2026-12-26):** row is now 93.19% (up from 91.87; STATUS Accuracy/Progress
+  99.73 -> 99.74, Implemented 229 / 229, `.text` parity `0x1b1ca`, `datacmp`
+  1078 variables / 0 issues, `verexp` empty, 12 vtables 100%). REA
+  IDA/Ghidra asm confirms the 384-byte body: zero `destination[1024]`;
+  `mark = FindMarker(source, g_iniHashMarker)` with the no-marker shared
+  epilogue; per `#` segment `strncat` of the preceding text; the guarded key
+  extraction (`cursor && keyName && g_iniKeyDelim` pointer test, `len =
+  strlen(cursor)`, `while (len--)` copy up to `g_iniKeyDelim[0]`, terminator
+  and `if (len > 0) ++cursor` delimiter step);
+  `GetPrivateProfileStringA(g_strIniMainSection, keyName, g_defaultStrings,
+  returned, 0x400, m_ini)`; `strcat(destination, returned)`; loop on
+  `FindMarker(cursor, g_iniNextMarker)`; trailing `if (cursor)
+  strcat(destination, cursor)`; and the inline `strcpy(source, destination)`
+  tail whose leftover EAX is `strlen + 1` (no explicit return). Wrapping the
+  body in `if (mark) { const char *cursor = source; ... }` with
+  `#pragma warning(disable : 4716)` reproduces the reference shared epilogue
+  (`jz` directly to the final `pop edi/pop ebp/add esp/ret 4`), `0xC04` frame,
+  `this` stack slot, `destination`/`keyName`/`returned` hash-bucket offsets
+  (`-3072`/`-2048`/`-1024`), `ebp` cursor and `edi` mark roles; the key loop
+  and its branches/instructions match exactly. The array names
   `destination`/`keyName`/`returned` reproduce the reference `/Od` name-hash
   slot order; local names `mark`/`cursor`/`len`/`dst` match their marker,
-  cursor, length and destination-pointer roles. Remaining diff is the
-  documented sibling C2 register/scheduling tie (same as CORE/DIALOG_TERMINAL/
-  ISLAND/INTRO/FORT_CANNON 91.76 rows): prologue hoists `mov ebp,[source]`
-  before `rep stosd` and the early exit uses an inline epilogue instead of the
-  reference shared long jump, and `/Og` caches the `GetPrivateProfileStringA`
-  IAT target in EBX (`call ebx`) instead of the reference direct call with the
-  inline `strcat` length saved in EBX. The canonical PDB symbol
+  cursor, length and destination-pointer roles. Remaining diff is a VC6
+  scheduling/register-allocation tie: our prologue hoists `mov ebp,[source]`
+  and the marker load before `rep stosd` (reference loads source into ECX,
+  marker into EDX and copies ECX to EBP after `rep stosd`), and `/Og` hoists
+  the `GetPrivateProfileStringA` IAT target into EBX (`call ebx`) so the
+  inline `strcat` length is saved in EDX, where the reference calls the IAT
+  directly and saves the length in EBX. The canonical PDB symbol
   `?ResolveIni@STATUS_PATH@@QAEPBDPAD@Z` anchors the `const char *` return and
   `char *source` parameter; no reference string names the method or locals.
 - **STATUS_PATH::ResolveAt (0x10010240) functional identity and REA recheck
