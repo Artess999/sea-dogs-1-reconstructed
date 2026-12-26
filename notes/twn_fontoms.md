@@ -5,15 +5,14 @@ catalogued module bodies implemented and matched
 (`Implemented == function_count`), Accuracy **100.00%**, Progress **100.00%**;
 `datacmp` **12 variables / 0 issues**; `verexp` empty; all four vtables
 **100%**; PE structural missed-method audit clean in the module code range.
-35 function rows are exact raw 100%; `LoadActions` (96.05 raw) is 100.00%
-effective with only callee-saved register roles differing.
+All 36 function rows are exact raw 100%.
 
 ## Numbers
 
 | run | value |
 |---|---|
 | `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented **36 / 36** (`function_count` 36) |
-| exact rows | **35 / 36** function rows at raw 100% + `LoadActions` 96.05 raw / effective 100%; 4 / 4 vtables 100%; effective-only residue listed below |
+| exact rows | **36 / 36** function rows at raw 100%; 4 / 4 vtables 100%; no residues |
 | `reccmp-datacmp --all --verbose` | **12 variables, 0 issues**, all MATCH: `g_dist2`, `g_zeroF`, `g_nearDist`, `g_farDist`, `g_oneF`, `g_traceRadius`, `g_halfD`, `g_pi6F`, `g_turnStep`, `g_turnMul`, `g_slowScale`, `g_speedScale` |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **4 tables, 100%**: `TWN_FONTOMS_BASE` `0x100090b8`, `Entity` `0x100090e4`, `TWN_IDF` `0x10009108`, `TWN_FONTOMS` `0x10009110` |
@@ -98,7 +97,7 @@ C++ export name `?CreateEntity@@YAPAVEntity@@PAD@Z`.
 | 0x10001f40 | 996 | `TWN_FONTOMS::Execute` (33 ms loop, action queue, speed, event, v23, movement) | `?Execute@TWN_FONTOMS@@UAEKK@Z` | 100 |
 | 0x10002330 | 137 | `TWN_FONTOMS::SetQueue` (write up to 4 future queue slots) | `?SetQueue@TWN_FONTOMS@@QAEXHHHH@Z` | 100 |
 | 0x100023c0 | 8 | `TWN_FONTOMS::Execute` (`mov eax,1; ret 4`) | `?Execute@TWN_FONTOMS@@UAEKK@Z` | 100 |
-| 0x100023d0 | 2605 | `TWN_FONTOMS::LoadActions` (35x35 name table + IDF fields -> actions) | `?LoadActions@TWN_FONTOMS@@QAEXPBD@Z` | 96.05 raw / 100 eff |
+| 0x100023d0 | 2605 | `TWN_FONTOMS::LoadActions` (35x35 name table + IDF fields -> actions) | `?LoadActions@TWN_FONTOMS@@QAEXPBD@Z` | 100 |
 
 Four vtables (all 100%): `TWN_FONTOMS_BASE` at `0x100090b8` (11 slots:
 dtor, Init, Execute, Realize, f4, f5, ProcessMessage, LoadState,
@@ -146,27 +145,20 @@ CreateState, SetValue, Set6), `Entity` at `0x100090e4` (9 slots),
   `GAME_TARGET` types. Reference-visible
   strings are byte-identical.
 
-## Effective-only residues (not reccmp-closure blockers)
+## Residues
 
-The remaining row is effective 100.00% and exact for all observed calls,
-branches, offsets and stores.
-
-1. **`TWN_FONTOMS::LoadActions` 96.05 raw / 100.00% effective.** Both loops
-   use `while (1)` with a top `break` so VC6 leaves them unrotated, the
-   inner result is carried by a `bool matched` flag (compiled away to a
-   direct branch), and `m_actions[row]` is indexed directly so the action
-   base stays `this + row*40` with `+0x22428/+0x22440/+0x22444/+0x2244c`
-   member offsets. All 34 name-table strings, `Open`/`memset`/`FindField`/
-   `strlen`/`strcmp`/`sscanf` (name/start_action/end_action/speed) and
-   `Close` calls, the six field lookups, the `"0"` sentinel jump to the
-   record increment, stack locals and branch layout match instruction for
-   instruction. Only the callee-saved roles remain swapped: reference keeps
-   the IDF member pointer in `ebx` (saved at entry) and the record index in
-   `ebp` (saved after `Open`), while ours assigns those roles to `ebp`/`ebx`.
-   `reccmp` reports the row as effective 100% because the instruction stream
-   is identical modulo that register-role swap; source permutations of loop
-   form, declaration order, scopes, local names/types and intermediate locals
-   all compile to the same `ebp`/`ebx` choice.
+None. `TWN_FONTOMS::LoadActions` is raw 100%: both loops use `while (1)`
+with a top `break` so VC6 leaves them unrotated, the inner result is carried
+by a `bool matched` flag (compiled away to a direct branch), and
+`m_actions[row]` is indexed directly. All 34 name-table strings,
+`Open`/`memset`/`FindField`/`strlen`/`strcmp`/`sscanf`
+(name/start_action/end_action/speed) and `Close` calls, the six field
+lookups, the `"0"` sentinel jump to the record increment, stack locals and
+branch layout match instruction for instruction. Writing the unmatched path
+as `if (!matched) { ++record; continue; }` keeps the same 2605-byte
+instruction stream while assigning the IDF member pointer to `ebx` (saved at
+entry) and the record index to `ebp` (saved after `Open`), matching the
+reference callee-saved roles.
 
 ## Audit
 
@@ -197,7 +189,7 @@ CRT library range).
   `STRING` markers at reference addresses (including duplicate strings
   and all LoadActions name-table/field literals).
 - `.text` is -0x36 vs reference; accepted/analysis `.text` parity is exact
-  (`0x7616`), and every module body is matched. The `GetBounds` call in
+  (`0x7646`), and every module body is matched. The `GetBounds` call in
   `Init` now uses the shared typed interface (`m_animHandle`, `m_boundsB`,
   `m_boundsA`), which matches the reference pointer-argument call setup.
 - Rich `LIB-DIFF` is the CRT/linker closure only: three module objects
