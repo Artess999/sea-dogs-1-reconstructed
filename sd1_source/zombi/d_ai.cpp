@@ -543,13 +543,14 @@ dword ZOMBI::Execute(dword delta)
     soundPos[2] = m_value[2];
 
     dword stepPeriod = m_stepPeriodOffset + 35;
+    int stepCount = 0;
     m_elapsedTime += delta;
     m_accumulatedTime = m_stepRemainder + delta;
     m_stepRemainder = m_accumulatedTime % stepPeriod;
 
-    int stepCount = 0;
     if (m_accumulatedTime / stepPeriod > 0)
     {
+        dword requiredSteps;
         do
         {
             if (m_frame == 54.0f)
@@ -601,21 +602,22 @@ dword ZOMBI::Execute(dword delta)
                     ZOMBI_ENTITY_OBJ *target = (ZOMBI_ENTITY_OBJ *)m_api->GetEntity((dword)targetEntityId);
                     float dx = target->x - m_model->x;
                     float dz = target->z - m_model->z;
-                    double cosYaw = cos(m_model->angle);
-                    double sinYaw = sin(m_model->angle);
-                    float fwd = dx * sinYaw + dz * cosYaw;
-                    float side = dx * cosYaw - dz * sinYaw;
+                    const float &fwd = dx * sin(m_model->angle) + dz * cos(m_model->angle);
+                    float side = dx * cos(m_model->angle) - dz * sin(m_model->angle);
                     if (fwd < 0.0f && fabs(side) < 0.06283185482025147)
                         m_model->angle += 0.052359879f;
-                    else if (fabs(side) < 0.06283185482025147)
+                    else
                     {
-                        int actionStateValue = (int)m_actionState;
-                        m_trackingEntity = 0;
-                        if (actionStateValue == 0)
-                            m_attackPending = 1;
+                        if (fabs(side) < 0.06283185482025147)
+                        {
+                            int actionStateValue = (int)m_actionState;
+                            m_trackingEntity = 0;
+                            if (actionStateValue == 0)
+                                m_attackPending = 1;
+                        }
+                        if (side > 0.062831856f)
+                            m_model->angle += 0.052359879f;
                     }
-                    if (side > 0.062831856f)
-                        m_model->angle += 0.052359879f;
                     if (side < -0.062831856f)
                         m_model->angle -= 0.052359879f;
                 }
@@ -626,20 +628,21 @@ dword ZOMBI::Execute(dword delta)
                 m_canMove = 0;
                 float dx = m_targetX - m_model->x;
                 float dz = m_targetZ - m_model->z;
-                double cosYaw = cos(m_model->angle);
-                double sinYaw = sin(m_model->angle);
-                float fwd = dx * sinYaw + dz * cosYaw;
-                float side = dx * cosYaw - dz * sinYaw;
+                const float &fwd = dx * sin(m_model->angle) + dz * cos(m_model->angle);
+                float side = dx * cos(m_model->angle) - dz * sin(m_model->angle);
                 if (fwd < 0.0f && fabs(side) < 0.06283185482025147)
                     m_model->angle += 0.052359879f;
-                else if (fabs(side) < 0.06283185482025147)
+                else
                 {
-                    m_hasPointTarget = 0;
-                    m_actionState = 0;
-                    m_remainingActions = 0;
+                    if (fabs(side) < 0.06283185482025147)
+                    {
+                        m_hasPointTarget = 0;
+                        m_actionState = 0;
+                        m_remainingActions = 0;
+                    }
+                    if (side > 0.062831856f)
+                        m_model->angle += 0.052359879f;
                 }
-                if (side > 0.062831856f)
-                    m_model->angle += 0.052359879f;
                 if (side < -0.062831856f)
                     m_model->angle -= 0.052359879f;
             }
@@ -654,7 +657,8 @@ dword ZOMBI::Execute(dword delta)
 
             if (m_canMove)
             {
-                if (m_actionRing[(signed char)m_actionRingIndex] > 1
+                if (m_actionRing[(signed char)m_actionRingIndex] != 1
+                    && m_actionRing[(signed char)m_actionRingIndex] > 1
                     && m_actionRing[(signed char)m_actionRingIndex] <= 3)
                     SetRingActions(3, -1, -1, -1);
                 else
@@ -819,20 +823,17 @@ dword ZOMBI::Execute(dword delta)
                 m_meshService->ComputeAnimation(m_animationHandle, m_frame);
             }
 
-            m_value[1] = m_model->y;
-            m_value[4] = m_model->angle;
             m_value[0] = m_model->x;
-            m_cachedZ = m_model->z;
+            m_value[1] = m_model->y;
             m_value[2] = m_model->z;
-            m_cachedAngle = m_model->angle;
+            m_value[4] = m_model->angle;
             m_cachedX = m_model->x;
+            m_cachedZ = m_model->z;
+            m_cachedAngle = m_model->angle;
             ++stepCount;
-            dword requiredSteps = m_accumulatedTime / stepPeriod;
+            requiredSteps = m_accumulatedTime / stepPeriod;
             m_cachedPathPoint = m_pathPointIndex;
-            if ((dword)stepCount < requiredSteps)
-                continue;
-            break;
-        } while (true);
+        } while ((dword)stepCount < requiredSteps);
     }
 
     if (m_accumulatedTime / stepPeriod)
