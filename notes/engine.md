@@ -2911,3 +2911,14 @@ inline `__asm` blocks in four ENGINE bodies.
   parity **0x2f56a bytes on both sides**, `datacmp --all --verbose` **502
   variables / 0 issues**; `update_html.py ENGINE` wrote `ENGINE.html`,
   `ENGINE_full.html` and refreshed `index.html`.
+
+## G04_CACHE vector locals (2026-12-26)
+
+- Removed the local `G04_VEC3` POD from `sd1_source/ENGINE/g04_cache.cpp`.
+  `G04_CACHE_BOUNDS` and the `G04_CACHE::ComputeAnimation` temporaries now use
+  the shared `CVECTOR` type from `sd1_source/COMMON_H/cvector.h`; layout and
+  behaviour are unchanged.
+- Verification: `reccmp --nolib` `G04_CACHE::ComputeAnimation` and
+  `G04_CACHE::GetBounds` remain **100.00%**; ENGINE Accuracy/Progress
+  **97.94% / 97.58%**, Implemented **543/545**, `.text` parity **0x2f56a bytes
+  on both sides**, `datacmp --all --verbose` **0 issues**.

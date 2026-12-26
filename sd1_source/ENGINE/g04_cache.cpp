@@ -1,19 +1,13 @@
 #include <math.h>
+#include "cvector.h"
 #include "g_view.h"
 #include "g04_common.h"
 
-struct G04_VEC3
-{
-    float x;
-    float y;
-    float z;
-};
-
 struct G04_CACHE_BOUNDS
 {
-    G04_VEC3 m_boundsA;  // +0x00
-    G04_VEC3 m_boundsB;  // +0x0C
-    float m_radius;      // +0x18
+    CVECTOR m_boundsA;  // +0x00
+    CVECTOR m_boundsB;  // +0x0C
+    float m_radius;     // +0x18
 };
 
 // ---------------------------------------------------------------------------
@@ -111,10 +105,10 @@ double G04_CACHE::ComputeAnimation(int index, float time)
             G04_KEYFRAME *key = reinterpret_cast<G04_KEYFRAME *>(
                 frameBase + 6 * track->m_keyOffset) + frame;
 
-            G04_VEC3 rot;
-            G04_VEC3 drot;
-            G04_VEC3 blended;
-            G04_VEC3 ang;
+            CVECTOR rot;
+            CVECTOR drot;
+            CVECTOR blended;
+            CVECTOR ang;
             rot.x = key[1].m_rotX - key[0].m_rotX;
             rot.y = key[1].m_rotY - key[0].m_rotY;
             rot.z = key[1].m_rotZ - key[0].m_rotZ;
@@ -176,8 +170,8 @@ float G04_CACHE::GetBounds(int index, float *outA, float *outB)
         return g_f_zero;
 
     G04_CACHE_BOUNDS *bounds = reinterpret_cast<G04_CACHE_BOUNDS *>(&m_records[index].m_unk_10);
-    *reinterpret_cast<G04_VEC3 *>(outA) = bounds->m_boundsA;
-    *reinterpret_cast<G04_VEC3 *>(outB) = bounds->m_boundsB;
+    *reinterpret_cast<CVECTOR *>(outA) = bounds->m_boundsA;
+    *reinterpret_cast<CVECTOR *>(outB) = bounds->m_boundsB;
     return bounds->m_radius;
 }
 
