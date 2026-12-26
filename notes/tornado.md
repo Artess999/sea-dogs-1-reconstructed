@@ -4,16 +4,15 @@ Status: **CLOSED** (2026-12-17). **27/27** catalogued module bodies implemented
 and matched, `reccmp --nolib` Accuracy **100.00%** / Progress **100.00%**,
 `datacmp` 2 variables / 0 issues (`g_tornadoTex`, `g_smokeTex`), `verexp`
 empty, all four vtables 100%, Rich `COMPILER-MATCH`, PE audit clean in the
-module range. Twenty-six rows are raw exact (including
-`TORNADO_SMOKE::TORNADO_SMOKE` and `TORNADO_SMOKE::Update`) and
-`TORNADO::Init` is raw 98.17 / effective 100 (one store/load scheduling
-tie-break), so the effective score closes at 100.00 / 100.00.
+module range. All 27 rows are raw exact (including
+`TORNADO_SMOKE::TORNADO_SMOKE`, `TORNADO_SMOKE::Update`, and `TORNADO::Init`),
+so the raw and effective scores are both 100.00 / 100.00.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 27/27 (raw sum 26.981651; effective sum 27.000000; 1 raw / 0 effective below 100) |
+| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 27/27 (raw sum 27.000000; effective sum 27.000000; 0 rows below 100) |
 | `datacmp --all` | 2 variables, 0 issues (`g_tornadoTex`, `g_smokeTex` MATCH) |
 | `verexp` | empty |
 | `vtable` | 4 tables, 100% (`0x100090a0`, `0x100090cc`, `0x100090f0`, `0x100091a8`) |
@@ -21,7 +20,7 @@ tie-break), so the effective score closes at 100.00 / 100.00.
 | `.rdata` | ref `0xa8d`, accepted `0xa7d` (0x10 short) |
 | `.data` | ref `0x1080`, accepted `0x1080` (same size; module strings and globals in the reference order and bytes) |
 | `.reloc` | ref `0x7fc`, ours `0x7fc` (equal) |
-| toolchain | VS6 **SP3** (`0x0b/8447` module objects, **four** TUs) + RTM `VC98\LIB`, `/ML`, `/GX-`; `CL.EXE` **12.00.8168**, `C1`/`C1XX` **12.00.8472**, `C2` **12.00.8447**, `LINK` **6.00.8447**; target flags `/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy`; Rich identical including counts, `COMPILER-MATCH` |
+| toolchain | VS6 **SP3** (`0x0b/8447` module objects, **four** TUs) + RTM `VC98\LIB`, `/ML`, `/GX-`; `CL.EXE` **12.00.8168**, `C1`/`C1XX` **12.00.8472**, `C2` **12.00.8447**, `LINK` **6.00.8447**; target flags `/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy /Ow`; Rich identical including counts, `COMPILER-MATCH` |
 | analysis parity | `.text` `0x7002` on both accepted and analysis builds |
 | structure audit | no unexplained span in the module range `0x10001000..0x10001ff5`; every unexplained span starts at `0x100020c9` or above (CRT range). `blindspots`: `gap-unexplained` 3 (0 non-padding bytes), 0 strong structure-only starts, 1 outside-IDA start (0 strong) |
 
@@ -59,7 +58,7 @@ module row (IDA left it as `sub_1000205B`, like `Fish`'s `_srand`).
 | 0x10001a00 | 28 | `TORNADO::TORNADO`: base ctor, particle ctor, derived vptr | `??0TORNADO@@QAE@XZ` | 100 |
 | 0x10001a20 | 30 | Tornado scalar deleting destructor | `??_ETORNADO@@UAEPAXI@Z` | 100 |
 | 0x10001a40 | 28 | `TORNADO::~TORNADO` - own vptr, particle vptr, Entity vptr | `??1TORNADO@@UAE@XZ` | 100 |
-| 0x10001a60 | 379 | `TORNADO::Init` - contexts 2/3, coordinator, two textures, smoke object, wind, position | `?Init@TORNADO@@UAEKPAX@Z` | 98.17 raw / 100 eff |
+| 0x10001a60 | 379 | `TORNADO::Init` - contexts 2/3, coordinator, two textures, smoke object, wind, position | `?Init@TORNADO@@UAEKPAX@Z` | 100 |
 | 0x10001be0 | 119 | `TORNADO::ResetWind` - random angle/speed, timer 100..355 | `?ResetWind@TORNADO@@QAEXXZ` | 100 |
 | 0x10001c60 | 79 | `TORNADO::ProcessMessage` - type 0x0E sets smoke angles from coordinator 4 | `?ProcessMessage@TORNADO@@UAEKPAUMESSAGE@@@Z` | 100 |
 | 0x10001cb0 | 614 | `TORNADO::Realize` - wind drift, smoke/particle update, ship proximity event, coordinator positions | `?Realize@TORNADO@@UAEKK@Z` | 100 |
@@ -197,10 +196,17 @@ The reference `.data` contains **two separate** `"coordinator"` string blocks
 static texture-handle globals at `0x1000a030`/`0x1000a034`. `/O2` on the
 installed compiler enables `/Gf` string pooling and collapses the two
 `"coordinator"` literals, shrinking `.data` by 0x20. The target therefore uses
-`/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy` (the same explicit no-`/Gf` set as
-SPYGLASS/WS_SPIN), which keeps the duplicate literal and reproduces `.data`
-`0x1080` bytes and the reference order/bytes exactly while leaving the other
-bodies' code generation unchanged.
+`/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy /Ow` (the explicit no-`/Gf` set with the
+cross-function aliasing flag used by sibling modules), which keeps the
+duplicate literal and reproduces `.data` `0x1080` bytes and the reference
+order/bytes exactly.
+
+`/Ow` also closes the raw `TORNADO::Init` schedule: with the flag, VC6
+schedules the `m_accumMs = 0` store after the coordinator call's argument
+pushes and vtable load (`push eax; push 3; mov edx,[ecx]; mov [esi+3D80h],0;
+call [edx+3Ch]`), exactly as the reference. Without it the store is placed
+before the pushes while every other instruction in the function and all other
+module rows remain unchanged.
 
 The reference toolchain is SP3: `CL.EXE` 12.00.8168, `C1`/`C1XX` 12.00.8472,
 `C2` 12.00.8447 and LINK 6.00.8447, with the RTM `VC98\LIB` and `/ML /GX-`.
@@ -213,9 +219,9 @@ reference one regardless.
 
 ## Residues
 
-No open rows. **`TORNADO::Init` raw 98.17 / effective 100** is the only raw
-register/scheduling difference around the coordinator call (`m_accumMs=0`
-store placement and vtable load order); all calls, stores and values match.
+No open rows. All 27 module bodies are raw exact; `TORNADO::Init`'s
+store/call schedule is reproduced by `/Ow` (see "Flags, toolchain and string
+pooling").
 
 `TORNADO_SMOKE::TORNADO_SMOKE` closed at 100.00 (2026-12-17, 604-byte
 reference body): expressing the inner cells as a normal nested
