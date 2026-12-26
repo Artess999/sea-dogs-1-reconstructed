@@ -1,23 +1,24 @@
 # FORT_CANNON - first pass record
 
-Status: **IN PROGRESS** (2026-12-25). First pass done: **35/35** catalogued
+Status: **IN PROGRESS** (2026-12-26). First pass done: **35/35** catalogued
 function rows implemented and matched (`Implemented == function_count`);
 `datacmp` **44 variables / 0 issues**; `verexp` empty; all **4 vtables 100%**;
-PE structural audit clean in the module range. Thirty function rows are exact;
-five rows remain below 100% as compiler codegen tie-breaks (register allocation,
-stack-slot colouring, address-form/scheduling and constant reassociation), with
-every reference call, branch, field offset, event and handler present.
+PE structural audit clean in the module range. Thirty-one function rows are
+exact; four rows remain below 100% as compiler codegen tie-breaks (register
+allocation, stack-slot colouring, address-form/scheduling and constant
+reassociation), with every reference call, branch, field offset, event and
+handler present.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.96%**, Progress **97.96%**, Implemented **100.00% (35 / 35)**; 30 function rows raw 100 + 4 / 4 vtables |
-| exact rows | **30 / 35** function rows at 1.0 + **4 / 4** vtables at 100.00%; 5 effective-open rows listed below |
+| `reccmp --nolib` | Accuracy **98.22%**, Progress **98.22%**, Implemented **100.00% (35 / 35)**; 31 function rows raw 100 + 4 / 4 vtables |
+| exact rows | **31 / 35** function rows at 1.0 + **4 / 4** vtables at 100.00%; 4 effective-open rows listed below |
 | `reccmp-datacmp --all --verbose` | **44 variables, 0 issues** (all module globals/strings MATCH, including dead parser format tables and `g_default`) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **4 tables, 100%**: `FORT_CANNON_BASE` `0x1000a0c0`, `Entity` `0x1000a0ec`, `FORT_CANNON` `0x1000a118`, `FORT_CANNON_GUN` `0x1000a1d4` |
-| `.text` | accepted/analysis **`0x87ce`** (ref `0x87bc`); analysis parity `.text 0x87ce bytes on both sides` (`build_debug_vc6.py --target FORT_CANNON --skip-build`) |
+| `.text` | accepted/analysis **`0x87be`** (ref `0x87bc`); analysis parity `.text 0x87be bytes on both sides` (`build_debug_vc6.py --target FORT_CANNON --skip-build`) |
 | `.rdata` / `.data` | ref virtual `0xb84` / `0x2538`, accepted `0xb74` / `0x2460`, analysis `0xb94` / `0x2460` (debug-directory shift in `.rdata`; module initialized data block byte-identical in `datacmp`, remaining size delta is CRT/library closure) |
 | `.reloc` | ref **`0x98a`**, ours **`0x854`** |
 | toolchain | VS6 **SP3** (`C2` 12.00.8447, module objects `0x0b/8447` x5) + RTM `VC98\LIB`, `/ML`, `/GX-`; fingerprint `LIB-DIFF`: ref-only Rich entry `0x0c1c7b` (product 12 build 7291 x1); count diffs `0x10000` 49/46, `0xa1fe8` 70/63, `0xe1c83` 21/18, `0x131f62` 5/3 |
@@ -78,7 +79,7 @@ markers.
 | 0x10002e50 | `FindMarker` (`#`/space scanner) | `FindMarker` | 100 |
 | 0x10002f10 | empty `FORT_CANNON_PATH` dtor | `??1FORT_CANNON_PATH@@QAE@XZ` | 100 |
 | 0x10002f20 | `FORT_CANNON_PATH` ctor (cwd + slash + dirs + interface.ini) | `??0FORT_CANNON_PATH@@QAE@PBD00@Z` | 100 |
-| 0x10003000 | `FORT_CANNON_PATH::ResolveIni` (`#key#` -> INI lookup) | `?ResolveIni@FORT_CANNON_PATH@@QAEXPAD@Z` | 91.76 |
+| 0x10003000 | `FORT_CANNON_PATH::ResolveIni` (`#key#` -> INI lookup) | `?ResolveIni@FORT_CANNON_PATH@@QAEXPAD@Z` | 100 |
 | 0x10003180 | `FORT_CANNON_PATH::GetKey` (`#%s#` + resolve) | `?GetKey@FORT_CANNON_PATH@@QAEPADPBD@Z` | 100 |
 | 0x100031c0 | `FORT_CANNON_GUN` ctor | `??0FORT_CANNON_GUN@@QAE@XZ` | 100 |
 | 0x100031e0 | `FORT_CANNON_GUN` scalar deleting dtor | `??_GFORT_CANNON_GUN@@UAEPAXI@Z` | 100 |
@@ -181,23 +182,19 @@ markers.
 
 ## Residues (compiler codegen, all statements present)
 
-1. **`FORT_CANNON_PATH::ResolveIni` 91.76**: signature restored to the
-   canonical `void ResolveIni(char *source)` (`QAEXPAD@Z`; the reference tail
-   is an inline `strcpy` copy block whose leftover EAX is not an explicit
-   return); token extraction is inlined with the reference `while (1)` loop,
-   destination/remaining register split and post-decrement guard, and
-   `strcpy(source, destination)` closes the tail. Frame `0xc04`, array layout,
-   `#` splitting, key copy, INI lookup, both inline `strcat` appends and the
-   tail copy match; every statement, call and branch is present. Remaining
-   differences are C2 register-allocation/scheduling tie-breaks: the prologue
-   hoists the `source`/`g_iniHashMarker` loads before `rep stosd`, and `/Og`
-   hoists the `GetPrivateProfileStringA` import target into EBX across the
-   loop instead of the reference direct `call dword ptr [import]`; that forces
-   the inline `strcat` saved length into EDX (ref EBX) and the token `len`
-   guard copy into EAX (ref EDX). Source variants that move `cursor` to
-   function scope or change the token loop shape suppress the import hoist but
-   alter the frame/register roles and score lower (76.60-89.53).
-2. **`FORT_CANNON::ProcessMessage` 98.71**: the message payload now uses the
+`FORT_CANNON_PATH::ResolveIni` is exact after restoring the MAP
+`ResolveTemplate` source shape: the file-local `__inline ExtractIniToken`
+helper (`if (!source || !out || !delim) return 0;` plus the `remaining--`
+loop and `remaining > 0 ? source + 1 : source` result), `cursor = source`
+initialized after the clear and before `FindMarker`, and `const char *next`
+holding the helper result before `cursor = next`. That yields the reference
+`0xc04` frame with `this` spilled to `[esp+4]`, direct
+`call dword ptr [GetPrivateProfileStringA]`, and EBX for the inline `strcat`
+length. Canonical symbol `?ResolveIni@FORT_CANNON_PATH@@QAEXPAD@Z` confirms
+`void ResolveIni(char *source)`; no reference string mentions the method or
+helper, so the semantic names are kept.
+
+1. **`FORT_CANNON::ProcessMessage` 98.71**: the message payload now uses the
    reference's typed cursor (`FORT_CANNON_MESSAGE_CURSOR`, `eax=message+0x10`
    with `add eax,..`/cursor increments), a signed `switch ((int)head.type)`,
    the local `id`/`lastTarget` command-2 form, the `0xCA00` double-pointer
@@ -216,7 +213,7 @@ markers.
    assignment/copy-construction, pointer-temp, indexed/post-increment reads
    and function-scope declaration without changing the pair. All statements
    are present.
-3. **`FORT_CANNON::FireShot` 83.02**: recovered source forms close the
+2. **`FORT_CANNON::FireShot` 83.02**: recovered source forms close the
    earlier mismatches: local `CVECTOR shotPos` snapshot for distance/ballistic,
    direct `m_shots[shotIndex].pos` fields for the cloud event, split
    `jitteredYawOffset`/`jitteredAim` two-step chains so the reference emits
@@ -233,7 +230,7 @@ markers.
    branches, discriminant, clamp, random rolls, events (`0xBABA`, `0x0E`
    ballistic/cloud, `0x0E` cannon cloud), gun Launch and fgun service call are
    present and ordered as reference.
-4. **`FORT_CANNON::SelectTarget` 60.81**: frame `0x28` matches, as do the
+3. **`FORT_CANNON::SelectTarget` 60.81**: frame `0x28` matches, as do the
    candidate loop acceptance order, `targetData` register use, distance/score
    branch orientation and output store order. Remaining differences are C2
    register-allocation/stack-colouring tie-breaks: `shotIndex` and the target
@@ -245,7 +242,7 @@ markers.
    m_170 capture, `m_AC & 2`, range 225, non-zero, aim cos, height
    interpolation, candidate predicate, score modifiers, min distance/penalty,
    nearest-4 fallback and final y offset) is present and ordered as ref.
-5. **`FORT_CANNON::ApplyDamage` 93.87**: frame `0x34` matches and the stack
+4. **`FORT_CANNON::ApplyDamage` 93.87**: frame `0x34` matches and the stack
     slots line up (including `shotX`/`shotZ`/`launchY`, `velocityX`,
     `velocityZ`, `sinPitch`, `cosPitch` slot reuse). Passing the first
     `Send_Message(14, ..., &m_shots[shotIndex].pos.x)` argument as a pointer
