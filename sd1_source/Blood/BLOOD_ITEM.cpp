@@ -17,11 +17,12 @@ BLOOD_ITEM::~BLOOD_ITEM()
 
 void BLOOD_ITEM::Spawn(float *matrix, float *scale, BLOOD_FRAME *frame)
 {
-
+    float *matrixPtr = matrix;
+    float *scalePtr = scale;
     float position[3] = {
-        matrix[4] * scale[1] + scale[2] * matrix[8] + matrix[0] * scale[0] + matrix[12],
-        matrix[1] * scale[0] + matrix[5] * scale[1] + scale[2] * matrix[9] + matrix[13],
-        matrix[2] * scale[0] + matrix[6] * scale[1] + scale[2] * matrix[10] + matrix[14],
+        matrixPtr[4] * scalePtr[1] + scalePtr[2] * matrixPtr[8] + matrixPtr[0] * scalePtr[0] + matrixPtr[12],
+        matrixPtr[1] * scalePtr[0] + matrixPtr[5] * scalePtr[1] + scalePtr[2] * matrixPtr[9] + matrixPtr[13],
+        matrixPtr[2] * scalePtr[0] + matrixPtr[6] * scalePtr[1] + scalePtr[2] * matrixPtr[10] + matrixPtr[14],
     };
 
     for (int vertexIndex = 0; vertexIndex < 32; ++vertexIndex)
@@ -37,9 +38,10 @@ void BLOOD_ITEM::Spawn(float *matrix, float *scale, BLOOD_FRAME *frame)
 
         float randomScale = (float)rand() * (1.5f / 32767.0f) + 0.5f;
 
-        m_vel[vertexIndex][0] = ((float)rand() * (1.4f / 32767.0f) + 0.3f) * randomScale * matrix[8];
-        m_vel[vertexIndex][1] = ((float)rand() * (0.6f / 32767.0f) + 0.7f) * matrix[9] * randomScale;
-        m_vel[vertexIndex][2] = ((float)rand() * (1.4f / 32767.0f) + 0.3f) * matrix[10] * randomScale;
+        float horizontalVelocity = ((float)rand() * (1.4f / 32767.0f) + 0.3f) * randomScale;
+        m_vel[vertexIndex][0] = horizontalVelocity * matrixPtr[8];
+        m_vel[vertexIndex][1] = ((float)rand() * (0.6f / 32767.0f) + 0.7f) * matrixPtr[9] * randomScale;
+        m_vel[vertexIndex][2] = ((float)rand() * (1.4f / 32767.0f) + 0.3f) * matrixPtr[10] * randomScale;
     }
 
     m_free = 0;

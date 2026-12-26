@@ -1,11 +1,11 @@
 # Blood — blood splat entity
 
-Status: **IN PROGRESS** (2026-12-23). First pass done: **19/19** module bodies
+Status: **IN PROGRESS** (2026-12-26). First pass done: **19/19** module bodies
 implemented and matched, `datacmp` 1 variable / 0 issues, `verexp` empty, all
 three vtables 100, PE audit clean in the module range. Seventeen function rows
-are effective-matched (`BLOOD_ITEM::Spawn` is 100 effective with only two
-commutative x87 operand swaps, 95.92 raw); the two open rows are compiler
-scheduling / x87-operand tie-breaks, with no statement, call or handler missing.
+are effective-matched; the two open rows (`BLOOD::Spawn` and
+`BLOOD_ITEM::Update`) are compiler scheduling / x87-operand tie-breaks, with no
+statement, call or handler missing. `BLOOD_ITEM::Spawn` is 100.00% raw.
 
 ## Numbers
 
@@ -59,7 +59,7 @@ inventory's 18 module bodies. Two translation units: `BLOOD.cpp` links first
 | 0x100015c0 | `BLOOD_ITEM::BLOOD_ITEM` (13 B) | `??0BLOOD_ITEM@@QAE@XZ` | 100 |
 | 0x100015d0 | BLOOD_ITEM scalar deleting destructor (30 B) | `??_GBLOOD_ITEM@@UAEPAXI@Z` | 100 |
 | 0x100015f0 | `BLOOD_ITEM::~BLOOD_ITEM` (7 B, vptr only) | `??1BLOOD_ITEM@@UAE@XZ` | 100 |
-| 0x10001600 | `BLOOD_ITEM::Spawn` (338 B), fills 32 vertices/velocities | `?Spawn@BLOOD_ITEM@@QAEXPAM0PAUBLOOD_FRAME@@@Z` | 100 effective (95.92 raw) |
+| 0x10001600 | `BLOOD_ITEM::Spawn` (338 B), fills 32 vertices/velocities | `?Spawn@BLOOD_ITEM@@QAEXPAM0PAUBLOOD_FRAME@@@Z` | 100 |
 | 0x10001760 | `BLOOD_ITEM::Update` (378 B), fall/blend/draw | `?Update@BLOOD_ITEM@@QAEXPAVSERVICE@@K@Z` | 85.17 |
 
 Vtables: **0x10006098** `BLOOD` (9 slots), **0x100060bc** `Entity` (9 slots),
@@ -150,6 +150,9 @@ Engine frame/target layouts:
   The position array gives the reference frame layout (temp `+0x10`, `this`
   `+0x14`, position `+0x18..+0x20`) and the 3-axis copy gives the reference
   reload/store schedule (`mov ecx,[px]; mov edx,[py]; mov eax,esi; ...`).
+  The local `matrixPtr`/`scalePtr` aliases and the `horizontalVelocity`
+  temporary pin the commutative x87 operand order to the reference; they
+  optimize into the same `edi`/`eax` registers and leave the frame unchanged.
 - **`BLOOD_ITEM::Update`** (`0x10001760`): `void`; returns early if `m_free`
   is set. Otherwise lazily loads `"blood.tf"` through `service->LoadTextureResource`
   into the static `s_texture` (starts -1), computes
@@ -200,15 +203,7 @@ the rest of the module's rows are unchanged. `~BLOOD` went 31.88 -> 100 and
    `count` at `[P+0x18]`). No statement, call, handler or x87 operation is
    missing; both remaining differences are VC6 scheduler/frame-layout
    tie-breaks.
-2. **`BLOOD_ITEM::Spawn` 100 effective / 95.92 raw (current report).** All
-   constants, four `rand()` calls, record stores, velocity formulas, loop count
-   and final `m_free = 0` are present; the frame layout, reload/store schedule
-   and epilogue now match the reference. The only raw difference left is two
-   commutative `fmul` operand swaps (`scale[2] * matrix[9]` and
-   `scale[2] * matrix[10]`: the reference emits `fld [eax+8]; fmul [edi+0x24]`,
-   ours emits `fld [edi+0x24]; fmul [eax+8]`, and likewise at `+0x28`).
-   reccmp treats those as behavior-identical, so the row is effective 100.
-3. **`BLOOD_ITEM::Update` 85.17 (current report).** All velocity, fall, flag, shade clamp,
+2. **`BLOOD_ITEM::Update` 85.17 (current report).** All velocity, fall, flag, shade clamp,
    colour and service calls are present, and the `void` signature/0x0C frame
    match the reference. The reference stores the velocity update with
    `fstp [ebp]` before the x product and reloads `vel.y` for the y product;
@@ -216,7 +211,7 @@ the rest of the module's rows are unchanged. `~BLOOD` went 31.88 -> 100 and
    velocity on the x87 stack) and uses different spill slots/vertex base
    (`[esp+0x10]`/`[esp+0x14]` vs `[esp+0x14]`/`[esp+0x18]`, EDI base y vs z).
    FPU scheduling and induction-pointer tie-break only.
-4. **Sections / Rich header.** `.text` is `0x4e22` against `0x4e1c` (0x6
+3. **Sections / Rich header.** `.text` is `0x4e22` against `0x4e1c` (0x6
    longer; the CRT closure differs), while `.rdata` (`0x87e`), `.data` (`0xd38`)
    and `.reloc` (`0x57a`) match exactly. Rich is `LIB-DIFF`: module objects
    match (`0x0b/8447` x2), and the reference carries one MASM object
