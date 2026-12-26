@@ -73,6 +73,17 @@ Target flags in `tools/recon/targets.json` (committed with 98148e7):
   `surfaceDesc[0] = 1` store (same instructions, same operands and order of
   x87 ops); tested source orderings, declaration hoists, casts/helpers and CPU
   flags all left the grouped ordering.
+- Rechecked the residue: instruction bytes and operands are identical after
+  `fsubr st(1)`; only the C2 list-scheduler order differs (reference
+  `movsb / fadd m_slide / store 1 / fadd 1.0`, ours `fadd m_slide / fadd 1.0 /
+  movsb / store 1`). Re-tested statement/declaration order, typed
+  `ENGINE_CAMERA_RECORD`/struct copy, split-copy forms, pointer/reference
+  aliases, nested scopes, inline helpers, direct casts and conversion
+  temporaries; all lower to the same grouped tail or add/change instructions.
+  A `/G3../G6` x `/Ow` x `/Oa` x `/Os,/Ot` x `/Ob1,/Ob2` x `/Oy` flag sweep
+  (160 combinations) reached only `/G6`'s `fadd m_slide / movsb / fadd 1.0 /
+  store 1` order, never the reference interleave, so this remains a clean C2
+  scheduling tie-break.
 
 ## ProcessMessage(DWORD,DWORD,DWORD) pass (2026-12-22)
 
