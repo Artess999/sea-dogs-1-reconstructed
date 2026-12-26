@@ -1180,7 +1180,9 @@ void LCORE::SetPause(int pause)
 }
 
 // ---------------------------------------------------------------------------
-// 0x1000C810: UpdateLoadingScreen - find a CD-ROM drive with seadogs.dat.
+// 0x1000C810: UpdateLoadingScreen - check for a fixed drive (GOG no-CD patch).
+// The reference image patches the CreateFile handle test to an unconditional
+// jump, so the first fixed drive succeeds even when seadogs.dat is absent.
 // ---------------------------------------------------------------------------
 
 int LCORE::UpdateLoadingScreen()
@@ -1204,13 +1206,10 @@ int LCORE::UpdateLoadingScreen()
             strcpy(path, &driveBuf[pos]);
             strcat(path, "seadogs.dat");
             HANDLE h = CreateFileA(path, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
-            if (h != INVALID_HANDLE_VALUE)
-            {
-                m_api->SetFrameFlags(4);
-                m_cdPresent = 1;
-                CloseHandle(h);
-                return 1;
-            }
+            m_api->SetFrameFlags(4);
+            m_cdPresent = 1;
+            CloseHandle(h);
+            return 1;
         }
         while (driveBuf[pos] != 0)
         {
