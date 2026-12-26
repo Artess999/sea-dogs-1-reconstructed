@@ -2074,3 +2074,31 @@ inline `__asm` blocks in four ENGINE bodies.
   Accuracy/Progress **91.11%**, Implemented **545/545**, `datacmp --all
   --verbose` **504 variables / 0 issues**; `method_queue.py refresh` removes
   the row from the queue.
+
+## LAYER::Link (2026-12-26)
+
+- `LAYER::Link` (`0x415120`, 610 bytes) is raised from 40.00% to **100.00%**.
+  REA (`ref/rea/ida/ENGINE/asm/415120.asm`) confirms the child and parent node
+  lookups with their double node-null tests, the parent-child link when the
+  parent has no child, the sibling-chain walk with the `0x400` chain limit and
+  `g_strInfinityCycle` throw, and both catch handlers.
+- Source shape: all four lookups use `FindNodeInline` backed by `IsValidNode`
+  plus the `m_nodes[m_handleMap[handle]]` re-index, preserving the reference's
+  predicate and caller node-null tests; the chain walk uses
+  `m_chain[m_chainCount++]` with `cur->u.f.nextSibling` directly so the
+  reference reloads the sibling handle after the store; the first-child path
+  ends in its own `child->u.f.nextSibling = -1; return 1;` and the chain path
+  has the same tail, which VC6 tail-merges into the shared return-1 epilogue
+  with `eax` carrying `child` and the reference `edi`/`esi` allocation.
+- Shared helper fix: using direct `m_entityCount` accesses in `IsValidNode`
+  (matching the reference in `Add_ChainNode`/`SetChainField`) and the
+  predicate-based `FindNodeInline` also raises `LAYER::FindRoot` from 74.19%
+  to **99.21%** without changing the 100.00% `Add_ChainNode` and
+  `SetChainField` rows.
+- Naming recheck: the canonical symbol is `?Link@LAYER@@QAEHJJ@Z`; reference
+  string `"LAYER::Link(long child_id,long parent_i"` confirms `Link`,
+  `child_id` and `parent_id`.
+- Verification: `reccmp --nolib` Link **100.00%**, ENGINE Accuracy/Progress
+  **91.26%**, Implemented **545/545**, `datacmp --all --verbose` **504
+  variables / 0 issues**, `.text` parity `0x2b3da` bytes on both sides;
+  `method_queue.py refresh` removes the row from the queue.
