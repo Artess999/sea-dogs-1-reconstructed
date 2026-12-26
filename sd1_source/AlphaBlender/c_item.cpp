@@ -129,16 +129,15 @@ int ALPHABLENDER_ITEM::Load(dword geoID)
             {
                 void *vertices = 0;
                 void *indices = 0;
+                ALPHABLENDER_QUERY query;
                 ALPHABLENDER_SEGMENT *segment =
                     (ALPHABLENDER_SEGMENT *)g_service->GetTrack((dword)&vertices, (dword)&indices, geoID, (dword)j);
                 ALPHABLENDER_MODEL *model = (ALPHABLENDER_MODEL *)g_service->GetContextSlot(segment->m_modelId);
                 if (model)
                 {
-                    ALPHABLENDER_QUERY query;
                     memset(&query, 0, sizeof(query));
                     query.m_size = 0x7C;
-                    ALPHABLENDER_GEOMETRY *geometry = model->m_geometry;
-                    geometry->m_vtable->QueryGeometry(geometry, &query);
+                    model->m_geometry->m_vtable->QueryGeometry(model->m_geometry, &query);
                     if (query.m_result && query.m_result != 0x8000)
                         segment->m_flags |= 2;
                 }

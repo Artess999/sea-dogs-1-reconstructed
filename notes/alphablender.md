@@ -3,11 +3,10 @@
 Status: **IN PROGRESS** (2026-12-25). **37/37** catalogued functions
 implemented and matched (`Implemented == function_count`); `datacmp`
 **1 variable / 0 issues**; `verexp` empty; all **4 vtables 100%**; PE
-structural audit clean in the module code range. Thirty-three of
+structural audit clean in the module code range. Thirty-four of
 thirty-seven function rows are raw exact (37/41 JSON rows including the
-four vtables; `Load` raw 0.98305 displays `100.00%*`); four rows are open
-codegen/register-allocation/FPU-scheduling residues, all with every
-statement, call and handler present. No raw pointer arithmetic, dummy
+four vtables); three rows are open codegen/register-allocation/FPU-scheduling
+residues, all with every statement, call and handler present. No raw pointer arithmetic, dummy
 variables, artificial volatility, cast chains, inline assembly, `goto`
 spaghetti, `COMMON_H` hacks, `__FILE__`/`__LINE__`, or byte patches were
 added.
@@ -17,7 +16,7 @@ added.
 | run | value |
 |---|---|
 | `reccmp --nolib` | Accuracy **99.43%**, Progress **99.43%**, Implemented **100.00% (37 / 37)** |
-| exact rows | **33 / 37** function rows at raw 1.0 + **4 / 4** vtables at 100.00% (37 / 41 JSON rows; `Load` raw `0.98305` displays as `100.00%*`); 4 open rows listed below |
+| exact rows | **34 / 37** function rows at raw 1.0 + **4 / 4** vtables at 100.00% (37 / 41 JSON rows); 3 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **1 variable, 0 issues**: `g_service` (ref `0x100097b4`, BSS pointer, MATCH null) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **4 tables, 100%**: `ALPHABLENDER_BASE` `0x10008098`, `Entity` `0x100080c4`, `AlphaBlender` `0x100080e8`, `ALPHABLENDER_ITEM` `0x10008114` |
@@ -88,7 +87,7 @@ plain `FUNCTION` marker plus its plain symbol name.
 | 0x100019d0 | `AddFrom`: append record data with plane/matrix copy | 100 |
 | 0x10001b90 | `Add`: one segment descriptor record | 100 |
 | 0x10001bb0 | `AddSegment`: geometry segment count, triangle records, query | 100 |
-| 0x10001ec0 | `Load`: levels/segments, `AddSegment`, geometry query flag | 98.31 (`100.00%*`) |
+| 0x10001ec0 | `Load`: levels/segments, `AddSegment`, geometry query flag | 100 |
 | 0x10002020 | `Remove`: memmove records, shrink `realloc` | 100 |
 | 0x100020a0 | `Clear`: delete records, zero count/bounds flag | 100 |
 | 0x100020d0 | `GetCount` | 100 |
@@ -166,11 +165,7 @@ Key layouts:
    making case 0x10001 use an old-items-first helper body) also reorder the
    reference case-0x10001 realloc blocks, so this local-register-rotation tie
    is left as compiler entropy; all statements/calls are present.
-2. **`Load` 98.31.** The reference zeros the query with `rep stosd`, stores
-   `m_size=0x7C` and then loads `model->m_geometry`; our compiler hoists the
-   geometry load above the query setup and moves `lea ecx,[esp+0x2c]` one
-   slot; every loop, service call and flag update is identical.
-3. **`AddRecord` 85.98 (was 72.18).** Capacity/realloc/zeroing, all three
+2. **`AddRecord` 85.98 (was 72.18).** Capacity/realloc/zeroing, all three
    vertex transform paths, cached A*B matrix product and cache invalidation
    are present. The final key block is exact: copying the first origin through
    a local `float v0[3]` with `memcpy`, accumulating the `v0[0]`/`v0[1]` sums
@@ -184,7 +179,7 @@ Key layouts:
    cached-path differences are compiler-canonical term order/orientation
    (`fld`/`fmul` operand swaps), with some column-0 products and most transform
    terms matching exactly. All statements, calls and handlers are present.
-4. **`SortEntries` 95.28 (was 52.31).** All 127 reference instructions match
+3. **`SortEntries` 95.28 (was 52.31).** All 127 reference instructions match
    except six stack-slot operands: the compiler assigns `leftPos` to the
    incoming `start` slot `[esp+0x18]` and `pStart` to the incoming `manager`
    slot `[esp+0x14]`, while the reference stores `leftPos` at `[esp+0x14]`
@@ -202,6 +197,13 @@ Key layouts:
 replaced by the indexed loop `for (dword i = 0; i < m_count; ++i)
 m_records[i].m_matrixA = matrix;`, which puts the count in `ecx`, the record
 pointer in `eax` and emits `add eax,4` before the loop.
+
+`Load` became exact (98.31 -> 100.00): declaring the `ALPHABLENDER_QUERY`
+local at the top of the segment loop body and calling through
+`model->m_geometry->m_vtable->QueryGeometry(model->m_geometry, &query)` makes
+VC6 keep the reference order — `rep stosd`, `m_size=0x7C` store, geometry load,
+`&query` LEA, vtable call — instead of hoisting the geometry load and LEA above
+the query setup.
 
 `AddSegment` became exact (93.03 -> 100.00): the redundant outer
 `segment->m_triangleCount > 0` guard was removed (the `for` loop already
