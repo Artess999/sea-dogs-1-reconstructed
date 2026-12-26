@@ -328,6 +328,22 @@ No missing branch, handler or call remains. Module measured **90.31% /
 90.31%**, Implemented **100.00% (97/97)**, `.text` parity `0x12580`,
 `datacmp` 362 variables / 0 issues, `verexp` empty, 6/6 vtables 100%.
 
+Residue recheck against the MSVC6 back-end sources (2026-12-26): the row is
+still functionally identical (`FindPath2` 91.91%, module 94.41% / 94.41%,
+97/97, `.text` parity `0x12580`). The dead final loop is removed by
+`c2/globopt/liveness_transfer_tuple.c` once the destination is dead and
+`node_has_side_effects` is zero; clean direct/local/parameter/array/indexed
+and `for`/`while`/`do` forms all lose the loop, while only `volatile`, a live
+post-loop read, or a forced spill retains it (all rejected: the first two change
+the surrounding code or add instructions; pointer aliases spill `retryCount`
+and replace the body with a `gridX` store). Stack-slot packing in
+`c2/frame/order_stack_object.c` and `pack_stack_slots.c` gives `stuckFlag`
+the first compatible 4-byte parameter slot (`startY` `[esp+0x30]` in our
+build, `targetX` `[esp+0x34]` in the reference); probes show extending
+`startY`'s lifetime across the retry loop yields the reference `[0x34]` slot
+with `hitValue` at `[0x2c]`, but no clean source statement extends it without
+emitting extra code. No missing branch, handler or call remains.
+
 ## `NAVIGATOR_MAP::LineClearTarget` 37.74% -> 71.70% (functional identity pass, 2026-12-25)
 
 Checked `0x1000BCE0` against `ref/rea/ida/NAVIGATOR/asm/1000BCE0.asm`,
