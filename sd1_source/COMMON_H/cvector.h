@@ -123,14 +123,21 @@ struct CVECTOR
 #endif
     }
 
+#ifndef CVECTOR_OUT_OF_LINE
+    static inline float GetLength(const CVECTOR &v)
+    {
+        return (float)sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
+    }
+#endif
+
     friend inline CVECTOR operator!(const CVECTOR &v)
     {
-        float len = (float)sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
 #ifdef CVECTOR_OUT_OF_LINE
+        float len = (float)sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
         CVECTOR result;
         return result.Set(v.x / len, v.y / len, v.z / len);
 #else
-        return v / len;
+        return v / GetLength(v);
 #endif
     }
 
