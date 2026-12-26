@@ -1003,26 +1003,28 @@ void ZOMBI::LoadActions(const char *filename)
                     break;
                 int actionIndex = 0;
                 char *candidateName = actionNames[0];
-                bool unmatched = false;
-                for (;;)
+                bool matched = false;
+                while (1)
                 {
-                    if (!_strcmpi(m_idf.FindField(recordIndex, "name"), candidateName))
-                        break;
-                    if (!_strcmpi(candidateName, "0"))
+                    if (_strcmpi(m_idf.FindField(recordIndex, "name"), candidateName) == 0)
                     {
-                        unmatched = true;
+                        matched = true;
                         break;
                     }
+                    if (_strcmpi(candidateName, "0") == 0)
+                        break;
                     ++actionIndex;
                     candidateName += 40;
                 }
-                if (!unmatched)
+                if (!matched)
                 {
-                    sscanf(m_idf.FindField(recordIndex, "name"), "%s", m_actions[actionIndex].name);
-                    sscanf(m_idf.FindField(recordIndex, "start_action"), "%d", &m_actions[actionIndex].start_action);
-                    sscanf(m_idf.FindField(recordIndex, "end_action"), "%d", &m_actions[actionIndex].end_action);
-                    sscanf(m_idf.FindField(recordIndex, "speed"), "%d", &m_actions[actionIndex].speed);
+                    ++recordIndex;
+                    continue;
                 }
+                sscanf(m_idf.FindField(recordIndex, "name"), "%s", m_actions[actionIndex].name);
+                sscanf(m_idf.FindField(recordIndex, "start_action"), "%d", &m_actions[actionIndex].start_action);
+                sscanf(m_idf.FindField(recordIndex, "end_action"), "%d", &m_actions[actionIndex].end_action);
+                sscanf(m_idf.FindField(recordIndex, "speed"), "%d", &m_actions[actionIndex].speed);
                 ++recordIndex;
             }
             m_idf.Close();
