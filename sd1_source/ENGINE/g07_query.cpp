@@ -305,6 +305,32 @@ char EngineGeometry::TraceMeshTriangles(const float *start, const float *end, in
     return result;
 }
 
+static __inline GeometryVec3 GeometrySubtractVertices(const GeometryMeshVertex *a, const GeometryVec3 &b)
+{
+    GeometryVec3 result;
+    float x = a->m_x - b.m_x;
+    float y = a->m_y - b.m_y;
+    float z = a->m_z - b.m_z;
+    result.m_x = x;
+    result.m_y = y;
+    result.m_z = z;
+    return result;
+}
+
+static __inline float GeometryDotInline(const float *left, const float *right)
+{
+    return left[2] * right[2] + left[1] * right[1] + left[0] * right[0];
+}
+
+static __inline GeometryVec3 GeometryCrossInline(const float *left, const float *right)
+{
+    GeometryVec3 result;
+    result.m_x = right[2] * left[1] - left[2] * right[1];
+    result.m_y = left[2] * right[0] - right[2] * left[0];
+    result.m_z = left[0] * right[1] - right[0] * left[1];
+    return result;
+}
+
 // 0x406130
 char EngineGeometry::IntersectMesh(GeometryMesh *mesh, const float *start, const float *end)
 {
@@ -323,13 +349,8 @@ char EngineGeometry::IntersectMesh(GeometryMesh *mesh, const float *start, const
         float vertex0Y = vertex0Vec.m_y;
         float vertex0Z = vertex0Vec.m_z;
         GeometryMeshVertex *vertex1 = &mesh->m_vertices[tri.m_index[1]];
-        GeometryVec3 edge1Result;
-        edge1Result.m_x = vertex1->m_x - vertex0X;
-        edge1Result.m_y = vertex1->m_y - vertex0Y;
-        edge1Result.m_z = vertex1->m_z - vertex0Z;
-        float edge1[3];
-        GeometryVec3 *edge1View = reinterpret_cast<GeometryVec3 *>(edge1);
-        *edge1View = edge1Result;
+        GeometryVec3 edge1 = GeometrySubtractVertices(vertex1, vertex0Vec);
+        const float *edge1f = reinterpret_cast<const float *>(&edge1);
         GeometryMeshVertex *vertex2 = &mesh->m_vertices[tri.m_index[2]];
         GeometryVec3 edge2Result;
         edge2Result.m_x = vertex2->m_x - vertex0X;
@@ -338,12 +359,9 @@ char EngineGeometry::IntersectMesh(GeometryMesh *mesh, const float *start, const
         float edge2[3];
         GeometryVec3 *edge2View = reinterpret_cast<GeometryVec3 *>(edge2);
         *edge2View = edge2Result;
-        float crossRayEdge2[3];
-        crossRayEdge2[0] = edge2Result.m_z * rayDir[1] - edge2Result.m_y * rayDir[2];
-        crossRayEdge2[1] = rayDir[2] * edge2Result.m_x - edge2Result.m_z * rayDir[0];
-        crossRayEdge2[2] = edge2Result.m_y * rayDir[0] - rayDir[1] * edge2Result.m_x;
-        float determinant = crossRayEdge2[2] * edge1Result.m_z + crossRayEdge2[1] * edge1Result.m_y
-                            + crossRayEdge2[0] * edge1Result.m_x;
+        GeometryVec3 crossRayEdge2 = GeometryCrossInline(rayDir, reinterpret_cast<const float *>(&edge2Result));
+        float determinant =
+            crossRayEdge2.m_z * edge1.m_z + crossRayEdge2.m_y * edge1.m_y + crossRayEdge2.m_x * edge1.m_x;
         if (determinant <= -0.000001f || determinant >= 0.000001f)
         {
             float invDeterminant = 1.0f / determinant;
@@ -353,28 +371,24 @@ char EngineGeometry::IntersectMesh(GeometryMesh *mesh, const float *start, const
             relativeVec[0] = relativePtr->m_x;
             relativeVec[1] = relativePtr->m_y;
             relativeVec[2] = relativePtr->m_z;
-            float baryU = (crossRayEdge2[2] * relativeVec[2] + crossRayEdge2[1] * relativeVec[1]
-                           + crossRayEdge2[0] * relativeVec[0])
+            float baryU = (crossRayEdge2.m_z * relativeVec[2] + crossRayEdge2.m_y * relativeVec[1]
+                           + crossRayEdge2.m_x * relativeVec[0])
                           * invDeterminant;
             if (baryU >= g_f_zero && baryU <= g_d_one)
             {
-                float crossRelEdge1[3];
-                crossRelEdge1[0] = relativeVec[1] * edge1[2] - relativeVec[2] * edge1[1];
-                crossRelEdge1[1] = relativeVec[2] * edge1[0] - edge1[2] * relativeVec[0];
-                crossRelEdge1[2] = edge1[1] * relativeVec[0] - relativeVec[1] * edge1[0];
+                GeometryVec3 crossRelEdge1 = GeometryCrossInline(relativeVec, edge1f);
                 float baryV =
-                    (crossRelEdge1[2] * rayDir[2] + crossRelEdge1[1] * rayDir[1] + crossRelEdge1[0] * rayDir[0])
-                    * invDeterminant;
+                    GeometryDotInline(reinterpret_cast<const float *>(&crossRelEdge1), rayDir) * invDeterminant;
                 if (baryV >= g_f_zero && baryV + baryU <= g_d_one)
                 {
                     float hitDistance =
-                        (crossRelEdge1[1] * edge2[1] + crossRelEdge1[2] * edge2[2] + crossRelEdge1[0] * edge2[0])
+                        (crossRelEdge1.m_x * edge2[0] + crossRelEdge1.m_z * edge2[2] + crossRelEdge1.m_y * edge2[1])
                         * invDeterminant;
                     if (hitDistance >= g_f_zero && hitDistance <= g_d_one)
                     {
                         g_bestHitDistance = hitDistance;
                         float crossNormal[3];
-                        float *crossPtr = GeometryCross(crossNormal, edge1, edge2);
+                        float *crossPtr = GeometryCross(crossNormal, edge1f, edge2);
                         float len = (float)sqrt(GeometryLengthSquared(crossPtr));
                         float scaledNormal[3];
                         float *scaledPtr = GeometryScaleVector(scaledNormal, crossPtr, len);
