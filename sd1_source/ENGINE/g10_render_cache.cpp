@@ -297,38 +297,29 @@ int ENGINE_LIGHT_CACHE::RemoveLight(int Layer_code, int id)
 {
     try
     {
-        if (id < 0)
-            return id;
-
-        G10_RENDER_CLUSTER *cluster = &clusters[Layer_code];
-        int count = cluster->count;
-        if (count <= 0)
-            throw g_strTraceRemoveLightNegativeId;
-
-        int last = count - 1;
-        cluster->count = last;
-        int removeIndex = cluster->ids[id];
-        int i = last;
-        while (i >= removeIndex)
+        if (id >= 0)
         {
-            cluster->items[i]->FreeData();
-            --i;
+            if (clusters[Layer_code].count <= 0)
+                throw g_strTraceRemoveLightNegativeId;
+            clusters[Layer_code].count--;
+            int i = clusters[Layer_code].count;
+            while (i > clusters[Layer_code].ids[id] - 1)
+            {
+                clusters[Layer_code].items[i]->FreeData();
+                --i;
+            }
+            int lightId = clusters[Layer_code].ids[id];
+            if (clusters[Layer_code].items[lightId])
+                delete clusters[Layer_code].items[lightId];
+            int freeSlot = 0;
+            while (freeSlot < 64 && clusters[Layer_code].ids[freeSlot] != clusters[Layer_code].count)
+                ++freeSlot;
+            clusters[Layer_code].items[clusters[Layer_code].ids[id]] =
+                clusters[Layer_code].items[clusters[Layer_code].count];
+            clusters[Layer_code].ids[freeSlot] = lightId;
+            clusters[Layer_code].ids[id] = -1;
+            id = lightId;
         }
-
-        int lightId = cluster->ids[id];
-        int target = lightId;
-        ENGINE_LIGHT_ITEM *removed = cluster->items[target];
-        if (removed)
-            delete removed;
-
-        int freeSlot = 0;
-        while (freeSlot < 64 && cluster->ids[freeSlot] != cluster->count)
-            ++freeSlot;
-
-        cluster->items[target] = cluster->items[cluster->count];
-        cluster->ids[freeSlot] = target;
-        cluster->ids[id] = -1;
-        return target;
     }
     catch (char *errorText)
     {
@@ -341,6 +332,7 @@ int ENGINE_LIGHT_CACHE::RemoveLight(int Layer_code, int id)
         g_logPointer->AppendTrace(g_strTraceRemoveLight);
         throw;
     }
+    return id;
 }
 
 // 0x4166B0: locate the light item stored in the given cluster slot.

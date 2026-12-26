@@ -2146,3 +2146,29 @@ inline `__asm` blocks in four ENGINE bodies.
   Accuracy/Progress **91.73%**, Implemented **545/545**, `datacmp --all
   --verbose` **504 variables / 0 issues**, `.text` parity **0x2b3ba bytes on
   both sides**; `method_queue.py refresh` removes the row from the queue.
+
+## ENGINE_LIGHT_CACHE::RemoveLight (2026-12-26)
+
+- `ENGINE_LIGHT_CACHE::RemoveLight` (`0x416530`, 369 bytes) is raised from
+  36.99% to **93.47%**. REA (`ref/rea/ida/ENGINE/asm/416530.asm`) confirms the
+  negative-id fast return, `c000` count decrement, backwards `FreeData` loop
+  over `ids[id]`, conditional item delete, free-slot scan, and the
+  items/ids compaction; the trace strings
+  `"RemoveLight(long Layer_code, long id)"` and
+  `"RemoveLight(long Layer_code, long id < 0)"` confirm the parameter names.
+- Source shape: direct `clusters[Layer_code]` expressions, `count--` before
+  `i = count`, the `i > ids[id] - 1` loop, the free-slot `while` kept left-to-
+  right (`freeSlot < 64 && ...`), and caching the removed `lightId` before the
+  delete reproduce the reference prologue, count block, loop, catch blocks,
+  delete register order and free-slot loop. The id write/read return keeps the
+  parameter memory-resident across the EH region.
+- Residue (compiler tie-break): the local `lightId` occupies the 4-byte slot
+  that the reference catch object would use, so the frame is `sub esp, 0x14`
+  instead of `0x10`; the delete block loads `lightId` before `lea edx, ...`
+  instead of `mov edx, edi; add edx, [eax]`, and the final return spills/
+  reloads `id` (5 extra instructions, 8-byte longer prologue jump). All are
+  register/spill choices, not missing logic.
+- Verification: `reccmp --nolib` RemoveLight **93.47%**, ENGINE
+  Accuracy/Progress **91.76%**, Implemented **545/545**, `datacmp --all
+  --verbose` **504 variables / 0 issues**, `.text` parity **0x2b3aa bytes on
+  both sides**; `method_queue.py done ENGINE:0x416530` marks the row complete.
