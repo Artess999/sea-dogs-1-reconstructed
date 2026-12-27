@@ -202,6 +202,21 @@ Key layouts:
    cached-path differences are compiler-canonical term order/orientation
    (`fld`/`fmul` operand swaps), with some column-0 products and most transform
    terms matching exactly. All statements, calls and handlers are present.
+   REA check (`ref/rea/ida/AlphaBlender/asm/10002420.asm` and pseudocode):
+   every store, load, matrix product term, branch and the centroid/key formula
+   has a counterpart; the reference writes source-order term sequences in the
+   cached product and cached-vertex paths, while our VC6 front end sorts
+   commutative FPU operands by rank (`c2/ir/compute_tree_cost_and_sort.c`,
+   `c2/emit/compare_operand_cost_desc.c`, `c2/misc/hash_operand.c`) and the
+   hash tie depends on local-symbol IDs and expression-tree association.
+   Parenthesising `(T0 + T1) + T2` in the cached-vertex helper does reproduce
+   the reference y/z blocks in isolation, and accumulator/statement splits can
+   force the cached-product term order, but either change also re-hashes the
+   surrounding expression temporaries and regresses other rows (best full
+   score remains the baseline 85.98%); declaration-order permutations and
+   direct/local pointer access variants were also measured and all score lower.
+   Naming check: `ref/MODULES/AlphaBlender.dll` contains no `AddRecord` or
+   field-name strings, so the semantic names are retained.
 3. **`SortEntries` 95.28 (was 52.31).** The reference assigns `leftPos` to
    the incoming `manager` slot `[esp+0x14]`, `pStart` to the incoming `start`
    slot `[esp+0x18]` and `rightPos` to `[esp+0x1c]`; our build swaps the first
