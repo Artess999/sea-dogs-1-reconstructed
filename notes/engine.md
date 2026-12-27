@@ -3526,3 +3526,45 @@ tables 100%**; reccmp `--nolib` **Implemented 100.00% (545 / 545)**, Accuracy
   Accuracy/Progress **98.66% / 98.66%**, Implemented **545 / 545**. The row
   remains below 100 (compiler frame/register/x87 scheduling residue) and is
   marked done in the method queue.
+
+## ENGINE::ClipPolygon (2026-12-27)
+
+- `ENGINE::ClipPolygon` (`0x4191a0`) is raised from **41.99%** to
+  **50.01%**. REA (`ref/rea/ida/ENGINE/asm/4191a0.asm`) confirms the four
+  fully inlined frustum-plane stages, the shared outer plane0/plane1 count
+  loops, and the `LerpColor`/intersection expansion. The source now matches
+  the reference's direct `g_clipCounts.plane0`/`plane1` byte accumulation,
+  uses the reversed comparison form (`Y OUT_TEST scale * X`, with the
+  plane0/1/2/3 operators adjusted) so the compiler strength-reduces the `X`
+  pointer as in the reference, uses the `1.0e-10` literal directly in the
+  intersection guard, and accumulates `LerpColor` into a `dword result` in
+  blue/red/green order. No assembly is used in this function (clean C only).
+- Residue: the helper/inlined code is instruction-for-instruction identical
+  modulo VC6 register/schedule tie-breaks: the reference colors the loop
+  index `i` as `edi` and `prev` as `ebx` while our build uses `ebx` for `i`
+  and `edi` for `prev` (and `cur`/count temps rotate between `ecx`/`edx`),
+  the inlined `LerpColor` schedules channels in `GBR` order instead of the
+  reference's `BRG` order with permuted stack slots, the first loop's
+  `if (i >= m_clipCount)` helper-return check emits a compare/reload block,
+  and three helper `return 0` paths duplicate epilogues while the reference
+  shares `0x41B455`. The instruction counts are 2199 reference / 2280 ours
+  (with the remaining deltas in those tie-break blocks); every branch,
+  statement, call, field offset and arithmetic operation is present.
+- Source-shape experiments: direct macro expansion in `ClipPolygon`,
+  pointer/reference helper parameters, member helpers, the one-test
+  restructured deletion loop, `LerpColor` component-order/cast/intermediate
+  /helper variants, declaration-scope and name permutations, alternative
+  loop forms and compiler flags (`/Ot`, `/Oy`, `/Og`, `/Oi`, `/Oa`, `/G6`)
+  either leave the register colors unchanged or lower matching. Compiler
+  research (`c2/regalloc/score_live_ranges.c`, `build_live_ranges.c`,
+  `choose_register_for_live_range.c`) points to live-range priority/tie
+  coloring and inlining/scheduling order rather than a missing statement.
+- Naming recheck: the canonical symbol is
+  `?ClipPolygon@ENGINE@@QAEHXZ`; reference strings do not name the method or
+  parameters, so semantic names remain.
+- Verification: RTM build `build.ps1 -Target ENGINE`; `.text` parity
+  `0x2f8da` bytes on both sides (`build_debug_vc6.py --target ENGINE`);
+  `reccmp --nolib` ClipPolygon **50.01%**, ENGINE Accuracy/Progress
+  **98.67% / 98.67%**, Implemented **545 / 545**; `datacmp --all --verbose`
+  **501 variables / 0 issues**; `verexp` empty; vtable **15 tables / 100%**.
+  The row remains below 100 and is marked done in the method queue.

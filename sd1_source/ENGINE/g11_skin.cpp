@@ -25,8 +25,6 @@ dword g_geometryCullFlag;                            // 0x44D720
 // Internal helpers for the clip-polygon routine.
 // ---------------------------------------------------------------------------
 
-static const double ENGINE_CLIP_EPSILON = 1.0e-10;
-
 // Inlined helpers.  The reference body has each clip stage expanded in place,
 // so these are statement macros to keep the four copies identical to the
 // reference instruction stream.
@@ -38,7 +36,12 @@ static __forceinline dword LerpColor(dword color0, dword color1, double blend)
         (int)((double)((int)(color1 & 0xFF0000) - (int)(color0 & 0xFF0000)) * blend + (double)(int)(color0 & 0xFF0000));
     int green =
         (int)((double)((int)(color1 & 0xFF00) - (int)(color0 & 0xFF00)) * blend + (double)(int)(color0 & 0xFF00));
-    return ((dword)alpha << 24) | ((dword)red & 0xFF0000) | ((dword)green & 0xFF00) | ((dword)blue & 0xFF);
+    dword result = 0;
+    result |= (dword)alpha << 24;
+    result |= (dword)blue & 0xFF;
+    result |= (dword)red & 0xFF0000;
+    result |= (dword)green & 0xFF00;
+    return result;
 }
 
 #define COPY_CLIP_VERTEX(dst, src)                                                                                     \
@@ -57,7 +60,7 @@ static __forceinline dword LerpColor(dword color0, dword color1, double blend)
 #define COMPUTE_INTERSECTION(X, Y, OTHER, SCALE, cur, prev, scratch)                                                   \
     {                                                                                                                  \
         if (self->X[cur] == self->X[prev])                                                                             \
-            self->X[cur] = self->X[cur] + ENGINE_CLIP_EPSILON;                                                         \
+            self->X[cur] = self->X[cur] + 1.0e-10;                                                                     \
         self->X[scratch] =                                                                                             \
             ((self->X[cur] - self->X[prev]) * self->Y[prev] - (self->Y[cur] - self->Y[prev]) * self->X[prev])          \
             / ((double)self->SCALE * (self->X[cur] - self->X[prev]) - (self->Y[cur] - self->Y[prev]));                 \
@@ -82,12 +85,12 @@ static __forceinline dword LerpColor(dword color0, dword color1, double blend)
         int prev;                                                                                                      \
         while (i < self->m_clipCount)                                                                                  \
         {                                                                                                              \
-            if ((double)self->SCALE * self->X[i] OUT_TEST self->Y[i])                                                  \
+            if (self->Y[i] OUT_TEST(double) self->SCALE * self->X[i])                                                  \
             {                                                                                                          \
                 prev = i - 1;                                                                                          \
                 if (prev < 0)                                                                                          \
                     prev = self->m_clipCount - 1;                                                                      \
-                if (!((double)self->SCALE * self->X[prev] OUT_TEST self->Y[prev]))                                     \
+                if (!(self->Y[prev] OUT_TEST(double) self->SCALE * self->X[prev]))                                     \
                     break;                                                                                             \
             }                                                                                                          \
             ++i;                                                                                                       \
@@ -99,7 +102,7 @@ static __forceinline dword LerpColor(dword color0, dword color1, double blend)
         if (next >= self->m_clipCount)                                                                                 \
             next = 0;                                                                                                  \
         int cur;                                                                                                       \
-        if ((double)self->SCALE * self->X[next] INSIDE_TEST self->Y[next])                                             \
+        if (self->Y[next] INSIDE_TEST(double) self->SCALE * self->X[next])                                             \
         {                                                                                                              \
             for (int k = self->m_clipCount; k > next; --k)                                                             \
                 COPY_CLIP_VERTEX(k, k - 1)                                                                             \
@@ -116,7 +119,7 @@ static __forceinline dword LerpColor(dword color0, dword color1, double blend)
                 cur = 0;                                                                                               \
             for (;;)                                                                                                   \
             {                                                                                                          \
-                if ((double)self->SCALE * self->X[cur] INSIDE_TEST self->Y[cur])                                       \
+                if (self->Y[cur] INSIDE_TEST(double) self->SCALE * self->X[cur])                                       \
                     break;                                                                                             \
                 int deleted = candidate;                                                                               \
                 for (int k = deleted; k < self->m_clipCount - 1; ++k)                                                  \
@@ -148,22 +151,22 @@ static __forceinline dword LerpColor(dword color0, dword color1, double blend)
 
 static __forceinline int ClipPlane2(ENGINE *self)
 {
-    CLIP_AGAINST_PLANE(m_clipC, m_clipB, m_clipA, m_planeScaleB, <, >)
+    CLIP_AGAINST_PLANE(m_clipC, m_clipB, m_clipA, m_planeScaleB, >, <)
 }
 
 static __forceinline int ClipPlane3(ENGINE *self)
 {
-    CLIP_AGAINST_PLANE(m_clipC, m_clipB, m_clipA, m_planeScaleB, >, <)
+    CLIP_AGAINST_PLANE(m_clipC, m_clipB, m_clipA, m_planeScaleB, <, >)
 }
 
 static __forceinline int ClipPlane0(ENGINE *self)
 {
-    CLIP_AGAINST_PLANE(m_clipA, m_clipC, m_clipB, m_planeScaleA, >, <)
+    CLIP_AGAINST_PLANE(m_clipA, m_clipC, m_clipB, m_planeScaleA, <, >)
 }
 
 static __forceinline int ClipPlane1(ENGINE *self)
 {
-    CLIP_AGAINST_PLANE(m_clipA, m_clipC, m_clipB, m_planeScaleA, >, <)
+    CLIP_AGAINST_PLANE(m_clipA, m_clipC, m_clipB, m_planeScaleA, <, >)
 }
 
 // ---------------------------------------------------------------------------
@@ -703,40 +706,38 @@ int ENGINE::ClipPolygon()
     m_planeScaleB = -m_planeScaleB;
 
     int vertexCount = m_clipCount;
-    int outsideCount = 0;
+    g_clipCounts.plane0 = 0;
     if (vertexCount > 0)
     {
         for (int i = 0; i < vertexCount; ++i)
         {
-            if (m_planeScaleA * m_clipA[i] > m_clipC[i])
-                ++outsideCount;
+            if (m_clipC[i] < m_planeScaleA * m_clipA[i])
+                ++g_clipCounts.plane0;
         }
     }
-    g_clipCounts.plane0 = (byte)outsideCount;
-    if (outsideCount == vertexCount)
+    if (g_clipCounts.plane0 == vertexCount)
         return 0;
-    if (outsideCount != 0)
+    if (g_clipCounts.plane0 != 0)
     {
         if (!ClipPlane0(this))
             return 0;
     }
 
     vertexCount = m_clipCount;
-    outsideCount = 0;
+    g_clipCounts.plane1 = 0;
     if (vertexCount > 0)
     {
         for (int i = 0; i < vertexCount; ++i)
         {
-            if (-(m_planeScaleA * m_clipA[i]) > m_clipC[i])
-                ++outsideCount;
+            if (m_clipC[i] < -(m_planeScaleA * m_clipA[i]))
+                ++g_clipCounts.plane1;
         }
     }
-    g_clipCounts.plane1 = (byte)outsideCount;
-    if (outsideCount == vertexCount)
+    if (g_clipCounts.plane1 == vertexCount)
         return 0;
 
     m_planeScaleA = -m_planeScaleA;
-    if (outsideCount != 0)
+    if (g_clipCounts.plane1 != 0)
     {
         if (!ClipPlane1(this))
             return 0;
