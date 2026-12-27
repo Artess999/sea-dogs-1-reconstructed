@@ -427,7 +427,6 @@ extern char g_argTypeTownData[2];
 extern char g_argTypeDialogTerminal[2];
 extern char g_emptyProfileDefault[1];
 extern char g_dialogExtension[5];
-extern char g_questListExtension[4];
 extern char g_lcoreInitName[24];
 extern char g_lcoreExecuteName[32];
 extern char g_lcoreProcessMessageArgsName[60];

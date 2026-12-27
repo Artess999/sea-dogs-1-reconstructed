@@ -903,9 +903,6 @@ char *g_monthNames[12] = {g_monthJanuary,   g_monthFebruary, g_monthMarch,    g_
 // ref 0x1001962c
 char g_dialogExtension[5] = ".dlg";
 
-// ref 0x10019bc0
-char g_questListExtension[4] = ".ql";
-
 // Function-name strings logged by the LCORE exception handlers.
 // ref 0x1001710c
 char g_lcoreInitName[24] = "LCORE::Init(void* _API)";

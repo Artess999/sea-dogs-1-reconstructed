@@ -982,8 +982,8 @@ char g_menuCinemaCurrent[7] = "cinema";
 char g_argTypeRefreshMainInterface[2] = "l";
 // GLOBAL: CORE 0x10019bb8
 char g_menuReturn[5] = "menu";
-// GLOBAL: CORE 0x10019bc0
-char g_questListExtension[4] = ".ql";
+// STRING: CORE 0x10019bc0
+// ".ql"
 // GLOBAL: CORE 0x10019bc4
 char g_subMenuIntro[6] = "intro";
 // GLOBAL: CORE 0x10019bcc

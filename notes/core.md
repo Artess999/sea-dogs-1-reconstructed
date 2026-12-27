@@ -25,15 +25,15 @@
   `0xc1c7b` 1/0; ref-only `0xc1c7b` is a library/linker object).
 - Catalogue: `reccmp/annotations/CORE.cpp` - 113 `FUNCTION` markers,
   148 CRT `LIBRARY` markers, 7 `VTABLE` markers, 461 `GLOBAL` markers,
-  2 `STRING` markers and 13 `UNCOVERED` audit notes.
+  3 `STRING` markers and 13 `UNCOVERED` audit notes.
   `ref_inventory.py --check-catalogue` exits 0 with no missing module bodies;
   `annotations_lint.py --strict` exits 0.
 - Final reccmp (`--nolib`):
   - **Implemented 100.00% (114 / 114)**
-  - **Accuracy 98.19% / Progress 98.19%**
+  - **Accuracy 98.20% / Progress 98.20%**
   - **100 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
 - `build_debug_vc6.py --target CORE`: `.text 0x155aa` bytes on both sides.
-- `reccmp-datacmp --target CORE --all --verbose`: **462 variables MATCH,
+- `reccmp-datacmp --target CORE --all --verbose`: **461 variables MATCH,
   0 issues**.  `reccmp-verexp`: empty.  `reccmp-vtable`: **7 vtables,
   100% match** (ACTION, Entity, LCORE, DIALOG, IDF, DATE, PLAYER).
 - `blindspots --module CORE`: `blind: 66 procedures, 5532 bytes`,
@@ -73,6 +73,11 @@
 - `sd1_source/CORE/h_lcore.cpp` — `ProcessMessage` is one flat `switch(cmd)`.
   The command list now matches the reference exactly, including **`case 2010`**
   (previously the erroneous `case 1205`, which dropped `m_api->SetupCursor(2, 0)`).
+  The 9003 `.ql` extension is a reference `.data` string-literal operand
+  (`STRING` marker at `0x10019bc0`), not a C global: `strcat(NewFileName,
+  ".ql")` reproduces the known-length inline copy, so the stray
+  `g_questListExtension` data definition/export was removed from `0_data.cpp`
+  and `CORE_data.h`.
   Event calls now pass the format arguments to the interface `Send_Message`
   slot (the `GetSelectedEntityId()` result is the event's target argument)
   instead of folding them into a helper call; packet payloads use the typed
@@ -281,7 +286,7 @@ or handlers.
 
 | Address | Row | Score | Evidence / residue |
 |---|---|---:|---|
-| 0x10004d40 | `LCORE::ProcessMessage` | 89.86 | Functional identity: every case body, guard, packet cursor update, helper expansion and both catch handlers match. Source uses inline `UpdateLoading`, `SetCoreMenu`, `ProcessStoryPacket` and `FindScript` helpers; residue is missing original unreferenced helper-local slots (reference frame `0x32c` vs ours `0x318`, holes at `-0x178`, `-0x1a0`, `-0x1ac`, `-0x1b0`, `-0x2d8`), helper-local/temp slot offsets shifted by those holes (including 19 inlined-strcpy temps), two extra header local stores for `msgCmd`/`dialogPlayer`, and C2 block-order tie-break in the `3010` location switch (shared cinema tail after the middle branch rather than the first, shifting jump-table offsets) |
+| 0x10004d40 | `LCORE::ProcessMessage` | 89.91 | Functional identity: every case body, guard, packet cursor update, helper expansion and both catch handlers match; the 9003 `.ql` extension now matches the reference string-literal operand at `0x10019bc0` (`STRING` marker). Source uses inline `UpdateLoading`, `SetCoreMenu`, `ProcessStoryPacket` and `FindScript` helpers; residue is missing original unreferenced helper-local slots (reference frame `0x32c` vs ours `0x318`, holes at `-0x178`, `-0x1a0`, `-0x1ac`, `-0x1b0`, `-0x2d8`), helper-local/temp slot offsets shifted by those holes (including 19 inlined-strcpy temps), two extra header local stores for `msgCmd`/`dialogPlayer`, and C2 block-order tie-break in the `3010` location switch (shared cinema tail after the middle branch rather than the first, shifting jump-table offsets) |
 | 0x100014a0 | `CORE_ACTION::RunAction` | 63.53 | Functional identity restored: `LogActionMessage` inlines the action-log blocks with `g_actionLog*` globals, `ParseQuotedValue` is inlined with the reference quote scan and 15/16-argument bound, the address-taken shared `amount` scratch restores frame `0x22940`, and the negative `slotIdx` guard is present. Residue is C2 stack-slot pair ordering (`cmd`/`prev` and `typePtr`/`textPtr`), the `rem` computation (`sub`/`dec` vs reference `or`/`sub`/`add`), and register/spill tie-breaks in the switch cases |
 | 0x1000c810 | `LCORE::UpdateLoadingScreen` | 54.19 | Functional identity with the GOG reference: on a fixed drive the success path (`SetFrameFlags(4)`, `m_cdPresent = 1`, `CloseHandle(h)`, `return 1`) now runs unconditionally even when `CreateFileA("...seadogs.dat")` fails, matching the GOG image's no-CD patch; normal Windows drive strings are non-empty so the loop guards do not affect the result. The reference image carries three binary patches: `0x1000c84b` six NOPs replace `jle 0x1000c90e`, `0x1000c857` `EB 11` replaces `75 11`, and `0x1000c8ed` `EB 2C` replaces `75 2C` (unconditional jump into the success block). Because the reference still contains the patched conditional bytes and unreachable dead blocks while our clean unconditional source omits the handle test, the row drops from 91.35 (pre-patch source byte match) to 54.19; C2 also reallocates registers and shrinks the frame from 0x208 to 0x200 after the branch removal. Only this row changed; module Accuracy/Progress moved 98.12% -> 97.80% |
 | 0x1000c000 | `CORE_CompressFile` | 96.48 | RLE loops, frame and registers match; four independent load/push/xor pairs schedule in opposite order (compiler list-scheduler tie) |
