@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (2026-12-27; reccmp closure not reached yet). All
 **229/229** reccmp function rows are implemented/matched at row level
-(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **99.82%**;
+(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **99.97%**;
 `datacmp` **1079 variables / 0 issues**;
 empty `verexp`; all **12 vtables 100%**; annotations lint clean and the PE
 missed-method audit clean (`gap-unexplained: 0`, `0 strong` outside-IDA).
@@ -17,8 +17,8 @@ present).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.82%**, Progress **99.82%**, Implemented **100.00% (229 / 229)** |
-| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 237 rows raw 100%, 4 rows below 100% |
+| `reccmp --nolib` | Accuracy **99.97%**, Progress **99.97%**, Implemented **100.00% (229 / 229)** |
+| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 239 rows raw 100%, 2 rows below 100% (`STATUS::Execute` 98.92%, `STATUS_PATH::ResolveIni` 93.19%) |
 | `reccmp-datacmp --all --verbose` | **1079 variables, 0 issues** (`_holdrand` from `rand.obj` is not a PDB public) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **12 tables, 100%**: `Entity` `0x1001d120`, `STATUS_IDF` `0x1001d144`, `CLogBook` `0x1001d2f8`, `STATUS` `0x1001d45c`, `CSChest` `0x1001d798`, `CSGoods` `0x1001da3c`, `CSShip` `0x1001dc34`, `CSStuff` `0x1001dec0`, `CControl` `0x1001dee8`, `CButton` `0x1001df08`, `CEdit` `0x1001df28`, `CScroll` `0x1001df48` |
@@ -1869,3 +1869,24 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
   handlers match. No reference string names the Execute locals; the canonical
   `?Execute@STATUS@@UAEKK@Z` symbol and `"STATUS::Execute(DWORD DeltaTime)"`
   string anchor the method and parameter name.
+
+- **STATUS_PATH::ResolveAt (0x10010240) exact and REA/naming recheck
+  (2026-12-27):** row is now raw **100.00%** (up from 87.19%); STATUS
+  `--nolib` Accuracy/Progress **99.91 -> 99.97%**, Implemented **229 / 229**,
+  239 / 241 rows raw 100% (remaining `STATUS::Execute` 98.92%,
+  `STATUS_PATH::ResolveIni` 93.19%), `.text` parity `0x1b19a`, `datacmp`
+  **1079 variables / 0 issues**, `verexp` empty, 12 vtables 100%, annotations
+  lint clean, `blindspots` `gap-unexplained: 0` (0 strong). REA IDA asm
+  confirms the 624-byte body is instruction-for-instruction the same shape as
+  `INTRODUCTION_NEW` `INTRO_PATH::ResolveAt`: guard the whole body with
+  `if (marker)` instead of a separate early `return 0`, keep one
+  `segmentResume` and reassign `marker` to `keyCursor` / `0` during key
+  extraction, test `marker` (not `keyCursor`) in the key guard, and use the
+  single `int len` `while (len--)` token loop. That source shape reproduces
+  the shared early-exit epilogue, the loop-top reload of `segmentResume`, the
+  `marker` guard test and every remaining instruction exactly. Naming rechecked
+  against the canonical PDB symbol `?ResolveAt@STATUS_PATH@@QAEPBDPBDPAD@Z`:
+  `const char *STATUS_PATH::ResolveAt(const char *app, char *source)` (`app`
+  is the `GetPrivateProfileStringA` application name, `source` the in-place
+  text buffer); no reference string names the method or parameters.
+  `method_queue.py refresh` removes the row from the queue.

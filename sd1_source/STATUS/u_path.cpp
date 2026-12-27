@@ -136,6 +136,8 @@ const char *STATUS_PATH::ResolveHashString(char *buffer, const char *text)
 }
 
 // 0x10010240
+#pragma warning(push)
+#pragma warning(disable : 4716)
 const char *STATUS_PATH::ResolveAt(const char *app, char *source)
 {
     char returned[1024];
@@ -143,78 +145,67 @@ const char *STATUS_PATH::ResolveAt(const char *app, char *source)
     char destination[1024];
     char keyName[1024];
     memset(destination, 0, sizeof(destination));
-    const char *segmentStart = source;
-    const char *marker = FindMarker(source, g_atMarker);
-    if (!marker)
-        return 0;
-    const char *afterKey;
-    const char *segmentResume;
-    while (1)
+    const char *segmentResume = source;
+    const char *marker = FindMarker(segmentResume, g_atMarker);
+    if (marker)
     {
-        strncat(destination, segmentStart, marker - segmentStart - 1);
-        const char *keyCursor = marker;
-        if (keyCursor && keyName && g_atKeyDelim)
+        do
         {
-            int remaining = (int)strlen(marker);
-            int len = remaining;
-            char *dst = keyName;
-            --remaining;
-            if (len != 0)
+            strncat(destination, segmentResume, marker - segmentResume - 1);
+            const char *keyCursor = marker;
+            if (marker && keyName && g_atKeyDelim)
             {
-                char delim = g_atKeyDelim[0];
-                while (1)
+                int len = (int)strlen(marker);
+                char *dst = keyName;
+                while (len--)
                 {
-                    if (*keyCursor == delim)
+                    if (*keyCursor == g_atKeyDelim[0])
                         break;
                     *dst++ = *keyCursor++;
-                    if (!remaining--)
-                        break;
                 }
+                *dst = 0;
+                if (len > 0)
+                    ++keyCursor;
+                marker = keyCursor;
             }
-            *dst = 0;
-            if (remaining > 0)
-                ++keyCursor;
-            afterKey = keyCursor;
-            segmentResume = afterKey;
-        }
-        else
-        {
-            afterKey = 0;
-            segmentResume = afterKey;
-        }
-        GetPrivateProfileStringA(app, keyName, g_defaultStrings + 4, returned, 0x400, m_dir);
-        ResolveIni(returned);
-        ResolveAt(app, returned);
-        unsigned int expandedLength = 0;
-        expanded[0] = 0;
-        if (returned)
-        {
-            for (unsigned int charIndex = 0; charIndex < strlen(returned) + 1; ++charIndex)
+            else
             {
-                char ch = returned[charIndex];
-                if (ch == 36)
-                {
-                    strcat(expanded, m_language);
-                    expandedLength = (unsigned int)strlen(expanded);
-                }
-                else
-                {
-                    expanded[expandedLength++] = ch;
-                }
-                expanded[expandedLength] = 0;
+                marker = 0;
             }
-            strcpy(returned, expanded);
-        }
-        strcat(destination, returned);
-        marker = FindMarker(afterKey, g_atNextMarker);
-        if (!marker)
-            break;
-        segmentStart = afterKey;
+            segmentResume = marker;
+            GetPrivateProfileStringA(app, keyName, g_defaultStrings + 4, returned, 0x400, m_dir);
+            ResolveIni(returned);
+            ResolveAt(app, returned);
+            unsigned int expandedLength = 0;
+            expanded[0] = 0;
+            if (returned)
+            {
+                for (unsigned int charIndex = 0; charIndex < strlen(returned) + 1; ++charIndex)
+                {
+                    char ch = returned[charIndex];
+                    if (ch == 36)
+                    {
+                        strcat(expanded, m_language);
+                        expandedLength = (unsigned int)strlen(expanded);
+                    }
+                    else
+                    {
+                        expanded[expandedLength++] = ch;
+                    }
+                    expanded[expandedLength] = 0;
+                }
+                strcpy(returned, expanded);
+            }
+            strcat(destination, returned);
+            marker = FindMarker(marker, g_atNextMarker);
+        } while (marker);
+        if (segmentResume)
+            strcat(destination, segmentResume);
+        strcpy(source, destination);
     }
-    if (segmentResume)
-        strcat(destination, segmentResume);
-    strcpy(source, destination);
 }
+
+#pragma warning(pop)
 
 // 0x100104B0
 void STATUS_PATH::GetValue(const char *app, const char *key, char *out)
