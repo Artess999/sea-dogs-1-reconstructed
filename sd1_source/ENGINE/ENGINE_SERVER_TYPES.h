@@ -721,14 +721,12 @@ struct ENGINE_FONT_COLOR_ENTRY
 
     int GetHandle() const
     {
-        int handle;
-        memcpy(&handle, m_handleBytes, 4);
-        return handle;
+        return *reinterpret_cast<const int *>(m_handleBytes);
     }
 
     void SetHandle(int handle)
     {
-        memcpy(m_handleBytes, &handle, 4);
+        *reinterpret_cast<int *>(m_handleBytes) = handle;
     }
 };
 

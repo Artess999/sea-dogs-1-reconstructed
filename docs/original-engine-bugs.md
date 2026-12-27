@@ -476,7 +476,7 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
   `0x40eb42`, and `0x40ea57..0x40ea8d`.
 - Reconstruction status: preserved (`if (!format[pos + 1]) continue;` and an
   unconditional `strcpy(g_textFormatBuffer, va_arg(args, const char *));`);
-  the residual match difference is scheduling/register allocation only.
+  `ENGINE_DrawFormattedText` matches 100.00%.
 
 ### 27. Swapped half-texel offsets in `FontTexturePage::BuildAtlasPage` (`ENGINE`, `0x40cb70`)
 

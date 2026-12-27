@@ -302,23 +302,26 @@ void ENGINE_DrawFormattedText(ENGINE_RENDER_CACHE *font, int x, int y, const cha
                         ++pos;
                         break;
                     case 's':
-                        ++pos;
                         strcpy(g_textFormatBuffer, va_arg(args, const char *));
+                        ++pos;
                         break;
                     default:
                         continue;
                 }
 
-                const char *p = g_textFormatBuffer;
-                while (*p)
+                if (g_textFormatBuffer[0])
                 {
-                    rc = font->m_glyphRects[SignedCharToInt(*p)];
-                    int width = rc.right - rc.left;
-                    OffsetRect(&rc, curX - rc.left, curY - rc.top);
-                    lpContext->DrawSpriteBlend(font->m_targetLayer, font->m_currentHandle, &rc,
-                                               &font->m_glyphRects[SignedCharToInt(*p)], 1);
-                    curX += width;
-                    ++p;
+                    const char *p = g_textFormatBuffer;
+                    do
+                    {
+                        rc = font->m_glyphRects[SignedCharToInt(*p)];
+                        int width = rc.right - rc.left;
+                        OffsetRect(&rc, curX - rc.left, curY - rc.top);
+                        lpContext->DrawSpriteBlend(font->m_targetLayer, font->m_currentHandle, &rc,
+                                                   &font->m_glyphRects[SignedCharToInt(*p)], 1);
+                        curX += width;
+                        ++p;
+                    } while (*p);
                 }
                 break;
             }
