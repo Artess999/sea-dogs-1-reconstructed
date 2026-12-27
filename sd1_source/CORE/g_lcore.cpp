@@ -317,9 +317,9 @@ int LCORE::LoadSublevel(char *logic_name, PLAYER *sub_PTR)
         }
         m_mode = 2;
         m_api->SetupCursor(2, 0);
-        VAPI *iface = m_slots[m_mode].iface;
-        CORE_ENV *env = (CORE_ENV *)m_api->GetGameConfig();
-        if (env->unk_000[20] & 1)
+        VAPI *coreInterface = m_slots[m_mode].iface;
+        CORE_ENV *settings = (CORE_ENV *)m_api->GetGameConfig();
+        if (settings->unk_000[20] & 1)
             m_service->SetRenderState(RENDER_STATE_ANTIALIAS, RENDER_ANTIALIAS_SORTINDEPENDENT);
         g_loadingFrame = 0;
         if (g_loadingScreenPathSublevel)
@@ -330,7 +330,11 @@ int LCORE::LoadSublevel(char *logic_name, PLAYER *sub_PTR)
                 RECT src;
                 RECT rc;
                 m_renderer->GetSpriteRect(tex, &src);
-                rc = src;
+                LONG right = src.right;
+                rc.left = src.left;
+                rc.top = src.top;
+                rc.right = right;
+                rc.bottom = src.bottom;
                 OffsetRect(&rc, 5, 5);
                 m_renderer->DrawSpriteBlend(0, -1, tex, &rc, &src, 0);
                 m_renderer->ReleaseSprite(tex);
@@ -343,22 +347,23 @@ int LCORE::LoadSublevel(char *logic_name, PLAYER *sub_PTR)
         m_slots[m_mode].iface = (VAPI *)m_api->GetCoreInterface(m_slots[m_mode].handle);
         if (!m_slots[m_mode].iface)
             return 0;
-        iface = m_slots[m_mode].iface;
+        coreInterface = m_slots[m_mode].iface;
         strcpy(m_slots[m_mode].name, logic_name);
-        int shader = iface->CreateEntityDefault(g_sublevelShaderWidgetType, 512, 0);
-        VAPI_SEND_MESSAGE_OF(iface)(iface, 13, shader, 0, g_sublevelShaderEventArgTypes, 1, 1, 5000);
-        m_slots[m_mode].window = iface->CreateEntityDefault(m_slots[m_mode].name, 0, 0);
-        iface->SetControlledEntity(m_slots[m_mode].window);
-        CORE_UI_NODE *node = (CORE_UI_NODE *)iface->GetEntity(m_slots[m_mode].window);
-        if (node && m_selectedPlayer >= 0)
-            node->player = m_players[m_selectedPlayer];
-        VAPI_SEND_MESSAGE_OF(iface)(iface, 14, iface->GetSelectedEntityId(), 0, 0);
-        iface = m_slots[m_mode].iface;
-        int nodeHandle = (int)VAPI_SEND_MESSAGE_OF(iface)(iface, 2001, iface->GetSelectedEntityId(), 0,
-                                                          g_argTypeSublevelNode, sub_PTR);
-        node = (CORE_UI_NODE *)iface->GetEntity(nodeHandle);
-        if (node)
-            node->player = m_players[m_selectedPlayer];
+        int shaderWidget = coreInterface->CreateEntityDefault(g_sublevelShaderWidgetType, 512, 0);
+        VAPI_SEND_MESSAGE_OF(coreInterface)(coreInterface, 13, shaderWidget, 0, g_sublevelShaderEventArgTypes, 1, 1,
+                                            5000);
+        m_slots[m_mode].window = coreInterface->CreateEntityDefault(m_slots[m_mode].name, 0, 0);
+        coreInterface->SetControlledEntity(m_slots[m_mode].window);
+        CORE_UI_NODE *coreNode = (CORE_UI_NODE *)coreInterface->GetEntity(m_slots[m_mode].window);
+        if (coreNode && m_selectedPlayer >= 0)
+            coreNode->player = m_players[m_selectedPlayer];
+        VAPI_SEND_MESSAGE_OF(coreInterface)(coreInterface, 14, coreInterface->GetSelectedEntityId(), 0, 0);
+        coreInterface = m_slots[m_mode].iface;
+        int resultNodeHandle = (int)VAPI_SEND_MESSAGE_OF(coreInterface)(
+            coreInterface, 2001, coreInterface->GetSelectedEntityId(), 0, g_argTypeSublevelNode, sub_PTR);
+        coreNode = (CORE_UI_NODE *)coreInterface->GetEntity(resultNodeHandle);
+        if (coreNode)
+            coreNode->player = m_players[m_selectedPlayer];
         m_api->SetWorldState(2, m_slots[m_mode].handle, 0);
         m_api->SetFrameFlags(4);
         VAPI_SEND_MESSAGE_OF(m_api)(m_api, 42, 2, 0, g_argTypeLoadSublevelEnd, 0);

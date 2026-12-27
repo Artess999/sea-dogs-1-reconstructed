@@ -935,7 +935,7 @@ canonical decorated symbol `?FindKey@CORE_IDF@@QAEHPBD@Z` confirms
 `int __thiscall CORE_IDF::FindKey(const char *)`; no reference DLL/trace
 string mentions the method, so the semantic parameter name `key` is kept.
 
-## LCORE::LoadSublevel functional identity and residue (2026-12-23)
+## LCORE::LoadSublevel functional identity and residue (2026-12-27)
 
 REA IDA/Ghidra at `0x10007F00` (1214 bytes) confirms the complete body: start
 message 42/`LoadSublevelStart`, `ENGINE_CONFIG` view (`changeFlags=0x10`,
@@ -946,28 +946,45 @@ guarded `loading0.tga` sprite load/rect/blend/release, destroy/create slot core
 and interface checks, `strcpy(m_slots[m_mode].name, logic_name)`, shader
 creation and message 13 (`lll`, `1,1,5000`), window creation/controlled entity,
 first node player hookup (guarded by `m_selectedPlayer >= 0`), message 14,
-reload `iface` from `m_slots[m_mode].iface`, message 2001 with `sub_PTR`,
-second node hookup (unguarded `m_selectedPlayer`), world state, frame flags,
-end message 42, and the two catch handlers (including the normal path's EH
-state reset before returning 1).  Source fixes made for the reference shapes:
-`m_slots[m_mode]` instead of constant-folded `m_slots[2]`, restored the
-`g_loadingScreenPathSublevel` guard, dropped the `env` null check (reference
-tests `env->unk_000[20]` directly), reused one `node` local and kept the
-second hookup as `if (node)` only, reloaded `iface` after message 14, and
+reload the interface from `m_slots[m_mode].iface`, message 2001 with
+`sub_PTR`, second node hookup (unguarded `m_selectedPlayer`), world state,
+frame flags, end message 42, and the two catch handlers (including the normal
+path's EH state reset before returning 1).  Source fixes made for the reference
+shapes: `m_slots[m_mode]` instead of constant-folded `m_slots[2]`, restored the
+`g_loadingScreenPathSublevel` guard, dropped the env null check (reference
+tests `env->unk_000[20]` directly), reused one node local and kept the second
+hookup as `if (coreNode)` only, reloaded the interface after message 14, and
 moved `return 1` after the catch blocks so VC6 emits the reference
-`mov dword ptr [ebp-4], -1` on the normal try exit.  The canonical symbol
-`?LoadSublevel@LCORE@@QAEHPADPAVPLAYER@@@Z` and reference trace string
+`mov dword ptr [ebp-4], -1` on the normal try exit.
+
+Naming recheck: the canonical symbol `?LoadSublevel@LCORE@@QAEHPADPAVPLAYER@@@Z`
+and reference trace string
 `"LCORE::LoadSublevel(char * logic_name,PLAYER * sub_PTR)"` confirm
 `int __thiscall LCORE::LoadSublevel(char *, PLAYER *)` and both parameter
-names; no rename was needed.  Row is 91.00% (CORE Accuracy 82.17 -> 82.33,
-Implemented 114 / 114, `datacmp` 462 MATCH / 0 issues).  Remaining residue is
-stack-layout/register shape only: the reference frame is `0x24c` vs our
-`0x130`, with a 0x108-byte unaccessed stack region between the `node` slot
-(`-0x208`) and the `view` base (`-0xfc`), a dead `src.right` stack temp in the
-`rc = src` copy block, and different compiler slot-density placement of
-`env`/`node`/`src`/`rc`/`tex`; no missing statement, guard, handler or body.
-Adding an unused local buffer to reproduce the reference frame gap would
-violate the dummy-local rule, so the clean functional-identity source is kept.
+names; no reference string names the locals.  Local names now follow the
+copy-pasted LoadMain naming (`settings`, `coreInterface`, `view`,
+`shaderWidget`, `coreNode`, `resultNodeHandle`): C1XX's name hash
+(`c1xx/lexer/name_intern.c`, `hash = hash*4 + (hash>>4) + c`;
+`c1xx/declarations/hash_scope_link.c`, bucket `hash16 & 0xf`; ascending
+buckets in `hash_scope_emit_il.c`) puts settings/coreInterface/view in buckets
+0/2/5, so the try-scope order matches the reference `-0x14`/`-0x18`/`-0xFC`
+slots.  The `rc = src` copy is replaced by the reference explicit
+`LONG right = src.right;` / field-copy sequence shared with LoadInterface and
+LoadMain, which restores the 9-instruction block and its dead `right` stack
+store and equalizes every branch displacement.  Row is now 92.90%
+(LoadSublevel 0x10007f00; CORE Accuracy 98.00 -> 98.03, Progress 98.00 ->
+98.03, Implemented 114 / 114, `datacmp` 462 variables / 0 issues, `verexp`
+empty, vtables 100%).  Remaining residue is stack-frame placement only: the
+reference frame is `0x24c` vs our `0x134`, with an unaccessed 0x108-byte local
+block after `view` plus 4-byte unreferenced slots, pushing every local after
+`view` (node, nodeHandle, shader, catch `e`, throw temp, rc/src/right/tex and
+the inlined-strcpy temp) to `-0x208..-0x258` beyond this frame.  Compiler-source
+check: `c2/ir/fe_symbol_assign_frame.c` calls `frame_alloc_local` for every
+emitted auto local (`c2/ir/frame_alloc_local.c`) and probes confirm
+unreferenced locals still reserve slots, so the reference gaps are original
+unused source declarations; adding unused locals to reproduce the frame gap
+would violate the AGENTS dummy-local rule, so the clean functional-identity
+source is kept.
 
 ## LCORE::LoadMain functional identity and residue (2026-12-23)
 
