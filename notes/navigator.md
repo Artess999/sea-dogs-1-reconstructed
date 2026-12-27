@@ -3,8 +3,8 @@
 Status: **IN PROGRESS** (target closure still open). Current RTM measurement:
 
 - `Implemented: 100.00% (97/97)`
-- `Accuracy: 96.02%`, `Progress: 96.02%`
-- `.text` accepted/analysis parity: `0x12570` bytes on both sides
+- `Accuracy: 96.20%`, `Progress: 96.20%`
+- `.text` accepted/analysis parity: `0x12510` bytes on both sides
 - `datacmp` 359 variables / 0 issues, `verexp` empty, 6/6 vtables 100%
 - C4715 is expected for `SendTargetEvent` (reference leaves EAX unchanged on non-return paths); existing `h_mapui.cpp` C4244 warnings remain
 
@@ -211,51 +211,52 @@ the un-optimized loop shape. Header declaration and catalogue symbol updated to
 **94.50%**, Implemented **100.00% (97/97)**; `datacmp` 362 variables / 0 issues,
 `verexp` empty, 6/6 vtables 100%, `.text` parity `0x12580`.
 
-## `NAVIGATOR_MAP::FindPath3` 14.09% -> 51.70% (functional identity pass, 2026-12-26)
+## `NAVIGATOR_MAP::FindPath3` 51.70% -> 69.52% (2026-12-27)
 
-Checked `0x1000C3B0` against `ref/rea/ida/NAVIGATOR/asm/1000C3B0.asm`,
-`pseudocode/functions/1000C3B0.c` and the Ghidra dump. The body is functionally
-identical: both outward scans (first pass `StepDir(..., 0)` / `NextDir(..., 1)`,
-second pass `StepDir(..., 1)` / `NextDir(..., 0)`), the `memcmp` stuck test,
-temp-store/count/2048 overflow path, `LineClearTarget` success break, first-pass
-best-cost comparison, temp-to-path copies and both output branches match. The
-canonical `?FindPath3@NAVIGATOR_MAP@@QAEHHHHHHHHPAH0@Z` symbol and argument
-order were rechecked against the `h_mapui.cpp` and `FindPath2` callers; the
-reference has no strings naming this method or its parameters.
+Rechecked `0x1000C3B0` against `ref/rea/ida/NAVIGATOR/asm/1000C3B0.asm`,
+the IDA pseudocode and raw disassembly. Functional identity remains: both
+outward scans, `memcmp` stuck checks with `*stuckFlag = 1; return 0`, temp
+buffer/count/2048 overflow, `LineClearTarget` hit break, first-pass best-cost
+and path copy, second-pass cost comparison, both temp-to-path copies and output
+branches. The canonical header/definition/catalogue symbol
+`?FindPath3@NAVIGATOR_MAP@@QAEHHUNAV_POINT@@0HHPAH1@Z` changed with the
+signature below; the reference has no strings naming this method or its
+parameters.
 
-Source changes that raised the VC6 match from 14.09% to 51.70%:
+Source form recovered from the reference argument slots and local frame:
 
-1. Express the stuck test as `memcmp(&next, &cur, sizeof(next))`, reproducing
-   the reference `repe cmpsd`; keep the first pass `step`/`nextTgt` scoped
-   `NAV_POINT` temporaries and `next = *StepDir(&step, ...)` /
-   `tgt = *NextDir(&nextTgt, ...)` copies.
-2. Assign `cur.x`/`cur.y` and `tgt.x`/`tgt.y` fieldwise in the first pass and
-   compute `bestCost` before assigning `firstPathCount`; scope the first-pass
-   temporaries so VC6 shares them with `firstEnd`/`firstPathCount`. The local
-   frame is now the reference `0x2c` with identical offsets (`firstFound -44`,
-   `firstPathCount/nextTgt -40`, `next -32`, `cur -24`, `tgt -16`,
-   `step/firstEnd -8`).
-3. Use `goto second_pass` on the first-pass 2048 overflow, matching the
-   reference path that skips the first-pass cost block and jumps directly to the
-   second-pass reset without testing `firstFound`.
-4. Drive the second pass with `StepDir(&next, ...)` / `NextDir(&tgt, ...)`
-   directly (out is distinct from `from`/`to`, so behaviour is identical).
+1. The four point coordinates are two by-value `NAV_POINT` parameters:
+   `FindPath3(int obstacleValue, NAV_POINT start, NAV_POINT away, int targetX,
+   int targetY, int *outPoint, int *stuckFlag)`. This makes VC6 create 8-byte
+   parameter slots at `arg_4`/`arg_C`; the fresh scoped `step`/`nextTgt` pair
+   inside the second-pass loop then packs into those dead slots
+   (`lea ... [esp+...+arg_4]` / `arg_C`), reproducing the reference second-pass
+   temp copies. `FindPath2` declares `prevPoint`/`hitPoint`/`cellPoint` as
+   `NAV_POINT` and passes them by value, restoring the reference call setup;
+   `FindPath2` remains at 91.91%.
+2. Both passes are `while (1) { ... if (LineClearTarget(...)) break; }`.
+   `for (;;)` and `do { ... } while (1)` trigger C2 loop inversion (a
+   duplicated StepDir/memcmp block); `while (1)` does not.
+3. The first-pass path copy is a plain `for` loop with no outer
+   `m_tempCount > 0` guard (a block keeps the `goto second_pass` past the loop
+   index legal), matching the reference single `test/jle`. The firstFound cost
+   test is written `cost < bestCost` so the reference `jge` to the firstEnd
+   return is the taken edge and the copy path is fallthrough.
+4. The second pass mirrors the first: `next = *StepDir(&step, ...)`,
+   `tgt = *NextDir(&nextTgt, ...)` and fieldwise `cur.x/y` updates.
 
-Residue: the reference allocates the second-pass `step`/`nextTgt` structs in the
-dead `startX/startY` and `awayX/awayY` parameter stack homes (`arg_4` and
-`arg_C`, `lea ..., [esp+...+arg_...]`), while `arg_4..arg_10` have been copied
-to `cur`/`tgt`. Our VC6 build does not repack an 8-byte `NAV_POINT` local into
-two 4-byte parameter slots (c2 `pack_stack_slots` only joins into a parameter
-slot when `local.size <= slot.size`; probes confirm an 8-byte struct stays in
-the local frame), so the second-pass temp copies have no counterparts. Writing
-the second-pass outputs directly keeps the frame at the reference `0x2c` and
-all local offsets exact; the remaining differences are the missing second-pass
-temp copies, register choice (`stuckFlag` pointer in `ebp` in the reference vs
-reloaded from the argument slot) and the prologue store schedule. Every branch,
-call, statement and return is present.
-
-Module measured Accuracy **94.41%**, Progress **94.41%**, Implemented
-**100.00% (97/97)**.
+Residue: the reference keeps the `stuckFlag` pointer in EBP across the first
+loop (two distinct stuck-return blocks and out-of-line overflow block), while
+this build reloads it from the argument slot and assigns EBP/EDI to the
+loop-invariant target arguments; tail sinking then merges the two stuck returns
+and places the overflow block inline (extra `jne`/`jmp` at both loop exits),
+with the related register/schedule ties in the LineClearTarget argument setup,
+NextDir result stores and firstFound cost math. The frame (`0x2c`), every local
+offset, parameter-slot packing and every call/branch/statement match; the
+remaining difference is VC6 `/Og` register-allocation/block-layout residue.
+Module measured Accuracy **96.20%**, Progress **96.20%**, Implemented
+**100.00% (97/97)**, `.text` accepted/analysis parity `0x12510`, `datacmp`
+359 variables / 0 issues, `verexp` empty, 6/6 vtables 100%.
 
 ## `NAVIGATOR_MAP::CheckPoint` 21.12% -> 49.66% (functional identity pass, 2026-12-26)
 

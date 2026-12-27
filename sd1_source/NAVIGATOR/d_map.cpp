@@ -562,11 +562,11 @@ int NAVIGATOR_MAP::FindPath2(int startX, int startY, int targetX, int targetY)
     int gridTargetY;
     int destX;
     int destY;
-    int prevPoint[2];
-    int hitPoint[2];
+    NAV_POINT prevPoint;
+    NAV_POINT hitPoint;
     int hitValue;
     int scanResult;
-    int cellPoint[2];
+    NAV_POINT cellPoint;
     int stuckFlag;
     int retryCount;
     int pathIndex;
@@ -600,7 +600,7 @@ int NAVIGATOR_MAP::FindPath2(int startX, int startY, int targetX, int targetY)
     lastPoint.y = startY;
     m_path[0] = lastPoint;
     m_pathCount = 1;
-    scanResult = ScanBlock(startX, startY, destX, destY, prevPoint, hitPoint, &hitValue);
+    scanResult = ScanBlock(startX, startY, destX, destY, &prevPoint.x, &hitPoint.x, &hitValue);
     m_pathCount = 2;
     if (!scanResult)
     {
@@ -609,20 +609,19 @@ int NAVIGATOR_MAP::FindPath2(int startX, int startY, int targetX, int targetY)
         m_path[1] = lastPoint;
         return 1;
     }
-    m_path[1].x = prevPoint[0];
-    m_path[1].y = prevPoint[1];
+    m_path[1].x = prevPoint.x;
+    m_path[1].y = prevPoint.y;
     retryCount = 0;
-    if (!FindPath3(hitValue, prevPoint[0], prevPoint[1], hitPoint[0], hitPoint[1], destX, destY, cellPoint, &stuckFlag))
+    if (!FindPath3(hitValue, prevPoint, hitPoint, destX, destY, &cellPoint.x, &stuckFlag))
         goto fail;
     while (1)
     {
-        scanResult = ScanBlock(cellPoint[0], cellPoint[1], destX, destY, prevPoint, hitPoint, &hitValue);
+        scanResult = ScanBlock(cellPoint.x, cellPoint.y, destX, destY, &prevPoint.x, &hitPoint.x, &hitValue);
         if (!scanResult)
             break;
         if (++retryCount >= 255)
             goto fail;
-        if (!FindPath3(hitValue, prevPoint[0], prevPoint[1], hitPoint[0], hitPoint[1], destX, destY, cellPoint,
-                       &stuckFlag))
+        if (!FindPath3(hitValue, prevPoint, hitPoint, destX, destY, &cellPoint.x, &stuckFlag))
             goto fail;
     }
     pathIndex = m_pathCount;
@@ -655,20 +654,20 @@ fail:
     return 0;
 }
 
-int NAVIGATOR_MAP::FindPath3(int obstacleValue, int startX, int startY, int awayX, int awayY, int targetX, int targetY,
+int NAVIGATOR_MAP::FindPath3(int obstacleValue, NAV_POINT start, NAV_POINT away, int targetX, int targetY,
                              int *outPoint, int *stuckFlag)
 {
     m_tempCount = 0;
     int firstFound = 1;
     NAV_POINT cur;
-    cur.x = startX;
-    cur.y = startY;
+    cur.x = start.x;
+    cur.y = start.y;
     NAV_POINT tgt;
-    tgt.x = awayX;
-    tgt.y = awayY;
+    tgt.x = away.x;
+    tgt.y = away.y;
     *stuckFlag = 0;
     NAV_POINT next;
-    do
+    while (1)
     {
         NAV_POINT step;
         NAV_POINT nextTgt;
@@ -690,14 +689,13 @@ int NAVIGATOR_MAP::FindPath3(int obstacleValue, int startX, int startY, int away
         cur.y = next.y;
         if (LineClearTarget(obstacleValue, next.x, next.y, targetX, targetY))
             break;
-    } while (1);
+    }
     NAV_POINT firstEnd;
     int firstPathCount;
     int bestCost;
     firstEnd = next;
     bestCost = abs(targetY - next.y) + m_tempCount + abs(targetX - next.x);
     firstPathCount = m_tempCount;
-    if (m_tempCount > 0)
     {
         for (int i = 0; i < m_tempCount; ++i)
         {
@@ -706,38 +704,34 @@ int NAVIGATOR_MAP::FindPath3(int obstacleValue, int startX, int startY, int away
     }
 second_pass:
     m_tempCount = 0;
-    cur.x = startX;
-    cur.y = startY;
-    tgt.x = awayX;
-    tgt.y = awayY;
-    do
+    cur.x = start.x;
+    cur.y = start.y;
+    tgt.x = away.x;
+    tgt.y = away.y;
+    while (1)
     {
-        StepDir(&next, &cur, &tgt, 1);
+        NAV_POINT step;
+        NAV_POINT nextTgt;
+        next = *StepDir(&step, &cur, &tgt, 1);
         if (!memcmp(&next, &cur, sizeof(next)))
         {
             *stuckFlag = 1;
             return 0;
         }
-        NextDir(&tgt, &cur, &next, 0);
+        tgt = *NextDir(&nextTgt, &cur, &next, 0);
         m_temp[m_tempCount] = next;
         ++m_tempCount;
         if (m_tempCount >= 2048)
             return 0;
-        cur = next;
+        cur.x = next.x;
+        cur.y = next.y;
         if (LineClearTarget(obstacleValue, next.x, next.y, targetX, targetY))
             break;
-    } while (1);
+    }
     int secondTempCount = m_tempCount;
     if (firstFound)
     {
-        if (abs(targetY - next.y) + secondTempCount + abs(targetX - next.x) >= bestCost)
-        {
-            m_pathCount += firstPathCount;
-            *outPoint = firstEnd.x;
-            outPoint[1] = firstEnd.y;
-            return 1;
-        }
-        else
+        if (abs(targetY - next.y) + secondTempCount + abs(targetX - next.x) < bestCost)
         {
             for (int i = 0; i < secondTempCount; ++i)
             {
@@ -746,6 +740,13 @@ second_pass:
             m_pathCount += secondTempCount;
             *outPoint = next.x;
             outPoint[1] = next.y;
+            return 1;
+        }
+        else
+        {
+            m_pathCount += firstPathCount;
+            *outPoint = firstEnd.x;
+            outPoint[1] = firstEnd.y;
             return 1;
         }
     }

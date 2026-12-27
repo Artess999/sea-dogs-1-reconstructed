@@ -531,8 +531,8 @@ public:
     int CheckPoint(int x0, int y0, int x1, int y1, int minRun, int minSteps, int *blocked);
     int ScanBlock(int x0, int y0, int x1, int y1, int *prevPoint, int *hitPoint, int *hitValue);
     int FindPath2(int startX, int startY, int targetX, int targetY);
-    int FindPath3(int obstacleValue, int startX, int startY, int awayX, int awayY, int targetX, int targetY,
-                  int *outPoint, int *stuckFlag);
+    int FindPath3(int obstacleValue, NAV_POINT start, NAV_POINT away, int targetX, int targetY, int *outPoint,
+                  int *stuckFlag);
     int PrunePath();
 
     int m_valid;                       // outer 0x066708 rel +0x00000
