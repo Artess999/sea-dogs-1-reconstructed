@@ -841,9 +841,8 @@ int CSStuff::CalculateVirtualMoney()
         }
         case 9:
         {
-            int currentCrew = *g_playerCrewPtr;
-            if (currentCrew - m_crewAmount < 0)
-                m_crewAmount = currentCrew;
+            if (*g_playerCrewPtr - m_crewAmount < 0)
+                m_crewAmount = *g_playerCrewPtr;
             break;
         }
     }

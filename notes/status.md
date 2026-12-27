@@ -1388,7 +1388,8 @@ import or resource is missing.
   shifting only the `jne`/`jns`/`jle` displacements); all other instructions
   match and compiler probes with operand order, local/declaration variants
   and flag combinations consistently coalesce the sum into ESI. No missing
-  branch or handler.
+  branch or handler. Closed on 2026-12-27 by inlining `*g_playerCrewPtr` in
+  case 9 (see the exact entry below).
 
 - **ClipRects (0x10013090) exact and REA/naming recheck (2026-12-25):**
   row is now `100%` (up from 48.85%; STATUS Accuracy/Progress 95.56,
@@ -1812,3 +1813,30 @@ The independent boundary audit (`docs/parser-boundary-audit-2026-12-26.md`; full
 Changed rows: `0x100016c0` CLogBook::Init, `0x10001c90` CLogBook::Start, `0x10001db0` CLogBook::SetCurrentQuest, `0x10001f20` CLogBook::ListPages, `0x10002130` CLogBook::Realize, `0x10002280` CLogBook::Execute, `0x10002370` CLogBook::ProcessMessage, `0x10002440` CLogBook::NewPage (+53 more; see report).
 
 Canonical `--nolib` and `_full` reports were regenerated after the parser boundary fix.
+
+- **CSStuff::CalculateVirtualMoney (0x1000E320) exact (2026-12-27):** row is
+  now `100%` (up from 89.32%; STATUS `--nolib` Accuracy/Progress 99.78 ->
+  **99.86%**, Implemented 229 / 229, 3 rows below 100%, `.text` parity
+  `0x1b1ca`, `datacmp` 1079 variables / 0 issues, `verexp` empty, 12 vtables
+  100%). The 187-byte body now matches all 53 instructions and branch
+  displacements. The last residue was the C2 register-allocation/coalescing
+  tie in case 8: with a local `int currentCrew` in case 9, the whole-function
+  live-range order let `coalesce_copy_live_ranges` fold the `m_crewAmount`
+  load into the sum destination (`mov esi,[ecx+0x12150]; add esi,edx`, 4
+  bytes shorter); the reference materializes `m_crewAmount` in a
+  shrink-wrapped EBX temporary and copies `currentCrew` into ESI
+  (`push ebx; mov ebx,[ecx+0x12150]; mov edx,[eax]; mov eax,[esi+0x48];
+  mov esi,edx; add esi,ebx; pop ebx; cmp esi,eax`). C2 lowering ties the
+  two-address destination through `get_tied_source_operand` /
+  `enforce_two_address_form` (`c2/lower/`) and the commutative swap in
+  `operand_pair_constraints` (`c2/ir/`), while `coalesce_copy_live_ranges`
+  (`c2/regalloc/`) picks the fold from the function-wide live-range order.
+  Source-shape closure: case 9 uses the direct pointer twice
+  (`if (*g_playerCrewPtr - m_crewAmount < 0) m_crewAmount = *g_playerCrewPtr;`),
+  with C2 CSE producing the same case 9 instructions while changing the
+  live-range ordering so case 8 takes the reference EBX temporary tie.
+  This replaces the block-scoped `currentCrew` in case 9; semantically the
+  same statement, and every instruction matches. No reference string names
+  the body locals beyond the canonical
+  `g_strLogCSStuffCalculateVirtualMoney` anchor. `method_queue.py refresh`
+  removes the row from the queue.
