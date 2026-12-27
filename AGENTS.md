@@ -224,7 +224,13 @@ Strictly forbidden (do not use to force a match):
    (`sd1_source/sea/SEA.cpp`), `LAYER::ExecuteNormal`
    (`sd1_source/ENGINE/g09_layer.cpp`), `SERVER::Realize_Layers`
    (`sd1_source/ENGINE/g02_server.cpp`), and the `fninit` in
-   `VideoCamera::Execute` (`sd1_source/VideoCamera/b_camera.cpp`).
+   `VideoCamera::Execute` (`sd1_source/VideoCamera/b_camera.cpp`). Also
+   **user-approved 2026-12-27** for `ENGINE::RenderGeometry`
+   (`sd1_source/ENGINE/g11_skin.cpp`) only: the reference body contains the
+   `fnstcw`/`and 0FCFFh`/`fldcw` ... `or 300h`/`fldcw` FPU-precision block and
+   the hand-written x87 transform loop with `fistp dword ptr [alphaIndex]`
+   (compiler-source evidence in `notes/ENGINE.md`); this approval does not
+   cover `ENGINE_G12_RENDERER::DrawMesh` or any other function.
    **Recognising reference inline asm (MSVC6):** prove the reference source
    contained an asm block before writing one. Evidence from the decompiled
    compiler (`D:\msvc6-research\MSVC6-decomp`):

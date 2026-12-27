@@ -2589,37 +2589,44 @@ inline `__asm` blocks in four ENGINE bodies.
   `datacmp --all --verbose` **502 variables / 0 issues**; the method remains
   below 100 and is marked done in the queue as residue.
 
-## ENGINE::RenderGeometry (2026-12-26)
+## ENGINE::RenderGeometry (2026-12-27 closure)
 
-- `ENGINE::RenderGeometry` (`0x418110`, 1618 bytes) is raised from **28.48%**
-  to **59.80%**. REA (`ref/rea/ida/ENGINE/asm/418110.asm`;
+- `ENGINE::RenderGeometry` (`0x418110`, 1618 bytes) is closed at **100.00%**.
+  REA (`ref/rea/ida/ENGINE/asm/418110.asm`;
   `pseudocode/functions/418110.c`) confirms the alpha-scale selection,
-  `G04_CACHE::GetTrack` out-parameters (vertex pointer written into the
-  `meshIndex` stack slot and index pointer in a local), the submesh-scale and
-  camera/transform matrix block, centre frustum distances and rejection/clip
-  tests, the transform loop, cull-state switch, per-submesh texture-stage
-  setup, triangle counter update and indexed draw with the trailing stage-1
-  disable.
-- Source shape fixes: call `GetTrack` directly with the parameter/output
-  storage instead of the old `G11_FindGeometry` helper, remove the copied
-  rotation locals and local radius so the matrix and comparisons use the
-  reference field accesses, restore the pointer `do`/`while (--vertexCount)`
-  transform loop with the reference statement order, invert the cull-flag
-  branch so the zero/CCW path falls through, and keep the submesh reference
-  local for the loop.
-- Residue is compiler/asm-shape: the reference has an EBP frame with the
-  `fnstcw`/`and 0xFCFF`/`fldcw` precision-control pair, an inline
-  `or 0x300`/`fldcw` restore and `fistp dword` conversion; clean C emits an
-  FPO body and `__ftol` calls, so the frame/addressing, loop x87 stack
-  schedule and several VC6 register choices remain different. Every branch,
-  call, field offset and arithmetic expression matches `ref/`; no missing
-  statement or handler.
+  `G04_CACHE::GetTrack` out-parameters, submesh-scale and camera/transform
+  matrix block, centre frustum distances and rejection/clip tests, transform
+  loop, cull-state switch, per-submesh texture-stage setup, triangle counter
+  update and indexed draw with the trailing stage-1 disable.
+- Compiler-source and probe evidence for the reference inline asm:
+  `MSVC6-decomp/c2/ilread/inasm_read_instruction.c` builds opcode `0x5b`
+  (`fistp dword`) only from inline asm; the built-in `/QIfist` lowering in
+  `c2/lower/lower_x87_tuple.c:221-232` always uses an 8-byte temporary
+  (`fistp qword`). The `fnstcw`/`and 0FCFFh`/`fldcw` ... `or 300h`/`fldcw`
+  precision-control pair matches the PotC `SEA::Realize` source idiom and
+  VC6 emits it from `_asm` statements (probe-verified). The user approved a
+  reference-matching inline-asm exception for this method only on 2026-12-27;
+  `ENGINE_G12_RENDERER::DrawMesh` keeps clean C for now.
+- Source shape fixes: allocate a separate `ENGINE_MESH_VERTEX *vertexStart`
+  for `GetTrack`'s vertex-pointer output (VC6 reuses the dead `meshIndex`
+  stack slot, restoring `mov edi,[ebp+0xc]; push edi` and the reference
+  register/stack layout: `this` in `esi` spilled to `[ebp-4]`, header in
+  `ebx`, `indexStart` at `[ebp-8]`, `alphaIndex` at `[ebp-0xc]`,
+  `vertexCount` at `[ebp-0x10]`, `projScale` at `[ebp-0x14]`, `offX` at
+  `[ebp-0x18]`, `offY` at `[ebp+8]`, FPU control word at `[ebp+0x12]`).
+  Index `header.submeshes[subIndex]` directly instead of keeping a cached
+  `ENGINE_SUBMESH &sub` reference; that restores the reference allocator
+  choice (`header` in `ebx`, `this` spilled) and the post-loop submesh code.
+  Keep the raw transform loop inside the `__asm` block with the reference
+  `fistp dword ptr [alphaIndex]`, `fnstcw`/`fldcw` setup and `or 0x300h`
+  restore.
 - Naming recheck: the canonical symbol `?RenderGeometry@ENGINE@@QAEXHHK@Z`
   confirms the method and `(int, int, unsigned long)` signature; no reference
   string names the method or parameters, so the semantic names remain.
-- Verification: `reccmp --nolib` RenderGeometry **59.80%**, ENGINE
-  Accuracy/Progress **93.16%**, Implemented **545/545**; the method remains
-  below 100 and is marked done in the queue as residue.
+- Verification: `reccmp --nolib` RenderGeometry **100.00%**, ENGINE
+  Accuracy/Progress **98.57% / 98.57%**, Implemented **545/545**; `.text`
+  parity **0x2f8ea bytes on both sides**, `datacmp --all --verbose` **501
+  variables / 0 issues**. The method is removed from the below-100 queue.
 
 ## ENGINE_LIGHT_ITEM::RemoveMesh (2026-12-26)
 
@@ -2998,10 +3005,10 @@ inline `__asm` blocks in four ENGINE bodies.
   `m_corners[4][3]` union was replaced and the `G04_CACHE::IsInstanceVisible`
   dot products read the same storage through `CVECTOR::v`.
 - Verification: `reccmp --nolib` has no row changes; `G04_CACHE::IsInstanceVisible`
-  remains **100.00%** and `ENGINE::RenderGeometry` remains **59.80%**
-  (unchanged); ENGINE Accuracy/Progress **97.94% / 97.58%**, Implemented
-  **543/545**, `.text` parity **0x2f56a bytes on both sides**, `datacmp --all
-  --verbose` **502 variables / 0 issues**.
+  remains **100.00%** and `ENGINE::RenderGeometry` was then unchanged at
+  **59.80%** (closed on 2026-12-27); ENGINE Accuracy/Progress
+  **97.94% / 97.58%**, Implemented **543/545**, `.text` parity **0x2f56a bytes
+  on both sides**, `datacmp --all --verbose` **502 variables / 0 issues**.
 
 ## ENGINE_SERVER::LoadResourceByName (2026-12-26)
 

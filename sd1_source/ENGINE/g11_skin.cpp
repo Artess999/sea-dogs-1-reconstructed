@@ -178,11 +178,11 @@ void ENGINE::RenderGeometry(int geometryIndex, int meshIndex, dword flags)
     else
         g_activeDepthAlphaScale = g_clipScaleB;
 
-    int savedMeshIndex = meshIndex;
+    ENGINE_MESH_VERTEX *vertexStart;
     word *indexStart;
     ENGINE_GEOMETRY_DATA *geometry = reinterpret_cast<ENGINE_GEOMETRY_DATA *>(
         reinterpret_cast<G04_CACHE *>(&g_geometryCache)
-            ->GetTrack(reinterpret_cast<void **>(&meshIndex), reinterpret_cast<void **>(&indexStart), geometryIndex,
+            ->GetTrack(reinterpret_cast<void **>(&vertexStart), reinterpret_cast<void **>(&indexStart), geometryIndex,
                        meshIndex));
     ENGINE_GEOMETRY_HEADER &header = geometry->header;
 
@@ -243,51 +243,119 @@ void ENGINE::RenderGeometry(int geometryIndex, int meshIndex, dword flags)
     if (-distPlane0 < header.radius || -distPlane1 < header.radius || -distPlane3 < header.radius
         || -distPlane2 < header.radius)
     {
-        RenderClippedGeometry(geometryIndex, savedMeshIndex, flags);
+        RenderClippedGeometry(geometryIndex, meshIndex, flags);
         return;
     }
 
+    int alphaIndex;
     int vertexCount = header.vertexCount;
     float projScale = m_projScale;
     float offX = m_screenOffsetX;
     float offY = m_screenOffsetY;
+    word fpuCw;
 
-    const ENGINE_MESH_VERTEX *src = reinterpret_cast<ENGINE_MESH_VERTEX *>(meshIndex);
-    ENGINE_SCREEN_VERTEX *dst = g_geometryVertexBuffer;
-    do
-    {
-        float zClip = src->x * g_clipM20 + src->y * g_clipM21 + src->z * g_clipM22 + g_clipTz;
-        float xyPart = src->x * g_clipM00 + src->y * g_clipM01;
-        int alphaIndex = (int)(g_activeDepthAlphaScale * zClip);
-        float invZ = g_invZScale / zClip;
-
-        if (alphaIndex < 0)
-            alphaIndex = 0;
-        if (alphaIndex > 0xFFFF)
-            alphaIndex = 0xFFFF;
-
-        byte alpha = g_alphaRamp[alphaIndex];
-
-        dst->diffuse = src->diffuse;
-        dst->specular = (src->specular & 0x00FFFFFF) | ((dword)alpha << 24);
-        dst->tex0u = src->texU;
-        dst->tex0v = src->texV;
-
-        float zPart = src->z * g_clipM02 + g_clipTx;
-        dst->invZ = invZ;
-        float yBase = src->x * g_clipM10;
-        dst->fog = g_depthFogScale * invZ;
-        yBase += g_clipTy;
-        float proj = invZ * projScale;
-        float yClip = src->y * g_clipM11 + yBase + src->z * g_clipM12;
-
-        dst->screenX = (zPart + xyPart) * proj + offX;
-        dst->screenY = offY - proj * yClip;
-        dst->tex1u = src->texU * g_secondTextureScale;
-        dst->tex1v = src->texV * g_secondTextureScale;
-        ++src;
-        ++dst;
-    } while (--vertexCount);
+    // Reference body: hand-written x87 transform loop with 24-bit FPU
+    // precision (same idiom as SEA::Realize in PotC), approved exception in
+    // AGENTS.md.
+    __asm
+        {
+        fnstcw fpuCw
+        and fpuCw, 0FCFFh
+        fldcw fpuCw
+        mov esi, vertexStart
+        mov edi, offset g_geometryVertexBuffer
+        mov ecx, vertexCount
+    render_geometry_loop:
+        fld dword ptr [esi]
+        fmul dword ptr [g_clipM20]
+        fld dword ptr [esi + 4]
+        fmul dword ptr [g_clipM21]
+        fld dword ptr [esi + 8]
+        fmul dword ptr [g_clipM22]
+        fxch st(1)
+        faddp st(2), st
+        fadd dword ptr [g_clipTz]
+        fld dword ptr [esi]
+        fmul dword ptr [g_clipM00]
+        fxch st(1)
+        faddp st(2), st
+        fld dword ptr [esi + 4]
+        fmul dword ptr [g_clipM01]
+        fld dword ptr [g_activeDepthAlphaScale]
+        fmul st, st(3)
+        fxch st(1)
+        faddp st(2), st
+        fistp dword ptr [alphaIndex]
+        fld dword ptr [g_invZScale]
+        fdivrp st(2), st
+        mov eax, alphaIndex
+        mov edx, dword ptr [esi + 14h]
+        test eax, eax
+        jge render_geometry_alpha_hi
+        xor eax, eax
+    render_geometry_alpha_hi:
+        cmp eax, 0FFFFh
+        jle render_geometry_alpha_ok
+        mov eax, 0FFFFh
+    render_geometry_alpha_ok:
+        add eax, dword ptr [g_alphaRamp]
+        mov al, byte ptr [eax]
+        mov dword ptr [edi + 10h], edx
+        shl eax, 18h
+        mov edx, dword ptr [esi + 18h]
+        and edx, 0FFFFFFh
+        or eax, edx
+        mov dword ptr [edi + 14h], eax
+        mov eax, dword ptr [esi + 0Ch]
+        mov dword ptr [edi + 18h], eax
+        mov edx, dword ptr [esi + 10h]
+        mov dword ptr [edi + 1Ch], edx
+        fld dword ptr [esi + 8]
+        fmul dword ptr [g_clipM02]
+        fxch st(2)
+        fld dword ptr [g_clipTx]
+        faddp st(3), st
+        fst dword ptr [edi + 0Ch]
+        fld dword ptr [g_depthFogScale]
+        fmul st, st(1)
+        fld dword ptr [esi]
+        fmul dword ptr [g_clipM10]
+        fxch st(1)
+        fstp dword ptr [edi + 8]
+        fadd dword ptr [g_clipTy]
+        fld dword ptr [esi + 4]
+        fmul dword ptr [g_clipM11]
+        fxch st(3)
+        faddp st(4), st
+        fxch st(1)
+        fmul dword ptr [projScale]
+        fld dword ptr [esi + 8]
+        fmul dword ptr [g_clipM12]
+        fxch st(2)
+        faddp st(3), st
+        fmul st(3), st
+        fxch st(1)
+        faddp st(2), st
+        fxch st(2)
+        fadd dword ptr [offX]
+        fxch st(1)
+        fmulp st(2), st
+        fstp dword ptr [edi]
+        fsubr dword ptr [offY]
+        fstp dword ptr [edi + 4]
+        fld dword ptr [esi + 0Ch]
+        fmul dword ptr [g_secondTextureScale]
+        fstp dword ptr [edi + 20h]
+        fld dword ptr [esi + 10h]
+        fmul dword ptr [g_secondTextureScale]
+        fstp dword ptr [edi + 24h]
+        add esi, 28h
+        add edi, 28h
+        dec ecx
+        jnz render_geometry_loop
+        or fpuCw, 300h
+        fldcw fpuCw
+        }
 
     g_geometryCullFlag = header.flags & 1;
     if (!g_geometryCullFlag)
@@ -297,11 +365,13 @@ void ENGINE::RenderGeometry(int geometryIndex, int meshIndex, dword flags)
 
     for (int subIndex = 0; subIndex < header.submeshCount; ++subIndex)
     {
-        ENGINE_SUBMESH &sub = header.submeshes[subIndex];
-        BindTexture(sub.textureIndex, subIndex);
-        m_renderDeviceInterface->SetTextureStageState((dword)subIndex, TEXTURE_STAGE_COLORARG1, sub.stageValue2);
-        m_renderDeviceInterface->SetTextureStageState((dword)subIndex, TEXTURE_STAGE_COLORARG2, sub.stageValue3);
-        m_renderDeviceInterface->SetTextureStageState((dword)subIndex, TEXTURE_STAGE_COLOROP, sub.stageValue1);
+        BindTexture(header.submeshes[subIndex].textureIndex, subIndex);
+        m_renderDeviceInterface->SetTextureStageState((dword)subIndex, TEXTURE_STAGE_COLORARG1,
+                                                      header.submeshes[subIndex].stageValue2);
+        m_renderDeviceInterface->SetTextureStageState((dword)subIndex, TEXTURE_STAGE_COLORARG2,
+                                                      header.submeshes[subIndex].stageValue3);
+        m_renderDeviceInterface->SetTextureStageState((dword)subIndex, TEXTURE_STAGE_COLOROP,
+                                                      header.submeshes[subIndex].stageValue1);
     }
 
     m_processedTriangles += (dword)header.triangleCount;
