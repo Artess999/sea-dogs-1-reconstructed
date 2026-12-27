@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "cvector.h"
 #include "g_view.h"
 #include <math.h>
 #include "g07_geometry.h"
@@ -161,10 +162,18 @@ char EngineGeometry::TraceBsp(BspNode *node, const double *start, const double *
     return 0;
 }
 
+static __inline CVECTOR GeometryCrossVector(const CVECTOR &a, const CVECTOR &b)
+{
+    CVECTOR r;
+    r.x = a.y * b.z - a.z * b.y;
+    r.y = a.z * b.x - a.x * b.z;
+    r.z = a.x * b.y - a.y * b.x;
+    return r;
+}
 // 0x4055e0
 char EngineGeometry::TraceMeshTriangles(const float *start, const float *end, int model)
 {
-    char result;
+    char result = 0;
     int groupIndex;
     int triangleIndex;
     GeometryVertex *vertices;
@@ -172,29 +181,24 @@ char EngineGeometry::TraceMeshTriangles(const float *start, const float *end, in
     GeometryGroup *group;
     GeometryVertex *vertex;
     float triPos[3][3];
-    float edge1X, edge1Y, edge1Z;
-    float edge2X, edge2Y, edge2Z;
-    float crossX, crossY, crossZ;
-    float normalInput[3];
+    CVECTOR edge1;
+    CVECTOR edge2;
+    CVECTOR cross;
+    CVECTOR normalInput;
     float normalLength;
-    float normalBuffer[3];
-    float *normal;
-    float normalX, normalY, normalZ;
+    CVECTOR normalBuffer;
     float planeD, startDist, endDist, hitT;
-    float segmentDx, segmentDy, segmentDz;
-    float hitX, hitY, hitZ;
-    float fromV0X, fromV0Y, fromV0Z;
-    float baryCrossX, baryCrossY, baryCrossZ, baryCross2Y, baryCross2Z;
-    float edge3X, edge3Y, edge3Z;
-    float fromV1X, fromV1Y, fromV1Z;
-    float edge3CrossX, edge3CrossY;
+    CVECTOR hit;
+    CVECTOR fromV0;
+    CVECTOR baryCross, baryCross2;
+    CVECTOR edge3;
+    CVECTOR fromV1;
+    CVECTOR edge3Cross;
 
-    result = 0;
-    if (((GeometryModelData *)m_records[model].m_parts[0])->m_groupCount <= 0)
-        return result;
     for (groupIndex = 0; groupIndex < ((GeometryModelData *)m_records[model].m_parts[0])->m_groupCount; ++groupIndex)
     {
-        group = G07FetchGroup(reinterpret_cast<G04_CACHE *>(this), &vertices, &indices, model, groupIndex);
+        group = (GeometryGroup *)reinterpret_cast<G04_CACHE *>(this)->GetTrack((void **)&vertices, (void **)&indices,
+                                                                               model, groupIndex);
         for (triangleIndex = 0; triangleIndex < (int)group->m_triangleCount; ++triangleIndex)
         {
             GeometryTriangleIndices &tri = indices[triangleIndex];
@@ -222,75 +226,42 @@ char EngineGeometry::TraceMeshTriangles(const float *start, const float *end, in
             triPos[2][2] = group->m_axisY[2] * vertex->m_y + vertex->m_x * group->m_axisX[2]
                            + vertex->m_z * group->m_axisZ[2] + group->m_origin[2];
 
-            edge1X = triPos[1][0] - triPos[0][0];
-            edge1Y = triPos[1][1] - triPos[0][1];
-            edge1Z = triPos[1][2] - triPos[0][2];
-            edge2X = triPos[2][0] - triPos[0][0];
-            edge2Y = triPos[2][1] - triPos[0][1];
-            edge2Z = triPos[2][2] - triPos[0][2];
-            crossX = edge2Z * edge1Y - edge2Y * edge1Z;
-            crossY = edge1Z * edge2X - edge2Z * edge1X;
-            crossZ = edge2Y * edge1X - edge1Y * edge2X;
+            edge1 = *(CVECTOR *)triPos[1] - *(CVECTOR *)triPos[0];
+            edge2 = *(CVECTOR *)triPos[2] - *(CVECTOR *)triPos[0];
+            cross = GeometryCrossVector(edge1, edge2);
+            normalInput = cross;
+            normalLength = (float)sqrt(cross | cross);
+            const float &normalLengthRef = normalLength;
+            float *normalPtr = GeometryScaleVector(normalBuffer.v, normalInput.v, normalLengthRef);
+            CVECTOR normal = *(const CVECTOR *)normalPtr;
 
-            normalInput[0] = crossX;
-            normalInput[1] = crossY;
-            normalInput[2] = crossZ;
-            normalLength = (float)sqrt(crossZ * crossZ + crossY * crossY + crossX * crossX);
-            normal = GeometryScaleVector(normalBuffer, normalInput, normalLength);
-            normalX = normal[0];
-            normalY = normal[1];
-            normalZ = normal[2];
-
-            planeD = normalZ * triPos[0][2] + normalY * triPos[0][1] + normalX * triPos[0][0];
-            startDist = normalX * start[0] + normalZ * start[2] + normalY * start[1] - planeD;
-            endDist = normalZ * end[2] + normalY * end[1] + normalX * end[0] - planeD;
+            planeD = normal | *(const CVECTOR *)triPos[0];
+            startDist = (normal | *(const CVECTOR *)start) - planeD;
+            endDist = (normal | *(const CVECTOR *)end) - planeD;
             if (endDist * startDist < g_f_zero)
             {
                 hitT = startDist / (startDist - endDist);
-                if (hitT < g_bestHitDistance)
+                const float &bestRef = g_bestHitDistance;
+                if (hitT < bestRef)
                 {
-                    segmentDx = end[0] - start[0];
-                    segmentDy = end[1] - start[1];
-                    segmentDz = end[2] - start[2];
-                    hitX = segmentDx * hitT + start[0];
-                    hitY = segmentDy * hitT + start[1];
-                    hitZ = segmentDz * hitT + start[2];
-
-                    fromV0X = hitX - triPos[0][0];
-                    fromV0Y = hitY - triPos[0][1];
-                    fromV0Z = hitZ - triPos[0][2];
-                    baryCrossX = fromV0Z * edge1Y - fromV0Y * edge1Z;
-                    baryCrossY = edge1Z * fromV0X - fromV0Z * edge1X;
-                    baryCrossZ = fromV0Y * edge1X - edge1Y * fromV0X;
-                    baryCross2Y = fromV0Y * edge2Z - fromV0Z * edge2Y;
-                    baryCross2Z = fromV0Z * edge2X - edge2Z * fromV0X;
-                    if ((fromV0X * edge2Y - fromV0Y * edge2X) * baryCrossZ + baryCross2Z * baryCrossY
-                            + baryCross2Y * baryCrossX
-                        >= g_d_zero)
+                    hit = *(const CVECTOR *)start + (*(const CVECTOR *)end - *(const CVECTOR *)start) * hitT;
+                    fromV0 = hit - *(CVECTOR *)triPos[0];
+                    baryCross = edge1 ^ fromV0;
+                    baryCross2 = fromV0 ^ edge2;
+                    if ((baryCross2 | baryCross) >= g_d_zero)
                     {
-                        edge3X = triPos[2][0] - triPos[1][0];
-                        edge3Y = triPos[2][1] - triPos[1][1];
-                        edge3Z = triPos[2][2] - triPos[1][2];
-                        fromV1X = hitX - triPos[1][0];
-                        fromV1Y = hitY - triPos[1][1];
-                        fromV1Z = hitZ - triPos[1][2];
-                        edge3CrossX = fromV1Y * edge3Z - fromV1Z * edge3Y;
-                        edge3CrossY = fromV1Z * edge3X - edge3Z * fromV1X;
-                        if ((edge3Y * fromV1X - fromV1Y * edge3X) * baryCrossZ + edge3CrossY * baryCrossY
-                                + edge3CrossX * baryCrossX
-                            < g_d_zero)
+                        edge3 = *(CVECTOR *)triPos[2] - *(CVECTOR *)triPos[1];
+                        fromV1 = hit - *(CVECTOR *)triPos[1];
+                        edge3Cross = fromV1 ^ edge3;
+                        if ((edge3Cross | baryCross) < g_d_zero)
                         {
-                            if (segmentDx * normalX + segmentDz * normalZ + segmentDy * normalY >= g_d_zero)
+                            if ((normal | (*(const CVECTOR *)end - *(const CVECTOR *)start)) < g_d_zero)
                             {
-                                g_hitNormal[0] = -normal[0];
-                                g_hitNormal[1] = -normal[1];
-                                g_hitNormal[2] = -normal[2];
+                                *(CVECTOR *)g_hitNormal = *(const CVECTOR *)normalPtr;
                             }
                             else
                             {
-                                g_hitNormal[0] = normal[0];
-                                g_hitNormal[1] = normal[1];
-                                g_hitNormal[2] = normal[2];
+                                *(CVECTOR *)g_hitNormal = -normal;
                             }
                             g_hitGroupIndex = (dword)groupIndex;
                             g_hitTriangleIndex = (dword)triangleIndex;

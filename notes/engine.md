@@ -3608,3 +3608,45 @@ tables 100%**; reccmp `--nolib` **Implemented 100.00% (545 / 545)**, Accuracy
   `datacmp --all --verbose` **501 variables / 0 issues**; `verexp` empty;
   vtables **15/15 at 100%**. The row remains below 100 and is marked done in
   the method queue.
+
+## EngineGeometry::TraceMeshTriangles (2026-12-27)
+
+- `EngineGeometry::TraceMeshTriangles` (`0x4055e0`) is raised from **34.35%**
+  to **99.30%** (`reccmp --nolib` raw matching; the CLI effective flag reports
+  `100.00%*`). REA (`ref/rea/ida/ENGINE/asm/4055E0.asm`;
+  `ref/rea/ghidra/ENGINE/pseudocode/functions/4055E0.c`) confirms the body is
+  functionally identical: the `GetTrack` group/triangle loops, per-group matrix
+  transform of all three vertices, edge/cross/normal scaling, plane distances,
+  ray/triangle barycentric checks, hit normal sign selection, and hit writes
+  all match the reference branches, calls, fields and stores. No assembly was
+  added.
+- Source-shape fixes from the reference: switched the vector math to
+  `CVECTOR` locals and operators (cross/normal/hit/bary/edge3), used a `float
+  triPos[3][3]` transform block so its x87 operand order matches, called
+  `GetTrack` directly instead of the zero-initializing `G07FetchGroup` wrapper,
+  removed the redundant early group-count guard so the loop entry combines
+  with the guard, used explicit `operator|`/CVECTOR expressions for
+  plane/start/end distances and normal checks, and kept `normalLength` and
+  `bestHitDistance` through references so VC6 emits the reference stack-home
+  and compare instruction forms. The local `GeometryCrossVector` inline helper
+  reproduces the reference `cross` field order/scheduling while compiling to
+  the same inline body.
+- Remaining residue is a single x87 scheduling tie-break in the `endDist` sum:
+  the reference evaluates the three terms in `z,y,x` order (`0x4058f9` `faddp
+  st(1)`, `0x4058fb` `fld normal.x`, `0x4058ff` `fmul end[0]` unmatched), while
+  our build schedules the same three terms as `x,z,y`; all other 425
+  instructions (including every branch, call, field offset, stack slot, FPU
+  operation and handler path) align. The addition is the same three-term dot
+  product modulo the compiler's term order; no branch, statement, call or
+  field is missing.
+- Naming recheck: canonical symbol
+  `?TraceMeshTriangles@EngineGeometry@@QAEDPBM0H@Z` confirms the class and
+  `(const float *, const float *, int)` signature; no reference string names
+  the method or parameters, so the semantic names remain.
+- Verification: RTM build `build.ps1 -Target ENGINE`; `.text` parity
+  `0x2f9ba` bytes on both sides (`build_debug_vc6.py --target ENGINE
+  --skip-build`); `reccmp --nolib` TraceMeshTriangles **99.30%** raw, ENGINE
+  Accuracy/Progress **98.94% / 98.94%**, Implemented **545 / 545**;
+  `datacmp --all --verbose` **502 variables / 0 issues**; `verexp` empty;
+  vtables **15/15 at 100%**. The row remains below 100 and is marked done in
+  the method queue.
