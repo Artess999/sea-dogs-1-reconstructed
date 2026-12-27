@@ -792,8 +792,8 @@ char g_storyQuestArgTypes[3] = "ss";
 char g_questAssignedFormat[30] = "Quest %s assigned for line %s";
 // GLOBAL: CORE 0x1001960c
 char g_itemTransferredFormat[30] = "Item %s (%d) transfered to %s";
-// GLOBAL: CORE 0x1001962c
-char g_dialogExtension[5] = ".dlg";
+// STRING: CORE 0x1001962c
+// ".dlg"
 // GLOBAL: CORE 0x10019634
 char g_dialogAssignedFormat[26] = "Dialog %s assigned for %s";
 // GLOBAL: CORE 0x10019650

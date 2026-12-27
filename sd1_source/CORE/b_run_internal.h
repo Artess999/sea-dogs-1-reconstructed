@@ -3,25 +3,25 @@
 static inline bool ParseQuotedValue(char **cursor, int *remain, char *out)
 {
     char *token = *cursor;
-    int length = 0;
-    while (token[length] != '"')
+    int index = 0;
+    while (token[index] != '"')
     {
-        if (!token[length])
+        if (!token[index])
             return false;
-        ++length;
+        ++index;
     }
-    int valueEnd = length + 1;
-    char *value = &token[valueEnd];
-    while (token[valueEnd] != '"')
+    ++index;
+    char *value = &token[index];
+    while (token[index] != '"')
     {
-        if (!token[valueEnd])
+        if (!token[index])
             return false;
-        ++valueEnd;
+        ++index;
     }
-    token[valueEnd] = 0;
-    *cursor = &token[valueEnd + 1];
+    token[index] = 0;
+    *cursor = &token[index + 1];
     strcpy(out, value);
-    *remain += -1 - valueEnd;
+    *remain += -1 - index;
     return true;
 }
 
