@@ -272,17 +272,17 @@ int LCORE::SaveDialogFiles(HANDLE hFile)
 // 0x1000BF90: FindPlayerByLocation.
 // ---------------------------------------------------------------------------
 
-CORE_PLAYER *LCORE::FindPlayerByLocation(CORE_LOCATION *loc)
+PLAYER *LCORE::FindPlayerByLocation(PLAYER_LOCATION *loc)
 {
     for (int playerIndex = 0; playerIndex < m_playerCount; ++playerIndex)
     {
-        CORE_PLAYER *player = m_players[playerIndex];
-        if (player->m_profile.isPlayer != 1)
+        PLAYER *player = m_players[playerIndex];
+        if (player->m_profile.m_isPlayer != 1)
         {
-            int locationType = player->m_profile.location.type;
+            int locationType = player->m_profile.m_location.m_type;
             if (locationType)
             {
-                if (loc->type == locationType && !_strcmpi(loc->name, player->m_profile.location.name))
+                if (loc->m_type == locationType && !_strcmpi(loc->m_name, player->m_profile.m_location.m_name))
                     return m_players[playerIndex];
             }
         }
@@ -324,7 +324,7 @@ void LCORE::RestoreGameState()
         FindClose(findHandle);
     }
     ClearGameData();
-    m_prevLocation.type = 0;
+    m_prevLocation.m_type = 0;
     if (m_interfaceData)
     {
         free(m_interfaceData);
@@ -354,8 +354,8 @@ void LCORE::RestoreGameState()
     }
     idf.Close();
     if (m_selectedPlayer >= 0)
-        m_location = m_players[m_selectedPlayer]->m_profile.location;
-    switch (m_location.type)
+        m_location = m_players[m_selectedPlayer]->m_profile.m_location;
+    switch (m_location.m_type)
     {
         case 1:
             m_questCheckPending = 1;
@@ -437,9 +437,9 @@ int LCORE::SaveGame(const char *file)
     dword written;
     dword size;
     dword questSize;
-    CORE_PLAYER *p;
-    CORE_PLAYER *player;
-    CORE_PLAYER_SAVE *buf;
+    PLAYER *p;
+    PLAYER *player;
+    PLAYER_SAVE *buf;
     CORE_UI_NODE *node;
     CORE_UI_NODE *lookupNode;
     CORE_WORLD_STATE *worldState;
@@ -457,20 +457,20 @@ int LCORE::SaveGame(const char *file)
     {
         ENGINE_CONFIG *env = (ENGINE_CONFIG *)m_api->GetGameConfig();
         if (env && m_players[m_selectedPlayer])
-            m_players[m_selectedPlayer]->m_block.flags = env->languageMask;
+            m_players[m_selectedPlayer]->m_block.m_flags = env->languageMask;
     }
     memcpy(fileName, g_tempSaveFilePathSave, sizeof(g_tempSaveFilePathSave));
     h = CreateFileA(fileName, 0x40000000u, 1u, 0, 2u, 0x80u, 0);
     if (h == (HANDLE)-1)
         return 0;
-    ClearStringTail(m_prevLocation.name, 0x40);
+    ClearStringTail(m_prevLocation.m_name, 0x40);
     WriteFile(h, &m_prevLocation, 0x48, &written, 0);
     WriteFile(h, &m_playerCount, 4, &written, 0);
     for (int i = 0; i < m_playerCount; ++i)
     {
         p = m_players[i];
         WriteFile(h, &p, 4, &written, 0);
-        char *name = m_players[i]->m_profile.name;
+        char *name = m_players[i]->m_profile.m_name;
         ClearStringTail(name, 0x20);
         WriteFile(h, name, 0x20, &written, 0);
     }
@@ -614,7 +614,7 @@ int LCORE::SaveGame(const char *file)
                 {
                     size = 0;
                     WriteFile(h, &size, 4, &written, 0);
-                    WriteFile(h, player->m_profile.name, 0x20, &written, 0);
+                    WriteFile(h, player->m_profile.m_name, 0x20, &written, 0);
                 }
             }
             memset(worldData, 0, sizeof(worldData));
@@ -689,7 +689,7 @@ int LCORE::SaveGame(const char *file)
                 {
                     valid = 1;
                     WriteFile(h, &valid, 4, &written, 0);
-                    WriteFile(h, player->m_profile.name, 0x20, &written, 0);
+                    WriteFile(h, player->m_profile.m_name, 0x20, &written, 0);
                     WriteFile(h, node->data, 0x10, &written, 0);
                 }
                 else
@@ -723,11 +723,11 @@ int LCORE::SaveGame(const char *file)
 // 0x1000B0F0: LoadGame.
 // ---------------------------------------------------------------------------
 
-static int FindPlayerIndexByName(CORE_PLAYER **players, int count, const char *name)
+static int FindPlayerIndexByName(PLAYER **players, int count, const char *name)
 {
     for (int i = 0; i < count; ++i)
     {
-        if (!strcmp(players[i]->m_profile.name, name))
+        if (!strcmp(players[i]->m_profile.m_name, name))
             return i;
     }
     return -1;
@@ -754,8 +754,8 @@ int LCORE::LoadGame(const char *file)
     int count;
     dword size;
     HANDLE hFile;
-    CORE_PLAYER_HEADER *playerHeaders;
-    CORE_PLAYER_SAVE *saveBuffer;
+    PLAYER_HEADER *playerHeaders;
+    PLAYER_SAVE *saveBuffer;
     int headerIndex;
     int playerIndex;
     int questCount;
@@ -768,16 +768,16 @@ int LCORE::LoadGame(const char *file)
     int charIndex;
     ENGINE_CONFIG *env;
     int childIndex;
-    CORE_PLAYER *oldChild;
+    PLAYER *oldChild;
     int slotIndex;
-    CORE_PLAYER *oldSlot;
+    PLAYER *oldSlot;
     void *questBuffer;
     HANDLE questFile;
     CORE_CHAR_RECORD *charRecord;
     CORE_TOWN_RECORD *townRecord;
     int townPlayerIndex;
     CORE_CHAR_RECORD *seaRecord;
-    CORE_PLAYER_SAVE *seaBuffer;
+    PLAYER_SAVE *seaBuffer;
     int seaPlayerIndex;
 
     memcpy(fileName, g_tempSaveFilePathLoad, sizeof(g_tempSaveFilePathLoad));
@@ -790,7 +790,7 @@ int LCORE::LoadGame(const char *file)
     ClearGameData();
     ReadFile(hFile, &m_prevLocation, 0x48, &read, 0);
     ReadFile(hFile, &m_playerCount, 4, &read, 0);
-    playerHeaders = (CORE_PLAYER_HEADER *)malloc(sizeof(CORE_PLAYER_HEADER) * m_playerCount);
+    playerHeaders = (PLAYER_HEADER *)malloc(sizeof(PLAYER_HEADER) * m_playerCount);
     if (!playerHeaders)
         return 0;
     for (headerIndex = 0; headerIndex < m_playerCount; ++headerIndex)
@@ -798,33 +798,33 @@ int LCORE::LoadGame(const char *file)
         ReadFile(hFile, &playerHeaders[headerIndex].pointer, 4, &read, 0);
         ReadFile(hFile, playerHeaders[headerIndex].name, 0x20, &read, 0);
     }
-    m_players = (CORE_PLAYER **)malloc(4 * m_playerCount);
+    m_players = (PLAYER **)malloc(4 * m_playerCount);
     if (!m_players)
         return 0;
     saveBuffer = 0;
     for (playerIndex = 0; playerIndex < m_playerCount; ++playerIndex)
     {
-        if (!(m_players[playerIndex] = new CORE_PLAYER))
+        if (!(m_players[playerIndex] = new PLAYER))
             return 0;
         ReadFile(hFile, &size, 4, &read, 0);
         if (!saveBuffer)
         {
-            saveBuffer = (CORE_PLAYER_SAVE *)malloc(size);
+            saveBuffer = (PLAYER_SAVE *)malloc(size);
             if (!saveBuffer)
                 return 0;
         }
         ReadFile(hFile, saveBuffer, size, &read, 0);
         m_players[playerIndex]->LoadFromBuffer(saveBuffer);
-        if (m_players[playerIndex]->m_profile.isPlayer == 1)
+        if (m_players[playerIndex]->m_profile.m_isPlayer == 1)
         {
             m_selectedPlayer = playerIndex;
             g_action.SetData(m_players[playerIndex], m_players, m_playerCount, (int)m_audio);
             env = (ENGINE_CONFIG *)m_api->GetGameConfig();
             if (env)
-                env->languageMask = m_players[playerIndex]->m_block.flags;
+                env->languageMask = m_players[playerIndex]->m_block.m_flags;
         }
         m_players[playerIndex]->SetNameTables(&g_goodsNames[0][0], &g_itemNames[0][0]);
-        CORE_PLAYER *p = m_players[playerIndex];
+        PLAYER *p = m_players[playerIndex];
         p->m_pMarqueStates = &g_marqueStates[0];
         p->m_pWorldTable = &g_worldTable.count;
     }
@@ -843,7 +843,7 @@ int LCORE::LoadGame(const char *file)
                 {
                     for (i = 0; i < m_playerCount; ++i)
                     {
-                        if (!strcmp(playerHeaders[headerIndex].name, m_players[i]->m_profile.name))
+                        if (!strcmp(playerHeaders[headerIndex].name, m_players[i]->m_profile.m_name))
                         {
                             m_players[m_selectedPlayer]->m_children[childIndex] = m_players[i];
                             break;
@@ -864,7 +864,7 @@ int LCORE::LoadGame(const char *file)
                 {
                     for (i = 0; i < m_playerCount; ++i)
                     {
-                        if (!strcmp(playerHeaders[headerIndex].name, m_players[i]->m_profile.name))
+                        if (!strcmp(playerHeaders[headerIndex].name, m_players[i]->m_profile.m_name))
                         {
                             m_players[m_selectedPlayer]->m_slots[slotIndex] = m_players[i];
                             break;
@@ -979,10 +979,10 @@ int LCORE::LoadGame(const char *file)
                 if (size)
                 {
                     seaRecord->active = 1;
-                    seaRecord->player = new CORE_PLAYER;
+                    seaRecord->player = new PLAYER;
                     if (!seaRecord->player)
                         return 0;
-                    seaBuffer = (CORE_PLAYER_SAVE *)malloc(size);
+                    seaBuffer = (PLAYER_SAVE *)malloc(size);
                     ReadFile(hFile, seaBuffer, size, &read, 0);
                     seaRecord->player->LoadFromBuffer(seaBuffer);
                     if (seaBuffer)
@@ -1011,8 +1011,8 @@ int LCORE::LoadGame(const char *file)
     ReadChunk(hFile);
     CloseHandle(hFile);
     if (m_selectedPlayer >= 0)
-        m_location = m_players[m_selectedPlayer]->m_profile.location;
-    switch (m_location.type)
+        m_location = m_players[m_selectedPlayer]->m_profile.m_location;
+    switch (m_location.m_type)
     {
         case 1:
             m_questCheckPending = 1;
@@ -1075,17 +1075,17 @@ int LCORE::LoadGame(const char *file)
 // 0x1000C420: GetLocationText.
 // ---------------------------------------------------------------------------
 
-void LCORE::GetLocationText(CORE_LOCATION *loc, char *out)
+void LCORE::GetLocationText(PLAYER_LOCATION *loc, char *out)
 {
     char locationBuffer[256];
     char locationText[256];
     char name[256];
-    if (!loc->type)
+    if (!loc->m_type)
     {
         strcpy(out, g_vacuumLocationName);
         return;
     }
-    strcpy(name, loc->name);
+    strcpy(name, loc->m_name);
     int len = (int)strlen(name);
     if (len > 0 && name[len - 1] == '_')
         name[len - 1] = 0;
@@ -1110,10 +1110,10 @@ void LCORE::GetLocationText(CORE_LOCATION *loc, char *out)
             CloseHandle(f);
         }
     }
-    switch (loc->type)
+    switch (loc->m_type)
     {
         case 1:
-            if (!loc->name[0])
+            if (!loc->m_name[0])
             {
                 strcpy(out, g_eventText[20]);
                 return;

@@ -32,7 +32,7 @@ void CMainMap::SetMessages(BOOL flag, long message, char *txt)
         m_messageOpen = flag;
         if (flag)
         {
-            g_player->m_time.TimeSet(0.0f);
+            ((MAP_PLAYER_TIME *)&g_player->m_date)->TimeSet(0.0f);
             static_cast<CButton *>(m_buttons[0].widget)->SetEnabledState(0);
             static_cast<CControl *>(m_buttons[11].widget)->SetTitle(g_yes1DefaultTitle);
             static_cast<CControl *>(m_buttons[12].widget)->SetTitle(g_no1DefaultTitle);
@@ -173,11 +173,11 @@ BOOL CMainMap::TryBuntInSea()
 {
     try
     {
-        if (g_player->m_reputationScore < -0x23)
-            g_player->m_reputationScore = -0x23;
-        if (g_player->m_reputationScore < -0x1E)
+        if (g_player->m_profile.m_reputation < -0x23)
+            g_player->m_profile.m_reputation = -0x23;
+        if (g_player->m_profile.m_reputation < -0x1E)
         {
-            int limit = (abs(g_player->m_reputationScore) - 0x1E) * 6;
+            int limit = (abs(g_player->m_profile.m_reputation) - 0x1E) * 6;
             if (limit != 0)
             {
                 if ((int)(rand() % limit) == (limit >> 1))
@@ -207,11 +207,11 @@ void CMainMap::TryBunt()
 {
     try
     {
-        if (g_player->m_reputationScore < -0x23)
-            g_player->m_reputationScore = -0x23;
-        if (g_player->m_reputationScore < 0)
+        if (g_player->m_profile.m_reputation < -0x23)
+            g_player->m_profile.m_reputation = -0x23;
+        if (g_player->m_profile.m_reputation < 0)
         {
-            for (int i = 1; i < abs(g_player->m_reputationScore); ++i)
+            for (int i = 1; i < abs(g_player->m_profile.m_reputation); ++i)
             {
                 if ((rand() % 100) == 0x32)
                 {
@@ -242,11 +242,11 @@ void CMainMap::ProcessButtonYes()
         switch (m_messageType)
         {
             case 0x21:
-                g_player->m_reputationScore -= 5;
+                g_player->m_profile.m_reputation -= 5;
                 m_pendingMessage = 0xB;
                 break;
             case 6:
-                if (m_crewSalary > g_player->m_gold)
+                if (m_crewSalary > g_player->m_profile.m_items[0])
                 {
                     m_crewAngryFlag = 1;
                     m_pendingMessage = 0x21;
@@ -254,11 +254,11 @@ void CMainMap::ProcessButtonYes()
                 else
                 {
                     m_crewAngryFlag = 0;
-                    g_player->m_gold -= m_crewSalary;
+                    g_player->m_profile.m_items[0] -= m_crewSalary;
                 }
                 break;
             case 0x20:
-                if (m_crewSalary > g_player->m_gold)
+                if (m_crewSalary > g_player->m_profile.m_items[0])
                 {
                     m_crewAngryFlag = 1;
                     m_pendingMessage = 0x21;
@@ -266,7 +266,7 @@ void CMainMap::ProcessButtonYes()
                 else
                 {
                     m_crewAngryFlag = 0;
-                    g_player->m_gold -= m_crewSalary;
+                    g_player->m_profile.m_items[0] -= m_crewSalary;
                 }
                 break;
             case 0xC:
@@ -306,10 +306,10 @@ long CMainMap::SetReputationMessage()
         int bucket;
         int msg;
         REPUTATION_RANGE range = {10, -3, 3};
-        if (g_player->m_reputationScore < 0)
-            bucket = (g_player->m_reputationScore - 5) / range.step;
+        if (g_player->m_profile.m_reputation < 0)
+            bucket = (g_player->m_profile.m_reputation - 5) / range.step;
         else
-            bucket = (g_player->m_reputationScore + 5) / range.step;
+            bucket = (g_player->m_profile.m_reputation + 5) / range.step;
         if (bucket < range.minLevel)
             bucket = range.minLevel;
         else if (bucket > range.maxLevel)
@@ -384,14 +384,14 @@ void __fastcall CMainMap::ButtonCallback(CButton *b, char *Temp)
                     memset(owner->m_enemyPatterns[1], -1, sizeof(owner->m_enemyPatterns[1]));
                     if (owner->m_messageType == 0x20)
                     {
-                        g_player->m_reputationScore -= 5;
+                        g_player->m_profile.m_reputation -= 5;
                         owner->m_crewAngryFlag = 1;
                         owner->m_pendingMessage = 0xB;
                     }
                     owner->SetMessages(0, 0, 0);
                     if (owner->m_messageType == 6)
                     {
-                        g_player->m_reputationScore -= 5;
+                        g_player->m_profile.m_reputation -= 5;
                         owner->m_crewAngryFlag = 1;
                         owner->m_pendingMessage = 0xB;
                     }
@@ -527,16 +527,18 @@ void __fastcall CMainMap::EditAnchorCallback(CEdit *e, char *Temp)
                 owner->m_timeFactor = 20.0f;
                 if (owner->m_anchors[owner->m_currentAnchor].island != -2)
                 {
-                    if (owner->m_anchors[owner->m_currentAnchor].island == -1 && g_player->m_time.dateParts[2] == 6)
-                        g_player->m_time.dateParts[2] = 7;
+                    if (owner->m_anchors[owner->m_currentAnchor].island == -1
+                        && ((MAP_PLAYER_TIME *)&g_player->m_date)->dateParts[2] == 6)
+                        ((MAP_PLAYER_TIME *)&g_player->m_date)->dateParts[2] = 7;
                 }
-                else if (g_player->m_time.dateParts[2] == 0x12)
+                else if (((MAP_PLAYER_TIME *)&g_player->m_date)->dateParts[2] == 0x12)
                 {
-                    g_player->m_time.dateParts[2] = 0x13;
+                    ((MAP_PLAYER_TIME *)&g_player->m_date)->dateParts[2] = 0x13;
                 }
                 if (owner->m_anchors[owner->m_currentAnchor].island > 0)
-                    owner->m_anchorExpireDay =
-                        (dword)(g_player->m_time.dateParts[3] + owner->m_anchors[owner->m_currentAnchor].island) % 0x1F;
+                    owner->m_anchorExpireDay = (dword)(((MAP_PLAYER_TIME *)&g_player->m_date)->dateParts[3]
+                                                       + owner->m_anchors[owner->m_currentAnchor].island)
+                                               % 0x1F;
                 owner->DrawAnchors();
                 owner->SetMessages(1, 7, owner->m_messages[7].text);
                 g_firstMovePending = 0;

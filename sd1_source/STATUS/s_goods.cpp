@@ -164,7 +164,7 @@ void CSGoods::Init()
         int visible = 0;
         for (int goodSlot = 0; goodSlot < 32; ++goodSlot)
         {
-            if (g_player->m_goods[goodSlot] > 0)
+            if (g_player->m_ship.m_goods[goodSlot] > 0)
                 m_goodIndexList[visible++] = goodSlot;
         }
         m_goodVisibleCount = visible;
@@ -235,7 +235,7 @@ void CSGoods::Start()
         m_pendingAmount = 0;
         for (int goodSlot = 0; goodSlot < 32; ++goodSlot)
         {
-            if (g_player->m_goods[goodSlot] > 0)
+            if (g_player->m_ship.m_goods[goodSlot] > 0)
                 m_goodIndexList[visible++] = goodSlot;
         }
         m_goodVisibleCount = visible;
@@ -315,12 +315,13 @@ long CSGoods::CalculateVirtualWeight()
             int idx = m_goodIndexList[listIndex];
             if (m_goods[idx].m_type != 1)
             {
-                total += m_goods[idx].m_weight * g_player->m_goods[idx];
+                total += m_goods[idx].m_weight * g_player->m_ship.m_goods[idx];
             }
             else
             {
-                total = (long)((double)g_player->m_goods[idx] * (double)m_goods[idx].m_weight * g_cargoWeightScale
-                               + (double)total);
+                total =
+                    (long)((double)g_player->m_ship.m_goods[idx] * (double)m_goods[idx].m_weight * g_cargoWeightScale
+                           + (double)total);
             }
         }
     }
@@ -365,12 +366,13 @@ void CSGoods::DrawTovars()
 
                 STATUS_DrawText(g_uiFont, fontName, fontSize + 2, m_canvasSurface, m_xTovarOnBoard, y, 2, 1,
                                 m_editShipTovars->m_color, g_strFormatInt_49,
-                                g_player->m_goods[m_goodIndexList[row]]
+                                g_player->m_ship.m_goods[m_goodIndexList[row]]
                                     / ((m_goods[m_goodIndexList[row]].m_type == 1) ? 20 : 1)
                                     * m_goods[m_goodIndexList[row]].m_weight);
 
                 STATUS_DrawText(g_uiFont, fontName, fontSize + 2, m_canvasSurface, m_xTovarPrice, y, 2, 1,
-                                m_editShipTovars->m_color, g_strFormatInt_50, g_player->m_goods[m_goodIndexList[row]]);
+                                m_editShipTovars->m_color, g_strFormatInt_50,
+                                g_player->m_ship.m_goods[m_goodIndexList[row]]);
             }
         }
 
@@ -550,7 +552,7 @@ void __fastcall CSGoods::ButtonCallback(CButton *b, char *Temp)
             {
                 case BUTTON_OK:
                 {
-                    g_player->m_goods[self->m_goodIndexList[self->m_selectedIndex]] -= self->m_pendingAmount;
+                    g_player->m_ship.m_goods[self->m_goodIndexList[self->m_selectedIndex]] -= self->m_pendingAmount;
                     self->m_pendingAmount = 0;
                     self->m_editThrow->SetIntText(0);
                     self->m_rebuild = 1;
@@ -570,7 +572,7 @@ void __fastcall CSGoods::ButtonCallback(CButton *b, char *Temp)
                     int increase = step * count;
                     self->m_pendingAmount += increase;
                     int idx = self->m_goodIndexList[self->m_selectedIndex];
-                    int amount = g_player->m_goods[idx];
+                    int amount = g_player->m_ship.m_goods[idx];
                     if (self->m_pendingAmount > amount)
                         self->m_pendingAmount = amount;
                     self->m_editThrow->SetIntText(self->m_pendingAmount);

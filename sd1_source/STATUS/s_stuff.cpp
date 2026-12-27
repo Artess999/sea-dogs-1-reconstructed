@@ -8,7 +8,7 @@
 #include "s_stuff.h"
 #include "ui_2d.h"
 
-static STUFF_PLAYER_VIEW *PlayerView(STATUS_PLAYER *player)
+static STUFF_PLAYER_VIEW *PlayerView(PLAYER *player)
 {
     return (STUFF_PLAYER_VIEW *)player;
 }
@@ -234,8 +234,8 @@ void CSStuff::Init()
         {
             if (g_player->m_children[childIndex])
             {
-                g_player->m_children[childIndex]->m_crewCur = g_player->m_children[childIndex]->m_crewMax;
-                g_player->m_children[childIndex]->m_crewRatio = 1.0f;
+                g_player->m_children[childIndex]->m_ship.m_crewCur = g_player->m_children[childIndex]->m_ship.m_crewMax;
+                g_player->m_children[childIndex]->m_ship.m_crewRatio = 1.0f;
             }
         }
     }
@@ -262,9 +262,9 @@ void CSStuff::Start()
             Init();
             m_initialized = 1;
         }
-        g_playerRankNumPtr = &g_player->m_rankNum;
-        g_playerCrewPtr = &g_player->m_crewCur;
-        g_playerGoldPtr = &g_player->m_items[0];
+        g_playerRankNumPtr = &g_player->m_profile.m_rankNum;
+        g_playerCrewPtr = &g_player->m_ship.m_crewCur;
+        g_playerGoldPtr = &g_player->m_profile.m_items[0];
         g_partyShipIndex = STATUS_FindShipIndex(g_player);
         m_lastOfficerDesc = -1;
         m_lastSkillDesc = -1;
@@ -341,7 +341,7 @@ void CSStuff::DrawSkills()
 
             otherPoints = 0;
             GetSkills(row, &ownPoints, &otherPoints);
-            otherPoints -= g_player->m_level;
+            otherPoints -= g_player->m_block.m_level;
             if (otherPoints != 0)
             {
                 sign = (otherPoints > 0) ? g_skillPointsPlus : g_skillPointsMinus;
@@ -422,7 +422,7 @@ void CSStuff::DrawOfficers()
     while (start < 6)
     {
         int slot;
-        STATUS_PLAYER *officer;
+        PLAYER *officer;
         int blockHeight;
         RECT rowRect;
         int skillLineHeight;
@@ -476,7 +476,7 @@ void CSStuff::DrawOfficers()
             skillLineHeight = 0;
             g_uiFont->MeasureText(m_labelOfficerSkill.m_fontName, m_labelOfficerSkill.m_fontSize, 0, g_strSampleAaa, 0,
                                   &skillLineHeight);
-            statPtr = &officer->m_stats[0];
+            statPtr = &officer->m_block.m_stats[0];
             skillName = &m_skillName[0][0];
             skillIndex = 0;
             do
@@ -951,7 +951,8 @@ void __fastcall CSStuff::ButtonCallback(CButton *b, char *Temp)
                             break;
                     }
                     self->m_rebuild = 1;
-                    g_player->m_crewRatio = (float)g_player->m_crewCur / (float)g_player->m_crewMax;
+                    g_player->m_ship.m_crewRatio =
+                        (float)g_player->m_ship.m_crewCur / (float)g_player->m_ship.m_crewMax;
                     self->m_crewMode = 0;
                     self->m_crewAmount = 0;
                     break;

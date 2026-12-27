@@ -8,15 +8,15 @@
 // comments).  These are the pieces CSShip calls that are shared with the other
 // STATUS panels.
 // ---------------------------------------------------------------------------
-int __fastcall STATUS_FindShipIndex(STATUS_PLAYER *player);    // 0x10006CF0
-int __fastcall STATUS_CalcCargoWeight(STATUS_PLAYER *player);  // 0x10006E80
+int __fastcall STATUS_FindShipIndex(PLAYER *player);           // 0x10006CF0
+int __fastcall STATUS_CalcCargoWeight(PLAYER *player);         // 0x10006E80
 void __fastcall STATUS_ScaleRect(RECT *rect);                  // 0x10012BA0
 void __fastcall LoadTextFromFile(char *fileName, void *buffer,
                                  unsigned int elementSize);             // 0x10012E90
 void __fastcall STATUS_EditTextCallback(CEdit *edit, UI_PANEL *panel);  // 0x100068C0
 
 // ---------------------------------------------------------------------------
-// Player fields the ship panel reads.  STATUS_PLAYER in STATUS.h does not
+// Player fields the ship panel reads.  PLAYER in STATUS.h does not
 // expose the ship-name / weapon-array offsets at their physical positions, so
 // this view carries the named fields; offsets follow the reference exactly.
 // ---------------------------------------------------------------------------

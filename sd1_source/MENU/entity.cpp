@@ -185,10 +185,10 @@ long MenuEntity::Execute(dword delta)
 
         g_defaultFaceImage = (dword)LoadImageCached(g_strFace0Tga, g_strFaces);
 
-        MENU_PLAYER *player = reinterpret_cast<MENU_PLAYER *>(g_gameObject);
-        g_playerItems = reinterpret_cast<dword>(&player->m_profile.items[0]);
-        strcpy(g_strJonhGorynuch, player->m_profile.title);
-        g_playerExperience = (dword)player->m_profile.experience;
+        PLAYER *player = reinterpret_cast<PLAYER *>(g_gameObject);
+        g_playerItems = reinterpret_cast<dword>(&player->m_profile.m_items[0]);
+        strcpy(g_strJonhGorynuch, player->m_profile.m_title);
+        g_playerExperience = (dword)player->m_profile.m_experience;
     }
 
     if (g_screenSwitchPending)

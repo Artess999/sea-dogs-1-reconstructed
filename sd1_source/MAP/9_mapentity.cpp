@@ -81,7 +81,7 @@ void MAP_PLAYER_TIME::TimeUpdate(int deltaTime)
     }
 }
 
-int MAP_PLAYER::GetGoods(const char *name)
+int PLAYER::GetGoods(const char *name)
 {
     if (m_goodsNames)
     {
@@ -94,20 +94,20 @@ int MAP_PLAYER::GetGoods(const char *name)
             {
                 if (index < 0 || index >= 0x80)
                     return 0;
-                return m_goods[index];
+                return m_ship.m_goods[index];
             }
         }
     }
     return 0;
 }
 
-void MAP_PLAYER::PlayerUpdate(int timeValue)
+void PLAYER::PlayerUpdate(int timeValue)
 {
-    m_time.TimeUpdate(timeValue);
+    ((MAP_PLAYER_TIME *)&m_date)->TimeUpdate(timeValue);
     m_state &= ~4;
-    if (m_experience >= m_nextRank)
+    if (m_profile.m_experience >= m_nextRank)
     {
-        int count = ++m_rankNum;
+        int count = ++m_profile.m_rankNum;
         int delay;
         for (int i = 0; i < count; ++i)
         {
@@ -121,20 +121,20 @@ void MAP_PLAYER::PlayerUpdate(int timeValue)
     }
 }
 
-int MAP_PLAYER::GetSkill(int index)
+int PLAYER::GetSkill(int index)
 {
     if (index == 9)
-        return m_level;
+        return m_block.m_level;
     if (index < 0 || index >= 9)
         return 1;
-    int result = m_stats[index];
+    int result = m_block.m_stats[index];
     for (int i = 0; i < 6; ++i)
     {
-        MAP_PLAYER_FLEET_SUB *sub = m_officerStats[i];
+        MAP_PLAYER_FLEET_SUB *sub = (MAP_PLAYER_FLEET_SUB *)m_slots[i];
         if (sub)
             result += sub->unk_83C[index];
     }
-    result -= m_level;
+    result -= m_block.m_level;
     if (result < 0)
         result = 0;
     return result;
@@ -275,10 +275,10 @@ long MAP::Execute(dword delta)
 {
     if (!g_player)
     {
-        g_player = (MAP_PLAYER *)m_owner;
+        g_player = (PLAYER *)m_owner;
         if (!g_player)
             return 0;
-        g_playerMonth = g_player->m_time.dateParts[4];
+        g_playerMonth = ((MAP_PLAYER_TIME *)&g_player->m_date)->dateParts[4];
     }
     if (g_mapActive)
     {

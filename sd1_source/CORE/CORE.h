@@ -18,23 +18,14 @@
 #include "sound_api.h"
 #include "engine_views.h"
 #include "game_date.h"
+#include "player_types.h"
 
 class LOG;
-class PLAYER;
-class CORE_PLAYER;
-struct CORE_PLAYER_SAVE;
 
 struct CORE_ARG_DESC
 {
     char *name;
     char *type;
-};
-
-struct CORE_LOCATION
-{
-    char name[64];
-    int type;
-    int unk_44;
 };
 
 #include "CORE_data.h"
@@ -49,117 +40,6 @@ void __cdecl CORE_Trace(void *self, const char *fmt, ...);
 // ---------------------------------------------------------------------------
 // IDF record reader (0x1000D770..0x1000DD70).
 // ---------------------------------------------------------------------------
-
-// ---------------------------------------------------------------------------
-// Player record (0x1000DF10..0x1000E8E0).
-// ---------------------------------------------------------------------------
-class CORE_PLAYER;
-
-struct CORE_PLAYER_PROFILE
-{
-    char title[0x20];        // +0x000 (player+0x178)
-    char name[0x20];         // +0x020 (player+0x198)
-    int unk_040;             // +0x040 (player+0x1B8)
-    int nodeHandle;          // +0x044 (player+0x1BC)
-    int unk_048;             // +0x048 (player+0x1C0)
-    int isPlayer;            // +0x04C (player+0x1C4)
-    int nation;              // +0x050 (player+0x1C8)
-    int rankNum;             // +0x054 (player+0x1CC) rank number
-    int experience;          // +0x058 (player+0x1D0) experience points
-    int items[128];          // +0x05C (player+0x1D4)
-    int relation;            // +0x25C (player+0x3D4) relations.idf record index
-    int reputation;          // +0x260 (player+0x3D8) reputation score
-    int originalNation;      // +0x264 (player+0x3DC)
-    int freeSkillPoints;     // +0x268 (player+0x3E0) unspent skill points
-    int flags;               // +0x26C (player+0x3E4)
-    char model[0x20];        // +0x270 (player+0x3E8)
-    char shipName[0x20];     // +0x290 (player+0x408)
-    char dialog[0x40];       // +0x2B0 (player+0x428)
-    CORE_LOCATION location;  // +0x2F0 (player+0x468)
-};
-
-// Ship crew/officer block at player+0x4B0 (0x24 bytes, also stored at the end
-// of RESOURCE/SHIPS/*.shp; TOOLS_SHIPEDITOR writes it as its skills block).
-struct CORE_SHIP_SKILLS
-{
-    int unk_000[3];        // +0x000 .. +0x00B (player+0x4B0 .. +0x4BB)
-    int soldierSkill;      // +0x00C (player+0x4BC)
-    int cannoneerSkill;    // +0x010 (player+0x4C0)
-    int sailorSkill;       // +0x014 (player+0x4C4)
-    float soldierValue;    // +0x018 (player+0x4C8)
-    float cannoneerValue;  // +0x01C (player+0x4CC)
-    float sailorValue;     // +0x020 (player+0x4D0)
-};
-
-struct CORE_SHIP_DATA
-{
-    byte unk_000[4];        // +0x000 (player+0x4D4 .. +0x4D7)
-    char m_shipName[0x20];  // +0x004 (player+0x4D8 .. +0x4F7)
-    char model[0x20];       // +0x024 .. +0x043 (player+0x4F8 .. +0x517) ship model filename
-    int hullMax;            // +0x044 (player+0x518)
-    int hullCur;            // +0x048 (player+0x51C)
-    float hullRatio;        // +0x04C (player+0x520)
-    int crewMax;            // +0x050 (player+0x524)
-    int crewMin;            // +0x054 (player+0x528) minimum crew
-    int crewCur;            // +0x058 (player+0x52C)
-    float crewRatio;        // +0x05C (player+0x530)
-    char ammoName[0x20];    // +0x060 .. +0x07F (player+0x534 .. +0x553) loaded ammo
-    int weaponIndex;        // +0x080 (player+0x554) cannon weapon type index
-    byte unk_558[8];        // +0x084 .. +0x08B (player+0x558 .. +0x55F)
-    int goods[128];         // +0x08C (player+0x560)
-    byte unk_28C[0x60];     // +0x28C .. +0x2EB
-    int shipClass;          // +0x2EC (player+0x7C0) ship class (7 = special)
-};
-
-// One broadside slot at player+0x7C4 (5 entries x 8 bytes).
-struct CORE_SHIP_BORT
-{
-    int count;       // +0x000 (player+0x7C4) broadside gun count / fort cannon count
-    float progress;  // +0x004 (player+0x7C8) reload progress 0..1
-};
-
-// Rig state at player+0x7EC (0x50 bytes).
-struct CORE_SHIP_RIG
-{
-    dword unk_00;         // +0x000 (player+0x7EC)
-    int maxRig;           // +0x004 (player+0x7F0) sail segment count
-    float curRig;         // +0x008 (player+0x7F4) current rig HP
-    float rigRatio;       // +0x00C (player+0x7F8) curRig / maxRig
-    dword rigDamage[16];  // +0x010 .. +0x04F (player+0x7FC .. +0x83B) per-segment damage bits
-};
-
-struct CORE_PLAYER_HEADER
-{
-    CORE_PLAYER *pointer;  // +0x00
-    char name[32];         // +0x04
-};
-
-struct CORE_PLAYER_BLOCK
-{
-    int stats[9];      // +0x000 skill ranks (player+0x83C .. +0x85F)
-    int level;         // +0x024 (player+0x860) computed ship/character level penalty
-    int flags;         // +0x028 (player+0x864)
-    int unk_02C[117];  // +0x02C (player+0x868 .. +0xA3B)
-};
-
-struct CORE_PLAYER_SAVE
-{
-    dword size;                   // 0
-    int state;                    // 1
-    CORE_PLAYER *parent;          // 2
-    CORE_PLAYER *children[8];     // 3
-    int unk_14C[8];               // 11
-    int unk_16C[3];               // 19
-    CORE_PLAYER_PROFILE profile;  // 22 (206 dwords)
-    CORE_SHIP_SKILLS shipSkills;  // 228 (9 dwords)
-    CORE_SHIP_DATA ship;          // 237 (188 dwords)
-    CORE_SHIP_BORT borts[5];      // 425 (10 dwords)
-    CORE_SHIP_RIG rig;            // 435 (20 dwords)
-    dword date[6];                // 455
-    CORE_PLAYER_BLOCK block;      // 461 (128 dwords)
-    int slot;                     // 589
-    CORE_PLAYER *slots[6];        // 590
-};
 
 // ---------------------------------------------------------------------------
 // Dialogue file state machine embedded in CORE_ACTION (+0x130).
@@ -198,74 +78,6 @@ public:
     dword unk_11A4[1];              // +0x11A4
 };
 
-class CORE_PLAYER : public Entity
-{
-public:
-    CORE_PLAYER();
-
-    virtual ~CORE_PLAYER()
-    {
-    }
-
-    void SetNameTables(char *goodsNames, char *itemNames);
-    int GetGoods(const char *name);
-    int AddGoods(const char *name, int amount);
-    int GetItem(const char *name);
-    int AddItem(const char *name, int amount);
-    int TakeItem(const char *name, int amount);
-    int FindChild(CORE_PLAYER *child);
-    int AddChild(CORE_PLAYER *child);
-    int RemoveChild(CORE_PLAYER *child);
-    CORE_PLAYER_SAVE *SaveToBuffer(dword *size);
-    int LoadFromBuffer(CORE_PLAYER_SAVE *buffer);
-    CORE_PLAYER_SAVE *SaveRecord(dword *size);
-    int LoadRecord(CORE_PLAYER_SAVE *buffer);
-    int UpdateExperience(int delta);
-    int SetChildSlot(CORE_PLAYER *other);
-    int RemoveChildSlot(CORE_PLAYER *other);
-    int FindChildSlot(CORE_PLAYER *other);
-
-    int GetNodeHandle() const
-    {
-        return m_profile.nodeHandle;
-    }
-
-    void SetNodeHandle(int handle)
-    {
-        m_profile.nodeHandle = handle;
-    }
-
-    byte unk_004[0x80];             // +0x004 .. +0x083
-    int m_nextRank;                 // +0x084 experience required for next rank
-    int m_levelUpPending;           // +0x088
-    dword unk_08C;                  // +0x08C
-    dword *m_pMarqueStates;         // +0x090
-    int m_stateFlags;               // +0x094
-    dword unk_098;                  // +0x098
-    dword *m_pWorldTable;           // +0x09C shared world/island table header (islands_x.idf)
-    dword unk_0A0;                  // +0x0A0
-    dword unk_0A4;                  // +0x0A4
-    dword unk_0A8;                  // +0x0A8
-    int m_state;                    // +0x0AC
-    GAME_DATE m_date;               // +0x0B0 .. +0x10B
-    byte unk_10C[0x1C];             // +0x10C .. +0x127
-    CORE_PLAYER *m_parent;          // +0x128
-    CORE_PLAYER *m_children[8];     // +0x12C .. +0x14B
-    int unk_14C[8];                 // +0x14C .. +0x16B
-    int unk_16C[3];                 // +0x16C .. +0x177
-    CORE_PLAYER_PROFILE m_profile;  // +0x178 .. +0x4AF
-    CORE_SHIP_SKILLS m_shipSkills;  // +0x4B0 .. +0x4D3
-    CORE_SHIP_DATA m_ship;          // +0x4D4 .. +0x7C3
-    CORE_SHIP_BORT m_borts[5];      // +0x7C4 .. +0x7EB
-    CORE_SHIP_RIG m_rig;            // +0x7EC .. +0x83B
-    CORE_PLAYER_BLOCK m_block;      // +0x83C .. +0xA3B
-    int m_slot;                     // +0xA3C
-    CORE_PLAYER *m_slots[6];        // +0xA40 .. +0xA57
-    char *m_goodsNames;             // +0xA58
-    char *m_itemNames;              // +0xA5C
-};
-
-// ---------------------------------------------------------------------------
 // Quest record file (0x1000E900..0x1000ECB0).
 // ---------------------------------------------------------------------------
 class CORE_SCRIPT
@@ -314,7 +126,7 @@ public:
     {
     }
 
-    int SetData(CORE_PLAYER *current, CORE_PLAYER **players, int count, int audioService);
+    int SetData(PLAYER *current, PLAYER **players, int count, int audioService);
     void LogMessage(int, const char *text);
     void LogActionMessage(const char *text);
     void SetInterface(VAPI *api, int interfaceValue);
@@ -323,14 +135,14 @@ public:
     void GetGoodsText(char *name, const char *key, char *out);
     int FindCommand(char *text, dword *outPos);
     int FindArgDesc(char *text, dword *outPos);
-    int ParseLocation(CORE_LOCATION *out, char *text);
+    int ParseLocation(PLAYER_LOCATION *out, char *text);
 
     VAPI *m_api;                   // +0x004
     VAPI *m_dispatch;              // +0x008
     int m_audioService;            // +0x00C
     int m_msgTerminal;             // +0x010
-    CORE_PLAYER *m_currentPlayer;  // +0x014
-    CORE_PLAYER **m_players;       // +0x018
+    PLAYER *m_currentPlayer;       // +0x014
+    PLAYER **m_players;            // +0x018
     int m_playerCount;             // +0x01C
     int m_logEnabled;              // +0x020
     char m_text[260];              // +0x024 .. +0x127
@@ -380,14 +192,14 @@ struct CORE_PACKET
     dword unk_00;         // +0x00
     dword command;        // +0x04
     dword unk_08;         // +0x08
-    CORE_PLAYER *dialogPlayer;  // +0x0C
+    PLAYER *dialogPlayer;  // +0x0C
     dword argument;       // +0x10
 
     union
     {
         char data[1];  // +0x14
-        CORE_PLAYER *player;
-        CORE_LOCATION location;
+        PLAYER *player;
+        PLAYER_LOCATION location;
     };
 };
 
@@ -395,7 +207,7 @@ struct CORE_PACKET
 union CORE_PACKET_FIELD
 {
     dword value;
-    CORE_PLAYER *player;
+    PLAYER *player;
 };
 
 struct CORE_UI_NODE;
@@ -407,7 +219,7 @@ struct CORE_UI_NODE
     byte unk_008[0x24];        // +0x008 .. +0x02B
     int unk_2C;                // +0x02C
     byte unk_030[0x20];        // +0x030 .. +0x04F
-    CORE_PLAYER *player;       // +0x050
+    PLAYER *player;            // +0x050
     byte unk_054[0xEC];        // +0x054 .. +0x13F
     int fieldValues[6];        // +0x140 .. +0x157
     int data[54];              // +0x158 .. +0x22F
@@ -425,7 +237,7 @@ struct CORE_CHAR_RECORD
 {
     int active;           // +0x00
     int unk_04;           // +0x04
-    CORE_PLAYER *player;  // +0x08
+    PLAYER *player;       // +0x08
     int unk_0C;           // +0x0C
     int data[54];         // +0x10 .. +0xE7
 };
@@ -454,7 +266,7 @@ struct CORE_CORE_TABLE
 struct CORE_TOWN_RECORD
 {
     int index;            // +0x00
-    CORE_PLAYER *player;  // +0x04
+    PLAYER *player;       // +0x04
     int active;           // +0x08
     int data[4];          // +0x0C
 };
@@ -499,7 +311,7 @@ public:
     int LoadMain(char *logic_name, char *sub_name);          // 0x100078B0
     int LoadSublevel(char *logic_name, PLAYER *sub_PTR);     // 0x10007F00
     int LoadCharacters();                                    // 0x100083C0
-    int OpenDialogTerminal(CORE_PLAYER *player);             // 0x10008C00
+    int OpenDialogTerminal(PLAYER *player);                  // 0x10008C00
     int LoadQuest(const char *name, int loadAction);         // 0x10008DC0
     int AdvanceStoryLine(long sl_index);                     // 0x10008F00
     int SetStoryLineQuest(char *story_name, char *quest_name);  // 0x100090F0
@@ -511,10 +323,10 @@ public:
     int LoadGame(const char *file);                          // 0x1000B0F0
     int ReadChunk(HANDLE hFile);                             // 0x1000AFD0
     int SaveDialogFiles(HANDLE hFile);                       // 0x1000BE30
-    CORE_PLAYER *FindPlayerByLocation(CORE_LOCATION *loc);   // 0x1000BF90
+    PLAYER *FindPlayerByLocation(PLAYER_LOCATION *loc);      // 0x1000BF90
     int CORE_CompressFile(const char *src, const char *dst);    // 0x1000C000
     int CORE_DecompressFile(const char *src, const char *dst);  // 0x1000C210
-    void GetLocationText(CORE_LOCATION *loc, char *out);     // 0x1000C420
+    void GetLocationText(PLAYER_LOCATION *loc, char *out);      // 0x1000C420
     void SetPause(int pause);                                // 0x1000C690
     int UpdateLoadingScreen();                               // 0x1000C810
     void SaveAuto();                                         // 0x1000C950
@@ -532,13 +344,13 @@ public:
     API2D *m_renderer;             // +0x08C
     SOUND_API *m_audio;            // +0x090
     void *m_movieApi;              // +0x094 GetService(-1, 4): engine SERVER_API_4 movie interface (m_api4)
-    CORE_PLAYER **m_players;       // +0x098
+    PLAYER **m_players;            // +0x098
     PLAYER *m_subPlayer;           // +0x09C sublevel PLAYER pointer (trace: sub_PTR)
     int m_playerCount;             // +0x0A0
     int unk_A4;                    // +0x0A4
     int m_selectedPlayer;          // +0x0A8
-    CORE_LOCATION m_location;      // +0x0AC .. +0x0F3
-    CORE_LOCATION m_prevLocation;  // +0x0F4 .. +0x13B
+    PLAYER_LOCATION m_location;    // +0x0AC .. +0x0F3
+    PLAYER_LOCATION m_prevLocation;  // +0x0F4 .. +0x13B
     LCORE_SLOT m_slots[3];         // +0x13C .. +0x21F
     int m_mode;                    // +0x220
     int m_state;                   // +0x224

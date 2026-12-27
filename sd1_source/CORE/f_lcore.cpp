@@ -61,7 +61,7 @@ LCORE::~LCORE()
     {
         for (i = 0; i < m_playerCount; ++i)
         {
-            CORE_PLAYER *p = m_players[i];
+            PLAYER *p = m_players[i];
             if (p)
                 delete p;
         }
@@ -161,7 +161,7 @@ BOOL LCORE::Init(void *_API)
         LoadCharacterFiles();
         m_returnToMenu = 0;
         if (m_selectedPlayer >= 0)
-            m_location = m_players[m_selectedPlayer]->m_profile.location;
+            m_location = m_players[m_selectedPlayer]->m_profile.m_location;
         m_questCheckPending = 1;
         m_state = 1;
         if (g_menuDefault)
@@ -542,7 +542,7 @@ void LCORE::ClearGameData()
     {
         for (int i = 0; i < m_playerCount; ++i)
         {
-            CORE_PLAYER *p = m_players[i];
+            PLAYER *p = m_players[i];
             if (p)
                 delete p;
         }
@@ -569,10 +569,10 @@ int LCORE::LoadCharacterFiles()
     while (FindNextFileA(hFind, &findData))
         ++m_playerCount;
     FindClose(hFind);
-    CORE_PLAYER_SAVE *buf = (CORE_PLAYER_SAVE *)malloc(fileSize);
+    PLAYER_SAVE *buf = (PLAYER_SAVE *)malloc(fileSize);
     if (!buf)
         return 0;
-    m_players = (CORE_PLAYER **)malloc(4 * m_playerCount);
+    m_players = (PLAYER **)malloc(4 * m_playerCount);
     if (!m_players)
         return 0;
     DWORD read;
@@ -583,7 +583,7 @@ int LCORE::LoadCharacterFiles()
             hFind = FindFirstFileA(fileName, &findData);
         else
             FindNextFileA(hFind, &findData);
-        CORE_PLAYER *p = new CORE_PLAYER;
+        PLAYER *p = new PLAYER;
         m_players[i] = p;
         if (!p)
         {
@@ -601,33 +601,33 @@ int LCORE::LoadCharacterFiles()
         ReadFile(f, buf, fileSize, &read, 0);
         CloseHandle(f);
         m_players[i]->LoadFromBuffer(buf);
-        CORE_PLAYER *current = m_players[i];
-        if (current->m_profile.isPlayer == 1)
+        PLAYER *current = m_players[i];
+        if (current->m_profile.m_isPlayer == 1)
         {
             m_selectedPlayer = i;
-            m_prevLocation = current->m_profile.location;
-            m_prevLocation.type = 0;
+            m_prevLocation = current->m_profile.m_location;
+            m_prevLocation.m_type = 0;
             ENGINE_CONFIG *env = (ENGINE_CONFIG *)m_api->GetGameConfig();
             if (env)
-                m_players[i]->m_block.flags = env->languageMask;
-            if (m_players[i]->m_block.flags & 4)
-                m_players[i]->m_profile.freeSkillPoints = 5;
-            else if (m_players[i]->m_block.flags & 8)
-                m_players[i]->m_profile.freeSkillPoints = 4;
+                m_players[i]->m_block.m_flags = env->languageMask;
+            if (m_players[i]->m_block.m_flags & 4)
+                m_players[i]->m_profile.m_freeSkillPoints = 5;
+            else if (m_players[i]->m_block.m_flags & 8)
+                m_players[i]->m_profile.m_freeSkillPoints = 4;
             else
-                m_players[i]->m_profile.freeSkillPoints = 3;
+                m_players[i]->m_profile.m_freeSkillPoints = 3;
         }
         m_players[i]->SetNameTables(&g_goodsNames[0][0], &g_itemNames[0][0]);
-        CORE_PLAYER *metaPlayer = m_players[i];
+        PLAYER *metaPlayer = m_players[i];
         metaPlayer->m_pMarqueStates = &g_marqueStates[0];
         metaPlayer->m_pWorldTable = &g_worldTable.count;
         int len = (int)strlen(findData.cFileName) + 1;
         if (len > 32)
             len = 32;
-        CORE_PLAYER *namePlayer = m_players[i];
-        memcpy(namePlayer->m_profile.name, findData.cFileName, len);
-        namePlayer->m_profile.name[len - 5] = 0;
-        wsprintfA(fileName, g_shipModelPathFormat, namePlayer->m_profile.shipName);
+        PLAYER *namePlayer = m_players[i];
+        memcpy(namePlayer->m_profile.m_name, findData.cFileName, len);
+        namePlayer->m_profile.m_name[len - 5] = 0;
+        wsprintfA(fileName, g_shipModelPathFormat, namePlayer->m_profile.m_shipName);
         HANDLE ship = CreateFileA(fileName, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
         if (ship != (HANDLE)-1)
         {
@@ -639,8 +639,8 @@ int LCORE::LoadCharacterFiles()
         m_players[i]->UpdateExperience(0);
         m_players[i]->m_date.Set(1601, 6, 12, 17, 0);
         m_players[i]->m_state = 3;
-        if (m_players[i]->m_profile.isPlayer == 1)
-            m_players[i]->m_shipSkills.unk_000[2] = 5;
+        if (m_players[i]->m_profile.m_isPlayer == 1)
+            m_players[i]->m_shipSkills.m_unk_000[2] = 5;
     }
     FindClose(hFind);
     free(buf);
@@ -653,28 +653,28 @@ int LCORE::SyncLocationToPlayers()
 {
     if (m_selectedPlayer < 0)
         return 0;
-    CORE_PLAYER *selected = m_players[m_selectedPlayer];
-    selected->m_profile.location = m_location;
+    PLAYER *selected = m_players[m_selectedPlayer];
+    selected->m_profile.m_location = m_location;
     for (int ci = 1; ci < 8; ++ci)
     {
-        CORE_PLAYER *p = selected->m_children[ci];
+        PLAYER *p = selected->m_children[ci];
         if (p)
         {
-            int locType = m_location.type;
-            p->m_profile.location = m_location;
+            int locType = m_location.m_type;
+            p->m_profile.m_location = m_location;
             if (locType >= 3 && (locType <= 6 || locType == 8))
-                p->m_profile.location.type = 2;
+                p->m_profile.m_location.m_type = 2;
         }
     }
     for (int si = 0; si < 6; ++si)
     {
-        CORE_PLAYER *p = selected->m_slots[si];
+        PLAYER *p = selected->m_slots[si];
         if (p)
         {
-            int locType = m_location.type;
-            p->m_profile.location = m_location;
+            int locType = m_location.m_type;
+            p->m_profile.m_location = m_location;
             if (locType >= 3 && (locType <= 6 || locType == 8))
-                p->m_profile.location.type = 2;
+                p->m_profile.m_location.m_type = 2;
         }
     }
     return 1;

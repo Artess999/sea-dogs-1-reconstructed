@@ -200,7 +200,7 @@ int LCORE::LoadMain(char *logic_name, char *sub_name)
             m_players[m_selectedPlayer]->m_stateFlags = 0;
             settings = (ENGINE_CONFIG *)m_api->GetGameConfig();
             if (settings)
-                m_players[m_selectedPlayer]->m_block.flags = settings->languageMask;
+                m_players[m_selectedPlayer]->m_block.m_flags = settings->languageMask;
         }
         m_previousMode = m_mode;
         ENGINE_CONFIG view;
@@ -254,7 +254,7 @@ int LCORE::LoadMain(char *logic_name, char *sub_name)
         int shaderWidget = coreInterface->CreateEntityDefault(g_shaderWidgetType, 512, 0);
         VAPI_SEND_MESSAGE_OF(coreInterface)(coreInterface, 13, shaderWidget, 0, g_shaderEventArgTypes, 1, 1, 2000);
         if (m_selectedPlayer >= 0)
-            m_location = m_players[m_selectedPlayer]->m_profile.location;
+            m_location = m_players[m_selectedPlayer]->m_profile.m_location;
         strcpy(m_slots[m_mode].name, logic_name);
         m_slots[m_mode].window = coreInterface->CreateEntityDefault(m_slots[m_mode].name, 0, 0);
         coreInterface->SetControlledEntity(m_slots[m_mode].window);
@@ -403,7 +403,7 @@ int LCORE::LoadSublevel(char *logic_name, PLAYER *sub_PTR)
 
 union CORE_NODE_POINTER
 {
-    CORE_PLAYER *player;
+    PLAYER *player;
     CORE_UI_NODE *node;
 };
 
@@ -411,11 +411,11 @@ static int PlayerLocationMatches(LCORE *core, int i)
 {
     if (i < 0 || i >= core->m_playerCount)
         return 0;
-    if (core->m_players[i]->m_profile.location.type == 0)
+    if (core->m_players[i]->m_profile.m_location.m_type == 0)
         return 0;
-    if (core->m_location.type != core->m_players[i]->m_profile.location.type)
+    if (core->m_location.m_type != core->m_players[i]->m_profile.m_location.m_type)
         return 0;
-    if (_strcmpi(core->m_location.name, core->m_players[i]->m_profile.location.name))
+    if (_strcmpi(core->m_location.m_name, core->m_players[i]->m_profile.m_location.m_name))
         return 0;
     return 1;
 }
@@ -434,15 +434,15 @@ int LCORE::LoadCharacters()
     {
         CheckMarques();
         if (m_selectedPlayer >= 0)
-            m_location = m_players[m_selectedPlayer]->m_profile.location;
+            m_location = m_players[m_selectedPlayer]->m_profile.m_location;
         iface = m_slots[m_mode].iface;
         for (playerIdx = 0; playerIdx < m_playerCount; ++playerIdx)
         {
             if (m_players[playerIdx])
             {
-                m_players[playerIdx]->m_ship.goods[0] = 0;
-                m_players[playerIdx]->m_ship.goods[1] = 0;
-                m_players[playerIdx]->m_ship.goods[2] = 0;
+                m_players[playerIdx]->m_ship.m_goods[0] = 0;
+                m_players[playerIdx]->m_ship.m_goods[1] = 0;
+                m_players[playerIdx]->m_ship.m_goods[2] = 0;
             }
         }
         if (!m_loadedLandWorld)
@@ -451,14 +451,14 @@ int LCORE::LoadCharacters()
             {
                 for (playerIdx = 0; playerIdx < m_playerCount; ++playerIdx)
                 {
-                    playerFlag = m_players[playerIdx]->m_profile.flags & 1;
+                    playerFlag = m_players[playerIdx]->m_profile.m_flags & 1;
                     if (playerFlag)
                     {
                         m_players[playerIdx]->m_state = 3;
-                        m_players[playerIdx]->m_ship.hullCur = m_players[playerIdx]->m_ship.hullMax;
-                        m_players[playerIdx]->m_ship.hullRatio = 1.0f;
-                        m_players[playerIdx]->m_ship.crewCur = m_players[playerIdx]->m_ship.crewMax;
-                        m_players[playerIdx]->m_ship.crewRatio = 1.0f;
+                        m_players[playerIdx]->m_ship.m_hullCur = m_players[playerIdx]->m_ship.m_hullMax;
+                        m_players[playerIdx]->m_ship.m_hullRatio = 1.0f;
+                        m_players[playerIdx]->m_ship.m_crewCur = m_players[playerIdx]->m_ship.m_crewMax;
+                        m_players[playerIdx]->m_ship.m_crewRatio = 1.0f;
                     }
                     if ((m_players[playerIdx]->m_state & 1) == 0 || (m_players[playerIdx]->m_state & 2) == 0)
                     {
@@ -616,7 +616,8 @@ int LCORE::LoadCharacters()
 // inline strlen scan and the filename argument push after the scan address
 // setup; VC6 /Ow reproduces that scheduling for this function.
 #pragma optimize("w", on)
-int LCORE::OpenDialogTerminal(CORE_PLAYER *player)
+
+int LCORE::OpenDialogTerminal(PLAYER *player)
 {
     VAPI *iface = m_slots[m_mode].iface;
     if (m_selectedPlayer < 0)
@@ -636,8 +637,8 @@ int LCORE::OpenDialogTerminal(CORE_PLAYER *player)
         return 0;
     m_dialogWindow = iface->CreateEntityDefault(g_dialogTerminalWindowTitle, 512, 0);
     VAPI_SEND_MESSAGE_OF(iface)(iface, 32, 0, 0, 0);
-    wsprintfA(NewFileName, g_dialogCharacterPathFormat, m_players[idx]->m_profile.name,
-              m_players[idx]->m_profile.dialog);
+    wsprintfA(NewFileName, g_dialogCharacterPathFormat, m_players[idx]->m_profile.m_name,
+              m_players[idx]->m_profile.m_dialog);
     NewFileName[strlen(NewFileName) - 2] = 0;
     if (VAPI_SEND_MESSAGE_OF(iface)(iface, 8, m_dialogWindow, m_id, g_dialogDataArgType, strlen(NewFileName) + 1,
                                     NewFileName))
@@ -649,7 +650,7 @@ int LCORE::OpenDialogTerminal(CORE_PLAYER *player)
     }
     VAPI_SEND_MESSAGE_OF(iface)(iface, 6, m_dialogWindow, m_id, g_argTypeDialogTerminal, 0);
     m_api->SetupCursor(1, 0);
-    m_audio->PlaySoundByName(m_players[idx]->m_profile.name, 0, 0);
+    m_audio->PlaySoundByName(m_players[idx]->m_profile.m_name, 0, 0);
     return 1;
 }
 
@@ -848,8 +849,8 @@ void LCORE::CheckQuests()
                         dword value;
                         memcpy(&value, cursor, sizeof(value));
                         cursor += sizeof(value);
-                        CORE_PLAYER *cur = m_players[m_selectedPlayer];
-                        if (cur->m_profile.rankNum >= (int)value)
+                        PLAYER *cur = m_players[m_selectedPlayer];
+                        if (cur->m_profile.m_rankNum >= (int)value)
                             AdvanceStoryLine(scriptIdx);
                         break;
                     }
@@ -860,11 +861,11 @@ void LCORE::CheckQuests()
                         dword len = *(const dword *)(cursor - sizeof(dword));
                         memcpy(name, cursor, len);
                         int count = m_playerCount;
-                        CORE_PLAYER **players = m_players;
+                        PLAYER **players = m_players;
                         int idx = -1;
                         for (int j = 0; j < count; ++j)
                         {
-                            if (!strcmp(players[j]->m_profile.name, name))
+                            if (!strcmp(players[j]->m_profile.m_name, name))
                             {
                                 idx = j;
                                 break;
@@ -881,7 +882,7 @@ void LCORE::CheckQuests()
                         int slot;
                         memcpy(&slot, cursor, sizeof(slot));
                         cursor += sizeof(slot);
-                        CORE_PLAYER *cur = m_players[m_selectedPlayer];
+                        PLAYER *cur = m_players[m_selectedPlayer];
                         if (slot >= 0 && slot < 6 && cur->m_slots[slot])
                             AdvanceStoryLine(scriptIdx);
                         break;
@@ -892,8 +893,8 @@ void LCORE::CheckQuests()
                         dword value;
                         memcpy(&value, cursor, sizeof(value));
                         cursor += sizeof(value);
-                        CORE_PLAYER *cur = m_players[m_selectedPlayer];
-                        if (cur->m_profile.reputation >= (int)value)
+                        PLAYER *cur = m_players[m_selectedPlayer];
+                        if (cur->m_profile.m_reputation >= (int)value)
                             AdvanceStoryLine(scriptIdx);
                         break;
                     }
@@ -905,7 +906,7 @@ void LCORE::CheckQuests()
                         cursor += sizeof(len);
                         memcpy(name, cursor, len);
                         cursor += len;
-                        CORE_PLAYER *cur = m_players[m_selectedPlayer];
+                        PLAYER *cur = m_players[m_selectedPlayer];
                         int need;
                         memcpy(&need, cursor, sizeof(need));
                         cursor += sizeof(need);
@@ -922,7 +923,7 @@ void LCORE::CheckQuests()
                         cursor += sizeof(len);
                         memcpy(name, cursor, len);
                         cursor += len;
-                        CORE_PLAYER *cur = m_players[m_selectedPlayer];
+                        PLAYER *cur = m_players[m_selectedPlayer];
                         int need;
                         memcpy(&need, cursor, sizeof(need));
                         cursor += sizeof(need);
@@ -944,11 +945,11 @@ void LCORE::CheckQuests()
                     dword len = *(const dword *)(cursor - sizeof(dword));
                     memcpy(name, cursor, len);
                     int count = m_playerCount;
-                    CORE_PLAYER **players = m_players;
+                    PLAYER **players = m_players;
                     int idx = -1;
                     for (int j = 0; j < count; ++j)
                     {
-                        if (!strcmp(players[j]->m_profile.name, name))
+                        if (!strcmp(players[j]->m_profile.m_name, name))
                         {
                             idx = j;
                             break;
@@ -956,7 +957,7 @@ void LCORE::CheckQuests()
                     }
                     if (idx >= 0 && idx != m_selectedPlayer)
                     {
-                        CORE_PLAYER *p = m_players[idx];
+                        PLAYER *p = m_players[idx];
                         if (!((p->m_state & 1) && (p->m_state & 2)))
                             AdvanceStoryLine(scriptIdx);
                     }
@@ -975,7 +976,7 @@ void LCORE::CheckQuests()
                     int idx = -1;
                     for (int j = 0; j < m_playerCount; ++j)
                     {
-                        if (!strcmp(m_players[j]->m_profile.name, name))
+                        if (!strcmp(m_players[j]->m_profile.m_name, name))
                         {
                             idx = j;
                             break;
@@ -988,8 +989,9 @@ void LCORE::CheckQuests()
                         {
                             cursor += sizeof(dword);
                             memcpy(dataBuffer, cursor, sizeof(dataBuffer));
-                            CORE_PLAYER *p = m_players[idx];
-                            if (!strcmp(p->m_profile.location.name, dataBuffer) && p->m_profile.location.type != 1)
+                            PLAYER *p = m_players[idx];
+                            if (!strcmp(p->m_profile.m_location.m_name, dataBuffer)
+                                && p->m_profile.m_location.m_type != 1)
                                 AdvanceStoryLine(scriptIdx);
                         }
                     }
@@ -1033,13 +1035,13 @@ void LCORE::CheckQuests()
                     int idx = -1;
                     for (int j = 0; j < m_playerCount; ++j)
                     {
-                        if (!strcmp(m_players[j]->m_profile.name, name))
+                        if (!strcmp(m_players[j]->m_profile.m_name, name))
                         {
                             idx = j;
                             break;
                         }
                     }
-                    if (idx >= 0 && m_players[idx]->m_profile.nation == found)
+                    if (idx >= 0 && m_players[idx]->m_profile.m_nation == found)
                         AdvanceStoryLine(scriptIdx);
                 }
             }
@@ -1055,7 +1057,7 @@ void LCORE::HandlePlayerDeath(CORE_PACKET *packet)
     m_questCheckPending = 1;
     if (!packet)
         return;
-    CORE_PLAYER *p = 0;
+    PLAYER *p = 0;
     CORE_PACKET_FIELD *fields = (CORE_PACKET_FIELD *)&packet->argument;
     dword argument = fields[0].value;
     ++fields;
@@ -1063,7 +1065,7 @@ void LCORE::HandlePlayerDeath(CORE_PACKET *packet)
     {
         case 2011:
             p = fields[0].player;
-            if (p->m_profile.isPlayer == 1)
+            if (p->m_profile.m_isPlayer == 1)
             {
                 if (GetTickCount() & 1)
                 {
@@ -1138,7 +1140,7 @@ void LCORE::HandlePlayerDeath(CORE_PACKET *packet)
             }
             else
             {
-                if ((p->m_profile.flags & 1) || m_selectedPlayer < 0)
+                if ((p->m_profile.m_flags & 1) || m_selectedPlayer < 0)
                 {
                 }
                 else
@@ -1149,7 +1151,7 @@ void LCORE::HandlePlayerDeath(CORE_PACKET *packet)
             break;
         case 2018:
             p = fields[0].player;
-            if (p && p->m_profile.isPlayer == 1)
+            if (p && p->m_profile.m_isPlayer == 1)
             {
                 if (GetTickCount() & 1)
                 {
@@ -1224,7 +1226,7 @@ void LCORE::HandlePlayerDeath(CORE_PACKET *packet)
             }
             else if (p)
             {
-                if ((p->m_profile.flags & 1) || m_selectedPlayer < 0)
+                if ((p->m_profile.m_flags & 1) || m_selectedPlayer < 0)
                 {
                 }
                 else

@@ -398,7 +398,7 @@ void CMainMap::LoadIslands()
             strcpy(m_islands[position].className, m_idf.FindField(position, g_islandClassFieldKey));
             strcpy(m_islands[position].town, m_idf.FindField(position, g_islandTownFieldKey));
             m_islands[position].nation = -1;
-            worldTable = g_player->m_pWorldTable;
+            worldTable = (MAP_PLAYER_ISLAND_ENTRY *)g_player->m_pWorldTable;
             if (worldTable)
             {
                 for (int j = 0; j < worldTable[0].count; ++j)

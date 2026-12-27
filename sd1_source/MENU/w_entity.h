@@ -3,29 +3,6 @@
 
 #include "MENU.h"
 
-// Engine-owned player object returned by event 3013. Only the profile fields
-// touched by MenuEntity::Realize are named; the profile starts at +0x178 of
-// the engine object (layout shared with the other v1 modules).
-struct MENU_PLAYER_PROFILE
-{
-    char title[0x20];  // +0x000 (object +0x178)
-    char name[0x20];   // +0x020 (object +0x198)
-    dword unk_040;     // +0x040 (object +0x1B8)
-    dword nodeHandle;  // +0x044 (object +0x1BC)
-    dword unk_048;     // +0x048 (object +0x1C0)
-    int isPlayer;      // +0x04C (object +0x1C4)
-    int unk_1C8;       // +0x050 (object +0x1C8)
-    int rankNum;       // +0x054 (object +0x1CC) rank number
-    int experience;    // +0x058 (object +0x1D0) experience points
-    int items[128];    // +0x05C (object +0x1D4)
-};
-
-struct MENU_PLAYER
-{
-    byte pad_000[0x178];            // +0x000 .. +0x177
-    MENU_PLAYER_PROFILE m_profile;  // +0x178
-};
-
 // ---------------------------------------------------------------------------
 // Main menu entity (0x88 bytes, derived vtable 0x1001A1F4, base Entity
 // vtable 0x1001A218). Slot 2 (Execute), slot 7 (LoadState) and slot 8

@@ -44,7 +44,7 @@ const char *__fastcall SHIP_FindDelimiter(const char *text, const char *delim);
 
 // ---------------------------------------------------------------------------
 // Game player/ship object reached through the SHIP +0x50 field and the main
-// player returned by dispatch event 0xBC5.  Layout matches CORE_PLAYER.
+// player returned by dispatch event 0xBC5.  Layout matches the shared PLAYER.
 // ---------------------------------------------------------------------------
 // ---------------------------------------------------------------------------
 // SHIP_STATE is the 0xD8-byte physics/state block at SHIP +0x158.

@@ -19,6 +19,7 @@
 #include "sound_api.h"
 #include "api2d.h"
 #include "entity.h"
+#include "player_types.h"
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
@@ -154,53 +155,6 @@ struct MAP_PLAYER_ISLAND_ENTRY
     char name[0x40];     // +0x04
     int nation;          // +0x44
     byte pad_48[0x2CC];  // +0x48
-};
-
-struct MAP_PLAYER
-{
-    byte pad_000[0x4C];                // +0x000
-    float unk_4C;                      // +0x04C
-    byte pad_050[0x34];                // +0x050
-    int m_nextRank;                    // +0x084 experience required for next rank
-    byte pad_088[0x08];                // +0x088
-    int *m_pMarqueStates;              // +0x090
-    byte pad_094[0x08];                // +0x094
-    MAP_PLAYER_ISLAND_ENTRY *m_pWorldTable;  // +0x09C shared world/island table (player+0x09C)
-    byte pad_0A0[0x0C];                // +0x0A0
-    int m_state;                       // +0x0AC state flags (bit 4 = rank changed)
-    MAP_PLAYER_TIME m_time;            // +0x0B0 .. +0x127
-    byte pad_128[0x04];                // +0x128
-    MAP_PLAYER_FLEET_SUB *unk_12C[8];  // +0x12C .. +0x14B
-    byte pad_14C[0x24];                // +0x14C
-    float unk_170;                     // +0x170
-    byte pad_174[0x54];                // +0x174
-    int m_nation;                      // +0x1C8
-    int m_rankNum;                     // +0x1CC
-    int m_experience;                  // +0x1D0
-    int m_gold;                        // +0x1D4
-    byte pad_1D8[0x200];               // +0x1D8
-    int m_reputationScore;             // +0x3D8
-    byte pad_3DC[0x13C];               // +0x3DC
-    int unk_518;                       // +0x518
-    byte pad_51C[0x04];                // +0x51C
-    float m_hullRatio;                 // +0x520
-    byte pad_524[0x08];                // +0x524
-    int unk_52C;                       // +0x52C
-    byte pad_530[0x30];                // +0x530
-    int m_goods[128];                  // +0x560 .. +0x75F
-    byte pad_760[0x98];                // +0x760
-    float m_rigRatio;                  // +0x7F8
-    byte pad_7FC[0x40];                // +0x7FC
-    int m_stats[9];                    // +0x83C .. +0x85F
-    int m_level;                       // +0x860
-    byte pad_864[0x1DC];               // +0x864 .. +0xA3F
-    MAP_PLAYER_FLEET_SUB *m_officerStats[6];  // +0xA40 .. +0xA57
-    char *m_goodsNames;                       // +0xA58 (128 x 0x20 names)
-    byte pad_A5C[0x04];                // +0xA5C
-
-    int GetGoods(const char *name);
-    void PlayerUpdate(int timeValue);
-    int GetSkill(int index);
 };
 
 // ---------------------------------------------------------------------------
@@ -461,7 +415,7 @@ extern int g_unk_100207CC;               // 0x100207CC
 extern int g_unk_100207D0;               // 0x100207D0
 
 extern ENGINE_CONFIG *g_gameInfo;    // 0x10055734
-extern MAP_PLAYER *g_player;         // 0x10055A0C
+extern PLAYER *g_player;             // 0x10055A0C
 extern int g_activeMapIndex;         // 0x1001EDA8
 extern int g_prevMapIndex;           // 0x10055118
 extern int g_mapActive;              // 0x100559EC

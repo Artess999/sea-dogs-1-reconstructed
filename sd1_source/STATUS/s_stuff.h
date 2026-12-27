@@ -4,7 +4,7 @@
 #include "STATUS.h"
 
 // Named view of the shared player record at the offsets CSStuff accesses
-// outside the fields declared on STATUS_PLAYER in STATUS.h.
+// outside the fields declared on PLAYER in STATUS.h.
 struct STUFF_PLAYER_VIEW
 {
     byte unk_000[0x84];     // +0x000 .. +0x083
@@ -134,7 +134,7 @@ void __fastcall LoadTextFromFile(char *fileName, void *buffer,
                                  unsigned int size);  // 0x10012E90
 void __fastcall STATUS_EditTextCallback(CEdit *edit,
                                         UI_PANEL *panel);    // 0x100068C0
-int __fastcall STATUS_FindShipIndex(STATUS_PLAYER *player);  // 0x10006CF0
+int __fastcall STATUS_FindShipIndex(PLAYER *player);         // 0x10006CF0
 
 // Module globals introduced by s_stuff.cpp.
 extern STUFF_TAVERN_INFO *g_tavernInfo;  // 0x10025ED0

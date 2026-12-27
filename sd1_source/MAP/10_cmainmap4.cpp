@@ -82,21 +82,21 @@ void CMainMap::OpenIsland(long i, long cell)
 
 int CMainMap::CalculateCrewSalary()
 {
-    int total = g_player->unk_52C * 5;
+    int total = g_player->m_ship.m_crewCur * 5;
     for (int i = 0; i < 6; ++i)
     {
-        MAP_PLAYER_FLEET_SUB *sub = g_player->m_officerStats[i];
+        MAP_PLAYER_FLEET_SUB *sub = (MAP_PLAYER_FLEET_SUB *)g_player->m_slots[i];
         if (sub)
             total += sub->unk_1D4;
     }
     for (int j = 0; j < 8; ++j)
     {
-        MAP_PLAYER_FLEET_SUB *sub = g_player->unk_12C[j];
+        MAP_PLAYER_FLEET_SUB *sub = (MAP_PLAYER_FLEET_SUB *)g_player->m_children[j];
         if (sub && sub->unk_A3C == 0)
             total += sub->unk_52C * 5 + sub->unk_1D4;
     }
-    if (g_player->m_gold < 0)
-        g_player->m_gold = 0;
+    if (g_player->m_profile.m_items[0] < 0)
+        g_player->m_profile.m_items[0] = 0;
     return total;
 }
 
@@ -134,7 +134,7 @@ BOOL CMainMap::ProcessMessage(LPBYTE pMData)
                 g_cursorIndex = 0;
                 if (g_player)
                 {
-                    MAP_PLAYER_ISLAND_ENTRY *list = g_player->m_pWorldTable;
+                    MAP_PLAYER_ISLAND_ENTRY *list = (MAP_PLAYER_ISLAND_ENTRY *)g_player->m_pWorldTable;
                     if (list)
                     {
                         int i = 0;

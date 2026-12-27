@@ -46,14 +46,14 @@ void CSStuff::GetSkills(long code, long *our_points, long *officer_points)
     if ((int)code < 0 || code >= 9)
         return;
     if (our_points)
-        *our_points = g_player->m_stats[code];
+        *our_points = g_player->m_block.m_stats[code];
     if (officer_points)
     {
         *officer_points = 0;
         for (int i = 0; i < 6; ++i)
         {
             if (g_player->m_slots[i])
-                *officer_points += g_player->m_slots[i]->m_stats[code];
+                *officer_points += g_player->m_slots[i]->m_block.m_stats[code];
         }
     }
 }
@@ -61,30 +61,30 @@ void CSStuff::GetSkills(long code, long *our_points, long *officer_points)
 // 0x1000D080
 void CSStuff::AddOneSkillPoint()
 {
-    if (g_player->m_freeSkillPoints <= 0)
+    if (g_player->m_profile.m_freeSkillPoints <= 0)
         return;
     int skill = m_selectedSkill;
     if (skill < 0)
         return;
-    if (g_player->m_stats[skill] == 9)
+    if (g_player->m_block.m_stats[skill] == 9)
         return;
-    --g_player->m_freeSkillPoints;
-    ++g_player->m_stats[skill];
+    --g_player->m_profile.m_freeSkillPoints;
+    ++g_player->m_block.m_stats[skill];
     m_rebuild = 1;
 }
 
 // 0x1000D0D0
 void CSStuff::DelOneSkillPoint()
 {
-    if (g_player->m_freeSkillPoints <= 0)
+    if (g_player->m_profile.m_freeSkillPoints <= 0)
         return;
     int skill = m_selectedSkill;
     if (skill < 0)
         return;
-    if (g_player->m_stats[skill] <= 0)
+    if (g_player->m_block.m_stats[skill] <= 0)
         return;
-    ++g_player->m_freeSkillPoints;
-    --g_player->m_stats[skill];
+    ++g_player->m_profile.m_freeSkillPoints;
+    --g_player->m_block.m_stats[skill];
     m_rebuild = 1;
 }
 

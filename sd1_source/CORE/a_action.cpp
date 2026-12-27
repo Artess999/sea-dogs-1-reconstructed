@@ -18,7 +18,7 @@ CORE_ACTION::CORE_ACTION()
     m_msgTerminal = -1;
 }
 
-int CORE_ACTION::SetData(CORE_PLAYER *current, CORE_PLAYER **players, int count, int audioService)
+int CORE_ACTION::SetData(PLAYER *current, PLAYER **players, int count, int audioService)
 {
     m_currentPlayer = current;
     m_players = players;
@@ -224,7 +224,7 @@ int CORE_ACTION::RunAction(char *text)
 {
     IDF idf;
     char firstArg[260];
-    CORE_LOCATION loc;
+    PLAYER_LOCATION loc;
     char secondArg[260];
     char goodsText[260];
     char dialogName[260];
@@ -315,11 +315,11 @@ int CORE_ACTION::RunAction(char *text)
                     if (idx >= 0)
                     {
                         m_currentPlayer->AddChild(m_players[idx]);
-                        CORE_PLAYER *p = m_players[idx];
-                        int saved = m_currentPlayer->m_profile.nation;
-                        p->m_profile.originalNation = p->m_profile.nation;
-                        p->m_profile.nation = saved;
-                        wsprintfA(firstArg, g_eventText[15], p->m_profile.title);
+                        PLAYER *p = m_players[idx];
+                        int saved = m_currentPlayer->m_profile.m_nation;
+                        p->m_profile.m_originalNation = p->m_profile.m_nation;
+                        p->m_profile.m_nation = saved;
+                        wsprintfA(firstArg, g_eventText[15], p->m_profile.m_title);
                         LogActionMessage(firstArg);
                         VAPI_SEND_MESSAGE_OF(m_dispatch)(m_dispatch, 21, 5, -1, g_argTypeAddChild, 2014);
                     }
@@ -333,17 +333,17 @@ int CORE_ACTION::RunAction(char *text)
                         int slotIdx = m_players[idx]->m_slot;
                         if (slotIdx >= 0 && slotIdx < 6)
                         {
-                            CORE_PLAYER *old = m_currentPlayer->m_slots[slotIdx];
+                            PLAYER *old = m_currentPlayer->m_slots[slotIdx];
                             if (old)
                             {
                                 VAPI_SEND_COMMAND_OF(m_dispatch)(m_dispatch, 803, 5, -1, g_removeOfficerArgType,
-                                                                 (dword)strlen(old->m_profile.name) + 1,
-                                                                 old->m_profile.name);
+                                                                 (dword)strlen(old->m_profile.m_name) + 1,
+                                                                 old->m_profile.m_name);
                                 m_currentPlayer->RemoveChildSlot(m_currentPlayer->m_slots[slotIdx]);
                             }
                         }
                         m_currentPlayer->SetChildSlot(m_players[idx]);
-                        wsprintfA(firstArg, g_eventText[13], m_players[idx]->m_profile.title);
+                        wsprintfA(firstArg, g_eventText[13], m_players[idx]->m_profile.m_title);
                         LogActionMessage(firstArg);
                     }
                     break;
@@ -442,7 +442,7 @@ int CORE_ACTION::RunAction(char *text)
                     amount = atol(g_scriptArgs[0].text);
                     wsprintfA(m_text, g_eventText[17], amount);
                     LogActionMessage(m_text);
-                    m_currentPlayer->m_profile.reputation += amount;
+                    m_currentPlayer->m_profile.m_reputation += amount;
                     break;
                 }
                 case 27:
@@ -450,12 +450,12 @@ int CORE_ACTION::RunAction(char *text)
                     amount = atol(g_scriptArgs[0].text);
                     wsprintfA(m_text, g_hullRepairedFormat, amount);
                     LogActionMessage(m_text);
-                    CORE_PLAYER *p = m_currentPlayer;
-                    p->m_ship.hullCur += amount;
-                    if (p->m_ship.hullCur > p->m_ship.hullMax)
-                        p->m_ship.hullCur = p->m_ship.hullMax;
-                    if (p->m_ship.hullMax)
-                        p->m_ship.hullRatio = (float)(p->m_ship.hullCur / p->m_ship.hullMax);
+                    PLAYER *p = m_currentPlayer;
+                    p->m_ship.m_hullCur += amount;
+                    if (p->m_ship.m_hullCur > p->m_ship.m_hullMax)
+                        p->m_ship.m_hullCur = p->m_ship.m_hullMax;
+                    if (p->m_ship.m_hullMax)
+                        p->m_ship.m_hullRatio = (float)(p->m_ship.m_hullCur / p->m_ship.m_hullMax);
                     break;
                 }
                 case 28:
@@ -463,12 +463,12 @@ int CORE_ACTION::RunAction(char *text)
                     amount = atol(g_scriptArgs[0].text);
                     wsprintfA(m_text, g_teamMembersAddedFormat, amount);
                     LogActionMessage(m_text);
-                    CORE_PLAYER *p = m_currentPlayer;
-                    p->m_ship.crewCur += amount;
-                    if (p->m_ship.crewCur > p->m_ship.crewMax)
-                        p->m_ship.crewCur = p->m_ship.crewMax;
-                    if (p->m_ship.crewMax)
-                        p->m_ship.crewRatio = (float)(p->m_ship.crewCur / p->m_ship.crewMax);
+                    PLAYER *p = m_currentPlayer;
+                    p->m_ship.m_crewCur += amount;
+                    if (p->m_ship.m_crewCur > p->m_ship.m_crewMax)
+                        p->m_ship.m_crewCur = p->m_ship.m_crewMax;
+                    if (p->m_ship.m_crewMax)
+                        p->m_ship.m_crewRatio = (float)(p->m_ship.m_crewCur / p->m_ship.m_crewMax);
                     break;
                 }
                 default:
@@ -486,9 +486,9 @@ int CORE_ACTION::RunAction(char *text)
                     if (idx >= 0)
                     {
                         m_currentPlayer->RemoveChild(m_players[idx]);
-                        CORE_PLAYER *p = m_players[idx];
-                        p->m_profile.nation = p->m_profile.originalNation;
-                        wsprintfA(firstArg, g_eventText[16], p->m_profile.title);
+                        PLAYER *p = m_players[idx];
+                        p->m_profile.m_nation = p->m_profile.m_originalNation;
+                        wsprintfA(firstArg, g_eventText[16], p->m_profile.m_title);
                         LogActionMessage(firstArg);
                         if (m_api)
                         {
@@ -505,7 +505,7 @@ int CORE_ACTION::RunAction(char *text)
                     if (idx >= 0)
                     {
                         m_currentPlayer->RemoveChildSlot(m_players[idx]);
-                        wsprintfA(firstArg, g_eventText[14], m_players[idx]->m_profile.title);
+                        wsprintfA(firstArg, g_eventText[14], m_players[idx]->m_profile.m_title);
                         LogActionMessage(firstArg);
                     }
                     break;
@@ -552,7 +552,7 @@ int CORE_ACTION::RunAction(char *text)
                     amount = atol(g_scriptArgs[0].text);
                     wsprintfA(m_text, g_eventText[18], amount);
                     LogActionMessage(m_text);
-                    m_currentPlayer->m_profile.reputation -= amount;
+                    m_currentPlayer->m_profile.m_reputation -= amount;
                     break;
                 }
                 default:
@@ -617,7 +617,7 @@ int CORE_ACTION::RunAction(char *text)
                         {
                             strcpy(secondArg, g_scriptArgs[1].text);
                             strcat(secondArg, ".dlg");
-                            strcpy(m_players[idx]->m_profile.dialog, secondArg);
+                            strcpy(m_players[idx]->m_profile.m_dialog, secondArg);
                             wsprintfA(m_text, g_dialogAssignedFormat, secondArg, firstArg);
                             if (m_logEnabled)
                                 LogActionMessage(m_text);
@@ -627,7 +627,7 @@ int CORE_ACTION::RunAction(char *text)
                         {
                             ParseLocation(&loc, g_scriptArgs[1].text);
                             VAPI_SEND_MESSAGE_OF(m_dispatch)(m_dispatch, 804, 5, -1, g_teleportArgTypes, idx, 72, &loc);
-                            wsprintfA(m_text, g_teleportingToFormat, firstArg, loc.type, loc.name);
+                            wsprintfA(m_text, g_teleportingToFormat, firstArg, loc.m_type, loc.m_name);
                             if (m_logEnabled)
                                 LogActionMessage(m_text);
                             break;
@@ -636,7 +636,7 @@ int CORE_ACTION::RunAction(char *text)
                         {
                             strcpy(secondArg, g_scriptArgs[1].text);
                             wsprintfA(m_text, g_characterModelPathFormat, secondArg);
-                            strcpy(m_players[idx]->m_profile.model, m_text);
+                            strcpy(m_players[idx]->m_profile.m_model, m_text);
                             wsprintfA(m_text, g_modelAssignedFormat, secondArg, firstArg);
                             if (m_logEnabled)
                                 LogActionMessage(m_text);
@@ -650,13 +650,13 @@ int CORE_ACTION::RunAction(char *text)
                             idf.Close();
                             if (amount < 0)
                                 amount = 0;
-                            CORE_PLAYER *otherPlayer = m_players[idx];
-                            int oldNation = otherPlayer->m_profile.nation;
-                            otherPlayer->m_profile.nation = amount;
+                            PLAYER *otherPlayer = m_players[idx];
+                            int oldNation = otherPlayer->m_profile.m_nation;
+                            otherPlayer->m_profile.m_nation = amount;
                             for (int k = 0; k < 8; ++k)
                             {
                                 if (otherPlayer->m_children[k])
-                                    otherPlayer->m_children[k]->m_profile.nation = amount;
+                                    otherPlayer->m_children[k]->m_profile.m_nation = amount;
                             }
                             wsprintfA(m_text, g_nationAssignedFormat, secondArg, firstArg);
                             if (m_logEnabled)
@@ -746,8 +746,8 @@ int CORE_ACTION::RunAction(char *text)
                 ParseLocation(&loc, g_scriptArgs[0].text);
                 VAPI_SEND_MESSAGE_OF(m_dispatch)(m_dispatch, 3001, 5, 0, g_mapArgTypes,
                                                  (dword)strlen(g_mapNameData) + 1, g_mapName,
-                                                 (dword)strlen(loc.name) + 1, loc.name);
-                GetGoodsText(g_goodsIslands, loc.name, goodsText);
+                                                 (dword)strlen(loc.m_name) + 1, loc.m_name);
+                GetGoodsText(g_goodsIslands, loc.m_name, goodsText);
                 wsprintfA(m_text, g_eventText[12], goodsText);
                 LogActionMessage(m_text);
             }
@@ -758,8 +758,8 @@ int CORE_ACTION::RunAction(char *text)
             {
                 case 7:
                 {
-                    memcpy(&loc, &m_currentPlayer->m_profile.location, sizeof(loc));
-                    wsprintfA(m_text, g_locationFormat, loc.type, loc.name);
+                    memcpy(&loc, &m_currentPlayer->m_profile.m_location, sizeof(loc));
+                    wsprintfA(m_text, g_locationFormat, loc.m_type, loc.m_name);
                     LogActionMessage(m_text);
                     break;
                 }
@@ -824,7 +824,7 @@ int CORE_ACTION::RunAction(char *text)
 // 0x10003680 . 0x10003970: action location/control parsing.
 // ---------------------------------------------------------------------------
 
-int CORE_ACTION::ParseLocation(CORE_LOCATION *out, char *text)
+int CORE_ACTION::ParseLocation(PLAYER_LOCATION *out, char *text)
 {
     int dot = 0;
     if (*text != '.')
@@ -835,25 +835,25 @@ int CORE_ACTION::ParseLocation(CORE_LOCATION *out, char *text)
         } while (text[dot] != '.');
     }
     text[dot] = 0;
-    strcpy(out->name, text);
+    strcpy(out->m_name, text);
     if (!_strcmpi(&text[dot + 1], g_locationVoid))
-        out->type = 0;
+        out->m_type = 0;
     if (!_strcmpi(&text[dot + 1], g_locationShip))
-        out->type = 1;
+        out->m_type = 1;
     if (!_strcmpi(&text[dot + 1], g_locationStreet))
-        out->type = 2;
+        out->m_type = 2;
     if (!_strcmpi(&text[dot + 1], g_locationTavern))
-        out->type = 3;
+        out->m_type = 3;
     if (!_strcmpi(&text[dot + 1], g_locationStore))
-        out->type = 4;
+        out->m_type = 4;
     if (!_strcmpi(&text[dot + 1], g_locationShipyard))
-        out->type = 5;
+        out->m_type = 5;
     if (!_strcmpi(&text[dot + 1], g_locationTownhall))
-        out->type = 6;
+        out->m_type = 6;
     if (!_strcmpi(&text[dot + 1], g_locationReflection))
-        out->type = 7;
+        out->m_type = 7;
     if (!_strcmpi(&text[dot + 1], g_locationFort))
-        out->type = 8;
+        out->m_type = 8;
     return 1;
 }
 

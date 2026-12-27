@@ -4,13 +4,13 @@
 #include "STATUS.h"
 
 // 0x10002970
-int STATUS_PLAYER::UpdateExperience(int delta)
+int PLAYER::UpdateExperience(int delta)
 {
-    STATUS_PLAYER *cur = this;
+    PLAYER *cur = this;
     for (;;)
     {
-        cur->m_experience += delta;
-        int remainingXp = cur->m_experience;
+        cur->m_profile.m_experience += delta;
+        int remainingXp = cur->m_profile.m_experience;
         int newRankNum = 1;
         int threshold = 3000;
         while (1)
@@ -21,11 +21,11 @@ int STATUS_PLAYER::UpdateExperience(int delta)
                 break;
             ++newRankNum;
         }
-        int oldRankNum = cur->m_rankNum;
+        int oldRankNum = cur->m_profile.m_rankNum;
         int rankDelta = newRankNum - oldRankNum;
         if (newRankNum > oldRankNum)
         {
-            cur->m_rankNum = newRankNum;
+            cur->m_profile.m_rankNum = newRankNum;
             int step = 0;
             ++newRankNum;
             cur->m_levelUpPending = 1;
@@ -44,20 +44,20 @@ int STATUS_PLAYER::UpdateExperience(int delta)
                 }
                 ++step;
             }
-            int blockFlags = cur->m_blockFlags;
+            int blockFlags = cur->m_block.m_flags;
             cur->m_nextRank = newNextRank;
             if (blockFlags & 4)
-                cur->m_freeSkillPoints += 5 * rankDelta;
+                cur->m_profile.m_freeSkillPoints += 5 * rankDelta;
             else if (blockFlags & 8)
-                cur->m_freeSkillPoints += 4 * rankDelta;
+                cur->m_profile.m_freeSkillPoints += 4 * rankDelta;
             else
-                cur->m_freeSkillPoints += 3 * rankDelta;
+                cur->m_profile.m_freeSkillPoints += 3 * rankDelta;
         }
-        unsigned int result = 6 - (cur->m_rankNum - 1) / 2 - cur->unk_7C0;
-        cur->m_level = result;
-        if (cur->m_level < 0)
-            cur->m_level = 0;
-        if (cur->m_isPlayer == 1)
+        unsigned int result = 6 - (cur->m_profile.m_rankNum - 1) / 2 - cur->m_ship.m_shipClass;
+        cur->m_block.m_level = result;
+        if (cur->m_block.m_level < 0)
+            cur->m_block.m_level = 0;
+        if (cur->m_profile.m_isPlayer == 1)
             return result;
         cur = cur->m_parent;
         if (!cur)
@@ -67,7 +67,7 @@ int STATUS_PLAYER::UpdateExperience(int delta)
 }
 
 // 0x10002AD0
-int STATUS_PLAYER::FireSlot(STATUS_PLAYER *officer)
+int PLAYER::FireSlot(PLAYER *officer)
 {
     if (!officer)
         return 3;

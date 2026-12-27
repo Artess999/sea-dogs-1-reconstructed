@@ -22,7 +22,7 @@ struct CHEST_ITEM_DESC
     CControl *m_control;    // +0x1CC
 };
 
-// Overlay for the player ship-model string at +0x4F8. STATUS_PLAYER in
+// Overlay for the player ship-model string at +0x4F8. PLAYER in
 // STATUS.h declares m_model before unk_4D4, which would place it at +0x4D4.
 struct CHEST_PLAYER_MODEL
 {
@@ -73,8 +73,8 @@ void __fastcall STATUS_EditTextCallback(CEdit *edit, UI_PANEL *panel);  // 0x100
 CScroll *__fastcall STATUS_CreateScroll(const char *app, const char *key, int surface, UI_2D *wrapper, int id, void *,
                                         int callback,
                                         void *user);           // 0x10006C90
-int __fastcall STATUS_FindShipIndex(STATUS_PLAYER *player);    // 0x10006CF0
-int __fastcall STATUS_CalcCargoWeight(STATUS_PLAYER *player);  // 0x10006E80
+int __fastcall STATUS_FindShipIndex(PLAYER *player);           // 0x10006CF0
+int __fastcall STATUS_CalcCargoWeight(PLAYER *player);         // 0x10006E80
 
 // Helpers used by CSChest and implemented by other STATUS translation units.
 void __fastcall STATUS_SwitchScreen(int screen);  // 0x10004AB0

@@ -160,28 +160,28 @@ long STATUS::Execute(dword DeltaTime)
         {
             int i;
             STATUS_TAVERN_LIST *list;
-            STATUS_PLAYER *player;
+            PLAYER *player;
             try
             {
-                g_player = (STATUS_PLAYER *)g_dispatch->table->Send_Message(g_dispatch, 0xBC5, 5, 0, 0);
+                g_player = (PLAYER *)g_dispatch->table->Send_Message(g_dispatch, 0xBC5, 5, 0, 0);
                 if (!g_player)
                     return 0;
 
                 g_partyPlayer = g_player;
                 g_fontScale = 0;
                 g_faceImage = LoadCachedImage(g_strOurFaceTga, g_strFacesDir);
-                g_playerGoldPtr = &g_player->m_items[0];
-                strcpy(g_playerTitle, g_player->m_title);
+                g_playerGoldPtr = &g_player->m_profile.m_items[0];
+                strcpy(g_playerTitle, g_player->m_profile.m_title);
                 player = g_player;
-                g_playerRankNumPtr = &player->m_rankNum;
-                g_playerCrewPtr = &player->m_crewCur;
+                g_playerRankNumPtr = &player->m_profile.m_rankNum;
+                g_playerCrewPtr = &player->m_ship.m_crewCur;
 
                 {
                     if (player)
                     {
                         for (i = 0; i < g_data->m_shipCount; ++i)
                         {
-                            if (!_strcmpi(g_data->m_ships[i].m_filename, player->m_model))
+                            if (!_strcmpi(g_data->m_ships[i].m_filename, player->m_ship.m_model))
                                 goto found_ship;
                         }
                         i = -1;
@@ -193,7 +193,7 @@ found_ship:
                 g_partyShipIndex = i;
                 i = 0;
 
-                list = g_player->m_pWorldTable;
+                list = (STATUS_TAVERN_LIST *)g_player->m_pWorldTable;
             }
             catch (int errorCode)
             {
@@ -213,9 +213,9 @@ found_ship:
                 {
                     for (; i < list->m_count; ++i)
                     {
-                        if (!_strcmpi(g_player->m_locationName, list->m_entries[i].m_name))
+                        if (!_strcmpi(g_player->m_profile.m_location.m_name, list->m_entries[i].m_name))
                         {
-                            int islandIndex = g_data->FindIsland(g_player->m_locationName);
+                            int islandIndex = g_data->FindIsland(g_player->m_profile.m_location.m_name);
                             if (islandIndex < 0)
                                 break;
                             g_tavernInfo = &list->m_entries[i];
@@ -278,10 +278,10 @@ found_ship:
                 g_partyIndex = 0;
                 for (int i = 1; i < 8; ++i)
                 {
-                    STATUS_PLAYER *child = g_player->m_children[i];
+                    PLAYER *child = g_player->m_children[i];
                     if (!child)
                         continue;
-                    if (!strlen(child->m_model))
+                    if (!strlen(child->m_ship.m_model))
                         continue;
                     g_party[g_partyCount++] = child;
                 }

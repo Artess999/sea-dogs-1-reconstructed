@@ -290,7 +290,7 @@ void CMainMap::WaitForTime(DWORD DeltaTime)
             SetMessages(1, 7, m_messages[7].text);
         if (m_anchors[m_currentAnchor].island != -2)
         {
-            if (m_anchors[m_currentAnchor].island == -1 && g_player->m_time.dateParts[2] == 6)
+            if (m_anchors[m_currentAnchor].island == -1 && ((MAP_PLAYER_TIME *)&g_player->m_date)->dateParts[2] == 6)
             {
                 SetMessages(0, 0, 0);
                 m_currentAnchor = -1;
@@ -299,14 +299,15 @@ void CMainMap::WaitForTime(DWORD DeltaTime)
         }
         else
         {
-            if (g_player->m_time.dateParts[2] == 0x12)
+            if (((MAP_PLAYER_TIME *)&g_player->m_date)->dateParts[2] == 0x12)
             {
                 SetMessages(0, 0, 0);
                 m_currentAnchor = -1;
                 DrawAnchors();
             }
         }
-        if (m_anchors[m_currentAnchor].island > 0 && g_player->m_time.dateParts[3] == m_anchorExpireDay)
+        if (m_anchors[m_currentAnchor].island > 0
+            && ((MAP_PLAYER_TIME *)&g_player->m_date)->dateParts[3] == m_anchorExpireDay)
         {
             SetMessages(0, 0, 0);
             m_currentAnchor = -1;
@@ -357,7 +358,7 @@ void CMainMap::StartNewSector(long island)
         m_pendingSectorStart = 0;
         sector.cell = (int)((double)m_shipX * g_cellGridScale) - (int)((double)m_shipY * g_negCellGridScale) * 20;
         g_sectorActive = 1;
-        g_player->m_time.TimeSet(1.0f);
+        ((MAP_PLAYER_TIME *)&g_player->m_date)->TimeSet(1.0f);
         sector.dispatchResult = g_dispatch->table->Send_Message(g_dispatch, 0xBCA, 5, 0, 0);
         memcpy(m_savedState, m_playerState, 6 * sizeof(float));
         if (island >= 0)
@@ -366,7 +367,7 @@ void CMainMap::StartNewSector(long island)
             int col = m_islands[island].mapCell - row * 20;
             m_targetX = (float)(col * 60 + 30);
             m_targetY = (float)(row * 60 + 30);
-            g_player->unk_170 = ComputeSectorAngle(m_targetX, m_targetY, m_shipX, m_shipY);
+            g_player->m_tail.m_sectorAngle = ComputeSectorAngle(m_targetX, m_targetY, m_shipX, m_shipY);
             strcpy(sector.name, m_islands[island].name);
             sector.type = 1;
             sector.sectorCell = m_islands[island].mapCell;
@@ -570,12 +571,12 @@ void CMainMap::CalculateOurEnemyHP(long *our_hp, long *enemy_hp)
                     enemy_total += g_worldData.m_ships[m_enemyPatterns[i][j]].m_hitpoint;
             }
         }
-        our_total += g_player->unk_518;
+        our_total += g_player->m_ship.m_hullMax;
         for (i = 1; i < 8; ++i)
         {
-            if (g_player->unk_12C[i])
+            if (g_player->m_children[i])
             {
-                MAP_PLAYER_FLEET_SUB *sub = g_player->unk_12C[i];
+                MAP_PLAYER_FLEET_SUB *sub = (MAP_PLAYER_FLEET_SUB *)g_player->m_children[i];
                 our_total += sub->unk_518;
             }
         }
@@ -599,7 +600,7 @@ void CMainMap::CalculateOurEnemyHP(long *our_hp, long *enemy_hp)
 
 static inline int MapPlayerNation()
 {
-    return g_player->m_nation;
+    return g_player->m_profile.m_nation;
 }
 
 BOOL CMainMap::isEnemy(long nation1, long nation2)
@@ -613,7 +614,7 @@ BOOL CMainMap::isEnemy(long nation1, long nation2)
         if (nation1 == nation2)
             return 0;
         BOOL withPlayer = (nation1 == 1 || nation2 == 1);
-        int *relations = g_player->m_pMarqueStates;
+        int *relations = (int *)g_player->m_pMarqueStates;
         if (!withPlayer)
         {
             if ((MapPlayerNation() == nation1 || MapPlayerNation() == nation2) && relations != 0)

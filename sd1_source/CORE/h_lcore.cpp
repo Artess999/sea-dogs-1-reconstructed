@@ -81,7 +81,7 @@ long LCORE::ProcessMessage(LPBYTE pMData)
         char townName[72];
         dword reserved8;
         int msgCmd;
-        CORE_PLAYER *dialogPlayer;
+        PLAYER *dialogPlayer;
         dword headerField0;
         char *menuPath;
         int targetIndex;
@@ -98,7 +98,7 @@ long LCORE::ProcessMessage(LPBYTE pMData)
         headerField0 = *(dword *)payload;
         msgCmd = *(int *)(payload + 4);
         reserved8 = *(dword *)(payload + 8);
-        dialogPlayer = *(CORE_PLAYER **)(payload + 0xc);
+        dialogPlayer = *(PLAYER **)(payload + 0xc);
         payload += 0x10;
 
         switch (msgCmd)
@@ -165,7 +165,7 @@ long LCORE::ProcessMessage(LPBYTE pMData)
             case 3023:
                 value = *(dword *)payload;
                 payload += 4;
-                return (dword)FindPlayerByLocation((CORE_LOCATION *)payload);
+                return (dword)FindPlayerByLocation((PLAYER_LOCATION *)payload);
             case 3013:
                 if (m_selectedPlayer < 0)
                     return 0;
@@ -188,7 +188,7 @@ long LCORE::ProcessMessage(LPBYTE pMData)
                     if (m_cinemaMenu && unk_988)
                     {
                         m_cinemaMenu = 0;
-                        switch (m_location.type)
+                        switch (m_location.m_type)
                         {
                             case 1:
                                 SetCoreMenu(this, g_menuSeaSector, 0);
@@ -319,14 +319,14 @@ long LCORE::ProcessMessage(LPBYTE pMData)
                 payload += 4;
                 if ((int)value != m_selectedPlayer)
                     break;
-                if (m_players[m_selectedPlayer]->m_profile.nation < 0
-                    || m_players[m_selectedPlayer]->m_profile.nation >= 5)
-                    m_players[m_selectedPlayer]->m_profile.nation = 0;
+                if (m_players[m_selectedPlayer]->m_profile.m_nation < 0
+                    || m_players[m_selectedPlayer]->m_profile.m_nation >= 5)
+                    m_players[m_selectedPlayer]->m_profile.m_nation = 0;
                 if (marqueIdx < 0 || marqueIdx >= 5)
                     marqueIdx = 0;
                 if (g_marqueStates[marqueIdx] == 1)
                     g_marqueStates[marqueIdx] = 2;
-                g_marqueStates[m_players[m_selectedPlayer]->m_profile.nation] = 1;
+                g_marqueStates[m_players[m_selectedPlayer]->m_profile.m_nation] = 1;
                 break;
             case 804:
                 targetIndex = *(int *)payload;
@@ -335,18 +335,18 @@ long LCORE::ProcessMessage(LPBYTE pMData)
                 payload += 4;
                 if (targetIndex >= 0 && targetIndex != m_selectedPlayer)
                 {
-                    memcpy(&m_players[targetIndex]->m_profile.location, payload, sizeof(CORE_LOCATION));
-                    payload += sizeof(CORE_LOCATION);
+                    memcpy(&m_players[targetIndex]->m_profile.m_location, payload, sizeof(PLAYER_LOCATION));
+                    payload += sizeof(PLAYER_LOCATION);
                     break;
                 }
                 SaveAuto();
                 m_prevLocation = m_location;
-                memcpy(&m_location, payload, sizeof(CORE_LOCATION));
-                payload += sizeof(CORE_LOCATION);
+                memcpy(&m_location, payload, sizeof(PLAYER_LOCATION));
+                payload += sizeof(PLAYER_LOCATION);
                 SyncLocationToPlayers();
                 if (!m_cinemaMenu)
                 {
-                    switch (m_location.type)
+                    switch (m_location.m_type)
                     {
                         case 1:
                             SetCoreMenu(this, g_menuSeaSector, 0);
@@ -391,8 +391,8 @@ long LCORE::ProcessMessage(LPBYTE pMData)
                 m_prevLocation = m_location;
                 value = *(dword *)payload;
                 payload += 4;
-                memcpy(&m_location, payload, sizeof(CORE_LOCATION));
-                payload += sizeof(CORE_LOCATION);
+                memcpy(&m_location, payload, sizeof(PLAYER_LOCATION));
+                payload += sizeof(PLAYER_LOCATION);
                 SyncLocationToPlayers();
                 break;
             case 9003:
@@ -506,7 +506,7 @@ long LCORE::ProcessMessage(LPBYTE pMData)
                     unk_988 = 1;
                     break;
                 }
-                switch (m_location.type)
+                switch (m_location.m_type)
                 {
                     case 1:
                         SetCoreMenu(this, g_menuSeaSector, 0);

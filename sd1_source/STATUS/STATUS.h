@@ -9,6 +9,7 @@
 #include "entity.h"
 #include "game_data.h"
 #include "game_date.h"
+#include "player_types.h"
 #include "idf_reader.h"
 #include "log.h"
 #include "message.h"
@@ -96,7 +97,7 @@ class UI_2D;
 
 // ---------------------------------------------------------------------------
 // Game player object reached through dispatch event 0xBC5 (0x10025EF4).
-// Layout matches the shared player record (offsets used by STATUS only).
+// Layout matches the shared PLAYER record.
 // ---------------------------------------------------------------------------
 struct STATUS_TAVERN_INFO
 {
@@ -113,77 +114,6 @@ struct STATUS_TAVERN_LIST
 {
     int m_count;                      // +0x000
     STATUS_TAVERN_INFO m_entries[1];  // +0x004
-};
-
-struct STATUS_PLAYER
-{
-    byte unk_000[0x84];                // +0x000 .. +0x083
-    int m_nextRank;                    // +0x084 experience required for next rank
-    int m_levelUpPending;              // +0x088
-    dword unk_08C;                     // +0x08C
-    dword *m_pMarqueStates;            // +0x090
-    int m_stateFlags;                  // +0x094
-    dword unk_098;                     // +0x098
-    STATUS_TAVERN_LIST *m_pWorldTable;  // +0x09C shared world/island table (player+0x09C)
-    dword unk_0A0[3];                  // +0x0A0 .. +0x0AB
-    dword m_state;                     // +0x0AC
-    GAME_DATE m_date;                  // +0x0B0 .. +0x10B
-    byte unk_10C[0x1C];                // +0x10C .. +0x127
-    STATUS_PLAYER *m_parent;           // +0x128
-    STATUS_PLAYER *m_children[8];      // +0x12C .. +0x14B
-    int unk_14C[0x0B];                 // +0x14C .. +0x177
-    char m_title[0x20];                // +0x178 .. +0x197
-    char m_name[0x20];                 // +0x198 .. +0x1B7
-    int unk_1B8;                       // +0x1B8
-    int m_nodeHandle;                  // +0x1BC
-    int unk_1C0;                       // +0x1C0
-    int m_isPlayer;                    // +0x1C4
-    int m_nation;                      // +0x1C8
-    int m_rankNum;                     // +0x1CC rank number
-    int m_experience;                  // +0x1D0 experience points
-    int m_items[128];                  // +0x1D4 .. +0x3D3
-    int unk_3D4;                       // +0x3D4
-    int m_reputationScore;             // +0x3D8
-    int unk_3DC;                       // +0x3DC
-    int m_freeSkillPoints;             // +0x3E0
-    int unk_3E4;                       // +0x3E4
-    char m_profileModel[0x20];         // +0x3E8 .. +0x407
-    char m_profileShipName[0x20];      // +0x408 .. +0x427
-    char m_dialog[0x40];               // +0x428 .. +0x467
-    char m_locationName[0x40];         // +0x468 .. +0x4A7
-    int m_locationType;                // +0x4A8
-    int m_locationExtra;               // +0x4AC
-    int unk_4B0[9];                    // +0x4B0 .. +0x4D3
-    byte unk_4D4[4];                   // +0x4D4 .. +0x4D7
-    char m_shipName[0x20];             // +0x4D8 .. +0x4F7
-    char m_model[0x20];                // +0x4F8 .. +0x517
-    int m_hullMax;                     // +0x518
-    int m_hullCur;                     // +0x51C
-    float m_hullRatio;                 // +0x520
-    int m_crewMax;                     // +0x524
-    int unk_528;                       // +0x528
-    int m_crewCur;                     // +0x52C
-    float m_crewRatio;                 // +0x530
-    char m_ammoName[0x20];             // +0x534 .. +0x553
-    int m_weaponIndex;                 // +0x554
-    byte unk_558[8];                   // +0x558 .. +0x55F
-    int m_goods[128];                  // +0x560 .. +0x75F
-    byte unk_760[0x60];                // +0x760 .. +0x7BF
-    int unk_7C0;                       // +0x7C0
-    byte unk_7C4[0x28];                // +0x7C4 .. +0x7EB
-    byte unk_7EC[0x50];                // +0x7EC .. +0x83B
-    int m_stats[9];                    // +0x83C .. +0x85F
-    int m_level;                       // +0x860
-    int m_blockFlags;                  // +0x864
-    int unk_868[117];                  // +0x868 .. +0xA3B
-    int m_slot;                        // +0xA3C
-    STATUS_PLAYER *m_slots[6];         // +0xA40 .. +0xA57
-    char *m_goodsNames;                // +0xA58
-    char *m_itemNames;                 // +0xA5C
-
-    int UpdateExperience(int delta);
-    int FireSlot(STATUS_PLAYER *officer);
-    int GetStat(int index);
 };
 
 // UI item descriptor (0x1D0 bytes), shared by buttons/text/create helpers.
@@ -321,7 +251,7 @@ extern LOG *g_log;                        // 0x10025638
 extern FONT *g_uiFont;                    // 0x10025EDC
 extern LOCALIZED_PATH *g_path;            // 0x10025EBC
 extern WORLD_DATA *g_data;                // 0x1002451C
-extern STATUS_PLAYER *g_player;           // 0x10025EF4
+extern PLAYER *g_player;                  // 0x10025EF4
 extern STATUS_UI_MANAGER g_ui;            // 0x100242C8
 extern API2D *g_api2dGlobal;              // 0x100486C4
 extern dword g_surfaces[0x400];           // 0x10045FB8
@@ -363,8 +293,8 @@ extern char g_logbookEmptyText[4];          // 0x10024080
 extern char g_logbookNoPageText[4];         // 0x10024084
 extern int *g_playerGoldPtr;                // 0x10024088
 extern STATUS_TAVERN_INFO *g_tavernInfo;    // 0x10025ED0
-extern STATUS_PLAYER *g_party[8];           // 0x1002408C
-extern STATUS_PLAYER *g_partyPlayer;        // 0x10025EF8
+extern PLAYER *g_party[8];                  // 0x1002408C
+extern PLAYER *g_partyPlayer;               // 0x10025EF8
 extern int g_partyShipIndex;                // 0x10025EFC
 extern int g_partyCount;                    // 0x10025528
 extern int g_partyIndex;                    // 0x10024520

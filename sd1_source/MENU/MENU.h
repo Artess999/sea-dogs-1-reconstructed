@@ -11,6 +11,7 @@
 #include "sound_api.h"
 #include "api2d.h"
 #include "entity.h"
+#include "player_types.h"
 #include "message.h"
 #include "vapi.h"
 #include "engine_config.h"

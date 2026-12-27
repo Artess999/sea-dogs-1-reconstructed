@@ -131,7 +131,7 @@ long SHIP::ProcessMessage(BYTE *pData)
                         m_state.m_cargoCapacity = (int)strtol(field, 0, 0);
 
                         crewStat = (float)owner->GetStat(2);
-                        if ((owner->m_unk_4B0[1] & 3) != 0)
+                        if ((owner->m_shipSkills.m_unk_000[1] & 3) != 0)
                             crewStat += 4.0f;
 
                         crewStat = (float)owner->m_profile.m_rankNum * 0.3f + crewStat * 0.7f;

@@ -133,7 +133,7 @@ CScroll *__fastcall STATUS_CreateScroll(const char *app, const char *key, int su
 // ---------------------------------------------------------------------------
 // Shared ship lookup helper (0x10006CF0).
 // ---------------------------------------------------------------------------
-int __fastcall STATUS_FindShipIndex(STATUS_PLAYER *player)
+int __fastcall STATUS_FindShipIndex(PLAYER *player)
 {
     if (!player)
         return -1;
@@ -171,7 +171,7 @@ void __fastcall STATUS_LoadGoods()
 // ---------------------------------------------------------------------------
 // Shared cargo-weight helper (0x10006E80).
 // ---------------------------------------------------------------------------
-int __fastcall STATUS_CalcCargoWeight(STATUS_PLAYER *player)
+int __fastcall STATUS_CalcCargoWeight(PLAYER *player)
 {
     int total = 0;
     if (!player)
@@ -179,10 +179,10 @@ int __fastcall STATUS_CalcCargoWeight(STATUS_PLAYER *player)
     for (int i = 0; i < 128; ++i)
     {
         if (g_chestGoodsType[i] != 1)
-            total += player->m_goods[i] * g_chestGoodsWeight[i];
+            total += player->m_ship.m_goods[i] * g_chestGoodsWeight[i];
         else
-            total =
-                (int)((double)g_chestGoodsWeight[i] * (double)player->m_goods[i] * g_cargoWeightScale + (double)total);
+            total = (int)((double)g_chestGoodsWeight[i] * (double)player->m_ship.m_goods[i] * g_cargoWeightScale
+                          + (double)total);
     }
     return total;
 }
@@ -322,7 +322,7 @@ void CSChest::Start()
         m_inventoryItems[0] = 0;
         for (int i = 1; i < 128; ++i)
         {
-            if (g_player->m_items[i] > 0)
+            if (g_player->m_profile.m_items[i] > 0)
             {
                 m_inventoryItems[m_inventoryCount] = i;
                 ++m_inventoryCount;

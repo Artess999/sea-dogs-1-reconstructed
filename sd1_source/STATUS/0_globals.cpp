@@ -33,7 +33,7 @@ LOG *g_log = 0;                        // 0x10025638
 FONT *g_uiFont = 0;                    // 0x10025EDC
 LOCALIZED_PATH *g_path = 0;            // 0x10025EBC
 WORLD_DATA *g_data = 0;                // 0x1002451C
-STATUS_PLAYER *g_player = 0;           // 0x10025EF4
+PLAYER *g_player = 0;                  // 0x10025EF4
 STATUS_UI_MANAGER g_ui;                // 0x100242C8
 API2D *g_api2dGlobal = 0;              // 0x100486C4
 dword g_surfaces[0x400];               // 0x10045FB8
@@ -74,11 +74,11 @@ char g_logbookEmptyText[4];              // 0x10024080
 char g_logbookNoPageText[4];             // 0x10024084
 int *g_playerGoldPtr = 0;                // 0x10024088
 STATUS_TAVERN_INFO *g_tavernInfo = 0;    // 0x10025ED0
-STATUS_PLAYER *g_partyPlayer = 0;        // 0x10025EF8
+PLAYER *g_partyPlayer = 0;               // 0x10025EF8
 int g_partyShipIndex = 0;                // 0x10025EFC
 int g_partyIndex = 0;                    // 0x10024520
 int g_partyCount = 0;                    // 0x10025528
-STATUS_PLAYER *g_party[8];               // 0x1002408C
+PLAYER *g_party[8];                      // 0x1002408C
 
 char g_stateSuffixes[4][20] = {"-nor", "-hi", "-down", "-dis"};
 int g_currentScreen = -1;

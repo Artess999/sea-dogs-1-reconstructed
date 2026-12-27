@@ -8,7 +8,7 @@
 // 0x1000DF10 . 0x1000E8E0: player records.
 // ---------------------------------------------------------------------------
 
-CORE_PLAYER::CORE_PLAYER()
+PLAYER::PLAYER()
 {
     memset(&m_profile, 0, 0x338);
     memset(&m_ship, 0, 0x2F0);
@@ -18,22 +18,22 @@ CORE_PLAYER::CORE_PLAYER()
     m_goodsNames = 0;
     m_itemNames = 0;
     memset(m_children, 0, 0x20);
-    memset(&unk_08C, 0, 0x20);
+    memset(&m_unk_08C, 0, 0x20);
     m_parent = 0;
     m_levelUpPending = 0;
     memset(&m_slot, 0, 0x1C);
     m_nextRank = 3000;
-    m_profile.rankNum = 1;
+    m_profile.m_rankNum = 1;
     m_slot = -1;
 }
 
-void CORE_PLAYER::SetNameTables(char *goodsNames, char *itemNames)
+void PLAYER::SetNameTables(char *goodsNames, char *itemNames)
 {
     m_goodsNames = goodsNames;
     m_itemNames = itemNames;
 }
 
-int CORE_PLAYER::GetGoods(const char *name)
+int PLAYER::GetGoods(const char *name)
 {
     if (m_goodsNames)
     {
@@ -46,14 +46,14 @@ int CORE_PLAYER::GetGoods(const char *name)
             {
                 if (index < 0 || index >= 0x80)
                     return 0;
-                return m_ship.goods[index];
+                return m_ship.m_goods[index];
             }
         }
     }
     return 0;
 }
 
-int CORE_PLAYER::AddGoods(const char *name, int amount)
+int PLAYER::AddGoods(const char *name, int amount)
 {
     if (m_goodsNames)
     {
@@ -66,9 +66,9 @@ int CORE_PLAYER::AddGoods(const char *name, int amount)
             {
                 if (index < 0 || index >= 0x80)
                     return 0;
-                m_ship.goods[index] += amount;
-                if (m_profile.items[index] < 0)
-                    m_profile.items[index] = 0;
+                m_ship.m_goods[index] += amount;
+                if (m_profile.m_items[index] < 0)
+                    m_profile.m_items[index] = 0;
                 return amount;
             }
         }
@@ -76,7 +76,7 @@ int CORE_PLAYER::AddGoods(const char *name, int amount)
     return 0;
 }
 
-int CORE_PLAYER::GetItem(const char *name)
+int PLAYER::GetItem(const char *name)
 {
     if (m_itemNames)
     {
@@ -89,14 +89,14 @@ int CORE_PLAYER::GetItem(const char *name)
             {
                 if (index < 0 || index >= 0x80)
                     return 0;
-                return m_profile.items[index];
+                return m_profile.m_items[index];
             }
         }
     }
     return 0;
 }
 
-int CORE_PLAYER::AddItem(const char *name, int amount)
+int PLAYER::AddItem(const char *name, int amount)
 {
     if (m_itemNames)
     {
@@ -109,9 +109,9 @@ int CORE_PLAYER::AddItem(const char *name, int amount)
             {
                 if (index < 0 || index >= 0x80)
                     return 0;
-                m_profile.items[index] += amount;
-                if (m_profile.items[index] < 0)
-                    m_profile.items[index] = 0;
+                m_profile.m_items[index] += amount;
+                if (m_profile.m_items[index] < 0)
+                    m_profile.m_items[index] = 0;
                 return amount;
             }
         }
@@ -119,7 +119,7 @@ int CORE_PLAYER::AddItem(const char *name, int amount)
     return 0;
 }
 
-int CORE_PLAYER::TakeItem(const char *name, int amount)
+int PLAYER::TakeItem(const char *name, int amount)
 {
     if (m_itemNames)
     {
@@ -132,13 +132,13 @@ int CORE_PLAYER::TakeItem(const char *name, int amount)
             {
                 if (index < 0 || index >= 0x80)
                     return 0;
-                int result = m_profile.items[index];
+                int result = m_profile.m_items[index];
                 if (result >= amount)
                 {
-                    m_profile.items[index] = result - amount;
+                    m_profile.m_items[index] = result - amount;
                     return amount;
                 }
-                m_profile.items[index] = 0;
+                m_profile.m_items[index] = 0;
                 return result;
             }
         }
@@ -146,10 +146,10 @@ int CORE_PLAYER::TakeItem(const char *name, int amount)
     return 0;
 }
 
-int CORE_PLAYER::FindChild(CORE_PLAYER *child)
+int PLAYER::FindChild(PLAYER *child)
 {
     int result = 0;
-    CORE_PLAYER **p = m_children;
+    PLAYER **p = m_children;
     do
     {
         if (!*p && result)
@@ -162,7 +162,7 @@ int CORE_PLAYER::FindChild(CORE_PLAYER *child)
     return -1;
 }
 
-int CORE_PLAYER::AddChild(CORE_PLAYER *child)
+int PLAYER::AddChild(PLAYER *child)
 {
     if (!child)
         return 3;
@@ -171,7 +171,7 @@ int CORE_PLAYER::AddChild(CORE_PLAYER *child)
     {
         if (!m_children[slot])
         {
-            CORE_PLAYER *oldParent = child->m_parent;
+            PLAYER *oldParent = child->m_parent;
             m_children[slot] = child;
             if (oldParent)
                 oldParent->RemoveChild(child);
@@ -183,7 +183,7 @@ int CORE_PLAYER::AddChild(CORE_PLAYER *child)
     return 2;
 }
 
-int CORE_PLAYER::RemoveChild(CORE_PLAYER *child)
+int PLAYER::RemoveChild(PLAYER *child)
 {
     int idx = 1;
     while (idx < 8)
@@ -200,21 +200,21 @@ int CORE_PLAYER::RemoveChild(CORE_PLAYER *child)
     return 1;
 }
 
-CORE_PLAYER_SAVE *CORE_PLAYER::SaveToBuffer(dword *size)
+PLAYER_SAVE *PLAYER::SaveToBuffer(dword *size)
 {
     return SaveRecord(size);
 }
 
-int CORE_PLAYER::LoadFromBuffer(CORE_PLAYER_SAVE *buffer)
+int PLAYER::LoadFromBuffer(PLAYER_SAVE *buffer)
 {
     return LoadRecord(buffer);
 }
 
-CORE_PLAYER_SAVE *CORE_PLAYER::SaveRecord(dword *size)
+PLAYER_SAVE *PLAYER::SaveRecord(dword *size)
 {
     if (!size)
         return 0;
-    dword *cursor = (dword *)malloc(sizeof(CORE_PLAYER_SAVE));
+    dword *cursor = (dword *)malloc(sizeof(PLAYER_SAVE));
     if (!cursor)
         return 0;
     void *record = cursor;
@@ -223,9 +223,9 @@ CORE_PLAYER_SAVE *CORE_PLAYER::SaveRecord(dword *size)
     *cursor++ = (dword)m_parent;
     memcpy(cursor, m_children, sizeof(m_children));
     cursor += 8;
-    memcpy(cursor, unk_14C, sizeof(unk_14C));
+    memcpy(cursor, m_unk_14C, sizeof(m_unk_14C));
     cursor += 8;
-    memcpy(cursor, unk_16C, sizeof(unk_16C));
+    memcpy(cursor, m_unk_16C, sizeof(m_unk_16C));
     cursor += 3;
     memcpy(cursor, &m_profile, sizeof(m_profile));
     cursor += sizeof(m_profile) / sizeof(dword);
@@ -244,10 +244,10 @@ CORE_PLAYER_SAVE *CORE_PLAYER::SaveRecord(dword *size)
     memcpy(cursor, &m_slot, sizeof(m_slot) + sizeof(m_slots));
     cursor += 7;
     *size = 0x950;
-    return (CORE_PLAYER_SAVE *)record;
+    return (PLAYER_SAVE *)record;
 }
 
-int CORE_PLAYER::LoadRecord(CORE_PLAYER_SAVE *saveData)
+int PLAYER::LoadRecord(PLAYER_SAVE *saveData)
 {
     if (!saveData)
         return -1;
@@ -258,12 +258,12 @@ int CORE_PLAYER::LoadRecord(CORE_PLAYER_SAVE *saveData)
         return -1;
 
     m_state = *cursor++;
-    m_parent = (CORE_PLAYER *)*cursor++;
+    m_parent = (PLAYER *)*cursor++;
     memcpy(m_children, cursor, sizeof(m_children));
     cursor += 8;
-    memcpy(unk_14C, cursor, sizeof(unk_14C));
+    memcpy(m_unk_14C, cursor, sizeof(m_unk_14C));
     cursor += 8;
-    memcpy(unk_16C, cursor, sizeof(unk_16C));
+    memcpy(m_unk_16C, cursor, sizeof(m_unk_16C));
     cursor += 3;
     memcpy(&m_profile, cursor, sizeof(m_profile));
     cursor += sizeof(m_profile) / sizeof(dword);
@@ -284,7 +284,7 @@ int CORE_PLAYER::LoadRecord(CORE_PLAYER_SAVE *saveData)
 
     int nextRank = 3000;
     int rankXp;
-    for (int i = 0; i < m_profile.rankNum + 1; ++i)
+    for (int i = 0; i < m_profile.m_rankNum + 1; ++i)
     {
         if (i == 0)
             rankXp = 0;
@@ -300,13 +300,13 @@ int CORE_PLAYER::LoadRecord(CORE_PLAYER_SAVE *saveData)
     return 0;
 }
 
-int CORE_PLAYER::UpdateExperience(int delta)
+int PLAYER::UpdateExperience(int delta)
 {
-    CORE_PLAYER *cur = this;
+    PLAYER *cur = this;
     for (;;)
     {
-        cur->m_profile.experience += delta;
-        int remainingXp = cur->m_profile.experience;
+        cur->m_profile.m_experience += delta;
+        int remainingXp = cur->m_profile.m_experience;
         int computedRank = 1;
         int rankStep = 3000;
         while (1)
@@ -317,11 +317,11 @@ int CORE_PLAYER::UpdateExperience(int delta)
                 break;
             ++computedRank;
         }
-        int oldRankNum = cur->m_profile.rankNum;
+        int oldRankNum = cur->m_profile.m_rankNum;
         int ranksGained = computedRank - oldRankNum;
         if (computedRank > oldRankNum)
         {
-            cur->m_profile.rankNum = computedRank;
+            cur->m_profile.m_rankNum = computedRank;
             int rankIndex = 0;
             int rankCount = computedRank + 1;
             cur->m_levelUpPending = 1;
@@ -347,27 +347,27 @@ int CORE_PLAYER::UpdateExperience(int delta)
                     ++rankIndex;
                 } while (rankIndex < rankCount);
             }
-            int blockFlags = cur->m_block.flags;
+            int blockFlags = cur->m_block.m_flags;
             cur->m_nextRank = nextRankXp;
             if (blockFlags & 4)
             {
-                cur->m_profile.freeSkillPoints = 5 * ranksGained + cur->m_profile.freeSkillPoints;
+                cur->m_profile.m_freeSkillPoints = 5 * ranksGained + cur->m_profile.m_freeSkillPoints;
             }
             else if (blockFlags & 8)
             {
-                cur->m_profile.freeSkillPoints += 4 * ranksGained;
+                cur->m_profile.m_freeSkillPoints += 4 * ranksGained;
             }
             else
             {
-                cur->m_profile.freeSkillPoints = 3 * ranksGained + cur->m_profile.freeSkillPoints;
+                cur->m_profile.m_freeSkillPoints = 3 * ranksGained + cur->m_profile.m_freeSkillPoints;
             }
         }
-        int half = (cur->m_profile.rankNum - 1) / 2;
-        int result = 6 - half - cur->m_ship.shipClass;
-        cur->m_block.level = result;
+        int half = (cur->m_profile.m_rankNum - 1) / 2;
+        int result = 6 - half - cur->m_ship.m_shipClass;
+        cur->m_block.m_level = result;
         if (result < 0)
-            cur->m_block.level = 0;
-        if (cur->m_profile.isPlayer == 1)
+            cur->m_block.m_level = 0;
+        if (cur->m_profile.m_isPlayer == 1)
             return result;
         cur = cur->m_parent;
         if (!cur)
@@ -376,14 +376,14 @@ int CORE_PLAYER::UpdateExperience(int delta)
     }
 }
 
-int CORE_PLAYER::SetChildSlot(CORE_PLAYER *other)
+int PLAYER::SetChildSlot(PLAYER *other)
 {
     if (!other)
         return 3;
     int slotIndex = other->m_slot;
     if (slotIndex < 0 || slotIndex >= 6)
         return -1;
-    CORE_PLAYER *oldChild = m_slots[slotIndex];
+    PLAYER *oldChild = m_slots[slotIndex];
     if (oldChild)
     {
         int oldIndex = FindChildSlot(oldChild);
@@ -391,11 +391,11 @@ int CORE_PLAYER::SetChildSlot(CORE_PLAYER *other)
             m_slots[oldIndex] = 0;
     }
     m_slots[slotIndex] = other;
-    other->m_profile.location.type = 0;
+    other->m_profile.m_location.m_type = 0;
     return 0;
 }
 
-int CORE_PLAYER::RemoveChildSlot(CORE_PLAYER *other)
+int PLAYER::RemoveChildSlot(PLAYER *other)
 {
     if (!other)
         return 3;
@@ -406,7 +406,7 @@ int CORE_PLAYER::RemoveChildSlot(CORE_PLAYER *other)
     return 0;
 }
 
-int CORE_PLAYER::FindChildSlot(CORE_PLAYER *other)
+int PLAYER::FindChildSlot(PLAYER *other)
 {
     for (int idx = 0; idx < 6; ++idx)
     {

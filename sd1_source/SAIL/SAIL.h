@@ -9,6 +9,7 @@
 #include <fstream.h>
 #include "d_types.h"
 #include "entity.h"
+#include "player_types.h"
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
@@ -37,35 +38,6 @@ struct SAIL_TARGET
     int viewportHeight;         // +0x054 view viewport height
     byte pad_58[0x108 - 0x58];  // +0x058 .. +0x107
     float yaw;                  // +0x108 entity heading angle
-};
-
-struct SAIL_ITEM_NAME
-{
-    char name[32];
-};
-
-class SAIL_PLAYER
-{
-public:
-    int GetStat(int index);
-    int GetGoods(char *name);
-    int ConsumeItem(char *name, int count);
-
-    byte pad_000[0x530];          // +0x000 .. +0x52F
-    float m_crewRatio;            // +0x530
-    byte pad_534[0x560 - 0x534];  // +0x534 .. +0x55F
-    int m_goods[128];             // +0x560 .. +0x75F
-    byte pad_760[0x7F0 - 0x760];  // +0x760 .. +0x7EF
-    int m_maxRig;                 // +0x7F0
-    float m_curRig;               // +0x7F4
-    float m_rigRatio;             // +0x7F8
-    dword m_clothMasks[16];       // +0x7FC .. +0x83B
-    int m_stats[9];               // +0x83C .. +0x85F
-    int m_statPenalty;            // +0x860
-    int m_flags;                  // +0x864
-    byte pad_868[0xA40 - 0x868];  // +0x868 .. +0xA3F
-    SAIL_PLAYER *m_officers[6];   // +0xA40 .. +0xA57
-    SAIL_ITEM_NAME *m_goodsNames;  // +0xA58
 };
 
 struct SAIL_SECTION
@@ -387,7 +359,7 @@ public:
     dword unk_14;              // +0x14
     dword unk_18;              // +0x18
     byte pad_1C[0x50 - 0x1C];  // +0x1C .. +0x4F
-    SAIL_PLAYER *m_player;     // +0x50
+    PLAYER *m_player;          // +0x50
     byte pad_54[0x84 - 0x54];  // +0x54 .. +0x83
     float m_matrix[16];        // +0x84 .. +0xC3
     byte pad_C4[0x40];         // +0xC4 .. +0x103

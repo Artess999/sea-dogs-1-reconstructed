@@ -27,7 +27,7 @@ void CMainMap::Start()
             m_moving = 0;
         }
         g_timeRate = 0.0f;
-        memcpy(m_playerState, g_player->m_time.dateParts, sizeof(m_playerState));
+        memcpy(m_playerState, ((MAP_PLAYER_TIME *)&g_player->m_date)->dateParts, sizeof(m_playerState));
         if (m_firstStart)
         {
             OpenIsland(g_initialIslandAvilia, 0);
@@ -66,19 +66,19 @@ void CMainMap::Start()
         int planks = g_player->GetGoods(g_itemPlanks);
         int sailCloth = g_player->GetGoods(g_itemSailcloth);
         float threshold = g_repairTimeFactor / (fabsf((float)g_player->GetSkill(1)) + g_oneFloat);
-        if (g_player->m_hullRatio < g_oneFloat)
+        if (g_player->m_ship.m_hullRatio < g_oneFloat)
         {
-            if (g_player->m_hullRatio < threshold || planks == 0)
+            if (g_player->m_ship.m_hullRatio < threshold || planks == 0)
             {
                 sprintf(Buffer, g_repairLineFormatUnused,
-                        (g_player->m_hullRatio >= threshold) ? m_repairText[2] : m_repairText[4]);
+                        (g_player->m_ship.m_hullRatio >= threshold) ? m_repairText[2] : m_repairText[4]);
             }
             else
             {
                 sprintf(Buffer, g_repairLineFormat, m_repairText[0]);
             }
         }
-        if (g_player->m_rigRatio < g_oneFloat)
+        if (g_player->m_rig.m_rigRatio < g_oneFloat)
         {
             if (g_player->GetSkill(1) > 0 && sailCloth != 0)
             {
@@ -123,7 +123,7 @@ struct MapCellPosition : CVECTOR
 
 static inline int MapPlayerNation()
 {
-    return g_player->m_nation;
+    return g_player->m_profile.m_nation;
 }
 
 static inline void MapIgnorePlayerNation(int value)
@@ -141,7 +141,7 @@ void CMainMap::MapSailAndEvent(DWORD DeltaTime, float x, float z)
         char msgText[256];
         int fleetIndex;
         int previousHour = m_prevHour;
-        m_prevHour = g_player->m_time.dateParts[2];
+        m_prevHour = ((MAP_PLAYER_TIME *)&g_player->m_date)->dateParts[2];
         if (m_pendingMessage >= 0)
         {
             m_lastSailX = x;
@@ -191,7 +191,7 @@ void CMainMap::MapSailAndEvent(DWORD DeltaTime, float x, float z)
         m_eventTimer += (int)DeltaTime;
         if (previousHour != m_prevHour && TryBuntInSea())
             return;
-        if (previousHour != 0xF && g_player->m_time.dateParts[2] == 0xF)
+        if (previousHour != 0xF && ((MAP_PLAYER_TIME *)&g_player->m_date)->dateParts[2] == 0xF)
         {
             if ((int)rand() % 0x180 == 0x80)
             {
@@ -306,7 +306,7 @@ void CMainMap::MapSailAndEvent(DWORD DeltaTime, float x, float z)
                 int roll = ((int)rand() % 300 > threshold + 30);
                 if (MapPlayerNation() == nationIndex)
                     roll = 0;
-                int *relations = g_player->m_pMarqueStates;
+                int *relations = (int *)g_player->m_pMarqueStates;
                 if (relations && relations[nationIndex] != 2)
                     roll = 0;
                 shipsFound = (int)ProcessPattern(0, nationIndex, pattern);
