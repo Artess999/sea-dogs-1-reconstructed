@@ -3,10 +3,41 @@
 Status: **IN PROGRESS** (target closure still open). Current RTM measurement:
 
 - `Implemented: 100.00% (97/97)`
-- `Accuracy: 96.20%`, `Progress: 96.20%`
+- `Accuracy: 96.34%`, `Progress: 96.34%`
 - `.text` accepted/analysis parity: `0x12510` bytes on both sides
 - `datacmp` 359 variables / 0 issues, `verexp` empty, 6/6 vtables 100%
 - C4715 is expected for `SendTargetEvent` (reference leaves EAX unchanged on non-return paths); existing `h_mapui.cpp` C4244 warnings remain
+
+## `NAVIGATOR_MAP::CheckPoint` 49.66% -> 63.01% (2026-12-27)
+
+Rechecked `0x1000BE40` against `ref/rea/ida/NAVIGATOR/asm/1000BE40.asm`,
+the IDA pseudocode and the raw disassembly. Functional identity remains
+unchanged; the canonical `?CheckPoint@NAVIGATOR_MAP@@QAEHHHHHHHPAH@Z` symbol
+and argument order (`x0, y0, x1, y1, minRun, minSteps, blocked`) are still
+correct, with no strings naming the method or its parameters in the reference.
+
+Source-form changes recovered from the reference local-home and store order:
+
+1. Declare `int iter = 0;` before `dy` and move `int errorX = 0;` below the
+   `steps >= 2048` clamp. This reproduces the reference register roles
+   (`this` in EBX, `errorX` in EBP, `errorY` in ECX, `x0` in EDI) and removes
+   the spilled `errorX` slot from the loop.
+2. Store `*blocked = 0;` before `++runLength;` so the reference
+   `inc eax; mov [blocked],0; mov [runLength],eax` order matches.
+
+Residue: the reference frame is `0x28` (10 locals) versus our `0x14` (5
+locals). The reference spills `width`, `iter` and `curY` to frame slots,
+keeps `runLength` in the x0 argument slot and the byte cell temp in the x1
+slot, and carries two dead local stores (the x0 copy and the zero-extended
+cell temp); it also splits the early and loop-limit `return 0` epilogues.
+Ours keeps `stepX`/`runLength` and `curY` in argument slots, folds the cell
+read into a direct byte compare, and merges the two zero-return epilogues.
+Every branch, handler, call and statement is present; the remaining
+difference is VC6 `/Og` stack-slot allocation/spill and block-layout residue.
+
+Module measured Accuracy **96.34%**, Progress **96.34%**, Implemented
+**100.00% (97/97)**, `.text` parity `0x12510`, `datacmp` 359 variables / 0
+issues, `verexp` empty, 6/6 vtables 100%.
 
 ## `NAVIGATOR::DrawMap` 70.58% -> 81.11% (2026-12-27)
 

@@ -418,7 +418,7 @@ int NAVIGATOR_MAP::LineClearTarget(int target, int x0, int y0, int x1, int y1)
 int NAVIGATOR_MAP::CheckPoint(int x0, int y0, int x1, int y1, int minRun, int minSteps, int *blocked)
 {
     int dx = x1 - x0;
-    int errorX = 0;
+    int iter = 0;
     int dy = y1 - y0;
     int curY = y0;
     int stepX = (dx == 0) ? 0 : (dx > 0 ? 1 : -1);
@@ -428,10 +428,10 @@ int NAVIGATOR_MAP::CheckPoint(int x0, int y0, int x1, int y1, int minRun, int mi
     int steps = (absDx > absDy) ? absDx : absDy;
     if (steps >= 2048)
         steps = 2048;
+    int errorX = 0;
     int errorY = 0;
     int runLength = 0;
     *blocked = 1;
-    int iter = 0;
     if (steps > 0)
     {
         int sampleX = x0 + m_width / 2;
@@ -450,8 +450,8 @@ int NAVIGATOR_MAP::CheckPoint(int x0, int y0, int x1, int y1, int minRun, int mi
             }
             if (cellValue)
             {
-                ++runLength;
                 *blocked = 0;
+                ++runLength;
             }
             else
                 runLength = 0;
