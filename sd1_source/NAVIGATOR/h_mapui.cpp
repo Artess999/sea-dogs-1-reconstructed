@@ -665,7 +665,8 @@ int NAVIGATOR::IsFriendlyTarget(int id)
 int NAVIGATOR::DrawMap()
 {
     D3D_TLVERTEX quad[6];
-    NAV_QUAD_RECT quadRect = {0.0f, 0.0f, 0.0f, 0.0f};
+    NAV_QUAD_RECT quadRect;
+    memset(&quadRect, 0, sizeof(quadRect));
     int ids[4] = {23, 27, 18, 17};
     int modes[4] = {8, 1, 6, 6};
     int results[4];
@@ -679,9 +680,9 @@ int NAVIGATOR::DrawMap()
     m_renderService->SetRenderState(RENDER_STATE_SRCBLEND, RENDER_BLEND_ONE);
     m_renderService->SetRenderState(RENDER_STATE_DESTBLEND, RENDER_BLEND_ONE);
 
-    float refAngle = 0.0f;
     float refScreenX = 0.0f;
     float refScreenZ = 0.0f;
+    float refAngle = 0.0f;
     float cosOverZoom;
     float sinOverZoom;
     float extentYMin;
@@ -715,40 +716,41 @@ int NAVIGATOR::DrawMap()
         SHIP_API *e = (SHIP_API *)m_api->GetEntity((dword)m_map.m_targets[m_map.m_currentIndex].id);
         if (e)
         {
-            refAngle = e->m_value[4] + 3.141592653589793;
             refScreenX = e->m_matrix[12];
             refScreenZ = e->m_matrix[14];
+            refAngle = e->m_value[4] + 3.141592653589793;
             cosOverZoom = cos(refAngle) / m_ui.m_zoom;
             sinOverZoom = sin(refAngle) / m_ui.m_zoom;
 
-            double clampedScaleY = e->m_value[5];
+            float clampedScaleY = e->m_value[5];
             double absScaleY = fabs(clampedScaleY);
             if (absScaleY > 0.7853981633974483)
                 clampedScaleY = clampedScaleY * 0.7853981633974483 / absScaleY;
             extentYMin = (float)(0.7853981633974483 - clampedScaleY);
             extentYMax = (float)(clampedScaleY + 0.7853981633974483);
 
-            double clampedScaleX = e->m_value[3];
+            float clampedScaleX = e->m_value[3];
             double absScaleX = fabs(clampedScaleX);
             if (absScaleX > 0.7853981633974483)
                 clampedScaleX = clampedScaleX * 0.7853981633974483 / absScaleX;
             scaleXExtent = (float)(clampedScaleX + 0.7853981633974483);
 
+            // Keep the reference evaluation order so VC6 reproduces the x87 spill schedule.
             mapScaleX = m_map.m_mapScaleFactor * 0.69006699f;
-            mapScaleXNorm = mapScaleX / m_world.m_worldScale;
-            quadHalfHeight = m_map.m_mapScaleFactor * 0.30292219f / m_world.m_worldScale;
             quadScale = m_ui.m_uiScale / m_ui.m_zoom * 1.273239544735163;
-            compassCenterX = (float)m_map.m_compassCenterX;
+            quadHalfHeight = m_map.m_mapScaleFactor * 0.30292219f / m_world.m_worldScale;
+            double compassCenterY = (double)m_map.m_compassCenterY;
+            mapScaleXNorm = mapScaleX / m_world.m_worldScale;
+            double scaledHeight = quadScale * quadHalfHeight;
             quadHalfWidth = quadScale * mapScaleXNorm;
+            compassCenterX = (float)m_map.m_compassCenterX;
             quadRect.left = compassCenterX - quadHalfWidth * extentYMin;
             quadRect.right = compassCenterX - (quadScale * extentYMin + quadScale * extentYMin);
-            double compassCenterY = (double)m_map.m_compassCenterY;
-            double scaledHeight = quadScale * quadHalfHeight;
+            clipLeft = compassCenterX - 64.0f + 7.0f;
             quadHalfHeight = (float)scaledHeight;
             double heightOffset = scaledHeight * extentYMin;
             quadRect.bottom = (float)(compassCenterY - heightOffset);
             quadRect.top = (float)(heightOffset + compassCenterY);
-            clipLeft = compassCenterX - 64.0f + 7.0f;
             NAV_QUAD_UV quadUV = {0.0f, 1.0f, 1.0f, 0.0f};
             BuildQuadU(quadRect, quadUV, quad, clipLeft);
             m_renderService->DrawProjectedTriangles((dword)quad, (dword)(dword)g_babaTopTexture);
@@ -779,9 +781,9 @@ int NAVIGATOR::DrawMap()
         }
     }
 
+    int idx = 0;
     if (m_map.m_targetCount > 0)
     {
-        int idx = 0;
         do
         {
             NAV_TARGET_RECORD *t = &m_map.m_targets[idx];
@@ -812,19 +814,19 @@ int NAVIGATOR::DrawMap()
                     radius = m_map.m_compassRadius * 0.94f;
                     if (radius * radius >= markerY * markerY + markerX * markerX)
                     {
-                        NAV_QUAD_BASE markerRect = {m_map.m_viewVelX, m_map.m_viewVelY, m_map.m_viewVelZ,
-                                                    m_map.m_viewVelW};
                         markerCenterX = m_map.m_compassCenterX + markerX;
                         markerCenterY = m_map.m_compassCenterY - markerY;
-                        if (t->id == m_map.m_fortId)
-                        {
-                            markerRect.width *= 3.0f;
-                            markerRect.height *= 3.0f;
-                        }
-                        else
+                        NAV_QUAD_BASE markerRect = {m_map.m_viewVelX, m_map.m_viewVelY, m_map.m_viewVelZ,
+                                                    m_map.m_viewVelW};
+                        if (t->id != m_map.m_fortId)
                         {
                             markerRect.width *= 7.5f;
                             markerRect.height *= 4.5f;
+                        }
+                        else
+                        {
+                            markerRect.width *= 3.0f;
+                            markerRect.height *= 3.0f;
                         }
                         markerCos = (float)cos(
                             idx == m_map.m_currentIndex ? 0.0 : (double)refAngle + 3.141592653589793 - e->m_value[4]);
@@ -832,26 +834,26 @@ int NAVIGATOR::DrawMap()
                             idx == m_map.m_currentIndex ? 0.0 : (double)refAngle + 3.141592653589793 - e->m_value[4]);
                         BuildRotatedQuad(markerRect, markerCenterX, markerCenterY, markerCos, markerSin, quad);
                         SHIP_API *markerEntity = (SHIP_API *)m_api->GetEntity((dword)t->id);
-                        if (markerEntity)
+                        if (!markerEntity)
                         {
-                            NAVIGATOR_SHIP_DATA *sd = ((NAVIGATOR_SHIP_DATA *)markerEntity->m_player);
-                            if (sd)
-                            {
-                                int cls = (int)sd->m_nation;
-                                t->color = cls;
-                                if (cls < m_map.m_classCount)
-                                    t->color = m_map.m_classTextures[cls];
-                                else
-                                    t->color = m_map.m_selectTexture;
-                            }
-                            else
-                            {
-                                t->color = m_map.m_selectTexture;
-                            }
+                            t->color = 0;
                         }
                         else
                         {
-                            t->color = 0;
+                            NAVIGATOR_SHIP_DATA *sd = ((NAVIGATOR_SHIP_DATA *)markerEntity->m_player);
+                            if (!sd)
+                            {
+                                t->color = m_map.m_selectTexture;
+                            }
+                            else
+                            {
+                                int cls = (int)sd->m_nation;
+                                t->color = cls;
+                                if (cls >= m_map.m_classCount)
+                                    t->color = m_map.m_selectTexture;
+                                else
+                                    t->color = m_map.m_classTextures[cls];
+                            }
                         }
                         m_map.m_targetMarkerTexture = t->color;
                         if (e->unk_40 & 8)

@@ -3,10 +3,41 @@
 Status: **IN PROGRESS** (target closure still open). Current RTM measurement:
 
 - `Implemented: 100.00% (97/97)`
-- `Accuracy: 95.76%`, `Progress: 95.76%`
+- `Accuracy: 95.89%`, `Progress: 95.89%`
 - `.text` accepted/analysis parity: `0x12580` bytes on both sides
 - `datacmp` 0 issues, `verexp` empty, 6/6 vtables 100%
 - C4715 is expected for `SendTargetEvent` (reference leaves EAX unchanged on non-return paths); existing `h_mapui.cpp` C4244 warnings remain
+
+## `NAVIGATOR::DrawMap` 70.58% -> 81.11% (2026-12-27)
+
+Functional identity against `0x100078D0` is unchanged; source-form changes
+recovered from the reference body raised the row to **81.11%** (module Accuracy
+and Progress **95.89%**, Implemented **100.00% (97/97)**, `datacmp` 359
+variables / 0 issues):
+
+1. Zero `quadRect` with `memset(&quadRect, 0, sizeof(quadRect))`; VC6 expands it
+   to the reference `xor eax,eax` plus four `mov [quadRect+i],eax` stores
+   interleaved with the callee-save pushes and reproduces the reference register
+   choices in the render-state setup loop.
+2. Group the `refScreenX`/`refScreenZ`/`refAngle` initialisers and assignments in
+   reference order (matrix fields first, then `refAngle`, `cos`, `sin`) so the
+   compiler keeps the reference `fst refAngle`/`fcos` sequence.
+3. Use `float` for `clampedScaleX`/`clampedScaleY` (with `double` `absScale*`),
+   reproducing `fld st(0); fsubr const` for `extentYMin` and the clamp branches.
+4. Reorder the first-quad scale/rectangle calculations to the reference x87
+   evaluation order (frame now matches `0x140`, and `compassCenterX` is spilled
+   to its scalar slot); compute `markerCenterX`/`markerCenterY` before
+   `markerRect`.
+5. Invert the fort and marker-colour branch conditions and declare the target
+   `idx` before the `targetCount` test, matching the reference branch layouts.
+
+Residue: VC6 stack-slot density ordering still permutes most scalar slots and
+swaps the `results`/`saved` arrays; the first-quad `mapScale*`/`quadHalfHeight`
+spill sequence, marker rotation call argument scheduling, `markerDx` subtract
+form, wind-compass `rotatedY` spill, and the documented missing-return
+`xor eax,eax` (see `docs/original-engine-bugs.md` #11) remain compiler
+scheduling/register-allocation ties. No missing branch, call or statement
+remains.
 
 ## `NAVIGATOR::BuildMapData` 74.08% -> 95.08% (2026-12-27)
 
