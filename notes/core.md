@@ -91,8 +91,15 @@
   the reference's self-comparison `strcmp(dataBuffer, dataBuffer)`; the earlier
   fix that compared against `g_worldTable.islands[nationIdx].name` changed
   behavior and lowered the match.  Rank/reputation/officer checks use signed
-  `int` bounds and player lookup loops cache `count`/`players` in local
-  variables; cursor reads use typed `memcpy` loads.  `LoadCharacters` now uses the reference nesting
+  `int` bounds; the player lookup loops cache `count` and use the local
+  `players` alias only in the loop while the final lookups read `m_players`
+  directly, so VC6 places the players temp at `[esp+0x18]` and `found` at
+  `[esp+0x1c]` as in the reference.  The type-1 sub-0 and type-2 length reads
+  advance `cursor` before loading the dword at `cursor - sizeof(dword)`
+  (`add ebp,4; mov esi,ebp`), the type-2 state guard tests `p->m_state`
+  directly (`test al,1`/`test al,2` layout), and dead cursor increments past
+  consumed name/need fields are omitted.  Cursor reads use typed loads and
+  `memcpy`.  `LoadCharacters` now uses the reference nesting
   `if (!m_flag964) { if (!m_flag960) {...} } else if (!m_flag960) {...}` with
   the common `m_flag960` tail; its location match and
   `SyncLocationToPlayers` compare `m_location.type` (`+0xEC`) rather than the
@@ -291,7 +298,7 @@ or handlers.
 | 0x1000c810 | `LCORE::UpdateLoadingScreen` | 54.19 | Functional identity with the GOG reference: on a fixed drive the success path (`SetFrameFlags(4)`, `m_cdPresent = 1`, `CloseHandle(h)`, `return 1`) now runs unconditionally even when `CreateFileA("...seadogs.dat")` fails, matching the GOG image's no-CD patch; normal Windows drive strings are non-empty so the loop guards do not affect the result. The reference image carries three binary patches: `0x1000c84b` six NOPs replace `jle 0x1000c90e`, `0x1000c857` `EB 11` replaces `75 11`, and `0x1000c8ed` `EB 2C` replaces `75 2C` (unconditional jump into the success block). Because the reference still contains the patched conditional bytes and unreachable dead blocks while our clean unconditional source omits the handle test, the row drops from 91.35 (pre-patch source byte match) to 54.19; C2 also reallocates registers and shrinks the frame from 0x208 to 0x200 after the branch removal. Only this row changed; module Accuracy/Progress moved 98.12% -> 97.80% |
 | 0x1000c000 | `CORE_CompressFile` | 96.48 | RLE loops, frame and registers match; four independent load/push/xor pairs schedule in opposite order (compiler list-scheduler tie) |
 | 0x10004680 | `LCORE::ProcessMessage` (3-arg) | 82.81 | Functional identity: nested `switch` dispatch, guards, rect copy and handlers match. Residue is frame/name-hash slot layout only: reference frame `0x190` vs ours `0x7c` (a 0x100-byte unreferenced local slot plus two 4-byte dead-init slots), local hash-bucket order, and the compiler tail-merging the two `SetPause` calls; no missing statement, guard, handler or body |
-| 0x100092d0 | `LCORE::CheckQuests` | 85.40 | Dispatcher/case order, separate buffer locals, direct AdvanceStoryLine call sites and reference self-compare bug restored; remaining differences are C2 tie-breaks: `players`/`found` stack slots swapped (0x1c/0x18 vs 0x18/0x1c), dead cursor increments folded to `lea` instead of `add`+`mov`, combined `mov ebp,[eax+ebp]` vs `add ebp,eax; mov ebp,[ebp]` in item/goods, and the item/goods success checks not cross-jumped |
+| 0x100092d0 | `LCORE::CheckQuests` | 88.34 | Functional identity: dispatcher/case order, separate buffer locals, direct AdvanceStoryLine call sites, reference self-compare bug, player/found stack slots (0x18/0x1c), type-1 sub-0/type-2 `add ebp,4; mov esi,ebp` cursor form and type-2 two-test state layout restored. Residue is C2 scheduling/register tie-breaks: hoisted `m_players` load/store in type-1 sub-0/type-2 (reference loads after the loop guard via `mov ecx/eax,ebx`), swapped `and ecx,3`/`add esp,8` order in the same blocks, combined `mov ebp,[eax+ebp]` vs `add ebp,eax; mov ebp,[ebp]` in item/goods, item/goods success checks not cross-jumped (success tail uses `mov ecx,scriptIdx; push ecx` vs shared compare + `jmp` Advance), type-2 post-loop this/players/scriptIdx register choices, `FindChild` this register ecx vs edx, and type-3 dataBuffer cursor `lea esi,[ebp+4]` vs `add ebp,4; mov esi,ebp` |
 | 0x1000ecb0 | `CORE_SCRIPT::LoadRecordByName` | 95.88 | Compiler block-layout tie-break: reference shares the `count = 0; goto check` tail for m_isOpen/header/CreateFile after the m_isOpen test and branches header/CreateFile backward to it; our clean goto form places the labelled join block after the last predecessor (CreateFile) and keeps the early inline copy. Logic and all register roles match; see compiler-source audit below |
 | 0x10003b50 | `LCORE::~LCORE` | 98.78 | Full deallocation order and register/prologue match, and the loop-end compare resolves to `NewFileName` on both sides after the BSS split (plain char-array `z_globals.cpp` linked immediately after `0_data.cpp`, class-typed `g_controls`/`g_action` in aligned `zz_globals.cpp`). Only the final loading-texture sign check encodes `cmp eax,ebx` instead of the reference `test eax,eax` (VC6 constant-candidate promotion) |
 

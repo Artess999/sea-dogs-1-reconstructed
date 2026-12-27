@@ -841,11 +841,9 @@ void LCORE::CheckQuests()
                     case 0:
                     {
                         CORE_Trace(this, g_traceObtainPerson);
-                        dword len;
-                        memcpy(&len, cursor, sizeof(len));
-                        cursor += sizeof(len);
+                        cursor += sizeof(dword);
+                        dword len = *(const dword *)(cursor - sizeof(dword));
                         memcpy(name, cursor, len);
-                        cursor += len;
                         int count = m_playerCount;
                         CORE_PLAYER **players = m_players;
                         int idx = -1;
@@ -858,7 +856,7 @@ void LCORE::CheckQuests()
                             }
                         }
                         if (idx >= 0 && idx != m_selectedPlayer
-                            && players[m_selectedPlayer]->FindChild(players[idx]) >= 0)
+                            && m_players[m_selectedPlayer]->FindChild(m_players[idx]) >= 0)
                             AdvanceStoryLine(scriptIdx);
                         break;
                     }
@@ -927,11 +925,9 @@ void LCORE::CheckQuests()
                 if (!sub)
                 {
                     CORE_Trace(this, g_traceKillPerson);
-                    dword len;
-                    memcpy(&len, cursor, sizeof(len));
-                    cursor += sizeof(len);
+                    cursor += sizeof(dword);
+                    dword len = *(const dword *)(cursor - sizeof(dword));
                     memcpy(name, cursor, len);
-                    cursor += len;
                     int count = m_playerCount;
                     CORE_PLAYER **players = m_players;
                     int idx = -1;
@@ -945,9 +941,8 @@ void LCORE::CheckQuests()
                     }
                     if (idx >= 0 && idx != m_selectedPlayer)
                     {
-                        CORE_PLAYER *p = players[idx];
-                        int st = p->m_state;
-                        if (!((st & 1) && (st & 2)))
+                        CORE_PLAYER *p = m_players[idx];
+                        if (!((p->m_state & 1) && (p->m_state & 2)))
                             AdvanceStoryLine(scriptIdx);
                     }
                 }
