@@ -940,19 +940,23 @@ differences are compiler tie-breaks and implementation-detail residues.
   swaps: the count/child-id registers differ, and the next-parent test is
   scheduled as `test esi` then `mov eax,esi` instead of `mov eax,esi` then
   `test eax`. Behaviour matches the REA pseudocode.
-- **`0x414690` `LAYER::ProcessEvent` (74.22%, was 69.80%)**: REA at
+- **`0x414690` `LAYER::ProcessEvent` (100.00%, was 77.85%)**: REA at
   `0x414690` confirms the loop over `m_eventCount`, the field-index range
-  check, and the `event_code` 1/2 branches with `g_strLetterSAlt1/Alt2`.
-  Switching the source from an if/else chain to `switch (event_code)` restores
-  the reference branch layout (`dec eax; je` for code 1, fallthrough code 2,
-  default `g_strLetterS` out of line). Two compiler residues remain: the loop
-  head keeps `event_code` in `ecx` and the `m_events[i]` base in `eax`
-  (reference has `event_code` in `eax`, memory load in `edx`, and the base in
-  `ecx` via `lea`), and VC6 folds the inlined `FindEntityInline` entity-null
-  check with the caller's `entity != 0` test, while the reference preserves
-  both tests (`mov edx,[m_entities+index*4]; test edx; je; mov eax,edx; test
-  eax; je`). The shared `FindEntityInline` helper and exception handlers are
-  unchanged and logically identical.
+  check, the `event_code` 1/2 branches with `g_strLetterSAlt1/Alt2`, and both
+  catch handlers. Source shape: `FindEntityInline` uses the validation
+  predicate plus re-indexed assignment (`if (index >= 0 && index <
+  m_entityCount && m_entities[index] != 0) entity = m_entities[m_handleMap[handle]];`),
+  which reproduces the reference's double entity-null test and copy
+  (`mov edx,[ecx+eax*4]; test edx; je; mov eax,edx; test eax; je`) and the
+  reference loop-head register allocation (`event_code` in `eax`, event-entry
+  base in `ecx` via `lea`, event-code load in `edx`). `LAYER::ExecuteNormal`
+  assigns the helper result directly to `parent`, keeping its reference
+  `edi`/`ebx` roles and 97.24%. Naming recheck: reference trace string
+  `LAYER::ProcessEvent(long event_code,long event_data_size,int *event_data_PTR)`
+  confirms the method and parameter names. No residue. Verification:
+  `reccmp --nolib` ProcessEvent **100.00%**, ENGINE Accuracy/Progress
+  **98.22%**, Implemented **545/545**, `datacmp --all --verbose` **502
+  variables / 0 issues**.
 - **Function accuracy 81.80%**: every body has a recompiled counterpart and
   no known missing statement/handler, but VC6 scheduling, register allocation,
   and factored helper layout differ on many rows. Lowest rows to revisit first

@@ -26,17 +26,14 @@ extern "C" void ENGINE_TraceLog(void *, const char *, ...)
 
 inline ENGINE_ENTITY *LAYER::FindEntityInline(int handle)
 {
+    ENGINE_ENTITY *entity = 0;
     if (m_entityCount != 0 && handle >= 10 && 0x2800 > handle)
     {
         int index = m_handleMap[handle];
-        if (index >= 0 && index < m_entityCount)
-        {
-            ENGINE_ENTITY *entity = m_entities[index];
-            if (entity != 0)
-                return entity;
-        }
+        if (index >= 0 && index < m_entityCount && m_entities[index] != 0)
+            entity = m_entities[m_handleMap[handle]];
     }
-    return 0;
+    return entity;
 }
 
 inline int ReadOwner(ENGINE_ENTITY *entity)
@@ -1014,12 +1011,9 @@ int LAYER::ExecuteNormal(dword DeltaTime)
                     }
                     else if (ReadOwner(entity) < 0x2800)
                     {
-                        if (FindEntityInline(owner) != 0)
-                        {
-                            ENGINE_ENTITY *parent = m_entities[m_handleMap[owner]];
-                            if (parent != 0)
-                                ComputeEntityMatrix(entity, parent);
-                        }
+                        ENGINE_ENTITY *parent = FindEntityInline(owner);
+                        if (parent != 0)
+                            ComputeEntityMatrix(entity, parent);
                     }
                 }
             }
