@@ -435,11 +435,12 @@ void *CollisionWorld::Query(int layerHandle, float *origin, float *angles, float
 
     if ((flags & 3) == 1)
     {
-        int earlyExit = flags & 4;
+        bool earlyExit = (flags & 4) != 0;
         for (int *handleCursor = handles; *handleCursor != -1; ++handleCursor)
         {
+            int handle = *handleCursor;
             LAYER *layer = g_server.m_layerPtrs[layerIndex];
-            CollisionObject *obj = (CollisionObject *)layer->GetEntity(*handleCursor);
+            CollisionObject *obj = (CollisionObject *)layer->GetEntity(handle);
             CollisionVector pos = MakeCollisionVector(obj->m_position[0], obj->m_position[1], obj->m_position[2]);
             float ddx = pos.x - origin[0];
             float ddy = pos.y - origin[1];
@@ -464,37 +465,30 @@ void *CollisionWorld::Query(int layerHandle, float *origin, float *angles, float
             if ((flags & 3) != 3)
             {
                 int foundIndex = 0;
-                int handle = handles[0];
                 if ((flags & 3) == 0)
                 {
-                    if (handle != -1)
+                    if (handles[0] != -1)
                     {
-                        int *handleCursor = handles;
                         while (1)
                         {
-                            if (obj->m_filterIdB == (dword)handle)
+                            if (obj->m_filterIdB == (dword)handles[foundIndex])
                                 break;
-                            ++handleCursor;
-                            handle = *handleCursor;
                             ++foundIndex;
-                            if (handle == -1)
+                            if (handles[foundIndex] == -1)
                                 break;
                         }
                     }
                 }
                 else
                 {
-                    if (handle != -1)
+                    if (handles[0] != -1)
                     {
-                        int *handleCursor = handles;
                         while (1)
                         {
-                            if (obj->m_filterIdC == (dword)handle)
+                            if (obj->m_filterIdC == (dword)handles[foundIndex])
                                 break;
-                            ++handleCursor;
-                            handle = *handleCursor;
                             ++foundIndex;
-                            if (handle == -1)
+                            if (handles[foundIndex] == -1)
                                 break;
                         }
                     }
@@ -540,5 +534,7 @@ void *CollisionWorld::Query(int layerHandle, float *origin, float *angles, float
     }
 
     *outCount = g_collisionQuery.m_hitCount;
-    return (g_collisionQuery.m_hitCount != 0) ? (void *)&g_collisionQuery.m_hits[0] : 0;
+    if (g_collisionQuery.m_hitCount == 0)
+        return 0;
+    return (void *)&g_collisionQuery.m_hits[0];
 }

@@ -2003,7 +2003,7 @@ inline `__asm` blocks in four ENGINE bodies.
   sides**, `update_html.py ENGINE` wrote `ENGINE.html`, `ENGINE_full.html`
   and refreshed `index.html`.
 
-## CollisionWorld::Query (2026-12-26)
+## CollisionWorld::Query (2026-12-27)
 
 - `CollisionWorld::Query` (`0x4074D0`) now has the verified reference control
   flow: the `(flags & 3) == 1` handle loop dereferences `LAYER::GetEntity`
@@ -2020,18 +2020,23 @@ inline `__asm` blocks in four ENGINE bodies.
   and the distance check copies `obj->m_position` through a local
   `CollisionVector` before subtracting `origin`. `CollisionQueryState`'s
   corner/rotation-row members are now `CollisionVector` (layout-preserving,
-  with the existing padding fields; no dynamic initializer added).
-- Residue: Query matches **70.18%** raw, not effective. The remaining diff is
-  a VC6 register-allocation tie: the reference keeps `origin` in `ebx`,
-  `handles` in `esi`, `this`/object in `ebp`, and its `this`/`layerIndex`
-  local slots at `[esp+0x30]` / `[esp+0x2c]`; our build picks a cyclic
-  register permutation (`edi`/`ebx`/`ebp`/`esi`, with those two local slots
-  swapped), which also moves two loop-reload instructions and the epilogue
-  stack pointer in the diff. Instruction set, operands and branch structure
-  otherwise match; no functional difference.
-- Report: Accuracy/Progress **89.58% / 89.58%** for `ENGINE`, Implemented
-  **545/545**, Query **70.18%**, `datacmp` **504 variables / 0 issues**,
-  `verexp` empty, `.text` parity **0x2b2da bytes on both sides**.
+  with the existing padding fields; no dynamic initializer added). The
+  final return uses an explicit zero-count guard before returning the hit
+  buffer, reproducing the reference `mov [outCount],eax` / `neg eax` /
+  `sbb eax,eax` epilogue; the mode-1 loop reads a local handle snapshot, the
+  matched-handle scan indexes `handles[foundIndex]`, and `earlyExit` is a
+  boolean predicate.
+- Residue: Query matches **73.07%** raw, not effective (up from 70.18%). The
+  remaining diff is a VC6 register-allocation tie: the reference keeps
+  `origin` in `ebx`, `handles` in `esi`, `this`/object in `ebp`, and its
+  `this`/`layerIndex` local slots at `[esp+0x30]` / `[esp+0x2c]`; our build
+  picks a cyclic register permutation (`edi`/`ebx`/`ebp`/`esi`, with those
+  two local slots swapped), which also moves loop-reload instructions in the
+  diff. Instruction set, operands and branch structure otherwise match; no
+  functional difference.
+- Report: Accuracy/Progress **98.25% / 98.25%** for `ENGINE`, Implemented
+  **545/545**, Query **73.07%**, `datacmp` **502 variables / 0 issues**,
+  `verexp` empty, `.text` parity **0x2f5da bytes on both sides**.
 
 ## LAYER::ProcessInput (2026-12-26)
 
