@@ -350,36 +350,30 @@ void SHIP::OnWave(float value)
         SHIP_BuildBoundsXZ(other->m_state.m_pos, other->m_matrix, other->m_box.x, other->m_box.z, otherCorners);
 
         // ---- First SAT: a ship corner inside the other ship polygon. ------
-        int ownCornerIdx = -1;
-        for (int cornerIndex = 0; cornerIndex < 4; ++cornerIndex)
+        int ownCornerIdx;
+        for (ownCornerIdx = 0; ownCornerIdx < 4; ++ownCornerIdx)
         {
-            const CVECTOR &shipCorner = shipCorners[cornerIndex];
-            bool inside = true;
-            for (int edgeIndex = 0; edgeIndex < 4; ++edgeIndex)
+            const CVECTOR &shipCorner = shipCorners[ownCornerIdx];
+            int edgeIndex = 0;
+            for (; edgeIndex < 4; ++edgeIndex)
             {
-                int nextEdgeIndex = (edgeIndex + 1) & 3;
+                int nextEdgeIndex = (edgeIndex == 3) ? 0 : (edgeIndex + 1);
                 float cross = (shipCorner.x - otherCorners[edgeIndex].x)
                                   * (otherCorners[nextEdgeIndex].z - otherCorners[edgeIndex].z)
                               - (shipCorner.z - otherCorners[edgeIndex].z)
                                     * (otherCorners[nextEdgeIndex].x - otherCorners[edgeIndex].x);
                 if (cross < 0.0)
-                {
-                    inside = false;
                     break;
-                }
             }
-            if (inside)
-            {
-                ownCornerIdx = cornerIndex;
+            if (edgeIndex == 4)
                 break;
-            }
         }
 
         bool applied = false;
         CVECTOR ownPenetration(0.0f, 0.0f, 0.0f);
         float ownTorque = 0.0f;
 
-        if (ownCornerIdx >= 0)
+        if (ownCornerIdx < 4)
         {
             const CVECTOR &ownCorner = shipCorners[ownCornerIdx];
             float bestDistSq = 1.0e20f;
@@ -395,8 +389,9 @@ void SHIP::OnWave(float value)
                     CVECTOR diff = SHIP_SubVec(ownCorner, start);
                     CVECTOR edge = SHIP_SubVec(end, start);
                     float edgeLen = (float)sqrt(edge.LengthSq());
-                    CVECTOR unit(edge.x / edgeLen, edge.y / edgeLen, edge.z / edgeLen);
-                    float interpolation = (unit.x * diff.x + unit.y * diff.y + unit.z * diff.z) / edgeLen;
+                    CVECTOR unit = CVECTOR().Set(edge.x / edgeLen, edge.y / edgeLen, edge.z / edgeLen);
+                    float interpolation = (unit.z * diff.z + unit.y * diff.y + unit.x * diff.x)
+                                          / (float)sqrt(edge.x * edge.x + edge.z * edge.z + edge.y * edge.y);
                     CVECTOR closest;
                     closest.x = edge.x * interpolation + start.x;
                     closest.y = edge.y * interpolation + start.y;
@@ -448,7 +443,7 @@ void SHIP::OnWave(float value)
             bool inside = true;
             for (int edgeIndex = 0; edgeIndex < 4; ++edgeIndex)
             {
-                int nextEdgeIndex = (edgeIndex + 1) & 3;
+                int nextEdgeIndex = (edgeIndex == 3) ? 0 : (edgeIndex + 1);
                 float cross = (otherCornerPoint.x - shipCorners[edgeIndex].x)
                                   * (shipCorners[nextEdgeIndex].z - shipCorners[edgeIndex].z)
                               - (otherCornerPoint.z - shipCorners[edgeIndex].z)
@@ -485,8 +480,9 @@ void SHIP::OnWave(float value)
                     CVECTOR diff = SHIP_SubVec(otherCorner, start);
                     CVECTOR edge = SHIP_SubVec(end, start);
                     float edgeLen = (float)sqrt(edge.LengthSq());
-                    CVECTOR unit(edge.x / edgeLen, edge.y / edgeLen, edge.z / edgeLen);
-                    float interpolation = (unit.x * diff.x + unit.y * diff.y + unit.z * diff.z) / edgeLen;
+                    CVECTOR unit = CVECTOR().Set(edge.x / edgeLen, edge.y / edgeLen, edge.z / edgeLen);
+                    float interpolation = (unit.z * diff.z + unit.y * diff.y + unit.x * diff.x)
+                                          / (float)sqrt(edge.x * edge.x + edge.z * edge.z + edge.y * edge.y);
                     CVECTOR closest;
                     closest.x = edge.x * interpolation + start.x;
                     closest.y = edge.y * interpolation + start.y;
@@ -535,8 +531,8 @@ void SHIP::OnWave(float value)
                 CVECTOR edgeB = SHIP_SubVec(otherCorners[nextCornerIndex], otherCorner);
                 CVECTOR cornerDelta = SHIP_SubVec(shipCorners[ownCornerIdx], otherCorner);
 
-                float invEdgeALength = 1.0f / (float)sqrt(edgeA.x * edgeA.x + edgeA.y * edgeA.y + edgeA.z * edgeA.z);
-                float invEdgeBLength = 1.0f / (float)sqrt(edgeB.x * edgeB.x + edgeB.y * edgeB.y + edgeB.z * edgeB.z);
+                float invEdgeALength = 1.0f / (float)sqrt(edgeA.z * edgeA.z + edgeA.y * edgeA.y + edgeA.x * edgeA.x);
+                float invEdgeBLength = 1.0f / (float)sqrt(edgeB.z * edgeB.z + edgeB.y * edgeB.y + edgeB.x * edgeB.x);
 
                 float paramB = (invEdgeBLength * edgeB.z * cornerDelta.z + invEdgeBLength * edgeB.y * cornerDelta.y
                                 + edgeB.x * invEdgeBLength * cornerDelta.x)
@@ -557,11 +553,13 @@ void SHIP::OnWave(float value)
                 CVECTOR penetrationA = SHIP_SubVec(shipCorners[ownCornerIdx], closestA);
 
                 float lengthB = (float)sqrt(penetrationB.LengthSq());
-                CVECTOR normalB(penetrationB.x / lengthB, penetrationB.y / lengthB, penetrationB.z / lengthB);
+                CVECTOR normalB =
+                    CVECTOR().Set(penetrationB.x / lengthB, penetrationB.y / lengthB, penetrationB.z / lengthB);
                 float lengthA = (float)sqrt(penetrationA.LengthSq());
-                CVECTOR normalA(penetrationA.x / lengthA, penetrationA.y / lengthA, penetrationA.z / lengthA);
-                float forwardDotB = normalB.x * m_matrix.m20 + normalB.y * m_matrix.m21 + normalB.z * m_matrix.m22;
-                float forwardDotA = normalA.x * m_matrix.m20 + normalA.y * m_matrix.m21 + normalA.z * m_matrix.m22;
+                CVECTOR normalA =
+                    CVECTOR().Set(penetrationA.x / lengthA, penetrationA.y / lengthA, penetrationA.z / lengthA);
+                float forwardDotB = normalB.z * m_matrix.m22 + normalB.y * m_matrix.m21 + normalB.x * m_matrix.m20;
+                float forwardDotA = normalA.z * m_matrix.m22 + normalA.y * m_matrix.m21 + normalA.x * m_matrix.m20;
                 if (fabs((double)forwardDotA) > fabs((double)forwardDotB))
                     secondPenetration = penetrationB;
                 else
@@ -672,8 +670,8 @@ void SHIP::OnWave(float value)
                 {
                     SHIP_ENTITY *hitEntity = (SHIP_ENTITY *)(dword)m_api->GetEntity(hits[hitIndex].m_entityId);
 
-                    void *verts = 0;
-                    void *tris = 0;
+                    void *verts;
+                    void *tris;
                     m_renderService->GetTrack((dword)&verts, (dword)&tris, hitEntity->m_meshHandle,
                                               hits[hitIndex].m_group);
 
@@ -715,8 +713,8 @@ void SHIP::OnWave(float value)
 
             for (int group = 0; group < groupCount; ++group)
             {
-                void *verts = 0;
-                void *tris = 0;
+                void *verts;
+                void *tris;
                 SHIP_MESH_RESULT *mesh =
                     (SHIP_MESH_RESULT *)m_renderService->GetTrack((dword)&verts, (dword)&tris, m_shipMeshHandle, group);
                 int vertexCount = mesh->m_vertexCount;
