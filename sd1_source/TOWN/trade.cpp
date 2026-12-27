@@ -158,7 +158,7 @@ void TWN_TRADE::Create()
     g_townPath->ResolveTemplate(m_moneyFmt);
 
     m_fleetShipIndex = 0;
-    m_scrollEdit = reinterpret_cast<TWN_EDITBOX *>(
+    m_scrollEdit = reinterpret_cast<CScrollBar *>(
         TWN_CreateTextBox(g_strTrade_39, g_strScrollTovar, reinterpret_cast<void *>(m_backgroundSurface), m_ui2d, 0,
                           &m_editBoxLayout, reinterpret_cast<int>(TWN_NoopCallback), owner));
     m_scrollEdit->SetScrollRange(0, 3, m_goodsCount);

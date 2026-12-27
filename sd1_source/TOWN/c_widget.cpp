@@ -66,7 +66,7 @@ CControl::~CControl()
 }
 
 // 0x10010D20
-int TWN_EDITBOX::Reset()
+int CScrollBar::Reset()
 {
     m_enabled = 1;
     m_pageSize = 0;

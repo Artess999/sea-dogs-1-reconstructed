@@ -929,10 +929,10 @@ int __fastcall CreateLayoutEditBox(const char *app, const char *key, int surface
     RECT box;
     RECT rc1;
     RECT rc2;
-    MenuEditBox *edit;
-    MENU_EDITBOX_LAYOUT *layout;
+    CScrollBar *edit;
+    UI_EDITBOX_LAYOUT *layout;
 
-    layout = reinterpret_cast<MENU_EDITBOX_LAYOUT *>(desc);
+    layout = reinterpret_cast<UI_EDITBOX_LAYOUT *>(desc);
     sscanf(g_menuPath->GetKey(app, key), g_strFormatInt8, &selector, &xCoord, &yCoord, &bottomCoord);
     g_api2d->GetSpriteRect(g_scrollUpNormal, &rectA);
     g_api2d->GetSpriteRect(g_scrollDownNormal, &rectB);

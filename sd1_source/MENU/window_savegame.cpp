@@ -83,8 +83,8 @@ void SaveGameWindow::Create()
     m_editDesc->SetInputEnabled(1);
     m_editDesc->SetText(g_strSaveGame_22);
 
-    m_scrollBox = (MenuEditBox *)CreateLayoutEditBox(g_strSaveGame_23, g_strScrollFiles_2, m_backgroundSurface, m_ui2d,
-                                                     0, &m_scrollLayout, (int)SaveGameScrollNotify, (int)this);
+    m_scrollBox = (CScrollBar *)CreateLayoutEditBox(g_strSaveGame_23, g_strScrollFiles_2, m_backgroundSurface, m_ui2d,
+                                                    0, &m_scrollLayout, (int)SaveGameScrollNotify, (int)this);
 
     int i = 0;
     MENU_UI_SLOT *title = &m_titles[0];
@@ -514,7 +514,7 @@ void SaveGameWindow::RenderFileList()
 }
 
 // ref 0x1000BC40
-void __fastcall SaveGameScrollNotify(MenuEditBox *box, SaveGameWindow *window)
+void __fastcall SaveGameScrollNotify(CScrollBar *box, SaveGameWindow *window)
 {
     window->m_redraw = 1;
 }

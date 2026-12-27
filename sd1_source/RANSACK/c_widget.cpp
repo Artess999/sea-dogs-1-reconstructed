@@ -68,7 +68,7 @@ CControl::~CControl()
 }
 
 // 0x1000DDD0
-int RansackEditBox::Reset()
+int CScrollBar::Reset()
 {
     m_enabled = 1;
     m_pageSize = 0;

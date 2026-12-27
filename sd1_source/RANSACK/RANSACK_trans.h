@@ -120,7 +120,7 @@ public:
     char m_typeFormats[10][0x100];          // +0xEFA8 .. +0xF9A7 t_%d templates
     UI_EDITBOX_LAYOUT m_scrollLayout;       // +0xF9A8 .. +0xF9F7
     int unk_F9F8;                           // +0xF9F8
-    RansackEditBox *m_scrollBox;            // +0xF9FC scrollbar/edit widget
+    CScrollBar *m_scrollBox;                // +0xF9FC scrollbar/edit widget
     int unk_FA00;                           // +0xFA00
     CEdit *m_editShipTovars;                // +0xFA04
     CEdit *m_editShopTovars;                // +0xFA08

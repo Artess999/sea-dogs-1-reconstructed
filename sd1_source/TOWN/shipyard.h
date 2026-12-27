@@ -162,7 +162,7 @@ public:
     char m_shipNames[64][0x44];          // +0x12E3C .. +0x13F3B
     UI_EDITBOX_LAYOUT m_editLayout;      // +0x13F3C .. +0x13F8B
     byte pad_13F8C[4];                   // +0x13F8C .. +0x13F8F
-    TWN_EDITBOX *m_scroll;               // +0x13F90
+    CScrollBar *m_scroll;                // +0x13F90
     RECT m_shipSpriteRect;               // +0x13F94 .. +0x13FA3
     CEdit *m_editHelp;                   // +0x13FA4
     CEdit *m_editDesc;                   // +0x13FA8

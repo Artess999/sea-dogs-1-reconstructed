@@ -243,7 +243,7 @@
 // FUNCTION: MENU 0x1000b950 SYMBOL
 // ?RenderFileList@SaveGameWindow@@QAEXXZ
 // FUNCTION: MENU 0x1000bc40 SYMBOL
-// ?SaveGameScrollNotify@@YIXPAVMenuEditBox@@PAVSaveGameWindow@@@Z
+// ?SaveGameScrollNotify@@YIXPAVCScrollBar@@PAVSaveGameWindow@@@Z
 // FUNCTION: MENU 0x1000bc50 SYMBOL
 // ?SaveGameButtonNotify@@YIXPAVCButton@@PAVSaveGameWindow@@@Z
 // FUNCTION: MENU 0x1000be70 SYMBOL
@@ -375,9 +375,9 @@
 // FUNCTION: MENU 0x1000ff80 SYMBOL
 // ?CreateTextPanel@Menu2D@@QAEPAVCEdit@@HPAUtagRECT@@PAVFONT@@PBDHHHH@Z
 // FUNCTION: MENU 0x10010020 SYMBOL
-// ?CreateEditBox@Menu2D@@QAEPAVMenuEditBox@@HPAUtagRECT@@HHH@Z
+// ?CreateEditBox@Menu2D@@QAEPAVCScrollBar@@HPAUtagRECT@@HHH@Z
 // FUNCTION: MENU 0x100100c0 SYMBOL
-// ?AttachEditBoxButtons@Menu2D@@QAEXPAVMenuEditBox@@PAUtagRECT@@1HH@Z
+// ?AttachEditBoxButtons@Menu2D@@QAEXPAVCScrollBar@@PAUtagRECT@@1HH@Z
 // FUNCTION: MENU 0x10010240 SYMBOL
 // ?SelectWidget@Menu2D@@QAEHPAVCControl@@@Z
 // FUNCTION: MENU 0x100102a0 SYMBOL
@@ -405,23 +405,23 @@
 // FUNCTION: MENU 0x10011490 SYMBOL
 // ?MeasureFont@FONT@@QAEPAHHPBDPAH1@Z
 // FUNCTION: MENU 0x10011540 SYMBOL
-// ?Reset@MenuEditBox@@QAEHXZ
+// ?Reset@CScrollBar@@QAEHXZ
 // FUNCTION: MENU 0x10011560 SYMBOL
-// ??0MenuEditBox@@QAE@XZ
+// ??0CScrollBar@@QAE@XZ
 // FUNCTION: MENU 0x10011580 SYMBOL
-// ?Setup@MenuEditBox@@QAEHHPAUtagRECT@@HHH@Z
+// ?Setup@CScrollBar@@QAEHHPAUtagRECT@@HP6IXPAXK@ZK@Z
 // FUNCTION: MENU 0x10011610 SYMBOL
-// ?SetEnabled@MenuEditBox@@UAEXK@Z
+// ?SetEnabled@CScrollBar@@UAEXK@Z
 // FUNCTION: MENU 0x10011620 SYMBOL
-// ?UpdateScrollBar@MenuEditBox@@QAEXXZ
+// ?UpdateScrollBar@CScrollBar@@QAEXXZ
 // FUNCTION: MENU 0x10011740 SYMBOL
-// ?SetPageSize@MenuEditBox@@QAEXH@Z
+// ?SetPageSize@CScrollBar@@QAEXH@Z
 // FUNCTION: MENU 0x10011760 SYMBOL
-// ?SetScrollPos@MenuEditBox@@QAEXH@Z
+// ?SetScrollPos@CScrollBar@@QAEXH@Z
 // FUNCTION: MENU 0x100117e0 SYMBOL
-// ?SetScrollRange@MenuEditBox@@QAEXHHH@Z
+// ?SetScrollRange@CScrollBar@@QAEXHHH@Z
 // FUNCTION: MENU 0x10011840 SYMBOL
-// ?ProcessMessage@MenuEditBox@@UAEKPAHKKK@Z
+// ?ProcessMessage@CScrollBar@@UAEKPAHKKK@Z
 // FUNCTION: MENU 0x10011850 SYMBOL
 // ?InitMenuHelpers@@YIHPAVAPI2D@@@Z
 // FUNCTION: MENU 0x10011870 SYMBOL
@@ -904,7 +904,7 @@ class CButton {};
 // VTABLE: MENU 0x1001a324
 class CEdit {};
 // VTABLE: MENU 0x1001a344
-class MenuEditBox {};
+class CScrollBar {};
 
 // Module data globals and strings.
 

@@ -1890,10 +1890,10 @@ void * __pRawDllMain;
 // ?CreateTextPanel@Ransack2D@@QAEPAVCEdit@@HPAUtagRECT@@PAVFONT@@PBDHHHH@Z
 
 // FUNCTION: RANSACK 0x1000c910 SYMBOL
-// ?CreateEditBox@Ransack2D@@QAEPAVRansackEditBox@@HPAUtagRECT@@HHH@Z
+// ?CreateEditBox@Ransack2D@@QAEPAVCScrollBar@@HPAUtagRECT@@HHH@Z
 
 // FUNCTION: RANSACK 0x1000c9b0 SYMBOL
-// ?AttachEditBoxButtons@Ransack2D@@QAEXPAVRansackEditBox@@PAUtagRECT@@1HH@Z
+// ?AttachEditBoxButtons@Ransack2D@@QAEXPAVCScrollBar@@PAUtagRECT@@1HH@Z
 
 // FUNCTION: RANSACK 0x1000cb30 SYMBOL
 // ?Reset@Ransack2D@@QAEHXZ
@@ -1932,31 +1932,31 @@ void * __pRawDllMain;
 // ?MeasureFont@FONT@@QAEPAHHPBDPAH1@Z
 
 // FUNCTION: RANSACK 0x1000ddd0 SYMBOL
-// ?Reset@RansackEditBox@@QAEHXZ
+// ?Reset@CScrollBar@@QAEHXZ
 
 // FUNCTION: RANSACK 0x1000ddf0 SYMBOL
-// ??0RansackEditBox@@QAE@XZ
+// ??0CScrollBar@@QAE@XZ
 
 // FUNCTION: RANSACK 0x1000de10 SYMBOL
-// ?Setup@RansackEditBox@@QAEHHPAUtagRECT@@HHH@Z
+// ?Setup@CScrollBar@@QAEHHPAUtagRECT@@HP6IXPAXK@ZK@Z
 
 // FUNCTION: RANSACK 0x1000dea0 SYMBOL
-// ?SetEnabled@RansackEditBox@@UAEXK@Z
+// ?SetEnabled@CScrollBar@@UAEXK@Z
 
 // FUNCTION: RANSACK 0x1000deb0 SYMBOL
-// ?UpdateScrollBar@RansackEditBox@@QAEXXZ
+// ?UpdateScrollBar@CScrollBar@@QAEXXZ
 
 // FUNCTION: RANSACK 0x1000dfd0 SYMBOL
-// ?SetPageSize@RansackEditBox@@QAEXH@Z
+// ?SetPageSize@CScrollBar@@QAEXH@Z
 
 // FUNCTION: RANSACK 0x1000dff0 SYMBOL
-// ?SetScrollPos@RansackEditBox@@QAEXH@Z
+// ?SetScrollPos@CScrollBar@@QAEXH@Z
 
 // FUNCTION: RANSACK 0x1000e070 SYMBOL
-// ?SetScrollRange@RansackEditBox@@QAEXHHH@Z
+// ?SetScrollRange@CScrollBar@@QAEXHHH@Z
 
 // FUNCTION: RANSACK 0x1000e0d0 SYMBOL
-// ?ProcessMessage@RansackEditBox@@UAEKPAHKKK@Z
+// ?ProcessMessage@CScrollBar@@UAEKPAHKKK@Z
 
 // FUNCTION: RANSACK 0x1000e0e0 SYMBOL
 // ?RansackRegisterApi2D@@YIHPAVAPI2D@@@Z
@@ -2067,7 +2067,7 @@ class CButton {};
 // VTABLE: RANSACK 0x10017258
 class CEdit {};
 // VTABLE: RANSACK 0x10017278
-class RansackEditBox {};
+class CScrollBar {};
 
 // Library (CRT) functions after the module code range.
 

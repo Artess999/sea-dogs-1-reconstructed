@@ -351,7 +351,7 @@ void TWN_SHIPYARD::Create()
     m_selectedRow = 0;
     unk_14014 = -1;
 
-    m_scroll = reinterpret_cast<TWN_EDITBOX *>(
+    m_scroll = reinterpret_cast<CScrollBar *>(
         TWN_CreateTextBox(g_strShipYard_77, g_strScrollShip, reinterpret_cast<void *>(m_backgroundSurface), m_ui2d, 0,
                           &m_editLayout, reinterpret_cast<int>(TWN_NoopCallback), reinterpret_cast<int>(this)));
     m_scroll->SetPageSize(m_editShip->m_visibleLines);

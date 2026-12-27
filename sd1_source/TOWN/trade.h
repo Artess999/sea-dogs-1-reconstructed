@@ -129,7 +129,7 @@ public:
     char m_tradeText[10][256];          // +0xF78C .. +0x1018B
     UI_EDITBOX_LAYOUT m_editBoxLayout;  // +0x1018C
     byte pad_101DC[4];                  // +0x101DC
-    TWN_EDITBOX *m_scrollEdit;          // +0x101E0
+    CScrollBar *m_scrollEdit;           // +0x101E0
     CEdit *m_editHelp;                  // +0x101E4
     CEdit *m_editShipTovars;            // +0x101E8
     CEdit *m_editShopTovars;            // +0x101EC

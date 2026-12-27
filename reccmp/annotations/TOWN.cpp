@@ -2237,10 +2237,10 @@ void * __pRawDllMain;
 // ?CreateTextPanel@TWN_2D@@QAEPAVCEdit@@HPAUtagRECT@@PAVFONT@@PBDHHHH@Z
 
 // FUNCTION: TOWN 0x1000f860 SYMBOL
-// ?CreateEditBox@TWN_2D@@QAEPAVTWN_EDITBOX@@HPAUtagRECT@@HHH@Z
+// ?CreateEditBox@TWN_2D@@QAEPAVCScrollBar@@HPAUtagRECT@@HHH@Z
 
 // FUNCTION: TOWN 0x1000f900 SYMBOL
-// ?AttachEditBoxButtons@TWN_2D@@QAEXPAVTWN_EDITBOX@@PAUtagRECT@@1HH@Z
+// ?AttachEditBoxButtons@TWN_2D@@QAEXPAVCScrollBar@@PAUtagRECT@@1HH@Z
 
 // FUNCTION: TOWN 0x1000fa80 SYMBOL
 // ?Reset@TWN_2D@@QAEHXZ
@@ -2279,31 +2279,31 @@ void * __pRawDllMain;
 // ?MeasureFont@FONT@@QAEPAHHPBDPAH1@Z
 
 // FUNCTION: TOWN 0x10010d20 SYMBOL
-// ?Reset@TWN_EDITBOX@@QAEHXZ
+// ?Reset@CScrollBar@@QAEHXZ
 
 // FUNCTION: TOWN 0x10010d40 SYMBOL
-// ??0TWN_EDITBOX@@QAE@XZ
+// ??0CScrollBar@@QAE@XZ
 
 // FUNCTION: TOWN 0x10010d60 SYMBOL
-// ?Setup@TWN_EDITBOX@@QAEHHPAUtagRECT@@HHH@Z
+// ?Setup@CScrollBar@@QAEHHPAUtagRECT@@HP6IXPAXK@ZK@Z
 
 // FUNCTION: TOWN 0x10010df0 SYMBOL
-// ?SetEnabled@TWN_EDITBOX@@UAEXK@Z
+// ?SetEnabled@CScrollBar@@UAEXK@Z
 
 // FUNCTION: TOWN 0x10010e00 SYMBOL
-// ?UpdateScrollBar@TWN_EDITBOX@@QAEXXZ
+// ?UpdateScrollBar@CScrollBar@@QAEXXZ
 
 // FUNCTION: TOWN 0x10010f20 SYMBOL
-// ?SetPageSize@TWN_EDITBOX@@QAEXH@Z
+// ?SetPageSize@CScrollBar@@QAEXH@Z
 
 // FUNCTION: TOWN 0x10010f40 SYMBOL
-// ?SetScrollPos@TWN_EDITBOX@@QAEXH@Z
+// ?SetScrollPos@CScrollBar@@QAEXH@Z
 
 // FUNCTION: TOWN 0x10010fc0 SYMBOL
-// ?SetScrollRange@TWN_EDITBOX@@QAEXHHH@Z
+// ?SetScrollRange@CScrollBar@@QAEXHHH@Z
 
 // FUNCTION: TOWN 0x10011020 SYMBOL
-// ?ProcessMessage@TWN_EDITBOX@@UAEKPAHKKK@Z
+// ?ProcessMessage@CScrollBar@@UAEKPAHKKK@Z
 
 // FUNCTION: TOWN 0x10011030 SYMBOL
 // ?TWN_RegisterApi2D@@YIHPAVAPI2D@@@Z
@@ -2431,7 +2431,7 @@ class CButton {};
 class CEdit {};
 
 // VTABLE: TOWN 0x1001a2b4
-class TWN_EDITBOX {};
+class CScrollBar {};
 
 // Library (CRT) functions after the module code range.
 

@@ -1,12 +1,12 @@
-// RansackEditBox implementation (separate translation unit so Ransack2D's
+// CScrollBar implementation (separate translation unit so Ransack2D's
 // factory emits the reference's out-of-line constructor/Setup/Reset calls).
 #include "RANSACK_2d.h"
 
-RansackEditBox::RansackEditBox() : CControl()
+CScrollBar::CScrollBar() : CControl()
 {
 }
 
-int RansackEditBox::Setup(int id, RECT *rc, int pageSize, int callback, int userData)
+int CScrollBar::Setup(int id, RECT *rc, int pageSize, UI_NOTIFY callback, dword userData)
 {
     m_id = id;
     m_state = -1;
@@ -27,7 +27,7 @@ int RansackEditBox::Setup(int id, RECT *rc, int pageSize, int callback, int user
     return 1;
 }
 
-void RansackEditBox::UpdateScrollBar()
+void CScrollBar::UpdateScrollBar()
 {
     int top = m_rect.top;
     float height = (float)(m_rect.bottom - top);
@@ -51,13 +51,13 @@ void RansackEditBox::UpdateScrollBar()
     SetEnabled(m_scrollMax - m_scrollMin >= page);
 }
 
-void RansackEditBox::SetPageSize(int pageSize)
+void CScrollBar::SetPageSize(int pageSize)
 {
     m_pageSize = pageSize;
     UpdateScrollBar();
 }
 
-void RansackEditBox::SetScrollPos(int position)
+void CScrollBar::SetScrollPos(int position)
 {
     int old = m_scrollPos;
     int min = m_scrollMin;
@@ -81,7 +81,7 @@ void RansackEditBox::SetScrollPos(int position)
     UpdateScrollBar();
 }
 
-void RansackEditBox::SetScrollRange(int position, int minPos, int maxPos)
+void CScrollBar::SetScrollRange(int position, int minPos, int maxPos)
 {
     m_scrollPos = position;
     m_scrollMin = minPos;
@@ -96,15 +96,15 @@ void RansackEditBox::SetScrollRange(int position, int minPos, int maxPos)
     UpdateScrollBar();
 }
 
-void RansackEditBox::Update()
+void CScrollBar::Update()
 {
 }
 
-dword RansackEditBox::ProcessMessage(int *, dword, dword, dword)
+dword CScrollBar::ProcessMessage(int *, dword, dword, dword)
 {
     return 0;
 }
 
-void RansackEditBox::SetEnabled(dword)
+void CScrollBar::SetEnabled(dword)
 {
 }

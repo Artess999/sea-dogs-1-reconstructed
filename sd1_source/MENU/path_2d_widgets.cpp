@@ -44,13 +44,13 @@ CEdit *Menu2D::CreateTextPanel(int id, RECT *rc, FONT *font, const char *fontNam
 }
 
 // 0x10010020
-MenuEditBox *Menu2D::CreateEditBox(int id, RECT *rc, int pageSize, int callback, int user)
+CScrollBar *Menu2D::CreateEditBox(int id, RECT *rc, int pageSize, int callback, int user)
 {
-    MenuEditBox *w = new MenuEditBox;
+    CScrollBar *w = new CScrollBar;
     if (!w)
         return 0;
     w->m_flags |= 0x10;
-    if (!w->Setup(id, rc, pageSize, callback, user))
+    if (!w->Setup(id, rc, pageSize, (UI_NOTIFY)callback, (dword)user))
     {
         w->Reset();
         operator delete(w);
@@ -63,7 +63,7 @@ MenuEditBox *Menu2D::CreateEditBox(int id, RECT *rc, int pageSize, int callback,
 }
 
 // 0x100100C0
-void Menu2D::AttachEditBoxButtons(MenuEditBox *edit, RECT *rc1, RECT *rc2, int state, int baseFlags)
+void Menu2D::AttachEditBoxButtons(CScrollBar *edit, RECT *rc1, RECT *rc2, int state, int baseFlags)
 {
     if (!edit)
         return;

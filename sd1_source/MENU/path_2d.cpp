@@ -521,7 +521,7 @@ void Menu2D::SetViewport(int x, int y)
 // 0x10011540. Same TU as CControl::~CControl so the explicit base
 // destructor call inlines to the reference base-vptr reset; CreateEditBox is
 // in path_2d_widgets.cpp so /Ob2 keeps its call out-of-line.
-int MenuEditBox::Reset()
+int CScrollBar::Reset()
 {
     m_enabled = 1;
     m_pageSize = 0;

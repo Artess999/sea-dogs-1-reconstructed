@@ -71,13 +71,13 @@ CEdit *Ransack2D::CreateTextPanel(int tag, RECT *rc, FONT *font, const char *fon
     return w;
 }
 
-RansackEditBox *Ransack2D::CreateEditBox(int id, RECT *rc, int pageSize, int callback, int userData)
+CScrollBar *Ransack2D::CreateEditBox(int id, RECT *rc, int pageSize, int callback, int userData)
 {
-    RansackEditBox *w = new RansackEditBox;
+    CScrollBar *w = new CScrollBar;
     if (!w)
         return 0;
     w->m_flags |= 0x10;
-    if (!w->Setup(id, rc, pageSize, callback, userData))
+    if (!w->Setup(id, rc, pageSize, (UI_NOTIFY)callback, (dword)userData))
     {
         w->Reset();
         operator delete(w);
@@ -88,7 +88,7 @@ RansackEditBox *Ransack2D::CreateEditBox(int id, RECT *rc, int pageSize, int cal
     return w;
 }
 
-void Ransack2D::AttachEditBoxButtons(RansackEditBox *edit, RECT *rc1, RECT *rc2, int state, int extraFlags)
+void Ransack2D::AttachEditBoxButtons(CScrollBar *edit, RECT *rc1, RECT *rc2, int state, int extraFlags)
 {
     if (!edit)
         return;

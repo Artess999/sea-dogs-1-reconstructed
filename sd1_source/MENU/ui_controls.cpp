@@ -771,27 +771,27 @@ fail:
 }
 
 // ---------------------------------------------------------------------------
-// MenuEditBox
+// CScrollBar
 // ---------------------------------------------------------------------------
 
 // 0x1000EEF0 (MenuEmptyCallback), slot 1 Update
-void MenuEditBox::Update()
+void CScrollBar::Update()
 {
 }
 
 // 0x10011840, slot 2 ProcessMessage (empty returning 0)
-dword MenuEditBox::ProcessMessage(int *, dword, dword, dword)
+dword CScrollBar::ProcessMessage(int *, dword, dword, dword)
 {
     return 0;
 }
 
 // 0x10011560
-MenuEditBox::MenuEditBox()
+CScrollBar::CScrollBar()
 {
 }
 
 // 0x10011580
-int MenuEditBox::Setup(int id, RECT *rect, int pageSize, int callback, int user)
+int CScrollBar::Setup(int id, RECT *rect, int pageSize, UI_NOTIFY callback, dword user)
 {
     m_id = id;
     m_state = -1;
@@ -813,12 +813,12 @@ int MenuEditBox::Setup(int id, RECT *rect, int pageSize, int callback, int user)
 }
 
 // 0x10011610, slot 4 SetEnabled (empty body)
-void MenuEditBox::SetEnabled(dword)
+void CScrollBar::SetEnabled(dword)
 {
 }
 
 // 0x10011620
-void MenuEditBox::UpdateScrollBar()
+void CScrollBar::UpdateScrollBar()
 {
     int top = m_rect.top;
     float height = (float)(m_rect.bottom - top);
@@ -844,14 +844,14 @@ void MenuEditBox::UpdateScrollBar()
 }
 
 // 0x10011740
-void MenuEditBox::SetPageSize(int pageSize)
+void CScrollBar::SetPageSize(int pageSize)
 {
     m_pageSize = pageSize;
     UpdateScrollBar();
 }
 
 // 0x10011760
-void MenuEditBox::SetScrollPos(int scrollPos)
+void CScrollBar::SetScrollPos(int scrollPos)
 {
     int old = m_scrollPos;
     int min = m_scrollMin;
@@ -876,7 +876,7 @@ void MenuEditBox::SetScrollPos(int scrollPos)
 }
 
 // 0x100117E0
-void MenuEditBox::SetScrollRange(int scrollPos, int scrollMin, int scrollMax)
+void CScrollBar::SetScrollRange(int scrollPos, int scrollMin, int scrollMax)
 {
     m_scrollPos = scrollPos;
     m_scrollMin = scrollMin;

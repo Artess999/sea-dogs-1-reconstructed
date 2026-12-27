@@ -211,9 +211,9 @@ void RansackTransfer::Create()
         islandsIdf.Close();
         m_itemCount = itemIndex;
         m_weightItemCount = itemIndex;
-        m_scrollBox = (RansackEditBox *)RansackCreateTextBox(g_strTransfer_37, g_strScrollTovar,
-                                                             reinterpret_cast<void *>(m_backgroundSurface), m_ui2d, 0,
-                                                             &m_scrollLayout, (int)RansackNoopCallback, (int)this);
+        m_scrollBox = (CScrollBar *)RansackCreateTextBox(g_strTransfer_37, g_strScrollTovar,
+                                                         reinterpret_cast<void *>(m_backgroundSurface), m_ui2d, 0,
+                                                         &m_scrollLayout, (int)RansackNoopCallback, (int)this);
         m_scrollBox->SetScrollRange(0, 3, m_itemCount);
         m_scrollBox->SetPageSize(m_editShipTovars->m_visibleLines);
         m_selectedIndex = m_scrollBox->m_scrollMin;

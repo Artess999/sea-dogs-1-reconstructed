@@ -1,12 +1,12 @@
-// TWN_EDITBOX implementation (separate translation unit so TWN_2D's
+// CScrollBar implementation (separate translation unit so TWN_2D's
 // factory emits the reference's out-of-line constructor/Setup/Reset calls).
 #include "TOWN.h"
 
-TWN_EDITBOX::TWN_EDITBOX() : CControl()
+CScrollBar::CScrollBar() : CControl()
 {
 }
 
-int TWN_EDITBOX::Setup(int id, RECT *rc, int pageSize, int callback, int userData)
+int CScrollBar::Setup(int id, RECT *rc, int pageSize, UI_NOTIFY callback, dword userData)
 {
     m_id = id;
     m_state = -1;
@@ -27,7 +27,7 @@ int TWN_EDITBOX::Setup(int id, RECT *rc, int pageSize, int callback, int userDat
     return 1;
 }
 
-void TWN_EDITBOX::UpdateScrollBar()
+void CScrollBar::UpdateScrollBar()
 {
     int top = m_rect.top;
     float height = (float)(m_rect.bottom - top);
@@ -51,13 +51,13 @@ void TWN_EDITBOX::UpdateScrollBar()
     SetEnabled(m_scrollMax - m_scrollMin >= page);
 }
 
-void TWN_EDITBOX::SetPageSize(int pageSize)
+void CScrollBar::SetPageSize(int pageSize)
 {
     m_pageSize = pageSize;
     UpdateScrollBar();
 }
 
-void TWN_EDITBOX::SetScrollPos(int position)
+void CScrollBar::SetScrollPos(int position)
 {
     int old = m_scrollPos;
     int min = m_scrollMin;
@@ -81,7 +81,7 @@ void TWN_EDITBOX::SetScrollPos(int position)
     UpdateScrollBar();
 }
 
-void TWN_EDITBOX::SetScrollRange(int position, int minPos, int maxPos)
+void CScrollBar::SetScrollRange(int position, int minPos, int maxPos)
 {
     m_scrollPos = position;
     m_scrollMin = minPos;
@@ -96,15 +96,15 @@ void TWN_EDITBOX::SetScrollRange(int position, int minPos, int maxPos)
     UpdateScrollBar();
 }
 
-void TWN_EDITBOX::Update()
+void CScrollBar::Update()
 {
 }
 
-dword TWN_EDITBOX::ProcessMessage(int *, dword, dword, dword)
+dword CScrollBar::ProcessMessage(int *, dword, dword, dword)
 {
     return 0;
 }
 
-void TWN_EDITBOX::SetEnabled(dword)
+void CScrollBar::SetEnabled(dword)
 {
 }

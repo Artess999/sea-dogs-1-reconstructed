@@ -120,7 +120,7 @@ class FONT;
 class CControl;
 class CButton;
 class CEdit;
-class MenuEditBox;
+class CScrollBar;
 struct MenuUiManager;
 class CreditsWindow;
 class KeyControlsWindow;

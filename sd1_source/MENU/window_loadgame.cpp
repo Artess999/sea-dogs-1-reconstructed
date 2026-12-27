@@ -80,8 +80,8 @@ void LoadGameWindow::Create()
     m_editDesc = (CEdit *)CreateLayoutTextPanel(g_strSaveGame_5, g_strEditDesc, m_backgroundSurface, 4,
                                                 (int)LoadGameEditTextNotify, (int)this, m_ui2d);
 
-    m_scrollBox = (MenuEditBox *)CreateLayoutEditBox(g_strLoadGame_6, g_strScrollFiles, m_backgroundSurface, m_ui2d, 0,
-                                                     &m_scrollLayout, (int)MenuEmptyCallback, (int)this);
+    m_scrollBox = (CScrollBar *)CreateLayoutEditBox(g_strLoadGame_6, g_strScrollFiles, m_backgroundSurface, m_ui2d, 0,
+                                                    &m_scrollLayout, (int)MenuEmptyCallback, (int)this);
 
     int i = 0;
     MENU_UI_SLOT *title = &m_titles[0];

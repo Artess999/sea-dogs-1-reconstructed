@@ -847,7 +847,7 @@ int __fastcall TWN_CreateTextBox(const char *app, const char *key, void *surface
     RECT rc1;
     RECT rc2;
 
-    TWN_EDITBOX *edit;
+    CScrollBar *edit;
     UI_EDITBOX_LAYOUT *layout;
 
     layout = reinterpret_cast<UI_EDITBOX_LAYOUT *>(desc);

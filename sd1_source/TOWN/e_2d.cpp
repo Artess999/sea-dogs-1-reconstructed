@@ -66,13 +66,13 @@ CEdit *TWN_2D::CreateTextPanel(int tag, RECT *rc, FONT *font, const char *fontNa
     return w;
 }
 
-TWN_EDITBOX *TWN_2D::CreateEditBox(int id, RECT *rc, int pageSize, int callback, int userData)
+CScrollBar *TWN_2D::CreateEditBox(int id, RECT *rc, int pageSize, int callback, int userData)
 {
-    TWN_EDITBOX *w = new TWN_EDITBOX;
+    CScrollBar *w = new CScrollBar;
     if (!w)
         return 0;
     w->m_flags |= 0x10;
-    if (!w->Setup(id, rc, pageSize, callback, userData))
+    if (!w->Setup(id, rc, pageSize, (UI_NOTIFY)callback, (dword)userData))
     {
         w->Reset();
         operator delete(w);
@@ -83,7 +83,7 @@ TWN_EDITBOX *TWN_2D::CreateEditBox(int id, RECT *rc, int pageSize, int callback,
     return w;
 }
 
-void TWN_2D::AttachEditBoxButtons(TWN_EDITBOX *edit, RECT *rc1, RECT *rc2, int state, int extraFlags)
+void TWN_2D::AttachEditBoxButtons(CScrollBar *edit, RECT *rc1, RECT *rc2, int state, int extraFlags)
 {
     if (!edit)
         return;

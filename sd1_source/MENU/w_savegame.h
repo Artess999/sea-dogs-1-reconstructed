@@ -54,9 +54,9 @@ public:
 
     int m_count;                         // +0x060 number of entries (last is new slot)
     int m_selected;                      // +0x064 selected entry index
-    MENU_EDITBOX_LAYOUT m_scrollLayout;  // +0x068 .. +0x0B7 scroll box layout
+    UI_EDITBOX_LAYOUT m_scrollLayout;    // +0x068 .. +0x0B7 scroll box layout
     int unk_B8;                          // +0x0B8
-    MenuEditBox *m_scrollBox;            // +0x0BC scroll_files edit box
+    CScrollBar *m_scrollBox;             // +0x0BC scroll_files edit box
     CEdit *m_editFiles;                  // +0x0C0 EditFiles list panel
     dword unk_C4;                        // +0x0C4
     CEdit *m_editFileName;               // +0x0C8 EditFileName panel
@@ -83,7 +83,7 @@ public:
 };  // size 0x29860
 
 // 0x1000BC40 scroll box notification callback.
-void __fastcall SaveGameScrollNotify(MenuEditBox *box, SaveGameWindow *window);
+void __fastcall SaveGameScrollNotify(CScrollBar *box, SaveGameWindow *window);
 // 0x1000BC50 button notification callback.
 void __fastcall SaveGameButtonNotify(CButton *button, SaveGameWindow *window);
 // 0x1000BF70 EditFiles list notification callback.

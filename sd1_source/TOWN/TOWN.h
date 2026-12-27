@@ -59,7 +59,6 @@ inline const char *WORLD_DATA::GetField(int index, const char *name)
 typedef void(__fastcall *TOWN_WINDOW_CALLBACK)(dword arg, dword button);
 
 class TWN_2D;
-class TWN_EDITBOX;
 
 class TWN_WINDOW_BASE
 {
@@ -181,39 +180,6 @@ public:
 // Widgets.
 // ---------------------------------------------------------------------------
 
-class TWN_EDITBOX : public CControl
-{
-public:
-    TWN_EDITBOX();
-    int Setup(int id, RECT *rc, int pageSize, int callback, int userData);
-    int Reset();
-    void UpdateScrollBar();
-    void SetPageSize(int pageSize);
-    void SetScrollPos(int position);
-    void SetScrollRange(int position, int minPos, int maxPos);
-
-    virtual void Update();
-    virtual dword ProcessMessage(int *point, dword event, dword x, dword y);
-    virtual void SetEnabled(dword enabled);
-
-    int unk_17C;
-    int unk_180;
-    int m_scrollPos;
-    int m_scrollMin;
-    int m_scrollMax;
-    int m_thumbSize;
-    int m_thumbPos;
-    int m_pageSize;
-    CButton *m_scrollUp;
-    CButton *m_scrollDown;
-    int unk_1A4;
-    int m_visible;
-    int unk_1AC;
-    int unk_1B0;
-    int m_callback;
-    int m_dirty;
-};
-
 // ---------------------------------------------------------------------------
 // 2D manager / font / path.
 // ---------------------------------------------------------------------------
@@ -228,8 +194,8 @@ public:
     CButton *CreateButton(int id, RECT *rc, int state, int flags, int callback, int userData);
     CEdit *CreateTextPanel(int tag, RECT *rc, FONT *font, const char *fontName, int fontSize, int surface, int callback,
                            int user);
-    TWN_EDITBOX *CreateEditBox(int id, RECT *rc, int pageSize, int callback, int userData);
-    void AttachEditBoxButtons(TWN_EDITBOX *edit, RECT *rc1, RECT *rc2, int state, int extraFlags);
+    CScrollBar *CreateEditBox(int id, RECT *rc, int pageSize, int callback, int userData);
+    void AttachEditBoxButtons(CScrollBar *edit, RECT *rc1, RECT *rc2, int state, int extraFlags);
     int Reset();
     int SetModal(int mode);
     int ProcessEvent(POINT *pt, int event, int wParam, int lParam);

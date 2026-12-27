@@ -15,21 +15,8 @@
 // 0x16C-byte key-control row descriptor filled by 0x10007AB0 is
 // MENU_CONTROL_ENTRY (w_controls.h).
 
-// ---------------------------------------------------------------------------
-// Output descriptor written by 0x10007EF0 (edit box layout).
-// ---------------------------------------------------------------------------
-struct MENU_EDITBOX_LAYOUT
-{
-    int unk_00;      // +0x00
-    int xPos;        // +0x04 scaled X (desc[1])
-    int yPos;        // +0x08 scaled Y (desc[2])
-    int xPos2;       // +0x0C scaled X (desc[3])
-    int bottom;      // +0x10 scaled bottom (desc[4])
-    int xPos3;       // +0x14 scaled X (desc[5])
-    int top;         // +0x18 edit box top (desc[6])
-    int unk_1C[12];  // +0x1C .. +0x4B
-    int height;      // +0x4C edit box height (desc[19])
-};  // size 0x50
+// Output descriptor written by 0x10007EF0 is the canonical UI_EDITBOX_LAYOUT
+// (ui_types.h).
 
 // Typed views for control state fields not named by MENU_ui.h.
 

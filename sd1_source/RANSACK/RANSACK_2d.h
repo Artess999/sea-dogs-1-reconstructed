@@ -38,43 +38,6 @@ long __cdecl RansackDrawText(FONT *font, char *face, int size, int surface, int 
                              COLORREF color, const char *fmt, ...);
 
 // ---------------------------------------------------------------------------
-// Edit box / scroll widget (0x1BC bytes, vtable 0x10017278).
-// Layout after the 0x17C-byte CControl base.
-// ---------------------------------------------------------------------------
-class RansackEditBox : public CControl
-{
-public:
-    RansackEditBox();                                                       // 0x1000DDF0
-    int Setup(int id, RECT *rc, int pageSize, int callback, int userData);  // 0x1000DE10
-    int Reset();                                                            // 0x1000DDD0
-    void UpdateScrollBar();                                                 // 0x1000DEB0
-    void SetPageSize(int pageSize);                                         // 0x1000DFD0
-    void SetScrollPos(int position);                                        // 0x1000DFF0
-    void SetScrollRange(int position, int minPos, int maxPos);              // 0x1000E070
-
-    virtual void Update();                                                    // slot 1 0x1000A7A0
-    virtual dword ProcessMessage(int *point, dword event, dword x, dword y);  // slot 2 0x1000E0D0
-    virtual void SetEnabled(dword enabled);                                   // slot 4 0x1000DEA0
-
-    int unk_17C;                  // +0x17C
-    int unk_180;                  // +0x180
-    int m_scrollPos;              // +0x184
-    int m_scrollMin;              // +0x188
-    int m_scrollMax;              // +0x18C
-    int m_thumbSize;              // +0x190
-    int m_thumbPos;               // +0x194
-    int m_pageSize;               // +0x198
-    CButton *m_scrollUp;          // +0x19C
-    CButton *m_scrollDown;        // +0x1A0
-    int unk_1A4;                  // +0x1A4
-    int m_visible;                // +0x1A8
-    int unk_1AC;                  // +0x1AC
-    int unk_1B0;                  // +0x1B0
-    int m_callback;               // +0x1B4
-    int m_dirty;                  // +0x1B8
-};
-
-// ---------------------------------------------------------------------------
 // Ransack2D manager (0x838 bytes).
 // ---------------------------------------------------------------------------
 class Ransack2D
@@ -87,8 +50,8 @@ public:
     CButton *CreateButton(int id, RECT *rc, int state, int flags, int callback, int userData);        // 0x1000C7D0
     CEdit *CreateTextPanel(int tag, RECT *rc, FONT *font, const char *fontName, int fontSize, int surface, int callback,
                            int user);                                                                  // 0x1000C870
-    RansackEditBox *CreateEditBox(int id, RECT *rc, int pageSize, int callback, int userData);         // 0x1000C910
-    void AttachEditBoxButtons(RansackEditBox *edit, RECT *rc1, RECT *rc2, int state, int extraFlags);  // 0x1000C9B0
+    CScrollBar *CreateEditBox(int id, RECT *rc, int pageSize, int callback, int userData);             // 0x1000C910
+    void AttachEditBoxButtons(CScrollBar *edit, RECT *rc1, RECT *rc2, int state, int extraFlags);      // 0x1000C9B0
     int Reset();                                                                                       // 0x1000CB30
     int SetModal(int mode);                                                                            // 0x1000CB90
     int ProcessEvent(POINT *pt, int event, int wParam, int lParam);                                    // 0x1000CC50

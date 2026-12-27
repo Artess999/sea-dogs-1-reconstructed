@@ -849,7 +849,7 @@ int __fastcall RansackCreateTextBox(const char *app, const char *key, void *surf
     RECT box;
     RECT rc1;
     RECT rc2;
-    RansackEditBox *edit;
+    CScrollBar *edit;
     UI_EDITBOX_LAYOUT *layout;
 
     layout = reinterpret_cast<UI_EDITBOX_LAYOUT *>(desc);

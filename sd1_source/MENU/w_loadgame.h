@@ -34,9 +34,9 @@ public:
 
     int m_count;                         // +0x060 number of saves
     int m_selected;                      // +0x064 selected save index
-    MENU_EDITBOX_LAYOUT m_scrollLayout;  // +0x068 .. +0x0B7 scroll box layout
+    UI_EDITBOX_LAYOUT m_scrollLayout;    // +0x068 .. +0x0B7 scroll box layout
     int unk_B8;                          // +0x0B8
-    MenuEditBox *m_scrollBox;            // +0x0BC scrollbar/edit box widget
+    CScrollBar *m_scrollBox;             // +0x0BC scrollbar/edit box widget
     CEdit *m_editFiles;                  // +0x0C0 EditFiles list panel
     CEdit *m_editFileName;               // +0x0C4 EditFileName panel
     CEdit *m_editFileText;               // +0x0C8 EditFileText panel
