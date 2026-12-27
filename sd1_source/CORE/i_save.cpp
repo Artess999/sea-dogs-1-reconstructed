@@ -81,7 +81,7 @@ fail:
 // 0x1000C000: CORE_CompressFile - run-length compress a file.
 // ---------------------------------------------------------------------------
 
-int __stdcall CORE_CompressFile(const char *lpFileName, const char *outName)
+int LCORE::CORE_CompressFile(const char *lpFileName, const char *outName)
 {
     HANDLE h = CreateFileA(lpFileName, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
     if (h == (HANDLE)-1)
@@ -159,7 +159,7 @@ int __stdcall CORE_CompressFile(const char *lpFileName, const char *outName)
 // 0x1000C210: CORE_DecompressFile - expand a compressed file.
 // ---------------------------------------------------------------------------
 
-int __stdcall CORE_DecompressFile(const char *lpFileName, const char *outName)
+int LCORE::CORE_DecompressFile(const char *lpFileName, const char *outName)
 {
     HANDLE src = CreateFileA(lpFileName, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
     if (src == (HANDLE)-1)
@@ -444,15 +444,11 @@ int LCORE::SaveGame(const char *file)
     CORE_UI_NODE *lookupNode;
     CORE_WORLD_STATE *worldState;
     CORE_UI_NODE *coordinatorNode;
-    dword *coordData;
     VAPI *iface;
-    VAPI *msgIface;
     void *questBuffer;
     int k;
-    int count;
     int questCount;
     int valid;
-    int idx;
     int windowHandle;
     int coordinatorHandle;
     int zombieEnd;
@@ -553,8 +549,16 @@ int LCORE::SaveGame(const char *file)
     WriteFile(h, &marker, 1, &written, 0);
     if (marker != 'l')
     {
-        count = 0;
-        if (marker == 's' && iface && iface->FindEntityByName(g_shipWindowCheckName, 0) >= 0)
+        int count = 0;
+        if (marker != 's')
+        {
+            WriteFile(h, &count, 4, &written, 0);
+        }
+        else if (!iface || iface->FindEntityByName(g_shipWindowCheckName, 0) < 0)
+        {
+            WriteFile(h, &count, 4, &written, 0);
+        }
+        else
         {
             do
                 ++count;
@@ -577,40 +581,40 @@ int LCORE::SaveGame(const char *file)
                 }
                 WriteFile(h, &valid, 4, &written, 0);
                 WriteFile(h, block, 0xD8, &written, 0);
-                if (m_slots[0].iface)
-                {
-                    lookupNode = (CORE_UI_NODE *)m_slots[0].iface->GetEntity(windowHandle);
-                    if (lookupNode)
-                        player = lookupNode->player;
-                    else
-                        player = 0;
-                }
-                else
+                if (!m_slots[0].iface)
                 {
                     player = 0;
                 }
-                idx = -1;
+                else
+                {
+                    lookupNode = (CORE_UI_NODE *)m_slots[0].iface->GetEntity(windowHandle);
+                    if (!lookupNode)
+                        player = 0;
+                    else
+                        player = lookupNode->player;
+                }
+                int found = 0;
                 for (k = 0; k < m_playerCount; ++k)
                 {
                     if (m_players[k] == player)
                     {
-                        idx = k;
+                        found = 1;
                         break;
                     }
                 }
-                if (idx >= 0)
-                {
-                    size = 0;
-                    WriteFile(h, &size, 4, &written, 0);
-                    WriteFile(h, player->m_profile.name, 0x20, &written, 0);
-                }
-                else
+                if (!found)
                 {
                     buf = player->SaveToBuffer(&size);
                     WriteFile(h, &size, 4, &written, 0);
                     WriteFile(h, buf, size, &written, 0);
                     if (buf)
                         free(buf);
+                }
+                else
+                {
+                    size = 0;
+                    WriteFile(h, &size, 4, &written, 0);
+                    WriteFile(h, player->m_profile.name, 0x20, &written, 0);
                 }
             }
             memset(worldData, 0, sizeof(worldData));
@@ -624,20 +628,20 @@ int LCORE::SaveGame(const char *file)
                 coordinatorNode = (CORE_UI_NODE *)iface->GetEntity(coordinatorHandle);
                 if (coordinatorNode)
                 {
-                    coordData = ((COORDINATOR_API *)coordinatorNode)->GetData();
-                    WriteFile(h, coordData, 0x280, &written, 0);
+                    WriteFile(h, ((COORDINATOR_API *)coordinatorNode)->GetData(), 0x280, &written, 0);
                 }
             }
-        }
-        else
-        {
-            WriteFile(h, &count, 4, &written, 0);
         }
     }
     else
     {
-        count = 0;
-        if (iface && iface->FindEntityByName(g_manWindowName, 0) >= 0)
+        int count = 0;
+        int found = iface && iface->FindEntityByName(g_manWindowName, 0) >= 0;
+        if (!found)
+        {
+            WriteFile(h, &count, 4, &written, 0);
+        }
+        else
         {
             count = 1;
             if (iface->FindEntityByName(g_zombieWindowName, 0) > 0)
@@ -662,24 +666,24 @@ int LCORE::SaveGame(const char *file)
                     windowHandle = iface->FindEntityByName(g_manWindowDataName, 0);
                 else if (j == 1)
                     windowHandle = iface->FindEntityByName(g_zombieWindowDataName, 0);
-                else if (j < zombieEnd)
+                else if (j > 1 && j < zombieEnd)
                     windowHandle = iface->SelectNextEntity();
                 if (j == zombieEnd)
                     windowHandle = iface->FindEntityByName(g_drunkardWindowDataName, 0);
                 else if (j > zombieEnd)
                     windowHandle = iface->SelectNextEntity();
                 node = (CORE_UI_NODE *)iface->GetEntity(windowHandle);
-                if (m_slots[0].iface)
+                if (!m_slots[0].iface)
                 {
-                    lookupNode = (CORE_UI_NODE *)m_slots[0].iface->GetEntity(windowHandle);
-                    if (lookupNode)
-                        player = lookupNode->player;
-                    else
-                        player = 0;
+                    player = 0;
                 }
                 else
                 {
-                    player = 0;
+                    lookupNode = (CORE_UI_NODE *)m_slots[0].iface->GetEntity(windowHandle);
+                    if (!lookupNode)
+                        player = 0;
+                    else
+                        player = lookupNode->player;
                 }
                 if (node && player)
                 {
@@ -699,10 +703,6 @@ int LCORE::SaveGame(const char *file)
                 memcpy(worldData, worldState, sizeof(worldData));
             WriteFile(h, worldData, 0x61, &written, 0);
         }
-        else
-        {
-            WriteFile(h, &count, 4, &written, 0);
-        }
     }
     WriteChunk(h, g_mapParamIniPath);
     WriteChunk(h, g_mapImageDataPath);
@@ -710,11 +710,10 @@ int LCORE::SaveGame(const char *file)
     CORE_CompressFile(fileName, file);
     DeleteFileA(fileName);
     wsprintfA(NewFileName, g_eventText[1]);
-    msgIface = m_slots[0].iface;
-    if (msgIface)
+    if (m_slots[0].iface)
     {
         VAPI_SEND_MESSAGE_OF(m_slots[0].iface)(m_slots[0].iface, 14,
-                                               msgIface->FindEntityByName(g_saveGameMessageTerminal, 0), 0,
+                                               m_slots[0].iface->FindEntityByName(g_saveGameMessageTerminal, 0), 0,
                                                g_saveGameMessageArgType, (dword)strlen(NewFileName) + 1, NewFileName);
     }
     return 1;

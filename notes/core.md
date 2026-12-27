@@ -30,9 +30,9 @@
   `annotations_lint.py --strict` exits 0.
 - Final reccmp (`--nolib`):
   - **Implemented 100.00% (114 / 114)**
-  - **Accuracy 98.24% / Progress 98.24%**
-  - **100 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
-- `build_debug_vc6.py --target CORE`: `.text 0x1561a` bytes on both sides.
+  - **Accuracy 98.36% / Progress 98.36%**
+  - **101 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
+- `build_debug_vc6.py --target CORE`: `.text 0x1566a` bytes on both sides.
 - `reccmp-datacmp --target CORE --all --verbose`: **461 variables MATCH,
   0 issues**.  `reccmp-verexp`: empty.  `reccmp-vtable`: **7 vtables,
   100% match** (ACTION, Entity, LCORE, DIALOG, IDF, DATE, PLAYER).
@@ -261,7 +261,7 @@ gives the separate vtable spill slots (`-0x74`/`-0x78`/`-0x7C`) without
 shifting the named locals.  The `g_lcore.cpp` per-file `/Ow` flag reproduces
 the reference schedule and closes the row.
 
-## LCORE::SaveGame functional identity and residue (2026-12-25)
+## LCORE::SaveGame functional identity and residue (2026-12-27)
 
 REA IDA at `0x1000A430` confirms the full save path and all calls. Source
 alignment: shared `ClearStringTail(char *, int)` helper expands to the reference
@@ -270,19 +270,33 @@ inline null-guarded `strlen` + `memset` tail clear; `written`, `size`,
 reference has no initializer; the first player loop uses a local `p` copy for
 `WriteFile(&p)` plus a cached `name` pointer for the clear/write pair; the
 script loop caches `scriptName`; the quest-size branch initializes `questSize`
-in the `else` path; each loop has its own index variable; the sea/land window
-handles and the final `VAPI_SEND_MESSAGE_OF` call use the reference
-receiver/reload forms. Row is 77.67% (from 41.90%; CORE Accuracy/Progress
-94.92%, Implemented 114 / 114, `.text` parity `0x14fba`, `datacmp` 461 MATCH /
-0 issues, `verexp` empty). Remaining residue is C2 stack-slot/register
-allocation tie-breaks: the reference keeps `this` spill at `[esp+0x1c]`,
-groups `findHandle`/`iface`/`zombieEnd` at `[esp+0x20]`, and keeps
-`windowHandle`/`player` at `[esp+0x28]`; our compile shares `findHandle` with
-`windowHandle` at `[esp+0x1c]`, stores `this` at `[esp+0x20]`, keeps `size`,
-`questCount`, `questSize`, `zombieEnd`/`iface` shifted, and keeps land
-`player` in `edi` instead of the reference stack slot `[esp+0x28]`. The
-function body is functionally complete and instruction-matched outside those
-allocation ties.
+in the `else` path; each loop has its own index variable. The sea/land
+branches use branch-local `count`, split marker/ship/land failure tails
+(`marker != 's'`, `iface` check fail, land `iface` check fail), a `found`
+boolean for the land condition and the sea player search, inverted
+`if (!m_slots[0].iface)` lookup shape, `else if (j > 1 && j < zombieEnd)` land
+selection, direct `((COORDINATOR_API *)coordinatorNode)->GetData()` inside the
+coordinator `WriteFile` call, and direct `m_slots[0].iface` receiver reloads in
+the final `VAPI_SEND_MESSAGE_OF` call. `LCORE::CORE_CompressFile` /
+`CORE_DecompressFile` are non-static members so the save/load call sites emit
+the reference `mov ecx, esi` / `mov ecx, ebx` receiver loads. Row is now
+**83.90%** (CORE Accuracy/Progress 98.36%, Implemented 114 / 114 100.00%,
+101 / 114 rows at 1.0, `.text` parity `0x1566a`, `datacmp` 461 MATCH / 0
+issues, `verexp` empty, `vtable` 7 / 100%). Remaining residue is C2
+stack-slot/register allocation and scheduling ties: the reference keeps `this`
+spill at `[esp+0x1c]`, groups `findHandle`/`iface`/`zombieEnd` at `[esp+0x20]`,
+and keeps `windowHandle`/`player` at `[esp+0x28]`; our compile shares
+`findHandle` with `windowHandle` at `[esp+0x1c]`, stores `this` at
+`[esp+0x20]`, keeps `questCount`/`questSize` shifted (`0x28`/`0x30` vs
+reference `0x30`/`0x38`), leaves land `player` in `edi` instead of the
+reference stack slot `[esp+0x28]`, keeps the sea `iface` check fail block
+out-of-line (`jl` instead of reference `jge` with inline fail block), and
+orders the sea count-loop vtable load and several land zombie/drunkard loop
+loads/registers differently. `ClearStringTail` on the player and script names
+drops the reference explicit `test edx, edx` after `add edx, 0x198/0x220`
+because `/Og` folds the test into the add flags. The function body is
+functionally complete; all reference branches, calls, writes, loops and
+handlers are present and matched.
 
 ## Per-row residues below 70% (all implemented and matched 1:1)
 
@@ -296,7 +310,6 @@ or handlers.
 | 0x10004d40 | `LCORE::ProcessMessage` | 89.91 | Functional identity: every case body, guard, packet cursor update, helper expansion and both catch handlers match; the 9003 `.ql` extension now matches the reference string-literal operand at `0x10019bc0` (`STRING` marker). Source uses inline `UpdateLoading`, `SetCoreMenu`, `ProcessStoryPacket` and `FindScript` helpers; residue is missing original unreferenced helper-local slots (reference frame `0x32c` vs ours `0x318`, holes at `-0x178`, `-0x1a0`, `-0x1ac`, `-0x1b0`, `-0x2d8`), helper-local/temp slot offsets shifted by those holes (including 19 inlined-strcpy temps), two extra header local stores for `msgCmd`/`dialogPlayer`, and C2 block-order tie-break in the `3010` location switch (shared cinema tail after the middle branch rather than the first, shifting jump-table offsets) |
 | 0x100014a0 | `CORE_ACTION::RunAction` | 63.53 | Functional identity restored: `LogActionMessage` inlines the action-log blocks with `g_actionLog*` globals, `ParseQuotedValue` is inlined with the reference quote scan and 15/16-argument bound, the address-taken shared `amount` scratch restores frame `0x22940`, and the negative `slotIdx` guard is present. Residue is C2 stack-slot pair ordering (`cmd`/`prev` and `typePtr`/`textPtr`), the `rem` computation (`sub`/`dec` vs reference `or`/`sub`/`add`), and register/spill tie-breaks in the switch cases |
 | 0x1000c810 | `LCORE::UpdateLoadingScreen` | 54.19 | Functional identity with the GOG reference: on a fixed drive the success path (`SetFrameFlags(4)`, `m_cdPresent = 1`, `CloseHandle(h)`, `return 1`) now runs unconditionally even when `CreateFileA("...seadogs.dat")` fails, matching the GOG image's no-CD patch; normal Windows drive strings are non-empty so the loop guards do not affect the result. The reference image carries three binary patches: `0x1000c84b` six NOPs replace `jle 0x1000c90e`, `0x1000c857` `EB 11` replaces `75 11`, and `0x1000c8ed` `EB 2C` replaces `75 2C` (unconditional jump into the success block). Because the reference still contains the patched conditional bytes and unreachable dead blocks while our clean unconditional source omits the handle test, the row drops from 91.35 (pre-patch source byte match) to 54.19; C2 also reallocates registers and shrinks the frame from 0x208 to 0x200 after the branch removal. Only this row changed; module Accuracy/Progress moved 98.12% -> 97.80% |
-| 0x1000c000 | `CORE_CompressFile` | 96.48 | RLE loops, frame and registers match; four independent load/push/xor pairs schedule in opposite order (compiler list-scheduler tie) |
 | 0x10004680 | `LCORE::ProcessMessage` (3-arg) | 85.18 | Functional identity: nested `switch` dispatch, guards, rect copy and handlers match. The two menu branches now call the inlined `SetCoreMenu` helper (reproducing the two reference dead-init `reload` stores), and the `if (!m_paused) SetPause(1); else SetPause(0);` shape reproduces the two separate reference `SetPause` call blocks. Every instruction shape matches; residue is frame/name-hash slot layout only: reference frame `0x190` vs ours `0x84` (a 0x100-byte unreferenced local slot plus three 4-byte unaccessed slots beyond the shared temp gap), and the reference post-catch helper-scope/name-bucket order of the quicksave locals; no missing statement, guard, handler or body |
 | 0x100092d0 | `LCORE::CheckQuests` | 88.34 | Functional identity: dispatcher/case order, separate buffer locals, direct AdvanceStoryLine call sites, reference self-compare bug, player/found stack slots (0x18/0x1c), type-1 sub-0/type-2 `add ebp,4; mov esi,ebp` cursor form and type-2 two-test state layout restored. Residue is C2 scheduling/register tie-breaks: hoisted `m_players` load/store in type-1 sub-0/type-2 (reference loads after the loop guard via `mov ecx/eax,ebx`), swapped `and ecx,3`/`add esp,8` order in the same blocks, combined `mov ebp,[eax+ebp]` vs `add ebp,eax; mov ebp,[ebp]` in item/goods, item/goods success checks not cross-jumped (success tail uses `mov ecx,scriptIdx; push ecx` vs shared compare + `jmp` Advance), type-2 post-loop this/players/scriptIdx register choices, `FindChild` this register ecx vs edx, and type-3 dataBuffer cursor `lea esi,[ebp+4]` vs `add ebp,4; mov esi,ebp` |
 | 0x1000ecb0 | `CORE_SCRIPT::LoadRecordByName` | 95.88 | Compiler block-layout tie-break: reference shares the `count = 0; goto check` tail for m_isOpen/header/CreateFile after the m_isOpen test and branches header/CreateFile backward to it; our clean goto form places the labelled join block after the last predecessor (CreateFile) and keeps the early inline copy. Logic and all register roles match; see compiler-source audit below |
@@ -1516,56 +1529,32 @@ function rows at 1.0, `.text` parity `0x14fda` on both sides, `datacmp`
 canonical symbol confirms `LCORE::GetLocationText(CORE_LOCATION *, char *)`;
 no reference string names the method or parameters, so `loc`/`out` stay.
 
-## CORE_CompressFile functional identity and residue (2026-12-25)
+## LCORE::CORE_CompressFile / CORE_DecompressFile functional identity (2026-12-27)
 
-REA IDA/Ghidra at `0x1000C000` (519 bytes) confirms the complete body:
-read-only `CreateFileA`/`GetFileSize`/`malloc`/`ReadFile`/`CloseHandle` with the
-shared size/failure epilogues, destination `CreateFileA`/`WriteFile(&size)`/RLE
-loop/`free`/`CloseHandle`/return 1. Source fixes to the reference shape: one
-reused `HANDLE h` (so both file handles use the same callee-saved register),
-`got` left uninitialized before `ReadFile` (the reference does not store zero
-to the read-count slot), function-scope `byte litCount`/`byte run` so the
-frame is `0x10` with `litCount`/`got`/`size`/`buf` at the reference offsets
-(`run` shares the dead `lpFileName` argument slot), `if (litCount > 1)` with
-the literal branch first, and the loop forms `while (k < 126 && p[k] != p[k+1])`
-and `while (j < 126 && *p == p[j+1])` that reproduce the reference rotated
-loops, increments and register roles. Row is 96.48% (`0x1000C000`; CORE
-Accuracy 91.31%, Implemented 114 / 114, 83 / 114 rows at 1.0). Remaining
-residue is four independent instruction pairs scheduled in opposite order by
-C2 (`push esi` vs `mov eax, [got]`/`mov ecx, [size]` after `ReadFile`,
-`mov ecx, [outName]` vs the destination `CreateFileA` constant pushes,
-`xor ebp, ebp` vs `mov eax, [size]` at the loop guard, and `mov eax, [litCount]`
-vs `lea/push` in the literal `WriteFile` setup); instruction set, registers,
-frame, branches and behavior match. Naming recheck: canonical symbol
-`?CORE_CompressFile@@YGHPBD0@Z` confirms
-`int __stdcall CORE_CompressFile(const char *, const char *)`; no reference
-string anchors parameter or local names, so `lpFileName`, `outName`, `h`,
-`size`, `buf`, `got`, `litCount`, `run`, `pos`, `k`, `p`, `j` stay.
-
-Compiler-source and source-shape follow-up (2026-12-27): rechecked the REA
-IDA/Ghidra disassembly and pseudocode at `0x1000C000` (519 bytes, 200
-instructions); the body, operands, frame and register roles still match, and
-the only four differences are the independent instruction pairs listed above.
-In the decompiled C2 (`D:\msvc6-research\MSVC6-decomp\c2\sched`) those are
-`schedule_instructions.c` windows ordered by `sched_compute_priorities.c` and
-`sched_ready_insert.c` (equal-priority ties use tuple index); no tuple, call or
-stack slot is missing. Source-shape probes that compile to the same 200-instruction
-body (condition polarity/`else`/`!`, `while`/`for`/`do-while`/manual loop
-inversion/inner `break` loops, declaration order/scope and C89-vs-C++ placement,
-`int`/`dword`/`long`/`size_t` locals, `byte`/`unsigned char` pointers, casts,
-macros/`NULL`, inline call wrappers, and a C-frontend probe of the same function)
-all canonicalize byte-identically to our baseline schedule; layout-changing
-forms (out-of-line `goto`, narrowed `pos`, `int litCount`) change branch layout
-or instruction count (185/197/198/203/205) and do not match the reference.
-Compiler-option probes (`/O2` vs target `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy`,
-`/Ow`, `/Oa`, `/Oi-`, `/Ot-`, `/Ob0`, `/Gs-`, `/Gy-`, `/J`, `/G3`-`/G5`,
-`/Gf`, `/GF`, `/GA`, `/GD`, `/Gm`, `/GR-`, `/EHs`, `/Zd`, and `#pragma
-optimize` letters a/g/p/s/t/w) leave the schedule unchanged; `/G6` and `/Oy-`
-move three pairs only by changing instruction selection or adding an EBP frame
-(the reference has no frame pointer and uses the non-folded compare), `/Os`,
-`/O1`, `/Od` change loop/frame code, and RTM C2 8168 plus RTM-frontend/SP3-C2
-mixtures give the same schedule. The row remains a compiler list-scheduler
-residue at 96.48% with the clean functional-identity source retained.
+REA IDA/Ghidra at `0x1000C000` (519 bytes) and `0x1000C210` (516 bytes) confirm
+the complete bodies: read-only `CreateFileA`/`GetFileSize`/`malloc`/`ReadFile`/
+`CloseHandle` with the shared size/failure epilogues, destination
+`CreateFileA`/`WriteFile(&size)`/RLE (compress) or expansion (decompress)
+loop/`free`/`CloseHandle`/return 1. Source fixes: one reused `HANDLE h`, `got`
+left uninitialized before `ReadFile`, function-scope `byte litCount`/`byte run`
+so the frame is `0x10` with the reference slots (`run` shares the dead
+`lpFileName` argument slot), `if (litCount > 1)` with the literal branch first,
+and the reference loop forms (`while (k < 126 && p[k] != p[k+1])`,
+`while (j < 126 && *p == p[j+1])`). The 2026-12-27 fix is the calling
+convention: both functions are non-static `LCORE` members
+(`int LCORE::CORE_CompressFile(const char *, const char *)` and
+`LCORE::CORE_DecompressFile`), not free `__stdcall` functions. The reference
+`LCORE::SaveGame` call site at `0x1000AE28` and `LCORE::LoadGame` at
+`0x1000B11B` load `this` into `ECX` before the call, and the callee bodies
+ignore the incoming `ECX`; declaring them as members reproduces the call-site
+`mov ecx, esi` / `mov ecx, ebx` receiver loads. Both rows now measure
+**100.00%** against the current report (`0x1000C000`, `0x1000C210`); the
+annotation symbols were updated to
+`?CORE_CompressFile@LCORE@@QAEHPBD0@Z` and
+`?CORE_DecompressFile@LCORE@@QAEHPBD0@Z`, and `annotations_lint.py --strict`
+passes. Parameter/local names `lpFileName`, `outName`, `h`, `size`, `buf`,
+`got`, `litCount`, `run`, `pos`, `k`, `p`, `j` stay (no reference string
+anchors them).
 
 ## CORE_SCRIPT::LoadRecordAt functional identity and naming recheck (2026-12-25)
 

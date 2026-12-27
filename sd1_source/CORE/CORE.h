@@ -617,6 +617,8 @@ public:
     int ReadChunk(HANDLE hFile);                             // 0x1000AFD0
     int SaveDialogFiles(HANDLE hFile);                       // 0x1000BE30
     CORE_PLAYER *FindPlayerByLocation(CORE_LOCATION *loc);   // 0x1000BF90
+    int CORE_CompressFile(const char *src, const char *dst);    // 0x1000C000
+    int CORE_DecompressFile(const char *src, const char *dst);  // 0x1000C210
     void GetLocationText(CORE_LOCATION *loc, char *out);     // 0x1000C420
     void SetPause(int pause);                                // 0x1000C690
     int UpdateLoadingScreen();                               // 0x1000C810
@@ -682,9 +684,6 @@ public:
     int m_sequenceTimer;           // +0x990
     int unk_994;                   // +0x994
 };
-
-int __stdcall CORE_CompressFile(const char *src, const char *dst);    // 0x1000C000
-int __stdcall CORE_DecompressFile(const char *src, const char *dst);  // 0x1000C210
 
 Entity *CreateCoreEntity(char *name);
 
