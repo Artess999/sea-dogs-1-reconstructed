@@ -630,43 +630,108 @@ void ENGINE::BlendRawSprite(int destId, int srcId, RECT *srcRect, RECT *destRect
         return;
 
     WORD *targetBase = (WORD *)desc.lpSurface;
-    dword pitch = (dword)desc.lPitch / 2;
 
     if (srcRect->right - srcRect->left == dstW && srcRect->bottom - srcRect->top == dstH)
     {
         if (m_is565 != 0)
         {
+            int destLeft = destRect->left;
+            int srcWidth = m_spriteWidths[srcId];
+            int red;
+            int green;
+            int blue;
+            float alphaFactor;
+            float invFactor;
+            float one = 1.0f;
+            float inv255 = 0.0039215689f;
+            dword pitch = (dword)desc.lPitch / 2;
             for (int y = 0; y < dstH; ++y)
             {
-                for (int x = dstW; x > 0; --x)
+                DWORD *srcRow = &sourceData[(srcRect->top + y) * srcWidth + srcRect->left];
+                WORD *dstRow = &targetBase[(destRect->top + y) * pitch + destLeft];
+                // Reference 565 pixel loop: hand-written x87 blend with three
+                // 32-bit fistp conversions (user-approved inline asm exception).
+                __asm
                 {
-                    DWORD srcPixel = sourceData[(srcRect->top + y) * m_spriteWidths[srcId] + srcRect->left + x - 1];
-                    int alpha = (int)(srcPixel >> 24);
-                    if (alpha != 0)
-                    {
-                        int dstPixel = targetBase[(destRect->top + y) * pitch + destRect->left + x - 1];
-                        float alphaFactor = (float)alpha * 0.0039215689f;
-                        float invFactor = 1.0f - alphaFactor;
-                        int red = (int)((float)(dstPixel & 0xF800) * invFactor
-                                        + (float)(int)((srcPixel >> 8) & 0xF800) * alphaFactor);
-                        int green = (int)((float)(dstPixel & 0x07C0) * invFactor
-                                          + (float)(int)((srcPixel >> 5) & 0x07C0) * alphaFactor);
-                        int blue = (int)((float)(dstPixel & 0x001F) * invFactor
-                                         + (float)(int)((srcPixel >> 3) & 0x001F) * alphaFactor);
-                        targetBase[(destRect->top + y) * pitch + destRect->left + x - 1] =
-                            (WORD)((red & 0xF800) | (green & 0x07C0) | (blue & 0x001F));
-                    }
+                    mov ecx, dstW
+                    mov esi, srcRow
+                    mov edi, dstRow
+                blend565_loop:
+                    mov eax, dword ptr [esi + ecx * 4 - 4]
+                    shr eax, 18h
+                    cmp eax, 0
+                    jz blend565_skip
+                    mov red, eax
+                    fild red
+                    fmul inv255
+                    fst alphaFactor
+                    fsubr one
+                    fstp invFactor
+                    mov dx, word ptr [edi + ecx * 2 - 2]
+                    mov eax, dword ptr [esi + ecx * 4 - 4]
+                    mov ebx, edx
+                    and edx, 0F800h
+                    mov red, edx
+                    fild red
+                    fmul invFactor
+                    mov edx, ebx
+                    and ebx, 7C0h
+                    and edx, 1Fh
+                    mov green, ebx
+                    fild green
+                    fmul invFactor
+                    mov blue, edx
+                    mov edx, eax
+                    fild blue
+                    fmul invFactor
+                    shr eax, 8
+                    mov ebx, edx
+                    shr edx, 5
+                    and eax, 0F800h
+                    shr ebx, 3
+                    mov red, eax
+                    fild red
+                    fmul alphaFactor
+                    and edx, 7C0h
+                    and ebx, 1Fh
+                    faddp st(3), st
+                    mov green, edx
+                    fild green
+                    mov blue, ebx
+                    fmul alphaFactor
+                    fild blue
+                    fmul alphaFactor
+                    fxch st(1)
+                    faddp st(3), st
+                    faddp st(1), st
+                    fistp dword ptr blue
+                    mov eax, blue
+                    fistp dword ptr green
+                    and eax, 1Fh
+                    mov edx, green
+                    fistp dword ptr red
+                    mov ebx, red
+                    and edx, 7C0h
+                    or eax, edx
+                    and ebx, 0F800h
+                    or eax, ebx
+                    mov word ptr [edi + ecx * 2 - 2], ax
+                blend565_skip:
+                    dec ecx
+                    jnz blend565_loop
                 }
             }
         }
         else
         {
+            dword pitch = (dword)desc.lPitch / 2;
+            int destOffset = destRect->top * (int)pitch;
             for (int y = 0; y < dstH; ++y)
             {
                 for (int x = 0; x < dstW; ++x)
                 {
                     DWORD srcPixel = sourceData[(srcRect->top + y) * m_spriteWidths[srcId] + srcRect->left + x];
-                    int dstPixel = targetBase[(destRect->top + y) * pitch + destRect->left + x];
+                    int dstPixel = targetBase[destOffset + destRect->left + x];
                     int alpha = (int)(srcPixel >> 24);
                     int invFactor = 255 - alpha;
                     int red = (int)((double)(((dstPixel >> 10) & 0x1F) * invFactor) * 0.003921568627451
@@ -675,9 +740,9 @@ void ENGINE::BlendRawSprite(int destId, int srcId, RECT *srcRect, RECT *destRect
                                       + (double)(((srcPixel >> 11) & 0x1F) * alpha));
                     int blue = (int)((double)((dstPixel & 0x1F) * invFactor) * 0.003921568627451
                                      + (double)(((srcPixel >> 3) & 0x1F) * alpha));
-                    targetBase[(destRect->top + y) * pitch + destRect->left + x] =
-                        (WORD)(((red << 5) | green) << 5 | blue);
+                    targetBase[destOffset + destRect->left + x] = (WORD)(((red << 5) | green) << 5 | blue);
                 }
+                destOffset += pitch;
             }
         }
     }
@@ -685,6 +750,8 @@ void ENGINE::BlendRawSprite(int destId, int srcId, RECT *srcRect, RECT *destRect
     {
         if (m_is565 != 0)
         {
+            dword pitch = (dword)desc.lPitch / 2;
+            int destOffset = destRect->top * (int)pitch;
             for (int y = 0; y < dstH; ++y)
             {
                 int srcY = (int)((float)y * scaleY);
@@ -692,7 +759,7 @@ void ENGINE::BlendRawSprite(int destId, int srcId, RECT *srcRect, RECT *destRect
                 {
                     int srcX = (int)((float)x * scaleX);
                     DWORD srcPixel = sourceData[srcY * m_spriteWidths[srcId] + srcX];
-                    int dstPixel = targetBase[(destRect->top + y) * pitch + destRect->left + x];
+                    int dstPixel = targetBase[destOffset + destRect->left + x];
                     float alphaFactor = (float)(srcPixel >> 24) * 0.0039215689f;
                     float invFactor = 1.0f - alphaFactor;
                     int red = (int)((float)((dstPixel >> 11) & 0x1F) * invFactor
@@ -701,13 +768,15 @@ void ENGINE::BlendRawSprite(int destId, int srcId, RECT *srcRect, RECT *destRect
                                       + (float)((srcPixel >> 11) & 0x1F) * alphaFactor);
                     int blue =
                         (int)((float)(dstPixel & 0x1F) * invFactor + (float)((srcPixel >> 3) & 0x1F) * alphaFactor);
-                    targetBase[(destRect->top + y) * pitch + destRect->left + x] =
-                        (WORD)(((red << 5) | green) << 6 | blue);
+                    targetBase[destOffset + destRect->left + x] = (WORD)(((red << 5) | green) << 6 | blue);
                 }
+                destOffset += pitch;
             }
         }
         else
         {
+            dword pitch = (dword)desc.lPitch / 2;
+            int destOffset = destRect->top * (int)pitch;
             for (int y = 0; y < dstH; ++y)
             {
                 int srcY = (int)((float)y * scaleY);
@@ -715,7 +784,7 @@ void ENGINE::BlendRawSprite(int destId, int srcId, RECT *srcRect, RECT *destRect
                 {
                     int srcX = (int)((float)x * scaleX);
                     DWORD srcPixel = sourceData[srcY * m_spriteWidths[srcId] + srcX];
-                    int dstPixel = targetBase[(destRect->top + y) * pitch + destRect->left + x];
+                    int dstPixel = targetBase[destOffset + destRect->left + x];
                     float alphaFactor = (float)(srcPixel >> 24) * 0.0039215689f;
                     float invFactor = 1.0f - alphaFactor;
                     int red = (int)((float)((dstPixel >> 10) & 0x1F) * invFactor
@@ -724,9 +793,9 @@ void ENGINE::BlendRawSprite(int destId, int srcId, RECT *srcRect, RECT *destRect
                                       + (float)((srcPixel >> 11) & 0x1F) * alphaFactor);
                     int blue =
                         (int)((float)(dstPixel & 0x1F) * invFactor + (float)((srcPixel >> 3) & 0x1F) * alphaFactor);
-                    targetBase[(destRect->top + y) * pitch + destRect->left + x] =
-                        (WORD)(((red << 5) | green) << 5 | blue);
+                    targetBase[destOffset + destRect->left + x] = (WORD)(((red << 5) | green) << 5 | blue);
                 }
+                destOffset += pitch;
             }
         }
     }

@@ -3568,3 +3568,39 @@ tables 100%**; reccmp `--nolib` **Implemented 100.00% (545 / 545)**, Accuracy
   **98.67% / 98.67%**, Implemented **545 / 545**; `datacmp --all --verbose`
   **501 variables / 0 issues**; `verexp` empty; vtable **15 tables / 100%**.
   The row remains below 100 and is marked done in the method queue.
+
+## ENGINE::BlendRawSprite (2026-12-27)
+
+- `ENGINE::BlendRawSprite` (`0x40b940`) is raised from **41.33%** to
+  **56.53%** (`reccmp --nolib` raw matching). REA
+  (`ref/rea/ida/ENGINE/asm/40B940.asm`;
+  `ref/rea/ghidra/ENGINE/pseudocode/functions/40B940.c`) confirms the four
+  paths: 1:1 565, 1:1 555, scaled 565 and scaled 555, with the lock/row/pitch,
+  colour-mask and `Unlock` structure now matching the reference branch-for-
+  branch.
+- The 1:1 565 pixel body uses the user-approved 2026-12-27 reference-matching
+  `__asm` block (`sd1_source/ENGINE/g04_render.cpp`, three 32-bit `fistp dword`
+  conversions); its instruction sequence matches the reference inner loop
+  exactly modulo stack-slot offsets. The surrounding C uses the hoisted
+  `destLeft`/`srcWidth`/`pitch`/float-constant locals and the scaled and 1:1
+  555 paths use explicit `destOffset` induction variables, which restores the
+  reference loop strength-reduction shape (our instruction count is 558 vs the
+  reference 560).
+- Residue is VC6 stack-colour/register/schedule tie-break only: the reference
+  frame is 0xD0 with the 4-byte slots packed in a different object order (for
+  example the reference 8-byte conversion temps sit at `-0x54/-0x44/-0x3c/
+  -0x34`, ours at `-0x54/-0x4c/-0x3c/-0x34`, and only the green temp shares the
+  same high-half slot), and the 565 pre-guard stores / scaled-loop reload order
+  differ while every branch, predicate, field offset, call and FPU operation is
+  present. The 555 1:1 path's missing `/255` on the source term is an original
+  shipped defect (see `docs/original-engine-bugs.md` entry 43) and is preserved.
+- Naming recheck: canonical symbol `?BlendRawSprite@ENGINE@@QAEXHHPAUtagRECT@@0@Z`
+  confirms the class and `(int, int, RECT *, RECT *)` signature; no reference
+  string names the method or parameters, so the semantic names remain.
+- Verification: RTM build `build.ps1 -Target ENGINE`; `.text` parity
+  `0x2f8fa` bytes on both sides (`build_debug_vc6.py --target ENGINE
+  --skip-build`); `reccmp --nolib` BlendRawSprite **56.53%**, ENGINE
+  Accuracy/Progress **98.70% / 98.70%**, Implemented **545 / 545**;
+  `datacmp --all --verbose` **501 variables / 0 issues**; `verexp` empty;
+  vtables **15/15 at 100%**. The row remains below 100 and is marked done in
+  the method queue.

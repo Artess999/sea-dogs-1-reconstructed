@@ -796,3 +796,26 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
   value feeds the `edgeValue`/`targetValue` acquisition condition and can flip
   `inside` depending on the byte before the map grid. Reconstruction status:
   preserved verbatim to match `ref/`.
+
+### 43. `ENGINE::BlendRawSprite` 1:1 555 path scales only the destination term by 1/255 (`ENGINE`, `0x40b940`)
+
+- Source: `sd1_source/ENGINE/g04_render.cpp`, `ENGINE::BlendRawSprite`
+  (`0x40b940`), 1:1 555 branch (reference `0x40bbca..0x40bd00`).
+- The branch computes `invFactor = 255 - alpha` and evaluates each channel as
+  `(double)(dstChannel * invFactor) * 0.003921568627451
+  + (double)(srcChannel * alpha)` (source lines around 737-743), so only the
+  destination term is divided by 255; the source term keeps its `srcChannel *
+  alpha` scale. The scaled 565/555 paths instead use the normalized
+  `alphaFactor = alpha * (1/255.0f)` and `invFactor = 1.0f - alphaFactor` for
+  both terms.
+- Evidence: reference ASM `0x40bc43..0x40bc68` (`imul edx,eax` for
+  dstRed*inv; `fmul qword ptr [0x431320]` = 1/255 on that term; `imul eax,ebx`
+  for srcRed*alpha stored at `[ebp-0x3c]` and `fild qword ptr [ebp-0x3c]`
+  added without any `fmul`), repeated for green (`0x40bc7a..0x40bca7`) and
+  blue (`0x40bcaf..0x40bcdd`). The reference `0x431320` double is
+  `0.003921568627451`.
+- Effect: on the 1:1 555 path the source colour contribution is up to 255x
+  too large, overflowing the 5-bit channel packing and producing incorrect
+  palette/blend output whenever `alpha != 0`.
+- Reconstruction status: preserved verbatim to match `ref/`; see
+  `notes/engine.md` (`ENGINE::BlendRawSprite (2026-12-27)`).
