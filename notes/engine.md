@@ -3454,3 +3454,35 @@ tables 100%**; reccmp `--nolib` **Implemented 100.00% (545 / 545)**, Accuracy
   Accuracy/Progress **98.64% / 98.64%**, Implemented **545 / 545**;
   `datacmp --all --verbose` **501 variables / 0 issues**. The row remains
   below 100 and is marked done in the method queue.
+
+## BspBuildNode::Build (2026-12-27)
+
+- `BspBuildNode::Build` (`0x403140`) is raised from **53.47%** to **59.02%**
+  (`reccmp --nolib` raw matching). REA (`ref/rea/ida/ENGINE/asm/403140.asm`)
+  confirms the reconstructed body is functionally identical: the candidate
+  plane scoring loop, bit-buffer random pick for counts above ten, triangle
+  splitting/intersection reconstruction, duplicate-id compaction, front/back
+  child recursion and the allocation/free order all match.
+- Source-shape fixes from the reference frame and operands: comparison
+  literals against zero use `g_d_zero` (the reference `fcomp g_d_zero`), the
+  position subtraction/offset helpers take `const double *` to `.m_x` so the
+  reference pointer bases are emitted, the dot helper accumulates explicit
+  `dot =`/`dot +=` statements in x/y/z order, the redundant `sourceA/B/C`
+  locals were removed so the triangle copies read `g_currentTriangle` directly,
+  and the top `#pragma optimize("w", off)` was removed to match the reference
+  global reload order around calls.
+- Remaining residue is VC6 register-allocation/alias information only: our
+  build folds `GetPointPlaneDot`'s pointer formals into direct base/displacement
+  operands and strength-reduces the `triangles[g_candidateLoop]` /
+  `triangles[g_otherLoop]` array accesses to induction pointers, while the
+  reference keeps the point pointer in `[ebp-4]` and reloads aliased globals
+  around the inlined helper store; this shifts the scratch frame by four bytes
+  (`0xb4` vs `0xb0`) and leaves the fallback branch/register choices as
+  tie-breaks. No branch, statement, handler or call is missing.
+- Naming recheck: canonical symbol
+  `?Build@BspBuildNode@@QAEPAUBspNode@@PAPAUGeometryTriangle@@H@Z` confirms the
+  class and `(GeometryTriangle **, int)` signature; no reference string names
+  the method or its parameters, so the semantic names remain.
+- Verification: RTM build `build.ps1 -Target ENGINE`; canonical `reccmp --nolib`
+  Build **59.02%**, canonical report refreshed; `datacmp`/`verexp`/`vtable` are
+  unchanged. The row remains below 100 and is marked done in the method queue.
