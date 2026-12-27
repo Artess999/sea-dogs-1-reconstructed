@@ -23,6 +23,46 @@ static int CoreStrLen(const char *text)
     return (int)strlen(text);
 }
 
+static __inline void ShowScreenSprite(LCORE *self)
+{
+    int screen[2];
+    self->m_api->GetScreenSize(screen);
+    int fullRect[4];
+    fullRect[0] = 0;
+    fullRect[2] = screen[0];
+    fullRect[1] = 0;
+    fullRect[3] = screen[1];
+    if (self->m_screenTexture >= 0)
+    {
+        self->m_renderer->ReleaseSprite(self->m_screenTexture);
+        self->m_screenTexture = -1;
+    }
+    self->m_screenTexture = self->m_renderer->CreateSprite((RECT *)fullRect);
+    if (self->m_screenTexture >= 0)
+        self->m_renderer->DrawSpriteBlend(0, self->m_screenTexture, -2, (RECT *)fullRect, (RECT *)fullRect, 0);
+}
+
+static __inline void ShowLoadingScreen(LCORE *self, char *path)
+{
+    int texture;
+    RECT rc;
+    RECT src;
+    LONG rightEdge;
+    texture = self->m_renderer->LoadSprite(path);
+    if (texture >= 0)
+    {
+        self->m_renderer->GetSpriteRect(texture, &src);
+        rightEdge = src.right;
+        rc.left = src.left;
+        rc.top = src.top;
+        rc.right = rightEdge;
+        rc.bottom = src.bottom;
+        OffsetRect(&rc, 5, 5);
+        self->m_renderer->DrawSpriteBlend(0, -1, texture, &rc, &src, 0);
+        self->m_renderer->ReleaseSprite(texture);
+    }
+}
+
 // ---------------------------------------------------------------------------
 // 0x10007150: LoadInterface.
 // ---------------------------------------------------------------------------
@@ -64,21 +104,7 @@ int LCORE::LoadInterface(char *logic_name, char *sub_name)
         else
             m_api->SetupCursor(3, 0);
         VAPI *iface = m_slots[m_mode].iface;
-        int screen[2];
-        m_api->GetScreenSize(screen);
-        int fullRect[4];
-        fullRect[0] = 0;
-        fullRect[2] = screen[0];
-        fullRect[1] = 0;
-        fullRect[3] = screen[1];
-        if (m_screenTexture >= 0)
-        {
-            m_renderer->ReleaseSprite(m_screenTexture);
-            m_screenTexture = -1;
-        }
-        m_screenTexture = m_renderer->CreateSprite((RECT *)fullRect);
-        if (m_screenTexture >= 0)
-            m_renderer->DrawSpriteBlend(0, m_screenTexture, -2, (RECT *)fullRect, (RECT *)fullRect, 0);
+        ShowScreenSprite(this);
         if (!m_forceInterfaceReload && !strcmp(m_slots[m_mode].name, logic_name))
         {
             m_service->SetRenderState(RENDER_STATE_ANTIALIAS, RENDER_ANTIALIAS_NONE);
@@ -99,23 +125,7 @@ int LCORE::LoadInterface(char *logic_name, char *sub_name)
         m_forceInterfaceReload = 0;
         g_loadingFrame = 0;
         if (g_loadingScreenPath)
-        {
-            int tex = m_renderer->LoadSprite(g_loadingScreenPath);
-            if (tex >= 0)
-            {
-                RECT src;
-                RECT rc;
-                m_renderer->GetSpriteRect(tex, &src);
-                LONG right = src.right;
-                rc.left = src.left;
-                rc.top = src.top;
-                rc.right = right;
-                rc.bottom = src.bottom;
-                OffsetRect(&rc, 5, 5);
-                m_renderer->DrawSpriteBlend(0, -1, tex, &rc, &src, 0);
-                m_renderer->ReleaseSprite(tex);
-            }
-        }
+            ShowLoadingScreen(this, g_loadingScreenPath);
         m_api->DestroyCore(m_slots[m_mode].handle);
         m_slots[m_mode].handle = m_api->CreateCore(0);
         if (m_slots[m_mode].handle < 0)
@@ -125,26 +135,31 @@ int LCORE::LoadInterface(char *logic_name, char *sub_name)
             return 0;
         iface = m_slots[m_mode].iface;
         strcpy(m_slots[m_mode].name, logic_name);
-        int newScreen[2];
-        m_api->GetScreenSize(newScreen);
+        int renderSize[2];
+        m_api->GetScreenSize(renderSize);
         m_service->SetRenderState(RENDER_STATE_ANTIALIAS, RENDER_ANTIALIAS_NONE);
-        CORE_INTERFACE_DESC desc;
-        desc.screen[0] = 0;
-        desc.screen[1] = 0;
-        desc.screen[0] = newScreen[0];
-        desc.screen[1] = newScreen[1];
-        desc.type = 9;
-        desc.rect[0] = 0;
-        desc.rect[1] = 0;
-        desc.rect[2] = newScreen[0];
-        desc.rect[3] = newScreen[1];
-        desc.scale = 1.2f;
-        int windowId = iface->AddCamera(&desc);
+        CORE_INTERFACE_DESC coreDesc;
+        coreDesc.screen[0] = 0;
+        coreDesc.screen[1] = 0;
+        coreDesc.screen[0] = renderSize[0];
+        coreDesc.screen[1] = renderSize[1];
+        RECT screenBounds;
+        screenBounds.left = 0;
+        screenBounds.top = 0;
+        screenBounds.right = renderSize[0];
+        screenBounds.bottom = renderSize[1];
+        coreDesc.type = 9;
+        coreDesc.rect[0] = screenBounds.left;
+        coreDesc.rect[1] = screenBounds.top;
+        coreDesc.rect[2] = screenBounds.right;
+        coreDesc.rect[3] = screenBounds.bottom;
+        coreDesc.scale = 1.2f;
+        int windowId = iface->AddCamera(&coreDesc);
         m_slots[m_mode].window = iface->CreateEntityDefault(m_slots[m_mode].name, 0, 0);
         iface->SetControlledEntity(m_slots[m_mode].window);
-        desc.node = (CORE_UI_NODE *)iface->GetEntity(m_slots[m_mode].window);
-        if (desc.node && m_selectedPlayer >= 0)
-            desc.node->player = m_players[m_selectedPlayer];
+        coreDesc.node = (CORE_UI_NODE *)iface->GetEntity(m_slots[m_mode].window);
+        if (coreDesc.node && m_selectedPlayer >= 0)
+            coreDesc.node->player = m_players[m_selectedPlayer];
         VAPI_SEND_MESSAGE_OF(iface)(iface, 19, m_slots[m_mode].window, 0, g_argTypeCreateInterfaceLayout, windowId);
         VAPI_SEND_MESSAGE_OF(iface)(iface, 2001, iface->GetSelectedEntityId(), 0, g_argTypeInterfaceData, m_subPlayer);
         if (sub_name)

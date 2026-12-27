@@ -796,6 +796,36 @@ the new-path tail).  Adding unused locals solely to reserve the reference
 frame gaps or forcing the epilogue shape violates the AGENTS dummy-local
 rule, so the clean functional-identity source is kept at 84.67%.
 
+## LCORE::LoadInterface compiler frame alignment (2026-12-27)
+
+Rechecked the IDA/Ghidra body at `0x10007150` and the compiler sources
+(`c2/regalloc`, `c2/frame`, `c1xx/declarations/hash_scope_emit_il.c`).
+The reference frame is ordered by C1XX name-hash buckets plus C2 inline
+expansion: `renderSize` (bucket 0), `iface` (bucket 0), the 16-byte
+`screenBounds` rect (bucket 5), `view` (bucket 5), `coreDesc` (bucket 12)
+and `windowId` (bucket 14) occupy the reference `-0x18`..`-0x18c` slots,
+and all catch/throw slots and the first inlined sprite helper's
+`screen`/`fullRect` pair land at the reference `-0x190`..`-0x1b4` offsets.
+The initial sprite block and guarded loading block are now the semantic
+inlined helpers `ShowScreenSprite` and `ShowLoadingScreen`, which reproduce
+the reference's post-catch helper-local allocation; `screenBounds` is
+filled from `renderSize` and used for `coreDesc.rect`, reproducing the
+reference dead-rect write sequence without an unused dummy local.  Row is
+now 85.77% (`LCORE::LoadInterface`, `0x10007150`; CORE Accuracy 98.23%,
+Implemented 114 / 114, canonical `--nolib` report regenerated).
+Residue is compiler tie-break/placement only: the reference frame is
+`0x1e4` vs ours `0x1d8` because of three unreferenced 4-byte helper slots
+before `rc`, between `src`/`rightEdge` and after `texture`; the zero
+constant is held in `edi` across the descriptor block instead of the
+reference `edx`/`eax`/`ecx` split (so `windowId` spills instead of living
+in `edi`, several `push 0`/`test` vs `push edi`/`cmp` forms differ, and the
+reuse-path tail does not sink into the new-path tail); the inlined loading
+helper's `rc`/`src`/`rightEdge`/`texture` offsets are 4/8 bytes higher and
+the vtable-spill temp is `-0x1e4` vs `-0x1f0`; and the `return 1` epilogue
+sits inline before the catch funclets instead of the shared post-funclet
+epilogue.  Adding unused locals to fill the three helper slots would
+violate the dummy-local rule, so the clean source keeps this residue.
+
 ## CORE_PLAYER::UpdateExperience functional identity and naming recheck (2026-12-23)
 
 REA IDA at `0x1000E410` (352 bytes) confirms the full body: add the delta
