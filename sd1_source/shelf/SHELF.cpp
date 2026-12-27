@@ -104,9 +104,9 @@ static inline void MakeEdgeVertex(SHELF_VERTEX *dstVertex, SHELF_VERTEX *srcVert
     offset.y = sourcePos.y;
     offset.z = cameraPos.z;
     CVECTOR projectedPos;
-    projectedPos.x = normal.x * 1000.0f + offset.x;
-    projectedPos.y = normal.y * 1000.0f + offset.y;
     projectedPos.z = normal.z * 1000.0f + offset.z;
+    projectedPos.y = normal.y * 1000.0f + offset.y;
+    projectedPos.x = normal.x * 1000.0f + offset.x;
     dstVertex->pos = projectedPos;
 
     dstVertex->u = shelf->m_uvScale * dstVertex->pos.x;
@@ -140,6 +140,9 @@ long SHELF::Realize(dword, long)
     if (useBillboard)
     {
         TEXTURED_VERTEX3 billboardFaces[3];
+        float billboardAngle = -cameraView->yaw;
+        float cosAngle = (float)cos(billboardAngle);
+        float sinAngle = (float)sin(billboardAngle);
         billboardFaces[0].y = -5.5f;
         billboardFaces[0].color = 0;
         billboardFaces[0].back = 0xFF000000;
@@ -149,22 +152,18 @@ long SHELF::Realize(dword, long)
         billboardFaces[2].y = -5.5f;
         billboardFaces[2].color = 0;
         billboardFaces[2].back = 0xFF000000;
-
-        float billboardAngle = -cameraView->yaw;
-        float cosAngle = (float)cos(billboardAngle);
-        float sinAngle = (float)sin(billboardAngle);
         float negCosOffset = cosAngle * -1000.0f;
         float negSinOffset = sinAngle * -1000.0f;
+        float posCosOffset = cosAngle * 1000.0f;
+        float posSinOffset = sinAngle * 1000.0f;
 
         billboardFaces[0].x = negCosOffset - negSinOffset + cameraPos.x;
         billboardFaces[0].z = negSinOffset + negCosOffset + cameraPos.z;
         billboardFaces[0].tw = billboardFaces[0].x;
         billboardFaces[0].th = billboardFaces[0].z;
 
-        float posCosOffset = cosAngle * 1000.0f;
         billboardFaces[1].x = posCosOffset - negSinOffset + cameraPos.x;
         billboardFaces[1].tw = billboardFaces[1].x;
-        float posSinOffset = sinAngle * 1000.0f;
         billboardFaces[1].z = negCosOffset + posSinOffset + cameraPos.z;
         billboardFaces[1].th = billboardFaces[1].z;
         billboardFaces[2].x = posCosOffset - posSinOffset + cameraPos.x;
@@ -201,10 +200,7 @@ long SHELF::Realize(dword, long)
             float worldX = (float)gridX * m_cellSize;
             int height = g_height[rowOffset + (gridX & 0xFF)];
 
-            CVECTOR worldPos;
-            worldPos.x = worldX;
-            worldPos.y = (float)(-(height * 0.005 + 0.2));
-            worldPos.z = worldZ;
+            CVECTOR worldPos(worldX, (float)(-(height * 0.005 + 0.2)), worldZ);
             vertex->pos = worldPos;
             vertex->u = vertex->pos.x * m_uvScale;
             vertex->v = vertex->pos.z * m_uvScale;
@@ -297,8 +293,8 @@ long SHELF::Realize(dword, long)
     }
 
     {
-        int outerIndex = skirtBase + vertexStride;
         int innerIndex = skirtBase - 2;
+        int outerIndex = skirtBase + vertexStride;
         int trailingIndex = skirtBase - 1;
         for (int bottomStripIndex = 0; bottomStripIndex < m_gridCells; ++bottomStripIndex)
         {
