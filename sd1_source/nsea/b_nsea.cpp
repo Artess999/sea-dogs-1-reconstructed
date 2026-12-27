@@ -311,25 +311,23 @@ void NSEA::UpdateTransform(float x, float y, float z, float ax, float ay, float 
 
 float NSEA::CalcDistanceFactor(CVECTOR point)
 {
-    point.x = point.x - m_cam.x;
-    point.y = point.y - m_cam.y;
-    point.z = point.z - m_cam.z;
-    CVECTOR in = point;
-    Mat3MulVec(&point, (const NSEA_MAT3 *)m_matrix, &in);
-    float invW = 1.0f / point.z;
-    float projX = point.x * invW;
-    float projY = point.y * invW;
-    invW = invW * point.z;
-    float denom = projX * m_inv[6] + projY * m_inv[7] + invW * m_inv[8];
-    float invDenomSq = 1.0f / (denom * denom);
+    CVECTOR local(point.x - m_cam.x, point.y - m_cam.y, point.z - m_cam.z);
+    CVECTOR in = local;
+    CVECTOR p = *Mat3MulVec(&local, (const NSEA_MAT3 *)m_matrix, &in);
+    float invW = 1.0f / p.z;
+    local.x = p.x * invW;
+    local.y = p.y * invW;
+    invW = invW * p.z;
+    float denom = local.x * m_inv[6] + local.y * m_inv[7] + invW * m_inv[8];
+    double invDenomSq = 1.0f / (denom * denom);
     float jacobian00 =
-        (denom * m_inv[0] - (projX * m_inv[0] + projY * m_inv[1] + invW * m_inv[2]) * m_inv[6]) * invDenomSq;
+        (denom * m_inv[0] - (local.x * m_inv[0] + local.y * m_inv[1] + invW * m_inv[2]) * m_inv[6]) * invDenomSq;
     float jacobian01 =
-        (denom * m_inv[1] - (projX * m_inv[0] + projY * m_inv[1] + invW * m_inv[2]) * m_inv[7]) * invDenomSq;
+        (denom * m_inv[1] - (local.x * m_inv[0] + local.y * m_inv[1] + invW * m_inv[2]) * m_inv[7]) * invDenomSq;
     float jacobian10 =
-        (denom * m_inv[3] - (projX * m_inv[3] + projY * m_inv[4] + invW * m_inv[5]) * m_inv[6]) * invDenomSq;
+        (denom * m_inv[3] - (local.x * m_inv[3] + local.y * m_inv[4] + invW * m_inv[5]) * m_inv[6]) * invDenomSq;
     float jacobian11 =
-        (denom * m_inv[4] - (projX * m_inv[3] + projY * m_inv[4] + invW * m_inv[5]) * m_inv[7]) * invDenomSq;
+        (denom * m_inv[4] - (local.x * m_inv[3] + local.y * m_inv[4] + invW * m_inv[5]) * m_inv[7]) * invDenomSq;
     return jacobian00 * jacobian00 + jacobian01 * jacobian01 + jacobian10 * jacobian10 + jacobian11 * jacobian11;
 }
 

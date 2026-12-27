@@ -3,19 +3,19 @@
 Status: **IN PROGRESS** (2026-12-26). **69/69** catalogued module bodies
 implemented and matched, `Implemented == function_count`, `datacmp` 6
 variables / 0 issues, `verexp` empty, PE audit clean in the module range,
-`.text` parity accepted == analysis (`0x8c32`), and **all 4/4 vtables 100%**.
-Accuracy/Progress **92.07%**; the remaining rows below 100 are compiler
+`.text` parity accepted == analysis (`0x8c42`), and **all 4/4 vtables 100%**.
+Accuracy/Progress **92.54%**; the remaining rows below 100 are compiler
 stack/scheduling/register tie-breaks and the open `BuildPatch` frame/residue.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **92.07%**, Progress **92.07%**, Implemented 69/69 (3 aligned functions / 4.35%, 4/4 vtables 100%) |
+| `reccmp --nolib` | Accuracy **92.54%**, Progress **92.54%**, Implemented 69/69 (3 aligned functions / 4.35%, 4/4 vtables 100%) |
 | `datacmp --all` | 6 variables, 0 issues, all MATCH (`g_skyEnv`, `g_ambientColor`, `g_deadVecA`, `g_deadVecC`, `g_deadVecB`, `g_nseaTime`) |
 | `verexp` | empty (exit 0, 0 lines) |
 | `vtable` | **4/4 tables 100%** (`NSEA_BASE`, `Entity`, `NSEA`, `NSEA_MID`) |
-| `.text` | accepted == analysis `0x8c32` (`build_debug_vc6.py`); module body layout matches reference pull order |
+| `.text` | accepted == analysis `0x8c42` (`build_debug_vc6.py`); module body layout matches reference pull order |
 | toolchain | VS6 **SP3** (`C2` 12.00.8447, three module objects `0x0b/8447`) + RTM `VC98\LIB`, `/ML`, target flags `/Od /Og /Oi /Ot /Ob1 /Oy /Gs /Gy /Ow`; fingerprint **COMPILER-MATCH** (7/7 Rich entries, no ref/ours-only) |
 | audit | `blindspots`: 0 blind, 0 strong outside-IDA, `gap-unexplained` 1 (0 with non-padding bytes); `structure_audit`: all spans in module range `0x10001000..0x10005bb0` are padding/data; no `code`/`unclassified` span or strong outside start in range |
 
@@ -144,8 +144,11 @@ Key layout facts verified against `ref`:
     iteration) with an index-decrement inner grid loop; `NSEA::Init`
     decrements its counter before advancing `NSEA_LOD *`; both are
     instruction-exact.
-  - `CalcDistanceFactor` keeps the reference repeated inverse-dot
-    subexpressions. `GenerateSpectrum` keeps the pair of normalized wind
+  - `CalcDistanceFactor` uses the reference prefix shape: a `CVECTOR`
+    constructor for the camera-relative vector, a copy for `Mat3MulVec`, and a
+    local `CVECTOR p` receiving the return value. Projections reuse the dead
+    `local.x`/`local.y` slots, and `denom`/`invDenomSq` stay in the x87 stack
+    across the four inverse-dot expressions. `GenerateSpectrum` keeps the pair of normalized wind
     direction components in a 2-float `NSEA_DIR2` local, computes the grid
     coordinates as `double`, fills the spectrum through an element pointer
     `s` (`j * m_size + i`) and zeroes `m_spectrum[0]` through a local
@@ -165,7 +168,7 @@ Key layout facts verified against `ref`:
   unclassified=40 B/8 (all in CRT/library range `>=0x10007b97`). In the
   module's own code range `0x10001000..0x10005bb0` there are no
   `code`/`unclassified` spans and no non-padding unexplained spans.
-- `build_debug_vc6.py --target nsea`: `.text 0x8902 bytes on both sides`.
+- `build_debug_vc6.py --target nsea`: `.text 0x8c42 bytes on both sides`.
 
 ## Residues (remaining compiler tie-breaks)
 
@@ -183,7 +186,7 @@ loop-pointer vs index addressing, x87 scheduling, or CSE decisions.
 | 0x10005700 | 24.45 | `NSEA_LOD::Update` | Indexed phase rows, direct height/normal expressions and the four top/bottom downsample row starts are in place. Remaining differences are VC6 x87/register allocation and stack-slot assignment (reference spills `kx`/`c` to memory and keeps different row-offset and pointer temporaries on the stack). |
 | 0x10001ad0 | 33.42 | `NSEA::UpdateTransform` | Reference computes `m_inv[0..8]` in source order and keeps `invDet` on the x87 stack; ours hoists cofactors 6..8 for the determinant and spills `invDet`, and the density-sorted frame still assigns `vec`/`tmpVec`/cell-vector slots differently (the `tmp`/`work` slots now match). All matrix/plane/inverse math matches. |
 | 0x10003320 | 31.08 | `NSEA::FillPatchVertices` | Same base-grid layer loop, pointer walks over `m_lods[].m_grids[]` (`gridBase`/`gridLevel`), do-while count loops, 4-quadrant interpolation, right/bottom edges and direct branch. Remaining differences are local stack-slot assignment (`/Od /Og` frame packing) and preserved-register allocation (`this`/`cells`/`layer`), which reorder the init loop, direct-grid copy and x87 right-edge update. |
-| 0x100021b0 | 47.06 | `NSEA::CalcDistanceFactor` | Reference computes the difference and `Mat3MulVec` result through a local `CVECTOR` temp, copies the result into the `point` parameter, stores the projections in the dead temp's x/y slots, and keeps `denom`/`invDenomSq` in the x87 stack across all four inverse-dot expressions. A closer local-temp transform matches the reference opcode stream, but VC6 still spills `denom`/`invDenomSq` and reallocates the frame (42.29%, reverted); the direct-point form remains at 47.06%. |
+| 0x100021b0 | 79.83 | `NSEA::CalcDistanceFactor` | Prefix (constructor-built `local`, `Mat3MulVec` copy `in`, local result `p`), projection stores in the dead `local.x`/`local.y` slots, `denom`/`invDenomSq` x87 retention, frame `0x20`, and the four inverse-dot instruction streams now match the reference in the same arithmetic order. Remaining residue: VC6 spills `invW` (`fstp [esp+0x28]` then reloads) instead of keeping the third long-lived value in x87; its CSE reuses the dot product across `jacobian00`/`jacobian01` (and `jacobian10`/`jacobian11`), while the reference rematerializes it, which also shifts the later `fld st(N)`/`fsubp` stack indices. `double invDenomSq` reproduces the reference `fdivr dword` + x87 retention (no qword ops); casts/grouping variants that broke CSE moved the first dot multiply to double-form codegen or added qword spills. |
 | 0x10003ed0 | 99.02 | `NSEA::ColorizeVertices` | All 711 bytes and 202/204 matched rows align; only the `color.Copy(&tmp)` call-setup schedule differs: we hoist `lea ecx, [esp+0x60]` before the `tmp.z` store/push while the reference emits `lea ecx, [esp+0x64]` after `push &tmp`. The vector helper results (`*Vec3Div(&divTmp, ...)`, `*Vec3Set(&setTmp, ...)`), `CVECTOR` operators (`~`, `/`, `|`, scalar `*`/`+`), repeated `1.0f - reflectance` products and loop-bound re-evaluation are instruction-identical. Re-checked against the VC6 C2 scheduler and compiler sources: the P5 default and P6 (`/G6`) models both sink the `tmp.z` store past the push; by-value `Vec3Set`/`Vec3Div`, pointer/reference/void `Copy` signatures, constructor and inline-helper forms, casts, declaration/statement-order permutations, and alias/optimization flag variants either compile to the same schedule or change other bytes. |
 | 0x10002370 | 98.52 | `NSEA::UpdateLodLevels` | Four `CalcDistanceFactor` calls and min/max/log2 math match with `CVECTOR` arguments. Remaining: after the first call the reference loads `max.x`/`min.z` into `ecx`/`edx` before storing `minFactor`/`maxFactor`; ours stores the x87 results first. Re-checked against the C2 scheduler (`schedule_instructions`/`sched_list_schedule`) and the front-end IL (`MakeVec` inline expansion): declaration/initializer/assignment-order permutations, `CVECTOR` construction, inline helper forms and MakeVec field-order/parameter-order variants either keep the same order or change other bytes; a clean source form does not flip the two loads. |
 | 0x100026c0 | 98.77 | `NSEA::TestBox` | `CVECTOR` arguments and all eight corner calls match. Remaining: the reference emits `mov esi,eax; mov ebx,eax` and masks `esi` before the second call; ours emits `mov ebx,eax`, then `mov esi,ebx; and esi,0xff` at the first corner. `/FAs` attributes ours to the first `all &= corner` line, consistent with the decompiled VC6 C2 `decide_tree_substitution`/`build_nary_expression_tree` substituting a single-use unary conversion (op 0x15f) into that use. Preventing substitution with a real `result` definition before the use (swapping `result |= corner` before `all &= corner`) moves the mask before the call, but emits the OR accumulator copy from `esi` and the OR before the AND, so it does not reproduce the reference bytes; a dead barrier (`if (all == all)`) likewise emits `mov esi,ebx` instead of `mov esi,eax`. Re-checked flags (`/Ot`, `/Oa`, `/G5`, `/G6`, `/Ow`), local types, declaration order, inline helpers and cast spelling: all canonicalize to the same two instructions. Kept clean source instead of adding an artificial barrier. |
