@@ -46,6 +46,9 @@ No round logs or per-target pass histories live in this document or in
 | [`fountain-alpha-state-bug.md`](fountain-alpha-state-bug.md) | transparency state-leak bug in the original `FOUNTAIN`/`NAVIGATOR` render path |
 | [`unmarked-debt.md`](unmarked-debt.md) | markers without a recompiled counterpart |
 | [`weather-test-experiments.md`](weather-test-experiments.md) | temporary local weather test key/overlay experiment (uncommitted, not reference) |
+| [`ref-strings.md`](ref-strings.md) | reference dump of all `.rdata`/`.data` ASCII strings from `ref/` PEs |
+| [`ref-strings-game.md`](ref-strings-game.md) | filtered game-only reference strings from `ref/` PEs |
+| [`ref-strings-functions.md`](ref-strings-functions.md) | game function names from reference strings and PE exports |
 | [`../notes/`](../notes/) | per-target evidence and residue notes (`notes/<target>.md`) |
 
 ## Rules for documents

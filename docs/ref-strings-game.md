@@ -1,0 +1,9195 @@
+# Game strings from reference binaries (ref/)
+
+> **Status: REFERENCE (2026-12-27).** Second, filtered version of `ref-strings.md`: game strings only. Extracted by direct parsing of the `ref/` PEs (no REA dumps) from the `.rdata` and `.data` sections of all 104 DLLs in `ref/MODULES/` and `ref/ENGINE.exe`.
+
+Excluded: import/export and system DLL names; CRT strings (the table from `TOUCH.dll`, math names, RTTI `.?AV...`, runtime errors, `(null)`, `1#INF`, etc.); Direct3D/DirectDraw/DirectSound error tables in `ENGINE.exe`; short fragments from numeric/pointer tables (heuristic based on case, punctuation, format and length).
+
+Kept: game text, key/file names, paths, formats, assert and debug messages. Entries are sorted by VA; control characters are shown as `\t`, `\n`, `\r`.
+
+Modules: 105; game strings: 8542.
+
+## Contents
+
+| Module | File | Game strings |
+|---|---|---:|
+| `ENGINE.exe` | `ref/ENGINE.exe` | 161 |
+| `ABORDAGE_LOADER.dll` | `ref/MODULES/ABORDAGE_LOADER.dll` | 126 |
+| `ACTION_EDITOR.dll` | `ref/MODULES/ACTION_EDITOR.dll` | 179 |
+| `ADDRESS_MAKER.dll` | `ref/MODULES/ADDRESS_MAKER.dll` | 20 |
+| `AlphaBlender.dll` | `ref/MODULES/AlphaBlender.dll` | 0 |
+| `animal.dll` | `ref/MODULES/animal.dll` | 2 |
+| `BALLISTIC.dll` | `ref/MODULES/BALLISTIC.dll` | 10 |
+| `Binokular.dll` | `ref/MODULES/Binokular.dll` | 1 |
+| `Blood.dll` | `ref/MODULES/Blood.dll` | 1 |
+| `Boarding.dll` | `ref/MODULES/Boarding.dll` | 130 |
+| `cam_twn.dll` | `ref/MODULES/cam_twn.dll` | 23 |
+| `CAMERA_FOLLOW.dll` | `ref/MODULES/CAMERA_FOLLOW.dll` | 34 |
+| `CANCLOUDS.dll` | `ref/MODULES/CANCLOUDS.dll` | 2 |
+| `CANNON.dll` | `ref/MODULES/CANNON.dll` | 221 |
+| `CHARACTER_EDITOR.dll` | `ref/MODULES/CHARACTER_EDITOR.dll` | 115 |
+| `Cinema.dll` | `ref/MODULES/Cinema.dll` | 84 |
+| `CinemaSun.dll` | `ref/MODULES/CinemaSun.dll` | 40 |
+| `coordinator.dll` | `ref/MODULES/coordinator.dll` | 4 |
+| `CORE.dll` | `ref/MODULES/CORE.dll` | 344 |
+| `DAMAGE.dll` | `ref/MODULES/DAMAGE.dll` | 13 |
+| `DemoLogic.dll` | `ref/MODULES/DemoLogic.dll` | 46 |
+| `DIALOG_EDITOR.dll` | `ref/MODULES/DIALOG_EDITOR.dll` | 74 |
+| `DIALOG_TERMINAL.dll` | `ref/MODULES/DIALOG_TERMINAL.dll` | 61 |
+| `drunkard.dll` | `ref/MODULES/drunkard.dll` | 59 |
+| `exp_piece.dll` | `ref/MODULES/exp_piece.dll` | 11 |
+| `EXPLOSION.dll` | `ref/MODULES/EXPLOSION.dll` | 1 |
+| `EXPLOSION_X.dll` | `ref/MODULES/EXPLOSION_X.dll` | 5 |
+| `Fakel.dll` | `ref/MODULES/Fakel.dll` | 1 |
+| `Fakel2.dll` | `ref/MODULES/Fakel2.dll` | 3 |
+| `Fakels_Group.dll` | `ref/MODULES/Fakels_Group.dll` | 0 |
+| `FALL.dll` | `ref/MODULES/FALL.dll` | 5 |
+| `FANTOMS.dll` | `ref/MODULES/FANTOMS.dll` | 197 |
+| `FIRE.dll` | `ref/MODULES/FIRE.dll` | 0 |
+| `FIRE1.dll` | `ref/MODULES/FIRE1.dll` | 2 |
+| `Fire2.dll` | `ref/MODULES/Fire2.dll` | 3 |
+| `Fire_Candle2.dll` | `ref/MODULES/Fire_Candle2.dll` | 2 |
+| `FirePlace2.dll` | `ref/MODULES/FirePlace2.dll` | 1 |
+| `Fish.dll` | `ref/MODULES/Fish.dll` | 4 |
+| `FLAG.dll` | `ref/MODULES/FLAG.dll` | 2 |
+| `Fly.dll` | `ref/MODULES/Fly.dll` | 3 |
+| `FORT.dll` | `ref/MODULES/FORT.dll` | 27 |
+| `FORT_CANNON.dll` | `ref/MODULES/FORT_CANNON.dll` | 41 |
+| `FOUNTAIN.dll` | `ref/MODULES/FOUNTAIN.dll` | 9 |
+| `INTRODUCTION.dll` | `ref/MODULES/INTRODUCTION.dll` | 192 |
+| `INTRODUCTION_NEW.dll` | `ref/MODULES/INTRODUCTION_NEW.dll` | 192 |
+| `ISLAND.dll` | `ref/MODULES/ISLAND.dll` | 44 |
+| `ITEM.dll` | `ref/MODULES/ITEM.dll` | 15 |
+| `l_flare.dll` | `ref/MODULES/l_flare.dll` | 1 |
+| `land_sector.dll` | `ref/MODULES/land_sector.dll` | 175 |
+| `Lightning.dll` | `ref/MODULES/Lightning.dll` | 2 |
+| `Linker.dll` | `ref/MODULES/Linker.dll` | 0 |
+| `Make_Light.dll` | `ref/MODULES/Make_Light.dll` | 4 |
+| `MAN.dll` | `ref/MODULES/MAN.dll` | 94 |
+| `MAP.dll` | `ref/MODULES/MAP.dll` | 584 |
+| `Marker.dll` | `ref/MODULES/Marker.dll` | 0 |
+| `MENU.dll` | `ref/MODULES/MENU.dll` | 682 |
+| `MESSAGE_TERMINAL.dll` | `ref/MODULES/MESSAGE_TERMINAL.dll` | 52 |
+| `MODEL.dll` | `ref/MODULES/MODEL.dll` | 0 |
+| `MODULE_LOADER.dll` | `ref/MODULES/MODULE_LOADER.dll` | 9 |
+| `NAVIGATOR.dll` | `ref/MODULES/NAVIGATOR.dll` | 328 |
+| `nsea.dll` | `ref/MODULES/nsea.dll` | 1 |
+| `PLANE.dll` | `ref/MODULES/PLANE.dll` | 48 |
+| `PLAYER.dll` | `ref/MODULES/PLAYER.dll` | 12 |
+| `QUEST_EDITOR.dll` | `ref/MODULES/QUEST_EDITOR.dll` | 192 |
+| `Rain.dll` | `ref/MODULES/Rain.dll` | 4 |
+| `RANSACK.dll` | `ref/MODULES/RANSACK.dll` | 591 |
+| `SAIL.dll` | `ref/MODULES/SAIL.dll` | 19 |
+| `sea.dll` | `ref/MODULES/sea.dll` | 3 |
+| `sea_sector.dll` | `ref/MODULES/sea_sector.dll` | 43 |
+| `SHADER.dll` | `ref/MODULES/SHADER.dll` | 2 |
+| `Shadow.dll` | `ref/MODULES/Shadow.dll` | 2 |
+| `shelf.dll` | `ref/MODULES/shelf.dll` | 2 |
+| `SHIP.dll` | `ref/MODULES/SHIP.dll` | 145 |
+| `SKIP_TIME.dll` | `ref/MODULES/SKIP_TIME.dll` | 170 |
+| `sky.dll` | `ref/MODULES/sky.dll` | 0 |
+| `Smoke.dll` | `ref/MODULES/Smoke.dll` | 6 |
+| `SPYGLASS.dll` | `ref/MODULES/SPYGLASS.dll` | 2 |
+| `SQUAD_CONTROL.dll` | `ref/MODULES/SQUAD_CONTROL.dll` | 108 |
+| `STATUS.dll` | `ref/MODULES/STATUS.dll` | 932 |
+| `SUN.dll` | `ref/MODULES/SUN.dll` | 43 |
+| `tacticlogic.dll` | `ref/MODULES/tacticlogic.dll` | 90 |
+| `TARGET.dll` | `ref/MODULES/TARGET.dll` | 198 |
+| `TOOLS_LAUNCHER.dll` | `ref/MODULES/TOOLS_LAUNCHER.dll` | 24 |
+| `TOOLS_SHIPEDITOR.dll` | `ref/MODULES/TOOLS_SHIPEDITOR.dll` | 245 |
+| `TOOLS_TACTIC.dll` | `ref/MODULES/TOOLS_TACTIC.dll` | 224 |
+| `Tornado.dll` | `ref/MODULES/Tornado.dll` | 4 |
+| `TOUCH.dll` | `ref/MODULES/TOUCH.dll` | 0 |
+| `TOWN.dll` | `ref/MODULES/TOWN.dll` | 734 |
+| `twn_fontoms.dll` | `ref/MODULES/twn_fontoms.dll` | 49 |
+| `VideoCamera.dll` | `ref/MODULES/VideoCamera.dll` | 16 |
+| `WaterTrail.dll` | `ref/MODULES/WaterTrail.dll` | 3 |
+| `WS_BACKGROUND.dll` | `ref/MODULES/WS_BACKGROUND.dll` | 6 |
+| `WS_BUTTON.dll` | `ref/MODULES/WS_BUTTON.dll` | 2 |
+| `WS_EDITSTRING.dll` | `ref/MODULES/WS_EDITSTRING.dll` | 1 |
+| `WS_HMENU.dll` | `ref/MODULES/WS_HMENU.dll` | 2 |
+| `WS_LIST.dll` | `ref/MODULES/WS_LIST.dll` | 8 |
+| `WS_PROGRESS.dll` | `ref/MODULES/WS_PROGRESS.dll` | 2 |
+| `WS_SLIDER.dll` | `ref/MODULES/WS_SLIDER.dll` | 2 |
+| `WS_SPIN.dll` | `ref/MODULES/WS_SPIN.dll` | 3 |
+| `WS_VCHECK.dll` | `ref/MODULES/WS_VCHECK.dll` | 9 |
+| `WS_VMENU.dll` | `ref/MODULES/WS_VMENU.dll` | 2 |
+| `WS_VRADIO.dll` | `ref/MODULES/WS_VRADIO.dll` | 8 |
+| `WSPOPUP.dll` | `ref/MODULES/WSPOPUP.dll` | 32 |
+| `XWINDOWS.dll` | `ref/MODULES/XWINDOWS.dll` | 12 |
+| `zombi.dll` | `ref/MODULES/zombi.dll` | 100 |
+
+## ENGINE.exe
+
+`ref/ENGINE.exe` — strings: 161
+
+- `0x00431240` `.rdata` — `API_BASE_CON::Send_Message(long _Message,long _Destination,long _Source,char *_Data_Format,...)`
+- `0x004313c8` `.rdata` — `_DeleteEntity(long Id,BOOL free_entity_memory)`
+- `0x004313f8` `.rdata` — `LAYER::ExecuteServerMessage(BYTE* pMData)`
+- `0x00431424` `.rdata` — `LAYER::ProcessMessages()`
+- `0x00431440` `.rdata` — `LAYER::Execute(DWORD DeltaTime)`
+- `0x00431460` `.rdata` — `LAYER::ExecuteExclusive(DWORD DeltaTime)`
+- `0x0043148c` `.rdata` — `LAYER::ExecuteNormal(DWORD DeltaTime)`
+- `0x004314b4` `.rdata` — `LAYER::ProcessEvent(long event_code,long event_data_size,BYTE* event_data_PTR)`
+- `0x00431504` `.rdata` — `LAYER::Link(long child_id,long parent_id)`
+- `0x00431530` `.rdata` — `LAYER::Unlink(long child_id)`
+- `0x00431550` `.rdata` — `LAYER::Build_ChainList(long root_id)`
+- `0x00431578` `.rdata` — `LAYER::FindRoot(long child_id)`
+- `0x00431598` `.rdata` — `LAYER::Add_ChainNode(long root_id)`
+- `0x00431b0c` `.rdata` — `RemoveLight(long Layer_code, long id)`
+- `0x00431ba8` `.rdata` — `SERVER::Realize()`
+- `0x00431bbc` `.rdata` — `SERVER::Realize_Core()`
+- `0x00431bd4` `.rdata` — `SERVER::Realize_Layers()`
+- `0x00431bf0` `.rdata` — `SERVER::ProcessSystemMessages()`
+- `0x00431c10` `.rdata` — `SERVER::ProcessMessages()`
+- `0x00431c2c` `.rdata` — `ExclusiveEntity->Execute(DeltaTime)`
+- `0x00431c50` `.rdata` — `SERVER::Execute(): Layers execute`
+- `0x00431c74` `.rdata` — `CSound.Execute(DeltaTime)`
+- `0x00431cf4` `.rdata` — `ENGINE::CreateTexture(char *fname)`
+- `0x00434080` `.data` — `Loading sprite: %s`
+- `0x00434094` `.data` — `Loading sprite: error -> zero name pointer`
+- `0x004340c0` `.data` — `Creating sprite: [%d x %d]`
+- `0x004340dc` `.data` — `Creating sprite: error -> zero rect pointer`
+- `0x00434110` `.data` — `.PAD`
+- `0x00434124` `.data` — `Loading music: %s`
+- `0x00434138` `.data` — `Loading music: error -> zero name pointer`
+- `0x00434164` `.data` — `WINDOW_WIDTH`
+- `0x00434174` `.data` — `WINDOW_HEIGHT`
+- `0x00434184` `.data` — `WINDOW_MODE`
+- `0x00434190` `.data` — `DDRAW_DEVICE`
+- `0x004341a0` `.data` — `ANTIALIAS_MODE`
+- `0x004341b0` `.data` — `FOG_MODE`
+- `0x004341bc` `.data` — `SOUND_ON`
+- `0x004341c8` `.data` — `engine.ini`
+- `0x004341d4` `.data` — `DxInit`
+- `0x00436ea0` `.data` — `%s%d%d`
+- `0x00436eac` `.data` — `Engine: ERROR MAX_SPRITES`
+- `0x00436ec8` `.data` — `RESOURCE\IMAGES\`
+- `0x00436edc` `.data` — `Can't open TGA file\n`
+- `0x00436ef4` `.data` — `\nfile is not a 16 bit`
+- `0x00436f0c` `.data` — `Engine: ERROR MAX_SPRITES`
+- `0x00436f28` `.data` — `attempt to release system locked sprite`
+- `0x00436f50` `.data` — `attempt to lock system locked sprite`
+- `0x00436f78` `.data` — `RESOURCE\TEXTURES\`
+- `0x00436f8c` `.data` — `Can't open TGA file\n`
+- `0x00436fb0` `.data` — `.PAX`
+- `0x00436fb8` `.data` — `.tga`
+- `0x00436fc0` `.data` — `RESOURCE\IMAGES\`
+- `0x00436fd4` `.data` — `.lay`
+- `0x00436fdc` `.data` — `RESOURCE\IMAGES\`
+- `0x00436ff0` `.data` — `.fls`
+- `0x0043702c` `.data` — `%sr%d`
+- `0x00437034` `.data` — `%s%d%d`
+- `0x0043703c` `.data` — `RESOURCE\TEXTURES\`
+- `0x00437050` `.data` — `RESOURCE\MODELS\`
+- `0x004370a8` `.data` — `CORE_MODULE`
+- `0x004370b4` `.data` — `WINDOW_WIDTH`
+- `0x004370c4` `.data` — `WINDOW_HEIGHT`
+- `0x004370d4` `.data` — `WINDOW_MODE`
+- `0x004370e0` `.data` — `DDRAW_DEVICE`
+- `0x004370f0` `.data` — `ANTIALIAS_MODE`
+- `0x00437100` `.data` — `SOUND_ON`
+- `0x0043710c` `.data` — `MUSIC_ON`
+- `0x00437118` `.data` — `BPP`
+- `0x0043711c` `.data` — `GAMMA`
+- `0x00437124` `.data` — `SOUND_VOL`
+- `0x00437130` `.data` — `MUSIC_VOL`
+- `0x0043713c` `.data` — `TEXTURE_DETAIL`
+- `0x0043714c` `.data` — `SYSTEM_MONITOR`
+- `0x0043715c` `.data` — `SLEEP_TIME`
+- `0x00437168` `.data` — `EAX`
+- `0x0043716c` `.data` — `LANGUAGE`
+- `0x00437178` `.data` — `core`
+- `0x00437180` `.data` — `ENGLISH`
+- `0x00437188` `.data` — `LAYER::CreateEntity(%s)`
+- `0x004371a0` `.data` — `Creating entity: [%s/%s]`
+- `0x004371bc` `.data` — `Entity deleted [%s] HPIO [pE->Init(api)]`
+- `0x004371e8` `.data` — `Entity deleted : [%s] HPIO [pE->Init(api)]`
+- `0x00437214` `.data` — `Entity deleted :[unknown] HPIO [pE->Init(api)]`
+- `0x00437244` `.data` — `LAYER::Transfer_Message(BYTE * pTemp) -> unk`
+- `0x00437274` `.data` — `LAYER::Transfer_Message(BYTE * pTemp) -> %s`
+- `0x004372a0` `.data` — `invalid entity pointer`
+- `0x004372b8` `.data` — `[%s / %s] ID:%d  illegal operation (deleted)`
+- `0x004372e8` `.data` — `none`
+- `0x004372f0` `.data` — `none`
+- `0x004372f8` `.data` — `obsolete function call : CreateEntity_By_LogicName()`
+- `0x0043733c` `.data` — `infinity cycle`
+- `0x0043734c` `.data` — `infinity cycle`
+- `0x0043735c` `.data` — `infinity cycle`
+- `0x0043736c` `.data` — `unknown`
+- `0x00437374` `.data` — `%s  / Entity [%s/%s]`
+- `0x0043738c` `.data` — `%s  / Entity [%s/%s]`
+- `0x004373a4` `.data` — `RemoveLight(long Layer_code, long id < 0)`
+- `0x004373e8` `.data` — `avivideo`
+- `0x00437448` `.data` — `engine.ini`
+- `0x00437454` `.data` — `ENGLISH`
+- `0x0043745c` `.data` — `resource\worlds\logo2.avi`
+- `0x00437478` `.data` — `resource\worlds\logo2.avi`
+- `0x00437494` `.data` — `beyond the limit`
+- `0x004374a8` `.data` — `SERVER::AddSystemMessage(DWORD iMSG,DWORD wParam,DWORD lParam)`
+- `0x004374e8` `.data` — `DxInit`
+- `0x004374f0` `.data` — `DxInit`
+- `0x004374f8` `.data` — `cursor.clf`
+- `0x00437504` `.data` — `Change Mode`
+- `0x00437510` `.data` — `DxInit`
+- `0x00437518` `.data` — `DxInit`
+- `0x00437520` `.data` — `BINARY`
+- `0x00437528` `.data` — `no core: %s`
+- `0x00437534` `.data` — `cursor.clf`
+- `0x00437540` `.data` — `resource\worlds\logo1.avi`
+- `0x0043755c` `.data` — `SERVER::Init()`
+- `0x0043756c` `.data` — `Loading geometry: %s`
+- `0x00437584` `.data` — `Loading texture: %s`
+- `0x00437598` `.data` — `Bad resource: %s not loaded`
+- `0x004375b4` `.data` — `Layers : %c%d  %cLoaded modules : %c%d  %cCore : [%c%s%c]  Objects : %c%d  %cViewports: %c%d`
+- `0x00437614` `.data` — `Textures Total : %c%d  %cvideo: %c%d  %cvideo_size : %c%f mb`
+- `0x00437654` `.data` — `Sounds : %c%d  %cbuffers: %c%d %cSprites num : %c%d`
+- `0x00437688` `.data` — `%s : %c%d`
+- `0x00437694` `.data` — `Top %d Sleepers`
+- `0x004376a4` `.data` — `[execute]`
+- `0x004376b0` `.data` — `[realize]`
+- `0x004376bc` `.data` — `%s : %c%d`
+- `0x004376c8` `.data` — `%s : %c%d`
+- `0x004376d4` `.data` — `STORM ENGINE v %d.%d Press Enter to continue... [ALT + F4 - exit]`
+- `0x00437718` `.data` — `%cexceptions stack`
+- `0x0043772c` `.data` — `STORM ENGINE v1.6`
+- `0x00437740` `.data` — `STORM ENGINE v %d.%d %s`
+- `0x00437758` `.data` — `SERVER::ProcessSystemMessages_Direct(DWORD Msg,DWORD wParam,DWORD lParam)`
+- `0x004377a4` `.data` — `MODULES\`
+- `0x004377b0` `.data` — `.dll`
+- `0x004377b8` `.data` — ` %s %d`
+- `0x004377c0` `.data` — `Exception: SERVER::Transfer_Message(...)`
+- `0x004377ec` `.data` — `SERVER::Execute()`
+- `0x00437800` `.data` — `MODULES\`
+- `0x0043780c` `.data` — `.dll`
+- `0x00437818` `.data` — `Loading sound: %s`
+- `0x0043782c` `.data` — `Loading sound: error -> zero name pointer`
+- `0x00437858` `.data` — `Resource\Sounds\%s.wav`
+- `0x00437870` `.data` — `Resource\Sounds\%s%d.wav`
+- `0x00437890` `.data` — `Resource\Sounds\msound.ini`
+- `0x004378b0` `.data` — `Resource\Music\mmusic.ini`
+- `0x004378cc` `.data` — `Resource\Music\%s.mp3`
+- `0x004378e4` `.data` — `@%s.tf`
+- `0x004378ec` `.data` — `RESOURCE\TEXTURES\`
+- `0x00437900` `.data` — `.tf`
+- `0x00437904` `.data` — `Can't open texture file %s`
+- `0x00437924` `.data` — `.tf`
+- `0x00437928` `.data` — `RESOURCE\SYSTEM\`
+- `0x0043793c` `.data` — `.lay`
+- `0x00437944` `.data` — `RESOURCE\SYSTEM\`
+- `0x00437958` `.data` — `.flt`
+- `0x00437964` `.data` — `shot0000.tga`
+- `0x0043798c` `.data` — `trace.log`
+- `0x00437998` `.data` — `trace.log`
+- `0x004379a8` `.data` — `w+b`
+- `0x004379ac` `.data` — `%lu`
+- `0x004379b0` `.data` — `%lu k`
+
+## ABORDAGE_LOADER.dll
+
+`ref/MODULES/ABORDAGE_LOADER.dll` — strings: 126
+
+- `0x1000b030` `.data` — `toolbar\white-zapolnenie.tf`
+- `0x1000b04c` `.data` — `navigator`
+- `0x1000b05c` `.data` — `camera_follow`
+- `0x1000b06c` `.data` — `#exp_point_for_abordage#`
+- `0x1000b08c` `.data` — `message_terminal`
+- `0x1000b0a0` `.data` — `boarding`
+- `0x1000b0ac` `.data` — `boarding`
+- `0x1000b0c0` `.data` — `none`
+- `0x1000b0c8` `.data` — `none`
+- `0x1000b0d4` `.data` — `RESOURCE\WORLDS\ships.idf`
+- `0x1000b0f0` `.data` — `class`
+- `0x1000b0f8` `.data` — `%d`
+- `0x1000b0fc` `.data` — `class`
+- `0x1000b104` `.data` — `%d`
+- `0x1000b108` `.data` — `name`
+- `0x1000b110` `.data` — `type`
+- `0x1000b118` `.data` — `%d`
+- `0x1000b11c` `.data` — `capacity`
+- `0x1000b128` `.data` — `%d`
+- `0x1000b12c` `.data` — `maxcrew`
+- `0x1000b134` `.data` — `%d`
+- `0x1000b138` `.data` — `mincrew`
+- `0x1000b140` `.data` — `%d`
+- `0x1000b144` `.data` — `length`
+- `0x1000b14c` `.data` — `%f`
+- `0x1000b150` `.data` — `speedrate`
+- `0x1000b15c` `.data` — `%f`
+- `0x1000b160` `.data` — `turnrate`
+- `0x1000b16c` `.data` — `%d`
+- `0x1000b170` `.data` — `hitpoint`
+- `0x1000b17c` `.data` — `%d,%d`
+- `0x1000b184` `.data` — `draft`
+- `0x1000b18c` `.data` — `%d`
+- `0x1000b190` `.data` — `damagemin`
+- `0x1000b19c` `.data` — `%d,%d,%d`
+- `0x1000b1a8` `.data` — `cannonback`
+- `0x1000b1b4` `.data` — `%d`
+- `0x1000b1b8` `.data` — `cannonforward`
+- `0x1000b1c8` `.data` — `%d`
+- `0x1000b1cc` `.data` — `cannonstotal`
+- `0x1000b1dc` `.data` — `%d`
+- `0x1000b1e0` `.data` — `buyprice`
+- `0x1000b1ec` `.data` — `%d`
+- `0x1000b1f0` `.data` — `sellprice`
+- `0x1000b1fc` `.data` — `%d`
+- `0x1000b200` `.data` — `weapon_type`
+- `0x1000b20c` `.data` — `%d,%d,%d`
+- `0x1000b218` `.data` — `deckcannons`
+- `0x1000b224` `.data` — `filename`
+- `0x1000b230` `.data` — `RESOURCE\WORLDS\cannons.idf`
+- `0x1000b24c` `.data` — `name`
+- `0x1000b254` `.data` — `filename`
+- `0x1000b260` `.data` — `%d`
+- `0x1000b264` `.data` — `firerange`
+- `0x1000b270` `.data` — `%f`
+- `0x1000b274` `.data` — `damage`
+- `0x1000b27c` `.data` — `%d`
+- `0x1000b280` `.data` — `reloadtime`
+- `0x1000b28c` `.data` — `%d`
+- `0x1000b290` `.data` — `weight`
+- `0x1000b298` `.data` — `%d`
+- `0x1000b29c` `.data` — `price`
+- `0x1000b2a4` `.data` — `%d,%d,%d,%d,%d`
+- `0x1000b2b4` `.data` — `params`
+- `0x1000b2bc` `.data` — `filename`
+- `0x1000b2c8` `.data` — `RESOURCE\WORLDS\nations.idf`
+- `0x1000b2e4` `.data` — `name`
+- `0x1000b2ec` `.data` — `filename`
+- `0x1000b2f8` `.data` — `text`
+- `0x1000b300` `.data` — `music`
+- `0x1000b308` `.data` — `RESOURCE\WORLDS\officer.idf`
+- `0x1000b324` `.data` — `name`
+- `0x1000b32c` `.data` — `%d`
+- `0x1000b330` `.data` — `class`
+- `0x1000b338` `.data` — `%d`
+- `0x1000b33c` `.data` — `shipclass`
+- `0x1000b348` `.data` — `%d`
+- `0x1000b34c` `.data` — `gradation`
+- `0x1000b358` `.data` — `%d`
+- `0x1000b35c` `.data` — `min`
+- `0x1000b360` `.data` — `%d`
+- `0x1000b364` `.data` — `max`
+- `0x1000b368` `.data` — `%d`
+- `0x1000b36c` `.data` — `Salary`
+- `0x1000b374` `.data` — `text`
+- `0x1000b37c` `.data` — `no_exits_text`
+- `0x1000b38c` `.data` — `%s`
+- `0x1000b390` `.data` — `filename`
+- `0x1000b3a0` `.data` — `RESOURCE\WORLDS\items.idf`
+- `0x1000b3bc` `.data` — `name`
+- `0x1000b3c4` `.data` — `filename`
+- `0x1000b3d0` `.data` — `%s`
+- `0x1000b3d4` `.data` — `description`
+- `0x1000b3e0` `.data` — `%s`
+- `0x1000b3e4` `.data` — `RESOURCE\WORLDS\skills.idf`
+- `0x1000b400` `.data` — `name`
+- `0x1000b408` `.data` — `%s`
+- `0x1000b40c` `.data` — `filename`
+- `0x1000b418` `.data` — `%d`
+- `0x1000b41c` `.data` — `upgrade_per_point`
+- `0x1000b430` `.data` — `%d`
+- `0x1000b434` `.data` — `min_value`
+- `0x1000b440` `.data` — `%d`
+- `0x1000b444` `.data` — `max_value`
+- `0x1000b450` `.data` — `%s`
+- `0x1000b454` `.data` — `text`
+- `0x1000b45c` `.data` — `RESOURCE\WORLDS\islands_x.idf`
+- `0x1000b47c` `.data` — `name`
+- `0x1000b484` `.data` — `class`
+- `0x1000b48c` `.data` — `%d`
+- `0x1000b490` `.data` — `map_cell`
+- `0x1000b49c` `.data` — `%d,%d,%d`
+- `0x1000b4a8` `.data` — `type`
+- `0x1000b4b0` `.data` — `trade_name`
+- `0x1000b4bc` `.data` — `town`
+- `0x1000b4c4` `.data` — `%d`
+- `0x1000b4c8` `.data` — `nation`
+- `0x1000b4d0` `.data` — `ERROR: Check ships.idf\n`
+- `0x1000b4e8` `.data` — `ERROR: Check cannons.idf\n`
+- `0x1000b504` `.data` — `ERROR: Check Nations.idf\n`
+- `0x1000b520` `.data` — `ERROR: Check officers.idf\n`
+- `0x1000b53c` `.data` — `ERROR: Check items.idf\n`
+- `0x1000b554` `.data` — `ERROR: Check skills.idf\n`
+- `0x1000b570` `.data` — `ERROR: Check islands_x.idf\n`
+- `0x1000b590` `.data` — `RESOURCE\TEXTS\%s\INI\interface.ini`
+- `0x1000b5bc` `.data` — `main`
+
+## ACTION_EDITOR.dll
+
+`ref/MODULES/ACTION_EDITOR.dll` — strings: 179
+
+- `0x1000a210` `.data` — `ADD`
+- `0x1000a214` `.data` — `DELETE`
+- `0x1000a21c` `.data` — `SET FOR`
+- `0x1000a224` `.data` — `COMPLETE`
+- `0x1000a230` `.data` — `DESTROY`
+- `0x1000a238` `.data` — `PLAY`
+- `0x1000a240` `.data` — `LAUNCH`
+- `0x1000a248` `.data` — `CHECK`
+- `0x1000a250` `.data` — `ADVANCE`
+- `0x1000a258` `.data` — `OPEN`
+- `0x1000a260` `.data` — `MESSAGE BOX`
+- `0x1000a26c` `.data` — `SET`
+- `0x1000a270` `.data` — `Person`
+- `0x1000a27c` `.data` — `Game`
+- `0x1000a288` `.data` — `Ship`
+- `0x1000a294` `.data` — `Item`
+- `0x1000a2a0` `.data` — `Goods`
+- `0x1000a2ac` `.data` — `Record`
+- `0x1000a2b8` `.data` — `Quest`
+- `0x1000a2c4` `.data` — `Location`
+- `0x1000a2d4` `.data` — `Expirience`
+- `0x1000a2e4` `.data` — `Module`
+- `0x1000a2f0` `.data` — `Characteristics`
+- `0x1000a304` `.data` — `File`
+- `0x1000a310` `.data` — `Rank`
+- `0x1000a31c` `.data` — `Dialog`
+- `0x1000a328` `.data` — `DLink`
+- `0x1000a334` `.data` — `Story line`
+- `0x1000a344` `.data` — `String`
+- `0x1000a350` `.data` — `Interface`
+- `0x1000a360` `.data` — `Playside`
+- `0x1000a370` `.data` — `Model`
+- `0x1000a37c` `.data` — `Reputation`
+- `0x1000a38c` `.data` — `DNode`
+- `0x1000a398` `.data` — `State`
+- `0x1000a3a4` `.data` — `Officer`
+- `0x1000a3b0` `.data` — `Officer Rank`
+- `0x1000a3c4` `.data` — `Engine movie`
+- `0x1000a3d8` `.data` — `RESOURCE\CHARACTERS`
+- `0x1000a3ec` `.data` — `*.mtx`
+- `0x1000a3f4` `.data` — `null`
+- `0x1000a3fc` `.data` — `*.*`
+- `0x1000a400` `.data` — `RESOURCE\SHIPS`
+- `0x1000a410` `.data` — `*.shp`
+- `0x1000a418` `.data` — `null`
+- `0x1000a420` `.data` — `*.*`
+- `0x1000a424` `.data` — `null`
+- `0x1000a42c` `.data` — `*.*`
+- `0x1000a430` `.data` — `RESOURCE\DIALOGS\RECORDS`
+- `0x1000a44c` `.data` — `*.rcd`
+- `0x1000a454` `.data` — `null`
+- `0x1000a45c` `.data` — `*.*`
+- `0x1000a460` `.data` — `null`
+- `0x1000a468` `.data` — `*.*`
+- `0x1000a46c` `.data` — `null`
+- `0x1000a474` `.data` — `*.*`
+- `0x1000a478` `.data` — `MODULES`
+- `0x1000a480` `.data` — `*.dll`
+- `0x1000a488` `.data` — `null`
+- `0x1000a490` `.data` — `*.*`
+- `0x1000a494` `.data` — `null`
+- `0x1000a49c` `.data` — `*.*`
+- `0x1000a4a0` `.data` — `null`
+- `0x1000a4a8` `.data` — `*.*`
+- `0x1000a4ac` `.data` — `RESOURCE\DIALOGS`
+- `0x1000a4c0` `.data` — `*.dlg`
+- `0x1000a4c8` `.data` — `null`
+- `0x1000a4d0` `.data` — `*.*`
+- `0x1000a4d4` `.data` — `RESOURCE\QUESTS\`
+- `0x1000a4e8` `.data` — `*.ql`
+- `0x1000a4f0` `.data` — `null`
+- `0x1000a4f8` `.data` — `*.*`
+- `0x1000a4fc` `.data` — `MODULES`
+- `0x1000a504` `.data` — `*.dll`
+- `0x1000a50c` `.data` — `null`
+- `0x1000a514` `.data` — `*.*`
+- `0x1000a518` `.data` — `RESOURCE\MODELS\CHARACTERS`
+- `0x1000a534` `.data` — `*.cff`
+- `0x1000a53c` `.data` — `null`
+- `0x1000a544` `.data` — `*.*`
+- `0x1000a548` `.data` — `null`
+- `0x1000a550` `.data` — `*.*`
+- `0x1000a554` `.data` — `null`
+- `0x1000a55c` `.data` — `*.*`
+- `0x1000a560` `.data` — `RESOURCE\CHARACTERS`
+- `0x1000a574` `.data` — `*.mtx`
+- `0x1000a57c` `.data` — `null`
+- `0x1000a584` `.data` — `*.*`
+- `0x1000a588` `.data` — `RESOURCE\DESC`
+- `0x1000a598` `.data` — `*.ani`
+- `0x1000a5bc` `.data` — ` Save `
+- `0x1000a5c4` `.data` — ` New `
+- `0x1000a5cc` `.data` — ` Exit `
+- `0x1000a5d4` `.data` — `none`
+- `0x1000a5dc` `.data` — `*.act`
+- `0x1000a5e4` `.data` — `RESOURCE\ACTIONS`
+- `0x1000a5f8` `.data` — `.act`
+- `0x1000a600` `.data` — `*.act`
+- `0x1000a608` `.data` — `RESOURCE\ACTIONS`
+- `0x1000a61c` `.data` — `address_maker`
+- `0x1000a630` `.data` — `ws_hmenu`
+- `0x1000a648` `.data` — ` [ %s ] `
+- `0x1000a65c` `.data` — `ws_list`
+- `0x1000a674` `.data` — `%s\%s`
+- `0x1000a684` `.data` — `ws_editstring`
+- `0x1000a6a4` `.data` — `RESOURCE\ACTIONS\%s`
+- `0x1000a6b8` `.data` — `ws_list`
+- `0x1000a6c8` `.data` — `Action File Content`
+- `0x1000a6dc` `.data` — `Action File Content`
+- `0x1000a6f8` `.data` — `RESOURCE\ACTIONS\%s`
+- `0x1000a70c` `.data` — `.act`
+- `0x1000a718` `.data` — `RESOURCE\ACTIONS\%s`
+- `0x1000a72c` `.data` — `.act`
+- `0x1000a734` `.data` — `ws_list`
+- `0x1000a744` `.data` — `Commands`
+- `0x1000a750` `.data` — `Commands`
+- `0x1000a768` `.data` — `ws_list`
+- `0x1000a778` `.data` — `Object`
+- `0x1000a780` `.data` — `Object`
+- `0x1000a794` `.data` — `Action is ready`
+- `0x1000a7a8` `.data` — `No commands`
+- `0x1000a7b4` `.data` — `%s `
+- `0x1000a7b8` `.data` — `%s `
+- `0x1000a7bc` `.data` — `A%d on %s`
+- `0x1000a7c8` `.data` — `'%s' `
+- `0x1000a7d0` `.data` — `%d `
+- `0x1000a7d4` `.data` — `%s `
+- `0x1000a7d8` `.data` — `ws_editstring`
+- `0x1000a7f0` `.data` — `Action Wizard`
+- `0x1000a800` `.data` — `Action Wizard`
+- `0x1000a81c` `.data` — `ws_list`
+- `0x1000a82c` `.data` — `States`
+- `0x1000a834` `.data` — `States`
+- `0x1000a850` `.data` — `Yes`
+- `0x1000a854` `.data` — `Yes`
+- `0x1000a85c` `.data` — `ws_list`
+- `0x1000a86c` `.data` — `Items`
+- `0x1000a874` `.data` — `Items`
+- `0x1000a884` `.data` — `resource\worlds\items.idf`
+- `0x1000a8a0` `.data` — `name`
+- `0x1000a8ac` `.data` — `ws_list`
+- `0x1000a8bc` `.data` — `DIALOGS`
+- `0x1000a8c4` `.data` — `DIALOGS`
+- `0x1000a8d4` `.data` — `*.dlg`
+- `0x1000a8dc` `.data` — `*.dlg`
+- `0x1000a8e4` `.data` — `RESOURCE\DIALOGS\%s\%s`
+- `0x1000a904` `.data` — `ws_list`
+- `0x1000a914` `.data` — `QUESTS`
+- `0x1000a91c` `.data` — `QUESTS`
+- `0x1000a92c` `.data` — `.ql`
+- `0x1000a930` `.data` — `resource\quests`
+- `0x1000a944` `.data` — `ws_list`
+- `0x1000a954` `.data` — `DIALOG NODES`
+- `0x1000a964` `.data` — `DIALOG NODES`
+- `0x1000a97c` `.data` — `.dlg`
+- `0x1000a984` `.data` — `RESOURCE\DIALOGS\%s\%s`
+- `0x1000a9a0` `.data` — `ws_list`
+- `0x1000a9b0` `.data` — `DIALOG LINKS`
+- `0x1000a9c0` `.data` — `DIALOG LINKS`
+- `0x1000a9d8` `.data` — `.dlg`
+- `0x1000a9e0` `.data` — `RESOURCE\DIALOGS\%s\%s`
+- `0x1000a9fc` `.data` — `ws_list`
+- `0x1000aa0c` `.data` — `Goods`
+- `0x1000aa14` `.data` — `Goods`
+- `0x1000aa24` `.data` — `resource\worlds\goods.idf`
+- `0x1000aa40` `.data` — `name`
+- `0x1000aa4c` `.data` — `RESOURCE\ACTIONS\%s`
+- `0x1000aa60` `.data` — `.act`
+- `0x1000aa68` `.data` — `RESOURCE\ACTIONS\%s`
+- `0x1000aa7c` `.data` — `.act`
+- `0x1000aa84` `.data` — `ws_editstring`
+- `0x1000aaa4` `.data` — `%s\%s`
+- `0x1000aaac` `.data` — `%s\%s`
+- `0x1000aab4` `.data` — `%s\%s`
+- `0x1000aabc` `.data` — `%s\%s`
+- `0x1000aac4` `.data` — `%s\%s`
+- `0x1000aacc` `.data` — `%s\%s`
+- `0x1000aad4` `.data` — `%s\%s`
+- `0x1000aadc` `.data` — `%s\%s`
+
+## ADDRESS_MAKER.dll
+
+`ref/MODULES/ADDRESS_MAKER.dll` — strings: 20
+
+- `0x1000705c` `.data` — `On board`
+- `0x10007068` `.data` — `Outdoor`
+- `0x10007070` `.data` — `Tavern`
+- `0x10007078` `.data` — `Store`
+- `0x10007080` `.data` — `Shipyard`
+- `0x1000708c` `.data` — `Townhall`
+- `0x10007098` `.data` — `Reflection`
+- `0x100070a4` `.data` — `Fort`
+- `0x100070b0` `.data` — `fonts\_font12.tff`
+- `0x100070c4` `.data` — `fonts\_font12h.tf`
+- `0x100070d8` `.data` — `fonts\_font12.tff`
+- `0x100070ec` `.data` — `fonts\_font12.tf`
+- `0x1000710c` `.data` — `xwindows`
+- `0x10007118` `.data` — `xwindows`
+- `0x10007124` `.data` — `ws_list`
+- `0x1000712c` `.data` — `ws_list`
+- `0x10007148` `.data` — `At Island:`
+- `0x10007154` `.data` — `resource\worlds\islands_x.idf`
+- `0x10007174` `.data` — `name`
+- `0x10007180` `.data` — `Specify address`
+
+## AlphaBlender.dll
+
+`ref/MODULES/AlphaBlender.dll` — strings: 0
+
+_No game strings found._
+
+## animal.dll
+
+`ref/MODULES/animal.dll` — strings: 2
+
+- `0x10007030` `.data` — `albatros.cff`
+- `0x10007040` `.data` — `seal`
+
+## BALLISTIC.dll
+
+`ref/MODULES/BALLISTIC.dll` — strings: 10
+
+- `0x10008058` `.data` — `bl_plsm.tf`
+- `0x10008064` `.data` — `shrapnel.tf`
+- `0x10008070` `.data` — `bl_shrp.tf`
+- `0x1000807c` `.data` — `gantel.cff`
+- `0x10008088` `.data` — `fire.tf`
+- `0x10008090` `.data` — `coordinator`
+- `0x1000809c` `.data` — `coordinator`
+- `0x100080a8` `.data` — `bl_plsm.tf`
+- `0x100080b4` `.data` — `l_fff_l_ff_fff_l_lf`
+- `0x100080cc` `.data` — `fountain`
+
+## Binokular.dll
+
+`ref/MODULES/Binokular.dll` — strings: 1
+
+- `0x10007030` `.data` — `Binokular2.tf`
+
+## Blood.dll
+
+`ref/MODULES/Blood.dll` — strings: 1
+
+- `0x10007030` `.data` — `sab2`
+
+## Boarding.dll
+
+`ref/MODULES/Boarding.dll` — strings: 130
+
+- `0x1000f198` `.rdata` — `CBoarding::ProcessMessage(LPBYTE data)`
+- `0x1000f1c0` `.rdata` — `CBoarding::ProcessMessage(DWORD Msg,DWORD wParam,DWORD lParam)`
+- `0x1000f200` `.rdata` — `CBoarding::Realize(DWORD DeltaTime,long viewport_code)`
+- `0x1000f238` `.rdata` — `CBoarding::Execute(DWORD DeltaTime)`
+- `0x1000f25c` `.rdata` — `CBoarding::Init(PLAYER * RealPlayer, PLAYER * RivalPlayer)`
+- `0x1000f298` `.rdata` — `CBoarding::LoadDecoration(PLAYER * RealPlayer, PLAYER * RivalPlayer, BRD_PREDEF_MANS_POSITION * pdef)`
+- `0x1000f300` `.rdata` — `CBoarding::LoadMan(PLAYER * player, char * name)`
+- `0x1000f334` `.rdata` — `CBoarding::LoadActions(char * name, CActorController * ac)`
+- `0x1000f370` `.rdata` — `CBoarding::Release()`
+- `0x1000f388` `.rdata` — `CBoarding::CreateLight(CVECTOR & pos, CVECTOR & spect, long flags, float intensity, float attenuation)`
+- `0x1000f3f0` `.rdata` — `CBoarding::EndBoarding()`
+- `0x1000f40c` `.rdata` — `CBoarding::PlayMovie(char * actionName)`
+- `0x10011124` `.data` — `to_atack_pos`
+- `0x10011134` `.data` — `hit_2`
+- `0x1001113c` `.data` — `hit_1`
+- `0x10011144` `.data` — `hit_3`
+- `0x1001114c` `.data` — `hit_4`
+- `0x10011154` `.data` — `block_2`
+- `0x1001115c` `.data` — `block_1`
+- `0x10011164` `.data` — `block_3`
+- `0x1001116c` `.data` — `block_4`
+- `0x10011174` `.data` — `turn_right_atack`
+- `0x10011188` `.data` — `turn_right_atack`
+- `0x1001119c` `.data` — `turn_right_atack`
+- `0x100111b0` `.data` — `turn_right_atack`
+- `0x100111c4` `.data` — `pause_1`
+- `0x100111cc` `.data` — `pause_2`
+- `0x100111d4` `.data` — `pause_3`
+- `0x100111dc` `.data` — `death_1`
+- `0x100111e4` `.data` — `death_2`
+- `0x100111f0` `.data` — `pain`
+- `0x100111f8` `.data` — `block`
+- `0x10011200` `.data` — `finch`
+- `0x10011208` `.data` — `bfall`
+- `0x10011210` `.data` — `death`
+- `0x10011218` `.data` — `resource\worlds\characters\`
+- `0x10011234` `.data` — `_b.idf`
+- `0x1001123c` `.data` — `resource\worlds\characters\brd_anim.idf`
+- `0x10011268` `.data` — `board.log`
+- `0x10011274` `.data` — `not found action %s, file %s\n`
+- `0x10011294` `.data` — `start_action`
+- `0x100112a4` `.data` — `end_action`
+- `0x100112b0` `.data` — `speed`
+- `0x100112b8` `.data` — `power`
+- `0x100112c4` `.data` — `board.log`
+- `0x100112d0` `.data` — `error action %s, file %s\n`
+- `0x100112f8` `.data` — `.PAD`
+- `0x1001130c` `.data` — `shadow`
+- `0x10011318` `.data` — `shadow`
+- `0x10011324` `.data` — `blood`
+- `0x1001132c` `.data` — `make_light`
+- `0x1001133c` `.data` — `england`
+- `0x10011344` `.data` — `b_fengl`
+- `0x1001134c` `.data` — `e_fengl`
+- `0x10011354` `.data` — `pirate`
+- `0x1001135c` `.data` — `b_fpirat`
+- `0x10011368` `.data` — `e_fpirat`
+- `0x10011374` `.data` — `france`
+- `0x1001137c` `.data` — `b_ffrance`
+- `0x10011388` `.data` — `e_ffrance`
+- `0x10011394` `.data` — `spain`
+- `0x1001139c` `.data` — `b_fspain`
+- `0x100113a8` `.data` — `e_fspain`
+- `0x100113b4` `.data` — `error`
+- `0x100113bc` `.data` — `resource\worlds\fortbrd.idf`
+- `0x100113d8` `.data` — `to_all`
+- `0x100113e0` `.data` — `b_engl`
+- `0x100113e8` `.data` — `e_engl`
+- `0x100113f0` `.data` — `b_pirat`
+- `0x100113f8` `.data` — `e_pirat`
+- `0x10011400` `.data` — `b_france`
+- `0x1001140c` `.data` — `e_france`
+- `0x10011418` `.data` — `b_spain`
+- `0x10011420` `.data` — `e_spain`
+- `0x10011428` `.data` — `kayuta.cff`
+- `0x10011434` `.data` — `model`
+- `0x10011440` `.data` — `resource\worlds\brd_moves.idf`
+- `0x10011460` `.data` — `class`
+- `0x10011468` `.data` — `class`
+- `0x10011470` `.data` — `model`
+- `0x10011478` `.data` — `resource\worlds\characters\brd_mans.idf`
+- `0x100114a0` `.data` — `engl`
+- `0x100114a8` `.data` — `model`
+- `0x100114b0` `.data` — `frnc`
+- `0x100114b8` `.data` — `model`
+- `0x100114c0` `.data` — `span`
+- `0x100114c8` `.data` — `model`
+- `0x100114d0` `.data` — `pira`
+- `0x100114d8` `.data` — `model`
+- `0x100114e0` `.data` — `othe`
+- `0x100114e8` `.data` — `model`
+- `0x100114f0` `.data` — `model`
+- `0x100114f8` `.data` — `engl`
+- `0x10011500` `.data` — `pira`
+- `0x10011508` `.data` — `frnc`
+- `0x10011510` `.data` — `span`
+- `0x10011518` `.data` — `model`
+- `0x10011520` `.data` — `models`
+- `0x10011528` `.data` — `%i`
+- `0x1001152c` `.data` — `.cff`
+- `0x10011538` `.data` — `swout`
+- `0x10011540` `.data` — `swin`
+- `0x10011548` `.data` — `shader`
+- `0x10011550` `.data` — `lll`
+- `0x10011554` `.data` — `lll`
+- `0x10011560` `.data` — `ransack`
+- `0x1001157c` `.data` — `ransack`
+- `0x10011594` `.data` — `boarding\brd_left.tf`
+- `0x100115ac` `.data` — `boarding\brd_right.tf`
+- `0x100115c4` `.data` — `boarding\brd_mask.tf`
+- `0x100115dc` `.data` — `boarding\engybrr.tf`
+- `0x100115f0` `.data` — `fonts\_font10h.tff`
+- `0x10011604` `.data` — `fonts\_font10h.tf`
+- `0x10011618` `.data` — `%i`
+- `0x1001161c` `.data` — `%i`
+- `0x10011658` `.data` — `February`
+- `0x10011664` `.data` — `March`
+- `0x1001166c` `.data` — `April`
+- `0x10011674` `.data` — `May`
+- `0x10011678` `.data` — `June`
+- `0x10011680` `.data` — `July`
+- `0x10011688` `.data` — `August`
+- `0x10011690` `.data` — `September`
+- `0x1001169c` `.data` — `October`
+- `0x100116a4` `.data` — `November`
+- `0x100116b0` `.data` — `December`
+- `0x100116bc` `.data` — `stonestepl`
+- `0x100116c8` `.data` — `woodstepl`
+- `0x100116d4` `.data` — `stonestepr`
+- `0x100116e0` `.data` — `woodstepr`
+
+## cam_twn.dll
+
+`ref/MODULES/cam_twn.dll` — strings: 23
+
+- `0x10009130` `.rdata` — `int CAM_TWN::CheckZombi()`
+- `0x1000914c` `.rdata` — `long CAM_TWN::Execute(DWORD time)`
+- `0x10009170` `.rdata` — `void CAM_TWN::xyztoaxay(float x,float y,float z,float x1,float y1,float z1,float* ax,float* ay)`
+- `0x100091d0` `.rdata` — `void CAM_TWN::SetVertByaXaY(CVECTOR *a,float ax,float ay,float _rad,float _ht,float dx,float dz)`
+- `0x10009234` `.rdata` — `long CAM_TWN::ProcessMessage(DWORD Msg,DWORD wParam,DWORD lParam)`
+- `0x10009278` `.rdata` — `float CAM_TWN::check_pozition(float angle)`
+- `0x100092a4` `.rdata` — `float CAM_TWN::chaek_free_pos(int id1,int id2)`
+- `0x100092d4` `.rdata` — `long CAM_TWN::ProcessMessage(BYTE* pData)`
+- `0x1000b040` `.data` — `model`
+- `0x1000b048` `.data` — `ball.cff`
+- `0x1000b054` `.data` — `zombi`
+- `0x1000b05c` `.data` — `drunkard`
+- `0x1000b068` `.data` — `man`
+- `0x1000b070` `.data` — `man`
+- `0x1000b078` `.data` — `man`
+- `0x1000b07c` `.data` — `man`
+- `0x1000b080` `.data` — `man`
+- `0x1000b084` `.data` — `man`
+- `0x1000b090` `.data` — `.PAD`
+- `0x1000b0a4` `.data` — `RESOURCE\INI\controls.ini`
+- `0x1000b0c0` `.data` — `control%d`
+- `0x1000b0cc` `.data` — `Controls`
+- `0x1000b0d8` `.data` — `%d,%d,%d,%d,%d`
+
+## CAMERA_FOLLOW.dll
+
+`ref/MODULES/CAMERA_FOLLOW.dll` — strings: 34
+
+- `0x1000c13c` `.rdata` — `Camera::ProcessMessage(DWORD Msg,DWORD wParam,DWORD lParam)`
+- `0x1000c178` `.rdata` — `Camera::ProcessMessage(BYTE* pData)`
+- `0x1000c19c` `.rdata` — `Camera::Move(CVECTOR prev_pos, CVECTOR pos)`
+- `0x1000c1c8` `.rdata` — `Camera::trace(long geoid, Vertex3DF** _vrt, Triangle3DF** _trg, CVECTOR *pos)`
+- `0x1000e044` `.data` — `target`
+- `0x1000e04c` `.data` — `island`
+- `0x1000e054` `.data` — `model`
+- `0x1000e05c` `.data` — `fort`
+- `0x1000e064` `.data` — `sea`
+- `0x1000e068` `.data` — `coordinator`
+- `0x1000e074` `.data` — `ship`
+- `0x1000e07c` `.data` — `ballistic`
+- `0x1000e088` `.data` — `l_fff_ff_ff`
+- `0x1000e0a8` `.data` — `target`
+- `0x1000e0b4` `.data` — `sea`
+- `0x1000e0b8` `.data` — `a head of geometry does not exists`
+- `0x1000e0e8` `.data` — `.PAD`
+- `0x1000e108` `.data` — `.PAX`
+- `0x1000e110` `.data` — `RESOURCE\INI\controls.ini`
+- `0x1000e12c` `.data` — `control%d`
+- `0x1000e138` `.data` — `Controls`
+- `0x1000e144` `.data` — `%d,%d,%d,%d,%d`
+- `0x1000e18c` `.data` — `February`
+- `0x1000e198` `.data` — `March`
+- `0x1000e1a0` `.data` — `April`
+- `0x1000e1a8` `.data` — `May`
+- `0x1000e1ac` `.data` — `June`
+- `0x1000e1b4` `.data` — `July`
+- `0x1000e1bc` `.data` — `August`
+- `0x1000e1c4` `.data` — `September`
+- `0x1000e1d0` `.data` — `October`
+- `0x1000e1d8` `.data` — `November`
+- `0x1000e1e4` `.data` — `December`
+- `0x1000e1f0` `.data` — `%s %d, %d, %d.%d`
+
+## CANCLOUDS.dll
+
+`ref/MODULES/CANCLOUDS.dll` — strings: 2
+
+- `0x10007040` `.data` — `coordinator`
+- `0x1000704c` `.data` — `smoke.tf`
+
+## CANNON.dll
+
+`ref/MODULES/CANNON.dll` — strings: 221
+
+- `0x10011124` `.rdata` — `Cannon CalculateAngleForCannon`
+- `0x10011144` `.rdata` — `Cannon CalculateAngle`
+- `0x1001115c` `.rdata` — `CANNON::CheckAngleX(long bort,float angle_x)`
+- `0x1001118c` `.rdata` — `CANNON::GetFirstCannonIdxFromBort(long bort)`
+- `0x100111bc` `.rdata` — `CANNON::Execute(DWORD dtime)`
+- `0x100111dc` `.rdata` — `CANNON::FireSingleCannon(long idx)`
+- `0x10011200` `.rdata` — `CANNON::ProcessMessage(LPBYTE pMData)`
+- `0x10011228` `.rdata` — `CANNON::AcceptStateChanges()`
+- `0x10011248` `.rdata` — `CANNON::LoadWeaponTypes()`
+- `0x10011264` `.rdata` — `CANNON::AddCannon(CVECTOR v1,CVECTOR v2,long direction, long wtype, float dispers, float rtime)`
+- `0x100112c4` `.rdata` — `CANNON::Add_Object(long id)`
+- `0x100112e0` `.rdata` — `CANNON::Del_Object(long id)`
+- `0x100112fc` `.rdata` — `CANNON::UnloadCannons()`
+- `0x10011314` `.rdata` — `CANNON::LoadCannon(long idx)`
+- `0x10011334` `.rdata` — `CANNON::isFriend(long id)`
+- `0x10011350` `.rdata` — `CANNON::isEnemy(long id)`
+- `0x1001136c` `.rdata` — `CANNON::GetBortFromAngle(float angle)`
+- `0x10011394` `.rdata` — `CANNON::GetBortFromAngleForShip(float angle)`
+- `0x100113c4` `.rdata` — `CANNON::GetMaximumDistance()`
+- `0x100113e4` `.rdata` — `CANNON::GetMaximumDistance(long bort)`
+- `0x1001140c` `.rdata` — `CANNON::isCanFire(long bort, CVECTOR *v_src, CVECTOR *v_dst)`
+- `0x1001144c` `.rdata` — `CANNON::CalculateAllSkills()`
+- `0x1001146c` `.rdata` — `CANNON::Fire()`
+- `0x1001147c` `.rdata` — `CANNON::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)`
+- `0x100114bc` `.rdata` — `CANNON::AddLight(float x, float y, float z, float vx, float vy, float vz, float angle)`
+- `0x10013040` `.data` — `Cannonballs`
+- `0x10013060` `.data` — `Grapes`
+- `0x10013080` `.data` — `Knippels`
+- `0x100130a0` `.data` — `Bombs`
+- `0x100130c4` `.data` — `reloadspeed`
+- `0x100130d0` `.data` — `accuracy`
+- `0x100130dc` `.data` — `coordination`
+- `0x100130ec` `.data` — `target`
+- `0x100130f4` `.data` — `camera_follow`
+- `0x10013104` `.data` — `plane`
+- `0x1001310c` `.data` — `navigator`
+- `0x10013118` `.data` — `fort_cannon`
+- `0x10013124` `.data` — `fort`
+- `0x10013138` `.data` — `gunreadyleft`
+- `0x10013148` `.data` — `gunreadyright`
+- `0x10013160` `.data` — `ballistic`
+- `0x1001316c` `.data` — `l_fff_ff_ff`
+- `0x10013178` `.data` — `canclouds`
+- `0x10013184` `.data` — `ffffff`
+- `0x1001318c` `.data` — `sfire`
+- `0x10013198` `.data` — `resource\worlds\goods.idf`
+- `0x100131b4` `.data` — `name`
+- `0x100131bc` `.data` — `firerange_modificator`
+- `0x100131e0` `.data` — `resource\worlds\cannons.idf`
+- `0x100131fc` `.data` — `reloadtime`
+- `0x10013208` `.data` — `firerange`
+- `0x10013214` `.data` — `damage`
+- `0x1001321c` `.data` — `knippels`
+- `0x1001322c` `.data` — `gnr`
+- `0x10013230` `.data` — `gnr`
+- `0x10013234` `.data` — `model`
+- `0x1001323c` `.data` — `fort`
+- `0x10013244` `.data` — `island`
+- `0x10013254` `.data` — `gnr`
+- `0x10013258` `.data` — `gnr`
+- `0x1001325c` `.data` — `FlagShip_%s`
+- `0x1001326c` `.data` — `squad_control`
+- `0x10013288` `.data` — `.PAD`
+- `0x1001329c` `.data` — `RESOURCE\INI\controls.ini`
+- `0x100132b8` `.data` — `control%d`
+- `0x100132c4` `.data` — `Controls`
+- `0x100132d0` `.data` — `%d,%d,%d,%d,%d`
+- `0x10013318` `.data` — `February`
+- `0x10013324` `.data` — `March`
+- `0x1001332c` `.data` — `April`
+- `0x10013334` `.data` — `May`
+- `0x10013338` `.data` — `June`
+- `0x10013340` `.data` — `July`
+- `0x10013348` `.data` — `August`
+- `0x10013350` `.data` — `September`
+- `0x1001335c` `.data` — `October`
+- `0x10013364` `.data` — `November`
+- `0x10013370` `.data` — `December`
+- `0x1001337c` `.data` — `%s %d, %d, %d.%d`
+- `0x10013390` `.data` — `RESOURCE\WORLDS\ships.idf`
+- `0x100133ac` `.data` — `class`
+- `0x100133b4` `.data` — `%d`
+- `0x100133b8` `.data` — `class`
+- `0x100133c0` `.data` — `%d`
+- `0x100133c4` `.data` — `name`
+- `0x100133cc` `.data` — `type`
+- `0x100133d4` `.data` — `%d`
+- `0x100133d8` `.data` — `capacity`
+- `0x100133e4` `.data` — `%d`
+- `0x100133e8` `.data` — `maxcrew`
+- `0x100133f0` `.data` — `%d`
+- `0x100133f4` `.data` — `mincrew`
+- `0x100133fc` `.data` — `%d`
+- `0x10013400` `.data` — `length`
+- `0x10013408` `.data` — `%f`
+- `0x1001340c` `.data` — `speedrate`
+- `0x10013418` `.data` — `%f`
+- `0x1001341c` `.data` — `turnrate`
+- `0x10013428` `.data` — `%d`
+- `0x1001342c` `.data` — `hitpoint`
+- `0x10013438` `.data` — `%d,%d`
+- `0x10013440` `.data` — `draft`
+- `0x10013448` `.data` — `%d`
+- `0x1001344c` `.data` — `damagemin`
+- `0x10013458` `.data` — `%d,%d,%d`
+- `0x10013464` `.data` — `cannonback`
+- `0x10013470` `.data` — `%d`
+- `0x10013474` `.data` — `cannonforward`
+- `0x10013484` `.data` — `%d`
+- `0x10013488` `.data` — `cannonstotal`
+- `0x10013498` `.data` — `%d`
+- `0x1001349c` `.data` — `buyprice`
+- `0x100134a8` `.data` — `%d`
+- `0x100134ac` `.data` — `sellprice`
+- `0x100134b8` `.data` — `%d`
+- `0x100134bc` `.data` — `weapon_type`
+- `0x100134c8` `.data` — `%d,%d,%d`
+- `0x100134d4` `.data` — `deckcannons`
+- `0x100134e0` `.data` — `filename`
+- `0x100134ec` `.data` — `RESOURCE\WORLDS\cannons.idf`
+- `0x10013508` `.data` — `name`
+- `0x10013510` `.data` — `filename`
+- `0x1001351c` `.data` — `%d`
+- `0x10013520` `.data` — `firerange`
+- `0x1001352c` `.data` — `%f`
+- `0x10013530` `.data` — `damage`
+- `0x10013538` `.data` — `%d`
+- `0x1001353c` `.data` — `reloadtime`
+- `0x10013548` `.data` — `%d`
+- `0x1001354c` `.data` — `weight`
+- `0x10013554` `.data` — `%d`
+- `0x10013558` `.data` — `price`
+- `0x10013560` `.data` — `%d,%d,%d,%d,%d`
+- `0x10013570` `.data` — `params`
+- `0x10013578` `.data` — `filename`
+- `0x10013584` `.data` — `RESOURCE\WORLDS\shells.idf`
+- `0x100135a0` `.data` — `shelltypes`
+- `0x100135ac` `.data` — `%d`
+- `0x100135b0` `.data` — `class`
+- `0x100135b8` `.data` — `shell%d`
+- `0x100135c0` `.data` — `%d`
+- `0x100135c4` `.data` — `hull`
+- `0x100135cc` `.data` — `%d`
+- `0x100135d0` `.data` — `rigging`
+- `0x100135d8` `.data` — `%d`
+- `0x100135dc` `.data` — `crew`
+- `0x100135e4` `.data` — `%d`
+- `0x100135e8` `.data` — `weight`
+- `0x100135f0` `.data` — `%d`
+- `0x100135f4` `.data` — `buy`
+- `0x100135f8` `.data` — `%d`
+- `0x100135fc` `.data` — `sell`
+- `0x10013604` `.data` — `%d`
+- `0x10013608` `.data` — `rangeadjust`
+- `0x10013614` `.data` — `filename`
+- `0x10013620` `.data` — `RESOURCE\WORLDS\nations.idf`
+- `0x1001363c` `.data` — `name`
+- `0x10013644` `.data` — `filename`
+- `0x10013650` `.data` — `text`
+- `0x10013658` `.data` — `music`
+- `0x10013660` `.data` — `RESOURCE\WORLDS\crew.idf`
+- `0x1001367c` `.data` — `crewtypes`
+- `0x10013688` `.data` — `%d`
+- `0x1001368c` `.data` — `class`
+- `0x10013694` `.data` — `crew%d`
+- `0x1001369c` `.data` — `%d`
+- `0x100136a0` `.data` — `buy`
+- `0x100136a4` `.data` — `RESOURCE\WORLDS\officer.idf`
+- `0x100136c0` `.data` — `name`
+- `0x100136c8` `.data` — `%d`
+- `0x100136cc` `.data` — `class`
+- `0x100136d4` `.data` — `%d`
+- `0x100136d8` `.data` — `shipclass`
+- `0x100136e4` `.data` — `%d`
+- `0x100136e8` `.data` — `gradation`
+- `0x100136f4` `.data` — `%d`
+- `0x100136f8` `.data` — `min`
+- `0x100136fc` `.data` — `%d`
+- `0x10013700` `.data` — `max`
+- `0x10013704` `.data` — `%d`
+- `0x10013708` `.data` — `Salary`
+- `0x10013710` `.data` — `text`
+- `0x10013718` `.data` — `no_exits_text`
+- `0x10013728` `.data` — `%s`
+- `0x1001372c` `.data` — `filename`
+- `0x1001373c` `.data` — `RESOURCE\WORLDS\items.idf`
+- `0x10013758` `.data` — `name`
+- `0x10013760` `.data` — `filename`
+- `0x1001376c` `.data` — `%s`
+- `0x10013770` `.data` — `description`
+- `0x1001377c` `.data` — `%s`
+- `0x10013780` `.data` — `RESOURCE\WORLDS\skills.idf`
+- `0x1001379c` `.data` — `name`
+- `0x100137a4` `.data` — `%s`
+- `0x100137a8` `.data` — `filename`
+- `0x100137b4` `.data` — `%d`
+- `0x100137b8` `.data` — `upgrade_per_point`
+- `0x100137cc` `.data` — `%d`
+- `0x100137d0` `.data` — `min_value`
+- `0x100137dc` `.data` — `%d`
+- `0x100137e0` `.data` — `max_value`
+- `0x100137ec` `.data` — `%s`
+- `0x100137f0` `.data` — `text`
+- `0x100137f8` `.data` — `RESOURCE\WORLDS\islands_x.idf`
+- `0x10013818` `.data` — `name`
+- `0x10013820` `.data` — `class`
+- `0x10013828` `.data` — `%d`
+- `0x1001382c` `.data` — `map_cell`
+- `0x10013838` `.data` — `%d,%d,%d`
+- `0x10013844` `.data` — `type`
+- `0x1001384c` `.data` — `trade_name`
+- `0x10013858` `.data` — `town`
+- `0x10013860` `.data` — `%d`
+- `0x10013864` `.data` — `nation`
+- `0x1001386c` `.data` — `ERROR: Check ships.idf\n`
+- `0x10013884` `.data` — `ERROR: Check cannons.idf\n`
+- `0x100138a0` `.data` — `ERROR: Check Nations.idf\n`
+- `0x100138bc` `.data` — `ERROR: Check officers.idf\n`
+- `0x100138d8` `.data` — `ERROR: Check items.idf\n`
+- `0x100138f0` `.data` — `ERROR: Check skills.idf\n`
+- `0x1001390c` `.data` — `ERROR: Check islands_x.idf\n`
+
+## CHARACTER_EDITOR.dll
+
+`ref/MODULES/CHARACTER_EDITOR.dll` — strings: 115
+
+- `0x1000a0d0` `.data` — ` Save_curent `
+- `0x1000a0e0` `.data` — ` Exit `
+- `0x1000a0e8` `.data` — `name:`
+- `0x1000a0f0` `.data` — `file name:`
+- `0x1000a0fc` `.data` — `nation:`
+- `0x1000a104` `.data` — `relation:`
+- `0x1000a110` `.data` — `class:`
+- `0x1000a118` `.data` — `3D model:`
+- `0x1000a124` `.data` — `current dialog:`
+- `0x1000a134` `.data` — `ship:`
+- `0x1000a13c` `.data` — `speech set:`
+- `0x1000a148` `.data` — `address:`
+- `0x1000a154` `.data` — `character is:`
+- `0x1000a164` `.data` — `officer rank:`
+- `0x1000a174` `.data` — `Sailing:`
+- `0x1000a180` `.data` — `Repair:`
+- `0x1000a188` `.data` — `Commerce:`
+- `0x1000a194` `.data` — `Accuracy:`
+- `0x1000a1a0` `.data` — `Reload:`
+- `0x1000a1a8` `.data` — `Coordination:`
+- `0x1000a1b8` `.data` — `Combat:`
+- `0x1000a1c0` `.data` — `Defence:`
+- `0x1000a1cc` `.data` — `Board Range:`
+- `0x1000a1dc` `.data` — `NO_OFFICER_RANK`
+- `0x1000a1ec` `.data` — `FIRST_MATE`
+- `0x1000a1f8` `.data` — `BOATSWAIN`
+- `0x1000a204` `.data` — `MASTER_PURSER`
+- `0x1000a214` `.data` — `MASTER_GUNNER`
+- `0x1000a224` `.data` — `SURGEON`
+- `0x1000a22c` `.data` — `CARPENTER`
+- `0x1000a238` `.data` — `none`
+- `0x1000a240` `.data` — `*.d`
+- `0x1000a244` `.data` — `dialogs`
+- `0x1000a24c` `.data` — `*.cff`
+- `0x1000a254` `.data` — `MODELS\CHARACTERS`
+- `0x1000a268` `.data` — `*.shp`
+- `0x1000a270` `.data` — `Ships`
+- `0x1000a278` `.data` — `*.*`
+- `0x1000a27c` `.data` — `Speech`
+- `0x1000a284` `.data` — `address_maker`
+- `0x1000a298` `.data` — `CHARACTERS\%s`
+- `0x1000a2a8` `.data` — `ws_hmenu`
+- `0x1000a2c0` `.data` — ` [ %s ] `
+- `0x1000a2d4` `.data` — `ws_list`
+- `0x1000a2e4` `.data` — `Characters list`
+- `0x1000a2f4` `.data` — `Characters list`
+- `0x1000a30c` `.data` — `RESOURCE\CHARACTERS\*.mtx`
+- `0x1000a330` `.data` — `ws_background`
+- `0x1000a348` `.data` — `%s`
+- `0x1000a34c` `.data` — `model`
+- `0x1000a354` `.data` — `ws_editstring`
+- `0x1000a374` `.data` — `ws_editstring`
+- `0x1000a38c` `.data` — `A:%d on island: %s`
+- `0x1000a3ac` `.data` — `ws_button`
+- `0x1000a3c0` `.data` — `Set`
+- `0x1000a3c4` `.data` — `Set`
+- `0x1000a3d0` `.data` — `ws_list`
+- `0x1000a3e8` `.data` — `RESOURCE\%s\%s`
+- `0x1000a400` `.data` — `ws_list`
+- `0x1000a418` `.data` — `RESOURCE\DIALOGS\%s_*.d`
+- `0x1000a430` `.data` — `%slg`
+- `0x1000a43c` `.data` — `%slg`
+- `0x1000a448` `.data` — `ws_list`
+- `0x1000a458` `.data` — `Nations`
+- `0x1000a460` `.data` — `Nations`
+- `0x1000a470` `.data` — `resource\worlds\nations.idf`
+- `0x1000a48c` `.data` — `name`
+- `0x1000a498` `.data` — `ws_list`
+- `0x1000a4a8` `.data` — `Relations`
+- `0x1000a4b4` `.data` — `Relations`
+- `0x1000a4c8` `.data` — `resource\worlds\relations.idf`
+- `0x1000a4e8` `.data` — `name`
+- `0x1000a4f4` `.data` — `resource\worlds\nations.idf`
+- `0x1000a510` `.data` — `name`
+- `0x1000a518` `.data` — `resource\worlds\relations.idf`
+- `0x1000a538` `.data` — `name`
+- `0x1000a540` `.data` — `NPC`
+- `0x1000a544` `.data` — `Undead NPC`
+- `0x1000a550` `.data` — `resource\characters\%s.mtx`
+- `0x1000a56c` `.data` — `resource\characters\%s.mtx`
+- `0x1000a588` `.data` — `resource\worlds\nations.idf`
+- `0x1000a5a4` `.data` — `name`
+- `0x1000a5ac` `.data` — `resource\worlds\relations.idf`
+- `0x1000a5cc` `.data` — `name`
+- `0x1000a5d4` `.data` — `%d`
+- `0x1000a5d8` `.data` — `%d`
+- `0x1000a5dc` `.data` — `A:%d on island: %s`
+- `0x1000a5f0` `.data` — `Undead NPC`
+- `0x1000a5fc` `.data` — `NPC`
+- `0x1000a600` `.data` — `Real Palyer`
+- `0x1000a60c` `.data` — `ws_list`
+- `0x1000a61c` `.data` — `Types`
+- `0x1000a624` `.data` — `Types`
+- `0x1000a634` `.data` — `NPC`
+- `0x1000a638` `.data` — `%s`
+- `0x1000a640` `.data` — `Real player`
+- `0x1000a64c` `.data` — `%s`
+- `0x1000a654` `.data` — `Undead NPC`
+- `0x1000a660` `.data` — `%s`
+- `0x1000a668` `.data` — `ws_list`
+- `0x1000a678` `.data` — `Ranks`
+- `0x1000a680` `.data` — `Ranks`
+- `0x1000a690` `.data` — `%s`
+- `0x1000a6d0` `.data` — `February`
+- `0x1000a6dc` `.data` — `March`
+- `0x1000a6e4` `.data` — `April`
+- `0x1000a6ec` `.data` — `May`
+- `0x1000a6f0` `.data` — `June`
+- `0x1000a6f8` `.data` — `July`
+- `0x1000a700` `.data` — `August`
+- `0x1000a708` `.data` — `September`
+- `0x1000a714` `.data` — `October`
+- `0x1000a71c` `.data` — `November`
+- `0x1000a728` `.data` — `December`
+- `0x1000a734` `.data` — `%s %d, %d, %d.%d`
+
+## Cinema.dll
+
+`ref/MODULES/Cinema.dll` — strings: 84
+
+- `0x1000d054` `.data` — `shader`
+- `0x1000d05c` `.data` — `lll`
+- `0x1000d064` `.data` — `shader`
+- `0x1000d06c` `.data` — `lll`
+- `0x1000d070` `.data` — `Resource\Desc\`
+- `0x1000d080` `.data` — `.ani`
+- `0x1000d088` `.data` — `Resource\Desc\`
+- `0x1000d098` `.data` — `.ani`
+- `0x1000d0a0` `.data` — `Resource\Desc\`
+- `0x1000d0b0` `.data` — `.ani`
+- `0x1000d0b8` `.data` — `Resource\Desc\`
+- `0x1000d0c8` `.data` — `.ani`
+- `0x1000d0d0` `.data` — `shader`
+- `0x1000d0d8` `.data` — `lll`
+- `0x1000d0dc` `.data` — `model`
+- `0x1000d0e4` `.data` — `alphablender`
+- `0x1000d0f4` `.data` — `sky`
+- `0x1000d0f8` `.data` — `cinemasun`
+- `0x1000d104` `.data` — `sea`
+- `0x1000d108` `.data` — `coordinator`
+- `0x1000d114` `.data` — `binokular`
+- `0x1000d120` `.data` — `shader`
+- `0x1000d128` `.data` — `alphablender`
+- `0x1000d138` `.data` — `FirePlace2`
+- `0x1000d144` `.data` — `ffffff`
+- `0x1000d14c` `.data` — `ffl`
+- `0x1000d150` `.data` — `coordinator`
+- `0x1000d15c` `.data` — `coordinator`
+- `0x1000d168` `.data` — `sky`
+- `0x1000d16c` `.data` — `sky`
+- `0x1000d170` `.data` — `cinemasun`
+- `0x1000d17c` `.data` — `cinemasun`
+- `0x1000d188` `.data` — `coordinator`
+- `0x1000d194` `.data` — `coordinator`
+- `0x1000d1a0` `.data` — `cinemasun`
+- `0x1000d1ac` `.data` — `cinemasun`
+- `0x1000d1b8` `.data` — `sea`
+- `0x1000d1bc` `.data` — `sea`
+- `0x1000d1c0` `.data` — `sky`
+- `0x1000d1c4` `.data` — `sky`
+- `0x1000d1c8` `.data` — `shader`
+- `0x1000d1d0` `.data` — `lll`
+- `0x1000d1d4` `.data` — `binokular`
+- `0x1000d1e0` `.data` — `shader`
+- `0x1000d1e8` `.data` — `lll`
+- `0x1000d1ec` `.data` — `shader`
+- `0x1000d1f4` `.data` — `lll`
+- `0x1000d1f8` `.data` — `flag`
+- `0x1000d208` `.data` — `coordinator`
+- `0x1000d214` `.data` — `coordinator`
+- `0x1000d224` `.data` — `Linker`
+- `0x1000d22c` `.data` — `llfff`
+- `0x1000d234` `.data` — `Fakels_Group`
+- `0x1000d244` `.data` — `fire1.tga`
+- `0x1000d250` `.data` — `fire1.tga`
+- `0x1000d25c` `.data` — `lml`
+- `0x1000d260` `.data` — `ss_ff_fff_l_f`
+- `0x1000d270` `.data` — `Fire_Candle2`
+- `0x1000d280` `.data` — `fffl`
+- `0x1000d288` `.data` — `Fakels_Group`
+- `0x1000d298` `.data` — `fire1.tga`
+- `0x1000d2a4` `.data` — `fire1.tga`
+- `0x1000d2b0` `.data` — `fkl`
+- `0x1000d2b4` `.data` — `ss_ff_fff_l_f`
+- `0x1000d2c4` `.data` — `Fakels_Group`
+- `0x1000d2d4` `.data` — `ss_ff_fff_l_f`
+- `0x1000d2e4` `.data` — `coordinator`
+- `0x1000d2f0` `.data` — `coordinator`
+- `0x1000d2fc` `.data` — `cinemasun`
+- `0x1000d308` `.data` — `cinemasun`
+- `0x1000d318` `.data` — `cinemasun`
+- `0x1000d328` `.data` — `coordinator`
+- `0x1000d334` `.data` — `coordinator`
+- `0x1000d340` `.data` — `cinemasun`
+- `0x1000d34c` `.data` — `cinemasun`
+- `0x1000d358` `.data` — `ffl`
+- `0x1000d35c` `.data` — `cinemasun`
+- `0x1000d370` `.data` — `blood`
+- `0x1000d378` `.data` — `canclouds`
+- `0x1000d384` `.data` — `ffffff`
+- `0x1000d38c` `.data` — `explosion_x`
+- `0x1000d39c` `.data` — `model`
+- `0x1000d3a4` `.data` — `alphablender`
+- `0x1000d3b8` `.data` — `alphablender`
+
+## CinemaSun.dll
+
+`ref/MODULES/CinemaSun.dll` — strings: 40
+
+- `0x10008030` `.data` — `coordinator`
+- `0x1000803c` `.data` — `coordinator`
+- `0x10008048` `.data` — `sky`
+- `0x1000804c` `.data` — `ffllllffff`
+- `0x10008058` `.data` — `sky`
+- `0x1000805c` `.data` — `sea`
+- `0x10008060` `.data` — `model`
+- `0x10008068` `.data` — `ffff_ll_fff_f`
+- `0x10008078` `.data` — `__THE__NEXT__TIME__PERIOD__`
+- `0x10008094` `.data` — `angle`
+- `0x1000809c` `.data` — `fog_color`
+- `0x100080a8` `.data` — `fog_max`
+- `0x100080b0` `.data` — `fog_density`
+- `0x100080bc` `.data` — `ambient`
+- `0x100080c4` `.data` — `ambient_spectrum`
+- `0x100080d8` `.data` — `sky_bright_area`
+- `0x100080e8` `.data` — `direct_spectrum`
+- `0x100080f8` `.data` — `specular`
+- `0x10008104` `.data` — `contrast`
+- `0x10008110` `.data` — `sky_speed`
+- `0x1000811c` `.data` — `sky_fog_near`
+- `0x1000812c` `.data` — `sky_specular`
+- `0x1000813c` `.data` — `sky_fog_far`
+- `0x10008148` `.data` — `sky_color`
+- `0x10008154` `.data` — `sky_tile`
+- `0x10008160` `.data` — `sea_speed`
+- `0x1000816c` `.data` — `sea_amplitude`
+- `0x1000817c` `.data` — `sea_frequency`
+- `0x1000818c` `.data` — `water_transparency`
+- `0x100081a0` `.data` — `sea_tile`
+- `0x100081ac` `.data` — `sun_size`
+- `0x100081b8` `.data` — `moon_size`
+- `0x100081c4` `.data` — `moon_angle`
+- `0x100081d0` `.data` — `flags`
+- `0x100081d8` `.data` — `texture_sun`
+- `0x100081e4` `.data` — `texture_moon`
+- `0x100081f4` `.data` — `texture_sky`
+- `0x10008200` `.data` — `texture_sea`
+- `0x1000820c` `.data` — `wind_speed`
+- `0x10008218` `.data` — `RESOURCE\weather.ini`
+
+## coordinator.dll
+
+`ref/MODULES/coordinator.dll` — strings: 4
+
+- `0x10009058` `.data` — `rain`
+- `0x10009060` `.data` — `l_flare`
+- `0x10009068` `.data` — `tornado`
+- `0x10009070` `.data` — `lightning`
+
+## CORE.dll
+
+`ref/MODULES/CORE.dll` — strings: 344
+
+- `0x10017124` `.rdata` — `LCORE::Execute(DWORD DeltaTime)`
+- `0x10017144` `.rdata` — `LCORE::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)`
+- `0x10017180` `.rdata` — `LCORE::ProcessMessage(LPBYTE pMData)`
+- `0x100171a8` `.rdata` — `LCORE::LoadInterface(char * logic_name,char * sub_name)`
+- `0x100171e0` `.rdata` — `sound`
+- `0x100171e8` `.rdata` — `LCORE::LoadMain(char * logic_name,char * sub_name)`
+- `0x1001721c` `.rdata` — `LCORE::LoadSublevel(char * logic_name,PLAYER * sub_PTR)`
+- `0x10017254` `.rdata` — `LCORE::LoadCharacters()`
+- `0x1001726c` `.rdata` — `LCORE::AdvanceStoryLine(long sl_index)`
+- `0x10017294` `.rdata` — `LCORE::SetStoryLineQuest(char * story_name, char * quest_name)`
+- `0x10019178` `.data` — `CLOSE`
+- `0x10019180` `.data` — `ADD`
+- `0x10019184` `.data` — `DELETE`
+- `0x1001918c` `.data` — `SET_FOR`
+- `0x10019194` `.data` — `COMPLETE`
+- `0x100191a0` `.data` — `DESTROY`
+- `0x100191a8` `.data` — `PLAY`
+- `0x100191b0` `.data` — `LAUNCH`
+- `0x100191b8` `.data` — `CHECK`
+- `0x100191c0` `.data` — `ADVANCE`
+- `0x100191c8` `.data` — `OPEN`
+- `0x100191d0` `.data` — `MESSAGE BOX`
+- `0x100191dc` `.data` — `SET`
+- `0x100191e0` `.data` — `Person`
+- `0x100191ec` `.data` — `Game`
+- `0x100191f8` `.data` — `Ship`
+- `0x10019204` `.data` — `Item`
+- `0x10019210` `.data` — `Goods`
+- `0x1001921c` `.data` — `Record`
+- `0x10019228` `.data` — `Quest`
+- `0x10019234` `.data` — `Location`
+- `0x10019244` `.data` — `Expirience`
+- `0x10019254` `.data` — `Module`
+- `0x10019260` `.data` — `Characteristics`
+- `0x10019274` `.data` — `File`
+- `0x10019280` `.data` — `Rank`
+- `0x1001928c` `.data` — `Dialog`
+- `0x10019298` `.data` — `DLink`
+- `0x100192a4` `.data` — `Story_line`
+- `0x100192b4` `.data` — `String`
+- `0x100192c0` `.data` — `Interface`
+- `0x100192d0` `.data` — `Playside`
+- `0x100192e0` `.data` — `Model`
+- `0x100192ec` `.data` — `Reputation`
+- `0x100192fc` `.data` — `DNode`
+- `0x10019308` `.data` — `State`
+- `0x10019314` `.data` — `Officer`
+- `0x10019320` `.data` — `Officer_Rank`
+- `0x10019334` `.data` — `Engine_movie`
+- `0x10019348` `.data` — `Quantity`
+- `0x10019358` `.data` — `hull_hp`
+- `0x10019364` `.data` — `team_hp`
+- `0x10019370` `.data` — `message_terminal`
+- `0x10019384` `.data` — `message_terminal`
+- `0x1001939c` `.data` — `RESOURCE\QUESTS\english.qst`
+- `0x100193b8` `.data` — `message_terminal`
+- `0x100193cc` `.data` — `message_terminal`
+- `0x100193e8` `.data` — `wspopup`
+- `0x100193f0` `.data` — `wspopup2`
+- `0x100193fc` `.data` — `gorod_cff1`
+- `0x10019408` `.data` — `gorod_cff1`
+- `0x1001941c` `.data` — `Action: %s.a`
+- `0x1001942c` `.data` — `RESOURCE\ACTIONS\%s.a`
+- `0x10019444` `.data` — `Missing action file: %s`
+- `0x1001945c` `.data` — `Invalid action file: %s`
+- `0x10019480` `.data` — `money`
+- `0x10019488` `.data` — `items`
+- `0x10019494` `.data` — `goods`
+- `0x100194a0` `.data` — `RESOURCE\TEXTS\RECORDS\%s.rcd`
+- `0x100194c0` `.data` — `Missing record file: %s`
+- `0x100194d8` `.data` — `Invalid record file: %s`
+- `0x100194f0` `.data` — `AP Error on file: %s`
+- `0x10019508` `.data` — `RESOURCE\QUESTS\english.qst`
+- `0x10019524` `.data` — `Missing player pointer in module CORE`
+- `0x1001954c` `.data` — `%d hull points repaired`
+- `0x10019564` `.data` — `+ %d team members`
+- `0x10019578` `.data` — `squad_control`
+- `0x10019588` `.data` — `money`
+- `0x10019590` `.data` — `items`
+- `0x1001959c` `.data` — `goods`
+- `0x100195a8` `.data` — `%d exp points removed`
+- `0x100195c0` `.data` — `resource\worlds\nations.idf`
+- `0x100195dc` `.data` — `name`
+- `0x100195ec` `.data` — `Quest %s assigned for line %s`
+- `0x1001960c` `.data` — `Item %s (%d) transfered to %s`
+- `0x1001962c` `.data` — `.dlg`
+- `0x10019634` `.data` — `Dialog %s assigned for %s`
+- `0x10019654` `.data` — `%s teleporting to A%d on %s`
+- `0x10019670` `.data` — `characters\%s.cff`
+- `0x10019684` `.data` — `Model %s assigned for %s`
+- `0x100196a0` `.data` — `resource\worlds\nations.idf`
+- `0x100196bc` `.data` — `name`
+- `0x100196c4` `.data` — `Nation %s assigned for %s`
+- `0x100196e4` `.data` — `RESOURCE\SHIPS\%s.shp`
+- `0x100196fc` `.data` — `cinema`
+- `0x10019704` `.data` — `cinema`
+- `0x10019718` `.data` — `Story line '%s' opened`
+- `0x10019734` `.data` — `Story line '%s' advanced`
+- `0x10019750` `.data` — `map`
+- `0x10019754` `.data` — `map`
+- `0x1001975c` `.data` — `islands`
+- `0x10019764` `.data` — `Location: A%d on %s`
+- `0x10019778` `.data` — `resource\dialogs\%s.d`
+- `0x10019790` `.data` — `Set DL State: %s.d`
+- `0x100197a4` `.data` — `Node:link(state) - %s:%s(%d)`
+- `0x100197c4` `.data` — `dialog_terminal`
+- `0x100197d4` `.data` — `void`
+- `0x100197dc` `.data` — `ship`
+- `0x100197e4` `.data` — `street`
+- `0x100197ec` `.data` — `tavern`
+- `0x100197f4` `.data` — `store`
+- `0x100197fc` `.data` — `shipyard`
+- `0x10019808` `.data` — `townhall`
+- `0x10019814` `.data` — `reflection`
+- `0x10019820` `.data` — `fort`
+- `0x10019828` `.data` — `items`
+- `0x10019830` `.data` — `resource\worlds\%s.idf`
+- `0x10019848` `.data` — `Description`
+- `0x10019854` `.data` — `resource\texts\%s\goods\%s\%s.nme`
+- `0x10019878` `.data` — `resource\texts\%s\goods\%s\%s.nme`
+- `0x1001989c` `.data` — `RESOURCE\INI\controls.ini`
+- `0x100198b8` `.data` — `control%d`
+- `0x100198c4` `.data` — `Controls`
+- `0x100198d0` `.data` — `%d,%d,%d,%d,%d`
+- `0x100198e0` `.data` — `resource\programs\`
+- `0x1001996c` `.data` — `game_saved`
+- `0x10019978` `.data` — `game_paused`
+- `0x10019984` `.data` — `game_unpaused`
+- `0x10019994` `.data` — `exp_points`
+- `0x100199a0` `.data` — `journal`
+- `0x100199a8` `.data` — `got_item`
+- `0x100199b4` `.data` — `lost_item`
+- `0x100199c0` `.data` — `got_gold`
+- `0x100199cc` `.data` — `lost_gold`
+- `0x100199d8` `.data` — `got_goods`
+- `0x100199e4` `.data` — `lost_goods`
+- `0x100199f0` `.data` — `island_opened`
+- `0x10019a00` `.data` — `officer_joined`
+- `0x10019a10` `.data` — `officer_leave`
+- `0x10019a20` `.data` — `joined`
+- `0x10019a28` `.data` — `leave`
+- `0x10019a30` `.data` — `reputations_up`
+- `0x10019a40` `.data` — `reputations_down`
+- `0x10019a54` `.data` — `got_ship`
+- `0x10019a60` `.data` — `open_sea`
+- `0x10019a6c` `.data` — `street`
+- `0x10019a74` `.data` — `tavern`
+- `0x10019a7c` `.data` — `store`
+- `0x10019a84` `.data` — `shipyard`
+- `0x10019a90` `.data` — `townhall`
+- `0x10019a9c` `.data` — `fort`
+- `0x10019aa4` `.data` — `loading%d.tga`
+- `0x10019ab4` `.data` — `menu`
+- `0x10019abc` `.data` — `cinema`
+- `0x10019ac4` `.data` — `dialog_terminal`
+- `0x10019ad4` `.data` — `menu`
+- `0x10019adc` `.data` — `status`
+- `0x10019ae4` `.data` — `dialog_terminal`
+- `0x10019af4` `.data` — `empty`
+- `0x10019afc` `.data` — `quick_save.tga`
+- `0x10019b0c` `.data` — `resource\saves\quicksave.sav`
+- `0x10019b2c` `.data` — `resource\saves\quicksave.tga`
+- `0x10019b4c` `.data` — `empty`
+- `0x10019b54` `.data` — `resource\saves\quicksave.sav`
+- `0x10019b74` `.data` — `cinema`
+- `0x10019b7c` `.data` — `resource\saves\%s`
+- `0x10019b90` `.data` — `resource\saves\%s`
+- `0x10019ba4` `.data` — `menu`
+- `0x10019bac` `.data` — `cinema`
+- `0x10019bb8` `.data` — `menu`
+- `0x10019bc0` `.data` — `.ql`
+- `0x10019bc4` `.data` — `intro`
+- `0x10019bcc` `.data` — `cinema`
+- `0x10019bd8` `.data` — `message_nocd.tga`
+- `0x10019bec` `.data` — `RESOURCE\CHARACTERS\*.mtx`
+- `0x10019c08` `.data` — `RESOURCE\CHARACTERS\%s`
+- `0x10019c20` `.data` — `RESOURCE\CHARACTERS\*.mtx`
+- `0x10019c3c` `.data` — `RESOURCE\CHARACTERS\%s`
+- `0x10019c54` `.data` — `RESOURCE\SHIPS\%s`
+- `0x10019c68` `.data` — `resource\worlds\goods.idf`
+- `0x10019c84` `.data` — `name`
+- `0x10019c8c` `.data` — `resource\worlds\items.idf`
+- `0x10019ca8` `.data` — `name`
+- `0x10019cb0` `.data` — `resource\worlds\islands_x.idf`
+- `0x10019cd0` `.data` — `nation`
+- `0x10019cd8` `.data` — `name`
+- `0x10019ce0` `.data` — `unknown`
+- `0x10019cec` `.data` — `cinema`
+- `0x10019d04` `.data` — `loading0.tga`
+- `0x10019d2c` `.data` — `loading0.tga`
+- `0x10019d3c` `.data` — `shader`
+- `0x10019d44` `.data` — `lll`
+- `0x10019d58` `.data` — `%s`
+- `0x10019d64` `.data` — `loading0.tga`
+- `0x10019d74` `.data` — `shader`
+- `0x10019d7c` `.data` — `lll`
+- `0x10019d8c` `.data` — `lss`
+- `0x10019d94` `.data` — `navigator`
+- `0x10019da4` `.data` — `lss`
+- `0x10019db0` `.data` — `coordinator`
+- `0x10019dbc` `.data` — `plane`
+- `0x10019dc8` `.data` — `lss`
+- `0x10019dd4` `.data` — `dialog_terminal`
+- `0x10019de4` `.data` — `dialog_terminal`
+- `0x10019df4` `.data` — `resource\dialogs\%s_%s`
+- `0x10019e14` `.data` — `resource\quests`
+- `0x10019e24` `.data` — `Check Ok`
+- `0x10019e30` `.data` — `Story %s advanced, current quest %s `
+- `0x10019e58` `.data` — `%s.ql`
+- `0x10019e60` `.data` — `%s.ql`
+- `0x10019e68` `.data` — `Story %s closed`
+- `0x10019e78` `.data` — `Set quest %s for sl %s `
+- `0x10019e90` `.data` — `-------------Quests Checking---------------`
+- `0x10019ebc` `.data` — `Story line: %s Quest: %s`
+- `0x10019ed8` `.data` — `OBTAIN Rank:`
+- `0x10019ee8` `.data` — `OBTAIN Person:`
+- `0x10019ef8` `.data` — `OBTAIN Officer:`
+- `0x10019f08` `.data` — `OBTAIN Reputation:`
+- `0x10019f1c` `.data` — `OBTAIN Item:`
+- `0x10019f2c` `.data` — `OBTAIN Goods:`
+- `0x10019f3c` `.data` — `KILL Person:`
+- `0x10019f4c` `.data` — `ESCORT Person:`
+- `0x10019f5c` `.data` — `MATCH:`
+- `0x10019f64` `.data` — `resource\worlds\nations.idf`
+- `0x10019f80` `.data` — `name`
+- `0x10019f88` `.data` — `death`
+- `0x10019f90` `.data` — `cinema`
+- `0x10019f98` `.data` — `death_shark`
+- `0x10019fa4` `.data` — `cinema`
+- `0x10019fac` `.data` — `underwater`
+- `0x10019fb8` `.data` — `cinema`
+- `0x10019fc0` `.data` — `camera_follow`
+- `0x10019fd0` `.data` — `death`
+- `0x10019fd8` `.data` — `cinema`
+- `0x10019fe0` `.data` — `death_shark`
+- `0x10019fec` `.data` — `cinema`
+- `0x10019ff4` `.data` — `underwater`
+- `0x1001a000` `.data` — `cinema`
+- `0x1001a008` `.data` — `camera_follow`
+- `0x1001a018` `.data` — `sea_sector`
+- `0x1001a024` `.data` — `land_sector`
+- `0x1001a030` `.data` — `boarding`
+- `0x1001a03c` `.data` — `resource\quests\english.qst`
+- `0x1001a058` `.data` — `resource\worlds\story_lines.idf`
+- `0x1001a078` `.data` — `name`
+- `0x1001a080` `.data` — `.ql`
+- `0x1001a084` `.data` — `resource\saves\temp.dat`
+- `0x1001a09c` `.data` — `RESOURCE\QUESTS\*.qst`
+- `0x1001a0b4` `.data` — `RESOURCE\QUESTS\*.qst`
+- `0x1001a0cc` `.data` — `RESOURCE\QUESTS\%s`
+- `0x1001a0e0` `.data` — `ship`
+- `0x1001a0e8` `.data` — `ship`
+- `0x1001a0f0` `.data` — `coordinator`
+- `0x1001a0fc` `.data` — `man`
+- `0x1001a100` `.data` — `zombi`
+- `0x1001a108` `.data` — `drunkard`
+- `0x1001a114` `.data` — `man`
+- `0x1001a118` `.data` — `zombi`
+- `0x1001a120` `.data` — `drunkard`
+- `0x1001a12c` `.data` — `resource\ini\mapparam.ini`
+- `0x1001a148` `.data` — `resource\images\map\map.dat`
+- `0x1001a168` `.data` — `message_terminal`
+- `0x1001a17c` `.data` — `resource\saves\temp.dat`
+- `0x1001a194` `.data` — `RESOURCE\QUESTS\%s`
+- `0x1001a1a8` `.data` — `RESOURCE\CHARACTERS\*.mtx`
+- `0x1001a1c4` `.data` — `RESOURCE\DIALOGS\%s`
+- `0x1001a1d8` `.data` — `%s\*.dlg`
+- `0x1001a1e4` `.data` — `%s\%s`
+- `0x1001a1ec` `.data` — `dialog_temp.tmp`
+- `0x1001a1fc` `.data` — `RESOURCE\INI\DIALOGS\*.d`
+- `0x1001a218` `.data` — `RESOURCE\INI\DIALOGS\%s`
+- `0x1001a230` `.data` — `RESOURCE\DIALOGS\%s`
+- `0x1001a244` `.data` — `RESOURCE\INI\DIALOGS\%s`
+- `0x1001a25c` `.data` — `RESOURCE\DIALOGS\%s`
+- `0x1001a270` `.data` — `RESOURCE\DIALOGS\*.d`
+- `0x1001a288` `.data` — `RESOURCE\DIALOGS\*.d`
+- `0x1001a2a0` `.data` — `RESOURCE\DIALOGS\%s`
+- `0x1001a2b4` `.data` — `RESOURCE\DIALOGS\%s`
+- `0x1001a2c8` `.data` — `RESOURCE\CHARACTERS\*.mtx`
+- `0x1001a2e4` `.data` — `RESOURCE\CHARACTERS\%s`
+- `0x1001a2fc` `.data` — `RESOURCE\CHARACTERS\*.mtx`
+- `0x1001a318` `.data` — `RESOURCE\CHARACTERS\%s`
+- `0x1001a330` `.data` — `Vacuum`
+- `0x1001a338` `.data` — `%s`
+- `0x1001a33c` `.data` — `resource\texts\%s\goods\islands\%s.nme`
+- `0x1001a364` `.data` — `%s`
+- `0x1001a368` `.data` — `Unknown location`
+- `0x1001a37c` `.data` — `%s, %s`
+- `0x1001a388` `.data` — `message_terminal`
+- `0x1001a3a0` `.data` — `message_terminal`
+- `0x1001a3b4` `.data` — `seadogs.dat`
+- `0x1001a3c0` `.data` — `dialog_terminal`
+- `0x1001a3d0` `.data` — `empty`
+- `0x1001a3d8` `.data` — `resource\saves\autosave.sav`
+- `0x1001a3f4` `.data` — `resource\saves\autosave.tga`
+- `0x1001a410` `.data` — `English Letter of Marque`
+- `0x1001a42c` `.data` — `English Letter of Marque`
+- `0x1001a448` `.data` — `Spanish Letter of Marque`
+- `0x1001a464` `.data` — `Spanish Letter of Marque`
+- `0x1001a480` `.data` — `French Letter of Marque`
+- `0x1001a498` `.data` — `French Letter of Marque`
+- `0x1001a4b8` `.data` — `.PAD`
+- `0x1001a4cc` `.data` — `\n\r \texit`
+- `0x1001a4dc` `.data` — `RESOURCE\TEXTS\%s\INI\interface.ini`
+- `0x1001a508` `.data` — `main`
+- `0x1001a514` `.data` — `#%s#`
+- `0x1001a51c` `.data` — `#%s#`
+- `0x1001a530` `.data` — `%d,%d,%d,%d`
+- `0x1001a53c` `.data` — `%d,%d,%d,%d,%s`
+- `0x1001a54c` `.data` — `%d,%d,%d,%d`
+- `0x1001a558` `.data` — `%d,%d,%d,%d,%s`
+- `0x1001a568` `.data` — `%d,%d`
+- `0x1001a570` `.data` — `resource\worlds\islands_x.idf`
+- `0x1001a590` `.data` — `name`
+- `0x1001a598` `.data` — `resource\worlds\islands_x.idf`
+- `0x1001a5b8` `.data` — `name`
+- `0x1001a5c0` `.data` — `resource\worlds\islands_x.idf`
+- `0x1001a5e0` `.data` — `town`
+- `0x1001a5e8` `.data` — `resource\worlds\towns.idf`
+- `0x1001a604` `.data` — `name`
+- `0x1001a60c` `.data` — `resource\worlds\islands_x.idf`
+- `0x1001a62c` `.data` — `town`
+- `0x1001a634` `.data` — `resource\worlds\towns.idf`
+- `0x1001a650` `.data` — `resource\worlds\towns.idf`
+- `0x1001a6a4` `.data` — `February`
+- `0x1001a6b0` `.data` — `March`
+- `0x1001a6b8` `.data` — `April`
+- `0x1001a6c0` `.data` — `May`
+- `0x1001a6c4` `.data` — `June`
+- `0x1001a6cc` `.data` — `July`
+- `0x1001a6d4` `.data` — `August`
+- `0x1001a6dc` `.data` — `September`
+- `0x1001a6e8` `.data` — `October`
+- `0x1001a6f0` `.data` — `November`
+- `0x1001a6fc` `.data` — `December`
+- `0x1001a708` `.data` — `%s %d, %d, %d.%d`
+- `0x1001a71c` `.data` — `%s\%s`
+- `0x1001a724` `.data` — `%s\%s`
+- `0x1001a72c` `.data` — `%s\%s`
+- `0x1001a734` `.data` — `%s\%s`
+- `0x1001a73c` `.data` — `%s\%s`
+- `0x1001a744` `.data` — `%s\%s`
+- `0x1001a74c` `.data` — `%s\%s`
+- `0x1001a754` `.data` — `%s\%s`
+
+## DAMAGE.dll
+
+`ref/MODULES/DAMAGE.dll` — strings: 13
+
+- `0x10008120` `.rdata` — `long DAMAGE::ProcessMessage(BYTE* pData)`
+- `0x1000814c` `.rdata` — `long DAMAGE::Execute(DWORD DeltaTime)`
+- `0x10008174` `.rdata` — `long DAMAGE::Realize(DWORD DeltaTime, long vp_ind)`
+- `0x100081a8` `.rdata` — `DWORD DAMAGE::CodeDamageState(int trg, float tx, float ty)`
+- `0x100081e4` `.rdata` — `bool DAMAGE::DecodeDamageState(DWORD data, int &trg, float &tx, float &ty)`
+- `0x10008230` `.rdata` — `void DAMAGE::SetStain(long geoID, long sobj, long trg, float x, float y, float z)`
+- `0x10008284` `.rdata` — `void DAMAGE::FreeStain(UINT i)`
+- `0x100082a4` `.rdata` — `int DAMAGE::FindFreeStain()`
+- `0x100082c0` `.rdata` — `void DAMAGE::RestoreStain(long geoID, DWORD state)`
+- `0x100082f4` `.rdata` — `void DAMAGE::MoveByNormal(UINT iTrg)`
+- `0x1000831c` `.rdata` — `void DAMAGE::CopyVertex(TSET_VERTEX & vd, Vertex3DF & vs)`
+- `0x1000a030` `.data` — `hole.tf`
+- `0x1000a040` `.data` — `.PAD`
+
+## DemoLogic.dll
+
+`ref/MODULES/DemoLogic.dll` — strings: 46
+
+- `0x1000a040` `.data` — `camera_follow`
+- `0x1000a050` `.data` — `coordinator`
+- `0x1000a05c` `.data` — `touch`
+- `0x1000a064` `.data` — `sea`
+- `0x1000a068` `.data` — `sky`
+- `0x1000a06c` `.data` — `sun`
+- `0x1000a078` `.data` — `menu`
+- `0x1000a080` `.data` — `menu`
+- `0x1000a08c` `.data` — `Resource\Desc\`
+- `0x1000a09c` `.data` — `.dem`
+- `0x1000a0a4` `.data` — `.dem`
+- `0x1000a0ac` `.data` — `coordinator`
+- `0x1000a0b8` `.data` — `coordinator`
+- `0x1000a0c4` `.data` — `touch`
+- `0x1000a0cc` `.data` — `touch`
+- `0x1000a0d4` `.data` — `touch`
+- `0x1000a0dc` `.data` — `sea`
+- `0x1000a0e0` `.data` — `sea`
+- `0x1000a0e4` `.data` — `sky`
+- `0x1000a0e8` `.data` — `sky`
+- `0x1000a0ec` `.data` — `sun`
+- `0x1000a0f0` `.data` — `sun`
+- `0x1000a0f4` `.data` — `touch`
+- `0x1000a0fc` `.data` — `sun`
+- `0x1000a100` `.data` — `ffl`
+- `0x1000a104` `.data` — `Ship`
+- `0x1000a110` `.data` — `island`
+- `0x1000a11c` `.data` — `model`
+- `0x1000a124` `.data` — `ffffff`
+- `0x1000a12c` `.data` — `touch`
+- `0x1000a134` `.data` — `title`
+- `0x1000a13c` `.data` — `touch`
+- `0x1000a14c` `.data` — `menu`
+- `0x1000a154` `.data` — `menu`
+- `0x1000a198` `.data` — `February`
+- `0x1000a1a4` `.data` — `March`
+- `0x1000a1ac` `.data` — `April`
+- `0x1000a1b4` `.data` — `May`
+- `0x1000a1b8` `.data` — `June`
+- `0x1000a1c0` `.data` — `July`
+- `0x1000a1c8` `.data` — `August`
+- `0x1000a1d0` `.data` — `September`
+- `0x1000a1dc` `.data` — `October`
+- `0x1000a1e4` `.data` — `November`
+- `0x1000a1f0` `.data` — `December`
+- `0x1000a1fc` `.data` — `%s %d, %d, %d.%d`
+
+## DIALOG_EDITOR.dll
+
+`ref/MODULES/DIALOG_EDITOR.dll` — strings: 74
+
+- `0x1000703c` `.data` — `Capitan Jack`
+- `0x1000704c` `.data` — `Overlord`
+- `0x10007058` `.data` — `none`
+- `0x10007060` `.data` — `*.d`
+- `0x10007064` `.data` — `DIALOGS`
+- `0x1000706c` `.data` — `*.d`
+- `0x10007070` `.data` — `DIALOGS`
+- `0x10007078` `.data` — `DIALOGS\%s`
+- `0x10007084` `.data` — `*.dlg`
+- `0x1000708c` `.data` — `*.mtx`
+- `0x10007094` `.data` — `CHARACTERS`
+- `0x100070a0` `.data` — `%s.d`
+- `0x100070a8` `.data` — `ws_hmenu`
+- `0x100070c0` `.data` — ` [ %s ] `
+- `0x100070d4` `.data` — `ws_list`
+- `0x100070e4` `.data` — `%s\%s`
+- `0x100070f4` `.data` — `RESOURCE\ini\%s\%s`
+- `0x10007110` `.data` — `ws_editstring`
+- `0x10007130` `.data` — `RESOURCE\ini\DIALOGS\%s\%s`
+- `0x1000714c` `.data` — `.txt`
+- `0x10007154` `.data` — `%s.txt`
+- `0x1000715c` `.data` — `RESOURCE\ini\DIALOGS\%s\%s`
+- `0x10007178` `.data` — `RESOURCE\ini\DIALOGS\%s\%s`
+- `0x10007194` `.data` — `ws_list`
+- `0x100071a4` `.data` — `Dialog Nodes`
+- `0x100071b4` `.data` — `Dialog Nodes`
+- `0x100071cc` `.data` — `RESOURCE\ini\DIALOGS\%s\%s`
+- `0x100071ec` `.data` — `RESOURCE\ini\DIALOGS\%s\%s`
+- `0x10007208` `.data` — `ws_list`
+- `0x10007218` `.data` — `Node Links`
+- `0x10007224` `.data` — `Node Links`
+- `0x10007238` `.data` — `RESOURCE\ini\DIALOGS\%s\%s`
+- `0x10007258` `.data` — `ws_list`
+- `0x10007268` `.data` — `Link Actions`
+- `0x10007278` `.data` — `Link Actions`
+- `0x10007290` `.data` — `RESOURCE\ini\DIALOGS\%s\%s`
+- `0x100072ac` `.data` — `Exit from dialog`
+- `0x100072c0` `.data` — `Goto node: %s`
+- `0x100072d4` `.data` — `No action file`
+- `0x100072e4` `.data` — `Action File : %s`
+- `0x100072fc` `.data` — `Link closed`
+- `0x10007308` `.data` — `Link active`
+- `0x10007318` `.data` — `RESOURCE\ini\DIALOGS\%s\%s`
+- `0x10007334` `.data` — `RESOURCE\ini\DIALOGS\%s\%s`
+- `0x10007350` `.data` — `RESOURCE\ini\DIALOGS\%s\%s`
+- `0x1000736c` `.data` — `ws_list`
+- `0x1000737c` `.data` — `Link Address`
+- `0x1000738c` `.data` — `Link Address`
+- `0x100073a4` `.data` — `RESOURCE\ini\DIALOGS\%s\%s`
+- `0x100073c4` `.data` — `Exit from dialog`
+- `0x100073dc` `.data` — `ws_list`
+- `0x100073ec` `.data` — `STATES`
+- `0x100073f4` `.data` — `STATES`
+- `0x10007404` `.data` — `Closed`
+- `0x10007410` `.data` — `Active`
+- `0x1000741c` `.data` — `ws_list`
+- `0x1000742c` `.data` — `RESOURCE\ACTIONS`
+- `0x10007440` `.data` — `RESOURCE\ACTIONS`
+- `0x1000745c` `.data` — `*.act`
+- `0x10007464` `.data` — `RESOURCE\ACTIONS\%s`
+- `0x10007480` `.data` — `dialog_terminal`
+- `0x10007490` `.data` — `resource\ini\dialogs\%s`
+- `0x100074ac` `.data` — `RESOURCE\ini\DIALOGS\%s`
+- `0x100074c4` `.data` — `RESOURCE\ini\DIALOGS\%s\%s`
+- `0x100074e0` `.data` — `node`
+- `0x100074e8` `.data` — `node`
+- `0x100074f0` `.data` — `RESOURCE\ini\DIALOGS\%s\%s`
+- `0x1000750c` `.data` — `node`
+- `0x10007514` `.data` — `node`
+- `0x1000751c` `.data` — `link`
+- `0x10007524` `.data` — `link`
+- `0x1000752c` `.data` — `RESOURCE\ini\DIALOGS\%s\%s`
+- `0x10007548` `.data` — `.txt`
+- `0x10007550` `.data` — `RESOURCE\ini\DIALOGS\%s\%s`
+
+## DIALOG_TERMINAL.dll
+
+`ref/MODULES/DIALOG_TERMINAL.dll` — strings: 61
+
+- `0x1000d030` `.data` — `no text data`
+- `0x1000d054` `.data` — `RESOURCE\WORLDS\town_toolbar.idf`
+- `0x1000d078` `.data` — `colors`
+- `0x1000d080` `.data` — `npc_name`
+- `0x1000d08c` `.data` — `%d,%d,%d`
+- `0x1000d098` `.data` — `npc_speech`
+- `0x1000d0a4` `.data` — `%d,%d,%d`
+- `0x1000d0b0` `.data` — `our_speech_normal`
+- `0x1000d0c4` `.data` — `%d,%d,%d`
+- `0x1000d0d0` `.data` — `our_speech_active`
+- `0x1000d0e4` `.data` — `%d,%d,%d`
+- `0x1000d0f0` `.data` — `textures`
+- `0x1000d0fc` `.data` — `background`
+- `0x1000d108` `.data` — `border`
+- `0x1000d110` `.data` — `font`
+- `0x1000d118` `.data` — `class`
+- `0x1000d120` `.data` — `log-russ-italic`
+- `0x1000d130` `.data` — `RESOURCE\INI\fonts.ini`
+- `0x1000d148` `.data` — `rgb_npc_speech`
+- `0x1000d158` `.data` — `DialogTerminal`
+- `0x1000d168` `.data` — `%d,%d,%d`
+- `0x1000d174` `.data` — `rgb_our_speech`
+- `0x1000d184` `.data` — `DialogTerminal`
+- `0x1000d194` `.data` — `%d,%d,%d`
+- `0x1000d1a0` `.data` — `%d,%d,%s`
+- `0x1000d1ac` `.data` — `font`
+- `0x1000d1b4` `.data` — `DialogTerminal`
+- `0x1000d1c4` `.data` — `font_shadow`
+- `0x1000d1d0` `.data` — `DialogTerminal`
+- `0x1000d1e0` `.data` — `%d`
+- `0x1000d1e4` `.data` — `town_toolbar\knopki.tf`
+- `0x1000d1fc` `.data` — `wspopup`
+- `0x1000d208` `.data` — `dt_next`
+- `0x1000d210` `.data` — `dt_prev`
+- `0x1000d218` `.data` — `TOWN_TOOLBAR\dialog0%d.tf`
+- `0x1000d23c` `.data` — `RESOURCE\DIALOGS\%s_%s`
+- `0x1000d254` `.data` — `dialog.dlg`
+- `0x1000d260` `.data` — `n/s`
+- `0x1000d264` `.data` — `dialog.dlg`
+- `0x1000d270` `.data` — `unknown`
+- `0x1000d278` `.data` — `RESOURCE\DIALOGS\%s_%s`
+- `0x1000d290` `.data` — `RESOURCE\DIALOGS\%s_%s`
+- `0x1000d2a8` `.data` — `node`
+- `0x1000d2b0` `.data` — `unknown`
+- `0x1000d2b8` `.data` — `RESOURCE\DIALOGS\%s_%s`
+- `0x1000d2d0` `.data` — `RESOURCE\DIALOGS\%s_%s`
+- `0x1000d2e8` `.data` — `node`
+- `0x1000d2f0` `.data` — `unknown`
+- `0x1000d2f8` `.data` — `RESOURCE\DIALOGS\%s_%s`
+- `0x1000d310` `.data` — `%d. %s`
+- `0x1000d320` `.data` — `.,;:"'()^%$!?<>&`
+- `0x1000d334` `.data` — `\n\r \texit`
+- `0x1000d344` `.data` — `RESOURCE\TEXTS\%s\INI\interface.ini`
+- `0x1000d370` `.data` — `main`
+- `0x1000d37c` `.data` — `#%s#`
+- `0x1000d384` `.data` — `#%s#`
+- `0x1000d398` `.data` — `%d,%d,%d,%d`
+- `0x1000d3a4` `.data` — `%d,%d,%d,%d,%s`
+- `0x1000d3b4` `.data` — `%d,%d,%d,%d`
+- `0x1000d3c0` `.data` — `%d,%d,%d,%d,%s`
+- `0x1000d3d0` `.data` — `%d,%d`
+
+## drunkard.dll
+
+`ref/MODULES/drunkard.dll` — strings: 59
+
+- `0x1000a034` `.data` — `RESOURCE\WORLDS\%s`
+- `0x1000a048` `.data` — `model`
+- `0x1000a050` `.data` — `btl1`
+- `0x1000a058` `.data` — `btl2`
+- `0x1000a060` `.data` — `mug1`
+- `0x1000a068` `.data` — `mug2`
+- `0x1000a070` `.data` — `error`
+- `0x1000a078` `.data` — `max_prior=0`
+- `0x1000a084` `.data` — `do_some1`
+- `0x1000a090` `.data` — `do_some2`
+- `0x1000a09c` `.data` — `do_some3`
+- `0x1000a0a8` `.data` — `do_some4`
+- `0x1000a0b4` `.data` — `do_some5`
+- `0x1000a0c0` `.data` — `do_some6`
+- `0x1000a0cc` `.data` — `do_some7`
+- `0x1000a0d8` `.data` — `do_some8`
+- `0x1000a0e4` `.data` — `talk_2_some`
+- `0x1000a0f0` `.data` — `some_2_talk`
+- `0x1000a0fc` `.data` — `talk_1`
+- `0x1000a104` `.data` — `talk_2`
+- `0x1000a10c` `.data` — `talk_3`
+- `0x1000a114` `.data` — `talk_4`
+- `0x1000a11c` `.data` — `talk_5`
+- `0x1000a124` `.data` — `talk_6`
+- `0x1000a12c` `.data` — `talk_7`
+- `0x1000a134` `.data` — `talk_8`
+- `0x1000a13c` `.data` — `talk_9`
+- `0x1000a144` `.data` — `talk_10`
+- `0x1000a14c` `.data` — `talk_11`
+- `0x1000a154` `.data` — `talk_12`
+- `0x1000a15c` `.data` — `btl_on`
+- `0x1000a168` `.data` — `RESOURCE\WORLDS\anim_types.idf`
+- `0x1000a188` `.data` — `name`
+- `0x1000a190` `.data` — `RESOURCE\WORLDS\CHARACTERS\`
+- `0x1000a1ac` `.data` — `anim_file`
+- `0x1000a1b8` `.data` — `name`
+- `0x1000a1c0` `.data` — `name`
+- `0x1000a1cc` `.data` — `%s`
+- `0x1000a1d0` `.data` — `name`
+- `0x1000a1d8` `.data` — `%d`
+- `0x1000a1dc` `.data` — `start_action`
+- `0x1000a1ec` `.data` — `%d`
+- `0x1000a1f0` `.data` — `end_action`
+- `0x1000a1fc` `.data` — `%d`
+- `0x1000a200` `.data` — `class`
+- `0x1000a208` `.data` — `error load druncard prior`
+- `0x1000a224` `.data` — `error`
+- `0x1000a264` `.data` — `February`
+- `0x1000a270` `.data` — `March`
+- `0x1000a278` `.data` — `April`
+- `0x1000a280` `.data` — `May`
+- `0x1000a284` `.data` — `June`
+- `0x1000a28c` `.data` — `July`
+- `0x1000a294` `.data` — `August`
+- `0x1000a29c` `.data` — `September`
+- `0x1000a2a8` `.data` — `October`
+- `0x1000a2b0` `.data` — `November`
+- `0x1000a2bc` `.data` — `December`
+- `0x1000a2c8` `.data` — `%s %d, %d, %d.%d`
+
+## exp_piece.dll
+
+`ref/MODULES/exp_piece.dll` — strings: 11
+
+- `0x10007030` `.data` — `particle0.clf`
+- `0x10007040` `.data` — `particle1.clf`
+- `0x10007050` `.data` — `particle2.clf`
+- `0x10007060` `.data` — `particle3.clf`
+- `0x10007070` `.data` — `particle4.clf`
+- `0x10007080` `.data` — `fire`
+- `0x10007088` `.data` — `lfff`
+- `0x10007090` `.data` — `lfff`
+- `0x10007098` `.data` — `fire`
+- `0x100070a4` `.data` — `fountain`
+- `0x100070b0` `.data` — `lfff`
+
+## EXPLOSION.dll
+
+`ref/MODULES/EXPLOSION.dll` — strings: 1
+
+- `0x10007040` `.data` — `eboom`
+
+## EXPLOSION_X.dll
+
+`ref/MODULES/EXPLOSION_X.dll` — strings: 5
+
+- `0x10008030` `.data` — `fountain`
+- `0x1000806c` `.data` — `particle1.cff`
+- `0x1000807c` `.data` — `particle2.cff`
+- `0x1000808c` `.data` — `particle3.cff`
+- `0x1000809c` `.data` — `particle4.cff`
+
+## Fakel.dll
+
+`ref/MODULES/Fakel.dll` — strings: 1
+
+- `0x10007030` `.data` — `fire1.tf`
+
+## Fakel2.dll
+
+`ref/MODULES/Fakel2.dll` — strings: 3
+
+- `0x10007030` `.data` — `fire1.tf`
+- `0x1000703c` `.data` — `fkl`
+- `0x10007040` `.data` — `fire_fkl`
+
+## Fakels_Group.dll
+
+`ref/MODULES/Fakels_Group.dll` — strings: 0
+
+_No game strings found._
+
+## FALL.dll
+
+`ref/MODULES/FALL.dll` — strings: 5
+
+- `0x1000a030` `.data` — `sea`
+- `0x1000a034` `.data` — `island`
+- `0x1000a03c` `.data` — `fort`
+- `0x1000a044` `.data` — `model`
+- `0x1000a04c` `.data` — `alphablender`
+
+## FANTOMS.dll
+
+`ref/MODULES/FANTOMS.dll` — strings: 197
+
+- `0x1000d030` `.data` — `RESOURCE\TEXTS\%s\GOODS\NATIONS\names_%s.txt`
+- `0x1000d064` `.data` — `resource\worlds\goods.idf`
+- `0x1000d080` `.data` — `name`
+- `0x1000d088` `.data` — `%d`
+- `0x1000d08c` `.data` — `type`
+- `0x1000d094` `.data` — `%d`
+- `0x1000d098` `.data` — `weight`
+- `0x1000d0a0` `.data` — `ERROR`
+- `0x1000d0a8` `.data` — `MapEvent size dismatch in fantoms`
+- `0x1000d0cc` `.data` — `fantom %d`
+- `0x1000d0d8` `.data` — `HMS %s`
+- `0x1000d0e0` `.data` — `Cannonballs`
+- `0x1000d0ec` `.data` — `Planks`
+- `0x1000d0f4` `.data` — `Sailcloth`
+- `0x1000d100` `.data` — `Cannonballs`
+- `0x1000d10c` `.data` — `Grapes`
+- `0x1000d114` `.data` — `Knippels`
+- `0x1000d120` `.data` — `Bombs`
+- `0x1000d128` `.data` — `money`
+- `0x1000d130` `.data` — `money`
+- `0x1000d138` `.data` — `Ebony`
+- `0x1000d140` `.data` — `Mahogany`
+- `0x1000d14c` `.data` — `Planks`
+- `0x1000d154` `.data` — `Sailcloth`
+- `0x1000d160` `.data` — `Cannonballs`
+- `0x1000d16c` `.data` — `Grapes`
+- `0x1000d174` `.data` — `Knippels`
+- `0x1000d180` `.data` — `Bombs`
+- `0x1000d188` `.data` — `Chocolate`
+- `0x1000d194` `.data` — `Sugar`
+- `0x1000d19c` `.data` — `Linen`
+- `0x1000d1a4` `.data` — `Wine`
+- `0x1000d1ac` `.data` — `Tabacco`
+- `0x1000d1b4` `.data` — `Coffee`
+- `0x1000d1bc` `.data` — `Wheat`
+- `0x1000d1c4` `.data` — `money`
+- `0x1000d1cc` `.data` — `money`
+- `0x1000d1d4` `.data` — `Rum`
+- `0x1000d1d8` `.data` — `Superior Glass`
+- `0x1000d1e8` `.data` — `Fine-crafted Glass`
+- `0x1000d1fc` `.data` — `Good Glass`
+- `0x1000d208` `.data` — `Ordinary Glass`
+- `0x1000d21c` `.data` — `sea_sector`
+- `0x1000d260` `.data` — `February`
+- `0x1000d26c` `.data` — `March`
+- `0x1000d274` `.data` — `April`
+- `0x1000d27c` `.data` — `May`
+- `0x1000d280` `.data` — `June`
+- `0x1000d288` `.data` — `July`
+- `0x1000d290` `.data` — `August`
+- `0x1000d298` `.data` — `September`
+- `0x1000d2a4` `.data` — `October`
+- `0x1000d2ac` `.data` — `November`
+- `0x1000d2b8` `.data` — `December`
+- `0x1000d2c4` `.data` — `%s %d, %d, %d.%d`
+- `0x1000d2d8` `.data` — `RESOURCE\WORLDS\ships.idf`
+- `0x1000d2f4` `.data` — `class`
+- `0x1000d2fc` `.data` — `%d`
+- `0x1000d300` `.data` — `class`
+- `0x1000d308` `.data` — `%d`
+- `0x1000d30c` `.data` — `name`
+- `0x1000d314` `.data` — `type`
+- `0x1000d31c` `.data` — `%d`
+- `0x1000d320` `.data` — `capacity`
+- `0x1000d32c` `.data` — `%d`
+- `0x1000d330` `.data` — `maxcrew`
+- `0x1000d338` `.data` — `%d`
+- `0x1000d33c` `.data` — `mincrew`
+- `0x1000d344` `.data` — `%d`
+- `0x1000d348` `.data` — `length`
+- `0x1000d350` `.data` — `%f`
+- `0x1000d354` `.data` — `speedrate`
+- `0x1000d360` `.data` — `%f`
+- `0x1000d364` `.data` — `turnrate`
+- `0x1000d370` `.data` — `%d`
+- `0x1000d374` `.data` — `hitpoint`
+- `0x1000d380` `.data` — `%d,%d`
+- `0x1000d388` `.data` — `draft`
+- `0x1000d390` `.data` — `%d`
+- `0x1000d394` `.data` — `damagemin`
+- `0x1000d3a0` `.data` — `%d,%d,%d`
+- `0x1000d3ac` `.data` — `cannonback`
+- `0x1000d3b8` `.data` — `%d`
+- `0x1000d3bc` `.data` — `cannonforward`
+- `0x1000d3cc` `.data` — `%d`
+- `0x1000d3d0` `.data` — `cannonstotal`
+- `0x1000d3e0` `.data` — `%d`
+- `0x1000d3e4` `.data` — `buyprice`
+- `0x1000d3f0` `.data` — `%d`
+- `0x1000d3f4` `.data` — `sellprice`
+- `0x1000d400` `.data` — `%d`
+- `0x1000d404` `.data` — `weapon_type`
+- `0x1000d410` `.data` — `%d,%d,%d`
+- `0x1000d41c` `.data` — `deckcannons`
+- `0x1000d428` `.data` — `filename`
+- `0x1000d434` `.data` — `RESOURCE\WORLDS\cannons.idf`
+- `0x1000d450` `.data` — `name`
+- `0x1000d458` `.data` — `filename`
+- `0x1000d464` `.data` — `%d`
+- `0x1000d468` `.data` — `firerange`
+- `0x1000d474` `.data` — `%f`
+- `0x1000d478` `.data` — `damage`
+- `0x1000d480` `.data` — `%d`
+- `0x1000d484` `.data` — `reloadtime`
+- `0x1000d490` `.data` — `%d`
+- `0x1000d494` `.data` — `weight`
+- `0x1000d49c` `.data` — `%d`
+- `0x1000d4a0` `.data` — `price`
+- `0x1000d4a8` `.data` — `%d,%d,%d,%d,%d`
+- `0x1000d4b8` `.data` — `params`
+- `0x1000d4c0` `.data` — `filename`
+- `0x1000d4cc` `.data` — `RESOURCE\WORLDS\shells.idf`
+- `0x1000d4e8` `.data` — `shelltypes`
+- `0x1000d4f4` `.data` — `%d`
+- `0x1000d4f8` `.data` — `class`
+- `0x1000d500` `.data` — `shell%d`
+- `0x1000d508` `.data` — `%d`
+- `0x1000d50c` `.data` — `hull`
+- `0x1000d514` `.data` — `%d`
+- `0x1000d518` `.data` — `rigging`
+- `0x1000d520` `.data` — `%d`
+- `0x1000d524` `.data` — `crew`
+- `0x1000d52c` `.data` — `%d`
+- `0x1000d530` `.data` — `weight`
+- `0x1000d538` `.data` — `%d`
+- `0x1000d53c` `.data` — `buy`
+- `0x1000d540` `.data` — `%d`
+- `0x1000d544` `.data` — `sell`
+- `0x1000d54c` `.data` — `%d`
+- `0x1000d550` `.data` — `rangeadjust`
+- `0x1000d55c` `.data` — `filename`
+- `0x1000d568` `.data` — `RESOURCE\WORLDS\nations.idf`
+- `0x1000d584` `.data` — `name`
+- `0x1000d58c` `.data` — `filename`
+- `0x1000d598` `.data` — `text`
+- `0x1000d5a0` `.data` — `music`
+- `0x1000d5a8` `.data` — `RESOURCE\WORLDS\crew.idf`
+- `0x1000d5c4` `.data` — `crewtypes`
+- `0x1000d5d0` `.data` — `%d`
+- `0x1000d5d4` `.data` — `class`
+- `0x1000d5dc` `.data` — `crew%d`
+- `0x1000d5e4` `.data` — `%d`
+- `0x1000d5e8` `.data` — `buy`
+- `0x1000d5ec` `.data` — `RESOURCE\WORLDS\officer.idf`
+- `0x1000d608` `.data` — `name`
+- `0x1000d610` `.data` — `%d`
+- `0x1000d614` `.data` — `class`
+- `0x1000d61c` `.data` — `%d`
+- `0x1000d620` `.data` — `shipclass`
+- `0x1000d62c` `.data` — `%d`
+- `0x1000d630` `.data` — `gradation`
+- `0x1000d63c` `.data` — `%d`
+- `0x1000d640` `.data` — `min`
+- `0x1000d644` `.data` — `%d`
+- `0x1000d648` `.data` — `max`
+- `0x1000d64c` `.data` — `%d`
+- `0x1000d650` `.data` — `Salary`
+- `0x1000d658` `.data` — `text`
+- `0x1000d660` `.data` — `no_exits_text`
+- `0x1000d670` `.data` — `%s`
+- `0x1000d674` `.data` — `filename`
+- `0x1000d684` `.data` — `RESOURCE\WORLDS\items.idf`
+- `0x1000d6a0` `.data` — `name`
+- `0x1000d6a8` `.data` — `filename`
+- `0x1000d6b4` `.data` — `%s`
+- `0x1000d6b8` `.data` — `description`
+- `0x1000d6c4` `.data` — `%s`
+- `0x1000d6c8` `.data` — `RESOURCE\WORLDS\skills.idf`
+- `0x1000d6e4` `.data` — `name`
+- `0x1000d6ec` `.data` — `%s`
+- `0x1000d6f0` `.data` — `filename`
+- `0x1000d6fc` `.data` — `%d`
+- `0x1000d700` `.data` — `upgrade_per_point`
+- `0x1000d714` `.data` — `%d`
+- `0x1000d718` `.data` — `min_value`
+- `0x1000d724` `.data` — `%d`
+- `0x1000d728` `.data` — `max_value`
+- `0x1000d734` `.data` — `%s`
+- `0x1000d738` `.data` — `text`
+- `0x1000d740` `.data` — `RESOURCE\WORLDS\islands_x.idf`
+- `0x1000d760` `.data` — `name`
+- `0x1000d768` `.data` — `class`
+- `0x1000d770` `.data` — `%d`
+- `0x1000d774` `.data` — `map_cell`
+- `0x1000d780` `.data` — `%d,%d,%d`
+- `0x1000d78c` `.data` — `type`
+- `0x1000d794` `.data` — `trade_name`
+- `0x1000d7a0` `.data` — `town`
+- `0x1000d7a8` `.data` — `%d`
+- `0x1000d7ac` `.data` — `nation`
+- `0x1000d7b4` `.data` — `ERROR: Check ships.idf\n`
+- `0x1000d7cc` `.data` — `ERROR: Check cannons.idf\n`
+- `0x1000d7e8` `.data` — `ERROR: Check Nations.idf\n`
+- `0x1000d804` `.data` — `ERROR: Check officers.idf\n`
+- `0x1000d820` `.data` — `ERROR: Check items.idf\n`
+- `0x1000d838` `.data` — `ERROR: Check skills.idf\n`
+- `0x1000d854` `.data` — `ERROR: Check islands_x.idf\n`
+
+## FIRE.dll
+
+`ref/MODULES/FIRE.dll` — strings: 0
+
+_No game strings found._
+
+## FIRE1.dll
+
+`ref/MODULES/FIRE1.dll` — strings: 2
+
+- `0x10007030` `.data` — `fire2.tf`
+- `0x1000703c` `.data` — `fire_tn`
+
+## Fire2.dll
+
+`ref/MODULES/Fire2.dll` — strings: 3
+
+- `0x10007030` `.data` — `svecha%d.cff`
+- `0x10007040` `.data` — `fire3.tf`
+- `0x1000704c` `.data` — `fire4.tf`
+
+## Fire_Candle2.dll
+
+`ref/MODULES/Fire_Candle2.dll` — strings: 2
+
+- `0x10007030` `.data` — `fire3.tf`
+- `0x1000703c` `.data` — `fire4.tf`
+
+## FirePlace2.dll
+
+`ref/MODULES/FirePlace2.dll` — strings: 1
+
+- `0x10007030` `.data` — `fire2.tf`
+
+## Fish.dll
+
+`ref/MODULES/Fish.dll` — strings: 4
+
+- `0x10007030` `.data` — `shark.cff`
+- `0x1000703c` `.data` — `island`
+- `0x10007044` `.data` — `coordinator`
+- `0x10007050` `.data` — `sea`
+
+## FLAG.dll
+
+`ref/MODULES/FLAG.dll` — strings: 2
+
+- `0x1000b032` `.data` — `PAcoordinator`
+- `0x1000b040` `.data` — `coordinator`
+
+## Fly.dll
+
+`ref/MODULES/Fly.dll` — strings: 3
+
+- `0x10007030` `.data` — `fly.tf`
+- `0x10007038` `.data` — `fly`
+- `0x1000703c` `.data` — `fly`
+
+## FORT.dll
+
+`ref/MODULES/FORT.dll` — strings: 27
+
+- `0x10008110` `.rdata` — `FORT::ProcessMessage(LPBYTE pData)`
+- `0x10008134` `.rdata` — `FORT::Execute(DWORD Time)`
+- `0x10009030` `.data` — `smoke`
+- `0x10009038` `.data` — `damage`
+- `0x10009040` `.data` — `fort_cannon`
+- `0x1000904c` `.data` — `fort_cannon`
+- `0x10009058` `.data` — `fort`
+- `0x10009060` `.data` — `fsll`
+- `0x10009068` `.data` — `ll_fff`
+- `0x10009070` `.data` — `fhit`
+- `0x10009078` `.data` — `FORT::Execute(SystemData[LOGIC_POINTER] == 0)`
+- `0x100090ac` `.data` — `explosion`
+- `0x100090b8` `.data` — `l_l_fff_ff`
+- `0x100090d0` `.data` — `.PAD`
+- `0x100090f0` `.data` — `.PAX`
+- `0x10009130` `.data` — `February`
+- `0x1000913c` `.data` — `March`
+- `0x10009144` `.data` — `April`
+- `0x1000914c` `.data` — `May`
+- `0x10009150` `.data` — `June`
+- `0x10009158` `.data` — `July`
+- `0x10009160` `.data` — `August`
+- `0x10009168` `.data` — `September`
+- `0x10009174` `.data` — `October`
+- `0x1000917c` `.data` — `November`
+- `0x10009188` `.data` — `December`
+- `0x10009194` `.data` — `%s %d, %d, %d.%d`
+
+## FORT_CANNON.dll
+
+`ref/MODULES/FORT_CANNON.dll` — strings: 41
+
+- `0x1000b030` `.data` — `coordinator`
+- `0x1000b03c` `.data` — `coordinator`
+- `0x1000b048` `.data` — `cannoball`
+- `0x1000b054` `.data` — `explosion_x`
+- `0x1000b060` `.data` — `explosion_x`
+- `0x1000b06c` `.data` — `island`
+- `0x1000b074` `.data` — `ballistic`
+- `0x1000b084` `.data` — `l_fff_ff_f_f`
+- `0x1000b094` `.data` — `canclouds`
+- `0x1000b0a0` `.data` — `ffffff`
+- `0x1000b0a8` `.data` — `fgun`
+- `0x1000b0b0` `.data` — `message_terminal`
+- `0x1000b0c8` `.data` — `fffff`
+- `0x1000b0d0` `.data` — `fboom`
+- `0x1000b0d8` `.data` — `fortcannon_destroyed`
+- `0x1000b0f4` `.data` — `fort_exp_1000`
+- `0x1000b10c` `.data` — `fffff`
+- `0x1000b114` `.data` — `killboom`
+- `0x1000b120` `.data` — `fort_destroyed`
+- `0x1000b134` `.data` — `fort_exp_20000`
+- `0x1000b14c` `.data` — `RESOURCE\TEXTS\%s\INI\interface.ini`
+- `0x1000b178` `.data` — `main`
+- `0x1000b184` `.data` — `#%s#`
+- `0x1000b18c` `.data` — `#%s#`
+- `0x1000b1a0` `.data` — `%d,%d,%d,%d`
+- `0x1000b1ac` `.data` — `%d,%d,%d,%d,%s`
+- `0x1000b1bc` `.data` — `%d,%d,%d,%d`
+- `0x1000b1c8` `.data` — `%d,%d,%d,%d,%s`
+- `0x1000b1d8` `.data` — `%d,%d`
+- `0x1000b218` `.data` — `February`
+- `0x1000b224` `.data` — `March`
+- `0x1000b22c` `.data` — `April`
+- `0x1000b234` `.data` — `May`
+- `0x1000b238` `.data` — `June`
+- `0x1000b240` `.data` — `July`
+- `0x1000b248` `.data` — `August`
+- `0x1000b250` `.data` — `September`
+- `0x1000b25c` `.data` — `October`
+- `0x1000b264` `.data` — `November`
+- `0x1000b270` `.data` — `December`
+- `0x1000b27c` `.data` — `%s %d, %d, %d.%d`
+
+## FOUNTAIN.dll
+
+`ref/MODULES/FOUNTAIN.dll` — strings: 9
+
+- `0x10008120` `.data` — `vsplesk.tf`
+- `0x1000812c` `.data` — `vsplesk_1.tf`
+- `0x1000813c` `.data` — `vsplesk_2.tf`
+- `0x1000814c` `.data` — `fountan.tf`
+- `0x10008158` `.data` — `fountan.tf`
+- `0x10008164` `.data` — `fountan.tf`
+- `0x10008170` `.data` — `sea`
+- `0x10008174` `.data` — `coordinator`
+- `0x10008180` `.data` — `fountain`
+
+## INTRODUCTION.dll
+
+`ref/MODULES/INTRODUCTION.dll` — strings: 192
+
+- `0x1000e030` `.data` — `toolbar\white-zapolnenie.tf`
+- `0x1000e04c` `.data` — `Main`
+- `0x1000e054` `.data` — `Main`
+- `0x1000e05c` `.data` — `sll`
+- `0x1000e060` `.data` — `none`
+- `0x1000e068` `.data` — `none`
+- `0x1000e074` `.data` — `SeaDogs`
+- `0x1000e07c` `.data` — `resource\worlds\INTRODUCTION.idf`
+- `0x1000e0a0` `.data` — `default_settings`
+- `0x1000e0b4` `.data` — `rect`
+- `0x1000e0bc` `.data` — `%f,%f,%f,%f`
+- `0x1000e0c8` `.data` — `font`
+- `0x1000e0d0` `.data` — `%d,%s`
+- `0x1000e0d8` `.data` — `rgb1`
+- `0x1000e0e0` `.data` — `%d,%d,%d`
+- `0x1000e0ec` `.data` — `time2shade`
+- `0x1000e0f8` `.data` — `%d`
+- `0x1000e0fc` `.data` — `line_speed`
+- `0x1000e108` `.data` — `%f`
+- `0x1000e10c` `.data` — `resource\worlds\INTRODUCTION.idf`
+- `0x1000e130` `.data` — `music`
+- `0x1000e138` `.data` — `image`
+- `0x1000e140` `.data` — `text`
+- `0x1000e148` `.data` — `%s`
+- `0x1000e14c` `.data` — `%s`
+- `0x1000e150` `.data` — `Main`
+- `0x1000e158` `.data` — `Main`
+- `0x1000e160` `.data` — `sll`
+- `0x1000e164` `.data` — `RESOURCE\TEXTS\%s\%s`
+- `0x1000e17c` `.data` — `RESOURCE\WORLDS\ships.idf`
+- `0x1000e198` `.data` — `class`
+- `0x1000e1a0` `.data` — `%d`
+- `0x1000e1a4` `.data` — `class`
+- `0x1000e1ac` `.data` — `%d`
+- `0x1000e1b0` `.data` — `name`
+- `0x1000e1b8` `.data` — `type`
+- `0x1000e1c0` `.data` — `%d`
+- `0x1000e1c4` `.data` — `capacity`
+- `0x1000e1d0` `.data` — `%d`
+- `0x1000e1d4` `.data` — `maxcrew`
+- `0x1000e1dc` `.data` — `%d`
+- `0x1000e1e0` `.data` — `mincrew`
+- `0x1000e1e8` `.data` — `%d`
+- `0x1000e1ec` `.data` — `length`
+- `0x1000e1f4` `.data` — `%f`
+- `0x1000e1f8` `.data` — `speedrate`
+- `0x1000e204` `.data` — `%f`
+- `0x1000e208` `.data` — `turnrate`
+- `0x1000e214` `.data` — `%d`
+- `0x1000e218` `.data` — `hitpoint`
+- `0x1000e224` `.data` — `%d,%d`
+- `0x1000e22c` `.data` — `draft`
+- `0x1000e234` `.data` — `%d`
+- `0x1000e238` `.data` — `damagemin`
+- `0x1000e244` `.data` — `%d,%d,%d`
+- `0x1000e250` `.data` — `cannonback`
+- `0x1000e25c` `.data` — `%d`
+- `0x1000e260` `.data` — `cannonforward`
+- `0x1000e270` `.data` — `%d`
+- `0x1000e274` `.data` — `cannonstotal`
+- `0x1000e284` `.data` — `%d`
+- `0x1000e288` `.data` — `buyprice`
+- `0x1000e294` `.data` — `%d`
+- `0x1000e298` `.data` — `sellprice`
+- `0x1000e2a4` `.data` — `%d`
+- `0x1000e2a8` `.data` — `weapon_type`
+- `0x1000e2b4` `.data` — `%d,%d,%d`
+- `0x1000e2c0` `.data` — `deckcannons`
+- `0x1000e2cc` `.data` — `filename`
+- `0x1000e2d8` `.data` — `RESOURCE\WORLDS\cannons.idf`
+- `0x1000e2f4` `.data` — `name`
+- `0x1000e2fc` `.data` — `filename`
+- `0x1000e308` `.data` — `%d`
+- `0x1000e30c` `.data` — `firerange`
+- `0x1000e318` `.data` — `%f`
+- `0x1000e31c` `.data` — `damage`
+- `0x1000e324` `.data` — `%d`
+- `0x1000e328` `.data` — `reloadtime`
+- `0x1000e334` `.data` — `%d`
+- `0x1000e338` `.data` — `weight`
+- `0x1000e340` `.data` — `%d`
+- `0x1000e344` `.data` — `price`
+- `0x1000e34c` `.data` — `%d,%d,%d,%d,%d`
+- `0x1000e35c` `.data` — `params`
+- `0x1000e364` `.data` — `filename`
+- `0x1000e370` `.data` — `RESOURCE\WORLDS\shells.idf`
+- `0x1000e38c` `.data` — `shelltypes`
+- `0x1000e398` `.data` — `%d`
+- `0x1000e39c` `.data` — `class`
+- `0x1000e3a4` `.data` — `shell%d`
+- `0x1000e3ac` `.data` — `%d`
+- `0x1000e3b0` `.data` — `hull`
+- `0x1000e3b8` `.data` — `%d`
+- `0x1000e3bc` `.data` — `rigging`
+- `0x1000e3c4` `.data` — `%d`
+- `0x1000e3c8` `.data` — `crew`
+- `0x1000e3d0` `.data` — `%d`
+- `0x1000e3d4` `.data` — `weight`
+- `0x1000e3dc` `.data` — `%d`
+- `0x1000e3e0` `.data` — `buy`
+- `0x1000e3e4` `.data` — `%d`
+- `0x1000e3e8` `.data` — `sell`
+- `0x1000e3f0` `.data` — `%d`
+- `0x1000e3f4` `.data` — `rangeadjust`
+- `0x1000e400` `.data` — `filename`
+- `0x1000e40c` `.data` — `RESOURCE\WORLDS\nations.idf`
+- `0x1000e428` `.data` — `name`
+- `0x1000e430` `.data` — `filename`
+- `0x1000e43c` `.data` — `text`
+- `0x1000e444` `.data` — `music`
+- `0x1000e44c` `.data` — `RESOURCE\WORLDS\crew.idf`
+- `0x1000e468` `.data` — `crewtypes`
+- `0x1000e474` `.data` — `%d`
+- `0x1000e478` `.data` — `class`
+- `0x1000e480` `.data` — `crew%d`
+- `0x1000e488` `.data` — `%d`
+- `0x1000e48c` `.data` — `buy`
+- `0x1000e490` `.data` — `RESOURCE\WORLDS\officer.idf`
+- `0x1000e4ac` `.data` — `name`
+- `0x1000e4b4` `.data` — `%d`
+- `0x1000e4b8` `.data` — `class`
+- `0x1000e4c0` `.data` — `%d`
+- `0x1000e4c4` `.data` — `shipclass`
+- `0x1000e4d0` `.data` — `%d`
+- `0x1000e4d4` `.data` — `gradation`
+- `0x1000e4e0` `.data` — `%d`
+- `0x1000e4e4` `.data` — `min`
+- `0x1000e4e8` `.data` — `%d`
+- `0x1000e4ec` `.data` — `max`
+- `0x1000e4f0` `.data` — `%d`
+- `0x1000e4f4` `.data` — `Salary`
+- `0x1000e4fc` `.data` — `text`
+- `0x1000e504` `.data` — `no_exits_text`
+- `0x1000e514` `.data` — `%s`
+- `0x1000e518` `.data` — `filename`
+- `0x1000e528` `.data` — `RESOURCE\WORLDS\items.idf`
+- `0x1000e544` `.data` — `name`
+- `0x1000e54c` `.data` — `filename`
+- `0x1000e558` `.data` — `%s`
+- `0x1000e55c` `.data` — `description`
+- `0x1000e568` `.data` — `%s`
+- `0x1000e56c` `.data` — `RESOURCE\WORLDS\skills.idf`
+- `0x1000e588` `.data` — `name`
+- `0x1000e590` `.data` — `%s`
+- `0x1000e594` `.data` — `filename`
+- `0x1000e5a0` `.data` — `%d`
+- `0x1000e5a4` `.data` — `upgrade_per_point`
+- `0x1000e5b8` `.data` — `%d`
+- `0x1000e5bc` `.data` — `min_value`
+- `0x1000e5c8` `.data` — `%d`
+- `0x1000e5cc` `.data` — `max_value`
+- `0x1000e5d8` `.data` — `%s`
+- `0x1000e5dc` `.data` — `text`
+- `0x1000e5e4` `.data` — `RESOURCE\WORLDS\islands_x.idf`
+- `0x1000e604` `.data` — `name`
+- `0x1000e60c` `.data` — `class`
+- `0x1000e614` `.data` — `%d`
+- `0x1000e618` `.data` — `map_cell`
+- `0x1000e624` `.data` — `%d,%d,%d`
+- `0x1000e630` `.data` — `type`
+- `0x1000e638` `.data` — `trade_name`
+- `0x1000e644` `.data` — `town`
+- `0x1000e64c` `.data` — `%d`
+- `0x1000e650` `.data` — `nation`
+- `0x1000e658` `.data` — `ERROR: Check ships.idf\n`
+- `0x1000e670` `.data` — `ERROR: Check cannons.idf\n`
+- `0x1000e68c` `.data` — `ERROR: Check Nations.idf\n`
+- `0x1000e6a8` `.data` — `ERROR: Check officers.idf\n`
+- `0x1000e6c4` `.data` — `ERROR: Check items.idf\n`
+- `0x1000e6dc` `.data` — `ERROR: Check skills.idf\n`
+- `0x1000e6f8` `.data` — `ERROR: Check islands_x.idf\n`
+- `0x1000e714` `.data` — `click`
+- `0x1000e71c` `.data` — `ABCD`
+- `0x1000e724` `.data` — `.,;:"'()^%$!?<>&`
+- `0x1000e738` `.data` — `%d`
+- `0x1000e740` `.data` — `RESOURCE\TEXTS\%s\INI\interface.ini`
+- `0x1000e76c` `.data` — `main`
+- `0x1000e778` `.data` — `#%s#`
+- `0x1000e780` `.data` — `#%s#`
+- `0x1000e794` `.data` — `%d,%d,%d,%d`
+- `0x1000e7a0` `.data` — `%d,%d,%d,%d,%s`
+- `0x1000e7b0` `.data` — `%d,%d,%d,%d`
+- `0x1000e7bc` `.data` — `%d,%d,%d,%d,%s`
+- `0x1000e7cc` `.data` — `%d,%d`
+- `0x1000e7d4` `.data` — `ERROR: Newfont - API || API2D == NULL\n`
+- `0x1000e7fc` `.data` — `RESOURCE\INI\`
+- `0x1000e80c` `.data` — `fonts.ini`
+- `0x1000e818` `.data` — `%f,%d,%d,%s`
+- `0x1000e824` `.data` — `seadogs`
+- `0x1000e864` `.data` — `%s%s`
+- `0x1000e86c` `.data` — `%s%s`
+- `0x1000e878` `.data` — `w+b`
+
+## INTRODUCTION_NEW.dll
+
+`ref/MODULES/INTRODUCTION_NEW.dll` — strings: 192
+
+- `0x1000e030` `.data` — `toolbar\white-zapolnenie.tf`
+- `0x1000e04c` `.data` — `Main`
+- `0x1000e054` `.data` — `Main`
+- `0x1000e05c` `.data` — `sll`
+- `0x1000e060` `.data` — `navigator`
+- `0x1000e070` `.data` — `none`
+- `0x1000e078` `.data` — `none`
+- `0x1000e088` `.data` — `SeaDogs`
+- `0x1000e090` `.data` — `resource\worlds\INTRODUCTION.idf`
+- `0x1000e0b4` `.data` — `default_settings`
+- `0x1000e0c8` `.data` — `rect`
+- `0x1000e0d0` `.data` — `%f,%f,%f,%f`
+- `0x1000e0dc` `.data` — `font`
+- `0x1000e0e4` `.data` — `%d,%s`
+- `0x1000e0ec` `.data` — `rgb1`
+- `0x1000e0f4` `.data` — `%d,%d,%d`
+- `0x1000e100` `.data` — `time2shade`
+- `0x1000e10c` `.data` — `%d`
+- `0x1000e110` `.data` — `line_speed`
+- `0x1000e11c` `.data` — `%f`
+- `0x1000e120` `.data` — `resource\worlds\INTRODUCTION.idf`
+- `0x1000e144` `.data` — `music`
+- `0x1000e14c` `.data` — `text`
+- `0x1000e154` `.data` — `%s`
+- `0x1000e158` `.data` — `%s`
+- `0x1000e15c` `.data` — `Main`
+- `0x1000e164` `.data` — `Main`
+- `0x1000e16c` `.data` — `sll`
+- `0x1000e170` `.data` — `RESOURCE\TEXTS\%s\%s`
+- `0x1000e188` `.data` — `RESOURCE\WORLDS\ships.idf`
+- `0x1000e1a4` `.data` — `class`
+- `0x1000e1ac` `.data` — `%d`
+- `0x1000e1b0` `.data` — `class`
+- `0x1000e1b8` `.data` — `%d`
+- `0x1000e1bc` `.data` — `name`
+- `0x1000e1c4` `.data` — `type`
+- `0x1000e1cc` `.data` — `%d`
+- `0x1000e1d0` `.data` — `capacity`
+- `0x1000e1dc` `.data` — `%d`
+- `0x1000e1e0` `.data` — `maxcrew`
+- `0x1000e1e8` `.data` — `%d`
+- `0x1000e1ec` `.data` — `mincrew`
+- `0x1000e1f4` `.data` — `%d`
+- `0x1000e1f8` `.data` — `length`
+- `0x1000e200` `.data` — `%f`
+- `0x1000e204` `.data` — `speedrate`
+- `0x1000e210` `.data` — `%f`
+- `0x1000e214` `.data` — `turnrate`
+- `0x1000e220` `.data` — `%d`
+- `0x1000e224` `.data` — `hitpoint`
+- `0x1000e230` `.data` — `%d,%d`
+- `0x1000e238` `.data` — `draft`
+- `0x1000e240` `.data` — `%d`
+- `0x1000e244` `.data` — `damagemin`
+- `0x1000e250` `.data` — `%d,%d,%d`
+- `0x1000e25c` `.data` — `cannonback`
+- `0x1000e268` `.data` — `%d`
+- `0x1000e26c` `.data` — `cannonforward`
+- `0x1000e27c` `.data` — `%d`
+- `0x1000e280` `.data` — `cannonstotal`
+- `0x1000e290` `.data` — `%d`
+- `0x1000e294` `.data` — `buyprice`
+- `0x1000e2a0` `.data` — `%d`
+- `0x1000e2a4` `.data` — `sellprice`
+- `0x1000e2b0` `.data` — `%d`
+- `0x1000e2b4` `.data` — `weapon_type`
+- `0x1000e2c0` `.data` — `%d,%d,%d`
+- `0x1000e2cc` `.data` — `deckcannons`
+- `0x1000e2d8` `.data` — `filename`
+- `0x1000e2e4` `.data` — `RESOURCE\WORLDS\cannons.idf`
+- `0x1000e300` `.data` — `name`
+- `0x1000e308` `.data` — `filename`
+- `0x1000e314` `.data` — `%d`
+- `0x1000e318` `.data` — `firerange`
+- `0x1000e324` `.data` — `%f`
+- `0x1000e328` `.data` — `damage`
+- `0x1000e330` `.data` — `%d`
+- `0x1000e334` `.data` — `reloadtime`
+- `0x1000e340` `.data` — `%d`
+- `0x1000e344` `.data` — `weight`
+- `0x1000e34c` `.data` — `%d`
+- `0x1000e350` `.data` — `price`
+- `0x1000e358` `.data` — `%d,%d,%d,%d,%d`
+- `0x1000e368` `.data` — `params`
+- `0x1000e370` `.data` — `filename`
+- `0x1000e37c` `.data` — `RESOURCE\WORLDS\shells.idf`
+- `0x1000e398` `.data` — `shelltypes`
+- `0x1000e3a4` `.data` — `%d`
+- `0x1000e3a8` `.data` — `class`
+- `0x1000e3b0` `.data` — `shell%d`
+- `0x1000e3b8` `.data` — `%d`
+- `0x1000e3bc` `.data` — `hull`
+- `0x1000e3c4` `.data` — `%d`
+- `0x1000e3c8` `.data` — `rigging`
+- `0x1000e3d0` `.data` — `%d`
+- `0x1000e3d4` `.data` — `crew`
+- `0x1000e3dc` `.data` — `%d`
+- `0x1000e3e0` `.data` — `weight`
+- `0x1000e3e8` `.data` — `%d`
+- `0x1000e3ec` `.data` — `buy`
+- `0x1000e3f0` `.data` — `%d`
+- `0x1000e3f4` `.data` — `sell`
+- `0x1000e3fc` `.data` — `%d`
+- `0x1000e400` `.data` — `rangeadjust`
+- `0x1000e40c` `.data` — `filename`
+- `0x1000e418` `.data` — `RESOURCE\WORLDS\nations.idf`
+- `0x1000e434` `.data` — `name`
+- `0x1000e43c` `.data` — `filename`
+- `0x1000e448` `.data` — `text`
+- `0x1000e450` `.data` — `music`
+- `0x1000e458` `.data` — `RESOURCE\WORLDS\crew.idf`
+- `0x1000e474` `.data` — `crewtypes`
+- `0x1000e480` `.data` — `%d`
+- `0x1000e484` `.data` — `class`
+- `0x1000e48c` `.data` — `crew%d`
+- `0x1000e494` `.data` — `%d`
+- `0x1000e498` `.data` — `buy`
+- `0x1000e49c` `.data` — `RESOURCE\WORLDS\officer.idf`
+- `0x1000e4b8` `.data` — `name`
+- `0x1000e4c0` `.data` — `%d`
+- `0x1000e4c4` `.data` — `class`
+- `0x1000e4cc` `.data` — `%d`
+- `0x1000e4d0` `.data` — `shipclass`
+- `0x1000e4dc` `.data` — `%d`
+- `0x1000e4e0` `.data` — `gradation`
+- `0x1000e4ec` `.data` — `%d`
+- `0x1000e4f0` `.data` — `min`
+- `0x1000e4f4` `.data` — `%d`
+- `0x1000e4f8` `.data` — `max`
+- `0x1000e4fc` `.data` — `%d`
+- `0x1000e500` `.data` — `Salary`
+- `0x1000e508` `.data` — `text`
+- `0x1000e510` `.data` — `no_exits_text`
+- `0x1000e520` `.data` — `%s`
+- `0x1000e524` `.data` — `filename`
+- `0x1000e534` `.data` — `RESOURCE\WORLDS\items.idf`
+- `0x1000e550` `.data` — `name`
+- `0x1000e558` `.data` — `filename`
+- `0x1000e564` `.data` — `%s`
+- `0x1000e568` `.data` — `description`
+- `0x1000e574` `.data` — `%s`
+- `0x1000e578` `.data` — `RESOURCE\WORLDS\skills.idf`
+- `0x1000e594` `.data` — `name`
+- `0x1000e59c` `.data` — `%s`
+- `0x1000e5a0` `.data` — `filename`
+- `0x1000e5ac` `.data` — `%d`
+- `0x1000e5b0` `.data` — `upgrade_per_point`
+- `0x1000e5c4` `.data` — `%d`
+- `0x1000e5c8` `.data` — `min_value`
+- `0x1000e5d4` `.data` — `%d`
+- `0x1000e5d8` `.data` — `max_value`
+- `0x1000e5e4` `.data` — `%s`
+- `0x1000e5e8` `.data` — `text`
+- `0x1000e5f0` `.data` — `RESOURCE\WORLDS\islands_x.idf`
+- `0x1000e610` `.data` — `name`
+- `0x1000e618` `.data` — `class`
+- `0x1000e620` `.data` — `%d`
+- `0x1000e624` `.data` — `map_cell`
+- `0x1000e630` `.data` — `%d,%d,%d`
+- `0x1000e63c` `.data` — `type`
+- `0x1000e644` `.data` — `trade_name`
+- `0x1000e650` `.data` — `town`
+- `0x1000e658` `.data` — `%d`
+- `0x1000e65c` `.data` — `nation`
+- `0x1000e664` `.data` — `ERROR: Check ships.idf\n`
+- `0x1000e67c` `.data` — `ERROR: Check cannons.idf\n`
+- `0x1000e698` `.data` — `ERROR: Check Nations.idf\n`
+- `0x1000e6b4` `.data` — `ERROR: Check officers.idf\n`
+- `0x1000e6d0` `.data` — `ERROR: Check items.idf\n`
+- `0x1000e6e8` `.data` — `ERROR: Check skills.idf\n`
+- `0x1000e704` `.data` — `ERROR: Check islands_x.idf\n`
+- `0x1000e720` `.data` — `click`
+- `0x1000e728` `.data` — `ABCD`
+- `0x1000e730` `.data` — `.,;:"'()^%$!?<>&`
+- `0x1000e744` `.data` — `%d`
+- `0x1000e74c` `.data` — `RESOURCE\TEXTS\%s\INI\interface.ini`
+- `0x1000e778` `.data` — `main`
+- `0x1000e784` `.data` — `#%s#`
+- `0x1000e78c` `.data` — `#%s#`
+- `0x1000e7a0` `.data` — `%d,%d,%d,%d`
+- `0x1000e7ac` `.data` — `%d,%d,%d,%d,%s`
+- `0x1000e7bc` `.data` — `%d,%d,%d,%d`
+- `0x1000e7c8` `.data` — `%d,%d,%d,%d,%s`
+- `0x1000e7d8` `.data` — `%d,%d`
+- `0x1000e7e0` `.data` — `ERROR: Newfont - API || API2D == NULL\n`
+- `0x1000e808` `.data` — `RESOURCE\INI\`
+- `0x1000e818` `.data` — `fonts.ini`
+- `0x1000e824` `.data` — `%f,%d,%d,%s`
+- `0x1000e830` `.data` — `seadogs`
+- `0x1000e86c` `.data` — `%s%s`
+- `0x1000e874` `.data` — `%s%s`
+- `0x1000e880` `.data` — `w+b`
+
+## ISLAND.dll
+
+`ref/MODULES/ISLAND.dll` — strings: 44
+
+- `0x1000a034` `.data` — `RESOURCE\TEXTS\%s\INI\interface.ini`
+- `0x1000a060` `.data` — `main`
+- `0x1000a06c` `.data` — `#%s#`
+- `0x1000a074` `.data` — `#%s#`
+- `0x1000a088` `.data` — `%d,%d,%d,%d`
+- `0x1000a094` `.data` — `%d,%d,%d,%d,%s`
+- `0x1000a0a4` `.data` — `%d,%d,%d,%d`
+- `0x1000a0b0` `.data` — `%d,%d,%d,%d,%s`
+- `0x1000a0c0` `.data` — `%d,%d`
+- `0x1000a0d0` `.data` — `fsll`
+- `0x1000a0dc` `.data` — `explosion`
+- `0x1000a0e8` `.data` — `islandhit`
+- `0x1000a0f4` `.data` — `model`
+- `0x1000a0fc` `.data` — `model`
+- `0x1000a104` `.data` — `sail`
+- `0x1000a10c` `.data` — `fort_cannon`
+- `0x1000a118` `.data` — `flag`
+- `0x1000a120` `.data` — `model`
+- `0x1000a128` `.data` — `model`
+- `0x1000a130` `.data` — `RESOURCE\DESC\`
+- `0x1000a140` `.data` — `.def`
+- `0x1000a148` `.data` — `lss`
+- `0x1000a14c` `.data` — `fort`
+- `0x1000a154` `.data` — `fort`
+- `0x1000a168` `.data` — `resource\worlds\nations.idf`
+- `0x1000a184` `.data` — `flag`
+- `0x1000a18c` `.data` — `whiteflag.tf`
+- `0x1000a1a4` `.data` — `message_terminal`
+- `0x1000a1b8` `.data` — `fort_youcanenter`
+- `0x1000a1d0` `.data` — `whiteflag.tf`
+- `0x1000a1e4` `.data` — `message_terminal`
+- `0x1000a1f8` `.data` — `fort_assault`
+- `0x1000a244` `.data` — `February`
+- `0x1000a250` `.data` — `March`
+- `0x1000a258` `.data` — `April`
+- `0x1000a260` `.data` — `May`
+- `0x1000a264` `.data` — `June`
+- `0x1000a26c` `.data` — `July`
+- `0x1000a274` `.data` — `August`
+- `0x1000a27c` `.data` — `September`
+- `0x1000a288` `.data` — `October`
+- `0x1000a290` `.data` — `November`
+- `0x1000a29c` `.data` — `December`
+- `0x1000a2a8` `.data` — `%s %d, %d, %d.%d`
+
+## ITEM.dll
+
+`ref/MODULES/ITEM.dll` — strings: 15
+
+- `0x10007030` `.data` — `inv_gold.cff`
+- `0x10007040` `.data` — `inv_box.cff`
+- `0x1000704c` `.data` — `inv_box.cff`
+- `0x10007058` `.data` — `inv_bochka.cff`
+- `0x10007068` `.data` — `inv_linen.cff`
+- `0x10007078` `.data` — `inv_bochka.cff`
+- `0x10007088` `.data` — `inv_box.cff`
+- `0x10007094` `.data` — `inv_linen.cff`
+- `0x100070a4` `.data` — `inv_box.cff`
+- `0x100070b0` `.data` — `inv_linen.cff`
+- `0x100070c0` `.data` — `inv_box.cff`
+- `0x100070cc` `.data` — `inv_linen.cff`
+- `0x100070dc` `.data` — `inv_box.cff`
+- `0x100070e8` `.data` — `fall`
+- `0x100070f0` `.data` — `lfffffff`
+
+## l_flare.dll
+
+`ref/MODULES/l_flare.dll` — strings: 1
+
+- `0x1000720c` `.data` — `lensflare%d.tf`
+
+## land_sector.dll
+
+`ref/MODULES/land_sector.dll` — strings: 175
+
+- `0x1000e130` `.rdata` — `long LAND_SECTOR::Execute(DWORD DeltaTime)`
+- `0x1000e15c` `.rdata` — `long LAND_SECTOR::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)`
+- `0x1000e1a4` `.rdata` — `long LAND_SECTOR::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)`
+- `0x1000e1ec` `.rdata` — `int LAND_SECTOR::Check_dlg(float x,float z,float ay)`
+- `0x1000e224` `.rdata` — `int LAND_SECTOR::Check_exit(float x,float z,float ay,int mode)`
+- `0x1000e264` `.rdata` — `void LAND_SECTOR::setfantom()`
+- `0x1000e284` `.rdata` — `int LAND_SECTOR::setzombie(long entity_id1,PLAYER* pl_ptr)`
+- `0x1000e2c0` `.rdata` — `int LAND_SECTOR::LoadLocation(void)`
+- `0x1000e2e4` `.rdata` — `void LAND_SECTOR::loadpoint(FILE * f_id,int i)`
+- `0x1000e314` `.rdata` — `int LAND_SECTOR::LoadLocatinFile(char *name)`
+- `0x1000e344` `.rdata` — `void LAND_SECTOR::LoadLocSound(char *filename)`
+- `0x1000e374` `.rdata` — `int LAND_SECTOR::CheckModelType(char *name)`
+- `0x1000e3a0` `.rdata` — `void LAND_SECTOR::LoadGoodsWeight()`
+- `0x1000e3c4` `.rdata` — `long LAND_SECTOR::CalculateVirtualWeight(PLAYER *p)`
+- `0x10010044` `.data` — `RESOURCE\TEXTS\%s\INI\interface.ini`
+- `0x10010070` `.data` — `main`
+- `0x1001007c` `.data` — `#%s#`
+- `0x10010084` `.data` — `#%s#`
+- `0x10010098` `.data` — `%d,%d,%d,%d`
+- `0x100100a4` `.data` — `%d,%d,%d,%d,%s`
+- `0x100100b4` `.data` — `%d,%d,%d,%d`
+- `0x100100c0` `.data` — `%d,%d,%d,%d,%s`
+- `0x100100d0` `.data` — `%d,%d`
+- `0x100100d8` `.data` — `zombi`
+- `0x100100e4` `.data` — `trace.txt`
+- `0x100100f4` `.data` — `alphablender`
+- `0x10010104` `.data` — `zombi`
+- `0x1001010c` `.data` — `wspopup`
+- `0x10010114` `.data` — `gorod_cff`
+- `0x10010120` `.data` — `gorod_cff`
+- `0x10010130` `.data` — `man`
+- `0x10010138` `.data` — `%s`
+- `0x10010140` `.data` — `lll`
+- `0x10010148` `.data` — `wspopup`
+- `0x10010150` `.data` — `gorod_cff`
+- `0x1001015c` `.data` — `gorod_cff`
+- `0x10010170` `.data` — `lll`
+- `0x10010178` `.data` — `tavern`
+- `0x10010180` `.data` — `store`
+- `0x10010188` `.data` — `shipyard`
+- `0x10010194` `.data` — `townhall`
+- `0x100101a0` `.data` — `street`
+- `0x100101a8` `.data` — `sea`
+- `0x100101ac` `.data` — `RESOURCE\WORLDS\ships.idf`
+- `0x100101c8` `.data` — `filename`
+- `0x100101d4` `.data` — `%d`
+- `0x100101d8` `.data` — `capacity`
+- `0x100101e4` `.data` — `wspopup`
+- `0x100101ec` `.data` — `gorod_cff`
+- `0x100101f8` `.data` — `gorod_cff`
+- `0x10010208` `.data` — `town_overload1`
+- `0x1001021c` `.data` — `town_overload2`
+- `0x10010230` `.data` — `lll`
+- `0x10010238` `.data` — `man`
+- `0x1001023c` `.data` — `town`
+- `0x10010244` `.data` — `town`
+- `0x10010258` `.data` — `man`
+- `0x1001025c` `.data` — `sea`
+- `0x10010260` `.data` — `tavern`
+- `0x10010268` `.data` — `store`
+- `0x10010270` `.data` — `shipyard`
+- `0x1001027c` `.data` — `townhall`
+- `0x10010288` `.data` — `sea`
+- `0x1001028c` `.data` — `RESOURCE\WORLDS\nations.idf`
+- `0x100102a8` `.data` — `town_music`
+- `0x100102b4` `.data` — `%s`
+- `0x100102b8` `.data` — `sll`
+- `0x100102bc` `.data` — `sea`
+- `0x100102c4` `.data` — `man`
+- `0x100102d0` `.data` — `man`
+- `0x100102d4` `.data` — `man`
+- `0x100102d8` `.data` — `twn_fontoms`
+- `0x100102e4` `.data` — `lfff`
+- `0x100102ec` `.data` — `sea`
+- `0x100102f0` `.data` — `cave`
+- `0x100102f8` `.data` — `CHARACTERS\hero_fk.cff`
+- `0x10010310` `.data` — `man`
+- `0x10010314` `.data` — `sslffffl`
+- `0x10010320` `.data` — `drunkard`
+- `0x1001032c` `.data` — `slffff`
+- `0x10010334` `.data` — `zombi`
+- `0x1001033c` `.data` — `sslffffll`
+- `0x10010348` `.data` — `zombi`
+- `0x10010350` `.data` — `sslffffl`
+- `0x10010360` `.data` — `model`
+- `0x1001036c` `.data` — `coordinator`
+- `0x10010378` `.data` — `make_light`
+- `0x10010388` `.data` — `fire1`
+- `0x10010390` `.data` — `ffffffl`
+- `0x10010398` `.data` — `null`
+- `0x100103a0` `.data` — `model`
+- `0x100103ac` `.data` — `%s`
+- `0x100103b0` `.data` — `%s`
+- `0x100103b4` `.data` — `%s`
+- `0x100103b8` `.data` — `%s`
+- `0x100103bc` `.data` — `%s`
+- `0x100103c0` `.data` — `%s`
+- `0x100103c4` `.data` — `%s`
+- `0x100103c8` `.data` — `%s`
+- `0x100103cc` `.data` — `%s`
+- `0x100103d0` `.data` — `%s`
+- `0x100103d4` `.data` — `%s`
+- `0x100103d8` `.data` — `%s`
+- `0x100103dc` `.data` — `RESOURCE\WORLDS\islands_x.idf`
+- `0x100103fc` `.data` — `name`
+- `0x10010404` `.data` — `town`
+- `0x1001040c` `.data` — `%s`
+- `0x10010410` `.data` — `town`
+- `0x10010418` `.data` — `nation`
+- `0x10010420` `.data` — `RESOURCE\WORLDS\locations\`
+- `0x1001043c` `.data` — `.loc`
+- `0x10010448` `.data` — `%s`
+- `0x1001044c` `.data` — `%s`
+- `0x10010450` `.data` — `%s`
+- `0x10010454` `.data` — `%s`
+- `0x10010458` `.data` — `%s`
+- `0x1001045c` `.data` — `%s`
+- `0x10010460` `.data` — `%s`
+- `0x10010464` `.data` — `%s`
+- `0x10010468` `.data` — `cave`
+- `0x10010470` `.data` — `coordinator`
+- `0x1001047c` `.data` — `sky`
+- `0x10010480` `.data` — `sun`
+- `0x10010484` `.data` — `ffl`
+- `0x10010488` `.data` — `RESOURCE\WORLDS\locations\`
+- `0x100104a4` `.data` — `.loc`
+- `0x100104b0` `.data` — `%s`
+- `0x100104b4` `.data` — `%s`
+- `0x100104b8` `.data` — `%s`
+- `0x100104bc` `.data` — `%s`
+- `0x100104c0` `.data` — `%s`
+- `0x100104c4` `.data` — `%s`
+- `0x100104c8` `.data` — `%s`
+- `0x100104cc` `.data` — `%s`
+- `0x100104d0` `.data` — `%s`
+- `0x100104d4` `.data` — `RESOURCE\WORLDS\locations\snd\`
+- `0x100104f4` `.data` — `.snd`
+- `0x10010500` `.data` — `%s`
+- `0x10010504` `.data` — `%s`
+- `0x10010508` `.data` — `%s`
+- `0x1001050c` `.data` — `%s`
+- `0x10010510` `.data` — `%s`
+- `0x10010514` `.data` — `%s`
+- `0x10010518` `.data` — `%s`
+- `0x1001051c` `.data` — `%s`
+- `0x10010520` `.data` — `%s`
+- `0x10010524` `.data` — `%s`
+- `0x10010528` `.data` — `%s`
+- `0x1001052c` `.data` — `%s`
+- `0x10010530` `.data` — `%s`
+- `0x10010534` `.data` — `%s`
+- `0x10010538` `.data` — `RESOURCE\WORLDS\anim_types.idf`
+- `0x10010558` `.data` — `name`
+- `0x10010560` `.data` — `name`
+- `0x10010568` `.data` — `%s`
+- `0x1001056c` `.data` — `class`
+- `0x10010574` `.data` — `resource\worlds\goods.idf`
+- `0x10010590` `.data` — `name`
+- `0x10010598` `.data` — `%d`
+- `0x1001059c` `.data` — `type`
+- `0x100105a4` `.data` — `%d`
+- `0x100105a8` `.data` — `weight`
+- `0x100105b8` `.data` — `.PAD`
+- `0x10010604` `.data` — `February`
+- `0x10010610` `.data` — `March`
+- `0x10010618` `.data` — `April`
+- `0x10010620` `.data` — `May`
+- `0x10010624` `.data` — `June`
+- `0x1001062c` `.data` — `July`
+- `0x10010634` `.data` — `August`
+- `0x1001063c` `.data` — `September`
+- `0x10010648` `.data` — `October`
+- `0x10010650` `.data` — `November`
+- `0x1001065c` `.data` — `December`
+- `0x10010668` `.data` — `%s %d, %d, %d.%d`
+
+## Lightning.dll
+
+`ref/MODULES/Lightning.dll` — strings: 2
+
+- `0x10008030` `.data` — `lightning.tf`
+- `0x10008040` `.data` — `thunder`
+
+## Linker.dll
+
+`ref/MODULES/Linker.dll` — strings: 0
+
+_No game strings found._
+
+## Make_Light.dll
+
+`ref/MODULES/Make_Light.dll` — strings: 4
+
+- `0x10007034` `.data` — `fakel`
+- `0x1000703c` `.data` — `fff`
+- `0x10007040` `.data` — `fly`
+- `0x10007044` `.data` — `fff`
+
+## MAN.dll
+
+`ref/MODULES/MAN.dll` — strings: 94
+
+- `0x1000d030` `.data` — `RESOURCE\INI\controls.ini`
+- `0x1000d04c` `.data` — `control%d`
+- `0x1000d058` `.data` — `Controls`
+- `0x1000d064` `.data` — `%d,%d,%d,%d,%d`
+- `0x1000d078` `.data` — `model`
+- `0x1000d080` `.data` — `toolbarB`
+- `0x1000d08c` `.data` — `RESOURCE\WORLDS\%s`
+- `0x1000d0a0` `.data` — `.idf`
+- `0x1000d0a8` `.data` — `model`
+- `0x1000d0b0` `.data` — `_fk.cff`
+- `0x1000d0b8` `.data` — `fakel2`
+- `0x1000d0c4` `.data` — `sab1`
+- `0x1000d0cc` `.data` — `sab2`
+- `0x1000d0d8` `.data` — `cam_city`
+- `0x1000d0e8` `.data` — `shadow`
+- `0x1000d0f0` `.data` — `land_sector`
+- `0x1000d0fc` `.data` — `zombi`
+- `0x1000d10c` `.data` — `cam_city`
+- `0x1000d11c` `.data` — `land_sector`
+- `0x1000d12c` `.data` — `stand_atack`
+- `0x1000d138` `.data` — `stand_calm`
+- `0x1000d144` `.data` — `start_walk`
+- `0x1000d150` `.data` — `cyrcle_walk`
+- `0x1000d15c` `.data` — `finish_walk`
+- `0x1000d168` `.data` — `stap_back_calm`
+- `0x1000d178` `.data` — `turn_right_calm`
+- `0x1000d188` `.data` — `turn_left_calm`
+- `0x1000d198` `.data` — `to_atack_pos`
+- `0x1000d1a8` `.data` — `to_stand_pos`
+- `0x1000d1b8` `.data` — `stap_forward_atack`
+- `0x1000d1cc` `.data` — `stap_back_atack`
+- `0x1000d1dc` `.data` — `turn_right_atack`
+- `0x1000d1f0` `.data` — `turn_left_atack`
+- `0x1000d200` `.data` — `hit_1`
+- `0x1000d208` `.data` — `hit_2`
+- `0x1000d210` `.data` — `hit_3`
+- `0x1000d218` `.data` — `hit_4`
+- `0x1000d220` `.data` — `block_1`
+- `0x1000d228` `.data` — `block_2`
+- `0x1000d230` `.data` — `block_3`
+- `0x1000d238` `.data` — `block_4`
+- `0x1000d240` `.data` — `death_1`
+- `0x1000d248` `.data` — `death_2`
+- `0x1000d250` `.data` — `do_some1`
+- `0x1000d25c` `.data` — `do_some2`
+- `0x1000d268` `.data` — `do_some3`
+- `0x1000d274` `.data` — `hi_1`
+- `0x1000d27c` `.data` — `hi_2`
+- `0x1000d284` `.data` — `talk_1`
+- `0x1000d28c` `.data` — `talk_2`
+- `0x1000d294` `.data` — `talk_3`
+- `0x1000d29c` `.data` — `talk_4`
+- `0x1000d2a4` `.data` — `left_rot`
+- `0x1000d2b0` `.data` — `right_rot`
+- `0x1000d2bc` `.data` — `open_door`
+- `0x1000d2c8` `.data` — `start_run`
+- `0x1000d2d4` `.data` — `circle_run`
+- `0x1000d2e0` `.data` — `end_run`
+- `0x1000d2ec` `.data` — `name`
+- `0x1000d2f4` `.data` — `name`
+- `0x1000d300` `.data` — `%s`
+- `0x1000d304` `.data` — `name`
+- `0x1000d30c` `.data` — `%d`
+- `0x1000d310` `.data` — `start_action`
+- `0x1000d320` `.data` — `%d`
+- `0x1000d324` `.data` — `end_action`
+- `0x1000d330` `.data` — `%d`
+- `0x1000d334` `.data` — `speed`
+- `0x1000d33c` `.data` — `RESOURCE\WORLDS\locations\snd\`
+- `0x1000d35c` `.data` — `.snd`
+- `0x1000d368` `.data` — `%s`
+- `0x1000d36c` `.data` — `%s`
+- `0x1000d370` `.data` — `%s`
+- `0x1000d374` `.data` — `%s`
+- `0x1000d378` `.data` — `%s`
+- `0x1000d37c` `.data` — `%s`
+- `0x1000d380` `.data` — `%s`
+- `0x1000d384` `.data` — `%s`
+- `0x1000d388` `.data` — `%s`
+- `0x1000d38c` `.data` — `%s`
+- `0x1000d390` `.data` — `%s`
+- `0x1000d394` `.data` — `%s`
+- `0x1000d3d0` `.data` — `February`
+- `0x1000d3dc` `.data` — `March`
+- `0x1000d3e4` `.data` — `April`
+- `0x1000d3ec` `.data` — `May`
+- `0x1000d3f0` `.data` — `June`
+- `0x1000d3f8` `.data` — `July`
+- `0x1000d400` `.data` — `August`
+- `0x1000d408` `.data` — `September`
+- `0x1000d414` `.data` — `October`
+- `0x1000d41c` `.data` — `November`
+- `0x1000d428` `.data` — `December`
+- `0x1000d434` `.data` — `%s %d, %d, %d.%d`
+
+## MAP.dll
+
+`ref/MODULES/MAP.dll` — strings: 584
+
+- `0x1001b164` `.rdata` — `void CMainMap::SaveAllFiles()`
+- `0x1001b184` `.rdata` — `CMainMap::~CMainMap()`
+- `0x1001b19c` `.rdata` — `void CMainMap::LoadFlags()`
+- `0x1001b1b8` `.rdata` — `void CMainMap::Init()`
+- `0x1001b1d0` `.rdata` — `void CMainMap::UpdateIslandsLayer()`
+- `0x1001b1f4` `.rdata` — `void CMainMap::LoadPatterns()`
+- `0x1001b214` `.rdata` — `void CMainMap::LoadMessages()`
+- `0x1001b234` `.rdata` — `void CMainMap::LoadSprites()`
+- `0x1001b254` `.rdata` — `void CMainMap::LoadIslands()`
+- `0x1001b274` `.rdata` — `void CMainMap::LoadAnchors()`
+- `0x1001b294` `.rdata` — `BOOL CMainMap::ShowIslandCell(long x, long y, long flag, long sprite)`
+- `0x1001b2dc` `.rdata` — `BOOL CMainMap::ShowCell(long x, long y, long flag, long sprite)`
+- `0x1001b31c` `.rdata` — `void CMainMap::Start()`
+- `0x1001b334` `.rdata` — `BOOL CMainMap::Stop()`
+- `0x1001b34c` `.rdata` — `BOOL CMainMap::Realize()`
+- `0x1001b368` `.rdata` — `void CMainMap::CheckCell(long CELL)`
+- `0x1001b38c` `.rdata` — `void CMainMap::WaitForTime(DWORD DeltaTime)`
+- `0x1001b3b8` `.rdata` — `void CMainMap::StartNewSector(long island)`
+- `0x1001b3e4` `.rdata` — `CMainMap::StartNewSector(long island); api_core == NULL`
+- `0x1001b41c` `.rdata` — `long CMainMap::GetNationFromLayer(long layer, long x, long z, long near_island, long *pattern)`
+- `0x1001b47c` `.rdata` — `long CMainMap::GetShipType(BOOL merchant, long min_class, long max_class)`
+- `0x1001b4c8` `.rdata` — `long CMainMap::GetShipType(BOOL merchant, long class_code)`
+- `0x1001b504` `.rdata` — `long CMainMap::ProcessPattern(long idx, long _nation, long _pattern)`
+- `0x1001b54c` `.rdata` — `void CMainMap::CalculateOurEnemyHP(long *our_hp, long *enemy_hp)`
+- `0x1001b590` `.rdata` — `BOOL CMainMap::isEnemy(long nation1, long nation2)`
+- `0x1001b5c4` `.rdata` — `BOOL CMainMap::GetWar(long exist_layer, long x, long y, long first_nation, long near_island, long *nation)`
+- `0x1001b630` `.rdata` — `void CMainMap::MapSailAndEvent(DWORD DeltaTime, float x, float z)`
+- `0x1001b674` `.rdata` — `void CMainMap::OpenIsland(char *_NewIslandName,BOOL set_ship)`
+- `0x1001b6b4` `.rdata` — `void CMainMap::OpenIsland(long i, long cell)`
+- `0x1001b6e4` `.rdata` — `BOOL CMainMap::Execute(DWORD DeltaTime)`
+- `0x1001b70c` `.rdata` — `BOOL CMainMap::ProcessMessage(LPBYTE pMData)`
+- `0x1001b73c` `.rdata` — `void CMainMap::GoGoGo()`
+- `0x1001b754` `.rdata` — `BOOL CMainMap::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)`
+- `0x1001b798` `.rdata` — `void CMainMap::DrawIslands()`
+- `0x1001b7b8` `.rdata` — `void CMainMap::DrawAnchors()`
+- `0x1001b7d8` `.rdata` — `void CMainMap::DrawIslandsFlags()`
+- `0x1001b7fc` `.rdata` — `void CMainMap::SetMessages(BOOL flag,long message,char *txt)`
+- `0x1001b83c` `.rdata` — `long CMainMap::SetReputationMessage()`
+- `0x1001b864` `.rdata` — `void CMainMap::TryBuntInSea()`
+- `0x1001b884` `.rdata` — `void CMainMap::TryBunt()`
+- `0x1001b8a0` `.rdata` — `void CMainMap::ProcessButtonYes()`
+- `0x1001b8c4` `.rdata` — `void CMainMap::PressExit()`
+- `0x1001b8e0` `.rdata` — `void CMainMap::ButtonCallback(CButton *b, char *Temp)`
+- `0x1001b918` `.rdata` — `void CMainMap::EditCallback(CEdit *e, char *Temp)`
+- `0x1001b94c` `.rdata` — `void CMainMap::EditMessagesCallback(CEdit *e, char *Temp)`
+- `0x1001b988` `.rdata` — `void CMainMap::EditAnchorCallback(CEdit *e, char *Temp)`
+- `0x1001b9c0` `.rdata` — `BOOL CMainMap::Sail2Island(long island)`
+- `0x1001b9e8` `.rdata` — `void CMainMap::EditIslandCallback(CEdit *e, char *Temp)`
+- `0x1001e080` `.data` — `January`
+- `0x1001e0a0` `.data` — `February`
+- `0x1001e0c0` `.data` — `March`
+- `0x1001e0e0` `.data` — `April`
+- `0x1001e100` `.data` — `May`
+- `0x1001e120` `.data` — `June`
+- `0x1001e140` `.data` — `July`
+- `0x1001e160` `.data` — `August`
+- `0x1001e180` `.data` — `September`
+- `0x1001e1a0` `.data` — `October`
+- `0x1001e1c0` `.data` — `November`
+- `0x1001e1e0` `.data` — `December`
+- `0x1001e208` `.data` — `c:\errors.err`
+- `0x1001e218` `.data` — `%s`
+- `0x1001e21c` `.data` — `w+b`
+- `0x1001e220` `.data` — `RESOURCE\IMAGES\MAP\map.dat`
+- `0x1001e23c` `.data` — `Error`
+- `0x1001e244` `.data` — `Destructor DST<10000`
+- `0x1001e25c` `.data` — `RESOURCE\INI\mapparam.ini`
+- `0x1001e278` `.data` — `%s%d,`
+- `0x1001e280` `.data` — `islands`
+- `0x1001e288` `.data` — `Islands`
+- `0x1001e290` `.data` — `%.2f,%.2f`
+- `0x1001e29c` `.data` — `pnt`
+- `0x1001e2a0` `.data` — `Common`
+- `0x1001e2a8` `.data` — `%.2f,%.2f`
+- `0x1001e2b4` `.data` — `map_shift`
+- `0x1001e2c0` `.data` — `Common`
+- `0x1001e2c8` `.data` — `%d`
+- `0x1001e2cc` `.data` — `first_start`
+- `0x1001e2d8` `.data` — `Common`
+- `0x1001e2e0` `.data` — `%d`
+- `0x1001e2e4` `.data` — `crew_angry_event_message`
+- `0x1001e300` `.data` — `Common`
+- `0x1001e308` `.data` — `sprite%d`
+- `0x1001e314` `.data` — `Sprites`
+- `0x1001e320` `.data` — `%d,%s`
+- `0x1001e328` `.data` — `Sprites`
+- `0x1001e330` `.data` — `flags\gerb%d-%d.tga`
+- `0x1001e344` `.data` — `background`
+- `0x1001e350` `.data` — `MainMap`
+- `0x1001e358` `.data` — `title%d`
+- `0x1001e360` `.data` — `MainMap`
+- `0x1001e368` `.data` — `ramka0`
+- `0x1001e370` `.data` — `MainMap`
+- `0x1001e378` `.data` — `cursors`
+- `0x1001e380` `.data` — `MainMap`
+- `0x1001e388` `.data` — `%s%d.tga`
+- `0x1001e394` `.data` — `yakor.tga`
+- `0x1001e3a0` `.data` — `map_close.tga`
+- `0x1001e3b0` `.data` — `%s%s\`
+- `0x1001e3b8` `.data` — `map_open.tga`
+- `0x1001e3c8` `.data` — `map_rect`
+- `0x1001e3d4` `.data` — `MainMap`
+- `0x1001e3dc` `.data` — `map_pos`
+- `0x1001e3e4` `.data` — `MainMap`
+- `0x1001e3ec` `.data` — `mask_black.tga`
+- `0x1001e3fc` `.data` — `mask_black_island.tga`
+- `0x1001e414` `.data` — `%d,%d`
+- `0x1001e41c` `.data` — `D_CELL`
+- `0x1001e424` `.data` — `MainMap`
+- `0x1001e42c` `.data` — `ship.tga`
+- `0x1001e438` `.data` — `lb_IslandUp`
+- `0x1001e444` `.data` — `MainMap`
+- `0x1001e44c` `.data` — `lb_IslandDown`
+- `0x1001e45c` `.data` — `MainMap`
+- `0x1001e464` `.data` — `lb_Exit`
+- `0x1001e46c` `.data` — `MainMap`
+- `0x1001e474` `.data` — `lb_Menu`
+- `0x1001e47c` `.data` — `MainMap`
+- `0x1001e484` `.data` — `lb_Navigations`
+- `0x1001e494` `.data` — `MainMap`
+- `0x1001e49c` `.data` — `lb_SetAnchor`
+- `0x1001e4ac` `.data` — `MainMap`
+- `0x1001e4b4` `.data` — `EditDesc`
+- `0x1001e4c0` `.data` — `MainMap`
+- `0x1001e4c8` `.data` — `EditTime`
+- `0x1001e4d4` `.data` — `MainMap`
+- `0x1001e4dc` `.data` — `EditIsland`
+- `0x1001e4e8` `.data` — `MainMap`
+- `0x1001e4f0` `.data` — `EditAnchor`
+- `0x1001e4fc` `.data` — `MainMap`
+- `0x1001e504` `.data` — `scroll_islands`
+- `0x1001e514` `.data` — `MainMap`
+- `0x1001e51c` `.data` — `EditMessages`
+- `0x1001e52c` `.data` — `MainMap`
+- `0x1001e534` `.data` — `lb_Ok`
+- `0x1001e53c` `.data` — `MainMap`
+- `0x1001e544` `.data` — `lb_Yes`
+- `0x1001e54c` `.data` — `MainMap`
+- `0x1001e554` `.data` — `lb_No`
+- `0x1001e55c` `.data` — `MainMap`
+- `0x1001e564` `.data` — `lb_Yes1`
+- `0x1001e56c` `.data` — `MainMap`
+- `0x1001e574` `.data` — `lb_No1`
+- `0x1001e57c` `.data` — `MainMap`
+- `0x1001e584` `.data` — `lb_Continue`
+- `0x1001e590` `.data` — `MainMap`
+- `0x1001e598` `.data` — `lb_Sail2Island`
+- `0x1001e5a8` `.data` — `MainMap`
+- `0x1001e5b0` `.data` — `#t_MapArmada#`
+- `0x1001e5c0` `.data` — `#t_MapFleet#`
+- `0x1001e5d0` `.data` — `white_messages.tga`
+- `0x1001e5e4` `.data` — `map_message_sprite`
+- `0x1001e5f8` `.data` — `MainMap`
+- `0x1001e604` `.data` — `RESOURCE\IMAGES\MAP\map.dat`
+- `0x1001e620` `.data` — `Error`
+- `0x1001e628` `.data` — `Init (DWORD*)_API_2D->SpriteLock(map_open) return < 10000`
+- `0x1001e664` `.data` — `t_HullStarted`
+- `0x1001e674` `.data` — `t_RigStarted`
+- `0x1001e684` `.data` — `t_CantRepairPlanks`
+- `0x1001e698` `.data` — `t_CantRepairSailcloth`
+- `0x1001e6b0` `.data` — `t_CantRepairDamages`
+- `0x1001e6c4` `.data` — `t_CantRepairSkill`
+- `0x1001e6d8` `.data` — `RESOURCE\INI\mapparam.ini`
+- `0x1001e6f4` `.data` — `pattern%d`
+- `0x1001e700` `.data` — `MapPatterns`
+- `0x1001e70c` `.data` — `%d,%d,%d,%d,%d,%d`
+- `0x1001e720` `.data` — `Pattern%s`
+- `0x1001e72c` `.data` — `map%d`
+- `0x1001e738` `.data` — `%d`
+- `0x1001e73c` `.data` — `%d,%d`
+- `0x1001e744` `.data` — `dxdy`
+- `0x1001e74c` `.data` — `PatternIsland`
+- `0x1001e75c` `.data` — `map%d`
+- `0x1001e764` `.data` — `PatternIsland`
+- `0x1001e778` `.data` — `%d`
+- `0x1001e77c` `.data` — `RESOURCE\INI\mapparam.ini`
+- `0x1001e798` `.data` — `%d`
+- `0x1001e79c` `.data` — `first_start`
+- `0x1001e7a8` `.data` — `Common`
+- `0x1001e7b0` `.data` — `%d`
+- `0x1001e7b4` `.data` — `nummessages`
+- `0x1001e7c0` `.data` — `Messages`
+- `0x1001e7cc` `.data` — `message%d`
+- `0x1001e7d8` `.data` — `Messages`
+- `0x1001e7e4` `.data` — `%d`
+- `0x1001e7ec` `.data` — `#months#`
+- `0x1001e7fc` `.data` — `RESOURCE\INI\mapparam.ini`
+- `0x1001e818` `.data` — `%f,%f`
+- `0x1001e820` `.data` — `pnt`
+- `0x1001e824` `.data` — `Common`
+- `0x1001e82c` `.data` — `%f,%f`
+- `0x1001e834` `.data` — `map_shift`
+- `0x1001e840` `.data` — `Common`
+- `0x1001e848` `.data` — `%d`
+- `0x1001e84c` `.data` — `crew_angry_event_message`
+- `0x1001e868` `.data` — `Common`
+- `0x1001e870` `.data` — `RESOURCE\INI\mapparam.ini`
+- `0x1001e88c` `.data` — `RESOURCE\WORLDS\islands_x.idf`
+- `0x1001e8ac` `.data` — `islands`
+- `0x1001e8b4` `.data` — `Islands`
+- `0x1001e8bc` `.data` — `name`
+- `0x1001e8c4` `.data` — `%d`
+- `0x1001e8cc` `.data` — `%d,%d,%d`
+- `0x1001e8d8` `.data` — `map_cell`
+- `0x1001e8e4` `.data` — `class`
+- `0x1001e8ec` `.data` — `town`
+- `0x1001e8f4` `.data` — `%d`
+- `0x1001e8f8` `.data` — `nation`
+- `0x1001e900` `.data` — `RESOURCE\TEXTS\%s\GOODS\ISLANDS\%s.txt`
+- `0x1001e928` `.data` — `RESOURCE\TEXTS\%s\GOODS\ISLANDS\%s.nme`
+- `0x1001e950` `.data` — `RESOURCE\INI\mapparam.ini`
+- `0x1001e96c` `.data` — `%d`
+- `0x1001e970` `.data` — `numanchors`
+- `0x1001e97c` `.data` — `Anchors`
+- `0x1001e984` `.data` — `anchor%d`
+- `0x1001e990` `.data` — `Anchors`
+- `0x1001e998` `.data` — `%d`
+- `0x1001e9a4` `.data` — `Error`
+- `0x1001e9ac` `.data` — `ShowIslandCell (DWORD*)_API_2D->SpriteLock(sprite) return < 10000`
+- `0x1001e9f0` `.data` — `Error`
+- `0x1001e9f8` `.data` — `ShowIslandCell (DWORD*)_API_2D->SpriteLock(map_open) return < 10000`
+- `0x1001ea3c` `.data` — `Error`
+- `0x1001ea44` `.data` — `ShowCell (DWORD*)_API_2D->SpriteLock(sprite) return < 10000`
+- `0x1001ea80` `.data` — `Error`
+- `0x1001ea88` `.data` — `ShowCell (DWORD*)_API_2D->SpriteLock(map_open) return < 10000`
+- `0x1001eac8` `.data` — `avilia`
+- `0x1001ead0` `.data` — `Belflor`
+- `0x1001ead8` `.data` — `Highrock`
+- `0x1001eae4` `.data` — `Map`
+- `0x1001eae8` `.data` — `Map`
+- `0x1001eaec` `.data` — `sll`
+- `0x1001eaf0` `.data` — `Planks`
+- `0x1001eaf8` `.data` — `Sailcloth`
+- `0x1001eb04` `.data` — `%s\n`
+- `0x1001eb08` `.data` — `%s\n`
+- `0x1001eb0c` `.data` — `%s\n`
+- `0x1001eb10` `.data` — `%s\n`
+- `0x1001eb14` `.data` — `CMainMap::StartNewSector(long island); api_core == NULL`
+- `0x1001eb58` `.data` — `#map%s#`
+- `0x1001eb60` `.data` — `#map%s#`
+- `0x1001eb68` `.data` — `mapattack`
+- `0x1001eb74` `.data` — `mapattack`
+- `0x1001eb80` `.data` — `mapenemy`
+- `0x1001eb8c` `.data` — `mapship`
+- `0x1001eb94` `.data` — `mapattack`
+- `0x1001eba0` `.data` — `mapship`
+- `0x1001eba8` `.data` — `mapattack`
+- `0x1001ebb4` `.data` — `mapenemy`
+- `0x1001ebc0` `.data` — `#MapMessageWAR#`
+- `0x1001ebd0` `.data` — `#map%s#`
+- `0x1001ebd8` `.data` — `#map%s#`
+- `0x1001ebe0` `.data` — `#map%s1#`
+- `0x1001ebec` `.data` — `#MapMessageShips#`
+- `0x1001ec00` `.data` — `#mapships_%d#`
+- `0x1001ec10` `.data` — `#pattern%d#`
+- `0x1001ec1c` `.data` — `#MapMessageAttack#`
+- `0x1001ec30` `.data` — `#attack%d#`
+- `0x1001ec3c` `.data` — `#map%s#`
+- `0x1001ec44` `.data` — `#map%s#`
+- `0x1001ec4c` `.data` — `#MapparamIslandNoNation#`
+- `0x1001ec68` `.data` — `mapisland`
+- `0x1001ec74` `.data` — `%d %s`
+- `0x1001ec84` `.data` — `%d %s\n%d:0%d %s`
+- `0x1001ec9c` `.data` — `%d %s\n%d:%d %s`
+- `0x1001ecac` `.data` — `mapweek`
+- `0x1001ecb4` `.data` — `WICKED`
+- `0x1001ecbc` `.data` — `%s`
+- `0x1001ecc0` `.data` — `WICKED`
+- `0x1001ecc8` `.data` — `%s`
+- `0x1001eccc` `.data` — `click`
+- `0x1001ecd4` `.data` — `click`
+- `0x1001ecdc` `.data` — `click`
+- `0x1001ece4` `.data` — `click`
+- `0x1001ecec` `.data` — `mapevent2`
+- `0x1001ecf8` `.data` — `pay_yes`
+- `0x1001ed00` `.data` — `pay_no`
+- `0x1001ed08` `.data` — `BuntR1`
+- `0x1001ed18` `.data` — `%s`
+- `0x1001ed1c` `.data` — `%s`
+- `0x1001ed20` `.data` — `yakor`
+- `0x1001ed30` `.data` — `.PAD`
+- `0x1001ed50` `.data` — `.PAX`
+- `0x1001ed58` `.data` — `-nor`
+- `0x1001ed6c` `.data` — `-hi`
+- `0x1001ed80` `.data` — `-down`
+- `0x1001ed94` `.data` — `-dis`
+- `0x1001edc0` `.data` — `down-line`
+- `0x1001edd0` `.data` — `left-line`
+- `0x1001ede0` `.data` — `right-line`
+- `0x1001edf0` `.data` — `up-left-ugol`
+- `0x1001ee00` `.data` — `up-right-ugol`
+- `0x1001ee10` `.data` — `down-left-ugol`
+- `0x1001ee20` `.data` — `down-right-ugol`
+- `0x1001ee30` `.data` — `left`
+- `0x1001ee40` `.data` — `line`
+- `0x1001ee50` `.data` — `center`
+- `0x1001ee60` `.data` — `right`
+- `0x1001ee80` `.data` — `down`
+- `0x1001ee90` `.data` — `vline`
+- `0x1001eea0` `.data` — `RESOURCE\INI\map.ini`
+- `0x1001eeb8` `.data` — `ERROR: Not found INI\map.ini\n`
+- `0x1001eed8` `.data` — `PATH`
+- `0x1001eee0` `.data` — `Common`
+- `0x1001eee8` `.data` — `cursor`
+- `0x1001eef0` `.data` — `Common`
+- `0x1001eef8` `.data` — `trans_137.tga`
+- `0x1001ef08` `.data` — `white_137.tga`
+- `0x1001ef18` `.data` — `scroll_up`
+- `0x1001ef24` `.data` — `Common`
+- `0x1001ef2c` `.data` — `-nor.tga`
+- `0x1001ef38` `.data` — `-hi.tga`
+- `0x1001ef40` `.data` — `-down.tga`
+- `0x1001ef4c` `.data` — `scroll_down`
+- `0x1001ef58` `.data` — `Common`
+- `0x1001ef60` `.data` — `-nor.tga`
+- `0x1001ef6c` `.data` — `-hi.tga`
+- `0x1001ef74` `.data` — `-down.tga`
+- `0x1001ef80` `.data` — `scroll_polzun%d`
+- `0x1001ef90` `.data` — `Common`
+- `0x1001ef98` `.data` — `FACES\face%d.tga`
+- `0x1001efac` `.data` — `Color_%s`
+- `0x1001efb8` `.data` — `Common`
+- `0x1001efc0` `.data` — `frames\%s%d.tga`
+- `0x1001efd0` `.data` — `frames\decor\%s%d.tga`
+- `0x1001efe8` `.data` — `%d,%d,%d,%d`
+- `0x1001eff4` `.data` — `%d,%d,%d,%d,%d`
+- `0x1001f004` `.data` — `map`
+- `0x1001f008` `.data` — `xo:`
+- `0x1001f010` `.data` — `%d`
+- `0x1001f014` `.data` — `yo:`
+- `0x1001f01c` `.data` — `%d`
+- `0x1001f020` `.data` — `xl:`
+- `0x1001f028` `.data` — `%d`
+- `0x1001f02c` `.data` — `yl:`
+- `0x1001f034` `.data` — `%d`
+- `0x1001f038` `.data` — `xr:`
+- `0x1001f040` `.data` — `%d`
+- `0x1001f044` `.data` — `yr:`
+- `0x1001f04c` `.data` — `%d`
+- `0x1001f050` `.data` — `font:"`
+- `0x1001f05c` `.data` — `%d,%d`
+- `0x1001f064` `.data` — `file:"`
+- `0x1001f070` `.data` — `rgb:"`
+- `0x1001f078` `.data` — `%d,%d,%d`
+- `0x1001f084` `.data` — `txt:"`
+- `0x1001f090` `.data` — `run:"`
+- `0x1001f09c` `.data` — `rgbfont:"`
+- `0x1001f0a8` `.data` — `%d,%d,%d`
+- `0x1001f0b4` `.data` — `font:"`
+- `0x1001f0c0` `.data` — `%d,%d`
+- `0x1001f0c8` `.data` — `type:`
+- `0x1001f0d4` `.data` — `%d`
+- `0x1001f0d8` `.data` — `shadow:`
+- `0x1001f0e4` `.data` — `%d`
+- `0x1001f0e8` `.data` — `dx:`
+- `0x1001f0f0` `.data` — `%d`
+- `0x1001f0f4` `.data` — `dy:`
+- `0x1001f0fc` `.data` — `%d`
+- `0x1001f100` `.data` — `rgb:"`
+- `0x1001f108` `.data` — `%d,%d,%d`
+- `0x1001f114` `.data` — `rgb1:"`
+- `0x1001f11c` `.data` — `%d,%d,%d`
+- `0x1001f128` `.data` — `font:"`
+- `0x1001f134` `.data` — `%d,%d`
+- `0x1001f13c` `.data` — `txt:"`
+- `0x1001f148` `.data` — `dx:`
+- `0x1001f150` `.data` — `%d`
+- `0x1001f154` `.data` — `dy:`
+- `0x1001f15c` `.data` — `%d`
+- `0x1001f160` `.data` — `xo:`
+- `0x1001f164` `.data` — `yo:`
+- `0x1001f168` `.data` — `xl:`
+- `0x1001f16c` `.data` — `yl:`
+- `0x1001f170` `.data` — `xr:`
+- `0x1001f174` `.data` — `yr:`
+- `0x1001f178` `.data` — `rgb:"`
+- `0x1001f180` `.data` — `%d,%d,%d`
+- `0x1001f18c` `.data` — `rgbfont:"`
+- `0x1001f198` `.data` — `%d,%d,%d`
+- `0x1001f1a4` `.data` — `%d`
+- `0x1001f1a8` `.data` — `%d`
+- `0x1001f1ac` `.data` — `font:"`
+- `0x1001f1b8` `.data` — `%d,%d`
+- `0x1001f1c0` `.data` — `file:"`
+- `0x1001f1cc` `.data` — `%s%s.tga`
+- `0x1001f1d8` `.data` — `type:`
+- `0x1001f1e4` `.data` — `%d`
+- `0x1001f1e8` `.data` — `txt1:"`
+- `0x1001f1f4` `.data` — `txt:"`
+- `0x1001f200` `.data` — `A%sA`
+- `0x1001f208` `.data` — `%s`
+- `0x1001f20c` `.data` — `dx:`
+- `0x1001f210` `.data` — `%d`
+- `0x1001f214` `.data` — `dy:`
+- `0x1001f218` `.data` — `%d`
+- `0x1001f21c` `.data` — `run:"`
+- `0x1001f228` `.data` — `rgbn:"`
+- `0x1001f230` `.data` — `%d,%d,%d`
+- `0x1001f23c` `.data` — `rgba:"`
+- `0x1001f244` `.data` — `%d,%d,%d`
+- `0x1001f250` `.data` — `rgbd:"`
+- `0x1001f258` `.data` — `%d,%d,%d`
+- `0x1001f264` `.data` — `rgbi:"`
+- `0x1001f26c` `.data` — `%d,%d,%d`
+- `0x1001f278` `.data` — `rgbfont:"`
+- `0x1001f284` `.data` — `%d,%d,%d`
+- `0x1001f290` `.data` — `%s`
+- `0x1001f294` `.data` — `%s`
+- `0x1001f298` `.data` — `%d,%d,%d,%d,%d,%d,%d,%d`
+- `0x1001f2e8` `.data` — `February`
+- `0x1001f2f4` `.data` — `March`
+- `0x1001f2fc` `.data` — `April`
+- `0x1001f304` `.data` — `May`
+- `0x1001f308` `.data` — `June`
+- `0x1001f310` `.data` — `July`
+- `0x1001f318` `.data` — `August`
+- `0x1001f320` `.data` — `September`
+- `0x1001f32c` `.data` — `October`
+- `0x1001f334` `.data` — `November`
+- `0x1001f340` `.data` — `December`
+- `0x1001f34c` `.data` — `%s %d, %d, %d.%d`
+- `0x1001f360` `.data` — `RESOURCE\WORLDS\ships.idf`
+- `0x1001f37c` `.data` — `class`
+- `0x1001f384` `.data` — `%d`
+- `0x1001f388` `.data` — `class`
+- `0x1001f390` `.data` — `%d`
+- `0x1001f394` `.data` — `name`
+- `0x1001f39c` `.data` — `type`
+- `0x1001f3a4` `.data` — `%d`
+- `0x1001f3a8` `.data` — `capacity`
+- `0x1001f3b4` `.data` — `%d`
+- `0x1001f3b8` `.data` — `maxcrew`
+- `0x1001f3c0` `.data` — `%d`
+- `0x1001f3c4` `.data` — `mincrew`
+- `0x1001f3cc` `.data` — `%d`
+- `0x1001f3d0` `.data` — `length`
+- `0x1001f3d8` `.data` — `%f`
+- `0x1001f3dc` `.data` — `speedrate`
+- `0x1001f3e8` `.data` — `%f`
+- `0x1001f3ec` `.data` — `turnrate`
+- `0x1001f3f8` `.data` — `%d`
+- `0x1001f3fc` `.data` — `hitpoint`
+- `0x1001f408` `.data` — `%d,%d`
+- `0x1001f410` `.data` — `draft`
+- `0x1001f418` `.data` — `%d`
+- `0x1001f41c` `.data` — `damagemin`
+- `0x1001f428` `.data` — `%d,%d,%d`
+- `0x1001f434` `.data` — `cannonback`
+- `0x1001f440` `.data` — `%d`
+- `0x1001f444` `.data` — `cannonforward`
+- `0x1001f454` `.data` — `%d`
+- `0x1001f458` `.data` — `cannonstotal`
+- `0x1001f468` `.data` — `%d`
+- `0x1001f46c` `.data` — `buyprice`
+- `0x1001f478` `.data` — `%d`
+- `0x1001f47c` `.data` — `sellprice`
+- `0x1001f488` `.data` — `%d`
+- `0x1001f48c` `.data` — `weapon_type`
+- `0x1001f498` `.data` — `%d,%d,%d`
+- `0x1001f4a4` `.data` — `deckcannons`
+- `0x1001f4b0` `.data` — `filename`
+- `0x1001f4bc` `.data` — `RESOURCE\WORLDS\cannons.idf`
+- `0x1001f4d8` `.data` — `name`
+- `0x1001f4e0` `.data` — `filename`
+- `0x1001f4ec` `.data` — `%d`
+- `0x1001f4f0` `.data` — `firerange`
+- `0x1001f4fc` `.data` — `%f`
+- `0x1001f500` `.data` — `damage`
+- `0x1001f508` `.data` — `%d`
+- `0x1001f50c` `.data` — `reloadtime`
+- `0x1001f518` `.data` — `%d`
+- `0x1001f51c` `.data` — `weight`
+- `0x1001f524` `.data` — `%d`
+- `0x1001f528` `.data` — `price`
+- `0x1001f530` `.data` — `%d,%d,%d,%d,%d`
+- `0x1001f540` `.data` — `params`
+- `0x1001f548` `.data` — `filename`
+- `0x1001f554` `.data` — `RESOURCE\WORLDS\shells.idf`
+- `0x1001f570` `.data` — `shelltypes`
+- `0x1001f57c` `.data` — `%d`
+- `0x1001f580` `.data` — `class`
+- `0x1001f588` `.data` — `shell%d`
+- `0x1001f590` `.data` — `%d`
+- `0x1001f594` `.data` — `hull`
+- `0x1001f59c` `.data` — `%d`
+- `0x1001f5a0` `.data` — `rigging`
+- `0x1001f5a8` `.data` — `%d`
+- `0x1001f5ac` `.data` — `crew`
+- `0x1001f5b4` `.data` — `%d`
+- `0x1001f5b8` `.data` — `weight`
+- `0x1001f5c0` `.data` — `%d`
+- `0x1001f5c4` `.data` — `buy`
+- `0x1001f5c8` `.data` — `%d`
+- `0x1001f5cc` `.data` — `sell`
+- `0x1001f5d4` `.data` — `%d`
+- `0x1001f5d8` `.data` — `rangeadjust`
+- `0x1001f5e4` `.data` — `filename`
+- `0x1001f5f0` `.data` — `RESOURCE\WORLDS\nations.idf`
+- `0x1001f60c` `.data` — `name`
+- `0x1001f614` `.data` — `filename`
+- `0x1001f620` `.data` — `text`
+- `0x1001f628` `.data` — `music`
+- `0x1001f630` `.data` — `RESOURCE\WORLDS\crew.idf`
+- `0x1001f64c` `.data` — `crewtypes`
+- `0x1001f658` `.data` — `%d`
+- `0x1001f65c` `.data` — `class`
+- `0x1001f664` `.data` — `crew%d`
+- `0x1001f66c` `.data` — `%d`
+- `0x1001f670` `.data` — `buy`
+- `0x1001f674` `.data` — `RESOURCE\WORLDS\officer.idf`
+- `0x1001f690` `.data` — `name`
+- `0x1001f698` `.data` — `%d`
+- `0x1001f69c` `.data` — `class`
+- `0x1001f6a4` `.data` — `%d`
+- `0x1001f6a8` `.data` — `shipclass`
+- `0x1001f6b4` `.data` — `%d`
+- `0x1001f6b8` `.data` — `gradation`
+- `0x1001f6c4` `.data` — `%d`
+- `0x1001f6c8` `.data` — `min`
+- `0x1001f6cc` `.data` — `%d`
+- `0x1001f6d0` `.data` — `max`
+- `0x1001f6d4` `.data` — `%d`
+- `0x1001f6d8` `.data` — `Salary`
+- `0x1001f6e0` `.data` — `text`
+- `0x1001f6e8` `.data` — `no_exits_text`
+- `0x1001f6f8` `.data` — `%s`
+- `0x1001f6fc` `.data` — `filename`
+- `0x1001f70c` `.data` — `RESOURCE\WORLDS\items.idf`
+- `0x1001f728` `.data` — `name`
+- `0x1001f730` `.data` — `filename`
+- `0x1001f73c` `.data` — `%s`
+- `0x1001f740` `.data` — `description`
+- `0x1001f74c` `.data` — `%s`
+- `0x1001f750` `.data` — `RESOURCE\WORLDS\skills.idf`
+- `0x1001f76c` `.data` — `name`
+- `0x1001f774` `.data` — `%s`
+- `0x1001f778` `.data` — `filename`
+- `0x1001f784` `.data` — `%d`
+- `0x1001f788` `.data` — `upgrade_per_point`
+- `0x1001f79c` `.data` — `%d`
+- `0x1001f7a0` `.data` — `min_value`
+- `0x1001f7ac` `.data` — `%d`
+- `0x1001f7b0` `.data` — `max_value`
+- `0x1001f7bc` `.data` — `%s`
+- `0x1001f7c0` `.data` — `text`
+- `0x1001f7c8` `.data` — `RESOURCE\WORLDS\islands_x.idf`
+- `0x1001f7e8` `.data` — `name`
+- `0x1001f7f0` `.data` — `class`
+- `0x1001f7f8` `.data` — `%d`
+- `0x1001f7fc` `.data` — `map_cell`
+- `0x1001f808` `.data` — `%d,%d,%d`
+- `0x1001f814` `.data` — `type`
+- `0x1001f81c` `.data` — `trade_name`
+- `0x1001f828` `.data` — `town`
+- `0x1001f830` `.data` — `%d`
+- `0x1001f834` `.data` — `nation`
+- `0x1001f83c` `.data` — `ERROR: Check ships.idf\n`
+- `0x1001f854` `.data` — `ERROR: Check cannons.idf\n`
+- `0x1001f870` `.data` — `ERROR: Check Nations.idf\n`
+- `0x1001f88c` `.data` — `ERROR: Check officers.idf\n`
+- `0x1001f8a8` `.data` — `ERROR: Check items.idf\n`
+- `0x1001f8c0` `.data` — `ERROR: Check skills.idf\n`
+- `0x1001f8dc` `.data` — `ERROR: Check islands_x.idf\n`
+- `0x1001f8f8` `.data` — `click`
+- `0x1001f900` `.data` — `ABCD`
+- `0x1001f908` `.data` — `.,;:"'()^%$!?<>&`
+- `0x1001f91c` `.data` — `%d`
+- `0x1001f924` `.data` — `RESOURCE\TEXTS\%s\INI\interface.ini`
+- `0x1001f950` `.data` — `main`
+- `0x1001f95c` `.data` — `#%s#`
+- `0x1001f964` `.data` — `#%s#`
+- `0x1001f978` `.data` — `%d,%d,%d,%d`
+- `0x1001f984` `.data` — `%d,%d,%d,%d,%s`
+- `0x1001f994` `.data` — `%d,%d,%d,%d`
+- `0x1001f9a0` `.data` — `%d,%d,%d,%d,%s`
+- `0x1001f9b0` `.data` — `%d,%d`
+- `0x1001f9b8` `.data` — `ERROR: Newfont - API || API2D == NULL\n`
+- `0x1001f9e0` `.data` — `RESOURCE\INI\`
+- `0x1001f9f0` `.data` — `fonts.ini`
+- `0x1001f9fc` `.data` — `%f,%d,%d,%s`
+- `0x1001fa08` `.data` — `seadogs`
+- `0x1001fa44` `.data` — `%s%s`
+- `0x1001fa4c` `.data` — `%s%s`
+- `0x1001fa58` `.data` — `w+b`
+
+## Marker.dll
+
+`ref/MODULES/Marker.dll` — strings: 0
+
+_No game strings found._
+
+## MENU.dll
+
+`ref/MODULES/MENU.dll` — strings: 682
+
+- `0x1001b040` `.data` — `RESOURCE\INI\controls.ini`
+- `0x1001b05c` `.data` — `control%d`
+- `0x1001b068` `.data` — `Controls`
+- `0x1001b074` `.data` — `%d,%d,%d,%d,%d`
+- `0x1001b084` `.data` — `background`
+- `0x1001b090` `.data` — `Credits`
+- `0x1001b098` `.data` — `title%d`
+- `0x1001b0a0` `.data` — `Credits`
+- `0x1001b0a8` `.data` — `RESOURCE\TEXTS\%s\INI\credits.ini`
+- `0x1001b0cc` `.data` — `rect_credits`
+- `0x1001b0dc` `.data` — `Credits`
+- `0x1001b0e4` `.data` — `%d`
+- `0x1001b0e8` `.data` — `default_dy`
+- `0x1001b0f4` `.data` — `Credits`
+- `0x1001b0fc` `.data` — `%f`
+- `0x1001b100` `.data` — `deltatime_div`
+- `0x1001b110` `.data` — `Credits`
+- `0x1001b118` `.data` — `s_credits%d`
+- `0x1001b124` `.data` — `Credits`
+- `0x1001b12c` `.data` — `s_credits%d`
+- `0x1001b138` `.data` — `Credits`
+- `0x1001b140` `.data` — `lb_Exit`
+- `0x1001b148` `.data` — `Credits`
+- `0x1001b150` `.data` — `background`
+- `0x1001b15c` `.data` — `KeyControls`
+- `0x1001b168` `.data` — `lb_Ok`
+- `0x1001b170` `.data` — `KeyControls`
+- `0x1001b17c` `.data` — `lb_Default`
+- `0x1001b188` `.data` — `KeyControls`
+- `0x1001b194` `.data` — `lb_ScrollUp`
+- `0x1001b1a0` `.data` — `KeyControls`
+- `0x1001b1ac` `.data` — `lb_ScrollDown`
+- `0x1001b1bc` `.data` — `KeyControls`
+- `0x1001b1c8` `.data` — `EditControlsDesc`
+- `0x1001b1dc` `.data` — `KeyControls`
+- `0x1001b1e8` `.data` — `EditControlsKeys`
+- `0x1001b1fc` `.data` — `KeyControls`
+- `0x1001b208` `.data` — `rect_controls`
+- `0x1001b218` `.data` — `KeyControls`
+- `0x1001b224` `.data` — `title%d`
+- `0x1001b22c` `.data` — `KeyControls`
+- `0x1001b238` `.data` — `RESOURCE\INI\`
+- `0x1001b248` `.data` — `controls.ini`
+- `0x1001b258` `.data` — `#Key_%d#`
+- `0x1001b264` `.data` — `control%d`
+- `0x1001b270` `.data` — `KeyControls`
+- `0x1001b27c` `.data` — `%s`
+- `0x1001b280` `.data` — `%s or %s`
+- `0x1001b28c` `.data` — `RESOURCE\INI\`
+- `0x1001b29c` `.data` — `controls.ini`
+- `0x1001b2ac` `.data` — `control%d`
+- `0x1001b2b8` `.data` — `%d,%d,%d,%d,%d`
+- `0x1001b2c8` `.data` — `Controls`
+- `0x1001b2d4` `.data` — `ABCD`
+- `0x1001b2dc` `.data` — `%s`
+- `0x1001b2e0` `.data` — `ABCD`
+- `0x1001b2e8` `.data` — `%s`
+- `0x1001b2ec` `.data` — `background`
+- `0x1001b2f8` `.data` — `LoadGame`
+- `0x1001b304` `.data` — `lb_Load`
+- `0x1001b30c` `.data` — `LoadGame`
+- `0x1001b318` `.data` — `lb_Delete`
+- `0x1001b324` `.data` — `LoadGame`
+- `0x1001b330` `.data` — `lb_Exit`
+- `0x1001b338` `.data` — `LoadGame`
+- `0x1001b344` `.data` — `lb_ScrollUp`
+- `0x1001b350` `.data` — `SaveGame`
+- `0x1001b35c` `.data` — `lb_ScrollDown`
+- `0x1001b36c` `.data` — `SaveGame`
+- `0x1001b378` `.data` — `EditFiles`
+- `0x1001b384` `.data` — `LoadGame`
+- `0x1001b390` `.data` — `EditFileName`
+- `0x1001b3a0` `.data` — `SaveGame`
+- `0x1001b3ac` `.data` — `EditFileText`
+- `0x1001b3bc` `.data` — `SaveGame`
+- `0x1001b3c8` `.data` — `EditDesc`
+- `0x1001b3d4` `.data` — `SaveGame`
+- `0x1001b3e0` `.data` — `scroll_files`
+- `0x1001b3f0` `.data` — `LoadGame`
+- `0x1001b3fc` `.data` — `title%d`
+- `0x1001b404` `.data` — `LoadGame`
+- `0x1001b410` `.data` — `Ramka`
+- `0x1001b418` `.data` — `LoadGame`
+- `0x1001b424` `.data` — `IconsRect`
+- `0x1001b430` `.data` — `SaveGame`
+- `0x1001b43c` `.data` — `icon1`
+- `0x1001b444` `.data` — `SaveGame`
+- `0x1001b450` `.data` — `icon2`
+- `0x1001b458` `.data` — `SaveGame`
+- `0x1001b464` `.data` — `savesprite_rect`
+- `0x1001b474` `.data` — `SaveGame`
+- `0x1001b480` `.data` — `FileNameRect`
+- `0x1001b490` `.data` — `SaveGame`
+- `0x1001b49c` `.data` — `FileTextRect`
+- `0x1001b4ac` `.data` — `SaveGame`
+- `0x1001b4b8` `.data` — `#SaveTDelete#`
+- `0x1001b4c8` `.data` — `RESOURCE\SAVES\*.sav`
+- `0x1001b4e0` `.data` — `..\SAVES\%s.tga`
+- `0x1001b4f0` `.data` — `RESOURCE\SAVES\%s.txt`
+- `0x1001b50c` `.data` — `RESOURCE\SAVES\%s.sav`
+- `0x1001b524` `.data` — `RESOURCE\SAVES\%s.tga`
+- `0x1001b53c` `.data` — `RESOURCE\SAVES\%s.txt`
+- `0x1001b554` `.data` — `click`
+- `0x1001b55c` `.data` — `WICKED`
+- `0x1001b564` `.data` — `.sav`
+- `0x1001b570` `.data` — `click`
+- `0x1001b578` `.data` — `click`
+- `0x1001b580` `.data` — `ABCD`
+- `0x1001b588` `.data` — `%s`
+- `0x1001b590` `.data` — `background`
+- `0x1001b59c` `.data` — `MainMenu`
+- `0x1001b5a8` `.data` — `title%d`
+- `0x1001b5b0` `.data` — `MainMenu`
+- `0x1001b5bc` `.data` — `Ramka`
+- `0x1001b5c4` `.data` — `MainMenu`
+- `0x1001b5d0` `.data` — `lb_NewGame`
+- `0x1001b5dc` `.data` — `MainMenu`
+- `0x1001b5e8` `.data` — `lb_LoadGame`
+- `0x1001b5f4` `.data` — `MainMenu`
+- `0x1001b600` `.data` — `lb_SaveGame`
+- `0x1001b60c` `.data` — `MainMenu`
+- `0x1001b618` `.data` — `lb_resumegame`
+- `0x1001b628` `.data` — `MainMenu`
+- `0x1001b634` `.data` — `lb_Options`
+- `0x1001b640` `.data` — `MainMenu`
+- `0x1001b64c` `.data` — `lb_Credits`
+- `0x1001b658` `.data` — `MainMenu`
+- `0x1001b664` `.data` — `lb_Exit`
+- `0x1001b66c` `.data` — `MainMenu`
+- `0x1001b678` `.data` — `t_Exit`
+- `0x1001b680` `.data` — `MainMenu`
+- `0x1001b68c` `.data` — `t_NewGame`
+- `0x1001b698` `.data` — `MainMenu`
+- `0x1001b6a4` `.data` — `RESOURCE\IMAGES\MAP\map.dat`
+- `0x1001b6c0` `.data` — `RESOURCE\INI\mapparam.ini`
+- `0x1001b6dc` `.data` — `RESOURCE\IMAGES\MAP\map.dat`
+- `0x1001b6f8` `.data` — `RESOURCE\IMAGES\MAP\map.cpy`
+- `0x1001b714` `.data` — `RESOURCE\INI\mapparam.ini`
+- `0x1001b730` `.data` — `RESOURCE\INI\mapparam.cpy`
+- `0x1001b760` `.data` — `-nor`
+- `0x1001b774` `.data` — `-hi`
+- `0x1001b788` `.data` — `-down`
+- `0x1001b79c` `.data` — `-dis`
+- `0x1001b7bc` `.data` — `Jonh Gorynuch`
+- `0x1001b7e8` `.data` — `up-line`
+- `0x1001b7f8` `.data` — `down-line`
+- `0x1001b808` `.data` — `left-line`
+- `0x1001b818` `.data` — `right-line`
+- `0x1001b828` `.data` — `up-left-ugol`
+- `0x1001b838` `.data` — `up-right-ugol`
+- `0x1001b848` `.data` — `down-left-ugol`
+- `0x1001b858` `.data` — `down-right-ugol`
+- `0x1001b868` `.data` — `left`
+- `0x1001b878` `.data` — `line`
+- `0x1001b888` `.data` — `center`
+- `0x1001b898` `.data` — `right`
+- `0x1001b8b8` `.data` — `down`
+- `0x1001b8c8` `.data` — `vline`
+- `0x1001b8d8` `.data` — `ENGLISH`
+- `0x1001b8e0` `.data` — `RESOURCE\INI\menu.ini`
+- `0x1001b8f8` `.data` — `ERROR: Not found INI\ENGLISH\menu.ini\n`
+- `0x1001b920` `.data` — `PATH`
+- `0x1001b928` `.data` — `Common`
+- `0x1001b930` `.data` — `cursor`
+- `0x1001b938` `.data` — `Common`
+- `0x1001b940` `.data` — `trans_137.tga`
+- `0x1001b950` `.data` — `white_137.tga`
+- `0x1001b960` `.data` — `scroll_up`
+- `0x1001b96c` `.data` — `Common`
+- `0x1001b974` `.data` — `-nor.tga`
+- `0x1001b980` `.data` — `-hi.tga`
+- `0x1001b988` `.data` — `-down.tga`
+- `0x1001b994` `.data` — `scroll_down`
+- `0x1001b9a0` `.data` — `Common`
+- `0x1001b9a8` `.data` — `-nor.tga`
+- `0x1001b9b4` `.data` — `-hi.tga`
+- `0x1001b9bc` `.data` — `-down.tga`
+- `0x1001b9c8` `.data` — `scroll_polzun%d`
+- `0x1001b9d8` `.data` — `Common`
+- `0x1001b9e0` `.data` — `frames\%s%d.tga`
+- `0x1001b9f0` `.data` — `frames\decor\%s%d.tga`
+- `0x1001ba08` `.data` — `%d,%d,%d,%d`
+- `0x1001ba14` `.data` — `%d,%d,%d,%d,%d`
+- `0x1001ba24` `.data` — `FACES\`
+- `0x1001ba2c` `.data` — `face0.tga`
+- `0x1001ba38` `.data` — `Main`
+- `0x1001ba40` `.data` — `Main`
+- `0x1001ba48` `.data` — `sll`
+- `0x1001ba4c` `.data` — `xo:`
+- `0x1001ba54` `.data` — `%d`
+- `0x1001ba58` `.data` — `yo:`
+- `0x1001ba60` `.data` — `%d`
+- `0x1001ba64` `.data` — `xl:`
+- `0x1001ba6c` `.data` — `%d`
+- `0x1001ba70` `.data` — `yl:`
+- `0x1001ba78` `.data` — `%d`
+- `0x1001ba7c` `.data` — `xr:`
+- `0x1001ba84` `.data` — `%d`
+- `0x1001ba88` `.data` — `yr:`
+- `0x1001ba90` `.data` — `%d`
+- `0x1001ba94` `.data` — `font:"`
+- `0x1001baa0` `.data` — `%d,%d`
+- `0x1001baa8` `.data` — `file:"`
+- `0x1001bab4` `.data` — `rgb:"`
+- `0x1001babc` `.data` — `%d,%d,%d`
+- `0x1001bac8` `.data` — `txt:"`
+- `0x1001bad4` `.data` — `run:"`
+- `0x1001bae0` `.data` — `rgbfont:"`
+- `0x1001baec` `.data` — `%d,%d,%d`
+- `0x1001baf8` `.data` — `font:"`
+- `0x1001bb04` `.data` — `%d,%d`
+- `0x1001bb0c` `.data` — `type:`
+- `0x1001bb18` `.data` — `%d`
+- `0x1001bb1c` `.data` — `shadow:`
+- `0x1001bb28` `.data` — `%d`
+- `0x1001bb2c` `.data` — `dx:`
+- `0x1001bb34` `.data` — `%d`
+- `0x1001bb38` `.data` — `dy:`
+- `0x1001bb40` `.data` — `%d`
+- `0x1001bb44` `.data` — `rgb:"`
+- `0x1001bb4c` `.data` — `%d,%d,%d`
+- `0x1001bb58` `.data` — `rgb1:"`
+- `0x1001bb60` `.data` — `%d,%d,%d`
+- `0x1001bb6c` `.data` — `font:"`
+- `0x1001bb78` `.data` — `%d,%d`
+- `0x1001bb80` `.data` — `txt:"`
+- `0x1001bb8c` `.data` — `dx:`
+- `0x1001bb94` `.data` — `%d`
+- `0x1001bb98` `.data` — `dy:`
+- `0x1001bba0` `.data` — `%d`
+- `0x1001bba4` `.data` — `xo:`
+- `0x1001bba8` `.data` — `yo:`
+- `0x1001bbac` `.data` — `xl:`
+- `0x1001bbb0` `.data` — `yl:`
+- `0x1001bbb4` `.data` — `xr:`
+- `0x1001bbb8` `.data` — `yr:`
+- `0x1001bbbc` `.data` — `rgb:"`
+- `0x1001bbc4` `.data` — `%d,%d,%d`
+- `0x1001bbd0` `.data` — `rgbfont:"`
+- `0x1001bbdc` `.data` — `%d,%d,%d`
+- `0x1001bbe8` `.data` — `%d`
+- `0x1001bbec` `.data` — `%d`
+- `0x1001bbf0` `.data` — `font:"`
+- `0x1001bbfc` `.data` — `%d,%d`
+- `0x1001bc04` `.data` — `file:"`
+- `0x1001bc10` `.data` — `%s%s.tga`
+- `0x1001bc1c` `.data` — `type:`
+- `0x1001bc28` `.data` — `%d`
+- `0x1001bc2c` `.data` — `txt1:"`
+- `0x1001bc38` `.data` — `txt:"`
+- `0x1001bc44` `.data` — `A%sA`
+- `0x1001bc4c` `.data` — `%s`
+- `0x1001bc50` `.data` — `dx:`
+- `0x1001bc54` `.data` — `%d`
+- `0x1001bc58` `.data` — `dy:`
+- `0x1001bc5c` `.data` — `%d`
+- `0x1001bc60` `.data` — `run:"`
+- `0x1001bc6c` `.data` — `rgbn:"`
+- `0x1001bc74` `.data` — `%d,%d,%d`
+- `0x1001bc80` `.data` — `rgba:"`
+- `0x1001bc88` `.data` — `%d,%d,%d`
+- `0x1001bc94` `.data` — `rgbd:"`
+- `0x1001bc9c` `.data` — `%d,%d,%d`
+- `0x1001bca8` `.data` — `rgbi:"`
+- `0x1001bcb0` `.data` — `%d,%d,%d`
+- `0x1001bcbc` `.data` — `rgbfont:"`
+- `0x1001bcc8` `.data` — `%d,%d,%d`
+- `0x1001bcd4` `.data` — `%s`
+- `0x1001bcd8` `.data` — `%s`
+- `0x1001bcdc` `.data` — `font:"`
+- `0x1001bce8` `.data` — `%d,%d`
+- `0x1001bcf0` `.data` — `txt:"`
+- `0x1001bcfc` `.data` — `dx:`
+- `0x1001bd04` `.data` — `%d`
+- `0x1001bd08` `.data` — `dy:`
+- `0x1001bd10` `.data` — `%d`
+- `0x1001bd14` `.data` — `xo:`
+- `0x1001bd18` `.data` — `yo:`
+- `0x1001bd1c` `.data` — `xl:`
+- `0x1001bd20` `.data` — `yl:`
+- `0x1001bd24` `.data` — `xr:`
+- `0x1001bd28` `.data` — `yr:`
+- `0x1001bd2c` `.data` — `rgb:"`
+- `0x1001bd34` `.data` — `%d,%d,%d`
+- `0x1001bd40` `.data` — `code:`
+- `0x1001bd48` `.data` — `%d`
+- `0x1001bd4c` `.data` — `key:`
+- `0x1001bd54` `.data` — `%d`
+- `0x1001bd58` `.data` — `%d`
+- `0x1001bd5c` `.data` — `%d`
+- `0x1001bd60` `.data` — `%d,%d,%d,%d,%d,%d,%d,%d`
+- `0x1001bd78` `.data` — `%d,%d,%d`
+- `0x1001bd84` `.data` — `Abelard`
+- `0x1001bd8c` `.data` — `Yon`
+- `0x1001bd90` `.data` — `Tancrede`
+- `0x1001bd9c` `.data` — `Varocher`
+- `0x1001bda8` `.data` — `Jean`
+- `0x1001bdb0` `.data` — `Eustache`
+- `0x1001bdbc` `.data` — `Begon`
+- `0x1001bdc4` `.data` — `Fouqueret`
+- `0x1001bdd0` `.data` — `Fromondin`
+- `0x1001bddc` `.data` — `Richard`
+- `0x1001bde4` `.data` — `Mainet`
+- `0x1001bdec` `.data` — `Beaudonnier`
+- `0x1001bdf8` `.data` — `Brantome`
+- `0x1001be04` `.data` — `Huidemar`
+- `0x1001be10` `.data` — `Richard`
+- `0x1001be18` `.data` — `Robert`
+- `0x1001be20` `.data` — `Turpin`
+- `0x1001be28` `.data` — `Galien`
+- `0x1001be30` `.data` — `Gaidon`
+- `0x1001be38` `.data` — `Fiebras`
+- `0x1001be40` `.data` — `Ayol`
+- `0x1001be48` `.data` — ` Bourbonne`
+- `0x1001be54` `.data` — ` Choisi`
+- `0x1001be5c` `.data` — ` Coligny`
+- `0x1001be68` `.data` — ` Ibelin`
+- `0x1001be70` `.data` — ` Bracieux`
+- `0x1001be7c` `.data` — ` Brienne`
+- `0x1001be88` `.data` — ` Choisi`
+- `0x1001be90` `.data` — ` Colemi`
+- `0x1001be98` `.data` — ` Coligny`
+- `0x1001bea4` `.data` — ` Cornaut`
+- `0x1001beb0` `.data` — ` Cressonsacq`
+- `0x1001bec0` `.data` — ` Fontaines`
+- `0x1001becc` `.data` — ` Frouville`
+- `0x1001bed8` `.data` — ` Fuligny`
+- `0x1001bee4` `.data` — ` Ham`
+- `0x1001beec` `.data` — ` Heumont`
+- `0x1001bef8` `.data` — ` Houdain`
+- `0x1001bf04` `.data` — ` Ibelin`
+- `0x1001bf0c` `.data` — ` Jenlain`
+- `0x1001bf18` `.data` — ` Joinville`
+- `0x1001bf24` `.data` — ` Jouy`
+- `0x1001bf2c` `.data` — `background`
+- `0x1001bf38` `.data` — `MessageBox`
+- `0x1001bf44` `.data` — `fon_rect`
+- `0x1001bf50` `.data` — `MessageBox`
+- `0x1001bf5c` `.data` — `EditText`
+- `0x1001bf68` `.data` — `MessageBox`
+- `0x1001bf74` `.data` — `lb_Yes`
+- `0x1001bf7c` `.data` — `MessageBox`
+- `0x1001bf88` `.data` — `lb_Ok`
+- `0x1001bf90` `.data` — `MessageBox`
+- `0x1001bf9c` `.data` — `lb_No`
+- `0x1001bfa4` `.data` — `MessageBox`
+- `0x1001bfb0` `.data` — `lb_Cancel`
+- `0x1001bfbc` `.data` — `MessageBox`
+- `0x1001bfc8` `.data` — `lb_Retry`
+- `0x1001bfd4` `.data` — `MessageBox`
+- `0x1001bfe0` `.data` — `ABCD`
+- `0x1001bfe8` `.data` — `%s`
+- `0x1001bfec` `.data` — `640x480`
+- `0x1001bff4` `.data` — `800x600`
+- `0x1001bffc` `.data` — `1024x768`
+- `0x1001c008` `.data` — `1280x1024`
+- `0x1001c014` `.data` — `background`
+- `0x1001c020` `.data` — `Options`
+- `0x1001c028` `.data` — `lb_SoundOn`
+- `0x1001c034` `.data` — `Options`
+- `0x1001c03c` `.data` — `lb_MusicOn`
+- `0x1001c048` `.data` — `Options`
+- `0x1001c050` `.data` — `lb_Aliasing`
+- `0x1001c05c` `.data` — `Options`
+- `0x1001c064` `.data` — `lb_Windowed`
+- `0x1001c070` `.data` — `Options`
+- `0x1001c078` `.data` — `lb_TextureLow`
+- `0x1001c088` `.data` — `Options`
+- `0x1001c090` `.data` — `lb_SwapMouseX`
+- `0x1001c0a0` `.data` — `Options`
+- `0x1001c0a8` `.data` — `lb_SwapMouseY`
+- `0x1001c0b8` `.data` — `Options`
+- `0x1001c0c0` `.data` — `lb_AutoSave`
+- `0x1001c0cc` `.data` — `Options`
+- `0x1001c0d4` `.data` — `change`
+- `0x1001c0dc` `.data` — `change`
+- `0x1001c0e4` `.data` — `change`
+- `0x1001c0ec` `.data` — `change`
+- `0x1001c0f4` `.data` — `change`
+- `0x1001c0fc` `.data` — `lb_16Bit`
+- `0x1001c108` `.data` — `Options`
+- `0x1001c110` `.data` — `lb_32Bit`
+- `0x1001c11c` `.data` — `Options`
+- `0x1001c124` `.data` — `change`
+- `0x1001c12c` `.data` — `change`
+- `0x1001c134` `.data` — `lb_SoundPos`
+- `0x1001c140` `.data` — `Options`
+- `0x1001c148` `.data` — `lb_MusicPos`
+- `0x1001c154` `.data` — `Options`
+- `0x1001c15c` `.data` — `lb_Gamma`
+- `0x1001c168` `.data` — `Options`
+- `0x1001c170` `.data` — `rect_polsun_left`
+- `0x1001c184` `.data` — `Options`
+- `0x1001c18c` `.data` — `rect_polsun_right`
+- `0x1001c1a0` `.data` — `Options`
+- `0x1001c1a8` `.data` — `p_polsun_left`
+- `0x1001c1b8` `.data` — `Options`
+- `0x1001c1c0` `.data` — `p_polsun_right`
+- `0x1001c1d0` `.data` — `Options`
+- `0x1001c1d8` `.data` — `polsun_sprite`
+- `0x1001c1e8` `.data` — `Options`
+- `0x1001c1f0` `.data` — `lb_Resolution`
+- `0x1001c200` `.data` — `Options`
+- `0x1001c208` `.data` — `change`
+- `0x1001c210` `.data` — `lb_Apply`
+- `0x1001c21c` `.data` — `Options`
+- `0x1001c224` `.data` — `lb_Exit`
+- `0x1001c22c` `.data` — `Options`
+- `0x1001c234` `.data` — `lb_Controls`
+- `0x1001c240` `.data` — `Options`
+- `0x1001c248` `.data` — `title%d`
+- `0x1001c250` `.data` — `Options`
+- `0x1001c258` `.data` — `vignette_sound`
+- `0x1001c268` `.data` — `Options`
+- `0x1001c270` `.data` — `vignette_music`
+- `0x1001c280` `.data` — `Options`
+- `0x1001c288` `.data` — `Ramka`
+- `0x1001c290` `.data` — `Options`
+- `0x1001c298` `.data` — `EditGamma`
+- `0x1001c2a4` `.data` — `Options`
+- `0x1001c2ac` `.data` — `t_GameType`
+- `0x1001c2bc` `.data` — `lb_Languages`
+- `0x1001c2cc` `.data` — `Options`
+- `0x1001c2d4` `.data` — `change`
+- `0x1001c2e0` `.data` — `lb_Devices`
+- `0x1001c2ec` `.data` — `Options`
+- `0x1001c2f4` `.data` — `change`
+- `0x1001c2fc` `.data` — `t_Apply`
+- `0x1001c304` `.data` — `Options`
+- `0x1001c30c` `.data` — `%.2f`
+- `0x1001c314` `.data` — `volume_test`
+- `0x1001c320` `.data` — `ABCD`
+- `0x1001c328` `.data` — `%s`
+- `0x1001c364` `.data` — `February`
+- `0x1001c370` `.data` — `March`
+- `0x1001c378` `.data` — `April`
+- `0x1001c380` `.data` — `May`
+- `0x1001c384` `.data` — `June`
+- `0x1001c38c` `.data` — `July`
+- `0x1001c394` `.data` — `August`
+- `0x1001c39c` `.data` — `September`
+- `0x1001c3a8` `.data` — `October`
+- `0x1001c3b0` `.data` — `November`
+- `0x1001c3bc` `.data` — `December`
+- `0x1001c3c8` `.data` — `%s %d, %d, %d.%d`
+- `0x1001c3fc` `.data` — `January`
+- `0x1001c41c` `.data` — `February`
+- `0x1001c43c` `.data` — `March`
+- `0x1001c45c` `.data` — `April`
+- `0x1001c47c` `.data` — `May`
+- `0x1001c49c` `.data` — `June`
+- `0x1001c4bc` `.data` — `July`
+- `0x1001c4dc` `.data` — `August`
+- `0x1001c4fc` `.data` — `September`
+- `0x1001c51c` `.data` — `October`
+- `0x1001c53c` `.data` — `November`
+- `0x1001c55c` `.data` — `December`
+- `0x1001c57c` `.data` — `background`
+- `0x1001c588` `.data` — `SaveGame`
+- `0x1001c594` `.data` — `lb_Save`
+- `0x1001c59c` `.data` — `SaveGame`
+- `0x1001c5a8` `.data` — `lb_Delete`
+- `0x1001c5b4` `.data` — `SaveGame`
+- `0x1001c5c0` `.data` — `lb_Exit`
+- `0x1001c5c8` `.data` — `SaveGame`
+- `0x1001c5d4` `.data` — `lb_ScrollUp`
+- `0x1001c5e0` `.data` — `SaveGame`
+- `0x1001c5ec` `.data` — `lb_ScrollDown`
+- `0x1001c5fc` `.data` — `SaveGame`
+- `0x1001c608` `.data` — `EditFiles`
+- `0x1001c614` `.data` — `SaveGame`
+- `0x1001c620` `.data` — `EditFileName`
+- `0x1001c630` `.data` — `SaveGame`
+- `0x1001c63c` `.data` — `EditFileText`
+- `0x1001c64c` `.data` — `SaveGame`
+- `0x1001c658` `.data` — `EditDesc`
+- `0x1001c664` `.data` — `SaveGame`
+- `0x1001c670` `.data` — `save_game`
+- `0x1001c67c` `.data` — `scroll_files`
+- `0x1001c68c` `.data` — `SaveGame`
+- `0x1001c698` `.data` — `title%d`
+- `0x1001c6a0` `.data` — `SaveGame`
+- `0x1001c6ac` `.data` — `Ramka`
+- `0x1001c6b4` `.data` — `SaveGame`
+- `0x1001c6c0` `.data` — `IconsRect`
+- `0x1001c6cc` `.data` — `SaveGame`
+- `0x1001c6d8` `.data` — `icon1`
+- `0x1001c6e0` `.data` — `SaveGame`
+- `0x1001c6ec` `.data` — `icon2`
+- `0x1001c6f4` `.data` — `SaveGame`
+- `0x1001c700` `.data` — `savesprite_rect`
+- `0x1001c710` `.data` — `SaveGame`
+- `0x1001c71c` `.data` — `FileNameRect`
+- `0x1001c72c` `.data` — `SaveGame`
+- `0x1001c738` `.data` — `FileTextRect`
+- `0x1001c748` `.data` — `SaveGame`
+- `0x1001c754` `.data` — `screenshot_rect`
+- `0x1001c764` `.data` — `SaveGame`
+- `0x1001c770` `.data` — `#SaveTDelete#`
+- `0x1001c780` `.data` — `#SaveTOverName#`
+- `0x1001c790` `.data` — `#SaveTOverwrite#`
+- `0x1001c7a4` `.data` — `RESOURCE\SAVES\*.sav`
+- `0x1001c7bc` `.data` — `..\SAVES\%s.tga`
+- `0x1001c7cc` `.data` — `RESOURCE\SAVES\%s.txt`
+- `0x1001c7e8` `.data` — `Open sea`
+- `0x1001c7f4` `.data` — `%s. %d %s`
+- `0x1001c800` `.data` — `\n%d %s\n`
+- `0x1001c808` `.data` — `RESOURCE\SAVES\%s.sav`
+- `0x1001c820` `.data` — `RESOURCE\SAVES\%s.tga`
+- `0x1001c838` `.data` — `RESOURCE\SAVES\%s.txt`
+- `0x1001c850` `.data` — `click`
+- `0x1001c858` `.data` — `WICKED`
+- `0x1001c860` `.data` — `RESOURCE\SAVES\%s.txt`
+- `0x1001c878` `.data` — `w+b`
+- `0x1001c87c` `.data` — `%s.sav`
+- `0x1001c888` `.data` — `RESOURCE\SAVES\%s.tga`
+- `0x1001c8a0` `.data` — `click`
+- `0x1001c8b0` `.data` — `ABCD`
+- `0x1001c8b8` `.data` — `%s`
+- `0x1001c8bc` `.data` — `RESOURCE\WORLDS\ships.idf`
+- `0x1001c8d8` `.data` — `class`
+- `0x1001c8e0` `.data` — `%d`
+- `0x1001c8e4` `.data` — `class`
+- `0x1001c8ec` `.data` — `%d`
+- `0x1001c8f0` `.data` — `name`
+- `0x1001c8f8` `.data` — `type`
+- `0x1001c900` `.data` — `%d`
+- `0x1001c904` `.data` — `capacity`
+- `0x1001c910` `.data` — `%d`
+- `0x1001c914` `.data` — `maxcrew`
+- `0x1001c91c` `.data` — `%d`
+- `0x1001c920` `.data` — `mincrew`
+- `0x1001c928` `.data` — `%d`
+- `0x1001c92c` `.data` — `length`
+- `0x1001c934` `.data` — `%f`
+- `0x1001c938` `.data` — `speedrate`
+- `0x1001c944` `.data` — `%f`
+- `0x1001c948` `.data` — `turnrate`
+- `0x1001c954` `.data` — `%d`
+- `0x1001c958` `.data` — `hitpoint`
+- `0x1001c964` `.data` — `%d,%d`
+- `0x1001c96c` `.data` — `draft`
+- `0x1001c974` `.data` — `%d`
+- `0x1001c978` `.data` — `damagemin`
+- `0x1001c984` `.data` — `%d,%d,%d`
+- `0x1001c990` `.data` — `cannonback`
+- `0x1001c99c` `.data` — `%d`
+- `0x1001c9a0` `.data` — `cannonforward`
+- `0x1001c9b0` `.data` — `%d`
+- `0x1001c9b4` `.data` — `cannonstotal`
+- `0x1001c9c4` `.data` — `%d`
+- `0x1001c9c8` `.data` — `buyprice`
+- `0x1001c9d4` `.data` — `%d`
+- `0x1001c9d8` `.data` — `sellprice`
+- `0x1001c9e4` `.data` — `%d`
+- `0x1001c9e8` `.data` — `weapon_type`
+- `0x1001c9f4` `.data` — `%d,%d,%d`
+- `0x1001ca00` `.data` — `deckcannons`
+- `0x1001ca0c` `.data` — `filename`
+- `0x1001ca18` `.data` — `RESOURCE\WORLDS\cannons.idf`
+- `0x1001ca34` `.data` — `name`
+- `0x1001ca3c` `.data` — `filename`
+- `0x1001ca48` `.data` — `%d`
+- `0x1001ca4c` `.data` — `firerange`
+- `0x1001ca58` `.data` — `%f`
+- `0x1001ca5c` `.data` — `damage`
+- `0x1001ca64` `.data` — `%d`
+- `0x1001ca68` `.data` — `reloadtime`
+- `0x1001ca74` `.data` — `%d`
+- `0x1001ca78` `.data` — `weight`
+- `0x1001ca80` `.data` — `%d`
+- `0x1001ca84` `.data` — `price`
+- `0x1001ca8c` `.data` — `%d,%d,%d,%d,%d`
+- `0x1001ca9c` `.data` — `params`
+- `0x1001caa4` `.data` — `filename`
+- `0x1001cab0` `.data` — `RESOURCE\WORLDS\shells.idf`
+- `0x1001cacc` `.data` — `shelltypes`
+- `0x1001cad8` `.data` — `%d`
+- `0x1001cadc` `.data` — `class`
+- `0x1001cae4` `.data` — `shell%d`
+- `0x1001caec` `.data` — `%d`
+- `0x1001caf0` `.data` — `hull`
+- `0x1001caf8` `.data` — `%d`
+- `0x1001cafc` `.data` — `rigging`
+- `0x1001cb04` `.data` — `%d`
+- `0x1001cb08` `.data` — `crew`
+- `0x1001cb10` `.data` — `%d`
+- `0x1001cb14` `.data` — `weight`
+- `0x1001cb1c` `.data` — `%d`
+- `0x1001cb20` `.data` — `buy`
+- `0x1001cb24` `.data` — `%d`
+- `0x1001cb28` `.data` — `sell`
+- `0x1001cb30` `.data` — `%d`
+- `0x1001cb34` `.data` — `rangeadjust`
+- `0x1001cb40` `.data` — `filename`
+- `0x1001cb4c` `.data` — `RESOURCE\WORLDS\nations.idf`
+- `0x1001cb68` `.data` — `name`
+- `0x1001cb70` `.data` — `filename`
+- `0x1001cb7c` `.data` — `text`
+- `0x1001cb84` `.data` — `music`
+- `0x1001cb8c` `.data` — `RESOURCE\WORLDS\crew.idf`
+- `0x1001cba8` `.data` — `crewtypes`
+- `0x1001cbb4` `.data` — `%d`
+- `0x1001cbb8` `.data` — `class`
+- `0x1001cbc0` `.data` — `crew%d`
+- `0x1001cbc8` `.data` — `%d`
+- `0x1001cbcc` `.data` — `buy`
+- `0x1001cbd0` `.data` — `RESOURCE\WORLDS\officer.idf`
+- `0x1001cbec` `.data` — `name`
+- `0x1001cbf4` `.data` — `%d`
+- `0x1001cbf8` `.data` — `class`
+- `0x1001cc00` `.data` — `%d`
+- `0x1001cc04` `.data` — `shipclass`
+- `0x1001cc10` `.data` — `%d`
+- `0x1001cc14` `.data` — `gradation`
+- `0x1001cc20` `.data` — `%d`
+- `0x1001cc24` `.data` — `min`
+- `0x1001cc28` `.data` — `%d`
+- `0x1001cc2c` `.data` — `max`
+- `0x1001cc30` `.data` — `%d`
+- `0x1001cc34` `.data` — `Salary`
+- `0x1001cc3c` `.data` — `text`
+- `0x1001cc44` `.data` — `no_exits_text`
+- `0x1001cc54` `.data` — `%s`
+- `0x1001cc58` `.data` — `filename`
+- `0x1001cc68` `.data` — `RESOURCE\WORLDS\items.idf`
+- `0x1001cc84` `.data` — `name`
+- `0x1001cc8c` `.data` — `filename`
+- `0x1001cc98` `.data` — `%s`
+- `0x1001cc9c` `.data` — `description`
+- `0x1001cca8` `.data` — `%s`
+- `0x1001ccac` `.data` — `RESOURCE\WORLDS\skills.idf`
+- `0x1001ccc8` `.data` — `name`
+- `0x1001ccd0` `.data` — `%s`
+- `0x1001ccd4` `.data` — `filename`
+- `0x1001cce0` `.data` — `%d`
+- `0x1001cce4` `.data` — `upgrade_per_point`
+- `0x1001ccf8` `.data` — `%d`
+- `0x1001ccfc` `.data` — `min_value`
+- `0x1001cd08` `.data` — `%d`
+- `0x1001cd0c` `.data` — `max_value`
+- `0x1001cd18` `.data` — `%s`
+- `0x1001cd1c` `.data` — `text`
+- `0x1001cd24` `.data` — `RESOURCE\WORLDS\islands_x.idf`
+- `0x1001cd44` `.data` — `name`
+- `0x1001cd4c` `.data` — `class`
+- `0x1001cd54` `.data` — `%d`
+- `0x1001cd58` `.data` — `map_cell`
+- `0x1001cd64` `.data` — `%d,%d,%d`
+- `0x1001cd70` `.data` — `type`
+- `0x1001cd78` `.data` — `trade_name`
+- `0x1001cd84` `.data` — `town`
+- `0x1001cd8c` `.data` — `%d`
+- `0x1001cd90` `.data` — `nation`
+- `0x1001cd98` `.data` — `ERROR: Check ships.idf\n`
+- `0x1001cdb0` `.data` — `ERROR: Check cannons.idf\n`
+- `0x1001cdcc` `.data` — `ERROR: Check Nations.idf\n`
+- `0x1001cde8` `.data` — `ERROR: Check officers.idf\n`
+- `0x1001ce04` `.data` — `ERROR: Check items.idf\n`
+- `0x1001ce1c` `.data` — `ERROR: Check skills.idf\n`
+- `0x1001ce38` `.data` — `ERROR: Check islands_x.idf\n`
+- `0x1001ce54` `.data` — `click`
+- `0x1001ce5c` `.data` — `ABCD`
+- `0x1001ce64` `.data` — `.,;:"'()^%$!?<>&`
+- `0x1001ce78` `.data` — `%d`
+- `0x1001ce80` `.data` — `RESOURCE\TEXTS\%s\INI\interface.ini`
+- `0x1001ceac` `.data` — `main`
+- `0x1001ceb8` `.data` — `#%s#`
+- `0x1001cec0` `.data` — `#%s#`
+- `0x1001ced4` `.data` — `%d,%d,%d,%d`
+- `0x1001cee0` `.data` — `%d,%d,%d,%d,%s`
+- `0x1001cef0` `.data` — `%d,%d,%d,%d`
+- `0x1001cefc` `.data` — `%d,%d,%d,%d,%s`
+- `0x1001cf0c` `.data` — `%d,%d`
+- `0x1001cf14` `.data` — `ERROR: Newfont - API || API2D == NULL\n`
+- `0x1001cf3c` `.data` — `RESOURCE\INI\`
+- `0x1001cf4c` `.data` — `fonts.ini`
+- `0x1001cf58` `.data` — `%f,%d,%d,%s`
+- `0x1001cf64` `.data` — `seadogs`
+- `0x1001cfa4` `.data` — `%s%s`
+- `0x1001cfac` `.data` — `%s%s`
+- `0x1001cfb8` `.data` — `w+b`
+
+## MESSAGE_TERMINAL.dll
+
+`ref/MODULES/MESSAGE_TERMINAL.dll` — strings: 52
+
+- `0x1000911c` `.rdata` — `MESSAGE_TERMINAL::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)`
+- `0x10009164` `.rdata` — `MESSAGE_TERMINAL::ProcessMessage(LPBYTE pMData)`
+- `0x10009194` `.rdata` — `MESSAGE_TERMINAL::Realize(DWORD DeltaTime,long viewport_code)`
+- `0x10009708` `.rdata` — `H:mm:ss`
+- `0x10009710` `.rdata` — `dddd, MMMM dd, yyyy`
+- `0x10009724` `.rdata` — `M/d/yy`
+- `0x10009734` `.rdata` — `December`
+- `0x10009740` `.rdata` — `November`
+- `0x1000974c` `.rdata` — `October`
+- `0x10009754` `.rdata` — `September`
+- `0x10009760` `.rdata` — `August`
+- `0x10009768` `.rdata` — `July`
+- `0x10009770` `.rdata` — `June`
+- `0x10009778` `.rdata` — `April`
+- `0x10009780` `.rdata` — `March`
+- `0x10009788` `.rdata` — `February`
+- `0x10009794` `.rdata` — `January`
+- `0x1000979c` `.rdata` — `Dec`
+- `0x100097a0` `.rdata` — `Nov`
+- `0x100097a4` `.rdata` — `Oct`
+- `0x100097a8` `.rdata` — `Sep`
+- `0x100097ac` `.rdata` — `Aug`
+- `0x100097b0` `.rdata` — `Jul`
+- `0x100097b4` `.rdata` — `Jun`
+- `0x100097b8` `.rdata` — `May`
+- `0x100097bc` `.rdata` — `Apr`
+- `0x100097c0` `.rdata` — `Mar`
+- `0x100097c4` `.rdata` — `Feb`
+- `0x100097c8` `.rdata` — `Jan`
+- `0x100097cc` `.rdata` — `Saturday`
+- `0x100097d8` `.rdata` — `Friday`
+- `0x100097e0` `.rdata` — `Thursday`
+- `0x100097ec` `.rdata` — `Wednesday`
+- `0x100097f8` `.rdata` — `Tuesday`
+- `0x10009800` `.rdata` — `Monday`
+- `0x10009808` `.rdata` — `Sunday`
+- `0x10009810` `.rdata` — `Sat`
+- `0x10009814` `.rdata` — `Fri`
+- `0x10009818` `.rdata` — `Thu`
+- `0x1000981c` `.rdata` — `Wed`
+- `0x10009820` `.rdata` — `Tue`
+- `0x10009824` `.rdata` — `Mon`
+- `0x10009828` `.rdata` — `Sun`
+- `0x1000982c` `.rdata` — `SunMonTueWedThuFriSat`
+- `0x10009844` `.rdata` — `JanFebMarAprMayJunJulAugSepOctNovDec`
+- `0x1000b048` `.data` — `.PAD`
+- `0x1000b05c` `.data` — `icons\uskorenie_frame1.tf`
+- `0x1000b078` `.data` — `icons\time_a.tf`
+- `0x1000b088` `.data` — `arial`
+- `0x1000b090` `.data` — `icons\message_terminal_ext.tf`
+- `0x1000b0b0` `.data` — `icons\message_terminal.tf`
+- `0x1000bfc8` `.data` — `PDT`
+
+## MODEL.dll
+
+`ref/MODULES/MODEL.dll` — strings: 0
+
+_No game strings found._
+
+## MODULE_LOADER.dll
+
+`ref/MODULES/MODULE_LOADER.dll` — strings: 9
+
+- `0x10007030` `.data` — `coordinator`
+- `0x1000703c` `.data` — `sky`
+- `0x10007040` `.data` — `shelf`
+- `0x10007048` `.data` — `sea`
+- `0x1000704c` `.data` — `sun`
+- `0x10007050` `.data` — `coordinator`
+- `0x1000705c` `.data` — `ffl`
+- `0x10007060` `.data` — `camera_follow`
+- `0x10007070` `.data` — `camera_follow`
+
+## NAVIGATOR.dll
+
+`ref/MODULES/NAVIGATOR.dll` — strings: 328
+
+- `0x10015040` `.data` — `RESOURCE\INI\controls.ini`
+- `0x1001505c` `.data` — `control%d`
+- `0x10015068` `.data` — `Controls`
+- `0x10015074` `.data` — `%d,%d,%d,%d,%d`
+- `0x100150c8` `.data` — `Cannonballs`
+- `0x100150e8` `.data` — `Grapes`
+- `0x10015108` `.data` — `Knippels`
+- `0x10015128` `.data` — `Bombs`
+- `0x10015494` `.data` — `coordinator`
+- `0x100154a0` `.data` — `coordinator`
+- `0x100154ac` `.data` — `resource\worlds\nations.idf`
+- `0x100154c8` `.data` — `toolbar\guns_status.tf`
+- `0x100154e0` `.data` — `toolbar\guns_info.tf`
+- `0x100154f8` `.data` — `toolbar\selection2.tf`
+- `0x10015510` `.data` — `toolbar\enemy_select.tf`
+- `0x10015528` `.data` — `toolbar\object_land.tf`
+- `0x10015540` `.data` — `music`
+- `0x10015548` `.data` — `color`
+- `0x10015550` `.data` — `toolbar\checker.tf`
+- `0x10015564` `.data` — `resource\worlds\skills.idf`
+- `0x10015580` `.data` — `hooking`
+- `0x10015588` `.data` — `upgrade_per_point`
+- `0x1001559c` `.data` — `%d`
+- `0x100155a0` `.data` — `min_value`
+- `0x100155ac` `.data` — `%d`
+- `0x100155b0` `.data` — `max_value`
+- `0x100155bc` `.data` — `%d`
+- `0x100155c0` `.data` — `toolbar\compas-new.tf`
+- `0x100155d8` `.data` — `toolbar\obrooch4.tf`
+- `0x100155ec` `.data` — `toolbar\baba.tf`
+- `0x100155fc` `.data` — `toolbar\baba_niz.tf`
+- `0x10015610` `.data` — `toolbar\wind.tf`
+- `0x10015620` `.data` — `resource\worlds\toolbar.idf`
+- `0x1001563c` `.data` — `damage_panel`
+- `0x1001564c` `.data` — `empty`
+- `0x10015654` `.data` — `full`
+- `0x1001565c` `.data` — `left`
+- `0x10015664` `.data` — `right`
+- `0x1001566c` `.data` — `center`
+- `0x10015674` `.data` — `%d,%d`
+- `0x1001567c` `.data` — `dheight`
+- `0x10015690` `.data` — `toolbar\white-zapolnenie.tf`
+- `0x100156ac` `.data` — `cannon_side`
+- `0x100156b8` `.data` — `coordinates`
+- `0x100156c4` `.data` — `%f,%f,%f,%f,%f,%f`
+- `0x100156d8` `.data` — `special_for_orzel`
+- `0x100156ec` `.data` — `min_distance_to_enemy`
+- `0x10015704` `.data` — `%f`
+- `0x10015708` `.data` — `distance_between_ships`
+- `0x10015720` `.data` — `%f`
+- `0x10015724` `.data` — `left_charge`
+- `0x10015730` `.data` — `back_charge`
+- `0x1001573c` `.data` — `right_charge`
+- `0x1001574c` `.data` — `charge_indicator`
+- `0x10015760` `.data` — `%f,%f,%f,%f`
+- `0x1001576c` `.data` — `our_ship`
+- `0x10015778` `.data` — `txt1`
+- `0x10015780` `.data` — `txt2`
+- `0x10015788` `.data` — `charges`
+- `0x10015790` `.data` — `%d`
+- `0x10015794` `.data` — `command`
+- `0x1001579c` `.data` — `our_pas`
+- `0x100157a4` `.data` — `our_act`
+- `0x100157ac` `.data` — `party_pas`
+- `0x100157b8` `.data` — `party_act`
+- `0x100157c4` `.data` — `line_height`
+- `0x100157d0` `.data` — `left`
+- `0x100157d8` `.data` — `top_delta`
+- `0x100157e4` `.data` — `main_button`
+- `0x100157f0` `.data` — `map`
+- `0x100157f4` `.data` — `gorod`
+- `0x100157fc` `.data` — `board`
+- `0x10015804` `.data` — `icons\assault_a.tf`
+- `0x10015818` `.data` — `left`
+- `0x10015820` `.data` — `right`
+- `0x10015828` `.data` — `zoom`
+- `0x10015830` `.data` — `size`
+- `0x10015838` `.data` — `zoom_in`
+- `0x10015840` `.data` — `zoom_out`
+- `0x1001584c` `.data` — `charges_quant`
+- `0x1001585c` `.data` — `pos`
+- `0x10015860` `.data` — `camera`
+- `0x10015868` `.data` — `unknown`
+- `0x10015870` `.data` — `arial`
+- `0x10015878` `.data` — `sun`
+- `0x1001587c` `.data` — `ffl`
+- `0x10015880` `.data` — `plane`
+- `0x1001588c` `.data` — `fantoms`
+- `0x10015894` `.data` — `ocean`
+- `0x100158a0` `.data` — `Freesailing`
+- `0x100158b8` `.data` — `sll`
+- `0x100158bc` `.data` — `toolbar\t256x256.tf`
+- `0x100158d0` `.data` — `.tf`
+- `0x100158d4` `.data` — `ocean`
+- `0x100158dc` `.data` — `ocean`
+- `0x100158e4` `.data` — `ocean`
+- `0x100158ec` `.data` — `island`
+- `0x100158f4` `.data` — `animal`
+- `0x10015900` `.data` — `fort`
+- `0x10015908` `.data` — `ocean`
+- `0x10015910` `.data` — `shelf`
+- `0x10015918` `.data` — `shelf_black.tf`
+- `0x10015928` `.data` — `shelf_black.tf`
+- `0x1001593c` `.data` — `ocean`
+- `0x10015944` `.data` — `ocean`
+- `0x1001594c` `.data` — `fort_cannon`
+- `0x10015958` `.data` — `RESOURCE\WORLDS\islands_x.idf`
+- `0x10015978` `.data` — `%d`
+- `0x1001597c` `.data` — `nation`
+- `0x10015984` `.data` — `town`
+- `0x1001598c` `.data` — `sll`
+- `0x10015990` `.data` — `Die`
+- `0x10015994` `.data` — `Win`
+- `0x10015998` `.data` — `sll`
+- `0x1001599c` `.data` — `sll`
+- `0x100159a4` `.data` — `fort`
+- `0x100159ac` `.data` — `fort_cannon`
+- `0x100159b8` `.data` — `abordage_loader`
+- `0x100159c8` `.data` — `abordage_loader`
+- `0x100159e8` `.data` — `%d`
+- `0x100159ec` `.data` — `%.1f`
+- `0x100159f4` `.data` — `%.1f`
+- `0x100159fc` `.data` — `target2`
+- `0x10015a04` `.data` — `RESOURCE\DGLMAPS\`
+- `0x10015a18` `.data` — `.dlm`
+- `0x10015a20` `.data` — `ocean`
+- `0x10015a28` `.data` — `RESOURCE\DGLMAPS\`
+- `0x10015a3c` `.data` — `.dlt`
+- `0x10015a44` `.data` — `land.tga`
+- `0x10015a50` `.data` — `Cannonballs`
+- `0x10015a5c` `.data` — `Grapes`
+- `0x10015a64` `.data` — `Knippels`
+- `0x10015a70` `.data` — `Bombs`
+- `0x10015a7c` `.data` — `resource\worlds\goods.idf`
+- `0x10015a98` `.data` — `name`
+- `0x10015aa0` `.data` — `firerange_modificator`
+- `0x10015ab8` `.data` — `Cannonballs`
+- `0x10015ac4` `.data` — `Grapes`
+- `0x10015acc` `.data` — `Knippels`
+- `0x10015ad8` `.data` — `Bombs`
+- `0x10015ae0` `.data` — `RESOURCE\DGLMAPS\`
+- `0x10015af4` `.data` — `.dlt`
+- `0x10015afc` `.data` — `t256x256.tf`
+- `0x10015b08` `.data` — `ocean`
+- `0x10015b10` `.data` — `%s (%s)`
+- `0x10015b18` `.data` — `Bombs`
+- `0x10015b20` `.data` — `Knippels`
+- `0x10015b2c` `.data` — `Grapes`
+- `0x10015b34` `.data` — `Cannonballs`
+- `0x10015b40` `.data` — `%d-%d-%d-%d`
+- `0x10015b4c` `.data` — `%d-%d-%d`
+- `0x10015b58` `.data` — `model`
+- `0x10015b60` `.data` — `fort`
+- `0x10015b68` `.data` — `plane`
+- `0x10015b70` `.data` — `island`
+- `0x10015b78` `.data` — `fort`
+- `0x10015b80` `.data` — `GRID_STEP <= 0`
+- `0x10015b90` `.data` — `GRID_STEP is NAN`
+- `0x10015ba4` `.data` — `locate->x is NAN`
+- `0x10015bb8` `.data` — `locate->y is NAN`
+- `0x10015bcc` `.data` — `locate->z is NAN`
+- `0x10015be0` `.data` — `65535`
+- `0x10015bec` `.data` — `ship`
+- `0x10015c0c` `.data` — `errors.err`
+- `0x10015c18` `.data` — `Our ship: `
+- `0x10015c24` `.data` — `id = %d, x = %.2f, y = %.2f, z = %.2f\n`
+- `0x10015c4c` `.data` — `player_PTR->v_location.y = %.2f\n`
+- `0x10015c78` `.data` — `.PAX`
+- `0x10015c88` `.data` — `.PAD`
+- `0x10015cc8` `.data` — `February`
+- `0x10015cd4` `.data` — `March`
+- `0x10015cdc` `.data` — `April`
+- `0x10015ce4` `.data` — `May`
+- `0x10015ce8` `.data` — `June`
+- `0x10015cf0` `.data` — `July`
+- `0x10015cf8` `.data` — `August`
+- `0x10015d00` `.data` — `September`
+- `0x10015d0c` `.data` — `October`
+- `0x10015d14` `.data` — `November`
+- `0x10015d20` `.data` — `December`
+- `0x10015d2c` `.data` — `%s %d, %d, %d.%d`
+- `0x10015d40` `.data` — `RESOURCE\WORLDS\ships.idf`
+- `0x10015d5c` `.data` — `class`
+- `0x10015d64` `.data` — `%d`
+- `0x10015d68` `.data` — `class`
+- `0x10015d70` `.data` — `%d`
+- `0x10015d74` `.data` — `name`
+- `0x10015d7c` `.data` — `type`
+- `0x10015d84` `.data` — `%d`
+- `0x10015d88` `.data` — `capacity`
+- `0x10015d94` `.data` — `%d`
+- `0x10015d98` `.data` — `maxcrew`
+- `0x10015da0` `.data` — `%d`
+- `0x10015da4` `.data` — `mincrew`
+- `0x10015dac` `.data` — `%d`
+- `0x10015db0` `.data` — `length`
+- `0x10015db8` `.data` — `%f`
+- `0x10015dbc` `.data` — `speedrate`
+- `0x10015dc8` `.data` — `%f`
+- `0x10015dcc` `.data` — `turnrate`
+- `0x10015dd8` `.data` — `%d`
+- `0x10015ddc` `.data` — `hitpoint`
+- `0x10015de8` `.data` — `%d,%d`
+- `0x10015df0` `.data` — `draft`
+- `0x10015df8` `.data` — `%d`
+- `0x10015dfc` `.data` — `damagemin`
+- `0x10015e08` `.data` — `%d,%d,%d`
+- `0x10015e14` `.data` — `cannonback`
+- `0x10015e20` `.data` — `%d`
+- `0x10015e24` `.data` — `cannonforward`
+- `0x10015e34` `.data` — `%d`
+- `0x10015e38` `.data` — `cannonstotal`
+- `0x10015e48` `.data` — `%d`
+- `0x10015e4c` `.data` — `buyprice`
+- `0x10015e58` `.data` — `%d`
+- `0x10015e5c` `.data` — `sellprice`
+- `0x10015e68` `.data` — `%d`
+- `0x10015e6c` `.data` — `weapon_type`
+- `0x10015e78` `.data` — `%d,%d,%d`
+- `0x10015e84` `.data` — `deckcannons`
+- `0x10015e90` `.data` — `filename`
+- `0x10015e9c` `.data` — `RESOURCE\WORLDS\cannons.idf`
+- `0x10015eb8` `.data` — `name`
+- `0x10015ec0` `.data` — `filename`
+- `0x10015ecc` `.data` — `%d`
+- `0x10015ed0` `.data` — `firerange`
+- `0x10015edc` `.data` — `%f`
+- `0x10015ee0` `.data` — `damage`
+- `0x10015ee8` `.data` — `%d`
+- `0x10015eec` `.data` — `reloadtime`
+- `0x10015ef8` `.data` — `%d`
+- `0x10015efc` `.data` — `weight`
+- `0x10015f04` `.data` — `%d`
+- `0x10015f08` `.data` — `price`
+- `0x10015f10` `.data` — `%d,%d,%d,%d,%d`
+- `0x10015f20` `.data` — `params`
+- `0x10015f28` `.data` — `filename`
+- `0x10015f34` `.data` — `RESOURCE\WORLDS\shells.idf`
+- `0x10015f50` `.data` — `shelltypes`
+- `0x10015f5c` `.data` — `%d`
+- `0x10015f60` `.data` — `class`
+- `0x10015f68` `.data` — `shell%d`
+- `0x10015f70` `.data` — `%d`
+- `0x10015f74` `.data` — `hull`
+- `0x10015f7c` `.data` — `%d`
+- `0x10015f80` `.data` — `rigging`
+- `0x10015f88` `.data` — `%d`
+- `0x10015f8c` `.data` — `crew`
+- `0x10015f94` `.data` — `%d`
+- `0x10015f98` `.data` — `weight`
+- `0x10015fa0` `.data` — `%d`
+- `0x10015fa4` `.data` — `buy`
+- `0x10015fa8` `.data` — `%d`
+- `0x10015fac` `.data` — `sell`
+- `0x10015fb4` `.data` — `%d`
+- `0x10015fb8` `.data` — `rangeadjust`
+- `0x10015fc4` `.data` — `filename`
+- `0x10015fd0` `.data` — `RESOURCE\WORLDS\nations.idf`
+- `0x10015fec` `.data` — `name`
+- `0x10015ff4` `.data` — `filename`
+- `0x10016000` `.data` — `text`
+- `0x10016008` `.data` — `music`
+- `0x10016010` `.data` — `RESOURCE\WORLDS\crew.idf`
+- `0x1001602c` `.data` — `crewtypes`
+- `0x10016038` `.data` — `%d`
+- `0x1001603c` `.data` — `class`
+- `0x10016044` `.data` — `crew%d`
+- `0x1001604c` `.data` — `%d`
+- `0x10016050` `.data` — `buy`
+- `0x10016054` `.data` — `RESOURCE\WORLDS\officer.idf`
+- `0x10016070` `.data` — `name`
+- `0x10016078` `.data` — `%d`
+- `0x1001607c` `.data` — `class`
+- `0x10016084` `.data` — `%d`
+- `0x10016088` `.data` — `shipclass`
+- `0x10016094` `.data` — `%d`
+- `0x10016098` `.data` — `gradation`
+- `0x100160a4` `.data` — `%d`
+- `0x100160a8` `.data` — `min`
+- `0x100160ac` `.data` — `%d`
+- `0x100160b0` `.data` — `max`
+- `0x100160b4` `.data` — `%d`
+- `0x100160b8` `.data` — `Salary`
+- `0x100160c0` `.data` — `text`
+- `0x100160c8` `.data` — `no_exits_text`
+- `0x100160d8` `.data` — `%s`
+- `0x100160dc` `.data` — `filename`
+- `0x100160ec` `.data` — `RESOURCE\WORLDS\items.idf`
+- `0x10016108` `.data` — `name`
+- `0x10016110` `.data` — `filename`
+- `0x1001611c` `.data` — `%s`
+- `0x10016120` `.data` — `description`
+- `0x1001612c` `.data` — `%s`
+- `0x10016130` `.data` — `RESOURCE\WORLDS\skills.idf`
+- `0x1001614c` `.data` — `name`
+- `0x10016154` `.data` — `%s`
+- `0x10016158` `.data` — `filename`
+- `0x10016164` `.data` — `%d`
+- `0x10016168` `.data` — `upgrade_per_point`
+- `0x1001617c` `.data` — `%d`
+- `0x10016180` `.data` — `min_value`
+- `0x1001618c` `.data` — `%d`
+- `0x10016190` `.data` — `max_value`
+- `0x1001619c` `.data` — `%s`
+- `0x100161a0` `.data` — `text`
+- `0x100161a8` `.data` — `RESOURCE\WORLDS\islands_x.idf`
+- `0x100161c8` `.data` — `name`
+- `0x100161d0` `.data` — `class`
+- `0x100161d8` `.data` — `%d`
+- `0x100161dc` `.data` — `map_cell`
+- `0x100161e8` `.data` — `%d,%d,%d`
+- `0x100161f4` `.data` — `type`
+- `0x100161fc` `.data` — `trade_name`
+- `0x10016208` `.data` — `town`
+- `0x10016210` `.data` — `%d`
+- `0x10016214` `.data` — `nation`
+- `0x1001621c` `.data` — `ERROR: Check ships.idf\n`
+- `0x10016234` `.data` — `ERROR: Check cannons.idf\n`
+- `0x10016250` `.data` — `ERROR: Check Nations.idf\n`
+- `0x1001626c` `.data` — `ERROR: Check officers.idf\n`
+- `0x10016288` `.data` — `ERROR: Check items.idf\n`
+- `0x100162a0` `.data` — `ERROR: Check skills.idf\n`
+- `0x100162bc` `.data` — `ERROR: Check islands_x.idf\n`
+- `0x100162d8` `.data` — `.tf`
+- `0x100162dc` `.data` — `RESOURCE\SYSTEM\`
+- `0x100162f0` `.data` — `.lay`
+- `0x100162f8` `.data` — `RESOURCE\SYSTEM\`
+- `0x1001630c` `.data` — `.flt`
+
+## nsea.dll
+
+`ref/MODULES/nsea.dll` — strings: 1
+
+- `0x1000b040` `.data` — `\sky\sky_env.tf`
+
+## PLANE.dll
+
+`ref/MODULES/PLANE.dll` — strings: 48
+
+- `0x1000b030` `.data` — `Run Away`
+- `0x1000b050` `.data` — `Group`
+- `0x1000b070` `.data` — `Follow`
+- `0x1000b090` `.data` — `WayPoints`
+- `0x1000b0b0` `.data` — `Goto Point`
+- `0x1000b0d0` `.data` — `Attack`
+- `0x1000b0f0` `.data` — `Select Target`
+- `0x1000b110` `.data` — `Defend`
+- `0x1000b130` `.data` — `resource\worlds\Cannons.idf`
+- `0x1000b14c` `.data` — `resource\worlds\goods.idf`
+- `0x1000b168` `.data` — `Demi-culverins`
+- `0x1000b178` `.data` — `Culverins`
+- `0x1000b184` `.data` — `Demi-cannons`
+- `0x1000b194` `.data` — `reload_time`
+- `0x1000b1a0` `.data` — `%d`
+- `0x1000b1a4` `.data` — `firerange`
+- `0x1000b1b0` `.data` — `%f`
+- `0x1000b1b4` `.data` — `damage`
+- `0x1000b1bc` `.data` — `%d`
+- `0x1000b1c0` `.data` — `Cannonballs`
+- `0x1000b1cc` `.data` — `Grapes`
+- `0x1000b1d4` `.data` — `Knippels`
+- `0x1000b1e0` `.data` — `Bombs`
+- `0x1000b1e8` `.data` — `firerange_modificator`
+- `0x1000b200` `.data` — `%f`
+- `0x1000b204` `.data` — `damage_modificator`
+- `0x1000b218` `.data` — `%f`
+- `0x1000b21c` `.data` — `Grapes`
+- `0x1000b224` `.data` — `Knippels`
+- `0x1000b230` `.data` — `Grapes`
+- `0x1000b238` `.data` — `Bombs`
+- `0x1000b24c` `.data` — `wspopup`
+- `0x1000b25c` `.data` — `l_lll_s`
+- `0x1000b268` `.data` — `Hello World!`
+- `0x1000b278` `.data` — `Hello World!`
+- `0x1000b290` `.data` — `ID : %d  -  TASK : %s ID : %d, ACTION : %s ID : %d`
+- `0x1000b300` `.data` — `February`
+- `0x1000b30c` `.data` — `March`
+- `0x1000b314` `.data` — `April`
+- `0x1000b31c` `.data` — `May`
+- `0x1000b320` `.data` — `June`
+- `0x1000b328` `.data` — `July`
+- `0x1000b330` `.data` — `August`
+- `0x1000b338` `.data` — `September`
+- `0x1000b344` `.data` — `October`
+- `0x1000b34c` `.data` — `November`
+- `0x1000b358` `.data` — `December`
+- `0x1000b364` `.data` — `%s %d, %d, %d.%d`
+
+## PLAYER.dll
+
+`ref/MODULES/PLAYER.dll` — strings: 12
+
+- `0x10007068` `.data` — `February`
+- `0x10007074` `.data` — `March`
+- `0x1000707c` `.data` — `April`
+- `0x10007084` `.data` — `May`
+- `0x10007088` `.data` — `June`
+- `0x10007090` `.data` — `July`
+- `0x10007098` `.data` — `August`
+- `0x100070a0` `.data` — `September`
+- `0x100070ac` `.data` — `October`
+- `0x100070b4` `.data` — `November`
+- `0x100070c0` `.data` — `December`
+- `0x100070cc` `.data` — `%s %d, %d, %d.%d`
+
+## QUEST_EDITOR.dll
+
+`ref/MODULES/QUEST_EDITOR.dll` — strings: 192
+
+- `0x1000b210` `.data` — `ADD`
+- `0x1000b214` `.data` — `DELETE`
+- `0x1000b21c` `.data` — `SET FOR`
+- `0x1000b224` `.data` — `COMPLETE`
+- `0x1000b230` `.data` — `DESTROY`
+- `0x1000b238` `.data` — `PLAY`
+- `0x1000b240` `.data` — `LAUNCH`
+- `0x1000b248` `.data` — `CHECK`
+- `0x1000b250` `.data` — `ADVANCE`
+- `0x1000b258` `.data` — `OPEN`
+- `0x1000b260` `.data` — `MESSAGE BOX`
+- `0x1000b26c` `.data` — `SET`
+- `0x1000b270` `.data` — `Person`
+- `0x1000b27c` `.data` — `Game`
+- `0x1000b288` `.data` — `Ship`
+- `0x1000b294` `.data` — `Item`
+- `0x1000b2a0` `.data` — `Goods`
+- `0x1000b2ac` `.data` — `Record`
+- `0x1000b2b8` `.data` — `Quest`
+- `0x1000b2c4` `.data` — `Location`
+- `0x1000b2d4` `.data` — `Expirience`
+- `0x1000b2e4` `.data` — `Module`
+- `0x1000b2f0` `.data` — `Characteristics`
+- `0x1000b304` `.data` — `File`
+- `0x1000b310` `.data` — `Rank`
+- `0x1000b31c` `.data` — `Dialog`
+- `0x1000b328` `.data` — `DLink`
+- `0x1000b334` `.data` — `Story line`
+- `0x1000b344` `.data` — `String`
+- `0x1000b350` `.data` — `Interface`
+- `0x1000b360` `.data` — `Playside`
+- `0x1000b370` `.data` — `Model`
+- `0x1000b37c` `.data` — `Reputation`
+- `0x1000b38c` `.data` — `DNode`
+- `0x1000b398` `.data` — `State`
+- `0x1000b3a4` `.data` — `Officer`
+- `0x1000b3b0` `.data` — `Officer Rank`
+- `0x1000b3c4` `.data` — `Engine movie`
+- `0x1000b3d8` `.data` — `RESOURCE\CHARACTERS`
+- `0x1000b3ec` `.data` — `*.mtx`
+- `0x1000b3f4` `.data` — `null`
+- `0x1000b3fc` `.data` — `*.*`
+- `0x1000b400` `.data` — `RESOURCE\SHIPS`
+- `0x1000b410` `.data` — `*.shp`
+- `0x1000b418` `.data` — `null`
+- `0x1000b420` `.data` — `*.*`
+- `0x1000b424` `.data` — `null`
+- `0x1000b42c` `.data` — `*.*`
+- `0x1000b430` `.data` — `RESOURCE\DIALOGS\RECORDS`
+- `0x1000b44c` `.data` — `*.rcd`
+- `0x1000b454` `.data` — `null`
+- `0x1000b45c` `.data` — `*.*`
+- `0x1000b460` `.data` — `null`
+- `0x1000b468` `.data` — `*.*`
+- `0x1000b46c` `.data` — `null`
+- `0x1000b474` `.data` — `*.*`
+- `0x1000b478` `.data` — `MODULES`
+- `0x1000b480` `.data` — `*.dll`
+- `0x1000b488` `.data` — `null`
+- `0x1000b490` `.data` — `*.*`
+- `0x1000b494` `.data` — `null`
+- `0x1000b49c` `.data` — `*.*`
+- `0x1000b4a0` `.data` — `null`
+- `0x1000b4a8` `.data` — `*.*`
+- `0x1000b4ac` `.data` — `RESOURCE\DIALOGS`
+- `0x1000b4c0` `.data` — `*.dlg`
+- `0x1000b4c8` `.data` — `null`
+- `0x1000b4d0` `.data` — `*.*`
+- `0x1000b4d4` `.data` — `RESOURCE\QUESTS\`
+- `0x1000b4e8` `.data` — `*.ql`
+- `0x1000b4f0` `.data` — `null`
+- `0x1000b4f8` `.data` — `*.*`
+- `0x1000b4fc` `.data` — `MODULES`
+- `0x1000b504` `.data` — `*.dll`
+- `0x1000b50c` `.data` — `null`
+- `0x1000b514` `.data` — `*.*`
+- `0x1000b518` `.data` — `RESOURCE\MODELS\CHARACTERS`
+- `0x1000b534` `.data` — `*.cff`
+- `0x1000b53c` `.data` — `null`
+- `0x1000b544` `.data` — `*.*`
+- `0x1000b548` `.data` — `null`
+- `0x1000b550` `.data` — `*.*`
+- `0x1000b554` `.data` — `null`
+- `0x1000b55c` `.data` — `*.*`
+- `0x1000b560` `.data` — `RESOURCE\CHARACTERS`
+- `0x1000b574` `.data` — `*.mtx`
+- `0x1000b57c` `.data` — `null`
+- `0x1000b584` `.data` — `*.*`
+- `0x1000b588` `.data` — `RESOURCE\DESC`
+- `0x1000b598` `.data` — `*.ani`
+- `0x1000b5f0` `.data` — `OBTAIN`
+- `0x1000b5f8` `.data` — `KILL`
+- `0x1000b600` `.data` — `ESCORT`
+- `0x1000b608` `.data` — `MATCH`
+- `0x1000b610` `.data` — `NO_OFFICER_RANK`
+- `0x1000b620` `.data` — `FIRST_MATE`
+- `0x1000b62c` `.data` — `BOATSWAIN`
+- `0x1000b638` `.data` — `MASTER_PURSER`
+- `0x1000b648` `.data` — `MASTER_GUNNER`
+- `0x1000b658` `.data` — `SURGEON`
+- `0x1000b660` `.data` — `CARPENTER`
+- `0x1000b66c` `.data` — ` Delete `
+- `0x1000b678` `.data` — ` Save `
+- `0x1000b680` `.data` — ` New `
+- `0x1000b688` `.data` — ` Exit `
+- `0x1000b690` `.data` — `none`
+- `0x1000b698` `.data` — `*.ql`
+- `0x1000b6a0` `.data` — `RESOURCE\QUESTS`
+- `0x1000b6b0` `.data` — `resource\quests`
+- `0x1000b6c0` `.data` — `.ql`
+- `0x1000b6c4` `.data` — `%s.ql`
+- `0x1000b6cc` `.data` — `*.ql`
+- `0x1000b6d4` `.data` — `RESOURCE\QUESTS`
+- `0x1000b6e4` `.data` — `*.a`
+- `0x1000b6e8` `.data` — `RESOURCE\ACTIONS`
+- `0x1000b6fc` `.data` — `*.a`
+- `0x1000b700` `.data` — `RESOURCE\ACTIONS`
+- `0x1000b714` `.data` — `%s.ql`
+- `0x1000b71c` `.data` — `address_maker`
+- `0x1000b730` `.data` — `ws_hmenu`
+- `0x1000b748` `.data` — ` [ %s ] `
+- `0x1000b75c` `.data` — `ws_list`
+- `0x1000b76c` `.data` — `%s\%s`
+- `0x1000b77c` `.data` — `%s\%s`
+- `0x1000b78c` `.data` — `ws_editstring`
+- `0x1000b7ac` `.data` — `ws_list`
+- `0x1000b7bc` `.data` — `Quest Content: %s`
+- `0x1000b7d8` `.data` — `Quest Name: %s`
+- `0x1000b7f0` `.data` — `BEGIN: %s`
+- `0x1000b800` `.data` — `COMPLETE: %s`
+- `0x1000b814` `.data` — `< WRITE NEW QUEST >`
+- `0x1000b82c` `.data` — `< UPDATE SELECTED QUEST >`
+- `0x1000b84c` `.data` — `ws_list`
+- `0x1000b85c` `.data` — `Quest Content: %s`
+- `0x1000b878` `.data` — `Quest Name: %s`
+- `0x1000b890` `.data` — `BEGIN: %s`
+- `0x1000b8a0` `.data` — `COMPLETE: %s`
+- `0x1000b8b4` `.data` — `< WRITE NEW QUEST >`
+- `0x1000b8cc` `.data` — `< UPDATE SELECTED QUEST >`
+- `0x1000b8ec` `.data` — `RESOURCE\QUESTS\%s`
+- `0x1000b900` `.data` — `.ql`
+- `0x1000b908` `.data` — `ws_list`
+- `0x1000b918` `.data` — `Quest Type`
+- `0x1000b924` `.data` — `Quest Type`
+- `0x1000b93c` `.data` — `ws_list`
+- `0x1000b94c` `.data` — `Object`
+- `0x1000b954` `.data` — `Object`
+- `0x1000b968` `.data` — `Quest condition ready`
+- `0x1000b984` `.data` — `No commands`
+- `0x1000b990` `.data` — `%s `
+- `0x1000b994` `.data` — `%s `
+- `0x1000b998` `.data` — `A%d on %s`
+- `0x1000b9a4` `.data` — `'%s' `
+- `0x1000b9ac` `.data` — `%d `
+- `0x1000b9b0` `.data` — `%s `
+- `0x1000b9b4` `.data` — `ws_editstring`
+- `0x1000b9cc` `.data` — `Quest Wizard`
+- `0x1000b9dc` `.data` — `Quest Wizard`
+- `0x1000b9f8` `.data` — `ws_list`
+- `0x1000ba08` `.data` — `Items`
+- `0x1000ba10` `.data` — `Items`
+- `0x1000ba20` `.data` — `resource\worlds\items.idf`
+- `0x1000ba3c` `.data` — `name`
+- `0x1000ba48` `.data` — `ws_list`
+- `0x1000ba58` `.data` — `DIALOGS`
+- `0x1000ba60` `.data` — `DIALOGS`
+- `0x1000ba70` `.data` — `*.dlg`
+- `0x1000ba78` `.data` — `*.d`
+- `0x1000ba7c` `.data` — `RESOURCE\DIALOGS\%s_%s`
+- `0x1000ba9c` `.data` — `ws_list`
+- `0x1000baac` `.data` — `Goods`
+- `0x1000bab4` `.data` — `Goods`
+- `0x1000bac4` `.data` — `resource\worlds\goods.idf`
+- `0x1000bae0` `.data` — `name`
+- `0x1000baec` `.data` — `ws_editstring`
+- `0x1000bb0c` `.data` — `ws_list`
+- `0x1000bb1c` `.data` — `Quests`
+- `0x1000bb24` `.data` — `Quests`
+- `0x1000bb38` `.data` — `quest_read_error`
+- `0x1000bb4c` `.data` — `quest_read_error`
+- `0x1000bb64` `.data` — `ws_list`
+- `0x1000bb74` `.data` — `Ranks`
+- `0x1000bb7c` `.data` — `Ranks`
+- `0x1000bb8c` `.data` — `%s`
+- `0x1000bb94` `.data` — `%s\%s`
+- `0x1000bb9c` `.data` — `%s\%s`
+- `0x1000bba4` `.data` — `%s\%s`
+- `0x1000bbac` `.data` — `%s\%s`
+- `0x1000bbb4` `.data` — `%s\%s`
+- `0x1000bbbc` `.data` — `%s\%s`
+- `0x1000bbc4` `.data` — `%s\%s`
+- `0x1000bbcc` `.data` — `%s\%s`
+
+## Rain.dll
+
+`ref/MODULES/Rain.dll` — strings: 4
+
+- `0x10008030` `.data` — `sea`
+- `0x10008034` `.data` — `spl_rain.tf`
+- `0x10008040` `.data` — `cloud.tf`
+- `0x1000804c` `.data` — `rain`
+
+## RANSACK.dll
+
+`ref/MODULES/RANSACK.dll` — strings: 591
+
+- `0x10018040` `.data` — `background`
+- `0x1001804c` `.data` — `MessageBox`
+- `0x10018058` `.data` — `fon_rect`
+- `0x10018064` `.data` — `MessageBox`
+- `0x10018070` `.data` — `EditText`
+- `0x1001807c` `.data` — `MessageBox`
+- `0x10018088` `.data` — `lb_Yes`
+- `0x10018090` `.data` — `MessageBox`
+- `0x1001809c` `.data` — `lb_Ok`
+- `0x100180a4` `.data` — `MessageBox`
+- `0x100180b0` `.data` — `lb_No`
+- `0x100180b8` `.data` — `MessageBox`
+- `0x100180c4` `.data` — `lb_Cancel`
+- `0x100180d0` `.data` — `MessageBox`
+- `0x100180dc` `.data` — `lb_Retry`
+- `0x100180e8` `.data` — `MessageBox`
+- `0x100180f4` `.data` — `ABCD`
+- `0x100180fc` `.data` — `%s`
+- `0x10018138` `.data` — `February`
+- `0x10018144` `.data` — `March`
+- `0x1001814c` `.data` — `April`
+- `0x10018154` `.data` — `May`
+- `0x10018158` `.data` — `June`
+- `0x10018160` `.data` — `July`
+- `0x10018168` `.data` — `August`
+- `0x10018170` `.data` — `September`
+- `0x1001817c` `.data` — `October`
+- `0x10018184` `.data` — `November`
+- `0x10018190` `.data` — `December`
+- `0x1001819c` `.data` — `%s %d, %d, %d.%d`
+- `0x100181c0` `.data` — `-nor`
+- `0x100181d4` `.data` — `-hi`
+- `0x100181e8` `.data` — `-down`
+- `0x100181fc` `.data` — `-dis`
+- `0x1001824c` `.data` — `up-line`
+- `0x1001825c` `.data` — `down-line`
+- `0x1001826c` `.data` — `left-line`
+- `0x1001827c` `.data` — `right-line`
+- `0x1001828c` `.data` — `up-left-ugol`
+- `0x1001829c` `.data` — `up-right-ugol`
+- `0x100182ac` `.data` — `down-left-ugol`
+- `0x100182bc` `.data` — `down-right-ugol`
+- `0x100182cc` `.data` — `left`
+- `0x100182dc` `.data` — `line`
+- `0x100182ec` `.data` — `center`
+- `0x100182fc` `.data` — `right`
+- `0x1001831c` `.data` — `down`
+- `0x1001832c` `.data` — `vline`
+- `0x1001833c` `.data` — `Main`
+- `0x10018344` `.data` — `RESOURCE\INI\ransack.ini`
+- `0x10018360` `.data` — `ERROR: Not found INI\ransack.ini\n`
+- `0x10018384` `.data` — `PATH`
+- `0x1001838c` `.data` — `Common`
+- `0x10018394` `.data` — `cursor`
+- `0x1001839c` `.data` — `Common`
+- `0x100183a4` `.data` — `trans_137.tga`
+- `0x100183b4` `.data` — `white_137.tga`
+- `0x100183c4` `.data` — `scroll_up`
+- `0x100183d0` `.data` — `Common`
+- `0x100183d8` `.data` — `-nor.tga`
+- `0x100183e4` `.data` — `-hi.tga`
+- `0x100183ec` `.data` — `-down.tga`
+- `0x100183f8` `.data` — `scroll_down`
+- `0x10018404` `.data` — `Common`
+- `0x1001840c` `.data` — `-nor.tga`
+- `0x10018418` `.data` — `-hi.tga`
+- `0x10018420` `.data` — `-down.tga`
+- `0x1001842c` `.data` — `scroll_polzun%d`
+- `0x1001843c` `.data` — `Common`
+- `0x10018444` `.data` — `frames\%s%d.tga`
+- `0x10018454` `.data` — `frames\decor\%s%d.tga`
+- `0x1001846c` `.data` — `%d,%d,%d,%d`
+- `0x10018478` `.data` — `%d,%d,%d,%d,%d`
+- `0x1001848c` `.data` — `xo:`
+- `0x10018494` `.data` — `%d`
+- `0x10018498` `.data` — `yo:`
+- `0x100184a0` `.data` — `%d`
+- `0x100184a4` `.data` — `xl:`
+- `0x100184ac` `.data` — `%d`
+- `0x100184b0` `.data` — `yl:`
+- `0x100184b8` `.data` — `%d`
+- `0x100184bc` `.data` — `xr:`
+- `0x100184c4` `.data` — `%d`
+- `0x100184c8` `.data` — `yr:`
+- `0x100184d0` `.data` — `%d`
+- `0x100184d4` `.data` — `font:"`
+- `0x100184e0` `.data` — `%d,%d`
+- `0x100184e8` `.data` — `file:"`
+- `0x100184f4` `.data` — `rgb:"`
+- `0x100184fc` `.data` — `%d,%d,%d`
+- `0x10018508` `.data` — `txt:"`
+- `0x10018514` `.data` — `run:"`
+- `0x10018520` `.data` — `rgbfont:"`
+- `0x1001852c` `.data` — `%d,%d,%d`
+- `0x10018538` `.data` — `font:"`
+- `0x10018544` `.data` — `%d,%d`
+- `0x1001854c` `.data` — `type:`
+- `0x10018558` `.data` — `%d`
+- `0x1001855c` `.data` — `shadow:`
+- `0x10018568` `.data` — `%d`
+- `0x1001856c` `.data` — `dx:`
+- `0x10018574` `.data` — `%d`
+- `0x10018578` `.data` — `dy:`
+- `0x10018580` `.data` — `%d`
+- `0x10018584` `.data` — `rgb:"`
+- `0x1001858c` `.data` — `%d,%d,%d`
+- `0x10018598` `.data` — `rgb1:"`
+- `0x100185a0` `.data` — `%d,%d,%d`
+- `0x100185ac` `.data` — `font:"`
+- `0x100185b8` `.data` — `%d,%d`
+- `0x100185c0` `.data` — `txt:"`
+- `0x100185cc` `.data` — `dx:`
+- `0x100185d4` `.data` — `%d`
+- `0x100185d8` `.data` — `dy:`
+- `0x100185e0` `.data` — `%d`
+- `0x100185e4` `.data` — `xo:`
+- `0x100185e8` `.data` — `yo:`
+- `0x100185ec` `.data` — `xl:`
+- `0x100185f0` `.data` — `yl:`
+- `0x100185f4` `.data` — `xr:`
+- `0x100185f8` `.data` — `yr:`
+- `0x100185fc` `.data` — `rgb:"`
+- `0x10018604` `.data` — `%d,%d,%d`
+- `0x10018610` `.data` — `rgbfont:"`
+- `0x1001861c` `.data` — `%d,%d,%d`
+- `0x10018628` `.data` — `%d`
+- `0x1001862c` `.data` — `%d`
+- `0x10018630` `.data` — `font:"`
+- `0x1001863c` `.data` — `%d,%d`
+- `0x10018644` `.data` — `file:"`
+- `0x10018650` `.data` — `%s%s.tga`
+- `0x1001865c` `.data` — `type:`
+- `0x10018668` `.data` — `%d`
+- `0x1001866c` `.data` — `txt1:"`
+- `0x10018678` `.data` — `txt:"`
+- `0x10018684` `.data` — `A%sA`
+- `0x1001868c` `.data` — `%s`
+- `0x10018690` `.data` — `dx:`
+- `0x10018694` `.data` — `%d`
+- `0x10018698` `.data` — `dy:`
+- `0x1001869c` `.data` — `%d`
+- `0x100186a0` `.data` — `run:"`
+- `0x100186ac` `.data` — `rgbn:"`
+- `0x100186b4` `.data` — `%d,%d,%d`
+- `0x100186c0` `.data` — `rgba:"`
+- `0x100186c8` `.data` — `%d,%d,%d`
+- `0x100186d4` `.data` — `rgbd:"`
+- `0x100186dc` `.data` — `%d,%d,%d`
+- `0x100186e8` `.data` — `rgbi:"`
+- `0x100186f0` `.data` — `%d,%d,%d`
+- `0x100186fc` `.data` — `rgbfont:"`
+- `0x10018708` `.data` — `%d,%d,%d`
+- `0x10018714` `.data` — `%s`
+- `0x10018718` `.data` — `%s`
+- `0x1001871c` `.data` — `%d,%d,%d,%d`
+- `0x10018728` `.data` — `%d,%d,%d`
+- `0x10018734` `.data` — `RESOURCE\WORLDS\ships.idf`
+- `0x10018750` `.data` — `class`
+- `0x10018758` `.data` — `%d`
+- `0x1001875c` `.data` — `class`
+- `0x10018764` `.data` — `%d`
+- `0x10018768` `.data` — `name`
+- `0x10018770` `.data` — `type`
+- `0x10018778` `.data` — `%d`
+- `0x1001877c` `.data` — `capacity`
+- `0x10018788` `.data` — `%d`
+- `0x1001878c` `.data` — `maxcrew`
+- `0x10018794` `.data` — `%d`
+- `0x10018798` `.data` — `mincrew`
+- `0x100187a0` `.data` — `%d`
+- `0x100187a4` `.data` — `length`
+- `0x100187ac` `.data` — `%f`
+- `0x100187b0` `.data` — `speedrate`
+- `0x100187bc` `.data` — `%f`
+- `0x100187c0` `.data` — `turnrate`
+- `0x100187cc` `.data` — `%d`
+- `0x100187d0` `.data` — `hitpoint`
+- `0x100187dc` `.data` — `%d,%d`
+- `0x100187e4` `.data` — `draft`
+- `0x100187ec` `.data` — `%d`
+- `0x100187f0` `.data` — `damagemin`
+- `0x100187fc` `.data` — `%d,%d,%d`
+- `0x10018808` `.data` — `cannonback`
+- `0x10018814` `.data` — `%d`
+- `0x10018818` `.data` — `cannonforward`
+- `0x10018828` `.data` — `%d`
+- `0x1001882c` `.data` — `cannonstotal`
+- `0x1001883c` `.data` — `%d`
+- `0x10018840` `.data` — `buyprice`
+- `0x1001884c` `.data` — `%d`
+- `0x10018850` `.data` — `sellprice`
+- `0x1001885c` `.data` — `%d`
+- `0x10018860` `.data` — `weapon_type`
+- `0x1001886c` `.data` — `%d,%d,%d`
+- `0x10018878` `.data` — `deckcannons`
+- `0x10018884` `.data` — `filename`
+- `0x10018890` `.data` — `RESOURCE\WORLDS\cannons.idf`
+- `0x100188ac` `.data` — `name`
+- `0x100188b4` `.data` — `filename`
+- `0x100188c0` `.data` — `%d`
+- `0x100188c4` `.data` — `firerange`
+- `0x100188d0` `.data` — `%f`
+- `0x100188d4` `.data` — `damage`
+- `0x100188dc` `.data` — `%d`
+- `0x100188e0` `.data` — `reloadtime`
+- `0x100188ec` `.data` — `%d`
+- `0x100188f0` `.data` — `weight`
+- `0x100188f8` `.data` — `%d`
+- `0x100188fc` `.data` — `price`
+- `0x10018904` `.data` — `%d,%d,%d,%d,%d`
+- `0x10018914` `.data` — `params`
+- `0x1001891c` `.data` — `filename`
+- `0x10018928` `.data` — `RESOURCE\WORLDS\shells.idf`
+- `0x10018944` `.data` — `shelltypes`
+- `0x10018950` `.data` — `%d`
+- `0x10018954` `.data` — `class`
+- `0x1001895c` `.data` — `shell%d`
+- `0x10018964` `.data` — `%d`
+- `0x10018968` `.data` — `hull`
+- `0x10018970` `.data` — `%d`
+- `0x10018974` `.data` — `rigging`
+- `0x1001897c` `.data` — `%d`
+- `0x10018980` `.data` — `crew`
+- `0x10018988` `.data` — `%d`
+- `0x1001898c` `.data` — `weight`
+- `0x10018994` `.data` — `%d`
+- `0x10018998` `.data` — `buy`
+- `0x1001899c` `.data` — `%d`
+- `0x100189a0` `.data` — `sell`
+- `0x100189a8` `.data` — `%d`
+- `0x100189ac` `.data` — `rangeadjust`
+- `0x100189b8` `.data` — `filename`
+- `0x100189c4` `.data` — `RESOURCE\WORLDS\nations.idf`
+- `0x100189e0` `.data` — `name`
+- `0x100189e8` `.data` — `filename`
+- `0x100189f4` `.data` — `text`
+- `0x100189fc` `.data` — `music`
+- `0x10018a04` `.data` — `RESOURCE\WORLDS\crew.idf`
+- `0x10018a20` `.data` — `crewtypes`
+- `0x10018a2c` `.data` — `%d`
+- `0x10018a30` `.data` — `class`
+- `0x10018a38` `.data` — `crew%d`
+- `0x10018a40` `.data` — `%d`
+- `0x10018a44` `.data` — `buy`
+- `0x10018a48` `.data` — `RESOURCE\WORLDS\officer.idf`
+- `0x10018a64` `.data` — `name`
+- `0x10018a6c` `.data` — `%d`
+- `0x10018a70` `.data` — `class`
+- `0x10018a78` `.data` — `%d`
+- `0x10018a7c` `.data` — `shipclass`
+- `0x10018a88` `.data` — `%d`
+- `0x10018a8c` `.data` — `gradation`
+- `0x10018a98` `.data` — `%d`
+- `0x10018a9c` `.data` — `min`
+- `0x10018aa0` `.data` — `%d`
+- `0x10018aa4` `.data` — `max`
+- `0x10018aa8` `.data` — `%d`
+- `0x10018aac` `.data` — `Salary`
+- `0x10018ab4` `.data` — `text`
+- `0x10018abc` `.data` — `no_exits_text`
+- `0x10018acc` `.data` — `%s`
+- `0x10018ad0` `.data` — `filename`
+- `0x10018ae0` `.data` — `RESOURCE\WORLDS\items.idf`
+- `0x10018afc` `.data` — `name`
+- `0x10018b04` `.data` — `filename`
+- `0x10018b10` `.data` — `%s`
+- `0x10018b14` `.data` — `description`
+- `0x10018b20` `.data` — `%s`
+- `0x10018b24` `.data` — `RESOURCE\WORLDS\skills.idf`
+- `0x10018b40` `.data` — `name`
+- `0x10018b48` `.data` — `%s`
+- `0x10018b4c` `.data` — `filename`
+- `0x10018b58` `.data` — `%d`
+- `0x10018b5c` `.data` — `upgrade_per_point`
+- `0x10018b70` `.data` — `%d`
+- `0x10018b74` `.data` — `min_value`
+- `0x10018b80` `.data` — `%d`
+- `0x10018b84` `.data` — `max_value`
+- `0x10018b90` `.data` — `%s`
+- `0x10018b94` `.data` — `text`
+- `0x10018b9c` `.data` — `RESOURCE\WORLDS\islands_x.idf`
+- `0x10018bbc` `.data` — `name`
+- `0x10018bc4` `.data` — `class`
+- `0x10018bcc` `.data` — `%d`
+- `0x10018bd0` `.data` — `map_cell`
+- `0x10018bdc` `.data` — `%d,%d,%d`
+- `0x10018be8` `.data` — `type`
+- `0x10018bf0` `.data` — `trade_name`
+- `0x10018bfc` `.data` — `town`
+- `0x10018c04` `.data` — `%d`
+- `0x10018c08` `.data` — `nation`
+- `0x10018c10` `.data` — `ERROR: Check ships.idf\n`
+- `0x10018c28` `.data` — `ERROR: Check cannons.idf\n`
+- `0x10018c44` `.data` — `ERROR: Check Nations.idf\n`
+- `0x10018c60` `.data` — `ERROR: Check officers.idf\n`
+- `0x10018c7c` `.data` — `ERROR: Check items.idf\n`
+- `0x10018c94` `.data` — `ERROR: Check skills.idf\n`
+- `0x10018cb0` `.data` — `ERROR: Check islands_x.idf\n`
+- `0x10018cd0` `.data` — `background`
+- `0x10018cdc` `.data` — `ShipExchange`
+- `0x10018cec` `.data` — `EditHelp`
+- `0x10018cf8` `.data` — `Common`
+- `0x10018d00` `.data` — `lb_Exit`
+- `0x10018d08` `.data` — `Transfer`
+- `0x10018d14` `.data` — `lb_Goods`
+- `0x10018d20` `.data` — `Transfer`
+- `0x10018d2c` `.data` — `lb_ChangeShip`
+- `0x10018d3c` `.data` — `ShipExchange`
+- `0x10018d4c` `.data` — `title0`
+- `0x10018d54` `.data` — `ShipExchange`
+- `0x10018d64` `.data` — `vignette_main`
+- `0x10018d74` `.data` — `Common`
+- `0x10018d7c` `.data` — `vignette0`
+- `0x10018d88` `.data` — `ShipExchange`
+- `0x10018d98` `.data` — `vignette1`
+- `0x10018da4` `.data` — `ShipExchange`
+- `0x10018db4` `.data` — `vignette_desc`
+- `0x10018dc4` `.data` — `Common`
+- `0x10018dcc` `.data` — `title%d`
+- `0x10018dd4` `.data` — `ShipExchange`
+- `0x10018de4` `.data` — `lb_CurrentShip`
+- `0x10018df4` `.data` — `ShipExchange`
+- `0x10018e04` `.data` — `lb_TargetShip`
+- `0x10018e14` `.data` — `ShipExchange`
+- `0x10018e24` `.data` — `lb_TakePrize`
+- `0x10018e34` `.data` — `ShipExchange`
+- `0x10018e44` `.data` — `lb_DescUp`
+- `0x10018e50` `.data` — `ShipExchange`
+- `0x10018e60` `.data` — `lb_DescDown`
+- `0x10018e6c` `.data` — `ShipExchange`
+- `0x10018e7c` `.data` — `EditCenterSType`
+- `0x10018e8c` `.data` — `ShipExchange`
+- `0x10018e9c` `.data` — `EditCenterSName`
+- `0x10018eac` `.data` — `ShipExchange`
+- `0x10018ebc` `.data` — `ramka`
+- `0x10018ec4` `.data` — `ShipExchange`
+- `0x10018ed4` `.data` — `EditChar`
+- `0x10018ee0` `.data` — `ShipExchange`
+- `0x10018ef0` `.data` — `EditDesc`
+- `0x10018efc` `.data` — `ShipExchange`
+- `0x10018f0c` `.data` — `s_ship%d`
+- `0x10018f18` `.data` — `ShipExchange`
+- `0x10018f28` `.data` — `s_rect`
+- `0x10018f30` `.data` — `ShipExchange`
+- `0x10018f40` `.data` — `s_type`
+- `0x10018f48` `.data` — `ShipExchange`
+- `0x10018f58` `.data` — `s_class`
+- `0x10018f60` `.data` — `ShipExchange`
+- `0x10018f70` `.data` — `s_hitpoints`
+- `0x10018f7c` `.data` — `ShipExchange`
+- `0x10018f8c` `.data` — `s_speedrate`
+- `0x10018f98` `.data` — `ShipExchange`
+- `0x10018fa8` `.data` — `s_turnrate`
+- `0x10018fb4` `.data` — `ShipExchange`
+- `0x10018fc4` `.data` — `s_maxcrew`
+- `0x10018fd0` `.data` — `ShipExchange`
+- `0x10018fe0` `.data` — `s_mincrew`
+- `0x10018fec` `.data` — `ShipExchange`
+- `0x10018ffc` `.data` — `s_capacity`
+- `0x10019008` `.data` — `ShipExchange`
+- `0x10019018` `.data` — `s_gunports`
+- `0x10019024` `.data` — `ShipExchange`
+- `0x10019034` `.data` — `s_weight`
+- `0x10019040` `.data` — `ShipExchange`
+- `0x10019050` `.data` — `s_Hull`
+- `0x10019058` `.data` — `ShipExchange`
+- `0x10019068` `.data` — `s_Rig`
+- `0x10019070` `.data` — `ShipExchange`
+- `0x10019080` `.data` — `s_ShipTypeName`
+- `0x10019090` `.data` — `ShipExchange`
+- `0x100190a0` `.data` — `t_gold`
+- `0x100190a8` `.data` — `ShipExchange`
+- `0x100190b8` `.data` — `resource\TEXTS\%s\GOODS\SHIPS\%s.nme`
+- `0x100190e0` `.data` — `resource\TEXTS\%s\GOODS\SHIPS\%s.txt`
+- `0x10019108` `.data` — `EditHullPercent`
+- `0x10019118` `.data` — `ShipExchange`
+- `0x10019128` `.data` — `EditRigPercent`
+- `0x10019138` `.data` — `ShipExchange`
+- `0x10019148` `.data` — `EditHullHP`
+- `0x10019154` `.data` — `ShipExchange`
+- `0x10019164` `.data` — `EditRigHP`
+- `0x10019170` `.data` — `ShipExchange`
+- `0x10019180` `.data` — `EditHullRepair`
+- `0x10019190` `.data` — `ShipExchange`
+- `0x100191a0` `.data` — `EditRigRepair`
+- `0x100191b0` `.data` — `ShipExchange`
+- `0x100191c0` `.data` — `EditHullUpgrade`
+- `0x100191d0` `.data` — `ShipExchange`
+- `0x100191e0` `.data` — `EditHullPercent1`
+- `0x100191f4` `.data` — `ShipExchange`
+- `0x10019204` `.data` — `EditRigPercent1`
+- `0x10019214` `.data` — `ShipExchange`
+- `0x10019224` `.data` — `EditHullHP1`
+- `0x10019230` `.data` — `ShipExchange`
+- `0x10019240` `.data` — `EditRigHP1`
+- `0x1001924c` `.data` — `ShipExchange`
+- `0x1001925c` `.data` — `EditHullRepair1`
+- `0x1001926c` `.data` — `ShipExchange`
+- `0x1001927c` `.data` — `EditRigRepair1`
+- `0x1001928c` `.data` — `ShipExchange`
+- `0x1001929c` `.data` — `EditHullUpgrade1`
+- `0x100192b0` `.data` — `ShipExchange`
+- `0x100192c0` `.data` — `#RansackChangeButClass#`
+- `0x100192d8` `.data` — `#RanShip_BuyButClass#`
+- `0x100192f0` `.data` — `RanSack_GetShipButSkills`
+- `0x1001930c` `.data` — `#RanShip_PrizeButCrew#`
+- `0x10019324` `.data` — `shipsprite_rect`
+- `0x10019334` `.data` — `ShipExchange`
+- `0x10019344` `.data` — `GOODS\SHIPS\%s_lg.tga`
+- `0x1001935c` `.data` — `%s`
+- `0x10019360` `.data` — `%d`
+- `0x10019364` `.data` — `%d`
+- `0x10019368` `.data` — `%.1f`
+- `0x10019370` `.data` — `%.1f`
+- `0x10019378` `.data` — `%d`
+- `0x1001937c` `.data` — `%d`
+- `0x10019380` `.data` — `%d`
+- `0x10019384` `.data` — `%d`
+- `0x10019388` `.data` — `%s`
+- `0x1001938c` `.data` — `#RanShipHP#`
+- `0x10019398` `.data` — `%.0f%%`
+- `0x100193a0` `.data` — `%.0f%%`
+- `0x100193a8` `.data` — `(%d/%d %s)`
+- `0x100193b4` `.data` — `(%d/%d %s)`
+- `0x100193c0` `.data` — `s_HullRepair0`
+- `0x100193d0` `.data` — `ShipExchange`
+- `0x100193e0` `.data` — `s_HullRepair1`
+- `0x100193f0` `.data` — `ShipExchange`
+- `0x10019400` `.data` — `s_RigRepair0`
+- `0x10019410` `.data` — `ShipExchange`
+- `0x10019420` `.data` — `s_RigRepair1`
+- `0x10019430` `.data` — `ShipExchange`
+- `0x10019444` `.data` — `navigator`
+- `0x10019458` `.data` — `camera_follow`
+- `0x1001946c` `.data` — `camera_follow`
+- `0x1001947c` `.data` — `squad_control`
+- `0x1001948c` `.data` — `squad_control`
+- `0x1001949c` `.data` — `ABCD`
+- `0x100194a4` `.data` — `%s`
+- `0x100194a8` `.data` — `background`
+- `0x100194b4` `.data` — `Transfer`
+- `0x100194c0` `.data` — `title0`
+- `0x100194c8` `.data` — `Transfer`
+- `0x100194d4` `.data` — `title%d`
+- `0x100194dc` `.data` — `Transfer`
+- `0x100194e8` `.data` — `lb_WOnboard`
+- `0x100194f4` `.data` — `Transfer`
+- `0x10019500` `.data` — `lb_WAllowed`
+- `0x1001950c` `.data` — `Transfer`
+- `0x10019518` `.data` — `lb_Exit`
+- `0x10019520` `.data` — `Transfer`
+- `0x1001952c` `.data` — `lb_Left`
+- `0x10019534` `.data` — `Transfer`
+- `0x10019540` `.data` — `lb_Right`
+- `0x1001954c` `.data` — `Transfer`
+- `0x10019558` `.data` — `lb_Ships`
+- `0x10019564` `.data` — `Transfer`
+- `0x10019570` `.data` — `lb_LoadAll`
+- `0x1001957c` `.data` — `Transfer`
+- `0x10019588` `.data` — `lb_TovarUp`
+- `0x10019594` `.data` — `Transfer`
+- `0x100195a0` `.data` — `lb_TovarDown`
+- `0x100195b0` `.data` — `Transfer`
+- `0x100195bc` `.data` — `lb_TovarUp1`
+- `0x100195c8` `.data` — `Transfer`
+- `0x100195d4` `.data` — `lb_TovarDown1`
+- `0x100195e4` `.data` — `Transfer`
+- `0x100195f0` `.data` — `EditDesc`
+- `0x100195fc` `.data` — `Transfer`
+- `0x10019608` `.data` — `EditChars`
+- `0x10019614` `.data` — `Transfer`
+- `0x10019620` `.data` — `EditOurMoney`
+- `0x10019630` `.data` — `Transfer`
+- `0x1001963c` `.data` — `EditOurWeight`
+- `0x1001964c` `.data` — `Transfer`
+- `0x10019658` `.data` — `EditOurCapacity`
+- `0x10019668` `.data` — `Transfer`
+- `0x10019674` `.data` — `EditEnemyWeight`
+- `0x10019684` `.data` — `Transfer`
+- `0x10019690` `.data` — `EditEnemyCapacity`
+- `0x100196a4` `.data` — `Transfer`
+- `0x100196b0` `.data` — `ramka`
+- `0x100196b8` `.data` — `Transfer`
+- `0x100196c4` `.data` — `ramka_tavern`
+- `0x100196d4` `.data` — `Transfer`
+- `0x100196e0` `.data` — `ramka_ship`
+- `0x100196ec` `.data` — `Transfer`
+- `0x100196f8` `.data` — `rect_tovar`
+- `0x10019704` `.data` — `Transfer`
+- `0x10019710` `.data` — `EditShipTovars`
+- `0x10019720` `.data` — `Transfer`
+- `0x1001972c` `.data` — `EditShopTovars`
+- `0x1001973c` `.data` — `Transfer`
+- `0x10019748` `.data` — `%d`
+- `0x1001974c` `.data` — `p_ShipTovarName`
+- `0x1001975c` `.data` — `Transfer`
+- `0x10019768` `.data` — `%d`
+- `0x1001976c` `.data` — `p_ShipTovarName1`
+- `0x10019780` `.data` — `Transfer`
+- `0x1001978c` `.data` — `%d`
+- `0x10019790` `.data` — `p_ShipPrice`
+- `0x1001979c` `.data` — `Transfer`
+- `0x100197a8` `.data` — `%d`
+- `0x100197ac` `.data` — `p_ShipOnBoard`
+- `0x100197bc` `.data` — `Transfer`
+- `0x100197c8` `.data` — `%d`
+- `0x100197cc` `.data` — `p_ShopStore`
+- `0x100197d8` `.data` — `Transfer`
+- `0x100197e4` `.data` — `%d`
+- `0x100197e8` `.data` — `p_ShopBuyPrice`
+- `0x100197f8` `.data` — `Transfer`
+- `0x10019804` `.data` — `%d`
+- `0x10019808` `.data` — `p_ShopBalance`
+- `0x10019818` `.data` — `Transfer`
+- `0x10019824` `.data` — `#RansackMoneyFound#`
+- `0x10019838` `.data` — `#RansackItemFound#`
+- `0x1001984c` `.data` — `#RansackMoreItemFound#`
+- `0x10019864` `.data` — `RESOURCE\WORLDS\goods.idf`
+- `0x10019880` `.data` — `RESOURCE\WORLDS\islands_x.idf`
+- `0x100198a0` `.data` — `name`
+- `0x100198a8` `.data` — `type`
+- `0x100198b0` `.data` — `name`
+- `0x100198b8` `.data` — `filename`
+- `0x100198c4` `.data` — `RESOURCE\TEXTS\%s\GOODS\GOODS\%s.txt`
+- `0x100198ec` `.data` — `GOODS\GOODS\%s64.tga`
+- `0x10019904` `.data` — `%d`
+- `0x10019908` `.data` — `class`
+- `0x10019910` `.data` — `RESOURCE\TEXTS\%s\GOODS\GOODS\%s.nme`
+- `0x10019938` `.data` — `%d`
+- `0x1001993c` `.data` — `price`
+- `0x10019944` `.data` — `%d`
+- `0x10019948` `.data` — `type`
+- `0x10019950` `.data` — `%d,%d,%d,%d,%d`
+- `0x10019960` `.data` — `params`
+- `0x10019968` `.data` — `%d`
+- `0x1001996c` `.data` — `weight`
+- `0x10019974` `.data` — `scroll_tovar`
+- `0x10019984` `.data` — `Transfer`
+- `0x10019990` `.data` — `EditShipName`
+- `0x100199a0` `.data` — `Transfer`
+- `0x100199ac` `.data` — `EditShopName`
+- `0x100199bc` `.data` — `Transfer`
+- `0x100199c8` `.data` — `EditShipSName`
+- `0x100199d8` `.data` — `Transfer`
+- `0x100199e4` `.data` — `EditShopSName`
+- `0x100199f4` `.data` — `Transfer`
+- `0x10019a00` `.data` — `rect_0`
+- `0x10019a08` `.data` — `Transfer`
+- `0x10019a14` `.data` — `rect_1`
+- `0x10019a1c` `.data` — `Transfer`
+- `0x10019a28` `.data` — `t_%d`
+- `0x10019a30` `.data` — `Transfer`
+- `0x10019a3c` `.data` — `RESOURCE\TEXTS\%s\GOODS\SHIPS\%s.nme`
+- `0x10019a64` `.data` — `RESOURCE\TEXTS\%s\GOODS\SHIPS\%s.nme`
+- `0x10019a94` `.data` — `WICKED`
+- `0x10019a9c` `.data` — `%d`
+- `0x10019aa0` `.data` — `%d`
+- `0x10019aa4` `.data` — `012345`
+- `0x10019aac` `.data` — `%d`
+- `0x10019ab0` `.data` — `%d`
+- `0x10019ab4` `.data` — `WICKED`
+- `0x10019abc` `.data` — `%d`
+- `0x10019ac0` `.data` — `%d`
+- `0x10019ac4` `.data` — `ABCD`
+- `0x10019acc` `.data` — `%s`
+- `0x10019ad0` `.data` — `ABCD`
+- `0x10019ad8` `.data` — `%s`
+- `0x10019adc` `.data` — `ABCD`
+- `0x10019ae4` `.data` — `%s`
+- `0x10019ae8` `.data` — `click`
+- `0x10019af0` `.data` — `ABCD`
+- `0x10019af8` `.data` — `.,;:"'()^%$!?<>&`
+- `0x10019b0c` `.data` — `%d`
+- `0x10019b14` `.data` — `RESOURCE\TEXTS\%s\INI\interface.ini`
+- `0x10019b40` `.data` — `main`
+- `0x10019b4c` `.data` — `#%s#`
+- `0x10019b54` `.data` — `#%s#`
+- `0x10019b68` `.data` — `%d,%d,%d,%d`
+- `0x10019b74` `.data` — `%d,%d,%d,%d,%s`
+- `0x10019b84` `.data` — `%d,%d,%d,%d`
+- `0x10019b90` `.data` — `%d,%d,%d,%d,%s`
+- `0x10019ba0` `.data` — `%d,%d`
+- `0x10019ba8` `.data` — `%d`
+- `0x10019bac` `.data` — `ERROR: Newfont - API || API2D == NULL\n`
+- `0x10019bd4` `.data` — `RESOURCE\INI\`
+- `0x10019be4` `.data` — `fonts.ini`
+- `0x10019bf0` `.data` — `%f,%d,%d,%s`
+- `0x10019bfc` `.data` — `seadogs`
+- `0x10019c3c` `.data` — `%s%s`
+- `0x10019c44` `.data` — `%s%s`
+- `0x10019c50` `.data` — `w+b`
+
+## SAIL.dll
+
+`ref/MODULES/SAIL.dll` — strings: 19
+
+- `0x10012078` `.data` — `February`
+- `0x10012084` `.data` — `March`
+- `0x1001208c` `.data` — `April`
+- `0x10012094` `.data` — `May`
+- `0x10012098` `.data` — `June`
+- `0x100120a0` `.data` — `July`
+- `0x100120a8` `.data` — `August`
+- `0x100120b0` `.data` — `September`
+- `0x100120bc` `.data` — `October`
+- `0x100120c4` `.data` — `November`
+- `0x100120d0` `.data` — `December`
+- `0x100120dc` `.data` — `%s %d, %d, %d.%d`
+- `0x100120f0` `.data` — `coordinator`
+- `0x100120fc` `.data` — `coordinator`
+- `0x10012108` `.data` — `sail`
+- `0x10012110` `.data` — `sail`
+- `0x10012118` `.data` — `Sailcloth`
+- `0x10012124` `.data` — `Sailcloth`
+- `0x10012130` `.data` — `RESOURCE\DESC\`
+
+## sea.dll
+
+`ref/MODULES/sea.dll` — strings: 3
+
+- `0x1000b030` `.data` — `coordinator`
+- `0x1000b03c` `.data` — `coordinator`
+- `0x1000b048` `.data` — `island`
+
+## sea_sector.dll
+
+`ref/MODULES/sea_sector.dll` — strings: 43
+
+- `0x10009068` `.data` — `February`
+- `0x10009074` `.data` — `March`
+- `0x1000907c` `.data` — `April`
+- `0x10009084` `.data` — `May`
+- `0x10009088` `.data` — `June`
+- `0x10009090` `.data` — `July`
+- `0x10009098` `.data` — `August`
+- `0x100090a0` `.data` — `September`
+- `0x100090ac` `.data` — `October`
+- `0x100090b4` `.data` — `November`
+- `0x100090c0` `.data` — `December`
+- `0x100090cc` `.data` — `%s %d, %d, %d.%d`
+- `0x100090e0` `.data` — `ship`
+- `0x100090e8` `.data` — `alphablender`
+- `0x100090f8` `.data` — `explosion_x`
+- `0x10009104` `.data` — `fountain`
+- `0x10009110` `.data` — `fish`
+- `0x10009118` `.data` — `ballistic`
+- `0x10009124` `.data` — `canclouds`
+- `0x10009130` `.data` — `explosion`
+- `0x1000913c` `.data` — `alphablender`
+- `0x1000914c` `.data` — `explosion_x`
+- `0x10009158` `.data` — `explosion_x`
+- `0x10009164` `.data` — `camera_follow`
+- `0x10009174` `.data` — `sea`
+- `0x1000917c` `.data` — `errors.err`
+- `0x10009188` `.data` — `sea_id < 0\n`
+- `0x10009194` `.data` — `shelf`
+- `0x1000919c` `.data` — `touch`
+- `0x100091a4` `.data` — `plane`
+- `0x100091ac` `.data` — `coordinator`
+- `0x100091b8` `.data` — `sky`
+- `0x100091bc` `.data` — `sun`
+- `0x100091c0` `.data` — `navigator`
+- `0x100091cc` `.data` — `squad_control`
+- `0x100091dc` `.data` — `fountain`
+- `0x100091e8` `.data` — `fish`
+- `0x100091f0` `.data` — `ballistic`
+- `0x100091fc` `.data` — `canclouds`
+- `0x10009208` `.data` — `explosion`
+- `0x10009214` `.data` — `sea`
+- `0x10009218` `.data` — `Cannonballs`
+- `0x10009248` `.data` — `sun`
+
+## SHADER.dll
+
+`ref/MODULES/SHADER.dll` — strings: 2
+
+- `0x10007030` `.data` — `toolbar\white-zapolnenie.tf`
+- `0x1000704c` `.data` — `shader`
+
+## Shadow.dll
+
+`ref/MODULES/Shadow.dll` — strings: 2
+
+- `0x10007040` `.data` — `coordinator`
+- `0x1000704c` `.data` — `coordinator`
+
+## shelf.dll
+
+`ref/MODULES/shelf.dll` — strings: 2
+
+- `0x10008030` `.data` — `shelf.tf`
+- `0x1000803c` `.data` — `ISLAND`
+
+## SHIP.dll
+
+`ref/MODULES/SHIP.dll` — strings: 145
+
+- `0x1001b16c` `.rdata` — `SHIP::WaveMotion(float ftime)`
+- `0x1001b25c` `.rdata` — `SHIP::AdvancedExecute(DWORD dtime)`
+- `0x1001b280` `.rdata` — `SHIP::Move(float ftime)`
+- `0x1001b298` `.rdata` — `SHIP::request_route`
+- `0x1001b2ac` `.rdata` — `SHIP::ship-ship_move`
+- `0x1001b2c4` `.rdata` — `SHIP::ProcessMessage(BYTE* pData)`
+- `0x1001b2e8` `.rdata` — `SHIP::PointMove()`
+- `0x1001b2fc` `.rdata` — `SHIP::CriticalHit(PLAYER *iam, PLAYER *enemy, CVECTOR pnt)`
+- `0x1001d040` `.data` — `RESOURCE\INI\controls.ini`
+- `0x1001d05c` `.data` — `control%d`
+- `0x1001d068` `.data` — `Controls`
+- `0x1001d074` `.data` — `%d,%d,%d,%d,%d`
+- `0x1001d084` `.data` — `sea`
+- `0x1001d088` `.data` — `model`
+- `0x1001d090` `.data` — `model`
+- `0x1001d098` `.data` — `sail`
+- `0x1001d0a0` `.data` — `cannon`
+- `0x1001d0a8` `.data` — `flag`
+- `0x1001d0b0` `.data` — `model`
+- `0x1001d0b8` `.data` — `RESOURCE\DESC\`
+- `0x1001d0c8` `.data` — `.def`
+- `0x1001d0d0` `.data` — `missing def file: %s`
+- `0x1001d0e8` `.data` — `resource\worlds\nations.idf`
+- `0x1001d104` `.data` — `fff_fff`
+- `0x1001d10c` `.data` — `lsslff`
+- `0x1001d11c` `.data` — `camera_follow`
+- `0x1001d130` `.data` — `sail`
+- `0x1001d138` `.data` — `emb_sail`
+- `0x1001d144` `.data` — `pr_prost`
+- `0x1001d150` `.data` — `%s_dirk.ft`
+- `0x1001d15c` `.data` — `%s.ft`
+- `0x1001d164` `.data` — `llll_ll`
+- `0x1001d16c` `.data` — `flag`
+- `0x1001d174` `.data` — `checker.tf`
+- `0x1001d190` `.data` — `damage`
+- `0x1001d198` `.data` — `watertrail`
+- `0x1001d1a4` `.data` — `smoke`
+- `0x1001d1c0` `.data` — `.PAD`
+- `0x1001d1e0` `.data` — `.PAX`
+- `0x1001d1ec` `.data` — `RESOURCE\TEXTS\%s\INI\interface.ini`
+- `0x1001d218` `.data` — `main`
+- `0x1001d224` `.data` — `#%s#`
+- `0x1001d22c` `.data` — `#%s#`
+- `0x1001d240` `.data` — `%d,%d,%d,%d`
+- `0x1001d24c` `.data` — `%d,%d,%d,%d,%s`
+- `0x1001d25c` `.data` — `%d,%d,%d,%d`
+- `0x1001d268` `.data` — `%d,%d,%d,%d,%s`
+- `0x1001d278` `.data` — `%d,%d`
+- `0x1001d2b8` `.data` — `February`
+- `0x1001d2c4` `.data` — `March`
+- `0x1001d2cc` `.data` — `April`
+- `0x1001d2d4` `.data` — `May`
+- `0x1001d2d8` `.data` — `June`
+- `0x1001d2e0` `.data` — `July`
+- `0x1001d2e8` `.data` — `August`
+- `0x1001d2f0` `.data` — `September`
+- `0x1001d2fc` `.data` — `October`
+- `0x1001d304` `.data` — `November`
+- `0x1001d310` `.data` — `December`
+- `0x1001d31c` `.data` — `%s %d, %d, %d.%d`
+- `0x1001d338` `.data` — `alphablender`
+- `0x1001d348` `.data` — `explosion_x`
+- `0x1001d354` `.data` — `explosion_x`
+- `0x1001d360` `.data` — `coordinator`
+- `0x1001d36c` `.data` — `ship_holdisfull`
+- `0x1001d37c` `.data` — `ship_yougot`
+- `0x1001d388` `.data` — `ship_destroy`
+- `0x1001d398` `.data` — `ship_exppoints`
+- `0x1001d3a8` `.data` — `ship_critical_hit`
+- `0x1001d3bc` `.data` — `resource\worlds\goods.idf`
+- `0x1001d3d8` `.data` — `FileName`
+- `0x1001d3e4` `.data` — `RESOURCE\TEXTS\%s\GOODS\GOODS\%s.nme`
+- `0x1001d410` `.data` — `SHIP::Execute(...): zero logic pointer`
+- `0x1001d43c` `.data` — `Planks`
+- `0x1001d444` `.data` — `ship_sound`
+- `0x1001d450` `.data` — `item`
+- `0x1001d458` `.data` — `resource\worlds\goods.idf`
+- `0x1001d474` `.data` — `name`
+- `0x1001d47c` `.data` — `%d`
+- `0x1001d480` `.data` — `type`
+- `0x1001d488` `.data` — `%d`
+- `0x1001d48c` `.data` — `weight`
+- `0x1001d498` `.data` — `%d`
+- `0x1001d49c` `.data` — `weight`
+- `0x1001d4a4` `.data` — `message_terminal`
+- `0x1001d4bc` `.data` — `ship_item`
+- `0x1001d4c8` `.data` — `catch`
+- `0x1001d4d0` `.data` — `message_terminal`
+- `0x1001d4e8` `.data` — `ship_rotate`
+- `0x1001d4f4` `.data` — `coordinator`
+- `0x1001d500` `.data` — `island`
+- `0x1001d508` `.data` — `fort`
+- `0x1001d510` `.data` — `navigator`
+- `0x1001d51c` `.data` — `lss`
+- `0x1001d524` `.data` — `resource\worlds\goods.idf`
+- `0x1001d540` `.data` — `firerange`
+- `0x1001d54c` `.data` — `firerange`
+- `0x1001d558` `.data` — `firerange`
+- `0x1001d564` `.data` — `firerange_modificator`
+- `0x1001d57c` `.data` — `firerange_modificator`
+- `0x1001d594` `.data` — `firerange_modificator`
+- `0x1001d5ac` `.data` — `firerange_modificator`
+- `0x1001d5c4` `.data` — `resource\worlds\ships.idf`
+- `0x1001d5e0` `.data` — `filename`
+- `0x1001d5ec` `.data` — `speedrate`
+- `0x1001d5f8` `.data` — `turnrate`
+- `0x1001d604` `.data` — `capacity`
+- `0x1001d610` `.data` — `ship`
+- `0x1001d618` `.data` — `island`
+- `0x1001d624` `.data` — `ll_fff`
+- `0x1001d630` `.data` — `explosion`
+- `0x1001d63c` `.data` — `message_terminal`
+- `0x1001d658` `.data` — `ship_damage`
+- `0x1001d664` `.data` — `fall`
+- `0x1001d66c` `.data` — `mast_fall`
+- `0x1001d678` `.data` — `lfffffff`
+- `0x1001d698` `.data` — `SetSail`
+- `0x1001d6a0` `.data` — `SetSail`
+- `0x1001d6a8` `.data` — `BreakSail`
+- `0x1001d6b4` `.data` — `BreakSail`
+- `0x1001d6c0` `.data` — `l_l_fff`
+- `0x1001d6d0` `.data` — `shdmg`
+- `0x1001d6d8` `.data` — `ship_sink`
+- `0x1001d6e4` `.data` — `say_ship_sink`
+- `0x1001d6f4` `.data` — `item`
+- `0x1001d6fc` `.data` — `llfff_fff_fff`
+- `0x1001d710` `.data` — `fort`
+- `0x1001d71c` `.data` — `message_terminal`
+- `0x1001d738` `.data` — `message_terminal`
+- `0x1001d74c` `.data` — `mast_fall`
+- `0x1001d758` `.data` — `fall`
+- `0x1001d760` `.data` — `lfffffff`
+- `0x1001d770` `.data` — `checker.tf`
+- `0x1001d77c` `.data` — `resource\worlds\nations.idf`
+- `0x1001d798` `.data` — `flag`
+- `0x1001d7a4` `.data` — `pr_prost`
+- `0x1001d7b0` `.data` — `emb_sail`
+- `0x1001d7bc` `.data` — `sail`
+- `0x1001d7c4` `.data` — `%s_dirk.ft`
+- `0x1001d7d0` `.data` — `%s.ft`
+- `0x1001d7d8` `.data` — `lll`
+- `0x1001d7dc` `.data` — `ship2ship`
+- `0x1001d7e8` `.data` — `island`
+- `0x1001d7f0` `.data` — `fort`
+- `0x1001d7f8` `.data` — `ship2island`
+
+## SKIP_TIME.dll
+
+`ref/MODULES/SKIP_TIME.dll` — strings: 170
+
+- `0x1000b068` `.data` — `February`
+- `0x1000b074` `.data` — `March`
+- `0x1000b07c` `.data` — `April`
+- `0x1000b084` `.data` — `May`
+- `0x1000b088` `.data` — `June`
+- `0x1000b090` `.data` — `July`
+- `0x1000b098` `.data` — `August`
+- `0x1000b0a0` `.data` — `September`
+- `0x1000b0ac` `.data` — `October`
+- `0x1000b0b4` `.data` — `November`
+- `0x1000b0c0` `.data` — `December`
+- `0x1000b0cc` `.data` — `%s %d, %d, %d.%d`
+- `0x1000b0e0` `.data` — `RESOURCE\WORLDS\ships.idf`
+- `0x1000b0fc` `.data` — `class`
+- `0x1000b104` `.data` — `%d`
+- `0x1000b108` `.data` — `class`
+- `0x1000b110` `.data` — `%d`
+- `0x1000b114` `.data` — `name`
+- `0x1000b11c` `.data` — `type`
+- `0x1000b124` `.data` — `%d`
+- `0x1000b128` `.data` — `capacity`
+- `0x1000b134` `.data` — `%d`
+- `0x1000b138` `.data` — `maxcrew`
+- `0x1000b140` `.data` — `%d`
+- `0x1000b144` `.data` — `mincrew`
+- `0x1000b14c` `.data` — `%d`
+- `0x1000b150` `.data` — `length`
+- `0x1000b158` `.data` — `%f`
+- `0x1000b15c` `.data` — `speedrate`
+- `0x1000b168` `.data` — `%f`
+- `0x1000b16c` `.data` — `turnrate`
+- `0x1000b178` `.data` — `%d`
+- `0x1000b17c` `.data` — `hitpoint`
+- `0x1000b188` `.data` — `%d,%d`
+- `0x1000b190` `.data` — `draft`
+- `0x1000b198` `.data` — `%d`
+- `0x1000b19c` `.data` — `damagemin`
+- `0x1000b1a8` `.data` — `%d,%d,%d`
+- `0x1000b1b4` `.data` — `cannonback`
+- `0x1000b1c0` `.data` — `%d`
+- `0x1000b1c4` `.data` — `cannonforward`
+- `0x1000b1d4` `.data` — `%d`
+- `0x1000b1d8` `.data` — `cannonstotal`
+- `0x1000b1e8` `.data` — `%d`
+- `0x1000b1ec` `.data` — `buyprice`
+- `0x1000b1f8` `.data` — `%d`
+- `0x1000b1fc` `.data` — `sellprice`
+- `0x1000b208` `.data` — `%d`
+- `0x1000b20c` `.data` — `weapon_type`
+- `0x1000b218` `.data` — `%d,%d,%d`
+- `0x1000b224` `.data` — `deckcannons`
+- `0x1000b230` `.data` — `filename`
+- `0x1000b23c` `.data` — `RESOURCE\WORLDS\cannons.idf`
+- `0x1000b258` `.data` — `name`
+- `0x1000b260` `.data` — `filename`
+- `0x1000b26c` `.data` — `%d`
+- `0x1000b270` `.data` — `firerange`
+- `0x1000b27c` `.data` — `%f`
+- `0x1000b280` `.data` — `damage`
+- `0x1000b288` `.data` — `%d`
+- `0x1000b28c` `.data` — `reloadtime`
+- `0x1000b298` `.data` — `%d`
+- `0x1000b29c` `.data` — `weight`
+- `0x1000b2a4` `.data` — `%d`
+- `0x1000b2a8` `.data` — `price`
+- `0x1000b2b0` `.data` — `%d,%d,%d,%d,%d`
+- `0x1000b2c0` `.data` — `params`
+- `0x1000b2c8` `.data` — `filename`
+- `0x1000b2d4` `.data` — `RESOURCE\WORLDS\shells.idf`
+- `0x1000b2f0` `.data` — `shelltypes`
+- `0x1000b2fc` `.data` — `%d`
+- `0x1000b300` `.data` — `class`
+- `0x1000b308` `.data` — `shell%d`
+- `0x1000b310` `.data` — `%d`
+- `0x1000b314` `.data` — `hull`
+- `0x1000b31c` `.data` — `%d`
+- `0x1000b320` `.data` — `rigging`
+- `0x1000b328` `.data` — `%d`
+- `0x1000b32c` `.data` — `crew`
+- `0x1000b334` `.data` — `%d`
+- `0x1000b338` `.data` — `weight`
+- `0x1000b340` `.data` — `%d`
+- `0x1000b344` `.data` — `buy`
+- `0x1000b348` `.data` — `%d`
+- `0x1000b34c` `.data` — `sell`
+- `0x1000b354` `.data` — `%d`
+- `0x1000b358` `.data` — `rangeadjust`
+- `0x1000b364` `.data` — `filename`
+- `0x1000b370` `.data` — `RESOURCE\WORLDS\nations.idf`
+- `0x1000b38c` `.data` — `name`
+- `0x1000b394` `.data` — `filename`
+- `0x1000b3a0` `.data` — `text`
+- `0x1000b3a8` `.data` — `music`
+- `0x1000b3b0` `.data` — `RESOURCE\WORLDS\crew.idf`
+- `0x1000b3cc` `.data` — `crewtypes`
+- `0x1000b3d8` `.data` — `%d`
+- `0x1000b3dc` `.data` — `class`
+- `0x1000b3e4` `.data` — `crew%d`
+- `0x1000b3ec` `.data` — `%d`
+- `0x1000b3f0` `.data` — `buy`
+- `0x1000b3f4` `.data` — `RESOURCE\WORLDS\officer.idf`
+- `0x1000b410` `.data` — `name`
+- `0x1000b418` `.data` — `%d`
+- `0x1000b41c` `.data` — `class`
+- `0x1000b424` `.data` — `%d`
+- `0x1000b428` `.data` — `shipclass`
+- `0x1000b434` `.data` — `%d`
+- `0x1000b438` `.data` — `gradation`
+- `0x1000b444` `.data` — `%d`
+- `0x1000b448` `.data` — `min`
+- `0x1000b44c` `.data` — `%d`
+- `0x1000b450` `.data` — `max`
+- `0x1000b454` `.data` — `%d`
+- `0x1000b458` `.data` — `Salary`
+- `0x1000b460` `.data` — `text`
+- `0x1000b468` `.data` — `no_exits_text`
+- `0x1000b478` `.data` — `%s`
+- `0x1000b47c` `.data` — `filename`
+- `0x1000b48c` `.data` — `RESOURCE\WORLDS\items.idf`
+- `0x1000b4a8` `.data` — `name`
+- `0x1000b4b0` `.data` — `filename`
+- `0x1000b4bc` `.data` — `%s`
+- `0x1000b4c0` `.data` — `description`
+- `0x1000b4cc` `.data` — `%s`
+- `0x1000b4d0` `.data` — `RESOURCE\WORLDS\skills.idf`
+- `0x1000b4ec` `.data` — `name`
+- `0x1000b4f4` `.data` — `%s`
+- `0x1000b4f8` `.data` — `filename`
+- `0x1000b504` `.data` — `%d`
+- `0x1000b508` `.data` — `upgrade_per_point`
+- `0x1000b51c` `.data` — `%d`
+- `0x1000b520` `.data` — `min_value`
+- `0x1000b52c` `.data` — `%d`
+- `0x1000b530` `.data` — `max_value`
+- `0x1000b53c` `.data` — `%s`
+- `0x1000b540` `.data` — `text`
+- `0x1000b548` `.data` — `RESOURCE\WORLDS\islands_x.idf`
+- `0x1000b568` `.data` — `name`
+- `0x1000b570` `.data` — `class`
+- `0x1000b578` `.data` — `%d`
+- `0x1000b57c` `.data` — `map_cell`
+- `0x1000b588` `.data` — `%d,%d,%d`
+- `0x1000b594` `.data` — `type`
+- `0x1000b59c` `.data` — `trade_name`
+- `0x1000b5a8` `.data` — `town`
+- `0x1000b5b0` `.data` — `%d`
+- `0x1000b5b4` `.data` — `nation`
+- `0x1000b5bc` `.data` — `ERROR: Check ships.idf\n`
+- `0x1000b5d4` `.data` — `ERROR: Check cannons.idf\n`
+- `0x1000b5f0` `.data` — `ERROR: Check Nations.idf\n`
+- `0x1000b60c` `.data` — `ERROR: Check officers.idf\n`
+- `0x1000b628` `.data` — `ERROR: Check items.idf\n`
+- `0x1000b640` `.data` — `ERROR: Check skills.idf\n`
+- `0x1000b65c` `.data` — `ERROR: Check islands_x.idf\n`
+- `0x1000b698` `.data` — `January`
+- `0x1000b6b8` `.data` — `February`
+- `0x1000b6d8` `.data` — `March`
+- `0x1000b6f8` `.data` — `April`
+- `0x1000b718` `.data` — `May`
+- `0x1000b738` `.data` — `July`
+- `0x1000b758` `.data` — `June`
+- `0x1000b778` `.data` — `August`
+- `0x1000b798` `.data` — `September`
+- `0x1000b7b8` `.data` — `October`
+- `0x1000b7d8` `.data` — `November`
+- `0x1000b7f8` `.data` — `December`
+- `0x1000b818` `.data` — `toolbar\white-zapolnenie.tf`
+- `0x1000b834` `.data` — `navigator`
+- `0x1000b844` `.data` — `none`
+- `0x1000b84c` `.data` — `none`
+
+## sky.dll
+
+`ref/MODULES/sky.dll` — strings: 0
+
+_No game strings found._
+
+## Smoke.dll
+
+`ref/MODULES/Smoke.dll` — strings: 6
+
+- `0x10008177` `.rdata` — `8CSmokeContainer::ProcessMessage(LPBYTE data)`
+- `0x10009040` `.data` — `fire_fort.tf`
+- `0x10009050` `.data` — `smoke_n.tf`
+- `0x1000905c` `.data` — `coordinator`
+- `0x10009068` `.data` — `coordinator`
+- `0x10009080` `.data` — `.PAD`
+
+## SPYGLASS.dll
+
+`ref/MODULES/SPYGLASS.dll` — strings: 2
+
+- `0x10007030` `.data` — `camera_follow`
+- `0x10007040` `.data` — `opocean2.tf`
+
+## SQUAD_CONTROL.dll
+
+`ref/MODULES/SQUAD_CONTROL.dll` — strings: 108
+
+- `0x1000e0e7` `.rdata` — `?ICON_HP::Realize()`
+- `0x1000e0fc` `.rdata` — `ICON_HP::SetState(BOOL _state)`
+- `0x1000e11c` `.rdata` — `ICON_HP::Flash(BOOL set_new)`
+- `0x1000e1b4` `.rdata` — `SQUAD_CONTROL::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)`
+- `0x1000e1f8` `.rdata` — `SQUAD_CONTROL::ProcessMessage(LPBYTE pMData)`
+- `0x1000e228` `.rdata` — `SQUAD_CONTROL::Execute(DWORD DeltaTime)`
+- `0x1000e250` `.rdata` — `SQUAD_CONTROL::Realize(DWORD DeltaTime,long viewport_code)`
+- `0x1000e28c` `.rdata` — `SQUAD_CONTROL::ADD_sco(long engine_id)`
+- `0x1000e2b4` `.rdata` — `SQUAD_CONTROL::ADDALL_sco()`
+- `0x1000e2d0` `.rdata` — `SQUAD_CONTROL::DELALL_sco()`
+- `0x1000e2ec` `.rdata` — `SQUAD_CONTROL::DEL_sco(long engine_id)`
+- `0x1000e314` `.rdata` — `SQUAD_CONTROL::SelectOtherPrev()`
+- `0x10010040` `.data` — `No command`
+- `0x1001004c` `.data` — `icons\command_text.tf`
+- `0x10010064` `.data` — `arial`
+- `0x1001006c` `.data` — `icons\ship_status.tf`
+- `0x10010084` `.data` — `icons\ship_status_l.tf`
+- `0x100100a8` `.data` — `.PAD`
+- `0x100100bc` `.data` — `icons\ship_info.tf`
+- `0x100100d0` `.data` — `arial`
+- `0x100100d8` `.data` — `Cannonballs`
+- `0x100100e4` `.data` — `%d`
+- `0x100100e8` `.data` — `Grapes`
+- `0x100100f0` `.data` — `%d`
+- `0x100100f4` `.data` — `Knippels`
+- `0x10010100` `.data` — `%d`
+- `0x10010104` `.data` — `Bombs`
+- `0x1001010c` `.data` — `%d`
+- `0x10010110` `.data` — `icons\%s_a.tf`
+- `0x10010120` `.data` — `icons\%s_n.tf`
+- `0x10010130` `.data` — `arial`
+- `0x10010138` `.data` — `resource\worlds\ships.idf`
+- `0x10010154` `.data` — `icons\it_unk.tf`
+- `0x10010164` `.data` — `filename`
+- `0x10010170` `.data` — `icons\unk1.tf`
+- `0x10010180` `.data` — `class`
+- `0x1001018c` `.data` — `icon`
+- `0x10010194` `.data` — `icons\unk1.tf`
+- `0x100101a4` `.data` — `icons\%s1.tf`
+- `0x100101b4` `.data` — `icons\unk1.tf`
+- `0x100101c4` `.data` — `icons\%s2.tf`
+- `0x100101d4` `.data` — `icons\unk2.tf`
+- `0x100101e4` `.data` — `icons\tflag%d.tf`
+- `0x100101fc` `.data` — `RESOURCE\TEXTS\%s\INI\interface.ini`
+- `0x10010228` `.data` — `main`
+- `0x10010234` `.data` — `#%s#`
+- `0x10010274` `.data` — `February`
+- `0x10010280` `.data` — `March`
+- `0x10010288` `.data` — `April`
+- `0x10010290` `.data` — `May`
+- `0x10010294` `.data` — `June`
+- `0x1001029c` `.data` — `July`
+- `0x100102a4` `.data` — `August`
+- `0x100102ac` `.data` — `September`
+- `0x100102b8` `.data` — `October`
+- `0x100102c0` `.data` — `November`
+- `0x100102cc` `.data` — `December`
+- `0x10010314` `.data` — `destroy`
+- `0x1001031c` `.data` — `capture`
+- `0x10010324` `.data` — `run_away`
+- `0x10010330` `.data` — `sea_map`
+- `0x10010338` `.data` — `land`
+- `0x10010340` `.data` — `boarding`
+- `0x1001034c` `.data` — `sail_to`
+- `0x10010354` `.data` — `assault`
+- `0x1001035c` `.data` — `Superior Glass`
+- `0x1001036c` `.data` — `Fine-crafted Glass`
+- `0x10010380` `.data` — `Good Glass`
+- `0x1001038c` `.data` — `followme`
+- `0x10010398` `.data` — `destroy`
+- `0x100103a0` `.data` — `board`
+- `0x100103a8` `.data` — `runaway`
+- `0x100103b0` `.data` — `map2`
+- `0x100103b8` `.data` — `town`
+- `0x100103c0` `.data` — `board`
+- `0x100103c8` `.data` — `chase`
+- `0x100103d0` `.data` — `assault`
+- `0x100103d8` `.data` — `icons\time_a.tf`
+- `0x100103e8` `.data` — `marker`
+- `0x100103f0` `.data` — `info_bar`
+- `0x10010404` `.data` — `plane`
+- `0x1001040c` `.data` — `abordage_loader`
+- `0x1001041c` `.data` — `abordage_loader`
+- `0x10010434` `.data` — `GotoBoard`
+- `0x10010444` `.data` — `gototown`
+- `0x10010450` `.data` — `gototown`
+- `0x10010464` `.data` — `gototown`
+- `0x10010470` `.data` — `gototown`
+- `0x10010480` `.data` — `map`
+- `0x10010484` `.data` — `map`
+- `0x10010488` `.data` — `map`
+- `0x1001048c` `.data` — `map`
+- `0x10010494` `.data` — `gotomap`
+- `0x1001049c` `.data` — `gotomap`
+- `0x100104ac` `.data` — `gototown`
+- `0x100104b8` `.data` — `gototown`
+- `0x100104c8` `.data` — `abordage_loader`
+- `0x100104d8` `.data` — `abordage_loader`
+- `0x100104f0` `.data` — `GotoBoard`
+- `0x10010500` `.data` — `gototown`
+- `0x1001050c` `.data` — `gototown`
+- `0x10010530` `.data` — `skip_time`
+- `0x1001053c` `.data` — `skip_time`
+- `0x1001054c` `.data` — `ship`
+- `0x10010554` `.data` — `ship`
+- `0x10010564` `.data` — `icons\ship_status.tf`
+- `0x1001057c` `.data` — `ship`
+- `0x10010584` `.data` — `fort`
+
+## STATUS.dll
+
+`ref/MODULES/STATUS.dll` — strings: 932
+
+- `0x1001d160` `.rdata` — `CLogBook::Start()`
+- `0x1001d174` `.rdata` — `void CLogBook::SetCurrentQuest(long q)`
+- `0x1001d19c` `.rdata` — `CLogBook::LoadFile(char *filename)`
+- `0x1001d1c0` `.rdata` — `CLogBook::ListPages(char *t)`
+- `0x1001d1e0` `.rdata` — `CLogBook::Realize()`
+- `0x1001d1f4` `.rdata` — `CLogBook::Execute()`
+- `0x1001d208` `.rdata` — `CLogBook::ProcessMessage(LPBYTE pMData)`
+- `0x1001d230` `.rdata` — `CLogBook::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)`
+- `0x1001d270` `.rdata` — `CLogBook::NewPage(long delta)`
+- `0x1001d290` `.rdata` — `CLogBook::ButtonCallback(Cbutton *b, char *Temp)`
+- `0x1001d2c4` `.rdata` — `CLogBook::EditHelpCallback(CEdit *e, char *Temp)`
+- `0x1001d34c` `.rdata` — `STATUS::Execute(DWORD DeltaTime)`
+- `0x1001d370` `.rdata` — `Status - Get player`
+- `0x1001d384` `.rdata` — `Status - Get island info`
+- `0x1001d3a0` `.rdata` — `Status - fill party list`
+- `0x1001d3bc` `.rdata` — `STATUS::Realize(DWORD DeltaTime,long viewport_index)`
+- `0x1001d3f4` `.rdata` — `STATUS::ProcessMessage(LPBYTE pMData)`
+- `0x1001d41c` `.rdata` — `STATUS::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)`
+- `0x1001d4b8` `.rdata` — `CSChest::~CSChest()`
+- `0x1001d4cc` `.rdata` — `void CSChest::Init()`
+- `0x1001d4e4` `.rdata` — `void CSChest::Start()`
+- `0x1001d4fc` `.rdata` — `BOOL CSChest::Stop()`
+- `0x1001d514` `.rdata` — `BOOL CSChest::Realize()`
+- `0x1001d52c` `.rdata` — `BOOL CSChest::Execute(DWORD DeltaTime)`
+- `0x1001d554` `.rdata` — `void CSChest::DrawInventory()`
+- `0x1001d574` `.rdata` — `BOOL CSChest::ProcessMessage(LPBYTE pMData)`
+- `0x1001d5a0` `.rdata` — `BOOL CSChest::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)`
+- `0x1001d5e4` `.rdata` — `void CSChest::ButtonCallback(CButton *b, char *Temp)`
+- `0x1001d61c` `.rdata` — `void CSChest::EditHelpCallback(CEdit *e, char *Temp)`
+- `0x1001d654` `.rdata` — `void CSChest::EditLetterCallback(CEdit *e, char *Temp)`
+- `0x1001d68c` `.rdata` — `void CSChest::NewInventorySelect(long clikstr)`
+- `0x1001d6bc` `.rdata` — `sprintf`
+- `0x1001d6c4` `.rdata` — `LoadTextFromFile(str,str1,sizeof(str1));`
+- `0x1001d6f0` `.rdata` — `EditInvText->SetText(str1);`
+- `0x1001d70c` `.rdata` — `EditInvText->curmystr = 0;`
+- `0x1001d728` `.rdata` — `void CSChest::EditInventoryCallback(CEdit *e, char *Temp)`
+- `0x1001d764` `.rdata` — `void CSChest::Scroll_Tovar(CScroll *s, char *Temp)`
+- `0x1001d7d8` `.rdata` — `CSGoods::~CSGoods()`
+- `0x1001d7ec` `.rdata` — `void CSGoods::Init()`
+- `0x1001d804` `.rdata` — `void CSGoods::Start()`
+- `0x1001d81c` `.rdata` — `BOOL CSGoods::Realize()`
+- `0x1001d834` `.rdata` — `long CSGoods::CalculateVirtualWeight()`
+- `0x1001d85c` `.rdata` — `void CSGoods::DrawTovars()`
+- `0x1001d878` `.rdata` — `BOOL CSGoods::Execute(DWORD DeltaTime)`
+- `0x1001d8a0` `.rdata` — `BOOL CSGoods::ProcessMessage(LPBYTE pMData)`
+- `0x1001d8cc` `.rdata` — `BOOL CSGoods::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)`
+- `0x1001d910` `.rdata` — `void CSGoods::ButtonCallback(CButton *b, char *Temp)`
+- `0x1001d948` `.rdata` — `void CSGoods::EditHelpCallback(CEdit *e, char *Temp)`
+- `0x1001d980` `.rdata` — `void CSGoods::Scroll_Tovar(CScroll *s, char *Temp)`
+- `0x1001d9b4` `.rdata` — `void CSGoods::NewTovarSelect(long numtovar)`
+- `0x1001d9e0` `.rdata` — `void CSGoods::isDrawTovars()`
+- `0x1001da00` `.rdata` — `void CSGoods::EditShipTovarCallback(CEdit *e, char *Temp)`
+- `0x1001da78` `.rdata` — `CSShip::~CSShip()`
+- `0x1001da8c` `.rdata` — `void CSShip::Init()`
+- `0x1001daa0` `.rdata` — `BOOL CSShip::Stop()`
+- `0x1001dab4` `.rdata` — `void CSShip::Start()`
+- `0x1001dacc` `.rdata` — `void CSShip::DrawInfo()`
+- `0x1001dae4` `.rdata` — `BOOL CSShip::Realize()`
+- `0x1001dafc` `.rdata` — `BOOL CSShip::Execute(DWORD DeltaTime)`
+- `0x1001db24` `.rdata` — `BOOL CSShip::ProcessMessage(LPBYTE pMData)`
+- `0x1001db50` `.rdata` — `BOOL CSShip::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)`
+- `0x1001db94` `.rdata` — `void CSShip::ButtonCallback(CButton *b, char *Temp)`
+- `0x1001dbc8` `.rdata` — `void CSShip::EditHelpCallback(CEdit *e, char *Temp)`
+- `0x1001dbfc` `.rdata` — `void CSShip::EditShipNameCallback(CEdit *e, char *Temp)`
+- `0x1001dc66` `.rdata` — `@@CSStuff::Init()`
+- `0x1001dc78` `.rdata` — `CSStuff::Start()`
+- `0x1001dc8c` `.rdata` — `CSStuff::GetSkillDefine(char *name)`
+- `0x1001dcb0` `.rdata` — `CSStuff::GetSkills(long code, long *our_points, long *officer_points)`
+- `0x1001dcf8` `.rdata` — `CSStuff::DrawSkills()`
+- `0x1001dd10` `.rdata` — `CSStuff::AddOneSkillPoint()`
+- `0x1001dd2c` `.rdata` — `CSStuff::DelOneSkillPoint()`
+- `0x1001dd48` `.rdata` — `CSStuff::ProcessOfficersOrder()`
+- `0x1001dd68` `.rdata` — `CSStuff::Realize()`
+- `0x1001dd7c` `.rdata` — `CSStuff::Execute(DWORD DeltaTime)`
+- `0x1001dda0` `.rdata` — `CSStuff::ProcessMessage(LPBYTE pMData)`
+- `0x1001ddc8` `.rdata` — `CSStuff::FireCurrentOfficer()`
+- `0x1001dde8` `.rdata` — `CSStuff::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)`
+- `0x1001de28` `.rdata` — `CSStuff::DrawCrew()`
+- `0x1001de3c` `.rdata` — `CSStuff::CalculateVirtualMoney()`
+- `0x1001de60` `.rdata` — `CSStuff::ButtonCallback(CButton *b, char *Temp)`
+- `0x1001de90` `.rdata` — `CSStuff::EditHelpCallback(CEdit *e, char *Temp)`
+- `0x10021040` `.data` — `background`
+- `0x1002104c` `.data` — `LogBook`
+- `0x10021054` `.data` — `lb_Chest`
+- `0x10021060` `.data` — `SStuff`
+- `0x10021068` `.data` — `lb_Stuff`
+- `0x10021074` `.data` — `SStuff`
+- `0x1002107c` `.data` — `lb_Goods`
+- `0x10021088` `.data` — `SStuff`
+- `0x10021090` `.data` — `lb_Ship`
+- `0x10021098` `.data` — `SStuff`
+- `0x100210a0` `.data` — `lb_Logbook`
+- `0x100210ac` `.data` — `SStuff`
+- `0x100210b4` `.data` — `lb_Exit`
+- `0x100210bc` `.data` — `SStuff`
+- `0x100210c4` `.data` — `vignette_main`
+- `0x100210d4` `.data` — `Common`
+- `0x100210dc` `.data` — `lb_Next`
+- `0x100210e4` `.data` — `LogBook`
+- `0x100210ec` `.data` — `lb_Prev`
+- `0x100210f4` `.data` — `LogBook`
+- `0x100210fc` `.data` — `page1`
+- `0x10021104` `.data` — `page1`
+- `0x1002110c` `.data` — `s_Loyal`
+- `0x10021114` `.data` — `SStuff`
+- `0x1002111c` `.data` — `s_Neutral`
+- `0x10021128` `.data` — `SStuff`
+- `0x10021130` `.data` — `s_Hostile`
+- `0x1002113c` `.data` — `SStuff`
+- `0x10021144` `.data` — `s_Accepted`
+- `0x10021150` `.data` — `SStuff`
+- `0x10021158` `.data` — `s_NotAccepted`
+- `0x10021168` `.data` — `SStuff`
+- `0x10021170` `.data` — `s_Nation%d`
+- `0x1002117c` `.data` — `LogBook`
+- `0x10021184` `.data` — `EditPage1`
+- `0x10021190` `.data` — `LogBook`
+- `0x10021198` `.data` — `EditPage2`
+- `0x100211a4` `.data` — `LogBook`
+- `0x100211ac` `.data` — `title0`
+- `0x100211b4` `.data` — `LogBook`
+- `0x100211bc` `.data` — `title%d`
+- `0x100211c4` `.data` — `LogBook`
+- `0x100211cc` `.data` — `rect_spanish`
+- `0x100211dc` `.data` — `LogBook`
+- `0x100211e4` `.data` — `rect_english`
+- `0x100211f4` `.data` — `LogBook`
+- `0x100211fc` `.data` — `rect_france`
+- `0x10021208` `.data` — `LogBook`
+- `0x10021210` `.data` — `rect_pirate`
+- `0x1002121c` `.data` — `LogBook`
+- `0x10021224` `.data` — `rect_civil`
+- `0x10021230` `.data` — `LogBook`
+- `0x10021238` `.data` — `ramka`
+- `0x10021240` `.data` — `LogBook`
+- `0x10021248` `.data` — `RESOURCE\QUESTS\english.qst`
+- `0x10021264` `.data` — `%s`
+- `0x10021270` `.data` — `.PAD`
+- `0x100212bc` `.data` — `February`
+- `0x100212c8` `.data` — `March`
+- `0x100212d0` `.data` — `April`
+- `0x100212d8` `.data` — `May`
+- `0x100212dc` `.data` — `June`
+- `0x100212e4` `.data` — `July`
+- `0x100212ec` `.data` — `August`
+- `0x100212f4` `.data` — `September`
+- `0x10021300` `.data` — `October`
+- `0x10021308` `.data` — `November`
+- `0x10021314` `.data` — `December`
+- `0x10021320` `.data` — `%s %d, %d, %d.%d`
+- `0x10021334` `.data` — `RESOURCE\WORLDS\ships.idf`
+- `0x10021350` `.data` — `class`
+- `0x10021358` `.data` — `%d`
+- `0x1002135c` `.data` — `class`
+- `0x10021364` `.data` — `%d`
+- `0x10021368` `.data` — `name`
+- `0x10021370` `.data` — `type`
+- `0x10021378` `.data` — `%d`
+- `0x1002137c` `.data` — `capacity`
+- `0x10021388` `.data` — `%d`
+- `0x1002138c` `.data` — `maxcrew`
+- `0x10021394` `.data` — `%d`
+- `0x10021398` `.data` — `mincrew`
+- `0x100213a0` `.data` — `%d`
+- `0x100213a4` `.data` — `length`
+- `0x100213ac` `.data` — `%f`
+- `0x100213b0` `.data` — `speedrate`
+- `0x100213bc` `.data` — `%f`
+- `0x100213c0` `.data` — `turnrate`
+- `0x100213cc` `.data` — `%d`
+- `0x100213d0` `.data` — `hitpoint`
+- `0x100213dc` `.data` — `%d,%d`
+- `0x100213e4` `.data` — `draft`
+- `0x100213ec` `.data` — `%d`
+- `0x100213f0` `.data` — `damagemin`
+- `0x100213fc` `.data` — `%d,%d,%d`
+- `0x10021408` `.data` — `cannonback`
+- `0x10021414` `.data` — `%d`
+- `0x10021418` `.data` — `cannonforward`
+- `0x10021428` `.data` — `%d`
+- `0x1002142c` `.data` — `cannonstotal`
+- `0x1002143c` `.data` — `%d`
+- `0x10021440` `.data` — `buyprice`
+- `0x1002144c` `.data` — `%d`
+- `0x10021450` `.data` — `sellprice`
+- `0x1002145c` `.data` — `%d`
+- `0x10021460` `.data` — `weapon_type`
+- `0x1002146c` `.data` — `%d,%d,%d`
+- `0x10021478` `.data` — `deckcannons`
+- `0x10021484` `.data` — `filename`
+- `0x10021490` `.data` — `RESOURCE\WORLDS\cannons.idf`
+- `0x100214ac` `.data` — `name`
+- `0x100214b4` `.data` — `filename`
+- `0x100214c0` `.data` — `%d`
+- `0x100214c4` `.data` — `firerange`
+- `0x100214d0` `.data` — `%f`
+- `0x100214d4` `.data` — `damage`
+- `0x100214dc` `.data` — `%d`
+- `0x100214e0` `.data` — `reloadtime`
+- `0x100214ec` `.data` — `%d`
+- `0x100214f0` `.data` — `weight`
+- `0x100214f8` `.data` — `%d`
+- `0x100214fc` `.data` — `price`
+- `0x10021504` `.data` — `%d,%d,%d,%d,%d`
+- `0x10021514` `.data` — `params`
+- `0x1002151c` `.data` — `filename`
+- `0x10021528` `.data` — `RESOURCE\WORLDS\shells.idf`
+- `0x10021544` `.data` — `shelltypes`
+- `0x10021550` `.data` — `%d`
+- `0x10021554` `.data` — `class`
+- `0x1002155c` `.data` — `shell%d`
+- `0x10021564` `.data` — `%d`
+- `0x10021568` `.data` — `hull`
+- `0x10021570` `.data` — `%d`
+- `0x10021574` `.data` — `rigging`
+- `0x1002157c` `.data` — `%d`
+- `0x10021580` `.data` — `crew`
+- `0x10021588` `.data` — `%d`
+- `0x1002158c` `.data` — `weight`
+- `0x10021594` `.data` — `%d`
+- `0x10021598` `.data` — `buy`
+- `0x1002159c` `.data` — `%d`
+- `0x100215a0` `.data` — `sell`
+- `0x100215a8` `.data` — `%d`
+- `0x100215ac` `.data` — `rangeadjust`
+- `0x100215b8` `.data` — `filename`
+- `0x100215c4` `.data` — `RESOURCE\WORLDS\nations.idf`
+- `0x100215e0` `.data` — `name`
+- `0x100215e8` `.data` — `filename`
+- `0x100215f4` `.data` — `text`
+- `0x100215fc` `.data` — `music`
+- `0x10021604` `.data` — `RESOURCE\WORLDS\crew.idf`
+- `0x10021620` `.data` — `crewtypes`
+- `0x1002162c` `.data` — `%d`
+- `0x10021630` `.data` — `class`
+- `0x10021638` `.data` — `crew%d`
+- `0x10021640` `.data` — `%d`
+- `0x10021644` `.data` — `buy`
+- `0x10021648` `.data` — `RESOURCE\WORLDS\officer.idf`
+- `0x10021664` `.data` — `name`
+- `0x1002166c` `.data` — `%d`
+- `0x10021670` `.data` — `class`
+- `0x10021678` `.data` — `%d`
+- `0x1002167c` `.data` — `shipclass`
+- `0x10021688` `.data` — `%d`
+- `0x1002168c` `.data` — `gradation`
+- `0x10021698` `.data` — `%d`
+- `0x1002169c` `.data` — `min`
+- `0x100216a0` `.data` — `%d`
+- `0x100216a4` `.data` — `max`
+- `0x100216a8` `.data` — `%d`
+- `0x100216ac` `.data` — `Salary`
+- `0x100216b4` `.data` — `text`
+- `0x100216bc` `.data` — `no_exits_text`
+- `0x100216cc` `.data` — `%s`
+- `0x100216d0` `.data` — `filename`
+- `0x100216e0` `.data` — `RESOURCE\WORLDS\items.idf`
+- `0x100216fc` `.data` — `name`
+- `0x10021704` `.data` — `filename`
+- `0x10021710` `.data` — `%s`
+- `0x10021714` `.data` — `description`
+- `0x10021720` `.data` — `%s`
+- `0x10021724` `.data` — `RESOURCE\WORLDS\skills.idf`
+- `0x10021740` `.data` — `name`
+- `0x10021748` `.data` — `%s`
+- `0x1002174c` `.data` — `filename`
+- `0x10021758` `.data` — `%d`
+- `0x1002175c` `.data` — `upgrade_per_point`
+- `0x10021770` `.data` — `%d`
+- `0x10021774` `.data` — `min_value`
+- `0x10021780` `.data` — `%d`
+- `0x10021784` `.data` — `max_value`
+- `0x10021790` `.data` — `%s`
+- `0x10021794` `.data` — `text`
+- `0x1002179c` `.data` — `RESOURCE\WORLDS\islands_x.idf`
+- `0x100217bc` `.data` — `name`
+- `0x100217c4` `.data` — `class`
+- `0x100217cc` `.data` — `%d`
+- `0x100217d0` `.data` — `map_cell`
+- `0x100217dc` `.data` — `%d,%d,%d`
+- `0x100217e8` `.data` — `type`
+- `0x100217f0` `.data` — `trade_name`
+- `0x100217fc` `.data` — `town`
+- `0x10021804` `.data` — `%d`
+- `0x10021808` `.data` — `nation`
+- `0x10021810` `.data` — `ERROR: Check ships.idf\n`
+- `0x10021828` `.data` — `ERROR: Check cannons.idf\n`
+- `0x10021844` `.data` — `ERROR: Check Nations.idf\n`
+- `0x10021860` `.data` — `ERROR: Check officers.idf\n`
+- `0x1002187c` `.data` — `ERROR: Check items.idf\n`
+- `0x10021894` `.data` — `ERROR: Check skills.idf\n`
+- `0x100218b0` `.data` — `ERROR: Check islands_x.idf\n`
+- `0x100218e0` `.data` — `-nor`
+- `0x100218f4` `.data` — `-hi`
+- `0x10021908` `.data` — `-down`
+- `0x1002191c` `.data` — `-dis`
+- `0x10021960` `.data` — `up-line`
+- `0x10021970` `.data` — `down-line`
+- `0x10021980` `.data` — `left-line`
+- `0x10021990` `.data` — `right-line`
+- `0x100219a0` `.data` — `up-left-ugol`
+- `0x100219b0` `.data` — `up-right-ugol`
+- `0x100219c0` `.data` — `down-left-ugol`
+- `0x100219d0` `.data` — `down-right-ugol`
+- `0x100219e0` `.data` — `left`
+- `0x100219f0` `.data` — `line`
+- `0x10021a00` `.data` — `center`
+- `0x10021a10` `.data` — `right`
+- `0x10021a30` `.data` — `down`
+- `0x10021a40` `.data` — `vline`
+- `0x10021a50` `.data` — `status.err`
+- `0x10021a5c` `.data` — `ENGLISH`
+- `0x10021a64` `.data` — `RESOURCE\INI\status.ini`
+- `0x10021a7c` `.data` — `ERROR: Not found INI\status.ini\n`
+- `0x10021aa0` `.data` — `ENGLISH`
+- `0x10021aa8` `.data` — `PATH`
+- `0x10021ab0` `.data` — `Common`
+- `0x10021ab8` `.data` — `cursor`
+- `0x10021ac0` `.data` — `Common`
+- `0x10021ac8` `.data` — `trans_137.tga`
+- `0x10021ad8` `.data` — `white_137.tga`
+- `0x10021ae8` `.data` — `frames\%s%d.tga`
+- `0x10021af8` `.data` — `frames\decor\%s%d.tga`
+- `0x10021b10` `.data` — `%d,%d,%d,%d,%d`
+- `0x10021b20` `.data` — `FACES\`
+- `0x10021b28` `.data` — `ourface.tga`
+- `0x10021b34` `.data` — `xo:`
+- `0x10021b3c` `.data` — `%d`
+- `0x10021b40` `.data` — `yo:`
+- `0x10021b48` `.data` — `%d`
+- `0x10021b4c` `.data` — `xl:`
+- `0x10021b54` `.data` — `%d`
+- `0x10021b58` `.data` — `yl:`
+- `0x10021b60` `.data` — `%d`
+- `0x10021b64` `.data` — `xr:`
+- `0x10021b6c` `.data` — `%d`
+- `0x10021b70` `.data` — `yr:`
+- `0x10021b78` `.data` — `%d`
+- `0x10021b7c` `.data` — `font:"`
+- `0x10021b88` `.data` — `%d,%d`
+- `0x10021b90` `.data` — `file:"`
+- `0x10021b9c` `.data` — `rgb:"`
+- `0x10021ba4` `.data` — `%d,%d,%d`
+- `0x10021bb0` `.data` — `txt:"`
+- `0x10021bbc` `.data` — `run:"`
+- `0x10021bc8` `.data` — `rgbfont:"`
+- `0x10021bd4` `.data` — `%d,%d,%d`
+- `0x10021be0` `.data` — `font:"`
+- `0x10021bec` `.data` — `%d,%d`
+- `0x10021bf4` `.data` — `type:`
+- `0x10021c00` `.data` — `%d`
+- `0x10021c04` `.data` — `shadow:`
+- `0x10021c10` `.data` — `%d`
+- `0x10021c14` `.data` — `dx:`
+- `0x10021c1c` `.data` — `%d`
+- `0x10021c20` `.data` — `dy:`
+- `0x10021c28` `.data` — `%d`
+- `0x10021c2c` `.data` — `rgb:"`
+- `0x10021c34` `.data` — `%d,%d,%d`
+- `0x10021c40` `.data` — `rgb1:"`
+- `0x10021c48` `.data` — `%d,%d,%d`
+- `0x10021c54` `.data` — `font:"`
+- `0x10021c60` `.data` — `%d,%d`
+- `0x10021c68` `.data` — `txt:"`
+- `0x10021c74` `.data` — `dx:`
+- `0x10021c7c` `.data` — `%d`
+- `0x10021c80` `.data` — `dy:`
+- `0x10021c88` `.data` — `%d`
+- `0x10021c8c` `.data` — `xo:`
+- `0x10021c90` `.data` — `yo:`
+- `0x10021c94` `.data` — `xl:`
+- `0x10021c98` `.data` — `yl:`
+- `0x10021c9c` `.data` — `xr:`
+- `0x10021ca0` `.data` — `yr:`
+- `0x10021ca4` `.data` — `rgb:"`
+- `0x10021cac` `.data` — `%d,%d,%d`
+- `0x10021cb8` `.data` — `rgbfont:"`
+- `0x10021cc4` `.data` — `%d,%d,%d`
+- `0x10021cd0` `.data` — `%d`
+- `0x10021cd4` `.data` — `%d`
+- `0x10021cd8` `.data` — `font:"`
+- `0x10021ce4` `.data` — `%d,%d`
+- `0x10021cec` `.data` — `file:"`
+- `0x10021cf8` `.data` — `%s%s.tga`
+- `0x10021d04` `.data` — `type:`
+- `0x10021d10` `.data` — `%d`
+- `0x10021d14` `.data` — `txt1:"`
+- `0x10021d20` `.data` — `txt:"`
+- `0x10021d2c` `.data` — `A%sA`
+- `0x10021d34` `.data` — `%s`
+- `0x10021d38` `.data` — `dx:`
+- `0x10021d3c` `.data` — `%d`
+- `0x10021d40` `.data` — `dy:`
+- `0x10021d44` `.data` — `%d`
+- `0x10021d48` `.data` — `run:"`
+- `0x10021d54` `.data` — `rgbn:"`
+- `0x10021d5c` `.data` — `%d,%d,%d`
+- `0x10021d68` `.data` — `rgba:"`
+- `0x10021d70` `.data` — `%d,%d,%d`
+- `0x10021d7c` `.data` — `rgbd:"`
+- `0x10021d84` `.data` — `%d,%d,%d`
+- `0x10021d90` `.data` — `rgbi:"`
+- `0x10021d98` `.data` — `%d,%d,%d`
+- `0x10021da4` `.data` — `rgbfont:"`
+- `0x10021db0` `.data` — `%d,%d,%d`
+- `0x10021dbc` `.data` — `%s`
+- `0x10021dc0` `.data` — `%s`
+- `0x10021dc4` `.data` — `%d,%d,%d,%d,%d,%d,%d,%d`
+- `0x10021ddc` `.data` — `Abelard`
+- `0x10021de4` `.data` — `Yon`
+- `0x10021de8` `.data` — `Tancrede`
+- `0x10021df4` `.data` — `Varocher`
+- `0x10021e00` `.data` — `Jean`
+- `0x10021e08` `.data` — `Eustache`
+- `0x10021e14` `.data` — `Begon`
+- `0x10021e1c` `.data` — `Fouqueret`
+- `0x10021e28` `.data` — `Fromondin`
+- `0x10021e34` `.data` — `Richard`
+- `0x10021e3c` `.data` — `Mainet`
+- `0x10021e44` `.data` — `Beaudonnier`
+- `0x10021e50` `.data` — `Brantome`
+- `0x10021e5c` `.data` — `Huidemar`
+- `0x10021e68` `.data` — `Richard`
+- `0x10021e70` `.data` — `Robert`
+- `0x10021e78` `.data` — `Turpin`
+- `0x10021e80` `.data` — `Galien`
+- `0x10021e88` `.data` — `Gaidon`
+- `0x10021e90` `.data` — `Fiebras`
+- `0x10021e98` `.data` — `Ayol`
+- `0x10021ea0` `.data` — ` Bourbonne`
+- `0x10021eac` `.data` — ` Choisi`
+- `0x10021eb4` `.data` — ` Coligny`
+- `0x10021ec0` `.data` — ` Ibelin`
+- `0x10021ec8` `.data` — ` Bracieux`
+- `0x10021ed4` `.data` — ` Brienne`
+- `0x10021ee0` `.data` — ` Choisi`
+- `0x10021ee8` `.data` — ` Colemi`
+- `0x10021ef0` `.data` — ` Coligny`
+- `0x10021efc` `.data` — ` Cornaut`
+- `0x10021f08` `.data` — ` Cressonsacq`
+- `0x10021f18` `.data` — ` Fontaines`
+- `0x10021f24` `.data` — ` Frouville`
+- `0x10021f30` `.data` — ` Fuligny`
+- `0x10021f3c` `.data` — ` Ham`
+- `0x10021f44` `.data` — ` Heumont`
+- `0x10021f50` `.data` — ` Houdain`
+- `0x10021f5c` `.data` — ` Ibelin`
+- `0x10021f64` `.data` — ` Jenlain`
+- `0x10021f70` `.data` — ` Joinville`
+- `0x10021f7c` `.data` — ` Jouy`
+- `0x10021f84` `.data` — `resource\worlds\goods.idf`
+- `0x10021fa0` `.data` — `name`
+- `0x10021fa8` `.data` — `%d`
+- `0x10021fac` `.data` — `type`
+- `0x10021fb4` `.data` — `%d`
+- `0x10021fb8` `.data` — `weight`
+- `0x10021fc0` `.data` — `background`
+- `0x10021fcc` `.data` — `SChest`
+- `0x10021fd4` `.data` — `title0`
+- `0x10021fdc` `.data` — `SChest`
+- `0x10021fe4` `.data` — `title%d`
+- `0x10021fec` `.data` — `SChest`
+- `0x10021ff4` `.data` — `lb_Stuff`
+- `0x10022000` `.data` — `SStuff`
+- `0x10022008` `.data` — `lb_Goods`
+- `0x10022014` `.data` — `SStuff`
+- `0x1002201c` `.data` — `lb_Ship`
+- `0x10022024` `.data` — `SStuff`
+- `0x1002202c` `.data` — `lb_LogBook`
+- `0x10022038` `.data` — `SStuff`
+- `0x10022040` `.data` — `lb_Chest`
+- `0x1002204c` `.data` — `SStuff`
+- `0x10022054` `.data` — `lb_Exit`
+- `0x1002205c` `.data` — `SStuff`
+- `0x10022064` `.data` — `lb_ItemUp`
+- `0x10022070` `.data` — `SChest`
+- `0x10022078` `.data` — `lb_ItemDown`
+- `0x10022084` `.data` — `SChest`
+- `0x1002208c` `.data` — `lb_DescUp`
+- `0x10022098` `.data` — `SChest`
+- `0x100220a0` `.data` — `lb_DescDown`
+- `0x100220ac` `.data` — `SChest`
+- `0x100220b4` `.data` — `EditInventory`
+- `0x100220c4` `.data` — `SChest`
+- `0x100220cc` `.data` — `scroll_inventory`
+- `0x100220e0` `.data` — `SChest`
+- `0x100220e8` `.data` — `EditInvText`
+- `0x100220f4` `.data` — `SChest`
+- `0x100220fc` `.data` — `inv_pict_rect`
+- `0x1002210c` `.data` — `SChest`
+- `0x10022114` `.data` — `WICKED`
+- `0x1002211c` `.data` — `RESOURCE\TEXTS\%s\GOODS\ITEMS\%s.nme`
+- `0x10022144` `.data` — `%s`
+- `0x10022148` `.data` — `%s`
+- `0x1002214c` `.data` — `ABCD`
+- `0x10022154` `.data` — `%s`
+- `0x10022158` `.data` — `GOODS\ITEMS\%s.tga`
+- `0x1002216c` `.data` — `RESOURCE\TEXTS\%s\GOODS\ITEMS\%s.txt`
+- `0x10022194` `.data` — `background`
+- `0x100221a0` `.data` — `SGoods`
+- `0x100221a8` `.data` — `lb_Ok`
+- `0x100221b0` `.data` — `SGoods`
+- `0x100221b8` `.data` — `lb_Left`
+- `0x100221c0` `.data` — `SGoods`
+- `0x100221c8` `.data` — `lb_Right`
+- `0x100221d4` `.data` — `SGoods`
+- `0x100221dc` `.data` — `lb_Chest`
+- `0x100221e8` `.data` — `SStuff`
+- `0x100221f0` `.data` — `lb_Stuff`
+- `0x100221fc` `.data` — `SStuff`
+- `0x10022204` `.data` — `lb_Ship`
+- `0x1002220c` `.data` — `SStuff`
+- `0x10022214` `.data` — `lb_LogBook`
+- `0x10022220` `.data` — `SStuff`
+- `0x10022228` `.data` — `lb_Goods`
+- `0x10022234` `.data` — `SStuff`
+- `0x1002223c` `.data` — `lb_Exit`
+- `0x10022244` `.data` — `SStuff`
+- `0x1002224c` `.data` — `lb_ItemUp`
+- `0x10022258` `.data` — `SGoods`
+- `0x10022260` `.data` — `lb_ItemDown`
+- `0x1002226c` `.data` — `SGoods`
+- `0x10022274` `.data` — `title0`
+- `0x1002227c` `.data` — `SGoods`
+- `0x10022284` `.data` — `vignette_desc`
+- `0x10022294` `.data` — `Common`
+- `0x1002229c` `.data` — `vignette1`
+- `0x100222a8` `.data` — `SGoods`
+- `0x100222b0` `.data` — `vignette2`
+- `0x100222bc` `.data` — `SGoods`
+- `0x100222c4` `.data` — `title%d`
+- `0x100222cc` `.data` — `SGoods`
+- `0x100222d4` `.data` — `EditInvChars`
+- `0x100222e4` `.data` — `SGoods`
+- `0x100222ec` `.data` — `EditInvText`
+- `0x100222f8` `.data` — `SGoods`
+- `0x10022300` `.data` — `EditTovarName`
+- `0x10022310` `.data` — `SGoods`
+- `0x10022318` `.data` — `EditThrow`
+- `0x10022324` `.data` — `SGoods`
+- `0x1002232c` `.data` — `ramka`
+- `0x10022334` `.data` — `SGoods`
+- `0x1002233c` `.data` — `ramka_tavern`
+- `0x1002234c` `.data` — `SGoods`
+- `0x10022354` `.data` — `ramka_ship`
+- `0x10022360` `.data` — `SGoods`
+- `0x10022368` `.data` — `EditShipTovars`
+- `0x10022378` `.data` — `SGoods`
+- `0x10022380` `.data` — `%d`
+- `0x10022384` `.data` — `p_ShipTovarName`
+- `0x10022394` `.data` — `SGoods`
+- `0x1002239c` `.data` — `%d`
+- `0x100223a0` `.data` — `p_ShipPrice`
+- `0x100223ac` `.data` — `SGoods`
+- `0x100223b4` `.data` — `%d`
+- `0x100223b8` `.data` — `p_ShipOnBoard`
+- `0x100223c8` `.data` — `SGoods`
+- `0x100223d0` `.data` — `RESOURCE\WORLDS\goods.idf`
+- `0x100223ec` `.data` — `name`
+- `0x100223f4` `.data` — `filename`
+- `0x10022400` `.data` — `RESOURCE\TEXTS\%s\GOODS\GOODS\%s.txt`
+- `0x10022428` `.data` — `RESOURCE\TEXTS\%s\GOODS\GOODS\%s.nme`
+- `0x10022450` `.data` — `GOODS\GOODS\%s138.tga`
+- `0x10022468` `.data` — `%d`
+- `0x1002246c` `.data` — `type`
+- `0x10022474` `.data` — `%d,%d,%d,%d,%d`
+- `0x10022484` `.data` — `params`
+- `0x1002248c` `.data` — `%d`
+- `0x10022490` `.data` — `weight`
+- `0x10022498` `.data` — `scroll_tovar`
+- `0x100224a8` `.data` — `SGoods`
+- `0x100224b0` `.data` — `s_MaxWeight`
+- `0x100224bc` `.data` — `SGoods`
+- `0x100224c4` `.data` — `s_TotalWeight`
+- `0x100224d4` `.data` — `SGoods`
+- `0x100224dc` `.data` — `rect_0`
+- `0x100224e4` `.data` — `SGoods`
+- `0x100224ec` `.data` — `rect_1`
+- `0x100224f4` `.data` — `SGoods`
+- `0x100224fc` `.data` — `t_%dGoods`
+- `0x10022508` `.data` — `vignette_main`
+- `0x10022518` `.data` — `Common`
+- `0x10022520` `.data` — `WICKED`
+- `0x10022528` `.data` — `%d`
+- `0x1002252c` `.data` — `%d`
+- `0x10022530` `.data` — `rect_tovar`
+- `0x1002253c` `.data` — `SGoods`
+- `0x10022544` `.data` — `%s`
+- `0x10022548` `.data` — `background`
+- `0x10022554` `.data` — `SShip`
+- `0x1002255c` `.data` — `lb_Chest`
+- `0x10022568` `.data` — `SStuff`
+- `0x10022570` `.data` — `lb_Stuff`
+- `0x1002257c` `.data` — `SStuff`
+- `0x10022584` `.data` — `lb_Goods`
+- `0x10022590` `.data` — `SStuff`
+- `0x10022598` `.data` — `lb_LogBook`
+- `0x100225a4` `.data` — `SStuff`
+- `0x100225ac` `.data` — `lb_Ship`
+- `0x100225b4` `.data` — `SStuff`
+- `0x100225bc` `.data` — `lb_Exit`
+- `0x100225c4` `.data` — `SStuff`
+- `0x100225cc` `.data` — `lb_PrevShip`
+- `0x100225d8` `.data` — `SShip`
+- `0x100225e0` `.data` — `lb_NextShip`
+- `0x100225ec` `.data` — `SShip`
+- `0x100225f4` `.data` — `title0`
+- `0x100225fc` `.data` — `SShip`
+- `0x10022604` `.data` — `vignette0`
+- `0x10022610` `.data` — `SShip`
+- `0x10022618` `.data` — `vignette1`
+- `0x10022624` `.data` — `SShip`
+- `0x1002262c` `.data` — `vignette2`
+- `0x10022638` `.data` — `SShip`
+- `0x10022640` `.data` — `vignette3`
+- `0x1002264c` `.data` — `SShip`
+- `0x10022654` `.data` — `vignette_desc`
+- `0x10022664` `.data` — `Common`
+- `0x1002266c` `.data` — `title%d`
+- `0x10022674` `.data` — `SShip`
+- `0x1002267c` `.data` — `ramka`
+- `0x10022684` `.data` — `SShip`
+- `0x1002268c` `.data` — `EditChar`
+- `0x10022698` `.data` — `SShip`
+- `0x100226a0` `.data` — `EditHullPercent`
+- `0x100226b0` `.data` — `SShip`
+- `0x100226b8` `.data` — `EditRigPercent`
+- `0x100226c8` `.data` — `SShip`
+- `0x100226d0` `.data` — `EditHullHP`
+- `0x100226dc` `.data` — `SShip`
+- `0x100226e4` `.data` — `EditRigHP`
+- `0x100226f0` `.data` — `SShip`
+- `0x100226f8` `.data` — `EditHullRepair`
+- `0x10022708` `.data` — `SShip`
+- `0x10022710` `.data` — `EditRigRepair`
+- `0x10022720` `.data` — `SShip`
+- `0x10022728` `.data` — `EditLeaking`
+- `0x10022734` `.data` — `SShip`
+- `0x1002273c` `.data` — `EditMastBroken`
+- `0x1002274c` `.data` — `SShip`
+- `0x10022754` `.data` — `s_ship%d`
+- `0x10022760` `.data` — `SShip`
+- `0x10022768` `.data` — `s_rect`
+- `0x10022770` `.data` — `SShip`
+- `0x10022778` `.data` — `s_leaking`
+- `0x10022784` `.data` — `SShip`
+- `0x1002278c` `.data` — `t_HP`
+- `0x10022794` `.data` — `SShip`
+- `0x1002279c` `.data` — `s_class`
+- `0x100227a4` `.data` — `SShip`
+- `0x100227ac` `.data` — `s_speedrate`
+- `0x100227b8` `.data` — `SShip`
+- `0x100227c0` `.data` — `s_turnrate`
+- `0x100227cc` `.data` — `SShip`
+- `0x100227d4` `.data` — `s_maxcrew`
+- `0x100227e0` `.data` — `SShip`
+- `0x100227e8` `.data` — `s_mincrew`
+- `0x100227f4` `.data` — `SShip`
+- `0x100227fc` `.data` — `s_capacity`
+- `0x10022808` `.data` — `SShip`
+- `0x10022810` `.data` — `s_weight`
+- `0x1002281c` `.data` — `SShip`
+- `0x10022824` `.data` — `s_Hull`
+- `0x1002282c` `.data` — `SShip`
+- `0x10022834` `.data` — `s_Rig`
+- `0x1002283c` `.data` — `SShip`
+- `0x10022844` `.data` — `s_ShipTypeName`
+- `0x10022854` `.data` — `SShip`
+- `0x1002285c` `.data` — `s_gunports`
+- `0x10022868` `.data` — `SShip`
+- `0x10022870` `.data` — `s_Board`
+- `0x10022878` `.data` — `SShip`
+- `0x10022880` `.data` — `s_Stern`
+- `0x10022888` `.data` — `SShip`
+- `0x10022890` `.data` — `s_CaliberSet`
+- `0x100228a0` `.data` — `SShip`
+- `0x100228a8` `.data` — `s_CaliberAllowed`
+- `0x100228bc` `.data` — `SShip`
+- `0x100228c4` `.data` — `s_shotweight`
+- `0x100228d4` `.data` — `SShip`
+- `0x100228dc` `.data` — `s_firerange`
+- `0x100228e8` `.data` — `SShip`
+- `0x100228f0` `.data` — `s_reloadrate`
+- `0x10022900` `.data` — `SShip`
+- `0x10022908` `.data` — `EditShipTypeName`
+- `0x1002291c` `.data` — `SShip`
+- `0x10022924` `.data` — `EditShipName`
+- `0x10022934` `.data` — `SShip`
+- `0x1002293c` `.data` — `EditCannon`
+- `0x10022948` `.data` — `SShip`
+- `0x10022950` `.data` — `EditShipDesc`
+- `0x10022960` `.data` — `SShip`
+- `0x10022968` `.data` — `e_BuyButClass`
+- `0x10022978` `.data` — `SShip`
+- `0x10022980` `.data` — `t_gold`
+- `0x10022988` `.data` — `SShip`
+- `0x10022990` `.data` — `resource\TEXTS\%s\GOODS\SHIPS\%s.nme`
+- `0x100229b8` `.data` — `resource\TEXTS\%s\GOODS\SHIPS\%s.txt`
+- `0x100229e0` `.data` — `shipsprite_rect`
+- `0x100229f0` `.data` — `SShip`
+- `0x100229f8` `.data` — `r_cannon`
+- `0x10022a04` `.data` — `SShip`
+- `0x10022a0c` `.data` — `#ShipYardWeapon%d#`
+- `0x10022a20` `.data` — `GOODS\GOODS\%s64.tga`
+- `0x10022a38` `.data` — `GOODS\SHIPS\%s_lg.tga`
+- `0x10022a50` `.data` — `%d`
+- `0x10022a54` `.data` — `%.1f`
+- `0x10022a5c` `.data` — `%.1f`
+- `0x10022a64` `.data` — `%d`
+- `0x10022a68` `.data` — `%d`
+- `0x10022a6c` `.data` — `%d`
+- `0x10022a70` `.data` — `%d`
+- `0x10022a74` `.data` — `%d%%`
+- `0x10022a7c` `.data` — `%d%%`
+- `0x10022a84` `.data` — `(%d/%d %s)`
+- `0x10022a90` `.data` — `(%d/%d %s)`
+- `0x10022a9c` `.data` — `(%d/%d %s)`
+- `0x10022aa8` `.data` — `s_HullRepair0`
+- `0x10022ab8` `.data` — `SShip`
+- `0x10022ac0` `.data` — `s_HullRepair1`
+- `0x10022ad0` `.data` — `SShip`
+- `0x10022ad8` `.data` — `s_RigRepair0`
+- `0x10022ae8` `.data` — `SShip`
+- `0x10022af0` `.data` — `s_RigRepair1`
+- `0x10022b00` `.data` — `SShip`
+- `0x10022b08` `.data` — `%d`
+- `0x10022b0c` `.data` — `%d + %d`
+- `0x10022b14` `.data` — `%d`
+- `0x10022b18` `.data` — `%d`
+- `0x10022b1c` `.data` — `%d`
+- `0x10022b20` `.data` — `%d`
+- `0x10022b24` `.data` — `%d`
+- `0x10022b28` `.data` — `%d`
+- `0x10022b2c` `.data` — `%s`
+- `0x10022b34` `.data` — `background`
+- `0x10022b40` `.data` — `SStuff`
+- `0x10022b48` `.data` — `lb_Chest`
+- `0x10022b54` `.data` — `SStuff`
+- `0x10022b5c` `.data` — `lb_Stuff`
+- `0x10022b68` `.data` — `SStuff`
+- `0x10022b70` `.data` — `lb_Goods`
+- `0x10022b7c` `.data` — `SStuff`
+- `0x10022b84` `.data` — `lb_Ship`
+- `0x10022b8c` `.data` — `SStuff`
+- `0x10022b94` `.data` — `lb_LogBook`
+- `0x10022ba0` `.data` — `SStuff`
+- `0x10022ba8` `.data` — `lb_Exit`
+- `0x10022bb0` `.data` — `SStuff`
+- `0x10022bb8` `.data` — `lb_OfficerFire`
+- `0x10022bc8` `.data` — `SStuff`
+- `0x10022bd0` `.data` — `lb_OfficerUp`
+- `0x10022be0` `.data` — `SStuff`
+- `0x10022be8` `.data` — `lb_OfficerDown`
+- `0x10022bf8` `.data` — `SStuff`
+- `0x10022c00` `.data` — `lb_SkillUp`
+- `0x10022c0c` `.data` — `SStuff`
+- `0x10022c14` `.data` — `lb_SkillDown`
+- `0x10022c24` `.data` — `SStuff`
+- `0x10022c2c` `.data` — `title0`
+- `0x10022c34` `.data` — `SStuff`
+- `0x10022c3c` `.data` — `ramka_captain`
+- `0x10022c4c` `.data` — `SStuff`
+- `0x10022c54` `.data` — `s_CrewNum`
+- `0x10022c60` `.data` — `SStuff`
+- `0x10022c68` `.data` — `rect_crew`
+- `0x10022c74` `.data` — `SStuff`
+- `0x10022c7c` `.data` — `crew_icon.tga`
+- `0x10022c8c` `.data` — `title%d`
+- `0x10022c94` `.data` — `SStuff`
+- `0x10022c9c` `.data` — `EditSkillDesc`
+- `0x10022cac` `.data` — `SStuff`
+- `0x10022cb4` `.data` — `EditOfficerDesc`
+- `0x10022cc4` `.data` — `SStuff`
+- `0x10022ccc` `.data` — `EditCrewHireOnTavern`
+- `0x10022ce4` `.data` — `SStuff`
+- `0x10022cec` `.data` — `EditCrewAvail`
+- `0x10022cfc` `.data` — `SStuff`
+- `0x10022d04` `.data` — `EditCrewHFire`
+- `0x10022d14` `.data` — `SStuff`
+- `0x10022d1c` `.data` — `EditCrewPrice`
+- `0x10022d2c` `.data` — `SStuff`
+- `0x10022d34` `.data` — `EditHireFire`
+- `0x10022d44` `.data` — `SStuff`
+- `0x10022d4c` `.data` — `lb_CrewHire`
+- `0x10022d58` `.data` — `SStuff`
+- `0x10022d60` `.data` — `lb_CrewFire`
+- `0x10022d6c` `.data` — `SStuff`
+- `0x10022d74` `.data` — `lb_CrewOk`
+- `0x10022d80` `.data` — `SStuff`
+- `0x10022d88` `.data` — `lb_CrewCancel`
+- `0x10022d98` `.data` — `SStuff`
+- `0x10022da0` `.data` — `lb_CrewLeft`
+- `0x10022dac` `.data` — `SStuff`
+- `0x10022db4` `.data` — `lb_CrewRight`
+- `0x10022dc4` `.data` — `SStuff`
+- `0x10022dcc` `.data` — `t_CrewAvailable`
+- `0x10022ddc` `.data` — `SStuff`
+- `0x10022de4` `.data` — `t_CrewHire`
+- `0x10022df0` `.data` — `SStuff`
+- `0x10022df8` `.data` — `t_CrewFire`
+- `0x10022e04` `.data` — `SStuff`
+- `0x10022e0c` `.data` — `t_CrewPrice`
+- `0x10022e18` `.data` — `SStuff`
+- `0x10022e20` `.data` — `Officers_rect`
+- `0x10022e30` `.data` — `SStuff`
+- `0x10022e38` `.data` — `s_OfficerName`
+- `0x10022e48` `.data` — `SStuff`
+- `0x10022e50` `.data` — `s_OfficerType`
+- `0x10022e60` `.data` — `SStuff`
+- `0x10022e68` `.data` — `s_OfficerRank`
+- `0x10022e78` `.data` — `SStuff`
+- `0x10022e80` `.data` — `s_OfficerRankNum`
+- `0x10022e94` `.data` — `SStuff`
+- `0x10022e9c` `.data` — `s_OfficerSalary`
+- `0x10022eac` `.data` — `SStuff`
+- `0x10022eb4` `.data` — `s_OfficerGold`
+- `0x10022ec4` `.data` — `SStuff`
+- `0x10022ecc` `.data` — `s_OfficerGoldNum`
+- `0x10022ee0` `.data` — `SStuff`
+- `0x10022ee8` `.data` — `s_OfficerSkill`
+- `0x10022ef8` `.data` — `SStuff`
+- `0x10022f00` `.data` — `GOODS\OFFICERS\%s1.tga`
+- `0x10022f18` `.data` — `GOODS\OFFICERS\%s2.tga`
+- `0x10022f30` `.data` — `RESOURCE\TEXTS\%s\GOODS\OFFICERS\%s.txt`
+- `0x10022f58` `.data` — `RESOURCE\TEXTS\%s\GOODS\OFFICERS\%s.nme`
+- `0x10022f80` `.data` — `gerb_rect`
+- `0x10022f8c` `.data` — `SStuff`
+- `0x10022f94` `.data` — `s_GerbName`
+- `0x10022fa0` `.data` — `SStuff`
+- `0x10022fa8` `.data` — `EditOfficer`
+- `0x10022fb4` `.data` — `SStuff`
+- `0x10022fbc` `.data` — `skills_rect`
+- `0x10022fc8` `.data` — `SStuff`
+- `0x10022fd0` `.data` — `skill_dxdy`
+- `0x10022fdc` `.data` — `SStuff`
+- `0x10022fe4` `.data` — `skill_start`
+- `0x10022ff0` `.data` — `SStuff`
+- `0x10022ff8` `.data` — `skill_estart`
+- `0x10023008` `.data` — `SStuff`
+- `0x10023010` `.data` — `skill_bstart`
+- `0x10023020` `.data` — `SStuff`
+- `0x10023028` `.data` — `lb_SkillAdd`
+- `0x10023034` `.data` — `SStuff`
+- `0x1002303c` `.data` — `lb_SkillDel`
+- `0x10023048` `.data` — `SStuff`
+- `0x10023050` `.data` — `white_rect`
+- `0x1002305c` `.data` — `SStuff`
+- `0x10023064` `.data` — `p_SkillAdd`
+- `0x10023070` `.data` — `SStuff`
+- `0x10023078` `.data` — `p_SkillDel`
+- `0x10023084` `.data` — `SStuff`
+- `0x1002308c` `.data` — `s_SkillName`
+- `0x10023098` `.data` — `SStuff`
+- `0x100230a0` `.data` — `s_SkillPoints`
+- `0x100230b0` `.data` — `SStuff`
+- `0x100230b8` `.data` — `skills_order`
+- `0x100230c8` `.data` — `SStuff`
+- `0x100230d4` `.data` — `GOODS\SKILLS\%s1.tga`
+- `0x100230ec` `.data` — `GOODS\SKILLS\%s2.tga`
+- `0x10023104` `.data` — `RESOURCE\TEXTS\%s\GOODS\SKILLS\%s.txt`
+- `0x1002312c` `.data` — `RESOURCE\TEXTS\%s\GOODS\SKILLS\%s.nme`
+- `0x10023154` `.data` — `t_Reputation`
+- `0x10023164` `.data` — `SStuff`
+- `0x10023170` `.data` — `#StaffCanHireOnTavern#`
+- `0x10023188` `.data` — `sailing`
+- `0x10023190` `.data` — `commerce`
+- `0x1002319c` `.data` — `repair`
+- `0x100231a4` `.data` — `accuracy`
+- `0x100231b0` `.data` — `reloadspeed`
+- `0x100231bc` `.data` — `hooking`
+- `0x100231c4` `.data` — `shielding`
+- `0x100231d0` `.data` — `combat`
+- `0x100231d8` `.data` — `coordination`
+- `0x100231f0` `.data` — `%d%s%d`
+- `0x100231f8` `.data` — `%d`
+- `0x100231fc` `.data` — `Officer_rect`
+- `0x1002320c` `.data` — `SStuff`
+- `0x10023214` `.data` — `%d`
+- `0x10023218` `.data` — `dy_officer`
+- `0x10023224` `.data` — `SStuff`
+- `0x1002322c` `.data` — `ramka_officer`
+- `0x1002323c` `.data` — `SStuff`
+- `0x10023244` `.data` — `%d`
+- `0x10023248` `.data` — `%d`
+- `0x1002324c` `.data` — `AAA`
+- `0x10023254` `.data` — `%s%d %s\n`
+- `0x10023260` `.data` — `s_Captain`
+- `0x1002326c` `.data` — `SStuff`
+- `0x10023274` `.data` — `s_Rank`
+- `0x1002327c` `.data` — `SStuff`
+- `0x10023284` `.data` — `s_Money`
+- `0x1002328c` `.data` — `SStuff`
+- `0x10023294` `.data` — `s_FreeSkillPoints`
+- `0x100232a8` `.data` — `SStuff`
+- `0x100232b0` `.data` — `s_Experience`
+- `0x100232c0` `.data` — `SStuff`
+- `0x100232c8` `.data` — `s_NextRank`
+- `0x100232d4` `.data` — `SStuff`
+- `0x100232dc` `.data` — `s_CrewNum`
+- `0x100232e8` `.data` — `SStuff`
+- `0x100232f0` `.data` — `s_CrewSalary`
+- `0x10023300` `.data` — `SStuff`
+- `0x10023308` `.data` — `s_Reputation`
+- `0x10023318` `.data` — `SStuff`
+- `0x10023320` `.data` — `%s`
+- `0x10023328` `.data` — `%s`
+- `0x1002332c` `.data` — `%s`
+- `0x10023330` `.data` — `ABCD`
+- `0x10023338` `.data` — `%s`
+- `0x1002333c` `.data` — `ABCD`
+- `0x10023344` `.data` — `%s`
+- `0x10023348` `.data` — `click`
+- `0x10023350` `.data` — `ABCD`
+- `0x10023358` `.data` — `.,;:"'()^%$!?<>&`
+- `0x1002336c` `.data` — `%d`
+- `0x10023374` `.data` — `RESOURCE\TEXTS\%s\INI\interface.ini`
+- `0x100233a0` `.data` — `main`
+- `0x100233ac` `.data` — `#%s#`
+- `0x100233b4` `.data` — `#%s#`
+- `0x100233c8` `.data` — `%d,%d,%d,%d`
+- `0x100233d4` `.data` — `%d,%d,%d,%d,%s`
+- `0x100233e4` `.data` — `%d,%d,%d,%d`
+- `0x100233f0` `.data` — `%d,%d,%d,%d,%s`
+- `0x10023400` `.data` — `%d,%d`
+- `0x10023408` `.data` — `ERROR: Newfont - API || API2D == NULL\n`
+- `0x10023430` `.data` — `RESOURCE\INI\`
+- `0x10023440` `.data` — `fonts.ini`
+- `0x1002344c` `.data` — `%f,%d,%d,%s`
+- `0x10023458` `.data` — `seadogs`
+- `0x10023494` `.data` — `%s%s`
+- `0x1002349c` `.data` — `%s%s`
+- `0x100234a8` `.data` — `w+b`
+
+## SUN.dll
+
+`ref/MODULES/SUN.dll` — strings: 43
+
+- `0x1000b030` `.data` — `coordinator`
+- `0x1000b03c` `.data` — `coordinator`
+- `0x1000b048` `.data` — `sky`
+- `0x1000b04c` `.data` — `ffllllffff`
+- `0x1000b058` `.data` — `sky`
+- `0x1000b05c` `.data` — `sea`
+- `0x1000b060` `.data` — `l_flare`
+- `0x1000b068` `.data` — `lfff`
+- `0x1000b070` `.data` — `day:%lu, time:%f`
+- `0x1000b084` `.data` — `funder`
+- `0x1000b08c` `.data` — `__THE__NEXT__TIME__PERIOD__`
+- `0x1000b0a8` `.data` — `angle`
+- `0x1000b0b0` `.data` — `fog_color`
+- `0x1000b0bc` `.data` — `fog_max`
+- `0x1000b0c4` `.data` — `fog_density`
+- `0x1000b0d0` `.data` — `ambient`
+- `0x1000b0d8` `.data` — `ambient_spectrum`
+- `0x1000b0ec` `.data` — `sky_bright_area`
+- `0x1000b0fc` `.data` — `direct_spectrum`
+- `0x1000b10c` `.data` — `specular`
+- `0x1000b118` `.data` — `contrast`
+- `0x1000b124` `.data` — `sky_speed`
+- `0x1000b130` `.data` — `sky_fog_near`
+- `0x1000b140` `.data` — `sky_specular`
+- `0x1000b150` `.data` — `sky_fog_far`
+- `0x1000b15c` `.data` — `sky_color`
+- `0x1000b168` `.data` — `sky_tile`
+- `0x1000b174` `.data` — `sea_speed`
+- `0x1000b180` `.data` — `sea_amplitude`
+- `0x1000b190` `.data` — `sea_frequency`
+- `0x1000b1a0` `.data` — `water_transparency`
+- `0x1000b1b4` `.data` — `sea_tile`
+- `0x1000b1c0` `.data` — `sun_size`
+- `0x1000b1cc` `.data` — `moon_size`
+- `0x1000b1d8` `.data` — `moon_angle`
+- `0x1000b1e4` `.data` — `flags`
+- `0x1000b1ec` `.data` — `texture_sun`
+- `0x1000b1f8` `.data` — `texture_moon`
+- `0x1000b208` `.data` — `texture_sky`
+- `0x1000b214` `.data` — `texture_sea`
+- `0x1000b220` `.data` — `wind_speed`
+- `0x1000b22c` `.data` — `RESOURCE\weather.ini`
+- `0x1000b244` `.data` — `sea_sector`
+
+## tacticlogic.dll
+
+`ref/MODULES/tacticlogic.dll` — strings: 90
+
+- `0x1000b05c` `.data` — `ws_button`
+- `0x1000b078` `.data` — `ws_vcheck`
+- `0x1000b090` `.data` — `ws_editstring`
+- `0x1000b0b0` `.data` — `ws_progress`
+- `0x1000b0cc` `.data` — `ws_background`
+- `0x1000b0e8` `.data` — `ws_spin`
+- `0x1000b0fc` `.data` — `lll`
+- `0x1000b100` `.data` — `ws_vmenu`
+- `0x1000b118` `.data` — `ws_hmenu`
+- `0x1000b130` `.data` — `ws_slider`
+- `0x1000b144` `.data` — `lll`
+- `0x1000b14c` `.data` — `ws_list`
+- `0x1000b19c` `.data` — `February`
+- `0x1000b1a8` `.data` — `March`
+- `0x1000b1b0` `.data` — `April`
+- `0x1000b1b8` `.data` — `May`
+- `0x1000b1bc` `.data` — `June`
+- `0x1000b1c4` `.data` — `July`
+- `0x1000b1cc` `.data` — `August`
+- `0x1000b1d4` `.data` — `September`
+- `0x1000b1e0` `.data` — `October`
+- `0x1000b1e8` `.data` — `November`
+- `0x1000b1f4` `.data` — `December`
+- `0x1000b200` `.data` — `%s %d, %d, %d.%d`
+- `0x1000b24c` `.data` — `resource\worlds\ship_names.idf`
+- `0x1000b26c` `.data` — `resource\worlds\goods.idf`
+- `0x1000b288` `.data` — `resource\worlds\items.idf`
+- `0x1000b2a4` `.data` — `resource\worlds\nations.idf`
+- `0x1000b2c0` `.data` — `sle\_font_workv2.tff`
+- `0x1000b2d8` `.data` — `sle\font12_red.tf`
+- `0x1000b2ec` `.data` — `You've wasted all enemy forces. You have won the battle!`
+- `0x1000b328` `.data` — `Enemy fort has been destroyed. You have won the battle!`
+- `0x1000b360` `.data` — `All enemy ships have been sunk. You have won the battle!`
+- `0x1000b39c` `.data` — `You have won the boarding and captured enemy ship!`
+- `0x1000b3d0` `.data` — `You have lost the battle!`
+- `0x1000b3ec` `.data` — `camera_follow`
+- `0x1000b3fc` `.data` — `R e s u l t  t a b l e`
+- `0x1000b414` `.data` — `Ships sunk`
+- `0x1000b420` `.data` — `Ships lost`
+- `0x1000b42c` `.data` — `Damage inflicted`
+- `0x1000b440` `.data` — `Experience gained`
+- `0x1000b454` `.data` — `Class obtained`
+- `0x1000b464` `.data` — `Time passed: %d hours %d minutes %d seconds`
+- `0x1000b494` `.data` — `Enemy`
+- `0x1000b49c` `.data` — `%d`
+- `0x1000b4a0` `.data` — `%d`
+- `0x1000b4a4` `.data` — `%d`
+- `0x1000b4a8` `.data` — `%d`
+- `0x1000b4ac` `.data` — `%d`
+- `0x1000b4b0` `.data` — `%d`
+- `0x1000b4b4` `.data` — `%d(%d)`
+- `0x1000b4bc` `.data` — `%d`
+- `0x1000b4c0` `.data` — `%d(%d)`
+- `0x1000b4c8` `.data` — `%d`
+- `0x1000b4cc` `.data` — `Close`
+- `0x1000b4d4` `.data` — `tools_tactic`
+- `0x1000b4e8` `.data` — `tools_tactic`
+- `0x1000b4fc` `.data` — `ocean`
+- `0x1000b504` `.data` — `Loading...`
+- `0x1000b514` `.data` — `sea_sector`
+- `0x1000b520` `.data` — `Missing module: %s`
+- `0x1000b544` `.data` — `fort_cannon`
+- `0x1000b554` `.data` — `resource\worlds\goods.idf`
+- `0x1000b570` `.data` — `name`
+- `0x1000b578` `.data` — `resource\worlds\items.idf`
+- `0x1000b594` `.data` — `name`
+- `0x1000b59c` `.data` — `fantom %d`
+- `0x1000b5a8` `.data` — `Cannonballs`
+- `0x1000b5b4` `.data` — `Grapes`
+- `0x1000b5bc` `.data` — `Knippels`
+- `0x1000b5c8` `.data` — `Bombs`
+- `0x1000b5d0` `.data` — `money`
+- `0x1000b5d8` `.data` — `filename`
+- `0x1000b5e4` `.data` — `Battleship`
+- `0x1000b5f0` `.data` — `Pink`
+- `0x1000b5f8` `.data` — `name`
+- `0x1000b600` `.data` — `Error in ship_names.idf`
+- `0x1000b618` `.data` — `filename`
+- `0x1000b624` `.data` — `hitpoint`
+- `0x1000b630` `.data` — `mincrew`
+- `0x1000b638` `.data` — `maxcrew`
+- `0x1000b640` `.data` — `Cannonballs`
+- `0x1000b64c` `.data` — `RESOURCE\SHIPS\%s`
+- `0x1000b660` `.data` — `r+b`
+- `0x1000b664` `.data` — `Cannonballs`
+- `0x1000b670` `.data` — `llf`
+- `0x1000b674` `.data` — `RESOURCE\SHIPS\%s`
+- `0x1000b688` `.data` — `r+b`
+- `0x1000b68c` `.data` — `Cannonballs`
+- `0x1000b698` `.data` — `llf`
+
+## TARGET.dll
+
+`ref/MODULES/TARGET.dll` — strings: 198
+
+- `0x1000e044` `.data` — `RESOURCE\TEXTS\%s\INI\interface.ini`
+- `0x1000e070` `.data` — `main`
+- `0x1000e07c` `.data` — `#%s#`
+- `0x1000e084` `.data` — `#%s#`
+- `0x1000e098` `.data` — `%d,%d,%d,%d`
+- `0x1000e0a4` `.data` — `%d,%d,%d,%d,%s`
+- `0x1000e0b4` `.data` — `%d,%d,%d,%d`
+- `0x1000e0c0` `.data` — `%d,%d,%d,%d,%s`
+- `0x1000e0d0` `.data` — `%d,%d`
+- `0x1000e110` `.data` — `February`
+- `0x1000e11c` `.data` — `March`
+- `0x1000e124` `.data` — `April`
+- `0x1000e12c` `.data` — `May`
+- `0x1000e130` `.data` — `June`
+- `0x1000e138` `.data` — `July`
+- `0x1000e140` `.data` — `August`
+- `0x1000e148` `.data` — `September`
+- `0x1000e154` `.data` — `October`
+- `0x1000e15c` `.data` — `November`
+- `0x1000e168` `.data` — `December`
+- `0x1000e174` `.data` — `%s %d, %d, %d.%d`
+- `0x1000e188` `.data` — `RESOURCE\WORLDS\ships.idf`
+- `0x1000e1a4` `.data` — `class`
+- `0x1000e1ac` `.data` — `%d`
+- `0x1000e1b0` `.data` — `class`
+- `0x1000e1b8` `.data` — `%d`
+- `0x1000e1bc` `.data` — `name`
+- `0x1000e1c4` `.data` — `type`
+- `0x1000e1cc` `.data` — `%d`
+- `0x1000e1d0` `.data` — `capacity`
+- `0x1000e1dc` `.data` — `%d`
+- `0x1000e1e0` `.data` — `maxcrew`
+- `0x1000e1e8` `.data` — `%d`
+- `0x1000e1ec` `.data` — `mincrew`
+- `0x1000e1f4` `.data` — `%d`
+- `0x1000e1f8` `.data` — `length`
+- `0x1000e200` `.data` — `%f`
+- `0x1000e204` `.data` — `speedrate`
+- `0x1000e210` `.data` — `%f`
+- `0x1000e214` `.data` — `turnrate`
+- `0x1000e220` `.data` — `%d`
+- `0x1000e224` `.data` — `hitpoint`
+- `0x1000e230` `.data` — `%d,%d`
+- `0x1000e238` `.data` — `draft`
+- `0x1000e240` `.data` — `%d`
+- `0x1000e244` `.data` — `damagemin`
+- `0x1000e250` `.data` — `%d,%d,%d`
+- `0x1000e25c` `.data` — `cannonback`
+- `0x1000e268` `.data` — `%d`
+- `0x1000e26c` `.data` — `cannonforward`
+- `0x1000e27c` `.data` — `%d`
+- `0x1000e280` `.data` — `cannonstotal`
+- `0x1000e290` `.data` — `%d`
+- `0x1000e294` `.data` — `buyprice`
+- `0x1000e2a0` `.data` — `%d`
+- `0x1000e2a4` `.data` — `sellprice`
+- `0x1000e2b0` `.data` — `%d`
+- `0x1000e2b4` `.data` — `weapon_type`
+- `0x1000e2c0` `.data` — `%d,%d,%d`
+- `0x1000e2cc` `.data` — `deckcannons`
+- `0x1000e2d8` `.data` — `filename`
+- `0x1000e2e4` `.data` — `RESOURCE\WORLDS\cannons.idf`
+- `0x1000e300` `.data` — `name`
+- `0x1000e308` `.data` — `filename`
+- `0x1000e314` `.data` — `%d`
+- `0x1000e318` `.data` — `firerange`
+- `0x1000e324` `.data` — `%f`
+- `0x1000e328` `.data` — `damage`
+- `0x1000e330` `.data` — `%d`
+- `0x1000e334` `.data` — `reloadtime`
+- `0x1000e340` `.data` — `%d`
+- `0x1000e344` `.data` — `weight`
+- `0x1000e34c` `.data` — `%d`
+- `0x1000e350` `.data` — `price`
+- `0x1000e358` `.data` — `%d,%d,%d,%d,%d`
+- `0x1000e368` `.data` — `params`
+- `0x1000e370` `.data` — `filename`
+- `0x1000e37c` `.data` — `RESOURCE\WORLDS\shells.idf`
+- `0x1000e398` `.data` — `shelltypes`
+- `0x1000e3a4` `.data` — `%d`
+- `0x1000e3a8` `.data` — `class`
+- `0x1000e3b0` `.data` — `shell%d`
+- `0x1000e3b8` `.data` — `%d`
+- `0x1000e3bc` `.data` — `hull`
+- `0x1000e3c4` `.data` — `%d`
+- `0x1000e3c8` `.data` — `rigging`
+- `0x1000e3d0` `.data` — `%d`
+- `0x1000e3d4` `.data` — `crew`
+- `0x1000e3dc` `.data` — `%d`
+- `0x1000e3e0` `.data` — `weight`
+- `0x1000e3e8` `.data` — `%d`
+- `0x1000e3ec` `.data` — `buy`
+- `0x1000e3f0` `.data` — `%d`
+- `0x1000e3f4` `.data` — `sell`
+- `0x1000e3fc` `.data` — `%d`
+- `0x1000e400` `.data` — `rangeadjust`
+- `0x1000e40c` `.data` — `filename`
+- `0x1000e418` `.data` — `RESOURCE\WORLDS\nations.idf`
+- `0x1000e434` `.data` — `name`
+- `0x1000e43c` `.data` — `filename`
+- `0x1000e448` `.data` — `text`
+- `0x1000e450` `.data` — `music`
+- `0x1000e458` `.data` — `RESOURCE\WORLDS\crew.idf`
+- `0x1000e474` `.data` — `crewtypes`
+- `0x1000e480` `.data` — `%d`
+- `0x1000e484` `.data` — `class`
+- `0x1000e48c` `.data` — `crew%d`
+- `0x1000e494` `.data` — `%d`
+- `0x1000e498` `.data` — `buy`
+- `0x1000e49c` `.data` — `RESOURCE\WORLDS\officer.idf`
+- `0x1000e4b8` `.data` — `name`
+- `0x1000e4c0` `.data` — `%d`
+- `0x1000e4c4` `.data` — `class`
+- `0x1000e4cc` `.data` — `%d`
+- `0x1000e4d0` `.data` — `shipclass`
+- `0x1000e4dc` `.data` — `%d`
+- `0x1000e4e0` `.data` — `gradation`
+- `0x1000e4ec` `.data` — `%d`
+- `0x1000e4f0` `.data` — `min`
+- `0x1000e4f4` `.data` — `%d`
+- `0x1000e4f8` `.data` — `max`
+- `0x1000e4fc` `.data` — `%d`
+- `0x1000e500` `.data` — `Salary`
+- `0x1000e508` `.data` — `text`
+- `0x1000e510` `.data` — `no_exits_text`
+- `0x1000e520` `.data` — `%s`
+- `0x1000e524` `.data` — `filename`
+- `0x1000e534` `.data` — `RESOURCE\WORLDS\items.idf`
+- `0x1000e550` `.data` — `name`
+- `0x1000e558` `.data` — `filename`
+- `0x1000e564` `.data` — `%s`
+- `0x1000e568` `.data` — `description`
+- `0x1000e574` `.data` — `%s`
+- `0x1000e578` `.data` — `RESOURCE\WORLDS\skills.idf`
+- `0x1000e594` `.data` — `name`
+- `0x1000e59c` `.data` — `%s`
+- `0x1000e5a0` `.data` — `filename`
+- `0x1000e5ac` `.data` — `%d`
+- `0x1000e5b0` `.data` — `upgrade_per_point`
+- `0x1000e5c4` `.data` — `%d`
+- `0x1000e5c8` `.data` — `min_value`
+- `0x1000e5d4` `.data` — `%d`
+- `0x1000e5d8` `.data` — `max_value`
+- `0x1000e5e4` `.data` — `%s`
+- `0x1000e5e8` `.data` — `text`
+- `0x1000e5f0` `.data` — `RESOURCE\WORLDS\islands_x.idf`
+- `0x1000e610` `.data` — `name`
+- `0x1000e618` `.data` — `class`
+- `0x1000e620` `.data` — `%d`
+- `0x1000e624` `.data` — `map_cell`
+- `0x1000e630` `.data` — `%d,%d,%d`
+- `0x1000e63c` `.data` — `type`
+- `0x1000e644` `.data` — `trade_name`
+- `0x1000e650` `.data` — `town`
+- `0x1000e658` `.data` — `%d`
+- `0x1000e65c` `.data` — `nation`
+- `0x1000e664` `.data` — `ERROR: Check ships.idf\n`
+- `0x1000e67c` `.data` — `ERROR: Check cannons.idf\n`
+- `0x1000e698` `.data` — `ERROR: Check Nations.idf\n`
+- `0x1000e6b4` `.data` — `ERROR: Check officers.idf\n`
+- `0x1000e6d0` `.data` — `ERROR: Check items.idf\n`
+- `0x1000e6e8` `.data` — `ERROR: Check skills.idf\n`
+- `0x1000e704` `.data` — `ERROR: Check islands_x.idf\n`
+- `0x1000e724` `.data` — `arial`
+- `0x1000e72c` `.data` — `resource\TEXTS\%s\GOODS\SHIPS\%s.nme`
+- `0x1000e754` `.data` — `resource\TEXTS\%s\GOODS\ISLANDS\%s.nme`
+- `0x1000e77c` `.data` — `camera_follow`
+- `0x1000e78c` `.data` — `pricel_ani.cff`
+- `0x1000e79c` `.data` — `truba.tf`
+- `0x1000e7a8` `.data` — `toolbar\white-zapolnenie.tf`
+- `0x1000e7c4` `.data` — `icons\message_terminal.tf`
+- `0x1000e7e0` `.data` — `icons\message_terminal.tf`
+- `0x1000e7fc` `.data` — `icons\mt_segment.tf`
+- `0x1000e810` `.data` — `#_fort_garrison#`
+- `0x1000e824` `.data` — `#_fort_cannons#`
+- `0x1000e834` `.data` — `#_fort_destruct#`
+- `0x1000e848` `.data` — `#_fort_location#`
+- `0x1000e85c` `.data` — `#_ship_skills#`
+- `0x1000e86c` `.data` — `#_ship_damage#`
+- `0x1000e87c` `.data` — `#_ship_crew#`
+- `0x1000e88c` `.data` — `#_ship_real_ship#`
+- `0x1000e8a0` `.data` — `#_ship_boat#`
+- `0x1000e8b0` `.data` — `RESOURCE\WORLDS\goods.idf`
+- `0x1000e8cc` `.data` — `name`
+- `0x1000e8d4` `.data` — `filename`
+- `0x1000e8e0` `.data` — `resource\TEXTS\%s\GOODS\GOODS\%s.nme`
+- `0x1000e908` `.data` — `Superior Glass`
+- `0x1000e918` `.data` — `Fine-crafted Glass`
+- `0x1000e92c` `.data` — `Good Glass`
+- `0x1000e938` `.data` — `Ordinary Glass`
+- `0x1000e948` `.data` — `camera_follow`
+- `0x1000e958` `.data` — `model`
+- `0x1000e960` `.data` — `fort`
+- `0x1000e968` `.data` — `boat`
+- `0x1000e970` `.data` — `#target%s%s#`
+- `0x1000e980` `.data` — `fort`
+- `0x1000e988` `.data` — `???`
+- `0x1000e98c` `.data` — `Cannonballs`
+
+## TOOLS_LAUNCHER.dll
+
+`ref/MODULES/TOOLS_LAUNCHER.dll` — strings: 24
+
+- `0x10007068` `.data` — `Dialog viewer`
+- `0x10007078` `.data` — `Quest editor`
+- `0x10007088` `.data` — `Item editor`
+- `0x10007094` `.data` — `Ship editor`
+- `0x100070a0` `.data` — `Action files editor`
+- `0x100070b4` `.data` — `Tactic`
+- `0x100070bc` `.data` — `Game`
+- `0x100070c4` `.data` — `Exit`
+- `0x100070cc` `.data` — `fonts\_font12.tff`
+- `0x100070e0` `.data` — `fonts\_font12h.tf`
+- `0x100070f4` `.data` — `fonts\_font12.tff`
+- `0x10007108` `.data` — `fonts\_font12.tf`
+- `0x1000711c` `.data` — `character_editor`
+- `0x10007130` `.data` — `dialog_editor`
+- `0x10007140` `.data` — `quest_editor`
+- `0x10007150` `.data` — `tools_shipeditor`
+- `0x10007164` `.data` — `action_editor`
+- `0x10007174` `.data` — `tools_tactic`
+- `0x10007184` `.data` — `core`
+- `0x1000718c` `.data` — `ws_vmenu`
+- `0x100071a0` `.data` — `Tools Launcher`
+- `0x100071b0` `.data` — `Tools Launcher`
+- `0x100071cc` `.data` — `character_editor`
+- `0x100071e0` `.data` — `tools_shipeditor`
+
+## TOOLS_SHIPEDITOR.dll
+
+`ref/MODULES/TOOLS_SHIPEDITOR.dll` — strings: 245
+
+- `0x1001005c` `.data` — `ws_button`
+- `0x10010078` `.data` — `ws_vcheck`
+- `0x10010090` `.data` — `ws_editstring`
+- `0x100100b0` `.data` — `ws_progress`
+- `0x100100cc` `.data` — `ws_background`
+- `0x100100e8` `.data` — `ws_spin`
+- `0x100100fc` `.data` — `lll`
+- `0x10010100` `.data` — `ws_vmenu`
+- `0x10010118` `.data` — `ws_hmenu`
+- `0x10010130` `.data` — `ws_slider`
+- `0x10010144` `.data` — `lll`
+- `0x1001014c` `.data` — `ws_list`
+- `0x1001019c` `.data` — `February`
+- `0x100101a8` `.data` — `March`
+- `0x100101b0` `.data` — `April`
+- `0x100101b8` `.data` — `May`
+- `0x100101bc` `.data` — `June`
+- `0x100101c4` `.data` — `July`
+- `0x100101cc` `.data` — `August`
+- `0x100101d4` `.data` — `September`
+- `0x100101e0` `.data` — `October`
+- `0x100101e8` `.data` — `November`
+- `0x100101f4` `.data` — `December`
+- `0x10010200` `.data` — `%s %d, %d, %d.%d`
+- `0x10010214` `.data` — `RESOURCE\WORLDS\ships.idf`
+- `0x10010230` `.data` — `class`
+- `0x10010238` `.data` — `%d`
+- `0x1001023c` `.data` — `class`
+- `0x10010244` `.data` — `%d`
+- `0x10010248` `.data` — `name`
+- `0x10010250` `.data` — `type`
+- `0x10010258` `.data` — `%d`
+- `0x1001025c` `.data` — `capacity`
+- `0x10010268` `.data` — `%d`
+- `0x1001026c` `.data` — `maxcrew`
+- `0x10010274` `.data` — `%d`
+- `0x10010278` `.data` — `mincrew`
+- `0x10010280` `.data` — `%d`
+- `0x10010284` `.data` — `length`
+- `0x1001028c` `.data` — `%f`
+- `0x10010290` `.data` — `speedrate`
+- `0x1001029c` `.data` — `%f`
+- `0x100102a0` `.data` — `turnrate`
+- `0x100102ac` `.data` — `%d`
+- `0x100102b0` `.data` — `hitpoint`
+- `0x100102bc` `.data` — `%d,%d`
+- `0x100102c4` `.data` — `draft`
+- `0x100102cc` `.data` — `%d`
+- `0x100102d0` `.data` — `damagemin`
+- `0x100102dc` `.data` — `%d,%d,%d`
+- `0x100102e8` `.data` — `cannonback`
+- `0x100102f4` `.data` — `%d`
+- `0x100102f8` `.data` — `cannonforward`
+- `0x10010308` `.data` — `%d`
+- `0x1001030c` `.data` — `cannonstotal`
+- `0x1001031c` `.data` — `%d`
+- `0x10010320` `.data` — `buyprice`
+- `0x1001032c` `.data` — `%d`
+- `0x10010330` `.data` — `sellprice`
+- `0x1001033c` `.data` — `%d`
+- `0x10010340` `.data` — `weapon_type`
+- `0x1001034c` `.data` — `%d,%d,%d`
+- `0x10010358` `.data` — `deckcannons`
+- `0x10010364` `.data` — `filename`
+- `0x10010370` `.data` — `RESOURCE\WORLDS\cannons.idf`
+- `0x1001038c` `.data` — `name`
+- `0x10010394` `.data` — `filename`
+- `0x100103a0` `.data` — `%d`
+- `0x100103a4` `.data` — `firerange`
+- `0x100103b0` `.data` — `%f`
+- `0x100103b4` `.data` — `damage`
+- `0x100103bc` `.data` — `%d`
+- `0x100103c0` `.data` — `reloadtime`
+- `0x100103cc` `.data` — `%d`
+- `0x100103d0` `.data` — `weight`
+- `0x100103d8` `.data` — `%d`
+- `0x100103dc` `.data` — `price`
+- `0x100103e4` `.data` — `%d,%d,%d,%d,%d`
+- `0x100103f4` `.data` — `params`
+- `0x100103fc` `.data` — `filename`
+- `0x10010408` `.data` — `RESOURCE\WORLDS\shells.idf`
+- `0x10010424` `.data` — `shelltypes`
+- `0x10010430` `.data` — `%d`
+- `0x10010434` `.data` — `class`
+- `0x1001043c` `.data` — `shell%d`
+- `0x10010444` `.data` — `%d`
+- `0x10010448` `.data` — `hull`
+- `0x10010450` `.data` — `%d`
+- `0x10010454` `.data` — `rigging`
+- `0x1001045c` `.data` — `%d`
+- `0x10010460` `.data` — `crew`
+- `0x10010468` `.data` — `%d`
+- `0x1001046c` `.data` — `weight`
+- `0x10010474` `.data` — `%d`
+- `0x10010478` `.data` — `buy`
+- `0x1001047c` `.data` — `%d`
+- `0x10010480` `.data` — `sell`
+- `0x10010488` `.data` — `%d`
+- `0x1001048c` `.data` — `rangeadjust`
+- `0x10010498` `.data` — `filename`
+- `0x100104a4` `.data` — `RESOURCE\WORLDS\nations.idf`
+- `0x100104c0` `.data` — `name`
+- `0x100104c8` `.data` — `filename`
+- `0x100104d4` `.data` — `text`
+- `0x100104dc` `.data` — `music`
+- `0x100104e4` `.data` — `RESOURCE\WORLDS\crew.idf`
+- `0x10010500` `.data` — `crewtypes`
+- `0x1001050c` `.data` — `%d`
+- `0x10010510` `.data` — `class`
+- `0x10010518` `.data` — `crew%d`
+- `0x10010520` `.data` — `%d`
+- `0x10010524` `.data` — `buy`
+- `0x10010528` `.data` — `RESOURCE\WORLDS\officer.idf`
+- `0x10010544` `.data` — `name`
+- `0x1001054c` `.data` — `%d`
+- `0x10010550` `.data` — `class`
+- `0x10010558` `.data` — `%d`
+- `0x1001055c` `.data` — `shipclass`
+- `0x10010568` `.data` — `%d`
+- `0x1001056c` `.data` — `gradation`
+- `0x10010578` `.data` — `%d`
+- `0x1001057c` `.data` — `min`
+- `0x10010580` `.data` — `%d`
+- `0x10010584` `.data` — `max`
+- `0x10010588` `.data` — `%d`
+- `0x1001058c` `.data` — `Salary`
+- `0x10010594` `.data` — `text`
+- `0x1001059c` `.data` — `no_exits_text`
+- `0x100105ac` `.data` — `%s`
+- `0x100105b0` `.data` — `filename`
+- `0x100105c0` `.data` — `RESOURCE\WORLDS\items.idf`
+- `0x100105dc` `.data` — `name`
+- `0x100105e4` `.data` — `filename`
+- `0x100105f0` `.data` — `%s`
+- `0x100105f4` `.data` — `description`
+- `0x10010600` `.data` — `%s`
+- `0x10010604` `.data` — `RESOURCE\WORLDS\skills.idf`
+- `0x10010620` `.data` — `name`
+- `0x10010628` `.data` — `%s`
+- `0x1001062c` `.data` — `filename`
+- `0x10010638` `.data` — `%d`
+- `0x1001063c` `.data` — `upgrade_per_point`
+- `0x10010650` `.data` — `%d`
+- `0x10010654` `.data` — `min_value`
+- `0x10010660` `.data` — `%d`
+- `0x10010664` `.data` — `max_value`
+- `0x10010670` `.data` — `%s`
+- `0x10010674` `.data` — `text`
+- `0x1001067c` `.data` — `RESOURCE\WORLDS\islands_x.idf`
+- `0x1001069c` `.data` — `name`
+- `0x100106a4` `.data` — `class`
+- `0x100106ac` `.data` — `%d`
+- `0x100106b0` `.data` — `map_cell`
+- `0x100106bc` `.data` — `%d,%d,%d`
+- `0x100106c8` `.data` — `type`
+- `0x100106d0` `.data` — `trade_name`
+- `0x100106dc` `.data` — `town`
+- `0x100106e4` `.data` — `%d`
+- `0x100106e8` `.data` — `nation`
+- `0x100106f0` `.data` — `ERROR: Check ships.idf\n`
+- `0x10010708` `.data` — `ERROR: Check cannons.idf\n`
+- `0x10010724` `.data` — `ERROR: Check Nations.idf\n`
+- `0x10010740` `.data` — `ERROR: Check officers.idf\n`
+- `0x1001075c` `.data` — `ERROR: Check items.idf\n`
+- `0x10010774` `.data` — `ERROR: Check skills.idf\n`
+- `0x10010790` `.data` — `ERROR: Check islands_x.idf\n`
+- `0x100107ac` `.data` — `fair`
+- `0x100107cc` `.data` — `dull`
+- `0x100107ec` `.data` — `storm`
+- `0x1001080c` `.data` — `hurricane`
+- `0x1001082c` `.data` — `resource\worlds\goods.idf`
+- `0x10010848` `.data` — `name`
+- `0x10010850` `.data` — `resource\worlds\items.idf`
+- `0x1001086c` `.data` — `name`
+- `0x10010874` `.data` — `RESOURCE\WORLDS\goods.idf`
+- `0x10010890` `.data` — `name`
+- `0x10010898` `.data` — `filename`
+- `0x100108a4` `.data` — `RESOURCE\IMAGES\GOODS\%s.txt`
+- `0x100108c4` `.data` — `GOODS\%s64.tga`
+- `0x100108d4` `.data` — `%d`
+- `0x100108d8` `.data` — `type`
+- `0x100108e0` `.data` — `%d`
+- `0x100108e4` `.data` — `weight`
+- `0x100108ec` `.data` — `Total weight: %d cwt,        Maximum capacity: %d cwt`
+- `0x10010928` `.data` — `RESOURCE\WORLDS\nations.idf`
+- `0x10010944` `.data` — `name`
+- `0x1001094c` `.data` — `RESOURCE\SHIPS\*.shp`
+- `0x10010968` `.data` — `Ship List`
+- `0x10010974` `.data` — `New Ship`
+- `0x10010980` `.data` — `New Ship`
+- `0x10010990` `.data` — `Exit `
+- `0x10010998` `.data` — `Exit `
+- `0x100109a4` `.data` — `S H I P   E D I T O R`
+- `0x100109bc` `.data` — `Profile name:`
+- `0x100109cc` `.data` — `Crew number:`
+- `0x100109dc` `.data` — `Ship type:`
+- `0x100109e8` `.data` — `Player skill:`
+- `0x100109f8` `.data` — `Rig HP:`
+- `0x10010a00` `.data` — `Hull HP:`
+- `0x10010a0c` `.data` — `Weapon type:`
+- `0x10010a1c` `.data` — `Cannoneer Skill:`
+- `0x10010a30` `.data` — `Soldier Skill:`
+- `0x10010a40` `.data` — `Sailor Skill:`
+- `0x10010a50` `.data` — `Cannons 12 lbs:`
+- `0x10010a60` `.data` — `Cannons 16 lbs:`
+- `0x10010a70` `.data` — `Cannons 24 lbs:`
+- `0x10010a80` `.data` — `Cannonballs:`
+- `0x10010a90` `.data` — `Knippels:`
+- `0x10010a9c` `.data` — `Grapes:`
+- `0x10010aa4` `.data` — `Bombs:`
+- `0x10010aac` `.data` — `%s`
+- `0x10010ab4` `.data` — `lll`
+- `0x10010ab8` `.data` — `lll`
+- `0x10010abc` `.data` — `lll`
+- `0x10010ac0` `.data` — `lll`
+- `0x10010ac4` `.data` — `%d`
+- `0x10010acc` `.data` — `%d`
+- `0x10010ad4` `.data` — `%d`
+- `0x10010adc` `.data` — `12 lbs`
+- `0x10010ae4` `.data` — `16 lbs`
+- `0x10010aec` `.data` — `24 lbs`
+- `0x10010af4` `.data` — `36 lbs`
+- `0x10010b00` `.data` — `%d`
+- `0x10010b08` `.data` — `%d`
+- `0x10010b10` `.data` — `reserved\empty.shp`
+- `0x10010b24` `.data` — `Cannonballs`
+- `0x10010b30` `.data` — `Knippels`
+- `0x10010b3c` `.data` — `Grapes`
+- `0x10010b44` `.data` — `Bombs`
+- `0x10010b4c` `.data` — `Demi-culverins`
+- `0x10010b5c` `.data` — `Culverins`
+- `0x10010b68` `.data` — `Demi-cannons`
+- `0x10010b78` `.data` — `RESOURCE\SHIPS\%s.shp`
+- `0x10010b90` `.data` — `w+b`
+- `0x10010b94` `.data` — `%s.shp`
+- `0x10010ba0` `.data` — `RESOURCE\SHIPS\%s`
+- `0x10010bb4` `.data` — `r+b`
+- `0x10010bd0` `.data` — `Cannonballs`
+- `0x10010be0` `.data` — `Knippels`
+- `0x10010bf0` `.data` — `Grapes`
+- `0x10010bfc` `.data` — `Bombs`
+- `0x10010c08` `.data` — `Demi-culverins`
+- `0x10010c1c` `.data` — `Culverins`
+- `0x10010c2c` `.data` — `Demi-cannons`
+- `0x10010c4c` `.data` — `RESOURCE\SHIPS\%s`
+
+## TOOLS_TACTIC.dll
+
+`ref/MODULES/TOOLS_TACTIC.dll` — strings: 224
+
+- `0x1000e04c` `.data` — `ws_button`
+- `0x1000e068` `.data` — `ws_vcheck`
+- `0x1000e080` `.data` — `ws_editstring`
+- `0x1000e0a0` `.data` — `ws_progress`
+- `0x1000e0bc` `.data` — `ws_background`
+- `0x1000e0d8` `.data` — `ws_spin`
+- `0x1000e0ec` `.data` — `lll`
+- `0x1000e0f0` `.data` — `ws_vmenu`
+- `0x1000e108` `.data` — `ws_hmenu`
+- `0x1000e120` `.data` — `ws_slider`
+- `0x1000e134` `.data` — `lll`
+- `0x1000e13c` `.data` — `ws_list`
+- `0x1000e154` `.data` — `RESOURCE\WORLDS\ships.idf`
+- `0x1000e170` `.data` — `class`
+- `0x1000e178` `.data` — `%d`
+- `0x1000e17c` `.data` — `class`
+- `0x1000e184` `.data` — `%d`
+- `0x1000e188` `.data` — `name`
+- `0x1000e190` `.data` — `type`
+- `0x1000e198` `.data` — `%d`
+- `0x1000e19c` `.data` — `capacity`
+- `0x1000e1a8` `.data` — `%d`
+- `0x1000e1ac` `.data` — `maxcrew`
+- `0x1000e1b4` `.data` — `%d`
+- `0x1000e1b8` `.data` — `mincrew`
+- `0x1000e1c0` `.data` — `%d`
+- `0x1000e1c4` `.data` — `length`
+- `0x1000e1cc` `.data` — `%f`
+- `0x1000e1d0` `.data` — `speedrate`
+- `0x1000e1dc` `.data` — `%f`
+- `0x1000e1e0` `.data` — `turnrate`
+- `0x1000e1ec` `.data` — `%d`
+- `0x1000e1f0` `.data` — `hitpoint`
+- `0x1000e1fc` `.data` — `%d,%d`
+- `0x1000e204` `.data` — `draft`
+- `0x1000e20c` `.data` — `%d`
+- `0x1000e210` `.data` — `damagemin`
+- `0x1000e21c` `.data` — `%d,%d,%d`
+- `0x1000e228` `.data` — `cannonback`
+- `0x1000e234` `.data` — `%d`
+- `0x1000e238` `.data` — `cannonforward`
+- `0x1000e248` `.data` — `%d`
+- `0x1000e24c` `.data` — `cannonstotal`
+- `0x1000e25c` `.data` — `%d`
+- `0x1000e260` `.data` — `buyprice`
+- `0x1000e26c` `.data` — `%d`
+- `0x1000e270` `.data` — `sellprice`
+- `0x1000e27c` `.data` — `%d`
+- `0x1000e280` `.data` — `weapon_type`
+- `0x1000e28c` `.data` — `%d,%d,%d`
+- `0x1000e298` `.data` — `deckcannons`
+- `0x1000e2a4` `.data` — `filename`
+- `0x1000e2b0` `.data` — `RESOURCE\WORLDS\cannons.idf`
+- `0x1000e2cc` `.data` — `name`
+- `0x1000e2d4` `.data` — `filename`
+- `0x1000e2e0` `.data` — `%d`
+- `0x1000e2e4` `.data` — `firerange`
+- `0x1000e2f0` `.data` — `%f`
+- `0x1000e2f4` `.data` — `damage`
+- `0x1000e2fc` `.data` — `%d`
+- `0x1000e300` `.data` — `reloadtime`
+- `0x1000e30c` `.data` — `%d`
+- `0x1000e310` `.data` — `weight`
+- `0x1000e318` `.data` — `%d`
+- `0x1000e31c` `.data` — `price`
+- `0x1000e324` `.data` — `%d,%d,%d,%d,%d`
+- `0x1000e334` `.data` — `params`
+- `0x1000e33c` `.data` — `filename`
+- `0x1000e348` `.data` — `RESOURCE\WORLDS\shells.idf`
+- `0x1000e364` `.data` — `shelltypes`
+- `0x1000e370` `.data` — `%d`
+- `0x1000e374` `.data` — `class`
+- `0x1000e37c` `.data` — `shell%d`
+- `0x1000e384` `.data` — `%d`
+- `0x1000e388` `.data` — `hull`
+- `0x1000e390` `.data` — `%d`
+- `0x1000e394` `.data` — `rigging`
+- `0x1000e39c` `.data` — `%d`
+- `0x1000e3a0` `.data` — `crew`
+- `0x1000e3a8` `.data` — `%d`
+- `0x1000e3ac` `.data` — `weight`
+- `0x1000e3b4` `.data` — `%d`
+- `0x1000e3b8` `.data` — `buy`
+- `0x1000e3bc` `.data` — `%d`
+- `0x1000e3c0` `.data` — `sell`
+- `0x1000e3c8` `.data` — `%d`
+- `0x1000e3cc` `.data` — `rangeadjust`
+- `0x1000e3d8` `.data` — `filename`
+- `0x1000e3e4` `.data` — `RESOURCE\WORLDS\nations.idf`
+- `0x1000e400` `.data` — `name`
+- `0x1000e408` `.data` — `filename`
+- `0x1000e414` `.data` — `text`
+- `0x1000e41c` `.data` — `music`
+- `0x1000e424` `.data` — `RESOURCE\WORLDS\crew.idf`
+- `0x1000e440` `.data` — `crewtypes`
+- `0x1000e44c` `.data` — `%d`
+- `0x1000e450` `.data` — `class`
+- `0x1000e458` `.data` — `crew%d`
+- `0x1000e460` `.data` — `%d`
+- `0x1000e464` `.data` — `buy`
+- `0x1000e468` `.data` — `RESOURCE\WORLDS\officer.idf`
+- `0x1000e484` `.data` — `name`
+- `0x1000e48c` `.data` — `%d`
+- `0x1000e490` `.data` — `class`
+- `0x1000e498` `.data` — `%d`
+- `0x1000e49c` `.data` — `shipclass`
+- `0x1000e4a8` `.data` — `%d`
+- `0x1000e4ac` `.data` — `gradation`
+- `0x1000e4b8` `.data` — `%d`
+- `0x1000e4bc` `.data` — `min`
+- `0x1000e4c0` `.data` — `%d`
+- `0x1000e4c4` `.data` — `max`
+- `0x1000e4c8` `.data` — `%d`
+- `0x1000e4cc` `.data` — `Salary`
+- `0x1000e4d4` `.data` — `text`
+- `0x1000e4dc` `.data` — `no_exits_text`
+- `0x1000e4ec` `.data` — `%s`
+- `0x1000e4f0` `.data` — `filename`
+- `0x1000e500` `.data` — `RESOURCE\WORLDS\items.idf`
+- `0x1000e51c` `.data` — `name`
+- `0x1000e524` `.data` — `filename`
+- `0x1000e530` `.data` — `%s`
+- `0x1000e534` `.data` — `description`
+- `0x1000e540` `.data` — `%s`
+- `0x1000e544` `.data` — `RESOURCE\WORLDS\skills.idf`
+- `0x1000e560` `.data` — `name`
+- `0x1000e568` `.data` — `%s`
+- `0x1000e56c` `.data` — `filename`
+- `0x1000e578` `.data` — `%d`
+- `0x1000e57c` `.data` — `upgrade_per_point`
+- `0x1000e590` `.data` — `%d`
+- `0x1000e594` `.data` — `min_value`
+- `0x1000e5a0` `.data` — `%d`
+- `0x1000e5a4` `.data` — `max_value`
+- `0x1000e5b0` `.data` — `%s`
+- `0x1000e5b4` `.data` — `text`
+- `0x1000e5bc` `.data` — `RESOURCE\WORLDS\islands_x.idf`
+- `0x1000e5dc` `.data` — `name`
+- `0x1000e5e4` `.data` — `class`
+- `0x1000e5ec` `.data` — `%d`
+- `0x1000e5f0` `.data` — `map_cell`
+- `0x1000e5fc` `.data` — `%d,%d,%d`
+- `0x1000e608` `.data` — `type`
+- `0x1000e610` `.data` — `trade_name`
+- `0x1000e61c` `.data` — `town`
+- `0x1000e624` `.data` — `%d`
+- `0x1000e628` `.data` — `nation`
+- `0x1000e630` `.data` — `ERROR: Check ships.idf\n`
+- `0x1000e648` `.data` — `ERROR: Check cannons.idf\n`
+- `0x1000e664` `.data` — `ERROR: Check Nations.idf\n`
+- `0x1000e680` `.data` — `ERROR: Check officers.idf\n`
+- `0x1000e69c` `.data` — `ERROR: Check items.idf\n`
+- `0x1000e6b4` `.data` — `ERROR: Check skills.idf\n`
+- `0x1000e6d0` `.data` — `ERROR: Check islands_x.idf\n`
+- `0x1000e6ec` `.data` — `fair`
+- `0x1000e70c` `.data` — `dull`
+- `0x1000e72c` `.data` — `storm`
+- `0x1000e74c` `.data` — `hurricane`
+- `0x1000eabc` `.data` — `RESOURCE\TACTICS\%s.tct`
+- `0x1000ead4` `.data` — `w+b`
+- `0x1000ead8` `.data` — `%s.tct`
+- `0x1000eae4` `.data` — `RESOURCE\TACTICS\%s`
+- `0x1000eaf8` `.data` — `r+b`
+- `0x1000eb30` `.data` — `tacticlogic`
+- `0x1000eb40` `.data` — `RESOURCE\WORLDS\islands.idf`
+- `0x1000eb5c` `.data` — `name`
+- `0x1000eb64` `.data` — `class`
+- `0x1000eb6c` `.data` — `%d`
+- `0x1000eb70` `.data` — `nation`
+- `0x1000eb78` `.data` — `RESOURCE\WORLDS\nations.idf`
+- `0x1000eb94` `.data` — `name`
+- `0x1000eb9c` `.data` — `RESOURCE\SHIPS\*.shp`
+- `0x1000ebb8` `.data` — `RESOURCE\TACTICS\*.tct`
+- `0x1000ebd4` `.data` — `toolbar\compas-best.tf`
+- `0x1000ebec` `.data` — `toolbar\wind.tf`
+- `0x1000ebfc` `.data` — `t256x256.tf`
+- `0x1000ec08` `.data` — `tactic-our.tf`
+- `0x1000ec18` `.data` — `tactic-enemy.tf`
+- `0x1000ec28` `.data` — `Ship List`
+- `0x1000ec34` `.data` — `Files List`
+- `0x1000ec44` `.data` — `T A C T I C  S C R E E N`
+- `0x1000ec60` `.data` — `Profile name:`
+- `0x1000ec70` `.data` — `Save tactic`
+- `0x1000ec7c` `.data` — `SFX : `
+- `0x1000ec84` `.data` — `Rain`
+- `0x1000ec8c` `.data` — `Rain`
+- `0x1000ec98` `.data` — `Tornado`
+- `0x1000eca0` `.data` — `Tornado`
+- `0x1000ecac` `.data` — `Lensflare`
+- `0x1000ecb8` `.data` — `Lensflare`
+- `0x1000ecc8` `.data` — `Ocean`
+- `0x1000ecd0` `.data` — `Ocean`
+- `0x1000ecdc` `.data` — `Island`
+- `0x1000ece4` `.data` — `Island`
+- `0x1000ecf0` `.data` — `Fort nation:`
+- `0x1000ed00` `.data` — `Our Ships`
+- `0x1000ed0c` `.data` — `Enemy Ships`
+- `0x1000ed18` `.data` — `Wind`
+- `0x1000ed20` `.data` — `Our`
+- `0x1000ed24` `.data` — `Enemy`
+- `0x1000ed3c` `.data` — `Files List`
+- `0x1000ed48` `.data` — `Files List`
+- `0x1000ed58` `.data` — `Ships List`
+- `0x1000ed64` `.data` — `Ships List`
+- `0x1000ed74` `.data` — `Exit `
+- `0x1000ed7c` `.data` — `Exit`
+- `0x1000ed88` `.data` — `Your Task:`
+- `0x1000ed94` `.data` — `Kill'em all`
+- `0x1000eda0` `.data` — `Kill'em all`
+- `0x1000edb0` `.data` — `Kill fort`
+- `0x1000edbc` `.data` — `Kill fort`
+- `0x1000edcc` `.data` — `Kill enemy ships`
+- `0x1000ede0` `.data` — `Kill enemy ships`
+- `0x1000edf8` `.data` — `Abordage`
+- `0x1000ee04` `.data` — `Abordage`
+- `0x1000ee14` `.data` — `Start engine`
+- `0x1000ee34` `.data` — `RESOURCE\DGLMAPS\`
+- `0x1000ee48` `.data` — `.dlt`
+- `0x1000ee50` `.data` — `t256x256.tf`
+- `0x1000ee5c` `.data` — `Fog (%d%%)`
+- `0x1000ee6c` `.data` — `Wind Power (%d)`
+- `0x1000ee80` `.data` — `Weather (%s)`
+- `0x1000ee94` `.data` — `Time (%d:00)`
+- `0x1000eea8` `.data` — `%d`
+
+## Tornado.dll
+
+`ref/MODULES/Tornado.dll` — strings: 4
+
+- `0x1000a044` `.data` — `coordinator`
+- `0x1000a050` `.data` — `tornado.tf`
+- `0x1000a05c` `.data` — `smoke.tf`
+- `0x1000a068` `.data` — `ship`
+
+## TOUCH.dll
+
+`ref/MODULES/TOUCH.dll` — strings: 0
+
+_No game strings found._
+
+## TOWN.dll
+
+`ref/MODULES/TOWN.dll` — strings: 734
+
+- `0x1001b040` `.data` — `background`
+- `0x1001b04c` `.data` — `MessageBox`
+- `0x1001b058` `.data` — `fon_rect`
+- `0x1001b064` `.data` — `MessageBox`
+- `0x1001b070` `.data` — `EditText`
+- `0x1001b07c` `.data` — `MessageBox`
+- `0x1001b088` `.data` — `lb_Yes`
+- `0x1001b090` `.data` — `MessageBox`
+- `0x1001b09c` `.data` — `lb_Ok`
+- `0x1001b0a4` `.data` — `MessageBox`
+- `0x1001b0b0` `.data` — `lb_No`
+- `0x1001b0b8` `.data` — `MessageBox`
+- `0x1001b0c4` `.data` — `lb_Cancel`
+- `0x1001b0d0` `.data` — `MessageBox`
+- `0x1001b0dc` `.data` — `lb_Retry`
+- `0x1001b0e8` `.data` — `MessageBox`
+- `0x1001b0f4` `.data` — `ABCD`
+- `0x1001b0fc` `.data` — `%s`
+- `0x1001b138` `.data` — `February`
+- `0x1001b144` `.data` — `March`
+- `0x1001b14c` `.data` — `April`
+- `0x1001b154` `.data` — `May`
+- `0x1001b158` `.data` — `June`
+- `0x1001b160` `.data` — `July`
+- `0x1001b168` `.data` — `August`
+- `0x1001b170` `.data` — `September`
+- `0x1001b17c` `.data` — `October`
+- `0x1001b184` `.data` — `November`
+- `0x1001b190` `.data` — `December`
+- `0x1001b19c` `.data` — `%s %d, %d, %d.%d`
+- `0x1001b1b0` `.data` — `RESOURCE\WORLDS\ships.idf`
+- `0x1001b1cc` `.data` — `class`
+- `0x1001b1d4` `.data` — `%d`
+- `0x1001b1d8` `.data` — `class`
+- `0x1001b1e0` `.data` — `%d`
+- `0x1001b1e4` `.data` — `name`
+- `0x1001b1ec` `.data` — `type`
+- `0x1001b1f4` `.data` — `%d`
+- `0x1001b1f8` `.data` — `capacity`
+- `0x1001b204` `.data` — `%d`
+- `0x1001b208` `.data` — `maxcrew`
+- `0x1001b210` `.data` — `%d`
+- `0x1001b214` `.data` — `mincrew`
+- `0x1001b21c` `.data` — `%d`
+- `0x1001b220` `.data` — `length`
+- `0x1001b228` `.data` — `%f`
+- `0x1001b22c` `.data` — `speedrate`
+- `0x1001b238` `.data` — `%f`
+- `0x1001b23c` `.data` — `turnrate`
+- `0x1001b248` `.data` — `%d`
+- `0x1001b24c` `.data` — `hitpoint`
+- `0x1001b258` `.data` — `%d,%d`
+- `0x1001b260` `.data` — `draft`
+- `0x1001b268` `.data` — `%d`
+- `0x1001b26c` `.data` — `damagemin`
+- `0x1001b278` `.data` — `%d,%d,%d`
+- `0x1001b284` `.data` — `cannonback`
+- `0x1001b290` `.data` — `%d`
+- `0x1001b294` `.data` — `cannonforward`
+- `0x1001b2a4` `.data` — `%d`
+- `0x1001b2a8` `.data` — `cannonstotal`
+- `0x1001b2b8` `.data` — `%d`
+- `0x1001b2bc` `.data` — `buyprice`
+- `0x1001b2c8` `.data` — `%d`
+- `0x1001b2cc` `.data` — `sellprice`
+- `0x1001b2d8` `.data` — `%d`
+- `0x1001b2dc` `.data` — `weapon_type`
+- `0x1001b2e8` `.data` — `%d,%d,%d`
+- `0x1001b2f4` `.data` — `deckcannons`
+- `0x1001b300` `.data` — `filename`
+- `0x1001b30c` `.data` — `RESOURCE\WORLDS\cannons.idf`
+- `0x1001b328` `.data` — `name`
+- `0x1001b330` `.data` — `filename`
+- `0x1001b33c` `.data` — `%d`
+- `0x1001b340` `.data` — `firerange`
+- `0x1001b34c` `.data` — `%f`
+- `0x1001b350` `.data` — `damage`
+- `0x1001b358` `.data` — `%d`
+- `0x1001b35c` `.data` — `reloadtime`
+- `0x1001b368` `.data` — `%d`
+- `0x1001b36c` `.data` — `weight`
+- `0x1001b374` `.data` — `%d`
+- `0x1001b378` `.data` — `price`
+- `0x1001b380` `.data` — `%d,%d,%d,%d,%d`
+- `0x1001b390` `.data` — `params`
+- `0x1001b398` `.data` — `filename`
+- `0x1001b3a4` `.data` — `RESOURCE\WORLDS\shells.idf`
+- `0x1001b3c0` `.data` — `shelltypes`
+- `0x1001b3cc` `.data` — `%d`
+- `0x1001b3d0` `.data` — `class`
+- `0x1001b3d8` `.data` — `shell%d`
+- `0x1001b3e0` `.data` — `%d`
+- `0x1001b3e4` `.data` — `hull`
+- `0x1001b3ec` `.data` — `%d`
+- `0x1001b3f0` `.data` — `rigging`
+- `0x1001b3f8` `.data` — `%d`
+- `0x1001b3fc` `.data` — `crew`
+- `0x1001b404` `.data` — `%d`
+- `0x1001b408` `.data` — `weight`
+- `0x1001b410` `.data` — `%d`
+- `0x1001b414` `.data` — `buy`
+- `0x1001b418` `.data` — `%d`
+- `0x1001b41c` `.data` — `sell`
+- `0x1001b424` `.data` — `%d`
+- `0x1001b428` `.data` — `rangeadjust`
+- `0x1001b434` `.data` — `filename`
+- `0x1001b440` `.data` — `RESOURCE\WORLDS\nations.idf`
+- `0x1001b45c` `.data` — `name`
+- `0x1001b464` `.data` — `filename`
+- `0x1001b470` `.data` — `text`
+- `0x1001b478` `.data` — `music`
+- `0x1001b480` `.data` — `RESOURCE\WORLDS\crew.idf`
+- `0x1001b49c` `.data` — `crewtypes`
+- `0x1001b4a8` `.data` — `%d`
+- `0x1001b4ac` `.data` — `class`
+- `0x1001b4b4` `.data` — `crew%d`
+- `0x1001b4bc` `.data` — `%d`
+- `0x1001b4c0` `.data` — `buy`
+- `0x1001b4c4` `.data` — `RESOURCE\WORLDS\officer.idf`
+- `0x1001b4e0` `.data` — `name`
+- `0x1001b4e8` `.data` — `%d`
+- `0x1001b4ec` `.data` — `class`
+- `0x1001b4f4` `.data` — `%d`
+- `0x1001b4f8` `.data` — `shipclass`
+- `0x1001b504` `.data` — `%d`
+- `0x1001b508` `.data` — `gradation`
+- `0x1001b514` `.data` — `%d`
+- `0x1001b518` `.data` — `min`
+- `0x1001b51c` `.data` — `%d`
+- `0x1001b520` `.data` — `max`
+- `0x1001b524` `.data` — `%d`
+- `0x1001b528` `.data` — `Salary`
+- `0x1001b530` `.data` — `text`
+- `0x1001b538` `.data` — `no_exits_text`
+- `0x1001b548` `.data` — `%s`
+- `0x1001b54c` `.data` — `filename`
+- `0x1001b55c` `.data` — `RESOURCE\WORLDS\items.idf`
+- `0x1001b578` `.data` — `name`
+- `0x1001b580` `.data` — `filename`
+- `0x1001b58c` `.data` — `%s`
+- `0x1001b590` `.data` — `description`
+- `0x1001b59c` `.data` — `%s`
+- `0x1001b5a0` `.data` — `RESOURCE\WORLDS\skills.idf`
+- `0x1001b5bc` `.data` — `name`
+- `0x1001b5c4` `.data` — `%s`
+- `0x1001b5c8` `.data` — `filename`
+- `0x1001b5d4` `.data` — `%d`
+- `0x1001b5d8` `.data` — `upgrade_per_point`
+- `0x1001b5ec` `.data` — `%d`
+- `0x1001b5f0` `.data` — `min_value`
+- `0x1001b5fc` `.data` — `%d`
+- `0x1001b600` `.data` — `max_value`
+- `0x1001b60c` `.data` — `%s`
+- `0x1001b610` `.data` — `text`
+- `0x1001b618` `.data` — `RESOURCE\WORLDS\islands_x.idf`
+- `0x1001b638` `.data` — `name`
+- `0x1001b640` `.data` — `class`
+- `0x1001b648` `.data` — `%d`
+- `0x1001b64c` `.data` — `map_cell`
+- `0x1001b658` `.data` — `%d,%d,%d`
+- `0x1001b664` `.data` — `type`
+- `0x1001b66c` `.data` — `trade_name`
+- `0x1001b678` `.data` — `town`
+- `0x1001b680` `.data` — `%d`
+- `0x1001b684` `.data` — `nation`
+- `0x1001b68c` `.data` — `ERROR: Check ships.idf\n`
+- `0x1001b6a4` `.data` — `ERROR: Check cannons.idf\n`
+- `0x1001b6c0` `.data` — `ERROR: Check Nations.idf\n`
+- `0x1001b6dc` `.data` — `ERROR: Check officers.idf\n`
+- `0x1001b6f8` `.data` — `ERROR: Check items.idf\n`
+- `0x1001b710` `.data` — `ERROR: Check skills.idf\n`
+- `0x1001b72c` `.data` — `ERROR: Check islands_x.idf\n`
+- `0x1001b748` `.data` — `background`
+- `0x1001b754` `.data` — `ShipYard`
+- `0x1001b760` `.data` — `vignette0`
+- `0x1001b76c` `.data` — `ShipYard`
+- `0x1001b778` `.data` — `vignette1`
+- `0x1001b784` `.data` — `ShipYard`
+- `0x1001b790` `.data` — `vignette_desc`
+- `0x1001b7a0` `.data` — `Common`
+- `0x1001b7a8` `.data` — `vignette_main`
+- `0x1001b7b8` `.data` — `Common`
+- `0x1001b7c0` `.data` — `EditHelp`
+- `0x1001b7cc` `.data` — `ShipYard`
+- `0x1001b7d8` `.data` — `EditTitle`
+- `0x1001b7e4` `.data` — `Common`
+- `0x1001b7ec` `.data` — `TitleTxt`
+- `0x1001b7f8` `.data` — `ShipYard`
+- `0x1001b804` `.data` — `lb_Exit`
+- `0x1001b80c` `.data` — `ShipYard`
+- `0x1001b818` `.data` — `lb_Sell`
+- `0x1001b820` `.data` — `ShipYard`
+- `0x1001b82c` `.data` — `lb_Repair`
+- `0x1001b838` `.data` — `ShipYard`
+- `0x1001b844` `.data` — `lb_RepairAll`
+- `0x1001b854` `.data` — `ShipYard`
+- `0x1001b860` `.data` — `lb_Buy`
+- `0x1001b868` `.data` — `ShipYard`
+- `0x1001b874` `.data` — `lb_Upgrade`
+- `0x1001b880` `.data` — `ShipYard`
+- `0x1001b88c` `.data` — `lb_LeftHull`
+- `0x1001b898` `.data` — `ShipYard`
+- `0x1001b8a4` `.data` — `lb_RightHull`
+- `0x1001b8b4` `.data` — `ShipYard`
+- `0x1001b8c0` `.data` — `lb_LeftRig`
+- `0x1001b8cc` `.data` — `ShipYard`
+- `0x1001b8d8` `.data` — `lb_RightRig`
+- `0x1001b8e4` `.data` — `ShipYard`
+- `0x1001b8f0` `.data` — `lb_ShipUp`
+- `0x1001b8fc` `.data` — `ShipYard`
+- `0x1001b908` `.data` — `lb_ShipDown`
+- `0x1001b914` `.data` — `ShipYard`
+- `0x1001b920` `.data` — `lb_DescUp`
+- `0x1001b92c` `.data` — `ShipYard`
+- `0x1001b938` `.data` — `lb_DescDown`
+- `0x1001b944` `.data` — `ShipYard`
+- `0x1001b950` `.data` — `lb_PrevShip`
+- `0x1001b95c` `.data` — `ShipYard`
+- `0x1001b968` `.data` — `lb_NextShip`
+- `0x1001b974` `.data` — `ShipYard`
+- `0x1001b980` `.data` — `lb_Refit`
+- `0x1001b98c` `.data` — `ShipYard`
+- `0x1001b998` `.data` — `title0`
+- `0x1001b9a0` `.data` — `ShipYard`
+- `0x1001b9ac` `.data` — `title%d`
+- `0x1001b9b4` `.data` — `ShipYard`
+- `0x1001b9c0` `.data` — `ramka`
+- `0x1001b9c8` `.data` — `ShipYard`
+- `0x1001b9d4` `.data` — `EditChar`
+- `0x1001b9e0` `.data` — `ShipYard`
+- `0x1001b9ec` `.data` — `EditCannon`
+- `0x1001b9f8` `.data` — `ShipYard`
+- `0x1001ba04` `.data` — `EditDesc`
+- `0x1001ba10` `.data` — `ShipYard`
+- `0x1001ba1c` `.data` — `EditBuy`
+- `0x1001ba24` `.data` — `ShipYard`
+- `0x1001ba30` `.data` — `EditShipType`
+- `0x1001ba40` `.data` — `ShipYard`
+- `0x1001ba4c` `.data` — `EditShipName`
+- `0x1001ba5c` `.data` — `ShipYard`
+- `0x1001ba68` `.data` — `s_ship%d`
+- `0x1001ba74` `.data` — `ShipYard`
+- `0x1001ba80` `.data` — `r_cannon`
+- `0x1001ba8c` `.data` — `ShipYard`
+- `0x1001ba98` `.data` — `s_rect`
+- `0x1001baa0` `.data` — `ShipYard`
+- `0x1001baac` `.data` — `s_class`
+- `0x1001bab4` `.data` — `ShipYard`
+- `0x1001bac0` `.data` — `s_classorder`
+- `0x1001bad0` `.data` — `ShipYard`
+- `0x1001badc` `.data` — `s_hitpoints`
+- `0x1001bae8` `.data` — `ShipYard`
+- `0x1001baf4` `.data` — `s_speedrate`
+- `0x1001bb00` `.data` — `ShipYard`
+- `0x1001bb0c` `.data` — `s_turnrate`
+- `0x1001bb18` `.data` — `ShipYard`
+- `0x1001bb24` `.data` — `s_maxcrew`
+- `0x1001bb30` `.data` — `ShipYard`
+- `0x1001bb3c` `.data` — `s_mincrew`
+- `0x1001bb48` `.data` — `ShipYard`
+- `0x1001bb54` `.data` — `s_capacity`
+- `0x1001bb60` `.data` — `ShipYard`
+- `0x1001bb6c` `.data` — `s_gunports`
+- `0x1001bb78` `.data` — `ShipYard`
+- `0x1001bb84` `.data` — `s_Board`
+- `0x1001bb8c` `.data` — `ShipYard`
+- `0x1001bb98` `.data` — `s_Stern`
+- `0x1001bba0` `.data` — `ShipYard`
+- `0x1001bbac` `.data` — `s_CaliberSet`
+- `0x1001bbbc` `.data` — `ShipYard`
+- `0x1001bbc8` `.data` — `s_shotweight`
+- `0x1001bbd8` `.data` — `ShipYard`
+- `0x1001bbe4` `.data` — `s_firerange`
+- `0x1001bbf0` `.data` — `ShipYard`
+- `0x1001bbfc` `.data` — `s_reloadrate`
+- `0x1001bc0c` `.data` — `ShipYard`
+- `0x1001bc18` `.data` — `s_lbsnum0`
+- `0x1001bc24` `.data` — `ShipYard`
+- `0x1001bc30` `.data` — `s_lbsnum1`
+- `0x1001bc3c` `.data` — `ShipYard`
+- `0x1001bc48` `.data` — `s_lbs0`
+- `0x1001bc50` `.data` — `ShipYard`
+- `0x1001bc5c` `.data` — `s_lbs1`
+- `0x1001bc64` `.data` — `ShipYard`
+- `0x1001bc70` `.data` — `s_goldnum0`
+- `0x1001bc7c` `.data` — `ShipYard`
+- `0x1001bc88` `.data` — `s_goldnum1`
+- `0x1001bc94` `.data` — `ShipYard`
+- `0x1001bca0` `.data` — `s_gold0`
+- `0x1001bca8` `.data` — `ShipYard`
+- `0x1001bcb4` `.data` — `s_gold1`
+- `0x1001bcbc` `.data` — `ShipYard`
+- `0x1001bcc8` `.data` — `s_shipcost`
+- `0x1001bcd4` `.data` — `ShipYard`
+- `0x1001bce0` `.data` — `s_shipdamages`
+- `0x1001bcf0` `.data` — `ShipYard`
+- `0x1001bcfc` `.data` — `s_money`
+- `0x1001bd04` `.data` — `ShipYard`
+- `0x1001bd10` `.data` — `s_Hull`
+- `0x1001bd18` `.data` — `ShipYard`
+- `0x1001bd24` `.data` — `s_Rig`
+- `0x1001bd2c` `.data` — `ShipYard`
+- `0x1001bd38` `.data` — `s_ShipTypeName`
+- `0x1001bd48` `.data` — `ShipYard`
+- `0x1001bd54` `.data` — `EditHullSum`
+- `0x1001bd60` `.data` — `ShipYard`
+- `0x1001bd6c` `.data` — `EditRigSum`
+- `0x1001bd78` `.data` — `ShipYard`
+- `0x1001bd84` `.data` — `EditShip`
+- `0x1001bd90` `.data` — `ShipYard`
+- `0x1001bd9c` `.data` — `EditSumma`
+- `0x1001bda8` `.data` — `ShipYard`
+- `0x1001bdb4` `.data` — `EditSummaNew`
+- `0x1001bdc4` `.data` — `ShipYard`
+- `0x1001bdd0` `.data` — `EditDamages`
+- `0x1001bddc` `.data` — `ShipYard`
+- `0x1001bde8` `.data` — `EditHull`
+- `0x1001bdf4` `.data` — `ShipYard`
+- `0x1001be00` `.data` — `EditRig`
+- `0x1001be08` `.data` — `ShipYard`
+- `0x1001be14` `.data` — `r_weapon%d`
+- `0x1001be20` `.data` — `ShipYard`
+- `0x1001be2c` `.data` — `#ShipYardWeapon%d#`
+- `0x1001be40` `.data` — `GOODS\GOODS\%s64.tga`
+- `0x1001be58` `.data` — `EditHelp`
+- `0x1001be64` `.data` — `Common`
+- `0x1001be6c` `.data` — `e_BuyButClass`
+- `0x1001be7c` `.data` — `ShipYard`
+- `0x1001be88` `.data` — `e_BuyButSell`
+- `0x1001be98` `.data` — `ShipYard`
+- `0x1001bea4` `.data` — `e_BuyButMoney`
+- `0x1001beb4` `.data` — `ShipYard`
+- `0x1001bec0` `.data` — `t_gold`
+- `0x1001bec8` `.data` — `ShipYard`
+- `0x1001bed4` `.data` — `ShipYardYourShip`
+- `0x1001bee8` `.data` — `scroll_ship`
+- `0x1001bef4` `.data` — `ShipYard`
+- `0x1001bf00` `.data` — `shipsprite_rect`
+- `0x1001bf10` `.data` — `ShipYard`
+- `0x1001bf1c` `.data` — `ShipYardBoatWelcome`
+- `0x1001bf30` `.data` — `ShipYard`
+- `0x1001bf3c` `.data` — `resource\TEXTS\%s\GOODS\SHIPS\%s.txt`
+- `0x1001bf64` `.data` — `GOODS\SHIPS\%s_lg.tga`
+- `0x1001bf7c` `.data` — `RESOURCE\WORLDS\islands_x.idf`
+- `0x1001bf9c` `.data` — `name`
+- `0x1001bfa4` `.data` — `name`
+- `0x1001bfac` `.data` — `RESOURCE\TEXTS\%s\GOODS\ISLANDS\%s.nme`
+- `0x1001bfd4` `.data` — `RESOURCE\IMAGES\GOODS\ISLANDS\%s.sht`
+- `0x1001c000` `.data` — `resource\TEXTS\%s\GOODS\SHIPS\%s.nme`
+- `0x1001c028` `.data` — `%d%%`
+- `0x1001c030` `.data` — `%d%%`
+- `0x1001c038` `.data` — `%s`
+- `0x1001c03c` `.data` — `%s`
+- `0x1001c040` `.data` — `Sheathe cost %d gold`
+- `0x1001c058` `.data` — `%d`
+- `0x1001c060` `.data` — `%s%d`
+- `0x1001c068` `.data` — `WICKED`
+- `0x1001c070` `.data` — `%s`
+- `0x1001c074` `.data` — `%d`
+- `0x1001c078` `.data` — `%d`
+- `0x1001c07c` `.data` — `%.1f %s`
+- `0x1001c084` `.data` — `%.1f`
+- `0x1001c08c` `.data` — `%d %s`
+- `0x1001c094` `.data` — `%d %s`
+- `0x1001c09c` `.data` — `%d %s`
+- `0x1001c0a4` `.data` — `%d`
+- `0x1001c0a8` `.data` — `%d + %d`
+- `0x1001c0b0` `.data` — `%d`
+- `0x1001c0b4` `.data` — `%d`
+- `0x1001c0b8` `.data` — `%d`
+- `0x1001c0bc` `.data` — `%d`
+- `0x1001c0c0` `.data` — `%d`
+- `0x1001c0c8` `.data` — `%s`
+- `0x1001c0d0` `.data` — `ABCD`
+- `0x1001c0d8` `.data` — `%s`
+- `0x1001c0dc` `.data` — `ABCD`
+- `0x1001c0e4` `.data` — `%s`
+- `0x1001c0e8` `.data` — `ABCD`
+- `0x1001c0f0` `.data` — `%s`
+- `0x1001c0f4` `.data` — `tartana`
+- `0x1001c110` `.data` — `-nor`
+- `0x1001c124` `.data` — `-hi`
+- `0x1001c138` `.data` — `-down`
+- `0x1001c14c` `.data` — `-dis`
+- `0x1001c16c` `.data` — `Jonh Gorynuch`
+- `0x1001c194` `.data` — `up-line`
+- `0x1001c1a4` `.data` — `down-line`
+- `0x1001c1b4` `.data` — `left-line`
+- `0x1001c1c4` `.data` — `right-line`
+- `0x1001c1d4` `.data` — `up-left-ugol`
+- `0x1001c1e4` `.data` — `up-right-ugol`
+- `0x1001c1f4` `.data` — `down-left-ugol`
+- `0x1001c204` `.data` — `down-right-ugol`
+- `0x1001c214` `.data` — `left`
+- `0x1001c224` `.data` — `line`
+- `0x1001c234` `.data` — `center`
+- `0x1001c244` `.data` — `right`
+- `0x1001c264` `.data` — `down`
+- `0x1001c274` `.data` — `vline`
+- `0x1001c284` `.data` — `RESOURCE\INI\town.ini`
+- `0x1001c29c` `.data` — `ERROR: Not found INI\town.ini\n`
+- `0x1001c2bc` `.data` — `PATH`
+- `0x1001c2c4` `.data` — `Common`
+- `0x1001c2cc` `.data` — `cursor`
+- `0x1001c2d4` `.data` — `Common`
+- `0x1001c2dc` `.data` — `trans_137.tga`
+- `0x1001c2ec` `.data` — `white_137.tga`
+- `0x1001c2fc` `.data` — `scroll_up`
+- `0x1001c308` `.data` — `Common`
+- `0x1001c310` `.data` — `-nor.tga`
+- `0x1001c31c` `.data` — `-hi.tga`
+- `0x1001c324` `.data` — `-down.tga`
+- `0x1001c330` `.data` — `scroll_down`
+- `0x1001c33c` `.data` — `Common`
+- `0x1001c344` `.data` — `-nor.tga`
+- `0x1001c350` `.data` — `-hi.tga`
+- `0x1001c358` `.data` — `-down.tga`
+- `0x1001c364` `.data` — `scroll_polzun%d`
+- `0x1001c374` `.data` — `Common`
+- `0x1001c37c` `.data` — `frames\%s%d.tga`
+- `0x1001c38c` `.data` — `frames\decor\%s%d.tga`
+- `0x1001c3a4` `.data` — `%d,%d,%d,%d`
+- `0x1001c3b0` `.data` — `%d,%d,%d,%d,%d`
+- `0x1001c3c0` `.data` — `FACES\`
+- `0x1001c3c8` `.data` — `face0.tga`
+- `0x1001c3d4` `.data` — `trade`
+- `0x1001c3dc` `.data` — `shipyard`
+- `0x1001c3e8` `.data` — `xo:`
+- `0x1001c3f0` `.data` — `%d`
+- `0x1001c3f4` `.data` — `yo:`
+- `0x1001c3fc` `.data` — `%d`
+- `0x1001c400` `.data` — `xl:`
+- `0x1001c408` `.data` — `%d`
+- `0x1001c40c` `.data` — `yl:`
+- `0x1001c414` `.data` — `%d`
+- `0x1001c418` `.data` — `xr:`
+- `0x1001c420` `.data` — `%d`
+- `0x1001c424` `.data` — `yr:`
+- `0x1001c42c` `.data` — `%d`
+- `0x1001c430` `.data` — `font:"`
+- `0x1001c43c` `.data` — `%d,%d`
+- `0x1001c444` `.data` — `file:"`
+- `0x1001c450` `.data` — `rgb:"`
+- `0x1001c458` `.data` — `%d,%d,%d`
+- `0x1001c464` `.data` — `txt:"`
+- `0x1001c470` `.data` — `run:"`
+- `0x1001c47c` `.data` — `rgbfont:"`
+- `0x1001c488` `.data` — `%d,%d,%d`
+- `0x1001c494` `.data` — `font:"`
+- `0x1001c4a0` `.data` — `%d,%d`
+- `0x1001c4a8` `.data` — `type:`
+- `0x1001c4b4` `.data` — `%d`
+- `0x1001c4b8` `.data` — `shadow:`
+- `0x1001c4c4` `.data` — `%d`
+- `0x1001c4c8` `.data` — `dx:`
+- `0x1001c4d0` `.data` — `%d`
+- `0x1001c4d4` `.data` — `dy:`
+- `0x1001c4dc` `.data` — `%d`
+- `0x1001c4e0` `.data` — `rgb:"`
+- `0x1001c4e8` `.data` — `%d,%d,%d`
+- `0x1001c4f4` `.data` — `rgb1:"`
+- `0x1001c4fc` `.data` — `%d,%d,%d`
+- `0x1001c508` `.data` — `font:"`
+- `0x1001c514` `.data` — `%d,%d`
+- `0x1001c51c` `.data` — `txt:"`
+- `0x1001c528` `.data` — `dx:`
+- `0x1001c530` `.data` — `%d`
+- `0x1001c534` `.data` — `dy:`
+- `0x1001c53c` `.data` — `%d`
+- `0x1001c540` `.data` — `xo:`
+- `0x1001c544` `.data` — `yo:`
+- `0x1001c548` `.data` — `xl:`
+- `0x1001c54c` `.data` — `yl:`
+- `0x1001c550` `.data` — `xr:`
+- `0x1001c554` `.data` — `yr:`
+- `0x1001c558` `.data` — `rgb:"`
+- `0x1001c560` `.data` — `%d,%d,%d`
+- `0x1001c56c` `.data` — `rgbfont:"`
+- `0x1001c578` `.data` — `%d,%d,%d`
+- `0x1001c584` `.data` — `%d`
+- `0x1001c588` `.data` — `%d`
+- `0x1001c58c` `.data` — `font:"`
+- `0x1001c598` `.data` — `%d,%d`
+- `0x1001c5a0` `.data` — `file:"`
+- `0x1001c5ac` `.data` — `%s%s.tga`
+- `0x1001c5b8` `.data` — `type:`
+- `0x1001c5c4` `.data` — `%d`
+- `0x1001c5c8` `.data` — `txt1:"`
+- `0x1001c5d4` `.data` — `txt:"`
+- `0x1001c5e0` `.data` — `A%sA`
+- `0x1001c5e8` `.data` — `%s`
+- `0x1001c5ec` `.data` — `dx:`
+- `0x1001c5f0` `.data` — `%d`
+- `0x1001c5f4` `.data` — `dy:`
+- `0x1001c5f8` `.data` — `%d`
+- `0x1001c5fc` `.data` — `run:"`
+- `0x1001c608` `.data` — `rgbn:"`
+- `0x1001c610` `.data` — `%d,%d,%d`
+- `0x1001c61c` `.data` — `rgba:"`
+- `0x1001c624` `.data` — `%d,%d,%d`
+- `0x1001c630` `.data` — `rgbd:"`
+- `0x1001c638` `.data` — `%d,%d,%d`
+- `0x1001c644` `.data` — `rgbi:"`
+- `0x1001c64c` `.data` — `%d,%d,%d`
+- `0x1001c658` `.data` — `rgbfont:"`
+- `0x1001c664` `.data` — `%d,%d,%d`
+- `0x1001c670` `.data` — `%s`
+- `0x1001c674` `.data` — `%s`
+- `0x1001c678` `.data` — `%d,%d,%d,%d,%d,%d,%d,%d`
+- `0x1001c690` `.data` — `Abelard`
+- `0x1001c698` `.data` — `Yon`
+- `0x1001c69c` `.data` — `Tancrede`
+- `0x1001c6a8` `.data` — `Varocher`
+- `0x1001c6b4` `.data` — `Jean`
+- `0x1001c6bc` `.data` — `Eustache`
+- `0x1001c6c8` `.data` — `Begon`
+- `0x1001c6d0` `.data` — `Fouqueret`
+- `0x1001c6dc` `.data` — `Fromondin`
+- `0x1001c6e8` `.data` — `Richard`
+- `0x1001c6f0` `.data` — `Mainet`
+- `0x1001c6f8` `.data` — `Beaudonnier`
+- `0x1001c704` `.data` — `Brantome`
+- `0x1001c710` `.data` — `Huidemar`
+- `0x1001c71c` `.data` — `Richard`
+- `0x1001c724` `.data` — `Robert`
+- `0x1001c72c` `.data` — `Turpin`
+- `0x1001c734` `.data` — `Galien`
+- `0x1001c73c` `.data` — `Gaidon`
+- `0x1001c744` `.data` — `Fiebras`
+- `0x1001c74c` `.data` — `Ayol`
+- `0x1001c754` `.data` — ` Bourbonne`
+- `0x1001c760` `.data` — ` Choisi`
+- `0x1001c768` `.data` — ` Coligny`
+- `0x1001c774` `.data` — ` Ibelin`
+- `0x1001c77c` `.data` — ` Bracieux`
+- `0x1001c788` `.data` — ` Brienne`
+- `0x1001c794` `.data` — ` Choisi`
+- `0x1001c79c` `.data` — ` Colemi`
+- `0x1001c7a4` `.data` — ` Coligny`
+- `0x1001c7b0` `.data` — ` Cornaut`
+- `0x1001c7bc` `.data` — ` Cressonsacq`
+- `0x1001c7cc` `.data` — ` Fontaines`
+- `0x1001c7d8` `.data` — ` Frouville`
+- `0x1001c7e4` `.data` — ` Fuligny`
+- `0x1001c7f0` `.data` — ` Ham`
+- `0x1001c7f8` `.data` — ` Heumont`
+- `0x1001c804` `.data` — ` Houdain`
+- `0x1001c810` `.data` — ` Ibelin`
+- `0x1001c818` `.data` — ` Jenlain`
+- `0x1001c824` `.data` — ` Joinville`
+- `0x1001c830` `.data` — ` Jouy`
+- `0x1001c838` `.data` — `background`
+- `0x1001c844` `.data` — `Trade`
+- `0x1001c84c` `.data` — `vignette_desc`
+- `0x1001c85c` `.data` — `Common`
+- `0x1001c864` `.data` — `vignette_main`
+- `0x1001c874` `.data` — `Common`
+- `0x1001c87c` `.data` — `vignette2`
+- `0x1001c888` `.data` — `Trade`
+- `0x1001c890` `.data` — `vignette3`
+- `0x1001c89c` `.data` — `Trade`
+- `0x1001c8a4` `.data` — `lb_WOnboard`
+- `0x1001c8b0` `.data` — `Trade`
+- `0x1001c8b8` `.data` — `lb_WAllowed`
+- `0x1001c8c4` `.data` — `Trade`
+- `0x1001c8cc` `.data` — `lb_Exit`
+- `0x1001c8d4` `.data` — `Trade`
+- `0x1001c8dc` `.data` — `lb_Sell`
+- `0x1001c8e4` `.data` — `Trade`
+- `0x1001c8ec` `.data` — `lb_All`
+- `0x1001c8f4` `.data` — `Trade`
+- `0x1001c8fc` `.data` — `lb_Buy`
+- `0x1001c904` `.data` — `Trade`
+- `0x1001c90c` `.data` — `lb_SCancel`
+- `0x1001c918` `.data` — `Trade`
+- `0x1001c920` `.data` — `lb_BCancel`
+- `0x1001c92c` `.data` — `Trade`
+- `0x1001c934` `.data` — `lb_Left`
+- `0x1001c93c` `.data` — `Trade`
+- `0x1001c944` `.data` — `lb_Right`
+- `0x1001c950` `.data` — `Trade`
+- `0x1001c958` `.data` — `lb_TovarUp`
+- `0x1001c964` `.data` — `Trade`
+- `0x1001c96c` `.data` — `lb_TovarDown`
+- `0x1001c97c` `.data` — `Trade`
+- `0x1001c984` `.data` — `lb_TovarUp1`
+- `0x1001c990` `.data` — `Trade`
+- `0x1001c998` `.data` — `lb_TovarDown1`
+- `0x1001c9a8` `.data` — `Trade`
+- `0x1001c9b0` `.data` — `lb_PrevShip`
+- `0x1001c9bc` `.data` — `Trade`
+- `0x1001c9c4` `.data` — `lb_NextShip`
+- `0x1001c9d0` `.data` — `Trade`
+- `0x1001c9d8` `.data` — `lb_DescUp`
+- `0x1001c9e4` `.data` — `Trade`
+- `0x1001c9ec` `.data` — `lb_DescDown`
+- `0x1001c9f8` `.data` — `Trade`
+- `0x1001ca00` `.data` — `title%d`
+- `0x1001ca08` `.data` — `Trade`
+- `0x1001ca10` `.data` — `EditTitle`
+- `0x1001ca1c` `.data` — `Common`
+- `0x1001ca24` `.data` — `TitleTxt`
+- `0x1001ca30` `.data` — `Trade`
+- `0x1001ca38` `.data` — `EditHelp`
+- `0x1001ca44` `.data` — `Common`
+- `0x1001ca4c` `.data` — `EditDesc`
+- `0x1001ca58` `.data` — `Trade`
+- `0x1001ca60` `.data` — `EditChars`
+- `0x1001ca6c` `.data` — `Trade`
+- `0x1001ca74` `.data` — `ramka`
+- `0x1001ca7c` `.data` — `Trade`
+- `0x1001ca84` `.data` — `rect_tovar`
+- `0x1001ca90` `.data` — `Trade`
+- `0x1001ca98` `.data` — `ramka_tavern`
+- `0x1001caa8` `.data` — `Trade`
+- `0x1001cab0` `.data` — `ramka_ship`
+- `0x1001cabc` `.data` — `Trade`
+- `0x1001cac4` `.data` — `EditShipTovars`
+- `0x1001cad4` `.data` — `Trade`
+- `0x1001cadc` `.data` — `EditShopTovars`
+- `0x1001caec` `.data` — `Trade`
+- `0x1001caf4` `.data` — `%d`
+- `0x1001caf8` `.data` — `p_ShipTovarName`
+- `0x1001cb08` `.data` — `Trade`
+- `0x1001cb10` `.data` — `%d`
+- `0x1001cb14` `.data` — `p_ShipPrice`
+- `0x1001cb20` `.data` — `Trade`
+- `0x1001cb28` `.data` — `%d`
+- `0x1001cb2c` `.data` — `p_ShipOnBoard`
+- `0x1001cb3c` `.data` — `Trade`
+- `0x1001cb44` `.data` — `%d`
+- `0x1001cb48` `.data` — `p_ShopStore`
+- `0x1001cb54` `.data` — `Trade`
+- `0x1001cb5c` `.data` — `%d`
+- `0x1001cb60` `.data` — `p_ShopBuyPrice`
+- `0x1001cb70` `.data` — `Trade`
+- `0x1001cb78` `.data` — `%d`
+- `0x1001cb7c` `.data` — `p_ShopBalance`
+- `0x1001cb8c` `.data` — `Trade`
+- `0x1001cb94` `.data` — `#t_TradeMoney#`
+- `0x1001cba4` `.data` — `scroll_tovar`
+- `0x1001cbb4` `.data` — `Trade`
+- `0x1001cbbc` `.data` — `s_Weight`
+- `0x1001cbc8` `.data` — `Trade`
+- `0x1001cbd0` `.data` — `s_Capacity`
+- `0x1001cbdc` `.data` — `Trade`
+- `0x1001cbe4` `.data` — `s_Money`
+- `0x1001cbec` `.data` — `Trade`
+- `0x1001cbf4` `.data` — `s_Quant`
+- `0x1001cbfc` `.data` — `Trade`
+- `0x1001cc04` `.data` — `s_Sum`
+- `0x1001cc0c` `.data` — `Trade`
+- `0x1001cc14` `.data` — `s_Cost`
+- `0x1001cc1c` `.data` — `Trade`
+- `0x1001cc24` `.data` — `s_Quantity`
+- `0x1001cc30` `.data` — `Trade`
+- `0x1001cc38` `.data` — `EditShipName`
+- `0x1001cc48` `.data` — `Trade`
+- `0x1001cc50` `.data` — `EditShopName`
+- `0x1001cc60` `.data` — `Trade`
+- `0x1001cc68` `.data` — `rect_0`
+- `0x1001cc70` `.data` — `Trade`
+- `0x1001cc78` `.data` — `rect_1`
+- `0x1001cc80` `.data` — `Trade`
+- `0x1001cc88` `.data` — `rect_2`
+- `0x1001cc90` `.data` — `Trade`
+- `0x1001cc98` `.data` — `t_%d`
+- `0x1001cca0` `.data` — `Trade`
+- `0x1001cca8` `.data` — `#TradeExporting#`
+- `0x1001ccbc` `.data` — `#TradeImporting#`
+- `0x1001ccd0` `.data` — `RESOURCE\IMAGES\GOODS\ISLANDS\%s.gst`
+- `0x1001ccfc` `.data` — `RESOURCE\WORLDS\goods.idf`
+- `0x1001cd18` `.data` — `name`
+- `0x1001cd20` `.data` — `filename`
+- `0x1001cd2c` `.data` — `RESOURCE\TEXTS\%s\GOODS\GOODS\%s.txt`
+- `0x1001cd54` `.data` — `GOODS\GOODS\%s64.tga`
+- `0x1001cd6c` `.data` — `%d`
+- `0x1001cd70` `.data` — `class`
+- `0x1001cd78` `.data` — `%d`
+- `0x1001cd7c` `.data` — `type`
+- `0x1001cd84` `.data` — `%d,%d,%d,%d,%d`
+- `0x1001cd94` `.data` — `params`
+- `0x1001cd9c` `.data` — `%d`
+- `0x1001cda0` `.data` — `weight`
+- `0x1001cda8` `.data` — `RESOURCE\TEXTS\%s\GOODS\GOODS\%s.nme`
+- `0x1001cdd0` `.data` — `%d`
+- `0x1001cdd4` `.data` — `price`
+- `0x1001cddc` `.data` — `RESOURCE\WORLDS\islands_x.idf`
+- `0x1001cdfc` `.data` — `name`
+- `0x1001ce04` `.data` — `type`
+- `0x1001ce0c` `.data` — `name`
+- `0x1001ce14` `.data` — `RESOURCE\TEXTS\%s\GOODS\ISLANDS\%s.nme`
+- `0x1001ce3c` `.data` — `%s`
+- `0x1001ce40` `.data` — `WICKED`
+- `0x1001ce48` `.data` — `%d`
+- `0x1001ce4c` `.data` — `%d`
+- `0x1001ce50` `.data` — `%d`
+- `0x1001ce54` `.data` — `%d`
+- `0x1001ce58` `.data` — `012345`
+- `0x1001ce60` `.data` — `%d`
+- `0x1001ce64` `.data` — `%d`
+- `0x1001ce68` `.data` — `%s`
+- `0x1001ce6c` `.data` — `%d`
+- `0x1001ce70` `.data` — `%d`
+- `0x1001ce74` `.data` — `money`
+- `0x1001ce7c` `.data` — `click`
+- `0x1001ce84` `.data` — `money`
+- `0x1001ce8c` `.data` — `click`
+- `0x1001ce94` `.data` — `sell`
+- `0x1001ce9c` `.data` — `buy`
+- `0x1001cea0` `.data` — `%s`
+- `0x1001cea4` `.data` — `ABCD`
+- `0x1001ceac` `.data` — `%s`
+- `0x1001ceb0` `.data` — `click`
+- `0x1001ceb8` `.data` — `ABCD`
+- `0x1001cec0` `.data` — `.,;:"'()^%$!?<>&`
+- `0x1001ced4` `.data` — `%d`
+- `0x1001cedc` `.data` — `RESOURCE\TEXTS\%s\INI\interface.ini`
+- `0x1001cf08` `.data` — `main`
+- `0x1001cf14` `.data` — `#%s#`
+- `0x1001cf1c` `.data` — `#%s#`
+- `0x1001cf30` `.data` — `%d,%d,%d,%d`
+- `0x1001cf3c` `.data` — `%d,%d,%d,%d,%s`
+- `0x1001cf4c` `.data` — `%d,%d,%d,%d`
+- `0x1001cf58` `.data` — `%d,%d,%d,%d,%s`
+- `0x1001cf68` `.data` — `%d,%d`
+- `0x1001cf70` `.data` — `ERROR: Newfont - API || API2D == NULL\n`
+- `0x1001cf98` `.data` — `RESOURCE\INI\`
+- `0x1001cfa8` `.data` — `fonts.ini`
+- `0x1001cfb4` `.data` — `%f,%d,%d,%s`
+- `0x1001cfc0` `.data` — `seadogs`
+- `0x1001cffc` `.data` — `%s%s`
+- `0x1001d004` `.data` — `%s%s`
+- `0x1001d010` `.data` — `w+b`
+
+## twn_fontoms.dll
+
+`ref/MODULES/twn_fontoms.dll` — strings: 49
+
+- `0x1000a034` `.data` — `RESOURCE\WORLDS\CHARACTERS\Chicken.idf`
+- `0x1000a05c` `.data` — `model`
+- `0x1000a064` `.data` — `CHARACTERS\chicken.cff`
+- `0x1000a07c` `.data` — `zombi`
+- `0x1000a084` `.data` — `man`
+- `0x1000a088` `.data` — `chicken`
+- `0x1000a090` `.data` — `stand_atack`
+- `0x1000a09c` `.data` — `stand_calm`
+- `0x1000a0a8` `.data` — `start_walk`
+- `0x1000a0b4` `.data` — `cyrcle_walk`
+- `0x1000a0c0` `.data` — `finish_walk`
+- `0x1000a0cc` `.data` — `stap_back_calm`
+- `0x1000a0dc` `.data` — `turn_right_calm`
+- `0x1000a0ec` `.data` — `turn_left_calm`
+- `0x1000a0fc` `.data` — `to_atack_pos`
+- `0x1000a10c` `.data` — `to_stand_pos`
+- `0x1000a11c` `.data` — `stap_forward_atack`
+- `0x1000a130` `.data` — `stap_back_atack`
+- `0x1000a140` `.data` — `turn_right_atack`
+- `0x1000a154` `.data` — `turn_left_atack`
+- `0x1000a164` `.data` — `hit_1`
+- `0x1000a16c` `.data` — `hit_2`
+- `0x1000a174` `.data` — `hit_3`
+- `0x1000a17c` `.data` — `hit_4`
+- `0x1000a184` `.data` — `block_1`
+- `0x1000a18c` `.data` — `block_2`
+- `0x1000a194` `.data` — `block_3`
+- `0x1000a19c` `.data` — `block_4`
+- `0x1000a1a4` `.data` — `death_1`
+- `0x1000a1ac` `.data` — `death_2`
+- `0x1000a1b4` `.data` — `do_some1`
+- `0x1000a1c0` `.data` — `do_some2`
+- `0x1000a1cc` `.data` — `do_some3`
+- `0x1000a1d8` `.data` — `hi_1`
+- `0x1000a1e0` `.data` — `hi_2`
+- `0x1000a1e8` `.data` — `talk_1`
+- `0x1000a1f0` `.data` — `talk_2`
+- `0x1000a1f8` `.data` — `talk_3`
+- `0x1000a200` `.data` — `talk_4`
+- `0x1000a20c` `.data` — `name`
+- `0x1000a214` `.data` — `name`
+- `0x1000a220` `.data` — `%s`
+- `0x1000a224` `.data` — `name`
+- `0x1000a22c` `.data` — `%d`
+- `0x1000a230` `.data` — `start_action`
+- `0x1000a240` `.data` — `%d`
+- `0x1000a244` `.data` — `end_action`
+- `0x1000a250` `.data` — `%d`
+- `0x1000a254` `.data` — `speed`
+
+## VideoCamera.dll
+
+`ref/MODULES/VideoCamera.dll` — strings: 16
+
+- `0x1000b034` `.data` — `target`
+- `0x1000b03c` `.data` — `island`
+- `0x1000b044` `.data` — `model`
+- `0x1000b04c` `.data` — `fort`
+- `0x1000b054` `.data` — `sea`
+- `0x1000b064` `.data` — `ship`
+- `0x1000b06c` `.data` — `l_fff_fff_ff`
+- `0x1000b07c` `.data` — `cannonball`
+- `0x1000b088` `.data` — `video_%x.avi`
+- `0x1000b0a8` `.data` — `target`
+- `0x1000b0b4` `.data` — `sea`
+- `0x1000b0b8` `.data` — `Arial`
+- `0x1000b0c0` `.data` — `Frames: %d`
+- `0x1000b0cc` `.data` — `Size: %.1f Mb`
+- `0x1000b0dc` `.data` — `Record`
+- `0x1000b0e4` `.data` — `Sea Dogs video`
+
+## WaterTrail.dll
+
+`ref/MODULES/WaterTrail.dll` — strings: 3
+
+- `0x1000b058` `.data` — `coordinator`
+- `0x1000b064` `.data` — `coordinator`
+- `0x1000b070` `.data` — `sea`
+
+## WS_BACKGROUND.dll
+
+`ref/MODULES/WS_BACKGROUND.dll` — strings: 6
+
+- `0x10008030` `.data` — `sle\tan105.tf`
+- `0x10008040` `.data` — `cloud843.tf`
+- `0x1000804c` `.data` — `gold429.tf`
+- `0x10008058` `.data` — `sle\border.tf`
+- `0x10008068` `.data` — `fonts\_font12.tff`
+- `0x1000807c` `.data` — `fonts\_font12h.tf`
+
+## WS_BUTTON.dll
+
+`ref/MODULES/WS_BUTTON.dll` — strings: 2
+
+- `0x10007030` `.data` — `ws_background`
+- `0x10007044` `.data` — `sline.tf`
+
+## WS_EDITSTRING.dll
+
+`ref/MODULES/WS_EDITSTRING.dll` — strings: 1
+
+- `0x10008030` `.data` — `ws_background`
+
+## WS_HMENU.dll
+
+`ref/MODULES/WS_HMENU.dll` — strings: 2
+
+- `0x10008030` `.data` — `ws_background`
+- `0x10008044` `.data` — `sline.tf`
+
+## WS_LIST.dll
+
+`ref/MODULES/WS_LIST.dll` — strings: 8
+
+- `0x10009030` `.data` — `ws_background`
+- `0x10009044` `.data` — `sline.tf`
+- `0x10009050` `.data` — `sline_gray.tf`
+- `0x10009060` `.data` — `arrow_up.tf`
+- `0x1000906c` `.data` — `arrow_dn.tf`
+- `0x10009080` `.data` — `lls`
+- `0x1000908c` `.data` — `lls`
+- `0x10009094` `.data` — `lls`
+
+## WS_PROGRESS.dll
+
+`ref/MODULES/WS_PROGRESS.dll` — strings: 2
+
+- `0x10008030` `.data` — `toolbar\white-zapolnenie.tf`
+- `0x1000804c` `.data` — `ws_editstring`
+
+## WS_SLIDER.dll
+
+`ref/MODULES/WS_SLIDER.dll` — strings: 2
+
+- `0x10008030` `.data` — `gold.tf`
+- `0x10008038` `.data` — `ws_background`
+
+## WS_SPIN.dll
+
+`ref/MODULES/WS_SPIN.dll` — strings: 3
+
+- `0x10007030` `.data` — `ws_button`
+- `0x1000703c` `.data` — `ws_button`
+- `0x10007098` `.data` — `ws_editstring`
+
+## WS_VCHECK.dll
+
+`ref/MODULES/WS_VCHECK.dll` — strings: 9
+
+- `0x10008030` `.data` — `ws_background`
+- `0x10008040` `.data` — `sle\_font_workv2.tff`
+- `0x10008058` `.data` — `sle\font12_black.tf`
+- `0x1000806c` `.data` — `sle\_font_workv2.tff`
+- `0x10008084` `.data` — `sle\font12_gray.tf`
+- `0x1000809c` `.data` — `cloud843.tf`
+- `0x100080a8` `.data` — `sle\medium_fon.tf`
+- `0x100080bc` `.data` — `sline.tf`
+- `0x100080c8` `.data` — `lsl`
+
+## WS_VMENU.dll
+
+`ref/MODULES/WS_VMENU.dll` — strings: 2
+
+- `0x10008030` `.data` — `ws_background`
+- `0x10008044` `.data` — `sline.tf`
+
+## WS_VRADIO.dll
+
+`ref/MODULES/WS_VRADIO.dll` — strings: 8
+
+- `0x10008030` `.data` — `ws_background`
+- `0x10008040` `.data` — `sle\_font_workv2.tff`
+- `0x10008058` `.data` — `sle\font12_black.tf`
+- `0x1000806c` `.data` — `sle\_font_workv2.tff`
+- `0x10008084` `.data` — `sle\font12_gray.tf`
+- `0x1000809c` `.data` — `cloud843.tf`
+- `0x100080a8` `.data` — `sle\medium_fon.tf`
+- `0x100080bc` `.data` — `sline.tf`
+
+## WSPOPUP.dll
+
+`ref/MODULES/WSPOPUP.dll` — strings: 32
+
+- `0x1000b034` `.data` — `RESOURCE\TEXTS\%s\INI\interface.ini`
+- `0x1000b060` `.data` — `main`
+- `0x1000b06c` `.data` — `#%s#`
+- `0x1000b074` `.data` — `#%s#`
+- `0x1000b088` `.data` — `%d,%d,%d,%d`
+- `0x1000b094` `.data` — `%d,%d,%d,%d,%s`
+- `0x1000b0a4` `.data` — `%d,%d,%d,%d`
+- `0x1000b0b0` `.data` — `%d,%d,%d,%d,%s`
+- `0x1000b0c0` `.data` — `%d,%d`
+- `0x1000b0c8` `.data` — `wspopup`
+- `0x1000b0d0` `.data` — `arial`
+- `0x1000b0d8` `.data` — `arial`
+- `0x1000b0e0` `.data` — `icons\message_terminal.tf`
+- `0x1000b0fc` `.data` — `wspopup`
+- `0x1000b104` `.data` — `resource\worlds\wspopup.idf`
+- `0x1000b120` `.data` — `font`
+- `0x1000b128` `.data` — `%d,%s`
+- `0x1000b130` `.data` — `times new roman`
+- `0x1000b140` `.data` — `font_rgb`
+- `0x1000b14c` `.data` — `%d,%d,%d`
+- `0x1000b158` `.data` — `font_antialias`
+- `0x1000b168` `.data` — `%d,%d,%d`
+- `0x1000b174` `.data` — `wspopup2`
+- `0x1000b180` `.data` — `wspopup`
+- `0x1000b188` `.data` — `ERROR: Newfont - API || API2D == NULL\n`
+- `0x1000b1b0` `.data` — `RESOURCE\INI\`
+- `0x1000b1c0` `.data` — `fonts.ini`
+- `0x1000b1cc` `.data` — `%f,%d,%d,%s`
+- `0x1000b1d8` `.data` — `seadogs`
+- `0x1000b214` `.data` — `%s%s`
+- `0x1000b21c` `.data` — `%s%s`
+- `0x1000b228` `.data` — `w+b`
+
+## XWINDOWS.dll
+
+`ref/MODULES/XWINDOWS.dll` — strings: 12
+
+- `0x1000a030` `.data` — `sle\tan105.tf`
+- `0x1000a040` `.data` — `cloud843.tf`
+- `0x1000a04c` `.data` — `gold429.tf`
+- `0x1000a058` `.data` — `sle\border.tf`
+- `0x1000a068` `.data` — `sline.tf`
+- `0x1000a074` `.data` — `sline_gray.tf`
+- `0x1000a084` `.data` — `arrow_up.tf`
+- `0x1000a090` `.data` — `arrow_dn.tf`
+- `0x1000a0a4` `.data` — `lls`
+- `0x1000a0b0` `.data` — `lls`
+- `0x1000a0b8` `.data` — `lls`
+- `0x1000a0d8` `.data` — `ws_list`
+
+## zombi.dll
+
+`ref/MODULES/zombi.dll` — strings: 100
+
+- `0x1000d068` `.data` — `February`
+- `0x1000d074` `.data` — `March`
+- `0x1000d07c` `.data` — `April`
+- `0x1000d084` `.data` — `May`
+- `0x1000d088` `.data` — `June`
+- `0x1000d090` `.data` — `July`
+- `0x1000d098` `.data` — `August`
+- `0x1000d0a0` `.data` — `September`
+- `0x1000d0ac` `.data` — `October`
+- `0x1000d0b4` `.data` — `November`
+- `0x1000d0c0` `.data` — `December`
+- `0x1000d0d0` `.data` — `zombi`
+- `0x1000d0d8` `.data` — `man`
+- `0x1000d0dc` `.data` — `man`
+- `0x1000d0e4` `.data` — `RESOURCE\WORLDS\%s`
+- `0x1000d0f8` `.data` — `devka1.idf`
+- `0x1000d104` `.data` — `devka2.idf`
+- `0x1000d110` `.data` — `devka3.idf`
+- `0x1000d11c` `.data` — `citizen1.idf`
+- `0x1000d12c` `.data` — `citizen2.idf`
+- `0x1000d13c` `.data` — `citizen3.idf`
+- `0x1000d14c` `.data` — `citizen4.idf`
+- `0x1000d15c` `.data` — `doc.idf`
+- `0x1000d164` `.data` — `chicken.idf`
+- `0x1000d170` `.data` — `model`
+- `0x1000d178` `.data` — `_fk.cff`
+- `0x1000d180` `.data` — `fakel2`
+- `0x1000d18c` `.data` — `sab1`
+- `0x1000d194` `.data` — `sab2`
+- `0x1000d1a0` `.data` — `shadow`
+- `0x1000d1a8` `.data` — `zombi`
+- `0x1000d1b0` `.data` — `man`
+- `0x1000d1b4` `.data` — `nSpeech`
+- `0x1000d1bc` `.data` — `svist`
+- `0x1000d1c4` `.data` — `svist`
+- `0x1000d1d0` `.data` — `land_sector`
+- `0x1000d1dc` `.data` — `stand_atack`
+- `0x1000d1e8` `.data` — `stand_calm`
+- `0x1000d1f4` `.data` — `start_walk`
+- `0x1000d200` `.data` — `cyrcle_walk`
+- `0x1000d20c` `.data` — `finish_walk`
+- `0x1000d218` `.data` — `stap_back_calm`
+- `0x1000d228` `.data` — `turn_right_calm`
+- `0x1000d238` `.data` — `turn_left_calm`
+- `0x1000d248` `.data` — `to_atack_pos`
+- `0x1000d258` `.data` — `to_stand_pos`
+- `0x1000d268` `.data` — `stap_forward_atack`
+- `0x1000d27c` `.data` — `stap_back_atack`
+- `0x1000d28c` `.data` — `turn_right_atack`
+- `0x1000d2a0` `.data` — `turn_left_atack`
+- `0x1000d2b0` `.data` — `hit_1`
+- `0x1000d2b8` `.data` — `hit_2`
+- `0x1000d2c0` `.data` — `hit_3`
+- `0x1000d2c8` `.data` — `hit_4`
+- `0x1000d2d0` `.data` — `block_1`
+- `0x1000d2d8` `.data` — `block_2`
+- `0x1000d2e0` `.data` — `block_3`
+- `0x1000d2e8` `.data` — `block_4`
+- `0x1000d2f0` `.data` — `death_1`
+- `0x1000d2f8` `.data` — `death_2`
+- `0x1000d300` `.data` — `do_some1`
+- `0x1000d30c` `.data` — `do_some2`
+- `0x1000d318` `.data` — `do_some3`
+- `0x1000d324` `.data` — `hi_1`
+- `0x1000d32c` `.data` — `hi_2`
+- `0x1000d334` `.data` — `talk_1`
+- `0x1000d33c` `.data` — `talk_2`
+- `0x1000d344` `.data` — `talk_3`
+- `0x1000d34c` `.data` — `talk_4`
+- `0x1000d358` `.data` — `RESOURCE\WORLDS\anim_types.idf`
+- `0x1000d378` `.data` — `name`
+- `0x1000d380` `.data` — `RESOURCE\WORLDS\CHARACTERS\`
+- `0x1000d39c` `.data` — `anim_file`
+- `0x1000d3a8` `.data` — `anim_file`
+- `0x1000d3b4` `.data` — `traktir_man.idf`
+- `0x1000d3c4` `.data` — `null`
+- `0x1000d3cc` `.data` — `name`
+- `0x1000d3d4` `.data` — `name`
+- `0x1000d3e0` `.data` — `%s`
+- `0x1000d3e4` `.data` — `name`
+- `0x1000d3ec` `.data` — `%d`
+- `0x1000d3f0` `.data` — `start_action`
+- `0x1000d400` `.data` — `%d`
+- `0x1000d404` `.data` — `end_action`
+- `0x1000d410` `.data` — `%d`
+- `0x1000d414` `.data` — `speed`
+- `0x1000d41c` `.data` — `RESOURCE\WORLDS\locations\snd\`
+- `0x1000d43c` `.data` — `.snd`
+- `0x1000d448` `.data` — `%s`
+- `0x1000d44c` `.data` — `%s`
+- `0x1000d450` `.data` — `%s`
+- `0x1000d454` `.data` — `%s`
+- `0x1000d458` `.data` — `%s`
+- `0x1000d45c` `.data` — `%s`
+- `0x1000d460` `.data` — `%s`
+- `0x1000d464` `.data` — `%s`
+- `0x1000d468` `.data` — `%s`
+- `0x1000d46c` `.data` — `%s`
+- `0x1000d470` `.data` — `%s`
+- `0x1000d474` `.data` — `%s`
+
