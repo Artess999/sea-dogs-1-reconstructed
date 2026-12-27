@@ -39,7 +39,7 @@ RansackEntity::~RansackEntity()
     if (g_shipExchangeWindow)
         delete static_cast<RansackShipExchange *>(g_shipExchangeWindow);
     if (g_dialogWindow)
-        delete static_cast<RansackWindow *>(g_dialogWindow);
+        delete static_cast<UI_DIALOG_WINDOW *>(g_dialogWindow);
     if (g_worldData)
         delete g_worldData;
     g_api->RemoveCamera(unk_88);
@@ -123,7 +123,7 @@ BOOL RansackEntity::Init(void *api)
     else
         g_shipExchangeWindow = 0;
 
-    g_dialogWindow = new RansackWindow;
+    g_dialogWindow = new UI_DIALOG_WINDOW;
 
     g_screenSwitchPending = 1;
     g_screenWindows[1] = g_shipExchangeWindow;

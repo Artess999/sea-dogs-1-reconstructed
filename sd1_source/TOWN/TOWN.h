@@ -57,57 +57,7 @@ inline const char *WORLD_DATA::GetField(int index, const char *name)
 // UI base and message-box window.
 // ---------------------------------------------------------------------------
 
-typedef void(__fastcall *TOWN_WINDOW_CALLBACK)(dword arg, dword button);
-
 class UI_2D;
-
-struct TWN_DIALOG_SLOT
-{
-    char m_text[0x80];
-    char m_text1[0x100];
-    int m_x;
-    int m_y;
-    byte pad_188[8];
-    int m_type;
-    int m_surfaces[4];
-    byte pad_1A4[0x28];
-    CButton *m_widget;
-};
-
-class TWN_WINDOW : public UI_WINDOW_BASE
-{
-public:
-    TWN_WINDOW();
-    ~TWN_WINDOW();
-
-    virtual void Create();
-    virtual void Show();
-    virtual int Activate();
-    virtual int Update();
-    virtual int MouseMove(int delta);
-    virtual int Input(int event, int wParam, int lParam);
-    virtual BOOL OnNotify(void *message);
-
-    void OpenDialog(int image, char *source, int callbackData, int flags, int callback);
-
-    TWN_DIALOG_SLOT m_slots[5];
-    int m_buttonOrder[5];
-    int m_currentButton;
-    int m_buttonCount;
-    UI_2D *m_ui2d;
-    CEdit *m_editControl;
-    dword m_frameImage;
-
-    union
-    {
-        RECT m_frameRect;
-        int m_frame[4];
-    };
-
-    dword m_callbackData;
-    dword m_dialogFlags;
-    TOWN_WINDOW_CALLBACK m_callback;
-};
 
 // ---------------------------------------------------------------------------
 // Widgets.
@@ -147,7 +97,7 @@ int __fastcall TWN_ParseFormatEx(const char *app, const char *key, int surface, 
                                  int flags, int draw);
 int __fastcall TWN_CreateButton(const char *app, const char *key, int surface, int id, int style, int widgetFlags,
                                 int callback, int owner, void *slot, UI_2D *r2d);
-int __fastcall TWN_DrawTextBlock(CEdit *panel, TWN_WINDOW *window);
+int __fastcall TWN_DrawTextBlock(CEdit *panel, UI_DIALOG_WINDOW *window);
 int __fastcall TWN_CreateTextBox(const char *app, const char *key, void *surface, UI_2D *r2d, int id, void *desc,
                                  int callback, int owner);
 
@@ -179,8 +129,8 @@ void __fastcall TWN_BlitScaled(int surface, int image, RECT *rect, int, int, int
 void __fastcall TWN_BlitRects(int surface, int image, RECT *dst, RECT *src, int flag);
 void __fastcall TWN_BlitImageRect(int surface, int image, RECT *rect, int dx, int dy, int flag);
 
-void __fastcall TWN_WindowButtonNotify(CButton *button, TWN_WINDOW *win);
-void __fastcall TWN_WindowEditNotify(CEdit *edit, TWN_WINDOW *win);
+void __fastcall TWN_WindowButtonNotify(CButton *button, UI_DIALOG_WINDOW *win);
+void __fastcall TWN_WindowEditNotify(CEdit *edit, UI_DIALOG_WINDOW *win);
 int __fastcall TWN_FindShipIndex(const void *shipObject);
 int __fastcall TWN_SwitchScreen(int index);
 void __fastcall TWN_NoopCallback(void *);

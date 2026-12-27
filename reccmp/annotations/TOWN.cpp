@@ -3,7 +3,7 @@
 // Addresses are the reference image's.
 //
 // Audit documentation (non-marker evidence; see notes/town.md):
-// UNCOVERED: 0x10001c18 is the 40-byte switch case map of TWN_WINDOW::Input;
+// UNCOVERED: 0x10001c18 is the 40-byte switch case map of UI_DIALOG_WINDOW::Input;
 // table data, not a game body.
 // UNCOVERED: 0x1000cc60 is the 80-byte switch case map of TWN_TRADE::Input;
 // table data, not a game body.
@@ -13,13 +13,13 @@
 // (its last bytes overlap the 0x1000e710 OnEvent start); table data, not a game body.
 // UNCOVERED: 0x1000e716 (sub_1000E716) is an interior split of CEdit::OnEvent
 // that starts at 0x1000e710 (marked below).
-// UNCOVERED: 0x10001c01 is 3-byte 8d 49 00 alignment padding after TWN_WINDOW::Input;
+// UNCOVERED: 0x10001c01 is 3-byte 8d 49 00 alignment padding after UI_DIALOG_WINDOW::Input;
 // the 5-dword switch jump table follows at 0x10001c04..0x10001c17 and its trailing
 // high byte 0x10001c17 is table data (structure audit unclassified only because it
 // cannot begin an instruction); the case map starts at 0x10001c18.
 // UNCOVERED: 0x100010a3 and 0x1000172d are alignment/gap boundaries before the
 // already marked bodies 0x100010b0 (IDF scalar destructor) and 0x10001730
-// (TWN_WINDOW::Create).
+// (UI_DIALOG_WINDOW::Create).
 // UNCOVERED: 0x10007bab is padding after CreateEntity (0x10007b90) before the
 // TOWN scalar destructor (0x10007bb0); 0x1000a04f is the gap before
 // TWN_DrawTextBlock (0x1000a050).
@@ -1814,7 +1814,7 @@ void * __pRawDllMain;
 // ?FindField@IDF@@QAEPBDHPBD@Z
 
 // FUNCTION: TOWN 0x10001670 SYMBOL
-// ??0TWN_WINDOW@@QAE@XZ
+// ??0UI_DIALOG_WINDOW@@QAE@XZ
 
 // FUNCTION: TOWN 0x100016c0 SYMBOL
 // ?AlwaysOne@UI_WINDOW_BASE@@UAEHXZ
@@ -1826,37 +1826,37 @@ void * __pRawDllMain;
 // ?Noop@UI_WINDOW_BASE@@UAEXXZ
 
 // FUNCTION: TOWN 0x100016f0 SYMBOL
-// ??1TWN_WINDOW@@QAE@XZ
+// ??1UI_DIALOG_WINDOW@@QAE@XZ
 
 // FUNCTION: TOWN 0x10001730 SYMBOL
-// ?Create@TWN_WINDOW@@UAEXXZ
+// ?Create@UI_DIALOG_WINDOW@@UAEXXZ
 
 // FUNCTION: TOWN 0x10001920 SYMBOL
-// ?Show@TWN_WINDOW@@UAEXXZ
+// ?Show@UI_DIALOG_WINDOW@@UAEXXZ
 
 // FUNCTION: TOWN 0x10001980 SYMBOL
-// ?Activate@TWN_WINDOW@@UAEHXZ
+// ?Activate@UI_DIALOG_WINDOW@@UAEHXZ
 
 // FUNCTION: TOWN 0x10001990 SYMBOL
-// ?Update@TWN_WINDOW@@UAEHXZ
+// ?Update@UI_DIALOG_WINDOW@@UAEHXZ
 
 // FUNCTION: TOWN 0x10001a20 SYMBOL
-// ?MouseMove@TWN_WINDOW@@UAEHH@Z
+// ?MouseMove@UI_DIALOG_WINDOW@@UAEHH@Z
 
 // FUNCTION: TOWN 0x10001a60 SYMBOL
-// ?OnNotify@TWN_WINDOW@@UAEHPAX@Z
+// ?OnNotify@UI_DIALOG_WINDOW@@UAEHPAX@Z
 
 // FUNCTION: TOWN 0x10001a70 SYMBOL
-// ?Input@TWN_WINDOW@@UAEHHHH@Z
+// ?Input@UI_DIALOG_WINDOW@@UAEHHHH@Z
 
 // FUNCTION: TOWN 0x10001c40 SYMBOL
-// ?OpenDialog@TWN_WINDOW@@QAEXHPADHHH@Z
+// ?OpenDialog@UI_DIALOG_WINDOW@@QAEXHPADHHH@Z
 
 // FUNCTION: TOWN 0x10001f50 SYMBOL
-// ?TWN_WindowButtonNotify@@YIXPAVCButton@@PAVTWN_WINDOW@@@Z
+// ?TWN_WindowButtonNotify@@YIXPAVCButton@@PAVUI_DIALOG_WINDOW@@@Z
 
 // FUNCTION: TOWN 0x10002070 SYMBOL
-// ?TWN_WindowEditNotify@@YIXPAVCEdit@@PAVTWN_WINDOW@@@Z
+// ?TWN_WindowEditNotify@@YIXPAVCEdit@@PAVUI_DIALOG_WINDOW@@@Z
 
 // FUNCTION: TOWN 0x100021c0 SYMBOL
 // ?FleetRemove@TWN_GAME_SHIP@@QAEHPAU1@@Z
@@ -2033,7 +2033,7 @@ void * __pRawDllMain;
 // ?TWN_CreateButton@@YIHPBD0HHHHHHPAXPAVUI_2D@@@Z
 
 // FUNCTION: TOWN 0x1000a050 SYMBOL
-// ?TWN_DrawTextBlock@@YIHPAVCEdit@@PAVTWN_WINDOW@@@Z
+// ?TWN_DrawTextBlock@@YIHPAVCEdit@@PAVUI_DIALOG_WINDOW@@@Z
 
 // FUNCTION: TOWN 0x1000a420 SYMBOL
 // ?TWN_CreateTextBox@@YIHPBD0PAXPAVUI_2D@@H1HH@Z
@@ -2410,7 +2410,7 @@ class Entity {};
 class IDF {};
 
 // VTABLE: TOWN 0x1001a12c
-class TWN_WINDOW {};
+class UI_DIALOG_WINDOW {};
 
 // VTABLE: TOWN 0x1001a168
 class TWN_SHIPYARD {};

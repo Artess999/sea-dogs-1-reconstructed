@@ -923,7 +923,7 @@ int RansackTransfer::Update()
                 }
             }
             strcat(Buffer, ".");
-            RansackWindow *window = static_cast<RansackWindow *>(g_dialogWindow);
+            UI_DIALOG_WINDOW *window = static_cast<UI_DIALOG_WINDOW *>(g_dialogWindow);
             window->OpenDialog((int)m_screenSurface, Buffer, 0, 4, 0);
         }
         m_showFoundFlag = 0;

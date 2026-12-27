@@ -7,7 +7,7 @@
 #include "RANSACK_widget.h"
 #include "ui_types.h"
 
-class RansackWindow;
+class UI_DIALOG_WINDOW;
 
 // 0x10002A20, implemented in b_layout.cpp.
 void __fastcall RansackFillRect(int image, int id, int left, int top, int right, int bottom, RECT *out);
@@ -53,7 +53,7 @@ int __fastcall RansackCreateButton(const char *app, const char *key, int surface
                                    int callback, int owner, void *slot, UI_2D *r2d);
 
 // 0x10004610
-int __fastcall RansackDrawTextBlock(CEdit *panel, RansackWindow *window);
+int __fastcall RansackDrawTextBlock(CEdit *panel, UI_DIALOG_WINDOW *window);
 
 // 0x100049E0
 int __fastcall RansackCreateTextBox(const char *app, const char *key, void *surface, UI_2D *r2d, int id, void *desc,

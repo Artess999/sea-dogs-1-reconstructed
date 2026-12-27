@@ -4,11 +4,11 @@
 //
 // Audit documentation (non-marker evidence; see notes/ransack.md):
 // UNCOVERED: 0x10001bb8 is the 40-byte switch case map for
-// RansackWindow::Input (0x10001a10); table data, not a game body.
+// UI_DIALOG_WINDOW::Input (0x10001a10); table data, not a game body.
 // The same switch table block starts at 0x10001ba1 (3-byte 0x90/0x8d4900
 // alignment padding, 0x10001ba4 jump table of five 32-bit targets, 0x10001bb7
 // is the last byte of the fifth pointer, 0x10001bb8 case map); the following
-// 0x10001be0 is the real RansackWindow::OpenDialog body (marked below).
+// 0x10001be0 is the real UI_DIALOG_WINDOW::OpenDialog body (marked below).
 // UNCOVERED: 0x10002fa2 is the shared return-1 tail of RansackEntity::f5
 // (0x10002F80, reference jz target); no separate source function.
 // UNCOVERED: 0x10009d8b is the alignment gap before the RansackTransfer::Input
@@ -1491,7 +1491,7 @@ void * __pRawDllMain;
 // ?FindField@IDF@@QAEPBDHPBD@Z
 
 // FUNCTION: RANSACK 0x10001610 SYMBOL
-// ??0RansackWindow@@QAE@XZ
+// ??0UI_DIALOG_WINDOW@@QAE@XZ
 
 // FUNCTION: RANSACK 0x10001660 SYMBOL
 // ?AlwaysOne@UI_WINDOW_BASE@@UAEHXZ
@@ -1503,37 +1503,37 @@ void * __pRawDllMain;
 // ?Update@CControl@@UAEXXZ
 
 // FUNCTION: RANSACK 0x10001690 SYMBOL
-// ??1RansackWindow@@QAE@XZ
+// ??1UI_DIALOG_WINDOW@@QAE@XZ
 
 // FUNCTION: RANSACK 0x100016d0 SYMBOL
-// ?Create@RansackWindow@@UAEXXZ
+// ?Create@UI_DIALOG_WINDOW@@UAEXXZ
 
 // FUNCTION: RANSACK 0x100018c0 SYMBOL
-// ?Show@RansackWindow@@UAEXXZ
+// ?Show@UI_DIALOG_WINDOW@@UAEXXZ
 
 // FUNCTION: RANSACK 0x10001920 SYMBOL
-// ?Activate@RansackWindow@@UAEHXZ
+// ?Activate@UI_DIALOG_WINDOW@@UAEHXZ
 
 // FUNCTION: RANSACK 0x10001930 SYMBOL
-// ?Update@RansackWindow@@UAEHXZ
+// ?Update@UI_DIALOG_WINDOW@@UAEHXZ
 
 // FUNCTION: RANSACK 0x100019c0 SYMBOL
-// ?MouseMove@RansackWindow@@UAEHH@Z
+// ?MouseMove@UI_DIALOG_WINDOW@@UAEHH@Z
 
 // FUNCTION: RANSACK 0x10001a00 SYMBOL
-// ?OnNotify@RansackWindow@@UAEHPAX@Z
+// ?OnNotify@UI_DIALOG_WINDOW@@UAEHPAX@Z
 
 // FUNCTION: RANSACK 0x10001a10 SYMBOL
-// ?Input@RansackWindow@@UAEHHHH@Z
+// ?Input@UI_DIALOG_WINDOW@@UAEHHHH@Z
 
 // FUNCTION: RANSACK 0x10001be0 SYMBOL
-// ?OpenDialog@RansackWindow@@QAEXHPADHHH@Z
+// ?OpenDialog@UI_DIALOG_WINDOW@@QAEXHPADHHH@Z
 
 // FUNCTION: RANSACK 0x10001ef0 SYMBOL
-// ?RansackWindowButtonNotify@@YIHPAVCButton@@PAVRansackWindow@@@Z
+// ?RansackWindowButtonNotify@@YIHPAVCButton@@PAVUI_DIALOG_WINDOW@@@Z
 
 // FUNCTION: RANSACK 0x10002010 SYMBOL
-// ?RansackWindowEditNotify@@YIHPAVCEdit@@PAVRansackWindow@@@Z
+// ?RansackWindowEditNotify@@YIHPAVCEdit@@PAVUI_DIALOG_WINDOW@@@Z
 
 // FUNCTION: RANSACK 0x10002160 SYMBOL
 // ?Init@Entity@@UAEHPAX@Z
@@ -1614,7 +1614,7 @@ void * __pRawDllMain;
 // ?RansackCreateButton@@YIHPBD0HHHHHHPAXPAVUI_2D@@@Z
 
 // FUNCTION: RANSACK 0x10004610 SYMBOL
-// ?RansackDrawTextBlock@@YIHPAVCEdit@@PAVRansackWindow@@@Z
+// ?RansackDrawTextBlock@@YIHPAVCEdit@@PAVUI_DIALOG_WINDOW@@@Z
 
 // FUNCTION: RANSACK 0x100049e0 SYMBOL
 // ?RansackCreateTextBox@@YIHPBD0PAXPAVUI_2D@@H1HH@Z
@@ -2051,7 +2051,7 @@ void * __pRawDllMain;
 // VTABLE: RANSACK 0x10017100
 class IDF {};
 // VTABLE: RANSACK 0x10017108
-class RansackWindow {};
+class UI_DIALOG_WINDOW {};
 // VTABLE: RANSACK 0x10017140
 class Entity {};
 // VTABLE: RANSACK 0x10017164

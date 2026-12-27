@@ -37,7 +37,7 @@ class FONT;
 class CControl;
 class CButton;
 class CEdit;
-class RansackWindow;
+class UI_DIALOG_WINDOW;
 class RansackEntity;
 class RansackShipExchange;
 class RansackTransfer;

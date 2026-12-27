@@ -652,7 +652,7 @@ void __fastcall RansackShipExchangeButtonNotify(CButton *button, RansackShipExch
                     limit = 1;
                 if (static_cast<PLAYER *>(g_targetShip)->m_ship.m_shipClass < limit)
                 {
-                    static_cast<RansackWindow *>(g_dialogWindow)
+                    static_cast<UI_DIALOG_WINDOW *>(g_dialogWindow)
                         ->OpenDialog((int)self->m_screenSurface, self->m_getShipButtonText, 0, 3,
                                      (int)RansackShipExchangeSwapCallback);
                 }
@@ -681,7 +681,7 @@ void __fastcall RansackShipExchangeButtonNotify(CButton *button, RansackShipExch
             {
                 if (self->m_takePrizeFlag != 0)
                 {
-                    static_cast<RansackWindow *>(g_dialogWindow)
+                    static_cast<UI_DIALOG_WINDOW *>(g_dialogWindow)
                         ->OpenDialog((int)self->m_screenSurface, self->m_prizeButtonText, 0, 4, 0);
                     self->m_redraw = 1;
                     return;

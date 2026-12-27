@@ -655,7 +655,7 @@ void __fastcall RansackBlitRects(int surface, int image, RECT *dst, RECT *src, i
 }
 
 // ---------------------------------------------------------------------------
-// UI manager (global g_uiManager) helpers over RansackWindow objects.
+// UI manager (global g_uiManager) helpers over UI_DIALOG_WINDOW objects.
 // ---------------------------------------------------------------------------
 UI_MANAGER::UI_MANAGER()
 {

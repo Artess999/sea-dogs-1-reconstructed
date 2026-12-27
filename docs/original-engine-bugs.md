@@ -208,7 +208,7 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
 ### 13. `RansackWindowButtonNotify` returns an undefined EAX value (`RANSACK`, `0x10001ef0`)
 
 - Source: `sd1_source/RANSACK/c_win.cpp`, `RansackWindowButtonNotify`.
-- The function is declared `int __fastcall` (`?RansackWindowButtonNotify@@YIHPAVRansackButton@@PAVRansackWindow@@@Z`)
+- The function is declared `int __fastcall` (`?RansackWindowButtonNotify@@YIHPAVCButton@@PAVUI_DIALOG_WINDOW@@@Z`)
   but the reference has no `return` statement and falls through its final
   `m_redraw = 1` store straight to the epilogue (`0x10001fea..0x10001fee`).
   The returned value is therefore whatever EAX holds: the clicked flag loaded

@@ -4,66 +4,6 @@
 #include "RANSACK.h"
 #include "ui_window.h"
 
-class UI_2D;
-class CButton;
-class CEdit;
-
-typedef void(__fastcall *RANSACK_WINDOW_CALLBACK)(dword arg, dword button);
-
-// One message-box button descriptor (0x1D0 bytes).  RansackCreateButton
-// (0x10003E40) fills the text/layout fields and stores the created button at
-// +0x1CC; RansackWindowButtonNotify (0x10001EF0) reads the per-state images.
-struct RANSACK_DIALOG_SLOT
-{
-    char m_text[0x80];        // +0x000 .. +0x07F button text ("txt:")
-    char m_text1[0x100];      // +0x080 .. +0x17F alternate text ("txt1:")
-    int m_x;                  // +0x180 layout x offset
-    int m_y;                  // +0x184 layout y offset
-    byte pad_188[8];          // +0x188 .. +0x18F
-    int m_type;               // +0x190 "type:" index (-1 = none)
-    int m_surfaces[4];        // +0x194 .. +0x1A3 normal/hover/pressed/disabled
-    byte pad_1A4[0x28];       // +0x1A4 .. +0x1CB
-    CButton *m_widget;        // +0x1CC created button control
-};
-
-// Message-box window (0x9B4 bytes).
-class RansackWindow : public UI_WINDOW_BASE
-{
-public:
-    RansackWindow();   // 0x10001610
-    ~RansackWindow();  // 0x10001690
-
-    virtual void Create();                      // slot 0  0x100016D0
-    virtual void Show();                        // slot 1  0x100018C0
-    virtual int Activate();                     // slot 2  0x10001920
-    virtual int Update();                       // slot 4  0x10001930
-    virtual int MouseMove(int delta);           // slot 5  0x100019C0
-    virtual int Input(int event, int wParam, int lParam);  // slot 6  0x10001A10
-    virtual BOOL OnNotify(void *message);                  // slot 7  0x10001A00
-
-    void OpenDialog(int image, char *source, int callbackData, int flags, int callback);  // 0x10001BE0
-    void CloseDialog();
-    void ResetDialog();
-
-    RANSACK_DIALOG_SLOT m_slots[5];   // +0x060 .. +0x96F
-    int m_buttonOrder[5];             // +0x970 .. +0x983 active button ids
-    int m_currentButton;              // +0x984 index into m_buttonOrder
-    int m_buttonCount;                // +0x988 active button count
-    UI_2D *m_ui2d;                    // +0x98C
-    CEdit *m_editControl;             // +0x990 dialog text control
-    dword m_frameImage;               // +0x994 created image handle (-1)
-
-    union
-    {
-        RECT m_frameRect;  // +0x998 .. +0x9A7 dialog frame
-        int m_frame[4];    // +0x998 .. +0x9A7 GetRectKey target
-    };
-
-    dword m_callbackData;                // +0x9A8 first callback argument
-    dword m_dialogFlags;                 // +0x9AC button/flag mask
-    RANSACK_WINDOW_CALLBACK m_callback;  // +0x9B0 button notify callback
-};
-
 // Typed views of the game fleet/ship objects used by RansackFleetAddShip
 // (0x100021C0) and RansackFleetRemoveSlot (0x10002280).
 struct RANSACK_FLEET_OVERLAY;
@@ -86,7 +26,7 @@ struct RANSACK_FLEET_OVERLAY
     int RemoveSlot(void *shipPtr);  // +0x10002280
 };
 
-int __fastcall RansackWindowButtonNotify(CButton *button, RansackWindow *win);
-int __fastcall RansackWindowEditNotify(CEdit *edit, RansackWindow *win);
+int __fastcall RansackWindowButtonNotify(CButton *button, UI_DIALOG_WINDOW *win);
+int __fastcall RansackWindowEditNotify(CEdit *edit, UI_DIALOG_WINDOW *win);
 
 #endif

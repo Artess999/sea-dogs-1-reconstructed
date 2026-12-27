@@ -618,7 +618,7 @@ void __fastcall TWN_BlitRects(int surface, int image, RECT *dst, RECT *src, int 
 }
 
 // ---------------------------------------------------------------------------
-// UI manager (global g_uiManager) helpers over RansackWindow objects.
+// UI manager (global g_uiManager) helpers over UI_DIALOG_WINDOW objects.
 // ---------------------------------------------------------------------------
 UI_MANAGER::UI_MANAGER()
 {

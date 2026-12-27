@@ -40,7 +40,7 @@ TOWN::~TOWN()
     if (g_townFont)
         delete g_townFont;
     if (g_dialogWindow)
-        delete static_cast<TWN_WINDOW *>(g_dialogWindow);
+        delete static_cast<UI_DIALOG_WINDOW *>(g_dialogWindow);
     if (g_tradeWindow)
         delete static_cast<TWN_TRADE *>(g_tradeWindow);
     if (g_shipyardWindow)
@@ -118,7 +118,7 @@ BOOL TOWN::Init(void *apiArg)
 
     g_tradeWindow = new TWN_TRADE;
     g_shipyardWindow = new TWN_SHIPYARD;
-    g_dialogWindow = new TWN_WINDOW;
+    g_dialogWindow = new UI_DIALOG_WINDOW;
 
     g_activeScreen = 0xFFFFFFFF;
     g_screenSwitchPending = 1;

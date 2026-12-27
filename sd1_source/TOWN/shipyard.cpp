@@ -1432,7 +1432,7 @@ void __fastcall TWN_ShipyardButtonNotify(CButton *button, TWN_SHIPYARD *self)
                 TWN_GAME_SHIP *player = reinterpret_cast<TWN_GAME_SHIP *>(g_playerShip);
                 if (!strlen(player->filename))
                 {
-                    TWN_WINDOW *window = reinterpret_cast<TWN_WINDOW *>(g_dialogWindow);
+                    UI_DIALOG_WINDOW *window = reinterpret_cast<UI_DIALOG_WINDOW *>(g_dialogWindow);
                     window->OpenDialog(static_cast<int>(shipyard->m_screenSurface), shipyard->m_boatWelcome, 0, 3,
                                        reinterpret_cast<int>(TWN_ShipyardDialogCallback));
                 }

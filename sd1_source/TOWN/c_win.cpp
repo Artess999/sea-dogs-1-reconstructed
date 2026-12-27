@@ -4,7 +4,7 @@
 #include <string.h>
 #include "TOWN.h"
 
-TWN_WINDOW::TWN_WINDOW()
+UI_DIALOG_WINDOW::UI_DIALOG_WINDOW()
 {
     m_frameImage = 0xFFFFFFFF;
     m_ui2d = 0;
@@ -19,7 +19,7 @@ void UI_WINDOW_BASE::NoopArg(int)
 {
 }
 
-TWN_WINDOW::~TWN_WINDOW()
+UI_DIALOG_WINDOW::~UI_DIALOG_WINDOW()
 {
     UI_2D *ui2d = m_ui2d;
     if (ui2d)
@@ -31,7 +31,7 @@ TWN_WINDOW::~TWN_WINDOW()
         g_api2d->ReleaseSprite(m_frameImage);
 }
 
-void TWN_WINDOW::Create()
+void UI_DIALOG_WINDOW::Create()
 {
     m_ui2d = new UI_2D(g_api, 0);
     m_frameImage = TWN_CreateImage(g_townPath->GetKey(g_strMessageBox, g_strBackground), g_pathPrefix);
@@ -58,7 +58,7 @@ void TWN_WINDOW::Create()
     m_buttonCount = 0;
 }
 
-void TWN_WINDOW::Show()
+void UI_DIALOG_WINDOW::Show()
 {
     if (!m_created)
     {
@@ -72,13 +72,13 @@ void TWN_WINDOW::Show()
     m_redraw = 1;
 }
 
-int TWN_WINDOW::Activate()
+int UI_DIALOG_WINDOW::Activate()
 {
     m_active = 1;
     return 1;
 }
 
-int TWN_WINDOW::Update()
+int UI_DIALOG_WINDOW::Update()
 {
     if (m_refresh)
     {
@@ -97,7 +97,7 @@ int TWN_WINDOW::Update()
     return 1;
 }
 
-int TWN_WINDOW::MouseMove(int delta)
+int UI_DIALOG_WINDOW::MouseMove(int delta)
 {
     POINT pt;
     TWN_GetCursor(&pt);
@@ -105,12 +105,12 @@ int TWN_WINDOW::MouseMove(int delta)
     return 1;
 }
 
-BOOL TWN_WINDOW::OnNotify(void *message)
+BOOL UI_DIALOG_WINDOW::OnNotify(void *message)
 {
     return message != 0;
 }
 
-int TWN_WINDOW::Input(int event, int wParam, int lParam)
+int UI_DIALOG_WINDOW::Input(int event, int wParam, int lParam)
 {
     POINT pt;
     TWN_GetCursor(&pt);
@@ -159,7 +159,7 @@ int TWN_WINDOW::Input(int event, int wParam, int lParam)
     return 1;
 }
 
-void TWN_WINDOW::OpenDialog(int image, char *source, int callbackData, int flags, int callback)
+void UI_DIALOG_WINDOW::OpenDialog(int image, char *source, int callbackData, int flags, int callback)
 {
     m_callbackData = (dword)callbackData;
     m_buttonCount = 0;
@@ -221,10 +221,10 @@ void TWN_WINDOW::OpenDialog(int image, char *source, int callbackData, int flags
     current->SetState(1);
     m_editControl->SetText(source);
     m_refresh = 1;
-    m_callback = (TOWN_WINDOW_CALLBACK)callback;
+    m_callback = (UI_WINDOW_CALLBACK)callback;
 }
 
-void __fastcall TWN_WindowButtonNotify(CButton *button, TWN_WINDOW *win)
+void __fastcall TWN_WindowButtonNotify(CButton *button, UI_DIALOG_WINDOW *win)
 {
     int state = button->m_state;
     BOOL clicked = button->m_result == 1;
@@ -275,7 +275,7 @@ void __fastcall TWN_WindowButtonNotify(CButton *button, TWN_WINDOW *win)
     win->m_redraw = 1;
 }
 
-void __fastcall TWN_WindowEditNotify(CEdit *edit, TWN_WINDOW *win)
+void __fastcall TWN_WindowEditNotify(CEdit *edit, UI_DIALOG_WINDOW *win)
 {
     win->m_redraw = 1;
     TWN_BlitScaled(win->m_screenSurface, win->m_backgroundSurface, &edit->m_rect, 0, 0, 0);

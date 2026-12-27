@@ -10,11 +10,11 @@
 #include "RANSACK_win.h"
 
 // ---------------------------------------------------------------------------
-// RansackWindow (message-box window, 0x9B4 bytes)
+// UI_DIALOG_WINDOW (message-box window, 0x9B4 bytes)
 // ---------------------------------------------------------------------------
 
 // 0x10001610
-RansackWindow::RansackWindow()
+UI_DIALOG_WINDOW::UI_DIALOG_WINDOW()
 {
     m_frameImage = 0xFFFFFFFF;
     m_ui2d = 0;
@@ -32,7 +32,7 @@ void UI_WINDOW_BASE::NoopArg(int)
 }
 
 // 0x10001690
-RansackWindow::~RansackWindow()
+UI_DIALOG_WINDOW::~UI_DIALOG_WINDOW()
 {
     UI_2D *d = m_ui2d;
     if (d)
@@ -45,7 +45,7 @@ RansackWindow::~RansackWindow()
 }
 
 // 0x100016D0 (slot 0)
-void RansackWindow::Create()
+void UI_DIALOG_WINDOW::Create()
 {
     m_ui2d = new UI_2D(g_api, 0);
     m_frameImage = RansackCreateImage(g_ransackPath->GetKey(g_strMessageBox, g_strBackground), g_pathPrefix);
@@ -73,7 +73,7 @@ void RansackWindow::Create()
 }
 
 // 0x100018C0 (slot 1)
-void RansackWindow::Show()
+void UI_DIALOG_WINDOW::Show()
 {
     if (!m_created)
     {
@@ -88,14 +88,14 @@ void RansackWindow::Show()
 }
 
 // 0x10001920 (slot 2)
-int RansackWindow::Activate()
+int UI_DIALOG_WINDOW::Activate()
 {
     m_active = 1;
     return 1;
 }
 
 // 0x10001930 (slot 4)
-int RansackWindow::Update()
+int UI_DIALOG_WINDOW::Update()
 {
     if (m_refresh)
     {
@@ -115,7 +115,7 @@ int RansackWindow::Update()
 }
 
 // 0x100019C0 (slot 5)
-int RansackWindow::MouseMove(int delta)
+int UI_DIALOG_WINDOW::MouseMove(int delta)
 {
     POINT pt;
     RansackGetCursor(&pt);
@@ -124,13 +124,13 @@ int RansackWindow::MouseMove(int delta)
 }
 
 // 0x10001A00 (slot 7)
-BOOL RansackWindow::OnNotify(void *message)
+BOOL UI_DIALOG_WINDOW::OnNotify(void *message)
 {
     return message != 0;
 }
 
 // 0x10001A10 (slot 6)
-int RansackWindow::Input(int event, int wParam, int lParam)
+int UI_DIALOG_WINDOW::Input(int event, int wParam, int lParam)
 {
     POINT pt;
     RansackGetCursor(&pt);
@@ -180,7 +180,7 @@ int RansackWindow::Input(int event, int wParam, int lParam)
 }
 
 // 0x10001BE0
-void RansackWindow::OpenDialog(int image, char *source, int callbackData, int flags, int callback)
+void UI_DIALOG_WINDOW::OpenDialog(int image, char *source, int callbackData, int flags, int callback)
 {
     m_callbackData = (dword)callbackData;
     m_buttonCount = 0;
@@ -242,14 +242,14 @@ void RansackWindow::OpenDialog(int image, char *source, int callbackData, int fl
     current->SetState(1);
     m_editControl->SetText(source);
     m_refresh = 1;
-    m_callback = (RANSACK_WINDOW_CALLBACK)callback;
+    m_callback = (UI_WINDOW_CALLBACK)callback;
 }
 
 // 0x10001EF0
 #pragma warning(push)
 #pragma warning(disable : 4716)
 
-int __fastcall RansackWindowButtonNotify(CButton *button, RansackWindow *win)
+int __fastcall RansackWindowButtonNotify(CButton *button, UI_DIALOG_WINDOW *win)
 {
     int state = button->m_state;
     BOOL clicked = button->m_result == 1;
@@ -306,7 +306,7 @@ int __fastcall RansackWindowButtonNotify(CButton *button, RansackWindow *win)
 #pragma warning(push)
 #pragma warning(disable : 4716)
 
-int __fastcall RansackWindowEditNotify(CEdit *edit, RansackWindow *win)
+int __fastcall RansackWindowEditNotify(CEdit *edit, UI_DIALOG_WINDOW *win)
 {
     win->m_redraw = 1;
     RansackBlitScaled(win->m_screenSurface, win->m_backgroundSurface, &edit->m_rect, 0, 0, 0);

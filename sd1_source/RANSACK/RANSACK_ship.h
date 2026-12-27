@@ -76,7 +76,7 @@ public:
     char m_goldText[0x100];                  // +0x064 t_gold key text
     char m_getShipButtonText[0x100];         // +0x164 #RanSack_GetShipButSkills#
     char m_shipDescriptions[64][0x200];      // +0x264 .. +0x8263 ship .txt data
-    RANSACK_DIALOG_SLOT m_buttonSlots[9];    // +0x8264 .. +0x92B3 (ids 0..8)
+    UI_DIALOG_SLOT m_buttonSlots[9];         // +0x8264 .. +0x92B3 (ids 0..8)
     RANSACK_TITLE_DESC m_titleDescs[64];     // +0x92B4 .. +0x106B3
     char m_shipNames[64][0x44];              // +0x106B4 .. +0x117B3
     byte unk_117B4[0x58];                    // +0x117B4 .. +0x1180B

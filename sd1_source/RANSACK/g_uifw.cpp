@@ -696,7 +696,7 @@ int __fastcall RansackCreateButton(const char *app, const char *key, int surface
 }
 
 // 0x10004610
-int __fastcall RansackDrawTextBlock(CEdit *panel, RansackWindow *window)
+int __fastcall RansackDrawTextBlock(CEdit *panel, UI_DIALOG_WINDOW *window)
 {
     int fontId;
     int lineCount;
