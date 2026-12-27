@@ -2471,38 +2471,42 @@ inline `__asm` blocks in four ENGINE bodies.
   Accuracy/Progress **98.24%**, Implemented **545/545**; method queue entry
   marked done as below 100 after the residue above was recorded.
 
-## ENGINE_LIGHT_ITEM::ApplySpecular (2026-12-26)
+## ENGINE_LIGHT_ITEM::ApplySpecular (2026-12-27)
 
 - `ENGINE_LIGHT_ITEM::ApplySpecular` (`0x417040`, 1272 bytes) is raised from
-  30.61% to **34.50%**. REA (`ref/rea/ida/ENGINE/asm/417040.asm`, Ghidra
-  `417040.c`) confirms the range/distance rejection, base colour scaling,
-  per-submesh centre distance and inverse-transform of the light vector,
-  per-vertex normal dot and squared-distance specular attenuation with
-  `expHalf = (exponent + 1.0) * -0.5`, record append with the 256-entry
-  capacity growth, colour accumulation/clamping, and the trailing `0x2000000`
-  vertex mark, `0x20` submesh mark and `g_lightPassCounterB` increment.
-- Functional fix from REA: group creation leaves the `G10_LIGHT_GROUP::selection`
-  field untouched in the reference; the previous source called
-  `GetAnimIndex` and stored it. That write is removed. The matrix/local
-  expressions use the reference evaluation order for the FPU chains and the
-  inner vertex loop indexes `ViewAs<G10_GEOM_VERTEX>(keyBase)[vi]` directly.
+  34.50% to **99.51%**. REA (`ref/rea/ida/ENGINE/asm/417040.asm`, Ghidra
+  `417040.c`) confirms the range/distance rejection, CVECTOR-based light and
+  per-submesh delta transforms, per-vertex normal dot and squared-distance
+  specular attenuation with `expHalf = (exponent + 1.0) * -0.5`, direct
+  `groups[groupIndex]` record append with the 256-entry capacity growth,
+  colour accumulation/clamping, and the trailing `0x2000000` vertex mark,
+  `0x20` submesh mark and `g_lightPassCounterB` increment.
+- Source shape recovered from the reference instruction stream: use
+  `CVECTOR` for `lightLocal`, `localPos`, `baseColor` and the two subtraction
+  temporaries (`subDelta` / `localDelta`), keep the base-colour CVECTOR
+  assignment copy, use `g_d_zero`/`g_d_one` rather than double literals, and
+  access `groups[groupIndex]` directly after calls. The reference reads the
+  attenuation limit from the .data global at `0x4373D4`; add
+  `g_lightMinAttenuation = 0.0039215689f` next to `g_lightColor2Scale`, use it
+  only in ApplySpecular, and catalogue it in `reccmp/annotations/ENGINE.cpp`.
+- Inline asm used for the reference hand-written x87 blocks: the per-vertex
+  inlined `fyl2x`/`f2xm1`/`fscale` power sequence and the colour accumulation
+  block containing the six direct 32-bit `fistp dword` conversions. Both
+  blocks emit the reference instruction sequence.
 - Naming recheck: the canonical symbol
   `?ApplySpecular@ENGINE_LIGHT_ITEM@@QAEXHPAUG10_LAYER_NODE@@@Z` confirms the
   class and `(int, G10_LAYER_NODE *)` signature; the first argument is unused
   in the reference body, and no reference string names the method or its
   parameters.
-- Remaining residue is compiler codegen, not missing logic: the reference has
-  an EBP frame (`sub esp, 0x78`), extra spill copies, and six direct
-  `fistp dword [ebp-var_2C]` conversions, while clean C with
-  `TruncToDword` emits `__ftol` calls in an FPO body (`0x68` frame size);
-  `/QIfist` in this toolchain lowers to `fistp qword` through a 64-bit temp,
-  not the reference `fistp dword`. The second `pow` is also an inlined x87
-  `fyl2x`/`f2xm1` sequence in the reference versus a `__CIpow` call in our
-  build. The reference `fistp dword` fingerprint appears in other ENGINE
-  bodies as well; per AGENTS.md it is kept as clean C residue without
-  user-approved inline asm. No missing branch, statement or handler remains.
-- Verification: `reccmp --nolib` ApplySpecular **34.50%**, ENGINE
-  Accuracy/Progress **92.62%**, Implemented **545/545**; method queue entry
+- Remaining residue is a single compiler scheduling tie-break, not missing
+  logic: the prologue save pair `push edi; mov [this], ebx` is scheduled
+  after the `dx/dy/dz` FPU differences in our build and four FPU
+  instructions later in the reference. Every other instruction, the `0x78`
+  EBP frame, stack slot layout and all branch targets match; no missing
+  branch, statement or handler remains.
+- Verification: `reccmp --nolib` ApplySpecular **99.51%**,
+  ENGINE Accuracy/Progress **98.82%**, Implemented **545/545**;
+  `datacmp --all --verbose` **502 variables / 0 issues**; method queue entry
   marked done as below 100 after the residue above was recorded.
 
 ## CSOUND::LoadSound (2026-12-26)

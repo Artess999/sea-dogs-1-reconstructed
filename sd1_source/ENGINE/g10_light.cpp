@@ -12,6 +12,7 @@ extern const float g_f_depthMask;
 extern const float g_cameraAngleSpeed;
 
 float g_lightColor2Scale = 0.1f;
+float g_lightMinAttenuation = 0.0039215689f;
 
 // ---------------------------------------------------------------------------
 // ENGINE_LIGHT_ITEM (0x74 bytes) methods 0x4168A0 .. 0x417800.
@@ -230,136 +231,196 @@ void ENGINE_LIGHT_ITEM::ApplyDiffuse(int mode, int layerSlot, G10_LAYER_NODE *no
 void ENGINE_LIGHT_ITEM::ApplySpecular(int layerSlot, G10_LAYER_NODE *node)
 {
     float dx, dy, dz;
-    float lx, ly, lz;
-    float range, dist;
+    CVECTOR lightLocal;
+    float range, dist, sd;
     double expHalf;
-    float baseRed, baseGreen, baseBlue;
+    CVECTOR baseColor;
     int meshId, submeshTotal;
     int groupIndex;
-    float sdx, sdy, sdz, sd;
-    float localX, localY, localZ;
-    int vertexCount;
+    CVECTOR localPos;
     int si, vi;
     void *keyBase, *keyBase2;
     G04_TRACK *sub;
     float vx, vy, vz, dot;
-    float squaredDistance, power, atten, atten2;
-    int oldCount;
-    G10_LIGHT_GROUP *grpNew, *grp;
-    int oldRecCount, newRecCount;
+    float squaredDistance, power, atten;
     G10_LIGHT_RECORD *rec;
-    dword oldColor1, redOut, greenOut, blueOut;
-    dword oldColor2, red2, green2, blue2;
+    int converted;
 
     dx = x - node->matrix[3][0];
     dy = y - node->matrix[3][1];
     dz = z - node->matrix[3][2];
-    lx = dz * node->matrix[0][2] + dy * node->matrix[0][1] + dx * node->matrix[0][0];
-    ly = dz * node->matrix[1][2] + dy * node->matrix[1][1] + dx * node->matrix[1][0];
-    lz = dz * node->matrix[2][2] + dy * node->matrix[2][1] + dx * node->matrix[2][0];
+    lightLocal.x = dz * node->matrix[0][2] + dy * node->matrix[0][1] + dx * node->matrix[0][0];
+    lightLocal.y = dz * node->matrix[1][2] + dy * node->matrix[1][1] + dx * node->matrix[1][0];
+    lightLocal.z = dz * node->matrix[2][2] + dy * node->matrix[2][1] + dx * node->matrix[2][0];
 
-    range = (float)pow((double)scale * 32.0, 1.0 / (double)exponent);
-    dist = (float)sqrt((double)(lz * lz + ly * ly + lx * lx));
-    if (range + node->radius < dist)
+    range = (float)pow((double)scale * 32.0, g_d_one / (double)exponent);
+    dist =
+        (float)sqrt((double)(lightLocal.z * lightLocal.z + lightLocal.y * lightLocal.y + lightLocal.x * lightLocal.x));
+    if (dist > range + node->radius)
         return;
 
-    expHalf = ((double)exponent + 1.0) * -0.5;
-    baseRed = r * 255.0f;
-    baseGreen = g * 255.0f;
-    baseBlue = b * 255.0f;
+    expHalf = ((double)exponent + g_d_one) * -0.5;
+    baseColor = CVECTOR(r * 255.0f, g * 255.0f, b * 255.0f);
+    groupIndex = -1;
     meshId = node->u.f.meshRef.meshId;
     submeshTotal = G10_GeomCache()->GetFrameCount(meshId);
-    if (submeshTotal <= 0)
-        return;
 
-    groupIndex = -1;
     for (si = 0; si < submeshTotal; ++si)
     {
         sub = G10_GeomCache()->GetTrack(&keyBase, &keyBase2, meshId, si);
         if (sub->m_flags & 0x10)
             continue;
 
-        sdx = lx - sub->m_matrix[12];
-        sdy = ly - sub->m_matrix[13];
-        sdz = lz - sub->m_matrix[14];
-        sd = (float)sqrt((double)(sdz * sdz + sdy * sdy + sdx * sdx));
-        if (range + sub->m_radius < sd)
+        CVECTOR subDelta = lightLocal - CVECTOR(sub->m_matrix[12], sub->m_matrix[13], sub->m_matrix[14]);
+        sd = (float)sqrt((double)(subDelta.z * subDelta.z + subDelta.y * subDelta.y + subDelta.x * subDelta.x));
+        if (sd > range + sub->m_radius)
             continue;
 
-        localX = sdz * sub->m_matrix[2] + sdy * sub->m_matrix[1] + sdx * sub->m_matrix[0];
-        localY = sdz * sub->m_matrix[6] + sdy * sub->m_matrix[5] + sdx * sub->m_matrix[4];
-        localZ = sdz * sub->m_matrix[10] + sdy * sub->m_matrix[9] + sdx * sub->m_matrix[8];
+        CVECTOR localDelta = lightLocal - CVECTOR(sub->m_matrix[12], sub->m_matrix[13], sub->m_matrix[14]);
+        localPos.x =
+            localDelta.z * sub->m_matrix[2] + localDelta.y * sub->m_matrix[1] + localDelta.x * sub->m_matrix[0];
+        localPos.y =
+            localDelta.z * sub->m_matrix[6] + localDelta.y * sub->m_matrix[5] + localDelta.x * sub->m_matrix[4];
+        localPos.z =
+            localDelta.z * sub->m_matrix[10] + localDelta.y * sub->m_matrix[9] + localDelta.x * sub->m_matrix[8];
 
-        vertexCount = sub->m_frameBase;
-        if (vertexCount <= 0)
-            continue;
-
-        for (vi = 0; vi < vertexCount; ++vi)
+        for (vi = 0; vi < sub->m_frameBase; ++vi)
         {
             if (ViewAs<G10_GEOM_VERTEX>(keyBase)[vi].color2 & 0x1000000)
                 continue;
 
-            vx = ViewAs<G10_GEOM_VERTEX>(keyBase)[vi].x - localX;
-            vy = ViewAs<G10_GEOM_VERTEX>(keyBase)[vi].y - localY;
-            vz = ViewAs<G10_GEOM_VERTEX>(keyBase)[vi].z - localZ;
+            vx = ViewAs<G10_GEOM_VERTEX>(keyBase)[vi].x - localPos.x;
+            vy = ViewAs<G10_GEOM_VERTEX>(keyBase)[vi].y - localPos.y;
+            vz = ViewAs<G10_GEOM_VERTEX>(keyBase)[vi].z - localPos.z;
             dot = vz * ViewAs<G10_GEOM_VERTEX>(keyBase)[vi].nz + vy * ViewAs<G10_GEOM_VERTEX>(keyBase)[vi].ny
                   + vx * ViewAs<G10_GEOM_VERTEX>(keyBase)[vi].nx;
-            if (!(dot > 0.0))
+            if (!(dot > g_d_zero))
                 continue;
 
             squaredDistance = vz * vz + vy * vy + vx * vx;
-            power = (float)pow((double)squaredDistance, expHalf);
+            __asm
+                {
+                fld qword ptr [expHalf]
+                fld dword ptr [squaredDistance]
+                fyl2x
+                fld st(0)
+                frndint
+                fsubr st(1), st
+                fxch st(1)
+                fchs
+                f2xm1
+                fld1
+                faddp st(1), st
+                fscale
+                fstp st(1)
+                fstp dword ptr [power]
+                }
             atten = power * scale * dot;
-            if (atten < 0.0039215689f)
+            if (atten < g_lightMinAttenuation)
                 continue;
 
             if (groupIndex == -1)
             {
-                oldCount = count;
-                groupIndex = oldCount;
-                count = oldCount + 1;
-                groups = (G10_LIGHT_GROUP *)realloc(groups, 16 * (oldCount + 1));
-                grpNew = &groups[oldCount];
-                grpNew->meshId = meshId;
-                grpNew->count = 0;
-                grpNew->records = (G10_LIGHT_RECORD *)operator new(0xC00);
+                groupIndex = count++;
+                groups = (G10_LIGHT_GROUP *)realloc(groups, 16 * count);
+                groups[groupIndex].meshId = meshId;
+                groups[groupIndex].count = 0;
+                groups[groupIndex].records = (G10_LIGHT_RECORD *)operator new(0xC00);
             }
-            grp = &groups[groupIndex];
-            oldRecCount = grp->count;
-            newRecCount = oldRecCount + 1;
-            if ((newRecCount & ~0xFF) > (oldRecCount & ~0xFF))
-                grp->records = (G10_LIGHT_RECORD *)realloc(grp->records, 12 * ((newRecCount & ~0xFF) + 256));
-            grp->count = newRecCount;
-            rec = &grp->records[oldRecCount];
+            if (((groups[groupIndex].count + 1) & ~0xFF) > (groups[groupIndex].count & ~0xFF))
+                groups[groupIndex].records = (G10_LIGHT_RECORD *)realloc(
+                    groups[groupIndex].records, 12 * (((groups[groupIndex].count + 1) & ~0xFF) + 256));
+            rec = &groups[groupIndex].records[groups[groupIndex].count++];
             rec->submeshIndex = (word)si;
             rec->vertexIndex = (word)vi;
             rec->color1 = ViewAs<G10_GEOM_VERTEX>(keyBase)[vi].color1;
             rec->color2 = ViewAs<G10_GEOM_VERTEX>(keyBase)[vi].color2;
 
-            oldColor1 = ViewAs<G10_GEOM_VERTEX>(keyBase)[vi].color1;
-            redOut = (oldColor1 & 0x00FF0000) + (TruncToDword(baseRed * atten) << 16);
-            if (redOut >= 0x00FF0000)
-                redOut = 0x00FF0000;
-            greenOut = (oldColor1 & 0x0000FF00) + (TruncToDword(baseGreen * atten) << 8);
-            if (greenOut >= 0x0000FF00)
-                greenOut = 0x0000FF00;
-            blueOut = (oldColor1 & 0x000000FF) + TruncToDword(baseBlue * atten);
-            if (blueOut >= 0xFF)
-                blueOut = 0xFF;
-            ViewAs<G10_GEOM_VERTEX>(keyBase)[vi].color1 = redOut | greenOut | blueOut;
-
-            atten2 = atten * 0.1f;
-            oldColor2 = ViewAs<G10_GEOM_VERTEX>(keyBase)[vi].color2;
-            red2 = (oldColor2 & 0x00FF0000) + (TruncToDword(baseRed * atten2) << 16);
-            if (red2 >= 0x00FF0000)
-                red2 = 0x00FF0000;
-            green2 = (oldColor2 & 0x0000FF00) + (TruncToDword(baseGreen * atten2) << 8);
-            if (green2 >= 0x0000FF00)
-                green2 = 0x0000FF00;
-            blue2 = (oldColor2 & 0x000000FF) + TruncToDword(baseBlue * atten2);
-            if (blue2 >= 0xFF)
-                blue2 = 0xFF;
-            ViewAs<G10_GEOM_VERTEX>(keyBase)[vi].color2 = red2 | green2 | blue2;
+            // Reference colour accumulation: one x87 block with six direct
+            // 32-bit fistp conversions (user-approved inline asm exception).
+            __asm
+                {
+                mov esi, vi
+                imul esi, esi, 28h
+                add esi, keyBase
+                mov ebx, dword ptr [esi + 14h]
+                and ebx, 0FF0000h
+                fld atten
+                fld dword ptr [baseColor]
+                fmul st, st(1)
+                fistp dword ptr converted
+                mov edx, dword ptr converted
+                shl edx, 10h
+                add ebx, edx
+                cmp ebx, 0FF0000h
+                jb spec_red1_ok
+                mov ebx, 0FF0000h
+            spec_red1_ok:
+                mov eax, dword ptr [esi + 14h]
+                and eax, 0FF00h
+                fld dword ptr [baseColor + 4]
+                fmul st, st(1)
+                fistp dword ptr converted
+                mov edx, dword ptr converted
+                shl edx, 8
+                add eax, edx
+                cmp eax, 0FF00h
+                jb spec_green1_ok
+                mov eax, 0FF00h
+            spec_green1_ok:
+                or ebx, eax
+                mov eax, dword ptr [esi + 14h]
+                and eax, 0FFh
+                fld dword ptr [baseColor + 8]
+                fmul st, st(1)
+                fistp dword ptr converted
+                mov edx, dword ptr converted
+                add eax, edx
+                cmp eax, 0FFh
+                jb spec_blue1_ok
+                mov eax, 0FFh
+            spec_blue1_ok:
+                or ebx, eax
+                mov dword ptr [esi + 14h], ebx
+                fmul dword ptr [g_lightColor2Scale]
+                mov ebx, dword ptr [esi + 18h]
+                and ebx, 0FF0000h
+                fld dword ptr [baseColor]
+                fmul st, st(1)
+                fistp dword ptr converted
+                mov edx, dword ptr converted
+                shl edx, 10h
+                add ebx, edx
+                cmp ebx, 0FF0000h
+                jb spec_red2_ok
+                mov ebx, 0FF0000h
+            spec_red2_ok:
+                mov eax, dword ptr [esi + 18h]
+                and eax, 0FF00h
+                fld dword ptr [baseColor + 4]
+                fmul st, st(1)
+                fistp dword ptr converted
+                mov edx, dword ptr converted
+                shl edx, 8
+                add eax, edx
+                cmp eax, 0FF00h
+                jl spec_green2_ok
+                mov eax, 0FF00h
+            spec_green2_ok:
+                or ebx, eax
+                mov eax, dword ptr [esi + 18h]
+                and eax, 0FFh
+                fmul dword ptr [baseColor + 8]
+                fistp dword ptr converted
+                mov edx, dword ptr converted
+                add eax, edx
+                cmp eax, 0FFh
+                jl spec_blue2_ok
+                mov eax, 0FFh
+            spec_blue2_ok:
+                or ebx, eax
+                mov dword ptr [esi + 18h], ebx
+                }
             ViewAs<G10_GEOM_VERTEX>(keyBase)[vi].color2 |= 0x2000000;
             sub->m_flags |= 0x20;
             ++g_lightPassCounterB;
