@@ -2020,6 +2020,43 @@ inline `__asm` blocks in four ENGINE bodies.
   sides**, `update_html.py ENGINE` wrote `ENGINE.html`, `ENGINE_full.html`
   and refreshed `index.html`.
 
+## CollisionWorld::TestObject (2026-12-27)
+
+- `CollisionWorld::TestObject` (`0x4066C0`) is raised from **30.83%** to
+  **36.07%**. REA (`ref/rea/ida/ENGINE/asm/4066C0.asm`, pseudocode
+  `4066C0.c`) confirms the full body: transform `g_collisionQuery` origin and
+  rotation rows by the object rotation/position, compute the three slab plane
+  distances, walk the sector node stack, skip duplicate face hits from
+  `m_scanStart`, reject triangles with all vertices past any plane, run the
+  inlined three-plane polygon clip (`dA`/`dB` crossing, two-boundary insert,
+  final epsilon filter), and write `m_objectId`/`m_faceIndex` hits with the
+  `(m_flags & 4)` early exit.
+- Source shape changes that align VC6 codegen with the reference: the object
+  position is kept in a local `float position[3]`, `objectId` is cached from
+  `obj->m_id` before the traversal (so the early transform uses `eax` for
+  `obj` instead of pushing `edi` and keeping it live), the face-hit write
+  uses a local `CollisionHit *hit`, and the clip code is inlined in
+  `TestObject` with `normalY = normal[1]` plus explicit per-branch scratch
+  arrays (`delta0`/`delta1`, `scaled0`/`scaled1`, `scaled`, `p0`/`pw`/`p`).
+  The scratch arrays make VC6 emit the reference-sized `0x5a8` frame with the
+  polygon array at `esp+0xf8` and the node stack at `esp+0x1b8`; the reference
+  `position` Y/Z spill slots (`0x40`/`0x44`) and the remaining scalar
+  spill-slot order/register allocation still differ.
+- Residue: below 100 through VC6 x87/integer live-range and stack-slot pack
+  tie-breaks, plus the missing Y/Z spill of the object position in the setup
+  block (reference stores `posY`/`posZ` before the first rotation row while our
+  build keeps them in x87). Every branch, plane test, clip branch, hit write
+  and traversal step is present; no behavioral omission found.
+- Naming recheck: the canonical decorated symbol is
+  `?TestObject@CollisionWorld@@QAEPAXPAUCollisionObject@@@Z`; reference
+  strings do not name the method or parameter, so `obj` and the existing field
+  names remain.
+- Verification (RTM build): `build.ps1 -Target ENGINE`, `reccmp --nolib`
+  **Accuracy 98.95% / Progress 98.95%**, Implemented **545/545**,
+  TestObject **36.07%**, `datacmp --all --verbose` **502 variables / 0
+  issues**, `update_html.py ENGINE` wrote `ENGINE.html`, `ENGINE_full.html`
+  and refreshed `index.html`.
+
 ## CollisionWorld::Query (2026-12-27)
 
 - `CollisionWorld::Query` (`0x4074D0`) now has the verified reference control

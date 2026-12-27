@@ -23,169 +23,24 @@ static inline CollisionVector MakeCollisionVector(float x, float y, float z)
     return result;
 }
 
-static void ClipPolygonAgainstPlane(float poly[16][3], int *polyCount, const float *normal, float planeDist,
-                                    float width)
-{
-    int count = *polyCount;
-    int pos = 0;
-    int neg = 0;
-    int i;
-
-    for (i = 0; i < count; ++i)
-    {
-        float distance = poly[i][0] * normal[0] + poly[i][1] * normal[1] + poly[i][2] * normal[2] - planeDist;
-        if (distance > g_d_zero)
-            ++pos;
-        if (distance + width < g_d_zero)
-            ++neg;
-    }
-    if (pos == count || neg == count)
-    {
-        *polyCount = 0;
-        return;
-    }
-    if (pos + neg == 0)
-        return;
-
-    for (i = 0; i < count; ++i)
-    {
-        int j = i + 1;
-        if (j == count)
-            j = 0;
-
-        float dA = poly[i][0] * normal[0] + poly[i][1] * normal[1] + poly[i][2] * normal[2] - planeDist;
-        float dB = poly[j][0] * normal[0] + poly[j][1] * normal[1] + poly[j][2] * normal[2] - planeDist;
-
-        if ((dA > g_d_zero && dB + width < g_d_zero) || (dB > g_d_zero && dA + width < g_d_zero))
-        {
-            float t = (float)fabs(dA / (dA - dB));
-            float dx = poly[j][0] - poly[i][0];
-            float dy = poly[j][1] - poly[i][1];
-            float dz = poly[j][2] - poly[i][2];
-            float p0[3];
-            p0[0] = dx * t + poly[i][0];
-            p0[1] = dy * t + poly[i][1];
-            p0[2] = t * dz + poly[i][2];
-
-            float t2 = (float)fabs((dA + width) / ((dA + width) - (dB + width)));
-            float dx2 = poly[j][0] - poly[i][0];
-            float dy2 = poly[j][1] - poly[i][1];
-            float dz2 = poly[j][2] - poly[i][2];
-            float pw[3];
-            pw[0] = dx2 * t2 + poly[i][0];
-            pw[1] = dy2 * t2 + poly[i][1];
-            pw[2] = t2 * dz2 + poly[i][2];
-
-            for (int k = count - 1; k > i; --k)
-            {
-                poly[k + 2][0] = poly[k][0];
-                poly[k + 2][1] = poly[k][1];
-                poly[k + 2][2] = poly[k][2];
-            }
-            count += 2;
-            if (dA <= g_d_zero)
-            {
-                poly[i + 1][0] = pw[0];
-                poly[i + 1][1] = pw[1];
-                poly[i + 1][2] = pw[2];
-                poly[i + 2][0] = p0[0];
-                poly[i + 2][1] = p0[1];
-                poly[i + 2][2] = p0[2];
-            }
-            else
-            {
-                poly[i + 1][0] = p0[0];
-                poly[i + 1][1] = p0[1];
-                poly[i + 1][2] = p0[2];
-                poly[i + 2][0] = pw[0];
-                poly[i + 2][1] = pw[1];
-                poly[i + 2][2] = pw[2];
-            }
-            i += 2;
-        }
-        else if (dA * dB < g_d_zero)
-        {
-            float t = (float)fabs(dA / (dA - dB));
-            float dx = poly[j][0] - poly[i][0];
-            float dy = poly[j][1] - poly[i][1];
-            float dz = poly[j][2] - poly[i][2];
-            float p[3];
-            p[0] = dx * t + poly[i][0];
-            p[1] = dy * t + poly[i][1];
-            p[2] = t * dz + poly[i][2];
-
-            for (int k = count - 1; k > i; --k)
-            {
-                poly[k + 1][0] = poly[k][0];
-                poly[k + 1][1] = poly[k][1];
-                poly[k + 1][2] = poly[k][2];
-            }
-            count += 1;
-            poly[i + 1][0] = p[0];
-            poly[i + 1][1] = p[1];
-            poly[i + 1][2] = p[2];
-            i += 1;
-        }
-        else if ((dA + width) * (dB + width) < g_d_zero)
-        {
-            float dAw = dA + width;
-            float dBw = dB + width;
-            float t = (float)fabs(dAw / (dAw - dBw));
-            float dx = poly[j][0] - poly[i][0];
-            float dy = poly[j][1] - poly[i][1];
-            float dz = poly[j][2] - poly[i][2];
-            float p[3];
-            p[0] = dx * t + poly[i][0];
-            p[1] = dy * t + poly[i][1];
-            p[2] = t * dz + poly[i][2];
-
-            for (int k = count - 1; k > i; --k)
-            {
-                poly[k + 1][0] = poly[k][0];
-                poly[k + 1][1] = poly[k][1];
-                poly[k + 1][2] = poly[k][2];
-            }
-            count += 1;
-            poly[i + 1][0] = p[0];
-            poly[i + 1][1] = p[1];
-            poly[i + 1][2] = p[2];
-            i += 1;
-        }
-    }
-
-    for (i = 0; i < count; ++i)
-    {
-        float distance = poly[i][0] * normal[0] + poly[i][1] * normal[1] + poly[i][2] * normal[2] - planeDist;
-        if (distance > 0.00001 || distance + width < -0.00001)
-        {
-            for (int k = i; k < count - 1; ++k)
-            {
-                poly[k][0] = poly[k + 1][0];
-                poly[k][1] = poly[k + 1][1];
-                poly[k][2] = poly[k + 1][2];
-            }
-            --count;
-            --i;
-        }
-    }
-    *polyCount = count;
-}
 
 void *CollisionWorld::TestObject(CollisionObject *obj)
 {
-    float posX = obj->m_position[0];
-    float posY = obj->m_position[1];
-    float posZ = obj->m_position[2];
+    float position[3];
+    position[0] = obj->m_position[0];
+    position[1] = obj->m_position[1];
+    position[2] = obj->m_position[2];
+    dword objectId = obj->m_id;
 
-    g_collisionQuery.m_transformedOrigin[0] = (g_collisionQuery.m_origin[0] - posX) * obj->m_rotation[0][0]
-                                              + (g_collisionQuery.m_origin[1] - posY) * obj->m_rotation[0][1]
-                                              + (g_collisionQuery.m_origin[2] - posZ) * obj->m_rotation[0][2];
-    g_collisionQuery.m_transformedOrigin[1] = (g_collisionQuery.m_origin[0] - posX) * obj->m_rotation[1][0]
-                                              + (g_collisionQuery.m_origin[1] - posY) * obj->m_rotation[1][1]
-                                              + (g_collisionQuery.m_origin[2] - posZ) * obj->m_rotation[1][2];
-    g_collisionQuery.m_transformedOrigin[2] = (g_collisionQuery.m_origin[0] - posX) * obj->m_rotation[2][0]
-                                              + (g_collisionQuery.m_origin[1] - posY) * obj->m_rotation[2][1]
-                                              + (g_collisionQuery.m_origin[2] - posZ) * obj->m_rotation[2][2];
+    g_collisionQuery.m_transformedOrigin[0] = (g_collisionQuery.m_origin[0] - position[0]) * obj->m_rotation[0][0]
+                                              + (g_collisionQuery.m_origin[1] - position[1]) * obj->m_rotation[0][1]
+                                              + (g_collisionQuery.m_origin[2] - position[2]) * obj->m_rotation[0][2];
+    g_collisionQuery.m_transformedOrigin[1] = (g_collisionQuery.m_origin[0] - position[0]) * obj->m_rotation[1][0]
+                                              + (g_collisionQuery.m_origin[1] - position[1]) * obj->m_rotation[1][1]
+                                              + (g_collisionQuery.m_origin[2] - position[2]) * obj->m_rotation[1][2];
+    g_collisionQuery.m_transformedOrigin[2] = (g_collisionQuery.m_origin[0] - position[0]) * obj->m_rotation[2][0]
+                                              + (g_collisionQuery.m_origin[1] - position[1]) * obj->m_rotation[2][1]
+                                              + (g_collisionQuery.m_origin[2] - position[2]) * obj->m_rotation[2][2];
 
     g_collisionQuery.m_planes[0][0] = g_collisionQuery.m_rotRow0.x * obj->m_rotation[0][0]
                                       + g_collisionQuery.m_rotRow0.y * obj->m_rotation[0][1]
@@ -216,15 +71,15 @@ void *CollisionWorld::TestObject(CollisionObject *obj)
                                       + g_collisionQuery.m_rotRow2.z * obj->m_rotation[2][2];
 
     float planeDist[3];
-    planeDist[0] = (g_collisionQuery.m_corner0.x - posX) * g_collisionQuery.m_rotRow0.x
-                   + (g_collisionQuery.m_corner0.y - posY) * g_collisionQuery.m_rotRow0.y
-                   + (g_collisionQuery.m_corner0.z - posZ) * g_collisionQuery.m_rotRow0.z;
-    planeDist[1] = (g_collisionQuery.m_corner1.x - posX) * g_collisionQuery.m_rotRow1.x
-                   + (g_collisionQuery.m_corner1.y - posY) * g_collisionQuery.m_rotRow1.y
-                   + (g_collisionQuery.m_corner1.z - posZ) * g_collisionQuery.m_rotRow1.z;
-    planeDist[2] = (g_collisionQuery.m_corner2.x - posX) * g_collisionQuery.m_rotRow2.x
-                   + (g_collisionQuery.m_corner2.y - posY) * g_collisionQuery.m_rotRow2.y
-                   + (g_collisionQuery.m_corner2.z - posZ) * g_collisionQuery.m_rotRow2.z;
+    planeDist[0] = (g_collisionQuery.m_corner0.x - position[0]) * g_collisionQuery.m_rotRow0.x
+                   + (g_collisionQuery.m_corner0.y - position[1]) * g_collisionQuery.m_rotRow0.y
+                   + (g_collisionQuery.m_corner0.z - position[2]) * g_collisionQuery.m_rotRow0.z;
+    planeDist[1] = (g_collisionQuery.m_corner1.x - position[0]) * g_collisionQuery.m_rotRow1.x
+                   + (g_collisionQuery.m_corner1.y - position[1]) * g_collisionQuery.m_rotRow1.y
+                   + (g_collisionQuery.m_corner1.z - position[2]) * g_collisionQuery.m_rotRow1.z;
+    planeDist[2] = (g_collisionQuery.m_corner2.x - position[0]) * g_collisionQuery.m_rotRow2.x
+                   + (g_collisionQuery.m_corner2.y - position[1]) * g_collisionQuery.m_rotRow2.y
+                   + (g_collisionQuery.m_corner2.z - position[2]) * g_collisionQuery.m_rotRow2.z;
 
     int sectorIndex = obj->m_sectorIndex;
     if (sectorIndex == -1)
@@ -250,6 +105,7 @@ void *CollisionWorld::TestObject(CollisionObject *obj)
         if (absDistance < g_collisionQuery.m_tolerance && g_collisionQuery.m_hitCount != 0x400)
         {
             int facePos = 0;
+            CollisionHit *hit = g_collisionQuery.m_hits + g_collisionQuery.m_hitCount;
             while (1)
             {
                 dword faceRef = current->m_faces[facePos];
@@ -314,8 +170,177 @@ void *CollisionWorld::TestObject(CollisionObject *obj)
                     {
                         for (int k = 0; k < 3; ++k)
                         {
-                            ClipPolygonAgainstPlane(poly, &polyCount, g_collisionQuery.m_planes[k], planeDist[k],
-                                                    g_collisionQuery.m_slabWidth[k]);
+                            const float *normal = g_collisionQuery.m_planes[k];
+                            float planeDistValue = planeDist[k];
+                            float width = g_collisionQuery.m_slabWidth[k];
+                            int count = polyCount;
+
+                            int pos = 0;
+                            int neg = 0;
+                            int i;
+                            float normalY = normal[1];
+
+                            for (i = 0; i < count; ++i)
+                            {
+                                float distance = poly[i][0] * normal[0] + poly[i][1] * normalY + poly[i][2] * normal[2]
+                                                 - planeDistValue;
+                                if (distance > g_d_zero)
+                                    ++pos;
+                                if (distance + width < g_d_zero)
+                                    ++neg;
+                            }
+                            if (pos == count || neg == count)
+                            {
+                                polyCount = 0;
+                                break;
+                            }
+                            if (pos + neg == 0)
+                                continue;
+
+                            for (i = 0; i < count; ++i)
+                            {
+                                int j = i + 1;
+                                if (j == count)
+                                    j = 0;
+
+                                float dA = poly[i][0] * normal[0] + poly[i][1] * normalY + poly[i][2] * normal[2]
+                                           - planeDistValue;
+                                float dB = poly[j][0] * normal[0] + poly[j][1] * normalY + poly[j][2] * normal[2]
+                                           - planeDistValue;
+
+                                if ((dA > g_d_zero && dB + width < g_d_zero)
+                                    || (dB > g_d_zero && dA + width < g_d_zero))
+                                {
+                                    float t = (float)fabs(dA / (dA - dB));
+                                    float delta0[3];
+                                    delta0[0] = poly[j][0] - poly[i][0];
+                                    delta0[1] = poly[j][1] - poly[i][1];
+                                    delta0[2] = poly[j][2] - poly[i][2];
+                                    float scaled0[3];
+                                    scaled0[0] = delta0[0] * t;
+                                    scaled0[1] = delta0[1] * t;
+                                    scaled0[2] = delta0[2] * t;
+                                    float p0[3];
+                                    p0[0] = scaled0[0] + poly[i][0];
+                                    p0[1] = scaled0[1] + poly[i][1];
+                                    p0[2] = scaled0[2] + poly[i][2];
+
+                                    float t2 = (float)fabs((dA + width) / ((dA + width) - (dB + width)));
+                                    float delta1[3];
+                                    delta1[0] = poly[j][0] - poly[i][0];
+                                    delta1[1] = poly[j][1] - poly[i][1];
+                                    delta1[2] = poly[j][2] - poly[i][2];
+                                    float scaled1[3];
+                                    scaled1[0] = delta1[0] * t2;
+                                    scaled1[1] = delta1[1] * t2;
+                                    scaled1[2] = delta1[2] * t2;
+                                    float pw[3];
+                                    pw[0] = scaled1[0] + poly[i][0];
+                                    pw[1] = scaled1[1] + poly[i][1];
+                                    pw[2] = scaled1[2] + poly[i][2];
+
+                                    for (int k = count - 1; k > i; --k)
+                                    {
+                                        poly[k + 2][0] = poly[k][0];
+                                        poly[k + 2][1] = poly[k][1];
+                                        poly[k + 2][2] = poly[k][2];
+                                    }
+                                    count += 2;
+                                    if (dA <= g_d_zero)
+                                    {
+                                        poly[i + 1][0] = pw[0];
+                                        poly[i + 1][1] = pw[1];
+                                        poly[i + 1][2] = pw[2];
+                                        poly[i + 2][0] = p0[0];
+                                        poly[i + 2][1] = p0[1];
+                                        poly[i + 2][2] = p0[2];
+                                    }
+                                    else
+                                    {
+                                        poly[i + 1][0] = p0[0];
+                                        poly[i + 1][1] = p0[1];
+                                        poly[i + 1][2] = p0[2];
+                                        poly[i + 2][0] = pw[0];
+                                        poly[i + 2][1] = pw[1];
+                                        poly[i + 2][2] = pw[2];
+                                    }
+                                    i += 2;
+                                }
+                                else if (dA * dB < g_d_zero)
+                                {
+                                    float t = (float)fabs(dA / (dA - dB));
+                                    float dx = poly[j][0] - poly[i][0];
+                                    float dy = poly[j][1] - poly[i][1];
+                                    float dz = poly[j][2] - poly[i][2];
+                                    float scaled[3];
+                                    scaled[0] = dx * t;
+                                    scaled[1] = dy * t;
+                                    scaled[2] = dz * t;
+                                    float p[3];
+                                    p[0] = scaled[0] + poly[i][0];
+                                    p[1] = scaled[1] + poly[i][1];
+                                    p[2] = scaled[2] + poly[i][2];
+
+                                    for (int k = count - 1; k > i; --k)
+                                    {
+                                        poly[k + 1][0] = poly[k][0];
+                                        poly[k + 1][1] = poly[k][1];
+                                        poly[k + 1][2] = poly[k][2];
+                                    }
+                                    count += 1;
+                                    poly[i + 1][0] = p[0];
+                                    poly[i + 1][1] = p[1];
+                                    poly[i + 1][2] = p[2];
+                                    i += 1;
+                                }
+                                else if ((dA + width) * (dB + width) < g_d_zero)
+                                {
+                                    float dAw = dA + width;
+                                    float dBw = dB + width;
+                                    float t = (float)fabs(dAw / (dAw - dBw));
+                                    float dx = poly[j][0] - poly[i][0];
+                                    float dy = poly[j][1] - poly[i][1];
+                                    float dz = poly[j][2] - poly[i][2];
+                                    float scaled[3];
+                                    scaled[0] = dx * t;
+                                    scaled[1] = dy * t;
+                                    scaled[2] = dz * t;
+                                    float p[3];
+                                    p[0] = scaled[0] + poly[i][0];
+                                    p[1] = scaled[1] + poly[i][1];
+                                    p[2] = scaled[2] + poly[i][2];
+
+                                    for (int k = count - 1; k > i; --k)
+                                    {
+                                        poly[k + 1][0] = poly[k][0];
+                                        poly[k + 1][1] = poly[k][1];
+                                        poly[k + 1][2] = poly[k][2];
+                                    }
+                                    count += 1;
+                                    poly[i + 1][0] = p[0];
+                                    poly[i + 1][1] = p[1];
+                                    poly[i + 1][2] = p[2];
+                                    i += 1;
+                                }
+                            }
+
+                            for (i = 0; i < count; ++i)
+                            {
+                                float distance = poly[i][0] * normal[0] + poly[i][1] * normalY + poly[i][2] * normal[2]
+                                                 - planeDistValue;
+                                if (distance > 0.00001 || distance + width < -0.00001)
+                                {
+                                    for (int k = i; k < count - 1; ++k)
+                                    {
+                                        poly[k][0] = poly[k + 1][0];
+                                        poly[k][1] = poly[k + 1][1];
+                                        poly[k][2] = poly[k + 1][2];
+                                    }
+                                    --count;
+                                    --i;
+                                }
+                            }
+                            polyCount = count;
                             if (polyCount <= 0)
                                 break;
                         }
@@ -323,10 +348,10 @@ void *CollisionWorld::TestObject(CollisionObject *obj)
 
                     if (!reject && polyCount > 0)
                     {
-                        int count = g_collisionQuery.m_hitCount;
-                        g_collisionQuery.m_hits[count].m_objectId = obj->m_id;
-                        g_collisionQuery.m_hits[count].m_faceIndex = faceRef & 0x7FFFFFFF;
-                        g_collisionQuery.m_hitCount = count + 1;
+                        hit->m_objectId = objectId;
+                        hit->m_faceIndex = faceRef & 0x7FFFFFFF;
+                        ++hit;
+                        ++g_collisionQuery.m_hitCount;
                         if ((g_collisionQuery.m_flags & 4) != 0)
                             return (void *)&g_collisionQuery.m_hits[0];
                     }
@@ -335,7 +360,7 @@ void *CollisionWorld::TestObject(CollisionObject *obj)
                 if ((faceRef & 0x80000000) != 0)
                     break;
                 ++facePos;
-                if (g_collisionQuery.m_hitCount >= 0x400)
+                if (hit == g_collisionQuery.m_hits + 0x400)
                     break;
             }
         }
