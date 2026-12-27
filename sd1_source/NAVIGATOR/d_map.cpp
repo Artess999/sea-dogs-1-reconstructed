@@ -265,31 +265,35 @@ int NAVIGATOR_MAP::AtTarget(int newValue, int edgeValue, int targetValue)
     int y = m_height;
     int inside = 0;
     int col = 0;
+    int cellIndex = 0;
     int offset = 0;
-    int width = m_width;
     if (y > 0)
     {
         do
         {
             inside = 0;
             col = 0;
-            if (width > 0)
+            if (m_width > 0)
             {
                 do
                 {
                     if (!inside)
                     {
-                        if (m_grid[offset + col - 1] == (byte)edgeValue && m_grid[offset + col] == (byte)targetValue)
+                        if (m_grid[offset + col - 1] == (byte)edgeValue && m_grid[cellIndex] == (byte)targetValue)
                             inside = 1;
                     }
-                    if (m_grid[offset + col] == (byte)edgeValue && !m_grid[offset + col + 1])
-                        inside = !inside;
                     if (inside)
-                        m_grid[offset + col] = (byte)newValue;
+                    {
+                        if (m_grid[cellIndex] == (byte)edgeValue && !m_grid[cellIndex + 1])
+                            inside = !inside;
+                        if (inside)
+                            m_grid[cellIndex] = (byte)newValue;
+                    }
                     ++col;
-                } while (col < width);
+                    ++cellIndex;
+                } while (col < m_width);
             }
-            offset += width;
+            offset += m_width;
             --y;
         } while (y);
     }

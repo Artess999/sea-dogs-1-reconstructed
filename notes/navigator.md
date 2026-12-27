@@ -349,36 +349,42 @@ Module measured Accuracy **93.72%**, Progress **93.72%**, Implemented
 **100.00% (97/97)**, `.text` parity `0x12530`, `datacmp` 362 variables / 0
 issues, `verexp` empty, 6/6 vtables 100%.
 
-## `NAVIGATOR_MAP::AtTarget` 26.45% -> 42.74% (functional identity pass, 2026-12-26)
+## `NAVIGATOR_MAP::AtTarget` semantic correction, 42.74% -> 33.07% (2026-12-27)
 
-Checked `0x1000BA70` against `ref/rea/ida/NAVIGATOR/asm/1000BA70.asm`,
-`pseudocode/functions/1000BA70.c` and the Ghidra dump. The body is functionally
-identical: the guarded outer row loop, width-guarded inner column loop, left
-edge + target acquisition test, edge/next-cell toggle, cell write, row-offset
-advance and remaining-row return all match. The canonical
-`?AtTarget@NAVIGATOR_MAP@@QAEHHHH@Z` symbol and four-int signature were
-rechecked against the caller push sequence; the reference has no strings naming
-this method or its parameters.
+Rechecked `0x1000BA70` against `ref/rea/ida/NAVIGATOR/asm/1000BA70.asm` and
+the raw reference disassembly. The previous 42.74% source was **not**
+functionally identical: it ran the edge/next-cell toggle and cell write
+whenever the acquisition test failed, while the reference jumps from a failed
+`m_grid[offset + col - 1] == edgeValue && m_grid[cellIndex] == targetValue`
+test directly to the loop tail (`0x1000BAE2`; IDA `jne loc_1000BAE2`). The
+toggle and write therefore execute only when `inside` was already true or the
+acquisition test succeeded. The previous pass missed that branch target.
 
-Source changes that improved the VC6 match from 26.45% to 42.74%:
-
-1. Use top-scope locals (`y`, `inside`, `col`, `offset` and a cached
-   `width = m_width`) and two bottom-tested loops with the `offset += width`
-   advance after the column loop.
-2. Index the grid as `m_grid[offset + col - 1]`, `m_grid[offset + col]` and
-   `m_grid[offset + col + 1]`; the earlier explicit `cellIndex` and `width =
-   m_width` refresh inside the loop broke the loop shape.
+The corrected source uses the reference's two induction variables: `offset`
+(`[esp+0x10]`, row offset advanced by `m_width`) and the explicit linear
+`cellIndex` (`edx` in the reference, initialized before the outer loop, reset
+implicitly by the row tail, incremented with `col`). The previous-cell test
+still uses `m_grid[offset + col - 1]`; the current/next-cell accesses and write
+use `m_grid[cellIndex]`. The toggle and write are nested under `if (inside)`.
+The canonical `?AtTarget@NAVIGATOR_MAP@@QAEHHHH@Z` symbol and four-int
+signature remain correct; the reference has no strings naming this method or
+its parameters.
 
 Residue: the reference is 61 instructions / `0x9a` bytes with `this=EBP`,
-`edgeValue=BL`, `col=ESI`, `inside=EDI`, linear `cellIndex=EDX`, and
-`m_grid`/`m_width` reloaded from `[this+4]`/`[this+8]` per block/iteration;
-ours is 56 instructions / `0x8f` bytes with `width=EBP`, `col=EDX`, a row-base
-pointer `ESI = m_grid + offset`, and `BL`/`EDI` roles matching. Every branch,
-handler, call and statement is present; the remaining difference is VC6
-register allocation / loop strength-reduction and rematerialization choice.
-Module measured Accuracy **92.94%**, Progress **92.94%**, Implemented
-**100.00% (97/97)**, `.text` parity `0x12510`, `datacmp` 362 variables / 0
-issues, `verexp` empty, 6/6 vtables 100%.
+`edgeValue=BL`, `col=ESI`, `inside=EDI`, `cellIndex=EDX`, `m_width=ECX`
+(reloaded from `[this+8]` at the loop bottom) and `m_grid=EAX` (reloaded from
+`[this+4]` per block); ours is 66 instructions / `0x8f` bytes with `this=ECX`,
+`edgeValue=BL`, `col=ESI`, `inside=EDI`, `cellIndex=EBP`, `m_width=EAX` and
+`m_grid=EDX`. The CFG, every branch and every statement match; only VC6's
+callee-saved/volatile register rotation and rematerialization choice differs
+(`this`/`cellIndex` swap and the resulting width/grid registers), which also
+turns the reference's `[edx+eax]` indexed loads into `add`/`[reg]` pairs. The
+explicit `cellIndex` and nested `if (inside)` forms preserve functional
+identity; changing declaration order, names, types, loop form, condition
+operand order, or the recorded target flags did not move the allocation to the
+reference roles. Module measured Accuracy **96.24%**, Progress **96.24%**,
+Implemented **100.00% (97/97)**, `.text` parity `0x12530`, `datacmp` 359
+variables / 0 issues, `verexp` empty, 6/6 vtables 100%.
 
 ## `NAVIGATOR_MAP::PrunePath` 28.77% -> 100.00% (2026-12-26)
 

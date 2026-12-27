@@ -777,3 +777,22 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
 - Effect: the collision filter array can include an arbitrary stack value and
   the `QueryCollision` target count can vary with leftover stack contents;
   reconstruction status: preserved verbatim to match `ref/`.
+
+### 42. `NAVIGATOR_MAP::AtTarget` reads `m_grid[-1]` at the first cell (`NAVIGATOR`, `0x1000BA70`)
+
+- Source: `sd1_source/NAVIGATOR/d_map.cpp`, `NAVIGATOR_MAP::AtTarget`, first
+  acquisition test `m_grid[offset + col - 1] == (byte)edgeValue`.
+- The inner loop starts at `col = 0` and the outer loop starts with
+  `offset = 0`; the reference computes `grid + offset` and compares
+  `[grid + offset + col - 1]` (`0x1000BAA1..0x1000BAAA`), so the first cell of
+  the first row reads one byte before the `m_grid` allocation. The previous
+  byte is later reused as the previous column for `col > 0`; only the first
+  column of each row is affected and the first row reads out of bounds.
+- Evidence: `ref/rea/ida/NAVIGATOR/asm/1000BA70.asm` at `0x1000BAA1`
+  (`mov eax,[ebp+4]`), `0x1000BAA4` (`mov ecx,[esp+10h]`), `0x1000BAA8`
+  (`add ecx,eax`), `0x1000BAAA` (`cmp byte ptr [ecx+esi-1],bl`) with `esi`
+  zeroed at `0x1000BA97` and offset zeroed at `0x1000BA8D`.
+- Effect: undefined out-of-bounds byte read at the start of each row scan; the
+  value feeds the `edgeValue`/`targetValue` acquisition condition and can flip
+  `inside` depending on the byte before the map grid. Reconstruction status:
+  preserved verbatim to match `ref/`.
