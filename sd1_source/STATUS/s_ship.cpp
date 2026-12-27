@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "s_ship.h"
+#include "ui_2d.h"
 
 // Empty texture/text buffers local to the ship panel (reference .bss).
 char g_shipWeaponImagePrefix[4];  // 0x10025F18
@@ -23,7 +24,7 @@ CSShip::~CSShip()
 {
     try
     {
-        STATUS_UI_WRAPPER *wrapper = m_wrapper;
+        UI_2D *wrapper = m_wrapper;
         if (wrapper)
         {
             wrapper->ReleaseWidgets();
@@ -52,11 +53,11 @@ void CSShip::Init()
     {
         char buffer[256];
         STATUS_LABEL_DESC tempLabel;
-        m_wrapper = new STATUS_UI_WRAPPER(g_api, 0);
+        m_wrapper = new UI_2D(g_api, 0);
         m_backgroundSurface = LoadTextureName(g_path->GetString(g_strSShip, g_strBackground_2), g_texturePath);
         m_offsetX = 0;
         m_offsetY = 0;
-        m_wrapper->SetMousePosition(0, 0);
+        m_wrapper->SetViewport(0, 0);
         m_screenRect = g_screenRect;
         m_canvasSurface = (int)CreateSurface(&m_screenRect);
         dword copySurface = CreateSurface(&m_screenRect);
@@ -265,11 +266,11 @@ void CSShip::Start()
         BlitImageAuto(m_canvasSurface, m_backgroundSurface, 0, 0, 0);
         m_editShipName->SetText(((STATUS_PLAYER_SHIP_VIEW *)g_partyPlayer)->m_shipName);
         m_editShipName->SetInputEnabled(g_partyIndex == 0);
-        m_wrapper->RemoveWidget(m_editShipName);
+        m_wrapper->SelectWidget(m_editShipName);
         m_editShipName->m_activeLine = 0;
         m_editShipName->m_cursor = (int)strlen(m_editShipName->m_text);
         m_wrapper->SetModal(0);
-        m_wrapper->UpdateAll();
+        m_wrapper->Reset();
         m_rebuild = 1;
     }
     catch (int errorCode)
@@ -415,7 +416,7 @@ dword CSShip::Realize()
         {
             BlitImageAuto(m_canvasSurface, m_backgroundSurface, 0, 0, 0);
             DrawInfo();
-            m_wrapper->UpdateAll();
+            m_wrapper->Reset();
             m_rebuild = 0;
             m_redraw = 1;
         }
@@ -444,7 +445,7 @@ dword CSShip::Execute(dword DeltaTime)
     {
         POINT point;
         GetCursorPoint(&point);
-        m_wrapper->ProcessMessage(&point, 0x113, DeltaTime, 0);
+        m_wrapper->ProcessEvent(&point, 0x113, DeltaTime, 0);
         return 1;
     }
     catch (int errorCode)
@@ -469,7 +470,7 @@ dword CSShip::ProcessMessage(dword iMsg, dword wParam, dword lParam)
         GetCursorPoint(&point);
         if (iMsg == WM_KEYDOWN && wParam == VK_ESCAPE)
             STATUS_SwitchScreen(10);
-        m_wrapper->ProcessMessage(&point, iMsg, wParam, lParam);
+        m_wrapper->ProcessEvent(&point, iMsg, wParam, lParam);
         return 1;
     }
     catch (int errorCode)

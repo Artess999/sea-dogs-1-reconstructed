@@ -88,40 +88,9 @@ public:
 };
 
 // ---------------------------------------------------------------------------
-// Per-panel UI wrapper (0x838 bytes): API2D factory and widget list.
+// Per-panel UI 2D layer (0x838 bytes).
 // ---------------------------------------------------------------------------
-class STATUS_UI_WRAPPER
-{
-public:
-    STATUS_UI_WRAPPER(VAPI *api, dword cookie);
-    ~STATUS_UI_WRAPPER();
-
-    void SetMousePosition(dword x, dword y);
-    void ReleaseWidgets();
-    CButton *CreateButton(dword id, RECT *rect, int state, int flags, dword callback, dword user);
-    CEdit *CreateEdit(dword id, RECT *rect, FONT *font, const char *fontName, int fontSize, dword surface, int callback,
-                      int user);
-    CScroll *CreateCustomControl(dword id, RECT *rect, int pageSize, int orientation, int user);
-    int RemoveWidget(CControl *widget);
-    void UpdateAll();
-    dword SetModal(dword modal);
-    dword ProcessMessage(POINT *pt, dword msg, dword wParam, dword lParam);
-
-    VAPI *m_api;               // +0x000
-    void *m_owner;             // +0x004
-    int m_closeFlag;           // +0x008
-    POINT m_drawPos;           // +0x00C .. +0x013
-    int m_moveX;               // +0x014
-    int m_moveY;               // +0x018
-    CControl *m_widgets[512];  // +0x01C .. +0x81B
-    int m_widgetCount;         // +0x81C
-    int m_active;              // +0x820
-    int m_viewportX;           // +0x824
-    int m_viewportY;           // +0x828
-    int m_mouseDown;           // +0x82C
-    int m_modal;               // +0x830
-    dword m_user;              // +0x834
-};
+class UI_2D;
 
 // ---------------------------------------------------------------------------
 // Game player object reached through dispatch event 0xBC5 (0x10025EF4).
@@ -388,7 +357,7 @@ public:
     int m_lineCount;                 // +0x19EA0
     int m_firstLine;                 // +0x19EA4
     int m_currentQuest;              // +0x19EA8
-    STATUS_UI_WRAPPER *m_wrapper;    // +0x19EAC
+    UI_2D *m_wrapper;                // +0x19EAC
 };
 
 // ---------------------------------------------------------------------------
@@ -538,12 +507,12 @@ void __fastcall STATUS_GetIniRect(const char *app, const char *key, int flags, i
 void __fastcall STATUS_ParseRect(const char *value, RECT *rect, int *outX, int *outY);
 int __fastcall STATUS_CreateText(const char *app, const char *key, int surface, STATUS_ITEM_DESC *desc);
 CEdit *__fastcall STATUS_CreateEdit(const char *app, const char *key, int surface, int id, int callback, void *thisArg,
-                                    STATUS_UI_WRAPPER *wrapper);
+                                    UI_2D *wrapper);
 int __fastcall STATUS_CreateLabel(const char *app, const char *key, int surface, STATUS_LABEL_DESC *desc, int baseX,
                                   int baseY, int textFlags, int drawNow);
 int __fastcall STATUS_CreateButton(const char *app, const char *key, int surface, int id, int stateFlags,
                                    int buttonFlags, int callback, void *thisArg, STATUS_ITEM_DESC *desc,
-                                   STATUS_UI_WRAPPER *wrapper);
+                                   UI_2D *wrapper);
 
 inline void __fastcall STATUS_DrawFrame(const char *app, const char *key, int surface)
 {

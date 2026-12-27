@@ -32,10 +32,10 @@ RansackShipExchange::RansackShipExchange()
 // 0x10006500
 RansackShipExchange::~RansackShipExchange()
 {
-    Ransack2D *d = m_ui2d;
+    UI_2D *d = m_ui2d;
     if (d)
     {
-        d->~Ransack2D();
+        d->~UI_2D();
         operator delete(d);
     }
 }
@@ -54,7 +54,7 @@ void RansackShipExchange::Create()
     char buffer[256];
     char format[0x174];
 
-    m_ui2d = new Ransack2D(g_api, 0);
+    m_ui2d = new UI_2D(g_api, 0);
     m_host = reinterpret_cast<VAPI *>(VAPI_SEND_MESSAGE_OF(g_dispatch)(g_dispatch, 3018, 5, 0, 0));
 
     m_backgroundSurface = RansackLoadImage(g_ransackPath->GetKey(g_strShipExchange, g_strBackground_2), g_pathPrefix);

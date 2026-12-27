@@ -33,7 +33,7 @@ CControl::~CControl()
 
 // Defined in the same translation unit as CControl::~CControl so the widget
 // destructor calls inline to the reference vptr reset plus operator delete.
-MAP_2D::~MAP_2D()
+UI_2D::~UI_2D()
 {
     for (int i = 0; i < m_widgetCount; ++i)
     {

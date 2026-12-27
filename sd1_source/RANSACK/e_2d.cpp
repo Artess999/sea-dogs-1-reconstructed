@@ -11,9 +11,9 @@
 dword g_backgroundOffsetY = 3000;
 
 // ---------------------------------------------------------------------------
-// Ransack2D manager (0x838 bytes).
+// UI_2D manager (0x838 bytes).
 // ---------------------------------------------------------------------------
-Ransack2D::Ransack2D(VAPI *api, void *cookie)
+UI_2D::UI_2D(VAPI *api, void *cookie)
 {
     g_ransack2dApi = (dword)api;
     m_api = api;
@@ -27,16 +27,16 @@ Ransack2D::Ransack2D(VAPI *api, void *cookie)
     m_closeFlag = 0;
     m_viewportX = 0;
     m_viewportY = 0;
-    m_cookie = cookie;
+    m_callback = (UI_NOTIFY)cookie;
 }
 
-void Ransack2D::SetViewport(int x, int y)
+void UI_2D::SetViewport(int x, int y)
 {
     m_viewportX = x;
     m_viewportY = y;
 }
 
-CButton *Ransack2D::CreateButton(int id, RECT *rc, int state, int flags, int callback, int userData)
+CButton *UI_2D::CreateButton(int id, RECT *rc, int state, int flags, UI_NOTIFY callback, dword userData)
 {
     CButton *w = new CButton((API2D *)m_owner);
     if (!w)
@@ -53,8 +53,8 @@ CButton *Ransack2D::CreateButton(int id, RECT *rc, int state, int flags, int cal
     return w;
 }
 
-CEdit *Ransack2D::CreateTextPanel(int tag, RECT *rc, FONT *font, const char *fontName, int fontSize, int surface,
-                                  int callback, int user)
+CEdit *UI_2D::CreateTextPanel(int tag, RECT *rc, FONT *font, const char *fontName, int fontSize, int surface,
+                              UI_NOTIFY callback, dword user)
 {
     CEdit *w = new CEdit;
     if (!w)
@@ -71,7 +71,7 @@ CEdit *Ransack2D::CreateTextPanel(int tag, RECT *rc, FONT *font, const char *fon
     return w;
 }
 
-CScrollBar *Ransack2D::CreateEditBox(int id, RECT *rc, int pageSize, int callback, int userData)
+CScrollBar *UI_2D::CreateEditBox(int id, RECT *rc, int pageSize, UI_NOTIFY callback, dword userData)
 {
     CScrollBar *w = new CScrollBar;
     if (!w)
@@ -88,7 +88,7 @@ CScrollBar *Ransack2D::CreateEditBox(int id, RECT *rc, int pageSize, int callbac
     return w;
 }
 
-void Ransack2D::AttachEditBoxButtons(CScrollBar *edit, RECT *rc1, RECT *rc2, int state, int extraFlags)
+void UI_2D::AttachEditBoxButtons(CScrollBar *edit, RECT *rc1, RECT *rc2, int state, int extraFlags)
 {
     if (!edit)
         return;
@@ -156,7 +156,7 @@ void Ransack2D::AttachEditBoxButtons(CScrollBar *edit, RECT *rc1, RECT *rc2, int
     down->SetWidth(60);
 }
 
-int Ransack2D::Reset()
+int UI_2D::Reset()
 {
     int result = m_modal;
     if (result)
@@ -177,7 +177,7 @@ int Ransack2D::Reset()
     return count;
 }
 
-int Ransack2D::SetModal(int mode)
+int UI_2D::SetModal(int mode)
 {
     POINT pt;
     pt.x = 3000;
@@ -209,7 +209,7 @@ int Ransack2D::SetModal(int mode)
     return ProcessEvent(&pt, 512, 3000, 3000);
 }
 
-int Ransack2D::ProcessEvent(POINT *pt, int event, int wParam, int lParam)
+int UI_2D::ProcessEvent(POINT *pt, int event, int wParam, int lParam)
 {
     if (m_widgetCount <= 0)
         return 1;

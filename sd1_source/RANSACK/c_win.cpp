@@ -34,10 +34,10 @@ void RansackWindowBase::NoopArg(int)
 // 0x10001690
 RansackWindow::~RansackWindow()
 {
-    Ransack2D *d = m_ui2d;
+    UI_2D *d = m_ui2d;
     if (d)
     {
-        d->~Ransack2D();
+        d->~UI_2D();
         operator delete(d);
     }
     if ((int)m_frameImage >= 0)
@@ -47,7 +47,7 @@ RansackWindow::~RansackWindow()
 // 0x100016D0 (slot 0)
 void RansackWindow::Create()
 {
-    m_ui2d = new Ransack2D(g_api, 0);
+    m_ui2d = new UI_2D(g_api, 0);
     m_frameImage = RansackCreateImage(g_ransackPath->GetKey(g_strMessageBox, g_strBackground), g_pathPrefix);
     m_offsetX = 0;
     m_offsetY = 0;

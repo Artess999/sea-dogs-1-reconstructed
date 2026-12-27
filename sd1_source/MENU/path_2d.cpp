@@ -471,11 +471,11 @@ void LOCALIZED_PATH::GetPoint(const char *app, const char *key, int *out, float 
 }
 
 // ---------------------------------------------------------------------------
-// Menu2D
+// UI_2D
 // ---------------------------------------------------------------------------
 
 // 0x1000FDC0
-Menu2D::Menu2D(VAPI *api, void *cookie)
+UI_2D::UI_2D(VAPI *api, void *cookie)
 {
     g_menu2dApi = (dword)api;
     m_api = api;
@@ -489,17 +489,17 @@ Menu2D::Menu2D(VAPI *api, void *cookie)
     m_closeFlag = 0;
     m_viewportX = 0;
     m_viewportY = 0;
-    m_cookie = cookie;
+    m_callback = (UI_NOTIFY)cookie;
 }
 
-// 0x1000DF00. Defined in the same TU as Menu2D::~Menu2D so /Ob2 inlines the
+// 0x1000DF00. Defined in the same TU as UI_2D::~UI_2D so /Ob2 inlines the
 // trivial base destructor (reference writes the base vptr and deletes).
 CControl::~CControl()
 {
 }
 
 // 0x1000FE60
-Menu2D::~Menu2D()
+UI_2D::~UI_2D()
 {
     for (int i = 0; i < m_widgetCount; ++i)
     {
@@ -512,7 +512,7 @@ Menu2D::~Menu2D()
 }
 
 // 0x1000FEC0
-void Menu2D::SetViewport(int x, int y)
+void UI_2D::SetViewport(int x, int y)
 {
     m_viewportX = x;
     m_viewportY = y;
@@ -531,7 +531,7 @@ int CScrollBar::Reset()
 }
 
 // 0x10010240
-int Menu2D::SelectWidget(CControl *w)
+int UI_2D::SelectWidget(CControl *w)
 {
     int active = m_active;
     if (active >= 0)
@@ -561,7 +561,7 @@ int Menu2D::SelectWidget(CControl *w)
 }
 
 // 0x100102A0
-int Menu2D::Reset()
+int UI_2D::Reset()
 {
     int result = m_modal;
     if (result)
@@ -583,7 +583,7 @@ int Menu2D::Reset()
 }
 
 // 0x10010300
-int Menu2D::SetModal(int mode)
+int UI_2D::SetModal(int mode)
 {
     POINT pt;
     pt.x = 3000;
@@ -617,7 +617,7 @@ int Menu2D::SetModal(int mode)
 }
 
 // 0x100103C0
-int Menu2D::ProcessEvent(POINT *pt, int event, int wParam, int lParam)
+int UI_2D::ProcessEvent(POINT *pt, int event, int wParam, int lParam)
 {
     if (m_widgetCount <= 0)
         return 1;

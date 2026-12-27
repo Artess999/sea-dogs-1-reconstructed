@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "STATUS.h"
+#include "ui_2d.h"
 
 // 0x100049D0
 void __fastcall STATUS_GetIniRect(const char *app, const char *key, int flags, int dx, int dy, int surface, RECT *out)
@@ -210,7 +211,7 @@ int __fastcall STATUS_CreateText(const char *app, const char *key, int surface, 
 
 // 0x100058F0
 CEdit *__fastcall STATUS_CreateEdit(const char *app, const char *key, int surface, int id, int callback, void *thisArg,
-                                    STATUS_UI_WRAPPER *wrapper)
+                                    UI_2D *wrapper)
 {
     int alreadyScaled = 1;
     int typeIndex = -1;
@@ -296,7 +297,8 @@ CEdit *__fastcall STATUS_CreateEdit(const char *app, const char *key, int surfac
         g_api2d->GetSpriteRect(g_typeImages[typeIndex * 8], &typeRect);
     if (hasShadow)
         BlitImageRect(surface, g_textureTrans, &rc, 1);
-    CEdit *edit = wrapper->CreateEdit(id, &rc, g_uiFont, fontName, fontSize, surface, callback, (int)thisArg);
+    CEdit *edit =
+        wrapper->CreateTextPanel(id, &rc, g_uiFont, fontName, fontSize, surface, (UI_NOTIFY)callback, (dword)thisArg);
     edit->m_color = textColor;
     edit->m_shadowColor = altColor;
     return edit;
@@ -423,8 +425,7 @@ int __fastcall STATUS_CreateLabel(const char *app, const char *key, int surface,
 
 // 0x10006110
 int __fastcall STATUS_CreateButton(const char *app, const char *key, int surface, int id, int stateFlags,
-                                   int buttonFlags, int callback, void *thisArg, STATUS_ITEM_DESC *desc,
-                                   STATUS_UI_WRAPPER *wrapper)
+                                   int buttonFlags, int callback, void *thisArg, STATUS_ITEM_DESC *desc, UI_2D *wrapper)
 {
     int fontSize;
     int alreadyScaled = 1;
@@ -596,7 +597,7 @@ int __fastcall STATUS_CreateButton(const char *app, const char *key, int surface
                             (surfaceRect.right - surfaceRect.left) / 2, (surfaceRect.bottom - surfaceRect.top) / 2 + 1,
                             5, 0, colors[i], desc->m_text);
     }
-    CButton *button = wrapper->CreateButton(id, &rect, stateFlags, buttonFlags, callback, (dword)thisArg);
+    CButton *button = wrapper->CreateButton(id, &rect, stateFlags, buttonFlags, (UI_NOTIFY)callback, (dword)thisArg);
     desc->m_control = button;
     for (i = 0; i < 4; ++i)
     {

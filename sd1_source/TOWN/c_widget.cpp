@@ -75,7 +75,7 @@ int CScrollBar::Reset()
     return 0;
 }
 
-TWN_2D::~TWN_2D()
+UI_2D::~UI_2D()
 {
     for (int i = 0; i < m_widgetCount; ++i)
     {

@@ -51,10 +51,10 @@ MainMenuWindow::MainMenuWindow()
 // ref 0x10004D70
 MainMenuWindow::~MainMenuWindow()
 {
-    Menu2D *d = m_ui2d;
+    UI_2D *d = m_ui2d;
     if (d)
     {
-        d->~Menu2D();
+        d->~UI_2D();
         operator delete(d);
     }
 }
@@ -64,7 +64,7 @@ void MainMenuWindow::Create()
 {
     char Buffer[256];
 
-    m_ui2d = new Menu2D(g_vapi, 0);
+    m_ui2d = new UI_2D(g_vapi, 0);
     m_backgroundSurface = LoadImageUncached(g_menuPath->GetKey(g_strMainMenu, g_strBackground_4), g_pathPrefix);
     m_offsetX = 0;
     m_offsetY = 0;

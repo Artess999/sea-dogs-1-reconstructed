@@ -18,7 +18,7 @@ int __fastcall ParseTextFormatSlot(const char *app, const char *key, int surface
 int __fastcall ParseTextFormatWithPath(LOCALIZED_PATH *path, const char *app, const char *key, int surface,
                                        UI_FORMAT *format, int x, int y, int flags, int draw);
 int __fastcall CreateLayoutButton(const char *app, const char *key, int surface, int id, int style, int flags,
-                                  int callback, int owner, MENU_UI_SLOT *slot, Menu2D *menu2d);
+                                  int callback, int owner, MENU_UI_SLOT *slot, UI_2D *menu2d);
 int __fastcall RequestScreenSwitch(int screenIndex);
 
 // ---------------------------------------------------------------------------
@@ -46,10 +46,10 @@ CreditsWindow::CreditsWindow()
 // ref 0x10001090
 CreditsWindow::~CreditsWindow()
 {
-    Menu2D *d = m_ui2d;
+    UI_2D *d = m_ui2d;
     if (d)
     {
-        d->~Menu2D();
+        d->~UI_2D();
         operator delete(d);
     }
 }
@@ -57,7 +57,7 @@ CreditsWindow::~CreditsWindow()
 // ref 0x100010C0 (slot 0)
 void CreditsWindow::Create()
 {
-    m_ui2d = new Menu2D(g_vapi, 0);
+    m_ui2d = new UI_2D(g_vapi, 0);
     m_backgroundSurface = LoadImageUncached(g_menuPath->GetKey(g_strCredits, g_strBackground), g_pathPrefix);
     m_offsetX = 0;
     m_offsetY = 0;

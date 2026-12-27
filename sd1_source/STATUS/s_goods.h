@@ -93,14 +93,14 @@ public:
     CEdit *m_editInvText;                  // +0x15448
     CEdit *m_editTovarName;                // +0x1544C
     CEdit *m_editInvChars;                 // +0x15450
-    STATUS_UI_WRAPPER *m_wrapper;          // +0x15454
+    UI_2D *m_wrapper;                      // +0x15454
 };
 
 // Module helpers implemented outside this translation unit (reference addresses).
 // Names/signatures match the shared declarations in s_chest.h / s_ship.h.
 void __fastcall STATUS_EditTextCallback(CEdit *edit, UI_PANEL *panel);  // 0x100068C0
-CScroll *__fastcall STATUS_CreateScroll(const char *app, const char *key, int surface, STATUS_UI_WRAPPER *wrapper,
-                                        int id, void *, int callback,
+CScroll *__fastcall STATUS_CreateScroll(const char *app, const char *key, int surface, UI_2D *wrapper, int id, void *,
+                                        int callback,
                                         void *user);  // 0x10006C90
 void __fastcall LoadTextFromFile(char *fileName, void *buffer,
                                  unsigned int size);         // 0x10012E90

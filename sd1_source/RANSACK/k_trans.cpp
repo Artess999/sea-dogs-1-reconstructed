@@ -49,10 +49,10 @@ RansackTransfer::~RansackTransfer()
 {
     if (m_titleSurface >= 0)
         g_api2d->ReleaseSprite((dword)m_titleSurface);
-    Ransack2D *d = m_ui2d;
+    UI_2D *d = m_ui2d;
     if (d)
     {
-        d->~Ransack2D();
+        d->~UI_2D();
         operator delete(d);
     }
 }
@@ -60,7 +60,7 @@ RansackTransfer::~RansackTransfer()
 // 0x10008160 (slot 0)
 void RansackTransfer::Create()
 {
-    m_ui2d = new Ransack2D(g_api, 0);
+    m_ui2d = new UI_2D(g_api, 0);
     m_backgroundSurface =
         (dword)RansackLoadImage(g_ransackPath->GetKey(g_strTransfer_3, g_strBackground_3), g_pathPrefix);
     m_offsetX = 0;

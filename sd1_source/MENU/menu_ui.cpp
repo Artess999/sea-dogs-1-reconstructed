@@ -266,7 +266,7 @@ int __fastcall ParseTextFormatSlot(const char *app, const char *key, int surface
 
 // 0x10006A40: create a text panel from layout text.
 int __fastcall CreateLayoutTextPanel(const char *app, const char *key, int surface, int id, int callback, int owner,
-                                     Menu2D *menu2d)
+                                     UI_2D *menu2d)
 {
     int scaleFlag = 1;
     int type = -1;
@@ -369,7 +369,8 @@ int __fastcall CreateLayoutTextPanel(const char *app, const char *key, int surfa
     if (shadow)
         DrawImageRect(surface, (int)g_textShadowImage, &rc, 1);
 
-    panel = menu2d->CreateTextPanel(id, &rc, g_menuFont, fontName, fontSize, surface, callback, owner);
+    panel =
+        menu2d->CreateTextPanel(id, &rc, g_menuFont, fontName, fontSize, surface, (UI_NOTIFY)callback, (dword)owner);
     state = (UI_TEXT_PANEL_STATE *)panel;
     state->shadowColor = (dword)color2;
     state->color = (dword)color;
@@ -541,7 +542,7 @@ int __fastcall ParseTextFormat(const char *lpAppName, const char *lpKeyName, int
 
 // 0x100072E0: create a button from a layout descriptor.
 int __fastcall CreateLayoutButton(const char *app, const char *key, int surface, int id, int style, int flags,
-                                  int callback, int owner, MENU_UI_SLOT *slot, Menu2D *menu2d)
+                                  int callback, int owner, MENU_UI_SLOT *slot, UI_2D *menu2d)
 {
     int scaleFlag = 1;
     int fontSize;
@@ -759,7 +760,7 @@ int __fastcall CreateLayoutButton(const char *app, const char *key, int surface,
         }
     }
 
-    widget = menu2d->CreateButton(id, &rc, style, flags, callback, owner);
+    widget = menu2d->CreateButton(id, &rc, style, flags, (UI_NOTIFY)callback, (dword)owner);
     formatBlock->widget = widget;
     state = (UI_BUTTON_STATE *)widget;
     for (i = 0; i < 4; ++i)
@@ -914,7 +915,7 @@ int __fastcall ParseControlEntry(const char *app, const char *key, void *out)
 }
 
 // 0x10007EF0: create an edit box with attached scroll buttons.
-int __fastcall CreateLayoutEditBox(const char *app, const char *key, int surface, Menu2D *menu2d, int id, void *desc,
+int __fastcall CreateLayoutEditBox(const char *app, const char *key, int surface, UI_2D *menu2d, int id, void *desc,
                                    int callback, int owner)
 {
     int selector = -1;
@@ -959,7 +960,7 @@ int __fastcall CreateLayoutEditBox(const char *app, const char *key, int surface
     box.right = xPos + rectA.right;
     box.bottom = top + layout->height;
 
-    edit = menu2d->CreateEditBox(id, &box, 10, callback, owner);
+    edit = menu2d->CreateEditBox(id, &box, 10, (UI_NOTIFY)callback, (dword)owner);
 
     rc1 = rectA;
     OffsetRect(&rc1, layout->xPos, layout->yPos);

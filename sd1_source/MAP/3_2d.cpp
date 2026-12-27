@@ -10,7 +10,7 @@ void __fastcall MapScrollNullCallback(void *sender)
 {
 }
 
-MAP_2D::MAP_2D(VAPI *api, void *cookie)
+UI_2D::UI_2D(VAPI *api, void *cookie)
 {
     g_uiApi = api;
     m_api = api;
@@ -24,16 +24,16 @@ MAP_2D::MAP_2D(VAPI *api, void *cookie)
     m_closeFlag = 0;
     m_viewportX = 0;
     m_viewportY = 0;
-    m_cookie = cookie;
+    m_callback = (UI_NOTIFY)cookie;
 }
 
-void MAP_2D::SetViewport(int x, int y)
+void UI_2D::SetViewport(int x, int y)
 {
     m_viewportX = x;
     m_viewportY = y;
 }
 
-CButton *MAP_2D::CreateButton(int id, RECT *rc, int state, int flags, UI_NOTIFY callback, dword user)
+CButton *UI_2D::CreateButton(int id, RECT *rc, int state, int flags, UI_NOTIFY callback, dword user)
 {
     CButton *button = new CButton((API2D *)m_owner);
     if (!button)
@@ -50,8 +50,8 @@ CButton *MAP_2D::CreateButton(int id, RECT *rc, int state, int flags, UI_NOTIFY 
     return button;
 }
 
-CEdit *MAP_2D::CreateTextPanel(int id, RECT *rc, FONT *font, const char *fontName, int fontSize, int surface,
-                               UI_NOTIFY callback, dword user)
+CEdit *UI_2D::CreateTextPanel(int id, RECT *rc, FONT *font, const char *fontName, int fontSize, int surface,
+                              UI_NOTIFY callback, dword user)
 {
     CEdit *panel = new CEdit;
     if (!panel)
@@ -69,7 +69,7 @@ CEdit *MAP_2D::CreateTextPanel(int id, RECT *rc, FONT *font, const char *fontNam
     return panel;
 }
 
-CScrollBar *MAP_2D::CreateEditBox(int id, RECT *rc, int pageSize, UI_NOTIFY callback, dword user)
+CScrollBar *UI_2D::CreateEditBox(int id, RECT *rc, int pageSize, UI_NOTIFY callback, dword user)
 {
     CScrollBar *scroll = new CScrollBar;
     if (!scroll)
@@ -87,7 +87,7 @@ CScrollBar *MAP_2D::CreateEditBox(int id, RECT *rc, int pageSize, UI_NOTIFY call
     return scroll;
 }
 
-void MAP_2D::AttachEditBoxButtons(CScrollBar *edit, RECT *upRect, RECT *downRect, int state, int flags)
+void UI_2D::AttachEditBoxButtons(CScrollBar *edit, RECT *upRect, RECT *downRect, int state, int flags)
 {
     if (!edit)
         return;
@@ -157,7 +157,7 @@ void MAP_2D::AttachEditBoxButtons(CScrollBar *edit, RECT *upRect, RECT *downRect
     down->SetWidth(60);
 }
 
-int MAP_2D::Reset()
+int UI_2D::Reset()
 {
     int result = m_modal;
     if (result)
@@ -178,7 +178,7 @@ int MAP_2D::Reset()
     return count;
 }
 
-int MAP_2D::SetModal(int mode)
+int UI_2D::SetModal(int mode)
 {
     POINT pt;
     pt.x = 3000;
@@ -210,7 +210,7 @@ int MAP_2D::SetModal(int mode)
     return ProcessEvent(&pt, 512, 3000, 3000);
 }
 
-int MAP_2D::ProcessEvent(POINT *pt, int event, int wParam, int lParam)
+int UI_2D::ProcessEvent(POINT *pt, int event, int wParam, int lParam)
 {
     if (m_widgetCount <= 0)
         return 1;

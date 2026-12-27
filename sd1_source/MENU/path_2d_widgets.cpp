@@ -6,7 +6,7 @@
 // into the widget creation failure paths; the reference calls it out of line.
 
 // 0x1000FEE0
-CButton *Menu2D::CreateButton(int id, RECT *rc, int state, int flags, int callback, int user)
+CButton *UI_2D::CreateButton(int id, RECT *rc, int state, int flags, UI_NOTIFY callback, dword user)
 {
     CButton *w = new CButton((API2D *)m_owner);
     if (!w)
@@ -24,8 +24,8 @@ CButton *Menu2D::CreateButton(int id, RECT *rc, int state, int flags, int callba
 }
 
 // 0x1000FF80
-CEdit *Menu2D::CreateTextPanel(int id, RECT *rc, FONT *font, const char *fontName, int fontSize, int surface,
-                               int callback, int user)
+CEdit *UI_2D::CreateTextPanel(int id, RECT *rc, FONT *font, const char *fontName, int fontSize, int surface,
+                              UI_NOTIFY callback, dword user)
 {
     CEdit *w = new CEdit;
     if (!w)
@@ -44,7 +44,7 @@ CEdit *Menu2D::CreateTextPanel(int id, RECT *rc, FONT *font, const char *fontNam
 }
 
 // 0x10010020
-CScrollBar *Menu2D::CreateEditBox(int id, RECT *rc, int pageSize, int callback, int user)
+CScrollBar *UI_2D::CreateEditBox(int id, RECT *rc, int pageSize, UI_NOTIFY callback, dword user)
 {
     CScrollBar *w = new CScrollBar;
     if (!w)
@@ -63,7 +63,7 @@ CScrollBar *Menu2D::CreateEditBox(int id, RECT *rc, int pageSize, int callback, 
 }
 
 // 0x100100C0
-void Menu2D::AttachEditBoxButtons(CScrollBar *edit, RECT *rc1, RECT *rc2, int state, int baseFlags)
+void UI_2D::AttachEditBoxButtons(CScrollBar *edit, RECT *rc1, RECT *rc2, int state, int baseFlags)
 {
     if (!edit)
         return;

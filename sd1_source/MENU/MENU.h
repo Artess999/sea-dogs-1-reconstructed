@@ -100,7 +100,7 @@ struct MENU_UI_SLOT
 // Shared prefix of KeyControlsWindow and MainMenuWindow (10 button slots,
 // 64 title slots, overlay manager at +0x8680; reference vtable slot 5
 // 0x100024a0 is one shared body for both screens).
-class Menu2D;
+class UI_2D;
 
 class MenuScreenBase : public MenuWindowBase
 {
@@ -109,13 +109,13 @@ public:
 
     MENU_UI_SLOT m_buttonSlots[10];  // +0x0060 .. +0x127F
     MENU_UI_SLOT m_titles[64];       // +0x1280 .. +0x867F
-    Menu2D *m_ui2d;                  // +0x8680
+    UI_2D *m_ui2d;                   // +0x8680
 };
 
 class LOCALIZED_PATH;
 class IDF;
 class WORLD_DATA;
-class Menu2D;
+class UI_2D;
 class FONT;
 class CControl;
 class CButton;

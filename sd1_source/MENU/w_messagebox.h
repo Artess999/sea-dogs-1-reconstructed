@@ -27,7 +27,7 @@ public:
     int m_buttonOrder[5];          // +0x970 .. +0x983 active button ids
     int m_currentButton;           // +0x984 index into m_buttonOrder
     int m_buttonCount;             // +0x988 active button count
-    Menu2D *m_ui2d;                // +0x98C overlay manager
+    UI_2D *m_ui2d;                 // +0x98C overlay manager
     CEdit *m_editControl;          // +0x990 dialog text panel
     dword m_backgroundImage;       // +0x994 dialog background image handle
     RECT m_frameRect;              // +0x998 .. +0x9A7 "fon_rect" dialog frame

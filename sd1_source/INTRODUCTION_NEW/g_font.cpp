@@ -10,25 +10,25 @@
 // ---------------------------------------------------------------------------
 // API2D wrapper (0x838 bytes).
 // ---------------------------------------------------------------------------
-INTRO_API2D_WRAPPER::INTRO_API2D_WRAPPER(VAPI *api, dword cookie)
+UI_2D::UI_2D(VAPI *api, void *cookie)
 {
     g_wrapperApi = (dword)api;
     m_api = api;
     g_wrapperApi2d = (dword)m_api->GetService(m_api->GetLayerId(), 1);
     g_wrapperSound = (dword)m_api->GetService(m_api->GetLayerId(), 3);
     g_serviceApi = (dword)m_api->GetCoreInterface(0xFFFFFFFF);
-    m_curWidget = -1;
+    m_active = -1;
     m_widgetCount = 0;
-    unk_82C = 0;
-    unk_830 = 0;
-    unk_08 = 0;
-    unk_824 = 0;
-    unk_828 = 0;
-    m_cookie = (void *)cookie;
+    m_mouseDown = 0;
+    m_modal = 0;
+    m_closeFlag = 0;
+    m_viewportX = 0;
+    m_viewportY = 0;
+    m_callback = (UI_NOTIFY)cookie;
 }
 
-CEdit *INTRO_API2D_WRAPPER::CreateText(dword controlId, RECT *rect, FONT *font, const char *fontName, int fontSize,
-                                       dword surface, UI_NOTIFY callback, void *user)
+CEdit *UI_2D::CreateTextPanel(int controlId, RECT *rect, FONT *font, const char *fontName, int fontSize, int surface,
+                              UI_NOTIFY callback, dword user)
 {
     CEdit *w = new CEdit;
     if (!w)

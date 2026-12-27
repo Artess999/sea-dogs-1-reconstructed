@@ -146,7 +146,7 @@ public:
     RECT unk_rect_1A8F4;                         // +0x1A8F4
     RECT m_shipSpriteRect;                       // +0x1A904
     RECT m_cannonRect;                           // +0x1A914
-    STATUS_UI_WRAPPER *m_wrapper;                // +0x1A924
+    UI_2D *m_wrapper;                            // +0x1A924
     char m_buyButClass[0x208];                   // +0x1A928 .. +0x1AB2F
     int m_hullPercent;                           // +0x1AB30
     int m_rigPercent;                            // +0x1AB34

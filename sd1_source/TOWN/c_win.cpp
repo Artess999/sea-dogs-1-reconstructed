@@ -21,10 +21,10 @@ void TWN_WINDOW_BASE::NoopArg(int)
 
 TWN_WINDOW::~TWN_WINDOW()
 {
-    TWN_2D *ui2d = m_ui2d;
+    UI_2D *ui2d = m_ui2d;
     if (ui2d)
     {
-        ui2d->~TWN_2D();
+        ui2d->~UI_2D();
         operator delete(ui2d);
     }
     if ((int)m_frameImage >= 0)
@@ -33,7 +33,7 @@ TWN_WINDOW::~TWN_WINDOW()
 
 void TWN_WINDOW::Create()
 {
-    m_ui2d = new TWN_2D(g_api, 0);
+    m_ui2d = new UI_2D(g_api, 0);
     m_frameImage = TWN_CreateImage(g_townPath->GetKey(g_strMessageBox, g_strBackground), g_pathPrefix);
     m_offsetX = 0;
     m_offsetY = 0;

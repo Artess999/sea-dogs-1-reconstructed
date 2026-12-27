@@ -46,7 +46,7 @@ public:
     UI_FORMAT m_lines[0x200];                   // +0x060 .. +0x2E85F line descriptors
     MENU_UI_SLOT m_buttonSlots[10];             // +0x2E860 .. +0x2FA7F ([0] exit button)
     MENU_UI_SLOT m_titles[0x40];                // +0x2FA80 .. +0x36E7F title descriptors
-    Menu2D *m_ui2d;                             // +0x36E80 overlay manager
+    UI_2D *m_ui2d;                              // +0x36E80 overlay manager
     RECT m_viewRect;                            // +0x36E84 "rect_credits"
     int m_scrollPause;                          // +0x36E94 wheel auto-scroll pause (ms)
     int m_defaultDy;                            // +0x36E98 "default_dy" (scaled)

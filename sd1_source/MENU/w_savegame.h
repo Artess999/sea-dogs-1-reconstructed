@@ -78,7 +78,7 @@ public:
     char m_overNameText[0x200];          // +0x21948 "#SaveTOverName#" template
     MENU_UI_SLOT m_buttonSlots[5];       // +0x21B48 0 Exit,1 Save,2 Up,3 Down,4 Delete
     MENU_UI_SLOT m_titles[0x40];         // +0x22458 .. +0x29857 title%d descriptors
-    Menu2D *m_ui2d;                      // +0x29858 overlay manager
+    UI_2D *m_ui2d;                       // +0x29858 overlay manager
     dword m_lastClickTick;               // +0x2985C last click tick
 };  // size 0x29860
 

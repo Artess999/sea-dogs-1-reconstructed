@@ -109,7 +109,7 @@ public:
     RECT m_shipRect;                         // +0x13D2C s_rect
     byte unk_13D3C[0x10];                    // +0x13D3C .. +0x13D4B
     RECT m_shipSpriteRect;                   // +0x13D4C shipsprite_rect
-    Ransack2D *m_ui2d;                       // +0x13D5C
+    UI_2D *m_ui2d;                           // +0x13D5C
     char m_actionFormat[0x300];              // +0x13D60 #RanShip_BuyButClass#
     POINT m_prevPos;                         // +0x14060 .. +0x14067
     POINT m_curPos;                          // +0x14068 .. +0x1406F

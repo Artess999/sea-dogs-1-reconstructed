@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "s_chest.h"
+#include "ui_2d.h"
 
 // Module globals introduced by this translation unit.
 int g_chestGoodsWeight[128];   // 0x100240AC
@@ -116,8 +117,8 @@ void __fastcall STATUS_EditTextCallback(CEdit *edit, UI_PANEL *panel)
 // ---------------------------------------------------------------------------
 // Shared scrollbar creation helper (0x10006C90).
 // ---------------------------------------------------------------------------
-CScroll *__fastcall STATUS_CreateScroll(const char *app, const char *key, int surface, STATUS_UI_WRAPPER *wrapper,
-                                        int id, void *, int callback, void *user)
+CScroll *__fastcall STATUS_CreateScroll(const char *app, const char *key, int surface, UI_2D *wrapper, int id, void *,
+                                        int callback, void *user)
 {
     int value0 = -1;
     int value3;
@@ -198,7 +199,7 @@ CSChest::~CSChest()
 {
     try
     {
-        STATUS_UI_WRAPPER *wrapper = m_wrapper;
+        UI_2D *wrapper = m_wrapper;
         if (wrapper)
         {
             wrapper->ReleaseWidgets();
@@ -226,12 +227,12 @@ void CSChest::Init()
     try
     {
         int buttonFlags = 15;
-        m_wrapper = new STATUS_UI_WRAPPER(g_api, 0);
+        m_wrapper = new UI_2D(g_api, 0);
         const char *background = g_path->GetString(g_strSChest, g_strBackground_0);
         m_backgroundSurface = LoadTextureName(background, g_texturePath);
         m_offsetX = 0;
         m_offsetY = 0;
-        m_wrapper->SetMousePosition(0, 0);
+        m_wrapper->SetViewport(0, 0);
         m_screenRect = g_screenRect;
         m_canvasSurface = (int)CreateSurface(&m_screenRect);
         int workSurface = (int)CreateSurface(&m_screenRect);
@@ -329,7 +330,7 @@ void CSChest::Start()
         }
         m_scroll->SetRange(0, 0, m_inventoryCount);
         m_wrapper->SetModal(0);
-        m_wrapper->UpdateAll();
+        m_wrapper->Reset();
         NewInventorySelect(m_selectedItem);
         m_rebuild = 1;
     }
@@ -361,7 +362,7 @@ dword CSChest::Realize()
         if (m_rebuild)
         {
             BlitImageAuto(m_canvasSurface, m_backgroundSurface, 0, 0, 0);
-            m_wrapper->UpdateAll();
+            m_wrapper->Reset();
             DrawInventory();
             m_rebuild = 0;
             m_redraw = 1;
@@ -394,7 +395,7 @@ dword CSChest::Execute(dword DeltaTime)
         ((CButton *)m_buttons[8].m_control)->SetEnabledState(m_editInvText->m_topLine > 0);
         ((CButton *)m_buttons[9].m_control)
             ->SetEnabledState(m_editInvText->m_topLine + m_editInvText->m_visibleLines < m_editInvText->m_lineCount);
-        m_wrapper->ProcessMessage(&point, 0x113, DeltaTime, 0);
+        m_wrapper->ProcessEvent(&point, 0x113, DeltaTime, 0);
         return 1;
     }
     catch (int errorCode)
@@ -456,7 +457,7 @@ dword CSChest::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                     break;
             }
         }
-        m_wrapper->ProcessMessage(&point, iMsg, wParam, lParam);
+        m_wrapper->ProcessEvent(&point, iMsg, wParam, lParam);
         return 1;
     }
     catch (int errorCode)

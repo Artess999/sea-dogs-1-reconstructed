@@ -64,14 +64,14 @@ public:
     byte pad_ED3C[0x14];            // +0xED3C .. +0xED4F
     CEdit *m_editInventory;         // +0xED50
     CEdit *m_editInvText;           // +0xED54
-    STATUS_UI_WRAPPER *m_wrapper;   // +0xED58
+    UI_2D *m_wrapper;               // +0xED58
 };
 
 // Shared helpers reconstructed from the reference bodies (defined in
 // s_chest.cpp). Other translation units declare these extern themselves.
 void __fastcall STATUS_EditTextCallback(CEdit *edit, UI_PANEL *panel);  // 0x100068C0
-CScroll *__fastcall STATUS_CreateScroll(const char *app, const char *key, int surface, STATUS_UI_WRAPPER *wrapper,
-                                        int id, void *, int callback,
+CScroll *__fastcall STATUS_CreateScroll(const char *app, const char *key, int surface, UI_2D *wrapper, int id, void *,
+                                        int callback,
                                         void *user);           // 0x10006C90
 int __fastcall STATUS_FindShipIndex(STATUS_PLAYER *player);    // 0x10006CF0
 int __fastcall STATUS_CalcCargoWeight(STATUS_PLAYER *player);  // 0x10006E80

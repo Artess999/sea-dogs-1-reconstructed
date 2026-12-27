@@ -28,10 +28,10 @@ MessageBoxWindow::MessageBoxWindow()
 // ref 0x100081E0
 MessageBoxWindow::~MessageBoxWindow()
 {
-    Menu2D *d = m_ui2d;
+    UI_2D *d = m_ui2d;
     if (d)
     {
-        d->~Menu2D();
+        d->~UI_2D();
         operator delete(d);
     }
     if ((int)m_backgroundImage >= 0)
@@ -41,7 +41,7 @@ MessageBoxWindow::~MessageBoxWindow()
 // ref 0x10008220 (slot 0)
 void MessageBoxWindow::Create()
 {
-    m_ui2d = new Menu2D(g_vapi, 0);
+    m_ui2d = new UI_2D(g_vapi, 0);
     m_backgroundImage = LoadImageUncached(g_menuPath->GetKey(g_strMessageBox, g_strBackground_5), g_pathPrefix);
     m_offsetX = 0;
     m_offsetY = 0;

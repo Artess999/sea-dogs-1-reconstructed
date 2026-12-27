@@ -34,10 +34,10 @@ SaveGameWindow::~SaveGameWindow()
         if (m_files[i].icon >= 0)
             g_api2d->ReleaseSprite(m_files[i].icon);
     }
-    Menu2D *d = m_ui2d;
+    UI_2D *d = m_ui2d;
     if (d)
     {
-        d->~Menu2D();
+        d->~UI_2D();
         operator delete(d);
     }
 }
@@ -47,7 +47,7 @@ void SaveGameWindow::Create()
 {
     char Buffer[256];
 
-    m_ui2d = new Menu2D(g_vapi, 0);
+    m_ui2d = new UI_2D(g_vapi, 0);
     m_backgroundSurface = LoadImageUncached(g_menuPath->GetKey(g_strSaveGame_12, g_strBackground_7), g_pathPrefix);
     m_offsetX = 0;
     m_offsetY = 0;

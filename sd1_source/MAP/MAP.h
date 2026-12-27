@@ -49,42 +49,7 @@
 // ---------------------------------------------------------------------------
 // UI 2D manager (0x838 bytes).
 // ---------------------------------------------------------------------------
-class MAP_2D
-{
-public:
-    MAP_2D(VAPI *api, void *cookie);
-    ~MAP_2D();
-
-    void SetViewport(int x, int y);
-    CButton *CreateButton(int id, RECT *rc, int state, int flags, UI_NOTIFY callback, dword user);
-    CEdit *CreateTextPanel(int id, RECT *rc, FONT *font, const char *fontName, int fontSize, int surface,
-                           UI_NOTIFY callback, dword user);
-    CScrollBar *CreateEditBox(int id, RECT *rc, int pageSize, UI_NOTIFY callback, dword user);
-    void AttachEditBoxButtons(CScrollBar *edit, RECT *upRect, RECT *downRect, int state, int flags);
-    int Reset();
-    int SetModal(int mode);
-    int ProcessEvent(POINT *pt, int event, int wParam, int lParam);
-
-    VAPI *m_api;               // +0x000
-    void *m_owner;             // +0x004
-    int m_closeFlag;           // +0x008
-    POINT m_drawPos;           // +0x00C
-    int m_moveX;               // +0x014
-    int m_moveY;               // +0x018
-    CControl *m_widgets[512];  // +0x01C
-    int m_widgetCount;         // +0x81C
-    int m_active;              // +0x820
-    int m_viewportX;           // +0x824
-    int m_viewportY;           // +0x828
-    int m_mouseDown;           // +0x82C
-    int m_modal;               // +0x830
-
-    union
-    {
-        void *m_cookie;  // +0x834
-        void(__fastcall *m_callback)(MAP_2D *self, int arg);
-    };
-};
+#include "ui_2d.h"
 
 // ---------------------------------------------------------------------------
 // UI format structs.
@@ -488,7 +453,7 @@ public:
     byte m_cells[1200][900];
     UI_FORMAT_BLOCK m_buttons[20];
     UI_FORMAT_BLOCK m_titles[64];
-    MAP_2D *m_map2d;
+    UI_2D *m_map2d;
     int m_cachedSeconds;
     int m_cachedMinutes;
     int m_cachedHours;
@@ -549,7 +514,7 @@ extern LOCALIZED_PATH *g_path;              // 0x100559DC
 extern FONT *g_font;                        // 0x10055A08
 extern LOG *g_log;                          // 0x10055114
 extern VAPI_DISPATCH_OBJECT *g_dispatch;    // 0x10020770
-extern SOUND_API *g_sound;                  // 0x10055A38 (MAP_2D UI sound service)
+extern SOUND_API *g_sound;                  // 0x10055A38 (UI_2D UI sound service)
 extern API2D *g_blitApi2d;                  // 0x100781A4
 extern VAPI *g_uiApi;                       // 0x10055A30
 extern API2D *g_uiApi2d;                    // 0x10055A34
@@ -663,10 +628,10 @@ void __fastcall MapBlitRects(int surface, int image, RECT *dst, RECT *src, int f
 int __fastcall MapLayoutPositions(const char *layout, RECT *rect, int *xOut, int *yOut);
 int __fastcall MapParseFormat(const char *app, const char *key, int surface, void *out);
 CEdit *__fastcall MapCreateText(const char *app, const char *key, int surface, int id, UI_NOTIFY callback, dword owner,
-                                MAP_2D *r2d);
+                                UI_2D *r2d);
 int __fastcall MapCreateButton(const char *app, const char *key, int surface, int id, int options, int flags,
-                               UI_NOTIFY callback, dword owner, void *slot, MAP_2D *r2d);
-CScrollBar *__fastcall MapCreateTextBox(const char *app, const char *key, int surface, MAP_2D *r2d, int id, void *desc,
+                               UI_NOTIFY callback, dword owner, void *slot, UI_2D *r2d);
+CScrollBar *__fastcall MapCreateTextBox(const char *app, const char *key, int surface, UI_2D *r2d, int id, void *desc,
                                         UI_NOTIFY callback, dword owner);
 void __fastcall MapFillRect(int image, int id, int left, int top, int right, int bottom, RECT *out);
 void __fastcall MapLoadLayoutRect(const char *app, const char *key, int id, int dx, int dy, int image, RECT *out);

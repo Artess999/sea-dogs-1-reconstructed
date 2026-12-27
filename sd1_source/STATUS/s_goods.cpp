@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "s_goods.h"
+#include "ui_2d.h"
 
 // ---------------------------------------------------------------------------
 // CSGoods construction / destruction
@@ -20,7 +21,7 @@ CSGoods::~CSGoods()
 {
     try
     {
-        STATUS_UI_WRAPPER *wrapper = m_wrapper;
+        UI_2D *wrapper = m_wrapper;
         if (wrapper)
         {
             wrapper->ReleaseWidgets();
@@ -51,11 +52,11 @@ void CSGoods::Init()
 {
     try
     {
-        m_wrapper = new STATUS_UI_WRAPPER(g_api, 0);
+        m_wrapper = new UI_2D(g_api, 0);
         m_backgroundSurface = LoadTextureName(g_path->GetString(g_strSGoods, g_strBackground_1), g_texturePath);
         m_offsetX = 0;
         m_offsetY = 0;
-        m_wrapper->SetMousePosition(0, 0);
+        m_wrapper->SetViewport(0, 0);
         m_screenRect = g_screenRect;
         m_canvasSurface = CreateSurface(&m_screenRect);
         dword backSurface = CreateSurface(&m_screenRect);
@@ -243,7 +244,7 @@ void CSGoods::Start()
         NewTovarSelect(m_selectedIndex);
         m_redrawGoods = 1;
         m_wrapper->SetModal(0);
-        m_wrapper->UpdateAll();
+        m_wrapper->Reset();
         m_rebuild = 1;
     }
     catch (int errorCode)
@@ -267,7 +268,7 @@ dword CSGoods::Realize()
         if (m_rebuild)
         {
             BlitImageAuto(m_canvasSurface, m_backgroundSurface, 0, 0, 0);
-            m_wrapper->UpdateAll();
+            m_wrapper->Reset();
             m_rebuild = 0;
             m_redrawGoods = 1;
             m_redraw = 1;
@@ -403,7 +404,7 @@ dword CSGoods::Execute(dword DeltaTime)
         GetCursorPoint(&point);
         if (g_goodsSelectCounter > 1)
             g_goodsSelectCounter = 0;
-        m_wrapper->ProcessMessage(&point, 275, DeltaTime, 0);
+        m_wrapper->ProcessEvent(&point, 275, DeltaTime, 0);
         return 1;
     }
     catch (int errorCode)
@@ -505,7 +506,7 @@ dword CSGoods::ProcessMessage(dword iMsg, dword wParam, dword lParam)
             }
         }
 
-        m_wrapper->ProcessMessage(&point, iMsg, wParam, lParam);
+        m_wrapper->ProcessEvent(&point, iMsg, wParam, lParam);
         return 1;
     }
     catch (int errorCode)

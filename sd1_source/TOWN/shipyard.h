@@ -197,7 +197,7 @@ public:
     RECT m_shipRect;                     // +0x17468 .. +0x17477
     RECT unk_17478;                      // +0x17478 .. +0x17487
     RECT m_rCannonRect;                  // +0x17488 .. +0x17497
-    TWN_2D *m_ui2d;                      // +0x17498
+    UI_2D *m_ui2d;                       // +0x17498
     char m_buyButClassText[0x100];       // +0x1749C .. +0x1759B
     char m_buyButSellText[0x100];        // +0x1759C .. +0x1769B
     char m_buyButMoneyText[0x100];       // +0x1769C .. +0x1779B

@@ -77,7 +77,7 @@ int CScrollBar::Reset()
     return 0;
 }
 
-Ransack2D::~Ransack2D()
+UI_2D::~UI_2D()
 {
     for (int i = 0; i < m_widgetCount; ++i)
     {

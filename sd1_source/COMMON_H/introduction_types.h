@@ -60,31 +60,10 @@ struct INTRO_VIEW
     dword unk_3C;       // +0x3C
 };
 
-
 // ---------------------------------------------------------------------------
-// API2D wrapper object (0x838 bytes).
+// UI 2D layer (0x838 bytes).
 // ---------------------------------------------------------------------------
-class INTRO_API2D_WRAPPER
-{
-public:
-    INTRO_API2D_WRAPPER(VAPI *api, dword cookie);
-
-    CEdit *CreateText(dword controlId, RECT *rect, FONT *font, const char *fontName, int fontSize, dword surface,
-                      UI_NOTIFY callback, void *user);
-
-    VAPI *m_api;                    // +0x000
-    byte pad_004[4];                // +0x004 .. +0x007
-    dword unk_08;                   // +0x008
-    byte pad_00C[0x10];             // +0x00C .. +0x01B
-    CEdit *m_widgets[512];          // +0x01C .. +0x81B
-    int m_widgetCount;              // +0x81C
-    int m_curWidget;                // +0x820
-    dword unk_824;                  // +0x824
-    dword unk_828;                  // +0x828
-    dword unk_82C;                  // +0x82C
-    dword unk_830;                  // +0x830
-    void *m_cookie;                 // +0x834
-};
+#include "ui_2d.h"
 
 // ---------------------------------------------------------------------------
 // The intro entity (0x34CCC bytes).
@@ -118,7 +97,7 @@ public:
     WORLD_DATA m_data;               // +0x090 .. +0x33913
     INTRO_SIZE m_size;               // +0x33914
     CEdit *m_textBox;                // +0x3391C
-    INTRO_API2D_WRAPPER *m_wrapper;  // +0x33920
+    UI_2D *m_wrapper;                // +0x33920
     VAPI *m_api;                     // +0x33924
     VAPI *m_dispatch;                // +0x33928 core dispatch interface (GetCoreInterface(-1))
     API2D *m_api2d;                  // +0x3392C

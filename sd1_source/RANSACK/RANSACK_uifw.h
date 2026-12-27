@@ -42,7 +42,7 @@ int __fastcall RansackParseFormat(const char *app, const char *key, int surface,
 
 // 0x100035F0
 int __fastcall RansackCreateText(const char *app, const char *key, int surface, int tag, int callback, int owner,
-                                 Ransack2D *r2d);
+                                 UI_2D *r2d);
 
 // 0x10003970
 int __fastcall RansackParseFormatEx(const char *app, const char *key, int surface, void *out, int offsetX, int offsetY,
@@ -50,13 +50,13 @@ int __fastcall RansackParseFormatEx(const char *app, const char *key, int surfac
 
 // 0x10003E40
 int __fastcall RansackCreateButton(const char *app, const char *key, int surface, int id, int style, int widgetFlags,
-                                   int callback, int owner, void *slot, Ransack2D *r2d);
+                                   int callback, int owner, void *slot, UI_2D *r2d);
 
 // 0x10004610
 int __fastcall RansackDrawTextBlock(CEdit *panel, RansackWindow *window);
 
 // 0x100049E0
-int __fastcall RansackCreateTextBox(const char *app, const char *key, void *surface, Ransack2D *r2d, int id, void *desc,
+int __fastcall RansackCreateTextBox(const char *app, const char *key, void *surface, UI_2D *r2d, int id, void *desc,
                                     int callback, int owner);
 
 #endif

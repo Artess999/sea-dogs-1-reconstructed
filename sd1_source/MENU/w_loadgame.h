@@ -52,7 +52,7 @@ public:
     RECT m_fileTextRect;                 // +0x21520 "FileTextRect"
     MENU_UI_SLOT m_buttonSlots[5];       // +0x21530 .. +0x21E3F: 0 Exit,1 Load,2 Up,3 Down,4 Delete
     MENU_UI_SLOT m_titles[0x40];         // +0x21E40 .. +0x2923F title%d descriptors
-    Menu2D *m_ui2d;                      // +0x29240 overlay manager
+    UI_2D *m_ui2d;                       // +0x29240 overlay manager
     char m_deleteFormat[0x400];          // +0x29244 "#SaveTDelete#" template
     dword m_lastClickTick;               // +0x29644 last click/double-click tick
 };  // size 0x29648

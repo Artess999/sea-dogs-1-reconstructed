@@ -3,7 +3,7 @@
 
 #include "RANSACK.h"
 
-class Ransack2D;
+class UI_2D;
 class CButton;
 class CEdit;
 
@@ -117,7 +117,7 @@ public:
     int m_buttonOrder[5];             // +0x970 .. +0x983 active button ids
     int m_currentButton;              // +0x984 index into m_buttonOrder
     int m_buttonCount;                // +0x988 active button count
-    Ransack2D *m_ui2d;                // +0x98C
+    UI_2D *m_ui2d;                    // +0x98C
     CEdit *m_editControl;             // +0x990 dialog text control
     dword m_frameImage;               // +0x994 created image handle (-1)
 

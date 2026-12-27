@@ -210,7 +210,7 @@ int __fastcall RansackParseFormat(const char *app, const char *key, int surface,
 
 // 0x100035F0
 int __fastcall RansackCreateText(const char *app, const char *key, int surface, int tag, int callback, int owner,
-                                 Ransack2D *r2d)
+                                 UI_2D *r2d)
 {
     int scaleFlag = 1;
     int type = -1;
@@ -309,7 +309,8 @@ int __fastcall RansackCreateText(const char *app, const char *key, int surface, 
     if (shadow)
         RansackBlitRect(surface, (int)g_shadowImage, &rc, 1);
 
-    panel = r2d->CreateTextPanel(tag, &rc, g_ransackFont, fontName, fontSize, surface, callback, owner);
+    panel =
+        r2d->CreateTextPanel(tag, &rc, g_ransackFont, fontName, fontSize, surface, (UI_NOTIFY)callback, (dword)owner);
     state = reinterpret_cast<UI_TEXT_PANEL_STATE *>(panel);
     state->shadowColor = (dword)color2;
     state->color = (dword)color;
@@ -466,7 +467,7 @@ int __fastcall RansackParseFormatEx(const char *app, const char *key, int surfac
 
 // 0x10003E40
 int __fastcall RansackCreateButton(const char *app, const char *key, int surface, int id, int style, int widgetFlags,
-                                   int callback, int owner, void *slot, Ransack2D *r2d)
+                                   int callback, int owner, void *slot, UI_2D *r2d)
 {
     int scaleFlag = 1;
     int fontSize;
@@ -681,7 +682,7 @@ int __fastcall RansackCreateButton(const char *app, const char *key, int surface
         }
     }
 
-    widget = r2d->CreateButton(id, &rc, style, widgetFlags, callback, owner);
+    widget = r2d->CreateButton(id, &rc, style, widgetFlags, (UI_NOTIFY)callback, (dword)owner);
     formatDesc->widget = widget;
     buttonState = reinterpret_cast<UI_BUTTON_STATE *>(widget);
     for (i = 0; i < 4; ++i)
@@ -833,7 +834,7 @@ int __fastcall RansackDrawTextBlock(CEdit *panel, RansackWindow *window)
 }
 
 // 0x100049E0
-int __fastcall RansackCreateTextBox(const char *app, const char *key, void *surface, Ransack2D *r2d, int id, void *desc,
+int __fastcall RansackCreateTextBox(const char *app, const char *key, void *surface, UI_2D *r2d, int id, void *desc,
                                     int callback, int owner)
 {
     int selector = -1;
@@ -880,7 +881,7 @@ int __fastcall RansackCreateTextBox(const char *app, const char *key, void *surf
     box.right = xPos + rectA.right;
     box.bottom = top + layout->height;
 
-    edit = r2d->CreateEditBox(id, &box, 10, callback, owner);
+    edit = r2d->CreateEditBox(id, &box, 10, (UI_NOTIFY)callback, (dword)owner);
 
     rc1 = rectA;
     OffsetRect(&rc1, layout->xPos, layout->yPos);

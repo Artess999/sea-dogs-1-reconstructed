@@ -25,10 +25,10 @@ int TWN_TRADE::Activate()
 // 0x1000A780
 TWN_TRADE::~TWN_TRADE()
 {
-    TWN_2D *ui2d = m_ui2d;
+    UI_2D *ui2d = m_ui2d;
     if (ui2d)
     {
-        ui2d->~TWN_2D();
+        ui2d->~UI_2D();
         operator delete(ui2d);
     }
     if (m_goodsSurface >= 0)
@@ -40,7 +40,7 @@ void TWN_TRADE::Create()
 {
     char Buffer[256];
 
-    m_ui2d = new TWN_2D(g_api, 0);
+    m_ui2d = new UI_2D(g_api, 0);
     m_backgroundSurface =
         static_cast<dword>(TWN_CreateImage(g_townPath->GetKey(g_strTrade_2, g_strBackground_3), g_pathPrefix));
 

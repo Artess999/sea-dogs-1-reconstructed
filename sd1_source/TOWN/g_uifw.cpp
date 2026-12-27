@@ -210,7 +210,7 @@ int __fastcall TWN_ParseFormat(const char *app, const char *key, int surface, vo
 
 // 0x100035F0
 int __fastcall TWN_CreateText(const char *app, const char *key, int surface, int tag, int callback, int owner,
-                              TWN_2D *r2d)
+                              UI_2D *r2d)
 {
     int scaleFlag = 1;
     int type = -1;
@@ -309,7 +309,7 @@ int __fastcall TWN_CreateText(const char *app, const char *key, int surface, int
     if (shadow)
         TWN_BlitRect(surface, (int)g_transparentOverlay, &rc, 1);
 
-    panel = r2d->CreateTextPanel(tag, &rc, g_townFont, fontName, fontSize, surface, callback, owner);
+    panel = r2d->CreateTextPanel(tag, &rc, g_townFont, fontName, fontSize, surface, (UI_NOTIFY)callback, (dword)owner);
     state = reinterpret_cast<UI_TEXT_PANEL_STATE *>(panel);
     state->shadowColor = (dword)color2;
     state->color = (dword)color;
@@ -465,7 +465,7 @@ int __fastcall TWN_ParseFormatEx(const char *app, const char *key, int surface, 
 
 // 0x10003E40
 int __fastcall TWN_CreateButton(const char *app, const char *key, int surface, int id, int style, int widgetFlags,
-                                int callback, int owner, void *slot, TWN_2D *r2d)
+                                int callback, int owner, void *slot, UI_2D *r2d)
 {
     int scaleFlag = 1;
     int fontSize;
@@ -678,7 +678,7 @@ int __fastcall TWN_CreateButton(const char *app, const char *key, int surface, i
         }
     }
 
-    widget = r2d->CreateButton(id, &rc, style, widgetFlags, callback, owner);
+    widget = r2d->CreateButton(id, &rc, style, widgetFlags, (UI_NOTIFY)callback, (dword)owner);
     formatDesc->widget = widget;
     buttonState = reinterpret_cast<UI_BUTTON_STATE *>(widget);
     for (i = 0; i < 4; ++i)
@@ -829,7 +829,7 @@ int __fastcall TWN_DrawTextBlock(CEdit *panel, TWN_WINDOW *window)
 }
 
 // 0x1000A420
-int __fastcall TWN_CreateTextBox(const char *app, const char *key, void *surface, TWN_2D *r2d, int id, void *desc,
+int __fastcall TWN_CreateTextBox(const char *app, const char *key, void *surface, UI_2D *r2d, int id, void *desc,
                                  int callback, int owner)
 {
     int selector = -1;
@@ -879,7 +879,7 @@ int __fastcall TWN_CreateTextBox(const char *app, const char *key, void *surface
     box.right = xPos + rectA.right;
     box.bottom = top + height;
 
-    edit = r2d->CreateEditBox(id, &box, 10, callback, owner);
+    edit = r2d->CreateEditBox(id, &box, 10, (UI_NOTIFY)callback, (dword)owner);
 
     rc1 = rectA;
     OffsetRect(&rc1, layout->xPos, layout->yPos);

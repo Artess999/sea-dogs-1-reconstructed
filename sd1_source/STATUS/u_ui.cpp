@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "STATUS.h"
+#include "ui_2d.h"
 
 // ---------------------------------------------------------------------------
 // STATUS_UI_MANAGER (0x50 bytes at 0x100242C8)
@@ -253,10 +254,10 @@ dword STATUS_UI_MANAGER::Dispatch(dword iMsg, dword wParam, dword lParam)
 }
 
 // ---------------------------------------------------------------------------
-// STATUS_UI_WRAPPER (0x838 bytes)
+// UI_2D (0x838 bytes)
 // ---------------------------------------------------------------------------
 // 0x100110F0
-STATUS_UI_WRAPPER::STATUS_UI_WRAPPER(VAPI *api, dword cookie)
+UI_2D::UI_2D(VAPI *api, void *cookie)
 {
     g_uiApi = api;
     m_api = api;
@@ -271,23 +272,23 @@ STATUS_UI_WRAPPER::STATUS_UI_WRAPPER(VAPI *api, dword cookie)
     m_closeFlag = 0;
     m_viewportX = 0;
     m_viewportY = 0;
-    m_user = cookie;
+    m_callback = (UI_NOTIFY)cookie;
 }
 
 // 0x100111F0
-void STATUS_UI_WRAPPER::SetMousePosition(dword x, dword y)
+void UI_2D::SetViewport(int x, int y)
 {
-    m_viewportX = (int)x;
-    m_viewportY = (int)y;
+    m_viewportX = x;
+    m_viewportY = y;
 }
 
 // 0x10011210
-CButton *STATUS_UI_WRAPPER::CreateButton(dword id, RECT *rect, int state, int flags, dword callback, dword user)
+CButton *UI_2D::CreateButton(int id, RECT *rect, int state, int flags, UI_NOTIFY callback, dword user)
 {
     CButton *button = new CButton((API2D *)m_owner);
     if (!button)
         return 0;
-    if (!button->Setup(id, rect, state, flags, (UI_NOTIFY)callback, user))
+    if (!button->Setup((dword)id, rect, (dword)state, (dword)flags, callback, user))
     {
         delete button;
         return 0;
@@ -299,14 +300,14 @@ CButton *STATUS_UI_WRAPPER::CreateButton(dword id, RECT *rect, int state, int fl
 }
 
 // 0x10011300
-CEdit *STATUS_UI_WRAPPER::CreateEdit(dword id, RECT *rect, FONT *font, const char *fontName, int fontSize,
-                                     dword surface, int callback, int user)
+CEdit *UI_2D::CreateTextPanel(int id, RECT *rect, FONT *font, const char *fontName, int fontSize, int surface,
+                              UI_NOTIFY callback, dword user)
 {
     CEdit *edit = new CEdit();
     if (!edit)
         return 0;
     edit->m_font = font;
-    if (!edit->Setup(id, rect, fontName, fontSize, surface, (UI_NOTIFY)callback, (dword)user))
+    if (!edit->Setup((dword)id, rect, fontName, fontSize, (dword)surface, callback, user))
     {
         delete edit;
         return 0;
@@ -318,7 +319,7 @@ CEdit *STATUS_UI_WRAPPER::CreateEdit(dword id, RECT *rect, FONT *font, const cha
 }
 
 // 0x10011400
-CScroll *STATUS_UI_WRAPPER::CreateCustomControl(dword id, RECT *rect, int pageSize, int orientation, int user)
+CScroll *UI_2D::CreateCustomControl(dword id, RECT *rect, int pageSize, int orientation, int user)
 {
     CScroll *customControl = new CScroll();
     if (!customControl)
@@ -336,7 +337,7 @@ CScroll *STATUS_UI_WRAPPER::CreateCustomControl(dword id, RECT *rect, int pageSi
 }
 
 // 0x100114F0
-int STATUS_UI_WRAPPER::RemoveWidget(CControl *widget)
+int UI_2D::SelectWidget(CControl *widget)
 {
     int active = m_active;
     if (active >= 0)
@@ -369,34 +370,37 @@ int STATUS_UI_WRAPPER::RemoveWidget(CControl *widget)
 }
 
 // 0x10011550
-void STATUS_UI_WRAPPER::UpdateAll()
+int UI_2D::Reset()
 {
-    if (m_modal)
+    int result = m_modal;
+    if (result)
     {
         m_closeFlag = 1;
-        return;
+        return result;
     }
-    UI_NOTIFY callback = (UI_NOTIFY)m_user;
+    UI_NOTIFY callback = m_callback;
     if (callback)
         callback(this, 0);
-    int i;
-    for (i = 0; i < m_widgetCount; ++i)
+    int count = m_widgetCount;
+    for (int i = 0; i < count; ++i)
     {
         m_widgets[i]->m_result = 0;
         m_widgets[i]->Update();
+        count = m_widgetCount;
     }
     m_closeFlag = 0;
+    return count;
 }
 
 // 0x100115B0
-dword STATUS_UI_WRAPPER::SetModal(dword modal)
+int UI_2D::SetModal(int mode)
 {
     POINT pt;
     pt.x = 3000;
     pt.y = 3000;
-    if (!modal && m_modal == 1)
+    if (!mode && m_modal == 1)
     {
-        UI_NOTIFY callback = (UI_NOTIFY)m_user;
+        UI_NOTIFY callback = m_callback;
         m_modal = 0;
         if (callback)
             callback(this, 0);
@@ -406,11 +410,10 @@ dword STATUS_UI_WRAPPER::SetModal(dword modal)
         }
         else
         {
-            callback = (UI_NOTIFY)m_user;
+            callback = m_callback;
             if (callback)
                 callback(this, 0);
-            int i;
-            for (i = 0; i < m_widgetCount; ++i)
+            for (int i = 0; i < m_widgetCount; ++i)
             {
                 m_widgets[i]->m_result = 0;
                 m_widgets[i]->Update();
@@ -418,12 +421,12 @@ dword STATUS_UI_WRAPPER::SetModal(dword modal)
             m_closeFlag = 0;
         }
     }
-    m_modal = (int)modal;
-    return ProcessMessage(&pt, 512, 3000, 3000);
+    m_modal = mode;
+    return ProcessEvent(&pt, 512, 3000, 3000);
 }
 
 // 0x10011670
-dword STATUS_UI_WRAPPER::ProcessMessage(POINT *point, dword msg, dword wParam, dword lParam)
+int UI_2D::ProcessEvent(POINT *point, int event, int wParam, int lParam)
 {
     if (m_widgetCount <= 0)
         return 1;
@@ -438,7 +441,7 @@ dword STATUS_UI_WRAPPER::ProcessMessage(POINT *point, dword msg, dword wParam, d
 
     if (m_closeFlag)
     {
-        UI_NOTIFY callback = (UI_NOTIFY)m_user;
+        UI_NOTIFY callback = m_callback;
         if (callback)
             callback(this, 0);
         int i;
@@ -451,7 +454,7 @@ dword STATUS_UI_WRAPPER::ProcessMessage(POINT *point, dword msg, dword wParam, d
     }
 
     int i;
-    switch (msg)
+    switch ((unsigned int)event)
     {
         case WM_LBUTTONDOWN:
             m_mouseDown = 1;
@@ -541,7 +544,7 @@ dword STATUS_UI_WRAPPER::ProcessMessage(POINT *point, dword msg, dword wParam, d
             break;
         default:
             if (m_active >= 0)
-                m_widgets[m_active]->ProcessMessage((int *)&p, msg, wParam, lParam);
+                m_widgets[m_active]->ProcessMessage((int *)&p, event, wParam, lParam);
             break;
     }
 

@@ -23,7 +23,7 @@ void CMainMap::Init()
         int pixelWidth;
         int tileY, xCell;
 
-        m_map2d = new MAP_2D(g_api, 0);
+        m_map2d = new UI_2D(g_api, 0);
         m_backgroundSurface = MapLoadImage(g_path->GetKey(g_mainMapSectionBackground, g_backgroundKey), ReturnedString);
         m_offsetX = 0;
         m_offsetY = 0;

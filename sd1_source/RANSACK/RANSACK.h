@@ -31,7 +31,7 @@ class SOUND_API;
 // ---------------------------------------------------------------------------
 class RansackPath;
 class WORLD_DATA;
-class Ransack2D;
+class UI_2D;
 class FONT;
 class CControl;
 class CButton;

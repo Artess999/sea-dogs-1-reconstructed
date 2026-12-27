@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "s_stuff.h"
+#include "ui_2d.h"
 
 static STUFF_PLAYER_VIEW *PlayerView(STATUS_PLAYER *player)
 {
@@ -24,7 +25,7 @@ CSStuff::CSStuff()
 // 0x1000BC80
 CSStuff::~CSStuff()
 {
-    STATUS_UI_WRAPPER *wrapper = m_wrapper;
+    UI_2D *wrapper = m_wrapper;
     if (wrapper)
     {
         wrapper->ReleaseWidgets();
@@ -38,12 +39,12 @@ void CSStuff::Init()
     int buttonFlags = 15;
     try
     {
-        m_wrapper = new STATUS_UI_WRAPPER(g_api, 0);
+        m_wrapper = new UI_2D(g_api, 0);
         const char *background = g_path->GetString(g_strSStuff_28, g_strBackground_3);
         m_backgroundSurface = LoadTextureName(background, g_texturePath);
         m_offsetX = 0;
         m_offsetY = 0;
-        m_wrapper->SetMousePosition(0, 0);
+        m_wrapper->SetViewport(0, 0);
         m_screenRect = g_screenRect;
         m_canvasSurface = (int)CreateSurface(&m_screenRect);
         int workSurface = (int)CreateSurface(&m_screenRect);
@@ -546,7 +547,7 @@ dword CSStuff::Realize()
             BlitImageAuto(m_canvasSurface, m_backgroundSurface, 0, 0, 0);
             DrawSkills();
             DrawCrew();
-            m_wrapper->UpdateAll();
+            m_wrapper->Reset();
 
             STATUS_LABEL_DESC label;
             STATUS_CreateLabel(g_strSStuff_88, g_strKeyCaptain, m_canvasSurface, &label, 0, 0, 1, 0);
@@ -639,7 +640,7 @@ dword CSStuff::Execute(dword DeltaTime)
         GetCursorPoint(&pt);
         BOOL enabled = PlayerView(g_player)->m_freeSkillPoints > 0;
         ((CButton *)m_buttons[6].m_control)->SetEnabledState(enabled);
-        m_wrapper->ProcessMessage(&pt, 0x113, DeltaTime, 0);
+        m_wrapper->ProcessEvent(&pt, 0x113, DeltaTime, 0);
         return 1;
     }
     catch (int errorCode)
@@ -691,7 +692,7 @@ dword CSStuff::ProcessMessage(dword iMsg, dword wParam, dword lParam)
     {
         POINT pt;
         GetCursorPoint(&pt);
-        m_wrapper->ProcessMessage(&pt, iMsg, wParam, lParam);
+        m_wrapper->ProcessEvent(&pt, iMsg, wParam, lParam);
         if (iMsg <= WM_LBUTTONDOWN)
         {
             if (iMsg != WM_LBUTTONDOWN)

@@ -58,7 +58,7 @@ inline const char *WORLD_DATA::GetField(int index, const char *name)
 
 typedef void(__fastcall *TOWN_WINDOW_CALLBACK)(dword arg, dword button);
 
-class TWN_2D;
+class UI_2D;
 
 class TWN_WINDOW_BASE
 {
@@ -161,7 +161,7 @@ public:
     int m_buttonOrder[5];
     int m_currentButton;
     int m_buttonCount;
-    TWN_2D *m_ui2d;
+    UI_2D *m_ui2d;
     CEdit *m_editControl;
     dword m_frameImage;
 
@@ -184,48 +184,7 @@ public:
 // 2D manager / font / path.
 // ---------------------------------------------------------------------------
 
-class TWN_2D
-{
-public:
-    TWN_2D(VAPI *api, void *cookie);
-    ~TWN_2D();
-
-    void SetViewport(int x, int y);
-    CButton *CreateButton(int id, RECT *rc, int state, int flags, int callback, int userData);
-    CEdit *CreateTextPanel(int tag, RECT *rc, FONT *font, const char *fontName, int fontSize, int surface, int callback,
-                           int user);
-    CScrollBar *CreateEditBox(int id, RECT *rc, int pageSize, int callback, int userData);
-    void AttachEditBoxButtons(CScrollBar *edit, RECT *rc1, RECT *rc2, int state, int extraFlags);
-    int Reset();
-    int SetModal(int mode);
-    int ProcessEvent(POINT *pt, int event, int wParam, int lParam);
-
-    VAPI *m_api;                  // +0x000
-    void *m_owner;                // +0x004
-    int m_closeFlag;              // +0x008
-    POINT m_drawPos;              // +0x00C
-    int m_moveX;                  // +0x014
-    int m_moveY;                  // +0x018
-    CControl *m_widgets[512];     // +0x01C .. +0x81B
-    int m_widgetCount;            // +0x81C
-    int m_active;                 // +0x820
-    int m_viewportX;              // +0x824
-    int m_viewportY;              // +0x828
-    int m_mouseDown;              // +0x82C
-    int m_modal;                  // +0x830
-
-    union
-    {
-        void *m_cookie;  // +0x834
-        void(__fastcall *m_callback)(TWN_2D *self, int arg);
-    };
-};
-
-
-
-
-
-
+#include "ui_2d.h"
 
 struct TWN_UI_MANAGER
 {
@@ -268,13 +227,13 @@ void __fastcall TWN_LoadLayoutRect(const char *app, const char *key, int id, int
 int __fastcall TWN_LayoutPositions(const char *layout, RECT *rect, int *xOut, int *yOut);
 int __fastcall TWN_ParseFormat(const char *app, const char *key, int surface, void *out);
 int __fastcall TWN_CreateText(const char *app, const char *key, int surface, int tag, int callback, int owner,
-                              TWN_2D *r2d);
+                              UI_2D *r2d);
 int __fastcall TWN_ParseFormatEx(const char *app, const char *key, int surface, void *out, int offsetX, int offsetY,
                                  int flags, int draw);
 int __fastcall TWN_CreateButton(const char *app, const char *key, int surface, int id, int style, int widgetFlags,
-                                int callback, int owner, void *slot, TWN_2D *r2d);
+                                int callback, int owner, void *slot, UI_2D *r2d);
 int __fastcall TWN_DrawTextBlock(CEdit *panel, TWN_WINDOW *window);
-int __fastcall TWN_CreateTextBox(const char *app, const char *key, void *surface, TWN_2D *r2d, int id, void *desc,
+int __fastcall TWN_CreateTextBox(const char *app, const char *key, void *surface, UI_2D *r2d, int id, void *desc,
                                  int callback, int owner);
 
 long __cdecl TWN_DrawText(FONT *font, char *face, int size, int surface, int x, int y, int flags, int flags2,

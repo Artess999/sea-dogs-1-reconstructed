@@ -96,7 +96,7 @@ public:
     char m_textCrewHire[0x200];               // +0x1235C .. +0x1255B
     char m_textCrewFire[0x200];               // +0x1255C .. +0x1275B
     char m_textCrewPrice[0x200];              // +0x1275C .. +0x1295B
-    STATUS_UI_WRAPPER *m_wrapper;             // +0x1295C
+    UI_2D *m_wrapper;                         // +0x1295C
     RECT m_officerRowRects[6];                // +0x12960 .. +0x129BF
     int m_selectedOfficer;                    // +0x129C0
     STATUS_LABEL_DESC m_labelOfficerName;     // +0x129C4 .. +0x12B37

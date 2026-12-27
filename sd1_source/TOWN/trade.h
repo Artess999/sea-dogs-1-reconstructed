@@ -140,7 +140,7 @@ public:
     CEdit *m_editShipName;              // +0x10208
     CEdit *m_editShopName;              // +0x1020C
     dword pad_10210;                    // +0x10210
-    TWN_2D *m_ui2d;                     // +0x10214
+    UI_2D *m_ui2d;                      // +0x10214
 };
 
 void __fastcall TwnTradeButtonNotify(CButton *button, TWN_TRADE *trade);

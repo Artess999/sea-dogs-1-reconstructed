@@ -68,10 +68,10 @@ OptionsWindow::OptionsWindow()
 // ref 0x10008DD0
 OptionsWindow::~OptionsWindow()
 {
-    Menu2D *d = m_ui2d;
+    UI_2D *d = m_ui2d;
     if (d)
     {
-        d->~Menu2D();
+        d->~UI_2D();
         operator delete(d);
     }
 }
@@ -79,7 +79,7 @@ OptionsWindow::~OptionsWindow()
 // ref 0x10008E00 (slot 0)
 void OptionsWindow::Create()
 {
-    m_ui2d = new Menu2D(g_vapi, 0);
+    m_ui2d = new UI_2D(g_vapi, 0);
     m_backgroundSurface = LoadImageUncached(g_menuPath->GetKey(g_strOptions, g_strBackground_6), g_pathPrefix);
     m_offsetX = 0;
     m_offsetY = 0;

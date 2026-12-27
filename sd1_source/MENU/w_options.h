@@ -59,7 +59,7 @@ public:
     int m_resolutionCount;                      // +0x150
     MENU_UI_SLOT m_slots[92];                   // +0x154 .. +0xA813 ids 0..91
     MENU_UI_SLOT m_titleSlots[64];              // +0xA814 .. +0x11C13 title%d descriptors
-    Menu2D *m_ui2d;                             // +0x11C14 overlay manager
+    UI_2D *m_ui2d;                              // +0x11C14 overlay manager
     dword unk_11C18;                            // +0x11C18 (not referenced by methods)
     int m_toggle[8];                            // +0x11C1C .. +0x11C3B check states
     byte unk_11C3C[0x150];                      // +0x11C3C .. +0x11D8B (not referenced)

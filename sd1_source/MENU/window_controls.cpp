@@ -28,10 +28,10 @@ KeyControlsWindow::KeyControlsWindow()
 // ref 0x10001DA0
 KeyControlsWindow::~KeyControlsWindow()
 {
-    Menu2D *d = m_ui2d;
+    UI_2D *d = m_ui2d;
     if (d)
     {
-        d->~Menu2D();
+        d->~UI_2D();
         operator delete(d);
     }
 }
@@ -39,7 +39,7 @@ KeyControlsWindow::~KeyControlsWindow()
 // ref 0x10001DD0 (slot 0)
 void KeyControlsWindow::Create()
 {
-    m_ui2d = new Menu2D(g_vapi, 0);
+    m_ui2d = new UI_2D(g_vapi, 0);
     g_keyTable = VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 0xBD4, 5, 0, 0);
     m_backgroundSurface = LoadImageUncached(g_menuPath->GetKey(g_strKeyControls, g_strBackground_2), g_pathPrefix);
     m_offsetX = 0;

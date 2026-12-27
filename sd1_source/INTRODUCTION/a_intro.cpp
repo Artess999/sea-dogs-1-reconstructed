@@ -93,7 +93,7 @@ dword INTRODUCTION::Init(void *api)
     m_api->SetupCursor(2, 0);
     m_dispatch->Send_Message(0x205, 5, 0, g_strSll, strlen(g_strMain_2) + 1, (dword)g_strMain, 2, 100);
     m_textBox = 0;
-    m_wrapper = new INTRO_API2D_WRAPPER(m_api, 0);
+    m_wrapper = new UI_2D(m_api, 0);
     LoadConfig(-1);
 
     m_fadeA = 0.0f;
@@ -314,7 +314,7 @@ int INTRODUCTION::LoadConfig(int recordIndex)
     m_rectB.top = 0;
 
     CEdit *textBox =
-        m_wrapper->CreateText(0, &rect, m_font, m_fontName, m_fontSize, m_surfaceA, IgnoreTextNotify, this);
+        m_wrapper->CreateTextPanel(0, &rect, m_font, m_fontName, m_fontSize, m_surfaceA, IgnoreTextNotify, (dword)this);
     textBox->m_color = fontColor;
     m_textBox = textBox;
     idf.Close();

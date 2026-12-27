@@ -5,6 +5,7 @@
 #include <string.h>
 #include "STATUS.h"
 #include "sound_api.h"
+#include "ui_2d.h"
 
 // ---------------------------------------------------------------------------
 // CControl (0x17C bytes)
@@ -67,7 +68,7 @@ CControl::~CControl()
 }
 
 // 0x10011190
-void STATUS_UI_WRAPPER::ReleaseWidgets()
+void UI_2D::ReleaseWidgets()
 {
     int i;
     for (i = 0; i < m_widgetCount; ++i)

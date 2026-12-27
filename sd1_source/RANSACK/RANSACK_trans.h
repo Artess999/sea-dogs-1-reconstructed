@@ -136,7 +136,7 @@ public:
     CEdit *m_editEnemyCapacity;             // +0xFA3C
     CEdit *m_editShipDesc;                  // +0xFA40
     CEdit *m_editShopDesc;                  // +0xFA44
-    Ransack2D *m_ui2d;                      // +0xFA48
+    UI_2D *m_ui2d;                          // +0xFA48
 };
 
 void __fastcall RansackTransferButtonNotify(CButton *button,
