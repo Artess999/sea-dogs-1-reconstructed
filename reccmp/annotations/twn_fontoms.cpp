@@ -12,15 +12,15 @@
 // FUNCTION: twn_fontoms 0x10001060 SYMBOL
 // ??_ETWN_FONTOMS_BASE@@UAEPAXI@Z
 // FUNCTION: twn_fontoms 0x10001080 SYMBOL
-// ?Init@Entity@@UAEKPAX@Z
+// ?Init@Entity@@UAEHPAX@Z
 // FUNCTION: twn_fontoms 0x10001090 SYMBOL
 // ?Realize@Entity@@UAEJKJ@Z
 // FUNCTION: twn_fontoms 0x100010a0 SYMBOL
-// ?ProcessMessage@Entity@@UAEKKKK@Z
+// ?ProcessMessage@Entity@@UAEJKKK@Z
 // FUNCTION: twn_fontoms 0x100010b0 SYMBOL
-// ?Init@TWN_FONTOMS_BASE@@UAEKPAX@Z
+// ?Init@TWN_FONTOMS_BASE@@UAEHPAX@Z
 // FUNCTION: twn_fontoms 0x100010c0 SYMBOL
-// ?Execute@TWN_FONTOMS_BASE@@UAEKK@Z
+// ?Execute@TWN_FONTOMS_BASE@@UAEJK@Z
 // FUNCTION: twn_fontoms 0x100010d0 SYMBOL
 // ?SetAllValues@TWN_FONTOMS_BASE@@UAEKMMMMMM@Z
 // FUNCTION: twn_fontoms 0x10001120 SYMBOL
@@ -56,11 +56,11 @@
 // FUNCTION: twn_fontoms 0x100016c0 SYMBOL
 // ??0TWN_FONTOMS@@QAE@XZ
 // FUNCTION: twn_fontoms 0x100016e0 SYMBOL
-// ?Init@TWN_FONTOMS@@UAEKPAX@Z
+// ?Init@TWN_FONTOMS@@UAEHPAX@Z
 // FUNCTION: twn_fontoms 0x10001890 SYMBOL
-// ?ProcessMessage@TWN_FONTOMS@@UAEKPAE@Z
+// ?ProcessMessage@TWN_FONTOMS@@UAEJPAE@Z
 // FUNCTION: twn_fontoms 0x10001920 SYMBOL
-// ?ProcessMessage@TWN_FONTOMS@@UAEKKKK@Z
+// ?ProcessMessage@TWN_FONTOMS@@UAEJKKK@Z
 // FUNCTION: twn_fontoms 0x10001930 SYMBOL
 // ?CheckZombi@TWN_FONTOMS@@QAEHXZ
 // FUNCTION: twn_fontoms 0x10001ad0 SYMBOL
@@ -70,7 +70,7 @@
 // FUNCTION: twn_fontoms 0x10001e60 SYMBOL
 // ?UpdateDirection@TWN_FONTOMS@@QAEXK@Z
 // FUNCTION: twn_fontoms 0x10001f40 SYMBOL
-// ?Execute@TWN_FONTOMS@@UAEKK@Z
+// ?Execute@TWN_FONTOMS@@UAEJK@Z
 // FUNCTION: twn_fontoms 0x10002330 SYMBOL
 // ?SetQueue@TWN_FONTOMS@@QAEXHHHH@Z
 // FUNCTION: twn_fontoms 0x100023c0 SYMBOL

@@ -11,7 +11,7 @@ EXP_PIECE_BASE::EXP_PIECE_BASE()
     m_handle = -1;
 }
 
-dword EXP_PIECE_BASE::Init(void *api)
+BOOL EXP_PIECE_BASE::Init(void *api)
 {
     m_flags = 0x10;
     return 1;
@@ -34,12 +34,12 @@ dword EXP_PIECE_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword EXP_PIECE_BASE::Execute(dword delta)
+long EXP_PIECE_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword EXP_PIECE_BASE::ProcessMessage(LPBYTE pData)
+long EXP_PIECE_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }

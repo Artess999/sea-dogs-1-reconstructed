@@ -12,13 +12,13 @@ TWN_FONTOMS_BASE::TWN_FONTOMS_BASE()
     m_handle = -1;
 }
 
-dword TWN_FONTOMS_BASE::Init(void *api)
+BOOL TWN_FONTOMS_BASE::Init(void *api)
 {
     m_flags = 0x10;
     return 1;
 }
 
-dword TWN_FONTOMS_BASE::Execute(dword delta)
+long TWN_FONTOMS_BASE::Execute(dword delta)
 {
     return 0;
 }
@@ -28,7 +28,7 @@ long TWN_FONTOMS_BASE::Realize(dword, long)
     return 1;
 }
 
-dword TWN_FONTOMS_BASE::ProcessMessage(LPBYTE pData)
+long TWN_FONTOMS_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }

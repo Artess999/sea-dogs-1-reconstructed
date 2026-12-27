@@ -33,10 +33,10 @@ class FIRE1_BASE : public Entity
 {
 public:
     FIRE1_BASE();
-    virtual dword Init(void *api);
-    virtual dword Execute(dword delta);
+    virtual BOOL Init(void *api);
+    virtual long Execute(dword delta);
     virtual long Realize(dword, long);
-    virtual dword ProcessMessage(LPBYTE pData);
+    virtual long ProcessMessage(LPBYTE pData);
     virtual dword SetValue(dword index, float value);
     virtual dword SetAllValues(float posX, float posY, float posZ, float dirX, float dirY, float dirZ);
 
@@ -79,10 +79,10 @@ public:
             m_renderer->RemoveLight(m_secondNodeHandle);
     }
 
-    virtual dword Init(void *api);
-    virtual dword Execute(dword delta);
+    virtual BOOL Init(void *api);
+    virtual long Execute(dword delta);
     virtual long Realize(dword delta, long);
-    virtual dword ProcessMessage(LPBYTE pData);
+    virtual long ProcessMessage(LPBYTE pData);
 
     char pad_158[4];           // +0x158 .. +0x15B
     long m_textureHandle;      // +0x15C "fire2.tf" texture handle

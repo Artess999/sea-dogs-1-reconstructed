@@ -13,7 +13,7 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
     return new SHADOW;
 }
 
-dword SHADOW::Init(void *api)
+BOOL SHADOW::Init(void *api)
 {
     m_api = (VAPI *)api;
     if (!api)
@@ -42,7 +42,8 @@ dword SHADOW::Init(void *api)
 // The reference translation unit schedules ProcessMessage with /Ow: the
 // GetEntity argument push comes before the target-id store.
 #pragma optimize("w", on)
-dword SHADOW::ProcessMessage(LPBYTE pData)
+
+long SHADOW::ProcessMessage(LPBYTE pData)
 {
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
 
@@ -140,7 +141,7 @@ long SHADOW::Realize(dword, long viewContext)
     return 1;
 }
 
-dword SHADOW::Execute(dword delta)
+long SHADOW::Execute(dword delta)
 {
     return 0;
 }

@@ -16,7 +16,7 @@ SHADER_BASE::SHADER_BASE()
     unk_10 = 0xFFFFFFFF;
 }
 
-dword SHADER_BASE::Init(void *api)
+BOOL SHADER_BASE::Init(void *api)
 {
     m_flags = 0x10;
     return 1;
@@ -39,12 +39,12 @@ dword SHADER_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword SHADER_BASE::Execute(dword delta)
+long SHADER_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword SHADER_BASE::ProcessMessage(LPBYTE pData)
+long SHADER_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }

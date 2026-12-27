@@ -149,10 +149,10 @@ class VIDEO_BASE : public Entity
 public:
     VIDEO_BASE();
 
-    virtual dword Init(void *api);
-    virtual dword Execute(dword delta);
+    virtual BOOL Init(void *api);
+    virtual long Execute(dword delta);
     virtual long Realize(dword, long);
-    virtual dword ProcessMessage(LPBYTE pData);
+    virtual long ProcessMessage(LPBYTE pData);
     virtual dword SetValue(dword index, float value);
     virtual dword SetAllValues(dword value0, dword value1, dword value2, dword value3, dword value4, dword value5);
 
@@ -191,10 +191,10 @@ class VideoCamera : public VIDEO_BASE
 {
 public:
     virtual ~VideoCamera();
-    virtual dword Init(void *api);
-    virtual dword Execute(dword delta);
-    virtual dword ProcessMessage(dword msg, dword wparam, dword lparam);
-    virtual dword ProcessMessage(LPBYTE pData);
+    virtual BOOL Init(void *api);
+    virtual long Execute(dword delta);
+    virtual long ProcessMessage(dword msg, dword wparam, dword lparam);
+    virtual long ProcessMessage(LPBYTE pData);
 
     CVECTOR MoveTo(CVECTOR from, CVECTOR to);
     float Collide(dword handle, float **outVerts, dword **outIdx, float *point);

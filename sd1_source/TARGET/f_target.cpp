@@ -48,7 +48,7 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
     return new TARGET;
 }
 
-dword TARGET::Init(void *api)
+BOOL TARGET::Init(void *api)
 {
     m_api = (VAPI *)api;
     if (!api)
@@ -326,7 +326,7 @@ void TARGET::UpdateGeometry()
     SetupFace(&Default.m_faces[14], 0x00FFFFFF, left, bottom, 0.0f, 0.5f, 1.0f, 0.0f, 0xFF000000);
 }
 
-dword TARGET::Execute(dword delta)
+long TARGET::Execute(dword delta)
 {
     if (!m_items)
     {

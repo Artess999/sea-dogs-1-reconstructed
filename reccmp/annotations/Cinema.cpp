@@ -8,37 +8,37 @@
 // ??_GCINEMA@@UAEPAXI@Z
 
 // FUNCTION: Cinema 0x10001040 SYMBOL
-// ?Init@CINEMA@@UAEKPAX@Z
+// ?Init@CINEMA@@UAEHPAX@Z
 
 // FUNCTION: Cinema 0x10001190 SYMBOL
 // ??1CINEMA@@UAE@XZ
 
 // FUNCTION: Cinema 0x10001280 SYMBOL
-// ?Init@Entity@@UAEKPAX@Z
+// ?Init@Entity@@UAEHPAX@Z
 
 // FUNCTION: Cinema 0x10001290 SYMBOL
-// ?ProcessMessage@Entity@@UAEKPAE@Z
+// ?ProcessMessage@Entity@@UAEJPAE@Z
 
 // FUNCTION: Cinema 0x100012a0 SYMBOL
 // ?Realize@Entity@@UAEJKJ@Z
 
 // FUNCTION: Cinema 0x100012b0 SYMBOL
-// ?ProcessMessage@Entity@@UAEKKKK@Z
+// ?ProcessMessage@Entity@@UAEJKKK@Z
 
 // FUNCTION: Cinema 0x100012c0 SYMBOL
 // ??_GEntity@@UAEPAXI@Z
 
 // FUNCTION: Cinema 0x100012e0 SYMBOL
-// ?Execute@CINEMA@@UAEKK@Z
+// ?Execute@CINEMA@@UAEJK@Z
 
 // FUNCTION: Cinema 0x10001580 SYMBOL
 // ?Realize@CINEMA@@UAEJKJ@Z
 
 // FUNCTION: Cinema 0x10001590 SYMBOL
-// ?ProcessMessage@CINEMA@@UAEKPAE@Z
+// ?ProcessMessage@CINEMA@@UAEJPAE@Z
 
 // FUNCTION: Cinema 0x10001630 SYMBOL
-// ?ProcessMessage@CINEMA@@UAEKKKK@Z
+// ?ProcessMessage@CINEMA@@UAEJKKK@Z
 
 // FUNCTION: Cinema 0x10001670 SYMBOL
 // ?StartEffect@CINEMA@@QAEXH@Z
@@ -68,7 +68,7 @@
 // ?CreateFrameC@CINEMA@@QAEXPBD@Z
 
 // FUNCTION: Cinema 0x10002860 SYMBOL
-// ?Init@CINEMA_FRAME@@UAEKPAX@Z
+// ?Init@CINEMA_FRAME@@UAEHPAX@Z
 
 // FUNCTION: Cinema 0x10002a20 SYMBOL
 // ??1CINEMA_FRAME@@UAE@XZ
@@ -92,7 +92,7 @@
 // ?LoadModel@CINEMA_FRAME@@QAEXPAX@Z
 
 // FUNCTION: Cinema 0x10004110 SYMBOL
-// ?Execute@CINEMA_FRAME@@UAEKK@Z
+// ?Execute@CINEMA_FRAME@@UAEJK@Z
 
 // FUNCTION: Cinema 0x10004260 SYMBOL
 // ?UpdateModel@CINEMA_FRAME@@QAEXXZ

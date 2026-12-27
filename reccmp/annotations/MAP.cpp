@@ -1398,10 +1398,10 @@ class CScrollBar {};
 // ?CreateState@Entity@@UAEKKK@Z
 
 // FUNCTION: MAP 0x10001010 SYMBOL
-// ?Execute@Entity@@UAEKK@Z
+// ?Execute@Entity@@UAEJK@Z
 
 // FUNCTION: MAP 0x10001020 SYMBOL
-// ?ProcessMessage@Entity@@UAEKKKK@Z
+// ?ProcessMessage@Entity@@UAEJKKK@Z
 
 // FUNCTION: MAP 0x10001030 SYMBOL
 // ??_GEntity@@UAEPAXI@Z
@@ -1599,7 +1599,7 @@ class CScrollBar {};
 // ??_EMAP@@UAEPAXI@Z
 
 // FUNCTION: MAP 0x10009BC0 SYMBOL
-// ?Init@MAP@@UAEKPAX@Z
+// ?Init@MAP@@UAEHPAX@Z
 
 // FUNCTION: MAP 0x1000A140 SYMBOL
 // ?MapFillRect@@YIXHHHHHHPAUtagRECT@@@Z
@@ -1608,16 +1608,16 @@ class CScrollBar {};
 // ?MapLoadLayoutRect@@YIXPBD0HHHHPAUtagRECT@@@Z
 
 // FUNCTION: MAP 0x1000A290 SYMBOL
-// ?Execute@MAP@@UAEKK@Z
+// ?Execute@MAP@@UAEJK@Z
 
 // FUNCTION: MAP 0x1000A3A0 SYMBOL
 // ?Realize@MAP@@UAEJKJ@Z
 
 // FUNCTION: MAP 0x1000A420 SYMBOL
-// ?ProcessMessage@MAP@@UAEKPAE@Z
+// ?ProcessMessage@MAP@@UAEJPAE@Z
 
 // FUNCTION: MAP 0x1000A4F0 SYMBOL
-// ?ProcessMessage@MAP@@UAEKKKK@Z
+// ?ProcessMessage@MAP@@UAEJKKK@Z
 
 // FUNCTION: MAP 0x1000A570 SYMBOL
 // ?MapLayoutPositions@@YIHPBDPAUtagRECT@@PAH2@Z

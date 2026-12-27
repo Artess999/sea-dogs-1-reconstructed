@@ -8,19 +8,19 @@
 // FUNCTION: drunkard 0x10001000 SYMBOL
 // ??0DRUNKARD_BASE@@QAE@XZ
 // FUNCTION: drunkard 0x10001050 SYMBOL
-// ?Init@Entity@@UAEKPAX@Z
+// ?Init@Entity@@UAEHPAX@Z
 // FUNCTION: drunkard 0x10001060 SYMBOL
-// ?ProcessMessage@Entity@@UAEKPAE@Z
+// ?ProcessMessage@Entity@@UAEJPAE@Z
 // FUNCTION: drunkard 0x10001070 SYMBOL
 // ?Realize@Entity@@UAEJKJ@Z
 // FUNCTION: drunkard 0x10001080 SYMBOL
-// ?ProcessMessage@Entity@@UAEKKKK@Z
+// ?ProcessMessage@Entity@@UAEJKKK@Z
 // FUNCTION: drunkard 0x10001090 SYMBOL
 // ??_GEntity@@UAEPAXI@Z
 // FUNCTION: drunkard 0x100010b0 SYMBOL
-// ?Init@DRUNKARD_BASE@@UAEKPAX@Z
+// ?Init@DRUNKARD_BASE@@UAEHPAX@Z
 // FUNCTION: drunkard 0x100010c0 SYMBOL
-// ?Execute@DRUNKARD_BASE@@UAEKK@Z
+// ?Execute@DRUNKARD_BASE@@UAEJK@Z
 // FUNCTION: drunkard 0x100010d0 SYMBOL
 // ?SetAllValues@DRUNKARD_BASE@@UAEKKKKKKK@Z
 // FUNCTION: drunkard 0x10001120 SYMBOL
@@ -32,13 +32,13 @@
 // FUNCTION: drunkard 0x10001190 SYMBOL
 // ??_EDRUNKARD@@UAEPAXI@Z
 // FUNCTION: drunkard 0x100011d0 SYMBOL
-// ?Init@DRUNKARD@@UAEKPAX@Z
+// ?Init@DRUNKARD@@UAEHPAX@Z
 // FUNCTION: drunkard 0x100012f0 SYMBOL
-// ?ProcessMessage@DRUNKARD@@UAEKPAE@Z
+// ?ProcessMessage@DRUNKARD@@UAEJPAE@Z
 // FUNCTION: drunkard 0x100016e0 SYMBOL
-// ?ProcessMessage@DRUNKARD@@UAEKKKK@Z
+// ?ProcessMessage@DRUNKARD@@UAEJKKK@Z
 // FUNCTION: drunkard 0x100016f0 SYMBOL
-// ?Execute@DRUNKARD@@UAEKK@Z
+// ?Execute@DRUNKARD@@UAEJK@Z
 // FUNCTION: drunkard 0x10001bb0 SYMBOL
 // ?f2@DRUNKARD@@UAEKK@Z
 // FUNCTION: drunkard 0x10001bc0 SYMBOL

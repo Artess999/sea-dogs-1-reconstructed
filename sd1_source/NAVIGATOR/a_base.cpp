@@ -12,13 +12,13 @@ NAVIGATOR_BASE::NAVIGATOR_BASE()
     m_handle = -1;
 }
 
-dword NAVIGATOR_BASE::Init(void *)
+BOOL NAVIGATOR_BASE::Init(void *)
 {
     m_flags = 0x10;
     return 1;
 }
 
-dword NAVIGATOR_BASE::Execute(dword)
+long NAVIGATOR_BASE::Execute(dword)
 {
     return 0;
 }
@@ -28,7 +28,7 @@ long NAVIGATOR_BASE::Realize(dword, long)
     return 1;
 }
 
-dword NAVIGATOR_BASE::ProcessMessage(LPBYTE pData)
+long NAVIGATOR_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }

@@ -2,7 +2,7 @@
 #include <math.h>
 #include "ABORDAGE_LOADER.h"
 
-dword ABORDAGE_LOADER::Execute(dword)
+long ABORDAGE_LOADER::Execute(dword)
 {
 
     POINT cursorPoint;

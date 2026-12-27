@@ -69,7 +69,7 @@ void __fastcall SetBox(RECT_F r, WS_BOX *box)
     box->face[5].b = 1.0f;
 }
 
-dword WS_BUTTON::Init(void *api)
+BOOL WS_BUTTON::Init(void *api)
 {
     m_api = (VAPI *)api;
 
@@ -156,7 +156,7 @@ void WS_BUTTON::SetText()
 }
 
 // Slot 3 (Realize): hold-to-repeat while the cursor sits inside the button.
-dword WS_BUTTON::Execute(dword delta)
+long WS_BUTTON::Execute(dword delta)
 {
     POINT pt;
     GetCursorPos(&pt);
@@ -246,7 +246,7 @@ long WS_BUTTON::Realize(dword a, long b)
 }
 
 // Slot 5: the mouse state machine (0x200..0x205).
-dword WS_BUTTON::ProcessMessage(dword msg, dword a, dword b)
+long WS_BUTTON::ProcessMessage(dword msg, dword a, dword b)
 {
 
     POINT pt;
@@ -313,7 +313,7 @@ dword WS_BUTTON::ProcessMessage(dword msg, dword a, dword b)
 }
 
 // Slot 6: the default (0x386/0x389/other) returns 0 without SetText.
-dword WS_BUTTON::ProcessMessage(LPBYTE pData)
+long WS_BUTTON::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
         return 0xFFFFFFFF;

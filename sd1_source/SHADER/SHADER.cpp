@@ -17,7 +17,7 @@ static dword g_gap[2] = {0, 0};          // 0x10007870, unreferenced
 static char g_interface[0xE4] = {0};     // 0x10007878
 static dword g_texture = 0;              // 0x1000795c
 
-dword SHADER::Init(void *api)
+BOOL SHADER::Init(void *api)
 {
     m_api = (VAPI *)api;
 
@@ -91,7 +91,7 @@ dword SHADER::Init(void *api)
     return 1;
 }
 
-dword SHADER::Execute(dword delta)
+long SHADER::Execute(dword delta)
 {
     return 1;
 }
@@ -158,7 +158,7 @@ long SHADER::Realize(dword frameDelta, long)
 // Type 0x4046 seeks the fade to the value in the first word; type 0x0D starts a
 // fade: target sign picks the direction, the second word is the "apply alpha"
 // flag and the third the frame count.
-dword SHADER::ProcessMessage(LPBYTE pData)
+long SHADER::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
         return 0xFFFFFFFF;

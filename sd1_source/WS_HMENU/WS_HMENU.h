@@ -35,11 +35,11 @@ public:
             (VAPI_SEND_COMMAND_OF(m_api))(m_api, 0x0C, 0, (dword)m_bg, 0);
     }
 
-    virtual dword Init(void *api);
-    virtual dword Execute(dword delta);
+    virtual BOOL Init(void *api);
+    virtual long Execute(dword delta);
     virtual long Realize(dword a, long b);
-    virtual dword ProcessMessage(dword msg, dword wparam, dword lparam);
-    virtual dword ProcessMessage(LPBYTE pData);
+    virtual long ProcessMessage(dword msg, dword wparam, dword lparam);
+    virtual long ProcessMessage(LPBYTE pData);
 
     void Layout();
 

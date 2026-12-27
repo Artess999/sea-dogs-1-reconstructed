@@ -45,10 +45,10 @@ class SPYGLASS_BASE : public Entity
 public:
     SPYGLASS_BASE();
 
-    virtual dword Init(void *api);
-    virtual dword Execute(dword delta);
+    virtual BOOL Init(void *api);
+    virtual long Execute(dword delta);
     virtual long Realize(dword, long);
-    virtual dword ProcessMessage(LPBYTE pData);
+    virtual long ProcessMessage(LPBYTE pData);
     virtual dword SetValue(dword index, float value);  // slot 9
     virtual dword SetAllValues(float value0, float value1, float value2, float value3, float value4,
                                float value5);  // slot 10
@@ -84,10 +84,10 @@ public:
             m_api->RemoveCamera((dword)m_viewId);
     }
 
-    virtual dword Init(void *api);
+    virtual BOOL Init(void *api);
     virtual long Realize(dword, long viewIndex);
-    virtual dword ProcessMessage(dword msg, dword wparam, dword lparam);
-    virtual dword ProcessMessage(LPBYTE pData);
+    virtual long ProcessMessage(dword msg, dword wparam, dword lparam);
+    virtual long ProcessMessage(LPBYTE pData);
 
     void BuildOcean(float centerX, float centerY, float radius);
 

@@ -1772,7 +1772,7 @@ void * __pRawDllMain;
 // Module functions.
 
 // FUNCTION: TOWN 0x10001000 SYMBOL
-// ?Init@Entity@@UAEKPAX@Z
+// ?Init@Entity@@UAEHPAX@Z
 
 // FUNCTION: TOWN 0x10001010 SYMBOL
 // ?CreateState@Entity@@UAEKKK@Z
@@ -1781,7 +1781,7 @@ void * __pRawDllMain;
 // ?LoadState@Entity@@UAEKK@Z
 
 // FUNCTION: TOWN 0x10001030 SYMBOL
-// ?ProcessMessage@Entity@@UAEKKKK@Z
+// ?ProcessMessage@Entity@@UAEJKKK@Z
 
 // FUNCTION: TOWN 0x10001040 SYMBOL
 // ??_GEntity@@UAEPAXI@Z
@@ -1991,7 +1991,7 @@ void * __pRawDllMain;
 // ??1TOWN@@UAE@XZ
 
 // FUNCTION: TOWN 0x10007cc0 SYMBOL
-// ?Init@TOWN@@UAEKPAX@Z
+// ?Init@TOWN@@UAEHPAX@Z
 
 // FUNCTION: TOWN 0x10008220 SYMBOL
 // ?TWN_SyncLayoutRect@@YIHPBD0H@Z
@@ -2006,16 +2006,16 @@ void * __pRawDllMain;
 // ?TWN_SwitchScreen@@YIHH@Z
 
 // FUNCTION: TOWN 0x10008460 SYMBOL
-// ?Execute@TOWN@@UAEKK@Z
+// ?Execute@TOWN@@UAEJK@Z
 
 // FUNCTION: TOWN 0x100087d0 SYMBOL
 // ?Realize@TOWN@@UAEJKJ@Z
 
 // FUNCTION: TOWN 0x10008850 SYMBOL
-// ?ProcessMessage@TOWN@@UAEKPAE@Z
+// ?ProcessMessage@TOWN@@UAEJPAE@Z
 
 // FUNCTION: TOWN 0x100089c0 SYMBOL
-// ?ProcessMessage@TOWN@@UAEKKKK@Z
+// ?ProcessMessage@TOWN@@UAEJKKK@Z
 
 // FUNCTION: TOWN 0x100089f0 SYMBOL
 // ?TWN_LayoutPositions@@YIHPBDPAUtagRECT@@PAH2@Z

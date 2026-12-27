@@ -18,7 +18,7 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
     return new TOOLS_LAUNCHER;
 }
 
-dword TOOLS_LAUNCHER::Init(void *api)
+BOOL TOOLS_LAUNCHER::Init(void *api)
 {
     m_api = (VAPI *)api;
 
@@ -47,7 +47,7 @@ dword TOOLS_LAUNCHER::Init(void *api)
 
 // The row picked in the menu is loaded on the next frame; Load clears m_page,
 // so each selection runs once. Row 0xFF means "rebuild the menu".
-dword TOOLS_LAUNCHER::Execute(dword delta)
+long TOOLS_LAUNCHER::Execute(dword delta)
 {
 
     switch (m_page)
@@ -78,7 +78,7 @@ dword TOOLS_LAUNCHER::Execute(dword delta)
     return 0;
 }
 
-dword TOOLS_LAUNCHER::ProcessMessage(LPBYTE pData)
+long TOOLS_LAUNCHER::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
         return 0;
@@ -133,7 +133,7 @@ long TOOLS_LAUNCHER::Realize(dword, long)
     return 0;
 }
 
-dword TOOLS_LAUNCHER::ProcessMessage(dword, dword, dword)
+long TOOLS_LAUNCHER::ProcessMessage(dword, dword, dword)
 {
     return 0;
 }

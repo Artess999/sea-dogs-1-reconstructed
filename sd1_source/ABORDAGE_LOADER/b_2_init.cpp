@@ -19,7 +19,7 @@ static void __fastcall InitFace(TEXTURED_SPRITE_FACE *face, float x, float y, fl
     face->back = back;
 }
 
-dword ABORDAGE_LOADER::Init(void *api)
+BOOL ABORDAGE_LOADER::Init(void *api)
 {
     m_world.api = (VAPI *)api;
 

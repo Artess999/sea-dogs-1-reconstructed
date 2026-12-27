@@ -11,18 +11,18 @@ RAIN_BASE::RAIN_BASE()
     m_handle = -1;
 }
 
-dword RAIN_BASE::Init(void *api)
+BOOL RAIN_BASE::Init(void *api)
 {
     m_flags = 0x10;
     return 1;
 }
 
-dword RAIN_BASE::Execute(dword delta)
+long RAIN_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword RAIN_BASE::ProcessMessage(LPBYTE pData)
+long RAIN_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }

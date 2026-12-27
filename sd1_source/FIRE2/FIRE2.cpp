@@ -14,18 +14,18 @@ FIRE2_BASE::FIRE2_BASE()
     m_handle = -1;
 }
 
-dword FIRE2_BASE::Init(void *api)
+BOOL FIRE2_BASE::Init(void *api)
 {
     m_flags = 0x10;
     return 1;
 }
 
-dword FIRE2_BASE::Execute(dword delta)
+long FIRE2_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword FIRE2_BASE::ProcessMessage(LPBYTE pData)
+long FIRE2_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }
@@ -57,7 +57,7 @@ __declspec(dllexport) Entity *CreateEntity()
     return new FIRE2;
 }
 
-dword FIRE2::Init(void *api)
+BOOL FIRE2::Init(void *api)
 {
     char textureName[260];
     bool variant;
@@ -129,7 +129,7 @@ long FIRE2::Realize(dword, long)
     return 1;
 }
 
-dword FIRE2::ProcessMessage(LPBYTE pData)
+long FIRE2::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
         return -1;
@@ -166,7 +166,7 @@ dword FIRE2::ProcessMessage(LPBYTE pData)
     return 1;
 }
 
-dword FIRE2::Execute(dword delta)
+long FIRE2::Execute(dword delta)
 {
     if (!m_ready)
         return -1;

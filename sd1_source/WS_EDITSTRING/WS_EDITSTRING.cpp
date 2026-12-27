@@ -25,7 +25,7 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
     return control;
 }
 
-dword WS_EDITSTRING::Init(void *api)
+BOOL WS_EDITSTRING::Init(void *api)
 {
     m_api = (VAPI *)api;
 
@@ -78,7 +78,7 @@ dword WS_EDITSTRING::Init(void *api)
 }
 
 // Realize only refreshes the cursor position the engine keeps.
-dword WS_EDITSTRING::Execute(dword delta)
+long WS_EDITSTRING::Execute(dword delta)
 {
 
     POINT cursorPos;
@@ -183,7 +183,7 @@ void WS_EDITSTRING::Layout()
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x387, (dword)m_bg, m_id, "s", 0x10, &m_clip);
 }
 
-dword WS_EDITSTRING::ProcessMessage(LPBYTE pData)
+long WS_EDITSTRING::ProcessMessage(LPBYTE pData)
 {
     char eventText[0x104];
 
@@ -480,7 +480,7 @@ void WS_EDITSTRING::KeyPress(dword key)
 }
 
 // Slot 5: the mouse press arms the control, then the keyboard events feed it.
-dword WS_EDITSTRING::ProcessMessage(dword msg, dword wparam, dword lparam)
+long WS_EDITSTRING::ProcessMessage(dword msg, dword wparam, dword lparam)
 {
 
     POINT cursorPos;

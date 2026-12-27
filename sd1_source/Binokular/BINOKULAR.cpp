@@ -8,7 +8,7 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
     return new BINOKULAR;
 }
 
-dword BINOKULAR::Init(void *api)
+BOOL BINOKULAR::Init(void *api)
 {
     m_api = (VAPI *)api;
     m_service = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);

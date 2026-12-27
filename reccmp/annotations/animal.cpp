@@ -13,33 +13,33 @@
 // Init 0x60, Realize 0x70, f4 0x80). The catalogue pairs the names, so each
 // reference address takes the name of the recompiled body with the same bytes.
 // FUNCTION: animal 0x10001050 SYMBOL
-// ?Init@Entity@@UAEKPAX@Z
+// ?Init@Entity@@UAEHPAX@Z
 // FUNCTION: animal 0x10001060 SYMBOL
 // ?Realize@Entity@@UAEJKJ@Z
 // FUNCTION: animal 0x10001070 SYMBOL
-// ?Execute@Entity@@UAEKK@Z
+// ?Execute@Entity@@UAEJK@Z
 // FUNCTION: animal 0x10001080 SYMBOL
-// ?ProcessMessage@Entity@@UAEKKKK@Z
+// ?ProcessMessage@Entity@@UAEJKKK@Z
 // FUNCTION: animal 0x10001090 SYMBOL
 // ??_GEntity@@UAEPAXI@Z
 // FUNCTION: animal 0x100010b0 SYMBOL
-// ?Init@ANIMAL_BASE@@UAEKPAX@Z
+// ?Init@ANIMAL_BASE@@UAEHPAX@Z
 // FUNCTION: animal 0x100010c0 SYMBOL
 // ?SetAllValues@ANIMAL_BASE@@UAEKMMMMMM@Z
 // FUNCTION: animal 0x10001110 SYMBOL
 // ?SetValue@ANIMAL_BASE@@UAEKKM@Z
 // FUNCTION: animal 0x10001130 SYMBOL
-// ?Execute@ANIMAL_BASE@@UAEKK@Z
+// ?Execute@ANIMAL_BASE@@UAEJK@Z
 // FUNCTION: animal 0x10001140 SYMBOL
 // ?Realize@ANIMAL_BASE@@UAEJKJ@Z
 // FUNCTION: animal 0x10001150 SYMBOL
 // ?CreateEntity@@YAPAVEntity@@PAD@Z
 // FUNCTION: animal 0x10001180 SYMBOL
-// ?Init@ANIMAL@@UAEKPAX@Z
+// ?Init@ANIMAL@@UAEHPAX@Z
 // FUNCTION: animal 0x10001360 SYMBOL
-// ?Execute@ANIMAL@@UAEKK@Z
+// ?Execute@ANIMAL@@UAEJK@Z
 // FUNCTION: animal 0x100015b0 SYMBOL
-// ?ProcessMessage@ANIMAL@@UAEKPAE@Z
+// ?ProcessMessage@ANIMAL@@UAEJPAE@Z
 
 // LIBRARY: animal 0x10001610 SYMBOL
 // ??3@YAXPAX@Z

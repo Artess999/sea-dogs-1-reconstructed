@@ -11,18 +11,18 @@ VIDEO_BASE::VIDEO_BASE()
     m_handle = -1;
 }
 
-dword VIDEO_BASE::Init(void *api)
+BOOL VIDEO_BASE::Init(void *api)
 {
     m_flags = 0x10;
     return 1;
 }
 
-dword VIDEO_BASE::Execute(dword delta)
+long VIDEO_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword VIDEO_BASE::ProcessMessage(LPBYTE pData)
+long VIDEO_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }

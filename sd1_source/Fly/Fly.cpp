@@ -13,18 +13,18 @@ FLY_BASE::FLY_BASE()
     m_handle = -1;
 }
 
-dword FLY_BASE::Init(void *api)
+BOOL FLY_BASE::Init(void *api)
 {
     m_flags = 0x10;
     return 1;
 }
 
-dword FLY_BASE::Execute(dword delta)
+long FLY_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword FLY_BASE::ProcessMessage(LPBYTE pData)
+long FLY_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }
@@ -56,7 +56,7 @@ __declspec(dllexport) Entity *CreateEntity()
     return new FLY;
 }
 
-dword FLY::Init(void *api)
+BOOL FLY::Init(void *api)
 {
     m_api = (VAPI *)api;
     if (!m_api)
@@ -106,7 +106,7 @@ long FLY::Realize(dword, long)
     return 1;
 }
 
-dword FLY::ProcessMessage(LPBYTE pData)
+long FLY::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
         return -1;
@@ -148,7 +148,7 @@ dword FLY::ProcessMessage(LPBYTE pData)
     return 1;
 }
 
-dword FLY::Execute(dword delta)
+long FLY::Execute(dword delta)
 {
     CVECTOR nodePosition = m_node->pos;
 

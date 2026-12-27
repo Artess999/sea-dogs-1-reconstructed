@@ -7,7 +7,7 @@
 // vapi slot 0xB8 takes the interface pointer as its first stack argument and a
 // printf-style format ("f"); it is reached through the interface's own table.
 
-dword SPYGLASS::Init(void *api)
+BOOL SPYGLASS::Init(void *api)
 {
     m_api = (VAPI *)api;
 
@@ -146,7 +146,7 @@ long SPYGLASS::Realize(dword, long viewIndex)
     return 0;
 }
 
-dword SPYGLASS::ProcessMessage(LPBYTE pData)
+long SPYGLASS::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
         return 0;
@@ -159,7 +159,7 @@ dword SPYGLASS::ProcessMessage(LPBYTE pData)
     return 1;
 }
 
-dword SPYGLASS::ProcessMessage(dword msg, dword wparam, dword lparam)
+long SPYGLASS::ProcessMessage(dword msg, dword wparam, dword lparam)
 {
 
     if (msg != WM_KEYDOWN)

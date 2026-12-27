@@ -15,7 +15,7 @@ BLOOD::BLOOD()
     m_count = 0;
 }
 
-dword BLOOD::Init(void *api)
+BOOL BLOOD::Init(void *api)
 {
     m_api = (VAPI *)api;
 
@@ -47,7 +47,7 @@ BLOOD::~BLOOD()
     }
 }
 
-dword BLOOD::Execute(dword delta)
+long BLOOD::Execute(dword delta)
 {
     return 0;
 }
@@ -61,7 +61,7 @@ long BLOOD::Realize(dword delta, long)
     return 0;
 }
 
-dword BLOOD::ProcessMessage(LPBYTE pData)
+long BLOOD::ProcessMessage(LPBYTE pData)
 {
     if (((MESSAGE_CURSOR *)pData)->head.type != 0x1000)
         return 1;

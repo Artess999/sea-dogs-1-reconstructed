@@ -72,7 +72,7 @@ static __inline void UpdateLoading(LCORE *self)
     }
 }
 
-dword LCORE::ProcessMessage(LPBYTE pMData)
+long LCORE::ProcessMessage(LPBYTE pMData)
 {
     try
     {

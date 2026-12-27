@@ -44,11 +44,11 @@ class CINEMASUN : public Entity
 {
 public:
     virtual ~CINEMASUN();
-    virtual dword Init(void *api);
-    virtual dword Execute(dword delta);
+    virtual BOOL Init(void *api);
+    virtual long Execute(dword delta);
     virtual long Realize(dword, long);
-    virtual dword ProcessMessage(dword, dword, dword);
-    virtual dword ProcessMessage(LPBYTE pData);
+    virtual long ProcessMessage(dword, dword, dword);
+    virtual long ProcessMessage(LPBYTE pData);
 
     void Apply();
     void LoadWeatherIni();

@@ -11,18 +11,18 @@ ISLAND_BASE::ISLAND_BASE()
     m_handle = -1;
 }
 
-dword ISLAND_BASE::Init(void *api)
+BOOL ISLAND_BASE::Init(void *api)
 {
     m_flags = 0x10;
     return 1;
 }
 
-dword ISLAND_BASE::Execute(dword delta)
+long ISLAND_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword ISLAND_BASE::ProcessMessage(LPBYTE pData)
+long ISLAND_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }

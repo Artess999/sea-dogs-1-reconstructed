@@ -27,7 +27,7 @@ __declspec(dllexport) Entity *CreateEntity()
     return new RAIN;
 }
 
-dword RAIN::Init(void *api)
+BOOL RAIN::Init(void *api)
 {
     m_api = (VAPI *)api;
     if (!api)
@@ -204,7 +204,7 @@ void RAIN::DrawDrops()
     m_service->SetRenderState(RENDER_STATE_ZWRITEENABLE, 1);
 }
 
-dword RAIN::Execute(dword delta)
+long RAIN::Execute(dword delta)
 {
     float deltaSeconds = (float)delta * 0.001f;
     CVECTOR viewPos = m_view->pos;

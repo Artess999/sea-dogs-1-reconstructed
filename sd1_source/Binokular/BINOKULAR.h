@@ -27,7 +27,7 @@ struct BINOKULAR_CAMERA
 class BINOKULAR : public Entity
 {
 public:
-    virtual dword Init(void *api);
+    virtual BOOL Init(void *api);
     virtual long Realize(dword a, long b);
 
     void SetQuad(TEXTURED_SPRITE_FACE *q, float x, float y, float u, float v, float w, float h, dword color,

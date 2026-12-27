@@ -155,11 +155,11 @@ struct SHIP_EDITOR_GOOD
 class SHIP_EDITOR : public Entity
 {
 public:
-    virtual dword Init(void *api);
-    virtual dword Execute(dword delta);
+    virtual BOOL Init(void *api);
+    virtual long Execute(dword delta);
     virtual long Realize(dword, long);
-    virtual dword ProcessMessage(dword eventType, dword eventCode, dword);
-    virtual dword ProcessMessage(LPBYTE pData);
+    virtual long ProcessMessage(dword eventType, dword eventCode, dword);
+    virtual long ProcessMessage(LPBYTE pData);
 
     int LoadNameTables();
     void LoadGoods();

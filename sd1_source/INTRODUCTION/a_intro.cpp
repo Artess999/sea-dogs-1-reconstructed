@@ -36,7 +36,7 @@ INTRODUCTION::~INTRODUCTION()
     m_api->GetSetTimeScale(1.0f, 0);
 }
 
-dword INTRODUCTION::Init(void *api)
+BOOL INTRODUCTION::Init(void *api)
 {
     m_api = (VAPI *)api;
     if (!api)
@@ -111,7 +111,7 @@ dword INTRODUCTION::Init(void *api)
     return 1;
 }
 
-dword INTRODUCTION::Execute(dword delta)
+long INTRODUCTION::Execute(dword delta)
 {
     POINT pt;
     GetCursorPoint(&pt);
@@ -372,7 +372,7 @@ void INTRODUCTION::LoadRecord(const char *name)
     }
 }
 
-dword INTRODUCTION::ProcessMessage(LPBYTE pData)
+long INTRODUCTION::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
         return 0;
@@ -393,7 +393,7 @@ dword INTRODUCTION::ProcessMessage(LPBYTE pData)
     return 1;
 }
 
-dword INTRODUCTION::ProcessMessage(dword msg, dword wParam, dword lParam)
+long INTRODUCTION::ProcessMessage(dword msg, dword wParam, dword lParam)
 {
     switch (msg)
     {

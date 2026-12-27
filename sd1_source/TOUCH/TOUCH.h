@@ -15,9 +15,9 @@ public:
     {
     }
 
-    virtual dword Init(void *api);
-    virtual dword Execute(dword delta);
-    virtual dword ProcessMessage(LPBYTE pData);
+    virtual BOOL Init(void *api);
+    virtual long Execute(dword delta);
+    virtual long ProcessMessage(LPBYTE pData);
 
 private:
     dword m_field4;      // +0x004

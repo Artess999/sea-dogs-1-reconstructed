@@ -232,7 +232,7 @@ void DIALOG_TERMINAL::Layout(float slide)
     unk_rect508.top = m_layout.top - 0.0016666667f;
 }
 
-dword DIALOG_TERMINAL::Init(void *api_)
+BOOL DIALOG_TERMINAL::Init(void *api_)
 {
     IDF idf;
     char texturePath[256];
@@ -414,7 +414,7 @@ dword DIALOG_TERMINAL::Init(void *api_)
     return 1;
 }
 
-dword DIALOG_TERMINAL::ProcessMessage(LPBYTE pData)
+long DIALOG_TERMINAL::ProcessMessage(LPBYTE pData)
 {
     char fileName[260];
     char recordName[256];
@@ -684,7 +684,7 @@ void DIALOG_TERMINAL::UpdateSlide(int delta)
     Layout(m_slide);
 }
 
-dword DIALOG_TERMINAL::Execute(dword delta)
+long DIALOG_TERMINAL::Execute(dword delta)
 {
     if (m_scrollUpHeld)
         m_scroll = m_scroll - delta * 0.1f;
@@ -738,7 +738,7 @@ long DIALOG_TERMINAL::Realize(dword, long)
     return 0;
 }
 
-dword DIALOG_TERMINAL::ProcessMessage(dword msg, dword wparam, dword lparam)
+long DIALOG_TERMINAL::ProcessMessage(dword msg, dword wparam, dword lparam)
 {
     switch (msg)
     {

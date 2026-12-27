@@ -7,7 +7,7 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
     return new TOUCH;
 }
 
-dword TOUCH::Init(void *api)
+BOOL TOUCH::Init(void *api)
 {
     m_api = (VAPI *)api;
     if (!api)
@@ -23,7 +23,7 @@ dword TOUCH::Init(void *api)
     return 1;
 }
 
-dword TOUCH::Execute(dword delta)
+long TOUCH::Execute(dword delta)
 {
     float step = (float)delta * 0.001f;
 
@@ -50,7 +50,7 @@ dword TOUCH::Execute(dword delta)
     return 1;
 }
 
-dword TOUCH::ProcessMessage(LPBYTE pData)
+long TOUCH::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
         return 0;

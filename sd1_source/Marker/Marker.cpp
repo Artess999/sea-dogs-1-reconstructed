@@ -15,7 +15,7 @@ MARKER::~MARKER()
 {
 }
 
-dword MARKER::Init(void *api)
+BOOL MARKER::Init(void *api)
 {
     m_api = (VAPI *)api;
     if (!api)
@@ -35,7 +35,7 @@ dword MARKER::Init(void *api)
     return 1;
 }
 
-dword MARKER::ProcessMessage(LPBYTE pData)
+long MARKER::ProcessMessage(LPBYTE pData)
 {
     int entryIndex;
 
@@ -102,7 +102,7 @@ long MARKER::Realize(dword deltaMs, long mode)
     return 0;
 }
 
-dword MARKER::Execute(dword delta)
+long MARKER::Execute(dword delta)
 {
     return 0;
 }

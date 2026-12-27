@@ -17,10 +17,10 @@ public:
     BLOOD();
     virtual ~BLOOD();
 
-    virtual dword Init(void *api);
-    virtual dword Execute(dword delta);
+    virtual BOOL Init(void *api);
+    virtual long Execute(dword delta);
     virtual long Realize(dword delta, long);
-    virtual dword ProcessMessage(LPBYTE pData);
+    virtual long ProcessMessage(LPBYTE pData);
 
     dword unk_04;          // +0x004
     dword unk_08;          // +0x008

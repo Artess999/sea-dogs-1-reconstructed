@@ -3,7 +3,7 @@
 #include "ITEM.h"
 #include "message_cursor.h"
 
-dword ITEM::Init(void *api)
+BOOL ITEM::Init(void *api)
 {
     m_api = (VAPI *)api;
     if (!api)
@@ -18,13 +18,13 @@ dword ITEM::Init(void *api)
     return 1;
 }
 
-dword ITEM::Execute(dword delta)
+long ITEM::Execute(dword delta)
 {
     m_elapsedTime += (float)delta * 0.001f;
     return 1;
 }
 
-dword ITEM::ProcessMessage(LPBYTE pData)
+long ITEM::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
         return 0;

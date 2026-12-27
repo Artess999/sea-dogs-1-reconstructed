@@ -25,7 +25,7 @@ TACTICLOGIC::~TACTICLOGIC()
     }
 }
 
-dword TACTICLOGIC::Init(void *api)
+BOOL TACTICLOGIC::Init(void *api)
 {
     g_api = (VAPI *)api;
     if (!api)
@@ -184,7 +184,7 @@ int TACTICLOGIC::ShowResult(int index)
     return (int)g_resultShown;
 }
 
-dword TACTICLOGIC::Execute(dword delta)
+long TACTICLOGIC::Execute(dword delta)
 {
     g_battleTime += delta;
     if (g_battleStarted)
@@ -283,7 +283,7 @@ long TACTICLOGIC::Realize(dword, long)
     return 0;
 }
 
-dword TACTICLOGIC::ProcessMessage(dword msg, dword wparam, dword lparam)
+long TACTICLOGIC::ProcessMessage(dword msg, dword wparam, dword lparam)
 {
     if (msg == WM_KEYDOWN && wparam == VK_ESCAPE)
     {
@@ -293,7 +293,7 @@ dword TACTICLOGIC::ProcessMessage(dword msg, dword wparam, dword lparam)
     return 0;
 }
 
-dword TACTICLOGIC::ProcessMessage(LPBYTE pData)
+long TACTICLOGIC::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
         return 0;

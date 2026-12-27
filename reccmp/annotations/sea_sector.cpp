@@ -9,11 +9,11 @@
 // FUNCTION: sea_sector 0x10001000 SYMBOL
 // ?CreateState@Entity@@UAEKKK@Z
 // FUNCTION: sea_sector 0x10001010 SYMBOL
-// ?Init@Entity@@UAEKPAX@Z
+// ?Init@Entity@@UAEHPAX@Z
 // FUNCTION: sea_sector 0x10001020 SYMBOL
 // ?f2@Entity@@UAEKK@Z
 // FUNCTION: sea_sector 0x10001030 SYMBOL
-// ?ProcessMessage@Entity@@UAEKKKK@Z
+// ?ProcessMessage@Entity@@UAEJKKK@Z
 // FUNCTION: sea_sector 0x10001040 SYMBOL
 // ??_GEntity@@UAEPAXI@Z
 // FUNCTION: sea_sector 0x10001060 SYMBOL
@@ -23,15 +23,15 @@
 // FUNCTION: sea_sector 0x10001160 SYMBOL
 // ??_GSEA_SECTOR@@UAEPAXI@Z
 // FUNCTION: sea_sector 0x10001180 SYMBOL
-// ?Init@SEA_SECTOR@@UAEKPAX@Z
+// ?Init@SEA_SECTOR@@UAEHPAX@Z
 // FUNCTION: sea_sector 0x10001510 SYMBOL
 // ?f2@SEA_SECTOR@@UAEKK@Z
 // FUNCTION: sea_sector 0x10001530 SYMBOL
-// ?Execute@SEA_SECTOR@@UAEKK@Z
+// ?Execute@SEA_SECTOR@@UAEJK@Z
 // FUNCTION: sea_sector 0x100015a0 SYMBOL
-// ?ProcessMessage@SEA_SECTOR@@UAEKKKK@Z
+// ?ProcessMessage@SEA_SECTOR@@UAEJKKK@Z
 // FUNCTION: sea_sector 0x100015b0 SYMBOL
-// ?ProcessMessage@SEA_SECTOR@@UAEKPAE@Z
+// ?ProcessMessage@SEA_SECTOR@@UAEJPAE@Z
 // FUNCTION: sea_sector 0x100019c0 SYMBOL
 // ?Realize@SEA_SECTOR@@UAEJKJ@Z
 

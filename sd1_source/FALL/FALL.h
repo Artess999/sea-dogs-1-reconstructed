@@ -59,10 +59,10 @@ class FALL_BASE : public Entity
 public:
     FALL_BASE();
 
-    virtual dword Init(void *api);
-    virtual dword Execute(dword delta);
+    virtual BOOL Init(void *api);
+    virtual long Execute(dword delta);
     virtual long Realize(dword, long);
-    virtual dword ProcessMessage(LPBYTE pData);
+    virtual long ProcessMessage(LPBYTE pData);
     virtual dword SetValue(dword index, float value);
     virtual dword SetAllValues(dword value0, dword value1, dword value2, dword value3, dword value4, dword value5);
 
@@ -114,9 +114,9 @@ public:
 class FALL : public FALL_BASE
 {
 public:
-    virtual dword Init(void *api);
-    virtual dword Execute(dword delta);
-    virtual dword ProcessMessage(LPBYTE pData);
+    virtual BOOL Init(void *api);
+    virtual long Execute(dword delta);
+    virtual long ProcessMessage(LPBYTE pData);
 
     dword m_state;                 // +0x158
     float m_mass;                  // +0x15C payload buoyancy divisor

@@ -27,7 +27,7 @@ __declspec(dllexport) Entity *CreateEntity()
     return new SUN;
 }
 
-dword SUN::Init(void *api)
+BOOL SUN::Init(void *api)
 {
     m_api = (VAPI *)api;
 
@@ -324,7 +324,7 @@ long SUN::Realize(dword, long viewIndex)
     return 1;
 }
 
-dword SUN::Execute(dword delta)
+long SUN::Execute(dword delta)
 {
     float timeStep;
 
@@ -625,7 +625,7 @@ void SUN::UpdateWeather()
     }
 }
 
-dword SUN::ProcessMessage(LPBYTE pData)
+long SUN::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
         return 0;

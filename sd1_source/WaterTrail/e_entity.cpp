@@ -23,7 +23,7 @@ struct TRAIL_CONFIGURE_MESSAGE
     float pointBZ;      // +0x24
 };
 
-dword WATER_TRAIL::Init(void *api)
+BOOL WATER_TRAIL::Init(void *api)
 {
     m_api = (VAPI *)api;
     if (!m_api)
@@ -47,7 +47,7 @@ dword WATER_TRAIL::Init(void *api)
     return 1;
 }
 
-dword WATER_TRAIL::ProcessMessage(LPBYTE pData)
+long WATER_TRAIL::ProcessMessage(LPBYTE pData)
 {
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
     switch (head.type)
@@ -155,7 +155,7 @@ long WATER_TRAIL::Realize(dword delta, long viewIndex)
     return 0;
 }
 
-dword WATER_TRAIL::Execute(dword delta)
+long WATER_TRAIL::Execute(dword delta)
 {
     if (!shipEntity)
     {

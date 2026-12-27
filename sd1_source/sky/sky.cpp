@@ -12,7 +12,7 @@ __declspec(dllexport) Entity *CreateEntity()
     return new SKY;
 }
 
-dword SKY::Init(void *api)
+BOOL SKY::Init(void *api)
 {
     m_api = (VAPI *)api;
     if (!api)
@@ -197,7 +197,7 @@ long SKY::Realize(dword, long)
     return 1;
 }
 
-dword SKY::Execute(dword delta)
+long SKY::Execute(dword delta)
 {
     float phase = (float)delta * m_phaseSpeed + m_phase;
     long wholePhase = (long)phase;
@@ -207,7 +207,7 @@ dword SKY::Execute(dword delta)
     return 1;
 }
 
-dword SKY::ProcessMessage(LPBYTE pData)
+long SKY::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
         return 0;

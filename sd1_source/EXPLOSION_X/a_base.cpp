@@ -11,7 +11,7 @@ EXPLOSION_X_BASE::EXPLOSION_X_BASE()
     m_handle = -1;
 }
 
-dword EXPLOSION_X_BASE::Init(void *api)
+BOOL EXPLOSION_X_BASE::Init(void *api)
 {
     m_flags = 0x10;
     return 1;
@@ -34,12 +34,12 @@ dword EXPLOSION_X_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword EXPLOSION_X_BASE::Execute(dword delta)
+long EXPLOSION_X_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword EXPLOSION_X_BASE::ProcessMessage(LPBYTE pData)
+long EXPLOSION_X_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }

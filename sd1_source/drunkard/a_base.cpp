@@ -11,18 +11,18 @@ DRUNKARD_BASE::DRUNKARD_BASE()
     m_handle = -1;
 }
 
-dword DRUNKARD_BASE::Init(void *api)
+BOOL DRUNKARD_BASE::Init(void *api)
 {
     m_flags = 0x10;
     return 1;
 }
 
-dword DRUNKARD_BASE::Execute(dword delta)
+long DRUNKARD_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword DRUNKARD_BASE::ProcessMessage(LPBYTE pData)
+long DRUNKARD_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }

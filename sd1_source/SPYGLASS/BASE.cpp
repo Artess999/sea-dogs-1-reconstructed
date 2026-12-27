@@ -15,7 +15,7 @@ SPYGLASS_BASE::SPYGLASS_BASE()
     m_handle = 0xFFFFFFFF;
 }
 
-dword SPYGLASS_BASE::Init(void *api)
+BOOL SPYGLASS_BASE::Init(void *api)
 {
     m_flags = 0x10;
     return 1;
@@ -38,12 +38,12 @@ dword SPYGLASS_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword SPYGLASS_BASE::Execute(dword delta)
+long SPYGLASS_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword SPYGLASS_BASE::ProcessMessage(LPBYTE pData)
+long SPYGLASS_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }

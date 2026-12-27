@@ -29,7 +29,7 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
     return new DRUNKARD;
 }
 
-dword DRUNKARD::Init(void *api)
+BOOL DRUNKARD::Init(void *api)
 {
     m_api = (VAPI *)api;
     if (!api)
@@ -69,12 +69,12 @@ dword DRUNKARD::f2(dword delta)
     return 1;
 }
 
-dword DRUNKARD::ProcessMessage(dword, dword, dword)
+long DRUNKARD::ProcessMessage(dword, dword, dword)
 {
     return 0;
 }
 
-dword DRUNKARD::ProcessMessage(LPBYTE pData)
+long DRUNKARD::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
         return 0;
@@ -180,7 +180,7 @@ dword DRUNKARD::ProcessMessage(LPBYTE pData)
     return 1;
 }
 
-dword DRUNKARD::Execute(dword delta)
+long DRUNKARD::Execute(dword delta)
 {
     if (!m_active)
         return 1;

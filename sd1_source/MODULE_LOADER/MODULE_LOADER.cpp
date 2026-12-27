@@ -51,7 +51,7 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
     return new MODULE_LOADER;
 }
 
-dword MODULE_LOADER::Init(void *api)
+BOOL MODULE_LOADER::Init(void *api)
 {
     m_api = (VAPI *)api;
 
@@ -79,7 +79,7 @@ dword MODULE_LOADER::Init(void *api)
     return 1;
 }
 
-dword MODULE_LOADER::Execute(dword delta)
+long MODULE_LOADER::Execute(dword delta)
 {
 
     if (g_pending)
@@ -124,12 +124,12 @@ dword MODULE_LOADER::Execute(dword delta)
     return 0;
 }
 
-dword MODULE_LOADER::ProcessMessage(dword, dword, dword)
+long MODULE_LOADER::ProcessMessage(dword, dword, dword)
 {
     return 0;
 }
 
-dword MODULE_LOADER::ProcessMessage(LPBYTE pData)
+long MODULE_LOADER::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }

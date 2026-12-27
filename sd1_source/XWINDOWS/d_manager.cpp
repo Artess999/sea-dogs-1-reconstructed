@@ -24,7 +24,7 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
     return item;
 }
 
-dword XWINDOWS::Init(void *api)
+BOOL XWINDOWS::Init(void *api)
 {
     m_api = (VAPI *)api;
 
@@ -45,12 +45,12 @@ dword XWINDOWS::Init(void *api)
     return 1;
 }
 
-dword XWINDOWS::Execute(dword delta)
+long XWINDOWS::Execute(dword delta)
 {
     return 0;
 }
 
-dword XWINDOWS::ProcessMessage(dword a, dword b, dword c)
+long XWINDOWS::ProcessMessage(dword a, dword b, dword c)
 {
     for (int i = 0; i < m_count; ++i)
         m_items[i]->ProcessMessage(a, b, c);
@@ -58,7 +58,7 @@ dword XWINDOWS::ProcessMessage(dword a, dword b, dword c)
     return 0;
 }
 
-dword XWINDOWS::ProcessMessage(LPBYTE pData)
+long XWINDOWS::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
         return 0;

@@ -97,7 +97,7 @@ DEMOLOGIC::~DEMOLOGIC()
         m_api->DeleteEntity(entityId);
 }
 
-dword DEMOLOGIC::Init(void *api)
+BOOL DEMOLOGIC::Init(void *api)
 {
     m_api = (VAPI *)api;
     m_renderService = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
@@ -148,7 +148,7 @@ dword DEMOLOGIC::Init(void *api)
     return 1;
 }
 
-dword DEMOLOGIC::ProcessMessage(dword msg, dword wparam, dword lparam)
+long DEMOLOGIC::ProcessMessage(dword msg, dword wparam, dword lparam)
 {
 
     if (msg == WM_KEYDOWN && wparam == VK_ESCAPE)
@@ -163,7 +163,7 @@ dword DEMOLOGIC::ProcessMessage(dword msg, dword wparam, dword lparam)
     return 1;
 }
 
-dword DEMOLOGIC::ProcessMessage(LPBYTE pData)
+long DEMOLOGIC::ProcessMessage(LPBYTE pData)
 {
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
 
@@ -444,7 +444,7 @@ void DEMOLOGIC::Cleanup()
     unk_90 = 0;
 }
 
-dword DEMOLOGIC::Execute(dword delta)
+long DEMOLOGIC::Execute(dword delta)
 {
     m_elapsed += delta;
 

@@ -36,7 +36,7 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
 // PLANE methods in reference code order
 // ---------------------------------------------------------------------------
 
-dword PLANE::Init(void *api)
+BOOL PLANE::Init(void *api)
 {
     int i, j;
     m_api = (VAPI *)api;
@@ -633,7 +633,7 @@ int PLANE::UpdateShipEffects()
     return m_count;
 }
 
-dword PLANE::Execute(dword delta)
+long PLANE::Execute(dword delta)
 {
     int i;
     if (m_currentShip)
@@ -934,7 +934,7 @@ int PLANE::UpdateTactics()
     return result;
 }
 
-dword PLANE::ProcessMessage(LPBYTE pData)
+long PLANE::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
         return 0;
@@ -1113,7 +1113,7 @@ int PLANE::IsHostile(int idA, int idB)
     return 0;
 }
 
-dword PLANE::ProcessMessage(dword, dword, dword)
+long PLANE::ProcessMessage(dword, dword, dword)
 {
     return 0;
 }

@@ -9,19 +9,19 @@
 // FUNCTION: Smoke 0x10001000 SYMBOL
 // ??0SMOKE_BASE@@QAE@XZ
 // FUNCTION: Smoke 0x10001050 SYMBOL
-// ?Init@Entity@@UAEKPAX@Z
+// ?Init@Entity@@UAEHPAX@Z
 // FUNCTION: Smoke 0x10001060 SYMBOL
 // ?Realize@Entity@@UAEJKJ@Z
 // FUNCTION: Smoke 0x10001070 SYMBOL
-// ?ProcessMessage@Entity@@UAEKPAE@Z
+// ?ProcessMessage@Entity@@UAEJPAE@Z
 // FUNCTION: Smoke 0x10001080 SYMBOL
-// ?ProcessMessage@Entity@@UAEKKKK@Z
+// ?ProcessMessage@Entity@@UAEJKKK@Z
 // FUNCTION: Smoke 0x10001090 SYMBOL
 // ??_GSMOKE_BASE@@UAEPAXI@Z
 // FUNCTION: Smoke 0x100010b0 SYMBOL
-// ?Init@SMOKE_BASE@@UAEKPAX@Z
+// ?Init@SMOKE_BASE@@UAEHPAX@Z
 // FUNCTION: Smoke 0x100010c0 SYMBOL
-// ?Execute@SMOKE_BASE@@UAEKK@Z
+// ?Execute@SMOKE_BASE@@UAEJK@Z
 // FUNCTION: Smoke 0x100010d0 SYMBOL
 // ?SetAllValues@SMOKE_BASE@@UAEKKKKKKK@Z
 // FUNCTION: Smoke 0x10001120 SYMBOL
@@ -69,13 +69,13 @@
 // FUNCTION: Smoke 0x10002120 SYMBOL
 // ??_GCSmokeContainer@@UAEPAXI@Z
 // FUNCTION: Smoke 0x10002160 SYMBOL
-// ?Init@CSmokeContainer@@UAEKPAX@Z
+// ?Init@CSmokeContainer@@UAEHPAX@Z
 // FUNCTION: Smoke 0x10002220 SYMBOL
-// ?ProcessMessage@CSmokeContainer@@UAEKPAE@Z
+// ?ProcessMessage@CSmokeContainer@@UAEJPAE@Z
 // FUNCTION: Smoke 0x100023c0 SYMBOL
 // ?Realize@CSmokeContainer@@UAEJKJ@Z
 // FUNCTION: Smoke 0x10002400 SYMBOL
-// ?Execute@CSmokeContainer@@UAEKK@Z
+// ?Execute@CSmokeContainer@@UAEJK@Z
 
 // LIBRARY: Smoke 0x10002490 SYMBOL
 // ??3@YAXPAX@Z

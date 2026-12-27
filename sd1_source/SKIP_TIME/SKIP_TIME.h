@@ -343,11 +343,11 @@ public:
         m_world.api->GetSetTimeScale(1.0f, 0);
     }
 
-    virtual dword Init(void *api);
-    virtual dword Execute(dword);
+    virtual BOOL Init(void *api);
+    virtual long Execute(dword);
     virtual long Realize(dword, long eventId);
-    virtual dword ProcessMessage(dword, dword, dword);
-    virtual dword ProcessMessage(LPBYTE pData);
+    virtual long ProcessMessage(dword, dword, dword);
+    virtual long ProcessMessage(LPBYTE pData);
 
     int AddShip(int shipId);
     int IsOwnShip(int shipId);

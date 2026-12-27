@@ -305,11 +305,12 @@ public:
     ~SQUAD_CONTROL()
     {
     }
-    virtual dword Init(void *_API);
-    virtual dword Execute(dword DeltaTime);
+
+    virtual BOOL Init(void *_API);
+    virtual long Execute(dword DeltaTime);
     virtual long Realize(dword DeltaTime, long viewport_code);
-    virtual dword ProcessMessage(dword iMsg, dword wParam, dword lParam);
-    virtual dword ProcessMessage(LPBYTE pMData);
+    virtual long ProcessMessage(dword iMsg, dword wParam, dword lParam);
+    virtual long ProcessMessage(LPBYTE pMData);
 
     // helpers
     void ADD_sco(long engine_id);

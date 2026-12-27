@@ -373,10 +373,10 @@ class SAIL_BASE : public Entity
 public:
     SAIL_BASE();
 
-    virtual dword Init(void *api);
-    virtual dword Execute(dword delta);
+    virtual BOOL Init(void *api);
+    virtual long Execute(dword delta);
     virtual long Realize(dword delta, long viewIndex);
-    virtual dword ProcessMessage(LPBYTE pData);
+    virtual long ProcessMessage(LPBYTE pData);
     virtual dword SetValue(dword index, float value);
     virtual dword SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5);
 
@@ -415,10 +415,10 @@ public:
     SAIL();
     virtual ~SAIL();
 
-    virtual dword Init(void *api);                   // 0x10001430
-    virtual dword Execute(dword delta);              // 0x10001CE0
+    virtual BOOL Init(void *api);                         // 0x10001430
+    virtual long Execute(dword delta);                    // 0x10001CE0
     virtual long Realize(dword delta, long viewIndex);    // 0x10001AC0
-    virtual dword ProcessMessage(LPBYTE pData);           // 0x10001510
+    virtual long ProcessMessage(LPBYTE pData);            // 0x10001510
 
     char LoadResource(const char *name, int key);              // 0x10002520
     SAIL_CLOTH *CreateCloth(char create, char startExpanded);  // 0x100029C0

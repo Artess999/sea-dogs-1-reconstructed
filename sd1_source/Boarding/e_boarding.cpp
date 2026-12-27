@@ -60,7 +60,7 @@ CBoarding::~CBoarding()
 // CBoarding_BASE overrides
 // ---------------------------------------------------------------------------
 
-dword CBoarding::Init(void *_api)
+BOOL CBoarding::Init(void *_api)
 {
     m_api = (VAPI *)_api;
     if (!_api)
@@ -93,7 +93,7 @@ dword CBoarding::Init(void *_api)
     }
 }
 
-dword CBoarding::ProcessMessage(LPBYTE data)
+long CBoarding::ProcessMessage(LPBYTE data)
 {
     try
     {
@@ -121,7 +121,7 @@ dword CBoarding::ProcessMessage(LPBYTE data)
     }
 }
 
-dword CBoarding::ProcessMessage(dword Msg, dword wParam, dword lParam)
+long CBoarding::ProcessMessage(dword Msg, dword wParam, dword lParam)
 {
     try
     {
@@ -202,7 +202,7 @@ static inline void ActivateActor(CActorController *actor)
         actor->m_stopped = 0;
 }
 
-dword CBoarding::Execute(dword DeltaTime)
+long CBoarding::Execute(dword DeltaTime)
 {
     try
     {

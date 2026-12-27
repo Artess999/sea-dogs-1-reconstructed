@@ -11,7 +11,7 @@ MODEL_BASE::MODEL_BASE()
     m_handle = -1;
 }
 
-dword MODEL_BASE::Init(void *api)
+BOOL MODEL_BASE::Init(void *api)
 {
     m_flags = 0x10;
     return 1;
@@ -34,12 +34,12 @@ dword MODEL_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword MODEL_BASE::Execute(dword delta)
+long MODEL_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword MODEL_BASE::ProcessMessage(LPBYTE pData)
+long MODEL_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }
@@ -54,7 +54,7 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
     return new MODEL;
 }
 
-dword MODEL::Init(void *api)
+BOOL MODEL::Init(void *api)
 {
     m_api = api;
     if (!api)
@@ -67,7 +67,7 @@ dword MODEL::Init(void *api)
     return 1;
 }
 
-dword MODEL::ProcessMessage(LPBYTE pData)
+long MODEL::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
         return 0;

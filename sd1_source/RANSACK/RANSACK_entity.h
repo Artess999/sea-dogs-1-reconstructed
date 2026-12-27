@@ -23,11 +23,11 @@ class RansackEntity : public Entity
 {
 public:
     virtual ~RansackEntity();
-    virtual dword Init(void *api);
-    virtual dword Execute(dword delta);
+    virtual BOOL Init(void *api);
+    virtual long Execute(dword delta);
     virtual long Realize(dword delta, long viewIndex);
-    virtual dword ProcessMessage(dword event, dword wParam, dword lParam);
-    virtual dword ProcessMessage(LPBYTE pData);
+    virtual long ProcessMessage(dword event, dword wParam, dword lParam);
+    virtual long ProcessMessage(LPBYTE pData);
 
     dword m_id;              // +0x04
     dword unk_08;            // +0x08

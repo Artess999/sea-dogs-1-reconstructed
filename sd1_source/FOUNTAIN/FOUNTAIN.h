@@ -112,10 +112,10 @@ public:
             delete[] m_particles;
     }
 
-    virtual dword Init(void *api);
-    virtual dword Execute(dword delta);
+    virtual BOOL Init(void *api);
+    virtual long Execute(dword delta);
     virtual long Realize(dword delta, long viewIndex);
-    virtual dword ProcessMessage(LPBYTE pData);
+    virtual long ProcessMessage(LPBYTE pData);
 
     void Spawn(float x, float y);
 

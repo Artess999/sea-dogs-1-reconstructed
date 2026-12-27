@@ -9,7 +9,7 @@ __declspec(dllexport) Entity *CreateEntity(char *)
     return new QUEST_EDITOR;
 }
 
-dword QUEST_EDITOR::Init(void *api)
+BOOL QUEST_EDITOR::Init(void *api)
 {
     long screenSize[2];
 
@@ -83,7 +83,7 @@ dword QUEST_EDITOR::Init(void *api)
     return 1;
 }
 
-dword QUEST_EDITOR::Execute(dword)
+long QUEST_EDITOR::Execute(dword)
 {
     m_building = 0;
     return 0;
@@ -94,14 +94,14 @@ long QUEST_EDITOR::Realize(dword, long)
     return 0;
 }
 
-dword QUEST_EDITOR::ProcessMessage(dword msg, dword wparam, dword)
+long QUEST_EDITOR::ProcessMessage(dword msg, dword wparam, dword)
 {
     if (msg == WM_KEYDOWN && wparam == VK_ESCAPE)
         (VAPI_SEND_MESSAGE_OF(m_eventApi))(m_eventApi, 0x391, 3, m_id, 0);
     return 0;
 }
 
-dword QUEST_EDITOR::ProcessMessage(LPBYTE pData)
+long QUEST_EDITOR::ProcessMessage(LPBYTE pData)
 {
     if (m_building || !pData)
         return 0;

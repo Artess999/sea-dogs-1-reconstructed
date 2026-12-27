@@ -15,7 +15,7 @@ __declspec(dllexport) Entity *CreateEntity()
     return new CANCLOUDS;
 }
 
-dword CANCLOUDS::Init(void *api)
+BOOL CANCLOUDS::Init(void *api)
 {
     m_api = (VAPI *)api;
     if (!api)
@@ -80,7 +80,7 @@ long CANCLOUDS::Realize(dword, long)
     return 1;
 }
 
-dword CANCLOUDS::ProcessMessage(LPBYTE pData)
+long CANCLOUDS::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
         return 0;
@@ -114,7 +114,7 @@ dword CANCLOUDS::ProcessMessage(LPBYTE pData)
     return 1;
 }
 
-dword CANCLOUDS::Execute(dword delta)
+long CANCLOUDS::Execute(dword delta)
 {
     if (!delta)
         return 0;

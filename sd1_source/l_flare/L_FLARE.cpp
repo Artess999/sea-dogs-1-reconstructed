@@ -20,7 +20,7 @@ static LFLARE_RECORD g_records[17] = {
     {2, -0.65f, 0.03f, 40.0f, 40.0f, 128.0f, 0.0f},  {0, -0.67f, 0.04f, 20.0f, 20.0f, 64.0f, 0.0f},
     {3, -1.31f, 0.19f, 80.0f, 25.0f, 10.0f, 0.0f}};
 
-dword L_FLARE::Init(void *api)
+BOOL L_FLARE::Init(void *api)
 {
     m_api = (VAPI *)api;
 
@@ -270,7 +270,7 @@ void L_FLARE::DrawQuad(long x, long y, long size, dword color, dword texture)
     m_renderer->DrawProjectedTriangles((dword)triangle, texture);
 }
 
-dword L_FLARE::ProcessMessage(LPBYTE pData)
+long L_FLARE::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
         return 0xFFFFFFFF;
@@ -290,7 +290,7 @@ dword L_FLARE::ProcessMessage(LPBYTE pData)
     return 1;
 }
 
-dword L_FLARE::Execute(dword delta)
+long L_FLARE::Execute(dword delta)
 {
     m_deltaSeconds = (float)delta * 0.001f;
     return 1;

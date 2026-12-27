@@ -14,7 +14,7 @@ static WIDGET_OBJECT *g_widget = 0;
 // The slot as the reference reaches it: one indirection to the interface's
 // table, then the entry.
 
-dword WS_VRADIO::Init(void *api)
+BOOL WS_VRADIO::Init(void *api)
 {
     m_api = (VAPI *)api;
 
@@ -150,7 +150,7 @@ long WS_VRADIO::Realize(dword a, long b)
 }
 
 // Slot 5: a button-up inside a row selects it and tells the owner.
-dword WS_VRADIO::ProcessMessage(dword msg, dword wparam, dword lparam)
+long WS_VRADIO::ProcessMessage(dword msg, dword wparam, dword lparam)
 {
 
     if (msg != WM_LBUTTONUP)
@@ -186,7 +186,7 @@ dword WS_VRADIO::ProcessMessage(dword msg, dword wparam, dword lparam)
 
 // The seven handlers (0x385..0x38E) the widget answers, in the reference's
 // emission order: 0x38D, 0x38E, 0x38A, 0x385, 0x387, 0x388, 0x38B.
-dword WS_VRADIO::ProcessMessage(LPBYTE pData)
+long WS_VRADIO::ProcessMessage(LPBYTE pData)
 {
     long size[2];
     MESSAGE_HEAD msg;

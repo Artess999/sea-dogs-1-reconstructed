@@ -13,7 +13,7 @@ ANIMAL_BASE::ANIMAL_BASE()
     m_handle = -1;
 }
 
-dword ANIMAL_BASE::Init(void *api)
+BOOL ANIMAL_BASE::Init(void *api)
 {
     m_flags = 0x10;
     return 1;
@@ -36,12 +36,12 @@ dword ANIMAL_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword ANIMAL_BASE::Execute(dword delta)
+long ANIMAL_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword ANIMAL_BASE::ProcessMessage(LPBYTE pData)
+long ANIMAL_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }
@@ -56,7 +56,7 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
     return new ANIMAL;
 }
 
-dword ANIMAL::Init(void *api)
+BOOL ANIMAL::Init(void *api)
 {
     float randomValue;
 
@@ -111,7 +111,7 @@ dword ANIMAL::Init(void *api)
     return 1;
 }
 
-dword ANIMAL::Execute(dword delta)
+long ANIMAL::Execute(dword delta)
 {
     m_frameClock += delta;
     if (m_frameClock >= 100)
@@ -159,7 +159,7 @@ dword ANIMAL::Execute(dword delta)
     return 1;
 }
 
-dword ANIMAL::ProcessMessage(LPBYTE pData)
+long ANIMAL::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
         return -1;

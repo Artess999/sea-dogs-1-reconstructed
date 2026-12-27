@@ -27,10 +27,10 @@ class FIRE2_BASE : public Entity
 {
 public:
     FIRE2_BASE();
-    virtual dword Init(void *api);
-    virtual dword Execute(dword delta);
+    virtual BOOL Init(void *api);
+    virtual long Execute(dword delta);
     virtual long Realize(dword, long);
-    virtual dword ProcessMessage(LPBYTE pData);
+    virtual long ProcessMessage(LPBYTE pData);
     virtual dword SetValue(dword index, float value);
     virtual dword SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5);
 
@@ -63,10 +63,10 @@ public:
 class FIRE2 : public FIRE2_BASE
 {
 public:
-    virtual dword Init(void *api);
-    virtual dword Execute(dword delta);
+    virtual BOOL Init(void *api);
+    virtual long Execute(dword delta);
     virtual long Realize(dword, long);
-    virtual dword ProcessMessage(LPBYTE pData);
+    virtual long ProcessMessage(LPBYTE pData);
 
     byte m_textureSelector;  // +0x158 (texture selector)
     char pad_159[3];         // +0x159 .. +0x15B

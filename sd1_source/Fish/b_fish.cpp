@@ -25,7 +25,7 @@ FISH::~FISH()
         m_api->ReleaseGeometryRecord(m_handle);
 }
 
-dword FISH::Init(void *api)
+BOOL FISH::Init(void *api)
 {
     m_api = (VAPI *)api;
     if (!api)
@@ -60,7 +60,7 @@ bool FISH::Spawn()
     return true;
 }
 
-dword FISH::Execute(dword delta)
+long FISH::Execute(dword delta)
 {
     if (m_spawnTimer != 0)
     {

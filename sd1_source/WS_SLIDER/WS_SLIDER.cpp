@@ -27,7 +27,7 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
     return item;
 }
 
-dword WS_SLIDER::Init(void *api)
+BOOL WS_SLIDER::Init(void *api)
 {
     m_api = (VAPI *)api;
 
@@ -163,7 +163,7 @@ void WS_SLIDER::Draw()
     m_service->DrawProjectedTriangles((dword)&box.face[3], m_texture);
 }
 
-dword WS_SLIDER::Execute(dword delta)
+long WS_SLIDER::Execute(dword delta)
 {
     POINT point;
     GetCursorPos(&point);
@@ -293,7 +293,7 @@ void WS_SLIDER::SetText()
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x387, m_child, m_id, "s", 16, &m_fillRect);
 }
 
-dword WS_SLIDER::ProcessMessage(LPBYTE pData)
+long WS_SLIDER::ProcessMessage(LPBYTE pData)
 {
     char text[0x100];
 
@@ -365,7 +365,7 @@ dword WS_SLIDER::ProcessMessage(LPBYTE pData)
     return 0;
 }
 
-dword WS_SLIDER::ProcessMessage(dword msg, dword, dword)
+long WS_SLIDER::ProcessMessage(dword msg, dword, dword)
 {
 
     POINT point;

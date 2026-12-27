@@ -235,8 +235,8 @@ class CINEMA_FRAME : public Entity
 {
 public:
     virtual ~CINEMA_FRAME();
-    virtual dword Init(void *api);
-    virtual dword Execute(dword delta);
+    virtual BOOL Init(void *api);
+    virtual long Execute(dword delta);
 
     void OpenFile(const char *filename);
     void ParseRecords(CINEMA_RECORD *data, int count);
@@ -284,17 +284,17 @@ class CINEMA : public Entity
 {
 public:
     virtual ~CINEMA();
-    virtual dword Init(void *api);
+    virtual BOOL Init(void *api);
 
     virtual dword f2(dword delta)
     {
         return 1;
     }
 
-    virtual dword Execute(dword delta);
+    virtual long Execute(dword delta);
     virtual long Realize(dword wParam, long lParam);
-    virtual dword ProcessMessage(dword message, dword wParam, dword lParam);
-    virtual dword ProcessMessage(LPBYTE pData);
+    virtual long ProcessMessage(dword message, dword wParam, dword lParam);
+    virtual long ProcessMessage(LPBYTE pData);
 
     void Load(const char *name);
     void StartEffect(int state);

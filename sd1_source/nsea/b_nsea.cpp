@@ -118,7 +118,7 @@ NSEA::~NSEA()
     } while (--count);
 }
 
-dword NSEA::Init(void *api)
+BOOL NSEA::Init(void *api)
 {
     m_api = (VAPI *)api;
     if (!m_api)
@@ -140,7 +140,7 @@ dword NSEA::Init(void *api)
     return 1;
 }
 
-dword NSEA::Execute(dword delta)
+long NSEA::Execute(dword delta)
 {
     for (int i = 0; i < 4; ++i)
         m_lods[i].Update(g_nseaTime);
@@ -149,7 +149,7 @@ dword NSEA::Execute(dword delta)
     return 1;
 }
 
-dword NSEA::ProcessMessage(LPBYTE pData)
+long NSEA::ProcessMessage(LPBYTE pData)
 {
     return pData != 0;
 }

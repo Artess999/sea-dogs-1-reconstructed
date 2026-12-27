@@ -98,12 +98,12 @@ public:
     LAND_SECTOR();
 
     virtual ~LAND_SECTOR();
-    virtual dword Init(void *_API);
+    virtual BOOL Init(void *_API);
     virtual dword f2(dword apiValue);
-    virtual dword Execute(dword DeltaTime);
+    virtual long Execute(dword DeltaTime);
     virtual long Realize(dword a, long b);
-    virtual dword ProcessMessage(dword iMsg, dword wParam, dword lParam);
-    virtual dword ProcessMessage(LPBYTE pData);
+    virtual long ProcessMessage(dword iMsg, dword wParam, dword lParam);
+    virtual long ProcessMessage(LPBYTE pData);
 
     int Check_dlg(float x, float z, float ay);
     int Check_exit(float x, float z, float ay, int mode);

@@ -42,13 +42,13 @@ SEA_BASE::SEA_BASE()
     m_mesh = 0xFFFFFFFF;
 }
 
-dword SEA_BASE::Init(void *api)
+BOOL SEA_BASE::Init(void *api)
 {
     m_flags = 0x10;
     return 1;
 }
 
-dword SEA_BASE::Execute(dword delta)
+long SEA_BASE::Execute(dword delta)
 {
     return 0;
 }
@@ -58,7 +58,7 @@ long SEA_BASE::Realize(dword, long)
     return 1;
 }
 
-dword SEA_BASE::ProcessMessage(LPBYTE pData)
+long SEA_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }
@@ -231,7 +231,7 @@ void SEA::BuildWaveTables()
     g_heightInv = 125.0f / g_heightAbs;
 }
 
-dword SEA::Init(void *api)
+BOOL SEA::Init(void *api)
 {
     m_api = (VAPI *)api;
     if (!api)
@@ -329,7 +329,7 @@ dword SEA::Init(void *api)
     return 1;
 }
 
-dword SEA::Execute(dword delta)
+long SEA::Execute(dword delta)
 {
     COORDINATOR_API *coordinator = (COORDINATOR_API *)m_api->GetEntity(m_api->FindEntityByName(g_strCoordinator, 0));
     if (coordinator)
@@ -469,7 +469,7 @@ float SEA::WaveHeight(float x, float z)
     return CalcWaveHeight(x, z);
 }
 
-dword SEA::ProcessMessage(LPBYTE pData)
+long SEA::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
         return 0;

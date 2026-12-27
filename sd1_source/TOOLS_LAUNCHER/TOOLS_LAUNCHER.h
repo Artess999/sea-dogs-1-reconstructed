@@ -53,11 +53,11 @@ struct LAUNCHER_SCREEN
 class TOOLS_LAUNCHER : public Entity
 {
 public:
-    virtual dword Init(void *api);
-    virtual dword Execute(dword delta);
+    virtual BOOL Init(void *api);
+    virtual long Execute(dword delta);
     virtual long Realize(dword, long);
-    virtual dword ProcessMessage(dword, dword, dword);
-    virtual dword ProcessMessage(LPBYTE pData);
+    virtual long ProcessMessage(dword, dword, dword);
+    virtual long ProcessMessage(LPBYTE pData);
 
     dword BuildMenu();
     void *Load(char *name);

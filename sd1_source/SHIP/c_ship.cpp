@@ -46,7 +46,7 @@ static inline double ShipDateValue(SHIP_DATE_PAYLOAD *date)
 //    (COORDINATOR_API * / PLAYER * / Entity *) would avoid the dword->pointer cast.
 //  - g_controlsBuffer, g_pathSub and g_pathLogic already exist as globals.
 
-dword SHIP::Init(void *apiPtr)
+BOOL SHIP::Init(void *apiPtr)
 {
     VAPI *api = (VAPI *)apiPtr;
 
@@ -170,7 +170,7 @@ dword SHIP::Init(void *apiPtr)
 // - Uses existing SHIP_PLAYER_HOLDER (PLAYER* at +0x50), PLAYER,
 //   SHIP_STATE doubles m_hullRepairFraction/m_plankCredit and dword fields.
 
-dword SHIP::Execute(dword delta)
+long SHIP::Execute(dword delta)
 {
     PLAYER *owner = m_player;
     if (!owner)
@@ -557,7 +557,7 @@ int SHIP::AdvancedExecute(dword dtime)
 //    SHIP_data.h; the existing code uses (char *)"l" here, which is kept.
 //  - No new struct fields or interface methods are required.
 
-dword SHIP::ProcessMessage(dword msg, dword key, dword flags)
+long SHIP::ProcessMessage(dword msg, dword key, dword flags)
 {
     switch (msg)
     {

@@ -15,25 +15,25 @@
 // ??0ZOMBI_BASE@@QAE@XZ
 
 // FUNCTION: zombi 0x10001050 SYMBOL
-// ?Init@Entity@@UAEKPAX@Z
+// ?Init@Entity@@UAEHPAX@Z
 
 // FUNCTION: zombi 0x10001060 SYMBOL
-// ?ProcessMessage@Entity@@UAEKPAE@Z
+// ?ProcessMessage@Entity@@UAEJPAE@Z
 
 // FUNCTION: zombi 0x10001070 SYMBOL
 // ?Realize@Entity@@UAEJKJ@Z
 
 // FUNCTION: zombi 0x10001080 SYMBOL
-// ?ProcessMessage@Entity@@UAEKKKK@Z
+// ?ProcessMessage@Entity@@UAEJKKK@Z
 
 // FUNCTION: zombi 0x10001090 SYMBOL
 // ??_EZOMBI_BASE@@UAEPAXI@Z
 
 // FUNCTION: zombi 0x100010b0 SYMBOL
-// ?Init@ZOMBI_BASE@@UAEKPAX@Z
+// ?Init@ZOMBI_BASE@@UAEHPAX@Z
 
 // FUNCTION: zombi 0x100010c0 SYMBOL
-// ?ProcessMessage@ZOMBI_BASE@@UAEKPAE@Z
+// ?ProcessMessage@ZOMBI_BASE@@UAEJPAE@Z
 
 // FUNCTION: zombi 0x100010d0 SYMBOL
 // ?SetAllValues@ZOMBI_BASE@@UAEKMMMMMM@Z
@@ -87,13 +87,13 @@
 // ??0ZOMBI@@QAE@XZ
 
 // FUNCTION: zombi 0x100016f0 SYMBOL
-// ?Init@ZOMBI@@UAEKPAX@Z
+// ?Init@ZOMBI@@UAEHPAX@Z
 
 // FUNCTION: zombi 0x10001930 SYMBOL
-// ?ProcessMessage@ZOMBI@@UAEKPAE@Z
+// ?ProcessMessage@ZOMBI@@UAEJPAE@Z
 
 // FUNCTION: zombi 0x10002130 SYMBOL
-// ?ProcessMessage@ZOMBI@@UAEKKKK@Z
+// ?ProcessMessage@ZOMBI@@UAEJKKK@Z
 
 // FUNCTION: zombi 0x10002140 SYMBOL
 // ?CheckPathPoint@ZOMBI@@QAEHXZ
@@ -117,7 +117,7 @@
 // ?UpdateAI@ZOMBI@@QAEXK@Z
 
 // FUNCTION: zombi 0x100032e0 SYMBOL
-// ?Execute@ZOMBI@@UAEKK@Z
+// ?Execute@ZOMBI@@UAEJK@Z
 
 // FUNCTION: zombi 0x10003e80 SYMBOL
 // ?SetRingActions@ZOMBI@@QAEXHHHH@Z

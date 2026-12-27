@@ -18,7 +18,7 @@ FLAG_BASE::FLAG_BASE()
     m_handle = -1;
 }
 
-dword FLAG_BASE::Init(void *api)
+BOOL FLAG_BASE::Init(void *api)
 {
     m_flags = 0x10;
     return 1;
@@ -41,7 +41,7 @@ dword FLAG_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword FLAG_BASE::Execute(dword delta)
+long FLAG_BASE::Execute(dword delta)
 {
     return 0;
 }
@@ -51,7 +51,7 @@ long FLAG_BASE::Realize(dword, long)
     return 1;
 }
 
-dword FLAG_BASE::ProcessMessage(LPBYTE pData)
+long FLAG_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }
@@ -61,7 +61,7 @@ __declspec(dllexport) Entity *CreateEntity()
     return new FLAG;
 }
 
-dword FLAG::Init(void *api)
+BOOL FLAG::Init(void *api)
 {
     m_stopped = 0;
     m_api = (VAPI *)api;
@@ -733,7 +733,7 @@ void FLAG::UpdateWave(dword delta)
 }
 
 // Message processing (0x10003530): types 13 and single-character commands.
-dword FLAG::ProcessMessage(LPBYTE pData)
+long FLAG::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
         return 0;

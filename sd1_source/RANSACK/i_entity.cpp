@@ -46,7 +46,7 @@ RansackEntity::~RansackEntity()
 }
 
 // 0x10002410
-dword RansackEntity::Init(void *api)
+BOOL RansackEntity::Init(void *api)
 {
     g_api = reinterpret_cast<VAPI *>(api);
     if (!api)
@@ -203,7 +203,7 @@ int __fastcall RansackFindShipIndex(const void *shipObject)
 }
 
 // 0x10002BA0
-dword RansackEntity::Execute(dword delta)
+long RansackEntity::Execute(dword delta)
 {
     if (!g_targetShip)
         return 0;
@@ -283,7 +283,7 @@ long RansackEntity::Realize(dword delta, long viewIndex)
 }
 
 // 0x10002E50
-dword RansackEntity::ProcessMessage(LPBYTE pData)
+long RansackEntity::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
         return 0;
@@ -323,7 +323,7 @@ dword RansackEntity::ProcessMessage(LPBYTE pData)
 }
 
 // 0x10002F80 (its shared return-1 epilogue is 0x10002FA2)
-dword RansackEntity::ProcessMessage(dword event, dword wParam, dword lParam)
+long RansackEntity::ProcessMessage(dword event, dword wParam, dword lParam)
 {
     if (g_targetShip)
         g_uiManager.Dispatch((int)event, (int)wParam, (int)lParam);

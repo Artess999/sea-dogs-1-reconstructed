@@ -309,11 +309,11 @@ class STATUS : public Entity
 {
 public:
     virtual ~STATUS();
-    virtual dword Init(void *__api);
-    virtual dword Execute(dword DeltaTime);
+    virtual BOOL Init(void *__api);
+    virtual long Execute(dword DeltaTime);
     virtual long Realize(dword DeltaTime, long viewport_index);
-    virtual dword ProcessMessage(dword iMsg, dword wParam, dword lParam);
-    virtual dword ProcessMessage(LPBYTE pMData);
+    virtual long ProcessMessage(dword iMsg, dword wParam, dword lParam);
+    virtual long ProcessMessage(LPBYTE pMData);
 
     dword m_id;          // +0x04
     dword unk_08;        // +0x08

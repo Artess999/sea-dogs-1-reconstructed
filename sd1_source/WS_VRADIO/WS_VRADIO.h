@@ -16,10 +16,10 @@
 class WS_VRADIO : public Entity
 {
 public:
-    virtual dword Init(void *api);
+    virtual BOOL Init(void *api);
     virtual long Realize(dword a, long b);
-    virtual dword ProcessMessage(dword msg, dword wparam, dword lparam);
-    virtual dword ProcessMessage(LPBYTE pData);
+    virtual long ProcessMessage(dword msg, dword wparam, dword lparam);
+    virtual long ProcessMessage(LPBYTE pData);
 
     void DrawList();
     void Layout(long index);

@@ -14,7 +14,7 @@ static WIDGET_OBJECT *g_widget = 0;
 // The slot as the reference reaches it: one indirection to the interface's
 // table, then the entry.
 
-dword WS_VMENU::Init(void *api)
+BOOL WS_VMENU::Init(void *api)
 {
     m_api = (VAPI *)api;
 
@@ -147,7 +147,7 @@ long WS_VMENU::Realize(dword a, long b)
 // Slot 5: the pointer drives the selection. A button up inside a row selects it
 // and tells the owner (0x38D for the left button, 0x38F for the right); a move
 // only tracks the row under the pointer, clearing the selection outside.
-dword WS_VMENU::ProcessMessage(dword msg, dword wparam, dword lparam)
+long WS_VMENU::ProcessMessage(dword msg, dword wparam, dword lparam)
 {
 
     switch (msg)
@@ -220,7 +220,7 @@ dword WS_VMENU::ProcessMessage(dword msg, dword wparam, dword lparam)
 // The six handlers (0x385, 0x387, 0x388, 0x38A, 0x38B, 0x392) the widget
 // answers, in the reference's emission order: 0x38A, 0x385, 0x387, 0x388,
 // 0x392, 0x38B.
-dword WS_VMENU::ProcessMessage(LPBYTE pData)
+long WS_VMENU::ProcessMessage(LPBYTE pData)
 {
     long size[2];
     MESSAGE_HEAD msg;

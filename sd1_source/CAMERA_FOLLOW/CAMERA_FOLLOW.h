@@ -102,10 +102,10 @@ class CAMERA_FOLLOW_BASE : public Entity
 public:
     CAMERA_FOLLOW_BASE();
 
-    virtual dword Init(void *api);
-    virtual dword Execute(dword delta);
+    virtual BOOL Init(void *api);
+    virtual long Execute(dword delta);
     virtual long Realize(dword, long);
-    virtual dword ProcessMessage(LPBYTE pData);
+    virtual long ProcessMessage(LPBYTE pData);
     virtual dword SetValue(dword index, float value);
     virtual dword SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5);
 
@@ -157,10 +157,10 @@ public:
         m_api->SetWatcher(0, m_id, 0);
     }
 
-    virtual dword Init(void *apiPtr);
-    virtual dword Execute(dword time);
-    virtual dword ProcessMessage(dword Msg, dword wParam, dword lParam);
-    virtual dword ProcessMessage(LPBYTE pData);
+    virtual BOOL Init(void *apiPtr);
+    virtual long Execute(dword time);
+    virtual long ProcessMessage(dword Msg, dword wParam, dword lParam);
+    virtual long ProcessMessage(LPBYTE pData);
 
     CVECTOR Move(CVECTOR prev_pos, CVECTOR pos);
     float trace(long geoid, Vertex3DF **_vrt, Triangle3DF **_trg, CVECTOR *pos);

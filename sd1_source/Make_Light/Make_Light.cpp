@@ -7,7 +7,7 @@
 
 dword g_eventData;
 
-dword MAKE_LIGHT::Init(void *api)
+BOOL MAKE_LIGHT::Init(void *api)
 {
     m_api = (VAPI *)api;
     if (!api)
@@ -31,7 +31,7 @@ dword MAKE_LIGHT::Init(void *api)
     return 1;
 }
 
-dword MAKE_LIGHT::ProcessMessage(LPBYTE pData)
+long MAKE_LIGHT::ProcessMessage(LPBYTE pData)
 {
     MESSAGE_HEAD head;
     long count;

@@ -11,13 +11,13 @@ DAMAGE_BASE::DAMAGE_BASE()
     m_handle = -1;
 }
 
-dword DAMAGE_BASE::Init(void *api)
+BOOL DAMAGE_BASE::Init(void *api)
 {
     m_flags = 0x10;
     return 1;
 }
 
-dword DAMAGE_BASE::Execute(dword delta)
+long DAMAGE_BASE::Execute(dword delta)
 {
     return 0;
 }
@@ -27,7 +27,7 @@ long DAMAGE_BASE::Realize(dword, long)
     return 1;
 }
 
-dword DAMAGE_BASE::ProcessMessage(LPBYTE pData)
+long DAMAGE_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }

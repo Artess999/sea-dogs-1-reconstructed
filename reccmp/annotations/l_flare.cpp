@@ -10,35 +10,35 @@
 // FUNCTION: l_flare 0x10001050 SYMBOL
 // ??_GL_FLARE@@UAEPAXI@Z
 // FUNCTION: l_flare 0x10001070 SYMBOL
-// ?Init@Entity@@UAEKPAX@Z
+// ?Init@Entity@@UAEHPAX@Z
 // FUNCTION: l_flare 0x10001080 SYMBOL
 // ?CreateState@Entity@@UAEKKK@Z
 // FUNCTION: l_flare 0x10001090 SYMBOL
-// ?ProcessMessage@Entity@@UAEKPAE@Z
+// ?ProcessMessage@Entity@@UAEJPAE@Z
 // FUNCTION: l_flare 0x100010a0 SYMBOL
-// ?ProcessMessage@Entity@@UAEKKKK@Z
+// ?ProcessMessage@Entity@@UAEJKKK@Z
 // FUNCTION: l_flare 0x100010b0 SYMBOL
-// ?Init@L_FLARE_BASE@@UAEKPAX@Z
+// ?Init@L_FLARE_BASE@@UAEHPAX@Z
 // FUNCTION: l_flare 0x100010c0 SYMBOL
 // ?SetAllValues@L_FLARE_BASE@@UAEKMMMMMM@Z
 // FUNCTION: l_flare 0x10001110 SYMBOL
 // ?SetValue@L_FLARE_BASE@@UAEKKM@Z
 // FUNCTION: l_flare 0x10001130 SYMBOL
-// ?Execute@L_FLARE_BASE@@UAEKK@Z
+// ?Execute@L_FLARE_BASE@@UAEJK@Z
 // FUNCTION: l_flare 0x10001140 SYMBOL
 // ?Realize@L_FLARE_BASE@@UAEJKJ@Z
 // FUNCTION: l_flare 0x10001150 SYMBOL
 // ?CreateEntity@@YAPAVEntity@@PAD@Z
 // FUNCTION: l_flare 0x10001190 SYMBOL
-// ?Init@L_FLARE@@UAEKPAX@Z
+// ?Init@L_FLARE@@UAEHPAX@Z
 // FUNCTION: l_flare 0x100012a0 SYMBOL
 // ?Realize@L_FLARE@@UAEJKJ@Z
 // FUNCTION: l_flare 0x10001890 SYMBOL
 // ?DrawQuad@L_FLARE@@QAEXJJJKK@Z
 // FUNCTION: l_flare 0x10001bb0 SYMBOL
-// ?ProcessMessage@L_FLARE@@UAEKPAE@Z
+// ?ProcessMessage@L_FLARE@@UAEJPAE@Z
 // FUNCTION: l_flare 0x10001c20 SYMBOL
-// ?Execute@L_FLARE@@UAEKK@Z
+// ?Execute@L_FLARE@@UAEJK@Z
 
 // LIBRARY: l_flare 0x10001c50 SYMBOL
 // ??3@YAXPAX@Z

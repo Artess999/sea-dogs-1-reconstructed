@@ -2,13 +2,13 @@
 // Nameref markers only: not compiled and in no project.
 
 // FUNCTION: land_sector 0x10001000 SYMBOL
-// ?Init@Entity@@UAEKPAX@Z
+// ?Init@Entity@@UAEHPAX@Z
 // FUNCTION: land_sector 0x10001010 SYMBOL
 // ?CreateState@Entity@@UAEKKK@Z
 // FUNCTION: land_sector 0x10001020 SYMBOL
 // ?LoadState@Entity@@UAEKK@Z
 // FUNCTION: land_sector 0x10001030 SYMBOL
-// ?ProcessMessage@Entity@@UAEKKKK@Z
+// ?ProcessMessage@Entity@@UAEJKKK@Z
 // FUNCTION: land_sector 0x10001040 SYMBOL
 // ??_GEntity@@UAEPAXI@Z
 // FUNCTION: land_sector 0x10001060
@@ -48,15 +48,15 @@
 // FUNCTION: land_sector 0x10001b00 SYMBOL
 // ??_GLAND_SECTOR@@UAEPAXI@Z
 // FUNCTION: land_sector 0x10001b20 SYMBOL
-// ?Init@LAND_SECTOR@@UAEKPAX@Z
+// ?Init@LAND_SECTOR@@UAEHPAX@Z
 // FUNCTION: land_sector 0x10001df0 SYMBOL
 // ?f2@LAND_SECTOR@@UAEKK@Z
 // FUNCTION: land_sector 0x10001e10 SYMBOL
-// ?Execute@LAND_SECTOR@@UAEKK@Z
+// ?Execute@LAND_SECTOR@@UAEJK@Z
 // FUNCTION: land_sector 0x10002770 SYMBOL
-// ?ProcessMessage@LAND_SECTOR@@UAEKKKK@Z
+// ?ProcessMessage@LAND_SECTOR@@UAEJKKK@Z
 // FUNCTION: land_sector 0x10002830 SYMBOL
-// ?ProcessMessage@LAND_SECTOR@@UAEKPAE@Z
+// ?ProcessMessage@LAND_SECTOR@@UAEJPAE@Z
 // FUNCTION: land_sector 0x100033e0 SYMBOL
 // ?Realize@LAND_SECTOR@@UAEJKJ@Z
 // FUNCTION: land_sector 0x100033f0 SYMBOL

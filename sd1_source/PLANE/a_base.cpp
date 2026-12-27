@@ -11,13 +11,13 @@ PLANE_BASE::PLANE_BASE()
     m_handle = -1;
 }
 
-dword PLANE_BASE::Init(void *api)
+BOOL PLANE_BASE::Init(void *api)
 {
     m_flags = 0x10;
     return 1;
 }
 
-dword PLANE_BASE::Execute(dword delta)
+long PLANE_BASE::Execute(dword delta)
 {
     return 0;
 }
@@ -27,7 +27,7 @@ long PLANE_BASE::Realize(dword, long)
     return 1;
 }
 
-dword PLANE_BASE::ProcessMessage(LPBYTE pData)
+long PLANE_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }

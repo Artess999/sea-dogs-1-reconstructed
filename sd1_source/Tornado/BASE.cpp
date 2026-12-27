@@ -14,7 +14,7 @@ TORNADO_BASE::TORNADO_BASE()
     m_handle = 0xFFFFFFFF;
 }
 
-dword TORNADO_BASE::Init(void *api)
+BOOL TORNADO_BASE::Init(void *api)
 {
     m_flags = 0x10;
     return 1;
@@ -37,12 +37,12 @@ dword TORNADO_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword TORNADO_BASE::Execute(dword delta)
+long TORNADO_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword TORNADO_BASE::ProcessMessage(LPBYTE pData)
+long TORNADO_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }

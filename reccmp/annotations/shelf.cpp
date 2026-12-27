@@ -9,19 +9,19 @@
 // FUNCTION: shelf 0x10001000 SYMBOL
 // ?CreateEntity@@YAPAVEntity@@XZ
 // FUNCTION: shelf 0x10001020 SYMBOL
-// ?Init@SHELF@@UAEKPAX@Z
+// ?Init@SHELF@@UAEHPAX@Z
 // FUNCTION: shelf 0x10001080 SYMBOL
 // ??0SHELF@@QAE@XZ
 // FUNCTION: shelf 0x10001220 SYMBOL
-// ?ProcessMessage@Entity@@UAEKKKK@Z
+// ?ProcessMessage@Entity@@UAEJKKK@Z
 // FUNCTION: shelf 0x10001230 SYMBOL
 // ??_GSHELF@@UAEPAXI@Z
 // FUNCTION: shelf 0x10001280 SYMBOL
-// ?Init@Entity@@UAEKPAX@Z
+// ?Init@Entity@@UAEHPAX@Z
 // FUNCTION: shelf 0x10001290 SYMBOL
 // ?CreateState@Entity@@UAEKKK@Z
 // FUNCTION: shelf 0x100012a0 SYMBOL
-// ?Execute@Entity@@UAEKK@Z
+// ?Execute@Entity@@UAEJK@Z
 // FUNCTION: shelf 0x100012b0 SYMBOL
 // ??_GEntity@@UAEPAXI@Z
 // FUNCTION: shelf 0x100012d0
@@ -29,7 +29,7 @@
 // FUNCTION: shelf 0x10001310 SYMBOL
 // ?Realize@SHELF@@UAEJKJ@Z
 // FUNCTION: shelf 0x10001f80 SYMBOL
-// ?ProcessMessage@SHELF@@UAEKPAE@Z
+// ?ProcessMessage@SHELF@@UAEJPAE@Z
 // FUNCTION: shelf 0x10001fd0
 // GenerateHeights
 

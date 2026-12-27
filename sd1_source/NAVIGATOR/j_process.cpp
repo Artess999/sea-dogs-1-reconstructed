@@ -8,7 +8,7 @@
 #include "NAVIGATOR_data.h"
 #include "message_cursor.h"
 
-dword NAVIGATOR::ProcessMessage(LPBYTE pData)
+long NAVIGATOR::ProcessMessage(LPBYTE pData)
 {
     NAV_SCREEN_RECT view;
     NAV_SCREEN_COORD screen;

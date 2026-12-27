@@ -4,12 +4,12 @@
 #include "ABORDAGE_LOADER.h"
 #include "message_cursor.h"
 
-dword ABORDAGE_LOADER::ProcessMessage(dword, dword, dword)
+long ABORDAGE_LOADER::ProcessMessage(dword, dword, dword)
 {
     return 1;
 }
 
-dword ABORDAGE_LOADER::ProcessMessage(LPBYTE pData)
+long ABORDAGE_LOADER::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
         return 0;

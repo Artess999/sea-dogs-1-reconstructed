@@ -15,7 +15,7 @@ MAKE_LIGHT_BASE::MAKE_LIGHT_BASE()
     m_handle = -1;
 }
 
-dword MAKE_LIGHT_BASE::Init(void *api)
+BOOL MAKE_LIGHT_BASE::Init(void *api)
 {
     m_flags = 0x10;
     return 1;
@@ -38,12 +38,12 @@ dword MAKE_LIGHT_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword MAKE_LIGHT_BASE::Execute(dword delta)
+long MAKE_LIGHT_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword MAKE_LIGHT_BASE::ProcessMessage(LPBYTE pData)
+long MAKE_LIGHT_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }

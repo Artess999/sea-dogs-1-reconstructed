@@ -48,7 +48,7 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
     return new CAM_TWN;
 }
 
-dword CAM_TWN::Init(void *_API)
+BOOL CAM_TWN::Init(void *_API)
 {
     g_log = (void *)((VAPI *)_API)->GetLog();
 
@@ -197,7 +197,7 @@ int CAM_TWN::CheckZombi()
     }
 }
 
-dword CAM_TWN::Execute(dword time)
+long CAM_TWN::Execute(dword time)
 {
 
     try
@@ -399,7 +399,7 @@ void CAM_TWN::xyztoaxay(float x, float y, float z, float x1, float y1, float z1,
     }
 }
 
-dword CAM_TWN::ProcessMessage(dword Msg, dword wParam, dword lParam)
+long CAM_TWN::ProcessMessage(dword Msg, dword wParam, dword lParam)
 {
     try
     {
@@ -571,7 +571,7 @@ float CAM_TWN::chaek_free_pos(int id1, int id2)
     }
 }
 
-dword CAM_TWN::ProcessMessage(BYTE *pData)
+long CAM_TWN::ProcessMessage(BYTE *pData)
 {
     try
     {

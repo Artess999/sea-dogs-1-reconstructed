@@ -56,7 +56,7 @@ FORT_CANNON::~FORT_CANNON()
     delete m_path;
 }
 
-dword FORT_CANNON::Init(void *api)
+BOOL FORT_CANNON::Init(void *api)
 {
     m_api = (VAPI *)api;
     if (!api)
@@ -127,7 +127,7 @@ dword FORT_CANNON::Init(void *api)
     return m_path != 0;
 }
 
-dword FORT_CANNON::Execute(dword delta)
+long FORT_CANNON::Execute(dword delta)
 {
     if (m_destroyed)
         return 0;
@@ -161,7 +161,7 @@ dword FORT_CANNON::Execute(dword delta)
     return 0;
 }
 
-dword FORT_CANNON::ProcessMessage(LPBYTE pData)
+long FORT_CANNON::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
         return 0;

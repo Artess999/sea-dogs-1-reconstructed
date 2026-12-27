@@ -11,18 +11,18 @@ CAMERA_FOLLOW_BASE::CAMERA_FOLLOW_BASE()
     m_handle = -1;
 }
 
-dword CAMERA_FOLLOW_BASE::Init(void *api)
+BOOL CAMERA_FOLLOW_BASE::Init(void *api)
 {
     m_flags = 0x10;
     return 1;
 }
 
-dword CAMERA_FOLLOW_BASE::Execute(dword delta)
+long CAMERA_FOLLOW_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword CAMERA_FOLLOW_BASE::ProcessMessage(LPBYTE pData)
+long CAMERA_FOLLOW_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }

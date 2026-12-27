@@ -8,33 +8,33 @@
 // FUNCTION: exp_piece 0x10001000 SYMBOL
 // ??0EXP_PIECE_BASE@@QAE@XZ
 // FUNCTION: exp_piece 0x10001050 SYMBOL
-// ?Init@Entity@@UAEKPAX@Z
+// ?Init@Entity@@UAEHPAX@Z
 // FUNCTION: exp_piece 0x10001060 SYMBOL
 // ?CreateState@Entity@@UAEKKK@Z
 // FUNCTION: exp_piece 0x10001070 SYMBOL
 // ?LoadState@Entity@@UAEKK@Z
 // FUNCTION: exp_piece 0x10001080 SYMBOL
-// ?ProcessMessage@Entity@@UAEKKKK@Z
+// ?ProcessMessage@Entity@@UAEJKKK@Z
 // FUNCTION: exp_piece 0x10001090 SYMBOL
 // ??_GEXP_PIECE_BASE@@UAEPAXI@Z
 // FUNCTION: exp_piece 0x100010b0 SYMBOL
-// ?Init@EXP_PIECE_BASE@@UAEKPAX@Z
+// ?Init@EXP_PIECE_BASE@@UAEHPAX@Z
 // FUNCTION: exp_piece 0x100010c0 SYMBOL
 // ?SetAllValues@EXP_PIECE_BASE@@UAEKMMMMMM@Z
 // FUNCTION: exp_piece 0x10001110 SYMBOL
 // ?SetValue@EXP_PIECE_BASE@@UAEKKM@Z
 // FUNCTION: exp_piece 0x10001130 SYMBOL
-// ?ProcessMessage@EXP_PIECE_BASE@@UAEKPAE@Z
+// ?ProcessMessage@EXP_PIECE_BASE@@UAEJPAE@Z
 // FUNCTION: exp_piece 0x10001140 SYMBOL
 // ?Realize@EXP_PIECE_BASE@@UAEJKJ@Z
 // FUNCTION: exp_piece 0x10001150 SYMBOL
 // ?CreateEntity@@YAPAVEntity@@PAD@Z
 // FUNCTION: exp_piece 0x10001180 SYMBOL
-// ?Init@EXP_PIECE@@UAEKPAX@Z
+// ?Init@EXP_PIECE@@UAEHPAX@Z
 // FUNCTION: exp_piece 0x10001430 SYMBOL
-// ?ProcessMessage@EXP_PIECE@@UAEKPAE@Z
+// ?ProcessMessage@EXP_PIECE@@UAEJPAE@Z
 // FUNCTION: exp_piece 0x10001600 SYMBOL
-// ?Execute@EXP_PIECE@@UAEKK@Z
+// ?Execute@EXP_PIECE@@UAEJK@Z
 
 // LIBRARY: exp_piece 0x10001b00 SYMBOL
 // ??3@YAXPAX@Z

@@ -15,7 +15,7 @@ dword MAN::f2(dword delta)
     return 1;
 }
 
-dword MAN::Init(void *api)
+BOOL MAN::Init(void *api)
 {
     m_api = (VAPI *)api;
     if (!api)
@@ -117,7 +117,7 @@ dword MAN::Init(void *api)
     return 1;
 }
 
-dword MAN::ProcessMessage(LPBYTE pData)
+long MAN::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
         return 0;
@@ -271,7 +271,7 @@ dword MAN::ProcessMessage(LPBYTE pData)
     return 1;
 }
 
-dword MAN::ProcessMessage(dword msg, dword wParam, dword lParam)
+long MAN::ProcessMessage(dword msg, dword wParam, dword lParam)
 {
     float fade;
     m_api->GetSetTimeScale(-1.0f, &fade);

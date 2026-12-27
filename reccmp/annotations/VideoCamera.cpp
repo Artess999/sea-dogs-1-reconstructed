@@ -10,17 +10,17 @@
 // FUNCTION: VideoCamera 0x10001050 SYMBOL
 // ?CreateState@Entity@@UAEKKK@Z
 // FUNCTION: VideoCamera 0x10001060 SYMBOL
-// ?ProcessMessage@Entity@@UAEKKKK@Z
+// ?ProcessMessage@Entity@@UAEJKKK@Z
 // FUNCTION: VideoCamera 0x10001070 SYMBOL
 // ??_GEntity@@UAEPAXI@Z
 // FUNCTION: VideoCamera 0x10001090 SYMBOL
-// ?Init@Entity@@UAEKPAX@Z
+// ?Init@Entity@@UAEHPAX@Z
 // FUNCTION: VideoCamera 0x100010a0 SYMBOL
-// ?Execute@Entity@@UAEKK@Z
+// ?Execute@Entity@@UAEJK@Z
 // FUNCTION: VideoCamera 0x100010b0 SYMBOL
-// ?Init@VIDEO_BASE@@UAEKPAX@Z
+// ?Init@VIDEO_BASE@@UAEHPAX@Z
 // FUNCTION: VideoCamera 0x100010c0 SYMBOL
-// ?Execute@VIDEO_BASE@@UAEKK@Z
+// ?Execute@VIDEO_BASE@@UAEJK@Z
 // FUNCTION: VideoCamera 0x100010d0 SYMBOL
 // ?SetAllValues@VIDEO_BASE@@UAEKKKKKKK@Z
 // FUNCTION: VideoCamera 0x10001120 SYMBOL
@@ -30,15 +30,15 @@
 // FUNCTION: VideoCamera 0x10001150 SYMBOL
 // ?CreateEntity@@YAPAVEntity@@PAD@Z
 // FUNCTION: VideoCamera 0x10001190 SYMBOL
-// ?Init@VideoCamera@@UAEKPAX@Z
+// ?Init@VideoCamera@@UAEHPAX@Z
 // FUNCTION: VideoCamera 0x10001410 SYMBOL
 // ??_GVideoCamera@@UAEPAXI@Z
 // FUNCTION: VideoCamera 0x10001470 SYMBOL
-// ?Execute@VideoCamera@@UAEKK@Z
+// ?Execute@VideoCamera@@UAEJK@Z
 // FUNCTION: VideoCamera 0x100023b0 SYMBOL
-// ?ProcessMessage@VideoCamera@@UAEKKKK@Z
+// ?ProcessMessage@VideoCamera@@UAEJKKK@Z
 // FUNCTION: VideoCamera 0x10002f90 SYMBOL
-// ?ProcessMessage@VideoCamera@@UAEKPAE@Z
+// ?ProcessMessage@VideoCamera@@UAEJPAE@Z
 // FUNCTION: VideoCamera 0x10003490 SYMBOL
 // ?MoveTo@VideoCamera@@QAE?AUCVECTOR@@U2@0@Z
 // FUNCTION: VideoCamera 0x100034b0 SYMBOL

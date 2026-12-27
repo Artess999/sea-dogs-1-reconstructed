@@ -11,7 +11,7 @@ WATER_TRAIL_BASE::WATER_TRAIL_BASE()
     m_handle = -1;
 }
 
-dword WATER_TRAIL_BASE::Init(void *api)
+BOOL WATER_TRAIL_BASE::Init(void *api)
 {
     m_flags = 0x10;
     return 1;
@@ -34,12 +34,12 @@ dword WATER_TRAIL_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword WATER_TRAIL_BASE::Execute(dword delta)
+long WATER_TRAIL_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword WATER_TRAIL_BASE::ProcessMessage(LPBYTE pData)
+long WATER_TRAIL_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }

@@ -14,7 +14,7 @@ ITEM_BASE::ITEM_BASE()
     m_handle = -1;
 }
 
-dword ITEM_BASE::Init(void *api)
+BOOL ITEM_BASE::Init(void *api)
 {
     m_flags = 0x10;
     return 1;
@@ -37,12 +37,12 @@ dword ITEM_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword ITEM_BASE::Execute(dword delta)
+long ITEM_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword ITEM_BASE::ProcessMessage(LPBYTE pData)
+long ITEM_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }

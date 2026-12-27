@@ -127,7 +127,7 @@
 // FUNCTION: MENU 0x10005740 SYMBOL
 // ?CreateEntity@@YAPAVEntity@@PAD@Z
 // FUNCTION: MENU 0x10005760 SYMBOL
-// ?ProcessMessage@Entity@@UAEKPAE@Z
+// ?ProcessMessage@Entity@@UAEJPAE@Z
 // FUNCTION: MENU 0x10005770 SYMBOL
 // ?Realize@Entity@@UAEJKJ@Z
 // FUNCTION: MENU 0x10005780 SYMBOL
@@ -139,13 +139,13 @@
 // FUNCTION: MENU 0x100057d0 SYMBOL
 // ??1MenuEntity@@UAE@XZ
 // FUNCTION: MENU 0x100058f0 SYMBOL
-// ?Init@Entity@@UAEKPAX@Z
+// ?Init@Entity@@UAEHPAX@Z
 // FUNCTION: MENU 0x10005900 SYMBOL
-// ?ProcessMessage@Entity@@UAEKKKK@Z
+// ?ProcessMessage@Entity@@UAEJKKK@Z
 // FUNCTION: MENU 0x10005910 SYMBOL
 // ??_GEntity@@UAEPAXI@Z
 // FUNCTION: MENU 0x10005930 SYMBOL
-// ?Init@MenuEntity@@UAEKPAX@Z
+// ?Init@MenuEntity@@UAEHPAX@Z
 // FUNCTION: MENU 0x10005f00 SYMBOL
 // ?QueryIconSurfaceRects@@YIHPBD0H@Z
 // FUNCTION: MENU 0x10005fa0 SYMBOL
@@ -155,13 +155,13 @@
 // FUNCTION: MENU 0x100060f0 SYMBOL
 // ?RequestScreenSwitch@@YIHH@Z
 // FUNCTION: MENU 0x10006120 SYMBOL
-// ?Execute@MenuEntity@@UAEKK@Z
+// ?Execute@MenuEntity@@UAEJK@Z
 // FUNCTION: MENU 0x10006280 SYMBOL
 // ?Realize@MenuEntity@@UAEJKJ@Z
 // FUNCTION: MENU 0x100062f0 SYMBOL
-// ?ProcessMessage@MenuEntity@@UAEKPAE@Z
+// ?ProcessMessage@MenuEntity@@UAEJPAE@Z
 // FUNCTION: MENU 0x100063d0 SYMBOL
-// ?ProcessMessage@MenuEntity@@UAEKKKK@Z
+// ?ProcessMessage@MenuEntity@@UAEJKKK@Z
 // FUNCTION: MENU 0x10006400 SYMBOL
 // ?ParseLayoutPosition@@YIHPBDPAUtagRECT@@PAH2@Z
 // FUNCTION: MENU 0x10006630 SYMBOL

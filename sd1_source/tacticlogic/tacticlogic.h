@@ -102,12 +102,12 @@ public:
     }
 
     virtual ~TACTICLOGIC();
-    virtual dword Init(void *api);
+    virtual BOOL Init(void *api);
     virtual dword f2(dword delta);
-    virtual dword Execute(dword delta);
+    virtual long Execute(dword delta);
     virtual long Realize(dword, long);
-    virtual dword ProcessMessage(dword msg, dword wparam, dword lparam);
-    virtual dword ProcessMessage(LPBYTE pData);
+    virtual long ProcessMessage(dword msg, dword wparam, dword lparam);
+    virtual long ProcessMessage(LPBYTE pData);
 
     int ShowResult(int index);
     int StartBattle(const char *missingName, char *oceanName);

@@ -102,7 +102,7 @@ float VideoCamera::Collide(dword handle, float **outVerts, dword **outIdx, float
     return 999.99902f;
 }
 
-dword VideoCamera::Init(void *api)
+BOOL VideoCamera::Init(void *api)
 {
     m_api = (VAPI *)api;
     if (!api)
@@ -177,7 +177,7 @@ dword VideoCamera::Init(void *api)
     return 1;
 }
 
-dword VideoCamera::Execute(dword delta)
+long VideoCamera::Execute(dword delta)
 {
     if (m_recording)
     {
@@ -501,7 +501,7 @@ dword VideoCamera::Execute(dword delta)
     return 1;
 }
 
-dword VideoCamera::ProcessMessage(dword msg, dword wparam, dword lparam)
+long VideoCamera::ProcessMessage(dword msg, dword wparam, dword lparam)
 {
     dword cursorPos[2];
     switch (msg)
@@ -788,7 +788,7 @@ dword VideoCamera::ProcessMessage(dword msg, dword wparam, dword lparam)
     }
 }
 
-dword VideoCamera::ProcessMessage(LPBYTE pData)
+long VideoCamera::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
         return 0;

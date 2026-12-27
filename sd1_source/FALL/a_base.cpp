@@ -11,18 +11,18 @@ FALL_BASE::FALL_BASE()
     m_handle = -1;
 }
 
-dword FALL_BASE::Init(void *api)
+BOOL FALL_BASE::Init(void *api)
 {
     m_flags = 0x10;
     return 1;
 }
 
-dword FALL_BASE::Execute(dword delta)
+long FALL_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword FALL_BASE::ProcessMessage(LPBYTE pData)
+long FALL_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }

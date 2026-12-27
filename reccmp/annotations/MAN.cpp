@@ -28,22 +28,22 @@
 // ??0MAN_BASE@@QAE@XZ
 
 // FUNCTION: MAN 0x10001050 SYMBOL
-// ?Init@Entity@@UAEKPAX@Z
+// ?Init@Entity@@UAEHPAX@Z
 
 // FUNCTION: MAN 0x10001060 SYMBOL
 // ?CreateState@Entity@@UAEKKK@Z
 
 // FUNCTION: MAN 0x10001070 SYMBOL
-// ?ProcessMessage@Entity@@UAEKPAE@Z
+// ?ProcessMessage@Entity@@UAEJPAE@Z
 
 // FUNCTION: MAN 0x10001080 SYMBOL
-// ?ProcessMessage@Entity@@UAEKKKK@Z
+// ?ProcessMessage@Entity@@UAEJKKK@Z
 
 // FUNCTION: MAN 0x10001090 SYMBOL
-// ?Init@MAN_BASE@@UAEKPAX@Z
+// ?Init@MAN_BASE@@UAEHPAX@Z
 
 // FUNCTION: MAN 0x100010a0 SYMBOL
-// ?ProcessMessage@MAN_BASE@@UAEKPAE@Z
+// ?ProcessMessage@MAN_BASE@@UAEJPAE@Z
 
 // FUNCTION: MAN 0x100010b0 SYMBOL
 // ?SetAllValues@MAN_BASE@@UAEKMMMMMM@Z
@@ -94,13 +94,13 @@
 // ??_GEntity@@UAEPAXI@Z
 
 // FUNCTION: MAN 0x100017a0 SYMBOL
-// ?Init@MAN@@UAEKPAX@Z
+// ?Init@MAN@@UAEHPAX@Z
 
 // FUNCTION: MAN 0x10001a80 SYMBOL
-// ?ProcessMessage@MAN@@UAEKPAE@Z
+// ?ProcessMessage@MAN@@UAEJPAE@Z
 
 // FUNCTION: MAN 0x10002150 SYMBOL
-// ?ProcessMessage@MAN@@UAEKKKK@Z
+// ?ProcessMessage@MAN@@UAEJKKK@Z
 
 // FUNCTION: MAN 0x10002520 SYMBOL
 // ?Update@MAN@@QAEXH@Z
@@ -109,7 +109,7 @@
 // ?CheckCollision@MAN@@QAEXXZ
 
 // FUNCTION: MAN 0x100031a0 SYMBOL
-// ?Execute@MAN@@UAEKK@Z
+// ?Execute@MAN@@UAEJK@Z
 
 // FUNCTION: MAN 0x10003ef0 SYMBOL
 // ?f2@MAN@@UAEKK@Z

@@ -12,7 +12,7 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
     return new TACTIC;
 }
 
-dword TACTIC::Init(void *api)
+BOOL TACTIC::Init(void *api)
 {
     g_api = (VAPI *)api;
     if (!g_api)
@@ -79,7 +79,7 @@ dword TACTIC::Init(void *api)
     return 1;
 }
 
-dword TACTIC::Execute(dword)
+long TACTIC::Execute(dword)
 {
     if (g_started && (int)m_taskId >= 0)
     {
@@ -198,7 +198,7 @@ void TACTIC::OnMouseMove(float x, float y)
     }
 }
 
-dword TACTIC::ProcessMessage(dword msg, dword wparam, dword lparam)
+long TACTIC::ProcessMessage(dword msg, dword wparam, dword lparam)
 {
     switch (msg)
     {
@@ -464,7 +464,7 @@ int TACTIC::LoadMap(const char *name)
     return 1;
 }
 
-dword TACTIC::ProcessMessage(LPBYTE pData)
+long TACTIC::ProcessMessage(LPBYTE pData)
 {
     char textBuffer[256];
 

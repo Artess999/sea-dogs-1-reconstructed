@@ -24,7 +24,7 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
     return addressMaker;
 }
 
-dword ADDRESS_MAKER::Init(void *api)
+BOOL ADDRESS_MAKER::Init(void *api)
 {
     m_api = (VAPI *)api;
 
@@ -82,17 +82,17 @@ dword ADDRESS_MAKER::Init(void *api)
     return 1;
 }
 
-dword ADDRESS_MAKER::Execute(dword delta)
+long ADDRESS_MAKER::Execute(dword delta)
 {
     return 0;
 }
 
-dword ADDRESS_MAKER::ProcessMessage(dword msg, dword wparam, dword lparam)
+long ADDRESS_MAKER::ProcessMessage(dword msg, dword wparam, dword lparam)
 {
     return 0;
 }
 
-dword ADDRESS_MAKER::ProcessMessage(LPBYTE pData)
+long ADDRESS_MAKER::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
         return 0;

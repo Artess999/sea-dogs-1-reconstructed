@@ -97,11 +97,11 @@ class MAP : public Entity
 public:
     MAP();
     virtual ~MAP();
-    virtual dword Init(void *__API);
-    virtual dword Execute(dword delta);
+    virtual BOOL Init(void *__API);
+    virtual long Execute(dword delta);
     virtual long Realize(dword delta, long viewIndex);
-    virtual dword ProcessMessage(dword msg, dword wParam, dword lParam);
-    virtual dword ProcessMessage(LPBYTE pData);
+    virtual long ProcessMessage(dword msg, dword wParam, dword lParam);
+    virtual long ProcessMessage(LPBYTE pData);
 
     int unk_04;         // +0x04
     int unk_08;         // +0x08

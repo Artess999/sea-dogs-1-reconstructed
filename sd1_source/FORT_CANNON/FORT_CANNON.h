@@ -144,10 +144,10 @@ class FORT_CANNON_BASE : public Entity
 public:
     FORT_CANNON_BASE();
 
-    virtual dword Init(void *api);
-    virtual dword Execute(dword delta);
+    virtual BOOL Init(void *api);
+    virtual long Execute(dword delta);
     virtual long Realize(dword, long);
-    virtual dword ProcessMessage(LPBYTE pData);
+    virtual long ProcessMessage(LPBYTE pData);
     virtual dword SetValue(dword index, float value);
     virtual dword SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5);
 
@@ -179,9 +179,9 @@ public:
     FORT_CANNON();
     virtual ~FORT_CANNON();
 
-    virtual dword Init(void *api);
-    virtual dword Execute(dword delta);
-    virtual dword ProcessMessage(LPBYTE pData);
+    virtual BOOL Init(void *api);
+    virtual long Execute(dword delta);
+    virtual long ProcessMessage(LPBYTE pData);
 
     dword SpawnShot(CVECTOR pos, CVECTOR angles, dword extra);
     void FireShot(int shotIndex, float *targetPos);

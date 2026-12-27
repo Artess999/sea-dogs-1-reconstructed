@@ -43,10 +43,10 @@ public:
 #ifdef WS_BACKGROUND_HAS_CTOR
     WS_BACKGROUND();
 #endif
-    virtual dword Init(void *api);
+    virtual BOOL Init(void *api);
     virtual long Realize(dword a, long b);
-    virtual dword ProcessMessage(dword a, dword b, dword c);
-    virtual dword ProcessMessage(LPBYTE pData);
+    virtual long ProcessMessage(dword a, dword b, dword c);
+    virtual long ProcessMessage(LPBYTE pData);
 
     void DrawBorders();
     void DrawFrame();

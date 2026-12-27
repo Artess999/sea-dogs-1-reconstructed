@@ -26,10 +26,10 @@ public:
         delete m_bgChild;
     }
 
-    virtual dword Init(void *api);
+    virtual BOOL Init(void *api);
     virtual long Realize(dword delta, long b);
-    virtual dword ProcessMessage(dword msg, dword wparam, dword lparam);
-    virtual dword ProcessMessage(LPBYTE pData);
+    virtual long ProcessMessage(dword msg, dword wparam, dword lparam);
+    virtual long ProcessMessage(LPBYTE pData);
 
     void Draw();
     void UpdateHoverFace(long index);
@@ -82,11 +82,11 @@ public:
 class XWINDOWS : public XW_WIDGET
 {
 public:
-    virtual dword Init(void *api);
-    virtual dword Execute(dword delta);
+    virtual BOOL Init(void *api);
+    virtual long Execute(dword delta);
     virtual long Realize(dword a, long b);
-    virtual dword ProcessMessage(dword a, dword b, dword c);
-    virtual dword ProcessMessage(LPBYTE pData);
+    virtual long ProcessMessage(dword a, dword b, dword c);
+    virtual long ProcessMessage(LPBYTE pData);
 
     dword RemoveItem(long id);
     dword MoveItem(long id);

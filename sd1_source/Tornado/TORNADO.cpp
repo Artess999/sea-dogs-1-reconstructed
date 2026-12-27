@@ -22,7 +22,7 @@ TORNADO::~TORNADO()
 {
 }
 
-dword TORNADO::Init(void *api)
+BOOL TORNADO::Init(void *api)
 {
     srand(GetTickCount() ^ (unsigned int)this);
 
@@ -73,7 +73,7 @@ void TORNADO::ResetWind()
     m_windTimer = (float)(rand() & 0xFF) + 100.0f;
 }
 
-dword TORNADO::ProcessMessage(LPBYTE pData)
+long TORNADO::ProcessMessage(LPBYTE pData)
 {
     if (((MESSAGE_CURSOR *)pData)->head.type == 0x0E)
     {
@@ -87,7 +87,7 @@ dword TORNADO::ProcessMessage(LPBYTE pData)
     return 0;
 }
 
-dword TORNADO::Execute(dword delta)
+long TORNADO::Execute(dword delta)
 {
     float dt = (float)delta * 0.001f;
 

@@ -30,7 +30,7 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
     return new FALL;
 }
 
-dword FALL::Init(void *api)
+BOOL FALL::Init(void *api)
 {
     m_api = (VAPI *)api;
     if (!api)
@@ -49,7 +49,7 @@ dword FALL::Init(void *api)
     return 1;
 }
 
-dword FALL::ProcessMessage(LPBYTE pData)
+long FALL::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
         return 0;
@@ -70,7 +70,7 @@ dword FALL::ProcessMessage(LPBYTE pData)
     return 1;
 }
 
-dword FALL::Execute(dword delta)
+long FALL::Execute(dword delta)
 {
     float dt = (float)delta * 0.001f;
 

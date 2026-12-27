@@ -1536,16 +1536,16 @@ void * __pRawDllMain;
 // ?RansackWindowEditNotify@@YIHPAVCEdit@@PAVRansackWindow@@@Z
 
 // FUNCTION: RANSACK 0x10002160 SYMBOL
-// ?Init@Entity@@UAEKPAX@Z
+// ?Init@Entity@@UAEHPAX@Z
 
 // FUNCTION: RANSACK 0x10002170 SYMBOL
-// ?Execute@Entity@@UAEKK@Z
+// ?Execute@Entity@@UAEJK@Z
 
 // FUNCTION: RANSACK 0x10002180 SYMBOL
 // ?Realize@Entity@@UAEJKJ@Z
 
 // FUNCTION: RANSACK 0x10002190 SYMBOL
-// ?ProcessMessage@Entity@@UAEKKKK@Z
+// ?ProcessMessage@Entity@@UAEJKKK@Z
 
 // FUNCTION: RANSACK 0x100021a0 SYMBOL
 // ??_GEntity@@UAEPAXI@Z
@@ -1572,7 +1572,7 @@ void * __pRawDllMain;
 // ??1RansackEntity@@UAE@XZ
 
 // FUNCTION: RANSACK 0x10002410 SYMBOL
-// ?Init@RansackEntity@@UAEKPAX@Z
+// ?Init@RansackEntity@@UAEHPAX@Z
 
 // FUNCTION: RANSACK 0x10002980 SYMBOL
 // ?RansackSyncLayoutRect@@YIHPBD0H@Z
@@ -1587,16 +1587,16 @@ void * __pRawDllMain;
 // ?RansackSwitchScreen@@YIHH@Z
 
 // FUNCTION: RANSACK 0x10002ba0 SYMBOL
-// ?Execute@RansackEntity@@UAEKK@Z
+// ?Execute@RansackEntity@@UAEJK@Z
 
 // FUNCTION: RANSACK 0x10002dd0 SYMBOL
 // ?Realize@RansackEntity@@UAEJKJ@Z
 
 // FUNCTION: RANSACK 0x10002e50 SYMBOL
-// ?ProcessMessage@RansackEntity@@UAEKPAE@Z
+// ?ProcessMessage@RansackEntity@@UAEJPAE@Z
 
 // FUNCTION: RANSACK 0x10002f80 SYMBOL
-// ?ProcessMessage@RansackEntity@@UAEKKKK@Z
+// ?ProcessMessage@RansackEntity@@UAEJKKK@Z
 
 // FUNCTION: RANSACK 0x10002fb0 SYMBOL
 // ?RansackLayoutPositions@@YIHPBDPAUtagRECT@@PAH2@Z

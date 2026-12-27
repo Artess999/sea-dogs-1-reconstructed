@@ -24,18 +24,18 @@ MAN_BASE::MAN_BASE()
     m_handle = -1;
 }
 
-dword MAN_BASE::Init(void *api)
+BOOL MAN_BASE::Init(void *api)
 {
     m_flags = 0x10;
     return 1;
 }
 
-dword MAN_BASE::Execute(dword delta)
+long MAN_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword MAN_BASE::ProcessMessage(LPBYTE pData)
+long MAN_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }

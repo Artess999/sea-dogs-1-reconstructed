@@ -45,7 +45,7 @@ STATUS::~STATUS()
 }
 
 // 0x10004500
-dword STATUS::Init(void *__api)
+BOOL STATUS::Init(void *__api)
 {
     VAPI *api = (VAPI *)__api;
     g_log = (LOG *)api->GetLog();
@@ -152,7 +152,7 @@ dword STATUS::Init(void *__api)
 }
 
 // 0x10004AE0 (slot 3: Execute/Realize in the reference source)
-dword STATUS::Execute(dword DeltaTime)
+long STATUS::Execute(dword DeltaTime)
 {
     try
     {
@@ -363,7 +363,7 @@ long STATUS::Realize(dword DeltaTime, long viewport_index)
 }
 
 // 0x100050F0 (slot 6: ProcessMessage(LPBYTE pMData))
-dword STATUS::ProcessMessage(LPBYTE pMData)
+long STATUS::ProcessMessage(LPBYTE pMData)
 {
     try
     {
@@ -400,7 +400,7 @@ dword STATUS::ProcessMessage(LPBYTE pMData)
 }
 
 // 0x10005200 (slot 5: ProcessMessage(DWORD,DWORD,DWORD))
-dword STATUS::ProcessMessage(dword iMsg, dword wParam, dword lParam)
+long STATUS::ProcessMessage(dword iMsg, dword wParam, dword lParam)
 {
     try
     {

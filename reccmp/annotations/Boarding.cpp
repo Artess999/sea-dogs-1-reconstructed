@@ -10,17 +10,17 @@
 // FUNCTION: Boarding 0x10001050 SYMBOL
 // ?Realize@Entity@@UAEJKJ@Z
 // FUNCTION: Boarding 0x10001060 SYMBOL
-// ?ProcessMessage@Entity@@UAEKKKK@Z
+// ?ProcessMessage@Entity@@UAEJKKK@Z
 // FUNCTION: Boarding 0x10001070 SYMBOL
 // ??_GEntity@@UAEPAXI@Z
 // FUNCTION: Boarding 0x10001090 SYMBOL
-// ?Init@Entity@@UAEKPAX@Z
+// ?Init@Entity@@UAEHPAX@Z
 // FUNCTION: Boarding 0x100010a0 SYMBOL
-// ?ProcessMessage@Entity@@UAEKPAE@Z
+// ?ProcessMessage@Entity@@UAEJPAE@Z
 // FUNCTION: Boarding 0x100010b0 SYMBOL
-// ?Init@CBOARDING_BASE@@UAEKPAX@Z
+// ?Init@CBOARDING_BASE@@UAEHPAX@Z
 // FUNCTION: Boarding 0x100010c0 SYMBOL
-// ?ProcessMessage@CBOARDING_BASE@@UAEKPAE@Z
+// ?ProcessMessage@CBOARDING_BASE@@UAEJPAE@Z
 // FUNCTION: Boarding 0x100010d0 SYMBOL
 // ?SetAllValues@CBOARDING_BASE@@UAEKMMMMMM@Z
 // FUNCTION: Boarding 0x10001120 SYMBOL
@@ -76,15 +76,15 @@
 // FUNCTION: Boarding 0x10002520 SYMBOL
 // ??1CBoarding@@UAE@XZ
 // FUNCTION: Boarding 0x10002570 SYMBOL
-// ?Init@CBoarding@@UAEKPAX@Z
+// ?Init@CBoarding@@UAEHPAX@Z
 // FUNCTION: Boarding 0x100026f0 SYMBOL
-// ?ProcessMessage@CBoarding@@UAEKPAE@Z
+// ?ProcessMessage@CBoarding@@UAEJPAE@Z
 // FUNCTION: Boarding 0x100027d0 SYMBOL
-// ?ProcessMessage@CBoarding@@UAEKKKK@Z
+// ?ProcessMessage@CBoarding@@UAEJKKK@Z
 // FUNCTION: Boarding 0x10002970 SYMBOL
 // ?Realize@CBoarding@@UAEJKJ@Z
 // FUNCTION: Boarding 0x10002a40 SYMBOL
-// ?Execute@CBoarding@@UAEKK@Z
+// ?Execute@CBoarding@@UAEJK@Z
 // FUNCTION: Boarding 0x10003000 SYMBOL
 // ?Init@CBoarding@@QAEEPAVPLAYER@@0@Z
 // FUNCTION: Boarding 0x10003c80 SYMBOL

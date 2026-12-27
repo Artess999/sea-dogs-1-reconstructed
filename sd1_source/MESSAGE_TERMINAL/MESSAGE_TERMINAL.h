@@ -27,11 +27,11 @@ class MESSAGE_TERMINAL : public Entity
 public:
     virtual ~MESSAGE_TERMINAL();
 
-    virtual dword Init(void *_API);
-    virtual dword Execute(dword delta);
+    virtual BOOL Init(void *_API);
+    virtual long Execute(dword delta);
     virtual long Realize(dword DeltaTime, long viewport_code);
-    virtual dword ProcessMessage(dword iMsg, dword wParam, dword lParam);
-    virtual dword ProcessMessage(LPBYTE pMData);
+    virtual long ProcessMessage(dword iMsg, dword wParam, dword lParam);
+    virtual long ProcessMessage(LPBYTE pMData);
 
     dword m_id;                // +0x004
     dword unk_08;              // +0x008

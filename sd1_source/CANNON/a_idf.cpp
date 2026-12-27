@@ -365,13 +365,13 @@ CANNON_BASE::CANNON_BASE()
     m_handle = -1;
 }
 
-dword CANNON_BASE::Init(void *api)
+BOOL CANNON_BASE::Init(void *api)
 {
     m_flags = 0x10;
     return 1;
 }
 
-dword CANNON_BASE::Execute(dword delta)
+long CANNON_BASE::Execute(dword delta)
 {
     return 0;
 }
@@ -381,7 +381,7 @@ long CANNON_BASE::Realize(dword, long)
     return 1;
 }
 
-dword CANNON_BASE::ProcessMessage(LPBYTE pData)
+long CANNON_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }

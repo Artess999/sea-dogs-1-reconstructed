@@ -11,17 +11,17 @@
 // FUNCTION: Fly 0x10001050 SYMBOL
 // ??_GFLY_BASE@@UAEPAXI@Z
 // FUNCTION: Fly 0x10001070 SYMBOL
-// ?Init@Entity@@UAEKPAX@Z
+// ?Init@Entity@@UAEHPAX@Z
 // FUNCTION: Fly 0x10001080 SYMBOL
 // ?CreateState@Entity@@UAEKKK@Z
 // FUNCTION: Fly 0x10001090 SYMBOL
 // ?f2@Entity@@UAEKK@Z
 // FUNCTION: Fly 0x100010a0 SYMBOL
-// ?ProcessMessage@Entity@@UAEKKKK@Z
+// ?ProcessMessage@Entity@@UAEJKKK@Z
 // FUNCTION: Fly 0x100010b0 SYMBOL
-// ?Init@FLY_BASE@@UAEKPAX@Z
+// ?Init@FLY_BASE@@UAEHPAX@Z
 // FUNCTION: Fly 0x100010c0 SYMBOL
-// ?Execute@FLY_BASE@@UAEKK@Z
+// ?Execute@FLY_BASE@@UAEJK@Z
 // FUNCTION: Fly 0x100010d0 SYMBOL
 // ?SetAllValues@FLY_BASE@@UAEKKKKKKK@Z
 // FUNCTION: Fly 0x10001120 SYMBOL
@@ -36,13 +36,13 @@
 // 0x90 alignment padding after CreateEntity (0x10001150..0x10001179), followed
 // by this deleting destructor; the gap's own byte evidence is padding.
 // FUNCTION: Fly 0x100011c0 SYMBOL
-// ?Init@FLY@@UAEKPAX@Z
+// ?Init@FLY@@UAEHPAX@Z
 // FUNCTION: Fly 0x100012a0 SYMBOL
 // ?Realize@FLY@@UAEJKJ@Z
 // FUNCTION: Fly 0x10001380 SYMBOL
-// ?ProcessMessage@FLY@@UAEKPAE@Z
+// ?ProcessMessage@FLY@@UAEJPAE@Z
 // FUNCTION: Fly 0x100014c0 SYMBOL
-// ?Execute@FLY@@UAEKK@Z
+// ?Execute@FLY@@UAEJK@Z
 
 // LIBRARY: Fly 0x100016a0 SYMBOL
 // ??3@YAXPAX@Z

@@ -515,11 +515,11 @@ class LCORE : public Entity
 public:
     LCORE();
     virtual ~LCORE();
-    virtual dword Init(void *_API);
-    virtual dword Execute(dword DeltaTime);
+    virtual BOOL Init(void *_API);
+    virtual long Execute(dword DeltaTime);
     virtual long Realize(dword delta, long viewIndex);
-    virtual dword ProcessMessage(dword iMsg, dword wParam, dword lParam);
-    virtual dword ProcessMessage(LPBYTE pMData);
+    virtual long ProcessMessage(dword iMsg, dword wParam, dword lParam);
+    virtual long ProcessMessage(LPBYTE pMData);
 
     dword StepMessage(int delta);                            // 0x10004440 helper? actually virtual slot3
     void Tick(int delta);                                    // 0x10004170

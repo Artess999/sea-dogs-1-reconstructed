@@ -15,7 +15,7 @@ __declspec(dllexport) Entity *CreateEntity()
     return new EXPLOSION;
 }
 
-dword EXPLOSION::Init(void *api)
+BOOL EXPLOSION::Init(void *api)
 {
     long textureHandle;
     long particleIndex;
@@ -141,7 +141,7 @@ long EXPLOSION::Realize(dword, long)
     return 1;
 }
 
-dword EXPLOSION::ProcessMessage(LPBYTE pData)
+long EXPLOSION::ProcessMessage(LPBYTE pData)
 {
     EXPLOSION_MSG *payload;
     CVECTOR direction;
@@ -168,7 +168,7 @@ dword EXPLOSION::ProcessMessage(LPBYTE pData)
     return 1;
 }
 
-dword EXPLOSION::Execute(dword delta)
+long EXPLOSION::Execute(dword delta)
 {
     long particleIndex;
     long aliveCount;

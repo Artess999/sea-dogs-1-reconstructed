@@ -33,7 +33,7 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
     return new CANNON;
 }
 
-dword CANNON::Init(void *api)
+BOOL CANNON::Init(void *api)
 {
     m_api = (VAPI *)api;
     if (!api)
@@ -140,7 +140,8 @@ dword CANNON::Init(void *api)
 }
 
 #pragma optimize("p", on)
-dword CANNON::ProcessMessage(LPBYTE pMData)
+
+long CANNON::ProcessMessage(LPBYTE pMData)
 {
     try
     {
@@ -239,7 +240,7 @@ dword CANNON::ProcessMessage(LPBYTE pMData)
 
 #pragma optimize("", on)
 
-dword CANNON::Execute(dword dtime)
+long CANNON::Execute(dword dtime)
 {
     try
     {

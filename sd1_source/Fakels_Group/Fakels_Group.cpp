@@ -13,18 +13,18 @@ FAKELS_GROUP_BASE::FAKELS_GROUP_BASE()
     m_handle = -1;
 }
 
-dword FAKELS_GROUP_BASE::Init(void *api)
+BOOL FAKELS_GROUP_BASE::Init(void *api)
 {
     m_flags = 0x10;
     return 1;
 }
 
-dword FAKELS_GROUP_BASE::Execute(dword delta)
+long FAKELS_GROUP_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword FAKELS_GROUP_BASE::ProcessMessage(LPBYTE pData)
+long FAKELS_GROUP_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }
@@ -57,7 +57,7 @@ __declspec(dllexport) Entity *CreateEntity()
     return new FAKELS_GROUP;
 }
 
-dword FAKELS_GROUP::Init(void *api)
+BOOL FAKELS_GROUP::Init(void *api)
 {
     m_alive = 0;
     m_pointCount = 0;
@@ -86,7 +86,7 @@ FAKELS_GROUP::~FAKELS_GROUP()
     }
 }
 
-dword FAKELS_GROUP::ProcessMessage(LPBYTE pData)
+long FAKELS_GROUP::ProcessMessage(LPBYTE pData)
 {
     char tag[4];
     MESSAGE_HEAD head;
@@ -194,7 +194,7 @@ dword FAKELS_GROUP::ProcessMessage(LPBYTE pData)
     return 1;
 }
 
-dword FAKELS_GROUP::Execute(dword delta)
+long FAKELS_GROUP::Execute(dword delta)
 {
     if (!m_alive)
         return 0;

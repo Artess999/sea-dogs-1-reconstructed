@@ -21,10 +21,10 @@ class TORNADO_BASE : public Entity
 public:
     TORNADO_BASE();
 
-    virtual dword Init(void *api);
-    virtual dword Execute(dword delta);
+    virtual BOOL Init(void *api);
+    virtual long Execute(dword delta);
     virtual long Realize(dword, long);
-    virtual dword ProcessMessage(LPBYTE pData);
+    virtual long ProcessMessage(LPBYTE pData);
     virtual dword SetValue(dword index, float value);  // slot 9
     virtual dword SetAllValues(float value0, float value1, float value2, float value3, float value4,
                                float value5);  // slot 10
@@ -192,10 +192,10 @@ public:
     TORNADO();
 
     virtual ~TORNADO();
-    virtual dword Init(void *api);
-    virtual dword Execute(dword delta);
+    virtual BOOL Init(void *api);
+    virtual long Execute(dword delta);
     virtual long Realize(dword, long);
-    virtual dword ProcessMessage(LPBYTE pData);
+    virtual long ProcessMessage(LPBYTE pData);
 
     void ResetWind();
 

@@ -12,11 +12,11 @@ class TOWN : public Entity
 {
 public:
     virtual ~TOWN();
-    virtual dword Init(void *api);
-    virtual dword Execute(dword delta);
+    virtual BOOL Init(void *api);
+    virtual long Execute(dword delta);
     virtual long Realize(dword delta, long key);
-    virtual dword ProcessMessage(dword event, dword wParam, dword lParam);
-    virtual dword ProcessMessage(LPBYTE pData);
+    virtual long ProcessMessage(dword event, dword wParam, dword lParam);
+    virtual long ProcessMessage(LPBYTE pData);
 
     dword m_id;           // +0x04
     dword unk_08;         // +0x08
@@ -53,7 +53,7 @@ void __fastcall TWN_NoopCallback(void *)
 {
 }
 
-dword TOWN::Init(void *apiArg)
+BOOL TOWN::Init(void *apiArg)
 {
     g_api = reinterpret_cast<VAPI *>(apiArg);
     if (!apiArg)
@@ -182,7 +182,7 @@ static __inline int __fastcall TWN_FindShipIndexLocal(const void *shipObject)
     return -1;
 }
 
-dword TOWN::Execute(dword delta)
+long TOWN::Execute(dword delta)
 {
     if (!g_playerShip)
     {
@@ -305,7 +305,7 @@ long TOWN::Realize(dword, long key)
     return 1;
 }
 
-dword TOWN::ProcessMessage(LPBYTE pData)
+long TOWN::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
         return 0;
@@ -358,7 +358,7 @@ dword TOWN::ProcessMessage(LPBYTE pData)
     return 1;
 }
 
-dword TOWN::ProcessMessage(dword event, dword wParam, dword lParam)
+long TOWN::ProcessMessage(dword event, dword wParam, dword lParam)
 {
     g_uiManager.Dispatch((int)event, (int)wParam, (int)lParam);
     return 1;

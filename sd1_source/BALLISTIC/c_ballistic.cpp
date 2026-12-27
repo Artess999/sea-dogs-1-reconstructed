@@ -38,7 +38,7 @@ BALLISTIC::~BALLISTIC()
 {
 }
 
-dword BALLISTIC::Init(void *api)
+BOOL BALLISTIC::Init(void *api)
 {
     m_api = (VAPI *)api;
     if (!api)
@@ -70,7 +70,7 @@ dword BALLISTIC::Init(void *api)
     return 1;
 }
 
-dword BALLISTIC::ProcessMessage(LPBYTE pData)
+long BALLISTIC::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
         return 0;
@@ -232,7 +232,7 @@ dword BALLISTIC::ProcessMessage(LPBYTE pData)
     return 1;
 }
 
-dword BALLISTIC::Execute(dword delta)
+long BALLISTIC::Execute(dword delta)
 {
     float dt = (float)delta * 0.0005f;
     m_flightTime += dt;

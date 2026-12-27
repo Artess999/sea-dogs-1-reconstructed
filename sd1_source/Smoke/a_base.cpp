@@ -11,18 +11,18 @@ SMOKE_BASE::SMOKE_BASE()
     m_handle = -1;
 }
 
-dword SMOKE_BASE::Init(void *api)
+BOOL SMOKE_BASE::Init(void *api)
 {
     m_flags = 0x10;
     return 1;
 }
 
-dword SMOKE_BASE::Execute(dword delta)
+long SMOKE_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword SMOKE_BASE::ProcessMessage(LPBYTE pData)
+long SMOKE_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }

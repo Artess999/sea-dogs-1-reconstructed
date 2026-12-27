@@ -11,7 +11,7 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
     return new SQUAD_CONTROL;
 }
 
-dword SQUAD_CONTROL::Init(void *_API)
+BOOL SQUAD_CONTROL::Init(void *_API)
 {
     m_api = (VAPI *)_API;
     if (!m_api)
@@ -149,7 +149,7 @@ dword SQUAD_CONTROL::Init(void *_API)
     }
 }
 
-dword SQUAD_CONTROL::ProcessMessage(LPBYTE pMData)
+long SQUAD_CONTROL::ProcessMessage(LPBYTE pMData)
 {
     try
     {
@@ -200,7 +200,7 @@ dword SQUAD_CONTROL::ProcessMessage(LPBYTE pMData)
     }
 }
 
-dword SQUAD_CONTROL::Execute(dword DeltaTime)
+long SQUAD_CONTROL::Execute(dword DeltaTime)
 {
     RECT targetRect;
     RECT imageRegion;
@@ -286,7 +286,7 @@ dword SQUAD_CONTROL::Execute(dword DeltaTime)
     return 0;
 }
 
-dword SQUAD_CONTROL::ProcessMessage(dword iMsg, dword wParam, dword lParam)
+long SQUAD_CONTROL::ProcessMessage(dword iMsg, dword wParam, dword lParam)
 {
     try
     {

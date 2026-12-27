@@ -38,10 +38,10 @@ class MAKE_LIGHT_BASE : public Entity
 {
 public:
     MAKE_LIGHT_BASE();
-    virtual dword Init(void *api);
-    virtual dword Execute(dword delta);
+    virtual BOOL Init(void *api);
+    virtual long Execute(dword delta);
     virtual long Realize(dword, long);
-    virtual dword ProcessMessage(LPBYTE pData);
+    virtual long ProcessMessage(LPBYTE pData);
     virtual dword SetValue(dword index, float value);
     virtual dword SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5);
 
@@ -81,8 +81,8 @@ public:
         }
     }
 
-    virtual dword Init(void *api);
-    virtual dword ProcessMessage(LPBYTE pData);
+    virtual BOOL Init(void *api);
+    virtual long ProcessMessage(LPBYTE pData);
 
     char pad_158[0x08];              // +0x158 .. +0x15F
     long m_active;                   // +0x160 active flag (set by the 0x0E message)

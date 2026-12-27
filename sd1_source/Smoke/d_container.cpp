@@ -15,7 +15,7 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
 
 #pragma optimize("w", on)
 
-dword CSmokeContainer::Init(void *_API)
+BOOL CSmokeContainer::Init(void *_API)
 {
     VAPI *api = (VAPI *)_API;
     g_log = (LOG *)api->GetLog();
@@ -36,7 +36,7 @@ dword CSmokeContainer::Init(void *_API)
 
 #pragma optimize("", on)
 
-dword CSmokeContainer::ProcessMessage(LPBYTE data)
+long CSmokeContainer::ProcessMessage(LPBYTE data)
 {
     int durationMs;
     long flags;
@@ -117,7 +117,7 @@ long CSmokeContainer::Realize(dword delta, long viewIndex)
     return 0;
 }
 
-dword CSmokeContainer::Execute(dword delta)
+long CSmokeContainer::Execute(dword delta)
 {
     float angle = m_coord->GetFloat(1);
     float radius = m_coord->GetFloat(0) * 0.2f;

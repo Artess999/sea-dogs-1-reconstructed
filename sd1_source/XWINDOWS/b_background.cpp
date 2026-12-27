@@ -22,7 +22,7 @@ WS_BACKGROUND::WS_BACKGROUND()
     m_enabled = 1;
 }
 
-dword WS_BACKGROUND::Init(void *api)
+BOOL WS_BACKGROUND::Init(void *api)
 {
     m_api = (VAPI *)api;
 
@@ -210,7 +210,7 @@ long WS_BACKGROUND::Realize(dword a, long b)
     return 0;
 }
 
-dword WS_BACKGROUND::ProcessMessage(LPBYTE pData)
+long WS_BACKGROUND::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
         return 0xFFFFFFFF;
@@ -550,7 +550,7 @@ void WS_BACKGROUND::DrawQuads()
         m_service->SetRenderState(RENDER_STATE_TEXTUREMAG, out11);
 }
 
-dword WS_BACKGROUND::ProcessMessage(dword a, dword b, dword c)
+long WS_BACKGROUND::ProcessMessage(dword a, dword b, dword c)
 {
 
     return 0;

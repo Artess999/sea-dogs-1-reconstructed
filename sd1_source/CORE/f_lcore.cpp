@@ -102,7 +102,7 @@ __declspec(dllexport) Entity *CreateEntity(char *)
     return new LCORE;
 }
 
-dword LCORE::Init(void *_API)
+BOOL LCORE::Init(void *_API)
 {
     m_api = (VAPI *)_API;
     int i;
@@ -289,7 +289,7 @@ void LCORE::SetStatusMessage(char *text, int flags, int time)
     }
 }
 
-dword LCORE::Execute(dword DeltaTime)
+long LCORE::Execute(dword DeltaTime)
 {
     try
     {
@@ -353,7 +353,7 @@ dword LCORE::Execute(dword DeltaTime)
 // 0x10004680: ProcessMessage(iMsg, wParam, lParam).
 // ---------------------------------------------------------------------------
 
-dword LCORE::ProcessMessage(dword iMsg, dword wParam, dword lParam)
+long LCORE::ProcessMessage(dword iMsg, dword wParam, dword lParam)
 {
     try
     {

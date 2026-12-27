@@ -13,10 +13,11 @@
 // entry there in VC6 (the vector deleting destructor folds into it), which is the
 // reference's `mov [esi], <table>; test al, 1; call ??3; ret 4` body. The
 // reference bodies show the argument counts of the ret 4/8/0C stubs; the
-// reference signature strings spell Realize's return and second parameter as
-// `long` (DAMAGE: `long DAMAGE::Realize(DWORD DeltaTime, long vp_ind)`), so
-// that slot's mangled name is ...UAEJKJ@Z while the other dword-returning
-// slots keep the ...K... mangling.
+// reference signature strings spell Init as BOOL and Execute/Realize/
+// ProcessMessage as long return values (e.g. `BOOL DAMAGE::Init`,
+// `long DAMAGE::Execute(DWORD DeltaTime)`,
+// `long DAMAGE::Realize(DWORD DeltaTime, long vp_ind)`,
+// `long DAMAGE::ProcessMessage(BYTE* pData)`).
 class Entity
 {
 public:
@@ -28,7 +29,7 @@ public:
     {
     }
 
-    virtual dword Init(void *api)
+    virtual BOOL Init(void *api)
     {
         return 1;
     }
@@ -40,7 +41,7 @@ public:
         return 0;
     }
 
-    virtual dword Execute(dword DeltaTime)
+    virtual long Execute(dword DeltaTime)
     {
         return 0;
     }
@@ -50,12 +51,12 @@ public:
         return 0;
     }
 
-    virtual dword ProcessMessage(LPBYTE pData)
+    virtual long ProcessMessage(LPBYTE pData)
     {
         return 0;
     }
 
-    virtual dword ProcessMessage(dword iMsg, dword wParam, dword lParam)
+    virtual long ProcessMessage(dword iMsg, dword wParam, dword lParam)
     {
         return 0;
     }

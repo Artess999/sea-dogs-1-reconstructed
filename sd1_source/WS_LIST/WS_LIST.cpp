@@ -35,7 +35,7 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
     return item;
 }
 
-dword WS_LIST::Init(void *api)
+BOOL WS_LIST::Init(void *api)
 {
     m_api = (VAPI *)api;
 
@@ -401,7 +401,7 @@ long WS_LIST::Realize(dword delta, long b)
     return 0;
 }
 
-dword WS_LIST::ProcessMessage(dword msg, dword wparam, dword lparam)
+long WS_LIST::ProcessMessage(dword msg, dword wparam, dword lparam)
 {
     long x, y;
     long count, i;
@@ -597,7 +597,7 @@ done:
     return 0;
 }
 
-dword WS_LIST::ProcessMessage(LPBYTE pData)
+long WS_LIST::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
         return 0xFFFFFFFF;

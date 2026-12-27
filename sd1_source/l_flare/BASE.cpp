@@ -16,7 +16,7 @@ L_FLARE_BASE::L_FLARE_BASE()
     m_handle = 0xFFFFFFFF;
 }
 
-dword L_FLARE_BASE::Init(void *api)
+BOOL L_FLARE_BASE::Init(void *api)
 {
     m_flags = 0x10;
     return 1;
@@ -39,12 +39,12 @@ dword L_FLARE_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword L_FLARE_BASE::Execute(dword delta)
+long L_FLARE_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword L_FLARE_BASE::ProcessMessage(LPBYTE pData)
+long L_FLARE_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }

@@ -26,7 +26,7 @@ AlphaBlender::AlphaBlender()
     m_matrix[0] = 1.0f;
 }
 
-dword AlphaBlender::Init(void *api)
+BOOL AlphaBlender::Init(void *api)
 {
     m_api = (VAPI *)api;
     if (!m_api)
@@ -41,7 +41,7 @@ dword AlphaBlender::Init(void *api)
     return 1;
 }
 
-dword AlphaBlender::ProcessMessage(LPBYTE pData)
+long AlphaBlender::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
         return 0;

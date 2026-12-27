@@ -40,7 +40,7 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
     return new Camera;
 }
 
-dword Camera::Init(void *apiPtr)
+BOOL Camera::Init(void *apiPtr)
 {
     VAPI *api = (VAPI *)apiPtr;
     g_log = api->GetLog();
@@ -116,7 +116,7 @@ static inline CVECTOR NormalizeVector(const CVECTOR &v)
     return CVECTOR(v.x / len, v.y / len, v.z / len);
 }
 
-dword Camera::Execute(dword time)
+long Camera::Execute(dword time)
 {
     try
     {
@@ -504,7 +504,7 @@ dword Camera::Execute(dword time)
     }
 }
 
-dword Camera::ProcessMessage(dword Msg, dword wParam, dword lParam)
+long Camera::ProcessMessage(dword Msg, dword wParam, dword lParam)
 {
     try
     {
@@ -777,7 +777,7 @@ dword Camera::ProcessMessage(dword Msg, dword wParam, dword lParam)
     }
 }
 
-dword Camera::ProcessMessage(LPBYTE pData)
+long Camera::ProcessMessage(LPBYTE pData)
 {
     try
     {

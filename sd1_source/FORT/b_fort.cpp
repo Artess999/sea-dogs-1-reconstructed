@@ -30,7 +30,7 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
     return new FORT;
 }
 
-dword FORT::Init(void *_API)
+BOOL FORT::Init(void *_API)
 {
     g_log = (void *)((VAPI *)_API)->GetLog();
 
@@ -95,7 +95,7 @@ __inline dword FORT::SendFortEvent(CVECTOR hitPosition, FORT_RAW_VEC3 direction)
     return eventId;
 }
 
-dword FORT::ProcessMessage(LPBYTE pData)
+long FORT::ProcessMessage(LPBYTE pData)
 {
     try
     {
@@ -258,7 +258,7 @@ long FORT::Realize(dword delta, long viewIndex)
     return 0;
 }
 
-dword FORT::Execute(dword Time)
+long FORT::Execute(dword Time)
 {
 
     try

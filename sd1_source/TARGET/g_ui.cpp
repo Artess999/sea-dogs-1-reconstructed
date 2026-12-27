@@ -35,7 +35,7 @@ void TARGET_MATRIX::Build(float posX, float posY, float posZ, float rotX, float 
     m[10] = cosRotX * cosRotY;
 }
 
-dword TARGET::ProcessMessage(LPBYTE pData)
+long TARGET::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
         return 0;
@@ -56,7 +56,7 @@ dword TARGET::ProcessMessage(LPBYTE pData)
     return 1;
 }
 
-dword TARGET::ProcessMessage(dword msg, dword wParam, dword lParam)
+long TARGET::ProcessMessage(dword msg, dword wParam, dword lParam)
 {
     return 1;
 }

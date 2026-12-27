@@ -54,7 +54,7 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
     return 0;
 }
 
-dword DAMAGE::Init(void *_API)
+BOOL DAMAGE::Init(void *_API)
 {
     try
     {
@@ -98,7 +98,7 @@ dword DAMAGE::Init(void *_API)
     }
 }
 
-dword DAMAGE::ProcessMessage(BYTE *pData)
+long DAMAGE::ProcessMessage(BYTE *pData)
 {
     try
     {
@@ -174,7 +174,7 @@ dword DAMAGE::ProcessMessage(BYTE *pData)
     }
 }
 
-dword DAMAGE::Execute(dword DeltaTime)
+long DAMAGE::Execute(dword DeltaTime)
 {
     try
     {

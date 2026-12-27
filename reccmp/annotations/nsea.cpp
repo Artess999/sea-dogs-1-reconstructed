@@ -10,17 +10,17 @@
 // FUNCTION: nsea 0x10001050 SYMBOL
 // ??_GNSEA_MID@@UAEPAXI@Z
 // FUNCTION: nsea 0x10001070 SYMBOL
-// ?Init@Entity@@UAEKPAX@Z
+// ?Init@Entity@@UAEHPAX@Z
 // FUNCTION: nsea 0x10001080 SYMBOL
 // ?Realize@Entity@@UAEJKJ@Z
 // FUNCTION: nsea 0x10001090 SYMBOL
-// ?ProcessMessage@Entity@@UAEKPAE@Z
+// ?ProcessMessage@Entity@@UAEJPAE@Z
 // FUNCTION: nsea 0x100010a0 SYMBOL
-// ?ProcessMessage@Entity@@UAEKKKK@Z
+// ?ProcessMessage@Entity@@UAEJKKK@Z
 // FUNCTION: nsea 0x100010b0 SYMBOL
-// ?Init@NSEA_BASE@@UAEKPAX@Z
+// ?Init@NSEA_BASE@@UAEHPAX@Z
 // FUNCTION: nsea 0x100010c0 SYMBOL
-// ?Execute@NSEA_BASE@@UAEKK@Z
+// ?Execute@NSEA_BASE@@UAEJK@Z
 // FUNCTION: nsea 0x100010d0 SYMBOL
 // ?SetAllValues@NSEA_BASE@@UAEKMMMMMM@Z
 // FUNCTION: nsea 0x10001120 SYMBOL
@@ -52,7 +52,7 @@
 // FUNCTION: nsea 0x10001480 SYMBOL
 // ?CreateEntity@@YAPAVEntity@@XZ
 // FUNCTION: nsea 0x100014a0 SYMBOL
-// ?Init@NSEA@@UAEKPAX@Z
+// ?Init@NSEA@@UAEHPAX@Z
 // FUNCTION: nsea 0x10001560 SYMBOL
 // ??0NSEA@@QAE@XZ
 // FUNCTION: nsea 0x10001780 SYMBOL
@@ -72,9 +72,9 @@
 // FUNCTION: nsea 0x10001900 SYMBOL
 // ?Realize@NSEA@@UAEJKJ@Z
 // FUNCTION: nsea 0x10001a50 SYMBOL
-// ?Execute@NSEA@@UAEKK@Z
+// ?Execute@NSEA@@UAEJK@Z
 // FUNCTION: nsea 0x10001ac0 SYMBOL
-// ?ProcessMessage@NSEA@@UAEKPAE@Z
+// ?ProcessMessage@NSEA@@UAEJPAE@Z
 // FUNCTION: nsea 0x10001ad0 SYMBOL
 // ?UpdateTransform@NSEA@@QAEXMMMMMMMMMM@Z
 // FUNCTION: nsea 0x100021b0 SYMBOL

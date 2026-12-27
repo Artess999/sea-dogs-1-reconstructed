@@ -77,11 +77,11 @@ public:
 
     virtual ~INTRODUCTION();
 
-    virtual dword Init(void *api);
-    virtual dword Execute(dword delta);
+    virtual BOOL Init(void *api);
+    virtual long Execute(dword delta);
     virtual long Realize(dword a, long b);
-    virtual dword ProcessMessage(dword a, dword b, dword c);
-    virtual dword ProcessMessage(LPBYTE pData);
+    virtual long ProcessMessage(dword a, dword b, dword c);
+    virtual long ProcessMessage(LPBYTE pData);
 
     int LoadConfig(int recordIndex);
     void LoadRecord(const char *name);

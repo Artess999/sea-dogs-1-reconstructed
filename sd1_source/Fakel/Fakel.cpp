@@ -13,18 +13,18 @@ FAKEL_BASE::FAKEL_BASE()
     m_handle = -1;
 }
 
-dword FAKEL_BASE::Init(void *api)
+BOOL FAKEL_BASE::Init(void *api)
 {
     m_flags = 0x10;
     return 1;
 }
 
-dword FAKEL_BASE::Execute(dword delta)
+long FAKEL_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword FAKEL_BASE::ProcessMessage(LPBYTE pData)
+long FAKEL_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }
@@ -56,7 +56,7 @@ __declspec(dllexport) Entity *CreateEntity()
     return new FAKEL;
 }
 
-dword FAKEL::Init(void *api)
+BOOL FAKEL::Init(void *api)
 {
     m_api = api;
     if (!api)
@@ -108,7 +108,7 @@ long FAKEL::Realize(dword, long)
     return 1;
 }
 
-dword FAKEL::ProcessMessage(LPBYTE pData)
+long FAKEL::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
         return -1;
@@ -130,7 +130,7 @@ dword FAKEL::ProcessMessage(LPBYTE pData)
     return 1;
 }
 
-dword FAKEL::Execute(dword delta)
+long FAKEL::Execute(dword delta)
 {
     if (!m_active)
         return -1;

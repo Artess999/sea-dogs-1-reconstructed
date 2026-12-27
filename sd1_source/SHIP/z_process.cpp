@@ -19,7 +19,7 @@ struct SHIP_DATE_PAYLOAD
     dword m_year;    // +0x14
 };
 
-dword SHIP::ProcessMessage(BYTE *pData)
+long SHIP::ProcessMessage(BYTE *pData)
 {
     CVECTOR hitPos;
     float damageFactor;

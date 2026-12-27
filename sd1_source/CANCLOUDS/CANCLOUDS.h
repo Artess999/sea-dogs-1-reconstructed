@@ -52,10 +52,10 @@ union CANCLOUDS_HEAD_STORAGE
 class CANCLOUDS : public Entity
 {
 public:
-    virtual dword Init(void *api);
-    virtual dword Execute(dword delta);
+    virtual BOOL Init(void *api);
+    virtual long Execute(dword delta);
     virtual long Realize(dword, long);
-    virtual dword ProcessMessage(LPBYTE pData);
+    virtual long ProcessMessage(LPBYTE pData);
 
     dword m_id;                         // +0x004 word id used by the release event
     dword unk_08;                       // +0x008

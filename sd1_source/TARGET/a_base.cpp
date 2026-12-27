@@ -12,18 +12,18 @@ TARGET_BASE::TARGET_BASE()
     m_handle = -1;
 }
 
-dword TARGET_BASE::Init(void *api)
+BOOL TARGET_BASE::Init(void *api)
 {
     m_flags = 0x10;
     return 1;
 }
 
-dword TARGET_BASE::Execute(dword delta)
+long TARGET_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword TARGET_BASE::ProcessMessage(LPBYTE pData)
+long TARGET_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }

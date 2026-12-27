@@ -12,7 +12,7 @@ static WIDGET_OBJECT *g_widget = 0;
 // printf-style format ("l", "ll", "s", "lsl"); it is reached through the
 // interface's own table, not as a thiscall member.
 
-dword WS_VCHECK::Init(void *api)
+BOOL WS_VCHECK::Init(void *api)
 {
     m_api = (VAPI *)api;
 
@@ -153,7 +153,7 @@ long WS_VCHECK::Realize(dword a, long b)
 
 // Slot 5: the window messages forwarded to the widget. Only the button-up
 // message is used, and its two words are the cursor.
-dword WS_VCHECK::ProcessMessage(dword msg, dword wparam, dword lparam)
+long WS_VCHECK::ProcessMessage(dword msg, dword wparam, dword lparam)
 {
 
     if (msg != WM_LBUTTONUP)
@@ -185,7 +185,7 @@ dword WS_VCHECK::ProcessMessage(dword msg, dword wparam, dword lparam)
 // The eleven command handlers (0x385..0x38F) the widget answers. The bodies are
 // written in the reference's emission order (0x38E, 0x38F, 0x38A, 0x385, 0x387,
 // 0x388, 0x38B); only 0x38B falls through to the shared tail and the Layout call.
-dword WS_VCHECK::ProcessMessage(LPBYTE pData)
+long WS_VCHECK::ProcessMessage(LPBYTE pData)
 {
     long size[2];
     MESSAGE_HEAD head;

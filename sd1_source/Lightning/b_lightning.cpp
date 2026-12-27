@@ -17,7 +17,7 @@ LIGHTNING::~LIGHTNING()
         m_service->RemoveLight((dword)m_handle);
 }
 
-dword LIGHTNING::Init(void *api)
+BOOL LIGHTNING::Init(void *api)
 {
     m_api = (VAPI *)api;
     if (!api)
@@ -60,7 +60,7 @@ dword LIGHTNING::Init(void *api)
     return 1;
 }
 
-dword LIGHTNING::Execute(dword delta)
+long LIGHTNING::Execute(dword delta)
 {
     if (!m_active)
     {

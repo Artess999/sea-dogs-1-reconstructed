@@ -148,7 +148,7 @@ CINEMA::~CINEMA()
     view->Send_Message(3021, 5, 0, g_strL_2, 0);
 }
 
-dword CINEMA::Init(void *api)
+BOOL CINEMA::Init(void *api)
 {
     m_api = (VAPI *)api;
     m_renderService = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
@@ -193,7 +193,7 @@ long CINEMA::Realize(dword wParam, long lParam)
     return 1;
 }
 
-dword CINEMA::ProcessMessage(dword message, dword wParam, dword lParam)
+long CINEMA::ProcessMessage(dword message, dword wParam, dword lParam)
 {
     if (message != WM_KEYDOWN)
     {
@@ -207,7 +207,7 @@ dword CINEMA::ProcessMessage(dword message, dword wParam, dword lParam)
     return 1;
 }
 
-dword CINEMA::ProcessMessage(LPBYTE pData)
+long CINEMA::ProcessMessage(LPBYTE pData)
 {
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
     if (head.type == 0x0E)
@@ -267,7 +267,7 @@ void CINEMA::Load(const char *name)
 }
 
 // 0x100012e0
-dword CINEMA::Execute(dword delta)
+long CINEMA::Execute(dword delta)
 {
     if (m_state == 0)
         return 1;
@@ -809,7 +809,7 @@ CINEMA_FRAME::~CINEMA_FRAME()
         operator delete(m_records);
 }
 
-dword CINEMA_FRAME::Init(void *api)
+BOOL CINEMA_FRAME::Init(void *api)
 {
     m_api = (VAPI *)api;
     m_renderService = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
@@ -1540,7 +1540,7 @@ float CINEMA_FRAME::LerpAngle(float blend, float startAngle, float endAngle)
 }
 
 // 0x10004110
-dword CINEMA_FRAME::Execute(dword delta)
+long CINEMA_FRAME::Execute(dword delta)
 {
     if (!m_state || m_done)
         return 0;

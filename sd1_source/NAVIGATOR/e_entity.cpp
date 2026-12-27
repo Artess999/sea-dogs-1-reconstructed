@@ -11,7 +11,7 @@ __declspec(dllexport) Entity *CreateEntity(char *)
     return new NAVIGATOR;
 }
 
-dword NAVIGATOR::Init(void *api)
+BOOL NAVIGATOR::Init(void *api)
 {
     int i, j;
     char number[2];
@@ -528,7 +528,7 @@ dword NAVIGATOR::Init(void *api)
     return 1;
 }
 
-dword NAVIGATOR::Execute(dword delta)
+long NAVIGATOR::Execute(dword delta)
 {
     int i, k;
 
@@ -1244,7 +1244,7 @@ long NAVIGATOR::Realize(dword, long viewIndex)
     return 0;
 }
 
-dword NAVIGATOR::ProcessMessage(dword iMsg, dword wParam, dword lParam)
+long NAVIGATOR::ProcessMessage(dword iMsg, dword wParam, dword lParam)
 {
     if (!m_ui.m_interfaceActive)
         return 0;

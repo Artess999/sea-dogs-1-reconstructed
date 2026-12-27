@@ -22,18 +22,18 @@ NSEA_BASE::NSEA_BASE()
     m_handle = -1;
 }
 
-dword NSEA_BASE::Init(void *api)
+BOOL NSEA_BASE::Init(void *api)
 {
     m_flags = 0x10;
     return 1;
 }
 
-dword NSEA_BASE::Execute(dword delta)
+long NSEA_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword NSEA_BASE::ProcessMessage(LPBYTE pData)
+long NSEA_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }

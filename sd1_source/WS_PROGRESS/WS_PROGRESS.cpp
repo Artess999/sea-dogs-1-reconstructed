@@ -75,7 +75,7 @@ void WS_PROGRESS::BuildBox(RECT_F rect, WS_BOX *out)
     out->face[5].b = 1.0f;
 }
 
-dword WS_PROGRESS::Init(void *api)
+BOOL WS_PROGRESS::Init(void *api)
 {
     m_api = (VAPI *)api;
 
@@ -121,7 +121,7 @@ dword WS_PROGRESS::Init(void *api)
     return 1;
 }
 
-dword WS_PROGRESS::Execute(dword delta)
+long WS_PROGRESS::Execute(dword delta)
 {
     return 0;
 }
@@ -218,7 +218,7 @@ void WS_PROGRESS::SetText()
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x387, m_child, m_id, "s", 0x10, &m_fillRect);
 }
 
-dword WS_PROGRESS::ProcessMessage(LPBYTE pData)
+long WS_PROGRESS::ProcessMessage(LPBYTE pData)
 {
     char text[0x100];
 
@@ -289,7 +289,7 @@ dword WS_PROGRESS::ProcessMessage(LPBYTE pData)
     return 0;
 }
 
-dword WS_PROGRESS::ProcessMessage(dword, dword, dword)
+long WS_PROGRESS::ProcessMessage(dword, dword, dword)
 {
     return 0;
 }

@@ -62,10 +62,10 @@ struct EXPLOSION_MSG
 class EXPLOSION : public Entity
 {
 public:
-    virtual dword Init(void *api);
-    virtual dword Execute(dword delta);
+    virtual BOOL Init(void *api);
+    virtual long Execute(dword delta);
     virtual long Realize(dword, long);
-    virtual dword ProcessMessage(LPBYTE pData);
+    virtual long ProcessMessage(LPBYTE pData);
 
     dword m_id;                         // +0x004
     char pad0[0x04];                    // +0x008

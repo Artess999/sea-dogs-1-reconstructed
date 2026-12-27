@@ -87,10 +87,10 @@ class FORT_BASE : public Entity
 public:
     FORT_BASE();
 
-    virtual dword Init(void *api);
-    virtual dword Execute(dword delta);
+    virtual BOOL Init(void *api);
+    virtual long Execute(dword delta);
     virtual long Realize(dword delta, long viewIndex);
-    virtual dword ProcessMessage(LPBYTE pData);
+    virtual long ProcessMessage(LPBYTE pData);
     virtual dword SetValue(dword index, float value);
     virtual dword SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5);
 
@@ -127,10 +127,10 @@ public:
             m_api->DeleteEntity((dword)m_smokeHandle);
     }
 
-    virtual dword Init(void *_API);
-    virtual dword Execute(dword Time);
+    virtual BOOL Init(void *_API);
+    virtual long Execute(dword Time);
     virtual long Realize(dword delta, long viewIndex);
-    virtual dword ProcessMessage(LPBYTE pData);
+    virtual long ProcessMessage(LPBYTE pData);
 
     void FindTarget(float x, float y, float z, float dirYawSin, float dirYawCosine);
     dword SendFortEvent(CVECTOR hitPosition, FORT_RAW_VEC3 direction);

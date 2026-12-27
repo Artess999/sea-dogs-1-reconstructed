@@ -23,10 +23,10 @@ class SMOKE_BASE : public Entity
 {
 public:
     SMOKE_BASE();
-    virtual dword Init(void *api);
-    virtual dword Execute(dword delta);
+    virtual BOOL Init(void *api);
+    virtual long Execute(dword delta);
     virtual long Realize(dword delta, long viewIndex);
-    virtual dword ProcessMessage(LPBYTE pData);
+    virtual long ProcessMessage(LPBYTE pData);
     virtual dword SetValue(dword index, float value);
     virtual dword SetAllValues(dword value0, dword value1, dword value2, dword value3, dword value4, dword value5);
 
@@ -159,10 +159,10 @@ public:
 class CSmokeContainer : public SMOKE_BASE
 {
 public:
-    virtual dword Init(void *api);
-    virtual dword Execute(dword delta);
+    virtual BOOL Init(void *api);
+    virtual long Execute(dword delta);
     virtual long Realize(dword delta, long viewIndex);
-    virtual dword ProcessMessage(LPBYTE data);
+    virtual long ProcessMessage(LPBYTE data);
 
     CSmoke m_smoke[32];        // +0x158 .. +0x16057
     VAPI *m_api;               // +0x16058

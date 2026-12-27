@@ -17,18 +17,18 @@ FIREPLACE2_BASE::FIREPLACE2_BASE()
     m_handle = -1;
 }
 
-dword FIREPLACE2_BASE::Init(void *api)
+BOOL FIREPLACE2_BASE::Init(void *api)
 {
     m_flags = 0x10;
     return 1;
 }
 
-dword FIREPLACE2_BASE::Execute(dword delta)
+long FIREPLACE2_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword FIREPLACE2_BASE::ProcessMessage(LPBYTE pData)
+long FIREPLACE2_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }
@@ -72,7 +72,7 @@ FIREPLACE2::~FIREPLACE2()
 
 #pragma optimize("w", on)
 
-dword FIREPLACE2::Init(void *api)
+BOOL FIREPLACE2::Init(void *api)
 {
     m_api = (VAPI *)api;
     if (!api)
@@ -214,7 +214,7 @@ long FIREPLACE2::Realize(dword delta, long)
 
 #pragma optimize("w", on)
 
-dword FIREPLACE2::ProcessMessage(LPBYTE pData)
+long FIREPLACE2::ProcessMessage(LPBYTE pData)
 {
     MESSAGE_HEAD head;
     CVECTOR pos;
@@ -284,7 +284,7 @@ dword FIREPLACE2::ProcessMessage(LPBYTE pData)
 
 #pragma optimize("", on)
 
-dword FIREPLACE2::Execute(dword delta)
+long FIREPLACE2::Execute(dword delta)
 {
     if (!m_ready)
         return 0xFFFFFFFF;

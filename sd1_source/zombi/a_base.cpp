@@ -41,18 +41,18 @@ ZOMBI_BASE::ZOMBI_BASE()
     m_handle = -1;
 }
 
-dword ZOMBI_BASE::Init(void *api)
+BOOL ZOMBI_BASE::Init(void *api)
 {
     m_flags = 0x10;
     return 1;
 }
 
-dword ZOMBI_BASE::Execute(dword delta)
+long ZOMBI_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword ZOMBI_BASE::ProcessMessage(LPBYTE pData)
+long ZOMBI_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }

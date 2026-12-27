@@ -80,8 +80,8 @@ class FISH : public Entity
 public:
     FISH();
     virtual ~FISH();
-    virtual dword Init(void *api);
-    virtual dword Execute(dword delta);
+    virtual BOOL Init(void *api);
+    virtual long Execute(dword delta);
     virtual long Realize(dword, long);
 
     bool Spawn();

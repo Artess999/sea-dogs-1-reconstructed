@@ -29,7 +29,7 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
     return item;
 }
 
-dword WS_BACKGROUND::Init(void *api)
+BOOL WS_BACKGROUND::Init(void *api)
 {
     m_api = (VAPI *)api;
 
@@ -200,7 +200,7 @@ void WS_BACKGROUND::DrawFrame()
 }
 
 // Slot 5 is a stub in this module.
-dword WS_BACKGROUND::ProcessMessage(dword a, dword b, dword c)
+long WS_BACKGROUND::ProcessMessage(dword a, dword b, dword c)
 {
 
     return 0;
@@ -228,7 +228,7 @@ long WS_BACKGROUND::Realize(dword a, long b)
 // The ten handlers the widget answers, in the reference's emission order:
 // 0x398, 0x397, 0x385, 0x386, 0x399, 0x387, 0x388, 0x389, 0x39A, 0x38A,
 // 0x38C.
-dword WS_BACKGROUND::ProcessMessage(LPBYTE pData)
+long WS_BACKGROUND::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
         return 0xFFFFFFFF;

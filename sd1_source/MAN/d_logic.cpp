@@ -311,7 +311,7 @@ void MAN::CheckCollision()
     }
 }
 
-dword MAN::Execute(dword delta)
+long MAN::Execute(dword delta)
 {
     if (m_controlsLocked)
     {

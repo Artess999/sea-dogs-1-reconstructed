@@ -11,7 +11,7 @@ FORT_CANNON_BASE::FORT_CANNON_BASE()
     m_handle = -1;
 }
 
-dword FORT_CANNON_BASE::Init(void *api)
+BOOL FORT_CANNON_BASE::Init(void *api)
 {
     m_flags = 0x10;
     return 1;
@@ -34,12 +34,12 @@ dword FORT_CANNON_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword FORT_CANNON_BASE::Execute(dword delta)
+long FORT_CANNON_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword FORT_CANNON_BASE::ProcessMessage(LPBYTE pData)
+long FORT_CANNON_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }

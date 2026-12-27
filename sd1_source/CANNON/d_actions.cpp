@@ -764,7 +764,7 @@ void CANNON::CalculateAllSkills()
     }
 }
 
-dword CANNON::ProcessMessage(dword iMsg, dword wParam, dword lParam)
+long CANNON::ProcessMessage(dword iMsg, dword wParam, dword lParam)
 {
     try
     {

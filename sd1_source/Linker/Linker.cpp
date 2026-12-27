@@ -11,18 +11,18 @@ LINKER_BASE::LINKER_BASE()
     m_handle = -1;
 }
 
-dword LINKER_BASE::Init(void *api)
+BOOL LINKER_BASE::Init(void *api)
 {
     m_flags = 0x10;
     return 1;
 }
 
-dword LINKER_BASE::Execute(dword delta)
+long LINKER_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword LINKER_BASE::ProcessMessage(LPBYTE pData)
+long LINKER_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }
@@ -54,7 +54,7 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
     return new LINKER;
 }
 
-dword LINKER::Init(void *api)
+BOOL LINKER::Init(void *api)
 {
     m_api = api;
     m_service = (SERVICE *)((VAPI *)m_api)->GetService(((VAPI *)m_api)->GetLayerId(), 2);
@@ -69,7 +69,7 @@ dword LINKER::Init(void *api)
     return 1;
 }
 
-dword LINKER::ProcessMessage(LPBYTE pData)
+long LINKER::ProcessMessage(LPBYTE pData)
 {
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
     MESSAGE_CURSOR_PTR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
@@ -114,7 +114,7 @@ void LINKER::Update()
     m_offset.z = x * matrix->m20 + y * matrix->m21 + z * matrix->m22;
 }
 
-dword LINKER::Execute(dword delta)
+long LINKER::Execute(dword delta)
 {
 
     if (m_texture < 0)

@@ -19,7 +19,7 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
 EXPLOSION_X_MANAGER g_manager;
 EXPLOSION_X_REGISTRY g_registry;
 
-dword EXPLOSION_X::Init(void *api)
+BOOL EXPLOSION_X::Init(void *api)
 {
     m_api = (VAPI *)api;
     if (!api)
@@ -36,7 +36,7 @@ dword EXPLOSION_X::Init(void *api)
     return 1;
 }
 
-dword EXPLOSION_X::ProcessMessage(LPBYTE pData)
+long EXPLOSION_X::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
         return 0;
@@ -79,7 +79,7 @@ dword EXPLOSION_X::ProcessMessage(LPBYTE pData)
     return 1;
 }
 
-dword EXPLOSION_X::Execute(dword delta)
+long EXPLOSION_X::Execute(dword delta)
 {
     for (dword i = 0; i < m_groupCount; ++i)
         m_groups[i]->Update((float)delta * 0.001f);

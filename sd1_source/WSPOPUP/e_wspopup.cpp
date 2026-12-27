@@ -81,7 +81,7 @@ dword WSPOPUP::InitResources()
     return 1;
 }
 
-dword WSPOPUP::Init(void *api)
+BOOL WSPOPUP::Init(void *api)
 {
     m_api = (VAPI *)api;
     if (!api)
@@ -239,7 +239,7 @@ void WSPOPUP::UpdateScroll(dword delta)
     }
 }
 
-dword WSPOPUP::Execute(dword delta)
+long WSPOPUP::Execute(dword delta)
 {
     UpdateScroll(delta);
     return 0;
@@ -307,7 +307,7 @@ void WSPOPUP::SetScroll(int dir)
     m_scrollState = dir;
 }
 
-dword WSPOPUP::ProcessMessage(LPBYTE pData)
+long WSPOPUP::ProcessMessage(LPBYTE pData)
 {
     MESSAGE_HEAD messageHead;
     MESSAGE_CURSOR_PTR messageCursor;

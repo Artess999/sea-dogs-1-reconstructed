@@ -19,10 +19,10 @@ class MODEL_BASE : public Entity
 {
 public:
     MODEL_BASE();
-    virtual dword Init(void *api);
-    virtual dword Execute(dword delta);
+    virtual BOOL Init(void *api);
+    virtual long Execute(dword delta);
     virtual long Realize(dword, long);
-    virtual dword ProcessMessage(LPBYTE pData);
+    virtual long ProcessMessage(LPBYTE pData);
     virtual dword SetValue(dword index, float value);
     virtual dword SetAllValues(float posX, float posY, float posZ, float dirX, float dirY, float dirZ);
 
@@ -53,8 +53,8 @@ public:
 class MODEL : public MODEL_BASE
 {
 public:
-    virtual dword Init(void *api);
-    virtual dword ProcessMessage(LPBYTE pData);
+    virtual BOOL Init(void *api);
+    virtual long ProcessMessage(LPBYTE pData);
     virtual dword CreateState(dword state, dword mode);
 };
 

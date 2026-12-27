@@ -40,7 +40,7 @@ TWN_FONTOMS::~TWN_FONTOMS()
 {
 }
 
-dword TWN_FONTOMS::Init(void *api)
+BOOL TWN_FONTOMS::Init(void *api)
 {
     m_api = (VAPI *)api;
     if (m_api)
@@ -89,7 +89,7 @@ dword TWN_FONTOMS::Init(void *api)
     return 0;
 }
 
-dword TWN_FONTOMS::ProcessMessage(LPBYTE pData)
+long TWN_FONTOMS::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
         return (dword)pData;
@@ -114,7 +114,7 @@ dword TWN_FONTOMS::ProcessMessage(LPBYTE pData)
     return 1;
 }
 
-dword TWN_FONTOMS::ProcessMessage(dword, dword, dword)
+long TWN_FONTOMS::ProcessMessage(dword, dword, dword)
 {
     return 1;
 }
@@ -284,7 +284,7 @@ void TWN_FONTOMS::UpdateDirection(dword)
     }
 }
 
-dword TWN_FONTOMS::Execute(dword delta)
+long TWN_FONTOMS::Execute(dword delta)
 {
     if (!m_active)
         return 1;

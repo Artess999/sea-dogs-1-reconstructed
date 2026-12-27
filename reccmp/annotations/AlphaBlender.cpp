@@ -10,17 +10,17 @@
 // FUNCTION: AlphaBlender 0x10001050 SYMBOL
 // ??_EALPHABLENDER_BASE@@UAEPAXI@Z
 // FUNCTION: AlphaBlender 0x10001070 SYMBOL
-// ?Init@Entity@@UAEKPAX@Z
+// ?Init@Entity@@UAEHPAX@Z
 // FUNCTION: AlphaBlender 0x10001080 SYMBOL
 // ?Realize@Entity@@UAEJKJ@Z
 // FUNCTION: AlphaBlender 0x10001090 SYMBOL
-// ?ProcessMessage@Entity@@UAEKPAE@Z
+// ?ProcessMessage@Entity@@UAEJPAE@Z
 // FUNCTION: AlphaBlender 0x100010a0 SYMBOL
-// ?ProcessMessage@Entity@@UAEKKKK@Z
+// ?ProcessMessage@Entity@@UAEJKKK@Z
 // FUNCTION: AlphaBlender 0x100010b0 SYMBOL
-// ?Init@ALPHABLENDER_BASE@@UAEKPAX@Z
+// ?Init@ALPHABLENDER_BASE@@UAEHPAX@Z
 // FUNCTION: AlphaBlender 0x100010c0 SYMBOL
-// ?Execute@ALPHABLENDER_BASE@@UAEKK@Z
+// ?Execute@ALPHABLENDER_BASE@@UAEJK@Z
 // FUNCTION: AlphaBlender 0x100010d0 SYMBOL
 // ?SetAllValues@ALPHABLENDER_BASE@@UAEKMMMMMM@Z
 // FUNCTION: AlphaBlender 0x10001120 SYMBOL
@@ -34,9 +34,9 @@
 // FUNCTION: AlphaBlender 0x100011f0 SYMBOL
 // ??_GAlphaBlender@@UAEPAXI@Z
 // FUNCTION: AlphaBlender 0x10001270 SYMBOL
-// ?Init@AlphaBlender@@UAEKPAX@Z
+// ?Init@AlphaBlender@@UAEHPAX@Z
 // FUNCTION: AlphaBlender 0x100012d0 SYMBOL
-// ?ProcessMessage@AlphaBlender@@UAEKPAE@Z
+// ?ProcessMessage@AlphaBlender@@UAEJPAE@Z
 // FUNCTION: AlphaBlender 0x10001720 SYMBOL
 // ?Realize@AlphaBlender@@UAEJKJ@Z
 // FUNCTION: AlphaBlender 0x10001970 SYMBOL

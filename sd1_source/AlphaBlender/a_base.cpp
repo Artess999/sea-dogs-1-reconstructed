@@ -11,18 +11,18 @@ ALPHABLENDER_BASE::ALPHABLENDER_BASE()
     m_handle = -1;
 }
 
-dword ALPHABLENDER_BASE::Init(void *api)
+BOOL ALPHABLENDER_BASE::Init(void *api)
 {
     m_flags = 0x10;
     return 1;
 }
 
-dword ALPHABLENDER_BASE::Execute(dword delta)
+long ALPHABLENDER_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword ALPHABLENDER_BASE::ProcessMessage(LPBYTE pData)
+long ALPHABLENDER_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }

@@ -9,7 +9,7 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
     return new CHARACTER_EDITOR;
 }
 
-dword CHARACTER_EDITOR::Init(void *api)
+BOOL CHARACTER_EDITOR::Init(void *api)
 {
     m_api = (VAPI *)api;
     if (!api)
@@ -73,7 +73,7 @@ dword CHARACTER_EDITOR::Init(void *api)
     return 1;
 }
 
-dword CHARACTER_EDITOR::Execute(dword delta)
+long CHARACTER_EDITOR::Execute(dword delta)
 {
     if (m_timer > 0)
         m_timer -= delta;
@@ -99,14 +99,14 @@ dword CHARACTER_EDITOR::Execute(dword delta)
     return 0;
 }
 
-dword CHARACTER_EDITOR::ProcessMessage(dword msg, dword wparam, dword lparam)
+long CHARACTER_EDITOR::ProcessMessage(dword msg, dword wparam, dword lparam)
 {
     if (msg == WM_KEYDOWN && wparam == VK_ESCAPE)
         (VAPI_SEND_MESSAGE_OF(m_extra))(m_extra, 913, 3, m_id, 0);
     return 0;
 }
 
-dword CHARACTER_EDITOR::ProcessMessage(LPBYTE pData)
+long CHARACTER_EDITOR::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
         return 0;

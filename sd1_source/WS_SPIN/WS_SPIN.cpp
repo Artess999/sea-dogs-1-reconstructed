@@ -19,7 +19,7 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
     return item;
 }
 
-dword WS_SPIN::Init(void *api)
+BOOL WS_SPIN::Init(void *api)
 {
     m_api = (VAPI *)api;
 
@@ -59,7 +59,7 @@ dword WS_SPIN::Init(void *api)
     return 1;
 }
 
-dword WS_SPIN::Execute(dword delta)
+long WS_SPIN::Execute(dword delta)
 {
 
     POINT point;
@@ -119,7 +119,7 @@ void WS_SPIN::Layout()
         (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x387, (dword)m_edit, 0xFFFFFFFF, "s", 0x10, &editRect);
 }
 
-dword WS_SPIN::ProcessMessage(LPBYTE pData)
+long WS_SPIN::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
         return 0xFFFFFFFF;
@@ -228,7 +228,7 @@ dword WS_SPIN::ProcessMessage(LPBYTE pData)
     return 0;
 }
 
-dword WS_SPIN::ProcessMessage(dword, dword, dword)
+long WS_SPIN::ProcessMessage(dword, dword, dword)
 {
 
     return 0;

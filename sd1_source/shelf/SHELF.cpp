@@ -16,7 +16,7 @@ __declspec(dllexport) Entity *CreateEntity()
     return new SHELF;
 }
 
-dword SHELF::Init(void *api)
+BOOL SHELF::Init(void *api)
 {
     m_api = (VAPI *)api;
     if (!api)
@@ -376,7 +376,7 @@ long SHELF::Realize(dword, long)
     return 1;
 }
 
-dword SHELF::ProcessMessage(LPBYTE pData)
+long SHELF::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
         return 0;

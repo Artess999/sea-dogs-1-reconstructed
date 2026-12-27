@@ -11,7 +11,7 @@ LIGHTNING_BASE::LIGHTNING_BASE()
     m_baseHandle = -1;
 }
 
-dword LIGHTNING_BASE::Init(void *api)
+BOOL LIGHTNING_BASE::Init(void *api)
 {
     m_flags = 0x10;
     return 1;
@@ -34,12 +34,12 @@ dword LIGHTNING_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword LIGHTNING_BASE::Execute(dword delta)
+long LIGHTNING_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword LIGHTNING_BASE::ProcessMessage(LPBYTE pData)
+long LIGHTNING_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }

@@ -25,7 +25,7 @@ SEA_SECTOR::~SEA_SECTOR()
     m_api->UnloadByName("explosion", 0);
 }
 
-dword SEA_SECTOR::Init(void *api)
+BOOL SEA_SECTOR::Init(void *api)
 {
     m_api = (VAPI *)api;
 
@@ -132,7 +132,7 @@ dword SEA_SECTOR::f2(dword delta)
     return 1;
 }
 
-dword SEA_SECTOR::Execute(dword delta)
+long SEA_SECTOR::Execute(dword delta)
 {
     if (m_seaReleasePending)
     {
@@ -148,12 +148,12 @@ dword SEA_SECTOR::Execute(dword delta)
     return 1;
 }
 
-dword SEA_SECTOR::ProcessMessage(dword msg, dword wparam, dword lparam)
+long SEA_SECTOR::ProcessMessage(dword msg, dword wparam, dword lparam)
 {
     return 1;
 }
 
-dword SEA_SECTOR::ProcessMessage(LPBYTE pData)
+long SEA_SECTOR::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
         return 0;

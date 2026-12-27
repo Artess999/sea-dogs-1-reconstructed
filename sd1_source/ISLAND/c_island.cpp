@@ -49,7 +49,7 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
     return new ISLAND;
 }
 
-dword ISLAND::Init(void *apiArg)
+BOOL ISLAND::Init(void *apiArg)
 {
     m_api = (VAPI *)apiArg;
     if (!apiArg)
@@ -83,7 +83,7 @@ dword ISLAND::Init(void *apiArg)
     return m_path != 0;
 }
 
-dword ISLAND::Execute(dword delta)
+long ISLAND::Execute(dword delta)
 {
 
     ISLAND_FORT_DATA *worldFort = m_worldFort;
@@ -106,12 +106,12 @@ dword ISLAND::Execute(dword delta)
     return 0;
 }
 
-dword ISLAND::ProcessMessage(dword, dword, dword)
+long ISLAND::ProcessMessage(dword, dword, dword)
 {
     return 0;
 }
 
-dword ISLAND::ProcessMessage(LPBYTE pData)
+long ISLAND::ProcessMessage(LPBYTE pData)
 {
     MESSAGE_HEAD head;
     MESSAGE_CURSOR_PTR cursor;

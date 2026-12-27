@@ -15,19 +15,19 @@ SHIP_BASE::SHIP_BASE()
 }
 
 // 0x10001090: Init
-dword SHIP_BASE::Init(void *api)
+BOOL SHIP_BASE::Init(void *api)
 {
     m_flags = 0x10;
     return 1;
 }
 
 // 0x100010a0: SHIP_BASE Realize / ProcessMessage stubs
-dword SHIP_BASE::Execute(dword delta)
+long SHIP_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword SHIP_BASE::ProcessMessage(LPBYTE pData)
+long SHIP_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }

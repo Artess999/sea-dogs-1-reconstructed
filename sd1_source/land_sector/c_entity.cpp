@@ -26,7 +26,7 @@ LAND_SECTOR::~LAND_SECTOR()
         m_renderService->RemoveLight(m_effectIdB);
 }
 
-dword LAND_SECTOR::Init(void *_API)
+BOOL LAND_SECTOR::Init(void *_API)
 {
     g_logger = (void *)((VAPI *)_API)->GetLog();
     try
@@ -132,7 +132,7 @@ static void SetNodeVector(CVECTOR &dst, float x, float y, float z)
     dst = value;
 }
 
-dword LAND_SECTOR::Execute(dword DeltaTime)
+long LAND_SECTOR::Execute(dword DeltaTime)
 {
     try
     {
@@ -356,7 +356,7 @@ long LAND_SECTOR::Realize(dword, long)
     return 0;
 }
 
-dword LAND_SECTOR::ProcessMessage(dword iMsg, dword wParam, dword lParam)
+long LAND_SECTOR::ProcessMessage(dword iMsg, dword wParam, dword lParam)
 {
     try
     {
@@ -376,7 +376,7 @@ dword LAND_SECTOR::ProcessMessage(dword iMsg, dword wParam, dword lParam)
     }
 }
 
-dword LAND_SECTOR::ProcessMessage(LPBYTE pData)
+long LAND_SECTOR::ProcessMessage(LPBYTE pData)
 {
     try
     {

@@ -14,18 +14,18 @@ FIRE_BASE::FIRE_BASE()
     m_handle = -1;
 }
 
-dword FIRE_BASE::Init(void *api)
+BOOL FIRE_BASE::Init(void *api)
 {
     m_flags = 0x10;
     return 1;
 }
 
-dword FIRE_BASE::Execute(dword delta)
+long FIRE_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword FIRE_BASE::ProcessMessage(LPBYTE pData)
+long FIRE_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }
@@ -57,7 +57,7 @@ __declspec(dllexport) Entity *CreateEntity()
     return new FIRE;
 }
 
-dword FIRE::Init(void *api)
+BOOL FIRE::Init(void *api)
 {
     m_api = (VAPI *)api;
     if (!api)
@@ -83,7 +83,7 @@ dword FIRE::Init(void *api)
     return 1;
 }
 
-dword FIRE::ProcessMessage(LPBYTE pData)
+long FIRE::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
         return 0;
@@ -162,7 +162,7 @@ long FIRE::Realize(dword, long)
     return 1;
 }
 
-dword FIRE::Execute(dword delta)
+long FIRE::Execute(dword delta)
 {
     float step = (float)delta * 0.001f;
     CVECTOR pos = CVECTOR(m_pos.x, m_pos.y, m_pos.z);

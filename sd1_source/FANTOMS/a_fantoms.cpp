@@ -14,7 +14,7 @@ FANTOMS::~FANTOMS()
 {
 }
 
-dword FANTOMS::Init(void *api)
+BOOL FANTOMS::Init(void *api)
 {
     m_api = (VAPI *)api;
     if (!m_api)
@@ -23,7 +23,7 @@ dword FANTOMS::Init(void *api)
     return 1;
 }
 
-dword FANTOMS::Execute(dword delta)
+long FANTOMS::Execute(dword delta)
 {
     return 1;
 }
@@ -132,7 +132,7 @@ int FANTOMS::CalcWeight(FantomShip *ship)
     return totalWeight;
 }
 
-dword FANTOMS::ProcessMessage(LPBYTE pData)
+long FANTOMS::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
         return 0;

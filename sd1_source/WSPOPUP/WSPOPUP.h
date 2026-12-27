@@ -90,10 +90,10 @@ public:
             delete m_fontObj;
     }
 
-    virtual dword Init(void *api);
-    virtual dword Execute(dword delta);
+    virtual BOOL Init(void *api);
+    virtual long Execute(dword delta);
     virtual long Realize(dword delta, long);
-    virtual dword ProcessMessage(LPBYTE pData);
+    virtual long ProcessMessage(LPBYTE pData);
 
     void Draw();
     int CheckScroll();
@@ -151,7 +151,7 @@ public:
 class WSPOPUP2 : public WSPOPUP
 {
 public:
-    virtual dword Init(void *api);
+    virtual BOOL Init(void *api);
 };
 
 #endif

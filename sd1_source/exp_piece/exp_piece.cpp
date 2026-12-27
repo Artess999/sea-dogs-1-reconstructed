@@ -10,7 +10,7 @@
 // Init, ProcessMessage and Realize; the base class and export live in
 // exp_piece_base.cpp.
 
-dword EXP_PIECE::Init(void *api)
+BOOL EXP_PIECE::Init(void *api)
 {
     m_api = (VAPI *)api;
 
@@ -43,7 +43,7 @@ dword EXP_PIECE::Init(void *api)
     return 1;
 }
 
-dword EXP_PIECE::ProcessMessage(LPBYTE pData)
+long EXP_PIECE::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
         return 0;
@@ -96,7 +96,7 @@ dword EXP_PIECE::ProcessMessage(LPBYTE pData)
     return 1;
 }
 
-dword EXP_PIECE::Execute(dword delta)
+long EXP_PIECE::Execute(dword delta)
 {
     float dt = (float)delta * 0.001f;
 

@@ -69,7 +69,7 @@ void __fastcall SetBox(RECT_F rect, WS_BOX *box)
     box->face[5].b = 1;
 }
 
-dword WS_HMENU::Init(void *api)
+BOOL WS_HMENU::Init(void *api)
 {
     m_api = (VAPI *)api;
 
@@ -120,7 +120,7 @@ dword WS_HMENU::Init(void *api)
 }
 
 // Realize only refreshes the cursor position the engine keeps.
-dword WS_HMENU::Execute(dword delta)
+long WS_HMENU::Execute(dword delta)
 {
 
     POINT point;
@@ -217,7 +217,7 @@ void WS_HMENU::Layout()
 }
 
 // The six handlers (0x385, 0x387, 0x388, 0x38A, 0x38B) the bar answers.
-dword WS_HMENU::ProcessMessage(LPBYTE pData)
+long WS_HMENU::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
         return 0xFFFFFFFF;
@@ -294,7 +294,7 @@ dword WS_HMENU::ProcessMessage(LPBYTE pData)
 // The pointer drives the selection: a movement tracks the row under the
 // cursor, a press inside it arms the bar and a release inside the selected
 // row tells the owner (0x38D).
-dword WS_HMENU::ProcessMessage(dword msg, dword wparam, dword lparam)
+long WS_HMENU::ProcessMessage(dword msg, dword wparam, dword lparam)
 {
 
     POINT point;

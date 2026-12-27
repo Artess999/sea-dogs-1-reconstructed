@@ -32,10 +32,10 @@ class CAM_TWN_BASE : public Entity
 public:
     CAM_TWN_BASE();
 
-    virtual dword Init(void *api);
-    virtual dword Execute(dword delta);
+    virtual BOOL Init(void *api);
+    virtual long Execute(dword delta);
     virtual long Realize(dword, long);
-    virtual dword ProcessMessage(LPBYTE pData);
+    virtual long ProcessMessage(LPBYTE pData);
     virtual dword SetValue(dword index, float value);
     virtual dword SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5);
 
@@ -70,10 +70,10 @@ public:
         ((VAPI *)m_api)->SetWatcher(0, m_id, 0);
     }
 
-    virtual dword Init(void *_API);
-    virtual dword Execute(dword time);
-    virtual dword ProcessMessage(dword Msg, dword wParam, dword lParam);
-    virtual dword ProcessMessage(BYTE *pData);
+    virtual BOOL Init(void *_API);
+    virtual long Execute(dword time);
+    virtual long ProcessMessage(dword Msg, dword wParam, dword lParam);
+    virtual long ProcessMessage(BYTE *pData);
 
     int CheckZombi();
     void xyztoaxay(float x, float y, float z, float x1, float y1, float z1, float *ax, float *ay);

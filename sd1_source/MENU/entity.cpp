@@ -60,7 +60,7 @@ MenuEntity::~MenuEntity()
 }
 
 // 0x10005930
-dword MenuEntity::Init(void *api)
+BOOL MenuEntity::Init(void *api)
 {
     g_vapi = reinterpret_cast<VAPI *>(api);
     if (!g_vapi)
@@ -175,7 +175,7 @@ dword MenuEntity::Init(void *api)
 }
 
 // 0x10006120
-dword MenuEntity::Execute(dword delta)
+long MenuEntity::Execute(dword delta)
 {
     if (!g_gameObject)
     {
@@ -254,7 +254,7 @@ long MenuEntity::Realize(dword delta, long viewIndex)
 }
 
 // 0x100062F0
-dword MenuEntity::ProcessMessage(LPBYTE pData)
+long MenuEntity::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
         return 0;
@@ -280,7 +280,7 @@ dword MenuEntity::ProcessMessage(LPBYTE pData)
 }
 
 // 0x100063D0
-dword MenuEntity::ProcessMessage(dword msg, dword wParam, dword lParam)
+long MenuEntity::ProcessMessage(dword msg, dword wParam, dword lParam)
 {
     g_uiManager.Dispatch((int)msg, (int)wParam, (int)lParam);
     return 1;

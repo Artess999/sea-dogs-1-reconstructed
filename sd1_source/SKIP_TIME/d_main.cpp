@@ -52,7 +52,7 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
     return new SKIP_TIME;
 }
 
-dword SKIP_TIME::Init(void *api)
+BOOL SKIP_TIME::Init(void *api)
 {
     m_world.api = (VAPI *)api;
     if (!api)
@@ -382,7 +382,7 @@ void SKIP_TIME::SelectBehavior7()
     }
 }
 
-dword SKIP_TIME::Execute(dword)
+long SKIP_TIME::Execute(dword)
 {
 
     DWORD now = GetTickCount();
@@ -538,12 +538,12 @@ long SKIP_TIME::Realize(dword, long eventId)
     return 1;
 }
 
-dword SKIP_TIME::ProcessMessage(dword, dword, dword)
+long SKIP_TIME::ProcessMessage(dword, dword, dword)
 {
     return 1;
 }
 
-dword SKIP_TIME::ProcessMessage(LPBYTE pData)
+long SKIP_TIME::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
         return 0;

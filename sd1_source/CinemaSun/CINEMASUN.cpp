@@ -46,7 +46,7 @@ CINEMASUN::~CINEMASUN()
 {
 }
 
-dword CINEMASUN::Init(void *api)
+BOOL CINEMASUN::Init(void *api)
 {
     g_cinemaSun = this;
     m_active = 0;
@@ -63,12 +63,12 @@ dword CINEMASUN::Init(void *api)
     return 1;
 }
 
-dword CINEMASUN::Execute(dword delta)
+long CINEMASUN::Execute(dword delta)
 {
     return 1;
 }
 
-dword CINEMASUN::ProcessMessage(dword, dword, dword)
+long CINEMASUN::ProcessMessage(dword, dword, dword)
 {
     return 1;
 }
@@ -92,7 +92,7 @@ long CINEMASUN::Realize(dword, long)
     return 1;
 }
 
-dword CINEMASUN::ProcessMessage(LPBYTE pData)
+long CINEMASUN::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
         return -1;

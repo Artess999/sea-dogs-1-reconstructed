@@ -72,7 +72,7 @@ void SHIP_EDITOR::LoadGoods()
     idf.Close();
 }
 
-dword SHIP_EDITOR::Init(void *api)
+BOOL SHIP_EDITOR::Init(void *api)
 {
     g_api = (VAPI *)api;
     if (!api)
@@ -195,7 +195,7 @@ long SHIP_EDITOR::Realize(dword, long)
     return 0;
 }
 
-dword SHIP_EDITOR::ProcessMessage(dword eventType, dword eventCode, dword)
+long SHIP_EDITOR::ProcessMessage(dword eventType, dword eventCode, dword)
 {
     if (eventType == WM_KEYDOWN && eventCode == VK_ESCAPE)
     {
@@ -205,7 +205,7 @@ dword SHIP_EDITOR::ProcessMessage(dword eventType, dword eventCode, dword)
     return 0;
 }
 
-dword SHIP_EDITOR::Execute(dword delta)
+long SHIP_EDITOR::Execute(dword delta)
 {
     UpdateFromControls();
 
@@ -496,7 +496,7 @@ void SHIP_EDITOR::LoadShip(const char *name)
     m_dirty = 0;
 }
 
-dword SHIP_EDITOR::ProcessMessage(LPBYTE pData)
+long SHIP_EDITOR::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
         return 0;

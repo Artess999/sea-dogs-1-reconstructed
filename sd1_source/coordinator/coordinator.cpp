@@ -54,7 +54,7 @@ COORDINATOR::COORDINATOR()
     m_lightningHandle = -1;
 }
 
-dword COORDINATOR::Init(void *api)
+BOOL COORDINATOR::Init(void *api)
 {
     m_api = (VAPI *)api;
 
@@ -77,7 +77,7 @@ dword COORDINATOR::f2(dword delta)
     return 1;
 }
 
-dword COORDINATOR::Execute(dword delta)
+long COORDINATOR::Execute(dword delta)
 {
 
     if (m_cheatCursor)
@@ -144,7 +144,7 @@ dword COORDINATOR::Execute(dword delta)
     return 1;
 }
 
-dword COORDINATOR::ProcessMessage(LPBYTE pData)
+long COORDINATOR::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
         return 0;
@@ -162,7 +162,7 @@ dword COORDINATOR::ProcessMessage(LPBYTE pData)
     return 0;
 }
 
-dword COORDINATOR::ProcessMessage(dword msg, dword wparam, dword lparam)
+long COORDINATOR::ProcessMessage(dword msg, dword wparam, dword lparam)
 {
 
     if (msg == WM_KEYDOWN)

@@ -15,7 +15,7 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
     return new DIALOG_EDITOR;
 }
 
-dword DIALOG_EDITOR::Init(void *api)
+BOOL DIALOG_EDITOR::Init(void *api)
 {
     m_api = (VAPI *)api;
 
@@ -98,7 +98,7 @@ dword DIALOG_EDITOR::Init(void *api)
     return 1;
 }
 
-dword DIALOG_EDITOR::Execute(dword delta)
+long DIALOG_EDITOR::Execute(dword delta)
 {
 
     if (m_rebuild)
@@ -110,7 +110,7 @@ dword DIALOG_EDITOR::Execute(dword delta)
     return 0;
 }
 
-dword DIALOG_EDITOR::ProcessMessage(dword msg, dword wparam, dword lparam)
+long DIALOG_EDITOR::ProcessMessage(dword msg, dword wparam, dword lparam)
 {
 
     if (msg == WM_KEYDOWN && wparam == VK_ESCAPE)
@@ -119,7 +119,7 @@ dword DIALOG_EDITOR::ProcessMessage(dword msg, dword wparam, dword lparam)
     return 0;
 }
 
-dword DIALOG_EDITOR::ProcessMessage(LPBYTE pData)
+long DIALOG_EDITOR::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
         return 0;

@@ -532,7 +532,7 @@ void ZOMBI::AddTrajectoryPoint(float x, float z)
 // Main per-frame update (slot 3) and keyboard/collision hook (slot 4).
 // ---------------------------------------------------------------------------
 
-dword ZOMBI::Execute(dword delta)
+long ZOMBI::Execute(dword delta)
 {
     if (!m_modelReady)
         return 1;

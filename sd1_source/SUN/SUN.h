@@ -54,10 +54,10 @@ public:
         memset(m_presets, 0, sizeof(m_presets));
     }
 
-    virtual dword Init(void *api);
-    virtual dword Execute(dword delta);
+    virtual BOOL Init(void *api);
+    virtual long Execute(dword delta);
     virtual long Realize(dword, long viewIndex);
-    virtual dword ProcessMessage(LPBYTE pData);
+    virtual long ProcessMessage(LPBYTE pData);
 
     void LoadWeatherIni();
     void UpdateWeather();

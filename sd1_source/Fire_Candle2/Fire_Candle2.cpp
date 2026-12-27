@@ -22,18 +22,18 @@ FIRE_CANDLE2_BASE::FIRE_CANDLE2_BASE()
     m_handle = -1;
 }
 
-dword FIRE_CANDLE2_BASE::Init(void *api)
+BOOL FIRE_CANDLE2_BASE::Init(void *api)
 {
     m_flags = 0x10;
     return 1;
 }
 
-dword FIRE_CANDLE2_BASE::Execute(dword delta)
+long FIRE_CANDLE2_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword FIRE_CANDLE2_BASE::ProcessMessage(LPBYTE pData)
+long FIRE_CANDLE2_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }
@@ -65,7 +65,7 @@ __declspec(dllexport) Entity *CreateEntity()
     return new FIRE_CANDLE2;
 }
 
-dword FIRE_CANDLE2::Init(void *api)
+BOOL FIRE_CANDLE2::Init(void *api)
 {
     m_ready = 0;
     m_spawnedCount = 0;
@@ -97,7 +97,7 @@ FIRE_CANDLE2::~FIRE_CANDLE2()
     }
 }
 
-dword FIRE_CANDLE2::ProcessMessage(LPBYTE pData)
+long FIRE_CANDLE2::ProcessMessage(LPBYTE pData)
 {
     long frameSetId;
     long frameCount;
@@ -173,7 +173,7 @@ dword FIRE_CANDLE2::ProcessMessage(LPBYTE pData)
     return 1;
 }
 
-dword FIRE_CANDLE2::Execute(dword delta)
+long FIRE_CANDLE2::Execute(dword delta)
 {
     byte timeStep;
     long particleIndex;

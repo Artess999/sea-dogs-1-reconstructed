@@ -95,13 +95,13 @@ SAIL_BASE::SAIL_BASE()
     m_context = (void *)-1;
 }
 
-dword SAIL_BASE::Init(void *api)
+BOOL SAIL_BASE::Init(void *api)
 {
     m_flags = 0x10;
     return 1;
 }
 
-dword SAIL_BASE::Execute(dword delta)
+long SAIL_BASE::Execute(dword delta)
 {
     return 0;
 }
@@ -111,7 +111,7 @@ long SAIL_BASE::Realize(dword delta, long viewIndex)
     return 1;
 }
 
-dword SAIL_BASE::ProcessMessage(LPBYTE pData)
+long SAIL_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }
@@ -183,7 +183,7 @@ SAIL::~SAIL()
     operator delete(m_sections);
 }
 
-dword SAIL::Init(void *api)
+BOOL SAIL::Init(void *api)
 {
     m_api = (VAPI *)api;
     if (!api)
@@ -421,7 +421,7 @@ static __inline float SailEdgeLengthSquared(const float *from, const float *to)
     return squaredZ + squaredY + squaredX;
 }
 
-dword SAIL::ProcessMessage(LPBYTE pData)
+long SAIL::ProcessMessage(LPBYTE pData)
 {
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
     MESSAGE_CURSOR_PTR cursor;
@@ -698,7 +698,7 @@ long SAIL::Realize(dword delta, long viewIndex)
 // SAIL::Execute
 // ---------------------------------------------------------------------------
 
-dword SAIL::Execute(dword delta)
+long SAIL::Execute(dword delta)
 {
     m_advanceRequested = 1;
     m_lodTimer += delta;

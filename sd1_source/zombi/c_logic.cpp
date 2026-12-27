@@ -15,7 +15,7 @@ ZOMBI::~ZOMBI()
 {
 }
 
-dword ZOMBI::Init(void *api)
+BOOL ZOMBI::Init(void *api)
 {
     m_api = (VAPI *)api;
     if (!api)
@@ -103,7 +103,7 @@ dword ZOMBI::Init(void *api)
 
 #pragma optimize("w", on)
 
-dword ZOMBI::ProcessMessage(LPBYTE pData)
+long ZOMBI::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
         return 0;
@@ -321,7 +321,7 @@ done:
     return 1;
 }
 
-dword ZOMBI::ProcessMessage(dword msg, dword wParam, dword lParam)
+long ZOMBI::ProcessMessage(dword msg, dword wParam, dword lParam)
 {
     return 1;
 }

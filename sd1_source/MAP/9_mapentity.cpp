@@ -163,7 +163,7 @@ MAP::~MAP()
         delete g_font;
 }
 
-dword MAP::Init(void *__API)
+BOOL MAP::Init(void *__API)
 {
     int Screen[2];
     int i;
@@ -271,7 +271,7 @@ dword MAP::Init(void *__API)
     }
 }
 
-dword MAP::Execute(dword delta)
+long MAP::Execute(dword delta)
 {
     if (!g_player)
     {
@@ -325,7 +325,7 @@ long MAP::Realize(dword, long)
     return 1;
 }
 
-dword MAP::ProcessMessage(dword msg, dword wParam, dword lParam)
+long MAP::ProcessMessage(dword msg, dword wParam, dword lParam)
 {
     switch (msg)
     {
@@ -344,7 +344,7 @@ dword MAP::ProcessMessage(dword msg, dword wParam, dword lParam)
     return 1;
 }
 
-dword MAP::ProcessMessage(LPBYTE pData)
+long MAP::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
         return 0;

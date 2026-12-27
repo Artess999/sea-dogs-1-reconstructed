@@ -15,7 +15,7 @@ __declspec(dllexport) Entity *CreateEntity()
     return new FOUNTAIN;
 }
 
-dword FOUNTAIN::Init(void *api)
+BOOL FOUNTAIN::Init(void *api)
 {
     m_api = (VAPI *)api;
     if (!api)
@@ -46,7 +46,7 @@ dword FOUNTAIN::Init(void *api)
     return 1;
 }
 
-dword FOUNTAIN::ProcessMessage(LPBYTE pData)
+long FOUNTAIN::ProcessMessage(LPBYTE pData)
 {
     MESSAGE_CURSOR *message = (MESSAGE_CURSOR *)pData;
     pData = (LPBYTE)&message->payload;
@@ -83,7 +83,7 @@ void FOUNTAIN::Spawn(float x, float y)
     m_particles[particleIndex].Setup(x, y, g_mesh.RandType(), m_coordinator);
 }
 
-dword FOUNTAIN::Execute(dword delta)
+long FOUNTAIN::Execute(dword delta)
 {
     return 0;
 }

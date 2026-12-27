@@ -13,18 +13,18 @@ FAKEL2_BASE::FAKEL2_BASE()
     m_handle = -1;
 }
 
-dword FAKEL2_BASE::Init(void *api)
+BOOL FAKEL2_BASE::Init(void *api)
 {
     m_flags = 0x10;
     return 1;
 }
 
-dword FAKEL2_BASE::Execute(dword delta)
+long FAKEL2_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword FAKEL2_BASE::ProcessMessage(LPBYTE pData)
+long FAKEL2_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }
@@ -56,7 +56,7 @@ __declspec(dllexport) Entity *CreateEntity()
     return new FAKEL2;
 }
 
-dword FAKEL2::Init(void *api)
+BOOL FAKEL2::Init(void *api)
 {
     m_api = (VAPI *)api;
     if (!m_api)
@@ -129,7 +129,7 @@ long FAKEL2::Realize(dword, long)
     return 1;
 }
 
-dword FAKEL2::ProcessMessage(LPBYTE pData)
+long FAKEL2::ProcessMessage(LPBYTE pData)
 {
     MESSAGE_HEAD head;
     CVECTOR pos;
@@ -199,7 +199,7 @@ dword FAKEL2::ProcessMessage(LPBYTE pData)
     return 1;
 }
 
-dword FAKEL2::Execute(dword delta)
+long FAKEL2::Execute(dword delta)
 {
     m_clock += delta;
     if (m_clock >= 100)

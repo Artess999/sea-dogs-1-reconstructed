@@ -27,7 +27,7 @@ MESSAGE_TERMINAL::~MESSAGE_TERMINAL()
         m_api->ReleaseFontPage((dword)m_font);
 }
 
-dword MESSAGE_TERMINAL::Init(void *_API)
+BOOL MESSAGE_TERMINAL::Init(void *_API)
 {
     m_api = (VAPI *)_API;
 
@@ -149,7 +149,7 @@ dword MESSAGE_TERMINAL::Init(void *_API)
 
 // Realize: switch the panel textures on, draw the visible panels, and pump the
 // three text lines through the frame.
-dword MESSAGE_TERMINAL::Execute(dword delta)
+long MESSAGE_TERMINAL::Execute(dword delta)
 {
     return 0;
 }
@@ -309,7 +309,7 @@ long MESSAGE_TERMINAL::Realize(dword DeltaTime, long viewport_code)
     }
 }
 
-dword MESSAGE_TERMINAL::ProcessMessage(dword iMsg, dword wParam, dword lParam)
+long MESSAGE_TERMINAL::ProcessMessage(dword iMsg, dword wParam, dword lParam)
 {
 
     try
@@ -351,7 +351,7 @@ dword MESSAGE_TERMINAL::ProcessMessage(dword iMsg, dword wParam, dword lParam)
 }
 
 // Add one line to the terminal and measure the block height.
-dword MESSAGE_TERMINAL::ProcessMessage(LPBYTE pMData)
+long MESSAGE_TERMINAL::ProcessMessage(LPBYTE pMData)
 {
     try
     {

@@ -88,9 +88,9 @@ public:
         delete[] m_mesh.triangles;
     }
 
-    virtual dword Init(void *api);
+    virtual BOOL Init(void *api);
     virtual long Realize(dword, long);
-    virtual dword ProcessMessage(LPBYTE pData);
+    virtual long ProcessMessage(LPBYTE pData);
 
     dword m_id;          // +0x004
     dword unk_08;        // +0x008
