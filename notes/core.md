@@ -28,8 +28,8 @@
   `annotations_lint.py --strict` exits 0.
 - Final reccmp (`--nolib`):
   - **Implemented 100.00% (114 / 114)**
-  - **Accuracy 97.92% / Progress 97.92%**
-  - **97 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
+  - **Accuracy 98.11% / Progress 98.11%**
+  - **99 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
 - `build_debug_vc6.py --target CORE`: `.text 0x155aa` bytes on both sides.
 - `reccmp-datacmp --target CORE --all --verbose`: **462 variables MATCH,
   0 issues**.  `reccmp-verexp`: empty.  `reccmp-vtable`: **7 vtables,
@@ -142,10 +142,12 @@
   without changing any other statement.
 - `sd1_source/CORE/e_dialog.cpp`, `c_idf.cpp` - `CoreScanDelimiter` scans a
   cached `char c` and a `found` flag (the two inlined star/tag copies match
-  the reference scan loops); `FindTag` validates `pos`/data up front, sets
-  `inTag`/`tagPos`, walks `while (pos < dataSize)` and returns inside the
-  loop on `>`, with the per-branch `p` null check and `else` scan call
-  reproducing the reference branch layout; `FindLinkAt`
+  the reference scan loops); `FindTag` mirrors the sibling
+  `DT_TEXT::FindTag` source shape: early `start` validation before the
+  `char *&rawData = m_origData` alias, `star`/`tagPos` declared after the
+  checks, then `while (pos < dataSize)` with early `return tagPos` on `>` and
+  per-branch `p` null check/scan call, matching the reference registers,
+  stack slots, branch layout and preamble order at 100.00%; `FindLinkAt`
   matches the reference exactly with inline `(int)m_dataSize - 1` bounds
   (hoisted to the reference `ecx`/`esi` limit pair), early `char` flag load
   and a local `char` for the found-state test;
@@ -285,7 +287,6 @@ or handlers.
 
 | Address | Row | Score | Evidence / residue |
 |---|---|---:|---|
-| 0x1000d130 | `CORE_DIALOG::FindTag` | 90.38 | Functional identity: validation/loop CFG, frame, registers (`edx` pos, `esi` this/scan index, `edi` dataSize/`p`, `ecx` inTag, `bl` tag/scan char, `ebp` scan index), stack slots (`star` `[esp+0x14]`, `dataSize` `[esp+0x18]`, `tagPos` `[esp+0x20]`), both inlined `CoreScanDelimiter` copies, null path (`jne`/`xor`/`jmp`) and tail epilogue all match. Residue is the early `star` flag test: `star = 0; if (tag == '*') star = 1;` is evaluated before validation (the reference emits it after the checks), which is required to reproduce the reference C2 register allocation; the early block adds `mov al, tag`/`cmp al,'*'` before the checks and omits the reference's post-check `mov bl,tag` block, shifting the preamble branch offsets. Any source move of the flag test after the checks switches C2 to the default allocation (`pos` in `esi`, `this` in `ebp`, `dataSize` in `ebx`) and loses ~0.45 of the match, so the clean early form is retained |
 | 0x10004d40 | `LCORE::ProcessMessage` | 89.86 | Functional identity: every case body, guard, packet cursor update, helper expansion and both catch handlers match. Source uses inline `UpdateLoading`, `SetCoreMenu`, `ProcessStoryPacket` and `FindScript` helpers; residue is missing original unreferenced helper-local slots (reference frame `0x32c` vs ours `0x318`, holes at `-0x178`, `-0x1a0`, `-0x1ac`, `-0x1b0`, `-0x2d8`), helper-local/temp slot offsets shifted by those holes (including 19 inlined-strcpy temps), two extra header local stores for `msgCmd`/`dialogPlayer`, and C2 block-order tie-break in the `3010` location switch (shared cinema tail after the middle branch rather than the first, shifting jump-table offsets) |
 | 0x100014a0 | `CORE_ACTION::RunAction` | 63.53 | Functional identity restored: `LogActionMessage` inlines the action-log blocks with `g_actionLog*` globals, `ParseQuotedValue` is inlined with the reference quote scan and 15/16-argument bound, the address-taken shared `amount` scratch restores frame `0x22940`, and the negative `slotIdx` guard is present. Residue is C2 stack-slot pair ordering (`cmd`/`prev` and `typePtr`/`textPtr`), the `rem` computation (`sub`/`dec` vs reference `or`/`sub`/`add`), and register/spill tie-breaks in the switch cases |
 | 0x1000c810 | `LCORE::UpdateLoadingScreen` | 54.19 | Functional identity with the GOG reference: on a fixed drive the success path (`SetFrameFlags(4)`, `m_cdPresent = 1`, `CloseHandle(h)`, `return 1`) now runs unconditionally even when `CreateFileA("...seadogs.dat")` fails, matching the GOG image's no-CD patch; normal Windows drive strings are non-empty so the loop guards do not affect the result. The reference image carries three binary patches: `0x1000c84b` six NOPs replace `jle 0x1000c90e`, `0x1000c857` `EB 11` replaces `75 11`, and `0x1000c8ed` `EB 2C` replaces `75 2C` (unconditional jump into the success block). Because the reference still contains the patched conditional bytes and unreachable dead blocks while our clean unconditional source omits the handle test, the row drops from 91.35 (pre-patch source byte match) to 54.19; C2 also reallocates registers and shrinks the frame from 0x208 to 0x200 after the branch removal. Only this row changed; module Accuracy/Progress moved 98.12% -> 97.80% |

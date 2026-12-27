@@ -207,30 +207,28 @@ int CORE_DIALOG::FindLinkAt(int offset)
 
 int CORE_DIALOG::FindTag(int start, char tag, char **out)
 {
-    int pos = start;
-    int inTag = 0;
-    int tagPos = -1;
+    if (start < 0)
+        return -1;
+    int dataSize = (int)m_dataSize;
+    if (start >= dataSize)
+        return -1;
+    char *&rawData = m_origData;
+    if (!rawData)
+        return -1;
     int star = 0;
-    int dataSize;
-    char *data;
     if (tag == '*')
         star = 1;
-    if (pos < 0)
-        goto error;
-    dataSize = (int)m_dataSize;
-    if (pos >= dataSize)
-        goto error;
-    data = m_origData;
-    if (!data)
-        goto error;
+    int tagPos = -1;
+    int inTag = 0;
+    int pos = start;
     while (pos < dataSize)
     {
-        if (inTag && data[pos] == '>')
+        if (inTag && rawData[pos] == '>')
         {
             m_editData[pos] = 0;
             return tagPos;
         }
-        if (data[pos] == '<')
+        if (rawData[pos] == '<')
         {
             if (pos >= dataSize - 1)
                 return -1;
@@ -238,7 +236,7 @@ int CORE_DIALOG::FindTag(int start, char tag, char **out)
             {
                 inTag = 1;
                 tagPos = pos;
-                char *p = data + pos + 2;
+                char *p = rawData + pos + 2;
                 int delimiterLen = 0;
                 if (!p)
                     delimiterLen = 0;
@@ -247,11 +245,11 @@ int CORE_DIALOG::FindTag(int start, char tag, char **out)
                 pos += delimiterLen + 2;
                 *out = m_editData + pos;
             }
-            else if (data[pos + 1] == tag)
+            else if (rawData[pos + 1] == tag)
             {
                 inTag = 1;
                 tagPos = pos;
-                char *p = data + pos + 2;
+                char *p = rawData + pos + 2;
                 int delimiterLen = 0;
                 if (!p)
                     delimiterLen = 0;
@@ -263,7 +261,6 @@ int CORE_DIALOG::FindTag(int start, char tag, char **out)
         }
         ++pos;
     }
-error:
     return -1;
 }
 
