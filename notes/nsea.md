@@ -4,18 +4,18 @@ Status: **IN PROGRESS** (2026-12-27). **69/69** catalogued module bodies
 implemented and matched, `Implemented == function_count`, `datacmp` 6
 variables / 0 issues, `verexp` empty, PE audit clean in the module range,
 `.text` parity accepted == analysis (`0x8c72`), and **all 4/4 vtables 100%**.
-Accuracy/Progress **93.63%**; the remaining rows below 100 are compiler
+Accuracy/Progress **93.68%**; the remaining rows below 100 are compiler
 stack/scheduling/register tie-breaks and the open `BuildPatch` frame/residue.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **93.63%**, Progress **93.63%**, Implemented 69/69 (4/4 vtables 100%) |
+| `reccmp --nolib` | Accuracy **93.68%**, Progress **93.68%**, Implemented 69/69 (4/4 vtables 100%) |
 | `datacmp --all` | 6 variables, 0 issues, all MATCH (`g_skyEnv`, `g_ambientColor`, `g_deadVecA`, `g_deadVecC`, `g_deadVecB`, `g_nseaTime`) |
 | `verexp` | empty (exit 0, 0 lines) |
 | `vtable` | **4/4 tables 100%** (`NSEA_BASE`, `Entity`, `NSEA`, `NSEA_MID`) |
-| `.text` | accepted == analysis `0x8c72` (`build_debug_vc6.py`); module body layout matches reference pull order |
+| `.text` | accepted == analysis `0x8c62` (`build_debug_vc6.py`); module body layout matches reference pull order |
 | toolchain | VS6 **SP3** (`C2` 12.00.8447, three module objects `0x0b/8447`) + RTM `VC98\LIB`, `/ML`, target flags `/Od /Og /Oi /Ot /Ob1 /Oy /Gs /Gy /Ow`; fingerprint **COMPILER-MATCH** (7/7 Rich entries, no ref/ours-only) |
 | audit | `blindspots`: 0 blind, 0 strong outside-IDA, `gap-unexplained` 1 (0 with non-padding bytes); `structure_audit`: all spans in module range `0x10001000..0x10005bb0` are padding/data; no `code`/`unclassified` span or strong outside start in range |
 
@@ -168,7 +168,7 @@ Key layout facts verified against `ref`:
   unclassified=40 B/8 (all in CRT/library range `>=0x10007b97`). In the
   module's own code range `0x10001000..0x10005bb0` there are no
   `code`/`unclassified` spans and no non-padding unexplained spans.
-- `build_debug_vc6.py --target nsea`: `.text 0x8c72 bytes on both sides`.
+- `build_debug_vc6.py --target nsea`: `.text 0x8c62 bytes on both sides`.
 
 ## Residues (remaining compiler tie-breaks)
 
@@ -183,7 +183,7 @@ loop-pointer vs index addressing, x87 scheduling, or CSE decisions.
 | 0x100053e0 | 30.62 | `FFT1D` | Complex multiply/subtract/add helpers and field-copy updates reproduce the four eight-byte update staging temporaries. Remaining: reference has seven staging complex temporaries (also for the two multiplies and twiddle), a `0x70` frame vs our `0x50`, keeps `n` in `EBX`/`pData` in `EBP` with `data` spilled (ours keeps `data` in `EBP` and spills `n`), and uses `+4`-biased `pA`/`pB` pointers; VC6 x87 scheduling/register allocation differs in the inner butterfly and twiddle. |
 | 0x10003b10 | 74.94 | `NSEA::AddColumnCorrection` | Prologue, init loop, direct row pass, outer slots, interpolated setup and outer update now match the reference: one shared `grid` pointer is assigned in the direct/interpolated branches, the branch locals use the reference-favouring declaration order, the row loop is `while (row < endZ)` with `n1` at `row + 1`, and the slope update order is `h`, `nx`, `nz`. Remaining difference is the register/stack tie-break in the interpolated loop: the reference reloads `grid` into `EDI` and spills `endZ`/`row`/slope cells (`dh` reuses `0x10`, `row` `0x38`, `endZ` `0x3c`), while our build keeps `endZ` in `EDI`, `grid` at `0x10` and `dh` at `0x30`; the direct loop also schedules `inc esi` after the FP stores instead of before them. All operations, calls, branches, masks and slopes are present. |
 | 0x10005700 | 24.45 | `NSEA_LOD::Update` | Indexed phase rows, direct height/normal expressions and the four top/bottom downsample row starts are in place. Remaining differences are VC6 x87/register allocation and stack-slot assignment (reference spills `kx`/`c` to memory and keeps different row-offset and pointer temporaries on the stack). |
-| 0x10001ad0 | 33.42 | `NSEA::UpdateTransform` | Reference computes `m_inv[0..8]` in source order and keeps `invDet` on the x87 stack; ours hoists cofactors 6..8 for the determinant and spills `invDet`, and the density-sorted frame still assigns `vec`/`tmpVec`/cell-vector slots differently (the `tmp`/`work` slots now match). All matrix/plane/inverse math matches. |
+| 0x10001ad0 | 37.24 | `NSEA::UpdateTransform` | Camera fields are written through a local `CVECTOR &` (reference prologue direct register stores and `[ebx+1a0]`/`[ebx+1a8]` reads), the origin delta uses `CVECTOR operator-`, `m_inv` writes follow the reference store order (`0,1,2,4,3,5,7,6,8`), and `invDet` scaling is the clean 9-element loop (keeps the cofactors stored and `invDet` in x87). Remaining residue: reference unrolls the scaling with `fld st; fmul [ebx+off]; fstp`, while the loop uses pointer-addressed `[eax]`; frame packing still shifts `mscale`/`rotCopy` (and lacks the reference's separate origin-output temporary), and minor x87/register schedule ties remain. All matrix/plane/inverse math matches. |
 | 0x10003320 | 31.08 | `NSEA::FillPatchVertices` | Same base-grid layer loop, pointer walks over `m_lods[].m_grids[]` (`gridBase`/`gridLevel`), do-while count loops, 4-quadrant interpolation, right/bottom edges and direct branch. Remaining differences are local stack-slot assignment (`/Od /Og` frame packing) and preserved-register allocation (`this`/`cells`/`layer`), which reorder the init loop, direct-grid copy and x87 right-edge update. |
 | 0x100021b0 | 79.83 | `NSEA::CalcDistanceFactor` | Prefix (constructor-built `local`, `Mat3MulVec` copy `in`, local result `p`), projection stores in the dead `local.x`/`local.y` slots, `denom`/`invDenomSq` x87 retention, frame `0x20`, and the four inverse-dot instruction streams now match the reference in the same arithmetic order. Remaining residue: VC6 spills `invW` (`fstp [esp+0x28]` then reloads) instead of keeping the third long-lived value in x87; its CSE reuses the dot product across `jacobian00`/`jacobian01` (and `jacobian10`/`jacobian11`), while the reference rematerializes it, which also shifts the later `fld st(N)`/`fsubp` stack indices. `double invDenomSq` reproduces the reference `fdivr dword` + x87 retention (no qword ops); casts/grouping variants that broke CSE moved the first dot multiply to double-form codegen or added qword spills. |
 | 0x10003ed0 | 99.02 | `NSEA::ColorizeVertices` | All 711 bytes and 202/204 matched rows align; only the `color.Copy(&tmp)` call-setup schedule differs: we hoist `lea ecx, [esp+0x60]` before the `tmp.z` store/push while the reference emits `lea ecx, [esp+0x64]` after `push &tmp`. The vector helper results (`*Vec3Div(&divTmp, ...)`, `*Vec3Set(&setTmp, ...)`), `CVECTOR` operators (`~`, `/`, `|`, scalar `*`/`+`), repeated `1.0f - reflectance` products and loop-bound re-evaluation are instruction-identical. Re-checked against the VC6 C2 scheduler and compiler sources: the P5 default and P6 (`/G6`) models both sink the `tmp.z` store past the push; by-value `Vec3Set`/`Vec3Div`, pointer/reference/void `Copy` signatures, constructor and inline-helper forms, casts, declaration/statement-order permutations, and alias/optimization flag variants either compile to the same schedule or change other bytes. |

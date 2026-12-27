@@ -194,7 +194,10 @@ void NSEA::UpdateTransform(float x, float y, float z, float ax, float ay, float 
                            float viewWidth, float viewHeight)
 {
     float cell256 = m_cellScale * 256.0f;
-    m_cam = MakeVec(x, y, z);
+    CVECTOR &cam = m_cam;
+    cam.x = x;
+    cam.y = y;
+    cam.z = z;
     int baseOff = m_gridSize / 512;
     m_origin.x = (float)((int)(m_cam.x / cell256) - baseOff) * cell256;
     m_origin.y = 0.2f;
@@ -282,31 +285,24 @@ void NSEA::UpdateTransform(float x, float y, float z, float ax, float ay, float 
     vec.y = 0.0f;
     vec.z = m_cellScale;
     cellAxisZ = *Mat3MulVec(&tmpVec, (const NSEA_MAT3 *)m_matrix, &vec);
-    vec.x = m_origin.x - m_cam.x;
-    vec.y = m_origin.y - m_cam.y;
-    vec.z = m_origin.z - m_cam.z;
+    vec = m_origin - m_cam;
     originDelta = *Mat3MulVec(&tmpVec, (const NSEA_MAT3 *)m_matrix, &vec);
 
-    m_inv[6] = cellAxisX.y * cellAxisZ.z - cellAxisX.z * cellAxisZ.y;
-    m_inv[7] = cellAxisX.z * cellAxisZ.x - cellAxisZ.z * cellAxisX.x;
-    m_inv[8] = cellAxisZ.y * cellAxisX.x - cellAxisX.y * cellAxisZ.x;
     m_inv[0] = originDelta.z * cellAxisZ.y - cellAxisZ.z * originDelta.y;
     m_inv[1] = cellAxisZ.z * originDelta.x - originDelta.z * cellAxisZ.x;
     m_inv[2] = originDelta.y * cellAxisZ.x - cellAxisZ.y * originDelta.x;
-    m_inv[3] = cellAxisX.z * originDelta.y - cellAxisX.y * originDelta.z;
     m_inv[4] = originDelta.z * cellAxisX.x - cellAxisX.z * originDelta.x;
+    m_inv[3] = cellAxisX.z * originDelta.y - cellAxisX.y * originDelta.z;
     m_inv[5] = cellAxisX.y * originDelta.x - originDelta.y * cellAxisX.x;
+    m_inv[7] = cellAxisX.z * cellAxisZ.x - cellAxisZ.z * cellAxisX.x;
+    m_inv[6] = cellAxisX.y * cellAxisZ.z - cellAxisX.z * cellAxisZ.y;
+    m_inv[8] = cellAxisZ.y * cellAxisX.x - cellAxisX.y * cellAxisZ.x;
 
     float invDet = 1.0f / (originDelta.x * m_inv[6] + originDelta.y * m_inv[7] + originDelta.z * m_inv[8]);
-    m_inv[0] *= invDet;
-    m_inv[1] *= invDet;
-    m_inv[2] *= invDet;
-    m_inv[3] *= invDet;
-    m_inv[4] *= invDet;
-    m_inv[5] *= invDet;
-    m_inv[6] *= invDet;
-    m_inv[7] *= invDet;
-    m_inv[8] *= invDet;
+    for (int i = 0; i < 9; ++i)
+    {
+        m_inv[i] *= invDet;
+    }
 }
 
 float NSEA::CalcDistanceFactor(CVECTOR point)
