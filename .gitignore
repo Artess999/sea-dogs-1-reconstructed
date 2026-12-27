@@ -32,5 +32,6 @@ sd1_source/**/MODULES/*.dll
 __pycache__/
 .pytest_cache/
 .superpowers/
+/docs/superpowers/
 .vscode/
 notes/*.tmp
