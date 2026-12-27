@@ -164,14 +164,36 @@ int LAYER::AllocSlot(int priority)
 {
     if (priority != 0x200)
     {
-        if (priority == 10000)
+        if (priority != 10000)
         {
-
+            if (m_currentPriority < 0)
+                m_currentPriority = priority;
+        }
+    }
+    if (priority == 0x200)
+    {
+        if (m_active)
+            return ++m_issued;
+        m_active = 1;
+        if (m_currentPriority == -1)
+        {
+            m_scanIndex = 0;
+            m_issued = 0;
+            return 0;
+        }
+        int result = m_slots[m_currentPriority].m_last + 1;
+        m_scanIndex = result;
+        m_issued = result;
+        return result;
+    }
+    if (priority == 10000)
+    {
         if (m_active)
         {
-            MoveEntitySlot(m_scanIndex, m_issued + 1);
+            int toIndex = m_issued + 1;
+            MoveEntitySlot(m_scanIndex, toIndex);
             ++m_scanIndex;
-            ++m_issued;
+            m_issued = toIndex;
         }
         int cur = m_currentPriority;
         if (cur >= 0)
@@ -193,23 +215,19 @@ int LAYER::AllocSlot(int priority)
             m_slots[0].m_used = 1;
         }
         return 0;
-        }
-        else
-        {
-
-            if (m_currentPriority < 0)
-                m_currentPriority = priority;
+    }
             int cur = m_currentPriority;
             if (priority < cur)
             {
                 int nextUsed = cur;
                 if (m_active)
                 {
-                    MoveEntitySlot(m_scanIndex, m_issued + 1);
+                    int toIndex = m_issued + 1;
+                    MoveEntitySlot(m_scanIndex, toIndex);
                     ++m_scanIndex;
-                    ++m_issued;
+                    m_issued = toIndex;
                 }
-                for (int p = cur; p > priority; --p)
+                for (int p = m_currentPriority; p > priority; --p)
                 {
                     if (m_slots[p].m_used)
                     {
@@ -232,9 +250,10 @@ int LAYER::AllocSlot(int priority)
             {
                 if (m_active)
                 {
-                    MoveEntitySlot(m_scanIndex, m_issued + 1);
+                    int toIndex = m_issued + 1;
+                    MoveEntitySlot(m_scanIndex, toIndex);
                     ++m_scanIndex;
-                    ++m_issued;
+                    m_issued = toIndex;
                 }
                 if (m_slots[priority].m_used)
                     return ++m_slots[priority].m_last;
@@ -250,19 +269,20 @@ int LAYER::AllocSlot(int priority)
                 {
                     m_slots[priority].m_first = 0;
                     m_slots[priority].m_last = m_slots[priority].m_first;
-                    return m_slots[priority].m_first;
+                    return m_slots[priority].m_last;
                 }
                 m_slots[priority].m_first = m_slots[prev].m_last + 1;
                 m_slots[priority].m_last = m_slots[priority].m_first;
-                return m_slots[priority].m_first;
+                return m_slots[priority].m_last;
             }
             if (priority > cur && cur >= 0)
             {
                 if (m_active)
                 {
-                    MoveEntitySlot(m_scanIndex, m_issued + 1);
+                    int toIndex = m_issued + 1;
+                    MoveEntitySlot(m_scanIndex, toIndex);
                     ++m_scanIndex;
-                    ++m_issued;
+                    m_issued = toIndex;
                 }
                 m_slots[priority].m_used = 1;
                 int base = m_slots[m_currentPriority].m_last + 1;
@@ -275,9 +295,10 @@ int LAYER::AllocSlot(int priority)
             {
                 if (m_active)
                 {
-                    MoveEntitySlot(m_scanIndex, m_issued + 1);
+                    int toIndex = m_issued + 1;
+                    MoveEntitySlot(m_scanIndex, toIndex);
                     ++m_scanIndex;
-                    ++m_issued;
+                    m_issued = toIndex;
                 }
                 m_slots[priority].m_used = 1;
                 m_slots[priority].m_first = 0;
@@ -286,25 +307,6 @@ int LAYER::AllocSlot(int priority)
                 return m_slots[priority].m_last;
             }
             return -1;
-        }
-    }
-    else
-    {
-
-        if (m_active)
-            return ++m_issued;
-        m_active = 1;
-        if (m_currentPriority == -1)
-        {
-            m_scanIndex = 0;
-            m_issued = 0;
-            return 0;
-        }
-        int result = m_slots[m_currentPriority].m_last + 1;
-        m_scanIndex = result;
-        m_issued = result;
-        return result;
-    }
 }
 
 int LAYER::GetHandleSlot(int handle)

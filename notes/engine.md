@@ -2305,27 +2305,34 @@ inline `__asm` blocks in four ENGINE bodies.
   both sides**; `method_queue.py refresh` removes the row from the queue.
 
 
-## LAYER::AllocSlot (2026-12-26)
+## LAYER::AllocSlot (2026-12-27)
 
 - `LAYER::AllocSlot` (`0x411F40`, 1607 bytes) is raised from 41.73% to
-  **62.13%**. REA (`ref/rea/ida/ENGINE/asm/411F40.asm`) confirms the
+  **89.43%**. REA (`ref/rea/ida/ENGINE/asm/411F40.asm`) confirms the
   0x200/10000 special-priority branches, the lower-priority insertion scan,
   the equal-priority `prev` scan, and the greater-priority slot placement.
+- Reference control-flow shape: the init guard runs only for non-0x200,
+  non-10000 priorities, then the 0x200 and 10000 early-return paths are
+  separate guards, leaving the general priority path last. This reproduces the
+  reference `cmp 0x200`/`cmp 10000` block layout and redundant 10000 check.
 - Source shape mirrors the reference statement order: the new lower-priority
   slot stores `m_first`, `m_last`, then `m_used` and returns `m_last`; the
-  equal-priority path mirrors `m_last = m_first` returns; both entity-slot
-  loops post-increment `m_first`/`m_last`; the 10000 path sets
-  `m_slots[0].m_first = 0` before the `m_used` check.
-- Residue (compiler tie-break): VC6 assigns the inlined `MoveEntitySlot`
-  `m_entities` pointer to `eax` and the next issued index to `edx` (reference
-  uses `edx`/`eax`), and it forwards the `m_issued + 1` argument to the
-  post-increment instead of reloading `m_issued` after the inline stores
-  (2 instructions per inlined copy). The remaining differences are register
-  allocation/scheduling tie-breaks in the inlined slot moves, not missing
-  logic or handlers.
-- Verification: `reccmp --nolib` AllocSlot **62.13%**, ENGINE
-  Accuracy/Progress **92.01%**, Implemented **545/545**;
-  `method_queue.py done ENGINE:0x411f40` marks the row complete.
+  equal-priority path mirrors `m_first`/`m_last` placement and returns
+  `m_last`; both entity-slot loops post-increment `m_first`/`m_last`; the
+  10000 path sets `m_slots[0].m_first = 0` before the `m_used` check. Binding
+  the active-block destination to a local `toIndex` before calling
+  `MoveEntitySlot` aligns the inlined `m_entities`/`toIndex` registers with
+  the reference (`edx`/`eax`), and iterating the lower-priority scan from
+  `m_currentPriority` aligns the main branch's register allocation.
+- Residue (compiler tie-break): the inlined `MoveEntitySlot` active-block
+  tails forward `toIndex` to the `m_issued` store instead of reloading
+  `m_issued` and incrementing it after the inline stores (two instructions
+  per active copy, shifting relative jump offsets). Equal/greater-priority
+  paths also retain register/scheduling tie-breaks in the zero-constant
+  handling and slot-base pointers. All control flow, loops and handlers are
+  functionally complete.
+- Verification: `reccmp --nolib` AllocSlot **89.43%**, ENGINE report
+  refreshed; `method_queue.py done ENGINE:0x411f40` marks the row complete.
 
 ## FontTexturePage::Load (2026-12-26)
 
