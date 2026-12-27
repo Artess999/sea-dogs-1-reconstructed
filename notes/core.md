@@ -292,7 +292,6 @@ or handlers.
 | 0x1000c000 | `CORE_CompressFile` | 96.48 | RLE loops, frame and registers match; four independent load/push/xor pairs schedule in opposite order (compiler list-scheduler tie) |
 | 0x10004680 | `LCORE::ProcessMessage` (3-arg) | 82.81 | Functional identity: nested `switch` dispatch, guards, rect copy and handlers match. Residue is frame/name-hash slot layout only: reference frame `0x190` vs ours `0x7c` (a 0x100-byte unreferenced local slot plus two 4-byte dead-init slots), local hash-bucket order, and the compiler tail-merging the two `SetPause` calls; no missing statement, guard, handler or body |
 | 0x100092d0 | `LCORE::CheckQuests` | 85.40 | Dispatcher/case order, separate buffer locals, direct AdvanceStoryLine call sites and reference self-compare bug restored; remaining differences are C2 tie-breaks: `players`/`found` stack slots swapped (0x1c/0x18 vs 0x18/0x1c), dead cursor increments folded to `lea` instead of `add`+`mov`, combined `mov ebp,[eax+ebp]` vs `add ebp,eax; mov ebp,[ebp]` in item/goods, and the item/goods success checks not cross-jumped |
-| 0x1000d5c0 | `CORE_PATH::ResolveIni` | 91.76 | C2 register/scheduling tie: prologue source-load hoist, `len` guard copy EAX vs EDX, IAT target hoist into EBX vs direct call + EBX strcat length; all statements match |
 | 0x1000ecb0 | `CORE_SCRIPT::LoadRecordByName` | 95.88 | Compiler block-layout tie-break: reference shares the `count = 0; goto check` tail for m_isOpen/header/CreateFile after the m_isOpen test and branches header/CreateFile backward to it; our clean goto form places the labelled join block after the last predecessor (CreateFile) and keeps the early inline copy. Logic and all register roles match; see compiler-source audit below |
 | 0x10003b50 | `LCORE::~LCORE` | 98.78 | Full deallocation order and register/prologue match, and the loop-end compare resolves to `NewFileName` on both sides after the BSS split (plain char-array `z_globals.cpp` linked immediately after `0_data.cpp`, class-typed `g_controls`/`g_action` in aligned `zz_globals.cpp`). Only the final loading-texture sign check encodes `cmp eax,ebx` instead of the reference `test eax,eax` (VC6 constant-candidate promotion) |
 
@@ -1256,62 +1255,33 @@ Naming recheck: `ref/MODULES/CORE.dll` contains no `LoadRecordByName` or
 `int __thiscall CORE_SCRIPT::LoadRecordByName(char *)`; the semantic parameter
 name `name` stays.
 
-## CORE_PATH::ResolveIni functional identity, signature and residue (2026-12-24)
+## CORE_PATH::ResolveIni functional identity and signature (2026-12-27)
 
 REA IDA/Ghidra at `0x1000D5C0` (384 bytes, frame `0xC04`) confirms the whole
-body: zero `destination[1024]`; find the first `#` with
-`CORE_FindDelimiter(source, g_iniHashDelimiter1)`; reject no marker; for each
-marker append the preceding segment with `strncat(destination, cursor,
-marker - cursor - 1)`, set `cursor = marker`, and when `cursor`, `keyName`
-and the `g_iniHashDelimiter2` array address are non-null copy the key up to
-`g_iniHashDelimiter2[0]` or the string end (the sibling `remaining =
-strlen(cursor); len = remaining; --remaining; if (len != 0)` split with the
-`while (1)` loop and post-decrement break), advance past the delimiter, look
-it up with `GetPrivateProfileStringA(g_interfaceIniSection, keyName,
-g_defaultIniValue, returned, 0x400, m_iniFile)`, append `returned` with
-`strcat`, and find the next marker with `g_iniHashDelimiter3`; after the
-loop append the remaining cursor segment and finish with
-`strcpy(source, destination)`.  The non-obvious `len != 0` guard and
-`remaining--` post-decrement break replace the earlier `strlen + 1` /
-`remaining = len - 2` shape and match the reference loop instructions exactly.
+body and it matches the sibling `ISLAND_PATH::ResolveIni` reference
+instruction-for-instruction.  The source now uses the same shape as that
+sibling: the inline `CORE_ExtractIniToken` helper expands to the exact token
+loop (including the `remaining--` post-decrement break and the `if
+(!source || !out || !delim) return 0` guard), `cursor` is initialized from
+`source` before the first `CORE_FindDelimiter` call, and the loop runs only
+when the first marker is non-null.  This also restores the reference
+prologue source load/EBP copy, the EDX length guard and the direct
+`GetPrivateProfileStringA` IAT call with EBX used by the inlined `strcat`,
+bringing the row from 91.76% to 100.00%.
 
 The reference tail is the inline `strcpy(source, destination)` expansion
 whose leftover EAX is `strlen(destination) + 1`; it is not a returned
 pointer.  `ResolveIni` and `ResolveText` are therefore canonical `void`
 members (`?ResolveIni@CORE_PATH@@QAEXPAD@Z`,
-`?ResolveText@CORE_PATH@@QAEXPADPBD@Z`; the earlier `const char *` form and
-`memcpy`/length tail produced a different `dec/inc` copy block).  No
-reference string anchors the signatures; the callers (`ResolveText` in CORE
-and the other module call sites) ignore the result, and the reconstructed
-sibling `ISLAND`/`DIALOG_TERMINAL`/`INTRODUCTION`/`FORT_CANNON` form is
-`void ResolveIni(char *)`.
-`keyName`/`returned` names also restore the reference `/Od` name-hash stack
-slot order (`destination` bucket 15 at `S+4`, `keyName` bucket 12 at
-`S+0x404`, `returned` bucket 6 at `S+0x804`).
+`?ResolveText@CORE_PATH@@QAEXPADPBD@Z`).  No reference string anchors the
+signatures; callers ignore the result and the reconstructed sibling path
+classes use `void ResolveIni(char *)`.
+`keyName`/`returned` names keep the reference `/Od` name-hash stack slot
+order (`destination` bucket 15 at `S+4`, `keyName` bucket 12 at `S+0x404`,
+`returned` bucket 6 at `S+0x804`).
 
-Row is now 91.76% (up from 60.07; CORE Accuracy/Progress 86.47 -> 86.74,
-Implemented 114 / 114, 74 / 114 function rows at 1.0, `.text` parity
-`0x1509a`, `datacmp` 462 MATCH / 0 issues, `verexp` empty, 7 vtables 100%).
-The remaining diff is the same C2 register-allocation/scheduling tie seen in
-the sibling `ISLAND`/`DIALOG_TERMINAL`/`INTRO`/`FORT_CANNON` `ResolveIni`
-rows (all 91.76): (1) our `/Og` scheduler hoists the initial
-`mov ebp,[source]` before `rep stosd` (reference reloads the source into ECX
-after the clear and copies `mov ebp,ecx`), (2) the token length guard copy is
-`mov eax,ecx` vs reference `mov edx,ecx`, and (3) C2's loop-invariant load
-from the `GetPrivateProfileStringA` IAT slot is kept in `EBX` (`call ebx`)
-instead of being rematerialized as `call dword ptr [IAT]`, forcing the inline
-`strcat` length into `EDX` instead of reference `EBX`.  Compiler-source
-inspection (`c2/lower/lower_call_site.c` creating the register load,
-`c2/globopt/hoist_invariants_in_block.c` / `try_hoist_invariant_tuple.c`,
-`c2/regalloc/cache_loop_memory_base.c`, `score_live_ranges.c`,
-`choose_register_for_live_range.c`, `try_rematerialize_live_range.c`)
-confirms these are allocation/rematerialization priority ties, not missing
-statements.  Source probes (cursor declaration/assignment placement, loop
-forms, declaration scopes, semantic local/array names, parameter bounds,
-`sizeof`/constant spellings, return types, `/Ow`, `/Oa`, `/G*`, `/Ob*`,
-`/Zp*` and all `/O` sub-flag combinations) either keep these three ties or
-change the loop/prologue instruction count; the clean functional-identity
-source is kept.
+CORE remains 114 / 114 implemented with `.text` parity `0x1559a`,
+`datacmp` 462 MATCH / 0 issues, `verexp` empty and 7 vtables 100%.
 
 ## CORE_PLAYER::LoadRecord/SaveRecord functional identity (2026-12-24)
 
