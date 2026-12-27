@@ -486,13 +486,13 @@ int NAVIGATOR_MAP::ScanBlock(int x0, int y0, int x1, int y1, int *prevPoint, int
     int curX = x0;
     int dx = x1 - x0;
     int dy = y1 - y0;
-    int storedX = x0;
     int curY = y0;
     int stepX = (dx == 0) ? 0 : (dx > 0 ? 1 : -1);
     int stepY = (dy == 0) ? 0 : (dy > 0 ? 1 : -1);
     int absDx = abs(dx);
     int absDy = abs(dy);
     int steps = (absDx > absDy) ? absDx : absDy;
+    int storedX = x0;
     if (steps >= 2048)
         steps = 2048;
     int width;
@@ -514,19 +514,18 @@ int NAVIGATOR_MAP::ScanBlock(int x0, int y0, int x1, int y1, int *prevPoint, int
             int sampleY = curY + m_height / 2;
             if (sampleY < 0 || sampleY >= m_height)
             {
-                curX = storedX;
                 cellValue = 0;
+                curX = storedX;
             }
             else
             {
-                curX = storedX;
                 cellValue = m_grid[sampleY * width + sampleX];
+                curX = storedX;
             }
         }
         if (cellValue)
             break;
         errorX += absDx;
-        int sumErrorY = absDy + errorY;
         errorY += absDy;
         if (errorX > steps)
         {
@@ -535,9 +534,9 @@ int NAVIGATOR_MAP::ScanBlock(int x0, int y0, int x1, int y1, int *prevPoint, int
             sampleX += stepX;
             storedX = curX;
         }
-        if (sumErrorY > steps)
+        if (errorY > steps)
         {
-            errorY = sumErrorY - steps;
+            errorY -= steps;
             curY += stepY;
         }
         if (++iter >= steps)

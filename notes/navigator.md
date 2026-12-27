@@ -3,10 +3,53 @@
 Status: **IN PROGRESS** (target closure still open). Current RTM measurement:
 
 - `Implemented: 100.00% (97/97)`
-- `Accuracy: 96.34%`, `Progress: 96.34%`
-- `.text` accepted/analysis parity: `0x12510` bytes on both sides
+- `Accuracy: 96.35%`, `Progress: 96.35%`
+- `.text` accepted/analysis parity: `0x12520` bytes on both sides
 - `datacmp` 359 variables / 0 issues, `verexp` empty, 6/6 vtables 100%
 - C4715 is expected for `SendTargetEvent` (reference leaves EAX unchanged on non-return paths); existing `h_mapui.cpp` C4244 warnings remain
+
+## `NAVIGATOR_MAP::ScanBlock` 41.31% -> 51.32% (2026-12-27)
+
+Rechecked `0x1000BFE0` against `ref/rea/ida/NAVIGATOR/asm/1000BFE0.asm`,
+the IDA/Ghidra pseudocode and the raw reference disassembly. All logic remains
+functionally identical: dx/dy setup, signed step selection, abs/max clamp at
+2048, zero-step failure, centred sample bounds and byte grid read, both
+Bresenham error updates, curX/sampleX and curY writebacks, iteration-limit
+failure, and the hit/fail `hitValue`/`hitPoint`/`prevPoint` writes. The
+canonical `?ScanBlock@NAVIGATOR_MAP@@QAEHHHHHHHPAH2H@Z` signature and argument
+order (`x0, y0, x1, y1, prevPoint, hitPoint, hitValue`) were rechecked against
+the `FindPath2` call sites; no reference string names this method or its
+parameters.
+
+Source-form changes recovered from the reference body and RTM probes:
+
+1. Replace the `sumErrorY` temporary with the direct
+   `errorY += absDy;` / `if (errorY > steps) { errorY -= steps; curY += stepY; }`
+   form, matching the reference immediate errorY store and subtract branch
+   (41.31% -> 44.59%).
+2. Move `int storedX = x0;` down below `steps` (before the clamp) and put
+   `curY = y0` ahead of `stepX`/`stepY` (`curY` now gets EBP and `sampleX`
+   gets EBX as in the reference), raising the row to 51.15%.
+3. Place `cellValue = 0;` before `curX = storedX;` in the y-invalid branch
+   and `curX = storedX;` after the grid read in the y-valid branch, matching
+   the reference post-grid restore schedule (51.15% -> 51.32%).
+
+Residue: the reference allocates `curY=EBP`, `sampleX=EBX`, `steps=ESI`,
+`curX=EDI` with the X spill home in its frame (`[esp+0x2c]`), a `0x24` frame,
+`cellValue` in the x0 argument slot and the common cell-value check block
+(`mov eax,[slot]; and eax,0xff; jnz`). Our RTM build allocates `curX=EBP`,
+`storedX=EDI`, `sampleX=EBX`, `steps=ESI`, spills `curY` to the x0 argument
+slot, uses a `0x18` frame with `cellValue` in a frame slot and `stepX`/`stepY`
+in argument slots, and its `/Og` pass jump-threads the constant-zero cell
+paths (testing AL in the grid path instead of joining at the common byte
+check). Every branch, call and statement is present; the remaining difference
+is VC6 register/stack-slot allocation and the zero-branch threading tie.
+Declaration/initializer order probes (single moves and randomized multi-move
+sweeps) and expression/loop-form probes did not move the remaining roles.
+
+Module measured Accuracy **96.35%**, Progress **96.35%**, Implemented
+**100.00% (97/97)**, `.text` parity `0x12520`, `datacmp` 359 variables / 0
+issues, `verexp` empty, 6/6 vtables 100%.
 
 ## `NAVIGATOR_MAP::CheckPoint` 49.66% -> 63.01% (2026-12-27)
 
