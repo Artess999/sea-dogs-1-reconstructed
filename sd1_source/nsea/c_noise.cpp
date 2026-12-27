@@ -228,16 +228,18 @@ void NSEA_LOD::Update(float time)
                         cw = col - size;
                     if (row >= half)
                         rw = row - size;
-                    int negC = -cw;
-                    int negR = -rw;
-                    float kx = (float)cw * m_angleStep;
+                    int negC;
+                    int negR;
                     float ky = (float)rw * m_angleStep;
+                    float kx = (float)cw * m_angleStep;
                     float phase = (float)sqrt((float)sqrt(kx * kx + ky * ky) * m_scale) * time;
                     float c = (float)cos(phase);
                     float s = (float)sin(phase);
                     NSEA_GRID_CELL *cell = &gridRow[col];
                     cell->m_height.m_re = c * spec->m_re - s * spec->m_im;
                     cell->m_height.m_im = s * spec->m_re + c * spec->m_im;
+                    negC = -cw;
+                    negR = -rw;
                     if (negC < 0)
                         negC += size;
                     if (negR < 0)
@@ -249,8 +251,8 @@ void NSEA_LOD::Update(float time)
                     float tIm = (-opp->m_im) * c2 + s2 * opp->m_re;
                     cell->m_height.m_re = tRe + cell->m_height.m_re;
                     cell->m_height.m_im = tIm + cell->m_height.m_im;
-                    cell->m_normal.m_re = -ky * cell->m_height.m_re - kx * cell->m_height.m_im;
                     cell->m_normal.m_im = kx * cell->m_height.m_re + -ky * cell->m_height.m_im;
+                    cell->m_normal.m_re = -ky * cell->m_height.m_re - kx * cell->m_height.m_im;
                     ++spec;
                     ++col;
                 } while (col < size);
