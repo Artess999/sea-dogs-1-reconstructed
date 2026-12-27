@@ -99,6 +99,8 @@ void __fastcall FFT1D(int n, NSEA_GRID_CELL *data, int stride)
 {
     int j = 0;
     int i = 0;
+    NSEA_COMPLEX t;
+    NSEA_COMPLEX u;
     if (n > 0)
     {
         int halfN = n >> 1;
@@ -108,14 +110,12 @@ void __fastcall FFT1D(int n, NSEA_GRID_CELL *data, int stride)
             if (j > i)
             {
                 NSEA_GRID_CELL *pj = &data[j * stride];
-                NSEA_COMPLEX ta;
-                NSEA_COMPLEX tb;
-                ta.Copy(&pj->m_height);
-                tb.Copy(&pj->m_normal);
+                t.Copy(&pj->m_height);
+                u.Copy(&pj->m_normal);
                 pj->m_height.Copy(&pData->m_height);
                 pj->m_normal.Copy(&pData->m_normal);
-                pData->m_height.Copy(&ta);
-                pData->m_normal.Copy(&tb);
+                pData->m_height.Copy(&t);
+                pData->m_normal.Copy(&u);
             }
             int k = halfN;
             while (k >= 1 && j >= k)
@@ -155,8 +155,8 @@ void __fastcall FFT1D(int n, NSEA_GRID_CELL *data, int stride)
                         do
                         {
                             idx += full;
-                            NSEA_COMPLEX t = FFTMul(b->m_height, wRe, wIm);
-                            NSEA_COMPLEX u = FFTMul(b->m_normal, wRe, wIm);
+                            t = FFTMul(b->m_height, wRe, wIm);
+                            u = FFTMul(b->m_normal, wRe, wIm);
                             NSEA_COMPLEX d = FFTSub(a->m_height, t);
                             b->m_height.m_re = d.m_re;
                             b->m_height.m_im = d.m_im;
@@ -182,7 +182,7 @@ void __fastcall FFT1D(int n, NSEA_GRID_CELL *data, int stride)
                     pA += stride;
                 } while (offset < half);
             }
-            angle *= 0.5f;
+            angle *= 0.5;
             half = full;
         } while (half < n);
     }
