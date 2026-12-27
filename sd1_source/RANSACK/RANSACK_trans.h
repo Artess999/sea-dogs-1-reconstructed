@@ -43,7 +43,7 @@ struct RANSACK_TRANSFER_ITEM
 };
 
 // RansackTransfer window (0xFA4C bytes) behind vtable 0x100171D8.
-class RansackTransfer : public RansackWindowBase
+class RansackTransfer : public UI_WINDOW_BASE
 {
 public:
     RansackTransfer();

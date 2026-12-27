@@ -36,7 +36,7 @@ extern char g_monthNames[13][32];
 // ---------------------------------------------------------------------------
 // Save game screen (0x29860 bytes, reference vtable 0x1001A2BC).
 // ---------------------------------------------------------------------------
-class SaveGameWindow : public MenuWindowBase
+class SaveGameWindow : public UI_WINDOW_BASE
 {
 public:
     SaveGameWindow();   // 0x1000A700

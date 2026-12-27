@@ -113,7 +113,7 @@ void CSStuff::ProcessOfficersOrder()
 }
 
 // 0x10001640
-dword UI_PANEL::Stop()
+BOOL UI_PANEL::Stop()
 {
     m_stopRequested = 1;
     return 1;
@@ -125,13 +125,13 @@ void UI_PANEL::v8(dword)
 }
 
 // 0x10001650
-dword UI_PANEL::Ready()
+BOOL UI_PANEL::Ready()
 {
     return 1;
 }
 
 // 0x10002360
-dword UI_PANEL::ProcessMessage(LPBYTE pMData)
+BOOL UI_PANEL::ProcessMessage(LPBYTE pMData)
 {
     return pMData != 0;
 }

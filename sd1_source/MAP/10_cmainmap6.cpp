@@ -17,10 +17,10 @@ void CMainMap::Start()
         m_patternNations[1] = -1;
         m_messageDelay = 3;
         m_pendingMessage = -1;
-        if (m_created == 0)
+        if (m_initialized == 0)
         {
             Init();
-            m_created = 1;
+            m_initialized = 1;
         }
         else
         {

@@ -348,14 +348,14 @@ void CSChest::Start()
 }
 
 // 0x100075A0 (slot 2)
-dword CSChest::Stop()
+BOOL CSChest::Stop()
 {
     m_stopRequested = 1;
     return 1;
 }
 
 // 0x100075B0 (slot 4)
-dword CSChest::Realize()
+BOOL CSChest::Realize()
 {
     try
     {
@@ -386,7 +386,7 @@ dword CSChest::Realize()
 }
 
 // 0x10007690 (slot 5)
-dword CSChest::Execute(dword DeltaTime)
+BOOL CSChest::Execute(DWORD DeltaTime)
 {
     try
     {
@@ -412,7 +412,7 @@ dword CSChest::Execute(dword DeltaTime)
 }
 
 // 0x100079B0 (slot 6)
-dword CSChest::ProcessMessage(dword iMsg, dword wParam, dword lParam)
+BOOL CSChest::ProcessMessage(DWORD iMsg, DWORD wParam, DWORD lParam)
 {
     try
     {

@@ -1494,10 +1494,10 @@ void * __pRawDllMain;
 // ??0RansackWindow@@QAE@XZ
 
 // FUNCTION: RANSACK 0x10001660 SYMBOL
-// ?AlwaysOne@RansackWindowBase@@UAEHXZ
+// ?AlwaysOne@UI_WINDOW_BASE@@UAEHXZ
 
 // FUNCTION: RANSACK 0x10001670 SYMBOL
-// ?NoopArg@RansackWindowBase@@UAEXH@Z
+// ?NoopArg@UI_WINDOW_BASE@@UAEXH@Z
 
 // FUNCTION: RANSACK 0x10001680 SYMBOL
 // ?Update@CControl@@UAEXXZ

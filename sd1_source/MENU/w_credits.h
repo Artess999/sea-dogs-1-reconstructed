@@ -32,7 +32,7 @@ public:
 // ---------------------------------------------------------------------------
 // Credits screen (0x36EB4 bytes, reference vtable 0x1001A120).
 // ---------------------------------------------------------------------------
-class CreditsWindow : public MenuWindowBase
+class CreditsWindow : public UI_WINDOW_BASE
 {
 public:
     CreditsWindow();   // 0x10001020

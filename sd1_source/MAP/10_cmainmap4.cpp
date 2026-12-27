@@ -127,7 +127,7 @@ BOOL CMainMap::ProcessMessage(LPBYTE pMData)
             }
             case 0x17:
             {
-                m_refresh = 1;
+                m_rebuild = 1;
                 g_sectorActive = 0;
                 Start();
                 SetMessages(0, 0, 0);

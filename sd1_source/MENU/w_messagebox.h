@@ -10,7 +10,7 @@ typedef void(__fastcall *MENU_BOX_CALLBACK)(dword data, dword button);
 // ---------------------------------------------------------------------------
 // Message box window (0x9B4 bytes, reference vtable 0x1001A258).
 // ---------------------------------------------------------------------------
-class MessageBoxWindow : public MenuWindowBase
+class MessageBoxWindow : public UI_WINDOW_BASE
 {
 public:
     MessageBoxWindow();   // 0x10008190

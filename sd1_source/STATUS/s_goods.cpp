@@ -261,7 +261,7 @@ void CSGoods::Start()
 }
 
 // 0x10008BA0
-dword CSGoods::Realize()
+BOOL CSGoods::Realize()
 {
     try
     {
@@ -396,7 +396,7 @@ void CSGoods::DrawTovars()
 }
 
 // 0x100090C0
-dword CSGoods::Execute(dword DeltaTime)
+BOOL CSGoods::Execute(DWORD DeltaTime)
 {
     try
     {
@@ -421,7 +421,7 @@ dword CSGoods::Execute(dword DeltaTime)
 }
 
 // 0x10009190
-dword CSGoods::ProcessMessage(LPBYTE pMData)
+BOOL CSGoods::ProcessMessage(LPBYTE pMData)
 {
     if (!pMData)
         return 0;
@@ -433,7 +433,7 @@ dword CSGoods::ProcessMessage(LPBYTE pMData)
 }
 
 // 0x100091D0
-dword CSGoods::ProcessMessage(dword iMsg, dword wParam, dword lParam)
+BOOL CSGoods::ProcessMessage(DWORD iMsg, DWORD wParam, DWORD lParam)
 {
     try
     {

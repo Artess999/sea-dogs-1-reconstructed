@@ -13,6 +13,7 @@
 #include "message.h"
 #include "service.h"
 #include "ui_types.h"
+#include "ui_panel.h"
 #include "vapi.h"
 #include <math.h>
 #include <stdarg.h>
@@ -253,65 +254,6 @@ public:
 };
 
 // ---------------------------------------------------------------------------
-// Common base of the five status panels (10-slot vtable).
-// ---------------------------------------------------------------------------
-class UI_PANEL
-{
-public:
-    UI_PANEL()
-    {
-        m_stopRequested = 1;
-        m_initialized = 0;
-        m_backgroundSurface = -1;
-        m_canvasSurface = -1;
-        m_redraw = 1;
-        unk_40 = 0;
-        m_canBringToFront = 0;
-        m_modal = 0;
-        unk_5C = 0;
-        m_rebuild = 1;
-    }
-
-    virtual void Init() = 0;                      // slot 0
-    virtual void Start() = 0;                     // slot 1
-    virtual dword Stop();                         // slot 2
-    virtual dword Ready();                        // slot 3
-    virtual dword Realize() = 0;                  // slot 4
-    virtual dword Execute(dword delta) = 0;       // slot 5
-    virtual dword ProcessMessage(LPBYTE pMData);  // slot 7
-    virtual dword ProcessMessage(dword iMsg, dword wParam,
-                                 dword lParam) = 0;  // slot 6
-
-    // Slots 8/9 are empty default stubs: no override, caller, or reference
-    // name evidence, so the numbered placeholders stay.
-    virtual void v8(dword);  // slot 8
-    virtual void v9()
-    {
-    }  // slot 9
-
-    int m_backgroundSurface;  // +0x04
-    int m_canvasSurface;      // +0x08
-    int unk_0C;         // +0x0C
-    int m_initialized;  // +0x10
-    int m_stopRequested;  // +0x14
-    int m_offsetX;        // +0x18
-    int m_offsetY;        // +0x1C
-    int unk_20;         // +0x20
-    int unk_24;         // +0x24
-    int unk_28;         // +0x28
-    int unk_2C;         // +0x2C
-    int unk_30;         // +0x30
-    int unk_34;         // +0x34
-    int m_redraw;       // +0x38
-    int m_rebuild;      // +0x3C
-    int unk_40;         // +0x40
-    RECT m_screenRect;  // +0x44 .. +0x53
-    int m_canBringToFront;  // +0x54
-    int m_modal;            // +0x58
-    int unk_5C;         // +0x5C
-};
-
-// ---------------------------------------------------------------------------
 // The CLogBook panel (0x19EB0 bytes), vtable 0x1001d2f8.
 // ---------------------------------------------------------------------------
 class CLogBook : public UI_PANEL
@@ -322,9 +264,9 @@ public:
 
     virtual void Init();
     virtual void Start();
-    virtual dword Realize();
-    virtual dword Execute(dword delta);
-    virtual dword ProcessMessage(dword iMsg, dword wParam, dword lParam);
+    virtual BOOL Realize();
+    virtual BOOL Execute(DWORD delta);
+    virtual BOOL ProcessMessage(DWORD iMsg, DWORD wParam, DWORD lParam);
 
     void SetCurrentQuest(long q);
     char *LoadFile(char *filename);

@@ -200,7 +200,7 @@ dword MenuEntity::Execute(dword delta)
         }
         else
         {
-            MenuWindowBase *oldWindow = g_screenWindows[(int)g_currentScreen];
+            UI_WINDOW_BASE *oldWindow = g_screenWindows[(int)g_currentScreen];
             if (oldWindow->m_active)
             {
                 g_uiManager.Remove(oldWindow);

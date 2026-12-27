@@ -2,81 +2,13 @@
 #define _RANSACK_WIN_H_
 
 #include "RANSACK.h"
+#include "ui_window.h"
 
 class UI_2D;
 class CButton;
 class CEdit;
 
 typedef void(__fastcall *RANSACK_WINDOW_CALLBACK)(dword arg, dword button);
-
-// Common 0x60-byte base prefix shared by the message box, ShipExchange and
-// Transfer windows (reference vtable slot order 0x100016D0..0x10001680).
-class RansackWindowBase
-{
-public:
-    RansackWindowBase()
-    {
-        m_active = 1;
-        m_created = 0;
-        m_backgroundSurface = 0xFFFFFFFF;
-        m_screenSurface = 0xFFFFFFFF;
-        m_redraw = 1;
-        unk_040 = 0;
-        m_canBringToFront = 0;
-        m_modal = 0;
-        unk_05C = 0;
-        m_refresh = 1;
-    }
-
-    virtual void Create() = 0;                      // slot 0
-    virtual void Show() = 0;                        // slot 1
-    virtual int Activate() = 0;                     // slot 2
-    virtual int AlwaysOne();                        // slot 3  0x10001660
-    virtual int Update() = 0;                       // slot 4
-    virtual int MouseMove(int delta) = 0;           // slot 5
-    virtual int Input(int event, int wParam, int lParam) = 0;  // slot 6
-    virtual BOOL OnNotify(void *message) = 0;                  // slot 7
-    virtual void NoopArg(int value);                           // slot 8  0x10001670
-
-    virtual void Noop()
-    {
-    }  // slot 9  0x10001680
-
-    dword m_backgroundSurface;  // +0x004 surface handle (-1)
-    dword m_screenSurface;      // +0x008 surface handle (-1)
-    dword unk_00C;              // +0x00C
-    dword m_created;            // +0x010 created flag
-    dword m_active;             // +0x014 active flag
-
-    dword m_offsetX;  // +0x018 window x
-    dword m_offsetY;  // +0x01C window y
-    dword unk_020;    // +0x020
-    dword unk_024;    // +0x024
-    dword unk_028;    // +0x028
-    dword unk_02C;    // +0x02C
-    dword unk_030;    // +0x030
-    dword unk_034;    // +0x034
-    dword m_redraw;   // +0x038 needs-redraw flag
-    dword m_refresh;  // +0x03C needs-reset/visible flag
-    dword unk_040;    // +0x040
-
-    union
-    {
-        RECT m_screenRect;  // +0x044 .. +0x053
-
-        struct
-        {
-            LONG m_rectLeft;    // +0x044 left
-            LONG m_rectTop;     // +0x048 top
-            LONG m_rectRight;   // +0x04C right
-            LONG m_rectBottom;  // +0x050 bottom
-        };
-    };
-
-    dword m_canBringToFront;  // +0x054
-    dword m_modal;            // +0x058
-    dword unk_05C;            // +0x05C
-};
 
 // One message-box button descriptor (0x1D0 bytes).  RansackCreateButton
 // (0x10003E40) fills the text/layout fields and stores the created button at
@@ -95,7 +27,7 @@ struct RANSACK_DIALOG_SLOT
 };
 
 // Message-box window (0x9B4 bytes).
-class RansackWindow : public RansackWindowBase
+class RansackWindow : public UI_WINDOW_BASE
 {
 public:
     RansackWindow();   // 0x10001610

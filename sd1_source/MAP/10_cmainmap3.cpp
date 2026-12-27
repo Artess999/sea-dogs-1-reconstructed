@@ -176,7 +176,7 @@ BOOL CMainMap::Stop()
 {
     try
     {
-        m_active = 1;
+        m_stopRequested = 1;
         return 1;
     }
     catch (int e)
@@ -196,7 +196,7 @@ BOOL CMainMap::Realize()
 {
     try
     {
-        if (m_refresh)
+        if (m_rebuild)
         {
             MapBlitImage(m_canvasSurface, m_backgroundSurface, 0, 0, 0);
             DrawIslands();
@@ -204,7 +204,7 @@ BOOL CMainMap::Realize()
             m_map2d->Reset();
             if (m_messageOpen)
                 MapBlitRect(m_canvasSurface, m_messageTexture, &m_messageRect, 0);
-            m_refresh = 0;
+            m_rebuild = 0;
             m_redraw = 1;
         }
         if (m_messageDelay == 0 && m_pendingMessage >= 0)

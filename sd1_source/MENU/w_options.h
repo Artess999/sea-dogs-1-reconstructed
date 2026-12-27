@@ -44,7 +44,7 @@ extern char g_gammaSliderLabel[4];
 // ---------------------------------------------------------------------------
 // Options window (0x127DC bytes, reference vtable 0x1001A288).
 // ---------------------------------------------------------------------------
-class OptionsWindow : public MenuWindowBase
+class OptionsWindow : public UI_WINDOW_BASE
 {
 public:
     OptionsWindow();   // 0x10008C90

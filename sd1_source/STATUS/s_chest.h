@@ -38,10 +38,10 @@ public:
 
     virtual void Init();
     virtual void Start();
-    virtual dword Stop();
-    virtual dword Realize();
-    virtual dword Execute(dword DeltaTime);
-    virtual dword ProcessMessage(dword iMsg, dword wParam, dword lParam);
+    virtual BOOL Stop();
+    virtual BOOL Realize();
+    virtual BOOL Execute(DWORD DeltaTime);
+    virtual BOOL ProcessMessage(DWORD iMsg, DWORD wParam, DWORD lParam);
 
     void DrawInventory();
     void NewInventorySelect(long clikstr);

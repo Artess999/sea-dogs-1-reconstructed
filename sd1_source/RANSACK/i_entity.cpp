@@ -183,7 +183,7 @@ int __fastcall RansackSwitchScreen(int index)
         g_screenSwitchPending = 1;
         g_requestedScreen = (dword)index;
         if (active >= 0)
-            return static_cast<RansackWindowBase *>(g_screenWindows[g_activeScreen])->Activate();
+            return static_cast<UI_WINDOW_BASE *>(g_screenWindows[g_activeScreen])->Activate();
     }
 }
 
@@ -234,7 +234,7 @@ dword RansackEntity::Execute(dword delta)
 
     if (g_screenSwitchPending)
     {
-        if ((int)g_activeScreen < 0 || static_cast<RansackWindowBase *>(g_screenWindows[g_activeScreen])->m_active)
+        if ((int)g_activeScreen < 0 || static_cast<UI_WINDOW_BASE *>(g_screenWindows[g_activeScreen])->m_active)
         {
             if ((int)g_activeScreen >= 0)
                 g_uiManager.Remove(g_screenWindows[g_activeScreen]);
@@ -298,7 +298,7 @@ dword RansackEntity::ProcessMessage(LPBYTE pData)
             g_screenSwitchPending = 1;
             g_requestedScreen = 0;
             if ((int)g_activeScreen >= 0)
-                static_cast<RansackWindowBase *>(g_screenWindows[g_activeScreen])->Activate();
+                static_cast<UI_WINDOW_BASE *>(g_screenWindows[g_activeScreen])->Activate();
             (reinterpret_cast<RANSACK_TRANSFER_OVERLAY *>(g_transferWindow))->m_showFoundFlag = 1;
             break;
         case 2001:

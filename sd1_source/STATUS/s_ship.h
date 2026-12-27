@@ -67,14 +67,14 @@ public:
     virtual void Init();
     virtual void Start();
 
-    virtual dword Stop()
+    virtual BOOL Stop()
     {
         return 1;
     }
 
-    virtual dword Realize();
-    virtual dword Execute(dword DeltaTime);
-    virtual dword ProcessMessage(dword iMsg, dword wParam, dword lParam);
+    virtual BOOL Realize();
+    virtual BOOL Execute(DWORD DeltaTime);
+    virtual BOOL ProcessMessage(DWORD iMsg, DWORD wParam, DWORD lParam);
 
     void DrawInfo();
     static void __fastcall ButtonCallback(CButton *b, char *Temp);

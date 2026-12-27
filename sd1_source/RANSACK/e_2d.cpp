@@ -691,14 +691,14 @@ void UI_MANAGER::Add(void *widget)
     int old = m_count;
     m_widgets[0] = widget;
     m_count = old + 1;
-    static_cast<RansackWindowBase *>(widget)->Show();
+    static_cast<UI_WINDOW_BASE *>(widget)->Show();
     m_active = 0;
     m_pressed = 0;
 }
 
 int UI_MANAGER::Remove(void *widget)
 {
-    RansackWindowBase *window = static_cast<RansackWindowBase *>(widget);
+    UI_WINDOW_BASE *window = static_cast<UI_WINDOW_BASE *>(widget);
     if (window && window->Activate())
     {
         for (int i = 0; i < m_count; ++i)
@@ -720,7 +720,7 @@ int UI_MANAGER::Remove(void *widget)
         int i = 0;
         do
         {
-            static_cast<RansackWindowBase *>(m_widgets[i])->m_refresh = 1;
+            static_cast<UI_WINDOW_BASE *>(m_widgets[i])->m_refresh = 1;
             ++i;
         } while (--result);
     }
@@ -735,21 +735,21 @@ int UI_MANAGER::Update()
     RansackGetCursor(&pt);
     for (int i = 0; i < this->m_count; ++i)
     {
-        RansackWindowBase *w = static_cast<RansackWindowBase *>(this->m_widgets[i]);
+        UI_WINDOW_BASE *w = static_cast<UI_WINDOW_BASE *>(this->m_widgets[i]);
         RECT rc = w->m_screenRect;
         OffsetRect(&rc, (int)w->m_offsetX, (int)w->m_offsetY);
         if (PtInRect(&rc, pt))
         {
             if (i >= 0)
-                static_cast<RansackWindowBase *>(this->m_widgets[i])->Input(15, 0, 0);
+                static_cast<UI_WINDOW_BASE *>(this->m_widgets[i])->Input(15, 0, 0);
             break;
         }
     }
     for (int j = this->m_count - 1; j >= 0; --j)
     {
         if (this->m_redrawAll)
-            static_cast<RansackWindowBase *>(this->m_widgets[j])->m_redraw = 1;
-        static_cast<RansackWindowBase *>(this->m_widgets[j])->Update();
+            static_cast<UI_WINDOW_BASE *>(this->m_widgets[j])->m_redraw = 1;
+        static_cast<UI_WINDOW_BASE *>(this->m_widgets[j])->Update();
     }
     this->m_redrawAll = 0;
     return 1;
@@ -769,10 +769,10 @@ int UI_MANAGER::MouseMove(int delta)
             target = -1;
             break;
         }
-        RansackWindowBase *w = static_cast<RansackWindowBase *>(this->m_widgets[target]);
+        UI_WINDOW_BASE *w = static_cast<UI_WINDOW_BASE *>(this->m_widgets[target]);
         RECT rc = w->m_screenRect;
         OffsetRect(&rc, (int)w->m_offsetX, (int)w->m_offsetY);
-        if (PtInRect(&rc, pt) || static_cast<RansackWindowBase *>(this->m_widgets[target])->m_modal)
+        if (PtInRect(&rc, pt) || static_cast<UI_WINDOW_BASE *>(this->m_widgets[target])->m_modal)
             break;
         ++target;
     }
@@ -782,7 +782,7 @@ int UI_MANAGER::MouseMove(int delta)
         target = this->m_pressed;
     if (target >= 0)
     {
-        static_cast<RansackWindowBase *>(this->m_widgets[target])->MouseMove(delta);
+        static_cast<UI_WINDOW_BASE *>(this->m_widgets[target])->MouseMove(delta);
     }
     return 1;
 }
@@ -792,7 +792,7 @@ int UI_MANAGER::Notify(void *message)
     int widgetCount = this->m_count;
     for (int i = widgetCount - 1; i >= 0; --i)
     {
-        RansackWindowBase *w = static_cast<RansackWindowBase *>(this->m_widgets[i]);
+        UI_WINDOW_BASE *w = static_cast<UI_WINDOW_BASE *>(this->m_widgets[i]);
         w->OnNotify(message);
     }
     return 1;
@@ -804,10 +804,10 @@ void UI_MANAGER::BringToFront(int index)
         return;
     if (index >= this->m_count)
         return;
-    if (static_cast<RansackWindowBase *>(this->m_widgets[0])->m_modal)
+    if (static_cast<UI_WINDOW_BASE *>(this->m_widgets[0])->m_modal)
         return;
     void *target = this->m_widgets[index];
-    if (!static_cast<RansackWindowBase *>(target)->m_canBringToFront)
+    if (!static_cast<UI_WINDOW_BASE *>(target)->m_canBringToFront)
         return;
     for (int i = 0; i < this->m_count; ++i)
     {
@@ -842,10 +842,10 @@ int UI_MANAGER::Dispatch(int event, int wParam, int lParam)
                 index = -1;
                 break;
             }
-            RansackWindowBase *w = static_cast<RansackWindowBase *>(this->m_widgets[index]);
+            UI_WINDOW_BASE *w = static_cast<UI_WINDOW_BASE *>(this->m_widgets[index]);
             RECT rc = w->m_screenRect;
             OffsetRect(&rc, (int)w->m_offsetX, (int)w->m_offsetY);
-            if (PtInRect(&rc, pt) || static_cast<RansackWindowBase *>(this->m_widgets[index])->m_modal)
+            if (PtInRect(&rc, pt) || static_cast<UI_WINDOW_BASE *>(this->m_widgets[index])->m_modal)
                 break;
             ++index;
         }
@@ -859,11 +859,11 @@ int UI_MANAGER::Dispatch(int event, int wParam, int lParam)
         hit = this->m_active;
     if (this->m_active < 0 && this->m_pressed >= 0 && event != WM_MOUSEMOVE)
         hit = this->m_pressed;
-    if (static_cast<RansackWindowBase *>(this->m_widgets[0])->m_modal && hit != 0)
+    if (static_cast<UI_WINDOW_BASE *>(this->m_widgets[0])->m_modal && hit != 0)
         return 1;
     if (hit >= 0)
     {
-        static_cast<RansackWindowBase *>(this->m_widgets[hit])->Input(event, wParam, lParam);
+        static_cast<UI_WINDOW_BASE *>(this->m_widgets[hit])->Input(event, wParam, lParam);
     }
     switch (event)
     {
@@ -878,10 +878,10 @@ int UI_MANAGER::Dispatch(int event, int wParam, int lParam)
                     index = -1;
                     break;
                 }
-                RansackWindowBase *w = static_cast<RansackWindowBase *>(this->m_widgets[index]);
+                UI_WINDOW_BASE *w = static_cast<UI_WINDOW_BASE *>(this->m_widgets[index]);
                 RECT rc = w->m_screenRect;
                 OffsetRect(&rc, (int)w->m_offsetX, (int)w->m_offsetY);
-                if (PtInRect(&rc, pt) || static_cast<RansackWindowBase *>(this->m_widgets[index])->m_modal)
+                if (PtInRect(&rc, pt) || static_cast<UI_WINDOW_BASE *>(this->m_widgets[index])->m_modal)
                     break;
                 ++index;
             }
@@ -895,10 +895,10 @@ int UI_MANAGER::Dispatch(int event, int wParam, int lParam)
                     index = -1;
                     break;
                 }
-                RansackWindowBase *w = static_cast<RansackWindowBase *>(this->m_widgets[index]);
+                UI_WINDOW_BASE *w = static_cast<UI_WINDOW_BASE *>(this->m_widgets[index]);
                 RECT rc = w->m_screenRect;
                 OffsetRect(&rc, (int)w->m_offsetX, (int)w->m_offsetY);
-                if (PtInRect(&rc, pt) || static_cast<RansackWindowBase *>(this->m_widgets[index])->m_modal)
+                if (PtInRect(&rc, pt) || static_cast<UI_WINDOW_BASE *>(this->m_widgets[index])->m_modal)
                     break;
                 ++index;
             }

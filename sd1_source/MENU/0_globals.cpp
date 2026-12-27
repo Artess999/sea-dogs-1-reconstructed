@@ -19,7 +19,7 @@ OptionsWindow *g_optionsWindow = 0;
 SaveGameWindow *g_saveGameWindow = 0;
 WORLD_DATA *g_menuWorld = 0;
 
-MenuWindowBase *g_screenWindows[7];
+UI_WINDOW_BASE *g_screenWindows[7];
 
 dword g_currentScreen = 0;
 dword g_screenSwitchPending = 0;

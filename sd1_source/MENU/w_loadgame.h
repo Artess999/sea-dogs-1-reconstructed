@@ -17,7 +17,7 @@ struct MENU_SAVE_ENTRY
 // ---------------------------------------------------------------------------
 // Load game screen (0x29648 bytes, reference vtable 0x1001A1A0).
 // ---------------------------------------------------------------------------
-class LoadGameWindow : public MenuWindowBase
+class LoadGameWindow : public UI_WINDOW_BASE
 {
 public:
     LoadGameWindow();   // 0x100034E0

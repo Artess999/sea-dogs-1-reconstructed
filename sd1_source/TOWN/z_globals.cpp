@@ -33,7 +33,7 @@ dword g_scrollDownNormal = 0;
 dword g_scrollDownHot = 0;
 dword g_scrollDownDown = 0;
 dword g_gameInfo = 0;
-TWN_WINDOW_BASE *g_screenWindows[32];
+UI_WINDOW_BASE *g_screenWindows[32];
 dword g_screenSwitchPending = 0;
 dword g_regionFlags = 0;
 dword g_lastFrameDelta = 0;

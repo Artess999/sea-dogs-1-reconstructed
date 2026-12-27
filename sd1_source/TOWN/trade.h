@@ -44,7 +44,7 @@ struct TWN_TRADE_GOOD
     int image;                // +0x284
 };
 
-class TWN_TRADE : public TWN_WINDOW_BASE
+class TWN_TRADE : public UI_WINDOW_BASE
 {
 public:
     TWN_TRADE();

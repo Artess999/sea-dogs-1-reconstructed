@@ -2241,10 +2241,10 @@ void * _TI1H;
 // ??0CLogBook@@QAE@XZ
 
 // FUNCTION: STATUS 0x10001640 SYMBOL
-// ?Stop@UI_PANEL@@UAEKXZ
+// ?Stop@UI_PANEL@@UAEHXZ
 
 // FUNCTION: STATUS 0x10001650 SYMBOL
-// ?Ready@UI_PANEL@@UAEKXZ
+// ?Ready@UI_PANEL@@UAEHXZ
 
 // FUNCTION: STATUS 0x10001660 SYMBOL
 // ?v8@UI_PANEL@@UAEXK@Z
@@ -2271,16 +2271,16 @@ void * _TI1H;
 // ?ListPages@CLogBook@@QAEXPAD@Z
 
 // FUNCTION: STATUS 0x10002130 SYMBOL
-// ?Realize@CLogBook@@UAEKXZ
+// ?Realize@CLogBook@@UAEHXZ
 
 // FUNCTION: STATUS 0x10002280 SYMBOL
-// ?Execute@CLogBook@@UAEKK@Z
+// ?Execute@CLogBook@@UAEHK@Z
 
 // FUNCTION: STATUS 0x10002360 SYMBOL
-// ?ProcessMessage@UI_PANEL@@UAEKPAE@Z
+// ?ProcessMessage@UI_PANEL@@UAEHPAE@Z
 
 // FUNCTION: STATUS 0x10002370 SYMBOL
-// ?ProcessMessage@CLogBook@@UAEKKKK@Z
+// ?ProcessMessage@CLogBook@@UAEHKKK@Z
 
 // FUNCTION: STATUS 0x10002440 SYMBOL
 // ?NewPage@CLogBook@@QAEXJ@Z
@@ -2409,19 +2409,19 @@ void * _TI1H;
 // ?Start@CSChest@@UAEXXZ
 
 // FUNCTION: STATUS 0x100075a0 SYMBOL
-// ?Stop@CSChest@@UAEKXZ
+// ?Stop@CSChest@@UAEHXZ
 
 // FUNCTION: STATUS 0x100075b0 SYMBOL
-// ?Realize@CSChest@@UAEKXZ
+// ?Realize@CSChest@@UAEHXZ
 
 // FUNCTION: STATUS 0x10007690 SYMBOL
-// ?Execute@CSChest@@UAEKK@Z
+// ?Execute@CSChest@@UAEHK@Z
 
 // FUNCTION: STATUS 0x10007790 SYMBOL
 // ?DrawInventory@CSChest@@QAEXXZ
 
 // FUNCTION: STATUS 0x100079b0 SYMBOL
-// ?ProcessMessage@CSChest@@UAEKKKK@Z
+// ?ProcessMessage@CSChest@@UAEHKKK@Z
 
 // FUNCTION: STATUS 0x10007b60 SYMBOL
 // ?ButtonCallback@CSChest@@SIXPAVCButton@@PAD@Z
@@ -2445,7 +2445,7 @@ void * _TI1H;
 // ?Start@CSGoods@@UAEXXZ
 
 // FUNCTION: STATUS 0x10008ba0 SYMBOL
-// ?Realize@CSGoods@@UAEKXZ
+// ?Realize@CSGoods@@UAEHXZ
 
 // FUNCTION: STATUS 0x10008d30 SYMBOL
 // ?CalculateVirtualWeight@CSGoods@@QAEJXZ
@@ -2454,13 +2454,13 @@ void * _TI1H;
 // ?DrawTovars@CSGoods@@QAEXXZ
 
 // FUNCTION: STATUS 0x100090c0 SYMBOL
-// ?Execute@CSGoods@@UAEKK@Z
+// ?Execute@CSGoods@@UAEHK@Z
 
 // FUNCTION: STATUS 0x10009190 SYMBOL
-// ?ProcessMessage@CSGoods@@UAEKPAE@Z
+// ?ProcessMessage@CSGoods@@UAEHPAE@Z
 
 // FUNCTION: STATUS 0x100091d0 SYMBOL
-// ?ProcessMessage@CSGoods@@UAEKKKK@Z
+// ?ProcessMessage@CSGoods@@UAEHKKK@Z
 
 // FUNCTION: STATUS 0x10009420 SYMBOL
 // ?ButtonCallback@CSGoods@@SIXPAVCButton@@PAD@Z
@@ -2490,7 +2490,7 @@ void * _TI1H;
 // ?Init@CSShip@@UAEXXZ
 
 // FUNCTION: STATUS 0x1000a8f0 SYMBOL
-// ?Stop@CSShip@@UAEKXZ
+// ?Stop@CSShip@@UAEHXZ
 
 // FUNCTION: STATUS 0x1000a900 SYMBOL
 // ?Start@CSShip@@UAEXXZ
@@ -2499,13 +2499,13 @@ void * _TI1H;
 // ?DrawInfo@CSShip@@QAEXXZ
 
 // FUNCTION: STATUS 0x1000b370 SYMBOL
-// ?Realize@CSShip@@UAEKXZ
+// ?Realize@CSShip@@UAEHXZ
 
 // FUNCTION: STATUS 0x1000b450 SYMBOL
-// ?Execute@CSShip@@UAEKK@Z
+// ?Execute@CSShip@@UAEHK@Z
 
 // FUNCTION: STATUS 0x1000b510 SYMBOL
-// ?ProcessMessage@CSShip@@UAEKKKK@Z
+// ?ProcessMessage@CSShip@@UAEHKKK@Z
 
 // FUNCTION: STATUS 0x1000b5e0 SYMBOL
 // ?ButtonCallback@CSShip@@SIXPAVCButton@@PAD@Z
@@ -2547,16 +2547,16 @@ void * _TI1H;
 // ?DrawOfficers@CSStuff@@QAEXXZ
 
 // FUNCTION: STATUS 0x1000d7b0 SYMBOL
-// ?Realize@CSStuff@@UAEKXZ
+// ?Realize@CSStuff@@UAEHXZ
 
 // FUNCTION: STATUS 0x1000dca0 SYMBOL
-// ?Execute@CSStuff@@UAEKK@Z
+// ?Execute@CSStuff@@UAEHK@Z
 
 // FUNCTION: STATUS 0x1000dd70 SYMBOL
 // ?FireCurrentOfficer@CSStuff@@QAEXXZ
 
 // FUNCTION: STATUS 0x1000dea0 SYMBOL
-// ?ProcessMessage@CSStuff@@UAEKKKK@Z
+// ?ProcessMessage@CSStuff@@UAEHKKK@Z
 
 // FUNCTION: STATUS 0x1000e170 SYMBOL
 // ?DrawCrew@CSStuff@@QAEXXZ

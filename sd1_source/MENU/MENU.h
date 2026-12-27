@@ -15,75 +15,7 @@
 #include "vapi.h"
 #include "engine_config.h"
 #include "ui_manager.h"
-
-// ---------------------------------------------------------------------------
-// Common UI window base (shared 10-slot screen vtable).
-// ---------------------------------------------------------------------------
-class MenuWindowBase
-{
-public:
-    MenuWindowBase()
-    {
-        m_active = 1;
-        m_created = 0;
-        m_backgroundSurface = 0xFFFFFFFF;
-        m_screenSurface = 0xFFFFFFFF;
-        m_redraw = 1;
-        unk_040 = 0;
-        unk_054 = 0;
-        m_modal = 0;
-        unk_05C = 0;
-        m_refresh = 1;
-    }
-
-    virtual void Create() = 0;                      // slot 0
-    virtual void Show() = 0;                        // slot 1
-    virtual int Activate();                         // slot 2
-    virtual int AlwaysOne();                        // slot 3
-    virtual int Update() = 0;                       // slot 4
-    virtual int MouseMove(int delta) = 0;           // slot 5
-    virtual int Input(int event, int wParam, int lParam) = 0;  // slot 6
-    virtual BOOL OnNotify(void *message);                      // slot 7
-    virtual void NoopArg(int value);                           // slot 8
-
-    virtual void Noop()
-    {
-    }  // slot 9
-
-    dword m_backgroundSurface;  // +0x04
-    dword m_screenSurface;      // +0x08
-    dword unk_00C;              // +0x0C
-    dword m_created;            // +0x10
-    dword m_active;             // +0x14
-    dword m_offsetX;            // +0x18
-    dword m_offsetY;            // +0x1C
-    dword unk_020;              // +0x20
-    dword unk_024;              // +0x24
-    dword unk_028;              // +0x28
-    dword unk_02C;              // +0x2C
-    dword unk_030;              // +0x30
-    dword unk_034;              // +0x34
-    dword m_redraw;             // +0x38
-    dword m_refresh;            // +0x3C
-    dword unk_040;              // +0x40
-
-    union
-    {
-        RECT m_screenRect;  // +0x44 .. +0x53
-
-        struct
-        {
-            LONG m_rectLeft;
-            LONG m_rectTop;
-            LONG m_rectRight;
-            LONG m_rectBottom;
-        };
-    };
-
-    dword unk_054;
-    dword m_modal;
-    dword unk_05C;
-};
+#include "ui_window.h"
 
 struct MENU_UI_SLOT
 {
@@ -103,7 +35,7 @@ struct MENU_UI_SLOT
 // 0x100024a0 is one shared body for both screens).
 class UI_2D;
 
-class MenuScreenBase : public MenuWindowBase
+class MenuScreenBase : public UI_WINDOW_BASE
 {
 public:
     virtual int MouseMove(int delta);  // slot 5 0x100024a0
@@ -150,7 +82,7 @@ extern OptionsWindow *g_optionsWindow;
 extern SaveGameWindow *g_saveGameWindow;
 extern WORLD_DATA *g_menuWorld;
 
-extern MenuWindowBase *g_screenWindows[7];
+extern UI_WINDOW_BASE *g_screenWindows[7];
 
 extern dword g_currentScreen;
 extern dword g_screenSwitchPending;

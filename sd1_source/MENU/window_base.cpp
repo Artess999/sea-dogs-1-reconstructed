@@ -4,22 +4,22 @@
 
 // Shared default slots of the screen base vtable (reference 0x10001060,
 // 0x10001070, 0x10001080).
-int MenuWindowBase::AlwaysOne()
+int UI_WINDOW_BASE::AlwaysOne()
 {
     return 1;
 }
 
-void MenuWindowBase::NoopArg(int)
+void UI_WINDOW_BASE::NoopArg(int)
 {
 }
 
-int MenuWindowBase::Activate()
+int UI_WINDOW_BASE::Activate()
 {
     m_active = 1;
     return 1;
 }
 
-BOOL MenuWindowBase::OnNotify(void *message)
+BOOL UI_WINDOW_BASE::OnNotify(void *message)
 {
     return message != 0;
 }

@@ -408,7 +408,7 @@ void CSShip::DrawInfo()
 }
 
 // 0x1000B370
-dword CSShip::Realize()
+BOOL CSShip::Realize()
 {
     try
     {
@@ -439,7 +439,7 @@ dword CSShip::Realize()
 }
 
 // 0x1000B450
-dword CSShip::Execute(dword DeltaTime)
+BOOL CSShip::Execute(DWORD DeltaTime)
 {
     try
     {
@@ -462,7 +462,7 @@ dword CSShip::Execute(dword DeltaTime)
 }
 
 // 0x1000B510
-dword CSShip::ProcessMessage(dword iMsg, dword wParam, dword lParam)
+BOOL CSShip::ProcessMessage(DWORD iMsg, DWORD wParam, DWORD lParam)
 {
     try
     {

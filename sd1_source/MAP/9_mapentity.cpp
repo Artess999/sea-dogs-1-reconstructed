@@ -282,7 +282,7 @@ dword MAP::Execute(dword delta)
     }
     if (g_mapActive)
     {
-        if (g_prevMapIndex < 0 || g_maps[g_prevMapIndex]->m_active)
+        if (g_prevMapIndex < 0 || g_maps[g_prevMapIndex]->m_stopRequested)
         {
             if (g_prevMapIndex >= 0)
                 g_uiManager.Remove(g_maps[g_prevMapIndex]);

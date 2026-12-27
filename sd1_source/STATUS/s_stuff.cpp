@@ -536,7 +536,7 @@ void CSStuff::DrawOfficers()
 }
 
 // 0x1000D7B0 (slot 4)
-dword CSStuff::Realize()
+BOOL CSStuff::Realize()
 {
     try
     {
@@ -632,7 +632,7 @@ dword CSStuff::Realize()
 }
 
 // 0x1000DCA0 (slot 5)
-dword CSStuff::Execute(dword DeltaTime)
+BOOL CSStuff::Execute(DWORD DeltaTime)
 {
     try
     {
@@ -686,7 +686,7 @@ void CSStuff::FireCurrentOfficer()
 }
 
 // 0x1000DEA0 (slot 6)
-dword CSStuff::ProcessMessage(dword iMsg, dword wParam, dword lParam)
+BOOL CSStuff::ProcessMessage(DWORD iMsg, DWORD wParam, DWORD lParam)
 {
     try
     {

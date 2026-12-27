@@ -120,7 +120,7 @@ struct TWN_SHIPYARD_ALT
 // Shipyard window (reference object size 0x177C8, vtable 0x1001A168).
 // ---------------------------------------------------------------------------
 
-class TWN_SHIPYARD : public TWN_WINDOW_BASE
+class TWN_SHIPYARD : public UI_WINDOW_BASE
 {
 public:
     TWN_SHIPYARD();

@@ -54,7 +54,7 @@ struct RANSACK_TITLE_DESC
 // ---------------------------------------------------------------------------
 // ShipExchange window (reference object size 0x14084, vtable 0x100171A8).
 // ---------------------------------------------------------------------------
-class RansackShipExchange : public RansackWindowBase
+class RansackShipExchange : public UI_WINDOW_BASE
 {
 public:
     RansackShipExchange();

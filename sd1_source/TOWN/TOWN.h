@@ -24,6 +24,7 @@
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
+#include "ui_window.h"
 #include "TOWN_strings.h"
 
 struct TWN_GAME_SHIP;
@@ -60,74 +61,6 @@ typedef void(__fastcall *TOWN_WINDOW_CALLBACK)(dword arg, dword button);
 
 class UI_2D;
 
-class TWN_WINDOW_BASE
-{
-public:
-    TWN_WINDOW_BASE()
-    {
-        m_active = 1;
-        m_created = 0;
-        m_backgroundSurface = 0xFFFFFFFF;
-        m_screenSurface = 0xFFFFFFFF;
-        m_redraw = 1;
-        unk_040 = 0;
-        m_canBringToFront = 0;
-        m_modal = 0;
-        unk_05C = 0;
-        m_refresh = 1;
-    }
-
-    virtual void Create() = 0;
-    virtual void Show() = 0;
-    virtual int Activate() = 0;
-    virtual int AlwaysOne();
-    virtual int Update() = 0;
-    virtual int MouseMove(int delta) = 0;
-    virtual int Input(int event, int wParam, int lParam) = 0;
-    virtual BOOL OnNotify(void *message) = 0;
-    virtual void NoopArg(int value);
-
-    virtual void Noop()
-    {
-    }
-
-    dword m_backgroundSurface;
-
-    dword m_screenSurface;
-
-    dword unk_00C;
-    dword m_created;
-    dword m_active;
-    dword m_offsetX;
-    dword m_offsetY;
-    dword unk_020;
-    dword unk_024;
-    dword unk_028;
-    dword unk_02C;
-    dword unk_030;
-    dword unk_034;
-    dword m_redraw;
-    dword m_refresh;
-    dword unk_040;
-
-    union
-    {
-        RECT m_screenRect;
-
-        struct
-        {
-            LONG m_rectLeft;
-            LONG m_rectTop;
-            LONG m_rectRight;
-            LONG m_rectBottom;
-        };
-    };
-
-    dword m_canBringToFront;
-    dword m_modal;
-    dword unk_05C;
-};
-
 struct TWN_DIALOG_SLOT
 {
     char m_text[0x80];
@@ -141,7 +74,7 @@ struct TWN_DIALOG_SLOT
     CButton *m_widget;
 };
 
-class TWN_WINDOW : public TWN_WINDOW_BASE
+class TWN_WINDOW : public UI_WINDOW_BASE
 {
 public:
     TWN_WINDOW();
@@ -284,7 +217,7 @@ extern dword g_scrollDownNormal;
 extern dword g_scrollDownHot;
 extern dword g_scrollDownDown;
 extern dword g_gameInfo;
-extern TWN_WINDOW_BASE *g_screenWindows[32];
+extern UI_WINDOW_BASE *g_screenWindows[32];
 extern dword g_screenSwitchPending;
 extern dword g_regionFlags;
 extern dword g_lastFrameDelta;

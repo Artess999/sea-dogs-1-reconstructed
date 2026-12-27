@@ -10,12 +10,12 @@ TWN_WINDOW::TWN_WINDOW()
     m_ui2d = 0;
 }
 
-int TWN_WINDOW_BASE::AlwaysOne()
+int UI_WINDOW_BASE::AlwaysOne()
 {
     return 1;
 }
 
-void TWN_WINDOW_BASE::NoopArg(int)
+void UI_WINDOW_BASE::NoopArg(int)
 {
 }
 

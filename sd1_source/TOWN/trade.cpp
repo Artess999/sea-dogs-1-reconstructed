@@ -9,7 +9,7 @@
 #include "trade_internal.h"
 
 // 0x1000A720
-TWN_TRADE::TWN_TRADE() : TWN_WINDOW_BASE()
+TWN_TRADE::TWN_TRADE() : UI_WINDOW_BASE()
 {
     m_ui2d = 0;
     m_goodsSurface = -1;

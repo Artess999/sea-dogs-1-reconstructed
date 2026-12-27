@@ -299,7 +299,7 @@ void CLogBook::ListPages(char *t)
 }
 
 // 0x10002130
-dword CLogBook::Realize()
+BOOL CLogBook::Realize()
 {
     try
     {
@@ -344,7 +344,7 @@ dword CLogBook::Realize()
 }
 
 // 0x10002280
-dword CLogBook::Execute(dword delta)
+BOOL CLogBook::Execute(DWORD DeltaTime)
 {
     try
     {
@@ -355,7 +355,7 @@ dword CLogBook::Execute(dword delta)
             ((CButton *)m_buttons[7].m_control)->SetEnabledState(0);
             ((CButton *)m_buttons[6].m_control)->SetEnabledState(0);
         }
-        m_wrapper->ProcessEvent(&pt, 0x113, delta, 0);
+        m_wrapper->ProcessEvent(&pt, 0x113, DeltaTime, 0);
         return 1;
     }
     catch (int errorCode)
@@ -372,7 +372,7 @@ dword CLogBook::Execute(dword delta)
 }
 
 // 0x10002370
-dword CLogBook::ProcessMessage(dword iMsg, dword wParam, dword lParam)
+BOOL CLogBook::ProcessMessage(DWORD iMsg, DWORD wParam, DWORD lParam)
 {
     try
     {

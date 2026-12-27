@@ -71,95 +71,11 @@ struct MAP_EDITBOX_LAYOUT
 };
 
 // ---------------------------------------------------------------------------
-// Window base used by the UI manager (0x60-byte prefix, 10-slot vtable).
+// Shared panel base used by the UI manager (0x60-byte prefix, 10-slot vtable).
 // ---------------------------------------------------------------------------
-class MAP_WINDOW_BASE
-{
-public:
-    MAP_WINDOW_BASE()
-    {
-        m_active = 1;
-        m_created = 0;
-        m_backgroundSurface = -1;
-        m_canvasSurface = -1;
-        m_redraw = 1;
-        unk_040 = 0;
-        unk_054 = 0;
-        m_modal = 0;
-        unk_05C = 0;
-        m_refresh = 1;
-    }
-
-    virtual void Init()
-    {
-    }  // slot 0
-
-    virtual void Start()
-    {
-    }  // slot 1
-
-    virtual BOOL Stop()  // slot 2
-    {
-        m_active = 1;
-        return 1;
-    }
-
-    virtual int Ready()  // slot 3
-    {
-        return 1;
-    }
-
-    virtual BOOL Realize()  // slot 4
-    {
-        return 1;
-    }
-
-    virtual BOOL Execute(DWORD deltaTime)  // slot 5
-    {
-        return 1;
-    }
-
-    virtual BOOL ProcessMessage(LPBYTE data)  // slot 7
-    {
-        return 1;
-    }
-
-    virtual BOOL ProcessMessage(DWORD msg, DWORD wParam, DWORD lParam)  // slot 6
-    {
-        return 1;
-    }
-
-    // Slots 8/9 are empty default stubs: no override, caller, or reference
-    // name evidence, so the numbered placeholders stay.
-    virtual void v8(dword value)
-    {
-    }  // slot 8
-
-    virtual void v9()
-    {
-    }  // slot 9
-
-    int m_backgroundSurface;  // +0x004
-    int m_canvasSurface;      // +0x008
-    int m_visible;            // +0x00C
-    int m_created;            // +0x010
-    int m_active;             // +0x014
-    int m_offsetX;            // +0x018
-    int m_offsetY;            // +0x01C
-    int unk_020;              // +0x020
-    int unk_024;              // +0x024
-    int unk_028;              // +0x028
-    int unk_02C;              // +0x02C
-    int unk_030;              // +0x030
-    int unk_034;              // +0x034
-    int m_redraw;             // +0x038
-    int m_refresh;            // +0x03C
-    int unk_040;              // +0x040 zeroed by reference ctor, never accessed
-    RECT m_screenRect;        // +0x044
-    int unk_054;              // +0x054
-    int m_modal;              // +0x058
-    int unk_05C;              // +0x05C
-};
+#define UI_PANEL_CONCRETE
+#include "ui_panel.h"
+#undef UI_PANEL_CONCRETE
 
 // ---------------------------------------------------------------------------
 // UI manager (0x50 bytes at 0x10020778).
@@ -330,7 +246,7 @@ struct MAP_PATTERN_INFO
     int merchantCount, merchantMaxClass, merchantMinClass, enemyCount, enemyMaxClass, enemyMinClass;  // +0x00
 };
 
-class CMainMap : public MAP_WINDOW_BASE
+class CMainMap : public UI_PANEL
 {
 public:
     CMainMap();

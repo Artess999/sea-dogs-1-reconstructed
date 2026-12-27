@@ -21,13 +21,13 @@ RansackWindow::RansackWindow()
 }
 
 // 0x10001660 (slot 3)
-int RansackWindowBase::AlwaysOne()
+int UI_WINDOW_BASE::AlwaysOne()
 {
     return 1;
 }
 
 // 0x10001670 (slot 8)
-void RansackWindowBase::NoopArg(int)
+void UI_WINDOW_BASE::NoopArg(int)
 {
 }
 

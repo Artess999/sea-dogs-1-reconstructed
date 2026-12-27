@@ -347,7 +347,7 @@ dword TOWN::ProcessMessage(LPBYTE pData)
                 else
                 {
                     g_requestedScreen = g_activeScreen;
-                    TWN_WINDOW_BASE *window = g_screenWindows[g_activeScreen];
+                    UI_WINDOW_BASE *window = g_screenWindows[g_activeScreen];
                     g_screenSwitchPending = 1;
                     window->Activate();
                 }
