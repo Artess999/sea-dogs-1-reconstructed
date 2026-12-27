@@ -657,8 +657,6 @@ extern char g_strFormatSpaceStringInt[7];
 
 extern char g_strTraceExceptionServerTransferMessage[41];
 
-extern char g_strTraceServerExecute[18];
-
 extern char g_strModulesDirAlt[9];
 
 extern char g_strExtensionDll[5];

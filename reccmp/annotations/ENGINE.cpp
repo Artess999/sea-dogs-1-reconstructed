@@ -2769,8 +2769,8 @@ char g_strFormatSpaceStringInt[7];
 // GLOBAL: ENGINE 0x004377C0
 char g_strTraceExceptionServerTransferMessage[41];
 
-// GLOBAL: ENGINE 0x004377EC
-char g_strTraceServerExecute[18];
+// STRING: ENGINE 0x004377EC
+// "SERVER::Execute()"
 
 // GLOBAL: ENGINE 0x00437800
 char g_strModulesDirAlt[9];

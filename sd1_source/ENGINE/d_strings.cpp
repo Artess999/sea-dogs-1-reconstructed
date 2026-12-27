@@ -399,7 +399,6 @@ char g_strTraceServerProcessSystemMessagesDirect[74] =
 char g_strModulesDir[9] = "MODULES\\";
 char g_strFormatSpaceStringInt[7] = " %s %d";
 char g_strTraceExceptionServerTransferMessage[41] = "Exception: SERVER::Transfer_Message(...)";
-char g_strTraceServerExecute[18] = "SERVER::Execute()";
 char g_strModulesDirAlt[9] = "MODULES\\";
 char g_strExtensionDll[5] = ".dll";
 char g_strLoadingSound[18] = "Loading sound: %s";

@@ -51,12 +51,6 @@ LOG_OBJECT::~LOG_OBJECT()  // 0x41e3e0
 {
 }
 
-// Log sink slot 1 (reference 0x4267c0): forward to the server trace buffer.
-void LOG_OBJECT::AppendTrace(const char *text)
-{
-    g_server.AppendTrace(text);
-}
-
 // 0x41e710/0x41e740: complete destructor body and scalar deleting destructor
 // of the PlayMovie interface object.
 SERVER_API_4::~SERVER_API_4()
@@ -420,7 +414,7 @@ int SERVER::Execute()
     }
     catch (...)
     {
-        AppendTrace(g_strTraceServerExecute);
+        AppendTrace("SERVER::Execute()");
         WriteTraceLog(g_traceBuffer);
         if (m_config.systemMonitor)
         {
@@ -492,6 +486,37 @@ dword SERVER::GetCursorValue()
 POINT *SERVER::GetCursorPosPtr()
 {
     return &m_cursorPos;
+}
+
+// Trace buffer append helper (Block / g_traceLength).
+static void AppendTracePart(const char *text)
+{
+    if (!text)
+        return;
+
+    if (!g_traceBuffer)
+    {
+        g_traceLength = (int)strlen(text) + 1;
+        g_traceBuffer = (char *)malloc(g_traceLength);
+        if (g_traceBuffer)
+            strcpy(g_traceBuffer, text);
+    }
+    else
+    {
+        g_traceLength += (int)strlen(text);
+        g_traceBuffer = (char *)realloc(g_traceBuffer, g_traceLength);
+        if (g_traceBuffer)
+            strcat(g_traceBuffer, text);
+    }
+}
+
+// 0x422a30: append one line to the global trace buffer.
+void SERVER::AppendTrace(const char *text)
+{
+    if (!text)
+        return;
+    AppendTracePart(text);
+    AppendTracePart("\n");
 }
 
 // 0x422b90.

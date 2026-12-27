@@ -351,7 +351,9 @@ differences are compiler tie-breaks and implementation-detail residues.
     `Creating sprite: [%d x %d]` / `Creating sprite: error -> zero rect pointer`
     support the `CreateSprite`/`rect` naming; `outIndex` stays the semantic
     output-index name.
-  - `SERVER::Execute` (`0x422240`) now matches the reference at 100%:
+  - `SERVER::Execute` (`0x422240`) matched the reference at 100% at the time
+    of this pass (later regressed when `SERVER::AppendTrace` was moved out of
+    line; see the 2026-12-27 entry):
     `m_deltaTime` is scaled with the float expression
     `TruncToDword(m_deltaTime * m_timeScale)` (`fild qword; fmul dword`),
     stored and reused through a local `scaledDelta` for the exclusive entity;
@@ -3303,3 +3305,59 @@ tables 100%**; reccmp `--nolib` **Implemented 100.00% (545 / 545)**, Accuracy
   **98.31%**, Implemented **545 / 545**. The row remains below 100 and is
   marked done in the method queue; the remaining difference is compiler x87 /
   push-scheduling residue.
+
+## SERVER::Execute (2026-12-27)
+
+- `SERVER::Execute` (`0x422240`) is raised from **63.00%** to **98.53%**;
+  only six register-name differences in the exclusive-entity catch block
+  remain.
+- Root cause of the 63% regression: `SERVER::AppendTrace` (`0x422A30`,
+  `0x422A30..0x422B84`) was split into `g01_trace.cpp`, so VC6 could not inline
+  it into the two outer catch blocks of `SERVER::Execute`. The reference
+  inlines the complete `AppendTracePart(text)` + `AppendTracePart("\n")` body
+  there, including the constant-string `strcat` fast path documented in
+  `c2/lower/lower_strcat.c` (a `%`-role string constant emits fixed loads/stores
+  instead of a runtime `repne scasb`/copy loop). Moving `AppendTrace` and its
+  `static AppendTracePart` helper into `g01_server.cpp` (with the former
+  `g01_trace.cpp` per-file `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow` profile moved
+  to `g01_server.cpp`; no `/Gf` string pooling) reproduces the inlined catch
+  code and keeps `SERVER::AppendTrace` at **100.00%**.
+- `LOG_OBJECT::AppendTrace` (`0x4267C0`) moved from `g01_server.cpp` to
+  `g03_util.cpp` so its `g_server.AppendTrace(text)` forwarder stays an
+  out-of-line call (`0x4267C0` is 18 bytes in the reference); in the same TU as
+  the definition VC6 inlined it there as well, regressing that row to 2.70%.
+  The forwarder is back at **100.00%**.
+- The reference trace string at `0x4377EC` is a string literal, not a global
+  array: only `SERVER::Execute` references it and `lower_strcat.c`'s constant
+  branch requires a literal. The source now calls
+  `AppendTrace("SERVER::Execute()")`; the catalogue marker changed from
+  `GLOBAL char g_strTraceServerExecute[18]` to `STRING` `"SERVER::Execute()"`,
+  and the unused source/header global was removed. This closes the previous
+  39-instruction fixed-copy mismatch and keeps `datacmp` at **0 issues**
+  (501 variables).
+- Remaining six-instruction residue (compiler register-allocation tie):
+  in the exclusive-entity `catch (char *text)` block the reference emits
+  `mov eax,[ebp-0x24]; push eax; mov edx,[ecx]; call [edx+4]`, then
+  `lea eax,[ebp-0x18]; push __TI1H; push eax`; our clean source emits the same
+  calls with `edx` for the caught text, `eax` for the vtable and `ecx` for the
+  throw-object temporary. All paths, calls, stores and EH transitions are
+  otherwise instruction-identical. VC6's `c2/regalloc` scores these short live
+  ranges and breaks the colour-queue tie by tuple ordinal
+  (`build_live_ranges.c`, `choose_register_for_live_range.c`); source-form
+  probes (catch-variable rename, local aliases `char *message`/`LOG_OBJECT *log`,
+  `(*g_logPointer)` form, explicit `const char *` cast, braces/`!= 0` on the
+  try condition, moving the `scaledDelta` declaration, shared loop `int i`,
+  moving/removing the `owner` local, and moving `AppendTrace` definition order)
+  all compiled identically and did not flip that tie. No statement, branch,
+  handler or body is missing; this is left as documented register-coloring
+  residue and the row is marked done in the method queue.
+- Naming recheck: `SERVER::Execute` is confirmed by the reference trace string
+  `"SERVER::Execute()"` and the method is not named by any other reference
+  string; `SERVER::AppendTrace` is confirmed by the inlined body and the
+  standalone `0x422A30` body; no function/parameter names changed.
+- Verification: RTM build `build.ps1 -Target ENGINE`; `.text` parity
+  `0x2f8ca` bytes on both sides (`build_debug_vc6.py --target ENGINE
+  --skip-build`); `reccmp --nolib` SERVER::Execute **98.53%**, ENGINE
+  Accuracy **98.33%**, Progress **98.15%**, Implemented **544 / 545**;
+  `datacmp --all --verbose` **0 issues**. The row remains below 100 (register
+  allocation residue) and is marked done in the method queue.
