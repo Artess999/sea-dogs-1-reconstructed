@@ -2647,7 +2647,7 @@ inline `__asm` blocks in four ENGINE bodies.
   precision-control pair matches the PotC `SEA::Realize` source idiom and
   VC6 emits it from `_asm` statements (probe-verified). The user approved a
   reference-matching inline-asm exception for this method only on 2026-12-27;
-  `ENGINE_G12_RENDERER::DrawMesh` keeps clean C for now.
+  `ENGINE_G12_RENDERER::DrawMesh` now uses the same approved inline-asm transform loop; see its section below for its residue.
 - Source shape fixes: allocate a separate `ENGINE_MESH_VERTEX *vertexStart`
   for `GetTrack`'s vertex-pointer output (VC6 reuses the dead `meshIndex`
   stack slot, restoring `mov edi,[ebp+0xc]; push edi` and the reference
@@ -3687,3 +3687,41 @@ tables 100%**; reccmp `--nolib` **Implemented 100.00% (545 / 545)**, Accuracy
   `datacmp --all --verbose` **502 variables / 0 issues**; `verexp` empty;
   vtables **15/15 at 100%**. The row remains below 100 and is marked done in
   the method queue.
+
+## ENGINE_G12_RENDERER::DrawMesh (2026-12-27)
+
+- `ENGINE_G12_RENDERER::DrawMesh` (`0x41D5A0`, 2478 bytes) is raised from
+  **22.03%** to **39.78%**. REA (`ref/rea/ida/ENGINE/asm/41D5A0.asm`;
+  `ref/rea/ghidra/ENGINE/pseudocode/functions/41D5A0.c`) confirms the vertex
+  transform, backface area test, three-vertex screen copy and clip-count
+  accumulation, clip-polygon path, reject/output-count handling, group batching
+  and `SendEntityCommand` flush.
+- The reference transform loop is hand-written inline asm: the
+  `fnstcw`/`and 0FCFFh`/`fldcw` ... `or 300h`/`fldcw` 24-bit FPU precision
+  control, x87 matrix projection, `sahf`/`setnbe` clip-flag bytes, the
+  `g_activeDepthAlphaScale * clipZ` scaling into `fistp dword ptr [alphaIndex]`
+  and the inline alpha/color/texcoord/screen stores. Implemented as one
+  `__asm` block per the user-approved exception in `AGENTS.md`; the C body
+  keeps the triangle/clip control flow in source (`#pragma optimize("g", off)`
+  for the reference global-optimization state).
+- Residue: our VC6 compile matches the reference transform asm, prologue,
+  `imul` index scaling, sequential x87 order and stack-local style, but the
+  reference post-transform C retains global CSE/register allocation (e.g.
+  `ebx/eax/edi` cached `index * 0x30` in the backface area and the `ecx/edx/
+  ebx/edi` vertex-copy loop, plus the `esi` triangle pointer) while still
+  emitting `imul` for constant index scaling. With `#pragma optimize("g", off)`
+  our compiler emits the matching `imul`/x87 order but recomputes the indexes
+  (non-CSE), and with global optimization on it emits `lea`/`shl` expansion and
+  reordered x87 scheduling instead; the remaining 60.22% is this codegen-state
+  residue plus stack-offset differences (frame `0x7c` vs `0x64`), not missing
+  logic.
+- Naming recheck: the canonical symbol
+  `?DrawMesh@ENGINE_G12_RENDERER@@QAEXPAUENGINE_G12_MESH@@@Z` confirms the method
+  and `ENGINE_G12_MESH *` parameter; no reference string names the method or
+  parameter, so `mesh` remains.
+- Verification: `reccmp --nolib` DrawMesh **39.78%**, ENGINE
+  Accuracy/Progress **98.98% / 98.98%**, Implemented **545/545**; `.text`
+  parity **0x2f92a bytes on both sides**, `datacmp --all --verbose` **502
+  variables / 0 issues**. The method remains below 100 and is marked done in the
+  queue as residue.
+
