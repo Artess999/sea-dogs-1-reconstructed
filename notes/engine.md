@@ -3184,3 +3184,29 @@ tables 100%**; reccmp `--nolib` **Implemented 100.00% (545 / 545)**, Accuracy
 - Verification: source is unchanged from the aligned reconstruction; the row
   stays below 100 and is marked done in the method queue. Functional identity
   is confirmed by REA; the remaining difference is compiler tie-break only.
+
+## LAYER::CreateEntity (2026-12-27)
+
+- `LAYER::CreateEntity` (`0x412DE0`) now matches **100.00%** (was 78.71%).
+  REA (`0x412DE0`..`0x413143`) confirms the reconstruction is functionally
+  identical: the entity-count cap, type normalization, resource/module
+  lookup, entity field setup, handle-map scan/wrap, priority count update,
+  `Init` exception handler, transform/flag update, `ProcessMessage` and
+  `ProcessEvent` tail all execute the same stores, calls, branches and
+  handlers. Naming recheck: the reference string
+  `LAYER::CreateEntity(%s)` confirms the method and `name` argument; the
+  canonical symbol `?CreateEntity@LAYER@@QAEHPBD0HHHH@Z` and semantic
+  parameter names remain.
+- Matching source shape in `g09_layer.cpp`: index the handle-map store with
+  `m_handleCursor` before saving `handle`; keep the uninitialized `entityId`
+  result path with the loop-exit label; test `m_currentPriority >= 0` first
+  in the priority branch; store `m_type` before the owner-field
+  initializations; and keep the `slotIndex`/`m_entities` update inside the
+  `Init` try block. Together these reproduce the reference loop register
+  allocation (`ebx`/`ecx`/`edx`), immediate zero stores/test sequence,
+  pre/post-`Init` schedule, and exception state reset order.
+- Verification: RTM build `build.ps1 -Target ENGINE`; `build_debug_vc6.py
+  --target ENGINE --skip-build` `.text` parity `0x2f59a` bytes on both sides;
+  `reccmp --nolib` CreateEntity **100.00%**, ENGINE Accuracy/Progress
+  **98.14%**, Implemented **545 / 545**; `datacmp --all --verbose` 502
+  variables / 0 issues; the row drops from the method queue.

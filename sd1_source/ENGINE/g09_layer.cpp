@@ -567,48 +567,55 @@ int LAYER::CreateEntity(const char *name, const char *category, int configId, in
         }
 
         int handle = m_handleCursor;
-        m_handleMap[handle] = slot;
+        m_handleMap[m_handleCursor] = slot;
+        int entityId;
         int tries = 0;
         for (; tries < 0x2800; ++tries)
         {
             if (m_handleMap[m_handleCursor] == -1)
-                break;
+            {
+                entityId = handle;
+                goto done;
+            }
             ++m_handleCursor;
             if (m_handleCursor >= 0x2800)
                 m_handleCursor = 10;
         }
-        if (tries >= 0x2800)
-            handle = -1;
-        entity->m.m_id = handle;
+        entityId = -1;
+done:
+        entity->m.m_id = entityId;
 
         if (m_active)
         {
             m_entityCount = m_issued + 1;
         }
-        else if (m_currentPriority < 0)
-        {
-            m_entityCount = 1;
-        }
-        else
+        else if (m_currentPriority >= 0)
         {
             m_entityCount = m_slots[m_currentPriority].m_last + 1;
         }
+        else
+        {
+            m_entityCount = 1;
+        }
 
+        entity->m.m_type = type;
         entity->m.m_ownerId = -1;
         entity->m.m_unk_44 = -1;
         entity->m.m_unk_48 = -1;
         entity->m.m_unk_4C = -1;
-        entity->m.m_type = type;
         m_entities[slot] = entity;
         entity->m.m_slotIndex = slot;
         entity->m.m_active = 1;
         entity->m.m_unk_34 = -2;
         entity->m.m_ticks = 0;
 
+        int slotIndex;
         dword ok;
         try
         {
             ok = entity->Init(&m_baseApi);
+            slotIndex = entity->m.m_slotIndex;
+            m_entities[slotIndex] = entity;
         }
         catch (...)
         {
@@ -621,8 +628,6 @@ int LAYER::CreateEntity(const char *name, const char *category, int configId, in
             _DeleteEntity(entity->m.m_id, 1);
             throw;
         }
-        int slotIndex = entity->m.m_slotIndex;
-        m_entities[slotIndex] = entity;
         if (!ok)
         {
             _DeleteEntity(entity->m.m_id, 1);
