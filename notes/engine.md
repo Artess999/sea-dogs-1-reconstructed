@@ -3410,3 +3410,47 @@ tables 100%**; reccmp `--nolib` **Implemented 100.00% (545 / 545)**, Accuracy
   Accuracy/Progress **98.38% / 98.38%**, Implemented **545 / 545**;
   `datacmp --all --verbose` **501 variables / 0 issues**. RemoveLight leaves
   the method queue.
+
+## ENGINE_LIGHT_ITEM::ApplyMesh (2026-12-27)
+
+- `ENGINE_LIGHT_ITEM::ApplyMesh` (`0x417800`, 798 bytes) is raised from
+  **55.90%** to **91.74%** (raw `reccmp --nolib` matching; 230 emitted
+  instructions on both sides). REA (`ref/rea/ida/ENGINE/asm/417800.asm`,
+  Ghidra `417800.c`) confirms functional identity: the camera-space transform
+  rejects out-of-range/flag-0x10/empty meshes, the per-vertex dot and
+  attenuation chain rejects non-positive dot and below-threshold atten, the
+  two colour accumulations clamp each channel, and the unique counter
+  `g_lightPassCounterA` increments only on the updated path.
+- Source-shape evidence from the reference frame: `lightLocal`, `baseColor`
+  and `litColor` are `CVECTOR` locals, which reproduces the reference 0x38
+  frame and its exact stack-slot offsets (`-0x04..-0x38`, including the
+  partially materialised `litColor` and saved `verts` slot); the transform
+  uses `+=` in y,z,x order, the normal dot uses `+=`, the colour-2 snapshot is
+  read once at loop top, and both colour writes use `TruncToDword` with
+  `g_lightColor2Scale`. The reference maintains two vertex walks (x through
+  the indexed base pointer, the remaining fields through an incrementing
+  vertex pointer); mirroring that gives the same 230-instruction schedule and
+  stack offsets.
+- Remaining residue is VC6 register-allocation/bias tie-break only: the
+  indexed vertex-base induction pointer is `ecx` in our build instead of the
+  reference `esi` (its stack slot and reload are identical), and the derived
+  vertex pointer is based at `+0x08` instead of `+0x10` (all field
+  displacements therefore differ by +8); this shifts jump offsets and accounts
+  for the 8.26% residual. `c2/regalloc/choose_register_for_live_range.c` and
+  `build_colour_queue.c` select register colour from the live-range hash/queue;
+  source probes (CVECTOR ctor/assignment/operator forms, top vs inline
+  declarations, variable rename, nested-if vs continue, loop/index/increment
+  forms, explicit vs indexed second pointer, `register`, `/O*` flag sets and
+  `/G5`/`/G6` CPU switches) did not flip the colour tie while keeping the
+  reference instruction sequence. No branch, field, statement or call is
+  missing.
+- Naming recheck: canonical symbol
+  `?ApplyMesh@ENGINE_LIGHT_ITEM@@QAEXHHPAUG10_LAYER_NODE@@@Z` confirms the
+  class and `(int, int, G10_LAYER_NODE *)` signature; no reference string
+  names the method or its parameters, so the semantic names remain.
+- Verification: RTM build `build.ps1 -Target ENGINE`; `.text` parity
+  `0x2f8ea` bytes on both sides (`build_debug_vc6.py --target ENGINE
+  --skip-build`); `reccmp --nolib` ApplyMesh **91.74%**, ENGINE
+  Accuracy/Progress **98.64% / 98.64%**, Implemented **545 / 545**;
+  `datacmp --all --verbose` **501 variables / 0 issues**. The row remains
+  below 100 and is marked done in the method queue.

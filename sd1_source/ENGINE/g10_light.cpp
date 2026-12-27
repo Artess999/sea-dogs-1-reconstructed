@@ -367,90 +367,105 @@ void ENGINE_LIGHT_ITEM::ApplySpecular(int layerSlot, G10_LAYER_NODE *node)
     }
 }
 
-// 0x417800: light pass over a pre-rendered mesh vertex buffer.
+// 0x417800: light pass over a pre-rendered mesh vertex buffer.  The reference
+// walks a vertex pointer while x is read through the indexed base pointer.
 void ENGINE_LIGHT_ITEM::ApplyMesh(int, int layerSlot, G10_LAYER_NODE *node)
 {
-    float dx = x - node->matrix[3][0];
-    float dy = y - node->matrix[3][1];
-    float dz = z - node->matrix[3][2];
-    float lx = dx * node->matrix[0][0] + dy * node->matrix[0][1] + dz * node->matrix[0][2];
-    float ly = dx * node->matrix[1][0] + dy * node->matrix[1][1] + dz * node->matrix[1][2];
-    float lz = dx * node->matrix[2][0] + dy * node->matrix[2][1] + dz * node->matrix[2][2];
+    float dx, dy, dz;
+    CVECTOR lightLocal;
+    float range, dist;
+    CVECTOR baseColor;
+    G10_MESH *mesh;
+    int count;
+    G10_MESH_VERTEX *verts;
+    G10_MESH_VERTEX *vertex;
+    float vx, vy, vz;
+    float dot, vdist, atten;
+    dword color2;
+    dword oldColor1;
+    CVECTOR litColor;
+    dx = x - node->matrix[3][0];
+    dy = y - node->matrix[3][1];
+    dz = z - node->matrix[3][2];
+    lightLocal.x = dy * node->matrix[0][1];
+    lightLocal.x += dz * node->matrix[0][2];
+    lightLocal.x += dx * node->matrix[0][0];
+    lightLocal.y = dy * node->matrix[1][1];
+    lightLocal.y += dz * node->matrix[1][2];
+    lightLocal.y += dx * node->matrix[1][0];
+    lightLocal.z = dy * node->matrix[2][1];
+    lightLocal.z += dz * node->matrix[2][2];
+    lightLocal.z += dx * node->matrix[2][0];
 
-    float range;
-    if (!(exponent > 0.0f))
+    if (!(exponent > g_f_zero))
         range = 999.9000244140625f;
     else
-        range = (float)pow((double)scale * 32.0, 1.0 / (double)exponent);
+        range = (float)pow((double)scale * 32.0, g_d_one / (double)exponent);
 
-    float dist = (float)sqrt((double)(lz * lz + ly * ly + lx * lx));
+    dist =
+        (float)sqrt((double)(lightLocal.z * lightLocal.z + lightLocal.y * lightLocal.y + lightLocal.x * lightLocal.x));
     if (dist > range + node->radius)
         return;
 
-    float baseRed = r * 255.0f;
-    float baseGreen = g * 255.0f;
-    float baseBlue = b * 255.0f;
+    baseColor = CVECTOR(r * 255.0f, g * 255.0f, b * 255.0f);
 
-    G10_MESH *mesh = node->u.f.meshRef.mesh;
+    mesh = node->u.f.meshRef.mesh;
     if (mesh->flags & 0x10)
         return;
-    int count = mesh->count;
+    count = mesh->count;
     if (count <= 0)
         return;
-    int redScaled, greenScaled, blueScaled;
-    G10_MESH_VERTEX *verts = mesh->vertices;
-    for (int i = 0; i < count; ++i)
+
+    verts = mesh->vertices;
+    vertex = mesh->vertices;
+    for (int i = 0; i < count; ++i, ++vertex)
     {
-        G10_MESH_VERTEX *vertex = &verts[i];
-        if (vertex->color2 & 0x1000000)
+        color2 = vertex->color2;
+        if (color2 & 0x1000000)
             continue;
-
-        float vx = lx - vertex->x;
-        float vy = ly - vertex->y;
-        float vz = lz - vertex->z;
-        float dot = vz * vertex->nz + vx * vertex->nx + vy * vertex->ny;
-        if (!(dot > 0.0))
+        vx = lightLocal.x - verts[i].x;
+        vy = lightLocal.y - vertex->y;
+        vz = lightLocal.z - vertex->z;
+        dot = vz * vertex->nz;
+        dot += vx * vertex->nx;
+        dot += vy * vertex->ny;
+        if (!(dot > g_d_zero))
             continue;
-
-        float vdist = (float)sqrt((double)(vz * vz + vy * vy + vx * vx));
-        float atten = (float)(pow((double)vdist, (double)(-exponent)) * (double)scale * (double)dot / (double)vdist);
+        vdist = (float)sqrt((double)(vz * vz + vy * vy + vx * vx));
+        atten = (float)pow((double)vdist, (double)(-exponent));
+        atten = atten * scale;
+        atten = atten * dot;
+        atten = atten / vdist;
         if (atten < 0.0039215689f)
             continue;
 
-        float litRed = baseRed * atten;
-        float litGreen = baseGreen * atten;
-        float litBlue = baseBlue * atten;
+        litColor = CVECTOR(baseColor.x * atten, baseColor.y * atten, baseColor.z * atten);
 
-        dword oldColor1 = vertex->color1;
-        dword redOut = (oldColor1 & 0x00FF0000) + (TruncToDword(litRed) << 16);
+        oldColor1 = vertex->color1;
+        dword redOut = (oldColor1 & 0x00FF0000) + (TruncToDword(litColor.x) << 16);
         if (redOut > 0x00FF0000)
             redOut = 0x00FF0000;
-        dword greenOut = (oldColor1 & 0x0000FF00) + (TruncToDword(litGreen) << 8);
+        dword greenOut = (oldColor1 & 0x0000FF00) + (TruncToDword(litColor.y) << 8);
         if (greenOut > 0x0000FF00)
             greenOut = 0x0000FF00;
-        dword blueOut = (oldColor1 & 0x000000FF) + TruncToDword(litBlue);
+        dword blueOut = (oldColor1 & 0x000000FF) + TruncToDword(litColor.z);
         if (blueOut > 0xFF)
             blueOut = 0xFF;
         vertex->color1 = redOut | greenOut | blueOut;
 
-        redScaled = FloatToInt(litRed * 0.1f);
-        greenScaled = FloatToInt(litGreen * 0.1f);
-        blueScaled = FloatToInt(litBlue * 0.1f);
-        dword oldColor2 = vertex->color2;
-        dword red2 = (oldColor2 & 0x00FF0000) + ((dword)redScaled << 16);
+        dword red2 = (color2 & 0x00FF0000) + (TruncToDword(litColor.x * g_lightColor2Scale) << 16);
         if (red2 > 0x00FF0000)
             red2 = 0x00FF0000;
-        dword green2 = (oldColor2 & 0x0000FF00) + ((dword)greenScaled << 8);
+        dword green2 = (color2 & 0x0000FF00) + (TruncToDword(litColor.y * g_lightColor2Scale) << 8);
         if (green2 > 0x0000FF00)
             green2 = 0x0000FF00;
-        dword blue2 = (oldColor2 & 0x000000FF) + (dword)blueScaled;
+        dword blue2 = (color2 & 0x000000FF) + TruncToDword(litColor.z * g_lightColor2Scale);
         if (blue2 > 0xFF)
             blue2 = 0xFF;
         vertex->color2 = red2 | green2 | blue2;
         ++g_lightPassCounterA;
     }
 }
-
 // 0x417540: remove one mesh's cached vertex bindings from the light and
 // restore the snapshot colours.
 void ENGINE_LIGHT_ITEM::RemoveMesh(int meshId)
