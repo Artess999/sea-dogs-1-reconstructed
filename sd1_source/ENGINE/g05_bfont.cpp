@@ -115,9 +115,8 @@ int ENGINE_RENDER_CACHE::AddColor(unsigned char red, unsigned char green, unsign
     float greenScale = (float)green * 0.003921568859368563f;
     float blueScale = (float)blue * 0.003921568859368563f;
     float fallbackRedScale = (float)fallbackRed;
-    float fallbackGreenScale = (float)fallbackGreen;
-
     float maxComponent = fallbackRedScale;
+    float fallbackGreenScale = (float)fallbackGreen;
     if (fallbackGreenScale > maxComponent)
         maxComponent = fallbackGreenScale;
 
@@ -131,13 +130,13 @@ int ENGINE_RENDER_CACHE::AddColor(unsigned char red, unsigned char green, unsign
     else
         fallbackScale = 1.0f;
 
-    void *bits = ViewAs<ENGINE>(lpContext)->SpriteLock(m_currentHandle);
+    byte *bits = (byte *)ViewAs<ENGINE>(lpContext)->SpriteLock(m_currentHandle);
     if (!bits)
         return -1;
 
     const byte *srcPixel = (const byte *)m_pixelData;
     int pitch = ViewAs<ENGINE>(lpContext)->GetSpriteLineSize(m_currentHandle) >> 1;
-    byte *destRow = (byte *)bits;
+    byte *destRow = bits;
 
     if (caps->ddpfPixelFormat.dwRGBBitCount == 16)
     {
@@ -213,7 +212,7 @@ int ENGINE_RENDER_CACHE::AddColor(unsigned char red, unsigned char green, unsign
     m_entries[m_colorCount].m_bytes[3] = fallbackRed;
     m_entries[m_colorCount].m_bytes[4] = fallbackGreen;
     m_entries[m_colorCount].m_bytes[5] = fallbackBlue;
-    m_entries[m_colorCount].SetHandle(m_currentHandle);
+    *reinterpret_cast<int *>(m_entries[m_colorCount].m_handleBytes) = m_currentHandle;
 
     int index = m_colorCount;
     m_colorCount = index + 1;

@@ -155,6 +155,15 @@ differences are compiler tie-breaks and implementation-detail residues.
     green mask `0x3E0` main path packs 555 (`<<5` then `<<5`), green mask
     `0x7E0` main/fallback packs 565 (`<<5` then `<<6`), matching the
     reference (including the reference's `0x3E0` fallback `<<6` quirk).
+  - `ENGINE_RENDER_CACHE::AddColor` (`0x40E3B0`) coverage raised from 65.90%
+    to 67.53% matching by seeding `maxComponent` before `fallbackGreenScale`
+    (the reference `fst`/`fcomp` x87 max chain) and storing the entry handle
+    bytes directly (the reference end reload order). Remaining residue: VC6
+    assigns the early `&m_currentHandle`, `caps` and zero live ranges to
+    ebx/edi/ebp instead of ebp/ebx/edi, rotating the `bits`/loop-counter/scale
+    stack slots (`esp+34..40`) and reversing the fallback `fld color; fmul
+    scale` operand order; control flow, packing and all calls/writes match the
+    reference.
   - `SERVER::AppendTrace` only appends text + newline (no `WriteTraceLog`);
     `SERVER::Execute` adds the explicit `WriteTraceLog` on the outer catch,
     has separate `catch (char *)` paths logging exception text through
