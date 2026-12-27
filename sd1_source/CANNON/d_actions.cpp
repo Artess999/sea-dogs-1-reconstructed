@@ -7,14 +7,14 @@
 #include "CANNON.h"
 #include "CANNON_data.h"
 
-static inline int GetShipNation(CANNON_SHIP *ship)
+static inline int GetShipNation(PLAYER *ship)
 {
-    return ship->m_nation;
+    return ship->m_profile.m_nation;
 }
 
-static inline int GetShipFlagId(CANNON_SHIP *ship)
+static inline int GetShipFlagId(PLAYER *ship)
 {
-    return ship->m_entityId;
+    return ship->m_profile.m_nodeHandle;
 }
 
 static inline float NormalizeAngleF(float angle)
@@ -166,10 +166,10 @@ int CANNON::AcceptStateChanges()
     int portIndex;
     try
     {
-        m_ship = (CANNON_SHIP *)m_shipData;
+        m_ship = (PLAYER *)m_shipData;
         CalculateAllSkills();
-        m_teamFlags = m_ship->m_teamFlags;
-        if (m_ship && m_ship->m_isPlayer == 1)
+        m_teamFlags = m_ship->m_pointers.m_teamFlags;
+        if (m_ship && m_ship->m_profile.m_isPlayer == 1)
         {
             m_api->Send_Message(0x7EB, m_navigatorId, 0, g_strFormatL_3, m_id);
             m_api->Send_Message(0x7F2, m_navigatorId, m_id, g_strFormatF_2, GetMaximumDistance());
@@ -178,7 +178,7 @@ int CANNON::AcceptStateChanges()
         if (!m_ship)
             return m_api->Send_Command(12, 0, m_id, 0);
         for (portIndex = 1; portIndex < 4; ++portIndex)
-            m_ship->m_borts[portIndex].count = m_borts[portIndex].m_gunCount;
+            m_ship->m_borts[portIndex].m_count = m_borts[portIndex].m_gunCount;
         m_ready = 1;
     }
     catch (int exceptionCode)
@@ -250,7 +250,7 @@ dword CANNON::AddCannon(CVECTOR v1, CVECTOR v2, long direction, long wtype, floa
                 break;
         }
         if (m_shipData)
-            wtype = ((CANNON_SHIP *)m_shipData)->m_weaponIndex;
+            wtype = ((PLAYER *)m_shipData)->m_ship.m_weaponIndex;
         m_borts[direction].m_reloadTime = (int)m_weaponTypes[wtype].reloadTime;
         m_borts[direction].m_fireRange = m_weaponTypes[wtype].fireRange;
         m_borts[direction].m_damage = m_weaponTypes[wtype].damage;
@@ -277,7 +277,7 @@ dword CANNON::AddCannon(CVECTOR v1, CVECTOR v2, long direction, long wtype, floa
 
 int CANNON::Add_Object(long id)
 {
-    CANNON_SHIP *ship;
+    PLAYER *ship;
     try
     {
         if (id == (long)m_id)
@@ -295,7 +295,7 @@ int CANNON::Add_Object(long id)
         ship = cannonEntity->m_ship;
         m_targets[m_targetCount].id = (dword)id;
         m_targets[m_targetCount].ship = ship;
-        if (ship && ship->m_isPlayer == 1)
+        if (ship && ship->m_profile.m_isPlayer == 1)
             m_flagship = ship;
         ++m_targetCount;
         return 1;
@@ -364,7 +364,7 @@ void CANNON::UnloadCannons()
             {
                 if (m_preserveReload)
                 {
-                    m_borts[idx].m_reloadTimer = (int)((1.0f - m_ship->m_borts[idx].progress)
+                    m_borts[idx].m_reloadTimer = (int)((1.0f - m_ship->m_borts[idx].m_progress)
                                                        * ((float)m_borts[idx].m_reloadTime - m_reloadReduction));
                     if (m_borts[idx].m_reloadTimer <= 0)
                     {
@@ -415,9 +415,9 @@ int CANNON::LoadCannon(long idx)
             return 0;
         if (m_guns[idx].m_active > 0)
             return 1;
-        int ammoIndex = m_ship->FindItemIndex(m_ship->m_ammoName);
-        m_guns[idx].m_active = m_ship->ConsumeItem(m_ship->m_ammoName, 1);
-        m_usingKnippels = !_strcmpi(m_ship->m_ammoName, g_strKnippels);
+        int ammoIndex = m_ship->FindItemIndex(m_ship->m_ship.m_ammoName);
+        m_guns[idx].m_active = m_ship->ConsumeItem(m_ship->m_ship.m_ammoName, 1);
+        m_usingKnippels = !_strcmpi(m_ship->m_ship.m_ammoName, g_strKnippels);
         return m_guns[idx].m_active;
     }
     catch (int exceptionCode)
@@ -444,16 +444,16 @@ int CANNON::isFriend(long id)
         CANNON_ENTITY *cannonEntity = (CANNON_ENTITY *)m_api->GetEntity((dword)id);
         if (!cannonEntity)
             return 0;
-        CANNON_SHIP *vessel = cannonEntity->m_ship;
+        PLAYER *vessel = cannonEntity->m_ship;
         if (!vessel)
             return 0;
         if (vessel == m_flagship)
             return 1;
         for (int i = 1; i < 8; ++i)
         {
-            if (vessel == m_flagship->m_friends[i])
+            if (vessel == m_flagship->m_children[i])
                 return 1;
-            if (!m_flagship->m_friends[i])
+            if (!m_flagship->m_children[i])
                 return 0;
         }
         return 0;
@@ -483,14 +483,14 @@ int CANNON::isEnemy(long id)
         BOOL eitherIs1;
         BOOL shipIs1;
         CANNON_ENTITY *cannonObject;
-        CANNON_SHIP *otherShip;
+        PLAYER *otherShip;
         if (id >= 0 && m_ship)
         {
             cannonObject = (CANNON_ENTITY *)m_api->GetEntity((dword)id);
             if (cannonObject)
             {
                 otherShip = cannonObject->m_ship;
-                if (otherShip && otherShip->m_shipClass != 7 && m_ship->m_shipClass != 7)
+                if (otherShip && otherShip->m_ship.m_shipClass != 7 && m_ship->m_ship.m_shipClass != 7)
                 {
                     targetIsOne = (GetShipNation(otherShip) == 1);
                     shipIs1 = (GetShipNation(m_ship) == 1);
@@ -502,7 +502,7 @@ int CANNON::isEnemy(long id)
                         if (ownShipFriend != opponentFriend)
                             return 1;
                     }
-                    if (GetShipNation(otherShip) != GetShipNation(m_ship) && (otherShip->m_flags & 2))
+                    if (GetShipNation(otherShip) != GetShipNation(m_ship) && (otherShip->m_stateByte & 2))
                     {
                         if (!eitherIs1 && m_teamFlags && m_flagship)
                         {
@@ -671,7 +671,7 @@ BOOL CANNON::isCanFire(long bort, CVECTOR *v_src, CVECTOR *v_dst)
         float fromPointZ;
         float trajectoryCoef;
         CVECTOR gunPos;
-        shipEntity = (CANNON_ENTITY *)m_api->GetEntity((dword)m_ship->m_entityId);
+        shipEntity = (CANNON_ENTITY *)m_api->GetEntity((dword)m_ship->m_profile.m_nodeHandle);
         if (!shipEntity)
             return 0;
         fromPointZ = targetPoint.z;
@@ -741,8 +741,8 @@ void CANNON::CalculateAllSkills()
         m_accuracyFactor = (float)m_accuracyUpgrade * m_accuracyFactor * 0.0099999998f;
         if (m_accuracyFactor > 1.0f)
             m_accuracyFactor = 1.0f;
-        m_reloadReduction = (float)m_reloadUpgrade * m_weaponTypes[m_ship->m_weaponIndex].reloadTime * m_reloadReduction
-                            * 0.0099999998f;
+        m_reloadReduction = (float)m_reloadUpgrade * m_weaponTypes[m_ship->m_ship.m_weaponIndex].reloadTime
+                            * m_reloadReduction * 0.0099999998f;
         float minReload = (float)m_reloadMin;
         if (m_reloadReduction < minReload)
             m_reloadReduction = minReload;
@@ -770,7 +770,7 @@ long CANNON::ProcessMessage(dword iMsg, dword wParam, dword lParam)
     {
         if (!m_ship)
             return 0;
-        if (m_ship->m_isPlayer != 1)
+        if (m_ship->m_profile.m_isPlayer != 1)
             return 0;
         if (iMsg != WM_KEYDOWN)
             return 0;

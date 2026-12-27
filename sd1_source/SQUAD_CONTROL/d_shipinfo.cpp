@@ -38,7 +38,7 @@ int SQC_SHIP_INFO::Init(VAPI *api, SERVICE *service)
     return 1;
 }
 
-void SQC_SHIP_INFO::SetSystem(SQC_SYSTEM *system)
+void SQC_SHIP_INFO::SetSystem(PLAYER *system)
 {
     m_system = system;
 }
@@ -50,7 +50,7 @@ void SQC_SHIP_INFO::Draw(RECT *rc)
     texRect.right = 256;
     texRect.bottom = 256;
     RECT srcRect;
-    char weapon = m_system->m_cannonType;
+    char weapon = m_system->m_ship.m_ammoName[0];
     switch (weapon)
     {
         case 'C':
@@ -92,7 +92,8 @@ void SQC_SHIP_INFO::Draw(RECT *rc)
 
     box.left += 15.0f;
     box.top += 6.0f;
-    wsprintfA(g_textBuffer, m_format, (int)(m_system->m_curRig * 100.0f), m_system->m_crewCur, m_system->m_hullCur);
+    wsprintfA(g_textBuffer, m_format, (int)(m_system->m_rig.m_curRig * 100.0f), m_system->m_ship.m_crewCur,
+              m_system->m_ship.m_hullCur);
     m_api->SetFontCacheClipRect(0);
     m_api->SetFontColor(255, 255, 255);
     m_api->DrawCurrentPageText(TruncToDword(box.left), TruncToDword(box.top), g_textBuffer);

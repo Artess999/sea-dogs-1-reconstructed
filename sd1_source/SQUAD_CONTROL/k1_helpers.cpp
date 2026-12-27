@@ -40,7 +40,7 @@ int SQUAD_CONTROL::DEL_sco(long engine_id)
 {
     int index;
     int j;
-    SQC_SHIP_OBJECT *oldShip;
+    PLAYER *oldShip;
     try
     {
         if (m_selectedIndex >= 0 && m_selectedIndex < m_shipCount)
@@ -97,7 +97,7 @@ void SQUAD_CONTROL::ADDALL_sco()
             entityId = (int)m_api->SelectNextEntity();
         } while (entityId > 0);
         m_currentShip = (dword)m_playerShip;
-        m_shipInfo.SetSystem((SQC_SYSTEM *)m_playerShip);
+        m_shipInfo.SetSystem((PLAYER *)m_playerShip);
         entityId = (int)m_api->FindEntityByName(g_strFort, 0);
         if (entityId < 0)
             return;

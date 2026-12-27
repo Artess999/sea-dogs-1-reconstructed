@@ -84,9 +84,9 @@ BOOL SHIP_EDITOR::Init(void *api)
     m_nationCount = 0;
     m_currentShipName[0] = 0;
 
-    memset(&g_shipEditorState.m_body, 0, sizeof(g_shipEditorState.m_body));
-    memset(&g_shipEditorState.m_state, 0, sizeof(g_shipEditorState.m_state));
-    memset(&g_shipEditorState.m_skills, 0, sizeof(g_shipEditorState.m_skills));
+    memset(&g_shipEditorState.m_profile, 0, sizeof(g_shipEditorState.m_profile));
+    memset(&g_shipEditorState.m_ship, 0, sizeof(g_shipEditorState.m_ship));
+    memset(&g_shipEditorState.m_shipSkills, 0, sizeof(g_shipEditorState.m_shipSkills));
 
     LoadNameTables();
     g_shipEditorState.SetTables(g_goods, g_items);
@@ -213,7 +213,7 @@ long SHIP_EDITOR::Execute(dword delta)
     if (m_goodsCount > 0)
     {
         SHIP_EDITOR_GOOD *good = m_goods;
-        int *itemCount = g_shipEditorState.m_state.m_itemCounts;
+        int *itemCount = g_shipEditorState.m_ship.m_goods;
         for (int remainingGoods = m_goodsCount; remainingGoods > 0; --remainingGoods)
         {
             if (good->m_type != 1)
@@ -333,47 +333,47 @@ void SHIP_EDITOR::OnControlChanged(dword control, dword value, dword arg)
 
 void SHIP_EDITOR::UpdateFromControls()
 {
-    memset(&g_shipEditorState.m_body, 0, sizeof(g_shipEditorState.m_body));
-    memset(&g_shipEditorState.m_state, 0, sizeof(g_shipEditorState.m_state));
-    memset(&g_shipEditorState.m_skills, 0, sizeof(g_shipEditorState.m_skills));
+    memset(&g_shipEditorState.m_profile, 0, sizeof(g_shipEditorState.m_profile));
+    memset(&g_shipEditorState.m_ship, 0, sizeof(g_shipEditorState.m_ship));
+    memset(&g_shipEditorState.m_shipSkills, 0, sizeof(g_shipEditorState.m_shipSkills));
 
     const char *profile = (const char *)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x390, m_nameEdit, 0xFFFFFFFF, 0);
     if (profile && strlen(profile) > 0)
-        strcpy(g_shipEditorState.m_state.profileName, profile);
+        strcpy(g_shipEditorState.m_ship.m_shipName, profile);
 
     m_selectedWorldShip = (int)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38E, m_shipTypeSpin, 0xFFFFFFFF, 0);
-    strcpy(g_shipEditorState.m_state.shipFile, g_world.m_ships[m_selectedWorldShip].m_filename);
+    strcpy(g_shipEditorState.m_ship.m_model, g_world.m_ships[m_selectedWorldShip].m_filename);
 
-    g_shipEditorState.m_body.m_playerSkill =
+    g_shipEditorState.m_profile.m_rankNum =
         (int)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38E, m_playerSkillSpin, 0xFFFFFFFF, 0);
 
-    g_shipEditorState.m_state.m_crewValue = (int)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38E, m_crewSpin, 0xFFFFFFFF, 0);
-    g_shipEditorState.m_state.m_maxCrew = g_world.m_ships[m_selectedWorldShip].m_maxcrew;
-    g_shipEditorState.m_state.m_minCrew = g_world.m_ships[m_selectedWorldShip].m_mincrew;
-    g_shipEditorState.m_state.m_crewRatio =
-        (float)g_shipEditorState.m_state.m_crewValue / (float)g_shipEditorState.m_state.m_maxCrew;
+    g_shipEditorState.m_ship.m_crewCur = (int)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38E, m_crewSpin, 0xFFFFFFFF, 0);
+    g_shipEditorState.m_ship.m_crewMax = g_world.m_ships[m_selectedWorldShip].m_maxcrew;
+    g_shipEditorState.m_ship.m_minCrew = g_world.m_ships[m_selectedWorldShip].m_mincrew;
+    g_shipEditorState.m_ship.m_crewRatio =
+        (float)g_shipEditorState.m_ship.m_crewCur / (float)g_shipEditorState.m_ship.m_crewMax;
 
-    g_shipEditorState.m_skills.m_cannoneerSkill =
+    g_shipEditorState.m_shipSkills.m_cannoneerSkill =
         (int)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38E, m_cannoneerSpin, 0xFFFFFFFF, 0);
-    g_shipEditorState.m_skills.m_soldierSkill =
+    g_shipEditorState.m_shipSkills.m_soldierSkill =
         (int)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38E, m_soldierSpin, 0xFFFFFFFF, 0);
-    g_shipEditorState.m_skills.m_sailorSkill =
+    g_shipEditorState.m_shipSkills.m_sailorSkill =
         (int)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38E, m_sailorSpin, 0xFFFFFFFF, 0);
 
-    g_shipEditorState.m_state.m_shipClass = g_world.m_ships[m_selectedWorldShip].m_class;
-    g_shipEditorState.m_skills.m_soldierValue =
-        (float)(pow(1.5, g_shipEditorState.m_skills.m_soldierSkill + 21.7154) - 10000.0);
-    g_shipEditorState.m_skills.m_cannoneerValue =
-        (float)(pow(1.5, g_shipEditorState.m_skills.m_cannoneerSkill + 21.7154) - 10000.0);
-    g_shipEditorState.m_skills.m_sailorValue =
-        (float)(pow(1.5, g_shipEditorState.m_skills.m_sailorSkill + 21.7154) - 10000.0);
+    g_shipEditorState.m_ship.m_shipClass = g_world.m_ships[m_selectedWorldShip].m_class;
+    g_shipEditorState.m_shipSkills.m_soldierValue =
+        (float)(pow(1.5, g_shipEditorState.m_shipSkills.m_soldierSkill + 21.7154) - 10000.0);
+    g_shipEditorState.m_shipSkills.m_cannoneerValue =
+        (float)(pow(1.5, g_shipEditorState.m_shipSkills.m_cannoneerSkill + 21.7154) - 10000.0);
+    g_shipEditorState.m_shipSkills.m_sailorValue =
+        (float)(pow(1.5, g_shipEditorState.m_shipSkills.m_sailorSkill + 21.7154) - 10000.0);
 
-    g_shipEditorState.m_state.m_weaponType =
+    g_shipEditorState.m_ship.m_weaponIndex =
         (int)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38E, m_weaponSpin, 0xFFFFFFFF, 0);
-    g_shipEditorState.m_state.m_hullValue = (int)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38E, m_hullSpin, 0xFFFFFFFF, 0);
-    g_shipEditorState.m_state.m_hitPoints = g_world.m_ships[m_selectedWorldShip].m_hitpoint;
-    g_shipEditorState.m_state.m_hullRatio =
-        (float)g_shipEditorState.m_state.m_hullValue / (float)g_shipEditorState.m_state.m_hitPoints;
+    g_shipEditorState.m_ship.m_hullCur = (int)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38E, m_hullSpin, 0xFFFFFFFF, 0);
+    g_shipEditorState.m_ship.m_hullMax = g_world.m_ships[m_selectedWorldShip].m_hitpoint;
+    g_shipEditorState.m_ship.m_hullRatio =
+        (float)g_shipEditorState.m_ship.m_hullCur / (float)g_shipEditorState.m_ship.m_hullMax;
 
     g_shipEditorState.AddGoodsCount(g_strCannonballs_0,
                                     (int)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38E, m_ammoSpin1, 0xFFFFFFFF, 0));
@@ -409,9 +409,9 @@ void SHIP_EDITOR::SaveShip()
     FILE *file = fopen(pathBuffer, g_strWriteBinaryMode);
     if (file)
     {
-        fwrite(&g_shipEditorState.m_body.m_playerSkill, 4, 1, file);
-        fwrite(&g_shipEditorState.m_state, 0x2F0, 1, file);
-        fwrite(&g_shipEditorState.m_skills, 0x24, 1, file);
+        fwrite(&g_shipEditorState.m_profile.m_rankNum, 4, 1, file);
+        fwrite(&g_shipEditorState.m_ship, 0x2F0, 1, file);
+        fwrite(&g_shipEditorState.m_shipSkills, 0x24, 1, file);
         fclose(file);
         if (m_dirty)
         {
@@ -437,13 +437,13 @@ void SHIP_EDITOR::LoadShip(const char *name)
     if (!file)
         return;
 
-    fread(&g_shipEditorState.m_body.m_playerSkill, 4, 1, file);
-    fread(&g_shipEditorState.m_state, 0x2F0, 1, file);
-    fread(&g_shipEditorState.m_skills, 0x24, 1, file);
+    fread(&g_shipEditorState.m_profile.m_rankNum, 4, 1, file);
+    fread(&g_shipEditorState.m_ship, 0x2F0, 1, file);
+    fread(&g_shipEditorState.m_shipSkills, 0x24, 1, file);
     fclose(file);
 
     (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, m_nameEdit, 0xFFFFFFFF, g_strFormatS_23,
-                                  strlen(g_shipEditorState.m_state.profileName), g_shipEditorState.m_state.profileName);
+                                  strlen(g_shipEditorState.m_ship.m_shipName), g_shipEditorState.m_ship.m_shipName);
 
     int shipIndex = 0;
     if (g_world.m_shipCount > 0)
@@ -451,7 +451,7 @@ void SHIP_EDITOR::LoadShip(const char *name)
         GAME_SHIP *ship = g_world.m_ships;
         while (1)
         {
-            if (_strcmpi(ship->m_filename, g_shipEditorState.m_state.shipFile) == 0)
+            if (_strcmpi(ship->m_filename, g_shipEditorState.m_ship.m_model) == 0)
                 break;
             ++shipIndex;
             ++ship;
@@ -462,13 +462,13 @@ void SHIP_EDITOR::LoadShip(const char *name)
 
     (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x0D, m_shipTypeSpin, 0xFFFFFFFF, g_strFormatL_11, shipIndex);
     (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x0D, m_crewSpin, 0xFFFFFFFF, g_strFormatL_12,
-                                  g_shipEditorState.m_state.m_crewValue);
+                                  g_shipEditorState.m_ship.m_crewCur);
     (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x0D, m_cannoneerSpin, 0xFFFFFFFF, g_strFormatL_13,
-                                  g_shipEditorState.m_skills.m_cannoneerSkill);
+                                  g_shipEditorState.m_shipSkills.m_cannoneerSkill);
     (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x0D, m_soldierSpin, 0xFFFFFFFF, g_strFormatL_14,
-                                  g_shipEditorState.m_skills.m_soldierSkill);
+                                  g_shipEditorState.m_shipSkills.m_soldierSkill);
     (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x0D, m_sailorSpin, 0xFFFFFFFF, g_strFormatL_15,
-                                  g_shipEditorState.m_skills.m_sailorSkill);
+                                  g_shipEditorState.m_shipSkills.m_sailorSkill);
 
     (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x0D, m_ammoSpin1, 0xFFFFFFFF, g_strFormatL_16,
                                   g_shipEditorState.GetGoodsCount(g_strCannonballs_1));
@@ -486,13 +486,13 @@ void SHIP_EDITOR::LoadShip(const char *name)
                                   g_shipEditorState.GetGoodsCount(g_strDemiCannons_0));
 
     (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x0D, m_hullSpin, 0xFFFFFFFF, g_strFormatL_23,
-                                  g_shipEditorState.m_state.m_hullValue);
+                                  g_shipEditorState.m_ship.m_hullCur);
     (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x0D, m_weaponSpin, 0xFFFFFFFF, g_strFormatL_24,
-                                  g_shipEditorState.m_state.m_weaponType);
+                                  g_shipEditorState.m_ship.m_weaponIndex);
     (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x0D, m_playerSkillSpin, 0xFFFFFFFF, g_strFormatL_25,
-                                  g_shipEditorState.m_body.m_playerSkill);
+                                  g_shipEditorState.m_profile.m_rankNum);
 
-    strcpy(m_currentShipName, g_shipEditorState.m_state.profileName);
+    strcpy(m_currentShipName, g_shipEditorState.m_ship.m_shipName);
     m_dirty = 0;
 }
 

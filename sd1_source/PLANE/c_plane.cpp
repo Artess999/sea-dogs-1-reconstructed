@@ -156,7 +156,8 @@ int PLANE::TickRecords()
         PLANE_RECORD *record = m_records;
         do
         {
-            if (record->m_ship && record->m_ship->m_shipClass == 7 && !IsOwnShip(record->m_id) && record->m_timer <= 0)
+            if (record->m_ship && record->m_ship->m_ship.m_shipClass == 7 && !IsOwnShip(record->m_id)
+                && record->m_timer <= 0)
             {
                 PLANE_ORDER_DATA orderData;
                 orderData.fields.code = 12;
@@ -245,37 +246,38 @@ void PLANE::UpdateAmmoSelection(int index, float distance)
     {
         PLANE_ENTITY *shipEntity = (PLANE_ENTITY *)m_api->GetEntity(m_records[index].m_id);
         PLANE_ENTITY *targetEntity = (PLANE_ENTITY *)m_api->GetEntity(m_records[index].m_orderArg);
-        PLANE_SHIP *ship;
-        PLANE_SHIP *targetShip;
+        PLAYER *ship;
+        PLAYER *targetShip;
         if (shipEntity)
             ship = shipEntity->m_ship;
         if (targetEntity)
             targetShip = targetEntity->m_ship;
         if (shipEntity && ship && targetEntity && targetShip)
         {
-            int shipValue = ship->unk_7CC + ship->unk_7DC;
+            int shipValue = ship->m_borts[1].m_count + ship->m_borts[3].m_count;
             for (i = 0; i < 4; ++i)
             {
                 if (m_ammo[i].m_id >= 0 && m_ammo[i].m_maxRange + 0.4f >= distance
                     && ship->GetSlot(m_ammo[i].m_id) >= shipValue)
                 {
                     int ammoAllowed = 1;
-                    if (!_strcmpi(m_ammo[i].m_name, "Grapes") && targetShip->m_crewRatio < 0.2f)
+                    if (!_strcmpi(m_ammo[i].m_name, "Grapes") && targetShip->m_ship.m_crewRatio < 0.2f)
                     {
                         ammoAllowed = 0;
                     }
-                    else if (!_strcmpi(m_ammo[i].m_name, "Knippels") && targetShip->m_rigRatio < 0.2f)
+                    else if (!_strcmpi(m_ammo[i].m_name, "Knippels") && targetShip->m_rig.m_rigRatio < 0.2f)
                     {
                         ammoAllowed = 0;
                     }
-                    else if (!_strcmpi(m_ammo[i].m_name, "Grapes") && !_strcmpi(ship->m_ammoName, "Bombs"))
+                    else if (!_strcmpi(m_ammo[i].m_name, "Grapes") && !_strcmpi(ship->m_ship.m_ammoName, "Bombs"))
                     {
                         ammoAllowed = 0;
                     }
-                    if (ship->unk_7D0 <= 0.2f || ship->unk_7E0 <= 0.2f || ship->unk_7D8 <= 0.2f)
+                    if (ship->m_borts[1].m_progress <= 0.2f || ship->m_borts[3].m_progress <= 0.2f
+                        || ship->m_borts[2].m_progress <= 0.2f)
                     {
                         if (ammoAllowed)
-                            strcpy(ship->m_ammoName, m_ammo[i].m_name);
+                            strcpy(ship->m_ship.m_ammoName, m_ammo[i].m_name);
                     }
                 }
             }
@@ -352,7 +354,7 @@ int PLANE::BuildTargeters(int id, int *out)
             m_records[matchIndex].m_targets[targetCount] = record->m_id;
             m_records[matchIndex].m_targets[targetCount + 1] = -1;
             if (record->m_ship && out)
-                *out += record->m_ship->m_strength;
+                *out += record->m_ship->m_ship.m_hullCur;
             ++targetCount;
         }
     }
@@ -484,7 +486,7 @@ void PLANE::AdvanceGroupOrder(int index, int delta)
         if (m_records[index].m_targets[targetIndex] <= 0)
             targetIndex = 0;
         if (m_records[i].m_ship)
-            sum += m_records[i].m_ship->m_strength;
+            sum += m_records[i].m_ship->m_ship.m_hullCur;
         if (sum - delta > -200)
             return;
     }
@@ -512,7 +514,7 @@ void PLANE::AdvanceGroupOrder(int index, int delta)
         }
         GetGroupRatio(m_records[i].m_id, &groupRatioSum, &groupRatioTotal);
         if (m_records[i].m_ship)
-            groupRatioSum -= m_records[i].m_ship->m_strength;
+            groupRatioSum -= m_records[i].m_ship->m_ship.m_hullCur;
         if (groupRatioSum <= 0 || groupRatioSum >= groupRatioTotal)
         {
             SetShipOrder(m_records[i].m_id, 5, (dword *)&m_records[index].m_targets[targetIndex]);
@@ -521,7 +523,7 @@ void PLANE::AdvanceGroupOrder(int index, int delta)
             if (m_records[index].m_targets[targetIndex] <= 0)
                 targetIndex = 0;
             if (m_records[i].m_ship)
-                sum += m_records[i].m_ship->m_strength;
+                sum += m_records[i].m_ship->m_ship.m_hullCur;
             if (sum - delta > -200)
                 break;
         }
@@ -566,7 +568,7 @@ void PLANE::UpdateFleetOrders()
             continue;
         if (IsHostile(m_currentId, m_records[i].m_id))
         {
-            total += m_records[i].m_ship->m_strength;
+            total += m_records[i].m_ship->m_ship.m_hullCur;
             if (total > maxTotal)
             {
                 bestIndex = i;
@@ -574,9 +576,9 @@ void PLANE::UpdateFleetOrders()
             }
             ++countEnemy;
         }
-        else if (m_records[i].m_ship->m_flags & 2)
+        else if (m_records[i].m_ship->m_stateByte & 2)
         {
-            sumOther += m_records[i].m_ship->m_strength;
+            sumOther += m_records[i].m_ship->m_ship.m_hullCur;
             ++countOther;
         }
     }
@@ -638,7 +640,7 @@ long PLANE::Execute(dword delta)
     int i;
     if (m_currentShip)
     {
-        m_currentId = (int)m_currentShip->m_shipId;
+        m_currentId = (int)m_currentShip->m_profile.m_nodeHandle;
         for (i = 0; i < m_count; ++i)
         {
             m_records[i].m_issued = 0;
@@ -715,7 +717,7 @@ void PLANE::SetShipOrder(int id, int cmd, dword *arg)
                 {
                     case 5:
                         if (IsOwnShip(m_records[index].m_id) || !m_records[index].m_ship
-                            || m_records[index].m_ship->m_shipClass != 7)
+                            || m_records[index].m_ship->m_ship.m_shipClass != 7)
                         {
                             orderArg = (int)*arg;
                             m_records[index].m_order = cmd;
@@ -728,8 +730,9 @@ void PLANE::SetShipOrder(int id, int cmd, dword *arg)
                             if (orderArg != m_currentId)
                             {
                                 PLANE_ENTITY *entity = (PLANE_ENTITY *)m_api->GetEntity(orderArg);
-                                PLANE_SHIP *targetShip = entity ? entity->m_ship : 0;
-                                if (targetShip && m_currentShip && targetShip->m_side != m_currentShip->m_side)
+                                PLAYER *targetShip = entity ? entity->m_ship : 0;
+                                if (targetShip && m_currentShip
+                                    && targetShip->m_profile.m_nation != m_currentShip->m_profile.m_nation)
                                 {
                                     for (k = 0; k < m_count; ++k)
                                     {
@@ -766,7 +769,7 @@ void PLANE::SetShipOrder(int id, int cmd, dword *arg)
                     case 7:
                     case 10:
                         if (IsOwnShip(m_records[index].m_id) || !m_records[index].m_ship
-                            || m_records[index].m_ship->m_shipClass != 7)
+                            || m_records[index].m_ship->m_ship.m_shipClass != 7)
                         {
                             m_records[index].m_order = cmd;
                             m_records[index].m_orderArg = (int)*arg;
@@ -799,13 +802,13 @@ float PLANE::GetFleetRatio()
         PLANE_ENTITY *entity = (PLANE_ENTITY *)m_api->GetEntity(record.m_id);
         if (!entity)
             continue;
-        PLANE_SHIP *ship = entity->m_ship;
+        PLAYER *ship = entity->m_ship;
         if (!ship)
             continue;
         if (IsHostile(m_currentId, record.m_id))
-            sumAll += (float)ship->m_strength;
+            sumAll += (float)ship->m_ship.m_hullCur;
         if (ship == m_currentShip || IsOwnShip(record.m_id))
-            sumOwn += (float)ship->m_strength;
+            sumOwn += (float)ship->m_ship.m_hullCur;
     }
     return sumOwn / (sumAll + 1.0f);
 }
@@ -829,10 +832,10 @@ int PLANE::UpdateTactics()
                     PLANE_ENTITY *entity = (PLANE_ENTITY *)m_api->GetEntity(m_records[i].m_id);
                     if (!entity)
                         continue;
-                    PLANE_SHIP *ship = entity->m_ship;
+                    PLAYER *ship = entity->m_ship;
                     if (!ship)
                         continue;
-                    if (ship->m_shipCategory == 2
+                    if (ship->m_profile.m_isPlayer == 2
                         && (!IsHostile(m_currentId, m_records[i].m_id) || m_command.m_mode == 1))
                     {
                         m_records[i].m_flags |= 2;
@@ -846,10 +849,11 @@ int PLANE::UpdateTactics()
                     PLANE_ENTITY *entity = (PLANE_ENTITY *)m_api->GetEntity(m_records[i].m_id);
                     if (!entity)
                         continue;
-                    PLANE_SHIP *ship = entity->m_ship;
+                    PLAYER *ship = entity->m_ship;
                     if (!ship)
                         continue;
-                    if (ship->m_side == m_command.m_target && ship->m_crewCur > m_currentShip->m_crewCur)
+                    if (ship->m_profile.m_nation == m_command.m_target
+                        && ship->m_ship.m_crewCur > m_currentShip->m_ship.m_crewCur)
                     {
                         for (j = 0; j < m_count; ++j)
                         {
@@ -858,10 +862,11 @@ int PLANE::UpdateTactics()
                             PLANE_ENTITY *otherEntity = (PLANE_ENTITY *)m_api->GetEntity(m_records[j].m_id);
                             if (!otherEntity)
                                 continue;
-                            PLANE_SHIP *otherShip = otherEntity->m_ship;
+                            PLAYER *otherShip = otherEntity->m_ship;
                             if (!otherShip)
                                 continue;
-                            if (otherShip->m_side == m_command.m_target && otherShip->m_shipClass != 7)
+                            if (otherShip->m_profile.m_nation == m_command.m_target
+                                && otherShip->m_ship.m_shipClass != 7)
                             {
                                 SetShipOrder(m_records[i].m_id, 10, (dword *)&m_currentId);
                                 break;
@@ -888,7 +893,7 @@ int PLANE::UpdateTactics()
         }
         else
         {
-            int limit = (int)m_currentShip->m_reputationScore;
+            int limit = (int)m_currentShip->m_profile.m_reputation;
             for (i = 0; i < m_count; ++i)
             {
                 if (m_records[i].m_id != m_currentId && !IsOwnShip(m_records[i].m_id))
@@ -896,10 +901,10 @@ int PLANE::UpdateTactics()
                     PLANE_ENTITY *entity = (PLANE_ENTITY *)m_api->GetEntity(m_records[i].m_id);
                     if (!entity)
                         continue;
-                    PLANE_SHIP *ship = entity->m_ship;
+                    PLAYER *ship = entity->m_ship;
                     if (!ship)
                         continue;
-                    side = m_sideFlags[ship->m_side];
+                    side = m_sideFlags[ship->m_profile.m_nation];
                     if (m_command.m_mode != 1)
                     {
                         switch (side)
@@ -969,7 +974,7 @@ long PLANE::ProcessMessage(LPBYTE pData)
             {
                 m_currentShip = entity->m_ship;
                 if (m_currentShip)
-                    m_sideFlags = m_currentShip->m_sideFlagsPtr;
+                    m_sideFlags = m_currentShip->m_pointers.m_teamFlags;
             }
             return 1;
         case 2300:
@@ -1059,14 +1064,14 @@ int PLANE::IsOwnShip(int id)
     PLANE_ENTITY *entity = (PLANE_ENTITY *)m_api->GetEntity((dword)id);
     if (!entity)
         return 0;
-    PLANE_SHIP *ship = entity->m_ship;
+    PLAYER *ship = entity->m_ship;
     if (!ship)
         return 0;
-    PLANE_SHIP *currentShip = m_currentShip;
+    PLAYER *currentShip = m_currentShip;
     if (ship == currentShip)
         return 1;
     int index = 1;
-    PLANE_SHIP **groupPtr = currentShip->m_group;
+    PLAYER **groupPtr = &currentShip->m_children[1];
     while (index < 8)
     {
         if (ship == *groupPtr)
@@ -1081,8 +1086,8 @@ int PLANE::IsOwnShip(int id)
 
 int PLANE::IsHostile(int idA, int idB)
 {
-    PLANE_SHIP *shipA;
-    PLANE_SHIP *shipB;
+    PLAYER *shipA;
+    PLAYER *shipB;
     PLANE_ENTITY *entityA;
     PLANE_ENTITY *entityB;
     dword sideA;
@@ -1103,12 +1108,13 @@ int PLANE::IsHostile(int idA, int idB)
     shipB = entityB->m_ship;
     if (!shipB)
         return 0;
-    sideA = shipA->m_side;
-    neutral = (sideA == 1 || shipB->m_side == 1);
-    if (!neutral && shipB->m_side == sideA)
+    sideA = shipA->m_profile.m_nation;
+    neutral = (sideA == 1 || shipB->m_profile.m_nation == 1);
+    if (!neutral && shipB->m_profile.m_nation == sideA)
         return 0;
-    if ((shipB->m_flags & 2)
-        && (neutral || sideA != m_currentShip->m_side || !m_sideFlags || m_sideFlags[shipB->m_side] == 2))
+    if ((shipB->m_stateByte & 2)
+        && (neutral || sideA != m_currentShip->m_profile.m_nation || !m_sideFlags
+            || m_sideFlags[shipB->m_profile.m_nation] == 2))
         return 1;
     return 0;
 }

@@ -9,7 +9,7 @@ VAPI *g_widgetApi;
 VAPI *g_api;
 VAPI *g_extraApi;
 SHIP_EDITOR_WORLD_DATA g_world;
-SHIP_EDITOR_STATE g_shipEditorState;
+PLAYER g_shipEditorState;
 char g_goods[128][0x20];
 char g_items[128][0x20];
 char g_emptyText1[4];
@@ -39,46 +39,46 @@ GAME_DATE::GAME_DATE()
     m_unk_58 = 0;
 }
 
-SHIP_EDITOR_STATE::SHIP_EDITOR_STATE()
+PLAYER::PLAYER()
 {
-    memset(&m_body, 0, sizeof(m_body));
-    memset(&m_state, 0, sizeof(m_state));
-    memset(&m_skills, 0, sizeof(m_skills));
-    memset(unk_7EC, 0, sizeof(unk_7EC));
-    memset(unk_83C, 0, sizeof(unk_83C));
-    m_goodsTable = 0;
-    m_itemsTable = 0;
-    memset(m_links, 0, sizeof(m_links));
-    memset(unk_8C, 0, sizeof(unk_8C));
-    unk_128 = 0;
-    unk_88 = 0;
-    memset(&m_tail, 0, sizeof(m_tail));
-    unk_84 = 3000;
-    m_body.m_playerSkill = 1;
-    m_tail.unk_A3C = 0xFFFFFFFF;
+    memset(&m_profile, 0, sizeof(m_profile));
+    memset(&m_ship, 0, sizeof(m_ship));
+    memset(&m_shipSkills, 0, sizeof(m_shipSkills));
+    memset(&m_rig, 0, sizeof(m_rig));
+    memset(&m_block, 0, sizeof(m_block));
+    m_goodsNames = 0;
+    m_itemNames = 0;
+    memset(m_children, 0, sizeof(m_children));
+    memset(&m_pointers, 0, sizeof(m_pointers));
+    m_parent = 0;
+    m_levelUpPending = 0;
+    memset(&m_slotBlock, 0, sizeof(m_slotBlock));
+    m_nextRank = 3000;
+    m_profile.m_rankNum = 1;
+    m_slotBlock.m_slot = 0xFFFFFFFF;
 }
 
-void SHIP_EDITOR_STATE::SetTables(void *goods, void *items)
+void PLAYER::SetTables(void *goods, void *items)
 {
-    m_goodsTable = (char *)goods;
-    m_itemsTable = (char *)items;
+    m_goodsNames = (char *)goods;
+    m_itemNames = (char *)items;
 }
 
-int SHIP_EDITOR_STATE::GetGoodsCount(const char *name)
+int PLAYER::GetGoodsCount(const char *name)
 {
-    if (!m_goodsTable)
+    if (!m_goodsNames)
         return 0;
 
     int itemIndex = 0;
     int byteOffset = 0;
     while (byteOffset < 0x1000)
     {
-        if (!(m_goodsTable + byteOffset))
+        if (!(m_goodsNames + byteOffset))
             return 0;
-        if (_strcmpi(name, m_goodsTable + byteOffset) == 0)
+        if (_strcmpi(name, m_goodsNames + byteOffset) == 0)
         {
             if (itemIndex >= 0 && itemIndex < 0x80)
-                return m_state.m_itemCounts[itemIndex];
+                return m_ship.m_goods[itemIndex];
             return 0;
         }
         byteOffset += 0x20;
@@ -87,24 +87,24 @@ int SHIP_EDITOR_STATE::GetGoodsCount(const char *name)
     return 0;
 }
 
-int SHIP_EDITOR_STATE::AddGoodsCount(const char *name, int delta)
+int PLAYER::AddGoodsCount(const char *name, int delta)
 {
-    if (!m_goodsTable)
+    if (!m_goodsNames)
         return 0;
 
     int itemIndex = 0;
     int byteOffset = 0;
     while (byteOffset < 0x1000)
     {
-        if (!(m_goodsTable + byteOffset))
+        if (!(m_goodsNames + byteOffset))
             return 0;
-        if (_strcmpi(name, m_goodsTable + byteOffset) == 0)
+        if (_strcmpi(name, m_goodsNames + byteOffset) == 0)
         {
             if (itemIndex >= 0 && itemIndex < 0x80)
             {
-                m_state.m_itemCounts[itemIndex] += delta;
-                if (m_body.m_itemCounts[itemIndex] < 0)
-                    m_body.m_itemCounts[itemIndex] = 0;
+                m_ship.m_goods[itemIndex] += delta;
+                if (m_profile.m_items[itemIndex] < 0)
+                    m_profile.m_items[itemIndex] = 0;
                 return delta;
             }
             return 0;

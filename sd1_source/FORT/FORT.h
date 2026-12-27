@@ -3,6 +3,7 @@
 
 #include "d_types.h"
 #include "entity.h"
+#include "player_types.h"
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
@@ -33,18 +34,7 @@ struct FORT_HANDLE_OBJECT
     dword m_owner;      // +0x20
 };
 
-struct FORT_SYSTEMDATA
-{
-    char pad0[0x4F8];   // +0x000 .. +0x4F7
-    char name[0x20];    // +0x4F8 .. +0x517
-    dword hullMax;      // +0x518
-    dword hullCur;      // +0x51C
-    float hullRatio;    // +0x520
-    char pad1[0x29C];   // +0x524 .. +0x7BF
-    dword unk_7C0;      // +0x7C0 cleared for a fresh fort
-    char pad2[0x38];    // +0x7C4 .. +0x7FB
-    dword targets[16];  // +0x7FC .. +0x83B
-};
+// Fort system data is the shared 0xA60 PLAYER layout (partial prefix view).
 
 struct FORT_HIT
 {
@@ -107,7 +97,7 @@ public:
     char pad2[0x08];                // +0x038 .. +0x03F
     dword unk_40;                   // +0x040 set to 8; entity category flag not read here
     char pad3[0x0C];                // +0x044 .. +0x04F
-    FORT_SYSTEMDATA *m_systemData;  // +0x050
+    PLAYER *m_systemData;           // +0x050
     char pad4[0x30];                // +0x054 .. +0x083
     float m_matrix[16];             // +0x084 .. +0x0C3
     char pad5[0x40];                // +0x0C4 .. +0x103

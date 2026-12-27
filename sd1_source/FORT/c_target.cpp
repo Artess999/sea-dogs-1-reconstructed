@@ -105,11 +105,12 @@ void FORT::FindTarget(float x, float y, float z, float dirYawSin, float dirYawCo
             dword currentKey = ((eventData->day + 31 * eventData->month + 365 * eventData->year) % 0xFFFE) + 1;
             if (m_records[slot].key == currentKey)
             {
-                m_systemData->targets[slot] = (m_records[slot].key << 16) | ((dword)m_records[slot].id & 0xFFFF);
+                m_systemData->m_rig.m_targets[slot] =
+                    (m_records[slot].key << 16) | ((dword)m_records[slot].id & 0xFFFF);
                 return;
             }
         }
-        m_systemData->targets[slot] = 0;
+        m_systemData->m_rig.m_targets[slot] = 0;
     }
 }
 

@@ -403,7 +403,7 @@ void NAVIGATOR::SelectAmmo(char *name)
         m_map.m_selectedAmmo = index;
         m_api->Send_Message(2028, (dword)m_ui.m_selectedAmmoType, 0, g_selectedAmmoEventFormat, (dword)strlen(name) + 1,
                             name);
-        strcpy(m_ui.m_currentShip->m_ammoName, g_ammoItemNames[m_map.m_selectedAmmo]);
+        strcpy(m_ui.m_currentShip->m_ship.m_ammoName, g_ammoItemNames[m_map.m_selectedAmmo]);
         IDF idf;
         idf.Open(g_goodsIdfPath);
         int rec = idf.FindRecord(g_fieldName, name);
@@ -618,20 +618,20 @@ int NAVIGATOR::CanTarget(int id)
     SHIP_API *e = (SHIP_API *)m_api->GetEntity((dword)id);
     if (!e)
         return 0;
-    NAVIGATOR_SHIP_DATA *sd = ((NAVIGATOR_SHIP_DATA *)e->m_player);
+    PLAYER *sd = ((PLAYER *)e->m_player);
     if (!sd || IsFriendlyTarget(id))
         return 0;
-    dword cat = sd->m_shipCategory;
+    dword cat = sd->m_profile.m_isPlayer;
     if (cat != 2 && cat != 0 && cat != 1)
         return 0;
-    int nation = sd->m_nation;
+    int nation = sd->m_profile.m_nation;
     int ownNation;
-    int specialNation = (nation == 1 || (ownNation = m_ui.m_currentShip->m_nation) == 1);
+    int specialNation = (nation == 1 || (ownNation = m_ui.m_currentShip->m_profile.m_nation) == 1);
     if (!specialNation && nation == ownNation)
         return 0;
-    if (sd->m_boardingFlags & 2)
+    if (sd->m_stateByte & 2)
     {
-        dword *abordageResults = m_ui.m_currentShip->m_abordageResults;
+        dword *abordageResults = m_ui.m_currentShip->m_pointers.m_abordageResults;
         if (specialNation || !abordageResults || abordageResults[nation] == 2)
             return 1;
     }
@@ -647,16 +647,16 @@ int NAVIGATOR::IsFriendlyTarget(int id)
     SHIP_API *e = (SHIP_API *)m_api->GetEntity((dword)id);
     if (!e)
         return 0;
-    NAVIGATOR_SHIP_DATA *sd = ((NAVIGATOR_SHIP_DATA *)e->m_player);
+    PLAYER *sd = ((PLAYER *)e->m_player);
     if (!sd)
         return 0;
     if (sd == m_ui.m_currentShip)
         return 1;
     for (int i = 1; i < 8; ++i)
     {
-        if (sd == m_ui.m_currentShip->m_abordageShips[i])
+        if (sd == m_ui.m_currentShip->m_children[i])
             return 1;
-        if (!m_ui.m_currentShip->m_abordageShips[i])
+        if (!m_ui.m_currentShip->m_children[i])
             return 0;
     }
     return 0;
@@ -840,14 +840,14 @@ int NAVIGATOR::DrawMap()
                         }
                         else
                         {
-                            NAVIGATOR_SHIP_DATA *sd = ((NAVIGATOR_SHIP_DATA *)markerEntity->m_player);
+                            PLAYER *sd = ((PLAYER *)markerEntity->m_player);
                             if (!sd)
                             {
                                 t->color = m_map.m_selectTexture;
                             }
                             else
                             {
-                                int cls = (int)sd->m_nation;
+                                int cls = (int)sd->m_profile.m_nation;
                                 t->color = cls;
                                 if (cls >= m_map.m_classCount)
                                     t->color = m_map.m_selectTexture;
@@ -1070,7 +1070,7 @@ int NAVIGATOR::UpdateGame(NAV_COMBAT_ARGS params)
     srand(GetTickCount());
     if (m_ui.m_currentShip)
     {
-        params.m_angle = m_ui.m_currentShip->m_angle;
+        params.m_angle = m_ui.m_currentShip->m_tail.m_sectorAngle;
         CVECTOR pos;
         memset(&pos, 0, sizeof(pos));
         CVECTOR tgtPos;
@@ -1179,7 +1179,7 @@ int NAVIGATOR::UpdateGame(NAV_COMBAT_ARGS params)
             float defaultAngleOffset = (float)(rand() % 20 - 10) - 18.0f;
             if (m_map.m_skyEvent.m_state == 3 || m_map.m_skyEvent.m_state == 4)
             {
-                int rankNum = m_ui.m_currentShip->m_rankNum;
+                int rankNum = m_ui.m_currentShip->m_profile.m_rankNum;
                 float enemyDistanceOffset = -g_minDistanceToEnemy - (float)(rand() % 6);
                 defaultAngleOffset = enemyDistanceOffset - (float)m_ui.m_currentShip->GetSkill(0) * 0.25f
                                      - (float)((13 - rankNum) / 4) - (float)remaining * 0.33333334f;
@@ -1207,7 +1207,7 @@ int NAVIGATOR::UpdateGame(NAV_COMBAT_ARGS params)
                 SHIP_API *te = (SHIP_API *)m_api->GetEntity((dword)m_map.m_targets[ti].id);
                 if (te->m_serviceId != shipClassId)
                     continue;
-                NAVIGATOR_SHIP_DATA *ts = (NAVIGATOR_SHIP_DATA *)te->m_player;
+                PLAYER *ts = (PLAYER *)te->m_player;
                 if (!ts)
                     continue;
 
@@ -1222,7 +1222,7 @@ int NAVIGATOR::UpdateGame(NAV_COMBAT_ARGS params)
                 if (!IsFriendlyTarget(m_map.m_targets[ti].id))
                 {
                     float angleOffset = defaultAngleOffset;
-                    if (!ts->m_shipCategory)
+                    if (!ts->m_profile.m_isPlayer)
                         angleOffset = (float)(-(rand() % 15)) - g_minDistanceToEnemy;
                     float angleDelta = angleJitter - (shipHeading + 1.5707963267948966);
                     double offsetX = cos(angleDelta) * angleOffset;
@@ -1230,7 +1230,7 @@ int NAVIGATOR::UpdateGame(NAV_COMBAT_ARGS params)
                     double offsetZ = sin(angleDelta) * angleOffset;
                     baseZ = baseZ + offsetZ;
                     te->m_value[4] = (float)angleBase;
-                    if (ts->m_shipClass == 7)
+                    if (ts->m_ship.m_shipClass == 7)
                     {
                         baseX = (float)(rand() % 5) + m_ui.m_camX - 2.0f;
                         baseZ = (float)(rand() % 5) + m_ui.m_camZ - 2.0f;
@@ -1252,8 +1252,9 @@ int NAVIGATOR::UpdateGame(NAV_COMBAT_ARGS params)
                     float offsetAlongBase = spacing * cosBase;
                     tgtPos.x = spacing * sinBase + baseX;
                     tgtPos.z = offsetAlongBase + baseZ;
-                    if (m_ui.m_cameraActive || g_townNationData[0] == 1 || g_townNationData[0] != (int)ts->m_nation
-                        || ts->m_shipClass == 7 || m_ui.m_fantomCount <= 0)
+                    if (m_ui.m_cameraActive || g_townNationData[0] == 1
+                        || g_townNationData[0] != (int)ts->m_profile.m_nation || ts->m_ship.m_shipClass == 7
+                        || m_ui.m_fantomCount <= 0)
                     {
                         if (pendingId >= 0)
                         {
@@ -1261,7 +1262,7 @@ int NAVIGATOR::UpdateGame(NAV_COMBAT_ARGS params)
                             listA[listCount] = m_map.m_targets[ti].id;
                             ++listCount;
                         }
-                        else if (ts->m_shipClass != 7)
+                        else if (ts->m_ship.m_shipClass != 7)
                         {
                             pendingId = m_map.m_targets[ti].id;
                         }
@@ -1280,7 +1281,7 @@ int NAVIGATOR::UpdateGame(NAV_COMBAT_ARGS params)
                         evArg = 0.0f;
                         --m_ui.m_fantomCount;
                     }
-                    if (ts->m_shipClass != 7)
+                    if (ts->m_ship.m_shipClass != 7)
                         --spawnOffsetCount;
                 }
                 else
@@ -1322,15 +1323,15 @@ int NAVIGATOR::UpdateGame(NAV_COMBAT_ARGS params)
 
             if (m_ui.m_currentShip && m_map.m_skyEvent.m_flags)
             {
-                int shipEntityId = m_ui.m_currentShip->m_entityId;
+                int shipEntityId = m_ui.m_currentShip->m_profile.m_nodeHandle;
                 if (shipEntityId >= 0)
                     m_api->Send_Message(1640, (dword)shipEntityId, 0, g_eventFormatShipSkyEvent,
                                         m_map.m_skyEvent.m_name);
                 for (int j = 0; j < 8; ++j)
                 {
-                    NAVIGATOR_SHIP_DATA *p = m_ui.m_currentShip->m_abordageShips[j];
-                    if (p && p->m_entityId >= 0)
-                        m_api->Send_Message(1640, p->m_entityId, 0, g_eventFormatAbordageSkyEvent,
+                    PLAYER *p = m_ui.m_currentShip->m_children[j];
+                    if (p && p->m_profile.m_nodeHandle >= 0)
+                        m_api->Send_Message(1640, p->m_profile.m_nodeHandle, 0, g_eventFormatAbordageSkyEvent,
                                             m_map.m_skyEvent.m_name);
                 }
             }

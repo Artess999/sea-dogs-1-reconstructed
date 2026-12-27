@@ -714,9 +714,8 @@ void __fastcall RansackShipExchangeButtonNotify(CButton *button, RansackShipExch
                     g_targetShip = static_cast<PLAYER *>(g_ownShip)->m_prizeShip;
                     static_cast<PLAYER *>(g_targetShip)->m_profile.m_nodeHandle = targetId;
                     static_cast<PLAYER *>(g_targetShip)->m_slot = 0;
-                    reinterpret_cast<RANSACK_FLEET_OVERLAY *>(g_ownShip)->RemoveSlot(
-                        static_cast<PLAYER *>(g_targetShip));
-                    reinterpret_cast<RANSACK_FLEET_OVERLAY *>(g_ownShip)->AddShip(g_targetShip);
+                    static_cast<PLAYER *>(g_ownShip)->RemoveSlot(static_cast<PLAYER *>(g_targetShip));
+                    static_cast<PLAYER *>(g_ownShip)->AddShip(g_targetShip);
 
                     PLAYER *prizeShip = static_cast<PLAYER *>(g_targetShip);
                     PLAYER *ownShip = static_cast<PLAYER *>(g_ownShip);

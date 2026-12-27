@@ -41,13 +41,13 @@
 // FUNCTION: tacticlogic 0x100019c0 SYMBOL
 // ??_GGAME_DATE@@UAEPAXI@Z
 // FUNCTION: tacticlogic 0x100019e0 SYMBOL
-// ??0TACTIC_SHIP@@QAE@XZ
+// ??0PLAYER@@QAE@XZ
 // FUNCTION: tacticlogic 0x10001aa0 SYMBOL
-// ??_GTACTIC_SHIP@@UAEPAXI@Z
+// ??_EPLAYER@@UAEPAXI@Z
 // FUNCTION: tacticlogic 0x10001ad0 SYMBOL
-// ?SetTables@TACTIC_SHIP@@QAEXPAX0@Z
+// ?SetTables@PLAYER@@QAEXPAX0@Z
 // FUNCTION: tacticlogic 0x10001af0 SYMBOL
-// ?AddLink@TACTIC_SHIP@@QAEHPAV1@@Z
+// ?AddLink@PLAYER@@QAEHPAV1@@Z
 // FUNCTION: tacticlogic 0x10001bb0 SYMBOL
 // ?CreateEntity@@YAPAVEntity@@PAD@Z
 // FUNCTION: tacticlogic 0x10001c20
@@ -456,6 +456,6 @@ class IDF {};
 // VTABLE: tacticlogic 0x1000a0f4
 class GAME_DATE {};
 // VTABLE: tacticlogic 0x1000a0f8
-class TACTIC_SHIP {};
+class PLAYER {};
 // VTABLE: tacticlogic 0x1000a11c
 class TACTICLOGIC {};

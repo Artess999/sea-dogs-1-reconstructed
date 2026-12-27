@@ -333,60 +333,60 @@ int __fastcall RansackWindowEditNotify(CEdit *edit, UI_DIALOG_WINDOW *win)
 #pragma warning(pop)
 
 // 0x100021C0
-int RANSACK_FLEET_OVERLAY::AddShip(void *shipPtr)
+int PLAYER::AddShip(void *shipPtr)
 {
     if (!shipPtr)
         return 3;
-    RANSACK_FLEET_SHIP_OVERLAY *ship = reinterpret_cast<RANSACK_FLEET_SHIP_OVERLAY *>(shipPtr);
+    PLAYER *ship = reinterpret_cast<PLAYER *>(shipPtr);
     int slot = 1;
     while (true)
     {
-        if (!m_ships[slot - 1])
+        if (!m_children[slot])
             break;
         ++slot;
         if (slot >= 8)
             return 2;
     }
-    RANSACK_FLEET_OVERLAY *oldFleet = ship->m_fleet;
-    m_ships[slot - 1] = ship;
+    PLAYER *oldFleet = ship->m_parent;
+    m_children[slot] = ship;
     if (oldFleet)
     {
         int oldSlot = 1;
         while (oldSlot < 8)
         {
-            if (oldFleet->m_ships[oldSlot - 1] == ship)
+            if (oldFleet->m_children[oldSlot] == ship)
             {
                 if (oldSlot < 7)
                 {
                     for (int k = oldSlot; k < 7; ++k)
-                        oldFleet->m_ships[k - 1] = oldFleet->m_ships[k];
+                        oldFleet->m_children[k] = oldFleet->m_children[k + 1];
                 }
-                oldFleet->m_ships[6] = 0;
+                oldFleet->m_children[7] = 0;
                 break;
             }
             ++oldSlot;
         }
     }
-    ship->m_fleet = m_leader;
+    ship->m_parent = m_children[0];
     return 0;
 }
 
 // 0x10002280
-int RANSACK_FLEET_OVERLAY::RemoveSlot(void *shipPtr)
+int PLAYER::RemoveSlot(void *shipPtr)
 {
-    RANSACK_FLEET_SHIP_OVERLAY *ship = reinterpret_cast<RANSACK_FLEET_SHIP_OVERLAY *>(shipPtr);
+    PLAYER *ship = reinterpret_cast<PLAYER *>(shipPtr);
     if (!ship)
         return 3;
     int slot = 0;
     while (true)
     {
-        if (m_reserve[slot] == ship)
+        if (m_slots[slot] == ship)
             break;
         if (++slot >= 6)
             return -1;
     }
     if (slot < 0)
         return -1;
-    m_reserve[slot] = 0;
+    m_slots[slot] = 0;
     return 0;
 }

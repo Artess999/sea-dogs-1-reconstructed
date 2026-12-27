@@ -18,38 +18,8 @@
 #include "ui_globals.h"
 #include "math_constants.h"
 
-// The 0xA60-byte ship logic object attached to a ship entity at +0x50 and
-// also used for the module's static fort-cannon link object.
-class TACTIC_SHIP : public Entity
-{
-public:
-    TACTIC_SHIP();
-
-    void SetTables(void *goods, void *items);
-    int AddLink(TACTIC_SHIP *other);
-
-    byte pad_004[0x80];         // +0x004 .. +0x083
-    dword unk_084;              // +0x084 3000
-    dword unk_088;              // +0x088
-    byte unk_08C[0x20];         // +0x08C .. +0x0AB
-    dword m_flags;              // +0x0AC
-    GAME_DATE m_time;           // +0x0B0 .. +0x10B
-    dword unk_10C;              // +0x10C
-    dword unk_110[6];           // +0x110 .. +0x127
-    dword m_previousOwner;      // +0x128 previous link owner
-    TACTIC_SHIP *m_links[8];    // +0x12C .. +0x14B
-    byte pad_14C[0x2C];         // +0x14C .. +0x177
-    PLAYER_PROFILE m_body;      // +0x178 .. +0x4AF
-    byte unk_4B0[0x24];         // +0x4B0 .. +0x4D3
-    PLAYER_SHIP m_state;        // +0x4D4 .. +0x7C3
-    PLAYER_SHIP_EXTRAS m_shipExtras;  // +0x7C4 .. +0x7EB
-    byte unk_7EC[0x50];               // +0x7EC .. +0x83B
-    byte unk_83C[0x200];              // +0x83C .. +0xA3B
-    int m_slot;                       // +0xA3C
-    PLAYER *m_slots[6];               // +0xA40 .. +0xA57
-    void *m_goods;              // +0xA58 goods table pointer
-    void *m_items;              // +0xA5C items table pointer
-};
+// The 0xA60-byte ship logic object and static fort-cannon link object
+// use the canonical COMMON_H PLAYER layout.
 
 // The 0x550-byte battle description block copied from a 0xBB8 message.
 struct TACTIC_RESULT_MESSAGE
@@ -111,7 +81,7 @@ public:
     byte pad_CD660[0x14];            // +0xCD660 .. +0xCD673
     dword unk_CD674;                 // +0xCD674
     byte pad_CD678[0x84];            // +0xCD678 .. +0xCD6FB
-    TACTIC_SHIP *m_ship;             // +0xCD6FC
+    PLAYER *m_ship;                  // +0xCD6FC
     byte pad_CD700[0x3FC];           // +0xCD700 .. +0xCDAFB
     char m_resultText[0x100];        // +0xCDAFC .. +0xCDBFB
     char m_error1[0x100];            // +0xCDBFC .. +0xCDCFB
@@ -143,10 +113,10 @@ int __fastcall CreateBackgroundControl(int id, float x, float y, float w, float 
 
 // Global state.
 extern dword g_resultOwner;
-extern TACTIC_SHIP g_staticShip;
+extern PLAYER g_staticShip;
 extern char g_goods[128][32];
 extern char g_items[128][32];
-extern TACTIC_SHIP *g_allShips[16];
+extern PLAYER *g_allShips[16];
 extern char g_buffer[0x100];
 extern VAPI *g_toolsApi;
 extern dword g_resultShown;

@@ -25,7 +25,7 @@ struct DEMO_SHIP_DATA : public Entity
     byte pad_004[0x14];    // +0x04 .. +0x17
     dword active;          // +0x18
     byte pad_01C[0x34];    // +0x1C .. +0x4F
-    DEMOLOGIC_SHIP *ship;  // +0x50
+    PLAYER *ship;          // +0x50
     byte pad_054[0xEC];    // +0x54 .. +0x13F
     DEMO_SHIP_POS pos;     // +0x140 .. +0x157
     byte pad_158[0x28];    // +0x158 .. +0x17F
@@ -299,13 +299,13 @@ dword DEMOLOGIC::Load(const char *name)
                         ship->pos.pos[5] = record.values[5];
                         ship->active = 0;
 
-                        DEMOLOGIC_SHIP *shipLogic = new DEMOLOGIC_SHIP;
-                        shipLogic->m_body.m_shipId = shipId;
+                        PLAYER *shipLogic = new PLAYER;
+                        shipLogic->m_profile.m_nodeHandle = shipId;
                         m_ships[m_shipCount] = shipLogic;
-                        strcpy(shipLogic->m_tail.name, record.name);
-                        shipLogic->m_tail.unk_518 = 100;
-                        shipLogic->m_tail.unk_51C = 100;
-                        shipLogic->m_tail.unk_520 = 1.0f;
+                        strcpy(shipLogic->m_ship.m_model, record.name);
+                        shipLogic->m_ship.m_hullMax = 100;
+                        shipLogic->m_ship.m_hullCur = 100;
+                        shipLogic->m_ship.m_hullRatio = 1.0f;
                         ship->ship = shipLogic;
 
                         double value = (record.flag & 1) ? 0.1f : 0.0f;
@@ -407,7 +407,7 @@ void DEMOLOGIC::Cleanup()
 
         if (m_ships[index])
         {
-            DEMOLOGIC_SHIP *shipLogic = m_ships[index];
+            PLAYER *shipLogic = m_ships[index];
             delete shipLogic;
             m_ships[index] = 0;
         }

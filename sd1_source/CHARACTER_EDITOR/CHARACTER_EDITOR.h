@@ -5,6 +5,7 @@
 #include "d_types.h"
 #include "idf_reader.h"
 #include "entity.h"
+#include "player_types.h"
 #include "message.h"
 #include "service.h"
 #include "vapi.h"
@@ -34,96 +35,9 @@ struct CHARACTER_MODEL
 
 // The 0x48-byte island/address block copied from message type 0x1F40.
 
-// The 0x338-byte character body block at CHARACTER_DATA +0x178.
-struct CHARACTER_DATA_BODY
-{
-    char m_name[0x20];               // +0x000 .. +0x01F
-    char m_file[0x20];               // +0x020 .. +0x03F
-    dword unk_1B8;                   // +0x040
-    dword unk_1BC;                   // +0x044
-    dword unk_1C0;                   // +0x048
-    dword m_type;                    // +0x04C
-    dword m_nation;                  // +0x050
-    int m_class;                     // +0x054
-    dword m_exp;                     // +0x058
-    dword unk_1D4;                   // +0x05C
-    byte pad_060[0x1FC];             // +0x060 .. +0x25B
-    dword m_relation;                // +0x25C
-    byte pad_260[0x0C];              // +0x260 .. +0x26B
-    dword m_flags;                   // +0x26C
-    char m_model[0x20];              // +0x270 .. +0x28F
-    char m_ship[0x20];               // +0x290 .. +0x2AF
-    char m_dialog[0x20];             // +0x2B0 .. +0x2CF
-    char m_speech[0x20];             // +0x2D0 .. +0x2EF
-    AREA_INFO m_island;              // +0x2F0 .. +0x337
-};
+// Character data uses the shared 0xA60 PLAYER layout.
 
-// The 0x2F0-byte state block at CHARACTER_DATA +0x4D4.
-struct CHARACTER_DATA_STATE
-{
-    byte pad_000[0x4C];   // +0x000 .. +0x04B
-    float unk_520;        // +0x04C
-    byte pad_050[0x2A0];  // +0x050 .. +0x2EF
-};
-
-// The 0x50-byte block at CHARACTER_DATA +0x7EC.
-struct CHARACTER_DATA_BLOCK7EC
-{
-    byte pad_000[0x0C];  // +0x00 .. +0x0B
-    float unk_7F8;       // +0x0C
-    byte pad_010[0x40];  // +0x10 .. +0x4F
-};
-
-// The 0x200-byte skill block at CHARACTER_DATA +0x83C.
-struct CHARACTER_DATA_SKILLS
-{
-    dword m_values[9];  // +0x00 .. +0x23
-    byte pad_024[0x1DC];  // +0x24 .. +0x1FF
-};
-
-// The 0x1C-byte tail block at CHARACTER_DATA +0xA3C.
-struct CHARACTER_DATA_TAIL
-{
-    dword m_rank;     // +0x00
-    dword unk_04[6];  // +0x04 .. +0x1B
-};
-
-// The module's static character-data object (0xA60 bytes).
-class CHARACTER_DATA : public Entity
-{
-public:
-    CHARACTER_DATA();
-
-    void *Serialize(int *size);
-    void *SerializeData(int *size);
-    int Deserialize(void *data);
-    int DeserializeData(void *data);
-    int CalcExperience(int level);
-
-    byte pad_004[0x80];                  // +0x004 .. +0x083
-    dword m_nextRank;                    // +0x084
-    dword unk_88;                        // +0x088
-    byte unk_8C[0x20];                   // +0x08C .. +0x0AB
-    dword unk_AC;                        // +0x0AC
-    GAME_DATE m_time;                    // +0x0B0 .. +0x10B
-    dword unk_10C;                       // +0x10C
-    dword unk_110[6];                    // +0x110 .. +0x127
-    dword unk_128;                       // +0x128
-    dword unk_12C[8];                    // +0x12C .. +0x14B
-    dword unk_14C[8];                    // +0x14C .. +0x16B
-    dword unk_16C[3];                    // +0x16C .. +0x177
-    CHARACTER_DATA_BODY m_body;          // +0x178 .. +0x4AF
-    dword unk_4B0[9];                    // +0x4B0 .. +0x4D3
-    CHARACTER_DATA_STATE m_state;        // +0x4D4 .. +0x7C3
-    dword unk_7C4[10];                   // +0x7C4 .. +0x7EB
-    CHARACTER_DATA_BLOCK7EC m_block7EC;  // +0x7EC .. +0x83B
-    CHARACTER_DATA_SKILLS m_skills;      // +0x83C .. +0xA3B
-    CHARACTER_DATA_TAIL m_tail;          // +0xA3C .. +0xA57
-    dword unk_A58;                       // +0xA58
-    dword unk_A5C;                       // +0xA5C
-};
-
-// The 0x950-byte on-disk record built by CHARACTER_DATA::SerializeData.
+// The 0x950-byte on-disk record built by PLAYER::SerializeData.
 struct CHARACTER_DATA_RECORD
 {
     dword size;                        // +0x000
@@ -132,13 +46,13 @@ struct CHARACTER_DATA_RECORD
     dword unk_12C[8];                  // +0x00C .. +0x02B
     dword unk_14C[8];                  // +0x02C .. +0x04B
     dword unk_16C[3];                  // +0x04C .. +0x057
-    CHARACTER_DATA_BODY body;          // +0x058 .. +0x38F
+    PLAYER_PROFILE body;               // +0x058 .. +0x38F
     dword unk_4B0[9];                  // +0x390 .. +0x3B3
-    CHARACTER_DATA_STATE state;        // +0x3B4 .. +0x6A3
+    PLAYER_SHIP state;                 // +0x3B4 .. +0x6A3
     dword unk_7C4[10];                 // +0x6A4 .. +0x6CB
-    CHARACTER_DATA_BLOCK7EC block7EC;  // +0x6CC .. +0x71B
+    PLAYER_RIG_DATA block7EC;          // +0x6CC .. +0x71B
     dword unk_timeData[6];             // +0x71C .. +0x733
-    CHARACTER_DATA_SKILLS skills;      // +0x734 .. +0x933
+    PLAYER_BLOCK skills;               // +0x734 .. +0x933
     dword unk_tail[7];                 // +0x934 .. +0x94F
 };
 

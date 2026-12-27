@@ -165,7 +165,8 @@ long CANNON::ProcessMessage(LPBYTE pMData)
             {
                 m_ship = m_shipData;
                 msgValue = *payloadIterator.words++;
-                if (m_ship && strlen(payloadIterator.chars) && _strcmpi(payloadIterator.chars, m_ship->m_ammoName))
+                if (m_ship && strlen(payloadIterator.chars)
+                    && _strcmpi(payloadIterator.chars, m_ship->m_ship.m_ammoName))
                     UnloadCannons();
                 if (strlen(payloadIterator.chars))
                 {
@@ -175,7 +176,7 @@ long CANNON::ProcessMessage(LPBYTE pMData)
                         int recordIndex = idf.FindRecord(g_strName, payloadIterator.chars);
                         m_fireRangeMod = (float)strtod(idf.FindField(recordIndex, g_strFirerangeModificator), 0);
                         idf.Close();
-                        if (m_ship && m_ship->m_isPlayer == 1)
+                        if (m_ship && m_ship->m_profile.m_isPlayer == 1)
                             m_api->Send_Message(2034, m_navigatorId, m_id, g_strFormatF, GetMaximumDistance());
                     }
                 }
@@ -253,15 +254,15 @@ long CANNON::Execute(dword dtime)
         if (m_ready && m_ship)
             m_ship = m_shipData;
         if (!m_flagship)
-            m_flagship = (CANNON_SHIP *)VAPI_SEND_MESSAGE_OF(m_dispatch)(m_dispatch, 0xBC5, 5, 0, 0);
+            m_flagship = (PLAYER *)VAPI_SEND_MESSAGE_OF(m_dispatch)(m_dispatch, 0xBC5, 5, 0, 0);
 
         if (m_ship)
         {
-            if (m_ship->m_crewCount < m_ship->m_minCrew && m_ship->m_minCrew)
+            if (m_ship->m_ship.m_crewCur < m_ship->m_ship.m_minCrew && m_ship->m_ship.m_minCrew)
             {
-                float reloadFactor = (1.0f - (float)m_ship->m_crewCount / m_ship->m_minCrew)
-                                     + (1.0f - (float)m_ship->m_crewCount / m_ship->m_minCrew) + 1.0f;
-                int reloadDelay = (int)(reloadFactor * m_weaponTypes[m_ship->m_weaponIndex].reloadTime);
+                float reloadFactor = (1.0f - (float)m_ship->m_ship.m_crewCur / m_ship->m_ship.m_minCrew)
+                                     + (1.0f - (float)m_ship->m_ship.m_crewCur / m_ship->m_ship.m_minCrew) + 1.0f;
+                int reloadDelay = (int)(reloadFactor * m_weaponTypes[m_ship->m_ship.m_weaponIndex].reloadTime);
                 int changed = 0;
                 for (int side = 0; side < 5; ++side)
                 {
@@ -270,7 +271,7 @@ long CANNON::Execute(dword dtime)
                         changed = 1;
                         m_borts[side].m_reloadTime = reloadDelay;
                         m_borts[side].m_reloadTimer =
-                            (int)((1.0f - m_ship->m_borts[side].progress) * ((float)reloadDelay - m_reloadReduction));
+                            (int)((1.0f - m_ship->m_borts[side].m_progress) * ((float)reloadDelay - m_reloadReduction));
                     }
                 }
                 if (changed)
@@ -280,11 +281,11 @@ long CANNON::Execute(dword dtime)
 
         if (m_ship)
         {
-            if (_strcmpi(m_lastAmmoName, m_ship->m_ammoName))
+            if (_strcmpi(m_lastAmmoName, m_ship->m_ship.m_ammoName))
             {
                 UnloadCannons();
-                strcpy(m_lastAmmoName, m_ship->m_ammoName);
-                if (m_ship->m_isPlayer == 1)
+                strcpy(m_lastAmmoName, m_ship->m_ship.m_ammoName);
+                if (m_ship->m_profile.m_isPlayer == 1)
                 {
                     if (m_soundHandle >= 0 && m_soundService->IsSoundPlayingById(m_soundHandle))
                         m_soundService->ControlSound(m_soundHandle, 0);
@@ -376,7 +377,7 @@ long CANNON::Execute(dword dtime)
                 zeroPoint.z = 0.0f;
                 for (i = 0; i < m_targetCount; ++i)
                 {
-                    if ((dword)m_ship->m_entityId != m_targets[i].id && m_targets[i].id != (dword)m_fortId)
+                    if ((dword)m_ship->m_profile.m_nodeHandle != m_targets[i].id && m_targets[i].id != (dword)m_fortId)
                     {
                         entityPtr = (CANNON_ENTITY *)m_api->GetEntity(m_targets[i].id);
                         if (entityPtr)
@@ -395,7 +396,7 @@ long CANNON::Execute(dword dtime)
                 }
                 cosSight = (float)cos(1.5707963267948966 - camera->m_axisY);
                 sinVertical = (float)sin(1.5707963267948966 - camera->m_axisY);
-                shooterEntity = (CANNON_ENTITY *)m_api->GetEntity((dword)m_ship->m_entityId);
+                shooterEntity = (CANNON_ENTITY *)m_api->GetEntity((dword)m_ship->m_profile.m_nodeHandle);
                 if (shooterEntity)
                 {
                     shooterLocation.x = shooterEntity->m_posX;
@@ -441,11 +442,11 @@ long CANNON::Execute(dword dtime)
             return 0;
         }
 
-        int ammo = m_ship->GetItemCount(m_ship->m_ammoName);
+        int ammo = m_ship->GetItemCount(m_ship->m_ship.m_ammoName);
         int finished = 0;
         for (i = 0; i < 5; ++i)
         {
-            m_ship->m_borts[i].progress =
+            m_ship->m_borts[i].m_progress =
                 1.0f - (float)m_borts[i].m_reloadTimer / ((float)m_borts[i].m_reloadTime - m_reloadReduction);
             if (ammo > 0)
             {
@@ -460,7 +461,7 @@ long CANNON::Execute(dword dtime)
                         if (i == m_guns[item].m_bort)
                             LoadCannon(item);
                     }
-                    if (!m_initialReloadPending && previousReloadTimer > 0 && m_ship->m_isPlayer == 1)
+                    if (!m_initialReloadPending && previousReloadTimer > 0 && m_ship->m_profile.m_isPlayer == 1)
                     {
                         switch (i)
                         {
@@ -496,7 +497,7 @@ long CANNON::Execute(dword dtime)
                 }
             }
         }
-        if (m_ship->m_isPlayer != 1 && ammo < inactive)
+        if (m_ship->m_profile.m_isPlayer != 1 && ammo < inactive)
             inactiveNoAmmo = m_cannonCount;
 
         if (inactiveNoAmmo == m_cannonCount)
@@ -505,17 +506,17 @@ long CANNON::Execute(dword dtime)
             {
                 if ((int)m_ship->GetItemCount(g_cannonballs[i]) >= m_cannonCount)
                 {
-                    if (m_ship->m_isPlayer != 1)
+                    if (m_ship->m_profile.m_isPlayer != 1)
                     {
                         m_api->Send_Message(2028, m_id, 0, g_strFormatS, strlen(g_cannonballs[i]) + 1,
                                             g_cannonballs[i]);
-                        if (!strlen(m_ship->m_ammoName))
+                        if (!strlen(m_ship->m_ship.m_ammoName))
                             m_bortsLoaded = 1;
-                        strcpy(m_ship->m_ammoName, g_cannonballs[i]);
+                        strcpy(m_ship->m_ship.m_ammoName, g_cannonballs[i]);
                     }
                     else
                     {
-                        if (!strlen(m_ship->m_ammoName))
+                        if (!strlen(m_ship->m_ship.m_ammoName))
                             m_bortsLoaded = 1;
                         m_api->Send_Message(2028, m_navigatorId, 0, g_strFormatS_2, strlen(g_cannonballs[i]) + 1,
                                             g_cannonballs[i]);
@@ -525,8 +526,8 @@ long CANNON::Execute(dword dtime)
             }
         }
 
-        player = m_ship->m_isPlayer;
-        if ((player == 0 || player == 2) && (m_ship->m_flags & 2))
+        player = m_ship->m_profile.m_isPlayer;
+        if ((player == 0 || player == 2) && (m_ship->m_stateByte & 2))
         {
             m_autoFireTimer -= (int)dtime;
             if (m_autoFireTimer < 0)

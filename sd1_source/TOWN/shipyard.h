@@ -25,75 +25,7 @@ struct TWN_REGION_TABLE
     TWN_REGION_ENTRY entries[1];  // +0x004
 };
 
-struct TWN_GAME_SHIP
-{
-    byte pad_000[0x50];           // +0x000 .. +0x04F
-    dword unk_050;                // +0x050
-    byte pad_054[0x30];           // +0x054 .. +0x083
-    int m_nextRank;               // +0x084 experience required for next rank
-    int m_levelUpPending;         // +0x088
-    byte pad_08C[0x10];           // +0x08C .. +0x09B
-    TWN_REGION_TABLE *regions;    // +0x09C shared world/island table (player+0x09C)
-    byte pad_0A0[0x50];           // +0x0A0 .. +0x0EF
-    dword m_day;                  // +0x0F0
-    dword m_month;                // +0x0F4
-    dword m_year;                 // +0x0F8
-    byte pad_0FC[0x2C];           // +0x0FC .. +0x127
-    TWN_GAME_SHIP *m_parent;      // +0x128
-    byte pad_12C[4];              // +0x12C .. +0x12F
-    TWN_GAME_SHIP *fleet[7];      // +0x130 .. +0x14B
-    byte pad_14C[0x2C];           // +0x14C .. +0x177
-    char title[0x20];             // +0x178 .. +0x197
-    byte pad_198[0x2C];           // +0x198 .. +0x1C3
-    int m_isPlayer;               // +0x1C4
-    byte pad_1C8[4];              // +0x1C8 .. +0x1CB
-    int m_rankNum;                // +0x1CC rank number
-    int m_experience;             // +0x1D0 experience points
-    int items[128];               // +0x1D4 .. +0x3D3
-    int pad_3D4;                  // +0x3D4
-    int m_reputationScore;        // +0x3D8
-    byte pad_3DC[4];              // +0x3DC .. +0x3DF
-    int m_freeSkillPoints;        // +0x3E0
-    byte pad_3E4[0x84];           // +0x3E4 .. +0x467
-    char islandName[0x40];        // +0x468 .. +0x4A7
-    int m_locationType;           // +0x4A8
-    byte pad_4AC[0x2C];           // +0x4AC .. +0x4D7
-    char m_shipName[0x20];        // +0x4D8 .. +0x4F7
-    char filename[0x20];          // +0x4F8 .. +0x517
-    int hullMax;                  // +0x518
-    int hullCur;                  // +0x51C
-    float hullRatio;              // +0x520
-    int crewMax;                  // +0x524
-    int m_minCrew;                // +0x528
-    int crewCur;                  // +0x52C
-    float crewRatio;              // +0x530
-    byte pad_534[0x20];           // +0x534 .. +0x553
-    int m_weaponIndex;            // +0x554
-    byte pad_558[0x228];          // +0x558 .. +0x77F
-    int m_hullDamage[16];         // +0x780 .. +0x7BF
-    int m_shipClass;              // +0x7C0
-    byte pad_7C4[0x2C];           // +0x7C4 .. +0x7EF
-    int m_maxRig;                 // +0x7F0
-    byte pad_7F4[4];              // +0x7F4 .. +0x7F7
-    float m_rigRatio;             // +0x7F8
-    int m_rigDamage[16];          // +0x7FC .. +0x83B
-    int m_stats[9];               // +0x83C .. +0x85F
-    int m_level;                  // +0x860
-    int m_blockFlags;             // +0x864
-    byte pad_868[0x1D4];          // +0x868 .. +0xA3B
-    int m_slot;                   // +0xA3C
-    TWN_GAME_SHIP *m_slots[6];    // +0xA40 .. +0xA57
-    int pad_A58;                  // +0xA58 .. +0xA5B
-
-    // 0x100021C0: remove a ship from the fleet array.
-    int FleetRemove(TWN_GAME_SHIP *other);
-    // 0x10002220: update experience/rank progression for this ship and leaders.
-    int UpdateExperience(int amount);
-    // 0x10002380: assign a ship to one of the player's ship slots.
-    int FleetAssign(TWN_GAME_SHIP *other);
-    // 0x10002400: ship stat calculation used by TOWN::Realize.
-    int GetSkill(int index);
-};
+// Ship objects use the shared 0xA60 PLAYER layout.
 
 // ---------------------------------------------------------------------------
 // Shipyard data structures.

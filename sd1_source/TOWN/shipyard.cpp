@@ -19,15 +19,15 @@ static int *TwnShipyardGold()
 // 0x10005270
 float TWN_SHIPYARD::GetRigPercent()
 {
-    if (reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->m_maxRig <= 0)
-        reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->m_maxRig = 16;
+    if (reinterpret_cast<PLAYER *>(g_selectedShip)->m_rig.m_maxRig <= 0)
+        reinterpret_cast<PLAYER *>(g_selectedShip)->m_rig.m_maxRig = 16;
 
     float total = 0.0f;
-    int count = reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->m_maxRig;
+    int count = reinterpret_cast<PLAYER *>(g_selectedShip)->m_rig.m_maxRig;
     if (count > 0)
     {
-        int *mask = reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->m_rigDamage;
-        int rows = reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->m_maxRig;
+        int *mask = reinterpret_cast<PLAYER *>(g_selectedShip)->m_rig.m_rigDamage;
+        int rows = reinterpret_cast<PLAYER *>(g_selectedShip)->m_rig.m_maxRig;
         do
         {
             float cleared = 0.0f;
@@ -409,7 +409,7 @@ void TWN_SHIPYARD::Show()
         m_minClass = 1;
 
     static_cast<CButton *>(m_buttonSlots[1].widget)->SetState(m_fleetIndex != 0 ? 3 : 0);
-    if (m_fleetIndex != 0 && reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->m_slot == 0)
+    if (m_fleetIndex != 0 && reinterpret_cast<PLAYER *>(g_selectedShip)->m_slot == 0)
         static_cast<CButton *>(m_buttonSlots[1].widget)->SetState(0);
     static_cast<CButton *>(m_buttonSlots[3].widget)->SetState(m_fleetIndex != 0 ? 3 : 0);
 
@@ -417,9 +417,10 @@ void TWN_SHIPYARD::Show()
     m_editTitle->SetText(g_emptyIslandTitle);
     if (idf.Open(::g_strIslandsIdfPath))
     {
-        if (strlen(reinterpret_cast<TWN_GAME_SHIP *>(g_playerShip)->islandName))
+        if (strlen(reinterpret_cast<PLAYER *>(g_playerShip)->m_profile.m_location.m_name))
         {
-            int record = idf.FindRecord(g_strNameField, reinterpret_cast<TWN_GAME_SHIP *>(g_playerShip)->islandName);
+            int record =
+                idf.FindRecord(g_strNameField, reinterpret_cast<PLAYER *>(g_playerShip)->m_profile.m_location.m_name);
             if (record >= 0)
             {
                 sprintf(islandPath, g_strResourceTextsGoodsIslandsNme, g_gameInfo->language,
@@ -433,7 +434,8 @@ void TWN_SHIPYARD::Show()
     }
 
     memset(m_islandLines, 0, 0x1000);
-    sprintf(buffer, g_strResourceImagesGoodsIslandsSht, reinterpret_cast<TWN_GAME_SHIP *>(g_playerShip)->islandName);
+    sprintf(buffer, g_strResourceImagesGoodsIslandsSht,
+            reinterpret_cast<PLAYER *>(g_playerShip)->m_profile.m_location.m_name);
     FILE *file = fopen(buffer, g_strReadMode);
     m_islandLineCount = 0;
     if (file)
@@ -495,14 +497,14 @@ void TWN_SHIPYARD::Show()
 
     SelectItem(static_cast<int>(g_shipIndex) >= 0 ? 0 : 3);
 
-    reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->hullRatio =
-        static_cast<float>(reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->hullCur)
-        / static_cast<float>(reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->hullMax);
-    int hullPercent = static_cast<int>(reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->hullRatio * 100.0f + 0.5f);
+    reinterpret_cast<PLAYER *>(g_selectedShip)->m_ship.m_hullRatio =
+        static_cast<float>(reinterpret_cast<PLAYER *>(g_selectedShip)->m_ship.m_hullCur)
+        / static_cast<float>(reinterpret_cast<PLAYER *>(g_selectedShip)->m_ship.m_hullMax);
+    int hullPercent = static_cast<int>(reinterpret_cast<PLAYER *>(g_selectedShip)->m_ship.m_hullRatio * 100.0f + 0.5f);
     m_hullBase = hullPercent;
     int rigPercent = static_cast<int>(GetRigPercent());
     m_rigBase = rigPercent;
-    reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->m_rigRatio = static_cast<float>(rigPercent) * 0.0099999998f;
+    reinterpret_cast<PLAYER *>(g_selectedShip)->m_rig.m_rigRatio = static_cast<float>(rigPercent) * 0.0099999998f;
     m_hullTarget = m_hullBase;
     m_rigTarget = m_rigBase;
 
@@ -614,8 +616,8 @@ int TWN_SHIPYARD::Update()
     char buffer[256];
     if (m_refresh)
     {
-        TWN_GAME_SHIP *player = reinterpret_cast<TWN_GAME_SHIP *>(g_playerShip);
-        sprintf(buffer, m_statDescs[18].text, player->items[0]);
+        PLAYER *player = reinterpret_cast<PLAYER *>(g_playerShip);
+        sprintf(buffer, m_statDescs[18].text, player->m_profile.m_items[0]);
         m_editHelp2->SetText(buffer);
         TWN_BlitImage(static_cast<int>(m_screenSurface), static_cast<int>(m_backgroundSurface), 0, 0, 0);
         UpdateMode(m_selectedRow);
@@ -666,8 +668,8 @@ void TWN_SHIPYARD::UpdateMode(int selectedRow)
     m_editSummaNew->SetEnabled(0);
     m_editDamages->SetEnabled(0);
 
-    TWN_GAME_SHIP *player = reinterpret_cast<TWN_GAME_SHIP *>(g_playerShip);
-    sprintf(buffer, m_statDescs[18].text, player->items[0]);
+    PLAYER *player = reinterpret_cast<PLAYER *>(g_playerShip);
+    sprintf(buffer, m_statDescs[18].text, player->m_profile.m_items[0]);
     m_editHelp2->SetText(buffer);
 
     switch (m_actionMode)
@@ -678,7 +680,7 @@ void TWN_SHIPYARD::UpdateMode(int selectedRow)
 
             static_cast<CButton *>(m_buttonSlots[1].widget)->SetEnabled(1);
             static_cast<CButton *>(m_buttonSlots[1].widget)->SetState(m_fleetIndex != 0 ? 3 : 0);
-            if (m_fleetIndex != 0 && reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->m_slot == 0)
+            if (m_fleetIndex != 0 && reinterpret_cast<PLAYER *>(g_selectedShip)->m_slot == 0)
                 static_cast<CButton *>(m_buttonSlots[1].widget)->SetState(0);
 
             static_cast<CButton *>(m_buttonSlots[2].widget)->SetEnabled(1);
@@ -779,7 +781,7 @@ void TWN_SHIPYARD::SelectItem(int index)
     else
     {
         m_selectedShip = static_cast<int>(g_shipIndex);
-        m_weaponLevel = reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->m_weaponIndex;
+        m_weaponLevel = reinterpret_cast<PLAYER *>(g_selectedShip)->m_ship.m_weaponIndex;
     }
 
     static_cast<CButton *>(m_buttonSlots[13].widget)->SetEnabled(0);
@@ -1005,8 +1007,8 @@ void TWN_SHIPYARD::UpdateInfo()
     strcpy(space, g_spaceChar);
     if (static_cast<int>(g_shipIndex) >= 0)
         m_editShipType->SetText(g_worldData->m_ships[m_selectedShip].m_type);
-    TWN_GAME_SHIP *target = reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip);
-    m_editShipName->SetText(target->m_shipName);
+    PLAYER *target = reinterpret_cast<PLAYER *>(g_selectedShip);
+    m_editShipName->SetText(target->m_ship.m_shipName);
     g_townFont->MeasureText(m_statDescs[14].fontName, m_statDescs[14].fontSize, 1, space, &width, 0);
     static_cast<CButton *>(m_buttonSlots[10].widget)->Update();
     static_cast<CButton *>(m_buttonSlots[9].widget)->Update();
@@ -1110,7 +1112,7 @@ int TWN_SHIPYARD::Input(int event, int wParam, int lParam)
                             else
                             {
                                 static_cast<CButton *>(m_buttonSlots[13].widget)->SetEnabled(0);
-                                if (reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->m_slot == 0)
+                                if (reinterpret_cast<PLAYER *>(g_selectedShip)->m_slot == 0)
                                     static_cast<CButton *>(m_buttonSlots[13].widget)->SetEnabled(result);
                             }
                         }
@@ -1156,28 +1158,28 @@ void TWN_SHIPYARD::ApplyRepair()
     {
         m_hullBase = m_hullTarget;
         int hullValue = static_cast<int>(static_cast<float>(m_hullTarget)
-                                         * reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->hullMax * 0.01f);
-        reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->hullCur = hullValue;
-        reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->hullRatio =
-            static_cast<float>(hullValue) / reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->hullMax;
+                                         * reinterpret_cast<PLAYER *>(g_selectedShip)->m_ship.m_hullMax * 0.01f);
+        reinterpret_cast<PLAYER *>(g_selectedShip)->m_ship.m_hullCur = hullValue;
+        reinterpret_cast<PLAYER *>(g_selectedShip)->m_ship.m_hullRatio =
+            static_cast<float>(hullValue) / reinterpret_cast<PLAYER *>(g_selectedShip)->m_ship.m_hullMax;
         if (m_hullTarget == 100)
-            reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->hullCur =
-                reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->hullMax;
+            reinterpret_cast<PLAYER *>(g_selectedShip)->m_ship.m_hullCur =
+                reinterpret_cast<PLAYER *>(g_selectedShip)->m_ship.m_hullMax;
 
-        int limit = static_cast<int>((1.0f - reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->hullRatio) * 16.0f);
+        int limit = static_cast<int>((1.0f - reinterpret_cast<PLAYER *>(g_selectedShip)->m_ship.m_hullRatio) * 16.0f);
         for (int i = 0; i < 16; ++i)
         {
-            if (reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->m_hullDamage[i])
+            if (reinterpret_cast<PLAYER *>(g_selectedShip)->m_ship.m_hullDamage[i])
                 ++count;
         }
         if (count > limit)
         {
             for (int j = 0; j < 16; ++j)
             {
-                if (reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->m_hullDamage[j])
+                if (reinterpret_cast<PLAYER *>(g_selectedShip)->m_ship.m_hullDamage[j])
                 {
                     --count;
-                    reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->m_hullDamage[j] = 0;
+                    reinterpret_cast<PLAYER *>(g_selectedShip)->m_ship.m_hullDamage[j] = 0;
                     if (count <= limit)
                         break;
                 }
@@ -1188,17 +1190,17 @@ void TWN_SHIPYARD::ApplyRepair()
     if (m_rigBase != m_rigTarget)
     {
         m_rigBase = m_rigTarget;
-        reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->m_rigRatio = static_cast<float>(m_rigBase) * 0.01f;
-        if (reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->m_maxRig <= 0)
-            reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->m_maxRig = 16;
+        reinterpret_cast<PLAYER *>(g_selectedShip)->m_rig.m_rigRatio = static_cast<float>(m_rigBase) * 0.01f;
+        if (reinterpret_cast<PLAYER *>(g_selectedShip)->m_rig.m_maxRig <= 0)
+            reinterpret_cast<PLAYER *>(g_selectedShip)->m_rig.m_maxRig = 16;
 
-        for (int row = 0; row < reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->m_maxRig; ++row)
+        for (int row = 0; row < reinterpret_cast<PLAYER *>(g_selectedShip)->m_rig.m_maxRig; ++row)
         {
             for (int bit = 0; bit < 32; ++bit)
             {
-                if ((reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->m_rigDamage[row] >> bit) & 1)
+                if ((reinterpret_cast<PLAYER *>(g_selectedShip)->m_rig.m_rigDamage[row] >> bit) & 1)
                 {
-                    reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->m_rigDamage[row] &= ~(1 << bit);
+                    reinterpret_cast<PLAYER *>(g_selectedShip)->m_rig.m_rigDamage[row] &= ~(1 << bit);
                     if (GetRigPercent() >= m_rigBase)
                         break;
                 }
@@ -1206,7 +1208,7 @@ void TWN_SHIPYARD::ApplyRepair()
             if (GetRigPercent() >= m_rigBase)
                 break;
         }
-        reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->m_rigRatio = static_cast<float>(m_rigBase) * 0.01f;
+        reinterpret_cast<PLAYER *>(g_selectedShip)->m_rig.m_rigRatio = static_cast<float>(m_rigBase) * 0.01f;
     }
 
     *TwnShipyardGold() -= m_hullRepairCost + m_rigRepairCost;
@@ -1216,8 +1218,8 @@ void TWN_SHIPYARD::ApplyRepair()
     sprintf(buffer, m_statDescs[20].text, m_hullRepairAllCost + m_rigRepairAllCost);
     m_editDamages->SetText(buffer);
 
-    TWN_GAME_SHIP *player = reinterpret_cast<TWN_GAME_SHIP *>(g_playerShip);
-    sprintf(buffer, m_statDescs[18].text, player->items[0]);
+    PLAYER *player = reinterpret_cast<PLAYER *>(g_playerShip);
+    sprintf(buffer, m_statDescs[18].text, player->m_profile.m_items[0]);
     m_editHelp2->SetText(buffer);
 }
 
@@ -1242,40 +1244,40 @@ int TWN_SHIPYARD::SelectShip(int index)
     SelectItem(0);
     UpdateCost();
 
-    reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->m_shipClass =
+    reinterpret_cast<PLAYER *>(g_selectedShip)->m_ship.m_shipClass =
         g_worldData->m_ships[static_cast<int>(g_shipIndex)].m_class;
-    if (reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->m_shipClass == 7)
-        reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->m_shipClass = 6;
-    strcpy(reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->filename,
+    if (reinterpret_cast<PLAYER *>(g_selectedShip)->m_ship.m_shipClass == 7)
+        reinterpret_cast<PLAYER *>(g_selectedShip)->m_ship.m_shipClass = 6;
+    strcpy(reinterpret_cast<PLAYER *>(g_selectedShip)->m_ship.m_model,
            g_worldData->m_ships[static_cast<int>(g_shipIndex)].m_filename);
-    if (reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->crewCur
+    if (reinterpret_cast<PLAYER *>(g_selectedShip)->m_ship.m_crewCur
         < g_worldData->m_ships[static_cast<int>(g_shipIndex)].m_mincrew)
-        reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->crewCur =
+        reinterpret_cast<PLAYER *>(g_selectedShip)->m_ship.m_crewCur =
             g_worldData->m_ships[static_cast<int>(g_shipIndex)].m_mincrew;
-    if (reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->crewCur
+    if (reinterpret_cast<PLAYER *>(g_selectedShip)->m_ship.m_crewCur
         > g_worldData->m_ships[static_cast<int>(g_shipIndex)].m_maxcrew)
-        reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->crewCur =
+        reinterpret_cast<PLAYER *>(g_selectedShip)->m_ship.m_crewCur =
             g_worldData->m_ships[static_cast<int>(g_shipIndex)].m_maxcrew;
 
-    reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->hullCur =
+    reinterpret_cast<PLAYER *>(g_selectedShip)->m_ship.m_hullCur =
         g_worldData->m_ships[static_cast<int>(g_shipIndex)].m_hitpoint;
-    reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->hullMax =
+    reinterpret_cast<PLAYER *>(g_selectedShip)->m_ship.m_hullMax =
         g_worldData->m_ships[static_cast<int>(g_shipIndex)].m_hitpoint;
-    reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->hullRatio = 1.0f;
-    reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->crewMax =
+    reinterpret_cast<PLAYER *>(g_selectedShip)->m_ship.m_hullRatio = 1.0f;
+    reinterpret_cast<PLAYER *>(g_selectedShip)->m_ship.m_crewMax =
         g_worldData->m_ships[static_cast<int>(g_shipIndex)].m_maxcrew;
-    reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->m_weaponIndex = 0;
-    reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->m_minCrew =
+    reinterpret_cast<PLAYER *>(g_selectedShip)->m_ship.m_weaponIndex = 0;
+    reinterpret_cast<PLAYER *>(g_selectedShip)->m_ship.m_minCrew =
         g_worldData->m_ships[static_cast<int>(g_shipIndex)].m_mincrew;
-    reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->crewRatio =
-        static_cast<float>(reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->crewCur)
-        / reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->crewMax;
-    reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->m_rigRatio = 1.0f;
-    memset(reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->m_rigDamage, 0, 0x40);
-    memset(reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->m_hullDamage, 0, 0x40);
+    reinterpret_cast<PLAYER *>(g_selectedShip)->m_ship.m_crewRatio =
+        static_cast<float>(reinterpret_cast<PLAYER *>(g_selectedShip)->m_ship.m_crewCur)
+        / reinterpret_cast<PLAYER *>(g_selectedShip)->m_ship.m_crewMax;
+    reinterpret_cast<PLAYER *>(g_selectedShip)->m_rig.m_rigRatio = 1.0f;
+    memset(reinterpret_cast<PLAYER *>(g_selectedShip)->m_rig.m_rigDamage, 0, 0x40);
+    memset(reinterpret_cast<PLAYER *>(g_selectedShip)->m_ship.m_hullDamage, 0, 0x40);
 
     ApplyRepair();
-    int result = reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->UpdateExperience(0);
+    int result = reinterpret_cast<PLAYER *>(g_selectedShip)->UpdateExperience(0);
     m_refresh = 1;
     return result;
 }
@@ -1374,34 +1376,34 @@ void __fastcall TWN_ShipyardButtonNotify(CButton *button, TWN_SHIPYARD *self)
             {
                 int shipValue = shipyard->m_shipValue;
                 int upgradeCost = shipyard->m_cannonCost;
-                reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->filename[0] = 0;
+                reinterpret_cast<PLAYER *>(g_selectedShip)->m_ship.m_model[0] = 0;
                 g_shipIndex = 0xFFFFFFFF;
                 *TwnShipyardGold() += upgradeCost + shipValue;
                 shipyard->SelectItem(3);
                 if (shipyard->m_fleetIndex != 0)
                 {
-                    reinterpret_cast<TWN_GAME_SHIP *>(g_playerShip)->crewCur +=
-                        reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->crewCur;
-                    if (reinterpret_cast<TWN_GAME_SHIP *>(g_playerShip)->crewCur
-                        > reinterpret_cast<TWN_GAME_SHIP *>(g_playerShip)->crewMax)
+                    reinterpret_cast<PLAYER *>(g_playerShip)->m_ship.m_crewCur +=
+                        reinterpret_cast<PLAYER *>(g_selectedShip)->m_ship.m_crewCur;
+                    if (reinterpret_cast<PLAYER *>(g_playerShip)->m_ship.m_crewCur
+                        > reinterpret_cast<PLAYER *>(g_playerShip)->m_ship.m_crewMax)
                     {
-                        reinterpret_cast<TWN_GAME_SHIP *>(g_playerShip)->crewCur =
-                            reinterpret_cast<TWN_GAME_SHIP *>(g_playerShip)->crewMax;
+                        reinterpret_cast<PLAYER *>(g_playerShip)->m_ship.m_crewCur =
+                            reinterpret_cast<PLAYER *>(g_playerShip)->m_ship.m_crewMax;
                     }
-                    reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->m_locationType = 2;
-                    reinterpret_cast<TWN_GAME_SHIP *>(g_playerShip)
-                        ->FleetRemove(reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip));
+                    reinterpret_cast<PLAYER *>(g_selectedShip)->m_profile.m_location.m_type = 2;
+                    reinterpret_cast<PLAYER *>(g_playerShip)->FleetRemove(reinterpret_cast<PLAYER *>(g_selectedShip));
 
-                    if (g_dispatch && reinterpret_cast<TWN_GAME_SHIP *>(g_playerShip)->m_slots[0])
+                    if (g_dispatch && reinterpret_cast<PLAYER *>(g_playerShip)->m_slots[0])
                     {
-                        sprintf(buffer, g_strFormatStr_10, reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->title);
+                        sprintf(buffer, g_strFormatStr_10,
+                                reinterpret_cast<PLAYER *>(g_selectedShip)->m_profile.m_title);
                         VAPI_SEND_MESSAGE_OF(g_dispatch)(g_dispatch, 803, 5, 0, g_strS,
                                                          static_cast<int>(strlen(buffer)) + 1, buffer);
                     }
                     else
                     {
-                        reinterpret_cast<TWN_GAME_SHIP *>(g_playerShip)
-                            ->FleetAssign(reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip));
+                        reinterpret_cast<PLAYER *>(g_playerShip)
+                            ->FleetAssign(reinterpret_cast<PLAYER *>(g_selectedShip));
                     }
 
                     static_cast<CButton *>(shipyard->m_buttonSlots[10].widget)->m_result = 1;
@@ -1411,8 +1413,8 @@ void __fastcall TWN_ShipyardButtonNotify(CButton *button, TWN_SHIPYARD *self)
                     g_fleetShips[0] = g_playerShip;
                     for (int i = 0; i < 7; ++i)
                     {
-                        TWN_GAME_SHIP *other = reinterpret_cast<TWN_GAME_SHIP *>(g_playerShip)->fleet[i];
-                        if (other && strlen(other->filename))
+                        PLAYER *other = reinterpret_cast<PLAYER *>(g_playerShip)->m_children[i + 1];
+                        if (other && strlen(other->m_ship.m_model))
                         {
                             g_fleetShips[g_fleetCount] = other;
                             ++g_fleetCount;
@@ -1428,8 +1430,8 @@ void __fastcall TWN_ShipyardButtonNotify(CButton *button, TWN_SHIPYARD *self)
                 break;
             case 0:
             {
-                TWN_GAME_SHIP *player = reinterpret_cast<TWN_GAME_SHIP *>(g_playerShip);
-                if (!strlen(player->filename))
+                PLAYER *player = reinterpret_cast<PLAYER *>(g_playerShip);
+                if (!strlen(player->m_ship.m_model))
                 {
                     UI_DIALOG_WINDOW *window = reinterpret_cast<UI_DIALOG_WINDOW *>(g_dialogWindow);
                     window->OpenDialog(static_cast<int>(shipyard->m_screenSurface), shipyard->m_boatWelcome, 0, 3,
@@ -1482,7 +1484,7 @@ void __fastcall TWN_ShipyardButtonNotify(CButton *button, TWN_SHIPYARD *self)
                 if (choice <= 0)
                     break;
                 *TwnShipyardGold() -= shipyard->m_weaponAlts[choice - 1].cost;
-                reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->m_weaponIndex =
+                reinterpret_cast<PLAYER *>(g_selectedShip)->m_ship.m_weaponIndex =
                     shipyard->m_weaponAlts[choice - 1].weapon;
                 shipyard->m_refresh = 1;
                 shipyard->SelectItem(shipyard->m_selectedRow);

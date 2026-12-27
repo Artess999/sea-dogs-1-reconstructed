@@ -11,6 +11,7 @@
 #include "idf.h"
 #include "idf_reader.h"
 #include "entity.h"
+#include "player_types.h"
 #include "message.h"
 #include "vapi.h"
 
@@ -52,135 +53,7 @@ public:
     int m_nameCounts[FANTOMS_NATION_LIMIT];                             // +0x81A84
 };
 
-struct FANTOMS_CARGO_BLOCK_04
-{
-    int unk_04;  // +0x04
-    int unk_08;  // +0x08
-    int unk_0C;  // +0x0C
-    int unk_10;  // +0x10
-    int unk_14;  // +0x14
-    int unk_18;  // +0x18
-};
-
-struct FANTOMS_CARGO_BLOCK_1C
-{
-    int unk_1C;  // +0x1C
-    int unk_20;  // +0x20
-    int unk_24;  // +0x24
-    int unk_28;  // +0x28
-    int unk_2C;  // +0x2C
-    int unk_30;  // +0x30
-};
-
-struct FANTOMS_CARGO_BLOCK_34
-{
-    int unk_34[6];  // +0x34
-};
-
-// The calendar/time member embedded at +0xB0 of FantomShip.
-class FantomTime
-{
-public:
-    FantomTime();
-
-    virtual ~FantomTime()
-    {
-    }
-
-    FANTOMS_CARGO_BLOCK_04 unk_block04;  // +0x04
-    FANTOMS_CARGO_BLOCK_1C unk_block1C;  // +0x1C
-    FANTOMS_CARGO_BLOCK_34 unk_block34;  // +0x34
-    float unk_4C;                        // +0x4C
-    int unk_50;                          // +0x50
-    int unk_54;                          // +0x54
-    int unk_58;                          // +0x58
-    byte unk_5C[0x1C];                 // +0x5C .. +0x77
-};
-
-class FantomShip;
-
-struct FANTOMS_SHIP_BLOCK_08C
-{
-    byte unk_08C[4];         // +0x08C
-    dword *m_pMarqueStates;  // +0x090
-    byte unk_094[0x18];      // +0x094
-};
-
-struct FANTOMS_SHIP_BLOCK_178
-{
-    byte unk_178[0x20];  // +0x178
-    char name[0x20];     // +0x198
-    byte unk_1B8[0x0C];  // +0x1B8
-    int unk_1C4;         // +0x1C4
-    int m_nation;        // +0x1C8
-    int m_rankNum;       // +0x1CC
-    int unk_1D0;         // +0x1D0
-    int specialItems[128];  // +0x1D4
-    byte unk_3D4[0xDC];  // +0x3D4
-};
-
-struct FANTOMS_SHIP_BLOCK_4D4
-{
-    byte unk_4D4[4];        // +0x4D4
-    char shipName[0x20];    // +0x4D8
-    char filename[0x20];    // +0x4F8
-    int maxHp;              // +0x518
-    int hp;                 // +0x51C
-    float hpRatio;          // +0x520
-    int maxCrew;            // +0x524
-    int minCrew;            // +0x528
-    int crew;               // +0x52C
-    float crewRatio;        // +0x530
-    char cannonType[0x2C];  // +0x534
-    int goods[128];         // +0x560
-    byte unk_760[0x60];     // +0x760
-    int shipClass;          // +0x7C0
-};
-
-struct FANTOMS_SHIP_BLOCK_83C
-{
-    int traits[9];        // +0x83C
-    byte unk_860[0x1DC];  // +0x860
-};
-
-struct FANTOMS_SHIP_BLOCK_A3C
-{
-    int unk_A3C;         // +0xA3C
-    byte unk_A40[0x18];  // +0xA40
-};
-
-// One generated "fantom" ship (0xA60 bytes): Entity prefix, cargo member,
-// generated stat blocks and item-name table pointers.
-class FantomShip : public Entity
-{
-public:
-    FantomShip();
-
-    char *SetTables(char *goodsTable, char *specialTable);
-    BOOL SetName(const char *name);
-    int AddGood(const char *name, int count);
-    int RemoveGood(const char *name, int count);
-    int AddSpecial(const char *name, int count);
-
-    byte unk_004[0x80];                 // +0x004 .. +0x083
-    int m_nextRank;                     // +0x084
-    int m_levelUpPending;               // +0x088
-    FANTOMS_SHIP_BLOCK_08C unk_block08C;  // +0x08C .. +0x0AB
-    int unk_0AC;                          // +0x0AC
-    FantomTime m_time;                    // +0x0B0 .. +0x127
-    int unk_128;                        // +0x128
-    byte unk_12C[0x20];                 // +0x12C .. +0x14B
-    byte unk_14C[0x2C];                 // +0x14C .. +0x177
-    FANTOMS_SHIP_BLOCK_178 m_shipInfo;  // +0x178 .. +0x4AF
-    byte unk_4B0[0x24];                 // +0x4B0 .. +0x4D3
-    FANTOMS_SHIP_BLOCK_4D4 m_stats;     // +0x4D4 .. +0x7C3
-    byte unk_7C4[0x28];                 // +0x7C4 .. +0x7EB
-    byte unk_7EC[0x50];                 // +0x7EC .. +0x83B
-    FANTOMS_SHIP_BLOCK_83C m_traits;    // +0x83C .. +0xA3B
-    FANTOMS_SHIP_BLOCK_A3C unk_blockA3C;  // +0xA3C .. +0xA57
-    char *m_goodsTable;                   // +0xA58
-    char *m_specialTable;                 // +0xA5C
-};
+// Ships use the shared 0xA60 PLAYER layout and GAME_DATE calendar block.
 
 struct FANTOMS_MAP_EVENT
 {
@@ -189,18 +62,6 @@ struct FANTOMS_MAP_EVENT
     int m_ships[48];  // +0x0C (2 groups of 24)
     int unk_CC[6];    // +0xCC
     int m_flag;       // +0xE4
-};
-
-// Layout of the object referenced by message->reserved for map events.
-struct FANTOMS_SHIP_SOURCE
-{
-    byte unk_000[0x90];      // +0x000
-    dword *m_pMarqueStates;  // +0x090
-    byte unk_094[0x138];     // +0x094 .. +0x1CB
-    int m_rankNum;           // +0x1CC
-    byte unk_1D0[0x888];     // +0x1D0 .. +0xA57
-    char *m_goodsTable;   // +0xA58
-    char *m_specialTable;  // +0xA5C
 };
 
 // Shared floating constants (0x1000c110..0x1000c11f).
@@ -222,9 +83,9 @@ public:
     void LoadShipNames();
     dword GetShipName(int nation, char *result);
     void LoadGoods();
-    int CalcWeight(FantomShip *ship);
+    int CalcWeight(PLAYER *ship);
 
-    void AddCargo(FantomShip *ship, const char *name, int count)
+    void AddCargo(PLAYER *ship, const char *name, int count)
     {
         if (!ship)
             return;
@@ -252,7 +113,7 @@ public:
     int m_random20;             // +0xA42C4
     int m_shipIndex;            // +0xA42C8
     int m_maxWeight;            // +0xA42CC
-    FantomShip *m_ships[16];    // +0xA42D0 .. +0xA430F
+    PLAYER *m_ships[16];        // +0xA42D0 .. +0xA430F
     VAPI *m_api;                // +0xA4310
 };
 

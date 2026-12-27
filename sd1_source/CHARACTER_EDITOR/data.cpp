@@ -235,4 +235,4 @@ char g_december[9] = "December";
 char g_dateFormat[17] = "%s %d, %d, %d.%d";
 
 char g_textBuffer[0x104];
-CHARACTER_DATA g_characterData;
+PLAYER g_characterData;

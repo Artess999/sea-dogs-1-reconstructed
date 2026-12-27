@@ -2367,3 +2367,14 @@ would emit an extra base ctor/vtable/constructor wrapper and break the exact
 reference codegen. The 0x5C prefix fields now use the canonical `GAME_DATE` names
 (`m_unk_04[6]`, `m_unk_1C[6]`, `m_unk_34`, `m_minute`..`m_year`, `m_unk_4C`,
 `m_unk_50`..`m_unk_58`).
+
+## Shared 0xA60 player/ship canonicalization (2026-12-28)
+
+`NAVIGATOR_SHIP_DATA` was replaced by the canonical `COMMON_H` `PLAYER` class; its
+two methods remain in `i_clock.cpp` as `PLAYER::GetItemCount(const char *)` and
+`PLAYER::GetSkill(int)`. `NAV_CLOCK_MANAGER` stays module-local: it is the static
+global `g_clockManager` (0x10016F38) with its own vtable 0x10014320 and constructor
+at 0x10009AF0, never obtained from an engine player/ship pointer. Its 0xA60 layout
+mirrors `PLAYER` offsets but groups the clock member (`NAV_CLOCK` at +0xB0,
+0x78 bytes) and `m_clockState` at +0x178; there is no evidence it is the same
+object as the engine player/ship record, so it is an intentional exception.

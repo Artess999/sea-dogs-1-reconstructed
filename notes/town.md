@@ -2602,3 +2602,12 @@ The independent boundary audit (`docs/parser-boundary-audit-2026-12-26.md`; full
 Changed rows: `0x1001725e` ___crtGetStringTypeA, `0x100186b8` ___crtLCMapStringA.
 
 Canonical `--nolib` and `_full` reports were regenerated after the parser boundary fix.
+
+
+## Shared 0xA60 player/ship canonicalization (2026-12-28)
+
+`TWN_GAME_SHIP` and `TWN_TRADE_SHIP_VIEW` were replaced by the canonical
+`COMMON_H` `PLAYER` class; the four `TWN_GAME_SHIP` methods remain in `ship.cpp`
+as `PLAYER::*` and the trade helpers return `PLAYER *`. `TOWN_SHIP_MODEL_REF`
+remains a small 0x5FC model-filename overlay used only by `TWN_FindShipIndex` /
+`TWN_FindShipIndexLocal` (not a ~0xA60 player view), so it is left local.

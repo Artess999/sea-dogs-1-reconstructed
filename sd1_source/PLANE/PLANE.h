@@ -7,6 +7,7 @@
 #include "d_types.h"
 #include "idf_reader.h"
 #include "entity.h"
+#include "player_types.h"
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
@@ -25,12 +26,10 @@ struct PLANE_GAME_OBJ
     byte m_flags;        // +0x040 creation flag (bit 2)
 };
 
-struct PLANE_SHIP;
-
 struct PLANE_ENTITY
 {
     byte pad_000[0x50];  // +0x000 .. +0x04F
-    PLANE_SHIP *m_ship;  // +0x050 ship state pointer
+    PLAYER *m_ship;      // +0x050 ship state pointer
     byte pad_054[0x50];  // +0x054 .. +0x0A3
     float m_forwardScale;  // +0x0A4 forward velocity scale
     byte pad_0A8[4];     // +0x0A8 .. +0x0AB
@@ -46,42 +45,7 @@ struct PLANE_ENTITY
     dword unk_1E0;       // +0x1E0 result value
 };
 
-struct PLANE_SHIP
-{
-    byte pad_000[0x90];      // +0x000 .. +0x08F
-    int *m_sideFlagsPtr;     // +0x090 side relation table pointer
-    byte pad_094[0x18];      // +0x094 .. +0x0AB
-    byte m_flags;            // +0x0AC ship flags (bit 1)
-    byte pad_0AD[0x83];      // +0x0AD .. +0x12F
-    PLANE_SHIP *m_group[7];  // +0x130 .. +0x14B
-    byte pad_14C[0x70];      // +0x14C .. +0x1BB
-    dword m_shipId;          // +0x1BC current ship id
-    byte pad_1C0[4];         // +0x1C0 .. +0x1C3
-    dword m_shipCategory;    // +0x1C4 ship category
-    dword m_side;            // +0x1C8 faction id
-    byte pad_1CC[0x20C];     // +0x1CC .. +0x3D7
-    dword m_reputationScore;  // +0x3D8 reputation score
-    byte pad_3DC[0x140];     // +0x3DC .. +0x51B
-    int m_strength;          // +0x51C ship strength / crew value
-    byte pad_520[0x0C];      // +0x520 .. +0x52B
-    int m_crewCur;           // +0x52C current crew
-    float m_crewRatio;       // +0x530 crew ratio (Grapes ammo gate)
-    char m_ammoName[0x2C];   // +0x534 .. +0x55F loaded ammo name
-    int m_goods[128];        // +0x560 .. +0x75F goods counts
-    byte pad_760[0x60];      // +0x760 .. +0x7BF
-    dword m_shipClass;       // +0x7C0 ship class (7 = special)
-    byte pad_7C4[8];         // +0x7C4 .. +0x7CB
-    int unk_7CC;             // +0x7CC
-    float unk_7D0;           // +0x7D0
-    byte pad_7D4[4];         // +0x7D4 .. +0x7D7
-    float unk_7D8;           // +0x7D8
-    int unk_7DC;             // +0x7DC
-    float unk_7E0;           // +0x7E0
-    byte pad_7E4[0x14];      // +0x7E4 .. +0x7F7
-    float m_rigRatio;        // +0x7F8 (Knippels ammo gate)
-
-    int GetSlot(int index);  // +0x10003930
-};
+// Ship logic objects use the shared 0xA60 PLAYER layout.
 
 struct PLANE_CANNON
 {
@@ -104,7 +68,7 @@ struct PLANE_AMMO
 struct PLANE_RECORD
 {
     int m_id;            // +0x00 entity id (-1 empty)
-    PLANE_SHIP *m_ship;  // +0x04 ship state
+    PLAYER *m_ship;      // +0x04 ship state
     dword unk_08;        // +0x08
     dword m_flags;       // +0x0C
     int m_issued;        // +0x10 order issued this tick
@@ -177,7 +141,7 @@ public:
     SERVICE *m_renderService;       // +0x160
     int m_mode;                     // +0x164
     int m_targetCursor;             // +0x168
-    PLANE_SHIP *m_currentShip;      // +0x16C current ship state
+    PLAYER *m_currentShip;          // +0x16C current ship state
     int *m_sideFlags;               // +0x170 current ship side flags array
     PLANE_CANNON m_cannons[3];      // +0x174 .. +0x263
     PLANE_AMMO m_ammo[4];           // +0x264 .. +0x3A3

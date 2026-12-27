@@ -12,6 +12,7 @@
 #include "idf_reader.h"
 #include "log.h"
 #include "entity.h"
+#include "player_types.h"
 #include "engine_views.h"
 #include "message.h"
 #include "service.h"
@@ -85,15 +86,13 @@ public:
     RECT m_srcRect;            // +0xE8 .. +0xF7
 };
 
-struct SQC_SHIP_OBJECT;
-
 // The 12-face ship status icon (0x20C bytes).
 class ICON_HP
 {
 public:
     ICON_HP();
     int Setup(int texture, RECT rc, RECT texRect, SERVICE *service);
-    int SetupEx(SQC_SHIP_OBJECT *ship, int texture, RECT rc, SERVICE *service, RECT texRect, RECT srcRect);
+    int SetupEx(PLAYER *ship, int texture, RECT rc, SERVICE *service, RECT texRect, RECT srcRect);
     void SetRect(const RECT *rc);
     void Realize();
     void Update();
@@ -115,73 +114,7 @@ public:
     dword m_state;              // +0x208
 };
 
-// The engine ship object / system data block.
-struct SQC_SHIP_OBJECT
-{
-    int FindSquadMember(long memberRef);
-    dword GetItemCount(int index);
-    dword GetGoodCount(int index);
-    int FindGoodIndex(const char *name);
-    dword GetGoodCountByName(const char *name);
-    int FindItemIndex(const char *name);
-    dword GetItemCountByName(const char *name);
-
-    long GetId() const
-    {
-        return m_id;
-    }
-
-    byte pad_000[0x94];             // +0x000 .. +0x093
-    int m_stateFlags;               // +0x094 command availability flags
-    SQC_SHIP_OBJECT *m_targetShip;  // +0x098
-    byte pad_09C[0x10];             // +0x09C .. +0x0AB
-    dword m_state;                  // +0x0AC
-    byte pad_0B0[0x07C];            // +0x0B0 .. +0x12B
-    long m_squadMembers[8];         // +0x12C .. +0x14B
-    byte pad_14C[0x70];             // +0x14C .. +0x1BB
-    long m_id;                      // +0x1BC
-    int m_hp;                       // +0x1C0
-    int unk_1C4;                    // +0x1C4
-    int m_nation;                   // +0x1C8 nation
-    byte pad_1CC[0x08];             // +0x1CC .. +0x1D3
-    dword m_items[0x80];            // +0x1D4 .. +0x3D3
-    byte pad_3D4[0x94];             // +0x3D4 .. +0x467
-    byte m_location[0x48];          // +0x468 .. +0x4AF location payload (PLAYER_LOCATION)
-    byte pad_4B0[0x08];             // +0x4B0 .. +0x4B7
-
-    union
-    {
-        dword m_viewState;  // +0x4B8
-
-        struct
-        {
-            byte m_viewState_lo;  // +0x4B8
-            byte m_viewMode;      // +0x4B9
-            byte unk_4BA;         // +0x4BA
-            byte unk_4BB;         // +0x4BB
-        };
-    };
-
-    byte pad_4BC[0x3C];          // +0x4BC .. +0x4F7
-    char m_model[0x24];          // +0x4F8 .. +0x51B ship model filename (and trailing dword)
-    dword m_hullCur;             // +0x51C
-    float m_hullRatio;           // +0x520
-    int m_crewMax;               // +0x524
-    dword unk_528;               // +0x528
-    int m_crewCur;               // +0x52C
-    float m_crewRatio;           // +0x530
-    byte m_cannonType;           // +0x534 first byte of the cannon type name
-    byte pad_535[0x2B];          // +0x535 .. +0x55F
-    dword m_goods[0x80];         // +0x560 .. +0x75F
-    byte pad_760[0x94];          // +0x760 .. +0x7F3
-    float m_curRig;              // +0x7F4
-    float m_rigRatio;            // +0x7F8
-    byte pad_7FC[0x25C];         // +0x7FC .. +0xA57
-    char (*m_goodsNames)[0x20];  // +0xA58
-    char (*m_itemNames)[0x20];   // +0xA5C
-};
-
-typedef SQC_SHIP_OBJECT SQC_SYSTEM;
+// Engine ship/system data uses the shared 0xA60 PLAYER layout.
 
 struct SQC_ENTITY
 {
@@ -189,7 +122,7 @@ struct SQC_ENTITY
     dword unk_04;             // +0x004
     dword unk_08;             // +0x008
     byte pad_0C[0x44];        // +0x00C .. +0x04F
-    SQC_SHIP_OBJECT *m_ship;  // +0x050
+    PLAYER *m_ship;           // +0x050
 };
 
 // The ship-info panel (0x224 bytes in the control object).
@@ -198,14 +131,14 @@ class SQC_SHIP_INFO
 public:
     ~SQC_SHIP_INFO();
     int Init(VAPI *api, SERVICE *service);
-    void SetSystem(SQC_SYSTEM *system);
+    void SetSystem(PLAYER *system);
     void Draw(RECT *rc);
     void SetFormat(const char *text);
 
     VAPI *m_api;           // +0x000
     SERVICE *m_service;    // +0x004
     char m_format[0x100];  // +0x008 .. +0x107
-    SQC_SYSTEM *m_system;  // +0x108
+    PLAYER *m_system;      // +0x108
     SQC_QUAD m_quad;       // +0x10C .. +0x203
     int m_texture;         // +0x204
     long m_font;           // +0x208
@@ -261,13 +194,13 @@ class SQC_SHIP_DATA
 public:
     SQC_SHIP_DATA();
     ~SQC_SHIP_DATA();
-    int Init(SQC_SHIP_OBJECT *ship, SERVICE *service, VAPI *api);
+    int Init(PLAYER *ship, SERVICE *service, VAPI *api);
     int Draw(RECT *rc);
     dword SetSelected(dword selected);
 
     SERVICE *m_service;       // +0x000
     VAPI *m_api;              // +0x004
-    SQC_SHIP_OBJECT *m_ship;  // +0x008
+    PLAYER *m_ship;           // +0x008
     SQC_QUAD m_quad1;         // +0x00C .. +0x103
     SQC_QUAD m_quad2;         // +0x104 .. +0x1FB
     SQC_QUAD m_quad3;         // +0x1FC .. +0x2F3
@@ -278,13 +211,13 @@ public:
     char m_class[0x20];       // +0x310 .. +0x32F
     dword unk_330;            // +0x330
     int m_actionIndex;        // +0x334
-    SQC_SHIP_OBJECT *m_target;  // +0x338 target ship pointer
+    PLAYER *m_target;         // +0x338 target ship pointer
 };
 
 class SQC_ENTRY
 {
 public:
-    SQC_SHIP_OBJECT *m_ship;  // +0x000
+    PLAYER *m_ship;           // +0x000
     long m_shipId;            // +0x004
     dword m_active;           // +0x008
     dword unk_00C[3];         // +0x00C .. +0x017
@@ -334,7 +267,7 @@ public:
     dword unk_08;                       // +0x008
     dword m_flags;                      // +0x00C
     byte pad_10[0x40];                  // +0x010 .. +0x04F
-    SQC_SHIP_OBJECT *m_playerShip;      // +0x050
+    PLAYER *m_playerShip;               // +0x050
     byte pad_54[0x30];                  // +0x054 .. +0x083
     VAPI *m_api;                        // +0x084
     SQC_DISPATCH *m_dispatch;           // +0x088

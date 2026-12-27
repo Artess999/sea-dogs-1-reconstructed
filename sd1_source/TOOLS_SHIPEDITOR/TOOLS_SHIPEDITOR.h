@@ -10,6 +10,7 @@
 #include "game_data.h"
 #include "idf.h"
 #include "entity.h"
+#include "player_types.h"
 #include "message.h"
 #include "vapi.h"
 #include "TOOLS_SHIPEDITOR_strings.h"
@@ -42,88 +43,7 @@ public:
     byte m_pad_33884[4];  // +0x33884 .. +0x33887
 };
 
-// ---------------------------------------------------------------------------
-// Editor state helper objects (global at 0x100453C8).
-// ---------------------------------------------------------------------------
-struct SHIP_EDITOR_BODY
-{
-    byte pad00[0x44];            // +0x178 .. +0x1BB
-    long m_handle;               // +0x1BC
-    dword unk_1C0;               // +0x1C0
-    dword unk_1C4;               // +0x1C4
-    dword unk_1C8;               // +0x1C8
-    int m_playerSkill;           // +0x1CC (player skill)
-    dword unk_1D0;               // +0x1D0
-    int m_itemCounts[128];       // +0x1D4 .. +0x3D3
-    byte pad3D4[0x338 - 0x25C];  // +0x3D4 .. +0x4AF
-};
-
-struct SHIP_EDITOR_STATE_DATA
-{
-    byte pad00[4];           // +0x4D4 .. +0x4D7
-    char profileName[0x20];  // +0x4D8 .. +0x4F7
-    char shipFile[0x20];     // +0x4F8 .. +0x517
-    int m_hitPoints;         // +0x518 (ship hit points)
-    int m_hullValue;         // +0x51C (hull value)
-    float m_hullRatio;       // +0x520 (hull ratio)
-    int m_maxCrew;           // +0x524 (ship max crew)
-    int m_minCrew;           // +0x528 (ship min crew)
-    int m_crewValue;         // +0x52C (crew value)
-    float m_crewRatio;       // +0x530 (crew ratio)
-    byte pad534[0x20];       // +0x534 .. +0x553
-    int m_weaponType;        // +0x554 (weapon type)
-    byte pad558[8];          // +0x558 .. +0x55F
-    int m_itemCounts[128];   // +0x560 .. +0x75F
-    byte pad760[0x60];       // +0x760 .. +0x7BF
-    int m_shipClass;         // +0x7C0 (ship class)
-};
-
-struct SHIP_EDITOR_TAIL
-{
-    dword unk_A3C;   // +0xA3C
-    byte pad[0x18];  // +0xA40 .. +0xA57
-};
-
-struct SHIP_EDITOR_SKILLS
-{
-    byte pad00[0x0C];  // +0x4B0 .. +0x4BB
-    int m_soldierSkill;      // +0x4BC (soldier skill)
-    int m_cannoneerSkill;    // +0x4C0 (cannoneer skill)
-    int m_sailorSkill;       // +0x4C4 (sailor skill)
-    float m_soldierValue;    // +0x4C8
-    float m_cannoneerValue;  // +0x4CC
-    float m_sailorValue;     // +0x4D0
-};
-
-class SHIP_EDITOR_STATE : public Entity
-{
-public:
-    SHIP_EDITOR_STATE();
-
-    void SetTables(void *goods, void *items);
-    int GetGoodsCount(const char *name);
-    int AddGoodsCount(const char *name, int delta);
-
-    byte m_pad04[0x80];              // +0x004 .. +0x083
-    dword unk_84;                    // +0x084 (3000)
-    dword unk_88;                    // +0x088
-    byte unk_8C[0x20];               // +0x08C .. +0x0AB
-    dword unk_AC;                    // +0x0AC
-    GAME_DATE m_time;                // +0x0B0 .. +0x10B
-    byte m_pad10C[0x1C];             // +0x10C .. +0x127
-    dword unk_128;                   // +0x128
-    byte m_links[0x20];              // +0x12C .. +0x14B
-    byte m_pad14C[0x2C];             // +0x14C .. +0x177
-    SHIP_EDITOR_BODY m_body;         // +0x178 .. +0x4AF
-    SHIP_EDITOR_SKILLS m_skills;     // +0x4B0 .. +0x4D3
-    SHIP_EDITOR_STATE_DATA m_state;  // +0x4D4 .. +0x7C3
-    byte m_pad7C4[0x28];             // +0x7C4 .. +0x7EB
-    byte unk_7EC[0x50];              // +0x7EC .. +0x83B
-    byte unk_83C[0x200];             // +0x83C .. +0xA3B
-    SHIP_EDITOR_TAIL m_tail;         // +0xA3C .. +0xA57
-    char *m_goodsTable;              // +0xA58
-    char *m_itemsTable;              // +0xA5C
-};
+// Editor state uses the shared 0xA60 PLAYER layout.
 
 // ---------------------------------------------------------------------------
 // Main ship editor entity (0x28E18 bytes).
@@ -199,7 +119,7 @@ public:
 
 extern int g_eventOwner;
 extern SHIP_EDITOR_WORLD_DATA g_world;
-extern SHIP_EDITOR_STATE g_shipEditorState;
+extern PLAYER g_shipEditorState;
 extern char g_goods[128][0x20];
 extern char g_items[128][0x20];
 extern char g_emptyText1[4];

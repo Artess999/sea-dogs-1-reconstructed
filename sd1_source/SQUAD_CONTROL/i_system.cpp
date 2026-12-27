@@ -2,56 +2,56 @@
 #include <string.h>
 #include "SQUAD_CONTROL.h"
 
-int SQC_SHIP_OBJECT::FindSquadMember(long memberRef)
+int PLAYER::FindSquadMember(long memberRef)
 {
     for (int i = 0; i < 8; ++i)
     {
-        if (m_squadMembers[i] == 0 && i != 0)
+        if ((long)m_children[i] == 0 && i != 0)
             break;
-        if (memberRef == m_squadMembers[i])
+        if (memberRef == (long)m_children[i])
             return i;
     }
     return -1;
 }
 
-dword SQC_SHIP_OBJECT::GetItemCount(int index)
+dword PLAYER::GetItemCount(int index)
 {
     if (index < 0 || index >= 0x80)
         return 0;
-    return m_items[index];
+    return m_profile.m_items[index];
 }
 
-dword SQC_SHIP_OBJECT::GetGoodCount(int index)
+dword PLAYER::GetGoodCount(int index)
 {
     if (index < 0 || index >= 0x80)
         return 0;
-    return m_goods[index];
+    return m_ship.m_goods[index];
 }
 
-int SQC_SHIP_OBJECT::FindGoodIndex(const char *name)
+int PLAYER::FindGoodIndex(const char *name)
 {
-    if (m_goodsNames)
+    if (m_goodsTypeNames)
     {
         for (int i = 0; i < 0x80; ++i)
         {
-            if (!m_goodsNames[i])
+            if (!m_goodsTypeNames[i])
                 break;
-            if (_stricmp(name, m_goodsNames[i]) == 0)
+            if (_stricmp(name, m_goodsTypeNames[i]) == 0)
                 return i;
         }
     }
     return -1;
 }
 
-int SQC_SHIP_OBJECT::FindItemIndex(const char *name)
+int PLAYER::FindItemIndex(const char *name)
 {
-    if (m_itemNames)
+    if (m_itemTypeNames)
     {
         for (int i = 0; i < 0x80; ++i)
         {
-            if (!m_itemNames[i])
+            if (!m_itemTypeNames[i])
                 break;
-            if (_stricmp(name, m_itemNames[i]) == 0)
+            if (_stricmp(name, m_itemTypeNames[i]) == 0)
                 return i;
         }
     }

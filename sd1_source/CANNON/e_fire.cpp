@@ -139,7 +139,7 @@ void CANNON::FireSingleCannon(long idx)
 
         m_soundService->PlaySoundByName(g_strSfire, (dword)&shotPosition, 0);
         if (m_manualAim)
-            m_api->Send_Message(0x666, m_ship->m_entityId, m_id, g_strFormatFf, 0.3f, 0.02f);
+            m_api->Send_Message(0x666, m_ship->m_profile.m_nodeHandle, m_id, g_strFormatFf, 0.3f, 0.02f);
 
         m_guns[idx].m_active = 0;
         m_borts[m_guns[idx].m_bort].m_reloadTimer =
@@ -178,7 +178,7 @@ void CANNON::Fire()
         int iterIdx;
         {
             int friendlyObjectId;
-            CANNON_SHIP *allyVessel;
+            PLAYER *allyVessel;
             dword aimMessage;
             int targetNation;
             byte bufferHitA[16];
@@ -187,13 +187,13 @@ void CANNON::Fire()
             int targetSide;
             float targetSpan;
             int shipId;
-            CANNON_SHIP *ship;
-            CANNON_SHIP *struckObject;
+            PLAYER *ship;
+            PLAYER *struckObject;
             CANNON_ENTITY *eventUnit;
             int shipIdentifier;
             CVECTOR fortShotOrigin;
             float rawBearingAngle;
-            CANNON_SHIP *targetShipData;
+            PLAYER *targetShipData;
             float yaw;
             float radius;
             int filterSize;
@@ -208,15 +208,16 @@ void CANNON::Fire()
             CANNON_ENTITY *target;
             char surfaceNormal[12];
 
-            if (m_planeId > 0 && m_ship->m_isPlayer != 1)
+            if (m_planeId > 0 && m_ship->m_profile.m_isPlayer != 1)
             {
-                traceOut[1] = (dword)m_api->Send_Message(2300, m_planeId, m_id, g_strFormatL_4, m_ship->m_entityId);
+                traceOut[1] =
+                    (dword)m_api->Send_Message(2300, m_planeId, m_id, g_strFormatL_4, m_ship->m_profile.m_nodeHandle);
                 if (!traceOut[1] || (((CANNON_HIT_RECORD *)traceOut[1])->m_flags & 6))
                     return;
             }
 
             didFire = 0;
-            shells = (int)m_ship->GetItemCount(m_ship->m_ammoName);
+            shells = (int)m_ship->GetItemCount(m_ship->m_ship.m_ammoName);
             cameraObj = (CANNON_ENTITY *)m_api->GetEntity(m_cameraId);
             if (!cameraObj)
                 return;
@@ -224,12 +225,12 @@ void CANNON::Fire()
             if (!m_manualAim)
             {
                 GetMaximumDistance();
-                sourceEntity = (CANNON_ENTITY *)m_api->GetEntity((dword)m_ship->m_entityId);
+                sourceEntity = (CANNON_ENTITY *)m_api->GetEntity((dword)m_ship->m_profile.m_nodeHandle);
                 if (!sourceEntity)
                     return;
                 for (index = 0; index < m_targetCount; ++index)
                 {
-                    if ((dword)m_ship->m_entityId == m_targets[index].id)
+                    if ((dword)m_ship->m_profile.m_nodeHandle == m_targets[index].id)
                         continue;
                     targetEntity = (CANNON_ENTITY *)m_api->GetEntity(m_targets[index].id);
                     if (!targetEntity)
@@ -252,8 +253,8 @@ void CANNON::Fire()
                     if (GetMaximumDistance(bort) < targetSpan)
                         continue;
 
-                    if (m_gunReadyTimer <= 0 && !didFire && m_ship->m_isPlayer == 1 && m_borts[bort].m_reloadTimer > 0
-                        && !m_soundService->IsSoundPlaying(g_strGnr))
+                    if (m_gunReadyTimer <= 0 && !didFire && m_ship->m_profile.m_isPlayer == 1
+                        && m_borts[bort].m_reloadTimer > 0 && !m_soundService->IsSoundPlaying(g_strGnr))
                     {
                         m_gunReadyTimer = 4000;
                         m_soundService->PlaySoundByName(g_strGnr_2, 0, 0);
@@ -280,7 +281,7 @@ void CANNON::Fire()
                     if (filterList[filterSize] != 0xFFFFFFFF)
                         ++filterSize;
                     filterList[filterSize++] = 0xFFFFFFFF;
-                    filterList[filterSize++] = (dword)m_ship->m_entityId;
+                    filterList[filterSize++] = (dword)m_ship->m_profile.m_nodeHandle;
                     filterList[filterSize++] = 0xFFFFFFFF;
 
                     struckObject = 0;
@@ -290,7 +291,7 @@ void CANNON::Fire()
                         <= 1.0f)
                     {
                         struckObject = ((CANNON_ENTITY *)m_api->GetEntity(traceOut[0]))->m_ship;
-                        if (struckObject && isEnemy((long)struckObject->m_entityId))
+                        if (struckObject && isEnemy((long)struckObject->m_profile.m_nodeHandle))
                         {
                             if (targetSpan <= m_borts[bort].m_targetDistance)
                             {
@@ -317,7 +318,7 @@ void CANNON::Fire()
                                     }
                                 }
                                 aimMessage = (dword)m_api->Send_Event_For_Reply(
-                                    2007, m_ship->m_entityId, 0, g_strFormatLl_2, 5, m_targets[index].id);
+                                    2007, m_ship->m_profile.m_nodeHandle, 0, g_strFormatLl_2, 5, m_targets[index].id);
                                 eventUnit = (CANNON_ENTITY *)m_api->GetEntity((dword)m_planeId);
                                 if (eventUnit)
                                     eventUnit->ProcessMessage((LPBYTE)aimMessage);
@@ -368,7 +369,7 @@ void CANNON::Fire()
                                     m_guns[index].m_timer = rand() % m_fireDelayMax;
                                 }
                             }
-                            fortMessage = (dword)m_api->Send_Event_For_Reply(2007, m_ship->m_entityId, 0,
+                            fortMessage = (dword)m_api->Send_Event_For_Reply(2007, m_ship->m_profile.m_nodeHandle, 0,
                                                                              g_strFormatLl_3, 5, m_fortCannonId);
                             fortTargetPlane = (CANNON_ENTITY *)m_api->GetEntity((dword)m_planeId);
                             if (fortTargetPlane)
@@ -378,7 +379,7 @@ void CANNON::Fire()
                 }
             }
 
-            if (m_ship->m_isPlayer == 1 && !didFire && m_manualAim)
+            if (m_ship->m_profile.m_isPlayer == 1 && !didFire && m_manualAim)
             {
                 rawBearingAngle = BearingRaw(m_matrix[14], m_matrix[12], m_aimPointZ, m_aimPointX);
                 yaw = NormalizeAngleF(cameraObj->m_axisY - m_axes[1]);
@@ -426,34 +427,34 @@ void CANNON::Fire()
                         targetShipData = target->m_ship;
                         if (m_teamFlags && targetShipData)
                         {
-                            targetNation = targetShipData->m_nation;
+                            targetNation = targetShipData->m_profile.m_nation;
                             m_teamFlags[targetNation] = 2;
                         }
-                        myNation = m_ship->m_nation;
+                        myNation = m_ship->m_profile.m_nation;
                         if (myNation != 1)
                         {
-                            targetSide = targetShipData->m_nation;
+                            targetSide = targetShipData->m_profile.m_nation;
                             if (targetSide == myNation)
                             {
-                                shipIdentifier = targetShipData->m_entityId;
+                                shipIdentifier = targetShipData->m_profile.m_nodeHandle;
                                 if (!isFriend((long)shipIdentifier))
                                 {
                                     sprintf(buffer, g_strFormatFlagShipStr,
-                                            m_world.m_nations[targetShipData->m_nation].m_name);
+                                            m_world.m_nations[targetShipData->m_profile.m_nation].m_name);
                                     VAPI_SEND_MESSAGE_OF(m_dispatch)(m_dispatch, 0x323, 5, 0, g_strFormatS_3,
                                                                      strlen(buffer) + 1, buffer);
                                     ship = m_ship;
-                                    ship->m_nation = 1;
-                                    shipId = ship->m_entityId;
+                                    ship->m_profile.m_nation = 1;
+                                    shipId = ship->m_profile.m_nodeHandle;
                                     if (shipId >= 0)
                                         VAPI_SEND_MESSAGE_OF(m_dispatch2)(m_dispatch2, 0x669, shipId, 0, 0);
                                     for (index = 1; index < 8; ++index)
                                     {
-                                        allyVessel = m_ship->m_friends[index];
+                                        allyVessel = m_ship->m_children[index];
                                         if (allyVessel)
                                         {
-                                            allyVessel->m_nation = 1;
-                                            friendlyObjectId = allyVessel->m_entityId;
+                                            allyVessel->m_profile.m_nation = 1;
+                                            friendlyObjectId = allyVessel->m_profile.m_nodeHandle;
                                             if (friendlyObjectId >= 0)
                                                 VAPI_SEND_MESSAGE_OF(m_dispatch2)(m_dispatch2, 0x669, friendlyObjectId,
                                                                                   0, 0);
@@ -464,8 +465,8 @@ void CANNON::Fire()
                             }
                         }
                     }
-                    manualSignal = (dword)m_api->Send_Event_For_Reply(2007, m_ship->m_entityId, 0, g_strFormatLl_4, 5,
-                                                                      m_aimTargetId);
+                    manualSignal = (dword)m_api->Send_Event_For_Reply(2007, m_ship->m_profile.m_nodeHandle, 0,
+                                                                      g_strFormatLl_4, 5, m_aimTargetId);
                     manualEntity = (CANNON_ENTITY *)m_api->GetEntity((dword)m_planeId);
                     if (manualEntity)
                         manualEntity->ProcessMessage((LPBYTE)manualSignal);

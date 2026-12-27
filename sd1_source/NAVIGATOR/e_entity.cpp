@@ -533,11 +533,11 @@ long NAVIGATOR::Execute(dword delta)
     int i, k;
 
     if (!m_ui.m_currentShip)
-        m_ui.m_currentShip = (NAVIGATOR_SHIP_DATA *)m_dispatch->Send_Message(3013, 5, 0, 0);
+        m_ui.m_currentShip = (PLAYER *)m_dispatch->Send_Message(3013, 5, 0, 0);
     if (m_ui.m_currentShip)
     {
-        dword viewMode = m_ui.m_currentShip->m_viewMode;
-        dword entityId = m_ui.m_currentShip->m_entityId;
+        dword viewMode = m_ui.m_currentShip->m_shipSkills.m_viewState;
+        dword entityId = m_ui.m_currentShip->m_profile.m_nodeHandle;
         int currentId = m_map.m_currentId;
         m_map.m_mapMode = ByteToInt(viewMode);
         if (entityId != (dword)currentId)
@@ -561,12 +561,12 @@ long NAVIGATOR::Execute(dword delta)
                 dword flags = e->unk_40;
                 if ((flags & 4) && (flags & 9) == 0)
                 {
-                    NAVIGATOR_SHIP_DATA *ts = ((NAVIGATOR_SHIP_DATA *)e->m_player);
+                    PLAYER *ts = ((PLAYER *)e->m_player);
                     if (ts)
                     {
-                        if ((ts->m_boardingFlags & 2) == 0)
+                        if ((ts->m_stateByte & 2) == 0)
                         {
-                            if (ts->m_shipCategory != 1 || (m_map.m_targets[i].m_eventFlags & 1) != 0)
+                            if (ts->m_profile.m_isPlayer != 1 || (m_map.m_targets[i].m_eventFlags & 1) != 0)
                             {
                                 if (m_ui.m_nearestTargetDist > 220.0f)
                                 {
@@ -584,34 +584,35 @@ long NAVIGATOR::Execute(dword delta)
                         }
                         if (m_dispatch)
                         {
-                            if ((ts->m_boardingFlags & 2) == 0)
+                            if ((ts->m_stateByte & 2) == 0)
                             {
                                 if ((m_map.m_targets[i].m_eventFlags & 2) == 0)
                                 {
                                     m_map.m_targets[i].m_eventFlags |= 2;
-                                    if (m_ui.m_currentShip->m_abordageResults && ts->m_nation != 1)
+                                    if (m_ui.m_currentShip->m_pointers.m_abordageResults && ts->m_profile.m_nation != 1)
                                     {
                                         int found = 0;
                                         for (k = 0; k < 8; ++k)
                                         {
-                                            if (ts->m_flagship == m_ui.m_currentShip->m_abordageShips[i])
+                                            if (ts->m_pointers.m_flagship == m_ui.m_currentShip->m_children[i])
                                             {
                                                 found = 1;
                                                 break;
                                             }
                                         }
-                                        if (ts->m_flagship == m_ui.m_currentShip || found)
-                                            m_ui.m_currentShip->m_abordageResults[ts->m_nation] = 2;
+                                        if (ts->m_pointers.m_flagship == m_ui.m_currentShip || found)
+                                            m_ui.m_currentShip->m_pointers.m_abordageResults[ts->m_profile.m_nation] =
+                                                2;
                                     }
-                                    if (ts->m_shipCategory != 2)
+                                    if (ts->m_profile.m_isPlayer != 2)
                                         m_dispatch->Send_Message(21, 5, 0, g_targetNotifyEventFormat, 2011, ts);
                                 }
                             }
                         }
-                        if ((ts->m_boardingFlags & 1) == 0)
+                        if ((ts->m_stateByte & 1) == 0)
                         {
-                            m_api->ExecuteChain(ts->m_entityId);
-                            m_api->DeleteEntity(ts->m_entityId);
+                            m_api->ExecuteChain(ts->m_profile.m_nodeHandle);
+                            m_api->DeleteEntity(ts->m_profile.m_nodeHandle);
                         }
                     }
                 }
@@ -632,7 +633,7 @@ long NAVIGATOR::Execute(dword delta)
             int id = (int)m_api->FindEntityByName(g_fortCannonEntityNameLifecycle, 0);
             m_map.m_fortCannonId = id;
             if (CanTarget(id))
-                m_ui.m_currentShip->m_statusFlags |= 0x20;
+                m_ui.m_currentShip->m_pointers.m_stateFlags |= 0x20;
         }
         int fortTimer = m_map.m_fortEventTimer - (int)delta;
         m_map.m_fortEventTimer = fortTimer;
@@ -646,14 +647,15 @@ long NAVIGATOR::Execute(dword delta)
             {
                 m_map.m_fortEventState = 1;
             }
-            else if ((NAVIGATOR_SHIP_DATA *)fortEnt->m_player)
+            else if ((PLAYER *)fortEnt->m_player)
             {
-                int idx = ((NAVIGATOR_SHIP_DATA *)fortEnt->m_player)->m_nation;
+                int idx = ((PLAYER *)fortEnt->m_player)->m_profile.m_nation;
                 if (idx < 0)
                 {
                     m_map.m_fortEventState = 1;
                 }
-                else if (m_ui.m_currentShip->m_abordageResults && m_ui.m_currentShip->m_abordageResults[idx] != 2)
+                else if (m_ui.m_currentShip->m_pointers.m_abordageResults
+                         && m_ui.m_currentShip->m_pointers.m_abordageResults[idx] != 2)
                 {
                     m_map.m_fortEventState = 1;
                 }
@@ -723,7 +725,7 @@ long NAVIGATOR::Execute(dword delta)
                             {
                                 for (k = 0; k < 8; ++k)
                                 {
-                                    if (m_ui.m_currentShip->m_abordageShips[k] == ((NAVIGATOR_SHIP_DATA *)e->m_player))
+                                    if (m_ui.m_currentShip->m_children[k] == ((PLAYER *)e->m_player))
                                         break;
                                 }
                                 if (k == 8)
@@ -742,20 +744,20 @@ long NAVIGATOR::Execute(dword delta)
                         SHIP_API *e = (SHIP_API *)m_api->GetEntity((dword)m_map.m_targets[i].id);
                         if (e && (e->unk_40 & 0xC))
                         {
-                            NAVIGATOR_SHIP_DATA *ts = ((NAVIGATOR_SHIP_DATA *)e->m_player);
-                            if (ts && ts->m_shipClass != 7)
+                            PLAYER *ts = ((PLAYER *)e->m_player);
+                            if (ts && ts->m_ship.m_shipClass != 7)
                             {
                                 float dx = e->m_value[0] - cur->m_value[0];
                                 float dz = e->m_value[2] - cur->m_value[2];
                                 float dist = dz * dz + dx * dx;
-                                if (((e->unk_40 & 4) || (m_ui.m_currentShip->m_statusFlags & 0x10) == 0)
+                                if (((e->unk_40 & 4) || (m_ui.m_currentShip->m_pointers.m_stateFlags & 0x10) == 0)
                                     && m_ui.m_nearestTargetDist > dist)
                                 {
                                     m_ui.m_nearestTargetDist = dist;
                                 }
                                 if (m_ui.m_nearestTargetDist < 220.0f && m_world.m_targetScanTimer <= 0)
                                 {
-                                    UpdateModeText(1, (int)ts->m_nation);
+                                    UpdateModeText(1, (int)ts->m_profile.m_nation);
                                     m_world.m_targetScanTimer = 700;
                                 }
                                 m_ui.m_boardingSkill = 0;
@@ -792,17 +794,17 @@ long NAVIGATOR::Execute(dword delta)
                                                > 0.82)
                                     {
                                         m_ui.m_targetMode = 2;
-                                        m_ui.m_selectedTargetShip = ((NAVIGATOR_SHIP_DATA *)e->m_player);
+                                        m_ui.m_selectedTargetShip = ((PLAYER *)e->m_player);
                                         if (m_ui.m_selectedTargetShip
-                                            && CanTarget(m_ui.m_selectedTargetShip->m_entityId))
+                                            && CanTarget(m_ui.m_selectedTargetShip->m_profile.m_nodeHandle))
                                         {
-                                            float ourCrewPower = (float)(m_ui.m_currentShip->m_crewCount
+                                            float ourCrewPower = (float)(m_ui.m_currentShip->m_ship.m_crewCur
                                                                          * (m_ui.m_currentShip->GetSkill(6) + 1));
                                             float enemyCrewPower =
-                                                (float)(m_ui.m_selectedTargetShip->m_crewCount
+                                                (float)(m_ui.m_selectedTargetShip->m_ship.m_crewCur
                                                         * (m_ui.m_selectedTargetShip->GetSkill(6) + 1))
                                                 * 1.2f;
-                                            if (m_ui.m_selectedTargetShip->m_nation == 1)
+                                            if (m_ui.m_selectedTargetShip->m_profile.m_nation == 1)
                                                 enemyCrewPower = enemyCrewPower + enemyCrewPower;
                                             if (enemyCrewPower >= ourCrewPower)
                                             {
@@ -810,8 +812,8 @@ long NAVIGATOR::Execute(dword delta)
                                                                     strlen(g_abordageLoaderName) + 1,
                                                                     g_abordageLoaderData);
                                                 m_api->Send_Message(14, 3, 0, g_abordagePairEventFormat,
-                                                                    m_ui.m_currentShip->m_entityId,
-                                                                    m_ui.m_selectedTargetShip->m_entityId);
+                                                                    m_ui.m_currentShip->m_profile.m_nodeHandle,
+                                                                    m_ui.m_selectedTargetShip->m_profile.m_nodeHandle);
                                                 m_map.m_abordageTriggered = 1;
                                             }
                                         }
@@ -819,7 +821,7 @@ long NAVIGATOR::Execute(dword delta)
                                     if (m_dispatch)
                                     {
                                         m_dispatch->Send_Message(3005, 2, m_id, g_eventFormatInt,
-                                                                 ((NAVIGATOR_SHIP_DATA *)e->m_player));
+                                                                 ((PLAYER *)e->m_player));
                                     }
                                 }
                             }
@@ -843,7 +845,7 @@ long NAVIGATOR::Execute(dword delta)
             if (m_ui.m_nearestOtherDist < 220.0f || m_ui.m_nearestTargetDist < 220.0f)
                 m_api->Send_Message(12, 3, 0, 0);
 
-            m_ui.m_currentShip->m_statusFlags &= ~0x40u;
+            m_ui.m_currentShip->m_pointers.m_stateFlags &= ~0x40u;
             SHIP_API *camEnt = (SHIP_API *)m_api->GetEntity((dword)m_map.m_currentId);
             if (camEnt)
             {
@@ -852,7 +854,7 @@ long NAVIGATOR::Execute(dword delta)
                 if (!m_ui.m_cameraActive && dz * dz + dx * dx < 48.0)
                 {
                     m_ui.m_targetMode = 1;
-                    m_ui.m_currentShip->m_statusFlags |= 0x40u;
+                    m_ui.m_currentShip->m_pointers.m_stateFlags |= 0x40u;
                 }
                 else if (m_ui.m_targetMode < 0 && m_ui.m_nearestTargetDist > 220.0f)
                 {
@@ -871,20 +873,20 @@ long NAVIGATOR::Execute(dword delta)
         }
 
         int state = m_ui.m_targetMode;
-        dword statusFlags = m_ui.m_currentShip->m_statusFlags & 0xFFFFFFFAu;
-        m_ui.m_currentShip->m_statusFlags = statusFlags;
+        dword statusFlags = m_ui.m_currentShip->m_pointers.m_stateFlags & 0xFFFFFFFAu;
+        m_ui.m_currentShip->m_pointers.m_stateFlags = statusFlags;
         switch (state)
         {
             case 0:
-                m_ui.m_currentShip->m_statusFlags = statusFlags | 1;
+                m_ui.m_currentShip->m_pointers.m_stateFlags = statusFlags | 1;
                 break;
             case 1:
                 if (m_ui.m_nearestTargetDist > 220.0f && g_townNationData[0] != 1)
-                    m_ui.m_currentShip->m_statusFlags = statusFlags | 1;
+                    m_ui.m_currentShip->m_pointers.m_stateFlags = statusFlags | 1;
                 break;
             case 2:
-                m_ui.m_currentShip->m_statusFlags = statusFlags | 4;
-                m_ui.m_currentShip->m_targetShip = m_ui.m_selectedTargetShip;
+                m_ui.m_currentShip->m_pointers.m_stateFlags = statusFlags | 4;
+                m_ui.m_currentShip->m_pointers.m_targetShip = m_ui.m_selectedTargetShip;
                 break;
         }
 
@@ -1014,28 +1016,28 @@ long NAVIGATOR::Realize(dword, long viewIndex)
                                 quadRect.left = panelLeft + 4.0f;
                                 quadRect.top = barTop;
                                 quadRect.bottom = barX;
-                                quadRect.right = m_ui.m_currentShip->m_gauges[1].m_ratio * 39.0f + quadRect.left;
+                                quadRect.right = m_ui.m_currentShip->m_borts[1].m_progress * 39.0f + quadRect.left;
                                 quadUV.uLeft = 0.03125f;
-                                quadUV.uRight = m_ui.m_currentShip->m_gauges[1].m_ratio * 0.3046875f + 0.03125f;
+                                quadUV.uRight = m_ui.m_currentShip->m_borts[1].m_progress * 0.3046875f + 0.03125f;
                                 break;
                             case 2:
                                 quadRect.left = panelLeft + 44.0f;
                                 quadRect.top = barTop;
                                 quadRect.bottom = barX;
-                                quadRect.right = m_ui.m_currentShip->m_gauges[2].m_ratio * 40.0f + quadRect.left;
+                                quadRect.right = m_ui.m_currentShip->m_borts[2].m_progress * 40.0f + quadRect.left;
                                 quadUV.uLeft = 0.34375f;
-                                quadUV.uRight = m_ui.m_currentShip->m_gauges[2].m_ratio * 0.3125f + 0.34375f;
+                                quadUV.uRight = m_ui.m_currentShip->m_borts[2].m_progress * 0.3125f + 0.34375f;
                                 break;
                             case 3:
                                 quadRect.left = panelLeft + 85.0f;
                                 quadRect.top = barTop;
                                 quadRect.bottom = barX;
-                                quadRect.right = m_ui.m_currentShip->m_gauges[3].m_ratio * 40.0f + quadRect.left;
+                                quadRect.right = m_ui.m_currentShip->m_borts[3].m_progress * 40.0f + quadRect.left;
                                 quadUV.uLeft = 0.6640625f;
-                                quadUV.uRight = m_ui.m_currentShip->m_gauges[3].m_ratio * 0.3125f + 0.6640625f;
+                                quadUV.uRight = m_ui.m_currentShip->m_borts[3].m_progress * 0.3125f + 0.6640625f;
                                 break;
                         }
-                        if (m_ui.m_currentShip->m_gauges[j].m_ratio > 0.99000001f)
+                        if (m_ui.m_currentShip->m_borts[j].m_progress > 0.99000001f)
                         {
                             quadUV.vBottom = 0.4140625f;
                             quadUV.vTop = 0.6171875f;
@@ -1093,7 +1095,7 @@ long NAVIGATOR::Realize(dword, long viewIndex)
                     for (i = 1; i < 4; ++i)
                     {
                         m_api->SetCurrentFontPage((dword)m_map.m_font);
-                        sprintf(buffer, g_formatDecimalInt, m_ui.m_currentShip->m_gauges[i].m_value);
+                        sprintf(buffer, g_formatDecimalInt, m_ui.m_currentShip->m_borts[i].m_count);
                         x = panelLeft + xOffsets[i - 1] + 2.0f;
                         textWidth = (int)(float)m_api->MeasureCurrentText(buffer);
                         float drawX = x - (float)textWidth * 0.5f;
@@ -1130,7 +1132,7 @@ long NAVIGATOR::Realize(dword, long viewIndex)
         {
             if (m_ui.m_currentShip)
             {
-                dword flags = m_ui.m_currentShip->m_statusFlags;
+                dword flags = m_ui.m_currentShip->m_pointers.m_stateFlags;
                 if ((flags & 2) && (flags & 0x40))
                 {
                     quadRect.left = 5.0f;
@@ -1147,7 +1149,7 @@ long NAVIGATOR::Realize(dword, long viewIndex)
         }
         if (!m_ui.m_hideInterface)
         {
-            if (m_ui.m_currentShip && (m_ui.m_currentShip->m_statusFlags & 4))
+            if (m_ui.m_currentShip && (m_ui.m_currentShip->m_pointers.m_stateFlags & 4))
             {
                 quadRect.left = buttonX;
                 quadRect.right = buttonX + 64.0f;
@@ -1163,7 +1165,7 @@ long NAVIGATOR::Realize(dword, long viewIndex)
             {
                 if (m_ui.m_currentShip)
                 {
-                    dword flags = m_ui.m_currentShip->m_statusFlags;
+                    dword flags = m_ui.m_currentShip->m_pointers.m_stateFlags;
                     if ((flags & 0x10) && (flags & 0x40))
                     {
                         quadRect.left = buttonX;
@@ -1262,10 +1264,10 @@ long NAVIGATOR::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                     m_map.m_mapMode++;
                     if (m_map.m_mapMode == 8)
                         m_map.m_mapMode = 0;
-                    NAVIGATOR_SHIP_DATA *ship = m_ui.m_currentShip;
-                    dword viewMode = ship->m_viewMode;
+                    PLAYER *ship = m_ui.m_currentShip;
+                    dword viewMode = ship->m_shipSkills.m_viewState;
                     viewMode &= 0xFFFFFF00u;
-                    ship->m_viewMode = (dword)m_map.m_mapMode + viewMode;
+                    ship->m_shipSkills.m_viewState = (dword)m_map.m_mapMode + viewMode;
                     break;
                 }
                 case 17:

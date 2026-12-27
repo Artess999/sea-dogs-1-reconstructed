@@ -185,9 +185,9 @@ char *IDF::GetValue(int index, const char *key)
 char g_taskNames[8][32] = {"Run Away",   "Group",  "Follow",        "WayPoints",
                            "Goto Point", "Attack", "Select Target", "Defend"};
 
-int PLANE_SHIP::GetSlot(int index)
+int PLAYER::GetSlot(int index)
 {
     if (index < 0 || index >= 0x80)
         return 0;
-    return m_goods[index];
+    return m_ship.m_goods[index];
 }

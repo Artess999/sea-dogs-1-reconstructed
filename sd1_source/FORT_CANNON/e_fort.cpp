@@ -2,36 +2,36 @@
 #include <string.h>
 #include "FORT_CANNON.h"
 
-int FORT_CANNON_DATA::GetSkill(int index)
+int PLAYER::GetSkill(int index)
 {
     if (index == 9)
-        return m_penalty;
+        return m_block.m_level;
     if (index < 0 || index >= 9)
         return 1;
 
-    dword sum = m_skills[index];
+    dword sum = m_block.m_stats[index];
     for (int linkedIndex = 0; linkedIndex < 6; ++linkedIndex)
     {
-        FORT_CANNON_DATA *linkedFort = m_linkedForts[linkedIndex];
+        PLAYER *linkedFort = m_slots[linkedIndex];
         if (linkedFort)
-            sum += linkedFort->m_skills[index];
+            sum += linkedFort->m_block.m_stats[index];
     }
-    int result = (int)sum - m_penalty;
+    int result = (int)sum - m_block.m_level;
     if (result < 0)
         result = 0;
     return result;
 }
 
-int FORT_CANNON_DATA::UpdateExperience(int amount)
+int PLAYER::UpdateExperience(int amount)
 {
     int result = 0;
-    FORT_CANNON_DATA *current = this;
+    PLAYER *current = this;
     int thresholdTotal;
     int thresholdStep;
     for (;;)
     {
-        current->m_accumulatedValue += amount;
-        int remaining = current->m_accumulatedValue;
+        current->m_profile.m_experience += amount;
+        int remaining = current->m_profile.m_experience;
         int level = 1;
         int threshold = 3000;
         do
@@ -44,11 +44,11 @@ int FORT_CANNON_DATA::UpdateExperience(int amount)
                 break;
         } while (1);
 
-        int gained = level - current->m_level;
-        if (level > current->m_level)
+        int gained = level - current->m_profile.m_rankNum;
+        if (level > current->m_profile.m_rankNum)
         {
-            current->m_level = level;
-            current->m_levelChanged = 1;
+            current->m_profile.m_rankNum = level;
+            current->m_levelUpPending = 1;
             thresholdStep = 3000;
             for (int thresholdIndex = 0; thresholdIndex < level + 1; ++thresholdIndex)
             {
@@ -66,23 +66,23 @@ int FORT_CANNON_DATA::UpdateExperience(int amount)
                     thresholdTotal += thresholdStep;
                 }
             }
-            current->m_levelThreshold = thresholdTotal;
-            dword bonusFlags = current->m_bonusFlags;
+            current->m_nextRank = thresholdTotal;
+            dword bonusFlags = current->m_block.m_flags;
             if (bonusFlags & 4)
-                current->m_bonus += 5 * gained;
+                current->m_profile.m_freeSkillPoints += 5 * gained;
             else if (bonusFlags & 8)
-                current->m_bonus += 4 * gained;
+                current->m_profile.m_freeSkillPoints += 4 * gained;
             else
-                current->m_bonus += 3 * gained;
+                current->m_profile.m_freeSkillPoints += 3 * gained;
         }
 
-        result = 6 - (current->m_level - 1) / 2 - current->m_extraPenalty;
-        current->m_penalty = result;
+        result = 6 - (current->m_profile.m_rankNum - 1) / 2 - current->m_ship.m_shipClass;
+        current->m_block.m_level = result;
         if (result < 0)
-            current->m_penalty = 0;
-        if (current->m_fortKind == 1)
+            current->m_block.m_level = 0;
+        if (current->m_profile.m_isPlayer == 1)
             return result;
-        current = current->m_linkedFort;
+        current = current->m_parent;
         if (!current)
             return result;
         amount /= 2;

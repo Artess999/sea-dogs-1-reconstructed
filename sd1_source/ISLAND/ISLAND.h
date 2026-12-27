@@ -7,13 +7,12 @@
 #include "path.h"
 #include "idf_reader.h"
 #include "entity.h"
+#include "player_types.h"
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
 #include "sound_api.h"
 #include "game_date.h"
-
-class ISLAND_FORT_DATA;
 
 // The localized INI path helper: current-directory path, scratch key buffer,
 // localized interface.ini path and the language token. 0x700 bytes.
@@ -45,7 +44,7 @@ public:
     char pad_038[0x08];      // +0x038 .. +0x03F
     dword unk_40;            // +0x040
     char pad_044[0x0C];      // +0x044 .. +0x04F
-    ISLAND_FORT_DATA *m_fort;  // +0x050
+    PLAYER *m_fort;          // +0x050
     char pad_054[0x30];        // +0x054 .. +0x083
     float m_matrix[16];      // +0x084 .. +0x0C3
     char pad_0C4[0x40];      // +0x0C4 .. +0x103
@@ -60,92 +59,7 @@ public:
 
 // One field of a binary IDF record (132 bytes).
 
-struct ISLAND_FORT_PTRS
-{
-    byte unk_00[0x04];  // +0x8C .. +0x8F
-    int *m_teamFlags;   // +0x90
-    dword m_statusFlags;  // +0x94
-    byte unk_08[0x04];  // +0x98 .. +0x9B
-    void *m_scriptList;  // +0x9C
-    byte unk_14[0x0C];  // +0xA0 .. +0xAB
-};
-
-struct ISLAND_FORT_STATE
-{
-    byte unk_00[0x24];  // +0x4D4 .. +0x4F7
-    char name[0x20];    // +0x4F8 .. +0x517
-    dword unk_518;      // +0x518
-    dword unk_51C;      // +0x51C
-    float unk_520;      // +0x520
-    int m_maxStrength;  // +0x524
-    dword unk_528;      // +0x528
-    int m_strength;     // +0x52C
-    byte unk_530[0x250];  // +0x530 .. +0x77F
-    byte unk_780[0x40];   // +0x780 .. +0x7BF
-    dword unk_7C0;        // +0x7C0
-};
-
-struct ISLAND_FORT_STATE2
-{
-    dword m_flags;       // +0x7EC
-    byte unk_7F0[0x0C];  // +0x7F0 .. +0x7FB
-    byte unk_7FC[0x40];  // +0x7FC .. +0x83B
-};
-
-struct ISLAND_FORT_VALUES
-{
-    dword m_skills[9];    // +0x83C .. +0x85F
-    dword m_penalty;      // +0x860
-    byte unk_864[0x1D8];  // +0x864 .. +0xA3B
-};
-
-struct ISLAND_FORT_LINKS
-{
-    dword unk_A3C;           // +0xA3C
-    void *m_linkedForts[6];  // +0xA40 .. +0xA57
-};
-
-struct ISLAND_FORT_REGION1
-{
-    byte unk_178[0x20];   // +0x178 .. +0x197
-    char name[0x30];      // +0x198 .. +0x1C7
-    int m_fortIndex;      // +0x1C8
-    int unk_1CC;          // +0x1CC
-    byte unk_1D0[0x298];  // +0x1D0 .. +0x467
-    dword m_params[18];   // +0x468 .. +0x4AF
-};
-
-// The 0xA60-byte fort object: base entity vptr followed by the time block,
-// state arrays and six sub-object links.
-class ISLAND_FORT_DATA : public Entity
-{
-public:
-    ISLAND_FORT_DATA();
-
-    int GetSkill(int index);
-
-    byte unk_04[0x80];            // +0x004 .. +0x083
-    dword unk_84;                 // +0x084
-    dword unk_88;                 // +0x088
-    ISLAND_FORT_PTRS m_ptrs;      // +0x08C .. +0x0AB
-    dword unk_AC;                 // +0x0AC
-    GAME_DATE m_time;             // +0x0B0 .. +0x10B
-    dword unk_10C;                // +0x10C
-    dword unk_110[6];             // +0x110 .. +0x127
-    dword unk_128;                // +0x128
-    byte unk_12C[0x20];           // +0x12C .. +0x14B
-    byte unk_14C[0x20];           // +0x14C .. +0x16B
-    byte unk_16C[0x0C];           // +0x16C .. +0x177
-    ISLAND_FORT_REGION1 m_region;  // +0x178 .. +0x4AF
-    byte unk_4B0[0x24];            // +0x4B0 .. +0x4D3
-    ISLAND_FORT_STATE m_state;    // +0x4D4 .. +0x7C3
-    byte unk_7C4[0x28];           // +0x7C4 .. +0x7EB
-    ISLAND_FORT_STATE2 m_extraState;  // +0x7EC .. +0x83B
-    ISLAND_FORT_VALUES m_stats;       // +0x83C .. +0xA3B
-    ISLAND_FORT_LINKS m_links;    // +0xA3C .. +0xA57
-    dword unk_A58;                // +0xA58
-    dword unk_A5C;                // +0xA5C
-};
+// Fort data objects use the shared 0xA60 PLAYER layout.
 
 // Model/entity object returned by the engine API. Only the fields this module
 // touches are named.
@@ -162,7 +76,7 @@ struct ISLAND_ENTITY
     byte unk_20[0x14];       // +0x20 .. +0x33
     dword m_ownerId;         // +0x34
     byte unk_38[0x18];       // +0x38 .. +0x4F
-    ISLAND_FORT_DATA *m_fort;  // +0x50
+    PLAYER *m_fort;          // +0x50
     byte unk_54[0xBC];         // +0x54 .. +0x10F
     float m_boundsA[3];        // +0x110 .. +0x11B
     float m_boundsB[3];        // +0x11C .. +0x127
@@ -275,8 +189,8 @@ public:
     dword m_notifyDataB;           // +0x388
     dword m_notifyDataC;           // +0x38C
     int m_notifyOnLoad;            // +0x390
-    ISLAND_FORT_DATA *m_worldFort;  // +0x394
-    ISLAND_FORT_DATA *m_fortData;  // +0x398
+    PLAYER *m_worldFort;           // +0x394
+    PLAYER *m_fortData;            // +0x398
     int m_fortIndex;               // +0x39C
 };
 

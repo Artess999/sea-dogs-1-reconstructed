@@ -21,13 +21,12 @@
 #include "sound_api.h"
 #include "api2d.h"
 #include "entity.h"
+#include "player_types.h"
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
 #include "ui_window.h"
 #include "TOWN_strings.h"
-
-struct TWN_GAME_SHIP;
 
 // ---------------------------------------------------------------------------
 // Engine interfaces.
@@ -155,7 +154,7 @@ extern dword g_regionFlags;
 extern dword g_regionEntry;
 extern void *g_tradeWindow;
 extern void *g_shipyardWindow;
-extern TWN_GAME_SHIP *g_playerShip;
+extern PLAYER *g_playerShip;
 extern void *g_selectedShip;
 extern int *g_shipRankNumPtr;
 extern dword g_unk_1F550;

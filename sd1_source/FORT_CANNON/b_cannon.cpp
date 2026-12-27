@@ -144,7 +144,7 @@ long FORT_CANNON::Execute(dword delta)
     {
         m_api->Send_Message(7906, m_ownerId, m_id, 0);
         m_startEventSent = 1;
-        m_fort->m_strength = 1.0f;
+        m_fort->m_ship.m_hullRatio = 1.0f;
     }
 
     for (int shotIndex = 0; shotIndex < m_shotCount; ++shotIndex)
@@ -262,12 +262,12 @@ long FORT_CANNON::ProcessMessage(LPBYTE pData)
             FORT_CANNON_ENTITY *entity = (FORT_CANNON_ENTITY *)m_api->GetEntity(head.command);
             if (entity)
             {
-                FORT_CANNON_DATA *otherFort = entity->m_fort;
-                FORT_CANNON_DATA *ownFort = m_fort;
+                PLAYER *otherFort = entity->m_fort;
+                PLAYER *ownFort = m_fort;
                 if (!otherFort || !ownFort)
                     return 0;
-                int ownFortIndex = ownFort->m_fortIndex;
-                if (ownFortIndex != -1 && otherFort->m_fortIndex != ownFortIndex)
+                int ownFortIndex = ownFort->m_profile.m_nation;
+                if (ownFortIndex != -1 && otherFort->m_profile.m_nation != ownFortIndex)
                     return 0;
             }
             break;
@@ -317,13 +317,13 @@ dword FORT_CANNON::AddTarget(dword id)
 
 void FORT_CANNON::DistributeShots()
 {
-    FORT_CANNON_DATA *fortData = m_fort;
+    PLAYER *fortData = m_fort;
     if (fortData)
     {
         int zeroTargets = 0;
         for (int targetIndex = 0; targetIndex < 16; ++targetIndex)
         {
-            if (fortData->targets[targetIndex] == 0)
+            if (fortData->m_rig.m_targets[targetIndex] == 0)
                 ++zeroTargets;
         }
 
@@ -519,7 +519,7 @@ int FORT_CANNON::SelectTarget(int shotIndex, float *outPos)
         {
             if (m_fort)
             {
-                if (m_fort->m_fortIndex != -1)
+                if (m_fort->m_profile.m_nation != -1)
                 {
                     int candidateCount = 0;
                     int targetIndex = 0;
@@ -535,12 +535,12 @@ int FORT_CANNON::SelectTarget(int shotIndex, float *outPos)
                             m_targets[targetIndex].entity = (FORT_CANNON_ENTITY *)m_api->GetEntity(target->id);
                             if (m_targets[targetIndex].entity)
                             {
-                                FORT_CANNON_DATA *targetData = m_targets[targetIndex].entity->m_fort;
+                                PLAYER *targetData = m_targets[targetIndex].entity->m_fort;
                                 if (targetData)
                                 {
-                                    if (!m_worldFort && targetData->m_fortKind == 1)
+                                    if (!m_worldFort && targetData->m_profile.m_isPlayer == 1)
                                         m_worldFort = targetData;
-                                    if (targetData->m_stateFlags & 2)
+                                    if (targetData->m_stateByte & 2)
                                     {
                                         float dx = m_targets[targetIndex].entity->m_x - shotPos.x;
                                         float dz = m_targets[targetIndex].entity->m_z - shotPos.z;
@@ -587,13 +587,13 @@ int FORT_CANNON::SelectTarget(int shotIndex, float *outPos)
                     }
                     if (candidateCount > 0)
                     {
-                        int ownFortIndex = m_fort->m_fortIndex;
-                        int *fortTypes = m_worldFort->m_fortTypes;
+                        int ownFortIndex = m_fort->m_profile.m_nation;
+                        int *fortTypes = m_worldFort->m_pointers.m_fortTypes;
                         int kept = 0;
                         for (int candidateIndex = 0; candidateIndex < candidateCount; ++candidateIndex)
                         {
                             FORT_CANNON_TARGET *target = m_candidates[candidateIndex];
-                            int targetFortIndex = target->entity->m_fort->m_fortIndex;
+                            int targetFortIndex = target->entity->m_fort->m_profile.m_nation;
                             if (targetFortIndex == ownFortIndex
                                 || (fortTypes[ownFortIndex] != 2 && targetFortIndex != 1))
                             {
@@ -698,7 +698,7 @@ void FORT_CANNON::ApplyDamage(float damage, CVECTOR pos, dword sourceId, dword t
     dword messageTerminalId = m_api->FindEntityByName(g_messageTerminal, 0);
     const char *expMessage = 0;
     FORT_CANNON_ENTITY *entity = (FORT_CANNON_ENTITY *)m_api->GetEntity(targetId);
-    FORT_CANNON_DATA *targetLogic = 0;
+    PLAYER *targetLogic = 0;
     if (entity)
         targetLogic = entity->m_fort;
 
@@ -811,9 +811,9 @@ void FORT_CANNON::ApplyDamage(float damage, CVECTOR pos, dword sourceId, dword t
     {
         int shotCount = m_shotCount;
         if (shotCount != 0 && healthTotal > 0.0f)
-            m_fort->m_strength = (healthTotal - (float)shotCount * 0.3f) / ((float)shotCount * 0.7f);
+            m_fort->m_ship.m_hullRatio = (healthTotal - (float)shotCount * 0.3f) / ((float)shotCount * 0.7f);
         else
-            m_fort->m_strength = 0.0f;
+            m_fort->m_ship.m_hullRatio = 0.0f;
         for (int shotIndex = 0; shotIndex < shotCount; ++shotIndex)
         {
             char *cell = &m_fort->m_shotHealthBits[shotIndex >> 2];

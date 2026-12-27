@@ -186,14 +186,14 @@ long TOWN::Execute(dword delta)
 {
     if (!g_playerShip)
     {
-        g_playerShip = reinterpret_cast<TWN_GAME_SHIP *>(m_ship);
+        g_playerShip = reinterpret_cast<PLAYER *>(m_ship);
         if (!g_playerShip)
             return 0;
 
         g_selectedShip = g_playerShip;
         g_unk_1F550 = 0;
 
-        int modifierValue = g_playerShip->m_reputationScore;
+        int modifierValue = g_playerShip->m_profile.m_reputation;
         int roundedValue = (modifierValue < 0) ? modifierValue - 5 : modifierValue + 5;
         int roundedModifier = 10 * (roundedValue / 10);
         g_priceModifier = roundedModifier;
@@ -206,18 +206,18 @@ long TOWN::Execute(dword delta)
         if ((int)g_tradeSkillBonus > 95)
             g_tradeSkillBonus = 95;
 
-        TWN_REGION_TABLE *regions = g_playerShip->regions;
+        TWN_REGION_TABLE *regions = (TWN_REGION_TABLE *)g_playerShip->m_pointers.m_pWorldTable;
         if (regions)
         {
             for (int index = 0; index < regions->count; ++index)
             {
-                if (_strcmpi(g_playerShip->islandName, regions->entries[index].name))
+                if (_strcmpi(g_playerShip->m_profile.m_location.m_name, regions->entries[index].name))
                     continue;
                 TWN_REGION_ENTRY *entry = &regions->entries[index];
                 g_regionEntry = (dword)entry;
-                dword day = g_playerShip->m_day;
-                dword month = g_playerShip->m_month;
-                dword year = g_playerShip->m_year;
+                dword day = g_playerShip->m_date.m_day;
+                dword month = g_playerShip->m_date.m_month;
+                dword year = g_playerShip->m_date.m_year;
                 if (!entry->m_lastYear)
                 {
                     entry->m_lastYear = year;
@@ -237,18 +237,18 @@ long TOWN::Execute(dword delta)
         }
 
         g_faceImage = TWN_LoadImage(g_strFace0Tga, g_strFaces);
-        g_goldPtr = &g_playerShip->items[0];
-        strcpy(g_strJonhGorynuch, g_playerShip->title);
-        g_shipRankNumPtr = &g_playerShip->m_rankNum;
-        g_crewCurPtr = &g_playerShip->crewCur;
+        g_goldPtr = &g_playerShip->m_profile.m_items[0];
+        strcpy(g_strJonhGorynuch, g_playerShip->m_profile.m_title);
+        g_shipRankNumPtr = &g_playerShip->m_profile.m_rankNum;
+        g_crewCurPtr = &g_playerShip->m_ship.m_crewCur;
 
         g_shipIndex = static_cast<dword>(TWN_FindShipIndexLocal(g_playerShip));
         g_fleetShips[0] = g_playerShip;
         g_fleetCount = 1;
         for (int i = 0; i < 7; ++i)
         {
-            TWN_GAME_SHIP *other = g_playerShip->fleet[i];
-            if (other && strlen(other->filename))
+            PLAYER *other = g_playerShip->m_children[i + 1];
+            if (other && strlen(other->m_ship.m_model))
             {
                 g_fleetShips[g_fleetCount++] = other;
             }

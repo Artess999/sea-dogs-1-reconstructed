@@ -114,7 +114,7 @@ void __fastcall TwnTradeButtonNotify(CButton *button, TWN_TRADE *trade)
                 static_cast<CButton *>(trade->m_slotAll.widget)->SetEnabled(0);
                 trade->m_tradeMode = -1;
                 trade->DrawRowAdjust(trade->m_selectedRow, trade->m_quantity);
-                TradeSelectedShip()->cargo[trade->m_selectedRow] -= trade->m_quantity;
+                TradeSelectedShip()->m_ship.m_goods[trade->m_selectedRow] -= trade->m_quantity;
                 *TradeGoldPtr() += trade->m_totalSum;
                 trade->m_totalSum = 0;
                 trade->m_unitPrice = 0;
@@ -140,7 +140,7 @@ void __fastcall TwnTradeButtonNotify(CButton *button, TWN_TRADE *trade)
                 static_cast<CButton *>(trade->m_slotAll.widget)->SetEnabled(0);
                 trade->m_tradeMode = -1;
                 trade->DrawRowAdjust(trade->m_selectedRow, trade->m_quantity);
-                TradeSelectedShip()->cargo[trade->m_selectedRow] += trade->m_quantity;
+                TradeSelectedShip()->m_ship.m_goods[trade->m_selectedRow] += trade->m_quantity;
                 *TradeGoldPtr() += trade->m_totalSum;
                 trade->m_totalSum = 0;
                 trade->m_unitPrice = 0;

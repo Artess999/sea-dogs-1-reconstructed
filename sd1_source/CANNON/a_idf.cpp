@@ -255,27 +255,27 @@ void CANNON_LIGHT::Update(dword delta)
     }
 }
 
-int CANNON_SHIP::AddItem(int index, int amount)
+int PLAYER::AddItem(int index, int amount)
 {
     if (index < 0 || index >= 128)
         return 0;
-    m_itemCounts[index] += amount;
-    if (m_specialItems[index] < 0)
-        m_specialItems[index] = 0;
+    m_ship.m_goods[index] += amount;
+    if (m_profile.m_items[index] < 0)
+        m_profile.m_items[index] = 0;
     return amount;
 }
 
-int CANNON_SHIP::FindItemIndex(const char *name)
+int PLAYER::FindItemIndex(const char *name)
 {
-    if (m_itemNames)
+    if (m_goodsNames)
     {
         int index = 0;
         int offset = 0;
         while (offset < 4096)
         {
-            if (!(m_itemNames + offset))
+            if (!(m_goodsNames + offset))
                 return -1;
-            if (!_strcmpi(name, m_itemNames + offset))
+            if (!_strcmpi(name, m_goodsNames + offset))
                 return index;
             offset += 32;
             ++index;
@@ -284,21 +284,21 @@ int CANNON_SHIP::FindItemIndex(const char *name)
     return -1;
 }
 
-dword CANNON_SHIP::GetItemCount(const char *name)
+int PLAYER::GetItemCount(const char *name)
 {
-    if (m_itemNames)
+    if (m_goodsNames)
     {
         int index = 0;
         int offset = 0;
         while (offset < 4096)
         {
-            if (!(m_itemNames + offset))
+            if (!(m_goodsNames + offset))
                 return 0;
-            if (!_strcmpi(name, m_itemNames + offset))
+            if (!_strcmpi(name, m_goodsNames + offset))
             {
                 if (index < 0 || index >= 128)
                     return 0;
-                return (dword)m_itemCounts[index];
+                return (dword)m_ship.m_goods[index];
             }
             offset += 32;
             ++index;
@@ -307,27 +307,27 @@ dword CANNON_SHIP::GetItemCount(const char *name)
     return 0;
 }
 
-int CANNON_SHIP::ConsumeItem(const char *name, int count)
+int PLAYER::ConsumeItem(const char *name, int count)
 {
-    if (m_itemNames)
+    if (m_goodsNames)
     {
         int index = 0;
         int offset = 0;
         while (offset < 4096)
         {
-            if (!(m_itemNames + offset))
+            if (!(m_goodsNames + offset))
                 return 0;
-            if (!_strcmpi(name, m_itemNames + offset))
+            if (!_strcmpi(name, m_goodsNames + offset))
             {
                 if (index < 0 || index >= 128)
                     return 0;
-                int current = m_itemCounts[index];
+                int current = m_ship.m_goods[index];
                 if (current >= count)
                 {
-                    m_itemCounts[index] = current - count;
+                    m_ship.m_goods[index] = current - count;
                     return count;
                 }
-                m_itemCounts[index] = 0;
+                m_ship.m_goods[index] = 0;
                 return current;
             }
             offset += 32;
@@ -337,20 +337,20 @@ int CANNON_SHIP::ConsumeItem(const char *name, int count)
     return 0;
 }
 
-int CANNON_SHIP::GetSkill(int index)
+int PLAYER::GetSkill(int index)
 {
     if (index == 9)
-        return m_penalty;
+        return m_block.m_level;
     if (index < 0 || index >= 9)
         return 1;
-    int value = m_skills[index];
+    int value = m_block.m_stats[index];
     for (int i = 0; i < 6; ++i)
     {
-        CANNON_OFFICER_OBJ *officer = m_officers[i];
+        PLAYER *officer = m_slots[i];
         if (officer)
-            value += officer->m_stats[index];
+            value += officer->m_block.m_stats[index];
     }
-    value -= m_penalty;
+    value -= m_block.m_level;
     if (value < 0)
         value = 0;
     return value;

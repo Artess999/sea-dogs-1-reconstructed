@@ -15,7 +15,7 @@ SQC_SHIP_DATA::~SQC_SHIP_DATA()
         m_api->ReleaseFontPage((dword)m_font);
 }
 
-int SQC_SHIP_DATA::Init(SQC_SHIP_OBJECT *ship, SERVICE *service, VAPI *api)
+int SQC_SHIP_DATA::Init(PLAYER *ship, SERVICE *service, VAPI *api)
 {
     IDF idf;
     m_api = api;
@@ -53,7 +53,7 @@ int SQC_SHIP_DATA::Init(SQC_SHIP_OBJECT *ship, SERVICE *service, VAPI *api)
     }
     else
     {
-        int record = idf.FindRecord(g_strFieldFilename, m_ship->m_model);
+        int record = idf.FindRecord(g_strFieldFilename, m_ship->m_ship.m_model);
         if (record < 0)
         {
             m_quad1.SetupEx(m_service->LoadTextureResource((dword)g_strIconsUnknown1Tf), rc, m_service, texRect,
@@ -110,7 +110,7 @@ int SQC_SHIP_DATA::Init(SQC_SHIP_OBJECT *ship, SERVICE *service, VAPI *api)
         memset(&srcRect, 0, sizeof(srcRect));
         srcRect.right = 19;
         srcRect.bottom = 17;
-        int flagIcon = m_ship->m_nation;
+        int flagIcon = m_ship->m_profile.m_nation;
         if (flagIcon < 0)
             flagIcon = 0;
         wsprintfA(buf, g_strIconsFlagTfFormat, flagIcon);

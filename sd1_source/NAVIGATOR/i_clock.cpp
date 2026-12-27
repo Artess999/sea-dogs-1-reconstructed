@@ -9,39 +9,39 @@ KEY_TABLE *g_keyTable = 0;
 int g_fantomId = 0;
 NAV_COMBAT_SHIPS g_combatShips;
 
-int NAVIGATOR_SHIP_DATA::GetItemCount(const char *name)
+int PLAYER::GetItemCount(const char *name)
 {
-    if (m_itemNames)
+    if (m_goodsNames)
     {
         int i = 0;
         for (int offset = 0; offset < 4096; offset += 32, ++i)
         {
-            if (!(m_itemNames + offset))
+            if (!(m_goodsNames + offset))
                 return 0;
-            if (!_strcmpi(name, m_itemNames + offset))
+            if (!_strcmpi(name, m_goodsNames + offset))
             {
                 if (i < 0 || i >= 128)
                     return 0;
-                return m_itemCounts[i];
+                return m_ship.m_goods[i];
             }
         }
     }
     return 0;
 }
 
-int NAVIGATOR_SHIP_DATA::GetSkill(int index)
+int PLAYER::GetSkill(int index)
 {
     if (index == 9)
-        return m_penalty;
+        return m_block.m_level;
     if (index < 0 || index >= 9)
         return 1;
-    int total = m_skills[index];
+    int total = m_block.m_stats[index];
     for (int i = 0; i < 6; ++i)
     {
-        if (m_officers[i])
-            total += m_officers[i]->m_stats[index];
+        if (m_slots[i])
+            total += m_slots[i]->m_block.m_stats[index];
     }
-    int result = total - m_penalty;
+    int result = total - m_block.m_level;
     if (result < 0)
         result = 0;
     return result;

@@ -593,61 +593,61 @@ dword CHARACTER_EDITOR::SaveCharacter()
         --remainingFields;
     } while (remainingFields);
 
-    strcpy(g_characterData.m_body.m_name, m_values[0]);
-    strcpy(g_characterData.m_body.m_file, m_values[1]);
-    strcpy(g_characterData.m_body.m_model, m_values[5]);
-    strcpy(g_characterData.m_body.m_ship, m_values[7]);
-    strcpy(g_characterData.m_body.m_speech, m_values[8]);
-    strcpy(g_characterData.m_body.m_dialog, m_values[6]);
+    strcpy(g_characterData.m_profile.m_title, m_values[0]);
+    strcpy(g_characterData.m_profile.m_name, m_values[1]);
+    strcpy(g_characterData.m_profile.m_model, m_values[5]);
+    strcpy(g_characterData.m_profile.m_shipName, m_values[7]);
+    strcpy(g_characterData.m_profile.m_speech, m_values[8]);
+    strcpy(g_characterData.m_profile.m_dialogFile, m_values[6]);
 
     if (idf.Open(g_pathNationsSave))
     {
-        g_characterData.m_body.m_nation = idf.FindRecord(g_nameSaveNation, m_values[2]);
+        g_characterData.m_profile.m_nation = idf.FindRecord(g_nameSaveNation, m_values[2]);
         idf.Close();
     }
     if (idf.Open(g_pathRelationsSave))
     {
-        g_characterData.m_body.m_relation = idf.FindRecord(g_nameSaveRelation, m_values[3]);
+        g_characterData.m_profile.m_relation = idf.FindRecord(g_nameSaveRelation, m_values[3]);
         idf.Close();
     }
 
-    g_characterData.m_block7EC.unk_7F8 = 1.0f;
-    g_characterData.m_state.unk_520 = 1.0f;
-    g_characterData.m_body.unk_1D4 = 1000;
-    g_characterData.m_body.m_class = atol(m_values[4]);
-    g_characterData.m_body.m_exp = g_characterData.CalcExperience(g_characterData.m_body.m_class);
-    memcpy(&g_characterData.m_body.m_island, &m_islandInfo, sizeof(m_islandInfo));
+    g_characterData.m_rig.m_rigRatio = 1.0f;
+    g_characterData.m_ship.m_hullRatio = 1.0f;
+    g_characterData.m_profile.m_items[0] = 1000;
+    g_characterData.m_profile.m_rankNum = atol(m_values[4]);
+    g_characterData.m_profile.m_experience = g_characterData.CalcExperience(g_characterData.m_profile.m_rankNum);
+    memcpy(&g_characterData.m_profile.m_location, &m_islandInfo, sizeof(m_islandInfo));
 
     for (int j = 0; j < 9; ++j)
-        g_characterData.m_skills.m_values[j] = atol(m_values[12 + j]);
+        g_characterData.m_block.m_stats[j] = atol(m_values[12 + j]);
 
     if (strcmp(m_values[10], "NPC") == 0)
     {
-        g_characterData.m_body.m_type = 0;
-        g_characterData.m_body.m_flags &= ~1;
+        g_characterData.m_profile.m_isPlayer = 0;
+        g_characterData.m_profile.m_flags &= ~1;
     }
     else if (strcmp(m_values[10], "Undead NPC") == 0)
     {
-        g_characterData.m_body.m_type = 0;
-        g_characterData.m_body.m_flags |= 1;
+        g_characterData.m_profile.m_isPlayer = 0;
+        g_characterData.m_profile.m_flags |= 1;
     }
     else
     {
-        g_characterData.m_body.m_type = 1;
-        g_characterData.m_body.m_flags &= ~1;
+        g_characterData.m_profile.m_isPlayer = 1;
+        g_characterData.m_profile.m_flags &= ~1;
     }
 
     for (int k = 0; k < 7; ++k)
     {
         if (strcmp(g_ranks[k], m_values[11]) == 0)
         {
-            g_characterData.m_tail.m_rank = k - 1;
+            g_characterData.m_slot = k - 1;
             break;
         }
     }
 
     char FileName[256];
-    wsprintfA(FileName, g_formatSaveCharacter, g_characterData.m_body.m_file);
+    wsprintfA(FileName, g_formatSaveCharacter, g_characterData.m_profile.m_name);
 
     DWORD writeInfo[2];
     void *serializedData = g_characterData.Serialize((int *)writeInfo);
@@ -665,7 +665,7 @@ dword CHARACTER_EDITOR::SaveCharacter()
         free(serializedData);
     }
 
-    strcpy(m_name, g_characterData.m_body.m_name);
+    strcpy(m_name, g_characterData.m_profile.m_title);
     return 1;
 }
 
@@ -696,46 +696,46 @@ dword CHARACTER_EDITOR::LoadCharacter(const char *name)
     int nameLength = strlen(name) + 1;
     if (nameLength > 32)
         nameLength = 32;
-    memcpy(g_characterData.m_body.m_file, name, nameLength);
-    g_characterData.m_body.m_file[31] = 0;
+    memcpy(g_characterData.m_profile.m_name, name, nameLength);
+    g_characterData.m_profile.m_name[31] = 0;
 
-    strcpy(m_values[0], g_characterData.m_body.m_name);
-    strcpy(m_values[1], g_characterData.m_body.m_file);
-    strcpy(m_values[5], g_characterData.m_body.m_model);
-    strcpy(m_values[7], g_characterData.m_body.m_ship);
-    strcpy(m_values[8], g_characterData.m_body.m_speech);
-    strcpy(m_values[6], g_characterData.m_body.m_dialog);
+    strcpy(m_values[0], g_characterData.m_profile.m_title);
+    strcpy(m_values[1], g_characterData.m_profile.m_name);
+    strcpy(m_values[5], g_characterData.m_profile.m_model);
+    strcpy(m_values[7], g_characterData.m_profile.m_shipName);
+    strcpy(m_values[8], g_characterData.m_profile.m_speech);
+    strcpy(m_values[6], g_characterData.m_profile.m_dialogFile);
 
     if (idf.Open(g_pathNationsLoad))
     {
-        const char *nation = idf.FindField(g_characterData.m_body.m_nation, g_nameLoadNation);
+        const char *nation = idf.FindField(g_characterData.m_profile.m_nation, g_nameLoadNation);
         if (nation)
             strcpy(m_values[2], nation);
         idf.Close();
     }
     if (idf.Open(g_pathRelationsLoad))
     {
-        const char *relation = idf.FindField(g_characterData.m_body.m_relation, g_nameLoadRelation);
+        const char *relation = idf.FindField(g_characterData.m_profile.m_relation, g_nameLoadRelation);
         if (relation)
             strcpy(m_values[3], relation);
         idf.Close();
     }
 
-    wsprintfA(m_values[4], g_intFormatClass, g_characterData.m_body.m_class);
+    wsprintfA(m_values[4], g_intFormatClass, g_characterData.m_profile.m_rankNum);
     for (int i = 0; i < 9; ++i)
     {
-        wsprintfA(m_values[12 + i], g_intFormatSkill, g_characterData.m_skills.m_values[i]);
+        wsprintfA(m_values[12 + i], g_intFormatSkill, g_characterData.m_block.m_stats[i]);
     }
 
     char buf[256];
     wsprintfA(buf, g_formatAddressLoad, m_islandInfo.value, m_islandInfo.name);
     strcpy(m_values[9], buf);
 
-    dword type = g_characterData.m_body.m_type;
-    memcpy(&m_islandInfo, &g_characterData.m_body.m_island, sizeof(m_islandInfo));
+    dword type = g_characterData.m_profile.m_isPlayer;
+    memcpy(&m_islandInfo, &g_characterData.m_profile.m_location, sizeof(m_islandInfo));
     if (!type)
     {
-        if (g_characterData.m_body.m_flags & 1)
+        if (g_characterData.m_profile.m_flags & 1)
             strcpy(m_values[10], g_strUndeadNpcLoad);
         else
             strcpy(m_values[10], g_strNpcLoad);
@@ -745,7 +745,7 @@ dword CHARACTER_EDITOR::LoadCharacter(const char *name)
         strcpy(m_values[10], g_strRealPlayerLoad);
     }
 
-    strcpy(m_values[11], g_ranks[g_characterData.m_tail.m_rank + 1]);
+    strcpy(m_values[11], g_ranks[g_characterData.m_slot + 1]);
 
     BuildFields(0);
     return 1;

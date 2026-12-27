@@ -27,36 +27,36 @@ GAME_DATE::GAME_DATE()
     m_unk_58 = 0;
 }
 
-CHARACTER_DATA::CHARACTER_DATA()
+PLAYER::PLAYER()
 {
-    memset(&m_body, 0, sizeof(m_body));
-    memset(&m_state, 0, sizeof(m_state));
-    memset(unk_4B0, 0, sizeof(unk_4B0));
-    memset(&m_block7EC, 0, sizeof(m_block7EC));
-    memset(&m_skills, 0, sizeof(m_skills));
-    unk_A58 = 0;
-    unk_A5C = 0;
-    memset(unk_12C, 0, sizeof(unk_12C));
-    memset(unk_8C, 0, sizeof(unk_8C));
-    unk_128 = 0;
-    unk_88 = 0;
-    memset(&m_tail, 0, sizeof(m_tail));
+    memset(&m_profile, 0, sizeof(m_profile));
+    memset(&m_ship, 0, sizeof(m_ship));
+    memset(&m_shipSkills, 0, sizeof(m_shipSkills));
+    memset(&m_rig, 0, sizeof(m_rig));
+    memset(&m_block, 0, sizeof(m_block));
+    m_goodsNames = 0;
+    m_itemNames = 0;
+    memset(m_children, 0, sizeof(m_children));
+    memset(&m_pointers, 0, sizeof(m_pointers));
+    m_parent = 0;
+    m_levelUpPending = 0;
+    memset(&m_slotBlock, 0, sizeof(m_slotBlock));
     m_nextRank = 3000;
-    m_body.m_class = 1;
-    m_tail.m_rank = 0xFFFFFFFF;
+    m_profile.m_rankNum = 1;
+    m_slotBlock.m_slot = 0xFFFFFFFF;
 }
 
-void *CHARACTER_DATA::Serialize(int *size)
+void *PLAYER::Serialize(int *size)
 {
     return SerializeData(size);
 }
 
-int CHARACTER_DATA::Deserialize(void *data)
+int PLAYER::Deserialize(void *data)
 {
     return DeserializeData(data);
 }
 
-int CHARACTER_DATA::CalcExperience(int level)
+int PLAYER::CalcExperience(int level)
 {
     int nextExperience = 3000;
     int i = 0;
@@ -85,7 +85,7 @@ int CHARACTER_DATA::CalcExperience(int level)
     return level;
 }
 
-void *CHARACTER_DATA::SerializeData(int *size)
+void *PLAYER::SerializeData(int *size)
 {
     if (!size)
         return 0;
@@ -96,35 +96,35 @@ void *CHARACTER_DATA::SerializeData(int *size)
 
     void *record = cursor;
     *cursor++ = 0x950;
-    *cursor++ = unk_AC;
-    *cursor++ = unk_128;
-    memcpy(cursor, unk_12C, sizeof(unk_12C));
+    *cursor++ = m_state;
+    *cursor++ = (dword)m_parent;
+    memcpy(cursor, m_children, sizeof(m_children));
     cursor += 8;
-    memcpy(cursor, unk_14C, sizeof(unk_14C));
+    memcpy(cursor, m_unk_14C, sizeof(m_unk_14C));
     cursor += 8;
-    memcpy(cursor, unk_16C, sizeof(unk_16C));
+    memcpy(cursor, m_unk_16C, sizeof(m_unk_16C));
     cursor += 3;
-    memcpy(cursor, &m_body, sizeof(m_body));
-    cursor += sizeof(m_body) / sizeof(dword);
-    memcpy(cursor, unk_4B0, sizeof(unk_4B0));
+    memcpy(cursor, &m_profile, sizeof(m_profile));
+    cursor += sizeof(m_profile) / sizeof(dword);
+    memcpy(cursor, &m_shipSkills, sizeof(m_shipSkills));
     cursor += 9;
-    memcpy(cursor, &m_state, sizeof(m_state));
-    cursor += sizeof(m_state) / sizeof(dword);
-    memcpy(cursor, unk_7C4, sizeof(unk_7C4));
+    memcpy(cursor, &m_ship, sizeof(m_ship));
+    cursor += sizeof(m_ship) / sizeof(dword);
+    memcpy(cursor, &m_shipExtras, sizeof(m_shipExtras));
     cursor += 10;
-    memcpy(cursor, &m_block7EC, sizeof(m_block7EC));
-    cursor += sizeof(m_block7EC) / sizeof(dword);
-    memcpy(cursor, &m_time.m_unk_34, 6 * sizeof(dword));
+    memcpy(cursor, &m_rig, sizeof(m_rig));
+    cursor += sizeof(m_rig) / sizeof(dword);
+    memcpy(cursor, &m_date.m_unk_34, 6 * sizeof(dword));
     cursor += 6;
-    memcpy(cursor, &m_skills, sizeof(m_skills));
-    cursor += sizeof(m_skills) / sizeof(dword);
-    memcpy(cursor, &m_tail, sizeof(m_tail));
+    memcpy(cursor, &m_block, sizeof(m_block));
+    cursor += sizeof(m_block) / sizeof(dword);
+    memcpy(cursor, &m_slotBlock, sizeof(m_slotBlock));
     cursor += 7;
     *size = 0x950;
     return record;
 }
 
-int CHARACTER_DATA::DeserializeData(void *data)
+int PLAYER::DeserializeData(void *data)
 {
     if (!data)
         return -1;
@@ -134,34 +134,34 @@ int CHARACTER_DATA::DeserializeData(void *data)
     if (tag != 0x950)
         return -1;
 
-    unk_AC = *cursor++;
-    unk_128 = *cursor++;
-    memcpy(unk_12C, cursor, sizeof(unk_12C));
+    m_state = *cursor++;
+    m_parent = (PLAYER *)*cursor++;
+    memcpy(m_children, cursor, sizeof(m_children));
     cursor += 8;
-    memcpy(unk_14C, cursor, sizeof(unk_14C));
+    memcpy(m_unk_14C, cursor, sizeof(m_unk_14C));
     cursor += 8;
-    memcpy(unk_16C, cursor, sizeof(unk_16C));
+    memcpy(m_unk_16C, cursor, sizeof(m_unk_16C));
     cursor += 3;
-    memcpy(&m_body, cursor, sizeof(m_body));
-    cursor += sizeof(m_body) / sizeof(dword);
-    memcpy(unk_4B0, cursor, sizeof(unk_4B0));
+    memcpy(&m_profile, cursor, sizeof(m_profile));
+    cursor += sizeof(m_profile) / sizeof(dword);
+    memcpy(&m_shipSkills, cursor, sizeof(m_shipSkills));
     cursor += 9;
-    memcpy(&m_state, cursor, sizeof(m_state));
-    cursor += sizeof(m_state) / sizeof(dword);
-    memcpy(unk_7C4, cursor, sizeof(unk_7C4));
+    memcpy(&m_ship, cursor, sizeof(m_ship));
+    cursor += sizeof(m_ship) / sizeof(dword);
+    memcpy(&m_shipExtras, cursor, sizeof(m_shipExtras));
     cursor += 10;
-    memcpy(&m_block7EC, cursor, sizeof(m_block7EC));
-    cursor += sizeof(m_block7EC) / sizeof(dword);
-    memcpy(&m_time.m_unk_34, cursor, 6 * sizeof(dword));
+    memcpy(&m_rig, cursor, sizeof(m_rig));
+    cursor += sizeof(m_rig) / sizeof(dword);
+    memcpy(&m_date.m_unk_34, cursor, 6 * sizeof(dword));
     cursor += 6;
-    memcpy(&m_skills, cursor, sizeof(m_skills));
-    cursor += sizeof(m_skills) / sizeof(dword);
-    memcpy(&m_tail, cursor, sizeof(m_tail));
+    memcpy(&m_block, cursor, sizeof(m_block));
+    cursor += sizeof(m_block) / sizeof(dword);
+    memcpy(&m_slotBlock, cursor, sizeof(m_slotBlock));
     cursor += 7;
 
     int nextExperience = 3000;
     int experience;
-    for (int i = 0; i < m_body.m_class + 1; ++i)
+    for (int i = 0; i < m_profile.m_rankNum + 1; ++i)
     {
         if (i == 0)
             experience = 0;

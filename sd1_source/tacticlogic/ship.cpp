@@ -26,38 +26,38 @@ GAME_DATE::GAME_DATE()
     m_unk_58 = 0;
 }
 
-TACTIC_SHIP::TACTIC_SHIP()
+PLAYER::PLAYER()
 {
-    memset(&m_body, 0, sizeof(m_body));
-    memset(&m_state, 0, 0x2F0);
-    memset(unk_4B0, 0, sizeof(unk_4B0));
-    memset(unk_7EC, 0, sizeof(unk_7EC));
-    memset(unk_83C, 0, sizeof(unk_83C));
-    m_goods = 0;
-    m_items = 0;
-    memset(m_links, 0, sizeof(m_links));
-    memset(unk_08C, 0, sizeof(unk_08C));
-    m_previousOwner = 0;
-    unk_088 = 0;
+    memset(&m_profile, 0, sizeof(m_profile));
+    memset(&m_ship, 0, 0x2F0);
+    memset(&m_shipSkills, 0, sizeof(m_shipSkills));
+    memset(&m_rig, 0, sizeof(m_rig));
+    memset(&m_block, 0, sizeof(m_block));
+    m_goodsNames = 0;
+    m_itemNames = 0;
+    memset(m_children, 0, sizeof(m_children));
+    memset(&m_pointers, 0, sizeof(m_pointers));
+    m_parent = 0;
+    m_levelUpPending = 0;
     memset(&m_slot, 0, sizeof(m_slot) + sizeof(m_slots));
-    unk_084 = 3000;
-    m_body.m_rankNum = 1;
+    m_nextRank = 3000;
+    m_profile.m_rankNum = 1;
     m_slot = -1;
 }
 
-void TACTIC_SHIP::SetTables(void *goods, void *items)
+void PLAYER::SetTables(void *goods, void *items)
 {
-    m_goods = goods;
-    m_items = items;
+    m_goodsNames = (char *)goods;
+    m_itemNames = (char *)items;
 }
 
-int TACTIC_SHIP::AddLink(TACTIC_SHIP *other)
+int PLAYER::AddLink(PLAYER *other)
 {
     if (!other)
         return 3;
 
     int linkIndex = 1;
-    TACTIC_SHIP **linkSlot = &m_links[1];
+    PLAYER **linkSlot = &m_children[1];
     while (1)
     {
         if (!*linkSlot)
@@ -67,12 +67,12 @@ int TACTIC_SHIP::AddLink(TACTIC_SHIP *other)
         if (linkIndex >= 8)
             return 2;
     }
-    TACTIC_SHIP *previousOwner = (TACTIC_SHIP *)other->m_previousOwner;
-    m_links[linkIndex] = other;
+    PLAYER *previousOwner = other->m_parent;
+    m_children[linkIndex] = other;
     if (previousOwner)
     {
         int oldIndex = 1;
-        TACTIC_SHIP **oldSlot = &previousOwner->m_links[1];
+        PLAYER **oldSlot = &previousOwner->m_children[1];
         while (oldIndex < 8)
         {
             if (*oldSlot == other)
@@ -84,7 +84,7 @@ int TACTIC_SHIP::AddLink(TACTIC_SHIP *other)
 found:
         if (oldIndex < 7)
         {
-            TACTIC_SHIP **shiftSlot = &previousOwner->m_links[oldIndex];
+            PLAYER **shiftSlot = &previousOwner->m_children[oldIndex];
             int remaining = 7 - oldIndex;
             do
             {
@@ -93,13 +93,13 @@ found:
                 --remaining;
             } while (remaining);
         }
-        previousOwner->m_links[7] = 0;
+        previousOwner->m_children[7] = 0;
     }
     else
     {
         goto done;
     }
 done:
-    other->m_previousOwner = (dword)m_links[0];
+    other->m_parent = m_children[0];
     return 0;
 }

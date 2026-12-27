@@ -2,7 +2,7 @@
 #include <string.h>
 #include "DEMOLOGIC.h"
 
-DEMOLOGIC_INNER::DEMOLOGIC_INNER()
+GAME_DATE::GAME_DATE()
 {
     memset(&m_unk_34, 0, 0x18);
     memset(m_unk_04, 0, sizeof(m_unk_04));
@@ -26,21 +26,21 @@ DEMOLOGIC_INNER::DEMOLOGIC_INNER()
     m_unk_58 = 0;
 }
 
-DEMOLOGIC_SHIP::DEMOLOGIC_SHIP()
+PLAYER::PLAYER()
 {
-    memset(&m_body, 0, sizeof(m_body));
-    memset(&m_tail, 0, sizeof(m_tail));
-    memset(unk_4B0, 0, sizeof(unk_4B0));
-    memset(unk_7EC, 0, sizeof(unk_7EC));
-    memset(unk_83C, 0, sizeof(unk_83C));
-    unk_A58 = 0;
-    unk_A5C = 0;
-    memset(unk_12C, 0, sizeof(unk_12C));
-    memset(unk_8C, 0, sizeof(unk_8C));
-    unk_128 = 0;
-    unk_88 = 0;
-    memset(&m_state, 0, sizeof(m_state));
-    unk_84 = 3000;
-    m_body.m_active = 1;
-    m_state.unk_A3C = 0xFFFFFFFF;
+    memset(&m_profile, 0, sizeof(m_profile));
+    memset(&m_ship, 0, sizeof(m_ship));
+    memset(&m_shipSkills, 0, sizeof(m_shipSkills));
+    memset(&m_rig, 0, sizeof(m_rig));
+    memset(&m_block, 0, sizeof(m_block));
+    m_goodsNames = 0;
+    m_itemNames = 0;
+    memset(m_children, 0, sizeof(m_children));
+    memset(&m_pointers, 0, sizeof(m_pointers));
+    m_parent = 0;
+    m_levelUpPending = 0;
+    memset(&m_slotBlock, 0, sizeof(m_slotBlock));
+    m_nextRank = 3000;
+    m_profile.m_rankNum = 1;
+    m_slotBlock.m_slot = 0xFFFFFFFF;
 }

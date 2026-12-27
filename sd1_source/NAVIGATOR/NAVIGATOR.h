@@ -13,6 +13,7 @@
 #include "cvector.h"
 #include "idf_reader.h"
 #include "entity.h"
+#include "player_types.h"
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
@@ -70,68 +71,9 @@ public:
     int m_auxEntityId;                   // outer 0x66704
 };
 
-// Helper view of the ship data object (same layout as other modules' ship).
-struct NAVIGATOR_OFFICER_OBJ
-{
-    byte unk_000[0x83C];  // +0x000
-    int m_stats[9];       // +0x83C
-};
+// Ship logic objects use the shared 0xA60 PLAYER layout.
 
-class NAVIGATOR_SHIP_DATA
-{
-public:
-    int GetItemCount(const char *name);
-    int GetSkill(int index);
-
-    byte unk_000[0x8C];                       // +0x000 .. +0x08B
-    NAVIGATOR_SHIP_DATA *m_flagship;          // +0x08C
-    dword *m_abordageResults;                 // +0x090
-    dword m_statusFlags;                      // +0x094
-    NAVIGATOR_SHIP_DATA *m_targetShip;        // +0x098
-    NAV_ISLAND_TOWN_LIST *m_islandTowns;      // +0x09C
-    byte unk_A0[0x0C];                        // +0x0A0 .. +0x0AB
-    byte m_boardingFlags;                     // +0x0AC
-    byte unk_AD[0x3F];                        // +0x0AD .. +0x0EB
-    dword m_hour;                             // +0x0EC hour of day
-    byte unk_F0[0x3C];                        // +0x0F0 .. +0x12B
-    NAVIGATOR_SHIP_DATA *m_abordageShips[8];  // +0x12C .. +0x14B
-    byte unk_14C[0x04];                       // +0x14C .. +0x14F
-    byte unk_150[0x20];                       // +0x150 .. +0x16F
-    float m_angle;                            // +0x170
-    byte unk_174[0x48];                       // +0x174 .. +0x1BB
-    int m_entityId;                           // +0x1BC
-    byte unk_1C0[0x04];                       // +0x1C0 .. +0x1C3
-    dword m_shipCategory;                     // +0x1C4
-    dword m_nation;                           // +0x1C8
-    int m_rankNum;                            // +0x1CC rank number
-    byte unk_1D0[0x2E8];                      // +0x1D0 .. +0x4B7
-    dword m_viewMode;                         // +0x4B8
-    byte unk_4BC[0x6C];                       // +0x4BC .. +0x527
-    int unk_528;                              // +0x528
-    int m_crewCount;                          // +0x52C
-    byte unk_530[0x4];                        // +0x530
-    char m_ammoName[0x20];                    // +0x534
-    int unk_554;                              // +0x554
-    byte unk_558[0x8];                        // +0x558
-    int m_itemCounts[128];                    // +0x560
-    byte unk_760[0x60];                       // +0x760 .. +0x7BF
-    dword m_shipClass;                        // +0x7C0
-
-    struct NAV_SHIP_GAUGE
-    {
-        int m_value;    // +0x00
-        float m_ratio;  // +0x04
-    } m_gauges[4];      // +0x7C4 .. +0x7E3
-
-    byte unk_7E4[0x58];                    // +0x7E4 .. +0x83B
-    int m_skills[9];                       // +0x83C
-    int m_penalty;                         // +0x860
-    byte unk_864[0x1DC];                   // +0x864 .. +0xA3F
-    NAVIGATOR_OFFICER_OBJ *m_officers[6];  // +0xA40
-    char *m_itemNames;                     // +0xA58
-};
-
-// View of the island-town table returned by NAVIGATOR_SHIP_DATA::m_islandTowns.
+// View of the island-town table returned by PLAYER::m_pointers.m_pWorldTable.
 struct NAV_ISLAND_TOWN_ENTRY
 {
     char m_name[0x40];   // +0x000
@@ -690,8 +632,8 @@ public:
     int m_zoomInHeld;                           // outer 0x07F3E8 rel +0x01250
     int m_ammoCounts[4];                        // outer 0x07F3EC .. 0x07F3FB (cannonballs/grapes/knippels/bombs)
     NAV_CHARGE_POS m_chargePos;                 // outer 0x07F3FC rel +0x01264
-    NAVIGATOR_SHIP_DATA *m_currentShip;         // outer 0x07F40C rel +0x01274
-    NAVIGATOR_SHIP_DATA *m_selectedTargetShip;  // outer 0x07F410 rel +0x01278
+    PLAYER *m_currentShip;                      // outer 0x07F40C rel +0x01274
+    PLAYER *m_selectedTargetShip;               // outer 0x07F410 rel +0x01278
     float m_compassScale;                       // outer 0x07F414 rel +0x0127C
     int m_cameraActive;                         // outer 0x07F418 rel +0x01280
     float m_cameraDistance;                     // outer 0x07F41C rel +0x01284

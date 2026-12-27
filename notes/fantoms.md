@@ -404,3 +404,14 @@ handler, branch, string, field offset and called function is represented;
 the deltas are VC6 inlining-budget decisions, scheduling/register
 allocation and branch-layout tie-breaks. No missing module body or
 statement is known.
+
+
+## Shared 0xA60 PLAYER and GAME_DATE canonicalization (2026-12-28)
+
+`FantomShip` and `FANTOMS_SHIP_SOURCE` were replaced by the canonical
+`COMMON_H` `PLAYER` class, and `FantomTime` by the canonical `GAME_DATE`
+calendar block inside `PLAYER`. The module still defines `GAME_DATE::GAME_DATE`
+and `PLAYER::PLAYER` locally with the same constructor, destructor and vtable
+rows as the former `FantomTime`/`FantomShip` classes; generated ships and
+`CalcWeight`/`SetTable`/`AddGood`/`RemoveGood`/`AddSpecial` methods preserve
+their module-local bodies and reference rows.

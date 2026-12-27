@@ -113,7 +113,7 @@ void FANTOMS::LoadGoods()
     idf.Close();
 }
 
-int FANTOMS::CalcWeight(FantomShip *ship)
+int FANTOMS::CalcWeight(PLAYER *ship)
 {
     int totalWeight = 0;
     if (!ship)
@@ -122,10 +122,10 @@ int FANTOMS::CalcWeight(FantomShip *ship)
     while (goodsIndex < 128)
     {
         if (m_goodsType[goodsIndex] != 1)
-            totalWeight += m_goodsWeight[goodsIndex] * ship->m_stats.goods[goodsIndex];
+            totalWeight += m_goodsWeight[goodsIndex] * ship->m_ship.m_goods[goodsIndex];
         else
             totalWeight =
-                (int)((float)m_goodsWeight[goodsIndex] * ship->m_stats.goods[goodsIndex] * g_lightGoodsWeightFactor
+                (int)((float)m_goodsWeight[goodsIndex] * ship->m_ship.m_goods[goodsIndex] * g_lightGoodsWeightFactor
                       + totalWeight);
         ++goodsIndex;
     }
@@ -145,7 +145,7 @@ long FANTOMS::ProcessMessage(LPBYTE pData)
     LoadShipNames();
     LoadGoods();
 
-    FANTOMS_SHIP_SOURCE *owner = (FANTOMS_SHIP_SOURCE *)*cursor++;
+    PLAYER *owner = (PLAYER *)*cursor++;
     dword eventSize = *cursor++;
     if (eventSize != 232)
         MessageBoxA(NULL, "MapEvent size dismatch in fantoms", "ERROR", 0);
@@ -164,18 +164,18 @@ long FANTOMS::ProcessMessage(LPBYTE pData)
                     BOOL isLarge = slot < 12;
                     char shipName[64];
                     GetShipName(m_event.m_nation[group], shipName);
-                    m_ships[m_shipIndex] = new FantomShip;
+                    m_ships[m_shipIndex] = new PLAYER;
                     if (m_ships[m_shipIndex])
                     {
-                        m_ships[m_shipIndex]->SetTables(owner->m_goodsTable, owner->m_specialTable);
-                        m_ships[m_shipIndex]->unk_block08C.m_pMarqueStates = owner->m_pMarqueStates;
-                        m_ships[m_shipIndex]->m_shipInfo.m_nation = m_event.m_nation[group];
-                        m_ships[m_shipIndex]->m_shipInfo.unk_1C4 = 2;
+                        m_ships[m_shipIndex]->SetTables(owner->m_goodsNames, owner->m_itemNames);
+                        m_ships[m_shipIndex]->m_pointers.m_pMarqueStates = owner->m_pointers.m_pMarqueStates;
+                        m_ships[m_shipIndex]->m_profile.m_nation = m_event.m_nation[group];
+                        m_ships[m_shipIndex]->m_profile.m_isPlayer = 2;
                         char nameBuffer[256];
                         sprintf(nameBuffer, "fantom %d", fantomNumber++);
                         m_ships[m_shipIndex]->SetName(nameBuffer);
                         int recordIndex = m_event.m_ships[group * 24 + slot];
-                        strcpy(m_ships[m_shipIndex]->m_stats.filename, m_data.m_ships[recordIndex].m_filename);
+                        strcpy(m_ships[m_shipIndex]->m_ship.m_model, m_data.m_ships[recordIndex].m_filename);
                         int shipClass = m_data.m_ships[recordIndex].m_class;
                         if (shipClass)
                         {
@@ -186,32 +186,32 @@ long FANTOMS::ProcessMessage(LPBYTE pData)
                                 strcpy(shipName, prefixedName);
                             }
                             if (shipClass != 7)
-                                strcpy(m_ships[m_shipIndex]->m_stats.shipName, shipName);
+                                strcpy(m_ships[m_shipIndex]->m_ship.m_shipName, shipName);
                             m_maxWeight = m_data.m_ships[recordIndex].m_capacity;
-                            m_ships[m_shipIndex]->m_stats.shipClass = shipClass;
+                            m_ships[m_shipIndex]->m_ship.m_shipClass = shipClass;
                             int maxHp = m_data.m_ships[recordIndex].m_hitpoint;
-                            m_ships[m_shipIndex]->m_stats.maxHp = maxHp;
+                            m_ships[m_shipIndex]->m_ship.m_hullMax = maxHp;
                             float scale = 5.0f;
                             if (m_event.unk_00 == 9)
                                 scale = 1.5f;
                             int hp = maxHp - rand() % (int)((float)maxHp / scale);
-                            m_ships[m_shipIndex]->m_stats.hp = hp;
-                            m_ships[m_shipIndex]->m_stats.hpRatio =
-                                (float)hp / (float)m_ships[m_shipIndex]->m_stats.maxHp;
+                            m_ships[m_shipIndex]->m_ship.m_hullCur = hp;
+                            m_ships[m_shipIndex]->m_ship.m_hullRatio =
+                                (float)hp / (float)m_ships[m_shipIndex]->m_ship.m_hullMax;
 
                             int minCrew = m_data.m_ships[recordIndex].m_mincrew;
                             int maxCrew = m_data.m_ships[recordIndex].m_maxcrew;
-                            m_ships[m_shipIndex]->m_stats.minCrew = minCrew;
+                            m_ships[m_shipIndex]->m_ship.m_minCrew = minCrew;
                             scale = 4.0f;
                             if (m_event.unk_00 == 9)
                                 scale = 1.5f;
-                            m_ships[m_shipIndex]->m_stats.maxCrew = maxCrew;
+                            m_ships[m_shipIndex]->m_ship.m_crewMax = maxCrew;
                             int crew = maxCrew - rand() % (int)((float)maxCrew / scale);
-                            m_ships[m_shipIndex]->m_stats.crew = crew;
-                            m_ships[m_shipIndex]->m_stats.crewRatio =
-                                (float)crew / (float)m_ships[m_shipIndex]->m_stats.maxCrew;
+                            m_ships[m_shipIndex]->m_ship.m_crewCur = crew;
+                            m_ships[m_shipIndex]->m_ship.m_crewRatio =
+                                (float)crew / (float)m_ships[m_shipIndex]->m_ship.m_crewMax;
 
-                            strcpy(m_ships[m_shipIndex]->m_stats.cannonType, "Cannonballs");
+                            strcpy(m_ships[m_shipIndex]->m_ship.m_ammoName, "Cannonballs");
 
                             int bombsBase = 256 / shipClass;
                             int rumBase = bombsBase;
@@ -221,10 +221,10 @@ long FANTOMS::ProcessMessage(LPBYTE pData)
                             float traitBase = g_baseTraitValue - classTraitScale;
                             for (int traitIndex = 0; traitIndex < 9; ++traitIndex)
                             {
-                                int traitFactor = 13 - owner->m_rankNum;
+                                int traitFactor = 13 - owner->m_profile.m_rankNum;
                                 if (traitFactor < 1)
                                     traitFactor = 1;
-                                m_ships[m_shipIndex]->m_traits.traits[traitIndex] =
+                                m_ships[m_shipIndex]->m_block.m_stats[traitIndex] =
                                     (int)(traitBase - (float)(rand() % (traitFactor / 3 + 1)));
                             }
 
@@ -340,21 +340,21 @@ long FANTOMS::ProcessMessage(LPBYTE pData)
                             }
 
                             int statValue = 2 * classBonus;
-                            m_ships[m_shipIndex]->m_shipInfo.m_rankNum = statValue;
+                            m_ships[m_shipIndex]->m_profile.m_rankNum = statValue;
                             if (statValue < 1)
-                                m_ships[m_shipIndex]->m_shipInfo.m_rankNum = 1;
-                            m_ships[m_shipIndex]->m_traits.traits[6] =
+                                m_ships[m_shipIndex]->m_profile.m_rankNum = 1;
+                            m_ships[m_shipIndex]->m_block.m_stats[6] =
                                 (int)((float)(rand() % 3 - 1) + (g_maxTraitValue - classTraitScale));
                             for (int clampIndex = 0; clampIndex < 9; ++clampIndex)
                             {
-                                if (m_ships[m_shipIndex]->m_traits.traits[clampIndex] < 0)
-                                    m_ships[m_shipIndex]->m_traits.traits[clampIndex] = 0;
-                                if (m_ships[m_shipIndex]->m_traits.traits[clampIndex] > 9)
-                                    m_ships[m_shipIndex]->m_traits.traits[clampIndex] = 9;
+                                if (m_ships[m_shipIndex]->m_block.m_stats[clampIndex] < 0)
+                                    m_ships[m_shipIndex]->m_block.m_stats[clampIndex] = 0;
+                                if (m_ships[m_shipIndex]->m_block.m_stats[clampIndex] > 9)
+                                    m_ships[m_shipIndex]->m_block.m_stats[clampIndex] = 9;
                             }
-                            if (m_ships[m_shipIndex]->m_traits.traits[6] < 1)
-                                m_ships[m_shipIndex]->m_traits.traits[6] = 1;
-                            m_ships[m_shipIndex]->unk_0AC = 3;
+                            if (m_ships[m_shipIndex]->m_block.m_stats[6] < 1)
+                                m_ships[m_shipIndex]->m_block.m_stats[6] = 1;
+                            m_ships[m_shipIndex]->m_state = 3;
                             (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 2001, m_api->FindEntityByName("sea_sector", 0), m_id,
                                                           "l", m_ships[m_shipIndex]);
                         }

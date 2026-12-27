@@ -8,6 +8,7 @@
 #include "cvector.h"
 #include "idf.h"
 #include "entity.h"
+#include "player_types.h"
 #include "message.h"
 #include "message_cursor.h"
 #include "vapi.h"
@@ -15,7 +16,7 @@
 #include "sound_api.h"
 #include "log.h"
 
-class CANNON_SHIP;
+class PLAYER;
 class CANNON_ENTITY;
 class CANNON_LIGHT;
 class CANNON;
@@ -52,61 +53,6 @@ public:
 // The log object returned by VAPI slot 12.
 
 
-// Officer stats pointer subtype of the ship data object.
-struct CANNON_OFFICER_OBJ
-{
-    byte pad_000[0x83C];  // +0x000 .. +0x83B
-    int m_stats[9];       // +0x83C .. +0x85F
-};
-
-// The ship data object reached through CANNON entity +0x50 / api->GetEntity(id)->+0x50.
-class CANNON_SHIP
-{
-public:
-    int FindItemIndex(const char *name);
-    dword GetItemCount(const char *name);
-    int ConsumeItem(const char *name, int count);
-    int AddItem(int index, int amount);
-    int GetSkill(int index);
-
-    byte pad_000[0x90];         // +0x000 .. +0x08F
-    int *m_teamFlags;           // +0x090
-    byte pad_094[0x18];         // +0x094 .. +0x0AB
-    byte m_flags;               // +0x0AC
-    byte pad_0AD[0x7F];         // +0x0AD .. +0x12B
-    CANNON_SHIP *m_friends[8];  // +0x12C .. +0x14B
-    byte pad_14C[0x70];         // +0x14C .. +0x1BB
-    int m_entityId;             // +0x1BC
-    int unk_1C0;                // +0x1C0
-    int m_isPlayer;             // +0x1C4
-    int m_nation;               // +0x1C8
-    byte pad_1CC[0x08];         // +0x1CC .. +0x1D3
-    int m_specialItems[128];    // +0x1D4 .. +0x3D3
-    byte pad_3D4[0x154];        // +0x3D4 .. +0x527
-    int m_minCrew;              // +0x528
-    int m_crewCount;            // +0x52C
-    dword unk_530;              // +0x530
-    char m_ammoName[0x20];      // +0x534 .. +0x553
-    int m_weaponIndex;          // +0x554
-    byte pad_558[0x08];         // +0x558 .. +0x55F
-    int m_itemCounts[128];      // +0x560 .. +0x75F
-    byte pad_760[0x60];         // +0x760 .. +0x7BF
-    int m_shipClass;            // +0x7C0
-
-    struct BORT_STATE
-    {
-        int count;       // +0x00
-        float progress;  // +0x04
-    } m_borts[5];        // +0x7C4 .. +0x7EB
-
-    byte pad_7EC[0x50];                 // +0x7EC .. +0x83B
-    int m_skills[9];                    // +0x83C .. +0x85F
-    int m_penalty;                      // +0x860
-    byte pad_864[0x1DC];                // +0x864 .. +0xA3F
-    CANNON_OFFICER_OBJ *m_officers[6];  // +0xA40 .. +0xA57
-    char *m_itemNames;                  // +0xA58
-};
-
 // Engine object returned by VAPI::v40.
 class CANNON_ENTITY
 {
@@ -124,7 +70,7 @@ public:
     byte pad_004[0x3C];  // +0x004 .. +0x03F
     byte m_flags;        // +0x040 flags
     byte pad_041[0x0F];  // +0x041 .. +0x04F
-    CANNON_SHIP *m_ship;  // +0x050
+    PLAYER *m_ship;      // +0x050
     byte pad_054[0xB0];  // +0x054 .. +0x103
     float m_axisX;       // +0x104
     float m_axisY;       // +0x108
@@ -144,7 +90,7 @@ public:
 struct CANNON_TARGET_RECORD
 {
     dword id;             // +0x000
-    CANNON_SHIP *ship;    // +0x004
+    PLAYER *ship;         // +0x004
     byte pad_008[0x100];  // +0x008 .. +0x107
 };
 
@@ -241,7 +187,7 @@ public:
     byte pad_01C[0x18];  // +0x01C .. +0x033
     dword unk_34;        // +0x034
     byte pad_038[0x18];  // +0x038 .. +0x04F
-    CANNON_SHIP *m_shipData;  // +0x050
+    PLAYER *m_shipData;  // +0x050
     byte pad_054[0x30];  // +0x054 .. +0x083
     float m_matrix[16];  // +0x084 .. +0x0C3
     byte pad_0C4[0x40];  // +0x0C4 .. +0x103
@@ -271,7 +217,7 @@ public:
 
     inline CANNON_ENTITY *GetShipEntity()
     {
-        dword shipId = (dword)m_ship->m_entityId;
+        dword shipId = (dword)m_ship->m_profile.m_nodeHandle;
         return (CANNON_ENTITY *)m_api->GetEntity(shipId);
     }
 
@@ -306,8 +252,8 @@ public:
     SOUND_API *m_soundService;             // +0x33AA8
     SERVICE *m_renderService;              // +0x33AAC
     byte pad_33AB0[0x08];                  // +0x33AB0 .. +0x33AB7
-    CANNON_SHIP *m_ship;                   // +0x33AB8
-    CANNON_SHIP *m_flagship;               // +0x33ABC
+    PLAYER *m_ship;                        // +0x33AB8
+    PLAYER *m_flagship;                    // +0x33ABC
     char m_message[0x100];                 // +0x33AC0 .. +0x33BBF
     int m_messageTimer;                    // +0x33BC0
     int m_soundHandle;                     // +0x33BC4

@@ -219,13 +219,13 @@ void TWN_TRADE::GenerateGoods(int elapsedDays, int lastYear, int lastMonth, int 
     char minusList[64][64];
     char plusList[64][64];
 
-    int islandIndex = g_worldData->FindIsland(TradePlayerShip()->islandName);
+    int islandIndex = g_worldData->FindIsland(TradePlayerShip()->m_profile.m_location.m_name);
     g_regionFlags = 0;
     int minusCount = 0;
     int plusCount = 0;
     int bangCount = 0;
 
-    sprintf(Buffer, g_strResourceImagesGoodsIslandsGst, TradePlayerShip()->islandName);
+    sprintf(Buffer, g_strResourceImagesGoodsIslandsGst, TradePlayerShip()->m_profile.m_location.m_name);
     FILE *fp = fopen(Buffer, g_strReadMode3);
     if (fp)
     {
@@ -464,9 +464,9 @@ void TWN_TRADE::Show()
 
     if (idf.Open(g_strResourceWorldsIslandsIdf2))
     {
-        if (strlen(TradePlayerShip()->islandName))
+        if (strlen(TradePlayerShip()->m_profile.m_location.m_name))
         {
-            int index = idf.FindRecord(g_strName_10, TradePlayerShip()->islandName);
+            int index = idf.FindRecord(g_strName_10, TradePlayerShip()->m_profile.m_location.m_name);
             if (index >= 0)
             {
                 strcpy(Source, idf.FindField(index, g_strType_6));
@@ -480,7 +480,7 @@ void TWN_TRADE::Show()
         idf.Close();
     }
 
-    sprintf(Source, g_strFormatStr_17, TradeSelectedShip()->name);
+    sprintf(Source, g_strFormatStr_17, TradeSelectedShip()->m_ship.m_shipName);
     m_editShipName->SetText(Source);
     SelectGoodsRow(m_selectedRow);
     m_ui2d->SetModal(0);
@@ -536,7 +536,7 @@ void TWN_TRADE::BuildGoodsOverlay()
         TWN_DrawText(g_townFont, faceName, fontSize + 2, m_goodsSurface, m_pShipPrice, y, 2, 1,
                      m_editShipTovars->m_color, g_strFormatInt_75, m_goods[i].sellPrice);
         TWN_DrawText(g_townFont, faceName, fontSize + 2, m_goodsSurface, m_pShipOnBoard, y, 2, 1,
-                     m_editShipTovars->m_color, g_strFormatInt_76, TradeSelectedShip()->cargo[i]);
+                     m_editShipTovars->m_color, g_strFormatInt_76, TradeSelectedShip()->m_ship.m_goods[i]);
         TWN_DrawText(g_townFont, faceName, fontSize + 2, m_goodsSurface, m_pShopStore, y, 2, 1,
                      m_editShipTovars->m_color, g_strFormatInt_77, static_cast<int>(TradeRegionStock()->stock[i]));
         TWN_DrawText(g_townFont, faceName, fontSize + 2, m_goodsSurface, m_pShopBuyPrice, y, 2, 1,
@@ -577,7 +577,7 @@ void TWN_TRADE::DrawRowAdjust(int row, int delta)
                              &sourceRect, 0);
 
     TWN_DrawText(g_townFont, faceName, fontSize + 2, m_goodsSurface, m_pShipOnBoard, row * height, 2, 1,
-                 m_editShipTovars->m_color, g_strFormatInt_79, TradeSelectedShip()->cargo[row] - delta);
+                 m_editShipTovars->m_color, g_strFormatInt_79, TradeSelectedShip()->m_ship.m_goods[row] - delta);
     TWN_DrawText(g_townFont, faceName, fontSize + 2, m_goodsSurface, m_pShopStore, row * height, 2, 1,
                  m_editShipTovars->m_color, g_strFormatInt_80,
                  static_cast<int>(TradeRegionStock()->stock[row]) + delta);
@@ -598,10 +598,10 @@ int TWN_TRADE::CalcShipWeight()
         for (int i = 0; i < count; ++i)
         {
             if (goods[i].type != 1)
-                total = goods[i].weight * TradeSelectedShip()->cargo[i] + total;
+                total = goods[i].weight * TradeSelectedShip()->m_ship.m_goods[i] + total;
             else
-                total = static_cast<int>(static_cast<float>(goods[i].weight) * TradeSelectedShip()->cargo[i] * 0.05f
-                                         + total);
+                total = static_cast<int>(
+                    static_cast<float>(goods[i].weight) * TradeSelectedShip()->m_ship.m_goods[i] * 0.05f + total);
         }
     }
     if (m_goods[m_selectedRow].type != 1)
@@ -642,7 +642,7 @@ void TWN_TRADE::DrawGoodsRows()
                 TWN_BlitRect(static_cast<int>(m_screenSurface), static_cast<int>(g_transparentOverlay), &highlight, 0);
             }
             TWN_BlitImageRect(static_cast<int>(m_screenSurface), m_goodsSurface, &imageRect, 0, y, 1);
-            COLORREF color = !TradeSelectedShip()->cargo[row]
+            COLORREF color = !TradeSelectedShip()->m_ship.m_goods[row]
                                  ? reinterpret_cast<UI_TEXT_PANEL_STATE *>(m_editShipTovars)->shadowColor
                                  : m_editShipTovars->m_color;
             TWN_DrawText(g_townFont, faceName, fontSize, static_cast<int>(m_screenSurface), m_pShipTovarName, y, 0, 1,
@@ -708,7 +708,7 @@ int TWN_TRADE::MouseMove(int delta)
         sellEnabled = 0;
     if (m_fleetShipIndex && g_selectedShip && !TradeSelectedShip()->m_slot)
         sellEnabled = 1;
-    if (m_selectedRow < 0 || !TradeSelectedShip()->cargo[m_selectedRow])
+    if (m_selectedRow < 0 || !TradeSelectedShip()->m_ship.m_goods[m_selectedRow])
         sellEnabled = 0;
     static_cast<CButton *>(m_slotSell.widget)->SetEnabledState(sellEnabled);
 
@@ -899,7 +899,7 @@ void TWN_TRADE::ChangeQuantity(int delta)
 
     if (m_tradeMode == 1)
     {
-        int available = TradeSelectedShip()->cargo[m_selectedRow];
+        int available = TradeSelectedShip()->m_ship.m_goods[m_selectedRow];
         if (m_quantity > available)
             m_quantity = available;
     }

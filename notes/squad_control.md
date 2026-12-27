@@ -475,3 +475,14 @@ The independent boundary audit (`docs/parser-boundary-audit-2026-12-26.md`; full
 Changed rows: `0x10001be0` ICON_HP::Realize, `0x10001fc0` ICON_HP::SetState, `0x100020b0` ICON_HP::Flash, `0x10003ed0` SQUAD_CONTROL::Init, `0x10004570` SQUAD_CONTROL::ProcessMessage(unsigned long, unsigned long, unsigned long), `0x10005020` SQUAD_CONTROL::ProcessMessage(unsigned char *), `0x10005140` SQUAD_CONTROL::Execute, `0x100053d0` SQUAD_CONTROL::Realize (+5 more; see report).
 
 Canonical `--nolib` and `_full` reports were regenerated after the parser boundary fix.
+
+
+## Shared 0xA60 player/ship canonicalization (2026-12-28)
+
+`SQC_SHIP_OBJECT` (and its `SQC_SYSTEM` typedef) was replaced by the canonical
+`COMMON_H` `PLAYER` class; its methods remain in `i_system.cpp` /
+`i2_system_names.cpp` as `PLAYER::*` and its `GetId()` accessor is the shared
+inline `PLAYER::GetId()`. `SQC_SHIP_DATA` stays module-local: it is a 0x33C-byte
+UI panel object (service/api/ship pointer, three `SQC_QUAD`s, font, class text,
+action index and target pointer) stored inside `SQC_ENTRY` at +0x31C, not a
+0xA60 player/ship record. This is an intentional exception.

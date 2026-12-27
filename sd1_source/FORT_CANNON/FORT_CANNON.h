@@ -7,12 +7,13 @@
 #include "engine_views.h"
 #include "cvector.h"
 #include "entity.h"
+#include "player_types.h"
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
 #include "sound_api.h"
 
-class FORT_CANNON_DATA;
+class PLAYER;
 struct FORT_CANNON_ENTITY;
 struct FORT_CANNON_GUN_INFO;
 class FORT_CANNON_GUN;
@@ -45,7 +46,7 @@ struct FORT_CANNON_TARGET
 struct FORT_CANNON_ENTITY
 {
     byte unk_00[0x50];       // +0x00 .. +0x4F
-    FORT_CANNON_DATA *m_fort;  // +0x50
+    PLAYER *m_fort;          // +0x50
     byte unk_54[0x60];       // +0x54 .. +0xB3
     float m_x;               // +0xB4
     float m_y;               // +0xB8
@@ -67,53 +68,7 @@ struct FORT_CANNON_GUN_INFO
     byte flags;         // +0x40
 };
 
-// The fort logic/state object at entity +0x50. Layout matches the shared
-// 0xA60-byte fort struct; only methods/fields touched here are named.
-class FORT_CANNON_DATA
-{
-public:
-    int GetSkill(int index);
-    int UpdateExperience(int amount);
-
-    byte unk_000[0x84];          // +0x000 .. +0x083
-    dword m_levelThreshold;      // +0x084
-    dword m_levelChanged;        // +0x088
-    byte unk_08C[0x04];          // +0x08C .. +0x08F
-    int *m_fortTypes;            // +0x090
-    byte unk_094[0x18];          // +0x094 .. +0x0AB
-    byte m_stateFlags;           // +0x0AC
-    byte unk_0AD[0x7B];          // +0x0AD .. +0x127
-    FORT_CANNON_DATA *m_linkedFort;  // +0x128
-    byte unk_12C[0x20];          // +0x12C .. +0x14B
-    char m_shotHealthBits[0x20];  // +0x14C .. +0x16B
-    byte unk_16C[0x0C];          // +0x16C .. +0x177
-    byte unk_178[0x20];          // +0x178 .. +0x197
-    char unk_198[0x2C];          // +0x198 .. +0x1C3
-    dword m_fortKind;            // +0x1C4
-    int m_fortIndex;             // +0x1C8
-    int m_level;                 // +0x1CC
-    int m_accumulatedValue;      // +0x1D0
-    byte unk_1D4[0x20C];         // +0x1D4 .. +0x3DF
-    int m_bonus;                 // +0x3E0
-    byte unk_3E4[0x84];          // +0x3E4 .. +0x467
-    dword unk_468[18];           // +0x468 .. +0x4AF
-    byte unk_4B0[0x48];          // +0x4B0 .. +0x4F7
-    char m_name[0x20];           // +0x4F8 .. +0x517
-    dword unk_518;               // +0x518
-    dword unk_51C;               // +0x51C
-    float m_strength;            // +0x520
-    byte unk_524[0x29C];         // +0x524 .. +0x7BF
-    int m_extraPenalty;          // +0x7C0
-    int m_lastShotIndex;         // +0x7C4
-    byte unk_7C8[0x34];          // +0x7C8 .. +0x7FB
-    dword targets[16];           // +0x7FC .. +0x83B
-    dword m_skills[9];           // +0x83C .. +0x85F
-    int m_penalty;               // +0x860
-    dword m_bonusFlags;          // +0x864
-    byte unk_868[0x1D8];         // +0x868 .. +0xA3F
-    FORT_CANNON_DATA *m_linkedForts[6];  // +0xA40 .. +0xA57
-    byte unk_A58[0x08];          // +0xA58 .. +0xA5F
-};
+// Fort logic objects use the shared 0xA60 PLAYER layout.
 
 // The 0x2C-byte embedded gun slot at +0x174 (four of them).
 class FORT_CANNON_GUN
@@ -164,7 +119,7 @@ public:
     char pad_038[0x08];      // +0x038 .. +0x03F
     dword unk_40;            // +0x040
     char pad_044[0x0C];      // +0x044 .. +0x04F
-    FORT_CANNON_DATA *m_fort;  // +0x050
+    PLAYER *m_fort;          // +0x050
     char pad_054[0x30];        // +0x054 .. +0x083
     float m_matrix[16];      // +0x084 .. +0x0C3
     char pad_0C4[0x40];      // +0x0C4 .. +0x103
@@ -196,7 +151,7 @@ public:
     SERVICE *m_renderService;               // +0x164
     SOUND_API *m_soundService;              // +0x168
     long m_explosionId;                     // +0x16C explosion_x id
-    FORT_CANNON_DATA *m_worldFort;          // +0x170
+    PLAYER *m_worldFort;                    // +0x170
     FORT_CANNON_GUN m_guns[4];              // +0x174 .. +0x223
     LOCALIZED_PATH *m_path;                 // +0x224
     int m_started;                          // +0x228 started flag

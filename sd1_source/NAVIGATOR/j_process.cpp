@@ -59,7 +59,7 @@ long NAVIGATOR::ProcessMessage(LPBYTE pData)
         case 14:
         {
             NAV_MSG_MAP_DESC *msg = reinterpret_cast<NAV_MSG_MAP_DESC *>(pData);
-            m_ui.m_currentShip = (NAVIGATOR_SHIP_DATA *)m_shipData;
+            m_ui.m_currentShip = (PLAYER *)m_shipData;
             m_map.m_mapActive = 1;
             m_ui.m_interfaceActive = 1;
             memcpy(&m_ui.m_startMap, &msg->m_desc, sizeof(m_ui.m_startMap));
@@ -144,7 +144,7 @@ long NAVIGATOR::ProcessMessage(LPBYTE pData)
             {
                 if (m_ui.m_currentShip)
                 {
-                    float hourValue = DwordToFloat(m_ui.m_currentShip->m_hour);
+                    float hourValue = DwordToFloat(m_ui.m_currentShip->m_date.m_hour);
                     dword sunId = m_api->FindEntityByName(g_sunEntityName, 0);
                     m_api->Send_Message(14, sunId, 0xFFFFFFFF, g_eventFormatFfl, (double)hourValue, 1.0, -1);
                 }
@@ -200,7 +200,7 @@ long NAVIGATOR::ProcessMessage(LPBYTE pData)
             UpdateGame(combat);
             if (m_ui.m_currentShip)
             {
-                float hourValue = DwordToFloat(m_ui.m_currentShip->m_hour);
+                float hourValue = DwordToFloat(m_ui.m_currentShip->m_date.m_hour);
                 dword sunId = m_api->FindEntityByName(g_sunEntityName, 0);
                 m_api->Send_Message(14, sunId, 0xFFFFFFFF, g_eventFormatFfl, (double)hourValue, 1.0, -1);
             }
@@ -215,7 +215,7 @@ long NAVIGATOR::ProcessMessage(LPBYTE pData)
             }
             if (m_ui.m_currentShip)
             {
-                dword hour = m_ui.m_currentShip->m_hour;
+                dword hour = m_ui.m_currentShip->m_date.m_hour;
                 if (hour >= 5 && hour <= 9)
                     strcpy(m_world.m_statusText, g_statusSr);
             }
@@ -302,7 +302,7 @@ target_found:
             SHIP_API *e = (SHIP_API *)m_api->GetEntity((dword)id);
             if (e)
             {
-                m_ui.m_currentShip = (NAVIGATOR_SHIP_DATA *)e->m_player;
+                m_ui.m_currentShip = (PLAYER *)e->m_player;
                 if (m_ui.m_currentShip)
                 {
                     if (_strcmpi(m_world.m_mapName, g_oceanMapNameTrackCheck))
@@ -317,7 +317,8 @@ target_found:
                             int fieldIndex = islandIdf.FindKey(m_world.m_mapName);
                             if (fieldIndex >= 0)
                             {
-                                NAV_ISLAND_TOWN_LIST *list = m_ui.m_currentShip->m_islandTowns;
+                                NAV_ISLAND_TOWN_LIST *list =
+                                    (NAV_ISLAND_TOWN_LIST *)m_ui.m_currentShip->m_pointers.m_pWorldTable;
                                 if (list)
                                 {
                                     int townIndex = 0;
@@ -349,7 +350,7 @@ target_found:
                     else
                     {
                         if (m_ui.m_currentShip)
-                            m_ui.m_currentShip->m_statusFlags &= 0xFFFFFFEDu;
+                            m_ui.m_currentShip->m_pointers.m_stateFlags &= 0xFFFFFFEDu;
                     }
                     if (m_ui.m_currentShip)
                     {
@@ -359,7 +360,7 @@ target_found:
                         m_ui.m_ammoCounts[NAV_AMMO_KNIPPELS] = m_ui.m_currentShip->GetItemCount(g_ammoItemNameKnippels);
                         m_ui.m_ammoCounts[NAV_AMMO_BOMBS] = m_ui.m_currentShip->GetItemCount(g_ammoItemNameBombs);
                     }
-                    SelectAmmo(m_ui.m_currentShip->m_ammoName);
+                    SelectAmmo(m_ui.m_currentShip->m_ship.m_ammoName);
                 }
             }
             return 0;
@@ -369,7 +370,7 @@ target_found:
             NAV_MSG_ID *msg = reinterpret_cast<NAV_MSG_ID *>(pData);
             m_ui.m_selectedAmmoType = msg->m_id;
             if (m_ui.m_currentShip)
-                SelectAmmo(m_ui.m_currentShip->m_ammoName);
+                SelectAmmo(m_ui.m_currentShip->m_ship.m_ammoName);
             return 0;
         }
         case 2028:
@@ -390,8 +391,8 @@ target_found:
                     SHIP_API *e = (SHIP_API *)m_api->GetEntity((dword)targetId);
                     if (e)
                     {
-                        NAVIGATOR_SHIP_DATA *ship = ((NAVIGATOR_SHIP_DATA *)e->m_player);
-                        if (ship && ship->m_shipCategory == 2)
+                        PLAYER *ship = ((PLAYER *)e->m_player);
+                        if (ship && ship->m_profile.m_isPlayer == 2)
                         {
                             g_combatShips.m_ships[g_combatShips.m_count] = ship;
                             ++g_combatShips.m_count;

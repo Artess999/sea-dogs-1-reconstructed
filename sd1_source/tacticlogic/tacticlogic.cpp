@@ -45,7 +45,7 @@ BOOL TACTICLOGIC::Init(void *api)
     m_font = g_api->LoadFont(g_fontRed, g_fontWork);
     LoadNames();
 
-    m_ship = new TACTIC_SHIP;
+    m_ship = new PLAYER;
     g_api->SetWatcher(1, m_id, 2);
     m_playerCount = 0;
     m_enemyCount = 0;
@@ -120,25 +120,25 @@ int TACTICLOGIC::ShowResult(int index)
         int i;
         for (i = 0; i < 8; i++)
         {
-            TACTIC_SHIP *ship = g_allShips[i];
+            PLAYER *ship = g_allShips[i];
             if (ship)
             {
-                playerDamage += ship->m_state.m_hullMax - ship->m_state.m_hullCur;
-                playerClassSum += ship->m_body.m_rankNum;
-                playerExperience += ship->m_body.m_experience;
-                if (!((byte)ship->m_flags & 2))
+                playerDamage += ship->m_ship.m_hullMax - ship->m_ship.m_hullCur;
+                playerClassSum += ship->m_profile.m_rankNum;
+                playerExperience += ship->m_profile.m_experience;
+                if (!((byte)ship->m_state & 2))
                     ++playerLosses;
             }
         }
         for (i = 0; i < 8; i++)
         {
-            TACTIC_SHIP *ship = g_allShips[8 + i];
+            PLAYER *ship = g_allShips[8 + i];
             if (ship)
             {
-                enemyDamage += ship->m_state.m_hullMax - ship->m_state.m_hullCur;
-                enemyClassSum += ship->m_body.m_rankNum;
-                enemyExperience += ship->m_body.m_experience;
-                if (!((byte)ship->m_flags & 2))
+                enemyDamage += ship->m_ship.m_hullMax - ship->m_ship.m_hullCur;
+                enemyClassSum += ship->m_profile.m_rankNum;
+                enemyExperience += ship->m_profile.m_experience;
+                if (!((byte)ship->m_state & 2))
                     ++enemyLosses;
             }
         }
@@ -158,7 +158,7 @@ int TACTICLOGIC::ShowResult(int index)
 
         if (g_allShips[0] && m_playerCount > 0)
         {
-            sprintf(Buffer, g_resultPairFormat1, playerExperience, g_allShips[0]->m_body.m_experience);
+            sprintf(Buffer, g_resultPairFormat1, playerExperience, g_allShips[0]->m_profile.m_experience);
             CreateEditControl(512, 390.0f, 260.0f, 200.0f, 28.0f, Buffer, 0);
         }
         if (m_enemyCount > 0)
@@ -168,7 +168,7 @@ int TACTICLOGIC::ShowResult(int index)
         }
         if (m_playerCount > 0 && g_allShips[0])
         {
-            sprintf(Buffer, g_resultPairFormat2, playerClassSum / m_playerCount, g_allShips[0]->m_body.m_rankNum);
+            sprintf(Buffer, g_resultPairFormat2, playerClassSum / m_playerCount, g_allShips[0]->m_profile.m_rankNum);
             CreateEditControl(512, 390.0f, 285.0f, 200.0f, 28.0f, Buffer, 0);
         }
         if (m_enemyCount > 0)
@@ -196,26 +196,26 @@ long TACTICLOGIC::Execute(dword delta)
 
         for (i = 0; i < 8; i++)
         {
-            if (g_allShips[i] && !((byte)g_allShips[i]->m_flags & 1))
+            if (g_allShips[i] && !((byte)g_allShips[i]->m_state & 1))
             {
-                if (g_allShips[i]->m_body.m_nodeHandle > 0)
+                if (g_allShips[i]->m_profile.m_nodeHandle > 0)
                 {
-                    g_api->ExecuteChain((dword)g_allShips[i]->m_body.m_nodeHandle);
-                    g_api->DeleteEntity((dword)g_allShips[i]->m_body.m_nodeHandle);
+                    g_api->ExecuteChain((dword)g_allShips[i]->m_profile.m_nodeHandle);
+                    g_api->DeleteEntity((dword)g_allShips[i]->m_profile.m_nodeHandle);
                 }
-                g_allShips[i]->m_body.m_nodeHandle = -1;
+                g_allShips[i]->m_profile.m_nodeHandle = -1;
             }
         }
         for (i = 0; i < 8; i++)
         {
-            if (g_allShips[8 + i] && !((byte)g_allShips[8 + i]->m_flags & 1))
+            if (g_allShips[8 + i] && !((byte)g_allShips[8 + i]->m_state & 1))
             {
-                if (g_allShips[8 + i]->m_body.m_nodeHandle > 0)
+                if (g_allShips[8 + i]->m_profile.m_nodeHandle > 0)
                 {
-                    g_api->ExecuteChain((dword)g_allShips[8 + i]->m_body.m_nodeHandle);
-                    g_api->DeleteEntity((dword)g_allShips[8 + i]->m_body.m_nodeHandle);
+                    g_api->ExecuteChain((dword)g_allShips[8 + i]->m_profile.m_nodeHandle);
+                    g_api->DeleteEntity((dword)g_allShips[8 + i]->m_profile.m_nodeHandle);
                 }
-                g_allShips[8 + i]->m_body.m_nodeHandle = -1;
+                g_allShips[8 + i]->m_profile.m_nodeHandle = -1;
             }
         }
 
@@ -226,10 +226,10 @@ long TACTICLOGIC::Execute(dword delta)
                 GAME_ENTITY_VIEW *entity = (GAME_ENTITY_VIEW *)g_api->GetEntity((dword)g_fortCannonId);
                 if (entity)
                 {
-                    TACTIC_SHIP *fortShip = (TACTIC_SHIP *)entity->m_owner;
+                    PLAYER *fortShip = (PLAYER *)entity->m_owner;
                     if (fortShip)
                     {
-                        if (fortShip->m_body.m_nation != g_allShips[0]->m_body.m_nation)
+                        if (fortShip->m_profile.m_nation != g_allShips[0]->m_profile.m_nation)
                             noEnemyFort = 0;
                     }
                 }
@@ -238,12 +238,12 @@ long TACTICLOGIC::Execute(dword delta)
 
         for (i = 0; i < 8; i++)
         {
-            if (g_allShips[i] && ((byte)g_allShips[i]->m_flags & 2))
+            if (g_allShips[i] && ((byte)g_allShips[i]->m_state & 2))
                 noPlayerShips = 0;
         }
         for (i = 0; i < 8; i++)
         {
-            if (g_allShips[8 + i] && ((byte)g_allShips[8 + i]->m_flags & 2))
+            if (g_allShips[8 + i] && ((byte)g_allShips[8 + i]->m_state & 2))
                 noEnemyShips = 0;
         }
 
@@ -374,7 +374,7 @@ int TACTICLOGIC::StartBattle(const char *missingName, char *oceanName)
     {
         GAME_ENTITY_VIEW *fort = (GAME_ENTITY_VIEW *)g_api->GetEntity((dword)fortId);
         dword fortTeam = m_result.m_fortTeam;
-        g_staticShip.m_body.m_nation = fortTeam;
+        g_staticShip.m_profile.m_nation = fortTeam;
         if (fort)
             fort->m_owner = &g_staticShip;
         (VAPI_SEND_MESSAGE_OF(m_uiApi))(m_uiApi, 7905, (dword)g_fortCannonId, m_id, g_fortCannonFormatL, fortTeam);
@@ -444,10 +444,10 @@ int TACTICLOGIC::LoadShips()
     char *shipName;
     char *cannonballs;
     int playerLoaded;
-    TACTIC_SHIP **shipSlot;
+    PLAYER **shipSlot;
 
-    memset(g_allShips, 0, 8 * sizeof(TACTIC_SHIP *));
-    memset(g_allShips + 8, 0, 8 * sizeof(TACTIC_SHIP *));
+    memset(g_allShips, 0, 8 * sizeof(PLAYER *));
+    memset(g_allShips + 8, 0, 8 * sizeof(PLAYER *));
 
     playerLoaded = 0;
     i = 0;
@@ -458,30 +458,30 @@ int TACTICLOGIC::LoadShips()
         if (strlen(shipName))
         {
             FILE *file;
-            *shipSlot = new TACTIC_SHIP;
+            *shipSlot = new PLAYER;
             (*shipSlot)->SetTables(g_goods, g_items);
             if (!*shipSlot)
                 return 0;
-            (*shipSlot)->m_flags = 3;
+            (*shipSlot)->m_state = 3;
             sprintf(Buffer, g_resourceShips1, shipName);
             file = fopen(Buffer, g_mode1);
             if (!file)
                 return 0;
-            fread(&(*shipSlot)->m_body.m_rankNum, 4, 1, file);
-            fread(&(*shipSlot)->m_state, 0x2F0, 1, file);
-            fread((*shipSlot)->unk_4B0, 0x24, 1, file);
+            fread(&(*shipSlot)->m_profile.m_rankNum, 4, 1, file);
+            fread(&(*shipSlot)->m_ship, 0x2F0, 1, file);
+            fread(&(*shipSlot)->m_shipSkills, 0x24, 1, file);
             fclose(file);
-            cannonballs = (*shipSlot)->m_state.m_ammoName;
+            cannonballs = (*shipSlot)->m_ship.m_ammoName;
             strcpy(cannonballs, g_cannonballs1);
-            (*shipSlot)->m_body.m_nation = m_result.m_playerTeam;
+            (*shipSlot)->m_profile.m_nation = m_result.m_playerTeam;
             if ((int)shipSlot > (int)g_allShips)
             {
-                (*shipSlot)->m_body.m_isPlayer = 0;
+                (*shipSlot)->m_profile.m_isPlayer = 0;
                 g_allShips[0]->AddLink(*shipSlot);
             }
             else
             {
-                (*shipSlot)->m_body.m_isPlayer = 1;
+                (*shipSlot)->m_profile.m_isPlayer = 1;
             }
             (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x7D1, (dword)m_seaSectorId, m_id, g_playerShipSpawnFormatLLF,
                                           *shipSlot, cannonballs, 0.3f);
@@ -493,7 +493,7 @@ int TACTICLOGIC::LoadShips()
         ++i;
     } while (i < 8);
     if (playerLoaded > 0)
-        g_allShips[0]->m_links[0] = g_allShips[0];
+        g_allShips[0]->m_children[0] = g_allShips[0];
 
     i = 0;
     shipSlot = g_allShips + 8;
@@ -503,7 +503,7 @@ int TACTICLOGIC::LoadShips()
         if (strlen(shipName))
         {
             FILE *file;
-            *shipSlot = new TACTIC_SHIP;
+            *shipSlot = new PLAYER;
             (*shipSlot)->SetTables(g_goods, g_items);
             if (!*shipSlot)
                 return 0;
@@ -511,15 +511,15 @@ int TACTICLOGIC::LoadShips()
             file = fopen(Buffer, g_mode2);
             if (!file)
                 return 0;
-            fread(&(*shipSlot)->m_body.m_rankNum, 4, 1, file);
-            fread(&(*shipSlot)->m_state, 0x2F0, 1, file);
-            fread((*shipSlot)->unk_4B0, 0x24, 1, file);
-            cannonballs = (*shipSlot)->m_state.m_ammoName;
+            fread(&(*shipSlot)->m_profile.m_rankNum, 4, 1, file);
+            fread(&(*shipSlot)->m_ship, 0x2F0, 1, file);
+            fread(&(*shipSlot)->m_shipSkills, 0x24, 1, file);
+            cannonballs = (*shipSlot)->m_ship.m_ammoName;
             fclose(file);
             strcpy(cannonballs, g_cannonballs2);
-            (*shipSlot)->m_body.m_isPlayer = 0;
-            (*shipSlot)->m_body.m_nation = m_result.m_enemyTeam;
-            (*shipSlot)->m_flags = 3;
+            (*shipSlot)->m_profile.m_isPlayer = 0;
+            (*shipSlot)->m_profile.m_nation = m_result.m_enemyTeam;
+            (*shipSlot)->m_state = 3;
             (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x7D1, (dword)m_seaSectorId, m_id, g_enemyShipSpawnFormatLLF,
                                           *shipSlot, cannonballs, 0.3f);
             ++m_enemyCount;

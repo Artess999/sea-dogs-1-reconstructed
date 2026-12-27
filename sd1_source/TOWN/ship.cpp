@@ -1,19 +1,19 @@
 #include "shipyard.h"
 
 // ---------------------------------------------------------------------------
-// TWN_GAME_SHIP methods.
+// PLAYER methods.
 // ---------------------------------------------------------------------------
 
 // 0x100021C0
-int TWN_GAME_SHIP::FleetRemove(TWN_GAME_SHIP *other)
+int PLAYER::FleetRemove(PLAYER *other)
 {
     for (int index = 1; index < 8; ++index)
     {
-        if (fleet[index - 1] == other)
+        if (m_children[index] == other)
         {
             if (index < 7)
             {
-                TWN_GAME_SHIP **dst = &fleet[index - 1];
+                PLAYER **dst = &m_children[index];
                 int count = 7 - index;
                 do
                 {
@@ -22,7 +22,7 @@ int TWN_GAME_SHIP::FleetRemove(TWN_GAME_SHIP *other)
                     --count;
                 } while (count);
             }
-            fleet[6] = 0;
+            m_children[7] = 0;
             return 0;
         }
     }
@@ -30,14 +30,14 @@ int TWN_GAME_SHIP::FleetRemove(TWN_GAME_SHIP *other)
 }
 
 // 0x10002220
-int TWN_GAME_SHIP::UpdateExperience(int amount)
+int PLAYER::UpdateExperience(int amount)
 {
-    TWN_GAME_SHIP *ship = this;
+    PLAYER *ship = this;
     int result = 0;
     for (;;)
     {
-        ship->m_experience += amount;
-        int remainingXp = ship->m_experience;
+        ship->m_profile.m_experience += amount;
+        int remainingXp = ship->m_profile.m_experience;
         int rankNum = 1;
         int threshold = 3000;
         while (1)
@@ -49,11 +49,11 @@ int TWN_GAME_SHIP::UpdateExperience(int amount)
             ++rankNum;
         }
 
-        int previousRankNum = ship->m_rankNum;
+        int previousRankNum = ship->m_profile.m_rankNum;
         int rankGain = rankNum - previousRankNum;
         if (rankNum > previousRankNum)
         {
-            ship->m_rankNum = rankNum;
+            ship->m_profile.m_rankNum = rankNum;
             int i = 0;
             int count = rankNum + 1;
             ship->m_levelUpPending = 1;
@@ -79,28 +79,28 @@ int TWN_GAME_SHIP::UpdateExperience(int amount)
                     ++i;
                 } while (i < count);
             }
-            int flags = ship->m_blockFlags;
+            int flags = ship->m_block.m_flags;
             ship->m_nextRank = nextRankXp;
 
             if (flags & 4)
             {
-                ship->m_freeSkillPoints += 5 * rankGain;
+                ship->m_profile.m_freeSkillPoints += 5 * rankGain;
             }
             else if (flags & 8)
             {
-                ship->m_freeSkillPoints += 4 * rankGain;
+                ship->m_profile.m_freeSkillPoints += 4 * rankGain;
             }
             else
             {
-                ship->m_freeSkillPoints += 3 * rankGain;
+                ship->m_profile.m_freeSkillPoints += 3 * rankGain;
             }
         }
 
-        result = 6 - (ship->m_rankNum - 1) / 2 - ship->m_shipClass;
-        ship->m_level = result;
+        result = 6 - (ship->m_profile.m_rankNum - 1) / 2 - ship->m_ship.m_shipClass;
+        ship->m_block.m_level = result;
         if (result < 0)
-            ship->m_level = 0;
-        if (ship->m_isPlayer == 1)
+            ship->m_block.m_level = 0;
+        if (ship->m_profile.m_isPlayer == 1)
             return result;
 
         ship = ship->m_parent;
@@ -111,7 +111,7 @@ int TWN_GAME_SHIP::UpdateExperience(int amount)
 }
 
 // 0x10002380
-int TWN_GAME_SHIP::FleetAssign(TWN_GAME_SHIP *other)
+int PLAYER::FleetAssign(PLAYER *other)
 {
     if (!other)
         return 3;
@@ -120,7 +120,7 @@ int TWN_GAME_SHIP::FleetAssign(TWN_GAME_SHIP *other)
     if (index < 0 || index >= 6)
         return -1;
 
-    TWN_GAME_SHIP *old = m_slots[index];
+    PLAYER *old = m_slots[index];
     if (old)
     {
         int found = -1;
@@ -137,28 +137,28 @@ int TWN_GAME_SHIP::FleetAssign(TWN_GAME_SHIP *other)
     }
 
     m_slots[index] = other;
-    other->m_locationType = 0;
+    other->m_profile.m_location.m_type = 0;
     return 0;
 }
 
 // 0x10002400
-int TWN_GAME_SHIP::GetSkill(int index)
+int PLAYER::GetSkill(int index)
 {
     if (index == 9)
-        return m_level;
+        return m_block.m_level;
 
     int result;
     if (index < 0 || index >= 9)
         result = 1;
     else
     {
-        result = m_stats[index];
+        result = m_block.m_stats[index];
         for (int i = 0; i < 6; ++i)
         {
             if (m_slots[i])
-                result += m_slots[i]->m_stats[index];
+                result += m_slots[i]->m_block.m_stats[index];
         }
-        result -= m_level;
+        result -= m_block.m_level;
         if (result < 0)
             return 0;
     }

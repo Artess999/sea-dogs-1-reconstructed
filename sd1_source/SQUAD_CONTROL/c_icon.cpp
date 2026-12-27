@@ -90,7 +90,7 @@ int ICON_HP::Setup(int texture, RECT rc, RECT texRect, SERVICE *service)
     return 1;
 }
 
-int ICON_HP::SetupEx(SQC_SHIP_OBJECT *ship, int texture, RECT rc, SERVICE *service, RECT texRect, RECT srcRect)
+int ICON_HP::SetupEx(PLAYER *ship, int texture, RECT rc, SERVICE *service, RECT texRect, RECT srcRect)
 {
     if (!Setup(texture, rc, texRect, service))
         return 0;
@@ -151,7 +151,7 @@ void ICON_HP::Realize()
         if (!m_owner || !m_service)
             return;
         Flash(0);
-        dword flags = ((SQC_SHIP_OBJECT *)m_owner)->m_state & 2;
+        dword flags = ((PLAYER *)m_owner)->m_state & 2;
         if (!flags)
         {
             for (int i = 0; i < 6; ++i)
@@ -202,25 +202,25 @@ void ICON_HP::Update()
     float du = 1.0f / (float)(m_rect.right - m_rect.left);
     if (m_healthChecks)
     {
-        if (((SQC_SHIP_OBJECT *)m_owner)->m_rigRatio < m_bars[0].m_value)
+        if (((PLAYER *)m_owner)->m_rig.m_rigRatio < m_bars[0].m_value)
             Flash(1);
-        if (((SQC_SHIP_OBJECT *)m_owner)->m_crewRatio < m_bars[1].m_value)
+        if (((PLAYER *)m_owner)->m_ship.m_crewRatio < m_bars[1].m_value)
             Flash(1);
-        if (((SQC_SHIP_OBJECT *)m_owner)->m_hullRatio < m_bars[2].m_value)
+        if (((PLAYER *)m_owner)->m_ship.m_hullRatio < m_bars[2].m_value)
             Flash(1);
     }
 
-    m_bars[0].m_value = ((SQC_SHIP_OBJECT *)m_owner)->m_rigRatio;
-    if (((SQC_SHIP_OBJECT *)m_owner)->m_crewMax)
+    m_bars[0].m_value = ((PLAYER *)m_owner)->m_rig.m_rigRatio;
+    if (((PLAYER *)m_owner)->m_ship.m_crewMax)
     {
-        float crewCur = (float)((SQC_SHIP_OBJECT *)m_owner)->m_crewCur;
-        float crewMax = (float)((SQC_SHIP_OBJECT *)m_owner)->m_crewMax;
-        ((SQC_SHIP_OBJECT *)m_owner)->m_crewRatio = crewCur / crewMax;
+        float crewCur = (float)((PLAYER *)m_owner)->m_ship.m_crewCur;
+        float crewMax = (float)((PLAYER *)m_owner)->m_ship.m_crewMax;
+        ((PLAYER *)m_owner)->m_ship.m_crewRatio = crewCur / crewMax;
     }
-    m_bars[1].m_value = ((SQC_SHIP_OBJECT *)m_owner)->m_crewRatio;
-    m_bars[2].m_value = ((SQC_SHIP_OBJECT *)m_owner)->m_hullRatio;
+    m_bars[1].m_value = ((PLAYER *)m_owner)->m_ship.m_crewRatio;
+    m_bars[2].m_value = ((PLAYER *)m_owner)->m_ship.m_hullRatio;
 
-    if ((((SQC_SHIP_OBJECT *)m_owner)->m_state & 2) == 0)
+    if ((((PLAYER *)m_owner)->m_state & 2) == 0)
     {
         for (int i = 0; i < 6; ++i)
         {

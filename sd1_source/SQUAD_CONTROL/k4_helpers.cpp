@@ -5,6 +5,11 @@
 #include <string.h>
 #include "SQUAD_CONTROL.h"
 
+static __inline long GetShipId(PLAYER *ship)
+{
+    return ship->m_profile.m_nodeHandle;
+}
+
 void SQUAD_CONTROL::ActivateSelection()
 {
     BOOL currentFound = 0;
@@ -26,7 +31,7 @@ void SQUAD_CONTROL::ActivateSelection()
                 m_selectedIndex = index;
                 m_entries[index].m_data.SetSelected(1);
                 m_entries[index].m_icon.SetState(1);
-                m_shipInfo.SetSystem((SQC_SYSTEM *)m_currentShip);
+                m_shipInfo.SetSystem((PLAYER *)m_currentShip);
                 for (j = 0; j < 4; ++j)
                     m_actionIcons[j].SetActive(0);
                 action = m_entries[m_selectedIndex].m_data.m_actionIndex;
@@ -59,7 +64,7 @@ void SQUAD_CONTROL::ActivateSelection()
             m_selectedIndex = selected;
             m_entries[selected].m_data.SetSelected(1);
             m_entries[selected].m_icon.SetState(1);
-            m_shipInfo.SetSystem((SQC_SYSTEM *)m_currentShip);
+            m_shipInfo.SetSystem((PLAYER *)m_currentShip);
             for (j = 0; j < 4; ++j)
                 m_actionIcons[j].SetActive(0);
             action = m_entries[m_selectedIndex].m_data.m_actionIndex;
@@ -82,7 +87,7 @@ void SQUAD_CONTROL::ActivateSelection()
     }
 
     m_currentShip = (dword)m_playerShip;
-    m_shipInfo.SetSystem((SQC_SYSTEM *)m_currentShip);
+    m_shipInfo.SetSystem((PLAYER *)m_currentShip);
     for (j = 0; j < 4; ++j)
         m_actionIcons[j].SetActive(0);
     action = m_entries[m_selectedIndex].m_data.m_actionIndex;
@@ -130,7 +135,7 @@ int SQUAD_CONTROL::CycleCommandNext()
     int attempts = 0;
     for (int i = 0; i < 5; ++i)
         m_commandIcons[i].SetActive(0);
-    SQC_SHIP_OBJECT *ship = m_playerShip;
+    PLAYER *ship = m_playerShip;
     int commandEnabled;
     do
     {
@@ -182,7 +187,7 @@ int SQUAD_CONTROL::CycleCommandPrev()
 {
     for (int i = 0; i < 5; ++i)
         m_commandIcons[i].SetActive(0);
-    SQC_SHIP_OBJECT *ship = m_playerShip;
+    PLAYER *ship = m_playerShip;
     for (;;)
     {
         int flags = (int)ship->m_stateFlags;
@@ -272,7 +277,7 @@ int SQUAD_CONTROL::SelectNextShip()
                 m_entries[i].m_data.SetSelected(1);
                 m_entries[i].m_icon.SetState(1);
                 return (int)((VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x0E, m_markerHandle, 0, g_strFormatLb_3,
-                                                           m_entries[i].m_ship->m_id, 1));
+                                                           m_entries[i].m_ship->m_profile.m_nodeHandle, 1));
             }
             if (m_entries[m_selectedIndex].m_data.m_target == m_entries[i].m_ship)
                 passedTarget = 1;
@@ -287,7 +292,7 @@ int SQUAD_CONTROL::SelectNextShip()
             m_entries[nextIndex].m_data.SetSelected(1);
             m_entries[nextIndex].m_icon.SetState(1);
             return (int)((VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x0E, m_markerHandle, 0, g_strFormatLb_4,
-                                                       m_entries[nextIndex].m_ship->m_id, 1));
+                                                       m_entries[nextIndex].m_ship->m_profile.m_nodeHandle, 1));
         }
     }
     return nextIndex;
@@ -312,7 +317,7 @@ int SQUAD_CONTROL::SelectOtherPrev()
                     m_entries[i].m_data.SetSelected(1);
                     m_entries[i].m_icon.SetState(1);
                     return (int)m_api->Send_Message(0x0E, m_markerHandle, 0, g_strFormatLb_5,
-                                                    m_entries[i].m_ship->GetId(), 1);
+                                                    GetShipId(m_entries[i].m_ship), 1);
                 }
                 if (m_entries[m_selectedIndex].m_data.m_target == m_entries[i].m_ship)
                     targetSeen = 1;
@@ -325,7 +330,8 @@ int SQUAD_CONTROL::SelectOtherPrev()
             m_entries[m_selectedIndex].m_data.m_target = m_entries[i].m_ship;
             m_entries[i].m_data.SetSelected(1);
             m_entries[i].m_icon.SetState(1);
-            return (int)m_api->Send_Message(0x0E, m_markerHandle, 0, g_strFormatLb_6, m_entries[i].m_ship->GetId(), 1);
+            return (int)m_api->Send_Message(0x0E, m_markerHandle, 0, g_strFormatLb_6, GetShipId(m_entries[i].m_ship),
+                                            1);
         }
     }
     catch (int errorCode)

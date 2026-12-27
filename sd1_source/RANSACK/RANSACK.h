@@ -19,6 +19,7 @@ class SOUND_API;
 #include "vapi.h"
 #include "service.h"
 #include "ui_manager.h"
+#include "ui_globals.h"
 
 // ---------------------------------------------------------------------------
 // Engine interfaces used by RANSACK.
@@ -42,39 +43,24 @@ class RansackEntity;
 class RansackShipExchange;
 class RansackTransfer;
 
-extern UI_MANAGER g_uiManager;
 
 // ---------------------------------------------------------------------------
 // Module globals (definitions in 0_globals.cpp).
 // ---------------------------------------------------------------------------
 extern RansackPath *g_ransackPath;
 extern FONT *g_ransackFont;
-extern VAPI *g_api;
-extern VAPI_DISPATCH_OBJECT *g_dispatch;
-extern API2D *g_api2d;
-extern SOUND_API *g_soundApi;
-extern API2D *g_renderer;
 
-extern dword g_requestedScreen;
 extern dword g_ownShipIndex;
 extern dword g_targetShipIndex;
 extern dword g_playerRankNum;
 extern dword g_clearTargetHullOnExit;
 extern dword g_backgroundImage;
 extern dword g_backgroundOffsetX;
-extern float g_scaleX;
-extern float g_scaleY;
-extern int g_currentSurface;
 
-extern dword g_screenLeft;
-extern dword g_screenTop;
-extern dword g_screenRight;
-extern dword g_screenBottom;
 extern dword g_shadowImage;
 extern dword g_whiteImage;
 extern WORLD_DATA *g_worldData;
 
-extern dword g_activeScreen;
 extern dword g_typeImages[0x800];
 extern dword g_decorImageUp;
 extern dword g_decorImageDown;
@@ -82,60 +68,26 @@ extern dword g_decorImageVLine;
 extern dword g_decorImageUp2;
 extern dword g_decorImageDown2;
 extern dword g_decorImageVLine2;
-extern int g_mainSurface;
 extern dword g_unk_1BE44;
-extern dword g_scrollUpNormal;
-extern dword g_scrollUpHot;
-extern dword g_scrollUpDown;
-extern dword g_scrollDownNormal;
-extern dword g_scrollDownHot;
-extern dword g_scrollDownDown;
-extern ENGINE_CONFIG *g_gameInfo;
 extern void *g_screenWindows[32];
-extern float g_uiScaleX;
-extern float g_uiScaleY;
 
-extern dword g_screenSwitchPending;
-extern dword g_lastFrameDelta;
 extern void *g_transferWindow;
 extern void *g_shipExchangeWindow;
-extern void *g_dialogWindow;
 extern void *g_ownShip;
 extern void *g_targetShip;
-extern int *g_goldPtr;
-extern void *g_crewCurPtr;
-extern dword g_framesPerSecond;
-extern dword g_secondAccumulator;
-extern dword g_frameCounter;
 extern dword g_ransack2dDispatch;
 extern dword g_ransack2dApi;
 extern dword g_ransack2dApi2d;
 extern dword g_ransack2dSound;
-extern dword g_blendPixel0;
-extern dword g_srcPitch;
-extern dword g_blendGreenMask;
-extern dword g_dstPitch;
-extern dword g_blendWidth;
-extern dword g_blendPixel1;
-extern dword g_blendHeight;
-extern dword g_blendCol;
-extern dword g_blendRow;
-extern dword g_blendFillColor;
-extern dword g_trackedSurfaces[0x400];
-extern dword g_trackedSurfaceCount;
 
 extern char g_pathPrefix[4112];
 extern word g_itemSeparator;
 extern word g_itemTerminator;
 extern char g_templateDelimiter;
 extern char g_appDelimiter;
-extern char g_assetDelimiter;
 extern char g_emptyShipName[4];
 extern char g_emptyShopName[4];
-extern char g_readKeyDefault[4];
-extern char g_getKeyDefault[4];
 extern char g_blendShift[4];
-extern char g_fontLanguage[4];
 extern char g_emptyPathDir[4];
 extern char g_emptyFramePrefix[4];
 extern char g_emptyDecorPrefix[4];
@@ -145,10 +97,7 @@ extern char g_emptyGoodsPrefix[4];
 
 extern dword g_frameImages[32][8];
 extern dword g_decorImages[10][8];
-extern dword g_sliderImages[3];
 extern char g_surfacePathCache[0x400][128];
-extern word g_pathPrefixWordA;
-extern word g_pathPrefixWordB;
 
 #include "RANSACK_strings.h"
 

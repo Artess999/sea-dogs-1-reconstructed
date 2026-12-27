@@ -72,7 +72,7 @@ BOOL ISLAND::Init(void *apiArg)
 
     srand((unsigned int)((dword)this ^ timeGetTime()));
 
-    m_worldFort = (ISLAND_FORT_DATA *)((VAPI *)m_api->GetCoreInterface(-1))->Send_Message(3013, 0, 0xFFFFFFFF, 0);
+    m_worldFort = (PLAYER *)((VAPI *)m_api->GetCoreInterface(-1))->Send_Message(3013, 0, 0xFFFFFFFF, 0);
     m_fortIndex = -1;
 
     ENGINE_CONFIG *gameInfo = (ENGINE_CONFIG *)m_api->GetGameConfig();
@@ -86,22 +86,22 @@ BOOL ISLAND::Init(void *apiArg)
 long ISLAND::Execute(dword delta)
 {
 
-    ISLAND_FORT_DATA *worldFort = m_worldFort;
+    PLAYER *worldFort = m_worldFort;
     if (!worldFort)
         return 0;
-    ISLAND_FORT_DATA *activeFort = m_fort;
+    PLAYER *activeFort = m_fort;
     if (!activeFort)
         return 0;
 
-    if ((activeFort->m_region.m_fortIndex == worldFort->m_region.m_fortIndex
-         || worldFort->m_ptrs.m_teamFlags[activeFort->m_region.m_fortIndex] != 2)
-        && !(worldFort->m_ptrs.m_statusFlags & 0x10))
+    if ((activeFort->m_profile.m_nation == worldFort->m_profile.m_nation
+         || worldFort->m_pointers.m_teamFlags[activeFort->m_profile.m_nation] != 2)
+        && !(worldFort->m_pointers.m_stateFlags & 0x10))
     {
-        worldFort->m_ptrs.m_statusFlags |= 2;
+        worldFort->m_pointers.m_stateFlags |= 2;
     }
     else
     {
-        worldFort->m_ptrs.m_statusFlags &= ~2u;
+        worldFort->m_pointers.m_stateFlags &= ~2u;
     }
     return 0;
 }
@@ -204,18 +204,17 @@ void ISLAND::LoadContext(char *name)
     }
 
     VAPI *worldApi = (VAPI *)m_api->GetCoreInterface(-1);
-    m_worldFort->m_ptrs.m_statusFlags = (m_worldFort->m_ptrs.m_statusFlags & ~0x10u) | 2u;
+    m_worldFort->m_pointers.m_stateFlags = (m_worldFort->m_pointers.m_stateFlags & ~0x10u) | 2u;
 
     dword queryParams[18];
-    memcpy(queryParams, m_worldFort->m_region.m_params, sizeof(queryParams));
+    memcpy(queryParams, &m_worldFort->m_profile.m_location, sizeof(queryParams));
     queryParams[16] = 8;
 
-    ISLAND_FORT_DATA *fortContext =
-        (ISLAND_FORT_DATA *)worldApi->Send_Message(3023, 0, 0xFFFFFFFF, g_strFormatS_3, 72, queryParams);
+    PLAYER *fortContext = (PLAYER *)worldApi->Send_Message(3023, 0, 0xFFFFFFFF, g_strFormatS_3, 72, queryParams);
     if (!fortContext)
     {
         m_fort = 0;
-        ISLAND_SCRIPT_LIST *scriptList = (ISLAND_SCRIPT_LIST *)m_worldFort->m_ptrs.m_scriptList;
+        ISLAND_SCRIPT_LIST *scriptList = (ISLAND_SCRIPT_LIST *)m_worldFort->m_pointers.m_scriptList;
         if (scriptList)
         {
             int scriptIndex = 0;
@@ -233,36 +232,36 @@ void ISLAND::LoadContext(char *name)
     }
 
     m_fort = fortContext;
-    m_worldFort->m_ptrs.m_statusFlags &= ~2u;
+    m_worldFort->m_pointers.m_stateFlags &= ~2u;
 
-    if (UIntToDouble(m_worldFort->m_time.m_day) * 0.03333333333333333 + UIntToDouble(m_worldFort->m_time.m_year) * 12.0
-            + UIntToDouble(m_worldFort->m_time.m_month)
-            - (UIntToDouble(fortContext->m_time.m_day) * 0.03333333333333333
-               + UIntToDouble(fortContext->m_time.m_year) * 12.0 + UIntToDouble(fortContext->m_time.m_month))
+    if (UIntToDouble(m_worldFort->m_date.m_day) * 0.03333333333333333 + UIntToDouble(m_worldFort->m_date.m_year) * 12.0
+            + UIntToDouble(m_worldFort->m_date.m_month)
+            - (UIntToDouble(fortContext->m_date.m_day) * 0.03333333333333333
+               + UIntToDouble(fortContext->m_date.m_year) * 12.0 + UIntToDouble(fortContext->m_date.m_month))
         > 0.3)
     {
-        worldApi->Send_Message(803, 0, 0, g_strFormatS_4, strlen(fortContext->m_region.name) + 1,
-                               fortContext->m_region.name);
-        fortContext->m_state.m_strength = fortContext->m_state.m_maxStrength;
-        if (fortContext->m_state.m_strength < 10)
-            fortContext->m_state.m_strength = 10;
-        fortContext->m_extraState.m_flags &= ~1u;
+        worldApi->Send_Message(803, 0, 0, g_strFormatS_4, strlen(fortContext->m_profile.m_name) + 1,
+                               fortContext->m_profile.m_name);
+        fortContext->m_ship.m_crewCur = fortContext->m_ship.m_crewMax;
+        if (fortContext->m_ship.m_crewCur < 10)
+            fortContext->m_ship.m_crewCur = 10;
+        fortContext->m_rig.m_unk_7EC &= ~1u;
     }
 
-    if (fortContext->m_state.m_strength < 5)
+    if (fortContext->m_ship.m_crewCur < 5)
     {
-        fortContext->m_state.m_strength = 0;
-        m_worldFort->m_ptrs.m_statusFlags |= 0x10;
+        fortContext->m_ship.m_crewCur = 0;
+        m_worldFort->m_pointers.m_stateFlags |= 0x10;
     }
     else
     {
-        m_fortIndex = fortContext->m_region.m_fortIndex;
-        if (!fortContext->m_extraState.m_flags & 1)
+        m_fortIndex = fortContext->m_profile.m_nation;
+        if (!fortContext->m_rig.m_unk_7EC & 1)
         {
-            memset(fortContext->m_extraState.unk_7FC, 0, 0x40);
-            memset(fortContext->m_state.unk_780, 0, 0x40);
-            memset(fortContext->unk_14C, 0, 0x20);
-            fortContext->m_extraState.m_flags |= 1;
+            memset(fortContext->m_rig.m_targets, 0, 0x40);
+            memset(fortContext->m_ship.m_hullDamage, 0, 0x40);
+            memset(fortContext->m_unk_14C, 0, 0x20);
+            fortContext->m_rig.m_unk_7EC |= 1;
         }
     }
 }
@@ -387,7 +386,7 @@ int ISLAND::LoadModels()
                     if (entity)
                     {
                         entity->m_ownerId = m_id;
-                        if (m_fort && m_fort->m_state.m_strength >= 5)
+                        if (m_fort && m_fort->m_ship.m_crewCur >= 5)
                             entity->m_fort = m_fort;
                         else
                             entity->m_fort = 0;
@@ -429,14 +428,14 @@ int ISLAND::LoadModels()
                             {
                                 if (!m_fortData)
                                 {
-                                    ISLAND_FORT_DATA *newFort = new ISLAND_FORT_DATA;
+                                    PLAYER *newFort = new PLAYER;
                                     m_fortData = newFort;
                                 }
                                 entity->m_fort = m_fortData;
-                                strcpy(m_fortData->m_state.name, g_strFort_2);
-                                m_fortData->m_state.unk_520 = 1.0f;
-                                m_fortData->unk_AC = 3;
-                                m_fortData->m_region.m_fortIndex = m_fortIndex;
+                                strcpy(m_fortData->m_ship.m_model, g_strFort_2);
+                                m_fortData->m_ship.m_hullRatio = 1.0f;
+                                m_fortData->m_state = 3;
+                                m_fortData->m_profile.m_nation = m_fortIndex;
                             }
                         }
                     }
@@ -563,22 +562,22 @@ void ISLAND::FortYouCanEnter()
     }
 
     VAPI *world = (VAPI *)m_api->GetCoreInterface(-1);
-    ISLAND_FORT_DATA *globalFort = (ISLAND_FORT_DATA *)world->Send_Message(3013, 0, 0xFFFFFFFF, 0);
+    PLAYER *globalFort = (PLAYER *)world->Send_Message(3013, 0, 0xFFFFFFFF, 0);
     if (globalFort)
     {
-        globalFort->m_ptrs.m_statusFlags |= 0x10;
+        globalFort->m_pointers.m_stateFlags |= 0x10;
         if (m_fort)
         {
-            m_fort->m_state.m_strength = 0;
-            memcpy(m_fort->m_time.m_unk_04, globalFort->m_time.m_unk_04, 24);
-            memcpy(m_fort->m_time.m_unk_1C, globalFort->m_time.m_unk_1C, 24);
-            memcpy(&m_fort->m_time.m_unk_34, &globalFort->m_time.m_unk_34, 24);
-            m_fort->m_time.m_unk_4C = globalFort->m_time.m_unk_4C;
-            m_fort->m_time.m_unk_50 = globalFort->m_time.m_unk_50;
-            m_fort->m_time.m_unk_54 = globalFort->m_time.m_unk_54;
-            m_fort->m_time.m_unk_58 = globalFort->m_time.m_unk_58;
-            m_fort->unk_10C = globalFort->unk_10C;
-            memcpy(m_fort->unk_110, globalFort->unk_110, 24);
+            m_fort->m_ship.m_crewCur = 0;
+            memcpy(m_fort->m_date.m_unk_04, globalFort->m_date.m_unk_04, 24);
+            memcpy(m_fort->m_date.m_unk_1C, globalFort->m_date.m_unk_1C, 24);
+            memcpy(&m_fort->m_date.m_unk_34, &globalFort->m_date.m_unk_34, 24);
+            m_fort->m_date.m_unk_4C = globalFort->m_date.m_unk_4C;
+            m_fort->m_date.m_unk_50 = globalFort->m_date.m_unk_50;
+            m_fort->m_date.m_unk_54 = globalFort->m_date.m_unk_54;
+            m_fort->m_date.m_unk_58 = globalFort->m_date.m_unk_58;
+            m_fort->m_timeTail.m_unk_10C = globalFort->m_timeTail.m_unk_10C;
+            memcpy(m_fort->m_timeTail.m_unk_110, globalFort->m_timeTail.m_unk_110, 24);
         }
     }
 }
@@ -603,21 +602,21 @@ void ISLAND::FortAssault()
     }
 
     VAPI *world = (VAPI *)m_api->GetCoreInterface(-1);
-    ISLAND_FORT_DATA *globalFort = (ISLAND_FORT_DATA *)world->Send_Message(3013, 0, 0xFFFFFFFF, 0);
+    PLAYER *globalFort = (PLAYER *)world->Send_Message(3013, 0, 0xFFFFFFFF, 0);
     if (globalFort)
     {
-        globalFort->m_ptrs.m_statusFlags |= 0x10;
+        globalFort->m_pointers.m_stateFlags |= 0x10;
         if (m_fort)
         {
-            memcpy(m_fort->m_time.m_unk_04, globalFort->m_time.m_unk_04, 24);
-            memcpy(m_fort->m_time.m_unk_1C, globalFort->m_time.m_unk_1C, 24);
-            memcpy(&m_fort->m_time.m_unk_34, &globalFort->m_time.m_unk_34, 24);
-            m_fort->m_time.m_unk_4C = globalFort->m_time.m_unk_4C;
-            m_fort->m_time.m_unk_50 = globalFort->m_time.m_unk_50;
-            m_fort->m_time.m_unk_54 = globalFort->m_time.m_unk_54;
-            m_fort->m_time.m_unk_58 = globalFort->m_time.m_unk_58;
-            m_fort->unk_10C = globalFort->unk_10C;
-            memcpy(m_fort->unk_110, globalFort->unk_110, 24);
+            memcpy(m_fort->m_date.m_unk_04, globalFort->m_date.m_unk_04, 24);
+            memcpy(m_fort->m_date.m_unk_1C, globalFort->m_date.m_unk_1C, 24);
+            memcpy(&m_fort->m_date.m_unk_34, &globalFort->m_date.m_unk_34, 24);
+            m_fort->m_date.m_unk_4C = globalFort->m_date.m_unk_4C;
+            m_fort->m_date.m_unk_50 = globalFort->m_date.m_unk_50;
+            m_fort->m_date.m_unk_54 = globalFort->m_date.m_unk_54;
+            m_fort->m_date.m_unk_58 = globalFort->m_date.m_unk_58;
+            m_fort->m_timeTail.m_unk_10C = globalFort->m_timeTail.m_unk_10C;
+            memcpy(m_fort->m_timeTail.m_unk_110, globalFort->m_timeTail.m_unk_110, 24);
 
             float skillFactor = (float)m_fort->GetSkill(7) * 0.06666667f;
             if (skillFactor > 0.6f)
@@ -626,10 +625,10 @@ void ISLAND::FortAssault()
             float strengthScale = (float)rand() * (1.0f - minScale) * 0.000030518509f + minScale;
             if (strengthScale > 1.0f)
                 strengthScale = 1.0f;
-            int newStrength = (int)((float)m_fort->m_state.m_strength * strengthScale);
+            int newStrength = (int)((float)m_fort->m_ship.m_crewCur * strengthScale);
             if (newStrength < 100)
                 newStrength = 100;
-            m_fort->m_state.m_strength = newStrength;
+            m_fort->m_ship.m_crewCur = newStrength;
         }
     }
 }

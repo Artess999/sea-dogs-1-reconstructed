@@ -4,20 +4,6 @@
 #include "TOWN.h"
 #include "ui_types.h"
 
-// Engine ship object view used by the trade screen (offset-compatible with
-// the ship object stored in g_playerShip / g_selectedShip / g_fleetShips).
-struct TWN_TRADE_SHIP_VIEW
-{
-    byte unk_000[0x468];    // +0x000 .. +0x467
-    char islandName[0x40];  // +0x468
-    byte unk_4A8[0x30];     // +0x4A8 .. +0x4D7
-    char name[0x20];        // +0x4D8
-    byte unk_4F8[0x68];     // +0x4F8 .. +0x55F
-    int cargo[32];          // +0x560 .. +0x5DF
-    byte unk_5E0[0x45C];    // +0x5E0 .. +0xA3B
-    int m_slot;             // +0xA3C
-};
-
 // Region/port stock entry addressed by g_regionEntry.
 struct TWN_TRADE_REGION_VIEW
 {

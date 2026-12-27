@@ -11,6 +11,7 @@
 #include "face.h"
 #include "idf_reader.h"
 #include "entity.h"
+#include "player_types.h"
 #include "message.h"
 #include "vapi.h"
 #include "api2d.h"
@@ -245,23 +246,12 @@ struct SKIP_GAME_OBJ
 
 // 0x11C
 
-struct SKIP_SHIP_DATA
-{
-    byte unk_000[0x130];     // +0x000 .. +0x12F
-    void *m_group[7];        // +0x130 .. +0x14B
-    byte unk_14C[0x70];      // +0x14C .. +0x1BB
-    dword m_entityId;        // +0x1BC
-    byte unk_1C0[4];         // +0x1C0 .. +0x1C3
-    dword m_isPrimary;       // +0x1C4
-    byte unk_1C8[0x330];     // +0x1C8 .. +0x4F7
-    char m_className[0x24];  // +0x4F8 .. +0x51B
-    int m_hullCur;           // +0x51C
-};
+// Ship logic objects use the shared 0xA60 PLAYER layout.
 
 struct SKIP_ENTITY
 {
     byte unk_000[0x50];      // +0x000 .. +0x04F
-    SKIP_SHIP_DATA *m_ship;  // +0x050
+    PLAYER *m_ship;          // +0x050
     byte unk_054[0xEC];      // +0x054 .. +0x13F
     float m_x;               // +0x140
     float unk_144;           // +0x144
@@ -275,7 +265,7 @@ struct SKIP_ENTITY
 struct SKIP_SHIP_LINK
 {
     dword id;              // +0x00
-    SKIP_SHIP_DATA *data;  // +0x04
+    PLAYER *data;          // +0x04
 };
 
 #include "world_data.h"
@@ -283,7 +273,7 @@ struct SKIP_SHIP_LINK
 class SKIP_TIME_WORLD_DATA : public WORLD_DATA
 {
 public:
-    SKIP_SHIP_DATA *primaryShip;       // +0x33884
+    PLAYER *primaryShip;               // +0x33884
     SKIP_SHIP_LINK shipLinks[256];     // +0x33888 .. +0x34087
     int shipLinkCount;                 // +0x34088
     int screenWidth;                   // +0x3408C
