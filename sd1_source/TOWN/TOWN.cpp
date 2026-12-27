@@ -106,14 +106,14 @@ dword TOWN::Init(void *apiArg)
         return 0;
     }
 
-    g_townPath = new TWN_PATH(Buffer, g_emptyPathDir, reinterpret_cast<ENGINE_CONFIG *>(g_gameInfo)->language);
+    g_townPath = new LOCALIZED_PATH(Buffer, g_emptyPathDir, reinterpret_cast<ENGINE_CONFIG *>(g_gameInfo)->language);
     g_townPath->ReadKey(g_strCommon_5, g_strPath, g_pathPrefix);
     m_cursorImage = (dword)TWN_LoadImage(g_townPath->GetKey(g_strCommon_6, g_strCursor), g_pathPrefix);
 
     g_worldData = new TWN_DATA;
     g_worldData->CheckAll();
 
-    g_townFont = new TWN_FONT(g_api, g_api2d);
+    g_townFont = new FONT(g_api, g_api2d);
     g_townFont->m_scale = g_uiScaleY;
 
     g_tradeWindow = new TWN_TRADE;

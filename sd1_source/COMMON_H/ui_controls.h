@@ -6,9 +6,7 @@
 #include "api2d.h"
 #include "ui_types.h"
 
-#ifndef UI_FONT_TYPE
-#error "Define UI_FONT_TYPE before including ui_controls.h"
-#endif
+class FONT;
 
 class CControl
 {
@@ -53,7 +51,7 @@ public:
     dword m_lastWParam;      // +0x068
     dword m_lastLParam;      // +0x06C
     int m_stepSize;          // +0x070
-    UI_FONT_TYPE *m_font;    // +0x074
+    FONT *m_font;            // +0x074
     int m_fontSize;          // +0x078
     char m_fontName[0x80];   // +0x07C .. +0x0FB
     char m_title[0x80];      // +0x0FC .. +0x17B
@@ -127,7 +125,5 @@ public:
     int m_relayout;
     UI_NOTIFY m_callback;
 };
-
-#undef UI_FONT_TYPE
 
 #endif

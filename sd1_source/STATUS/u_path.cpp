@@ -56,12 +56,12 @@ fail:
     return 0;
 }
 
-STATUS_PATH::~STATUS_PATH()
+LOCALIZED_PATH::~LOCALIZED_PATH()
 {
 }
 
 // 0x1000FFB0
-STATUS_PATH::STATUS_PATH(const char *file, const char *dir, const char *lang)
+LOCALIZED_PATH::LOCALIZED_PATH(const char *file, const char *dir, const char *lang)
 {
     GetCurrentDirectoryA(0xFF, m_dir);
     strcat(m_dir, "\\");
@@ -80,7 +80,8 @@ STATUS_PATH::STATUS_PATH(const char *file, const char *dir, const char *lang)
 // 0x10010090
 #pragma warning(push)
 #pragma warning(disable : 4716)
-const char *STATUS_PATH::ResolveIni(char *source)
+
+void LOCALIZED_PATH::ResolveIni(char *source)
 {
     char destination[1024];
     char keyName[1024];
@@ -126,19 +127,20 @@ const char *STATUS_PATH::ResolveIni(char *source)
 #pragma warning(pop)
 
 // 0x10010210
-const char *STATUS_PATH::ResolveHashString(char *buffer, const char *text)
+void LOCALIZED_PATH::ResolveHashString(char *buffer, const char *text)
 {
     if (buffer && text)
     {
         sprintf(buffer, g_strFormatHashTag_13, text);
-        return ResolveIni(buffer);
+        ResolveIni(buffer);
     }
 }
 
 // 0x10010240
 #pragma warning(push)
 #pragma warning(disable : 4716)
-const char *STATUS_PATH::ResolveAt(const char *app, char *source)
+
+void LOCALIZED_PATH::ResolveAt(const char *app, char *source)
 {
     char returned[1024];
     char expanded[1024];
@@ -208,7 +210,7 @@ const char *STATUS_PATH::ResolveAt(const char *app, char *source)
 #pragma warning(pop)
 
 // 0x100104B0
-void STATUS_PATH::GetValue(const char *app, const char *key, char *out)
+void LOCALIZED_PATH::GetKey(const char *app, const char *key, char *out)
 {
     char expanded[1024];
     GetPrivateProfileStringA(app, key, g_defaultStrings + 4, out, 0x400, m_dir);
@@ -243,7 +245,7 @@ void STATUS_PATH::GetValue(const char *app, const char *key, char *out)
 }
 
 // 0x100105C0
-char *STATUS_PATH::GetString(const char *app, const char *key)
+char *LOCALIZED_PATH::GetString(const char *app, const char *key)
 {
     char *out = m_key;
     GetPrivateProfileStringA(app, key, g_defaultStrings + 8, m_key, 0x400, m_dir);
@@ -275,7 +277,7 @@ char *STATUS_PATH::GetString(const char *app, const char *key)
 }
 
 // 0x100106E0
-const char *STATUS_PATH::GetText(const char *app, const char *key, char *source)
+void LOCALIZED_PATH::GetText(const char *app, const char *key, char *source)
 {
     char *tmp = m_key;
     GetPrivateProfileStringA(app, key, g_defaultStrings + 8, tmp, 0x400, m_dir);
@@ -322,11 +324,11 @@ const char *STATUS_PATH::GetText(const char *app, const char *key, char *source)
         }
     } while (sourceIndex < strlen(tmp));
     source[outIndex] = 0;
-    return ResolveIni(source);
+    ResolveIni(source);
 }
 
 // 0x10010840
-void STATUS_PATH::ExpandText(char *source)
+void LOCALIZED_PATH::GetText(char *source)
 {
     if (!source)
         return;
@@ -354,7 +356,7 @@ void STATUS_PATH::ExpandText(char *source)
 }
 
 // 0x100108D0
-void STATUS_PATH::GetRectScaled(const char *app, const char *key, int *out, float sx, float sy)
+void LOCALIZED_PATH::GetRectKey(const char *app, const char *key, int *out, float sx, float sy)
 {
     char *tmp = m_key;
     GetPrivateProfileStringA(app, key, g_defaultStrings + 8, tmp, 0x400, m_dir);
@@ -391,7 +393,7 @@ void STATUS_PATH::GetRectScaled(const char *app, const char *key, int *out, floa
 }
 
 // 0x10010A40
-void STATUS_PATH::GetRect(const char *app, const char *key, int *out)
+void LOCALIZED_PATH::GetRect(const char *app, const char *key, int *out)
 {
     char *tmp = m_key;
     GetPrivateProfileStringA(app, key, g_defaultStrings + 8, tmp, 0x400, m_dir);
@@ -429,7 +431,7 @@ void STATUS_PATH::GetRect(const char *app, const char *key, int *out)
 }
 
 // 0x10010B90
-void STATUS_PATH::GetRectEx(const char *app, const char *key, int *out, float sx, float sy)
+void LOCALIZED_PATH::GetRectEx(const char *app, const char *key, int *out, float sx, float sy)
 {
     char *tmp = m_key;
     GetPrivateProfileStringA(app, key, g_defaultStrings + 8, tmp, 0x400, m_dir);
@@ -467,7 +469,7 @@ void STATUS_PATH::GetRectEx(const char *app, const char *key, int *out, float sx
 }
 
 // 0x10010D30
-void STATUS_PATH::GetRectWithText(const char *app, const char *key, int *out, char *extra)
+void LOCALIZED_PATH::GetRectWithText(const char *app, const char *key, int *out, char *extra)
 {
     char *tmp = m_key;
     GetPrivateProfileStringA(app, key, g_defaultStrings + 8, tmp, 0x400, m_dir);
@@ -505,7 +507,7 @@ void STATUS_PATH::GetRectWithText(const char *app, const char *key, int *out, ch
 }
 
 // 0x10010E90
-int STATUS_PATH::GetPair(const char *app, const char *key, int *out)
+int LOCALIZED_PATH::GetPair(const char *app, const char *key, int *out)
 {
     char *tmp = m_key;
     GetPrivateProfileStringA(app, key, g_defaultStrings + 8, tmp, 0x400, m_dir);
@@ -537,7 +539,7 @@ int STATUS_PATH::GetPair(const char *app, const char *key, int *out)
 }
 
 // 0x10010FB0
-void STATUS_PATH::GetPairScaled(const char *app, const char *key, int *out, float sx, float sy)
+void LOCALIZED_PATH::GetPairScaled(const char *app, const char *key, int *out, float sx, float sy)
 {
     char *tmp = m_key;
     GetPrivateProfileStringA(app, key, g_defaultStrings + 8, tmp, 0x400, m_dir);

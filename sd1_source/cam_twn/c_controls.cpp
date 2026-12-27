@@ -8,12 +8,12 @@ static char g_controlFormat[] = "control%d";
 static char g_controlsSection[] = "Controls";
 static char g_controlsValuesFormat[] = "%d,%d,%d,%d,%d";
 
-int CAM_TWN_CONTROLS::Find(int type, int code)
+dword KEY_TABLE::Find(dword type, dword code)
 {
     for (int entryIndex = 0; entryIndex < 0x60; ++entryIndex)
     {
-        if (m_entries[entryIndex].type == (dword)type
-            && (m_entries[entryIndex].code1 == (dword)code || m_entries[entryIndex].code2 == (dword)code))
+        if (m_entries[entryIndex].m_type == type
+            && (m_entries[entryIndex].code1 == code || m_entries[entryIndex].code2 == code))
             return entryIndex;
     }
     return -1;

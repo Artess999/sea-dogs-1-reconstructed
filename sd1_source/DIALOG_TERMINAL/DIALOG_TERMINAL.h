@@ -3,6 +3,7 @@
 
 #include <windows.h>
 #include "d_types.h"
+#include "path.h"
 #include "face.h"
 #include "idf.h"
 #include "entity.h"
@@ -78,22 +79,6 @@ public:
 };
 
 // The localized INI path helper. 0x700 bytes.
-class DT_PATH
-{
-public:
-    DT_PATH(const char *file, const char *dir, const char *lang);
-    ~DT_PATH();
-
-    void ResolveIni(char *source);
-    void GetKey(char *buffer, const char *key);
-    const char *ResolveAt(const char *app, char *source);
-    char *GetString(const char *app, const char *key);
-
-    char m_dir[0x100];       // +0x000 .. +0x0FF
-    char m_key[0x400];       // +0x100 .. +0x4FF
-    char m_ini[0x100];       // +0x500 .. +0x5FF
-    char m_language[0x100];  // +0x600 .. +0x6FF
-};
 
 class DT_IDF
 {

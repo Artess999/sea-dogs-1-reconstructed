@@ -112,11 +112,11 @@ public:
     Menu2D *m_ui2d;                  // +0x8680
 };
 
-class MenuPath;
+class LOCALIZED_PATH;
 class MenuIdf;
 class MenuWorld;
 class Menu2D;
-class MenuFont;
+class FONT;
 class MenuControl;
 class MenuButton;
 class MenuTextPanel;
@@ -153,8 +153,8 @@ struct MenuUiManager
 // ---------------------------------------------------------------------------
 // Module globals.
 // ---------------------------------------------------------------------------
-extern MenuPath *g_menuPath;
-extern MenuFont *g_menuFont;
+extern LOCALIZED_PATH *g_menuPath;
+extern FONT *g_menuFont;
 extern VAPI *g_vapi;
 extern VAPI_DISPATCH_OBJECT *g_vapiDispatch;
 extern API2D *g_api2d;

@@ -6,6 +6,7 @@
 #include "cvector.h"
 #include "cvector4.h"
 #include "entity.h"
+#include "engine_views.h"
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
@@ -13,8 +14,6 @@
 #include "log.h"
 
 struct CAM_TWN_ENTITY;
-class CAM_TWN_CONTROLS;
-
 // An engine entity looked up through VAPI v40; the camera reads its position
 // at +0x140..+0x148 and its facing angle at +0x150.
 struct CAM_TWN_ENTITY
@@ -26,24 +25,6 @@ struct CAM_TWN_ENTITY
     float unk_14C;        // +0x14C
     float angle;          // +0x150
     float unk_154;        // +0x154
-};
-
-// A record of the control table returned by the 0xBD4 event.
-struct CAM_TWN_CONTROL_ENTRY
-{
-    dword type;         // +0x00
-    byte pad_04[0x08];  // +0x04 .. +0x0B
-    dword code1;        // +0x0C
-    dword code2;        // +0x10
-};
-
-class CAM_TWN_CONTROLS
-{
-public:
-    int Find(int type, int code);
-
-    byte pad_000[0x104];                    // +0x000 .. +0x103
-    CAM_TWN_CONTROL_ENTRY m_entries[0x60];  // +0x104 ..
 };
 
 class CAM_TWN_BASE : public Entity
@@ -177,6 +158,6 @@ public:
 };
 
 extern void *g_log;
-extern CAM_TWN_CONTROLS *g_controls;
+extern KEY_TABLE *g_controls;
 
 #endif

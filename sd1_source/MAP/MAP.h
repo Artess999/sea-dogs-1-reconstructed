@@ -9,6 +9,8 @@
 #include <math.h>
 #include <stdarg.h>
 #include "d_types.h"
+#include "font.h"
+#include "path.h"
 #include "ui_types.h"
 #include "game_data.h"
 #include "idf.h"
@@ -68,118 +70,19 @@ public:
 // ---------------------------------------------------------------------------
 // Path/localization helper (0x700 bytes).
 // ---------------------------------------------------------------------------
-class MAP_PATH
-{
-public:
-    MAP_PATH(const char *file, const char *dir, const char *lang);
-    ~MAP_PATH();
-    void ResolveTemplate(char *source);
-    void GetLocalized(char *buffer, char *key);
-    void ResolveApp(const char *app, char *source);
-    void GetKey(const char *app, const char *key, char *out);
-    char *GetKey(const char *app, const char *key);
-    void GetText(char *text);
-    void WriteKey(const char *app, const char *key, const char *value);
-    void GetRectKey(const char *app, const char *key, int *out, float scaleX, float scaleY);
-    void GetPointKey(const char *app, const char *key, int *out, float scaleX, float scaleY);
-
-    char m_path[0x100];       // +0x000
-    char m_value[0x400];      // +0x100
-    char m_interface[0x100];  // +0x500
-    char m_language[0x100];   // +0x600
-};
 
 // ---------------------------------------------------------------------------
 // Font manager (0x9FD6C bytes).
 // ---------------------------------------------------------------------------
-struct MAP_FONT_GLYPH
-{
-    int unk_00;       // +0x00
-    unsigned int cx;  // +0x04
-    int unk_08;       // +0x08
-};
 
-struct MAP_FONT_ENTRY
-{
-    union
-    {
-        MAP_FONT_GLYPH wrap[5];
 
-        struct
-        {
-            byte pad_000[0x38];
-            int height;  // +0x38
-        };
-    };
 
-    char faceName[0x100];        // +0x03C
-    int bold;                    // +0x13C
-    HFONT font;                  // +0x140
-    MAP_FONT_GLYPH glyphs[251];  // +0x144
-    int unk_D08;                 // +0xD08
-};
-
-union MAP_FONT_TAIL
-{
-    MAP_FONT_GLYPH wrap[5];
-
-    struct
-    {
-        MAP_FONT_GLYPH wrap_251_254[4];
-        int wrap_255_width;
-        int unk_34;
-        int fontCount;  // +0x38
-    };
-};
-
-class MAP_FONT
-{
-public:
-    MAP_FONT(VAPI *api, API2D *api2d);
-    ~MAP_FONT();
-
-    int GetFont(char *faceName, int size);
-    int GetFontId(const char *faceName, int size);
-    int *MeasureFont(int fontId, const char *str, int *outWidth, int *outHeight);
-    int *MeasureText(char *faceName, int size, int flags, const char *chars, int *outWidth, int *outHeight);
-    void BlendSurfaces(int destSurface, int srcSurface);
-    void ClipBlit(int surface, RECT *sourceRect, RECT *destRect);
-
-    union
-    {
-        struct
-        {
-            VAPI *m_api;       // +0x000
-            API2D *m_api2d;    // +0x004
-            dword m_surface;   // +0x008
-            HDC m_hdc;         // +0x00C
-            dword unk_10;      // +0x010
-            float m_scale;     // +0x014
-            int unk_18;        // +0x018
-            int unk_1C;        // +0x01C
-            int unk_20;        // +0x020
-            int m_avgR;        // +0x024
-            int m_avgG;        // +0x028
-            int m_avgB;        // +0x02C
-            int m_hasAvg;      // +0x030
-            MAP_PATH *m_path;  // +0x034
-        };
-
-        struct
-        {
-            MAP_FONT_ENTRY m_fonts[196];  // +0x00000 .. +0x9FD2F
-            MAP_FONT_TAIL m_tail;         // +0x9FD30 .. +0x9FD6B
-        };
-    };
-};
 
 // ---------------------------------------------------------------------------
 // UI controls (same layout as the SD1 UI framework).
 // ---------------------------------------------------------------------------
 
-#define UI_FONT_TYPE MAP_FONT
 #include "ui_controls.h"
-#undef UI_FONT_TYPE
 
 class CScrollBar : public CControl
 {
@@ -225,7 +128,7 @@ public:
 
     void SetViewport(int x, int y);
     CButton *CreateButton(int id, RECT *rc, int state, int flags, UI_NOTIFY callback, dword user);
-    CEdit *CreateTextPanel(int id, RECT *rc, MAP_FONT *font, const char *fontName, int fontSize, int surface,
+    CEdit *CreateTextPanel(int id, RECT *rc, FONT *font, const char *fontName, int fontSize, int surface,
                            UI_NOTIFY callback, dword user);
     CScrollBar *CreateEditBox(int id, RECT *rc, int pageSize, UI_NOTIFY callback, dword user);
     void AttachEditBoxButtons(CScrollBar *edit, RECT *upRect, RECT *downRect, int state, int flags);
@@ -713,8 +616,8 @@ public:
 extern VAPI *g_api;                         // 0x100559E0
 extern API2D *g_api2d;                      // 0x100559E4
 extern SOUND_API *g_soundApi;               // 0x100559E8 (MAP::Init event sound service)
-extern MAP_PATH *g_path;                    // 0x100559DC
-extern MAP_FONT *g_font;                    // 0x10055A08
+extern LOCALIZED_PATH *g_path;              // 0x100559DC
+extern FONT *g_font;                        // 0x10055A08
 extern LOG *g_log;                          // 0x10055114
 extern VAPI_DISPATCH_OBJECT *g_dispatch;    // 0x10020770
 extern SOUND_API *g_sound;                  // 0x10055A38 (MAP_2D UI sound service)
@@ -839,7 +742,7 @@ CScrollBar *__fastcall MapCreateTextBox(const char *app, const char *key, int su
 void __fastcall MapFillRect(int image, int id, int left, int top, int right, int bottom, RECT *out);
 void __fastcall MapLoadLayoutRect(const char *app, const char *key, int id, int dx, int dy, int image, RECT *out);
 
-long __cdecl MapDrawText(MAP_FONT *font, char *face, int size, int surface, int x, int y, int flags, int flags2,
+long __cdecl MapDrawText(FONT *font, char *face, int size, int surface, int x, int y, int flags, int flags2,
                          COLORREF color, const char *fmt, ...);
 
 #endif

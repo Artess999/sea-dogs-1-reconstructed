@@ -79,11 +79,11 @@ fail:
     return 0;
 }
 
-FORT_CANNON_PATH::~FORT_CANNON_PATH()
+LOCALIZED_PATH::~LOCALIZED_PATH()
 {
 }
 
-FORT_CANNON_PATH::FORT_CANNON_PATH(const char *file, const char *dir, const char *lang)
+LOCALIZED_PATH::LOCALIZED_PATH(const char *file, const char *dir, const char *lang)
 {
     GetCurrentDirectoryA(0xFF, m_dir);
     strcat(m_dir, "\\");
@@ -118,7 +118,7 @@ static __inline char *ExtractIniToken(const char *source, char *out, const char 
     return remaining > 0 ? (char *)(source + 1) : (char *)source;
 }
 
-void FORT_CANNON_PATH::ResolveIni(char *source)
+void LOCALIZED_PATH::ResolveIni(char *source)
 {
     char destination[1024];
     char keyName[1024];
@@ -144,7 +144,7 @@ void FORT_CANNON_PATH::ResolveIni(char *source)
     }
 }
 
-char *FORT_CANNON_PATH::GetKey(const char *key)
+char *LOCALIZED_PATH::GetKey(const char *key)
 {
     char *buf = m_key;
     *buf = 0;

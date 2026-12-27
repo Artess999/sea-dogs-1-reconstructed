@@ -51,7 +51,7 @@ public:
     dword m_lastWParam;     // +0x068 last wParam
     dword m_lastLParam;     // +0x06C last lParam
     int m_repeatPeriod;     // +0x070 size/step (initialized to 80)
-    RansackFont *m_font;    // +0x074 font manager
+    FONT *m_font;           // +0x074 font manager
     int m_fontSize;         // +0x078 font size
     char m_fontName[0x80];  // +0x07C .. +0x0FB font face name
     char m_title[0x80];     // +0x0FC .. +0x17B control title/text

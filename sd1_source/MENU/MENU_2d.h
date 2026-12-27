@@ -16,7 +16,7 @@ public:
 
     void SetViewport(int x, int y);                                              // 0xFEC0
     MenuButton *CreateButton(int id, RECT *rc, int state, int flags, int callback, int user);  // 0xFEE0
-    MenuTextPanel *CreateTextPanel(int id, RECT *rc, MenuFont *font, const char *fontName, int fontSize, int surface,
+    MenuTextPanel *CreateTextPanel(int id, RECT *rc, FONT *font, const char *fontName, int fontSize, int surface,
                                    int callback, int user);                                        // 0xFF80
     MenuEditBox *CreateEditBox(int id, RECT *rc, int pageSize, int callback, int user);            // 0x10020
     void AttachEditBoxButtons(MenuEditBox *edit, RECT *rc1, RECT *rc2, int state, int baseFlags);  // 0x100C0

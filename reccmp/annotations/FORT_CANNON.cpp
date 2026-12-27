@@ -2,7 +2,7 @@
 // Nameref markers only: not compiled and in no project, so line data is untouched.
 // Addresses are the reference image's. The module function set comes from
 // tools/recon/ref_inventory.py plus the static initializer at 0x10001150, the
-// one-byte FORT_CANNON_PATH destructor at 0x10002f10 and the gun scalar
+// one-byte LOCALIZED_PATH destructor at 0x10002f10 and the gun scalar
 // deleting destructor at 0x100031e0.
 
 // FUNCTION: FORT_CANNON 0x10001000 SYMBOL
@@ -54,13 +54,13 @@
 // FUNCTION: FORT_CANNON 0x10002e50
 // FindMarker
 // FUNCTION: FORT_CANNON 0x10002f10 SYMBOL
-// ??1FORT_CANNON_PATH@@QAE@XZ
+// ??1LOCALIZED_PATH@@QAE@XZ
 // FUNCTION: FORT_CANNON 0x10002f20 SYMBOL
-// ??0FORT_CANNON_PATH@@QAE@PBD00@Z
+// ??0LOCALIZED_PATH@@QAE@PBD00@Z
 // FUNCTION: FORT_CANNON 0x10003000 SYMBOL
-// ?ResolveIni@FORT_CANNON_PATH@@QAEXPAD@Z
+// ?ResolveIni@LOCALIZED_PATH@@QAEXPAD@Z
 // FUNCTION: FORT_CANNON 0x10003180 SYMBOL
-// ?GetKey@FORT_CANNON_PATH@@QAEPADPBD@Z
+// ?GetKey@LOCALIZED_PATH@@QAEPADPBD@Z
 // FUNCTION: FORT_CANNON 0x100031c0 SYMBOL
 // ??0FORT_CANNON_GUN@@QAE@XZ
 // FUNCTION: FORT_CANNON 0x100031e0 SYMBOL

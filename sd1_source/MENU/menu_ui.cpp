@@ -377,10 +377,10 @@ int __fastcall CreateLayoutTextPanel(const char *app, const char *key, int surfa
 }
 
 // 0x10006DC0: run 0x10006E10 with a temporary replacement for g_menuPath.
-int __fastcall ParseTextFormatWithPath(MenuPath *path, const char *app, const char *key, int surface, UI_FORMAT *format,
-                                       int x, int y, int flags, int draw)
+int __fastcall ParseTextFormatWithPath(LOCALIZED_PATH *path, const char *app, const char *key, int surface,
+                                       UI_FORMAT *format, int x, int y, int flags, int draw)
 {
-    MenuPath *oldPath;
+    LOCALIZED_PATH *oldPath;
     int result;
 
     oldPath = g_menuPath;

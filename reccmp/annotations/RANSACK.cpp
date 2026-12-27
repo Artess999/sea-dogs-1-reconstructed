@@ -139,7 +139,7 @@ dword g_screenSwitchPending;
 // GLOBAL: RANSACK 0x1001c050
 dword g_lastFrameDelta;
 // GLOBAL: RANSACK 0x1001c054
-RansackFont * g_ransackFont;
+FONT * g_ransackFont;
 // GLOBAL: RANSACK 0x1001c058
 void * g_transferWindow;
 // GLOBAL: RANSACK 0x1001c05c
@@ -1719,7 +1719,7 @@ void * __pRawDllMain;
 // ?Update@RansackTransfer@@UAEHXZ
 
 // FUNCTION: RANSACK 0x100093e0 SYMBOL
-// ?Render@RansackTransfer@@QAEPAVRansackFont@@XZ
+// ?Render@RansackTransfer@@QAEPAVFONT@@XZ
 
 // FUNCTION: RANSACK 0x10009610 SYMBOL
 // ?UpdateRow@RansackTransfer@@QAEHHH@Z
@@ -1887,7 +1887,7 @@ void * __pRawDllMain;
 // ?CreateButton@Ransack2D@@QAEPAVRansackButton@@HPAUtagRECT@@HHHH@Z
 
 // FUNCTION: RANSACK 0x1000c870 SYMBOL
-// ?CreateTextPanel@Ransack2D@@QAEPAVRansackTextPanel@@HPAUtagRECT@@PAVRansackFont@@PBDHHHH@Z
+// ?CreateTextPanel@Ransack2D@@QAEPAVRansackTextPanel@@HPAUtagRECT@@PAVFONT@@PBDHHHH@Z
 
 // FUNCTION: RANSACK 0x1000c910 SYMBOL
 // ?CreateEditBox@Ransack2D@@QAEPAVRansackEditBox@@HPAUtagRECT@@HHH@Z
@@ -1905,31 +1905,31 @@ void * __pRawDllMain;
 // ?ProcessEvent@Ransack2D@@QAEHPAUtagPOINT@@HHH@Z
 
 // FUNCTION: RANSACK 0x1000d090 SYMBOL
-// ?BlendSurfaces@RansackFont@@QAEXHH@Z
+// ?BlendSurfaces@FONT@@QAEXHH@Z
 
 // FUNCTION: RANSACK 0x1000d330 SYMBOL
-// ?ClipBlit@RansackFont@@QAEXHPAUtagRECT@@0@Z
+// ?ClipBlit@FONT@@QAEXHPAUtagRECT@@0@Z
 
 // FUNCTION: RANSACK 0x1000d470 SYMBOL
-// ??0RansackFont@@QAE@PAVVAPI@@PAVAPI2D@@@Z
+// ??0FONT@@QAE@PAVVAPI@@PAVAPI2D@@@Z
 
 // FUNCTION: RANSACK 0x1000d560 SYMBOL
-// ??1RansackFont@@QAE@XZ
+// ??1FONT@@QAE@XZ
 
 // FUNCTION: RANSACK 0x1000d5e0 SYMBOL
-// ?GetFont@RansackFont@@QAEHPADH@Z
+// ?GetFont@FONT@@QAEHPADH@Z
 
 // FUNCTION: RANSACK 0x1000d840 SYMBOL
-// ?RansackDrawText@@YAJPAVRansackFont@@PADHHHHHHKPBDZZ
+// ?RansackDrawText@@YAJPAVFONT@@PADHHHHHHKPBDZZ
 
 // FUNCTION: RANSACK 0x1000dc40 SYMBOL
-// ?MeasureText@RansackFont@@QAEPAHPADHHPBDPAH2@Z
+// ?MeasureText@FONT@@QAEPAHPADHHPBDPAH2@Z
 
 // FUNCTION: RANSACK 0x1000dd00 SYMBOL
-// ?GetFontId@RansackFont@@QAEHPBDH@Z
+// ?GetFontId@FONT@@QAEHPBDH@Z
 
 // FUNCTION: RANSACK 0x1000dd20 SYMBOL
-// ?MeasureFont@RansackFont@@QAEPAHHPBDPAH1@Z
+// ?MeasureFont@FONT@@QAEPAHHPBDPAH1@Z
 
 // FUNCTION: RANSACK 0x1000ddd0 SYMBOL
 // ?Reset@RansackEditBox@@QAEHXZ

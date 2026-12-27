@@ -103,13 +103,16 @@ struct VIEW_STATE
     dword pad2[9];
 };
 
-// Key table returned by the dispatch event 3028.
+// Key table returned by the dispatch event 3028 (0x104 prefix plus 96
+// 0x14-byte entries).  CORE also uses the prefix as the controls.ini path.
 class KEY_TABLE
 {
 public:
-    dword Find(dword a, dword b);
+    KEY_TABLE();
+    int Load();
+    dword Find(dword type, dword code);
 
-    byte pad_000[0x104];
+    char m_fileName[0x104];
 
     struct KEY_ENTRY
     {

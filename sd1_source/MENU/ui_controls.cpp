@@ -277,7 +277,7 @@ int MenuTextPanel::Setup(int id, RECT *rect, const char *fontName, int fontSize,
 
     strcpy(m_fontName, fontName);
     m_mode = 0;
-    ((MenuFont *)m_font)->MeasureText(m_fontName, m_fontSize, 1, g_strAbcd_7, 0, &m_measuredHeight);
+    ((FONT *)m_font)->MeasureText(m_fontName, m_fontSize, 1, g_strAbcd_7, 0, &m_measuredHeight);
     m_lineHeight = m_measuredHeight;
     if (m_lineHeight <= 0)
         m_lineHeight = m_fontSize;
@@ -302,12 +302,12 @@ int MenuTextPanel::Layout(int, const char *text, int)
         return 0;
 
     m_lines[0].start = text;
-    int fontId = ((MenuFont *)m_font)->GetFontId(m_fontName, m_fontSize);
+    int fontId = ((FONT *)m_font)->GetFontId(m_fontName, m_fontSize);
     if (fontId < 0)
         return 0;
 
     int maxWidth = 2 * (m_rect.right - m_rect.left) - 20;
-    MENU_FONT_GLYPH *glyphs = ((MenuFont *)m_font)->m_fonts[fontId].glyphs;
+    FONT_GLYPH *glyphs = ((FONT *)m_font)->m_fonts[fontId].glyphs;
     TEXT_LINE *outLine = m_lines;
 
     while (1)

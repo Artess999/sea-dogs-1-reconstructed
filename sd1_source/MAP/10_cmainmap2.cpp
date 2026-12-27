@@ -61,7 +61,7 @@ void CMainMap::Init()
         m_cursorMode = (int)g_api->GetCursorState(0);
 
         g_path->GetRectKey(g_mainMapSectionMapRect, g_mapRectKey, (int *)&m_mapRect, g_uiScaleX, g_uiScaleY);
-        g_path->GetPointKey(g_mainMapSectionMapPos, g_mapPosKey, mapCoord, g_uiScaleX, g_uiScaleY);
+        g_path->GetPoint(g_mainMapSectionMapPos, g_mapPosKey, mapCoord, g_uiScaleX, g_uiScaleY);
         m_mapPosX = (float)mapCoord[0];
         m_mapPosY = (float)mapCoord[1];
         m_mapShiftX = 0.0f;
@@ -217,12 +217,12 @@ void CMainMap::Init()
         m_messageOpen = 0;
         unk_167C20 = 0;
         unk_167C1C = 0;
-        g_path->GetLocalized(m_repairText[0], g_repairHullStartedKey);
-        g_path->GetLocalized(m_repairText[1], g_repairRigStartedKey);
-        g_path->GetLocalized(m_repairText[2], g_repairCannotPlanksKey);
-        g_path->GetLocalized(m_repairText[3], g_repairCannotSailclothKey);
-        g_path->GetLocalized(m_repairText[4], g_repairCannotDamagesKey);
-        g_path->GetLocalized(m_repairText[5], g_repairCannotSkillKey);
+        g_path->ResolveKey(m_repairText[0], g_repairHullStartedKey);
+        g_path->ResolveKey(m_repairText[1], g_repairRigStartedKey);
+        g_path->ResolveKey(m_repairText[2], g_repairCannotPlanksKey);
+        g_path->ResolveKey(m_repairText[3], g_repairCannotSailclothKey);
+        g_path->ResolveKey(m_repairText[4], g_repairCannotDamagesKey);
+        g_path->ResolveKey(m_repairText[5], g_repairCannotSkillKey);
     }
     catch (int e)
     {

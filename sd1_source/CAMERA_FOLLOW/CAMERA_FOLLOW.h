@@ -13,8 +13,6 @@
 #include "engine_views.h"
 #include "log.h"
 
-class CAMERA_FOLLOW_CONTROLS;
-
 // The game's three-float vector.
 
 // Rendering mesh vertex as the context-2 service returns it: 10 floats,
@@ -96,24 +94,6 @@ struct CAMERA_VIEW_DESC
 };
 
 // The sea object reached through v40("sea"); slot 11 (+0x2C) is WaveHeight.
-
-// One 0x14-byte control binding record.
-struct CAMERA_CONTROL_ENTRY
-{
-    dword type;      // +0x00
-    byte pad_04[8];  // +0x04 .. +0x0B
-    dword codeA;     // +0x0C
-    dword codeB;     // +0x10
-};
-
-class CAMERA_FOLLOW_CONTROLS
-{
-public:
-    int Find(int type, int code);
-
-    byte pad_000[0x104];                   // +0x000 .. +0x103
-    CAMERA_CONTROL_ENTRY m_entries[0x60];  // +0x104 ..
-};
 
 // One 4-byte message payload word.
 union CAMERA_FOLLOW_WORD
@@ -227,7 +207,7 @@ public:
     VAPI *m_api;                       // +0x1F4
     SERVICE *m_renderService;          // +0x1F8
     SOUND_API *m_soundService;         // +0x1FC
-    CAMERA_FOLLOW_CONTROLS *m_controls;  // +0x200
+    KEY_TABLE *m_controls;             // +0x200
 };
 
 #endif

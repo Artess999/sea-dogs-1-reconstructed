@@ -257,7 +257,7 @@ void RansackTransfer::Create()
 }
 
 // 0x100093E0
-RansackFont *RansackTransfer::Render()
+FONT *RansackTransfer::Render()
 {
     int outWidth;
     int outHeight;

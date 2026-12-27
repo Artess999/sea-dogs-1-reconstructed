@@ -4,7 +4,7 @@
 #include "data_externs.h"
 #include "introduction_types.h"
 
-long __cdecl IntroDrawText(INTRO_FONT *font, char *face, int size, int surface, int x, int y, int flags, int flags2,
+long __cdecl IntroDrawText(FONT *font, char *face, int size, int surface, int x, int y, int flags, int flags2,
                            COLORREF color, char *fmt, ...);
 int __fastcall LoadCachedImage(const char *name, const char *prefix);
 void __fastcall ClipScreenRects(RECT *src, RECT *dst);

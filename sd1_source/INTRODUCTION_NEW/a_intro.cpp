@@ -88,7 +88,7 @@ dword INTRODUCTION::Init(void *api)
     m_lineSpeed = 0.5f;
     m_data.CheckAll();
 
-    INTRO_FONT *font = new INTRO_FONT(m_api, m_api2d);
+    FONT *font = new FONT(m_api, m_api2d);
     font->m_scale = m_scaleY;
     m_font = font;
     m_api->SetupCursor(2, 0);

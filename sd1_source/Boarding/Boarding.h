@@ -12,6 +12,7 @@
 #include "player_types.h"
 #include "log.h"
 #include "entity.h"
+#include "engine_views.h"
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
@@ -158,24 +159,6 @@ public:
     dword *m_keys;                // +0x222B4
     dword unk_222B8;              // +0x222B8
     int m_lastFieldIndex;         // +0x222BC
-};
-
-struct BRD_KEY_ENTRY
-{
-    dword eventType;  // +0x00
-    dword pad[2];  // +0x04 .. +0x0B
-    dword primaryKey;    // +0x0C
-    dword secondaryKey;  // +0x10
-};
-
-// The key table returned by the world dispatch event 0xBD4.
-class CBOARDING_KEY_TABLE
-{
-public:
-    int Find(int eventType, int keyCode);
-
-    byte unk_000[0x104];       // +0x000 .. +0x103
-    BRD_KEY_ENTRY m_keys[96];  // +0x104 .. +0x883 (20-byte entries)
 };
 
 struct BRD_ATTACH_ITEM
@@ -511,7 +494,7 @@ public:
     VAPI *m_api;                      // +0x15C
     SERVICE *m_renderService;         // +0x160
     SOUND_API *m_soundService;        // +0x164
-    CBOARDING_KEY_TABLE *m_keyTable;  // +0x168
+    KEY_TABLE *m_keyTable;            // +0x168
     int m_screenW;                    // +0x16C
     int m_screenH;                    // +0x170
     dword m_texBlood;                 // +0x174

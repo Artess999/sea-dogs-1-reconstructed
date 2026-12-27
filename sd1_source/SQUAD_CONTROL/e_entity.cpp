@@ -115,7 +115,7 @@ dword SQUAD_CONTROL::Init(void *_API)
         if (!configData)
             return 0;
 
-        SQC_PATH *resolver = new SQC_PATH(g_pathSuffix, g_pathPrefix, configData->language);
+        LOCALIZED_PATH *resolver = new LOCALIZED_PATH(g_pathSuffix, g_pathPrefix, configData->language);
         if (!resolver)
             return 0;
         char infoBuf[256];
@@ -123,15 +123,15 @@ dword SQUAD_CONTROL::Init(void *_API)
         for (i = 0; i < 4; ++i)
         {
             g_actionText[i][0] = 0;
-            resolver->GetString(g_actionText[i], g_actionNames[i]);
+            resolver->ResolveKey(g_actionText[i], g_actionNames[i]);
         }
         for (i = 0; i < 5; ++i)
         {
             g_commandText[i][0] = 0;
-            resolver->GetString(g_commandText[i], g_commandNames[i]);
+            resolver->ResolveKey(g_commandText[i], g_commandNames[i]);
         }
         m_command.SetText(g_commandText[0]);
-        resolver->GetString(infoBuf, g_strInfoBar);
+        resolver->ResolveKey(infoBuf, g_strInfoBar);
         m_shipInfo.SetFormat(infoBuf);
         delete resolver;
         return 1;
@@ -307,7 +307,7 @@ dword SQUAD_CONTROL::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                 {
                     if (wParam == 'g')
                         m_hideInterface = (m_hideInterface == 0);
-                    switch (((SQC_KEY_TABLE *)g_keyTable)->Find(0, wParam))
+                    switch (((KEY_TABLE *)g_keyTable)->Find(0, wParam))
                     {
                         case 21:
                             m_hideInterface = 1;
@@ -608,7 +608,7 @@ dword SQUAD_CONTROL::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                 }
                 break;
             case WM_KEYUP:
-                if (((SQC_KEY_TABLE *)g_keyTable)->Find(0, wParam) == 21)
+                if (((KEY_TABLE *)g_keyTable)->Find(0, wParam) == 21)
                     m_hideInterface = 0;
                 break;
         }

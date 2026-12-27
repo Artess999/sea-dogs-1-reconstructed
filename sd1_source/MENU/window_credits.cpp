@@ -15,8 +15,8 @@
 // 0x10006630 / 0x10006DC0 / 0x100072E0 / 0x100060F0 are implemented by the
 // menu helper screen translation units (MENU_menu.h is not present yet).
 int __fastcall ParseTextFormatSlot(const char *app, const char *key, int surface, MENU_UI_SLOT *slot);
-int __fastcall ParseTextFormatWithPath(MenuPath *path, const char *app, const char *key, int surface, UI_FORMAT *format,
-                                       int x, int y, int flags, int draw);
+int __fastcall ParseTextFormatWithPath(LOCALIZED_PATH *path, const char *app, const char *key, int surface,
+                                       UI_FORMAT *format, int x, int y, int flags, int draw);
 int __fastcall CreateLayoutButton(const char *app, const char *key, int surface, int id, int style, int flags,
                                   int callback, int owner, MENU_UI_SLOT *slot, Menu2D *menu2d);
 int __fastcall RequestScreenSwitch(int screenIndex);
@@ -83,7 +83,7 @@ void CreditsWindow::Create()
     }
 
     sprintf(Buffer, g_strResourceTextsSIniCreditsIni, ((ENGINE_CONFIG *)g_gameInfo)->language);
-    MenuPath *creditsPath = new MenuPath(Buffer, g_creditsDir, ((ENGINE_CONFIG *)g_gameInfo)->language);
+    LOCALIZED_PATH *creditsPath = new LOCALIZED_PATH(Buffer, g_creditsDir, ((ENGINE_CONFIG *)g_gameInfo)->language);
 
     g_menuPath->GetRect(g_strCredits_3, g_strRectCredits, &m_viewRect, g_uiScaleX, g_uiScaleY);
     sscanf(g_menuPath->GetKey(g_strCredits_4, g_strDefaultDy), g_strDefaultDyFormat, &m_defaultDy);

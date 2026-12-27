@@ -342,7 +342,7 @@ int TWN_TEXTPANEL::Layout(int, const char *text, int)
         return 0;
 
     int maxWidth = 2 * (m_rect.right - m_rect.left) - 20;
-    TWN_FONT_GLYPH *glyphs = m_font->m_fonts[fontId].glyphs;
+    FONT_GLYPH *glyphs = m_font->m_fonts[fontId].glyphs;
     TEXT_LINE *outLine = m_lines;
 
     while (1)

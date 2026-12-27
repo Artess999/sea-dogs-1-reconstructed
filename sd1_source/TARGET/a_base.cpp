@@ -65,17 +65,17 @@ void __fastcall SetupFace(TEXTURED_FACE *face, int color, float x, float y, floa
 }
 
 // ---------------------------------------------------------------------------
-// TARGET_PANEL
+// PANEL
 // ---------------------------------------------------------------------------
 
-TARGET_PANEL::TARGET_PANEL()
+PANEL::PANEL()
 {
     m_owner = 0;
     m_handle = 0;
     memset(&m_destRect, 0, sizeof(m_destRect));
 }
 
-void TARGET_PANEL::Draw()
+void PANEL::Draw()
 {
     if (!m_owner)
         return;
@@ -84,7 +84,7 @@ void TARGET_PANEL::Draw()
     m_owner->DrawProjectedTriangles((dword)&m_face[3], (dword)m_handle);
 }
 
-dword TARGET_PANEL::Setup(long texture, RECT rect, SERVICE *owner)
+dword PANEL::Setup(long texture, RECT rect, SERVICE *owner)
 {
     m_owner = owner;
 
@@ -139,7 +139,7 @@ dword TARGET_PANEL::Setup(long texture, RECT rect, SERVICE *owner)
     return 1;
 }
 
-dword TARGET_PANEL::SetupTextured(long texture, RECT destRect, SERVICE *owner, RECT textureRect, RECT sourceRect)
+dword PANEL::SetupTextured(long texture, RECT destRect, SERVICE *owner, RECT textureRect, RECT sourceRect)
 {
     if (!Setup(texture, destRect, owner))
         return 0;

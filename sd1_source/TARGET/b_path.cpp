@@ -71,11 +71,11 @@ fail:
     return 0;
 }
 
-TARGET_PATH::~TARGET_PATH()
+LOCALIZED_PATH::~LOCALIZED_PATH()
 {
 }
 
-TARGET_PATH::TARGET_PATH(const char *sub, const char *logic, const char *lang)
+LOCALIZED_PATH::LOCALIZED_PATH(const char *sub, const char *logic, const char *lang)
 {
     GetCurrentDirectoryA(0xFF, m_dir);
     strcat(m_dir, "\\");
@@ -94,7 +94,7 @@ TARGET_PATH::TARGET_PATH(const char *sub, const char *logic, const char *lang)
         sprintf(m_ini, g_strInterfaceIniPath, lang);
 }
 
-void TARGET_PATH::ResolveIni(char *source)
+void LOCALIZED_PATH::ResolveIni(char *source)
 {
     char destination[1024];
     char keyName[1024];

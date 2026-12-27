@@ -72,11 +72,11 @@ fail:
     return 0;
 }
 
-DT_PATH::~DT_PATH()
+LOCALIZED_PATH::~LOCALIZED_PATH()
 {
 }
 
-DT_PATH::DT_PATH(const char *file, const char *dir, const char *lang)
+LOCALIZED_PATH::LOCALIZED_PATH(const char *file, const char *dir, const char *lang)
 {
     GetCurrentDirectoryA(0xFF, m_dir);
     strcat(m_dir, "\\");
@@ -95,7 +95,7 @@ DT_PATH::DT_PATH(const char *file, const char *dir, const char *lang)
         sprintf(m_ini, g_strInterfaceIniFormat, lang);
 }
 
-void DT_PATH::ResolveIni(char *source)
+void LOCALIZED_PATH::ResolveIni(char *source)
 {
     char destination[1024];
     char keyName[1024];
@@ -138,7 +138,7 @@ void DT_PATH::ResolveIni(char *source)
     }
 }
 
-void DT_PATH::GetKey(char *buffer, const char *key)
+void LOCALIZED_PATH::ResolveKey(char *buffer, const char *key)
 {
     if (buffer && key)
     {
@@ -149,7 +149,8 @@ void DT_PATH::GetKey(char *buffer, const char *key)
 
 #pragma warning(push)
 #pragma warning(disable : 4716)
-const char *DT_PATH::ResolveAt(const char *app, char *source)
+
+void LOCALIZED_PATH::ResolveAt(const char *app, char *source)
 {
     char returned[1024];
     char expanded[1024];
@@ -232,7 +233,7 @@ const char *DT_PATH::ResolveAt(const char *app, char *source)
 
 #pragma warning(pop)
 
-char *DT_PATH::GetString(const char *app, const char *key)
+char *LOCALIZED_PATH::GetString(const char *app, const char *key)
 {
     char expandedValue[1024];
     char *value = m_key;

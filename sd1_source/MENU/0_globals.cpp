@@ -2,8 +2,8 @@
 #include "sound_api.h"
 #include "api2d.h"
 
-MenuPath *g_menuPath = 0;
-MenuFont *g_menuFont = 0;
+LOCALIZED_PATH *g_menuPath = 0;
+FONT *g_menuFont = 0;
 VAPI *g_vapi = 0;
 VAPI_DISPATCH_OBJECT *g_vapiDispatch = 0;
 API2D *g_api2d = 0;

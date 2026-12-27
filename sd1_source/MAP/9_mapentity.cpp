@@ -210,14 +210,14 @@ dword MAP::Init(void *__API)
             }
             else
             {
-                g_path = new MAP_PATH(Buffer, g_emptyPath, g_gameInfo->language);
+                g_path = new LOCALIZED_PATH(Buffer, g_emptyPath, g_gameInfo->language);
                 if (g_path)
                 {
                     g_path->GetKey(g_commonSectionPath, g_pathKey, ReturnedString);
                     g_cursorTex[0] = MapLoadImage(g_path->GetKey(g_commonSectionCursor, g_cursorKey), ReturnedString);
                     g_api2d->GetSpriteRect(g_cursorTex[0], &g_cursorBaseRect);
                     g_worldData.LoadAll();
-                    g_font = new MAP_FONT(g_api, g_api2d);
+                    g_font = new FONT(g_api, g_api2d);
                     g_font->m_scale = g_uiScaleY;
                     g_mainMapA = new CMainMap;
                     g_maps[0] = g_mainMapA;

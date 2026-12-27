@@ -6,9 +6,11 @@
 #include <stdlib.h>
 #include <string.h>
 #include "d_types.h"
+#include "path.h"
 #include "game_data.h"
 #include "engine_views.h"
 #include "face.h"
+#include "panel.h"
 #include "idf_reader.h"
 #include "entity.h"
 #include "message.h"
@@ -29,24 +31,6 @@ struct TARGET_QUAD
 
 void __fastcall SetupFace(TEXTURED_FACE *face, int color, float x, float y, float u, float v, float a, float b,
                           int back);
-
-// The textured panel: owner, six faces, texture handle and three rects.
-class TARGET_PANEL
-{
-public:
-    TARGET_PANEL();
-
-    dword Setup(long texture, RECT rect, SERVICE *owner);
-    dword SetupTextured(long texture, RECT destRect, SERVICE *owner, RECT textureRect, RECT sourceRect);
-    void Draw();
-
-    SERVICE *m_owner;         // +0x000
-    TEXTURED_FACE m_face[6];  // +0x004 .. +0x0C3
-    long m_handle;            // +0x0C4
-    RECT m_destRect;          // +0x0C8
-    RECT m_textureRect;       // +0x0D8
-    RECT m_sourceRect;        // +0x0E8
-};
 
 struct TARGET_MATRIX
 {
@@ -127,19 +111,6 @@ public:
 };
 
 // The localized INI path helper (0x700 bytes).
-class TARGET_PATH
-{
-public:
-    TARGET_PATH(const char *sub, const char *logic, const char *lang);
-    ~TARGET_PATH();
-
-    void ResolveIni(char *source);
-
-    char m_dir[0x100];       // +0x000 .. +0x0FF
-    char m_key[0x400];       // +0x100 .. +0x4FF
-    char m_ini[0x100];       // +0x500 .. +0x5FF
-    char m_language[0x100];  // +0x600 .. +0x6FF
-};
 
 // ---------------------------------------------------------------------------
 // The module data tables (global object at 0x1000F870).
@@ -251,7 +222,7 @@ public:
     char m_fmtShipCrew[0x100];      // +0x1970
     char m_fmtShipRealShip[0x100];  // +0x1A70
     char m_fmtShipBoat[0x100];      // +0x1B70
-    TARGET_PATH *m_path;            // +0x1C70
+    LOCALIZED_PATH *m_path;         // +0x1C70
     int m_superiorIdx;              // +0x1C74
     int m_fineIdx;                  // +0x1C78
     int m_goodIdx;                  // +0x1C7C
@@ -263,9 +234,9 @@ public:
     dword m_stateB;                 // +0x1C94
     dword unk_1C98;                 // +0x1C98
     byte unk_1C9C[0x10];            // +0x1C9C .. +0x1CAB
-    TARGET_PANEL m_leftPanel;       // +0x1CAC .. +0x1DA3
-    TARGET_PANEL m_rightPanel;      // +0x1DA4 .. +0x1E9B
-    TARGET_PANEL m_centerPanel;     // +0x1E9C .. +0x1F93
+    PANEL m_leftPanel;              // +0x1CAC .. +0x1DA3
+    PANEL m_rightPanel;             // +0x1DA4 .. +0x1E9B
+    PANEL m_centerPanel;            // +0x1E9C .. +0x1F93
     int m_panelTimer;               // +0x1F94
     long m_font;                    // +0x1F98
 };

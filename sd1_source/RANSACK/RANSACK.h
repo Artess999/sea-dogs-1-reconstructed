@@ -32,7 +32,7 @@
 class RansackPath;
 class RansackWorld;
 class Ransack2D;
-class RansackFont;
+class FONT;
 class RansackControl;
 class RansackButton;
 class RansackTextPanel;
@@ -66,7 +66,7 @@ extern RANSACK_UI_MANAGER g_uiManager;
 // Module globals (definitions in 0_globals.cpp).
 // ---------------------------------------------------------------------------
 extern RansackPath *g_ransackPath;
-extern RansackFont *g_ransackFont;
+extern FONT *g_ransackFont;
 extern VAPI *g_api;
 extern VAPI_DISPATCH_OBJECT *g_dispatch;
 extern API2D *g_api2d;

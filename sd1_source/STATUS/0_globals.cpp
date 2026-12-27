@@ -30,8 +30,8 @@ VAPI *g_api = 0;                       // 0x10025EC0
 VAPI_DISPATCH_OBJECT *g_dispatch = 0;  // 0x10025EC4
 API2D *g_api2d = 0;                    // 0x10025EC8
 LOG *g_log = 0;                        // 0x10025638
-STATUS_FONT *g_uiFont = 0;             // 0x10025EDC
-STATUS_PATH *g_path = 0;               // 0x10025EBC
+FONT *g_uiFont = 0;                    // 0x10025EDC
+LOCALIZED_PATH *g_path = 0;            // 0x10025EBC
 STATUS_DATA *g_data = 0;               // 0x1002451C
 STATUS_PLAYER *g_player = 0;           // 0x10025EF4
 STATUS_UI_MANAGER g_ui;                // 0x100242C8

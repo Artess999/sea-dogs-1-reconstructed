@@ -36,7 +36,7 @@ static inline double ShipDateValue(SHIP_DATE_PAYLOAD *date)
 // ---------------------------------------------------------------------------
 // SHIP::Init(void * api)  -- reference 0x10003bc0 (1250 bytes)
 // Notes:
-//  - All referenced SHIP/SHIP_STATE/VAPI/SHIP_IDF/SHIP_PATH/ENGINE_CONFIG
+//  - All referenced SHIP/SHIP_STATE/VAPI/SHIP_IDF/LOCALIZED_PATH/ENGINE_CONFIG
 //    fields and methods already exist in SHIP.h with the names used below.
 //  - Reference uses the automatic SHIP_IDF destructor at the end of the local
 //    scope (sub_10003050, which closes the handle and frees the index buffers).
@@ -66,7 +66,7 @@ dword SHIP::Init(void *apiPtr)
     void *dispatch = m_api->GetCoreInterface(-1);
     if (!dispatch)
         return 0;
-    m_controls = (SHIP_CONTROLS *)((VAPI *)dispatch)->Send_Message(3028, 0, 0, (char *)g_controlsBuffer);
+    m_controls = (KEY_TABLE *)((VAPI *)dispatch)->Send_Message(3028, 0, 0, (char *)g_controlsBuffer);
 
     m_state.m_speed = CVECTOR(0.0f);
     m_state.m_angSpeed = CVECTOR(0.0f);
@@ -116,15 +116,15 @@ dword SHIP::Init(void *apiPtr)
     if (!env)
         return 0;
 
-    m_path = new SHIP_PATH(g_pathSub, g_pathLogic, env->language);
+    m_path = new LOCALIZED_PATH(g_pathSub, g_pathLogic, env->language);
     if (!m_path)
         return 0;
 
-    m_path->ResolveText(m_textHoldFull, g_strTextKeyShipHoldIsFull);
-    m_path->ResolveText(m_textYouGot, g_strTextKeyShipYouGot);
-    m_path->ResolveText(m_textDestroy, g_strTextKeyShipDestroy);
-    m_path->ResolveText(m_textExp, g_strTextKeyShipExpPoints);
-    m_path->ResolveText(m_textCritical, g_strTextKeyShipCriticalHit);
+    m_path->ResolveKey(m_textHoldFull, g_strTextKeyShipHoldIsFull);
+    m_path->ResolveKey(m_textYouGot, g_strTextKeyShipYouGot);
+    m_path->ResolveKey(m_textDestroy, g_strTextKeyShipDestroy);
+    m_path->ResolveKey(m_textExp, g_strTextKeyShipExpPoints);
+    m_path->ResolveKey(m_textCritical, g_strTextKeyShipCriticalHit);
 
     memset(m_goodsNames, 0, sizeof(m_goodsNames));
 
@@ -563,7 +563,7 @@ dword SHIP::ProcessMessage(dword msg, dword key, dword flags)
     {
         case WM_KEYUP:
         {
-            switch (m_controls->FindControl(0, key))
+            switch (m_controls->Find(0, key))
             {
                 case 1:
                     m_steerRight = 0;
@@ -576,7 +576,7 @@ dword SHIP::ProcessMessage(dword msg, dword key, dword flags)
         }
         case WM_KEYDOWN:
         {
-            switch (m_controls->FindControl(0, key))
+            switch (m_controls->Find(0, key))
             {
                 case 2:
                 {

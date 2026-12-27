@@ -24,8 +24,8 @@ MenuButton *Menu2D::CreateButton(int id, RECT *rc, int state, int flags, int cal
 }
 
 // 0x1000FF80
-MenuTextPanel *Menu2D::CreateTextPanel(int id, RECT *rc, MenuFont *font, const char *fontName, int fontSize,
-                                       int surface, int callback, int user)
+MenuTextPanel *Menu2D::CreateTextPanel(int id, RECT *rc, FONT *font, const char *fontName, int fontSize, int surface,
+                                       int callback, int user)
 {
     MenuTextPanel *w = new MenuTextPanel;
     if (!w)

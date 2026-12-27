@@ -106,7 +106,7 @@ dword LCORE::Init(void *_API)
 {
     m_api = (VAPI *)_API;
     int i;
-    CORE_PATH *path;
+    LOCALIZED_PATH *path;
     if (!_API)
         return 0;
     g_log = (LOG *)m_api->GetLog();
@@ -179,13 +179,13 @@ dword LCORE::Init(void *_API)
         ENGINE_CONFIG *env = (ENGINE_CONFIG *)m_api->GetGameConfig();
         if (!env)
             return 0;
-        path = new CORE_PATH(g_pathSub, g_pathLogic, env->language);
+        path = new LOCALIZED_PATH(g_pathSub, g_pathLogic, env->language);
         if (!path)
             return 0;
         for (i = 0; i < 27; ++i)
         {
             g_eventText[i][0] = 0;
-            path->ResolveText(g_eventText[i], g_eventNames[i]);
+            path->ResolveKey(g_eventText[i], g_eventNames[i]);
         }
         delete path;
         return 1;

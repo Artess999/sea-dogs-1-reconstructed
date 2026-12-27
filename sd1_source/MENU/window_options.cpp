@@ -282,7 +282,7 @@ void OptionsWindow::Create()
         ((MenuButton *)m_slots[60 + deviceIndex].m_widget)->SetActive(0);
         ((MenuButton *)m_slots[60 + deviceIndex].m_widget)->SetText(g_strChange_10);
     }
-    g_menuPath->GetKeyCopy(g_strOptions_31, g_strTApply, m_applyText);
+    g_menuPath->GetKey(g_strOptions_31, g_strTApply, m_applyText);
 }
 
 // ref 0x100099F0 (slot 1)

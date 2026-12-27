@@ -63,12 +63,12 @@ void SHIP_MID::OnWave(float value)
 }
 
 // 0x10001130: control lookup
-int SHIP_CONTROLS::FindControl(dword key, dword code)
+dword KEY_TABLE::Find(dword key, dword code)
 {
     for (int recordIndex = 0; recordIndex < 96; ++recordIndex)
     {
-        if (m_records[recordIndex].m_key == key
-            && (m_records[recordIndex].m_primaryCode == code || m_records[recordIndex].m_secondaryCode == code))
+        if (m_entries[recordIndex].m_type == key
+            && (m_entries[recordIndex].code1 == code || m_entries[recordIndex].code2 == code))
             return recordIndex;
     }
     return -1;

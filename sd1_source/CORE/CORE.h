@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "d_types.h"
+#include "path.h"
 #include "log.h"
 #include "idf.h"
 #include "entity.h"
@@ -40,19 +41,6 @@ struct CORE_LOCATION
 // ---------------------------------------------------------------------------
 // Path / interface-ini helper (0x1000D4E0..0x1000D740).
 // ---------------------------------------------------------------------------
-class CORE_PATH
-{
-public:
-    CORE_PATH(const char *sub, const char *logic, const char *lang);
-    ~CORE_PATH();
-
-    void ResolveIni(char *source);
-    void ResolveText(char *buffer, const char *key);
-
-    char m_path[1280];    // +0x000
-    char m_iniFile[256];  // +0x500
-    char m_lang[256];     // +0x600
-};
 
 const char *__fastcall CORE_FindDelimiter(const char *text, const char *delim);
 void __cdecl CORE_Trace(void *self, const char *fmt, ...);
@@ -250,7 +238,6 @@ struct CORE_DIALOG_LINK
     char *value;  // +0x0C
 };
 
-class CORE_PATH;
 
 class CORE_DIALOG : public Entity
 {
@@ -378,27 +365,8 @@ public:
 };
 
 // ---------------------------------------------------------------------------
-// Controls ini table (0x10003970..0x10003A70).
+// Controls ini table (0x10003970..0x10003A70) uses the shared KEY_TABLE.
 // ---------------------------------------------------------------------------
-struct CORE_CONTROL
-{
-    int key;    // +0x00
-    int unk_04;  // +0x04
-    int unk_08;  // +0x08
-    int code1;  // +0x0C
-    int code2;  // +0x10
-};
-
-class CORE_CONTROLS
-{
-public:
-    CORE_CONTROLS();
-    int Load();
-    int Find(int key, int code);
-
-    char m_fileName[260];         // +0x000
-    CORE_CONTROL m_controls[96];  // +0x104 .. +0x883
-};
 
 // ---------------------------------------------------------------------------
 // Action script manager (0x10001000..0x100037B0), static at 0x1001E398.
@@ -438,7 +406,7 @@ public:
 };
 
 extern CORE_ACTION g_action;
-extern CORE_CONTROLS g_controls;
+extern KEY_TABLE g_controls;
 
 struct SCRIPT_ARG_SLOT
 {

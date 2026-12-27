@@ -4,6 +4,8 @@
 #include "STATUS_data.h"
 #include "api2d.h"
 #include "d_types.h"
+#include "font.h"
+#include "path.h"
 #include "entity.h"
 #include "game_data.h"
 #include "idf.h"
@@ -22,8 +24,6 @@
 class SOUND_API;
 class STATUS_IDF;
 class STATUS_DATA;
-class STATUS_FONT;
-class STATUS_PATH;
 class CControl;
 class CButton;
 class CEdit;
@@ -120,87 +120,15 @@ public:
 // ---------------------------------------------------------------------------
 // Localized INI path helper (0x700 bytes) and font manager (0x9FD6C bytes).
 // ---------------------------------------------------------------------------
-class STATUS_PATH
-{
-public:
-    STATUS_PATH(const char *file, const char *dir, const char *lang);
-    ~STATUS_PATH();
 
-    const char *ResolveIni(char *source);
-    const char *ResolveAt(const char *app, char *source);
-    const char *ResolveHashString(char *buffer, const char *text);
-    char *GetString(const char *app, const char *key);
-    void GetValue(const char *app, const char *key, char *out);
-    const char *GetText(const char *app, const char *key, char *source);
-    void ExpandText(char *source);
-    void GetRectScaled(const char *app, const char *key, int *out, float sx, float sy);
-    void GetRect(const char *app, const char *key, int *out);
-    void GetRectEx(const char *app, const char *key, int *out, float sx, float sy);
-    void GetRectWithText(const char *app, const char *key, int *out, char *extra);
-    int GetPair(const char *app, const char *key, int *out);
-    void GetPairScaled(const char *app, const char *key, int *out, float sx, float sy);
 
-    char m_dir[0x100];       // +0x000
-    char m_key[0x400];       // +0x100
-    char m_ini[0x100];       // +0x500
-    char m_language[0x100];  // +0x600
-};
 
-struct STATUS_GLYPH
-{
-    int unk_00;  // +0x000
-    int cx;      // +0x004
-    int unk_08;  // +0x008
-};
-
-struct STATUS_FONT_ENTRY
-{
-    int height;                // +0x000
-    char faceName[0x100];      // +0x004
-    int bold;                  // +0x104
-    HFONT font;                // +0x108
-    STATUS_GLYPH glyphs[256];  // +0x10C .. +0xD0B
-};
-
-class STATUS_FONT
-{
-public:
-    STATUS_FONT(VAPI *api, API2D *api2d);
-    ~STATUS_FONT();
-
-    int FitFont(char *faceName, int size);
-    int GetFont(char *faceName, int size);
-    void Measure(const char *str, int size, int flags, const char *sample, int *outHalf, int *outHeight);
-    int GetFontId(const char *faceName, int size);
-    void MeasureFont(int fontId, const char *str, int *outWidth, int *outHeight);
-    void BlendSurfaces(int destSurface, int sourceSurface);
-    void ClipBlit(dword surface, RECT *srcRect, RECT *dstRect);
-
-    VAPI *m_api;                     // +0x000
-    API2D *m_api2d;                  // +0x004
-    dword m_surface;                 // +0x008
-    HDC m_hdc;                       // +0x00C
-    dword unk_10;                    // +0x010
-    float m_scale;                   // +0x014
-    int unk_18;                      // +0x018
-    int unk_1C;                      // +0x01C
-    int unk_20;                      // +0x020
-    int m_avgR;                      // +0x024
-    int m_avgG;                      // +0x028
-    int m_avgB;                      // +0x02C
-    int m_hasAvg;                    // +0x030
-    STATUS_PATH *m_path;             // +0x034
-    STATUS_FONT_ENTRY m_fonts[196];  // +0x038 .. +0x9FD67
-    int m_fontCount;                 // +0x9FD68
-};
 
 // ---------------------------------------------------------------------------
 // UI control classes.
 // ---------------------------------------------------------------------------
 
-#define UI_FONT_TYPE STATUS_FONT
 #include "ui_controls.h"
-#undef UI_FONT_TYPE
 
 class CScroll : public CControl
 {
@@ -247,8 +175,8 @@ public:
     void SetMousePosition(dword x, dword y);
     void ReleaseWidgets();
     CButton *CreateButton(dword id, RECT *rect, int state, int flags, dword callback, dword user);
-    CEdit *CreateEdit(dword id, RECT *rect, STATUS_FONT *font, const char *fontName, int fontSize, dword surface,
-                      int callback, int user);
+    CEdit *CreateEdit(dword id, RECT *rect, FONT *font, const char *fontName, int fontSize, dword surface, int callback,
+                      int user);
     CScroll *CreateCustomControl(dword id, RECT *rect, int pageSize, int orientation, int user);
     int RemoveWidget(CControl *widget);
     void UpdateAll();
@@ -568,8 +496,8 @@ extern VAPI *g_api;                       // 0x10025EC0
 extern VAPI_DISPATCH_OBJECT *g_dispatch;  // 0x10025EC4
 extern API2D *g_api2d;                    // 0x10025EC8
 extern LOG *g_log;                        // 0x10025638
-extern STATUS_FONT *g_uiFont;             // 0x10025EDC
-extern STATUS_PATH *g_path;               // 0x10025EBC
+extern FONT *g_uiFont;                    // 0x10025EDC
+extern LOCALIZED_PATH *g_path;            // 0x10025EBC
 extern STATUS_DATA *g_data;               // 0x1002451C
 extern STATUS_PLAYER *g_player;           // 0x10025EF4
 extern STATUS_UI_MANAGER g_ui;            // 0x100242C8
@@ -729,7 +657,7 @@ int __fastcall BlitImageRects(int surface, int image, RECT *src, RECT *dst, int 
 int __fastcall DrawImageRect(int image, int dx, int dy, int flag);
 void __fastcall DrawImageRaw(int surface, int image, RECT *dst, RECT *src, int flag);
 
-long __cdecl STATUS_DrawText(STATUS_FONT *font, char *face, int size, int surface, int x, int y, int flags, int flags2,
+long __cdecl STATUS_DrawText(FONT *font, char *face, int size, int surface, int x, int y, int flags, int flags2,
                              COLORREF color, char *fmt, ...);
 
 #endif

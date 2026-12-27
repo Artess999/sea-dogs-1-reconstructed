@@ -60,8 +60,8 @@ dword Camera::Init(void *apiPtr)
     if (!dispatchObject)
         return 0;
 
-    m_controls = (CAMERA_FOLLOW_CONTROLS *)(VAPI_SEND_MESSAGE_OF((VAPI_DISPATCH_OBJECT *)dispatchObject))(
-        dispatchObject, 0xBD4, 0, 0, g_eventData);
+    m_controls = (KEY_TABLE *)(VAPI_SEND_MESSAGE_OF((VAPI_DISPATCH_OBJECT *)dispatchObject))(dispatchObject, 0xBD4, 0,
+                                                                                             0, g_eventData);
 
     m_currentPos = CVECTOR(0.0f);
     m_savedLookPos = CVECTOR(0.0f);

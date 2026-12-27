@@ -91,11 +91,11 @@ static const char *__fastcall ExtractToken(const char *source, char *destination
     return remainingChars > 0 ? source + 1 : source;
 }
 
-ABORDAGE_LOADER_PATH::~ABORDAGE_LOADER_PATH()
+LOCALIZED_PATH::~LOCALIZED_PATH()
 {
 }
 
-ABORDAGE_LOADER_PATH::ABORDAGE_LOADER_PATH(const char *pathSuffix, const char *pathPrefix, const char *languageName)
+LOCALIZED_PATH::LOCALIZED_PATH(const char *pathSuffix, const char *pathPrefix, const char *languageName)
 {
     GetCurrentDirectoryA(0xFF, m_dir);
     strcat(m_dir, "\\");
@@ -114,13 +114,13 @@ ABORDAGE_LOADER_PATH::ABORDAGE_LOADER_PATH(const char *pathSuffix, const char *p
         sprintf(m_ini, g_interfaceIniFormat, languageName);
 }
 
-dword ABORDAGE_LOADER_PATH::GetIniString(const char *appName, const char *keyName, char *output)
+dword LOCALIZED_PATH::GetIniString(const char *appName, const char *keyName, char *output)
 {
     output[0] = 0;
     return GetPrivateProfileStringA(appName, keyName, g_iniDefaultValue, output, 0x400, m_ini);
 }
 
-void ABORDAGE_LOADER_PATH::ResolveIni(char *source)
+void LOCALIZED_PATH::ResolveIni(char *source)
 {
     char destination[1024];
     char keyName[1024];

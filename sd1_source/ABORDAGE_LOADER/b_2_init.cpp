@@ -50,7 +50,7 @@ dword ABORDAGE_LOADER::Init(void *api)
     if (!gameInfo)
         return 0;
 
-    m_world.path = new ABORDAGE_LOADER_PATH(&g_defaultPath[4], &g_defaultPath[0], gameInfo->language);
+    m_world.path = new LOCALIZED_PATH(&g_defaultPath[4], &g_defaultPath[0], gameInfo->language);
     m_world.active = 0;
     m_handle1 = -1;
 

@@ -340,8 +340,8 @@ int RansackTextPanel::Layout(int, const char *text, int)
         return 0;
 
     int maxWidth = 2 * (m_rect.right - m_rect.left) - 20;
-    RANSACK_FONT_ENTRY *entry = &m_font->m_fonts[fontId];
-    RANSACK_FONT_GLYPH *glyphs = entry->glyphs;
+    FONT_ENTRY *entry = &m_font->m_fonts[fontId];
+    FONT_GLYPH *glyphs = entry->glyphs;
 
     while (1)
     {

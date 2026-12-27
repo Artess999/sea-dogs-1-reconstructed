@@ -7,10 +7,12 @@
 #include <stdlib.h>
 #include <string.h>
 #include "d_types.h"
+#include "path.h"
 #include "face.h"
 #include "idf.h"
 #include "log.h"
 #include "entity.h"
+#include "engine_views.h"
 #include "message.h"
 #include "service.h"
 #include "sound_api.h"
@@ -27,24 +29,6 @@ struct SQC_ICON_BAR
     float m_uvTop;         // +0x08 atlas V of the top edge
     float m_uvBottom;      // +0x0C atlas V of the bottom edge
     float m_value;         // +0x10 current bar fill ratio
-};
-
-struct SQC_KEY_ENTRY
-{
-    dword m_eventType;     // +0x00
-    dword unk_04;          // +0x04
-    dword unk_08;          // +0x08
-    dword m_primaryKey;    // +0x0C
-    dword m_secondaryKey;  // +0x10
-};
-
-class SQC_KEY_TABLE
-{
-public:
-    int Find(dword eventType, dword keyCode);
-
-    byte unk_000[0x104];       // +0x000 .. +0x103
-    SQC_KEY_ENTRY m_keys[96];  // +0x104 .. +0x883
 };
 
 // The render/log object returned by VAPI::v60(-1): its first dword is the
@@ -309,19 +293,6 @@ public:
 };
 
 // The localized path / INI helper (0x700 bytes).
-class SQC_PATH
-{
-public:
-    SQC_PATH(const char *pathSuffix, const char *pathPrefix, const char *language);
-    ~SQC_PATH();
-    dword ReadIni(const char *app, const char *key, char *out);
-    void ResolveIni(char *source);
-    void GetString(char *buffer, const char *key);
-
-    char m_path[0x500];      // +0x000 .. +0x4FF
-    char m_iniPath[0x100];   // +0x500 .. +0x5FF
-    char m_language[0x100];  // +0x600 .. +0x6FF
-};
 
 class SQC_IDF
 {

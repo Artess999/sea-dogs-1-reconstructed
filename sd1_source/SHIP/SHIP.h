@@ -9,6 +9,7 @@
 #include <math.h>
 #include <stdarg.h>
 #include "d_types.h"
+#include "path.h"
 #define CVECTOR_OUT_OF_LINE
 #include "cvector.h"
 #undef CVECTOR_OUT_OF_LINE
@@ -38,18 +39,6 @@ CVECTOR *__fastcall VecDivide(CVECTOR *out, const CVECTOR *in, float scale);
 // ---------------------------------------------------------------------------
 // Shared path helper and IDF reader.
 // ---------------------------------------------------------------------------
-class SHIP_PATH
-{
-public:
-    SHIP_PATH(const char *sub, const char *logic, const char *lang);
-    ~SHIP_PATH();
-    void ResolveIni(char *source);
-    void ResolveText(char *buffer, const char *key);
-
-    char m_path[1280];    // +0x000
-    char m_iniFile[256];  // +0x500
-    char m_lang[256];     // +0x600
-};
 
 const char *__fastcall SHIP_FindDelimiter(const char *text, const char *delim);
 
@@ -264,24 +253,6 @@ public:
     float m_value[6];              // +0x140 .. +0x157
 };
 
-struct SHIP_CONTROL_RECORD
-{
-    dword m_key;    // +0x00
-    dword unk_04;   // +0x04
-    dword unk_08;   // +0x08
-    dword m_primaryCode;    // +0x0C
-    dword m_secondaryCode;  // +0x10
-};
-
-class SHIP_CONTROLS
-{
-public:
-    int FindControl(dword key, dword code);
-
-    byte m_fileName[0x104];             // +0x000 .. +0x103
-    SHIP_CONTROL_RECORD m_records[96];  // +0x104 .. +0x883
-};
-
 class SHIP_MID : public SHIP_BASE
 {
 public:
@@ -318,7 +289,7 @@ public:
     bool IsMode(int mode);
 
     SHIP_STATE m_state;           // +0x158 .. +0x22F
-    SHIP_PATH *m_path;            // +0x230
+    LOCALIZED_PATH *m_path;       // +0x230
     char m_textHoldFull[0x100];   // +0x234 .. +0x333
     char m_textYouGot[0x100];     // +0x334 .. +0x433
     char m_textDestroy[0x100];    // +0x434 .. +0x533
@@ -385,7 +356,7 @@ public:
     VAPI *m_api;                  // +0x26E00
     SERVICE *m_renderService;     // +0x26E04
     SOUND_API *m_soundService;    // +0x26E08
-    SHIP_CONTROLS *m_controls;    // +0x26E0C
+    KEY_TABLE *m_controls;        // +0x26E0C
     dword unk_26E10;              // +0x26E10
     dword unk_26E14;              // +0x26E14
     dword unk_26E18;              // +0x26E18

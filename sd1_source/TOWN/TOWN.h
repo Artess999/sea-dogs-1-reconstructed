@@ -12,6 +12,8 @@
 #include <math.h>
 #include <stdarg.h>
 #include "d_types.h"
+#include "font.h"
+#include "path.h"
 #include "ui_types.h"
 #include "game_data.h"
 #include "idf.h"
@@ -94,7 +96,6 @@ public:
 typedef void(__fastcall *TOWN_WINDOW_CALLBACK)(dword arg, dword button);
 
 class TWN_2D;
-class TWN_FONT;
 class TWN_CONTROL;
 class TWN_BUTTON;
 class TWN_TEXTPANEL;
@@ -263,7 +264,7 @@ public:
     dword m_lastWParam;     // +0x068
     dword m_lastLParam;     // +0x06C
     int m_repeatPeriod;     // +0x070
-    TWN_FONT *m_font;       // +0x074
+    FONT *m_font;           // +0x074
     int m_fontSize;         // +0x078
     char m_fontName[0x80];  // +0x07C .. +0x0FB
     char m_title[0x80];     // +0x0FC .. +0x17B
@@ -384,7 +385,7 @@ public:
 
     void SetViewport(int x, int y);
     TWN_BUTTON *CreateButton(int id, RECT *rc, int state, int flags, int callback, int userData);
-    TWN_TEXTPANEL *CreateTextPanel(int tag, RECT *rc, TWN_FONT *font, const char *fontName, int fontSize, int surface,
+    TWN_TEXTPANEL *CreateTextPanel(int tag, RECT *rc, FONT *font, const char *fontName, int fontSize, int surface,
                                    int callback, int user);
     TWN_EDITBOX *CreateEditBox(int id, RECT *rc, int pageSize, int callback, int userData);
     void AttachEditBoxButtons(TWN_EDITBOX *edit, RECT *rc1, RECT *rc2, int state, int extraFlags);
@@ -413,109 +414,11 @@ public:
     };
 };
 
-struct TWN_FONT_GLYPH
-{
-    int unk_00;
-    unsigned int cx;
-    int unk_08;
-};
 
-struct TWN_FONT_ENTRY
-{
-    union
-    {
-        TWN_FONT_GLYPH wrap[5];
 
-        struct
-        {
-            byte pad_000[0x38];
-            int height;
-        };
-    };
 
-    char faceName[0x100];
-    int bold;
-    HFONT font;
-    TWN_FONT_GLYPH glyphs[251];  // +0x144 .. +0xD07
-    int unk_D08;                 // +0xD08 .. +0xD0B
-};
 
-union TWN_FONT_TAIL
-{
-    TWN_FONT_GLYPH wrap[5];
 
-    struct
-    {
-        TWN_FONT_GLYPH wrap_251_254[4];
-        int wrap_255_width;
-        int pad_34;
-        int fontCount;
-    };
-};
-
-class TWN_PATH;
-
-class TWN_FONT
-{
-public:
-    TWN_FONT(VAPI *api, API2D *api2d);
-    ~TWN_FONT();
-
-    int GetFont(char *faceName, int size);
-    int GetFontId(const char *faceName, int size);
-    int *MeasureFont(int fontId, const char *str, int *outWidth, int *outHeight);
-    int *MeasureText(char *faceName, int size, int flags, const char *chars, int *outWidth, int *outHeight);
-    void BlendSurfaces(int destSurface, int sourceSurface);
-    void ClipBlit(int surface, RECT *srcRect, RECT *dstRect);
-
-    union
-    {
-        struct
-        {
-            VAPI *m_api;       // +0x000
-            API2D *m_api2d;    // +0x004
-            dword m_surface;   // +0x008
-            HDC m_hdc;         // +0x00C
-            dword unk_10;      // +0x010
-            float m_scale;     // +0x014
-            int unk_18;        // +0x018
-            int unk_1C;        // +0x01C
-            int unk_20;        // +0x020
-            int m_avgR;        // +0x024
-            int m_avgG;        // +0x028
-            int m_avgB;        // +0x02C
-            int m_hasAvg;      // +0x030
-            TWN_PATH *m_path;  // +0x034
-        };
-
-        struct
-        {
-            TWN_FONT_ENTRY m_fonts[196];  // +0x00000 .. +0x9FD2F
-            TWN_FONT_TAIL m_tail;         // +0x9FD30 .. +0x9FD6B
-        };
-    };
-};
-
-class TWN_PATH
-{
-public:
-    TWN_PATH(const char *file, const char *dir, const char *lang);
-    ~TWN_PATH();
-    void ResolveTemplate(char *source);
-    void ResolveKey(char *buffer, const char *token);
-    void ResolveApp(const char *app, char *source);
-    void ReadKey(const char *app, const char *key, char *out);
-    char *GetKey(const char *app, const char *key);
-    void GetKeyInto(const char *app, const char *key, char *source);
-    void ResolveText(char *source);
-    void GetRectKey(const char *app, const char *key, int *out, float scaleX, float scaleY);
-    void GetIntList(const char *app, const char *key, int *out, int count);
-
-    char m_dir[0x100];        // +0x000 .. +0x0FF
-    char m_value[0x400];      // +0x100 .. +0x4FF
-    char m_interface[0x100];  // +0x500 .. +0x5FF
-    char m_language[0x100];   // +0x600 .. +0x6FF
-};
 
 struct TWN_UI_MANAGER
 {
@@ -536,12 +439,12 @@ struct TWN_UI_MANAGER
     int pressed;        // +0x4C
 };
 
-inline int TwnGetFontId(TWN_FONT *font, char *face, int size)
+inline int TwnGetFontId(FONT *font, char *face, int size)
 {
     return font->GetFontId(face, size);
 }
 
-inline void TwnMeasureText(TWN_FONT *font, char *face, int size, int flags, const char *chars, int *outWidth,
+inline void TwnMeasureText(FONT *font, char *face, int size, int flags, const char *chars, int *outWidth,
                            int *outHeight)
 {
     font->MeasureText(face, size, flags, chars, outWidth, outHeight);
@@ -567,7 +470,7 @@ int __fastcall TWN_DrawTextBlock(TWN_TEXTPANEL *panel, TWN_WINDOW *window);
 int __fastcall TWN_CreateTextBox(const char *app, const char *key, void *surface, TWN_2D *r2d, int id, void *desc,
                                  int callback, int owner);
 
-long __cdecl TWN_DrawText(TWN_FONT *font, char *face, int size, int surface, int x, int y, int flags, int flags2,
+long __cdecl TWN_DrawText(FONT *font, char *face, int size, int surface, int x, int y, int flags, int flags2,
                           COLORREF color, const char *fmt, ...);
 
 void __fastcall TWN_NoopCallback(void *);
@@ -605,8 +508,8 @@ void __fastcall TWN_NoopCallback(void *);
 // Globals.
 // ---------------------------------------------------------------------------
 
-extern TWN_PATH *g_townPath;
-extern TWN_FONT *g_townFont;
+extern LOCALIZED_PATH *g_townPath;
+extern FONT *g_townFont;
 extern VAPI *g_api;
 extern VAPI_DISPATCH_OBJECT *g_dispatch;
 extern API2D *g_api2d;

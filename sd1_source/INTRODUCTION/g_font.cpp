@@ -27,7 +27,7 @@ INTRO_API2D_WRAPPER::INTRO_API2D_WRAPPER(VAPI *api, dword cookie)
     m_cookie = (void *)cookie;
 }
 
-INTRO_TEXTBOX *INTRO_API2D_WRAPPER::CreateText(dword controlId, RECT *rect, INTRO_FONT *font, const char *fontName,
+INTRO_TEXTBOX *INTRO_API2D_WRAPPER::CreateText(dword controlId, RECT *rect, FONT *font, const char *fontName,
                                                int fontSize, dword surface, UI_NOTIFY callback, void *user)
 {
     INTRO_TEXTBOX *w = new INTRO_TEXTBOX;
@@ -49,7 +49,7 @@ INTRO_TEXTBOX *INTRO_API2D_WRAPPER::CreateText(dword controlId, RECT *rect, INTR
 // ---------------------------------------------------------------------------
 // Font manager (0x9FD6C bytes).
 // ---------------------------------------------------------------------------
-INTRO_FONT::INTRO_FONT(VAPI *api, API2D *)
+FONT::FONT(VAPI *api, API2D *)
 {
     RECT r;
     r.left = 0;
@@ -60,8 +60,8 @@ INTRO_FONT::INTRO_FONT(VAPI *api, API2D *)
     m_api2d = (API2D *)m_api->GetService(m_api->GetLayerId(), 1);
     if (m_api && m_api2d)
     {
-        m_path = new INTRO_PATH(g_strFontsIni, g_strResourceIni, g_emptyLang);
-        m_fontCount = 0;
+        m_path = new LOCALIZED_PATH(g_strFontsIni, g_strResourceIni, g_emptyLang);
+        m_tail.m_fontCount = 0;
         m_scale = 1.0f;
         m_surface = m_api2d->CreateSprite(&r);
         m_hdc = m_api2d->GetSpriteDC(m_surface);
@@ -77,18 +77,18 @@ INTRO_FONT::INTRO_FONT(VAPI *api, API2D *)
     }
 }
 
-INTRO_FONT::~INTRO_FONT()
+FONT::~FONT()
 {
     int i;
-    for (i = 0; i < m_fontCount; ++i)
+    for (i = 0; i < m_tail.m_fontCount; ++i)
         DeleteObject(m_fonts[i].font);
     m_api2d->ReleaseSpriteDC(m_surface, m_hdc);
     m_api2d->ReleaseSprite(m_surface);
-    delete m_path;
-    m_fontCount = 0;
+    delete (LOCALIZED_PATH *)m_path;
+    m_tail.m_fontCount = 0;
 }
 
-int INTRO_FONT::GetFont(char *faceName, int size)
+int FONT::GetFont(char *faceName, int size)
 {
     float sizeMultiplier = 1.0f;
     float scale = m_scale;
@@ -103,15 +103,15 @@ int INTRO_FONT::GetFont(char *faceName, int size)
     ENGINE_CONFIG *info = (ENGINE_CONFIG *)m_api->GetGameConfig();
     if (info)
     {
-        sscanf(m_path->GetString(info->language, faceName), g_strFormatFontSpec, &sizeMultiplier, &cWeight,
-               &russianCharset, pszFaceName);
+        sscanf(((LOCALIZED_PATH *)m_path)->GetString(info->language, faceName), g_strFormatFontSpec, &sizeMultiplier,
+               &cWeight, &russianCharset, pszFaceName);
     }
 
     int pixelHeight = (int)(size * scale * sizeMultiplier);
     int fontIndex = 0;
-    if (m_fontCount > 0)
+    if (m_tail.m_fontCount > 0)
     {
-        for (; fontIndex < m_fontCount; ++fontIndex)
+        for (; fontIndex < m_tail.m_fontCount; ++fontIndex)
         {
             if (m_fonts[fontIndex].height == pixelHeight && _strcmpi(faceName, m_fonts[fontIndex].faceName) == 0)
                 return fontIndex;
@@ -131,7 +131,7 @@ int INTRO_FONT::GetFont(char *faceName, int size)
     char glyphText[2];
     glyphText[1] = 0;
     SIZE textSize;
-    INTRO_GLYPH *glyph = m_fonts[fontIndex].glyphs;
+    FONT_GLYPH *glyph = m_fonts[fontIndex].glyphs;
     do
     {
         glyphText[0] = (char)charCode;
@@ -145,37 +145,38 @@ int INTRO_FONT::GetFont(char *faceName, int size)
     m_fonts[fontIndex].glyphs[10].cx = 0;
     m_fonts[fontIndex].glyphs[13].cx = 0;
     SelectObject(m_hdc, oldFont);
-    ++m_fontCount;
+    ++m_tail.m_fontCount;
     return fontIndex;
 }
 
-int INTRO_FONT::FitFont(char *faceName, int size)
+int FONT::FitFont(char *faceName, int size)
 {
     return GetFont(faceName, size);
 }
 
-int INTRO_FONT::GetFontId(const char *faceName, int size)
+int FONT::GetFontId(const char *faceName, int size)
 {
     return GetFont((char *)faceName, size);
 }
 
-void INTRO_FONT::Measure(const char *str, int size, int flags, const char *sample, int *outHalf, int *outHeight)
+int *FONT::MeasureText(char *faceName, int size, int flags, const char *chars, int *outWidth, int *outHeight)
 {
-    int fontId = GetFont((char *)str, size);
+    int fontId = GetFont(faceName, size);
     int totalWidth = 0;
     if (m_fonts[fontId].bold)
         totalWidth = 2 * abs(m_fonts[fontId].glyphs[65].cx);
-    for (unsigned int i = 0; i < strlen(sample); ++i)
+    for (unsigned int i = 0; i < strlen(chars); ++i)
     {
-        totalWidth += abs(m_fonts[fontId].glyphs[(unsigned char)sample[i]].cx);
+        totalWidth += abs(m_fonts[fontId].glyphs[(unsigned char)chars[i]].cx);
     }
-    if (outHalf)
-        *outHalf = totalWidth >> 1;
+    if (outWidth)
+        *outWidth = totalWidth >> 1;
     if (outHeight)
         *outHeight = m_fonts[fontId].height;
+    return outHeight;
 }
 
-void INTRO_FONT::MeasureFont(int fontId, const char *str, int *outWidth, int *outHeight)
+int *FONT::MeasureFont(int fontId, const char *str, int *outWidth, int *outHeight)
 {
     int totalWidth = 0;
     if (m_fonts[fontId].bold)
@@ -188,9 +189,10 @@ void INTRO_FONT::MeasureFont(int fontId, const char *str, int *outWidth, int *ou
         *outWidth = totalWidth >> 1;
     if (outHeight)
         *outHeight = m_fonts[fontId].height;
+    return outHeight;
 }
 
-void INTRO_FONT::BlendSurfaces(int destSurface, int srcSurface)
+void FONT::BlendSurfaces(int destSurface, int srcSurface)
 {
     dword *srcPixels = (dword *)m_api2d->LockSprite(srcSurface);
     g_blendSrcPitch = m_api2d->GetSpriteRect(srcSurface, 0);
@@ -325,7 +327,7 @@ void INTRO_FONT::BlendSurfaces(int destSurface, int srcSurface)
     m_api2d->UnlockSprite(srcSurface, srcPixels);
 }
 
-void INTRO_FONT::ClipBlit(dword surface, RECT *srcRect, RECT *destRect)
+void FONT::ClipBlit(int surface, RECT *srcRect, RECT *destRect)
 {
     if ((int)surface < 0)
         return;

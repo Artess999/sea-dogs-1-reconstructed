@@ -282,7 +282,7 @@ int CEdit::Setup(dword id, RECT *rect, const char *fontName, int fontSize, dword
 
     strcpy(m_fontName, fontName);
     m_mode = 0;
-    m_font->Measure(m_fontName, m_fontSize, 1, g_strSampleAbcd, 0, &m_measuredHeight);
+    m_font->MeasureText(m_fontName, m_fontSize, 1, g_strSampleAbcd, 0, &m_measuredHeight);
     m_lineHeight = m_measuredHeight;
     if (m_lineHeight <= 0)
         m_lineHeight = m_fontSize;
@@ -324,7 +324,7 @@ int CEdit::Layout(int, const char *text, int)
         return 0;
 
     int maxWidth = 2 * (m_rect.right - m_rect.left) - 20;
-    STATUS_GLYPH *glyphs = m_font->m_fonts[fontId].glyphs;
+    FONT_GLYPH *glyphs = m_font->m_fonts[fontId].glyphs;
     TEXT_LINE *outLine = m_lines;
 
     while (1)

@@ -262,10 +262,10 @@ void __fastcall DrawImageRaw(int surface, int image, RECT *dst, RECT *src, int f
 }
 
 // ---------------------------------------------------------------------------
-// STATUS_FONT (0x9FD6C bytes)
+// FONT (0x9FD6C bytes)
 // ---------------------------------------------------------------------------
 // 0x10011E90
-STATUS_FONT::STATUS_FONT(VAPI *api, API2D *api2d)
+FONT::FONT(VAPI *api, API2D *api2d)
 {
     RECT rc;
     rc.left = 0;
@@ -277,8 +277,8 @@ STATUS_FONT::STATUS_FONT(VAPI *api, API2D *api2d)
     m_api2d = (API2D *)m_api->GetService(m_api->GetLayerId(), 1);
     if (m_api && m_api2d)
     {
-        m_path = new STATUS_PATH(g_strFontsIni, g_strResourceIniDir, g_emptyLanguage);
-        m_fontCount = 0;
+        m_path = new LOCALIZED_PATH(g_strFontsIni, g_strResourceIniDir, g_emptyLanguage);
+        m_tail.m_fontCount = 0;
         m_scale = 1.0f;
         m_surface = m_api2d->CreateSprite(&rc);
         m_hdc = m_api2d->GetSpriteDC(m_surface);
@@ -295,21 +295,21 @@ STATUS_FONT::STATUS_FONT(VAPI *api, API2D *api2d)
 }
 
 // 0x10011FA0
-STATUS_FONT::~STATUS_FONT()
+FONT::~FONT()
 {
     int i;
-    for (i = 0; i < m_fontCount; ++i)
+    for (i = 0; i < m_tail.m_fontCount; ++i)
         DeleteObject(m_fonts[i].font);
     m_api2d->ReleaseSpriteDC(m_surface, m_hdc);
     m_api2d->ReleaseSprite(m_surface);
-    STATUS_PATH *path = m_path;
+    LOCALIZED_PATH *path = (LOCALIZED_PATH *)m_path;
     if (path)
         delete path;
-    m_fontCount = 0;
+    m_tail.m_fontCount = 0;
 }
 
 // 0x10012020
-int STATUS_FONT::GetFont(char *faceName, int size)
+int FONT::GetFont(char *faceName, int size)
 {
     float configScale = 1.0f;
     float scale = m_scale;
@@ -324,8 +324,8 @@ int STATUS_FONT::GetFont(char *faceName, int size)
     ENGINE_CONFIG *info = (ENGINE_CONFIG *)m_api->GetGameConfig();
     if (info)
     {
-        sscanf(m_path->GetString(info->language, faceName), g_strFormatFontConfig, &configScale, &cWeight, &charSet,
-               pszFaceName);
+        sscanf(((LOCALIZED_PATH *)m_path)->GetString(info->language, faceName), g_strFormatFontConfig, &configScale,
+               &cWeight, &charSet, pszFaceName);
     }
 
     float fontHeight = (float)size;
@@ -333,9 +333,9 @@ int STATUS_FONT::GetFont(char *faceName, int size)
     fontHeight *= configScale;
     int pixelHeight = (int)fontHeight;
     int fontIndex = 0;
-    if (m_fontCount > 0)
+    if (m_tail.m_fontCount > 0)
     {
-        for (; fontIndex < m_fontCount; ++fontIndex)
+        for (; fontIndex < m_tail.m_fontCount; ++fontIndex)
         {
             if (m_fonts[fontIndex].height == pixelHeight && _strcmpi(faceName, m_fonts[fontIndex].faceName) == 0)
                 return fontIndex;
@@ -355,7 +355,7 @@ int STATUS_FONT::GetFont(char *faceName, int size)
     char charString[2];
     charString[1] = 0;
     SIZE psizl;
-    STATUS_GLYPH *glyph = m_fonts[fontIndex].glyphs;
+    FONT_GLYPH *glyph = m_fonts[fontIndex].glyphs;
     do
     {
         charString[0] = (char)charCode;
@@ -369,33 +369,34 @@ int STATUS_FONT::GetFont(char *faceName, int size)
     m_fonts[fontIndex].glyphs[10].cx = 0;
     m_fonts[fontIndex].glyphs[13].cx = 0;
     SelectObject(m_hdc, oldFont);
-    ++m_fontCount;
+    ++m_tail.m_fontCount;
     return fontIndex;
 }
 
 // 0x10012740
-int STATUS_FONT::GetFontId(const char *faceName, int size)
+int FONT::GetFontId(const char *faceName, int size)
 {
     return GetFont((char *)faceName, size);
 }
 
 // 0x10012680
-void STATUS_FONT::Measure(const char *str, int size, int flags, const char *sample, int *outHalf, int *outHeight)
+int *FONT::MeasureText(char *faceName, int size, int flags, const char *chars, int *outWidth, int *outHeight)
 {
-    int fontId = GetFont((char *)str, size);
+    int fontId = GetFont(faceName, size);
     int totalWidth = 0;
     if (m_fonts[fontId].bold)
         totalWidth = 2 * abs(m_fonts[fontId].glyphs[65].cx);
-    for (unsigned int i = 0; i < strlen(sample); ++i)
-        totalWidth += abs(m_fonts[fontId].glyphs[(unsigned char)sample[i]].cx);
-    if (outHalf)
-        *outHalf = totalWidth >> 1;
+    for (unsigned int i = 0; i < strlen(chars); ++i)
+        totalWidth += abs(m_fonts[fontId].glyphs[(unsigned char)chars[i]].cx);
+    if (outWidth)
+        *outWidth = totalWidth >> 1;
     if (outHeight)
         *outHeight = m_fonts[fontId].height;
+    return outHeight;
 }
 
 // 0x10011AB0
-void STATUS_FONT::BlendSurfaces(int destSurface, int sourceSurface)
+void FONT::BlendSurfaces(int destSurface, int sourceSurface)
 {
     dword *srcPixels = (dword *)m_api2d->LockSprite(sourceSurface);
     g_blendSrcPitch = m_api2d->GetSpriteRect(sourceSurface, 0);
@@ -535,7 +536,7 @@ void STATUS_FONT::BlendSurfaces(int destSurface, int sourceSurface)
 }
 
 // 0x10011D50
-void STATUS_FONT::ClipBlit(dword surface, RECT *srcRect, RECT *dstRect)
+void FONT::ClipBlit(int surface, RECT *srcRect, RECT *dstRect)
 {
     if ((int)surface < 0)
         return;
@@ -577,7 +578,7 @@ void STATUS_FONT::ClipBlit(dword surface, RECT *srcRect, RECT *dstRect)
 // 0x10012280
 #pragma inline_depth(0)
 
-long __cdecl STATUS_DrawText(STATUS_FONT *font, char *face, int size, int surface, int x, int y, int flags, int flags2,
+long __cdecl STATUS_DrawText(FONT *font, char *face, int size, int surface, int x, int y, int flags, int flags2,
                              COLORREF color, char *fmt, ...)
 {
     LONG result;
@@ -706,7 +707,7 @@ long __cdecl STATUS_DrawText(STATUS_FONT *font, char *face, int size, int surfac
 #pragma inline_depth()
 
 // 0x10012760
-void STATUS_FONT::MeasureFont(int fontId, const char *str, int *outWidth, int *outHeight)
+int *FONT::MeasureFont(int fontId, const char *str, int *outWidth, int *outHeight)
 {
     int totalWidth = 0;
     if (m_fonts[fontId].bold)
@@ -717,4 +718,5 @@ void STATUS_FONT::MeasureFont(int fontId, const char *str, int *outWidth, int *o
         *outWidth = totalWidth >> 1;
     if (outHeight)
         *outHeight = m_fonts[fontId].height;
+    return outHeight;
 }

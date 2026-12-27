@@ -79,7 +79,7 @@ dword ISLAND::Init(void *apiArg)
     if (!gameInfo)
         return 0;
 
-    m_path = new ISLAND_PATH(&g_defaultStrings[20], &g_defaultStrings[16], gameInfo->language);
+    m_path = new LOCALIZED_PATH(&g_defaultStrings[20], &g_defaultStrings[16], gameInfo->language);
     return m_path != 0;
 }
 

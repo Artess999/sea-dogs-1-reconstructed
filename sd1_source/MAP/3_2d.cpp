@@ -50,7 +50,7 @@ CButton *MAP_2D::CreateButton(int id, RECT *rc, int state, int flags, UI_NOTIFY 
     return button;
 }
 
-CEdit *MAP_2D::CreateTextPanel(int id, RECT *rc, MAP_FONT *font, const char *fontName, int fontSize, int surface,
+CEdit *MAP_2D::CreateTextPanel(int id, RECT *rc, FONT *font, const char *fontName, int fontSize, int surface,
                                UI_NOTIFY callback, dword user)
 {
     CEdit *panel = new CEdit;

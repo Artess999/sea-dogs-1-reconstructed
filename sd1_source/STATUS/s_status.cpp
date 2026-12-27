@@ -103,15 +103,15 @@ dword STATUS::Init(void *__api)
             return 0;
         }
 
-        g_path = new STATUS_PATH(buffer, g_emptyPathDir, g_localeInfo ? g_localeInfo->language : g_strEnglish_0);
-        g_path->GetValue(g_strCommon_0, g_strIniPathKey, g_texturePath);
+        g_path = new LOCALIZED_PATH(buffer, g_emptyPathDir, g_localeInfo ? g_localeInfo->language : g_strEnglish_0);
+        g_path->GetKey(g_strCommon_0, g_strIniPathKey, g_texturePath);
         const char *cursor = g_path->GetString(g_strCommon_1, g_strCursor);
         m_cursorImage = LoadCachedImage(cursor, g_texturePath);
 
         g_data = new STATUS_DATA();
         g_data->CheckAll();
 
-        g_uiFont = new STATUS_FONT(g_api, g_api2d);
+        g_uiFont = new FONT(g_api, g_api2d);
         g_uiFont->m_scale = g_scaleYBase;
 
         g_stuff = new CSStuff();

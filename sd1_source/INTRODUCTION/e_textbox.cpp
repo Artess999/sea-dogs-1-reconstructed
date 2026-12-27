@@ -37,7 +37,7 @@ int INTRO_TEXTBOX::Setup(dword controlId, RECT *rect, const char *fontName, int 
 
     strcpy(m_fontName, fontName);
     m_mode = 0;
-    m_font->Measure(m_fontName, m_fontSize, 1, g_strSampleText, 0, &m_measuredHeight);
+    m_font->MeasureText(m_fontName, m_fontSize, 1, g_strSampleText, 0, &m_measuredHeight);
     m_lineHeight = m_measuredHeight;
     if (m_lineHeight <= 0)
         m_lineHeight = m_fontSize;
@@ -66,7 +66,7 @@ int INTRO_TEXTBOX::Layout(int mode, const char *text, int maxHeight)
         return 0;
 
     int maxWidth = 2 * (m_rect.right - m_rect.left) - 20;
-    INTRO_GLYPH *glyphs = m_font->m_fonts[fontId].glyphs;
+    FONT_GLYPH *glyphs = m_font->m_fonts[fontId].glyphs;
     TEXT_LINE *outLine = m_lines;
 
     while (1)

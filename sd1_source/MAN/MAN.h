@@ -10,6 +10,7 @@
 #include "d_types.h"
 #include "idf.h"
 #include "entity.h"
+#include "engine_views.h"
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
@@ -43,23 +44,14 @@ struct MAN_SEGMENT
     char m_name[4];     // +0x24 .. +0x27
 };
 
-// One record of the control table returned by event 0xBD4.
-struct MAN_CONTROL_ENTRY
-{
-    dword m_type;     // +0x00 control type
-    byte pad_04[8];   // +0x04 .. +0x0B
-    dword m_code;     // +0x0C primary binding code
-    dword m_altCode;  // +0x10 alternate binding code
-};
-
-// Control groups stored in MAN_CONTROL_ENTRY::m_type.
+// Control groups stored in KEY_TABLE::KEY_ENTRY::m_type.
 enum MAN_CONTROL_GROUP
 {
     MAN_CONTROL_GROUP_MAN = 1
 };
 
 // Fixed slots used by MAN's movement keys (the raw table indices returned
-// by MAN_CONTROLS::Find).
+// by KEY_TABLE::Find).
 enum MAN_CONTROL_SLOT
 {
     MAN_CONTROL_SLOT_FORWARD = 24,
@@ -68,15 +60,6 @@ enum MAN_CONTROL_SLOT
     MAN_CONTROL_SLOT_ACTION = 27,
     MAN_CONTROL_SLOT_TURN_LEFT = 38,
     MAN_CONTROL_SLOT_TURN_RIGHT = 39
-};
-
-class MAN_CONTROLS
-{
-public:
-    int Find(int type, int code);
-
-    byte pad_000[0x104];                // +0x000 .. +0x103
-    MAN_CONTROL_ENTRY m_entries[0x60];  // +0x104..
 };
 
 class MAN_IDF
@@ -326,7 +309,7 @@ public:
     char m_sndNames[12][0x50];  // +0x22F6C .. +0x2332B
     dword m_collisionBlocked;   // +0x2332C
     float m_lastLookDelta;      // +0x23330
-    MAN_CONTROLS *m_controls;   // +0x23334
+    KEY_TABLE *m_controls;      // +0x23334
     VAPI *m_extra;              // +0x23338
 };
 

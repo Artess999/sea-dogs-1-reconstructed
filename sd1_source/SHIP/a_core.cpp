@@ -77,24 +77,24 @@ fail:
     return 0;
 }
 
-SHIP_PATH::~SHIP_PATH()
+LOCALIZED_PATH::~LOCALIZED_PATH()
 {
 }
 
-SHIP_PATH::SHIP_PATH(const char *sub, const char *logic, const char *lang)
+LOCALIZED_PATH::LOCALIZED_PATH(const char *sub, const char *logic, const char *lang)
 {
-    GetCurrentDirectoryA(0xFFu, m_path);
-    strcat(m_path, "\\");
+    GetCurrentDirectoryA(0xFFu, m_dir);
+    strcat(m_dir, "\\");
     if (logic)
-        strcat(m_path, logic);
+        strcat(m_dir, logic);
     if (sub)
-        strcat(m_path, sub);
-    m_lang[0] = 0;
+        strcat(m_dir, sub);
+    m_language[0] = 0;
     if (lang)
-        strcpy(m_lang, lang);
-    m_iniFile[0] = 0;
+        strcpy(m_language, lang);
+    m_ini[0] = 0;
     if (lang)
-        sprintf(m_iniFile, g_strInterfaceIniPathFormat, lang);
+        sprintf(m_ini, g_strInterfaceIniPathFormat, lang);
 }
 
 static __inline char *ExtractIniToken(const char *source, char *out, const char *delim)
@@ -113,7 +113,7 @@ static __inline char *ExtractIniToken(const char *source, char *out, const char 
     return remaining > 0 ? (char *)(source + 1) : (char *)source;
 }
 
-void SHIP_PATH::ResolveIni(char *source)
+void LOCALIZED_PATH::ResolveIni(char *source)
 {
     char destination[1024];
     char keyName[1024];
@@ -129,8 +129,7 @@ void SHIP_PATH::ResolveIni(char *source)
             const char *next = ExtractIniToken(marker, keyName, g_iniHashDelimiter2);
             cursor = next;
             returnedString[0] = 0;
-            GetPrivateProfileStringA(g_strIniSectionMain, keyName, g_strIniDefaultValue, returnedString, 0x400u,
-                                     m_iniFile);
+            GetPrivateProfileStringA(g_strIniSectionMain, keyName, g_strIniDefaultValue, returnedString, 0x400u, m_ini);
             strcat(destination, returnedString);
             marker = SHIP_FindDelimiter(cursor, g_iniHashDelimiter3);
         } while (marker);
@@ -140,7 +139,7 @@ void SHIP_PATH::ResolveIni(char *source)
     }
 }
 
-void SHIP_PATH::ResolveText(char *buffer, const char *key)
+void LOCALIZED_PATH::ResolveKey(char *buffer, const char *key)
 {
     if (buffer && key)
     {

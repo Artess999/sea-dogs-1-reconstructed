@@ -48,8 +48,8 @@ TWN_BUTTON *TWN_2D::CreateButton(int id, RECT *rc, int state, int flags, int cal
     return w;
 }
 
-TWN_TEXTPANEL *TWN_2D::CreateTextPanel(int tag, RECT *rc, TWN_FONT *font, const char *fontName, int fontSize,
-                                       int surface, int callback, int user)
+TWN_TEXTPANEL *TWN_2D::CreateTextPanel(int tag, RECT *rc, FONT *font, const char *fontName, int fontSize, int surface,
+                                       int callback, int user)
 {
     TWN_TEXTPANEL *w = new TWN_TEXTPANEL;
     if (!w)

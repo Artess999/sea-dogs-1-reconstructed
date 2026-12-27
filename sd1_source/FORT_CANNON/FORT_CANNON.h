@@ -3,6 +3,7 @@
 
 #include "engine_config.h"
 #include "d_types.h"
+#include "path.h"
 #include "engine_views.h"
 #include "cvector.h"
 #include "entity.h"
@@ -15,7 +16,6 @@ class FORT_CANNON_DATA;
 struct FORT_CANNON_ENTITY;
 struct FORT_CANNON_GUN_INFO;
 class FORT_CANNON_GUN;
-class FORT_CANNON_PATH;
 
 struct FORT_CANNON_SHOT
 {
@@ -135,21 +135,7 @@ public:
     SERVICE *m_service;   // +0x28
 };
 
-// The localized INI path helper (0x700 bytes), copies the ISLAND_PATH shape.
-class FORT_CANNON_PATH
-{
-public:
-    FORT_CANNON_PATH(const char *file, const char *dir, const char *lang);
-    ~FORT_CANNON_PATH();
-
-    void ResolveIni(char *source);
-    char *GetKey(const char *key);
-
-    char m_dir[0x100];       // +0x000 .. +0x0FF
-    char m_key[0x400];       // +0x100 .. +0x4FF
-    char m_ini[0x100];       // +0x500 .. +0x5FF
-    char m_language[0x100];  // +0x600 .. +0x6FF
-};
+// The localized INI path helper (0x700 bytes), copies the LOCALIZED_PATH shape.
 
 // Typed cursor over the message payload at MESSAGE::reserved (+0x10).
 // Standard 11-slot entity base (0x158 bytes), same shape as FORT_BASE.
@@ -212,7 +198,7 @@ public:
     long m_explosionId;                     // +0x16C explosion_x id
     FORT_CANNON_DATA *m_worldFort;          // +0x170
     FORT_CANNON_GUN m_guns[4];              // +0x174 .. +0x223
-    FORT_CANNON_PATH *m_path;               // +0x224
+    LOCALIZED_PATH *m_path;                 // +0x224
     int m_started;                          // +0x228 started flag
     FORT_CANNON_SHOT m_shots[128];          // +0x22C .. +0x362B
     int m_shotCount;                        // +0x362C

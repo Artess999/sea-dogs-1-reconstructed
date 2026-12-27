@@ -10,7 +10,7 @@
 #include "message_cursor.h"
 
 static void *g_log = 0;
-static MT_KEYTABLE *g_keytable = 0;
+static KEY_TABLE *g_keytable = 0;
 
 // The vapi event entry (slot 0xB8) is cdecl with the interface as its first
 // stack argument, the same shape the other WS modules use.
@@ -43,7 +43,7 @@ dword MESSAGE_TERMINAL::Init(void *_API)
         if (!m_event)
             return 0;
 
-        g_keytable = (MT_KEYTABLE *)VAPI_SEND_MESSAGE_OF(m_event)(m_event, 0xBD4, 3, 0, 0);
+        g_keytable = (KEY_TABLE *)VAPI_SEND_MESSAGE_OF(m_event)(m_event, 0xBD4, 3, 0, 0);
 
         m_renderService = (SERVICE *)((VAPI *)m_api)->GetService(((VAPI *)m_api)->GetLayerId(), 2);
 

@@ -55,7 +55,7 @@ fail:
     return 0;
 }
 
-INTRO_PATH::~INTRO_PATH()
+LOCALIZED_PATH::~LOCALIZED_PATH()
 {
 }
 
@@ -63,7 +63,7 @@ extern "C" void __fastcall IgnoreTextNotify(void *widget, dword user)
 {
 }
 
-INTRO_PATH::INTRO_PATH(const char *file, const char *dir, const char *lang)
+LOCALIZED_PATH::LOCALIZED_PATH(const char *file, const char *dir, const char *lang)
 {
     GetCurrentDirectoryA(0xFF, m_dir);
     strcat(m_dir, "\\");
@@ -98,7 +98,7 @@ static __inline char *ExtractIniToken(const char *source, char *out, const char 
     return remaining > 0 ? (char *)(source + 1) : (char *)source;
 }
 
-void INTRO_PATH::ResolveIni(char *source)
+void LOCALIZED_PATH::ResolveIni(char *source)
 {
     char destination[1024];
     char keyName[1024];
@@ -124,7 +124,7 @@ void INTRO_PATH::ResolveIni(char *source)
     }
 }
 
-void INTRO_PATH::ResolveAt(const char *app, char *source)
+void LOCALIZED_PATH::ResolveAt(const char *app, char *source)
 {
     char ReturnedString[1024];
     char expandedText[1024];
@@ -191,7 +191,7 @@ void INTRO_PATH::ResolveAt(const char *app, char *source)
     }
 }
 
-char *INTRO_PATH::GetString(const char *app, const char *key)
+char *LOCALIZED_PATH::GetString(const char *app, const char *key)
 {
     char expanded[1024];
     GetPrivateProfileStringA(app, key, &g_defaultStrings[8], m_key, 0x400, m_dir);

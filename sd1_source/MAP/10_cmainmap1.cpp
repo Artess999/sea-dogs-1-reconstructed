@@ -71,7 +71,7 @@ void CMainMap::SaveAllFiles()
     FILE *f;
     const char *valueTail;
     int i, x, y;
-    MAP_PATH *ini;
+    LOCALIZED_PATH *ini;
     dword *image;
     int pitch;
     dword *dataPtr;
@@ -106,7 +106,7 @@ void CMainMap::SaveAllFiles()
                 m_cells[x][y] = (m_cells[x * g_mapCellWidth][y * g_mapCellHeight] == 0xFF) ? 1 : 0;
             }
         }
-        ini = new MAP_PATH(g_mapParamPath, g_emptyDirs[0], g_gameInfo->language);
+        ini = new LOCALIZED_PATH(g_mapParamPath, g_emptyDirs[0], g_gameInfo->language);
         Buffer[0] = 0;
         for (i = 0; i < m_islandCount; ++i)
             sprintf(Buffer, g_islandActiveListFormat, Buffer, m_islands[i].active);
@@ -226,7 +226,7 @@ void CMainMap::LoadPatterns()
     char *cursor;
     try
     {
-        MAP_PATH *path = new MAP_PATH(g_mapParamPathPatterns, g_emptyDirs[1], g_gameInfo->language);
+        LOCALIZED_PATH *path = new LOCALIZED_PATH(g_mapParamPathPatterns, g_emptyDirs[1], g_gameInfo->language);
         int mapIndex;
         int rowIdx;
         int colNum;
@@ -301,7 +301,7 @@ void CMainMap::LoadMessages()
     try
     {
         memset(m_messages, 0, sizeof(m_messages));
-        MAP_PATH *ini = new MAP_PATH(g_mapParamPathMessages, g_emptyDirs[2], g_gameInfo->language);
+        LOCALIZED_PATH *ini = new LOCALIZED_PATH(g_mapParamPathMessages, g_emptyDirs[2], g_gameInfo->language);
         sscanf(ini->GetKey(g_commonSectionFirstStartLoad, g_firstStartLoadKey), g_firstStartLoadFormat, &m_firstStart);
         sscanf(ini->GetKey(g_messagesSectionRead, g_numMessagesKey), g_messageCountFormat, &m_messageCount);
         char *cursor;
@@ -342,10 +342,10 @@ void CMainMap::LoadMessages()
 
 void CMainMap::LoadSprites()
 {
-    MAP_PATH *path = 0;
+    LOCALIZED_PATH *path = 0;
     try
     {
-        path = new MAP_PATH(g_mapParamPathSprites, g_emptyDirs[3], g_gameInfo->language);
+        path = new LOCALIZED_PATH(g_mapParamPathSprites, g_emptyDirs[3], g_gameInfo->language);
         sscanf(path->GetKey(g_commonSectionPointLoad, g_pointLoadKey), g_pointLoadFormat, &m_shipX, &m_shipY);
         sscanf(path->GetKey(g_commonSectionShiftLoad, g_mapShiftLoadKey), g_mapShiftLoadFormat, &m_mapShiftX,
                &m_mapShiftY);
@@ -373,7 +373,7 @@ void CMainMap::LoadIslands()
         const char *namePtr;
         const char *flagsStr;
         int position;
-        MAP_PATH *mapPath = new MAP_PATH(g_mapParamPathIslands, g_emptyDirs[4], g_gameInfo->language);
+        LOCALIZED_PATH *mapPath = new LOCALIZED_PATH(g_mapParamPathIslands, g_emptyDirs[4], g_gameInfo->language);
         MAP_PLAYER_ISLAND_ENTRY *worldTable;
         if (!m_idf.Open(g_mapIslandsIdfPath))
             return;
@@ -453,7 +453,7 @@ void CMainMap::LoadAnchors()
     int n;
     try
     {
-        MAP_PATH *path = new MAP_PATH(g_mapParamPathAnchors, g_emptyDirs[5], g_gameInfo->language);
+        LOCALIZED_PATH *path = new LOCALIZED_PATH(g_mapParamPathAnchors, g_emptyDirs[5], g_gameInfo->language);
         sscanf(path->GetKey(g_anchorsSectionRead, g_numAnchorsKey), g_anchorCountFormat, &m_anchorCount);
         for (n = 0; n < m_anchorCount; ++n)
         {

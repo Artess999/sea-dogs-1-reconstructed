@@ -299,7 +299,7 @@ CButton *STATUS_UI_WRAPPER::CreateButton(dword id, RECT *rect, int state, int fl
 }
 
 // 0x10011300
-CEdit *STATUS_UI_WRAPPER::CreateEdit(dword id, RECT *rect, STATUS_FONT *font, const char *fontName, int fontSize,
+CEdit *STATUS_UI_WRAPPER::CreateEdit(dword id, RECT *rect, FONT *font, const char *fontName, int fontSize,
                                      dword surface, int callback, int user)
 {
     CEdit *edit = new CEdit();

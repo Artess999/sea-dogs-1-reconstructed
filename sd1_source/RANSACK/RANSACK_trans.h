@@ -58,7 +58,7 @@ public:
     virtual BOOL OnNotify(void *message);
 
     // Helper bodies in the reference address order.
-    RansackFont *Render();                      // 0x100093E0
+    FONT *Render();                             // 0x100093E0
     int UpdateRow(int itemIndex, int moved);    // 0x10009610
     int RenderList();                           // 0x100097D0
     void AdjustItem(int amount, int itemIndex);  // 0x10009DC0

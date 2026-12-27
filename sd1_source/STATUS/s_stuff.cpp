@@ -125,10 +125,10 @@ void CSStuff::Init()
         STATUS_CreateButton(g_strSStuff_57, g_strLbCrewRight, -1, 13, 0, buttonFlags | 0x10, (int)ButtonCallback, this,
                             &m_buttons[13], m_wrapper);
 
-        g_path->GetValue(g_strSStuff_58, g_strTextCrewAvailable, m_textCrewAvailable);
-        g_path->GetValue(g_strSStuff_59, g_strTextCrewHire, m_textCrewHire);
-        g_path->GetValue(g_strSStuff_60, g_strTextCrewFire, m_textCrewFire);
-        g_path->GetValue(g_strSStuff_61, g_strTextCrewPrice, m_textCrewPrice);
+        g_path->GetKey(g_strSStuff_58, g_strTextCrewAvailable, m_textCrewAvailable);
+        g_path->GetKey(g_strSStuff_59, g_strTextCrewHire, m_textCrewHire);
+        g_path->GetKey(g_strSStuff_60, g_strTextCrewFire, m_textCrewFire);
+        g_path->GetKey(g_strSStuff_61, g_strTextCrewPrice, m_textCrewPrice);
 
         g_path->GetRectEx(g_strSStuff_62, g_strOfficersRect, (int *)&m_officerRect, g_scaleXBase, g_scaleYBase);
         STATUS_CreateLabel(g_strSStuff_63, g_strKeyOfficerName, m_backgroundSurface, &m_labelOfficerName, 0, 0, 1, 0);
@@ -178,7 +178,7 @@ void CSStuff::Init()
                             &m_buttons[6], m_wrapper);
         STATUS_CreateButton(g_strSStuff_80, g_strLbSkillDel, -1, 14, 0, buttonFlags, (int)ButtonCallback, this,
                             &m_buttons[14], m_wrapper);
-        g_path->GetRectScaled(g_strSStuff_81, g_strWhiteRect, (int *)&m_whiteRect, g_scaleXBase, g_scaleYBase);
+        g_path->GetRectKey(g_strSStuff_81, g_strWhiteRect, (int *)&m_whiteRect, g_scaleXBase, g_scaleYBase);
         g_path->GetPair(g_strSStuff_82, g_strPositionSkillAdd, m_skillAddPos);
         g_path->GetPair(g_strSStuff_83, g_strPositionSkillDel, m_skillDelPos);
         m_buttons[14].m_control->SetEnabled(0);
@@ -405,7 +405,7 @@ void CSStuff::DrawSkills()
 // 0x1000D180
 void CSStuff::DrawOfficers()
 {
-    g_path->GetRectScaled(g_strSStuff_97, g_strOfficerRect, (int *)&m_editOfficer->m_rect, g_scaleXBase, g_scaleYBase);
+    g_path->GetRectKey(g_strSStuff_97, g_strOfficerRect, (int *)&m_editOfficer->m_rect, g_scaleXBase, g_scaleYBase);
     int rowHeight;
     sscanf(g_path->GetString(g_strSStuff_98, g_strDyOfficer), g_strFormatInt_66, &rowHeight);
     BlitRect(m_canvasSurface, m_backgroundSurface, &m_officerRect, 0, 0, 0);
@@ -473,8 +473,8 @@ void CSStuff::DrawOfficers()
         if (officer)
         {
             skillLineHeight = 0;
-            g_uiFont->Measure(m_labelOfficerSkill.m_fontName, m_labelOfficerSkill.m_fontSize, 0, g_strSampleAaa, 0,
-                              &skillLineHeight);
+            g_uiFont->MeasureText(m_labelOfficerSkill.m_fontName, m_labelOfficerSkill.m_fontSize, 0, g_strSampleAaa, 0,
+                                  &skillLineHeight);
             statPtr = &officer->m_stats[0];
             skillName = &m_skillName[0][0];
             skillIndex = 0;
@@ -1090,7 +1090,7 @@ void __fastcall CSStuff::CrewEditCallback(CEdit *edit, char *userData)
     BlitRect(self->m_canvasSurface, self->m_backgroundSurface, &edit->m_rect, 0, 0, 0);
     int top = edit->m_rect.top;
     int lineHeight;
-    g_uiFont->Measure(edit->m_fontName, edit->m_fontSize, 1, g_strSampleAbcd_0, 0, &lineHeight);
+    g_uiFont->MeasureText(edit->m_fontName, edit->m_fontSize, 1, g_strSampleAbcd_0, 0, &lineHeight);
     int lines = edit->m_lineCount > edit->m_visibleLines ? edit->m_visibleLines : edit->m_lineCount;
     int offset = (edit->m_rect.bottom - lineHeight * lines - edit->m_rect.top) >> 1;
     int lineIndex = edit->m_topLine;
@@ -1117,7 +1117,7 @@ void __fastcall CSStuff::OfficerEditCallback(CEdit *edit, char *userData)
     self->m_redraw = 1;
     int top = edit->m_rect.top;
     int lineHeight;
-    g_uiFont->Measure(edit->m_fontName, edit->m_fontSize, 1, g_strSampleAbcd_1, 0, &lineHeight);
+    g_uiFont->MeasureText(edit->m_fontName, edit->m_fontSize, 1, g_strSampleAbcd_1, 0, &lineHeight);
     int lines = edit->m_lineCount > edit->m_visibleLines ? edit->m_visibleLines : edit->m_lineCount;
     int offset = (edit->m_rect.bottom - lineHeight * lines - edit->m_rect.top) >> 1;
     int lineIndex = edit->m_topLine;

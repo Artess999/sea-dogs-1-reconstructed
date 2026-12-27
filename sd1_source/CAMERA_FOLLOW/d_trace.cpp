@@ -3,13 +3,13 @@
 #include <math.h>
 #include "CAMERA_FOLLOW.h"
 
-int CAMERA_FOLLOW_CONTROLS::Find(int type, int code)
+dword KEY_TABLE::Find(dword type, dword code)
 {
     int entryIndex;
     for (entryIndex = 0; entryIndex < 0x60; ++entryIndex)
     {
-        if (m_entries[entryIndex].type == (dword)type
-            && (m_entries[entryIndex].codeA == (dword)code || m_entries[entryIndex].codeB == (dword)code))
+        if (m_entries[entryIndex].m_type == type
+            && (m_entries[entryIndex].code1 == code || m_entries[entryIndex].code2 == code))
             return entryIndex;
     }
     return -1;

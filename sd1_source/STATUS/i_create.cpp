@@ -154,7 +154,7 @@ int __fastcall STATUS_CreateText(const char *app, const char *key, int surface, 
     if (mark)
     {
         STATUS_CutToken(mark, desc->m_text, g_textTextQuote);
-        g_uiFont->Measure(fontName, fontSize, 0, desc->m_text, &textWidth, &textHeight);
+        g_uiFont->MeasureText(fontName, fontSize, 0, desc->m_text, &textWidth, &textHeight);
         textRect.top = 0;
         textRect.left = 0;
         textRect.right = textWidth;
@@ -335,7 +335,7 @@ int __fastcall STATUS_CreateLabel(const char *app, const char *key, int surface,
     if (mark)
     {
         STATUS_CutToken(mark, desc->m_text, g_labelTextQuote);
-        g_uiFont->Measure(desc->m_fontName, desc->m_fontSize, textFlags, desc->m_text, &textWidth, &textHeight);
+        g_uiFont->MeasureText(desc->m_fontName, desc->m_fontSize, textFlags, desc->m_text, &textWidth, &textHeight);
         desc->m_rect.top = 0;
         desc->m_rect.left = 0;
         desc->m_rect.right = textWidth;
@@ -510,7 +510,7 @@ int __fastcall STATUS_CreateButton(const char *app, const char *key, int surface
             sprintf(buffer, g_strFormatMeasureSample, desc->m_text);
         else
             sprintf(buffer, g_strFormatStr_5, desc->m_text);
-        g_uiFont->Measure(fontName, fontSize, 0, buffer, &textWidth, &textHeight);
+        g_uiFont->MeasureText(fontName, fontSize, 0, buffer, &textWidth, &textHeight);
         rect.top = 0;
         rect.left = 0;
         rect.right = textWidth;

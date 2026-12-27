@@ -53,7 +53,7 @@ RansackButton *Ransack2D::CreateButton(int id, RECT *rc, int state, int flags, i
     return w;
 }
 
-RansackTextPanel *Ransack2D::CreateTextPanel(int tag, RECT *rc, RansackFont *font, const char *fontName, int fontSize,
+RansackTextPanel *Ransack2D::CreateTextPanel(int tag, RECT *rc, FONT *font, const char *fontName, int fontSize,
                                              int surface, int callback, int user)
 {
     RansackTextPanel *w = new RansackTextPanel;

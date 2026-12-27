@@ -188,7 +188,7 @@ void TWN_TRADE::Create()
     for (int t = 0; t < 10; ++t)
     {
         sprintf(Buffer, g_strFormatTInt, t);
-        g_townPath->GetKeyInto(g_strTrade_52, Buffer, m_tradeText[t]);
+        g_townPath->GetKey(g_strTrade_52, Buffer, m_tradeText[t]);
     }
 
     RECT pixelRect;

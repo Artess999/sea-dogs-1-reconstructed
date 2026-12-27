@@ -6,6 +6,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include "d_types.h"
+#include "font.h"
+#include "path.h"
 #include "ui_types.h"
 #include "game_data.h"
 #include "face.h"
@@ -107,40 +109,11 @@ public:
 // ---------------------------------------------------------------------------
 // Localized INI path helper (0x700 bytes).
 // ---------------------------------------------------------------------------
-class INTRO_PATH
-{
-public:
-    INTRO_PATH(const char *file, const char *dir, const char *lang);
-    ~INTRO_PATH();
-
-    void ResolveIni(char *source);
-    void ResolveAt(const char *app, char *source);
-    char *GetString(const char *app, const char *key);
-
-    char m_dir[0x100];       // +0x000
-    char m_key[0x400];       // +0x100
-    char m_ini[0x100];       // +0x500
-    char m_language[0x100];  // +0x600
-};
 
 // ---------------------------------------------------------------------------
 // Font manager / HDC text renderer (0x9FD6C bytes).
 // ---------------------------------------------------------------------------
-struct INTRO_GLYPH
-{
-    int unk_00;       // +0x000
-    unsigned int cx;  // +0x004
-    int unk_08;       // +0x008
-};
 
-struct INTRO_FONT_ENTRY
-{
-    int height;               // +0x000
-    char faceName[0x100];     // +0x004
-    int bold;                 // +0x104
-    HFONT font;               // +0x108
-    INTRO_GLYPH glyphs[256];  // +0x10C .. +0xD0B
-};
 
 struct INTRO_SIZE
 {
@@ -159,37 +132,6 @@ struct INTRO_VIEW
     dword unk_3C;       // +0x3C
 };
 
-class INTRO_FONT
-{
-public:
-    INTRO_FONT(VAPI *api, API2D *api2d);
-    ~INTRO_FONT();
-
-    int FitFont(char *faceName, int size);
-    int GetFont(char *faceName, int size);
-    void Measure(const char *str, int size, int flags, const char *sample, int *outHalf, int *outHeight);
-    int GetFontId(const char *faceName, int size);
-    void MeasureFont(int fontId, const char *str, int *outWidth, int *outHeight);
-    void BlendSurfaces(int destSurface, int srcSurface);
-    void ClipBlit(dword surface, RECT *srcRect, RECT *destRect);
-
-    VAPI *m_api;                    // +0x000
-    API2D *m_api2d;                 // +0x004
-    dword m_surface;                // +0x008
-    HDC m_hdc;                      // +0x00C
-    dword unk_10;                   // +0x010
-    float m_scale;                  // +0x014
-    int unk_18;                     // +0x018
-    int unk_1C;                     // +0x01C
-    int unk_20;                     // +0x020
-    int m_avgR;                     // +0x024
-    int m_avgG;                     // +0x028
-    int m_avgB;                     // +0x02C
-    int m_hasAvg;                   // +0x030
-    INTRO_PATH *m_path;             // +0x034
-    INTRO_FONT_ENTRY m_fonts[196];  // +0x038 .. +0x9FD67
-    int m_fontCount;                // +0x9FD68
-};
 
 // ---------------------------------------------------------------------------
 // UI element base (0x17C bytes) and the wrapped text widget (0x39D4 bytes).
@@ -237,7 +179,7 @@ public:
     dword m_lastWParam;     // +0x068
     dword m_lastLParam;     // +0x06C
     int m_stepSize;         // +0x070
-    INTRO_FONT *m_font;     // +0x074
+    FONT *m_font;           // +0x074
     int m_fontSize;         // +0x078
     char m_fontName[0x80];  // +0x07C .. +0x0FB
     char m_title[0x80];     // +0x0FC .. +0x17B
@@ -296,7 +238,7 @@ class INTRO_API2D_WRAPPER
 public:
     INTRO_API2D_WRAPPER(VAPI *api, dword cookie);
 
-    INTRO_TEXTBOX *CreateText(dword controlId, RECT *rect, INTRO_FONT *font, const char *fontName, int fontSize,
+    INTRO_TEXTBOX *CreateText(dword controlId, RECT *rect, FONT *font, const char *fontName, int fontSize,
                               dword surface, UI_NOTIFY callback, void *user);
 
     VAPI *m_api;                    // +0x000
@@ -339,7 +281,7 @@ public:
     dword unk_08;                    // +0x008
     dword unk_0C;                    // +0x00C
     byte pad_010[0x74];              // +0x010 .. +0x083
-    INTRO_FONT *m_font;              // +0x084
+    FONT *m_font;                    // +0x084
     dword m_surfaceA;                // +0x088
     dword m_surfaceB;                // +0x08C
     INTRO_DATA m_data;               // +0x090 .. +0x33913
@@ -417,9 +359,9 @@ dword __fastcall CreateManagedSurface(RECT *rect);
 void __fastcall ClipRects(RECT *srcRect, RECT *dstRect, RECT *clipRect);
 int __fastcall BlitSurface(int destSurface, int srcImage, RECT *clipRect, int dx, int dy, int flags);
 int __fastcall BlitRect(int destSurface, int srcSurface, RECT *rect, dword, dword, dword flags);
-long __cdecl IntroDrawText(INTRO_FONT *font, char *face, int size, int surface, int x, int y, char flags, char flags2,
+long __cdecl IntroDrawText(FONT *font, char *face, int size, int surface, int x, int y, char flags, char flags2,
                            COLORREF color, char *fmt, ...);
-void __fastcall NullPathDtor(INTRO_PATH *path);
+void __fastcall NullPathDtor(LOCALIZED_PATH *path);
 extern "C" void __fastcall NullSub1(void *widget, dword user);
 
 #endif

@@ -2,14 +2,14 @@
 #include <string.h>
 #include "WSPOPUP.h"
 
-WSPOPUP_PANEL::WSPOPUP_PANEL()
+PANEL::PANEL()
 {
     m_owner = 0;
     m_handle = 0;
     memset(&m_destRect, 0, sizeof(m_destRect));
 }
 
-dword WSPOPUP_PANEL::Setup(long handle, RECT rect, SERVICE *owner)
+dword PANEL::Setup(long handle, RECT rect, SERVICE *owner)
 {
     m_owner = owner;
 
@@ -64,7 +64,7 @@ dword WSPOPUP_PANEL::Setup(long handle, RECT rect, SERVICE *owner)
     return 1;
 }
 
-dword WSPOPUP_PANEL::SetupTextured(long texture, RECT destRect, SERVICE *owner, RECT textureRect, RECT sourceRect)
+dword PANEL::SetupTextured(long texture, RECT destRect, SERVICE *owner, RECT textureRect, RECT sourceRect)
 {
     if (!Setup(texture, destRect, owner))
         return 0;
@@ -94,7 +94,7 @@ dword WSPOPUP_PANEL::SetupTextured(long texture, RECT destRect, SERVICE *owner, 
     return 1;
 }
 
-void WSPOPUP_PANEL::SetRect(RECT *rect)
+void PANEL::SetRect(RECT *rect)
 {
     m_destRect = *rect;
 

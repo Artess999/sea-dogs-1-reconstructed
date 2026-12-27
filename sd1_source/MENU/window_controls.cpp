@@ -94,7 +94,7 @@ void KeyControlsWindow::Create()
 // ref 0x10002050
 void KeyControlsWindow::BuildControls()
 {
-    MenuPath *controlPath = new MenuPath(g_strControlsIni, g_strResourceIni, 0);
+    LOCALIZED_PATH *controlPath = new LOCALIZED_PATH(g_strControlsIni, g_strResourceIni, 0);
 
     m_contentHeight = 0;
     memset(m_keyFields, 0, sizeof(m_keyFields));
@@ -622,7 +622,7 @@ void KeyControlsWindow::RestoreDefaults()
 // ref 0x10003260
 void KeyControlsWindow::SaveControls()
 {
-    MenuPath *controlPath = new MenuPath(g_strControlsIni_2, g_strResourceIni_2, 0);
+    LOCALIZED_PATH *controlPath = new LOCALIZED_PATH(g_strControlsIni_2, g_strResourceIni_2, 0);
     char Buffer[256];
     char String[256];
     for (int i = 0; i < 0x60; ++i)

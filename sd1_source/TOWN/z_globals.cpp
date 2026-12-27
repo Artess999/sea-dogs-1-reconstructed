@@ -4,8 +4,8 @@
 #include "api2d.h"
 #include "TOWN.h"
 
-TWN_PATH *g_townPath = 0;
-TWN_FONT *g_townFont = 0;
+LOCALIZED_PATH *g_townPath = 0;
+FONT *g_townFont = 0;
 VAPI *g_api = 0;
 VAPI_DISPATCH_OBJECT *g_dispatch = 0;
 API2D *g_api2d = 0;

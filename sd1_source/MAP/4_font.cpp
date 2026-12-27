@@ -22,15 +22,15 @@ static dword g_blendP1 = 0;
 // ---------------------------------------------------------------------------
 // Font manager (0x9FD6C bytes).
 // ---------------------------------------------------------------------------
-MAP_FONT::MAP_FONT(VAPI *api, API2D *)
+FONT::FONT(VAPI *api, API2D *)
 {
     RECT rc = {0, 0, 5, 5};
     m_api = api;
     m_api2d = (API2D *)m_api->GetService(m_api->GetLayerId(), 1);
     if (m_api && m_api2d)
     {
-        m_path = new MAP_PATH(g_fontsIniFilename, g_iniResourceDir, g_fontLang);
-        m_tail.fontCount = 0;
+        m_path = new LOCALIZED_PATH(g_fontsIniFilename, g_iniResourceDir, g_fontLang);
+        m_tail.m_fontCount = 0;
         m_scale = 1.0f;
         m_surface = m_api2d->CreateSprite(&rc);
         m_hdc = m_api2d->GetSpriteDC(m_surface);
@@ -46,17 +46,17 @@ MAP_FONT::MAP_FONT(VAPI *api, API2D *)
     }
 }
 
-MAP_FONT::~MAP_FONT()
+FONT::~FONT()
 {
-    for (int i = 0; i < m_tail.fontCount; ++i)
+    for (int i = 0; i < m_tail.m_fontCount; ++i)
         DeleteObject(m_fonts[i].font);
     m_api2d->ReleaseSpriteDC(m_surface, m_hdc);
     m_api2d->ReleaseSprite(m_surface);
-    delete m_path;
-    m_tail.fontCount = 0;
+    delete (LOCALIZED_PATH *)m_path;
+    m_tail.m_fontCount = 0;
 }
 
-int MAP_FONT::GetFont(char *faceName, int size)
+int FONT::GetFont(char *faceName, int size)
 {
     float fontScale = 1.0f;
     float scale = m_scale;
@@ -71,22 +71,22 @@ int MAP_FONT::GetFont(char *faceName, int size)
     ENGINE_CONFIG *info = reinterpret_cast<ENGINE_CONFIG *>(m_api->GetGameConfig());
     if (info)
     {
-        sscanf(m_path->GetKey(info->language, faceName), g_fontConfigFormat, &fontScale, &cWeight, &charsetFlag,
-               pszFaceName);
+        sscanf(((LOCALIZED_PATH *)m_path)->GetKey(info->language, faceName), g_fontConfigFormat, &fontScale, &cWeight,
+               &charsetFlag, pszFaceName);
     }
 
     int height = (int)(size * scale * fontScale);
     int index = 0;
-    if (m_tail.fontCount > 0)
+    if (m_tail.m_fontCount > 0)
     {
-        for (; index < m_tail.fontCount; ++index)
+        for (; index < m_tail.m_fontCount; ++index)
         {
             if (m_fonts[index].height == height && _strcmpi(faceName, m_fonts[index].faceName) == 0)
                 return index;
         }
     }
 
-    MAP_FONT_ENTRY *entry = &m_fonts[index];
+    FONT_ENTRY *entry = &m_fonts[index];
     entry->font =
         CreateFontA(2 * height, 0, 0, 0, cWeight, 0, 0, 0, charsetFlag != 0 ? 204 : 1, 2, 0, 1, 2, pszFaceName);
     entry->height = height;
@@ -110,16 +110,16 @@ int MAP_FONT::GetFont(char *faceName, int size)
     m_fonts[index].glyphs[10].cx = 0;
     m_fonts[index].glyphs[13].cx = 0;
     SelectObject(m_hdc, oldFont);
-    m_tail.fontCount = m_tail.fontCount + 1;
+    m_tail.m_fontCount = m_tail.m_fontCount + 1;
     return index;
 }
 
-int MAP_FONT::GetFontId(const char *faceName, int size)
+int FONT::GetFontId(const char *faceName, int size)
 {
     return GetFont((char *)faceName, size);
 }
 
-int *MAP_FONT::MeasureFont(int fontId, const char *str, int *outWidth, int *outHeight)
+int *FONT::MeasureFont(int fontId, const char *str, int *outWidth, int *outHeight)
 {
     int width = 0;
     if (m_fonts[fontId].bold)
@@ -137,7 +137,7 @@ int *MAP_FONT::MeasureFont(int fontId, const char *str, int *outWidth, int *outH
     return outHeight;
 }
 
-int *MAP_FONT::MeasureText(char *faceName, int size, int flags, const char *chars, int *outWidth, int *outHeight)
+int *FONT::MeasureText(char *faceName, int size, int flags, const char *chars, int *outWidth, int *outHeight)
 {
     int fontId = GetFont(faceName, size);
     int width = 0;
@@ -156,7 +156,7 @@ int *MAP_FONT::MeasureText(char *faceName, int size, int flags, const char *char
     return outHeight;
 }
 
-void MAP_FONT::BlendSurfaces(int destSurface, int srcSurface)
+void FONT::BlendSurfaces(int destSurface, int srcSurface)
 {
     dword *srcPixels = (dword *)m_api2d->LockSprite(srcSurface);
     g_blendSrcPitch = m_api2d->GetSpriteRect(srcSurface, 0);
@@ -295,7 +295,7 @@ void MAP_FONT::BlendSurfaces(int destSurface, int srcSurface)
     m_api2d->UnlockSprite(srcSurface, srcPixels);
 }
 
-void MAP_FONT::ClipBlit(int surface, RECT *sourceRect, RECT *destRect)
+void FONT::ClipBlit(int surface, RECT *sourceRect, RECT *destRect)
 {
     if (surface < 0)
         return;
@@ -336,7 +336,7 @@ void MAP_FONT::ClipBlit(int surface, RECT *sourceRect, RECT *destRect)
 // ---------------------------------------------------------------------------
 // Text drawing (0x1000D840).
 // ---------------------------------------------------------------------------
-long __cdecl MapDrawText(MAP_FONT *font, char *face, int size, int surface, int x, int y, int flags, int flags2,
+long __cdecl MapDrawText(FONT *font, char *face, int size, int surface, int x, int y, int flags, int flags2,
                          COLORREF color, const char *fmt, ...)
 {
     int fontId;

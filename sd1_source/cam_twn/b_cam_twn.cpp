@@ -29,7 +29,7 @@ static char g_manProcA[] = "man";
 static char g_manProcB[] = "man";
 
 void *g_log = 0;
-CAM_TWN_CONTROLS *g_controls = 0;
+KEY_TABLE *g_controls = 0;
 
 union CAM_TWN_WORD
 {
@@ -68,7 +68,7 @@ dword CAM_TWN::Init(void *_API)
         if (!systemApi)
             return 0;
 
-        g_controls = (CAM_TWN_CONTROLS *)systemApi->Send_Message(0xBD4, 3, 0, 0);
+        g_controls = (KEY_TABLE *)systemApi->Send_Message(0xBD4, 3, 0, 0);
         if (!g_controls)
             return 0;
 

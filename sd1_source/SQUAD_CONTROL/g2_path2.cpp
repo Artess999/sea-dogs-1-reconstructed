@@ -3,7 +3,7 @@
 #include <string.h>
 #include "SQUAD_CONTROL.h"
 
-void SQC_PATH::ResolveIni(char *source)
+void LOCALIZED_PATH::ResolveIni(char *source)
 {
     char destination[1024];
     char keyBuffer[1024];
@@ -18,7 +18,7 @@ void SQC_PATH::ResolveIni(char *source)
         {
             strncat(destination, cursor, marker - cursor - 1);
             cursor = (char *)SQC_SkipToChar(marker, keyBuffer, "#");
-            ReadIni(g_strIniAppName, keyBuffer, iniValue);
+            GetIniString(g_strIniAppName, keyBuffer, iniValue);
             strcat(destination, iniValue);
             marker = SQC_FindChar(cursor, "#");
         } while (marker);
@@ -28,7 +28,7 @@ void SQC_PATH::ResolveIni(char *source)
     }
 }
 
-void SQC_PATH::GetString(char *buffer, const char *key)
+void LOCALIZED_PATH::ResolveKey(char *buffer, const char *key)
 {
     if (buffer)
     {

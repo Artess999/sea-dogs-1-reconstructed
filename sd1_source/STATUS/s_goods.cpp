@@ -187,7 +187,7 @@ void CSGoods::Init()
         {
             sprintf(Buffer, g_strFormatTemplateGoodsKey, templateIndex);
             g_path->ResolveHashString(m_templates[templateIndex], Buffer);
-            g_path->ExpandText(m_templates[templateIndex]);
+            g_path->GetText(m_templates[templateIndex]);
         }
 
         RECT pixelRect;
@@ -340,7 +340,7 @@ void CSGoods::DrawTovars()
         int lineHeight;
         char *fontName = m_editShipTovars->m_fontName;
         int fontSize = m_editShipTovars->m_fontSize;
-        g_uiFont->Measure(fontName, fontSize, 1, g_strSampleWicked_0, &halfWidth, &lineHeight);
+        g_uiFont->MeasureText(fontName, fontSize, 1, g_strSampleWicked_0, &halfWidth, &lineHeight);
 
         for (int row = m_scroll->m_pos; row < m_scroll->m_pos + m_editShipTovars->m_visibleLines; ++row)
         {

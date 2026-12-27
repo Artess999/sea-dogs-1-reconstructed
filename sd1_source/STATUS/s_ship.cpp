@@ -126,8 +126,8 @@ void CSShip::Init()
 
         g_path->GetRectWithText(g_strSShip_19, g_strKeyRect, (int *)&m_shipRect, 0);
         STATUS_ScaleRect(&m_shipRect);
-        g_path->GetValue(g_strSShip_20, g_strKeyLeaking, m_textLeaking);
-        g_path->GetValue(g_strSShip_21, g_strTextHP, m_textHP);
+        g_path->GetKey(g_strSShip_20, g_strKeyLeaking, m_textLeaking);
+        g_path->GetKey(g_strSShip_21, g_strTextHP, m_textHP);
 
         STATUS_CreateLabel(g_strSShip_22, g_strKeyClass, m_backgroundSurface, &m_labelClass, 0, 0, 1, 0);
         STATUS_CreateLabel(g_strSShip_23, g_strKeySpeedrate, m_backgroundSurface, &m_labelSpeedrate, 0, 0, 1, 0);
@@ -161,8 +161,8 @@ void CSShip::Init()
         m_editShipDesc = STATUS_CreateEdit(g_strSShip_43, g_strEditShipDesc, m_backgroundSurface, 0,
                                            (int)STATUS_EditTextCallback, this, m_wrapper);
         m_editShipDesc->SetLineHeight(m_editShipDesc->m_lineHeight - 2);
-        g_path->GetValue(g_strSShip_44, g_strEditBuyButClass, m_buyButClass);
-        g_path->GetValue(g_strSShip_45, g_strTextGold, m_textGold);
+        g_path->GetKey(g_strSShip_44, g_strEditBuyButClass, m_buyButClass);
+        g_path->GetKey(g_strSShip_45, g_strTextGold, m_textGold);
         unk_1819C = 0;
         unk_18194 = 0;
 
@@ -187,7 +187,7 @@ void CSShip::Init()
         {
             sprintf(m_weapons[iWeapon].m_text, g_strFormatShipyardWeaponKey, iWeapon);
             g_path->ResolveIni(m_weapons[iWeapon].m_text);
-            g_path->ExpandText(m_weapons[iWeapon].m_text);
+            g_path->GetText(m_weapons[iWeapon].m_text);
             m_weapons[iWeapon].m_price = g_data->m_cannons[iWeapon].m_price;
             m_weapons[iWeapon].m_param0 = g_data->m_cannons[iWeapon].m_params[0];
             m_weapons[iWeapon].m_param1 = g_data->m_cannons[iWeapon].m_params[1];
@@ -628,12 +628,12 @@ void __fastcall CSShip::EditShipNameCallback(CEdit *e, CSShip *Temp)
 
             int halfLine;
             int halfCursor;
-            g_uiFont->Measure(e->m_fontName, e->m_fontSize, 1, destination, &halfLine, 0);
+            g_uiFont->MeasureText(e->m_fontName, e->m_fontSize, 1, destination, &halfLine, 0);
 
             int cursorPos = e->m_cursor - (int)(e->m_lines[e->m_activeLine].start - e->m_lines[0].start);
             destination[cursorPos] = 0;
 
-            g_uiFont->Measure(e->m_fontName, e->m_fontSize, 1, destination, &halfCursor, 0);
+            g_uiFont->MeasureText(e->m_fontName, e->m_fontSize, 1, destination, &halfCursor, 0);
 
             STATUS_DrawText(g_uiFont, e->m_fontName, e->m_fontSize, Temp->m_canvasSurface,
                             (int)((double)(halfCursor - halfLine / 2)

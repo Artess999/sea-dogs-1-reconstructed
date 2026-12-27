@@ -861,16 +861,16 @@ int CORE_ACTION::ParseLocation(CORE_LOCATION *out, char *text)
 // 0x10003970 . 0x10003A70: controls.ini table.
 // ---------------------------------------------------------------------------
 
-CORE_CONTROLS::CORE_CONTROLS()
+KEY_TABLE::KEY_TABLE()
 {
-    memset(m_controls, 0xFF, sizeof(m_controls));
+    memset(m_entries, 0xFF, sizeof(m_entries));
     strcpy(m_fileName, g_controlsIniPath);
     Load();
 }
 
-int CORE_CONTROLS::Load()
+int KEY_TABLE::Load()
 {
-    memset(m_controls, 0xFF, sizeof(m_controls));
+    memset(m_entries, 0xFF, sizeof(m_entries));
     char key[256];
     char value[256];
     for (int i = 0; i < 96; ++i)
@@ -879,17 +879,17 @@ int CORE_CONTROLS::Load()
         value[0] = 0;
         GetPrivateProfileStringA(g_controlsSection, key, g_emptyProfileDefault, value, 0x400u, m_fileName);
         if (strlen(value))
-            sscanf(value, g_controlEntryScanFormat, &m_controls[i].key, &m_controls[i].unk_04, &m_controls[i].unk_08,
-                   &m_controls[i].code1, &m_controls[i].code2);
+            sscanf(value, g_controlEntryScanFormat, &m_entries[i].m_type, &m_entries[i].unk_04, &m_entries[i].unk_08,
+                   &m_entries[i].code1, &m_entries[i].code2);
     }
     return 1;
 }
 
-int CORE_CONTROLS::Find(int key, int code)
+dword KEY_TABLE::Find(dword key, dword code)
 {
     for (int i = 0; i < 96; ++i)
     {
-        if (m_controls[i].key == key && (m_controls[i].code1 == code || m_controls[i].code2 == code))
+        if (m_entries[i].m_type == key && (m_entries[i].code1 == code || m_entries[i].code2 == code))
             return i;
     }
     return -1;

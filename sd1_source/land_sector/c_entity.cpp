@@ -86,7 +86,7 @@ dword LAND_SECTOR::Init(void *_API)
         if (!info)
             return 0;
 
-        m_path = new LAND_SECTOR_PATH(g_pathFile, g_pathSubdir, info->language);
+        m_path = new LOCALIZED_PATH(g_pathFile, g_pathSubdir, info->language);
         if (!m_path)
             return 0;
         return 1;
@@ -236,7 +236,7 @@ dword LAND_SECTOR::Execute(dword DeltaTime)
                 g_popupId = m_api->CreateEntityDefault(g_strWspopup_2, 0x200, 0);
                 m_api->Send_Message(14, g_popupId, 0, g_strSs_2, 16, &g_popupParams[0], strlen(g_strGorodCff_4) + 1,
                                     g_strGorodCff_3);
-                m_path->GetKey(g_popupText, m_selectedName);
+                m_path->ResolveKey(g_popupText, m_selectedName);
                 m_api->Send_Message(13, g_popupId, 0, g_strS_2, strlen(g_popupText) + 1, g_popupText);
                 m_api->Send_Message(0x24, g_popupId, 0, g_strLll_2, 0, 300, 300);
             }

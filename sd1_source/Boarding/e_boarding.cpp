@@ -77,7 +77,7 @@ dword CBoarding::Init(void *_api)
         for (int i = timeGetTime() % 0xE7; i > 0; --i)
             rand();
         void *dispatch = m_api->GetCoreInterface(-1);
-        m_keyTable = (CBOARDING_KEY_TABLE *)(VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, 0xBD4, 5, 0, (char *)0);
+        m_keyTable = (KEY_TABLE *)(VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, 0xBD4, 5, 0, (char *)0);
         return 1;
     }
     catch (int e)

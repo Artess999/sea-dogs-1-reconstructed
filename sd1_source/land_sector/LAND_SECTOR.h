@@ -7,6 +7,7 @@
 #include <string.h>
 #include <math.h>
 #include "d_types.h"
+#include "path.h"
 #include "cvector.h"
 #include "idf.h"
 #include "entity.h"
@@ -21,7 +22,6 @@
 #include "engine_views.h"
 #include "LAND_SECTOR_strings.h"
 
-class LAND_SECTOR_PATH;
 class LAND_SECTOR_IDF;
 class LAND_SECTOR;
 
@@ -90,21 +90,6 @@ struct LAND_EFFECT_STATE
 };
 
 // The localized INI path helper. 0x700 bytes.
-class LAND_SECTOR_PATH
-{
-public:
-    LAND_SECTOR_PATH(const char *file, const char *dir, const char *lang);
-    ~LAND_SECTOR_PATH();
-
-    void ResolveIni(char *source);
-    char *GetKey(const char *key);
-    void GetKey(char *buffer, const char *key);
-
-    char m_dir[0x100];       // +0x000
-    char m_key[0x400];       // +0x100
-    char m_ini[0x100];       // +0x500
-    char m_language[0x100];  // +0x600
-};
 
 // One field of a binary IDF record (132 bytes).
 class LAND_SECTOR_IDF
@@ -177,7 +162,7 @@ public:
     SERVICE *m_renderService;       // +0x08C
     SOUND_API *m_soundService;      // +0x090
     dword unk_094;                  // +0x094
-    LAND_SECTOR_PATH *m_path;       // +0x098
+    LOCALIZED_PATH *m_path;         // +0x098
     dword unk_09C;                  // +0x09C
     byte pad_0A0[0x3F0];            // +0x0A0 .. +0x48F
     dword unk_490;                  // +0x490

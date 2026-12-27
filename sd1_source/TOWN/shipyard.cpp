@@ -308,7 +308,7 @@ void TWN_SHIPYARD::Create()
                                    g_uiScaleY);
             sprintf(m_weapons[i].m_name, g_strShipYardWeaponD, i);
             g_townPath->ResolveTemplate(m_weapons[i].m_name);
-            g_townPath->ResolveText(m_weapons[i].m_name);
+            g_townPath->GetText(m_weapons[i].m_name);
 
             strcpy(m_weapons[i].m_filename, g_worldData->m_cannons[i].m_filename);
             m_weapons[i].m_price = g_worldData->m_cannons[i].m_price;
@@ -358,7 +358,7 @@ void TWN_SHIPYARD::Create()
 
     g_townPath->GetRectKey(g_strShipYard_78, g_strShipspriteRect, reinterpret_cast<int *>(&m_shipSpriteRect),
                            g_uiScaleX, g_uiScaleY);
-    g_townPath->GetKeyInto(g_strShipYard_79, g_strShipYardBoatWelcome, m_boatWelcome);
+    g_townPath->GetKey(g_strShipYard_79, g_strShipYardBoatWelcome, m_boatWelcome);
 
     int count = 0;
     if (g_worldData->m_shipCount > 0)

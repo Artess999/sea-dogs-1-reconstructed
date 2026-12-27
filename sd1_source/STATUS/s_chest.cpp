@@ -681,8 +681,8 @@ void CSChest::DrawInventory()
 
         int textWidth;
         int textHeight;
-        g_uiFont->Measure(m_editInventory->m_fontName, m_editInventory->m_fontSize, 1, g_strSampleWicked, &textWidth,
-                          &textHeight);
+        g_uiFont->MeasureText(m_editInventory->m_fontName, m_editInventory->m_fontSize, 1, g_strSampleWicked,
+                              &textWidth, &textHeight);
 
         char source[0x100];
         char buffer[0x100];

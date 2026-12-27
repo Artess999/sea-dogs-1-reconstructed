@@ -4,7 +4,7 @@
 #include "api2d.h"
 
 RansackPath *g_ransackPath = 0;
-RansackFont *g_ransackFont = 0;
+FONT *g_ransackFont = 0;
 VAPI *g_api = 0;
 VAPI_DISPATCH_OBJECT *g_dispatch = 0;
 API2D *g_api2d = 0;

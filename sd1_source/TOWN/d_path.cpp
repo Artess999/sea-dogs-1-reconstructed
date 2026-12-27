@@ -83,12 +83,12 @@ static __inline const char *SplitPathToken(const char *s, char *out, const char 
     return length > 0 ? s + 1 : s;
 }
 
-TWN_PATH::~TWN_PATH()
+LOCALIZED_PATH::~LOCALIZED_PATH()
 {
 }
 
 // 0x1000BB20
-TWN_PATH::TWN_PATH(const char *file, const char *dir, const char *lang)
+LOCALIZED_PATH::LOCALIZED_PATH(const char *file, const char *dir, const char *lang)
 {
     GetCurrentDirectoryA(0xFF, m_dir);
     strcat(m_dir, "\\");
@@ -101,14 +101,14 @@ TWN_PATH::TWN_PATH(const char *file, const char *dir, const char *lang)
     if (lang)
         strcpy(m_language, lang);
 
-    m_interface[0] = 0;
+    m_ini[0] = 0;
     if (lang)
-        sprintf(m_interface, g_strResourceTextsIniInterfaceIni, lang);
+        sprintf(m_ini, g_strResourceTextsIniInterfaceIni, lang);
 }
 
 // 0x1000BC00
 // Expand #key# tokens from the localized interface.ini file.
-void TWN_PATH::ResolveTemplate(char *source)
+void LOCALIZED_PATH::ResolveTemplate(char *source)
 {
     char destination[1024];
     char keyName[1024];
@@ -124,7 +124,7 @@ void TWN_PATH::ResolveTemplate(char *source)
             const char *next = SplitPathToken(p, keyName, &g_templateDelimiter);
             segment = next;
             returned[0] = 0;
-            GetPrivateProfileStringA(g_strIniAppName, keyName, g_templateDefault, returned, 0x400, m_interface);
+            GetPrivateProfileStringA(g_strIniAppName, keyName, g_templateDefault, returned, 0x400, m_ini);
             strcat(destination, returned);
             p = TWN_FindToken(segment, g_templateCloseMarker);
         } while (p);
@@ -135,7 +135,7 @@ void TWN_PATH::ResolveTemplate(char *source)
 }
 
 // 0x1000BD80
-void TWN_PATH::ResolveKey(char *buffer, const char *token)
+void LOCALIZED_PATH::ResolveKey(char *buffer, const char *token)
 {
     if (buffer && token)
     {
@@ -145,19 +145,19 @@ void TWN_PATH::ResolveKey(char *buffer, const char *token)
 }
 
 // 0x1000F270
-void TWN_PATH::ResolveText(char *source)
+void LOCALIZED_PATH::GetText(char *source)
 {
     if (!source)
         return;
     ResolveTemplate(source);
-    strcpy(m_value, source);
+    strcpy(m_key, source);
     int out = 0;
     source[0] = 0;
     unsigned int i = 0;
     do
     {
-        char c = m_value[i];
-        if (c == '\\' && m_value[i + 1] == 'n')
+        char c = m_key[i];
+        if (c == '\\' && m_key[i + 1] == 'n')
         {
             source[out++] = '\n';
             i += 2;
@@ -167,13 +167,13 @@ void TWN_PATH::ResolveText(char *source)
             source[out++] = c;
             ++i;
         }
-    } while (i < strlen(m_value));
+    } while (i < strlen(m_key));
     source[out] = 0;
 }
 
 // 0x1000BDB0
 // Expand @key@ tokens from the main INI file (m_dir).
-void TWN_PATH::ResolveApp(const char *app, char *source)
+void LOCALIZED_PATH::ResolveApp(const char *app, char *source)
 {
     char returned[1024];
     char destination[1024];
@@ -224,7 +224,7 @@ void TWN_PATH::ResolveApp(const char *app, char *source)
 }
 
 // 0x1000eee0
-void TWN_PATH::ReadKey(const char *app, const char *key, char *out)
+void LOCALIZED_PATH::ReadKey(const char *app, const char *key, char *out)
 {
     char expanded[1024];
     GetPrivateProfileStringA(app, key, g_readKeyDefault, out, 0x400, m_dir);
@@ -259,18 +259,18 @@ void TWN_PATH::ReadKey(const char *app, const char *key, char *out)
 }
 
 // 0x1000C130
-char *TWN_PATH::GetKey(const char *app, const char *key)
+char *LOCALIZED_PATH::GetKey(const char *app, const char *key)
 {
     char expanded[1024];
-    GetPrivateProfileStringA(app, key, g_getKeyDefault, m_value, 0x400, m_dir);
-    ResolveTemplate(m_value);
-    ResolveApp(app, m_value);
+    GetPrivateProfileStringA(app, key, g_getKeyDefault, m_key, 0x400, m_dir);
+    ResolveTemplate(m_key);
+    ResolveApp(app, m_key);
     unsigned int out = 0;
     expanded[0] = 0;
-    if (m_value)
+    if (m_key)
     {
-        char *value = m_value;
-        for (unsigned int in = 0; in < strlen(m_value) + 1; ++in)
+        char *value = m_key;
+        for (unsigned int in = 0; in < strlen(m_key) + 1; ++in)
         {
             char c = value[in];
             if (c == '$')
@@ -285,24 +285,24 @@ char *TWN_PATH::GetKey(const char *app, const char *key)
                 expanded[out] = 0;
             }
         }
-        strcpy(m_value, expanded);
+        strcpy(m_key, expanded);
     }
-    return m_value;
+    return m_key;
 }
 
 // 0x1000C250
-void TWN_PATH::GetKeyInto(const char *app, const char *key, char *source)
+void LOCALIZED_PATH::GetKey(const char *app, const char *key, char *source)
 {
     char expanded[1024];
-    GetPrivateProfileStringA(app, key, g_getKeyDefault, m_value, 0x400, m_dir);
-    ResolveTemplate(m_value);
-    ResolveApp(app, m_value);
+    GetPrivateProfileStringA(app, key, g_getKeyDefault, m_key, 0x400, m_dir);
+    ResolveTemplate(m_key);
+    ResolveApp(app, m_key);
     unsigned int outCount = 0;
     expanded[0] = 0;
-    if (m_value)
+    if (m_key)
     {
-        char *value = m_value;
-        for (unsigned int in = 0; in < strlen(m_value) + 1; ++in)
+        char *value = m_key;
+        for (unsigned int in = 0; in < strlen(m_key) + 1; ++in)
         {
             char ch = value[in];
             if (ch == '$')
@@ -317,7 +317,7 @@ void TWN_PATH::GetKeyInto(const char *app, const char *key, char *source)
                 expanded[outCount] = 0;
             }
         }
-        strcpy(m_value, expanded);
+        strcpy(m_key, expanded);
     }
 
     int out = 0;
@@ -325,8 +325,8 @@ void TWN_PATH::GetKeyInto(const char *app, const char *key, char *source)
     source[0] = 0;
     do
     {
-        char c = m_value[i];
-        if (c == '\\' && m_value[i + 1] == 'n')
+        char c = m_key[i];
+        if (c == '\\' && m_key[i + 1] == 'n')
         {
             source[out++] = '\n';
             i += 2;
@@ -336,21 +336,21 @@ void TWN_PATH::GetKeyInto(const char *app, const char *key, char *source)
             source[out++] = c;
             ++i;
         }
-    } while (i < strlen(m_value));
+    } while (i < strlen(m_key));
     source[out] = 0;
     ResolveTemplate(source);
 }
 
 // 0x1000C3B0
-void TWN_PATH::GetRectKey(const char *app, const char *key, int *out, float scaleX, float scaleY)
+void LOCALIZED_PATH::GetRectKey(const char *app, const char *key, int *out, float scaleX, float scaleY)
 {
     char expanded[1024];
-    GetPrivateProfileStringA(app, key, g_getKeyDefault, m_value, 0x400, m_dir);
-    ResolveTemplate(m_value);
-    ResolveApp(app, m_value);
+    GetPrivateProfileStringA(app, key, g_getKeyDefault, m_key, 0x400, m_dir);
+    ResolveTemplate(m_key);
+    ResolveApp(app, m_key);
     unsigned int outCount = 0;
     expanded[0] = 0;
-    char *value = m_value;
+    char *value = m_key;
     if (value)
     {
         unsigned int in = 0;
@@ -371,15 +371,15 @@ void TWN_PATH::GetRectKey(const char *app, const char *key, int *out, float scal
                     expanded[outCount] = 0;
                 }
                 ++in;
-            } while (in < strlen(m_value) + 1);
+            } while (in < strlen(m_key) + 1);
         }
-        strcpy(m_value, expanded);
+        strcpy(m_key, expanded);
     }
     int left;
     int top;
     int width;
     int height;
-    sscanf(m_value, g_strFormatInt4_2, &left, &top, &width, &height);
+    sscanf(m_key, g_strFormatInt4_2, &left, &top, &width, &height);
     out[0] = (int)(left * scaleX);
     out[1] = (int)(top * scaleY);
     out[2] = (int)((width + left) * scaleX);
@@ -387,15 +387,15 @@ void TWN_PATH::GetRectKey(const char *app, const char *key, int *out, float scal
 }
 
 // 0x1000C550
-void TWN_PATH::GetIntList(const char *app, const char *key, int *out, int trailingDest)
+void LOCALIZED_PATH::GetIntList(const char *app, const char *key, int *out, int trailingDest)
 {
     char expanded[1024];
-    GetPrivateProfileStringA(app, key, g_getKeyDefault, m_value, 0x400, m_dir);
-    ResolveTemplate(m_value);
-    ResolveApp(app, m_value);
+    GetPrivateProfileStringA(app, key, g_getKeyDefault, m_key, 0x400, m_dir);
+    ResolveTemplate(m_key);
+    ResolveApp(app, m_key);
     unsigned int outCount = 0;
     expanded[0] = 0;
-    char *value = m_value;
+    char *value = m_key;
     if (value)
     {
         unsigned int in = 0;
@@ -416,9 +416,9 @@ void TWN_PATH::GetIntList(const char *app, const char *key, int *out, int traili
                     expanded[outCount] = 0;
                 }
                 ++in;
-            } while (in < strlen(m_value) + 1);
+            } while (in < strlen(m_key) + 1);
         }
-        strcpy(m_value, expanded);
+        strcpy(m_key, expanded);
     }
     int left;
     int top;
@@ -427,7 +427,7 @@ void TWN_PATH::GetIntList(const char *app, const char *key, int *out, int traili
     // The reference uses the fourth stack argument as the %s destination
     // pointer (callers pass 0 when no trailing token is expected).
     char *trailing = (char *)trailingDest;
-    sscanf(m_value, g_strFormatInt4Str, &left, &top, &width, &height, trailing);
+    sscanf(m_key, g_strFormatInt4Str, &left, &top, &width, &height, trailing);
     out[0] = left;
     out[1] = top;
     out[2] = width + left;

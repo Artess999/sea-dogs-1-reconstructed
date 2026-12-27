@@ -5,26 +5,26 @@
 
 static char g_interfacePathFormat[] = "RESOURCE\\TEXTS\\%s\\INI\\interface.ini";
 
-WSPOPUP_PATH::WSPOPUP_PATH(const char *file, const char *dir, const char *lang)
+LOCALIZED_PATH::LOCALIZED_PATH(const char *file, const char *dir, const char *lang)
 {
-    GetCurrentDirectoryA(0xFF, m_path);
-    strcat(m_path, "\\");
+    GetCurrentDirectoryA(0xFF, m_dir);
+    strcat(m_dir, "\\");
 
     if (dir)
-        strcat(m_path, dir);
+        strcat(m_dir, dir);
 
     if (file)
-        strcat(m_path, file);
+        strcat(m_dir, file);
 
     m_language[0] = 0;
     if (lang)
         strcpy(m_language, lang);
 
-    m_interface[0] = 0;
+    m_ini[0] = 0;
     if (lang)
-        sprintf(m_interface, g_interfacePathFormat, lang);
+        sprintf(m_ini, g_interfacePathFormat, lang);
 }
 
-WSPOPUP_PATH::~WSPOPUP_PATH()
+LOCALIZED_PATH::~LOCALIZED_PATH()
 {
 }

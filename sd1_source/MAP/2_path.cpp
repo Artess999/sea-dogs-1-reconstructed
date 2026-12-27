@@ -4,7 +4,7 @@
 #include <string.h>
 #include "MAP.h"
 
-MAP_PATH::~MAP_PATH()
+LOCALIZED_PATH::~LOCALIZED_PATH()
 {
 }
 
@@ -24,25 +24,25 @@ static __inline char *SplitTemplateToken(const char *source, char *out, const ch
     return remaining > 0 ? (char *)(source + 1) : (char *)source;
 }
 
-MAP_PATH::MAP_PATH(const char *file, const char *dir, const char *lang)
+LOCALIZED_PATH::LOCALIZED_PATH(const char *file, const char *dir, const char *lang)
 {
-    GetCurrentDirectoryA(0xFF, m_path);
-    strcat(m_path, "\\");
+    GetCurrentDirectoryA(0xFF, m_dir);
+    strcat(m_dir, "\\");
     if (dir)
-        strcat(m_path, dir);
+        strcat(m_dir, dir);
     if (file)
-        strcat(m_path, file);
+        strcat(m_dir, file);
 
     m_language[0] = 0;
     if (lang)
         strcpy(m_language, lang);
 
-    m_interface[0] = 0;
+    m_ini[0] = 0;
     if (lang)
-        sprintf(m_interface, g_interfaceIniPathFormat, lang);
+        sprintf(m_ini, g_interfaceIniPathFormat, lang);
 }
 
-void MAP_PATH::ResolveTemplate(char *source)
+void LOCALIZED_PATH::ResolveTemplate(char *source)
 {
     char destination[1024];
     char keyName[1024];
@@ -58,7 +58,7 @@ void MAP_PATH::ResolveTemplate(char *source)
             const char *next = SplitTemplateToken(marker, keyName, g_templateDelimiter);
             segment = next;
             returned[0] = 0;
-            GetPrivateProfileStringA(g_interfaceIniSection, keyName, Default, returned, 0x400, m_interface);
+            GetPrivateProfileStringA(g_interfaceIniSection, keyName, Default, returned, 0x400, m_ini);
             strcat(destination, returned);
             marker = MapFindToken(segment, g_templateEndToken);
         } while (marker);
@@ -68,7 +68,7 @@ void MAP_PATH::ResolveTemplate(char *source)
     }
 }
 
-void MAP_PATH::ResolveApp(const char *app, char *source)
+void LOCALIZED_PATH::ResolveApp(const char *app, char *source)
 {
     char returned[1024];
     char destination[1024];
@@ -84,7 +84,7 @@ void MAP_PATH::ResolveApp(const char *app, char *source)
         strncat(destination, segment, (size_t)(p - segment - 1));
         const char *next = SplitTemplateToken(p, keyName, g_appDelimiter);
         segment = next;
-        GetPrivateProfileStringA(app, keyName, g_empty1, returned, 0x400, m_path);
+        GetPrivateProfileStringA(app, keyName, g_empty1, returned, 0x400, m_dir);
         ResolveTemplate(returned);
         ResolveApp(app, returned);
         unsigned int out = 0;
@@ -118,7 +118,7 @@ void MAP_PATH::ResolveApp(const char *app, char *source)
     strcpy(source, destination);
 }
 
-static __inline void ExpandLanguage(MAP_PATH *path, char *dest, const char *src)
+static __inline void ExpandLanguage(LOCALIZED_PATH *path, char *dest, const char *src)
 {
     char expanded[0x400];
     expanded[0] = 0;
@@ -148,7 +148,7 @@ static __inline void ExpandLanguage(MAP_PATH *path, char *dest, const char *src)
     strcpy(dest, expanded);
 }
 
-void MAP_PATH::GetLocalized(char *buffer, char *key)
+void LOCALIZED_PATH::ResolveKey(char *buffer, const char *key)
 {
     if (buffer && key)
     {
@@ -157,57 +157,57 @@ void MAP_PATH::GetLocalized(char *buffer, char *key)
     }
 }
 
-void MAP_PATH::GetKey(const char *app, const char *key, char *out)
+void LOCALIZED_PATH::GetKey(const char *app, const char *key, char *out)
 {
-    GetPrivateProfileStringA(app, key, g_empty1, out, 0x400, m_path);
+    GetPrivateProfileStringA(app, key, g_empty1, out, 0x400, m_dir);
     ResolveTemplate(out);
     ResolveApp(app, out);
     ExpandLanguage(this, out, out);
 }
 
-char *MAP_PATH::GetKey(const char *app, const char *key)
+char *LOCALIZED_PATH::GetKey(const char *app, const char *key)
 {
-    char *out = m_value;
-    GetPrivateProfileStringA(app, key, g_empty2, out, 0x400, m_path);
+    char *out = m_key;
+    GetPrivateProfileStringA(app, key, g_empty2, out, 0x400, m_dir);
     ResolveTemplate(out);
     ResolveApp(app, out);
     ExpandLanguage(this, out, out);
     return out;
 }
 
-void MAP_PATH::GetText(char *text)
+void LOCALIZED_PATH::GetText(char *text)
 {
     if (text)
     {
         ResolveTemplate(text);
-        strcpy(m_value, text);
+        strcpy(m_key, text);
         text[0] = 0;
         unsigned int writePos = 0;
         unsigned int readPos = 0;
         do
         {
-            if (m_value[readPos] == '\\' && m_value[readPos + 1] == 'n')
+            if (m_key[readPos] == '\\' && m_key[readPos + 1] == 'n')
             {
                 text[writePos++] = '\n';
                 readPos += 2;
             }
             else
             {
-                text[writePos++] = m_value[readPos];
+                text[writePos++] = m_key[readPos];
                 readPos += 1;
             }
-        } while (readPos < strlen(m_value));
+        } while (readPos < strlen(m_key));
         text[writePos] = 0;
     }
 }
 
-void MAP_PATH::WriteKey(const char *app, const char *key, const char *value)
+void LOCALIZED_PATH::WriteKey(const char *app, const char *key, const char *value)
 {
-    WritePrivateProfileStringA(app, key, value, m_path);
-    WritePrivateProfileStringA(0, 0, 0, m_path);
+    WritePrivateProfileStringA(app, key, value, m_dir);
+    WritePrivateProfileStringA(0, 0, 0, m_dir);
 }
 
-void MAP_PATH::GetRectKey(const char *app, const char *key, int *out, float scaleX, float scaleY)
+void LOCALIZED_PATH::GetRectKey(const char *app, const char *key, int *out, float scaleX, float scaleY)
 {
     char *value = GetKey(app, key);
     sscanf(value, g_rectKeyFormat, &out[0], &out[1], &out[2], &out[3]);
@@ -217,7 +217,7 @@ void MAP_PATH::GetRectKey(const char *app, const char *key, int *out, float scal
     out[3] = (int)((float)out[3] * scaleY);
 }
 
-void MAP_PATH::GetPointKey(const char *app, const char *key, int *out, float scaleX, float scaleY)
+void LOCALIZED_PATH::GetPoint(const char *app, const char *key, int *out, float scaleX, float scaleY)
 {
     char *value = GetKey(app, key);
     sscanf(value, g_pointKeyFormat, &out[0], &out[1]);

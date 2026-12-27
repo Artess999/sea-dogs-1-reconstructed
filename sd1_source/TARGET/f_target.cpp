@@ -163,7 +163,7 @@ dword TARGET::Init(void *api)
 
     m_panelTimer = 0;
 
-    m_path = new TARGET_PATH(g_emptySub, g_emptyLogic, info->language);
+    m_path = new LOCALIZED_PATH(g_emptySub, g_emptyLogic, info->language);
 
     strcpy(m_fmtFortGarrison, g_strKeyFortGarrison);
     m_path->ResolveIni(m_fmtFortGarrison);

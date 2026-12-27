@@ -33,7 +33,7 @@ dword MAN::Init(void *api)
     if (!m_extra)
         return 0;
 
-    m_controls = (MAN_CONTROLS *)m_extra->Send_Message(3028, 5, 0, 0);
+    m_controls = (KEY_TABLE *)m_extra->Send_Message(3028, 5, 0, 0);
 
     m_gameInfo = (ENGINE_CONFIG *)m_api->GetGameConfig();
     if (!m_gameInfo)

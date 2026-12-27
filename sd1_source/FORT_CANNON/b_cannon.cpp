@@ -123,7 +123,7 @@ dword FORT_CANNON::Init(void *api)
     if (!game)
         return 0;
 
-    m_path = new FORT_CANNON_PATH(&g_defaultStrings[8], &g_defaultStrings[4], game->language);
+    m_path = new LOCALIZED_PATH(&g_defaultStrings[8], &g_defaultStrings[4], game->language);
     return m_path != 0;
 }
 

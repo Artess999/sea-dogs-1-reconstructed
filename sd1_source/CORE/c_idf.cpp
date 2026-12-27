@@ -32,23 +32,23 @@ int CORE_DIALOG::FindNextAttribute(int start, char **out)
     return -1;
 }
 
-CORE_PATH::CORE_PATH(const char *sub, const char *logic, const char *lang)
+LOCALIZED_PATH::LOCALIZED_PATH(const char *sub, const char *logic, const char *lang)
 {
-    GetCurrentDirectoryA(0xFFu, m_path);
-    strcat(m_path, "\\");
+    GetCurrentDirectoryA(0xFFu, m_dir);
+    strcat(m_dir, "\\");
     if (logic)
-        strcat(m_path, logic);
+        strcat(m_dir, logic);
     if (sub)
-        strcat(m_path, sub);
-    m_lang[0] = 0;
+        strcat(m_dir, sub);
+    m_language[0] = 0;
     if (lang)
-        strcpy(m_lang, lang);
-    m_iniFile[0] = 0;
+        strcpy(m_language, lang);
+    m_ini[0] = 0;
     if (lang)
-        sprintf(m_iniFile, g_interfaceIniPathFormat, lang);
+        sprintf(m_ini, g_interfaceIniPathFormat, lang);
 }
 
-CORE_PATH::~CORE_PATH()
+LOCALIZED_PATH::~LOCALIZED_PATH()
 {
 }
 
@@ -120,7 +120,7 @@ static __inline char *CORE_ExtractIniToken(const char *source, char *out, const 
     return remaining > 0 ? (char *)(source + 1) : (char *)source;
 }
 
-void CORE_PATH::ResolveIni(char *source)
+void LOCALIZED_PATH::ResolveIni(char *source)
 {
     char destination[1024];
     char keyName[1024];
@@ -136,7 +136,7 @@ void CORE_PATH::ResolveIni(char *source)
             const char *next = CORE_ExtractIniToken(marker, keyName, g_iniHashDelimiter2);
             cursor = next;
             returned[0] = 0;
-            GetPrivateProfileStringA(g_interfaceIniSection, keyName, g_defaultIniValue, returned, 0x400u, m_iniFile);
+            GetPrivateProfileStringA(g_interfaceIniSection, keyName, g_defaultIniValue, returned, 0x400u, m_ini);
             strcat(destination, returned);
             marker = CORE_FindDelimiter(cursor, g_iniHashDelimiter3);
         } while (marker);
@@ -146,7 +146,7 @@ void CORE_PATH::ResolveIni(char *source)
     }
 }
 
-void CORE_PATH::ResolveText(char *buffer, const char *key)
+void LOCALIZED_PATH::ResolveKey(char *buffer, const char *key)
 {
     if (buffer && key)
     {

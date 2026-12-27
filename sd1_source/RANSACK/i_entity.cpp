@@ -108,7 +108,7 @@ dword RansackEntity::Init(void *api)
     g_worldData = new RansackWorld;
     g_worldData->CheckAll();
 
-    g_ransackFont = new RansackFont(g_api, g_api2d);
+    g_ransackFont = new FONT(g_api, g_api2d);
     g_ransackFont->m_scale = g_uiScaleY;
 
     void *transferMem = ::operator new(0xFA4C);

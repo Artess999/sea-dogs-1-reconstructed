@@ -2,12 +2,11 @@
 #include <string.h>
 #include "SQUAD_CONTROL.h"
 
-int SQC_KEY_TABLE::Find(dword eventType, dword keyCode)
+dword KEY_TABLE::Find(dword type, dword code)
 {
     for (int i = 0; i < 96; ++i)
     {
-        if (m_keys[i].m_eventType == eventType
-            && (m_keys[i].m_primaryKey == keyCode || m_keys[i].m_secondaryKey == keyCode))
+        if (m_entries[i].m_type == type && (m_entries[i].code1 == code || m_entries[i].code2 == code))
             return i;
     }
     return -1;

@@ -3,7 +3,9 @@
 
 #include <windows.h>
 #include "d_types.h"
+#include "path.h"
 #include "face.h"
+#include "panel.h"
 #include "idf.h"
 #include "api2d.h"
 #include "entity.h"
@@ -31,39 +33,9 @@ struct WSPOPUP_VIEW
     long bottom;        // +0x3C
 };
 
-// One vertex of the six-vertex panel quads (same shape as the other WS
-// controls' WS_FACE).
-// handle and three rectangles. 0xF8 bytes.
-class WSPOPUP_PANEL
-{
-public:
-    WSPOPUP_PANEL();
-
-    dword Setup(long handle, RECT rect, SERVICE *owner);
-    dword SetupTextured(long texture, RECT destRect, SERVICE *owner, RECT textureRect, RECT sourceRect);
-    void SetRect(RECT *rect);
-
-    SERVICE *m_owner;         // +0x000
-    TEXTURED_FACE m_face[6];  // +0x004 .. +0x0C3
-    long m_handle;            // +0x0C4
-    RECT m_destRect;          // +0x0C8 .. +0x0D7
-    RECT m_textureRect;       // +0x0D8 .. +0x0E7
-    RECT m_sourceRect;        // +0x0E8 .. +0x0F7
-};
-
 // The path helper allocated by the font manager: current directory plus the
 // INI directory and file name, the localized interface.ini path and the
 // language token. 0x700 bytes.
-class WSPOPUP_PATH
-{
-public:
-    WSPOPUP_PATH(const char *file, const char *dir, const char *lang);
-    ~WSPOPUP_PATH();
-
-    char m_path[0x500];       // +0x000 .. +0x4FF
-    char m_interface[0x100];  // +0x500 .. +0x5FF
-    char m_language[0x100];   // +0x600 .. +0x6FF
-};
 
 // One field of an IDF record (132 bytes).
 class WSPOPUP_IDF
@@ -127,7 +99,7 @@ public:
     long unk_28;                        // +0x00028
     long unk_2C;                        // +0x0002C
     long unk_30;                        // +0x00030
-    WSPOPUP_PATH *m_path;               // +0x00034
+    LOCALIZED_PATH *m_path;             // +0x00034
     byte unk_38[0x108];                 // +0x00038 .. +0x0013F
     WSPOPUP_FONT_ENTRY m_entries[195];  // +0x00140 .. +0x9F0A3
     byte m_tail[0xC04];                 // +0x9F164 .. +0x9FD67
@@ -203,7 +175,7 @@ public:
     long m_timePos;           // +0x4320
     long m_scrollNotify;      // +0x4324
     long m_panelTexture;      // +0x4328
-    WSPOPUP_PANEL m_panel;    // +0x432C .. +0x4423
+    PANEL m_panel;            // +0x432C .. +0x4423
     RECT m_panelRect;         // +0x4424 .. +0x4433
 };
 

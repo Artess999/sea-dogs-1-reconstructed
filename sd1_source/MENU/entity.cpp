@@ -35,7 +35,7 @@ MenuEntity::~MenuEntity()
 
     if (g_mainMenuWindow)
         delete g_mainMenuWindow;
-    MenuPath *menuPath = g_menuPath;
+    LOCALIZED_PATH *menuPath = g_menuPath;
     if (menuPath)
     {
         MenuEmptyCallback(menuPath);
@@ -119,14 +119,14 @@ dword MenuEntity::Init(void *api)
         return 0;
     }
 
-    g_menuPath = new MenuPath(Buffer, g_menuExtraDir, reinterpret_cast<ENGINE_CONFIG *>(g_gameInfo)->language);
+    g_menuPath = new LOCALIZED_PATH(Buffer, g_menuExtraDir, reinterpret_cast<ENGINE_CONFIG *>(g_gameInfo)->language);
     g_menuPath->ReadKey(g_strCommon, g_strPath, g_pathPrefix);
     m_cursorImage = (dword)LoadImageCached(g_menuPath->GetKey(g_strCommon_2, g_strCursor), g_pathPrefix);
 
     g_menuWorld = new MenuWorld;
     g_menuWorld->CheckAll();
 
-    g_menuFont = new MenuFont(g_vapi, g_api2d);
+    g_menuFont = new FONT(g_vapi, g_api2d);
     g_menuFont->m_scale = g_uiScaleY;
 
     g_mainMenuWindow = new MainMenuWindow;

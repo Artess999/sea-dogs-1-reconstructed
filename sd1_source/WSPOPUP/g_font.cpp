@@ -27,7 +27,7 @@ WSPOPUP_FONT::WSPOPUP_FONT(VAPI *api, void *api2d)
     m_api2d = (API2D *)m_api->GetService(m_api->GetLayerId(), 1);
     if (m_api && m_api2d)
     {
-        m_path = new WSPOPUP_PATH(g_fontsIni, g_resourceIni, g_language);
+        m_path = new LOCALIZED_PATH(g_fontsIni, g_resourceIni, g_language);
         m_count = 0;
         m_scale = 1.0f;
         m_surface = m_api2d->CreateSprite(&surfaceRect);

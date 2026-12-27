@@ -71,7 +71,7 @@ char g_punctuation[] = ".,;:\"'()^%$!?<>&";
 char g_tagSeparators[4] = {'\n', '\r', ' ', '\t'};
 char g_exit[] = "exit";
 
-DT_PATH *g_path = 0;
+LOCALIZED_PATH *g_path = 0;
 char g_dialogPath[0x104];
 char g_emptyStrings[16];
 char g_linkText[0x104];
@@ -260,7 +260,7 @@ dword DIALOG_TERMINAL::Init(void *api_)
     if (!info)
         return 0;
 
-    g_path = new DT_PATH(&g_emptyStrings[4], &g_emptyStrings[0], info->language);
+    g_path = new LOCALIZED_PATH(&g_emptyStrings[4], &g_emptyStrings[0], info->language);
     m_scale = (float)m_screenH * 0.0016666667f;
 
     if (!idf.Open(g_idfFileName))
@@ -318,7 +318,7 @@ dword DIALOG_TERMINAL::Init(void *api_)
 
     idf.Close();
 
-    DT_PATH *fontsPath = new DT_PATH(g_fontsIni, &g_emptyStrings[12], &g_emptyStrings[8]);
+    LOCALIZED_PATH *fontsPath = new LOCALIZED_PATH(g_fontsIni, &g_emptyStrings[12], &g_emptyStrings[8]);
     if (!fontsPath)
         return 0;
 
@@ -388,7 +388,7 @@ dword DIALOG_TERMINAL::Init(void *api_)
     m_scrollDownHeld = 0;
     m_api->SetCurrentFontPage((dword)m_font);
 
-    g_path->GetKey(m_dtNextText, g_dtNext);
+    g_path->ResolveKey(m_dtNextText, g_dtNext);
     int nextW = (int)m_api->MeasureCurrentText(m_dtNextText) + 8;
     int nextH = m_lineHeight + 2;
     int nextCX = (int)((float)m_screenW - (float)m_screenW * 0.065f);
@@ -398,7 +398,7 @@ dword DIALOG_TERMINAL::Init(void *api_)
     m_btnNext.top = nextCY - nextH / 2;
     m_btnNext.bottom = nextH / 2 + nextCY;
 
-    g_path->GetKey(m_dtPrevText, g_dtPrev);
+    g_path->ResolveKey(m_dtPrevText, g_dtPrev);
     int prevW = (int)m_api->MeasureCurrentText(m_dtPrevText);
     int prevH = m_lineHeight + 2;
     int prevCX = (int)((float)m_screenW - (float)m_screenW * 0.065f);

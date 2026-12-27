@@ -4,6 +4,7 @@
 #include <windows.h>
 #include <stdlib.h>
 #include "d_types.h"
+#include "path.h"
 #include "game_data.h"
 #include "engine_config.h"
 #include "engine_views.h"
@@ -48,20 +49,6 @@ double __stdcall CalcAngle(float sourceX, float sourceY, float targetX, float ta
 // ---------------------------------------------------------------------------
 // Path / INI helper (0x700 bytes).
 // ---------------------------------------------------------------------------
-class ABORDAGE_LOADER_PATH
-{
-public:
-    ABORDAGE_LOADER_PATH(const char *pathSuffix, const char *pathPrefix, const char *languageName);
-    ~ABORDAGE_LOADER_PATH();
-
-    dword GetIniString(const char *appName, const char *keyName, char *output);
-    void ResolveIni(char *source);
-
-    char m_dir[0x100];       // +0x000 .. +0x0FF
-    char m_key[0x400];       // +0x100 .. +0x4FF
-    char m_ini[0x100];       // +0x500 .. +0x5FF
-    char m_language[0x100];  // +0x600 .. +0x6FF
-};
 
 // ---------------------------------------------------------------------------
 // World data loader (0x34C8C bytes): an IDF reader followed by the loaded
@@ -139,7 +126,7 @@ public:
     SOUND_API *m_soundService;         // +0x338E4
     byte unk_338E8[0x10];              // +0x338E8 .. +0x338F7
     int active;                        // +0x338F8
-    ABORDAGE_LOADER_PATH *path;        // +0x338FC
+    LOCALIZED_PATH *path;              // +0x338FC
     RECT spriteRect;                   // +0x33900 .. +0x3390F (sprite size rect)
     dword lastTick;                    // +0x33910
     dword unk_33914;                   // +0x33914

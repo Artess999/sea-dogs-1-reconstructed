@@ -1,7 +1,7 @@
 // reccmp catalogue for ISLAND.
 // Nameref markers only: not compiled and in no project, so line data is untouched.
 // Addresses are the reference image's. The module function set comes from
-// tools/recon/ref_inventory.py plus the one-byte empty ISLAND_PATH destructor
+// tools/recon/ref_inventory.py plus the one-byte empty LOCALIZED_PATH destructor
 // at 0x10001210 (IDA nullsub_1, called by ISLAND::~ISLAND).
 
 // FUNCTION: ISLAND 0x10001000 SYMBOL
@@ -29,13 +29,13 @@
 // FUNCTION: ISLAND 0x10001150
 // FindMarker
 // FUNCTION: ISLAND 0x10001210 SYMBOL
-// ??1ISLAND_PATH@@QAE@XZ
+// ??1LOCALIZED_PATH@@QAE@XZ
 // FUNCTION: ISLAND 0x10001220 SYMBOL
-// ??0ISLAND_PATH@@QAE@PBD00@Z
+// ??0LOCALIZED_PATH@@QAE@PBD00@Z
 // FUNCTION: ISLAND 0x10001300 SYMBOL
-// ?ResolveIni@ISLAND_PATH@@QAEXPAD@Z
+// ?ResolveIni@LOCALIZED_PATH@@QAEXPAD@Z
 // FUNCTION: ISLAND 0x10001480 SYMBOL
-// ?GetKey@ISLAND_PATH@@QAEPADPBD@Z
+// ?GetKey@LOCALIZED_PATH@@QAEPADPBD@Z
 // FUNCTION: ISLAND 0x100014c0 SYMBOL
 // ?CreateEntity@@YAPAVEntity@@PAD@Z
 // FUNCTION: ISLAND 0x10001520 SYMBOL

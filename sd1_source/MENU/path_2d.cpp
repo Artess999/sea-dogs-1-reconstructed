@@ -14,26 +14,26 @@ void __fastcall MenuEmptyCallback(void *)
 }
 
 // ---------------------------------------------------------------------------
-// MenuPath
+// LOCALIZED_PATH
 // ---------------------------------------------------------------------------
 
 // 0x1000EF00
-MenuPath::MenuPath(const char *file, const char *dir, const char *lang)
+LOCALIZED_PATH::LOCALIZED_PATH(const char *file, const char *dir, const char *lang)
 {
-    GetCurrentDirectoryA(0xFF, m_file);
-    strcat(m_file, "\\");
+    GetCurrentDirectoryA(0xFF, m_dir);
+    strcat(m_dir, "\\");
     if (dir)
-        strcat(m_file, dir);
+        strcat(m_dir, dir);
     if (file)
-        strcat(m_file, file);
+        strcat(m_dir, file);
 
     m_language[0] = 0;
     if (lang)
         strcpy(m_language, lang);
 
-    m_interface[0] = 0;
+    m_ini[0] = 0;
     if (lang)
-        sprintf(m_interface, g_strResourceTextsSIniInterfaceIni, lang);
+        sprintf(m_ini, g_strResourceTextsSIniInterfaceIni, lang);
 }
 
 static __inline char *SplitTemplateToken(const char *source, char *out, const char *delim)
@@ -53,7 +53,7 @@ static __inline char *SplitTemplateToken(const char *source, char *out, const ch
 }
 
 // 0x1000EFE0
-void MenuPath::ResolveTemplate(char *source)
+void LOCALIZED_PATH::ResolveTemplate(char *source)
 {
     char destination[1024];
     char keyName[1024];
@@ -70,7 +70,7 @@ void MenuPath::ResolveTemplate(char *source)
             const char *next = SplitTemplateToken(p, keyName, g_strTemplateCloseMarker);
             segment = next;
             returned[0] = 0;
-            GetPrivateProfileStringA(g_strIniAppName, keyName, g_strDefaultProfileValue, returned, 0x400, m_interface);
+            GetPrivateProfileStringA(g_strIniAppName, keyName, g_strDefaultProfileValue, returned, 0x400, m_ini);
             strcat(destination, returned);
             p = FindLayoutToken(segment, g_strNextTemplateOpenMarker);
         } while (p);
@@ -81,14 +81,14 @@ void MenuPath::ResolveTemplate(char *source)
 }
 
 // 0x1000F160
-char *MenuPath::GetKeyByName(const char *name)
+char *LOCALIZED_PATH::GetKeyByName(const char *name)
 {
-    char *result = m_value;
-    m_value[0] = 0;
+    char *result = m_key;
+    m_key[0] = 0;
     if (name)
     {
-        sprintf(m_value, g_strS_2, name);
-        ResolveTemplate(m_value);
+        sprintf(m_key, g_strS_2, name);
+        ResolveTemplate(m_key);
     }
     return result;
 }
@@ -96,7 +96,8 @@ char *MenuPath::GetKeyByName(const char *name)
 // 0x1000F1A0
 #pragma warning(push)
 #pragma warning(disable : 4716)
-const char *MenuPath::ResolveApp(const char *app, char *source)
+
+void LOCALIZED_PATH::ResolveApp(const char *app, char *source)
 {
     char returned[1024];
     char destination[1024];
@@ -113,7 +114,7 @@ const char *MenuPath::ResolveApp(const char *app, char *source)
             strncat(destination, segment, (size_t)(p - segment - 1));
             const char *next = SplitTemplateToken(p, keyName, (const char *)&g_appTokenDelimiter);
             segment = next;
-            GetPrivateProfileStringA(app, keyName, (const char *)g_readKeyDefault, returned, 0x400, m_file);
+            GetPrivateProfileStringA(app, keyName, (const char *)g_readKeyDefault, returned, 0x400, m_dir);
             ResolveTemplate(returned);
             ResolveApp(app, returned);
             unsigned int out = 0;
@@ -153,11 +154,11 @@ const char *MenuPath::ResolveApp(const char *app, char *source)
 #pragma warning(pop)
 
 // 0x1000F410
-void MenuPath::ReadKey(const char *app, const char *key, char *out)
+void LOCALIZED_PATH::ReadKey(const char *app, const char *key, char *out)
 {
     char expanded[1024];
 
-    GetPrivateProfileStringA(app, key, (const char *)g_readKeyDefault, out, 0x400, m_file);
+    GetPrivateProfileStringA(app, key, (const char *)g_readKeyDefault, out, 0x400, m_dir);
     ResolveTemplate(out);
     ResolveApp(app, out);
     unsigned int outCount = 0;
@@ -189,12 +190,12 @@ void MenuPath::ReadKey(const char *app, const char *key, char *out)
 }
 
 // 0x1000F520
-char *MenuPath::GetKey(const char *app, const char *key)
+char *LOCALIZED_PATH::GetKey(const char *app, const char *key)
 {
     char expanded[1024];
-    char *value = m_value;
+    char *value = m_key;
 
-    GetPrivateProfileStringA(app, key, (const char *)g_getKeyDefault, value, 0x400, m_file);
+    GetPrivateProfileStringA(app, key, (const char *)g_getKeyDefault, value, 0x400, m_dir);
     ResolveTemplate(value);
     ResolveApp(app, value);
     unsigned int out = 0;
@@ -227,12 +228,12 @@ char *MenuPath::GetKey(const char *app, const char *key)
 }
 
 // 0x1000F640
-void MenuPath::GetKeyCopy(const char *app, const char *key, char *out)
+void LOCALIZED_PATH::GetKey(const char *app, const char *key, char *out)
 {
     char expanded[1024];
-    char *value = m_value;
+    char *value = m_key;
 
-    GetPrivateProfileStringA(app, key, (const char *)g_getKeyDefault, value, 0x400, m_file);
+    GetPrivateProfileStringA(app, key, (const char *)g_getKeyDefault, value, 0x400, m_dir);
     ResolveTemplate(value);
     ResolveApp(app, value);
     unsigned int outCount = 0;
@@ -267,8 +268,8 @@ void MenuPath::GetKeyCopy(const char *app, const char *key, char *out)
     out[0] = 0;
     do
     {
-        char c = m_value[i];
-        if (c == '\\' && m_value[i + 1] == 'n')
+        char c = m_key[i];
+        if (c == '\\' && m_key[i + 1] == 'n')
         {
             out[dst++] = '\n';
             i += 2;
@@ -278,25 +279,25 @@ void MenuPath::GetKeyCopy(const char *app, const char *key, char *out)
             out[dst++] = c;
             ++i;
         }
-    } while (i < strlen(m_value));
+    } while (i < strlen(m_key));
     out[dst] = 0;
     ResolveTemplate(out);
 }
 
 // 0x1000F7A0
-void MenuPath::GetText(char *source)
+void LOCALIZED_PATH::GetText(char *source)
 {
     if (source)
     {
         ResolveTemplate(source);
-        strcpy(m_value, source);
+        strcpy(m_key, source);
         int dst = 0;
         source[0] = 0;
         unsigned int i = 0;
         do
         {
-            char c = m_value[i];
-            if (c == '\\' && m_value[i + 1] == 'n')
+            char c = m_key[i];
+            if (c == '\\' && m_key[i + 1] == 'n')
             {
                 source[dst++] = '\n';
                 i += 2;
@@ -306,25 +307,25 @@ void MenuPath::GetText(char *source)
                 source[dst++] = c;
                 ++i;
             }
-        } while (i < strlen(m_value));
+        } while (i < strlen(m_key));
         source[dst] = 0;
     }
 }
 
 // 0x1000F830
-BOOL MenuPath::WriteKey(const char *app, const char *key, const char *value)
+void LOCALIZED_PATH::WriteKey(const char *app, const char *key, const char *value)
 {
-    WritePrivateProfileStringA(app, key, value, m_file);
-    return WritePrivateProfileStringA(0, 0, 0, m_file);
+    WritePrivateProfileStringA(app, key, value, m_dir);
+    WritePrivateProfileStringA(0, 0, 0, m_dir);
 }
 
 // 0x1000F860
-int MenuPath::GetInt(const char *app, const char *key, int *out)
+int LOCALIZED_PATH::GetInt(const char *app, const char *key, int *out)
 {
     char expanded[1024];
-    char *value = m_value;
+    char *value = m_key;
 
-    GetPrivateProfileStringA(app, key, (const char *)g_getKeyDefault, value, 0x400, m_file);
+    GetPrivateProfileStringA(app, key, (const char *)g_getKeyDefault, value, 0x400, m_dir);
     ResolveTemplate(value);
     ResolveApp(app, value);
     unsigned int outCount = 0;
@@ -352,12 +353,12 @@ int MenuPath::GetInt(const char *app, const char *key, int *out)
 }
 
 // 0x1000F990
-int *MenuPath::GetIntList(const char *app, const char *key, int *out)
+int *LOCALIZED_PATH::GetIntList(const char *app, const char *key, int *out)
 {
     char expanded[1024];
-    char *value = m_value;
+    char *value = m_key;
 
-    GetPrivateProfileStringA(app, key, (const char *)g_getKeyDefault, value, 0x400, m_file);
+    GetPrivateProfileStringA(app, key, (const char *)g_getKeyDefault, value, 0x400, m_dir);
     ResolveTemplate(value);
     ResolveApp(app, value);
     unsigned int outCount = 0;
@@ -394,12 +395,12 @@ int *MenuPath::GetIntList(const char *app, const char *key, int *out)
 }
 
 // 0x1000FAE0
-void MenuPath::GetRect(const char *app, const char *key, RECT *out, float sx, float sy)
+void LOCALIZED_PATH::GetRect(const char *app, const char *key, RECT *out, float sx, float sy)
 {
     char expanded[1024];
-    char *value = m_value;
+    char *value = m_key;
 
-    GetPrivateProfileStringA(app, key, (const char *)g_getKeyDefault, value, 0x400, m_file);
+    GetPrivateProfileStringA(app, key, (const char *)g_getKeyDefault, value, 0x400, m_dir);
     ResolveTemplate(value);
     ResolveApp(app, value);
     unsigned int outCount = 0;
@@ -435,12 +436,12 @@ void MenuPath::GetRect(const char *app, const char *key, RECT *out, float sx, fl
 }
 
 // 0x1000FC80
-void MenuPath::GetPoint(const char *app, const char *key, int *out, float sx, float sy)
+void LOCALIZED_PATH::GetPoint(const char *app, const char *key, int *out, float sx, float sy)
 {
     char expanded[1024];
-    char *value = m_value;
+    char *value = m_key;
 
-    GetPrivateProfileStringA(app, key, (const char *)g_getKeyDefault, value, 0x400, m_file);
+    GetPrivateProfileStringA(app, key, (const char *)g_getKeyDefault, value, 0x400, m_dir);
     ResolveTemplate(value);
     ResolveApp(app, value);
     unsigned int outCount = 0;

@@ -13,7 +13,7 @@
 // tail that holds glyphs 251..255 of the last entry and the font count.
 // ---------------------------------------------------------------------------
 
-MenuFont::MenuFont(VAPI *api, API2D *)
+FONT::FONT(VAPI *api, API2D *)
 {
     RECT rc;
     rc.left = 0;
@@ -25,8 +25,8 @@ MenuFont::MenuFont(VAPI *api, API2D *)
     m_api2d = reinterpret_cast<API2D *>(m_api->GetService(m_api->GetLayerId(), 1));
     if (m_api && m_api2d)
     {
-        m_path = new MenuPath(g_strFontsIni, g_strResourceIni_3, (const char *)g_fontLanguage);
-        m_tail.fontCount = 0;
+        m_path = new LOCALIZED_PATH(g_strFontsIni, g_strResourceIni_3, (const char *)g_fontLanguage);
+        m_tail.m_fontCount = 0;
         m_scale = 1.0f;
         m_surface = m_api2d->CreateSprite(&rc);
         m_hdc = m_api2d->GetSpriteDC(m_surface);
@@ -42,22 +42,22 @@ MenuFont::MenuFont(VAPI *api, API2D *)
     }
 }
 
-MenuFont::~MenuFont()
+FONT::~FONT()
 {
-    for (int i = 0; i < m_tail.fontCount; ++i)
+    for (int i = 0; i < m_tail.m_fontCount; ++i)
         DeleteObject(m_fonts[i].font);
     m_api2d->ReleaseSpriteDC(m_surface, m_hdc);
     m_api2d->ReleaseSprite(m_surface);
-    MenuPath *path = m_path;
+    LOCALIZED_PATH *path = (LOCALIZED_PATH *)m_path;
     if (path)
     {
         MenuEmptyCallback(path);
         operator delete(path);
     }
-    m_tail.fontCount = 0;
+    m_tail.m_fontCount = 0;
 }
 
-int MenuFont::GetFont(char *faceName, int size)
+int FONT::GetFont(char *faceName, int size)
 {
     float userScale = 1.0f;
     float scale = m_scale;
@@ -72,15 +72,15 @@ int MenuFont::GetFont(char *faceName, int size)
     ENGINE_CONFIG *info = reinterpret_cast<ENGINE_CONFIG *>(m_api->GetGameConfig());
     if (info)
     {
-        sscanf(m_path->GetKey(info->language, faceName), g_strFormatFontSpec, &userScale, &cWeight, &charset,
-               pszFaceName);
+        sscanf(((LOCALIZED_PATH *)m_path)->GetKey(info->language, faceName), g_strFormatFontSpec, &userScale, &cWeight,
+               &charset, pszFaceName);
     }
 
     int height = (int)(size * scale * userScale);
     int index = 0;
-    if (m_tail.fontCount > 0)
+    if (m_tail.m_fontCount > 0)
     {
-        for (; index < m_tail.fontCount; ++index)
+        for (; index < m_tail.m_fontCount; ++index)
         {
             if (m_fonts[index].height == height && _strcmpi(faceName, m_fonts[index].faceName) == 0)
                 return index;
@@ -110,16 +110,16 @@ int MenuFont::GetFont(char *faceName, int size)
     m_fonts[index].glyphs[10].cx = 0;
     m_fonts[index].glyphs[13].cx = 0;
     SelectObject(m_hdc, oldFont);
-    ++m_tail.fontCount;
+    ++m_tail.m_fontCount;
     return index;
 }
 
-int MenuFont::GetFontId(const char *faceName, int size)
+int FONT::GetFontId(const char *faceName, int size)
 {
     return GetFont((char *)faceName, size);
 }
 
-int *MenuFont::MeasureFont(int fontId, const char *str, int *outWidth, int *outHeight)
+int *FONT::MeasureFont(int fontId, const char *str, int *outWidth, int *outHeight)
 {
     int width = 0;
     if (m_fonts[fontId].bold)
@@ -136,7 +136,7 @@ int *MenuFont::MeasureFont(int fontId, const char *str, int *outWidth, int *outH
     return outHeight;
 }
 
-int *MenuFont::MeasureText(char *faceName, int size, int, const char *chars, int *outWidth, int *outHeight)
+int *FONT::MeasureText(char *faceName, int size, int, const char *chars, int *outWidth, int *outHeight)
 {
     int fontId = GetFont(faceName, size);
     int width = 0;
@@ -154,7 +154,7 @@ int *MenuFont::MeasureText(char *faceName, int size, int, const char *chars, int
     return outHeight;
 }
 
-void MenuFont::BlendSurfaces(int destSurface, int sourceSurface)
+void FONT::BlendSurfaces(int destSurface, int sourceSurface)
 {
     dword *srcPixels = (dword *)m_api2d->LockSprite(sourceSurface);
     g_srcPitch = m_api2d->GetSpriteRect(sourceSurface, 0);
@@ -293,7 +293,7 @@ void MenuFont::BlendSurfaces(int destSurface, int sourceSurface)
     m_api2d->UnlockSprite(sourceSurface, srcPixels);
 }
 
-void MenuFont::ClipBlit(int surface, RECT *sourceRect, RECT *destRect)
+void FONT::ClipBlit(int surface, RECT *sourceRect, RECT *destRect)
 {
     if (surface < 0)
         return;
@@ -335,7 +335,7 @@ void MenuFont::ClipBlit(int surface, RECT *sourceRect, RECT *destRect)
 // ---------------------------------------------------------------------------
 // Text drawing (0x10010FB0).
 // ---------------------------------------------------------------------------
-LONG __cdecl MenuDrawText(MenuFont *font, char *face, int size, int surface, int x, int y, int flags, int flags2,
+LONG __cdecl MenuDrawText(FONT *font, char *face, int size, int surface, int x, int y, int flags, int flags2,
                           COLORREF color, const char *fmt, ...)
 {
     int fontId;

@@ -69,11 +69,11 @@ void CLogBook::Init()
         strcpy(next->m_title, g_strPage1);
         strcpy(prev->m_title, g_strPage1_0);
 
-        g_path->GetValue(g_strSStuff_5, g_strKeyLoyal, m_marqueText[MARQUE_LOYAL]);
-        g_path->GetValue(g_strSStuff_6, g_strKeyNeutral, m_marqueText[MARQUE_NEUTRAL]);
-        g_path->GetValue(g_strSStuff_7, g_strKeyHostile, m_marqueText[MARQUE_HOSTILE]);
-        g_path->GetValue(g_strSStuff_8, g_strKeyAccepted, m_marqueText[MARQUE_ACCEPTED]);
-        g_path->GetValue(g_strSStuff_9, g_strKeyNotAccepted, m_marqueText[MARQUE_NOT_ACCEPTED]);
+        g_path->GetKey(g_strSStuff_5, g_strKeyLoyal, m_marqueText[MARQUE_LOYAL]);
+        g_path->GetKey(g_strSStuff_6, g_strKeyNeutral, m_marqueText[MARQUE_NEUTRAL]);
+        g_path->GetKey(g_strSStuff_7, g_strKeyHostile, m_marqueText[MARQUE_HOSTILE]);
+        g_path->GetKey(g_strSStuff_8, g_strKeyAccepted, m_marqueText[MARQUE_ACCEPTED]);
+        g_path->GetKey(g_strSStuff_9, g_strKeyNotAccepted, m_marqueText[MARQUE_NOT_ACCEPTED]);
 
         char buffer[256];
         for (int i = 0; i < 4; ++i)
@@ -212,7 +212,7 @@ void CLogBook::ListPages(char *t)
         int linesPerPage;
         int maxWidth;
         int linesLeft;
-        STATUS_GLYPH *glyphs;
+        FONT_GLYPH *glyphs;
         char *scan = t;
         linesPerPage = m_editPage1->m_visibleLines;
         maxWidth = 2 * (m_editPage1->m_rect.right - m_editPage1->m_rect.left) - 0x14;

@@ -34,12 +34,11 @@ int __stdcall BoardingStrHash(const char *text)
     return result;
 }
 
-int CBOARDING_KEY_TABLE::Find(int eventType, int keyCode)
+dword KEY_TABLE::Find(dword type, dword code)
 {
     for (int i = 0; i < 96; ++i)
     {
-        if (m_keys[i].eventType == (dword)eventType
-            && (m_keys[i].primaryKey == (dword)keyCode || m_keys[i].secondaryKey == (dword)keyCode))
+        if (m_entries[i].m_type == type && (m_entries[i].code1 == code || m_entries[i].code2 == code))
             return i;
     }
     return -1;

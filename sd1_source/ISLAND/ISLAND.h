@@ -4,6 +4,7 @@
 #include <windows.h>
 #include <stdlib.h>
 #include "d_types.h"
+#include "path.h"
 #include "idf.h"
 #include "entity.h"
 #include "message.h"
@@ -16,20 +17,6 @@ class ISLAND_FORT_DATA;
 
 // The localized INI path helper: current-directory path, scratch key buffer,
 // localized interface.ini path and the language token. 0x700 bytes.
-class ISLAND_PATH
-{
-public:
-    ISLAND_PATH(const char *file, const char *dir, const char *lang);
-    ~ISLAND_PATH();
-
-    void ResolveIni(char *source);
-    char *GetKey(const char *key);
-
-    char m_dir[0x100];       // +0x000 .. +0x0FF
-    char m_key[0x400];       // +0x100 .. +0x4FF
-    char m_ini[0x100];       // +0x500 .. +0x5FF
-    char m_language[0x100];  // +0x600 .. +0x6FF
-};
 
 // The shared entity base: one 0x158-byte block, identical layout to the other
 // v1 entity bases.
@@ -327,7 +314,7 @@ public:
     SOUND_API *m_soundService;     // +0x160
     dword unk_164;                 // +0x164
     long m_islandId;               // +0x168
-    ISLAND_PATH *m_path;           // +0x16C
+    LOCALIZED_PATH *m_path;        // +0x16C
     char m_modelsDir[0x100];       // +0x170 .. +0x26F
     char m_modelsID[0x104];        // +0x270 .. +0x373
     ISLAND_MODEL *m_models;        // +0x374
