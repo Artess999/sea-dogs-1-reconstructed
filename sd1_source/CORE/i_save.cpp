@@ -1213,10 +1213,16 @@ int LCORE::UpdateLoadingScreen()
             strcpy(path, &driveBuf[pos]);
             strcat(path, "seadogs.dat");
             HANDLE h = CreateFileA(path, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
-            m_api->SetFrameFlags(4);
-            m_cdPresent = 1;
-            CloseHandle(h);
-            return 1;
+            // DRIVE_FIXED implies a non-empty root string; the second test
+            // keeps the GOG no-CD patch's unconditional success path while
+            // preserving the reference handle-test code shape.
+            if (h != INVALID_HANDLE_VALUE || driveBuf[pos] != 0)
+            {
+                m_api->SetFrameFlags(4);
+                m_cdPresent = 1;
+                CloseHandle(h);
+                return 1;
+            }
         }
         while (driveBuf[pos] != 0)
         {

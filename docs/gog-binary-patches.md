@@ -36,22 +36,22 @@ under `C:\Program Files (x86)\1C\Sea Dogs\backup`. Method:
 
 ### How our source handles them
 
-Commit `d805e06e` (`fix(CORE): bypass CD check like the GOG reference`) updates
-`sd1_source/CORE/i_save.cpp` to match the GOG functional behavior: for
-`GetDriveTypeA(...) == 3` (`DRIVE_FIXED`) the success block runs unconditionally
-after `CreateFileA`, regardless of the handle, so any fixed drive counts as a
-valid CD even when `seadogs.dat` is absent. The other two GOG patches only skip
-loop guards that are no-ops for normal non-empty Windows drive strings; the
+`sd1_source/CORE/i_save.cpp` matches the GOG functional behavior: for
+`GetDriveTypeA(...) == 3` (`DRIVE_FIXED`) the success block runs regardless of
+the `CreateFileA` handle, so any fixed drive counts as a valid CD even when
+`seadogs.dat` is absent. The source keeps the pre-patch loop/buffer shape and
+handle-test codegen (`if (h != INVALID_HANDLE_VALUE || driveBuf[pos] != 0)`;
+`DRIVE_FIXED` implies a non-empty drive root), which reproduces the GOG patch's
+unconditional success path without byte patches. The other two GOG patches only
+skip loop guards that are no-ops for normal non-empty Windows drive strings; the
 source intentionally keeps those safe guards and does not reproduce the dead
 guard bypasses. The source uses `GetDriveTypeA(...) == 3` as in the GOG image.
-No byte patches are used.
 
-Matching impact: because the reference still contains the patched conditional
-bytes and unreachable dead blocks while our clean unconditional source omits the
-handle test, the `LCORE::UpdateLoadingScreen` row drops from 91.35% to 54.19%
-(C2 also reallocates registers and shrinks the frame from `0x208` to `0x200`
-after the branch removal). Only that row changed; CORE Accuracy/Progress moved
-98.12% -> 97.80%. Recorded in `notes/core.md`:
+Matching impact: the `LCORE::UpdateLoadingScreen` row stands at 88.57%
+(`0x1000c810`); the residue is the reference's patched conditional bytes,
+NOP run and unreachable dead blocks plus the extra guard instructions and
+branch-displacement shifts. The clean source cannot emit the patched NOPs or
+forced jumps. Recorded in `notes/core.md`:
 
 - `notes/core.md` section "LCORE::UpdateLoadingScreen GOG no-CD behavior
   (2026-12-26)" (`0x1000c810`, full evidence and measurements);

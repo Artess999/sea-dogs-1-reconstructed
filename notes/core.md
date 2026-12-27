@@ -30,10 +30,10 @@
   `annotations_lint.py --strict` exits 0.
 - Final reccmp (`--nolib`):
   - **Implemented 100.00% (114 / 114)**
-  - **Accuracy 98.36% / Progress 98.36%**
+  - **Accuracy 98.89% / Progress 98.89%**
   - **101 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
-- `build_debug_vc6.py --target CORE`: `.text 0x1566a` bytes on both sides.
-- `reccmp-datacmp --target CORE --all --verbose`: **461 variables MATCH,
+- `build_debug_vc6.py --target CORE`: `.text 0x156aa` bytes on both sides.
+- `reccmp-datacmp --target CORE --all --verbose`: **460 variables MATCH,
   0 issues**.  `reccmp-verexp`: empty.  `reccmp-vtable`: **7 vtables,
   100% match** (ACTION, Entity, LCORE, DIALOG, IDF, DATE, PLAYER).
 - `blindspots --module CORE`: `blind: 66 procedures, 5532 bytes`,
@@ -132,12 +132,14 @@
   `strcat(path, "seadogs.dat")`; `seadogs.dat` is a reference `STRING`, not a
   global) but mirrors the GOG reference's functional no-CD behavior: on a
   fixed drive the success path (`SetFrameFlags(4); m_cdPresent = 1;
-  CloseHandle(h); return 1;`) runs unconditionally regardless of the
-  `CreateFileA` handle, so a fixed drive satisfies the CD check even when
-  `seadogs.dat` is absent. The GOG image's third binary patch at
-  `0x1000c8ed` (`EB 2C` replacing `75 2C`) makes the handle test jump
-  unconditionally into that block; the clean source removes the conditional
-  instead of patching bytes.  `CORE_CompressFile` and
+  CloseHandle(h); return 1;`) runs regardless of the `CreateFileA` handle, so
+  a fixed drive satisfies the CD check even when `seadogs.dat` is absent.
+  The GOG image's third binary patch at `0x1000c8ed` (`EB 2C` replacing
+  `75 2C`) makes the handle test jump unconditionally into that block; the
+  source keeps the handle-test shape with a non-empty drive-root check
+  (`if (h != INVALID_HANDLE_VALUE || driveBuf[pos] != 0)`; `DRIVE_FIXED`
+  implies a non-empty root), reproducing the unconditional success path
+  without byte patches.  `CORE_CompressFile` and
   `CORE_DecompressFile` use `memcpy`/`memset` only as VC6 intrinsics; the
   disassembly contains no `_memcpy`/`_memset` call and reproduces the
   reference `rep movsd`/`rep movsb` and `rep stosd`/`rep stosb` dword-plus-tail
@@ -309,7 +311,7 @@ or handlers.
 |---|---|---:|---|
 | 0x10004d40 | `LCORE::ProcessMessage` | 89.91 | Functional identity: every case body, guard, packet cursor update, helper expansion and both catch handlers match; the 9003 `.ql` extension now matches the reference string-literal operand at `0x10019bc0` (`STRING` marker). Source uses inline `UpdateLoading`, `SetCoreMenu`, `ProcessStoryPacket` and `FindScript` helpers; residue is missing original unreferenced helper-local slots (reference frame `0x32c` vs ours `0x318`, holes at `-0x178`, `-0x1a0`, `-0x1ac`, `-0x1b0`, `-0x2d8`), helper-local/temp slot offsets shifted by those holes (including 19 inlined-strcpy temps), two extra header local stores for `msgCmd`/`dialogPlayer`, and C2 block-order tie-break in the `3010` location switch (shared cinema tail after the middle branch rather than the first, shifting jump-table offsets) |
 | 0x100014a0 | `CORE_ACTION::RunAction` | 89.24 | Functional identity restored: case 3's inner item transfer now calls `m_players[idx]->AddItem` (not `m_currentPlayer`), matching the reference; the outer/inner `switch` case orders match the reference jump tables (case 1/2 case 23 after case 0, case 3 inner 3/13/7/19/18/2, outer case 3 15/7/0, case 7 15/17, case 11 7/16, case 0 `switch` on type 1), case 5 uses the failure-first `CreateFileA` branch, money checks use the equal-money first branch, hull/crew updates use `+=`/compare order, `ParseQuotedValue` uses one index, and the `.dlg` extension is a `STRING` literal (`0x1001962c`) instead of a named global. Residue is C2 stack-slot density/reuse layout (induction pointer vs `cmd` slot, `typePtr`/`textPtr` pair, case 5 `marker`/`size`/`data`/`got` slots, case 12 `dialogName`/`linkName` array order, `oldNation` slot), C2 shared-tail placement between cases (case 3 case 2 vs case 10 wsprintf+log tail; case 7 type 15 vs case 11 type 7 log tail), the `ParseQuotedValue` value-pointer register and `rem` association, and local register/spill tie-breaks in cases 1/2/12/27/28; frame `0x22940` and all logical branches match. Module Accuracy/Progress 98.59%, datacmp 0 issues (460 variables) |
-| 0x1000c810 | `LCORE::UpdateLoadingScreen` | 54.19 | Functional identity with the GOG reference: on a fixed drive the success path (`SetFrameFlags(4)`, `m_cdPresent = 1`, `CloseHandle(h)`, `return 1`) now runs unconditionally even when `CreateFileA("...seadogs.dat")` fails, matching the GOG image's no-CD patch; normal Windows drive strings are non-empty so the loop guards do not affect the result. The reference image carries three binary patches: `0x1000c84b` six NOPs replace `jle 0x1000c90e`, `0x1000c857` `EB 11` replaces `75 11`, and `0x1000c8ed` `EB 2C` replaces `75 2C` (unconditional jump into the success block). Because the reference still contains the patched conditional bytes and unreachable dead blocks while our clean unconditional source omits the handle test, the row drops from 91.35 (pre-patch source byte match) to 54.19; C2 also reallocates registers and shrinks the frame from 0x208 to 0x200 after the branch removal. Only this row changed; module Accuracy/Progress moved 98.12% -> 97.80% |
+| 0x1000c810 | `LCORE::UpdateLoadingScreen` | 88.57 | Functional identity with the GOG reference: on a fixed drive the success path (`SetFrameFlags(4)`, `m_cdPresent = 1`, `CloseHandle(h)`, `return 1`) runs even when `CreateFileA("...seadogs.dat")` fails, matching the GOG image's no-CD patch. The source restores the pre-patch loop/buffer shape and handle-test codegen (frame 0x208, reference register roles) with `if (h != INVALID_HANDLE_VALUE || driveBuf[pos] != 0)`; `DRIVE_FIXED` implies a non-empty root string, so the condition reproduces the reference patch's unconditional success jump. Residue is the three GOG binary patches themselves: `0x1000c84b` six NOPs replace `jle 0x1000c90e`, `0x1000c857` `EB 11` replaces `75 11`, and `0x1000c8ed` `EB 2C` replaces `75 2C` (unconditional jump into the success block), plus the extra guard instructions and resulting branch-displacement shifts; clean source cannot emit the patched NOPs/forced jumps. Row 54.19 -> 88.57; CORE Accuracy/Progress 98.89%, `.text` parity `0x156aa`, `datacmp` 460 variables / 0 issues |
 | 0x10004680 | `LCORE::ProcessMessage` (3-arg) | 85.18 | Functional identity: nested `switch` dispatch, guards, rect copy and handlers match. The two menu branches now call the inlined `SetCoreMenu` helper (reproducing the two reference dead-init `reload` stores), and the `if (!m_paused) SetPause(1); else SetPause(0);` shape reproduces the two separate reference `SetPause` call blocks. Every instruction shape matches; residue is frame/name-hash slot layout only: reference frame `0x190` vs ours `0x84` (a 0x100-byte unreferenced local slot plus three 4-byte unaccessed slots beyond the shared temp gap), and the reference post-catch helper-scope/name-bucket order of the quicksave locals; no missing statement, guard, handler or body |
 | 0x100092d0 | `LCORE::CheckQuests` | 88.34 | Functional identity: dispatcher/case order, separate buffer locals, direct AdvanceStoryLine call sites, reference self-compare bug, player/found stack slots (0x18/0x1c), type-1 sub-0/type-2 `add ebp,4; mov esi,ebp` cursor form and type-2 two-test state layout restored. Residue is C2 scheduling/register tie-breaks: hoisted `m_players` load/store in type-1 sub-0/type-2 (reference loads after the loop guard via `mov ecx/eax,ebx`), swapped `and ecx,3`/`add esp,8` order in the same blocks, combined `mov ebp,[eax+ebp]` vs `add ebp,eax; mov ebp,[ebp]` in item/goods, item/goods success checks not cross-jumped (success tail uses `mov ecx,scriptIdx; push ecx` vs shared compare + `jmp` Advance), type-2 post-loop this/players/scriptIdx register choices, `FindChild` this register ecx vs edx, and type-3 dataBuffer cursor `lea esi,[ebp+4]` vs `add ebp,4; mov esi,ebp` |
 | 0x1000ecb0 | `CORE_SCRIPT::LoadRecordByName` | 95.88 | Compiler block-layout tie-break: reference shares the `count = 0; goto check` tail for m_isOpen/header/CreateFile after the m_isOpen test and branches header/CreateFile backward to it; our clean goto form places the labelled join block after the last predecessor (CreateFile) and keeps the early inline copy. Logic and all register roles match; see compiler-source audit below |
@@ -1721,20 +1723,21 @@ unconditionally jumps to the success block (`SetFrameFlags(4)`,
 `LCORE::Realize` draws `g_noCdMessageImagePath` (`message_nocd.tga`) and
 `LCORE::Execute` returns early, showing the Russian insert-CD screen.
 
-The source now matches the GOG image's functional behavior rather than the
-pre-patch compiler output: the fixed-drive branch (`GetDriveTypeA(...) == 3`)
-executes the success path unconditionally after `CreateFileA`, so any fixed
-drive counts as a valid CD even without `seadogs.dat`. This is preserving the
-GOG reference behavior, not a reconstruction/engine bug fix; no byte patches
-are used. The initial loop guards remain in the reconstructed pre-patch shape
-and are functionally irrelevant for normal non-empty Windows drive strings.
-Measurements before -> after: `LCORE::UpdateLoadingScreen` 91.35% -> 54.19%
-(`0x1000c810`, residue is now the three GOG binary patches plus C2
-register/frame-codegen differences from removing the branch: frame 0x208 ->
-0x200); CORE Accuracy/Progress 98.12% -> 97.80%, Implemented 114 / 114,
-92 / 114 rows at 1.0 unchanged, `.text` parity `0x155ca` -> `0x155aa`,
-`datacmp` 461 variables / 0 issues, `verexp` empty, `vtable` 7/7 100%. No
-other function row changed.
+The source preserves the GOG image's functional behavior without byte patches:
+it keeps the pre-patch loop/buffer shape and handle-test codegen (frame 0x208,
+reference register roles) and accepts a fixed drive when the root string is
+non-empty (`if (h != INVALID_HANDLE_VALUE || driveBuf[pos] != 0)`;
+`DRIVE_FIXED` implies a non-empty root), so any fixed drive counts as a valid
+CD even without `seadogs.dat`. This is preserving the GOG reference behavior,
+not a reconstruction/engine bug fix. The initial loop guards remain in the
+reconstructed pre-patch shape and are functionally irrelevant for normal
+non-empty Windows drive strings. Measurements: `LCORE::UpdateLoadingScreen`
+54.19% -> 88.57% (`0x1000c810`; residue is the three GOG binary patches plus
+the extra guard instructions and resulting branch-displacement shifts; clean
+source cannot emit the patched NOPs/forced jumps); CORE Accuracy/Progress
+98.89%, Implemented 114 / 114, 101 / 114 rows at 1.0, `.text` parity `0x156aa`
+on both sides, `datacmp` 460 variables / 0 issues, `verexp` empty, `vtable`
+7/7 100%. No other function row changed.
 
 ## Parser boundary audit (2026-12-26)
 
