@@ -1624,7 +1624,7 @@ decorated symbol `?SetState@CORE_DIALOG@@QAEHPADPBDH@Z` confirms
 reference DLL/trace string anchors the parameters, so `pathName`, `nodeName`
 and `state` stay.
 
-## LCORE::LoadGame functional identity and residue (2026-12-25)
+## LCORE::LoadGame functional identity and residue (2026-12-27)
 
 REA IDA/Ghidra at `0x1000B0F0` (3354 bytes) confirms the complete body: fixed
 24-byte temp-name copy, `m_sequenceTimer`/`m_cinemaMenu` clear,
@@ -1660,20 +1660,30 @@ packed to 0x61 bytes, restoring the reference `CORE_CORE_TABLE` offsets
 (`g_coreTable+0x1D69` coordinate data and `g_coreTable+0x1FEC`
 `hasCoordData`). `datacmp`: 461 variables MATCH, 0 issues.
 
+REA IDA/Ghidra at `0x1000B0F0` plus the reccmp diff found one missing guard:
+the sea branch loads `g_coreTable.chars` (`offset g_coreTable+8`), tests it and
+returns 0 on null after storing `g_coreTable.count` (reference `0x1000B88F`
+`mov ecx, offset chars; mov g_coreTable.count,eax; test ecx,ecx; jnz ...`).
+Adding `if (!g_coreTable.chars) return 0;` in that position reproduces the
+instruction sequence and moved the row from 82.78% to **85.25%** (CORE
+Accuracy/Progress 98.28%, Implemented 114 / 114, 100 / 114 rows at 1.0).
+
 Residue (functional identity complete, no missing statements or handlers):
-the row is 82.78% because of C2 register/slot tie-breaks. The script-search
-inlining currently uses a count/scripts helper that keeps `m_scriptCount` in
-`EDI` instead of reloading it each iteration, and the stack slot density
-order permutes `hFile`/`playerHeaders`/`chunkCount`/`marker`/`size`/`nameptr`
-and swaps `questCount`/`this` relative to the reference; this in turn makes
-`this` and the `&m_playerCount` pointer trade `EBX`/`EBP`, causing cascading
-register-role differences in the quest/land/sea branches and the sea
-induction pointer's biased base. The prologue also lacks the reference dead
-`mov ecx,ebx`. All reads, calls, loops, bounds checks, guards, handlers and
-branch structure are present and matched. The reference's failure paths
-return 0 without `CloseHandle` (and the quest file buffer is freed only
-inside the valid-handle branch); the source preserves that original
-behaviour (`docs/original-engine-bugs.md`).
+C2 register/slot tie-breaks. The count/scripts `FindScriptByName` helper keeps
+`m_scriptCount` in `EDI` instead of reloading it each iteration, and the stack
+slot density order permutes `hFile`/`playerHeaders`/`chunkCount`/`marker`/`size`/
+`nameptr` and swaps `questCount`/`this` relative to the reference. Inlining the
+script search loop directly at the call site produces the reference loop code
+(reloading `m_scriptCount` each iteration) and fixes the slot layout except a
+`count`/`marker` equal-density tie, but trades `this` and the `&m_playerCount`
+address between `EBX`/`EBP` and drops the row to 76.94%, so the helper form is
+kept. The register trade causes cascading register-role differences in the
+quest/land/sea branches and the sea induction pointer's biased base. The
+prologue also lacks the reference dead `mov ecx,ebx`. All reads, calls, loops,
+bounds checks, guards, handlers and branch structure are present and matched.
+The reference's failure paths return 0 without `CloseHandle` (and the quest
+file buffer is freed only inside the valid-handle branch); the source
+preserves that original behaviour (`docs/original-engine-bugs.md`).
 
 ## LCORE::ProcessMessage functional identity and residue (2026-12-25)
 

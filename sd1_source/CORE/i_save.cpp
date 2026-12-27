@@ -969,6 +969,8 @@ int LCORE::LoadGame(const char *file)
             if (count >= 32)
                 return 0;
             g_coreTable.count = count;
+            if (!g_coreTable.chars)
+                return 0;
             for (i = 0; i < count; ++i)
             {
                 seaRecord = &g_coreTable.chars[i];
