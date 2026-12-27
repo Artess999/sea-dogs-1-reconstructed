@@ -1,17 +1,17 @@
 // reccmp catalogue for Lightning.
 // Nameref markers only: not compiled and in no project, so line data is untouched.
 // Addresses are the reference image's. The module function set comes from
-// tools/recon/ref_inventory.py: the export, the LIGHTNING_BASE/LIGHTNING class
+// tools/recon/ref_inventory.py: the export, the GAME_ENTITY/LIGHTNING class
 // functions in the 0x10007098 and 0x100070e8 tables, and the shared Entity
 // base bodies in the 0x100070c4 table. The export takes no argument
 // (?CreateEntity@@YAPAVEntity@@XZ).
 
 // FUNCTION: Lightning 0x10001000 SYMBOL
-// ??0LIGHTNING_BASE@@QAE@XZ
+// ??0GAME_ENTITY@@QAE@XZ
 // FUNCTION: Lightning 0x10001050 SYMBOL
 // ?ProcessMessage@Entity@@UAEJPAE@Z
 // FUNCTION: Lightning 0x10001060 SYMBOL
-// ??_ELIGHTNING_BASE@@UAEPAXI@Z
+// ??_EGAME_ENTITY@@UAEPAXI@Z
 // FUNCTION: Lightning 0x10001080 SYMBOL
 // ?Init@Entity@@UAEHPAX@Z
 // FUNCTION: Lightning 0x10001090 SYMBOL
@@ -19,15 +19,15 @@
 // FUNCTION: Lightning 0x100010a0 SYMBOL
 // ?ProcessMessage@Entity@@UAEJKKK@Z
 // FUNCTION: Lightning 0x100010b0 SYMBOL
-// ?Init@LIGHTNING_BASE@@UAEHPAX@Z
+// ?Init@GAME_ENTITY@@UAEHPAX@Z
 // FUNCTION: Lightning 0x100010c0 SYMBOL
-// ?Execute@LIGHTNING_BASE@@UAEJK@Z
+// ?Execute@GAME_ENTITY@@UAEJK@Z
 // FUNCTION: Lightning 0x100010d0 SYMBOL
-// ?SetAllValues@LIGHTNING_BASE@@UAEKMMMMMM@Z
+// ?SetAllValues@GAME_ENTITY@@UAEKMMMMMM@Z
 // FUNCTION: Lightning 0x10001120 SYMBOL
-// ?SetValue@LIGHTNING_BASE@@UAEKKM@Z
+// ?SetValue@GAME_ENTITY@@UAEKKM@Z
 // FUNCTION: Lightning 0x10001140 SYMBOL
-// ?Realize@LIGHTNING_BASE@@UAEJKJ@Z
+// ?Realize@GAME_ENTITY@@UAEJKJ@Z
 // FUNCTION: Lightning 0x10001150 SYMBOL
 // ?CreateEntity@@YAPAVEntity@@XZ
 // FUNCTION: Lightning 0x10001180 SYMBOL
@@ -65,7 +65,7 @@
 // __DllMainCRTStartup@12
 
 // VTABLE: Lightning 0x10007098
-// class LIGHTNING_BASE {};
+// class GAME_ENTITY {};
 // VTABLE: Lightning 0x100070c4
 // class Entity {};
 // VTABLE: Lightning 0x100070e8

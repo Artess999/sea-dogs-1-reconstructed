@@ -1,15 +1,15 @@
 // reccmp catalogue for Fly.
 // Nameref markers only: not compiled and in no project, so line data is untouched.
 // Addresses are the reference image's. The module function set comes from
-// tools/recon/ref_inventory.py: the export, the FLY_BASE/FLY class functions in
+// tools/recon/ref_inventory.py: the export, the GAME_ENTITY/FLY class functions in
 // the 0x10006098 and 0x100060e8 tables, and the shared Entity base bodies in
 // the 0x100060c4 table. The export takes no argument
 // (?CreateEntity@@YAPAVEntity@@XZ).
 
 // FUNCTION: Fly 0x10001000 SYMBOL
-// ??0FLY_BASE@@QAE@XZ
+// ??0GAME_ENTITY@@QAE@XZ
 // FUNCTION: Fly 0x10001050 SYMBOL
-// ??_GFLY_BASE@@UAEPAXI@Z
+// ??_EGAME_ENTITY@@UAEPAXI@Z
 // FUNCTION: Fly 0x10001070 SYMBOL
 // ?Init@Entity@@UAEHPAX@Z
 // FUNCTION: Fly 0x10001080 SYMBOL
@@ -19,15 +19,15 @@
 // FUNCTION: Fly 0x100010a0 SYMBOL
 // ?ProcessMessage@Entity@@UAEJKKK@Z
 // FUNCTION: Fly 0x100010b0 SYMBOL
-// ?Init@FLY_BASE@@UAEHPAX@Z
+// ?Init@GAME_ENTITY@@UAEHPAX@Z
 // FUNCTION: Fly 0x100010c0 SYMBOL
-// ?Execute@FLY_BASE@@UAEJK@Z
+// ?Execute@GAME_ENTITY@@UAEJK@Z
 // FUNCTION: Fly 0x100010d0 SYMBOL
-// ?SetAllValues@FLY_BASE@@UAEKKKKKKK@Z
+// ?SetAllValues@GAME_ENTITY@@UAEKMMMMMM@Z
 // FUNCTION: Fly 0x10001120 SYMBOL
-// ?SetValue@FLY_BASE@@UAEKKM@Z
+// ?SetValue@GAME_ENTITY@@UAEKKM@Z
 // FUNCTION: Fly 0x10001140 SYMBOL
-// ?Realize@FLY_BASE@@UAEJKJ@Z
+// ?Realize@GAME_ENTITY@@UAEJKJ@Z
 // FUNCTION: Fly 0x10001150 SYMBOL
 // ?CreateEntity@@YAPAVEntity@@XZ
 // FUNCTION: Fly 0x10001180 SYMBOL
@@ -58,7 +58,7 @@
 // _DllMain@12
 
 // VTABLE: Fly 0x10006098
-// class FLY_BASE {};
+// class GAME_ENTITY {};
 // VTABLE: Fly 0x100060c4
 // class Entity {};
 // VTABLE: Fly 0x100060e8

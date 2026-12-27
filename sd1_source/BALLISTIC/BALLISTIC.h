@@ -4,6 +4,7 @@
 #include "d_types.h"
 #include "cvector.h"
 #include "entity.h"
+#include "game_entity.h"
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
@@ -13,40 +14,6 @@
 // BALLISTIC.dll: cannonball projectile entity. The object is 0x2B8 bytes:
 // the standard 0x158 base, the projectile fields, an embedded 0x58 trail
 // object and a 0xC0 four-record cloud block.
-class BALLISTIC_BASE : public Entity
-{
-public:
-    BALLISTIC_BASE();
-
-    virtual BOOL Init(void *api);
-    virtual long Execute(dword delta);
-    virtual long Realize(dword, long);
-    virtual long ProcessMessage(LPBYTE pData);
-    virtual dword SetValue(dword index, float value);
-    virtual dword SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5);
-
-    dword m_id;           // +0x004 entity id
-    dword unk_08;         // +0x008 unused
-    dword m_flags;        // +0x00C object flags
-    long m_handle;        // +0x010 model handle
-    dword unk_14;         // +0x014 unused
-    dword m_active;       // +0x018 active flag
-    char pad_01C[0x18];   // +0x01C .. +0x033
-    dword m_traceFilter;  // +0x034 payload word 0, trace filter list head
-    char pad_038[0x18];   // +0x038 .. +0x04F
-    void *m_ship;         // +0x050 cached ship logic pointer
-    char pad_054[0x30];   // +0x054 .. +0x083
-    dword m_matrix[16];   // +0x084 .. +0x0C3
-    char pad_0C4[0x40];   // +0x0C4 .. +0x103
-    dword unk_104[3];     // +0x104 .. +0x10F zeroed by the constructor
-    float m_boundsA[3];   // +0x110 .. +0x11B
-    float m_boundsB[3];   // +0x11C .. +0x127
-    float unk_128[3];     // +0x128 .. +0x133 unused
-    float m_radius;       // +0x134 model scale
-    dword unk_138;        // +0x138 unused
-    dword unk_13C;        // +0x13C unused
-    float m_value[6];     // +0x140 .. +0x157
-};
 
 class BALLISTIC_TRAIL
 {
@@ -98,7 +65,7 @@ struct BALLISTIC_ENTITY
     BALLISTIC_SHIP *m_ship;  // +0x50 ship logic pointer
 };
 
-class BALLISTIC : public BALLISTIC_BASE
+class BALLISTIC : public GAME_ENTITY
 {
 public:
     BALLISTIC()

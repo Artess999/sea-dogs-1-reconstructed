@@ -8,6 +8,7 @@
 #include "game_data.h"
 #include "idf_reader.h"
 #include "entity.h"
+#include "game_entity.h"
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
@@ -37,59 +38,12 @@ struct TWN_ACTION
     int speed;         // +0x24
 };
 
-// The shared 0x158-byte entity prefix (same family as CAM_TWN_BASE /
-// DRUNKARD_BASE): nine Entity slots followed by SetValue/SetAllValues.
-class TWN_FONTOMS_BASE : public Entity
-{
-public:
-    TWN_FONTOMS_BASE();
-
-    virtual BOOL Init(void *api);
-    virtual long Execute(dword delta);
-    virtual long Realize(dword, long);
-    virtual long ProcessMessage(LPBYTE pData);
-    virtual dword SetValue(dword index, float value);
-    virtual dword SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5);
-
-    dword m_id;          // +0x004
-    dword unk_08;        // +0x008
-    dword m_flags;       // +0x00C
-    long m_handle;       // +0x010
-    dword unk_14;        // +0x014
-    dword unk_18;        // +0x018
-    byte pad_01C[0x0C];  // +0x01C .. +0x027
-    dword unk_28;        // +0x028
-    byte pad_02C[0x08];  // +0x02C .. +0x033
-    dword unk_34;        // +0x034
-    byte pad_038[0x08];  // +0x038 .. +0x03F
-    dword unk_40;        // +0x040
-    byte pad_044[0x0C];  // +0x044 .. +0x04F
-    void *unk_50;        // +0x050
-    byte pad_054[0x30];  // +0x054 .. +0x083
-    float m_matrix[16];  // +0x084 .. +0x0C3
-    byte pad_0C4[0x40];  // +0x0C4 .. +0x103
-    dword unk_104[3];    // +0x104 .. +0x10F
-    byte pad_110[0x30];  // +0x110 .. +0x13F
-
-    union
-    {
-        struct
-        {
-            float x;        // +0x140
-            float y;        // +0x144
-            float z;        // +0x148
-            float unk_14C;  // +0x14C
-            float angle;    // +0x150
-            float unk_154;  // +0x154
-        } pos;
-
-        float m_value[6];  // +0x140 .. +0x157
-    };
-};
+// The shared 0x158-byte entity prefix (same family as the shared
+// GAME_ENTITY base): nine Entity slots followed by SetValue/SetAllValues.
 
 // The model/entity object returned by VAPI::v40.
 
-class TWN_FONTOMS : public TWN_FONTOMS_BASE
+class TWN_FONTOMS : public GAME_ENTITY
 {
 public:
     TWN_FONTOMS();

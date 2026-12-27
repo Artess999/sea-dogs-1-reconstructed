@@ -58,15 +58,13 @@ long ABORDAGE_LOADER::Execute(dword)
         m_world.fov = fadeOffset + m_world.baseFov;
         node->m_fov = m_world.fov;
 
-        node->m_vecA[0] =
-            m_world.entity1->m_position[0]
-            + 2.0f * (float)sin(m_world.entity1->m_rotation[1] - 1.5707963267948966 + m_world.angleOffset);
-        node->m_vecA[2] =
-            m_world.entity1->m_position[2]
-            + 2.0f * (float)cos(m_world.entity1->m_rotation[1] - 1.5707963267948966 + m_world.angleOffset);
+        node->m_vecA[0] = m_world.entity1->m_pos.v[0]
+                          + 2.0f * (float)sin(m_world.entity1->m_dir.v[1] - 1.5707963267948966 + m_world.angleOffset);
+        node->m_vecA[2] = m_world.entity1->m_pos.v[2]
+                          + 2.0f * (float)cos(m_world.entity1->m_dir.v[1] - 1.5707963267948966 + m_world.angleOffset);
 
-        node->m_vecB[1] = (float)(CalcAngle(m_world.entity1->m_position[0], m_world.entity1->m_position[2],
-                                            node->m_vecA[0], node->m_vecA[2])
+        node->m_vecB[1] = (float)(CalcAngle(m_world.entity1->m_pos.v[0], m_world.entity1->m_pos.v[2], node->m_vecA[0],
+                                            node->m_vecA[2])
                                   + g_pi);
 
         if (m_world.fadeTimer >= 1500.0f)
@@ -90,17 +88,17 @@ long ABORDAGE_LOADER::Execute(dword)
             }
         }
 
-        m_world.entity2->m_position[0] = m_world.pos.x;
-        m_world.entity2->m_position[2] = m_world.pos.z;
-        m_world.entity1->m_position[0] = m_world.entity1Pos.x;
-        m_world.entity1->m_position[2] = m_world.entity1Pos.z;
+        m_world.entity2->m_pos.v[0] = m_world.pos.x;
+        m_world.entity2->m_pos.v[2] = m_world.pos.z;
+        m_world.entity1->m_pos.v[0] = m_world.entity1Pos.x;
+        m_world.entity1->m_pos.v[2] = m_world.entity1Pos.z;
     }
     else
     {
         m_world.fadeTimer = (float)m_world.tickDelta + m_world.fadeTimer;
 
-        GAME_ENTITY_VIEW *entity2 = m_world.entity2;
-        GAME_ENTITY_VIEW *entity1 = m_world.entity1;
+        GAME_ENTITY *entity2 = m_world.entity2;
+        GAME_ENTITY *entity1 = m_world.entity1;
 
         m_world.pos.x =
             (m_world.distance - m_world.stopDistance) * (m_world.fadeTimer / m_world.travelDuration) * m_world.deltaX
@@ -108,11 +106,11 @@ long ABORDAGE_LOADER::Execute(dword)
         m_world.pos.z =
             (m_world.distance - m_world.stopDistance) * (m_world.fadeTimer / m_world.travelDuration) * m_world.deltaY
             + m_world.entity2Pos.z;
-        entity2->m_position[0] = m_world.pos.x;
-        entity2->m_position[2] = m_world.pos.z;
-        entity1->m_position[0] = m_world.entity1Pos.x;
+        entity2->m_pos.v[0] = m_world.pos.x;
+        entity2->m_pos.v[2] = m_world.pos.z;
+        entity1->m_pos.v[0] = m_world.entity1Pos.x;
         float startY = m_world.entity1Pos.z;
-        entity1->m_position[2] = startY;
+        entity1->m_pos.v[2] = startY;
 
         if (m_world.fadeTimer >= m_world.travelDuration)
         {
@@ -126,12 +124,11 @@ long ABORDAGE_LOADER::Execute(dword)
         node->m_flags = 1;
         node->m_fov = m_world.baseFov;
 
-        node->m_vecA[0] =
-            m_world.entity1->m_position[0]
-            + 2.0f * (float)sin(m_world.entity1->m_rotation[1] - 1.5707963267948966 + m_world.angleOffset);
+        node->m_vecA[0] = m_world.entity1->m_pos.v[0]
+                          + 2.0f * (float)sin(m_world.entity1->m_dir.v[1] - 1.5707963267948966 + m_world.angleOffset);
         node->m_vecA[2] =
-            startY + 2.0f * (float)cos(m_world.entity1->m_rotation[1] - 1.5707963267948966 + m_world.angleOffset);
-        node->m_vecB[1] = CalcAngle(m_world.entity1->m_position[0], startY, node->m_vecA[0], node->m_vecA[2]) + g_pi;
+            startY + 2.0f * (float)cos(m_world.entity1->m_dir.v[1] - 1.5707963267948966 + m_world.angleOffset);
+        node->m_vecB[1] = CalcAngle(m_world.entity1->m_pos.v[0], startY, node->m_vecA[0], node->m_vecA[2]) + g_pi;
 
         m_world.api->UpdateCamera(0, node);
     }

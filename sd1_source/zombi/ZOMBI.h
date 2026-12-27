@@ -10,6 +10,7 @@
 #include "cvector.h"
 #include "idf_reader.h"
 #include "entity.h"
+#include "game_entity.h"
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
@@ -71,39 +72,10 @@ struct ZOMBI_SEGMENT
 };
 
 // Shared v1 entity base (11 virtual slots: Entity's nine + two setters).
-class ZOMBI_BASE : public Entity
-{
-public:
-    ZOMBI_BASE();
 
-    virtual BOOL Init(void *api);
-    virtual long Execute(dword delta);
-    virtual long Realize(dword delta, long viewIndex);
-    virtual long ProcessMessage(LPBYTE pData);
-    virtual dword SetValue(dword index, float value);
-    virtual dword SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5);
-
-    dword m_id;          // +0x004
-    dword unk_08;        // +0x008
-    dword m_flags;       // +0x00C
-    long m_handle;       // +0x010
-    dword unk_14;        // +0x014
-    dword unk_18;        // +0x018
-    byte pad_01C[0x24];  // +0x01C .. +0x03F
-    dword unk_40;        // +0x040
-    byte pad_044[0x38];  // +0x044 .. +0x07B
-    dword unk_7C;        // +0x07C
-    byte pad_080[4];     // +0x080 .. +0x083
-    float m_matrix[16];  // +0x084 .. +0x0C3
-    byte pad_0C4[0x40];  // +0x0C4 .. +0x103
-    dword unk_104[3];    // +0x104 .. +0x10F
-    byte pad_110[0x30];  // +0x110 .. +0x13F
-    float m_value[6];    // +0x140 .. +0x157
-};
-
-// Intermediate base class: same vtable as ZOMBI_BASE, adds the cached model
+// Intermediate base class: same vtable as GAME_ENTITY, adds the cached model
 // position, angle and path point fields at +0x158..+0x16B.
-class ZOMBI_CORE : public ZOMBI_BASE
+class ZOMBI_CORE : public GAME_ENTITY
 {
 public:
     float m_cachedX;          // +0x158

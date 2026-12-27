@@ -2,50 +2,50 @@
 #include <string.h>
 #include "VideoCamera.h"
 
-VIDEO_BASE::VIDEO_BASE()
+GAME_ENTITY::GAME_ENTITY()
 {
-    memset(m_matrix, 0, sizeof(m_matrix));
-    memset(m_viewAngles, 0, sizeof(m_viewAngles));
-    memset(m_values.u, 0, sizeof(m_values.u));
-    unk_18 = 1;
+    memset(&m_matrix, 0, sizeof(m_matrix));
+    memset(m_angles, 0, sizeof(m_angles));
+    memset(m_bits, 0, sizeof(m_bits));
+    m_active = 1;
     m_handle = -1;
 }
 
-BOOL VIDEO_BASE::Init(void *api)
+BOOL GAME_ENTITY::Init(void *api)
 {
     m_flags = 0x10;
     return 1;
 }
 
-long VIDEO_BASE::Execute(dword delta)
+long GAME_ENTITY::Execute(dword delta)
 {
     return 0;
 }
 
-long VIDEO_BASE::ProcessMessage(LPBYTE pData)
+long GAME_ENTITY::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }
 
-long VIDEO_BASE::Realize(dword, long)
+long GAME_ENTITY::Realize(dword, long)
 {
     return 1;
 }
 
-dword VIDEO_BASE::SetValue(dword index, float value)
+dword GAME_ENTITY::SetValue(dword index, float value)
 {
-    m_values.f[index] = value;
+    m_value[index] = value;
     return 1;
 }
 
-dword VIDEO_BASE::SetAllValues(dword value0, dword value1, dword value2, dword value3, dword value4, dword value5)
+dword GAME_ENTITY::SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5)
 {
-    m_values.u[0] = value0;
-    m_values.u[1] = value1;
-    m_values.u[2] = value2;
-    m_values.u[3] = value3;
-    m_values.u[4] = value4;
-    m_values.u[5] = value5;
+    m_value[0] = value0;
+    m_value[1] = value1;
+    m_value[2] = value2;
+    m_value[3] = value3;
+    m_value[4] = value4;
+    m_value[5] = value5;
     return 1;
 }
 

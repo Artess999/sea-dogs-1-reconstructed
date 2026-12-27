@@ -5,7 +5,7 @@
 // 0x10001000..0x100033C0, then the CRT/library.
 
 // FUNCTION: sea 0x10001000 SYMBOL
-// ??0SEA_BASE@@QAE@XZ
+// ??0GAME_ENTITY@@QAE@XZ
 // FUNCTION: sea 0x10001050 SYMBOL
 // ?Realize@Entity@@UAEJKJ@Z
 // FUNCTION: sea 0x10001060 SYMBOL
@@ -17,15 +17,15 @@
 // FUNCTION: sea 0x10001090 SYMBOL
 // ??_GEntity@@UAEPAXI@Z
 // FUNCTION: sea 0x100010b0 SYMBOL
-// ?Init@SEA_BASE@@UAEHPAX@Z
+// ?Init@GAME_ENTITY@@UAEHPAX@Z
 // FUNCTION: sea 0x100010c0 SYMBOL
-// ?ProcessMessage@SEA_BASE@@UAEJPAE@Z
+// ?ProcessMessage@GAME_ENTITY@@UAEJPAE@Z
 // FUNCTION: sea 0x100010d0 SYMBOL
-// ?SetAllValues@SEA_BASE@@UAEKMMMMMM@Z
+// ?SetAllValues@GAME_ENTITY@@UAEKMMMMMM@Z
 // FUNCTION: sea 0x10001120 SYMBOL
-// ?SetValue@SEA_BASE@@UAEKKM@Z
+// ?SetValue@GAME_ENTITY@@UAEKKM@Z
 // FUNCTION: sea 0x10001140 SYMBOL
-// ?Realize@SEA_BASE@@UAEJKJ@Z
+// ?Realize@GAME_ENTITY@@UAEJKJ@Z
 // FUNCTION: sea 0x10001150 SYMBOL
 // ?CreateEntity@@YAPAVEntity@@PAD@Z
 // FUNCTION: sea 0x10001190 SYMBOL
@@ -110,7 +110,7 @@ float g_cosWave[4];
 float g_tableScale;
 
 // VTABLE: sea 0x1000a0a0
-// class SEA_BASE {};
+// class GAME_ENTITY {};
 // VTABLE: sea 0x1000a0cc
 // class Entity {};
 // VTABLE: sea 0x1000a0f0

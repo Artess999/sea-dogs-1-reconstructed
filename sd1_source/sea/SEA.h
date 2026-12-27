@@ -4,6 +4,7 @@
 #include "d_types.h"
 #include "cvector.h"
 #include "entity.h"
+#include "game_entity.h"
 #include "message.h"
 #include "service.h"
 #include "vapi.h"
@@ -77,37 +78,7 @@ struct SEA_MATRIX
 
 class SEA;
 
-class SEA_BASE : public Entity
-{
-public:
-    SEA_BASE();
-
-    virtual BOOL Init(void *api);
-    virtual long Execute(dword delta);
-    virtual long Realize(dword, long);
-    virtual long ProcessMessage(LPBYTE pData);
-    virtual dword SetValue(dword index, float value);
-    virtual dword SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5);
-
-    dword unk_04;        // +0x004
-    dword unk_08;        // +0x008
-    dword m_flags;       // +0x00C
-    dword m_mesh;        // +0x010 active mesh descriptor pointer
-    dword unk_14;        // +0x014
-    dword unk_18;        // +0x018
-    byte pad_1C[0x68];   // +0x01C .. +0x083
-    dword unk_84[16];    // +0x084 .. +0x0C3
-    byte pad_C4[0x40];   // +0x0C4 .. +0x103
-    dword unk_104[3];    // +0x104 .. +0x10F
-    CVECTOR unk_110;     // +0x110 .. +0x11B
-    CVECTOR unk_11C;     // +0x11C .. +0x127
-    CVECTOR unk_128;     // +0x128 .. +0x133
-    float unk_134;       // +0x134
-    byte pad_138[0x08];  // +0x138 .. +0x13F
-    float m_value[6];    // +0x140 .. +0x157
-};
-
-class SEA : public SEA_BASE
+class SEA : public GAME_ENTITY
 {
 public:
     virtual ~SEA()

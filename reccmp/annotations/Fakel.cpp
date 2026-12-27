@@ -1,12 +1,12 @@
 // reccmp catalogue for Fakel.
 // Nameref markers only: not compiled and in no project, so line data is untouched.
 // Addresses are the reference image's. The module function set comes from
-// tools/recon/ref_inventory.py: the export, the FAKEL_BASE/FAKEL class functions
+// tools/recon/ref_inventory.py: the export, the GAME_ENTITY/FAKEL class functions
 // in the 0x10006098 and 0x100060e8 tables, and the shared Entity base bodies in
 // the 0x100060c4 table.
 
 // FUNCTION: Fakel 0x10001000 SYMBOL
-// ??0FAKEL_BASE@@QAE@XZ
+// ??0GAME_ENTITY@@QAE@XZ
 // FUNCTION: Fakel 0x10001050 SYMBOL
 // ?CreateState@Entity@@UAEKKK@Z
 // FUNCTION: Fakel 0x10001060 SYMBOL
@@ -18,15 +18,15 @@
 // FUNCTION: Fakel 0x100010a0 SYMBOL
 // ?ProcessMessage@Entity@@UAEJKKK@Z
 // FUNCTION: Fakel 0x100010b0 SYMBOL
-// ?Init@FAKEL_BASE@@UAEHPAX@Z
+// ?Init@GAME_ENTITY@@UAEHPAX@Z
 // FUNCTION: Fakel 0x100010c0 SYMBOL
-// ?SetAllValues@FAKEL_BASE@@UAEKMMMMMM@Z
+// ?SetAllValues@GAME_ENTITY@@UAEKMMMMMM@Z
 // FUNCTION: Fakel 0x10001110 SYMBOL
-// ?SetValue@FAKEL_BASE@@UAEKKM@Z
+// ?SetValue@GAME_ENTITY@@UAEKKM@Z
 // FUNCTION: Fakel 0x10001130 SYMBOL
-// ?Execute@FAKEL_BASE@@UAEJK@Z
+// ?Execute@GAME_ENTITY@@UAEJK@Z
 // FUNCTION: Fakel 0x10001140 SYMBOL
-// ?Realize@FAKEL_BASE@@UAEJKJ@Z
+// ?Realize@GAME_ENTITY@@UAEJKJ@Z
 // FUNCTION: Fakel 0x10001150 SYMBOL
 // ?CreateEntity@@YAPAVEntity@@XZ
 // FUNCTION: Fakel 0x10001180 SYMBOL
@@ -52,7 +52,7 @@
 // _DllMain@12
 
 // VTABLE: Fakel 0x10006098
-// class FAKEL_BASE {};
+// class GAME_ENTITY {};
 // VTABLE: Fakel 0x100060c4
 // class Entity {};
 // VTABLE: Fakel 0x100060e8

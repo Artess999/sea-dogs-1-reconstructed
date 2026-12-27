@@ -4,6 +4,7 @@
 #include "d_types.h"
 #include "cvector.h"
 #include "entity.h"
+#include "game_entity.h"
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
@@ -45,36 +46,8 @@ struct LFLARE_RECORD
 
 // Shared base class in the first translation unit (BASE.cpp), the same shape
 // as the other entity bases: Entity's nine slots plus SetValue and Set6.
-class L_FLARE_BASE : public Entity
-{
-public:
-    L_FLARE_BASE();
 
-    virtual BOOL Init(void *api);
-    virtual long Execute(dword delta);
-    virtual long Realize(dword, long);
-    virtual long ProcessMessage(LPBYTE pData);
-    virtual dword SetValue(dword index, float value);  // slot 9
-    virtual dword SetAllValues(float value0, float value1, float value2, float value3, float value4,
-                               float value5);  // slot 10
-
-    dword m_id;          // +0x004 entity id
-    dword unk_08;        // +0x008 unused
-    dword m_flags;       // +0x00C object flags
-    long m_handle;       // +0x010 default model handle (-1)
-    dword unk_14;        // +0x014 unused
-    dword unk_18;        // +0x018 set to 1 by the constructor
-    dword unk_1C;        // +0x01C unused
-    dword unk_20;        // +0x020 unused
-    char pad_024[0x60];  // +0x024 .. +0x083
-    dword m_matrix[16];  // +0x084 .. +0x0C3
-    char pad_0C4[0x40];  // +0x0C4 .. +0x103
-    dword unk_104[3];    // +0x104 .. +0x10F zeroed by the constructor
-    char pad_110[0x30];  // +0x110 .. +0x13F
-    float m_value[6];    // +0x140 .. +0x157, the six SetValue slots
-};
-
-class L_FLARE : public L_FLARE_BASE
+class L_FLARE : public GAME_ENTITY
 {
 public:
     L_FLARE()

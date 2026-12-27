@@ -6,7 +6,7 @@
 // methods, and the control-table lookup helper.
 
 // FUNCTION: cam_twn 0x10001000 SYMBOL
-// ??0CAM_TWN_BASE@@QAE@XZ
+// ??0GAME_ENTITY@@QAE@XZ
 // FUNCTION: cam_twn 0x10001050 SYMBOL
 // ?Init@Entity@@UAEHPAX@Z
 // FUNCTION: cam_twn 0x10001060 SYMBOL
@@ -18,15 +18,15 @@
 // FUNCTION: cam_twn 0x10001090 SYMBOL
 // ??_GEntity@@UAEPAXI@Z
 // FUNCTION: cam_twn 0x100010b0 SYMBOL
-// ?Init@CAM_TWN_BASE@@UAEHPAX@Z
+// ?Init@GAME_ENTITY@@UAEHPAX@Z
 // FUNCTION: cam_twn 0x100010c0 SYMBOL
-// ?Execute@CAM_TWN_BASE@@UAEJK@Z
+// ?Execute@GAME_ENTITY@@UAEJK@Z
 // FUNCTION: cam_twn 0x100010d0 SYMBOL
-// ?SetAllValues@CAM_TWN_BASE@@UAEKMMMMMM@Z
+// ?SetAllValues@GAME_ENTITY@@UAEKMMMMMM@Z
 // FUNCTION: cam_twn 0x10001120 SYMBOL
-// ?SetValue@CAM_TWN_BASE@@UAEKKM@Z
+// ?SetValue@GAME_ENTITY@@UAEKKM@Z
 // FUNCTION: cam_twn 0x10001140 SYMBOL
-// ?Realize@CAM_TWN_BASE@@UAEJKJ@Z
+// ?Realize@GAME_ENTITY@@UAEJKJ@Z
 // FUNCTION: cam_twn 0x10001150 SYMBOL
 // ?CreateEntity@@YAPAVEntity@@PAD@Z
 // FUNCTION: cam_twn 0x10001180 SYMBOL
@@ -130,7 +130,7 @@ void * g_controls;
 void * _TI1H;
 
 // VTABLE: cam_twn 0x100090c0
-// class CAM_TWN_BASE {};
+// class GAME_ENTITY {};
 // VTABLE: cam_twn 0x100090ec
 // class Entity {};
 // VTABLE: cam_twn 0x10009300

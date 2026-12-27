@@ -1,12 +1,12 @@
 // reccmp catalogue for FORT.
 // Nameref markers only: not compiled and in no project, so line data is untouched.
 // Addresses are the reference image's. The module function set comes from
-// tools/recon/ref_inventory.py and the reference disassembly: the FORT_BASE
+// tools/recon/ref_inventory.py and the reference disassembly: the GAME_ENTITY
 // methods, the shared Entity bodies, the export, the FORT destructor, Init,
 // ProcessMessage, f4, Realize and the four target helpers.
 
 // FUNCTION: FORT 0x10001000 SYMBOL
-// ??0FORT_BASE@@QAE@XZ
+// ??0GAME_ENTITY@@QAE@XZ
 // FUNCTION: FORT 0x10001050 SYMBOL
 // ?f2@Entity@@UAEKK@Z
 // FUNCTION: FORT 0x10001060 SYMBOL
@@ -18,15 +18,15 @@
 // FUNCTION: FORT 0x10001090 SYMBOL
 // ??_GEntity@@UAEPAXI@Z
 // FUNCTION: FORT 0x100010b0 SYMBOL
-// ?Init@FORT_BASE@@UAEHPAX@Z
+// ?Init@GAME_ENTITY@@UAEHPAX@Z
 // FUNCTION: FORT 0x100010c0 SYMBOL
-// ?SetAllValues@FORT_BASE@@UAEKMMMMMM@Z
+// ?SetAllValues@GAME_ENTITY@@UAEKMMMMMM@Z
 // FUNCTION: FORT 0x10001110 SYMBOL
-// ?SetValue@FORT_BASE@@UAEKKM@Z
+// ?SetValue@GAME_ENTITY@@UAEKKM@Z
 // FUNCTION: FORT 0x10001130 SYMBOL
-// ?ProcessMessage@FORT_BASE@@UAEJPAE@Z
+// ?ProcessMessage@GAME_ENTITY@@UAEJPAE@Z
 // FUNCTION: FORT 0x10001140 SYMBOL
-// ?Realize@FORT_BASE@@UAEJKJ@Z
+// ?Realize@GAME_ENTITY@@UAEJKJ@Z
 // FUNCTION: FORT 0x10001150 SYMBOL
 // ?CreateEntity@@YAPAVEntity@@PAD@Z
 // FUNCTION: FORT 0x10001180 SYMBOL
@@ -109,7 +109,7 @@ void * _TI1H;
 void * _TI2PAD;
 
 // VTABLE: FORT 0x100080a8
-// class FORT_BASE {};
+// class GAME_ENTITY {};
 // VTABLE: FORT 0x100080d4
 // class Entity {};
 // VTABLE: FORT 0x10008150

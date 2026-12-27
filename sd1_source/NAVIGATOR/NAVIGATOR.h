@@ -13,6 +13,7 @@
 #include "cvector.h"
 #include "idf_reader.h"
 #include "entity.h"
+#include "game_entity.h"
 #include "player_types.h"
 #include "message.h"
 #include "vapi.h"
@@ -23,7 +24,6 @@
 #include "log.h"
 
 class NAVIGATOR;
-class NAVIGATOR_BASE;
 class NAVIGATOR_MAP;
 class NAVIGATOR_UI;
 struct NAV_ISLAND_TOWN_LIST;
@@ -646,39 +646,6 @@ public:
 };
 
 // The base class: 11-slot interface, 0x158 bytes.
-class NAVIGATOR_BASE : public Entity
-{
-public:
-    NAVIGATOR_BASE();
-
-    virtual ~NAVIGATOR_BASE()
-    {
-    }
-
-    virtual BOOL Init(void *api);
-    virtual long Execute(dword delta);
-    virtual long Realize(dword delta, long viewIndex);
-    virtual long ProcessMessage(LPBYTE pData);
-    virtual dword SetValue(dword index, float value);
-    virtual dword SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5);
-
-    dword m_id;          // +0x004
-    dword unk_08;        // +0x008
-    dword m_flags;       // +0x00C
-    long m_handle;       // +0x010
-    byte unk_014[0x04];  // +0x014 .. +0x017
-    dword unk_18;        // +0x018
-    byte unk_01C[0x18];  // +0x01C .. +0x033
-    dword unk_34;        // +0x034
-    byte unk_038[0x18];  // +0x038 .. +0x04F
-    void *m_shipData;    // +0x050
-    byte unk_054[0x30];  // +0x054 .. +0x083
-    float m_matrix[16];  // +0x084 .. +0x0C3
-    byte unk_0C4[0x40];  // +0x0C4 .. +0x103
-    float unk_104[3];    // +0x104 .. +0x10F
-    byte unk_110[0x30];  // +0x110 .. +0x13F
-    float m_value[6];    // +0x140 .. +0x157
-};
 
 struct NAV_QUAD_RECT
 {
@@ -705,7 +672,7 @@ struct NAV_QUAD_BASE
 };
 
 // The exported entity: 11-slot vtable, 0x7F438 bytes.
-class NAVIGATOR : public NAVIGATOR_BASE
+class NAVIGATOR : public GAME_ENTITY
 {
 public:
     virtual ~NAVIGATOR();

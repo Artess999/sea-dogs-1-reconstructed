@@ -2,27 +2,27 @@
 #include <string.h>
 #include "SHADER.h"
 
-// SHADER_BASE and the module export. The base class is the first translation
+// GAME_ENTITY and the module export. The base class is the first translation
 // unit so the linker places its constructor and stubs where the reference has
 // them (0x10001000..0x10001140, with the export at 0x10001150); the derived
 // class is SHADER.cpp.
 
-SHADER_BASE::SHADER_BASE()
+GAME_ENTITY::GAME_ENTITY()
 {
-    memset(m_quad, 0, sizeof(m_quad));
-    memset(unk_104, 0, sizeof(unk_104));
+    memset(&m_matrix, 0, sizeof(m_matrix));
+    memset(m_angles, 0, sizeof(m_angles));
     memset(m_value, 0, sizeof(m_value));
     m_active = 1;
-    unk_10 = 0xFFFFFFFF;
+    m_handle = -1;
 }
 
-BOOL SHADER_BASE::Init(void *api)
+BOOL GAME_ENTITY::Init(void *api)
 {
     m_flags = 0x10;
     return 1;
 }
 
-dword SHADER_BASE::SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5)
+dword GAME_ENTITY::SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5)
 {
     m_value[0] = value0;
     m_value[1] = value1;
@@ -33,23 +33,23 @@ dword SHADER_BASE::SetAllValues(float value0, float value1, float value2, float 
     return 1;
 }
 
-dword SHADER_BASE::SetValue(dword index, float value)
+dword GAME_ENTITY::SetValue(dword index, float value)
 {
     m_value[index] = value;
     return 1;
 }
 
-long SHADER_BASE::Execute(dword delta)
+long GAME_ENTITY::Execute(dword delta)
 {
     return 0;
 }
 
-long SHADER_BASE::ProcessMessage(LPBYTE pData)
+long GAME_ENTITY::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }
 
-long SHADER_BASE::Realize(dword, long)
+long GAME_ENTITY::Realize(dword, long)
 {
     return 1;
 }

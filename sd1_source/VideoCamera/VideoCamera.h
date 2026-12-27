@@ -6,6 +6,7 @@
 #include "d_types.h"
 #include "cvector.h"
 #include "entity.h"
+#include "game_entity.h"
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
@@ -144,50 +145,8 @@ public:
 
 // Typed cursor over the message payload starting at message->reserved.
 // The shared entity base (same layout as the other modules' base class).
-class VIDEO_BASE : public Entity
-{
-public:
-    VIDEO_BASE();
 
-    virtual BOOL Init(void *api);
-    virtual long Execute(dword delta);
-    virtual long Realize(dword, long);
-    virtual long ProcessMessage(LPBYTE pData);
-    virtual dword SetValue(dword index, float value);
-    virtual dword SetAllValues(dword value0, dword value1, dword value2, dword value3, dword value4, dword value5);
-
-    dword m_id;          // +0x004
-    dword unk_08;        // +0x008
-    dword m_flags;       // +0x00C
-    long m_handle;       // +0x010
-    dword unk_14;        // +0x014
-    dword unk_18;        // +0x018
-    char pad_1C[4];      // +0x01C .. +0x01F
-    long m_previousEntityId;  // +0x020
-    char pad_24[0x1C];        // +0x024 .. +0x03F
-    dword unk_40;             // +0x040
-    char pad_44[0x40];        // +0x044 .. +0x083
-    float m_matrix[16];  // +0x084 .. +0x0C3
-    char pad_C4[0x40];   // +0x0C4 .. +0x103
-    float m_viewAngles[3];  // +0x104 .. +0x10F
-    char pad_110[0x30];     // +0x110 .. +0x13F
-
-    union
-    {
-        float f[6];
-        dword u[6];
-
-        struct
-        {
-            float pos[3];  // +0x140 .. +0x14B
-            float pitch;   // +0x14C
-            float yaw;     // +0x150
-            float roll;    // +0x154
-        };
-    } m_values;  // +0x140 .. +0x157
-};
-
-class VideoCamera : public VIDEO_BASE
+class VideoCamera : public GAME_ENTITY
 {
 public:
     virtual ~VideoCamera();

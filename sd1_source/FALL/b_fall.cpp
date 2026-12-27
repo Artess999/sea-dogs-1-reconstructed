@@ -101,12 +101,12 @@ long FALL::Execute(dword delta)
     }
 
     CVECTOR pos = GetPos() + step;
-    m_values.f[0] += step.x;
-    m_values.f[1] += step.y;
-    m_values.f[2] += step.z;
-    m_values.f[3] += angularStep.x;
-    m_values.f[4] += angularStep.y;
-    m_values.f[5] += angularStep.z;
+    m_value[0] += step.x;
+    m_value[1] += step.y;
+    m_value[2] += step.z;
+    m_value[3] += angularStep.x;
+    m_value[4] += angularStep.y;
+    m_value[5] += angularStep.z;
 
     m_service->UpdateEntityTransform(targetId);
     m_service->UpdateEntityTransform(m_id);
@@ -129,20 +129,20 @@ long FALL::Execute(dword delta)
 
         for (int i = 0; i < 4; ++i)
         {
-            pt.x = (float)i * m_size.x * 0.6666667f - m_size.x;
+            pt.x = (float)i * m_boundsB.x * 0.6666667f - m_boundsB.x;
 
             for (int j = 0; j < 4; ++j)
             {
-                pt.z = (float)j * m_size.z * 0.6666667f - m_size.z;
+                pt.z = (float)j * m_boundsB.z * 0.6666667f - m_boundsB.z;
 
                 for (int k = 0; k < 4; ++k)
                 {
-                    pt.y = (float)k * m_size.y * 0.6666667f - m_size.y;
+                    pt.y = (float)k * m_boundsB.y * 0.6666667f - m_boundsB.y;
 
                     CVECTOR own;
-                    own.x = pt.x * m_matrix[0] + pt.y * m_matrix[4] + pt.z * m_matrix[8] + m_matrix[12];
-                    own.y = pt.y * m_matrix[5] + pt.z * m_matrix[9] + pt.x * m_matrix[1] + m_matrix[13];
-                    own.z = pt.x * m_matrix[2] + pt.y * m_matrix[6] + pt.z * m_matrix[10] + m_matrix[14];
+                    own.x = pt.x * m_matrix.m[0] + pt.y * m_matrix.m[4] + pt.z * m_matrix.m[8] + m_matrix.m[12];
+                    own.y = pt.y * m_matrix.m[5] + pt.z * m_matrix.m[9] + pt.x * m_matrix.m[1] + m_matrix.m[13];
+                    own.z = pt.x * m_matrix.m[2] + pt.y * m_matrix.m[6] + pt.z * m_matrix.m[10] + m_matrix.m[14];
 
                     CVECTOR other;
                     other.x = pt.y * obj->matrix[4] + pt.z * obj->matrix[8] + pt.x * obj->matrix[0] + obj->matrix[12];
@@ -154,24 +154,26 @@ long FALL::Execute(dword delta)
                         accel.y = 1.0f / m_mass + accel.y;
                         accel -= m_velocity * 3.0f;
 
-                        float extentLength =
-                            (float)sqrt(m_size.x * m_size.x + m_size.y * m_size.y + m_size.z * m_size.z);
-                        torque += Cross(pt, CVECTOR(m_matrix[1] / m_mass, m_matrix[5] / m_mass, m_matrix[9] / m_mass))
-                                  * 10.0f / extentLength;
+                        float extentLength = (float)sqrt(m_boundsB.x * m_boundsB.x + m_boundsB.y * m_boundsB.y
+                                                         + m_boundsB.z * m_boundsB.z);
+                        torque +=
+                            Cross(pt, CVECTOR(m_matrix.m[1] / m_mass, m_matrix.m[5] / m_mass, m_matrix.m[9] / m_mass))
+                            * 10.0f / extentLength;
 
                         CVECTOR diff = other - own;
                         CVECTOR local;
-                        local.x = diff.y * m_matrix[1] + diff.z * m_matrix[2] + diff.x * m_matrix[0];
-                        local.y = diff.x * m_matrix[4] + diff.y * m_matrix[5] + diff.z * m_matrix[6];
-                        local.z = diff.x * m_matrix[8] + diff.y * m_matrix[9] + diff.z * m_matrix[10];
-                        torque += Cross(pt, local) * 30.0f / (~m_size);
+                        local.x = diff.y * m_matrix.m[1] + diff.z * m_matrix.m[2] + diff.x * m_matrix.m[0];
+                        local.y = diff.x * m_matrix.m[4] + diff.y * m_matrix.m[5] + diff.z * m_matrix.m[6];
+                        local.z = diff.x * m_matrix.m[8] + diff.y * m_matrix.m[9] + diff.z * m_matrix.m[10];
+                        torque += Cross(pt, local) * 30.0f / (~m_boundsB);
                         torque -= m_angularVelocity * 5.0f;
                     }
                     accel.y -= 1.0f;
 
-                    CVECTOR upAxis = CVECTOR(m_matrix[1], m_matrix[5], m_matrix[9]);
+                    CVECTOR upAxis = CVECTOR(m_matrix.m[1], m_matrix.m[5], m_matrix.m[9]);
                     torque += Cross(pt, -upAxis) * 10.0f
-                              / (float)sqrt(m_size.x * m_size.x + m_size.y * m_size.y + m_size.z * m_size.z);
+                              / (float)sqrt(m_boundsB.x * m_boundsB.x + m_boundsB.y * m_boundsB.y
+                                            + m_boundsB.z * m_boundsB.z);
                 }
             }
         }
@@ -201,7 +203,7 @@ long FALL::Execute(dword delta)
         targets[targetCount] = -1;
 
         CVECTOR scanVelocity = GetVel();
-        CVECTOR scanExtent = CVECTOR(m_size.x * 8.0f, m_size.y * 8.0f, m_size.z * 8.0f);
+        CVECTOR scanExtent = CVECTOR(m_boundsB.x * 8.0f, m_boundsB.y * 8.0f, m_boundsB.z * 8.0f);
 
         dword scanResult;
         obj->flags = obj->flags & ~8;
@@ -235,9 +237,12 @@ long FALL::Execute(dword delta)
                               + obj->matrix[14];
 
                     CVECTOR own;
-                    own.x = point->z * m_matrix[8] + point->y * m_matrix[4] + point->x * m_matrix[0] + m_matrix[12];
-                    own.y = point->z * m_matrix[9] + point->y * m_matrix[5] + point->x * m_matrix[1] + m_matrix[13];
-                    own.z = point->z * m_matrix[10] + point->y * m_matrix[6] + point->x * m_matrix[2] + m_matrix[14];
+                    own.x =
+                        point->z * m_matrix.m[8] + point->y * m_matrix.m[4] + point->x * m_matrix.m[0] + m_matrix.m[12];
+                    own.y =
+                        point->z * m_matrix.m[9] + point->y * m_matrix.m[5] + point->x * m_matrix.m[1] + m_matrix.m[13];
+                    own.z = point->z * m_matrix.m[10] + point->y * m_matrix.m[6] + point->x * m_matrix.m[2]
+                            + m_matrix.m[14];
 
                     CVECTOR hitPoint;
                     CVECTOR normal;
@@ -277,10 +282,10 @@ long FALL::Execute(dword delta)
                         CVECTOR pointVec = CVECTOR(point->x, point->y, point->z);
                         CVECTOR impulse = hitPos - pos;
                         CVECTOR local;
-                        local.x = impulse.y * m_matrix[1] + impulse.z * m_matrix[2] + impulse.x * m_matrix[0];
-                        local.y = impulse.x * m_matrix[4] + impulse.y * m_matrix[5] + impulse.z * m_matrix[6];
-                        local.z = impulse.x * m_matrix[8] + impulse.y * m_matrix[9] + impulse.z * m_matrix[10];
-                        float extentLength = (float)sqrt(~m_size);
+                        local.x = impulse.y * m_matrix.m[1] + impulse.z * m_matrix.m[2] + impulse.x * m_matrix.m[0];
+                        local.y = impulse.x * m_matrix.m[4] + impulse.y * m_matrix.m[5] + impulse.z * m_matrix.m[6];
+                        local.z = impulse.x * m_matrix.m[8] + impulse.y * m_matrix.m[9] + impulse.z * m_matrix.m[10];
+                        float extentLength = (float)sqrt(~m_boundsB);
                         nextAngularVelocity = Cross(pointVec, local) * 30.0f / extentLength;
                     }
                 }

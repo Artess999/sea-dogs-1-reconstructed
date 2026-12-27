@@ -6,6 +6,7 @@
 #include "d_types.h"
 #include "cvector.h"
 #include "entity.h"
+#include "game_entity.h"
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
@@ -98,58 +99,12 @@ struct CAMERA_FOLLOW_MESSAGE
     CAMERA_FOLLOW_WORD params[1];  // +0x10
 };
 
-class CAMERA_FOLLOW_BASE : public Entity
-{
-public:
-    CAMERA_FOLLOW_BASE();
-
-    virtual BOOL Init(void *api);
-    virtual long Execute(dword delta);
-    virtual long Realize(dword, long);
-    virtual long ProcessMessage(LPBYTE pData);
-    virtual dword SetValue(dword index, float value);
-    virtual dword SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5);
-
-    dword m_id;          // +0x004
-    dword unk_08;        // +0x008
-    dword m_flags;       // +0x00C
-    long m_handle;       // +0x010
-    dword unk_14;        // +0x014
-    dword unk_18;        // +0x018
-    byte pad_01C[4];     // +0x01C .. +0x01F
-    long m_attachedEntityId;  // +0x020
-    byte pad_024[0x10];  // +0x024 .. +0x033
-    dword unk_34;        // +0x034
-    byte pad_038[8];     // +0x038 .. +0x03F
-    dword unk_40;        // +0x040
-    byte pad_044[0x0C];  // +0x044 .. +0x04F
-    void *unk_50;        // +0x050
-    byte pad_054[0x30];  // +0x054 .. +0x083
-    float m_matrix[16];  // +0x084 .. +0x0C3
-    byte pad_0C4[0x40];  // +0x0C4 .. +0x103
-    float m_angles[3];   // +0x104 .. +0x10F
-    byte pad_110[0x30];  // +0x110 .. +0x13F
-
-    union
-    {
-        float floats[6];
-        dword dwords[6];
-
-        struct
-        {
-            float pos[3];  // +0x140 .. +0x14B
-            float pitch;   // +0x14C
-            float yaw;     // +0x150
-            float roll;    // +0x154
-        };
-    } m_values;  // +0x140 .. +0x157
-};
 
 extern char g_strGeometryError[];
 extern const char g_funcMoveName[];
 extern const char g_funcTraceName[];
 
-class Camera : public CAMERA_FOLLOW_BASE
+class Camera : public GAME_ENTITY
 {
 public:
     virtual ~Camera()

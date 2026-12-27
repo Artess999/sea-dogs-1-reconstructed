@@ -1,12 +1,12 @@
 // reccmp catalogue for Fakels_Group.
 // Nameref markers only: not compiled and in no project, so line data is untouched.
 // Addresses are the reference image's. The module function set comes from
-// tools/recon/ref_inventory.py: the export, the FAKELS_GROUP_BASE/FAKELS_GROUP
+// tools/recon/ref_inventory.py: the export, the GAME_ENTITY/FAKELS_GROUP
 // class functions in the 0x10006098 and 0x100060e8 tables, and the shared
 // Entity base bodies in the 0x100060c4 table.
 
 // FUNCTION: Fakels_Group 0x10001000 SYMBOL
-// ??0FAKELS_GROUP_BASE@@QAE@XZ
+// ??0GAME_ENTITY@@QAE@XZ
 // FUNCTION: Fakels_Group 0x10001050 SYMBOL
 // ?Init@Entity@@UAEHPAX@Z
 // FUNCTION: Fakels_Group 0x10001060 SYMBOL
@@ -16,17 +16,17 @@
 // FUNCTION: Fakels_Group 0x10001080 SYMBOL
 // ?ProcessMessage@Entity@@UAEJKKK@Z
 // FUNCTION: Fakels_Group 0x10001090 SYMBOL
-// ??_EFAKELS_GROUP_BASE@@UAEPAXI@Z
+// ??_EGAME_ENTITY@@UAEPAXI@Z
 // FUNCTION: Fakels_Group 0x100010b0 SYMBOL
-// ?Init@FAKELS_GROUP_BASE@@UAEHPAX@Z
+// ?Init@GAME_ENTITY@@UAEHPAX@Z
 // FUNCTION: Fakels_Group 0x100010c0 SYMBOL
-// ?Execute@FAKELS_GROUP_BASE@@UAEJK@Z
+// ?Execute@GAME_ENTITY@@UAEJK@Z
 // FUNCTION: Fakels_Group 0x100010d0 SYMBOL
-// ?SetAllValues@FAKELS_GROUP_BASE@@UAEKKKKKKK@Z
+// ?SetAllValues@GAME_ENTITY@@UAEKMMMMMM@Z
 // FUNCTION: Fakels_Group 0x10001120 SYMBOL
-// ?SetValue@FAKELS_GROUP_BASE@@UAEKKM@Z
+// ?SetValue@GAME_ENTITY@@UAEKKM@Z
 // FUNCTION: Fakels_Group 0x10001140 SYMBOL
-// ?Realize@FAKELS_GROUP_BASE@@UAEJKJ@Z
+// ?Realize@GAME_ENTITY@@UAEJKJ@Z
 // FUNCTION: Fakels_Group 0x10001150 SYMBOL
 // ?CreateEntity@@YAPAVEntity@@XZ
 // FUNCTION: Fakels_Group 0x10001180 SYMBOL
@@ -60,7 +60,7 @@
 // _DllMain@12
 
 // VTABLE: Fakels_Group 0x10006098
-// class FAKELS_GROUP_BASE {};
+// class GAME_ENTITY {};
 // VTABLE: Fakels_Group 0x100060c4
 // class Entity {};
 // VTABLE: Fakels_Group 0x100060e8

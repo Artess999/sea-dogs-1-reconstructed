@@ -6,7 +6,7 @@
 // constructor/destructor iterators and the two empty element ctor/dtor stubs.
 
 // FUNCTION: nsea 0x10001000 SYMBOL
-// ??0NSEA_BASE@@QAE@XZ
+// ??0GAME_ENTITY@@QAE@XZ
 // FUNCTION: nsea 0x10001050 SYMBOL
 // ??_GNSEA_MID@@UAEPAXI@Z
 // FUNCTION: nsea 0x10001070 SYMBOL
@@ -18,15 +18,15 @@
 // FUNCTION: nsea 0x100010a0 SYMBOL
 // ?ProcessMessage@Entity@@UAEJKKK@Z
 // FUNCTION: nsea 0x100010b0 SYMBOL
-// ?Init@NSEA_BASE@@UAEHPAX@Z
+// ?Init@GAME_ENTITY@@UAEHPAX@Z
 // FUNCTION: nsea 0x100010c0 SYMBOL
-// ?Execute@NSEA_BASE@@UAEJK@Z
+// ?Execute@GAME_ENTITY@@UAEJK@Z
 // FUNCTION: nsea 0x100010d0 SYMBOL
-// ?SetAllValues@NSEA_BASE@@UAEKMMMMMM@Z
+// ?SetAllValues@GAME_ENTITY@@UAEKMMMMMM@Z
 // FUNCTION: nsea 0x10001120 SYMBOL
-// ?SetValue@NSEA_BASE@@UAEKKM@Z
+// ?SetValue@GAME_ENTITY@@UAEKKM@Z
 // FUNCTION: nsea 0x10001140 SYMBOL
-// ?Realize@NSEA_BASE@@UAEJKJ@Z
+// ?Realize@GAME_ENTITY@@UAEJKJ@Z
 // FUNCTION: nsea 0x10001150 SYMBOL
 // ?Mat3MulVec@@YIPAUCVECTOR@@PAU1@PBUNSEA_MAT3@@PBU1@@Z
 // FUNCTION: nsea 0x100011c0 SYMBOL
@@ -378,7 +378,7 @@ NSEA_VEC3 g_deadVecB;
 float g_nseaTime;
 
 // VTABLE: nsea 0x1000a098
-class NSEA_BASE {};
+class GAME_ENTITY {};
 // VTABLE: nsea 0x1000a0c4
 class Entity {};
 // VTABLE: nsea 0x1000a100

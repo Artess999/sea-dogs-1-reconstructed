@@ -3,6 +3,7 @@
 
 #include "d_types.h"
 #include "entity.h"
+#include "game_entity.h"
 #include "player_types.h"
 #include "message.h"
 #include "vapi.h"
@@ -72,41 +73,8 @@ struct FORT_TARGET_GROUP
 // Typed cursor over the message payload starting at MESSAGE::reserved
 // (+0x10). Hit event 0x19: long, x, y, z, long, two skipped floats,
 // direction x/y/z, hit kind, owner entity id, scale; 0xF0AA: five floats.
-class FORT_BASE : public Entity
-{
-public:
-    FORT_BASE();
 
-    virtual BOOL Init(void *api);
-    virtual long Execute(dword delta);
-    virtual long Realize(dword delta, long viewIndex);
-    virtual long ProcessMessage(LPBYTE pData);
-    virtual dword SetValue(dword index, float value);
-    virtual dword SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5);
-
-    dword m_id;                     // +0x004
-    dword unk_08;                   // +0x008
-    dword m_flags;                  // +0x00C
-    long m_handle;                  // +0x010
-    dword unk_14;                   // +0x014
-    dword unk_18;                   // +0x018 set to 1 by the constructor
-    char pad0[0x0C];                // +0x01C .. +0x027
-    dword m_level;                  // +0x028 level passed when spawning child entities
-    char pad1[0x08];                // +0x02C .. +0x033
-    dword m_ownerId;                // +0x034 owning/parent entity id
-    char pad2[0x08];                // +0x038 .. +0x03F
-    dword unk_40;                   // +0x040 set to 8; entity category flag not read here
-    char pad3[0x0C];                // +0x044 .. +0x04F
-    PLAYER *m_systemData;           // +0x050
-    char pad4[0x30];                // +0x054 .. +0x083
-    float m_matrix[16];             // +0x084 .. +0x0C3
-    char pad5[0x40];                // +0x0C4 .. +0x103
-    dword unk_104[3];               // +0x104 .. +0x10F zeroed by the constructor
-    char pad6[0x30];                // +0x110 .. +0x13F
-    float m_value[6];               // +0x140 .. +0x157
-};
-
-class FORT : public FORT_BASE
+class FORT : public GAME_ENTITY
 {
 public:
     virtual ~FORT()

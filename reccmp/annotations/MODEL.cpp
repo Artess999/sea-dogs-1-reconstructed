@@ -1,12 +1,12 @@
 // reccmp catalogue for MODEL.
 // Nameref markers only: not compiled and in no project, so line data is untouched.
 // Addresses are the reference image's. The module function set comes from
-// tools/recon/ref_inventory.py: the export, the MODEL_BASE/MODEL class
+// tools/recon/ref_inventory.py: the export, the GAME_ENTITY/MODEL class
 // functions in the 0x10006098 and 0x100060e8 tables, and the shared Entity
 // base bodies in the 0x100060c4 table.
 
 // FUNCTION: MODEL 0x10001000 SYMBOL
-// ??0MODEL_BASE@@QAE@XZ
+// ??0GAME_ENTITY@@QAE@XZ
 // FUNCTION: MODEL 0x10001050 SYMBOL
 // ?Init@Entity@@UAEHPAX@Z
 // FUNCTION: MODEL 0x10001060 SYMBOL
@@ -16,19 +16,19 @@
 // FUNCTION: MODEL 0x10001080 SYMBOL
 // ?ProcessMessage@Entity@@UAEJKKK@Z
 // FUNCTION: MODEL 0x10001090 SYMBOL
-// ?Init@MODEL_BASE@@UAEHPAX@Z
+// ?Init@GAME_ENTITY@@UAEHPAX@Z
 // FUNCTION: MODEL 0x100010a0 SYMBOL
-// ?SetAllValues@MODEL_BASE@@UAEKMMMMMM@Z
+// ?SetAllValues@GAME_ENTITY@@UAEKMMMMMM@Z
 // FUNCTION: MODEL 0x100010f0 SYMBOL
-// ?SetValue@MODEL_BASE@@UAEKKM@Z
+// ?SetValue@GAME_ENTITY@@UAEKKM@Z
 // FUNCTION: MODEL 0x10001110 SYMBOL
-// ?ProcessMessage@MODEL_BASE@@UAEJPAE@Z
+// ?ProcessMessage@GAME_ENTITY@@UAEJPAE@Z
 // FUNCTION: MODEL 0x10001120 SYMBOL
-// ?Realize@MODEL_BASE@@UAEJKJ@Z
+// ?Realize@GAME_ENTITY@@UAEJKJ@Z
 // FUNCTION: MODEL 0x10001130 SYMBOL
 // ?CreateEntity@@YAPAVEntity@@PAD@Z
 // FUNCTION: MODEL 0x10001160 SYMBOL
-// ??_GMODEL_BASE@@UAEPAXI@Z
+// ??_EGAME_ENTITY@@UAEPAXI@Z
 // FUNCTION: MODEL 0x10001180 SYMBOL
 // ?Init@MODEL@@UAEHPAX@Z
 // FUNCTION: MODEL 0x100011d0 SYMBOL
@@ -46,7 +46,7 @@
 // __DllMainCRTStartup@12
 
 // VTABLE: MODEL 0x10006098
-// class MODEL_BASE {};
+// class GAME_ENTITY {};
 // VTABLE: MODEL 0x100060c4
 // class Entity {};
 // VTABLE: MODEL 0x100060e8

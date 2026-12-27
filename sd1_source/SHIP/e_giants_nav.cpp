@@ -291,7 +291,7 @@ static inline CVECTOR SHIP_TransformMeshVertex(const SHIP_MESH_VERTEX &vertex, c
     return point;
 }
 
-static void SHIP_BuildBoundsXZ(const CVECTOR &pos, const SHIP_MATRIX &matrix, float boxX, float boxZ,
+static void SHIP_BuildBoundsXZ(const CVECTOR &pos, const GAME_MATRIX &matrix, float boxX, float boxZ,
                                CVECTOR corners[4])
 {
     float sideOffsetX = boxX * matrix.m00;
@@ -316,7 +316,7 @@ void SHIP::OnWave(float value)
     // Ship-vs-ship OBB collision loop.
     // -----------------------------------------------------------------------
     CVECTOR shipCorners[4];
-    SHIP_BuildBoundsXZ(m_state.m_pos, m_matrix, m_box.x, m_box.z, shipCorners);
+    SHIP_BuildBoundsXZ(m_state.m_pos, m_matrix, m_boundsB.x, m_boundsB.z, shipCorners);
     float savedPosY = m_state.m_pos.y;
 
     for (int shipId = (int)m_api->FindEntityByServiceId(m_serviceId); shipId != -1;
@@ -327,9 +327,9 @@ void SHIP::OnWave(float value)
 
         SHIP *other = (SHIP *)(dword)m_api->GetEntity((dword)shipId);
 
-        if (other->m_player->m_ship.m_hullCur <= 0)
+        if (other->m_owner->m_ship.m_hullCur <= 0)
             continue;
-        if (!(other->m_box.x * -0.5f < other->m_state.m_pos.y))
+        if (!(other->m_boundsB.x * -0.5f < other->m_state.m_pos.y))
             continue;
 
         float dx = other->m_state.m_pos.x - m_state.m_pos.x;
@@ -337,17 +337,18 @@ void SHIP::OnWave(float value)
         float dz = other->m_state.m_pos.z - m_state.m_pos.z;
         float dist = (float)sqrt(dx * dx + dy * dy + dz * dz);
 
-        if (!(other->m_radius + m_radius > dist && m_player->m_ship.m_hullCur > 0))
+        if (!(other->m_radius + m_radius > dist && m_owner->m_ship.m_hullCur > 0))
             continue;
 
         // Collision response mass ratio: other's box norm over both boxes.
-        float ratio =
-            (other->m_box.x * other->m_box.x + other->m_box.y * other->m_box.y + other->m_box.z * other->m_box.z)
-            / (m_box.x * m_box.x + other->m_box.x * other->m_box.x + m_box.y * m_box.y + m_box.z * m_box.z
-               + other->m_box.y * other->m_box.y + other->m_box.z * other->m_box.z);
+        float ratio = (other->m_boundsB.x * other->m_boundsB.x + other->m_boundsB.y * other->m_boundsB.y
+                       + other->m_boundsB.z * other->m_boundsB.z)
+                      / (m_boundsB.x * m_boundsB.x + other->m_boundsB.x * other->m_boundsB.x + m_boundsB.y * m_boundsB.y
+                         + m_boundsB.z * m_boundsB.z + other->m_boundsB.y * other->m_boundsB.y
+                         + other->m_boundsB.z * other->m_boundsB.z);
 
         CVECTOR otherCorners[4];
-        SHIP_BuildBoundsXZ(other->m_state.m_pos, other->m_matrix, other->m_box.x, other->m_box.z, otherCorners);
+        SHIP_BuildBoundsXZ(other->m_state.m_pos, other->m_matrix, other->m_boundsB.x, other->m_boundsB.z, otherCorners);
 
         // ---- First SAT: a ship corner inside the other ship polygon. ------
         int ownCornerIdx;
@@ -598,7 +599,7 @@ void SHIP::OnWave(float value)
             if (m_state.m_speed.x < -0.039999999f)
                 m_state.m_speed.x = -0.039999999f;
 
-            PLAYER *player = m_player;
+            PLAYER *player = m_owner;
             if (player && m_state.m_speed.z > 0.029999999f)
             {
                 m_soundService->PlaySoundByName(g_strSoundShip2Ship, (dword)&m_state.m_pos, 0);
@@ -643,11 +644,11 @@ void SHIP::OnWave(float value)
     typeIds[1] = m_api->FindResourceHandle(g_strEntityTypeFort, 0);
     typeIds[2] = 0xFFFFFFFF;
 
-    if (m_player && m_player->m_ship.m_hullCur)
+    if (m_owner && m_owner->m_ship.m_hullCur)
     {
         int hitCount = 0;
         SHIP_COLLISION_RECORD *hits = (SHIP_COLLISION_RECORD *)m_renderService->QueryCollision(
-            (dword)&m_state.m_pos, (dword)&m_state.m_ang, (dword)&m_box.x, (dword)&hitCount, 0, (dword)typeIds);
+            (dword)&m_state.m_pos, (dword)&m_state.m_ang, (dword)&m_boundsB.x, (dword)&hitCount, 0, (dword)typeIds);
 
         if (hits)
         {
@@ -725,9 +726,9 @@ void SHIP::OnWave(float value)
 
                 for (int vertexIndex = 0; vertexIndex < vertexCount; ++vertexIndex)
                 {
-                    float lx = meshVertices[vertexIndex].x + m_meshOffset.x;
-                    float ly = meshVertices[vertexIndex].y + m_meshOffset.y;
-                    float lz = meshVertices[vertexIndex].z + m_meshOffset.z;
+                    float lx = meshVertices[vertexIndex].x + m_boundsA.x;
+                    float ly = meshVertices[vertexIndex].y + m_boundsA.y;
+                    float lz = meshVertices[vertexIndex].z + m_boundsA.z;
 
                     if (hitRecordCount <= 0)
                         continue;
@@ -819,12 +820,12 @@ void SHIP::OnWave(float value)
                                                 ((curWorld - hitPoint) + (normal + normal) * dotHit) * 0.5f;
                                             newPos = reflected + corrected;
 
-                                            if (m_player && m_state.m_speed.z > 0.029999999f)
+                                            if (m_owner && m_state.m_speed.z > 0.029999999f)
                                             {
                                                 m_soundService->PlaySoundByName(g_strSoundShip2Island,
                                                                                 (dword)&m_state.m_pos, 0);
 
-                                                PLAYER *player = m_player;
+                                                PLAYER *player = m_owner;
                                                 int hullMax = player->m_ship.m_hullMax;
                                                 int hullCur = player->m_ship.m_hullCur;
                                                 int damageBase = hullCur + hullMax / 4;

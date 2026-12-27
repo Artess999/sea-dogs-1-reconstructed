@@ -7,6 +7,7 @@
 #include "d_types.h"
 #include "idf_reader.h"
 #include "entity.h"
+#include "game_entity.h"
 #include "player_types.h"
 #include "message.h"
 #include "vapi.h"
@@ -97,38 +98,8 @@ struct PLANE_COMMAND_BLOCK
 // 0x222C0 bytes.
 
 // The base v1 entity class: Entity's nine slots plus SetValue/SetAllValues.
-class PLANE_BASE : public Entity
-{
-public:
-    PLANE_BASE();
 
-    virtual BOOL Init(void *api);
-    virtual long Execute(dword delta);
-    virtual long Realize(dword, long);
-    virtual long ProcessMessage(LPBYTE pData);
-    virtual dword SetValue(dword index, float value);
-    virtual dword SetAllValues(dword value0, dword value1, dword value2, dword value3, dword value4, dword value5);
-
-    dword m_id;          // +0x004
-    dword unk_08;        // +0x008
-    dword m_flags;       // +0x00C
-    long m_handle;       // +0x010 (ctor -1)
-    dword unk_14;        // +0x014
-    dword unk_18;        // +0x018 (ctor 1)
-    char pad_01C[0x68];  // +0x01C .. +0x083
-    float m_matrix[16];  // +0x084 .. +0x0C3
-    char pad_0C4[0x40];  // +0x0C4 .. +0x103
-    dword unk_104[3];    // +0x104 .. +0x10F
-    char pad_110[0x30];  // +0x110 .. +0x13F
-
-    union
-    {
-        float f[6];
-        dword u[6];
-    } m_value;  // +0x140 .. +0x157
-};
-
-class PLANE : public PLANE_BASE
+class PLANE : public GAME_ENTITY
 {
 public:
     virtual BOOL Init(void *api);

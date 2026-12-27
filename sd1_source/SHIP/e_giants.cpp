@@ -13,14 +13,14 @@ void SHIP::Move(float ftime)
         m_state.m_timeAccum += ftime;
         m_waypointElapsed += ftime;
 
-        if (m_player && !m_player->m_ship.m_hullCur)
+        if (m_owner && !m_owner->m_ship.m_hullCur)
         {
-            m_player->m_state &= ~2u;
+            m_owner->m_state &= ~2u;
             if (m_state.m_sinkAngVel.x == 0.0f)
             {
                 srand(GetTickCount());
-                m_state.m_sinkAngVel.x = ((rand() & 1) ? 0.003f : -0.003f) / m_box.x;
-                m_state.m_sinkAngVel.z = ((rand() & 1) ? 0.03f : -0.03f) / m_box.z;
+                m_state.m_sinkAngVel.x = ((rand() & 1) ? 0.003f : -0.003f) / m_boundsB.x;
+                m_state.m_sinkAngVel.z = ((rand() & 1) ? 0.03f : -0.03f) / m_boundsB.z;
             }
 
             m_state.m_pos.y -= (m_state.m_pos.y < 1.0f ? (2.0f - m_state.m_pos.y) * ftime : ftime) * 0.01f;
@@ -33,7 +33,7 @@ void SHIP::Move(float ftime)
                 m_sinkSoundHandle = -1;
             }
             if (m_state.m_pos.y < -2.0f)
-                m_player->m_state &= ~1u;
+                m_owner->m_state &= ~1u;
 
             CVECTOR speedStep = m_state.m_speed * ftime;
             m_state.m_pos.x += speedStep.x * m_matrix.m00 + speedStep.y * m_matrix.m10 + speedStep.z * m_matrix.m20;
@@ -78,14 +78,14 @@ void SHIP::Move(float ftime)
                 m_flags &= ~8u;
 
                 CVECTOR backPoint = CVECTOR(m_matrix.m30, 0.0f, m_matrix.m32)
-                                    - CVECTOR(m_matrix.m20, m_matrix.m21, m_matrix.m22) * m_box.z;
+                                    - CVECTOR(m_matrix.m20, m_matrix.m21, m_matrix.m22) * m_boundsB.z;
 
                 dword targetIds[3];
                 targetIds[0] = m_api->FindEntityByName(g_strEntityNameIsland, 0);
                 targetIds[1] = m_api->FindEntityByName(g_strEntityNameFort, 0);
                 targetIds[2] = 0xFFFFFFFF;
 
-                float scanRange = (m_state.m_speed.z + m_box.z) * 10.0f;
+                float scanRange = (m_state.m_speed.z + m_boundsB.z) * 10.0f;
                 float headingCos = (float)cos((double)m_value[4]);
                 float headingSin = (float)sin((double)m_value[4]);
 
@@ -127,11 +127,11 @@ void SHIP::Move(float ftime)
                 for (int lateralOffset = -2; lateralOffset < 3; ++lateralOffset)
                 {
                     CVECTOR startPoint;
-                    startPoint.x =
-                        (float)lateralOffset * m_matrix.m00 * m_box.x + m_state.m_pos.x - m_box.z * m_matrix.m20;
+                    startPoint.x = (float)lateralOffset * m_matrix.m00 * m_boundsB.x + m_state.m_pos.x
+                                   - m_boundsB.z * m_matrix.m20;
                     startPoint.y = 0.1f;
-                    startPoint.z =
-                        (float)lateralOffset * m_matrix.m02 * m_box.x + m_state.m_pos.z - m_box.z * m_matrix.m22;
+                    startPoint.z = (float)lateralOffset * m_matrix.m02 * m_boundsB.x + m_state.m_pos.z
+                                   - m_boundsB.z * m_matrix.m22;
 
                     CVECTOR endPoint = startPoint + CVECTOR(scanRange * m_matrix.m20, 0.0f, scanRange * m_matrix.m22);
 
@@ -156,8 +156,8 @@ void SHIP::Move(float ftime)
                 CVECTOR enemyTarget;
                 if (enemy && (m_state.m_flags & 0x10u) == 0)
                 {
-                    int weaponIndex = m_player->m_ship.m_weaponIndex;
-                    char ammoType = m_player->m_ship.m_ammoName[0];
+                    int weaponIndex = m_owner->m_ship.m_weaponIndex;
+                    char ammoType = m_owner->m_ship.m_ammoName[0];
                     int classOffset = 0;
                     switch (ammoType)
                     {
@@ -228,7 +228,7 @@ void SHIP::Move(float ftime)
                             }
                             else
                             {
-                                float range = (enemy->m_box.x + m_box.x) * 1.7f;
+                                float range = (enemy->m_boundsB.x + m_boundsB.x) * 1.7f;
                                 float sepDist = (float)sqrt(~(m_state.m_pos - enemy->m_state.m_pos));
                                 float scale = (sepDist - 1.0f) * 0.7f + 1.0f;
                                 if (scale > 1.0f)

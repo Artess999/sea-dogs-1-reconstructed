@@ -126,8 +126,9 @@ long TARGET::Realize(dword delta, long viewIndex)
     TARGET_ENTITY *cameraEntity = (TARGET_ENTITY *)m_api->GetEntity((dword)m_cameraEntityId);
     if (cameraEntity)
     {
-        m_matrix.Build(cameraEntity->m_posX, cameraEntity->m_posY, cameraEntity->m_posZ, cameraEntity->m_rotX,
-                       cameraEntity->m_rotY, cameraEntity->m_rotZ, 1.0f);
+        ((TARGET_MATRIX *)&m_matrix)
+            ->Build(cameraEntity->m_posX, cameraEntity->m_posY, cameraEntity->m_posZ, cameraEntity->m_rotX,
+                    cameraEntity->m_rotY, cameraEntity->m_rotZ, 1.0f);
         m_matrix.m[12] += m_matrix.m[8] * 1.8f;
         m_matrix.m[13] += m_matrix.m[9] * 1.8f;
         m_matrix.m[14] += m_matrix.m[10] * 1.8f;

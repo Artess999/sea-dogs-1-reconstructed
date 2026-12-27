@@ -4,6 +4,7 @@
 #include "d_types.h"
 #include "face.h"
 #include "entity.h"
+#include "game_entity.h"
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
@@ -20,35 +21,6 @@ union SMOKE_FIELD
 };
 
 // One vertex of the 32-byte face record SERVICE::DrawClippedPolygon draws.
-class SMOKE_BASE : public Entity
-{
-public:
-    SMOKE_BASE();
-    virtual BOOL Init(void *api);
-    virtual long Execute(dword delta);
-    virtual long Realize(dword delta, long viewIndex);
-    virtual long ProcessMessage(LPBYTE pData);
-    virtual dword SetValue(dword index, float value);
-    virtual dword SetAllValues(dword value0, dword value1, dword value2, dword value3, dword value4, dword value5);
-
-    dword unk_04;         // +0x004
-    dword unk_08;         // +0x008
-    dword m_flags;        // +0x00C
-    long m_handle;        // +0x010
-    dword unk_14;         // +0x014
-    dword unk_18;         // +0x018 set to 1 by the constructor
-    char m_pad1C[0x68];   // +0x01C .. +0x083
-    float m_matrix[16];   // +0x084 .. +0x0C3
-    char m_padC4[0x40];   // +0x0C4 .. +0x103
-    dword unk_104[3];     // +0x104 .. +0x10F zeroed by the constructor
-    char m_pad110[0x30];  // +0x110 .. +0x13F
-
-    union
-    {
-        float f[6];
-        dword u[6];
-    } m_values;  // +0x140 .. +0x157
-};
 
 // The 0x234 fire-fort effect embedded in every smoke cloud.
 extern SOUND_API *g_soundService;
@@ -156,7 +128,7 @@ public:
 };
 
 // The exported container entity: 0x158 base + 32 clouds + api/service/coord.
-class CSmokeContainer : public SMOKE_BASE
+class CSmokeContainer : public GAME_ENTITY
 {
 public:
     virtual BOOL Init(void *api);

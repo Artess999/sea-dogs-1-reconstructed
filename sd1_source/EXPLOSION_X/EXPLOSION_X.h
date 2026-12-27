@@ -4,6 +4,7 @@
 #include "d_types.h"
 #include "cvector.h"
 #include "entity.h"
+#include "game_entity.h"
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
@@ -32,33 +33,6 @@ struct EXPLOSION_X_MSG
     CVECTOR pos;        // +0x14
 };
 
-class EXPLOSION_X_BASE : public Entity
-{
-public:
-    EXPLOSION_X_BASE();
-
-    virtual BOOL Init(void *api);
-    virtual long Execute(dword delta);
-    virtual long Realize(dword, long);
-    virtual long ProcessMessage(LPBYTE pData);
-    virtual dword SetValue(dword index, float value);
-    virtual dword SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5);
-
-    dword m_id;          // +0x004 entity id
-    dword unk_08;        // +0x008 unused
-    dword m_flags;       // +0x00C object flags
-    long m_handle;       // +0x010 model handle
-    dword unk_14;        // +0x014 unused
-    dword unk_18;        // +0x018 set to 1 by the constructor
-    char pad_01C[0x18];  // +0x01C .. +0x033
-    dword unk_34;        // +0x034 unused in this module
-    char pad_038[0x4C];  // +0x038 .. +0x083
-    dword m_matrix[16];  // +0x084 .. +0x0C3
-    char pad_0C4[0x40];  // +0x0C4 .. +0x103
-    dword unk_104[3];    // +0x104 .. +0x10F zeroed by the constructor
-    char pad_110[0x30];  // +0x110 .. +0x13F
-    float m_value[6];    // +0x140 .. +0x157
-};
 
 // One of the 64 sparks inside a group (0x6C bytes).
 struct EXPLOSION_X_SPARK
@@ -118,7 +92,7 @@ public:
     byte m_active;                      // +0x1B04
 };
 
-class EXPLOSION_X : public EXPLOSION_X_BASE
+class EXPLOSION_X : public GAME_ENTITY
 {
 public:
     EXPLOSION_X()

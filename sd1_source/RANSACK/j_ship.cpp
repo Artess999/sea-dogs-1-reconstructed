@@ -486,7 +486,7 @@ int RansackShipExchange::SwapShips()
     {
         for (i = 0; i < count; ++i)
         {
-            GAME_ENTITY_VIEW *component = reinterpret_cast<GAME_ENTITY_VIEW *>(m_host->GetEntity(ids[i]));
+            GAME_ENTITY *component = reinterpret_cast<GAME_ENTITY *>(m_host->GetEntity(ids[i]));
             if (component)
                 component->m_owner = static_cast<PLAYER *>(g_ownShip);
         }
@@ -503,7 +503,7 @@ int RansackShipExchange::SwapShips()
     {
         for (i = 0; i < count; ++i)
         {
-            GAME_ENTITY_VIEW *component = reinterpret_cast<GAME_ENTITY_VIEW *>(m_host->GetEntity(ids[i]));
+            GAME_ENTITY *component = reinterpret_cast<GAME_ENTITY *>(m_host->GetEntity(ids[i]));
             if (component)
                 component->m_owner = static_cast<PLAYER *>(g_targetShip);
         }
@@ -695,8 +695,7 @@ void __fastcall RansackShipExchangeButtonNotify(CButton *button, RansackShipExch
                     {
                         for (int i = 0; i < count; ++i)
                         {
-                            GAME_ENTITY_VIEW *component =
-                                reinterpret_cast<GAME_ENTITY_VIEW *>(self->m_host->GetEntity(ids[i]));
+                            GAME_ENTITY *component = reinterpret_cast<GAME_ENTITY *>(self->m_host->GetEntity(ids[i]));
                             if (component)
                                 component->m_owner = static_cast<PLAYER *>(g_ownShip)->m_prizeShip;
                         }

@@ -4,6 +4,7 @@
 #include "d_types.h"
 #include "cvector.h"
 #include "entity.h"
+#include "game_entity.h"
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
@@ -17,51 +18,14 @@ struct ANIMAL_MESSAGE_0E
 };
 
 // Animal.dll: the sea animals (albatross/dolphin/seal) that follow a ship.
-// Object 0x1C0 - the same 0x158 base prefix FIRE2 uses (position at +0x140,
+// Object 0x1C0 - the shared 0x158 GAME_ENTITY base (position at +0x140,
 // the orientation triple at +0x14C), then the swim clock and drift fields at
 // +0x158..+0x1B3 and the api/service pair at +0x1B4..+0x1BF. The factory is
 // the argument form: ?CreateEntity@@YAPAVEntity@@PAD@Z.
 // SERVICE slot 1 spawns the "seal" decal from the origin the message pass
 // stores at +0xB4; the reference passes a copy of the vector by pointer.
 
-class ANIMAL_BASE : public Entity
-{
-public:
-    ANIMAL_BASE();
-    virtual BOOL Init(void *api);
-    virtual long Execute(dword delta);
-    virtual long Realize(dword, long);
-    virtual long ProcessMessage(LPBYTE pData);
-    virtual dword SetValue(dword index, float value);
-    virtual dword SetAllValues(float posX, float posY, float posZ, float angleX, float angleY, float angleZ);
-
-    dword m_id;           // +0x004
-    dword unk_08;         // +0x008
-    dword m_flags;        // +0x00C
-    long m_handle;        // +0x010
-    dword unk_14;         // +0x014
-    dword unk_18;         // +0x018
-    char pad_01C[0x04];   // +0x01C .. +0x01F
-    dword unk_20;         // +0x020
-    char pad_024[0x10];   // +0x024 .. +0x033
-    long unk_34;          // +0x034
-    char pad_038[0x4C];   // +0x038 .. +0x083
-    char unk_84[0x30];    // +0x084 .. +0x0B3
-    float m_spawnOrigin[3];  // +0x0B4 .. +0x0BF (the spawn origin "seal" reads)
-    char unk_C0[4];          // +0x0C0 .. +0x0C3
-    char pad_0C4[0x40];      // +0x0C4 .. +0x103
-    dword unk_104[3];        // +0x104 .. +0x10F
-    float m_boundsA[3];      // +0x110 .. +0x11B
-    float m_boundsB[3];      // +0x11C .. +0x127
-    float unk_128[3];        // +0x128 .. +0x133
-    float m_radius;          // +0x134
-    dword unk_138;           // +0x138
-    dword unk_13C;           // +0x13C
-    CVECTOR m_pos;           // +0x140 .. +0x14B
-    CVECTOR m_angle;         // +0x14C .. +0x157 (y is the swim heading)
-};
-
-class ANIMAL : public ANIMAL_BASE
+class ANIMAL : public GAME_ENTITY
 {
 public:
     virtual BOOL Init(void *api);

@@ -2,11 +2,11 @@
 // Nameref markers only: not compiled and in no project, so line data is untouched.
 // Addresses are the reference image's. The module function set comes from
 // tools/recon/ref_inventory.py: 15 module bodies in the prefix
-// 0x10001000..0x10001af9, then the CRT. BASE.cpp holds EXP_PIECE_BASE and the
+// 0x10001000..0x10001af9, then the CRT. BASE.cpp holds GAME_ENTITY and the
 // export, exp_piece.cpp the derived class.
 
 // FUNCTION: exp_piece 0x10001000 SYMBOL
-// ??0EXP_PIECE_BASE@@QAE@XZ
+// ??0GAME_ENTITY@@QAE@XZ
 // FUNCTION: exp_piece 0x10001050 SYMBOL
 // ?Init@Entity@@UAEHPAX@Z
 // FUNCTION: exp_piece 0x10001060 SYMBOL
@@ -16,17 +16,17 @@
 // FUNCTION: exp_piece 0x10001080 SYMBOL
 // ?ProcessMessage@Entity@@UAEJKKK@Z
 // FUNCTION: exp_piece 0x10001090 SYMBOL
-// ??_GEXP_PIECE_BASE@@UAEPAXI@Z
+// ??_EGAME_ENTITY@@UAEPAXI@Z
 // FUNCTION: exp_piece 0x100010b0 SYMBOL
-// ?Init@EXP_PIECE_BASE@@UAEHPAX@Z
+// ?Init@GAME_ENTITY@@UAEHPAX@Z
 // FUNCTION: exp_piece 0x100010c0 SYMBOL
-// ?SetAllValues@EXP_PIECE_BASE@@UAEKMMMMMM@Z
+// ?SetAllValues@GAME_ENTITY@@UAEKMMMMMM@Z
 // FUNCTION: exp_piece 0x10001110 SYMBOL
-// ?SetValue@EXP_PIECE_BASE@@UAEKKM@Z
+// ?SetValue@GAME_ENTITY@@UAEKKM@Z
 // FUNCTION: exp_piece 0x10001130 SYMBOL
-// ?ProcessMessage@EXP_PIECE_BASE@@UAEJPAE@Z
+// ?ProcessMessage@GAME_ENTITY@@UAEJPAE@Z
 // FUNCTION: exp_piece 0x10001140 SYMBOL
-// ?Realize@EXP_PIECE_BASE@@UAEJKJ@Z
+// ?Realize@GAME_ENTITY@@UAEJKJ@Z
 // FUNCTION: exp_piece 0x10001150 SYMBOL
 // ?CreateEntity@@YAPAVEntity@@PAD@Z
 // FUNCTION: exp_piece 0x10001180 SYMBOL
@@ -54,7 +54,7 @@
 // _DllMain@12
 
 // VTABLE: exp_piece 0x10006098
-// class EXP_PIECE_BASE {};
+// class GAME_ENTITY {};
 // VTABLE: exp_piece 0x100060c4
 // class Entity {};
 // VTABLE: exp_piece 0x100060e8

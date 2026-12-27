@@ -7,6 +7,7 @@
 #include "engine_views.h"
 #include "cvector.h"
 #include "entity.h"
+#include "game_entity.h"
 #include "player_types.h"
 #include "message.h"
 #include "vapi.h"
@@ -93,42 +94,9 @@ public:
 // The localized INI path helper (0x700 bytes), copies the LOCALIZED_PATH shape.
 
 // Typed cursor over the message payload at MESSAGE::reserved (+0x10).
-// Standard 11-slot entity base (0x158 bytes), same shape as FORT_BASE.
-class FORT_CANNON_BASE : public Entity
-{
-public:
-    FORT_CANNON_BASE();
+// Standard 11-slot entity base (0x158 bytes), same shape as GAME_ENTITY.
 
-    virtual BOOL Init(void *api);
-    virtual long Execute(dword delta);
-    virtual long Realize(dword, long);
-    virtual long ProcessMessage(LPBYTE pData);
-    virtual dword SetValue(dword index, float value);
-    virtual dword SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5);
-
-    dword m_id;              // +0x004
-    dword unk_08;            // +0x008
-    dword m_flags;           // +0x00C
-    long m_handle;           // +0x010
-    dword unk_14;            // +0x014
-    dword unk_18;            // +0x018
-    char pad_01C[0x0C];      // +0x01C .. +0x027
-    dword unk_28;            // +0x028
-    char pad_02C[0x08];      // +0x02C .. +0x033
-    dword m_ownerId;         // +0x034
-    char pad_038[0x08];      // +0x038 .. +0x03F
-    dword unk_40;            // +0x040
-    char pad_044[0x0C];      // +0x044 .. +0x04F
-    PLAYER *m_fort;          // +0x050
-    char pad_054[0x30];        // +0x054 .. +0x083
-    float m_matrix[16];      // +0x084 .. +0x0C3
-    char pad_0C4[0x40];      // +0x0C4 .. +0x103
-    float m_baseAngles[3];   // +0x104 .. +0x10F
-    char pad_110[0x30];      // +0x110 .. +0x13F
-    float m_value[6];        // +0x140 .. +0x157
-};
-
-class FORT_CANNON : public FORT_CANNON_BASE
+class FORT_CANNON : public GAME_ENTITY
 {
 public:
     FORT_CANNON();

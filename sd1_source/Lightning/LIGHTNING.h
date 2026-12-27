@@ -4,6 +4,7 @@
 #include "d_types.h"
 #include "cvector.h"
 #include "entity.h"
+#include "game_entity.h"
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
@@ -76,42 +77,7 @@ struct LIGHTNING_QUAD
     int m_exponent;     // +0x34 (0)
 };
 
-class LIGHTNING_BASE : public Entity
-{
-public:
-    LIGHTNING_BASE();
-
-    virtual BOOL Init(void *api);
-    virtual long Execute(dword delta);
-    virtual long Realize(dword, long);
-    virtual long ProcessMessage(LPBYTE pData);
-    virtual dword SetValue(dword index, float value);
-    virtual dword SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5);
-
-    dword m_id;            // +0x004
-    dword unk_08;          // +0x008
-    dword m_flags;         // +0x00C
-    long m_baseHandle;     // +0x010 (base handle, ctor -1)
-    dword unk_14;          // +0x014
-    dword unk_18;          // +0x018
-    char pad_01C[0x18];    // +0x01C .. +0x033
-    dword unk_34;          // +0x034
-    char pad_038[0x18];    // +0x038 .. +0x04F
-    void *unk_50;          // +0x050
-    char pad_054[0x30];    // +0x054 .. +0x083
-    float m_matrix[4][4];  // +0x084 .. +0x0C3
-    char pad_0C4[0x40];    // +0x0C4 .. +0x103
-    dword unk_104[3];      // +0x104 .. +0x10F
-    float unk_110[3];      // +0x110 .. +0x11B
-    float unk_11C[3];      // +0x11C .. +0x127
-    float unk_128[3];      // +0x128 .. +0x133
-    float unk_134;         // +0x134
-    dword unk_138;         // +0x138
-    dword unk_13C;         // +0x13C
-    float m_value[6];      // +0x140 .. +0x157
-};
-
-class LIGHTNING : public LIGHTNING_BASE
+class LIGHTNING : public GAME_ENTITY
 {
 public:
     virtual ~LIGHTNING();

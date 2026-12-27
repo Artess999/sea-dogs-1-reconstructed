@@ -4,49 +4,49 @@
 #include "Fly.h"
 #include "message_cursor.h"
 
-FLY_BASE::FLY_BASE()
+GAME_ENTITY::GAME_ENTITY()
 {
-    memset(unk_84, 0, 0x40);
-    memset(unk_104, 0, 0x0C);
-    memset(m_pos, 0, 0x18);
-    unk_18 = 1;
+    memset(&m_matrix, 0, 0x40);
+    memset(m_angles, 0, 0x0C);
+    memset(&m_pos, 0, 0x18);
+    m_active = 1;
     m_handle = -1;
 }
 
-BOOL FLY_BASE::Init(void *api)
+BOOL GAME_ENTITY::Init(void *api)
 {
     m_flags = 0x10;
     return 1;
 }
 
-long FLY_BASE::Execute(dword delta)
+long GAME_ENTITY::Execute(dword delta)
 {
     return 0;
 }
 
-long FLY_BASE::ProcessMessage(LPBYTE pData)
+long GAME_ENTITY::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }
 
-dword FLY_BASE::SetAllValues(dword posX, dword posY, dword posZ, dword dirX, dword dirY, dword dirZ)
+dword GAME_ENTITY::SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5)
 {
-    m_bits[0] = posX;
-    m_bits[1] = posY;
-    m_bits[2] = posZ;
-    m_bits[3] = dirX;
-    m_bits[4] = dirY;
-    m_bits[5] = dirZ;
+    m_value[0] = value0;
+    m_value[1] = value1;
+    m_value[2] = value2;
+    m_value[3] = value3;
+    m_value[4] = value4;
+    m_value[5] = value5;
     return 1;
 }
 
-dword FLY_BASE::SetValue(dword index, float value)
+dword GAME_ENTITY::SetValue(dword index, float value)
 {
     m_value[index] = value;
     return 1;
 }
 
-long FLY_BASE::Realize(dword, long)
+long GAME_ENTITY::Realize(dword, long)
 {
     return 1;
 }
@@ -118,20 +118,20 @@ long FLY::ProcessMessage(LPBYTE pData)
     if (head.type == 0x0E)
     {
 
-        m_pos[0] = *cursor.floats++;
-        m_dir[0] = 0.0f;
-        m_pos[1] = *cursor.floats++;
-        m_pos[2] = *cursor.floats;
-        m_dir[1] = 1.0f;
-        m_dir[2] = 0.0f;
+        m_pos.v[0] = *cursor.floats++;
+        m_dir.v[0] = 0.0f;
+        m_pos.v[1] = *cursor.floats++;
+        m_pos.v[2] = *cursor.floats;
+        m_dir.v[1] = 1.0f;
+        m_dir.v[2] = 0.0f;
 
         for (dword particleIndex = 0; particleIndex < 32; ++particleIndex)
         {
             double phase;
 
-            m_particles[particleIndex].x = m_pos[0];
-            m_particles[particleIndex].y = m_pos[0];
-            m_particles[particleIndex].z = m_pos[0];
+            m_particles[particleIndex].x = m_pos.v[0];
+            m_particles[particleIndex].y = m_pos.v[0];
+            m_particles[particleIndex].z = m_pos.v[0];
 
             phase = rand() * 6.28318530718;
             m_particles[particleIndex].phaseCoeff0 = phase * 0.00003051850947599719;
@@ -141,7 +141,7 @@ long FLY::ProcessMessage(LPBYTE pData)
             m_particles[particleIndex].phaseCoeff2 = phase * 0.00003051850947599719;
         }
 
-        CVECTOR centre(m_pos[0], m_pos[2], m_pos[2]);
+        CVECTOR centre(m_pos.v[0], m_pos.v[2], m_pos.v[2]);
 
         m_count = m_particleService->PlaySoundByName("fly", (dword)centre.v, 1);
     }
@@ -154,8 +154,8 @@ long FLY::Execute(dword delta)
 
     m_drawAllowed = 1;
 
-    float deltaZ = nodePosition.z - m_pos[2];
-    float deltaX = nodePosition.x - m_pos[0];
+    float deltaZ = nodePosition.z - m_pos.v[2];
+    float deltaX = nodePosition.x - m_pos.v[0];
 
     m_distanceSquared = deltaX * deltaX + deltaZ * deltaZ;
 
@@ -171,7 +171,7 @@ long FLY::Execute(dword delta)
     }
     else if (m_count < 0)
     {
-        CVECTOR centre(m_pos[0], m_pos[2], m_pos[2]);
+        CVECTOR centre(m_pos.v[0], m_pos.v[2], m_pos.v[2]);
 
         m_count = m_particleService->PlaySoundByName("fly", (dword)centre.v, 1);
     }
@@ -186,10 +186,10 @@ long FLY::Execute(dword delta)
         float elapsedTime = (float)m_elapsedTime;
         float phase2 = elapsedTime * m_particles[particleIndex].phaseCoeff2;
         float phase1 = elapsedTime * m_particles[particleIndex].phaseCoeff1;
-        float y = (float)((sin(phase2 * 0.5f * 0.001) + cos(phase1 * 0.001)) * 0.1f) + m_pos[1];
+        float y = (float)((sin(phase2 * 0.5f * 0.001) + cos(phase1 * 0.001)) * 0.1f) + m_pos.v[1];
         float phase0 = elapsedTime * m_particles[particleIndex].phaseCoeff0;
-        float z = (float)((sin(phase0 * 0.6f * 0.001) + sin(phase2 * 0.001)) * 0.1f) + m_pos[2];
-        float x = (float)((sin(phase1 * 0.4f * 0.001) + sin(phase0 * 0.001)) * 0.1f) + m_pos[0];
+        float z = (float)((sin(phase0 * 0.6f * 0.001) + sin(phase2 * 0.001)) * 0.1f) + m_pos.v[2];
+        float x = (float)((sin(phase1 * 0.4f * 0.001) + sin(phase0 * 0.001)) * 0.1f) + m_pos.v[0];
 
         m_particles[particleIndex].x = x;
         m_particles[particleIndex].y = y;

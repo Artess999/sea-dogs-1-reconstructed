@@ -8,32 +8,32 @@
 #include "FIREPLACE2.h"
 #include "message_cursor.h"
 
-FIREPLACE2_BASE::FIREPLACE2_BASE()
+GAME_ENTITY::GAME_ENTITY()
 {
-    memset(unk_84, 0, 0x40);
-    memset(unk_104, 0, 0x0C);
+    memset(&m_matrix, 0, 0x40);
+    memset(m_angles, 0, 0x0C);
     memset(&m_pos, 0, 0x18);
-    unk_18 = 1;
+    m_active = 1;
     m_handle = -1;
 }
 
-BOOL FIREPLACE2_BASE::Init(void *api)
+BOOL GAME_ENTITY::Init(void *api)
 {
     m_flags = 0x10;
     return 1;
 }
 
-long FIREPLACE2_BASE::Execute(dword delta)
+long GAME_ENTITY::Execute(dword delta)
 {
     return 0;
 }
 
-long FIREPLACE2_BASE::ProcessMessage(LPBYTE pData)
+long GAME_ENTITY::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }
 
-dword FIREPLACE2_BASE::SetAllValues(float posX, float posY, float posZ, float dirX, float dirY, float dirZ)
+dword GAME_ENTITY::SetAllValues(float posX, float posY, float posZ, float dirX, float dirY, float dirZ)
 {
     m_pos.x = posX;
     m_pos.y = posY;
@@ -44,13 +44,13 @@ dword FIREPLACE2_BASE::SetAllValues(float posX, float posY, float posZ, float di
     return 1;
 }
 
-dword FIREPLACE2_BASE::SetValue(dword index, float value)
+dword GAME_ENTITY::SetValue(dword index, float value)
 {
     m_pos.v[index] = value;
     return 1;
 }
 
-long FIREPLACE2_BASE::Realize(dword, long)
+long GAME_ENTITY::Realize(dword, long)
 {
     return 1;
 }

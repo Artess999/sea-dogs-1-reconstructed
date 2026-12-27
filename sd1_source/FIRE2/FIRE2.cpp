@@ -5,32 +5,32 @@
 #include "FIRE2.h"
 #include "message_cursor.h"
 
-FIRE2_BASE::FIRE2_BASE()
+GAME_ENTITY::GAME_ENTITY()
 {
-    memset(m_matrix, 0, 0x40);
-    memset(unk_104, 0, 0x0C);
+    memset(&m_matrix, 0, 0x40);
+    memset(m_angles, 0, 0x0C);
     memset(&m_pos, 0, 0x18);
-    unk_18 = 1;
+    m_active = 1;
     m_handle = -1;
 }
 
-BOOL FIRE2_BASE::Init(void *api)
+BOOL GAME_ENTITY::Init(void *api)
 {
     m_flags = 0x10;
     return 1;
 }
 
-long FIRE2_BASE::Execute(dword delta)
+long GAME_ENTITY::Execute(dword delta)
 {
     return 0;
 }
 
-long FIRE2_BASE::ProcessMessage(LPBYTE pData)
+long GAME_ENTITY::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }
 
-dword FIRE2_BASE::SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5)
+dword GAME_ENTITY::SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5)
 {
     m_pos.x = value0;
     m_pos.y = value1;
@@ -41,13 +41,13 @@ dword FIRE2_BASE::SetAllValues(float value0, float value1, float value2, float v
     return 1;
 }
 
-dword FIRE2_BASE::SetValue(dword index, float value)
+dword GAME_ENTITY::SetValue(dword index, float value)
 {
     m_pos.v[index] = value;
     return 1;
 }
 
-long FIRE2_BASE::Realize(dword, long)
+long GAME_ENTITY::Realize(dword, long)
 {
     return 1;
 }
@@ -81,8 +81,8 @@ BOOL FIRE2::Init(void *api)
     m_handle = ((VAPI *)m_api)->LoadResourceByName(1, textureName);
     if (m_handle >= 0)
     {
-        m_radius = m_service->GetBounds(m_handle, m_boundsA, m_boundsB);
-        memset(unk_128, 0, 0x0C);
+        m_radius = m_service->GetBounds(m_handle, m_boundsB.v, m_boundsA.v);
+        memset(&unk_128, 0, 0x0C);
     }
 
     m_texture[0] = m_service->LoadTextureResource((dword) "fire3.tf");

@@ -49,17 +49,17 @@ void CANNON::FireSingleCannon(long idx)
 
         CVECTOR muzzlePoint = m_guns[idx].m_localPosition;
         CVECTOR shotPosition;
-        shotPosition.x =
-            muzzlePoint.x * m_matrix[0] + muzzlePoint.y * m_matrix[4] + muzzlePoint.z * m_matrix[8] + m_matrix[12];
-        shotPosition.y =
-            muzzlePoint.x * m_matrix[1] + muzzlePoint.y * m_matrix[5] + muzzlePoint.z * m_matrix[9] + m_matrix[13];
-        shotPosition.z =
-            muzzlePoint.x * m_matrix[2] + muzzlePoint.y * m_matrix[6] + muzzlePoint.z * m_matrix[10] + m_matrix[14];
+        shotPosition.x = muzzlePoint.x * m_matrix.m[0] + muzzlePoint.y * m_matrix.m[4] + muzzlePoint.z * m_matrix.m[8]
+                         + m_matrix.m[12];
+        shotPosition.y = muzzlePoint.x * m_matrix.m[1] + muzzlePoint.y * m_matrix.m[5] + muzzlePoint.z * m_matrix.m[9]
+                         + m_matrix.m[13];
+        shotPosition.z = muzzlePoint.x * m_matrix.m[2] + muzzlePoint.y * m_matrix.m[6] + muzzlePoint.z * m_matrix.m[10]
+                         + m_matrix.m[14];
 
         CVECTOR axesRotation;
-        axesRotation.x = m_axes[0] + m_guns[idx].m_localRotation.x;
-        axesRotation.y = m_guns[idx].m_localRotation.y + m_axes[1];
-        axesRotation.z = m_axes[2] + m_guns[idx].m_localRotation.z;
+        axesRotation.x = m_angles[0] + m_guns[idx].m_localRotation.x;
+        axesRotation.y = m_guns[idx].m_localRotation.y + m_angles[1];
+        axesRotation.z = m_angles[2] + m_guns[idx].m_localRotation.z;
 
         CVECTOR gunAim = m_borts[m_guns[idx].m_bort].aim;
         float maximumRange = m_fireRangeMod * m_borts[m_guns[idx].m_bort].m_fireRange;
@@ -125,7 +125,7 @@ void CANNON::FireSingleCannon(long idx)
 
         int cannonBall = (int)m_api->CreateEntityDefault(g_strBallistic, 33, 0);
         maximumRange *= ((float)(rand() + rand() - 0x8000) * 1.5258789e-5f) * rangeVariance + 1.0f;
-        m_api->Send_Message(14, cannonBall, m_id, g_strFormatLFffFfFf, unk_34, shotPosition.x, shotPosition.y,
+        m_api->Send_Message(14, cannonBall, m_id, g_strFormatLFffFfFf, m_linkId, shotPosition.x, shotPosition.y,
                             shotPosition.z, projectilePitch, shellHeading, maximumRange,
                             m_borts[m_guns[idx].m_bort].m_damage);
 
@@ -381,8 +381,8 @@ void CANNON::Fire()
 
             if (m_ship->m_profile.m_isPlayer == 1 && !didFire && m_manualAim)
             {
-                rawBearingAngle = BearingRaw(m_matrix[14], m_matrix[12], m_aimPointZ, m_aimPointX);
-                yaw = NormalizeAngleF(cameraObj->m_axisY - m_axes[1]);
+                rawBearingAngle = BearingRaw(m_matrix.m[14], m_matrix.m[12], m_aimPointZ, m_aimPointX);
+                yaw = NormalizeAngleF(cameraObj->m_axisY - m_angles[1]);
                 bort = GetBortFromAngle(yaw);
                 if (m_gunReadyTimer <= 0 && bort >= 0 && m_borts[bort].m_reloadTimer > 0
                     && !m_soundService->IsSoundPlaying(g_strGnr_3))
@@ -401,9 +401,9 @@ void CANNON::Fire()
                     return;
                 }
                 radius = (float)(sqrt(GetMaximumDistance()) * 0.5);
-                m_borts[bort].aim.x = (float)(cos(1.5707963267948966 - cameraObj->m_axisY) * radius + m_matrix[12]);
+                m_borts[bort].aim.x = (float)(cos(1.5707963267948966 - cameraObj->m_axisY) * radius + m_matrix.m[12]);
                 m_borts[bort].aim.y = 0.1f;
-                m_borts[bort].aim.z = (float)(sin(1.5707963267948966 - cameraObj->m_axisY) * radius + m_matrix[14]);
+                m_borts[bort].aim.z = (float)(sin(1.5707963267948966 - cameraObj->m_axisY) * radius + m_matrix.m[14]);
                 m_borts[bort].m_pitch = NormalizeAngleF(cameraObj->m_axisX);
                 if (m_manualAim)
                     m_borts[bort].m_yaw = NormalizeAngleF(rawBearingAngle + 3.141592653589793);

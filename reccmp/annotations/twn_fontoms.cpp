@@ -6,11 +6,11 @@
 // TWN_FONTOMS entity and its animation/action helpers.
 
 // FUNCTION: twn_fontoms 0x10001000 SYMBOL
-// ??0TWN_FONTOMS_BASE@@QAE@XZ
+// ??0GAME_ENTITY@@QAE@XZ
 // FUNCTION: twn_fontoms 0x10001050 SYMBOL
 // ?LoadState@Entity@@UAEKK@Z
 // FUNCTION: twn_fontoms 0x10001060 SYMBOL
-// ??_ETWN_FONTOMS_BASE@@UAEPAXI@Z
+// ??_EGAME_ENTITY@@UAEPAXI@Z
 // FUNCTION: twn_fontoms 0x10001080 SYMBOL
 // ?Init@Entity@@UAEHPAX@Z
 // FUNCTION: twn_fontoms 0x10001090 SYMBOL
@@ -18,15 +18,15 @@
 // FUNCTION: twn_fontoms 0x100010a0 SYMBOL
 // ?ProcessMessage@Entity@@UAEJKKK@Z
 // FUNCTION: twn_fontoms 0x100010b0 SYMBOL
-// ?Init@TWN_FONTOMS_BASE@@UAEHPAX@Z
+// ?Init@GAME_ENTITY@@UAEHPAX@Z
 // FUNCTION: twn_fontoms 0x100010c0 SYMBOL
-// ?Execute@TWN_FONTOMS_BASE@@UAEJK@Z
+// ?Execute@GAME_ENTITY@@UAEJK@Z
 // FUNCTION: twn_fontoms 0x100010d0 SYMBOL
-// ?SetAllValues@TWN_FONTOMS_BASE@@UAEKMMMMMM@Z
+// ?SetAllValues@GAME_ENTITY@@UAEKMMMMMM@Z
 // FUNCTION: twn_fontoms 0x10001120 SYMBOL
-// ?SetValue@TWN_FONTOMS_BASE@@UAEKKM@Z
+// ?SetValue@GAME_ENTITY@@UAEKKM@Z
 // FUNCTION: twn_fontoms 0x10001140 SYMBOL
-// ?Realize@TWN_FONTOMS_BASE@@UAEJKJ@Z
+// ?Realize@GAME_ENTITY@@UAEJKJ@Z
 // FUNCTION: twn_fontoms 0x10001150 SYMBOL
 // ??0IDF@@QAE@XZ
 // FUNCTION: twn_fontoms 0x100011a0 SYMBOL
@@ -242,7 +242,7 @@ const float g_slowScale;
 const float g_speedScale;
 
 // VTABLE: twn_fontoms 0x100090b8
-// class TWN_FONTOMS_BASE {};
+// class GAME_ENTITY {};
 // VTABLE: twn_fontoms 0x100090e4
 // class Entity {};
 // VTABLE: twn_fontoms 0x10009108

@@ -5,6 +5,7 @@
 #include "engine_views.h"
 #include "cvector.h"
 #include "entity.h"
+#include "game_entity.h"
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
@@ -64,38 +65,8 @@ struct RAIN_VIEW
 };
 
 // The 0x158 base prefix shared with the other effect entities.
-class RAIN_BASE : public Entity
-{
-public:
-    RAIN_BASE();
 
-    virtual BOOL Init(void *api);
-    virtual long Execute(dword delta);
-    virtual long Realize(dword, long);
-    virtual long ProcessMessage(LPBYTE pData);
-    virtual dword SetValue(dword index, float value);
-    virtual dword SetAllValues(dword value0, dword value1, dword value2, dword value3, dword value4, dword value5);
-
-    dword m_id;         // +0x004
-    dword unk_08;       // +0x008
-    dword m_flags;      // +0x00C
-    long m_handle;      // +0x010 (ctor -1)
-    dword unk_14;       // +0x014
-    dword unk_18;       // +0x018 (ctor 1)
-    char pad1C[0x68];   // +0x01C .. +0x083
-    float m_quad[16];   // +0x084 .. +0x0C3
-    char padC4[0x40];   // +0x0C4 .. +0x103
-    dword unk_104[3];   // +0x104 .. +0x10F
-    char pad110[0x30];  // +0x110 .. +0x13F
-
-    union
-    {
-        float f[6];
-        dword u[6];
-    } m_values;  // +0x140 .. +0x157
-};
-
-class RAIN : public RAIN_BASE
+class RAIN : public GAME_ENTITY
 {
 public:
     RAIN()

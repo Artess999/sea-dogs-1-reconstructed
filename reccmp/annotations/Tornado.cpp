@@ -1,11 +1,11 @@
 // reccmp catalogue for Tornado.
 // Nameref markers only: not compiled and in no project, so line data is untouched.
 // Addresses are the reference image's. The module has four translation units:
-// BASE.cpp (TORNADO_BASE), PARTICLE.cpp (TORNADO_PARTICLES), SMOKE.cpp
+// BASE.cpp (GAME_ENTITY), PARTICLE.cpp (TORNADO_PARTICLES), SMOKE.cpp
 // (TORNADO_SMOKE) and TORNADO.cpp (the derived entity and the export).
 
 // FUNCTION: Tornado 0x10001000 SYMBOL
-// ??0TORNADO_BASE@@QAE@XZ
+// ??0GAME_ENTITY@@QAE@XZ
 // FUNCTION: Tornado 0x10001050 SYMBOL
 // ?Init@Entity@@UAEHPAX@Z
 // FUNCTION: Tornado 0x10001060 SYMBOL
@@ -15,17 +15,17 @@
 // FUNCTION: Tornado 0x10001080 SYMBOL
 // ?ProcessMessage@Entity@@UAEJKKK@Z
 // FUNCTION: Tornado 0x10001090 SYMBOL
-// ??_GTORNADO_BASE@@UAEPAXI@Z
+// ??_EGAME_ENTITY@@UAEPAXI@Z
 // FUNCTION: Tornado 0x100010b0 SYMBOL
-// ?Init@TORNADO_BASE@@UAEHPAX@Z
+// ?Init@GAME_ENTITY@@UAEHPAX@Z
 // FUNCTION: Tornado 0x100010c0 SYMBOL
-// ?SetAllValues@TORNADO_BASE@@UAEKMMMMMM@Z
+// ?SetAllValues@GAME_ENTITY@@UAEKMMMMMM@Z
 // FUNCTION: Tornado 0x10001110 SYMBOL
-// ?SetValue@TORNADO_BASE@@UAEKKM@Z
+// ?SetValue@GAME_ENTITY@@UAEKKM@Z
 // FUNCTION: Tornado 0x10001130 SYMBOL
-// ?Execute@TORNADO_BASE@@UAEJK@Z
+// ?Execute@GAME_ENTITY@@UAEJK@Z
 // FUNCTION: Tornado 0x10001140 SYMBOL
-// ?Realize@TORNADO_BASE@@UAEJKJ@Z
+// ?Realize@GAME_ENTITY@@UAEJKJ@Z
 // FUNCTION: Tornado 0x10001150 SYMBOL
 // ??0TORNADO_PARTICLES@@QAE@XZ
 // FUNCTION: Tornado 0x10001180 SYMBOL
@@ -80,7 +80,7 @@ long g_tornadoTex;
 long g_smokeTex;
 
 // VTABLE: Tornado 0x100090a0
-// class TORNADO_BASE {};
+// class GAME_ENTITY {};
 // VTABLE: Tornado 0x100090cc
 // class Entity {};
 // VTABLE: Tornado 0x100090f0

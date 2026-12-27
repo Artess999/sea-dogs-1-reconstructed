@@ -106,9 +106,9 @@ BOOL FORT_CANNON::Init(void *api)
     }
 
     m_shotInterval = 16000;
-    if (m_fort)
+    if (m_owner)
     {
-        m_shotInterval = (int)((1.0 - (double)m_fort->GetSkill(4) * 0.05555555555555555) * (double)m_shotInterval);
+        m_shotInterval = (int)((1.0 - (double)m_owner->GetSkill(4) * 0.05555555555555555) * (double)m_shotInterval);
     }
     if (m_shotInterval < 5000)
         m_shotInterval = 5000;
@@ -140,11 +140,11 @@ long FORT_CANNON::Execute(dword delta)
     for (int gunIndex = 0; gunIndex < 4; ++gunIndex)
         m_guns[gunIndex].Update(delta);
 
-    if (!m_startEventSent && m_fort)
+    if (!m_startEventSent && m_owner)
     {
-        m_api->Send_Message(7906, m_ownerId, m_id, 0);
+        m_api->Send_Message(7906, m_linkId, m_id, 0);
         m_startEventSent = 1;
-        m_fort->m_ship.m_hullRatio = 1.0f;
+        m_owner->m_ship.m_hullRatio = 1.0f;
     }
 
     for (int shotIndex = 0; shotIndex < m_shotCount; ++shotIndex)
@@ -176,11 +176,11 @@ long FORT_CANNON::ProcessMessage(LPBYTE pData)
             CVECTOR pos = *cursor.vecs++;
             dword extra = *cursor.words++;
             CVECTOR angles = *cursor.vecs;
-            if (!m_fort)
+            if (!m_owner)
                 m_destroyed = 1;
             SpawnShot(pos, angles, extra);
             m_falloffScale = 13.5f;
-            if (m_fort)
+            if (m_owner)
             {
                 m_falloffScale = 13.5f;
                 return 1;
@@ -246,8 +246,8 @@ long FORT_CANNON::ProcessMessage(LPBYTE pData)
             return 1;
         case 0x3001:
         {
-            if (m_fort)
-                memset(m_fort->m_shotHealthBits, 0, sizeof(m_fort->m_shotHealthBits));
+            if (m_owner)
+                memset(m_owner->m_shotHealthBits, 0, sizeof(m_owner->m_shotHealthBits));
             for (int shotIndex = 0; shotIndex < 128; ++shotIndex)
                 m_shots[shotIndex].m_health = 1.0f;
             return 1;
@@ -263,7 +263,7 @@ long FORT_CANNON::ProcessMessage(LPBYTE pData)
             if (entity)
             {
                 PLAYER *otherFort = entity->m_fort;
-                PLAYER *ownFort = m_fort;
+                PLAYER *ownFort = m_owner;
                 if (!otherFort || !ownFort)
                     return 0;
                 int ownFortIndex = ownFort->m_profile.m_nation;
@@ -276,14 +276,14 @@ long FORT_CANNON::ProcessMessage(LPBYTE pData)
         {
             if (!m_api->GetEntity(head.command))
                 break;
-            if (!m_fort)
+            if (!m_owner)
                 break;
             for (int shotIndex = 0; shotIndex < m_shotCount; ++shotIndex)
             {
                 m_shots[shotIndex].m_timer = m_shotInterval;
                 m_shots[shotIndex].m_health = 1.0f;
             }
-            m_api->Send_Message(7906, m_ownerId, m_id, 0);
+            m_api->Send_Message(7906, m_linkId, m_id, 0);
             break;
         }
         default:
@@ -317,7 +317,7 @@ dword FORT_CANNON::AddTarget(dword id)
 
 void FORT_CANNON::DistributeShots()
 {
-    PLAYER *fortData = m_fort;
+    PLAYER *fortData = m_owner;
     if (fortData)
     {
         int zeroTargets = 0;
@@ -369,21 +369,22 @@ dword FORT_CANNON::SpawnShot(CVECTOR pos, CVECTOR angles, dword extra)
     m_shots[m_shotCount].m_timer = 0;
     m_renderService->UpdateEntityTransform(m_id);
 
-    m_shots[m_shotCount].pos.x = m_matrix[0] * pos.x + m_matrix[4] * pos.y + m_matrix[8] * pos.z + m_matrix[12];
-    m_shots[m_shotCount].pos.y = m_matrix[1] * pos.x + m_matrix[5] * pos.y + m_matrix[9] * pos.z + m_matrix[13];
-    m_shots[m_shotCount].pos.z = m_matrix[2] * pos.x + m_matrix[6] * pos.y + m_matrix[10] * pos.z + m_matrix[14];
-    m_shots[m_shotCount].m_pitch = m_baseAngles[0] + angles.x;
-    m_shots[m_shotCount].m_yaw = m_baseAngles[1] + angles.y;
-    m_shots[m_shotCount].m_roll = m_baseAngles[2] + angles.z;
+    m_shots[m_shotCount].pos.x = m_matrix.m[0] * pos.x + m_matrix.m[4] * pos.y + m_matrix.m[8] * pos.z + m_matrix.m[12];
+    m_shots[m_shotCount].pos.y = m_matrix.m[1] * pos.x + m_matrix.m[5] * pos.y + m_matrix.m[9] * pos.z + m_matrix.m[13];
+    m_shots[m_shotCount].pos.z =
+        m_matrix.m[2] * pos.x + m_matrix.m[6] * pos.y + m_matrix.m[10] * pos.z + m_matrix.m[14];
+    m_shots[m_shotCount].m_pitch = m_angles[0] + angles.x;
+    m_shots[m_shotCount].m_yaw = m_angles[1] + angles.y;
+    m_shots[m_shotCount].m_roll = m_angles[2] + angles.z;
     m_shots[m_shotCount].m_yawSin = (float)sin(m_shots[m_shotCount].m_yaw);
     m_shots[m_shotCount].m_yawCos = (float)cos(m_shots[m_shotCount].m_yaw);
 
-    if (m_fort)
+    if (m_owner)
     {
         char bitShift = (char)((m_shotCount & 3) << 1);
-        char healthLevel = (char)((~(m_fort->m_shotHealthBits[m_shotCount >> 2] >> bitShift)) & 3);
+        char healthLevel = (char)((~(m_owner->m_shotHealthBits[m_shotCount >> 2] >> bitShift)) & 3);
         m_shots[m_shotCount].m_health = (float)healthLevel * 0.33333334f;
-        m_fort->m_lastShotIndex = m_shotCount;
+        m_owner->m_lastShotIndex = m_shotCount;
     }
     else
     {
@@ -430,9 +431,9 @@ void FORT_CANNON::FireShot(int shotIndex, float *targetPos)
             float speed = (float)(rand() + rand() - 0x8000) * 1.5258789e-5f;
             speed = (speed * 0.1f + 1.0f) * 15.0f;
             float spread = 0.1f;
-            if (m_fort)
+            if (m_owner)
             {
-                float valueFactor = (float)m_fort->GetSkill(3) * 0.11111111f;
+                float valueFactor = (float)m_owner->GetSkill(3) * 0.11111111f;
                 valueFactor = valueFactor * 0.2f + 0.8f;
                 speed = valueFactor * speed;
                 spread = valueFactor * 0.1f;
@@ -473,7 +474,7 @@ void FORT_CANNON::FireShot(int shotIndex, float *targetPos)
 
                 dword ballisticId = m_api->CreateEntityDefault(g_strBallistic, 0xFFFFFFFF, 0);
                 m_api->Send_Message(0xBABA, ballisticId, m_id, g_strFormatL, kind);
-                m_api->Send_Message(0x0E, ballisticId, m_id, g_strFormatBallistic, m_ownerId, shotPos.x, shotPos.y,
+                m_api->Send_Message(0x0E, ballisticId, m_id, g_strFormatBallistic, m_linkId, shotPos.x, shotPos.y,
                                     shotPos.z, jitter.x, jitter.y, speed, m_falloffScale);
                 m_shots[shotIndex].m_timer =
                     m_shotInterval
@@ -517,9 +518,9 @@ int FORT_CANNON::SelectTarget(int shotIndex, float *outPos)
     {
         if (m_shots[shotIndex].m_health != 0.0f)
         {
-            if (m_fort)
+            if (m_owner)
             {
-                if (m_fort->m_profile.m_nation != -1)
+                if (m_owner->m_profile.m_nation != -1)
                 {
                     int candidateCount = 0;
                     int targetIndex = 0;
@@ -587,7 +588,7 @@ int FORT_CANNON::SelectTarget(int shotIndex, float *outPos)
                     }
                     if (candidateCount > 0)
                     {
-                        int ownFortIndex = m_fort->m_profile.m_nation;
+                        int ownFortIndex = m_owner->m_profile.m_nation;
                         int *fortTypes = m_worldFort->m_pointers.m_fortTypes;
                         int kept = 0;
                         for (int candidateIndex = 0; candidateIndex < candidateCount; ++candidateIndex)
@@ -780,7 +781,7 @@ void FORT_CANNON::ApplyDamage(float damage, CVECTOR pos, dword sourceId, dword t
             targetLogic->UpdateExperience(20000);
         for (int shotIndex = 0; shotIndex < m_shotCount; ++shotIndex)
             m_shots[shotIndex].m_health = 0.0f;
-        m_api->Send_Message(513, m_ownerId, m_id, 0);
+        m_api->Send_Message(513, m_linkId, m_id, 0);
         if (healthTotal > 0.0f)
         {
             if (m_shotCount > 0)
@@ -807,16 +808,16 @@ void FORT_CANNON::ApplyDamage(float damage, CVECTOR pos, dword sourceId, dword t
         m_api->Send_Message(14, messageTerminalId, 0, g_strFormatS_6, (dword)strlen(expKey) + 1, (dword)expKey);
     }
 
-    if (m_fort)
+    if (m_owner)
     {
         int shotCount = m_shotCount;
         if (shotCount != 0 && healthTotal > 0.0f)
-            m_fort->m_ship.m_hullRatio = (healthTotal - (float)shotCount * 0.3f) / ((float)shotCount * 0.7f);
+            m_owner->m_ship.m_hullRatio = (healthTotal - (float)shotCount * 0.3f) / ((float)shotCount * 0.7f);
         else
-            m_fort->m_ship.m_hullRatio = 0.0f;
+            m_owner->m_ship.m_hullRatio = 0.0f;
         for (int shotIndex = 0; shotIndex < shotCount; ++shotIndex)
         {
-            char *cell = &m_fort->m_shotHealthBits[shotIndex >> 2];
+            char *cell = &m_owner->m_shotHealthBits[shotIndex >> 2];
             char bitShift = (char)((shotIndex & 3) << 1);
             int healthLevel = (int)(m_shots[shotIndex].m_health * 3.0f);
             *cell = (char)((*cell & ~(3 << bitShift)) | (((healthLevel ^ 3) & 0xFF) << bitShift));

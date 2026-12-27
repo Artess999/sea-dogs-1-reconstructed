@@ -2,11 +2,11 @@
 // Nameref markers only: not compiled and in no project, so line data is untouched.
 // Addresses are the reference image's. The module function set comes from
 // tools/recon/ref_inventory.py: 15 module bodies in the prefix
-// 0x10001000..0x1000154d, then the CRT. BASE.cpp holds MAKE_LIGHT_BASE and the
+// 0x10001000..0x1000154d, then the CRT. BASE.cpp holds GAME_ENTITY and the
 // export, Make_Light.cpp the derived class.
 
 // FUNCTION: Make_Light 0x10001000 SYMBOL
-// ??0MAKE_LIGHT_BASE@@QAE@XZ
+// ??0GAME_ENTITY@@QAE@XZ
 // FUNCTION: Make_Light 0x10001050 SYMBOL
 // ?ProcessMessage@Entity@@UAEJKKK@Z
 // FUNCTION: Make_Light 0x10001060 SYMBOL
@@ -18,15 +18,15 @@
 // FUNCTION: Make_Light 0x10001090 SYMBOL
 // ??_GEntity@@UAEPAXI@Z
 // FUNCTION: Make_Light 0x100010b0 SYMBOL
-// ?Init@MAKE_LIGHT_BASE@@UAEHPAX@Z
+// ?Init@GAME_ENTITY@@UAEHPAX@Z
 // FUNCTION: Make_Light 0x100010c0 SYMBOL
-// ?SetAllValues@MAKE_LIGHT_BASE@@UAEKMMMMMM@Z
+// ?SetAllValues@GAME_ENTITY@@UAEKMMMMMM@Z
 // FUNCTION: Make_Light 0x10001110 SYMBOL
-// ?SetValue@MAKE_LIGHT_BASE@@UAEKKM@Z
+// ?SetValue@GAME_ENTITY@@UAEKKM@Z
 // FUNCTION: Make_Light 0x10001130 SYMBOL
-// ?Execute@MAKE_LIGHT_BASE@@UAEJK@Z
+// ?Execute@GAME_ENTITY@@UAEJK@Z
 // FUNCTION: Make_Light 0x10001140 SYMBOL
-// ?Realize@MAKE_LIGHT_BASE@@UAEJKJ@Z
+// ?Realize@GAME_ENTITY@@UAEJKJ@Z
 // FUNCTION: Make_Light 0x10001150 SYMBOL
 // ?CreateEntity@@YAPAVEntity@@XZ
 // FUNCTION: Make_Light 0x10001180 SYMBOL
@@ -53,7 +53,7 @@
 dword g_eventData;
 
 // VTABLE: Make_Light 0x10006098
-// class MAKE_LIGHT_BASE {};
+// class GAME_ENTITY {};
 // VTABLE: Make_Light 0x100060c4
 // class Entity {};
 // VTABLE: Make_Light 0x100060e8

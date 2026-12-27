@@ -144,16 +144,16 @@ long FORT::ProcessMessage(LPBYTE pData)
             case 0x0E:
             {
                 hasRemainingTarget = 0;
-                if (!m_systemData)
+                if (!m_owner)
                     return 0;
 
                 for (slot = 0; slot < 16; ++slot)
                 {
-                    if (!m_systemData->m_rig.m_targets[slot])
+                    if (!m_owner->m_rig.m_targets[slot])
                         continue;
 
-                    if (!UpdateTarget(m_systemData->m_rig.m_targets[slot], slot))
-                        m_systemData->m_rig.m_targets[slot] = 0;
+                    if (!UpdateTarget(m_owner->m_rig.m_targets[slot], slot))
+                        m_owner->m_rig.m_targets[slot] = 0;
                     else
                         hasRemainingTarget = 1;
                 }
@@ -163,11 +163,11 @@ long FORT::ProcessMessage(LPBYTE pData)
                 else
                     m_api->Send_Command(0x3000, m_api->FindEntityByName(g_fortCannon2, 0), 0, 0);
 
-                strcpy(m_systemData->m_ship.m_model, g_fort);
-                m_systemData->m_ship.m_shipClass = 0;
-                m_systemData->m_ship.m_hullMax = 20000;
-                m_systemData->m_ship.m_hullCur = 20000;
-                m_systemData->m_ship.m_hullRatio = 1.0f;
+                strcpy(m_owner->m_ship.m_model, g_fort);
+                m_owner->m_ship.m_shipClass = 0;
+                m_owner->m_ship.m_hullMax = 20000;
+                m_owner->m_ship.m_hullCur = 20000;
+                m_owner->m_ship.m_hullRatio = 1.0f;
                 return 0;
             }
             case 0x19:
@@ -205,7 +205,7 @@ long FORT::ProcessMessage(LPBYTE pData)
                         break;
                 }
 
-                m_api->Send_Message(0x200, m_ownerId, m_id, g_fsll, dmg, 12, &position, sourceHandle, m_id);
+                m_api->Send_Message(0x200, m_linkId, m_id, g_fsll, dmg, 12, &position, sourceHandle, m_id);
 
                 m_api->CreateEntityDefault(g_explosion, 40, SendFortEvent(position, dirVector));
 
@@ -263,7 +263,7 @@ long FORT::Execute(dword Time)
 
     try
     {
-        if (!m_systemData)
+        if (!m_owner)
             throw g_fortExecuteSys;
 
         for (int itemIndex = 0; itemIndex < 16; ++itemIndex)

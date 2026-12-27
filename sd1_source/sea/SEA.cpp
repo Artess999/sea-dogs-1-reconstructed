@@ -33,43 +33,43 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
     return sea;
 }
 
-SEA_BASE::SEA_BASE()
+GAME_ENTITY::GAME_ENTITY()
 {
-    memset(unk_84, 0, sizeof(unk_84));
-    memset(unk_104, 0, sizeof(unk_104));
+    memset(&m_matrix, 0, sizeof(m_matrix));
+    memset(m_angles, 0, sizeof(m_angles));
     memset(m_value, 0, sizeof(m_value));
-    unk_18 = 1;
-    m_mesh = 0xFFFFFFFF;
+    m_active = 1;
+    m_handle = -1;
 }
 
-BOOL SEA_BASE::Init(void *api)
+BOOL GAME_ENTITY::Init(void *api)
 {
     m_flags = 0x10;
     return 1;
 }
 
-long SEA_BASE::Execute(dword delta)
+long GAME_ENTITY::Execute(dword delta)
 {
     return 0;
 }
 
-long SEA_BASE::Realize(dword, long)
+long GAME_ENTITY::Realize(dword, long)
 {
     return 1;
 }
 
-long SEA_BASE::ProcessMessage(LPBYTE pData)
+long GAME_ENTITY::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }
 
-dword SEA_BASE::SetValue(dword index, float value)
+dword GAME_ENTITY::SetValue(dword index, float value)
 {
     m_value[index] = value;
     return 1;
 }
 
-dword SEA_BASE::SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5)
+dword GAME_ENTITY::SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5)
 {
     m_value[0] = value0;
     m_value[1] = value1;
@@ -241,18 +241,18 @@ BOOL SEA::Init(void *api)
     if (!m_service)
         return 0;
 
-    m_textureHandle = m_mesh;
-    m_mesh = (dword)&unk_38180;
+    m_textureHandle = m_handle;
+    m_handle = (long)&unk_38180;
     m_pBlocks = m_blocks;
     unk_38180 = 0;
     m_pVertices = m_vertices;
 
-    unk_110 = CVECTOR(0.0f, 0.0f, 0.0f);
+    m_boundsA = CVECTOR(0.0f, 0.0f, 0.0f);
     unk_128 = CVECTOR(0.0f, 0.0f, 0.0f);
     m_flags = 0x51;
     m_meshBlockCount = 0;
-    unk_134 = 99999.0f;
-    unk_11C = CVECTOR(99999.0f, 99999.0f, 99999.0f);
+    m_radius = 99999.0f;
+    m_boundsB = CVECTOR(99999.0f, 99999.0f, 99999.0f);
     m_islandHandle = 0xFFFFFFFF;
     m_islandRow = 0xFFFFFFFF;
     m_mapWidth = 0;

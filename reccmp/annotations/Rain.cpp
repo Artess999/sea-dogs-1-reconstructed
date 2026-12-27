@@ -1,13 +1,13 @@
 // reccmp catalogue for Rain.
 // Nameref markers only: not compiled and in no project, so line data is untouched.
 // Addresses are the reference image's. The module function set comes from
-// tools/recon/ref_inventory.py: the export, the RAIN_BASE/RAIN class functions
+// tools/recon/ref_inventory.py: the export, the GAME_ENTITY/RAIN class functions
 // in the 0x10007098 and 0x100070e8 tables, and the shared Entity base bodies
 // in the 0x100070c4 table. The nullsub at 0x10001b40 is the compiler-generated
 // destructor of the local static draw buffer.
 
 // FUNCTION: Rain 0x10001000 SYMBOL
-// ??0RAIN_BASE@@QAE@XZ
+// ??0GAME_ENTITY@@QAE@XZ
 // FUNCTION: Rain 0x10001050 SYMBOL
 // ?Init@Entity@@UAEHPAX@Z
 // FUNCTION: Rain 0x10001060 SYMBOL
@@ -19,15 +19,15 @@
 // FUNCTION: Rain 0x10001090 SYMBOL
 // ??_GEntity@@UAEPAXI@Z
 // FUNCTION: Rain 0x100010b0 SYMBOL
-// ?Init@RAIN_BASE@@UAEHPAX@Z
+// ?Init@GAME_ENTITY@@UAEHPAX@Z
 // FUNCTION: Rain 0x100010c0 SYMBOL
-// ?Execute@RAIN_BASE@@UAEJK@Z
+// ?Execute@GAME_ENTITY@@UAEJK@Z
 // FUNCTION: Rain 0x100010d0 SYMBOL
-// ?SetAllValues@RAIN_BASE@@UAEKKKKKKK@Z
+// ?SetAllValues@GAME_ENTITY@@UAEKMMMMMM@Z
 // FUNCTION: Rain 0x10001120 SYMBOL
-// ?SetValue@RAIN_BASE@@UAEKKM@Z
+// ?SetValue@GAME_ENTITY@@UAEKKM@Z
 // FUNCTION: Rain 0x10001140 SYMBOL
-// ?Realize@RAIN_BASE@@UAEJKJ@Z
+// ?Realize@GAME_ENTITY@@UAEJKJ@Z
 // FUNCTION: Rain 0x10001150 SYMBOL
 // ?CreateEntity@@YAPAVEntity@@XZ
 // FUNCTION: Rain 0x100011b0 SYMBOL
@@ -64,7 +64,7 @@
 // ?$S1@?1??DrawDrops@RAIN@@QAEXXZ@4EA
 
 // VTABLE: Rain 0x10007098
-// class RAIN_BASE {};
+// class GAME_ENTITY {};
 // VTABLE: Rain 0x100070c4
 // class Entity {};
 // VTABLE: Rain 0x100070e8

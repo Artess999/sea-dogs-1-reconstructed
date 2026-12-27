@@ -6,6 +6,7 @@
 #include "game_data.h"
 #include "idf_reader.h"
 #include "entity.h"
+#include "game_entity.h"
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
@@ -83,46 +84,12 @@ struct DRUNKARD_FRAME
 // Model instance returned by VAPI::v40: flags at +0x0C, current render
 // object at +0x10, animation outputs at +0x110..+0x150.
 
-// The shared 0x158-byte base prefix (same family as RAIN_BASE/FALL_BASE):
+// The shared 0x158-byte base prefix (same family as the shared GAME_ENTITY base):
 // nine Entity slots followed by the SetValue/SetAllValues pair.
-class DRUNKARD_BASE : public Entity
-{
-public:
-    DRUNKARD_BASE();
-
-    virtual BOOL Init(void *api);
-    virtual long Execute(dword delta);
-    virtual long Realize(dword, long);
-    virtual long ProcessMessage(LPBYTE pData);
-    virtual dword SetValue(dword index, float value);
-    virtual dword SetAllValues(dword value0, dword value1, dword value2, dword value3, dword value4, dword value5);
-
-    dword m_id;          // +0x004
-    dword unk_08;        // +0x008
-    dword m_flags;       // +0x00C
-    long m_handle;       // +0x010 (ctor -1)
-    dword unk_14;        // +0x014
-    dword unk_18;        // +0x018 (ctor 1)
-    byte unk_1C[0x24];   // +0x01C .. +0x03F
-    dword unk_40;        // +0x040
-    byte unk_44[0x38];   // +0x044 .. +0x07B
-    dword unk_7C;        // +0x07C
-    byte unk_80[4];      // +0x080 .. +0x083
-    float m_matrix[16];  // +0x084 .. +0x0C3
-    byte unk_C4[0x40];   // +0x0C4 .. +0x103
-    dword unk_104[3];    // +0x104 .. +0x10F
-    byte unk_110[0x30];  // +0x110 .. +0x13F
-
-    union
-    {
-        float f[6];
-        dword u[6];
-    } m_values;  // +0x140 .. +0x157
-};
 
 // Intermediate derived class (vtable identical to the base); its 0x14 bytes
 // move the second base to +0x16C.
-class DRUNKARD_MIDDLE : public DRUNKARD_BASE
+class DRUNKARD_MIDDLE : public GAME_ENTITY
 {
 public:
     dword unk_158[5];  // +0x158 .. +0x16B

@@ -4,6 +4,7 @@
 #include "d_types.h"
 #include "cvector.h"
 #include "entity.h"
+#include "game_entity.h"
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
@@ -33,43 +34,8 @@ struct FGROUP_FRAME
 // message +0x14: a 3-byte tag, an unaligned dword name length, the
 // zero-padded texture name, two scalar values, the RGB colour triple,
 // the model dword and the vertical offset.
-class FAKELS_GROUP_BASE : public Entity
-{
-public:
-    FAKELS_GROUP_BASE();
-    virtual BOOL Init(void *api);
-    virtual long Execute(dword delta);
-    virtual long Realize(dword, long);
-    virtual long ProcessMessage(LPBYTE pData);
-    virtual dword SetValue(dword index, float value);
-    virtual dword SetAllValues(dword value0, dword value1, dword value2, dword value3, dword value4, dword value5);
 
-    dword m_id;            // +0x004
-    dword unk_08;          // +0x008
-    dword m_flags;         // +0x00C
-    long m_handle;         // +0x010
-    dword unk_14;          // +0x014
-    dword unk_18;          // +0x018
-    char pad_01C[0x68];    // +0x01C .. +0x083
-    dword m_matrix[0x10];  // +0x084 .. +0x0C3
-    char pad_0C4[0x40];    // +0x0C4 .. +0x103
-    dword unk_104[3];      // +0x104 .. +0x10F
-    char pad_110[0x30];    // +0x110 .. +0x13F
-
-    union
-    {
-        struct
-        {
-            float m_pos[3];  // +0x140 .. +0x14B
-            float m_dir[3];  // +0x14C .. +0x157
-        };
-
-        float m_value[6];
-        dword m_bits[6];
-    };
-};
-
-class FAKELS_GROUP : public FAKELS_GROUP_BASE
+class FAKELS_GROUP : public GAME_ENTITY
 {
 public:
     virtual ~FAKELS_GROUP();

@@ -2,11 +2,11 @@
 // Nameref markers only: not compiled and in no project, so line data is untouched.
 // The module function set comes from tools/recon/ref_inventory.py: 17 bodies in
 // the prefix 0x10001000..0x10001c4e, then the CRT. The first translation unit
-// (BASE.cpp) holds L_FLARE_BASE and the export, the second (L_FLARE.cpp) the
+// (BASE.cpp) holds GAME_ENTITY and the export, the second (L_FLARE.cpp) the
 // derived class.
 
 // FUNCTION: l_flare 0x10001000 SYMBOL
-// ??0L_FLARE_BASE@@QAE@XZ
+// ??0GAME_ENTITY@@QAE@XZ
 // FUNCTION: l_flare 0x10001050 SYMBOL
 // ??_GL_FLARE@@UAEPAXI@Z
 // FUNCTION: l_flare 0x10001070 SYMBOL
@@ -18,15 +18,15 @@
 // FUNCTION: l_flare 0x100010a0 SYMBOL
 // ?ProcessMessage@Entity@@UAEJKKK@Z
 // FUNCTION: l_flare 0x100010b0 SYMBOL
-// ?Init@L_FLARE_BASE@@UAEHPAX@Z
+// ?Init@GAME_ENTITY@@UAEHPAX@Z
 // FUNCTION: l_flare 0x100010c0 SYMBOL
-// ?SetAllValues@L_FLARE_BASE@@UAEKMMMMMM@Z
+// ?SetAllValues@GAME_ENTITY@@UAEKMMMMMM@Z
 // FUNCTION: l_flare 0x10001110 SYMBOL
-// ?SetValue@L_FLARE_BASE@@UAEKKM@Z
+// ?SetValue@GAME_ENTITY@@UAEKKM@Z
 // FUNCTION: l_flare 0x10001130 SYMBOL
-// ?Execute@L_FLARE_BASE@@UAEJK@Z
+// ?Execute@GAME_ENTITY@@UAEJK@Z
 // FUNCTION: l_flare 0x10001140 SYMBOL
-// ?Realize@L_FLARE_BASE@@UAEJKJ@Z
+// ?Realize@GAME_ENTITY@@UAEJKJ@Z
 // FUNCTION: l_flare 0x10001150 SYMBOL
 // ?CreateEntity@@YAPAVEntity@@PAD@Z
 // FUNCTION: l_flare 0x10001190 SYMBOL
@@ -57,7 +57,7 @@
 LFLARE_RECORD g_records[17];
 
 // VTABLE: l_flare 0x100060a0
-// class L_FLARE_BASE {};
+// class GAME_ENTITY {};
 // VTABLE: l_flare 0x100060cc
 // class Entity {};
 // VTABLE: l_flare 0x100060f0

@@ -1,12 +1,12 @@
 // reccmp catalogue for animal.
 // Nameref markers only: not compiled and in no project, so line data is untouched.
 // Addresses are the reference image's. The module function set comes from
-// tools/recon/ref_inventory.py: the export, the ANIMAL_BASE/ANIMAL class
+// tools/recon/ref_inventory.py: the export, the GAME_ENTITY/ANIMAL class
 // functions in the 0x10006098 and 0x100060e8 tables, and the shared Entity base
 // bodies in the 0x100060c4 table.
 
 // FUNCTION: animal 0x10001000 SYMBOL
-// ??0ANIMAL_BASE@@QAE@XZ
+// ??0GAME_ENTITY@@QAE@XZ
 // The four Entity base stubs are ICF survivors. The reference order is Init
 // 0x50, f4/CreateState 0x60, Execute/Realize/ProcessMessage/LoadState 0x70,
 // f5 0x80, but our PDB keeps the names where the bodies landed (f5 0x50,
@@ -23,15 +23,15 @@
 // FUNCTION: animal 0x10001090 SYMBOL
 // ??_GEntity@@UAEPAXI@Z
 // FUNCTION: animal 0x100010b0 SYMBOL
-// ?Init@ANIMAL_BASE@@UAEHPAX@Z
+// ?Init@GAME_ENTITY@@UAEHPAX@Z
 // FUNCTION: animal 0x100010c0 SYMBOL
-// ?SetAllValues@ANIMAL_BASE@@UAEKMMMMMM@Z
+// ?SetAllValues@GAME_ENTITY@@UAEKMMMMMM@Z
 // FUNCTION: animal 0x10001110 SYMBOL
-// ?SetValue@ANIMAL_BASE@@UAEKKM@Z
+// ?SetValue@GAME_ENTITY@@UAEKKM@Z
 // FUNCTION: animal 0x10001130 SYMBOL
-// ?Execute@ANIMAL_BASE@@UAEJK@Z
+// ?Execute@GAME_ENTITY@@UAEJK@Z
 // FUNCTION: animal 0x10001140 SYMBOL
-// ?Realize@ANIMAL_BASE@@UAEJKJ@Z
+// ?Realize@GAME_ENTITY@@UAEJKJ@Z
 // FUNCTION: animal 0x10001150 SYMBOL
 // ?CreateEntity@@YAPAVEntity@@PAD@Z
 // FUNCTION: animal 0x10001180 SYMBOL
@@ -53,7 +53,7 @@
 // __DllMainCRTStartup@12
 
 // VTABLE: animal 0x10006098
-// class ANIMAL_BASE {};
+// class GAME_ENTITY {};
 // VTABLE: animal 0x100060c4
 // class Entity {};
 // VTABLE: animal 0x100060e8

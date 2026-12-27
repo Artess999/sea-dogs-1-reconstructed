@@ -145,7 +145,7 @@ long TORNADO::Execute(dword delta)
 long TORNADO::Realize(dword, long)
 {
 
-    m_renderer->ApplyTransform((dword)m_matrix);
+    m_renderer->ApplyTransform((dword)&m_matrix);
     m_renderer->SetRenderState(RENDER_STATE_CULLMODE, RENDER_CULL_NONE);
     m_renderer->SetRenderState(RENDER_STATE_ZWRITEENABLE, 0);
     m_renderer->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 1);

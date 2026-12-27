@@ -6,9 +6,9 @@
 // item container and its render manager helper.
 
 // FUNCTION: AlphaBlender 0x10001000 SYMBOL
-// ??0ALPHABLENDER_BASE@@QAE@XZ
+// ??0GAME_ENTITY@@QAE@XZ
 // FUNCTION: AlphaBlender 0x10001050 SYMBOL
-// ??_EALPHABLENDER_BASE@@UAEPAXI@Z
+// ??_EGAME_ENTITY@@UAEPAXI@Z
 // FUNCTION: AlphaBlender 0x10001070 SYMBOL
 // ?Init@Entity@@UAEHPAX@Z
 // FUNCTION: AlphaBlender 0x10001080 SYMBOL
@@ -18,15 +18,15 @@
 // FUNCTION: AlphaBlender 0x100010a0 SYMBOL
 // ?ProcessMessage@Entity@@UAEJKKK@Z
 // FUNCTION: AlphaBlender 0x100010b0 SYMBOL
-// ?Init@ALPHABLENDER_BASE@@UAEHPAX@Z
+// ?Init@GAME_ENTITY@@UAEHPAX@Z
 // FUNCTION: AlphaBlender 0x100010c0 SYMBOL
-// ?Execute@ALPHABLENDER_BASE@@UAEJK@Z
+// ?Execute@GAME_ENTITY@@UAEJK@Z
 // FUNCTION: AlphaBlender 0x100010d0 SYMBOL
-// ?SetAllValues@ALPHABLENDER_BASE@@UAEKMMMMMM@Z
+// ?SetAllValues@GAME_ENTITY@@UAEKMMMMMM@Z
 // FUNCTION: AlphaBlender 0x10001120 SYMBOL
-// ?SetValue@ALPHABLENDER_BASE@@UAEKKM@Z
+// ?SetValue@GAME_ENTITY@@UAEKKM@Z
 // FUNCTION: AlphaBlender 0x10001140 SYMBOL
-// ?Realize@ALPHABLENDER_BASE@@UAEJKJ@Z
+// ?Realize@GAME_ENTITY@@UAEJKJ@Z
 // FUNCTION: AlphaBlender 0x10001150 SYMBOL
 // ?CreateEntity@@YAPAVEntity@@PAD@Z
 // FUNCTION: AlphaBlender 0x10001170 SYMBOL
@@ -101,7 +101,7 @@
 void * g_service;
 
 // VTABLE: AlphaBlender 0x10008098
-// class ALPHABLENDER_BASE {};
+// class GAME_ENTITY {};
 // VTABLE: AlphaBlender 0x100080c4
 // class Entity {};
 // VTABLE: AlphaBlender 0x100080e8

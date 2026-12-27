@@ -13,6 +13,7 @@
 #include "panel.h"
 #include "idf_reader.h"
 #include "entity.h"
+#include "game_entity.h"
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
@@ -76,41 +77,6 @@ struct TARGET_ENTITY
 // Entity bases and the 0xF8/0x700 helpers.
 // ---------------------------------------------------------------------------
 
-class TARGET_BASE : public Entity
-{
-public:
-    TARGET_BASE();
-
-    virtual BOOL Init(void *api);
-    virtual long Execute(dword delta);
-    virtual long Realize(dword delta, long viewIndex);
-    virtual long ProcessMessage(LPBYTE pData);
-    virtual dword SetValue(dword index, float value);
-    virtual dword SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5);
-
-    dword m_id;                       // +0x004
-    dword unk_08;                     // +0x008
-    dword m_flags;                    // +0x00C
-    long m_handle;                    // +0x010
-    dword unk_14;                     // +0x014
-    dword unk_18;                     // +0x018 set to 1 by the constructor
-    dword unk_1C;                     // +0x01C
-    dword m_cameraFollowId;           // +0x020 "camera_follow" entity id
-    byte unk_024[0x2C];               // +0x024 .. +0x04F
-    TARGET_SYSTEMDATA *m_systemData;  // +0x050
-    byte unk_054[0x30];               // +0x054 .. +0x083
-    TARGET_MATRIX m_matrix;           // +0x084 .. +0x0C3
-    byte unk_0C4[0x40];               // +0x0C4 .. +0x103
-    dword unk_104[3];                 // +0x104 .. +0x10F zeroed by the constructor
-    float m_boundsA[3];               // +0x110 .. +0x11B mesh bounds filled by v19
-    float m_boundsB[3];               // +0x11C .. +0x127 mesh bounds filled by v19
-    dword unk_128;                    // +0x128
-    dword unk_12C;                    // +0x12C
-    dword unk_130;                    // +0x130
-    dword unk_134;                    // +0x134
-    byte unk_138[0x08];               // +0x138 .. +0x13F
-    float m_value[6];                 // +0x140 .. +0x157
-};
 
 // The localized INI path helper (0x700 bytes).
 
@@ -155,7 +121,7 @@ extern char g_emptySuffix[8];  // 0x10043114
 // The target panel entity (0x1F9C bytes).
 // ---------------------------------------------------------------------------
 
-class TARGET : public TARGET_BASE
+class TARGET : public GAME_ENTITY
 {
 public:
     TARGET()

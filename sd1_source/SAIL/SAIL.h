@@ -9,6 +9,7 @@
 #include <fstream.h>
 #include "d_types.h"
 #include "entity.h"
+#include "game_entity.h"
 #include "player_types.h"
 #include "message.h"
 #include "vapi.h"
@@ -330,48 +331,11 @@ public:
 // Entity hierarchy.
 // ---------------------------------------------------------------------------
 
-class SAIL_BASE : public Entity
-{
-public:
-    SAIL_BASE();
-
-    virtual BOOL Init(void *api);
-    virtual long Execute(dword delta);
-    virtual long Realize(dword delta, long viewIndex);
-    virtual long ProcessMessage(LPBYTE pData);
-    virtual dword SetValue(dword index, float value);
-    virtual dword SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5);
-
-    dword m_id;                // +0x04
-    dword unk_08;              // +0x08
-    dword m_flags;             // +0x0C
-    void *m_context;           // +0x10 active context pointer
-    dword unk_14;              // +0x14
-    dword unk_18;              // +0x18
-    byte pad_1C[0x50 - 0x1C];  // +0x1C .. +0x4F
-    PLAYER *m_player;          // +0x50
-    byte pad_54[0x84 - 0x54];  // +0x54 .. +0x83
-    float m_matrix[16];        // +0x84 .. +0xC3
-    byte pad_C4[0x40];         // +0xC4 .. +0x103
-    dword unk_104[3];          // +0x104 .. +0x10F zeroed by the constructor
-    float m_minX;              // +0x110
-    float m_minY;              // +0x114
-    float m_minZ;              // +0x118
-    float m_maxX;              // +0x11C
-    float m_maxY;              // +0x120
-    float m_maxZ;              // +0x124
-    float unk_128;             // +0x128
-    float unk_12C;             // +0x12C
-    float unk_130;             // +0x130
-    float m_radius;            // +0x134
-    byte pad_138[8];           // +0x138 .. +0x13F
-    float m_value[6];          // +0x140 .. +0x157
-};
 
 // Typed cursor over the message payload starting at message->reserved.
 #pragma pack(push, 1)
 
-class SAIL : public SAIL_BASE
+class SAIL : public GAME_ENTITY
 {
 public:
     SAIL();

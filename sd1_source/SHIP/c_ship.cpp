@@ -172,7 +172,7 @@ BOOL SHIP::Init(void *apiPtr)
 
 long SHIP::Execute(dword delta)
 {
-    PLAYER *owner = m_player;
+    PLAYER *owner = m_owner;
     if (!owner)
         throw g_strErrorShipExecuteZeroLogic;
 
@@ -240,7 +240,7 @@ long SHIP::Execute(dword delta)
 
     m_damageTimer += delta;
 
-    if (!m_player || m_player->m_profile.m_isPlayer != 1)
+    if (!m_owner || m_owner->m_profile.m_isPlayer != 1)
     {
         if (m_state.m_flags & 1)
         {
@@ -254,7 +254,7 @@ long SHIP::Execute(dword delta)
         m_api->SetWatcher(1, m_id, 2);
     }
 
-    PLAYER *repairTarget = m_player;
+    PLAYER *repairTarget = m_owner;
     if (repairTarget && m_mainPlayer && repairTarget->m_ship.m_hullRatio < 1.0f)
     {
         if (1.5f / (fabsf((float)repairTarget->GetStat(1)) + 1.0f) <= repairTarget->m_ship.m_hullRatio)
@@ -368,7 +368,7 @@ int SHIP::AdvancedExecute(dword dtime)
         m_state.m_pos = CVECTOR(m_value[0], m_value[1], m_value[2]);
         m_state.m_ang = CVECTOR(m_value[3], m_value[4], m_value[5]);
 
-        PLAYER *player = m_player;
+        PLAYER *player = m_owner;
         if (player)
         {
             m_state.m_windForceScale = 0.002f;
@@ -842,9 +842,9 @@ void SHIP::Sink(PLAYER *player)
             int amount = player->m_ship.m_goods[goodsIndex] * rand() / 0x7FFF + 1;
             dword itemId = m_api->CreateEntityDefault(g_strEntityTypeItem, 2, 0);
 
-            float localOffsetX = (float)(rand() - 0x4000) * m_box.x * 0.000030518509f;
-            float spreadOffsetZ = spawnIndex * m_box.z;
-            float localOffsetZ = spreadOffsetZ * 2.0f / keptGoods - m_box.z;
+            float localOffsetX = (float)(rand() - 0x4000) * m_boundsB.x * 0.000030518509f;
+            float spreadOffsetZ = spawnIndex * m_boundsB.z;
+            float localOffsetZ = spreadOffsetZ * 2.0f / keptGoods - m_boundsB.z;
 
             float px = (localOffsetZ * m_matrix.m20) + (localOffsetX * m_matrix.m00) + m_matrix.m30;
             float py = (localOffsetZ * m_matrix.m21) + (localOffsetX * m_matrix.m01) + m_matrix.m31;
@@ -881,10 +881,10 @@ void SHIP::Sink(PLAYER *player)
 
 void SHIP::HitEffect(float x, float y, float z, char flag)
 {
-    if (m_smokeHandle == -1 || !m_player)
+    if (m_smokeHandle == -1 || !m_owner)
         return;
 
-    float hullRatio = m_player->m_ship.m_hullRatio;
+    float hullRatio = m_owner->m_ship.m_hullRatio;
     if (!flag)
     {
         if (hullRatio > 0.5f)
@@ -1007,9 +1007,9 @@ void SHIP::UpdateSails()
 
     const char *flagTextureName = g_strCheckerTextureFile_0;
     idfOpened = m_idf.Open(g_strWorldsNationsIdf_0);
-    if (m_player && idfOpened)
+    if (m_owner && idfOpened)
     {
-        int flagNation = m_player->m_profile.m_nation;
+        int flagNation = m_owner->m_profile.m_nation;
         flagTextureName = m_idf.FindField(flagNation, g_strFieldFlag_1);
     }
 
@@ -1025,14 +1025,14 @@ void SHIP::UpdateSails()
         {
             const char *sailBase;
             int nation;
-            if (m_entries[entryIndex].m_subtype == 6 && m_player && m_player->m_profile.m_rankNum > 4)
+            if (m_entries[entryIndex].m_subtype == 6 && m_owner && m_owner->m_profile.m_rankNum > 4)
             {
-                nation = m_player->m_profile.m_nation;
+                nation = m_owner->m_profile.m_nation;
                 sailBase = m_idf.FindField(nation, g_strFieldEmbSail_0);
             }
             else
             {
-                nation = m_player->m_profile.m_nation;
+                nation = m_owner->m_profile.m_nation;
                 sailBase = m_idf.FindField(nation, g_strFieldSail_1);
             }
             sprintf(pathBuffer, g_strSailDirkTextureFormat_0, sailBase);
@@ -1049,9 +1049,9 @@ void SHIP::UpdateSails()
 // SHIP::LoadDef()  (0x10001E60, 3449 bytes)
 //
 // Required additions/notes:
-// - SHIP_BASE needs a dword field at +0x028 (currently inside unk_01C;
+// - GAME_ENTITY needs a dword field at +0x028 (currently inside unk_01C;
 //   the partial translation erroneously used unk_40/+0x040).  It is named
-//   m_levelOffset below; split unk_01C and add `dword m_levelOffset; // +0x028`.
+//   m_level below; split unk_01C and add `dword m_level; // +0x028`.
 // - The two "l" format globals at 0x1001D12C and 0x1001D1AC are missing
 //   from SHIP_data.h / 0_data.cpp.  They are declared here as
 //   (char *)"l" and (char *)"l" (both "l"; note g_alphablenderFormat
@@ -1060,7 +1060,7 @@ void SHIP::UpdateSails()
 
 int SHIP::LoadDef()
 {
-    PLAYER *player = m_player;
+    PLAYER *player = m_owner;
     int defRecordIndex;
     if (!player)
         return 0;
@@ -1197,19 +1197,18 @@ int SHIP::LoadDef()
 
         if (records[defRecordIndex].m_type != 203)
         {
-            dword spawnedId =
-                m_api->CreateEntityDefault(typeName, m_entries[defRecordIndex].m_level + m_levelOffset + 1, 0);
+            dword spawnedId = m_api->CreateEntityDefault(typeName, m_entries[defRecordIndex].m_level + m_level + 1, 0);
             m_entries[defRecordIndex].m_entityId = (int)spawnedId;
             SHIP_ENTITY *createdEntity = (SHIP_ENTITY *)m_api->GetEntity((dword)m_entries[defRecordIndex].m_entityId);
             if (createdEntity)
-                createdEntity->m_player = (dword)m_player;
+                createdEntity->m_player = (dword)m_owner;
         }
         else
         {
             if (m_cannonId < 0)
             {
                 dword spawnedId =
-                    m_api->CreateEntityDefault(typeName, m_entries[defRecordIndex].m_level + m_levelOffset + 1, 0);
+                    m_api->CreateEntityDefault(typeName, m_entries[defRecordIndex].m_level + m_level + 1, 0);
                 m_cannonId = (int)spawnedId;
                 m_entries[defRecordIndex].m_entityId = (int)spawnedId;
             }
@@ -1220,7 +1219,7 @@ int SHIP::LoadDef()
 
             SHIP_ENTITY *cannonEntity = (SHIP_ENTITY *)m_api->GetEntity((dword)m_entries[defRecordIndex].m_entityId);
             if (cannonEntity)
-                cannonEntity->m_player = (dword)m_player;
+                cannonEntity->m_player = (dword)m_owner;
 
             int cannonType = 0;
             if (player->m_ship.m_goods[0] < 0)
@@ -1321,7 +1320,7 @@ int SHIP::LoadDef()
                     char pathBuffer[64];
                     const char *sailBase;
                     int nation;
-                    if (rec->m_subtype == 6 && m_player && m_player->m_profile.m_rankNum > 4)
+                    if (rec->m_subtype == 6 && m_owner && m_owner->m_profile.m_rankNum > 4)
                     {
                         nation = player->m_profile.m_nation;
                         sailBase = m_idf.FindField(nation, g_strFieldEmbSail);
@@ -1374,10 +1373,10 @@ int SHIP::LoadDef()
         if (defRecordIndex == 1)
         {
             m_shipMeshHandle = entity->m_meshHandle;
-            m_box.x = (float)fabs(entity->m_min.x) + entity->m_max.x;
-            m_box.y = (float)fabs(entity->m_min.y) + entity->m_max.y;
-            m_box.z = (float)fabs(entity->m_min.z) + entity->m_max.z;
-            m_meshOffset = CVECTOR(entity->m_destX, entity->m_destY, entity->m_destZ);
+            m_boundsB.x = (float)fabs(entity->m_min.x) + entity->m_max.x;
+            m_boundsB.y = (float)fabs(entity->m_min.y) + entity->m_max.y;
+            m_boundsB.z = (float)fabs(entity->m_min.z) + entity->m_max.z;
+            m_boundsA = CVECTOR(entity->m_destX, entity->m_destY, entity->m_destZ);
             m_radius = entity->m_radius;
 
             dword damageDefIndex = entity->m_damageIndex + 1;
@@ -1386,7 +1385,7 @@ int SHIP::LoadDef()
             if (damageEntity)
             {
                 damageEntity->m_ownerEntityId = entity->m_entityId;
-                damageEntity->m_player = (dword)m_player;
+                damageEntity->m_player = (dword)m_owner;
             }
             m_api->Send_Message(0x0E, (dword)m_damageHandle, m_id, (char *)0);
 
@@ -1409,7 +1408,7 @@ int SHIP::LoadDef()
         SHIP_ENTITY *entity = (SHIP_ENTITY *)m_api->GetEntity((dword)m_entries[defRecordIndex].m_entityId);
         if (entity)
         {
-            entity->m_player = (dword)m_player;
+            entity->m_player = (dword)m_owner;
             entity->m_ownerShipId = m_id;
             int ownerIndex = m_entries[defRecordIndex].m_ownerIndex;
             if (ownerIndex == 0)

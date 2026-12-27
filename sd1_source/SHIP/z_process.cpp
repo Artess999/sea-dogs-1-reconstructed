@@ -103,15 +103,15 @@ long SHIP::ProcessMessage(BYTE *pData)
 
                 LoadDef();
 
-                m_state.m_mass = (float)pow(m_box.z * m_box.y * m_box.x, 0.5);
+                m_state.m_mass = (float)pow(m_boundsB.z * m_boundsB.y * m_boundsB.x, 0.5);
                 if (m_state.m_mass < 0.12f)
                     m_state.m_mass = 0.12f;
 
                 m_waveOffset = *(float *)&g_waveOffsetRaw;
 
-                if (m_player)
+                if (m_owner)
                 {
-                    PLAYER *owner = m_player;
+                    PLAYER *owner = m_owner;
                     IDF shipsIdf;
                     shipsIdf.Open(g_strWorldsShipsIdf);
                     int shipRecord = shipsIdf.FindRecord(g_strFieldFilename, owner->m_ship.m_model);
@@ -181,7 +181,7 @@ long SHIP::ProcessMessage(BYTE *pData)
                     }
                 }
 
-                if (m_player)
+                if (m_owner)
                 {
                     int shipId = (int)m_api->FindEntityByName(g_strEntityNameShip, 0);
                     while (shipId >= 0)
@@ -290,7 +290,7 @@ long SHIP::ProcessMessage(BYTE *pData)
             // 0x19: combat damage / hit event.
             case 0x19:
             {
-                hitPlayer = m_player;
+                hitPlayer = m_owner;
                 if (!hitPlayer)
                     return 1;
                 if (!hitPlayer->m_ship.m_hullCur)
@@ -328,8 +328,8 @@ long SHIP::ProcessMessage(BYTE *pData)
                 if (m_state.m_flags & 1)
                 {
                     float limit = 40000.0f;
-                    if (m_player)
-                        limit = m_player->m_ship.m_hullRatio * 28000.0f + 12000.0f;
+                    if (m_owner)
+                        limit = m_owner->m_ship.m_hullRatio * 28000.0f + 12000.0f;
                     if ((float)(int)m_damageTimer >= limit)
                     {
                         m_damageTimer = 0;
@@ -638,7 +638,7 @@ long SHIP::ProcessMessage(BYTE *pData)
                                             4102, value);
                 }
 
-                hitPlayer = m_player;
+                hitPlayer = m_owner;
                 if (!hitPlayer)
                     return 1;
                 if (value < 0.999f)

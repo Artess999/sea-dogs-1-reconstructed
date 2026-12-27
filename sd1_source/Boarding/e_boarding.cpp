@@ -11,7 +11,7 @@
 // CBoarding construction / destruction
 // ---------------------------------------------------------------------------
 
-CBoarding::CBoarding() : m_camera(&m_values.m_orbit)
+CBoarding::CBoarding() : m_camera((BRD_ORBIT *)&m_value)
 {
     m_started = 0;
 
@@ -57,7 +57,7 @@ CBoarding::~CBoarding()
 }
 
 // ---------------------------------------------------------------------------
-// CBoarding_BASE overrides
+// GAME_ENTITY overrides
 // ---------------------------------------------------------------------------
 
 BOOL CBoarding::Init(void *_api)
@@ -99,9 +99,9 @@ long CBoarding::ProcessMessage(LPBYTE data)
     {
         MESSAGE_HEAD *head = (MESSAGE_HEAD *)data;
         data = (LPBYTE) & ((MESSAGE_CURSOR *)data)->payload;
-        if (head->type == 0x7D1 && ((MESSAGE_PAYLOAD_WORD *)data)->word0 != (dword)m_realPlayer)
+        if (head->type == 0x7D1 && ((MESSAGE_PAYLOAD_WORD *)data)->word0 != (dword)m_owner)
         {
-            byte initialized = Init((PLAYER *)m_realPlayer, (PLAYER *)((MESSAGE_PAYLOAD_WORD *)data)->word0);
+            byte initialized = Init((PLAYER *)m_owner, (PLAYER *)((MESSAGE_PAYLOAD_WORD *)data)->word0);
             if (!initialized)
                 Release();
             return initialized;
@@ -438,7 +438,7 @@ void CBoarding::OnActorHit(CActorController *actor)
         (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 13, m_texShader, 0, g_strLll_2, -1, 1, 4000);
     }
 
-    float angle = m_values.m_orbit.yaw;
+    float angle = m_dir.y;
     float rounded;
     if (angle >= 0.0f)
         rounded = (float)(int)(angle * 0.15915494f + 0.5f);
@@ -563,18 +563,18 @@ void CBoarding::EndBoarding()
         void *dispatch = m_api->GetCoreInterface(-1);
         if (!dispatch)
             return;
-        if ((PLAYER *)m_realPlayer && m_rival)
+        if ((PLAYER *)m_owner && m_rival)
         {
             if (m_playerWon)
             {
-                ((PLAYER *)m_realPlayer)->UpdateExperience(m_ratio);
-                ((PLAYER *)m_realPlayer)->m_ship.m_crewRatio = (float)((PLAYER *)m_realPlayer)->m_ship.m_crewCur
-                                                               / (float)((PLAYER *)m_realPlayer)->m_ship.m_crewMax;
+                ((PLAYER *)m_owner)->UpdateExperience(m_ratio);
+                ((PLAYER *)m_owner)->m_ship.m_crewRatio =
+                    (float)((PLAYER *)m_owner)->m_ship.m_crewCur / (float)((PLAYER *)m_owner)->m_ship.m_crewMax;
                 PlayMovie(m_endAction);
                 m_endAction[0] = 0;
                 if (m_fort)
                 {
-                    PLAYER *player = (PLAYER *)m_realPlayer;
+                    PLAYER *player = (PLAYER *)m_owner;
                     strcat(player->m_profile.m_location.m_name, "_");
                     player->m_profile.m_location.m_type = 2;
                     (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, 0x1F40, 5, 0, g_strS, 0x48,
@@ -591,12 +591,12 @@ void CBoarding::EndBoarding()
             }
             else
             {
-                (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, 21, 5, 0, g_strLl_2, 2018, (PLAYER *)m_realPlayer);
+                (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, 21, 5, 0, g_strLl_2, 2018, (PLAYER *)m_owner);
             }
         }
         else
         {
-            PLAYER *realPlayer = (PLAYER *)m_realPlayer;
+            PLAYER *realPlayer = (PLAYER *)m_owner;
             if (realPlayer && realPlayer->m_ship.m_crewCur)
             {
                 if (realPlayer->m_profile.m_location.m_type == 8)
@@ -617,7 +617,7 @@ void CBoarding::EndBoarding()
             }
             else
             {
-                (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, 21, 5, 0, g_strLl_4, 2018, (PLAYER *)m_realPlayer);
+                (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, 21, 5, 0, g_strLl_4, 2018, (PLAYER *)m_owner);
             }
         }
         m_ended = 1;

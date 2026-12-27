@@ -6,7 +6,7 @@
 // from the camera's virtual destructor; see notes/boarding.md).
 
 // FUNCTION: Boarding 0x10001000 SYMBOL
-// ??0CBOARDING_BASE@@QAE@XZ
+// ??0GAME_ENTITY@@QAE@XZ
 // FUNCTION: Boarding 0x10001050 SYMBOL
 // ?Realize@Entity@@UAEJKJ@Z
 // FUNCTION: Boarding 0x10001060 SYMBOL
@@ -18,15 +18,15 @@
 // FUNCTION: Boarding 0x100010a0 SYMBOL
 // ?ProcessMessage@Entity@@UAEJPAE@Z
 // FUNCTION: Boarding 0x100010b0 SYMBOL
-// ?Init@CBOARDING_BASE@@UAEHPAX@Z
+// ?Init@GAME_ENTITY@@UAEHPAX@Z
 // FUNCTION: Boarding 0x100010c0 SYMBOL
-// ?ProcessMessage@CBOARDING_BASE@@UAEJPAE@Z
+// ?ProcessMessage@GAME_ENTITY@@UAEJPAE@Z
 // FUNCTION: Boarding 0x100010d0 SYMBOL
-// ?SetAllValues@CBOARDING_BASE@@UAEKMMMMMM@Z
+// ?SetAllValues@GAME_ENTITY@@UAEKMMMMMM@Z
 // FUNCTION: Boarding 0x10001120 SYMBOL
-// ?SetValue@CBOARDING_BASE@@UAEKKM@Z
+// ?SetValue@GAME_ENTITY@@UAEKKM@Z
 // FUNCTION: Boarding 0x10001140 SYMBOL
-// ?Realize@CBOARDING_BASE@@UAEJKJ@Z
+// ?Realize@GAME_ENTITY@@UAEJKJ@Z
 // FUNCTION: Boarding 0x10001150 SYMBOL
 // ??0CActorController@@QAE@PAVCBOARDING_HOOK@@PAVPLAYER@@PAVCBOARDING_HUD@@@Z
 // FUNCTION: Boarding 0x10001240 SYMBOL
@@ -641,14 +641,14 @@
 
 // Vtables.
 // VTABLE: Boarding 0x1000f0d8
-// class CBOARDING_BASE {};
+// class GAME_ENTITY {};
 // VTABLE: Boarding 0x1000f104
 // class Entity {};
 // VTABLE: Boarding 0x1000f138
 // class CActorController {};
 // VTABLE: Boarding 0x1000f434 CBOARDING_IFACE
 // class CBoarding {};
-// VTABLE: Boarding 0x1000f448 CBOARDING_BASE
+// VTABLE: Boarding 0x1000f448 GAME_ENTITY
 // class CBoarding {};
 // VTABLE: Boarding 0x1000f474
 // class CBOARDING_IFACE {};

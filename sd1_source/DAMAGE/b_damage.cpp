@@ -124,7 +124,7 @@ long DAMAGE::ProcessMessage(BYTE *pData)
         {
             if (messageInfo.type == 25 && rand() <= 2000)
             {
-                if (m_ownerId == messageInfo.command)
+                if (m_refId == messageInfo.command)
                 {
                     subObj = (long)*cursorBytes.words++;
                     trg = (long)*cursorBytes.words++;
@@ -133,7 +133,7 @@ long DAMAGE::ProcessMessage(BYTE *pData)
                         x = *cursorBytes.floats++;
                         y = *cursorBytes.floats++;
                         z = *cursorBytes.floats++;
-                        ownerEntity = (DAMAGE_ENTITY *)m_api->GetEntity(m_ownerId);
+                        ownerEntity = (DAMAGE_ENTITY *)m_api->GetEntity(m_refId);
                         if (ownerEntity)
                         {
                             geoID = ownerEntity->m_geometryId;
@@ -146,18 +146,18 @@ long DAMAGE::ProcessMessage(BYTE *pData)
             return 1;
         }
 
-        ownerEntity = (DAMAGE_ENTITY *)m_api->GetEntity(m_ownerId);
+        ownerEntity = (DAMAGE_ENTITY *)m_api->GetEntity(m_refId);
         if (!ownerEntity)
             return 0;
         m_syncState = ownerEntity->m_syncState;
-        ownerEntity = (DAMAGE_ENTITY *)m_api->GetEntity(m_ownerId);
+        ownerEntity = (DAMAGE_ENTITY *)m_api->GetEntity(m_refId);
         if (!ownerEntity)
             return 1;
         geoID = ownerEntity->m_geometryId;
         if (geoID != -1 && m_owner)
         {
             for (slot = 0; slot < 16; ++slot)
-                RestoreStain(geoID, m_owner->m_states[slot]);
+                RestoreStain(geoID, ((DAMAGE_OWNER *)m_owner)->m_states[slot]);
         }
         return 1;
     }
@@ -218,7 +218,7 @@ long DAMAGE::Realize(dword DeltaTime, long vp_ind)
         m_service->SetRenderState(RENDER_STATE_TEXTUREMAPBLEND, RENDER_TBLEND_MODULATE);
         m_service->SetRenderState(RENDER_STATE_SRCBLEND, RENDER_BLEND_ZERO);
         m_service->SetRenderState(RENDER_STATE_DESTBLEND, RENDER_BLEND_INVSRCCOLOR);
-        m_service->ApplyTransform((dword)m_matrix);
+        m_service->ApplyTransform((dword)&m_matrix);
 
         DAMAGE_VIEW *viewInfo = (DAMAGE_VIEW *)m_api->GetCamera((dword)m_api->GetCameraSlotByIndex(vp_ind));
         int i;
@@ -442,12 +442,12 @@ void DAMAGE::SetStain(long geoID, long sobj, long trg, float x, float y, float z
             return;
         }
 
-        x -= m_matrix[12];
-        y -= m_matrix[13];
-        z -= m_matrix[14];
-        xLoc = x * m_matrix[0] + y * m_matrix[1] + z * m_matrix[2];
-        yLoc = x * m_matrix[4] + y * m_matrix[5] + z * m_matrix[6];
-        zPos = x * m_matrix[8] + y * m_matrix[9] + z * m_matrix[10];
+        x -= m_matrix.m[12];
+        y -= m_matrix.m[13];
+        z -= m_matrix.m[14];
+        xLoc = x * m_matrix.m[0] + y * m_matrix.m[1] + z * m_matrix.m[2];
+        yLoc = x * m_matrix.m[4] + y * m_matrix.m[5] + z * m_matrix.m[6];
+        zPos = x * m_matrix.m[8] + y * m_matrix.m[9] + z * m_matrix.m[10];
         xLoc -= m_vertices[firstVertex + 0].x;
         yLoc -= m_vertices[firstVertex + 0].y;
         zPos -= m_vertices[firstVertex + 0].z;
@@ -482,7 +482,7 @@ void DAMAGE::SetStain(long geoID, long sobj, long trg, float x, float y, float z
             m_render.m_stainCount++;
         }
         if (m_owner)
-            m_owner->m_states[stainSlotIndex] = m_stains[stainSlotIndex].m_state;
+            ((DAMAGE_OWNER *)m_owner)->m_states[stainSlotIndex] = m_stains[stainSlotIndex].m_state;
     }
     catch (int e)
     {
@@ -522,7 +522,7 @@ void DAMAGE::FreeStain(UINT i)
 
         m_stains[i].m_state = 0;
         if (m_owner)
-            m_owner->m_states[i] = 0;
+            ((DAMAGE_OWNER *)m_owner)->m_states[i] = 0;
         m_render.m_stainCount--;
         m_render.m_vertexCount -= 3;
     }

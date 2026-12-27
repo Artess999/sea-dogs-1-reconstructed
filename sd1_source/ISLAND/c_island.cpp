@@ -64,7 +64,7 @@ BOOL ISLAND::Init(void *apiArg)
         return 0;
 
     m_flags = 26;
-    memset(&unk_11C, 0, 12);
+    memset(&m_boundsB, 0, 12);
     m_notifyOnLoad = 0;
     m_models = 0;
     m_modelCount = 0;
@@ -89,7 +89,7 @@ long ISLAND::Execute(dword delta)
     PLAYER *worldFort = m_worldFort;
     if (!worldFort)
         return 0;
-    PLAYER *activeFort = m_fort;
+    PLAYER *activeFort = m_owner;
     if (!activeFort)
         return 0;
 
@@ -199,7 +199,7 @@ void ISLAND::LoadContext(char *name)
 {
     if (!m_worldFort)
     {
-        m_fort = 0;
+        m_owner = 0;
         return;
     }
 
@@ -213,7 +213,7 @@ void ISLAND::LoadContext(char *name)
     PLAYER *fortContext = (PLAYER *)worldApi->Send_Message(3023, 0, 0xFFFFFFFF, g_strFormatS_3, 72, queryParams);
     if (!fortContext)
     {
-        m_fort = 0;
+        m_owner = 0;
         ISLAND_SCRIPT_LIST *scriptList = (ISLAND_SCRIPT_LIST *)m_worldFort->m_pointers.m_scriptList;
         if (scriptList)
         {
@@ -231,7 +231,7 @@ void ISLAND::LoadContext(char *name)
         return;
     }
 
-    m_fort = fortContext;
+    m_owner = fortContext;
     m_worldFort->m_pointers.m_stateFlags &= ~2u;
 
     if (UIntToDouble(m_worldFort->m_date.m_day) * 0.03333333333333333 + UIntToDouble(m_worldFort->m_date.m_year) * 12.0
@@ -379,15 +379,15 @@ int ISLAND::LoadModels()
             {
                 if (m_mainModelId < 0)
                 {
-                    dword id = m_api->CreateEntityDefault((char *)typeName, m_models[i].depth + unk_28 + 1, 0);
+                    dword id = m_api->CreateEntityDefault((char *)typeName, m_models[i].depth + m_level + 1, 0);
                     m_mainModelId = (int)id;
                     m_models[i].id = (int)id;
                     ISLAND_ENTITY *entity = (ISLAND_ENTITY *)m_api->GetEntity(id);
                     if (entity)
                     {
                         entity->m_ownerId = m_id;
-                        if (m_fort && m_fort->m_ship.m_crewCur >= 5)
-                            entity->m_fort = m_fort;
+                        if (m_owner && m_owner->m_ship.m_crewCur >= 5)
+                            entity->m_fort = m_owner;
                         else
                             entity->m_fort = 0;
                     }
@@ -415,14 +415,14 @@ int ISLAND::LoadModels()
                 {
                     if (rec->subtype == 223)
                     {
-                        dword id = m_api->CreateEntityDefault(g_strFort, m_models[i].depth + unk_28 + 1, 0);
+                        dword id = m_api->CreateEntityDefault(g_strFort, m_models[i].depth + m_level + 1, 0);
                         m_models[i].id = (int)id;
                         ISLAND_ENTITY *entity = (ISLAND_ENTITY *)m_api->GetEntity(id);
                         if (entity)
                         {
-                            if (m_fort)
+                            if (m_owner)
                             {
-                                entity->m_fort = m_fort;
+                                entity->m_fort = m_owner;
                             }
                             else
                             {
@@ -441,7 +441,7 @@ int ISLAND::LoadModels()
                     }
                     else
                     {
-                        dword id = m_api->CreateEntityDefault((char *)typeName, m_models[i].depth + unk_28 + 1, 0);
+                        dword id = m_api->CreateEntityDefault((char *)typeName, m_models[i].depth + m_level + 1, 0);
                         m_models[i].id = (int)id;
                     }
                 }
@@ -566,18 +566,18 @@ void ISLAND::FortYouCanEnter()
     if (globalFort)
     {
         globalFort->m_pointers.m_stateFlags |= 0x10;
-        if (m_fort)
+        if (m_owner)
         {
-            m_fort->m_ship.m_crewCur = 0;
-            memcpy(m_fort->m_date.m_unk_04, globalFort->m_date.m_unk_04, 24);
-            memcpy(m_fort->m_date.m_unk_1C, globalFort->m_date.m_unk_1C, 24);
-            memcpy(&m_fort->m_date.m_unk_34, &globalFort->m_date.m_unk_34, 24);
-            m_fort->m_date.m_unk_4C = globalFort->m_date.m_unk_4C;
-            m_fort->m_date.m_unk_50 = globalFort->m_date.m_unk_50;
-            m_fort->m_date.m_unk_54 = globalFort->m_date.m_unk_54;
-            m_fort->m_date.m_unk_58 = globalFort->m_date.m_unk_58;
-            m_fort->m_timeTail.m_unk_10C = globalFort->m_timeTail.m_unk_10C;
-            memcpy(m_fort->m_timeTail.m_unk_110, globalFort->m_timeTail.m_unk_110, 24);
+            m_owner->m_ship.m_crewCur = 0;
+            memcpy(m_owner->m_date.m_unk_04, globalFort->m_date.m_unk_04, 24);
+            memcpy(m_owner->m_date.m_unk_1C, globalFort->m_date.m_unk_1C, 24);
+            memcpy(&m_owner->m_date.m_unk_34, &globalFort->m_date.m_unk_34, 24);
+            m_owner->m_date.m_unk_4C = globalFort->m_date.m_unk_4C;
+            m_owner->m_date.m_unk_50 = globalFort->m_date.m_unk_50;
+            m_owner->m_date.m_unk_54 = globalFort->m_date.m_unk_54;
+            m_owner->m_date.m_unk_58 = globalFort->m_date.m_unk_58;
+            m_owner->m_timeTail.m_unk_10C = globalFort->m_timeTail.m_unk_10C;
+            memcpy(m_owner->m_timeTail.m_unk_110, globalFort->m_timeTail.m_unk_110, 24);
         }
     }
 }
@@ -606,29 +606,29 @@ void ISLAND::FortAssault()
     if (globalFort)
     {
         globalFort->m_pointers.m_stateFlags |= 0x10;
-        if (m_fort)
+        if (m_owner)
         {
-            memcpy(m_fort->m_date.m_unk_04, globalFort->m_date.m_unk_04, 24);
-            memcpy(m_fort->m_date.m_unk_1C, globalFort->m_date.m_unk_1C, 24);
-            memcpy(&m_fort->m_date.m_unk_34, &globalFort->m_date.m_unk_34, 24);
-            m_fort->m_date.m_unk_4C = globalFort->m_date.m_unk_4C;
-            m_fort->m_date.m_unk_50 = globalFort->m_date.m_unk_50;
-            m_fort->m_date.m_unk_54 = globalFort->m_date.m_unk_54;
-            m_fort->m_date.m_unk_58 = globalFort->m_date.m_unk_58;
-            m_fort->m_timeTail.m_unk_10C = globalFort->m_timeTail.m_unk_10C;
-            memcpy(m_fort->m_timeTail.m_unk_110, globalFort->m_timeTail.m_unk_110, 24);
+            memcpy(m_owner->m_date.m_unk_04, globalFort->m_date.m_unk_04, 24);
+            memcpy(m_owner->m_date.m_unk_1C, globalFort->m_date.m_unk_1C, 24);
+            memcpy(&m_owner->m_date.m_unk_34, &globalFort->m_date.m_unk_34, 24);
+            m_owner->m_date.m_unk_4C = globalFort->m_date.m_unk_4C;
+            m_owner->m_date.m_unk_50 = globalFort->m_date.m_unk_50;
+            m_owner->m_date.m_unk_54 = globalFort->m_date.m_unk_54;
+            m_owner->m_date.m_unk_58 = globalFort->m_date.m_unk_58;
+            m_owner->m_timeTail.m_unk_10C = globalFort->m_timeTail.m_unk_10C;
+            memcpy(m_owner->m_timeTail.m_unk_110, globalFort->m_timeTail.m_unk_110, 24);
 
-            float skillFactor = (float)m_fort->GetSkill(7) * 0.06666667f;
+            float skillFactor = (float)m_owner->GetSkill(7) * 0.06666667f;
             if (skillFactor > 0.6f)
                 skillFactor = 0.6f;
             float minScale = skillFactor + 0.2f;
             float strengthScale = (float)rand() * (1.0f - minScale) * 0.000030518509f + minScale;
             if (strengthScale > 1.0f)
                 strengthScale = 1.0f;
-            int newStrength = (int)((float)m_fort->m_ship.m_crewCur * strengthScale);
+            int newStrength = (int)((float)m_owner->m_ship.m_crewCur * strengthScale);
             if (newStrength < 100)
                 newStrength = 100;
-            m_fort->m_ship.m_crewCur = newStrength;
+            m_owner->m_ship.m_crewCur = newStrength;
         }
     }
 }

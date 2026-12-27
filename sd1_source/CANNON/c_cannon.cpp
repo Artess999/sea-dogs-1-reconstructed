@@ -163,7 +163,7 @@ long CANNON::ProcessMessage(LPBYTE pMData)
         {
             case 2028:
             {
-                m_ship = m_shipData;
+                m_ship = m_owner;
                 msgValue = *payloadIterator.words++;
                 if (m_ship && strlen(payloadIterator.chars)
                     && _strcmpi(payloadIterator.chars, m_ship->m_ship.m_ammoName))
@@ -252,7 +252,7 @@ long CANNON::Execute(dword dtime)
         if (m_gunReadyTimer <= 0)
             m_gunReadyTimer = 0;
         if (m_ready && m_ship)
-            m_ship = m_shipData;
+            m_ship = m_owner;
         if (!m_flagship)
             m_flagship = (PLAYER *)VAPI_SEND_MESSAGE_OF(m_dispatch)(m_dispatch, 0xBC5, 5, 0, 0);
 
@@ -329,7 +329,7 @@ long CANNON::Execute(dword dtime)
             CANNON_ENTITY *camera = (CANNON_ENTITY *)m_api->GetEntity(m_cameraId);
             if (!camera)
                 return 0;
-            int bort = GetBortFromAngle(NormalizeAngleF(camera->m_axisY - m_axes[1]));
+            int bort = GetBortFromAngle(NormalizeAngleF(camera->m_axisY - m_angles[1]));
             if (!CheckAngleX(bort, camera->m_axisX))
                 camUsable = 0;
             m_api->Send_Message(2029, m_cameraId, 0xFFFFFFFF, g_strFormatL_2, bort >= 0 && camUsable);
@@ -359,16 +359,16 @@ long CANNON::Execute(dword dtime)
                 sinValue = (float)sin(-firingArc);
                 gunMuzzle = m_guns[GetFirstCannonIdxFromBort(bort)].m_localPosition;
                 gravity = -4.9f;
-                gunPosHeight =
-                    gunMuzzle.x * m_matrix[1] + gunMuzzle.y * m_matrix[5] + gunMuzzle.z * m_matrix[9] + m_matrix[13];
+                gunPosHeight = gunMuzzle.x * m_matrix.m[1] + gunMuzzle.y * m_matrix.m[5] + gunMuzzle.z * m_matrix.m[9]
+                               + m_matrix.m[13];
                 trajectory =
                     ((float)sqrt(gunPosHeight * cosComponent * cosComponent * (-4.0f * gravity) / (maxRange * maxRange)
                                  + (sinValue * cosComponent) * (sinValue * cosComponent))
                      + sinValue * cosComponent)
                         / (-2.0f * gravity / (maxRange * maxRange))
                     + 0.1f;
-                m_aimPointX = (float)(cos(1.5707963267948966 - camera->m_axisY) * trajectory + m_matrix[12]);
-                m_aimPointZ = (float)(sin(1.5707963267948966 - camera->m_axisY) * trajectory + m_matrix[14]);
+                m_aimPointX = (float)(cos(1.5707963267948966 - camera->m_axisY) * trajectory + m_matrix.m[12]);
+                m_aimPointZ = (float)(sin(1.5707963267948966 - camera->m_axisY) * trajectory + m_matrix.m[14]);
                 aimPos.x = m_aimPointX;
                 aimPos.y = 0.1f;
                 aimPos.z = m_aimPointZ;
@@ -411,8 +411,8 @@ long CANNON::Execute(dword dtime)
                                 float shotDist = trajectory;
                                 while (shotDist >= 0.0f)
                                 {
-                                    float raySampleX = shotDist * cosSight + m_matrix[12];
-                                    float probeZ = shotDist * sinVertical + m_matrix[14];
+                                    float raySampleX = shotDist * cosSight + m_matrix.m[12];
+                                    float probeZ = shotDist * sinVertical + m_matrix.m[14];
                                     dx = m_fortShots[i].x - raySampleX;
                                     dz = m_fortShots[i].z - probeZ;
                                     float dist2 = dz * dz + dx * dx;

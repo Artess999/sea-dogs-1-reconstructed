@@ -7,6 +7,7 @@
 #include "path.h"
 #include "idf_reader.h"
 #include "entity.h"
+#include "game_entity.h"
 #include "player_types.h"
 #include "message.h"
 #include "vapi.h"
@@ -19,43 +20,6 @@
 
 // The shared entity base: one 0x158-byte block, identical layout to the other
 // v1 entity bases.
-class ISLAND_BASE : public Entity
-{
-public:
-    ISLAND_BASE();
-
-    virtual BOOL Init(void *api);
-    virtual long Execute(dword delta);
-    virtual long Realize(dword, long);
-    virtual long ProcessMessage(LPBYTE pData);
-    virtual dword SetValue(dword index, float value);
-    virtual dword SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5);
-
-    dword m_id;              // +0x004
-    dword unk_08;            // +0x008
-    dword m_flags;           // +0x00C
-    long m_handle;           // +0x010
-    dword unk_14;            // +0x014
-    dword unk_18;            // +0x018
-    char pad_01C[0x0C];      // +0x01C .. +0x027
-    dword unk_28;            // +0x028
-    char pad_02C[0x08];      // +0x02C .. +0x033
-    dword unk_34;            // +0x034
-    char pad_038[0x08];      // +0x038 .. +0x03F
-    dword unk_40;            // +0x040
-    char pad_044[0x0C];      // +0x044 .. +0x04F
-    PLAYER *m_fort;          // +0x050
-    char pad_054[0x30];        // +0x054 .. +0x083
-    float m_matrix[16];      // +0x084 .. +0x0C3
-    char pad_0C4[0x40];      // +0x0C4 .. +0x103
-    dword unk_104[3];        // +0x104 .. +0x10F
-    char pad_110[0x0C];      // +0x110 .. +0x11B
-    dword unk_11C;           // +0x11C
-    dword unk_120;           // +0x120
-    dword unk_124;           // +0x124
-    char pad_128[0x18];      // +0x128 .. +0x13F
-    float m_value[6];        // +0x140 .. +0x157
-};
 
 // One field of a binary IDF record (132 bytes).
 
@@ -141,7 +105,7 @@ union ISLAND_MESSAGE_FLOAT
 };
 
 // The island entity. 0x3A0 bytes.
-class ISLAND : public ISLAND_BASE
+class ISLAND : public GAME_ENTITY
 {
 public:
     ISLAND()

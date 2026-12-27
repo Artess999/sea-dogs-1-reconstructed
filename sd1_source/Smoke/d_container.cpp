@@ -77,7 +77,7 @@ long CSmokeContainer::ProcessMessage(LPBYTE data)
                 {
                     if (!m_smoke[spawnIndex].IsActive())
                     {
-                        m_smoke[spawnIndex].Init(worldX, worldY, localZ, durationMs, m_matrix, flags, flags >> 16,
+                        m_smoke[spawnIndex].Init(worldX, worldY, localZ, durationMs, m_matrix.m, flags, flags >> 16,
                                                  fireWidth, fireDepth);
                         return 1;
                     }
@@ -126,7 +126,7 @@ long CSmokeContainer::Execute(dword delta)
     {
         if (m_smoke[smokeIndex].m_active)
         {
-            m_smoke[smokeIndex].Transform(m_matrix);
+            m_smoke[smokeIndex].Transform(m_matrix.m);
             m_smoke[smokeIndex].Update(delta, angle, radius);
         }
     }

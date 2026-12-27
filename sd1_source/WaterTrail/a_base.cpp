@@ -2,22 +2,22 @@
 #include <string.h>
 #include "WATER_TRAIL.h"
 
-WATER_TRAIL_BASE::WATER_TRAIL_BASE()
+GAME_ENTITY::GAME_ENTITY()
 {
-    memset(m_matrix, 0, sizeof(m_matrix));
-    memset(unk_104, 0, sizeof(unk_104));
+    memset(&m_matrix, 0, sizeof(m_matrix));
+    memset(m_angles, 0, sizeof(m_angles));
     memset(m_value, 0, sizeof(m_value));
-    unk_18 = 1;
+    m_active = 1;
     m_handle = -1;
 }
 
-BOOL WATER_TRAIL_BASE::Init(void *api)
+BOOL GAME_ENTITY::Init(void *api)
 {
     m_flags = 0x10;
     return 1;
 }
 
-dword WATER_TRAIL_BASE::SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5)
+dword GAME_ENTITY::SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5)
 {
     m_value[0] = value0;
     m_value[1] = value1;
@@ -28,23 +28,23 @@ dword WATER_TRAIL_BASE::SetAllValues(float value0, float value1, float value2, f
     return 1;
 }
 
-dword WATER_TRAIL_BASE::SetValue(dword index, float value)
+dword GAME_ENTITY::SetValue(dword index, float value)
 {
     m_value[index] = value;
     return 1;
 }
 
-long WATER_TRAIL_BASE::Execute(dword delta)
+long GAME_ENTITY::Execute(dword delta)
 {
     return 0;
 }
 
-long WATER_TRAIL_BASE::ProcessMessage(LPBYTE pData)
+long GAME_ENTITY::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }
 
-long WATER_TRAIL_BASE::Realize(dword, long)
+long GAME_ENTITY::Realize(dword, long)
 {
     return 1;
 }

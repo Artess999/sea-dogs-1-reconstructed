@@ -5,6 +5,7 @@
 #include "d_types.h"
 #include "cvector.h"
 #include "entity.h"
+#include "game_entity.h"
 
 // Shared declaration-only views of game entities and helper objects.
 // They mirror the reference vtable slots and field offsets but do not carry
@@ -48,39 +49,12 @@ public:
     float m_radius;                  // +0x28
 };
 
-// Field view of the common 0x158-byte world-entity base (Entity's nine
-// virtual slots followed by the shared entity fields).  The +0x140..+0x157
-// words are the position/rotation value block (also the SetValue storage).
-class GAME_ENTITY_VIEW : public Entity
-{
-public:
-    dword m_id;                 // +0x004
-    dword unk_08;               // +0x008
-    dword m_flags;              // +0x00C
-    long m_handle;              // +0x010
-    dword unk_14;               // +0x014
-    dword unk_18;               // +0x018
-    byte pad_01C[0x50 - 0x1C];  // +0x01C .. +0x04F
-    void *m_owner;              // +0x050 owning game object pointer
-    byte pad_054[0x84 - 0x54];  // +0x054 .. +0x083
-    float m_matrix[16];         // +0x084 .. +0x0C3 row-vector 4x4
-    byte pad_0C4[0x40];         // +0x0C4 .. +0x103
-    dword unk_104[3];           // +0x104 .. +0x10F
-    float m_boundsA[3];         // +0x110 .. +0x11B
-    float m_boundsB[3];         // +0x11C .. +0x127
-    float unk_128[3];           // +0x128 .. +0x133
-    float m_radius;             // +0x134
-    byte pad_138[0x08];         // +0x138 .. +0x13F
-    float m_position[3];        // +0x140 .. +0x14B
-    float m_rotation[3];        // +0x14C .. +0x157
-};
-
-// Shared view of the SHIP.dll SHIP entity, matching SHIP_BASE and SHIP_STATE
+// Shared view of the SHIP.dll SHIP entity, matching GAME_ENTITY and SHIP_STATE
 // (sd1_source/SHIP/SHIP.h, notes/ship.md).  The 16 slots are the nine Entity
-// slots, SHIP_BASE SetValue/SetAllValues (slots 9/10), SHIP_MID OnWave
+// slots, GAME_ENTITY SetValue/SetAllValues (slots 9/10), SHIP_MID OnWave
 // (slot 11), then SHIP's Move/PointMove/WaveMotion/Sink (slots 12..15).
 // Fields below +0x158 flatten SHIP_STATE: m_stateFlags is SHIP_STATE::m_flags
-// renamed to avoid colliding with SHIP_BASE::m_flags at +0x00C.  m_matrix's
+// renamed to avoid colliding with GAME_ENTITY::m_flags at +0x00C.  m_matrix's
 // translation row is m_matrix[12..14] at +0xB4/+0xB8/+0xBC (SHIP_MATRIX
 // m30/m31/m32); m_pos/m_ang are SHIP_STATE::m_pos/m_ang at +0x17C/+0x188.
 class SHIP_API : public Entity

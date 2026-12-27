@@ -83,46 +83,46 @@ int PLAYER::ConsumeItem(const char *name, int count)
 }
 
 // ---------------------------------------------------------------------------
-// SAIL_BASE
+// GAME_ENTITY
 // ---------------------------------------------------------------------------
 
-SAIL_BASE::SAIL_BASE()
+GAME_ENTITY::GAME_ENTITY()
 {
-    memset(m_matrix, 0, sizeof(m_matrix));
-    memset(unk_104, 0, sizeof(unk_104));
+    memset(&m_matrix, 0, sizeof(m_matrix));
+    memset(m_angles, 0, sizeof(m_angles));
     memset(m_value, 0, sizeof(m_value));
-    unk_18 = 1;
-    m_context = (void *)-1;
+    m_active = 1;
+    m_handle = -1;
 }
 
-BOOL SAIL_BASE::Init(void *api)
+BOOL GAME_ENTITY::Init(void *api)
 {
     m_flags = 0x10;
     return 1;
 }
 
-long SAIL_BASE::Execute(dword delta)
+long GAME_ENTITY::Execute(dword delta)
 {
     return 0;
 }
 
-long SAIL_BASE::Realize(dword delta, long viewIndex)
+long GAME_ENTITY::Realize(dword delta, long viewIndex)
 {
     return 1;
 }
 
-long SAIL_BASE::ProcessMessage(LPBYTE pData)
+long GAME_ENTITY::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }
 
-dword SAIL_BASE::SetValue(dword index, float value)
+dword GAME_ENTITY::SetValue(dword index, float value)
 {
     m_value[index] = value;
     return 1;
 }
 
-dword SAIL_BASE::SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5)
+dword GAME_ENTITY::SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5)
 {
     m_value[0] = value0;
     m_value[1] = value1;
@@ -149,7 +149,7 @@ SAIL::SAIL()
     m_cloth = 0;
     unk_1D8 = 0;
     m_windTimer = 0;
-    unk_18 = 0;
+    m_active = 0;
     m_sections = 0;
     m_clothReleased = 0;
     m_wearAccum = 0.0;
@@ -319,7 +319,7 @@ SAIL_CLOTH *SAIL::CreateCloth(char create, char startExpanded)
 
 void SAIL::ReleaseCloth()
 {
-    PLAYER *player = m_player;
+    PLAYER *player = m_owner;
     if (player)
     {
         float clothValue;
@@ -398,13 +398,13 @@ float SAIL::BlockRandom(int index)
     {
         afterValue = 0.0f;
     }
-    if (m_player)
+    if (m_owner)
     {
-        m_player->m_rig.m_curRig -= (float)fabs(beforeValue - afterValue);
-        if (m_player->m_rig.m_curRig < 0.0f)
-            m_player->m_rig.m_curRig = 0.0f;
-        m_player->m_rig.m_rigRatio = m_player->m_rig.m_curRig / (float)m_player->m_rig.m_maxRig;
-        m_player->m_rig.m_rigDamage[m_slotIndex] = m_cloth->m_mask;
+        m_owner->m_rig.m_curRig -= (float)fabs(beforeValue - afterValue);
+        if (m_owner->m_rig.m_curRig < 0.0f)
+            m_owner->m_rig.m_curRig = 0.0f;
+        m_owner->m_rig.m_rigRatio = m_owner->m_rig.m_curRig / (float)m_owner->m_rig.m_maxRig;
+        m_owner->m_rig.m_rigDamage[m_slotIndex] = m_cloth->m_mask;
     }
     return afterValue;
 }
@@ -444,7 +444,7 @@ long SAIL::ProcessMessage(LPBYTE pData)
                 return 0;
             if (m_desc.m_type == 4)
                 m_cloth->SetWindAngleEnabled(0);
-            PLAYER *playerObj = m_player;
+            PLAYER *playerObj = m_owner;
             if (playerObj)
             {
                 int slotIndex = m_slotIndex;
@@ -487,24 +487,24 @@ long SAIL::ProcessMessage(LPBYTE pData)
             }
             float radiusSquared = SailEdgeLengthSquared(m_desc.m_cornerC, m_desc.m_cornerA);
             float radius = (float)sqrt(radiusSquared) * 3.2f;
-            m_minX = 0.0f;
-            m_minY = 0.0f;
-            m_minZ = 0.0f;
-            unk_128 = 0.0f;
-            unk_12C = 0.0f;
-            unk_130 = 0.0f;
+            m_boundsA.x = 0.0f;
+            m_boundsA.y = 0.0f;
+            m_boundsA.z = 0.0f;
+            unk_128.x = 0.0f;
+            unk_128.y = 0.0f;
+            unk_128.z = 0.0f;
             m_radius = radius;
             float boxSize = radius + radius;
-            m_maxX = boxSize;
-            m_maxY = boxSize;
-            m_maxZ = boxSize;
+            m_boundsB.x = boxSize;
+            m_boundsB.y = boxSize;
+            m_boundsB.z = boxSize;
             m_sailAngle = m_cloth->GetAngle();
             m_flags = 0x59;
-            m_context = (void *)&m_cloth->m_active;
+            m_handle = (long)&m_cloth->m_active;
             unsigned int matrixIndex;
             for (matrixIndex = 0; matrixIndex < 16; ++matrixIndex)
             {
-                if (m_matrix[matrixIndex] != 0.0f)
+                if (m_matrix.m[matrixIndex] != 0.0f)
                     break;
             }
             if (matrixIndex >= 16)
@@ -543,9 +543,9 @@ long SAIL::ProcessMessage(LPBYTE pData)
                         if (nextTimer > 0.0f)
                             return 1;
                         float position[3];
-                        position[0] = m_matrix[12];
-                        position[1] = m_matrix[13];
-                        position[2] = m_matrix[14];
+                        position[0] = m_matrix.m[12];
+                        position[1] = m_matrix.m[13];
+                        position[2] = m_matrix.m[14];
                         m_soundService->PlaySoundByName(g_sailInit, (dword)position, 0);
                         do
                         {
@@ -647,8 +647,8 @@ long SAIL::Realize(dword delta, long viewIndex)
             if (m_lodTimer == 0)
             {
                 SAIL_TARGET *view = (SAIL_TARGET *)m_api->GetCamera(0);
-                float dz = view->z - m_matrix[14];
-                float dx = view->x - m_matrix[12];
+                float dz = view->z - m_matrix.m[14];
+                float dx = view->x - m_matrix.m[12];
                 float dist = (dx * dx + dz * dz) * view->viewportHeight / view->projectionScale;
                 if (dist < 100000.0f)
                     m_cloth->UpdateLevel(0);
@@ -665,12 +665,12 @@ long SAIL::Realize(dword delta, long viewIndex)
             else
                 m_cloth->UpdateLevel(0);
         }
-        if (m_advanceRequested && m_matrix[13] > -0.2f)
+        if (m_advanceRequested && m_matrix.m[13] > -0.2f)
             m_cloth->Advance((int)delta);
-        if (m_matrix[13] < -0.2f && (rand() & 0xF) == 0)
+        if (m_matrix.m[13] < -0.2f && (rand() & 0xF) == 0)
             BlockRandom(rand() & 0x1F);
         m_advanceRequested = 0;
-        m_context = (void *)&m_cloth->m_next;
+        m_handle = (long)&m_cloth->m_next;
     }
     m_renderService->SetRenderState(RENDER_STATE_CULLMODE, RENDER_CULL_NONE);
     m_renderService->SetRenderState(RENDER_STATE_FOGENABLE, 1);
@@ -682,14 +682,14 @@ long SAIL::Realize(dword delta, long viewIndex)
             m_flags |= 0x40;
         for (int sectionIndex = 0; sectionIndex < m_sectionCount; ++sectionIndex)
         {
-            m_context = (void *)&m_sections[sectionIndex];
+            m_handle = (long)&m_sections[sectionIndex];
             m_renderService->RenderCoreItem(m_id);
         }
         if (!m_cloth)
             m_flags &= ~0x40;
     }
     if (m_cloth)
-        m_context = (void *)&m_cloth->m_active;
+        m_handle = (long)&m_cloth->m_active;
     m_renderService->SetRenderState(RENDER_STATE_CULLMODE, RENDER_CULL_CCW);
     return 1;
 }
@@ -726,9 +726,9 @@ long SAIL::Execute(dword delta)
                 }
             }
         }
-        if (m_player)
+        if (m_owner)
         {
-            float clothScale = (float)m_player->GetStat(0) * 0.111111112f + 0.4f;
+            float clothScale = (float)m_owner->GetStat(0) * 0.111111112f + 0.4f;
             if (clothScale > 2.0f)
                 clothScale = 2.0f;
             m_cloth->m_scale = clothScale;
@@ -751,10 +751,10 @@ long SAIL::Execute(dword delta)
                     {
                         double wearInterval = dateDelta * 372.0;
                         wearInterval = wearInterval * 0.1;
-                        float crewFactor = m_player->m_ship.m_crewRatio * 3.33333325f;
+                        float crewFactor = m_owner->m_ship.m_crewRatio * 3.33333325f;
                         if (crewFactor > 1.0f)
                             crewFactor = 1.0f;
-                        float wearRate = (float)m_player->GetStat(1) * crewFactor * 0.666666687f;
+                        float wearRate = (float)m_owner->GetStat(1) * crewFactor * 0.666666687f;
                         if (wearRate > 6.0f)
                             wearRate = 6.0f;
                         else if (wearRate < 0.0f)
@@ -784,7 +784,7 @@ long SAIL::Execute(dword delta)
                         m_wearAccum = 0.0;
                         break;
                     }
-                    if (m_player->GetGoods(g_sailclothInit))
+                    if (m_owner->GetGoods(g_sailclothInit))
                     {
                         float before;
                         if (m_cloth && !m_clothReleased)
@@ -829,10 +829,10 @@ long SAIL::Execute(dword delta)
                         {
                             after = 0.0f;
                         }
-                        m_player->m_rig.m_curRig += after - before;
-                        m_player->m_rig.m_rigRatio = m_player->m_rig.m_curRig / (float)m_player->m_rig.m_maxRig;
-                        m_player->m_rig.m_rigDamage[m_slotIndex] = m_cloth->m_mask;
-                        m_player->ConsumeItem(g_sailcloth, 1);
+                        m_owner->m_rig.m_curRig += after - before;
+                        m_owner->m_rig.m_rigRatio = m_owner->m_rig.m_curRig / (float)m_owner->m_rig.m_maxRig;
+                        m_owner->m_rig.m_rigDamage[m_slotIndex] = m_cloth->m_mask;
+                        m_owner->ConsumeItem(g_sailcloth, 1);
                     }
                     m_wearAccum -= 1.0;
                 }

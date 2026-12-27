@@ -23,20 +23,20 @@ long ABORDAGE_LOADER::ProcessMessage(LPBYTE pData)
             m_world.entity1Id = ((MESSAGE_CURSOR *)pData)->payload.word.word0;
             m_world.entity2Id = ((MESSAGE_CURSOR *)pData)->payload.word.word1;
 
-            m_world.entity1 = (GAME_ENTITY_VIEW *)m_world.api->GetEntity(m_world.entity1Id);
-            m_world.entity2 = (GAME_ENTITY_VIEW *)m_world.api->GetEntity(m_world.entity2Id);
+            m_world.entity1 = (GAME_ENTITY *)m_world.api->GetEntity(m_world.entity1Id);
+            m_world.entity2 = (GAME_ENTITY *)m_world.api->GetEntity(m_world.entity2Id);
 
             if (!m_world.entity1 || !m_world.entity2)
                 break;
 
             m_world.shipData1 = m_world.entity2->m_owner;
             m_world.shipData2 = m_world.entity1->m_owner;
-            m_world.entity1Pos.x = m_world.entity1->m_position[0];
-            m_world.entity1Pos.z = m_world.entity1->m_position[2];
-            m_world.entity2Pos.x = m_world.entity2->m_position[0];
-            m_world.entity2Pos.z = m_world.entity2->m_position[2];
+            m_world.entity1Pos.x = m_world.entity1->m_pos.v[0];
+            m_world.entity1Pos.z = m_world.entity1->m_pos.v[2];
+            m_world.entity2Pos.x = m_world.entity2->m_pos.v[0];
+            m_world.entity2Pos.z = m_world.entity2->m_pos.v[2];
             m_world.pos = m_world.entity2Pos;
-            m_world.stopDistance = m_world.entity1->m_boundsB[0] + m_world.entity2->m_boundsB[0] + 0.1f;
+            m_world.stopDistance = m_world.entity1->m_boundsB.v[0] + m_world.entity2->m_boundsB.v[0] + 0.1f;
             m_world.deltaX = m_world.entity1Pos.x - m_world.entity2Pos.x;
             m_world.deltaY = m_world.entity1Pos.z - m_world.entity2Pos.z;
             m_world.distance = (float)sqrt(m_world.deltaY * m_world.deltaY + m_world.deltaX * m_world.deltaX);
@@ -44,7 +44,7 @@ long ABORDAGE_LOADER::ProcessMessage(LPBYTE pData)
                                                    m_world.entity1Pos.z);
 
             m_world.angleOffset =
-                (NormalizeAngle((float)(NormalizeAngle(m_world.entity1->m_rotation[1]) - m_world.angleOffset)) >= g_pi)
+                (NormalizeAngle((float)(NormalizeAngle(m_world.entity1->m_dir.v[1]) - m_world.angleOffset)) >= g_pi)
                     ? g_pi
                     : 0.0;
 

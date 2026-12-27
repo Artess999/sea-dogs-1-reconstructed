@@ -89,7 +89,7 @@ long BALLISTIC::ProcessMessage(LPBYTE pData)
     }
     else
     {
-        m_traceFilter = *cursor.words++;
+        m_linkId = *cursor.words++;
         m_flightTime = 0;
         for (int i = 0; i < 5; ++i)
             m_value[i] = *cursor.floats++;
@@ -115,11 +115,11 @@ long BALLISTIC::ProcessMessage(LPBYTE pData)
         m_verticalSpeed = (float)sin(m_value[3]);
 
         BALLISTIC_ENTITY *entity = (BALLISTIC_ENTITY *)m_api->GetEntity(head.command);
-        m_ship = 0;
+        m_owner = 0;
         if (entity)
         {
             BALLISTIC_SHIP *ship = entity->m_ship;
-            m_ship = ship;
+            m_owner = (PLAYER *)ship;
             if (ship)
             {
                 switch (ship->m_cannonType)
@@ -217,7 +217,7 @@ long BALLISTIC::ProcessMessage(LPBYTE pData)
         }
 
         if (m_handle != -1)
-            m_radius = m_service->GetBounds((dword)m_handle, m_boundsB, m_boundsA);
+            m_radius = m_service->GetBounds((dword)m_handle, m_boundsB.v, m_boundsA.v);
         else
             m_radius = 0.4f;
 
@@ -265,7 +265,7 @@ long BALLISTIC::Execute(dword delta)
     dword hitParam;
     CVECTOR out;
     dword info[2];
-    info[0] = m_traceFilter;
+    info[0] = m_linkId;
     info[1] = 0xFFFFFFFF;
 
     float traceFraction = m_service->TraceModel((dword)oldPos.v, (dword)pos.v, (dword)&hitId, (dword)&hitFlag,

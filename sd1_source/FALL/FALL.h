@@ -5,6 +5,7 @@
 #include "d_types.h"
 #include "cvector.h"
 #include "entity.h"
+#include "game_entity.h"
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
@@ -53,70 +54,36 @@ struct FALL_POINT
     byte unk_0C[0x1C];  // +0x0C .. +0x27
 };
 
-// The 0x158 base prefix shared with the other effect entities.
-class FALL_BASE : public Entity
+class FALL : public GAME_ENTITY
 {
 public:
-    FALL_BASE();
-
     virtual BOOL Init(void *api);
     virtual long Execute(dword delta);
-    virtual long Realize(dword, long);
     virtual long ProcessMessage(LPBYTE pData);
-    virtual dword SetValue(dword index, float value);
-    virtual dword SetAllValues(dword value0, dword value1, dword value2, dword value3, dword value4, dword value5);
-
-    dword m_id;           // +0x004
-    dword unk_08;         // +0x008
-    dword m_flags;        // +0x00C
-    long m_handle;        // +0x010 (ctor -1)
-    dword unk_14;         // +0x014
-    dword unk_18;         // +0x018 (ctor 1)
-    char pad_01C[0x68];   // +0x01C .. +0x083
-    float m_matrix[16];   // +0x084 .. +0x0C3
-    char pad_0C4[0x40];   // +0x0C4 .. +0x103
-    dword unk_104[3];     // +0x104 .. +0x10F
-    char pad_110[0x0C];   // +0x110 .. +0x11B
-    CVECTOR m_size;       // +0x11C
-    char pad_128[0x18];   // +0x128 .. +0x13F
-
-    union
-    {
-        float f[6];
-        dword u[6];
-    } m_values;  // +0x140 .. +0x157
 
     CVECTOR GetPos() const
     {
-        return CVECTOR(m_values.f[0], m_values.f[1], m_values.f[2]);
+        return CVECTOR(m_value[0], m_value[1], m_value[2]);
     }
 
     void SetPos(const CVECTOR &value)
     {
-        m_values.f[0] = value.x;
-        m_values.f[1] = value.y;
-        m_values.f[2] = value.z;
+        m_value[0] = value.x;
+        m_value[1] = value.y;
+        m_value[2] = value.z;
     }
 
     CVECTOR GetVel() const
     {
-        return CVECTOR(m_values.f[3], m_values.f[4], m_values.f[5]);
+        return CVECTOR(m_value[3], m_value[4], m_value[5]);
     }
 
     void SetVel(const CVECTOR &value)
     {
-        m_values.f[3] = value.x;
-        m_values.f[4] = value.y;
-        m_values.f[5] = value.z;
+        m_value[3] = value.x;
+        m_value[4] = value.y;
+        m_value[5] = value.z;
     }
-};
-
-class FALL : public FALL_BASE
-{
-public:
-    virtual BOOL Init(void *api);
-    virtual long Execute(dword delta);
-    virtual long ProcessMessage(LPBYTE pData);
 
     dword m_state;                 // +0x158
     float m_mass;                  // +0x15C payload buoyancy divisor

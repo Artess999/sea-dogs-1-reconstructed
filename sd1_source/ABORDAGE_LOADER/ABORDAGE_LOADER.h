@@ -74,8 +74,8 @@ class ABORDAGE_LOADER_WORLD_DATA : public WORLD_DATA
 public:
     int screenW;                       // +0x33884
     int screenH;                       // +0x33888
-    GAME_ENTITY_VIEW *entity1;         // +0x3388C
-    GAME_ENTITY_VIEW *entity2;         // +0x33890
+    GAME_ENTITY *entity1;              // +0x3388C
+    GAME_ENTITY *entity2;              // +0x33890
     dword entity1Id;                   // +0x33894
     dword entity2Id;                   // +0x33898
     CVECTOR entity1Pos;                // +0x3389C

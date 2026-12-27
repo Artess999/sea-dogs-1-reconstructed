@@ -5,32 +5,32 @@
 #include "FIRE.h"
 #include "message_cursor.h"
 
-FIRE_BASE::FIRE_BASE()
+GAME_ENTITY::GAME_ENTITY()
 {
-    memset(m_matrix, 0, 0x40);
-    memset(unk_104, 0, 0x0C);
+    memset(&m_matrix, 0, 0x40);
+    memset(m_angles, 0, 0x0C);
     memset(&m_pos, 0, 0x18);
-    unk_18 = 1;
+    m_active = 1;
     m_handle = -1;
 }
 
-BOOL FIRE_BASE::Init(void *api)
+BOOL GAME_ENTITY::Init(void *api)
 {
     m_flags = 0x10;
     return 1;
 }
 
-long FIRE_BASE::Execute(dword delta)
+long GAME_ENTITY::Execute(dword delta)
 {
     return 0;
 }
 
-long FIRE_BASE::ProcessMessage(LPBYTE pData)
+long GAME_ENTITY::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }
 
-dword FIRE_BASE::SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5)
+dword GAME_ENTITY::SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5)
 {
     m_pos.x = value0;
     m_pos.y = value1;
@@ -41,13 +41,13 @@ dword FIRE_BASE::SetAllValues(float value0, float value1, float value2, float va
     return 1;
 }
 
-dword FIRE_BASE::SetValue(dword index, float value)
+dword GAME_ENTITY::SetValue(dword index, float value)
 {
     m_pos.v[index] = value;
     return 1;
 }
 
-long FIRE_BASE::Realize(dword, long)
+long GAME_ENTITY::Realize(dword, long)
 {
     return 1;
 }
@@ -95,15 +95,15 @@ long FIRE::ProcessMessage(LPBYTE pData)
         MESSAGE_CURSOR_PTR cursor;
         cursor.words = &((MESSAGE_CURSOR *)pData)->payload.word.word0;
 
-        m_ownerId = *cursor.words++;
-        if (m_ownerId == 0xFFFFFFFF)
+        m_refId = *cursor.words++;
+        if (m_refId == 0xFFFFFFFF)
             m_timer = -1;
 
         m_pos.x = *cursor.floats++;
         m_pos.y = *cursor.floats++;
         m_pos.z = *cursor.floats;
 
-        FIRE_NODE *node = (FIRE_NODE *)((VAPI *)m_api)->GetEntity(m_ownerId);
+        FIRE_NODE *node = (FIRE_NODE *)((VAPI *)m_api)->GetEntity(m_refId);
         if (node)
         {
             float cy = (float)cos(node->angleY);
@@ -184,9 +184,9 @@ long FIRE::Execute(dword delta)
             {
                 if (m_particles[slot].lifeRatio >= 1.0f)
                 {
-                    m_particles[slot].pos.x = (float)(rand() - 0x3FFF) * 9.155552902484487e-07f + m_origin[0];
-                    m_particles[slot].pos.y = (float)(rand() - 0x3FFF) * 9.155552902484487e-07f + m_origin[1];
-                    m_particles[slot].pos.z = (float)(rand() - 0x3FFF) * 9.155552902484487e-07f + m_origin[2];
+                    m_particles[slot].pos.x = (float)(rand() - 0x3FFF) * 9.155552902484487e-07f + m_matrix.m30;
+                    m_particles[slot].pos.y = (float)(rand() - 0x3FFF) * 9.155552902484487e-07f + m_matrix.m31;
+                    m_particles[slot].pos.z = (float)(rand() - 0x3FFF) * 9.155552902484487e-07f + m_matrix.m32;
 
                     float scale = 0.1f / (float)sqrt(m_dir.x * m_dir.x + m_dir.y * m_dir.y + m_dir.z * m_dir.z);
 

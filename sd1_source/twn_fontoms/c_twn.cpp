@@ -132,14 +132,14 @@ int TWN_FONTOMS::CheckZombi()
         if (id != (int)m_id)
         {
             GAME_TARGET *target = (GAME_TARGET *)m_api->GetEntity((dword)id);
-            if (TwnDist(pos.x, pos.z, target->m_x, target->m_z) < g_farDist)
+            if (TwnDist(m_pos.x, m_pos.z, target->m_x, target->m_z) < g_farDist)
                 nearby = 1;
-            if (TwnDist(pos.x, pos.z, target->m_x, target->m_z) < g_nearDist)
+            if (TwnDist(m_pos.x, m_pos.z, target->m_x, target->m_z) < g_nearDist)
             {
-                float dx = target->m_x - pos.x;
-                float dz = target->m_z - pos.z;
-                const float &fwd = (float)(dx * sin(pos.angle) + dz * cos(pos.angle));
-                float side = (float)(dx * cos(pos.angle) - dz * sin(pos.angle));
+                float dx = target->m_x - m_pos.x;
+                float dz = target->m_z - m_pos.z;
+                const float &fwd = (float)(dx * sin(m_dir.y) + dz * cos(m_dir.y));
+                float side = (float)(dx * cos(m_dir.y) - dz * sin(m_dir.y));
                 if (fwd > g_zeroF)
                 {
                     if (fabs(side) < g_dist2)
@@ -175,14 +175,14 @@ int TWN_FONTOMS::CheckMan()
         if (id != (int)m_id)
         {
             GAME_TARGET *target = (GAME_TARGET *)m_api->GetEntity((dword)id);
-            if (TwnDist(pos.x, pos.z, target->m_x, target->m_z) < g_farDist)
+            if (TwnDist(m_pos.x, m_pos.z, target->m_x, target->m_z) < g_farDist)
                 nearby = 1;
-            if (TwnDist(pos.x, pos.z, target->m_x, target->m_z) < g_nearDist)
+            if (TwnDist(m_pos.x, m_pos.z, target->m_x, target->m_z) < g_nearDist)
             {
-                float dx = target->m_x - pos.x;
-                float dz = target->m_z - pos.z;
-                const float &fwd = (float)(dx * sin(pos.angle) + dz * cos(pos.angle));
-                float side = (float)(dx * cos(pos.angle) - dz * sin(pos.angle));
+                float dx = target->m_x - m_pos.x;
+                float dz = target->m_z - m_pos.z;
+                const float &fwd = (float)(dx * sin(m_dir.y) + dz * cos(m_dir.y));
+                float side = (float)(dx * cos(m_dir.y) - dz * sin(m_dir.y));
                 if (fwd > g_zeroF)
                 {
                     if (fabs(side) < g_dist2)
@@ -290,9 +290,9 @@ long TWN_FONTOMS::Execute(dword delta)
         return 1;
 
     CVECTOR oldPos;
-    oldPos.x = pos.x;
-    oldPos.y = pos.y;
-    oldPos.z = pos.z;
+    oldPos.x = m_pos.x;
+    oldPos.y = m_pos.y;
+    oldPos.z = m_pos.z;
 
     dword accum = m_accum + delta;
     m_timer += delta;
@@ -363,10 +363,10 @@ long TWN_FONTOMS::Execute(dword delta)
         m_target->m_z = (float)(cos(m_target->m_angle) * m_speed) + m_target->m_z;
         m_target->m_x = (float)(sin(m_target->m_angle) * m_speed) + m_target->m_x;
 
-        pos.x = m_target->m_x;
-        pos.y = m_target->m_y;
-        pos.z = m_target->m_z;
-        pos.angle = m_target->m_angle;
+        m_pos.x = m_target->m_x;
+        m_pos.y = m_target->m_y;
+        m_pos.z = m_target->m_z;
+        m_dir.y = m_target->m_angle;
     }
 
     if (m_accum / 33)

@@ -166,7 +166,7 @@ int CANNON::AcceptStateChanges()
     int portIndex;
     try
     {
-        m_ship = (PLAYER *)m_shipData;
+        m_ship = (PLAYER *)m_owner;
         CalculateAllSkills();
         m_teamFlags = m_ship->m_pointers.m_teamFlags;
         if (m_ship && m_ship->m_profile.m_isPlayer == 1)
@@ -249,8 +249,8 @@ dword CANNON::AddCannon(CVECTOR v1, CVECTOR v2, long direction, long wtype, floa
                 direction = 1;
                 break;
         }
-        if (m_shipData)
-            wtype = ((PLAYER *)m_shipData)->m_ship.m_weaponIndex;
+        if (m_owner)
+            wtype = ((PLAYER *)m_owner)->m_ship.m_weaponIndex;
         m_borts[direction].m_reloadTime = (int)m_weaponTypes[wtype].reloadTime;
         m_borts[direction].m_fireRange = m_weaponTypes[wtype].fireRange;
         m_borts[direction].m_damage = m_weaponTypes[wtype].damage;
@@ -599,8 +599,8 @@ double CANNON::GetMaximumDistance()
         float sinAngle = (float)sin(-firingAngle);
         CVECTOR muzzlePoint = m_guns[GetFirstCannonIdxFromBort(1)].m_localPosition;
         float gravityConst = -4.9f;
-        float startHeight =
-            muzzlePoint.x * m_matrix[1] + muzzlePoint.y * m_matrix[5] + muzzlePoint.z * m_matrix[9] + m_matrix[13];
+        float startHeight = muzzlePoint.x * m_matrix.m[1] + muzzlePoint.y * m_matrix.m[5]
+                            + muzzlePoint.z * m_matrix.m[9] + m_matrix.m[13];
         float trajectory =
             ((float)sqrt(startHeight * cosAngle * cosAngle * (-4.0f * gravityConst) / (maxRange * maxRange)
                          + (sinAngle * cosAngle) * (sinAngle * cosAngle))
@@ -631,8 +631,8 @@ float CANNON::GetMaximumDistance(long bort)
         float sinAngle = (float)sin(-firingAngle);
         CVECTOR muzzlePoint = m_guns[GetFirstCannonIdxFromBort(bort)].m_localPosition;
         float gravityConst = -4.9f;
-        float startHeight =
-            muzzlePoint.x * m_matrix[1] + muzzlePoint.y * m_matrix[5] + muzzlePoint.z * m_matrix[9] + m_matrix[13];
+        float startHeight = muzzlePoint.x * m_matrix.m[1] + muzzlePoint.y * m_matrix.m[5]
+                            + muzzlePoint.z * m_matrix.m[9] + m_matrix.m[13];
         float trajectory =
             ((float)sqrt(startHeight * cosAngle * cosAngle * (-4.0f * gravityConst) / (maxRange * maxRange)
                          + (sinAngle * cosAngle) * (sinAngle * cosAngle))
@@ -686,7 +686,7 @@ BOOL CANNON::isCanFire(long bort, CVECTOR *v_src, CVECTOR *v_dst)
         if (rangeDistance == 0.0f)
             return 0;
         gunPos = m_guns[GetFirstCannonIdxFromBort(bort)].m_localPosition;
-        gunLevel = gunPos.x * m_matrix[1] + gunPos.y * m_matrix[5] + gunPos.z * m_matrix[9] + m_matrix[13];
+        gunLevel = gunPos.x * m_matrix.m[1] + gunPos.y * m_matrix.m[5] + gunPos.z * m_matrix.m[9] + m_matrix.m[13];
         targetHeight = targetPoint.y;
         slope = (targetHeight - gunLevel) / rangeDistance;
         trajectoryCoef = rangeDistance * 4.9050002f / (shotRange * shotRange);

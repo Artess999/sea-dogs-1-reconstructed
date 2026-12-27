@@ -53,7 +53,7 @@ long EXP_PIECE::ProcessMessage(LPBYTE pData)
 
     if (head.type == 0x0E)
     {
-        m_traceFilter = *cursor.words++;
+        m_linkId = *cursor.words++;
         memcpy(m_value, cursor.words, 6 * sizeof(float));
         cursor.words += 6;
 
@@ -129,7 +129,7 @@ long EXP_PIECE::Execute(dword delta)
     CVECTOR pos = oldPos + velocity * dt;
 
     dword info[2];
-    info[0] = m_traceFilter;
+    info[0] = m_linkId;
     info[1] = 0xFFFFFFFF;
 
     float probe;

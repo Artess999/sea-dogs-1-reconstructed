@@ -22,13 +22,13 @@ void FORT::FindTarget(float x, float y, float z, float dirYawSin, float dirYawCo
     float shellPosZ = z;
     FORT_POINT *points = 0;
     void *other = 0;
-    x = x - m_matrix[12];
-    y = y - m_matrix[13];
-    z = z - m_matrix[14];
+    x = x - m_matrix.m[12];
+    y = y - m_matrix.m[13];
+    z = z - m_matrix.m[14];
 
-    float tx = x * m_matrix[0] + y * m_matrix[1] + z * m_matrix[2];
-    float ty = x * m_matrix[4] + y * m_matrix[5] + z * m_matrix[6];
-    float tz = x * m_matrix[8] + y * m_matrix[9] + z * m_matrix[10];
+    float tx = x * m_matrix.m[0] + y * m_matrix.m[1] + z * m_matrix.m[2];
+    float ty = x * m_matrix.m[4] + y * m_matrix.m[5] + z * m_matrix.m[6];
+    float tz = x * m_matrix.m[8] + y * m_matrix.m[9] + z * m_matrix.m[10];
 
     int groups = (int)m_meshService->GetFrameCount(m_handle);
     int total = 0;
@@ -74,7 +74,7 @@ void FORT::FindTarget(float x, float y, float z, float dirYawSin, float dirYawCo
     m_records[slot].id = best;
 
     dword key;
-    if (!m_systemData)
+    if (!m_owner)
     {
         key = 0xFFFFFFFF;
     }
@@ -96,7 +96,7 @@ void FORT::FindTarget(float x, float y, float z, float dirYawSin, float dirYawCo
 
     ReleaseTargets(slot);
 
-    if (m_systemData)
+    if (m_owner)
     {
         if (m_records[slot].id >= 0)
         {
@@ -105,12 +105,11 @@ void FORT::FindTarget(float x, float y, float z, float dirYawSin, float dirYawCo
             dword currentKey = ((eventData->day + 31 * eventData->month + 365 * eventData->year) % 0xFFFE) + 1;
             if (m_records[slot].key == currentKey)
             {
-                m_systemData->m_rig.m_targets[slot] =
-                    (m_records[slot].key << 16) | ((dword)m_records[slot].id & 0xFFFF);
+                m_owner->m_rig.m_targets[slot] = (m_records[slot].key << 16) | ((dword)m_records[slot].id & 0xFFFF);
                 return;
             }
         }
-        m_systemData->m_rig.m_targets[slot] = 0;
+        m_owner->m_rig.m_targets[slot] = 0;
     }
 }
 
@@ -122,7 +121,7 @@ char FORT::UpdateTarget(dword packedTarget, int index)
         return 0;
 
     int currentKey;
-    if (!m_systemData)
+    if (!m_owner)
     {
         currentKey = -1;
     }

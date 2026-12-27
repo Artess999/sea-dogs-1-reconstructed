@@ -34,15 +34,15 @@ int SHIP::Update(SHIP_STATE *state, CVECTOR *wind, float dtime)
     try
     {
         float windVal = 1.0f;
-        if (m_player)
+        if (m_owner)
         {
-            windVal = m_player->m_ship.m_crewRatio;
+            windVal = m_owner->m_ship.m_crewRatio;
             if (windVal < 0.0f)
                 windVal = 0.0f;
             else if (windVal > 0.5f)
                 windVal = 0.5f;
             windVal = windVal * 1.2f + 0.40000001f;
-            windVal = (float)m_player->GetStat(0) * windVal;
+            windVal = (float)m_owner->GetStat(0) * windVal;
             windVal = windVal * 0.088888891f + 0.2f;
         }
 
@@ -150,7 +150,7 @@ void SHIP::WaveMotion(float ftime)
         if (!seaInterface)
             return;
 
-        hullExtent = 0.0070000002f / (m_box.z * m_box.y * m_box.x) * 0.71428573f;
+        hullExtent = 0.0070000002f / (m_boundsB.z * m_boundsB.y * m_boundsB.x) * 0.71428573f;
         waveTorque.x = 0.0f;
         waveTorque.y = 0.0f;
         waveTorque.z = 0.0f;
@@ -158,19 +158,19 @@ void SHIP::WaveMotion(float ftime)
 
         for (xIndex = 0; xIndex < 11; ++xIndex)
         {
-            xCellOffset = (float)xIndex * m_box.x * 0.1f - m_box.x * 0.5f;
+            xCellOffset = (float)xIndex * m_boundsB.x * 0.1f - m_boundsB.x * 0.5f;
             for (zIndex = 0; zIndex < 11; ++zIndex)
             {
-                cellStepZ = (float)zIndex * m_box.z * 0.1f - m_box.z * 0.5f;
+                cellStepZ = (float)zIndex * m_boundsB.z * 0.1f - m_boundsB.z * 0.5f;
                 worldPointX = cellStepZ * m_matrix.m20 + xCellOffset * m_matrix.m00 + m_state.m_pos.x;
                 wavePointY = cellStepZ * m_matrix.m21 + xCellOffset * m_matrix.m01 + m_state.m_pos.y;
                 worldPointZ = cellStepZ * m_matrix.m22 + xCellOffset * m_matrix.m02 + m_state.m_pos.z;
                 relativeHeight =
                     (float)(seaInterface->WaveHeight(worldPointX, worldPointZ) - wavePointY - m_waveOffset);
-                if (m_box.y * 0.5f < relativeHeight)
-                    relativeHeight = m_box.y * 1.5f;
-                if (m_box.y * -0.5f > relativeHeight)
-                    relativeHeight = m_box.y * -1.5f;
+                if (m_boundsB.y * 0.5f < relativeHeight)
+                    relativeHeight = m_boundsB.y * 1.5f;
+                if (m_boundsB.y * -0.5f > relativeHeight)
+                    relativeHeight = m_boundsB.y * -1.5f;
                 avgSurfaceHeight = relativeHeight + avgSurfaceHeight;
                 waveTorque.x = waveTorque.x - relativeHeight * cellStepZ;
                 waveTorque.z = relativeHeight * xCellOffset + waveTorque.z;
@@ -202,18 +202,18 @@ void SHIP::WaveMotion(float ftime)
         m_waveDamping.z = m_waveDrift.z * -0.1f;
         m_state.m_pos.z = m_waveDrift.z * ftime + m_state.m_pos.z;
 
-        hullExtent = (float)sqrt((float)~m_box);
+        hullExtent = (float)sqrt((float)~m_boundsB);
         waveMultiplier = 0.5f - (hullExtent - 0.15409f) * 0.28237516f;
         impulseSum = waveMultiplier * waveTorque.x + m_waveAngularDamping.x;
         m_state.m_angSpeed.x = impulseSum + m_state.m_angSpeed.x;
-        waveMultiplier = (m_box.z - 0.142359f) * 0.69566083f + 0.2f;
+        waveMultiplier = (m_boundsB.z - 0.142359f) * 0.69566083f + 0.2f;
         m_waveAngularDamping.x = -(m_state.m_angSpeed.x * waveMultiplier);
         m_state.m_ang.x = m_state.m_angSpeed.x * ftime + m_state.m_ang.x;
 
         waveMultiplier = 5.4000001f - (hullExtent - 0.15409f) * 3.0510149f;
         impulseSum = waveMultiplier * waveTorque.z + m_waveAngularDamping.z;
         m_state.m_angSpeed.z = impulseSum + m_state.m_angSpeed.z;
-        waveMultiplier = (m_box.x - 0.037032001f) * 3.0909405f + 0.02f;
+        waveMultiplier = (m_boundsB.x - 0.037032001f) * 3.0909405f + 0.02f;
         m_waveAngularDamping.z = -(m_state.m_angSpeed.z * waveMultiplier);
         m_state.m_ang.z = m_state.m_angSpeed.z * ftime + m_state.m_ang.z;
 

@@ -153,8 +153,8 @@ public:
     byte pad_5190[8];               // +0x5190 .. +0x5197
     dword unk_5198;                 // +0x5198
     byte pad_519c[4];               // +0x519C .. +0x519F
-    GAME_ENTITY_VIEW *m_playerModel;     // +0x51A0
-    GAME_ENTITY_VIEW *m_secondaryModel;  // +0x51A4
+    GAME_ENTITY *m_playerModel;     // +0x51A0
+    GAME_ENTITY *m_secondaryModel;  // +0x51A4
     LAND_VIEW m_view;               // +0x51A8 .. +0x520B
     RECT m_rect;                    // +0x520C .. +0x521B
     int m_screenW;                  // +0x521C

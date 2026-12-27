@@ -150,10 +150,10 @@ long DRUNKARD::ProcessMessage(LPBYTE pData)
             m_wordFloat.u = *cursor.words;
             unk_2317C = cursor.words[1];
             unk_7C = cursor.words[1];
-            m_values.f[4] = m_target->m_angle = m_wordFloat.f;
-            m_values.f[0] = m_target->m_x;
-            m_values.f[1] = m_target->m_y;
-            m_values.f[2] = m_target->m_z;
+            m_value[4] = m_target->m_angle = m_wordFloat.f;
+            m_value[0] = m_target->m_x;
+            m_value[1] = m_target->m_y;
+            m_value[2] = m_target->m_z;
 
             m_queue[(m_slot + 1) % 15] = 1;
             m_frameEnd = 0;

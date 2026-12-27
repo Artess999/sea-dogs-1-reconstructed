@@ -159,10 +159,10 @@ long WATER_TRAIL::Execute(dword delta)
 {
     if (!shipEntity)
     {
-        if (m_targetId != 0xFFFFFFFF)
+        if (m_refId != 0xFFFFFFFF)
         {
-            emitterEntity = (TRAIL_WORLD_ENTITY *)m_api->GetEntity(m_targetId);
-            shipEntity = (TRAIL_WORLD_ENTITY *)m_api->GetEntity(m_api->FindRoot(m_targetId));
+            emitterEntity = (TRAIL_WORLD_ENTITY *)m_api->GetEntity(m_refId);
+            shipEntity = (TRAIL_WORLD_ENTITY *)m_api->GetEntity(m_api->FindRoot(m_refId));
         }
         if (!shipEntity)
             return 0;

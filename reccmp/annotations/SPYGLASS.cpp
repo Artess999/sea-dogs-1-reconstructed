@@ -2,13 +2,13 @@
 // Nameref markers only: not compiled and in no project, so line data is untouched.
 // Addresses are the reference image's. The module function set comes from
 // tools/recon/ref_inventory.py: 18 module bodies in the prefix
-// 0x10001000..0x10001a4b, then the CRT. BASE.cpp holds SPYGLASS_BASE and the
+// 0x10001000..0x10001a4b, then the CRT. BASE.cpp holds GAME_ENTITY and the
 // export, SPYGLASS.cpp the derived class and the circle builder.
 
 // FUNCTION: SPYGLASS 0x10001000 SYMBOL
-// ??0SPYGLASS_BASE@@QAE@XZ
+// ??0GAME_ENTITY@@QAE@XZ
 // FUNCTION: SPYGLASS 0x10001050 SYMBOL
-// ??_GSPYGLASS_BASE@@UAEPAXI@Z
+// ??_EGAME_ENTITY@@UAEPAXI@Z
 // FUNCTION: SPYGLASS 0x10001070 SYMBOL
 // ?Init@Entity@@UAEHPAX@Z
 // FUNCTION: SPYGLASS 0x10001080 SYMBOL
@@ -18,15 +18,15 @@
 // FUNCTION: SPYGLASS 0x100010a0 SYMBOL
 // ?ProcessMessage@Entity@@UAEJKKK@Z
 // FUNCTION: SPYGLASS 0x100010b0 SYMBOL
-// ?Init@SPYGLASS_BASE@@UAEHPAX@Z
+// ?Init@GAME_ENTITY@@UAEHPAX@Z
 // FUNCTION: SPYGLASS 0x100010c0 SYMBOL
-// ?SetAllValues@SPYGLASS_BASE@@UAEKMMMMMM@Z
+// ?SetAllValues@GAME_ENTITY@@UAEKMMMMMM@Z
 // FUNCTION: SPYGLASS 0x10001110 SYMBOL
-// ?SetValue@SPYGLASS_BASE@@UAEKKM@Z
+// ?SetValue@GAME_ENTITY@@UAEKKM@Z
 // FUNCTION: SPYGLASS 0x10001130 SYMBOL
-// ?ProcessMessage@SPYGLASS_BASE@@UAEJPAE@Z
+// ?ProcessMessage@GAME_ENTITY@@UAEJPAE@Z
 // FUNCTION: SPYGLASS 0x10001140 SYMBOL
-// ?Realize@SPYGLASS_BASE@@UAEJKJ@Z
+// ?Realize@GAME_ENTITY@@UAEJKJ@Z
 // FUNCTION: SPYGLASS 0x10001150 SYMBOL
 // ?CreateEntity@@YAPAVEntity@@PAD@Z
 // FUNCTION: SPYGLASS 0x10001180 SYMBOL
@@ -56,7 +56,7 @@
 // _DllMain@12
 
 // VTABLE: SPYGLASS 0x100060a0
-// class SPYGLASS_BASE {};
+// class GAME_ENTITY {};
 // VTABLE: SPYGLASS 0x100060cc
 // class Entity {};
 // VTABLE: SPYGLASS 0x100060f0

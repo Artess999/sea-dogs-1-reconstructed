@@ -103,7 +103,7 @@ BOOL TARGET::Init(void *api)
     }
 
     m_flags = 0x213;
-    m_cameraFollowId = (dword)m_api->FindEntityByName(g_strCameraFollowEntity, 0);
+    m_refId = (dword)m_api->FindEntityByName(g_strCameraFollowEntity, 0);
     m_handle = (long)m_api->LoadResourceByName(1, g_strPriceListAnimationFile);
     m_scrollMax = (int)m_service->ComputeAnimation((dword)m_handle, 0.0f);
 
@@ -113,7 +113,7 @@ BOOL TARGET::Init(void *api)
         g_scaleY = (float)size[1] * 0.0016666667f;
     }
 
-    m_service->GetBounds((dword)m_handle, m_boundsB, m_boundsA);
+    m_service->GetBounds((dword)m_handle, m_boundsB.v, m_boundsA.v);
 
     m_value[2] = 5.0f;
     m_scroll = 0.0f;
@@ -330,7 +330,7 @@ long TARGET::Execute(dword delta)
 {
     if (!m_items)
     {
-        m_items = m_systemData;
+        m_items = (TARGET_SYSTEMDATA *)m_owner;
         m_superiorIdx = m_items->FindItemType(g_strGoodsSuperiorGlass);
         m_fineIdx = m_items->FindItemType(g_strGoodsFineCraftedGlass);
         m_goodIdx = m_items->FindItemType(g_strGoodsGoodGlass);

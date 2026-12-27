@@ -4,49 +4,49 @@
 #include "ANIMAL.h"
 #include "message_cursor.h"
 
-ANIMAL_BASE::ANIMAL_BASE()
+GAME_ENTITY::GAME_ENTITY()
 {
-    memset(unk_84, 0, 0x40);
-    memset(unk_104, 0, 0x0C);
+    memset(&m_matrix, 0, 0x40);
+    memset(m_angles, 0, 0x0C);
     memset(&m_pos, 0, 0x18);
-    unk_18 = 1;
+    m_active = 1;
     m_handle = -1;
 }
 
-BOOL ANIMAL_BASE::Init(void *api)
+BOOL GAME_ENTITY::Init(void *api)
 {
     m_flags = 0x10;
     return 1;
 }
 
-dword ANIMAL_BASE::SetAllValues(float posX, float posY, float posZ, float angleX, float angleY, float angleZ)
+dword GAME_ENTITY::SetAllValues(float posX, float posY, float posZ, float angleX, float angleY, float angleZ)
 {
     m_pos.x = posX;
     m_pos.y = posY;
     m_pos.z = posZ;
-    m_angle.x = angleX;
-    m_angle.y = angleY;
-    m_angle.z = angleZ;
+    m_dir.x = angleX;
+    m_dir.y = angleY;
+    m_dir.z = angleZ;
     return 1;
 }
 
-dword ANIMAL_BASE::SetValue(dword index, float value)
+dword GAME_ENTITY::SetValue(dword index, float value)
 {
     m_pos.v[index] = value;
     return 1;
 }
 
-long ANIMAL_BASE::Execute(dword delta)
+long GAME_ENTITY::Execute(dword delta)
 {
     return 0;
 }
 
-long ANIMAL_BASE::ProcessMessage(LPBYTE pData)
+long GAME_ENTITY::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }
 
-long ANIMAL_BASE::Realize(dword, long)
+long GAME_ENTITY::Realize(dword, long)
 {
     return 1;
 }
@@ -77,8 +77,8 @@ BOOL ANIMAL::Init(void *api)
     m_handle = (long)((VAPI *)m_api)->LoadResourceByName(1, "albatros.cff");
     if (m_handle >= 0)
     {
-        m_radius = m_renderService->GetBounds(m_handle, m_boundsB, m_boundsA);
-        memset(unk_128, 0, 0x0C);
+        m_radius = m_renderService->GetBounds(m_handle, m_boundsB.v, m_boundsA.v);
+        memset(&unk_128, 0, 0x0C);
     }
 
     m_frame = 0;
@@ -124,7 +124,7 @@ long ANIMAL::Execute(dword delta)
 
     if ((rand() & 0xFFF) == 0xFFF)
     {
-        CVECTOR spawnOrigin(m_spawnOrigin[0], m_spawnOrigin[1], m_spawnOrigin[2]);
+        CVECTOR spawnOrigin(m_matrix.m30, m_matrix.m31, m_matrix.m32);
         CVECTOR spawnPosition = spawnOrigin;
 
         m_secondaryService->PlaySoundByName("seal", (dword)spawnPosition.v, 0);
@@ -140,9 +140,9 @@ long ANIMAL::Execute(dword delta)
     }
 
     float step = (float)delta * m_forwardSpeed;
-    float nextX = sin(m_angle.y) * step + m_pos.x;
+    float nextX = sin(m_dir.y) * step + m_pos.x;
     m_pos.x = nextX;
-    float nextZ = cos(m_angle.y) * step + m_pos.z;
+    float nextZ = cos(m_dir.y) * step + m_pos.z;
     m_pos.z = nextZ;
 
     if (m_pos.y < m_heightTarget)
@@ -155,7 +155,7 @@ long ANIMAL::Execute(dword delta)
     if (fabs(nextZ - m_homeZ) > 10.0)
         m_pos.z = m_homeZ;
 
-    m_angle.y += (float)delta * m_turnRate + m_headingDrift;
+    m_dir.y += (float)delta * m_turnRate + m_headingDrift;
     return 1;
 }
 

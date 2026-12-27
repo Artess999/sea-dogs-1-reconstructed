@@ -6,7 +6,7 @@
 // import thunks and the module data block.
 
 // FUNCTION: VideoCamera 0x10001000 SYMBOL
-// ??0VIDEO_BASE@@QAE@XZ
+// ??0GAME_ENTITY@@QAE@XZ
 // FUNCTION: VideoCamera 0x10001050 SYMBOL
 // ?CreateState@Entity@@UAEKKK@Z
 // FUNCTION: VideoCamera 0x10001060 SYMBOL
@@ -18,15 +18,15 @@
 // FUNCTION: VideoCamera 0x100010a0 SYMBOL
 // ?Execute@Entity@@UAEJK@Z
 // FUNCTION: VideoCamera 0x100010b0 SYMBOL
-// ?Init@VIDEO_BASE@@UAEHPAX@Z
+// ?Init@GAME_ENTITY@@UAEHPAX@Z
 // FUNCTION: VideoCamera 0x100010c0 SYMBOL
-// ?Execute@VIDEO_BASE@@UAEJK@Z
+// ?Execute@GAME_ENTITY@@UAEJK@Z
 // FUNCTION: VideoCamera 0x100010d0 SYMBOL
-// ?SetAllValues@VIDEO_BASE@@UAEKKKKKKK@Z
+// ?SetAllValues@GAME_ENTITY@@UAEKMMMMMM@Z
 // FUNCTION: VideoCamera 0x10001120 SYMBOL
-// ?SetValue@VIDEO_BASE@@UAEKKM@Z
+// ?SetValue@GAME_ENTITY@@UAEKKM@Z
 // FUNCTION: VideoCamera 0x10001140 SYMBOL
-// ?Realize@VIDEO_BASE@@UAEJKJ@Z
+// ?Realize@GAME_ENTITY@@UAEJKJ@Z
 // FUNCTION: VideoCamera 0x10001150 SYMBOL
 // ?CreateEntity@@YAPAVEntity@@PAD@Z
 // FUNCTION: VideoCamera 0x10001190 SYMBOL
@@ -172,7 +172,7 @@ int _errno;
 int __doserrno;
 
 // VTABLE: VideoCamera 0x1000a110
-// class VIDEO_BASE {};
+// class GAME_ENTITY {};
 // VTABLE: VideoCamera 0x1000a13c
 // class Entity {};
 // VTABLE: VideoCamera 0x1000a160

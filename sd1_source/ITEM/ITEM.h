@@ -4,6 +4,7 @@
 #include "d_types.h"
 #include "cvector.h"
 #include "entity.h"
+#include "game_entity.h"
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
@@ -25,44 +26,7 @@ struct ITEM_NODE
 // vapi slot 0xB4/0xB8 take the interface pointer as their first stack argument
 // and a printf-style format; they are reached through the interface's table.
 
-class ITEM_BASE : public Entity
-{
-public:
-    ITEM_BASE();
-    virtual BOOL Init(void *api);
-    virtual long Execute(dword delta);
-    virtual long Realize(dword, long);
-    virtual long ProcessMessage(LPBYTE pData);
-    virtual dword SetValue(dword index, float value);
-    virtual dword SetAllValues(float posX, float posY, float posZ, float dirX, float dirY, float dirZ);
-
-    dword m_id;            // +0x004
-    dword unk_08;          // +0x008
-    dword m_flags;         // +0x00C
-    long m_handle;         // +0x010
-    dword unk_14;          // +0x014
-    dword m_active;        // +0x018
-    char pad_01C[0x04];    // +0x01C .. +0x01F
-    dword unk_20;          // +0x020
-    char pad_024[0x10];    // +0x024 .. +0x033
-    long unk_34;           // +0x034
-    char pad_038[0x4C];    // +0x038 .. +0x083
-    char unk_084[0x30];    // +0x084 .. +0x0B3
-    float unk_0B4[3];      // +0x0B4 .. +0x0BF
-    char unk_0C0[4];       // +0x0C0 .. +0x0C3
-    char pad_0C4[0x40];    // +0x0C4 .. +0x103
-    dword unk_104[3];      // +0x104 .. +0x10F
-    CVECTOR m_boundsA;     // +0x110 .. +0x11B
-    CVECTOR m_boundsB;     // +0x11C .. +0x127
-    float unk_128[3];      // +0x128 .. +0x133
-    float m_radius;        // +0x134
-    dword unk_138;         // +0x138
-    dword unk_13C;         // +0x13C
-    CVECTOR m_pos;         // +0x140 .. +0x14B
-    CVECTOR m_dir;         // +0x14C .. +0x157
-};
-
-class ITEM : public ITEM_BASE
+class ITEM : public GAME_ENTITY
 {
 public:
     virtual BOOL Init(void *api);

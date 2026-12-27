@@ -3,41 +3,16 @@
 
 #include "d_types.h"
 #include "entity.h"
+#include "game_entity.h"
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
 #include "sound_api.h"
 
 // Cursor over the MESSAGE reserved payload words.
-// SHADER_BASE: the value holder and the second half of the fade protocol. The
+// GAME_ENTITY: the value holder and the second half of the fade protocol. The
 // class declares no destructor, so the shared Entity ??_G serves both tables
 // and the derived class's destructor goes straight to the Entity vptr.
-class SHADER_BASE : public Entity
-{
-public:
-    SHADER_BASE();
-
-    virtual BOOL Init(void *api);
-    virtual long Execute(dword delta);
-    virtual long Realize(dword, long);
-    virtual long ProcessMessage(LPBYTE pData);
-    virtual dword SetValue(dword index, float value);  // slot 9
-    virtual dword SetAllValues(float value0, float value1, float value2, float value3, float value4,
-                               float value5);  // slot 10
-
-    dword m_id;          // +0x004, this entity's id (the "shader" tag skips it)
-    dword unk_08;        // +0x008
-    dword m_flags;       // +0x00C
-    dword unk_10;        // +0x010
-    dword unk_14;        // +0x014
-    dword m_active;      // +0x018
-    char pad_01C[0x68];  // +0x01C .. +0x083
-    dword m_quad[16];    // +0x084 .. +0x0C3
-    char pad_0C4[0x40];  // +0x0C4 .. +0x103
-    dword unk_104[3];    // +0x104 .. +0x10F
-    char pad_110[0x30];  // +0x110 .. +0x13F
-    float m_value[6];    // +0x140 .. +0x157, the six SetValue slots
-};
 
 // SHADER.dll: the screen overlay/veil. Init takes the engine interface, grabs
 // the renderer (context 2) and the material (context 3), builds the full-screen
@@ -46,7 +21,7 @@ public:
 // frame count) and 0x4046 seeks it; f4 advances it, writes the grey level into
 // the five faces and draws the quad twice; when the fade is exhausted it sends
 // event 12 back to the engine. Object size 0x198.
-class SHADER : public SHADER_BASE
+class SHADER : public GAME_ENTITY
 {
 public:
     virtual ~SHADER()

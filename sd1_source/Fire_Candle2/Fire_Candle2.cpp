@@ -13,49 +13,49 @@ static __forceinline FIRE_CANDLE2_POS MakeFireCandlePos(float x, float y, float 
     return result;
 }
 
-FIRE_CANDLE2_BASE::FIRE_CANDLE2_BASE()
+GAME_ENTITY::GAME_ENTITY()
 {
-    memset(unk_84, 0, 0x40);
-    memset(unk_104, 0, 0x0C);
+    memset(&m_matrix, 0, 0x40);
+    memset(m_angles, 0, 0x0C);
     memset(&m_pos, 0, 0x18);
-    unk_18 = 1;
+    m_active = 1;
     m_handle = -1;
 }
 
-BOOL FIRE_CANDLE2_BASE::Init(void *api)
+BOOL GAME_ENTITY::Init(void *api)
 {
     m_flags = 0x10;
     return 1;
 }
 
-long FIRE_CANDLE2_BASE::Execute(dword delta)
+long GAME_ENTITY::Execute(dword delta)
 {
     return 0;
 }
 
-long FIRE_CANDLE2_BASE::ProcessMessage(LPBYTE pData)
+long GAME_ENTITY::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }
 
-dword FIRE_CANDLE2_BASE::SetAllValues(dword posX, dword posY, dword posZ, dword dirX, dword dirY, dword dirZ)
+dword GAME_ENTITY::SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5)
 {
-    m_pos.bits[0] = posX;
-    m_pos.bits[1] = posY;
-    m_pos.bits[2] = posZ;
-    m_dir.bits[0] = dirX;
-    m_dir.bits[1] = dirY;
-    m_dir.bits[2] = dirZ;
+    m_value[0] = value0;
+    m_value[1] = value1;
+    m_value[2] = value2;
+    m_value[3] = value3;
+    m_value[4] = value4;
+    m_value[5] = value5;
     return 1;
 }
 
-dword FIRE_CANDLE2_BASE::SetValue(dword index, float value)
+dword GAME_ENTITY::SetValue(dword index, float value)
 {
-    m_pos.f[index] = value;
+    m_value[index] = value;
     return 1;
 }
 
-long FIRE_CANDLE2_BASE::Realize(dword, long)
+long GAME_ENTITY::Realize(dword, long)
 {
     return 1;
 }
@@ -135,7 +135,7 @@ long FIRE_CANDLE2::ProcessMessage(LPBYTE pData)
                     FIRE_CANDLE2_OBJ *nodeObject;
                     FIRE_CANDLE2_POS nodeScale;
 
-                    const FIRE_CANDLE2_POS &origin = m_pos;
+                    const FIRE_CANDLE2_POS &origin = (const FIRE_CANDLE2_POS &)m_pos;
                     FIRE_CANDLE2_POS spawnOffset =
                         MakeFireCandlePos(frameRecord->pos.x + origin.x, frameRecord->pos.y + m_pos.y + 0.01f,
                                           frameRecord->pos.z + m_pos.z);

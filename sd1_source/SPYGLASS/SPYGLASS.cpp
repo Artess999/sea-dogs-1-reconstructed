@@ -23,7 +23,7 @@ BOOL SPYGLASS::Init(void *api)
     m_value[2] = 0.005f;
 
     m_cameraId = m_api->FindEntityByName("camera_follow", 0);
-    m_attachedEntityId = m_cameraId;
+    m_refId = m_cameraId;
 
     m_viewId = -1;
     m_active = 0;

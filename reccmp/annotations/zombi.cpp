@@ -12,7 +12,7 @@
 //   0x10003e1c as a function; it is data, not a body.
 
 // FUNCTION: zombi 0x10001000 SYMBOL
-// ??0ZOMBI_BASE@@QAE@XZ
+// ??0GAME_ENTITY@@QAE@XZ
 
 // FUNCTION: zombi 0x10001050 SYMBOL
 // ?Init@Entity@@UAEHPAX@Z
@@ -27,22 +27,22 @@
 // ?ProcessMessage@Entity@@UAEJKKK@Z
 
 // FUNCTION: zombi 0x10001090 SYMBOL
-// ??_EZOMBI_BASE@@UAEPAXI@Z
+// ??_EGAME_ENTITY@@UAEPAXI@Z
 
 // FUNCTION: zombi 0x100010b0 SYMBOL
-// ?Init@ZOMBI_BASE@@UAEHPAX@Z
+// ?Init@GAME_ENTITY@@UAEHPAX@Z
 
 // FUNCTION: zombi 0x100010c0 SYMBOL
-// ?ProcessMessage@ZOMBI_BASE@@UAEJPAE@Z
+// ?ProcessMessage@GAME_ENTITY@@UAEJPAE@Z
 
 // FUNCTION: zombi 0x100010d0 SYMBOL
-// ?SetAllValues@ZOMBI_BASE@@UAEKMMMMMM@Z
+// ?SetAllValues@GAME_ENTITY@@UAEKMMMMMM@Z
 
 // FUNCTION: zombi 0x10001120 SYMBOL
-// ?SetValue@ZOMBI_BASE@@UAEKKM@Z
+// ?SetValue@GAME_ENTITY@@UAEKKM@Z
 
 // FUNCTION: zombi 0x10001140 SYMBOL
-// ?Realize@ZOMBI_BASE@@UAEJKJ@Z
+// ?Realize@GAME_ENTITY@@UAEJKJ@Z
 
 // FUNCTION: zombi 0x10001150 SYMBOL
 // ??0IDF@@QAE@XZ
@@ -974,7 +974,7 @@ int g_deadOne;
 // Vtables.
 
 // VTABLE: zombi 0x1000c0c0
-// class ZOMBI_BASE {};
+// class GAME_ENTITY {};
 
 // VTABLE: zombi 0x1000c0ec
 // class Entity {};

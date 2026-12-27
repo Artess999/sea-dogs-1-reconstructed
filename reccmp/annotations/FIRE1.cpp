@@ -1,14 +1,14 @@
 // reccmp catalogue for FIRE1.
 // Nameref markers only: not compiled and in no project, so line data is untouched.
 // Addresses are the reference image's. The module function set comes from
-// tools/recon/ref_inventory.py: the export, the FIRE1_BASE/FIRE1 class functions
+// tools/recon/ref_inventory.py: the export, the GAME_ENTITY/FIRE1 class functions
 // in the 0x10006098 and 0x100060e8 tables, and the shared Entity base bodies in
 // the 0x100060c4 table.
 
 // FUNCTION: FIRE1 0x10001000 SYMBOL
-// ??0FIRE1_BASE@@QAE@XZ
+// ??0GAME_ENTITY@@QAE@XZ
 // FUNCTION: FIRE1 0x10001050 SYMBOL
-// ??_GFIRE1_BASE@@UAEPAXI@Z
+// ??_EGAME_ENTITY@@UAEPAXI@Z
 // FUNCTION: FIRE1 0x10001070 SYMBOL
 // ?Init@Entity@@UAEHPAX@Z
 // FUNCTION: FIRE1 0x10001080 SYMBOL
@@ -18,15 +18,15 @@
 // FUNCTION: FIRE1 0x100010a0 SYMBOL
 // ?ProcessMessage@Entity@@UAEJKKK@Z
 // FUNCTION: FIRE1 0x100010b0 SYMBOL
-// ?Init@FIRE1_BASE@@UAEHPAX@Z
+// ?Init@GAME_ENTITY@@UAEHPAX@Z
 // FUNCTION: FIRE1 0x100010c0 SYMBOL
-// ?Execute@FIRE1_BASE@@UAEJK@Z
+// ?Execute@GAME_ENTITY@@UAEJK@Z
 // FUNCTION: FIRE1 0x100010d0 SYMBOL
-// ?SetAllValues@FIRE1_BASE@@UAEKMMMMMM@Z
+// ?SetAllValues@GAME_ENTITY@@UAEKMMMMMM@Z
 // FUNCTION: FIRE1 0x10001120 SYMBOL
-// ?SetValue@FIRE1_BASE@@UAEKKM@Z
+// ?SetValue@GAME_ENTITY@@UAEKKM@Z
 // FUNCTION: FIRE1 0x10001140 SYMBOL
-// ?Realize@FIRE1_BASE@@UAEJKJ@Z
+// ?Realize@GAME_ENTITY@@UAEJKJ@Z
 // FUNCTION: FIRE1 0x10001150 SYMBOL
 // ?CreateEntity@@YAPAVEntity@@XZ
 // FUNCTION: FIRE1 0x10001180 SYMBOL
@@ -52,7 +52,7 @@
 // __DllMainCRTStartup@12
 
 // VTABLE: FIRE1 0x10006098
-// class FIRE1_BASE {};
+// class GAME_ENTITY {};
 // VTABLE: FIRE1 0x100060c4
 // class Entity {};
 // VTABLE: FIRE1 0x100060e8

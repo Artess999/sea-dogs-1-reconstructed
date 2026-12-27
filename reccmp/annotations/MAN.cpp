@@ -25,7 +25,7 @@
 // - 0x10003ef0 is the MAN::Execute stub between the tables and LoadActions.
 
 // FUNCTION: MAN 0x10001000 SYMBOL
-// ??0MAN_BASE@@QAE@XZ
+// ??0GAME_ENTITY@@QAE@XZ
 
 // FUNCTION: MAN 0x10001050 SYMBOL
 // ?Init@Entity@@UAEHPAX@Z
@@ -40,19 +40,19 @@
 // ?ProcessMessage@Entity@@UAEJKKK@Z
 
 // FUNCTION: MAN 0x10001090 SYMBOL
-// ?Init@MAN_BASE@@UAEHPAX@Z
+// ?Init@GAME_ENTITY@@UAEHPAX@Z
 
 // FUNCTION: MAN 0x100010a0 SYMBOL
-// ?ProcessMessage@MAN_BASE@@UAEJPAE@Z
+// ?ProcessMessage@GAME_ENTITY@@UAEJPAE@Z
 
 // FUNCTION: MAN 0x100010b0 SYMBOL
-// ?SetAllValues@MAN_BASE@@UAEKMMMMMM@Z
+// ?SetAllValues@GAME_ENTITY@@UAEKMMMMMM@Z
 
 // FUNCTION: MAN 0x10001100 SYMBOL
-// ?SetValue@MAN_BASE@@UAEKKM@Z
+// ?SetValue@GAME_ENTITY@@UAEKKM@Z
 
 // FUNCTION: MAN 0x10001120 SYMBOL
-// ?Realize@MAN_BASE@@UAEJKJ@Z
+// ?Realize@GAME_ENTITY@@UAEJKJ@Z
 
 // FUNCTION: MAN 0x10001130 SYMBOL
 // ?Find@KEY_TABLE@@QAEKKK@Z
@@ -951,7 +951,7 @@ char g_dateFormat[17];
 // Vtables.
 
 // VTABLE: MAN 0x1000c0c0
-// class MAN_BASE {};
+// class GAME_ENTITY {};
 
 // VTABLE: MAN 0x1000c0ec
 // class Entity {};

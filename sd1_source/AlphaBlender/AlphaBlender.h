@@ -6,6 +6,7 @@
 #include <string.h>
 #include "d_types.h"
 #include "entity.h"
+#include "game_entity.h"
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
@@ -190,36 +191,9 @@ public:
 };
 
 // The shared v1 entity base (0x158 bytes) with SetValue/Set6 virtuals.
-class ALPHABLENDER_BASE : public Entity
-{
-public:
-    ALPHABLENDER_BASE();
-
-    virtual BOOL Init(void *api);
-    virtual long Execute(dword delta);
-    virtual long Realize(dword, long);
-    virtual long ProcessMessage(LPBYTE pData);
-    virtual dword SetValue(dword index, float value);
-    virtual dword SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5);
-
-    dword m_id;          // +0x004
-    dword unk_08;        // +0x008
-    dword m_flags;       // +0x00C
-    long m_handle;       // +0x010
-    dword unk_14;        // +0x014
-    dword unk_18;        // +0x018
-    char pad_01C[0x68];  // +0x01C .. +0x083
-    float m_matrix[16];  // +0x084 .. +0x0C3
-    char pad_0C4[0x40];  // +0x0C4 .. +0x103
-    dword unk_104[3];    // +0x104 .. +0x10F
-    char pad_110[0x24];  // +0x110 .. +0x133
-    float unk_134;       // +0x134
-    char pad_138[0x08];  // +0x138 .. +0x13F
-    float m_value[6];    // +0x140 .. +0x157
-};
 
 // The alpha-blended geometry entity (0x208 bytes).
-class AlphaBlender : public ALPHABLENDER_BASE
+class AlphaBlender : public GAME_ENTITY
 {
 public:
     AlphaBlender();

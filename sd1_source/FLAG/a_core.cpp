@@ -9,22 +9,22 @@
 // Floating base added to the wave target draw (13.0 in the reference image).
 float g_waveBase = 13.0f;
 
-FLAG_BASE::FLAG_BASE()
+GAME_ENTITY::GAME_ENTITY()
 {
-    memset(m_matrix, 0, sizeof(m_matrix));
+    memset(&m_matrix, 0, sizeof(m_matrix));
     memset(m_angles, 0, sizeof(m_angles));
     memset(m_value, 0, sizeof(m_value));
-    unk_18 = 1;
+    m_active = 1;
     m_handle = -1;
 }
 
-BOOL FLAG_BASE::Init(void *api)
+BOOL GAME_ENTITY::Init(void *api)
 {
     m_flags = 0x10;
     return 1;
 }
 
-dword FLAG_BASE::SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5)
+dword GAME_ENTITY::SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5)
 {
     m_value[0] = value0;
     m_value[1] = value1;
@@ -35,23 +35,23 @@ dword FLAG_BASE::SetAllValues(float value0, float value1, float value2, float va
     return 1;
 }
 
-dword FLAG_BASE::SetValue(dword index, float value)
+dword GAME_ENTITY::SetValue(dword index, float value)
 {
     m_value[index] = value;
     return 1;
 }
 
-long FLAG_BASE::Execute(dword delta)
+long GAME_ENTITY::Execute(dword delta)
 {
     return 0;
 }
 
-long FLAG_BASE::Realize(dword, long)
+long GAME_ENTITY::Realize(dword, long)
 {
     return 1;
 }
 
-long FLAG_BASE::ProcessMessage(LPBYTE pData)
+long GAME_ENTITY::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }
@@ -80,12 +80,12 @@ BOOL FLAG::Init(void *api)
     m_length = 0.05f;
     {
         CVECTOR zero(0.0f, 0.0f, 0.0f);
-        unk_110 = zero;
+        m_boundsA = zero;
     }
-    m_size[0] = 0.05f;
-    m_size[2] = 0.05f;
+    m_boundsB.v[0] = 0.05f;
+    m_boundsB.v[2] = 0.05f;
     m_width = 0.02f;
-    m_size[1] = 0.02f;
+    m_boundsB.v[1] = 0.02f;
     {
         CVECTOR zero(0.0f, 0.0f, 0.0f);
         unk_128 = zero;
@@ -96,7 +96,7 @@ BOOL FLAG::Init(void *api)
     m_segments = 10;
     m_ready = 0;
     m_timer = 100;
-    unk_134 = 0.15f;
+    m_radius = 0.15f;
     m_waveActive = 0;
     m_waveValue = g_waveBase;
     m_phase = 0;
@@ -109,7 +109,7 @@ BOOL FLAG::Init(void *api)
     FLAG_MESH *mesh = new FLAG_MESH;
     memset(mesh, 0, sizeof(FLAG_MESH));
     mesh->faceCount = 40;
-    m_mesh = mesh;
+    m_handle = (long)mesh;
     FLAG_FACE *faces = new FLAG_FACE[40];
     mesh->faces = faces;
     FLAG_VERTEX *vertices = new FLAG_VERTEX[33];
@@ -213,15 +213,15 @@ BOOL FLAG::Init(void *api)
 // Rebuild the mesh for the "Q" (mode 2) layout: 62 vertices, 60 faces.
 void FLAG::RebuildMesh()
 {
-    FLAG_MESH *mesh = m_mesh;
+    FLAG_MESH *mesh = (FLAG_MESH *)m_handle;
     m_length = 0.15f;
-    m_size[0] = 0.15f;
-    m_size[2] = 0.15f;
+    m_boundsB.v[0] = 0.15f;
+    m_boundsB.v[2] = 0.15f;
     FLAG_FACE *oldFaces = mesh->faces;
     m_width = 0.006f;
-    m_size[1] = 0.006f;
+    m_boundsB.v[1] = 0.006f;
     m_segments = 30;
-    unk_134 = 0.45000002f;
+    m_radius = 0.45000002f;
     dword oldColor = oldFaces[0].color;
     delete oldFaces;
     FLAG_FACE *faces = new FLAG_FACE[60];
@@ -326,9 +326,9 @@ long FLAG::Realize(dword deltaTime, long viewIndex)
             break;
     }
 
-    if (elapsedTime <= threshold || m_matrix[13] <= 0.0f)
+    if (elapsedTime <= threshold || m_matrix.m[13] <= 0.0f)
     {
-        if (m_matrix[13] < -0.5f)
+        if (m_matrix.m[13] < -0.5f)
             m_stopped = 1;
     }
     else
@@ -337,7 +337,7 @@ long FLAG::Realize(dword deltaTime, long viewIndex)
         m_timeAccum = 0;
     }
 
-    FLAG_MESH *mesh = m_mesh;
+    FLAG_MESH *mesh = (FLAG_MESH *)m_handle;
     if (!mesh->faceCount)
         return 0;
 
@@ -353,7 +353,7 @@ int FLAG::Render(dword timeAccum, dword viewIndex)
 {
     unk_174 = 0;
     int faceCount = (m_mode == 2) ? 2 * m_segments : 4 * m_segments;
-    FLAG_MESH *mesh = m_mesh;
+    FLAG_MESH *mesh = (FLAG_MESH *)m_handle;
     FLAG_VERTEX *vertices = mesh->vertices;
 
     FLAG_VIEW *view = (FLAG_VIEW *)m_api->GetCamera(m_api->GetCameraSlotByIndex(viewIndex));
@@ -361,9 +361,9 @@ int FLAG::Render(dword timeAccum, dword viewIndex)
         return 0;
 
     CVECTOR pos = view->pos;
-    float deltaZ = pos.z - m_matrix[14];
-    float deltaY = pos.y - m_matrix[13];
-    float deltaX = pos.x - m_matrix[12];
+    float deltaZ = pos.z - m_matrix.m[14];
+    float deltaY = pos.y - m_matrix.m[13];
+    float deltaX = pos.x - m_matrix.m[12];
     float distanceSquared = deltaX * deltaX + deltaY * deltaY + deltaZ * deltaZ;
     if (distanceSquared > 0.0f)
     {
@@ -749,19 +749,19 @@ long FLAG::ProcessMessage(LPBYTE pData)
     {
         case 'Z':
         {
-            FLAG_SHIP *ship = (FLAG_SHIP *)m_api->GetEntity(unk_20);
+            FLAG_SHIP *ship = (FLAG_SHIP *)m_api->GetEntity(m_refId);
             if (ship)
             {
                 float factor = (float)pow(ship->unk_120 * 4.0f, 1.0);
                 m_width = factor * m_width;
                 m_length = factor * m_length * 0.8f;
-                unk_134 = factor * unk_134 * 0.8f;
+                m_radius = factor * m_radius * 0.8f;
             }
             return 1;
         }
         case 'K':
         {
-            FLAG_MESH *mesh = m_mesh;
+            FLAG_MESH *mesh = (FLAG_MESH *)m_handle;
             word colorValue = *(word *)payload;
             FLAG_FACE *face = mesh->faces;
             int remainingFaces = mesh->faceCount;
@@ -780,11 +780,11 @@ long FLAG::ProcessMessage(LPBYTE pData)
             return 1;
         case 'O':
             m_length = 0.1f;
-            m_size[0] = 0.1f;
+            m_boundsB.v[0] = 0.1f;
             m_width = 0.06f;
-            m_size[2] = 0.1f;
-            m_size[1] = 0.06f;
-            unk_134 = 0.3f;
+            m_boundsB.v[2] = 0.1f;
+            m_boundsB.v[1] = 0.06f;
+            m_radius = 0.3f;
             m_mode = 1;
             return 1;
         case 'Q':

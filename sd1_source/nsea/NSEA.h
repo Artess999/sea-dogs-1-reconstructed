@@ -8,6 +8,7 @@
 #include "d_types.h"
 #include "cvector.h"
 #include "entity.h"
+#include "game_entity.h"
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
@@ -146,36 +147,11 @@ struct NSEA_VIEW
 
 class NSEA_MID;
 
-class NSEA_BASE : public Entity
-{
-public:
-    NSEA_BASE();
-
-    virtual BOOL Init(void *api);
-    virtual long Execute(dword delta);
-    virtual long Realize(dword, long);
-    virtual long ProcessMessage(LPBYTE pData);
-    virtual dword SetValue(dword index, float value);
-    virtual dword SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5);
-
-    dword unk_04;        // +0x004
-    dword unk_08;        // +0x008
-    dword m_flags;       // +0x00c
-    long m_handle;       // +0x010
-    dword unk_14;        // +0x014
-    dword unk_18;        // +0x018
-    byte pad_1C[0x68];   // +0x01c .. +0x083
-    dword m_matrix[16];  // +0x084 .. +0x0c3
-    byte pad_C4[0x40];   // +0x0c4 .. +0x103
-    dword unk_104[3];    // +0x104 .. +0x10f
-    byte pad_110[0x30];  // +0x110 .. +0x13f
-    float m_value[6];    // +0x140 .. +0x157
-};
 
 // The intermediate class owns the four wave layers and all terrain state.
 // Its constructor is inlined into NSEA::NSEA (the reference switches the
 // vptr to off_1000A138 while the layers are built, then to off_1000A100).
-class NSEA_MID : public NSEA_BASE
+class NSEA_MID : public GAME_ENTITY
 {
 public:
     NSEA_MID()

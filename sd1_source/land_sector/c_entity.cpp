@@ -138,7 +138,7 @@ long LAND_SECTOR::Execute(dword DeltaTime)
     {
         RENDER_NODE *lightNode;
         LAND_EFFECT_STATE *effectState;
-        GAME_ENTITY_VIEW *scanModel;
+        GAME_ENTITY *scanModel;
         dword scanId;
         int exitIndex;
         int location;
@@ -157,19 +157,19 @@ long LAND_SECTOR::Execute(dword DeltaTime)
 
         m_targetEntityId = -1;
         scanId = m_api->FindEntityByName(g_strZombi_2, 0);
-        scanModel = (GAME_ENTITY_VIEW *)m_api->GetEntity(scanId);
+        scanModel = (GAME_ENTITY *)m_api->GetEntity(scanId);
         while (scanId != 0xFFFFFFFF)
         {
-            if ((float)sqrt((m_playerModel->m_position[2] - scanModel->m_position[2])
-                                * (m_playerModel->m_position[2] - scanModel->m_position[2])
-                            + (m_playerModel->m_position[0] - scanModel->m_position[0])
-                                  * (m_playerModel->m_position[0] - scanModel->m_position[0]))
+            if ((float)sqrt((m_playerModel->m_pos.v[2] - scanModel->m_pos.v[2])
+                                * (m_playerModel->m_pos.v[2] - scanModel->m_pos.v[2])
+                            + (m_playerModel->m_pos.v[0] - scanModel->m_pos.v[0])
+                                  * (m_playerModel->m_pos.v[0] - scanModel->m_pos.v[0]))
                 < 0.6)
             {
-                xDelta = scanModel->m_position[0] - m_playerModel->m_position[0];
-                zDelta = scanModel->m_position[2] - m_playerModel->m_position[2];
-                rotX = xDelta * cos(m_playerModel->m_rotation[1]) - zDelta * sin(m_playerModel->m_rotation[1]);
-                rotZ = xDelta * sin(m_playerModel->m_rotation[1]) + zDelta * cos(m_playerModel->m_rotation[1]);
+                xDelta = scanModel->m_pos.v[0] - m_playerModel->m_pos.v[0];
+                zDelta = scanModel->m_pos.v[2] - m_playerModel->m_pos.v[2];
+                rotX = xDelta * cos(m_playerModel->m_dir.v[1]) - zDelta * sin(m_playerModel->m_dir.v[1]);
+                rotZ = xDelta * sin(m_playerModel->m_dir.v[1]) + zDelta * cos(m_playerModel->m_dir.v[1]);
                 xDelta = rotX;
                 zDelta = rotZ;
                 if (rotZ > 0.0f)
@@ -187,13 +187,13 @@ long LAND_SECTOR::Execute(dword DeltaTime)
                 m_targetEntityId = -1;
             }
             scanId = m_api->SelectNextEntity();
-            scanModel = (GAME_ENTITY_VIEW *)m_api->GetEntity(scanId);
+            scanModel = (GAME_ENTITY *)m_api->GetEntity(scanId);
         }
 
         if (m_targetEntityId < 0)
         {
             m_targetEntityId =
-                Check_dlg(m_playerModel->m_position[0], m_playerModel->m_position[2], m_playerModel->m_rotation[1]);
+                Check_dlg(m_playerModel->m_pos.v[0], m_playerModel->m_pos.v[2], m_playerModel->m_dir.v[1]);
         }
 
         if (m_displayedTargetId != m_targetEntityId && m_targetEntityId > 0)
@@ -223,8 +223,7 @@ long LAND_SECTOR::Execute(dword DeltaTime)
             }
         }
 
-        exitIndex =
-            Check_exit(m_playerModel->m_position[0], m_playerModel->m_position[2], m_playerModel->m_rotation[1], 1);
+        exitIndex = Check_exit(m_playerModel->m_pos.v[0], m_playerModel->m_pos.v[2], m_playerModel->m_dir.v[1], 1);
         if (exitIndex != m_lastExitId)
         {
             m_lastExitId = exitIndex;
@@ -388,13 +387,13 @@ long LAND_SECTOR::ProcessMessage(LPBYTE pData)
         long idNode;
         const char *musicString;
         MESSAGE_HEAD msgHeader;
-        GAME_ENTITY_VIEW *modelItem;
+        GAME_ENTITY *modelItem;
         MESSAGE_CURSOR_PTR messageCursor;
         PLAYER *playerPtr;
         VAPI *popupInterface;
         int shipRec;
         char *keyText;
-        GAME_ENTITY_VIEW *fieldEntity;
+        GAME_ENTITY *fieldEntity;
 
         if (!pData)
             return 0;
@@ -410,9 +409,9 @@ long LAND_SECTOR::ProcessMessage(LPBYTE pData)
                 m_renderService->SetGamma(0.2f);
                 m_soundStarted = 0;
                 m_api->SetupCursor(2, 0);
-                modelItem = (GAME_ENTITY_VIEW *)m_api->GetEntity(unk_5198);
+                modelItem = (GAME_ENTITY *)m_api->GetEntity(unk_5198);
                 if (modelItem)
-                    modelItem->ProcessMessage(WM_KEYDOWN, 0x116, 0);
+                    ((Entity *)modelItem)->ProcessMessage(WM_KEYDOWN, 0x116, 0);
                 if (m_nationIndex < 0)
                     break;
                 if (!recordReader.Open(g_strResourceWorldsNationsIdf))
@@ -435,7 +434,7 @@ long LAND_SECTOR::ProcessMessage(LPBYTE pData)
                 m_spawnedCharacterCount++;
                 playerPtr = (PLAYER *)(*messageCursor.words++);
                 idNode = setzombie(idNode, playerPtr);
-                modelItem = (GAME_ENTITY_VIEW *)m_api->GetEntity((dword)idNode);
+                modelItem = (GAME_ENTITY *)m_api->GetEntity((dword)idNode);
                 if (modelItem)
                     modelItem->m_owner = playerPtr;
                 return (dword)idNode;
@@ -565,7 +564,7 @@ long LAND_SECTOR::ProcessMessage(LPBYTE pData)
                     uiApi = (VAPI *)m_api->GetCoreInterface(0xFFFFFFFF);
                     if (uiApi)
                     {
-                        fieldEntity = (GAME_ENTITY_VIEW *)m_api->GetEntity(m_targetEntityId);
+                        fieldEntity = (GAME_ENTITY *)m_api->GetEntity(m_targetEntityId);
                         if (fieldEntity)
                             uiApi->Send_Message(0xBC1, 5, (dword)fieldEntity->m_owner, 0);
                         m_api->Send_Message(0x238C, m_api->FindEntityByName(m_viewName, 0), 0, g_strL_4,

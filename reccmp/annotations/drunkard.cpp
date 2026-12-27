@@ -6,7 +6,7 @@
 // _srand wrapper pulled into the module prefix.
 
 // FUNCTION: drunkard 0x10001000 SYMBOL
-// ??0DRUNKARD_BASE@@QAE@XZ
+// ??0GAME_ENTITY@@QAE@XZ
 // FUNCTION: drunkard 0x10001050 SYMBOL
 // ?Init@Entity@@UAEHPAX@Z
 // FUNCTION: drunkard 0x10001060 SYMBOL
@@ -18,15 +18,15 @@
 // FUNCTION: drunkard 0x10001090 SYMBOL
 // ??_GEntity@@UAEPAXI@Z
 // FUNCTION: drunkard 0x100010b0 SYMBOL
-// ?Init@DRUNKARD_BASE@@UAEHPAX@Z
+// ?Init@GAME_ENTITY@@UAEHPAX@Z
 // FUNCTION: drunkard 0x100010c0 SYMBOL
-// ?Execute@DRUNKARD_BASE@@UAEJK@Z
+// ?Execute@GAME_ENTITY@@UAEJK@Z
 // FUNCTION: drunkard 0x100010d0 SYMBOL
-// ?SetAllValues@DRUNKARD_BASE@@UAEKKKKKKK@Z
+// ?SetAllValues@GAME_ENTITY@@UAEKMMMMMM@Z
 // FUNCTION: drunkard 0x10001120 SYMBOL
-// ?SetValue@DRUNKARD_BASE@@UAEKKM@Z
+// ?SetValue@GAME_ENTITY@@UAEKKM@Z
 // FUNCTION: drunkard 0x10001140 SYMBOL
-// ?Realize@DRUNKARD_BASE@@UAEJKJ@Z
+// ?Realize@GAME_ENTITY@@UAEJKJ@Z
 // FUNCTION: drunkard 0x10001150 SYMBOL
 // ?CreateEntity@@YAPAVEntity@@PAD@Z
 // FUNCTION: drunkard 0x10001190 SYMBOL
@@ -141,7 +141,7 @@ char g_loadError[26];
 char g_errorLoad[6];
 
 // VTABLE: drunkard 0x100090c0
-// class DRUNKARD_BASE {};
+// class GAME_ENTITY {};
 // VTABLE: drunkard 0x100090ec
 // class Entity {};
 // VTABLE: drunkard 0x10009110

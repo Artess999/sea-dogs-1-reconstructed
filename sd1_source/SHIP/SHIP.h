@@ -17,6 +17,7 @@
 #include "player_types.h"
 #include "log.h"
 #include "entity.h"
+#include "game_entity.h"
 #include "message.h"
 #include "message_cursor.h"
 #include "vapi.h"
@@ -178,50 +179,12 @@ struct SHIP_ENTRY
 };
 
 // ---------------------------------------------------------------------------
-// Entity hierarchy: SHIP_BASE (11 slots), SHIP_MID (12 slots), SHIP (16 slots).
+// Entity hierarchy: GAME_ENTITY (11 slots), SHIP_MID (12 slots), SHIP (16 slots).
 // ---------------------------------------------------------------------------
 extern char g_defaultEnemyName[4];
 extern char g_defaultEntityName[4];
 
-class SHIP_BASE : public Entity
-{
-public:
-    SHIP_BASE();
-
-    virtual BOOL Init(void *api);
-    virtual long Execute(dword delta);
-    virtual long Realize(dword delta, long viewIndex);
-    virtual long ProcessMessage(LPBYTE pData);
-    virtual dword SetValue(dword index, float value);
-    virtual dword SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5);
-
-    dword m_id;                    // +0x004
-    dword m_serviceId;             // +0x008 service id used to enumerate ships via v41/v43
-    dword m_flags;                 // +0x00C
-    void *m_handle;                // +0x010 initialized to -1 by the constructor
-    dword unk_14;                  // +0x014
-    dword unk_18;                  // +0x018 set to 1 by the constructor
-    byte unk_01C[0x28 - 0x1C];     // +0x01C .. +0x027
-    dword m_levelOffset;           // +0x028 base offset added to child entry levels
-    byte unk_02C[0x40 - 0x2C];     // +0x02C .. +0x03F
-    dword unk_40;                  // +0x040 set to 20 by Init
-    byte unk_044[0x50 - 0x44];     // +0x044 .. +0x04F
-    PLAYER *m_player;              // +0x050
-    byte unk_054[0x84 - 0x54];     // +0x054 .. +0x083
-    SHIP_MATRIX m_matrix;          // +0x084 .. +0x0C3
-    byte unk_0C4[0x104 - 0xC4];    // +0x0C4 .. +0x103
-    float unk_104[3];              // +0x104 .. +0x10F zeroed by the constructor
-    CVECTOR m_meshOffset;          // +0x110 model mesh offset
-    CVECTOR m_box;                 // +0x11C .. +0x127
-    float unk_128;                 // +0x128 zeroed for spawned entities
-    float unk_12C;                 // +0x12C
-    float unk_130;                 // +0x130
-    float m_radius;                // +0x134
-    byte unk_138[8];               // +0x138 .. +0x13F
-    float m_value[6];              // +0x140 .. +0x157
-};
-
-class SHIP_MID : public SHIP_BASE
+class SHIP_MID : public GAME_ENTITY
 {
 public:
     virtual void OnWave(float value);

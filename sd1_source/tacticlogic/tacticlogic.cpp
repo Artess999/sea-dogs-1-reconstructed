@@ -223,7 +223,7 @@ long TACTICLOGIC::Execute(dword delta)
         {
             if (g_allShips[0])
             {
-                GAME_ENTITY_VIEW *entity = (GAME_ENTITY_VIEW *)g_api->GetEntity((dword)g_fortCannonId);
+                GAME_ENTITY *entity = (GAME_ENTITY *)g_api->GetEntity((dword)g_fortCannonId);
                 if (entity)
                 {
                     PLAYER *fortShip = (PLAYER *)entity->m_owner;
@@ -355,7 +355,7 @@ int TACTICLOGIC::StartBattle(const char *missingName, char *oceanName)
         return 0;
     }
 
-    GAME_ENTITY_VIEW *entity = (GAME_ENTITY_VIEW *)g_api->GetEntity((dword)sectorId);
+    GAME_ENTITY *entity = (GAME_ENTITY *)g_api->GetEntity((dword)sectorId);
     if (entity)
         entity->m_owner = m_ship;
 
@@ -372,7 +372,7 @@ int TACTICLOGIC::StartBattle(const char *missingName, char *oceanName)
     g_fortCannonId = fortId;
     if (fortId > 0)
     {
-        GAME_ENTITY_VIEW *fort = (GAME_ENTITY_VIEW *)g_api->GetEntity((dword)fortId);
+        GAME_ENTITY *fort = (GAME_ENTITY *)g_api->GetEntity((dword)fortId);
         dword fortTeam = m_result.m_fortTeam;
         g_staticShip.m_profile.m_nation = fortTeam;
         if (fort)

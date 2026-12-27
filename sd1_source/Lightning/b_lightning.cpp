@@ -44,9 +44,9 @@ BOOL LIGHTNING::Init(void *api)
     if (!m_view)
         return 0;
 
-    memset(m_matrix, 0, sizeof(m_matrix));
+    memset(&m_matrix, 0, sizeof(m_matrix));
     for (int i = 0; i < 3; ++i)
-        m_matrix[i][i] = 1.0f;
+        m_matrix.m4[i][i] = 1.0f;
 
     m_vertexCursor = 0;
     m_triangleCursor = 0;
@@ -68,9 +68,9 @@ long LIGHTNING::Execute(dword delta)
         if (m_timer > (dword)rand() * 3000 / 32767 + 5000)
         {
             srand(GetTickCount());
-            memset(m_matrix, 0, sizeof(m_matrix));
+            memset(&m_matrix, 0, sizeof(m_matrix));
             for (int i = 0; i < 3; ++i)
-                m_matrix[i][i] = 1.0f;
+                m_matrix.m4[i][i] = 1.0f;
 
             m_vertexCursor = 0;
             m_triangleCursor = 0;
@@ -150,7 +150,7 @@ long LIGHTNING::Realize(dword delta, long)
         m_quadVisible = 1;
     }
 
-    m_service->ApplyTransform((dword)m_matrix);
+    m_service->ApplyTransform((dword)&m_matrix);
     m_service->SetRenderState(RENDER_STATE_ZWRITEENABLE, 0);
     m_service->SetRenderState(RENDER_STATE_ALPHATESTENABLE, 0);
     m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);

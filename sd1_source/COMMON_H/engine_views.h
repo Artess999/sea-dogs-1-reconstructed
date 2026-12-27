@@ -6,10 +6,10 @@
 #include "entity.h"
 #include "cvector.h"
 
-// Full SEA entity view (15 slots), matching sea.dll SEA : SEA_BASE.
+// Full SEA entity view (15 slots), matching sea.dll SEA : GAME_ENTITY.
 // Slots 0..8 are Entity, 9 SetValue, 10 SetAllValues, 11 WaveHeight,
 // 12 SetSaved, 13 f9, 14 GetSaved.  Fields cover the +0x10 mesh pointer read
-// by WaterTrail; the SEA_BASE fields at +0x04..+0x0F are opaque here.
+// by WaterTrail; the GAME_ENTITY fields at +0x04..+0x0F are opaque here.
 class SEA_API : public Entity
 {
 public:

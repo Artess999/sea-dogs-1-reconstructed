@@ -1,13 +1,13 @@
 // reccmp catalogue for BALLISTIC.
 // Nameref markers only: not compiled and in no project, so line data is untouched.
 // Addresses are the reference image's. The module function set comes from
-// tools/recon/ref_inventory.py: the export, the BALLISTIC_BASE/BALLISTIC class
+// tools/recon/ref_inventory.py: the export, the GAME_ENTITY/BALLISTIC class
 // functions in the 0x10007098 and 0x100070fc tables, the shared Entity bodies,
 // the 0x100070e8 trail class, the two static initializer bodies and the
 // 0x10002010 cloud constructor.
 
 // FUNCTION: BALLISTIC 0x10001000 SYMBOL
-// ??0BALLISTIC_BASE@@QAE@XZ
+// ??0GAME_ENTITY@@QAE@XZ
 // FUNCTION: BALLISTIC 0x10001050 SYMBOL
 // ?Init@Entity@@UAEHPAX@Z
 // FUNCTION: BALLISTIC 0x10001060 SYMBOL
@@ -17,17 +17,17 @@
 // FUNCTION: BALLISTIC 0x10001080 SYMBOL
 // ?ProcessMessage@Entity@@UAEJKKK@Z
 // FUNCTION: BALLISTIC 0x10001090 SYMBOL
-// ??_EBALLISTIC_BASE@@UAEPAXI@Z
+// ??_EGAME_ENTITY@@UAEPAXI@Z
 // FUNCTION: BALLISTIC 0x100010b0 SYMBOL
-// ?Init@BALLISTIC_BASE@@UAEHPAX@Z
+// ?Init@GAME_ENTITY@@UAEHPAX@Z
 // FUNCTION: BALLISTIC 0x100010c0 SYMBOL
-// ?SetAllValues@BALLISTIC_BASE@@UAEKMMMMMM@Z
+// ?SetAllValues@GAME_ENTITY@@UAEKMMMMMM@Z
 // FUNCTION: BALLISTIC 0x10001110 SYMBOL
-// ?SetValue@BALLISTIC_BASE@@UAEKKM@Z
+// ?SetValue@GAME_ENTITY@@UAEKKM@Z
 // FUNCTION: BALLISTIC 0x10001130 SYMBOL
-// ?Execute@BALLISTIC_BASE@@UAEJK@Z
+// ?Execute@GAME_ENTITY@@UAEJK@Z
 // FUNCTION: BALLISTIC 0x10001140 SYMBOL
-// ?Realize@BALLISTIC_BASE@@UAEJKJ@Z
+// ?Realize@GAME_ENTITY@@UAEJKJ@Z
 // FUNCTION: BALLISTIC 0x10001150 SYMBOL
 // ??0BALLISTIC_TRAIL@@QAE@XZ
 // FUNCTION: BALLISTIC 0x10001160 SYMBOL
@@ -74,7 +74,7 @@ long g_textures[6];
 BALLISTIC_RESOURCE g_resource;
 
 // VTABLE: BALLISTIC 0x10007098
-// class BALLISTIC_BASE {};
+// class GAME_ENTITY {};
 // VTABLE: BALLISTIC 0x100070c4
 // class Entity {};
 // VTABLE: BALLISTIC 0x100070e8

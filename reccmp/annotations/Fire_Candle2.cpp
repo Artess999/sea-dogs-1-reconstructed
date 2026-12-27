@@ -1,12 +1,12 @@
 // reccmp catalogue for Fire_Candle2.
 // Nameref markers only: not compiled and in no project, so line data is untouched.
 // Addresses are the reference image's. The module function set comes from
-// tools/recon/ref_inventory.py: the export, the FIRE_CANDLE2_BASE functions in
+// tools/recon/ref_inventory.py: the export, the GAME_ENTITY functions in
 // the 0x10006098 table, the shared Entity bodies in the 0x100060c4 table, and
 // the FIRE_CANDLE2 class in the 0x100060e8 table (which has its own destructor).
 
 // FUNCTION: Fire_Candle2 0x10001000 SYMBOL
-// ??0FIRE_CANDLE2_BASE@@QAE@XZ
+// ??0GAME_ENTITY@@QAE@XZ
 // FUNCTION: Fire_Candle2 0x10001050 SYMBOL
 // ?Init@Entity@@UAEHPAX@Z
 // FUNCTION: Fire_Candle2 0x10001060 SYMBOL
@@ -16,17 +16,17 @@
 // FUNCTION: Fire_Candle2 0x10001080 SYMBOL
 // ?ProcessMessage@Entity@@UAEJKKK@Z
 // FUNCTION: Fire_Candle2 0x10001090 SYMBOL
-// ??_GFIRE_CANDLE2_BASE@@UAEPAXI@Z
+// ??_EGAME_ENTITY@@UAEPAXI@Z
 // FUNCTION: Fire_Candle2 0x100010b0 SYMBOL
-// ?Init@FIRE_CANDLE2_BASE@@UAEHPAX@Z
+// ?Init@GAME_ENTITY@@UAEHPAX@Z
 // FUNCTION: Fire_Candle2 0x100010c0 SYMBOL
-// ?Execute@FIRE_CANDLE2_BASE@@UAEJK@Z
+// ?Execute@GAME_ENTITY@@UAEJK@Z
 // FUNCTION: Fire_Candle2 0x100010d0 SYMBOL
-// ?SetAllValues@FIRE_CANDLE2_BASE@@UAEKKKKKKK@Z
+// ?SetAllValues@GAME_ENTITY@@UAEKMMMMMM@Z
 // FUNCTION: Fire_Candle2 0x10001120 SYMBOL
-// ?SetValue@FIRE_CANDLE2_BASE@@UAEKKM@Z
+// ?SetValue@GAME_ENTITY@@UAEKKM@Z
 // FUNCTION: Fire_Candle2 0x10001140 SYMBOL
-// ?Realize@FIRE_CANDLE2_BASE@@UAEJKJ@Z
+// ?Realize@GAME_ENTITY@@UAEJKJ@Z
 // FUNCTION: Fire_Candle2 0x10001150 SYMBOL
 // ?CreateEntity@@YAPAVEntity@@XZ
 // FUNCTION: Fire_Candle2 0x10001180 SYMBOL
@@ -56,7 +56,7 @@
 // __DllMainCRTStartup@12
 
 // VTABLE: Fire_Candle2 0x10006098
-// class FIRE_CANDLE2_BASE {};
+// class GAME_ENTITY {};
 // VTABLE: Fire_Candle2 0x100060c4
 // class Entity {};
 // VTABLE: Fire_Candle2 0x100060e8

@@ -18,12 +18,12 @@ AlphaBlender::AlphaBlender()
     m_api = 0;
     m_service = 0;
     m_nextId = 1;
-    memset(m_matrix, 0, sizeof(m_matrix));
-    unk_134 = 10000000.0f;
-    m_matrix[15] = 1.0f;
-    m_matrix[10] = 1.0f;
-    m_matrix[5] = 1.0f;
-    m_matrix[0] = 1.0f;
+    memset(&m_matrix, 0, sizeof(m_matrix));
+    m_radius = 10000000.0f;
+    m_matrix.m[15] = 1.0f;
+    m_matrix.m[10] = 1.0f;
+    m_matrix.m[5] = 1.0f;
+    m_matrix.m[0] = 1.0f;
 }
 
 BOOL AlphaBlender::Init(void *api)
@@ -215,7 +215,7 @@ long AlphaBlender::Realize(dword, long viewportIndex)
         m_service->SetRenderState(RENDER_STATE_SRCBLEND, RENDER_BLEND_INVSRCALPHA);
         m_service->SetRenderState(RENDER_STATE_DESTBLEND, RENDER_BLEND_SRCALPHA);
         m_service->SetRenderState(RENDER_STATE_ZWRITEENABLE, 0);
-        m_service->ApplyTransform((dword)m_matrix);
+        m_service->ApplyTransform((dword)&m_matrix);
         m_service->DrawMesh((dword)info);
         m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
         m_service->SetRenderState(RENDER_STATE_ZWRITEENABLE, 1);

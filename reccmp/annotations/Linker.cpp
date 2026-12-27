@@ -1,12 +1,12 @@
 // reccmp catalogue for Linker.
 // Nameref markers only: not compiled and in no project, so line data is untouched.
 // Addresses are the reference image's. The module function set comes from
-// tools/recon/ref_inventory.py: the export, the LINKER_BASE/LINKER class
+// tools/recon/ref_inventory.py: the export, the GAME_ENTITY/LINKER class
 // functions in the 0x10006098 and 0x100060e8 tables, and the shared Entity
 // base bodies in the 0x100060c4 table.
 
 // FUNCTION: Linker 0x10001000 SYMBOL
-// ??0LINKER_BASE@@QAE@XZ
+// ??0GAME_ENTITY@@QAE@XZ
 // FUNCTION: Linker 0x10001050 SYMBOL
 // ?Init@Entity@@UAEHPAX@Z
 // FUNCTION: Linker 0x10001060 SYMBOL
@@ -16,15 +16,15 @@
 // FUNCTION: Linker 0x10001080 SYMBOL
 // ?ProcessMessage@Entity@@UAEJKKK@Z
 // FUNCTION: Linker 0x10001090 SYMBOL
-// ?Init@LINKER_BASE@@UAEHPAX@Z
+// ?Init@GAME_ENTITY@@UAEHPAX@Z
 // FUNCTION: Linker 0x100010a0 SYMBOL
-// ?Execute@LINKER_BASE@@UAEJK@Z
+// ?Execute@GAME_ENTITY@@UAEJK@Z
 // FUNCTION: Linker 0x100010b0 SYMBOL
-// ?SetAllValues@LINKER_BASE@@UAEKMMMMMM@Z
+// ?SetAllValues@GAME_ENTITY@@UAEKMMMMMM@Z
 // FUNCTION: Linker 0x10001100 SYMBOL
-// ?SetValue@LINKER_BASE@@UAEKKM@Z
+// ?SetValue@GAME_ENTITY@@UAEKKM@Z
 // FUNCTION: Linker 0x10001120 SYMBOL
-// ?Realize@LINKER_BASE@@UAEJKJ@Z
+// ?Realize@GAME_ENTITY@@UAEJKJ@Z
 // FUNCTION: Linker 0x10001130 SYMBOL
 // ?CreateEntity@@YAPAVEntity@@PAD@Z
 // FUNCTION: Linker 0x10001160 SYMBOL
@@ -50,7 +50,7 @@
 // ??2@YAPAXI@Z
 
 // VTABLE: Linker 0x10006098
-// class LINKER_BASE {};
+// class GAME_ENTITY {};
 // VTABLE: Linker 0x100060c4
 // class Entity {};
 // VTABLE: Linker 0x100060e8

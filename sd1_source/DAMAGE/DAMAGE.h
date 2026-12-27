@@ -7,6 +7,7 @@
 #include "cvector.h"
 #include "face.h"
 #include "entity.h"
+#include "game_entity.h"
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
@@ -140,41 +141,9 @@ struct DAMAGE_OWNER
 
 // Typed cursor over the type 25 payload, which starts at message+0x10.
 // The shared v1 entity base (0x158 bytes).
-class DAMAGE_BASE : public Entity
-{
-public:
-    DAMAGE_BASE();
-
-    virtual BOOL Init(void *api);
-    virtual long Execute(dword delta);
-    virtual long Realize(dword, long);
-    virtual long ProcessMessage(LPBYTE pData);
-    virtual dword SetValue(dword index, float value);
-    virtual dword SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5);
-
-    dword m_id;          // +0x004
-    dword unk_08;        // +0x008
-    dword m_flags;       // +0x00C
-    long m_handle;       // +0x010
-    dword unk_14;        // +0x014
-    dword m_active;      // +0x018
-    dword unk_1C;        // +0x01C
-    dword m_ownerId;     // +0x020
-    dword unk_24;        // +0x024
-    char pad_028[0x28];  // +0x028 .. +0x04F
-    DAMAGE_OWNER *m_owner;  // +0x050
-    char pad_054[0x30];     // +0x054 .. +0x083
-    float m_matrix[16];  // +0x084 .. +0x0C3
-    char pad_0C4[0x40];  // +0x0C4 .. +0x103
-    dword unk_104[3];    // +0x104 .. +0x10F
-    char pad_110[0x24];  // +0x110 .. +0x133
-    dword m_syncState;   // +0x134
-    char pad_138[0x08];  // +0x138 .. +0x13F
-    float m_value[6];    // +0x140 .. +0x157
-};
 
 // The damage/stain entity (0xB48 bytes).
-class DAMAGE : public DAMAGE_BASE
+class DAMAGE : public GAME_ENTITY
 {
 public:
     virtual BOOL Init(void *_API);

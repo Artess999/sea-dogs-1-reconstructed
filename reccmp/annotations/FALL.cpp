@@ -1,11 +1,11 @@
 // reccmp catalogue for FALL.
 // Nameref markers only: not compiled and in no project, so line data is
 // untouched. Addresses are the reference image's. The module function set
-// comes from tools/recon/ref_inventory.py: the two FALL_BASE/FALL class
+// comes from tools/recon/ref_inventory.py: the two GAME_ENTITY/FALL class
 // tables and the shared Entity table, plus the export.
 
 // FUNCTION: FALL 0x10001000 SYMBOL
-// ??0FALL_BASE@@QAE@XZ
+// ??0GAME_ENTITY@@QAE@XZ
 // FUNCTION: FALL 0x10001050 SYMBOL
 // ?Realize@Entity@@UAEJKJ@Z
 // FUNCTION: FALL 0x10001060 SYMBOL
@@ -17,15 +17,15 @@
 // FUNCTION: FALL 0x10001090 SYMBOL
 // ??_EFALL@@UAEPAXI@Z
 // FUNCTION: FALL 0x100010b0 SYMBOL
-// ?Init@FALL_BASE@@UAEHPAX@Z
+// ?Init@GAME_ENTITY@@UAEHPAX@Z
 // FUNCTION: FALL 0x100010c0 SYMBOL
-// ?ProcessMessage@FALL_BASE@@UAEJPAE@Z
+// ?ProcessMessage@GAME_ENTITY@@UAEJPAE@Z
 // FUNCTION: FALL 0x100010d0 SYMBOL
-// ?SetAllValues@FALL_BASE@@UAEKKKKKKK@Z
+// ?SetAllValues@GAME_ENTITY@@UAEKMMMMMM@Z
 // FUNCTION: FALL 0x10001120 SYMBOL
-// ?SetValue@FALL_BASE@@UAEKKM@Z
+// ?SetValue@GAME_ENTITY@@UAEKKM@Z
 // FUNCTION: FALL 0x10001140 SYMBOL
-// ?Realize@FALL_BASE@@UAEJKJ@Z
+// ?Realize@GAME_ENTITY@@UAEJKJ@Z
 // FUNCTION: FALL 0x10001150 SYMBOL
 // ?CreateEntity@@YAPAVEntity@@PAD@Z
 // FUNCTION: FALL 0x10001180 SYMBOL
@@ -68,7 +68,7 @@ char g_alphablender[13];
 char g_strAlphaParam[2];
 
 // VTABLE: FALL 0x100090a0
-// class FALL_BASE {};
+// class GAME_ENTITY {};
 // VTABLE: FALL 0x100090cc
 // class Entity {};
 // VTABLE: FALL 0x100090f0

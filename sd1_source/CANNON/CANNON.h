@@ -8,6 +8,7 @@
 #include "cvector.h"
 #include "idf.h"
 #include "entity.h"
+#include "game_entity.h"
 #include "player_types.h"
 #include "message.h"
 #include "message_cursor.h"
@@ -162,41 +163,7 @@ struct CANNON_WEAPON_TYPE
     float damage;      // +0x08
 };
 
-class CANNON_BASE : public Entity
-{
-public:
-    CANNON_BASE();
-
-    virtual ~CANNON_BASE()
-    {
-    }
-
-    virtual BOOL Init(void *api);
-    virtual long Execute(dword delta);
-    virtual long Realize(dword, long);
-    virtual long ProcessMessage(LPBYTE pData);
-    virtual dword SetValue(dword index, float value);
-    virtual dword SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5);
-
-    dword m_id;          // +0x004
-    dword unk_08;        // +0x008
-    dword m_flags;       // +0x00C
-    long m_handle;       // +0x010
-    byte pad_014[0x04];  // +0x014 .. +0x017
-    dword unk_18;        // +0x018
-    byte pad_01C[0x18];  // +0x01C .. +0x033
-    dword unk_34;        // +0x034
-    byte pad_038[0x18];  // +0x038 .. +0x04F
-    PLAYER *m_shipData;  // +0x050
-    byte pad_054[0x30];  // +0x054 .. +0x083
-    float m_matrix[16];  // +0x084 .. +0x0C3
-    byte pad_0C4[0x40];  // +0x0C4 .. +0x103
-    float m_axes[3];     // +0x104 .. +0x10F
-    byte pad_110[0x30];  // +0x110 .. +0x13F
-    float m_value[6];    // +0x140 .. +0x157
-};
-
-class CANNON : public CANNON_BASE
+class CANNON : public GAME_ENTITY
 {
 public:
     virtual ~CANNON()
