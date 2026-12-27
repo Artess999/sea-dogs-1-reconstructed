@@ -17,6 +17,7 @@
 #include "api2d.h"
 #include "sound_api.h"
 #include "engine_views.h"
+#include "game_date.h"
 
 class LOG;
 class PLAYER;
@@ -48,40 +49,6 @@ void __cdecl CORE_Trace(void *self, const char *fmt, ...);
 // ---------------------------------------------------------------------------
 // IDF record reader (0x1000D770..0x1000DD70).
 // ---------------------------------------------------------------------------
-
-// ---------------------------------------------------------------------------
-// Calendar date (0x1000DDE0..0x1000DEC0).
-// ---------------------------------------------------------------------------
-class CORE_DATE
-{
-public:
-    CORE_DATE();
-
-    virtual ~CORE_DATE()
-    {
-    }
-
-    void Set(int year, int month, int day, int hour, int minute);
-    void Format(char *buffer);
-
-    dword unk_04;       // +0x04
-    dword unk_08;       // +0x08
-    dword unk_0C;       // +0x0C
-    dword unk_10;       // +0x10
-    dword unk_14;       // +0x14
-    int unk_18;         // +0x18
-    dword unk_1C[6];    // +0x1C .. +0x33
-    dword unk_34;       // +0x34
-    dword m_minute;     // +0x38
-    dword m_hour;       // +0x3C
-    dword m_day;        // +0x40
-    dword m_month;      // +0x44
-    dword m_year;       // +0x48
-    dword unk_4C;       // +0x4C (1.0f)
-    dword unk_50;       // +0x50 (-1)
-    dword unk_54;       // +0x54
-    dword unk_58;       // +0x58
-};
 
 // ---------------------------------------------------------------------------
 // Player record (0x1000DF10..0x1000E8E0).
@@ -280,7 +247,7 @@ public:
     dword unk_0A4;                  // +0x0A4
     dword unk_0A8;                  // +0x0A8
     int m_state;                    // +0x0AC
-    CORE_DATE m_date;               // +0x0B0 .. +0x10B
+    GAME_DATE m_date;               // +0x0B0 .. +0x10B
     byte unk_10C[0x1C];             // +0x10C .. +0x127
     CORE_PLAYER *m_parent;          // +0x128
     CORE_PLAYER *m_children[8];     // +0x12C .. +0x14B

@@ -2,31 +2,10 @@
 #define _PLAYER_TYPES_H_
 
 #include "d_types.h"
+#include "game_date.h"
 
 // Player record shared by SHIP and Boarding (0xA60-byte game object).
 // Layout matches the CORE_PLAYER view and the reference field offsets.
-
-struct PLAYER_DATE
-{
-    byte m_pad_00[4];   // +0x00 (vptr slot in the game object)
-    dword m_unk_04;     // +0x04
-    dword m_unk_08;     // +0x08
-    dword m_unk_0C;     // +0x0C
-    dword m_unk_10;     // +0x10
-    dword m_unk_14;     // +0x14
-    int m_unk_18;       // +0x18
-    dword m_unk_1C[6];  // +0x1C .. +0x33
-    dword m_unk_34;     // +0x34
-    dword m_minute;     // +0x38
-    dword m_hour;       // +0x3C
-    dword m_day;        // +0x40
-    dword m_month;      // +0x44
-    dword m_year;       // +0x48
-    dword m_unk_4C;     // +0x4C
-    dword m_unk_50;     // +0x50
-    dword m_unk_54;     // +0x54
-    dword m_unk_58;     // +0x58
-};
 
 struct PLAYER_LOCATION
 {
@@ -124,7 +103,7 @@ public:
     dword m_unk_0A4;           // +0x0A4
     dword m_unk_0A8;           // +0x0A8
     dword m_state;             // +0x0AC
-    PLAYER_DATE m_date;        // +0x0B0 .. +0x10B
+    GAME_DATE m_date;          // +0x0B0 .. +0x10B
     byte m_unk_10C[0x1C];      // +0x10C .. +0x127
     PLAYER *m_parent;          // +0x128
     PLAYER *m_children[8];     // +0x12C .. +0x14B

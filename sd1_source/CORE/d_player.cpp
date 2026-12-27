@@ -237,7 +237,7 @@ CORE_PLAYER_SAVE *CORE_PLAYER::SaveRecord(dword *size)
     cursor += 10;
     memcpy(cursor, &m_rig, sizeof(m_rig));
     cursor += sizeof(m_rig) / sizeof(dword);
-    memcpy(cursor, &m_date.unk_34, 6 * sizeof(dword));
+    memcpy(cursor, &m_date.m_unk_34, 6 * sizeof(dword));
     cursor += 6;
     memcpy(cursor, &m_block, sizeof(m_block));
     cursor += sizeof(m_block) / sizeof(dword);
@@ -275,7 +275,7 @@ int CORE_PLAYER::LoadRecord(CORE_PLAYER_SAVE *saveData)
     cursor += 10;
     memcpy(&m_rig, cursor, sizeof(m_rig));
     cursor += sizeof(m_rig) / sizeof(dword);
-    memcpy(&m_date.unk_34, cursor, 6 * sizeof(dword));
+    memcpy(&m_date.m_unk_34, cursor, 6 * sizeof(dword));
     cursor += 6;
     memcpy(&m_block, cursor, sizeof(m_block));
     cursor += sizeof(m_block) / sizeof(dword);

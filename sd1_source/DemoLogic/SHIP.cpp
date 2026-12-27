@@ -4,26 +4,26 @@
 
 DEMOLOGIC_INNER::DEMOLOGIC_INNER()
 {
-    memset(unk_34, 0, sizeof(unk_34));
-    memset(unk_04, 0, sizeof(unk_04));
-    memset(unk_1C, 0, sizeof(unk_1C));
+    memset(&m_unk_34, 0, 0x18);
+    memset(m_unk_04, 0, sizeof(m_unk_04));
+    memset(m_unk_1C, 0, sizeof(m_unk_1C));
 
-    unk_1C[0] = 0;
-    unk_1C[1] = 1;
-    unk_1C[2] = 0;
-    unk_1C[3] = 1;
-    unk_1C[4] = 1;
-    unk_1C[5] = 0;
-    unk_04[0] = 60000;
-    unk_4C = 1.0f;
-    unk_04[1] = 60;
-    unk_04[2] = 24;
-    unk_04[3] = 31;
-    unk_04[4] = 12;
-    unk_04[5] = 0xFFFFFFFF;
-    unk_50 = 0xFFFFFFFF;
-    unk_54 = 0;
-    unk_58 = 0;
+    m_unk_1C[0] = 0;
+    m_unk_1C[1] = 1;
+    m_unk_1C[2] = 0;
+    m_unk_1C[3] = 1;
+    m_unk_1C[4] = 1;
+    m_unk_1C[5] = 0;
+    m_unk_04[0] = 60000;
+    m_unk_4C = 1.0f;
+    m_unk_04[1] = 60;
+    m_unk_04[2] = 24;
+    m_unk_04[3] = 31;
+    m_unk_04[4] = 12;
+    m_unk_04[5] = 0xFFFFFFFF;
+    m_unk_50 = 0xFFFFFFFF;
+    m_unk_54 = 0;
+    m_unk_58 = 0;
 }
 
 DEMOLOGIC_SHIP::DEMOLOGIC_SHIP()

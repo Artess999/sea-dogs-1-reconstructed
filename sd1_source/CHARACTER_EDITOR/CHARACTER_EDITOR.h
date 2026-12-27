@@ -9,6 +9,7 @@
 #include "service.h"
 #include "vapi.h"
 #include "quest_file.h"
+#include "game_date.h"
 
 // The model instance returned by VAPI::v40: flags at +0x0C, animation handle
 // at +0x10, animation outputs at +0x110..+0x150.
@@ -29,25 +30,6 @@ struct CHARACTER_MODEL
     float m_rotX;        // +0x14C
     float m_rotY;        // +0x150
     float m_rotZ;        // +0x154
-};
-
-// The 0x5C-byte time/value block embedded at +0xB0 of CHARACTER_DATA.
-class CHARACTER_TIME
-{
-public:
-    CHARACTER_TIME();
-
-    virtual ~CHARACTER_TIME()
-    {
-    }
-
-    dword unk_04[6];  // +0x04 .. +0x1B
-    dword unk_1C[6];  // +0x1C .. +0x33
-    dword unk_34[6];  // +0x34 .. +0x4B
-    float unk_4C;     // +0x4C
-    dword unk_50;     // +0x50
-    dword unk_54;     // +0x54
-    dword unk_58;     // +0x58
 };
 
 // The 0x48-byte island/address block copied from message type 0x1F40.
@@ -123,7 +105,7 @@ public:
     dword unk_88;                        // +0x088
     byte unk_8C[0x20];                   // +0x08C .. +0x0AB
     dword unk_AC;                        // +0x0AC
-    CHARACTER_TIME m_time;               // +0x0B0 .. +0x10B
+    GAME_DATE m_time;                    // +0x0B0 .. +0x10B
     dword unk_10C;                       // +0x10C
     dword unk_110[6];                    // +0x110 .. +0x127
     dword unk_128;                       // +0x128

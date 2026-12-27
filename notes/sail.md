@@ -318,3 +318,9 @@ The independent boundary audit (`docs/parser-boundary-audit-2026-12-26.md`; full
 Changed rows: `0x1000b35e` ___crtGetStringTypeA, `0x1000b4a7` ___crtLCMapStringA, `0x1000e84b` ___FrameUnwindToState.
 
 Canonical `--nolib` and `_full` reports were regenerated after the parser boundary fix.
+
+## Shared 0x5C date block canonicalization (2026-12-27)
+
+`SAIL_TIME_OBJECT` stays module-local: it is an offset overlay with a 0xE8 prefix
+before minute/hour/day/month/year (not a same-start 0x5C calendar object and no
+vtable), so it is not a `GAME_DATE` view.

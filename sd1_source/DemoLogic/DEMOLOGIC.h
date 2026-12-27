@@ -45,14 +45,19 @@ public:
     {
     }
 
-    dword unk_04[6];     // +0x04 .. +0x1B
-    dword unk_1C[6];     // +0x1C .. +0x33
-    dword unk_34[6];     // +0x34 .. +0x4B
-    float unk_4C;        // +0x4C 1.0f
-    dword unk_50;        // +0x50 -1
-    dword unk_54;        // +0x54
-    dword unk_58;        // +0x58
-    byte pad_05C[0x1C];  // +0x5C .. +0x77
+    dword m_unk_04[6];    // +0x04 .. +0x1B
+    dword m_unk_1C[6];    // +0x1C .. +0x33
+    dword m_unk_34;       // +0x34
+    dword m_minute;       // +0x38
+    dword m_hour;         // +0x3C
+    dword m_day;          // +0x40
+    dword m_month;        // +0x44
+    dword m_year;         // +0x48
+    float m_unk_4C;       // +0x4C 1.0f
+    dword m_unk_50;       // +0x50 -1
+    dword m_unk_54;       // +0x54
+    dword m_unk_58;       // +0x58
+    byte m_unk_5C[0x1C];  // +0x5C .. +0x77
 };
 
 // The cleared block at object +0x178 (0x338 bytes): the ship id at +0x1BC and

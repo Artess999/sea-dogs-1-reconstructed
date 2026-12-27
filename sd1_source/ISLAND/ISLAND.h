@@ -11,8 +11,8 @@
 #include "vapi.h"
 #include "service.h"
 #include "sound_api.h"
+#include "game_date.h"
 
-class ISLAND_FORT_TIME;
 class ISLAND_FORT_DATA;
 
 // The localized INI path helper: current-directory path, scratch key buffer,
@@ -59,25 +59,6 @@ public:
 };
 
 // One field of a binary IDF record (132 bytes).
-
-// Time/calendar block embedded at +0xB0 of ISLAND_FORT_DATA. 0x5C bytes.
-class ISLAND_FORT_TIME
-{
-public:
-    ISLAND_FORT_TIME();
-
-    virtual ~ISLAND_FORT_TIME()
-    {
-    }
-
-    dword unk_04[6];  // +0x04 .. +0x1B
-    dword unk_1C[6];  // +0x1C .. +0x33
-    dword unk_34[6];  // +0x34 .. +0x4B (elements 3..5 = +0x40..+0x48)
-    float unk_4C;     // +0x4C
-    dword unk_50;     // +0x50
-    dword unk_54;     // +0x54
-    dword unk_58;     // +0x58
-};
 
 struct ISLAND_FORT_PTRS
 {
@@ -148,7 +129,7 @@ public:
     dword unk_88;                 // +0x088
     ISLAND_FORT_PTRS m_ptrs;      // +0x08C .. +0x0AB
     dword unk_AC;                 // +0x0AC
-    ISLAND_FORT_TIME m_time;      // +0x0B0 .. +0x10B
+    GAME_DATE m_time;             // +0x0B0 .. +0x10B
     dword unk_10C;                // +0x10C
     dword unk_110[6];             // +0x110 .. +0x127
     dword unk_128;                // +0x128

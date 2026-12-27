@@ -2,28 +2,28 @@
 #include <string.h>
 #include "tacticlogic.h"
 
-TACTIC_SHIP_TIME::TACTIC_SHIP_TIME()
+GAME_DATE::GAME_DATE()
 {
-    memset(unk_34, 0, sizeof(unk_34));
-    memset(m_units, 0, sizeof(m_units));
-    memset(m_calendarState, 0, sizeof(m_calendarState));
+    memset(&m_unk_34, 0, 0x18);
+    memset(m_unk_04, 0, sizeof(m_unk_04));
+    memset(m_unk_1C, 0, sizeof(m_unk_1C));
 
-    m_units[0] = 60000;
-    unk_4C = 1.0f;
-    m_units[1] = 60;
-    m_units[2] = 24;
-    m_units[3] = 31;
-    m_units[4] = 12;
-    m_calendarState[0] = 0;
-    m_calendarState[1] = 1;
-    m_calendarState[2] = 0;
-    m_calendarState[3] = 1;
-    m_calendarState[4] = 1;
-    m_calendarState[5] = 0;
-    m_units[5] = 0xFFFFFFFF;
-    unk_50 = 0xFFFFFFFF;
-    unk_54 = 0;
-    unk_58 = 0;
+    m_unk_04[0] = 60000;
+    m_unk_4C = 1.0f;
+    m_unk_04[1] = 60;
+    m_unk_04[2] = 24;
+    m_unk_04[3] = 31;
+    m_unk_04[4] = 12;
+    m_unk_1C[0] = 0;
+    m_unk_1C[1] = 1;
+    m_unk_1C[2] = 0;
+    m_unk_1C[3] = 1;
+    m_unk_1C[4] = 1;
+    m_unk_1C[5] = 0;
+    m_unk_04[5] = 0xFFFFFFFF;
+    m_unk_50 = 0xFFFFFFFF;
+    m_unk_54 = 0;
+    m_unk_58 = 0;
 }
 
 TACTIC_SHIP::TACTIC_SHIP()

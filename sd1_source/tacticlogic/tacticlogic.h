@@ -14,25 +14,7 @@
 #include "engine_config.h"
 #include "game_views.h"
 #include "player_types.h"
-
-// Time/calendar block embedded at +0xB0 of TACTIC_SHIP. 0x5C bytes.
-class TACTIC_SHIP_TIME
-{
-public:
-    TACTIC_SHIP_TIME();
-
-    virtual ~TACTIC_SHIP_TIME()
-    {
-    }
-
-    dword m_units[6];          // +0x04 .. +0x1B time unit factors
-    dword m_calendarState[6];  // +0x1C .. +0x33
-    dword unk_34[6];           // +0x34 .. +0x4B
-    float unk_4C;              // +0x4C
-    dword unk_50;              // +0x50
-    dword unk_54;              // +0x54
-    dword unk_58;              // +0x58
-};
+#include "game_date.h"
 
 // The 0xA60-byte ship logic object attached to a ship entity at +0x50 and
 // also used for the module's static fort-cannon link object.
@@ -49,7 +31,7 @@ public:
     dword unk_088;              // +0x088
     byte unk_08C[0x20];         // +0x08C .. +0x0AB
     dword m_flags;              // +0x0AC
-    TACTIC_SHIP_TIME m_time;    // +0x0B0 .. +0x10B
+    GAME_DATE m_time;           // +0x0B0 .. +0x10B
     dword unk_10C;              // +0x10C
     dword unk_110[6];           // +0x110 .. +0x127
     dword m_previousOwner;      // +0x128 previous link owner

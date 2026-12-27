@@ -387,3 +387,12 @@ changing module code. `.text` is now `0x7bf6` accepted/analysis vs ref
 ours; imports are unchanged.
 The two missing `.rsrc` dialog resources (IDs 101, 103, 105, 106, 107, lang 1049) are now built from `sd1_source/DemoLogic/DemoLogic.rc`; `.rsrc` is byte-identical to the reference (2040 B) and the Rich `0x606c7` entry is restored. Rich verdict remains `LIB-DIFF` only for the `0xc1c7b` alias and import/LNK closure counts.
 
+## Shared 0x5C date block canonicalization (2026-12-27)
+
+`DEMOLOGIC_INNER` keeps its module-local class name and vtable/constructor/destructor
+symbols (`??0DEMOLOGIC_INNER@@QAE@XZ`, `??_EDEMOLOGIC_INNER@@UAEPAXI@Z`) because the
+class is 0x78 bytes (0x5C shared prefix + 0x1C tail). Deriving it from COMMON_H
+`GAME_DATE` would require a `GAME_DATE` constructor/vtable in this DLL and emit an
+extra base ctor/vtable/constructor wrapper, breaking the exact reference codegen.
+The 0x5C prefix fields now use the canonical `GAME_DATE` names (`m_unk_04[6]`,
+`m_unk_1C[6]`, `m_unk_34`, `m_minute`..`m_year`, `m_unk_4C`, `m_unk_50`..`m_unk_58`).

@@ -15,28 +15,28 @@ char g_items[128][0x20];
 char g_emptyText1[4];
 char g_emptyText2[16];
 
-SHIP_EDITOR_TIME::SHIP_EDITOR_TIME()
+GAME_DATE::GAME_DATE()
 {
-    memset(unk_34, 0, sizeof(unk_34));
-    memset(m_timeUnits, 0, sizeof(m_timeUnits));
-    memset(unk_1C, 0, sizeof(unk_1C));
+    memset(&m_unk_34, 0, 0x18);
+    memset(m_unk_04, 0, sizeof(m_unk_04));
+    memset(m_unk_1C, 0, sizeof(m_unk_1C));
 
-    m_timeUnits[0] = 60000;
-    unk_1C[0] = 0;
-    unk_1C[1] = 1;
-    unk_1C[2] = 0;
-    unk_1C[3] = 1;
-    unk_1C[4] = 1;
-    unk_1C[5] = 0;
-    unk_4C = 1.0f;
-    m_timeUnits[1] = 60;
-    m_timeUnits[2] = 24;
-    m_timeUnits[3] = 31;
-    m_timeUnits[4] = 12;
-    m_timeUnits[5] = 0xFFFFFFFF;
-    unk_50 = 0xFFFFFFFF;
-    unk_54 = 0;
-    unk_58 = 0;
+    m_unk_04[0] = 60000;
+    m_unk_1C[0] = 0;
+    m_unk_1C[1] = 1;
+    m_unk_1C[2] = 0;
+    m_unk_1C[3] = 1;
+    m_unk_1C[4] = 1;
+    m_unk_1C[5] = 0;
+    m_unk_4C = 1.0f;
+    m_unk_04[1] = 60;
+    m_unk_04[2] = 24;
+    m_unk_04[3] = 31;
+    m_unk_04[4] = 12;
+    m_unk_04[5] = 0xFFFFFFFF;
+    m_unk_50 = 0xFFFFFFFF;
+    m_unk_54 = 0;
+    m_unk_58 = 0;
 }
 
 SHIP_EDITOR_STATE::SHIP_EDITOR_STATE()

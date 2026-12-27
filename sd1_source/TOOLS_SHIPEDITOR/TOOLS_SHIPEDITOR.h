@@ -13,6 +13,7 @@
 #include "message.h"
 #include "vapi.h"
 #include "TOOLS_SHIPEDITOR_strings.h"
+#include "game_date.h"
 
 // ---------------------------------------------------------------------------
 // Binary IDF reader (0x222C0 bytes).
@@ -42,24 +43,6 @@ public:
 // ---------------------------------------------------------------------------
 // Editor state helper objects (global at 0x100453C8).
 // ---------------------------------------------------------------------------
-class SHIP_EDITOR_TIME
-{
-public:
-    SHIP_EDITOR_TIME();
-
-    virtual ~SHIP_EDITOR_TIME()
-    {
-    }
-
-    dword m_timeUnits[6];  // +0x04 .. +0x1B
-    dword unk_1C[6];       // +0x1C .. +0x33
-    dword unk_34[6];       // +0x34 .. +0x4B
-    float unk_4C;          // +0x4C
-    dword unk_50;          // +0x50
-    dword unk_54;          // +0x54
-    dword unk_58;          // +0x58
-};
-
 struct SHIP_EDITOR_BODY
 {
     byte pad00[0x44];            // +0x178 .. +0x1BB
@@ -124,7 +107,7 @@ public:
     dword unk_88;                    // +0x088
     byte unk_8C[0x20];               // +0x08C .. +0x0AB
     dword unk_AC;                    // +0x0AC
-    SHIP_EDITOR_TIME m_time;         // +0x0B0 .. +0x10B
+    GAME_DATE m_time;                // +0x0B0 .. +0x10B
     byte m_pad10C[0x1C];             // +0x10C .. +0x127
     dword unk_128;                   // +0x128
     byte m_links[0x20];              // +0x12C .. +0x14B

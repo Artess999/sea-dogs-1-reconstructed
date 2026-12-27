@@ -37,9 +37,9 @@
 // FUNCTION: tacticlogic 0x100018c0 SYMBOL
 // ?FindField@IDF@@QAEPBDHPBD@Z
 // FUNCTION: tacticlogic 0x10001930 SYMBOL
-// ??0TACTIC_SHIP_TIME@@QAE@XZ
+// ??0GAME_DATE@@QAE@XZ
 // FUNCTION: tacticlogic 0x100019c0 SYMBOL
-// ??_GTACTIC_SHIP_TIME@@UAEPAXI@Z
+// ??_GGAME_DATE@@UAEPAXI@Z
 // FUNCTION: tacticlogic 0x100019e0 SYMBOL
 // ??0TACTIC_SHIP@@QAE@XZ
 // FUNCTION: tacticlogic 0x10001aa0 SYMBOL
@@ -454,7 +454,7 @@ class Entity {};
 // VTABLE: tacticlogic 0x1000a0ec
 class IDF {};
 // VTABLE: tacticlogic 0x1000a0f4
-class TACTIC_SHIP_TIME {};
+class GAME_DATE {};
 // VTABLE: tacticlogic 0x1000a0f8
 class TACTIC_SHIP {};
 // VTABLE: tacticlogic 0x1000a11c

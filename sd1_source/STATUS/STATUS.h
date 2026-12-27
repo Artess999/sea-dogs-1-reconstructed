@@ -8,6 +8,7 @@
 #include "path.h"
 #include "entity.h"
 #include "game_data.h"
+#include "game_date.h"
 #include "idf_reader.h"
 #include "log.h"
 #include "message.h"
@@ -97,20 +98,6 @@ class UI_2D;
 // Game player object reached through dispatch event 0xBC5 (0x10025EF4).
 // Layout matches the shared player record (offsets used by STATUS only).
 // ---------------------------------------------------------------------------
-struct STATUS_DATE
-{
-    byte unk_00[0x38];  // +0x00 .. +0x37
-    dword m_minute;     // +0x38
-    dword m_hour;       // +0x3C
-    dword m_day;        // +0x40
-    dword m_month;      // +0x44
-    dword m_year;       // +0x48
-    dword unk_4C;       // +0x4C
-    dword unk_50;       // +0x50
-    dword unk_54;       // +0x54
-    dword unk_58;       // +0x58
-};
-
 struct STATUS_TAVERN_INFO
 {
     char m_name[0x44];    // +0x000 .. +0x043
@@ -140,7 +127,7 @@ struct STATUS_PLAYER
     STATUS_TAVERN_LIST *m_pWorldTable;  // +0x09C shared world/island table (player+0x09C)
     dword unk_0A0[3];                  // +0x0A0 .. +0x0AB
     dword m_state;                     // +0x0AC
-    STATUS_DATE m_date;                // +0x0B0 .. +0x10B
+    GAME_DATE m_date;                  // +0x0B0 .. +0x10B
     byte unk_10C[0x1C];                // +0x10C .. +0x127
     STATUS_PLAYER *m_parent;           // +0x128
     STATUS_PLAYER *m_children[8];      // +0x12C .. +0x14B

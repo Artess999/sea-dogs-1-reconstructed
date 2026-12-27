@@ -235,10 +235,10 @@ void ISLAND::LoadContext(char *name)
     m_fort = fortContext;
     m_worldFort->m_ptrs.m_statusFlags &= ~2u;
 
-    if (UIntToDouble(m_worldFort->m_time.unk_34[3]) * 0.03333333333333333
-            + UIntToDouble(m_worldFort->m_time.unk_34[5]) * 12.0 + UIntToDouble(m_worldFort->m_time.unk_34[4])
-            - (UIntToDouble(fortContext->m_time.unk_34[3]) * 0.03333333333333333
-               + UIntToDouble(fortContext->m_time.unk_34[5]) * 12.0 + UIntToDouble(fortContext->m_time.unk_34[4]))
+    if (UIntToDouble(m_worldFort->m_time.m_day) * 0.03333333333333333 + UIntToDouble(m_worldFort->m_time.m_year) * 12.0
+            + UIntToDouble(m_worldFort->m_time.m_month)
+            - (UIntToDouble(fortContext->m_time.m_day) * 0.03333333333333333
+               + UIntToDouble(fortContext->m_time.m_year) * 12.0 + UIntToDouble(fortContext->m_time.m_month))
         > 0.3)
     {
         worldApi->Send_Message(803, 0, 0, g_strFormatS_4, strlen(fortContext->m_region.name) + 1,
@@ -570,13 +570,13 @@ void ISLAND::FortYouCanEnter()
         if (m_fort)
         {
             m_fort->m_state.m_strength = 0;
-            memcpy(m_fort->m_time.unk_04, globalFort->m_time.unk_04, 24);
-            memcpy(m_fort->m_time.unk_1C, globalFort->m_time.unk_1C, 24);
-            memcpy(m_fort->m_time.unk_34, globalFort->m_time.unk_34, 24);
-            m_fort->m_time.unk_4C = globalFort->m_time.unk_4C;
-            m_fort->m_time.unk_50 = globalFort->m_time.unk_50;
-            m_fort->m_time.unk_54 = globalFort->m_time.unk_54;
-            m_fort->m_time.unk_58 = globalFort->m_time.unk_58;
+            memcpy(m_fort->m_time.m_unk_04, globalFort->m_time.m_unk_04, 24);
+            memcpy(m_fort->m_time.m_unk_1C, globalFort->m_time.m_unk_1C, 24);
+            memcpy(&m_fort->m_time.m_unk_34, &globalFort->m_time.m_unk_34, 24);
+            m_fort->m_time.m_unk_4C = globalFort->m_time.m_unk_4C;
+            m_fort->m_time.m_unk_50 = globalFort->m_time.m_unk_50;
+            m_fort->m_time.m_unk_54 = globalFort->m_time.m_unk_54;
+            m_fort->m_time.m_unk_58 = globalFort->m_time.m_unk_58;
             m_fort->unk_10C = globalFort->unk_10C;
             memcpy(m_fort->unk_110, globalFort->unk_110, 24);
         }
@@ -609,13 +609,13 @@ void ISLAND::FortAssault()
         globalFort->m_ptrs.m_statusFlags |= 0x10;
         if (m_fort)
         {
-            memcpy(m_fort->m_time.unk_04, globalFort->m_time.unk_04, 24);
-            memcpy(m_fort->m_time.unk_1C, globalFort->m_time.unk_1C, 24);
-            memcpy(m_fort->m_time.unk_34, globalFort->m_time.unk_34, 24);
-            m_fort->m_time.unk_4C = globalFort->m_time.unk_4C;
-            m_fort->m_time.unk_50 = globalFort->m_time.unk_50;
-            m_fort->m_time.unk_54 = globalFort->m_time.unk_54;
-            m_fort->m_time.unk_58 = globalFort->m_time.unk_58;
+            memcpy(m_fort->m_time.m_unk_04, globalFort->m_time.m_unk_04, 24);
+            memcpy(m_fort->m_time.m_unk_1C, globalFort->m_time.m_unk_1C, 24);
+            memcpy(&m_fort->m_time.m_unk_34, &globalFort->m_time.m_unk_34, 24);
+            m_fort->m_time.m_unk_4C = globalFort->m_time.m_unk_4C;
+            m_fort->m_time.m_unk_50 = globalFort->m_time.m_unk_50;
+            m_fort->m_time.m_unk_54 = globalFort->m_time.m_unk_54;
+            m_fort->m_time.m_unk_58 = globalFort->m_time.m_unk_58;
             m_fort->unk_10C = globalFort->unk_10C;
             memcpy(m_fort->unk_110, globalFort->unk_110, 24);
 

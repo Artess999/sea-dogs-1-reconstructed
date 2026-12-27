@@ -2357,3 +2357,13 @@ Module measured **95.17% / 95.17%**, Implemented **100.00% (97/97)**,
 `ProcessMessage` **95.11%**, `UpdateGame` **82.27%**, `.text` parity
 `0x12520`, `datacmp` 359 variables / 0 issues, `verexp` empty, 6/6 vtables
 100%.
+
+## Shared 0x5C date block canonicalization (2026-12-27)
+
+`NAV_CLOCK` keeps its module-local class name and vtable/constructor/destructor
+symbols (`??0NAV_CLOCK@@QAE@XZ`, `??_ENAV_CLOCK@@UAEPAXI@Z`) because the class is
+0x78 bytes (0x5C shared prefix + 0x1C tail). Deriving it from COMMON_H `GAME_DATE`
+would emit an extra base ctor/vtable/constructor wrapper and break the exact
+reference codegen. The 0x5C prefix fields now use the canonical `GAME_DATE` names
+(`m_unk_04[6]`, `m_unk_1C[6]`, `m_unk_34`, `m_minute`..`m_year`, `m_unk_4C`,
+`m_unk_50`..`m_unk_58`).

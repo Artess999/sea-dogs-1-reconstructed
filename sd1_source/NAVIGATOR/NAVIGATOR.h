@@ -837,14 +837,19 @@ public:
     {
     }
 
-    dword unk_04[6];    // +0x04 .. +0x1B
-    dword unk_1C[6];    // +0x1C .. +0x33
-    dword unk_34[6];    // +0x34 .. +0x4B
-    float unk_4C;       // +0x4C
-    int unk_50;         // +0x50
-    int unk_54;         // +0x54
-    int unk_58;         // +0x58
-    byte unk_5C[0x1C];  // +0x5C .. +0x77
+    dword m_unk_04[6];    // +0x04 .. +0x1B
+    dword m_unk_1C[6];    // +0x1C .. +0x33
+    dword m_unk_34;       // +0x34
+    dword m_minute;       // +0x38
+    dword m_hour;         // +0x3C
+    dword m_day;          // +0x40
+    dword m_month;        // +0x44
+    dword m_year;         // +0x48
+    float m_unk_4C;       // +0x4C
+    dword m_unk_50;       // +0x50
+    dword m_unk_54;       // +0x54
+    dword m_unk_58;       // +0x58
+    byte m_unk_5C[0x1C];  // +0x5C .. +0x77
 };
 
 // Static manager object in the module .data (vtable 0x10014320).

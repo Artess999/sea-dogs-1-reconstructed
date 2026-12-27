@@ -3,28 +3,28 @@
 #include <string.h>
 #include "CHARACTER_EDITOR.h"
 
-CHARACTER_TIME::CHARACTER_TIME()
+GAME_DATE::GAME_DATE()
 {
-    memset(unk_34, 0, sizeof(unk_34));
-    memset(unk_04, 0, sizeof(unk_04));
-    memset(unk_1C, 0, sizeof(unk_1C));
+    memset(&m_unk_34, 0, 0x18);
+    memset(m_unk_04, 0, sizeof(m_unk_04));
+    memset(m_unk_1C, 0, sizeof(m_unk_1C));
 
-    unk_04[0] = 60000;
-    unk_1C[0] = 0;
-    unk_1C[1] = 1;
-    unk_1C[2] = 0;
-    unk_1C[3] = 1;
-    unk_1C[4] = 1;
-    unk_1C[5] = 0;
-    unk_4C = 1.0f;
-    unk_04[1] = 60;
-    unk_04[2] = 24;
-    unk_04[3] = 31;
-    unk_04[4] = 12;
-    unk_04[5] = 0xFFFFFFFF;
-    unk_50 = 0xFFFFFFFF;
-    unk_54 = 0;
-    unk_58 = 0;
+    m_unk_04[0] = 60000;
+    m_unk_1C[0] = 0;
+    m_unk_1C[1] = 1;
+    m_unk_1C[2] = 0;
+    m_unk_1C[3] = 1;
+    m_unk_1C[4] = 1;
+    m_unk_1C[5] = 0;
+    m_unk_4C = 1.0f;
+    m_unk_04[1] = 60;
+    m_unk_04[2] = 24;
+    m_unk_04[3] = 31;
+    m_unk_04[4] = 12;
+    m_unk_04[5] = 0xFFFFFFFF;
+    m_unk_50 = 0xFFFFFFFF;
+    m_unk_54 = 0;
+    m_unk_58 = 0;
 }
 
 CHARACTER_DATA::CHARACTER_DATA()
@@ -114,7 +114,7 @@ void *CHARACTER_DATA::SerializeData(int *size)
     cursor += 10;
     memcpy(cursor, &m_block7EC, sizeof(m_block7EC));
     cursor += sizeof(m_block7EC) / sizeof(dword);
-    memcpy(cursor, m_time.unk_34, sizeof(m_time.unk_34));
+    memcpy(cursor, &m_time.m_unk_34, 6 * sizeof(dword));
     cursor += 6;
     memcpy(cursor, &m_skills, sizeof(m_skills));
     cursor += sizeof(m_skills) / sizeof(dword);
@@ -152,7 +152,7 @@ int CHARACTER_DATA::DeserializeData(void *data)
     cursor += 10;
     memcpy(&m_block7EC, cursor, sizeof(m_block7EC));
     cursor += sizeof(m_block7EC) / sizeof(dword);
-    memcpy(m_time.unk_34, cursor, sizeof(m_time.unk_34));
+    memcpy(&m_time.m_unk_34, cursor, 6 * sizeof(dword));
     cursor += 6;
     memcpy(&m_skills, cursor, sizeof(m_skills));
     cursor += sizeof(m_skills) / sizeof(dword);

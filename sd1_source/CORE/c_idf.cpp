@@ -359,40 +359,40 @@ const char *IDF::FindField(int index, const char *fieldName)
 // 0x1000DDE0 . 0x1000DEC0: calendar date.
 // ---------------------------------------------------------------------------
 
-CORE_DATE::CORE_DATE()
+GAME_DATE::GAME_DATE()
 {
-    memset(&unk_34, 0, 0x18);
-    memset(&unk_04, 0, 0x18);
-    memset(unk_1C, 0, 0x18);
-    unk_04 = 60000;
-    unk_1C[0] = 0;
-    unk_1C[1] = 1;
-    unk_1C[2] = 0;
-    unk_1C[3] = 1;
-    unk_1C[4] = 1;
-    unk_1C[5] = 0;
-    unk_4C = 1065353216;
-    unk_08 = 60;
-    unk_0C = 24;
-    unk_10 = 31;
-    unk_14 = 12;
-    unk_18 = -1;
-    unk_50 = -1;
-    unk_54 = 0;
-    unk_58 = 0;
+    memset(&m_unk_34, 0, 0x18);
+    memset(m_unk_04, 0, sizeof(m_unk_04));
+    memset(m_unk_1C, 0, sizeof(m_unk_1C));
+    m_unk_04[0] = 60000;
+    m_unk_1C[0] = 0;
+    m_unk_1C[1] = 1;
+    m_unk_1C[2] = 0;
+    m_unk_1C[3] = 1;
+    m_unk_1C[4] = 1;
+    m_unk_1C[5] = 0;
+    m_unk_4C = 1.0f;
+    m_unk_04[1] = 60;
+    m_unk_04[2] = 24;
+    m_unk_04[3] = 31;
+    m_unk_04[4] = 12;
+    m_unk_04[5] = 0xFFFFFFFF;
+    m_unk_50 = 0xFFFFFFFF;
+    m_unk_54 = 0;
+    m_unk_58 = 0;
 }
 
-void CORE_DATE::Set(int year, int month, int day, int hour, int minute)
+void GAME_DATE::Set(int year, int month, int day, int hour, int minute)
 {
     m_minute = minute;
     m_hour = hour;
     m_day = day;
-    unk_34 = 0;
+    m_unk_34 = 0;
     m_month = month;
     m_year = year;
 }
 
-void CORE_DATE::Format(char *buffer)
+void GAME_DATE::Format(char *buffer)
 {
     if (buffer)
     {
