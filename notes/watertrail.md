@@ -9,9 +9,10 @@ catalogued module `FUNCTION` rows (`Implemented == function_count`);
 `datacmp` **36 variables / 0 issues**; `verexp` empty; all **6 vtables
 100%**; PE structural audit clean in the module code range. Forty-five
 function rows are exact; three rows are open source-form/scheduling/
-register-allocation residues or the documented `BuildStrip` `int3`
-caveat. No raw pointer arithmetic, dummy variables, artificial
-volatility, inline assembly, cast chains or `COMMON_H` edits were added.
+register-allocation residues. No raw pointer arithmetic, dummy variables,
+artificial volatility, cast chains or `COMMON_H` edits were added. The only
+inline assembly is the user-approved `__asm int 3` in `BuildStrip` that
+reproduces the reference debug trap at `0x10002500`.
 Two of the extra `FUNCTION` markers correspond to library-class inventory
 bodies whose IDA names are the CRT facet signature; they are the
 module's scalar deleting destructors. The third extra marker is the
@@ -41,15 +42,15 @@ which also preserves the folded `Entity::ProcessMessage` survivor name
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.77%**, Progress **98.77%**, Implemented **100.00% (48 / 48)** |
+| `reccmp --nolib` | Accuracy **98.90%**, Progress **98.90%**, Implemented **100.00% (48 / 48)** |
 | exact rows | **45 / 48** function rows at 100% + **6 / 6** vtables at 100% (51 / 54 JSON function+vtable rows); 3 open function rows listed below |
 | `reccmp-datacmp --all --verbose` | **36 variables, 0 issues** (all MATCH) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **6 tables, 100%**: `WATER_TRAIL_BASE` `0x1000a0a0`, `Entity` `0x1000a0cc`, `WATER_TRAIL_CORE` `0x1000a0f0`, `TRAIL_POINT` `0x1000a10c`, `TRAIL_PARTICLE` `0x1000a168`, `WATER_TRAIL` `0x1000a180` |
-| `.text` | ref **`0x8e12`**, accepted/analysis **`0x8de2`** (-`0x30`); analysis parity `.text 0x8de2 bytes on both sides` |
+| `.text` | ref **`0x8e12`**, accepted/analysis **`0x8dd2`** (-`0x40`); analysis parity `.text 0x8dd2 bytes on both sides` |
 | `.rdata` | ref **`0xaa3`**, accepted **`0xa93`**, analysis **`0xab3`** (debug-directory shift on analysis) |
 | `.data` | ref **`0x4d260`**, accepted/analysis **`0x4d460`** (+`0x200`; BSS/linker layout differs, data matches by name via `datacmp`) |
-| `.reloc` | ref **`0xd58`**, ours **`0xd52`** |
+| `.reloc` | ref **`0xd58`**, ours **`0xd4c`** |
 | toolchain | VS6 SP3 (`0x0b/8447` module objects x5) + RTM `VC98\LIB`, `/ML`, `/GX-`; Rich **`COMPILER-MATCH`** (all 7 entries identical, 0 ref-only/ours-only) |
 | target row | `tools/recon/targets.json`: DLL `WaterTrail.dll`, `libs` `[]`, `/Ow /Ob2`; five translating units `a_base.cpp`, `b_core.cpp`, `c_points.cpp`, `d_helpers.cpp`, `e_entity.cpp` keep the reference 5 Rich module objects |
 | analysis parity | `.text 0x8de2 bytes on both sides` (`python tools\reccmp\build_debug_vc6.py --target WaterTrail`) |
@@ -107,13 +108,14 @@ deleting destructors, `WATER_TRAIL::ProcessMessage` and all six vtables). Remain
 | ref address | body | row | reason / status |
 |---|---|---:|---|
 | 0x10001210 | `WATER_TRAIL_CORE::Update` | 79.49 | Shared `CVECTOR mid` reused by the 8-step WaveHeight bisection and the final midpoint, `memcpy` endpoint copies (`a`/`b`) and an explicit `CVECTOR diff` feeding scalar step fields reproduce the reference `sub esp,0x3c` frame, endpoint register allocation (`edi`/`ebp`/`ebx`), arithmetic, midpoint loop, frame division and spawn loop. The `memcpy` copies compile to the reference interleaved field loads/stores without a pointer cast. Remaining differences are compiler stack-slot/register-allocation tie-breaks: the reference orders the `CVECTOR` endpoint/step slots as `A [0x28]`, `B/step [0x34]` while ours places `B [0x10]` and `A [0x34]` with the step/diff temporaries shifted, and the remaining `fdiv`/`fxch` scheduling differs slightly. All arithmetic, bisection, spawn loop and state writes match; no missing handler/statement. |
-| 0x10002130 | `BuildStrip` | 74.37 | Source-form alignment matches the reference branch layout: shared edge `invLen`, `<=`/`!=` condition orientation, `dword` loops, clipping reconvergence and swap order, reference operand/declaration order for edge `dz`/`dx`, fallback `g_edgeLengthScale` checks (one fallback keeps a named reciprocal temporary so the compiler does not cross-jump the two fallback blocks), the clipping loop without a redundant outer `g_polyCount` guard, and named `dist`/`vValue` temporaries around `sqrt` so the x87 stack cleanup matches the reference. Remaining differences are compiler tie-breaks: `prevParticle` stays in a stack slot instead of the reference `ebx` (shifting the A-projection temp slot cluster and several candidate/loop slots), the diffuse color packing evaluates `g_colorPtr[1]` before `g_colorPtr[0]`, setup keeps edge1 `invLen` in an x87 register instead of the reference stack slot and reloads edge2 `nz`, `lineCross`/mode-1 center products load their operands in the opposite order, and the early callee-save push placement differs. All geometry, line clipping, candidate drop/swap, fan triangulation, projections and diffuse packing follow the reference. **Caveat:** reference contains a literal `int3` at `0x10002500` in the degenerate zero-length-first-edge branch; the no-inline-assembly rule forbids emitting it, so our code takes the normal zero-length fallback there. That byte also creates the reference structural audit's single padding-class span `0x10002501..0x10002530` (47 bytes). `#pragma optimize("y", off)` is scoped to this function to force the reference EBP frame (the reference's inline debug trap/frame pointer is the likely original cause); it is the module's only `optimize` pragma (`e_entity.cpp` also scopes `#pragma inline_depth(0)` to `CreateEntity`). |
+| 0x10002130 | `BuildStrip` | 80.36 | Source-form alignment matches the reference branch layout: shared edge `invLen`, `<=`/`!=` condition orientation, `dword` loops, clipping reconvergence and swap order, reference operand/declaration order for edge `dz`/`dx`, fallback `g_edgeLengthScale` checks (one fallback keeps a named reciprocal temporary so the compiler does not cross-jump the two fallback blocks), the clipping loop without a redundant outer `g_polyCount` guard, named `dist`/`vValue` temporaries around `sqrt` so x87 stack cleanup matches, lineA-before-lineB setup order, split mode-1 `g_centerDistanceA/B` and edge2 `d` temporaries for reference operand order, and the shared inline `SetVertexDiffuse` helper so all three diffuse packs evaluate colors `0,1,2` in reference order. The degenerate mode-5 fallback carries the user-approved `__asm int 3` matching reference `0x10002500`; it also forces the reference EBP frame, so `#pragma optimize("y", off)` is no longer needed or present. Remaining differences are compiler register-allocation/scheduling tie-breaks: `prevParticle` keeps a stack home and reloads instead of staying in the reference `ebx` holder (shifting its own and the A-projection temp stack slots), constants `0`/`1` are locally rematerialized instead of hoisted to `edi`/`esi`, edge-1 `invLen` keeps an x87 register copy (`fst`/`fmul st`) instead of the reference memory spill (`fstp`/`fmul [mem]`), and color accumulators, clipping-loop temporaries and `g_dropCandidate` use different registers. All geometry, line clipping, candidate drop/swap, fan triangulation, projections and diffuse packing follow the reference; no missing handler or statement. |
 | 0x100038a0 | `WATER_TRAIL::UpdateTrail` | 87.27 | Compute `dz` before `dx`, read `m_particles[i].prev` directly in the candidate test (so the loop induction pointer targets `&m_particles[i].prev` as in the reference), and order the chosen-particle field stores `dirSin`, `x`, `z`, `dirCos`, `next` before `prev`/`next` so VC6 schedules the spawn block and the final `WATER_TRAIL_CORE::Update` call arguments/registers as in the reference (the tail now matches exactly). Remaining differences are compiler tie-breaks: `delta` is still preloaded into `ebp` at entry instead of reloaded into `edx` at the spawn-elapsed add, the spawn-threshold `timeScale` read uses `[edi+0x2c]` instead of `[esi+0x42ac]`, the loop-exit branch orientation and fallback chosen-null check differ, a few spawn-block field load/store slots are reordered, and the matrix accumulators still differ in six `fld`/`fmul` operand-order pairs (A1/A2/B0/B1). All arithmetic, list links, state writes and calls match. |
 
 ## Verification notes
 
-- `python tools\reccmp\build_debug_vc6.py --target WaterTrail` reports
-  `.text 0x8de2 bytes on both sides` and the accepted/analysis PDB agrees.
+- `python tools\reccmp\build_debug_vc6.py --target WaterTrail --skip-build`
+  reports `.text 0x8dd2 bytes on both sides` and the accepted/analysis PDB
+  agrees.
 - `CreateEntity` (`0x10003140`) is split from the IDA-merged
   `WATER_TRAIL::WATER_TRAIL` constructor (`0x10003160`) by a catalogue marker;
   both rows are 100%. `#pragma inline_depth(0)` is scoped to the final

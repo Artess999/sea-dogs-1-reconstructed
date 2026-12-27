@@ -291,18 +291,24 @@ void TRAIL_PARTICLE::Render(SERVICE *renderer, float alpha, float *color)
 
 // ---- BuildStrip ----------------------------------------------------------
 
-#pragma optimize("y", off)
+static inline void SetVertexDiffuse(TRAIL_MESH_VERTEX *vertex, float alphaValue, float *color)
+{
+    int red = (int)(alphaValue * color[0]);
+    int green = (int)(alphaValue * color[1]);
+    int blue = (int)(alphaValue * color[2]);
+    vertex->diffuse = (red << 16) | (green << 8) | blue;
+}
 
 int __fastcall BuildStrip(TRAIL_PARTICLE *prevParticle, TRAIL_PARTICLE *currParticle, TRAIL_MESH_VERTEX *vertices,
                           TRAIL_FACE *faces, float heightOffset)
 {
     float alphaDiff = currParticle->opacity - prevParticle->opacity;
 
-    g_lineB.nx = currParticle->dirSin;
-    g_lineB.nz = currParticle->dirCos;
     g_lineA.nx = -prevParticle->dirSin;
     g_lineA.nz = -prevParticle->dirCos;
     g_lineA.d = g_lineA.nz * prevParticle->z + g_lineA.nx * prevParticle->x;
+    g_lineB.nx = currParticle->dirSin;
+    g_lineB.nz = currParticle->dirCos;
     g_lineB.d = g_lineB.nz * currParticle->z + g_lineB.nx * currParticle->x;
 
     float edge1NegDz = -(currParticle->leftZ - prevParticle->leftZ);
@@ -318,7 +324,9 @@ int __fastcall BuildStrip(TRAIL_PARTICLE *prevParticle, TRAIL_PARTICLE *currPart
     invLen = 1.0f / (float)sqrt(g_edge2Line.nz * g_edge2Line.nz + edge2Dz * edge2Dz);
     g_edge2Line.nx = edge2Dz * invLen;
     g_edge2Line.nz = g_edge2Line.nz * invLen;
-    g_edge2Line.d = g_edge2Line.nz * prevParticle->rightZ + g_edge2Line.nx * prevParticle->rightX;
+    float edge2D = g_edge2Line.nz * prevParticle->rightZ;
+    edge2D += g_edge2Line.nx * prevParticle->rightX;
+    g_edge2Line.d = edge2D;
 
     float lineCross = g_lineB.nz * g_lineA.nx - g_lineB.nx * g_lineA.nz;
     if (fabsf(lineCross) <= 0.0000099999997f)
@@ -362,8 +370,12 @@ int __fastcall BuildStrip(TRAIL_PARTICLE *prevParticle, TRAIL_PARTICLE *currPart
         g_projectionMode = 1;
         g_centerX = (g_lineB.nz * g_lineA.d - g_lineB.d * g_lineA.nz) * invCross;
         g_centerZ = (g_lineB.d * g_lineA.nx - g_lineB.nx * g_lineA.d) * invCross;
-        g_centerDistanceA = g_centerZ * g_edge1Line.nz + g_centerX * g_edge1Line.nx - g_edge1Line.d;
-        g_centerDistanceB = g_centerZ * g_edge2Line.nz + g_centerX * g_edge2Line.nx - g_edge2Line.d;
+        float distA = g_centerZ * g_edge1Line.nz;
+        distA += g_centerX * g_edge1Line.nx;
+        g_centerDistanceA = distA - g_edge1Line.d;
+        float distB = g_centerZ * g_edge2Line.nz;
+        distB += g_centerX * g_edge2Line.nx;
+        g_centerDistanceB = distB - g_edge2Line.d;
         float dz = prevParticle->leftZ - currParticle->leftZ;
         float dx = prevParticle->leftX - currParticle->leftX;
         float len2 = dx * dx + dz * dz;
@@ -377,6 +389,7 @@ int __fastcall BuildStrip(TRAIL_PARTICLE *prevParticle, TRAIL_PARTICLE *currPart
             dx = prevParticle->rightX - currParticle->rightX;
             g_projectionMode = 5;
             g_edgeLengthScale = dx * dx + dz * dz;
+            __asm int 3;
             if (g_edgeLengthScale != 0.0f)
             {
                 float invScale = 1.0f / (float)sqrt(g_edgeLengthScale);
@@ -554,11 +567,7 @@ int __fastcall BuildStrip(TRAIL_PARTICLE *prevParticle, TRAIL_PARTICLE *currPart
                 vertex[0].v =
                     g_lineA.Eval(g_renderTriangles[outCount].vertices[0].x, g_renderTriangles[outCount].vertices[0].z);
             }
-            {
-                float alphaValue = alphaDiff * vertex[0].v + prevParticle->opacity;
-                vertex[0].diffuse = ((int)(alphaValue * g_colorPtr[0]) << 16) | ((int)(alphaValue * g_colorPtr[1]) << 8)
-                                    | (int)(alphaValue * g_colorPtr[2]);
-            }
+            SetVertexDiffuse(&vertex[0], alphaDiff * vertex[0].v + prevParticle->opacity, g_colorPtr);
 
             vertex[1].specular = 0xFF000000;
             vertex[1].x = g_polyCur[k - 1].x;
@@ -612,11 +621,7 @@ int __fastcall BuildStrip(TRAIL_PARTICLE *prevParticle, TRAIL_PARTICLE *currPart
             {
                 FinishVertexUV(&vertex[1], prevParticle, currParticle);
             }
-            {
-                float alphaValue = alphaDiff * vertex[1].v + prevParticle->opacity;
-                vertex[1].diffuse = ((int)(alphaValue * g_colorPtr[0]) << 16) | ((int)(alphaValue * g_colorPtr[1]) << 8)
-                                    | (int)(alphaValue * g_colorPtr[2]);
-            }
+            SetVertexDiffuse(&vertex[1], alphaDiff * vertex[1].v + prevParticle->opacity, g_colorPtr);
 
             vertex[2].specular = 0xFF000000;
             vertex[2].x = g_polyCur[k].x;
@@ -670,11 +675,7 @@ int __fastcall BuildStrip(TRAIL_PARTICLE *prevParticle, TRAIL_PARTICLE *currPart
             {
                 FinishVertexUV(&vertex[2], prevParticle, currParticle);
             }
-            {
-                float alphaValue = alphaDiff * vertex[2].v + prevParticle->opacity;
-                vertex[2].diffuse = ((int)(alphaValue * g_colorPtr[0]) << 16) | ((int)(alphaValue * g_colorPtr[1]) << 8)
-                                    | (int)(alphaValue * g_colorPtr[2]);
-            }
+            SetVertexDiffuse(&vertex[2], alphaDiff * vertex[2].v + prevParticle->opacity, g_colorPtr);
             ++outCount;
         }
         ++candidateIndex;
@@ -683,4 +684,3 @@ int __fastcall BuildStrip(TRAIL_PARTICLE *prevParticle, TRAIL_PARTICLE *currPart
     return outCount;
 }
 
-#pragma optimize("y", on)
