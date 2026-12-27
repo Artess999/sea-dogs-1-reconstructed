@@ -862,7 +862,7 @@ public:
     int SendTargetEvent(NAV_EVENT_PACKET *data, int, int);
     int CheckTargets(int ignoreId, CVECTOR *pos);
     void ReduceMip(unsigned short *pixels);
-    CVECTOR *FindNearbyPoint(CVECTOR *out, int id, CVECTOR *pos);
+    CVECTOR *FindNearbyPoint(CVECTOR *out, int id, CVECTOR *locate);
     int UpdateGame(NAV_COMBAT_ARGS params);
     int UpdateCompassUV(int id, void *, float scale);
     int RotateCompassUV(int id, void *);

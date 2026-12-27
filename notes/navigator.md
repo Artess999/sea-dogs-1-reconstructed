@@ -3,8 +3,8 @@
 Status: **IN PROGRESS** (target closure still open). Current RTM measurement:
 
 - `Implemented: 100.00% (97/97)`
-- `Accuracy: 95.49%`, `Progress: 95.49%`
-- `.text` accepted/analysis parity: `0x12540` bytes on both sides
+- `Accuracy: 95.76%`, `Progress: 95.76%`
+- `.text` accepted/analysis parity: `0x12580` bytes on both sides
 - `datacmp` 0 issues, `verexp` empty, 6/6 vtables 100%
 - C4715 is expected for `SendTargetEvent` (reference leaves EAX unchanged on non-return paths); existing `h_mapui.cpp` C4244 warnings remain
 
@@ -408,40 +408,39 @@ Module measured Accuracy **91.32%**, Progress **91.32%**, Implemented
 **100.00% (97/97)**, `.text` parity `0x12520`, `datacmp` 362 variables / 0
 issues, `verexp` empty, 6/6 vtables 100%.
 
-## `NAVIGATOR::FindNearbyPoint` 34.62% -> 73.79% (functional identity pass, 2026-12-25)
+## `NAVIGATOR::FindNearbyPoint` 73.79% -> 100.00% (2026-12-27)
 
 Checked `0x100089D0` against `ref/rea/ida/NAVIGATOR/asm/100089D0.asm`,
 `pseudocode/functions/100089D0.c` and the Ghidra dump. All logic is
-equivalent: `island`/`fort` lookups stored directly in `ids[3]`, transform
-updates, grid-step/NaN/iteration throws, the outer radius loop with the two
-radial query passes, `CheckTargets`, the iteration cap and `*out = pos`.
+equivalent: `island`/`fort` lookups, transform updates, grid-step/NaN/
+iteration throws, the outer radius loop with the two radial query passes,
+`CheckTargets`, the iteration cap and `*out = pos`.
 
-Source changes recovered from the reference instruction selection:
+Source changes recovered from the reference body and RTM probes:
 
-1. `origin` is a local `CVECTOR` copy of `*locate`; the NaN checks test
-   `locate->x/y/z` directly through a pointer bit-mask helper
-   (`NavIsBadFloat`), matching the reference exponent-only test and keeping
-   `locate` live past the initial copy.
-2. `ids[0]`/`ids[1]` are used directly for the calls and transform checks
-   (not cached in separate `islandId`/`fortId` locals), matching the reference
-   prologue stores/reloads.
-3. The radial loops use `float` arithmetic only (the earlier `(double)` casts
-   were an IDA artifact), `offset` is one function-scope local reused by both
-   passes, `ray`/`scanExtents`/`scanResult` are refreshed inside the outer
-   loop, and the result is written with `*out = pos`.
-4. `ringRadius`/`coordinateRadius` initialize before the throw checks,
-   matching the reference scheduling of `mov ebx,1; mov [var_64],ebx` during
-   the first `g_gridStep` comparison.
+1. The collision handle buffer is `int ids[10]`, not `ids[3]`. The reference
+   `0x68` frame and its 28-byte region above `ids[2]` are the unused tail of
+   the 40-byte `ids` slot (`ids` at `[esp+0x40..0x67]`), which also restores
+   the reference order `ids, scanExtents, ray, origin, pos`, the `0x68` frame
+   and every argument-slot displacement.
+2. The outer iteration is a `while (1)` loop with the explicit
+   `if (iteration > 0xFFFF) throw g_errorIterationOverflow; ++iteration;`
+   guard, reproducing the reference non-rotated top test
+   (`cmp eax,0xffff; jg`) and the `next/iteration` slot at `[esp+0x0c]`.
+3. The radius update is written `coordinateRadius = ringRadius + 1;
+   ringRadius = coordinateRadius;`, which matches the reference increment
+   ordering without letting `/Og` strength-reduce `sideCount = 2*ringRadius+1`
+   into a loop-carried `add ebp,2`; this restores the reference per-pass
+   `lea ebp,[ebx+ebx]` / `inc ebp` and the `ebx=ringRadius`, `ebp=diameter/
+   sideCount`, `edi=count` register roles.
+4. The header parameter is named `locate` to match the definition (`NavIsBadFloat`
+   still tests `locate->x/y/z` directly).
 
-Residue: the reference has a `0x68` frame with an unreferenced 28-byte region
-at the top (`[esp+...]` in `-0x1c..-0x01`) while ours is `0x4c`; every
-argument-slot access (throw temporaries, `locate`, `id`, `offset`) is therefore
-shifted by `0x1c`. The 12-byte local slots are also ordered
-`ids, scanExtents, ray, origin, pos` in the reference versus
-`scanExtents, ray, ids, origin, pos` in ours, and the reference keeps the
-`iteration > 0xFFFF` test at the loop top (non-rotated) while ours rotates it
-to the bottom with `add ebp,2`. No missing branch, handler, statement or call
-remains; these are C2 stack-layout/scheduling residues.
+`NAVIGATOR::FindNearbyPoint` is **100.00%** (300/300 instructions) on the RTM
+build (`SD1_TC=rtm`, C2 12.00.8168). Module measured Accuracy **95.76%**,
+Progress **95.76%**, Implemented **100.00% (97/97)**, `.text` accepted/analysis
+parity `0x12580`, `datacmp` 359 variables / 0 issues, `verexp` empty, 6/6
+vtables 100%.
 
 ## `NAVIGATOR_MAP::StepToClear` 36.44% -> 86.31% -> 92.12% (functional identity pass, 2026-12-26)
 
@@ -1926,10 +1925,9 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
   uses goto LABEL_8 to share the tail parse block; goto is not allowed here.
   `NavParseInt` later reached **100%** with the `for (;;)` form (twenty-second
   pass), and `NavParseFloat` followed in the twenty-third pass.
-- `FindNearbyPoint`: refactored to exact scalar locals matched reference frame,
-  but clean struct/cast versions are required by the style rules; restored the
-  clean pass-2 body (34.3%). All s31/CheckTargets calls, radii, limits and
-  throws are present.
+- `FindNearbyPoint`: closed to **100.00%** (300/300) with `int ids[10]`,
+  the non-rotated `while (1)` iteration guard and the reference radius update
+  ordering; see the top section.
 - `NAVIGATOR_WORLD::~NAVIGATOR_WORLD` remains 66.7%: reference is a bare
   `jmp NAVIGATOR_IDF::~IDF` thunk without a WORLD vtable store; explicit
   out-of-line dtor emits vtable store, while removing it drops the symbol row
@@ -1938,7 +1936,7 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
   `NAV_CLOCK::NAV_CLOCK` 79.0%, `InitMapTexture` 80.7% remained unchanged
   (>70%, source/register residue only).
 
-## Remaining rows below 70% (RTM, 19 rows)
+## Remaining rows below 70% (RTM)
 
 | Address | Row | Score | Concrete verification / residue |
 |---|---|---:|---|
@@ -1948,7 +1946,6 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
 | 0x1000c760 | `PrunePath` | 28.77 | Present: all LineClear pairs, farthest index `v3`, path rewrite, final copy and count update. Source-form residue. |
 | 0x1000bfe0 | `ScanBlock` | 41.31 | Present and functionally verified: 2048 clamp, boundary zero load, x/y Bresenham accumulators, block outputs and `a6/a7/a8`. Residue is VC6 `/Og` register/stack-slot allocation and `cellValue` branch threading (reference frame `0x24` vs ours `0x18`). |
 | 0x10003500 | `BuildRotatedQuad` | 33.54 | Actual transform `x'=a5+a7*x+a8*y`, `y'=a6+a7*y-a8*x`, U `{0,1,1,0}`, V `{0,0,1,1}` fixed in pass 2. Remaining is register allocation/local array stack layout (no missing math). |
-| 0x100089d0 | `FindNearbyPoint` | 34.29 | Present: island/fort ids, s37, NaN/grid-step throws, radial s31 loops, CheckTargets, 0xFFFF cap, both radius passes, allowed goto found. Source-form/stack layout residue; clean `CVECTOR` stays (raw `&v26` cast rejected). |
 | 0x1000b5f0 | `StepToClear` | 92.12 | Functionally identical: `probe=*from` decrements, `probeDir=*StepDir(...)`, 8-dir init, 128-pass clear search, bounds/output. Residue: rayX add C2 operand-tie (`mov ecx, ebp` + temp x load vs our commuted `mov ecx,[x]; add ecx,ebp`). |
 | 0x1000c180 | `FindPath2` | 36.75 | Present: start/end checks, ScanBlock, FindPath3 retry (255), PrunePath loop (16), path bounds. Source-form residue. |
 | 0x10005700 | `NAVIGATOR::f4` | 37.71 | All calls/fields/quad panels/overlays/coordinator present; v76 zeroing, locals and x87 temporary/stack layout still differ from reference. Unresolved source form. |

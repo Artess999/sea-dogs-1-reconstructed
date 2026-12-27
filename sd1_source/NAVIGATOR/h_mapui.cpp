@@ -959,7 +959,7 @@ static bool NavIsBadFloat(const float *value)
 CVECTOR *NAVIGATOR::FindNearbyPoint(CVECTOR *out, int id, CVECTOR *locate)
 {
     CVECTOR origin = *locate;
-    int ids[3];
+    int ids[10];
     ids[0] = (int)m_api->FindEntityByName(g_islandEntityNameNearby, 0);
     ids[1] = (int)m_api->FindEntityByName(g_fortEntityNameNearby, 0);
     ids[2] = -1;
@@ -984,9 +984,11 @@ CVECTOR *NAVIGATOR::FindNearbyPoint(CVECTOR *out, int id, CVECTOR *locate)
     int iteration = 0;
     float offset;
     CVECTOR pos;
-    while (iteration <= 0xFFFF)
+    while (1)
     {
-        int nextIteration = iteration + 1;
+        if (iteration > 0xFFFF)
+            throw g_errorIterationOverflow;
+        ++iteration;
         pos = origin;
         dword scanExtents[3];
         CVECTOR ray;
@@ -1049,10 +1051,9 @@ CVECTOR *NAVIGATOR::FindNearbyPoint(CVECTOR *out, int id, CVECTOR *locate)
                 }
             } while (++sideIndex < sideCount);
         }
-        iteration = nextIteration;
-        coordinateRadius = ++ringRadius;
+        coordinateRadius = ringRadius + 1;
+        ringRadius = coordinateRadius;
     }
-    throw g_errorIterationOverflow;
 found:
     *out = pos;
     return out;
