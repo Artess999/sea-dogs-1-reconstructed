@@ -363,18 +363,18 @@ void WS_BACKGROUND::QuadInit()
                 break;
         }
 
-        m_quad[band * 6 + 0].x2 = rect.left;
-        m_quad[band * 6 + 1].x2 = rect.left;
-        m_quad[band * 6 + 2].x2 = rect.right;
-        m_quad[band * 6 + 0].y2 = rect.top;
-        m_quad[band * 6 + 1].y2 = rect.bottom;
-        m_quad[band * 6 + 2].y2 = rect.top;
-        m_quad[band * 6 + 3].x2 = rect.right;
-        m_quad[band * 6 + 4].x2 = rect.left;
-        m_quad[band * 6 + 5].x2 = rect.right;
-        m_quad[band * 6 + 3].y2 = rect.top;
-        m_quad[band * 6 + 4].y2 = rect.bottom;
-        m_quad[band * 6 + 5].y2 = rect.bottom;
+        m_quad[band * 6 + 0].a = rect.left;
+        m_quad[band * 6 + 1].a = rect.left;
+        m_quad[band * 6 + 2].a = rect.right;
+        m_quad[band * 6 + 0].b = rect.top;
+        m_quad[band * 6 + 1].b = rect.bottom;
+        m_quad[band * 6 + 2].b = rect.top;
+        m_quad[band * 6 + 3].a = rect.right;
+        m_quad[band * 6 + 4].a = rect.left;
+        m_quad[band * 6 + 5].a = rect.right;
+        m_quad[band * 6 + 3].b = rect.top;
+        m_quad[band * 6 + 4].b = rect.bottom;
+        m_quad[band * 6 + 5].b = rect.bottom;
     }
 }
 

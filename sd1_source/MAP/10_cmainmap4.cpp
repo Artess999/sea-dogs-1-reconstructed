@@ -85,15 +85,15 @@ int CMainMap::CalculateCrewSalary()
     int total = g_player->m_ship.m_crewCur * 5;
     for (int i = 0; i < 6; ++i)
     {
-        MAP_PLAYER_FLEET_SUB *sub = (MAP_PLAYER_FLEET_SUB *)g_player->m_slots[i];
+        PLAYER *sub = g_player->m_slots[i];
         if (sub)
-            total += sub->unk_1D4;
+            total += sub->m_profile.m_items[0];
     }
     for (int j = 0; j < 8; ++j)
     {
-        MAP_PLAYER_FLEET_SUB *sub = (MAP_PLAYER_FLEET_SUB *)g_player->m_children[j];
-        if (sub && sub->unk_A3C == 0)
-            total += sub->unk_52C * 5 + sub->unk_1D4;
+        PLAYER *sub = g_player->m_children[j];
+        if (sub && sub->m_slot == 0)
+            total += sub->m_ship.m_crewCur * 5 + sub->m_profile.m_items[0];
     }
     if (g_player->m_profile.m_items[0] < 0)
         g_player->m_profile.m_items[0] = 0;

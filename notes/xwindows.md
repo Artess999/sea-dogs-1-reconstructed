@@ -74,7 +74,7 @@ The other 36 module rows and the four vtables are raw 100:
 ## Object / contract facts
 
 - `WS_BACKGROUND` declaration/layout/vtable and the 0x20-byte
-  `WS_BACKGROUND_QUAD` are shared in `COMMON_H/ws_background_types.h` with the
+  `TEXTURED_FACE` quad array are shared in `COMMON_H/ws_background_types.h` with the
   standalone module; the reference
   implementations differ: XWINDOWS handles only helpers 0x385..0x398 (8 cases)
   and has no font v16 load/font strings, while standalone WS_BACKGROUND handles
@@ -88,15 +88,15 @@ The other 36 module rows and the four vtables are raw 100:
   `memset(&base, 0, sizeof(base))`, then `base.right`/`base.bottom` set to
   0.25; the per-case `rect = base` copies keep the reference's three value
   registers (zero in esi, quarter in ebx/edi) and spilled `this`. The 12 tail
-  stores are grouped as three `x2` stores, three `y2` stores, three `x2`
-  stores, three `y2` stores to match the reference scheduling.
+  stores are grouped as three `a` stores, three `b` stores, three `a`
+  stores, three `b` stores to match the reference scheduling.
 - `WS_BACKGROUND::ProcessMessage` matches 100% with `MESSAGE_HEAD msg`
   initialized before the cursor and `break` with a single post-switch
   `return 0`; per-case `return 0` prevented VC6's `esi`/`edi` shrink-wrap and
   reordered the head-copy loads.
 - `WS_BACKGROUND` 0xA18 bytes (vtable 0x10009098): same field layout as the
   standalone WS_BACKGROUND widget (area +0xA0, three `TEXTURED_FACE[6]` boxes
-  +0xB0/+0x170/+0x230, text +0x2F4, border +0x3F8, 48 `WS_BACKGROUND_QUAD` +0x3FC,
+  +0xB0/+0x170/+0x230, text +0x2F4, border +0x3F8, 48 `TEXTURED_FACE` +0x3FC,
   m_k +0x9FC, m_textOn +0xA00, m_flags +0xA04, m_altTexture +0xA08,
   m_current +0xA0C, m_enabled +0xA10, widget +0xA14).
 - `WS_LIST` is module-local, not the standalone class: reference `new` sizes are

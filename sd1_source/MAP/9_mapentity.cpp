@@ -130,9 +130,9 @@ int PLAYER::GetSkill(int index)
     int result = m_block.m_stats[index];
     for (int i = 0; i < 6; ++i)
     {
-        MAP_PLAYER_FLEET_SUB *sub = (MAP_PLAYER_FLEET_SUB *)m_slots[i];
+        PLAYER *sub = m_slots[i];
         if (sub)
-            result += sub->unk_83C[index];
+            result += sub->m_block.m_stats[index];
     }
     result -= m_block.m_level;
     if (result < 0)

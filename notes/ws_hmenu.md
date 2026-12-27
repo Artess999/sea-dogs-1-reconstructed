@@ -61,7 +61,7 @@ the module range is empty and no span of class `code`/`unclassified` lies in
 The shared `WS_BOX` in `COMMON_H/face.h` is a plain 0xC0-byte six-face box
 (`TEXTURED_FACE face[6]`); each WS module builds it with its own free helper
 (WS_BUTTON and WS_HMENU `__fastcall SetBox(RECT_F, WS_BOX *)`, WS_PROGRESS and
-WS_SLIDER `BuildBox`). It is unrelated to the 0x20-byte `WS_BACKGROUND_QUAD`
+WS_SLIDER `BuildBox`). It is unrelated to the 0x20-byte `TEXTURED_FACE`
 vertex used by WS_BACKGROUND/XWINDOWS.
 
 ## What WS_HMENU is

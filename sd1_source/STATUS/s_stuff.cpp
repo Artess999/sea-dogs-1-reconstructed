@@ -8,11 +8,6 @@
 #include "s_stuff.h"
 #include "ui_2d.h"
 
-static STUFF_PLAYER_VIEW *PlayerView(PLAYER *player)
-{
-    return (STUFF_PLAYER_VIEW *)player;
-}
-
 // ---------------------------------------------------------------------------
 // CSStuff (0x13BF8 bytes), vtable 0x1001DEC0.
 // ---------------------------------------------------------------------------
@@ -271,7 +266,7 @@ void CSStuff::Start()
         m_selectedOfficer = 0;
         ProcessOfficersOrder();
 
-        BOOL enabled = (PlayerView(g_player)->m_locationType == 3);
+        BOOL enabled = (g_player->m_profile.m_location.m_type == 3);
         m_buttons[8].m_control->SetEnabled(enabled);
         m_buttons[9].m_control->SetEnabled(enabled);
         BlitImageAuto(m_canvasSurface, m_backgroundSurface, 0, 0, 0);
@@ -447,7 +442,7 @@ void CSStuff::DrawOfficers()
             STATUS_DrawText(g_uiFont, m_labelOfficerName.m_fontName, m_labelOfficerName.m_fontSize, m_canvasSurface,
                             left + m_labelOfficerName.m_x, currentY + m_labelOfficerName.m_y,
                             m_labelOfficerName.m_flags, 0, m_labelOfficerName.m_color, m_labelOfficerName.m_text,
-                            PlayerView(officer)->m_officerName);
+                            officer->m_profile.m_title);
             STATUS_DrawText(g_uiFont, m_labelOfficerSalary.m_fontName, m_labelOfficerSalary.m_fontSize, m_canvasSurface,
                             left + m_labelOfficerSalary.m_x, currentY + m_labelOfficerSalary.m_y,
                             m_labelOfficerSalary.m_flags, 0, m_labelOfficerSalary.m_color, m_labelOfficerSalary.m_text);
@@ -460,11 +455,11 @@ void CSStuff::DrawOfficers()
             STATUS_DrawText(g_uiFont, m_labelOfficerGoldNum.m_fontName, m_labelOfficerGoldNum.m_fontSize,
                             m_canvasSurface, left + m_labelOfficerGoldNum.m_x, currentY + m_labelOfficerGoldNum.m_y,
                             m_labelOfficerGoldNum.m_flags, 0, m_labelOfficerGoldNum.m_color, g_strFormatInt_67,
-                            PlayerView(officer)->m_gold);
+                            officer->m_profile.m_items[0]);
             STATUS_DrawText(g_uiFont, m_labelOfficerRankNum.m_fontName, m_labelOfficerRankNum.m_fontSize,
                             m_canvasSurface, left + m_labelOfficerRankNum.m_x, currentY + m_labelOfficerRankNum.m_y,
                             m_labelOfficerRankNum.m_flags, 0, m_labelOfficerRankNum.m_color, g_strFormatInt_68,
-                            PlayerView(officer)->m_rankNum);
+                            officer->m_profile.m_rankNum);
         }
 
         m_officerRowRects[start] = m_officerRect;
@@ -528,7 +523,7 @@ void CSStuff::DrawOfficers()
     }
 
     m_editOfficer->SetText(g_officerEmptyText);
-    int mode = PlayerView(g_player)->m_locationType;
+    int mode = g_player->m_profile.m_location.m_type;
     ((CButton *)m_buttons[7].m_control)
         ->SetEnabledState((mode == 3 || mode == 2 || mode == 4 || mode == 5 || mode == 6) && m_selectedOfficer >= 0
                           && g_player->m_slots[m_officerOrder[m_selectedOfficer]] != 0);
@@ -567,15 +562,15 @@ BOOL CSStuff::Realize()
 
             STATUS_CreateLabel(g_strSStuff_91, g_strKeyFreeSkillPoints, m_canvasSurface, &label, 0, 0, 1, 0);
             STATUS_DrawText(g_uiFont, label.m_fontName, label.m_fontSize, m_canvasSurface, label.m_x, label.m_y,
-                            label.m_flags, 1, label.m_color, label.m_text, PlayerView(g_player)->m_freeSkillPoints);
+                            label.m_flags, 1, label.m_color, label.m_text, g_player->m_profile.m_freeSkillPoints);
 
             STATUS_CreateLabel(g_strSStuff_92, g_strKeyExperience, m_canvasSurface, &label, 0, 0, 1, 0);
             STATUS_DrawText(g_uiFont, label.m_fontName, label.m_fontSize, m_canvasSurface, label.m_x, label.m_y,
-                            label.m_flags, 1, label.m_color, label.m_text, PlayerView(g_player)->m_experience);
+                            label.m_flags, 1, label.m_color, label.m_text, g_player->m_profile.m_experience);
 
             STATUS_CreateLabel(g_strSStuff_93, g_strKeyNextRank, m_canvasSurface, &label, 0, 0, 1, 0);
             STATUS_DrawText(g_uiFont, label.m_fontName, label.m_fontSize, m_canvasSurface, label.m_x, label.m_y,
-                            label.m_flags, 1, label.m_color, label.m_text, PlayerView(g_player)->m_nextRank);
+                            label.m_flags, 1, label.m_color, label.m_text, g_player->m_nextRank);
 
             STATUS_CreateLabel(g_strSStuff_94, g_strKeyCrewNum_0, m_canvasSurface, &label, 0, 0, 1, 0);
             STATUS_DrawText(g_uiFont, label.m_fontName, label.m_fontSize, m_canvasSurface, label.m_x, label.m_y,
@@ -585,7 +580,7 @@ BOOL CSStuff::Realize()
             STATUS_DrawText(g_uiFont, label.m_fontName, label.m_fontSize, m_canvasSurface, label.m_x, label.m_y,
                             label.m_flags, 1, label.m_color, label.m_text, 5 * *g_playerCrewPtr);
 
-            int repScore = PlayerView(g_player)->m_reputationScore;
+            int repScore = g_player->m_profile.m_reputation;
             int repIndex;
             if (repScore < 0)
                 repIndex = (repScore - 5) / 10;
@@ -638,7 +633,7 @@ BOOL CSStuff::Execute(DWORD DeltaTime)
     {
         POINT pt;
         GetCursorPoint(&pt);
-        BOOL enabled = PlayerView(g_player)->m_freeSkillPoints > 0;
+        BOOL enabled = g_player->m_profile.m_freeSkillPoints > 0;
         ((CButton *)m_buttons[6].m_control)->SetEnabledState(enabled);
         m_wrapper->ProcessEvent(&pt, 0x113, DeltaTime, 0);
         return 1;
@@ -664,8 +659,7 @@ void CSStuff::FireCurrentOfficer()
         if (m_selectedOfficer >= 0)
         {
             char buffer[256];
-            sprintf(buffer, g_strFormatStr_9,
-                    ((STUFF_PLAYER_VIEW *)g_player->m_slots[m_officerOrder[m_selectedOfficer]])->m_fireMessage);
+            sprintf(buffer, g_strFormatStr_9, g_player->m_slots[m_officerOrder[m_selectedOfficer]]->m_profile.m_name);
             VAPI_SEND_MESSAGE_OF(g_dispatch)(g_dispatch, 0x323, 5, 0, g_strCharS, (dword)strlen(buffer) + 1, buffer);
             g_player->FireSlot(g_player->m_slots[m_officerOrder[m_selectedOfficer]]);
             ProcessOfficersOrder();

@@ -2358,23 +2358,32 @@ Module measured **95.17% / 95.17%**, Implemented **100.00% (97/97)**,
 `0x12520`, `datacmp` 359 variables / 0 issues, `verexp` empty, 6/6 vtables
 100%.
 
-## Shared 0x5C date block canonicalization (2026-12-27)
+## Shared 0x5C date block canonicalization (2026-12-28)
 
-`NAV_CLOCK` keeps its module-local class name and vtable/constructor/destructor
-symbols (`??0NAV_CLOCK@@QAE@XZ`, `??_ENAV_CLOCK@@UAEPAXI@Z`) because the class is
-0x78 bytes (0x5C shared prefix + 0x1C tail). Deriving it from COMMON_H `GAME_DATE`
-would emit an extra base ctor/vtable/constructor wrapper and break the exact
-reference codegen. The 0x5C prefix fields now use the canonical `GAME_DATE` names
-(`m_unk_04[6]`, `m_unk_1C[6]`, `m_unk_34`, `m_minute`..`m_year`, `m_unk_4C`,
-`m_unk_50`..`m_unk_58`).
+`NAV_CLOCK` was removed. Its constructor body is now
+`GAME_DATE::GAME_DATE()` in `i_clock.cpp` (module-local definition, matching the
+other modules that embed `GAME_DATE`), and the 0x10014130 vtable is the canonical
+`GAME_DATE` vtable. The old 0x78-byte clock member was the 0x5C `GAME_DATE`
+embedded at `PLAYER::m_date` (+0xB0) plus the 0x1C `PLAYER` time tail; its fields
+use the canonical `GAME_DATE` names (`m_unk_04[6]`, `m_unk_1C[6]`, `m_unk_34`,
+`m_minute`..`m_year`, `m_unk_4C`, `m_unk_50`..`m_unk_58`).
 
 ## Shared 0xA60 player/ship canonicalization (2026-12-28)
 
 `NAVIGATOR_SHIP_DATA` was replaced by the canonical `COMMON_H` `PLAYER` class; its
 two methods remain in `i_clock.cpp` as `PLAYER::GetItemCount(const char *)` and
-`PLAYER::GetSkill(int)`. `NAV_CLOCK_MANAGER` stays module-local: it is the static
-global `g_clockManager` (0x10016F38) with its own vtable 0x10014320 and constructor
-at 0x10009AF0, never obtained from an engine player/ship pointer. Its 0xA60 layout
-mirrors `PLAYER` offsets but groups the clock member (`NAV_CLOCK` at +0xB0,
-0x78 bytes) and `m_clockState` at +0x178; there is no evidence it is the same
-object as the engine player/ship record, so it is an intentional exception.
+`PLAYER::GetSkill(int)`. The static global `g_clockManager` (0x10016F38) is also
+the canonical `PLAYER` object: its 0x10009AF0 constructor body is
+`PLAYER::PLAYER()` (byte-identical to the other modules' `PLAYER` constructors
+and to the reference 0x10009AF0 body: `m_profile` 0xCE dwords, `m_ship` 0xBC,
+`m_shipSkills` 9, `m_rig` 0x14, `m_block` 0x80, name pointers, children,
+pointers, parent/levelUpPending, slot block, `m_nextRank = 3000`,
+`m_profile.m_rankNum = 1`, `m_slotBlock.m_slot = -1`), and the 0x10009BB0
+deleting destructor is the `PLAYER` inline destructor (restoring the
+`GAME_DATE` vtable at +0xB0 and Entity vtable at +0). The vtable at 0x10014320 is
+`PLAYER` and the constructor/destructor symbols are
+`??0PLAYER@@QAE@XZ` / `??_EPLAYER@@UAEPAXI@Z` (annotation symbols updated);
+the layout is exactly the 0xA60 `PLAYER` record, so no exception remains.
+NAV metrics unchanged: 103 report rows (97/97 implemented,
+Accuracy/Progress 96.35%, `.text` parity `0x12520` bytes on both sides,
+`datacmp` 359 variables / 0 issues, 6/6 vtables 100%).

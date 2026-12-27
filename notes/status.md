@@ -86,8 +86,9 @@ Catalogue/name decisions checked against the reference PE and PDB:
 - **Shared headers:** `CControl`/`CButton`/`CEdit` come from `COMMON_H/ui_controls.h`
   (shared with `MAP`; `UI_FONT_TYPE` selects `STATUS_FONT`); `STATUS_FONT`
   remains module-local.
-- **Layout:** `STATUS_PLAYER` exact flat offsets (date/profile/ship/goods/
-  block/slots), `STATUS_TAVERN_INFO` + `STATUS_TAVERN_LIST` (`m_pWorldTable` at
+- **Layout:** `PLAYER` (`COMMON_H/player_types.h`) exact 0xA60 offsets
+  (date/profile/ship/goods/block/slots),
+  `STATUS_TAVERN_INFO` + `STATUS_TAVERN_LIST` (`m_pWorldTable` at
   `+0x9C`), `STATUS_IDF` (`0x222C0` bytes), per-panel objects
   (`CLogBook` `0x19EB0`, `CSChest`, `CSGoods`, `CSShip` `0x1AB44`,
   `CSStuff`), control classes (`CControl`/`CButton`/`CEdit`/
@@ -1780,7 +1781,7 @@ import or resource is missing.
   load, giving the exact reference order (`dec/inc esi; mov [ecx+0x3c],1; mov
   [eax+0x3e0],esi; mov esi,[eax+edx*4+0x83c]; inc/dec esi; mov ...`). Moving
   `m_rebuild = 1` after the stat update in both methods reproduces it. The
-  redundant `STUFF_PLAYER_VIEW` cast was removed because `STATUS_PLAYER`
+  redundant player-view cast was removed because `PLAYER`
   already declares `m_freeSkillPoints` and `m_stats`; no reference string or
   symbol names the locals, and the canonical catalogue symbols
   `?AddOneSkillPoint@CSStuff@@QAEXXZ` / `?DelOneSkillPoint@CSStuff@@QAEXXZ`
@@ -1890,3 +1891,16 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
   is the `GetPrivateProfileStringA` application name, `source` the in-place
   text buffer); no reference string names the method or parameters.
   `method_queue.py refresh` removes the row from the queue.
+
+## Remaining PLAYER panel views removed (2026-12-28)
+
+`STATUS_PLAYER_SHIP_VIEW` (s_ship.h), `STUFF_PLAYER_VIEW` and the `PlayerView`
+helper (s_stuff.h/.cpp), the `STUFF_TAVERN_INFO` typedef, and
+`CHEST_PLAYER_MODEL` (s_chest.h) were removed. The panels now use the canonical
+`PLAYER`/`PLAYER_*` fields at the same offsets: ship name/model/hull/weapon at
+`m_ship.*`, rig counts/damage at `m_rig.*`, profile name/title/rank/experience/
+gold/reputation/skill points at `m_profile.*`, location type at
+`m_profile.m_location.m_type`, and the ship model at `m_ship.m_model` (+0x4F8).
+All 241 report rows (229/229 implemented, Accuracy/Progress 99.97%, `.text`
+parity `0x1b19a` bytes on both sides, `datacmp` 1079 variables / 0 issues) are
+unchanged against the pre-pass baseline.

@@ -35,12 +35,6 @@
 // IDF reader / world data.
 #include "idf_reader.h"
 
-struct TOWN_SHIP_MODEL_REF
-{
-    byte pad_000[0x4F8];
-    char filename[0x104];
-};
-
 #include "world_data.h"
 
 inline const char *WORLD_DATA::GetField(int index, const char *name)
@@ -131,7 +125,7 @@ void __fastcall TWN_BlitImageRect(int surface, int image, RECT *rect, int dx, in
 
 void __fastcall TWN_WindowButtonNotify(CButton *button, UI_DIALOG_WINDOW *win);
 void __fastcall TWN_WindowEditNotify(CEdit *edit, UI_DIALOG_WINDOW *win);
-int __fastcall TWN_FindShipIndex(const void *shipObject);
+int __fastcall TWN_FindShipIndex(PLAYER *shipObject);
 int __fastcall TWN_SwitchScreen(int index);
 void __fastcall TWN_NoopCallback(void *);
 

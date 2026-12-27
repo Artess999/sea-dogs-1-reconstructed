@@ -769,72 +769,7 @@ struct NAV_COMBAT_SHIPS
 
 extern NAV_COMBAT_SHIPS g_combatShips;
 
-// Standalone clock object embedded in the static manager.
-class NAV_CLOCK
-{
-public:
-    NAV_CLOCK();
-
-    virtual ~NAV_CLOCK()
-    {
-    }
-
-    dword m_unk_04[6];    // +0x04 .. +0x1B
-    dword m_unk_1C[6];    // +0x1C .. +0x33
-    dword m_unk_34;       // +0x34
-    dword m_minute;       // +0x38
-    dword m_hour;         // +0x3C
-    dword m_day;          // +0x40
-    dword m_month;        // +0x44
-    dword m_year;         // +0x48
-    float m_unk_4C;       // +0x4C
-    dword m_unk_50;       // +0x50
-    dword m_unk_54;       // +0x54
-    dword m_unk_58;       // +0x58
-    byte m_unk_5C[0x1C];  // +0x5C .. +0x77
-};
-
-// Static manager object in the module .data (vtable 0x10014320).
-class NAV_CLOCK_MANAGER : public Entity
-{
-public:
-    NAV_CLOCK_MANAGER();
-
-    virtual ~NAV_CLOCK_MANAGER()
-    {
-    }
-
-    byte unk_04[0x80];   // +0x004 .. +0x083
-    int unk_84;          // +0x084
-    int unk_88;          // +0x088
-    byte unk_8C[0x20];   // +0x08C .. +0x0AB
-    byte unk_AC[0x04];   // +0x0AC .. +0x0AF
-    NAV_CLOCK m_clock;   // +0x0B0 .. +0x127
-    int unk_128;         // +0x128
-    byte unk_12C[0x20];  // +0x12C .. +0x14B
-    byte unk_14C[0x2C];  // +0x14C .. +0x177
-
-    struct
-    {
-        byte unk_178[0x54];   // +0x178 .. +0x1CB
-        int m_state;          // +0x1CC
-        byte unk_1D0[0x2E0];  // +0x1D0 .. +0x4AF
-    } m_clockState;
-
-    byte unk_4B0[0x24];   // +0x4B0 .. +0x4D3
-    byte unk_4D4[0x2F0];  // +0x4D4 .. +0x7C3
-    byte unk_7C4[0x28];   // +0x7C4 .. +0x7EB
-    byte unk_7EC[0x50];   // +0x7EC .. +0x83B
-    byte unk_83C[0x200];  // +0x83C .. +0xA3B
-
-    struct
-    {
-        int value;       // +0xA3C
-        byte unk_18[0x18];  // +0xA40 .. +0xA57
-    } unk_A3C;           // +0xA3C .. +0xA57
-
-    int unk_A58;  // +0xA58
-    int unk_A5C;  // +0xA5C
-};
+// Static player-state object in the module .data (vtable 0x10014320).
+extern PLAYER g_clockManager;
 
 #endif

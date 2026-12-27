@@ -83,7 +83,7 @@ void __fastcall TwnTradeButtonNotify(CButton *button, TWN_TRADE *trade)
         case 9:
             --trade->m_fleetShipIndex;
             g_selectedShip = g_fleetShips[trade->m_fleetShipIndex];
-            g_shipIndex = static_cast<dword>(TWN_FindShipIndex(g_selectedShip));
+            g_shipIndex = static_cast<dword>(TWN_FindShipIndex(reinterpret_cast<PLAYER *>(g_selectedShip)));
             if (trade->m_fleetShipIndex == 0)
                 button->SetEnabled(0);
             TWN_SwitchScreen(1);
@@ -92,7 +92,7 @@ void __fastcall TwnTradeButtonNotify(CButton *button, TWN_TRADE *trade)
         case 10:
             ++trade->m_fleetShipIndex;
             g_selectedShip = g_fleetShips[trade->m_fleetShipIndex];
-            g_shipIndex = static_cast<dword>(TWN_FindShipIndex(g_selectedShip));
+            g_shipIndex = static_cast<dword>(TWN_FindShipIndex(reinterpret_cast<PLAYER *>(g_selectedShip)));
             TWN_SwitchScreen(1);
             if (trade->m_fleetShipIndex >= static_cast<int>(g_fleetCount) - 1)
                 button->SetEnabled(0);

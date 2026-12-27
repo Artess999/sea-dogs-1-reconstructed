@@ -137,10 +137,9 @@ int __fastcall STATUS_FindShipIndex(PLAYER *player)
 {
     if (!player)
         return -1;
-    CHEST_PLAYER_MODEL *model = (CHEST_PLAYER_MODEL *)player;
     for (int i = 0; i < g_data->m_shipCount; ++i)
     {
-        if (_strcmpi(g_data->m_ships[i].m_filename, model->m_model) == 0)
+        if (_strcmpi(g_data->m_ships[i].m_filename, player->m_ship.m_model) == 0)
             return i;
     }
     return -1;

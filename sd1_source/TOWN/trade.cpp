@@ -454,7 +454,7 @@ void TWN_TRADE::Show()
     BuildGoodsOverlay();
     TWN_BlitImage(static_cast<int>(m_screenSurface), static_cast<int>(m_backgroundSurface), 0, 0, 0);
     g_selectedShip = g_fleetShips[m_fleetShipIndex];
-    g_shipIndex = static_cast<dword>(TWN_FindShipIndex(g_selectedShip));
+    g_shipIndex = static_cast<dword>(TWN_FindShipIndex(reinterpret_cast<PLAYER *>(g_selectedShip)));
     if (!m_fleetShipIndex)
         static_cast<CButton *>(m_slotPrevShip.widget)->SetEnabled(0);
     static_cast<CButton *>(m_slotNextShip.widget)->SetEnabled(m_fleetShipIndex < static_cast<int>(g_fleetCount) - 1);

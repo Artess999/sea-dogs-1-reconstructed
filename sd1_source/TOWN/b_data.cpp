@@ -283,14 +283,14 @@ void WORLD_DATA::CheckAll()
         OutputDebugStringA(g_strErrorCheckIslandsXIdf);
 }
 
-int __fastcall TWN_FindShipIndex(const void *shipObject)
+int __fastcall TWN_FindShipIndex(PLAYER *shipObject)
 {
     if (!shipObject)
         return -1;
-    const TOWN_SHIP_MODEL_REF *ship = reinterpret_cast<const TOWN_SHIP_MODEL_REF *>(shipObject);
+    const PLAYER *ship = shipObject;
     for (int i = 0; i < g_worldData->m_shipCount; ++i)
     {
-        if (!_strcmpi(g_worldData->m_ships[i].m_filename, ship->filename))
+        if (!_strcmpi(g_worldData->m_ships[i].m_filename, ship->m_ship.m_model))
             return i;
     }
     return -1;

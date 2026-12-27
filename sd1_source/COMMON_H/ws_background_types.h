@@ -9,19 +9,6 @@
 #include "vapi.h"
 #include "service.h"
 
-// One textured vertex of a background quad (0x20 bytes).
-struct WS_BACKGROUND_QUAD
-{
-    float x;      // +0x00
-    float y;      // +0x04
-    float u;      // +0x08
-    float v;      // +0x0C
-    dword color;  // +0x10
-    dword back;   // +0x14
-    float x2;     // +0x18
-    float y2;     // +0x1C
-};
-
 // Common widget prefix: the id/counter fields the XWINDOWS manager uses to
 // identify and order the window objects. No new virtuals, so the v1 nine-slot
 // table is unchanged.
@@ -72,7 +59,7 @@ public:
     dword m_font;                   // +0x2F0
     char m_text[0x104];             // +0x2F4 .. +0x3F7
     dword m_border;                 // +0x3F8
-    WS_BACKGROUND_QUAD m_quad[48];  // +0x3FC .. +0x9FB
+    TEXTURED_FACE m_quad[48];       // +0x3FC .. +0x9FB
     float m_k;                      // +0x9FC
     long m_textOn;                  // +0xA00
     dword m_flags;                  // +0xA04

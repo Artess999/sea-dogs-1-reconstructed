@@ -22,14 +22,6 @@ struct CHEST_ITEM_DESC
     CControl *m_control;    // +0x1CC
 };
 
-// Overlay for the player ship-model string at +0x4F8. PLAYER in
-// STATUS.h declares m_model before unk_4D4, which would place it at +0x4D4.
-struct CHEST_PLAYER_MODEL
-{
-    byte unk_000[0x4F8];  // +0x000 .. +0x4F7
-    char m_model[0x20];   // +0x4F8 .. +0x517
-};
-
 class CSChest : public UI_PANEL
 {
 public:

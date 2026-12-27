@@ -249,11 +249,11 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
 - REA IDA disassembly of `TWN_FindShipIndex` (`0x1000a6c0`) and all its call
   sites (`TWN_TRADE::Show` `0x1000bbba`, `TWN_SHIPYARD::Show`,
   `TwnTradeButtonNotify`) shows the ship object in `ecx` with a plain `retn`;
-  the function is `__fastcall`, not `__cdecl`. Declared and defined it as
-  `int __fastcall TWN_FindShipIndex(const void *shipObject)` (`TOWN.h`,
-  `b_data.cpp`) and updated the catalogue SYMBOL to
-  `?TWN_FindShipIndex@@YIHPBX@Z`. `TWN_TRADE::Show` and `TWN_FindShipIndex`
-  are now both **100.00%**.
+  the function is `__fastcall`, not `__cdecl`. It takes the canonical
+  `PLAYER *shipObject` (`TOWN.h`, `b_data.cpp`) and reads
+  `ship->m_ship.m_model` at +0x4F8; the catalogue SYMBOL is
+  `?TWN_FindShipIndex@@YIHPAVPLAYER@@@Z`. `TWN_TRADE::Show` and
+  `TWN_FindShipIndex` are both **100.00%**.
 - Renamed the LIBRARY marker at `0x100124d0` from IDA's `__alloca_probe` to our
   PDB symbol `__chkstk`, closing the `<OFFSET1>` vs `__chkstk` probe-call diff
   in large-frame functions such as `TWN_TRADE::Show`.
@@ -2570,7 +2570,7 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   (`0x1000a6c0`), including the `return i` found path placed after the
   function epilogue (`0x100087bf`) and the `edi` index / `esi` offset /
   `ebx` filename-pointer register assignment. A file-local
-  `static __inline int __fastcall TWN_FindShipIndexLocal(const void *)` in
+  `static __inline int __fastcall TWN_FindShipIndexLocal(PLAYER *)` in
   `TOWN.cpp` reproduces that inlined shape exactly. The exported
   `TWN_FindShipIndex` stays in `b_data.cpp`: moving the real definition to
   `TOWN.cpp` perturbs the `/OPT:ICF` folded empty-body survivor names and
@@ -2609,5 +2609,10 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
 `TWN_GAME_SHIP` and `TWN_TRADE_SHIP_VIEW` were replaced by the canonical
 `COMMON_H` `PLAYER` class; the four `TWN_GAME_SHIP` methods remain in `ship.cpp`
 as `PLAYER::*` and the trade helpers return `PLAYER *`. `TOWN_SHIP_MODEL_REF`
-remains a small 0x5FC model-filename overlay used only by `TWN_FindShipIndex` /
-`TWN_FindShipIndexLocal` (not a ~0xA60 player view), so it is left local.
+was removed on 2026-12-28: `TWN_FindShipIndex` and `TWN_FindShipIndexLocal`
+take `PLAYER *` and compare `shipObject->m_ship.m_model` (+0x4F8), updating
+the exported symbol to `?TWN_FindShipIndex@@YIHPAVPLAYER@@@Z`. All 220 report
+rows (210/210 implemented, Accuracy/Progress 99.93%, `.text` parity `0x1854a`
+bytes on both sides, `datacmp` 862 variables / 0 issues) are unchanged against
+the pre-pass baseline (the function row keeps its exact matching with the
+renamed symbol).

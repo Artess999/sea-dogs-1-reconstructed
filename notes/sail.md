@@ -319,8 +319,11 @@ Changed rows: `0x1000b35e` ___crtGetStringTypeA, `0x1000b4a7` ___crtLCMapStringA
 
 Canonical `--nolib` and `_full` reports were regenerated after the parser boundary fix.
 
-## Shared 0x5C date block canonicalization (2026-12-27)
+## Shared 0x5C date block canonicalization (2026-12-28)
 
-`SAIL_TIME_OBJECT` stays module-local: it is an offset overlay with a 0xE8 prefix
-before minute/hour/day/month/year (not a same-start 0x5C calendar object and no
-vtable), so it is not a `GAME_DATE` view.
+`SAIL_TIME_OBJECT` was removed. The dispatch 0xBC5 result stored in
+`SAIL::m_timeObj` is the shared `PLAYER *`; its date fields are read through
+`m_timeObj->m_date.m_minute/m_hour/m_day/m_month/m_year` at PLAYER+0xE8..0xF8
+(`m_date` is at +0xB0). The `m_timeObj` member keeps its semantic time-object
+role; all 95 report rows, Accuracy/Progress 99.99%, `.text` parity `0xe5be`
+bytes on both sides, and `datacmp` 34 variables / 0 issues are unchanged.

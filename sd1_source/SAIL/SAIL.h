@@ -16,16 +16,6 @@
 #include "sound_api.h"
 #include "engine_views.h"
 
-struct SAIL_TIME_OBJECT
-{
-    byte pad_00[0xE8];      // +0x000 .. +0x0E7
-    unsigned int m_minute;  // +0x0E8
-    unsigned int m_hour;    // +0x0EC
-    unsigned int m_day;     // +0x0F0
-    unsigned int m_month;   // +0x0F4
-    unsigned int m_year;    // +0x0F8
-};
-
 struct SAIL_TARGET
 {
     byte pad_00[0x18];          // +0x000 .. +0x017
@@ -420,7 +410,7 @@ public:
     SERVICE *m_renderService;          // +0x1EC
     SOUND_API *m_soundService;         // +0x1F0
     COORDINATOR_API *m_coordinator;    // +0x1F4
-    SAIL_TIME_OBJECT *m_timeObj;       // +0x1F8
+    PLAYER *m_timeObj;                 // +0x1F8
     byte m_clothReleased;              // +0x1FC
     byte m_advanceRequested;           // +0x1FD
     byte pad_1FE[2];                   // +0x1FE .. +0x1FF

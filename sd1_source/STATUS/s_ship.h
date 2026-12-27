@@ -15,28 +15,6 @@ void __fastcall LoadTextFromFile(char *fileName, void *buffer,
                                  unsigned int elementSize);             // 0x10012E90
 void __fastcall STATUS_EditTextCallback(CEdit *edit, UI_PANEL *panel);  // 0x100068C0
 
-// ---------------------------------------------------------------------------
-// Player fields the ship panel reads.  PLAYER in STATUS.h does not
-// expose the ship-name / weapon-array offsets at their physical positions, so
-// this view carries the named fields; offsets follow the reference exactly.
-// ---------------------------------------------------------------------------
-struct STATUS_PLAYER_SHIP_VIEW
-{
-    byte unk_000[0x4D8];    // +0x000 .. +0x4D7
-    char m_shipName[0x20];  // +0x4D8 .. +0x4F7
-    char m_model[0x20];     // +0x4F8 .. +0x517
-    int m_hullMax;          // +0x518
-    int m_hullCur;          // +0x51C
-    float m_hullRatio;      // +0x520
-    byte unk_524[0x30];     // +0x524 .. +0x553
-    int m_weaponIndex;      // +0x554
-    byte unk_558[0x298];    // +0x558 .. +0x7EF
-    int m_maxRig;           // +0x7F0
-    float m_curRig;         // +0x7F4
-    float m_rigRatio;       // +0x7F8
-    int m_rigDamage[16];    // +0x7FC .. +0x83B
-};
-
 // One ShipYard weapon row (0x194 bytes).
 struct STATUS_WEAPON_INFO
 {

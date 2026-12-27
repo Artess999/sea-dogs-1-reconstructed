@@ -397,7 +397,7 @@ void TWN_SHIPYARD::Show()
     }
 
     g_selectedShip = g_fleetShips[m_fleetIndex];
-    g_shipIndex = static_cast<dword>(TWN_FindShipIndex(g_selectedShip));
+    g_shipIndex = static_cast<dword>(TWN_FindShipIndex(reinterpret_cast<PLAYER *>(g_selectedShip)));
 
     if (m_fleetIndex == 0)
         static_cast<CButton *>(m_buttonSlots[10].widget)->SetEnabled(0);
@@ -1331,7 +1331,7 @@ void __fastcall TWN_ShipyardButtonNotify(CButton *button, TWN_SHIPYARD *self)
             {
                 int index = --shipyard->m_fleetIndex;
                 g_selectedShip = g_fleetShips[index];
-                g_shipIndex = static_cast<dword>(TWN_FindShipIndex(g_selectedShip));
+                g_shipIndex = static_cast<dword>(TWN_FindShipIndex(reinterpret_cast<PLAYER *>(g_selectedShip)));
                 if (shipyard->m_fleetIndex == 0)
                     button->SetEnabled(0);
                 TWN_SwitchScreen(2);
@@ -1342,7 +1342,7 @@ void __fastcall TWN_ShipyardButtonNotify(CButton *button, TWN_SHIPYARD *self)
             {
                 int index = ++shipyard->m_fleetIndex;
                 g_selectedShip = g_fleetShips[index];
-                g_shipIndex = static_cast<dword>(TWN_FindShipIndex(g_selectedShip));
+                g_shipIndex = static_cast<dword>(TWN_FindShipIndex(reinterpret_cast<PLAYER *>(g_selectedShip)));
                 TWN_SwitchScreen(2);
                 if (shipyard->m_fleetIndex >= static_cast<int>(g_fleetCount) - 1)
                     button->SetEnabled(0);

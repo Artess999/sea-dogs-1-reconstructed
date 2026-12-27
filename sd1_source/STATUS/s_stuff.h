@@ -3,30 +3,6 @@
 
 #include "STATUS.h"
 
-// Named view of the shared player record at the offsets CSStuff accesses
-// outside the fields declared on PLAYER in STATUS.h.
-struct STUFF_PLAYER_VIEW
-{
-    byte unk_000[0x84];     // +0x000 .. +0x083
-    int m_nextRank;         // +0x084 experience required for next rank (next rank display)
-    byte unk_088[0xF0];     // +0x088 .. +0x177
-    char m_officerName[0x20];  // +0x178 .. +0x197 (officer name text)
-    char m_fireMessage[0x20];  // +0x198 .. +0x1B7 (fire message text)
-    byte unk_1B8[0x14];     // +0x1B8 .. +0x1CB
-    int m_rankNum;          // +0x1CC rank number
-    int m_experience;       // +0x1D0 experience points (experience display)
-    int m_gold;             // +0x1D4
-    byte unk_1D8[0x200];    // +0x1D8 .. +0x3D7
-    int m_reputationScore;  // +0x3D8
-    int unk_3DC;            // +0x3DC
-    int m_freeSkillPoints;  // +0x3E0
-    byte unk_3E4[0xC4];     // +0x3E4 .. +0x4A7
-    int m_locationType;     // +0x4A8
-};
-
-// The current tavern/port record referenced at 0x10025ED0.
-typedef STATUS_TAVERN_INFO STUFF_TAVERN_INFO;
-
 class CSStuff : public UI_PANEL
 {
 public:
@@ -137,6 +113,6 @@ void __fastcall STATUS_EditTextCallback(CEdit *edit,
 int __fastcall STATUS_FindShipIndex(PLAYER *player);         // 0x10006CF0
 
 // Module globals introduced by s_stuff.cpp.
-extern STUFF_TAVERN_INFO *g_tavernInfo;  // 0x10025ED0
+extern STATUS_TAVERN_INFO *g_tavernInfo;  // 0x10025ED0
 
 #endif

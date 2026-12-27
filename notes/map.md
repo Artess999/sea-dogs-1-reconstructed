@@ -3369,3 +3369,13 @@ The independent boundary audit (`docs/parser-boundary-audit-2026-12-26.md`; full
 Changed rows: `0x100015e0` CMainMap::CMainMap, `0x10001700` CMainMap::SaveAllFiles, `0x10001b60` CMainMap::~CMainMap, `0x10001c30` CMainMap::LoadFlags, `0x10001d30` CMainMap::Init, `0x10002a00` CMainMap::UpdateIslandsLayer, `0x10002ba0` CMainMap::LoadPatterns, `0x10002f90` CMainMap::LoadMessages (+44 more; see report).
 
 Canonical `--nolib` and `_full` reports were regenerated after the parser boundary fix.
+
+## MAP_PLAYER_FLEET_SUB removed (2026-12-28)
+
+`MAP_PLAYER_FLEET_SUB` was replaced by the canonical `PLAYER` class in
+`CalculateOurEnemyHP` (`m_ship.m_hullMax` at +0x518), `CalculateCrewSalary`
+(`m_profile.m_items[0]` at +0x1D4, `m_ship.m_crewCur` at +0x52C, `m_slot` at
++0xA3C) and `PLAYER::GetSkill` (`m_block.m_stats[index]` at +0x83C). All 208
+report rows (199/199 implemented, Accuracy/Progress 99.89%, `.text` parity
+`0x1912a` bytes on both sides, `datacmp` 749 variables / 0 issues) are unchanged
+against the pre-pass baseline.

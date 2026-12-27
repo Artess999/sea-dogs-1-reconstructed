@@ -46,7 +46,7 @@ reports it as one `unknown` body.
 ## Shared declarations vs reference implementations
 
 `WS_BACKGROUND` class layout/vtable is shared with `XWINDOWS` via
-`COMMON_H/ws_background_types.h` (`WS_BACKGROUND_QUAD` is the 0x20-byte quad used directly by both modules). The bodies remain per-module
+`COMMON_H/ws_background_types.h` (`TEXTURED_FACE` is the 0x20-byte quad used directly by both modules). The bodies remain per-module
 because the reference binaries differ: this module handles 11 message cases
 (0x385..0x39A, including 0x389/0x399/0x39A) and loads `fonts\_font12h.tf` via
 v16; XWINDOWS handles only 0x385..0x398 (8 cases) and has no font load. The
@@ -89,7 +89,7 @@ therefore counts: 90.25 -> 90.39 (and 90.58 after the band pass).
 | +0x2F0 | `m_font` (`fonts\_font12h.tf` + `fonts\_font12.tff`) |
 | +0x2F4 | `char m_text[0x104]` |
 | +0x3F8 | `m_border` (`sle\border.tf`) |
-| +0x3FC | `WS_BACKGROUND_QUAD m_quad[48]` (0x600) |
+| +0x3FC | `TEXTURED_FACE m_quad[48]` (0x600) |
 | +0x9FC | `float m_k` (0.0027) |
 | +0xA00 | `m_textOn` |
 | +0xA04 | `m_flags` |
@@ -98,10 +98,10 @@ therefore counts: 90.25 -> 90.39 (and 90.58 after the band pass).
 | +0xA10 | `m_enabled` (1 in `CreateEntity`) |
 | +0xA14 | `m_widget` (`v13(0)`) |
 
-`WS_FACE` is `{x, y, u, v, color, back, a, b}`: the colour loop writes u at
+`TEXTURED_FACE` is `{x, y, u, v, color, back, a, b}`: the colour loop writes u at
 +0x08 and v at +0x0C, `QuadBand` writes x/y at +0x00/+0x04, `Faces` writes a/b at
-+0x18/+0x1C. `WS_BACKGROUND_QUAD` has the same first six fields and two more corner floats
-at +0x18/+0x1C.
++0x18/+0x1C, and the band quads use the same canonical type with `.a`/`.b` for
++0x18/+0x1C (formerly `x2`/`y2`).
 
 ## What the module adds over the V-family
 
@@ -157,7 +157,7 @@ at +0x18/+0x1C.
    cases 0-3 use `band_w`, cases 4-7 use inline `(float)m_width * m_k` for the
    `r.right`/`r.bottom` corner fields (the reference recomputes width*k after
    the `floor(bottom-top)` call, W1 vs W2), and the quad stores are grouped like
-   `QuadInit` (`x2`-style three x, three y, three x, three y). Tried and
+   `QuadInit` (`a`/`b` three x, three y, three x, three y). Tried and
    rejected by score: single `band_w` everywhere (47.37), all-inline width
    (44.36), separate four `band_w`/`band_h`/`band_w2`/`band_h2` locals
    (46.55, matches the two-slot W stores but loses the loop register coloring),
@@ -174,8 +174,8 @@ at +0x18/+0x1C.
    reference body is byte-identical to the XWINDOWS copy, so the XWINDOWS
    source shape closes it too: `RECT_F base` zeroed through
    `memset(&base, 0, sizeof(base))`, `base.right`/`base.bottom` set to `0.25f`,
-   per-case `rect = base` copies, and the 12 tail stores grouped as three `x2`,
-   three `y2`, three `x2`, three `y2`.
+   per-case `rect = base` copies, and the 12 tail stores grouped as three `a`,
+   three `b`, three `a`, three `b` fields (0x18/0x1C corners).
 
 ## Init closure (2026-12-23)
 

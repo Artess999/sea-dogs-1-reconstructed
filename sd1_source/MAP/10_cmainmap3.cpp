@@ -576,8 +576,8 @@ void CMainMap::CalculateOurEnemyHP(long *our_hp, long *enemy_hp)
         {
             if (g_player->m_children[i])
             {
-                MAP_PLAYER_FLEET_SUB *sub = (MAP_PLAYER_FLEET_SUB *)g_player->m_children[i];
-                our_total += sub->unk_518;
+                PLAYER *sub = g_player->m_children[i];
+                our_total += sub->m_ship.m_hullMax;
             }
         }
         if (our_hp)

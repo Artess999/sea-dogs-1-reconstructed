@@ -113,24 +113,6 @@ public:
     byte unk_54[0x30];  // +0x54
 };
 
-// ---------------------------------------------------------------------------
-// Player state object referenced through MAP::m_owner (0x10055A0C).
-// ---------------------------------------------------------------------------
-struct MAP_PLAYER_FLEET_SUB
-{
-    byte pad_000[0x1D4];  // +0x000
-    int unk_1D4;          // +0x1D4
-    byte pad_1D8[0x340];  // +0x1D8
-    int unk_518;          // +0x518
-    byte pad_51C[0x10];   // +0x51C
-    int unk_52C;          // +0x52C
-    byte pad_530[0x30C];  // +0x530
-    int unk_83C[9];       // +0x83C .. +0x85F
-    int unk_860;          // +0x860
-    byte pad_864[0x1D8];  // +0x864
-    int unk_A3C;          // +0xA3C
-};
-
 struct MAP_PLAYER_TIME
 {
     byte pad_000[0x04];  // +0x00

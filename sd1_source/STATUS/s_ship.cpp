@@ -239,21 +239,21 @@ void CSShip::Start()
         if (g_partyCount == 1)
             m_buttons[7].m_control->SetEnabled(0);
 
-        STATUS_PLAYER_SHIP_VIEW *player = (STATUS_PLAYER_SHIP_VIEW *)g_partyPlayer;
+        PLAYER *player = g_partyPlayer;
         float weaponFraction = 0.0625f;
         float rigScale = 1.0666667f;
-        player->m_hullRatio = (float)player->m_hullCur / (float)player->m_hullMax;
-        m_hullPercent = (int)(player->m_hullRatio * g_percentScale + g_half);
+        player->m_ship.m_hullRatio = (float)player->m_ship.m_hullCur / (float)player->m_ship.m_hullMax;
+        m_hullPercent = (int)(player->m_ship.m_hullRatio * g_percentScale + g_half);
 
-        if (player->m_maxRig <= 0)
-            player->m_maxRig = 16;
+        if (player->m_rig.m_maxRig <= 0)
+            player->m_rig.m_maxRig = 16;
         float total = g_zeroFloat;
-        for (int iWeapon = 0; iWeapon < player->m_maxRig; ++iWeapon)
+        for (int iWeapon = 0; iWeapon < player->m_rig.m_maxRig; ++iWeapon)
         {
             float value = g_zeroFloat;
             for (int iBit = 0; iBit < 32; ++iBit)
             {
-                if (((player->m_rigDamage[iWeapon] >> iBit) & 1) == 0)
+                if (((player->m_rig.m_rigDamage[iWeapon] >> iBit) & 1) == 0)
                     value = value + g_oneFloat;
             }
             value = (value * g_riggingBitScale - weaponFraction) * rigScale;
@@ -261,10 +261,10 @@ void CSShip::Start()
                 value = g_zeroFloat;
             total = total + value;
         }
-        m_rigPercent = (int)(total / (float)player->m_maxRig * g_percentScale + g_half);
+        m_rigPercent = (int)(total / (float)player->m_rig.m_maxRig * g_percentScale + g_half);
 
         BlitImageAuto(m_canvasSurface, m_backgroundSurface, 0, 0, 0);
-        m_editShipName->SetText(((STATUS_PLAYER_SHIP_VIEW *)g_partyPlayer)->m_shipName);
+        m_editShipName->SetText(g_partyPlayer->m_ship.m_shipName);
         m_editShipName->SetInputEnabled(g_partyIndex == 0);
         m_wrapper->SelectWidget(m_editShipName);
         m_editShipName->m_activeLine = 0;
@@ -323,21 +323,18 @@ void CSShip::DrawInfo()
         sprintf(buffer, g_strFormatPercent_57, m_rigPercent);
         m_editRigPercent->SetText(buffer);
 
-        sprintf(buffer, g_strFormatParenFraction, ((STATUS_PLAYER_SHIP_VIEW *)g_partyPlayer)->m_hullCur,
-                ship->m_hitpoint, m_textHP);
+        sprintf(buffer, g_strFormatParenFraction, g_partyPlayer->m_ship.m_hullCur, ship->m_hitpoint, m_textHP);
         m_editHullHP->SetText(buffer);
 
-        if (((STATUS_PLAYER_SHIP_VIEW *)g_partyPlayer)->m_curRig <= g_zeroFloat
-            || ((STATUS_PLAYER_SHIP_VIEW *)g_partyPlayer)->m_maxRig <= 0)
+        if (g_partyPlayer->m_rig.m_curRig <= g_zeroFloat || g_partyPlayer->m_rig.m_maxRig <= 0)
         {
             sprintf(buffer, g_strFormatParenFraction_1, 650 * m_rigPercent / 100, 650, m_textHP);
         }
         else
         {
-            int curRig = (int)(((STATUS_PLAYER_SHIP_VIEW *)g_partyPlayer)->m_maxRig
-                               * ((STATUS_PLAYER_SHIP_VIEW *)g_partyPlayer)->m_rigRatio * g_percentScale);
-            sprintf(buffer, g_strFormatParenFraction_0, curRig,
-                    (int)(((STATUS_PLAYER_SHIP_VIEW *)g_partyPlayer)->m_maxRig * g_percentScale), m_textHP);
+            int curRig = (int)(g_partyPlayer->m_rig.m_maxRig * g_partyPlayer->m_rig.m_rigRatio * g_percentScale);
+            sprintf(buffer, g_strFormatParenFraction_0, curRig, (int)(g_partyPlayer->m_rig.m_maxRig * g_percentScale),
+                    m_textHP);
         }
         m_editRigHP->SetText(buffer);
 
@@ -346,8 +343,7 @@ void CSShip::DrawInfo()
         g_path->GetText(g_strSShip_50, g_strKeyRigRepair0, m_rigRepairText0);
         g_path->GetText(g_strSShip_51, g_strKeyRigRepair1, m_rigRepairText1);
 
-        const char *leakText =
-            (((STATUS_PLAYER_SHIP_VIEW *)g_partyPlayer)->m_hullRatio < g_half) ? m_textLeaking : g_shipNoLeakText;
+        const char *leakText = (g_partyPlayer->m_ship.m_hullRatio < g_half) ? m_textLeaking : g_shipNoLeakText;
         m_editLeaking->SetText(leakText);
         m_editMastBroken->SetText(g_shipNoMastBrokenText);
 
@@ -359,7 +355,7 @@ void CSShip::DrawInfo()
             backCannons += g_data->m_ships[g_partyShipIndex].m_cannonback[iCannon];
         }
 
-        int selectedWeapon = ((STATUS_PLAYER_SHIP_VIEW *)g_partyPlayer)->m_weaponIndex;
+        int selectedWeapon = g_partyPlayer->m_ship.m_weaponIndex;
         m_editCannon->SetText(m_weapons[selectedWeapon].m_text);
         BlitImage(m_canvasSurface, m_weapons[selectedWeapon].m_image, &m_cannonRect, 0, 0, 0);
 
@@ -610,7 +606,7 @@ void __fastcall CSShip::EditShipNameCallback(CEdit *e, char *Temp)
 
         if (g_partyIndex == 0)
         {
-            strncpy(((STATUS_PLAYER_SHIP_VIEW *)g_player)->m_shipName, e->m_text, 0x1F);
+            strncpy(g_player->m_ship.m_shipName, e->m_text, 0x1F);
         }
 
         int centerY = e->m_rect.top + (e->m_rect.bottom - e->m_rect.top) / 2;
