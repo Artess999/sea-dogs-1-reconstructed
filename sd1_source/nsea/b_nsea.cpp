@@ -1223,39 +1223,46 @@ void NSEA::AddColumnCorrection(NSEA_VERTEX *verts, int x, int z, int cells, int 
 
 void NSEA::AddCornerVertex(NSEA_VERTEX *vert, int x, int z, int lod)
 {
-    int layer = 0;
-    int level = lod;
-    NSEA_GRID_CELL **gridBase = &m_lods[0].m_grids[0];
-    NSEA_GRID_CELL **gridLevel = gridBase + lod;
     vert->pos.y = m_origin.y;
     vert->normal.z = 0.0f;
     vert->normal.x = 0.0f;
+    int layer = 0;
+    int level = lod;
+    NSEA_GRID_CELL **gridBase = &m_lods[0].m_grids[0];
+    NSEA_GRID_CELL **gridLevel = &m_lods[0].m_grids[lod];
+    NSEA_GRID_CELL *grid;
     do
     {
         if (lod < layer + 5)
         {
             if (lod >= layer)
             {
+                grid = *gridLevel;
                 int dim = m_baseGrid >> level;
                 int mask = dim - 1;
-                vert->pos.y += (*gridLevel)[(mask & x) + (mask & z) * dim].m_height.m_re;
-                vert->normal.x += (*gridLevel)[(mask & x) + (mask & z) * dim].m_normal.m_re;
-                vert->normal.z += (*gridLevel)[(mask & x) + (mask & z) * dim].m_normal.m_im;
+                float height = grid[(mask & x) + (mask & z) * dim].m_height.m_re;
+                vert->pos.y += height;
+                vert->normal.x += grid[(mask & x) + (mask & z) * dim].m_normal.m_re;
+                vert->normal.z += grid[(mask & x) + (mask & z) * dim].m_normal.m_im;
             }
             else
             {
-                int shift = layer - lod;
+                grid = *gridBase;
                 int dim = m_baseGrid;
+                int shift = layer - lod;
+                int xs = x >> shift;
+                int zs = z >> shift;
                 int mask = dim - 1;
-                vert->pos.y += (*gridBase)[(mask & (x >> shift)) + (mask & (z >> shift)) * dim].m_height.m_re;
-                vert->normal.x += (*gridBase)[(mask & (x >> shift)) + (mask & (z >> shift)) * dim].m_normal.m_re;
-                vert->normal.z += (*gridBase)[(mask & (x >> shift)) + (mask & (z >> shift)) * dim].m_normal.m_im;
+                float height = grid[(mask & xs) + (mask & zs) * dim].m_height.m_re;
+                vert->pos.y += height;
+                vert->normal.x += grid[(mask & xs) + (mask & zs) * dim].m_normal.m_re;
+                vert->normal.z += grid[(mask & xs) + (mask & zs) * dim].m_normal.m_im;
             }
         }
         ++layer;
+        gridLevel += sizeof(NSEA_LOD) / sizeof(NSEA_GRID_CELL *) - 1;
         --level;
         gridBase += sizeof(NSEA_LOD) / sizeof(NSEA_GRID_CELL *);
-        gridLevel += sizeof(NSEA_LOD) / sizeof(NSEA_GRID_CELL *) - 1;
     } while (layer < 4);
 }
 
