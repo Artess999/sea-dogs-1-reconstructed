@@ -79,19 +79,26 @@ struct SPRITE_TRAIL_VERTEX
 
 #pragma pack(pop)
 
-// Position/normal/uv vertex used by AlphaBlender and DAMAGE.
-struct MESH_VERTEX
+// Position/uv/normal vertex shared by the engine geometry mesh queries,
+// AlphaBlender and DAMAGE (0x28 bytes).
+struct Vertex3DF
 {
-    float x;
-    float y;
-    float z;
-    float u;
-    float v;
-    dword diffuse;
-    dword specular;
-    float nx;
-    float ny;
-    float nz;
+    float x;         // +0x00
+    float y;         // +0x04
+    float z;         // +0x08
+    float u;         // +0x0C
+    float v;         // +0x10
+    dword diffuse;   // +0x14
+    dword specular;  // +0x18
+    float nx;        // +0x1C
+    float ny;        // +0x20
+    float nz;        // +0x24
+};
+
+// Triangle slot descriptor (three vertex indices).
+struct Triangle3DF
+{
+    unsigned short indices[3];
 };
 
 #endif

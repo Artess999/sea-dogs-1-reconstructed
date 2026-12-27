@@ -483,7 +483,7 @@ public:
     ~SERVER();          // 0x41e760
 
     MCIERROR PlayMovie(const char *fileName);                                   // 0x41e7a0
-    dword ProcessSystemMessages_Direct(dword msg, dword wParam, dword lParam);  // 0x41e820
+    dword ProcessSystemMessages_Direct(DWORD Msg, DWORD wParam, DWORD lParam);  // 0x41e820
     int HardwareRestart();                                                      // 0x41ef10
     int Init(HWND hwnd);                                                        // 0x41f390
     void Realize();                                                             // 0x420120
@@ -874,7 +874,7 @@ class GEOMETRY
 public:
     GEOMETRY();
     ~GEOMETRY();
-    int LoadFile(const char *fname, long pos);
+    int LoadFile(char *fname, long pos);
 
     int m_count;                           // +0x0000
     int m_cacheLimit;                      // +0x0004
@@ -1446,8 +1446,8 @@ public:
     int GetFreeVideoMemory();
     void InitTextureCache();
     int ReleaseTextures();
-    int CreateTexture(const char *uni_name, int, int width, int height, int format, int *outDataIndex);
-    int CreateTexture(const char *fname);
+    int CreateTexture(char *uni_name, int, int width, int height, int format, int *outDataIndex);
+    int CreateTexture(char *fname);
     struct _DDSURFACEDESC2 *GetTextureDesc(int index);
 
     byte m_unk_0004[0x0008];  // +0x000004 .. +0x00000B (vptr at +0)

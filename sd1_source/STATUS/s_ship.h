@@ -11,8 +11,8 @@
 int __fastcall STATUS_FindShipIndex(STATUS_PLAYER *player);    // 0x10006CF0
 int __fastcall STATUS_CalcCargoWeight(STATUS_PLAYER *player);  // 0x10006E80
 void __fastcall STATUS_ScaleRect(RECT *rect);                  // 0x10012BA0
-void __fastcall STATUS_LoadTextFromFile(char *fileName, void *buffer,
-                                        unsigned int elementSize);      // 0x10012E90
+void __fastcall LoadTextFromFile(char *fileName, void *buffer,
+                                 unsigned int elementSize);             // 0x10012E90
 void __fastcall STATUS_EditTextCallback(CEdit *edit, UI_PANEL *panel);  // 0x100068C0
 
 // ---------------------------------------------------------------------------
@@ -77,9 +77,9 @@ public:
     virtual dword ProcessMessage(dword iMsg, dword wParam, dword lParam);
 
     void DrawInfo();
-    static void __fastcall ButtonCallback(CButton *b, CSShip *Temp);
-    static void __fastcall EditHelpCallback(CEdit *e, CSShip *Temp);
-    static void __fastcall EditShipNameCallback(CEdit *e, CSShip *Temp);
+    static void __fastcall ButtonCallback(CButton *b, char *Temp);
+    static void __fastcall EditHelpCallback(CEdit *e, char *Temp);
+    static void __fastcall EditShipNameCallback(CEdit *e, char *Temp);
 
     char m_textGold[0x100];                      // +0x060 .. +0x15F
     char m_textLeaking[0x100];                   // +0x160 .. +0x25F

@@ -450,16 +450,17 @@ void CLogBook::NewPage(long delta)
 }
 
 // 0x10002650
-void __fastcall CLogBook::ButtonCallback(CButton *b, CLogBook *Temp)
+void __fastcall CLogBook::ButtonCallback(CButton *b, char *Temp)
 {
     try
     {
+        CLogBook *self = (CLogBook *)Temp;
         int clicked = (b->m_result == 1);
         int count = b->m_dragStep;
         b->m_dragStep = 0;
         b->m_result = 0;
 
-        BlitImageAuto(Temp->m_canvasSurface, Temp->m_buttons[b->m_id].m_surfaces[b->m_state], b->m_rect.left,
+        BlitImageAuto(self->m_canvasSurface, self->m_buttons[b->m_id].m_surfaces[b->m_state], b->m_rect.left,
                       b->m_rect.top, 1);
 
         if (clicked || count)
@@ -471,11 +472,11 @@ void __fastcall CLogBook::ButtonCallback(CButton *b, CLogBook *Temp)
                     break;
                 case 6:
                     if (count)
-                        Temp->NewPage(2 * count);
+                        self->NewPage(2 * count);
                     break;
                 case 7:
                     if (count)
-                        Temp->NewPage(-2 * count);
+                        self->NewPage(-2 * count);
                     break;
                 case 2:
                     STATUS_SwitchScreen(1);
@@ -493,7 +494,7 @@ void __fastcall CLogBook::ButtonCallback(CButton *b, CLogBook *Temp)
                     break;
             }
         }
-        Temp->m_redraw = 1;
+        self->m_redraw = 1;
     }
     catch (int errorCode)
     {
@@ -509,14 +510,15 @@ void __fastcall CLogBook::ButtonCallback(CButton *b, CLogBook *Temp)
 }
 
 // 0x100027B0
-void __fastcall CLogBook::EditHelpCallback(CEdit *e, CLogBook *Temp)
+void __fastcall CLogBook::EditHelpCallback(CEdit *e, char *Temp)
 {
     try
     {
-        Temp->m_redraw = 1;
+        CLogBook *self = (CLogBook *)Temp;
+        self->m_redraw = 1;
         RECT rc = e->m_rect;
         rc.right = (int)(g_editHelpExtraWidth * g_scaleXBase + rc.right);
-        BlitRect(Temp->m_canvasSurface, Temp->m_backgroundSurface, &rc, 0, 0, 0);
+        BlitRect(self->m_canvasSurface, self->m_backgroundSurface, &rc, 0, 0, 0);
 
         g_uiFont->m_hasAvg = 1;
         g_uiFont->m_avgR = 0xEF;
@@ -533,7 +535,7 @@ void __fastcall CLogBook::EditHelpCallback(CEdit *e, CLogBook *Temp)
                 len = 0x3FF;
             strncpy(buffer, e->m_lines[i].start, len);
             buffer[len] = 0;
-            STATUS_DrawText(g_uiFont, e->m_fontName, e->m_fontSize, Temp->m_canvasSurface, e->m_rect.left,
+            STATUS_DrawText(g_uiFont, e->m_fontName, e->m_fontSize, self->m_canvasSurface, e->m_rect.left,
                             e->m_rect.top + (i - e->m_topLine) * e->m_lineHeight, 0, 1, e->m_color, g_strFormatStr,
                             buffer);
         }

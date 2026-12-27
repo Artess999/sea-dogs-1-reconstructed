@@ -36,7 +36,8 @@ long ENGINE_CORE_API::BindTextureSlot(dword slot, dword textureIndex)
 
 long ENGINE_CORE_API::LoadTextureResource(dword fileName)
 {
-    return (long)lpContext->CreateTexture((const char *)fileName);
+    char *textureName = (char *)fileName;
+    return (long)lpContext->CreateTexture(textureName);
 }
 
 ENGINE_CONTEXT_SLOT *ENGINE_CORE_API::GetContextSlot(dword index)

@@ -323,7 +323,7 @@ ENGINE_ENTITY *LAYER::GetEntity(int handle)
     return m_entities[m_handleMap[handle]];
 }
 
-BOOL LAYER::_DeleteEntity(int Id, int free_entity_memory)
+BOOL LAYER::_DeleteEntity(long Id, BOOL free_entity_memory)
 {
     try
     {
@@ -381,7 +381,8 @@ BOOL LAYER::_DeleteEntity(int Id, int free_entity_memory)
                 }
             }
             int eventData = entityId;
-            ProcessEvent(2, 4, &eventData);
+            BYTE *eventDataPtr = (BYTE *)&eventData;
+            ProcessEvent(2, 4, eventDataPtr);
         }
 
         ENGINE_ENTITY *entity = m_entities[slotIndex];
@@ -649,7 +650,8 @@ done:
         int handleVar = entity->m.m_id;
         if (initArg != 0)
             entity->ProcessMessage((LPBYTE)initArg);
-        ProcessEvent(1, 4, &handleVar);
+        BYTE *handleData = (BYTE *)&handleVar;
+        ProcessEvent(1, 4, handleData);
         return m_entities[slotIndex]->m.m_id;
     }
     catch (char *errorText)
@@ -685,11 +687,12 @@ int LAYER::AppendStream(const ENGINE_STREAM_PACKET *packet)
     return 1;
 }
 
-int LAYER::Transfer_Message(ENGINE_SERVER_MESSAGE *pTemp)
+int LAYER::Transfer_Message(BYTE *pTemp)
 {
     try
     {
-        ENGINE_STREAM_PACKET packet = *(const ENGINE_STREAM_PACKET *)pTemp;
+        const ENGINE_STREAM_PACKET *packetData = (const ENGINE_STREAM_PACKET *)pTemp;
+        ENGINE_STREAM_PACKET packet = *packetData;
         int type = (int)packet.m_destination;
 
         ENGINE_ENTITY *entity = 0;
@@ -717,7 +720,7 @@ int LAYER::Transfer_Message(ENGINE_SERVER_MESSAGE *pTemp)
                 return ExecuteServerMessage(pTemp);
             case 3:
                 if (m_exclusiveEntity != 0)
-                    return m_exclusiveEntity->ProcessMessage((LPBYTE)pTemp);
+                    return m_exclusiveEntity->ProcessMessage(pTemp);
                 break;
             case 4:
             {
@@ -729,7 +732,7 @@ int LAYER::Transfer_Message(ENGINE_SERVER_MESSAGE *pTemp)
                     {
                         ENGINE_ENTITY *entity = m_entities[m_handleMap[id]];
                         if (entity != 0)
-                            return entity->ProcessMessage((LPBYTE)pTemp);
+                            return entity->ProcessMessage(pTemp);
                     }
                 }
                 break;
@@ -743,7 +746,7 @@ int LAYER::Transfer_Message(ENGINE_SERVER_MESSAGE *pTemp)
                     {
                         ENGINE_ENTITY *entity = m_entities[m_handleMap[type]];
                         if (entity != 0)
-                            return entity->ProcessMessage((LPBYTE)pTemp);
+                            return entity->ProcessMessage(pTemp);
                     }
                 }
                 break;
@@ -764,20 +767,22 @@ int LAYER::Transfer_Message(ENGINE_SERVER_MESSAGE *pTemp)
     }
 }
 
-int LAYER::ExecuteServerMessage(ENGINE_SERVER_MESSAGE *pMData)
+int LAYER::ExecuteServerMessage(BYTE *pMData)
 {
     try
     {
-        ENGINE_STREAM_PACKET header = *(const ENGINE_STREAM_PACKET *)pMData;
+        const ENGINE_STREAM_PACKET *messageHeader = (const ENGINE_STREAM_PACKET *)pMData;
+        ENGINE_STREAM_PACKET header = *messageHeader;
         // Cursor at m_length; the payload cases advance it past the length word.
-        dword *pData = &pMData->m_length;
+        ENGINE_SERVER_MESSAGE *message = (ENGINE_SERVER_MESSAGE *)pMData;
+        dword *pData = &message->m_length;
         // Keep the case order: VC6 emits the switch blocks in source order.
         switch (header.m_message)
         {
             case 16:
             {
                 for (int i = 0; i < m_entityCount; ++i)
-                    m_entities[i]->ProcessMessage((LPBYTE)pMData);
+                    m_entities[i]->ProcessMessage(pMData);
                 break;
             }
             case 34:
@@ -804,7 +809,7 @@ int LAYER::ExecuteServerMessage(ENGINE_SERVER_MESSAGE *pMData)
                 {
                     ENGINE_ENTITY *entity = m_entities[i];
                     if (entity->m.m_serviceId == serviceId)
-                        entity->ProcessMessage((LPBYTE)pMData);
+                        entity->ProcessMessage(pMData);
                 }
                 break;
             }
@@ -854,7 +859,8 @@ signed int LAYER::ProcessMessages()
                 int size = header.m_size;
                 result += size;
                 int next = result;
-                Transfer_Message((ENGINE_SERVER_MESSAGE *)packet);
+                BYTE *messageData = (BYTE *)packet;
+                Transfer_Message(messageData);
                 result = m_processAbort;
                 if (result)
                     goto cleanup;
@@ -1143,7 +1149,8 @@ void LAYER::SetExclusiveEntity(int mode, const char *name)
         strcpy(m_moduleName, g_strNoneAlt);
     }
     int eventMode = mode;
-    ProcessEvent(4, 4, &eventMode);
+    BYTE *eventModePtr = (BYTE *)&eventMode;
+    ProcessEvent(4, 4, eventModePtr);
     m_layerMode = mode;
 }
 
@@ -1307,7 +1314,7 @@ int LAYER::RemoveEvent(int handle)
     return 0;
 }
 
-void LAYER::ProcessEvent(long event_code, long event_data_size, int *event_data_PTR)
+void LAYER::ProcessEvent(long event_code, long event_data_size, BYTE *event_data_PTR)
 {
     try
     {
@@ -1327,7 +1334,8 @@ void LAYER::ProcessEvent(long event_code, long event_data_size, int *event_data_
                     {
                         case 1:
                         {
-                            ENGINE_ENTITY *entity = FindEntityInline(*event_data_PTR);
+                            int *eventValue = (int *)event_data_PTR;
+                            ENGINE_ENTITY *entity = FindEntityInline(*eventValue);
                             if (entity != 0 && (entity->m_words[fieldIndex] & m_events[i].m_mask) != 0)
                             {
                                 m_baseApi.Send_Message(0x15, m_events[i].m_entityHandle, 1, g_strLetterSAlt1,
@@ -1337,7 +1345,8 @@ void LAYER::ProcessEvent(long event_code, long event_data_size, int *event_data_
                         }
                         case 2:
                         {
-                            ENGINE_ENTITY *entity = FindEntityInline(*event_data_PTR);
+                            int *eventValue = (int *)event_data_PTR;
+                            ENGINE_ENTITY *entity = FindEntityInline(*eventValue);
                             if (entity != 0 && (entity->m_words[fieldIndex] & m_events[i].m_mask) != 0)
                             {
                                 m_baseApi.Send_Message(0x15, m_events[i].m_entityHandle, 2, g_strLetterSAlt2,

@@ -154,10 +154,10 @@ void CSStuff::Init()
             m_officerText[officerIndex][0] = 0;
             sprintf(buffer, g_strResourceTextsGoodsOfficersTxt, g_localeInfo->language,
                     g_data->m_officers[index].m_filename);
-            STATUS_LoadTextFromFile(buffer, m_officerText[officerIndex], 0x200);
+            LoadTextFromFile(buffer, m_officerText[officerIndex], 0x200);
             sprintf(buffer, g_strResourceTextsGoodsOfficersNme, g_localeInfo->language,
                     g_data->m_officers[index].m_filename);
-            STATUS_LoadTextFromFile(buffer, m_officerName[officerIndex], 0x80);
+            LoadTextFromFile(buffer, m_officerName[officerIndex], 0x80);
         }
 
         m_officerFirst = 0;
@@ -206,10 +206,10 @@ void CSStuff::Init()
             m_skillText[skillIndex][0] = 0;
             sprintf(buffer, g_strResourceTextsGoodsSkillsTxt, g_localeInfo->language,
                     g_data->m_skills[skillIndex].m_name);
-            STATUS_LoadTextFromFile(buffer, m_skillText[skillIndex], 0x200);
+            LoadTextFromFile(buffer, m_skillText[skillIndex], 0x200);
             sprintf(buffer, g_strResourceTextsGoodsSkillsNme, g_localeInfo->language,
                     g_data->m_skills[skillIndex].m_name);
-            STATUS_LoadTextFromFile(buffer, m_skillName[skillIndex], 0x200);
+            LoadTextFromFile(buffer, m_skillName[skillIndex], 0x200);
         }
 
         m_skillFirst = 0;

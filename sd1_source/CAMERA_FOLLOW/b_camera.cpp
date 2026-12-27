@@ -248,11 +248,10 @@ dword Camera::Execute(dword time)
                                 if (next == 3)
                                     next = 0;
                                 edgeStartVec =
-                                    CVECTOR(meshVerticesPtr[meshIndexPtr[triangleCursor * 3 + edgeIndex]].pos.x, 0.0f,
-                                            meshVerticesPtr[meshIndexPtr[triangleCursor * 3 + edgeIndex]].pos.z);
-                                vertexEndVec =
-                                    CVECTOR(meshVerticesPtr[meshIndexPtr[triangleCursor * 3 + next]].pos.x, 0.0f,
-                                            meshVerticesPtr[meshIndexPtr[triangleCursor * 3 + next]].pos.z);
+                                    CVECTOR(meshVerticesPtr[meshIndexPtr[triangleCursor * 3 + edgeIndex]].x, 0.0f,
+                                            meshVerticesPtr[meshIndexPtr[triangleCursor * 3 + edgeIndex]].z);
+                                vertexEndVec = CVECTOR(meshVerticesPtr[meshIndexPtr[triangleCursor * 3 + next]].x, 0.0f,
+                                                       meshVerticesPtr[meshIndexPtr[triangleCursor * 3 + next]].z);
                                 edgeNorm = NormalizeVector(CVECTOR(-((vertexEndVec - edgeStartVec).z), 0.0f,
                                                                    ((vertexEndVec - edgeStartVec).x)));
                                 edgePlaneOffset = edgeNorm | edgeStartVec;
@@ -700,9 +699,9 @@ dword Camera::ProcessMessage(dword Msg, dword wParam, dword lParam)
                                 CVECTOR sum = CVECTOR(0.0f, 0.0f, 0.0f);
                                 for (int vertIdx = 0; vertIdx < 3; ++vertIdx)
                                 {
-                                    sum.x += pVertices[indexPtr[vertIdx]].pos.x;
-                                    sum.y += pVertices[indexPtr[vertIdx]].pos.y;
-                                    sum.z += pVertices[indexPtr[vertIdx]].pos.z;
+                                    sum.x += pVertices[indexPtr[vertIdx]].x;
+                                    sum.y += pVertices[indexPtr[vertIdx]].y;
+                                    sum.z += pVertices[indexPtr[vertIdx]].z;
                                 }
                                 m_values.pos[0] = sum.x * 0.33333334f;
                                 m_values.pos[1] = sum.y * 0.33333334f;
@@ -868,9 +867,9 @@ dword Camera::ProcessMessage(LPBYTE pData)
                     accum = CVECTOR(0.0f, 0.0f, 0.0f);
                     for (i = 0; i < 3; ++i)
                     {
-                        accum.x += vertList[idxArray[i]].pos.x;
-                        accum.y += vertList[idxArray[i]].pos.y;
-                        accum.z += vertList[idxArray[i]].pos.z;
+                        accum.x += vertList[idxArray[i]].x;
+                        accum.y += vertList[idxArray[i]].y;
+                        accum.z += vertList[idxArray[i]].z;
                     }
                     m_values.pos[0] = accum.x * 0.33333334f;
                     m_values.pos[1] = accum.y * 0.33333334f;

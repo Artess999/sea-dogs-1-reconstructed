@@ -583,7 +583,7 @@ void CSChest::NewInventorySelect(long clikstr)
             }
             try
             {
-                STATUS_LoadTextFromFile(fileName, source, 0x1000);
+                LoadTextFromFile(fileName, source, 0x1000);
             }
             catch (int errorCode)
             {
@@ -705,7 +705,7 @@ void CSChest::DrawInventory()
             int itemIndex = m_inventoryItems[i];
             GAME_ITEM *item = &g_data->m_items[itemIndex];
             sprintf(buffer, g_strResourceTextsGoodsItemsNme, g_localeInfo->language, item->m_description);
-            STATUS_LoadTextFromFile(buffer, source, 0x100);
+            LoadTextFromFile(buffer, source, 0x100);
             STATUS_DrawText(g_uiFont, m_editInventory->m_fontName, m_editInventory->m_fontSize, m_canvasSurface, x, y,
                             0, 1, m_editInventory->m_color, g_strFormatStr_6, source);
         }

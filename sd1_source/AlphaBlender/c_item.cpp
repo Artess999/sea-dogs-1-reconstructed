@@ -7,7 +7,7 @@
 
 SERVICE *g_service = 0;
 
-static __inline void CopyRecordVertex(const MESH_VERTEX *src, ALPHABLENDER_RECORD_VERTEX *dst)
+static __inline void CopyRecordVertex(const Vertex3DF *src, ALPHABLENDER_RECORD_VERTEX *dst)
 {
     dst->diffuse = src->diffuse;
     dst->specular = src->specular;
@@ -91,9 +91,9 @@ void ALPHABLENDER_ITEM::AddSegment(dword geoID, dword index, char checkGeometry)
 
     for (int i = 0; i < segment->m_triangleCount; ++i)
     {
-        CopyRecordVertex(&((MESH_VERTEX *)vertices)[((word *)indices)[3 * i + 0]], &m_records[m_count + i].m_vertex[0]);
-        CopyRecordVertex(&((MESH_VERTEX *)vertices)[((word *)indices)[3 * i + 1]], &m_records[m_count + i].m_vertex[1]);
-        CopyRecordVertex(&((MESH_VERTEX *)vertices)[((word *)indices)[3 * i + 2]], &m_records[m_count + i].m_vertex[2]);
+        CopyRecordVertex(&((Vertex3DF *)vertices)[((word *)indices)[3 * i + 0]], &m_records[m_count + i].m_vertex[0]);
+        CopyRecordVertex(&((Vertex3DF *)vertices)[((word *)indices)[3 * i + 1]], &m_records[m_count + i].m_vertex[1]);
+        CopyRecordVertex(&((Vertex3DF *)vertices)[((word *)indices)[3 * i + 2]], &m_records[m_count + i].m_vertex[2]);
 
         memcpy(&m_records[m_count + i].m_origin[0], &m_records[m_count + i].m_vertex[0].x, 3 * sizeof(float));
         memcpy(&m_records[m_count + i].m_origin[3], &m_records[m_count + i].m_vertex[1].x, 3 * sizeof(float));

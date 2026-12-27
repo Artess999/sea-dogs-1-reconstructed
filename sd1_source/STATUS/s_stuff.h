@@ -130,8 +130,8 @@ public:
 };
 
 // Shared helpers implemented by other STATUS translation units.
-void __fastcall STATUS_LoadTextFromFile(char *fileName, void *buffer,
-                                        unsigned int size);  // 0x10012E90
+void __fastcall LoadTextFromFile(char *fileName, void *buffer,
+                                 unsigned int size);  // 0x10012E90
 void __fastcall STATUS_EditTextCallback(CEdit *edit,
                                         UI_PANEL *panel);    // 0x100068C0
 int __fastcall STATUS_FindShipIndex(STATUS_PLAYER *player);  // 0x10006CF0

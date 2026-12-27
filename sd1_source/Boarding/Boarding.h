@@ -239,12 +239,12 @@ public:
 // Actor classes.
 // ---------------------------------------------------------------------------
 
-class CBOARDING_ACTOR
+class CActorController
 {
 public:
-    CBOARDING_ACTOR(CBOARDING_HOOK *hook, PLAYER *player, CBOARDING_HUD *hud);
-    virtual ~CBOARDING_ACTOR();
-    virtual void SetOpponent(CBOARDING_ACTOR *opponent);
+    CActorController(CBOARDING_HOOK *hook, PLAYER *player, CBOARDING_HUD *hud);
+    virtual ~CActorController();
+    virtual void SetOpponent(CActorController *opponent);
     virtual void OnEvent(int type, int id, char flag);
     virtual void Update(float delta);
     virtual void OnKeyDown(int key);
@@ -279,7 +279,7 @@ public:
 
     const char *m_stepSound;      // +0x04
     CBOARDING_HUD *m_hud;         // +0x08
-    CBOARDING_ACTOR *m_opponent;  // +0x0C
+    CActorController *m_opponent;  // +0x0C
     CBOARDING_HOOK *m_hook;       // +0x10
     BRD_ACTION_ENTRY *m_actions;  // +0x14
     int m_actionCount;            // +0x18
@@ -310,7 +310,7 @@ public:
     PLAYER *m_player;        // +0x70
 };
 
-class CBOARDING_PLAYER : public CBOARDING_ACTOR
+class CBOARDING_PLAYER : public CActorController
 {
 public:
     CBOARDING_PLAYER(CBOARDING_HOOK *hook, PLAYER *player, CBOARDING_HUD *hud);
@@ -331,12 +331,12 @@ public:
     byte m_modifierHeld;      // +0x7B
 };
 
-class CBOARDING_FIGHTER : public CBOARDING_ACTOR
+class CBOARDING_FIGHTER : public CActorController
 {
 public:
     CBOARDING_FIGHTER(CBOARDING_HOOK *hook, PLAYER *player, CBOARDING_HUD *hud);
     virtual ~CBOARDING_FIGHTER();
-    virtual void SetOpponent(CBOARDING_ACTOR *opponent);
+    virtual void SetOpponent(CActorController *opponent);
     virtual void OnEvent(int type, int id, char flag);
     virtual void Update(float delta);
     virtual void OnHit(char flag);
@@ -405,14 +405,14 @@ public:
     BRD_VALUE_BLOCK m_values;  // +0x140 .. +0x157
 };
 
-class CBOARDING_ACTOR;
+class CActorController;
 
 class CBOARDING_IFACE
 {
 public:
-    virtual void OnActorEvent(CBOARDING_ACTOR *actor) = 0;           // +0x00 (0x10004a50)
-    virtual void OnActorSide(char side, CBOARDING_ACTOR *actor) = 0;  // +0x04 (0x10004ac0)
-    virtual void OnActorHit(CBOARDING_ACTOR *actor) = 0;             // +0x08 (0x10004b20)
+    virtual void OnActorEvent(CActorController *actor) = 0;            // +0x00 (0x10004a50)
+    virtual void OnActorSide(char side, CActorController *actor) = 0;  // +0x04 (0x10004ac0)
+    virtual void OnActorHit(CActorController *actor) = 0;              // +0x08 (0x10004b20)
     virtual void OnInvoke(void *soundName) = 0;                      // +0x0C (0x10004fc0)
     virtual byte IsFort() = 0;                                       // +0x10 (0x10004fe0)
 };
@@ -440,9 +440,9 @@ public:
     virtual dword ProcessMessage(LPBYTE data);
 
     // CBOARDING_IFACE overrides.
-    virtual void OnActorEvent(CBOARDING_ACTOR *actor);
-    virtual void OnActorSide(char side, CBOARDING_ACTOR *actor);
-    virtual void OnActorHit(CBOARDING_ACTOR *actor);
+    virtual void OnActorEvent(CActorController *actor);
+    virtual void OnActorSide(char side, CActorController *actor);
+    virtual void OnActorHit(CActorController *actor);
     virtual void OnInvoke(void *soundName);
     virtual byte IsFort();
 
@@ -450,7 +450,7 @@ public:
     byte Init(PLAYER *RealPlayer, PLAYER *RivalPlayer);
     byte LoadDecoration(PLAYER *RealPlayer, PLAYER *RivalPlayer, BRD_PREDEF_MANS_POSITION *pdef);
     int LoadMan(PLAYER *player, char *name);
-    void LoadActions(char *name, CBOARDING_ACTOR *ac);
+    void LoadActions(char *name, CActorController *ac);
     void Release();
     int CreateLight(CVECTOR &pos, CVECTOR &spect, long flags, float intensity, float attenuation);
     void EndBoarding();
@@ -473,8 +473,8 @@ public:
     CBOARDING_CAMERA m_camera;        // +0x190 .. +0x1A7
     CBOARDING_HOOK *m_hookLeft;       // +0x1A8
     CBOARDING_HOOK *m_hookRight;      // +0x1AC
-    CBOARDING_ACTOR *m_actorLeft;     // +0x1B0
-    CBOARDING_ACTOR *m_actorRight;    // +0x1B4
+    CActorController *m_actorLeft;    // +0x1B0
+    CActorController *m_actorRight;   // +0x1B4
     int m_startTimer;                 // +0x1B8
     byte m_started;                   // +0x1BC
     byte pad_1BD[3];                  // +0x1BD .. +0x1BF
@@ -511,7 +511,7 @@ public:
     byte m_hitEnabled;                // +0x848
     byte pad_849[3];                  // +0x849 .. +0x84B
     int m_hitTimer;                   // +0x84C
-    CBOARDING_ACTOR *m_hitActor;      // +0x850
+    CActorController *m_hitActor;     // +0x850
     float m_totalTime;                // +0x854
 };
 

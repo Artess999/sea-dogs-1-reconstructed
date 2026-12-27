@@ -170,13 +170,13 @@ void CSShip::Init()
         {
             sprintf(buffer, g_strResourceTextsGoodsShipsNme, g_localeInfo->language,
                     g_data->m_ships[iShipName].m_filename);
-            STATUS_LoadTextFromFile(buffer, m_shipTypeNames[iShipName].m_name, 0x40);
+            LoadTextFromFile(buffer, m_shipTypeNames[iShipName].m_name, 0x40);
         }
         for (int iShipDesc = 0; iShipDesc < g_data->m_shipCount; ++iShipDesc)
         {
             sprintf(buffer, g_strResourceTextsGoodsShipsTxt, g_localeInfo->language,
                     g_data->m_ships[iShipDesc].m_filename);
-            STATUS_LoadTextFromFile(buffer, m_shipDesc[iShipDesc], 0x200);
+            LoadTextFromFile(buffer, m_shipDesc[iShipDesc], 0x200);
         }
 
         g_path->GetRectEx(g_strSShip_46, g_strShipspriteRect, (int *)&m_shipSpriteRect, g_scaleXBase, g_scaleYBase);
@@ -486,15 +486,16 @@ dword CSShip::ProcessMessage(dword iMsg, dword wParam, dword lParam)
 }
 
 // 0x1000B5E0
-void __fastcall CSShip::ButtonCallback(CButton *b, CSShip *Temp)
+void __fastcall CSShip::ButtonCallback(CButton *b, char *Temp)
 {
     try
     {
+        CSShip *self = (CSShip *)Temp;
         int clicked = (b->m_result == 1);
         int count = b->m_dragStep;
         b->m_dragStep = 0;
         b->m_result = 0;
-        BlitImageAuto(Temp->m_canvasSurface, Temp->m_buttons[b->m_id].m_surfaces[b->m_state], b->m_rect.left,
+        BlitImageAuto(self->m_canvasSurface, self->m_buttons[b->m_id].m_surfaces[b->m_state], b->m_rect.left,
                       b->m_rect.top, 1);
 
         if (clicked || count)
@@ -507,7 +508,7 @@ void __fastcall CSShip::ButtonCallback(CButton *b, CSShip *Temp)
                     if (g_partyIndex == 0)
                         b->SetEnabled(0);
                     STATUS_SwitchScreen(2);
-                    Temp->m_buttons[7].m_control->SetEnabled(1);
+                    self->m_buttons[7].m_control->SetEnabled(1);
                     break;
                 case 7:
                     g_partyPlayer = g_party[++g_partyIndex];
@@ -515,7 +516,7 @@ void __fastcall CSShip::ButtonCallback(CButton *b, CSShip *Temp)
                     STATUS_SwitchScreen(2);
                     if (g_partyIndex >= g_partyCount - 1)
                         b->SetEnabled(0);
-                    Temp->m_buttons[6].m_control->SetEnabled(1);
+                    self->m_buttons[6].m_control->SetEnabled(1);
                     break;
                 case 0:
                     STATUS_SwitchScreen(10);
@@ -536,7 +537,7 @@ void __fastcall CSShip::ButtonCallback(CButton *b, CSShip *Temp)
                     break;
             }
         }
-        Temp->m_redraw = 1;
+        self->m_redraw = 1;
     }
     catch (int errorCode)
     {
@@ -552,12 +553,13 @@ void __fastcall CSShip::ButtonCallback(CButton *b, CSShip *Temp)
 }
 
 // 0x1000B7D0
-void __fastcall CSShip::EditHelpCallback(CEdit *e, CSShip *Temp)
+void __fastcall CSShip::EditHelpCallback(CEdit *e, char *Temp)
 {
     try
     {
-        Temp->m_redraw = 1;
-        BlitRect(Temp->m_canvasSurface, Temp->m_backgroundSurface, &e->m_rect, 0, 0, 0);
+        CSShip *self = (CSShip *)Temp;
+        self->m_redraw = 1;
+        BlitRect(self->m_canvasSurface, self->m_backgroundSurface, &e->m_rect, 0, 0, 0);
 
         int top = e->m_rect.top;
         int yOffset = e->m_rect.bottom - e->m_rect.top;
@@ -571,7 +573,7 @@ void __fastcall CSShip::EditHelpCallback(CEdit *e, CSShip *Temp)
                 char destination[256];
                 strncpy(destination, e->m_lines[line].start, e->m_lines[line].count);
                 destination[e->m_lines[line].count] = 0;
-                STATUS_DrawText(g_uiFont, e->m_fontName, e->m_fontSize, Temp->m_canvasSurface,
+                STATUS_DrawText(g_uiFont, e->m_fontName, e->m_fontSize, self->m_canvasSurface,
                                 (int)((double)(e->m_rect.left + e->m_rect.right) * g_half),
                                 (line - e->m_topLine) * e->m_lineHeight + yOffset + top, 1, 1, e->m_color,
                                 g_strFormatStr_8, destination);
@@ -592,17 +594,18 @@ void __fastcall CSShip::EditHelpCallback(CEdit *e, CSShip *Temp)
 }
 
 // 0x1000B970
-void __fastcall CSShip::EditShipNameCallback(CEdit *e, CSShip *Temp)
+void __fastcall CSShip::EditShipNameCallback(CEdit *e, char *Temp)
 {
     try
     {
+        CSShip *self = (CSShip *)Temp;
         RECT rc = e->m_rect;
         rc.left -= 7;
         rc.top -= 7;
         rc.right += 7;
         rc.bottom += 7;
-        Temp->m_redraw = 1;
-        BlitRect(Temp->m_canvasSurface, Temp->m_backgroundSurface, &rc, 0, 0, 0);
+        self->m_redraw = 1;
+        BlitRect(self->m_canvasSurface, self->m_backgroundSurface, &rc, 0, 0, 0);
 
         if (g_partyIndex == 0)
         {
@@ -616,7 +619,7 @@ void __fastcall CSShip::EditShipNameCallback(CEdit *e, CSShip *Temp)
         {
             strncpy(destination, e->m_lines[line].start, e->m_lines[line].count);
             destination[e->m_lines[line].count] = 0;
-            STATUS_DrawText(g_uiFont, e->m_fontName, e->m_fontSize, Temp->m_canvasSurface,
+            STATUS_DrawText(g_uiFont, e->m_fontName, e->m_fontSize, self->m_canvasSurface,
                             (int)((double)(e->m_rect.left + e->m_rect.right) * g_half), centerY - e->m_lineHeight / 2,
                             1, 1, e->m_color, destination);
             ++line;
@@ -635,7 +638,7 @@ void __fastcall CSShip::EditShipNameCallback(CEdit *e, CSShip *Temp)
 
             g_uiFont->MeasureText(e->m_fontName, e->m_fontSize, 1, destination, &halfCursor, 0);
 
-            STATUS_DrawText(g_uiFont, e->m_fontName, e->m_fontSize, Temp->m_canvasSurface,
+            STATUS_DrawText(g_uiFont, e->m_fontName, e->m_fontSize, self->m_canvasSurface,
                             (int)((double)(halfCursor - halfLine / 2)
                                   + (double)(e->m_rect.left + e->m_rect.right) * g_half
                                   - (double)g_cursorOffsetScale * g_scaleXBase),

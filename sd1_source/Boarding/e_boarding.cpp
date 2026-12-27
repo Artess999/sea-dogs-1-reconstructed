@@ -196,7 +196,7 @@ long CBoarding::Realize(dword DeltaTime, long viewport_code)
     }
 }
 
-static inline void ActivateActor(CBOARDING_ACTOR *actor)
+static inline void ActivateActor(CActorController *actor)
 {
     if (actor->m_health > 0.0f)
         actor->m_stopped = 0;
@@ -397,7 +397,7 @@ dword CBoarding::Execute(dword DeltaTime)
 // CBoarding_IFACE overrides
 // ---------------------------------------------------------------------------
 
-void CBoarding::OnActorEvent(CBOARDING_ACTOR *actor)
+void CBoarding::OnActorEvent(CActorController *actor)
 {
     if (m_actorLeft == actor)
     {
@@ -409,7 +409,7 @@ void CBoarding::OnActorEvent(CBOARDING_ACTOR *actor)
     }
 }
 
-void CBoarding::OnActorSide(char side, CBOARDING_ACTOR *actor)
+void CBoarding::OnActorSide(char side, CActorController *actor)
 {
     OnInvoke(side ? (void *)g_strSwout : (void *)g_strSwin);
     if (m_actorLeft == actor)
@@ -418,7 +418,7 @@ void CBoarding::OnActorSide(char side, CBOARDING_ACTOR *actor)
         m_hookRight->ToggleSwords(side);
 }
 
-void CBoarding::OnActorHit(CBOARDING_ACTOR *actor)
+void CBoarding::OnActorHit(CActorController *actor)
 {
     if (m_battleOn)
         return;

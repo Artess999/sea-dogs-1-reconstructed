@@ -142,10 +142,10 @@ void CSGoods::Init()
         {
             const char *filename = idf.FindField(goodIndex, g_strFilename_6);
             sprintf(Buffer, g_strResourceTextsGoodsGoodsTxt, g_localeInfo->language, filename);
-            STATUS_LoadTextFromFile(Buffer, m_goods[goodIndex].m_text, 0x200);
+            LoadTextFromFile(Buffer, m_goods[goodIndex].m_text, 0x200);
 
             sprintf(Buffer, g_strResourceTextsGoodsGoodsNme, g_localeInfo->language, filename);
-            STATUS_LoadTextFromFile(Buffer, m_goods[goodIndex].m_name, 0x40);
+            LoadTextFromFile(Buffer, m_goods[goodIndex].m_name, 0x40);
 
             char textureName[256];
             sprintf(textureName, g_strGoodsGoodsS138Tga, filename);

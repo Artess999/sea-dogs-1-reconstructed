@@ -151,9 +151,9 @@ MCIERROR SERVER::PlayMovie(const char *fileName)
 
 // 0x41e820: process one system message directly (keyboard / mouse / MCI
 // notification).
-dword SERVER::ProcessSystemMessages_Direct(dword msg, dword wParam, dword lParam)
+dword SERVER::ProcessSystemMessages_Direct(DWORD Msg, DWORD wParam, DWORD lParam)
 {
-    switch (msg)
+    switch (Msg)
     {
         case WM_KEYDOWN:
             switch (wParam)

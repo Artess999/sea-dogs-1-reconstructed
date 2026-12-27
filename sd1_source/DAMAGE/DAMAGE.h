@@ -186,7 +186,7 @@ public:
     int FindFreeStain();
     void RestoreStain(long geoID, dword state);
     void MoveByNormal(UINT iTrg);
-    void CopyVertex(TSET_VERTEX &vd, MESH_VERTEX &vs);
+    void CopyVertex(TSET_VERTEX &vd, Vertex3DF &vs);
 
     static dword __fastcall CodeDamageState(int trg, float tx, float ty);
     static bool __fastcall DecodeDamageState(dword data, int &trg, float &tx, float &ty);

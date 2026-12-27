@@ -293,7 +293,7 @@ int ENGINE_LIGHT_CACHE::AddLight(int layerSlot, int)
 }
 
 // 0x416530: remove the light registered in slot of layerSlot.
-void ENGINE_LIGHT_CACHE::RemoveLight(int Layer_code, int id)
+void ENGINE_LIGHT_CACHE::RemoveLight(long Layer_code, long id)
 {
     try
     {

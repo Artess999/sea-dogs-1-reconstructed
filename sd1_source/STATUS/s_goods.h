@@ -102,8 +102,8 @@ void __fastcall STATUS_EditTextCallback(CEdit *edit, UI_PANEL *panel);  // 0x100
 CScroll *__fastcall STATUS_CreateScroll(const char *app, const char *key, int surface, STATUS_UI_WRAPPER *wrapper,
                                         int id, void *, int callback,
                                         void *user);  // 0x10006C90
-void __fastcall STATUS_LoadTextFromFile(char *fileName, void *buffer,
-                                        unsigned int size);  // 0x10012E90
+void __fastcall LoadTextFromFile(char *fileName, void *buffer,
+                                 unsigned int size);         // 0x10012E90
 void __fastcall STATUS_ScaleRect(RECT *rect);                // 0x10012BA0
 
 #endif

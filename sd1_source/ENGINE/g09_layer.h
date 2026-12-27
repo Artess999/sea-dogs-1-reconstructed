@@ -185,7 +185,7 @@ public:
     int AllocSlot(int priority);                    // 0x411F40
     int GetHandleSlot(int handle);                  // 0x412590
     ENGINE_ENTITY *GetEntity(int handle);           // 0x4125C0
-    BOOL _DeleteEntity(int Id, int free_entity_memory);                  // 0x412610
+    BOOL _DeleteEntity(long Id, BOOL free_entity_memory);                        // 0x412610
     long CreateEntity_By_LogicName(const char *name, long category, long type);  // 0x414150
     int FindEntityByName(const char *moduleName, const char *dataName);  // 0x412CC0
     int FindEntityByServiceId(int serviceId);       // 0x412D30
@@ -197,8 +197,8 @@ public:
 
     // Stream and message handling.
     int AppendStream(const ENGINE_STREAM_PACKET *packet);      // 0x413150
-    int Transfer_Message(ENGINE_SERVER_MESSAGE *pTemp);        // 0x4131C0
-    int ExecuteServerMessage(ENGINE_SERVER_MESSAGE *pMData);   // 0x4133D0
+    int Transfer_Message(BYTE *pTemp);                         // 0x4131C0
+    int ExecuteServerMessage(BYTE *pMData);                    // 0x4133D0
     signed int ProcessMessages();                              // 0x4135D0
 
     // Entity tree / chain list (G10).
@@ -228,7 +228,7 @@ public:
     int AddEvent(int handle, int eventCode, int fieldIndex,
                  int mask);                                     // 0x414500
     int RemoveEvent(int handle);                                // 0x414600
-    void ProcessEvent(long event_code, long event_data_size, int *event_data_PTR);  // 0x414690
+    void ProcessEvent(long event_code, long event_data_size, BYTE *event_data_PTR);  // 0x414690
     int SetControlledEntity(int handle);                        // 0x4148A0
 
     // Camera records.

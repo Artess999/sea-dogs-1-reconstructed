@@ -5,7 +5,7 @@
 #include "Boarding.h"
 
 CBOARDING_FIGHTER::CBOARDING_FIGHTER(CBOARDING_HOOK *hook, PLAYER *player, CBOARDING_HUD *hud)
-    : CBOARDING_ACTOR(hook, player, hud)
+    : CActorController(hook, player, hud)
 {
     float attackFactor = (float)player->GetStat(6) * 0.111111112f;
     float blockAttackFactor = (float)player->GetStat(6) * 0.111111112f;
@@ -86,9 +86,9 @@ CBOARDING_FIGHTER::~CBOARDING_FIGHTER()
 {
 }
 
-void CBOARDING_FIGHTER::SetOpponent(CBOARDING_ACTOR *opponent)
+void CBOARDING_FIGHTER::SetOpponent(CActorController *opponent)
 {
-    CBOARDING_ACTOR::SetOpponent(opponent);
+    CActorController::SetOpponent(opponent);
     float parryWeightMaxRaw = (m_attackSkill - opponent->m_attackSkill + 1.0f) * 0.300000012f;
     m_parryWeightMax = parryWeightMaxRaw;
     if (m_parryWeightMax > 0.999000013f)
@@ -101,7 +101,7 @@ void CBOARDING_FIGHTER::SetOpponent(CBOARDING_ACTOR *opponent)
 
 void CBOARDING_FIGHTER::OnEvent(int type, int id, char flag)
 {
-    CBOARDING_ACTOR::OnEvent(type, id, flag);
+    CActorController::OnEvent(type, id, flag);
 
     switch (type)
     {
@@ -283,7 +283,7 @@ void CBOARDING_FIGHTER::AttackHit(int index)
 
 void CBOARDING_FIGHTER::OnHit(char flag)
 {
-    CBOARDING_ACTOR::OnHit(flag);
+    CActorController::OnHit(flag);
     if (flag == 0)
     {
         m_attackPowerThreshold = m_attackPowerThreshold * 0.930000007f;

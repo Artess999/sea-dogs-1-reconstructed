@@ -2286,10 +2286,10 @@ void * _TI1H;
 // ?NewPage@CLogBook@@QAEXJ@Z
 
 // FUNCTION: STATUS 0x10002650 SYMBOL
-// ?ButtonCallback@CLogBook@@SIXPAVCButton@@PAV1@@Z
+// ?ButtonCallback@CLogBook@@SIXPAVCButton@@PAD@Z
 
 // FUNCTION: STATUS 0x100027b0 SYMBOL
-// ?EditHelpCallback@CLogBook@@SIXPAVCEdit@@PAV1@@Z
+// ?EditHelpCallback@CLogBook@@SIXPAVCEdit@@PAD@Z
 
 // FUNCTION: STATUS 0x10002970 SYMBOL
 // ?UpdateExperience@STATUS_PLAYER@@QAEHH@Z
@@ -2508,13 +2508,13 @@ void * _TI1H;
 // ?ProcessMessage@CSShip@@UAEKKKK@Z
 
 // FUNCTION: STATUS 0x1000b5e0 SYMBOL
-// ?ButtonCallback@CSShip@@SIXPAVCButton@@PAV1@@Z
+// ?ButtonCallback@CSShip@@SIXPAVCButton@@PAD@Z
 
 // FUNCTION: STATUS 0x1000b7d0 SYMBOL
-// ?EditHelpCallback@CSShip@@SIXPAVCEdit@@PAV1@@Z
+// ?EditHelpCallback@CSShip@@SIXPAVCEdit@@PAD@Z
 
 // FUNCTION: STATUS 0x1000b970 SYMBOL
-// ?EditShipNameCallback@CSShip@@SIXPAVCEdit@@PAV1@@Z
+// ?EditShipNameCallback@CSShip@@SIXPAVCEdit@@PAD@Z
 
 // FUNCTION: STATUS 0x1000bc40 SYMBOL
 // ??0CSStuff@@QAE@XZ
@@ -2826,7 +2826,7 @@ void * _TI1H;
 // ?LoadCachedImage@@YIHPBD0@Z
 
 // FUNCTION: STATUS 0x10012e90 SYMBOL
-// ?STATUS_LoadTextFromFile@@YIXPADPAXI@Z
+// ?LoadTextFromFile@@YIXPADPAXI@Z
 
 // FUNCTION: STATUS 0x10012ee0 SYMBOL
 // ?STATUS_CutToken@@YIPADPBDPAD0@Z

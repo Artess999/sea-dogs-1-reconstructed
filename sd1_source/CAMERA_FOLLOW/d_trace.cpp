@@ -41,11 +41,10 @@ float Camera::trace(long geoid, Vertex3DF **_vrt, Triangle3DF **_trg, CVECTOR *p
                     previousVertex = &vertexList[triangles[triIndex].indices[2]];
                 else
                     previousVertex = &vertexList[triangles[triIndex].indices[edgeIndex - 1]];
-                CVECTOR toPoint = CVECTOR(pos->x - edgeStart->pos.x, 0.0f, pos->z - edgeStart->pos.z);
+                CVECTOR toPoint = CVECTOR(pos->x - edgeStart->x, 0.0f, pos->z - edgeStart->z);
                 CVECTOR edgeOffset =
-                    CVECTOR(followingVertex->pos.x - edgeStart->pos.x, 0.0f, followingVertex->pos.z - edgeStart->pos.z);
-                CVECTOR otherOffset =
-                    CVECTOR(previousVertex->pos.x - edgeStart->pos.x, 0.0f, previousVertex->pos.z - edgeStart->pos.z);
+                    CVECTOR(followingVertex->x - edgeStart->x, 0.0f, followingVertex->z - edgeStart->z);
+                CVECTOR otherOffset = CVECTOR(previousVertex->x - edgeStart->x, 0.0f, previousVertex->z - edgeStart->z);
                 CVECTOR pointCross = edgeOffset ^ toPoint;
                 CVECTOR edgeOtherCross = edgeOffset ^ otherOffset;
                 if (pointCross.y * edgeOtherCross.y < 0.0)
@@ -56,15 +55,13 @@ float Camera::trace(long geoid, Vertex3DF **_vrt, Triangle3DF **_trg, CVECTOR *p
             {
                 Vertex3DF *firstCorner = &vertexList[triangles[triIndex].indices[0]];
                 Vertex3DF *pointVertex = &vertexList[triangles[triIndex].indices[1]];
-                CVECTOR triangleEdgeA =
-                    CVECTOR(pointVertex->pos.x - firstCorner->pos.x, pointVertex->pos.y - firstCorner->pos.y,
-                            pointVertex->pos.z - firstCorner->pos.z);
+                CVECTOR triangleEdgeA = CVECTOR(pointVertex->x - firstCorner->x, pointVertex->y - firstCorner->y,
+                                                pointVertex->z - firstCorner->z);
                 pointVertex = &vertexList[triangles[triIndex].indices[2]];
-                CVECTOR secondEdge =
-                    CVECTOR(pointVertex->pos.x - firstCorner->pos.x, pointVertex->pos.y - firstCorner->pos.y,
-                            pointVertex->pos.z - firstCorner->pos.z);
+                CVECTOR secondEdge = CVECTOR(pointVertex->x - firstCorner->x, pointVertex->y - firstCorner->y,
+                                             pointVertex->z - firstCorner->z);
                 CVECTOR polyNormal = !(triangleEdgeA ^ secondEdge);
-                float planeEquation = polyNormal | CVECTOR(firstCorner->pos.x, firstCorner->pos.y, firstCorner->pos.z);
+                float planeEquation = polyNormal | CVECTOR(firstCorner->x, firstCorner->y, firstCorner->z);
                 float signedDelta = polyNormal.x * pos->x - polyNormal.y + polyNormal.z * pos->z - planeEquation;
                 float mirrorDelta = polyNormal.y + polyNormal.z * pos->z + polyNormal.x * pos->x - planeEquation;
                 *_vrt = vertexList;

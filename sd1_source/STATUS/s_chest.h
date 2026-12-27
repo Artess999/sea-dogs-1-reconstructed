@@ -78,8 +78,8 @@ int __fastcall STATUS_CalcCargoWeight(STATUS_PLAYER *player);  // 0x10006E80
 
 // Helpers used by CSChest and implemented by other STATUS translation units.
 void __fastcall STATUS_SwitchScreen(int screen);  // 0x10004AB0
-void __fastcall STATUS_LoadTextFromFile(char *fileName, void *buffer,
-                                        unsigned int size);  // 0x10012E90
+void __fastcall LoadTextFromFile(char *fileName, void *buffer,
+                                 unsigned int size);  // 0x10012E90
 
 // Module globals introduced here (reference addresses).
 extern int g_chestGoodsWeight[128];   // 0x100240AC

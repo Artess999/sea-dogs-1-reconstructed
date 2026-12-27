@@ -5,7 +5,7 @@
 #include <math.h>
 #include "Boarding.h"
 
-byte CBOARDING_ACTOR::LoadActionFile(const char *name)
+byte CActorController::LoadActionFile(const char *name)
 {
     char filename[MAX_PATH];
     int cap = 0;
@@ -118,7 +118,7 @@ byte CBOARDING_ACTOR::LoadActionFile(const char *name)
     return 0;
 }
 
-void CBoarding::LoadActions(char *name, CBOARDING_ACTOR *ac)
+void CBoarding::LoadActions(char *name, CActorController *ac)
 {
     try
     {

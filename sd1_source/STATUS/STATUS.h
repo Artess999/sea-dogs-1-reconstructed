@@ -361,8 +361,8 @@ public:
     char *LoadFile(char *filename);
     void ListPages(char *t);
     void NewPage(long delta);
-    static void __fastcall ButtonCallback(CButton *b, CLogBook *Temp);
-    static void __fastcall EditHelpCallback(CEdit *e, CLogBook *Temp);
+    static void __fastcall ButtonCallback(CButton *b, char *Temp);
+    static void __fastcall EditHelpCallback(CEdit *e, char *Temp);
 
     enum
     {

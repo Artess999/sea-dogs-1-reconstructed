@@ -85,7 +85,7 @@ static inline void NormalizeAngles(ENGINE_GEOM_SKIN *skin)
 }
 
 // 0x40ECD0: load a geometry resource into the cache.
-int GEOMETRY::LoadFile(const char *fname, long pos)
+int GEOMETRY::LoadFile(char *fname, long pos)
 {
     try
     {

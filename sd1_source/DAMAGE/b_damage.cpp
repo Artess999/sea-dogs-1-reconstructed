@@ -367,7 +367,7 @@ void DAMAGE::SetStain(long geoID, long sobj, long trg, float x, float y, float z
         int segIdx;
         float byDelta;
         float zPos;
-        MESH_VERTEX *pVerts;
+        Vertex3DF *pVerts;
         float bxDelta;
         float yLoc;
         float xLoc;
@@ -608,7 +608,7 @@ void DAMAGE::RestoreStain(long geoID, dword state)
         int targetPos;
         float bzDelta;
         float byDelta;
-        MESH_VERTEX *pVerts;
+        Vertex3DF *pVerts;
         float bxDelta;
         float ty;
 
@@ -753,7 +753,7 @@ void DAMAGE::MoveByNormal(UINT iTrg)
     }
 }
 
-void DAMAGE::CopyVertex(TSET_VERTEX &vd, MESH_VERTEX &vs)
+void DAMAGE::CopyVertex(TSET_VERTEX &vd, Vertex3DF &vs)
 {
     try
     {

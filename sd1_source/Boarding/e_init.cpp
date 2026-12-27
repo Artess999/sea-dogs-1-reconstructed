@@ -1,6 +1,6 @@
 #include "Boarding.h"
 
-static inline void InitActorState(CBOARDING_ACTOR *actor, byte stopped)
+static inline void InitActorState(CActorController *actor, byte stopped)
 {
     if (actor->m_health > 0.0f)
         actor->m_stopped = stopped;

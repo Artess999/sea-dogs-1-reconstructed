@@ -71,7 +71,7 @@ int ENGINE::ReleaseTextures()
 }
 
 // 0x424C50
-int ENGINE::CreateTexture(const char *uni_name, int, int width, int height, int format, int *outDataIndex)
+int ENGINE::CreateTexture(char *uni_name, int, int width, int height, int format, int *outDataIndex)
 {
     try
     {
@@ -132,7 +132,7 @@ int ENGINE::CreateTexture(const char *uni_name, int, int width, int height, int 
 }
 
 // 0x424E90
-int ENGINE::CreateTexture(const char *fname)
+int ENGINE::CreateTexture(char *fname)
 {
     try
     {

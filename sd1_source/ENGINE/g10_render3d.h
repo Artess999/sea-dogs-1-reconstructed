@@ -206,7 +206,7 @@ public:
     void RealizeNode(G10_LAYER_NODE *node, int, int layerSlot);         // 0x415E10
     void RealizeLayer(int layerSlot, int, int);                         // 0x415FC0
     int AddLight(int layerSlot, int);                                   // 0x416480
-    void RemoveLight(int Layer_code, int id);                           // 0x416530
+    void RemoveLight(long Layer_code, long id);                         // 0x416530
     ENGINE_LIGHT_ITEM *GetLight(int layerSlot, int slot);               // 0x4166B0
     void RemoveMeshLights(int meshId);                                  // 0x4166E0
     void InitLight(G10_LAYER_NODE *node, int layerSlot);                // 0x416740

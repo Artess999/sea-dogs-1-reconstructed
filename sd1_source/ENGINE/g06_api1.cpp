@@ -400,8 +400,9 @@ long __cdecl API_BASE_CON::Send_Message(long _Message, long _Destination, long _
         }
         msg->m_size = (dword)(out - (byte *)msg);
 
+        BYTE *layerMessage = (BYTE *)msg;
         if (m_nLayerIndex >= 0)
-            return (long)g_server.m_layerPtrs[m_nLayerIndex]->Transfer_Message((ENGINE_SERVER_MESSAGE *)msg);
+            return (long)g_server.m_layerPtrs[m_nLayerIndex]->Transfer_Message(layerMessage);
         return (long)ViewAs<SERVER>(&g_server)->Transfer_Message((MESSAGE *)msg);
     }
     catch (char *errorText)

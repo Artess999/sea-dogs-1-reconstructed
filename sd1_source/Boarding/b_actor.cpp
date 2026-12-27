@@ -44,7 +44,7 @@ dword KEY_TABLE::Find(dword type, dword code)
     return -1;
 }
 
-CBOARDING_ACTOR::CBOARDING_ACTOR(CBOARDING_HOOK *hook, PLAYER *player, CBOARDING_HUD *hud)
+CActorController::CActorController(CBOARDING_HOOK *hook, PLAYER *player, CBOARDING_HUD *hud)
 {
     m_player = player;
     m_invCrew = (float)player->m_ship.m_crewCur;
@@ -76,13 +76,13 @@ CBOARDING_ACTOR::CBOARDING_ACTOR(CBOARDING_HOOK *hook, PLAYER *player, CBOARDING
     m_energyLevel = 1.0f;
 }
 
-CBOARDING_ACTOR::~CBOARDING_ACTOR()
+CActorController::~CActorController()
 {
     if (m_actions)
         operator delete(m_actions);
 }
 
-void CBOARDING_ACTOR::SetOpponent(CBOARDING_ACTOR *opponent)
+void CActorController::SetOpponent(CActorController *opponent)
 {
     m_opponent = opponent;
     float value = (m_attackSkill - opponent->m_attackSkill) * 0.0299999993f
@@ -92,7 +92,7 @@ void CBOARDING_ACTOR::SetOpponent(CBOARDING_ACTOR *opponent)
         m_powerRegen = 0.00999999978f;
 }
 
-int CBOARDING_ACTOR::FindAction(int id)
+int CActorController::FindAction(int id)
 {
     for (int i = 0; i < m_actionCount; ++i)
     {
@@ -106,7 +106,8 @@ int CBOARDING_ACTOR::FindAction(int id)
 // implies /Oa (apply_function_optimize_flags), letting the scheduler treat the entry pointer
 // as disjoint from this fields and hoist the loads; disable both alias options per function.
 #pragma optimize("aw", off)
-byte CBOARDING_ACTOR::StartAction(int id, float delay, float hitFraction, dword flags)
+
+byte CActorController::StartAction(int id, float delay, float hitFraction, dword flags)
 {
     int index = FindAction(id);
     if (index != -1)
@@ -158,12 +159,12 @@ byte CBOARDING_ACTOR::StartAction(int id, float delay, float hitFraction, dword 
 
 #pragma optimize("", on)
 
-void CBOARDING_ACTOR::SetActionPos(float progress)
+void CActorController::SetActionPos(float progress)
 {
     m_eventPos = (m_actionEnd - m_actionStart) * progress + m_actionStart;
 }
 
-void CBOARDING_ACTOR::StopAction()
+void CActorController::StopAction()
 {
     dword id = 0;
     if (m_currentAction != -1)
@@ -174,35 +175,35 @@ void CBOARDING_ACTOR::StopAction()
     OnEvent(3, (int)id, 0);
 }
 
-int CBOARDING_ACTOR::GetCurrentActionId()
+int CActorController::GetCurrentActionId()
 {
     if (m_currentAction == -1)
         return 0;
     return (int)m_actions[m_currentAction].id;
 }
 
-float CBOARDING_ACTOR::GetActionDuration()
+float CActorController::GetActionDuration()
 {
     if (m_currentAction == -1)
         return 0.0f;
     return (float)fabs(m_actions[m_currentAction].end - m_actions[m_currentAction].start);
 }
 
-float CBOARDING_ACTOR::GetActionPos()
+float CActorController::GetActionPos()
 {
     if (m_currentAction == -1)
         return 0.0f;
     return (float)fabs(m_actions[m_currentAction].start - m_actionPos);
 }
 
-float CBOARDING_ACTOR::GetActionTimeToEnd()
+float CActorController::GetActionTimeToEnd()
 {
     if (m_currentAction == -1)
         return 0.0f;
     return (float)fabs((m_actions[m_currentAction].end - m_actionPos) / m_actions[m_currentAction].speed);
 }
 
-void CBOARDING_ACTOR::UpdateHud()
+void CActorController::UpdateHud()
 {
     if (m_power >= m_maxAttackPower)
     {
@@ -227,7 +228,7 @@ void CBOARDING_ACTOR::UpdateHud()
     m_hud->SetPower(m_power, 4);
 }
 
-void CBOARDING_ACTOR::PlayHook()
+void CActorController::PlayHook()
 {
     m_hook->SetAnimationPosition(m_actionPos);
 }
@@ -249,7 +250,7 @@ static inline void SpendActionPower(float &power, const BRD_ACTION_ENTRY *entry,
         power = 0.0f;
 }
 
-void CBOARDING_ACTOR::Advance(float delta)
+void CActorController::Advance(float delta)
 {
     m_hud->SetAlpha(m_energyLevel);
     Update(delta);
@@ -411,7 +412,7 @@ void CBOARDING_ACTOR::Advance(float delta)
     UpdateHud();
 }
 
-float CBOARDING_ACTOR::CalcDamage()
+float CActorController::CalcDamage()
 {
     float opponentAttack = m_opponent->m_attackSkill * 9.0f + 1.0f;
     float ownAttack = m_attackSkill * 9.0f + 1.0f;
@@ -427,7 +428,7 @@ float CBOARDING_ACTOR::CalcDamage()
     return m_invCrew * m_damageTakenScale * damage;
 }
 
-void CBOARDING_ACTOR::OnEvent(int type, int id, char flag)
+void CActorController::OnEvent(int type, int id, char flag)
 {
     float ratio;
 
@@ -498,7 +499,7 @@ void CBOARDING_ACTOR::OnEvent(int type, int id, char flag)
                 {
                     if (m_opponent)
                     {
-                        CBOARDING_ACTOR *opponent = m_opponent;
+                        CActorController *opponent = m_opponent;
                         ratio = opponent->GetActionPos() / opponent->GetActionDuration();
                         if (m_opponent->GetCurrentActionId() == id + 8 && ratio > 0.1f && ratio < 0.5f)
                         {
@@ -531,19 +532,19 @@ void CBOARDING_ACTOR::OnEvent(int type, int id, char flag)
     }
 }
 
-void CBOARDING_ACTOR::OnHit(char flag)
+void CActorController::OnHit(char flag)
 {
     if (g_boarding && flag == 0)
         g_boarding->OnActorEvent(this);
 
-    CBOARDING_ACTOR *self = this;
+    CActorController *self = this;
     float opponentAttack = self->m_opponent->m_attackSkill * 9.0f + 1.0f;
     float ownAttack = m_attackSkill * 9.0f + 1.0f;
     if (opponentAttack < 1.0f)
         opponentAttack = 1.0f;
     if (ownAttack < 1.0f)
         ownAttack = 1.0f;
-    CBOARDING_ACTOR *opponent = m_opponent;
+    CActorController *opponent = m_opponent;
     int randomValue = rand();
     float damage = (((float)randomValue * 6.10370189e-05f - 1.0f) + (float)opponent->m_player->m_ship.m_crewCur)
                    * opponentAttack * 0.1f / ownAttack;
@@ -566,19 +567,19 @@ void CBOARDING_ACTOR::OnHit(char flag)
     m_hud->SetHealth(m_health);
 }
 
-void CBOARDING_ACTOR::Update(float delta)
+void CActorController::Update(float delta)
 {
 }
 
-void CBOARDING_ACTOR::OnKeyDown(int key)
+void CActorController::OnKeyDown(int key)
 {
 }
 
-void CBOARDING_ACTOR::OnKeyUp(int key)
+void CActorController::OnKeyUp(int key)
 {
 }
 
-void CBOARDING_ACTOR::AdjustWeights(float *weights, int index, float factor)
+void CActorController::AdjustWeights(float *weights, int index, float factor)
 {
     float scale = 0.2f / factor;
     for (int i = 0; i < 4; ++i)
@@ -589,7 +590,7 @@ void CBOARDING_ACTOR::AdjustWeights(float *weights, int index, float factor)
     weights[index] *= factor;
 }
 
-void CBOARDING_ACTOR::ClampWeights(float *weights, float upper, float lower)
+void CActorController::ClampWeights(float *weights, float upper, float lower)
 {
     for (int i = 0; i < 4; ++i)
     {

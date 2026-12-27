@@ -5,7 +5,7 @@
 #include "Boarding.h"
 
 CBOARDING_PLAYER::CBOARDING_PLAYER(CBOARDING_HOOK *hook, PLAYER *player, CBOARDING_HUD *hud)
-    : CBOARDING_ACTOR(hook, player, hud)
+    : CActorController(hook, player, hud)
 {
     m_hit4Request = 0;
     m_hit3Request = 0;

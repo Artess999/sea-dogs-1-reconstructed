@@ -12,22 +12,9 @@
 #include "sound_api.h"
 #include "engine_views.h"
 #include "log.h"
+#include "face.h"
 
 // The game's three-float vector.
-
-// Rendering mesh vertex as the context-2 service returns it: 10 floats,
-// only x/y/z are used here.
-struct Vertex3DF
-{
-    CVECTOR pos;      // +0x00 .. +0x0B
-    float unk_0C[7];  // +0x0C .. +0x27
-};
-
-// Triangle slot descriptor (three vertex indices).
-struct Triangle3DF
-{
-    unsigned short indices[3];
-};
 
 struct CAMERA_MESH_INFO
 {

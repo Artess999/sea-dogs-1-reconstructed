@@ -28,45 +28,45 @@
 // FUNCTION: Boarding 0x10001140 SYMBOL
 // ?Realize@CBOARDING_BASE@@UAEJKJ@Z
 // FUNCTION: Boarding 0x10001150 SYMBOL
-// ??0CBOARDING_ACTOR@@QAE@PAVCBOARDING_HOOK@@PAVPLAYER@@PAVCBOARDING_HUD@@@Z
+// ??0CActorController@@QAE@PAVCBOARDING_HOOK@@PAVPLAYER@@PAVCBOARDING_HUD@@@Z
 // FUNCTION: Boarding 0x10001240 SYMBOL
-// ??_GCBOARDING_ACTOR@@UAEPAXI@Z
+// ??_GCActorController@@UAEPAXI@Z
 // FUNCTION: Boarding 0x10001260 SYMBOL
-// ??1CBOARDING_ACTOR@@UAE@XZ
+// ??1CActorController@@UAE@XZ
 // FUNCTION: Boarding 0x10001280 SYMBOL
-// ?StartAction@CBOARDING_ACTOR@@QAEEHMMK@Z
+// ?StartAction@CActorController@@QAEEHMMK@Z
 // FUNCTION: Boarding 0x100013d0 SYMBOL
-// ?SetActionPos@CBOARDING_ACTOR@@QAEXM@Z
+// ?SetActionPos@CActorController@@QAEXM@Z
 // FUNCTION: Boarding 0x100013f0 SYMBOL
-// ?StopAction@CBOARDING_ACTOR@@QAEXXZ
+// ?StopAction@CActorController@@QAEXXZ
 // FUNCTION: Boarding 0x10001430 SYMBOL
-// ?GetCurrentActionId@CBOARDING_ACTOR@@QAEHXZ
+// ?GetCurrentActionId@CActorController@@QAEHXZ
 // FUNCTION: Boarding 0x10001450 SYMBOL
-// ?GetActionDuration@CBOARDING_ACTOR@@QAEMXZ
+// ?GetActionDuration@CActorController@@QAEMXZ
 // FUNCTION: Boarding 0x10001480 SYMBOL
-// ?GetActionPos@CBOARDING_ACTOR@@QAEMXZ
+// ?GetActionPos@CActorController@@QAEMXZ
 // FUNCTION: Boarding 0x100014a0 SYMBOL
-// ?GetActionTimeToEnd@CBOARDING_ACTOR@@QAEMXZ
+// ?GetActionTimeToEnd@CActorController@@QAEMXZ
 // FUNCTION: Boarding 0x100014d0 SYMBOL
-// ?OnEvent@CBOARDING_ACTOR@@UAEXHHD@Z
+// ?OnEvent@CActorController@@UAEXHHD@Z
 // FUNCTION: Boarding 0x100017d0 SYMBOL
-// ?OnHit@CBOARDING_ACTOR@@UAEXD@Z
+// ?OnHit@CActorController@@UAEXD@Z
 // FUNCTION: Boarding 0x100018f0 SYMBOL
-// ?Update@CBOARDING_ACTOR@@UAEXM@Z
+// ?Update@CActorController@@UAEXM@Z
 // FUNCTION: Boarding 0x10001900 SYMBOL
-// ?FindAction@CBOARDING_ACTOR@@QAEHH@Z
+// ?FindAction@CActorController@@QAEHH@Z
 // FUNCTION: Boarding 0x10001930 SYMBOL
-// ?Advance@CBOARDING_ACTOR@@QAEXM@Z
+// ?Advance@CActorController@@QAEXM@Z
 // FUNCTION: Boarding 0x10001db0 SYMBOL
-// ?PlayHook@CBOARDING_ACTOR@@QAEXXZ
+// ?PlayHook@CActorController@@QAEXXZ
 // FUNCTION: Boarding 0x10001dc0 SYMBOL
-// ?UpdateHud@CBOARDING_ACTOR@@QAEXXZ
+// ?UpdateHud@CActorController@@QAEXXZ
 // FUNCTION: Boarding 0x10001e60 SYMBOL
-// ?LoadActionFile@CBOARDING_ACTOR@@QAEEPBD@Z
+// ?LoadActionFile@CActorController@@QAEEPBD@Z
 // FUNCTION: Boarding 0x10002290 SYMBOL
-// ?SetOpponent@CBOARDING_ACTOR@@UAEXPAV1@@Z
+// ?SetOpponent@CActorController@@UAEXPAV1@@Z
 // FUNCTION: Boarding 0x100022e0 SYMBOL
-// ?CalcDamage@CBOARDING_ACTOR@@QAEMXZ
+// ?CalcDamage@CActorController@@QAEMXZ
 // FUNCTION: Boarding 0x100023a0 SYMBOL
 // ?CreateEntity@@YAPAVEntity@@XZ
 // FUNCTION: Boarding 0x100023d0 SYMBOL
@@ -92,17 +92,17 @@
 // FUNCTION: Boarding 0x100040d0 SYMBOL
 // ?LoadMan@CBoarding@@QAEHPAVPLAYER@@PAD@Z
 // FUNCTION: Boarding 0x10004610 SYMBOL
-// ?LoadActions@CBoarding@@QAEXPADPAVCBOARDING_ACTOR@@@Z
+// ?LoadActions@CBoarding@@QAEXPADPAVCActorController@@@Z
 // FUNCTION: Boarding 0x10004720 SYMBOL
 // ?Release@CBoarding@@QAEXXZ
 // FUNCTION: Boarding 0x10004930 SYMBOL
 // ?CreateLight@CBoarding@@QAEHAAUCVECTOR@@0JMM@Z
 // FUNCTION: Boarding 0x10004a50 SYMBOL
-// ?OnActorEvent@CBoarding@@UAEXPAVCBOARDING_ACTOR@@@Z
+// ?OnActorEvent@CBoarding@@UAEXPAVCActorController@@@Z
 // FUNCTION: Boarding 0x10004ac0 SYMBOL
-// ?OnActorSide@CBoarding@@UAEXDPAVCBOARDING_ACTOR@@@Z
+// ?OnActorSide@CBoarding@@UAEXDPAVCActorController@@@Z
 // FUNCTION: Boarding 0x10004b20 SYMBOL
-// ?OnActorHit@CBoarding@@UAEXPAVCBOARDING_ACTOR@@@Z
+// ?OnActorHit@CBoarding@@UAEXPAVCActorController@@@Z
 // FUNCTION: Boarding 0x10004c60 SYMBOL
 // ?EndBoarding@CBoarding@@QAEXXZ
 // FUNCTION: Boarding 0x10004fc0 SYMBOL
@@ -222,13 +222,13 @@
 // FUNCTION: Boarding 0x100075d0 SYMBOL
 // ?AttackHit@CBOARDING_FIGHTER@@QAEXH@Z
 // FUNCTION: Boarding 0x10007700 SYMBOL
-// ?AdjustWeights@CBOARDING_ACTOR@@QAEXPAMHM@Z
+// ?AdjustWeights@CActorController@@QAEXPAMHM@Z
 // FUNCTION: Boarding 0x10007740 SYMBOL
-// ?ClampWeights@CBOARDING_ACTOR@@QAEXPAMMM@Z
+// ?ClampWeights@CActorController@@QAEXPAMMM@Z
 // FUNCTION: Boarding 0x10007780 SYMBOL
 // ?OnHit@CBOARDING_FIGHTER@@UAEXD@Z
 // FUNCTION: Boarding 0x100077e0 SYMBOL
-// ?SetOpponent@CBOARDING_FIGHTER@@UAEXPAVCBOARDING_ACTOR@@@Z
+// ?SetOpponent@CBOARDING_FIGHTER@@UAEXPAVCActorController@@@Z
 // FUNCTION: Boarding 0x100078eb SYMBOL
 // _srand
 // FUNCTION: Boarding 0x10007bbd SYMBOL
@@ -645,7 +645,7 @@
 // VTABLE: Boarding 0x1000f104
 // class Entity {};
 // VTABLE: Boarding 0x1000f138
-// class CBOARDING_ACTOR {};
+// class CActorController {};
 // VTABLE: Boarding 0x1000f434 CBOARDING_IFACE
 // class CBoarding {};
 // VTABLE: Boarding 0x1000f448 CBOARDING_BASE
@@ -948,7 +948,7 @@ void * _TI1H;
 //
 // Data/thunk fragments that IDA exposes as procedure starts:
 //   0x100017a8 is a 40-byte switch jump table (12 dword entries for
-//   CBOARDING_ACTOR::OnEvent), not a function body;
+//   CActorController::OnEvent), not a function body;
 //   0x10007bc4 is a 2-byte `pop ecx; ret` tail immediately after __purecall;
 //   0x100051c0 is the compiler-generated CBOARDING_CAMERA scalar deleting
 //   destructor (inventory classifies it unknown; annotated above as FUNCTION

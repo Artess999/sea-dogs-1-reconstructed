@@ -615,16 +615,17 @@ int ENGINE_SERVER::LoadResourceByName(int type, const char *name)
 
     try
     {
+        char *resourceName = (char *)name;
         switch (type)
         {
             case 1:
                 if (m_logLoading)
-                    G03_LogNoop(this, g_strLoadingGeometry, name);
-                return g_geometryCache.LoadFile(name, -1);
+                    G03_LogNoop(this, g_strLoadingGeometry, resourceName);
+                return g_geometryCache.LoadFile(resourceName, -1);
             case 2:
                 if (m_logLoading)
-                    G03_LogNoop(this, g_strLoadingTexture, name);
-                return lpContext->CreateTexture(name);
+                    G03_LogNoop(this, g_strLoadingTexture, resourceName);
+                return lpContext->CreateTexture(resourceName);
             default:
                 return -1;
         }
