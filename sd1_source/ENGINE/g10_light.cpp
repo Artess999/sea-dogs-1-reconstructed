@@ -60,54 +60,46 @@ ENGINE_LIGHT_ITEM::~ENGINE_LIGHT_ITEM()
 void ENGINE_LIGHT_ITEM::ApplyDiffuse(int mode, int layerSlot, G10_LAYER_NODE *node)
 {
     float dx, dy, dz;
-    float lx, ly, lz;
+    CVECTOR lightLocal;
     float range, dist;
-    float baseRed, baseGreen, baseBlue;
     int meshId, submeshTotal, groupIndex;
     float sdx, sdy, sdz, sd;
     int si, vi;
     void *keyBase, *keyBase2;
     G04_TRACK *sub;
-    float vx, vy, vz;
-    float nx, ny, nz, ox, oy, oz;
-    float world[3];
+    CVECTOR toLight;
     dword refs[2];
     dword scratch;
     float outNormal[3];
-    float trace;
     float dot, vdist, atten;
     int oldCount;
-    G10_LIGHT_GROUP *grp;
     G10_LIGHT_RECORD *rec;
-    float litRed, litGreen, litBlue;
-    dword oldColor1, redOut, greenOut, blueOut;
-    dword oldColor2, red2, green2, blue2;
+    dword oldColor1, oldColor2, red, green, blue;
 
     dx = x - node->matrix[3][0];
     dy = y - node->matrix[3][1];
     dz = z - node->matrix[3][2];
-    lx = dx * node->matrix[0][0];
-    lx += dy * node->matrix[0][1];
-    lx += dz * node->matrix[0][2];
-    ly = dy * node->matrix[1][1];
-    ly += dz * node->matrix[1][2];
-    ly += dx * node->matrix[1][0];
-    lz = dx * node->matrix[2][0];
-    lz += dy * node->matrix[2][1];
-    lz += dz * node->matrix[2][2];
+    lightLocal.x = dx * node->matrix[0][0];
+    lightLocal.x += dy * node->matrix[0][1];
+    lightLocal.x += dz * node->matrix[0][2];
+    lightLocal.y = dy * node->matrix[1][1];
+    lightLocal.y += dz * node->matrix[1][2];
+    lightLocal.y += dx * node->matrix[1][0];
+    lightLocal.z = dx * node->matrix[2][0];
+    lightLocal.z += dy * node->matrix[2][1];
+    lightLocal.z += dz * node->matrix[2][2];
 
     if (!(exponent > g_f_zero))
         range = 999.9000244140625f;
     else
         range = (float)pow((double)scale * 32.0, g_d_one / (double)exponent);
 
-    dist = (float)sqrt((double)(lz * lz + ly * ly + lx * lx));
+    dist =
+        (float)sqrt((double)(lightLocal.z * lightLocal.z + lightLocal.y * lightLocal.y + lightLocal.x * lightLocal.x));
     if (dist > range + node->radius)
         return;
 
-    baseRed = r * 255.0f;
-    baseGreen = g * 255.0f;
-    baseBlue = b * 255.0f;
+    CVECTOR baseColor(r * 255.0f, g * 255.0f, b * 255.0f);
 
     groupIndex = -1;
     meshId = node->u.f.meshRef.meshId;
@@ -119,9 +111,9 @@ void ENGINE_LIGHT_ITEM::ApplyDiffuse(int mode, int layerSlot, G10_LAYER_NODE *no
         if (sub->m_flags & 0x10)
             continue;
 
-        sdx = lx - sub->m_centerX;
-        sdy = ly - sub->m_centerY;
-        sdz = lz - sub->m_centerZ;
+        sdx = lightLocal.x - sub->m_centerX;
+        sdy = lightLocal.y - sub->m_centerY;
+        sdz = lightLocal.z - sub->m_centerZ;
         sd = (float)sqrt((double)(sdz * sdz + sdy * sdy + sdx * sdx));
         if (sd > range + sub->m_radius)
             continue;
@@ -131,46 +123,49 @@ void ENGINE_LIGHT_ITEM::ApplyDiffuse(int mode, int layerSlot, G10_LAYER_NODE *no
             if (ViewAs<G10_GEOM_VERTEX>(keyBase)[vi].color2 & 0x1000000)
                 continue;
 
-            vx = lx - ViewAs<G10_GEOM_VERTEX>(keyBase)[vi].x;
-            vy = ly - ViewAs<G10_GEOM_VERTEX>(keyBase)[vi].y;
-            vz = lz - ViewAs<G10_GEOM_VERTEX>(keyBase)[vi].z;
+            toLight.x = lightLocal.x - ViewAs<G10_GEOM_VERTEX>(keyBase)[vi].x;
+            toLight.y = lightLocal.y - ViewAs<G10_GEOM_VERTEX>(keyBase)[vi].y;
+            toLight.z = lightLocal.z - ViewAs<G10_GEOM_VERTEX>(keyBase)[vi].z;
 
             if ((flags & 1) && (mode & 1))
             {
                 refs[0] = (dword)node->u.f.id;
                 refs[1] = 0xFFFFFFFF;
-                nx = ViewAs<G10_GEOM_VERTEX>(keyBase)[vi].nx;
-                ny = ViewAs<G10_GEOM_VERTEX>(keyBase)[vi].ny;
-                nz = ViewAs<G10_GEOM_VERTEX>(keyBase)[vi].nz;
-                ox = ViewAs<G10_GEOM_VERTEX>(keyBase)[vi].x + nx * g_cameraAngleSpeed;
-                oy = ViewAs<G10_GEOM_VERTEX>(keyBase)[vi].y + ny * g_cameraAngleSpeed;
-                oz = ViewAs<G10_GEOM_VERTEX>(keyBase)[vi].z + nz * g_cameraAngleSpeed;
-                world[0] = oy * node->matrix[1][0];
-                world[0] += oz * node->matrix[2][0];
-                world[0] += ox * node->matrix[0][0];
-                world[0] += node->matrix[3][0];
-                world[1] = oz * node->matrix[2][1];
-                world[1] += ox * node->matrix[0][1];
-                world[1] += oy * node->matrix[1][1];
-                world[1] += node->matrix[3][1];
-                world[2] = oz * node->matrix[2][2];
-                world[2] += ox * node->matrix[0][2];
-                world[2] += oy * node->matrix[1][2];
-                world[2] += node->matrix[3][2];
+                CVECTOR normal =
+                    CVECTOR(ViewAs<G10_GEOM_VERTEX>(keyBase)[vi].nx, ViewAs<G10_GEOM_VERTEX>(keyBase)[vi].ny,
+                            ViewAs<G10_GEOM_VERTEX>(keyBase)[vi].nz);
+                CVECTOR offset;
+                offset.x = normal.x * g_cameraAngleSpeed;
+                offset.y = normal.y * g_cameraAngleSpeed;
+                offset.z = normal.z * g_cameraAngleSpeed;
+                CVECTOR origin = CVECTOR(ViewAs<G10_GEOM_VERTEX>(keyBase)[vi].x, ViewAs<G10_GEOM_VERTEX>(keyBase)[vi].y,
+                                         ViewAs<G10_GEOM_VERTEX>(keyBase)[vi].z)
+                                 + offset;
+                CVECTOR world;
+                world.x = origin.y * node->matrix[1][0] + origin.z * node->matrix[2][0] + origin.x * node->matrix[0][0]
+                          + node->matrix[3][0];
+                world.y = origin.z * node->matrix[2][1] + origin.x * node->matrix[0][1] + origin.y * node->matrix[1][1]
+                          + node->matrix[3][1];
+                world.z = origin.z * node->matrix[2][2] + origin.x * node->matrix[0][2] + origin.y * node->matrix[1][2]
+                          + node->matrix[3][2];
 
-                trace = (float)G10_Geometry()->TraceModel(layerSlot, &x, world, &scratch, &scratch, &scratch, outNormal,
-                                                          1, refs);
-                if (trace < g_f_depthMask)
+                if ((float)G10_Geometry()->TraceModel(layerSlot, &x, &world.x, &scratch, &scratch, &scratch, outNormal,
+                                                      1, refs)
+                    < g_f_depthMask)
                     continue;
             }
 
-            dot = vz * ViewAs<G10_GEOM_VERTEX>(keyBase)[vi].nz + vy * ViewAs<G10_GEOM_VERTEX>(keyBase)[vi].ny
-                  + vx * ViewAs<G10_GEOM_VERTEX>(keyBase)[vi].nx;
+            dot = toLight.z * ViewAs<G10_GEOM_VERTEX>(keyBase)[vi].nz
+                  + toLight.y * ViewAs<G10_GEOM_VERTEX>(keyBase)[vi].ny
+                  + toLight.x * ViewAs<G10_GEOM_VERTEX>(keyBase)[vi].nx;
             if (!(dot > g_d_zero))
                 continue;
 
-            vdist = (float)sqrt((double)(vz * vz + vy * vy + vx * vx));
-            atten = (float)(pow((double)vdist, (double)(-exponent)) * (double)scale * (double)dot / (double)vdist);
+            vdist = (float)sqrt((double)(toLight.z * toLight.z + toLight.y * toLight.y + toLight.x * toLight.x));
+            atten = (float)pow((double)vdist, (double)(-exponent));
+            atten = atten * scale;
+            atten = atten * dot;
+            atten = atten / vdist;
             if (atten < 0.0039215689f)
                 continue;
 
@@ -187,44 +182,42 @@ void ENGINE_LIGHT_ITEM::ApplyDiffuse(int mode, int layerSlot, G10_LAYER_NODE *no
                     groups[oldCount].count = 0;
                     groups[oldCount].records = (G10_LIGHT_RECORD *)operator new(0xC00);
                 }
-                grp = &groups[groupIndex];
-                if (((grp->count + 1) & ~0xFF) > (grp->count & ~0xFF))
-                    grp->records = (G10_LIGHT_RECORD *)realloc(grp->records, 12 * (((grp->count + 1) & ~0xFF) + 256));
-                rec = &grp->records[grp->count];
-                grp->count = grp->count + 1;
+                if (((groups[groupIndex].count + 1) & ~0xFF) > (groups[groupIndex].count & ~0xFF))
+                    groups[groupIndex].records = (G10_LIGHT_RECORD *)realloc(
+                        groups[groupIndex].records, 12 * (((groups[groupIndex].count + 1) & ~0xFF) + 256));
+                rec = &groups[groupIndex].records[groups[groupIndex].count];
+                groups[groupIndex].count = groups[groupIndex].count + 1;
                 rec->submeshIndex = (word)si;
                 rec->vertexIndex = (word)vi;
                 rec->color1 = ViewAs<G10_GEOM_VERTEX>(keyBase)[vi].color1;
                 rec->color2 = ViewAs<G10_GEOM_VERTEX>(keyBase)[vi].color2;
             }
 
-            litRed = baseRed * atten;
-            litGreen = baseGreen * atten;
-            litBlue = baseBlue * atten;
-
             oldColor1 = ViewAs<G10_GEOM_VERTEX>(keyBase)[vi].color1;
-            redOut = (oldColor1 & 0x00FF0000) + (TruncToDword(litRed) << 16);
-            if (redOut > 0x00FF0000)
-                redOut = 0x00FF0000;
-            greenOut = (oldColor1 & 0x0000FF00) + (TruncToDword(litGreen) << 8);
-            if (greenOut > 0x0000FF00)
-                greenOut = 0x0000FF00;
-            blueOut = (oldColor1 & 0x000000FF) + TruncToDword(litBlue);
-            if (blueOut > 0xFF)
-                blueOut = 0xFF;
-            ViewAs<G10_GEOM_VERTEX>(keyBase)[vi].color1 = redOut | greenOut | blueOut;
+
+            CVECTOR lit = baseColor * atten;
+            red = (oldColor1 & 0x00FF0000) + (TruncToDword(lit.x) << 16);
+            if (red > 0x00FF0000)
+                red = 0x00FF0000;
+            green = (oldColor1 & 0x0000FF00) + (TruncToDword(lit.y) << 8);
+            if (green > 0x0000FF00)
+                green = 0x0000FF00;
+            blue = (oldColor1 & 0x000000FF) + TruncToDword(lit.z);
+            if (blue > 0xFF)
+                blue = 0xFF;
+            ViewAs<G10_GEOM_VERTEX>(keyBase)[vi].color1 = red | green | blue;
 
             oldColor2 = ViewAs<G10_GEOM_VERTEX>(keyBase)[vi].color2;
-            red2 = (oldColor2 & 0x00FF0000) + (TruncToDword(litRed * g_lightColor2Scale) << 16);
-            if (red2 > 0x00FF0000)
-                red2 = 0x00FF0000;
-            green2 = (oldColor2 & 0x0000FF00) + (TruncToDword(litGreen * g_lightColor2Scale) << 8);
-            if (green2 > 0x0000FF00)
-                green2 = 0x0000FF00;
-            blue2 = (oldColor2 & 0x000000FF) + TruncToDword(litBlue * g_lightColor2Scale);
-            if (blue2 > 0xFF)
-                blue2 = 0xFF;
-            ViewAs<G10_GEOM_VERTEX>(keyBase)[vi].color2 = red2 | green2 | blue2;
+            red = (oldColor2 & 0x00FF0000) + (TruncToDword(lit.x * g_lightColor2Scale) << 16);
+            if (red > 0x00FF0000)
+                red = 0x00FF0000;
+            green = (oldColor2 & 0x0000FF00) + (TruncToDword(lit.y * g_lightColor2Scale) << 8);
+            if (green > 0x0000FF00)
+                green = 0x0000FF00;
+            blue = (oldColor2 & 0x000000FF) + TruncToDword(lit.z * g_lightColor2Scale);
+            if (blue > 0xFF)
+                blue = 0xFF;
+            ViewAs<G10_GEOM_VERTEX>(keyBase)[vi].color2 = red | green | blue;
             ViewAs<G10_GEOM_VERTEX>(keyBase)[vi].color2 |= 0x2000000;
             sub->m_flags |= 0x20;
             ++g_lightPassCounterA;

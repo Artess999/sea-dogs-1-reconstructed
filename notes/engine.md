@@ -3265,3 +3265,41 @@ tables 100%**; reccmp `--nolib` **Implemented 100.00% (545 / 545)**, Accuracy
   Accuracy/Progress **98.25%**. The row remains below 100 and is marked done
   in the method queue; the remaining difference is compiler stack-slot / x87
   scheduling residue.
+
+
+## ENGINE_LIGHT_ITEM::ApplyDiffuse (2026-12-27)
+
+- `ENGINE_LIGHT_ITEM::ApplyDiffuse` (`0x416990`, 1699 bytes) is raised from
+  **64.63%** to **97.34%**. REA (`ref/rea/ida/ENGINE/asm/416990.asm`, Ghidra
+  `416990.c`) confirms the range/distance rejection, per-submesh centre
+  distance, per-vertex normal/shadow-ray path, dot/vdist/attenuation chain,
+  group/record append with 256-entry growth, and the two colour accumulations
+  with clamp and `0x2000000` vertex mark all remain functionally identical.
+- Source-shape pass from the reference asm: the light position, light vector,
+  base colour, scaled colour, shadow normal, scaled normal, shadow origin and
+  world point are `CVECTOR` locals (the reference frame `0xa8` is built from
+  their 12-byte slots); `oldColor1`/`oldColor2` are separate locals while
+  `red`/`green`/`blue` are reused between the two colour writes; the group
+  record path uses `groups[groupIndex]` directly and the `TraceModel` call
+  result is compared directly. These reproduce the reference stack frame and
+  all stack-slot offsets (`0x0c..0xa8`) and leave only the world-transform x87
+  operand order and `TraceModel` argument-push scheduling around the call.
+- Remaining residue is VC6 x87 scheduling/register-allocation tie-break: the
+  reference evaluates the three world coordinates in source order `y,z,x` /
+  `z,x,y` and interleaves the `TraceModel` argument pushes with the FPU chain,
+  while our build reorders the flat sums (`z,x,y` / `y,z,x`) and places part of
+  the push/`mov ecx, g_geometryCache` sequence later. Scalar-temp accumulation,
+  parentheses/term permutations, `+=` chains and CVECTOR constructor forms
+  were measured; they fix the FP order but change the push schedule and lower
+  matching (`temp_plus` 96.90%, constructor 94.46%, nested 90.37%). No missing
+  branch, statement, call, field or handler remains.
+- Naming recheck: the canonical symbol
+  `?ApplyDiffuse@ENGINE_LIGHT_ITEM@@QAEXHHPAUG10_LAYER_NODE@@@Z` confirms the
+  class and `(int, int, G10_LAYER_NODE *)` signature; no reference string
+  names the method or its parameters, so the semantic names stay.
+- Verification: RTM build `build.ps1 -Target ENGINE`; `build_debug_vc6.py
+  --target ENGINE --skip-build` `.text` parity `0x2f64a` bytes on both sides;
+  `reccmp --nolib` ApplyDiffuse **97.34%**, ENGINE Accuracy/Progress
+  **98.31%**, Implemented **545 / 545**. The row remains below 100 and is
+  marked done in the method queue; the remaining difference is compiler x87 /
+  push-scheduling residue.
