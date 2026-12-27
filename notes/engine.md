@@ -3149,3 +3149,38 @@ tables 100%**; reccmp `--nolib` **Implemented 100.00% (545 / 545)**, Accuracy
   `reccmp --nolib` Transfer_Message **100.00%**, ENGINE Accuracy/Progress
   **98.10%**, Implemented **545 / 545**; `datacmp --all --verbose` 502
   variables / 0 issues; the row drops from the method queue.
+
+## CSOUND::PlaySoundByName (2026-12-27)
+
+- `CSOUND::PlaySoundByName` (`0x423140`, 884 bytes) remains at **79.17%**.
+  REA (`ref/rea/ida/ENGINE/asm/423140.asm`; Ghidra `423140.c`) confirms the
+  reconstruction is functionally complete: negative-flag direct buffer
+  dispatch, `m_dsound`/`m_soundDisabled` guard, name scan with variant-skip
+  stride, first-match variant selection (`rand() % m_variantCount` or `-1`),
+  `LoadSound`/`AllocateStreamBuffer` split, 16-buffer playing scan with
+  `volume -= 200`, `m_subs` copy and three `SetSoundParam` calls,
+  `GetVolume`/`-1000` check, `SetCurrentPosition`, and the flags bit-2/Play
+  tail all use the same field offsets, calls, branches and return values
+  (`0`, `-1`, `-100`, `-1000`).
+- Residue is VC6 register/stack allocation only. The reference keeps `name`
+  in `ebx`, `variant` in `edi` and the hoisted `-1` in `esi`, spills `idx` to
+  `[esp+0x10]` (reused by `currentVolume`) and recomputes `this + idx*0x220`
+  at each access; our build keeps `idx` in `edi`, `variant` in `esi` and a
+  CSE base in `ebx`, reloads `name` from its argument slot, and places `volume`
+  at `[esp+0x10]` / `currentVolume` at `[esp+0x14]` (reference swaps them).
+  All 61 extra reference loop bytes are the repeated index/base recomputation
+  from that spill; no statement, call, handler, field or branch is missing.
+- Source-shape experiments (all semantic-preserving): declaration/top-scope
+  order and scoping, `while`/`for`/`do-while`/rotated forms, condition and
+  branch inversions, local aliases/references/pointers (`soundName`, `entry`,
+  `sounds`, `match`, `currentVolume` moves), parameter copies, `register`
+  storage class, integer signedness/width, and compiler flags (`/Ow`, `/Ob2`,
+  `/Oa`, `/Oi`, `/Ot`, `/Oy`, `/GX` and related) either compile identically or
+  lower the match; none flips the priority tie to spill `idx`/promote `name`.
+- Naming recheck: the canonical symbol
+  `?PlaySoundByName@CSOUND@@QAEIPBDHH@Z` confirms the method and
+  `(const char *, int, int)` signature; no reference string names the method
+  or parameters, so the semantic `name`/`position`/`flags` names stay.
+- Verification: source is unchanged from the aligned reconstruction; the row
+  stays below 100 and is marked done in the method queue. Functional identity
+  is confirmed by REA; the remaining difference is compiler tie-break only.
