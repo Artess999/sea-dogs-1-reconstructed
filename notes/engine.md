@@ -3486,3 +3486,43 @@ tables 100%**; reccmp `--nolib` **Implemented 100.00% (545 / 545)**, Accuracy
 - Verification: RTM build `build.ps1 -Target ENGINE`; canonical `reccmp --nolib`
   Build **59.02%**, canonical report refreshed; `datacmp`/`verexp`/`vtable` are
   unchanged. The row remains below 100 and is marked done in the method queue.
+
+## EngineGeometry::TraceModel (2026-12-27)
+
+- `EngineGeometry::TraceModel` (`0x404d00`) is raised from **45.41%** to
+  **48.91%** (`reccmp --nolib` raw matching). REA
+  (`ref/rea/ida/ENGINE/asm/404D00.asm`; Ghidra `pseudocode/functions/404D00.c`)
+  confirms the reconstructed body is functionally identical: the
+  `GetCoreIndex` early-out `999.9990234375f`, `filterCount`/`extraFilter`/
+  `filterMode` setup, mode-1 id-list entity loop with bounding-sphere rejection,
+  BSP/triangle-scan/mesh-intersection dispatch and hit-id writes, mode-2
+  `flags & 8` entity loop with primary/extra id filters, sphere rejection,
+  world-to-object transform, cache/mesh dispatch, and final
+  `groupOut`/`triangleOut`/`normalOut[0..2]`/`g_bestHitDistance` writes all
+  match the reference branches, calls and stores. The reference `normalOut`
+  only writes indices 0..2 (already recorded in `original-engine-bugs.md`).
+- Source-shape fixes from the reference: extracted the inline
+  `SkipByBoundingSphere` helper so the rejection block keeps the reference
+  operand/temporary layout, moved the transform local-array declarations and
+  mode-2 `hit` reset before the sphere test, and wrote the `TraceBsp` second
+  condition as `g_bestHitDistance > g_treeHitT` so VC6 emits the reference
+  `test ah, 1` compare/NaN path.
+- Remaining residue is VC6 frame/register/x87 tie-break only: the reference
+  frame is `0x84` (density-sorted slot packing over the `0x80` threshold)
+  while ours is `0x78` (greedy slot joining merges the `cx`/`cy` and
+  `filterCount` homes and pairs the branch `pos`/`ex` temp slots differently);
+  `modelSlot`, `extraFilter` and `filterCount` stay in `esi`/`edi`/`ebx`
+  instead of the reference spill/reload homes, and the commutative operand
+  ranking reorders the shared transform/denominator x87 sums. No branch,
+  statement, call, field or handler is missing.
+- Naming recheck: canonical symbol
+  `?TraceModel@EngineGeometry@@QAEMHPBM0PAK11PAMKPBK@Z` confirms the class and
+  `(int, const float *, const float *, dword *, dword *, dword *, float *,
+  dword, const dword *)` signature; no reference string names the method or its
+  parameters, so the semantic names remain.
+- Verification: RTM build `build.ps1 -Target ENGINE`; `.text` parity
+  `0x2f8ca` bytes on both sides (`build_debug_vc6.py --target ENGINE
+  --skip-build`); `reccmp --nolib` TraceModel **48.91%**, ENGINE
+  Accuracy/Progress **98.66% / 98.66%**, Implemented **545 / 545**. The row
+  remains below 100 (compiler frame/register/x87 scheduling residue) and is
+  marked done in the method queue.

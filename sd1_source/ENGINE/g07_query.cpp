@@ -420,6 +420,23 @@ char EngineGeometry::IntersectMesh(GeometryMesh *mesh, const float *start, const
     return result;
 }
 
+static __inline char SkipByBoundingSphere(const GeometryObject *object, const float *start, const float *end,
+                                          float posX, float posY, float posZ)
+{
+    float dx = end[0] - start[0];
+    float dy = end[1] - start[1];
+    float dz = end[2] - start[2];
+    float px = posX - start[0];
+    float py = posY - start[1];
+    float pz = posZ - start[2];
+    float cx = py * dz - pz * dy;
+    float cy = pz * dx - px * dz;
+    float cz = px * dy - dx * py;
+    float radius = object->m_radius;
+    float distSq = (cx * cx + cy * cy + cz * cz) / (dy * dy + dz * dz + dx * dx);
+    return !(distSq < radius * radius);
+}
+
 // 0x404d00
 float EngineGeometry::TraceModel(int model, const float *start, const float *end, dword *objectIdOut, dword *groupOut,
                                  dword *triangleOut, float *normalOut, dword flags, const dword *idList)
@@ -457,21 +474,12 @@ float EngineGeometry::TraceModel(int model, const float *start, const float *end
                 if (!object)
                     continue;
 
+                float startLocal[3];
+                float endLocal[3];
                 float posX = object->m_pos[0];
                 float posY = object->m_pos[1];
                 float posZ = object->m_pos[2];
-                float dx = end[0] - start[0];
-                float dy = end[1] - start[1];
-                float dz = end[2] - start[2];
-                float px = posX - start[0];
-                float py = posY - start[1];
-                float pz = posZ - start[2];
-                float cx = py * dz - pz * dy;
-                float cy = pz * dx - px * dz;
-                float cz = px * dy - dx * py;
-                float radius = object->m_radius;
-                float distSq = (cx * cx + cy * cy + cz * cz) / (dy * dy + dz * dz + dx * dx);
-                if (!(distSq < radius * radius))
+                if (SkipByBoundingSphere(object, start, end, posX, posY, posZ))
                     continue;
 
                 dword objFlags = object->m_flags;
@@ -482,8 +490,6 @@ float EngineGeometry::TraceModel(int model, const float *start, const float *end
                 if (useMesh && !object->m_geometry.m_cacheIndex)
                     continue;
 
-                float startLocal[3];
-                float endLocal[3];
                 TransformWorldToObject(object, posX, posY, posZ, start, end, startLocal, endLocal);
 
                 if (useCache)
@@ -498,7 +504,7 @@ float EngineGeometry::TraceModel(int model, const float *start, const float *end
                         {
                             double startD[3] = {startLocal[0], startLocal[1], startLocal[2]};
                             double endD[3] = {endLocal[0], endLocal[1], endLocal[2]};
-                            if (TraceBsp(root, startD, endD) && g_treeHitT < g_bestHitDistance)
+                            if (TraceBsp(root, startD, endD) && g_bestHitDistance > g_treeHitT)
                             {
                                 g_bestHitDistance = g_treeHitT;
                                 g_hitTriangleIndex = g_bspHitTriangleIndex;
@@ -531,6 +537,7 @@ float EngineGeometry::TraceModel(int model, const float *start, const float *end
     }
     else
     {
+        char hit;
         for (int objIndex = 0; objIndex < g_server.m_layerPtrs[modelSlot]->m_entityCount; ++objIndex)
         {
             GeometryObject *object = (GeometryObject *)g_server.m_layerPtrs[modelSlot]->m_entities[objIndex];
@@ -641,21 +648,13 @@ float EngineGeometry::TraceModel(int model, const float *start, const float *end
                     continue;
             }
 
+            hit = 0;
+            float startLocal[3];
+            float endLocal[3];
             float posX = object->m_pos[0];
             float posY = object->m_pos[1];
             float posZ = object->m_pos[2];
-            float dx = end[0] - start[0];
-            float dy = end[1] - start[1];
-            float dz = end[2] - start[2];
-            float px = posX - start[0];
-            float py = posY - start[1];
-            float pz = posZ - start[2];
-            float cx = py * dz - pz * dy;
-            float cy = pz * dx - px * dz;
-            float cz = px * dy - dx * py;
-            float radius = object->m_radius;
-            float distSq = (cx * cx + cy * cy + cz * cz) / (dy * dy + dz * dz + dx * dx);
-            if (!(distSq < radius * radius))
+            if (SkipByBoundingSphere(object, start, end, posX, posY, posZ))
                 continue;
 
             if ((objFlags & 2) && object->m_geometry.m_cacheIndex == -1)
@@ -663,9 +662,6 @@ float EngineGeometry::TraceModel(int model, const float *start, const float *end
             if ((objFlags & 0x40) && !object->m_geometry.m_cacheIndex)
                 continue;
 
-            char hit = 0;
-            float startLocal[3];
-            float endLocal[3];
             TransformWorldToObject(object, posX, posY, posZ, start, end, startLocal, endLocal);
 
             if ((objFlags & 2) != 0)
@@ -680,7 +676,7 @@ float EngineGeometry::TraceModel(int model, const float *start, const float *end
                         continue;
                     double startD[3] = {startLocal[0], startLocal[1], startLocal[2]};
                     double endD[3] = {endLocal[0], endLocal[1], endLocal[2]};
-                    if (TraceBsp(root, startD, endD) && g_treeHitT < g_bestHitDistance)
+                    if (TraceBsp(root, startD, endD) && g_bestHitDistance > g_treeHitT)
                     {
                         g_bestHitDistance = g_treeHitT;
                         g_hitGroupIndex = g_bspHitGroupIndex;
