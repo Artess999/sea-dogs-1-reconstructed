@@ -3361,3 +3361,32 @@ tables 100%**; reccmp `--nolib` **Implemented 100.00% (545 / 545)**, Accuracy
   Accuracy **98.33%**, Progress **98.15%**, Implemented **544 / 545**;
   `datacmp --all --verbose` **0 issues**. The row remains below 100 (register
   allocation residue) and is marked done in the method queue.
+
+## Folded nullsub marker remap (2026-12-27)
+
+- `ENGINE_LIGHT_CACHE::RemoveLight` (`0x416530`) is verified functionally
+  identical to the reference by REA (`0x416530`..`0x416698`): the cluster
+  count decrement, tail free loop, scalar-delete sequence, free-slot scan,
+  item/ID compaction and both exception handlers match. The only remaining
+  diff was the call at `0x4165E2` to the reference ICF-folded nullsub at
+  `0x410B70`.
+- Current analysis PDB folds the empty stubs (including `ENGINE_TraceLog`,
+  `Engine_Trace`, `G03_LogNoop` and `ENGINE_INI_NAME::~ENGINE_INI_NAME`) to
+  `0x4197B0`, whose public survivor is `_ENGINE_TraceLog`. The catalogue
+  marker at `0x410B70` named `?Engine_Trace@@YAXPAXPBDZZ`, so it did not pair
+  and every caller rendered the target as `<OFFSET6>`.
+- Remapping the `0x410B70` `SYMBOL` marker to the current public survivor
+  `_ENGINE_TraceLog` restores the pairing (reference row
+  `ENGINE_INI_NAME::~ENGINE_INI_NAME`, 100.00%) and closes the eight callers
+  that shared the `<OFFSET6>` diff: `LAYER::CreateEntity`,
+  `ENGINE_LIGHT_CACHE::RemoveLight`, `CSOUND::LoadSound`,
+  `ENGINE_SERVER::Shutdown`, `ENGINE_SERVER::LoadResourceByName`,
+  `ENGINE_2D_API::CreateSprite`, `ENGINE_2D_API::LoadSprite` and
+  `ENGINE_SOUND_API::PlayMusic`. No source changed.
+- Naming recheck: the reference trace string `RemoveLight(long Layer_code, long id)`
+  confirms the method and parameter names; the canonical symbol
+  `?RemoveLight@ENGINE_LIGHT_CACHE@@QAEXHH@Z` remains unchanged.
+- Verification: canonical `reccmp --nolib` RemoveLight **100.00%**, ENGINE
+  Accuracy/Progress **98.38% / 98.38%**, Implemented **545 / 545**;
+  `datacmp --all --verbose` **501 variables / 0 issues**. RemoveLight leaves
+  the method queue.
