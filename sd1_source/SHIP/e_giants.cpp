@@ -740,21 +740,21 @@ void SHIP::PointMove()
 
             if (frontCosine < 0.5f)
             {
-                if (m_state.m_steer < 0.0f)
+                if (m_state.m_steer < 0.0)
                     m_state.m_steer = -9.0f;
                 else
                     m_state.m_steer = 9.0f;
             }
 
-            if (m_wakeRightScore + m_wakeLeftScore != 0.0f)
+            if (m_wakeRightScore + m_wakeLeftScore != 0.0)
             {
                 float dist = (float)sqrt(~(((CVECTOR *)m_waypoints)[m_waypointIndex] - m_state.m_pos));
 
                 if (dist > 1.0f && frontCosine < -0.3f
                     && (m_wakeLeftScore / m_wakeRightScore > 4.0f || m_wakeRightScore / m_wakeLeftScore > 4.0f)
-                    && (m_wakeLeftScore - m_wakeRightScore) * m_state.m_steer < 0.0f)
+                    && (m_wakeLeftScore - m_wakeRightScore) * m_state.m_steer < 0.0)
                 {
-                    if (m_wakeLeftScore == 0.0f)
+                    if (m_wakeLeftScore == 0.0)
                         m_waypointTurnDir = -1.0f;
                     else
                         m_waypointTurnDir = 1.0f;
@@ -762,12 +762,11 @@ void SHIP::PointMove()
             }
 
             {
-                CVECTOR &cur = ((CVECTOR *)m_waypoints)[m_waypointIndex];
-                float dist = (float)sqrt(~(cur - m_state.m_pos));
+                float dist = (float)sqrt(~(((CVECTOR *)m_waypoints)[m_waypointIndex] - m_state.m_pos));
 
                 if ((int)m_waypointIndex + 1 < (int)m_waypointCount && dist < 1.7f && dist > 0.33f)
                 {
-                    CVECTOR curDir = !(cur - m_state.m_pos);
+                    CVECTOR curDir = !(((CVECTOR *)m_waypoints)[m_waypointIndex] - m_state.m_pos);
                     CVECTOR nextDir =
                         !(((CVECTOR *)m_waypoints)[m_waypointIndex + 1] - ((CVECTOR *)m_waypoints)[m_waypointIndex]);
                     float cosAngle = curDir.x * nextDir.x + curDir.y * nextDir.y + curDir.z * nextDir.z;
@@ -777,9 +776,11 @@ void SHIP::PointMove()
                     float forwardY = m_matrix.m21;
                     float forwardZ = m_matrix.m22;
                     CVECTOR forward(forwardX, forwardY, forwardZ);
-                    float dotDir = (!(((CVECTOR *)m_waypoints)[m_waypointIndex] - m_state.m_pos)) | forward;
 
-                    m_state.m_sailState = (((0.2f / m_state.m_speed.z) * 0.636942625f) / angle) * dotDir + 0.1f;
+                    m_state.m_sailState =
+                        (((0.2f / m_state.m_speed.z) * 0.636942625f) / angle)
+                            * ((!(((CVECTOR *)m_waypoints)[m_waypointIndex] - m_state.m_pos)) | forward)
+                        + 0.1f;
                 }
             }
         }
@@ -789,9 +790,9 @@ void SHIP::PointMove()
             m_state.m_sailState = 0.1f;
 
             CVECTOR forward(m_matrix.m20, m_matrix.m21, m_matrix.m22);
-            CVECTOR *waypoint = &((CVECTOR *)m_waypoints)[m_waypointIndex];
-            CVECTOR delta =
-                CVECTOR(waypoint->x - m_state.m_pos.x, waypoint->y - m_state.m_pos.y, waypoint->z - m_state.m_pos.z);
+            CVECTOR &waypoint = ((CVECTOR *)m_waypoints)[m_waypointIndex];
+            CVECTOR &pos = m_state.m_pos;
+            CVECTOR delta = CVECTOR(waypoint.x - pos.x, waypoint.y - pos.y, waypoint.z - pos.z);
             float dist = (float)sqrt(~delta);
             float dot = (delta / dist) | forward;
 
@@ -800,16 +801,18 @@ void SHIP::PointMove()
         }
 
         {
-            CVECTOR *cur = &((CVECTOR *)m_waypoints)[m_waypointIndex];
-            CVECTOR delta = CVECTOR(cur->x - m_state.m_pos.x, cur->y - m_state.m_pos.y, cur->z - m_state.m_pos.z);
+            CVECTOR &pos = m_state.m_pos;
+            CVECTOR &cur = ((CVECTOR *)m_waypoints)[m_waypointIndex];
+            CVECTOR &waypoint = ((CVECTOR *)m_waypoints)[m_waypointIndex];
+            CVECTOR delta = CVECTOR(waypoint.x - pos.x, waypoint.y - pos.y, waypoint.z - pos.z);
             float dist = (float)sqrt(~delta);
             CVECTOR curDir = CVECTOR(delta / dist);
 
             if ((int)m_waypointIndex + 1 < (int)m_waypointCount)
             {
-                CVECTOR *next = &((CVECTOR *)m_waypoints)[(int)m_waypointIndex + 1];
-                CVECTOR nextDelta =
-                    CVECTOR(next->x - m_state.m_pos.x, next->y - m_state.m_pos.y, next->z - m_state.m_pos.z);
+                CVECTOR &nextPos = m_state.m_pos;
+                CVECTOR &next = ((CVECTOR *)m_waypoints)[(int)m_waypointIndex + 1];
+                CVECTOR nextDelta = CVECTOR(next.x - nextPos.x, next.y - nextPos.y, next.z - nextPos.z);
                 float nextDist = (float)sqrt(~nextDelta);
                 CVECTOR nextDir = CVECTOR(nextDelta / nextDist);
 
@@ -818,7 +821,8 @@ void SHIP::PointMove()
             }
             else
             {
-                if ((float)sqrt(~(*cur - m_state.m_pos)) < 1.7f)
+                float dist = (float)sqrt(~(cur - m_state.m_pos));
+                if (dist < 1.7f)
                     m_waypointIndex = (int)m_waypointIndex + 1;
             }
         }
