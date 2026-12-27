@@ -1286,24 +1286,30 @@ differences are compiler tie-breaks and implementation-detail residues.
 - Accuracy/Progress is **83.63%**, Implemented **541/541**, 13/13 vtables
   100%, `.text` parity `0x2b09a`.
 
-## LAYER::GetEntity (2026-12-24)
+## LAYER::GetEntity (2026-12-27)
 
-- `LAYER::GetEntity` (`0x4125C0`, 68 bytes) is functionally identical to REA
-  (`ref/rea/ghidra/ENGINE/asm/4125C0.asm`): count/handle/handle-map/index
-  bounds, slot null check, return entity or 0. The row remains **62.22%**
-  because VC6 chooses the tail layout differently: the reference tests the
-  slot directly (`cmp dword ptr [ecx+eax*4],0; jnz load; xor eax,eax; ret 4;
-  load: mov eax,[ecx+eax*4]; ret 4`) while the reconstructed nested-if source
-  materialises the load once (`mov eax,[ecx+eax*4]; test eax,eax; jnz ...`).
-  REA and a local probe matrix (source forms, inline helpers, aliases, and
-  VC6 `/O1`/`/O2`/`/Ox`/`/Og`/`/Os`/`/Ot`/`/Ow`/`/Oy`/`/Gy`/`/G5`/`/G6`
-  combinations on the RTM and SP3 backends) show the difference is the
-  compiler's load-saving/rematerialisation choice on the redundant null guard;
-  no clean source form reproduces the split load without changing the live
-  register set or branch layout. No source change was made.
+- `LAYER::GetEntity` (`0x4125C0`, 68 bytes) now matches **100.00%** (was
+  62.22%). REA (`ref/rea/ghidra/ENGINE/asm/4125C0.asm`) confirms the
+  behaviour: count/handle/handle-map/index bounds, non-null `m_entities[index]`
+  check, return entity or 0.
+- The old residue was source shape, not a compiler tie-break. The reference
+  tests the slot directly with `cmp dword ptr [ecx+eax*4],0; jne load; xor
+  eax,eax; ret 4; load: mov eax,[ecx+eax*4]; ret 4`. Splitting validation into
+  the inline predicate `IsValidEntity(handle)` (the same early-return predicate
+  style as `IsValidNode` in `g10_layer.cpp`) and then returning
+  `m_entities[m_handleMap[handle]]` reproduces the reference's memory-compare
+  plus separate reload, branch layout and register allocation exactly. A
+  direct nested-if return in `GetEntity` makes VC6 fold both uses into one
+  `mov eax,[...]; test eax,eax; jne` and remains at 62.22%.
 - Naming recheck: reference strings do not mention `GetEntity`; the mangled
   symbol `?GetEntity@LAYER@@QAEPAVENGINE_ENTITY@@H@Z` and the semantic
   `handle`/`m_entityCount`/`m_handleMap`/`m_entities` names remain.
+  `IsValidEntity` is an internal inline predicate parallel to `IsValidNode`,
+  with no reference string name.
+- Verification: RTM build `SD1_TC=rtm`; `.text` parity `0x2f8da` bytes on both
+  sides; `reccmp --nolib` GetEntity **100.00%**, ENGINE Accuracy/Progress
+  **98.45%**, Implemented **545/545**; `datacmp --all --verbose` **501
+  variables / 0 issues**; `verexp` empty; reports refreshed.
 
 ## SERVER::Init (2026-12-24)
 

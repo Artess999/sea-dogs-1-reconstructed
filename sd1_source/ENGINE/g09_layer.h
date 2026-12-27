@@ -270,6 +270,7 @@ public:
                          const float *vecB);  // 0x4150A0
 
     // Inline helpers mirroring the reference's expanded code.
+    int IsValidEntity(int handle);
     ENGINE_ENTITY *FindEntityInline(int handle);
     ENGINE_ENTITY *ValidateEntityInline(int handle);
     int IsValidNode(int handle);

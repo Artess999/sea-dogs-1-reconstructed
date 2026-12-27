@@ -24,6 +24,20 @@ extern "C" void ENGINE_TraceLog(void *, const char *, ...)
 // Inline helpers (expanded in the reference inside the LAYER methods).
 // ---------------------------------------------------------------------------
 
+inline int LAYER::IsValidEntity(int handle)
+{
+    if (m_entityCount != 0 && handle >= 10 && handle < 0x2800)
+    {
+        int index = m_handleMap[handle];
+        if (index >= 0 && index < m_entityCount)
+        {
+            if (m_entities[index] != 0)
+                return 1;
+        }
+    }
+    return 0;
+}
+
 inline ENGINE_ENTITY *LAYER::FindEntityInline(int handle)
 {
     ENGINE_ENTITY *entity = 0;
@@ -302,17 +316,9 @@ int LAYER::GetHandleSlot(int handle)
 
 ENGINE_ENTITY *LAYER::GetEntity(int handle)
 {
-    int count = m_entityCount;
-    if (count != 0 && handle >= 10 && handle < 0x2800)
-    {
-        int index = m_handleMap[handle];
-        if (index >= 0 && index < count)
-        {
-            if (m_entities[index] != 0)
-                return m_entities[index];
-        }
-    }
-    return 0;
+    if (!IsValidEntity(handle))
+        return 0;
+    return m_entities[m_handleMap[handle]];
 }
 
 BOOL LAYER::_DeleteEntity(int Id, int free_entity_memory)
