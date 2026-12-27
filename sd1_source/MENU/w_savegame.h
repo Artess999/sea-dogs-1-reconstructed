@@ -57,11 +57,11 @@ public:
     MENU_EDITBOX_LAYOUT m_scrollLayout;  // +0x068 .. +0x0B7 scroll box layout
     int unk_B8;                          // +0x0B8
     MenuEditBox *m_scrollBox;            // +0x0BC scroll_files edit box
-    MenuTextPanel *m_editFiles;          // +0x0C0 EditFiles list panel
+    CEdit *m_editFiles;                  // +0x0C0 EditFiles list panel
     dword unk_C4;                        // +0x0C4
-    MenuTextPanel *m_editFileName;       // +0x0C8 EditFileName panel
-    MenuTextPanel *m_editFileText;       // +0x0CC EditFileText panel
-    MenuTextPanel *m_editDesc;           // +0x0D0 EditDesc panel
+    CEdit *m_editFileName;               // +0x0C8 EditFileName panel
+    CEdit *m_editFileText;               // +0x0CC EditFileText panel
+    CEdit *m_editDesc;                   // +0x0D0 EditDesc panel
     MENU_SAVE_FILE_RECORD m_files[256];  // +0x0D4 .. +0x214D3 save entries
     RECT m_iconsRect;                    // +0x214D4 "IconsRect" grid rectangle
     RECT m_iconRect;                     // +0x214E4 icon1 surface rect (right += 10)
@@ -85,15 +85,15 @@ public:
 // 0x1000BC40 scroll box notification callback.
 void __fastcall SaveGameScrollNotify(MenuEditBox *box, SaveGameWindow *window);
 // 0x1000BC50 button notification callback.
-void __fastcall SaveGameButtonNotify(MenuButton *button, SaveGameWindow *window);
+void __fastcall SaveGameButtonNotify(CButton *button, SaveGameWindow *window);
 // 0x1000BF70 EditFiles list notification callback.
-void __fastcall SaveGameFilesNotify(MenuTextPanel *panel, SaveGameWindow *window);
+void __fastcall SaveGameFilesNotify(CEdit *panel, SaveGameWindow *window);
 // 0x1000BFF0 EditDesc render callback.
-void __fastcall SaveGameDescNotify(MenuTextPanel *panel, SaveGameWindow *window);
+void __fastcall SaveGameDescNotify(CEdit *panel, SaveGameWindow *window);
 // 0x1000C210 EditFileName render callback.
-void __fastcall SaveGameFileNameNotify(MenuTextPanel *panel, SaveGameWindow *window);
+void __fastcall SaveGameFileNameNotify(CEdit *panel, SaveGameWindow *window);
 // 0x1000C3E0 EditFileText render callback.
-void __fastcall SaveGameFileTextNotify(MenuTextPanel *panel, SaveGameWindow *window);
+void __fastcall SaveGameFileTextNotify(CEdit *panel, SaveGameWindow *window);
 // 0x1000C520 message box confirmation callback.
 void __fastcall SaveGameMessageNotify(int id, int button);
 

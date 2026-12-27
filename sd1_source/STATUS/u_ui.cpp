@@ -287,7 +287,7 @@ CButton *STATUS_UI_WRAPPER::CreateButton(dword id, RECT *rect, int state, int fl
     CButton *button = new CButton((API2D *)m_owner);
     if (!button)
         return 0;
-    if (!button->Setup(id, rect, state, flags, callback, user))
+    if (!button->Setup(id, rect, state, flags, (UI_NOTIFY)callback, user))
     {
         delete button;
         return 0;
@@ -306,7 +306,7 @@ CEdit *STATUS_UI_WRAPPER::CreateEdit(dword id, RECT *rect, FONT *font, const cha
     if (!edit)
         return 0;
     edit->m_font = font;
-    if (!edit->Setup(id, rect, fontName, fontSize, surface, (void *)callback, (void *)user))
+    if (!edit->Setup(id, rect, fontName, fontSize, surface, (UI_NOTIFY)callback, (dword)user))
     {
         delete edit;
         return 0;

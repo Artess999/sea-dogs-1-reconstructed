@@ -69,10 +69,10 @@ void KeyControlsWindow::Create()
     CreateLayoutButton(g_strKeyControls_5, g_strLbScrollDown, m_backgroundSurface, 3, 0, 31,
                        (int)KeyControlsButtonNotify, (int)this, &m_buttonSlots[3], m_ui2d);
 
-    m_descControl = (MenuTextPanel *)CreateLayoutTextPanel(g_strKeyControls_6, g_strEditControlsDesc,
-                                                           m_backgroundSurface, 3, 0, (int)this, m_ui2d);
-    m_keysControl = (MenuTextPanel *)CreateLayoutTextPanel(g_strKeyControls_7, g_strEditControlsKeys,
-                                                           m_backgroundSurface, 3, 0, (int)this, m_ui2d);
+    m_descControl = (CEdit *)CreateLayoutTextPanel(g_strKeyControls_6, g_strEditControlsDesc, m_backgroundSurface, 3, 0,
+                                                   (int)this, m_ui2d);
+    m_keysControl = (CEdit *)CreateLayoutTextPanel(g_strKeyControls_7, g_strEditControlsKeys, m_backgroundSurface, 3, 0,
+                                                   (int)this, m_ui2d);
 
     g_menuPath->GetRect(g_strKeyControls_8, g_strRectControls, &m_controlsRect, g_uiScaleX, g_uiScaleY);
 
@@ -584,8 +584,8 @@ int KeyControlsWindow::Input(int msg, int wParam, int lParam)
             {
                 int steps = (int)(ShortToFloat(HIWORD(wParam)) * g_wheelStepScale);
                 int buttonIndex = steps < 0 ? 3 : 2;
-                ((MenuButton *)m_buttonSlots[buttonIndex].m_widget)->m_dragStep = abs(steps);
-                ((MenuButton *)m_buttonSlots[buttonIndex].m_widget)->Update();
+                ((CButton *)m_buttonSlots[buttonIndex].m_widget)->m_dragStep = abs(steps);
+                ((CButton *)m_buttonSlots[buttonIndex].m_widget)->Update();
                 break;
             }
         }
@@ -653,12 +653,12 @@ void KeyControlsWindow::SaveControls()
 }
 
 // ref 0x10003360
-void __fastcall KeyControlsButtonNotify(MenuButton *button, KeyControlsWindow *window)
+void __fastcall KeyControlsButtonNotify(CButton *button, KeyControlsWindow *window)
 {
-    BOOL pressed = button->m_clickCode == 1;
+    BOOL pressed = button->m_result == 1;
     int dragStep = button->m_dragStep;
     int state = button->m_state;
-    button->m_clickCode = 0;
+    button->m_result = 0;
     button->m_dragStep = 0;
 
     DrawImageClippedToSurface(window->m_screenSurface, window->m_backgroundSurface, &button->m_rect, 0, 0, 0);

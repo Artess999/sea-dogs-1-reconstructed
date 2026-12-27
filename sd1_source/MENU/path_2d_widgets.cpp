@@ -2,18 +2,18 @@
 #include "MENU.h"
 #include "MENU_2d.h"
 
-// Kept out of path_2d.cpp so /Ob2 does not inline MenuControl::~MenuControl
+// Kept out of path_2d.cpp so /Ob2 does not inline CControl::~CControl
 // into the widget creation failure paths; the reference calls it out of line.
 
 // 0x1000FEE0
-MenuButton *Menu2D::CreateButton(int id, RECT *rc, int state, int flags, int callback, int user)
+CButton *Menu2D::CreateButton(int id, RECT *rc, int state, int flags, int callback, int user)
 {
-    MenuButton *w = new MenuButton(m_owner);
+    CButton *w = new CButton((API2D *)m_owner);
     if (!w)
         return 0;
-    if (!w->Setup(id, rc, state, flags, callback, user))
+    if (!w->Setup((dword)id, rc, (dword)state, (dword)flags, (UI_NOTIFY)callback, (dword)user))
     {
-        static_cast<MenuControl *>(w)->~MenuControl();
+        static_cast<CControl *>(w)->~CControl();
         operator delete(w);
         return 0;
     }
@@ -24,16 +24,16 @@ MenuButton *Menu2D::CreateButton(int id, RECT *rc, int state, int flags, int cal
 }
 
 // 0x1000FF80
-MenuTextPanel *Menu2D::CreateTextPanel(int id, RECT *rc, FONT *font, const char *fontName, int fontSize, int surface,
-                                       int callback, int user)
+CEdit *Menu2D::CreateTextPanel(int id, RECT *rc, FONT *font, const char *fontName, int fontSize, int surface,
+                               int callback, int user)
 {
-    MenuTextPanel *w = new MenuTextPanel;
+    CEdit *w = new CEdit;
     if (!w)
         return 0;
     w->m_font = font;
-    if (!w->Setup(id, rc, fontName, fontSize, surface, callback, user))
+    if (!w->Setup((dword)id, rc, fontName, fontSize, (dword)surface, (UI_NOTIFY)callback, (dword)user))
     {
-        static_cast<MenuControl *>(w)->~MenuControl();
+        static_cast<CControl *>(w)->~CControl();
         operator delete(w);
         return 0;
     }
@@ -80,17 +80,17 @@ void Menu2D::AttachEditBoxButtons(MenuEditBox *edit, RECT *rc1, RECT *rc2, int s
 
     int flags = baseFlags | 0x10;
 
-    MenuButton *up = 0;
-    MenuButton *createdUp = new MenuButton(m_owner);
+    CButton *up = 0;
+    CButton *createdUp = new CButton((API2D *)m_owner);
     if (!createdUp)
     {
         up = 0;
     }
     else
     {
-        if (!createdUp->Setup(0, rc1, state, flags, (int)MenuEmptyCallback, (int)edit))
+        if (!createdUp->Setup(0, rc1, state, flags, (UI_NOTIFY)MenuEmptyCallback, (dword)edit))
         {
-            static_cast<MenuControl *>(createdUp)->~MenuControl();
+            static_cast<CControl *>(createdUp)->~CControl();
             operator delete(createdUp);
             up = 0;
         }
@@ -103,19 +103,19 @@ void Menu2D::AttachEditBoxButtons(MenuEditBox *edit, RECT *rc1, RECT *rc2, int s
         }
     }
     edit->m_scrollUp = up;
-    up->SetSize(60);
+    up->SetWidth(60);
 
-    MenuButton *down = 0;
-    MenuButton *createdDown = new MenuButton(m_owner);
+    CButton *down = 0;
+    CButton *createdDown = new CButton((API2D *)m_owner);
     if (!createdDown)
     {
         down = 0;
     }
     else
     {
-        if (!createdDown->Setup(1, rc2, state, flags, (int)MenuEmptyCallback, (int)edit))
+        if (!createdDown->Setup(1, rc2, state, flags, (UI_NOTIFY)MenuEmptyCallback, (dword)edit))
         {
-            static_cast<MenuControl *>(createdDown)->~MenuControl();
+            static_cast<CControl *>(createdDown)->~CControl();
             operator delete(createdDown);
             down = 0;
         }
@@ -128,5 +128,5 @@ void Menu2D::AttachEditBoxButtons(MenuEditBox *edit, RECT *rc1, RECT *rc2, int s
         }
     }
     edit->m_scrollDown = down;
-    down->SetSize(60);
+    down->SetWidth(60);
 }

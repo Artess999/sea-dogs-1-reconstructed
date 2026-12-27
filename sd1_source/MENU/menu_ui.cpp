@@ -286,7 +286,7 @@ int __fastcall CreateLayoutTextPanel(const char *app, const char *key, int surfa
     const char *layout;
     const char *found;
     const char *rest;
-    MenuTextPanel *panel;
+    CEdit *panel;
     UI_TEXT_PANEL_STATE *state;
 
     layout = g_menuPath->GetKey(app, key);
@@ -573,7 +573,7 @@ int __fastcall CreateLayoutButton(const char *app, const char *key, int surface,
     dword *surfaceSlot;
     int count;
     int i;
-    MenuButton *widget;
+    CButton *widget;
     UI_BUTTON_STATE *state;
     UI_FORMAT_BLOCK *formatBlock;
 

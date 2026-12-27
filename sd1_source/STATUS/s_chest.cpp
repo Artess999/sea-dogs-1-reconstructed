@@ -260,7 +260,7 @@ void CSChest::Init()
                             this, (STATUS_ITEM_DESC *)&m_buttons[4], m_wrapper);
         STATUS_CreateButton(g_strSStuff_15, g_strLbExit_0, m_backgroundSurface, 0, 0, buttonFlags, (int)ButtonCallback,
                             this, (STATUS_ITEM_DESC *)&m_buttons[0], m_wrapper);
-        ((CButton *)m_buttons[4].m_control)->SetState(0);
+        ((CButton *)m_buttons[4].m_control)->SetEnabledState(0);
 
         STATUS_CreateButton(g_strSChest_2, g_strLbItemUp, m_backgroundSurface, 6, 0, buttonFlags | 0x10,
                             (int)ButtonCallback, this, (STATUS_ITEM_DESC *)&m_buttons[6], m_wrapper);
@@ -391,9 +391,9 @@ dword CSChest::Execute(dword DeltaTime)
     {
         POINT point;
         GetCursorPoint(&point);
-        ((CButton *)m_buttons[8].m_control)->SetState(m_editInvText->m_topLine > 0);
+        ((CButton *)m_buttons[8].m_control)->SetEnabledState(m_editInvText->m_topLine > 0);
         ((CButton *)m_buttons[9].m_control)
-            ->SetState(m_editInvText->m_topLine + m_editInvText->m_visibleLines < m_editInvText->m_lineCount);
+            ->SetEnabledState(m_editInvText->m_topLine + m_editInvText->m_visibleLines < m_editInvText->m_lineCount);
         m_wrapper->ProcessMessage(&point, 0x113, DeltaTime, 0);
         return 1;
     }

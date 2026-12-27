@@ -59,6 +59,6 @@ public:
 };
 
 // 0x10001760 exit-button notification callback.
-void __fastcall CreditsWindowButtonNotify(MenuButton *button, CreditsWindow *window);
+void __fastcall CreditsWindowButtonNotify(CButton *button, CreditsWindow *window);
 
 #endif

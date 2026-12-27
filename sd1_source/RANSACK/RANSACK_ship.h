@@ -80,21 +80,21 @@ public:
     RANSACK_TITLE_DESC m_titleDescs[64];     // +0x92B4 .. +0x106B3
     char m_shipNames[64][0x44];              // +0x106B4 .. +0x117B3
     byte unk_117B4[0x58];                    // +0x117B4 .. +0x1180B
-    RansackTextPanel *m_editHelp;            // +0x1180C
-    RansackTextPanel *m_editDesc;            // +0x11810
+    CEdit *m_editHelp;                       // +0x1180C
+    CEdit *m_editDesc;                       // +0x11810
     byte unk_11814[4];                       // +0x11814 .. +0x11817
-    RansackTextPanel *m_editChar;            // +0x11818
+    CEdit *m_editChar;                       // +0x11818
     byte unk_1181C[0x24];                    // +0x1181C .. +0x1183F
-    RansackTextPanel *m_editHullPercent[2];  // +0x11840 .. +0x11847
-    RansackTextPanel *m_editRigPercent[2];   // +0x11848 .. +0x1184F
-    RansackTextPanel *m_editHullHP[2];       // +0x11850 .. +0x11857
-    RansackTextPanel *m_editRigHP[2];        // +0x11858 .. +0x1185F
-    RansackTextPanel *m_editHullRepair[2];   // +0x11860 .. +0x11867
-    RansackTextPanel *m_editRigRepair[2];    // +0x11868 .. +0x1186F
+    CEdit *m_editHullPercent[2];             // +0x11840 .. +0x11847
+    CEdit *m_editRigPercent[2];              // +0x11848 .. +0x1184F
+    CEdit *m_editHullHP[2];                  // +0x11850 .. +0x11857
+    CEdit *m_editRigHP[2];                   // +0x11858 .. +0x1185F
+    CEdit *m_editHullRepair[2];              // +0x11860 .. +0x11867
+    CEdit *m_editRigRepair[2];               // +0x11868 .. +0x1186F
     byte unk_11870[0x10];                    // +0x11870 .. +0x1187F
-    RansackTextPanel *m_editHullUpgrade[2];  // +0x11880 .. +0x11887
-    RansackTextPanel *m_editCenterSName;     // +0x11888
-    RansackTextPanel *m_editCenterSType;     // +0x1188C
+    CEdit *m_editHullUpgrade[2];             // +0x11880 .. +0x11887
+    CEdit *m_editCenterSName;                // +0x11888
+    CEdit *m_editCenterSType;                // +0x1188C
     byte unk_11890[0x0C];                    // +0x11890 .. +0x1189B
     int m_shipCountPlus3;                    // +0x1189C world ship count + 3
     byte unk_118A0[4];                       // +0x118A0 .. +0x118A3
@@ -116,9 +116,9 @@ public:
     byte unk_14070[0x14];                    // +0x14070 .. +0x14083
 };
 
-void __fastcall RansackShipExchangeButtonNotify(RansackButton *button,
+void __fastcall RansackShipExchangeButtonNotify(CButton *button,
                                                 RansackShipExchange *self);  // 0x10007BC0
-int __fastcall RansackShipExchangeEditNotify(RansackTextPanel *edit,
+int __fastcall RansackShipExchangeEditNotify(CEdit *edit,
                                              RansackShipExchange *self);  // 0x10007F60
 void __fastcall RansackShipExchangeSwapCallback(dword arg,
                                                 dword button);  // 0x100080B0

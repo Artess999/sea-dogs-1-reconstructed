@@ -103,11 +103,11 @@ int __fastcall RansackParseFormat(const char *app, const char *key, int surface,
     const char *found;
     const char *rest;
     dword oldSurface;
-    RANSACK_UI_FORMAT *formatDesc;
+    UI_FORMAT_BLOCK *formatDesc;
 
     if (!out)
         return 0;
-    formatDesc = reinterpret_cast<RANSACK_UI_FORMAT *>(out);
+    formatDesc = reinterpret_cast<UI_FORMAT_BLOCK *>(out);
     memset(formatDesc, 0, 0x1D0);
     formatDesc->surfaces[0] = (dword)-1234;
 
@@ -230,7 +230,7 @@ int __fastcall RansackCreateText(const char *app, const char *key, int surface, 
     const char *layout;
     const char *found;
     const char *rest;
-    RansackTextPanel *panel;
+    CEdit *panel;
     UI_TEXT_PANEL_STATE *state;
 
     layout = g_ransackPath->GetKey(app, key);
@@ -498,13 +498,13 @@ int __fastcall RansackCreateButton(const char *app, const char *key, int surface
     dword *surfaceSlot;
     int count;
     int i;
-    RansackButton *widget;
+    CButton *widget;
     UI_BUTTON_STATE *buttonState;
-    RANSACK_UI_FORMAT *formatDesc;
+    UI_FORMAT_BLOCK *formatDesc;
 
     if (!slot)
         return 0;
-    formatDesc = reinterpret_cast<RANSACK_UI_FORMAT *>(slot);
+    formatDesc = reinterpret_cast<UI_FORMAT_BLOCK *>(slot);
     copyCaption2 = style & 0x80000;
     if (copyCaption2)
         strcpy(savedCaption, formatDesc->head.button.caption2);
@@ -695,7 +695,7 @@ int __fastcall RansackCreateButton(const char *app, const char *key, int surface
 }
 
 // 0x10004610
-int __fastcall RansackDrawTextBlock(RansackTextPanel *panel, RansackWindow *window)
+int __fastcall RansackDrawTextBlock(CEdit *panel, RansackWindow *window)
 {
     int fontId;
     int lineCount;

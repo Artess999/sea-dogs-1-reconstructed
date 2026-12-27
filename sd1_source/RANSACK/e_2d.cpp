@@ -36,14 +36,14 @@ void Ransack2D::SetViewport(int x, int y)
     m_viewportY = y;
 }
 
-RansackButton *Ransack2D::CreateButton(int id, RECT *rc, int state, int flags, int callback, int userData)
+CButton *Ransack2D::CreateButton(int id, RECT *rc, int state, int flags, int callback, int userData)
 {
-    RansackButton *w = new RansackButton(m_owner);
+    CButton *w = new CButton((API2D *)m_owner);
     if (!w)
         return 0;
-    if (!w->Setup(id, rc, state, flags, callback, userData))
+    if (!w->Setup((dword)id, rc, (dword)state, (dword)flags, (UI_NOTIFY)callback, (dword)userData))
     {
-        static_cast<RansackControl *>(w)->~RansackControl();
+        static_cast<CControl *>(w)->~CControl();
         operator delete(w);
         return 0;
     }
@@ -53,16 +53,16 @@ RansackButton *Ransack2D::CreateButton(int id, RECT *rc, int state, int flags, i
     return w;
 }
 
-RansackTextPanel *Ransack2D::CreateTextPanel(int tag, RECT *rc, FONT *font, const char *fontName, int fontSize,
-                                             int surface, int callback, int user)
+CEdit *Ransack2D::CreateTextPanel(int tag, RECT *rc, FONT *font, const char *fontName, int fontSize, int surface,
+                                  int callback, int user)
 {
-    RansackTextPanel *w = new RansackTextPanel;
+    CEdit *w = new CEdit;
     if (!w)
         return 0;
     w->m_font = font;
-    if (!w->Setup(tag, rc, fontName, fontSize, surface, callback, user))
+    if (!w->Setup((dword)tag, rc, fontName, fontSize, (dword)surface, (UI_NOTIFY)callback, (dword)user))
     {
-        static_cast<RansackControl *>(w)->~RansackControl();
+        static_cast<CControl *>(w)->~CControl();
         operator delete(w);
         return 0;
     }
@@ -105,17 +105,17 @@ void Ransack2D::AttachEditBoxButtons(RansackEditBox *edit, RECT *rc1, RECT *rc2,
 
     int flags = extraFlags | 0x10;
 
-    RansackButton *up = 0;
-    RansackButton *createdUp = new RansackButton(m_owner);
+    CButton *up = 0;
+    CButton *createdUp = new CButton((API2D *)m_owner);
     if (!createdUp)
     {
         up = 0;
     }
     else
     {
-        if (!createdUp->Setup(0, rc1, state, flags, (int)RansackNoopCallback, (int)edit))
+        if (!createdUp->Setup(0, rc1, state, flags, (UI_NOTIFY)RansackNoopCallback, (dword)edit))
         {
-            static_cast<RansackControl *>(createdUp)->~RansackControl();
+            static_cast<CControl *>(createdUp)->~CControl();
             operator delete(createdUp);
             up = 0;
         }
@@ -128,19 +128,19 @@ void Ransack2D::AttachEditBoxButtons(RansackEditBox *edit, RECT *rc1, RECT *rc2,
         }
     }
     edit->m_scrollUp = up;
-    up->SetSize(60);
+    up->SetWidth(60);
 
-    RansackButton *down = 0;
-    RansackButton *createdDown = new RansackButton(m_owner);
+    CButton *down = 0;
+    CButton *createdDown = new CButton((API2D *)m_owner);
     if (!createdDown)
     {
         down = 0;
     }
     else
     {
-        if (!createdDown->Setup(1, rc2, state, flags, (int)RansackNoopCallback, (int)edit))
+        if (!createdDown->Setup(1, rc2, state, flags, (UI_NOTIFY)RansackNoopCallback, (dword)edit))
         {
-            static_cast<RansackControl *>(createdDown)->~RansackControl();
+            static_cast<CControl *>(createdDown)->~CControl();
             operator delete(createdDown);
             down = 0;
         }
@@ -153,7 +153,7 @@ void Ransack2D::AttachEditBoxButtons(RansackEditBox *edit, RECT *rc1, RECT *rc2,
         }
     }
     edit->m_scrollDown = down;
-    down->SetSize(60);
+    down->SetWidth(60);
 }
 
 int Ransack2D::Reset()
@@ -241,10 +241,10 @@ int Ransack2D::ProcessEvent(POINT *pt, int event, int wParam, int lParam)
             m_mouseDown = 1;
             for (int i = 0; i < m_widgetCount; ++i)
             {
-                if (m_widgets[i]->Process(&localPoint, WM_LBUTTONDOWN, wParam, lParam))
+                if (m_widgets[i]->ProcessMessage((int *)&localPoint, WM_LBUTTONDOWN, wParam, lParam))
                 {
                     if (m_active >= 0 && m_active != i)
-                        m_widgets[m_active]->OnEvent();
+                        m_widgets[m_active]->OnNotify();
                     m_active = i;
                     if (m_widgets[i]->m_type != 2)
                         break;
@@ -258,11 +258,11 @@ int Ransack2D::ProcessEvent(POINT *pt, int event, int wParam, int lParam)
             if (m_active < 0)
             {
                 for (int i = 0; i < m_widgetCount; ++i)
-                    m_widgets[i]->Process(&localPoint, WM_LBUTTONUP, wParam, lParam);
+                    m_widgets[i]->ProcessMessage((int *)&localPoint, WM_LBUTTONUP, wParam, lParam);
             }
             else
             {
-                m_widgets[m_active]->Process(&localPoint, WM_LBUTTONUP, wParam, lParam);
+                m_widgets[m_active]->ProcessMessage((int *)&localPoint, WM_LBUTTONUP, wParam, lParam);
                 if (m_widgets[m_active]->m_type != 2)
                     m_active = -1;
             }
@@ -271,7 +271,7 @@ int Ransack2D::ProcessEvent(POINT *pt, int event, int wParam, int lParam)
         case WM_RBUTTONDOWN:
         {
             for (int i = 0; i < m_widgetCount; ++i)
-                m_widgets[i]->Process(&localPoint, WM_RBUTTONDOWN, wParam, lParam);
+                m_widgets[i]->ProcessMessage((int *)&localPoint, WM_RBUTTONDOWN, wParam, lParam);
             break;
         }
         case WM_MOUSEMOVE:
@@ -281,11 +281,11 @@ int Ransack2D::ProcessEvent(POINT *pt, int event, int wParam, int lParam)
                 if (m_active < 0 || m_widgets[m_active]->m_type == 2)
                 {
                     for (int i = 0; i < m_widgetCount; ++i)
-                        m_widgets[i]->Process(&localPoint, WM_MOUSEMOVE, wParam, lParam);
+                        m_widgets[i]->ProcessMessage((int *)&localPoint, WM_MOUSEMOVE, wParam, lParam);
                 }
                 else
                 {
-                    m_widgets[m_active]->Process(&localPoint, WM_MOUSEMOVE, wParam, lParam);
+                    m_widgets[m_active]->ProcessMessage((int *)&localPoint, WM_MOUSEMOVE, wParam, lParam);
                 }
                 m_moveX = localPoint.x;
                 m_moveY = localPoint.y;
@@ -295,7 +295,7 @@ int Ransack2D::ProcessEvent(POINT *pt, int event, int wParam, int lParam)
         case WM_KEYDOWN:
         {
             if (m_active >= 0)
-                m_widgets[m_active]->Process(&localPoint, WM_KEYDOWN, wParam, lParam);
+                m_widgets[m_active]->ProcessMessage((int *)&localPoint, WM_KEYDOWN, wParam, lParam);
             if (wParam == VK_TAB)
             {
                 int count = m_widgetCount;
@@ -307,11 +307,11 @@ int Ransack2D::ProcessEvent(POINT *pt, int event, int wParam, int lParam)
                         int next = m_active + step + 1;
                         if (next >= count)
                             next -= count;
-                        RansackControl *w = m_widgets[next];
+                        CControl *w = m_widgets[next];
                         if (w->m_type == 2 && w->m_inputActive != 0)
                         {
                             if (m_active >= 0)
-                                m_widgets[m_active]->OnEvent();
+                                m_widgets[m_active]->OnNotify();
                             m_active = next;
                             break;
                         }
@@ -322,21 +322,21 @@ int Ransack2D::ProcessEvent(POINT *pt, int event, int wParam, int lParam)
         }
         case WM_CHAR:
             if (m_active >= 0)
-                m_widgets[m_active]->Process(&localPoint, WM_CHAR, wParam, lParam);
+                m_widgets[m_active]->ProcessMessage((int *)&localPoint, WM_CHAR, wParam, lParam);
             break;
         case WM_TIMER:
             if (m_active >= 0 && (m_widgets[m_active]->m_flags & 0x10))
-                m_widgets[m_active]->Process(&localPoint, WM_TIMER, wParam, lParam);
+                m_widgets[m_active]->ProcessMessage((int *)&localPoint, WM_TIMER, wParam, lParam);
             break;
         case 0x0F:
         {
             for (int i = 0; i < m_widgetCount; ++i)
-                m_widgets[i]->Process(&localPoint, 0x0F, wParam, lParam);
+                m_widgets[i]->ProcessMessage((int *)&localPoint, 0x0F, wParam, lParam);
             break;
         }
         default:
             if (m_active >= 0)
-                m_widgets[m_active]->Process(&localPoint, event, wParam, lParam);
+                m_widgets[m_active]->ProcessMessage((int *)&localPoint, event, wParam, lParam);
             break;
     }
 

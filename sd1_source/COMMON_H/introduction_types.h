@@ -9,6 +9,7 @@
 #include "font.h"
 #include "path.h"
 #include "ui_types.h"
+#include "ui_controls.h"
 #include "game_data.h"
 #include "face.h"
 #include "idf_reader.h"
@@ -61,103 +62,6 @@ struct INTRO_VIEW
 
 
 // ---------------------------------------------------------------------------
-// UI element base (0x17C bytes) and the wrapped text widget (0x39D4 bytes).
-// ---------------------------------------------------------------------------
-
-class INTRO_ELEMENT
-{
-public:
-    INTRO_ELEMENT();
-
-    ~INTRO_ELEMENT()
-    {
-    }
-
-    virtual void SetTitle(const char *text);  // slot 0
-
-    virtual void Update()
-    {
-    }  // slot 1
-    virtual dword ProcessMessage(int *point, dword event, dword x, dword y);  // slot 2
-    virtual dword PointInRect(int *point, int *rect);                         // slot 3
-    virtual void SetEnabled(dword enabled);                                   // slot 4
-
-    virtual void OnNotify()
-    {
-    }  // slot 5
-    virtual dword SetWidth(dword width);                                      // slot 6
-    virtual dword OffsetRect(int dx, int dy);                                 // slot 7
-
-    API2D *m_api2d;         // +0x004 (unused in this module)
-    int m_type;             // +0x008
-    RECT m_rect;            // +0x00C
-    int m_id;               // +0x01C
-    int m_state;            // +0x020
-    int m_result;           // +0x024
-    int m_flags;            // +0x028
-    dword m_color;          // +0x02C
-    byte pad_030[0x14];     // +0x030 .. +0x043
-    dword m_userData;       // +0x044
-    dword m_dragAccum;      // +0x048
-    int m_enabled;          // +0x04C
-    int m_inputActive;      // +0x050
-    byte pad_054[0x10];     // +0x054 .. +0x063
-    dword m_lastEvent;      // +0x064
-    dword m_lastWParam;     // +0x068
-    dword m_lastLParam;     // +0x06C
-    int m_stepSize;         // +0x070
-    FONT *m_font;           // +0x074
-    int m_fontSize;         // +0x078
-    char m_fontName[0x80];  // +0x07C .. +0x0FB
-    char m_title[0x80];     // +0x0FC .. +0x17B
-};
-
-class INTRO_TEXTBOX : public INTRO_ELEMENT
-{
-public:
-    INTRO_TEXTBOX();
-    ~INTRO_TEXTBOX();
-
-    int Setup(dword controlId, RECT *rect, const char *fontName, int fontSize, dword surface, UI_NOTIFY callback,
-              void *user);
-    int Layout(int mode, const char *text, int maxHeight);
-    void SetText(const char *text);
-    virtual void Update();                                                    // slot 1
-    virtual dword ProcessMessage(int *point, dword event, dword x, dword y);  // slot 2
-    virtual void SetEnabled(dword enabled);                                   // slot 4
-    virtual void OnNotify();                                                  // slot 5
-
-    int InputChar(unsigned int ch);
-    void HandleKey(int key);
-
-    dword m_tag;                // +0x17C
-    TEXT_LINE m_lines[512];     // +0x180 .. +0x197F
-    int m_lineCount;            // +0x1980
-    int m_cursor;               // +0x1984
-    int m_topLine;              // +0x1988
-    int m_visibleLines;         // +0x198C
-    int m_blinkState;           // +0x1990
-    int m_activeLine;           // +0x1994
-    int m_lineOffset;           // +0x1998
-    char m_text[0x1000];        // +0x199C .. +0x299B
-    char m_maskedText[0x1000];  // +0x299C .. +0x399B
-    int m_clearFlag;            // +0x399C
-    int m_maxLen;               // +0x39A0
-    int m_mode;                 // +0x39A4
-    int m_clickLine;            // +0x39A8
-    int m_lineHeight;           // +0x39AC
-    int m_maxWidth;             // +0x39B0
-    int m_inputEnabled;         // +0x39B4
-    int m_measuredHeight;       // +0x39B8
-    int pad_39BC;               // +0x39BC
-    int m_redraw;               // +0x39C0
-    dword m_surface;            // +0x39C4
-    int pad_39C8;               // +0x39C8
-    int m_relayout;             // +0x39CC
-    UI_NOTIFY m_callback;       // +0x39D0
-};
-
-// ---------------------------------------------------------------------------
 // API2D wrapper object (0x838 bytes).
 // ---------------------------------------------------------------------------
 class INTRO_API2D_WRAPPER
@@ -165,14 +69,14 @@ class INTRO_API2D_WRAPPER
 public:
     INTRO_API2D_WRAPPER(VAPI *api, dword cookie);
 
-    INTRO_TEXTBOX *CreateText(dword controlId, RECT *rect, FONT *font, const char *fontName, int fontSize,
-                              dword surface, UI_NOTIFY callback, void *user);
+    CEdit *CreateText(dword controlId, RECT *rect, FONT *font, const char *fontName, int fontSize, dword surface,
+                      UI_NOTIFY callback, void *user);
 
     VAPI *m_api;                    // +0x000
     byte pad_004[4];                // +0x004 .. +0x007
     dword unk_08;                   // +0x008
     byte pad_00C[0x10];             // +0x00C .. +0x01B
-    INTRO_TEXTBOX *m_widgets[512];  // +0x01C .. +0x81B
+    CEdit *m_widgets[512];          // +0x01C .. +0x81B
     int m_widgetCount;              // +0x81C
     int m_curWidget;                // +0x820
     dword unk_824;                  // +0x824
@@ -213,7 +117,7 @@ public:
     dword m_surfaceB;                // +0x08C
     WORLD_DATA m_data;               // +0x090 .. +0x33913
     INTRO_SIZE m_size;               // +0x33914
-    INTRO_TEXTBOX *m_textBox;        // +0x3391C
+    CEdit *m_textBox;                // +0x3391C
     INTRO_API2D_WRAPPER *m_wrapper;  // +0x33920
     VAPI *m_api;                     // +0x33924
     VAPI *m_dispatch;                // +0x33928 core dispatch interface (GetCoreInterface(-1))

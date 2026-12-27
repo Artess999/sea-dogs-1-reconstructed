@@ -33,7 +33,7 @@ void CMainMap::SetMessages(BOOL flag, long message, char *txt)
         if (flag)
         {
             g_player->m_time.TimeSet(0.0f);
-            static_cast<CButton *>(m_buttons[0].widget)->SetState(0);
+            static_cast<CButton *>(m_buttons[0].widget)->SetEnabledState(0);
             static_cast<CControl *>(m_buttons[11].widget)->SetTitle(g_yes1DefaultTitle);
             static_cast<CControl *>(m_buttons[12].widget)->SetTitle(g_no1DefaultTitle);
             static_cast<CControl *>(m_buttons[5].widget)->SetTitle(g_yesDefaultTitle);
@@ -85,7 +85,7 @@ void CMainMap::SetMessages(BOOL flag, long message, char *txt)
         }
         else
         {
-            static_cast<CButton *>(m_buttons[0].widget)->SetState(1);
+            static_cast<CButton *>(m_buttons[0].widget)->SetEnabledState(1);
             m_editMessages->SetEnabled(0);
             static_cast<CControl *>(m_buttons[4].widget)->SetEnabled(0);
             static_cast<CControl *>(m_buttons[5].widget)->SetEnabled(0);

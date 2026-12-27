@@ -232,14 +232,14 @@ int CreditsWindow::Input(int msg, int wParam, int lParam)
 }
 
 // ref 0x10001760
-void __fastcall CreditsWindowButtonNotify(MenuButton *button, CreditsWindow *window)
+void __fastcall CreditsWindowButtonNotify(CButton *button, CreditsWindow *window)
 {
     int state = button->m_state;
-    BOOL clicked = button->m_clickCode == 1;
+    BOOL clicked = button->m_result == 1;
     int left = button->m_rect.left;
     int top = button->m_rect.top;
     int id = button->m_id;
-    button->m_clickCode = 0;
+    button->m_result = 0;
 
     int surface = window->m_buttonSlots[id].m_surfaces[state];
     DrawImageAt(window->m_screenSurface, surface, left, top, 1);

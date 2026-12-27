@@ -71,14 +71,14 @@ void LoadGameWindow::Create()
     CreateLayoutButton(g_strSaveGame_2, g_strLbScrollDown_2, m_backgroundSurface, 3, 0, 15, (int)LoadGameButtonNotify,
                        (int)this, &m_buttonSlots[3], m_ui2d);
 
-    m_editFiles = (MenuTextPanel *)CreateLayoutTextPanel(g_strLoadGame_5, g_strEditFiles, m_backgroundSurface, 1,
-                                                         (int)LoadGameEditFilesNotify, (int)this, m_ui2d);
-    m_editFileName = (MenuTextPanel *)CreateLayoutTextPanel(g_strSaveGame_3, g_strEditFileName, m_backgroundSurface, 2,
-                                                            (int)LoadGameEditFileNameNotify, (int)this, m_ui2d);
-    m_editFileText = (MenuTextPanel *)CreateLayoutTextPanel(g_strSaveGame_4, g_strEditFileText, m_backgroundSurface, 3,
-                                                            (int)LoadGameEditTextNotify, (int)this, m_ui2d);
-    m_editDesc = (MenuTextPanel *)CreateLayoutTextPanel(g_strSaveGame_5, g_strEditDesc, m_backgroundSurface, 4,
-                                                        (int)LoadGameEditTextNotify, (int)this, m_ui2d);
+    m_editFiles = (CEdit *)CreateLayoutTextPanel(g_strLoadGame_5, g_strEditFiles, m_backgroundSurface, 1,
+                                                 (int)LoadGameEditFilesNotify, (int)this, m_ui2d);
+    m_editFileName = (CEdit *)CreateLayoutTextPanel(g_strSaveGame_3, g_strEditFileName, m_backgroundSurface, 2,
+                                                    (int)LoadGameEditFileNameNotify, (int)this, m_ui2d);
+    m_editFileText = (CEdit *)CreateLayoutTextPanel(g_strSaveGame_4, g_strEditFileText, m_backgroundSurface, 3,
+                                                    (int)LoadGameEditTextNotify, (int)this, m_ui2d);
+    m_editDesc = (CEdit *)CreateLayoutTextPanel(g_strSaveGame_5, g_strEditDesc, m_backgroundSurface, 4,
+                                                (int)LoadGameEditTextNotify, (int)this, m_ui2d);
 
     m_scrollBox = (MenuEditBox *)CreateLayoutEditBox(g_strLoadGame_6, g_strScrollFiles, m_backgroundSurface, m_ui2d, 0,
                                                      &m_scrollLayout, (int)MenuEmptyCallback, (int)this);
@@ -234,10 +234,10 @@ int LoadGameWindow::MouseMove(int delta)
 {
     POINT point;
     GetMenuCursorPos(&point);
-    ((MenuButton *)m_buttonSlots[4].m_widget)->SetEnabledState(m_count > 0);
-    ((MenuButton *)m_buttonSlots[1].m_widget)->SetEnabledState(m_count > 0);
-    ((MenuButton *)m_buttonSlots[2].m_widget)->SetEnabledState(m_scrollBox->m_scrollPos > 0);
-    ((MenuButton *)m_buttonSlots[3].m_widget)
+    ((CButton *)m_buttonSlots[4].m_widget)->SetEnabledState(m_count > 0);
+    ((CButton *)m_buttonSlots[1].m_widget)->SetEnabledState(m_count > 0);
+    ((CButton *)m_buttonSlots[2].m_widget)->SetEnabledState(m_scrollBox->m_scrollPos > 0);
+    ((CButton *)m_buttonSlots[3].m_widget)
         ->SetEnabledState(m_scrollBox->m_scrollPos < m_scrollBox->m_scrollMax - m_scrollBox->m_pageSize);
     m_ui2d->ProcessEvent(&point, 275, delta, 0);
     return 1;
@@ -455,14 +455,14 @@ void LoadGameWindow::RenderFiles()
 }
 
 // ref 0x100046C0
-void __fastcall LoadGameButtonNotify(MenuButton *button, LoadGameWindow *window)
+void __fastcall LoadGameButtonNotify(CButton *button, LoadGameWindow *window)
 {
     char Buffer[256];
     char Source[256];
 
-    BOOL clicked = button->m_clickCode == 1;
+    BOOL clicked = button->m_result == 1;
     int state = button->m_state;
-    button->m_clickCode = 0;
+    button->m_result = 0;
 
     DrawImageClippedToSurface(window->m_screenSurface, window->m_backgroundSurface, &button->m_rect, 0, 0, 0);
     DrawImageAt(window->m_screenSurface, window->m_buttonSlots[button->m_id].m_surfaces[state], button->m_rect.left,
@@ -503,9 +503,9 @@ void __fastcall LoadGameButtonNotify(MenuButton *button, LoadGameWindow *window)
 }
 
 // ref 0x100048A0
-void __fastcall LoadGameEditFilesNotify(MenuTextPanel *panel, LoadGameWindow *window)
+void __fastcall LoadGameEditFilesNotify(CEdit *panel, LoadGameWindow *window)
 {
-    if (panel->m_clickCode == 100)
+    if (panel->m_result == 100)
     {
         int index = window->m_scrollBox->m_scrollPos + panel->m_clickLine;
         if (index < window->m_count && index >= 0 && panel->m_clickLine < window->m_scrollBox->m_pageSize)
@@ -534,7 +534,7 @@ void __fastcall LoadGameEditFilesNotify(MenuTextPanel *panel, LoadGameWindow *wi
 }
 
 // ref 0x100049E0
-void __fastcall LoadGameEditTextNotify(MenuTextPanel *panel, LoadGameWindow *window)
+void __fastcall LoadGameEditTextNotify(CEdit *panel, LoadGameWindow *window)
 {
     char Destination[256];
     int lineHeight;
@@ -557,7 +557,7 @@ void __fastcall LoadGameEditTextNotify(MenuTextPanel *panel, LoadGameWindow *win
 }
 
 // ref 0x10004B20
-int __fastcall LoadGameEditFileNameNotify(MenuTextPanel *panel, LoadGameWindow *window)
+int __fastcall LoadGameEditFileNameNotify(CEdit *panel, LoadGameWindow *window)
 {
     char Destination[256];
     window->m_redraw = 1;

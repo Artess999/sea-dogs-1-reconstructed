@@ -39,9 +39,9 @@ long __cdecl RansackDrawText(FONT *font, char *face, int size, int surface, int 
 
 // ---------------------------------------------------------------------------
 // Edit box / scroll widget (0x1BC bytes, vtable 0x10017278).
-// Layout after the 0x17C-byte RansackControl base.
+// Layout after the 0x17C-byte CControl base.
 // ---------------------------------------------------------------------------
-class RansackEditBox : public RansackControl
+class RansackEditBox : public CControl
 {
 public:
     RansackEditBox();                                                       // 0x1000DDF0
@@ -52,9 +52,9 @@ public:
     void SetScrollPos(int position);                                        // 0x1000DFF0
     void SetScrollRange(int position, int minPos, int maxPos);              // 0x1000E070
 
-    virtual void Update();                                              // slot 1 0x1000A7A0
-    virtual int Process(POINT *pt, int event, int wParam, int lParam);  // slot 2 0x1000E0D0
-    virtual void SetActive(int active);                                 // slot 4 0x1000DEA0
+    virtual void Update();                                                    // slot 1 0x1000A7A0
+    virtual dword ProcessMessage(int *point, dword event, dword x, dword y);  // slot 2 0x1000E0D0
+    virtual void SetEnabled(dword enabled);                                   // slot 4 0x1000DEA0
 
     int unk_17C;                  // +0x17C
     int unk_180;                  // +0x180
@@ -64,8 +64,8 @@ public:
     int m_thumbSize;              // +0x190
     int m_thumbPos;               // +0x194
     int m_pageSize;               // +0x198
-    RansackButton *m_scrollUp;    // +0x19C
-    RansackButton *m_scrollDown;  // +0x1A0
+    CButton *m_scrollUp;          // +0x19C
+    CButton *m_scrollDown;        // +0x1A0
     int unk_1A4;                  // +0x1A4
     int m_visible;                // +0x1A8
     int unk_1AC;                  // +0x1AC
@@ -84,10 +84,9 @@ public:
     ~Ransack2D();                        // 0x1000C750
 
     void SetViewport(int x, int y);                                                                   // 0x1000C7B0
-    RansackButton *CreateButton(int id, RECT *rc, int state, int flags, int callback, int userData);  // 0x1000C7D0
-    RansackTextPanel *CreateTextPanel(int tag, RECT *rc, FONT *font, const char *fontName, int fontSize, int surface,
-                                      int callback,
-                                      int user);                                                       // 0x1000C870
+    CButton *CreateButton(int id, RECT *rc, int state, int flags, int callback, int userData);        // 0x1000C7D0
+    CEdit *CreateTextPanel(int tag, RECT *rc, FONT *font, const char *fontName, int fontSize, int surface, int callback,
+                           int user);                                                                  // 0x1000C870
     RansackEditBox *CreateEditBox(int id, RECT *rc, int pageSize, int callback, int userData);         // 0x1000C910
     void AttachEditBoxButtons(RansackEditBox *edit, RECT *rc1, RECT *rc2, int state, int extraFlags);  // 0x1000C9B0
     int Reset();                                                                                       // 0x1000CB30
@@ -100,7 +99,7 @@ public:
     POINT m_drawPos;                 // +0x00C
     int m_moveX;                     // +0x014
     int m_moveY;                     // +0x018
-    RansackControl *m_widgets[512];  // +0x01C .. +0x81B
+    CControl *m_widgets[512];        // +0x01C .. +0x81B
     int m_widgetCount;               // +0x81C
     int m_active;                    // +0x820
     int m_viewportX;                 // +0x824

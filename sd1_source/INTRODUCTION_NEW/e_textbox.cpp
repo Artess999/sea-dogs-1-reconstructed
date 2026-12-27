@@ -4,19 +4,19 @@
 #include <string.h>
 #include "INTRODUCTION_NEW.h"
 
-INTRO_TEXTBOX::INTRO_TEXTBOX()
+CEdit::CEdit()
 {
     m_callback = 0;
     m_maxLen = 0x1000;
     m_relayout = 1;
 }
 
-INTRO_TEXTBOX::~INTRO_TEXTBOX()
+CControl::~CControl()
 {
 }
 
-int INTRO_TEXTBOX::Setup(dword controlId, RECT *rect, const char *fontName, int fontSize, dword surface,
-                         UI_NOTIFY callback, void *user)
+int CEdit::Setup(dword controlId, RECT *rect, const char *fontName, int fontSize, dword surface, UI_NOTIFY callback,
+                 dword user)
 {
     m_tag = controlId;
     m_flags = 0x10;
@@ -26,7 +26,7 @@ int INTRO_TEXTBOX::Setup(dword controlId, RECT *rect, const char *fontName, int 
     m_cursor = 0;
     m_topLine = 0;
     m_callback = callback;
-    m_userData = (dword)user;
+    m_userData = user;
     m_lineCount = 0;
     m_blinkState = 0;
     m_clearFlag = 0;
@@ -51,7 +51,7 @@ int INTRO_TEXTBOX::Setup(dword controlId, RECT *rect, const char *fontName, int 
     return 1;
 }
 
-int INTRO_TEXTBOX::Layout(int mode, const char *text, int maxHeight)
+int CEdit::Layout(int mode, const char *text, int maxHeight)
 {
     char line[1024];
     line[0] = 0;
@@ -146,7 +146,7 @@ int INTRO_TEXTBOX::Layout(int mode, const char *text, int maxHeight)
     }
 }
 
-void INTRO_TEXTBOX::SetText(const char *text)
+void CEdit::SetText(const char *text)
 {
     if (!text)
         return;
@@ -163,7 +163,7 @@ void INTRO_TEXTBOX::SetText(const char *text)
         Update();
 }
 
-void INTRO_TEXTBOX::Update()
+void CEdit::Update()
 {
     if (m_enabled)
     {
@@ -217,7 +217,7 @@ void INTRO_TEXTBOX::Update()
     }
 }
 
-int INTRO_TEXTBOX::InputChar(unsigned int ch)
+int CEdit::InputChar(unsigned int ch)
 {
     int result = 0;
     int len;
@@ -273,7 +273,7 @@ done:
     return result;
 }
 
-void INTRO_TEXTBOX::HandleKey(int key)
+void CEdit::HandleKey(int key)
 {
     switch (key)
     {
@@ -344,7 +344,7 @@ void INTRO_TEXTBOX::HandleKey(int key)
     }
 }
 
-void INTRO_TEXTBOX::SetEnabled(dword enabled)
+void CEdit::SetEnabled(dword enabled)
 {
     if (m_enabled != (int)enabled)
     {
@@ -354,7 +354,7 @@ void INTRO_TEXTBOX::SetEnabled(dword enabled)
     }
 }
 
-void INTRO_TEXTBOX::OnNotify()
+void CEdit::OnNotify()
 {
     if (m_blinkState)
     {
@@ -364,7 +364,7 @@ void INTRO_TEXTBOX::OnNotify()
     Update();
 }
 
-dword INTRO_TEXTBOX::ProcessMessage(int *point, dword event, dword x, dword y)
+dword CEdit::ProcessMessage(int *point, dword event, dword x, dword y)
 {
     if (!m_enabled)
         return 0;

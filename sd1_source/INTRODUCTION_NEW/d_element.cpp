@@ -2,7 +2,7 @@
 #include <string.h>
 #include "INTRODUCTION_NEW.h"
 
-INTRO_ELEMENT::INTRO_ELEMENT()
+CControl::CControl()
 {
     m_dragAccum = 0;
     m_flags = 0;
@@ -17,18 +17,18 @@ INTRO_ELEMENT::INTRO_ELEMENT()
     memset(m_title, 0, sizeof(m_title));
 }
 
-void INTRO_ELEMENT::SetTitle(const char *text)
+void CControl::SetTitle(const char *text)
 {
     if (text)
         strcpy(m_title, text);
 }
 
-dword INTRO_ELEMENT::ProcessMessage(int *, dword, dword, dword)
+dword CControl::ProcessMessage(int *, dword, dword, dword)
 {
     return 1;
 }
 
-dword INTRO_ELEMENT::PointInRect(int *point, int *rect)
+dword CControl::PointInRect(int *point, int *rect)
 {
     if (point[0] >= rect[0] && point[0] <= rect[2])
     {
@@ -39,19 +39,19 @@ dword INTRO_ELEMENT::PointInRect(int *point, int *rect)
     return 0;
 }
 
-void INTRO_ELEMENT::SetEnabled(dword enabled)
+void CControl::SetEnabled(dword enabled)
 {
     m_enabled = enabled;
 }
 
-dword INTRO_ELEMENT::SetWidth(dword width)
+dword CControl::SetWidth(dword width)
 {
     if (width > 0)
         m_stepSize = width;
     return width;
 }
 
-dword INTRO_ELEMENT::OffsetRect(int dx, int dy)
+dword CControl::OffsetRect(int dx, int dy)
 {
     m_rect.right -= m_rect.left;
     m_rect.bottom -= m_rect.top;

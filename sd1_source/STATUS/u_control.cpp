@@ -94,19 +94,19 @@ CButton::CButton(API2D *api2d)
 }
 
 // 0x1000EE80
-int CButton::Setup(dword id, RECT *rect, dword state, dword flags, dword callback, dword user)
+int CButton::Setup(dword id, RECT *rect, dword state, dword flags, UI_NOTIFY callback, dword user)
 {
     m_id = (int)id;
     m_rect = *rect;
     m_state = (int)state;
     m_flags = flags;
-    m_callback = (UI_NOTIFY)callback;
+    m_callback = callback;
     m_userData = user;
     return 1;
 }
 
 // 0x1000EF10
-void CButton::SetState(int state)
+void CButton::SetEnabledState(int state)
 {
     if (state)
     {
@@ -261,7 +261,8 @@ CEdit::CEdit()
 }
 
 // 0x1000F320
-int CEdit::Setup(dword id, RECT *rect, const char *fontName, int fontSize, dword surface, void *callback, void *user)
+int CEdit::Setup(dword id, RECT *rect, const char *fontName, int fontSize, dword surface, UI_NOTIFY callback,
+                 dword user)
 {
     m_tag = id;
     m_flags = 0x10;
@@ -270,8 +271,8 @@ int CEdit::Setup(dword id, RECT *rect, const char *fontName, int fontSize, dword
     m_redraw = 0;
     m_cursor = 0;
     m_topLine = 0;
-    m_callback = (UI_NOTIFY)callback;
-    m_userData = (dword)user;
+    m_callback = callback;
+    m_userData = user;
     m_lineCount = 0;
     m_blinkState = 0;
     m_clearFlag = 0;

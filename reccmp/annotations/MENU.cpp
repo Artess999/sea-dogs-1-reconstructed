@@ -29,7 +29,7 @@
 // FUNCTION: MENU 0x10001670 SYMBOL
 // ?Input@CreditsWindow@@UAEHHHH@Z
 // FUNCTION: MENU 0x10001760 SYMBOL
-// ?CreditsWindowButtonNotify@@YIXPAVMenuButton@@PAVCreditsWindow@@@Z
+// ?CreditsWindowButtonNotify@@YIXPAVCButton@@PAVCreditsWindow@@@Z
 // FUNCTION: MENU 0x100017d0 SYMBOL
 // ??0IDF@@QAE@XZ
 // FUNCTION: MENU 0x10001820 SYMBOL
@@ -75,7 +75,7 @@
 // FUNCTION: MENU 0x10003260 SYMBOL
 // ?SaveControls@KeyControlsWindow@@QAEXXZ
 // FUNCTION: MENU 0x10003360 SYMBOL
-// ?KeyControlsButtonNotify@@YIXPAVMenuButton@@PAVKeyControlsWindow@@@Z
+// ?KeyControlsButtonNotify@@YIXPAVCButton@@PAVKeyControlsWindow@@@Z
 // FUNCTION: MENU 0x100034e0 SYMBOL
 // ??0LoadGameWindow@@QAE@XZ
 // FUNCTION: MENU 0x10003530 SYMBOL
@@ -97,13 +97,13 @@
 // FUNCTION: MENU 0x100043d0 SYMBOL
 // ?RenderFiles@LoadGameWindow@@QAEXXZ
 // FUNCTION: MENU 0x100046c0 SYMBOL
-// ?LoadGameButtonNotify@@YIXPAVMenuButton@@PAVLoadGameWindow@@@Z
+// ?LoadGameButtonNotify@@YIXPAVCButton@@PAVLoadGameWindow@@@Z
 // FUNCTION: MENU 0x100048a0 SYMBOL
-// ?LoadGameEditFilesNotify@@YIXPAVMenuTextPanel@@PAVLoadGameWindow@@@Z
+// ?LoadGameEditFilesNotify@@YIXPAVCEdit@@PAVLoadGameWindow@@@Z
 // FUNCTION: MENU 0x100049e0 SYMBOL
-// ?LoadGameEditTextNotify@@YIXPAVMenuTextPanel@@PAVLoadGameWindow@@@Z
+// ?LoadGameEditTextNotify@@YIXPAVCEdit@@PAVLoadGameWindow@@@Z
 // FUNCTION: MENU 0x10004b20 SYMBOL
-// ?LoadGameEditFileNameNotify@@YIHPAVMenuTextPanel@@PAVLoadGameWindow@@@Z
+// ?LoadGameEditFileNameNotify@@YIHPAVCEdit@@PAVLoadGameWindow@@@Z
 // FUNCTION: MENU 0x10004cf0 SYMBOL
 // ?LoadGameDeleteConfirm@@YIXHH@Z
 // FUNCTION: MENU 0x10004d30 SYMBOL
@@ -121,7 +121,7 @@
 // FUNCTION: MENU 0x100051b0 SYMBOL
 // ?Input@MainMenuWindow@@UAEHHHH@Z
 // FUNCTION: MENU 0x100053d0 SYMBOL
-// ?MainMenuButtonNotify@@YIXPAVMenuButton@@PAVMainMenuWindow@@@Z
+// ?MainMenuButtonNotify@@YIXPAVCButton@@PAVMainMenuWindow@@@Z
 // FUNCTION: MENU 0x10005640 SYMBOL
 // ?MainMenuConfirmNotify@@YIXHH@Z
 // FUNCTION: MENU 0x10005740 SYMBOL
@@ -195,9 +195,9 @@
 // FUNCTION: MENU 0x10008710 SYMBOL
 // ?OpenDialog@MessageBoxWindow@@QAEXHPADHHH@Z
 // FUNCTION: MENU 0x10008a20 SYMBOL
-// ?MessageBoxButtonNotify@@YIXPAVMenuButton@@PAVMessageBoxWindow@@@Z
+// ?MessageBoxButtonNotify@@YIXPAVCButton@@PAVMessageBoxWindow@@@Z
 // FUNCTION: MENU 0x10008b40 SYMBOL
-// ?MessageBoxEditNotify@@YIXPAVMenuTextPanel@@PAVMessageBoxWindow@@@Z
+// ?MessageBoxEditNotify@@YIXPAVCEdit@@PAVMessageBoxWindow@@@Z
 // FUNCTION: MENU 0x10008c90 SYMBOL
 // ??0OptionsWindow@@QAE@XZ
 // FUNCTION: MENU 0x10008dd0 SYMBOL
@@ -213,13 +213,13 @@
 // FUNCTION: MENU 0x10009c40 SYMBOL
 // ?Input@OptionsWindow@@UAEHHHH@Z
 // FUNCTION: MENU 0x10009ca0 SYMBOL
-// ?OptionsButtonNotify@@YIXPAVMenuButton@@PAVOptionsWindow@@@Z
+// ?OptionsButtonNotify@@YIXPAVCButton@@PAVOptionsWindow@@@Z
 // FUNCTION: MENU 0x10009fe0 SYMBOL
-// ?OptionsCheckNotify@@YIXPAVMenuButton@@PAVOptionsWindow@@@Z
+// ?OptionsCheckNotify@@YIXPAVCButton@@PAVOptionsWindow@@@Z
 // FUNCTION: MENU 0x1000a250 SYMBOL
-// ?OptionsSliderNotify@@YIXPAVMenuButton@@PAVOptionsWindow@@@Z
+// ?OptionsSliderNotify@@YIXPAVCButton@@PAVOptionsWindow@@@Z
 // FUNCTION: MENU 0x1000a550 SYMBOL
-// ?OptionsEditNotify@@YIXPAVMenuTextPanel@@PAVOptionsWindow@@@Z
+// ?OptionsEditNotify@@YIXPAVCEdit@@PAVOptionsWindow@@@Z
 // FUNCTION: MENU 0x1000a690 SYMBOL
 // ?OptionsApplyConfirm@@YIXHH@Z
 // FUNCTION: MENU 0x1000a700 SYMBOL
@@ -245,17 +245,17 @@
 // FUNCTION: MENU 0x1000bc40 SYMBOL
 // ?SaveGameScrollNotify@@YIXPAVMenuEditBox@@PAVSaveGameWindow@@@Z
 // FUNCTION: MENU 0x1000bc50 SYMBOL
-// ?SaveGameButtonNotify@@YIXPAVMenuButton@@PAVSaveGameWindow@@@Z
+// ?SaveGameButtonNotify@@YIXPAVCButton@@PAVSaveGameWindow@@@Z
 // FUNCTION: MENU 0x1000be70 SYMBOL
 // ?SaveSelectedFile@SaveGameWindow@@QAEHXZ
 // FUNCTION: MENU 0x1000bf70 SYMBOL
-// ?SaveGameFilesNotify@@YIXPAVMenuTextPanel@@PAVSaveGameWindow@@@Z
+// ?SaveGameFilesNotify@@YIXPAVCEdit@@PAVSaveGameWindow@@@Z
 // FUNCTION: MENU 0x1000bff0 SYMBOL
-// ?SaveGameDescNotify@@YIXPAVMenuTextPanel@@PAVSaveGameWindow@@@Z
+// ?SaveGameDescNotify@@YIXPAVCEdit@@PAVSaveGameWindow@@@Z
 // FUNCTION: MENU 0x1000c210 SYMBOL
-// ?SaveGameFileNameNotify@@YIXPAVMenuTextPanel@@PAVSaveGameWindow@@@Z
+// ?SaveGameFileNameNotify@@YIXPAVCEdit@@PAVSaveGameWindow@@@Z
 // FUNCTION: MENU 0x1000c3e0 SYMBOL
-// ?SaveGameFileTextNotify@@YIXPAVMenuTextPanel@@PAVSaveGameWindow@@@Z
+// ?SaveGameFileTextNotify@@YIXPAVCEdit@@PAVSaveGameWindow@@@Z
 // FUNCTION: MENU 0x1000c520 SYMBOL
 // ?SaveGameMessageNotify@@YIXHH@Z
 // FUNCTION: MENU 0x1000c570 SYMBOL
@@ -281,59 +281,59 @@
 // FUNCTION: MENU 0x1000dcc0 SYMBOL
 // ?CheckAll@WORLD_DATA@@QAEXXZ
 // FUNCTION: MENU 0x1000dd50 SYMBOL
-// ??0MenuControl@@QAE@XZ
+// ??0CControl@@QAE@XZ
 // FUNCTION: MENU 0x1000dda0 SYMBOL
-// ?SetText@MenuControl@@UAEXPBD@Z
+// ?SetTitle@CControl@@UAEXPBD@Z
 // FUNCTION: MENU 0x1000dde0 SYMBOL
-// ?Process@MenuControl@@UAEHPAUtagPOINT@@HHH@Z
+// ?ProcessMessage@CControl@@UAEKPAHKKK@Z
 // FUNCTION: MENU 0x1000ddf0 SYMBOL
-// ?SetActive@MenuControl@@UAEXH@Z
+// ?SetEnabled@CControl@@UAEXK@Z
 // FUNCTION: MENU 0x1000de00 SYMBOL
-// ?PointInRect@MenuControl@@UAEHPAUtagRECT@@0@Z
+// ?PointInRect@CControl@@UAEKPAH0@Z
 // FUNCTION: MENU 0x1000de40 SYMBOL
-// ?SetSize@MenuControl@@UAEHH@Z
+// ?SetWidth@CControl@@UAEKK@Z
 // FUNCTION: MENU 0x1000de50 SYMBOL
-// ?OffsetPosition@MenuControl@@UAEHHH@Z
+// ?OffsetRect@CControl@@UAEKHH@Z
 // FUNCTION: MENU 0x1000de90 SYMBOL
-// ??0MenuButton@@QAE@PAX@Z
+// ??0CButton@@QAE@PAVAPI2D@@@Z
 // FUNCTION: MENU 0x1000df00 SYMBOL
-// ??1MenuControl@@QAE@XZ
+// ??1CControl@@QAE@XZ
 // FUNCTION: MENU 0x1000df10 SYMBOL
-// ?Setup@MenuButton@@QAEHHPAUtagRECT@@HHHH@Z
+// ?Setup@CButton@@QAEHKPAUtagRECT@@KKP6IXPAXK@ZK@Z
 // FUNCTION: MENU 0x1000df60 SYMBOL
-// ?Update@MenuButton@@UAEXXZ
+// ?Update@CButton@@UAEXXZ
 // FUNCTION: MENU 0x1000dfa0 SYMBOL
-// ?SetState@MenuButton@@QAEXH@Z
+// ?SetState@CButton@@QAEXH@Z
 // FUNCTION: MENU 0x1000dfc0 SYMBOL
-// ?SetEnabledState@MenuButton@@QAEXH@Z
+// ?SetEnabledState@CButton@@QAEXH@Z
 // FUNCTION: MENU 0x1000e010 SYMBOL
-// ?SetActive@MenuButton@@UAEXH@Z
+// ?SetEnabled@CButton@@UAEXK@Z
 // FUNCTION: MENU 0x1000e040 SYMBOL
-// ?PointInRect@MenuButton@@UAEHPAUtagRECT@@0@Z
+// ?PointInRect@CButton@@UAEKPAH0@Z
 // FUNCTION: MENU 0x1000e050 SYMBOL
-// ?Process@MenuButton@@UAEHPAUtagPOINT@@HHH@Z
+// ?ProcessMessage@CButton@@UAEKPAHKKK@Z
 // FUNCTION: MENU 0x1000e3a0 SYMBOL
-// ??0MenuTextPanel@@QAE@XZ
+// ??0CEdit@@QAE@XZ
 // FUNCTION: MENU 0x1000e3d0 SYMBOL
-// ?Setup@MenuTextPanel@@QAEHHPAUtagRECT@@PBDHHHH@Z
+// ?Setup@CEdit@@QAEHKPAUtagRECT@@PBDHKP6IXPAXK@ZK@Z
 // FUNCTION: MENU 0x1000e520 SYMBOL
-// ?Layout@MenuTextPanel@@QAEHHPBDH@Z
+// ?Layout@CEdit@@QAEHHPBDH@Z
 // FUNCTION: MENU 0x1000e710 SYMBOL
-// ?SetText@MenuTextPanel@@QAEXPAD@Z
+// ?SetText@CEdit@@QAEXPBD@Z
 // FUNCTION: MENU 0x1000e790 SYMBOL
-// ?SetScroll@MenuTextPanel@@QAEHH@Z
+// ?SetInputEnabled@CEdit@@QAEHH@Z
 // FUNCTION: MENU 0x1000e7a0 SYMBOL
-// ?Update@MenuTextPanel@@UAEXXZ
+// ?Update@CEdit@@UAEXXZ
 // FUNCTION: MENU 0x1000e8f0 SYMBOL
-// ?SetActive@MenuTextPanel@@UAEXH@Z
+// ?SetEnabled@CEdit@@UAEXK@Z
 // FUNCTION: MENU 0x1000e910 SYMBOL
-// ?InputChar@MenuTextPanel@@QAEHI@Z
+// ?InputChar@CEdit@@QAEHI@Z
 // FUNCTION: MENU 0x1000ea10 SYMBOL
-// ?HandleKey@MenuTextPanel@@QAEXH@Z
+// ?HandleKey@CEdit@@QAEXH@Z
 // FUNCTION: MENU 0x1000ec30 SYMBOL
-// ?OnEvent@MenuTextPanel@@UAEXXZ
+// ?OnNotify@CEdit@@UAEXXZ
 // FUNCTION: MENU 0x1000ec60 SYMBOL
-// ?Process@MenuTextPanel@@UAEHPAUtagPOINT@@HHH@Z
+// ?ProcessMessage@CEdit@@UAEKPAHKKK@Z
 // FUNCTION: MENU 0x1000ee30 SYMBOL
 // ?FindLayoutToken@@YIPBDPBD0@Z
 // FUNCTION: MENU 0x1000eef0 SYMBOL
@@ -371,15 +371,15 @@
 // FUNCTION: MENU 0x1000fec0 SYMBOL
 // ?SetViewport@Menu2D@@QAEXHH@Z
 // FUNCTION: MENU 0x1000fee0 SYMBOL
-// ?CreateButton@Menu2D@@QAEPAVMenuButton@@HPAUtagRECT@@HHHH@Z
+// ?CreateButton@Menu2D@@QAEPAVCButton@@HPAUtagRECT@@HHHH@Z
 // FUNCTION: MENU 0x1000ff80 SYMBOL
-// ?CreateTextPanel@Menu2D@@QAEPAVMenuTextPanel@@HPAUtagRECT@@PAVFONT@@PBDHHHH@Z
+// ?CreateTextPanel@Menu2D@@QAEPAVCEdit@@HPAUtagRECT@@PAVFONT@@PBDHHHH@Z
 // FUNCTION: MENU 0x10010020 SYMBOL
 // ?CreateEditBox@Menu2D@@QAEPAVMenuEditBox@@HPAUtagRECT@@HHH@Z
 // FUNCTION: MENU 0x100100c0 SYMBOL
 // ?AttachEditBoxButtons@Menu2D@@QAEXPAVMenuEditBox@@PAUtagRECT@@1HH@Z
 // FUNCTION: MENU 0x10010240 SYMBOL
-// ?SelectWidget@Menu2D@@QAEHPAVMenuControl@@@Z
+// ?SelectWidget@Menu2D@@QAEHPAVCControl@@@Z
 // FUNCTION: MENU 0x100102a0 SYMBOL
 // ?Reset@Menu2D@@QAEHXZ
 // FUNCTION: MENU 0x10010300 SYMBOL
@@ -411,7 +411,7 @@
 // FUNCTION: MENU 0x10011580 SYMBOL
 // ?Setup@MenuEditBox@@QAEHHPAUtagRECT@@HHH@Z
 // FUNCTION: MENU 0x10011610 SYMBOL
-// ?SetActive@MenuEditBox@@UAEXH@Z
+// ?SetEnabled@MenuEditBox@@UAEXK@Z
 // FUNCTION: MENU 0x10011620 SYMBOL
 // ?UpdateScrollBar@MenuEditBox@@QAEXXZ
 // FUNCTION: MENU 0x10011740 SYMBOL
@@ -421,7 +421,7 @@
 // FUNCTION: MENU 0x100117e0 SYMBOL
 // ?SetScrollRange@MenuEditBox@@QAEXHHH@Z
 // FUNCTION: MENU 0x10011840 SYMBOL
-// ?Process@MenuEditBox@@UAEHPAUtagPOINT@@HHH@Z
+// ?ProcessMessage@MenuEditBox@@UAEKPAHKKK@Z
 // FUNCTION: MENU 0x10011850 SYMBOL
 // ?InitMenuHelpers@@YIHPAVAPI2D@@@Z
 // FUNCTION: MENU 0x10011870 SYMBOL
@@ -471,9 +471,9 @@
 // FUNCTION: MENU 0x100124a0 SYMBOL
 // ??0MenuUiManager@@QAE@XZ
 // FUNCTION: MENU 0x100124c0 SYMBOL
-// ?Add@MenuUiManager@@QAEXPAVMenuControl@@@Z
+// ?Add@MenuUiManager@@QAEXPAVCControl@@@Z
 // FUNCTION: MENU 0x10012540 SYMBOL
-// ?Remove@MenuUiManager@@QAEHPAVMenuControl@@@Z
+// ?Remove@MenuUiManager@@QAEHPAVCControl@@@Z
 // FUNCTION: MENU 0x100125c0 SYMBOL
 // ?Update@MenuUiManager@@QAEHXZ
 // FUNCTION: MENU 0x100126a0 SYMBOL
@@ -490,19 +490,19 @@
 // UNCOVERED: 0x100053a8 is the MainMenuWindow::Input switch jump/case table, data not code.
 // UNCOVERED: 0x100086e8 is the MessageBoxWindow::Input switch jump/case table, data not code.
 // UNCOVERED: 0x1000b924 is the SaveGameWindow::Input switch jump/case table, data not code.
-// UNCOVERED: 0x1000e2a4 is the MenuButton::Process switch jump/case table, data not code.
-// UNCOVERED: 0x1000ebfc is the MenuTextPanel::HandleKey switch jump/case table followed by padding, data not code.
-// UNCOVERED: 0x1000ec36 is an interior split of MenuTextPanel::OnEvent which starts at 0x1000ec30 (marked above).
+// UNCOVERED: 0x1000e2a4 is the CButton::Process switch jump/case table, data not code.
+// UNCOVERED: 0x1000ebfc is the CEdit::HandleKey switch jump/case table followed by padding, data not code.
+// UNCOVERED: 0x1000ec36 is an interior split of CEdit::OnEvent which starts at 0x1000ec30 (marked above).
 // UNCOVERED: 0x1000438c is the LoadGameWindow::Input switch jump-table block (table at 0x1000438c, case map at 0x100043ac); data, not code.
 // UNCOVERED: 0x10005394 is the MainMenuWindow::Input switch jump-table block (table at 0x10005394, case map at 0x100053a8); data, not code.
 // UNCOVERED: 0x100086d4 is the MessageBoxWindow::Input switch jump-table block (table 0x100086d4..0x100086e7, case map at 0x100086e8); data, not code.
 // UNCOVERED: 0x100086e3 is the last byte (0x10) of the 0x100085ff jump-table pointer in the MessageBoxWindow::Input table; data, not code.
 // UNCOVERED: 0x1000b904 is the SaveGameWindow::Input switch jump-table block (table 0x1000b904..0x1000b923, case map at 0x1000b924); data, not code.
 // UNCOVERED: 0x1000b921 is the tail (b8 00 10) of the last jump-table pointer in SaveGameWindow::Input; data, not code.
-// UNCOVERED: 0x1000e290 is the MenuButton::Process switch jump-table block (table 0x1000e290..0x1000e2a3, case map at 0x1000e2a4); data, not code.
-// UNCOVERED: 0x1000e29f is the last byte (0x10) of a jump-table pointer in MenuButton::Process; data, not code.
-// UNCOVERED: 0x1000ebdc is the MenuTextPanel::HandleKey switch jump-table block (table at 0x1000ebdc, case map at 0x1000ebfc); data, not code.
-// UNCOVERED: 0x1000ebeb is the last byte (0x10) of a jump-table pointer in MenuTextPanel::HandleKey; data, not code.
+// UNCOVERED: 0x1000e290 is the CButton::Process switch jump-table block (table 0x1000e290..0x1000e2a3, case map at 0x1000e2a4); data, not code.
+// UNCOVERED: 0x1000e29f is the last byte (0x10) of a jump-table pointer in CButton::Process; data, not code.
+// UNCOVERED: 0x1000ebdc is the CEdit::HandleKey switch jump-table block (table at 0x1000ebdc, case map at 0x1000ebfc); data, not code.
+// UNCOVERED: 0x1000ebeb is the last byte (0x10) of a jump-table pointer in CEdit::HandleKey; data, not code.
 // UNCOVERED: 0x10016131 is a 31-byte data pointer table in the CRT region (structure_audit class=data); not module code.
 // UNCOVERED: 0x10019874 is 8 bytes of CRT-region table/unclassified data; not module code.
 // UNCOVERED: 0x10019939 (__seh_longjmp_unwind@4, 27 bytes) is CRT code in the CRT region, already marked LIBRARY below.
@@ -513,8 +513,8 @@
 // UNCOVERED: 0x1000821d is alignment padding 0x1000821d..0x1000821f before MessageBoxWindow::Create at 0x10008220; no separate body.
 // UNCOVERED: 0x100086d1 is `8d 49 00` alignment padding before the MessageBoxWindow::Input jump table at 0x100086d4; data, not code.
 // UNCOVERED: 0x1000bf6e is alignment padding 0x1000bf6e..0x1000bf6f before SaveGameFilesNotify at 0x1000bf70; no separate body.
-// UNCOVERED: 0x1000dd9c is alignment padding 0x1000dd9c..0x1000dd9f before MenuControl::SetText at 0x1000dda0; no separate body.
-// UNCOVERED: 0x1000ebdd is `8d 49 00` alignment padding before the MenuTextPanel::HandleKey jump table at 0x1000ebdc-adjacent block; data, not code.
+// UNCOVERED: 0x1000dd9c is alignment padding 0x1000dd9c..0x1000dd9f before CControl::SetText at 0x1000dda0; no separate body.
+// UNCOVERED: 0x1000ebdd is `8d 49 00` alignment padding before the CEdit::HandleKey jump table at 0x1000ebdc-adjacent block; data, not code.
 // UNCOVERED: 0x1001248e is alignment padding 0x1001248e..0x1001249f before MenuUiManager::MenuUiManager at 0x100124a0; no separate body.
 // UNCOVERED: 0x1001496d and 0x1001806c are CRT-region coverage gaps (CRT helpers/padding), not module code.
 
@@ -898,11 +898,11 @@ class OptionsWindow {};
 // VTABLE: MENU 0x1001a2bc
 class SaveGameWindow {};
 // VTABLE: MENU 0x1001a2e4
-class MenuControl {};
+class CControl {};
 // VTABLE: MENU 0x1001a304
-class MenuButton {};
+class CButton {};
 // VTABLE: MENU 0x1001a324
-class MenuTextPanel {};
+class CEdit {};
 // VTABLE: MENU 0x1001a344
 class MenuEditBox {};
 

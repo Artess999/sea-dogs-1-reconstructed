@@ -8,60 +8,60 @@
 // Only the virtual slot at +4 is used (play a UI sound by name).
 
 // ---------------------------------------------------------------------------
-// TWN_CONTROL
+// CControl
 // ---------------------------------------------------------------------------
 
 // 0x1000A910
-void TWN_CONTROL::SetText(const char *text)
+void CControl::SetTitle(const char *text)
 {
     if (text)
         strcpy(m_title, text);
 }
 
 // 0x1000A950
-int TWN_CONTROL::Process(POINT *, int, int, int)
+dword CControl::ProcessMessage(int *, dword, dword, dword)
 {
     return 1;
 }
 
 // 0x1000A970
-BOOL TWN_CONTROL::PointInRect(RECT *pointRect, RECT *boundsRect)
+dword CControl::PointInRect(int *point, int *rect)
 {
-    if (pointRect->left >= boundsRect->left && pointRect->left <= boundsRect->right)
+    if (point[0] >= rect[0] && point[0] <= rect[2])
     {
-        if (pointRect->top >= boundsRect->top && pointRect->top <= boundsRect->bottom)
+        if (point[1] >= rect[1] && point[1] <= rect[3])
             return 1;
     }
     return 0;
 }
 
 // 0x1000A960
-void TWN_CONTROL::SetActive(int active)
+void CControl::SetEnabled(dword active)
 {
     m_enabled = active;
 }
 
 // 0x1000A9B0
-int TWN_CONTROL::SetSize(int size)
+dword CControl::SetWidth(dword size)
 {
     if (size > 0u)
-        m_repeatPeriod = size;
+        m_stepSize = size;
     return size;
 }
 
 // 0x1000A9C0
-BOOL TWN_CONTROL::OffsetPosition(int dx, int dy)
+dword CControl::OffsetRect(int dx, int dy)
 {
     LONG top = m_rect.top;
     m_rect.right -= m_rect.left;
     m_rect.bottom -= top;
     m_rect.top = 0;
     m_rect.left = 0;
-    return OffsetRect(&m_rect, dx, dy);
+    return ::OffsetRect(&m_rect, dx, dy);
 }
 
 // 0x1000AF30
-TWN_CONTROL::~TWN_CONTROL()
+CControl::~CControl()
 {
 }
 
@@ -71,7 +71,7 @@ int TWN_EDITBOX::Reset()
     m_enabled = 1;
     m_pageSize = 0;
     m_callback = 0;
-    TWN_CONTROL::~TWN_CONTROL();
+    CControl::~CControl();
     return 0;
 }
 
@@ -88,13 +88,13 @@ TWN_2D::~TWN_2D()
 }
 
 // ---------------------------------------------------------------------------
-// TWN_BUTTON
+// CButton
 // ---------------------------------------------------------------------------
 
 // 0x1000AA00
-TWN_BUTTON::TWN_BUTTON(void *owner)
+CButton::CButton(API2D *api2d)
 {
-    m_owner = owner;
+    m_api2d = api2d;
     m_dragging = 0;
     m_dragStep = 0;
     unk_17C = 0;
@@ -104,19 +104,19 @@ TWN_BUTTON::TWN_BUTTON(void *owner)
 }
 
 // 0x1000AA70
-int TWN_BUTTON::Setup(int id, RECT *rect, int state, int flags, int callback, int userData)
+int CButton::Setup(dword id, RECT *rect, dword state, dword flags, UI_NOTIFY callback, dword userData)
 {
     m_id = id;
     m_rect = *rect;
     m_state = state;
     m_flags = flags;
-    m_callback = (TOWN_NOTIFY)callback;
+    m_callback = callback;
     m_userData = userData;
     return 1;
 }
 
 // 0x1000AAC0 (slot 1)
-void TWN_BUTTON::Update()
+void CButton::Update()
 {
     if (m_enabled)
     {
@@ -132,7 +132,7 @@ void TWN_BUTTON::Update()
 }
 
 // 0x1000AB00
-void TWN_BUTTON::SetState(int state)
+void CButton::SetState(int state)
 {
     m_state = state;
     m_result = 0;
@@ -141,7 +141,7 @@ void TWN_BUTTON::SetState(int state)
 }
 
 // 0x1000AB20
-void TWN_BUTTON::SetEnabledState(int enabled)
+void CButton::SetEnabledState(int enabled)
 {
     if (enabled)
     {
@@ -167,7 +167,7 @@ void TWN_BUTTON::SetEnabledState(int enabled)
 }
 
 // 0x1000AB70 (slot 4)
-void TWN_BUTTON::SetActive(int active)
+void CButton::SetEnabled(dword active)
 {
     m_enabled = active;
     if (!active)
@@ -180,14 +180,15 @@ void TWN_BUTTON::SetActive(int active)
 }
 
 // 0x1000ABA0 (slot 3)
-BOOL TWN_BUTTON::PointInRect(RECT *, RECT *)
+dword CButton::PointInRect(int *, int *)
 {
     return 0;
 }
 
 // 0x1000ABB0 (slot 2)
-int TWN_BUTTON::Process(POINT *pt, int msg, int wParam, int lParam)
+dword CButton::ProcessMessage(int *point, dword msg, dword wParam, dword lParam)
 {
+    POINT *pt = (POINT *)point;
     if (!m_enabled)
         return 0;
 
@@ -199,7 +200,7 @@ int TWN_BUTTON::Process(POINT *pt, int msg, int wParam, int lParam)
                 m_result = 1;
                 Update();
             }
-            Process(pt, 512, wParam, lParam);
+            ProcessMessage(point, 512, wParam, lParam);
             m_dragging = 0;
             return 0;
 
@@ -218,7 +219,7 @@ int TWN_BUTTON::Process(POINT *pt, int msg, int wParam, int lParam)
                 SOUND_API *sound = reinterpret_cast<SOUND_API *>(g_twn2dSound);
                 sound->PlaySoundByName(m_title, 0, 0);
             }
-            Process(pt, 512, wParam, lParam);
+            ProcessMessage(point, 512, wParam, lParam);
             return 1;
 
         case WM_MOUSEMOVE:  // WM_MOUSEMOVE
@@ -245,7 +246,7 @@ int TWN_BUTTON::Process(POINT *pt, int msg, int wParam, int lParam)
             {
                 BOOL inside = ::PtInRect(&m_rect, *pt);
                 int dragOffset = m_dragOffset;
-                int repeatPeriod = m_repeatPeriod;
+                int repeatPeriod = m_stepSize;
                 int dragSteps = dragOffset / repeatPeriod;
                 m_dragStep = dragSteps;
                 if (dragSteps > 0)
@@ -271,11 +272,11 @@ int TWN_BUTTON::Process(POINT *pt, int msg, int wParam, int lParam)
 }
 
 // ---------------------------------------------------------------------------
-// TWN_TEXTPANEL
+// CEdit
 // ---------------------------------------------------------------------------
 
 // 0x1000AF00
-TWN_TEXTPANEL::TWN_TEXTPANEL()
+CEdit::CEdit()
 {
     m_callback = 0;
     m_maxLen = 0x1000;
@@ -283,8 +284,8 @@ TWN_TEXTPANEL::TWN_TEXTPANEL()
 }
 
 // 0x1000AF40
-int TWN_TEXTPANEL::Setup(int tag, RECT *rect, const char *fontName, int fontSize, int surface, int callback,
-                         int userData)
+int CEdit::Setup(dword tag, RECT *rect, const char *fontName, int fontSize, dword surface, UI_NOTIFY callback,
+                 dword userData)
 {
     m_tag = (dword)tag;
     m_flags = 0x10;
@@ -293,7 +294,7 @@ int TWN_TEXTPANEL::Setup(int tag, RECT *rect, const char *fontName, int fontSize
     m_redraw = 0;
     m_cursor = 0;
     m_topLine = 0;
-    m_callback = (TOWN_NOTIFY)callback;
+    m_callback = callback;
     m_userData = userData;
     m_lineCount = 0;
     m_blinkState = 0;
@@ -319,15 +320,16 @@ int TWN_TEXTPANEL::Setup(int tag, RECT *rect, const char *fontName, int fontSize
     return 1;
 }
 
-void TWN_TEXTPANEL::SetLineHeight(int lineHeight)
+int CEdit::SetLineHeight(int lineHeight)
 {
-    int visible = (m_rect.bottom - m_rect.top) / lineHeight;
+    int result = (m_rect.bottom - m_rect.top) / lineHeight;
     m_lineHeight = lineHeight;
-    m_visibleLines = visible;
+    m_visibleLines = result;
+    return result;
 }
 
 // 0x1000e010
-int TWN_TEXTPANEL::Layout(int, const char *text, int)
+int CEdit::Layout(int, const char *text, int)
 {
     const char *scan = text;
     char line[1024];
@@ -429,7 +431,7 @@ int TWN_TEXTPANEL::Layout(int, const char *text, int)
 }
 
 // 0x1000B280
-void TWN_TEXTPANEL::SetText(char *text)
+void CEdit::SetText(const char *text)
 {
     if (!text)
         return;
@@ -447,18 +449,18 @@ void TWN_TEXTPANEL::SetText(char *text)
 }
 
 // 0x1000B520 (slot 4)
-void TWN_TEXTPANEL::SetActive(int active)
+void CEdit::SetEnabled(dword active)
 {
-    if (m_enabled != active)
+    if (m_enabled != (int)active)
     {
-        m_enabled = active;
+        m_enabled = (int)active;
         if (active)
             Update();
     }
 }
 
 // 0x1000B540
-int TWN_TEXTPANEL::InputChar(unsigned int ch)
+int CEdit::InputChar(unsigned int ch)
 {
     int result = 0;
     if (m_mode == 2)
@@ -509,7 +511,7 @@ int TWN_TEXTPANEL::InputChar(unsigned int ch)
 }
 
 // 0x1000B640
-void TWN_TEXTPANEL::HandleKey(int key)
+void CEdit::HandleKey(int key)
 {
     int result = key - 8;
     switch (key)
@@ -605,7 +607,7 @@ void TWN_TEXTPANEL::HandleKey(int key)
 }
 
 // 0x1000B860 (slot 5)
-void TWN_TEXTPANEL::OnEvent()
+void CEdit::OnNotify()
 {
     if (m_blinkState)
     {
@@ -616,7 +618,7 @@ void TWN_TEXTPANEL::OnEvent()
 }
 
 // 0x1000B3D0 (slot 1)
-void TWN_TEXTPANEL::Update()
+void CEdit::Update()
 {
     if (m_enabled)
     {
@@ -673,8 +675,9 @@ void TWN_TEXTPANEL::Update()
 }
 
 // 0x1000B890 (slot 2)
-int TWN_TEXTPANEL::Process(POINT *pt, int event, int wParam, int lParam)
+dword CEdit::ProcessMessage(int *point, dword event, dword wParam, dword lParam)
 {
+    POINT *pt = (POINT *)point;
     if (!m_enabled)
         return 0;
     m_lastEvent = event;
@@ -684,7 +687,7 @@ int TWN_TEXTPANEL::Process(POINT *pt, int event, int wParam, int lParam)
     switch ((unsigned int)event)
     {
         case WM_MOUSEMOVE:
-            if (PointInRect((RECT *)pt, &m_rect))
+            if (PointInRect(point, (int *)&m_rect))
             {
                 m_clickLine = (pt->y - m_rect.top) / m_lineHeight + m_topLine;
             }
@@ -727,7 +730,7 @@ int TWN_TEXTPANEL::Process(POINT *pt, int event, int wParam, int lParam)
             }
             break;
         case WM_LBUTTONDOWN:
-            if (PointInRect((RECT *)pt, &m_rect))
+            if (PointInRect(point, (int *)&m_rect))
             {
                 m_result = 1;
                 Update();
@@ -735,7 +738,7 @@ int TWN_TEXTPANEL::Process(POINT *pt, int event, int wParam, int lParam)
             }
             break;
         case WM_LBUTTONUP:
-            if (PointInRect((RECT *)pt, &m_rect))
+            if (PointInRect(point, (int *)&m_rect))
             {
                 m_clickLine = (pt->y - m_rect.top) / m_lineHeight + m_topLine;
                 m_result = 100;

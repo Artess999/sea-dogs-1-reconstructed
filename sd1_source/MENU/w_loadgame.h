@@ -37,10 +37,10 @@ public:
     MENU_EDITBOX_LAYOUT m_scrollLayout;  // +0x068 .. +0x0B7 scroll box layout
     int unk_B8;                          // +0x0B8
     MenuEditBox *m_scrollBox;            // +0x0BC scrollbar/edit box widget
-    MenuTextPanel *m_editFiles;          // +0x0C0 EditFiles list panel
-    MenuTextPanel *m_editFileName;       // +0x0C4 EditFileName panel
-    MenuTextPanel *m_editFileText;       // +0x0C8 EditFileText panel
-    MenuTextPanel *m_editDesc;           // +0x0CC EditDesc panel
+    CEdit *m_editFiles;                  // +0x0C0 EditFiles list panel
+    CEdit *m_editFileName;               // +0x0C4 EditFileName panel
+    CEdit *m_editFileText;               // +0x0C8 EditFileText panel
+    CEdit *m_editDesc;                   // +0x0CC EditDesc panel
     MENU_SAVE_ENTRY m_saveFiles[256];    // +0x0D0 .. +0x214CF save entries
     RECT m_iconsRect;                    // +0x214D0 "IconsRect" icon grid rectangle
     RECT m_iconRect;                     // +0x214E0 icon1 surface rect (right += 10)
@@ -58,13 +58,13 @@ public:
 };  // size 0x29648
 
 // 0x100046C0 button notification callback.
-void __fastcall LoadGameButtonNotify(MenuButton *button, LoadGameWindow *window);
+void __fastcall LoadGameButtonNotify(CButton *button, LoadGameWindow *window);
 // 0x100048A0 EditFiles list notification callback.
-void __fastcall LoadGameEditFilesNotify(MenuTextPanel *panel, LoadGameWindow *window);
+void __fastcall LoadGameEditFilesNotify(CEdit *panel, LoadGameWindow *window);
 // 0x100049E0 EditFileText / EditDesc render callback.
-void __fastcall LoadGameEditTextNotify(MenuTextPanel *panel, LoadGameWindow *window);
+void __fastcall LoadGameEditTextNotify(CEdit *panel, LoadGameWindow *window);
 // 0x10004B20 EditFileName render callback (single line plus cursor).
-int __fastcall LoadGameEditFileNameNotify(MenuTextPanel *panel, LoadGameWindow *window);
+int __fastcall LoadGameEditFileNameNotify(CEdit *panel, LoadGameWindow *window);
 // 0x10004CF0 delete-confirmation dialog callback.
 void __fastcall LoadGameDeleteConfirm(int data, int button);
 

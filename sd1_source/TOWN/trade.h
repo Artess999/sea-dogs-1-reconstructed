@@ -130,21 +130,21 @@ public:
     UI_EDITBOX_LAYOUT m_editBoxLayout;  // +0x1018C
     byte pad_101DC[4];                  // +0x101DC
     TWN_EDITBOX *m_scrollEdit;          // +0x101E0
-    TWN_TEXTPANEL *m_editHelp;          // +0x101E4
-    TWN_TEXTPANEL *m_editShipTovars;    // +0x101E8
-    TWN_TEXTPANEL *m_editShopTovars;    // +0x101EC
-    TWN_TEXTPANEL *m_editDesc;          // +0x101F0
-    TWN_TEXTPANEL *m_editChars;         // +0x101F4
+    CEdit *m_editHelp;                  // +0x101E4
+    CEdit *m_editShipTovars;            // +0x101E8
+    CEdit *m_editShopTovars;            // +0x101EC
+    CEdit *m_editDesc;                  // +0x101F0
+    CEdit *m_editChars;                 // +0x101F4
     byte pad_101F8[0x0C];               // +0x101F8
-    TWN_TEXTPANEL *m_editTitle;         // +0x10204
-    TWN_TEXTPANEL *m_editShipName;      // +0x10208
-    TWN_TEXTPANEL *m_editShopName;      // +0x1020C
+    CEdit *m_editTitle;                 // +0x10204
+    CEdit *m_editShipName;              // +0x10208
+    CEdit *m_editShopName;              // +0x1020C
     dword pad_10210;                    // +0x10210
     TWN_2D *m_ui2d;                     // +0x10214
 };
 
-void __fastcall TwnTradeButtonNotify(TWN_BUTTON *button, TWN_TRADE *trade);
-void __fastcall TwnTradeTextDraw(TWN_TEXTPANEL *panel, TWN_TRADE *trade);
-int __fastcall TwnTradeEditNotify(TWN_TEXTPANEL *panel, TWN_TRADE *trade);
+void __fastcall TwnTradeButtonNotify(CButton *button, TWN_TRADE *trade);
+void __fastcall TwnTradeTextDraw(CEdit *panel, TWN_TRADE *trade);
+int __fastcall TwnTradeEditNotify(CEdit *panel, TWN_TRADE *trade);
 
 #endif

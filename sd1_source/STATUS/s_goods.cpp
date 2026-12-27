@@ -84,7 +84,7 @@ void CSGoods::Init()
                             (int)&CSGoods::ButtonCallback, this, &m_buttons[BUTTON_GOODS], m_wrapper);
         STATUS_CreateButton(g_strSStuff_21, g_strLbExit_1, m_backgroundSurface, 0, 0, 15, (int)&CSGoods::ButtonCallback,
                             this, &m_buttons[BUTTON_EXIT], m_wrapper);
-        ((CButton *)m_buttons[BUTTON_GOODS].m_control)->SetState(0);
+        ((CButton *)m_buttons[BUTTON_GOODS].m_control)->SetEnabledState(0);
 
         STATUS_CreateButton(g_strSGoods_3, g_strLbItemUp_0, m_backgroundSurface, 9, 0, 31,
                             (int)&CSGoods::ButtonCallback, this, &m_buttons[BUTTON_ITEMUP], m_wrapper);

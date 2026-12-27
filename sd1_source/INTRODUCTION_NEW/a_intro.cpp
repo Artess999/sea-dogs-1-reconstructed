@@ -211,7 +211,7 @@ dword INTRODUCTION::Execute(dword delta)
 
     if (m_scrollDelay <= 0.0f)
     {
-        INTRO_TEXTBOX *tb = m_textBox;
+        CEdit *tb = m_textBox;
         int limit = tb->m_lineHeight * tb->m_lineCount + m_rectB.bottom + 30;
         float newScroll = (float)tb->m_lineHeight * m_lineSpeed * (float)m_delta * 0.001f + m_scroll;
         m_scroll = newScroll;
@@ -323,7 +323,7 @@ int INTRODUCTION::LoadConfig(int recordIndex)
     RECT rect = m_rectA;
     m_rectB.top = 0;
 
-    INTRO_TEXTBOX *textBox =
+    CEdit *textBox =
         m_wrapper->CreateText(0, &rect, m_font, m_fontName, m_fontSize, m_surfaceA, IgnoreTextNotify, this);
     textBox->m_color = fontColor;
     m_textBox = textBox;

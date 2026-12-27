@@ -17,7 +17,7 @@ MenuUiManager::~MenuUiManager()
 }
 
 // 0x100124C0
-void MenuUiManager::Add(MenuControl *widget)
+void MenuUiManager::Add(CControl *widget)
 {
     if (!widget)
         return;
@@ -46,7 +46,7 @@ void MenuUiManager::Add(MenuControl *widget)
 }
 
 // 0x10012540
-int MenuUiManager::Remove(MenuControl *widget)
+int MenuUiManager::Remove(CControl *widget)
 {
     if (widget)
     {
@@ -163,7 +163,7 @@ void MenuUiManager::BringToFront(int index)
         return;
     if (reinterpret_cast<MenuWindowBase *>(widgets[0])->m_modal)
         return;
-    MenuControl *target = widgets[index];
+    CControl *target = widgets[index];
     if (!reinterpret_cast<MenuWindowBase *>(target)->unk_054)
         return;
     for (int i = 0; i < count; ++i)

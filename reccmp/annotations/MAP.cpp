@@ -1710,13 +1710,13 @@ class CScrollBar {};
 // ??1CControl@@QAE@XZ
 
 // FUNCTION: MAP 0x1000D4D0 SYMBOL
-// ?Setup@CButton@@QAEHKPAUtagRECT@@KKKK@Z
+// ?Setup@CButton@@QAEHKPAUtagRECT@@KKP6IXPAXK@ZK@Z
 
 // FUNCTION: MAP 0x1000D520 SYMBOL
 // ?Update@CButton@@UAEXXZ
 
 // FUNCTION: MAP 0x1000D560 SYMBOL
-// ?SetState@CButton@@QAEXH@Z
+// ?SetEnabledState@CButton@@QAEXH@Z
 
 // FUNCTION: MAP 0x1000D5B0 SYMBOL
 // ?SetEnabled@CButton@@UAEXK@Z
@@ -1731,7 +1731,7 @@ class CScrollBar {};
 // ??0CEdit@@QAE@XZ
 
 // FUNCTION: MAP 0x1000D970 SYMBOL
-// ?Setup@CEdit@@QAEHKPAUtagRECT@@PBDHKPAX2@Z
+// ?Setup@CEdit@@QAEHKPAUtagRECT@@PBDHKP6IXPAXK@ZK@Z
 
 // FUNCTION: MAP 0x1000DAC0 SYMBOL
 // ?SetLineHeight@CEdit@@QAEHH@Z

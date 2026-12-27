@@ -117,9 +117,9 @@ class IDF;
 class WORLD_DATA;
 class Menu2D;
 class FONT;
-class MenuControl;
-class MenuButton;
-class MenuTextPanel;
+class CControl;
+class CButton;
+class CEdit;
 class MenuEditBox;
 struct MenuUiManager;
 class CreditsWindow;
@@ -135,15 +135,15 @@ struct MenuUiManager
 {
     MenuUiManager();
     ~MenuUiManager();
-    void Add(MenuControl *widget);
-    int Remove(MenuControl *widget);
+    void Add(CControl *widget);
+    int Remove(CControl *widget);
     int Update();
     int MouseMove(int delta);
     int Notify(int message);
     void BringToFront(int index);
     int Dispatch(int event, int wParam, int lParam);
 
-    MenuControl *widgets[16];  // +0x00
+    CControl *widgets[16];     // +0x00
     dword redrawAll;           // +0x40
     int count;                 // +0x44
     int active;                // +0x48

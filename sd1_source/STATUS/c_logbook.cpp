@@ -55,7 +55,7 @@ void CLogBook::Init()
                             (int)CLogBook::ButtonCallback, this, &m_buttons[5], m_wrapper);
         STATUS_CreateButton(g_strSStuff_4, g_strLbExit, m_backgroundSurface, 0, 0, 0x0F, (int)CLogBook::ButtonCallback,
                             this, &m_buttons[0], m_wrapper);
-        ((CButton *)m_buttons[5].m_control)->SetState(0);
+        ((CButton *)m_buttons[5].m_control)->SetEnabledState(0);
         STATUS_DrawFrame(g_strCommon, g_strVignetteMain, m_backgroundSurface);
         STATUS_CreateButton(g_strLogBook_0, g_strLbNext, m_backgroundSurface, 6, 0, 0x0F, (int)CLogBook::ButtonCallback,
                             this, &m_buttons[6], m_wrapper);
@@ -351,8 +351,8 @@ dword CLogBook::Execute(dword delta)
         GetCursorPoint(&pt);
         if (!m_questText)
         {
-            ((CButton *)m_buttons[7].m_control)->SetState(0);
-            ((CButton *)m_buttons[6].m_control)->SetState(0);
+            ((CButton *)m_buttons[7].m_control)->SetEnabledState(0);
+            ((CButton *)m_buttons[6].m_control)->SetEnabledState(0);
         }
         m_wrapper->ProcessMessage(&pt, 0x113, delta, 0);
         return 1;
@@ -406,8 +406,8 @@ void CLogBook::NewPage(long delta)
         m_firstLine += delta;
         if (m_lineCount <= 0)
         {
-            ((CButton *)m_buttons[7].m_control)->SetState(0);
-            ((CButton *)m_buttons[6].m_control)->SetState(0);
+            ((CButton *)m_buttons[7].m_control)->SetEnabledState(0);
+            ((CButton *)m_buttons[6].m_control)->SetEnabledState(0);
             m_editPage2->SetText(g_logbookEmptyText);
             return;
         }
@@ -433,8 +433,8 @@ void CLogBook::NewPage(long delta)
             m_editPage2->SetText(g_logbookNoPageText);
         }
 
-        ((CButton *)m_buttons[7].m_control)->SetState(m_firstLine > 0);
-        ((CButton *)m_buttons[6].m_control)->SetState(m_firstLine < m_lineCount - 2);
+        ((CButton *)m_buttons[7].m_control)->SetEnabledState(m_firstLine > 0);
+        ((CButton *)m_buttons[6].m_control)->SetEnabledState(m_firstLine < m_lineCount - 2);
     }
     catch (int errorCode)
     {

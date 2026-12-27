@@ -2,7 +2,7 @@
 // factory emits the reference's out-of-line constructor/Setup/Reset calls).
 #include "RANSACK_2d.h"
 
-RansackEditBox::RansackEditBox() : RansackControl()
+RansackEditBox::RansackEditBox() : CControl()
 {
 }
 
@@ -48,7 +48,7 @@ void RansackEditBox::UpdateScrollBar()
         scrollRange = 1.0f;
     int pos = (int)((float)(m_scrollPos - start) * track / scrollRange + (float)top);
     m_thumbPos = pos;
-    SetActive(m_scrollMax - m_scrollMin >= page);
+    SetEnabled(m_scrollMax - m_scrollMin >= page);
 }
 
 void RansackEditBox::SetPageSize(int pageSize)
@@ -100,11 +100,11 @@ void RansackEditBox::Update()
 {
 }
 
-int RansackEditBox::Process(POINT *, int, int, int)
+dword RansackEditBox::ProcessMessage(int *, dword, dword, dword)
 {
     return 0;
 }
 
-void RansackEditBox::SetActive(int)
+void RansackEditBox::SetEnabled(dword)
 {
 }

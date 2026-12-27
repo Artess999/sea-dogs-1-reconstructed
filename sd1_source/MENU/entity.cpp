@@ -203,14 +203,14 @@ dword MenuEntity::Execute(dword delta)
             MenuWindowBase *oldWindow = g_screenWindows[(int)g_currentScreen];
             if (oldWindow->m_active)
             {
-                g_uiManager.Remove(reinterpret_cast<MenuControl *>(oldWindow));
+                g_uiManager.Remove(reinterpret_cast<CControl *>(oldWindow));
                 switchScreen = true;
             }
         }
 
         if (switchScreen)
         {
-            g_uiManager.Add(reinterpret_cast<MenuControl *>(g_screenWindows[(int)g_pendingScreen]));
+            g_uiManager.Add(reinterpret_cast<CControl *>(g_screenWindows[(int)g_pendingScreen]));
             g_screenSwitchPending = 0;
             g_currentScreen = g_pendingScreen;
         }

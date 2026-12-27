@@ -13,12 +13,12 @@
 // (0x10002F80, reference jz target); no separate source function.
 // UNCOVERED: 0x10009d8b is the alignment gap before the RansackTransfer::Input
 // switch table at 0x10009d8c; 0x10009da4 is the table case-map byte area.
-// UNCOVERED: 0x1000adf0 is the RansackButton::Process switch jump table
+// UNCOVERED: 0x1000adf0 is the CButton::Process switch jump table
 // (0x1000abb0) and 0x1000ae04 is its switch case-map block; table data, not
 // a game body.
-// UNCOVERED: 0x1000b80d is the alignment gap before the RansackTextPanel
+// UNCOVERED: 0x1000b80d is the alignment gap before the CEdit
 // HandleKey pointer table at 0x1000b810 and case map at 0x1000b82c;
-// 0x1000b866 (sub_1000b866) is an interior split of RansackTextPanel::OnEvent
+// 0x1000b866 (sub_1000b866) is an interior split of CEdit::OnEvent
 // that starts at 0x1000b860 (marked below).
 // UNCOVERED: 0x1000f9bd (DllEntryPoint, CRT __DllMainCRTStartup@12) is the
 // library entry point; reccmp pairs the module entry point automatically, so
@@ -1500,7 +1500,7 @@ void * __pRawDllMain;
 // ?NoopArg@RansackWindowBase@@UAEXH@Z
 
 // FUNCTION: RANSACK 0x10001680 SYMBOL
-// ?Update@RansackControl@@UAEXXZ
+// ?Update@CControl@@UAEXXZ
 
 // FUNCTION: RANSACK 0x10001690 SYMBOL
 // ??1RansackWindow@@QAE@XZ
@@ -1530,10 +1530,10 @@ void * __pRawDllMain;
 // ?OpenDialog@RansackWindow@@QAEXHPADHHH@Z
 
 // FUNCTION: RANSACK 0x10001ef0 SYMBOL
-// ?RansackWindowButtonNotify@@YIHPAVRansackButton@@PAVRansackWindow@@@Z
+// ?RansackWindowButtonNotify@@YIHPAVCButton@@PAVRansackWindow@@@Z
 
 // FUNCTION: RANSACK 0x10002010 SYMBOL
-// ?RansackWindowEditNotify@@YIHPAVRansackTextPanel@@PAVRansackWindow@@@Z
+// ?RansackWindowEditNotify@@YIHPAVCEdit@@PAVRansackWindow@@@Z
 
 // FUNCTION: RANSACK 0x10002160 SYMBOL
 // ?Init@Entity@@UAEKPAX@Z
@@ -1614,7 +1614,7 @@ void * __pRawDllMain;
 // ?RansackCreateButton@@YIHPBD0HHHHHHPAXPAVRansack2D@@@Z
 
 // FUNCTION: RANSACK 0x10004610 SYMBOL
-// ?RansackDrawTextBlock@@YIHPAVRansackTextPanel@@PAVRansackWindow@@@Z
+// ?RansackDrawTextBlock@@YIHPAVCEdit@@PAVRansackWindow@@@Z
 
 // FUNCTION: RANSACK 0x100049e0 SYMBOL
 // ?RansackCreateTextBox@@YIHPBD0PAXPAVRansack2D@@H1HH@Z
@@ -1692,10 +1692,10 @@ void * __pRawDllMain;
 // ?SwapShips@RansackShipExchange@@QAEHXZ
 
 // FUNCTION: RANSACK 0x10007bc0 SYMBOL
-// ?RansackShipExchangeButtonNotify@@YIXPAVRansackButton@@PAVRansackShipExchange@@@Z
+// ?RansackShipExchangeButtonNotify@@YIXPAVCButton@@PAVRansackShipExchange@@@Z
 
 // FUNCTION: RANSACK 0x10007f60 SYMBOL
-// ?RansackShipExchangeEditNotify@@YIHPAVRansackTextPanel@@PAVRansackShipExchange@@@Z
+// ?RansackShipExchangeEditNotify@@YIHPAVCEdit@@PAVRansackShipExchange@@@Z
 
 // FUNCTION: RANSACK 0x100080b0 SYMBOL
 // ?RansackShipExchangeSwapCallback@@YIXKK@Z
@@ -1740,16 +1740,16 @@ void * __pRawDllMain;
 // ?AdjustItem@RansackTransfer@@QAEXHH@Z
 
 // FUNCTION: RANSACK 0x1000a170 SYMBOL
-// ?RansackTransferButtonNotify@@YIXPAVRansackButton@@PAVRansackTransfer@@@Z
+// ?RansackTransferButtonNotify@@YIXPAVCButton@@PAVRansackTransfer@@@Z
 
 // FUNCTION: RANSACK 0x1000a3d0 SYMBOL
-// ?RansackTransferEditNotify@@YIHPAVRansackTextPanel@@PAVRansackTransfer@@@Z
+// ?RansackTransferEditNotify@@YIHPAVCEdit@@PAVRansackTransfer@@@Z
 
 // FUNCTION: RANSACK 0x1000a520 SYMBOL
-// ?RansackTransferShipDescNotify@@YIHPAVRansackTextPanel@@PAVRansackTransfer@@@Z
+// ?RansackTransferShipDescNotify@@YIHPAVCEdit@@PAVRansackTransfer@@@Z
 
 // FUNCTION: RANSACK 0x1000a660 SYMBOL
-// ?RansackTransferShopDescNotify@@YIHPAVRansackTextPanel@@PAVRansackTransfer@@@Z
+// ?RansackTransferShopDescNotify@@YIHPAVCEdit@@PAVRansackTransfer@@@Z
 
 // FUNCTION: RANSACK 0x1000a7a0 SYMBOL
 // ??1RansackPath@@QAE@XZ
@@ -1758,91 +1758,91 @@ void * __pRawDllMain;
 // ?SelectItem@RansackTransfer@@QAEHH@Z
 
 // FUNCTION: RANSACK 0x1000a870 SYMBOL
-// ?RansackTransferListNotify@@YIHPAVRansackTextPanel@@PAVRansackTransfer@@@Z
+// ?RansackTransferListNotify@@YIHPAVCEdit@@PAVRansackTransfer@@@Z
 
 // FUNCTION: RANSACK 0x1000a8c0 SYMBOL
-// ??0RansackControl@@QAE@XZ
+// ??0CControl@@QAE@XZ
 
 // FUNCTION: RANSACK 0x1000a910 SYMBOL
-// ?SetText@RansackControl@@UAEXPBD@Z
+// ?SetTitle@CControl@@UAEXPBD@Z
 
 // FUNCTION: RANSACK 0x1000a950 SYMBOL
-// ?Process@RansackControl@@UAEHPAUtagPOINT@@HHH@Z
+// ?ProcessMessage@CControl@@UAEKPAHKKK@Z
 
 // FUNCTION: RANSACK 0x1000a960 SYMBOL
-// ?SetActive@RansackControl@@UAEXH@Z
+// ?SetEnabled@CControl@@UAEXK@Z
 
 // FUNCTION: RANSACK 0x1000a970 SYMBOL
-// ?PointInRect@RansackControl@@UAEHPAUtagRECT@@0@Z
+// ?PointInRect@CControl@@UAEKPAH0@Z
 
 // FUNCTION: RANSACK 0x1000a9b0 SYMBOL
-// ?SetSize@RansackControl@@UAEHH@Z
+// ?SetWidth@CControl@@UAEKK@Z
 
 // FUNCTION: RANSACK 0x1000a9c0 SYMBOL
-// ?OffsetPosition@RansackControl@@UAEHHH@Z
+// ?OffsetRect@CControl@@UAEKHH@Z
 
 // FUNCTION: RANSACK 0x1000aa00 SYMBOL
-// ??0RansackButton@@QAE@PAX@Z
+// ??0CButton@@QAE@PAVAPI2D@@@Z
 
 // FUNCTION: RANSACK 0x1000aa70 SYMBOL
-// ?Setup@RansackButton@@QAEHHPAUtagRECT@@HHHH@Z
+// ?Setup@CButton@@QAEHKPAUtagRECT@@KKP6IXPAXK@ZK@Z
 
 // FUNCTION: RANSACK 0x1000aac0 SYMBOL
-// ?Update@RansackButton@@UAEXXZ
+// ?Update@CButton@@UAEXXZ
 
 // FUNCTION: RANSACK 0x1000ab00 SYMBOL
-// ?SetState@RansackButton@@QAEXH@Z
+// ?SetState@CButton@@QAEXH@Z
 
 // FUNCTION: RANSACK 0x1000ab20 SYMBOL
-// ?SetEnabledState@RansackButton@@QAEXH@Z
+// ?SetEnabledState@CButton@@QAEXH@Z
 
 // FUNCTION: RANSACK 0x1000ab70 SYMBOL
-// ?SetActive@RansackButton@@UAEXH@Z
+// ?SetEnabled@CButton@@UAEXK@Z
 
 // FUNCTION: RANSACK 0x1000aba0 SYMBOL
-// ?PointInRect@RansackButton@@UAEHPAUtagRECT@@0@Z
+// ?PointInRect@CButton@@UAEKPAH0@Z
 
 // FUNCTION: RANSACK 0x1000abb0 SYMBOL
-// ?Process@RansackButton@@UAEHPAUtagPOINT@@HHH@Z
+// ?ProcessMessage@CButton@@UAEKPAHKKK@Z
 
 // FUNCTION: RANSACK 0x1000af00 SYMBOL
-// ??0RansackTextPanel@@QAE@XZ
+// ??0CEdit@@QAE@XZ
 
 // FUNCTION: RANSACK 0x1000af30 SYMBOL
-// ??1RansackControl@@QAE@XZ
+// ??1CControl@@QAE@XZ
 
 // FUNCTION: RANSACK 0x1000af40 SYMBOL
-// ?Setup@RansackTextPanel@@QAEHHPAUtagRECT@@PBDHHHH@Z
+// ?Setup@CEdit@@QAEHKPAUtagRECT@@PBDHKP6IXPAXK@ZK@Z
 
 // FUNCTION: RANSACK 0x1000b090 SYMBOL
-// ?Layout@RansackTextPanel@@QAEHHPBDH@Z
+// ?Layout@CEdit@@QAEHHPBDH@Z
 
 // FUNCTION: RANSACK 0x1000b280 SYMBOL
-// ?SetText@RansackTextPanel@@QAEXPAD@Z
+// ?SetText@CEdit@@QAEXPBD@Z
 
 // FUNCTION: RANSACK 0x1000b300 SYMBOL
-// ?SetText@RansackTextPanel@@QAEXH@Z
+// ?SetIntText@CEdit@@QAEXH@Z
 
 // FUNCTION: RANSACK 0x1000b3c0 SYMBOL
-// ?SetInputEnabled@RansackTextPanel@@QAEHH@Z
+// ?SetInputEnabled@CEdit@@QAEHH@Z
 
 // FUNCTION: RANSACK 0x1000b3d0 SYMBOL
-// ?Update@RansackTextPanel@@UAEXXZ
+// ?Update@CEdit@@UAEXXZ
 
 // FUNCTION: RANSACK 0x1000b520 SYMBOL
-// ?SetActive@RansackTextPanel@@UAEXH@Z
+// ?SetEnabled@CEdit@@UAEXK@Z
 
 // FUNCTION: RANSACK 0x1000b540 SYMBOL
-// ?InputChar@RansackTextPanel@@QAEHI@Z
+// ?InputChar@CEdit@@QAEHI@Z
 
 // FUNCTION: RANSACK 0x1000b640 SYMBOL
-// ?HandleKey@RansackTextPanel@@QAEXH@Z
+// ?HandleKey@CEdit@@QAEXH@Z
 
 // FUNCTION: RANSACK 0x1000b860 SYMBOL
-// ?OnEvent@RansackTextPanel@@UAEXXZ
+// ?OnNotify@CEdit@@UAEXXZ
 
 // FUNCTION: RANSACK 0x1000b890 SYMBOL
-// ?Process@RansackTextPanel@@UAEHPAUtagPOINT@@HHH@Z
+// ?ProcessMessage@CEdit@@UAEKPAHKKK@Z
 
 // FUNCTION: RANSACK 0x1000ba60 SYMBOL
 // ?RansackFindToken@@YIPBDPBD0@Z
@@ -1884,10 +1884,10 @@ void * __pRawDllMain;
 // ?SetViewport@Ransack2D@@QAEXHH@Z
 
 // FUNCTION: RANSACK 0x1000c7d0 SYMBOL
-// ?CreateButton@Ransack2D@@QAEPAVRansackButton@@HPAUtagRECT@@HHHH@Z
+// ?CreateButton@Ransack2D@@QAEPAVCButton@@HPAUtagRECT@@HHHH@Z
 
 // FUNCTION: RANSACK 0x1000c870 SYMBOL
-// ?CreateTextPanel@Ransack2D@@QAEPAVRansackTextPanel@@HPAUtagRECT@@PAVFONT@@PBDHHHH@Z
+// ?CreateTextPanel@Ransack2D@@QAEPAVCEdit@@HPAUtagRECT@@PAVFONT@@PBDHHHH@Z
 
 // FUNCTION: RANSACK 0x1000c910 SYMBOL
 // ?CreateEditBox@Ransack2D@@QAEPAVRansackEditBox@@HPAUtagRECT@@HHH@Z
@@ -1941,7 +1941,7 @@ void * __pRawDllMain;
 // ?Setup@RansackEditBox@@QAEHHPAUtagRECT@@HHH@Z
 
 // FUNCTION: RANSACK 0x1000dea0 SYMBOL
-// ?SetActive@RansackEditBox@@UAEXH@Z
+// ?SetEnabled@RansackEditBox@@UAEXK@Z
 
 // FUNCTION: RANSACK 0x1000deb0 SYMBOL
 // ?UpdateScrollBar@RansackEditBox@@QAEXXZ
@@ -1956,7 +1956,7 @@ void * __pRawDllMain;
 // ?SetScrollRange@RansackEditBox@@QAEXHHH@Z
 
 // FUNCTION: RANSACK 0x1000e0d0 SYMBOL
-// ?Process@RansackEditBox@@UAEHPAUtagPOINT@@HHH@Z
+// ?ProcessMessage@RansackEditBox@@UAEKPAHKKK@Z
 
 // FUNCTION: RANSACK 0x1000e0e0 SYMBOL
 // ?RansackRegisterApi2D@@YIHPAVAPI2D@@@Z
@@ -2061,11 +2061,11 @@ class RansackShipExchange {};
 // VTABLE: RANSACK 0x100171d8
 class RansackTransfer {};
 // VTABLE: RANSACK 0x10017218
-class RansackControl {};
+class CControl {};
 // VTABLE: RANSACK 0x10017238
-class RansackButton {};
+class CButton {};
 // VTABLE: RANSACK 0x10017258
-class RansackTextPanel {};
+class CEdit {};
 // VTABLE: RANSACK 0x10017278
 class RansackEditBox {};
 

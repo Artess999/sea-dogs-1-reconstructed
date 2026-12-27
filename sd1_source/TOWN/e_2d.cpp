@@ -31,14 +31,14 @@ void TWN_2D::SetViewport(int x, int y)
     m_viewportY = y;
 }
 
-TWN_BUTTON *TWN_2D::CreateButton(int id, RECT *rc, int state, int flags, int callback, int userData)
+CButton *TWN_2D::CreateButton(int id, RECT *rc, int state, int flags, int callback, int userData)
 {
-    TWN_BUTTON *w = new TWN_BUTTON(m_owner);
+    CButton *w = new CButton((API2D *)m_owner);
     if (!w)
         return 0;
-    if (!w->Setup(id, rc, state, flags, callback, userData))
+    if (!w->Setup((dword)id, rc, (dword)state, (dword)flags, (UI_NOTIFY)callback, (dword)userData))
     {
-        static_cast<TWN_CONTROL *>(w)->~TWN_CONTROL();
+        static_cast<CControl *>(w)->~CControl();
         operator delete(w);
         return 0;
     }
@@ -48,16 +48,16 @@ TWN_BUTTON *TWN_2D::CreateButton(int id, RECT *rc, int state, int flags, int cal
     return w;
 }
 
-TWN_TEXTPANEL *TWN_2D::CreateTextPanel(int tag, RECT *rc, FONT *font, const char *fontName, int fontSize, int surface,
-                                       int callback, int user)
+CEdit *TWN_2D::CreateTextPanel(int tag, RECT *rc, FONT *font, const char *fontName, int fontSize, int surface,
+                               int callback, int user)
 {
-    TWN_TEXTPANEL *w = new TWN_TEXTPANEL;
+    CEdit *w = new CEdit;
     if (!w)
         return 0;
     w->m_font = font;
-    if (!w->Setup(tag, rc, fontName, fontSize, surface, callback, user))
+    if (!w->Setup((dword)tag, rc, fontName, fontSize, (dword)surface, (UI_NOTIFY)callback, (dword)user))
     {
-        static_cast<TWN_CONTROL *>(w)->~TWN_CONTROL();
+        static_cast<CControl *>(w)->~CControl();
         operator delete(w);
         return 0;
     }
@@ -100,13 +100,13 @@ void TWN_2D::AttachEditBoxButtons(TWN_EDITBOX *edit, RECT *rc1, RECT *rc2, int s
 
     int flags = extraFlags | 0x10;
 
-    TWN_BUTTON *up = CreateButton(0, rc1, state, flags, (int)TWN_NoopCallback, (int)edit);
+    CButton *up = CreateButton(0, rc1, state, flags, (int)TWN_NoopCallback, (int)edit);
     edit->m_scrollUp = up;
-    up->SetSize(60);
+    up->SetWidth(60);
 
-    TWN_BUTTON *down = CreateButton(1, rc2, state, flags, (int)TWN_NoopCallback, (int)edit);
+    CButton *down = CreateButton(1, rc2, state, flags, (int)TWN_NoopCallback, (int)edit);
     edit->m_scrollDown = down;
-    down->SetSize(60);
+    down->SetWidth(60);
 }
 
 int TWN_2D::Reset()
@@ -194,10 +194,10 @@ int TWN_2D::ProcessEvent(POINT *pt, int event, int wParam, int lParam)
             m_mouseDown = 1;
             for (int i = 0; i < m_widgetCount; ++i)
             {
-                if (m_widgets[i]->Process(&p, WM_LBUTTONDOWN, wParam, lParam))
+                if (m_widgets[i]->ProcessMessage((int *)&p, WM_LBUTTONDOWN, wParam, lParam))
                 {
                     if (m_active >= 0 && m_active != i)
-                        m_widgets[m_active]->OnEvent();
+                        m_widgets[m_active]->OnNotify();
                     m_active = i;
                     if (m_widgets[i]->m_type != 2)
                         break;
@@ -211,11 +211,11 @@ int TWN_2D::ProcessEvent(POINT *pt, int event, int wParam, int lParam)
             if (m_active < 0)
             {
                 for (int i = 0; i < m_widgetCount; ++i)
-                    m_widgets[i]->Process(&p, WM_LBUTTONUP, wParam, lParam);
+                    m_widgets[i]->ProcessMessage((int *)&p, WM_LBUTTONUP, wParam, lParam);
             }
             else
             {
-                m_widgets[m_active]->Process(&p, WM_LBUTTONUP, wParam, lParam);
+                m_widgets[m_active]->ProcessMessage((int *)&p, WM_LBUTTONUP, wParam, lParam);
                 if (m_widgets[m_active]->m_type != 2)
                     m_active = -1;
             }
@@ -224,7 +224,7 @@ int TWN_2D::ProcessEvent(POINT *pt, int event, int wParam, int lParam)
         case WM_RBUTTONDOWN:
         {
             for (int i = 0; i < m_widgetCount; ++i)
-                m_widgets[i]->Process(&p, WM_RBUTTONDOWN, wParam, lParam);
+                m_widgets[i]->ProcessMessage((int *)&p, WM_RBUTTONDOWN, wParam, lParam);
         }
         break;
         case WM_MOUSEMOVE:
@@ -234,11 +234,11 @@ int TWN_2D::ProcessEvent(POINT *pt, int event, int wParam, int lParam)
                 if (m_active < 0 || m_widgets[m_active]->m_type == 2)
                 {
                     for (int i = 0; i < m_widgetCount; ++i)
-                        m_widgets[i]->Process(&p, WM_MOUSEMOVE, wParam, lParam);
+                        m_widgets[i]->ProcessMessage((int *)&p, WM_MOUSEMOVE, wParam, lParam);
                 }
                 else
                 {
-                    m_widgets[m_active]->Process(&p, WM_MOUSEMOVE, wParam, lParam);
+                    m_widgets[m_active]->ProcessMessage((int *)&p, WM_MOUSEMOVE, wParam, lParam);
                 }
                 m_moveX = p.x;
                 m_moveY = p.y;
@@ -247,22 +247,22 @@ int TWN_2D::ProcessEvent(POINT *pt, int event, int wParam, int lParam)
         break;
         case WM_TIMER:
             if (m_active >= 0 && (m_widgets[m_active]->m_flags & 0x10))
-                m_widgets[m_active]->Process(&p, WM_TIMER, wParam, lParam);
+                m_widgets[m_active]->ProcessMessage((int *)&p, WM_TIMER, wParam, lParam);
             break;
         case WM_CHAR:
             if (m_active >= 0)
-                m_widgets[m_active]->Process(&p, WM_CHAR, wParam, lParam);
+                m_widgets[m_active]->ProcessMessage((int *)&p, WM_CHAR, wParam, lParam);
             break;
         case WM_PAINT:
         {
             for (int i = 0; i < m_widgetCount; ++i)
-                m_widgets[i]->Process(&p, WM_PAINT, wParam, lParam);
+                m_widgets[i]->ProcessMessage((int *)&p, WM_PAINT, wParam, lParam);
         }
         break;
         case WM_KEYDOWN:
         {
             if (m_active >= 0)
-                m_widgets[m_active]->Process(&p, WM_KEYDOWN, wParam, lParam);
+                m_widgets[m_active]->ProcessMessage((int *)&p, WM_KEYDOWN, wParam, lParam);
             if (wParam == 9)
             {
                 int count = m_widgetCount;
@@ -274,11 +274,11 @@ int TWN_2D::ProcessEvent(POINT *pt, int event, int wParam, int lParam)
                         int next = m_active + step + 1;
                         if (next >= count)
                             next -= count;
-                        TWN_CONTROL *w = m_widgets[next];
+                        CControl *w = m_widgets[next];
                         if (w->m_type == 2 && w->m_inputActive != 0)
                         {
                             if (m_active >= 0)
-                                m_widgets[m_active]->OnEvent();
+                                m_widgets[m_active]->OnNotify();
                             m_active = next;
                             break;
                         }
@@ -289,7 +289,7 @@ int TWN_2D::ProcessEvent(POINT *pt, int event, int wParam, int lParam)
         break;
         default:
             if (m_active >= 0)
-                m_widgets[m_active]->Process(&p, event, wParam, lParam);
+                m_widgets[m_active]->ProcessMessage((int *)&p, event, wParam, lParam);
             break;
     }
 

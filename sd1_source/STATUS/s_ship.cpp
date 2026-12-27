@@ -76,7 +76,7 @@ void CSShip::Init()
                             &m_buttons[3], m_wrapper);
         STATUS_CreateButton(g_strSStuff_27, g_strLbExit_2, m_backgroundSurface, 0, 0, 0x0F, (int)ButtonCallback, this,
                             &m_buttons[0], m_wrapper);
-        ((CButton *)m_buttons[3].m_control)->SetState(0);
+        ((CButton *)m_buttons[3].m_control)->SetEnabledState(0);
         STATUS_CreateButton(g_strSShip_0, g_strLbPrevShip, -1, 6, 0, 0x0F, (int)ButtonCallback, this, &m_buttons[6],
                             m_wrapper);
         STATUS_CreateButton(g_strSShip_1, g_strLbNextShip, -1, 7, 0, 0x0F, (int)ButtonCallback, this, &m_buttons[7],

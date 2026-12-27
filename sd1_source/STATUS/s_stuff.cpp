@@ -73,7 +73,7 @@ void CSStuff::Init()
                             &m_buttons[17], m_wrapper);
         STATUS_CreateButton(g_strSStuff_39, g_strLbSkillDown, -1, 18, 0, buttonFlags | 0x10, (int)ButtonCallback, this,
                             &m_buttons[18], m_wrapper);
-        ((CButton *)m_buttons[1].m_control)->SetState(0);
+        ((CButton *)m_buttons[1].m_control)->SetEnabledState(0);
 
         STATUS_CreateText(g_strSStuff_40, g_strTitle0_3, m_backgroundSurface, &m_titles[0]);
 
@@ -316,8 +316,8 @@ void CSStuff::DrawSkills()
         long otherPoints;
         const char *sign;
         int absPoints;
-        ((CButton *)m_buttons[18].m_control)->SetState(1);
-        ((CButton *)m_buttons[17].m_control)->SetState(m_skillFirst > 0);
+        ((CButton *)m_buttons[18].m_control)->SetEnabledState(1);
+        ((CButton *)m_buttons[17].m_control)->SetEnabledState(m_skillFirst > 0);
         m_buttons[6].m_control->SetEnabled(0);
         m_buttons[14].m_control->SetEnabled(0);
 
@@ -382,7 +382,7 @@ void CSStuff::DrawSkills()
             {
                 m_skillDrawEnd = row + 1;
                 if (row == m_skillOrderCount - 1)
-                    ((CButton *)m_buttons[18].m_control)->SetState(0);
+                    ((CButton *)m_buttons[18].m_control)->SetEnabledState(0);
                 break;
             }
             ++row;
@@ -413,8 +413,8 @@ void CSStuff::DrawOfficers()
     int left = m_officerRect.left;
     int currentY = m_officerRect.top;
     int totalHeight = 0;
-    ((CButton *)m_buttons[16].m_control)->SetState(1);
-    ((CButton *)m_buttons[15].m_control)->SetState(m_officerFirst > 0);
+    ((CButton *)m_buttons[16].m_control)->SetEnabledState(1);
+    ((CButton *)m_buttons[15].m_control)->SetEnabledState(m_officerFirst > 0);
     m_officerDrawStart = m_officerFirst;
     int start = m_officerFirst;
     char buffer[256];
@@ -515,12 +515,12 @@ void CSStuff::DrawOfficers()
         {
             m_officerDrawEnd = start + 1;
             if (start == 5)
-                ((CButton *)m_buttons[16].m_control)->SetState(0);
+                ((CButton *)m_buttons[16].m_control)->SetEnabledState(0);
             break;
         }
         if (start == 5)
         {
-            ((CButton *)m_buttons[16].m_control)->SetState(0);
+            ((CButton *)m_buttons[16].m_control)->SetEnabledState(0);
             m_officerDrawEnd = 6;
         }
         ++start;
@@ -529,8 +529,8 @@ void CSStuff::DrawOfficers()
     m_editOfficer->SetText(g_officerEmptyText);
     int mode = PlayerView(g_player)->m_locationType;
     ((CButton *)m_buttons[7].m_control)
-        ->SetState((mode == 3 || mode == 2 || mode == 4 || mode == 5 || mode == 6) && m_selectedOfficer >= 0
-                   && g_player->m_slots[m_officerOrder[m_selectedOfficer]] != 0);
+        ->SetEnabledState((mode == 3 || mode == 2 || mode == 4 || mode == 5 || mode == 6) && m_selectedOfficer >= 0
+                          && g_player->m_slots[m_officerOrder[m_selectedOfficer]] != 0);
     m_redraw = 1;
 }
 
@@ -638,7 +638,7 @@ dword CSStuff::Execute(dword DeltaTime)
         POINT pt;
         GetCursorPoint(&pt);
         BOOL enabled = PlayerView(g_player)->m_freeSkillPoints > 0;
-        ((CButton *)m_buttons[6].m_control)->SetState(enabled);
+        ((CButton *)m_buttons[6].m_control)->SetEnabledState(enabled);
         m_wrapper->ProcessMessage(&pt, 0x113, DeltaTime, 0);
         return 1;
     }

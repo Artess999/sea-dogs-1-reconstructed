@@ -51,8 +51,8 @@ void MessageBoxWindow::Create()
     m_backgroundSurface = CreateTrackedSurface(&m_screenRect);
     m_modal = 1;
     g_menuPath->GetRect(g_strMessageBox_2, g_strFonRect, &m_frameRect, g_uiScaleX, g_uiScaleY);
-    m_editControl = (MenuTextPanel *)CreateLayoutTextPanel(g_strMessageBox_3, g_strEditText, m_backgroundSurface, 1,
-                                                           (int)MessageBoxEditNotify, (int)this, m_ui2d);
+    m_editControl = (CEdit *)CreateLayoutTextPanel(g_strMessageBox_3, g_strEditText, m_backgroundSurface, 1,
+                                                   (int)MessageBoxEditNotify, (int)this, m_ui2d);
     CreateLayoutButton(g_strMessageBox_4, g_strLbYes, -1, 0, 0, 15, (int)MessageBoxButtonNotify, (int)this, &m_slots[0],
                        m_ui2d);
     CreateLayoutButton(g_strMessageBox_5, g_strLbOk_2, -1, 2, 0, 15, (int)MessageBoxButtonNotify, (int)this,
@@ -93,7 +93,7 @@ int MessageBoxWindow::Update()
     }
     if (m_redraw)
     {
-        MenuButton *button = (MenuButton *)m_slots[m_buttonOrder[m_currentButton]].m_widget;
+        CButton *button = (CButton *)m_slots[m_buttonOrder[m_currentButton]].m_widget;
         button->SetState(1);
         DrawSurfaceAt(m_screenSurface, m_offsetX, m_offsetY, 0);
     }
@@ -125,36 +125,36 @@ int MessageBoxWindow::Input(int msg, int wParam, int lParam)
             case VK_ESCAPE:
                 if (m_dialogFlags & 8)
                 {
-                    ((MenuButton *)m_slots[3].m_widget)->m_clickCode = 1;
-                    ((MenuButton *)m_slots[3].m_widget)->Update();
+                    ((CButton *)m_slots[3].m_widget)->m_result = 1;
+                    ((CButton *)m_slots[3].m_widget)->Update();
                 }
                 if (m_dialogFlags & 2)
                 {
-                    ((MenuButton *)m_slots[1].m_widget)->m_clickCode = 1;
-                    ((MenuButton *)m_slots[1].m_widget)->Update();
+                    ((CButton *)m_slots[1].m_widget)->m_result = 1;
+                    ((CButton *)m_slots[1].m_widget)->Update();
                 }
                 break;
             case VK_LEFT:
-                ((MenuButton *)m_slots[m_buttonOrder[m_currentButton]].m_widget)->SetState(0);
+                ((CButton *)m_slots[m_buttonOrder[m_currentButton]].m_widget)->SetState(0);
                 if (m_currentButton > 0)
                     m_currentButton = m_currentButton - 1;
                 else
                     m_currentButton = m_buttonCount - 1;
-                ((MenuButton *)m_slots[m_buttonOrder[m_currentButton]].m_widget)->SetState(1);
+                ((CButton *)m_slots[m_buttonOrder[m_currentButton]].m_widget)->SetState(1);
                 break;
             case VK_RIGHT:
-                ((MenuButton *)m_slots[m_buttonOrder[m_currentButton]].m_widget)->SetState(0);
+                ((CButton *)m_slots[m_buttonOrder[m_currentButton]].m_widget)->SetState(0);
                 if (m_currentButton < m_buttonCount - 1)
                     m_currentButton = m_currentButton + 1;
                 else
                     m_currentButton = 0;
-                ((MenuButton *)m_slots[m_buttonOrder[m_currentButton]].m_widget)->SetState(1);
+                ((CButton *)m_slots[m_buttonOrder[m_currentButton]].m_widget)->SetState(1);
                 break;
             case VK_RETURN:
                 if (m_currentButton >= 0)
                 {
-                    ((MenuButton *)m_slots[m_buttonOrder[m_currentButton]].m_widget)->m_clickCode = 1;
-                    ((MenuButton *)m_slots[m_buttonOrder[m_currentButton]].m_widget)->Update();
+                    ((CButton *)m_slots[m_buttonOrder[m_currentButton]].m_widget)->m_result = 1;
+                    ((CButton *)m_slots[m_buttonOrder[m_currentButton]].m_widget)->Update();
                 }
                 break;
         }
@@ -168,7 +168,7 @@ void MessageBoxWindow::OpenDialog(int surface, char *source, int callbackData, i
 {
     m_callbackData = callbackData;
     m_buttonCount = 0;
-    g_uiManager.Add((MenuControl *)this);
+    g_uiManager.Add((CControl *)this);
     m_dialogFlags = flags;
     if (m_dialogFlags & 1)
         m_buttonOrder[m_buttonCount++] = 0;
@@ -186,48 +186,48 @@ void MessageBoxWindow::OpenDialog(int surface, char *source, int callbackData, i
     DrawImageAt(m_backgroundSurface, surface, 0, 0, 0);
     DrawImageRect(m_backgroundSurface, m_backgroundImage, &m_frameRect, 0);
 
-    ((MenuButton *)m_slots[0].m_widget)->SetActive(0);
-    ((MenuButton *)m_slots[2].m_widget)->SetActive(0);
-    ((MenuButton *)m_slots[4].m_widget)->SetActive(0);
-    ((MenuButton *)m_slots[1].m_widget)->SetActive(0);
-    ((MenuButton *)m_slots[3].m_widget)->SetActive(0);
+    ((CButton *)m_slots[0].m_widget)->SetEnabled(0);
+    ((CButton *)m_slots[2].m_widget)->SetEnabled(0);
+    ((CButton *)m_slots[4].m_widget)->SetEnabled(0);
+    ((CButton *)m_slots[1].m_widget)->SetEnabled(0);
+    ((CButton *)m_slots[3].m_widget)->SetEnabled(0);
 
     if (m_dialogFlags & 1)
     {
-        ((MenuButton *)m_slots[0].m_widget)->SetActive(1);
-        ((MenuButton *)m_slots[0].m_widget)
-            ->OffsetPosition((int)(x - g_dialogButtonOffset), ((MenuButton *)m_slots[0].m_widget)->m_rect.top);
+        ((CButton *)m_slots[0].m_widget)->SetEnabled(1);
+        ((CButton *)m_slots[0].m_widget)
+            ->OffsetRect((int)(x - g_dialogButtonOffset), ((CButton *)m_slots[0].m_widget)->m_rect.top);
         x += 130;
     }
     if (m_dialogFlags & 4)
     {
-        ((MenuButton *)m_slots[2].m_widget)->SetActive(1);
-        ((MenuButton *)m_slots[2].m_widget)
-            ->OffsetPosition((int)(x - g_dialogButtonOffset), ((MenuButton *)m_slots[2].m_widget)->m_rect.top);
+        ((CButton *)m_slots[2].m_widget)->SetEnabled(1);
+        ((CButton *)m_slots[2].m_widget)
+            ->OffsetRect((int)(x - g_dialogButtonOffset), ((CButton *)m_slots[2].m_widget)->m_rect.top);
         x += 130;
     }
     if (m_dialogFlags & 0x10)
     {
-        ((MenuButton *)m_slots[4].m_widget)->SetActive(1);
-        ((MenuButton *)m_slots[4].m_widget)
-            ->OffsetPosition((int)(x - g_dialogButtonOffset), ((MenuButton *)m_slots[4].m_widget)->m_rect.top);
+        ((CButton *)m_slots[4].m_widget)->SetEnabled(1);
+        ((CButton *)m_slots[4].m_widget)
+            ->OffsetRect((int)(x - g_dialogButtonOffset), ((CButton *)m_slots[4].m_widget)->m_rect.top);
         x += 130;
     }
     if (m_dialogFlags & 2)
     {
-        ((MenuButton *)m_slots[1].m_widget)->SetActive(1);
-        ((MenuButton *)m_slots[1].m_widget)
-            ->OffsetPosition((int)(x - g_dialogButtonOffset), ((MenuButton *)m_slots[1].m_widget)->m_rect.top);
+        ((CButton *)m_slots[1].m_widget)->SetEnabled(1);
+        ((CButton *)m_slots[1].m_widget)
+            ->OffsetRect((int)(x - g_dialogButtonOffset), ((CButton *)m_slots[1].m_widget)->m_rect.top);
         x += 130;
     }
     if (m_dialogFlags & 8)
     {
-        ((MenuButton *)m_slots[3].m_widget)->SetActive(1);
-        ((MenuButton *)m_slots[3].m_widget)
-            ->OffsetPosition((int)(x - g_dialogButtonOffset), ((MenuButton *)m_slots[3].m_widget)->m_rect.top);
+        ((CButton *)m_slots[3].m_widget)->SetEnabled(1);
+        ((CButton *)m_slots[3].m_widget)
+            ->OffsetRect((int)(x - g_dialogButtonOffset), ((CButton *)m_slots[3].m_widget)->m_rect.top);
     }
 
-    MenuButton *current = (MenuButton *)m_slots[m_buttonOrder[m_currentButton]].m_widget;
+    CButton *current = (CButton *)m_slots[m_buttonOrder[m_currentButton]].m_widget;
     current->SetState(1);
     m_editControl->SetText(source);
     m_refresh = 1;
@@ -235,11 +235,11 @@ void MessageBoxWindow::OpenDialog(int surface, char *source, int callbackData, i
 }
 
 // ref 0x10008A20
-void __fastcall MessageBoxButtonNotify(MenuButton *button, MessageBoxWindow *window)
+void __fastcall MessageBoxButtonNotify(CButton *button, MessageBoxWindow *window)
 {
     int state = button->m_state;
-    BOOL clicked = button->m_clickCode == 1;
-    button->m_clickCode = 0;
+    BOOL clicked = button->m_result == 1;
+    button->m_result = 0;
     if (state == 1)
     {
         for (int i = 0; i < window->m_buttonCount; ++i)
@@ -257,27 +257,27 @@ void __fastcall MessageBoxButtonNotify(MenuButton *button, MessageBoxWindow *win
             case 0:
                 if (window->m_callback)
                     window->m_callback(window->m_callbackData, 1);
-                g_uiManager.Remove((MenuControl *)window);
+                g_uiManager.Remove((CControl *)window);
                 break;
             case 1:
                 if (window->m_callback)
                     window->m_callback(window->m_callbackData, 2);
-                g_uiManager.Remove((MenuControl *)window);
+                g_uiManager.Remove((CControl *)window);
                 break;
             case 2:
                 if (window->m_callback)
                     window->m_callback(window->m_callbackData, 4);
-                g_uiManager.Remove((MenuControl *)window);
+                g_uiManager.Remove((CControl *)window);
                 break;
             case 3:
                 if (window->m_callback)
                     window->m_callback(window->m_callbackData, 8);
-                g_uiManager.Remove((MenuControl *)window);
+                g_uiManager.Remove((CControl *)window);
                 break;
             case 4:
                 if (window->m_callback)
                     window->m_callback(window->m_callbackData, 16);
-                g_uiManager.Remove((MenuControl *)window);
+                g_uiManager.Remove((CControl *)window);
                 break;
             default:
                 break;
@@ -287,7 +287,7 @@ void __fastcall MessageBoxButtonNotify(MenuButton *button, MessageBoxWindow *win
 }
 
 // ref 0x10008B40
-void __fastcall MessageBoxEditNotify(MenuTextPanel *edit, MessageBoxWindow *window)
+void __fastcall MessageBoxEditNotify(CEdit *edit, MessageBoxWindow *window)
 {
     window->m_redraw = 1;
     DrawImageClippedToSurface(window->m_screenSurface, window->m_backgroundSurface, &edit->m_rect, 0, 0, 0);

@@ -15,12 +15,12 @@ public:
     ~Menu2D();                        // 0xFE60
 
     void SetViewport(int x, int y);                                              // 0xFEC0
-    MenuButton *CreateButton(int id, RECT *rc, int state, int flags, int callback, int user);  // 0xFEE0
-    MenuTextPanel *CreateTextPanel(int id, RECT *rc, FONT *font, const char *fontName, int fontSize, int surface,
-                                   int callback, int user);                                        // 0xFF80
+    CButton *CreateButton(int id, RECT *rc, int state, int flags, int callback, int user);  // 0xFEE0
+    CEdit *CreateTextPanel(int id, RECT *rc, FONT *font, const char *fontName, int fontSize, int surface, int callback,
+                           int user);                                                              // 0xFF80
     MenuEditBox *CreateEditBox(int id, RECT *rc, int pageSize, int callback, int user);            // 0x10020
     void AttachEditBoxButtons(MenuEditBox *edit, RECT *rc1, RECT *rc2, int state, int baseFlags);  // 0x100C0
-    int SelectWidget(MenuControl *w);                                                    // 0x10240
+    int SelectWidget(CControl *w);                                                                 // 0x10240
     int Reset();                                                                         // 0x102A0
     int SetModal(int mode);                                                              // 0x10300
     int ProcessEvent(POINT *pt, int event, int wParam, int lParam);                      // 0x103C0
@@ -31,7 +31,7 @@ public:
     POINT m_drawPos;              // +0x00C
     int m_moveX;                  // +0x014
     int m_moveY;                  // +0x018
-    MenuControl *m_widgets[512];  // +0x01C .. +0x81B
+    CControl *m_widgets[512];     // +0x01C .. +0x81B
     int m_widgetCount;            // +0x81C
     int m_active;                 // +0x820
     int m_viewportX;              // +0x824

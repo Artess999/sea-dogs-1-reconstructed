@@ -2,7 +2,7 @@
 // factory emits the reference's out-of-line constructor/Setup/Reset calls).
 #include "TOWN.h"
 
-TWN_EDITBOX::TWN_EDITBOX() : TWN_CONTROL()
+TWN_EDITBOX::TWN_EDITBOX() : CControl()
 {
 }
 
@@ -48,7 +48,7 @@ void TWN_EDITBOX::UpdateScrollBar()
         scrollRange = 1.0f;
     int pos = (int)((float)(m_scrollPos - start) * track / scrollRange + (float)top);
     m_thumbPos = pos;
-    SetActive(m_scrollMax - m_scrollMin >= page);
+    SetEnabled(m_scrollMax - m_scrollMin >= page);
 }
 
 void TWN_EDITBOX::SetPageSize(int pageSize)
@@ -100,11 +100,11 @@ void TWN_EDITBOX::Update()
 {
 }
 
-int TWN_EDITBOX::Process(POINT *, int, int, int)
+dword TWN_EDITBOX::ProcessMessage(int *, dword, dword, dword)
 {
     return 0;
 }
 
-void TWN_EDITBOX::SetActive(int)
+void TWN_EDITBOX::SetEnabled(dword)
 {
 }

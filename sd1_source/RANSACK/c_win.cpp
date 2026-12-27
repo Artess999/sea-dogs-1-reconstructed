@@ -57,8 +57,8 @@ void RansackWindow::Create()
     m_backgroundSurface = RansackCreateSurface(&m_screenRect);
     m_modal = 1;
     g_ransackPath->GetRectKey(g_strMessageBox_2, g_strFonRect, m_frame, g_uiScaleX, g_uiScaleY);
-    m_editControl = (RansackTextPanel *)RansackCreateText(g_strMessageBox_3, g_strEditText, (int)m_backgroundSurface, 1,
-                                                          (int)RansackWindowEditNotify, (int)this, m_ui2d);
+    m_editControl = (CEdit *)RansackCreateText(g_strMessageBox_3, g_strEditText, (int)m_backgroundSurface, 1,
+                                               (int)RansackWindowEditNotify, (int)this, m_ui2d);
     RansackCreateButton(g_strMessageBox_4, g_strLbYes, -1, 0, 0, 15, (int)RansackWindowButtonNotify, (int)this,
                         reinterpret_cast<char *>(&m_slots[0]), m_ui2d);
     RansackCreateButton(g_strMessageBox_5, g_strLbOk, -1, 2, 0, 15, (int)RansackWindowButtonNotify, (int)this,
@@ -106,7 +106,7 @@ int RansackWindow::Update()
     }
     if (m_redraw)
     {
-        RansackButton *button = m_slots[m_buttonOrder[m_currentButton]].m_widget;
+        CButton *button = m_slots[m_buttonOrder[m_currentButton]].m_widget;
         button->SetState(1);
         RansackBlit(m_screenSurface, m_offsetX, m_offsetY, 0);
     }
@@ -202,43 +202,43 @@ void RansackWindow::OpenDialog(int image, char *source, int callbackData, int fl
     RansackBlitImage(m_backgroundSurface, image, 0, 0, 0);
     RansackBlitRect(m_backgroundSurface, m_frameImage, &m_frameRect, 0);
 
-    m_slots[0].m_widget->SetActive(0);
-    m_slots[2].m_widget->SetActive(0);
-    m_slots[4].m_widget->SetActive(0);
-    m_slots[1].m_widget->SetActive(0);
-    m_slots[3].m_widget->SetActive(0);
+    m_slots[0].m_widget->SetEnabled(0);
+    m_slots[2].m_widget->SetEnabled(0);
+    m_slots[4].m_widget->SetEnabled(0);
+    m_slots[1].m_widget->SetEnabled(0);
+    m_slots[3].m_widget->SetEnabled(0);
 
     if (m_dialogFlags & 1)
     {
-        m_slots[0].m_widget->SetActive(1);
-        m_slots[0].m_widget->OffsetPosition((int)(x - 65.0f), m_slots[0].m_widget->m_rect.top);
+        m_slots[0].m_widget->SetEnabled(1);
+        m_slots[0].m_widget->OffsetRect((int)(x - 65.0f), m_slots[0].m_widget->m_rect.top);
         x += 130;
     }
     if (m_dialogFlags & 4)
     {
-        m_slots[2].m_widget->SetActive(1);
-        m_slots[2].m_widget->OffsetPosition((int)(x - 65.0f), m_slots[2].m_widget->m_rect.top);
+        m_slots[2].m_widget->SetEnabled(1);
+        m_slots[2].m_widget->OffsetRect((int)(x - 65.0f), m_slots[2].m_widget->m_rect.top);
         x += 130;
     }
     if (m_dialogFlags & 0x10)
     {
-        m_slots[4].m_widget->SetActive(1);
-        m_slots[4].m_widget->OffsetPosition((int)(x - 65.0f), m_slots[4].m_widget->m_rect.top);
+        m_slots[4].m_widget->SetEnabled(1);
+        m_slots[4].m_widget->OffsetRect((int)(x - 65.0f), m_slots[4].m_widget->m_rect.top);
         x += 130;
     }
     if (m_dialogFlags & 2)
     {
-        m_slots[1].m_widget->SetActive(1);
-        m_slots[1].m_widget->OffsetPosition((int)(x - 65.0f), m_slots[1].m_widget->m_rect.top);
+        m_slots[1].m_widget->SetEnabled(1);
+        m_slots[1].m_widget->OffsetRect((int)(x - 65.0f), m_slots[1].m_widget->m_rect.top);
         x += 130;
     }
     if (m_dialogFlags & 8)
     {
-        m_slots[3].m_widget->SetActive(1);
-        m_slots[3].m_widget->OffsetPosition((int)(x - 65.0f), m_slots[3].m_widget->m_rect.top);
+        m_slots[3].m_widget->SetEnabled(1);
+        m_slots[3].m_widget->OffsetRect((int)(x - 65.0f), m_slots[3].m_widget->m_rect.top);
     }
 
-    RansackButton *current = m_slots[m_buttonOrder[m_currentButton]].m_widget;
+    CButton *current = m_slots[m_buttonOrder[m_currentButton]].m_widget;
     current->SetState(1);
     m_editControl->SetText(source);
     m_refresh = 1;
@@ -248,7 +248,8 @@ void RansackWindow::OpenDialog(int image, char *source, int callbackData, int fl
 // 0x10001EF0
 #pragma warning(push)
 #pragma warning(disable : 4716)
-int __fastcall RansackWindowButtonNotify(RansackButton *button, RansackWindow *win)
+
+int __fastcall RansackWindowButtonNotify(CButton *button, RansackWindow *win)
 {
     int state = button->m_state;
     BOOL clicked = button->m_result == 1;
@@ -304,7 +305,8 @@ int __fastcall RansackWindowButtonNotify(RansackButton *button, RansackWindow *w
 // 0x10002010
 #pragma warning(push)
 #pragma warning(disable : 4716)
-int __fastcall RansackWindowEditNotify(RansackTextPanel *edit, RansackWindow *win)
+
+int __fastcall RansackWindowEditNotify(CEdit *edit, RansackWindow *win)
 {
     win->m_redraw = 1;
     RansackBlitScaled(win->m_screenSurface, win->m_backgroundSurface, &edit->m_rect, 0, 0, 0);

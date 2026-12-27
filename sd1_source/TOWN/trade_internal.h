@@ -38,7 +38,7 @@ static void PlayTradeSound(const char *name)
     reinterpret_cast<SOUND_API *>(g_soundApi)->PlaySoundByName(name, 0, 0);
 }
 
-static void ClearTradeButtonSurfaces(TWN_BUTTON *button)
+static void ClearTradeButtonSurfaces(CButton *button)
 {
     UI_BUTTON_STATE *state = reinterpret_cast<UI_BUTTON_STATE *>(button);
     memset(state->surfaces, 0xFF, sizeof(state->surfaces));

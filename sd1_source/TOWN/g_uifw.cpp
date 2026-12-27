@@ -230,7 +230,7 @@ int __fastcall TWN_CreateText(const char *app, const char *key, int surface, int
     const char *layout;
     const char *found;
     const char *rest;
-    TWN_TEXTPANEL *panel;
+    CEdit *panel;
     UI_TEXT_PANEL_STATE *state;
 
     layout = g_townPath->GetKey(app, key);
@@ -495,7 +495,7 @@ int __fastcall TWN_CreateButton(const char *app, const char *key, int surface, i
     dword *surfaceSlot;
     int count;
     int i;
-    TWN_BUTTON *widget;
+    CButton *widget;
     UI_BUTTON_STATE *buttonState;
     UI_FORMAT_BLOCK *formatDesc;
 
@@ -692,7 +692,7 @@ int __fastcall TWN_CreateButton(const char *app, const char *key, int surface, i
 }
 
 // 0x10004610
-int __fastcall TWN_DrawTextBlock(TWN_TEXTPANEL *panel, TWN_WINDOW *window)
+int __fastcall TWN_DrawTextBlock(CEdit *panel, TWN_WINDOW *window)
 {
     int fontId;
     int lineCount;

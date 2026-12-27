@@ -4,8 +4,8 @@
 #include "RANSACK.h"
 
 class Ransack2D;
-class RansackButton;
-class RansackTextPanel;
+class CButton;
+class CEdit;
 
 typedef void(__fastcall *RANSACK_WINDOW_CALLBACK)(dword arg, dword button);
 
@@ -91,7 +91,7 @@ struct RANSACK_DIALOG_SLOT
     int m_type;               // +0x190 "type:" index (-1 = none)
     int m_surfaces[4];        // +0x194 .. +0x1A3 normal/hover/pressed/disabled
     byte pad_1A4[0x28];       // +0x1A4 .. +0x1CB
-    RansackButton *m_widget;  // +0x1CC created button control
+    CButton *m_widget;        // +0x1CC created button control
 };
 
 // Message-box window (0x9B4 bytes).
@@ -118,7 +118,7 @@ public:
     int m_currentButton;              // +0x984 index into m_buttonOrder
     int m_buttonCount;                // +0x988 active button count
     Ransack2D *m_ui2d;                // +0x98C
-    RansackTextPanel *m_editControl;  // +0x990 dialog text control
+    CEdit *m_editControl;             // +0x990 dialog text control
     dword m_frameImage;               // +0x994 created image handle (-1)
 
     union
@@ -154,7 +154,7 @@ struct RANSACK_FLEET_OVERLAY
     int RemoveSlot(void *shipPtr);  // +0x10002280
 };
 
-int __fastcall RansackWindowButtonNotify(RansackButton *button, RansackWindow *win);
-int __fastcall RansackWindowEditNotify(RansackTextPanel *edit, RansackWindow *win);
+int __fastcall RansackWindowButtonNotify(CButton *button, RansackWindow *win);
+int __fastcall RansackWindowEditNotify(CEdit *edit, RansackWindow *win);
 
 #endif

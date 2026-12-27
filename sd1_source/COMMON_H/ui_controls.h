@@ -62,8 +62,9 @@ class CButton : public CControl
 public:
     CButton(API2D *api2d);
 
-    int Setup(dword id, RECT *rect, dword state, dword flags, dword callback, dword user);
+    int Setup(dword id, RECT *rect, dword state, dword flags, UI_NOTIFY callback, dword user);
     void SetState(int state);
+    void SetEnabledState(int enabled);
     virtual void Update();                                                    // slot 1
     virtual dword ProcessMessage(int *point, dword event, dword x, dword y);  // slot 2
     virtual dword PointInRect(int *point, int *rect);                         // slot 3
@@ -83,10 +84,9 @@ class CEdit : public CControl
 public:
     CEdit();
 
-    int Setup(dword id, RECT *rect, const char *fontName, int fontSize, dword surface, void *callback, void *user);
+    int Setup(dword id, RECT *rect, const char *fontName, int fontSize, dword surface, UI_NOTIFY callback, dword user);
     int Layout(int mode, const char *text, int maxHeight);
     void SetText(const char *text);
-    int SetText(int value);
     int SetInputEnabled(int value);
     virtual void Update();                                                    // slot 1
     virtual dword ProcessMessage(int *point, dword event, dword x, dword y);  // slot 2

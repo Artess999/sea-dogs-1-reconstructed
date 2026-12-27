@@ -494,7 +494,7 @@ Menu2D::Menu2D(VAPI *api, void *cookie)
 
 // 0x1000DF00. Defined in the same TU as Menu2D::~Menu2D so /Ob2 inlines the
 // trivial base destructor (reference writes the base vptr and deletes).
-MenuControl::~MenuControl()
+CControl::~CControl()
 {
 }
 
@@ -518,7 +518,7 @@ void Menu2D::SetViewport(int x, int y)
     m_viewportY = y;
 }
 
-// 0x10011540. Same TU as MenuControl::~MenuControl so the explicit base
+// 0x10011540. Same TU as CControl::~CControl so the explicit base
 // destructor call inlines to the reference base-vptr reset; CreateEditBox is
 // in path_2d_widgets.cpp so /Ob2 keeps its call out-of-line.
 int MenuEditBox::Reset()
@@ -526,20 +526,20 @@ int MenuEditBox::Reset()
     m_enabled = 1;
     m_pageSize = 0;
     m_callback = 0;
-    MenuControl::~MenuControl();
+    CControl::~CControl();
     return 0;
 }
 
 // 0x10010240
-int Menu2D::SelectWidget(MenuControl *w)
+int Menu2D::SelectWidget(CControl *w)
 {
     int active = m_active;
     if (active >= 0)
     {
-        MenuControl *old = m_widgets[active];
+        CControl *old = m_widgets[active];
         if (old != w)
         {
-            old->OnEvent();
+            old->OnNotify();
             m_active = -1;
         }
     }
@@ -574,7 +574,7 @@ int Menu2D::Reset()
     result = m_widgetCount;
     for (int i = 0; i < result; ++i)
     {
-        m_widgets[i]->m_clickCode = 0;
+        m_widgets[i]->m_result = 0;
         m_widgets[i]->Update();
         result = m_widgetCount;
     }
@@ -605,7 +605,7 @@ int Menu2D::SetModal(int mode)
             int count = m_widgetCount;
             for (int i = 0; i < count; ++i)
             {
-                m_widgets[i]->m_clickCode = 0;
+                m_widgets[i]->m_result = 0;
                 m_widgets[i]->Update();
                 count = m_widgetCount;
             }
@@ -637,7 +637,7 @@ int Menu2D::ProcessEvent(POINT *pt, int event, int wParam, int lParam)
         int count = m_widgetCount;
         for (int i = 0; i < count; ++i)
         {
-            m_widgets[i]->m_clickCode = 0;
+            m_widgets[i]->m_result = 0;
             m_widgets[i]->Update();
             count = m_widgetCount;
         }
@@ -649,7 +649,7 @@ int Menu2D::ProcessEvent(POINT *pt, int event, int wParam, int lParam)
         case WM_KEYDOWN:
         {
             if (m_active >= 0)
-                m_widgets[m_active]->Process(&p, 0x100, wParam, lParam);
+                m_widgets[m_active]->ProcessMessage((int *)&p, 0x100, wParam, lParam);
             if (wParam == 9)
             {
                 int count = m_widgetCount;
@@ -661,11 +661,11 @@ int Menu2D::ProcessEvent(POINT *pt, int event, int wParam, int lParam)
                         int next = m_active + step + 1;
                         if (next >= count)
                             next -= count;
-                        MenuControl *w = m_widgets[next];
-                        if (w->m_type == 2 && w->m_scrollEnabled != 0)
+                        CControl *w = m_widgets[next];
+                        if (w->m_type == 2 && w->m_inputActive != 0)
                         {
                             if (m_active >= 0)
-                                m_widgets[m_active]->OnEvent();
+                                m_widgets[m_active]->OnNotify();
                             m_active = next;
                             break;
                         }
@@ -677,19 +677,19 @@ int Menu2D::ProcessEvent(POINT *pt, int event, int wParam, int lParam)
         case 0x0F:
         {
             for (int i = 0; i < m_widgetCount; ++i)
-                m_widgets[i]->Process(&p, 15, wParam, lParam);
+                m_widgets[i]->ProcessMessage((int *)&p, 15, wParam, lParam);
             break;
         }
         case WM_CHAR:
         {
             if (m_active >= 0)
-                m_widgets[m_active]->Process(&p, 0x102, wParam, lParam);
+                m_widgets[m_active]->ProcessMessage((int *)&p, 0x102, wParam, lParam);
             break;
         }
         case WM_TIMER:
         {
             if (m_active >= 0 && (m_widgets[m_active]->m_flags & 0x10))
-                m_widgets[m_active]->Process(&p, 0x113, wParam, lParam);
+                m_widgets[m_active]->ProcessMessage((int *)&p, 0x113, wParam, lParam);
             break;
         }
         case WM_MOUSEMOVE:
@@ -699,11 +699,11 @@ int Menu2D::ProcessEvent(POINT *pt, int event, int wParam, int lParam)
                 if (m_active < 0 || m_widgets[m_active]->m_type == 2)
                 {
                     for (int i = 0; i < m_widgetCount; ++i)
-                        m_widgets[i]->Process(&p, 512, wParam, lParam);
+                        m_widgets[i]->ProcessMessage((int *)&p, 512, wParam, lParam);
                 }
                 else
                 {
-                    m_widgets[m_active]->Process(&p, 512, wParam, lParam);
+                    m_widgets[m_active]->ProcessMessage((int *)&p, 512, wParam, lParam);
                 }
                 m_moveX = p.x;
                 m_moveY = p.y;
@@ -713,13 +713,13 @@ int Menu2D::ProcessEvent(POINT *pt, int event, int wParam, int lParam)
         default:
         {
             if (m_active >= 0)
-                m_widgets[m_active]->Process(&p, event, wParam, lParam);
+                m_widgets[m_active]->ProcessMessage((int *)&p, event, wParam, lParam);
             break;
         }
         case WM_RBUTTONDOWN:
         {
             for (int i = 0; i < m_widgetCount; ++i)
-                m_widgets[i]->Process(&p, 516, wParam, lParam);
+                m_widgets[i]->ProcessMessage((int *)&p, 516, wParam, lParam);
             break;
         }
         case WM_LBUTTONUP:
@@ -728,11 +728,11 @@ int Menu2D::ProcessEvent(POINT *pt, int event, int wParam, int lParam)
             if (m_active < 0)
             {
                 for (int i = 0; i < m_widgetCount; ++i)
-                    m_widgets[i]->Process(&p, 514, wParam, lParam);
+                    m_widgets[i]->ProcessMessage((int *)&p, 514, wParam, lParam);
             }
             else
             {
-                m_widgets[m_active]->Process(&p, 514, wParam, lParam);
+                m_widgets[m_active]->ProcessMessage((int *)&p, 514, wParam, lParam);
                 if (m_widgets[m_active]->m_type != 2)
                     m_active = -1;
             }
@@ -743,10 +743,10 @@ int Menu2D::ProcessEvent(POINT *pt, int event, int wParam, int lParam)
             m_mouseDown = 1;
             for (int i = 0; i < m_widgetCount; ++i)
             {
-                if (m_widgets[i]->Process(&p, 513, wParam, lParam))
+                if (m_widgets[i]->ProcessMessage((int *)&p, 513, wParam, lParam))
                 {
                     if (m_active >= 0 && m_active != i)
-                        m_widgets[m_active]->OnEvent();
+                        m_widgets[m_active]->OnNotify();
                     m_active = i;
                     if (m_widgets[i]->m_type != 2)
                         break;

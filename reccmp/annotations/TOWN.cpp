@@ -7,11 +7,11 @@
 // table data, not a game body.
 // UNCOVERED: 0x1000cc60 is the 80-byte switch case map of TWN_TRADE::Input;
 // table data, not a game body.
-// UNCOVERED: 0x1000dd64 is the 252-byte switch case map of TWN_BUTTON::Process;
+// UNCOVERED: 0x1000dd64 is the 252-byte switch case map of CButton::Process;
 // table data, not a game body.
-// UNCOVERED: 0x1000e6dc is the 58-byte switch case map of TWN_TEXTPANEL::Process
+// UNCOVERED: 0x1000e6dc is the 58-byte switch case map of CEdit::Process
 // (its last bytes overlap the 0x1000e710 OnEvent start); table data, not a game body.
-// UNCOVERED: 0x1000e716 (sub_1000E716) is an interior split of TWN_TEXTPANEL::OnEvent
+// UNCOVERED: 0x1000e716 (sub_1000E716) is an interior split of CEdit::OnEvent
 // that starts at 0x1000e710 (marked below).
 // UNCOVERED: 0x10001c01 is 3-byte 8d 49 00 alignment padding after TWN_WINDOW::Input;
 // the 5-dword switch jump table follows at 0x10001c04..0x10001c17 and its trailing
@@ -25,15 +25,15 @@
 // TWN_DrawTextBlock (0x1000a050).
 // UNCOVERED: 0x1000cc38 is the gap after TWN_TRADE::Input containing the
 // ResetTradeMode body 0x1000ccb0 (marked) and the case-map table at 0x1000cc60.
-// UNCOVERED: 0x1000d86c is the alignment gap after TWN_CONTROL::TWN_CONTROL
-// before TWN_CONTROL::SetText (0x1000d870).
-// UNCOVERED: 0x1000dd50 is the gap after TWN_BUTTON::Process: its 5-dword switch
+// UNCOVERED: 0x1000d86c is the alignment gap after CControl::CControl
+// before CControl::SetText (0x1000d870).
+// UNCOVERED: 0x1000dd50 is the gap after CButton::Process: its 5-dword switch
 // jump table is 0x1000dd50..0x1000dd63 (0x1000dd63 is the trailing high byte of the
 // last pointer, unclassified table data), the case map starts at 0x1000dd64, and
-// the TWN_TEXTPANEL constructor/destructor at 0x1000de60/0x1000de90 are marked.
-// UNCOVERED: 0x1000e6bd is the gap after TWN_TEXTPANEL::HandleKey: its 7-dword
+// the CEdit constructor/destructor at 0x1000de60/0x1000de90 are marked.
+// UNCOVERED: 0x1000e6bd is the gap after CEdit::HandleKey: its 7-dword
 // pointer table is 0x1000e6c0..0x1000e6db, the case map starts at 0x1000e6dc,
-// TWN_TEXTPANEL::OnEvent is at 0x1000e710 (marked) and Process is 0x1000e740.
+// CEdit::OnEvent is at 0x1000e710 (marked) and Process is 0x1000e740.
 // UNCOVERED: 0x100125ad is CRT/library alignment padding before 0x100125b0,
 // beyond the module range and not game code.
 // UNCOVERED: 0x100129ea (DllEntryPoint, CRT __DllMainCRTStartup@12) is the
@@ -1853,10 +1853,10 @@ void * __pRawDllMain;
 // ?OpenDialog@TWN_WINDOW@@QAEXHPADHHH@Z
 
 // FUNCTION: TOWN 0x10001f50 SYMBOL
-// ?TWN_WindowButtonNotify@@YIXPAVTWN_BUTTON@@PAVTWN_WINDOW@@@Z
+// ?TWN_WindowButtonNotify@@YIXPAVCButton@@PAVTWN_WINDOW@@@Z
 
 // FUNCTION: TOWN 0x10002070 SYMBOL
-// ?TWN_WindowEditNotify@@YIXPAVTWN_TEXTPANEL@@PAVTWN_WINDOW@@@Z
+// ?TWN_WindowEditNotify@@YIXPAVCEdit@@PAVTWN_WINDOW@@@Z
 
 // FUNCTION: TOWN 0x100021c0 SYMBOL
 // ?FleetRemove@TWN_GAME_SHIP@@QAEHPAU1@@Z
@@ -1958,19 +1958,19 @@ void * __pRawDllMain;
 // ?SelectShip@TWN_SHIPYARD@@QAEHH@Z
 
 // FUNCTION: TOWN 0x10006fa0 SYMBOL
-// ?TWN_ShipyardButtonNotify@@YIXPAVTWN_BUTTON@@PAVTWN_SHIPYARD@@@Z
+// ?TWN_ShipyardButtonNotify@@YIXPAVCButton@@PAVTWN_SHIPYARD@@@Z
 
 // FUNCTION: TOWN 0x10007710 SYMBOL
-// ?TWN_ShipyardEditNotify@@YIXPAVTWN_TEXTPANEL@@PAVTWN_SHIPYARD@@@Z
+// ?TWN_ShipyardEditNotify@@YIXPAVCEdit@@PAVTWN_SHIPYARD@@@Z
 
 // FUNCTION: TOWN 0x10007860 SYMBOL
-// ?TWN_ShipyardEditBuyNotify@@YIXPAVTWN_TEXTPANEL@@PAVTWN_SHIPYARD@@@Z
+// ?TWN_ShipyardEditBuyNotify@@YIXPAVCEdit@@PAVTWN_SHIPYARD@@@Z
 
 // FUNCTION: TOWN 0x100079a0 SYMBOL
-// ?TWN_ShipyardShipSelectNotify@@YIXPAVTWN_TEXTPANEL@@PAVTWN_SHIPYARD@@@Z
+// ?TWN_ShipyardShipSelectNotify@@YIXPAVCEdit@@PAVTWN_SHIPYARD@@@Z
 
 // FUNCTION: TOWN 0x10007a00 SYMBOL
-// ?TWN_ShipyardSumNotify@@YIXPAVTWN_TEXTPANEL@@PAVTWN_SHIPYARD@@@Z
+// ?TWN_ShipyardSumNotify@@YIXPAVCEdit@@PAVTWN_SHIPYARD@@@Z
 
 // FUNCTION: TOWN 0x10007b00 SYMBOL
 // ?TWN_ShipyardDialogCallback@@YIHHH@Z
@@ -2033,7 +2033,7 @@ void * __pRawDllMain;
 // ?TWN_CreateButton@@YIHPBD0HHHHHHPAXPAVTWN_2D@@@Z
 
 // FUNCTION: TOWN 0x1000a050 SYMBOL
-// ?TWN_DrawTextBlock@@YIHPAVTWN_TEXTPANEL@@PAVTWN_WINDOW@@@Z
+// ?TWN_DrawTextBlock@@YIHPAVCEdit@@PAVTWN_WINDOW@@@Z
 
 // FUNCTION: TOWN 0x1000a420 SYMBOL
 // ?TWN_CreateTextBox@@YIHPBD0PAXPAVTWN_2D@@H1HH@Z
@@ -2093,97 +2093,97 @@ void * __pRawDllMain;
 // ?ChangeQuantity@TWN_TRADE@@QAEXH@Z
 
 // FUNCTION: TOWN 0x1000cfc0 SYMBOL
-// ?TwnTradeButtonNotify@@YIXPAVTWN_BUTTON@@PAVTWN_TRADE@@@Z
+// ?TwnTradeButtonNotify@@YIXPAVCButton@@PAVTWN_TRADE@@@Z
 
 // FUNCTION: TOWN 0x1000d5c0 SYMBOL
-// ?TwnTradeTextDraw@@YIXPAVTWN_TEXTPANEL@@PAVTWN_TRADE@@@Z
+// ?TwnTradeTextDraw@@YIXPAVCEdit@@PAVTWN_TRADE@@@Z
 
 // FUNCTION: TOWN 0x1000d720 SYMBOL
 // ?SelectGoodsRow@TWN_TRADE@@QAEHH@Z
 
 // FUNCTION: TOWN 0x1000d7d0 SYMBOL
-// ?TwnTradeEditNotify@@YIHPAVTWN_TEXTPANEL@@PAVTWN_TRADE@@@Z
+// ?TwnTradeEditNotify@@YIHPAVCEdit@@PAVTWN_TRADE@@@Z
 
 // FUNCTION: TOWN 0x1000d820 SYMBOL
-// ??0TWN_CONTROL@@QAE@XZ
+// ??0CControl@@QAE@XZ
 
 // FUNCTION: TOWN 0x1000d870 SYMBOL
-// ?SetText@TWN_CONTROL@@UAEXPBD@Z
+// ?SetTitle@CControl@@UAEXPBD@Z
 
 // FUNCTION: TOWN 0x1000d8b0 SYMBOL
-// ?Process@TWN_CONTROL@@UAEHPAUtagPOINT@@HHH@Z
+// ?ProcessMessage@CControl@@UAEKPAHKKK@Z
 
 // FUNCTION: TOWN 0x1000d8c0 SYMBOL
-// ?SetActive@TWN_CONTROL@@UAEXH@Z
+// ?SetEnabled@CControl@@UAEXK@Z
 
 // FUNCTION: TOWN 0x1000d8d0 SYMBOL
-// ?PointInRect@TWN_CONTROL@@UAEHPAUtagRECT@@0@Z
+// ?PointInRect@CControl@@UAEKPAH0@Z
 
 // FUNCTION: TOWN 0x1000d910 SYMBOL
-// ?SetSize@TWN_CONTROL@@UAEHH@Z
+// ?SetWidth@CControl@@UAEKK@Z
 
 // FUNCTION: TOWN 0x1000d920 SYMBOL
-// ?OffsetPosition@TWN_CONTROL@@UAEHHH@Z
+// ?OffsetRect@CControl@@UAEKHH@Z
 
 // FUNCTION: TOWN 0x1000d960 SYMBOL
-// ??0TWN_BUTTON@@QAE@PAX@Z
+// ??0CButton@@QAE@PAVAPI2D@@@Z
 
 // FUNCTION: TOWN 0x1000d9d0 SYMBOL
-// ?Setup@TWN_BUTTON@@QAEHHPAUtagRECT@@HHHH@Z
+// ?Setup@CButton@@QAEHKPAUtagRECT@@KKP6IXPAXK@ZK@Z
 
 // FUNCTION: TOWN 0x1000da20 SYMBOL
-// ?Update@TWN_BUTTON@@UAEXXZ
+// ?Update@CButton@@UAEXXZ
 
 // FUNCTION: TOWN 0x1000da60 SYMBOL
-// ?SetState@TWN_BUTTON@@QAEXH@Z
+// ?SetState@CButton@@QAEXH@Z
 
 // FUNCTION: TOWN 0x1000da80 SYMBOL
-// ?SetEnabledState@TWN_BUTTON@@QAEXH@Z
+// ?SetEnabledState@CButton@@QAEXH@Z
 
 // FUNCTION: TOWN 0x1000dad0 SYMBOL
-// ?SetActive@TWN_BUTTON@@UAEXH@Z
+// ?SetEnabled@CButton@@UAEXK@Z
 
 // FUNCTION: TOWN 0x1000db00 SYMBOL
-// ?PointInRect@TWN_BUTTON@@UAEHPAUtagRECT@@0@Z
+// ?PointInRect@CButton@@UAEKPAH0@Z
 
 // FUNCTION: TOWN 0x1000db10 SYMBOL
-// ?Process@TWN_BUTTON@@UAEHPAUtagPOINT@@HHH@Z
+// ?ProcessMessage@CButton@@UAEKPAHKKK@Z
 
 // FUNCTION: TOWN 0x1000de60 SYMBOL
-// ??0TWN_TEXTPANEL@@QAE@XZ
+// ??0CEdit@@QAE@XZ
 
 // FUNCTION: TOWN 0x1000de90 SYMBOL
-// ??1TWN_CONTROL@@QAE@XZ
+// ??1CControl@@QAE@XZ
 
 // FUNCTION: TOWN 0x1000dea0 SYMBOL
-// ?Setup@TWN_TEXTPANEL@@QAEHHPAUtagRECT@@PBDHHHH@Z
+// ?Setup@CEdit@@QAEHKPAUtagRECT@@PBDHKP6IXPAXK@ZK@Z
 
 // FUNCTION: TOWN 0x1000dff0 SYMBOL
-// ?SetLineHeight@TWN_TEXTPANEL@@QAEXH@Z
+// ?SetLineHeight@CEdit@@QAEHH@Z
 
 // FUNCTION: TOWN 0x1000e010 SYMBOL
-// ?Layout@TWN_TEXTPANEL@@QAEHHPBDH@Z
+// ?Layout@CEdit@@QAEHHPBDH@Z
 
 // FUNCTION: TOWN 0x1000e200 SYMBOL
-// ?SetText@TWN_TEXTPANEL@@QAEXPAD@Z
+// ?SetText@CEdit@@QAEXPBD@Z
 
 // FUNCTION: TOWN 0x1000e280 SYMBOL
-// ?Update@TWN_TEXTPANEL@@UAEXXZ
+// ?Update@CEdit@@UAEXXZ
 
 // FUNCTION: TOWN 0x1000e3d0 SYMBOL
-// ?SetActive@TWN_TEXTPANEL@@UAEXH@Z
+// ?SetEnabled@CEdit@@UAEXK@Z
 
 // FUNCTION: TOWN 0x1000e3f0 SYMBOL
-// ?InputChar@TWN_TEXTPANEL@@QAEHI@Z
+// ?InputChar@CEdit@@QAEHI@Z
 
 // FUNCTION: TOWN 0x1000e4f0 SYMBOL
-// ?HandleKey@TWN_TEXTPANEL@@QAEXH@Z
+// ?HandleKey@CEdit@@QAEXH@Z
 
 // FUNCTION: TOWN 0x1000e710 SYMBOL
-// ?OnEvent@TWN_TEXTPANEL@@UAEXXZ
+// ?OnNotify@CEdit@@UAEXXZ
 
 // FUNCTION: TOWN 0x1000e740 SYMBOL
-// ?Process@TWN_TEXTPANEL@@UAEHPAUtagPOINT@@HHH@Z
+// ?ProcessMessage@CEdit@@UAEKPAHKKK@Z
 
 // FUNCTION: TOWN 0x1000e910 SYMBOL
 // ?TWN_FindToken@@YIPBDPBD0@Z
@@ -2231,10 +2231,10 @@ void * __pRawDllMain;
 // ?SetViewport@TWN_2D@@QAEXHH@Z
 
 // FUNCTION: TOWN 0x1000f720 SYMBOL
-// ?CreateButton@TWN_2D@@QAEPAVTWN_BUTTON@@HPAUtagRECT@@HHHH@Z
+// ?CreateButton@TWN_2D@@QAEPAVCButton@@HPAUtagRECT@@HHHH@Z
 
 // FUNCTION: TOWN 0x1000f7c0 SYMBOL
-// ?CreateTextPanel@TWN_2D@@QAEPAVTWN_TEXTPANEL@@HPAUtagRECT@@PAVFONT@@PBDHHHH@Z
+// ?CreateTextPanel@TWN_2D@@QAEPAVCEdit@@HPAUtagRECT@@PAVFONT@@PBDHHHH@Z
 
 // FUNCTION: TOWN 0x1000f860 SYMBOL
 // ?CreateEditBox@TWN_2D@@QAEPAVTWN_EDITBOX@@HPAUtagRECT@@HHH@Z
@@ -2288,7 +2288,7 @@ void * __pRawDllMain;
 // ?Setup@TWN_EDITBOX@@QAEHHPAUtagRECT@@HHH@Z
 
 // FUNCTION: TOWN 0x10010df0 SYMBOL
-// ?SetActive@TWN_EDITBOX@@UAEXH@Z
+// ?SetEnabled@TWN_EDITBOX@@UAEXK@Z
 
 // FUNCTION: TOWN 0x10010e00 SYMBOL
 // ?UpdateScrollBar@TWN_EDITBOX@@QAEXXZ
@@ -2303,7 +2303,7 @@ void * __pRawDllMain;
 // ?SetScrollRange@TWN_EDITBOX@@QAEXHHH@Z
 
 // FUNCTION: TOWN 0x10011020 SYMBOL
-// ?Process@TWN_EDITBOX@@UAEHPAUtagPOINT@@HHH@Z
+// ?ProcessMessage@TWN_EDITBOX@@UAEKPAHKKK@Z
 
 // FUNCTION: TOWN 0x10011030 SYMBOL
 // ?TWN_RegisterApi2D@@YIHPAVAPI2D@@@Z
@@ -2422,13 +2422,13 @@ class TOWN {};
 class TWN_TRADE {};
 
 // VTABLE: TOWN 0x1001a254
-class TWN_CONTROL {};
+class CControl {};
 
 // VTABLE: TOWN 0x1001a274
-class TWN_BUTTON {};
+class CButton {};
 
 // VTABLE: TOWN 0x1001a294
-class TWN_TEXTPANEL {};
+class CEdit {};
 
 // VTABLE: TOWN 0x1001a2b4
 class TWN_EDITBOX {};

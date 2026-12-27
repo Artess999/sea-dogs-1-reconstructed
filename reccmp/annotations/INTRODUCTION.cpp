@@ -72,41 +72,41 @@
 // FUNCTION: INTRODUCTION 0x10004130 SYMBOL
 // ?CheckAll@WORLD_DATA@@QAEXXZ
 // FUNCTION: INTRODUCTION 0x100041c0 SYMBOL
-// ??0INTRO_ELEMENT@@QAE@XZ
+// ??0CControl@@QAE@XZ
 // FUNCTION: INTRODUCTION 0x10004210 SYMBOL
-// ?SetTitle@INTRO_ELEMENT@@UAEXPBD@Z
+// ?SetTitle@CControl@@UAEXPBD@Z
 // FUNCTION: INTRODUCTION 0x10004250
-// INTRO_ELEMENT::OnNotify
+// CControl::OnNotify
 // FUNCTION: INTRODUCTION 0x10004260 SYMBOL
-// ?ProcessMessage@INTRO_ELEMENT@@UAEKPAHKKK@Z
+// ?ProcessMessage@CControl@@UAEKPAHKKK@Z
 // FUNCTION: INTRODUCTION 0x10004270 SYMBOL
-// ?SetEnabled@INTRO_ELEMENT@@UAEXK@Z
+// ?SetEnabled@CControl@@UAEXK@Z
 // FUNCTION: INTRODUCTION 0x10004280 SYMBOL
-// ?PointInRect@INTRO_ELEMENT@@UAEKPAH0@Z
+// ?PointInRect@CControl@@UAEKPAH0@Z
 // FUNCTION: INTRODUCTION 0x100042c0 SYMBOL
-// ?SetWidth@INTRO_ELEMENT@@UAEKK@Z
+// ?SetWidth@CControl@@UAEKK@Z
 // FUNCTION: INTRODUCTION 0x100042d0 SYMBOL
-// ?OffsetRect@INTRO_ELEMENT@@UAEKHH@Z
+// ?OffsetRect@CControl@@UAEKHH@Z
 // FUNCTION: INTRODUCTION 0x10004310 SYMBOL
-// ??0INTRO_TEXTBOX@@QAE@XZ
+// ??0CEdit@@QAE@XZ
 // FUNCTION: INTRODUCTION 0x10004340 SYMBOL
-// ??1INTRO_TEXTBOX@@QAE@XZ
+// ??1CControl@@QAE@XZ
 // FUNCTION: INTRODUCTION 0x10004350 SYMBOL
-// ?Setup@INTRO_TEXTBOX@@QAEHKPAUtagRECT@@PBDHKP6IXPAXK@Z2@Z
+// ?Setup@CEdit@@QAEHKPAUtagRECT@@PBDHKP6IXPAXK@ZK@Z
 // FUNCTION: INTRODUCTION 0x100044a0 SYMBOL
-// ?Layout@INTRO_TEXTBOX@@QAEHHPBDH@Z
+// ?Layout@CEdit@@QAEHHPBDH@Z
 // FUNCTION: INTRODUCTION 0x10004690 SYMBOL
-// ?SetText@INTRO_TEXTBOX@@QAEXPBD@Z
+// ?SetText@CEdit@@QAEXPBD@Z
 // FUNCTION: INTRODUCTION 0x10004710 SYMBOL
-// ?Update@INTRO_TEXTBOX@@UAEXXZ
+// ?Update@CEdit@@UAEXXZ
 // FUNCTION: INTRODUCTION 0x10004860 SYMBOL
-// ?SetEnabled@INTRO_TEXTBOX@@UAEXK@Z
+// ?SetEnabled@CEdit@@UAEXK@Z
 // FUNCTION: INTRODUCTION 0x10004880 SYMBOL
-// ?InputChar@INTRO_TEXTBOX@@QAEHI@Z
+// ?InputChar@CEdit@@QAEHI@Z
 // FUNCTION: INTRODUCTION 0x10004980 SYMBOL
-// ?HandleKey@INTRO_TEXTBOX@@QAEXH@Z
+// ?HandleKey@CEdit@@QAEXH@Z
 // FUNCTION: INTRODUCTION 0x10004bd0 SYMBOL
-// ?ProcessMessage@INTRO_TEXTBOX@@UAEKPAHKKK@Z
+// ?ProcessMessage@CEdit@@UAEKPAHKKK@Z
 // FUNCTION: INTRODUCTION 0x10004da0 SYMBOL
 // ??0LOCALIZED_PATH@@QAE@PBD00@Z
 // FUNCTION: INTRODUCTION 0x10004e80 SYMBOL
@@ -118,7 +118,7 @@
 // FUNCTION: INTRODUCTION 0x10005390 SYMBOL
 // ??0INTRO_API2D_WRAPPER@@QAE@PAVVAPI@@K@Z
 // FUNCTION: INTRODUCTION 0x10005430 SYMBOL
-// ?CreateText@INTRO_API2D_WRAPPER@@QAEPAVINTRO_TEXTBOX@@KPAUtagRECT@@PAVFONT@@PBDHKP6IXPAXK@Z3@Z
+// ?CreateText@INTRO_API2D_WRAPPER@@QAEPAVCEdit@@KPAUtagRECT@@PAVFONT@@PBDHKP6IXPAXK@Z3@Z
 // FUNCTION: INTRODUCTION 0x100054d0 SYMBOL
 // ?BlendSurfaces@FONT@@QAEXHH@Z
 // FUNCTION: INTRODUCTION 0x10005770 SYMBOL
@@ -166,7 +166,7 @@
 // LIBRARY: INTRODUCTION 0x100069e9 SYMBOL
 // _srand
 // FUNCTION: INTRODUCTION 0x10004ba0 SYMBOL
-// ?OnNotify@INTRO_TEXTBOX@@UAEXXZ
+// ?OnNotify@CEdit@@UAEXXZ
 
 // Library / CRT bodies.
 
@@ -503,9 +503,9 @@
 // VTABLE: INTRODUCTION 0x1000d184
 // class IDF {};
 // VTABLE: INTRODUCTION 0x1000d18c
-// class INTRO_ELEMENT {};
+// class CControl {};
 // VTABLE: INTRODUCTION 0x1000d1ac
-// class INTRO_TEXTBOX {};
+// class CEdit {};
 
 // Module data globals and strings.
 
@@ -970,9 +970,9 @@ short g_cacheTag;
 // 0x100022fe (_DllMain@12_1): shared epilogue (mov eax,1; ret 0Ch) of INTRODUCTION::f5, inside ProcessMessage; not a separate function.
 // 0x1000237e (ghidra unnamed): interior of INTRODUCTION::LoadTextResource; not a separate body.
 // 0x10002493: 0xCC alignment padding between IDF::~IDF and its scalar deleting destructor at 0x100024a0.
-// 0x1000420c: 0x90 alignment padding between INTRO_ELEMENT::INTRO_ELEMENT and SetTitle at 0x10004210.
-// 0x10004b4d: 3-byte alignment NOP (lea ecx,[ecx]) after INTRO_TEXTBOX::HandleKey.
-// 0x10004b50: jump/pointer table (0x10004b50..0x10004b6b) for INTRO_TEXTBOX::HandleKey; data, not code.
-// 0x10004b6c (sub_10004B6C): switch byte table for INTRO_TEXTBOX::HandleKey (0x10004b6c..0x10004b92); not code.
-// 0x10004ba6 (sub_10004BA6): IDA split interior/tail of INTRO_TEXTBOX::OnNotify which starts at 0x10004ba0.
+// 0x1000420c: 0x90 alignment padding between CControl::CControl and SetTitle at 0x10004210.
+// 0x10004b4d: 3-byte alignment NOP (lea ecx,[ecx]) after CEdit::HandleKey.
+// 0x10004b50: jump/pointer table (0x10004b50..0x10004b6b) for CEdit::HandleKey; data, not code.
+// 0x10004b6c (sub_10004B6C): switch byte table for CEdit::HandleKey (0x10004b6c..0x10004b92); not code.
+// 0x10004ba6 (sub_10004BA6): IDA split interior/tail of CEdit::OnNotify which starts at 0x10004ba0.
 // 0x10004b93: 13 bytes of 0x90 alignment padding after the HandleKey byte table, before OnNotify at 0x10004ba0.

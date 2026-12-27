@@ -120,8 +120,8 @@ void MainMenuWindow::Show()
     }
     DrawImageAt(m_screenSurface, m_backgroundSurface, 0, 0, 0);
     int state = VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 3012, 5, 0, 0) ? 0 : 3;
-    ((MenuButton *)m_buttonSlots[3].m_widget)->SetState(state);
-    ((MenuButton *)m_buttonSlots[2].m_widget)->SetState(state);
+    ((CButton *)m_buttonSlots[3].m_widget)->SetState(state);
+    ((CButton *)m_buttonSlots[2].m_widget)->SetState(state);
     m_ui2d->SetModal(0);
     m_ui2d->Reset();
     m_redraw = 1;
@@ -152,7 +152,7 @@ BOOL MainMenuWindow::OnNotify(void *p)
     if (head.type == 23)
     {
         int state = VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 3012, 5, 0, 0) ? 0 : 3;
-        ((MenuButton *)m_buttonSlots[3].m_widget)->SetState(state);
+        ((CButton *)m_buttonSlots[3].m_widget)->SetState(state);
     }
     return 1;
 }
@@ -176,37 +176,37 @@ int MainMenuWindow::Input(int msg, int wParam, int lParam)
 
             case VK_UP:
                 if (m_currentButton >= 0)
-                    ((MenuButton *)m_buttonSlots[m_currentButton].m_widget)->m_state = 0;
+                    ((CButton *)m_buttonSlots[m_currentButton].m_widget)->m_state = 0;
                 do
                 {
                     --m_currentButton;
                     if (m_currentButton < 0)
                         m_currentButton = 6;
-                } while (!((MenuButton *)m_buttonSlots[m_currentButton].m_widget)->m_enabled
-                         || ((MenuButton *)m_buttonSlots[m_currentButton].m_widget)->m_state == 3);
+                } while (!((CButton *)m_buttonSlots[m_currentButton].m_widget)->m_enabled
+                         || ((CButton *)m_buttonSlots[m_currentButton].m_widget)->m_state == 3);
                 m_refresh = 1;
-                ((MenuButton *)m_buttonSlots[m_currentButton].m_widget)->m_state = 1;
+                ((CButton *)m_buttonSlots[m_currentButton].m_widget)->m_state = 1;
                 break;
 
             case VK_DOWN:
                 if (m_currentButton >= 0)
-                    ((MenuButton *)m_buttonSlots[m_currentButton].m_widget)->m_state = 0;
+                    ((CButton *)m_buttonSlots[m_currentButton].m_widget)->m_state = 0;
                 do
                 {
                     ++m_currentButton;
                     if (m_currentButton >= 7)
                         m_currentButton = 0;
-                } while (!((MenuButton *)m_buttonSlots[m_currentButton].m_widget)->m_enabled
-                         || ((MenuButton *)m_buttonSlots[m_currentButton].m_widget)->m_state == 3);
-                ((MenuButton *)m_buttonSlots[m_currentButton].m_widget)->m_state = 1;
+                } while (!((CButton *)m_buttonSlots[m_currentButton].m_widget)->m_enabled
+                         || ((CButton *)m_buttonSlots[m_currentButton].m_widget)->m_state == 3);
+                ((CButton *)m_buttonSlots[m_currentButton].m_widget)->m_state = 1;
                 m_refresh = 1;
                 break;
 
             case VK_RETURN:
                 if (m_currentButton >= 0)
                 {
-                    ((MenuButton *)m_buttonSlots[m_currentButton].m_widget)->m_clickCode = 1;
-                    ((MenuButton *)m_buttonSlots[m_currentButton].m_widget)->Update();
+                    ((CButton *)m_buttonSlots[m_currentButton].m_widget)->m_result = 1;
+                    ((CButton *)m_buttonSlots[m_currentButton].m_widget)->Update();
                 }
                 break;
 
@@ -222,11 +222,11 @@ int MainMenuWindow::Input(int msg, int wParam, int lParam)
 // ref 0x100053D0
 // 0x100053A8 (before this body) is the switch jump table for MainMenuWindow::
 // Input; it is compiler-emitted data, not a function.
-void __fastcall MainMenuButtonNotify(MenuButton *button, MainMenuWindow *window)
+void __fastcall MainMenuButtonNotify(CButton *button, MainMenuWindow *window)
 {
-    BOOL clicked = button->m_clickCode == 1;
+    BOOL clicked = button->m_result == 1;
     int state = button->m_state;
-    button->m_clickCode = 0;
+    button->m_result = 0;
 
     if (state == 1)
     {
@@ -236,7 +236,7 @@ void __fastcall MainMenuButtonNotify(MenuButton *button, MainMenuWindow *window)
             window->m_currentButton = button->m_id;
             if (previous >= 0)
             {
-                MenuButton *oldButton = (MenuButton *)window->m_buttonSlots[previous].m_widget;
+                CButton *oldButton = (CButton *)window->m_buttonSlots[previous].m_widget;
                 if (oldButton->m_state == 1)
                     oldButton->m_state = 0;
                 oldButton->Update();

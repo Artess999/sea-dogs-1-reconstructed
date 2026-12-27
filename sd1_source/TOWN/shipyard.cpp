@@ -100,10 +100,10 @@ void TWN_SHIPYARD::Create()
     TWN_SyncLayoutRect(g_strCommon, g_strVignetteDesc, static_cast<int>(m_backgroundSurface));
     TWN_SyncLayoutRect(g_strCommon_2, g_strVignetteMain, static_cast<int>(m_backgroundSurface));
 
-    m_editHelp = reinterpret_cast<TWN_TEXTPANEL *>(
+    m_editHelp = reinterpret_cast<CEdit *>(
         TWN_CreateText(g_strShipYard_4, g_strEditHelp, static_cast<int>(m_backgroundSurface), 0,
                        reinterpret_cast<int>(TWN_ShipyardEditNotify), reinterpret_cast<int>(this), m_ui2d));
-    m_editTitle = reinterpret_cast<TWN_TEXTPANEL *>(
+    m_editTitle = reinterpret_cast<CEdit *>(
         TWN_CreateText(g_strCommon_3, g_strEditTitle, static_cast<int>(m_backgroundSurface), 0,
                        reinterpret_cast<int>(TWN_ShipyardEditNotify), reinterpret_cast<int>(this), m_ui2d));
 
@@ -158,14 +158,14 @@ void TWN_SHIPYARD::Create()
     TWN_CreateButton(g_strShipYard_22, g_strLbRefit, -1, 13, 0, 15, reinterpret_cast<int>(TWN_ShipyardButtonNotify),
                      reinterpret_cast<int>(this), &m_buttonSlots[13], m_ui2d);
 
-    static_cast<TWN_BUTTON *>(m_buttonSlots[10].widget)->SetActive(0);
+    static_cast<CButton *>(m_buttonSlots[10].widget)->SetEnabled(0);
     if (g_fleetCount == 1)
-        static_cast<TWN_BUTTON *>(m_buttonSlots[9].widget)->SetActive(0);
+        static_cast<CButton *>(m_buttonSlots[9].widget)->SetEnabled(0);
 
-    static_cast<TWN_BUTTON *>(m_buttonSlots[5].widget)->m_flags |= 0x10;
-    static_cast<TWN_BUTTON *>(m_buttonSlots[7].widget)->m_flags |= 0x10;
-    static_cast<TWN_BUTTON *>(m_buttonSlots[6].widget)->m_flags |= 0x10;
-    static_cast<TWN_BUTTON *>(m_buttonSlots[8].widget)->m_flags |= 0x10;
+    static_cast<CButton *>(m_buttonSlots[5].widget)->m_flags |= 0x10;
+    static_cast<CButton *>(m_buttonSlots[7].widget)->m_flags |= 0x10;
+    static_cast<CButton *>(m_buttonSlots[6].widget)->m_flags |= 0x10;
+    static_cast<CButton *>(m_buttonSlots[8].widget)->m_flags |= 0x10;
 
     TWN_ParseFormat(g_strShipYard_23, g_strTitle0, static_cast<int>(m_backgroundSurface), &m_titleDescs[0]);
     {
@@ -179,22 +179,22 @@ void TWN_SHIPYARD::Create()
 
     TWN_LoadLayoutRect(g_strShipYard_25, g_strRamka, -1, 0, 0, static_cast<int>(m_backgroundSurface), 0);
 
-    m_editChar = reinterpret_cast<TWN_TEXTPANEL *>(TWN_CreateText(g_strShipYard_26, g_strEditChar,
-                                                                  static_cast<int>(m_backgroundSurface), 0, 0,
-                                                                  reinterpret_cast<int>(this), m_ui2d));
-    m_editCannon = reinterpret_cast<TWN_TEXTPANEL *>(
+    m_editChar =
+        reinterpret_cast<CEdit *>(TWN_CreateText(g_strShipYard_26, g_strEditChar, static_cast<int>(m_backgroundSurface),
+                                                 0, 0, reinterpret_cast<int>(this), m_ui2d));
+    m_editCannon = reinterpret_cast<CEdit *>(
         TWN_CreateText(g_strShipYard_27, g_strEditCannon, static_cast<int>(m_backgroundSurface), 0,
                        reinterpret_cast<int>(TWN_ShipyardEditNotify), reinterpret_cast<int>(this), m_ui2d));
-    m_editDesc = reinterpret_cast<TWN_TEXTPANEL *>(
+    m_editDesc = reinterpret_cast<CEdit *>(
         TWN_CreateText(g_strShipYard_28, g_strEditDesc, static_cast<int>(m_backgroundSurface), 0,
                        reinterpret_cast<int>(TWN_DrawTextBlock), reinterpret_cast<int>(this), m_ui2d));
-    m_editBuy = reinterpret_cast<TWN_TEXTPANEL *>(
+    m_editBuy = reinterpret_cast<CEdit *>(
         TWN_CreateText(g_strShipYard_29, g_strEditBuy, static_cast<int>(m_backgroundSurface), 0,
                        reinterpret_cast<int>(TWN_ShipyardEditBuyNotify), reinterpret_cast<int>(this), m_ui2d));
-    m_editShipType = reinterpret_cast<TWN_TEXTPANEL *>(
+    m_editShipType = reinterpret_cast<CEdit *>(
         TWN_CreateText(g_strShipYard_30, g_strEditShipType, static_cast<int>(m_backgroundSurface), 0,
                        reinterpret_cast<int>(TWN_ShipyardEditNotify), reinterpret_cast<int>(this), m_ui2d));
-    m_editShipName = reinterpret_cast<TWN_TEXTPANEL *>(
+    m_editShipName = reinterpret_cast<CEdit *>(
         TWN_CreateText(g_strShipYard_31, g_strEditShipName, static_cast<int>(m_backgroundSurface), 0,
                        reinterpret_cast<int>(TWN_ShipyardEditNotify), reinterpret_cast<int>(this), m_ui2d));
 
@@ -271,31 +271,31 @@ void TWN_SHIPYARD::Create()
     TWN_ParseFormatEx(g_strShipYard_63, g_strSShipTypeName, static_cast<int>(m_backgroundSurface), &m_statDescs[14], 0,
                       0, 0, 0);
 
-    m_editHullSum = reinterpret_cast<TWN_TEXTPANEL *>(
+    m_editHullSum = reinterpret_cast<CEdit *>(
         TWN_CreateText(g_strShipYard_64, g_strEditHullSum, static_cast<int>(m_backgroundSurface), 0,
                        reinterpret_cast<int>(TWN_ShipyardSumNotify), reinterpret_cast<int>(this), m_ui2d));
-    m_editRigSum = reinterpret_cast<TWN_TEXTPANEL *>(
+    m_editRigSum = reinterpret_cast<CEdit *>(
         TWN_CreateText(g_strShipYard_65, g_strEditRigSum, static_cast<int>(m_backgroundSurface), 0,
                        reinterpret_cast<int>(TWN_ShipyardSumNotify), reinterpret_cast<int>(this), m_ui2d));
-    m_editShip = reinterpret_cast<TWN_TEXTPANEL *>(
+    m_editShip = reinterpret_cast<CEdit *>(
         TWN_CreateText(g_strShipYard_66, g_strEditShip, static_cast<int>(m_backgroundSurface), 0,
                        reinterpret_cast<int>(TWN_ShipyardShipSelectNotify), reinterpret_cast<int>(this), m_ui2d));
-    m_editSumma = reinterpret_cast<TWN_TEXTPANEL *>(
+    m_editSumma = reinterpret_cast<CEdit *>(
         TWN_CreateText(g_strShipYard_67, g_strEditSumma, static_cast<int>(m_backgroundSurface), 0,
                        reinterpret_cast<int>(TWN_ShipyardEditNotify), reinterpret_cast<int>(this), m_ui2d));
-    m_editSumma->SetActive(0);
-    m_editSummaNew = reinterpret_cast<TWN_TEXTPANEL *>(
+    m_editSumma->SetEnabled(0);
+    m_editSummaNew = reinterpret_cast<CEdit *>(
         TWN_CreateText(g_strShipYard_68, g_strEditSummaNew, static_cast<int>(m_backgroundSurface), 0,
                        reinterpret_cast<int>(TWN_ShipyardEditNotify), reinterpret_cast<int>(this), m_ui2d));
-    m_editSummaNew->SetActive(0);
-    m_editDamages = reinterpret_cast<TWN_TEXTPANEL *>(
+    m_editSummaNew->SetEnabled(0);
+    m_editDamages = reinterpret_cast<CEdit *>(
         TWN_CreateText(g_strShipYard_69, g_strEditDamages, static_cast<int>(m_backgroundSurface), 0,
                        reinterpret_cast<int>(TWN_ShipyardEditNotify), reinterpret_cast<int>(this), m_ui2d));
-    m_editDamages->SetActive(0);
-    m_editHull = reinterpret_cast<TWN_TEXTPANEL *>(
+    m_editDamages->SetEnabled(0);
+    m_editHull = reinterpret_cast<CEdit *>(
         TWN_CreateText(g_strShipYard_70, g_strEditHull, static_cast<int>(m_backgroundSurface), 0,
                        reinterpret_cast<int>(TWN_ShipyardEditNotify), reinterpret_cast<int>(this), m_ui2d));
-    m_editRig = reinterpret_cast<TWN_TEXTPANEL *>(
+    m_editRig = reinterpret_cast<CEdit *>(
         TWN_CreateText(g_strShipYard_71, g_strEditRig, static_cast<int>(m_backgroundSurface), 0,
                        reinterpret_cast<int>(TWN_ShipyardEditNotify), reinterpret_cast<int>(this), m_ui2d));
 
@@ -321,23 +321,23 @@ void TWN_SHIPYARD::Create()
         }
     }
 
-    m_editHelp2 = reinterpret_cast<TWN_TEXTPANEL *>(
+    m_editHelp2 = reinterpret_cast<CEdit *>(
         TWN_CreateText(g_strCommon_4, g_strEditHelp_2, static_cast<int>(m_backgroundSurface), 0,
                        reinterpret_cast<int>(TWN_ShipyardEditNotify), reinterpret_cast<int>(this), m_ui2d));
 
-    static_cast<TWN_BUTTON *>(m_buttonSlots[1].widget)->SetActive(0);
-    static_cast<TWN_BUTTON *>(m_buttonSlots[2].widget)->SetActive(0);
-    static_cast<TWN_BUTTON *>(m_buttonSlots[16].widget)->SetActive(0);
-    static_cast<TWN_BUTTON *>(m_buttonSlots[3].widget)->SetActive(0);
-    static_cast<TWN_BUTTON *>(m_buttonSlots[4].widget)->SetActive(0);
-    static_cast<TWN_BUTTON *>(m_buttonSlots[5].widget)->SetActive(0);
-    static_cast<TWN_BUTTON *>(m_buttonSlots[6].widget)->SetActive(0);
-    static_cast<TWN_BUTTON *>(m_buttonSlots[7].widget)->SetActive(0);
-    static_cast<TWN_BUTTON *>(m_buttonSlots[8].widget)->SetActive(0);
-    m_editHull->SetActive(0);
-    m_editRig->SetActive(0);
-    m_editHullSum->SetActive(0);
-    m_editRigSum->SetActive(0);
+    static_cast<CButton *>(m_buttonSlots[1].widget)->SetEnabled(0);
+    static_cast<CButton *>(m_buttonSlots[2].widget)->SetEnabled(0);
+    static_cast<CButton *>(m_buttonSlots[16].widget)->SetEnabled(0);
+    static_cast<CButton *>(m_buttonSlots[3].widget)->SetEnabled(0);
+    static_cast<CButton *>(m_buttonSlots[4].widget)->SetEnabled(0);
+    static_cast<CButton *>(m_buttonSlots[5].widget)->SetEnabled(0);
+    static_cast<CButton *>(m_buttonSlots[6].widget)->SetEnabled(0);
+    static_cast<CButton *>(m_buttonSlots[7].widget)->SetEnabled(0);
+    static_cast<CButton *>(m_buttonSlots[8].widget)->SetEnabled(0);
+    m_editHull->SetEnabled(0);
+    m_editRig->SetEnabled(0);
+    m_editHullSum->SetEnabled(0);
+    m_editRigSum->SetEnabled(0);
     m_editRigSum->Update();
 
     g_townPath->ReadKey(g_strShipYard_73, g_strEBuyButClass, m_buyButClassText);
@@ -400,18 +400,18 @@ void TWN_SHIPYARD::Show()
     g_shipIndex = static_cast<dword>(TWN_FindShipIndex(g_selectedShip));
 
     if (m_fleetIndex == 0)
-        static_cast<TWN_BUTTON *>(m_buttonSlots[10].widget)->SetActive(0);
-    static_cast<TWN_BUTTON *>(m_buttonSlots[9].widget)->SetActive(m_fleetIndex < static_cast<int>(g_fleetCount) - 1);
+        static_cast<CButton *>(m_buttonSlots[10].widget)->SetEnabled(0);
+    static_cast<CButton *>(m_buttonSlots[9].widget)->SetEnabled(m_fleetIndex < static_cast<int>(g_fleetCount) - 1);
 
     int levelReduction = (*g_shipRankNumPtr - 1) / 2;
     m_minClass = 6 - levelReduction;
     if (m_minClass < 1)
         m_minClass = 1;
 
-    static_cast<TWN_BUTTON *>(m_buttonSlots[1].widget)->SetState(m_fleetIndex != 0 ? 3 : 0);
+    static_cast<CButton *>(m_buttonSlots[1].widget)->SetState(m_fleetIndex != 0 ? 3 : 0);
     if (m_fleetIndex != 0 && reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->m_slot == 0)
-        static_cast<TWN_BUTTON *>(m_buttonSlots[1].widget)->SetState(0);
-    static_cast<TWN_BUTTON *>(m_buttonSlots[3].widget)->SetState(m_fleetIndex != 0 ? 3 : 0);
+        static_cast<CButton *>(m_buttonSlots[1].widget)->SetState(0);
+    static_cast<CButton *>(m_buttonSlots[3].widget)->SetState(m_fleetIndex != 0 ? 3 : 0);
 
     IDF idf;
     m_editTitle->SetText(g_emptyIslandTitle);
@@ -644,28 +644,28 @@ void TWN_SHIPYARD::UpdateMode(int selectedRow)
     else if (selectedRow > 1)
         m_actionMode = 1;
 
-    static_cast<TWN_BUTTON *>(m_buttonSlots[1].widget)->SetActive(0);
-    static_cast<TWN_BUTTON *>(m_buttonSlots[2].widget)->SetActive(0);
-    static_cast<TWN_BUTTON *>(m_buttonSlots[16].widget)->SetActive(0);
-    static_cast<TWN_BUTTON *>(m_buttonSlots[3].widget)->SetActive(0);
-    static_cast<TWN_BUTTON *>(m_buttonSlots[4].widget)->SetActive(0);
-    static_cast<TWN_BUTTON *>(m_buttonSlots[5].widget)->SetActive(0);
-    static_cast<TWN_BUTTON *>(m_buttonSlots[6].widget)->SetActive(0);
-    static_cast<TWN_BUTTON *>(m_buttonSlots[7].widget)->SetActive(0);
-    static_cast<TWN_BUTTON *>(m_buttonSlots[8].widget)->SetActive(0);
+    static_cast<CButton *>(m_buttonSlots[1].widget)->SetEnabled(0);
+    static_cast<CButton *>(m_buttonSlots[2].widget)->SetEnabled(0);
+    static_cast<CButton *>(m_buttonSlots[16].widget)->SetEnabled(0);
+    static_cast<CButton *>(m_buttonSlots[3].widget)->SetEnabled(0);
+    static_cast<CButton *>(m_buttonSlots[4].widget)->SetEnabled(0);
+    static_cast<CButton *>(m_buttonSlots[5].widget)->SetEnabled(0);
+    static_cast<CButton *>(m_buttonSlots[6].widget)->SetEnabled(0);
+    static_cast<CButton *>(m_buttonSlots[7].widget)->SetEnabled(0);
+    static_cast<CButton *>(m_buttonSlots[8].widget)->SetEnabled(0);
 
     m_editHull->SetText(g_emptyHullText);
-    m_editHull->SetActive(0);
+    m_editHull->SetEnabled(0);
     m_editRig->SetText(g_emptyRigText);
-    m_editRig->SetActive(0);
+    m_editRig->SetEnabled(0);
     m_editBuy->SetText(g_emptyBuyText);
     m_editHullSum->SetText(g_emptyHullSumText);
-    m_editHullSum->SetActive(0);
+    m_editHullSum->SetEnabled(0);
     m_editRigSum->SetText(g_emptyRigSumText);
-    m_editRigSum->SetActive(0);
-    m_editSumma->SetActive(0);
-    m_editSummaNew->SetActive(0);
-    m_editDamages->SetActive(0);
+    m_editRigSum->SetEnabled(0);
+    m_editSumma->SetEnabled(0);
+    m_editSummaNew->SetEnabled(0);
+    m_editDamages->SetEnabled(0);
 
     TWN_GAME_SHIP *player = reinterpret_cast<TWN_GAME_SHIP *>(g_playerShip);
     sprintf(buffer, m_statDescs[18].text, player->items[0]);
@@ -677,17 +677,17 @@ void TWN_SHIPYARD::UpdateMode(int selectedRow)
             m_hullTarget = m_hullBase;
             m_rigTarget = m_rigBase;
 
-            static_cast<TWN_BUTTON *>(m_buttonSlots[1].widget)->SetActive(1);
-            static_cast<TWN_BUTTON *>(m_buttonSlots[1].widget)->SetState(m_fleetIndex != 0 ? 3 : 0);
+            static_cast<CButton *>(m_buttonSlots[1].widget)->SetEnabled(1);
+            static_cast<CButton *>(m_buttonSlots[1].widget)->SetState(m_fleetIndex != 0 ? 3 : 0);
             if (m_fleetIndex != 0 && reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->m_slot == 0)
-                static_cast<TWN_BUTTON *>(m_buttonSlots[1].widget)->SetState(0);
+                static_cast<CButton *>(m_buttonSlots[1].widget)->SetState(0);
 
-            static_cast<TWN_BUTTON *>(m_buttonSlots[2].widget)->SetActive(1);
-            static_cast<TWN_BUTTON *>(m_buttonSlots[16].widget)->SetActive(1);
-            static_cast<TWN_BUTTON *>(m_buttonSlots[5].widget)->SetActive(1);
-            static_cast<TWN_BUTTON *>(m_buttonSlots[6].widget)->SetActive(1);
-            static_cast<TWN_BUTTON *>(m_buttonSlots[7].widget)->SetActive(1);
-            static_cast<TWN_BUTTON *>(m_buttonSlots[8].widget)->SetActive(1);
+            static_cast<CButton *>(m_buttonSlots[2].widget)->SetEnabled(1);
+            static_cast<CButton *>(m_buttonSlots[16].widget)->SetEnabled(1);
+            static_cast<CButton *>(m_buttonSlots[5].widget)->SetEnabled(1);
+            static_cast<CButton *>(m_buttonSlots[6].widget)->SetEnabled(1);
+            static_cast<CButton *>(m_buttonSlots[7].widget)->SetEnabled(1);
+            static_cast<CButton *>(m_buttonSlots[8].widget)->SetEnabled(1);
 
             TWN_DrawText(g_townFont, m_statDescs[12].fontName, m_statDescs[12].fontSize,
                          static_cast<int>(m_screenSurface), m_statDescs[12].x, m_statDescs[12].y, m_statDescs[12].flags,
@@ -696,13 +696,13 @@ void TWN_SHIPYARD::UpdateMode(int selectedRow)
                          static_cast<int>(m_screenSurface), m_statDescs[13].x, m_statDescs[13].y, m_statDescs[13].flags,
                          0, m_statDescs[13].color, g_strFormatStr_8, m_statDescs[13].text);
 
-            m_editHull->SetActive(1);
-            m_editRig->SetActive(1);
-            m_editHullSum->SetActive(1);
-            m_editRigSum->SetActive(1);
+            m_editHull->SetEnabled(1);
+            m_editRig->SetEnabled(1);
+            m_editHullSum->SetEnabled(1);
+            m_editRigSum->SetEnabled(1);
             UpdateCost();
-            m_editSumma->SetActive(1);
-            m_editDamages->SetActive(1);
+            m_editSumma->SetEnabled(1);
+            m_editDamages->SetEnabled(1);
             UpdateCost();
             sprintf(buffer, m_statDescs[19].text, m_cannonCost + m_shipValue);
             m_editSumma->SetText(buffer);
@@ -713,9 +713,9 @@ void TWN_SHIPYARD::UpdateMode(int selectedRow)
             sprintf(buffer, m_statDescs[19].text, m_buyPrice);
             if (static_cast<int>(g_shipIndex) >= 0)
             {
-                static_cast<TWN_BUTTON *>(m_buttonSlots[3].widget)->SetActive(0);
+                static_cast<CButton *>(m_buttonSlots[3].widget)->SetEnabled(0);
                 m_editBuy->SetText(m_buyButSellText);
-                m_editSummaNew->SetActive(1);
+                m_editSummaNew->SetEnabled(1);
                 m_editSummaNew->SetText(buffer);
             }
             else
@@ -723,34 +723,34 @@ void TWN_SHIPYARD::UpdateMode(int selectedRow)
                 GAME_SHIP *record = &g_worldData->m_ships[m_selectedShip];
                 if (m_minClass > record->m_class)
                 {
-                    static_cast<TWN_BUTTON *>(m_buttonSlots[3].widget)->SetActive(0);
-                    m_editSummaNew->SetActive(1);
+                    static_cast<CButton *>(m_buttonSlots[3].widget)->SetEnabled(0);
+                    m_editSummaNew->SetEnabled(1);
                     m_editSummaNew->SetText(buffer);
                     sprintf(buffer, m_buyButClassText, m_minClass);
                     m_editBuy->SetText(buffer);
                 }
                 else if (*TwnShipyardGold() < m_buyPrice)
                 {
-                    static_cast<TWN_BUTTON *>(m_buttonSlots[3].widget)->SetActive(0);
+                    static_cast<CButton *>(m_buttonSlots[3].widget)->SetEnabled(0);
                     m_editBuy->SetText(m_buyButMoneyText);
-                    m_editSummaNew->SetActive(1);
+                    m_editSummaNew->SetEnabled(1);
                     m_editSummaNew->SetText(buffer);
                 }
                 else
                 {
-                    m_editSummaNew->SetActive(1);
+                    m_editSummaNew->SetEnabled(1);
                     m_editSummaNew->SetText(buffer);
-                    static_cast<TWN_BUTTON *>(m_buttonSlots[3].widget)->SetActive(1);
+                    static_cast<CButton *>(m_buttonSlots[3].widget)->SetEnabled(1);
                 }
             }
             m_refresh = 1;
             return;
 
         case 2:
-            m_editSummaNew->SetActive(1);
+            m_editSummaNew->SetEnabled(1);
             sprintf(buffer, g_strSheatheCostDGold, m_buyPrice);
             m_editSummaNew->SetText(buffer);
-            static_cast<TWN_BUTTON *>(m_buttonSlots[4].widget)->SetActive(1);
+            static_cast<CButton *>(m_buttonSlots[4].widget)->SetEnabled(1);
             m_refresh = 1;
             return;
     }
@@ -783,7 +783,7 @@ void TWN_SHIPYARD::SelectItem(int index)
         m_weaponLevel = reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->m_weaponIndex;
     }
 
-    static_cast<TWN_BUTTON *>(m_buttonSlots[13].widget)->SetActive(0);
+    static_cast<CButton *>(m_buttonSlots[13].widget)->SetEnabled(0);
 
     m_selectedWeaponChoice = 0;
     m_weaponChoiceCount = 0;
@@ -1009,8 +1009,8 @@ void TWN_SHIPYARD::UpdateInfo()
     TWN_GAME_SHIP *target = reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip);
     m_editShipName->SetText(target->m_shipName);
     g_townFont->MeasureText(m_statDescs[14].fontName, m_statDescs[14].fontSize, 1, space, &width, 0);
-    static_cast<TWN_BUTTON *>(m_buttonSlots[10].widget)->Update();
-    static_cast<TWN_BUTTON *>(m_buttonSlots[9].widget)->Update();
+    static_cast<CButton *>(m_buttonSlots[10].widget)->Update();
+    static_cast<CButton *>(m_buttonSlots[9].widget)->Update();
     m_redraw = 1;
 }
 
@@ -1031,8 +1031,8 @@ int TWN_SHIPYARD::MouseMove(int delta)
         }
     }
 
-    static_cast<TWN_BUTTON *>(m_buttonSlots[14].widget)->SetEnabledState(m_editDesc->m_topLine > 0);
-    static_cast<TWN_BUTTON *>(m_buttonSlots[15].widget)
+    static_cast<CButton *>(m_buttonSlots[14].widget)->SetEnabledState(m_editDesc->m_topLine > 0);
+    static_cast<CButton *>(m_buttonSlots[15].widget)
         ->SetEnabledState(m_editDesc->m_topLine + m_editDesc->m_visibleLines < m_editDesc->m_lineCount);
     m_ui2d->ProcessEvent(&pt, 275, delta, 0);
     return 1;
@@ -1063,8 +1063,8 @@ int TWN_SHIPYARD::Input(int event, int wParam, int lParam)
             {
                 case VK_ESCAPE:
                 {
-                    static_cast<TWN_BUTTON *>(m_buttonSlots[0].widget)->m_dragStep = result;
-                    static_cast<TWN_BUTTON *>(m_buttonSlots[0].widget)->Update();
+                    static_cast<CButton *>(m_buttonSlots[0].widget)->m_dragStep = result;
+                    static_cast<CButton *>(m_buttonSlots[0].widget)->Update();
                 }
                 break;
                 case VK_UP:
@@ -1097,7 +1097,7 @@ int TWN_SHIPYARD::Input(int event, int wParam, int lParam)
                 {
                     m_selectedWeaponChoice = i;
                     if ((i > 0 && *TwnShipyardGold() < m_weaponAlts[i - 1].cost) || m_selectedRow > 0)
-                        static_cast<TWN_BUTTON *>(m_buttonSlots[13].widget)->SetActive(0);
+                        static_cast<CButton *>(m_buttonSlots[13].widget)->SetEnabled(0);
 
                     if (i > 0)
                     {
@@ -1106,18 +1106,18 @@ int TWN_SHIPYARD::Input(int event, int wParam, int lParam)
                         {
                             if (m_fleetIndex == 0 || cost >= 0)
                             {
-                                static_cast<TWN_BUTTON *>(m_buttonSlots[13].widget)->SetActive(result);
+                                static_cast<CButton *>(m_buttonSlots[13].widget)->SetEnabled(result);
                             }
                             else
                             {
-                                static_cast<TWN_BUTTON *>(m_buttonSlots[13].widget)->SetActive(0);
+                                static_cast<CButton *>(m_buttonSlots[13].widget)->SetEnabled(0);
                                 if (reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->m_slot == 0)
-                                    static_cast<TWN_BUTTON *>(m_buttonSlots[13].widget)->SetActive(result);
+                                    static_cast<CButton *>(m_buttonSlots[13].widget)->SetEnabled(result);
                             }
                         }
                     }
                     if (i == 0)
-                        static_cast<TWN_BUTTON *>(m_buttonSlots[13].widget)->SetActive(0);
+                        static_cast<CButton *>(m_buttonSlots[13].widget)->SetEnabled(0);
                     m_refresh = result;
                 }
             }
@@ -1286,7 +1286,7 @@ int TWN_SHIPYARD::SelectShip(int index)
 // ---------------------------------------------------------------------------
 
 // 0x10006FA0
-void __fastcall TWN_ShipyardButtonNotify(TWN_BUTTON *button, TWN_SHIPYARD *self)
+void __fastcall TWN_ShipyardButtonNotify(CButton *button, TWN_SHIPYARD *self)
 {
     char buffer[256];
     BOOL clicked = (button->m_result == 1);
@@ -1332,9 +1332,9 @@ void __fastcall TWN_ShipyardButtonNotify(TWN_BUTTON *button, TWN_SHIPYARD *self)
                 g_selectedShip = g_fleetShips[index];
                 g_shipIndex = static_cast<dword>(TWN_FindShipIndex(g_selectedShip));
                 if (shipyard->m_fleetIndex == 0)
-                    button->SetActive(0);
+                    button->SetEnabled(0);
                 TWN_SwitchScreen(2);
-                static_cast<TWN_BUTTON *>(shipyard->m_buttonSlots[9].widget)->SetActive(1);
+                static_cast<CButton *>(shipyard->m_buttonSlots[9].widget)->SetEnabled(1);
                 break;
             }
             case 9:
@@ -1344,8 +1344,8 @@ void __fastcall TWN_ShipyardButtonNotify(TWN_BUTTON *button, TWN_SHIPYARD *self)
                 g_shipIndex = static_cast<dword>(TWN_FindShipIndex(g_selectedShip));
                 TWN_SwitchScreen(2);
                 if (shipyard->m_fleetIndex >= static_cast<int>(g_fleetCount) - 1)
-                    button->SetActive(0);
-                static_cast<TWN_BUTTON *>(shipyard->m_buttonSlots[10].widget)->SetActive(1);
+                    button->SetEnabled(0);
+                static_cast<CButton *>(shipyard->m_buttonSlots[10].widget)->SetEnabled(1);
                 break;
             }
             case 16:
@@ -1405,8 +1405,8 @@ void __fastcall TWN_ShipyardButtonNotify(TWN_BUTTON *button, TWN_SHIPYARD *self)
                             ->FleetAssign(reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip));
                     }
 
-                    static_cast<TWN_BUTTON *>(shipyard->m_buttonSlots[10].widget)->m_result = 1;
-                    static_cast<TWN_BUTTON *>(shipyard->m_buttonSlots[10].widget)->Update();
+                    static_cast<CButton *>(shipyard->m_buttonSlots[10].widget)->m_result = 1;
+                    static_cast<CButton *>(shipyard->m_buttonSlots[10].widget)->Update();
 
                     g_fleetCount = 1;
                     g_fleetShips[0] = g_playerShip;
@@ -1520,7 +1520,7 @@ void __fastcall TWN_ShipyardButtonNotify(TWN_BUTTON *button, TWN_SHIPYARD *self)
 }
 
 // 0x10007710
-void __fastcall TWN_ShipyardEditNotify(TWN_TEXTPANEL *edit, TWN_SHIPYARD *self)
+void __fastcall TWN_ShipyardEditNotify(CEdit *edit, TWN_SHIPYARD *self)
 {
     char text[256];
     int lineHeight;
@@ -1549,7 +1549,7 @@ void __fastcall TWN_ShipyardEditNotify(TWN_TEXTPANEL *edit, TWN_SHIPYARD *self)
 }
 
 // 0x10007860
-void __fastcall TWN_ShipyardEditBuyNotify(TWN_TEXTPANEL *edit, TWN_SHIPYARD *self)
+void __fastcall TWN_ShipyardEditBuyNotify(CEdit *edit, TWN_SHIPYARD *self)
 {
     char text[256];
     int lineHeight;
@@ -1575,7 +1575,7 @@ void __fastcall TWN_ShipyardEditBuyNotify(TWN_TEXTPANEL *edit, TWN_SHIPYARD *sel
 }
 
 // 0x100079A0
-void __fastcall TWN_ShipyardShipSelectNotify(TWN_TEXTPANEL *edit, TWN_SHIPYARD *self)
+void __fastcall TWN_ShipyardShipSelectNotify(CEdit *edit, TWN_SHIPYARD *self)
 {
     if (edit->m_result != 100)
         return;
@@ -1595,7 +1595,7 @@ void __fastcall TWN_ShipyardShipSelectNotify(TWN_TEXTPANEL *edit, TWN_SHIPYARD *
 }
 
 // 0x10007A00
-void __fastcall TWN_ShipyardSumNotify(TWN_TEXTPANEL *edit, TWN_SHIPYARD *self)
+void __fastcall TWN_ShipyardSumNotify(CEdit *edit, TWN_SHIPYARD *self)
 {
     char text[256];
     int lineHeight;

@@ -15,6 +15,7 @@
 #include "font.h"
 #include "path.h"
 #include "ui_types.h"
+#include "ui_controls.h"
 #include "game_data.h"
 #include "idf.h"
 #include "sound_api.h"
@@ -58,9 +59,6 @@ inline const char *WORLD_DATA::GetField(int index, const char *name)
 typedef void(__fastcall *TOWN_WINDOW_CALLBACK)(dword arg, dword button);
 
 class TWN_2D;
-class TWN_CONTROL;
-class TWN_BUTTON;
-class TWN_TEXTPANEL;
 class TWN_EDITBOX;
 
 class TWN_WINDOW_BASE
@@ -141,7 +139,7 @@ struct TWN_DIALOG_SLOT
     int m_type;
     int m_surfaces[4];
     byte pad_1A4[0x28];
-    TWN_BUTTON *m_widget;
+    CButton *m_widget;
 };
 
 class TWN_WINDOW : public TWN_WINDOW_BASE
@@ -165,7 +163,7 @@ public:
     int m_currentButton;
     int m_buttonCount;
     TWN_2D *m_ui2d;
-    TWN_TEXTPANEL *m_editControl;
+    CEdit *m_editControl;
     dword m_frameImage;
 
     union
@@ -183,126 +181,7 @@ public:
 // Widgets.
 // ---------------------------------------------------------------------------
 
-typedef void *(__fastcall *TOWN_NOTIFY)(void *widget, dword user);
-
-class TWN_CONTROL
-{
-public:
-    TWN_CONTROL();
-    ~TWN_CONTROL();
-
-    virtual void SetText(const char *text);
-
-    virtual void Update()
-    {
-    }
-
-    virtual int Process(POINT *pt, int event, int wParam, int lParam);
-    virtual BOOL PointInRect(RECT *pointRect, RECT *boundsRect);
-    virtual void SetActive(int active);
-
-    virtual void OnEvent()
-    {
-    }
-
-    virtual int SetSize(int size);
-    virtual BOOL OffsetPosition(int dx, int dy);
-
-    void *m_owner;          // +0x004
-    int m_type;             // +0x008
-    RECT m_rect;            // +0x00C
-    int m_id;               // +0x01C
-    int m_state;            // +0x020
-    int m_result;           // +0x024
-    int m_flags;            // +0x028
-    dword m_color;          // +0x02C
-    byte pad_030[0x14];     // +0x030 .. +0x043
-    dword m_userData;       // +0x044
-    dword m_dragAccum;      // +0x048
-    int m_enabled;          // +0x04C
-    int m_inputActive;      // +0x050
-    byte pad_054[0x10];     // +0x054 .. +0x063
-    dword m_lastEvent;      // +0x064
-    dword m_lastWParam;     // +0x068
-    dword m_lastLParam;     // +0x06C
-    int m_repeatPeriod;     // +0x070
-    FONT *m_font;           // +0x074
-    int m_fontSize;         // +0x078
-    char m_fontName[0x80];  // +0x07C .. +0x0FB
-    char m_title[0x80];     // +0x0FC .. +0x17B
-};
-
-class TWN_BUTTON : public TWN_CONTROL
-{
-public:
-    TWN_BUTTON(void *owner);
-    int Setup(int id, RECT *rect, int state, int flags, int callback, int userData);
-
-    virtual void Update();
-    virtual int Process(POINT *pt, int msg, int wParam, int lParam);
-    virtual BOOL PointInRect(RECT *pointRect, RECT *boundsRect);
-    virtual void SetActive(int active);
-
-    void SetState(int state);
-    void SetEnabledState(int enabled);
-
-    int unk_17C;
-    TOWN_NOTIFY m_callback;
-    int m_dragX;
-    int m_dragY;
-    int m_dragging;
-    int m_dragOffset;
-    int m_dragStep;
-};
-
-class TWN_TEXTPANEL : public TWN_CONTROL
-{
-public:
-    TWN_TEXTPANEL();
-    int Setup(int tag, RECT *rect, const char *fontName, int fontSize, int surface, int callback, int userData);
-    void SetLineHeight(int lineHeight);
-    int Layout(int mode, const char *text, int maxWidth);
-
-    using TWN_CONTROL::SetText;
-    void SetText(char *text);
-    int SetText(int value);
-    int InputChar(unsigned int ch);
-    void HandleKey(int key);
-    int SetInputEnabled(int value);
-
-    virtual void Update();
-    virtual int Process(POINT *pt, int event, int wParam, int lParam);
-    virtual void SetActive(int active);
-    virtual void OnEvent();
-
-    dword m_tag;
-    TEXT_LINE m_lines[512];
-    int m_lineCount;
-    int m_cursor;
-    int m_topLine;
-    int m_visibleLines;
-    int m_blinkState;
-    int m_activeLine;
-    int m_lineOffset;
-    char m_text[0x1000];
-    char m_maskedText[0x1000];
-    int m_clearFlag;
-    int m_maxLen;
-    int m_mode;
-    int m_clickLine;
-    int m_lineHeight;
-    int m_maxWidth;
-    int m_inputEnabled;
-    int m_measuredHeight;
-    int pad_39BC;
-    int m_redraw;
-    dword m_surface;
-    int pad_39C8;
-    int m_relayout;
-    TOWN_NOTIFY m_callback;
-};
-
-class TWN_EDITBOX : public TWN_CONTROL
+class TWN_EDITBOX : public CControl
 {
 public:
     TWN_EDITBOX();
@@ -314,8 +193,8 @@ public:
     void SetScrollRange(int position, int minPos, int maxPos);
 
     virtual void Update();
-    virtual int Process(POINT *pt, int event, int wParam, int lParam);
-    virtual void SetActive(int active);
+    virtual dword ProcessMessage(int *point, dword event, dword x, dword y);
+    virtual void SetEnabled(dword enabled);
 
     int unk_17C;
     int unk_180;
@@ -325,8 +204,8 @@ public:
     int m_thumbSize;
     int m_thumbPos;
     int m_pageSize;
-    TWN_BUTTON *m_scrollUp;
-    TWN_BUTTON *m_scrollDown;
+    CButton *m_scrollUp;
+    CButton *m_scrollDown;
     int unk_1A4;
     int m_visible;
     int unk_1AC;
@@ -346,9 +225,9 @@ public:
     ~TWN_2D();
 
     void SetViewport(int x, int y);
-    TWN_BUTTON *CreateButton(int id, RECT *rc, int state, int flags, int callback, int userData);
-    TWN_TEXTPANEL *CreateTextPanel(int tag, RECT *rc, FONT *font, const char *fontName, int fontSize, int surface,
-                                   int callback, int user);
+    CButton *CreateButton(int id, RECT *rc, int state, int flags, int callback, int userData);
+    CEdit *CreateTextPanel(int tag, RECT *rc, FONT *font, const char *fontName, int fontSize, int surface, int callback,
+                           int user);
     TWN_EDITBOX *CreateEditBox(int id, RECT *rc, int pageSize, int callback, int userData);
     void AttachEditBoxButtons(TWN_EDITBOX *edit, RECT *rc1, RECT *rc2, int state, int extraFlags);
     int Reset();
@@ -361,7 +240,7 @@ public:
     POINT m_drawPos;              // +0x00C
     int m_moveX;                  // +0x014
     int m_moveY;                  // +0x018
-    TWN_CONTROL *m_widgets[512];  // +0x01C .. +0x81B
+    CControl *m_widgets[512];     // +0x01C .. +0x81B
     int m_widgetCount;            // +0x81C
     int m_active;                 // +0x820
     int m_viewportX;              // +0x824
@@ -428,7 +307,7 @@ int __fastcall TWN_ParseFormatEx(const char *app, const char *key, int surface, 
                                  int flags, int draw);
 int __fastcall TWN_CreateButton(const char *app, const char *key, int surface, int id, int style, int widgetFlags,
                                 int callback, int owner, void *slot, TWN_2D *r2d);
-int __fastcall TWN_DrawTextBlock(TWN_TEXTPANEL *panel, TWN_WINDOW *window);
+int __fastcall TWN_DrawTextBlock(CEdit *panel, TWN_WINDOW *window);
 int __fastcall TWN_CreateTextBox(const char *app, const char *key, void *surface, TWN_2D *r2d, int id, void *desc,
                                  int callback, int owner);
 
@@ -460,8 +339,8 @@ void __fastcall TWN_BlitScaled(int surface, int image, RECT *rect, int, int, int
 void __fastcall TWN_BlitRects(int surface, int image, RECT *dst, RECT *src, int flag);
 void __fastcall TWN_BlitImageRect(int surface, int image, RECT *rect, int dx, int dy, int flag);
 
-void __fastcall TWN_WindowButtonNotify(TWN_BUTTON *button, TWN_WINDOW *win);
-void __fastcall TWN_WindowEditNotify(TWN_TEXTPANEL *edit, TWN_WINDOW *win);
+void __fastcall TWN_WindowButtonNotify(CButton *button, TWN_WINDOW *win);
+void __fastcall TWN_WindowEditNotify(CEdit *edit, TWN_WINDOW *win);
 int __fastcall TWN_FindShipIndex(const void *shipObject);
 int __fastcall TWN_SwitchScreen(int index);
 void __fastcall TWN_NoopCallback(void *);

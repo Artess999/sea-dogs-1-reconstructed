@@ -5,6 +5,7 @@
 #include "RANSACK_path.h"
 #include "RANSACK_2d.h"
 #include "RANSACK_widget.h"
+#include "ui_types.h"
 
 class RansackWindow;
 
@@ -12,41 +13,9 @@ class RansackWindow;
 void __fastcall RansackFillRect(int image, int id, int left, int top, int right, int bottom, RECT *out);
 
 // ---------------------------------------------------------------------------
-// 464-byte (0x1D0) UI descriptor used by 0x100031E0 (text/format) and
-// 0x10003E40 (dialog button slot).
-//
-// The first 0x100 bytes are a character buffer.  0x100031E0 treats them as a
-// single text/printf-format string; 0x10003E40 uses the first 0x80 bytes as
-// the button caption ("txt") and the second 0x80 bytes as "txt1".
-//
-// The fields at +0x180..+0x1D0 are shared by both parsers.  The callback
-// pointer passed to RANSACK_NOTIFY is the RansackButton returned by
-// Ransack2D::CreateButton (stored here at +0x1CC), whose base RansackControl
-// fields at +0x0C/+0x10/+0x1C/+0x20/+0x24 hold the rect origin, id, state and
-// pressed flag used by the button callbacks.
+// 464-byte (0x1D0) UI descriptors use the shared UI_FORMAT_BLOCK layout from
+// ui_types.h.
 // ---------------------------------------------------------------------------
-struct RANSACK_UI_FORMAT
-{
-    union
-    {
-        char text[0x100];  // +0x000 .. +0x0FF
-
-        struct
-        {
-            char caption[0x80];   // +0x000 .. +0x07F
-            char caption2[0x80];  // +0x080 .. +0x0FF
-        } button;
-    } head;
-
-    char run[0x80];         // +0x100 .. +0x17F lowercased "run"
-    int x;                  // +0x180 layout X offset
-    int y;                  // +0x184 layout Y offset
-    int unk_188[2];         // +0x188 .. +0x18F
-    int type;               // +0x190 button/icon type (-1 default in CreateButton)
-    dword surfaces[4];      // +0x194 .. +0x1A3 (10003E40: 4 state surfaces)
-    byte unk_1A4[0x28];     // +0x1A4 .. +0x1CB
-    RansackButton *widget;  // +0x1CC RansackButton created for a button slot
-};
 
 // ---------------------------------------------------------------------------
 // 372-byte (0x174) extended text layout descriptor used by 0x10003970.
@@ -57,8 +26,8 @@ struct RANSACK_UI_FORMAT
 // ---------------------------------------------------------------------------
 
 // ---------------------------------------------------------------------------
-// Typed views for state fields in RansackControl/RansackTextPanel and
-// RansackButton that are not named by RANSACK_widget.h.
+// Typed views for state fields in CControl/CEdit and
+// CButton that are not named by RANSACK_widget.h.
 // ---------------------------------------------------------------------------
 
 // "-nor", "-hi", "-down", "-dis" (20-byte rows as in the reference .data
@@ -84,7 +53,7 @@ int __fastcall RansackCreateButton(const char *app, const char *key, int surface
                                    int callback, int owner, void *slot, Ransack2D *r2d);
 
 // 0x10004610
-int __fastcall RansackDrawTextBlock(RansackTextPanel *panel, RansackWindow *window);
+int __fastcall RansackDrawTextBlock(CEdit *panel, RansackWindow *window);
 
 // 0x100049E0
 int __fastcall RansackCreateTextBox(const char *app, const char *key, void *surface, Ransack2D *r2d, int id, void *desc,

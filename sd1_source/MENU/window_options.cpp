@@ -121,20 +121,20 @@ void OptionsWindow::Create()
     CreateLayoutButton(g_strOptions_9, g_strLbAutoSave, m_backgroundSurface, 7, m_toggle[7], 15,
                        (int)OptionsCheckNotify, (int)this, &m_slots[7], m_ui2d);
 
-    ((MenuButton *)m_slots[3].m_widget)->SetText(g_strChange);
-    ((MenuButton *)m_slots[2].m_widget)->SetText(g_strChange_2);
-    ((MenuButton *)m_slots[1].m_widget)->SetText(g_strChange_3);
-    ((MenuButton *)m_slots[0].m_widget)->SetText(g_strChange_4);
-    ((MenuButton *)m_slots[4].m_widget)->SetText(g_strChange_5);
+    ((CButton *)m_slots[3].m_widget)->SetTitle(g_strChange);
+    ((CButton *)m_slots[2].m_widget)->SetTitle(g_strChange_2);
+    ((CButton *)m_slots[1].m_widget)->SetTitle(g_strChange_3);
+    ((CButton *)m_slots[0].m_widget)->SetTitle(g_strChange_4);
+    ((CButton *)m_slots[4].m_widget)->SetTitle(g_strChange_5);
 
     CreateLayoutButton(g_strOptions_10, g_strLb16Bit, m_backgroundSurface, 11, 0, 15, (int)OptionsButtonNotify,
                        (int)this, &m_slots[11], m_ui2d);
     CreateLayoutButton(g_strOptions_11, g_strLb32Bit, m_backgroundSurface, 12, 0, 15, (int)OptionsButtonNotify,
                        (int)this, &m_slots[12], m_ui2d);
-    ((MenuButton *)m_slots[11].m_widget)->SetActive(0);
-    ((MenuButton *)m_slots[12].m_widget)->SetActive(0);
-    ((MenuButton *)m_slots[11].m_widget)->SetText(g_strChange_6);
-    ((MenuButton *)m_slots[12].m_widget)->SetText(g_strChange_7);
+    ((CButton *)m_slots[11].m_widget)->SetEnabled(0);
+    ((CButton *)m_slots[12].m_widget)->SetEnabled(0);
+    ((CButton *)m_slots[11].m_widget)->SetTitle(g_strChange_6);
+    ((CButton *)m_slots[12].m_widget)->SetTitle(g_strChange_7);
 
     CreateLayoutButton(g_strOptions_12, g_strLbSoundPos, m_backgroundSurface, 8, 0, 15, (int)OptionsSliderNotify,
                        (int)this, &m_slots[8], m_ui2d);
@@ -143,9 +143,9 @@ void OptionsWindow::Create()
     CreateLayoutButton(g_strOptions_14, g_strLbGamma, m_backgroundSurface, 10, 0, 15, (int)OptionsSliderNotify,
                        (int)this, &m_slots[10], m_ui2d);
 
-    ((MenuButton *)m_slots[8].m_widget)->SetText(g_soundSliderLabel);
-    ((MenuButton *)m_slots[9].m_widget)->SetText(g_musicSliderLabel);
-    ((MenuButton *)m_slots[10].m_widget)->SetText(g_gammaSliderLabel);
+    ((CButton *)m_slots[8].m_widget)->SetTitle(g_soundSliderLabel);
+    ((CButton *)m_slots[9].m_widget)->SetTitle(g_musicSliderLabel);
+    ((CButton *)m_slots[10].m_widget)->SetTitle(g_gammaSliderLabel);
 
     RECT sliderSurfaceRect;
     UI_BUTTON_STATE *soundButtonState = (UI_BUTTON_STATE *)m_slots[8].m_widget;
@@ -163,24 +163,24 @@ void OptionsWindow::Create()
     OffsetRect(&m_rectPolsunRight, (int)(m_pointPolsunRight.x - m_polsunWidth * 0.5f),
                (int)(m_pointPolsunRight.y - m_polsunHeight * 0.5f));
 
-    ((MenuButton *)m_slots[8].m_widget)
-        ->OffsetPosition((int)(g_optionSoundVolume * m_polsunWidth + m_rectPolsunLeft.left),
-                         ((MenuButton *)m_slots[8].m_widget)->m_rect.top);
-    DrawImageAt(m_backgroundSurface, polsunImage, m_rectPolsunLeft.left,
-                ((MenuButton *)m_slots[8].m_widget)->m_rect.top, 1);
+    ((CButton *)m_slots[8].m_widget)
+        ->OffsetRect((int)(g_optionSoundVolume * m_polsunWidth + m_rectPolsunLeft.left),
+                     ((CButton *)m_slots[8].m_widget)->m_rect.top);
+    DrawImageAt(m_backgroundSurface, polsunImage, m_rectPolsunLeft.left, ((CButton *)m_slots[8].m_widget)->m_rect.top,
+                1);
 
-    ((MenuButton *)m_slots[9].m_widget)
-        ->OffsetPosition((int)(g_optionMusicVolume * m_polsunWidth + m_rectPolsunLeft.left),
-                         ((MenuButton *)m_slots[9].m_widget)->m_rect.top);
-    DrawImageAt(m_backgroundSurface, polsunImage, m_rectPolsunLeft.left,
-                ((MenuButton *)m_slots[9].m_widget)->m_rect.top, 1);
+    ((CButton *)m_slots[9].m_widget)
+        ->OffsetRect((int)(g_optionMusicVolume * m_polsunWidth + m_rectPolsunLeft.left),
+                     ((CButton *)m_slots[9].m_widget)->m_rect.top);
+    DrawImageAt(m_backgroundSurface, polsunImage, m_rectPolsunLeft.left, ((CButton *)m_slots[9].m_widget)->m_rect.top,
+                1);
 
     float gammaValue = (g_optionGamma - g_gammaMin) * m_polsunWidth;
-    ((MenuButton *)m_slots[10].m_widget)
-        ->OffsetPosition((int)(gammaValue * g_gammaPositionScale + m_rectPolsunRight.left),
-                         ((MenuButton *)m_slots[10].m_widget)->m_rect.top);
-    DrawImageAt(m_backgroundSurface, polsunImage, m_rectPolsunRight.left,
-                ((MenuButton *)m_slots[10].m_widget)->m_rect.top, 1);
+    ((CButton *)m_slots[10].m_widget)
+        ->OffsetRect((int)(gammaValue * g_gammaPositionScale + m_rectPolsunRight.left),
+                     ((CButton *)m_slots[10].m_widget)->m_rect.top);
+    DrawImageAt(m_backgroundSurface, polsunImage, m_rectPolsunRight.left, ((CButton *)m_slots[10].m_widget)->m_rect.top,
+                1);
 
     ((MENU_OPTION_SLOT_VIEW *)&m_slots[8])->m_sliderRect = m_rectPolsunLeft;
     ((MENU_OPTION_SLOT_VIEW *)&m_slots[9])->m_sliderRect = m_rectPolsunLeft;
@@ -191,8 +191,8 @@ void OptionsWindow::Create()
         strcpy(m_slots[16 + i].m_text1, m_resolutions[i].name);
         CreateLayoutButton(g_strOptions_20, g_strLbResolution, m_backgroundSurface, i + 16, 0x80000, 15,
                            (int)OptionsButtonNotify, (int)this, &m_slots[16 + i], m_ui2d);
-        ((MenuButton *)m_slots[16 + i].m_widget)->SetActive(g_optionWidth == m_resolutions[i].width);
-        ((MenuButton *)m_slots[16 + i].m_widget)->SetText(g_strChange_8);
+        ((CButton *)m_slots[16 + i].m_widget)->SetEnabled(g_optionWidth == m_resolutions[i].width);
+        ((CButton *)m_slots[16 + i].m_widget)->SetTitle(g_strChange_8);
     }
 
     CreateLayoutButton(g_strOptions_21, g_strLbApply, m_backgroundSurface, 13, 0, 15, (int)OptionsButtonNotify,
@@ -218,8 +218,8 @@ void OptionsWindow::Create()
     QueryIconSurfaceRects(g_strOptions_26, g_strVignetteMusic, m_backgroundSurface);
     LoadLayoutRect(g_strOptions_27, g_strRamka_3, -1, 0, 0, m_backgroundSurface, 0);
 
-    m_gammaEdit = (MenuTextPanel *)CreateLayoutTextPanel(g_strOptions_28, g_strEditGamma, m_backgroundSurface, 0,
-                                                         (int)OptionsEditNotify, (int)this, m_ui2d);
+    m_gammaEdit = (CEdit *)CreateLayoutTextPanel(g_strOptions_28, g_strEditGamma, m_backgroundSurface, 0,
+                                                 (int)OptionsEditNotify, (int)this, m_ui2d);
 
     const char *language = g_menuPath->GetKeyByName(g_strTGameType);
     m_languageCount = 0;
@@ -268,8 +268,8 @@ void OptionsWindow::Create()
                 ((ENGINE_CONFIG *)g_gameInfo)->languageMask = g_optionLanguageMask;
             }
         }
-        ((MenuButton *)m_slots[27 + langIdx].m_widget)->SetActive(active);
-        ((MenuButton *)m_slots[27 + langIdx].m_widget)->SetText(g_strChange_9);
+        ((CButton *)m_slots[27 + langIdx].m_widget)->SetEnabled(active);
+        ((CButton *)m_slots[27 + langIdx].m_widget)->SetTitle(g_strChange_9);
     }
 
     m_deviceCount = VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 44, 2, 0, 0);
@@ -279,8 +279,8 @@ void OptionsWindow::Create()
                (const char *)VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 43, 2, 0, g_strL, deviceIndex));
         CreateLayoutButton(g_strOptions_30, g_strLbDevices, m_backgroundSurface, deviceIndex + 60, 0x80000, 15,
                            (int)OptionsButtonNotify, (int)this, &m_slots[60 + deviceIndex], m_ui2d);
-        ((MenuButton *)m_slots[60 + deviceIndex].m_widget)->SetActive(0);
-        ((MenuButton *)m_slots[60 + deviceIndex].m_widget)->SetText(g_strChange_10);
+        ((CButton *)m_slots[60 + deviceIndex].m_widget)->SetEnabled(0);
+        ((CButton *)m_slots[60 + deviceIndex].m_widget)->SetTitle(g_strChange_10);
     }
     g_menuPath->GetKey(g_strOptions_31, g_strTApply, m_applyText);
 }
@@ -300,7 +300,7 @@ void OptionsWindow::Show()
         index = device + 60;
     else
         index = 0;
-    ((MenuButton *)m_slots[index].m_widget)->SetActive(1);
+    ((CButton *)m_slots[index].m_widget)->SetEnabled(1);
     g_optionFlags |= 4;
     g_vapi->ChangeMode(&g_optionSettings, 0);
     g_optionFlags &= ~4;
@@ -351,7 +351,7 @@ int OptionsWindow::MouseMove(int delta)
         changed = 1;
     if (_strcmpi(g_optionLanguageBuffer, ((ENGINE_CONFIG *)g_gameInfo)->language))
         changed = 1;
-    ((MenuButton *)m_slots[13].m_widget)->SetEnabledState(changed);
+    ((CButton *)m_slots[13].m_widget)->SetEnabledState(changed);
     m_ui2d->ProcessEvent(&pt, 275, delta, 0);
     return 1;
 }
@@ -368,11 +368,11 @@ int OptionsWindow::Input(int msg, int wParam, int lParam)
 }
 
 // ref 0x10009CA0
-void __fastcall OptionsButtonNotify(MenuButton *button, OptionsWindow *window)
+void __fastcall OptionsButtonNotify(CButton *button, OptionsWindow *window)
 {
-    BOOL clicked = button->m_clickCode == 1;
+    BOOL clicked = button->m_result == 1;
     int state = button->m_state;
-    button->m_clickCode = 0;
+    button->m_result = 0;
     DrawImageClippedToSurface(window->m_screenSurface, window->m_backgroundSurface, &button->m_rect, 0, 0, 0);
     DrawImageAt(window->m_screenSurface, window->m_slots[button->m_id].m_surfaces[state], button->m_rect.left,
                 button->m_rect.top, 1);
@@ -423,23 +423,23 @@ void __fastcall OptionsButtonNotify(MenuButton *button, OptionsWindow *window)
         int nextId;
         if (button->m_id >= 16 && button->m_id < window->m_resolutionCount + 16)
         {
-            ((MenuButton *)window->m_slots[button->m_id].m_widget)->SetActive(0);
+            ((CButton *)window->m_slots[button->m_id].m_widget)->SetEnabled(0);
             if (button->m_id - 16 >= window->m_resolutionCount - 1)
                 nextId = 16;
             else
                 nextId = button->m_id + 1;
-            ((MenuButton *)window->m_slots[nextId].m_widget)->SetActive(1);
+            ((CButton *)window->m_slots[nextId].m_widget)->SetEnabled(1);
             g_optionWidth = window->m_resolutions[nextId - 16].width;
             g_optionHeight = window->m_resolutions[nextId - 16].height;
         }
         if (button->m_id >= 27 && button->m_id < window->m_languageCount + 27)
         {
-            ((MenuButton *)window->m_slots[button->m_id].m_widget)->SetActive(0);
+            ((CButton *)window->m_slots[button->m_id].m_widget)->SetEnabled(0);
             if (button->m_id - 27 >= window->m_languageCount - 1)
                 nextId = 27;
             else
                 nextId = button->m_id + 1;
-            ((MenuButton *)window->m_slots[nextId].m_widget)->SetActive(1);
+            ((CButton *)window->m_slots[nextId].m_widget)->SetEnabled(1);
             ENGINE_CONFIG *game = (ENGINE_CONFIG *)g_gameInfo;
             int languageIndex = nextId - 27;
             // Bits 2..4 of languageMask encode the selected language.
@@ -453,12 +453,12 @@ void __fastcall OptionsButtonNotify(MenuButton *button, OptionsWindow *window)
         }
         if (button->m_id >= 60 && button->m_id < window->m_deviceCount + 60)
         {
-            ((MenuButton *)window->m_slots[button->m_id].m_widget)->SetActive(0);
+            ((CButton *)window->m_slots[button->m_id].m_widget)->SetEnabled(0);
             if (button->m_id - 60 >= window->m_deviceCount - 1)
                 nextId = 60;
             else
                 nextId = button->m_id + 1;
-            ((MenuButton *)window->m_slots[nextId].m_widget)->SetActive(1);
+            ((CButton *)window->m_slots[nextId].m_widget)->SetEnabled(1);
             g_optionDevice = nextId - 60;
         }
     }
@@ -466,12 +466,12 @@ void __fastcall OptionsButtonNotify(MenuButton *button, OptionsWindow *window)
 }
 
 // ref 0x10009FE0
-void __fastcall OptionsCheckNotify(MenuButton *button, OptionsWindow *window)
+void __fastcall OptionsCheckNotify(CButton *button, OptionsWindow *window)
 {
-    BOOL clicked = button->m_clickCode == 1;
+    BOOL clicked = button->m_result == 1;
     if (clicked)
         window->m_toggle[button->m_id] = window->m_toggle[button->m_id] == 0;
-    button->m_clickCode = 0;
+    button->m_result = 0;
     DrawImageClippedToSurface(window->m_screenSurface, window->m_backgroundSurface, &button->m_rect, 0, 0, 0);
     DrawImageAt(window->m_screenSurface, window->m_slots[button->m_id].m_surfaces[window->m_toggle[button->m_id]],
                 button->m_rect.left, button->m_rect.top, 1);
@@ -549,13 +549,13 @@ void __fastcall OptionsCheckNotify(MenuButton *button, OptionsWindow *window)
 }
 
 // ref 0x1000A250
-void __fastcall OptionsSliderNotify(MenuButton *button, OptionsWindow *window)
+void __fastcall OptionsSliderNotify(CButton *button, OptionsWindow *window)
 {
     POINT pt;
     GetMenuCursorPos(&pt);
     int dragging = button->m_dragging;
     int state = button->m_state;
-    button->m_clickCode = 0;
+    button->m_result = 0;
     if (dragging && (state == 2 || state == 1))
     {
         int x = pt.x - button->m_dragX;
@@ -564,7 +564,7 @@ void __fastcall OptionsSliderNotify(MenuButton *button, OptionsWindow *window)
         int maxX = OptionsSlotView(&window->m_slots[button->m_id])->m_sliderRect.right - window->m_sliderWidth;
         if (x > maxX)
             x = maxX;
-        button->OffsetPosition(x, button->m_rect.top);
+        button->OffsetRect(x, button->m_rect.top);
     }
     if (button->m_id == 8 && state == 2 && window->m_soundTest < 0)
     {
@@ -638,7 +638,7 @@ void __fastcall OptionsSliderNotify(MenuButton *button, OptionsWindow *window)
 }
 
 // ref 0x1000A550
-void __fastcall OptionsEditNotify(MenuTextPanel *edit, OptionsWindow *window)
+void __fastcall OptionsEditNotify(CEdit *edit, OptionsWindow *window)
 {
     window->m_redraw = 1;
     DrawImageClippedToSurface(window->m_screenSurface, window->m_backgroundSurface, &edit->m_rect, 0, 0, 0);

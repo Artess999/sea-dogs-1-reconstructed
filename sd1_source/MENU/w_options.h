@@ -25,7 +25,7 @@ struct MENU_OPTION_SLOT_VIEW
     dword m_surfaces[4];   // +0x194
     dword unk_1A4[6];      // +0x1A4 .. +0x1BB
     RECT m_sliderRect;     // +0x1BC .. +0x1CB
-    MenuButton *m_widget;  // +0x1CC
+    CButton *m_widget;     // +0x1CC
 };  // size 0x1D0
 
 inline MENU_OPTION_SLOT_VIEW *OptionsSlotView(MENU_UI_SLOT *slot)
@@ -76,17 +76,17 @@ public:
     POINT m_pointPolsunLeft;                    // +0x127B0 "p_polsun_left"
     RECT m_rectPolsunLeft;                      // +0x127B8 "rect_polsun_left"
     RECT m_rectPolsunRight;                     // +0x127C8 "rect_polsun_right"
-    MenuTextPanel *m_gammaEdit;                 // +0x127D8 "EditGamma" text panel
+    CEdit *m_gammaEdit;                         // +0x127D8 "EditGamma" text panel
 };  // size 0x127DC
 
 // 0x10009CA0 button notification callback.
-void __fastcall OptionsButtonNotify(MenuButton *button, OptionsWindow *window);
+void __fastcall OptionsButtonNotify(CButton *button, OptionsWindow *window);
 // 0x10009FE0 checkbox notification callback.
-void __fastcall OptionsCheckNotify(MenuButton *button, OptionsWindow *window);
+void __fastcall OptionsCheckNotify(CButton *button, OptionsWindow *window);
 // 0x1000A250 slider drag notification callback.
-void __fastcall OptionsSliderNotify(MenuButton *button, OptionsWindow *window);
+void __fastcall OptionsSliderNotify(CButton *button, OptionsWindow *window);
 // 0x1000A550 EditGamma render callback.
-void __fastcall OptionsEditNotify(MenuTextPanel *edit, OptionsWindow *window);
+void __fastcall OptionsEditNotify(CEdit *edit, OptionsWindow *window);
 // 0x1000A690 apply-settings confirmation callback.
 void __fastcall OptionsApplyConfirm(int data, int button);
 

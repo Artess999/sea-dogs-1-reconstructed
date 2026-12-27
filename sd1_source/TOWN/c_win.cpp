@@ -43,8 +43,8 @@ void TWN_WINDOW::Create()
     m_backgroundSurface = TWN_CreateSurface(&m_screenRect);
     m_modal = 1;
     g_townPath->GetRectKey(g_strMessageBox_2, g_strFonRect, reinterpret_cast<int *>(&m_frame), g_uiScaleX, g_uiScaleY);
-    m_editControl = (TWN_TEXTPANEL *)TWN_CreateText(g_strMessageBox_3, g_strEditText, (int)m_backgroundSurface, 1,
-                                                    (int)TWN_WindowEditNotify, (int)this, m_ui2d);
+    m_editControl = (CEdit *)TWN_CreateText(g_strMessageBox_3, g_strEditText, (int)m_backgroundSurface, 1,
+                                            (int)TWN_WindowEditNotify, (int)this, m_ui2d);
     TWN_CreateButton(g_strMessageBox_4, g_strLbYes, -1, 0, 0, 15, (int)TWN_WindowButtonNotify, (int)this,
                      reinterpret_cast<char *>(&m_slots[0]), m_ui2d);
     TWN_CreateButton(g_strMessageBox_5, g_strLbOk, -1, 2, 0, 15, (int)TWN_WindowButtonNotify, (int)this,
@@ -89,7 +89,7 @@ int TWN_WINDOW::Update()
     }
     if (m_redraw)
     {
-        TWN_BUTTON *button = m_slots[m_buttonOrder[m_currentButton]].m_widget;
+        CButton *button = m_slots[m_buttonOrder[m_currentButton]].m_widget;
         button->SetState(1);
         TWN_Blit(m_screenSurface, m_offsetX, m_offsetY, 0);
     }
@@ -181,50 +181,50 @@ void TWN_WINDOW::OpenDialog(int image, char *source, int callbackData, int flags
     TWN_BlitImage(m_backgroundSurface, image, 0, 0, 0);
     TWN_BlitRect(m_backgroundSurface, m_frameImage, &m_frameRect, 0);
 
-    m_slots[0].m_widget->SetActive(0);
-    m_slots[2].m_widget->SetActive(0);
-    m_slots[4].m_widget->SetActive(0);
-    m_slots[1].m_widget->SetActive(0);
-    m_slots[3].m_widget->SetActive(0);
+    m_slots[0].m_widget->SetEnabled(0);
+    m_slots[2].m_widget->SetEnabled(0);
+    m_slots[4].m_widget->SetEnabled(0);
+    m_slots[1].m_widget->SetEnabled(0);
+    m_slots[3].m_widget->SetEnabled(0);
 
     if (m_dialogFlags & 1)
     {
-        m_slots[0].m_widget->SetActive(1);
-        m_slots[0].m_widget->OffsetPosition((int)(x - 65.0f), m_slots[0].m_widget->m_rect.top);
+        m_slots[0].m_widget->SetEnabled(1);
+        m_slots[0].m_widget->OffsetRect((int)(x - 65.0f), m_slots[0].m_widget->m_rect.top);
         x += 130;
     }
     if (m_dialogFlags & 4)
     {
-        m_slots[2].m_widget->SetActive(1);
-        m_slots[2].m_widget->OffsetPosition((int)(x - 65.0f), m_slots[2].m_widget->m_rect.top);
+        m_slots[2].m_widget->SetEnabled(1);
+        m_slots[2].m_widget->OffsetRect((int)(x - 65.0f), m_slots[2].m_widget->m_rect.top);
         x += 130;
     }
     if (m_dialogFlags & 0x10)
     {
-        m_slots[4].m_widget->SetActive(1);
-        m_slots[4].m_widget->OffsetPosition((int)(x - 65.0f), m_slots[4].m_widget->m_rect.top);
+        m_slots[4].m_widget->SetEnabled(1);
+        m_slots[4].m_widget->OffsetRect((int)(x - 65.0f), m_slots[4].m_widget->m_rect.top);
         x += 130;
     }
     if (m_dialogFlags & 2)
     {
-        m_slots[1].m_widget->SetActive(1);
-        m_slots[1].m_widget->OffsetPosition((int)(x - 65.0f), m_slots[1].m_widget->m_rect.top);
+        m_slots[1].m_widget->SetEnabled(1);
+        m_slots[1].m_widget->OffsetRect((int)(x - 65.0f), m_slots[1].m_widget->m_rect.top);
         x += 130;
     }
     if (m_dialogFlags & 8)
     {
-        m_slots[3].m_widget->SetActive(1);
-        m_slots[3].m_widget->OffsetPosition((int)(x - 65.0f), m_slots[3].m_widget->m_rect.top);
+        m_slots[3].m_widget->SetEnabled(1);
+        m_slots[3].m_widget->OffsetRect((int)(x - 65.0f), m_slots[3].m_widget->m_rect.top);
     }
 
-    TWN_BUTTON *current = m_slots[m_buttonOrder[m_currentButton]].m_widget;
+    CButton *current = m_slots[m_buttonOrder[m_currentButton]].m_widget;
     current->SetState(1);
     m_editControl->SetText(source);
     m_refresh = 1;
     m_callback = (TOWN_WINDOW_CALLBACK)callback;
 }
 
-void __fastcall TWN_WindowButtonNotify(TWN_BUTTON *button, TWN_WINDOW *win)
+void __fastcall TWN_WindowButtonNotify(CButton *button, TWN_WINDOW *win)
 {
     int state = button->m_state;
     BOOL clicked = button->m_result == 1;
@@ -275,7 +275,7 @@ void __fastcall TWN_WindowButtonNotify(TWN_BUTTON *button, TWN_WINDOW *win)
     win->m_redraw = 1;
 }
 
-void __fastcall TWN_WindowEditNotify(TWN_TEXTPANEL *edit, TWN_WINDOW *win)
+void __fastcall TWN_WindowEditNotify(CEdit *edit, TWN_WINDOW *win)
 {
     win->m_redraw = 1;
     TWN_BlitScaled(win->m_screenSurface, win->m_backgroundSurface, &edit->m_rect, 0, 0, 0);

@@ -10,60 +10,60 @@
 // Only the virtual slot at +4 is used (play a UI sound by name).
 
 // ---------------------------------------------------------------------------
-// RansackControl
+// CControl
 // ---------------------------------------------------------------------------
 
 // 0x1000A910
-void RansackControl::SetText(const char *text)
+void CControl::SetTitle(const char *text)
 {
     if (text)
         strcpy(m_title, text);
 }
 
 // 0x1000A950
-int RansackControl::Process(POINT *, int, int, int)
+dword CControl::ProcessMessage(int *, dword, dword, dword)
 {
     return 1;
 }
 
 // 0x1000A970
-BOOL RansackControl::PointInRect(RECT *pointRect, RECT *boundsRect)
+dword CControl::PointInRect(int *point, int *rect)
 {
-    if (pointRect->left >= boundsRect->left && pointRect->left <= boundsRect->right)
+    if (point[0] >= rect[0] && point[0] <= rect[2])
     {
-        if (pointRect->top >= boundsRect->top && pointRect->top <= boundsRect->bottom)
+        if (point[1] >= rect[1] && point[1] <= rect[3])
             return 1;
     }
     return 0;
 }
 
 // 0x1000A960
-void RansackControl::SetActive(int active)
+void CControl::SetEnabled(dword active)
 {
     m_enabled = active;
 }
 
 // 0x1000A9B0
-int RansackControl::SetSize(int size)
+dword CControl::SetWidth(dword size)
 {
     if (size > 0u)
-        m_repeatPeriod = size;
+        m_stepSize = size;
     return size;
 }
 
 // 0x1000A9C0
-BOOL RansackControl::OffsetPosition(int dx, int dy)
+dword CControl::OffsetRect(int dx, int dy)
 {
     LONG top = m_rect.top;
     m_rect.right -= m_rect.left;
     m_rect.bottom -= top;
     m_rect.top = 0;
     m_rect.left = 0;
-    return OffsetRect(&m_rect, dx, dy);
+    return ::OffsetRect(&m_rect, dx, dy);
 }
 
 // 0x1000AF30
-RansackControl::~RansackControl()
+CControl::~CControl()
 {
 }
 
@@ -73,7 +73,7 @@ int RansackEditBox::Reset()
     m_enabled = 1;
     m_pageSize = 0;
     m_callback = 0;
-    RansackControl::~RansackControl();
+    CControl::~CControl();
     return 0;
 }
 
@@ -90,13 +90,13 @@ Ransack2D::~Ransack2D()
 }
 
 // ---------------------------------------------------------------------------
-// RansackButton
+// CButton
 // ---------------------------------------------------------------------------
 
 // 0x1000AA00
-RansackButton::RansackButton(void *owner)
+CButton::CButton(API2D *api2d)
 {
-    m_owner = owner;
+    m_api2d = api2d;
     m_dragging = 0;
     m_dragStep = 0;
     unk_17C = 0;
@@ -106,19 +106,19 @@ RansackButton::RansackButton(void *owner)
 }
 
 // 0x1000AA70
-int RansackButton::Setup(int id, RECT *rect, int state, int flags, int callback, int userData)
+int CButton::Setup(dword id, RECT *rect, dword state, dword flags, UI_NOTIFY callback, dword userData)
 {
     m_id = id;
     m_rect = *rect;
     m_state = state;
     m_flags = flags;
-    m_callback = (RANSACK_NOTIFY)callback;
+    m_callback = callback;
     m_userData = userData;
     return 1;
 }
 
 // 0x1000AAC0 (slot 1)
-void RansackButton::Update()
+void CButton::Update()
 {
     if (m_enabled)
     {
@@ -134,7 +134,7 @@ void RansackButton::Update()
 }
 
 // 0x1000AB00
-void RansackButton::SetState(int state)
+void CButton::SetState(int state)
 {
     m_state = state;
     m_result = 0;
@@ -143,7 +143,7 @@ void RansackButton::SetState(int state)
 }
 
 // 0x1000AB20
-void RansackButton::SetEnabledState(int enabled)
+void CButton::SetEnabledState(int enabled)
 {
     if (enabled)
     {
@@ -169,7 +169,7 @@ void RansackButton::SetEnabledState(int enabled)
 }
 
 // 0x1000AB70 (slot 4)
-void RansackButton::SetActive(int active)
+void CButton::SetEnabled(dword active)
 {
     m_enabled = active;
     if (!active)
@@ -182,14 +182,15 @@ void RansackButton::SetActive(int active)
 }
 
 // 0x1000ABA0 (slot 3)
-BOOL RansackButton::PointInRect(RECT *, RECT *)
+dword CButton::PointInRect(int *, int *)
 {
     return 0;
 }
 
 // 0x1000ABB0 (slot 2)
-int RansackButton::Process(POINT *pt, int msg, int wParam, int lParam)
+dword CButton::ProcessMessage(int *point, dword msg, dword wParam, dword lParam)
 {
+    POINT *pt = (POINT *)point;
     if (!m_enabled)
         return 0;
 
@@ -201,7 +202,7 @@ int RansackButton::Process(POINT *pt, int msg, int wParam, int lParam)
                 m_result = 1;
                 Update();
             }
-            Process(pt, 512, wParam, lParam);
+            ProcessMessage(point, 512, wParam, lParam);
             m_dragging = 0;
             return 0;
 
@@ -220,7 +221,7 @@ int RansackButton::Process(POINT *pt, int msg, int wParam, int lParam)
                 SOUND_API *sound = reinterpret_cast<SOUND_API *>(g_ransack2dSound);
                 sound->PlaySoundByName(m_title, 0, 0);
             }
-            Process(pt, 512, wParam, lParam);
+            ProcessMessage(point, 512, wParam, lParam);
             return 1;
 
         case WM_MOUSEMOVE:  // WM_MOUSEMOVE
@@ -250,7 +251,7 @@ int RansackButton::Process(POINT *pt, int msg, int wParam, int lParam)
             {
                 BOOL inside = ::PtInRect(&m_rect, *pt);
                 int dragOffset = m_dragOffset;
-                int repeatPeriod = m_repeatPeriod;
+                int repeatPeriod = m_stepSize;
                 int dragSteps = dragOffset / repeatPeriod;
                 m_dragStep = dragSteps;
                 if (dragSteps > 0)
@@ -276,11 +277,11 @@ int RansackButton::Process(POINT *pt, int msg, int wParam, int lParam)
 }
 
 // ---------------------------------------------------------------------------
-// RansackTextPanel
+// CEdit
 // ---------------------------------------------------------------------------
 
 // 0x1000AF00
-RansackTextPanel::RansackTextPanel()
+CEdit::CEdit()
 {
     m_callback = 0;
     m_maxLen = 0x1000;
@@ -288,8 +289,8 @@ RansackTextPanel::RansackTextPanel()
 }
 
 // 0x1000AF40
-int RansackTextPanel::Setup(int tag, RECT *rect, const char *fontName, int fontSize, int surface, int callback,
-                            int userData)
+int CEdit::Setup(dword tag, RECT *rect, const char *fontName, int fontSize, dword surface, UI_NOTIFY callback,
+                 dword userData)
 {
     m_tag = (dword)tag;
     m_flags = 0x10;
@@ -298,7 +299,7 @@ int RansackTextPanel::Setup(int tag, RECT *rect, const char *fontName, int fontS
     m_redraw = 0;
     m_cursor = 0;
     m_topLine = 0;
-    m_callback = (RANSACK_NOTIFY)callback;
+    m_callback = callback;
     m_userData = userData;
     m_lineCount = 0;
     m_blinkState = 0;
@@ -325,7 +326,7 @@ int RansackTextPanel::Setup(int tag, RECT *rect, const char *fontName, int fontS
 }
 
 // 0x1000B090
-int RansackTextPanel::Layout(int, const char *text, int)
+int CEdit::Layout(int, const char *text, int)
 {
     const char *scan = text;
     char line[1024];
@@ -428,7 +429,7 @@ int RansackTextPanel::Layout(int, const char *text, int)
 }
 
 // 0x1000B280
-void RansackTextPanel::SetText(char *text)
+void CEdit::SetText(const char *text)
 {
     if (!text)
         return;
@@ -446,7 +447,7 @@ void RansackTextPanel::SetText(char *text)
 }
 
 // 0x1000B300
-void RansackTextPanel::SetText(int value)
+void CEdit::SetIntText(int value)
 {
     char source[256];
     m_relayout = 1;
@@ -469,7 +470,7 @@ void RansackTextPanel::SetText(int value)
 }
 
 // 0x1000B3C0
-int RansackTextPanel::SetInputEnabled(int value)
+int CEdit::SetInputEnabled(int value)
 {
     m_inputActive = value;
     m_inputEnabled = value;
@@ -477,18 +478,18 @@ int RansackTextPanel::SetInputEnabled(int value)
 }
 
 // 0x1000B520 (slot 4)
-void RansackTextPanel::SetActive(int active)
+void CEdit::SetEnabled(dword active)
 {
-    if (m_enabled != active)
+    if (m_enabled != (int)active)
     {
-        m_enabled = active;
+        m_enabled = (int)active;
         if (active)
             Update();
     }
 }
 
 // 0x1000B540
-int RansackTextPanel::InputChar(unsigned int ch)
+int CEdit::InputChar(unsigned int ch)
 {
     int result = 0;
     int len;
@@ -540,7 +541,7 @@ done:
 }
 
 // 0x1000B640
-void RansackTextPanel::HandleKey(int key)
+void CEdit::HandleKey(int key)
 {
     int result = key - 8;
     switch (key)
@@ -636,7 +637,7 @@ void RansackTextPanel::HandleKey(int key)
 }
 
 // 0x1000B860 (slot 5)
-void RansackTextPanel::OnEvent()
+void CEdit::OnNotify()
 {
     if (m_blinkState)
     {
@@ -647,7 +648,7 @@ void RansackTextPanel::OnEvent()
 }
 
 // 0x1000B3D0 (slot 1)
-void RansackTextPanel::Update()
+void CEdit::Update()
 {
     if (m_enabled)
     {
@@ -704,8 +705,9 @@ void RansackTextPanel::Update()
 }
 
 // 0x1000B890 (slot 2)
-int RansackTextPanel::Process(POINT *pt, int event, int wParam, int lParam)
+dword CEdit::ProcessMessage(int *point, dword event, dword wParam, dword lParam)
 {
+    POINT *pt = (POINT *)point;
     if (!m_enabled)
         return 0;
     m_lastEvent = event;
@@ -715,7 +717,7 @@ int RansackTextPanel::Process(POINT *pt, int event, int wParam, int lParam)
     switch ((unsigned int)event)
     {
         case WM_MOUSEMOVE:
-            if (PointInRect((RECT *)pt, &m_rect))
+            if (PointInRect(point, (int *)&m_rect))
             {
                 m_clickLine = (pt->y - m_rect.top) / m_lineHeight + m_topLine;
             }
@@ -758,7 +760,7 @@ int RansackTextPanel::Process(POINT *pt, int event, int wParam, int lParam)
             }
             break;
         case WM_LBUTTONDOWN:
-            if (PointInRect((RECT *)pt, &m_rect))
+            if (PointInRect(point, (int *)&m_rect))
             {
                 m_result = 1;
                 Update();
@@ -766,7 +768,7 @@ int RansackTextPanel::Process(POINT *pt, int event, int wParam, int lParam)
             }
             break;
         case WM_LBUTTONUP:
-            if (PointInRect((RECT *)pt, &m_rect))
+            if (PointInRect(point, (int *)&m_rect))
             {
                 m_clickLine = (pt->y - m_rect.top) / m_lineHeight + m_topLine;
                 m_result = 100;

@@ -92,13 +92,13 @@ dword CControl::OffsetRect(int dx, int dy)
 // ---------------------------------------------------------------------------
 // CButton
 // ---------------------------------------------------------------------------
-int CButton::Setup(dword id, RECT *rect, dword state, dword flags, dword callback, dword user)
+int CButton::Setup(dword id, RECT *rect, dword state, dword flags, UI_NOTIFY callback, dword user)
 {
     m_id = (int)id;
     m_rect = *rect;
     m_state = (int)state;
     m_flags = (int)flags;
-    m_callback = (UI_NOTIFY)callback;
+    m_callback = callback;
     m_userData = user;
     return 1;
 }
@@ -118,7 +118,7 @@ void CButton::Update()
     }
 }
 
-void CButton::SetState(int enabled)
+void CButton::SetEnabledState(int enabled)
 {
     if (enabled)
     {
@@ -249,7 +249,8 @@ dword CButton::ProcessMessage(int *point, dword msg, dword wParam, dword lParam)
 // ---------------------------------------------------------------------------
 // CEdit (multi-line editable text panel)
 // ---------------------------------------------------------------------------
-int CEdit::Setup(dword id, RECT *rect, const char *fontName, int fontSize, dword surface, void *callback, void *user)
+int CEdit::Setup(dword id, RECT *rect, const char *fontName, int fontSize, dword surface, UI_NOTIFY callback,
+                 dword user)
 {
     m_tag = id;
     m_flags = 0x10;
@@ -258,8 +259,8 @@ int CEdit::Setup(dword id, RECT *rect, const char *fontName, int fontSize, dword
     m_redraw = 0;
     m_cursor = 0;
     m_topLine = 0;
-    m_callback = (UI_NOTIFY)callback;
-    m_userData = (dword)user;
+    m_callback = callback;
+    m_userData = user;
     m_lineCount = 0;
     m_blinkState = 0;
     m_clearFlag = 0;
@@ -409,7 +410,7 @@ void CEdit::SetText(const char *text)
         Update();
 }
 
-int CEdit::SetText(int value)
+void CEdit::SetIntText(int value)
 {
     char source[256];
     m_relayout = 1;
@@ -429,7 +430,6 @@ int CEdit::SetText(int value)
         if (m_enabled)
             Update();
     }
-    return 0;
 }
 
 int CEdit::SetInputEnabled(int value)

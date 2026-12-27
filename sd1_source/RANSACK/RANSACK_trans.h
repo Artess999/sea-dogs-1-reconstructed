@@ -65,10 +65,10 @@ public:
     int SelectItem(int index);                  // 0x1000A7B0
 
     // +0x060: button/text descriptors (13 slots; slot 6 and slot 12 unused).
-    RANSACK_UI_FORMAT m_slots[13];  // +0x060 .. +0x17EF (0x1D0 each)
+    UI_FORMAT_BLOCK m_slots[13];  // +0x060 .. +0x17EF (0x1D0 each)
     // +0x17F0: title descriptors (title0 is stored at m_titles[63],
     // title1..title63 at m_titles[0..62]).
-    RANSACK_UI_FORMAT m_titles[64];  // +0x17F0 .. +0x8BEF
+    UI_FORMAT_BLOCK m_titles[64];    // +0x17F0 .. +0x8BEF
     byte pad_8BF0[0xA2C];            // +0x8BF0 .. +0x961B
 
     union
@@ -122,33 +122,33 @@ public:
     int unk_F9F8;                           // +0xF9F8
     RansackEditBox *m_scrollBox;            // +0xF9FC scrollbar/edit widget
     int unk_FA00;                           // +0xFA00
-    RansackTextPanel *m_editShipTovars;     // +0xFA04
-    RansackTextPanel *m_editShopTovars;     // +0xFA08
-    RansackTextPanel *m_editDesc;           // +0xFA0C
-    RansackTextPanel *m_editChars;          // +0xFA10
+    CEdit *m_editShipTovars;                // +0xFA04
+    CEdit *m_editShopTovars;                // +0xFA08
+    CEdit *m_editDesc;                      // +0xFA0C
+    CEdit *m_editChars;                     // +0xFA10
     byte pad_FA14[0x10];                    // +0xFA14 .. +0xFA23
-    RansackTextPanel *m_editShipName;       // +0xFA24
-    RansackTextPanel *m_editShopName;       // +0xFA28
-    RansackTextPanel *m_editOurMoney;       // +0xFA2C
-    RansackTextPanel *m_editOurWeight;      // +0xFA30
-    RansackTextPanel *m_editOurCapacity;    // +0xFA34
-    RansackTextPanel *m_editEnemyWeight;    // +0xFA38
-    RansackTextPanel *m_editEnemyCapacity;  // +0xFA3C
-    RansackTextPanel *m_editShipDesc;       // +0xFA40
-    RansackTextPanel *m_editShopDesc;       // +0xFA44
+    CEdit *m_editShipName;                  // +0xFA24
+    CEdit *m_editShopName;                  // +0xFA28
+    CEdit *m_editOurMoney;                  // +0xFA2C
+    CEdit *m_editOurWeight;                 // +0xFA30
+    CEdit *m_editOurCapacity;               // +0xFA34
+    CEdit *m_editEnemyWeight;               // +0xFA38
+    CEdit *m_editEnemyCapacity;             // +0xFA3C
+    CEdit *m_editShipDesc;                  // +0xFA40
+    CEdit *m_editShopDesc;                  // +0xFA44
     Ransack2D *m_ui2d;                      // +0xFA48
 };
 
-void __fastcall RansackTransferButtonNotify(RansackButton *button,
+void __fastcall RansackTransferButtonNotify(CButton *button,
                                             RansackTransfer *transfer);  // 0x1000A170
-int __fastcall RansackTransferEditNotify(RansackTextPanel *edit,
+int __fastcall RansackTransferEditNotify(CEdit *edit,
                                          RansackTransfer *transfer);  // 0x1000A3D0
-int __fastcall RansackTransferShipDescNotify(RansackTextPanel *panel,
+int __fastcall RansackTransferShipDescNotify(CEdit *panel,
                                              RansackTransfer *transfer);  // 0x1000A520
-int __fastcall RansackTransferShopDescNotify(RansackTextPanel *panel,
+int __fastcall RansackTransferShopDescNotify(CEdit *panel,
                                              RansackTransfer *transfer);  // 0x1000A660
 void __fastcall RansackNoopCallback(void *);                              // 0x1000A7A0
-int __fastcall RansackTransferListNotify(RansackTextPanel *panel,
+int __fastcall RansackTransferListNotify(CEdit *panel,
                                          RansackTransfer *transfer);  // 0x1000A870
 
 #endif

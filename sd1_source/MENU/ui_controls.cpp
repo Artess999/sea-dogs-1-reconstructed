@@ -4,41 +4,41 @@
 #include "MENU_font.h"
 
 // ---------------------------------------------------------------------------
-// MenuControl
+// CControl
 // ---------------------------------------------------------------------------
 
 // 0x1000DDA0
-void MenuControl::SetText(const char *text)
+void CControl::SetTitle(const char *text)
 {
     if (text)
         strcpy(m_title, text);
 }
 
 // 0x1000DDE0
-int MenuControl::Process(POINT *, int, int, int)
+dword CControl::ProcessMessage(int *, dword, dword, dword)
 {
     return 1;
 }
 
 // 0x1000DDF0
-void MenuControl::SetActive(int value)
+void CControl::SetEnabled(dword value)
 {
     m_enabled = value;
 }
 
 // 0x1000DE00
-BOOL MenuControl::PointInRect(RECT *pointRect, RECT *boundsRect)
+dword CControl::PointInRect(int *point, int *rect)
 {
-    if (pointRect->left >= boundsRect->left && pointRect->left <= boundsRect->right)
+    if (point[0] >= rect[0] && point[0] <= rect[2])
     {
-        if (pointRect->top >= boundsRect->top && pointRect->top <= boundsRect->bottom)
+        if (point[1] >= rect[1] && point[1] <= rect[3])
             return 1;
     }
     return 0;
 }
 
 // 0x1000DE40
-int MenuControl::SetSize(int value)
+dword CControl::SetWidth(dword value)
 {
     if (value > 0u)
         m_stepSize = value;
@@ -46,78 +46,78 @@ int MenuControl::SetSize(int value)
 }
 
 // 0x1000DE50
-BOOL MenuControl::OffsetPosition(int dx, int dy)
+dword CControl::OffsetRect(int dx, int dy)
 {
     LONG top = m_rect.top;
     m_rect.right -= m_rect.left;
     m_rect.bottom -= top;
     m_rect.top = 0;
     m_rect.left = 0;
-    return OffsetRect(&m_rect, dx, dy);
+    return ::OffsetRect(&m_rect, dx, dy);
 }
 
 // ---------------------------------------------------------------------------
-// MenuButton
+// CButton
 // ---------------------------------------------------------------------------
 
 // 0x1000DE90
-MenuButton::MenuButton(void *owner)
+CButton::CButton(API2D *api2d)
 {
-    m_owner = owner;
+    m_api2d = api2d;
     m_dragging = 0;
     m_dragStep = 0;
     unk_17C = 0;
-    m_clickCode = 0;
+    m_result = 0;
     m_callback = 0;
     strcpy(m_title, g_strClick_6);
 }
 
 // 0x1000DF10
-int MenuButton::Setup(int id, RECT *rect, int state, int flags, int callback, int user)
+int CButton::Setup(dword id, RECT *rect, dword state, dword flags, UI_NOTIFY callback, dword user)
 {
     m_id = id;
     m_rect = *rect;
     m_state = state;
     m_flags = flags;
-    m_callback = (MENU_NOTIFY)callback;
+    m_callback = callback;
     m_userData = user;
     return 1;
 }
 
 // 0x1000DF60
-void MenuButton::Update()
+void CButton::Update()
 {
     if (m_enabled)
     {
         if (m_state == 3)
         {
-            m_clickCode = 0;
+            m_result = 0;
             m_dragStep = 0;
         }
         if (m_callback)
             m_callback(this, m_userData);
-        m_clickCode = 0;
+        m_result = 0;
     }
 }
 
 // 0x1000DFA0
-void MenuButton::SetState(int state)
+void CButton::SetState(int state)
 {
     m_state = state;
-    m_clickCode = 0;
+    m_result = 0;
     m_dragStep = 0;
     Update();
 }
 
 // 0x1000DFC0
-void MenuButton::SetEnabledState(int enabled)
+void CButton::SetEnabledState(int enabled)
 {
     if (enabled)
     {
         if (m_state == 3)
         {
             m_state = 0;
-            m_clickCode = 0;
+            m_result = 0;
             m_dragStep = 0;
             Update();
         }
@@ -127,7 +127,7 @@ void MenuButton::SetEnabledState(int enabled)
         if (m_state != 3)
         {
             m_state = 3;
-            m_clickCode = 0;
+            m_result = 0;
             m_dragStep = 0;
             m_dragging = 0;
             Update();
@@ -136,7 +136,7 @@ void MenuButton::SetEnabledState(int enabled)
 }
 
 // 0x1000E010
-void MenuButton::SetActive(int value)
+void CButton::SetEnabled(dword value)
 {
     m_enabled = value;
     if (!value)
@@ -144,19 +144,20 @@ void MenuButton::SetActive(int value)
         if (m_state == 1 || m_state == 2)
             m_state = 0;
     }
-    m_clickCode = 0;
+    m_result = 0;
     Update();
 }
 
 // 0x1000E040
-BOOL MenuButton::PointInRect(RECT *, RECT *)
+dword CButton::PointInRect(int *, int *)
 {
     return 0;
 }
 
 // 0x1000E050
-int MenuButton::Process(POINT *pt, int event, int wParam, int lParam)
+dword CButton::ProcessMessage(int *point, dword event, dword wParam, dword lParam)
 {
+    POINT *pt = (POINT *)point;
     if (!m_enabled)
         return 0;
 
@@ -165,10 +166,10 @@ int MenuButton::Process(POINT *pt, int event, int wParam, int lParam)
         case WM_LBUTTONUP:
             if (::PtInRect(&m_rect, *pt) && m_dragging)
             {
-                m_clickCode = 1;
+                m_result = 1;
                 Update();
             }
-            Process(pt, 512, wParam, lParam);
+            ProcessMessage(point, 512, wParam, lParam);
             m_dragging = 0;
             return 0;
 
@@ -180,14 +181,14 @@ int MenuButton::Process(POINT *pt, int event, int wParam, int lParam)
             m_dragX = pt->x - m_rect.left;
             m_dragY = pt->y - m_rect.top;
             m_dragOffset = -300;
-            m_dragAccumulator = -300;
+            m_dragAccum = -300;
             m_dragging = 1;
             if (g_menu2dSound)
             {
                 SOUND_API *sound = (SOUND_API *)g_menu2dSound;
                 sound->PlaySoundByName(m_title, 0, 0);
             }
-            Process(pt, 512, wParam, lParam);
+            ProcessMessage(point, 512, wParam, lParam);
             return 1;
 
         case WM_MOUSEMOVE:
@@ -230,7 +231,7 @@ int MenuButton::Process(POINT *pt, int event, int wParam, int lParam)
                     m_dragStep = 1;
                 if (inside)
                 {
-                    m_dragAccumulator += wParam;
+                    m_dragAccum += wParam;
                     m_dragOffset = wParam + remainingOffset;
                 }
                 Update();
@@ -244,11 +245,11 @@ int MenuButton::Process(POINT *pt, int event, int wParam, int lParam)
 }
 
 // ---------------------------------------------------------------------------
-// MenuTextPanel
+// CEdit
 // ---------------------------------------------------------------------------
 
 // 0x1000E3A0
-MenuTextPanel::MenuTextPanel()
+CEdit::CEdit()
 {
     m_callback = 0;
     m_maxLen = 0x1000;
@@ -256,16 +257,17 @@ MenuTextPanel::MenuTextPanel()
 }
 
 // 0x1000E3D0
-int MenuTextPanel::Setup(int id, RECT *rect, const char *fontName, int fontSize, int surface, int callback, int user)
+int CEdit::Setup(dword id, RECT *rect, const char *fontName, int fontSize, dword surface, UI_NOTIFY callback,
+                 dword user)
 {
-    m_panelId = (dword)id;
+    m_tag = (dword)id;
     m_flags = 0x10;
     m_rect = *rect;
     m_maxLen = 0x1000;
     m_redraw = 0;
     m_cursor = 0;
     m_topLine = 0;
-    m_callback = (MENU_NOTIFY)callback;
+    m_callback = callback;
     m_userData = user;
     m_lineCount = 0;
     m_blinkState = 0;
@@ -284,7 +286,7 @@ int MenuTextPanel::Setup(int id, RECT *rect, const char *fontName, int fontSize,
     m_visibleLines = (m_rect.bottom - m_rect.top) / m_lineHeight;
     memset(m_text, 0, 0x1000);
     memset(m_lines, 0, 0x1800);
-    m_scrollEnabled = 0;
+    m_inputActive = 0;
     m_inputEnabled = 0;
     m_maxWidth = (m_rect.right - m_rect.left) - 6;
     m_color = 0xCEFFFF;
@@ -292,7 +294,7 @@ int MenuTextPanel::Setup(int id, RECT *rect, const char *fontName, int fontSize,
 }
 
 // 0x1000E520
-int MenuTextPanel::Layout(int, const char *text, int)
+int CEdit::Layout(int, const char *text, int)
 {
     const char *scan = text;
     char line[1024];
@@ -394,7 +396,7 @@ int MenuTextPanel::Layout(int, const char *text, int)
 }
 
 // 0x1000E710
-void MenuTextPanel::SetText(char *text)
+void CEdit::SetText(const char *text)
 {
     if (text)
     {
@@ -413,15 +415,15 @@ void MenuTextPanel::SetText(char *text)
 }
 
 // 0x1000E790
-int MenuTextPanel::SetScroll(int value)
+int CEdit::SetInputEnabled(int value)
 {
-    m_scrollEnabled = value;
+    m_inputActive = value;
     m_inputEnabled = value;
     return value;
 }
 
 // 0x1000E7A0
-void MenuTextPanel::Update()
+void CEdit::Update()
 {
     if (m_enabled)
     {
@@ -456,8 +458,8 @@ void MenuTextPanel::Update()
             } while (line < lineCount);
         }
 
-        m_activeLine = (m_scrollEnabled != 0) ? line : 0;
-        if (m_scrollEnabled != 0)
+        m_activeLine = (m_inputActive != 0) ? line : 0;
+        if (m_inputActive != 0)
         {
             m_lineOffset = line - m_topLine;
             if (m_lineOffset >= m_visibleLines)
@@ -470,7 +472,7 @@ void MenuTextPanel::Update()
         if (m_callback)
             m_callback(this, m_userData);
         m_redraw = 0;
-        m_clickCode = 0;
+        m_result = 0;
         m_lastEvent = 0xFFFFFFFF;
         m_lastWParam = 0;
         m_lastLParam = 0;
@@ -478,18 +480,18 @@ void MenuTextPanel::Update()
 }
 
 // 0x1000E8F0
-void MenuTextPanel::SetActive(int value)
+void CEdit::SetEnabled(dword value)
 {
-    if (m_enabled != value)
+    if (m_enabled != (int)value)
     {
-        m_enabled = value;
+        m_enabled = (int)value;
         if (value)
             Update();
     }
 }
 
 // 0x1000E910
-int MenuTextPanel::InputChar(unsigned int ch)
+int CEdit::InputChar(unsigned int ch)
 {
     int result = 0;
     int len;
@@ -546,7 +548,7 @@ done:
 }
 
 // 0x1000EA10
-void MenuTextPanel::HandleKey(int key)
+void CEdit::HandleKey(int key)
 {
     switch (key)
     {
@@ -582,7 +584,7 @@ void MenuTextPanel::HandleKey(int key)
             break;
         case VK_RETURN:
             m_clearFlag = 0;
-            m_clickCode = 1;
+            m_result = 1;
             m_redraw = 1;
             break;
         case VK_END:
@@ -618,8 +620,8 @@ void MenuTextPanel::HandleKey(int key)
 }
 
 // 0x1000EC30 (IDA also has an interior entry at 0x1000EC36 after the leading
-// m_blinkState load; both belong to this single OnEvent body)
-void MenuTextPanel::OnEvent()
+// m_blinkState load; both belong to this single OnNotify body)
+void CEdit::OnNotify()
 {
     if (m_blinkState)
     {
@@ -630,8 +632,9 @@ void MenuTextPanel::OnEvent()
 }
 
 // 0x1000EC60
-int MenuTextPanel::Process(POINT *pt, int event, int wParam, int lParam)
+dword CEdit::ProcessMessage(int *point, dword event, dword wParam, dword lParam)
 {
+    POINT *pt = (POINT *)point;
     if (!m_enabled)
         return 0;
 
@@ -642,7 +645,7 @@ int MenuTextPanel::Process(POINT *pt, int event, int wParam, int lParam)
     switch ((unsigned int)event)
     {
         case WM_MOUSEMOVE:
-            if (PointInRect((RECT *)pt, &m_rect))
+            if (PointInRect(point, (int *)&m_rect))
                 m_clickLine = (pt->y - m_rect.top) / m_lineHeight + m_topLine;
             break;
 
@@ -674,7 +677,7 @@ int MenuTextPanel::Process(POINT *pt, int event, int wParam, int lParam)
             break;
 
         case WM_TIMER:
-            if (m_scrollEnabled)
+            if (m_inputActive)
             {
                 dword tick = GetTickCount() % 500;
                 int blink = tick > 250 ? 1 : 0;
@@ -687,18 +690,18 @@ int MenuTextPanel::Process(POINT *pt, int event, int wParam, int lParam)
             break;
 
         case WM_LBUTTONDOWN:
-            if (PointInRect((RECT *)pt, &m_rect))
+            if (PointInRect(point, (int *)&m_rect))
             {
-                m_clickCode = 1;
+                m_result = 1;
                 Update();
                 return 1;
             }
             break;
 
         case WM_LBUTTONUP:
-            if (PointInRect((RECT *)pt, &m_rect))
+            if (PointInRect(point, (int *)&m_rect))
             {
-                m_clickCode = 100;
+                m_result = 100;
                 m_clickLine = (pt->y - m_rect.top) / m_lineHeight + m_topLine;
                 Update();
                 return 1;
@@ -776,8 +779,8 @@ void MenuEditBox::Update()
 {
 }
 
-// 0x10011840, slot 2 Process (empty returning 0)
-int MenuEditBox::Process(POINT *, int, int, int)
+// 0x10011840, slot 2 ProcessMessage (empty returning 0)
+dword MenuEditBox::ProcessMessage(int *, dword, dword, dword)
 {
     return 0;
 }
@@ -809,8 +812,8 @@ int MenuEditBox::Setup(int id, RECT *rect, int pageSize, int callback, int user)
     return 1;
 }
 
-// 0x10011610, slot 4 SetActive (empty body)
-void MenuEditBox::SetActive(int)
+// 0x10011610, slot 4 SetEnabled (empty body)
+void MenuEditBox::SetEnabled(dword)
 {
 }
 
@@ -837,7 +840,7 @@ void MenuEditBox::UpdateScrollBar()
         scrollRange = g_oneFloat;
     int pos = (int)((float)(m_scrollPos - start) * track / scrollRange + (float)top);
     m_thumbPos = pos;
-    SetActive(m_scrollMax - start >= page);
+    SetEnabled(m_scrollMax - start >= page);
 }
 
 // 0x10011740

@@ -59,8 +59,8 @@ public:
     dword unk_2A4B8[2];            // +0x2A4B8 .. +0x2A4BF
     int m_captureGroup;            // +0x2A4C0 group being rebound
     int m_captureItem;             // +0x2A4C4 row being rebound
-    MenuTextPanel *m_descControl;  // +0x2A4C8 EditControlsDesc control
-    MenuTextPanel *m_keysControl;  // +0x2A4CC EditControlsKeys control
+    CEdit *m_descControl;          // +0x2A4C8 EditControlsDesc control
+    CEdit *m_keysControl;          // +0x2A4CC EditControlsKeys control
     dword unk_2A4D0;               // +0x2A4D0
     int m_scrollY;                 // +0x2A4D4 vertical scroll offset
     int m_contentHeight;           // +0x2A4D8 total scrolled content height
@@ -69,6 +69,6 @@ public:
 };  // size 0x2A4E4
 
 // 0x10003360 button notification callback.
-void __fastcall KeyControlsButtonNotify(MenuButton *button, KeyControlsWindow *window);
+void __fastcall KeyControlsButtonNotify(CButton *button, KeyControlsWindow *window);
 
 #endif

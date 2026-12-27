@@ -27,16 +27,16 @@ INTRO_API2D_WRAPPER::INTRO_API2D_WRAPPER(VAPI *api, dword cookie)
     m_cookie = (void *)cookie;
 }
 
-INTRO_TEXTBOX *INTRO_API2D_WRAPPER::CreateText(dword controlId, RECT *rect, FONT *font, const char *fontName,
-                                               int fontSize, dword surface, UI_NOTIFY callback, void *user)
+CEdit *INTRO_API2D_WRAPPER::CreateText(dword controlId, RECT *rect, FONT *font, const char *fontName, int fontSize,
+                                       dword surface, UI_NOTIFY callback, void *user)
 {
-    INTRO_TEXTBOX *w = new INTRO_TEXTBOX;
+    CEdit *w = new CEdit;
     if (!w)
         return 0;
     w->m_font = font;
-    if (!w->Setup(controlId, rect, fontName, fontSize, surface, callback, user))
+    if (!w->Setup(controlId, rect, fontName, fontSize, surface, callback, (dword)user))
     {
-        w->~INTRO_TEXTBOX();
+        w->~CEdit();
         operator delete(w);
         return 0;
     }

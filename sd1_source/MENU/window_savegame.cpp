@@ -71,16 +71,16 @@ void SaveGameWindow::Create()
     CreateLayoutButton(g_strSaveGame_17, g_strLbScrollDown_3, m_backgroundSurface, 3, 0, 15, (int)SaveGameButtonNotify,
                        (int)this, &m_buttonSlots[3], m_ui2d);
 
-    m_editFiles = (MenuTextPanel *)CreateLayoutTextPanel(g_strSaveGame_18, g_strEditFiles_2, m_backgroundSurface, 2,
-                                                         (int)SaveGameFilesNotify, (int)this, m_ui2d);
-    m_editFileName = (MenuTextPanel *)CreateLayoutTextPanel(g_strSaveGame_19, g_strEditFileName_2, m_backgroundSurface,
-                                                            2, (int)SaveGameFileNameNotify, (int)this, m_ui2d);
-    m_editFileText = (MenuTextPanel *)CreateLayoutTextPanel(g_strSaveGame_20, g_strEditFileText_2, m_backgroundSurface,
-                                                            2, (int)SaveGameFileTextNotify, (int)this, m_ui2d);
-    m_editDesc = (MenuTextPanel *)CreateLayoutTextPanel(g_strSaveGame_21, g_strEditDesc_2, m_backgroundSurface, 2,
-                                                        (int)SaveGameDescNotify, (int)this, m_ui2d);
+    m_editFiles = (CEdit *)CreateLayoutTextPanel(g_strSaveGame_18, g_strEditFiles_2, m_backgroundSurface, 2,
+                                                 (int)SaveGameFilesNotify, (int)this, m_ui2d);
+    m_editFileName = (CEdit *)CreateLayoutTextPanel(g_strSaveGame_19, g_strEditFileName_2, m_backgroundSurface, 2,
+                                                    (int)SaveGameFileNameNotify, (int)this, m_ui2d);
+    m_editFileText = (CEdit *)CreateLayoutTextPanel(g_strSaveGame_20, g_strEditFileText_2, m_backgroundSurface, 2,
+                                                    (int)SaveGameFileTextNotify, (int)this, m_ui2d);
+    m_editDesc = (CEdit *)CreateLayoutTextPanel(g_strSaveGame_21, g_strEditDesc_2, m_backgroundSurface, 2,
+                                                (int)SaveGameDescNotify, (int)this, m_ui2d);
 
-    m_editDesc->SetScroll(1);
+    m_editDesc->SetInputEnabled(1);
     m_editDesc->SetText(g_strSaveGame_22);
 
     m_scrollBox = (MenuEditBox *)CreateLayoutEditBox(g_strSaveGame_23, g_strScrollFiles_2, m_backgroundSurface, m_ui2d,
@@ -241,9 +241,9 @@ int SaveGameWindow::MouseMove(int delta)
 {
     POINT point;
     GetMenuCursorPos(&point);
-    ((MenuButton *)m_buttonSlots[4].m_widget)->SetEnabledState(m_selected != m_count - 1);
-    ((MenuButton *)m_buttonSlots[2].m_widget)->SetEnabledState(m_scrollBox->m_scrollPos > 0);
-    ((MenuButton *)m_buttonSlots[3].m_widget)->SetEnabledState(m_scrollBox->m_scrollPos <= m_scrollBox->m_scrollMax);
+    ((CButton *)m_buttonSlots[4].m_widget)->SetEnabledState(m_selected != m_count - 1);
+    ((CButton *)m_buttonSlots[2].m_widget)->SetEnabledState(m_scrollBox->m_scrollPos > 0);
+    ((CButton *)m_buttonSlots[3].m_widget)->SetEnabledState(m_scrollBox->m_scrollPos <= m_scrollBox->m_scrollMax);
     m_ui2d->ProcessEvent(&point, 275, delta, 0);
     return 1;
 }
@@ -520,11 +520,11 @@ void __fastcall SaveGameScrollNotify(MenuEditBox *box, SaveGameWindow *window)
 }
 
 // ref 0x1000BC50
-void __fastcall SaveGameButtonNotify(MenuButton *button, SaveGameWindow *window)
+void __fastcall SaveGameButtonNotify(CButton *button, SaveGameWindow *window)
 {
-    BOOL clicked = button->m_clickCode == 1;
+    BOOL clicked = button->m_result == 1;
     int state = button->m_state;
-    button->m_clickCode = 0;
+    button->m_result = 0;
 
     DrawImageClippedToSurface(window->m_screenSurface, window->m_backgroundSurface, &button->m_rect, 0, 0, 0);
     DrawImageAt(window->m_screenSurface, window->m_buttonSlots[button->m_id].m_surfaces[state], button->m_rect.left,
@@ -616,9 +616,9 @@ int SaveGameWindow::SaveSelectedFile()
 }
 
 // ref 0x1000BF70
-void __fastcall SaveGameFilesNotify(MenuTextPanel *panel, SaveGameWindow *window)
+void __fastcall SaveGameFilesNotify(CEdit *panel, SaveGameWindow *window)
 {
-    if (panel->m_clickCode == 100)
+    if (panel->m_result == 100)
     {
         int row = window->m_scrollBox->m_scrollPos + panel->m_clickLine;
         if (row < window->m_count && row >= 0 && panel->m_clickLine < window->m_scrollBox->m_pageSize
@@ -633,7 +633,7 @@ void __fastcall SaveGameFilesNotify(MenuTextPanel *panel, SaveGameWindow *window
 }
 
 // ref 0x1000BFF0
-void __fastcall SaveGameDescNotify(MenuTextPanel *panel, SaveGameWindow *window)
+void __fastcall SaveGameDescNotify(CEdit *panel, SaveGameWindow *window)
 {
     char Destination[256];
     RECT rc;
@@ -675,7 +675,7 @@ void __fastcall SaveGameDescNotify(MenuTextPanel *panel, SaveGameWindow *window)
 }
 
 // ref 0x1000C210
-void __fastcall SaveGameFileNameNotify(MenuTextPanel *panel, SaveGameWindow *window)
+void __fastcall SaveGameFileNameNotify(CEdit *panel, SaveGameWindow *window)
 {
     char Destination[256];
     window->m_redraw = 1;
@@ -708,7 +708,7 @@ void __fastcall SaveGameFileNameNotify(MenuTextPanel *panel, SaveGameWindow *win
 }
 
 // ref 0x1000C3E0
-void __fastcall SaveGameFileTextNotify(MenuTextPanel *panel, SaveGameWindow *window)
+void __fastcall SaveGameFileTextNotify(CEdit *panel, SaveGameWindow *window)
 {
     char Destination[256];
     int lineHeight;

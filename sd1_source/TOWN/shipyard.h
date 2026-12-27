@@ -164,25 +164,25 @@ public:
     byte pad_13F8C[4];                   // +0x13F8C .. +0x13F8F
     TWN_EDITBOX *m_scroll;               // +0x13F90
     RECT m_shipSpriteRect;               // +0x13F94 .. +0x13FA3
-    TWN_TEXTPANEL *m_editHelp;           // +0x13FA4
-    TWN_TEXTPANEL *m_editDesc;           // +0x13FA8
-    TWN_TEXTPANEL *m_editTitle;          // +0x13FAC
-    TWN_TEXTPANEL *m_editShip;           // +0x13FB0
-    TWN_TEXTPANEL *m_editChar;           // +0x13FB4
-    TWN_TEXTPANEL *m_editBuy;            // +0x13FB8
-    TWN_TEXTPANEL *m_editHull;           // +0x13FBC
-    TWN_TEXTPANEL *m_editRig;            // +0x13FC0
+    CEdit *m_editHelp;                   // +0x13FA4
+    CEdit *m_editDesc;                   // +0x13FA8
+    CEdit *m_editTitle;                  // +0x13FAC
+    CEdit *m_editShip;                   // +0x13FB0
+    CEdit *m_editChar;                   // +0x13FB4
+    CEdit *m_editBuy;                    // +0x13FB8
+    CEdit *m_editHull;                   // +0x13FBC
+    CEdit *m_editRig;                    // +0x13FC0
     void *unk_13FC4;                     // +0x13FC4
     void *unk_13FC8;                     // +0x13FC8
-    TWN_TEXTPANEL *m_editHullSum;        // +0x13FCC
-    TWN_TEXTPANEL *m_editRigSum;         // +0x13FD0
-    TWN_TEXTPANEL *m_editSumma;          // +0x13FD4
-    TWN_TEXTPANEL *m_editDamages;        // +0x13FD8
-    TWN_TEXTPANEL *m_editSummaNew;       // +0x13FDC
-    TWN_TEXTPANEL *m_editHelp2;          // +0x13FE0
-    TWN_TEXTPANEL *m_editShipType;       // +0x13FE4
-    TWN_TEXTPANEL *m_editShipName;       // +0x13FE8
-    TWN_TEXTPANEL *m_editCannon;         // +0x13FEC
+    CEdit *m_editHullSum;                // +0x13FCC
+    CEdit *m_editRigSum;                 // +0x13FD0
+    CEdit *m_editSumma;                  // +0x13FD4
+    CEdit *m_editDamages;                // +0x13FD8
+    CEdit *m_editSummaNew;               // +0x13FDC
+    CEdit *m_editHelp2;                  // +0x13FE0
+    CEdit *m_editShipType;               // +0x13FE4
+    CEdit *m_editShipName;               // +0x13FE8
+    CEdit *m_editCannon;                 // +0x13FEC
     int m_minClass;                      // +0x13FF0
     int m_weaponLevel;                   // +0x13FF4
     int m_fleetIndex;                    // +0x13FF8
@@ -214,16 +214,16 @@ public:
     int m_buyPrice;                      // +0x177C4
 };
 
-void __fastcall TWN_ShipyardButtonNotify(TWN_BUTTON *button,
+void __fastcall TWN_ShipyardButtonNotify(CButton *button,
                                          TWN_SHIPYARD *self);  // 0x10006FA0
-void __fastcall TWN_ShipyardEditNotify(TWN_TEXTPANEL *edit,
+void __fastcall TWN_ShipyardEditNotify(CEdit *edit,
                                        TWN_SHIPYARD *self);  // 0x10007710
-void __fastcall TWN_ShipyardEditBuyNotify(TWN_TEXTPANEL *edit,
+void __fastcall TWN_ShipyardEditBuyNotify(CEdit *edit,
                                           TWN_SHIPYARD *self);  // 0x10007860
-void __fastcall TWN_ShipyardShipSelectNotify(TWN_TEXTPANEL *edit,
+void __fastcall TWN_ShipyardShipSelectNotify(CEdit *edit,
                                              TWN_SHIPYARD *self);  // 0x100079A0
-void __fastcall TWN_ShipyardSumNotify(TWN_TEXTPANEL *edit,
-                                      TWN_SHIPYARD *self);       // 0x10007A00
+void __fastcall TWN_ShipyardSumNotify(CEdit *edit,
+                                      TWN_SHIPYARD *self);                // 0x10007A00
 int __fastcall TWN_ShipyardDialogCallback(int callbackData, int button);  // 0x10007B00
 
 #endif
