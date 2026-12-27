@@ -3,9 +3,9 @@
 Status: **IN PROGRESS** (target closure still open). Current RTM measurement:
 
 - `Implemented: 100.00% (97/97)`
-- `Accuracy: 95.89%`, `Progress: 95.89%`
-- `.text` accepted/analysis parity: `0x12580` bytes on both sides
-- `datacmp` 0 issues, `verexp` empty, 6/6 vtables 100%
+- `Accuracy: 96.02%`, `Progress: 96.02%`
+- `.text` accepted/analysis parity: `0x12570` bytes on both sides
+- `datacmp` 359 variables / 0 issues, `verexp` empty, 6/6 vtables 100%
 - C4715 is expected for `SendTargetEvent` (reference leaves EAX unchanged on non-return paths); existing `h_mapui.cpp` C4244 warnings remain
 
 ## `NAVIGATOR::DrawMap` 70.58% -> 81.11% (2026-12-27)
@@ -601,7 +601,7 @@ frame/register split without adding dead locals (forbidden). No missing branch,
 handler or body remains; the row is **73.64%** with the remaining difference a
 VC6 register/stack-slot allocation tie.
 
-## `NAVIGATOR_MAP::LineClear` 38.40% -> 62.60% (functional identity pass, 2026-12-25)
+## `NAVIGATOR_MAP::LineClear` 38.40% -> 62.60% -> 75.61% (2026-12-25 / 2026-12-27)
 
 Checked `0x1000BBA0` against `ref/rea/ida/NAVIGATOR/asm/1000BBA0.asm`,
 `ref/rea/ida/NAVIGATOR/pseudocode/functions/1000BBA0.c` and the Ghidra dump.
@@ -624,15 +624,27 @@ Source changes recovered from the reference instruction selection and liveness:
    roles (`EBP=errorX`, `ECX=errorY`, `ESI=steps`, `EDI=sampleX`) and the
    reference acceptance/loop shape (`62.60%`).
 
-Residue: the reference frame is `0x1c` (7 locals, including a local slot for
-`stepX`/`curY` and a dead prologue store of `x0` at `[esp+0x24]`); ours is
-`0x14` and reuses argument stack slots for `iter`/`stepX`/`curY`/`width`,
-with corresponding stack-slot offsets and prologue/store scheduling
-differences. No missing branch, handler, or body remains; the row is **62.60%**
-with the remaining difference a VC6 register/stack-slot allocation residue.
-Module measured Accuracy **89.39%**, Progress **89.39%**, Implemented
-**100.00% (97/97)**, `.text` parity `0x125c0`, `datacmp` 362 variables / 0
-issues, `verexp` empty, 6/6 vtables 100%.
+4. Source-order pass: move `int stepX = ...;` ahead of `int curY = y0;`.
+   The initializers are side-effect-free and independent, so functional
+   identity is unchanged, but VC6's global register coloring/scheduling now
+   reproduces the reference EBP=errorX / ECX=errorY / EDI=this roles and most
+   of the body instruction stream. An exhaustive probe over all 1056
+   dependency-respecting permutations of the eight prologue initializers
+   confirmed this is the best order; equivalent loop/expression rewrites
+   generate the same code. The row rises **62.60% -> 75.61%** (+13.01), module
+   Accuracy/Progress **96.02%**, Implemented **100.00% (97/97)**,
+   `.text` parity `0x12570`, `datacmp` 359 variables / 0 issues, `verexp`
+   empty, 6/6 vtables 100%.
+
+Residue: the reference frame is `0x1c` (seven slots: five matching local slots
+plus a `curY` local and a dead prologue store of `x0` at `[esp+0x24]`); ours is
+`0x14` with `stepX`/`curY`/width in reused argument slots, `x0` reloaded from
+its argument slot instead of kept in EBX, `absDx` in EBX instead of ECX, and a
+redundant loop-entry `test esi,esi; jle` before `sampleX` bounds. The
+canonical `?LineClear@NAVIGATOR_MAP@@QAEHHHHH@Z` symbol and four-int signature
+were rechecked against callers and annotations; the reference has no strings
+naming the method or parameters. No missing branch, handler, call, or statement
+remains; the residual difference is VC6 register/stack-slot allocation.
 
 ## `NAVIGATOR_MAP::NextDir` 39.66% -> 100.00% (2026-12-25)
 
@@ -1994,7 +2006,7 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
 | 0x1000c180 | `FindPath2` | 36.75 | Present: start/end checks, ScanBlock, FindPath3 retry (255), PrunePath loop (16), path bounds. Source-form residue. |
 | 0x10005700 | `NAVIGATOR::f4` | 37.71 | All calls/fields/quad panels/overlays/coordinator present; v76 zeroing, locals and x87 temporary/stack layout still differ from reference. Unresolved source form. |
 | 0x1000bce0 | `LineClearTarget` | 37.74 | Present: bounds-safe sample, target compare, Bresenham accumulators/clamp, return values. Source-form residue. |
-| 0x1000bba0 | `LineClear` | 38.40 | Present: Bresenham setup, center sampling, nonzero obstacle break, 2048 limit and returns. Source-form residue. |
+| 0x1000bba0 | `LineClear` | 75.61 | Present and functionally verified: Bresenham setup, center sampling, nonzero obstacle break, 2048 limit and returns. Source-order pass matched EBP/ECX/EDI roles and most body instructions; residue is VC6 frame/slot allocation (`0x14` vs `0x1c`), EBX roles and the redundant loop-entry test. |
 | 0x1000b550 | `NextDir` | 39.66 | Member of `NAVIGATOR_MAP` (callers pass `this` in ECX); all direction branches, +x/+y/equal cases, turn wrap 7, g_dirs lookup and return. Branch/code layout differs from reference goto. |
 | 0x1000bb10 | `Offscreen` | 42.62 | Present: width/height/halfs, row offset, target test, centered output and returns. Source-form residue. |
 | 0x10006d80 | `NAVIGATOR::BuildMapData` | 43.01 | Header/level-size, texture/no-texture conversion branches, border masks, ReduceMip, mip averaging, writes/cleanup all present. Source-form/register residue. |

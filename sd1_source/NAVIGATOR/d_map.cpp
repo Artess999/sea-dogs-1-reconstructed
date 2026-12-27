@@ -322,8 +322,8 @@ int NAVIGATOR_MAP::LineClear(int x0, int y0, int x1, int y1)
     int dx = x1 - x0;
     int errorX;
     int dy = y1 - y0;
-    int curY = y0;
     int stepX = (dx == 0) ? 0 : (dx > 0 ? 1 : -1);
+    int curY = y0;
     int stepY = (dy == 0) ? 0 : (dy > 0 ? 1 : -1);
     int absDx = abs(dx);
     int absDy = abs(dy);
