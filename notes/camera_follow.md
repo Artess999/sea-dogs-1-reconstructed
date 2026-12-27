@@ -2,7 +2,7 @@
 
 Shared `CVECTOR` definition lives in `COMMON_H/cvector.h` (layout and inline operators shared with the other camera/geometry modules).
 
-Status: **IN PROGRESS** (2026-12-26). `Camera::trace`, both `Camera::ProcessMessage` overloads and sixteen other rows are exact **100.00%** matches; target accuracy is **97.15%**. The remaining residues are `Camera::Execute` (44.06%) and `Camera::Move` (96.07%).
+Status: **IN PROGRESS** (2026-12-27). `Camera::trace`, both `Camera::ProcessMessage` overloads and sixteen other rows are exact **100.00%** matches; target accuracy is **98.94%**. The remaining residues are `Camera::Execute` (81.67%) and `Camera::Move` (96.07%).
 
 `datacmp` **29 variables / 0 issues**; `verexp` empty; all three module tables
 100%; PE structural missed-method audit has no strong structure-only start in
@@ -14,12 +14,12 @@ compiler/source-shape residues, none with missing logic or a missing call.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.15%**, Progress **97.15%**, Implemented **100.00% (21 / 21)** |
-| exact rows | `CVECTOR::CVECTOR` and all module rows at 100% except the two open rows: `Camera::Execute` 44.06, `Camera::Move` 96.07 |
+| `reccmp --nolib` | Accuracy **98.94%**, Progress **98.94%**, Implemented **100.00% (21 / 21)** |
+| exact rows | `CVECTOR::CVECTOR` and all module rows at 100% except the two open rows: `Camera::Execute` 81.67, `Camera::Move` 96.07 |
 | `datacmp --all --verbose` | **29 variables, 0 issues**, all MATCH: 5 function-name strings, 20 `.data` strings (including dead `g_llE`), `g_log`, `g_eventData`, `_TI1H`, `_TI2PAD`; module `.data` block bytes and zero BSS pair match |
 | `verexp` | empty (0 lines, exit 0) |
 | `vtable` | **3 tables, 100%**: `CAMERA_FOLLOW_BASE` `0x1000c0d0`, `Entity` `0x1000c0fc`, `Camera` `0x1000c218` |
-| `.text` | reference `0xae4a`; accepted and analysis builds both **`0xaeca`**; `build_debug_vc6.py --target CAMERA_FOLLOW --skip-build` reports `.text 0xaeca bytes on both sides` |
+| `.text` | reference `0xae4a`; accepted and analysis builds both **`0xae4a`**; `build_debug_vc6.py --target CAMERA_FOLLOW --skip-build` reports `.text 0xae4a bytes on both sides` |
 | toolchain | VS6 **SP3** (`0x0b/8447` module objects x4 = **4 TUs**) + RTM `VC98\LIB`, `/ML`, `/GX-`; `CL.EXE` 12.00.8168, `C1`/`C1XX` 12.00.8472, `C2` 12.00.8447, `LINK` 6.00.8447; fingerprint `LIB-DIFF` (all four `0x0b20ff` module objects match; one ref-only CRT closure entry `0xc1c7b`) |
 | target flags | `tools/recon/targets.json` CAMERA_FOLLOW row unchanged: `["/Od","/Og","/Oi","/Ot","/Oy","/Ob1","/Gs","/Gy","/Ow"]` |
 | annotations lint / catalogue | clean; `ref_inventory --check-catalogue`: `module bodies: 21, marked: 34`, no missing module body |
@@ -44,6 +44,18 @@ compiler/source-shape residues, none with missing logic or a missing call.
   `GetLength` helper fixes the `len`/return-copy slot order; every instruction,
   memory offset, control-flow edge, call, constant and temporary copy layer
   matches (frame `0x1a8`).
+- **`Camera::Execute` normalizers and query loop.** Module-local inline
+  `NormalizeVector(const CVECTOR&)` (explicit `GetLength` + component division)
+  is used for the triangle edge normal, the perpendicular, and the collision
+  candidate direction; `VectorLength(const CVECTOR&)` is used for the post-step
+  squared-distance check. The component operands retain the reference
+  parenthesization (`-((v - e).z)`, `((v - e).x)`), and the look-query loop uses
+  the reference comma condition `while (m_currentPos.z += 0.03f, hitArray != 0)`
+  under the outer non-null guard. This restores the reference frame scale
+  `0x644` and aligns the follow-target block temp offsets; remaining differences
+  are CVECTOR temp-copy/frame layout in the normal/perpendicular blocks, two
+  missing dead `fst` stores on the earlier squared-distance checks, and the
+  query-branch test/increment schedule.
 - **`Camera::ProcessMessage(dword, dword, dword)` exact.** The only residue was the
   `throw 0` catch handler's `push` operand: the reference targets `_TI1H` at
   `0x1000c910`, which had no catalogue marker, so reccmp rendered it
@@ -109,22 +121,21 @@ reference; remaining differences are source-shape local-variable/stack-slot
 layout, CVECTOR temporary/copy counts, and VC6 instruction/register selection.
 No reference call, handler or field write is missing.
 
-1. **`Camera::Execute` 43.50% (ref frame `0x640`, 1585 ins vs ours
-   frame `0x698`, 1609 ins).** Rebuilt the source shape with the reference
-   CVECTOR operators and temporaries: view angles/viewPos construction,
-   reversed the view-scale condition and `lookMode` branch order, inlined
-   `tiltBlend`, removed extra `triCount`/pointer/`seaId`/`limit` locals,
-   restored the reference two-step triangle edge/plane/normal/perp
-   calculations and the existing-position transform operand order, used the
-   reference `<= 1.0f` trace branch layout, the squared-distance `~CVECTOR`
-   checks, the step-loop `offset` local, the shared yaw/pitch target vector,
-   and the positive-first yaw `acos` branch. The call/field/branch semantics
-   match; the remaining residue is stack-slot/frame layout and VC6 `/Og`
-   operand canonicalization (same class as the `Move`/`trace` residues):
-   `frame 0x698 vs 0x640`, register/slot assignment in the triangle and
-   free-camera blocks, and the `m_matrix[8..9] * m_viewDistance` load order
-   in the target-position transform. No call, handler, field or branch is
-   missing.
+1. **`Camera::Execute` 81.67% (ref frame `0x640`, 1580 ins vs ours
+   frame `0x644`, 1593 ins).** Rebuilt the source shape with the reference
+   FE local layout and CVECTOR temporaries: exact 56-locals layout through the
+   catch `error` slot, view angles/viewPos construction, reversed view-scale
+   condition and `lookMode` branch order, inlined `tiltBlend`, removed extra
+   `triCount`/pointer/`seaId`/`limit` locals, two-step triangle
+   edge/plane/normal/perp calculations, reference `<= 1.0f` trace layout,
+   squared-distance `~CVECTOR` checks, step-loop `offset` local, shared
+   yaw/pitch target vector, positive-first yaw `acos` branch, and the
+   `NormalizeVector`/`VectorLength`/comma-loop forms above. The call, field,
+   handler and branch semantics match; remaining residue is CVECTOR
+   temp-copy/frame layout in the normal and perpendicular blocks (+4-byte
+   frame), the two earlier squared-distance checks missing the reference dead
+   `fst` store, and the look-query test/increment instruction schedule. No call,
+   handler, field or branch is missing.
 2. **`Camera::Move` 95.94% (ref frame `0x310`, 641 compared ins vs ours 641
    ins, same frame `0x310`).** All calls (including the single out-of-line
    `CVECTOR` constructor call at `normalDir`), field accesses, branches,
