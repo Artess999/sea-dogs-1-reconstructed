@@ -194,7 +194,7 @@ dword FIRE1::ProcessMessage(LPBYTE pData)
 {
     MESSAGE_HEAD head;
     CVECTOR pos;
-    FIRE1_MESSAGE_CURSOR cursor;
+    MESSAGE_CURSOR_PTR cursor;
 
     if (!pData)
         return 0xFFFFFFFF;
@@ -236,25 +236,25 @@ dword FIRE1::ProcessMessage(LPBYTE pData)
         m_firstNodeHandle = m_renderer->AddLight();
         if (m_firstNodeHandle >= 0)
         {
-            RENDER_NODE_UNION *node = (RENDER_NODE_UNION *)m_renderer->GetLight((dword)m_firstNodeHandle);
+            RENDER_NODE *node = (RENDER_NODE *)m_renderer->GetLight((dword)m_firstNodeHandle);
 
-            node->m_kind = 1;
+            node->kind = 1;
             node->pos = pos;
             node->m_exponent = 1.0f;
             node->m_scale = 3.0f;
-            node->colour = CVECTOR(1.0f, 0.46f, 0.2f);
+            node->color = CVECTOR(1.0f, 0.46f, 0.2f);
         }
 
         m_secondNodeHandle = m_renderer->AddLight();
         if (m_secondNodeHandle >= 0)
         {
             pos.z += 0.7f;
-            m_secondNode = (RENDER_NODE_UNION *)m_renderer->GetLight((dword)m_secondNodeHandle);
-            m_secondNode->m_kind = 2;
+            m_secondNode = (RENDER_NODE *)m_renderer->GetLight((dword)m_secondNodeHandle);
+            m_secondNode->kind = 2;
             m_secondNode->pos = pos;
             m_secondNode->m_exponent = 1.0f;
             m_secondNode->m_scale = 0.8f;
-            m_secondNode->colour = CVECTOR(1.0f, 0.46f, 0.2f);
+            m_secondNode->color = CVECTOR(1.0f, 0.46f, 0.2f);
         }
     }
 

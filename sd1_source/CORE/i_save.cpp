@@ -455,9 +455,9 @@ int LCORE::SaveGame(const char *file)
 
     if (m_selectedPlayer >= 0)
     {
-        CORE_ENV *env = (CORE_ENV *)m_api->GetGameConfig();
+        ENGINE_CONFIG *env = (ENGINE_CONFIG *)m_api->GetGameConfig();
         if (env && m_players[m_selectedPlayer])
-            m_players[m_selectedPlayer]->m_block.flags = env->flags;
+            m_players[m_selectedPlayer]->m_block.flags = env->languageMask;
     }
     memcpy(fileName, g_tempSaveFilePathSave, sizeof(g_tempSaveFilePathSave));
     h = CreateFileA(fileName, 0x40000000u, 1u, 0, 2u, 0x80u, 0);
@@ -766,7 +766,7 @@ int LCORE::LoadGame(const char *file)
     int chunkIndex;
     byte marker;
     int charIndex;
-    CORE_ENV *env;
+    ENGINE_CONFIG *env;
     int childIndex;
     CORE_PLAYER *oldChild;
     int slotIndex;
@@ -819,9 +819,9 @@ int LCORE::LoadGame(const char *file)
         {
             m_selectedPlayer = playerIndex;
             g_action.SetData(m_players[playerIndex], m_players, m_playerCount, (int)m_audio);
-            env = (CORE_ENV *)m_api->GetGameConfig();
+            env = (ENGINE_CONFIG *)m_api->GetGameConfig();
             if (env)
-                env->flags = m_players[playerIndex]->m_block.flags;
+                env->languageMask = m_players[playerIndex]->m_block.flags;
         }
         m_players[playerIndex]->SetNameTables(&g_goodsNames[0][0], &g_itemNames[0][0]);
         CORE_PLAYER *p = m_players[playerIndex];
@@ -1090,10 +1090,10 @@ void LCORE::GetLocationText(CORE_LOCATION *loc, char *out)
     if (len > 0 && name[len - 1] == '_')
         name[len - 1] = 0;
     wsprintfA(locationText, g_locationNameFormat, name);
-    CORE_ENV *env = (CORE_ENV *)m_api->GetGameConfig();
+    ENGINE_CONFIG *env = (ENGINE_CONFIG *)m_api->GetGameConfig();
     if (env)
     {
-        wsprintfA(locationBuffer, g_islandLocationTextFormat, env->lang, locationText);
+        wsprintfA(locationBuffer, g_islandLocationTextFormat, env->language, locationText);
         HANDLE f = CreateFileA(locationBuffer, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
         if (f != (HANDLE)-1)
         {
@@ -1241,10 +1241,10 @@ int LCORE::UpdateLoadingScreen()
 void LCORE::SaveAuto()
 {
     unk_994 = 0;
-    CORE_ENV *env = (CORE_ENV *)m_api->GetGameConfig();
+    ENGINE_CONFIG *env = (ENGINE_CONFIG *)m_api->GetGameConfig();
     if (!env)
         return;
-    if (!(env->flags & 0x20) || m_mode)
+    if (!(env->languageMask & 0x20) || m_mode)
         return;
     if (!strlen(m_slots[0].name))
         return;

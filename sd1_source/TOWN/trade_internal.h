@@ -30,7 +30,7 @@ static int *TradeGoldPtr()
 
 static const char *TradeGameLanguage()
 {
-    return reinterpret_cast<TOWN_GAME_INFO *>(g_gameInfo)->m_name;
+    return reinterpret_cast<ENGINE_CONFIG *>(g_gameInfo)->language;
 }
 
 static void PlayTradeSound(const char *name)

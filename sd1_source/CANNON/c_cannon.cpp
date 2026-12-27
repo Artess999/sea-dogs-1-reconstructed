@@ -110,18 +110,18 @@ dword CANNON::Init(void *api)
         int skillKeyIndex = m_world.FindSkill(g_strReloadspeed);
         if (skillKeyIndex >= 0)
         {
-            m_reloadUpgrade = m_world.m_skills[skillKeyIndex].upgradePerPoint;
-            m_reloadMin = m_world.m_skills[skillKeyIndex].minValue;
+            m_reloadUpgrade = m_world.m_skills[skillKeyIndex].m_upgradePerPoint;
+            m_reloadMin = m_world.m_skills[skillKeyIndex].m_minValue;
         }
         skillKeyIndex = m_world.FindSkill(g_strAccuracy);
         if (skillKeyIndex >= 0)
-            m_accuracyUpgrade = m_world.m_skills[skillKeyIndex].upgradePerPoint;
+            m_accuracyUpgrade = m_world.m_skills[skillKeyIndex].m_upgradePerPoint;
         skillKeyIndex = m_world.FindSkill(g_strCoordination);
         if (skillKeyIndex >= 0)
         {
-            m_coordinationUpgrade = m_world.m_skills[skillKeyIndex].upgradePerPoint;
-            m_coordinationMin = m_world.m_skills[skillKeyIndex].minValue;
-            m_coordinationMax = m_world.m_skills[skillKeyIndex].maxValue;
+            m_coordinationUpgrade = m_world.m_skills[skillKeyIndex].m_upgradePerPoint;
+            m_coordinationMin = m_world.m_skills[skillKeyIndex].m_minValue;
+            m_coordinationMax = m_world.m_skills[skillKeyIndex].m_maxValue;
         }
         LoadWeaponTypes();
         return 1;
@@ -147,7 +147,7 @@ dword CANNON::ProcessMessage(LPBYTE pMData)
         if (!pMData)
             return 0;
 
-        CANNON_MESSAGE_CURSOR payloadIterator;
+        MESSAGE_CURSOR_PTR payloadIterator;
         payloadIterator.words = &((MESSAGE_CURSOR *)pMData)->head.id;
         MESSAGE_HEAD messageHead = *(MESSAGE_HEAD *)payloadIterator.words;
         payloadIterator.words += 4;

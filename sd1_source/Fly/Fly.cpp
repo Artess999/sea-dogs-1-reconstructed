@@ -112,7 +112,7 @@ dword FLY::ProcessMessage(LPBYTE pData)
         return -1;
 
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
-    FLY_MESSAGE_CURSOR cursor;
+    MESSAGE_CURSOR_PTR cursor;
     cursor.words = &((MESSAGE_CURSOR *)pData)->payload.word.word0;
 
     if (head.type == 0x0E)

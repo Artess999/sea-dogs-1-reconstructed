@@ -196,7 +196,7 @@ int __fastcall RansackFindShipIndex(const void *shipObject)
     const PLAYER *ship = reinterpret_cast<const PLAYER *>(shipObject);
     for (int i = 0; i < g_worldData->m_shipCount; ++i)
     {
-        if (!_strcmpi(g_worldData->m_ships[i].filename, ship->m_ship.m_model))
+        if (!_strcmpi(g_worldData->m_ships[i].m_filename, ship->m_ship.m_model))
             return i;
     }
     return -1;

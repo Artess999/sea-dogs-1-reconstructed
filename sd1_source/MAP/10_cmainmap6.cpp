@@ -173,9 +173,9 @@ void CMainMap::MapSailAndEvent(DWORD DeltaTime, float x, float z)
         float randInterval =
             g_encounterIntervalBase / (((float)(rand() % 0xE) * g_deltaTimeFactor + sumDensity) + g_encounterEpsilon);
         float intervalMultiplier = 1.0f;
-        if ((g_gameInfo->flags & 4) != 0)
+        if ((g_gameInfo->languageMask & 4) != 0)
             intervalMultiplier = 3.0f;
-        if ((g_gameInfo->flags & 8) != 0)
+        if ((g_gameInfo->languageMask & 8) != 0)
             intervalMultiplier = 1.5f;
         randInterval *= intervalMultiplier;
         int initial = 1;
@@ -213,7 +213,7 @@ void CMainMap::MapSailAndEvent(DWORD DeltaTime, float x, float z)
                 {
                     nationIndex = rand() % (g_worldData.m_nationCount - 1);
                 } while (nationIndex == 1 && 1 < g_worldData.m_nationCount);
-                sprintf(textBuf, g_armadaNationTemplate, g_worldData.m_nations[nationIndex].name);
+                sprintf(textBuf, g_armadaNationTemplate, g_worldData.m_nations[nationIndex].m_name);
                 g_path->ResolveTemplate(textBuf);
                 int shipTotal = rand() % 6 + 7;
                 sprintf(msgText, m_armadaLabel, textBuf, shipTotal);
@@ -234,7 +234,7 @@ void CMainMap::MapSailAndEvent(DWORD DeltaTime, float x, float z)
                 {
                     nationIndex = rand() % (g_worldData.m_nationCount - 1);
                 } while (nationIndex == 1 && 1 < g_worldData.m_nationCount);
-                sprintf(textBuf, g_fleetNationTemplate, g_worldData.m_nations[nationIndex].name);
+                sprintf(textBuf, g_fleetNationTemplate, g_worldData.m_nations[nationIndex].m_name);
                 g_path->ResolveTemplate(textBuf);
                 sprintf(msgText, m_fleetLabel, textBuf);
                 ProcessPattern(0, nationIndex, rand() % 3 + 0x10);
@@ -266,9 +266,9 @@ void CMainMap::MapSailAndEvent(DWORD DeltaTime, float x, float z)
             if (nationIndex == 1)
             {
                 int threshold = 0;
-                if ((g_gameInfo->flags & 4) != 0)
+                if ((g_gameInfo->languageMask & 4) != 0)
                     threshold = 200;
-                if ((g_gameInfo->flags & 8) != 0)
+                if ((g_gameInfo->languageMask & 8) != 0)
                     threshold = 110;
                 if (MapPlayerNation() == 1)
                     threshold += 40;
@@ -299,9 +299,9 @@ void CMainMap::MapSailAndEvent(DWORD DeltaTime, float x, float z)
             else
             {
                 int threshold = 0;
-                if ((g_gameInfo->flags & 4) != 0)
+                if ((g_gameInfo->languageMask & 4) != 0)
                     threshold = 100;
-                if ((g_gameInfo->flags & 8) != 0)
+                if ((g_gameInfo->languageMask & 8) != 0)
                     threshold = 50;
                 int roll = ((int)rand() % 300 > threshold + 30);
                 if (MapPlayerNation() == nationIndex)
@@ -339,9 +339,9 @@ void CMainMap::MapSailAndEvent(DWORD DeltaTime, float x, float z)
                 {
                     strcpy(formatLine, g_warMessageTemplate);
                     g_path->ResolveTemplate(formatLine);
-                    sprintf(textBuf, g_warMessageNation1Template, g_worldData.m_nations[m_patternNations[0]].text);
+                    sprintf(textBuf, g_warMessageNation1Template, g_worldData.m_nations[m_patternNations[0]].m_text);
                     g_path->ResolveTemplate(textBuf);
-                    sprintf(source, g_warMessageNation2Template, g_worldData.m_nations[m_patternNations[1]].text);
+                    sprintf(source, g_warMessageNation2Template, g_worldData.m_nations[m_patternNations[1]].m_text);
                     g_path->ResolveTemplate(source);
                     sprintf(msgText, formatLine, textBuf, source);
                 }
@@ -352,13 +352,13 @@ void CMainMap::MapSailAndEvent(DWORD DeltaTime, float x, float z)
                     sprintf(source, g_attackCountTemplate, shipsFound);
                     g_path->ResolveTemplate(source);
                     sprintf(stageText, formatLine, source);
-                    sprintf(textBuf, g_attackMessageNationTemplate, g_worldData.m_nations[m_patternNations[0]].text);
+                    sprintf(textBuf, g_attackMessageNationTemplate, g_worldData.m_nations[m_patternNations[0]].m_text);
                     g_path->ResolveTemplate(textBuf);
                     sprintf(msgText, stageText, textBuf);
                 }
                 else
                 {
-                    sprintf(textBuf, g_shipMessageNationTemplate, g_worldData.m_nations[m_patternNations[0]].text);
+                    sprintf(textBuf, g_shipMessageNationTemplate, g_worldData.m_nations[m_patternNations[0]].m_text);
                     g_path->ResolveTemplate(textBuf);
                     strcpy(formatLine, g_shipMessageTemplate);
                     g_path->ResolveTemplate(formatLine);

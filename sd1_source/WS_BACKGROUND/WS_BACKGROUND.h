@@ -9,14 +9,6 @@
 #include "service.h"
 
 // Typed cursor over the message payload starting at message->reserved.
-union WS_BACKGROUND_MESSAGE_CURSOR
-{
-    dword *words;
-    float *floats;
-    char *text;
-    MESSAGE_PAYLOAD_RECT *rectPayload;
-};
-
 #include "ws_background_types.h"
 
 #endif

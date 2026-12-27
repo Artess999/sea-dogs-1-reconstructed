@@ -10,12 +10,6 @@
 
 // Typed cursor over the type 0x0E payload starting at message->reserved:
 // three floats (x, y, z).
-union FIRE2_MESSAGE_CURSOR
-{
-    dword *words;
-    float *floats;
-};
-
 // Fire2.dll: the candle flame. Object 0x184 - the same 0x158 base prefix FIRE
 // uses (position at +0x140, direction at +0x14C), then the two flame textures,
 // the frame counters and the api/service pair at +0x17C/+0x180. The factory

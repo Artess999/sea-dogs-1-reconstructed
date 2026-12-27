@@ -16,7 +16,7 @@ INTRO_TEXTBOX::~INTRO_TEXTBOX()
 }
 
 int INTRO_TEXTBOX::Setup(dword controlId, RECT *rect, const char *fontName, int fontSize, dword surface,
-                         INTRO_NOTIFY callback, void *user)
+                         UI_NOTIFY callback, void *user)
 {
     m_tag = controlId;
     m_flags = 0x10;

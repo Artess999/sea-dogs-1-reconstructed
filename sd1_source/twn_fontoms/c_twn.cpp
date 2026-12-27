@@ -95,7 +95,7 @@ dword TWN_FONTOMS::ProcessMessage(LPBYTE pData)
         return (dword)pData;
 
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
-    TWN_FONTOMS_MESSAGE_CURSOR cursor;
+    MESSAGE_CURSOR_PTR cursor;
     cursor.words = &((MESSAGE_CURSOR *)pData)->payload.word.word0;
     if (head.type == 0x7E9)
     {

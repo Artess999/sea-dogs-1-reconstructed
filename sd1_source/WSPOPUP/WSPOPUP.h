@@ -135,13 +135,6 @@ public:
 };
 
 // Typed cursor over the message payload starting at message->reserved.
-union WSPOPUP_MESSAGE_CURSOR
-{
-    dword *words;
-    RECT_F *rect;
-    char *bytes;
-};
-
 // The popup list entity. 0x4434 bytes.
 class WSPOPUP : public Entity
 {

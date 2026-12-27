@@ -8,12 +8,6 @@
 #include "service.h"
 
 // Typed cursor over the 0x0E payload starting at message->reserved.
-union EXP_PIECE_MESSAGE_CURSOR
-{
-    dword *words;
-    float *floats;
-};
-
 // The vapi event entries (0xB4/0xB8/0xBC) take the interface pointer as their
 // first stack argument and a printf-style format.
 

@@ -243,14 +243,14 @@ void SHIP_EDITOR::OnControlChanged(dword control, dword value, dword arg)
     if (control == (dword)m_shipTypeSpin)
     {
         m_selectedShipIndex = (int)value;
-        GAME_EDITOR_SHIP *ship = &g_world.m_ships[value];
+        GAME_SHIP *ship = &g_world.m_ships[value];
         sprintf(textBuffer, g_strFormatS_15, ship->m_type);
         (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38B, control, 0xFFFFFFFF, g_strFormatS_16, strlen(textBuffer) + 1,
                                       textBuffer);
-        (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x0D, m_crewSpin, 0xFFFFFFFF, g_strFormatLll_0, ship->m_maxCrew,
-                                      ship->m_minCrew, ship->m_maxCrew);
-        (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x0D, m_hullSpin, 0xFFFFFFFF, g_strFormatLll_1, ship->m_hitPoint, 0,
-                                      ship->m_hitPoint);
+        (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x0D, m_crewSpin, 0xFFFFFFFF, g_strFormatLll_0, ship->m_maxcrew,
+                                      ship->m_mincrew, ship->m_maxcrew);
+        (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x0D, m_hullSpin, 0xFFFFFFFF, g_strFormatLll_1, ship->m_hitpoint, 0,
+                                      ship->m_hitpoint);
 
         dword flags = (dword)ship->m_weaponType;
         int mode = 0;
@@ -348,8 +348,8 @@ void SHIP_EDITOR::UpdateFromControls()
         (int)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38E, m_playerSkillSpin, 0xFFFFFFFF, 0);
 
     g_shipEditorState.m_state.m_crewValue = (int)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38E, m_crewSpin, 0xFFFFFFFF, 0);
-    g_shipEditorState.m_state.m_maxCrew = g_world.m_ships[m_selectedWorldShip].m_maxCrew;
-    g_shipEditorState.m_state.m_minCrew = g_world.m_ships[m_selectedWorldShip].m_minCrew;
+    g_shipEditorState.m_state.m_maxCrew = g_world.m_ships[m_selectedWorldShip].m_maxcrew;
+    g_shipEditorState.m_state.m_minCrew = g_world.m_ships[m_selectedWorldShip].m_mincrew;
     g_shipEditorState.m_state.m_crewRatio =
         (float)g_shipEditorState.m_state.m_crewValue / (float)g_shipEditorState.m_state.m_maxCrew;
 
@@ -371,7 +371,7 @@ void SHIP_EDITOR::UpdateFromControls()
     g_shipEditorState.m_state.m_weaponType =
         (int)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38E, m_weaponSpin, 0xFFFFFFFF, 0);
     g_shipEditorState.m_state.m_hullValue = (int)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38E, m_hullSpin, 0xFFFFFFFF, 0);
-    g_shipEditorState.m_state.m_hitPoints = g_world.m_ships[m_selectedWorldShip].m_hitPoint;
+    g_shipEditorState.m_state.m_hitPoints = g_world.m_ships[m_selectedWorldShip].m_hitpoint;
     g_shipEditorState.m_state.m_hullRatio =
         (float)g_shipEditorState.m_state.m_hullValue / (float)g_shipEditorState.m_state.m_hitPoints;
 
@@ -448,7 +448,7 @@ void SHIP_EDITOR::LoadShip(const char *name)
     int shipIndex = 0;
     if (g_world.m_shipCount > 0)
     {
-        GAME_EDITOR_SHIP *ship = g_world.m_ships;
+        GAME_SHIP *ship = g_world.m_ships;
         while (1)
         {
             if (_strcmpi(ship->m_filename, g_shipEditorState.m_state.shipFile) == 0)
@@ -502,7 +502,7 @@ dword SHIP_EDITOR::ProcessMessage(LPBYTE pData)
         return 0;
 
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
-    SHIP_EDITOR_MESSAGE_CURSOR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
+    MESSAGE_CURSOR_PTR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
     switch (head.type)
     {
         case 0x38D:

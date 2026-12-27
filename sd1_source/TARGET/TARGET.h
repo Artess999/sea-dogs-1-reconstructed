@@ -181,7 +181,7 @@ public:
     int m_cannonCount;               // +0x270A8
     GAME_NATION m_nations[5];        // +0x270AC .. +0x275E7
     int m_nationCount;               // +0x275E8
-    GAME_ISLAND_VIEW m_islands[48];  // +0x275EC .. +0x2AB2B
+    GAME_ISLAND m_islands[48];       // +0x275EC .. +0x2AB2B
     int m_islandCount;               // +0x2AB2C
     dword unk_2AB30;                 // +0x2AB30
     dword unk_2AB34;                 // +0x2AB34

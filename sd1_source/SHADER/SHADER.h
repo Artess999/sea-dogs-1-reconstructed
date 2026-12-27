@@ -9,12 +9,6 @@
 #include "sound_api.h"
 
 // Cursor over the MESSAGE reserved payload words.
-union SHADER_MESSAGE_CURSOR
-{
-    dword *words;
-    MESSAGE_PAYLOAD *payload;
-};
-
 // SHADER_BASE: the value holder and the second half of the fade protocol. The
 // class declares no destructor, so the shared Entity ??_G serves both tables
 // and the derived class's destructor goes straight to the Entity vptr.

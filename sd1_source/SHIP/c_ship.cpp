@@ -36,7 +36,7 @@ static inline double ShipDateValue(SHIP_DATE_PAYLOAD *date)
 // ---------------------------------------------------------------------------
 // SHIP::Init(void * api)  -- reference 0x10003bc0 (1250 bytes)
 // Notes:
-//  - All referenced SHIP/SHIP_STATE/VAPI/SHIP_IDF/SHIP_PATH/SHIP_GAME_INFO_LAYOUT
+//  - All referenced SHIP/SHIP_STATE/VAPI/SHIP_IDF/SHIP_PATH/ENGINE_CONFIG
 //    fields and methods already exist in SHIP.h with the names used below.
 //  - Reference uses the automatic SHIP_IDF destructor at the end of the local
 //    scope (sub_10003050, which closes the handle and frees the index buffers).
@@ -112,7 +112,7 @@ dword SHIP::Init(void *apiPtr)
     m_coordinator = (COORDINATOR_API *)m_api->GetEntity(m_api->FindEntityByName(g_strEntityNameCoordinator_0, 0));
     m_spawnSettleCounter = 0;
 
-    SHIP_GAME_INFO_LAYOUT *env = (SHIP_GAME_INFO_LAYOUT *)m_api->GetGameConfig();
+    ENGINE_CONFIG *env = (ENGINE_CONFIG *)m_api->GetGameConfig();
     if (!env)
         return 0;
 

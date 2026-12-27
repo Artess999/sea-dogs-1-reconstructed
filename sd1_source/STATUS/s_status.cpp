@@ -1,3 +1,4 @@
+#include "engine_config.h"
 #include <windows.h>
 #include "log.h"
 #include "api2d.h"
@@ -90,8 +91,8 @@ dword STATUS::Init(void *__api)
         SetRenderScale(g_scaleXBase, g_scaleYBase);
         SetCurrentSurface((dword)g_mainSurface);
 
-        g_localeInfo = (GAME_INFO *)g_api->GetGameConfig();
-        const char *lang = g_localeInfo ? g_localeInfo->m_language : g_strEnglish;
+        g_localeInfo = (ENGINE_CONFIG *)g_api->GetGameConfig();
+        const char *lang = g_localeInfo ? g_localeInfo->language : g_strEnglish;
         strcpy(g_languageName, lang);
 
         char buffer[256];
@@ -102,7 +103,7 @@ dword STATUS::Init(void *__api)
             return 0;
         }
 
-        g_path = new STATUS_PATH(buffer, g_emptyPathDir, g_localeInfo ? g_localeInfo->m_language : g_strEnglish_0);
+        g_path = new STATUS_PATH(buffer, g_emptyPathDir, g_localeInfo ? g_localeInfo->language : g_strEnglish_0);
         g_path->GetValue(g_strCommon_0, g_strIniPathKey, g_texturePath);
         const char *cursor = g_path->GetString(g_strCommon_1, g_strCursor);
         m_cursorImage = LoadCachedImage(cursor, g_texturePath);

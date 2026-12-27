@@ -1,3 +1,4 @@
+#include "engine_config.h"
 #include <windows.h>
 #include "ui_types.h"
 #include "game_data.h"
@@ -567,7 +568,7 @@ void CSChest::NewInventorySelect(long clikstr)
             }
             try
             {
-                sprintf(fileName, g_strResourceTextsGoodsItemsTxt, g_localeInfo->m_language, item->m_description);
+                sprintf(fileName, g_strResourceTextsGoodsItemsTxt, g_localeInfo->language, item->m_description);
             }
             catch (int errorCode)
             {
@@ -703,7 +704,7 @@ void CSChest::DrawInventory()
             }
             int itemIndex = m_inventoryItems[i];
             GAME_ITEM *item = &g_data->m_items[itemIndex];
-            sprintf(buffer, g_strResourceTextsGoodsItemsNme, g_localeInfo->m_language, item->m_description);
+            sprintf(buffer, g_strResourceTextsGoodsItemsNme, g_localeInfo->language, item->m_description);
             STATUS_LoadTextFromFile(buffer, source, 0x100);
             STATUS_DrawText(g_uiFont, m_editInventory->m_fontName, m_editInventory->m_fontSize, m_canvasSurface, x, y,
                             0, 1, m_editInventory->m_color, g_strFormatStr_6, source);

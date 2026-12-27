@@ -125,7 +125,7 @@ dword WS_SPIN::ProcessMessage(LPBYTE pData)
         return 0xFFFFFFFF;
 
     MESSAGE_HEAD msg = ((MESSAGE_CURSOR *)pData)->head;
-    WS_SPIN_MESSAGE_CURSOR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
+    MESSAGE_CURSOR_PTR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
     dword idOffset = (dword)(msg.id - 16);
 
     switch ((long)msg.type)
@@ -182,8 +182,8 @@ dword WS_SPIN::ProcessMessage(LPBYTE pData)
 
         case 0x387:
             unk_CC = 0;
-            m_rect = cursor.rect->rect;
-            m_screenRect = cursor.rect->rect;
+            m_rect = cursor.rectPayload->rect;
+            m_screenRect = cursor.rectPayload->rect;
 
             m_screenRect.left = m_screenRect.left * (float)m_screenW;
             m_screenRect.right = m_screenRect.right * (float)m_screenW;

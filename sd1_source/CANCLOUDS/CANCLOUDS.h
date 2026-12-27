@@ -33,12 +33,6 @@ struct CANCLOUDS_PARTICLE
 
 // Typed cursor over the 0x0E payload starting at message->reserved: x, y, z,
 // radius and angle.
-union CANCLOUDS_MESSAGE_CURSOR
-{
-    dword *words;
-    float *floats;
-};
-
 // Stack storage for the copied message head. The reference keeps the angle in
 // the dead head.type word after the type test, so the angle view shares that
 // 4-byte field of the 16-byte head frame object.

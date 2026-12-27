@@ -15,12 +15,6 @@
 // reserved word at +0x10, three floats at +0x14, one gap word and three more
 // floats at +0x24. Type 0x1A hands the caller the second float (pos.y); type
 // 0x1B copies the two three-float blocks.
-union MODEL_MESSAGE_CURSOR
-{
-    dword *words;
-    float *floats;
-};
-
 class MODEL_BASE : public Entity
 {
 public:

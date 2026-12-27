@@ -12,23 +12,8 @@
 // ---------------------------------------------------------------------------
 // size 0x1D0
 
-// ---------------------------------------------------------------------------
-// 0x16C-byte key-control row descriptor filled by 0x10007AB0.
-// Same layout as MENU_CONTROL_ENTRY in w_controls.h.
-// ---------------------------------------------------------------------------
-struct MENU_CONTROL_FORMAT
-{
-    char text[0x100];     // +0x000
-    RECT rect;            // +0x100
-    int x;                // +0x110
-    int y;                // +0x114
-    char fontName[0x40];  // +0x118 .. +0x157
-    int fontSize;         // +0x158
-    int flags;            // +0x15C
-    dword color;          // +0x160 default 0x63CEFF
-    int code;             // +0x164
-    int key;              // +0x168
-};  // size 0x16C
+// 0x16C-byte key-control row descriptor filled by 0x10007AB0 is
+// MENU_CONTROL_ENTRY (w_controls.h).
 
 // ---------------------------------------------------------------------------
 // Output descriptor written by 0x10007EF0 (edit box layout).

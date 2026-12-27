@@ -1,6 +1,7 @@
 #include "MENU.h"
 #include "ui_types.h"
 #include "MENU_menu.h"
+#include "w_controls.h"
 #include "MENU_2d.h"
 #include "MENU_font.h"
 #include "MENU_path.h"
@@ -773,7 +774,7 @@ int __fastcall CreateLayoutButton(const char *app, const char *key, int surface,
 // 0x10007AB0: parse a 0x16C-byte key-control entry.
 int __fastcall ParseControlEntry(const char *app, const char *key, void *out)
 {
-    MENU_CONTROL_FORMAT *controlFormat = (MENU_CONTROL_FORMAT *)out;
+    MENU_CONTROL_ENTRY *controlFormat = (MENU_CONTROL_ENTRY *)out;
     const char *xToken = 0;
     const char *yToken = 0;
     int scaleFlag = 1;
@@ -890,7 +891,7 @@ int __fastcall ParseControlEntry(const char *app, const char *key, void *out)
 
     found = FindLayoutToken(layout, g_strKey);
     if (found)
-        sscanf(found, g_strFormatInt_21, &controlFormat->key);
+        sscanf(found, g_strFormatInt_21, &controlFormat->keyIndex);
 
     sscanf(xToken, g_strFormatInt_22, &rawX);
     sscanf(yToken, g_strFormatInt_23, &rawY);

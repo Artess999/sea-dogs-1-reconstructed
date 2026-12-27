@@ -1,3 +1,4 @@
+#include "engine_config.h"
 #include <windows.h>
 #include "message.h"
 #include "game_data.h"
@@ -166,12 +167,12 @@ dword INTRODUCTION::Execute(dword delta)
             m_api->Send_Command(0x11, 0, 0, g_strS, (dword)strlen(g_strNone_2) + 1, (dword)g_strNone);
             m_api->SetupCursor(2, 0);
             m_dispatch->Send_Command(0xBBE, 5, 0, 0);
-            if ((((GAME_INFO *)m_api->GetGameConfig())->m_aliasing & 1) != 0)
+            if ((((ENGINE_CONFIG *)m_api->GetGameConfig())->antialiasMode & 1) != 0)
                 m_renderApi->SetRenderState(RENDER_STATE_ANTIALIAS, RENDER_ANTIALIAS_SORTINDEPENDENT);
         }
         if (m_state == 1)
         {
-            if ((((GAME_INFO *)m_api->GetGameConfig())->m_aliasing & 1) != 0)
+            if ((((ENGINE_CONFIG *)m_api->GetGameConfig())->antialiasMode & 1) != 0)
                 m_renderApi->SetRenderState(RENDER_STATE_ANTIALIAS, RENDER_ANTIALIAS_NONE);
             m_api->SetupCursor(2, 0);
             int sumR = 0;
@@ -425,12 +426,12 @@ dword INTRODUCTION::ProcessMessage(dword msg, dword wParam, dword lParam)
 
 char *INTRODUCTION::LoadTextResource(const char *name)
 {
-    GAME_INFO *gi = (GAME_INFO *)m_api->GetGameConfig();
+    ENGINE_CONFIG *gi = (ENGINE_CONFIG *)m_api->GetGameConfig();
     if (!gi)
         return 0;
 
     char Buffer[512];
-    sprintf(Buffer, g_strResourceTextsLangFile, gi->m_language, name);
+    sprintf(Buffer, g_strResourceTextsLangFile, gi->language, name);
     HANDLE h = CreateFileA(Buffer, GENERIC_READ, 0, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (h == INVALID_HANDLE_VALUE)
         return 0;

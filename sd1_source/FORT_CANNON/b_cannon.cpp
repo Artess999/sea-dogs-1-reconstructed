@@ -119,11 +119,11 @@ dword FORT_CANNON::Init(void *api)
     if (m_explosionId == -1)
         m_explosionId = (long)m_api->CreateEntityDefault(g_strExplosionX_2, 45, 0);
 
-    FORT_CANNON_GAMEINFO *game = (FORT_CANNON_GAMEINFO *)m_api->GetGameConfig();
+    ENGINE_CONFIG *game = (ENGINE_CONFIG *)m_api->GetGameConfig();
     if (!game)
         return 0;
 
-    m_path = new FORT_CANNON_PATH(&g_defaultStrings[8], &g_defaultStrings[4], game->name);
+    m_path = new FORT_CANNON_PATH(&g_defaultStrings[8], &g_defaultStrings[4], game->language);
     return m_path != 0;
 }
 
@@ -167,15 +167,15 @@ dword FORT_CANNON::ProcessMessage(LPBYTE pData)
         return 0;
 
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
-    FORT_CANNON_MESSAGE_CURSOR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
+    MESSAGE_CURSOR_PTR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
     switch ((int)head.type)
     {
         case 0x0E:
         {
             cursor.words += 2;
-            CVECTOR pos = *cursor.vectors++;
+            CVECTOR pos = *cursor.vecs++;
             dword extra = *cursor.words++;
-            CVECTOR angles = *cursor.vectors;
+            CVECTOR angles = *cursor.vecs;
             if (!m_fort)
                 m_destroyed = 1;
             SpawnShot(pos, angles, extra);
@@ -224,15 +224,15 @@ dword FORT_CANNON::ProcessMessage(LPBYTE pData)
         {
             float damage = *cursor.floats;
             cursor.words += 2;
-            CVECTOR pos = *cursor.vectors++;
+            CVECTOR pos = *cursor.vecs++;
             dword targetId = cursor.words[0];
             dword sourceId = cursor.words[1];
-            FORT_CANNON_GAMEINFO *game = (FORT_CANNON_GAMEINFO *)m_api->GetGameConfig();
+            ENGINE_CONFIG *game = (ENGINE_CONFIG *)m_api->GetGameConfig();
             if (game)
             {
-                if (game->flags & 4)
+                if (game->languageMask & 4)
                     damage = damage + damage;
-                else if (game->flags & 8)
+                else if (game->languageMask & 8)
                     damage = damage * 1.5f;
             }
             ApplyDamage(damage, pos, sourceId, targetId);
@@ -254,7 +254,7 @@ dword FORT_CANNON::ProcessMessage(LPBYTE pData)
         }
         case 0xCA00:
         {
-            **cursor.outSlot = &m_shots[0];
+            **reinterpret_cast<FORT_CANNON_SHOT ***>(cursor.pointers) = &m_shots[0];
             return m_shotCount;
         }
         case 0xCACC:

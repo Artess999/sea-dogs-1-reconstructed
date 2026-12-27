@@ -125,7 +125,7 @@ dword CINEMASUN::ProcessMessage(LPBYTE pData)
             if (head.id == sizeof(CINEMASUN_COMPACT_STATE))
             {
                 CINEMASUN_COMPACT_STATE *state = (CINEMASUN_COMPACT_STATE *)payload;
-                CINEMASUN_PRESET *current = &m_current;
+                WEATHER_PRESET *current = &m_current;
 
                 memset(current, 0, sizeof(*current));
                 memcpy(current, state, 0x128);

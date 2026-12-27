@@ -1,3 +1,4 @@
+#include "engine_config.h"
 #include <windows.h>
 #include "game_data.h"
 #include <stdio.h>
@@ -167,13 +168,13 @@ void CSShip::Init()
 
         for (int iShipName = 0; iShipName < g_data->m_shipCount; ++iShipName)
         {
-            sprintf(buffer, g_strResourceTextsGoodsShipsNme, g_localeInfo->m_language,
+            sprintf(buffer, g_strResourceTextsGoodsShipsNme, g_localeInfo->language,
                     g_data->m_ships[iShipName].m_filename);
             STATUS_LoadTextFromFile(buffer, m_shipTypeNames[iShipName].m_name, 0x40);
         }
         for (int iShipDesc = 0; iShipDesc < g_data->m_shipCount; ++iShipDesc)
         {
-            sprintf(buffer, g_strResourceTextsGoodsShipsTxt, g_localeInfo->m_language,
+            sprintf(buffer, g_strResourceTextsGoodsShipsTxt, g_localeInfo->language,
                     g_data->m_ships[iShipDesc].m_filename);
             STATUS_LoadTextFromFile(buffer, m_shipDesc[iShipDesc], 0x200);
         }

@@ -9,12 +9,6 @@
 #include "service.h"
 
 // Typed cursor over the 0x0E payload starting at message->reserved.
-union LFLARE_MESSAGE_CURSOR
-{
-    dword *words;
-    float *floats;
-};
-
 // l_flare.dll: a lens-flare entity. Init loads the four lensflareN.tf
 // textures and copies the 17-entry flare layout table; ProcessMessage type
 // 0x0E stores the sun position; Realize converts the millisecond delta;

@@ -92,7 +92,7 @@ dword FIRE::ProcessMessage(LPBYTE pData)
 
     if (head.type == 0x0E)
     {
-        FIRE_MESSAGE_CURSOR cursor;
+        MESSAGE_CURSOR_PTR cursor;
         cursor.words = &((MESSAGE_CURSOR *)pData)->payload.word.word0;
 
         m_ownerId = *cursor.words++;

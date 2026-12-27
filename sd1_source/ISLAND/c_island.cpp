@@ -1,3 +1,4 @@
+#include "engine_config.h"
 #include <windows.h>
 #include "message.h"
 #include "game_data.h"
@@ -74,11 +75,11 @@ dword ISLAND::Init(void *apiArg)
     m_worldFort = (ISLAND_FORT_DATA *)((VAPI *)m_api->GetCoreInterface(-1))->Send_Message(3013, 0, 0xFFFFFFFF, 0);
     m_fortIndex = -1;
 
-    GAME_INFO *gameInfo = (GAME_INFO *)m_api->GetGameConfig();
+    ENGINE_CONFIG *gameInfo = (ENGINE_CONFIG *)m_api->GetGameConfig();
     if (!gameInfo)
         return 0;
 
-    m_path = new ISLAND_PATH(&g_defaultStrings[20], &g_defaultStrings[16], gameInfo->m_language);
+    m_path = new ISLAND_PATH(&g_defaultStrings[20], &g_defaultStrings[16], gameInfo->language);
     return m_path != 0;
 }
 
@@ -113,7 +114,7 @@ dword ISLAND::ProcessMessage(dword, dword, dword)
 dword ISLAND::ProcessMessage(LPBYTE pData)
 {
     MESSAGE_HEAD head;
-    ISLAND_MESSAGE_CURSOR cursor;
+    MESSAGE_CURSOR_PTR cursor;
     int msgType;
     int intValue;
     dword payloadA[3];

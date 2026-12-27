@@ -4,8 +4,8 @@
 #include <windows.h>
 #include "d_types.h"
 
-// Row position rectangle shared by the WS controls (same 0x10 layout as RECT_F).
-typedef RECT_F WS_POS;
+// UI notification callback shared by the UI controls and the introduction text box.
+typedef void(__fastcall *UI_NOTIFY)(void *sender, dword user);
 
 // One wrapped text line shared by the in-game UI controls.
 struct TEXT_LINE

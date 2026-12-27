@@ -603,7 +603,7 @@ dword WS_LIST::ProcessMessage(LPBYTE pData)
         return 0xFFFFFFFF;
 
     MESSAGE_HEAD msg = ((MESSAGE_CURSOR *)pData)->head;
-    WS_LIST_MESSAGE_CURSOR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
+    MESSAGE_CURSOR_PTR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
 
     switch ((long)msg.type)
     {

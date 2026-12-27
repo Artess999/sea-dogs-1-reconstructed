@@ -12,12 +12,6 @@
 
 // Typed cursor over the type 0x0E payload starting at message->reserved:
 // position, radius, height and angle.
-union FIRE1_MESSAGE_CURSOR
-{
-    dword *words;
-    float *floats;
-};
-
 // FIRE1.dll: the two-triangle "fire2.tf" flame with two attached nodes and a
 // "fire_tn" sound. Object 0x1A0 - the shared 0x158 base prefix, then the
 // texture/frame/handles clock, the two node handles, the sound handle, the
@@ -105,7 +99,7 @@ public:
     float m_height;            // +0x184 height from message
     float m_offsetX;           // +0x188 x offset from radius/angle
     float m_offsetZ;           // +0x18C z offset from radius/angle
-    RENDER_NODE_UNION *m_secondNode;  // +0x190 second node pointer
+    RENDER_NODE *m_secondNode;  // +0x190 second node pointer
     VAPI *m_api;               // +0x194
     SERVICE *m_renderer;       // +0x198 context 2
     SOUND_API *m_soundService;  // +0x19C context 3

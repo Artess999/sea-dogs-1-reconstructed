@@ -116,7 +116,7 @@ dword DAMAGE::ProcessMessage(BYTE *pData)
             return 0;
 
         messageInfo = ((MESSAGE_CURSOR *)pData)->head;
-        DAMAGE_MESSAGE_CURSOR cursorBytes;
+        MESSAGE_CURSOR_PTR cursorBytes;
         cursorBytes.words = (dword *)pData;
         cursorBytes.words += 4;
 

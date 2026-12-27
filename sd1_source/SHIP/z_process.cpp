@@ -1,3 +1,4 @@
+#include "message_cursor.h"
 #include <windows.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -38,7 +39,7 @@ dword SHIP::ProcessMessage(BYTE *pData)
         MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
         float statFactor;
         SHIP_PLAYER_HOLDER *ownerPlayerRef;
-        SHIP_MESSAGE_CURSOR msgCursor;
+        MESSAGE_CURSOR_PTR msgCursor;
         CVECTOR direction;
         PLAYER *hitPlayer;
         float damageRatio;

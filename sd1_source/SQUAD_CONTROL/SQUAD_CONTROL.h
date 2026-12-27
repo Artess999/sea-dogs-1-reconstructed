@@ -1,6 +1,7 @@
 #ifndef _SQUAD_CONTROL_H_
 #define _SQUAD_CONTROL_H_
 
+#include "engine_config.h"
 #include <windows.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -206,12 +207,6 @@ struct SQC_ENTITY
     SQC_SHIP_OBJECT *m_ship;  // +0x050
 };
 
-struct SQC_GAME_INFO
-{
-    byte pad_000[0x74];  // +0x000 .. +0x073
-    char m_language[1];  // +0x074 language name
-};
-
 // The ship-info panel (0x224 bytes in the control object).
 class SQC_SHIP_INFO
 {
@@ -363,11 +358,6 @@ public:
 };
 
 // Cursor over the payload words passed to ProcessMessage.
-union SQC_MESSAGE_CURSOR
-{
-    dword *words;
-};
-
 // ---------------------------------------------------------------------------
 // The squad control entity (0x66844 bytes).
 // ---------------------------------------------------------------------------

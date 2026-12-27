@@ -10,14 +10,6 @@
 #include "service.h"
 
 // Typed cursor over the message payload starting at message->reserved.
-union WS_VCHECK_MESSAGE_CURSOR
-{
-    dword *words;
-    RECT_F *rect;
-    char *text;
-    void **pointers;
-};
-
 class WS_VCHECK : public Entity
 {
 public:
@@ -41,7 +33,7 @@ public:
     long m_count;             // +0x154
     long m_current;           // +0x158
     byte m_data[64][0x40];    // +0x15C .. +0x115B
-    WS_POS m_pos[64];         // +0x115C .. +0x155B
+    RECT_F m_pos[64];         // +0x115C .. +0x155B
     byte m_checked[64];       // +0x155C .. +0x159B
     RECT_F m_area;            // +0x159C
     RECT_F m_clip;            // +0x15AC

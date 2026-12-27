@@ -143,12 +143,6 @@ public:
 };
 
 // Typed cursor over the message payload starting at message->reserved.
-union VIDEO_MESSAGE_CURSOR
-{
-    dword *words;
-    float *floats;
-};
-
 // The shared entity base (same layout as the other modules' base class).
 class VIDEO_BASE : public Entity
 {

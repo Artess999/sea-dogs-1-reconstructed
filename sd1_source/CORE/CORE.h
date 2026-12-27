@@ -22,13 +22,6 @@ class PLAYER;
 class CORE_PLAYER;
 struct CORE_PLAYER_SAVE;
 
-struct CORE_ENV
-{
-    byte unk_000[0x74];  // +0x000
-    char lang[0x34];     // +0x074
-    dword flags;         // +0x0A8
-};
-
 struct CORE_ARG_DESC
 {
     char *name;

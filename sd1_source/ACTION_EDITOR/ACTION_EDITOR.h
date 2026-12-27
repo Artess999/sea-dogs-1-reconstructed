@@ -49,15 +49,8 @@ struct ACTION_MESSAGE_AREA
     ACTION_AREA_INFO info;  // +0x14 .. +0x5B
 };
 
-// Typed cursor over the message payload starting at message->reserved.
-union ACTION_EDITOR_MESSAGE_CURSOR
-{
-    dword *words;
-    int *ints;
-    char *text;
-    byte *bytes;
-};
-
+// Typed cursor over the message payload starting at message->reserved uses
+// the shared MESSAGE_CURSOR_PTR union (COMMON_H/message_cursor.h).
 // One record of a binary .ql quest file. The record header is 0x10C bytes;
 // the name string follows the three header dwords.
 struct ACTION_QUEST_RECORD

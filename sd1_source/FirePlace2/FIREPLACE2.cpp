@@ -223,7 +223,7 @@ dword FIREPLACE2::ProcessMessage(LPBYTE pData)
         return 0xFFFFFFFF;
 
     head = ((MESSAGE_CURSOR *)pData)->head;
-    FIREPLACE2_MESSAGE_CURSOR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
+    MESSAGE_CURSOR_PTR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
 
     switch (head.type)
     {
@@ -267,12 +267,12 @@ dword FIREPLACE2::ProcessMessage(LPBYTE pData)
             if (m_secondNodeHandle >= 0)
             {
                 pos.z += 0.7f;
-                m_node = (RENDER_NODE_UNION *)m_renderer->GetLight((dword)m_secondNodeHandle);
-                m_node->m_kind = 2;
+                m_node = (RENDER_NODE *)m_renderer->GetLight((dword)m_secondNodeHandle);
+                m_node->kind = 2;
                 m_node->pos = pos;
                 m_node->m_exponent = 3.0f;
                 m_node->m_scale = 0.0f;
-                m_node->colour = CVECTOR(1.0f, 0.46f, 0.2f);
+                m_node->color = CVECTOR(1.0f, 0.46f, 0.2f);
             }
             break;
         }

@@ -1,3 +1,4 @@
+#include "engine_config.h"
 #include <windows.h>
 #include "game_data.h"
 #include <stdio.h>
@@ -255,11 +256,11 @@ dword DIALOG_TERMINAL::Init(void *api_)
     unk_0C = 1;
     m_savedCursorMode = m_api->GetCursorState(0);
     m_api->GetScreenSize(&m_screenW);
-    GAME_INFO *info = (GAME_INFO *)m_api->GetGameConfig();
+    ENGINE_CONFIG *info = (ENGINE_CONFIG *)m_api->GetGameConfig();
     if (!info)
         return 0;
 
-    g_path = new DT_PATH(&g_emptyStrings[4], &g_emptyStrings[0], info->m_language);
+    g_path = new DT_PATH(&g_emptyStrings[4], &g_emptyStrings[0], info->language);
     m_scale = (float)m_screenH * 0.0016666667f;
 
     if (!idf.Open(g_idfFileName))

@@ -82,12 +82,6 @@ struct DRUNKARD_FRAME
 // Typed cursor over the variable-length type 0x7E9 payload. The word view
 // reads the leading length and the tail dwords; the byte view skips the
 // variable-length model name between them.
-union DRUNKARD_MESSAGE_CURSOR
-{
-    dword *words;
-    byte *bytes;
-};
-
 // Model instance returned by VAPI::v40: flags at +0x0C, current render
 // object at +0x10, animation outputs at +0x110..+0x150.
 

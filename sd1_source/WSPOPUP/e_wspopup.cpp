@@ -310,7 +310,7 @@ void WSPOPUP::SetScroll(int dir)
 dword WSPOPUP::ProcessMessage(LPBYTE pData)
 {
     MESSAGE_HEAD messageHead;
-    WSPOPUP_MESSAGE_CURSOR messageCursor;
+    MESSAGE_CURSOR_PTR messageCursor;
     int recordIndex;
     int red;
     int green;
@@ -348,7 +348,7 @@ dword WSPOPUP::ProcessMessage(LPBYTE pData)
             if (messageHead.id > 0x14 && idfFile.Open(g_idfFilename))
             {
                 messageCursor.bytes += 0x14;
-                recordIndex = idfFile.FindRecord(messageCursor.bytes);
+                recordIndex = idfFile.FindRecord((char *)messageCursor.bytes);
                 if (recordIndex >= 0)
                 {
                     const char *fieldValue = idfFile.FindField(recordIndex, g_fontField);

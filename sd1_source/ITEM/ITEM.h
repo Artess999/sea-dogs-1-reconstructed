@@ -9,13 +9,6 @@
 #include "service.h"
 
 // Typed cursor over the message payload starting at message->reserved.
-union ITEM_MESSAGE_CURSOR
-{
-    dword *words;
-    float *floats;
-    dword **pointers;
-};
-
 // the two 3-float blocks at +0x110/+0x11C and the 3-dword position block at
 // +0x140 that ProcessMessage writes.
 struct ITEM_NODE

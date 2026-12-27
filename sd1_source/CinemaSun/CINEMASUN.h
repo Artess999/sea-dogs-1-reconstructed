@@ -4,6 +4,7 @@
 #include <windows.h>
 #include "d_types.h"
 #include "cvector.h"
+#include "weather.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -12,80 +13,6 @@
 // CinemaSun.dll: weather preset holder and sun/moon sky controller.
 // The object is 0x7354 bytes: 25 weather presets (0x468 bytes each),
 // a current-preset copy, texture handles and the active flag.
-struct CINEMASUN_PRESET
-{
-    float m_angle;              // +0x00
-    long m_fogColor;            // +0x04
-    int m_fogMax;               // +0x08
-    float m_fogDensity;         // +0x0C
-    float m_ambient;            // +0x10
-    long m_ambientSpectrum;     // +0x14
-    float unk_18;               // +0x18
-    long m_directSpectrum;      // +0x1C
-    float m_specular;           // +0x20
-    float m_contrast;           // +0x24
-    float m_skySpeed;           // +0x28
-    int m_skyFogNear;           // +0x2C
-    int m_skyFogFar;            // +0x30
-    long m_skyColor;            // +0x34
-    float m_skyTile;            // +0x38
-    long m_skySpecular;         // +0x3C
-    float m_skyBrightArea;      // +0x40
-    float m_seaSpeed;           // +0x44
-    float m_seaAmplitude;       // +0x48
-    int m_seaFrequency;         // +0x4C
-    float m_waterTransparency;  // +0x50
-    float m_seaTile;            // +0x54
-    float m_sunSize;            // +0x58
-    float m_moonSize;           // +0x5C
-    float m_moonAngle;          // +0x60
-    int m_flags;                // +0x64
-
-    union
-    {
-        struct
-        {
-            char m_textureSun[0x100];   // +0x68
-            char m_textureMoon[0x100];  // +0x168
-            char m_textureSky[0x100];   // +0x268
-            char m_textureSea[0x100];   // +0x368
-        };
-
-        char m_textures[4][0x100];  // +0x68 .. +0x467
-    };
-};
-
-// Compact weather state carried by message 0x0E / id 0x13C.
-struct CINEMASUN_COMPACT_STATE
-{
-    float m_angle;              // +0x00
-    long m_fogColor;            // +0x04
-    int m_fogMax;               // +0x08
-    float m_fogDensity;         // +0x0C
-    float m_ambient;            // +0x10
-    long m_ambientSpectrum;     // +0x14
-    float unk_18;               // +0x18
-    long m_directSpectrum;      // +0x1C
-    float m_specular;           // +0x20
-    float m_contrast;           // +0x24
-    float m_skySpeed;           // +0x28
-    int m_skyFogNear;           // +0x2C
-    int m_skyFogFar;            // +0x30
-    long m_skyColor;            // +0x34
-    float m_skyTile;            // +0x38
-    long m_skySpecular;         // +0x3C
-    float m_skyBrightArea;      // +0x40
-    float m_seaSpeed;           // +0x44
-    float m_seaAmplitude;       // +0x48
-    int m_seaFrequency;         // +0x4C
-    float m_waterTransparency;  // +0x50
-    float m_seaTile;            // +0x54
-    float m_sunSize;            // +0x58
-    float m_moonSize;           // +0x5C
-    float m_moonAngle;          // +0x60
-    int m_flags;                // +0x64
-    char m_textures[4][0x30];   // +0x68 .. +0x127
-};
 
 // The sky entity reached through VAPI v42/v40: texture handle at +0x10.
 struct CINEMASUN_SKY
@@ -139,8 +66,8 @@ public:
     float m_sunAzimuth;              // +0x09C
     float m_sunElevation;            // +0x0A0
     float m_sunSize;                 // +0x0A4
-    CINEMASUN_PRESET m_presets[25];  // +0x0A8 .. +0x6ECF
-    CINEMASUN_PRESET m_current;      // +0x6ED0 .. +0x7337
+    WEATHER_PRESET m_presets[25];    // +0x0A8 .. +0x6ECF
+    WEATHER_PRESET m_current;        // +0x6ED0 .. +0x7337
     int m_count;                     // +0x7338
     long m_textureSun;               // +0x733C
     long m_textureMoon;              // +0x7340

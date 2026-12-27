@@ -3,6 +3,7 @@
 #include <string.h>
 #include "Make_Light.h"
 #include "message_cursor.h"
+#include "engine_views.h"
 
 dword g_eventData;
 
@@ -74,8 +75,7 @@ dword MAKE_LIGHT::ProcessMessage(LPBYTE pData)
                     m_entries[m_entryIndex].light = m_renderService->AddLight();
                     if (m_entries[m_entryIndex].light >= 0)
                     {
-                        MAKE_LIGHT_NODE *node =
-                            (MAKE_LIGHT_NODE *)m_renderService->GetLight(m_entries[m_entryIndex].light);
+                        RENDER_NODE *node = (RENDER_NODE *)m_renderService->GetLight(m_entries[m_entryIndex].light);
 
                         node->m_exponent = 1.8f;
                         node->m_scale = 0.3f;
@@ -85,7 +85,7 @@ dword MAKE_LIGHT::ProcessMessage(LPBYTE pData)
                         colour.x = 0.9f;
                         colour.y = 0.36f;
                         colour.z = 0.1f;
-                        node->colour = colour;
+                        node->color = colour;
                     }
                 }
 

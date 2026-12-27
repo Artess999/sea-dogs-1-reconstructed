@@ -176,10 +176,10 @@ dword LCORE::Init(void *_API)
             }
         }
         UpdateLoadingScreen();
-        CORE_ENV *env = (CORE_ENV *)m_api->GetGameConfig();
+        ENGINE_CONFIG *env = (ENGINE_CONFIG *)m_api->GetGameConfig();
         if (!env)
             return 0;
-        path = new CORE_PATH(g_pathSub, g_pathLogic, env->lang);
+        path = new CORE_PATH(g_pathSub, g_pathLogic, env->language);
         if (!path)
             return 0;
         for (i = 0; i < 27; ++i)
@@ -607,9 +607,9 @@ int LCORE::LoadCharacterFiles()
             m_selectedPlayer = i;
             m_prevLocation = current->m_profile.location;
             m_prevLocation.type = 0;
-            CORE_ENV *env = (CORE_ENV *)m_api->GetGameConfig();
+            ENGINE_CONFIG *env = (ENGINE_CONFIG *)m_api->GetGameConfig();
             if (env)
-                m_players[i]->m_block.flags = env->flags;
+                m_players[i]->m_block.flags = env->languageMask;
             if (m_players[i]->m_block.flags & 4)
                 m_players[i]->m_profile.freeSkillPoints = 5;
             else if (m_players[i]->m_block.flags & 8)

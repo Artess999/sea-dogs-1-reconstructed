@@ -202,7 +202,7 @@ dword MAP::Init(void *__API)
             MapSetCurrentSurface(g_screenSurface);
             MapSetScale(g_uiScaleX, g_uiScaleY);
             MapSetCurrentSurface(g_screenSurface);
-            g_gameInfo = (MAP_GAME_INFO *)g_api->GetGameConfig();
+            g_gameInfo = (ENGINE_CONFIG *)g_api->GetGameConfig();
             sprintf(Buffer, g_mapIniPath);
             if (!MapFileExists(Buffer))
             {
@@ -210,7 +210,7 @@ dword MAP::Init(void *__API)
             }
             else
             {
-                g_path = new MAP_PATH(Buffer, g_emptyPath, g_gameInfo->name);
+                g_path = new MAP_PATH(Buffer, g_emptyPath, g_gameInfo->language);
                 if (g_path)
                 {
                     g_path->GetKey(g_commonSectionPath, g_pathKey, ReturnedString);
@@ -248,7 +248,7 @@ dword MAP::Init(void *__API)
                     }
                     for (i = 0; i < g_worldData.m_nationCount; ++i)
                     {
-                        sprintf(Buffer, g_nationColorKeyFormat, g_worldData.m_nations[i].filename);
+                        sprintf(Buffer, g_nationColorKeyFormat, g_worldData.m_nations[i].m_filename);
                         MapLoadImage(g_path->GetKey(g_commonSectionNationColor, Buffer), ReturnedString);
                     }
                     g_cursorOffsetX = g_cursorOffsetY = g_cursorIndex = 0;

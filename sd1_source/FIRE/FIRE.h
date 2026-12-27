@@ -10,12 +10,6 @@
 
 // Typed cursor over the type 0x0E payload starting at message->reserved:
 // node id followed by the spawn position.
-union FIRE_MESSAGE_CURSOR
-{
-    dword *words;
-    float *floats;
-};
-
 // The vapi command table: slot 0xB4 is called cdecl with the api as its first
 // argument, the shape the WS modules use too.
 

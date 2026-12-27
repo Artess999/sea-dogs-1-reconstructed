@@ -125,15 +125,6 @@ struct QUEST_MESSAGE_AREA
     QUEST_AREA_INFO info;  // +0x04 (message +0x14)
 };
 
-union QUEST_MESSAGE_CURSOR
-{
-    dword *words;
-    char *text;
-    QUEST_MESSAGE_LIST_TAIL *list;
-    QUEST_MESSAGE_EDIT *edit;
-    QUEST_MESSAGE_AREA *area;
-};
-
 // The exported quest editor entity (0x42C8 bytes).
 class QUEST_EDITOR : public Entity
 {

@@ -1,3 +1,5 @@
+#include "engine_config.h"
+#include "message_cursor.h"
 #include <windows.h>
 #include "game_data.h"
 #include "log.h"
@@ -80,11 +82,11 @@ dword LAND_SECTOR::Init(void *_API)
         unk_5408 = 0;
         m_realizePaused = 0;
 
-        GAME_INFO *info = (GAME_INFO *)m_api->GetGameConfig();
+        ENGINE_CONFIG *info = (ENGINE_CONFIG *)m_api->GetGameConfig();
         if (!info)
             return 0;
 
-        m_path = new LAND_SECTOR_PATH(g_pathFile, g_pathSubdir, info->m_language);
+        m_path = new LAND_SECTOR_PATH(g_pathFile, g_pathSubdir, info->language);
         if (!m_path)
             return 0;
         return 1;
@@ -134,7 +136,7 @@ dword LAND_SECTOR::Execute(dword DeltaTime)
 {
     try
     {
-        RENDER_NODE_UNION *lightNode;
+        RENDER_NODE *lightNode;
         LAND_EFFECT_STATE *effectState;
         GAME_ENTITY_VIEW *scanModel;
         dword scanId;
@@ -261,23 +263,23 @@ dword LAND_SECTOR::Execute(dword DeltaTime)
                 m_effectIdA = m_renderService->AddLight();
                 if (m_effectIdA >= 0)
                 {
-                    lightNode = (RENDER_NODE_UNION *)m_renderService->GetLight(m_effectIdA);
-                    lightNode->m_kind = 1;
+                    lightNode = (RENDER_NODE *)m_renderService->GetLight(m_effectIdA);
+                    lightNode->kind = 1;
                     SetNodeVector(lightNode->pos, -0.4f, 0.75f, -0.6f);
                     lightNode->m_exponent = 1.0f;
                     lightNode->m_scale = 0.32f;
-                    SetNodeVector(lightNode->colour, 1.0f, 0.8f, 0.6f);
+                    SetNodeVector(lightNode->color, 1.0f, 0.8f, 0.6f);
                 }
 
                 m_effectIdB = m_renderService->AddLight();
                 if (m_effectIdB >= 0)
                 {
-                    lightNode = (RENDER_NODE_UNION *)m_renderService->GetLight(m_effectIdB);
-                    lightNode->m_kind = 1;
+                    lightNode = (RENDER_NODE *)m_renderService->GetLight(m_effectIdB);
+                    lightNode->kind = 1;
                     SetNodeVector(lightNode->pos, -0.4f, 1.3f, 0.3f);
                     lightNode->m_exponent = 1.0f;
                     lightNode->m_scale = 2.0f;
-                    SetNodeVector(lightNode->colour, 1.0f, 0.8f, 0.6f);
+                    SetNodeVector(lightNode->color, 1.0f, 0.8f, 0.6f);
                 }
             }
         }
@@ -374,12 +376,6 @@ dword LAND_SECTOR::ProcessMessage(dword iMsg, dword wParam, dword lParam)
     }
 }
 
-union LAND_PAYLOAD_CURSOR
-{
-    dword *words;
-    char *bytes;
-};
-
 dword LAND_SECTOR::ProcessMessage(LPBYTE pData)
 {
     try
@@ -393,7 +389,7 @@ dword LAND_SECTOR::ProcessMessage(LPBYTE pData)
         const char *musicString;
         MESSAGE_HEAD msgHeader;
         GAME_ENTITY_VIEW *modelItem;
-        LAND_PAYLOAD_CURSOR messageCursor;
+        MESSAGE_CURSOR_PTR messageCursor;
         PLAYER *playerPtr;
         VAPI *popupInterface;
         int shipRec;

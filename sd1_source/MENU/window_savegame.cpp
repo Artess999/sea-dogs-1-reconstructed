@@ -171,7 +171,7 @@ BOOL SaveGameWindow::RefreshFileList()
     {
         int island = g_menuWorld->FindIsland(reinterpret_cast<MENU_SAVEGAME_GAMEINFO *>(g_gameObject)->islandName);
         if (island >= 0)
-            strcpy(m_files[m_count].description, g_menuWorld->m_islands[island].className);
+            strcpy(m_files[m_count].description, g_menuWorld->m_islands[island].m_class);
     }
     else
     {

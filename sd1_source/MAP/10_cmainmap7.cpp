@@ -284,7 +284,7 @@ BOOL CMainMap::Execute(DWORD DeltaTime)
                 if (m_islands[nearIslandPos].nation >= 0)
                 {
                     sprintf(nationBuf, g_islandMessageNationTemplate,
-                            g_worldData.m_nations[m_islands[nearIslandPos].nation].name);
+                            g_worldData.m_nations[m_islands[nearIslandPos].nation].m_name);
                     g_path->ResolveTemplate(nationBuf);
                     sprintf(source, m_messages[8].text, m_islands[nearIslandPos].displayName, nationBuf);
                 }

@@ -1,3 +1,4 @@
+#include "engine_config.h"
 #include <windows.h>
 #include "game_data.h"
 #include "api2d.h"
@@ -27,7 +28,7 @@ INTRO_API2D_WRAPPER::INTRO_API2D_WRAPPER(VAPI *api, dword cookie)
 }
 
 INTRO_TEXTBOX *INTRO_API2D_WRAPPER::CreateText(dword controlId, RECT *rect, INTRO_FONT *font, const char *fontName,
-                                               int fontSize, dword surface, INTRO_NOTIFY callback, void *user)
+                                               int fontSize, dword surface, UI_NOTIFY callback, void *user)
 {
     INTRO_TEXTBOX *w = new INTRO_TEXTBOX;
     if (!w)
@@ -99,10 +100,10 @@ int INTRO_FONT::GetFont(char *faceName, int size)
     char pszFaceName[256];
     strcpy(pszFaceName, faceName);
 
-    GAME_INFO *info = (GAME_INFO *)m_api->GetGameConfig();
+    ENGINE_CONFIG *info = (ENGINE_CONFIG *)m_api->GetGameConfig();
     if (info)
     {
-        sscanf(m_path->GetString(info->m_language, faceName), g_strFormatFontSpec, &sizeMultiplier, &cWeight,
+        sscanf(m_path->GetString(info->language, faceName), g_strFormatFontSpec, &sizeMultiplier, &cWeight,
                &russianCharset, pszFaceName);
     }
 

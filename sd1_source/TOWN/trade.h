@@ -69,26 +69,26 @@ public:
     void ChangeQuantity(int delta);
     int SelectGoodsRow(int row);
 
-    TWN_UI_FORMAT m_slotExit;        // +0x060
-    TWN_UI_FORMAT m_slotSell;        // +0x230
-    TWN_UI_FORMAT m_slotBuy;         // +0x400
-    TWN_UI_FORMAT m_slotSCancel;     // +0x5D0
-    TWN_UI_FORMAT m_slotBCancel;     // +0x7A0
-    TWN_UI_FORMAT m_slotLeft;        // +0x970
-    TWN_UI_FORMAT m_slotRight;       // +0xB40
-    TWN_UI_FORMAT m_slotWOnboard;    // +0xD10
-    TWN_UI_FORMAT m_slotWAllowed;    // +0xEE0
-    TWN_UI_FORMAT m_slotPrevShip;    // +0x10B0
-    TWN_UI_FORMAT m_slotNextShip;    // +0x1280
-    TWN_UI_FORMAT m_slotTovarUp;     // +0x1450
-    TWN_UI_FORMAT m_slotTovarDown;   // +0x1620
-    TWN_UI_FORMAT m_slotTovarUp1;    // +0x17F0
-    TWN_UI_FORMAT m_slotTovarDown1;  // +0x19C0
-    TWN_UI_FORMAT m_slotAll;         // +0x1B90
-    TWN_UI_FORMAT m_slotDescUp;      // +0x1D60
-    TWN_UI_FORMAT m_slotDescDown;    // +0x1F30
-    TWN_UI_FORMAT m_slotReserved;    // +0x2100
-    TWN_UI_FORMAT m_titleSlots[64];  // +0x22D0 .. +0x96CF
+    UI_FORMAT_BLOCK m_slotExit;        // +0x060
+    UI_FORMAT_BLOCK m_slotSell;        // +0x230
+    UI_FORMAT_BLOCK m_slotBuy;         // +0x400
+    UI_FORMAT_BLOCK m_slotSCancel;     // +0x5D0
+    UI_FORMAT_BLOCK m_slotBCancel;     // +0x7A0
+    UI_FORMAT_BLOCK m_slotLeft;        // +0x970
+    UI_FORMAT_BLOCK m_slotRight;       // +0xB40
+    UI_FORMAT_BLOCK m_slotWOnboard;    // +0xD10
+    UI_FORMAT_BLOCK m_slotWAllowed;    // +0xEE0
+    UI_FORMAT_BLOCK m_slotPrevShip;    // +0x10B0
+    UI_FORMAT_BLOCK m_slotNextShip;    // +0x1280
+    UI_FORMAT_BLOCK m_slotTovarUp;     // +0x1450
+    UI_FORMAT_BLOCK m_slotTovarDown;   // +0x1620
+    UI_FORMAT_BLOCK m_slotTovarUp1;    // +0x17F0
+    UI_FORMAT_BLOCK m_slotTovarDown1;  // +0x19C0
+    UI_FORMAT_BLOCK m_slotAll;         // +0x1B90
+    UI_FORMAT_BLOCK m_slotDescUp;      // +0x1D60
+    UI_FORMAT_BLOCK m_slotDescDown;    // +0x1F30
+    UI_FORMAT_BLOCK m_slotReserved;    // +0x2100
+    UI_FORMAT_BLOCK m_titleSlots[64];  // +0x22D0 .. +0x96CF
 
     UI_FORMAT m_fmtQuant;     // +0x96D0
     UI_FORMAT m_fmtSum;       // +0x9844

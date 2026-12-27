@@ -91,7 +91,7 @@ long FAKEL2::Realize(dword, long)
     if (!m_alive)
         return 0;
 
-    FAKEL2_NODE *node = m_node;
+    RENDER_NODE *node = m_node;
 
     if (node)
     {
@@ -102,11 +102,11 @@ long FAKEL2::Realize(dword, long)
 
         node->m_scale = 0.2f;
 
-        m_pos.x = node->m_pos.x =
+        m_pos.x = node->pos.x =
             target->m_view[8] * wz + target->m_view[4] * wy + target->m_view[0] * wx + target->m_view[12];
-        m_pos.y = node->m_pos.y =
+        m_pos.y = node->pos.y =
             target->m_view[9] * wz + target->m_view[5] * wy + target->m_view[1] * wx + target->m_view[13];
-        m_pos.z = node->m_pos.z =
+        m_pos.z = node->pos.z =
             target->m_view[10] * wz + target->m_view[6] * wy + target->m_view[2] * wx + target->m_view[14];
     }
 
@@ -178,15 +178,15 @@ dword FAKEL2::ProcessMessage(LPBYTE pData)
             m_spawnHandle = m_renderService->AddLight();
             if (m_spawnHandle >= 0)
             {
-                m_node = (FAKEL2_NODE *)m_renderService->GetLight(m_spawnHandle);
-                m_node->m_kind = 2;
-                m_node->m_pos = pos;
+                m_node = (RENDER_NODE *)m_renderService->GetLight(m_spawnHandle);
+                m_node->kind = 2;
+                m_node->pos = pos;
                 m_node->m_exponent = 2.0f;
                 m_node->m_scale = 0.0f;
                 colour.x = 1.0f;
                 colour.y = 0.46f;
                 colour.z = 0.3f;
-                m_node->m_colour = colour;
+                m_node->color = colour;
             }
         }
     }

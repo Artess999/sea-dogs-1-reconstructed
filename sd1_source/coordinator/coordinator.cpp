@@ -125,17 +125,17 @@ dword COORDINATOR::Execute(dword delta)
 
         if (m_nodeHandle >= 0)
         {
-            RENDER_NODE_UNION *node = (RENDER_NODE_UNION *)m_service->GetLight(m_nodeHandle);
+            RENDER_NODE *node = (RENDER_NODE *)m_service->GetLight(m_nodeHandle);
             CVECTOR nodePos;
 
-            node->m_kind = 1;
+            node->kind = 1;
             node->m_exponent = 0;
             nodePos.x = m_vecs[1].x * 300.0f;
             nodePos.y = m_vecs[1].y * 300.0f;
             nodePos.z = m_vecs[1].z * 300.0f;
             node->pos = nodePos;
             node->m_scale = m_floats[4].asFloat;
-            node->colour = m_vecs[0];
+            node->color = m_vecs[0];
         }
 
         m_dirty = 0;

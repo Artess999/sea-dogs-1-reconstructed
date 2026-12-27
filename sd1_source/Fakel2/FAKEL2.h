@@ -8,6 +8,7 @@
 #include "vapi.h"
 #include "service.h"
 #include "sound_api.h"
+#include "engine_views.h"
 
 // Fakel2.dll: the barrel flash that fires from a ship's gun ("fkl" frames of
 // the fire1.tf texture). Object 0x194 - the 0x158 base prefix FIRE2 uses,
@@ -26,19 +27,6 @@ struct FAKEL2_FRAME
     char name[4];       // +0x24
     char pad_28[0x2C];  // +0x28 .. +0x53
     float matrix[16];   // +0x54
-};
-
-// The engine node VAPI::v40 returns: the spawned flash writes the kind, the
-// position and the colour triple, and f4 moves it every pass.
-struct FAKEL2_NODE
-{
-    char pad_00[0x08];     // +0x00 .. +0x07
-    dword m_kind;          // +0x08
-    CVECTOR m_pos;         // +0x0C
-    char pad_18[0x0C];     // +0x18 .. +0x23
-    CVECTOR m_colour;      // +0x24 r/g/b
-    float m_scale;         // +0x30
-    float m_exponent;      // +0x34
 };
 
 // The target node: the texture handle at +0x10 and the 3x4 view matrix at
@@ -113,7 +101,7 @@ public:
     char pad_16D[3];          // +0x16D .. +0x16F
     float unk_170;            // +0x170 (fixed 0.25)
     float unk_174;            // +0x174 (fixed 0.25)
-    FAKEL2_NODE *m_node;      // +0x178
+    RENDER_NODE *m_node;      // +0x178
     FAKEL2_TARGET *m_target;  // +0x17C
     float *m_matrix;          // +0x180 frame matrix SERVICE::GetTrack returns
     float *m_scale;           // +0x184 first v21 output

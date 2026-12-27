@@ -10,12 +10,6 @@
 
 // Typed cursor over the type 0x0E payload starting at message->reserved:
 // three floats (x, y, z).
-union FAKEL_MESSAGE_CURSOR
-{
-    dword *words;
-    float *floats;
-};
-
 // FAKEL.dll: a flame billboard. Like FIRE, two classes: the default base (the
 // nine Entity slots plus the two value setters, object prefix 0x158) and the
 // instance the factory returns (overrides Init, Realize, f4 and ProcessMessage,

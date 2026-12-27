@@ -34,12 +34,6 @@ struct LINKER_NODE
 
 // Typed cursor over the 0x0E payload starting at message->reserved: two dwords
 // followed by the three-float local offset.
-union LINKER_MESSAGE_CURSOR
-{
-    dword *words;
-    float *floats;
-};
-
 class LINKER_BASE : public Entity
 {
 public:

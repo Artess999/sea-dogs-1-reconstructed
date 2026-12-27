@@ -54,7 +54,7 @@ dword FALL::ProcessMessage(LPBYTE pData)
     if (!pData)
         return 0;
 
-    FALL_MESSAGE_CURSOR cursor;
+    MESSAGE_CURSOR_PTR cursor;
     cursor.words = &((MESSAGE_CURSOR *)pData)->payload.word.word0;
     if (((MESSAGE_CURSOR *)pData)->head.type == 0x0E)
     {

@@ -35,7 +35,7 @@ dword MAN::Init(void *api)
 
     m_controls = (MAN_CONTROLS *)m_extra->Send_Message(3028, 5, 0, 0);
 
-    m_gameInfo = (MAN_GAME_INFO *)m_api->GetGameConfig();
+    m_gameInfo = (ENGINE_CONFIG *)m_api->GetGameConfig();
     if (!m_gameInfo)
         return 0;
 
@@ -123,7 +123,7 @@ dword MAN::ProcessMessage(LPBYTE pData)
         return 0;
 
     MESSAGE_HEAD messageHead = ((MESSAGE_CURSOR *)pData)->head;
-    MAN_PAYLOAD_CURSOR payloadCursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
+    MESSAGE_CURSOR_PTR payloadCursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
     int messageType = (int)messageHead.type;
 
     switch (messageType)
@@ -355,9 +355,9 @@ dword MAN::ProcessMessage(dword msg, dword wParam, dword lParam)
                 m_lookDeltaX = (m_mouseX - m_cursorX) * 0.0015f;
                 m_lookDeltaY = (m_mouseY - m_cursorY) * 0.0015f;
 
-                if (m_gameInfo->m_mouseInvertFlags & 1)
+                if (m_gameInfo->languageMask & 1)
                     m_lookDeltaX = -m_lookDeltaX;
-                if (m_gameInfo->m_mouseInvertFlags & 2)
+                if (m_gameInfo->languageMask & 2)
                     m_lookDeltaY = -m_lookDeltaY;
 
                 m_lastLookDelta = m_lookDeltaX;

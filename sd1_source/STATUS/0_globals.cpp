@@ -56,7 +56,7 @@ CSStuff *g_stuff = 0;     // 0x10025EE0
 RECT g_screenRect = {0, 0, 0, 0};        // 0x100242B0
 int g_textureTrans = 0;                  // 0x100242C0
 int g_textureWhite = 0;                  // 0x10024318
-GAME_INFO *g_localeInfo = 0;             // 0x10025C14
+ENGINE_CONFIG *g_localeInfo = 0;         // 0x10025C14
 char g_languageName[0x100];              // 0x10025C68
 byte g_unk_25D68[0x154];                 // 0x10025D68 .. 0x10025EBB
 float g_scaleXBase = 0.0f;               // 0x10025A48

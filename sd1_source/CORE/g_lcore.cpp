@@ -194,13 +194,13 @@ int LCORE::LoadMain(char *logic_name, char *sub_name)
     try
     {
         VAPI_SEND_MESSAGE_OF(m_api)(m_api, 42, 2, 0, g_argTypeLoadMainStart, 1);
-        CORE_ENV *settings;
+        ENGINE_CONFIG *settings;
         if (m_selectedPlayer >= 0)
         {
             m_players[m_selectedPlayer]->m_stateFlags = 0;
-            settings = (CORE_ENV *)m_api->GetGameConfig();
+            settings = (ENGINE_CONFIG *)m_api->GetGameConfig();
             if (settings)
-                m_players[m_selectedPlayer]->m_block.flags = settings->flags;
+                m_players[m_selectedPlayer]->m_block.flags = settings->languageMask;
         }
         m_previousMode = m_mode;
         ENGINE_CONFIG view;
@@ -221,8 +221,8 @@ int LCORE::LoadMain(char *logic_name, char *sub_name)
         m_mode = 0;
         m_api->SetupCursor(3, 0);
         VAPI *coreInterface = m_slots[m_mode].iface;
-        settings = (CORE_ENV *)m_api->GetGameConfig();
-        if (settings->unk_000[20] & 1)
+        settings = (ENGINE_CONFIG *)m_api->GetGameConfig();
+        if (settings->antialiasModeBytes[0] & 1)
             m_service->SetRenderState(RENDER_STATE_ANTIALIAS, RENDER_ANTIALIAS_SORTINDEPENDENT);
         g_loadingFrame = 0;
         if (g_loadingScreenPathMain)
@@ -333,8 +333,8 @@ int LCORE::LoadSublevel(char *logic_name, PLAYER *sub_PTR)
         m_mode = 2;
         m_api->SetupCursor(2, 0);
         VAPI *coreInterface = m_slots[m_mode].iface;
-        CORE_ENV *settings = (CORE_ENV *)m_api->GetGameConfig();
-        if (settings->unk_000[20] & 1)
+        ENGINE_CONFIG *settings = (ENGINE_CONFIG *)m_api->GetGameConfig();
+        if (settings->antialiasModeBytes[0] & 1)
             m_service->SetRenderState(RENDER_STATE_ANTIALIAS, RENDER_ANTIALIAS_SORTINDEPENDENT);
         g_loadingFrame = 0;
         if (g_loadingScreenPathSublevel)

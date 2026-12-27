@@ -1,6 +1,7 @@
 #ifndef _MAN_H_
 #define _MAN_H_
 
+#include "engine_config.h"
 #include <windows.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -13,13 +14,6 @@
 #include "vapi.h"
 #include "service.h"
 #include "sound_api.h"
-
-// The game info object returned by VAPI::v31; mouse inversion flags at +0xA8.
-struct MAN_GAME_INFO
-{
-    byte pad_00[0xA8];
-    dword m_mouseInvertFlags;  // +0x0A8
-};
 
 // A model/zombi entity resolved through VAPI::v40.
 struct MAN_ENTITY_OBJ
@@ -161,7 +155,7 @@ public:
     float m_cachedZ;            // +0x15C
     float m_cachedAngle;        // +0x160
     dword unk_164;              // +0x164
-    MAN_GAME_INFO *m_gameInfo;  // +0x168
+    ENGINE_CONFIG *m_gameInfo;  // +0x168
     dword unk_16C;              // +0x16C
 };
 
@@ -172,13 +166,6 @@ struct MAN_ACTION
     int end_action;    // +0x1C
     int unk_20;        // +0x20
     int speed;         // +0x24
-};
-
-union MAN_PAYLOAD_CURSOR
-{
-    dword *words;
-    char *bytes;
-    float *floats;
 };
 
 union MAN_VALUE

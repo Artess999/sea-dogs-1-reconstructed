@@ -34,16 +34,16 @@ int FantomsData::CheckItems()
         if (!name)
             break;
 
-        FANTOMS_ITEM_RECORD *item = &m_items[itemIndex];
-        SetString(item->name, name);
+        GAME_ITEM *item = &m_items[itemIndex];
+        SetString(item->m_name, name);
 
         const char *filename = Field(itemIndex, "filename");
         if (filename)
-            sscanf(filename, "%s", item->filename);
+            sscanf(filename, "%s", item->m_filename);
 
         const char *description = Field(itemIndex, "description");
         if (description)
-            sscanf(description, "%s", item->description);
+            sscanf(description, "%s", item->m_description);
 
         ++itemIndex;
         ++m_itemCount;
@@ -69,13 +69,13 @@ int FantomsData::CheckSkills()
         if (!name)
             break;
 
-        GAME_SKILL_RECORD *skill = &m_skills[skillIndex];
-        SetString(skill->name, name);
-        sscanf(Field(skillIndex, "filename"), "%s", skill->filename);
-        sscanf(Field(skillIndex, "upgrade_per_point"), "%d", &skill->upgradePerPoint);
-        sscanf(Field(skillIndex, "min_value"), "%d", &skill->minValue);
-        sscanf(Field(skillIndex, "max_value"), "%d", &skill->maxValue);
-        sscanf(Field(skillIndex, "text"), "%s", skill->text);
+        GAME_SKILL *skill = &m_skills[skillIndex];
+        SetString(skill->m_name, name);
+        sscanf(Field(skillIndex, "filename"), "%s", skill->m_filename);
+        sscanf(Field(skillIndex, "upgrade_per_point"), "%d", &skill->m_upgradePerPoint);
+        sscanf(Field(skillIndex, "min_value"), "%d", &skill->m_minValue);
+        sscanf(Field(skillIndex, "max_value"), "%d", &skill->m_maxValue);
+        sscanf(Field(skillIndex, "text"), "%s", skill->m_text);
         ++skillIndex;
         ++m_skillCount;
     }
@@ -96,22 +96,22 @@ int FantomsData::CheckIslands()
 
     while (1)
     {
-        FANTOMS_ISLAND_RECORD *island = &m_islands[islandIndex];
+        GAME_ISLAND *island = &m_islands[islandIndex];
         const char *name = m_idf.FindField(islandIndex, "name");
         if (!name)
             break;
 
-        SetString(island->name, name);
-        SetString(island->className, Field(islandIndex, "class"));
-        sscanf(Field(islandIndex, "map_cell"), "%d", &island->mapCell);
-        sscanf(Field(islandIndex, "type"), "%d,%d,%d", &island->type[0], &island->type[1], &island->type[2]);
-        SetString(island->tradeName, Field(islandIndex, "trade_name"));
-        SetString(island->town, Field(islandIndex, "town"));
-        sscanf(Field(islandIndex, "nation"), "%d", &island->nation);
-        if (island->type[0] <= 0)
-            island->type[0] = 5;
-        if (island->type[1] <= 0)
-            island->type[1] = 5;
+        SetString(island->m_name, name);
+        SetString(island->m_class, Field(islandIndex, "class"));
+        sscanf(Field(islandIndex, "map_cell"), "%d", &island->m_mapCell);
+        sscanf(Field(islandIndex, "type"), "%d,%d,%d", &island->m_type[0], &island->m_type[1], &island->m_type[2]);
+        SetString(island->m_tradeName, Field(islandIndex, "trade_name"));
+        SetString(island->m_town, Field(islandIndex, "town"));
+        sscanf(Field(islandIndex, "nation"), "%d", &island->m_nation);
+        if (island->m_type[0] <= 0)
+            island->m_type[0] = 5;
+        if (island->m_type[1] <= 0)
+            island->m_type[1] = 5;
         ++islandIndex;
         ++m_islandCount;
     }

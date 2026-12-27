@@ -439,7 +439,7 @@ void CANNON::Fire()
                                 if (!isFriend((long)shipIdentifier))
                                 {
                                     sprintf(buffer, g_strFormatFlagShipStr,
-                                            m_world.m_nations[targetShipData->m_nation].name);
+                                            m_world.m_nations[targetShipData->m_nation].m_name);
                                     VAPI_SEND_MESSAGE_OF(m_dispatch)(m_dispatch, 0x323, 5, 0, g_strFormatS_3,
                                                                      strlen(buffer) + 1, buffer);
                                     ship = m_ship;

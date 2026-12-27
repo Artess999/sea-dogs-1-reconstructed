@@ -76,7 +76,7 @@ dword LCORE::ProcessMessage(LPBYTE pMData)
 {
     try
     {
-        CORE_ENV *coreSettings;
+        ENGINE_CONFIG *coreSettings;
         ENGINE_CONFIG configView;
         char townName[72];
         dword reserved8;
@@ -217,8 +217,8 @@ dword LCORE::ProcessMessage(LPBYTE pMData)
                     VAPI_SEND_MESSAGE_OF(m_slots[m_mode].iface)(m_slots[m_mode].iface, 23,
                                                                 m_slots[m_mode].iface->GetSelectedEntityId(), 0,
                                                                 g_argTypeRefreshMainInterface, 1);
-                    coreSettings = (CORE_ENV *)m_api->GetGameConfig();
-                    if (coreSettings->unk_000[20] & 1)
+                    coreSettings = (ENGINE_CONFIG *)m_api->GetGameConfig();
+                    if (coreSettings->antialiasModeBytes[0] & 1)
                         m_service->SetRenderState(RENDER_STATE_ANTIALIAS, RENDER_ANTIALIAS_SORTINDEPENDENT);
                     m_api->SetFrameFlags(4);
                     configView.changeFlags = 16;
@@ -431,8 +431,8 @@ dword LCORE::ProcessMessage(LPBYTE pMData)
                 VAPI_SEND_MESSAGE_OF(m_slots[m_mode].iface)(m_slots[m_mode].iface, 23,
                                                             m_slots[m_mode].iface->GetSelectedEntityId(), 0,
                                                             g_argTypeRefreshSubInterface, 1);
-                coreSettings = (CORE_ENV *)m_api->GetGameConfig();
-                if (coreSettings->unk_000[20] & 1)
+                coreSettings = (ENGINE_CONFIG *)m_api->GetGameConfig();
+                if (coreSettings->antialiasModeBytes[0] & 1)
                     m_service->SetRenderState(RENDER_STATE_ANTIALIAS, RENDER_ANTIALIAS_SORTINDEPENDENT);
                 m_api->SetupCursor(m_previousViewMode, 0);
                 configView.changeFlags = 16;

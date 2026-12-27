@@ -57,12 +57,6 @@ struct TACTIC_SAVE_BLOCK
 };
 
 // Cursor over the MESSAGE payload starting at message->reserved (+0x10).
-union TACTIC_MESSAGE_CURSOR
-{
-    dword *words;
-    char *text;
-};
-
 // The exported tactic editor entity (0x85BC bytes).
 class TACTIC : public Entity
 {

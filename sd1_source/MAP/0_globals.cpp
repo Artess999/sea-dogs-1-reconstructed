@@ -68,7 +68,7 @@ int g_frameTimeAccum = 0;
 int g_frameCount = 0;
 RECT g_cursorBaseRect = {0, 0, 0, 0};
 
-MAP_GAME_INFO *g_gameInfo = 0;
+ENGINE_CONFIG *g_gameInfo = 0;
 MAP_PLAYER *g_player = 0;
 
 int g_cursorIndex = 0;

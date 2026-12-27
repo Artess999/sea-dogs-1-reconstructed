@@ -59,18 +59,6 @@ struct RENDER_NODE
     float m_exponent;
 };
 
-// Render node variant using the union CVECTOR layout.
-struct RENDER_NODE_UNION
-{
-    char pad0[0x08];
-    dword m_kind;
-    CVECTOR pos;
-    char pad1[0x0C];
-    CVECTOR colour;
-    float m_scale;
-    float m_exponent;
-};
-
 // 0x40-byte live camera record returned by VAPI::GetCamera and passed to
 // VAPI::UpdateCamera; this is the shared prefix of ENGINE_CAMERA_RECORD
 // (ENGINE/g09_layer.h) used by ABORDAGE_LOADER and SKIP_TIME.

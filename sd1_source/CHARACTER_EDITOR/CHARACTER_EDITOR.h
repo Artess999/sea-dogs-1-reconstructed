@@ -200,12 +200,6 @@ public:
 };
 
 // Cursor over the 0x38D payload; text is the NUL-terminated string at +0x1C.
-union CHARACTER_MESSAGE_CURSOR
-{
-    dword *words;
-    char *text;
-};
-
 // The exported character editor entity (0x1880 bytes).
 class CHARACTER_EDITOR : public Entity
 {

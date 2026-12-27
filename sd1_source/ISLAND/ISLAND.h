@@ -283,12 +283,6 @@ struct ISLAND_SCRIPT_LIST
 // Cursor over the message payload words starting at message->reserved
 // (message +0x10). Message 512 carries a raw float word followed by the
 // remaining dwords; the union keeps the float-bit view explicit.
-union ISLAND_MESSAGE_CURSOR
-{
-    dword *words;
-    float *floats;
-};
-
 union ISLAND_MESSAGE_FLOAT
 {
     dword bits;

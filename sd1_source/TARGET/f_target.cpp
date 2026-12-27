@@ -1,3 +1,4 @@
+#include "engine_config.h"
 #include <windows.h>
 #include "game_data.h"
 #include <stdio.h>
@@ -62,7 +63,7 @@ dword TARGET::Init(void *api)
 
     char pathBuffer[256];
     int size[4];
-    GAME_INFO *info = (GAME_INFO *)m_api->GetGameConfig();
+    ENGINE_CONFIG *info = (ENGINE_CONFIG *)m_api->GetGameConfig();
     if (info)
     {
         int entryIndex = 0;
@@ -70,7 +71,7 @@ dword TARGET::Init(void *api)
             GAME_SHIP *ship = g_targetData.m_ships;
             while (entryIndex < g_targetData.m_shipCount)
             {
-                sprintf(pathBuffer, g_strPathShipsNme, info->m_language, ship->m_filename);
+                sprintf(pathBuffer, g_strPathShipsNme, info->language, ship->m_filename);
                 memset(ship->m_type, 0, 0x40);
                 FILE *file = fopen(pathBuffer, g_strFileModeReadBinary);
                 if (file)
@@ -87,8 +88,8 @@ dword TARGET::Init(void *api)
         {
             while (entryIndex < g_targetData.m_islandCount)
             {
-                GAME_ISLAND_VIEW *island = &g_targetData.m_islands[entryIndex];
-                sprintf(pathBuffer, g_strPathIslandsNme, info->m_language, island->m_name);
+                GAME_ISLAND *island = &g_targetData.m_islands[entryIndex];
+                sprintf(pathBuffer, g_strPathIslandsNme, info->language, island->m_name);
                 memset(island->m_class, 0, 0x40);
                 FILE *file = fopen(pathBuffer, g_strFileModeReadBinary);
                 if (file)
@@ -162,7 +163,7 @@ dword TARGET::Init(void *api)
 
     m_panelTimer = 0;
 
-    m_path = new TARGET_PATH(g_emptySub, g_emptyLogic, info->m_language);
+    m_path = new TARGET_PATH(g_emptySub, g_emptyLogic, info->language);
 
     strcpy(m_fmtFortGarrison, g_strKeyFortGarrison);
     m_path->ResolveIni(m_fmtFortGarrison);
@@ -196,7 +197,7 @@ dword TARGET::Init(void *api)
             const char *fileName = goodsFile.FindField(m_goodsCount, g_strFieldFilename_6);
             if (fileName)
             {
-                sprintf(pathBuffer, g_strPathGoodsNme, info->m_language, fileName);
+                sprintf(pathBuffer, g_strPathGoodsNme, info->language, fileName);
                 char *goodsName = m_goodsNames[m_goodsCount];
                 memset(goodsName, 0, 0x40);
                 FILE *file = fopen(pathBuffer, g_strFileModeReadBinary);

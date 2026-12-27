@@ -794,7 +794,7 @@ dword VideoCamera::ProcessMessage(LPBYTE pData)
         return 0;
 
     MESSAGE_HEAD messageHead = ((MESSAGE_CURSOR *)pData)->head;
-    VIDEO_MESSAGE_CURSOR cursor;
+    MESSAGE_CURSOR_PTR cursor;
     cursor.words = &((MESSAGE_CURSOR *)pData)->payload.word.word0;
     VIDEO_ENTITY *entity;
     VIDEO_VIEW *view;

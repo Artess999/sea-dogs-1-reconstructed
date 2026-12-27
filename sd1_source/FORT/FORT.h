@@ -82,12 +82,6 @@ struct FORT_TARGET_GROUP
 // Typed cursor over the message payload starting at MESSAGE::reserved
 // (+0x10). Hit event 0x19: long, x, y, z, long, two skipped floats,
 // direction x/y/z, hit kind, owner entity id, scale; 0xF0AA: five floats.
-union FORT_MESSAGE_CURSOR
-{
-    dword *words;
-    float *floats;
-};
-
 class FORT_BASE : public Entity
 {
 public:

@@ -8,15 +8,6 @@
 #include "service.h"
 
 // Typed cursor over the message payload starting at message->reserved.
-union WS_EDITSTRING_MESSAGE_CURSOR
-{
-    dword *words;
-    float *floats;
-    char *text;
-    void **pointers;
-    MESSAGE_PAYLOAD_RECT *rectPayload;
-};
-
 // The vapi release entry (slot 0xB4): cdecl, api as its first stack argument.
 
 // A single-line text edit control. Object 0x1100: the 0x1000-byte caption at

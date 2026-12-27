@@ -407,12 +407,6 @@ public:
 };
 
 // Typed cursor over the message payload starting at message->reserved.
-union SAIL_MESSAGE_CURSOR
-{
-    dword *words;
-    float *floats;
-};
-
 #pragma pack(push, 1)
 
 class SAIL : public SAIL_BASE

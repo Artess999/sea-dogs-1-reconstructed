@@ -64,7 +64,7 @@ int SKIP_TIME_WORLD::LoadShips()
 
     while (1)
     {
-        GAME_EDITOR_SHIP *ship = &ships[shipCount];
+        GAME_SHIP *ship = &ships[shipCount];
 
         if (!m_idf.FindField(shipCount, g_classKey))
             break;
@@ -73,29 +73,29 @@ int SKIP_TIME_WORLD::LoadShips()
         sscanf(GetField(shipCount, g_shipNameKey), g_shipNameFormat, &ship->m_nameId);
         SetString(ship->m_type, m_idf.FindField(shipCount, g_shipTypeKey));
         sscanf(GetField(shipCount, g_shipCapacityKey), g_shipCapacityFormat, &ship->m_capacity);
-        sscanf(GetField(shipCount, g_shipMaxCrewKey), g_shipMaxCrewFormat, &ship->m_maxCrew);
-        sscanf(GetField(shipCount, g_shipMinCrewKey), g_shipMinCrewFormat, &ship->m_minCrew);
+        sscanf(GetField(shipCount, g_shipMaxCrewKey), g_shipMaxCrewFormat, &ship->m_maxcrew);
+        sscanf(GetField(shipCount, g_shipMinCrewKey), g_shipMinCrewFormat, &ship->m_mincrew);
         sscanf(GetField(shipCount, g_shipLengthKey), g_shipLengthFormat, &ship->m_length);
-        sscanf(GetField(shipCount, g_shipSpeedRateKey), g_shipSpeedRateFormat, &ship->m_speedRate);
-        sscanf(GetField(shipCount, g_shipTurnRateKey), g_shipTurnRateFormat, &ship->m_turnRate);
-        sscanf(GetField(shipCount, g_shipHitPointKey), g_shipHitPointFormat, &ship->m_hitPoint);
+        sscanf(GetField(shipCount, g_shipSpeedRateKey), g_shipSpeedRateFormat, &ship->m_speedrate);
+        sscanf(GetField(shipCount, g_shipTurnRateKey), g_shipTurnRateFormat, &ship->m_turnrate);
+        sscanf(GetField(shipCount, g_shipHitPointKey), g_shipHitPointFormat, &ship->m_hitpoint);
         sscanf(GetField(shipCount, g_shipDraftKey), g_shipDraftFormat, &ship->m_draft[0], &ship->m_draft[1]);
-        sscanf(GetField(shipCount, g_shipDamageMinKey), g_shipDamageMinFormat, &ship->m_damageMin);
-        sscanf(GetField(shipCount, g_shipCannonBackKey), g_shipCannonBackFormat, &ship->m_cannonBack[0],
-               &ship->m_cannonBack[1], &ship->m_cannonBack[2]);
-        sscanf(GetField(shipCount, g_shipCannonForwardKey), g_shipCannonForwardFormat, &ship->m_cannonForward);
-        sscanf(GetField(shipCount, g_shipCannonTotalKey), g_shipCannonTotalFormat, &ship->m_cannonTotal);
-        sscanf(GetField(shipCount, g_shipBuyPriceKey), g_shipBuyPriceFormat, &ship->m_buyPrice);
-        sscanf(GetField(shipCount, g_shipSellPriceKey), g_shipSellPriceFormat, &ship->m_sellPrice);
+        sscanf(GetField(shipCount, g_shipDamageMinKey), g_shipDamageMinFormat, &ship->m_damagemin);
+        sscanf(GetField(shipCount, g_shipCannonBackKey), g_shipCannonBackFormat, &ship->m_cannonback[0],
+               &ship->m_cannonback[1], &ship->m_cannonback[2]);
+        sscanf(GetField(shipCount, g_shipCannonForwardKey), g_shipCannonForwardFormat, &ship->m_cannonforward);
+        sscanf(GetField(shipCount, g_shipCannonTotalKey), g_shipCannonTotalFormat, &ship->m_cannonstotal);
+        sscanf(GetField(shipCount, g_shipBuyPriceKey), g_shipBuyPriceFormat, &ship->m_buyprice);
+        sscanf(GetField(shipCount, g_shipSellPriceKey), g_shipSellPriceFormat, &ship->m_sellprice);
         sscanf(GetField(shipCount, g_shipWeaponTypeKey), g_shipWeaponTypeFormat, &ship->m_weaponType);
-        sscanf(GetField(shipCount, g_shipDeckCannonsKey), g_shipDeckCannonsFormat, &ship->m_deckCannons[0],
-               &ship->m_deckCannons[1], &ship->m_deckCannons[2]);
+        sscanf(GetField(shipCount, g_shipDeckCannonsKey), g_shipDeckCannonsFormat, &ship->m_deckcannons[0],
+               &ship->m_deckcannons[1], &ship->m_deckcannons[2]);
         SetString(ship->m_filename, m_idf.FindField(shipCount, g_shipFilenameKey));
 
         for (int deckIndex = 0; deckIndex < 3; ++deckIndex)
         {
-            if (ship->m_deckCannons[deckIndex])
-                ++ship->m_cannonCount;
+            if (ship->m_deckcannons[deckIndex])
+                ++ship->m_cannons;
         }
 
         if (ship->m_class > shipMaxClass)
@@ -117,7 +117,7 @@ int SKIP_TIME_WORLD::LoadCannons()
 
     while (1)
     {
-        GAME_EDITOR_CANNON *cannon = &cannons[cannonCount];
+        GAME_CANNON *cannon = &cannons[cannonCount];
 
         const char *name = m_idf.FindField(cannonCount, g_cannonNameKey);
         if (!name)
@@ -125,9 +125,9 @@ int SKIP_TIME_WORLD::LoadCannons()
 
         SetString(cannon->m_name, name);
         SetString(cannon->m_filename, GetField(cannonCount, g_cannonFilenameLookupKey));
-        sscanf(GetField(cannonCount, g_cannonFireRangeKey), g_cannonFireRangeFormat, &cannon->m_fireRange);
+        sscanf(GetField(cannonCount, g_cannonFireRangeKey), g_cannonFireRangeFormat, &cannon->m_firerange);
         sscanf(GetField(cannonCount, g_cannonDamageKey), g_cannonDamageFormat, &cannon->m_damage);
-        sscanf(GetField(cannonCount, g_cannonReloadTimeKey), g_cannonReloadTimeFormat, &cannon->m_reloadTime);
+        sscanf(GetField(cannonCount, g_cannonReloadTimeKey), g_cannonReloadTimeFormat, &cannon->m_reloadtime);
         sscanf(GetField(cannonCount, g_cannonWeightKey), g_cannonWeightFormat, &cannon->m_weight);
         sscanf(GetField(cannonCount, g_cannonPriceKey), g_cannonPriceFormat, &cannon->m_price);
         sscanf(GetField(cannonCount, g_cannonParamsKey), g_cannonParamsFormat, &cannon->m_params[0],
@@ -149,7 +149,7 @@ int SKIP_TIME_WORLD::LoadNations()
 
     while (1)
     {
-        GAME_EDITOR_NATION *nation = &nations[nationCount];
+        GAME_NATION *nation = &nations[nationCount];
         const char *name = m_idf.FindField(nationCount, g_nationNameKey);
         if (!name || !strlen(name))
             break;
@@ -174,9 +174,9 @@ int SKIP_TIME_WORLD::LoadOfficers()
 
     while (1)
     {
-        GAME_EDITOR_OFFICER *officer = &officers[officerCount];
+        GAME_OFFICER *officer = &officers[officerCount];
 
-        memset(officer, 0, sizeof(GAME_EDITOR_OFFICER));
+        memset(officer, 0, sizeof(GAME_OFFICER));
 
         const char *name = m_idf.FindField(officerCount, g_officerNameKey);
         if (!name)
@@ -184,7 +184,7 @@ int SKIP_TIME_WORLD::LoadOfficers()
 
         SetString(officer->m_name, name);
         sscanf(GetField(officerCount, g_officerClassKey), g_officerClassFormat, &officer->m_class);
-        sscanf(GetField(officerCount, g_officerShipClassKey), g_officerShipClassFormat, &officer->m_shipClass);
+        sscanf(GetField(officerCount, g_officerShipClassKey), g_officerShipClassFormat, &officer->m_shipclass);
         sscanf(GetField(officerCount, g_officerGradationKey), g_officerGradationFormat, &officer->m_gradation);
         sscanf(GetField(officerCount, g_officerMinKey), g_officerMinFormat, &officer->m_min);
         sscanf(GetField(officerCount, g_officerMaxKey), g_officerMaxFormat, &officer->m_max);
@@ -215,7 +215,7 @@ int SKIP_TIME_WORLD::LoadItems()
         if (!name)
             break;
 
-        GAME_EDITOR_ITEM *item = &items[recordIndex];
+        GAME_ITEM *item = &items[recordIndex];
         SetString(item->m_name, name);
 
         const char *filename = GetField(recordIndex, g_itemFilenameKey);
@@ -282,7 +282,7 @@ int SKIP_TIME_WORLD::LoadIslands()
         if (!name)
             break;
 
-        GAME_EDITOR_ISLAND *island = &islands[recordIndex];
+        GAME_ISLAND *island = &islands[recordIndex];
         SetString(island->m_name, name);
         SetString(island->m_class, GetField(recordIndex, g_islandClassKey));
         sscanf(GetField(recordIndex, g_islandMapCellKey), g_islandMapCellFormat, &island->m_mapCell);

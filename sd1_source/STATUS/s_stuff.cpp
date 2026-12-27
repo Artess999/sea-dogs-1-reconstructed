@@ -1,3 +1,4 @@
+#include "engine_config.h"
 #include <windows.h>
 #include "ui_types.h"
 #include "game_data.h"
@@ -151,10 +152,10 @@ void CSStuff::Init()
             sprintf(buffer, g_strGoodsOfficersS2Tga, g_data->m_officers[index].m_filename);
             m_officerImages[officerIndex][0] = LoadCachedImage(buffer, g_officerSelectedPrefix);
             m_officerText[officerIndex][0] = 0;
-            sprintf(buffer, g_strResourceTextsGoodsOfficersTxt, g_localeInfo->m_language,
+            sprintf(buffer, g_strResourceTextsGoodsOfficersTxt, g_localeInfo->language,
                     g_data->m_officers[index].m_filename);
             STATUS_LoadTextFromFile(buffer, m_officerText[officerIndex], 0x200);
-            sprintf(buffer, g_strResourceTextsGoodsOfficersNme, g_localeInfo->m_language,
+            sprintf(buffer, g_strResourceTextsGoodsOfficersNme, g_localeInfo->language,
                     g_data->m_officers[index].m_filename);
             STATUS_LoadTextFromFile(buffer, m_officerName[officerIndex], 0x80);
         }
@@ -203,10 +204,10 @@ void CSStuff::Init()
             sprintf(buffer, g_strGoodsSkillsS2Tga, g_data->m_skills[skillIndex].m_name);
             m_skillImages[skillIndex][1] = LoadCachedImage(buffer, g_skillNormalPrefix);
             m_skillText[skillIndex][0] = 0;
-            sprintf(buffer, g_strResourceTextsGoodsSkillsTxt, g_localeInfo->m_language,
+            sprintf(buffer, g_strResourceTextsGoodsSkillsTxt, g_localeInfo->language,
                     g_data->m_skills[skillIndex].m_name);
             STATUS_LoadTextFromFile(buffer, m_skillText[skillIndex], 0x200);
-            sprintf(buffer, g_strResourceTextsGoodsSkillsNme, g_localeInfo->m_language,
+            sprintf(buffer, g_strResourceTextsGoodsSkillsNme, g_localeInfo->language,
                     g_data->m_skills[skillIndex].m_name);
             STATUS_LoadTextFromFile(buffer, m_skillName[skillIndex], 0x200);
         }

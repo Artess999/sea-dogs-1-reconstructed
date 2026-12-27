@@ -234,7 +234,7 @@ dword WS_BACKGROUND::ProcessMessage(LPBYTE pData)
         return 0xFFFFFFFF;
 
     MESSAGE_HEAD msg = ((MESSAGE_CURSOR *)pData)->head;
-    WS_BACKGROUND_MESSAGE_CURSOR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
+    MESSAGE_CURSOR_PTR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
 
     switch (msg.type)
     {

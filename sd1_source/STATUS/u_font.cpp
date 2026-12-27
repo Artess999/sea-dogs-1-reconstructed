@@ -1,3 +1,4 @@
+#include "engine_config.h"
 #include <windows.h>
 #include "game_data.h"
 #include "api2d.h"
@@ -320,10 +321,10 @@ int STATUS_FONT::GetFont(char *faceName, int size)
     char pszFaceName[256];
     strcpy(pszFaceName, faceName);
 
-    GAME_INFO *info = (GAME_INFO *)m_api->GetGameConfig();
+    ENGINE_CONFIG *info = (ENGINE_CONFIG *)m_api->GetGameConfig();
     if (info)
     {
-        sscanf(m_path->GetString(info->m_language, faceName), g_strFormatFontConfig, &configScale, &cWeight, &charSet,
+        sscanf(m_path->GetString(info->language, faceName), g_strFormatFontConfig, &configScale, &cWeight, &charSet,
                pszFaceName);
     }
 

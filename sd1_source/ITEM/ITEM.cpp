@@ -29,7 +29,7 @@ dword ITEM::ProcessMessage(LPBYTE pData)
     if (!pData)
         return 0;
 
-    ITEM_MESSAGE_CURSOR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
+    MESSAGE_CURSOR_PTR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
     const char *names[19] = {"inv_gold.cff",
                              0,
                              0,
@@ -85,8 +85,8 @@ dword ITEM::ProcessMessage(LPBYTE pData)
 
         case 0x15:
         {
-            dword *itemIndexOut = cursor.pointers[0];
-            dword *unknownOut = cursor.pointers[1];
+            dword *itemIndexOut = (dword *)cursor.pointers[0];
+            dword *unknownOut = (dword *)cursor.pointers[1];
             *itemIndexOut = m_itemIndex;
             *unknownOut = unk_15C;
         }

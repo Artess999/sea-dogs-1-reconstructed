@@ -10,12 +10,6 @@
 #include "engine_views.h"
 
 // Typed cursor over the 0x0E payload starting at message->reserved.
-union BALLISTIC_MESSAGE_CURSOR
-{
-    dword *words;
-    float *floats;
-};
-
 // BALLISTIC.dll: cannonball projectile entity. The object is 0x2B8 bytes:
 // the standard 0x158 base, the projectile fields, an embedded 0x58 trail
 // object and a 0xC0 four-record cloud block.

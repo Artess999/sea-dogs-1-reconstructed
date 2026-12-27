@@ -452,7 +452,7 @@ long CMainMap::GetShipType(BOOL merchant, long class_code)
         {
             for (int i = 0; i < g_worldData.m_shipCount; ++i)
             {
-                if (g_worldData.m_ships[i].shipClass == class_code && (g_worldData.m_ships[i].name & 2) != 0)
+                if (g_worldData.m_ships[i].m_class == class_code && (g_worldData.m_ships[i].m_nameId & 2) != 0)
                     matches[count++] = i;
             }
         }
@@ -460,7 +460,7 @@ long CMainMap::GetShipType(BOOL merchant, long class_code)
         {
             for (int i = 0; i < g_worldData.m_shipCount; ++i)
             {
-                if (g_worldData.m_ships[i].shipClass == class_code && (g_worldData.m_ships[i].name & 1) != 0)
+                if (g_worldData.m_ships[i].m_class == class_code && (g_worldData.m_ships[i].m_nameId & 1) != 0)
                     matches[count++] = i;
             }
         }
@@ -504,7 +504,7 @@ long CMainMap::GetShipType(BOOL merchant, long min_class, long max_class)
         {
             for (int i = 0; i < g_worldData.m_shipCount; ++i)
             {
-                if (g_worldData.m_ships[i].shipClass == shipClass)
+                if (g_worldData.m_ships[i].m_class == shipClass)
                     return i;
             }
         }
@@ -567,7 +567,7 @@ void CMainMap::CalculateOurEnemyHP(long *our_hp, long *enemy_hp)
             for (j = 0; j < 24; ++j)
             {
                 if (m_enemyPatterns[i][j] >= 0)
-                    enemy_total += g_worldData.m_ships[m_enemyPatterns[i][j]].hitPoint;
+                    enemy_total += g_worldData.m_ships[m_enemyPatterns[i][j]].m_hitpoint;
             }
         }
         our_total += g_player->unk_518;

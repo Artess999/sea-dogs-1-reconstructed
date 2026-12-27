@@ -1,6 +1,7 @@
 #ifndef _FORT_CANNON_H_
 #define _FORT_CANNON_H_
 
+#include "engine_config.h"
 #include "d_types.h"
 #include "engine_views.h"
 #include "cvector.h"
@@ -13,7 +14,6 @@
 class FORT_CANNON_DATA;
 struct FORT_CANNON_ENTITY;
 struct FORT_CANNON_GUN_INFO;
-struct FORT_CANNON_GAMEINFO;
 class FORT_CANNON_GUN;
 class FORT_CANNON_PATH;
 
@@ -65,15 +65,6 @@ struct FORT_CANNON_GUN_INFO
     dword id;           // +0x04
     byte unk_08[0x38];  // +0x08 .. +0x3F
     byte flags;         // +0x40
-};
-
-// Game info object returned by API v31(); language name at +0x74.
-struct FORT_CANNON_GAMEINFO
-{
-    byte unk_00[0x74];  // +0x00 .. +0x73
-    char name[1];       // +0x74 language string
-    byte unk_75[0x33];  // +0x75 .. +0xA7
-    dword flags;        // +0xA8
 };
 
 // The fort logic/state object at entity +0x50. Layout matches the shared
@@ -161,15 +152,6 @@ public:
 };
 
 // Typed cursor over the message payload at MESSAGE::reserved (+0x10).
-union FORT_CANNON_MESSAGE_CURSOR
-{
-    dword *words;
-    float *floats;
-    CVECTOR *vectors;
-    // 0xCA00 payload holds a pointer to the caller's shot-pointer slot.
-    FORT_CANNON_SHOT ***outSlot;
-};
-
 // Standard 11-slot entity base (0x158 bytes), same shape as FORT_BASE.
 class FORT_CANNON_BASE : public Entity
 {

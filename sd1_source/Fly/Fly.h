@@ -11,12 +11,6 @@
 
 // Typed cursor over the 0x0E payload starting at message->reserved: the fly
 // position.
-union FLY_MESSAGE_CURSOR
-{
-    dword *words;
-    float *floats;
-};
-
 // FLY.dll: a swarm of 32 particles circling a target node. Same two-class frame
 // as FAKEL: the default base (the nine Entity slots plus the two value setters,
 // object prefix 0x158) and the instance the factory returns (overrides Init,

@@ -106,7 +106,7 @@ dword TOWN::Init(void *apiArg)
         return 0;
     }
 
-    g_townPath = new TWN_PATH(Buffer, g_emptyPathDir, reinterpret_cast<TOWN_GAME_INFO *>(g_gameInfo)->m_name);
+    g_townPath = new TWN_PATH(Buffer, g_emptyPathDir, reinterpret_cast<ENGINE_CONFIG *>(g_gameInfo)->language);
     g_townPath->ReadKey(g_strCommon_5, g_strPath, g_pathPrefix);
     m_cursorImage = (dword)TWN_LoadImage(g_townPath->GetKey(g_strCommon_6, g_strCursor), g_pathPrefix);
 
@@ -176,7 +176,7 @@ static __inline int __fastcall TWN_FindShipIndexLocal(const void *shipObject)
     const TOWN_SHIP_MODEL_REF *ship = reinterpret_cast<const TOWN_SHIP_MODEL_REF *>(shipObject);
     for (int i = 0; i < g_worldData->m_shipCount; ++i)
     {
-        if (!_strcmpi(g_worldData->m_ships[i].filename, ship->filename))
+        if (!_strcmpi(g_worldData->m_ships[i].m_filename, ship->filename))
             return i;
     }
     return -1;

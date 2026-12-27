@@ -6,14 +6,6 @@
 #include "RANSACK_win.h"
 #include "RANSACK_uifw.h"
 
-// Typed view of the locale/environment object in g_gameInfo; only the
-// language/theme folder name at +0x74 is read by RansackTransfer.
-struct RANSACK_TRANSFER_LOCALE_OVERLAY
-{
-    byte pad_000[0x74];     // +0x000 .. +0x073
-    char m_language[0x40];  // +0x074 language/theme folder name
-};
-
 // Typed view of the game ship/player object reached through g_ownShip
 // (own ship) and g_targetShip (shop/other ship).
 struct RANSACK_TRANSFER_SHIP_OVERLAY

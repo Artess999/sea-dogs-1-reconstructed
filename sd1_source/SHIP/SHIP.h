@@ -1,6 +1,7 @@
 #ifndef _SHIP_H_
 #define _SHIP_H_
 
+#include "engine_config.h"
 #include <windows.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -33,12 +34,6 @@ CVECTOR *__fastcall VecDivide(CVECTOR *out, const CVECTOR *in, float scale);
 // shared SERVICE/SOUND_API/COORDINATOR_API/SEA_API views name the slots the
 // module actually calls.
 // ---------------------------------------------------------------------------
-
-struct SHIP_GAME_INFO_LAYOUT
-{
-    byte unk_000[0x74];
-    char language[0x34];
-};
 
 // ---------------------------------------------------------------------------
 // Shared path helper and IDF reader.
@@ -213,15 +208,6 @@ struct SHIP_MESSAGE_EXT
 {
     MESSAGE_HEAD head;           // +0x00 .. +0x0F
     SHIP_DEF_VALUE payload[16];  // +0x10 .. +0x4F
-};
-
-union SHIP_MESSAGE_CURSOR
-{
-    MESSAGE_CURSOR *cursor;
-    dword *words;
-    float *floats;
-    CVECTOR *vecs;
-    byte *bytes;
 };
 
 struct SHIP_ENTRY

@@ -9,14 +9,6 @@
 #include "service.h"
 
 // Typed cursor over the message payload starting at message->reserved.
-union WS_BUTTON_MESSAGE_CURSOR
-{
-    dword *words;
-    char *text;
-    void **pointers;
-    MESSAGE_PAYLOAD_RECT *rectPayload;
-};
-
 // One face of a six-face box, same field order as the other WS modules.
 // slot 0x30 twice (three faces per call). SetBox takes the rectangle by value:
 // the reference returns with `ret 10h`, with the box pointer in ecx via

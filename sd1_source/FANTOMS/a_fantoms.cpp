@@ -30,7 +30,7 @@ dword FANTOMS::Execute(dword delta)
 
 void FANTOMS::LoadShipNames()
 {
-    FANTOMS_WORLD *world = (FANTOMS_WORLD *)m_api->GetGameConfig();
+    ENGINE_CONFIG *world = (ENGINE_CONFIG *)m_api->GetGameConfig();
     char filePath[256];
     int nationIndex = 0;
     while (nationIndex < FANTOMS_NATION_LIMIT)
@@ -38,8 +38,8 @@ void FANTOMS::LoadShipNames()
         m_data.m_nameCounts[nationIndex] = 0;
         if (world)
         {
-            sprintf(filePath, "RESOURCE\\TEXTS\\%s\\GOODS\\NATIONS\\names_%s.txt", world->name,
-                    m_data.m_nations[nationIndex].name);
+            sprintf(filePath, "RESOURCE\\TEXTS\\%s\\GOODS\\NATIONS\\names_%s.txt", world->language,
+                    m_data.m_nations[nationIndex].m_name);
             FILE *file = fopen(filePath, "r");
             if (file)
             {
@@ -175,8 +175,8 @@ dword FANTOMS::ProcessMessage(LPBYTE pData)
                         sprintf(nameBuffer, "fantom %d", fantomNumber++);
                         m_ships[m_shipIndex]->SetName(nameBuffer);
                         int recordIndex = m_event.m_ships[group * 24 + slot];
-                        strcpy(m_ships[m_shipIndex]->m_stats.filename, m_data.m_ships[recordIndex].filename);
-                        int shipClass = m_data.m_ships[recordIndex].classId;
+                        strcpy(m_ships[m_shipIndex]->m_stats.filename, m_data.m_ships[recordIndex].m_filename);
+                        int shipClass = m_data.m_ships[recordIndex].m_class;
                         if (shipClass)
                         {
                             if (m_event.m_nation[group] == 0 && !isLarge && shipClass <= 3)
@@ -187,9 +187,9 @@ dword FANTOMS::ProcessMessage(LPBYTE pData)
                             }
                             if (shipClass != 7)
                                 strcpy(m_ships[m_shipIndex]->m_stats.shipName, shipName);
-                            m_maxWeight = m_data.m_ships[recordIndex].capacity;
+                            m_maxWeight = m_data.m_ships[recordIndex].m_capacity;
                             m_ships[m_shipIndex]->m_stats.shipClass = shipClass;
-                            int maxHp = m_data.m_ships[recordIndex].hitpoint;
+                            int maxHp = m_data.m_ships[recordIndex].m_hitpoint;
                             m_ships[m_shipIndex]->m_stats.maxHp = maxHp;
                             float scale = 5.0f;
                             if (m_event.unk_00 == 9)
@@ -199,8 +199,8 @@ dword FANTOMS::ProcessMessage(LPBYTE pData)
                             m_ships[m_shipIndex]->m_stats.hpRatio =
                                 (float)hp / (float)m_ships[m_shipIndex]->m_stats.maxHp;
 
-                            int minCrew = m_data.m_ships[recordIndex].mincrew;
-                            int maxCrew = m_data.m_ships[recordIndex].maxcrew;
+                            int minCrew = m_data.m_ships[recordIndex].m_mincrew;
+                            int maxCrew = m_data.m_ships[recordIndex].m_maxcrew;
                             m_ships[m_shipIndex]->m_stats.minCrew = minCrew;
                             scale = 4.0f;
                             if (m_event.unk_00 == 9)

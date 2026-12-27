@@ -103,11 +103,11 @@ int __fastcall TWN_ParseFormat(const char *app, const char *key, int surface, vo
     const char *found;
     const char *rest;
     dword oldSurface;
-    TWN_UI_FORMAT *formatDesc;
+    UI_FORMAT_BLOCK *formatDesc;
 
     if (!out)
         return 0;
-    formatDesc = reinterpret_cast<TWN_UI_FORMAT *>(out);
+    formatDesc = reinterpret_cast<UI_FORMAT_BLOCK *>(out);
     memset(formatDesc, 0, 0x1D0);
     formatDesc->surfaces[0] = (dword)-1234;
 
@@ -497,11 +497,11 @@ int __fastcall TWN_CreateButton(const char *app, const char *key, int surface, i
     int i;
     TWN_BUTTON *widget;
     UI_BUTTON_STATE *buttonState;
-    TWN_UI_FORMAT *formatDesc;
+    UI_FORMAT_BLOCK *formatDesc;
 
     if (!slot)
         return 0;
-    formatDesc = reinterpret_cast<TWN_UI_FORMAT *>(slot);
+    formatDesc = reinterpret_cast<UI_FORMAT_BLOCK *>(slot);
     copyCaption2 = style & 0x80000;
     if (copyCaption2)
         strcpy(savedCaption, formatDesc->head.button.caption2);

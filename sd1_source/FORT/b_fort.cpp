@@ -108,7 +108,7 @@ dword FORT::ProcessMessage(LPBYTE pData)
         int slot;
         FORT_HANDLE_OBJECT *damageObject;
         FORT_RAW_VEC3 dirVector;
-        FORT_MESSAGE_CURSOR cursor;
+        MESSAGE_CURSOR_PTR cursor;
         MESSAGE_HEAD msgHdr;
         dword param0;
         float dmg;

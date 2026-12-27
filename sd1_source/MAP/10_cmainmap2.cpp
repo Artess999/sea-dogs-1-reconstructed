@@ -56,7 +56,7 @@ void CMainMap::Init()
         m_mapCloseSurface = MapCreateSurface(&m_mapCloseRect);
         MapBlitImage(m_mapCloseSurface, m_mapCloseImage, 0, 0, 1);
 
-        sprintf(basePrefix, g_texturePrefixFormat, ReturnedString, g_gameInfo->name);
+        sprintf(basePrefix, g_texturePrefixFormat, ReturnedString, g_gameInfo->language);
         m_mapOpenImage = MapLoadImage(g_mapOpenTextureFile, basePrefix);
         m_cursorMode = (int)g_api->GetCursorState(0);
 

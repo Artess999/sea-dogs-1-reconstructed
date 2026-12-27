@@ -29,30 +29,10 @@ struct FGROUP_FRAME
     float matrix[16];    // +0x54 .. +0x93
 };
 
-// The node of the billboard group: the position at +0x0C, the RGB colour at
-// +0x24..+0x2F and the scale/exponent at +0x30/+0x34.
-struct FGROUP_NODE
-{
-    char pad_00[0x0C];  // +0x00 .. +0x0B
-    CVECTOR pos;        // +0x0C .. +0x17
-    char pad_18[0x0C];  // +0x18 .. +0x23
-    CVECTOR m_colour;   // +0x24 .. +0x2F
-    float m_scale;      // +0x30
-    float m_exponent;   // +0x34
-};
-
 // Typed cursor over the variable-length type 0x0E payload starting at
 // message +0x14: a 3-byte tag, an unaligned dword name length, the
 // zero-padded texture name, two scalar values, the RGB colour triple,
 // the model dword and the vertical offset.
-union FGROUP_MESSAGE_CURSOR
-{
-    byte *bytes;
-    char *text;
-    dword *words;
-    float *floats;
-};
-
 class FAKELS_GROUP_BASE : public Entity
 {
 public:

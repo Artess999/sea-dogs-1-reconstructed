@@ -157,8 +157,8 @@ public:
     TWN_SHIPYARD_ALT m_weaponAlts[2];    // +0x9670 .. +0x967F
     TWN_SHIPYARD_WEAPON m_weapons[3];    // +0x9680 .. +0x9B3B
     RECT m_weaponRects[3];               // +0x9B3C .. +0x9B6B
-    TWN_UI_FORMAT m_buttonSlots[17];     // +0x9B6C .. +0xBA3B
-    TWN_UI_FORMAT m_titleDescs[64];      // +0xBA3C .. +0x12E3B
+    UI_FORMAT_BLOCK m_buttonSlots[17];   // +0x9B6C .. +0xBA3B
+    UI_FORMAT_BLOCK m_titleDescs[64];    // +0xBA3C .. +0x12E3B
     char m_shipNames[64][0x44];          // +0x12E3C .. +0x13F3B
     UI_EDITBOX_LAYOUT m_editLayout;      // +0x13F3C .. +0x13F8B
     byte pad_13F8C[4];                   // +0x13F8C .. +0x13F8F

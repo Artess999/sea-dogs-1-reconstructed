@@ -96,7 +96,7 @@ dword ACTION_EDITOR::ProcessMessage(LPBYTE pData)
         return 0;
 
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
-    ACTION_EDITOR_MESSAGE_CURSOR cursor;
+    MESSAGE_CURSOR_PTR cursor;
     cursor.words = &((MESSAGE_CURSOR *)pData)->payload.word.word0;
 
     switch ((int)head.type)
@@ -712,7 +712,7 @@ void ACTION_EDITOR::BuildQuests()
 
     if ((int)m_used >= 3 && (byte)m_buffer[1] == 0x0F)
     {
-        int recordIndex = 0;
+        int recordIndex;
         char questFileName[256];
         strcpy(questFileName, m_buffer + 6);
         strcat(questFileName, ".ql");

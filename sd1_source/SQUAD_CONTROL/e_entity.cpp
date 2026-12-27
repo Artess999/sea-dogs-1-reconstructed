@@ -111,11 +111,11 @@ dword SQUAD_CONTROL::Init(void *_API)
         }
 
         m_markerHandle = m_api->CreateEntityDefault(g_strMarker, 128, 0);
-        SQC_GAME_INFO *configData = (SQC_GAME_INFO *)m_api->GetGameConfig();
+        ENGINE_CONFIG *configData = (ENGINE_CONFIG *)m_api->GetGameConfig();
         if (!configData)
             return 0;
 
-        SQC_PATH *resolver = new SQC_PATH(g_pathSuffix, g_pathPrefix, configData->m_language);
+        SQC_PATH *resolver = new SQC_PATH(g_pathSuffix, g_pathPrefix, configData->language);
         if (!resolver)
             return 0;
         char infoBuf[256];
@@ -153,7 +153,7 @@ dword SQUAD_CONTROL::ProcessMessage(LPBYTE pMData)
 {
     try
     {
-        SQC_MESSAGE_CURSOR cursor;
+        MESSAGE_CURSOR_PTR cursor;
         MESSAGE_HEAD head;
         long entityId;
         if (pMData)

@@ -103,20 +103,13 @@ dword ZOMBI::Init(void *api)
 
 #pragma optimize("w", on)
 
-union ZOMBI_PAYLOAD_CURSOR
-{
-    dword *words;
-    float *floats;
-    char *bytes;
-};
-
 dword ZOMBI::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
         return 0;
 
     MESSAGE_HEAD messageHead = ((MESSAGE_CURSOR *)pData)->head;
-    ZOMBI_PAYLOAD_CURSOR payloadCursor;
+    MESSAGE_CURSOR_PTR payloadCursor;
     payloadCursor.words = &((MESSAGE_CURSOR *)pData)->payload.word.word0;
 
     switch ((int)messageHead.type)

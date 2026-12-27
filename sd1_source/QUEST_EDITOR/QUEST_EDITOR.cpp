@@ -107,7 +107,7 @@ dword QUEST_EDITOR::ProcessMessage(LPBYTE pData)
         return 0;
 
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
-    QUEST_MESSAGE_CURSOR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
+    MESSAGE_CURSOR_PTR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
 
     switch ((int)head.type)
     {
@@ -172,7 +172,7 @@ dword QUEST_EDITOR::ProcessMessage(LPBYTE pData)
 
             if (head.command == (dword)m_questList)
             {
-                strcpy(m_name, cursor.list->text);
+                strcpy(m_name, reinterpret_cast<QUEST_MESSAGE_LIST_TAIL *>(cursor.bytes)->text);
                 BuildMenu();
                 wsprintfA(g_textBuffer, g_questFileNameFormatList, m_name);
                 g_questFile.Open(g_textBuffer);
@@ -187,7 +187,7 @@ dword QUEST_EDITOR::ProcessMessage(LPBYTE pData)
                     switch (m_editMode)
                     {
                         case 2:
-                            strcpy(g_record.begin, cursor.list->text);
+                            strcpy(g_record.begin, reinterpret_cast<QUEST_MESSAGE_LIST_TAIL *>(cursor.bytes)->text);
                             BuildContent();
                             return 0;
                         case 3:
@@ -291,9 +291,9 @@ dword QUEST_EDITOR::ProcessMessage(LPBYTE pData)
                     }
                     case 2:
                     {
-                        dword textLength = cursor.list->length;
+                        dword textLength = reinterpret_cast<QUEST_MESSAGE_LIST_TAIL *>(cursor.bytes)->length;
                         AppendDword(textLength);
-                        AppendBytes(cursor.list->text, textLength);
+                        AppendBytes(reinterpret_cast<QUEST_MESSAGE_LIST_TAIL *>(cursor.bytes)->text, textLength);
                         BuildWizard();
                         int formatLength = (int)strlen(g_types[m_selectedType].format);
                         ++m_fieldIndex;
@@ -332,7 +332,7 @@ dword QUEST_EDITOR::ProcessMessage(LPBYTE pData)
         {
             if (m_editMode == 0 && head.command == (dword)m_rightList && m_rightMode == -1)
             {
-                strcpy(g_record.name, cursor.edit->text);
+                strcpy(g_record.name, reinterpret_cast<QUEST_MESSAGE_EDIT *>(cursor.bytes)->text);
                 BuildContent();
                 VAPI_SEND_COMMAND_OF(m_api)(m_api, 12, 0, m_rightList, 0);
                 return 0;
@@ -361,14 +361,14 @@ dword QUEST_EDITOR::ProcessMessage(LPBYTE pData)
                 {
                     case 4:
                     {
-                        AppendDword((dword)atol(cursor.edit->text));
+                        AppendDword((dword)atol(reinterpret_cast<QUEST_MESSAGE_EDIT *>(cursor.bytes)->text));
                         break;
                     }
                     case 6:
                     {
-                        dword textLength = cursor.edit->value;
+                        dword textLength = reinterpret_cast<QUEST_MESSAGE_EDIT *>(cursor.bytes)->value;
                         AppendDword(textLength);
-                        AppendBytes(cursor.edit->text, textLength);
+                        AppendBytes(reinterpret_cast<QUEST_MESSAGE_EDIT *>(cursor.bytes)->text, textLength);
                         BuildWizard();
                         int formatLength = (int)strlen(g_types[m_selectedType].format);
                         ++m_fieldIndex;
@@ -417,8 +417,8 @@ dword QUEST_EDITOR::ProcessMessage(LPBYTE pData)
 
         case 0x1F40:
         {
-            AppendDword(cursor.area->value);
-            AppendBytes(&cursor.area->info, sizeof(QUEST_AREA_INFO));
+            AppendDword(reinterpret_cast<QUEST_MESSAGE_AREA *>(cursor.bytes)->value);
+            AppendBytes(&reinterpret_cast<QUEST_MESSAGE_AREA *>(cursor.bytes)->info, sizeof(QUEST_AREA_INFO));
             break;
         }
 

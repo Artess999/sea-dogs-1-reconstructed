@@ -10,8 +10,6 @@
 #error "Define UI_FONT_TYPE before including ui_controls.h"
 #endif
 
-typedef void(__fastcall *UI_NOTIFY)(void *sender, dword user);
-
 class CControl
 {
 public:

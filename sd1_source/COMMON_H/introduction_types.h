@@ -91,7 +91,7 @@ public:
     int m_cannonCount;               // +0x270A8
     GAME_NATION m_nations[5];        // +0x270AC .. +0x275E7
     int m_nationCount;               // +0x275E8
-    GAME_ISLAND_VIEW m_islands[48];  // +0x275EC .. +0x2AB2B
+    GAME_ISLAND m_islands[48];       // +0x275EC .. +0x2AB2B
     int m_islandCount;               // +0x2AB2C
     dword unk_2AB30;                 // +0x2AB30
     dword unk_2AB34;                 // +0x2AB34
@@ -243,15 +243,13 @@ public:
     char m_title[0x80];     // +0x0FC .. +0x17B
 };
 
-typedef void(__fastcall *INTRO_NOTIFY)(void *widget, dword user);
-
 class INTRO_TEXTBOX : public INTRO_ELEMENT
 {
 public:
     INTRO_TEXTBOX();
     ~INTRO_TEXTBOX();
 
-    int Setup(dword controlId, RECT *rect, const char *fontName, int fontSize, dword surface, INTRO_NOTIFY callback,
+    int Setup(dword controlId, RECT *rect, const char *fontName, int fontSize, dword surface, UI_NOTIFY callback,
               void *user);
     int Layout(int mode, const char *text, int maxHeight);
     void SetText(const char *text);
@@ -287,7 +285,7 @@ public:
     dword m_surface;            // +0x39C4
     int pad_39C8;               // +0x39C8
     int m_relayout;             // +0x39CC
-    INTRO_NOTIFY m_callback;    // +0x39D0
+    UI_NOTIFY m_callback;       // +0x39D0
 };
 
 // ---------------------------------------------------------------------------
@@ -299,7 +297,7 @@ public:
     INTRO_API2D_WRAPPER(VAPI *api, dword cookie);
 
     INTRO_TEXTBOX *CreateText(dword controlId, RECT *rect, INTRO_FONT *font, const char *fontName, int fontSize,
-                              dword surface, INTRO_NOTIFY callback, void *user);
+                              dword surface, UI_NOTIFY callback, void *user);
 
     VAPI *m_api;                    // +0x000
     byte pad_004[4];                // +0x004 .. +0x007

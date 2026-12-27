@@ -97,7 +97,7 @@ dword Camera::Init(void *apiPtr)
     m_controlFlags = 0;
     m_api->UpdateCamera(0, &desc);
 
-    m_gameInfo = (CAMERA_GAMEINFO *)m_api->GetGameConfig();
+    m_gameInfo = (ENGINE_CONFIG *)m_api->GetGameConfig();
     if (!m_gameInfo)
         return 0;
     m_pitchOffset = 0.0f;
@@ -581,9 +581,9 @@ dword Camera::ProcessMessage(dword Msg, dword wParam, dword lParam)
                     m_api->GetCursorState(cursorPos);
                     float dx = (float)((long)(lParam & 0xFFFF) - cursorPos[0]);
                     float dy = (float)((long)(lParam >> 16) - cursorPos[1]);
-                    if (m_gameInfo->flags & 1)
+                    if (m_gameInfo->languageMask & 1)
                         dx = -dx;
-                    if (m_gameInfo->flags & 2)
+                    if (m_gameInfo->languageMask & 2)
                         dy = -dy;
                     dx = ((m_viewScale - 0.3f) * 0.8333333f + 0.25f) * dx;
                     dy = ((m_viewScale - 0.3f) * 0.8333333f + 0.25f) * dy;

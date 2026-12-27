@@ -23,17 +23,6 @@ struct MAKE_LIGHT_FRAME
     char name[0x30];  // +0x24 .. +0x53
 };
 
-// The light node SERVICE::GetLight resolves a AddLight handle to.
-struct MAKE_LIGHT_NODE
-{
-    char pad_000[0x0C];  // +0x00 .. +0x0B
-    CVECTOR pos;         // +0x0C .. +0x17
-    char pad_018[0x0C];  // +0x18 .. +0x23
-    CVECTOR colour;      // +0x24 .. +0x2F
-    float m_scale;       // +0x30
-    float m_exponent;    // +0x34
-};
-
 // One of the 64 slots: the spawned effect handle at +0 and, when the frame
 // has the 'l' type, the renderer light handle at +4.
 struct MAKE_LIGHT_ENTRY

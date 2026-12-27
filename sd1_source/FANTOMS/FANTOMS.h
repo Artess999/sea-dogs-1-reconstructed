@@ -1,6 +1,7 @@
 #ifndef _FANTOMS_H_
 #define _FANTOMS_H_
 
+#include "engine_config.h"
 #include <windows.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -24,87 +25,6 @@
 #define FANTOMS_ITEM_LIMIT 128
 #define FANTOMS_SKILL_LIMIT 32
 #define FANTOMS_NAME_ROWS 640
-
-struct FANTOMS_SHIP_RECORD
-{
-    int classId;           // +0x00
-    char type[0x40];       // +0x04
-    int capacity;          // +0x44
-    int maxcrew;           // +0x48
-    int mincrew;           // +0x4C
-    int length;            // +0x50
-    float speedrate;       // +0x54
-    float turnrate;        // +0x58
-    int hitpoint;          // +0x5C
-    int draft[2];          // +0x60
-    int damagemin;         // +0x68
-    int cannonforward;     // +0x6C
-    int cannonback[3];     // +0x70
-    int deckcannons[3];    // +0x7C
-    int deckcannonsCount;  // +0x88
-    int cannonstotal;      // +0x8C
-    int buyprice;          // +0x90
-    int sellprice;         // +0x94
-    char filename[0x40];   // +0x98
-    int nameId;            // +0xD8
-    int weaponType;        // +0xDC
-};
-
-struct FANTOMS_CANNON_RECORD
-{
-    char name[0x40];      // +0x00
-    int firerange;        // +0x40
-    float damage;         // +0x44
-    int reloadtime;       // +0x48
-    int weight;           // +0x4C
-    int price;            // +0x50
-    int unk_54;           // +0x54
-    int params[5];        // +0x58
-    char filename[0x40];  // +0x6C
-};
-
-struct FANTOMS_NATION_RECORD
-{
-    char name[0x40];      // +0x00
-    char filename[0x40];  // +0x40
-    char text[0x40];      // +0x80
-    char music[0x40];     // +0xC0
-    byte pad[0x0C];       // +0x100
-};
-
-struct FANTOMS_ISLAND_RECORD
-{
-    char className[0x40];  // +0x00
-    char name[0x40];       // +0x40
-    char town[0x40];       // +0x80
-    char tradeName[0x40];  // +0xC0
-    int nation;            // +0x100
-    int mapCell;           // +0x104
-    int type[3];           // +0x108
-    byte pad[8];           // +0x114
-};
-
-struct FANTOMS_OFFICER_RECORD
-{
-    char name[0x40];         // +0x00
-    int classId;             // +0x40
-    int shipclass;           // +0x44
-    int gradation;           // +0x48
-    int minValue;            // +0x4C
-    int maxValue;            // +0x50
-    char text[0x40];         // +0x54
-    char noExitsText[0x40];  // +0x94
-    char filename[0x40];     // +0xD4
-    int salary;              // +0x114
-};
-
-struct FANTOMS_ITEM_RECORD
-{
-    char name[0x40];         // +0x00
-    byte unk_40[4];          // +0x40
-    char filename[0x40];     // +0x44
-    char description[0x40];  // +0x84
-};
 
 struct FANTOMS_NAME_ROW
 {
@@ -139,24 +59,24 @@ public:
     void LoadAll();
 
     IDF m_idf;                                                          // +0x00000
-    FANTOMS_SHIP_RECORD m_ships[FANTOMS_SHIP_LIMIT];                    // +0x222C0
+    GAME_SHIP m_ships[FANTOMS_SHIP_LIMIT];                              // +0x222C0
     int m_shipCount;                                                    // +0x25AC0
     int m_maxShipClass;                                                 // +0x25AC4
     byte unk_25AC8[0x5C];                                               // +0x25AC8
     int unk_25B24;                                                      // +0x25B24
-    FANTOMS_CANNON_RECORD m_cannons[FANTOMS_CANNON_LIMIT];              // +0x25B28
+    GAME_CANNON m_cannons[FANTOMS_CANNON_LIMIT];                        // +0x25B28
     int m_cannonCount;                                                  // +0x270A8
-    FANTOMS_NATION_RECORD m_nations[FANTOMS_NATION_LIMIT];              // +0x270AC
+    GAME_NATION m_nations[FANTOMS_NATION_LIMIT];                        // +0x270AC
     int m_nationCount;                                                  // +0x275E8
-    FANTOMS_ISLAND_RECORD m_islands[FANTOMS_ISLAND_LIMIT];              // +0x275EC
+    GAME_ISLAND m_islands[FANTOMS_ISLAND_LIMIT];                        // +0x275EC
     int m_islandCount;                                                  // +0x2AB2C
     int unk_2AB30;                                                      // +0x2AB30
     int unk_2AB34;                                                      // +0x2AB34
-    FANTOMS_OFFICER_RECORD m_officers[FANTOMS_OFFICER_LIMIT];           // +0x2AB38
+    GAME_OFFICER m_officers[FANTOMS_OFFICER_LIMIT];                     // +0x2AB38
     int m_officerCount;                                                 // +0x2BCB8
-    FANTOMS_ITEM_RECORD m_items[FANTOMS_ITEM_LIMIT];                    // +0x2BCBC
+    GAME_ITEM m_items[FANTOMS_ITEM_LIMIT];                              // +0x2BCBC
     int m_itemCount;                                                    // +0x31EBC
-    GAME_SKILL_RECORD m_skills[FANTOMS_SKILL_LIMIT];                    // +0x31EC0
+    GAME_SKILL m_skills[FANTOMS_SKILL_LIMIT];                           // +0x31EC0
     int m_skillCount;                                                   // +0x33840
     char m_scratch[0x40];                                               // +0x33844
     FANTOMS_NAME_ROW m_names[FANTOMS_NATION_LIMIT][FANTOMS_NAME_ROWS];  // +0x33884
@@ -312,12 +232,6 @@ struct FANTOMS_SHIP_SOURCE
     byte unk_1D0[0x888];     // +0x1D0 .. +0xA57
     char *m_goodsTable;   // +0xA58
     char *m_specialTable;  // +0xA5C
-};
-
-struct FANTOMS_WORLD
-{
-    byte pad[0x74];  // +0x00
-    char name[1];    // +0x74
 };
 
 // Shared floating constants (0x1000c110..0x1000c11f).

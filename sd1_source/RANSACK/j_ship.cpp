@@ -169,13 +169,13 @@ void RansackShipExchange::Create()
     for (int ship = 0; ship < g_worldData->m_shipCount; ++ship)
     {
         sprintf(buffer, g_strResourceTextsGoodsShipsNme, ((const ENGINE_CONFIG *)g_gameInfo)->language,
-                g_worldData->m_ships[ship].filename);
+                g_worldData->m_ships[ship].m_filename);
         RansackReadFile(buffer, m_shipNames[ship], 0x40);
     }
     for (int shipDesc = 0; shipDesc < g_worldData->m_shipCount; ++shipDesc)
     {
         sprintf(buffer, g_strResourceTextsGoodsShipsTxt, ((const ENGINE_CONFIG *)g_gameInfo)->language,
-                g_worldData->m_ships[shipDesc].filename);
+                g_worldData->m_ships[shipDesc].m_filename);
         RansackReadFile(buffer, m_shipDescriptions[shipDesc], 0x200);
     }
 
@@ -310,7 +310,7 @@ int RansackShipExchange::UpdateShipInfo(void *shipPtr, int side)
     if (shipIndex < 0)
         return shipIndex;
 
-    GAME_SHIP_RECORD *record = &g_worldData->m_ships[shipIndex];
+    GAME_SHIP *record = &g_worldData->m_ships[shipIndex];
     int xOffset = (int)((g_uiScaleX * 520.0f) * side);
     char buffer[256];
     char source[256];
@@ -321,7 +321,7 @@ int RansackShipExchange::UpdateShipInfo(void *shipPtr, int side)
 
     RansackDrawText(g_ransackFont, m_editChar->m_fontName, m_editChar->m_fontSize, (int)m_screenSurface,
                     xOffset + m_statTexts[0].m_x, m_statTexts[0].m_y, (int)m_statTexts[0].m_flags, 1,
-                    m_statTexts[0].m_color, g_strFormatInt_56, record->shipClass);
+                    m_statTexts[0].m_color, g_strFormatInt_56, record->m_class);
 
     RansackDrawText(g_ransackFont, m_editChar->m_fontName, m_editChar->m_fontSize, (int)m_screenSurface,
                     xOffset + m_statTexts[1].m_x, m_statTexts[1].m_y, (int)m_statTexts[1].m_flags, 1,
@@ -329,27 +329,27 @@ int RansackShipExchange::UpdateShipInfo(void *shipPtr, int side)
 
     RansackDrawText(g_ransackFont, m_editChar->m_fontName, m_editChar->m_fontSize, (int)m_screenSurface,
                     xOffset + m_statTexts[2].m_x, m_statTexts[2].m_y, (int)m_statTexts[2].m_flags, 1,
-                    m_statTexts[2].m_color, g_strFormatFloat1, record->speedRate, m_statTexts[2].m_text);
+                    m_statTexts[2].m_color, g_strFormatFloat1, record->m_speedrate, m_statTexts[2].m_text);
 
     RansackDrawText(g_ransackFont, m_editChar->m_fontName, m_editChar->m_fontSize, (int)m_screenSurface,
                     xOffset + m_statTexts[3].m_x, m_statTexts[3].m_y, (int)m_statTexts[3].m_flags, 1,
-                    m_statTexts[3].m_color, g_strFormatFloat1_2, record->turnRate);
+                    m_statTexts[3].m_color, g_strFormatFloat1_2, record->m_turnrate);
 
     RansackDrawText(g_ransackFont, m_editChar->m_fontName, m_editChar->m_fontSize, (int)m_screenSurface,
                     xOffset + m_statTexts[4].m_x, m_statTexts[4].m_y, (int)m_statTexts[4].m_flags, 1,
-                    m_statTexts[4].m_color, g_strFormatInt_58, record->maxCrew, m_statTexts[4].m_text);
+                    m_statTexts[4].m_color, g_strFormatInt_58, record->m_maxcrew, m_statTexts[4].m_text);
 
     RansackDrawText(g_ransackFont, m_editChar->m_fontName, m_editChar->m_fontSize, (int)m_screenSurface,
                     xOffset + m_statTexts[5].m_x, m_statTexts[5].m_y, (int)m_statTexts[5].m_flags, 1,
-                    m_statTexts[5].m_color, g_strFormatInt_59, record->minCrew, m_statTexts[5].m_text);
+                    m_statTexts[5].m_color, g_strFormatInt_59, record->m_mincrew, m_statTexts[5].m_text);
 
     RansackDrawText(g_ransackFont, m_editChar->m_fontName, m_editChar->m_fontSize, (int)m_screenSurface,
                     xOffset + m_statTexts[6].m_x, m_statTexts[6].m_y, (int)m_statTexts[6].m_flags, 1,
-                    m_statTexts[6].m_color, g_strFormatInt_60, record->capacity, m_statTexts[6].m_text);
+                    m_statTexts[6].m_color, g_strFormatInt_60, record->m_capacity, m_statTexts[6].m_text);
 
     RansackDrawText(g_ransackFont, m_editChar->m_fontName, m_editChar->m_fontSize, (int)m_screenSurface,
                     xOffset + m_statTexts[19].m_x, m_statTexts[19].m_y, (int)m_statTexts[19].m_flags, 1,
-                    m_statTexts[19].m_color, g_strFormatInt_61, record->cannonsTotal);
+                    m_statTexts[19].m_color, g_strFormatInt_61, record->m_cannonstotal);
 
     RansackDrawText(g_ransackFont, m_statTexts[14].m_fontName, m_statTexts[14].m_fontSize, (int)m_screenSurface,
                     xOffset + m_statTexts[14].m_x, m_statTexts[14].m_y, (int)m_statTexts[14].m_flags, 1,

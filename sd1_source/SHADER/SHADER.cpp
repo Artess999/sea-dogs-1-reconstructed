@@ -164,7 +164,7 @@ dword SHADER::ProcessMessage(LPBYTE pData)
         return 0xFFFFFFFF;
 
     MESSAGE_HEAD messageHead = ((MESSAGE_CURSOR *)pData)->head;
-    SHADER_MESSAGE_CURSOR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
+    MESSAGE_CURSOR_PTR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
 
     switch ((long)messageHead.type)
     {

@@ -1,6 +1,7 @@
 #include <windows.h>
 #include <string.h>
 #include "Fakels_Group.h"
+#include "engine_views.h"
 #include "message_cursor.h"
 
 FAKELS_GROUP_BASE::FAKELS_GROUP_BASE()
@@ -104,7 +105,7 @@ dword FAKELS_GROUP::ProcessMessage(LPBYTE pData)
 
     if (head.type == 0x0E)
     {
-        FGROUP_MESSAGE_CURSOR cursor;
+        MESSAGE_CURSOR_PTR cursor;
         cursor.bytes = (byte *)&((MESSAGE_CURSOR *)pData)->payload.word.word1;
 
         memset(textureName, 0, 64);
@@ -177,12 +178,12 @@ dword FAKELS_GROUP::ProcessMessage(LPBYTE pData)
             m_handles[m_pointCount] = m_renderer->AddLight();
             if (m_handles[m_pointCount] >= 0)
             {
-                FGROUP_NODE *node = (FGROUP_NODE *)m_renderer->GetLight(m_handles[m_pointCount]);
+                RENDER_NODE *node = (RENDER_NODE *)m_renderer->GetLight(m_handles[m_pointCount]);
 
                 node->pos = m_points[m_pointCount];
                 node->m_exponent = unkA;
                 node->m_scale = unkB;
-                node->m_colour = CVECTOR(colour[0], colour[1], colour[2]);
+                node->color = CVECTOR(colour[0], colour[1], colour[2]);
             }
             ++m_pointCount;
         }
@@ -240,7 +241,7 @@ dword FAKELS_GROUP::Execute(dword delta)
 
                 m_points[i] = pt;
 
-                FGROUP_NODE *node = (FGROUP_NODE *)m_renderer->GetLight(m_handles[i]);
+                RENDER_NODE *node = (RENDER_NODE *)m_renderer->GetLight(m_handles[i]);
                 node->pos = m_points[i];
             }
         }

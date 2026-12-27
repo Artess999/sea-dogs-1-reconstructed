@@ -1,6 +1,7 @@
 #ifndef _CAMERA_FOLLOW_H_
 #define _CAMERA_FOLLOW_H_
 
+#include "engine_config.h"
 #include <math.h>
 #include "d_types.h"
 #include "cvector.h"
@@ -81,12 +82,6 @@ struct CAMERA_VIEW
     float pitch;         // +0x24
     float yaw;           // +0x28
     float roll;          // +0x2C
-};
-
-struct CAMERA_GAMEINFO
-{
-    byte pad_000[0xA8];  // +0x00 .. +0xA7
-    dword flags;         // +0xA8
 };
 
 // The 0x64-byte view descriptor passed to VAPI::v71.
@@ -203,7 +198,7 @@ public:
     CVECTOR Move(CVECTOR prev_pos, CVECTOR pos);
     float trace(long geoid, Vertex3DF **_vrt, Triangle3DF **_trg, CVECTOR *pos);
 
-    CAMERA_GAMEINFO *m_gameInfo;       // +0x158
+    ENGINE_CONFIG *m_gameInfo;         // +0x158
     float m_mouseSensitivity;          // +0x15C
     long m_targetId;                   // +0x160
     long m_lastTargetId;               // +0x164

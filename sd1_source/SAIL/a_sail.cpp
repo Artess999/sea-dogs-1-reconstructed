@@ -424,7 +424,7 @@ static __inline float SailEdgeLengthSquared(const float *from, const float *to)
 dword SAIL::ProcessMessage(LPBYTE pData)
 {
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
-    SAIL_MESSAGE_CURSOR cursor;
+    MESSAGE_CURSOR_PTR cursor;
     cursor.words = &((MESSAGE_CURSOR *)pData)->payload.word.word0;
     switch (head.type)
     {

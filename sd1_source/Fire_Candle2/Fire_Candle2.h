@@ -9,12 +9,6 @@
 
 // Typed cursor over the type 0x0E payload starting at message->reserved:
 // three floats (x, y, z) followed by the node id.
-union FIRE_CANDLE2_MESSAGE_CURSOR
-{
-    dword *words;
-    float *floats;
-};
-
 // Fire_Candle2.dll: 64 candle flames spawned from the engine frames named "LS".
 // Object 0x670: the shared 0x158 base prefix, the api/service pair at
 // +0x158/+0x15C, a 64-entry position array at +0x160 (stride 0x0C), the 4-byte

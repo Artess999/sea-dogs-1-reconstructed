@@ -1,23 +1,23 @@
 #ifndef _STATUS_H_
 #define _STATUS_H_
 
-#include <windows.h>
+#include "STATUS_data.h"
+#include "api2d.h"
+#include "d_types.h"
+#include "entity.h"
+#include "game_data.h"
+#include "idf.h"
+#include "log.h"
+#include "message.h"
+#include "service.h"
+#include "ui_types.h"
+#include "vapi.h"
+#include <math.h>
+#include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <math.h>
-#include <stdarg.h>
-#include "d_types.h"
-#include "ui_types.h"
-#include "game_data.h"
-#include "idf.h"
-#include "api2d.h"
-#include "entity.h"
-#include "message.h"
-#include "vapi.h"
-#include "service.h"
-#include "log.h"
-#include "STATUS_data.h"
+#include <windows.h>
 
 class SOUND_API;
 class STATUS_IDF;
@@ -104,7 +104,7 @@ public:
     int m_cannonCount;               // +0x270A8
     GAME_NATION m_nations[5];        // +0x270AC .. +0x275E7
     int m_nationCount;               // +0x275E8
-    GAME_ISLAND_DATA m_islands[48];  // +0x275EC .. +0x2AB2B
+    GAME_ISLAND m_islands[48];       // +0x275EC .. +0x2AB2B
     int m_islandCount;               // +0x2AB2C
     dword unk_2AB30;                 // +0x2AB30
     dword unk_2AB34;                 // +0x2AB34
@@ -594,7 +594,7 @@ extern CSStuff *g_stuff;     // 0x10025EE0
 extern RECT g_screenRect;           // 0x100242B0
 extern int g_textureTrans;          // 0x100242C0
 extern int g_textureWhite;          // 0x10024318
-extern GAME_INFO *g_localeInfo;     // 0x10025C14
+extern struct ENGINE_CONFIG *g_localeInfo;  // 0x10025C14
 extern char g_languageName[0x100];  // 0x10025C68
 extern byte g_unk_25D68[0x154];     // 0x10025D68 .. 0x10025EBB
 

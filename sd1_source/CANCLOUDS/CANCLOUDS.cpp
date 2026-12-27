@@ -87,7 +87,7 @@ dword CANCLOUDS::ProcessMessage(LPBYTE pData)
 
     CANCLOUDS_HEAD_STORAGE header;
     header.head = ((MESSAGE_CURSOR *)pData)->head;
-    CANCLOUDS_MESSAGE_CURSOR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
+    MESSAGE_CURSOR_PTR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
 
     if (header.head.type == 0x0E)
     {

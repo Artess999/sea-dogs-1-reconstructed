@@ -10,14 +10,6 @@
 #include "service.h"
 
 // Typed cursor over the message payload starting at message->reserved.
-union WS_VMENU_MESSAGE_CURSOR
-{
-    dword *words;
-    char *text;
-    void **pointers;
-    MESSAGE_PAYLOAD_RECT *rectPayload;
-};
-
 // A radio-button column: one of the rows is selected (m_current), there is no
 // per-row state array, which is why the object is 0x40 bytes smaller than the
 // checkbox.
@@ -44,7 +36,7 @@ public:
     long m_count;             // +0x154
     long m_current;           // +0x158
     byte m_data[64][0x40];    // +0x15C .. +0x115B
-    WS_POS m_pos[64];         // +0x115C .. +0x155B
+    RECT_F m_pos[64];         // +0x115C .. +0x155B
     RECT_F m_area;            // +0x155C
     RECT_F m_clip;            // +0x156C
     float m_rowHeight;        // +0x157C

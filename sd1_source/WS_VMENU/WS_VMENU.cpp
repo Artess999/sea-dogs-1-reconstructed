@@ -230,7 +230,7 @@ dword WS_VMENU::ProcessMessage(LPBYTE pData)
         return 0xFFFFFFFF;
 
     msg = ((MESSAGE_CURSOR *)pData)->head;
-    WS_VMENU_MESSAGE_CURSOR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
+    MESSAGE_CURSOR_PTR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
 
     switch (msg.type)
     {

@@ -259,7 +259,7 @@ int INTRO_DATA::LoadIslands()
         if (!name)
             break;
 
-        GAME_ISLAND_VIEW *island = &m_islands[i];
+        GAME_ISLAND *island = &m_islands[i];
         SetString(island->m_name, name);
         SetString(island->m_class, GetField(i, g_strClass_6));
         sscanf(GetField(i, g_strMapCell), g_strFormatInt_38, &island->m_mapCell);

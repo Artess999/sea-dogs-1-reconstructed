@@ -227,9 +227,9 @@ void SKIP_TIME::SelectBehavior8()
         return;
 
     int primaryShipIndex = m_world.FindShipIndex(m_world.primaryShip->m_className);
-    float primarySpeed = m_world.ships[primaryShipIndex].m_speedRate;
+    float primarySpeed = m_world.ships[primaryShipIndex].m_speedrate;
     int selectedShipIndex = m_world.FindShipIndex(selectedShipData->m_className);
-    float selectedSpeed = m_world.ships[selectedShipIndex].m_speedRate;
+    float selectedSpeed = m_world.ships[selectedShipIndex].m_speedrate;
     if (primarySpeed + primarySpeed >= selectedSpeed)
     {
         for (linkIndex = 0; linkIndex < m_world.shipLinkCount; ++linkIndex)
@@ -449,8 +449,8 @@ dword SKIP_TIME::Execute(dword)
             m_world.api->Send_Command(17, 0, 0, g_eventTypeString, strlen(g_noneString) + 1, g_noneStringArg);
             m_world.api->SetupCursor(2, 0);
 
-            GAME_INFO *gameInfo = (GAME_INFO *)m_world.api->GetGameConfig();
-            if ((gameInfo->m_aliasing & 1) != 0)
+            ENGINE_CONFIG *gameInfo = (ENGINE_CONFIG *)m_world.api->GetGameConfig();
+            if ((gameInfo->antialiasMode & 1) != 0)
                 m_world.m_renderService->SetRenderState(RENDER_STATE_ANTIALIAS, RENDER_ANTIALIAS_SORTINDEPENDENT);
 
             m_world.api->Send_Message(2030, m_world.navigatorId, 0, g_navigationResetLl, m_world.navigatorEvent == 0,

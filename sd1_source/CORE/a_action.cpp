@@ -181,7 +181,7 @@ void CORE_ACTION::GetGoodsText(char *name, const char *key, char *out)
     if (!name)
         return;
     strcpy(out, key);
-    CORE_ENV *env = (CORE_ENV *)m_api->GetGameConfig();
+    ENGINE_CONFIG *env = (ENGINE_CONFIG *)m_api->GetGameConfig();
     if (!env)
         return;
 
@@ -195,11 +195,11 @@ void CORE_ACTION::GetGoodsText(char *name, const char *key, char *out)
         const char *desc = idf.GetField(idx, g_idfDescriptionField);
         if (!desc)
             return;
-        wsprintfA(fileName, g_goodsTextFormat, env->lang, name, desc);
+        wsprintfA(fileName, g_goodsTextFormat, env->language, name, desc);
     }
     else
     {
-        wsprintfA(fileName, g_goodsTextFormatAlt, env->lang, name, key);
+        wsprintfA(fileName, g_goodsTextFormatAlt, env->language, name, key);
     }
     HANDLE h = CreateFileA(fileName, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
     if (h != (HANDLE)-1)

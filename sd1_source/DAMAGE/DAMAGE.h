@@ -138,13 +138,6 @@ struct DAMAGE_OWNER
 };
 
 // Typed cursor over the type 25 payload, which starts at message+0x10.
-union DAMAGE_MESSAGE_CURSOR
-{
-    dword *words;
-    float *floats;
-    byte *bytes;
-};
-
 // The shared v1 entity base (0x158 bytes).
 class DAMAGE_BASE : public Entity
 {

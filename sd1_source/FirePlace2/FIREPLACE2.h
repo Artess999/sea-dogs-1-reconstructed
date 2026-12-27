@@ -11,12 +11,6 @@
 #include "sound_api.h"
 
 // Typed cursor over the type 0x0D / 0x0E payloads starting at message->reserved.
-union FIREPLACE2_MESSAGE_CURSOR
-{
-    dword *words;
-    float *floats;
-};
-
 // FirePlace2.dll: the rotated two-triangle "fire2.tf" flame with one mesh node
 // and a fade/scale transition driven by message type 0x0D. Object 0x1A4 - the
 // shared 0x158 base prefix, then the texture/frame/handles clock, the fade
@@ -97,7 +91,7 @@ public:
     float m_textureOffsetY;    // +0x188 vertical texture offset
     float m_radius;            // +0x18C radius
     float m_height;            // +0x190 height
-    RENDER_NODE_UNION *m_node;  // +0x194 node pointer
+    RENDER_NODE *m_node;       // +0x194 node pointer
     VAPI *m_api;               // +0x198
     SERVICE *m_renderer;       // +0x19C context 2
     SOUND_API *m_soundService;  // +0x1A0 context 3

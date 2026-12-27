@@ -60,10 +60,10 @@ int TWN_FONT::GetFont(char *faceName, int size)
     char pszFaceName[256];
     strcpy(pszFaceName, faceName);
 
-    TOWN_GAME_INFO *info = reinterpret_cast<TOWN_GAME_INFO *>(m_api->GetGameConfig());
+    ENGINE_CONFIG *info = reinterpret_cast<ENGINE_CONFIG *>(m_api->GetGameConfig());
     if (info)
     {
-        sscanf(m_path->GetKey(info->m_name, faceName), g_strFormatFontSpec, &fontScale, &cWeight, &charsetFlag,
+        sscanf(m_path->GetKey(info->language, faceName), g_strFormatFontSpec, &fontScale, &cWeight, &charsetFlag,
                pszFaceName);
     }
 
