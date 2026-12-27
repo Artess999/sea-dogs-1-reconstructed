@@ -525,7 +525,7 @@ build, `targetX` `[esp+0x34]` in the reference); probes show extending
 with `hitValue` at `[0x2c]`, but no clean source statement extends it without
 emitting extra code. No missing branch, handler or call remains.
 
-## `NAVIGATOR_MAP::LineClearTarget` 37.74% -> 71.70% (functional identity pass, 2026-12-25)
+## `NAVIGATOR_MAP::LineClearTarget` 37.74% -> 71.70% -> 73.64% (2026-12-25 / 2026-12-27)
 
 Checked `0x1000BCE0` against `ref/rea/ida/NAVIGATOR/asm/1000BCE0.asm`,
 `pseudocode/functions/1000BCE0.c` and the Ghidra dump. All logic is present and
@@ -548,14 +548,27 @@ Source changes recovered from the reference instruction selection and liveness:
    block shape and removing the extra byte-cast compare.
 4. `errorY` is initialized with `errorX` at the top; the local `curY` tracks the
    moving Y coordinate.
+5. Wrapped the loop in `if (steps > 0) { ... } return 1;` instead of the early
+   `if (steps <= 0) return 1;`. This makes VC6's return-tail merge share the
+   final `mov eax,1` epilogue (`jle` to the end), removing the duplicated inline
+   epilogue and bringing the function to the reference 129-instruction extent
+   (71.70% -> 73.64%).
 
-Residue: the reference frame is `0x20` (eight locals including a dead prologue
-store of `x0` at `[esp+0x28]`), ours is `0x14` and reuses argument stack slots
-for `curY`/`width`/`cellValue`; the reference keeps `errorX` in EBP and
-`errorY` in ECX with `absDx`/`absDy` in stack slots, while ours swaps the
-register/stack roles (`absDx` in ECX, `errorX` spilled). No missing branch,
-handler or body remains; the row is **71.70%** with the remaining difference a
-VC6 register/stack-slot allocation and block-layout residue.
+Residue: the reference frame is `0x20` (eight locals: own slots for `curY`,
+`absDx` and `absDy`, including a dead prologue store of `x0` at `[esp+0x28]`),
+ours is `0x14` and reuses argument stack slots for `curY`/`width`/`cellValue`;
+the reference keeps `errorX` in EBP and `errorY` in ECX with `absDx`/`absDy`
+in stack slots, while ours keeps `errorX` in EBP and `absDx` in ECX with
+`errorY`/`absDy` spilled. Compiler-source checks (`c2/frame/pack_stack_slots.c`,
+`build_stack_object_interference.c`, `stack_frame_layout_pass` after
+`global_color_registers`/`local_color_registers`) show the frame size is a
+post-coloring stack-slot assignment consequence, not a missing statement.
+Source-shape probes (declaration/initialization order, block scoping, local and
+parameter names, `curX`/`curY` copies, whole/all-initialized styles, guard and
+return placement, and non-dummy helper locals) did not reproduce the reference
+frame/register split without adding dead locals (forbidden). No missing branch,
+handler or body remains; the row is **73.64%** with the remaining difference a
+VC6 register/stack-slot allocation tie.
 
 ## `NAVIGATOR_MAP::LineClear` 38.40% -> 62.60% (functional identity pass, 2026-12-25)
 

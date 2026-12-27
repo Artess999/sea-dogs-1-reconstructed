@@ -376,41 +376,42 @@ int NAVIGATOR_MAP::LineClearTarget(int target, int x0, int y0, int x1, int y1)
     if (steps >= 2048)
         steps = 2048;
     int iter = 0;
-    if (steps <= 0)
-        return 1;
-    int sampleX = x0 + m_width / 2;
-    do
+    if (steps > 0)
     {
-        byte cellValue;
-        if (sampleX < 0 || sampleX >= m_width)
-            cellValue = 0;
-        else
+        int sampleX = x0 + m_width / 2;
+        do
         {
-            int sampleY = curY + m_height / 2;
-            if (sampleY < 0 || sampleY >= m_height)
+            byte cellValue;
+            if (sampleX < 0 || sampleX >= m_width)
                 cellValue = 0;
             else
-                cellValue = m_grid[sampleY * m_width + sampleX];
-        }
-        if (cellValue != target)
-        {
-            errorX += absDx;
-            errorY += absDy;
-            if (errorX > steps)
             {
-                errorX -= steps;
-                sampleX += stepX;
+                int sampleY = curY + m_height / 2;
+                if (sampleY < 0 || sampleY >= m_height)
+                    cellValue = 0;
+                else
+                    cellValue = m_grid[sampleY * m_width + sampleX];
             }
-            if (errorY > steps)
+            if (cellValue != target)
             {
-                errorY -= steps;
-                curY += stepY;
+                errorX += absDx;
+                errorY += absDy;
+                if (errorX > steps)
+                {
+                    errorX -= steps;
+                    sampleX += stepX;
+                }
+                if (errorY > steps)
+                {
+                    errorY -= steps;
+                    curY += stepY;
+                }
             }
-        }
-        else
-            return 0;
-        ++iter;
-    } while (iter < steps);
+            else
+                return 0;
+            ++iter;
+        } while (iter < steps);
+    }
     return 1;
 }
 
