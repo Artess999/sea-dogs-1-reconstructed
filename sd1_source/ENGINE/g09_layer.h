@@ -176,7 +176,7 @@ public:
     LAYER();
     ~LAYER();
     long SetLayerRange(long shareMode, long paused);
-    int Init(ENGINE_IDF *idf, long layerId, long layerIndex);
+    int Init(IDF *idf, long layerId, long layerIndex);
     void SetLayerIndex(long index);
     int AllocateBuffers();
     long Reset();
@@ -254,7 +254,7 @@ public:
 
     int m_currentSlot;                   // +0x000
     int m_currentServiceId;              // +0x004
-    ENGINE_IDF *m_pIdf;                  // +0x008
+    IDF *m_pIdf;                         // +0x008
     API_BASE_CON m_baseApi;              // +0x00C..+0x017
     ENGINE_2D_API m_render2dApi;         // +0x018..+0x023
     ENGINE_CORE_API m_coreApi;           // +0x024..+0x02F

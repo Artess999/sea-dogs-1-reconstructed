@@ -16,7 +16,7 @@ static void __fastcall SetString(char *dst, const char *src)
     }
 }
 
-TARGET_DATA::TARGET_DATA()
+WORLD_DATA::WORLD_DATA()
 {
     m_nationCount = 0;
     m_cannonCount = 0;
@@ -26,11 +26,11 @@ TARGET_DATA::TARGET_DATA()
     unk_2AB34 = 0;
 }
 
-TARGET_DATA::~TARGET_DATA()
+WORLD_DATA::~WORLD_DATA()
 {
 }
 
-int TARGET_DATA::LoadShips()
+int WORLD_DATA::LoadShips()
 {
     m_maxShipClass = -1;
 
@@ -86,7 +86,7 @@ int TARGET_DATA::LoadShips()
     return m_shipCount;
 }
 
-int TARGET_DATA::LoadCannons()
+int WORLD_DATA::LoadCannons()
 {
     if (!m_idf.Open(g_strWorldsCannonsIdf))
         return 0;
@@ -118,7 +118,7 @@ int TARGET_DATA::LoadCannons()
     return m_cannonCount;
 }
 
-int TARGET_DATA::LoadNations()
+int WORLD_DATA::LoadNations()
 {
     if (!m_idf.Open(g_strWorldsNationsIdf))
         return 0;
@@ -143,7 +143,7 @@ int TARGET_DATA::LoadNations()
     return m_nationCount;
 }
 
-int TARGET_DATA::LoadOfficers()
+int WORLD_DATA::LoadOfficers()
 {
     if (!m_idf.Open(g_strWorldsOfficerIdf))
         return 0;
@@ -177,7 +177,7 @@ int TARGET_DATA::LoadOfficers()
     return m_officerCount;
 }
 
-int TARGET_DATA::LoadItems()
+int WORLD_DATA::LoadItems()
 {
     int itemIndex = 0;
     memset(m_items, 0, sizeof(m_items));
@@ -213,7 +213,7 @@ int TARGET_DATA::LoadItems()
     return itemIndex;
 }
 
-int TARGET_DATA::LoadSkills()
+int WORLD_DATA::LoadSkills()
 {
     int skillIndex = 0;
 
@@ -244,7 +244,7 @@ int TARGET_DATA::LoadSkills()
     return skillIndex;
 }
 
-int TARGET_DATA::LoadIslands()
+int WORLD_DATA::LoadIslands()
 {
     int islandIndex = 0;
 
@@ -283,7 +283,7 @@ int TARGET_DATA::LoadIslands()
     return islandIndex;
 }
 
-void TARGET_DATA::CheckAll()
+void WORLD_DATA::CheckAll()
 {
     if (LoadShips() <= 0)
         OutputDebugStringA(g_strErrorShipsIdf);
@@ -301,7 +301,7 @@ void TARGET_DATA::CheckAll()
         OutputDebugStringA(g_strErrorIslandsIdf);
 }
 
-int TARGET_DATA::FindShip(const char *name)
+int WORLD_DATA::FindShip(const char *name)
 {
     if (!name)
         return -1;
@@ -313,7 +313,7 @@ int TARGET_DATA::FindShip(const char *name)
     return -1;
 }
 
-int TARGET_DATA::FindIsland(const char *name)
+int WORLD_DATA::FindIsland(const char *name)
 {
     if (!name)
         return -1;

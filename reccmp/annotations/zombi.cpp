@@ -2,7 +2,7 @@
 // Nameref markers only: not compiled and in no project.
 //
 // Non-function bytes in the module code range:
-// - 0x100011c0..0x1000126f contains ZOMBI_IDF::~ZOMBI_IDF and Open;
+// - 0x100011c0..0x1000126f contains IDF::~IDF and Open;
 //   IDA merged them with the tail-jump destructor at 0x100011c0.
 // - 0x10001660..0x100016e3 contains CreateEntity, ~ZOMBI, the scalar
 //   deleting destructor and ZOMBI::ZOMBI; IDA merged the four bodies.
@@ -45,31 +45,31 @@
 // ?Realize@ZOMBI_BASE@@UAEJKJ@Z
 
 // FUNCTION: zombi 0x10001150 SYMBOL
-// ??0ZOMBI_IDF@@QAE@XZ
+// ??0IDF@@QAE@XZ
 
 // FUNCTION: zombi 0x100011a0 SYMBOL
-// ??_EZOMBI_IDF@@UAEPAXI@Z
+// ??_GIDF@@UAEPAXI@Z
 
 // FUNCTION: zombi 0x100011c0 SYMBOL
-// ??1ZOMBI_IDF@@UAE@XZ
+// ??1IDF@@UAE@XZ
 
 // FUNCTION: zombi 0x100011d0 SYMBOL
-// ?Open@ZOMBI_IDF@@UAEHPBD@Z
+// ?Open@IDF@@UAEHPBD@Z
 
 // FUNCTION: zombi 0x10001270 SYMBOL
-// ?Close@ZOMBI_IDF@@QAEXXZ
+// ?Close@IDF@@QAEXXZ
 
 // FUNCTION: zombi 0x100012d0 SYMBOL
-// ?LoadIndex@ZOMBI_IDF@@QAEHXZ
+// ?LoadIndex@IDF@@QAEHXZ
 
 // FUNCTION: zombi 0x100013a0 SYMBOL
-// ?ReadHeader@ZOMBI_IDF@@QAEHXZ
+// ?ReadHeader@IDF@@QAEHXZ
 
 // FUNCTION: zombi 0x100013e0 SYMBOL
-// ?LoadRecord@ZOMBI_IDF@@QAEHH@Z
+// ?LoadRecord@IDF@@QAEHH@Z
 
 // FUNCTION: zombi 0x100015c0 SYMBOL
-// ?FindField@ZOMBI_IDF@@QAEPBDHPBD@Z
+// ?FindField@IDF@@QAEPBDHPBD@Z
 
 // FUNCTION: zombi 0x10001630 SYMBOL
 // ?CalcDistance@@YGMMMMM@Z
@@ -980,7 +980,7 @@ int g_deadOne;
 // class Entity {};
 
 // VTABLE: zombi 0x1000c110
-// class ZOMBI_IDF {};
+// class IDF {};
 
 // VTABLE: zombi 0x1000c120
 // class ZOMBI {};

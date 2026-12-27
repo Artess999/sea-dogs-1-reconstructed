@@ -226,7 +226,7 @@ char *QUEST_EDITOR::FormatContent()
     int typeIndex;
     int formatIndex;
     dword textLength;
-    QUEST_AREA_INFO areaInfo;
+    AREA_INFO areaInfo;
     char formatBuffer[256];
 
     wsprintfA(g_textBuffer, g_noCommandsText);
@@ -329,12 +329,12 @@ void QUEST_EDITOR::BuildItems()
                                   g_itemsListTitleArg);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38A, m_rightList, m_id, g_itemsListCallbackFormat, m_id, m_api);
 
-    QUEST_IDF idf;
+    IDF idf;
     if (idf.Open(g_itemsIdfPath))
     {
         for (int recordIndex = 0; recordIndex < idf.m_recordCount; ++recordIndex)
         {
-            const char *fieldValue = idf.GetField(recordIndex, g_itemNameKey);
+            const char *fieldValue = idf.FindField(recordIndex, g_itemNameKey);
             if (fieldValue)
             {
                 (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38B, m_rightList, m_id, g_itemsListItemFormat,
@@ -400,12 +400,12 @@ void QUEST_EDITOR::BuildGoods()
                                   g_goodsListTitleArg);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38A, m_rightList, m_id, g_goodsListCallbackFormat, m_id, m_api);
 
-    QUEST_IDF idf;
+    IDF idf;
     if (idf.Open(g_goodsIdfPath))
     {
         for (int recordIndex = 0; recordIndex < idf.m_recordCount; ++recordIndex)
         {
-            const char *fieldValue = idf.GetField(recordIndex, g_goodsNameKey);
+            const char *fieldValue = idf.FindField(recordIndex, g_goodsNameKey);
             if (fieldValue)
             {
                 (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38B, m_rightList, m_id, g_goodsListItemFormat,

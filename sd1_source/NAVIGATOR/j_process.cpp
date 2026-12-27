@@ -14,7 +14,7 @@ dword NAVIGATOR::ProcessMessage(LPBYTE pData)
     NAV_SCREEN_COORD screen;
     CVECTOR locate;
     CVECTOR nearbyOut;
-    NAVIGATOR_IDF idf;
+    IDF idf;
     if (!pData)
         return 0xFFFFFFFF;
 
@@ -307,7 +307,7 @@ target_found:
                 {
                     if (_strcmpi(m_world.m_mapName, g_oceanMapNameTrackCheck))
                     {
-                        NAVIGATOR_IDF islandIdf;
+                        IDF islandIdf;
                         int fortCannonId = (int)m_api->FindEntityByName(g_fortCannonEntityName, 0);
                         g_townNationData[0] = -1;
                         m_map.m_targetInfoFlag = 1;
@@ -336,10 +336,10 @@ target_found:
                                 }
                                 else
                                 {
-                                    sscanf(islandIdf.GetField(fieldIndex, g_fieldIslandNationInfo),
+                                    sscanf(islandIdf.FindField(fieldIndex, g_fieldIslandNationInfo),
                                            g_formatIslandInfoInt, &g_townNationData[0]);
                                 }
-                                const char *town = islandIdf.GetField(fieldIndex, g_fieldIslandTownInfo);
+                                const char *town = islandIdf.FindField(fieldIndex, g_fieldIslandTownInfo);
                                 if (town && strlen(town))
                                     m_map.m_targetInfoFlag = 0;
                             }

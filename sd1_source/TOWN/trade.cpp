@@ -210,8 +210,8 @@ void TWN_TRADE::Create()
 // 0x1000B2E0
 void TWN_TRADE::GenerateGoods(int elapsedDays, int lastYear, int lastMonth, int lastDay)
 {
-    TWN_IDF goodsIdf;
-    TWN_IDF islandsIdf;
+    IDF goodsIdf;
+    IDF islandsIdf;
     char Buffer[512];
     char goodName[512];
     char ImageName[512];
@@ -271,21 +271,21 @@ void TWN_TRADE::GenerateGoods(int elapsedDays, int lastYear, int lastMonth, int 
         int goodIndex = 0;
         while (goodIndex < 32)
         {
-            const char *name = goodsIdf.GetField(goodIndex, g_strName_9);
+            const char *name = goodsIdf.FindField(goodIndex, g_strName_9);
             if (!name)
                 break;
             strcpy(goodName, name);
-            const char *filename = goodsIdf.GetField(goodIndex, g_strFilename_9);
+            const char *filename = goodsIdf.FindField(goodIndex, g_strFilename_9);
             sprintf(Buffer, g_strResourceTextsGoodsGoodsTxt, TradeGameLanguage(), filename);
             sprintf(ImageName, g_strGoodsGoodsS64Tga2, filename);
 
             int goodClass;
-            sscanf(goodsIdf.GetField(goodIndex, g_strClass_7), g_strFormatInt_71, &goodClass);
-            sscanf(goodsIdf.GetField(goodIndex, g_strType_5), g_strFormatInt_72, &m_goods[goodIndex].type);
-            sscanf(goodsIdf.GetField(goodIndex, g_strParams_2), g_strFormatInt5_3, &m_goods[goodIndex].params[0],
+            sscanf(goodsIdf.FindField(goodIndex, g_strClass_7), g_strFormatInt_71, &goodClass);
+            sscanf(goodsIdf.FindField(goodIndex, g_strType_5), g_strFormatInt_72, &m_goods[goodIndex].type);
+            sscanf(goodsIdf.FindField(goodIndex, g_strParams_2), g_strFormatInt5_3, &m_goods[goodIndex].params[0],
                    &m_goods[goodIndex].params[1], &m_goods[goodIndex].params[2], &m_goods[goodIndex].params[3],
                    &m_goods[goodIndex].params[4]);
-            sscanf(goodsIdf.GetField(goodIndex, g_strWeight_3), g_strFormatInt_73, &m_goods[goodIndex].weight);
+            sscanf(goodsIdf.FindField(goodIndex, g_strWeight_3), g_strFormatInt_73, &m_goods[goodIndex].weight);
 
             int foundPlus = 0;
             int foundMinus = 0;
@@ -321,7 +321,7 @@ void TWN_TRADE::GenerateGoods(int elapsedDays, int lastYear, int lastMonth, int 
             TWN_ReadFile(Buffer, m_goods[goodIndex].name, 0x40);
 
             int price;
-            sscanf(goodsIdf.GetField(goodIndex, g_strPrice_2), g_strFormatInt_74, &price);
+            sscanf(goodsIdf.FindField(goodIndex, g_strPrice_2), g_strFormatInt_74, &price);
             if (islandIndex >= 0)
             {
                 price = static_cast<int>((static_cast<float>(g_worldData->m_islands[islandIndex].m_type[2]) * 0.01f)
@@ -441,7 +441,7 @@ void TWN_TRADE::GenerateGoods(int elapsedDays, int lastYear, int lastMonth, int 
 // 0x1000BB60
 void TWN_TRADE::Show()
 {
-    TWN_IDF idf;
+    IDF idf;
     char Source[256];
     char Buffer[256];
     char nameText[256];
@@ -469,8 +469,8 @@ void TWN_TRADE::Show()
             int index = idf.FindRecord(g_strName_10, TradePlayerShip()->islandName);
             if (index >= 0)
             {
-                strcpy(Source, idf.GetField(index, g_strType_6));
-                const char *name = idf.GetField(index, g_strName_11);
+                strcpy(Source, idf.FindField(index, g_strType_6));
+                const char *name = idf.FindField(index, g_strName_11);
                 sprintf(Buffer, g_strResourceTextsGoodsIslandsNme2, TradeGameLanguage(), name);
                 TWN_ReadFile(Buffer, nameText, 0x100);
                 sprintf(Source, m_titleTxt, nameText);

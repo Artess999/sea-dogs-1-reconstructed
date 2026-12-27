@@ -16,7 +16,7 @@ static __inline void SetString(char *dst, const char *src)
     }
 }
 
-TWN_DATA::TWN_DATA()
+WORLD_DATA::WORLD_DATA()
 {
     m_nationCount = 0;
     m_cannonCount = 0;
@@ -26,11 +26,11 @@ TWN_DATA::TWN_DATA()
     unk_2AB34 = 0;
 }
 
-TWN_DATA::~TWN_DATA()
+WORLD_DATA::~WORLD_DATA()
 {
 }
 
-int TWN_DATA::LoadShips()
+int WORLD_DATA::LoadShips()
 {
     m_maxShipClass = -1;
     if (!m_idf.Open(g_strResourceWorldsShipsIdf))
@@ -40,11 +40,11 @@ int TWN_DATA::LoadShips()
     while (1)
     {
         GAME_SHIP *record = &m_ships[m_shipCount];
-        if (!m_idf.GetField(m_shipCount, g_strClass))
+        if (!m_idf.FindField(m_shipCount, g_strClass))
             break;
         sscanf(GetField(m_shipCount, g_strClass_2), g_strFormatInt, &record->m_class);
         sscanf(GetField(m_shipCount, g_strName), g_strFormatInt_2, &record->m_nameId);
-        SetString(record->m_type, m_idf.GetField(m_shipCount, g_strType));
+        SetString(record->m_type, m_idf.FindField(m_shipCount, g_strType));
         sscanf(GetField(m_shipCount, g_strCapacity), g_strFormatInt_3, &record->m_capacity);
         sscanf(GetField(m_shipCount, g_strMaxcrew), g_strFormatInt_4, &record->m_maxcrew);
         sscanf(GetField(m_shipCount, g_strMincrew), g_strFormatInt_5, &record->m_mincrew);
@@ -63,7 +63,7 @@ int TWN_DATA::LoadShips()
         sscanf(GetField(m_shipCount, g_strWeaponType), g_strFormatInt_13, &record->m_weaponType);
         sscanf(GetField(m_shipCount, g_strDeckcannons), g_strFormatInt3_2, &record->m_deckcannons[0],
                &record->m_deckcannons[1], &record->m_deckcannons[2]);
-        SetString(record->m_filename, m_idf.GetField(m_shipCount, g_strFilename));
+        SetString(record->m_filename, m_idf.FindField(m_shipCount, g_strFilename));
         for (int i = 0; i < 3; ++i)
         {
             if (record->m_deckcannons[i])
@@ -77,7 +77,7 @@ int TWN_DATA::LoadShips()
     return m_shipCount;
 }
 
-int TWN_DATA::LoadCannons()
+int WORLD_DATA::LoadCannons()
 {
     if (!m_idf.Open(g_strResourceWorldsCannonsIdf))
         return 0;
@@ -85,7 +85,7 @@ int TWN_DATA::LoadCannons()
     while (1)
     {
         GAME_CANNON *record = &m_cannons[m_cannonCount];
-        const char *name = m_idf.GetField(m_cannonCount, g_strName_2);
+        const char *name = m_idf.FindField(m_cannonCount, g_strName_2);
         if (!name)
         {
             m_idf.Close();
@@ -100,12 +100,12 @@ int TWN_DATA::LoadCannons()
         sscanf(GetField(m_cannonCount, g_strPrice), g_strFormatInt_17, &record->m_price);
         sscanf(GetField(m_cannonCount, g_strParams), g_strFormatInt5, &record->m_params[0], &record->m_params[1],
                &record->m_params[2], &record->m_params[3], &record->m_params[4]);
-        SetString(record->m_filename, m_idf.GetField(m_cannonCount, g_strFilename_3));
+        SetString(record->m_filename, m_idf.FindField(m_cannonCount, g_strFilename_3));
         ++m_cannonCount;
     }
 }
 
-int TWN_DATA::LoadNations()
+int WORLD_DATA::LoadNations()
 {
     if (!m_idf.Open(g_strResourceWorldsNationsIdf))
         return 0;
@@ -113,21 +113,21 @@ int TWN_DATA::LoadNations()
     while (1)
     {
         GAME_NATION *record = &m_nations[m_nationCount];
-        const char *name = m_idf.GetField(m_nationCount, g_strName_3);
+        const char *name = m_idf.FindField(m_nationCount, g_strName_3);
         if (!name || !strlen(name))
         {
             m_idf.Close();
             return m_nationCount;
         }
         SetString(record->m_name, name);
-        SetString(record->m_filename, m_idf.GetField(m_nationCount, g_strFilename_5));
-        SetString(record->m_text, m_idf.GetField(m_nationCount, g_strText));
-        SetString(record->m_music, m_idf.GetField(m_nationCount, g_strMusic));
+        SetString(record->m_filename, m_idf.FindField(m_nationCount, g_strFilename_5));
+        SetString(record->m_text, m_idf.FindField(m_nationCount, g_strText));
+        SetString(record->m_music, m_idf.FindField(m_nationCount, g_strMusic));
         ++m_nationCount;
     }
 }
 
-int TWN_DATA::LoadOfficers()
+int WORLD_DATA::LoadOfficers()
 {
     if (!m_idf.Open(g_strResourceWorldsOfficerIdf))
         return 0;
@@ -136,7 +136,7 @@ int TWN_DATA::LoadOfficers()
     {
         GAME_OFFICER *record = &m_officers[m_officerCount];
         memset(record, 0, sizeof(*record));
-        const char *name = m_idf.GetField(m_officerCount, g_strName_4);
+        const char *name = m_idf.FindField(m_officerCount, g_strName_4);
         if (!name)
             break;
         SetString(record->m_name, name);
@@ -146,8 +146,8 @@ int TWN_DATA::LoadOfficers()
         sscanf(GetField(m_officerCount, g_strMin), g_strFormatInt_31, &record->m_min);
         sscanf(GetField(m_officerCount, g_strMax), g_strFormatInt_32, &record->m_max);
         sscanf(GetField(m_officerCount, g_strSalary), g_strFormatInt_33, &record->m_salary);
-        SetString(record->m_text, m_idf.GetField(m_officerCount, g_strText_2));
-        SetString(record->m_noExitsText, m_idf.GetField(m_officerCount, g_strNoExitsText));
+        SetString(record->m_text, m_idf.FindField(m_officerCount, g_strText_2));
+        SetString(record->m_noExitsText, m_idf.FindField(m_officerCount, g_strNoExitsText));
         sscanf(GetField(m_officerCount, g_strFilename_6), g_strFormatStr_2, record->m_filename);
         ++m_officerCount;
     }
@@ -155,7 +155,7 @@ int TWN_DATA::LoadOfficers()
     return m_officerCount;
 }
 
-int TWN_DATA::LoadItems()
+int WORLD_DATA::LoadItems()
 {
     int index = 0;
     memset(m_items, 0, sizeof(m_items));
@@ -164,7 +164,7 @@ int TWN_DATA::LoadItems()
     m_itemCount = 0;
     while (1)
     {
-        const char *name = m_idf.GetField(index, g_strName_5);
+        const char *name = m_idf.FindField(index, g_strName_5);
         if (!name)
             break;
         GAME_ITEM *item = &m_items[index];
@@ -183,7 +183,7 @@ int TWN_DATA::LoadItems()
     return index;
 }
 
-int TWN_DATA::LoadSkills()
+int WORLD_DATA::LoadSkills()
 {
     int index = 0;
     if (!m_idf.Open(g_strResourceWorldsSkillsIdf))
@@ -191,7 +191,7 @@ int TWN_DATA::LoadSkills()
     m_skillCount = 0;
     while (1)
     {
-        const char *name = m_idf.GetField(index, g_strName_6);
+        const char *name = m_idf.FindField(index, g_strName_6);
         if (!name)
             break;
         GAME_SKILL *skill = &m_skills[index];
@@ -209,7 +209,7 @@ int TWN_DATA::LoadSkills()
     return index;
 }
 
-int TWN_DATA::LoadIslands()
+int WORLD_DATA::LoadIslands()
 {
     int index = 0;
     if (!m_idf.Open(g_strResourceWorldsIslandsIdf))
@@ -217,7 +217,7 @@ int TWN_DATA::LoadIslands()
     m_islandCount = 0;
     while (1)
     {
-        const char *name = m_idf.GetField(index, g_strName_7);
+        const char *name = m_idf.FindField(index, g_strName_7);
         if (!name)
             break;
         GAME_ISLAND *island = &m_islands[index];
@@ -241,7 +241,7 @@ int TWN_DATA::LoadIslands()
     return index;
 }
 
-int TWN_DATA::FindShip(const char *filename)
+int WORLD_DATA::FindShip(const char *filename)
 {
     if (!filename)
         return -1;
@@ -253,7 +253,7 @@ int TWN_DATA::FindShip(const char *filename)
     return -1;
 }
 
-int TWN_DATA::FindIsland(const char *name)
+int WORLD_DATA::FindIsland(const char *name)
 {
     if (!name)
         return -1;
@@ -265,7 +265,7 @@ int TWN_DATA::FindIsland(const char *name)
     return -1;
 }
 
-void TWN_DATA::CheckAll()
+void WORLD_DATA::CheckAll()
 {
     if (LoadShips() <= 0)
         OutputDebugStringA(g_strErrorCheckShipsIdf);

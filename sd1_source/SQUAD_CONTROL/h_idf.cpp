@@ -3,11 +3,11 @@
 #include <string.h>
 #include "SQUAD_CONTROL.h"
 
-SQC_IDF::SQC_IDF()
+IDF::IDF()
 {
     m_recordCount = 0;
     m_hFile = 0;
-    unk_000C = 0;
+    m_header2 = 0;
     m_offsets = 0;
     m_keys = 0;
     m_currentRecord = 0xFFFFFFFF;
@@ -16,7 +16,7 @@ SQC_IDF::SQC_IDF()
     m_cacheEnabled = 1;
 }
 
-BOOL SQC_IDF::Open(const char *filename)
+BOOL IDF::Open(const char *filename)
 {
     m_hFile = CreateFileA(filename, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
     if (m_hFile == INVALID_HANDLE_VALUE)
@@ -32,7 +32,7 @@ BOOL SQC_IDF::Open(const char *filename)
     return 1;
 }
 
-void SQC_IDF::Close()
+void IDF::Close()
 {
     if (m_hFile)
         CloseHandle(m_hFile);
@@ -47,7 +47,7 @@ void SQC_IDF::Close()
     m_cacheNext = 0;
 }
 
-BOOL SQC_IDF::LoadIndex()
+BOOL IDF::LoadIndex()
 {
     if (m_offsets)
         free(m_offsets);
@@ -72,7 +72,7 @@ BOOL SQC_IDF::LoadIndex()
     return 1;
 }
 
-BOOL SQC_IDF::LoadRecord(int index)
+BOOL IDF::LoadRecord(int index)
 {
     if (!m_hFile)
         return 0;
@@ -116,9 +116,9 @@ BOOL SQC_IDF::LoadRecord(int index)
     return 1;
 }
 
-int SQC_IDF::FindRecord(const char *name, const char *value)
+int IDF::FindRecord(const char *name, const char *value)
 {
-    m_lastRecord = 0;
+    m_lastFindRecord = 0;
     for (dword rec = 0; rec < (dword)m_recordCount; ++rec)
     {
         LoadRecord(rec);
@@ -126,7 +126,7 @@ int SQC_IDF::FindRecord(const char *name, const char *value)
         {
             if (_stricmp(name, m_fields[i].name) == 0 && _stricmp(m_fields[i].value, value) == 0)
             {
-                m_lastRecord = rec;
+                m_lastFindRecord = rec;
                 return rec;
             }
         }
@@ -134,7 +134,7 @@ int SQC_IDF::FindRecord(const char *name, const char *value)
     return -1;
 }
 
-const char *SQC_IDF::FindField(int record, const char *fieldName)
+const char *IDF::FindField(int record, const char *fieldName)
 {
     if (record >= m_recordCount)
         return 0;

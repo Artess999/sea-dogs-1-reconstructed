@@ -36,49 +36,18 @@ extern char g_defaultFieldValue[];
 
 // The global data object embedded at +0x84 of FANTOMS. Its first member is
 // the IDF reader; the game tables loaded in Init follow it.
-class FantomsData
+#include "world_data.h"
+
+inline const char *WORLD_DATA::GetField(int record, const char *name)
+{
+    strcpy(m_scratch, g_defaultFieldValue);
+    const char *value = m_idf.FindField(record, name);
+    return value ? value : m_scratch;
+}
+
+class FANTOMS_WORLD_DATA : public WORLD_DATA
 {
 public:
-    FantomsData();
-    ~FantomsData();
-
-    const char *Field(int record, const char *name)
-    {
-        strcpy(m_scratch, g_defaultFieldValue);
-        const char *value = m_idf.FindField(record, name);
-        return value ? value : m_scratch;
-    }
-
-    int CheckShips();
-    int CheckCannons();
-    int CheckNations();
-    int CheckOfficers();
-    int CheckItems();
-    int CheckSkills();
-    int CheckIslands();
-    void LoadAll();
-
-    IDF m_idf;                                                          // +0x00000
-    GAME_SHIP m_ships[FANTOMS_SHIP_LIMIT];                              // +0x222C0
-    int m_shipCount;                                                    // +0x25AC0
-    int m_maxShipClass;                                                 // +0x25AC4
-    byte unk_25AC8[0x5C];                                               // +0x25AC8
-    int unk_25B24;                                                      // +0x25B24
-    GAME_CANNON m_cannons[FANTOMS_CANNON_LIMIT];                        // +0x25B28
-    int m_cannonCount;                                                  // +0x270A8
-    GAME_NATION m_nations[FANTOMS_NATION_LIMIT];                        // +0x270AC
-    int m_nationCount;                                                  // +0x275E8
-    GAME_ISLAND m_islands[FANTOMS_ISLAND_LIMIT];                        // +0x275EC
-    int m_islandCount;                                                  // +0x2AB2C
-    int unk_2AB30;                                                      // +0x2AB30
-    int unk_2AB34;                                                      // +0x2AB34
-    GAME_OFFICER m_officers[FANTOMS_OFFICER_LIMIT];                     // +0x2AB38
-    int m_officerCount;                                                 // +0x2BCB8
-    GAME_ITEM m_items[FANTOMS_ITEM_LIMIT];                              // +0x2BCBC
-    int m_itemCount;                                                    // +0x31EBC
-    GAME_SKILL m_skills[FANTOMS_SKILL_LIMIT];                           // +0x31EC0
-    int m_skillCount;                                                   // +0x33840
-    char m_scratch[0x40];                                               // +0x33844
     FANTOMS_NAME_ROW m_names[FANTOMS_NATION_LIMIT][FANTOMS_NAME_ROWS];  // +0x33884
     int m_nameCounts[FANTOMS_NATION_LIMIT];                             // +0x81A84
 };
@@ -275,7 +244,7 @@ public:
 
     dword m_id;                 // +0x004
     byte unk_008[0x7C];         // +0x008 .. +0x083
-    FantomsData m_data;         // +0x084 .. +0x81B1B
+    FANTOMS_WORLD_DATA m_data;  // +0x084 .. +0x81B1B
     IDF m_idf;                  // +0x81B1C .. +0xA3DDB
     FANTOMS_MAP_EVENT m_event;  // +0xA3DDC .. +0xA3EC3
     int m_goodsWeight[128];     // +0xA3EC4 .. +0xA40C3

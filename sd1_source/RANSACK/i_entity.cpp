@@ -105,7 +105,7 @@ dword RansackEntity::Init(void *api)
     g_ransackPath->ReadKey(g_strCommon, g_strPath, g_pathPrefix);
     m_cursorImage = (dword)RansackLoadImage(g_ransackPath->GetKey(g_strCommon_2, g_strCursor), g_pathPrefix);
 
-    g_worldData = new RansackWorld;
+    g_worldData = new WORLD_DATA;
     g_worldData->CheckAll();
 
     g_ransackFont = new FONT(g_api, g_api2d);

@@ -11,7 +11,7 @@
 #include "engine_views.h"
 #include "game_data.h"
 #include "cvector.h"
-#include "idf.h"
+#include "idf_reader.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -23,8 +23,6 @@
 
 class NAVIGATOR;
 class NAVIGATOR_BASE;
-class NAVIGATOR_IDF;
-class NAVIGATOR_WORLD;
 class NAVIGATOR_MAP;
 class NAVIGATOR_UI;
 struct NAV_ISLAND_TOWN_LIST;
@@ -51,84 +49,13 @@ struct NAV_VECTOR3
 
 // One IDF field record (0x84 bytes).
 
-// Record layouts shared by NAVIGATOR_WORLD.
+// Record layouts shared by WORLD_DATA.
 
-// IDF file reader: 0x222C0 bytes, also the base of NAVIGATOR_WORLD.
-class NAVIGATOR_IDF
+#include "world_data.h"
+
+class NAVIGATOR_WORLD_DATA : public WORLD_DATA
 {
 public:
-    NAVIGATOR_IDF();
-    virtual ~NAVIGATOR_IDF();
-    virtual int Open(const char *filename);
-
-    void Close();
-    int LoadIndex();
-    int LoadRecord(int index);
-    int FindRecord(const char *field, const char *value);
-    const char *GetField(int index, const char *field);
-    int FindKey(const char *key);
-    const char *NavParseInt(int *out, const char *text);
-    const char *NavParseFloat(float *out, const char *text);
-
-    dword unk_header0;            // +0x004
-    int m_recordCount;            // +0x008
-    dword unk_header2;            // +0x00C
-    dword m_fieldCount;           // +0x010
-    IDF_FIELD m_fields[32];       // +0x014 .. +0x1093
-    dword m_cacheEnabled;         // +0x1094
-    int m_cacheCount;             // +0x1098
-    int m_cacheNext;              // +0x109C
-    dword m_cacheIds[32];         // +0x10A0 .. +0x111F
-    IDF_CACHE_ENTRY m_cache[32];  // +0x1120 .. +0x2219F
-    HANDLE m_hFile;               // +0x221A0
-    dword m_currentRecord;        // +0x221A4
-    dword unk_221A8;              // +0x221A8
-    char m_filename[MAX_PATH];    // +0x221AC .. +0x222AF
-    dword *m_offsets;             // +0x222B0
-    dword *m_keys;                // +0x222B4
-    dword m_queryRecord;          // +0x222B8
-    int m_lastFieldIndex;         // +0x222BC
-};
-
-class NAVIGATOR_WORLD
-{
-public:
-    NAVIGATOR_WORLD();
-    ~NAVIGATOR_WORLD();
-
-    inline const char *GetField(int index, const char *name);
-
-    int LoadShips();
-    int LoadCannons();
-    int LoadNations();
-    int LoadOfficers();
-    int LoadItems();
-    int LoadSkills();
-    int LoadIslands();
-    int RandomShip(int shipClass, int selectAny);
-    void LoadAll();
-
-    NAVIGATOR_IDF m_idf;                 // +0x000 .. +0x222BF
-    GAME_SHIP m_ships[64];               // +0x222C0 .. +0x25ABF
-    int m_shipCount;                     // +0x25AC0
-    int m_maxShipClass;                  // +0x25AC4
-    byte unk_25AC8[0x5C];                // +0x25AC8 .. +0x25B23
-    int unk_25B24;                       // +0x25B24
-    GAME_CANNON m_cannons[32];           // +0x25B28 .. +0x270A7
-    int m_cannonCount;                   // +0x270A8
-    GAME_NATION m_nations[5];            // +0x270AC .. +0x275E7
-    int m_nationCount;                   // +0x275E8
-    GAME_ISLAND m_islands[48];           // +0x275EC .. +0x2AB2B
-    int m_islandCount;                   // +0x2AB2C
-    int unk_2AB30;                       // +0x2AB30
-    int unk_2AB34;                       // +0x2AB34
-    GAME_OFFICER m_officers[16];         // +0x2AB38 .. +0x2BCB7
-    int m_officerCount;                  // +0x2BCB8
-    GAME_ITEM m_items[128];              // +0x2BCBC .. +0x31EBB
-    int m_itemCount;                     // +0x31EBC
-    GAME_SKILL m_skills[32];             // +0x31EC0 .. +0x3383F
-    int m_skillCount;                    // +0x33840
-    char m_default[0x40];                // +0x33844 .. +0x33883
     char m_statusText[0x100];            // outer 0x55CB0
     char m_musicNames[4][0x40];          // outer 0x55DB0
     byte unk_33A84[0x700];               // outer 0x55EB0 .. 0x565AF
@@ -879,8 +806,8 @@ public:
     SERVICE *m_renderService;  // +0x160
     SOUND_API *m_soundService;  // +0x164
     API2D *m_api2d;             // +0x168
-    NAVIGATOR_IDF m_idf;       // +0x16C
-    NAVIGATOR_WORLD m_world;   // +0x2242C
+    IDF m_idf;                  // +0x16C
+    NAVIGATOR_WORLD_DATA m_world;  // +0x2242C
     NAVIGATOR_MAP m_map;       // +0x66708
     NAVIGATOR_UI m_ui;         // +0x7E198
 };

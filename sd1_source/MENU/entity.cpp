@@ -123,7 +123,7 @@ dword MenuEntity::Init(void *api)
     g_menuPath->ReadKey(g_strCommon, g_strPath, g_pathPrefix);
     m_cursorImage = (dword)LoadImageCached(g_menuPath->GetKey(g_strCommon_2, g_strCursor), g_pathPrefix);
 
-    g_menuWorld = new MenuWorld;
+    g_menuWorld = new WORLD_DATA;
     g_menuWorld->CheckAll();
 
     g_menuFont = new FONT(g_vapi, g_api2d);

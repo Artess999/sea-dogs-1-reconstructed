@@ -9,7 +9,7 @@
 #include "MAP.h"
 #include "message_cursor.h"
 
-WorldData::WorldData()
+WORLD_DATA::WORLD_DATA()
 {
     m_nationCount = 0;
     m_cannonCount = 0;

@@ -5,11 +5,11 @@
 #include <math.h>
 #include "Boarding.h"
 
-CBOARDING_IDF::CBOARDING_IDF()
+IDF::IDF()
 {
     m_recordCount = 0;
     m_hFile = 0;
-    unk_000C = 0;
+    m_header2 = 0;
     m_offsets = 0;
     m_keys = 0;
     m_currentRecord = 0xFFFFFFFF;
@@ -18,12 +18,12 @@ CBOARDING_IDF::CBOARDING_IDF()
     m_cacheEnabled = 1;
 }
 
-CBOARDING_IDF::~CBOARDING_IDF()
+IDF::~IDF()
 {
     Close();
 }
 
-BOOL CBOARDING_IDF::Open(const char *filename)
+BOOL IDF::Open(const char *filename)
 {
     m_hFile = CreateFileA(filename, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (m_hFile == INVALID_HANDLE_VALUE)
@@ -39,16 +39,16 @@ BOOL CBOARDING_IDF::Open(const char *filename)
     return 1;
 }
 
-BOOL CBOARDING_IDF::ReadHeader()
+BOOL IDF::ReadHeader()
 {
     if (!m_hFile)
         return 0;
     DWORD bytesRead;
     SetFilePointer(m_hFile, 0, NULL, FILE_BEGIN);
-    return ReadFile(m_hFile, &unk_0004, 12, &bytesRead, NULL);
+    return ReadFile(m_hFile, &m_header0, 12, &bytesRead, NULL);
 }
 
-void CBOARDING_IDF::Close()
+void IDF::Close()
 {
     if (m_hFile)
         CloseHandle(m_hFile);
@@ -63,7 +63,7 @@ void CBOARDING_IDF::Close()
     m_cacheNext = 0;
 }
 
-BOOL CBOARDING_IDF::LoadIndex()
+BOOL IDF::LoadIndex()
 {
     if (m_offsets)
         free(m_offsets);
@@ -90,7 +90,7 @@ BOOL CBOARDING_IDF::LoadIndex()
     return 1;
 }
 
-BOOL CBOARDING_IDF::LoadRecord(int index)
+BOOL IDF::LoadRecord(int index)
 {
     if (!m_hFile)
         return 0;
@@ -136,7 +136,7 @@ BOOL CBOARDING_IDF::LoadRecord(int index)
     return 1;
 }
 
-const char *CBOARDING_IDF::FindField(int record, const char *fieldName)
+const char *IDF::FindField(int record, const char *fieldName)
 {
     if (record >= m_recordCount)
         return 0;
@@ -155,7 +155,7 @@ const char *CBOARDING_IDF::FindField(int record, const char *fieldName)
     return 0;
 }
 
-const char *CBOARDING_IDF::NextField(int record, const char *fieldName)
+const char *IDF::NextField(int record, const char *fieldName)
 {
     if (record >= m_recordCount)
         return 0;
@@ -173,7 +173,8 @@ const char *CBOARDING_IDF::NextField(int record, const char *fieldName)
 }
 
 #pragma optimize("s", on)
-int CBOARDING_IDF::FindName(const char *name)
+
+int IDF::FindName(const char *name)
 {
     if (!m_keys)
         return -1;

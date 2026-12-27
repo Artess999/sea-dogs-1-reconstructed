@@ -279,45 +279,11 @@ struct SKIP_SHIP_LINK
     SKIP_SHIP_DATA *data;  // +0x04
 };
 
-class SKIP_TIME_WORLD
+#include "world_data.h"
+
+class SKIP_TIME_WORLD_DATA : public WORLD_DATA
 {
 public:
-    SKIP_TIME_WORLD();
-    ~SKIP_TIME_WORLD();
-
-    inline const char *GetField(int recordIndex, const char *fieldName);
-
-    int FindShipIndex(const char *name);
-    int LoadShips();
-    int LoadCannons();
-    int LoadNations();
-    int LoadOfficers();
-    int LoadItems();
-    int LoadSkills();
-    int LoadIslands();
-    void LoadAll();
-
-    IDF m_idf;                         // +0x00000 .. +0x222BF
-    GAME_SHIP ships[64];               // +0x222C0 .. +0x25ABF
-    int shipCount;                     // +0x25AC0
-    int shipMaxClass;                  // +0x25AC4
-    byte unk_25AC8[0x5C];              // +0x25AC8 .. +0x25B23
-    dword unk_25B24;                   // +0x25B24
-    GAME_CANNON cannons[32];           // +0x25B28 .. +0x270A7
-    int cannonCount;                   // +0x270A8
-    GAME_NATION nations[5];            // +0x270AC .. +0x275E7
-    int nationCount;                   // +0x275E8
-    GAME_ISLAND islands[48];           // +0x275EC .. +0x2AB2B
-    int islandCount;                   // +0x2AB2C
-    byte unk_2AB30[4];                 // +0x2AB30 .. +0x2AB33
-    dword unk_2AB34;                   // +0x2AB34
-    GAME_OFFICER officers[16];         // +0x2AB38 .. +0x2BCB7
-    int officerCount;                  // +0x2BCB8
-    GAME_ITEM items[128];              // +0x2BCBC .. +0x31EBB
-    int itemCount;                     // +0x31EBC
-    GAME_SKILL skills[32];             // +0x31EC0 .. +0x3383F
-    int skillCount;                    // +0x33840
-    char defaultField[0x40];           // +0x33844 .. +0x33883
     SKIP_SHIP_DATA *primaryShip;       // +0x33884
     SKIP_SHIP_LINK shipLinks[256];     // +0x33888 .. +0x34087
     int shipLinkCount;                 // +0x34088
@@ -398,7 +364,7 @@ public:
     ENGINE_CONFIG *m_gameInfo;   // +0x090
     ENGINE_CONFIG m_gameInfo1;   // +0x094 .. +0x177
     ENGINE_CONFIG m_gameInfo2;   // +0x178 .. +0x25B
-    SKIP_TIME_WORLD m_world;     // +0x25C .. +0x356A7
+    SKIP_TIME_WORLD_DATA m_world;  // +0x25C .. +0x356A7
 };  // 0x356A8
 
 #endif

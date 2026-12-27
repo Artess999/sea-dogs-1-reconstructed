@@ -173,7 +173,7 @@ int CORE_ACTION::LoadAction(VAPI *api, const char *name)
 
 void CORE_ACTION::GetGoodsText(char *name, const char *key, char *out)
 {
-    CORE_IDF idf;
+    IDF idf;
     if (!out)
         return;
     if (!key)
@@ -192,7 +192,7 @@ void CORE_ACTION::GetGoodsText(char *name, const char *key, char *out)
         if (!idf.Open(fileName))
             return;
         int idx = idf.FindKey(key);
-        const char *desc = idf.GetField(idx, g_idfDescriptionField);
+        const char *desc = idf.FindField(idx, g_idfDescriptionField);
         if (!desc)
             return;
         wsprintfA(fileName, g_goodsTextFormat, env->language, name, desc);
@@ -222,7 +222,7 @@ void CORE_ACTION::GetGoodsText(char *name, const char *key, char *out)
 
 int CORE_ACTION::RunAction(char *text)
 {
-    CORE_IDF idf;
+    IDF idf;
     char firstArg[260];
     CORE_LOCATION loc;
     char secondArg[260];

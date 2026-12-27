@@ -147,10 +147,10 @@ dword NAVIGATOR::Init(void *api)
     m_map.m_objectLandTexture = (int)m_renderService->LoadTextureResource((dword)g_objectLandTexturePath);
     for (i = 0; i < m_map.m_classCount; ++i)
     {
-        const char *music = m_idf.GetField(i, g_fieldMusic);
+        const char *music = m_idf.FindField(i, g_fieldMusic);
         if (music)
             strcpy(m_world.m_musicNames[i], music);
-        const char *color = m_idf.GetField(i, g_fieldColor);
+        const char *color = m_idf.FindField(i, g_fieldColor);
         if (color)
             m_map.m_classTextures[i] = (int)m_renderService->LoadTextureResource((dword)color);
         else
@@ -166,13 +166,13 @@ dword NAVIGATOR::Init(void *api)
         record = m_idf.FindKey(g_hookingSection);
         if (record >= 0)
         {
-            const char *value = m_idf.GetField(record, g_fieldUpgradePerPoint);
+            const char *value = m_idf.FindField(record, g_fieldUpgradePerPoint);
             if (value)
                 sscanf(value, g_formatUpgradePerPointInt, &m_ui.m_boardingUpgradePerPoint);
-            value = m_idf.GetField(record, g_fieldMinValue);
+            value = m_idf.FindField(record, g_fieldMinValue);
             if (value)
                 sscanf(value, g_formatMinValueInt, &m_ui.m_boardingUpgradeMin);
-            value = m_idf.GetField(record, g_fieldMaxValue);
+            value = m_idf.FindField(record, g_fieldMaxValue);
             if (value)
                 sscanf(value, g_formatMaxValueInt, &m_ui.m_boardingUpgradeMax);
         }
@@ -253,21 +253,21 @@ dword NAVIGATOR::Init(void *api)
     m_idf.Open(g_toolbarIdfPath);
     {
         record = m_idf.FindKey(g_damagePanelSection);
-        m_idf.GetField(record, g_fieldEmpty);
-        m_idf.GetField(record, g_fieldFull);
-        const char *text = m_idf.GetField(record, g_fieldDamageLeft);
+        m_idf.FindField(record, g_fieldEmpty);
+        m_idf.FindField(record, g_fieldFull);
+        const char *text = m_idf.FindField(record, g_fieldDamageLeft);
         if (text)
             m_idf.NavParseFloat(&left, text);
-        text = m_idf.GetField(record, g_fieldDamageRight);
+        text = m_idf.FindField(record, g_fieldDamageRight);
         if (text)
             m_idf.NavParseFloat(&right, text);
-        text = m_idf.GetField(record, g_fieldDamageCenter);
+        text = m_idf.FindField(record, g_fieldDamageCenter);
         if (text)
             sscanf(text, g_formatDamageCenterPair, &m_map.m_damagePanelCenterX, &m_map.m_damagePanelCenterY);
         quarter = (float)m_ui.m_width * 0.25f;
         heightStep = (float)m_ui.m_height * 17.0f;
         heightStep = heightStep * 0.01f;
-        text = m_idf.GetField(record, g_fieldDamageHeight);
+        text = m_idf.FindField(record, g_fieldDamageHeight);
         if (text)
             m_idf.NavParseFloat(&dheight, text);
         float leftPix = quarter * left;
@@ -279,7 +279,7 @@ dword NAVIGATOR::Init(void *api)
             m_map.m_damageLayout.m_levels[i].m_right = rightPix;
             m_map.m_damageLayout.m_levels[i].m_alphaRight = right;
         }
-        text = m_idf.GetField(record, g_fieldDamageD1);
+        text = m_idf.FindField(record, g_fieldDamageD1);
         if (text)
             m_idf.NavParseFloat(&damageFraction, text);
         float y1 = (float)m_ui.m_height - damageFraction * heightStep;
@@ -289,7 +289,7 @@ dword NAVIGATOR::Init(void *api)
         m_map.m_damageLayout.m_levels[0].m_top = dheight * heightStep + y1;
         m_map.m_damageLayout.m_levels[0].m_uvLeft = uvRight + dheight;
 
-        text = m_idf.GetField(record, g_fieldDamageD2);
+        text = m_idf.FindField(record, g_fieldDamageD2);
         if (text)
             m_idf.NavParseFloat(&damageFraction, text);
         float y2 = (float)m_ui.m_height - damageFraction * heightStep;
@@ -299,7 +299,7 @@ dword NAVIGATOR::Init(void *api)
         m_map.m_damageLayout.m_levels[1].m_top = dheight * heightStep + y2;
         m_map.m_damageLayout.m_levels[1].m_uvLeft = uvRight + dheight;
 
-        text = m_idf.GetField(record, g_fieldDamageD3);
+        text = m_idf.FindField(record, g_fieldDamageD3);
         if (text)
             m_idf.NavParseFloat(&damageFraction, text);
         float y3 = (float)m_ui.m_height - damageFraction * heightStep;
@@ -312,17 +312,17 @@ dword NAVIGATOR::Init(void *api)
     m_map.m_whiteTexture = (int)m_renderService->LoadTextureResource((dword)g_whiteTexturePath);
     {
         record = m_idf.FindKey(g_cannonSideSection);
-        const char *text = m_idf.GetField(record, g_fieldCannonCoordinates);
+        const char *text = m_idf.FindField(record, g_fieldCannonCoordinates);
         if (text)
             sscanf(text, g_formatSixFloatsComma, &m_map.m_cannonSideX0, &m_map.m_cannonSideY0, &m_map.m_cannonSideX1,
                    &m_map.m_cannonSideY1, &m_map.m_cannonSideX2, &m_map.m_mapScaleFactor);
     }
     {
         record = m_idf.FindKey(g_specialForOrzelSection);
-        const char *text = m_idf.GetField(record, g_fieldMinDistanceToEnemy);
+        const char *text = m_idf.FindField(record, g_fieldMinDistanceToEnemy);
         if (text)
             sscanf(text, g_formatMinDistance, &g_minDistanceToEnemy);
-        text = m_idf.GetField(record, g_fieldDistanceBetweenShips);
+        text = m_idf.FindField(record, g_fieldDistanceBetweenShips);
         if (text)
             sscanf(text, g_formatShipDistance, &g_distanceBetweenShips);
     }
@@ -340,7 +340,7 @@ dword NAVIGATOR::Init(void *api)
         for (i = 0; i < 3; ++i)
         {
             RECT_F *rect = CONTAINING_RECORD(chargeRight, RECT_F, right);
-            const char *text = m_idf.GetField(record, name);
+            const char *text = m_idf.FindField(record, name);
             if (text)
                 sscanf(text, g_formatFourFloatsComma, &rect->left, &rect->top, &rect->right, &rect->bottom);
             name += sizeof(names[0]);
@@ -350,10 +350,10 @@ dword NAVIGATOR::Init(void *api)
     memset(m_map.m_ammoText, 0, 0x200);
     {
         record = m_idf.FindKey(g_ourShipSection);
-        const char *text = m_idf.GetField(record, g_fieldAmmoText);
+        const char *text = m_idf.FindField(record, g_fieldAmmoText);
         if (text)
             strcpy(m_map.m_ammoText, text);
-        text = m_idf.GetField(record, g_fieldChargeText);
+        text = m_idf.FindField(record, g_fieldChargeText);
         if (text)
             strcpy(m_map.m_chargeText, text);
     }
@@ -370,7 +370,7 @@ dword NAVIGATOR::Init(void *api)
         for (i = 0; i < 4; ++i)
         {
             wsprintfA(number, g_formatChargeBarInt, i + 1);
-            const char *text = m_idf.GetField(record, number);
+            const char *text = m_idf.FindField(record, number);
             if (text)
             {
                 const char *rest = m_idf.NavParseInt(&value, text);
@@ -388,21 +388,21 @@ dword NAVIGATOR::Init(void *api)
     m_ui.m_scrollBottom = -1;
     {
         record = m_idf.FindKey(g_commandSection);
-        m_idf.GetField(record, g_fieldOurPassiveCommand);
-        m_idf.GetField(record, g_fieldOurActiveCommand);
-        m_idf.GetField(record, g_fieldPartyPassiveCommand);
-        m_idf.GetField(record, g_fieldPartyActiveCommand);
-        const char *lineHeightText = m_idf.GetField(record, g_fieldCommandLineHeight);
+        m_idf.FindField(record, g_fieldOurPassiveCommand);
+        m_idf.FindField(record, g_fieldOurActiveCommand);
+        m_idf.FindField(record, g_fieldPartyPassiveCommand);
+        m_idf.FindField(record, g_fieldPartyActiveCommand);
+        const char *lineHeightText = m_idf.FindField(record, g_fieldCommandLineHeight);
         m_idf.NavParseInt(&m_ui.m_commandLineHeight, lineHeightText);
         m_ui.m_commandState = 0;
         m_ui.m_commandUVLeft = 1.0f;
         m_ui.m_commandUVTop = 1.0f;
         m_ui.m_commandUVRight = 0;
         m_ui.m_commandRect = m_map.m_panelBars[0].m_rect;
-        const char *text = m_idf.GetField(record, g_fieldCommandLeft);
+        const char *text = m_idf.FindField(record, g_fieldCommandLeft);
         if (text)
             m_idf.NavParseFloat(&leftUI, text);
-        text = m_idf.GetField(record, g_fieldCommandTopDelta);
+        text = m_idf.FindField(record, g_fieldCommandTopDelta);
         if (text)
             m_idf.NavParseFloat(&topDelta, text);
         float leftPix = (float)m_ui.m_width * leftUI;
@@ -428,13 +428,13 @@ dword NAVIGATOR::Init(void *api)
     }
     {
         record = m_idf.FindKey(g_mainButtonSection);
-        const char *text = m_idf.GetField(record, g_fieldMapButtonTexture);
+        const char *text = m_idf.FindField(record, g_fieldMapButtonTexture);
         if (text)
             m_ui.m_mapButtonTexture = (int)m_renderService->LoadTextureResource((dword)text);
-        text = m_idf.GetField(record, g_fieldCityButtonTexture);
+        text = m_idf.FindField(record, g_fieldCityButtonTexture);
         if (text)
             m_ui.m_cityButtonTexture = (int)m_renderService->LoadTextureResource((dword)text);
-        text = m_idf.GetField(record, g_fieldBoardButtonTexture);
+        text = m_idf.FindField(record, g_fieldBoardButtonTexture);
         if (text)
             m_ui.m_boardButtonTexture = (int)m_renderService->LoadTextureResource((dword)text);
         m_ui.m_assaultButtonTexture = (int)m_renderService->LoadTextureResource((dword)g_assaultButtonTexturePath);
@@ -442,12 +442,12 @@ dword NAVIGATOR::Init(void *api)
         m_ui.m_mainButtonU1 = 1.0f;
         m_ui.m_mainButtonV1 = 0.0f;
         m_ui.m_mainButtonV0 = 1.0f;
-        const char *value = m_idf.GetField(record, g_fieldMainButtonLeft);
+        const char *value = m_idf.FindField(record, g_fieldMainButtonLeft);
         if (value)
             m_idf.NavParseFloat(&leftUI, value);
         m_ui.m_mainButtonRect = m_map.m_panelBars[0].m_rect;
         m_ui.m_mainButtonX0 = (float)m_ui.m_width * leftUI;
-        value = m_idf.GetField(record, g_fieldMainButtonRight);
+        value = m_idf.FindField(record, g_fieldMainButtonRight);
         if (value)
             m_idf.NavParseFloat(&leftUI, value);
         m_ui.m_mainButtonX1 = (float)m_ui.m_width * leftUI;
@@ -458,7 +458,7 @@ dword NAVIGATOR::Init(void *api)
         memset(zoomIn, 0, sizeof(*zoomIn));
         memset(zoomOut, 0, sizeof(*zoomOut));
         record = m_idf.FindKey(g_zoomSection);
-        const char *value = m_idf.GetField(record, g_fieldZoomSize);
+        const char *value = m_idf.FindField(record, g_fieldZoomSize);
         if (value)
             m_idf.NavParseFloat(&size, value);
         float sizePix = (float)m_ui.m_width * size;
@@ -466,7 +466,7 @@ dword NAVIGATOR::Init(void *api)
         m_ui.m_zoomIn.m_y1 = sizePix;
         m_ui.m_zoomOut.m_x1 = sizePix;
         m_ui.m_zoomOut.m_y1 = sizePix;
-        value = m_idf.GetField(record, g_fieldZoomIn);
+        value = m_idf.FindField(record, g_fieldZoomIn);
         if (value)
         {
             const char *rest = m_idf.NavParseFloat(&x, value);
@@ -479,7 +479,7 @@ dword NAVIGATOR::Init(void *api)
         zoomIn->m_x1 += xin;
         zoomIn->m_y0 += yin;
         zoomIn->m_y1 += yin;
-        value = m_idf.GetField(record, g_fieldZoomOut);
+        value = m_idf.FindField(record, g_fieldZoomOut);
         if (value)
         {
             const char *rest = m_idf.NavParseFloat(&x, value);
@@ -497,7 +497,7 @@ dword NAVIGATOR::Init(void *api)
         record = m_idf.FindKey(g_chargesQuantSection);
         pos = &m_ui.m_chargePos;
         memset(pos, 0, sizeof(*pos));
-        const char *value = m_idf.GetField(record, g_fieldChargesPosition);
+        const char *value = m_idf.FindField(record, g_fieldChargesPosition);
         if (value)
         {
             const char *rest = m_idf.NavParseFloat(&x, value);

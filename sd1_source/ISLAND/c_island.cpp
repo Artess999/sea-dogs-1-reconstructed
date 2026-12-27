@@ -503,7 +503,7 @@ int ISLAND::LoadModels()
                     {
                         dword tex;
                         {
-                            ISLAND_IDF file;
+                            IDF file;
                             const char *texName = 0;
                             if (m_fortIndex >= 0)
                             {

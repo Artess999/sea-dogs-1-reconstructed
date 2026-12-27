@@ -3,7 +3,7 @@
 #include <string.h>
 #include "ACTION_EDITOR.h"
 
-ACTION_QUEST_FILE::ACTION_QUEST_FILE()
+QUEST_FILE::QUEST_FILE()
 {
     memset(m_header, 0, sizeof(m_header));
     memset(&m_record, 0, sizeof(m_record));
@@ -15,14 +15,14 @@ ACTION_QUEST_FILE::ACTION_QUEST_FILE()
     m_index = -1;
 }
 
-ACTION_QUEST_FILE::~ACTION_QUEST_FILE()
+QUEST_FILE::~QUEST_FILE()
 {
     if (m_data)
         free(m_data);
     m_data = 0;
 }
 
-int ACTION_QUEST_FILE::SetDirectory(char *directory)
+int QUEST_FILE::SetDirectory(char *directory)
 {
     if (!directory)
         return 0;
@@ -30,7 +30,7 @@ int ACTION_QUEST_FILE::SetDirectory(char *directory)
     return 1;
 }
 
-int ACTION_QUEST_FILE::Open(char *fileName)
+int QUEST_FILE::Open(char *fileName)
 {
     strcpy(m_file, fileName);
     wsprintfA(m_path, g_questPathFormatOpen, m_dir, m_file);
@@ -48,10 +48,10 @@ int ACTION_QUEST_FILE::Open(char *fileName)
     return 1;
 }
 
-int ACTION_QUEST_FILE::LoadRecord(int recordIndex)
+int QUEST_FILE::LoadRecord(int recordIndex)
 {
     dword fileHeader[3];
-    ACTION_QUEST_RECORD recordHeader;
+    QUEST_RECORD recordHeader;
     DWORD bytesRead;
     DWORD recordRead;
     HANDLE hFile;
@@ -118,7 +118,7 @@ int ACTION_QUEST_FILE::LoadRecord(int recordIndex)
     return 0;
 }
 
-int ACTION_QUEST_FILE::ReadHeader()
+int QUEST_FILE::ReadHeader()
 {
     dword headerBuffer[3];
     DWORD bytesRead;
@@ -144,7 +144,7 @@ fail:
     return 0;
 }
 
-const char *ACTION_QUEST_FILE::GetRecordName(int recordIndex)
+const char *QUEST_FILE::GetRecordName(int recordIndex)
 {
     dword headerBuffer[3];
     DWORD bytesRead;

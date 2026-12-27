@@ -296,7 +296,7 @@ CORE_PLAYER *LCORE::FindPlayerByLocation(CORE_LOCATION *loc)
 
 void LCORE::RestoreGameState()
 {
-    CORE_IDF idf;
+    IDF idf;
     WIN32_FIND_DATAA findData;
     int i;
     m_sequenceTimer = 0;
@@ -344,7 +344,7 @@ void LCORE::RestoreGameState()
     idf.Open(g_storyLinesIdfPath);
     for (i = 0; i < (int)idf.m_recordCount; ++i)
     {
-        const char *name = idf.GetField(i, g_idfNameFieldStoryLines);
+        const char *name = idf.FindField(i, g_idfNameFieldStoryLines);
         if (*name)
         {
             strcpy(NewFileName, name);

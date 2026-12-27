@@ -9,7 +9,7 @@
 #include "d_types.h"
 #include "path.h"
 #include "face.h"
-#include "idf.h"
+#include "idf_reader.h"
 #include "log.h"
 #include "entity.h"
 #include "engine_views.h"
@@ -293,40 +293,6 @@ public:
 };
 
 // The localized path / INI helper (0x700 bytes).
-
-class SQC_IDF
-{
-public:
-    SQC_IDF();
-    virtual ~SQC_IDF();
-    virtual BOOL Open(const char *filename);
-
-    void Close();
-    BOOL LoadIndex();
-    BOOL ReadHeader();
-    BOOL LoadRecord(int index);
-    int FindRecord(const char *name, const char *value);
-    const char *FindField(int record, const char *fieldName);
-
-    dword unk_0004;               // +0x0004
-    int m_recordCount;            // +0x0008
-    dword unk_000C;               // +0x000C
-    dword m_fieldCount;           // +0x0010
-    IDF_FIELD m_fields[32];       // +0x0014 .. +0x1093
-    dword m_cacheEnabled;         // +0x1094
-    int m_cacheCount;             // +0x1098
-    int m_cacheNext;              // +0x109C
-    dword m_cacheIds[32];         // +0x10A0 .. +0x111F
-    IDF_CACHE_ENTRY m_cache[32];  // +0x1120 .. +0x2219F
-    HANDLE m_hFile;               // +0x221A0
-    dword m_currentRecord;        // +0x221A4
-    dword unk_221A8;              // +0x221A8
-    char m_filename[MAX_PATH];    // +0x221AC .. +0x222AF
-    dword *m_offsets;             // +0x222B0
-    dword *m_keys;                // +0x222B4
-    dword m_lastRecord;           // +0x222B8
-    int m_lastFieldIndex;         // +0x222BC
-};
 
 // Cursor over the payload words passed to ProcessMessage.
 // ---------------------------------------------------------------------------

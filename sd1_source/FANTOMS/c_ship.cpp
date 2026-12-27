@@ -143,7 +143,7 @@ int FantomShip::AddSpecial(const char *name, int count)
     return 0;
 }
 
-FantomsData::FantomsData()
+WORLD_DATA::WORLD_DATA()
 {
     m_nationCount = 0;
     m_cannonCount = 0;
@@ -153,6 +153,6 @@ FantomsData::FantomsData()
     unk_2AB34 = 0;
 }
 
-FantomsData::~FantomsData()
+WORLD_DATA::~WORLD_DATA()
 {
 }

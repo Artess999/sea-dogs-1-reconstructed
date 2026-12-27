@@ -154,7 +154,7 @@ char *__fastcall STATUS_CutToken(const char *src, char *dst, const char *delims)
 }
 
 // 0x10001270
-void STATUS_IDF::Close()
+void IDF::Close()
 {
     if (m_hFile)
         CloseHandle(m_hFile);
@@ -170,7 +170,7 @@ void STATUS_IDF::Close()
 }
 
 // 0x10001580
-const char *STATUS_IDF::FindField(int record, const char *fieldName)
+const char *IDF::FindField(int record, const char *fieldName)
 {
     if (record >= m_recordCount)
         return 0;
@@ -190,7 +190,7 @@ const char *STATUS_IDF::FindField(int record, const char *fieldName)
 }
 
 // 0x10001060
-STATUS_IDF::STATUS_IDF()
+IDF::IDF()
 {
     m_recordCount = 0;
     m_hFile = 0;
@@ -204,6 +204,6 @@ STATUS_IDF::STATUS_IDF()
 }
 
 // 0x10002B60
-STATUS_DATA::~STATUS_DATA()
+WORLD_DATA::~WORLD_DATA()
 {
 }

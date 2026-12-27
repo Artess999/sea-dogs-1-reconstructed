@@ -1,6 +1,6 @@
 #include "TOWN.h"
 
-TWN_IDF::TWN_IDF()
+IDF::IDF()
 {
     m_recordCount = 0;
     m_hFile = 0;
@@ -13,7 +13,7 @@ TWN_IDF::TWN_IDF()
     m_cacheEnabled = 1;
 }
 
-TWN_IDF::~TWN_IDF()
+IDF::~IDF()
 {
     if (m_hFile)
         CloseHandle(m_hFile);
@@ -28,7 +28,7 @@ TWN_IDF::~TWN_IDF()
     m_cacheNext = 0;
 }
 
-int TWN_IDF::Open(const char *filename)
+int IDF::Open(const char *filename)
 {
     m_hFile = CreateFileA(filename, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
     if (m_hFile == INVALID_HANDLE_VALUE)
@@ -51,7 +51,7 @@ fail:
     return 0;
 }
 
-void TWN_IDF::Close()
+void IDF::Close()
 {
     if (m_hFile)
         CloseHandle(m_hFile);
@@ -66,7 +66,7 @@ void TWN_IDF::Close()
     m_cacheNext = 0;
 }
 
-int TWN_IDF::LoadIndex()
+int IDF::LoadIndex()
 {
     if (m_offsets)
         free(m_offsets);
@@ -92,7 +92,7 @@ int TWN_IDF::LoadIndex()
     return 1;
 }
 
-int TWN_IDF::LoadRecord(int index)
+int IDF::LoadRecord(int index)
 {
     if (!m_hFile)
         return 0;
@@ -134,7 +134,7 @@ int TWN_IDF::LoadRecord(int index)
     return 1;
 }
 
-int TWN_IDF::FindRecord(const char *field, const char *value)
+int IDF::FindRecord(const char *field, const char *value)
 {
     m_lastFindRecord = 0;
     for (dword i = 0; i < (dword)m_recordCount; ++i)
@@ -152,7 +152,7 @@ int TWN_IDF::FindRecord(const char *field, const char *value)
     return -1;
 }
 
-const char *TWN_IDF::GetField(int index, const char *field)
+const char *IDF::FindField(int index, const char *field)
 {
     if (index >= m_recordCount)
         return 0;

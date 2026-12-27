@@ -17,7 +17,7 @@ MainMenuWindow *g_mainMenuWindow = 0;
 MessageBoxWindow *g_messageBoxWindow = 0;
 OptionsWindow *g_optionsWindow = 0;
 SaveGameWindow *g_saveGameWindow = 0;
-MenuWorld *g_menuWorld = 0;
+WORLD_DATA *g_menuWorld = 0;
 
 MenuWindowBase *g_screenWindows[7];
 

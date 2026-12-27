@@ -3,11 +3,12 @@
 
 #include <windows.h>
 #include "d_types.h"
-#include "idf.h"
+#include "idf_reader.h"
 #include "entity.h"
 #include "message.h"
 #include "service.h"
 #include "vapi.h"
+#include "quest_file.h"
 
 // The model instance returned by VAPI::v40: flags at +0x0C, animation handle
 // at +0x10, animation outputs at +0x110..+0x150.
@@ -50,12 +51,6 @@ public:
 };
 
 // The 0x48-byte island/address block copied from message type 0x1F40.
-struct CHARACTER_ISLAND_INFO
-{
-    char m_name[0x40];  // +0x00 .. +0x3F
-    dword m_value;      // +0x40
-    dword unk_44;       // +0x44
-};
 
 // The 0x338-byte character body block at CHARACTER_DATA +0x178.
 struct CHARACTER_DATA_BODY
@@ -78,7 +73,7 @@ struct CHARACTER_DATA_BODY
     char m_ship[0x20];               // +0x290 .. +0x2AF
     char m_dialog[0x20];             // +0x2B0 .. +0x2CF
     char m_speech[0x20];             // +0x2D0 .. +0x2EF
-    CHARACTER_ISLAND_INFO m_island;  // +0x2F0 .. +0x337
+    AREA_INFO m_island;              // +0x2F0 .. +0x337
 };
 
 // The 0x2F0-byte state block at CHARACTER_DATA +0x4D4.
@@ -166,38 +161,6 @@ struct CHARACTER_DATA_RECORD
 };
 
 // Binary IDF field and cached record layout shared by the records reader.
-class CHARACTER_IDF
-{
-public:
-    CHARACTER_IDF();
-    virtual ~CHARACTER_IDF();
-    virtual BOOL Open(const char *filename);
-
-    void Close();
-    BOOL LoadIndex();
-    BOOL LoadRecord(int index);
-    int FindRecord(const char *fieldName, const char *fieldValue);
-    const char *GetField(int record, const char *fieldName);
-
-    dword m_header0;              // +0x0004
-    int m_recordCount;            // +0x0008
-    dword m_header2;              // +0x000C
-    dword m_fieldCount;           // +0x0010
-    IDF_FIELD m_fields[32];       // +0x0014 .. +0x1093
-    dword m_cacheEnabled;         // +0x1094
-    int m_cacheCount;             // +0x1098
-    int m_cacheNext;              // +0x109C
-    dword m_cacheIds[32];         // +0x10A0 .. +0x111F
-    IDF_CACHE_ENTRY m_cache[32];  // +0x1120 .. +0x2219F
-    HANDLE m_hFile;               // +0x221A0
-    dword m_currentRecord;        // +0x221A4
-    dword unk_221A8;              // +0x221A8
-    char m_filename[MAX_PATH];    // +0x221AC .. +0x222AF
-    dword *m_offsets;             // +0x222B0
-    dword *m_keys;                // +0x222B4
-    dword m_lastFoundRecord;      // +0x222B8
-    int m_lastFieldIndex;         // +0x222BC
-};
 
 // Cursor over the 0x38D payload; text is the NUL-terminated string at +0x1C.
 // The exported character editor entity (0x1880 bytes).
@@ -247,7 +210,7 @@ public:
     RECT_F m_rectBg;                     // +0x1814 .. +0x1823
     RECT_F m_rectRight;                  // +0x1824 .. +0x1833
     long m_addressHandle;                // +0x1834
-    CHARACTER_ISLAND_INFO m_islandInfo;  // +0x1838 .. +0x187F
+    AREA_INFO m_islandInfo;              // +0x1838 .. +0x187F
 };
 
 #include "CHARACTER_EDITOR_data.h"

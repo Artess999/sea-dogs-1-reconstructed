@@ -413,7 +413,7 @@ void TWN_SHIPYARD::Show()
         static_cast<TWN_BUTTON *>(m_buttonSlots[1].widget)->SetState(0);
     static_cast<TWN_BUTTON *>(m_buttonSlots[3].widget)->SetState(m_fleetIndex != 0 ? 3 : 0);
 
-    TWN_IDF idf;
+    IDF idf;
     m_editTitle->SetText(g_emptyIslandTitle);
     if (idf.Open(::g_strIslandsIdfPath))
     {
@@ -423,7 +423,7 @@ void TWN_SHIPYARD::Show()
             if (record >= 0)
             {
                 sprintf(islandPath, g_strResourceTextsGoodsIslandsNme,
-                        reinterpret_cast<ENGINE_CONFIG *>(g_gameInfo)->language, idf.GetField(record, g_strName_8));
+                        reinterpret_cast<ENGINE_CONFIG *>(g_gameInfo)->language, idf.FindField(record, g_strName_8));
                 TWN_ReadFile(islandPath, temp, 0x100);
                 sprintf(buffer, m_titleText, temp);
                 m_editTitle->SetText(buffer);

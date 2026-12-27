@@ -418,7 +418,7 @@ dword QUEST_EDITOR::ProcessMessage(LPBYTE pData)
         case 0x1F40:
         {
             AppendDword(reinterpret_cast<QUEST_MESSAGE_AREA *>(cursor.bytes)->value);
-            AppendBytes(&reinterpret_cast<QUEST_MESSAGE_AREA *>(cursor.bytes)->info, sizeof(QUEST_AREA_INFO));
+            AppendBytes(&reinterpret_cast<QUEST_MESSAGE_AREA *>(cursor.bytes)->info, sizeof(AREA_INFO));
             break;
         }
 

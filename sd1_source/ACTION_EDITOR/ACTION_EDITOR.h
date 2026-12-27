@@ -3,120 +3,29 @@
 
 #include <windows.h>
 #include "d_types.h"
-#include "idf.h"
+#include "idf_reader.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
-
-struct ACTION_TYPE
-{
-    char *name;    // +0x00
-    char *format;  // +0x04
-};
-
-struct ACTION_RESOURCE
-{
-    char *dir;     // +0x00
-    char *filter;  // +0x04
-};
-
-// The 0x48-byte island/address block used by the Location ('a') parameter.
-struct ACTION_AREA_INFO
-{
-    char name[0x40];  // +0x00 .. +0x3F
-    dword value;      // +0x40
-    dword unk_44;     // +0x44
-};
+#include "quest_file.h"
 
 // 0x38D payload: the selected item index at +0x10, then length/text at
-// +0x18/+0x1C for ws_list string notifications.
-struct ACTION_MESSAGE_STRING
-{
-    MESSAGE_HEAD head;  // +0x00 .. +0x0F
-    dword index;        // +0x10
-    dword unk_14;       // +0x14
-    dword length;       // +0x18
-    char text[1];       // +0x1C
-};
+// +0x18/+0x1C for ws_list string notifications (COMMON_H/message.h MESSAGE_STRING_1C).
 
 // 0x393 edit-string payload: length at +0x10 and text at +0x14.
 
 // 0x1F40 payload: a dword followed by the 0x48-byte area block at +0x14.
 struct ACTION_MESSAGE_AREA
 {
-    MESSAGE_HEAD head;      // +0x00 .. +0x0F
-    dword value;            // +0x10
-    ACTION_AREA_INFO info;  // +0x14 .. +0x5B
+    MESSAGE_HEAD head;  // +0x00 .. +0x0F
+    dword value;        // +0x10
+    AREA_INFO info;     // +0x14 .. +0x5B
 };
 
 // Typed cursor over the message payload starting at message->reserved uses
 // the shared MESSAGE_CURSOR_PTR union (COMMON_H/message_cursor.h).
-// One record of a binary .ql quest file. The record header is 0x10C bytes;
-// the name string follows the three header dwords.
-struct ACTION_QUEST_RECORD
-{
-    dword unk_00;      // +0x000
-    int size;          // +0x004, dynamic data length
-    void *data;        // +0x008, loaded data pointer
-    char name[0x100];  // +0x00C
-};
-
-// Embedded quest-file reader at ACTION_EDITOR +0x08C (0x434 bytes).
-class ACTION_QUEST_FILE
-{
-public:
-    ACTION_QUEST_FILE();
-    ~ACTION_QUEST_FILE();
-
-    int SetDirectory(char *directory);
-    int Open(char *fileName);
-    int LoadRecord(int recordIndex);
-    int ReadHeader();
-    const char *GetRecordName(int index);
-
-    dword m_header[3];             // +0x000 .. +0x00B
-    ACTION_QUEST_RECORD m_record;  // +0x00C .. +0x117
-    int m_index;                   // +0x118
-    char m_dir[0x104];             // +0x11C .. +0x21F
-    char m_file[0x104];            // +0x220 .. +0x323
-    char m_path[0x104];            // +0x324 .. +0x427
-    int m_opened;                  // +0x428
-    void *m_data;                  // +0x42C
-    int m_dataSize;                // +0x430
-};
 
 // Binary IDF field and cached record layout shared by the items/goods reader.
-class ACTION_IDF
-{
-public:
-    ACTION_IDF();
-    virtual ~ACTION_IDF();
-    virtual BOOL Open(const char *filename);
-
-    void Close();
-    BOOL LoadIndex();
-    BOOL LoadRecord(int recordIndex);
-    const char *GetField(int recordIndex, const char *fieldName);
-
-    dword unk_04;                 // +0x004
-    int m_recordCount;            // +0x008
-    dword unk_0C;                 // +0x00C
-    dword m_fieldCount;           // +0x010
-    IDF_FIELD m_fields[32];       // +0x014 .. +0x1093
-    dword m_cacheEnabled;         // +0x1094
-    int m_cacheCount;             // +0x1098
-    int m_cacheNext;              // +0x109C
-    dword m_cacheIds[32];         // +0x10A0 .. +0x111F
-    IDF_CACHE_ENTRY m_cache[32];  // +0x1120 .. +0x2219F
-    HANDLE m_hFile;               // +0x221A0
-    dword m_currentRecord;        // +0x221A4
-    dword unk_221A8;              // +0x221A8
-    char m_filename[MAX_PATH];    // +0x221AC .. +0x222AF
-    dword *m_offsets;             // +0x222B0
-    dword *m_keys;                // +0x222B4
-    dword unk_222B8;              // +0x222B8
-    int m_lastFieldIndex;         // +0x222BC
-};
 
 // The exported action editor entity (0x46E0 bytes).
 class ACTION_EDITOR : public Entity
@@ -159,7 +68,7 @@ public:
     byte pad_010[0x74];         // +0x010 .. +0x083
     VAPI *m_api;                // +0x084
     void *m_eventApi;           // +0x088
-    ACTION_QUEST_FILE m_quest;  // +0x08C .. +0x4BF
+    QUEST_FILE m_quest;         // +0x08C .. +0x4BF
     long m_hmenu;               // +0x4C0
     long m_actionList;          // +0x4C4
     long m_nameEdit;            // +0x4C8

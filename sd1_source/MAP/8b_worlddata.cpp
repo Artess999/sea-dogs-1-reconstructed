@@ -1,4 +1,4 @@
-// WorldData tables, record loaders, and IDF field access helpers.
+// WORLD_DATA tables, record loaders, and IDF field access helpers.
 #include <windows.h>
 #include "game_data.h"
 #include <stdio.h>
@@ -8,9 +8,9 @@
 #include "MAP_data.h"
 
 // ---------------------------------------------------------------------------
-// WorldData
+// WORLD_DATA
 // ---------------------------------------------------------------------------
-WorldData::~WorldData()
+WORLD_DATA::~WORLD_DATA()
 {
 }
 
@@ -25,16 +25,16 @@ static __inline void MapSetString(char *dst, const char *src)
     }
 }
 
-__inline const char *WorldData::GetField(int index, const char *name)
+__inline const char *WORLD_DATA::GetField(int index, const char *name)
 {
-    strcpy(m_default, g_defaultFieldValue);
+    strcpy(m_scratch, g_defaultFieldValue);
     const char *value = m_idf.FindField(index, (char *)name);
     if (!value)
-        return m_default;
+        return m_scratch;
     return value;
 }
 
-int WorldData::LoadShips()
+int WORLD_DATA::LoadShips()
 {
     m_maxShipClass = -1;
     if (!m_idf.Open(g_shipsIdfPath))
@@ -82,7 +82,7 @@ int WorldData::LoadShips()
     }
 }
 
-int WorldData::LoadCannons()
+int WORLD_DATA::LoadCannons()
 {
     if (!m_idf.Open(g_cannonsIdfPath))
         return 0;
@@ -110,7 +110,7 @@ int WorldData::LoadCannons()
     }
 }
 
-int WorldData::LoadNations()
+int WORLD_DATA::LoadNations()
 {
     if (!m_idf.Open(g_nationsIdfPath))
         return 0;
@@ -132,7 +132,7 @@ int WorldData::LoadNations()
     }
 }
 
-int WorldData::LoadOfficers()
+int WORLD_DATA::LoadOfficers()
 {
     if (!m_idf.Open(g_officersIdfPath))
         return 0;
@@ -161,7 +161,7 @@ int WorldData::LoadOfficers()
     }
 }
 
-int WorldData::LoadItems()
+int WORLD_DATA::LoadItems()
 {
     int index = 0;
     memset(m_items, 0, sizeof(m_items));
@@ -189,7 +189,7 @@ int WorldData::LoadItems()
     return index;
 }
 
-int WorldData::LoadSkills()
+int WORLD_DATA::LoadSkills()
 {
     int index = 0;
     if (!m_idf.Open(g_skillsIdfPath))
@@ -216,7 +216,7 @@ int WorldData::LoadSkills()
     }
 }
 
-int WorldData::LoadIslands()
+int WORLD_DATA::LoadIslands()
 {
     int index = 0;
     if (!m_idf.Open(g_islandsIdfPath))
@@ -249,7 +249,7 @@ int WorldData::LoadIslands()
     }
 }
 
-void WorldData::LoadAll()
+void WORLD_DATA::LoadAll()
 {
     if (LoadShips() <= 0)
         OutputDebugStringA(g_errorShipsIdf);

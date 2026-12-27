@@ -24,23 +24,23 @@
 // FUNCTION: land_sector 0x100013d0 SYMBOL
 // ?ResolveKey@LOCALIZED_PATH@@QAEXPADPBD@Z
 // FUNCTION: land_sector 0x10001400 SYMBOL
-// ??0LAND_SECTOR_IDF@@QAE@XZ
+// ??0IDF@@QAE@XZ
 // FUNCTION: land_sector 0x10001450 SYMBOL
-// ??_ELAND_SECTOR_IDF@@UAEPAXI@Z
+// ??_GIDF@@UAEPAXI@Z
 // FUNCTION: land_sector 0x100014d0 SYMBOL
-// ??1LAND_SECTOR_IDF@@UAE@XZ
+// ??1IDF@@UAE@XZ
 // FUNCTION: land_sector 0x10001540 SYMBOL
-// ?Open@LAND_SECTOR_IDF@@UAEHPBD@Z
+// ?Open@IDF@@UAEHPBD@Z
 // FUNCTION: land_sector 0x10001610 SYMBOL
-// ?Close@LAND_SECTOR_IDF@@QAEXXZ
+// ?Close@IDF@@QAEXXZ
 // FUNCTION: land_sector 0x10001670 SYMBOL
-// ?LoadIndex@LAND_SECTOR_IDF@@QAEHXZ
+// ?LoadIndex@IDF@@QAEHXZ
 // FUNCTION: land_sector 0x10001740 SYMBOL
-// ?LoadRecord@LAND_SECTOR_IDF@@QAEHH@Z
+// ?LoadRecord@IDF@@QAEHH@Z
 // FUNCTION: land_sector 0x10001920 SYMBOL
-// ?FindRecord@LAND_SECTOR_IDF@@QAEHPBD0@Z
+// ?FindRecord@IDF@@QAEHPBD0@Z
 // FUNCTION: land_sector 0x100019a0 SYMBOL
-// ?FindField@LAND_SECTOR_IDF@@QAEPBDHPBD@Z
+// ?FindField@IDF@@QAEPBDHPBD@Z
 // FUNCTION: land_sector 0x10001a10 SYMBOL
 // ?CreateEntity@@YAPAVEntity@@PAD@Z
 // FUNCTION: land_sector 0x10001a80 SYMBOL
@@ -811,6 +811,6 @@ void * _TI1H;
 // VTABLE: land_sector 0x1000e0e0
 // class Entity {};
 // VTABLE: land_sector 0x1000e104
-// class LAND_SECTOR_IDF {};
+// class IDF {};
 // VTABLE: land_sector 0x1000e3f8
 // class LAND_SECTOR {};

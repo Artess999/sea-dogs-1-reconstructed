@@ -152,22 +152,22 @@ void LOCALIZED_PATH::ResolveKey(char *buffer, const char *key)
 // IDF reader.
 // ---------------------------------------------------------------------------
 
-int SHIP_IDF::Open(const char *fileName)
+int IDF::Open(const char *fileName)
 {
     HANDLE fileHandle = CreateFileA(fileName, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
-    m_file = fileHandle;
+    m_hFile = fileHandle;
     if (fileHandle == (HANDLE)-1)
         return 0;
     if (!fileHandle)
         goto fail;
     SetFilePointer(fileHandle, 0, 0, 0);
     DWORD bytesRead;
-    if (!ReadFile(m_file, &unk_header04, 0x0Cu, &bytesRead, 0))
+    if (!ReadFile(m_hFile, &m_header0, 0x0Cu, &bytesRead, 0))
         goto fail;
     if (!LoadIndex())
         return 0;
-    strcpy(m_fileName, fileName);
-    m_cachedRecord = -1;
+    strcpy(m_filename, fileName);
+    m_currentRecord = -1;
     m_cacheCount = 0;
     m_cacheNext = 0;
     return 1;
@@ -175,55 +175,55 @@ fail:
     return 0;
 }
 
-void SHIP_IDF::Close()
+void IDF::Close()
 {
-    if (m_file)
-        CloseHandle(m_file);
-    if (m_recordOffsets)
-        free(m_recordOffsets);
-    if (m_recordKeys)
-        free(m_recordKeys);
-    m_recordOffsets = 0;
-    m_recordKeys = 0;
-    m_file = 0;
+    if (m_hFile)
+        CloseHandle(m_hFile);
+    if (m_offsets)
+        free(m_offsets);
+    if (m_keys)
+        free(m_keys);
+    m_offsets = 0;
+    m_keys = 0;
+    m_hFile = 0;
     m_cacheCount = 0;
     m_cacheNext = 0;
 }
 
-int SHIP_IDF::LoadIndex()
+int IDF::LoadIndex()
 {
-    if (m_recordOffsets)
-        free(m_recordOffsets);
-    if (m_recordKeys)
-        free(m_recordKeys);
-    m_recordOffsets = (dword *)malloc(4 * m_recordCount);
-    if (!m_recordOffsets)
+    if (m_offsets)
+        free(m_offsets);
+    if (m_keys)
+        free(m_keys);
+    m_offsets = (dword *)malloc(4 * m_recordCount);
+    if (!m_offsets)
         return 0;
-    m_recordKeys = (dword *)malloc(4 * m_recordCount);
-    if (!m_recordKeys)
+    m_keys = (dword *)malloc(4 * m_recordCount);
+    if (!m_keys)
         return 0;
 
-    SetFilePointer(m_file, 12, 0, 0);
+    SetFilePointer(m_hFile, 12, 0, 0);
     int offset = 12;
     for (int recordIndex = 0; recordIndex < (int)m_recordCount; ++recordIndex)
     {
-        m_recordOffsets[recordIndex] = offset;
+        m_offsets[recordIndex] = offset;
         LoadRecord(recordIndex);
         dword fieldCount = m_fieldCount;
-        m_recordKeys[recordIndex] = m_fields[0].id;
+        m_keys[recordIndex] = m_fields[0].id;
         offset += 132 * fieldCount + 4;
-        SetFilePointer(m_file, offset, 0, 0);
+        SetFilePointer(m_hFile, offset, 0, 0);
     }
     return 1;
 }
 
-int SHIP_IDF::LoadRecord(int index)
+int IDF::LoadRecord(int index)
 {
-    if (!m_file)
+    if (!m_hFile)
         return 0;
     if (index >= (int)m_recordCount)
         return 0;
-    if (!m_recordOffsets)
+    if (!m_offsets)
         return 0;
 
     if (m_cacheEnabled)
@@ -231,7 +231,7 @@ int SHIP_IDF::LoadRecord(int index)
         int cachedCount = m_cacheCount;
         for (int cacheIndex = 0; cacheIndex < cachedCount; ++cacheIndex)
         {
-            if (m_cacheIndices[cacheIndex] == (dword)index)
+            if (m_cacheIds[cacheIndex] == (dword)index)
             {
                 dword fieldCount = m_cache[cacheIndex].fieldCount;
                 m_fieldCount = fieldCount;
@@ -241,21 +241,21 @@ int SHIP_IDF::LoadRecord(int index)
         }
     }
 
-    SetFilePointer(m_file, m_recordOffsets[index], 0, 0);
+    SetFilePointer(m_hFile, m_offsets[index], 0, 0);
     DWORD bytesRead;
-    if (!ReadFile(m_file, &m_fieldCount, 4u, &bytesRead, 0))
+    if (!ReadFile(m_hFile, &m_fieldCount, 4u, &bytesRead, 0))
         return 0;
     if (m_fieldCount > 0x20u)
         m_fieldCount = 32;
-    if (!ReadFile(m_file, m_fields, 132 * m_fieldCount, &bytesRead, 0))
+    if (!ReadFile(m_hFile, m_fields, 132 * m_fieldCount, &bytesRead, 0))
         return 0;
 
-    m_cachedRecord = index;
+    m_currentRecord = index;
     if (m_cacheEnabled)
     {
         m_cache[m_cacheNext].fieldCount = m_fieldCount;
         memcpy(m_cache[m_cacheNext].fields, m_fields, 132 * m_fieldCount);
-        m_cacheIndices[m_cacheNext] = (dword)index;
+        m_cacheIds[m_cacheNext] = (dword)index;
         if (m_cacheCount < 32)
             ++m_cacheCount;
         int nextCacheSlot = ++m_cacheNext;
@@ -265,9 +265,9 @@ int SHIP_IDF::LoadRecord(int index)
     return 1;
 }
 
-int SHIP_IDF::FindRecord(const char *fieldName, const char *fieldValue)
+int IDF::FindRecord(const char *fieldName, const char *fieldValue)
 {
-    m_queryRecord = 0;
+    m_lastFindRecord = 0;
     for (unsigned int recordIndex = 0; recordIndex < m_recordCount; ++recordIndex)
     {
         LoadRecord(recordIndex);
@@ -275,7 +275,7 @@ int SHIP_IDF::FindRecord(const char *fieldName, const char *fieldValue)
         {
             if (!_strcmpi(fieldName, m_fields[fieldIndex].name) && !_strcmpi(m_fields[fieldIndex].value, fieldValue))
             {
-                m_queryRecord = recordIndex;
+                m_lastFindRecord = recordIndex;
                 return recordIndex;
             }
         }
@@ -283,7 +283,7 @@ int SHIP_IDF::FindRecord(const char *fieldName, const char *fieldValue)
     return -1;
 }
 
-const char *SHIP_IDF::GetField(int recordIndex, const char *fieldName)
+const char *IDF::FindField(int recordIndex, const char *fieldName)
 {
     if (recordIndex >= (int)m_recordCount)
         return 0;
@@ -295,7 +295,7 @@ const char *SHIP_IDF::GetField(int recordIndex, const char *fieldName)
     {
         if (!_strcmpi(fieldName, m_fields[fieldIndex].name))
         {
-            m_queryField = fieldIndex;
+            m_lastFieldIndex = fieldIndex;
             return m_fields[fieldIndex].value;
         }
     }
@@ -539,7 +539,7 @@ SHIP::SHIP() : m_idf()
 //    for the virtual destructor), frees m_entries, releases the watertrail /
 //    tracking handles through UpdateEntityTransform, releases the event
 //    handle, destroys the two sound handles through ControlSound, deletes m_path, deletes m_waypoints,
-//    then runs the member SHIP_IDF destructor (sub_10003050) and the base
+//    then runs the member IDF destructor (sub_10003050) and the base
 //    destructor (vtable off_1001B10C); the member/base destruction is emitted
 //    automatically by C++ at the end of ~SHIP.
 //  - No new fields, interfaces or strings are required.

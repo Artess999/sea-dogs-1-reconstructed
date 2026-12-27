@@ -3,7 +3,7 @@
 #include <math.h>
 #include "ZOMBI.h"
 
-ZOMBI_IDF::ZOMBI_IDF()
+IDF::IDF()
 {
     m_recordCount = 0;
     m_hFile = 0;
@@ -16,12 +16,12 @@ ZOMBI_IDF::ZOMBI_IDF()
     m_cacheEnabled = 1;
 }
 
-ZOMBI_IDF::~ZOMBI_IDF()
+IDF::~IDF()
 {
     Close();
 }
 
-BOOL ZOMBI_IDF::Open(const char *filename)
+BOOL IDF::Open(const char *filename)
 {
     m_hFile = CreateFileA(filename, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (m_hFile == INVALID_HANDLE_VALUE)
@@ -38,7 +38,7 @@ BOOL ZOMBI_IDF::Open(const char *filename)
     return 1;
 }
 
-void ZOMBI_IDF::Close()
+void IDF::Close()
 {
     if (m_hFile)
         CloseHandle(m_hFile);
@@ -53,7 +53,7 @@ void ZOMBI_IDF::Close()
     m_cacheNext = 0;
 }
 
-BOOL ZOMBI_IDF::ReadHeader()
+BOOL IDF::ReadHeader()
 {
     if (!m_hFile)
         return 0;
@@ -62,7 +62,7 @@ BOOL ZOMBI_IDF::ReadHeader()
     return ReadFile(m_hFile, &m_header0, 12, &bytesRead, NULL);
 }
 
-BOOL ZOMBI_IDF::LoadIndex()
+BOOL IDF::LoadIndex()
 {
     if (m_offsets)
         free(m_offsets);
@@ -89,7 +89,7 @@ BOOL ZOMBI_IDF::LoadIndex()
     return 1;
 }
 
-BOOL ZOMBI_IDF::LoadRecord(int index)
+BOOL IDF::LoadRecord(int index)
 {
     if (!m_hFile)
         return 0;
@@ -135,7 +135,7 @@ BOOL ZOMBI_IDF::LoadRecord(int index)
     return 1;
 }
 
-const char *ZOMBI_IDF::FindField(int record, const char *fieldName)
+const char *IDF::FindField(int record, const char *fieldName)
 {
     if (record >= m_recordCount)
         return 0;

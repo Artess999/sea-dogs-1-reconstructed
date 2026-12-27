@@ -157,7 +157,7 @@ public:
     char m_entityName[0x20];      // +0x210 .. +0x22F
     byte m_extraState[0x4ADC - 0x230];    // +0x230 .. +0x4ADB remaining SHIP fields
     int m_cannonId;                       // +0x4ADC linked cannon entity id
-    byte m_idfStorage[0x26E1C - 0x4AE0];  // +0x4AE0 .. +0x26E1B embedded SHIP_IDF and tail fields
+    byte m_idfStorage[0x26E1C - 0x4AE0];  // +0x4AE0 .. +0x26E1B embedded IDF and tail fields
     int m_modelId;                        // +0x26E1C ship model entity id
 };
 

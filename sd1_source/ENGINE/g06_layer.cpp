@@ -172,7 +172,7 @@ long LAYER::SetLayerRange(long shareMode, long paused)
     return shareMode;
 }
 
-int LAYER::Init(ENGINE_IDF *idf, long layerId, long layerIndex)
+int LAYER::Init(IDF *idf, long layerId, long layerIndex)
 {
     m_pIdf = idf;
     m_layerTag = layerId;

@@ -259,7 +259,7 @@ long INTRODUCTION::Realize(dword delta, long viewIndex)
 
 int INTRODUCTION::LoadConfig(int recordIndex)
 {
-    INTRO_IDF idf;
+    IDF idf;
     m_fracLeft = 0.2f;
     m_fracTop = 0.2f;
     m_fracRight = 0.8f;
@@ -323,7 +323,7 @@ int INTRODUCTION::LoadConfig(int recordIndex)
 
 void INTRODUCTION::LoadRecord(const char *name)
 {
-    INTRO_IDF idf;
+    IDF idf;
     if (idf.Open(g_strResourceWorldsIntroductionIdf_2))
     {
         int rec = idf.FindRecord(name);

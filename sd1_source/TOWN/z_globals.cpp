@@ -11,7 +11,7 @@ VAPI_DISPATCH_OBJECT *g_dispatch = 0;
 API2D *g_api2d = 0;
 SOUND_API *g_soundApi = 0;
 API2D *g_renderer = 0;
-TWN_DATA *g_worldData = 0;
+WORLD_DATA *g_worldData = 0;
 
 dword g_priceModifier = 0;
 dword g_whiteOverlayImage = 0;

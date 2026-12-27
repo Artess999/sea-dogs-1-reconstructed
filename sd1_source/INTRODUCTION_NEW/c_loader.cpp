@@ -16,7 +16,7 @@ static void __fastcall SetString(char *dst, const char *src)
     }
 }
 
-INTRO_DATA::INTRO_DATA()
+WORLD_DATA::WORLD_DATA()
 {
     m_nationCount = 0;
     m_cannonCount = 0;
@@ -26,11 +26,11 @@ INTRO_DATA::INTRO_DATA()
     unk_2AB34 = 0;
 }
 
-INTRO_DATA::~INTRO_DATA()
+WORLD_DATA::~WORLD_DATA()
 {
 }
 
-int INTRO_DATA::LoadShips()
+int WORLD_DATA::LoadShips()
 {
     m_maxShipClass = -1;
 
@@ -86,7 +86,7 @@ int INTRO_DATA::LoadShips()
     return m_shipCount;
 }
 
-int INTRO_DATA::LoadCannons()
+int WORLD_DATA::LoadCannons()
 {
     if (!m_idf.Open(g_strResourceWorldsCannonsIdf))
         return 0;
@@ -118,7 +118,7 @@ int INTRO_DATA::LoadCannons()
     return m_cannonCount;
 }
 
-int INTRO_DATA::LoadNations()
+int WORLD_DATA::LoadNations()
 {
     if (!m_idf.Open(g_strResourceWorldsNationsIdf))
         return 0;
@@ -143,7 +143,7 @@ int INTRO_DATA::LoadNations()
     return m_nationCount;
 }
 
-int INTRO_DATA::LoadOfficers()
+int WORLD_DATA::LoadOfficers()
 {
     if (!m_idf.Open(g_strResourceWorldsOfficerIdf))
         return 0;
@@ -177,7 +177,7 @@ int INTRO_DATA::LoadOfficers()
     return m_officerCount;
 }
 
-int INTRO_DATA::LoadItems()
+int WORLD_DATA::LoadItems()
 {
     int i = 0;
     memset(m_items, 0, sizeof(m_items));
@@ -213,7 +213,7 @@ int INTRO_DATA::LoadItems()
     return i;
 }
 
-int INTRO_DATA::LoadSkills()
+int WORLD_DATA::LoadSkills()
 {
     int i = 0;
 
@@ -244,7 +244,7 @@ int INTRO_DATA::LoadSkills()
     return i;
 }
 
-int INTRO_DATA::LoadIslands()
+int WORLD_DATA::LoadIslands()
 {
     int i = 0;
 
@@ -282,7 +282,7 @@ int INTRO_DATA::LoadIslands()
     return i;
 }
 
-void INTRO_DATA::CheckAll()
+void WORLD_DATA::CheckAll()
 {
     if (LoadShips() <= 0)
         OutputDebugStringA(g_strErrorCheckShipsIdf);

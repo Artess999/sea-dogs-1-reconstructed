@@ -86,25 +86,25 @@
 // FUNCTION: SQUAD_CONTROL 0x10003620 SYMBOL
 // ?ResolveKey@LOCALIZED_PATH@@QAEXPADPBD@Z
 // FUNCTION: SQUAD_CONTROL 0x10003650 SYMBOL
-// ??0SQC_IDF@@QAE@XZ
+// ??0IDF@@QAE@XZ
 // FUNCTION: SQUAD_CONTROL 0x100036a0 SYMBOL
-// ??_ESQC_IDF@@UAEPAXI@Z
+// ??_GIDF@@UAEPAXI@Z
 // FUNCTION: SQUAD_CONTROL 0x100036c0 SYMBOL
-// ??1SQC_IDF@@UAE@XZ
+// ??1IDF@@UAE@XZ
 // FUNCTION: SQUAD_CONTROL 0x100036d0 SYMBOL
-// ?Open@SQC_IDF@@UAEHPBD@Z
+// ?Open@IDF@@UAEHPBD@Z
 // FUNCTION: SQUAD_CONTROL 0x10003770 SYMBOL
-// ?Close@SQC_IDF@@QAEXXZ
+// ?Close@IDF@@QAEXXZ
 // FUNCTION: SQUAD_CONTROL 0x100037d0 SYMBOL
-// ?LoadIndex@SQC_IDF@@QAEHXZ
+// ?LoadIndex@IDF@@QAEHXZ
 // FUNCTION: SQUAD_CONTROL 0x100038a0 SYMBOL
-// ?ReadHeader@SQC_IDF@@QAEHXZ
+// ?ReadHeader@IDF@@QAEHXZ
 // FUNCTION: SQUAD_CONTROL 0x100038e0 SYMBOL
-// ?LoadRecord@SQC_IDF@@QAEHH@Z
+// ?LoadRecord@IDF@@QAEHH@Z
 // FUNCTION: SQUAD_CONTROL 0x10003ac0 SYMBOL
-// ?FindRecord@SQC_IDF@@QAEHPBD0@Z
+// ?FindRecord@IDF@@QAEHPBD0@Z
 // FUNCTION: SQUAD_CONTROL 0x10003b40 SYMBOL
-// ?FindField@SQC_IDF@@QAEPBDHPBD@Z
+// ?FindField@IDF@@QAEPBDHPBD@Z
 // FUNCTION: SQUAD_CONTROL 0x10003bb0 SYMBOL
 // ?Init@Entity@@UAEKPAX@Z
 // FUNCTION: SQUAD_CONTROL 0x10003bc0 SYMBOL
@@ -457,7 +457,7 @@ void * _TI1H;
 
 // Vtables.
 // VTABLE: SQUAD_CONTROL 0x1000e164
-class SQC_IDF {};
+class IDF {};
 // VTABLE: SQUAD_CONTROL 0x1000e16c
 class Entity {};
 // VTABLE: SQUAD_CONTROL 0x1000e338
@@ -496,7 +496,7 @@ class SQUAD_CONTROL {};
 // * Coverage gaps are alignment/jump-table bytes, not missing functions:
 //   0x10002797 is the alignment byte plus switch jump/byte tables for
 //   SQC_SHIP_INFO::Draw (the 1-byte span 0x100027ab is the last table byte);
-//   0x10003693 is NOP alignment before the SQC_IDF scalar deleting destructor
+//   0x10003693 is NOP alignment before the IDF scalar deleting destructor
 //   at 0x100036a0; 0x10004f87 is the alignment byte plus the f5 key-handler
 //   switch jump/byte tables (IDA coverage.before does not split out
 //   SQUAD_CONTROL::ProcessMessage at 0x10005020); 0x1000d36c is padding and

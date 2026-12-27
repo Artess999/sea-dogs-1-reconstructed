@@ -360,7 +360,7 @@ dword LAND_SECTOR::ProcessMessage(dword iMsg, dword wParam, dword lParam)
 {
     try
     {
-        LAND_SECTOR_IDF recordReader;
+        IDF recordReader;
         return 1;
     }
     catch (int e)
@@ -381,7 +381,7 @@ dword LAND_SECTOR::ProcessMessage(LPBYTE pData)
     try
     {
         VAPI *trackApi;
-        LAND_SECTOR_IDF recordReader;
+        IDF recordReader;
         VAPI *uiApi;
         char musicData[268];
         int capNum;

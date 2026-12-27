@@ -18,7 +18,7 @@ static void __fastcall SetString(char *dst, const char *src)
     }
 }
 
-int FantomsData::CheckItems()
+int WORLD_DATA::CheckItems()
 {
     int itemIndex = 0;
     memset(m_items, 0, 0x6200);
@@ -37,11 +37,11 @@ int FantomsData::CheckItems()
         GAME_ITEM *item = &m_items[itemIndex];
         SetString(item->m_name, name);
 
-        const char *filename = Field(itemIndex, "filename");
+        const char *filename = GetField(itemIndex, "filename");
         if (filename)
             sscanf(filename, "%s", item->m_filename);
 
-        const char *description = Field(itemIndex, "description");
+        const char *description = GetField(itemIndex, "description");
         if (description)
             sscanf(description, "%s", item->m_description);
 
@@ -54,7 +54,7 @@ int FantomsData::CheckItems()
     return itemIndex;
 }
 
-int FantomsData::CheckSkills()
+int WORLD_DATA::CheckSkills()
 {
     int skillIndex = 0;
 
@@ -71,11 +71,11 @@ int FantomsData::CheckSkills()
 
         GAME_SKILL *skill = &m_skills[skillIndex];
         SetString(skill->m_name, name);
-        sscanf(Field(skillIndex, "filename"), "%s", skill->m_filename);
-        sscanf(Field(skillIndex, "upgrade_per_point"), "%d", &skill->m_upgradePerPoint);
-        sscanf(Field(skillIndex, "min_value"), "%d", &skill->m_minValue);
-        sscanf(Field(skillIndex, "max_value"), "%d", &skill->m_maxValue);
-        sscanf(Field(skillIndex, "text"), "%s", skill->m_text);
+        sscanf(GetField(skillIndex, "filename"), "%s", skill->m_filename);
+        sscanf(GetField(skillIndex, "upgrade_per_point"), "%d", &skill->m_upgradePerPoint);
+        sscanf(GetField(skillIndex, "min_value"), "%d", &skill->m_minValue);
+        sscanf(GetField(skillIndex, "max_value"), "%d", &skill->m_maxValue);
+        sscanf(GetField(skillIndex, "text"), "%s", skill->m_text);
         ++skillIndex;
         ++m_skillCount;
     }
@@ -85,7 +85,7 @@ int FantomsData::CheckSkills()
     return skillIndex;
 }
 
-int FantomsData::CheckIslands()
+int WORLD_DATA::CheckIslands()
 {
     int islandIndex = 0;
 
@@ -102,12 +102,12 @@ int FantomsData::CheckIslands()
             break;
 
         SetString(island->m_name, name);
-        SetString(island->m_class, Field(islandIndex, "class"));
-        sscanf(Field(islandIndex, "map_cell"), "%d", &island->m_mapCell);
-        sscanf(Field(islandIndex, "type"), "%d,%d,%d", &island->m_type[0], &island->m_type[1], &island->m_type[2]);
-        SetString(island->m_tradeName, Field(islandIndex, "trade_name"));
-        SetString(island->m_town, Field(islandIndex, "town"));
-        sscanf(Field(islandIndex, "nation"), "%d", &island->m_nation);
+        SetString(island->m_class, GetField(islandIndex, "class"));
+        sscanf(GetField(islandIndex, "map_cell"), "%d", &island->m_mapCell);
+        sscanf(GetField(islandIndex, "type"), "%d,%d,%d", &island->m_type[0], &island->m_type[1], &island->m_type[2]);
+        SetString(island->m_tradeName, GetField(islandIndex, "trade_name"));
+        SetString(island->m_town, GetField(islandIndex, "town"));
+        sscanf(GetField(islandIndex, "nation"), "%d", &island->m_nation);
         if (island->m_type[0] <= 0)
             island->m_type[0] = 5;
         if (island->m_type[1] <= 0)
@@ -121,7 +121,7 @@ int FantomsData::CheckIslands()
     return islandIndex;
 }
 
-void FantomsData::LoadAll()
+void WORLD_DATA::LoadAll()
 {
     if (CheckShips() <= 0)
         OutputDebugStringA("ERROR: Check ships.idf\n");

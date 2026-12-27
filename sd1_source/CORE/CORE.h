@@ -8,7 +8,7 @@
 #include "d_types.h"
 #include "path.h"
 #include "log.h"
-#include "idf.h"
+#include "idf_reader.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -48,39 +48,6 @@ void __cdecl CORE_Trace(void *self, const char *fmt, ...);
 // ---------------------------------------------------------------------------
 // IDF record reader (0x1000D770..0x1000DD70).
 // ---------------------------------------------------------------------------
-class CORE_IDF
-{
-public:
-    CORE_IDF();
-    virtual ~CORE_IDF();
-    virtual int Open(const char *fileName);
-
-    void Close();
-    int LoadIndex();
-    int LoadRecord(int index);
-    int FindRecord(const char *fieldName, const char *fieldValue);
-    int FindKey(const char *key);
-    const char *GetField(int index, const char *fieldName);
-
-    dword unk_header04;           // +0x0004
-    dword m_recordCount;          // +0x0008
-    dword unk_header0C;           // +0x000C
-    dword m_fieldCount;           // +0x0010
-    IDF_FIELD m_fields[32];       // +0x0014
-    int m_cacheEnabled;           // +0x1094 (0x4244)
-    int m_cacheCount;             // +0x1098
-    int m_cacheNext;              // +0x109C
-    dword m_cacheIndices[32];     // +0x10A0
-    IDF_CACHE_ENTRY m_cache[32];  // +0x1120
-    HANDLE m_file;                // +0x221A0 (139680)
-    int m_cachedRecord;           // +0x221A4
-    dword unk_221A8;              // +0x221A8
-    char m_fileName[260];         // +0x221AC
-    dword *m_recordOffsets;       // +0x222AC
-    dword *m_recordKeys;          // +0x222B0
-    dword m_queryRecord;          // +0x222B8
-    dword m_queryField;           // +0x222BC
-};
 
 // ---------------------------------------------------------------------------
 // Calendar date (0x1000DDE0..0x1000DEC0).

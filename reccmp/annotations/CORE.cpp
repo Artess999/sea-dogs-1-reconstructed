@@ -146,25 +146,25 @@
 // FUNCTION: CORE 0x1000d740 SYMBOL
 // ?ResolveKey@LOCALIZED_PATH@@QAEXPADPBD@Z
 // FUNCTION: CORE 0x1000d770 SYMBOL
-// ??0CORE_IDF@@QAE@XZ
+// ??0IDF@@QAE@XZ
 // FUNCTION: CORE 0x1000d7c0 SYMBOL
-// ??_GCORE_IDF@@UAEPAXI@Z
+// ??_GIDF@@UAEPAXI@Z
 // FUNCTION: CORE 0x1000d840 SYMBOL
-// ??1CORE_IDF@@UAE@XZ
+// ??1IDF@@UAE@XZ
 // FUNCTION: CORE 0x1000d8b0 SYMBOL
-// ?Open@CORE_IDF@@UAEHPBD@Z
+// ?Open@IDF@@UAEHPBD@Z
 // FUNCTION: CORE 0x1000d980 SYMBOL
-// ?Close@CORE_IDF@@QAEXXZ
+// ?Close@IDF@@QAEXXZ
 // FUNCTION: CORE 0x1000d9e0 SYMBOL
-// ?LoadIndex@CORE_IDF@@QAEHXZ
+// ?LoadIndex@IDF@@QAEHXZ
 // FUNCTION: CORE 0x1000dab0 SYMBOL
-// ?LoadRecord@CORE_IDF@@QAEHH@Z
+// ?LoadRecord@IDF@@QAEHH@Z
 // FUNCTION: CORE 0x1000dc90 SYMBOL
-// ?FindRecord@CORE_IDF@@QAEHPBD0@Z
+// ?FindRecord@IDF@@QAEHPBD0@Z
 // FUNCTION: CORE 0x1000dd10 SYMBOL
-// ?FindKey@CORE_IDF@@QAEHPBD@Z
+// ?FindKey@IDF@@QAEHPBD@Z
 // FUNCTION: CORE 0x1000dd70 SYMBOL
-// ?GetField@CORE_IDF@@QAEPBDHPBD@Z
+// ?FindField@IDF@@QAEPBDHPBD@Z
 // FUNCTION: CORE 0x1000dde0 SYMBOL
 // ??0CORE_DATE@@QAE@XZ
 // FUNCTION: CORE 0x1000de70 SYMBOL
@@ -1464,7 +1464,7 @@ class LCORE {};
 // VTABLE: CORE 0x10017324
 class CORE_DIALOG {};
 // VTABLE: CORE 0x10017348
-class CORE_IDF {};
+class IDF {};
 // VTABLE: CORE 0x10017350
 class CORE_DATE {};
 // VTABLE: CORE 0x10017354
@@ -1503,7 +1503,7 @@ class CORE_PLAYER {};
 // the neutral structural walker mis-seeds inside the loop, and these are not
 // missing bodies.
 // UNCOVERED: IDA coverage gap start 0x1000d7b3 is alignment padding before
-// the CORE_IDF destructor/scalar deleting destructor at 0x1000d7c0.
+// the IDF destructor/scalar deleting destructor at 0x1000d7c0.
 // UNCOVERED: IDA coverage gap start 0x100166bc..0x10017000 is the CRT/linker
 // import-jump thunk and 0xCC fill region after the last module body; non-game
 // runtime tail (b8 e0 78 01 10 e9 ... thunk stubs).

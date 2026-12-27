@@ -8,7 +8,7 @@
 VAPI *g_widgetApi;
 VAPI *g_api;
 VAPI *g_extraApi;
-SHIP_EDITOR_WORLD g_world;
+SHIP_EDITOR_WORLD_DATA g_world;
 SHIP_EDITOR_STATE g_shipEditorState;
 char g_goods[128][0x20];
 char g_items[128][0x20];

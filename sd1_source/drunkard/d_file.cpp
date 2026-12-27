@@ -3,50 +3,50 @@
 #include <string.h>
 #include "drunkard.h"
 
-DRUNKARD_FILE::DRUNKARD_FILE()
+DRUNKARD_IDF::DRUNKARD_IDF()
 {
     m_recordCount = 0;
     m_hFile = 0;
     m_header2 = 0;
     m_offsets = 0;
-    m_sizes = 0;
+    m_keys = 0;
     m_currentRecord = 0xFFFFFFFF;
     m_cacheCount = 0;
     m_cacheNext = 0;
     m_cacheEnabled = 1;
 }
 
-DRUNKARD_FILE::~DRUNKARD_FILE()
+DRUNKARD_IDF::~DRUNKARD_IDF()
 {
     if (m_hFile)
         CloseHandle(m_hFile);
     if (m_offsets)
         free(m_offsets);
-    if (m_sizes)
-        free(m_sizes);
+    if (m_keys)
+        free(m_keys);
     m_offsets = 0;
-    m_sizes = 0;
+    m_keys = 0;
     m_hFile = 0;
     m_cacheCount = 0;
     m_cacheNext = 0;
 }
 
-void DRUNKARD_FILE::Close()
+void DRUNKARD_IDF::Close()
 {
     if (m_hFile)
         CloseHandle(m_hFile);
     if (m_offsets)
         free(m_offsets);
-    if (m_sizes)
-        free(m_sizes);
+    if (m_keys)
+        free(m_keys);
     m_offsets = 0;
-    m_sizes = 0;
+    m_keys = 0;
     m_hFile = 0;
     m_cacheCount = 0;
     m_cacheNext = 0;
 }
 
-BOOL DRUNKARD_FILE::Open(const char *filename)
+BOOL DRUNKARD_IDF::Open(const char *filename)
 {
     m_hFile = CreateFileA(filename, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (m_hFile == INVALID_HANDLE_VALUE)
@@ -71,18 +71,18 @@ fail:
     return 0;
 }
 
-BOOL DRUNKARD_FILE::LoadIndex()
+BOOL DRUNKARD_IDF::LoadIndex()
 {
     if (m_offsets)
         free(m_offsets);
-    if (m_sizes)
-        free(m_sizes);
+    if (m_keys)
+        free(m_keys);
 
     m_offsets = (dword *)malloc(4 * m_recordCount);
     if (!m_offsets)
         return 0;
-    m_sizes = (dword *)malloc(4 * m_recordCount);
-    if (!m_sizes)
+    m_keys = (dword *)malloc(4 * m_recordCount);
+    if (!m_keys)
         return 0;
 
     SetFilePointer(m_hFile, 12, NULL, FILE_BEGIN);
@@ -91,14 +91,14 @@ BOOL DRUNKARD_FILE::LoadIndex()
     {
         m_offsets[record] = offset;
         LoadRecord(record);
-        m_sizes[record] = m_fields[0].id;
+        m_keys[record] = m_fields[0].id;
         offset += 132 * m_fieldCount + 4;
         SetFilePointer(m_hFile, offset, NULL, FILE_BEGIN);
     }
     return 1;
 }
 
-BOOL DRUNKARD_FILE::LoadRecord(int index)
+BOOL DRUNKARD_IDF::LoadRecord(int index)
 {
     if (!m_hFile)
         return 0;
@@ -124,8 +124,8 @@ BOOL DRUNKARD_FILE::LoadRecord(int index)
     DWORD bytesRead;
     if (!ReadFile(m_hFile, &m_fieldCount, 4, &bytesRead, NULL))
         return 0;
-    if (m_fieldCount > DRUNKARD_MAX_FIELDS)
-        m_fieldCount = DRUNKARD_MAX_FIELDS;
+    if (m_fieldCount > 32)
+        m_fieldCount = 32;
     if (!ReadFile(m_hFile, m_fields, 132 * m_fieldCount, &bytesRead, NULL))
         return 0;
 
@@ -135,16 +135,16 @@ BOOL DRUNKARD_FILE::LoadRecord(int index)
         m_cache[m_cacheNext].fieldCount = m_fieldCount;
         memcpy(m_cache[m_cacheNext].fields, m_fields, 132 * m_fieldCount);
         m_cacheIds[m_cacheNext] = (dword)index;
-        if (m_cacheCount < DRUNKARD_CACHE_SIZE)
+        if (m_cacheCount < 32)
             ++m_cacheCount;
         ++m_cacheNext;
-        if (m_cacheNext >= DRUNKARD_CACHE_SIZE)
+        if (m_cacheNext >= 32)
             m_cacheNext = 0;
     }
     return 1;
 }
 
-const char *DRUNKARD_FILE::FindField(int record, const char *fieldName)
+const char *DRUNKARD_IDF::FindField(int record, const char *fieldName)
 {
     if (record >= m_recordCount)
         return 0;

@@ -12,7 +12,7 @@
 #include "engine_config.h"
 #include "game_views.h"
 #include "player_types.h"
-#include "sound_api.h"
+class SOUND_API;
 #include "api2d.h"
 #include "entity.h"
 #include "message.h"
@@ -30,7 +30,7 @@
 // Forward declarations of module classes.
 // ---------------------------------------------------------------------------
 class RansackPath;
-class RansackWorld;
+class WORLD_DATA;
 class Ransack2D;
 class FONT;
 class RansackControl;
@@ -90,7 +90,7 @@ extern dword g_screenRight;
 extern dword g_screenBottom;
 extern dword g_shadowImage;
 extern dword g_whiteImage;
-extern RansackWorld *g_worldData;
+extern WORLD_DATA *g_worldData;
 
 extern dword g_activeScreen;
 extern dword g_typeImages[0x800];

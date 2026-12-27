@@ -13,7 +13,7 @@ byte CBOARDING_ACTOR::LoadActionFile(const char *name)
     strcat(filename, name);
     strcat(filename, "_b.idf");
 
-    CBOARDING_IDF idf;
+    IDF idf;
     FILE *log = 0;
     BOOL opened = idf.Open(filename);
     if (!opened)
@@ -155,7 +155,7 @@ byte CBoarding::LoadDecoration(PLAYER *RealPlayer, PLAYER *RivalPlayer, BRD_PRED
 {
     try
     {
-        CBOARDING_IDF idf;
+        IDF idf;
         char *nationName = 0;
         char *bName = 0;
         char *endName = 0;
@@ -300,7 +300,7 @@ int CBoarding::LoadMan(PLAYER *player, char *name)
         if (model < 0)
             return -1;
 
-        CBOARDING_IDF manFile;
+        IDF manFile;
         if (!manFile.Open(g_strResourceWorldsCharactersBrdMansIdf))
             return -1;
 

@@ -6,12 +6,12 @@
 #include "CANNON.h"
 #include "CANNON_data.h"
 
-inline const char *CANNON_WORLD::GetField(int index, const char *name)
+inline const char *WORLD_DATA::GetField(int index, const char *name)
 {
-    strcpy(m_default, g_strDefaultValue);
-    const char *value = m_idf.GetField(index, name);
+    strcpy(m_scratch, g_strDefaultValue);
+    const char *value = m_idf.FindField(index, name);
     if (!value)
-        return m_default;
+        return m_scratch;
     return value;
 }
 
@@ -26,7 +26,7 @@ static __inline void SetString(char *destination, const char *source)
     }
 }
 
-CANNON_WORLD::CANNON_WORLD()
+WORLD_DATA::WORLD_DATA()
 {
     m_nationCount = 0;
     m_cannonCount = 0;
@@ -36,11 +36,11 @@ CANNON_WORLD::CANNON_WORLD()
     unk_2AB34 = 0;
 }
 
-CANNON_WORLD::~CANNON_WORLD()
+WORLD_DATA::~WORLD_DATA()
 {
 }
 
-int CANNON_WORLD::LoadShips()
+int WORLD_DATA::LoadShips()
 {
     m_maxShipClass = -1;
     if (!m_idf.Open(g_strResourceWorldsShipsIdf))
@@ -50,11 +50,11 @@ int CANNON_WORLD::LoadShips()
     while (1)
     {
         GAME_SHIP *shipRecord = &m_ships[m_shipCount];
-        if (!m_idf.GetField(m_shipCount, g_strClass))
+        if (!m_idf.FindField(m_shipCount, g_strClass))
             break;
         sscanf(GetField(m_shipCount, g_strClass_2), g_strFormatInt, &shipRecord->m_class);
         sscanf(GetField(m_shipCount, g_strName_2), g_strFormatInt_2, &shipRecord->m_nameId);
-        SetString(shipRecord->m_type, m_idf.GetField(m_shipCount, g_strType));
+        SetString(shipRecord->m_type, m_idf.FindField(m_shipCount, g_strType));
         sscanf(GetField(m_shipCount, g_strCapacity), g_strFormatInt_3, &shipRecord->m_capacity);
         sscanf(GetField(m_shipCount, g_strMaxcrew), g_strFormatInt_4, &shipRecord->m_maxcrew);
         sscanf(GetField(m_shipCount, g_strMincrew), g_strFormatInt_5, &shipRecord->m_mincrew);
@@ -73,7 +73,7 @@ int CANNON_WORLD::LoadShips()
         sscanf(GetField(m_shipCount, g_strWeaponType), g_strFormatInt_13, &shipRecord->m_weaponType);
         sscanf(GetField(m_shipCount, g_strDeckcannons), g_strFormatInt3_2, &shipRecord->m_deckcannons[0],
                &shipRecord->m_deckcannons[1], &shipRecord->m_deckcannons[2]);
-        SetString(shipRecord->m_filename, m_idf.GetField(m_shipCount, g_strFilename));
+        SetString(shipRecord->m_filename, m_idf.FindField(m_shipCount, g_strFilename));
         for (int i = 0; i < 3; ++i)
         {
             if (shipRecord->m_deckcannons[i])
@@ -87,7 +87,7 @@ int CANNON_WORLD::LoadShips()
     return m_shipCount;
 }
 
-int CANNON_WORLD::LoadCannons()
+int WORLD_DATA::LoadCannons()
 {
     if (!m_idf.Open(g_strResourceWorldsCannonsIdf_2))
         return 0;
@@ -95,7 +95,7 @@ int CANNON_WORLD::LoadCannons()
     while (1)
     {
         GAME_CANNON *cannonRecord = &m_cannons[m_cannonCount];
-        const char *name = m_idf.GetField(m_cannonCount, g_strName_3);
+        const char *name = m_idf.FindField(m_cannonCount, g_strName_3);
         if (!name)
             break;
         SetString(cannonRecord->m_name, name);
@@ -108,14 +108,14 @@ int CANNON_WORLD::LoadCannons()
         sscanf(GetField(m_cannonCount, g_strParams), g_strFormatInt5_2, &cannonRecord->m_params[0],
                &cannonRecord->m_params[1], &cannonRecord->m_params[2], &cannonRecord->m_params[3],
                &cannonRecord->m_params[4]);
-        SetString(cannonRecord->m_filename, m_idf.GetField(m_cannonCount, g_strFilename_3));
+        SetString(cannonRecord->m_filename, m_idf.FindField(m_cannonCount, g_strFilename_3));
         ++m_cannonCount;
     }
     m_idf.Close();
     return m_cannonCount;
 }
 
-int CANNON_WORLD::LoadNations()
+int WORLD_DATA::LoadNations()
 {
     if (!m_idf.Open(g_strResourceWorldsNationsIdf))
         return 0;
@@ -123,20 +123,20 @@ int CANNON_WORLD::LoadNations()
     while (1)
     {
         GAME_NATION *nationRecord = &m_nations[m_nationCount];
-        const char *name = m_idf.GetField(m_nationCount, g_strName_4);
+        const char *name = m_idf.FindField(m_nationCount, g_strName_4);
         if (!name || !strlen(name))
             break;
         SetString(nationRecord->m_name, name);
-        SetString(nationRecord->m_filename, m_idf.GetField(m_nationCount, g_strFilename_5));
-        SetString(nationRecord->m_text, m_idf.GetField(m_nationCount, g_strText));
-        SetString(nationRecord->m_music, m_idf.GetField(m_nationCount, g_strMusic));
+        SetString(nationRecord->m_filename, m_idf.FindField(m_nationCount, g_strFilename_5));
+        SetString(nationRecord->m_text, m_idf.FindField(m_nationCount, g_strText));
+        SetString(nationRecord->m_music, m_idf.FindField(m_nationCount, g_strMusic));
         ++m_nationCount;
     }
     m_idf.Close();
     return m_nationCount;
 }
 
-int CANNON_WORLD::LoadOfficers()
+int WORLD_DATA::LoadOfficers()
 {
     if (!m_idf.Open(g_strResourceWorldsOfficerIdf))
         return 0;
@@ -145,7 +145,7 @@ int CANNON_WORLD::LoadOfficers()
     {
         GAME_OFFICER *officerRecord = &m_officers[m_officerCount];
         memset(officerRecord, 0, sizeof(*officerRecord));
-        const char *name = m_idf.GetField(m_officerCount, g_strName_5);
+        const char *name = m_idf.FindField(m_officerCount, g_strName_5);
         if (!name)
             break;
         SetString(officerRecord->m_name, name);
@@ -155,8 +155,8 @@ int CANNON_WORLD::LoadOfficers()
         sscanf(GetField(m_officerCount, g_strMin), g_strFormatInt_31, &officerRecord->m_min);
         sscanf(GetField(m_officerCount, g_strMax), g_strFormatInt_32, &officerRecord->m_max);
         sscanf(GetField(m_officerCount, g_strSalary), g_strFormatInt_33, &officerRecord->m_salary);
-        SetString(officerRecord->m_text, m_idf.GetField(m_officerCount, g_strText_2));
-        SetString(officerRecord->m_noExitsText, m_idf.GetField(m_officerCount, g_strNoExitsText));
+        SetString(officerRecord->m_text, m_idf.FindField(m_officerCount, g_strText_2));
+        SetString(officerRecord->m_noExitsText, m_idf.FindField(m_officerCount, g_strNoExitsText));
         sscanf(GetField(m_officerCount, g_strFilename_6), g_strFormatStr, officerRecord->m_filename);
         ++m_officerCount;
     }
@@ -164,7 +164,7 @@ int CANNON_WORLD::LoadOfficers()
     return m_officerCount;
 }
 
-int CANNON_WORLD::LoadItems()
+int WORLD_DATA::LoadItems()
 {
     int index = 0;
     memset(m_items, 0, sizeof(m_items));
@@ -173,7 +173,7 @@ int CANNON_WORLD::LoadItems()
     m_itemCount = 0;
     while (1)
     {
-        const char *name = m_idf.GetField(index, g_strName_6);
+        const char *name = m_idf.FindField(index, g_strName_6);
         if (!name)
             break;
         GAME_ITEM *item = &m_items[index];
@@ -192,7 +192,7 @@ int CANNON_WORLD::LoadItems()
     return index;
 }
 
-int CANNON_WORLD::LoadSkills()
+int WORLD_DATA::LoadSkills()
 {
     int index = 0;
     if (!m_idf.Open(g_strResourceWorldsSkillsIdf))
@@ -200,7 +200,7 @@ int CANNON_WORLD::LoadSkills()
     m_skillCount = 0;
     while (1)
     {
-        const char *name = m_idf.GetField(index, g_strName_7);
+        const char *name = m_idf.FindField(index, g_strName_7);
         if (!name)
             break;
         GAME_SKILL *skill = &m_skills[index];
@@ -218,7 +218,7 @@ int CANNON_WORLD::LoadSkills()
     return index;
 }
 
-int CANNON_WORLD::LoadIslands()
+int WORLD_DATA::LoadIslands()
 {
     int index = 0;
     if (!m_idf.Open(g_strResourceWorldsIslandsXIdf))
@@ -226,7 +226,7 @@ int CANNON_WORLD::LoadIslands()
     m_islandCount = 0;
     while (1)
     {
-        const char *name = m_idf.GetField(index, g_strName_8);
+        const char *name = m_idf.FindField(index, g_strName_8);
         if (!name)
             break;
         GAME_ISLAND *island = &m_islands[index];
@@ -250,7 +250,7 @@ int CANNON_WORLD::LoadIslands()
     return index;
 }
 
-int CANNON_WORLD::FindSkill(const char *name)
+int WORLD_DATA::FindSkill(const char *name)
 {
     if (!name)
         return -1;
@@ -262,7 +262,7 @@ int CANNON_WORLD::FindSkill(const char *name)
     return -1;
 }
 
-void CANNON_WORLD::LoadAll()
+void WORLD_DATA::LoadAll()
 {
     if (LoadShips() <= 0)
         OutputDebugStringA(g_strErrorCheckShips);

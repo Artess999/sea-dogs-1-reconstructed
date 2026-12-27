@@ -7,7 +7,7 @@
 const float g_inv600 = 0.0016666667f;
 const float g_inv800 = 0.00125f;
 
-SHIP_EDITOR_IDF::SHIP_EDITOR_IDF()
+IDF::IDF()
 {
     m_recordCount = 0;
     m_hFile = 0;
@@ -20,7 +20,7 @@ SHIP_EDITOR_IDF::SHIP_EDITOR_IDF()
     m_cacheEnabled = 1;
 }
 
-SHIP_EDITOR_IDF::~SHIP_EDITOR_IDF()
+IDF::~IDF()
 {
     if (m_hFile)
         CloseHandle(m_hFile);
@@ -35,7 +35,7 @@ SHIP_EDITOR_IDF::~SHIP_EDITOR_IDF()
     m_cacheNext = 0;
 }
 
-BOOL SHIP_EDITOR_IDF::Open(const char *filename)
+BOOL IDF::Open(const char *filename)
 {
     m_hFile = CreateFileA(filename, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (m_hFile == INVALID_HANDLE_VALUE)
@@ -60,7 +60,7 @@ fail:
     return 0;
 }
 
-void SHIP_EDITOR_IDF::Close()
+void IDF::Close()
 {
     if (m_hFile)
         CloseHandle(m_hFile);
@@ -75,7 +75,7 @@ void SHIP_EDITOR_IDF::Close()
     m_cacheNext = 0;
 }
 
-BOOL SHIP_EDITOR_IDF::LoadIndex()
+BOOL IDF::LoadIndex()
 {
     if (m_offsets)
         free(m_offsets);
@@ -102,7 +102,7 @@ BOOL SHIP_EDITOR_IDF::LoadIndex()
     return 1;
 }
 
-BOOL SHIP_EDITOR_IDF::LoadRecord(int index)
+BOOL IDF::LoadRecord(int index)
 {
     if (!m_hFile)
         return 0;
@@ -148,7 +148,7 @@ BOOL SHIP_EDITOR_IDF::LoadRecord(int index)
     return 1;
 }
 
-const char *SHIP_EDITOR_IDF::FindField(int record, const char *fieldName)
+const char *IDF::FindField(int record, const char *fieldName)
 {
     if (record >= m_recordCount)
         return 0;

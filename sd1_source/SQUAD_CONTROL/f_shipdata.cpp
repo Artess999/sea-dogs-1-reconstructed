@@ -17,7 +17,7 @@ SQC_SHIP_DATA::~SQC_SHIP_DATA()
 
 int SQC_SHIP_DATA::Init(SQC_SHIP_OBJECT *ship, SERVICE *service, VAPI *api)
 {
-    SQC_IDF idf;
+    IDF idf;
     m_api = api;
     if (!api)
         return 0;

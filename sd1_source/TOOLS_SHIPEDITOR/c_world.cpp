@@ -16,23 +16,23 @@ static void __fastcall SetString(char *dst, const char *src)
     }
 }
 
-SHIP_EDITOR_WORLD::SHIP_EDITOR_WORLD()
+WORLD_DATA::WORLD_DATA()
 {
     m_nationCount = 0;
     m_cannonCount = 0;
     unk_25B24 = 0;
-    m_shipMaxClass = 0;
+    m_maxShipClass = 0;
     m_shipCount = 0;
     unk_2AB34 = 0;
 }
 
-SHIP_EDITOR_WORLD::~SHIP_EDITOR_WORLD()
+WORLD_DATA::~WORLD_DATA()
 {
 }
 
-int SHIP_EDITOR_WORLD::LoadShips()
+int WORLD_DATA::LoadShips()
 {
-    m_shipMaxClass = -1;
+    m_maxShipClass = -1;
 
     if (!m_idf.Open(g_strResourceWorldsShipsIdf))
         return 0;
@@ -76,8 +76,8 @@ int SHIP_EDITOR_WORLD::LoadShips()
                 ++ship->m_cannons;
         }
 
-        if (ship->m_class > m_shipMaxClass)
-            m_shipMaxClass = ship->m_class;
+        if (ship->m_class > m_maxShipClass)
+            m_maxShipClass = ship->m_class;
 
         ++m_shipCount;
     }
@@ -86,7 +86,7 @@ int SHIP_EDITOR_WORLD::LoadShips()
     return m_shipCount;
 }
 
-int SHIP_EDITOR_WORLD::LoadCannons()
+int WORLD_DATA::LoadCannons()
 {
     if (!m_idf.Open(g_strResourceWorldsCannonsIdf))
         return 0;
@@ -118,7 +118,7 @@ int SHIP_EDITOR_WORLD::LoadCannons()
     return m_cannonCount;
 }
 
-int SHIP_EDITOR_WORLD::LoadNations()
+int WORLD_DATA::LoadNations()
 {
     if (!m_idf.Open(g_strResourceWorldsNationsIdf))
         return 0;
@@ -143,7 +143,7 @@ int SHIP_EDITOR_WORLD::LoadNations()
     return m_nationCount;
 }
 
-int SHIP_EDITOR_WORLD::LoadOfficers()
+int WORLD_DATA::LoadOfficers()
 {
     if (!m_idf.Open(g_strResourceWorldsOfficerIdf))
         return 0;
@@ -177,7 +177,7 @@ int SHIP_EDITOR_WORLD::LoadOfficers()
     return m_officerCount;
 }
 
-int SHIP_EDITOR_WORLD::LoadItems()
+int WORLD_DATA::LoadItems()
 {
     int itemIndex = 0;
     memset(m_items, 0, sizeof(m_items));
@@ -213,7 +213,7 @@ int SHIP_EDITOR_WORLD::LoadItems()
     return itemIndex;
 }
 
-int SHIP_EDITOR_WORLD::LoadSkills()
+int WORLD_DATA::LoadSkills()
 {
     int skillIndex = 0;
 
@@ -244,7 +244,7 @@ int SHIP_EDITOR_WORLD::LoadSkills()
     return skillIndex;
 }
 
-int SHIP_EDITOR_WORLD::LoadIslands()
+int WORLD_DATA::LoadIslands()
 {
     int islandIndex = 0;
 
@@ -283,7 +283,7 @@ int SHIP_EDITOR_WORLD::LoadIslands()
     return islandIndex;
 }
 
-void SHIP_EDITOR_WORLD::CheckAll()
+void WORLD_DATA::CheckAll()
 {
     if (LoadShips() <= 0)
         OutputDebugStringA(g_strErrorCheckShips);

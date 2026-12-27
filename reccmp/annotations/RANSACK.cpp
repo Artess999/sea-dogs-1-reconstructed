@@ -75,7 +75,7 @@ RANSACK_UI_MANAGER g_uiManager;
 // GLOBAL: RANSACK 0x1001a890
 dword g_whiteImage;
 // GLOBAL: RANSACK 0x1001a894
-RansackWorld * g_worldData;
+WORLD_DATA * g_worldData;
 // GLOBAL: RANSACK 0x1001a898
 char g_pathPrefix[4112];
 // GLOBAL: RANSACK 0x1001b8a8
@@ -1488,7 +1488,7 @@ void * __pRawDllMain;
 // ?FindRecord@IDF@@QAEHPBD0@Z
 
 // FUNCTION: RANSACK 0x100015a0 SYMBOL
-// ?GetField@IDF@@QAEPBDHPBD@Z
+// ?FindField@IDF@@QAEPBDHPBD@Z
 
 // FUNCTION: RANSACK 0x10001610 SYMBOL
 // ??0RansackWindow@@QAE@XZ
@@ -1623,37 +1623,37 @@ void * __pRawDllMain;
 // ?RansackFindShipIndex@@YIHPBX@Z
 
 // FUNCTION: RANSACK 0x10004ce0 SYMBOL
-// ??0RansackWorld@@QAE@XZ
+// ??0WORLD_DATA@@QAE@XZ
 
 // FUNCTION: RANSACK 0x10004d20 SYMBOL
-// ??1RansackWorld@@QAE@XZ
+// ??1WORLD_DATA@@QAE@XZ
 
 // FUNCTION: RANSACK 0x10004d30 SYMBOL
-// ?LoadShips@RansackWorld@@QAEHXZ
+// ?LoadShips@WORLD_DATA@@QAEHXZ
 
 // FUNCTION: RANSACK 0x10005490 SYMBOL
-// ?LoadCannons@RansackWorld@@QAEHXZ
+// ?LoadCannons@WORLD_DATA@@QAEHXZ
 
 // FUNCTION: RANSACK 0x100057f0 SYMBOL
-// ?LoadNations@RansackWorld@@QAEHXZ
+// ?LoadNations@WORLD_DATA@@QAEHXZ
 
 // FUNCTION: RANSACK 0x10005970 SYMBOL
-// ?LoadOfficers@RansackWorld@@QAEHXZ
+// ?LoadOfficers@WORLD_DATA@@QAEHXZ
 
 // FUNCTION: RANSACK 0x10005cf0 SYMBOL
-// ?LoadItems@RansackWorld@@QAEHXZ
+// ?LoadItems@WORLD_DATA@@QAEHXZ
 
 // FUNCTION: RANSACK 0x10005e60 SYMBOL
-// ?FindShip@RansackWorld@@QAEHPBD@Z
+// ?FindShip@WORLD_DATA@@QAEHPBD@Z
 
 // FUNCTION: RANSACK 0x10005ec0 SYMBOL
-// ?LoadSkills@RansackWorld@@QAEHXZ
+// ?LoadSkills@WORLD_DATA@@QAEHXZ
 
 // FUNCTION: RANSACK 0x10006100 SYMBOL
-// ?LoadIslands@RansackWorld@@QAEHXZ
+// ?LoadIslands@WORLD_DATA@@QAEHXZ
 
 // FUNCTION: RANSACK 0x10006430 SYMBOL
-// ?CheckAll@RansackWorld@@QAEXXZ
+// ?CheckAll@WORLD_DATA@@QAEXXZ
 
 // FUNCTION: RANSACK 0x100064c0 SYMBOL
 // ??0RansackShipExchange@@QAE@XZ

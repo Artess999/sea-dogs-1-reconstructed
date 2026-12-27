@@ -56,18 +56,18 @@ dword SHIP::ProcessMessage(BYTE *pData)
             {
                 if (g_avoidRangeNeedsInit == 1)
                 {
-                    SHIP_IDF goodsIdf;
+                    IDF goodsIdf;
                     goodsIdf.Open(g_strWorldsGoodsIdf_1);
 
                     float fireRanges[4];
                     float mods[4];
-                    fireRanges[0] = strtod(goodsIdf.GetField(0, g_strFieldFirerange), 0);
-                    fireRanges[1] = strtod(goodsIdf.GetField(1, g_strFieldFirerange_0), 0);
-                    fireRanges[2] = strtod(goodsIdf.GetField(2, g_strFieldFirerange_1), 0);
-                    mods[0] = strtod(goodsIdf.GetField(3, g_strFieldFirerangeModifier), 0);
-                    mods[1] = strtod(goodsIdf.GetField(4, g_strFieldFirerangeModifier_0), 0);
-                    mods[2] = strtod(goodsIdf.GetField(5, g_strFieldFirerangeModifier_1), 0);
-                    mods[3] = strtod(goodsIdf.GetField(6, g_strFieldFirerangeModifier_2), 0);
+                    fireRanges[0] = strtod(goodsIdf.FindField(0, g_strFieldFirerange), 0);
+                    fireRanges[1] = strtod(goodsIdf.FindField(1, g_strFieldFirerange_0), 0);
+                    fireRanges[2] = strtod(goodsIdf.FindField(2, g_strFieldFirerange_1), 0);
+                    mods[0] = strtod(goodsIdf.FindField(3, g_strFieldFirerangeModifier), 0);
+                    mods[1] = strtod(goodsIdf.FindField(4, g_strFieldFirerangeModifier_0), 0);
+                    mods[2] = strtod(goodsIdf.FindField(5, g_strFieldFirerangeModifier_1), 0);
+                    mods[3] = strtod(goodsIdf.FindField(6, g_strFieldFirerangeModifier_2), 0);
 
                     goodsIdf.Close();
                     g_avoidRangeNeedsInit = 0;
@@ -112,7 +112,7 @@ dword SHIP::ProcessMessage(BYTE *pData)
                 if (m_player)
                 {
                     PLAYER *owner = m_player;
-                    SHIP_IDF shipsIdf;
+                    IDF shipsIdf;
                     shipsIdf.Open(g_strWorldsShipsIdf);
                     int shipRecord = shipsIdf.FindRecord(g_strFieldFilename, owner->m_ship.m_model);
                     const char *field;
@@ -120,14 +120,14 @@ dword SHIP::ProcessMessage(BYTE *pData)
                     float divisor;
                     if (shipRecord != -1)
                     {
-                        field = shipsIdf.GetField(shipRecord, g_strFieldSpeedrate);
+                        field = shipsIdf.FindField(shipRecord, g_strFieldSpeedrate);
                         m_state.m_forwardDrag = 0.0028f / (float)strtod(field, 0) * 33.0f;
                         m_state.m_secondaryDrag = m_state.m_forwardDrag * 4.0f;
 
-                        field = shipsIdf.GetField(shipRecord, g_strFieldTurnrate);
+                        field = shipsIdf.FindField(shipRecord, g_strFieldTurnrate);
                         m_state.m_turnDrag = 9.0f / (float)strtod(field, 0);
 
-                        field = shipsIdf.GetField(shipRecord, g_strFieldCapacity);
+                        field = shipsIdf.FindField(shipRecord, g_strFieldCapacity);
                         m_state.m_cargoCapacity = (int)strtol(field, 0, 0);
 
                         crewStat = (float)owner->GetStat(2);

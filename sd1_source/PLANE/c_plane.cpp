@@ -20,7 +20,7 @@ union PLANE_ORDER_DATA
 };
 
 // ---------------------------------------------------------------------------
-// PLANE_IDF: Cannons.idf / goods.idf group reader
+// IDF: Cannons.idf / goods.idf group reader
 // ---------------------------------------------------------------------------
 
 // ---------------------------------------------------------------------------
@@ -80,8 +80,8 @@ dword PLANE::Init(void *api)
     m_active = 0;
     m_mode = 0;
 
-    PLANE_IDF goodsFile;
-    PLANE_IDF cannonsFile;
+    IDF goodsFile;
+    IDF cannonsFile;
     if (cannonsFile.Open("resource\\worlds\\Cannons.idf") && goodsFile.Open("resource\\worlds\\goods.idf"))
     {
         char cannonNames[3][32] = {"Demi-culverins", "Culverins", "Demi-cannons"};

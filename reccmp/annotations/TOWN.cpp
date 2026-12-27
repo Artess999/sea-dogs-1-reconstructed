@@ -18,7 +18,7 @@
 // high byte 0x10001c17 is table data (structure audit unclassified only because it
 // cannot begin an instruction); the case map starts at 0x10001c18.
 // UNCOVERED: 0x100010a3 and 0x1000172d are alignment/gap boundaries before the
-// already marked bodies 0x100010b0 (TWN_IDF scalar destructor) and 0x10001730
+// already marked bodies 0x100010b0 (IDF scalar destructor) and 0x10001730
 // (TWN_WINDOW::Create).
 // UNCOVERED: 0x10007bab is padding after CreateEntity (0x10007b90) before the
 // TOWN scalar destructor (0x10007bb0); 0x1000a04f is the gap before
@@ -1619,7 +1619,7 @@ dword g_whiteOverlayImage;
 // GLOBAL: TOWN 0x1001dc74
 dword g_tradeSkillBonus;
 // GLOBAL: TOWN 0x1001dc78
-TWN_DATA * g_worldData;
+WORLD_DATA * g_worldData;
 // GLOBAL: TOWN 0x1001dc7c
 char g_pathPrefix[4096];
 // GLOBAL: TOWN 0x1001ec7c
@@ -1787,31 +1787,31 @@ void * __pRawDllMain;
 // ??_GEntity@@UAEPAXI@Z
 
 // FUNCTION: TOWN 0x10001060 SYMBOL
-// ??0TWN_IDF@@QAE@XZ
+// ??0IDF@@QAE@XZ
 
 // FUNCTION: TOWN 0x100010b0 SYMBOL
-// ??_GTWN_IDF@@UAEPAXI@Z
+// ??_GIDF@@UAEPAXI@Z
 
 // FUNCTION: TOWN 0x10001130 SYMBOL
-// ??1TWN_IDF@@UAE@XZ
+// ??1IDF@@UAE@XZ
 
 // FUNCTION: TOWN 0x100011a0 SYMBOL
-// ?Open@TWN_IDF@@UAEHPBD@Z
+// ?Open@IDF@@UAEHPBD@Z
 
 // FUNCTION: TOWN 0x10001270 SYMBOL
-// ?Close@TWN_IDF@@QAEXXZ
+// ?Close@IDF@@QAEXXZ
 
 // FUNCTION: TOWN 0x100012d0 SYMBOL
-// ?LoadIndex@TWN_IDF@@QAEHXZ
+// ?LoadIndex@IDF@@QAEHXZ
 
 // FUNCTION: TOWN 0x100013a0 SYMBOL
-// ?LoadRecord@TWN_IDF@@QAEHH@Z
+// ?LoadRecord@IDF@@QAEHH@Z
 
 // FUNCTION: TOWN 0x10001580 SYMBOL
-// ?FindRecord@TWN_IDF@@QAEHPBD0@Z
+// ?FindRecord@IDF@@QAEHPBD0@Z
 
 // FUNCTION: TOWN 0x10001600 SYMBOL
-// ?GetField@TWN_IDF@@QAEPBDHPBD@Z
+// ?FindField@IDF@@QAEPBDHPBD@Z
 
 // FUNCTION: TOWN 0x10001670 SYMBOL
 // ??0TWN_WINDOW@@QAE@XZ
@@ -1871,40 +1871,40 @@ void * __pRawDllMain;
 // ?GetSkill@TWN_GAME_SHIP@@QAEHH@Z
 
 // FUNCTION: TOWN 0x10002460 SYMBOL
-// ??0TWN_DATA@@QAE@XZ
+// ??0WORLD_DATA@@QAE@XZ
 
 // FUNCTION: TOWN 0x100024a0 SYMBOL
-// ??1TWN_DATA@@QAE@XZ
+// ??1WORLD_DATA@@QAE@XZ
 
 // FUNCTION: TOWN 0x100024b0 SYMBOL
-// ?LoadShips@TWN_DATA@@QAEHXZ
+// ?LoadShips@WORLD_DATA@@QAEHXZ
 
 // FUNCTION: TOWN 0x10002c10 SYMBOL
-// ?LoadCannons@TWN_DATA@@QAEHXZ
+// ?LoadCannons@WORLD_DATA@@QAEHXZ
 
 // FUNCTION: TOWN 0x10002f70 SYMBOL
-// ?LoadNations@TWN_DATA@@QAEHXZ
+// ?LoadNations@WORLD_DATA@@QAEHXZ
 
 // FUNCTION: TOWN 0x100030f0 SYMBOL
-// ?LoadOfficers@TWN_DATA@@QAEHXZ
+// ?LoadOfficers@WORLD_DATA@@QAEHXZ
 
 // FUNCTION: TOWN 0x10003470 SYMBOL
-// ?LoadItems@TWN_DATA@@QAEHXZ
+// ?LoadItems@WORLD_DATA@@QAEHXZ
 
 // FUNCTION: TOWN 0x100035e0 SYMBOL
-// ?FindShip@TWN_DATA@@QAEHPBD@Z
+// ?FindShip@WORLD_DATA@@QAEHPBD@Z
 
 // FUNCTION: TOWN 0x10003640 SYMBOL
-// ?FindIsland@TWN_DATA@@QAEHPBD@Z
+// ?FindIsland@WORLD_DATA@@QAEHPBD@Z
 
 // FUNCTION: TOWN 0x100036a0 SYMBOL
-// ?LoadSkills@TWN_DATA@@QAEHXZ
+// ?LoadSkills@WORLD_DATA@@QAEHXZ
 
 // FUNCTION: TOWN 0x100038e0 SYMBOL
-// ?LoadIslands@TWN_DATA@@QAEHXZ
+// ?LoadIslands@WORLD_DATA@@QAEHXZ
 
 // FUNCTION: TOWN 0x10003c10 SYMBOL
-// ?CheckAll@TWN_DATA@@QAEXXZ
+// ?CheckAll@WORLD_DATA@@QAEXXZ
 
 // FUNCTION: TOWN 0x10003ca0 SYMBOL
 // ??0TWN_SHIPYARD@@QAE@XZ
@@ -2407,7 +2407,7 @@ void * __pRawDllMain;
 class Entity {};
 
 // VTABLE: TOWN 0x1001a124
-class TWN_IDF {};
+class IDF {};
 
 // VTABLE: TOWN 0x1001a12c
 class TWN_WINDOW {};

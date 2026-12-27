@@ -31,21 +31,21 @@
 // FUNCTION: MENU 0x10001760 SYMBOL
 // ?CreditsWindowButtonNotify@@YIXPAVMenuButton@@PAVCreditsWindow@@@Z
 // FUNCTION: MENU 0x100017d0 SYMBOL
-// ??0MenuIdf@@QAE@XZ
+// ??0IDF@@QAE@XZ
 // FUNCTION: MENU 0x10001820 SYMBOL
-// ??_GMenuIdf@@UAEPAXI@Z
+// ??_GIDF@@UAEPAXI@Z
 // FUNCTION: MENU 0x100018a0 SYMBOL
-// ??1MenuIdf@@UAE@XZ
+// ??1IDF@@UAE@XZ
 // FUNCTION: MENU 0x10001910 SYMBOL
-// ?Open@MenuIdf@@UAEHPBD@Z
+// ?Open@IDF@@UAEHPBD@Z
 // FUNCTION: MENU 0x100019e0 SYMBOL
-// ?Close@MenuIdf@@QAEXXZ
+// ?Close@IDF@@QAEXXZ
 // FUNCTION: MENU 0x10001a40 SYMBOL
-// ?LoadIndex@MenuIdf@@QAEHXZ
+// ?LoadIndex@IDF@@QAEHXZ
 // FUNCTION: MENU 0x10001b10 SYMBOL
-// ?LoadRecord@MenuIdf@@QAEHH@Z
+// ?LoadRecord@IDF@@QAEHH@Z
 // FUNCTION: MENU 0x10001cf0 SYMBOL
-// ?GetField@MenuIdf@@QAEPBDHPBD@Z
+// ?FindField@IDF@@QAEPBDHPBD@Z
 // FUNCTION: MENU 0x10001d60 SYMBOL
 // ??0KeyControlsWindow@@QAE@XZ
 // FUNCTION: MENU 0x10001da0 SYMBOL
@@ -259,27 +259,27 @@
 // FUNCTION: MENU 0x1000c520 SYMBOL
 // ?SaveGameMessageNotify@@YIXHH@Z
 // FUNCTION: MENU 0x1000c570 SYMBOL
-// ??0MenuWorld@@QAE@XZ
+// ??0WORLD_DATA@@QAE@XZ
 // FUNCTION: MENU 0x1000c5b0 SYMBOL
-// ??1MenuWorld@@QAE@XZ
+// ??1WORLD_DATA@@QAE@XZ
 // FUNCTION: MENU 0x1000c5c0 SYMBOL
-// ?LoadShips@MenuWorld@@QAEHXZ
+// ?LoadShips@WORLD_DATA@@QAEHXZ
 // FUNCTION: MENU 0x1000cd20 SYMBOL
-// ?LoadCannons@MenuWorld@@QAEHXZ
+// ?LoadCannons@WORLD_DATA@@QAEHXZ
 // FUNCTION: MENU 0x1000d080 SYMBOL
-// ?LoadNations@MenuWorld@@QAEHXZ
+// ?LoadNations@WORLD_DATA@@QAEHXZ
 // FUNCTION: MENU 0x1000d200 SYMBOL
-// ?LoadOfficers@MenuWorld@@QAEHXZ
+// ?LoadOfficers@WORLD_DATA@@QAEHXZ
 // FUNCTION: MENU 0x1000d580 SYMBOL
-// ?LoadItems@MenuWorld@@QAEHXZ
+// ?LoadItems@WORLD_DATA@@QAEHXZ
 // FUNCTION: MENU 0x1000d6f0 SYMBOL
-// ?FindIsland@MenuWorld@@QAEHPBD@Z
+// ?FindIsland@WORLD_DATA@@QAEHPBD@Z
 // FUNCTION: MENU 0x1000d750 SYMBOL
-// ?LoadSkills@MenuWorld@@QAEHXZ
+// ?LoadSkills@WORLD_DATA@@QAEHXZ
 // FUNCTION: MENU 0x1000d990 SYMBOL
-// ?LoadIslands@MenuWorld@@QAEHXZ
+// ?LoadIslands@WORLD_DATA@@QAEHXZ
 // FUNCTION: MENU 0x1000dcc0 SYMBOL
-// ?CheckAll@MenuWorld@@QAEXXZ
+// ?CheckAll@WORLD_DATA@@QAEXXZ
 // FUNCTION: MENU 0x1000dd50 SYMBOL
 // ??0MenuControl@@QAE@XZ
 // FUNCTION: MENU 0x1000dda0 SYMBOL
@@ -507,7 +507,7 @@
 // UNCOVERED: 0x10019874 is 8 bytes of CRT-region table/unclassified data; not module code.
 // UNCOVERED: 0x10019939 (__seh_longjmp_unwind@4, 27 bytes) is CRT code in the CRT region, already marked LIBRARY below.
 // UNCOVERED: 0x100147b1 and 0x10018658 are CRT-region weak reloc starts, not module code.
-// UNCOVERED: 0x10001813 is the alignment padding 0x10001813..0x1000181f plus the MenuIdf scalar deleting destructor starting at 0x10001820; no separate body.
+// UNCOVERED: 0x10001813 is the alignment padding 0x10001813..0x1000181f plus the IDF scalar deleting destructor starting at 0x10001820; no separate body.
 // UNCOVERED: 0x10005393 is alignment padding immediately before the MainMenuWindow::Input switch jump table at 0x10005394; data/padding, not code.
 // UNCOVERED: 0x10005775 is alignment padding 0x10005775..0x1000577f before the MenuEntity scalar deleting destructor at 0x10005780; no separate body.
 // UNCOVERED: 0x1000821d is alignment padding 0x1000821d..0x1000821f before MessageBoxWindow::Create at 0x10008220; no separate body.
@@ -880,7 +880,7 @@
 // VTABLE: MENU 0x1001a120
 class CreditsWindow {};
 // VTABLE: MENU 0x1001a150
-class MenuIdf {};
+class IDF {};
 // VTABLE: MENU 0x1001a158
 class KeyControlsWindow {};
 // VTABLE: MENU 0x1001a1a0

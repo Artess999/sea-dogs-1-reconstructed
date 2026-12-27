@@ -18,8 +18,17 @@ public:
     BOOL LoadIndex();
     BOOL LoadRecord(int index);
     int FindRecord(const char *field, const char *value);
-    const char *GetField(int index, const char *field);
-    const char *FindField(int record, const char *fieldName);
+    int FindRecord(const char *name);
+    int FindKey(const char *key);
+    const char *FindField(int index, const char *field);
+    const char *NextField(int record, const char *fieldName);
+    int FindName(const char *name);
+    const char *NavParseInt(int *out, const char *text);
+    const char *NavParseFloat(float *out, const char *text);
+    dword LoadGroups();
+    dword LoadGroup(int index);
+    int HashLookup(const char *name);
+    char *GetValue(int index, const char *key);
 
     dword m_header0;         // +0x0004
     int m_recordCount;       // +0x0008

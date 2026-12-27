@@ -4,60 +4,8 @@
 #include "RANSACK.h"
 #include "game_data.h"
 #include "idf_reader.h"
+#include "world_data.h"
 
-// Record layouts shared by RansackWorld (same layout as NAVIGATOR_WORLD).
-
-// World data: 0x33884 bytes.  The IDF reader sits in place at offset 0.
-class RansackWorld
-{
-public:
-    RansackWorld();
-    ~RansackWorld();
-
-    const char *GetField(int index, const char *name)
-    {
-        strcpy(m_default, g_strZero);
-        const char *value = m_idf.GetField(index, name);
-        if (!value)
-            return m_default;
-        return value;
-    }
-
-    int LoadShips();
-    int LoadCannons();
-    int LoadNations();
-    int LoadOfficers();
-    int LoadItems();
-    int LoadSkills();
-    int LoadIslands();
-    int FindShip(const char *filename);
-    void CheckAll();
-
-    IDF m_idf;                           // +0x000 .. +0x222BF
-    GAME_SHIP m_ships[64];               // +0x222C0 .. +0x25ABF
-    int m_shipCount;                     // +0x25AC0
-    int m_maxShipClass;                  // +0x25AC4
-    byte pad_25AC8[0x5C];                // +0x25AC8 .. +0x25B23
-    int unk_25B24;                       // +0x25B24
-    GAME_CANNON m_cannons[32];           // +0x25B28 .. +0x270A7
-    int m_cannonCount;                   // +0x270A8
-    GAME_NATION m_nations[5];            // +0x270AC .. +0x275E7
-    int m_nationCount;                   // +0x275E8
-    GAME_ISLAND m_islands[48];           // +0x275EC .. +0x2AB2B
-    int m_islandCount;                   // +0x2AB2C
-    int unk_2AB30;                       // +0x2AB30
-    int unk_2AB34;                       // +0x2AB34
-    GAME_OFFICER m_officers[16];         // +0x2AB38 .. +0x2BCB7
-    int m_officerCount;                  // +0x2BCB8
-    GAME_ITEM m_items[128];              // +0x2BCBC .. +0x31EBB
-    int m_itemCount;                     // +0x31EBC
-    GAME_SKILL m_skills[32];             // +0x31EC0 .. +0x3383F
-    int m_skillCount;                    // +0x33840
-    char m_default[0x40];                // +0x33844 .. +0x33883
-};
-
-// Reference 0x10004C80: find the world ship record whose filename matches
-// the game ship object's filename string at +0x4F8.  Uses g_worldData.
 int __fastcall RansackFindShipIndex(const void *shipObject);
 
 #endif

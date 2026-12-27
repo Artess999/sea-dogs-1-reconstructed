@@ -14,7 +14,7 @@
 // Module code-range alignment gaps and non-code spans:
 // - 0x10002bd9..0x10002bdb: 3 bytes of padding after SHIP_FindDelimiter
 //   in the library transition (no game code).
-// - 0x10002fc3..0x10002fd0: padding before SHIP_IDF's scalar deleting
+// - 0x10002fc3..0x10002fd0: padding before IDF's scalar deleting
 //   destructor (documented gap start 0x10002fc3).
 // - 0x1000938d..0x1000b6f0: switch/jump tables, alignment padding and
 //   compiler-generated cleanup data belonging to Move and the
@@ -87,31 +87,31 @@
 // ?ResolveKey@LOCALIZED_PATH@@QAEXPADPBD@Z
 
 // FUNCTION: SHIP 0x10002f80 SYMBOL
-// ??0SHIP_IDF@@QAE@XZ
+// ??0IDF@@QAE@XZ
 
 // FUNCTION: SHIP 0x10002fd0 SYMBOL
-// ??_GSHIP_IDF@@UAEPAXI@Z
+// ??_GIDF@@UAEPAXI@Z
 
 // FUNCTION: SHIP 0x10003050 SYMBOL
-// ??1SHIP_IDF@@UAE@XZ
+// ??1IDF@@UAE@XZ
 
 // FUNCTION: SHIP 0x100030c0 SYMBOL
-// ?Open@SHIP_IDF@@UAEHPBD@Z
+// ?Open@IDF@@UAEHPBD@Z
 
 // FUNCTION: SHIP 0x10003190 SYMBOL
-// ?Close@SHIP_IDF@@QAEXXZ
+// ?Close@IDF@@QAEXXZ
 
 // FUNCTION: SHIP 0x100031f0 SYMBOL
-// ?LoadIndex@SHIP_IDF@@QAEHXZ
+// ?LoadIndex@IDF@@QAEHXZ
 
 // FUNCTION: SHIP 0x100032c0 SYMBOL
-// ?LoadRecord@SHIP_IDF@@QAEHH@Z
+// ?LoadRecord@IDF@@QAEHH@Z
 
 // FUNCTION: SHIP 0x100034a0 SYMBOL
-// ?FindRecord@SHIP_IDF@@QAEHPBD0@Z
+// ?FindRecord@IDF@@QAEHPBD0@Z
 
 // FUNCTION: SHIP 0x10003520 SYMBOL
-// ?GetField@SHIP_IDF@@QAEPBDHPBD@Z
+// ?FindField@IDF@@QAEPBDHPBD@Z
 
 // FUNCTION: SHIP 0x10003590 SYMBOL
 // ?TakeGoods@PLAYER@@QAEHPBDH@Z
@@ -1740,4 +1740,4 @@ class SHIP_MID {};
 class SHIP {};
 
 // VTABLE: SHIP 0x1001b21c
-class SHIP_IDF {};
+class IDF {};

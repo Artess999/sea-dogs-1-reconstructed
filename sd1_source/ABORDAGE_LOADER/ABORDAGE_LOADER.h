@@ -68,43 +68,11 @@ double __stdcall CalcAngle(float sourceX, float sourceY, float targetX, float ta
 
 // 0x11C bytes
 
-class ABORDAGE_LOADER_WORLD
+#include "world_data.h"
+
+class ABORDAGE_LOADER_WORLD_DATA : public WORLD_DATA
 {
 public:
-    ABORDAGE_LOADER_WORLD();
-    ~ABORDAGE_LOADER_WORLD();
-
-    int LoadShips();
-    int LoadCannons();
-    int LoadNations();
-    int LoadOfficers();
-    int LoadItems();
-    int LoadSkills();
-    int LoadIslands();
-    void LoadAll();
-    const char *GetField(int recordIndex, const char *fieldName);
-
-    IDF m_idf;                         // +0x000 .. +0x222BF
-    GAME_SHIP ships[64];               // +0x222C0 .. +0x25ABF
-    int shipCount;                     // +0x25AC0
-    int shipMaxClass;                  // +0x25AC4
-    byte unk_25AC8[0x5C];              // +0x25AC8 .. +0x25B23
-    dword unk_25B24;                   // +0x25B24
-    GAME_CANNON cannons[32];           // +0x25B28 .. +0x270A7
-    int cannonCount;                   // +0x270A8
-    GAME_NATION nations[5];            // +0x270AC .. +0x275E7
-    int nationCount;                   // +0x275E8
-    GAME_ISLAND islands[48];           // +0x275EC .. +0x2AB2B
-    int islandCount;                   // +0x2AB2C
-    byte unk_2AB30[0x04];              // +0x2AB30 .. +0x2AB33
-    dword unk_2AB34;                   // +0x2AB34
-    GAME_OFFICER officers[16];         // +0x2AB38 .. +0x2BCB7
-    int officerCount;                  // +0x2BCB8
-    GAME_ITEM items[128];              // +0x2BCBC .. +0x31EBB
-    int itemCount;                     // +0x31EBC
-    GAME_SKILL skills[32];             // +0x31EC0 .. +0x3383F
-    int skillCount;                    // +0x33840
-    char defaultField[0x40];           // +0x33844 .. +0x33883
     int screenW;                       // +0x33884
     int screenH;                       // +0x33888
     GAME_ENTITY_VIEW *entity1;         // +0x3388C
@@ -185,7 +153,7 @@ public:
     ENGINE_CONFIG m_gameInfo2;      // +0x170 .. +0x253
     long m_handle1;                 // +0x254
     long m_handle2;                 // +0x258
-    ABORDAGE_LOADER_WORLD m_world;  // +0x25C .. +0x34EE7
+    ABORDAGE_LOADER_WORLD_DATA m_world;  // +0x25C .. +0x34EE7
 };
 
 // ---------------------------------------------------------------------------

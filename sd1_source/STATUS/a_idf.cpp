@@ -6,7 +6,7 @@
 #include "STATUS.h"
 
 // 0x10001130
-STATUS_IDF::~STATUS_IDF()
+IDF::~IDF()
 {
     if (m_hFile)
         CloseHandle(m_hFile);
@@ -22,7 +22,7 @@ STATUS_IDF::~STATUS_IDF()
 }
 
 // 0x100011A0
-BOOL STATUS_IDF::Open(const char *filename)
+BOOL IDF::Open(const char *filename)
 {
     m_hFile = CreateFileA(filename, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (m_hFile == INVALID_HANDLE_VALUE)
@@ -48,7 +48,7 @@ fail:
 }
 
 // 0x100012D0
-BOOL STATUS_IDF::LoadIndex()
+BOOL IDF::LoadIndex()
 {
     if (m_offsets)
         free(m_offsets);
@@ -76,7 +76,7 @@ BOOL STATUS_IDF::LoadIndex()
 }
 
 // 0x100013A0
-BOOL STATUS_IDF::LoadRecord(int index)
+BOOL IDF::LoadRecord(int index)
 {
     if (!m_hFile)
         return 0;
@@ -123,7 +123,7 @@ BOOL STATUS_IDF::LoadRecord(int index)
 }
 
 // 0x10002B20
-STATUS_DATA::STATUS_DATA()
+WORLD_DATA::WORLD_DATA()
 {
     // m_idf is constructed first (vtable 0x1001d144).
     m_nationCount = 0;
@@ -135,7 +135,7 @@ STATUS_DATA::STATUS_DATA()
 }
 
 // ---------------------------------------------------------------------------
-// STATUS_DATA
+// WORLD_DATA
 // ---------------------------------------------------------------------------
 static void __fastcall SetString(char *dst, const char *src)
 {
@@ -148,7 +148,7 @@ static void __fastcall SetString(char *dst, const char *src)
     }
 }
 
-const char *STATUS_DATA::GetField(int index, const char *name)
+const char *WORLD_DATA::GetField(int index, const char *name)
 {
     strcpy(m_scratch, g_strZero);
     const char *value = m_idf.FindField(index, name);
@@ -158,7 +158,7 @@ const char *STATUS_DATA::GetField(int index, const char *name)
 }
 
 // 0x10002B70
-int STATUS_DATA::LoadShips()
+int WORLD_DATA::LoadShips()
 {
     m_maxShipClass = -1;
 
@@ -215,7 +215,7 @@ int STATUS_DATA::LoadShips()
 }
 
 // 0x100032D0
-int STATUS_DATA::LoadCannons()
+int WORLD_DATA::LoadCannons()
 {
     if (!m_idf.Open(g_strResourceWorldsCannonsIdf))
         return 0;
@@ -248,7 +248,7 @@ int STATUS_DATA::LoadCannons()
 }
 
 // 0x10003630
-int STATUS_DATA::LoadNations()
+int WORLD_DATA::LoadNations()
 {
     if (!m_idf.Open(g_strResourceWorldsNationsIdf))
         return 0;
@@ -274,7 +274,7 @@ int STATUS_DATA::LoadNations()
 }
 
 // 0x100037B0
-int STATUS_DATA::LoadOfficers()
+int WORLD_DATA::LoadOfficers()
 {
     if (!m_idf.Open(g_strResourceWorldsOfficerIdf))
         return 0;
@@ -309,7 +309,7 @@ int STATUS_DATA::LoadOfficers()
 }
 
 // 0x10003B30
-int STATUS_DATA::LoadItems()
+int WORLD_DATA::LoadItems()
 {
     int i = 0;
     memset(m_items, 0, sizeof(m_items));
@@ -346,7 +346,7 @@ int STATUS_DATA::LoadItems()
 }
 
 // 0x10003D60
-int STATUS_DATA::LoadSkills()
+int WORLD_DATA::LoadSkills()
 {
     int i = 0;
 
@@ -378,7 +378,7 @@ int STATUS_DATA::LoadSkills()
 }
 
 // 0x10003FA0
-int STATUS_DATA::LoadIslands()
+int WORLD_DATA::LoadIslands()
 {
     int i = 0;
 
@@ -417,7 +417,7 @@ int STATUS_DATA::LoadIslands()
 }
 
 // 0x100042D0
-void STATUS_DATA::CheckAll()
+void WORLD_DATA::CheckAll()
 {
     if (LoadShips() <= 0)
         OutputDebugStringA(g_strErrorCheckShips);
@@ -436,7 +436,7 @@ void STATUS_DATA::CheckAll()
 }
 
 // 0x10003CA0
-int STATUS_DATA::FindSkill(const char *name)
+int WORLD_DATA::FindSkill(const char *name)
 {
     if (!name)
         return -1;
@@ -449,7 +449,7 @@ int STATUS_DATA::FindSkill(const char *name)
 }
 
 // 0x10003D00
-int STATUS_DATA::FindIsland(const char *name)
+int WORLD_DATA::FindIsland(const char *name)
 {
     if (!name)
         return -1;

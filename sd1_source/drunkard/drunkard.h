@@ -4,7 +4,7 @@
 #include <windows.h>
 #include "d_types.h"
 #include "game_data.h"
-#include "idf.h"
+#include "idf_reader.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -14,22 +14,20 @@
 // drunkard.dll: tavern drunkard entity.  The 0x2333C-byte object is a
 // multiple-inheritance class:
 //   +0x000  DRUNKARD_MIDDLE (Entity -> shared 0x158 base -> 0x14-byte layer)
-//   +0x16C  DRUNKARD_FILE   (IDF record file reader, 0x222C8 bytes)
+//   +0x16C  DRUNKARD_IDF    (IDF record file reader, 0x222C8 bytes)
 //   +0x22434 DRUNKARD own state (animation table, queues, handles, buffers)
 
-#define DRUNKARD_MAX_FIELDS 32
-#define DRUNKARD_FIELD_SIZE 132
-#define DRUNKARD_CACHE_SIZE 32
 #define DRUNKARD_MAX_ANIMS 35
 
-// One field of an animation-types IDF record (132 bytes).  The leading dword
-// is stored in the record index table at +0x222B4; FindField locates the
-// 64-byte name and returns the 64-byte value.
-class DRUNKARD_FILE
+// Animation-types IDF reader (0x222C8 bytes): the 0x222C0 IDF layout plus the
+// two trailing dwords at +0x222C0.  It stays standalone because deriving from
+// IDF changes the constructor's vtable setup and breaks the reference
+// DRUNKARD/CreateEntity codegen and vtables.
+class DRUNKARD_IDF
 {
 public:
-    DRUNKARD_FILE();
-    virtual ~DRUNKARD_FILE();
+    DRUNKARD_IDF();
+    virtual ~DRUNKARD_IDF();
     virtual BOOL Open(const char *filename);
 
     void Close();
@@ -41,19 +39,19 @@ public:
     int m_recordCount;                             // +0x0008
     dword m_header2;                               // +0x000C
     dword m_fieldCount;                            // +0x0010
-    IDF_FIELD m_fields[DRUNKARD_MAX_FIELDS];       // +0x0014 .. +0x1093
+    IDF_FIELD m_fields[32];                        // +0x0014 .. +0x1093
     dword m_cacheEnabled;                          // +0x1094
     int m_cacheCount;                              // +0x1098
     int m_cacheNext;                               // +0x109C
-    dword m_cacheIds[DRUNKARD_CACHE_SIZE];         // +0x10A0 .. +0x111F
-    IDF_CACHE_ENTRY m_cache[DRUNKARD_CACHE_SIZE];  // +0x1120 .. +0x2219F
+    dword m_cacheIds[32];                          // +0x10A0 .. +0x111F
+    IDF_CACHE_ENTRY m_cache[32];                   // +0x1120 .. +0x2219F
     HANDLE m_hFile;                                // +0x221A0
     dword m_currentRecord;                         // +0x221A4
     dword unk_221A8;                               // +0x221A8
     char m_filename[MAX_PATH];                     // +0x221AC .. +0x222AF
     dword *m_offsets;                              // +0x222B0
-    dword *m_sizes;                                // +0x222B4
-    dword unk_222B8;                               // +0x222B8
+    dword *m_keys;                                 // +0x222B4
+    dword m_lastFindRecord;                        // +0x222B8
     int m_lastFieldIndex;                          // +0x222BC
     dword unk_222C0[2];                            // +0x222C0 .. +0x222C7
 };
@@ -145,7 +143,7 @@ public:
 
     void LoadAnimSet(const char *filename);
 
-    DRUNKARD_FILE m_file;                       // +0x16C .. +0x22433
+    DRUNKARD_IDF m_file;                        // +0x16C .. +0x22433
     VAPI *m_api;                                // +0x22434
     SERVICE *m_service;                         // +0x22438
     dword m_accum;                              // +0x2243C

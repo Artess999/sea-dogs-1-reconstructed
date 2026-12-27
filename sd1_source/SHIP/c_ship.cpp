@@ -36,9 +36,9 @@ static inline double ShipDateValue(SHIP_DATE_PAYLOAD *date)
 // ---------------------------------------------------------------------------
 // SHIP::Init(void * api)  -- reference 0x10003bc0 (1250 bytes)
 // Notes:
-//  - All referenced SHIP/SHIP_STATE/VAPI/SHIP_IDF/LOCALIZED_PATH/ENGINE_CONFIG
+//  - All referenced SHIP/SHIP_STATE/VAPI/IDF/LOCALIZED_PATH/ENGINE_CONFIG
 //    fields and methods already exist in SHIP.h with the names used below.
-//  - Reference uses the automatic SHIP_IDF destructor at the end of the local
+//  - Reference uses the automatic IDF destructor at the end of the local
 //    scope (sub_10003050, which closes the handle and frees the index buffers).
 //    There is NO separate explicit Close() call in the reference Init, so the
 //    explicit idf.Close() in the old partial version is intentionally removed.
@@ -129,13 +129,13 @@ dword SHIP::Init(void *apiPtr)
     memset(m_goodsNames, 0, sizeof(m_goodsNames));
 
     {
-        SHIP_IDF idf;
+        IDF idf;
         if (idf.Open(g_strWorldsGoodsIdf))
         {
             char pathBuffer[260];
             for (int goodsIndex = 0; goodsIndex < 128; ++goodsIndex)
             {
-                const char *goodsName = idf.GetField(goodsIndex, g_strFieldFileName);
+                const char *goodsName = idf.FindField(goodsIndex, g_strFieldFileName);
                 if (!goodsName)
                     break;
                 sprintf(pathBuffer, g_strPathGoodsNme, env->language, goodsName);
@@ -344,7 +344,7 @@ dword SHIP::Execute(dword delta)
 //   It is typed below as the small local payload struct SHIP_ITEM_QUERY.
 //   (The fourth adjacent float at -0x222F4 is the distance local, stored
 //   independently from the reference's sqrt result.)
-// - Uses existing SHIP_IDF local object (ctor/dtor automatically emitted),
+// - Uses existing IDF local object (ctor/dtor automatically emitted),
 //   SHIP_STATE/PLAYER fields, and m_tailIds.
 
 struct SHIP_ITEM_QUERY
@@ -408,7 +408,7 @@ int SHIP::AdvancedExecute(dword dtime)
                     m_renderService->UpdateEntityTransform(m_id);
                 }
 
-                SHIP_IDF idf;
+                IDF idf;
                 bool opened = false;
                 int cargoAmount = 0;
                 dword itemId = m_api->FindEntityByName(g_strEntityNameItem, 0);
@@ -427,13 +427,13 @@ int SHIP::AdvancedExecute(dword dtime)
                             opened = true;
                             for (int goodsTypeIndex = 0; goodsTypeIndex < 128; ++goodsTypeIndex)
                             {
-                                const char *fieldName = idf.GetField(goodsTypeIndex, g_strFieldName);
+                                const char *fieldName = idf.FindField(goodsTypeIndex, g_strFieldName);
                                 if (!fieldName)
                                     break;
                                 int goodsType;
                                 int goodsWeight;
-                                sscanf(idf.GetField(goodsTypeIndex, g_strFieldType), g_strFormatInt, &goodsType);
-                                sscanf(idf.GetField(goodsTypeIndex, g_strFieldWeight), g_strFormatInt_0, &goodsWeight);
+                                sscanf(idf.FindField(goodsTypeIndex, g_strFieldType), g_strFormatInt, &goodsType);
+                                sscanf(idf.FindField(goodsTypeIndex, g_strFieldWeight), g_strFormatInt_0, &goodsWeight);
                                 if (goodsType != 1)
                                 {
                                     cargoAmount += player->m_ship.m_goods[goodsTypeIndex] * goodsWeight;
@@ -454,7 +454,7 @@ int SHIP::AdvancedExecute(dword dtime)
                         int amount;
                         m_api->Send_Message(0x15, itemId, 0, g_strFormatLong2_0, &query.m_goodsIndex, &amount);
                         int itemWeight;
-                        sscanf(idf.GetField(query.m_goodsIndex, g_strFieldWeight_0), g_strFormatInt_1, &itemWeight);
+                        sscanf(idf.FindField(query.m_goodsIndex, g_strFieldWeight_0), g_strFormatInt_1, &itemWeight);
 
                         if (cargoAmount + amount * itemWeight > m_state.m_cargoCapacity)
                         {
@@ -989,11 +989,11 @@ void SHIP::HitEffect(float x, float y, float z, char flag)
 
 // SHIP::UpdateSails() -- reference 0x1000d7e0 (423 bytes)
 // Notes:
-//  - SHIP_IDF, SHIP_ENTRY, SERVICE, SHIP_DATA globals used below already
+//  - IDF, SHIP_ENTRY, SERVICE, SHIP_DATA globals used below already
 //    exist in SHIP.h / SHIP_data.h.
 //  - g_strSailDirkTextureFormat_0 ("%s_dirk.ft") and g_strSailTextureFormat_0 ("%s.ft") exist as string globals
 //    and are used instead of inline literals so the reference strings match.
-//  - m_idf.GetField(index, name) is used for both the flag field and the sail
+//  - m_idf.FindField(index, name) is used for both the flag field and the sail
 //    name; the reference does not check player for the non-emb_sail branch
 //    (same potential null dereference as the original).
 //  - No new struct fields, interfaces or string globals are required.
@@ -1010,7 +1010,7 @@ void SHIP::UpdateSails()
     if (m_player && idfOpened)
     {
         int flagNation = m_player->m_profile.m_nation;
-        flagTextureName = m_idf.GetField(flagNation, g_strFieldFlag_1);
+        flagTextureName = m_idf.FindField(flagNation, g_strFieldFlag_1);
     }
 
     flagTexture = (word)m_renderService->LoadTextureResource((dword)flagTextureName);
@@ -1028,12 +1028,12 @@ void SHIP::UpdateSails()
             if (m_entries[entryIndex].m_subtype == 6 && m_player && m_player->m_profile.m_rankNum > 4)
             {
                 nation = m_player->m_profile.m_nation;
-                sailBase = m_idf.GetField(nation, g_strFieldEmbSail_0);
+                sailBase = m_idf.FindField(nation, g_strFieldEmbSail_0);
             }
             else
             {
                 nation = m_player->m_profile.m_nation;
-                sailBase = m_idf.GetField(nation, g_strFieldSail_1);
+                sailBase = m_idf.FindField(nation, g_strFieldSail_1);
             }
             sprintf(pathBuffer, g_strSailDirkTextureFormat_0, sailBase);
             int textureA = (int)m_renderService->LoadTextureResource((dword)pathBuffer);
@@ -1324,12 +1324,12 @@ int SHIP::LoadDef()
                     if (rec->m_subtype == 6 && m_player && m_player->m_profile.m_rankNum > 4)
                     {
                         nation = player->m_profile.m_nation;
-                        sailBase = m_idf.GetField(nation, g_strFieldEmbSail);
+                        sailBase = m_idf.FindField(nation, g_strFieldEmbSail);
                     }
                     else
                     {
                         nation = player->m_profile.m_nation;
-                        sailBase = m_idf.GetField(nation, g_strFieldSail_0);
+                        sailBase = m_idf.FindField(nation, g_strFieldSail_0);
                     }
                     if (!sailBase)
                         sailBase = g_strSailBaseFallback;
@@ -1350,7 +1350,7 @@ int SHIP::LoadDef()
                 entity = (SHIP_ENTITY *)m_api->GetEntity((dword)m_entries[defRecordIndex].m_entityId);
                 if (entity)
                 {
-                    const char *flagField = m_idf.GetField(player->m_profile.m_nation, g_strFieldFlag_0);
+                    const char *flagField = m_idf.FindField(player->m_profile.m_nation, g_strFieldFlag_0);
                     word flagTexture;
                     if (flagField)
                         flagTexture = (word)(m_renderService->LoadTextureResource((dword)flagField) & 0xFFFF);

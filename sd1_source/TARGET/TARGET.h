@@ -18,6 +18,7 @@
 #include "service.h"
 #include "player_types.h"
 #include "TARGET_strings.h"
+#include "world_data.h"
 
 // ---------------------------------------------------------------------------
 // Faces, quads and the 0xF8 panel helper.
@@ -116,53 +117,20 @@ public:
 // The module data tables (global object at 0x1000F870).
 // ---------------------------------------------------------------------------
 
-class TARGET_DATA
+inline const char *WORLD_DATA::GetField(int recordIndex, const char *fieldName)
+{
+    strcpy(m_scratch, g_strDefaultFieldValue);
+    const char *value = m_idf.FindField(recordIndex, fieldName);
+    if (!value)
+        return m_scratch;
+    return value;
+}
+
+// World table with the module's trailing 4-byte scratch extension.
+class TARGET_WORLD_DATA : public WORLD_DATA
 {
 public:
-    TARGET_DATA();
-    ~TARGET_DATA();
-
-    int LoadShips();
-    int LoadCannons();
-    int LoadNations();
-    int LoadOfficers();
-    int LoadItems();
-    int LoadSkills();
-    int LoadIslands();
-    void CheckAll();
-    int FindShip(const char *name);
-    int FindIsland(const char *name);
-
-    const char *GetField(int recordIndex, const char *fieldName)
-    {
-        strcpy(m_scratch, g_strDefaultFieldValue);
-        const char *value = m_idf.FindField(recordIndex, fieldName);
-        if (!value)
-            return m_scratch;
-        return value;
-    }
-
-    IDF m_idf;                       // +0x00000 .. +0x222BF
-    GAME_SHIP m_ships[64];           // +0x222C0 .. +0x25ABF
-    int m_shipCount;                 // +0x25AC0
-    int m_maxShipClass;              // +0x25AC4
-    byte unk_25AC8[0x5C];            // +0x25AC8 .. +0x25B23
-    dword unk_25B24;                 // +0x25B24
-    GAME_CANNON m_cannons[32];       // +0x25B28 .. +0x270A7
-    int m_cannonCount;               // +0x270A8
-    GAME_NATION m_nations[5];        // +0x270AC .. +0x275E7
-    int m_nationCount;               // +0x275E8
-    GAME_ISLAND m_islands[48];       // +0x275EC .. +0x2AB2B
-    int m_islandCount;               // +0x2AB2C
-    dword unk_2AB30;                 // +0x2AB30
-    dword unk_2AB34;                 // +0x2AB34
-    GAME_OFFICER m_officers[16];     // +0x2AB38 .. +0x2BCB7
-    int m_officerCount;              // +0x2BCB8
-    GAME_ITEM m_items[128];          // +0x2BCBC .. +0x31EBB
-    int m_itemCount;                 // +0x31EBC
-    GAME_SKILL m_skills[32];         // +0x31EC0 .. +0x3383F
-    int m_skillCount;                // +0x33840
-    char m_scratch[0x44];            // +0x33844 .. +0x33887
+    byte m_pad_33884[4];  // +0x33884 .. +0x33887
 };
 
 // The 0x330-byte global UI layout block at 0x1000F540.
@@ -174,7 +142,7 @@ struct TARGET_DEFAULT
 };
 
 extern TARGET_DEFAULT Default;
-extern TARGET_DATA g_targetData;
+extern TARGET_WORLD_DATA g_targetData;
 
 extern dword g_textureFill;  // 0x100430F8
 extern float g_scaleX;       // 0x100430FC

@@ -8,7 +8,7 @@
 #include "d_types.h"
 #include "cvector.h"
 #include "face.h"
-#include "idf.h"
+#include "idf_reader.h"
 #include "player_types.h"
 #include "log.h"
 #include "entity.h"
@@ -126,40 +126,6 @@ enum BRD_ACTION_ID
 };
 
 // One field of an IDF record (132 bytes).
-class CBOARDING_IDF
-{
-public:
-    CBOARDING_IDF();
-    virtual ~CBOARDING_IDF();
-    virtual BOOL Open(const char *filename);
-
-    void Close();
-    BOOL ReadHeader();
-    BOOL LoadIndex();
-    BOOL LoadRecord(int index);
-    const char *FindField(int record, const char *fieldName);
-    const char *NextField(int record, const char *fieldName);
-    int FindName(const char *name);
-
-    dword unk_0004;               // +0x0004
-    int m_recordCount;            // +0x0008
-    dword unk_000C;               // +0x000C
-    dword m_fieldCount;           // +0x0010
-    IDF_FIELD m_fields[32];       // +0x0014 .. +0x1093
-    dword m_cacheEnabled;         // +0x1094
-    int m_cacheCount;             // +0x1098
-    int m_cacheNext;              // +0x109C
-    dword m_cacheIds[32];         // +0x10A0 .. +0x111F
-    IDF_CACHE_ENTRY m_cache[32];  // +0x1120 .. +0x2219F
-    HANDLE m_hFile;               // +0x221A0
-    dword m_currentRecord;        // +0x221A4
-    dword unk_221A8;              // +0x221A8
-    char m_filename[MAX_PATH];    // +0x221AC .. +0x222AF
-    dword *m_offsets;             // +0x222B0
-    dword *m_keys;                // +0x222B4
-    dword unk_222B8;              // +0x222B8
-    int m_lastFieldIndex;         // +0x222BC
-};
 
 struct BRD_ATTACH_ITEM
 {

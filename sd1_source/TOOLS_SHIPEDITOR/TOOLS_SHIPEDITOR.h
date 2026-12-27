@@ -17,87 +17,26 @@
 // ---------------------------------------------------------------------------
 // Binary IDF reader (0x222C0 bytes).
 // ---------------------------------------------------------------------------
-class SHIP_EDITOR_IDF
-{
-public:
-    SHIP_EDITOR_IDF();
-    virtual ~SHIP_EDITOR_IDF();
-    virtual BOOL Open(const char *filename);
-
-    void Close();
-    BOOL LoadIndex();
-    BOOL LoadRecord(int index);
-    const char *FindField(int record, const char *fieldName);
-
-    dword m_header0;              // +0x0004
-    int m_recordCount;            // +0x0008
-    dword m_header2;              // +0x000C
-    dword m_fieldCount;           // +0x0010
-    IDF_FIELD m_fields[32];       // +0x0014 .. +0x1093
-    dword m_cacheEnabled;         // +0x1094
-    int m_cacheCount;             // +0x1098
-    int m_cacheNext;              // +0x109C
-    dword m_cacheIds[32];         // +0x10A0 .. +0x111F
-    IDF_CACHE_ENTRY m_cache[32];  // +0x1120 .. +0x2219F
-    HANDLE m_hFile;               // +0x221A0
-    dword m_currentRecord;        // +0x221A4
-    dword unk_221A8;              // +0x221A8
-    char m_filename[MAX_PATH];    // +0x221AC .. +0x222AF
-    dword *m_offsets;             // +0x222B0
-    dword *m_keys;                // +0x222B4
-    dword unk_222B8;              // +0x222B8
-    int m_lastFieldIndex;         // +0x222BC
-};
 
 // ---------------------------------------------------------------------------
 // World data tables.
 // ---------------------------------------------------------------------------
+#include "world_data.h"
 
-class SHIP_EDITOR_WORLD
+inline const char *WORLD_DATA::GetField(int index, const char *name)
+{
+    strcpy(m_scratch, g_strZero);
+    const char *value = m_idf.FindField(index, name);
+    if (!value)
+        return m_scratch;
+    return value;
+}
+
+// World table with the module's trailing 4-byte scratch extension.
+class SHIP_EDITOR_WORLD_DATA : public WORLD_DATA
 {
 public:
-    SHIP_EDITOR_WORLD();
-    ~SHIP_EDITOR_WORLD();
-
-    int LoadShips();
-    int LoadCannons();
-    int LoadNations();
-    int LoadOfficers();
-    int LoadItems();
-    int LoadSkills();
-    int LoadIslands();
-    void CheckAll();
-
-    inline const char *GetField(int index, const char *name)
-    {
-        strcpy(m_scratch, g_strZero);
-        const char *value = m_idf.FindField(index, name);
-        if (!value)
-            return m_scratch;
-        return value;
-    }
-
-    SHIP_EDITOR_IDF m_idf;             // +0x00000 .. +0x222BF
-    GAME_SHIP m_ships[64];             // +0x222C0 .. +0x25ABF
-    int m_shipCount;                   // +0x25AC0
-    int m_shipMaxClass;                // +0x25AC4
-    byte unk_25AC8[0x5C];              // +0x25AC8 .. +0x25B23
-    dword unk_25B24;                   // +0x25B24
-    GAME_CANNON m_cannons[32];         // +0x25B28 .. +0x270A7
-    int m_cannonCount;                 // +0x270A8
-    GAME_NATION m_nations[5];          // +0x270AC .. +0x275E7
-    int m_nationCount;                 // +0x275E8
-    GAME_ISLAND m_islands[48];         // +0x275EC .. +0x2AB2B
-    int m_islandCount;                 // +0x2AB2C
-    dword unk_2AB30;                   // +0x2AB30
-    dword unk_2AB34;                   // +0x2AB34
-    GAME_OFFICER m_officers[16];       // +0x2AB38 .. +0x2BCB7
-    int m_officerCount;                // +0x2BCB8
-    GAME_ITEM m_items[128];            // +0x2BCBC .. +0x31EBB
-    int m_itemCount;                   // +0x31EBC
-    GAME_SKILL m_skills[32];           // +0x31EC0 .. +0x3383F
-    int m_skillCount;                  // +0x33840
-    char m_scratch[0x44];              // +0x33844 .. +0x33887
+    byte m_pad_33884[4];  // +0x33884 .. +0x33887
 };
 
 // ---------------------------------------------------------------------------
@@ -279,7 +218,7 @@ extern int g_eventOwner;
 extern VAPI *g_widgetApi;
 extern VAPI *g_api;
 extern VAPI *g_extraApi;
-extern SHIP_EDITOR_WORLD g_world;
+extern SHIP_EDITOR_WORLD_DATA g_world;
 extern SHIP_EDITOR_STATE g_shipEditorState;
 extern char g_goods[128][0x20];
 extern char g_items[128][0x20];

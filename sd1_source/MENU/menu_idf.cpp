@@ -1,11 +1,11 @@
 #include "MENU_idf.h"
 
 // ref 0x100017D0
-MenuIdf::MenuIdf()
+IDF::IDF()
 {
     m_recordCount = 0;
     m_hFile = 0;
-    unk_header2 = 0;
+    m_header2 = 0;
     m_offsets = 0;
     m_keys = 0;
     m_currentRecord = 0xFFFFFFFF;
@@ -16,7 +16,7 @@ MenuIdf::MenuIdf()
 
 // ref 0x10001820 (slot 0 scalar deleting destructor)
 // ref 0x100018A0 (destructor body)
-MenuIdf::~MenuIdf()
+IDF::~IDF()
 {
     if (m_hFile)
         CloseHandle(m_hFile);
@@ -32,7 +32,7 @@ MenuIdf::~MenuIdf()
 }
 
 // ref 0x10001910 (slot 1)
-int MenuIdf::Open(const char *filename)
+int IDF::Open(const char *filename)
 {
     HANDLE h = CreateFileA(filename, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
     m_hFile = h;
@@ -43,7 +43,7 @@ int MenuIdf::Open(const char *filename)
 
     SetFilePointer(h, 0, 0, FILE_BEGIN);
     DWORD bytesRead;
-    if (!ReadFile(m_hFile, &unk_header0, 12, &bytesRead, 0))
+    if (!ReadFile(m_hFile, &m_header0, 12, &bytesRead, 0))
         goto fail;
     if (!LoadIndex())
         return 0;
@@ -59,7 +59,7 @@ fail:
 }
 
 // ref 0x100019E0
-void MenuIdf::Close()
+void IDF::Close()
 {
     if (m_hFile)
         CloseHandle(m_hFile);
@@ -75,7 +75,7 @@ void MenuIdf::Close()
 }
 
 // ref 0x10001A40
-int MenuIdf::LoadIndex()
+int IDF::LoadIndex()
 {
     if (m_offsets)
         free(m_offsets);
@@ -103,7 +103,7 @@ int MenuIdf::LoadIndex()
 }
 
 // ref 0x10001B10
-int MenuIdf::LoadRecord(int index)
+int IDF::LoadRecord(int index)
 {
     HANDLE hFile = m_hFile;
     if (!hFile)
@@ -151,7 +151,7 @@ int MenuIdf::LoadRecord(int index)
 }
 
 // ref 0x10001CF0
-const char *MenuIdf::GetField(int index, const char *field)
+const char *IDF::FindField(int index, const char *field)
 {
     if (index < m_recordCount && index >= 0)
     {

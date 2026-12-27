@@ -3,11 +3,11 @@
 #include <string.h>
 #include "ACTION_EDITOR.h"
 
-ACTION_IDF::ACTION_IDF()
+IDF::IDF()
 {
     m_recordCount = 0;
     m_hFile = 0;
-    unk_0C = 0;
+    m_header2 = 0;
     m_offsets = 0;
     m_keys = 0;
     m_currentRecord = 0xFFFFFFFF;
@@ -16,7 +16,7 @@ ACTION_IDF::ACTION_IDF()
     m_cacheEnabled = 1;
 }
 
-ACTION_IDF::~ACTION_IDF()
+IDF::~IDF()
 {
     if (m_hFile)
         CloseHandle(m_hFile);
@@ -31,7 +31,7 @@ ACTION_IDF::~ACTION_IDF()
     m_cacheNext = 0;
 }
 
-BOOL ACTION_IDF::Open(const char *filename)
+BOOL IDF::Open(const char *filename)
 {
     m_hFile = CreateFileA(filename, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (m_hFile == INVALID_HANDLE_VALUE)
@@ -41,7 +41,7 @@ BOOL ACTION_IDF::Open(const char *filename)
 
     SetFilePointer(m_hFile, 0, NULL, FILE_BEGIN);
     DWORD bytesRead;
-    if (!ReadFile(m_hFile, &unk_04, 12, &bytesRead, NULL))
+    if (!ReadFile(m_hFile, &m_header0, 12, &bytesRead, NULL))
         goto fail;
     if (!LoadIndex())
         return 0;
@@ -55,7 +55,7 @@ fail:
     return 0;
 }
 
-void ACTION_IDF::Close()
+void IDF::Close()
 {
     if (m_hFile)
         CloseHandle(m_hFile);
@@ -70,7 +70,7 @@ void ACTION_IDF::Close()
     m_cacheNext = 0;
 }
 
-BOOL ACTION_IDF::LoadIndex()
+BOOL IDF::LoadIndex()
 {
     if (m_offsets)
         free(m_offsets);
@@ -97,7 +97,7 @@ BOOL ACTION_IDF::LoadIndex()
     return 1;
 }
 
-BOOL ACTION_IDF::LoadRecord(int recordIndex)
+BOOL IDF::LoadRecord(int recordIndex)
 {
     if (!m_hFile)
         return 0;
@@ -143,7 +143,7 @@ BOOL ACTION_IDF::LoadRecord(int recordIndex)
     return 1;
 }
 
-const char *ACTION_IDF::GetField(int recordIndex, const char *fieldName)
+const char *IDF::FindField(int recordIndex, const char *fieldName)
 {
     if (recordIndex >= m_recordCount)
         return 0;

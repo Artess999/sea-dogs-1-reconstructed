@@ -8,7 +8,7 @@
 #include "path.h"
 #include "entity.h"
 #include "game_data.h"
-#include "idf.h"
+#include "idf_reader.h"
 #include "log.h"
 #include "message.h"
 #include "service.h"
@@ -22,8 +22,7 @@
 #include <windows.h>
 
 class SOUND_API;
-class STATUS_IDF;
-class STATUS_DATA;
+class WORLD_DATA;
 class CControl;
 class CButton;
 class CEdit;
@@ -38,84 +37,9 @@ class CSStuff;
 class STATUS;
 
 // ---------------------------------------------------------------------------
-// Binary IDF reader (0x222C0 bytes).
-// ---------------------------------------------------------------------------
-class STATUS_IDF
-{
-public:
-    STATUS_IDF();
-    virtual ~STATUS_IDF();
-    virtual BOOL Open(const char *filename);
-
-    void Close();
-    BOOL LoadIndex();
-    BOOL LoadRecord(int index);
-    const char *FindField(int record, const char *fieldName);
-
-    dword m_header0;              // +0x0004
-    int m_recordCount;            // +0x0008
-    dword m_header2;              // +0x000C
-    dword m_fieldCount;           // +0x0010
-    IDF_FIELD m_fields[32];       // +0x0014 .. +0x1093
-    dword m_cacheEnabled;         // +0x1094
-    int m_cacheCount;             // +0x1098
-    int m_cacheNext;              // +0x109C
-    dword m_cacheIds[32];         // +0x10A0 .. +0x111F
-    IDF_CACHE_ENTRY m_cache[32];  // +0x1120 .. +0x2219F
-    HANDLE m_hFile;               // +0x221A0
-    dword m_currentRecord;        // +0x221A4
-    dword unk_221A8;              // +0x221A8
-    char m_filename[MAX_PATH];    // +0x221AC .. +0x222AF
-    dword *m_offsets;             // +0x222B0
-    dword *m_keys;                // +0x222B4
-    dword unk_222B8;              // +0x222B8
-    int m_lastFieldIndex;         // +0x222BC
-};
-
-// ---------------------------------------------------------------------------
 // World data tables (0x33884 bytes).
 // ---------------------------------------------------------------------------
-
-class STATUS_DATA
-{
-public:
-    STATUS_DATA();
-    ~STATUS_DATA();
-
-    int LoadShips();
-    int LoadCannons();
-    int LoadNations();
-    int LoadOfficers();
-    int LoadItems();
-    int LoadSkills();
-    int LoadIslands();
-    void CheckAll();
-    const char *GetField(int index, const char *name);
-    int FindSkill(const char *name);
-    int FindIsland(const char *name);
-
-    STATUS_IDF m_idf;                // +0x0000 .. +0x222BF
-    GAME_SHIP m_ships[64];           // +0x222C0 .. +0x25ABF
-    int m_shipCount;                 // +0x25AC0
-    int m_maxShipClass;              // +0x25AC4
-    byte unk_25AC8[0x5C];            // +0x25AC8 .. +0x25B23
-    dword unk_25B24;                 // +0x25B24
-    GAME_CANNON m_cannons[32];       // +0x25B28 .. +0x270A7
-    int m_cannonCount;               // +0x270A8
-    GAME_NATION m_nations[5];        // +0x270AC .. +0x275E7
-    int m_nationCount;               // +0x275E8
-    GAME_ISLAND m_islands[48];       // +0x275EC .. +0x2AB2B
-    int m_islandCount;               // +0x2AB2C
-    dword unk_2AB30;                 // +0x2AB30
-    dword unk_2AB34;                 // +0x2AB34
-    GAME_OFFICER m_officers[16];     // +0x2AB38 .. +0x2BCB7
-    int m_officerCount;              // +0x2BCB8
-    GAME_ITEM m_items[128];          // +0x2BCBC .. +0x31EBB
-    int m_itemCount;                 // +0x31EBC
-    GAME_SKILL m_skills[32];         // +0x31EC0 .. +0x3383F
-    int m_skillCount;                // +0x33840
-    char m_scratch[0x40];            // +0x33844 .. +0x33883
-};
+#include "world_data.h"
 
 // ---------------------------------------------------------------------------
 // Localized INI path helper (0x700 bytes) and font manager (0x9FD6C bytes).
@@ -498,7 +422,7 @@ extern API2D *g_api2d;                    // 0x10025EC8
 extern LOG *g_log;                        // 0x10025638
 extern FONT *g_uiFont;                    // 0x10025EDC
 extern LOCALIZED_PATH *g_path;            // 0x10025EBC
-extern STATUS_DATA *g_data;               // 0x1002451C
+extern WORLD_DATA *g_data;                // 0x1002451C
 extern STATUS_PLAYER *g_player;           // 0x10025EF4
 extern STATUS_UI_MANAGER g_ui;            // 0x100242C8
 extern API2D *g_api2dGlobal;              // 0x100486C4

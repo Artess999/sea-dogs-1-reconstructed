@@ -28,23 +28,23 @@
 // FUNCTION: twn_fontoms 0x10001140 SYMBOL
 // ?Realize@TWN_FONTOMS_BASE@@UAEJKJ@Z
 // FUNCTION: twn_fontoms 0x10001150 SYMBOL
-// ??0TWN_IDF@@QAE@XZ
+// ??0IDF@@QAE@XZ
 // FUNCTION: twn_fontoms 0x100011a0 SYMBOL
-// ??_GTWN_IDF@@UAEPAXI@Z
+// ??_GIDF@@UAEPAXI@Z
 // FUNCTION: twn_fontoms 0x100011c0 SYMBOL
-// ??1TWN_IDF@@UAE@XZ
+// ??1IDF@@UAE@XZ
 // FUNCTION: twn_fontoms 0x100011d0 SYMBOL
-// ?Open@TWN_IDF@@UAEHPBD@Z
+// ?Open@IDF@@UAEHPBD@Z
 // FUNCTION: twn_fontoms 0x10001270 SYMBOL
-// ?Close@TWN_IDF@@QAEXXZ
+// ?Close@IDF@@QAEXXZ
 // FUNCTION: twn_fontoms 0x100012d0 SYMBOL
-// ?LoadIndex@TWN_IDF@@QAEHXZ
+// ?LoadIndex@IDF@@QAEHXZ
 // FUNCTION: twn_fontoms 0x100013a0 SYMBOL
-// ?ReadHeader@TWN_IDF@@QAEHXZ
+// ?ReadHeader@IDF@@QAEHXZ
 // FUNCTION: twn_fontoms 0x100013e0 SYMBOL
-// ?LoadRecord@TWN_IDF@@QAEHH@Z
+// ?LoadRecord@IDF@@QAEHH@Z
 // FUNCTION: twn_fontoms 0x100015c0 SYMBOL
-// ?FindField@TWN_IDF@@QAEPBDHPBD@Z
+// ?FindField@IDF@@QAEPBDHPBD@Z
 // FUNCTION: twn_fontoms 0x10001630 SYMBOL
 // ?TwnDist@@YGMMMMM@Z
 // FUNCTION: twn_fontoms 0x10001660 SYMBOL
@@ -246,6 +246,6 @@ const float g_speedScale;
 // VTABLE: twn_fontoms 0x100090e4
 // class Entity {};
 // VTABLE: twn_fontoms 0x10009108
-// class TWN_IDF {};
+// class IDF {};
 // VTABLE: twn_fontoms 0x10009110
 // class TWN_FONTOMS {};

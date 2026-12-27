@@ -37,8 +37,8 @@ dword ADDRESS_MAKER::Init(void *api)
         return 0;
 
     m_flags = 1;
-    m_data.text[0] = 0;
-    m_data.index = 0;
+    m_data.name[0] = 0;
+    m_data.value = 0;
     m_data.spare = 0;
 
     m_api->LoadFont("fonts\\_font12h.tf", "fonts\\_font12.tff");
@@ -116,9 +116,9 @@ dword ADDRESS_MAKER::ProcessMessage(LPBYTE pData)
             switch (m_listState)
             {
                 case 0:
-                    m_data.index = index;
+                    m_data.value = index;
 
-                    if (m_data.index == 0)
+                    if (m_data.value == 0)
                     {
                         UpdateAddress();
                         return 0;
@@ -133,7 +133,7 @@ dword ADDRESS_MAKER::ProcessMessage(LPBYTE pData)
                     break;
 
                 case 1:
-                    strcpy(m_data.text, ((MESSAGE_STRING_1C *)pData)->text);
+                    strcpy(m_data.name, ((MESSAGE_STRING_1C *)pData)->text);
                     UpdateAddress();
                     return 0;
             }
@@ -150,14 +150,14 @@ void ADDRESS_MAKER::UpdateAddress()
 {
     if (m_addressType == 5)
     {
-        (VAPI_SEND_MESSAGE_OF(m_specialApi))(m_specialApi, 0x1F40, 5, m_id, "s", 0x48, m_data.text);
+        (VAPI_SEND_MESSAGE_OF(m_specialApi))(m_specialApi, 0x1F40, 5, m_id, "s", 0x48, m_data.name);
 
         if (m_echoEnabled)
             (VAPI_SEND_MESSAGE_OF(m_specialApi))(m_specialApi, 0xBC2, m_addressType, m_id, 0);
     }
     else
     {
-        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x1F40, m_addressType, m_id, "s", 0x48, m_data.text);
+        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x1F40, m_addressType, m_id, "s", 0x48, m_data.name);
 
         if (m_echoEnabled)
             (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0xBC2, m_addressType, m_id, 0);
@@ -197,20 +197,20 @@ dword ADDRESS_MAKER::LoadIslands()
 {
     m_listHandle = CreateList("At Island:");
 
-    IDF_FILE file;
+    IDF file;
 
-    if (file.Load("resource\\worlds\\islands_x.idf"))
+    if (file.Open("resource\\worlds\\islands_x.idf"))
     {
-        if (file.m_count <= 0)
+        if (file.m_recordCount <= 0)
         {
             file.Close();
             UpdateAddress();
             return 0;
         }
 
-        for (int i = 0; i < file.m_count; ++i)
+        for (int i = 0; i < file.m_recordCount; ++i)
         {
-            const char *value = file.GetField(i, "name");
+            const char *value = file.FindField(i, "name");
 
             if (value)
                 (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38B, (dword)m_xwindowsHandle, (dword)m_listHandle, "s",

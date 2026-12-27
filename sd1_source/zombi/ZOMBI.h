@@ -8,7 +8,7 @@
 #include <math.h>
 #include "d_types.h"
 #include "cvector.h"
-#include "idf.h"
+#include "idf_reader.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -68,39 +68,6 @@ struct ZOMBI_SEGMENT
     byte pad_00[0x20];  // +0x00 .. +0x1F
     dword m_flags;      // +0x20
     char m_name[4];     // +0x24 .. +0x27
-};
-
-class ZOMBI_IDF
-{
-public:
-    ZOMBI_IDF();
-    virtual ~ZOMBI_IDF();
-    virtual BOOL Open(const char *filename);
-
-    void Close();
-    BOOL LoadIndex();
-    BOOL ReadHeader();
-    BOOL LoadRecord(int index);
-    const char *FindField(int record, const char *fieldName);
-
-    dword m_header0;              // +0x0004
-    int m_recordCount;            // +0x0008
-    dword m_header2;              // +0x000C
-    dword m_fieldCount;           // +0x0010
-    IDF_FIELD m_fields[32];       // +0x0014 .. +0x1093
-    dword m_cacheEnabled;         // +0x1094
-    int m_cacheCount;             // +0x1098
-    int m_cacheNext;              // +0x109C
-    dword m_cacheIds[32];         // +0x10A0 .. +0x111F
-    IDF_CACHE_ENTRY m_cache[32];  // +0x1120 .. +0x2219F
-    HANDLE m_hFile;               // +0x221A0
-    dword m_currentRecord;        // +0x221A4
-    dword unk_221A8;              // +0x221A8
-    char m_filename[MAX_PATH];    // +0x221AC .. +0x222AF
-    dword *m_offsets;             // +0x222B0
-    dword *m_keys;                // +0x222B4
-    dword unk_222B8;              // +0x222B8
-    int m_lastFieldIndex;         // +0x222BC
 };
 
 // Shared v1 entity base (11 virtual slots: Entity's nine + two setters).
@@ -180,7 +147,7 @@ public:
     void LoadSounds(const char *name);
     void AddTrajectoryPoint(float x, float z);
 
-    ZOMBI_IDF m_idf;       // +0x016C .. +0x2242B
+    IDF m_idf;             // +0x016C .. +0x2242B
     dword unk_2242C;       // +0x2242C
     dword unk_22430;       // +0x22430
     byte pad_22434[0x1C];  // +0x22434 .. +0x2244F

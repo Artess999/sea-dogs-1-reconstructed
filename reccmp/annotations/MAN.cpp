@@ -2,7 +2,7 @@
 // Nameref markers only: not compiled and in no project.
 //
 // Non-function bytes in the module code range (documented for the PE audit):
-// - 0x100011a3..0x100011af: alignment NOPs before the MAN_IDF scalar deleting
+// - 0x100011a3..0x100011af: alignment NOPs before the IDF scalar deleting
 //   destructor at 0x100011b0.
 // - 0x100020c3: alignment NOP after MAN::ProcessMessage.
 // - 0x100020c4..0x100020d7: 5-entry switch jump table for ProcessMessage
@@ -58,28 +58,28 @@
 // ?Find@KEY_TABLE@@QAEKKK@Z
 
 // FUNCTION: MAN 0x10001160 SYMBOL
-// ??0MAN_IDF@@QAE@XZ
+// ??0IDF@@QAE@XZ
 
 // FUNCTION: MAN 0x100011b0 SYMBOL
-// ??_EMAN_IDF@@UAEPAXI@Z
+// ??_GIDF@@UAEPAXI@Z
 
 // FUNCTION: MAN 0x10001230 SYMBOL
-// ??1MAN_IDF@@UAE@XZ
+// ??1IDF@@UAE@XZ
 
 // FUNCTION: MAN 0x100012a0 SYMBOL
-// ?Open@MAN_IDF@@UAEHPBD@Z
+// ?Open@IDF@@UAEHPBD@Z
 
 // FUNCTION: MAN 0x10001370 SYMBOL
-// ?Close@MAN_IDF@@QAEXXZ
+// ?Close@IDF@@QAEXXZ
 
 // FUNCTION: MAN 0x100013d0 SYMBOL
-// ?LoadIndex@MAN_IDF@@QAEHXZ
+// ?LoadIndex@IDF@@QAEHXZ
 
 // FUNCTION: MAN 0x100014a0 SYMBOL
-// ?LoadRecord@MAN_IDF@@QAEHH@Z
+// ?LoadRecord@IDF@@QAEHH@Z
 
 // FUNCTION: MAN 0x10001680 SYMBOL
-// ?FindField@MAN_IDF@@QAEPBDHPBD@Z
+// ?FindField@IDF@@QAEPBDHPBD@Z
 
 // FUNCTION: MAN 0x100016f0 SYMBOL
 // ?CreateEntity@@YAPAVEntity@@PAD@Z
@@ -957,7 +957,7 @@ char g_dateFormat[17];
 // class Entity {};
 
 // VTABLE: MAN 0x1000c110
-// class MAN_IDF {};
+// class IDF {};
 
 // VTABLE: MAN 0x1000c118
 // class MAN {};

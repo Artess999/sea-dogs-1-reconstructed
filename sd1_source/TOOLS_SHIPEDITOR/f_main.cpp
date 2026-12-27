@@ -14,7 +14,7 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
 
 int SHIP_EDITOR::LoadNameTables()
 {
-    SHIP_EDITOR_IDF idf;
+    IDF idf;
     if (!idf.Open(g_strResourceWorldsGoodsIdfLower))
         return 0;
 
@@ -47,7 +47,7 @@ int SHIP_EDITOR::LoadNameTables()
 
 void SHIP_EDITOR::LoadGoods()
 {
-    SHIP_EDITOR_IDF idf;
+    IDF idf;
     char imageListPath[256];
     char goodsIconPath[256];
 
@@ -96,7 +96,7 @@ dword SHIP_EDITOR::Init(void *api)
 
 static inline int LoadNationsInto(SHIP_EDITOR *self)
 {
-    SHIP_EDITOR_IDF idf;
+    IDF idf;
     if (!idf.Open(g_strResourceWorldsNationsLoadIdf))
         return 0;
     memset(self->m_nations, 0, sizeof(self->m_nations));

@@ -315,7 +315,7 @@ dword WSPOPUP::ProcessMessage(LPBYTE pData)
     int red;
     int green;
     int blue;
-    WSPOPUP_IDF idfFile;
+    IDF idfFile;
 
     if (!pData)
     {

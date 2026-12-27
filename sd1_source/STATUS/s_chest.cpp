@@ -153,7 +153,7 @@ void __fastcall STATUS_LoadGoods()
     memset(g_chestGoodsWeight, 0, sizeof(g_chestGoodsWeight));
     memset(g_chestGoodsType, 0, sizeof(g_chestGoodsType));
 
-    STATUS_IDF idf;
+    IDF idf;
     if (!idf.Open(g_strResourceWorldsGoodsIdfLower))
         return;
     for (int i = 0; i < idf.m_recordCount; ++i)

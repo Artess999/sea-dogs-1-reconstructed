@@ -682,13 +682,13 @@ int LCORE::SyncLocationToPlayers()
 
 int LCORE::LoadWorldTables()
 {
-    CORE_IDF idf;
+    IDF idf;
     if (!idf.Open(g_goodsIdfPath))
         return 0;
     int count = (int)idf.m_recordCount;
     for (int i = 0; i < count; ++i)
     {
-        const char *value = idf.GetField(i, g_idfNameFieldGoods);
+        const char *value = idf.FindField(i, g_idfNameFieldGoods);
         if (value)
             strcpy(&g_goodsNames[i][0], value);
     }
@@ -698,7 +698,7 @@ int LCORE::LoadWorldTables()
     count = (int)idf.m_recordCount;
     for (int j = 0; j < count; ++j)
     {
-        const char *value = idf.GetField(j, g_idfNameFieldItems);
+        const char *value = idf.FindField(j, g_idfNameFieldItems);
         if (value)
             strcpy(&g_itemNames[j][0], value);
     }
@@ -710,12 +710,12 @@ int LCORE::LoadWorldTables()
         g_worldTable.count = 64;
     for (int k = 0; k < (int)g_worldTable.count; ++k)
     {
-        const char *value = idf.GetField(k, g_idfNationField);
+        const char *value = idf.FindField(k, g_idfNationField);
         if (value)
             g_worldTable.islands[k].nation = atoi(value);
         else
             g_worldTable.islands[k].nation = 0;
-        const char *name = idf.GetField(k, g_idfNameFieldIslands);
+        const char *name = idf.FindField(k, g_idfNameFieldIslands);
         if (name)
             strcpy(g_worldTable.islands[k].name, name);
         else

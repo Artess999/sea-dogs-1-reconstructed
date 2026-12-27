@@ -50,7 +50,7 @@ dword TWN_FONTOMS_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-TWN_IDF::TWN_IDF()
+IDF::IDF()
 {
     m_recordCount = 0;
     m_hFile = 0;
@@ -63,12 +63,12 @@ TWN_IDF::TWN_IDF()
     m_cacheEnabled = 1;
 }
 
-TWN_IDF::~TWN_IDF()
+IDF::~IDF()
 {
     Close();
 }
 
-BOOL TWN_IDF::Open(const char *filename)
+BOOL IDF::Open(const char *filename)
 {
     m_hFile = CreateFileA(filename, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (m_hFile == INVALID_HANDLE_VALUE)
@@ -85,7 +85,7 @@ BOOL TWN_IDF::Open(const char *filename)
     return 1;
 }
 
-void TWN_IDF::Close()
+void IDF::Close()
 {
     if (m_hFile)
         CloseHandle(m_hFile);
@@ -100,7 +100,7 @@ void TWN_IDF::Close()
     m_cacheNext = 0;
 }
 
-BOOL TWN_IDF::LoadIndex()
+BOOL IDF::LoadIndex()
 {
     if (m_offsets)
         free(m_offsets);
@@ -121,13 +121,13 @@ BOOL TWN_IDF::LoadIndex()
         m_offsets[record] = offset;
         LoadRecord(record);
         m_keys[record] = m_fields[0].id;
-        offset += TWN_IDF_FIELD_SIZE * m_fieldCount + 4;
+        offset += 132 * m_fieldCount + 4;
         SetFilePointer(m_hFile, offset, NULL, FILE_BEGIN);
     }
     return 1;
 }
 
-BOOL TWN_IDF::ReadHeader()
+BOOL IDF::ReadHeader()
 {
     if (!m_hFile)
         return 0;
@@ -137,7 +137,7 @@ BOOL TWN_IDF::ReadHeader()
     return ReadFile(m_hFile, &m_header0, 12, &bytesRead, NULL);
 }
 
-BOOL TWN_IDF::LoadRecord(int index)
+BOOL IDF::LoadRecord(int index)
 {
     if (!m_hFile)
         return 0;
@@ -153,7 +153,7 @@ BOOL TWN_IDF::LoadRecord(int index)
             if ((int)m_cacheIds[cacheIndex] == index)
             {
                 m_fieldCount = m_cache[cacheIndex].fieldCount;
-                memcpy(m_fields, m_cache[cacheIndex].fields, TWN_IDF_FIELD_SIZE * m_fieldCount);
+                memcpy(m_fields, m_cache[cacheIndex].fields, 132 * m_fieldCount);
                 return 1;
             }
         }
@@ -163,27 +163,27 @@ BOOL TWN_IDF::LoadRecord(int index)
     DWORD bytesRead;
     if (!ReadFile(m_hFile, &m_fieldCount, 4, &bytesRead, NULL))
         return 0;
-    if (m_fieldCount > TWN_IDF_MAX_FIELDS)
-        m_fieldCount = TWN_IDF_MAX_FIELDS;
-    if (!ReadFile(m_hFile, m_fields, TWN_IDF_FIELD_SIZE * m_fieldCount, &bytesRead, NULL))
+    if (m_fieldCount > 32)
+        m_fieldCount = 32;
+    if (!ReadFile(m_hFile, m_fields, 132 * m_fieldCount, &bytesRead, NULL))
         return 0;
 
     m_currentRecord = (dword)index;
     if (m_cacheEnabled)
     {
         m_cache[m_cacheNext].fieldCount = m_fieldCount;
-        memcpy(m_cache[m_cacheNext].fields, m_fields, TWN_IDF_FIELD_SIZE * m_fieldCount);
+        memcpy(m_cache[m_cacheNext].fields, m_fields, 132 * m_fieldCount);
         m_cacheIds[m_cacheNext] = (dword)index;
-        if (m_cacheCount < TWN_IDF_CACHE_SIZE)
+        if (m_cacheCount < 32)
             ++m_cacheCount;
         ++m_cacheNext;
-        if (m_cacheNext >= TWN_IDF_CACHE_SIZE)
+        if (m_cacheNext >= 32)
             m_cacheNext = 0;
     }
     return 1;
 }
 
-const char *TWN_IDF::FindField(int record, const char *fieldName)
+const char *IDF::FindField(int record, const char *fieldName)
 {
     if (record >= m_recordCount)
         return 0;

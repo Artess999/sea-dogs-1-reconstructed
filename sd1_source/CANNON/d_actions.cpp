@@ -199,13 +199,13 @@ void CANNON::LoadWeaponTypes()
 {
     try
     {
-        CANNON_IDF idf;
+        IDF idf;
         idf.Open(g_strResourceWorldsCannonsIdf);
         for (int i = 0; i < idf.m_recordCount; ++i)
         {
-            m_weaponTypes[i].reloadTime = (float)strtod(idf.GetField(i, g_strReloadtime), 0) * 1000.0f;
-            m_weaponTypes[i].fireRange = (float)atof(idf.GetField(i, g_strFirerange));
-            m_weaponTypes[i].damage = (float)strtol(idf.GetField(i, g_strDamage), 0, 0);
+            m_weaponTypes[i].reloadTime = (float)strtod(idf.FindField(i, g_strReloadtime), 0) * 1000.0f;
+            m_weaponTypes[i].fireRange = (float)atof(idf.FindField(i, g_strFirerange));
+            m_weaponTypes[i].damage = (float)strtol(idf.FindField(i, g_strDamage), 0, 0);
         }
         idf.Close();
     }

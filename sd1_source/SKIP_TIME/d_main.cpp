@@ -227,9 +227,9 @@ void SKIP_TIME::SelectBehavior8()
         return;
 
     int primaryShipIndex = m_world.FindShipIndex(m_world.primaryShip->m_className);
-    float primarySpeed = m_world.ships[primaryShipIndex].m_speedrate;
+    float primarySpeed = m_world.m_ships[primaryShipIndex].m_speedrate;
     int selectedShipIndex = m_world.FindShipIndex(selectedShipData->m_className);
-    float selectedSpeed = m_world.ships[selectedShipIndex].m_speedrate;
+    float selectedSpeed = m_world.m_ships[selectedShipIndex].m_speedrate;
     if (primarySpeed + primarySpeed >= selectedSpeed)
     {
         for (linkIndex = 0; linkIndex < m_world.shipLinkCount; ++linkIndex)

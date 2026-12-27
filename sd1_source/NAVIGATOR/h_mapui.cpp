@@ -404,10 +404,10 @@ void NAVIGATOR::SelectAmmo(char *name)
         m_api->Send_Message(2028, (dword)m_ui.m_selectedAmmoType, 0, g_selectedAmmoEventFormat, (dword)strlen(name) + 1,
                             name);
         strcpy(m_ui.m_currentShip->m_ammoName, g_ammoItemNames[m_map.m_selectedAmmo]);
-        NAVIGATOR_IDF idf;
+        IDF idf;
         idf.Open(g_goodsIdfPath);
         int rec = idf.FindRecord(g_fieldName, name);
-        g_fireRangeModifier = (float)strtod(idf.GetField(rec, g_fieldFireRangeModifier), 0);
+        g_fireRangeModifier = (float)strtod(idf.FindField(rec, g_fieldFireRangeModifier), 0);
         idf.Close();
     }
 }

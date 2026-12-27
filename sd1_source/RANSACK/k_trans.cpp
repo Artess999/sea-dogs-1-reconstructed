@@ -174,7 +174,7 @@ void RansackTransfer::Create()
             int islandIndex = islandsIdf.FindRecord(g_strName_8, TransferShipOverlay(g_ownShip)->m_islandName);
             if (islandIndex >= 0)
             {
-                strcpy(Buffer, islandsIdf.GetField(islandIndex, g_strType_5));
+                strcpy(Buffer, islandsIdf.FindField(islandIndex, g_strType_5));
                 while (strlen(Buffer))
                 {
                     if (Buffer[strlen(Buffer) - 1] != '0')
@@ -190,29 +190,29 @@ void RansackTransfer::Create()
         char imageName[256];
         for (; itemIndex < 32; ++itemIndex)
         {
-            const char *itemName = goodsIdf.GetField(itemIndex, g_strName_9);
+            const char *itemName = goodsIdf.FindField(itemIndex, g_strName_9);
             if (!itemName)
                 break;
             strcpy(m_items[itemIndex].m_name, itemName);
-            const char *filename = goodsIdf.GetField(itemIndex, g_strFilename_9);
+            const char *filename = goodsIdf.FindField(itemIndex, g_strFilename_9);
             sprintf(Buffer, g_strResourceTextsGoodsGoodsTxt, TransferLocaleOverlay(g_gameInfo)->language, filename);
             sprintf(imageName, g_strGoodsGoodsS64Tga, filename);
             int classValue;
-            sscanf(goodsIdf.GetField(itemIndex, g_strClass_7), g_strFormatInt_69, &classValue);
+            sscanf(goodsIdf.FindField(itemIndex, g_strClass_7), g_strFormatInt_69, &classValue);
             RansackReadFile(Buffer, m_items[itemIndex].m_description, 0x200);
             sprintf(Buffer, g_strResourceTextsGoodsGoodsNme, TransferLocaleOverlay(g_gameInfo)->language, filename);
             RansackReadFile(Buffer, m_items[itemIndex].m_name, 0x40);
             int parsedPrice;
-            sscanf(goodsIdf.GetField(itemIndex, g_strPrice_2), g_strFormatInt_70, &parsedPrice);
+            sscanf(goodsIdf.FindField(itemIndex, g_strPrice_2), g_strFormatInt_70, &parsedPrice);
             int roll = (rand() % 2) ? (rand() % 20) : 0;
             m_itemPrices[itemIndex * 2] = roll;
             m_items[itemIndex].m_classMask = classMask & classValue;
             m_items[itemIndex].m_image = RansackLoadImage(imageName, g_emptyGoodsPrefix);
-            sscanf(goodsIdf.GetField(itemIndex, g_strType_6), g_strFormatInt_71, &m_items[itemIndex].m_type);
-            sscanf(goodsIdf.GetField(itemIndex, g_strParams_2), g_strFormatInt5_3, &m_items[itemIndex].m_params[0],
+            sscanf(goodsIdf.FindField(itemIndex, g_strType_6), g_strFormatInt_71, &m_items[itemIndex].m_type);
+            sscanf(goodsIdf.FindField(itemIndex, g_strParams_2), g_strFormatInt5_3, &m_items[itemIndex].m_params[0],
                    &m_items[itemIndex].m_params[1], &m_items[itemIndex].m_params[2], &m_items[itemIndex].m_params[3],
                    &m_items[itemIndex].m_params[4]);
-            sscanf(goodsIdf.GetField(itemIndex, g_strWeight_3), g_strFormatInt_72, &m_items[itemIndex].m_weight);
+            sscanf(goodsIdf.FindField(itemIndex, g_strWeight_3), g_strFormatInt_72, &m_items[itemIndex].m_weight);
         }
         goodsIdf.Close();
         islandsIdf.Close();

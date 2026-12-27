@@ -154,7 +154,7 @@ int IDF::FindRecord(const char *field, const char *value)
     return -1;
 }
 
-const char *IDF::GetField(int index, const char *field)
+const char *IDF::FindField(int index, const char *field)
 {
     if (index >= m_recordCount)
         return 0;

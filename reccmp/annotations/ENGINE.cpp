@@ -12,13 +12,13 @@
 // Coverage-gap evidence (ref/rea/ida/ENGINE/coverage.json "before" gaps;
 // all are alignment fill, IDA body-split/tail fragments, or switch/pointer
 // tables between annotated bodies; none is a missing game function):
-//   0x401045 (43 B)   tail/alignment between ENGINE_IDF bodies 0x401000/0x401070
+//   0x401045 (43 B)   tail/alignment between IDF bodies 0x401000/0x401070
 //   0x401806 (74 B)   padding + IDA split around SetGamma 0x401810
 //   0x402348 (1032 B) switch tables + API_BASE_CON hidden vtable targets
 //                     (v47 0x4025b0, v48 0x402710) and body alignment
 //   0x408114 (1036 B) DirectDraw switch tables (0x408130..0x4084cf)
 //   0x40eb58 (56 B)   switch table before DrawFormattedText 0x40eb90
-//   0x4113b3 (253 B)  tail/alignment before ENGINE_IDF bodies 0x4113c0..
+//   0x4113b3 (253 B)  tail/alignment before IDF bodies 0x4113c0..
 //   0x411947 (41 B)   tail of IEngineApi scalar dtor + padding before 0x411970
 //   0x413587 (73 B)   LAYER switch table (0x4135ac is data, not a body)
 //   0x417ef9 (39 B)   padding/tail between ENGINE_MCI_VIDEO bodies
@@ -955,22 +955,22 @@
 // ?Save@G04_INI_FILE@@QAEHPAUENGINE_CONFIG@@@Z
 
 // FUNCTION: ENGINE 0x00411370 SYMBOL
-// ??0ENGINE_IDF@@QAE@XZ
+// ??0IDF@@QAE@XZ
 
 // FUNCTION: ENGINE 0x004113C0 SYMBOL
-// ??_EENGINE_IDF@@UAEPAXI@Z
+// ??_GIDF@@UAEPAXI@Z
 
 // FUNCTION: ENGINE 0x00411440 SYMBOL
-// ??1ENGINE_IDF@@UAE@XZ
+// ??1IDF@@UAE@XZ
 
 // FUNCTION: ENGINE 0x004114B0 SYMBOL
-// ?Open@ENGINE_IDF@@UAEHPBD@Z
+// ?Open@IDF@@UAEHPBD@Z
 
 // FUNCTION: ENGINE 0x00411580 SYMBOL
-// ?LoadIndex@ENGINE_IDF@@QAEHXZ
+// ?LoadIndex@IDF@@QAEHXZ
 
 // FUNCTION: ENGINE 0x00411650 SYMBOL
-// ?LoadRecord@ENGINE_IDF@@QAEHH@Z
+// ?LoadRecord@IDF@@QAEHH@Z
 
 // FUNCTION: ENGINE 0x00411830 SYMBOL
 // ??0LAYER@@QAE@XZ
@@ -1099,7 +1099,7 @@
 // ?SetLayerRange@LAYER@@QAEJJJ@Z
 
 // FUNCTION: ENGINE 0x00411D10 SYMBOL
-// ?Init@LAYER@@QAEHPAVENGINE_IDF@@JJ@Z
+// ?Init@LAYER@@QAEHPAVIDF@@JJ@Z
 
 // FUNCTION: ENGINE 0x00411D50 SYMBOL
 // ?SetLayerIndex@LAYER@@QAEXJ@Z
@@ -4402,7 +4402,7 @@ class ENGINE_BASE {};
 class ENGINE_FONT_MANAGER {};
 
 // VTABLE: ENGINE 0x004313C0
-class ENGINE_IDF {};
+class IDF {};
 
 // VTABLE: ENGINE 0x004315BC
 class ENGINE_SOUND_API {};

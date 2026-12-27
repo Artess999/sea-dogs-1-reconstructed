@@ -134,7 +134,7 @@ void CSGoods::Init()
         sscanf(g_path->GetString(g_strSGoods_19, g_strPositionShipOnBoard), g_strFormatInt_46, &m_xTovarOnBoard);
         m_xTovarOnBoard = (int)(m_xTovarOnBoard * g_scaleXBase);
 
-        STATUS_IDF idf;
+        IDF idf;
         idf.Open(g_strResourceWorldsGoodsIdf);
         m_goodCount = 0;
         int goodIndex = 0;

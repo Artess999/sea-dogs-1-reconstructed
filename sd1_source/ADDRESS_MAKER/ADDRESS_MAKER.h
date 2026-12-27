@@ -4,23 +4,18 @@
 #include <windows.h>
 #include <stdlib.h>
 #include "d_types.h"
-#include "idf.h"
+#include "idf_reader.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
+#include "quest_file.h"
 
 // vapi slot 0xB8: printf-style cdecl event, api as first stack argument.
 
 // vapi slot 0xB4: the five-argument cdecl command entry.
 
-// The 72-byte address blob sent with event 8000: a 64-byte place name and two
-// dwords (the selected list row and a spare field cleared by Init).
-struct ADDRESS_MAKER_DATA
-{
-    char text[0x40];  // +0x00
-    dword index;      // +0x40
-    dword spare;      // +0x44
-};
+// The 72-byte address blob sent with event 8000 uses the shared AREA_INFO
+// layout: a 64-byte place name and two dwords (selected row and spare).
 
 // ADDRESS_MAKER.dll: the teleport/address tool. Init creates a ws_list in an
 // xwindows child and fills the nine address types; picking the first row
@@ -60,7 +55,7 @@ public:
     char pad_0A8[4];            // +0x0A8
     long m_xwindowsHandle;      // +0x0AC xwindows handle
     dword m_echoEnabled;        // +0x0B0 echo 3010 flag
-    ADDRESS_MAKER_DATA m_data;  // +0x0B4 .. +0x0FB
+    AREA_INFO m_data;           // +0x0B4 .. +0x0FB
 };
 
 // One field of an islands_x.idf record: a 32-bit id, a 64-byte name and a
@@ -68,36 +63,5 @@ public:
 
 // The islands_x.idf reader used by LoadIslands: a local 0x222C0-byte object
 // with a 32-record read cache and an offset/id index.
-class IDF_FILE
-{
-public:
-    IDF_FILE();
-    virtual ~IDF_FILE();
-    virtual int Load(const char *fileName);
-
-    void Close();
-    dword ReadIndex();
-    BOOL ReadRecord(int index);
-    const char *GetField(int index, char *name);
-
-    dword unk_04;                 // +0x004 header dword 0
-    int m_count;                  // +0x008 record count
-    dword unk_0C;                 // +0x00C header dword 2
-    dword m_fieldCount;           // +0x010 current record field count
-    IDF_FIELD m_fields[32];       // +0x014 .. +0x1093 current record
-    dword m_cacheEnabled;         // +0x1094
-    long m_cacheCount;            // +0x1098
-    long m_cacheNext;             // +0x109C
-    dword m_cacheIndex[32];       // +0x10A0 .. +0x111F
-    IDF_CACHE_ENTRY m_cache[32];  // +0x1120 .. +0x2219F
-    HANDLE m_file;                // +0x221A0
-    long m_current;               // +0x221A4
-    dword unk_221A8;              // +0x221A8 (unused)
-    char m_filename[0x104];       // +0x221AC .. +0x222AF
-    dword *m_offsets;             // +0x222B0
-    dword *m_ids;                 // +0x222B4
-    dword unk_222B8;              // +0x222B8 (unused)
-    dword m_fieldIndex;           // +0x222BC last GetField match
-};
 
 #endif

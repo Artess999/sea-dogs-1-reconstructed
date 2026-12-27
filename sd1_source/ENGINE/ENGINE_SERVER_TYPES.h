@@ -14,7 +14,7 @@
 #include "d_types.h"
 #include "engine_config.h"
 #include "message.h"
-#include "idf.h"
+#include "idf_reader.h"
 #include "ENGINE_strings.h"
 #include "g01_api_base.h"
 #include "cvector.h"
@@ -36,34 +36,6 @@ class FontTexturePage;
 // ---------------------------------------------------------------------------
 // Indexed data file reader (embedded in SERVER at +0x0824).
 // ---------------------------------------------------------------------------
-class ENGINE_IDF
-{
-public:
-    ENGINE_IDF();
-    virtual ~ENGINE_IDF();
-    virtual int Open(const char *fileName);
-
-    int LoadIndex();
-    int LoadRecord(int index);
-
-    dword m_unk_04;               // +0x0004
-    dword m_recordCount;          // +0x0008
-    dword m_unk_0C;               // +0x000C
-    dword m_fieldCount;           // +0x0010
-    IDF_FIELD m_fields[32];       // +0x0014 .. +0x1093
-    int m_cacheEnabled;           // +0x1094
-    int m_cacheCount;             // +0x1098
-    int m_cacheNext;              // +0x109C
-    dword m_cacheIndices[32];     // +0x10A0 .. +0x111F
-    IDF_CACHE_ENTRY m_cache[32];  // +0x1120 .. +0x2219F
-    HANDLE m_file;                // +0x221A0
-    int m_cachedRecord;           // +0x221A4
-    dword m_unk_221A8;            // +0x221A8
-    char m_fileName[260];         // +0x221AC .. +0x222AF
-    dword *m_recordOffsets;       // +0x222B0
-    dword *m_recordKeys;          // +0x222B4
-    byte m_pad_222B8[8];          // +0x222B8 .. +0x222BF
-};
 
 // Small API object embedded in SERVER at +0x498F4.
 // Its virtual slots mirror the nine-slot Entity layout (see entity.h):
@@ -326,7 +298,7 @@ public:
         dword m_unk_0820;
     };
 
-    ENGINE_IDF m_idf;  // +0x0824..+0x22AE3 (0x222C0)
+    IDF m_idf;  // +0x0824..+0x22AE3 (0x222C0)
 
     union
     {

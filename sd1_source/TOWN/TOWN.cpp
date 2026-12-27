@@ -46,7 +46,7 @@ TOWN::~TOWN()
     if (g_shipyardWindow)
         delete static_cast<TWN_SHIPYARD *>(g_shipyardWindow);
     if (g_worldData)
-        delete static_cast<TWN_DATA *>(g_worldData);
+        delete static_cast<WORLD_DATA *>(g_worldData);
 }
 
 void __fastcall TWN_NoopCallback(void *)
@@ -110,7 +110,7 @@ dword TOWN::Init(void *apiArg)
     g_townPath->ReadKey(g_strCommon_5, g_strPath, g_pathPrefix);
     m_cursorImage = (dword)TWN_LoadImage(g_townPath->GetKey(g_strCommon_6, g_strCursor), g_pathPrefix);
 
-    g_worldData = new TWN_DATA;
+    g_worldData = new WORLD_DATA;
     g_worldData->CheckAll();
 
     g_townFont = new FONT(g_api, g_api2d);

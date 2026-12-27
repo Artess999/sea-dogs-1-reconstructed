@@ -19,96 +19,9 @@ class CANNON_SHIP;
 class CANNON_ENTITY;
 class CANNON_LIGHT;
 class CANNON;
-class CANNON_IDF;
-class CANNON_WORLD;
-
-// One cannon record of cannons.idf (0xAC bytes).
-
-// One nation record of nations.idf (0x10C bytes).
-
-// One island record of islands_x.idf (0x11C bytes).
-
-// One officer record of officer.idf (0x118 bytes).
-
-// One item record of items.idf (0xC4 bytes).
-
-// One skill record of skills.idf (0xCC bytes).
-
-// The large embedded IDF / world data object at CANNON + 0x158.
-class CANNON_IDF
-{
-public:
-    CANNON_IDF();
-    virtual ~CANNON_IDF();
-    virtual int Open(const char *filename);
-
-    void Close();
-    int LoadIndex();
-    int LoadRecord(int index);
-    int FindRecord(const char *field, const char *value);
-    const char *GetField(int index, const char *field);
-
-    dword m_header0;              // +0x004
-    int m_recordCount;            // +0x008
-    dword m_header2;              // +0x00C
-    dword m_fieldCount;           // +0x010
-    IDF_FIELD m_fields[32];       // +0x014 .. +0x1093
-    dword m_cacheEnabled;         // +0x1094
-    int m_cacheCount;             // +0x1098
-    int m_cacheNext;              // +0x109C
-    dword m_cacheIds[32];         // +0x10A0 .. +0x111F
-    IDF_CACHE_ENTRY m_cache[32];  // +0x1120 .. +0x2219F
-    HANDLE m_hFile;               // +0x221A0
-    dword m_currentRecord;        // +0x221A4
-    dword unk_221A8;              // +0x221A8
-    char m_filename[MAX_PATH];    // +0x221AC .. +0x222AF
-    dword *m_offsets;             // +0x222B0
-    dword *m_keys;                // +0x222B4
-    dword m_queryRecord;          // +0x222B8
-    int m_lastFieldIndex;         // +0x222BC
-};
 
 // Extended world data embedded in CANNON (starts at +0x158).
-class CANNON_WORLD
-{
-public:
-    CANNON_WORLD();
-    ~CANNON_WORLD();
-
-    inline const char *GetField(int index, const char *name);
-
-    int LoadShips();
-    int LoadCannons();
-    int LoadNations();
-    int LoadOfficers();
-    int LoadItems();
-    int LoadSkills();
-    int LoadIslands();
-    int FindSkill(const char *name);
-    void LoadAll();
-
-    CANNON_IDF m_idf;                    // +0x000 .. +0x222BF
-    GAME_SHIP m_ships[64];               // +0x222C0 .. +0x25ABF
-    int m_shipCount;                     // +0x25AC0
-    int m_maxShipClass;                  // +0x25AC4
-    byte pad_25AC8[0x5C];                // +0x25AC8 .. +0x25B23
-    int unk_25B24;                       // +0x25B24
-    GAME_CANNON m_cannons[32];           // +0x25B28 .. +0x270A7
-    int m_cannonCount;                   // +0x270A8
-    GAME_NATION m_nations[5];            // +0x270AC .. +0x275E7
-    int m_nationCount;                   // +0x275E8
-    GAME_ISLAND m_islands[48];           // +0x275EC .. +0x2AB2B
-    int m_islandCount;                   // +0x2AB2C
-    int unk_2AB30;                       // +0x2AB30
-    int unk_2AB34;                       // +0x2AB34
-    GAME_OFFICER m_officers[16];         // +0x2AB38 .. +0x2BCB7
-    int m_officerCount;                  // +0x2BCB8
-    GAME_ITEM m_items[128];              // +0x2BCBC .. +0x31EBB
-    int m_itemCount;                     // +0x31EBC
-    GAME_SKILL m_skills[32];             // +0x31EC0 .. +0x3383F
-    int m_skillCount;                    // +0x33840
-    char m_default[0x40];                // +0x33844 .. +0x33883
-};
+#include "world_data.h"
 
 // The key table returned by event 0xBD4.
 
@@ -386,7 +299,7 @@ public:
     void Fire();
     void AddLight(float x, float y, float z, float vx, float vy, float vz, float angle);
 
-    CANNON_WORLD m_world;                  // +0x158 .. +0x339DB
+    WORLD_DATA m_world;                    // +0x158 .. +0x339DB
     CANNON_LIGHT m_lights[4];              // +0x339DC .. +0x33A9B
     VAPI *m_api;                           // +0x33A9C
     VAPI_DISPATCH_OBJECT *m_dispatch;      // +0x33AA0

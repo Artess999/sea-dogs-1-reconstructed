@@ -4,145 +4,145 @@
 #include <string.h>
 #include "PLANE.h"
 
-PLANE_IDF::PLANE_IDF()
+IDF::IDF()
 {
-    m_groupCount = 0;
-    m_fileHandle = 0;
+    m_recordCount = 0;
+    m_hFile = 0;
     m_header2 = 0;
-    m_groupOffsets = 0;
-    m_groupKeys = 0;
-    m_lastGroup = -1;
+    m_offsets = 0;
+    m_keys = 0;
+    m_currentRecord = -1;
     m_cacheCount = 0;
-    m_cacheCursor = 0;
+    m_cacheNext = 0;
     m_cacheEnabled = 1;
 }
 
-PLANE_IDF::~PLANE_IDF()
+IDF::~IDF()
 {
-    if (m_fileHandle)
-        CloseHandle(m_fileHandle);
-    if (m_groupOffsets)
-        free(m_groupOffsets);
-    if (m_groupKeys)
-        free(m_groupKeys);
-    m_groupOffsets = 0;
-    m_groupKeys = 0;
-    m_fileHandle = 0;
+    if (m_hFile)
+        CloseHandle(m_hFile);
+    if (m_offsets)
+        free(m_offsets);
+    if (m_keys)
+        free(m_keys);
+    m_offsets = 0;
+    m_keys = 0;
+    m_hFile = 0;
     m_cacheCount = 0;
-    m_cacheCursor = 0;
+    m_cacheNext = 0;
 }
 
-void PLANE_IDF::Close()
+void IDF::Close()
 {
-    if (m_fileHandle)
-        CloseHandle(m_fileHandle);
-    if (m_groupOffsets)
-        free(m_groupOffsets);
-    if (m_groupKeys)
-        free(m_groupKeys);
-    m_groupOffsets = 0;
-    m_groupKeys = 0;
-    m_fileHandle = 0;
+    if (m_hFile)
+        CloseHandle(m_hFile);
+    if (m_offsets)
+        free(m_offsets);
+    if (m_keys)
+        free(m_keys);
+    m_offsets = 0;
+    m_keys = 0;
+    m_hFile = 0;
     m_cacheCount = 0;
-    m_cacheCursor = 0;
+    m_cacheNext = 0;
 }
 
-dword PLANE_IDF::Open(const char *fileName)
+BOOL IDF::Open(const char *fileName)
 {
-    m_fileHandle = CreateFileA(fileName, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
-    if (m_fileHandle == INVALID_HANDLE_VALUE)
+    m_hFile = CreateFileA(fileName, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
+    if (m_hFile == INVALID_HANDLE_VALUE)
         return 0;
-    if (!m_fileHandle)
+    if (!m_hFile)
         goto readFailed;
-    SetFilePointer(m_fileHandle, 0, 0, FILE_BEGIN);
+    SetFilePointer(m_hFile, 0, 0, FILE_BEGIN);
     DWORD bytesRead;
-    if (!ReadFile(m_fileHandle, &m_header0, 12, &bytesRead, 0))
+    if (!ReadFile(m_hFile, &m_header0, 12, &bytesRead, 0))
         goto readFailed;
     if (!LoadGroups())
         return 0;
     strcpy(m_filename, fileName);
-    m_lastGroup = -1;
+    m_currentRecord = -1;
     m_cacheCount = 0;
-    m_cacheCursor = 0;
+    m_cacheNext = 0;
     return 1;
 readFailed:
     return 0;
 }
 
-dword PLANE_IDF::LoadGroups()
+dword IDF::LoadGroups()
 {
     int i;
-    if (m_groupOffsets)
-        free(m_groupOffsets);
-    if (m_groupKeys)
-        free(m_groupKeys);
-    m_groupOffsets = (dword *)malloc(4 * m_groupCount);
-    if (!m_groupOffsets)
+    if (m_offsets)
+        free(m_offsets);
+    if (m_keys)
+        free(m_keys);
+    m_offsets = (dword *)malloc(4 * m_recordCount);
+    if (!m_offsets)
         return 0;
-    m_groupKeys = (dword *)malloc(4 * m_groupCount);
-    if (!m_groupKeys)
+    m_keys = (dword *)malloc(4 * m_recordCount);
+    if (!m_keys)
         return 0;
-    SetFilePointer(m_fileHandle, 12, 0, FILE_BEGIN);
+    SetFilePointer(m_hFile, 12, 0, FILE_BEGIN);
     dword offset = 12;
-    for (i = 0; i < (int)m_groupCount; ++i)
+    for (i = 0; i < (int)m_recordCount; ++i)
     {
-        m_groupOffsets[i] = offset;
+        m_offsets[i] = offset;
         LoadGroup(i);
-        dword recordCount = m_recordCount;
-        m_groupKeys[i] = m_records[0].m_key;
+        dword recordCount = m_fieldCount;
+        m_keys[i] = m_fields[0].id;
         offset += 132 * recordCount + 4;
-        SetFilePointer(m_fileHandle, offset, 0, FILE_BEGIN);
+        SetFilePointer(m_hFile, offset, 0, FILE_BEGIN);
     }
     return 1;
 }
 
-dword PLANE_IDF::LoadGroup(int index)
+dword IDF::LoadGroup(int index)
 {
-    if (!m_fileHandle)
+    if (!m_hFile)
         return 0;
-    if (index >= (int)m_groupCount)
+    if (index >= (int)m_recordCount)
         return 0;
-    if (!m_groupOffsets)
+    if (!m_offsets)
         return 0;
     if (m_cacheEnabled)
     {
         for (int cacheIndex = 0; cacheIndex < m_cacheCount; ++cacheIndex)
         {
-            if (m_cacheKeys[cacheIndex] == (dword)index)
+            if (m_cacheIds[cacheIndex] == (dword)index)
             {
-                m_recordCount = m_cacheSlots[cacheIndex].m_count;
-                memcpy(m_records, m_cacheSlots[cacheIndex].m_records, 132 * m_recordCount);
+                m_fieldCount = m_cache[cacheIndex].fieldCount;
+                memcpy(m_fields, m_cache[cacheIndex].fields, 132 * m_fieldCount);
                 return 1;
             }
         }
     }
-    SetFilePointer(m_fileHandle, m_groupOffsets[index], 0, FILE_BEGIN);
+    SetFilePointer(m_hFile, m_offsets[index], 0, FILE_BEGIN);
     DWORD bytesRead;
-    if (!ReadFile(m_fileHandle, &m_recordCount, 4, &bytesRead, 0))
+    if (!ReadFile(m_hFile, &m_fieldCount, 4, &bytesRead, 0))
         return 0;
-    if (m_recordCount > 0x20)
-        m_recordCount = 0x20;
-    if (!ReadFile(m_fileHandle, m_records, 132 * m_recordCount, &bytesRead, 0))
+    if (m_fieldCount > 0x20)
+        m_fieldCount = 0x20;
+    if (!ReadFile(m_hFile, m_fields, 132 * m_fieldCount, &bytesRead, 0))
         return 0;
-    m_lastGroup = index;
+    m_currentRecord = index;
     if (m_cacheEnabled)
     {
-        m_cacheSlots[m_cacheCursor].m_count = m_recordCount;
-        memcpy(m_cacheSlots[m_cacheCursor].m_records, m_records, 132 * m_recordCount);
-        m_cacheKeys[m_cacheCursor] = (dword)index;
+        m_cache[m_cacheNext].fieldCount = m_fieldCount;
+        memcpy(m_cache[m_cacheNext].fields, m_fields, 132 * m_fieldCount);
+        m_cacheIds[m_cacheNext] = (dword)index;
         if (m_cacheCount < 32)
             ++m_cacheCount;
-        ++m_cacheCursor;
-        if (m_cacheCursor >= 32)
-            m_cacheCursor = 0;
+        ++m_cacheNext;
+        if (m_cacheNext >= 32)
+            m_cacheNext = 0;
     }
     return 1;
 }
 
-int PLANE_IDF::HashLookup(const char *name)
+int IDF::HashLookup(const char *name)
 {
     int groupIndex;
-    if (!m_groupKeys)
+    if (!m_keys)
         return -1;
     dword hash = 0;
     int i = 0;
@@ -152,29 +152,29 @@ int PLANE_IDF::HashLookup(const char *name)
         hash += hash << i;
         ++i;
     }
-    int groupCount = (int)m_groupCount;
+    int groupCount = (int)m_recordCount;
     for (groupIndex = 0; groupIndex < groupCount; ++groupIndex)
     {
-        if (hash == m_groupKeys[groupIndex])
+        if (hash == m_keys[groupIndex])
             return groupIndex;
     }
     return -1;
 }
 
-char *PLANE_IDF::GetValue(int index, const char *key)
+char *IDF::GetValue(int index, const char *key)
 {
-    if (index >= (int)m_groupCount)
+    if (index >= (int)m_recordCount)
         return 0;
     if (index < 0)
         return 0;
     LoadGroup(index);
     unsigned recordIndex;
-    for (recordIndex = 0; recordIndex < m_recordCount; ++recordIndex)
+    for (recordIndex = 0; recordIndex < m_fieldCount; ++recordIndex)
     {
-        if (_strcmpi(key, m_records[recordIndex].m_name) == 0)
+        if (_strcmpi(key, m_fields[recordIndex].name) == 0)
         {
-            m_foundIndex = (int)recordIndex;
-            return m_records[recordIndex].m_value;
+            m_lastFieldIndex = (int)recordIndex;
+            return m_fields[recordIndex].value;
         }
     }
     return 0;

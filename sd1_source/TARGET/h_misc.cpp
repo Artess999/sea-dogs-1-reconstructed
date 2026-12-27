@@ -13,7 +13,7 @@ TARGET::~TARGET()
 }
 
 TARGET_DEFAULT Default;
-TARGET_DATA g_targetData;
+TARGET_WORLD_DATA g_targetData;
 dword g_textureFill;
 float g_scaleX;
 dword g_textureTube;

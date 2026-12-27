@@ -820,7 +820,7 @@ void LCORE::CheckQuests()
 {
     char dataBuffer[72];
     char name[256];
-    CORE_IDF idf;
+    IDF idf;
     CORE_Trace(this, g_questsCheckingTrace);
     for (int cmd = 0; cmd < 5; ++cmd)
     {

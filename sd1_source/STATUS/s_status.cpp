@@ -108,7 +108,7 @@ dword STATUS::Init(void *__api)
         const char *cursor = g_path->GetString(g_strCommon_1, g_strCursor);
         m_cursorImage = LoadCachedImage(cursor, g_texturePath);
 
-        g_data = new STATUS_DATA();
+        g_data = new WORLD_DATA();
         g_data->CheckAll();
 
         g_uiFont = new FONT(g_api, g_api2d);

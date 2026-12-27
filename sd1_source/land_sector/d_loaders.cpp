@@ -447,7 +447,7 @@ int LAND_SECTOR::LoadLocatinFile(char *name)
 {
     try
     {
-        LAND_SECTOR_IDF idfInfo;
+        IDF idfInfo;
         m_type2LocationCount = 0;
         m_type5to7LocationCount = 0;
         m_type3LocationCount = 0;
@@ -626,7 +626,7 @@ int LAND_SECTOR::CheckModelType(char *name)
 {
     try
     {
-        LAND_SECTOR_IDF idfInfo;
+        IDF idfInfo;
         char tailName[92];
         char pathBuf[92];
         int modelClass;
@@ -678,7 +678,7 @@ void LAND_SECTOR::LoadGoodsWeight()
     {
         memset(m_weights, 0, 0x200);
         memset(m_types, 0, 0x200);
-        LAND_SECTOR_IDF idf;
+        IDF idf;
         if (!idf.Open(g_strResourceWorldsGoodsIdf))
             return;
         {

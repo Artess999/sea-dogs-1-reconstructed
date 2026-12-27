@@ -6,7 +6,7 @@
 #include "d_types.h"
 #include "cvector.h"
 #include "game_data.h"
-#include "idf.h"
+#include "idf_reader.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -25,7 +25,7 @@ union TWN_WORD_FLOAT
 // A three-float direction/position helper. The module uses plain CVECTOR
 // storage for its trace points and for the effect-service position argument.
 
-#include "twn_idf.h"
+#include "idf_reader.h"
 
 // One entry of the 35-row animation table at +0x22428.
 struct TWN_ACTION
@@ -108,7 +108,7 @@ public:
     void SetQueue(int action1, int action2, int action3, int action4);
     void LoadActions(const char *filename);
 
-    TWN_IDF m_file;                             // +0x158 .. +0x22417
+    IDF m_file;                                 // +0x158 .. +0x22417
     VAPI *m_api;                                // +0x22418
     SERVICE *m_meshService;                     // +0x2241C
     GAME_TARGET *m_target;                      // +0x22420

@@ -5,11 +5,11 @@
 
 // Static constants from the shared IDF parser unit. They are not referenced
 // by this module's linked bodies but remain in the reference .data block.
-DT_IDF::DT_IDF()
+IDF::IDF()
 {
     m_recordCount = 0;
     m_hFile = 0;
-    unk_header2 = 0;
+    m_header2 = 0;
     m_offsets = 0;
     m_keys = 0;
     m_currentRecord = 0xFFFFFFFF;
@@ -18,7 +18,7 @@ DT_IDF::DT_IDF()
     m_cacheEnabled = 1;
 }
 
-DT_IDF::~DT_IDF()
+IDF::~IDF()
 {
     if (m_hFile)
         CloseHandle(m_hFile);
@@ -33,7 +33,7 @@ DT_IDF::~DT_IDF()
     m_cacheNext = 0;
 }
 
-void DT_IDF::Close()
+void IDF::Close()
 {
     if (m_hFile)
         CloseHandle(m_hFile);
@@ -48,7 +48,7 @@ void DT_IDF::Close()
     m_cacheNext = 0;
 }
 
-BOOL DT_IDF::Open(const char *filename)
+BOOL IDF::Open(const char *filename)
 {
     m_hFile = CreateFileA(filename, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (m_hFile == INVALID_HANDLE_VALUE)
@@ -58,7 +58,7 @@ BOOL DT_IDF::Open(const char *filename)
 
     SetFilePointer(m_hFile, 0, NULL, FILE_BEGIN);
     DWORD bytesRead;
-    if (!ReadFile(m_hFile, &unk_header0, 12, &bytesRead, NULL))
+    if (!ReadFile(m_hFile, &m_header0, 12, &bytesRead, NULL))
         goto fail;
     if (!LoadIndex())
         return 0;
@@ -73,7 +73,7 @@ fail:
     return 0;
 }
 
-BOOL DT_IDF::LoadIndex()
+BOOL IDF::LoadIndex()
 {
     if (m_offsets)
         free(m_offsets);
@@ -100,7 +100,7 @@ BOOL DT_IDF::LoadIndex()
     return 1;
 }
 
-BOOL DT_IDF::LoadRecord(int index)
+BOOL IDF::LoadRecord(int index)
 {
     if (!m_hFile)
         return 0;
@@ -146,7 +146,7 @@ BOOL DT_IDF::LoadRecord(int index)
     return 1;
 }
 
-int DT_IDF::FindRecord(const char *name)
+int IDF::FindRecord(const char *name)
 {
     if (!m_keys)
         return -1;
@@ -168,7 +168,7 @@ int DT_IDF::FindRecord(const char *name)
     return -1;
 }
 
-const char *DT_IDF::FindField(int record, const char *fieldName)
+const char *IDF::FindField(int record, const char *fieldName)
 {
     if (record >= m_recordCount)
         return 0;

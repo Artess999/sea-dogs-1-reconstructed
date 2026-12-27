@@ -113,8 +113,8 @@ public:
 };
 
 class LOCALIZED_PATH;
-class MenuIdf;
-class MenuWorld;
+class IDF;
+class WORLD_DATA;
 class Menu2D;
 class FONT;
 class MenuControl;
@@ -167,7 +167,7 @@ extern MainMenuWindow *g_mainMenuWindow;
 extern MessageBoxWindow *g_messageBoxWindow;
 extern OptionsWindow *g_optionsWindow;
 extern SaveGameWindow *g_saveGameWindow;
-extern MenuWorld *g_menuWorld;
+extern WORLD_DATA *g_menuWorld;
 
 extern MenuWindowBase *g_screenWindows[7];
 

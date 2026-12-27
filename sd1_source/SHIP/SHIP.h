@@ -13,7 +13,7 @@
 #define CVECTOR_OUT_OF_LINE
 #include "cvector.h"
 #undef CVECTOR_OUT_OF_LINE
-#include "idf.h"
+#include "idf_reader.h"
 #include "player_types.h"
 #include "log.h"
 #include "entity.h"
@@ -41,39 +41,6 @@ CVECTOR *__fastcall VecDivide(CVECTOR *out, const CVECTOR *in, float scale);
 // ---------------------------------------------------------------------------
 
 const char *__fastcall SHIP_FindDelimiter(const char *text, const char *delim);
-
-class SHIP_IDF
-{
-public:
-    SHIP_IDF();
-    virtual ~SHIP_IDF();
-    virtual int Open(const char *fileName);
-
-    void Close();
-    int LoadIndex();
-    int LoadRecord(int index);
-    int FindRecord(const char *fieldName, const char *fieldValue);
-    const char *GetField(int index, const char *fieldName);
-
-    dword unk_header04;           // +0x0004
-    dword m_recordCount;          // +0x0008
-    dword unk_header0C;           // +0x000C
-    dword m_fieldCount;           // +0x0010
-    IDF_FIELD m_fields[32];       // +0x0014 .. +0x1093
-    int m_cacheEnabled;           // +0x1094
-    int m_cacheCount;             // +0x1098
-    int m_cacheNext;              // +0x109C
-    dword m_cacheIndices[32];     // +0x10A0 .. +0x111F
-    IDF_CACHE_ENTRY m_cache[32];  // +0x1120 .. +0x2219F
-    HANDLE m_file;                // +0x221A0
-    int m_cachedRecord;           // +0x221A4
-    dword unk_221A8;              // +0x221A8
-    char m_fileName[260];         // +0x221AC .. +0x222AF
-    dword *m_recordOffsets;       // +0x222B0
-    dword *m_recordKeys;          // +0x222B4
-    dword m_queryRecord;          // +0x222B8
-    dword m_queryField;           // +0x222BC
-};
 
 // ---------------------------------------------------------------------------
 // Game player/ship object reached through the SHIP +0x50 field and the main
@@ -347,7 +314,7 @@ public:
     SHIP_ENTRY *m_entries;        // +0x4AD4
     int m_entryCount;             // +0x4AD8
     int m_cannonId;               // +0x4ADC
-    SHIP_IDF m_idf;               // +0x4AE0 .. +0x26D9F
+    IDF m_idf;                    // +0x4AE0 .. +0x26D9F
     dword unk_26DA0;              // +0x26DA0
     float m_waveSamples[20];      // +0x26DA4 .. +0x26DF3
     float m_wakeLeftScore;        // +0x26DF4

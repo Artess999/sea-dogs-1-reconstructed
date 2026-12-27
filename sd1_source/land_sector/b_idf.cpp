@@ -3,7 +3,7 @@
 #include <string.h>
 #include "LAND_SECTOR.h"
 
-LAND_SECTOR_IDF::LAND_SECTOR_IDF()
+IDF::IDF()
 {
     m_recordCount = 0;
     m_hFile = 0;
@@ -16,7 +16,7 @@ LAND_SECTOR_IDF::LAND_SECTOR_IDF()
     m_cacheEnabled = 1;
 }
 
-LAND_SECTOR_IDF::~LAND_SECTOR_IDF()
+IDF::~IDF()
 {
     if (m_hFile)
         CloseHandle(m_hFile);
@@ -31,7 +31,7 @@ LAND_SECTOR_IDF::~LAND_SECTOR_IDF()
     m_cacheNext = 0;
 }
 
-BOOL LAND_SECTOR_IDF::Open(const char *filename)
+BOOL IDF::Open(const char *filename)
 {
     m_hFile = CreateFileA(filename, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (m_hFile == INVALID_HANDLE_VALUE)
@@ -56,7 +56,7 @@ fail:
     return 0;
 }
 
-void LAND_SECTOR_IDF::Close()
+void IDF::Close()
 {
     if (m_hFile)
         CloseHandle(m_hFile);
@@ -71,7 +71,7 @@ void LAND_SECTOR_IDF::Close()
     m_cacheNext = 0;
 }
 
-BOOL LAND_SECTOR_IDF::LoadIndex()
+BOOL IDF::LoadIndex()
 {
     if (m_offsets)
         free(m_offsets);
@@ -98,7 +98,7 @@ BOOL LAND_SECTOR_IDF::LoadIndex()
     return 1;
 }
 
-BOOL LAND_SECTOR_IDF::LoadRecord(int index)
+BOOL IDF::LoadRecord(int index)
 {
     if (!m_hFile)
         return 0;
@@ -144,9 +144,9 @@ BOOL LAND_SECTOR_IDF::LoadRecord(int index)
     return 1;
 }
 
-int LAND_SECTOR_IDF::FindRecord(const char *fieldName, const char *value)
+int IDF::FindRecord(const char *fieldName, const char *value)
 {
-    m_foundRecord = 0;
+    m_lastFindRecord = 0;
     for (dword recordIndex = 0; recordIndex < (dword)m_recordCount; ++recordIndex)
     {
         LoadRecord((int)recordIndex);
@@ -154,7 +154,7 @@ int LAND_SECTOR_IDF::FindRecord(const char *fieldName, const char *value)
         {
             if (_strcmpi(fieldName, m_fields[fieldIndex].name) == 0 && _strcmpi(m_fields[fieldIndex].value, value) == 0)
             {
-                m_foundRecord = recordIndex;
+                m_lastFindRecord = recordIndex;
                 return (int)recordIndex;
             }
         }
@@ -162,7 +162,7 @@ int LAND_SECTOR_IDF::FindRecord(const char *fieldName, const char *value)
     return -1;
 }
 
-const char *LAND_SECTOR_IDF::FindField(int record, const char *fieldName)
+const char *IDF::FindField(int record, const char *fieldName)
 {
     if (record >= m_recordCount)
         return 0;

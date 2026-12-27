@@ -31,7 +31,7 @@ dword g_screenRight = 0;
 dword g_screenBottom = 0;
 dword g_shadowImage = 0;
 dword g_whiteImage = 0;
-RansackWorld *g_worldData = 0;
+WORLD_DATA *g_worldData = 0;
 
 dword g_activeScreen = 0;
 dword g_frameImages[32][8] = {0};

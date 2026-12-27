@@ -8,7 +8,7 @@
 #include <string.h>
 #include <math.h>
 #include "d_types.h"
-#include "idf.h"
+#include "idf_reader.h"
 #include "entity.h"
 #include "engine_views.h"
 #include "message.h"
@@ -60,38 +60,6 @@ enum MAN_CONTROL_SLOT
     MAN_CONTROL_SLOT_ACTION = 27,
     MAN_CONTROL_SLOT_TURN_LEFT = 38,
     MAN_CONTROL_SLOT_TURN_RIGHT = 39
-};
-
-class MAN_IDF
-{
-public:
-    MAN_IDF();
-    virtual ~MAN_IDF();
-    virtual BOOL Open(const char *filename);
-
-    void Close();
-    BOOL LoadIndex();
-    BOOL LoadRecord(int index);
-    const char *FindField(int record, const char *fieldName);
-
-    dword m_header0;              // +0x0004
-    int m_recordCount;            // +0x0008
-    dword m_header2;              // +0x000C
-    dword m_fieldCount;           // +0x0010
-    IDF_FIELD m_fields[32];       // +0x0014 .. +0x1093
-    dword m_cacheEnabled;         // +0x1094
-    int m_cacheCount;             // +0x1098
-    int m_cacheNext;              // +0x109C
-    dword m_cacheIds[32];         // +0x10A0 .. +0x111F
-    IDF_CACHE_ENTRY m_cache[32];  // +0x1120 .. +0x2219F
-    HANDLE m_hFile;               // +0x221A0
-    dword m_currentRecord;        // +0x221A4
-    dword unk_221A8;              // +0x221A8
-    char m_filename[MAX_PATH];    // +0x221AC .. +0x222AF
-    dword *m_offsets;             // +0x222B0
-    dword *m_keys;                // +0x222B4
-    dword unk_222B8;              // +0x222B8
-    int m_lastFieldIndex;         // +0x222BC
 };
 
 // ---------------------------------------------------------------------------
@@ -177,7 +145,7 @@ public:
     void LoadActions(const char *filename);
     void LoadSnd(const char *name);
 
-    MAN_IDF m_idf;  // +0x0170 .. +0x2242F
+    IDF m_idf;  // +0x0170 .. +0x2242F
 
     dword unk_22430;            // +0x22430
     dword unk_22434;            // +0x22434

@@ -430,7 +430,7 @@ void TWN_FONTOMS::LoadActions(const char *filename)
                                            "0"};
 
     int record;
-    TWN_IDF *file = &m_file;
+    IDF *file = &m_file;
     if (file->Open(filename))
     {
         record = 0;

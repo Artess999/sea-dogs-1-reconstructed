@@ -15,7 +15,7 @@ static void __fastcall SetString(char *dst, const char *src)
     }
 }
 
-int FantomsData::CheckShips()
+int WORLD_DATA::CheckShips()
 {
     m_maxShipClass = -1;
 
@@ -32,26 +32,26 @@ int FantomsData::CheckShips()
         if (!m_idf.FindField(m_shipCount, "class"))
             break;
 
-        sscanf(Field(m_shipCount, "class"), "%d", &ship->m_class);
-        sscanf(Field(m_shipCount, "name"), "%d", &ship->m_nameId);
+        sscanf(GetField(m_shipCount, "class"), "%d", &ship->m_class);
+        sscanf(GetField(m_shipCount, "name"), "%d", &ship->m_nameId);
         SetString(ship->m_type, m_idf.FindField(m_shipCount, "type"));
-        sscanf(Field(m_shipCount, "capacity"), "%d", &ship->m_capacity);
-        sscanf(Field(m_shipCount, "maxcrew"), "%d", &ship->m_maxcrew);
-        sscanf(Field(m_shipCount, "mincrew"), "%d", &ship->m_mincrew);
-        sscanf(Field(m_shipCount, "length"), "%d", &ship->m_length);
-        sscanf(Field(m_shipCount, "speedrate"), "%f", &ship->m_speedrate);
-        sscanf(Field(m_shipCount, "turnrate"), "%f", &ship->m_turnrate);
-        sscanf(Field(m_shipCount, "hitpoint"), "%d", &ship->m_hitpoint);
-        sscanf(Field(m_shipCount, "draft"), "%d,%d", &ship->m_draft[0], &ship->m_draft[1]);
-        sscanf(Field(m_shipCount, "damagemin"), "%d", &ship->m_damagemin);
-        sscanf(Field(m_shipCount, "cannonback"), "%d,%d,%d", &ship->m_cannonback[0], &ship->m_cannonback[1],
+        sscanf(GetField(m_shipCount, "capacity"), "%d", &ship->m_capacity);
+        sscanf(GetField(m_shipCount, "maxcrew"), "%d", &ship->m_maxcrew);
+        sscanf(GetField(m_shipCount, "mincrew"), "%d", &ship->m_mincrew);
+        sscanf(GetField(m_shipCount, "length"), "%d", &ship->m_length);
+        sscanf(GetField(m_shipCount, "speedrate"), "%f", &ship->m_speedrate);
+        sscanf(GetField(m_shipCount, "turnrate"), "%f", &ship->m_turnrate);
+        sscanf(GetField(m_shipCount, "hitpoint"), "%d", &ship->m_hitpoint);
+        sscanf(GetField(m_shipCount, "draft"), "%d,%d", &ship->m_draft[0], &ship->m_draft[1]);
+        sscanf(GetField(m_shipCount, "damagemin"), "%d", &ship->m_damagemin);
+        sscanf(GetField(m_shipCount, "cannonback"), "%d,%d,%d", &ship->m_cannonback[0], &ship->m_cannonback[1],
                &ship->m_cannonback[2]);
-        sscanf(Field(m_shipCount, "cannonforward"), "%d", &ship->m_cannonforward);
-        sscanf(Field(m_shipCount, "cannonstotal"), "%d", &ship->m_cannonstotal);
-        sscanf(Field(m_shipCount, "buyprice"), "%d", &ship->m_buyprice);
-        sscanf(Field(m_shipCount, "sellprice"), "%d", &ship->m_sellprice);
-        sscanf(Field(m_shipCount, "weapon_type"), "%d", &ship->m_weaponType);
-        sscanf(Field(m_shipCount, "deckcannons"), "%d,%d,%d", &ship->m_deckcannons[0], &ship->m_deckcannons[1],
+        sscanf(GetField(m_shipCount, "cannonforward"), "%d", &ship->m_cannonforward);
+        sscanf(GetField(m_shipCount, "cannonstotal"), "%d", &ship->m_cannonstotal);
+        sscanf(GetField(m_shipCount, "buyprice"), "%d", &ship->m_buyprice);
+        sscanf(GetField(m_shipCount, "sellprice"), "%d", &ship->m_sellprice);
+        sscanf(GetField(m_shipCount, "weapon_type"), "%d", &ship->m_weaponType);
+        sscanf(GetField(m_shipCount, "deckcannons"), "%d,%d,%d", &ship->m_deckcannons[0], &ship->m_deckcannons[1],
                &ship->m_deckcannons[2]);
         SetString(ship->m_filename, m_idf.FindField(m_shipCount, "filename"));
 
@@ -71,7 +71,7 @@ int FantomsData::CheckShips()
     return m_shipCount;
 }
 
-int FantomsData::CheckCannons()
+int WORLD_DATA::CheckCannons()
 {
     if (!m_idf.Open("RESOURCE\\WORLDS\\cannons.idf"))
         return 0;
@@ -87,13 +87,13 @@ int FantomsData::CheckCannons()
             break;
 
         SetString(cannon->m_name, name);
-        SetString(cannon->m_filename, Field(m_cannonCount, "filename"));
-        sscanf(Field(m_cannonCount, "firerange"), "%d", &cannon->m_firerange);
-        sscanf(Field(m_cannonCount, "damage"), "%f", &cannon->m_damage);
-        sscanf(Field(m_cannonCount, "reloadtime"), "%d", &cannon->m_reloadtime);
-        sscanf(Field(m_cannonCount, "weight"), "%d", &cannon->m_weight);
-        sscanf(Field(m_cannonCount, "price"), "%d", &cannon->m_price);
-        sscanf(Field(m_cannonCount, "params"), "%d,%d,%d,%d,%d", &cannon->m_params[0], &cannon->m_params[1],
+        SetString(cannon->m_filename, GetField(m_cannonCount, "filename"));
+        sscanf(GetField(m_cannonCount, "firerange"), "%d", &cannon->m_firerange);
+        sscanf(GetField(m_cannonCount, "damage"), "%f", &cannon->m_damage);
+        sscanf(GetField(m_cannonCount, "reloadtime"), "%d", &cannon->m_reloadtime);
+        sscanf(GetField(m_cannonCount, "weight"), "%d", &cannon->m_weight);
+        sscanf(GetField(m_cannonCount, "price"), "%d", &cannon->m_price);
+        sscanf(GetField(m_cannonCount, "params"), "%d,%d,%d,%d,%d", &cannon->m_params[0], &cannon->m_params[1],
                &cannon->m_params[2], &cannon->m_params[3], &cannon->m_params[4]);
         SetString(cannon->m_filename, m_idf.FindField(m_cannonCount, "filename"));
         ++m_cannonCount;
@@ -103,7 +103,7 @@ int FantomsData::CheckCannons()
     return m_cannonCount;
 }
 
-int CheckShells(FantomsData *data)
+int CheckShells(WORLD_DATA *data)
 {
     char name[0x40];
     int value;
@@ -113,22 +113,22 @@ int CheckShells(FantomsData *data)
     {
         if (!data->m_idf.FindField(recordIndex, "shelltypes"))
             break;
-        sscanf(data->Field(recordIndex, "class"), "%d", &value);
+        sscanf(data->GetField(recordIndex, "class"), "%d", &value);
         sprintf(name, "shell%d", value);
-        sscanf(data->Field(recordIndex, "hull"), "%d", &value);
-        sscanf(data->Field(recordIndex, "rigging"), "%d", &value);
-        sscanf(data->Field(recordIndex, "crew"), "%d", &value);
-        sscanf(data->Field(recordIndex, "weight"), "%d", &value);
-        sscanf(data->Field(recordIndex, "buy"), "%d", &value);
-        sscanf(data->Field(recordIndex, "sell"), "%d", &value);
-        sscanf(data->Field(recordIndex, "rangeadjust"), "%d", &value);
+        sscanf(data->GetField(recordIndex, "hull"), "%d", &value);
+        sscanf(data->GetField(recordIndex, "rigging"), "%d", &value);
+        sscanf(data->GetField(recordIndex, "crew"), "%d", &value);
+        sscanf(data->GetField(recordIndex, "weight"), "%d", &value);
+        sscanf(data->GetField(recordIndex, "buy"), "%d", &value);
+        sscanf(data->GetField(recordIndex, "sell"), "%d", &value);
+        sscanf(data->GetField(recordIndex, "rangeadjust"), "%d", &value);
         data->m_idf.FindField(recordIndex, "filename");
     }
     data->m_idf.Close();
     return 0;
 }
 
-int FantomsData::CheckNations()
+int WORLD_DATA::CheckNations()
 {
     if (!m_idf.Open("RESOURCE\\WORLDS\\nations.idf"))
         return 0;
@@ -153,7 +153,7 @@ int FantomsData::CheckNations()
     return m_nationCount;
 }
 
-int CheckCrew(FantomsData *data)
+int CheckCrew(WORLD_DATA *data)
 {
     char name[0x40];
     int value;
@@ -163,15 +163,15 @@ int CheckCrew(FantomsData *data)
     {
         if (!data->m_idf.FindField(recordIndex, "crewtypes"))
             break;
-        sscanf(data->Field(recordIndex, "class"), "%d", &value);
+        sscanf(data->GetField(recordIndex, "class"), "%d", &value);
         sprintf(name, "crew%d", value);
-        sscanf(data->Field(recordIndex, "buy"), "%d", &value);
+        sscanf(data->GetField(recordIndex, "buy"), "%d", &value);
     }
     data->m_idf.Close();
     return 0;
 }
 
-int FantomsData::CheckOfficers()
+int WORLD_DATA::CheckOfficers()
 {
     if (!m_idf.Open("RESOURCE\\WORLDS\\officer.idf"))
         return 0;
@@ -188,15 +188,15 @@ int FantomsData::CheckOfficers()
             break;
 
         SetString(officer->m_name, name);
-        sscanf(Field(m_officerCount, "class"), "%d", &officer->m_class);
-        sscanf(Field(m_officerCount, "shipclass"), "%d", &officer->m_shipclass);
-        sscanf(Field(m_officerCount, "gradation"), "%d", &officer->m_gradation);
-        sscanf(Field(m_officerCount, "min"), "%d", &officer->m_min);
-        sscanf(Field(m_officerCount, "max"), "%d", &officer->m_max);
-        sscanf(Field(m_officerCount, "Salary"), "%d", &officer->m_salary);
+        sscanf(GetField(m_officerCount, "class"), "%d", &officer->m_class);
+        sscanf(GetField(m_officerCount, "shipclass"), "%d", &officer->m_shipclass);
+        sscanf(GetField(m_officerCount, "gradation"), "%d", &officer->m_gradation);
+        sscanf(GetField(m_officerCount, "min"), "%d", &officer->m_min);
+        sscanf(GetField(m_officerCount, "max"), "%d", &officer->m_max);
+        sscanf(GetField(m_officerCount, "Salary"), "%d", &officer->m_salary);
         SetString(officer->m_text, m_idf.FindField(m_officerCount, "text"));
         SetString(officer->m_noExitsText, m_idf.FindField(m_officerCount, "no_exits_text"));
-        sscanf(Field(m_officerCount, "filename"), "%s", officer->m_filename);
+        sscanf(GetField(m_officerCount, "filename"), "%s", officer->m_filename);
         ++m_officerCount;
     }
 

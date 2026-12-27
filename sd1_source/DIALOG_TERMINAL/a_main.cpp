@@ -234,7 +234,7 @@ void DIALOG_TERMINAL::Layout(float slide)
 
 dword DIALOG_TERMINAL::Init(void *api_)
 {
-    DT_IDF idf;
+    IDF idf;
     char texturePath[256];
     char glyphText[256];
     int fontLineHeight;

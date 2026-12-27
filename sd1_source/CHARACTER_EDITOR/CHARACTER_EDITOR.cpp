@@ -378,7 +378,7 @@ int CHARACTER_EDITOR::BuildFields(int update)
 
         if (i == 9)
         {
-            wsprintfA(buf, g_formatAddress, m_islandInfo.m_value, m_islandInfo.m_name);
+            wsprintfA(buf, g_formatAddress, m_islandInfo.value, m_islandInfo.name);
             (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38B, m_valueHandles[i], m_id, g_fmtS_valueText, strlen(buf) + 1,
                                           buf);
         }
@@ -526,12 +526,12 @@ int CHARACTER_EDITOR::ShowNations()
                                   g_titleNationsData);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38A, m_rightList, m_id, g_fmtLL_nations, m_id, m_api);
 
-    CHARACTER_IDF idf;
+    IDF idf;
     if (idf.Open(g_pathNationsShow))
     {
         for (int i = 0; i < idf.m_recordCount; ++i)
         {
-            const char *name = idf.GetField(i, g_fieldNameNationsShow);
+            const char *name = idf.FindField(i, g_fieldNameNationsShow);
             if (name)
             {
                 (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38B, m_rightList, m_id, g_fmtS_nationsItem, strlen(name) + 1,
@@ -556,12 +556,12 @@ int CHARACTER_EDITOR::ShowRelations()
                                   strlen(g_titleRelationsLen) + 1, g_titleRelationsData);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38A, m_rightList, m_id, g_fmtLL_relations, m_id, m_api);
 
-    CHARACTER_IDF idf;
+    IDF idf;
     if (idf.Open(g_pathRelationsShow))
     {
         for (int i = 0; i < idf.m_recordCount; ++i)
         {
-            const char *name = idf.GetField(i, g_fieldNameRelationsShow);
+            const char *name = idf.FindField(i, g_fieldNameRelationsShow);
             if (name)
             {
                 (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38B, m_rightList, m_id, g_fmtS_relationsItem, strlen(name) + 1,
@@ -575,7 +575,7 @@ int CHARACTER_EDITOR::ShowRelations()
 
 dword CHARACTER_EDITOR::SaveCharacter()
 {
-    CHARACTER_IDF idf;
+    IDF idf;
 
     char *valuePtr = m_values[0];
     long *handlePtr = m_valueHandles;
@@ -671,7 +671,7 @@ dword CHARACTER_EDITOR::SaveCharacter()
 
 dword CHARACTER_EDITOR::LoadCharacter(const char *name)
 {
-    CHARACTER_IDF idf;
+    IDF idf;
     char FileName[256];
     wsprintfA(FileName, g_formatLoadCharacter, name);
 
@@ -708,14 +708,14 @@ dword CHARACTER_EDITOR::LoadCharacter(const char *name)
 
     if (idf.Open(g_pathNationsLoad))
     {
-        const char *nation = idf.GetField(g_characterData.m_body.m_nation, g_nameLoadNation);
+        const char *nation = idf.FindField(g_characterData.m_body.m_nation, g_nameLoadNation);
         if (nation)
             strcpy(m_values[2], nation);
         idf.Close();
     }
     if (idf.Open(g_pathRelationsLoad))
     {
-        const char *relation = idf.GetField(g_characterData.m_body.m_relation, g_nameLoadRelation);
+        const char *relation = idf.FindField(g_characterData.m_body.m_relation, g_nameLoadRelation);
         if (relation)
             strcpy(m_values[3], relation);
         idf.Close();
@@ -728,7 +728,7 @@ dword CHARACTER_EDITOR::LoadCharacter(const char *name)
     }
 
     char buf[256];
-    wsprintfA(buf, g_formatAddressLoad, m_islandInfo.m_value, m_islandInfo.m_name);
+    wsprintfA(buf, g_formatAddressLoad, m_islandInfo.value, m_islandInfo.name);
     strcpy(m_values[9], buf);
 
     dword type = g_characterData.m_body.m_type;

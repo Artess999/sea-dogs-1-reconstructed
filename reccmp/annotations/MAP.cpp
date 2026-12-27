@@ -1650,34 +1650,34 @@ class CScrollBar {};
 // ?GetSkill@MAP_PLAYER@@QAEHH@Z
 
 // FUNCTION: MAP 0x1000BB80 SYMBOL
-// ??0WorldData@@QAE@XZ
+// ??0WORLD_DATA@@QAE@XZ
 
 // FUNCTION: MAP 0x1000BBC0 SYMBOL
-// ??1WorldData@@QAE@XZ
+// ??1WORLD_DATA@@QAE@XZ
 
 // FUNCTION: MAP 0x1000BBD0 SYMBOL
-// ?LoadShips@WorldData@@QAEHXZ
+// ?LoadShips@WORLD_DATA@@QAEHXZ
 
 // FUNCTION: MAP 0x1000C330 SYMBOL
-// ?LoadCannons@WorldData@@QAEHXZ
+// ?LoadCannons@WORLD_DATA@@QAEHXZ
 
 // FUNCTION: MAP 0x1000C690 SYMBOL
-// ?LoadNations@WorldData@@QAEHXZ
+// ?LoadNations@WORLD_DATA@@QAEHXZ
 
 // FUNCTION: MAP 0x1000C810 SYMBOL
-// ?LoadOfficers@WorldData@@QAEHXZ
+// ?LoadOfficers@WORLD_DATA@@QAEHXZ
 
 // FUNCTION: MAP 0x1000CB90 SYMBOL
-// ?LoadItems@WorldData@@QAEHXZ
+// ?LoadItems@WORLD_DATA@@QAEHXZ
 
 // FUNCTION: MAP 0x1000CD00 SYMBOL
-// ?LoadSkills@WorldData@@QAEHXZ
+// ?LoadSkills@WORLD_DATA@@QAEHXZ
 
 // FUNCTION: MAP 0x1000CF40 SYMBOL
-// ?LoadIslands@WorldData@@QAEHXZ
+// ?LoadIslands@WORLD_DATA@@QAEHXZ
 
 // FUNCTION: MAP 0x1000D270 SYMBOL
-// ?LoadAll@WorldData@@QAEXXZ
+// ?LoadAll@WORLD_DATA@@QAEXXZ
 
 // FUNCTION: MAP 0x1000D300 SYMBOL
 // ??0CControl@@QAE@XZ
@@ -2013,7 +2013,7 @@ int g_highlightTexture;
 // GLOBAL: MAP 0x100207D0
 int g_cursorTex[9];
 // GLOBAL: MAP 0x10020810
-WorldData g_worldData;
+WORLD_DATA g_worldData;
 // GLOBAL: MAP 0x10054094
 int g_cursorOffsetX;
 // GLOBAL: MAP 0x10054098

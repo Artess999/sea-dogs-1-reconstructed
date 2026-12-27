@@ -32,7 +32,7 @@ API2D *g_api2d = 0;                    // 0x10025EC8
 LOG *g_log = 0;                        // 0x10025638
 FONT *g_uiFont = 0;                    // 0x10025EDC
 LOCALIZED_PATH *g_path = 0;            // 0x10025EBC
-STATUS_DATA *g_data = 0;               // 0x1002451C
+WORLD_DATA *g_data = 0;                // 0x1002451C
 STATUS_PLAYER *g_player = 0;           // 0x10025EF4
 STATUS_UI_MANAGER g_ui;                // 0x100242C8
 API2D *g_api2dGlobal = 0;              // 0x100486C4

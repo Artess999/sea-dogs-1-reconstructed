@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "d_types.h"
+#include "idf_reader.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -126,53 +127,10 @@ struct PLANE_COMMAND_BLOCK
     byte unk_08[0xE0];  // +0x08 .. +0xE7
 };
 
-struct PLANE_IDF_RECORD
-{
-    dword m_key;       // +0x00 group key/hash
-    char m_name[64];   // +0x04
-    char m_value[64];  // +0x44
-};
 
-struct PLANE_IDF_CACHE_SLOT
-{
-    dword m_count;                   // +0x00
-    PLANE_IDF_RECORD m_records[32];  // +0x04
-};
 
 // IDF reader for the cannon and goods definition files. The object is
 // 0x222C0 bytes.
-class PLANE_IDF
-{
-public:
-    PLANE_IDF();
-    virtual ~PLANE_IDF();
-    virtual dword Open(const char *fileName);
-
-    void Close();
-    dword LoadGroups();
-    dword LoadGroup(int index);
-    int HashLookup(const char *name);
-    char *GetValue(int index, const char *key);
-
-    dword m_header0;                        // +0x004 first header dword
-    dword m_groupCount;                     // +0x008 group count from file header
-    dword m_header2;                        // +0x00C third header dword
-    dword m_recordCount;                    // +0x010 loaded group record count (max 32)
-    PLANE_IDF_RECORD m_records[32];         // +0x014 .. +0x1093
-    dword m_cacheEnabled;                   // +0x1094
-    int m_cacheCount;                       // +0x1098
-    int m_cacheCursor;                      // +0x109C
-    dword m_cacheKeys[32];                  // +0x10A0 .. +0x111F
-    PLANE_IDF_CACHE_SLOT m_cacheSlots[32];  // +0x1120 .. +0x2219F
-    HANDLE m_fileHandle;                    // +0x221A0
-    int m_lastGroup;                        // +0x221A4
-    dword unk_221A8;                        // +0x221A8
-    char m_filename[260];                   // +0x221AC .. +0x222AF
-    dword *m_groupOffsets;                  // +0x222B0
-    dword *m_groupKeys;                     // +0x222B4
-    dword unk_222B8;                        // +0x222B8
-    int m_foundIndex;                       // +0x222BC
-};
 
 // The base v1 entity class: Entity's nine slots plus SetValue/SetAllValues.
 class PLANE_BASE : public Entity

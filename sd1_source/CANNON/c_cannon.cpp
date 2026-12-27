@@ -168,11 +168,11 @@ dword CANNON::ProcessMessage(LPBYTE pMData)
                     UnloadCannons();
                 if (strlen(payloadIterator.chars))
                 {
-                    CANNON_IDF idf;
+                    IDF idf;
                     if (idf.Open(g_strResourceWorldsGoodsIdf))
                     {
                         int recordIndex = idf.FindRecord(g_strName, payloadIterator.chars);
-                        m_fireRangeMod = (float)strtod(idf.GetField(recordIndex, g_strFirerangeModificator), 0);
+                        m_fireRangeMod = (float)strtod(idf.FindField(recordIndex, g_strFirerangeModificator), 0);
                         idf.Close();
                         if (m_ship && m_ship->m_isPlayer == 1)
                             m_api->Send_Message(2034, m_navigatorId, m_id, g_strFormatF, GetMaximumDistance());

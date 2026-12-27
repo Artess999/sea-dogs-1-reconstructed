@@ -4,105 +4,13 @@
 #include <windows.h>
 #include <string.h>
 #include "d_types.h"
-#include "idf.h"
+#include "idf_reader.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
-
-struct QUEST_TYPE
-{
-    char *name;    // +0x00
-    char *format;  // +0x04
-};
-
-struct QUEST_RESOURCE
-{
-    char *dir;     // +0x00
-    char *filter;  // +0x04
-};
-
-// The 0x48-byte island/address block used by quest locations.
-struct QUEST_AREA_INFO
-{
-    char name[0x40];  // +0x00 .. +0x3F
-    dword value;      // +0x40
-    dword unk_44;     // +0x44
-};
-
-// One record of a binary .ql quest file (0x10C bytes on disk).
-struct QUEST_RECORD
-{
-    dword unk_00;         // +0x000
-    dword size;           // +0x004, dynamic data length
-    void *data;           // +0x008, loaded data pointer
-    char name[0x40];      // +0x00C .. +0x04B
-    char begin[0x40];     // +0x04C .. +0x08B
-    char complete[0x40];  // +0x08C .. +0x0CB
-    char unk_C0[0x40];    // +0x0CC .. +0x10B
-};
+#include "quest_file.h"
 
 // Binary IDF field and cached record layout shared by the items/goods reader.
-class QUEST_IDF
-{
-public:
-    QUEST_IDF();
-    virtual ~QUEST_IDF();
-    virtual BOOL Open(const char *filename);
-
-    void Close();
-    BOOL LoadIndex();
-    BOOL LoadRecord(int recordIndex);
-    const char *GetField(int recordIndex, const char *fieldName);
-
-    dword unk_04;                 // +0x0004
-    int m_recordCount;            // +0x0008
-    dword unk_0C;                 // +0x000C
-    dword m_fieldCount;           // +0x0010
-    IDF_FIELD m_fields[32];       // +0x0014 .. +0x1093
-    dword m_cacheEnabled;         // +0x1094
-    int m_cacheCount;             // +0x1098
-    int m_cacheNext;              // +0x109C
-    dword m_cacheIds[32];         // +0x10A0 .. +0x111F
-    IDF_CACHE_ENTRY m_cache[32];  // +0x1120 .. +0x2219F
-    HANDLE m_hFile;               // +0x221A0
-    dword m_currentRecord;        // +0x221A4
-    dword unk_221A8;              // +0x221A8
-    char m_filename[MAX_PATH];    // +0x221AC .. +0x222AF
-    dword *m_offsets;             // +0x222B0
-    dword *m_keys;                // +0x222B4
-    dword unk_222B8;              // +0x222B8
-    int m_lastFieldIndex;         // +0x222BC
-};
-
-// The 0x434-byte binary quest-file reader at the module's global data.
-class QUEST_FILE
-{
-public:
-    QUEST_FILE();
-    ~QUEST_FILE();
-
-    int SetDirectory(char *directory);
-    int Create(char *fileName);
-    int Open(char *fileName);
-    int SaveRecord(QUEST_RECORD *record);
-    int DeleteRecord(int recordIndex);
-    int ReplaceRecord(int recordIndex, QUEST_RECORD *record);
-    int LoadRecord(int recordIndex);
-    int GetIndex();
-    BOOL Load(int recordIndex);
-    int ReadHeader();
-    const char *GetRecordName(int recordIndex);
-
-    dword m_header[3];      // +0x000 .. +0x00B
-    QUEST_RECORD m_record;  // +0x00C .. +0x117
-    int m_index;            // +0x118
-    char m_dir[0x104];      // +0x11C .. +0x21F
-    char m_file[0x104];     // +0x220 .. +0x323
-    char m_path[0x104];     // +0x324 .. +0x427
-    int m_opened;           // +0x428
-    void *m_data;           // +0x42C
-    dword m_dataSize;       // +0x430
-};
 
 // 0x38D list-selection payload tail: length at message+0x18, text at +0x1C.
 struct QUEST_MESSAGE_LIST_TAIL
@@ -121,8 +29,8 @@ struct QUEST_MESSAGE_EDIT
 // 0x1F40 payload: value at message+0x10, area block at +0x14.
 struct QUEST_MESSAGE_AREA
 {
-    dword value;           // +0x00 (message +0x10)
-    QUEST_AREA_INFO info;  // +0x04 (message +0x14)
+    dword value;     // +0x00 (message +0x10)
+    AREA_INFO info;  // +0x04 (message +0x14)
 };
 
 // The exported quest editor entity (0x42C8 bytes).

@@ -28,7 +28,7 @@ char g_imagePrefix[2] = {0};
 
 MAP_UI_MANAGER g_uiManager;
 MAP_TYPE_ICON g_typeIcons[32];
-WorldData g_worldData;
+WORLD_DATA g_worldData;
 CMainMap *g_mainMapA = 0;
 CMainMap *g_maps[20] = {0};
 

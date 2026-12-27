@@ -20,7 +20,7 @@ static char g_unk_b0a4[12] = "%d,%d,%d,%d";
 static char g_unk_b0b0[15] = "%d,%d,%d,%d,%s";
 static char g_unk_b0c0[6] = "%d,%d";
 
-WSPOPUP_IDF::WSPOPUP_IDF()
+IDF::IDF()
 {
     m_recordCount = 0;
     m_hFile = 0;
@@ -33,7 +33,7 @@ WSPOPUP_IDF::WSPOPUP_IDF()
     m_cacheEnabled = 1;
 }
 
-WSPOPUP_IDF::~WSPOPUP_IDF()
+IDF::~IDF()
 {
     if (m_hFile)
         CloseHandle(m_hFile);
@@ -48,7 +48,7 @@ WSPOPUP_IDF::~WSPOPUP_IDF()
     m_cacheNext = 0;
 }
 
-void WSPOPUP_IDF::Close()
+void IDF::Close()
 {
     if (m_hFile)
         CloseHandle(m_hFile);
@@ -63,7 +63,7 @@ void WSPOPUP_IDF::Close()
     m_cacheNext = 0;
 }
 
-BOOL WSPOPUP_IDF::Open(const char *filename)
+BOOL IDF::Open(const char *filename)
 {
     m_hFile = CreateFileA(filename, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (m_hFile == INVALID_HANDLE_VALUE)
@@ -88,7 +88,7 @@ fail:
     return 0;
 }
 
-BOOL WSPOPUP_IDF::LoadIndex()
+BOOL IDF::LoadIndex()
 {
     if (m_offsets)
         free(m_offsets);
@@ -115,7 +115,7 @@ BOOL WSPOPUP_IDF::LoadIndex()
     return 1;
 }
 
-BOOL WSPOPUP_IDF::LoadRecord(int index)
+BOOL IDF::LoadRecord(int index)
 {
     if (!m_hFile)
         return 0;
@@ -161,7 +161,7 @@ BOOL WSPOPUP_IDF::LoadRecord(int index)
     return 1;
 }
 
-int WSPOPUP_IDF::FindRecord(const char *name)
+int IDF::FindRecord(const char *name)
 {
     if (!m_keys)
         return -1;
@@ -183,7 +183,7 @@ int WSPOPUP_IDF::FindRecord(const char *name)
     return -1;
 }
 
-const char *WSPOPUP_IDF::FindField(int record, const char *fieldName)
+const char *IDF::FindField(int record, const char *fieldName)
 {
     if (record >= m_recordCount)
         return 0;

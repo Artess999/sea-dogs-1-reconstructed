@@ -3,7 +3,7 @@
 #include <string.h>
 #include "ISLAND.h"
 
-ISLAND_IDF::ISLAND_IDF()
+IDF::IDF()
 {
     m_recordCount = 0;
     m_hFile = 0;
@@ -16,7 +16,7 @@ ISLAND_IDF::ISLAND_IDF()
     m_cacheEnabled = 1;
 }
 
-ISLAND_IDF::~ISLAND_IDF()
+IDF::~IDF()
 {
     if (m_hFile)
         CloseHandle(m_hFile);
@@ -31,7 +31,7 @@ ISLAND_IDF::~ISLAND_IDF()
     m_cacheNext = 0;
 }
 
-BOOL ISLAND_IDF::Open(const char *filename)
+BOOL IDF::Open(const char *filename)
 {
     m_hFile = CreateFileA(filename, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (m_hFile == INVALID_HANDLE_VALUE)
@@ -56,7 +56,7 @@ fail:
     return 0;
 }
 
-void ISLAND_IDF::Close()
+void IDF::Close()
 {
     if (m_hFile)
         CloseHandle(m_hFile);
@@ -71,7 +71,7 @@ void ISLAND_IDF::Close()
     m_cacheNext = 0;
 }
 
-BOOL ISLAND_IDF::LoadIndex()
+BOOL IDF::LoadIndex()
 {
     if (m_offsets)
         free(m_offsets);
@@ -98,7 +98,7 @@ BOOL ISLAND_IDF::LoadIndex()
     return 1;
 }
 
-BOOL ISLAND_IDF::LoadRecord(int index)
+BOOL IDF::LoadRecord(int index)
 {
     if (!m_hFile)
         return 0;
@@ -144,7 +144,7 @@ BOOL ISLAND_IDF::LoadRecord(int index)
     return 1;
 }
 
-const char *ISLAND_IDF::FindField(int record, const char *fieldName)
+const char *IDF::FindField(int record, const char *fieldName)
 {
     if (record >= m_recordCount)
         return 0;
