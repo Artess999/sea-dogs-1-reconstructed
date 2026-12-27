@@ -140,9 +140,15 @@ struct CVECTOR
     friend inline CVECTOR operator!(const CVECTOR &v)
     {
 #ifdef CVECTOR_OUT_OF_LINE
+#ifdef CVECTOR_UPDATE_NORMALIZE_LOCALS
+        float length = (float)sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
+        CVECTOR normal;
+        return normal.Set(v.x / length, v.y / length, v.z / length);
+#else
         float len = (float)sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
         CVECTOR result;
         return result.Set(v.x / len, v.y / len, v.z / len);
+#endif
 #else
         return v / GetLength(v);
 #endif
@@ -203,7 +209,11 @@ struct CVECTOR
     }
 
 #ifdef CVECTOR_OUT_OF_LINE
+#ifdef CVECTOR_CONST_REF_DOT
+    friend inline float operator|(const CVECTOR &lhs, const CVECTOR &rhs)
+#else
     friend inline float operator|(CVECTOR lhs, const CVECTOR &rhs)
+#endif
     {
         return lhs.x * rhs.x + lhs.y * rhs.y + lhs.z * rhs.z;
     }
