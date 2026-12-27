@@ -4,14 +4,14 @@ Status: **IN PROGRESS** (2026-12-27). **69/69** catalogued module bodies
 implemented and matched, `Implemented == function_count`, `datacmp` 6
 variables / 0 issues, `verexp` empty, PE audit clean in the module range,
 `.text` parity accepted == analysis (`0x8c92`), and **all 4/4 vtables 100%**.
-Accuracy/Progress **93.69%**; the remaining rows below 100 are compiler
+Accuracy/Progress **93.71%**; the remaining rows below 100 are compiler
 stack/scheduling/register tie-breaks and the open `BuildPatch` frame/residue.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **93.69%**, Progress **93.69%**, Implemented 69/69 (4/4 vtables 100%) |
+| `reccmp --nolib` | Accuracy **93.71%**, Progress **93.71%**, Implemented 69/69 (4/4 vtables 100%) |
 | `datacmp --all` | 6 variables, 0 issues, all MATCH (`g_skyEnv`, `g_ambientColor`, `g_deadVecA`, `g_deadVecC`, `g_deadVecB`, `g_nseaTime`) |
 | `verexp` | empty (exit 0, 0 lines) |
 | `vtable` | **4/4 tables 100%** (`NSEA_BASE`, `Entity`, `NSEA`, `NSEA_MID`) |
@@ -88,15 +88,19 @@ Key layout facts verified against `ref`:
     `NSEA_VERTEX` now carries `CVECTOR pos` / `CVECTOR normal` members
     (offsets +0x00/+0x0c, same 0x28-byte layout), which reproduces the
     reference skirt vertex copies: `CVECTOR pos = src->pos`,
-    `dir = pos - cam`, `scaled = dir / len * 10000.0f`,
-    `dst->pos = MakeVec(...)`, `dst->normal = MakeVec(0,1,0)` for all four
-    skirts. Result: **25.79%** (up from 16.69%). Remaining residue: our frame
-    is `0x80` vs `0x74` (x0/z0/cells are stack locals instead of overwriting
-    the dead argument homes as in the reference, adding three lower slots and
-    shifting pointers/spills); `dir.y` is constant-folded instead of the
-    reference's hoisted zero stack slot, and the reference x87 term order
-    `dir.z^2 + dir.y^2 + dir.x^2` on the top skirt differs. All bands, skirts,
-    constants and calls are present.
+    `dir = MakeVec(pos.x - cam.x, 0.0f, pos.z - cam.z)`,
+    `scaled = dir / len * 10000.0f`, `dst->pos = MakeVec(...)`,
+    `dst->normal = MakeVec(0,1,0)` for all four skirts. The interior quad
+    test uses the reference's odd-parity branch first, and the top skirt
+    evaluates the squared terms in the reference order
+    `dir.z^2 + dir.y^2 + dir.x^2`. Result: **26.91%** (up from 16.69%).
+    Remaining residue: our frame is `0x80` vs `0x74` (the local
+    x0/z0/cells slots and the remaining band/skirt int locals pack into
+    three extra lower slots and shift pointer/spill homes; the reference
+    stores the shifted arguments in the dead argument homes); `dir.y` is
+    constant-folded instead of the reference's hoisted zero stack slot, and
+    the remaining band/skirt register-spill tie-breaks differ. All bands,
+    skirts, constants and calls are present.
   - `AddColumnCorrection` uses typed pointer walks over `m_lods` grid arrays
     (`gridBase += sizeof(NSEA_LOD) / sizeof(NSEA_GRID_CELL *)`,
     `gridLevel += sizeof(NSEA_LOD) / sizeof(NSEA_GRID_CELL *) - 1`), a
@@ -178,7 +182,7 @@ loop-pointer vs index addressing, x87 scheduling, or CSE decisions.
 
 | address | row | function | observed difference |
 |---|---:|---|---|
-| 0x10004220 | 25.79 | `NSEA::BuildPatch` | Large function; `NSEA_VERTEX` uses `CVECTOR pos`/`normal` and the four skirts now match the reference's vector copies/`MakeVec` member assignments and object layout. Remaining: frame `0x80` vs `0x74` (x0/z0/cells occupy stack slots instead of dead argument homes, adding 3 lower slots and shifting spills), `dir.y` constant-folding vs the hoisted zero stack slot, top-skirt x87 term order, and triangle-band register/spill tie-breaks. All triangle bands, skirts, counts and `ColorizeVertices`/`v13` calls match. |
+| 0x10004220 | 26.91 | `NSEA::BuildPatch` | Large function; `NSEA_VERTEX` uses `CVECTOR pos`/`normal`, the four skirts build `dir` with `MakeVec(pos.x - cam.x, 0.0f, pos.z - cam.z)` and the top skirt uses the reference `dir.z^2 + dir.y^2 + dir.x^2` term order; the interior quad parity branch is odd-first. Remaining: frame `0x80` vs `0x74` (x0/z0/cells occupy stack slots instead of dead argument homes, adding lower slots and shifting spills), `dir.y` constant-folding vs the hoisted zero stack slot, and triangle-band/skirt register-spill tie-breaks. All triangle bands, skirts, counts and `ColorizeVertices`/`v13` calls match. |
 | 0x100038b0 | 63.70 | `NSEA::AddRowCorrection` | Shared `grid`/`col` locals, the `for` init pass, `if`-guarded direct `while` pass, inline `grid[...]` interpolation and inline end-node updates match the reference's frame size (`0x30`), stack slots from `0x18` onward, `this=ebx`, `lod=esi` and free `ebp`. Remaining residue is the VC6 register tie-break swapping the loop-carried `x`/`layer` homes (`x=edi`, `layer=edx` vs the reference `x=edx`, `layer=edi`) and the resulting `this`/`inv` slot swap (`0x10`/`0x14`) plus direct-loop schedule (grid in stack vs reference `ebp`, mask/endX register rotation). Same masks, interpolation, gradients, inner factor loop and end-node updates. |
 | 0x100053e0 | 31.31 | `FFT1D` | Complex multiply/subtract/add helpers and field-copy updates reproduce the four eight-byte update staging temporaries; sharing function-scoped `t`/`u` with the bit-reversal swap materializes two more complex slots, and `angle *= 0.5` (double literal) reproduces the reference qword multiply. Remaining: reference has nine complex slots and ten local dwords in a `0x70` frame vs our eight slots/two fewer dwords in `0x60`, keeps `n` in `EBX`/`pData` in `EBP` with `data` spilled (ours keeps `data` in `EBP` and spills `n`), and uses `+4`-biased `pA`/`pB` pointers with separate induction pointers; VC6 x87 scheduling/register allocation differs in the inner butterfly and twiddle. |
 | 0x10003b10 | 74.94 | `NSEA::AddColumnCorrection` | Prologue, init loop, direct row pass, outer slots, interpolated setup and outer update now match the reference: one shared `grid` pointer is assigned in the direct/interpolated branches, the branch locals use the reference-favouring declaration order, the row loop is `while (row < endZ)` with `n1` at `row + 1`, and the slope update order is `h`, `nx`, `nz`. Remaining difference is the register/stack tie-break in the interpolated loop: the reference reloads `grid` into `EDI` and spills `endZ`/`row`/slope cells (`dh` reuses `0x10`, `row` `0x38`, `endZ` `0x3c`), while our build keeps `endZ` in `EDI`, `grid` at `0x10` and `dh` at `0x30`; the direct loop also schedules `inc esi` after the FP stores instead of before them. All operations, calls, branches, masks and slopes are present. |

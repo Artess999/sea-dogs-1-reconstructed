@@ -1313,21 +1313,7 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
             int c = 1;
             do
             {
-                if ((((c + x0) ^ (r + z0)) & 1) == 0)
-                {
-                    int nextRowBase = base + rowLen;
-                    t->a = c + base;
-                    t->b = c + 1 + base;
-                    t->c = nextRowBase + 1 + c;
-                    t->texture = m_material;
-                    ++t;
-                    t->a = nextRowBase + 1 + c;
-                    t->b = nextRowBase + c;
-                    t->c = c + base;
-                    t->texture = m_material;
-                    ++t;
-                }
-                else
+                if (((c + x0) ^ (r + z0)) & 1)
                 {
                     int topRight = c + 1 + base;
                     t->b = c + base;
@@ -1339,6 +1325,20 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
                     t->a = bottomLeft;
                     t->b = base + rowLen + 1 + c;
                     t->c = topRight;
+                    t->texture = m_material;
+                    ++t;
+                }
+                else
+                {
+                    int nextRowBase = base + rowLen;
+                    t->a = c + base;
+                    t->b = c + 1 + base;
+                    t->c = nextRowBase + 1 + c;
+                    t->texture = m_material;
+                    ++t;
+                    t->a = nextRowBase + 1 + c;
+                    t->b = nextRowBase + c;
+                    t->c = c + base;
                     t->texture = m_material;
                     ++t;
                 }
@@ -1647,14 +1647,11 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
             NSEA_VERTEX *dst = &m_mesh.m_vertices[vertexCount];
             int n = rowLen;
             vertexCount += rowLen;
-            CVECTOR dir;
-            dir.y = 0.0f;
             do
             {
                 CVECTOR pos = src->pos;
-                dir.x = pos.x - cam.x;
-                dir.z = pos.z - cam.z;
-                float len = (float)sqrt(dir.x * dir.x + dir.z * dir.z + dir.y * dir.y);
+                CVECTOR dir = MakeVec(pos.x - cam.x, 0.0f, pos.z - cam.z);
+                float len = (float)sqrt(dir.z * dir.z + dir.y * dir.y + dir.x * dir.x);
                 CVECTOR scaled = dir / len * 10000.0f;
                 dst->pos = MakeVec(scaled.x + cam.x, scaled.y + pos.y, scaled.z + cam.z);
                 dst->normal = MakeVec(0.0f, 1.0f, 0.0f);
@@ -1692,13 +1689,10 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
             NSEA_VERTEX *dst = &m_mesh.m_vertices[vertexCount];
             int n = rowLen;
             vertexCount += rowLen;
-            CVECTOR dir;
-            dir.y = 0.0f;
             do
             {
                 CVECTOR pos = src->pos;
-                dir.x = pos.x - cam.x;
-                dir.z = pos.z - cam.z;
+                CVECTOR dir = MakeVec(pos.x - cam.x, 0.0f, pos.z - cam.z);
                 float len = (float)sqrt(dir.x * dir.x + dir.z * dir.z + dir.y * dir.y);
                 CVECTOR scaled = dir / len * 10000.0f;
                 dst->pos = MakeVec(scaled.x + cam.x, scaled.y + pos.y, scaled.z + cam.z);
@@ -1742,13 +1736,10 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
             NSEA_VERTEX *dst = &m_mesh.m_vertices[vertexCount];
             int n = rowLen;
             vertexCount += rowLen;
-            CVECTOR dir;
-            dir.y = 0.0f;
             do
             {
                 CVECTOR pos = src->pos;
-                dir.x = pos.x - cam.x;
-                dir.z = pos.z - cam.z;
+                CVECTOR dir = MakeVec(pos.x - cam.x, 0.0f, pos.z - cam.z);
                 float len = (float)sqrt(dir.x * dir.x + dir.z * dir.z + dir.y * dir.y);
                 CVECTOR scaled = dir / len * 10000.0f;
                 dst->pos = MakeVec(scaled.x + cam.x, scaled.y + pos.y, scaled.z + cam.z);
@@ -1793,13 +1784,10 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
             NSEA_VERTEX *dst = &m_mesh.m_vertices[vertexCount];
             int n = rowLen;
             vertexCount += rowLen;
-            CVECTOR dir;
-            dir.y = 0.0f;
             do
             {
                 CVECTOR pos = src->pos;
-                dir.x = pos.x - cam.x;
-                dir.z = pos.z - cam.z;
+                CVECTOR dir = MakeVec(pos.x - cam.x, 0.0f, pos.z - cam.z);
                 float len = (float)sqrt(dir.x * dir.x + dir.z * dir.z + dir.y * dir.y);
                 CVECTOR scaled = dir / len * 10000.0f;
                 dst->pos = MakeVec(scaled.x + cam.x, scaled.y + pos.y, scaled.z + cam.z);
