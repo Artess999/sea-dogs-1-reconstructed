@@ -3226,3 +3226,33 @@ tables 100%**; reccmp `--nolib` **Implemented 100.00% (545 / 545)**, Accuracy
   `reccmp --nolib` CreateEntity **100.00%**, ENGINE Accuracy/Progress
   **98.14%**, Implemented **545 / 545**; `datacmp --all --verbose` 502
   variables / 0 issues; the row drops from the method queue.
+
+## EngineGeometry::TraceBsp matching pass (2026-12-27)
+
+- `EngineGeometry::TraceBsp` (`0x405C70`) rises from 67.28% to **67.54%**.
+  REA (`ref/rea/ida/ENGINE/asm/405C70.asm`; Ghidra `405C70.c`) still confirms
+  the full distance classification loop, BSP split recursion, barycentric edge
+  tests, hit id/normal selection and far-side interval recomposition are
+  functionally identical; no missing branch, call or body remains.
+- Matching fix: replace the near-side `g_treeHitT = (float)(splitT *
+  g_treeHitT);` with `g_treeHitT *= splitT;`. This keeps the reference
+  `fld g_treeHitT; fmul splitT; mov al, 1; fstp g_treeHitT` schedule (the
+  explicit cast emitted `mov al, 1` after `fstp`).
+- Compiler-model investigation (`D:\msvc6-research\MSVC6-decomp`):
+  `pack_stack_slots`/`sort_stack_slots_by_density`/`order_stack_object` explain
+  the frame difference: the reference allocates `0x9c` bytes while this build
+  allocates `0x84` and uses different slot order/sharing, so the remaining
+  mismatches are stack-slot operands (`[esp+N]`) and associated x87 schedule
+  choices in the shared source expression tree. Explicit `fromV1` locals,
+  array forms for the vector triples, local hit-normal arrays/scalars, and
+  reordering the barycentric terms were all measured and reverted (they
+  lowered matching and/or changed the frame to `0x94`/`0xac`).
+- Naming recheck: no reference string names `TraceBsp` or its parameters; the
+  canonical symbol `?TraceBsp@EngineGeometry@@QAEDPAUBspNode@@PBN1@Z` and the
+  `(BspNode *, const double *, const double *)` signature stay unchanged.
+- Verification: RTM build `build.ps1 -Target ENGINE`; `build_debug_vc6.py
+  --target ENGINE --skip-build` `.text` parity `0x2f5da` bytes on both sides;
+  `reccmp --nolib` TraceBsp **67.54%**, ENGINE Implemented **545 / 545**,
+  Accuracy/Progress **98.25%**. The row remains below 100 and is marked done
+  in the method queue; the remaining difference is compiler stack-slot / x87
+  scheduling residue.

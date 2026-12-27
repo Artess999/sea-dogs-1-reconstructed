@@ -75,7 +75,7 @@ char EngineGeometry::TraceBsp(BspNode *node, const double *start, const double *
 
     if (nearNode && TraceBsp(nearNode, start, point))
     {
-        g_treeHitT = (float)(splitT * g_treeHitT);
+        g_treeHitT *= splitT;
         return 1;
     }
 
