@@ -30,9 +30,9 @@
   `annotations_lint.py --strict` exits 0.
 - Final reccmp (`--nolib`):
   - **Implemented 100.00% (114 / 114)**
-  - **Accuracy 98.20% / Progress 98.20%**
+  - **Accuracy 98.24% / Progress 98.24%**
   - **100 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
-- `build_debug_vc6.py --target CORE`: `.text 0x155aa` bytes on both sides.
+- `build_debug_vc6.py --target CORE`: `.text 0x1561a` bytes on both sides.
 - `reccmp-datacmp --target CORE --all --verbose`: **461 variables MATCH,
   0 issues**.  `reccmp-verexp`: empty.  `reccmp-vtable`: **7 vtables,
   100% match** (ACTION, Entity, LCORE, DIALOG, IDF, DATE, PLAYER).
@@ -297,7 +297,7 @@ or handlers.
 | 0x100014a0 | `CORE_ACTION::RunAction` | 63.53 | Functional identity restored: `LogActionMessage` inlines the action-log blocks with `g_actionLog*` globals, `ParseQuotedValue` is inlined with the reference quote scan and 15/16-argument bound, the address-taken shared `amount` scratch restores frame `0x22940`, and the negative `slotIdx` guard is present. Residue is C2 stack-slot pair ordering (`cmd`/`prev` and `typePtr`/`textPtr`), the `rem` computation (`sub`/`dec` vs reference `or`/`sub`/`add`), and register/spill tie-breaks in the switch cases |
 | 0x1000c810 | `LCORE::UpdateLoadingScreen` | 54.19 | Functional identity with the GOG reference: on a fixed drive the success path (`SetFrameFlags(4)`, `m_cdPresent = 1`, `CloseHandle(h)`, `return 1`) now runs unconditionally even when `CreateFileA("...seadogs.dat")` fails, matching the GOG image's no-CD patch; normal Windows drive strings are non-empty so the loop guards do not affect the result. The reference image carries three binary patches: `0x1000c84b` six NOPs replace `jle 0x1000c90e`, `0x1000c857` `EB 11` replaces `75 11`, and `0x1000c8ed` `EB 2C` replaces `75 2C` (unconditional jump into the success block). Because the reference still contains the patched conditional bytes and unreachable dead blocks while our clean unconditional source omits the handle test, the row drops from 91.35 (pre-patch source byte match) to 54.19; C2 also reallocates registers and shrinks the frame from 0x208 to 0x200 after the branch removal. Only this row changed; module Accuracy/Progress moved 98.12% -> 97.80% |
 | 0x1000c000 | `CORE_CompressFile` | 96.48 | RLE loops, frame and registers match; four independent load/push/xor pairs schedule in opposite order (compiler list-scheduler tie) |
-| 0x10004680 | `LCORE::ProcessMessage` (3-arg) | 82.81 | Functional identity: nested `switch` dispatch, guards, rect copy and handlers match. Residue is frame/name-hash slot layout only: reference frame `0x190` vs ours `0x7c` (a 0x100-byte unreferenced local slot plus two 4-byte dead-init slots), local hash-bucket order, and the compiler tail-merging the two `SetPause` calls; no missing statement, guard, handler or body |
+| 0x10004680 | `LCORE::ProcessMessage` (3-arg) | 85.18 | Functional identity: nested `switch` dispatch, guards, rect copy and handlers match. The two menu branches now call the inlined `SetCoreMenu` helper (reproducing the two reference dead-init `reload` stores), and the `if (!m_paused) SetPause(1); else SetPause(0);` shape reproduces the two separate reference `SetPause` call blocks. Every instruction shape matches; residue is frame/name-hash slot layout only: reference frame `0x190` vs ours `0x84` (a 0x100-byte unreferenced local slot plus three 4-byte unaccessed slots beyond the shared temp gap), and the reference post-catch helper-scope/name-bucket order of the quicksave locals; no missing statement, guard, handler or body |
 | 0x100092d0 | `LCORE::CheckQuests` | 88.34 | Functional identity: dispatcher/case order, separate buffer locals, direct AdvanceStoryLine call sites, reference self-compare bug, player/found stack slots (0x18/0x1c), type-1 sub-0/type-2 `add ebp,4; mov esi,ebp` cursor form and type-2 two-test state layout restored. Residue is C2 scheduling/register tie-breaks: hoisted `m_players` load/store in type-1 sub-0/type-2 (reference loads after the loop guard via `mov ecx/eax,ebx`), swapped `and ecx,3`/`add esp,8` order in the same blocks, combined `mov ebp,[eax+ebp]` vs `add ebp,eax; mov ebp,[ebp]` in item/goods, item/goods success checks not cross-jumped (success tail uses `mov ecx,scriptIdx; push ecx` vs shared compare + `jmp` Advance), type-2 post-loop this/players/scriptIdx register choices, `FindChild` this register ecx vs edx, and type-3 dataBuffer cursor `lea esi,[ebp+4]` vs `add ebp,4; mov esi,ebp` |
 | 0x1000ecb0 | `CORE_SCRIPT::LoadRecordByName` | 95.88 | Compiler block-layout tie-break: reference shares the `count = 0; goto check` tail for m_isOpen/header/CreateFile after the m_isOpen test and branches header/CreateFile backward to it; our clean goto form places the labelled join block after the last predecessor (CreateFile) and keeps the early inline copy. Logic and all register roles match; see compiler-source audit below |
 | 0x10003b50 | `LCORE::~LCORE` | 98.78 | Full deallocation order and register/prologue match, and the loop-end compare resolves to `NewFileName` on both sides after the BSS split (plain char-array `z_globals.cpp` linked immediately after `0_data.cpp`, class-typed `g_controls`/`g_action` in aligned `zz_globals.cpp`). Only the final loading-texture sign check encodes `cmp eax,ebx` instead of the reference `test eax,eax` (VC6 constant-candidate promotion) |
@@ -1761,3 +1761,30 @@ build resolved its shifted copy `0x10017728` through the PDB public
 CORE Accuracy/Progress 97.83%, `Implemented 114 / 114`, `.text` parity
 `0x155aa` on both sides. String recheck: `g_lcoreExecuteName` still anchors
 `LCORE::Execute(DWORD DeltaTime)`, so the existing name and parameter stay.
+
+## LCORE::ProcessMessage (3-arg) helper and SetPause shape (2026-12-27)
+
+REA IDA/Ghidra at `0x10004680` plus the compiler front-end rules
+(`c1xx` scope name-hash order, probes `c1-od-locals-in-name-hash-order` and
+`il/scope-hash`) rechecked the residue. The reference's two dead
+`[ebp-0x120]`/`[ebp-0x11c]` stores are the inlined `SetCoreMenu` helper's
+`int reload = 0` locals: replacing the two inline menu blocks with the same
+`static __inline SetCoreMenu` helper used by the pointer overload now reproduces
+both stores. The reference's two separate `SetPause(1)`/`SetPause(0)` call
+blocks are reproduced by `if (!m_paused) SetPause(1); else SetPause(0);
+return 0;` (the earlier `return 0` inside the branch let C2 tail-merge the call
+tails). After both source fixes the normalized instruction stream matches the
+reference instruction-for-instruction (471 reference vs 470 object
+instructions; the one extra reference instruction is trailing `mov edi, edi`
+padding; jump-table base is the only absolute operand difference). Row is
+85.18% (`0x10004680`; CORE Accuracy/Progress 98.24%, `Implemented 114 / 114`,
+100 / 114 rows at 1.0). Remaining residue is stack layout only: reference frame
+`0x190` vs ours `0x84` because of a 0x100-byte unaccessed local block plus
+three additional 4-byte unaccessed slots (the shared compiler temp gap is
+present in both), and the reference allocates the quicksave locals after the
+catch/helper scopes via inlined helper scope order (wrapping the whole case-22
+body in an inline helper moved them post-catch but changed branch/epilogue
+shape and scored lower, so the instruction-identical inline body stays).
+Adding unused locals to fill the reference frame gaps would violate the
+AGENTS dummy-local rule; the clean source is kept. `.text` parity and
+`datacmp`/`verexp`/`vtable` checks: see the commit report.

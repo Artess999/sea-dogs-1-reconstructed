@@ -5,6 +5,24 @@
 #include "CORE.h"
 #include "log.h"
 
+static __inline void SetCoreMenu(LCORE *self, const char *menuPtr, int state)
+{
+    int reload = 0;
+    self->m_questCheckPending = 1;
+    self->m_state = state;
+    if (menuPtr)
+    {
+        strcpy(self->m_menuName, menuPtr);
+        strcpy(self->m_subName, g_defaultSubName);
+        if (!_strcmpi(self->m_menuName, g_menuCinema))
+        {
+            self->m_forceInterfaceReload = 1;
+            self->m_cinemaMenu = 1;
+            self->unk_988 = reload;
+        }
+    }
+}
+
 // ---------------------------------------------------------------------------
 // 0x10003AA0 . 0x10003D80: factory, constructor, destructor, Init.
 // ---------------------------------------------------------------------------
@@ -346,11 +364,9 @@ dword LCORE::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                 {
                     case 19:
                         if (!m_paused)
-                        {
                             SetPause(1);
-                            return 0;
-                        }
-                        SetPause(0);
+                        else
+                            SetPause(0);
                         return 0;
                     case 27:
                         if (m_sequenceTimer > 0)
@@ -360,19 +376,7 @@ dword LCORE::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                             if (!m_slots[0].iface
                                 || m_slots[0].iface->FindEntityByName(g_dialogTerminalCheckName, 0) <= 0)
                             {
-                                m_questCheckPending = 1;
-                                m_state = 1;
-                                if (g_menuEsc)
-                                {
-                                    strcpy(m_menuName, g_menuEsc);
-                                    strcpy(m_subName, g_defaultSubName);
-                                    if (!_strcmpi(m_menuName, g_menuCinema))
-                                    {
-                                        m_forceInterfaceReload = 1;
-                                        m_cinemaMenu = 1;
-                                        unk_988 = 0;
-                                    }
-                                }
+                                SetCoreMenu(this, g_menuEsc, 1);
                             }
                         }
                         return 0;
@@ -382,19 +386,7 @@ dword LCORE::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                             case 20:
                                 if (m_mode != 1 && m_mode != 2)
                                 {
-                                    m_questCheckPending = 1;
-                                    m_state = 1;
-                                    if (g_menuStatus)
-                                    {
-                                        strcpy(m_menuName, g_menuStatus);
-                                        strcpy(m_subName, g_defaultSubName);
-                                        if (!_strcmpi(m_menuName, g_menuCinema))
-                                        {
-                                            m_forceInterfaceReload = 1;
-                                            m_cinemaMenu = 1;
-                                            unk_988 = 0;
-                                        }
-                                    }
+                                    SetCoreMenu(this, g_menuStatus, 1);
                                 }
                                 break;
                             case 22:
