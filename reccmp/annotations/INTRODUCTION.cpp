@@ -960,9 +960,9 @@ char g_cacheNames[1024][128];
 // GLOBAL: INTRODUCTION 0x1002f490
 unsigned long g_surfaces[1024];
 // GLOBAL: INTRODUCTION 0x10030490
-unsigned long g_surfaceCount;
+int g_surfaceCount;
 // GLOBAL: INTRODUCTION 0x10031b9c
-void * g_api2dGlobal;
+API2D * g_api2dGlobal;
 // GLOBAL: INTRODUCTION 0x10031ba4
 short g_cacheTag;
 

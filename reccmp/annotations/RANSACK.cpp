@@ -57,7 +57,7 @@ float g_scaleX;
 // GLOBAL: RANSACK 0x10019c18
 float g_scaleY;
 // GLOBAL: RANSACK 0x10019c1c
-dword g_currentSurface;
+int g_currentSurface;
 // GLOBAL: RANSACK 0x10019c38
 char g_assetDelimiter;
 // GLOBAL: RANSACK 0x1001a828
@@ -103,7 +103,7 @@ dword g_decorImageDown2;
 // GLOBAL: RANSACK 0x1001bd4c
 dword g_decorImageVLine2;
 // GLOBAL: RANSACK 0x1001be34
-dword g_mainSurface;
+int g_mainSurface;
 // GLOBAL: RANSACK 0x1001be38
 dword g_sliderImages[3];
 // GLOBAL: RANSACK 0x1001be44
@@ -121,13 +121,13 @@ dword g_scrollDownHot;
 // GLOBAL: RANSACK 0x1001be68
 dword g_scrollDownDown;
 // GLOBAL: RANSACK 0x1001be74
-dword g_gameInfo;
+ENGINE_CONFIG * g_gameInfo;
 // GLOBAL: RANSACK 0x1001be8c
 void * g_screenWindows[32];
 // GLOBAL: RANSACK 0x1001c034
 RansackPath * g_ransackPath;
 // GLOBAL: RANSACK 0x1001c038
-RANSACK_API * g_api;
+VAPI * g_api;
 // GLOBAL: RANSACK 0x1001c03c
 VAPI_DISPATCH_OBJECT * g_dispatch;
 // GLOBAL: RANSACK 0x1001c040
@@ -151,9 +151,9 @@ void * g_ownShip;
 // GLOBAL: RANSACK 0x1001c068
 void * g_targetShip;
 // GLOBAL: RANSACK 0x1001c06c
-dword g_goldPtr;
+int * g_goldPtr;
 // GLOBAL: RANSACK 0x1001c070
-dword g_crewCurPtr;
+void * g_crewCurPtr;
 // GLOBAL: RANSACK 0x1001c074
 dword g_framesPerSecond;
 // GLOBAL: RANSACK 0x1001c078

@@ -32,7 +32,7 @@ static char g_strSea_2[] = "sea";
 char g_strGeometryError[] = "a head of geometry does not exists";
 static char g_strLl_6[] = "ll";
 
-void *g_log = 0;
+LOG *g_log = 0;
 static char g_eventData[4];
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
@@ -43,7 +43,7 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
 BOOL Camera::Init(void *apiPtr)
 {
     VAPI *api = (VAPI *)apiPtr;
-    g_log = api->GetLog();
+    g_log = (LOG *)api->GetLog();
     m_api = api;
     if (!m_api)
         return 0;

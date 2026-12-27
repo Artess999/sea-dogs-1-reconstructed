@@ -76,6 +76,7 @@ struct MAP_EDITBOX_LAYOUT
 // ---------------------------------------------------------------------------
 #define UI_PANEL_CONCRETE
 #include "ui_panel.h"
+#include "ui_globals.h"
 #undef UI_PANEL_CONCRETE
 
 // ---------------------------------------------------------------------------
@@ -360,27 +361,16 @@ public:
 // ---------------------------------------------------------------------------
 // Module globals.
 // ---------------------------------------------------------------------------
-extern VAPI *g_api;                         // 0x100559E0
-extern API2D *g_api2d;                      // 0x100559E4
 extern SOUND_API *g_soundApi;               // 0x100559E8 (MAP::Init event sound service)
-extern LOCALIZED_PATH *g_path;              // 0x100559DC
 extern FONT *g_font;                        // 0x10055A08
-extern LOG *g_log;                          // 0x10055114
-extern VAPI_DISPATCH_OBJECT *g_dispatch;    // 0x10020770
 extern SOUND_API *g_sound;                  // 0x10055A38 (UI_2D UI sound service)
 extern API2D *g_blitApi2d;                  // 0x100781A4
-extern VAPI *g_uiApi;                       // 0x10055A30
-extern API2D *g_uiApi2d;                    // 0x10055A34
 extern VAPI_DISPATCH_OBJECT *g_uiDispatch;  // 0x10055A2C
 
-extern float g_uiScaleX;                 // 0x10055548
-extern float g_uiScaleY;                 // 0x1005558C
 extern char ReturnedString[4096];        // 0x1005409C
 extern int g_surfaceHandles[1024];       // 0x10075A98 (initialized -1234 by reset)
-extern int g_surfaceCount;               // 0x10076A98
 extern char g_surfaceNames[1024][0x80];  // 0x10055A98
 extern char g_imagePrefix[2];            // 0x100781AC
-extern UI_MANAGER g_uiManager;           // 0x10020778
 extern MAP_TYPE_ICON g_typeIcons[32];    // 0x10055140
 extern WORLD_DATA g_worldData;           // 0x10020810
 extern CMainMap *g_mainMapA;             // 0x10055A04
@@ -408,14 +398,11 @@ extern int g_unk_10020750;               // 0x10020750
 extern int g_unk_10020754;               // 0x10020754
 extern int g_unk_10020758;               // 0x10020758
 extern int g_unk_1002075C;               // 0x1002075C
-extern RECT g_screenRect;                // 0x10020760
 extern int g_shadowTexture;              // 0x10020774
 extern int g_unk_100207C8;               // 0x100207C8
 extern int g_unk_100207CC;               // 0x100207CC
 extern int g_unk_100207D0;               // 0x100207D0
 
-extern ENGINE_CONFIG *g_gameInfo;    // 0x10055734
-extern PLAYER *g_player;             // 0x10055A0C
 extern int g_activeMapIndex;         // 0x1001EDA8
 extern int g_prevMapIndex;           // 0x10055118
 extern int g_mapActive;              // 0x100559EC

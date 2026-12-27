@@ -28,7 +28,7 @@ BOOL __fastcall GetCursorPoint(LPPOINT pt)
 
 void ReleaseSurfaces()
 {
-    for (int i = 0; i < (int)g_surfaceCount; ++i)
+    for (int i = 0; i < g_surfaceCount; ++i)
     {
         if ((int)g_surfaces[i] >= 0)
             g_api2dGlobal->ReleaseSprite(g_surfaces[i]);

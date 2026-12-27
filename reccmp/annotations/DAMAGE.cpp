@@ -99,7 +99,7 @@ const char g_funcCopyVertex[58];
 // GLOBAL: DAMAGE 0x1000a030
 char g_holeTf[8];
 // GLOBAL: DAMAGE 0x1000a820
-void * g_log;
+LOG * g_log;
 // GLOBAL: DAMAGE 0x100088a0
 void * _TI1H;
 

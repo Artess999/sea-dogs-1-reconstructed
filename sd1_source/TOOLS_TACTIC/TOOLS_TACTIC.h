@@ -16,6 +16,8 @@
 #include "TOOLS_TACTIC_strings.h"
 
 #include "idf_reader.h"
+#include "ui_globals.h"
+#include "math_constants.h"
 
 // ---------------------------------------------------------------------------
 // TACTIC data structures.
@@ -148,13 +150,8 @@ public:
 // ---------------------------------------------------------------------------
 // Global state (reference BSS at 0x1000FBB0..0x1000FC1B).
 // ---------------------------------------------------------------------------
-extern const float g_inv600;
-extern const float g_inv800;
 
-extern VAPI *g_widgetApi;         // 0x1000FBB0
 extern dword unk_fbb4;            // 0x1000FBB4
-extern VAPI *g_api;               // 0x1000FBB8
-extern VAPI *g_extraApi;          // 0x1000FBBC
 extern int g_started;             // 0x1000FBC0
 extern dword unk_fbc4;            // 0x1000FBC4
 extern RECT_F g_mapRect;          // 0x1000FBC8 .. 0x1000FBD7

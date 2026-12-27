@@ -17,6 +17,7 @@
 #include "service.h"
 #include "sound_api.h"
 #include "vapi.h"
+#include "ui_globals.h"
 
 // ---------------------------------------------------------------------------
 // Engine interfaces used by SQUAD_CONTROL.
@@ -495,9 +496,7 @@ extern char g_strFormatLb_6[];
 extern char g_textBuffer[0x104];
 extern char g_iniDefaultString[12];
 extern char g_actionText[4][0x80];
-extern void *g_logObject;
 extern char g_commandText[5][0x80];
-extern void *g_keyTable;
 extern char g_pathPrefix[4];
 extern char g_pathSuffix[0x10];
 extern char *g_monthNames[12];

@@ -423,9 +423,9 @@ const float g_inv600;
 // GLOBAL: tacticlogic 0x1000a0e8
 const float g_inv800;
 // GLOBAL: tacticlogic 0x1000c230
-void * g_widgetApi;
+VAPI * g_widgetApi;
 // GLOBAL: tacticlogic 0x1000c238
-void * g_api;
+VAPI * g_api;
 // GLOBAL: tacticlogic 0x1000c2c0
 char g_staticShip[0xa60];
 // GLOBAL: tacticlogic 0x1000cd20

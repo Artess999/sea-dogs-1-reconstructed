@@ -21,7 +21,7 @@ WORLD_DATA *g_menuWorld = 0;
 
 UI_WINDOW_BASE *g_screenWindows[7];
 
-dword g_currentScreen = 0;
+int g_currentScreen = 0;
 dword g_screenSwitchPending = 0;
 dword g_lastFrameDelta = 0;
 dword g_defaultFaceImage = 0xFFFFFFFF;
@@ -36,7 +36,7 @@ UI_MANAGER g_uiManager;
 
 RECT g_screenRect;
 
-dword g_keyTable = 0;
+KEY_TABLE *g_keyTable = 0;
 dword g_keyCaptureFlag = 0;
 dword g_textShadowImage = 0;
 dword g_whiteOverlayImage = 0;
@@ -55,7 +55,7 @@ dword g_scrollDownHot = 0;
 dword g_scrollDownDown = 0;
 dword g_sliderImages[3] = {0, 0, 0};
 dword g_unusedSurface = 0;
-void *g_gameInfo = 0;
+ENGINE_CONFIG *g_gameInfo = 0;
 float g_uiScaleX = 0.0f;
 float g_uiScaleY = 0.0f;
 
@@ -63,8 +63,8 @@ dword g_menu2dDispatch = 0;
 dword g_menu2dApi = 0;
 dword g_menu2dApi2d = 0;
 dword g_menu2dSound = 0;
-byte g_readKeyDefault[4];
-byte g_getKeyDefault[4];
+char g_readKeyDefault[4];
+char g_getKeyDefault[4];
 dword g_blendPixel0 = 0;
 dword g_srcPitch = 0;
 dword g_blendGreenMask = 0;
@@ -76,7 +76,7 @@ dword g_blendCol = 0;
 dword g_blendRow = 0;
 dword g_blendFillColor = 0;
 byte g_blendShift = 0;
-byte g_fontLanguage[4];
+char g_fontLanguage[4];
 char g_currentLanguage[0x100];
 char g_pathPrefix[0x1000];
 char g_menuExtraDir[4];
@@ -84,7 +84,7 @@ char g_creditsDir[4];
 char g_loadPreviewPrefix[4];
 char g_savePreviewPrefix[4];
 byte g_appTokenDelimiter = 0x40;
-byte g_assetDelimiter = 0x2c;
+char g_assetDelimiter = ',';
 
 dword g_typeIconSurfaces[256];
 

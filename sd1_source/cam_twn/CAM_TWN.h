@@ -12,6 +12,7 @@
 #include "service.h"
 #include "sound_api.h"
 #include "log.h"
+#include "ui_globals.h"
 
 struct CAM_TWN_ENTITY;
 // An engine entity looked up through VAPI v40; the camera reads its position
@@ -157,7 +158,6 @@ public:
     byte pad_508[0x08];           // +0x508 .. +0x50F
 };
 
-extern void *g_log;
 extern KEY_TABLE *g_controls;
 
 #endif

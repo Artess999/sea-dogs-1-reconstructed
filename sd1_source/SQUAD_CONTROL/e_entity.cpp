@@ -16,7 +16,7 @@ BOOL SQUAD_CONTROL::Init(void *_API)
     m_api = (VAPI *)_API;
     if (!m_api)
         return 0;
-    g_logObject = m_api->GetLog();
+    g_logObject = (LOG *)m_api->GetLog();
     try
     {
         int i;
@@ -24,7 +24,7 @@ BOOL SQUAD_CONTROL::Init(void *_API)
         if (!m_dispatch)
             return 0;
         m_hideInterface = 0;
-        g_keyTable = (void *)((VAPI_SEND_MESSAGE_OF(m_dispatch))(m_dispatch, 0xBD4, 3, 0, 0));
+        g_keyTable = (KEY_TABLE *)((VAPI_SEND_MESSAGE_OF(m_dispatch))(m_dispatch, 0xBD4, 3, 0, 0));
         m_renderService = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
         if (!m_renderService)
             return 0;

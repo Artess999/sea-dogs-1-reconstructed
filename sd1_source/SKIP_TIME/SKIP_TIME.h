@@ -16,12 +16,11 @@
 #include "api2d.h"
 #include "service.h"
 #include "sound_api.h"
+#include "math_constants.h"
 
 // ---------------------------------------------------------------------------
 // Module floating constants in reference .rdata order.
 // ---------------------------------------------------------------------------
-extern const float g_zeroF;
-extern const double g_pi;
 extern const double g_inv2Pi;
 extern const double g_twoPi;
 extern const double g_threePiHalf;

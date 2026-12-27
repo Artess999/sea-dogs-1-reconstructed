@@ -19,6 +19,7 @@
 #include "player_types.h"
 #include "TARGET_strings.h"
 #include "world_data.h"
+#include "ui_globals.h"
 
 // ---------------------------------------------------------------------------
 // Faces, quads and the 0xF8 panel helper.
@@ -145,9 +146,7 @@ extern TARGET_DEFAULT Default;
 extern TARGET_WORLD_DATA g_targetData;
 
 extern dword g_textureFill;  // 0x100430F8
-extern float g_scaleX;       // 0x100430FC
 extern dword g_textureTube;  // 0x10043100
-extern float g_scaleY;       // 0x10043104
 extern char g_emptyLogic[4];   // 0x1004310C
 extern char g_emptySub[4];     // 0x10043110
 extern char g_emptySuffix[8];  // 0x10043114

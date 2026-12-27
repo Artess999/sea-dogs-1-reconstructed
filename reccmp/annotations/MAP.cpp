@@ -2059,7 +2059,7 @@ int g_scrollUpTex[3];
 // GLOBAL: MAP 0x10055720
 int g_scrollDownTex[3];
 // GLOBAL: MAP 0x10055734
-MAP_GAME_INFO *g_gameInfo;
+ENGINE_CONFIG *g_gameInfo;
 // GLOBAL: MAP 0x10055738
 CMainMap *g_maps[20];
 // GLOBAL: MAP 0x10055788

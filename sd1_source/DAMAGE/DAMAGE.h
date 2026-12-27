@@ -12,6 +12,7 @@
 #include "service.h"
 #include "sound_api.h"
 #include "log.h"
+#include "ui_globals.h"
 
 // One vertex of the triangle mesh the stain is painted on (0x28 bytes).
 

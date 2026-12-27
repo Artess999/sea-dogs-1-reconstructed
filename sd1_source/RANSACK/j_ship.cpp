@@ -166,13 +166,12 @@ void RansackShipExchange::Create()
 
     for (int ship = 0; ship < g_worldData->m_shipCount; ++ship)
     {
-        sprintf(buffer, g_strResourceTextsGoodsShipsNme, ((const ENGINE_CONFIG *)g_gameInfo)->language,
-                g_worldData->m_ships[ship].m_filename);
+        sprintf(buffer, g_strResourceTextsGoodsShipsNme, g_gameInfo->language, g_worldData->m_ships[ship].m_filename);
         RansackReadFile(buffer, m_shipNames[ship], 0x40);
     }
     for (int shipDesc = 0; shipDesc < g_worldData->m_shipCount; ++shipDesc)
     {
-        sprintf(buffer, g_strResourceTextsGoodsShipsTxt, ((const ENGINE_CONFIG *)g_gameInfo)->language,
+        sprintf(buffer, g_strResourceTextsGoodsShipsTxt, g_gameInfo->language,
                 g_worldData->m_ships[shipDesc].m_filename);
         RansackReadFile(buffer, m_shipDescriptions[shipDesc], 0x200);
     }

@@ -69,7 +69,7 @@ BOOL RansackEntity::Init(void *api)
     g_soundApi->PlayMusic(g_strMain, 1);
 
     m_flags = 1;
-    g_mainSurface = 0xFFFFFFFF;
+    g_mainSurface = -1;
     m_cursorImage = 0xFFFFFFFF;
 
     int screen[2];
@@ -90,7 +90,7 @@ BOOL RansackEntity::Init(void *api)
     RansackSetScale(g_uiScaleX, g_uiScaleY);
     RansackSetCurrentSurface(g_mainSurface);
 
-    g_gameInfo = (dword)g_api->GetGameConfig();
+    g_gameInfo = (ENGINE_CONFIG *)g_api->GetGameConfig();
 
     char Buffer[256];
     char frameBuffer[256];
@@ -101,7 +101,7 @@ BOOL RansackEntity::Init(void *api)
         return 0;
     }
 
-    g_ransackPath = new RansackPath(Buffer, g_emptyPathDir, reinterpret_cast<ENGINE_CONFIG *>(g_gameInfo)->language);
+    g_ransackPath = new RansackPath(Buffer, g_emptyPathDir, g_gameInfo->language);
     g_ransackPath->ReadKey(g_strCommon, g_strPath, g_pathPrefix);
     m_cursorImage = (dword)RansackLoadImage(g_ransackPath->GetKey(g_strCommon_2, g_strCursor), g_pathPrefix);
 
@@ -215,10 +215,10 @@ long RansackEntity::Execute(dword delta)
             return 0;
 
         PLAYER *player = reinterpret_cast<PLAYER *>(g_ownShip);
-        g_goldPtr = (dword)&player->m_profile.m_items[0];
+        g_goldPtr = &player->m_profile.m_items[0];
         strcpy(g_strJonhGorynuch, player->m_profile.m_title);
         g_playerRankNum = (dword)player->m_profile.m_rankNum;
-        g_crewCurPtr = (dword)&player->m_ship.m_crewCur;
+        g_crewCurPtr = &player->m_ship.m_crewCur;
 
         g_ownShipIndex = (dword)RansackFindShipIndex(player);
         g_targetShipIndex = (dword)RansackFindShipIndex(g_targetShip);

@@ -74,7 +74,7 @@ BOOL TOWN::Init(void *apiArg)
     TWN_RegisterApi2D(g_api2d);
     g_api->SetWatcher(1, m_id, 0);
     m_flags = 1;
-    g_mainSurface = 0xFFFFFFFF;
+    g_mainSurface = -1;
     m_cursorImage = 0xFFFFFFFF;
 
     int screen[2];
@@ -95,7 +95,7 @@ BOOL TOWN::Init(void *apiArg)
     TWN_SetScale(g_uiScaleX, g_uiScaleY);
     TWN_SetCurrentSurface(g_mainSurface);
 
-    g_gameInfo = reinterpret_cast<dword>(g_api->GetGameConfig());
+    g_gameInfo = (ENGINE_CONFIG *)g_api->GetGameConfig();
 
     char Buffer[256];
     char framePath[256];
@@ -106,7 +106,7 @@ BOOL TOWN::Init(void *apiArg)
         return 0;
     }
 
-    g_townPath = new LOCALIZED_PATH(Buffer, g_emptyPathDir, reinterpret_cast<ENGINE_CONFIG *>(g_gameInfo)->language);
+    g_townPath = new LOCALIZED_PATH(Buffer, g_emptyPathDir, g_gameInfo->language);
     g_townPath->ReadKey(g_strCommon_5, g_strPath, g_pathPrefix);
     m_cursorImage = (dword)TWN_LoadImage(g_townPath->GetKey(g_strCommon_6, g_strCursor), g_pathPrefix);
 
@@ -236,8 +236,8 @@ long TOWN::Execute(dword delta)
             }
         }
 
-        g_faceImage = (dword)TWN_LoadImage(g_strFace0Tga, g_strFaces);
-        g_goldPtr = reinterpret_cast<dword>(&g_playerShip->items[0]);
+        g_faceImage = TWN_LoadImage(g_strFace0Tga, g_strFaces);
+        g_goldPtr = &g_playerShip->items[0];
         strcpy(g_strJonhGorynuch, g_playerShip->title);
         g_shipRankNumPtr = &g_playerShip->m_rankNum;
         g_crewCurPtr = &g_playerShip->crewCur;

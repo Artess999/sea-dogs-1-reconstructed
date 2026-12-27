@@ -28,7 +28,7 @@ static char g_manDead[] = "man";
 static char g_manProcA[] = "man";
 static char g_manProcB[] = "man";
 
-void *g_log = 0;
+LOG *g_log = 0;
 KEY_TABLE *g_controls = 0;
 
 union CAM_TWN_WORD
@@ -50,7 +50,7 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
 
 BOOL CAM_TWN::Init(void *_API)
 {
-    g_log = (void *)((VAPI *)_API)->GetLog();
+    g_log = (LOG *)((VAPI *)_API)->GetLog();
 
     try
     {

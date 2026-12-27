@@ -1,6 +1,7 @@
 // Module data declarations for MAP.
 #ifndef _MAP_DATA_H_
 #define _MAP_DATA_H_
+#include "ui_globals.h"
 
 extern char g_logCMainMapCtor[21];
 extern char g_logSaveAllFiles[30];
@@ -56,12 +57,10 @@ extern double g_angleHalfPi;
 extern double g_anglePi;
 extern float g_zeroFloat;
 extern float g_designHalfWidth;
-extern float g_half;
 extern float g_designHalfHeight;
 extern float g_messageHeightScale;
 extern float g_messageWidthScale;
 extern float g_repairTimeFactor;
-extern float g_oneFloat;
 extern float g_cellGridScale;
 extern float g_negCellGridScale;
 extern float g_anchorTimeRate;
@@ -81,9 +80,6 @@ extern float g_unk_1bb1c;
 extern double g_unk_1bb20;
 extern float g_editBoxScrollWidth;
 extern float g_unk_1bbac;
-extern float g_screenBaseHeight;
-extern float g_screenRoundBias;
-extern float g_screenBaseWidth;
 extern int g_mapWidth;
 extern int g_mapHeight;
 extern int g_mapCellWidth;
@@ -651,9 +647,6 @@ extern char g_boldFontName[8];
 extern int g_bgSurface;
 extern int g_bgOffsetX;
 extern int g_bgOffsetY;
-extern float g_scaleX;
-extern float g_scaleY;
-extern int g_currentSurface;
 extern int g_unk_1fa28;
 extern int g_unk_1fa2c;
 extern int g_unk_1fa30;

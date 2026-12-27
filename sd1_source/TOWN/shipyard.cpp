@@ -13,7 +13,7 @@
 
 static int *TwnShipyardGold()
 {
-    return reinterpret_cast<int *>(g_goldPtr);
+    return g_goldPtr;
 }
 
 // 0x10005270
@@ -365,7 +365,7 @@ void TWN_SHIPYARD::Create()
     {
         do
         {
-            ENGINE_CONFIG *info = reinterpret_cast<ENGINE_CONFIG *>(g_gameInfo);
+            ENGINE_CONFIG *info = g_gameInfo;
             sprintf(Buffer, g_strResourceTextsGoodsShipsTxt, info->language, g_worldData->m_ships[count].m_filename);
             TWN_ReadFile(Buffer, m_shipDescriptions[count], 0x200);
             sprintf(Buffer, g_strGoodsShipsSLgTga, g_worldData->m_ships[count].m_filename);
@@ -422,8 +422,8 @@ void TWN_SHIPYARD::Show()
             int record = idf.FindRecord(g_strNameField, reinterpret_cast<TWN_GAME_SHIP *>(g_playerShip)->islandName);
             if (record >= 0)
             {
-                sprintf(islandPath, g_strResourceTextsGoodsIslandsNme,
-                        reinterpret_cast<ENGINE_CONFIG *>(g_gameInfo)->language, idf.FindField(record, g_strName_8));
+                sprintf(islandPath, g_strResourceTextsGoodsIslandsNme, g_gameInfo->language,
+                        idf.FindField(record, g_strName_8));
                 TWN_ReadFile(islandPath, temp, 0x100);
                 sprintf(buffer, m_titleText, temp);
                 m_editTitle->SetText(buffer);
@@ -485,8 +485,7 @@ void TWN_SHIPYARD::Show()
                 ++m_itemCount;
             }
 
-            sprintf(buffer, g_strResourceTextsGoodsShipsNme, reinterpret_cast<ENGINE_CONFIG *>(g_gameInfo)->language,
-                    g_worldData->m_ships[i].m_filename);
+            sprintf(buffer, g_strResourceTextsGoodsShipsNme, g_gameInfo->language, g_worldData->m_ships[i].m_filename);
             TWN_ReadFile(buffer, m_shipNames[m_itemCount], 0x40);
             strcpy(g_worldData->m_ships[i].m_type, m_shipNames[m_itemCount]);
             m_shipListShipIndex[m_itemCount] = i;

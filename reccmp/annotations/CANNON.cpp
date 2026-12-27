@@ -563,9 +563,9 @@ char g_strErrorCheckIslands[28];
 // GLOBAL: CANNON 0x100132e0
 char * g_months[12];
 // GLOBAL: CANNON 0x10014500
-void * g_log;
+LOG * g_log;
 // GLOBAL: CANNON 0x10014504
-void * g_keyTable;
+KEY_TABLE * g_keyTable;
 // GLOBAL: CANNON 0x10011b90
 void * _TI1H;
 

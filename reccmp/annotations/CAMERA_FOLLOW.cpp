@@ -125,7 +125,7 @@ char g_strGeometryError[36];
 // GLOBAL: CAMERA_FOLLOW 0x1000e0dc
 char g_strLl_6[4];
 // GLOBAL: CAMERA_FOLLOW 0x1000ef20
-void * g_log;
+LOG * g_log;
 // GLOBAL: CAMERA_FOLLOW 0x1000ef24
 char g_eventData[4];
 // GLOBAL: CAMERA_FOLLOW 0x1000c910

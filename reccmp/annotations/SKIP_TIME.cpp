@@ -655,9 +655,9 @@ char g_formationFlag4[2];
 char g_navigatorLink4[3];
 
 // GLOBAL: SKIP_TIME 0x1000a0c0
-float g_zeroF;
+const float g_zeroF;
 // GLOBAL: SKIP_TIME 0x1000a110
-double g_pi;
+const double g_pi;
 // GLOBAL: SKIP_TIME 0x1000a118
 double g_inv2Pi;
 // GLOBAL: SKIP_TIME 0x1000a120

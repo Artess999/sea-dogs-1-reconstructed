@@ -17,6 +17,7 @@
 #include "engine_config.h"
 #include "ui_manager.h"
 #include "ui_window.h"
+#include "ui_globals.h"
 
 struct MENU_UI_SLOT
 {
@@ -71,8 +72,6 @@ extern LOCALIZED_PATH *g_menuPath;
 extern FONT *g_menuFont;
 extern VAPI *g_vapi;
 extern VAPI_DISPATCH_OBJECT *g_vapiDispatch;
-extern API2D *g_api2d;
-extern SOUND_API *g_soundApi;
 extern void *g_unknownInterface;
 extern CreditsWindow *g_creditsWindow;
 extern KeyControlsWindow *g_keyControlsWindow;
@@ -85,76 +84,35 @@ extern WORLD_DATA *g_menuWorld;
 
 extern UI_WINDOW_BASE *g_screenWindows[7];
 
-extern dword g_currentScreen;
-extern dword g_screenSwitchPending;
-extern dword g_lastFrameDelta;
 extern dword g_pendingScreen;
 extern dword g_defaultFaceImage;
 extern dword g_playerExperience;
 extern void *g_gameObject;
 extern dword g_playerItems;
-extern dword g_framesPerSecond;
-extern dword g_secondAccumulator;
-extern dword g_frameCounter;
-extern UI_MANAGER g_uiManager;
 
-extern RECT g_screenRect;
 
-extern dword g_keyTable;
 extern dword g_keyCaptureFlag;
 extern dword g_textShadowImage;
-extern dword g_whiteOverlayImage;
-extern dword g_draggedSurface;
-extern dword g_dragOffsetX;
 extern dword g_helperTargetSurface;
 extern float g_helperScaleX;
 extern float g_helperScaleY;
 extern dword g_primarySurface;
 extern dword g_unusedSurface;
-extern dword g_scrollUpNormal;
-extern dword g_scrollUpHot;
-extern dword g_scrollUpDown;
-extern dword g_scrollDownNormal;
-extern dword g_scrollDownHot;
-extern dword g_scrollDownDown;
-extern dword g_sliderImages[3];
-extern void *g_gameInfo;
-extern float g_uiScaleX;
-extern float g_uiScaleY;
 extern dword g_menu2dDispatch;
 extern dword g_menu2dApi;
 extern dword g_menu2dApi2d;
 extern dword g_menu2dSound;
-extern byte g_readKeyDefault[4];
-extern byte g_getKeyDefault[4];
-extern dword g_blendPixel0;
-extern dword g_srcPitch;
-extern dword g_blendGreenMask;
-extern dword g_dstPitch;
-extern dword g_blendWidth;
-extern dword g_blendPixel1;
-extern dword g_blendHeight;
-extern dword g_blendCol;
-extern dword g_blendRow;
-extern dword g_blendFillColor;
 extern byte g_blendShift;
-extern byte g_fontLanguage[4];
 extern char g_currentLanguage[0x100];
 extern char g_pathPrefix[0x1000];
-extern dword g_dragOffsetY;
 extern char g_menuExtraDir[4];
 extern char g_creditsDir[4];
 extern char g_loadPreviewPrefix[4];
 extern char g_savePreviewPrefix[4];
 extern byte g_appTokenDelimiter;
-extern byte g_assetDelimiter;
 extern dword g_typeIconSurfaces[256];
 extern char g_surfacePathCache[1024][128];
-extern dword g_trackedSurfaces[1024];
-extern dword g_trackedSurfaceCount;
 extern API2D *g_helperApi2d;
-extern word g_pathPrefixWordA;
-extern word g_pathPrefixWordB;
 extern word g_tgaRowBuffer[0xA80];
 
 extern float g_zeroFloat;
@@ -162,7 +120,6 @@ extern float g_wheelStepScale;
 extern float g_groupSpacing;
 extern float g_controlsWidth;
 extern float g_controlsHalfWidth;
-extern float g_oneFloat;
 extern float g_keyColumnOffset;
 extern float g_scrollBarMargin;
 extern float g_scrollStepPixels;
@@ -178,7 +135,6 @@ extern float g_gammaPositionScale;
 extern float g_gammaMin;
 extern float g_gammaRange;
 extern float g_virtualScreenHeight;
-extern float g_screenRoundBias;
 extern float g_virtualScreenWidth;
 
 extern char g_strSaveRequestTag[4];

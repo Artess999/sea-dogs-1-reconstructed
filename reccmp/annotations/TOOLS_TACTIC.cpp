@@ -1070,13 +1070,13 @@ char g_strFileListVisibleProp[2];
 // GLOBAL: TOOLS_TACTIC 0x1000eee0
 char g_strShipListVisibleProp[2];
 // GLOBAL: TOOLS_TACTIC 0x1000fbb0
-TACTIC_API * g_widgetApi;
+VAPI * g_widgetApi;
 // GLOBAL: TOOLS_TACTIC 0x1000fbb4
 dword unk_fbb4;
 // GLOBAL: TOOLS_TACTIC 0x1000fbb8
-TACTIC_API * g_api;
+VAPI * g_api;
 // GLOBAL: TOOLS_TACTIC 0x1000fbbc
-TACTIC_API * g_extraApi;
+VAPI * g_extraApi;
 // GLOBAL: TOOLS_TACTIC 0x1000fbc0
 int g_started;
 // GLOBAL: TOOLS_TACTIC 0x1000fbc4

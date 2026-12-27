@@ -17,6 +17,7 @@
 #include "vapi.h"
 #include "service.h"
 #include "sound_api.h"
+#include "ui_globals.h"
 
 // ---------------------------------------------------------------------------
 // Small engine-side structures used by this module.
@@ -524,7 +525,6 @@ void AdjustWeights(float *weights, int index, float factor);
 void ClampWeights(float *weights, float upper, float lower);
 
 extern CBoarding *g_boarding;
-extern LOG *g_logObject;
 extern byte g_blockKey;
 extern byte g_attackKey;
 

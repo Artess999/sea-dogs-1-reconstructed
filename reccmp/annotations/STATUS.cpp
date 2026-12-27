@@ -1995,7 +1995,7 @@ float g_screenRoundingBias;
 // GLOBAL: STATUS 0x1001df74
 float g_screenBaseWidth;
 // GLOBAL: STATUS 0x10025ec0
-STATUS_API * g_api;
+VAPI * g_api;
 // GLOBAL: STATUS 0x10025ec4
 VAPI_DISPATCH_OBJECT * g_dispatch;
 // GLOBAL: STATUS 0x10025ec8
@@ -2033,7 +2033,7 @@ float g_scaleX;
 // GLOBAL: STATUS 0x10023470
 float g_scaleY;
 // GLOBAL: STATUS 0x10023474
-dword g_currentSurface;
+int g_currentSurface;
 // GLOBAL: STATUS 0x10024528
 char g_texturePath[0x1000];
 // GLOBAL: STATUS 0x10025ef0
@@ -2119,7 +2119,7 @@ int g_goodsTexturePrefix;
 // GLOBAL: STATUS 0x10025f50
 VAPI_DISPATCH_OBJECT * g_dispatchUi;
 // GLOBAL: STATUS 0x10025f54
-STATUS_API * g_uiApi;
+VAPI * g_uiApi;
 // GLOBAL: STATUS 0x10025f58
 API2D * g_uiApi2d;
 // GLOBAL: STATUS 0x10025f5c
@@ -2145,9 +2145,9 @@ dword g_blendAvg;
 // GLOBAL: STATUS 0x10025fa4
 byte g_blendShift;
 // GLOBAL: STATUS 0x10025f7c
-int g_blendWidth;
+dword g_blendWidth;
 // GLOBAL: STATUS 0x10025f9c
-int g_blendHeight;
+dword g_blendHeight;
 // GLOBAL: STATUS 0x10025fa8
 dword g_blendRow;
 // GLOBAL: STATUS 0x10025fa0

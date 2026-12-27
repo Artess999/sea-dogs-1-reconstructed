@@ -15,6 +15,8 @@
 #include "game_views.h"
 #include "player_types.h"
 #include "game_date.h"
+#include "ui_globals.h"
+#include "math_constants.h"
 
 // The 0xA60-byte ship logic object attached to a ship entity at +0x50 and
 // also used for the module's static fort-cannon link object.
@@ -138,12 +140,8 @@ int __fastcall CreateEditControl(int id, float x, float y, float w, float h, con
 int __fastcall CreateBackgroundControl(int id, float x, float y, float w, float h, int style);
 
 // Floats used by the widget helpers.
-extern const float g_inv800;
-extern const float g_inv600;
 
 // Global state.
-extern VAPI *g_widgetApi;
-extern VAPI *g_api;
 extern dword g_resultOwner;
 extern TACTIC_SHIP g_staticShip;
 extern char g_goods[128][32];

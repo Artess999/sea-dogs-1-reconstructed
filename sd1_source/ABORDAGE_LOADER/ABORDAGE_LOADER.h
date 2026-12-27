@@ -40,8 +40,6 @@ extern char g_statusTypeString[2];
 extern char g_defaultPath[28];
 extern char g_iniDefaultValue[28];
 
-extern const float g_zeroF;
-extern const double g_pi;
 
 double __stdcall NormalizeAngle(float angle);
 double __stdcall CalcAngle(float sourceX, float sourceY, float targetX, float targetY);
@@ -69,6 +67,7 @@ double __stdcall CalcAngle(float sourceX, float sourceY, float targetX, float ta
 // 0x11C bytes
 
 #include "world_data.h"
+#include "math_constants.h"
 
 class ABORDAGE_LOADER_WORLD_DATA : public WORLD_DATA
 {

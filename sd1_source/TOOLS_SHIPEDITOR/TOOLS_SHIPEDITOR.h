@@ -23,6 +23,8 @@
 // World data tables.
 // ---------------------------------------------------------------------------
 #include "world_data.h"
+#include "ui_globals.h"
+#include "math_constants.h"
 
 inline const char *WORLD_DATA::GetField(int index, const char *name)
 {
@@ -194,13 +196,8 @@ public:
 // ---------------------------------------------------------------------------
 // Globals and widget helpers.
 // ---------------------------------------------------------------------------
-extern const float g_inv600;
-extern const float g_inv800;
 
 extern int g_eventOwner;
-extern VAPI *g_widgetApi;
-extern VAPI *g_api;
-extern VAPI *g_extraApi;
 extern SHIP_EDITOR_WORLD_DATA g_world;
 extern SHIP_EDITOR_STATE g_shipEditorState;
 extern char g_goods[128][0x20];

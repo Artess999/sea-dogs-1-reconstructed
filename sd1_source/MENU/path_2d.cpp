@@ -114,7 +114,7 @@ void LOCALIZED_PATH::ResolveApp(const char *app, char *source)
             strncat(destination, segment, (size_t)(p - segment - 1));
             const char *next = SplitTemplateToken(p, keyName, (const char *)&g_appTokenDelimiter);
             segment = next;
-            GetPrivateProfileStringA(app, keyName, (const char *)g_readKeyDefault, returned, 0x400, m_dir);
+            GetPrivateProfileStringA(app, keyName, g_readKeyDefault, returned, 0x400, m_dir);
             ResolveTemplate(returned);
             ResolveApp(app, returned);
             unsigned int out = 0;
@@ -158,7 +158,7 @@ void LOCALIZED_PATH::ReadKey(const char *app, const char *key, char *out)
 {
     char expanded[1024];
 
-    GetPrivateProfileStringA(app, key, (const char *)g_readKeyDefault, out, 0x400, m_dir);
+    GetPrivateProfileStringA(app, key, g_readKeyDefault, out, 0x400, m_dir);
     ResolveTemplate(out);
     ResolveApp(app, out);
     unsigned int outCount = 0;
@@ -195,7 +195,7 @@ char *LOCALIZED_PATH::GetKey(const char *app, const char *key)
     char expanded[1024];
     char *value = m_key;
 
-    GetPrivateProfileStringA(app, key, (const char *)g_getKeyDefault, value, 0x400, m_dir);
+    GetPrivateProfileStringA(app, key, g_getKeyDefault, value, 0x400, m_dir);
     ResolveTemplate(value);
     ResolveApp(app, value);
     unsigned int out = 0;
@@ -233,7 +233,7 @@ void LOCALIZED_PATH::GetKey(const char *app, const char *key, char *out)
     char expanded[1024];
     char *value = m_key;
 
-    GetPrivateProfileStringA(app, key, (const char *)g_getKeyDefault, value, 0x400, m_dir);
+    GetPrivateProfileStringA(app, key, g_getKeyDefault, value, 0x400, m_dir);
     ResolveTemplate(value);
     ResolveApp(app, value);
     unsigned int outCount = 0;
@@ -325,7 +325,7 @@ int LOCALIZED_PATH::GetInt(const char *app, const char *key, int *out)
     char expanded[1024];
     char *value = m_key;
 
-    GetPrivateProfileStringA(app, key, (const char *)g_getKeyDefault, value, 0x400, m_dir);
+    GetPrivateProfileStringA(app, key, g_getKeyDefault, value, 0x400, m_dir);
     ResolveTemplate(value);
     ResolveApp(app, value);
     unsigned int outCount = 0;
@@ -358,7 +358,7 @@ int *LOCALIZED_PATH::GetIntList(const char *app, const char *key, int *out)
     char expanded[1024];
     char *value = m_key;
 
-    GetPrivateProfileStringA(app, key, (const char *)g_getKeyDefault, value, 0x400, m_dir);
+    GetPrivateProfileStringA(app, key, g_getKeyDefault, value, 0x400, m_dir);
     ResolveTemplate(value);
     ResolveApp(app, value);
     unsigned int outCount = 0;
@@ -400,7 +400,7 @@ void LOCALIZED_PATH::GetRect(const char *app, const char *key, RECT *out, float 
     char expanded[1024];
     char *value = m_key;
 
-    GetPrivateProfileStringA(app, key, (const char *)g_getKeyDefault, value, 0x400, m_dir);
+    GetPrivateProfileStringA(app, key, g_getKeyDefault, value, 0x400, m_dir);
     ResolveTemplate(value);
     ResolveApp(app, value);
     unsigned int outCount = 0;
@@ -441,7 +441,7 @@ void LOCALIZED_PATH::GetPoint(const char *app, const char *key, int *out, float 
     char expanded[1024];
     char *value = m_key;
 
-    GetPrivateProfileStringA(app, key, (const char *)g_getKeyDefault, value, 0x400, m_dir);
+    GetPrivateProfileStringA(app, key, g_getKeyDefault, value, 0x400, m_dir);
     ResolveTemplate(value);
     ResolveApp(app, value);
     unsigned int outCount = 0;

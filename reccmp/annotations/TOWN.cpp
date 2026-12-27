@@ -1497,7 +1497,7 @@ char g_spaceChar[2];
 // GLOBAL: TOWN 0x1001c160
 dword g_requestedScreen;
 // GLOBAL: TOWN 0x1001c164
-dword g_faceImage;
+int g_faceImage;
 // GLOBAL: TOWN 0x1001c168
 dword g_shipIndex;
 // GLOBAL: TOWN 0x1001c3ec
@@ -1573,7 +1573,7 @@ float g_scaleX;
 // GLOBAL: TOWN 0x1001cfd8
 float g_scaleY;
 // GLOBAL: TOWN 0x1001cfdc
-dword g_currentSurface;
+int g_currentSurface;
 // GLOBAL: TOWN 0x1001cff8
 char g_assetDelimiter;
 // GLOBAL: TOWN 0x1001d030
@@ -1635,7 +1635,7 @@ float g_uiScaleY;
 // GLOBAL: TOWN 0x1001f1dc
 dword g_decorImages[10][8];
 // GLOBAL: TOWN 0x1001f31c
-dword g_mainSurface;
+int g_mainSurface;
 // GLOBAL: TOWN 0x1001f320
 dword g_sliderImages[3];
 // GLOBAL: TOWN 0x1001f32c
@@ -1653,13 +1653,13 @@ dword g_scrollDownHot;
 // GLOBAL: TOWN 0x1001f350
 dword g_scrollDownDown;
 // GLOBAL: TOWN 0x1001f35c
-dword g_gameInfo;
+ENGINE_CONFIG * g_gameInfo;
 // GLOBAL: TOWN 0x1001f360
 UI_WINDOW_BASE * g_screenWindows[32];
 // GLOBAL: TOWN 0x1001f504
 LOCALIZED_PATH * g_townPath;
 // GLOBAL: TOWN 0x1001f508
-TOWN_API * g_api;
+VAPI * g_api;
 // GLOBAL: TOWN 0x1001f50c
 VAPI_DISPATCH_OBJECT * g_dispatch;
 // GLOBAL: TOWN 0x1001f510
@@ -1687,7 +1687,7 @@ void * g_playerShip;
 // GLOBAL: TOWN 0x1001f540
 void * g_selectedShip;
 // GLOBAL: TOWN 0x1001f544
-dword g_goldPtr;
+int * g_goldPtr;
 // GLOBAL: TOWN 0x1001f548
 int * g_shipRankNumPtr;
 // GLOBAL: TOWN 0x1001f54c

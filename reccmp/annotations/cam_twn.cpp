@@ -123,7 +123,7 @@ char g_controlsSection[9];
 // GLOBAL: cam_twn 0x1000b0d8
 char g_controlsValuesFormat[15];
 // GLOBAL: cam_twn 0x1000bcb0
-void * g_log;
+LOG * g_log;
 // GLOBAL: cam_twn 0x1000bcb4
 void * g_controls;
 // GLOBAL: cam_twn 0x100098f8

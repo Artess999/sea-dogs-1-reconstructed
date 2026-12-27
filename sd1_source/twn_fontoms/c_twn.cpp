@@ -6,9 +6,9 @@
 #include <math.h>
 #include "TWN_FONTOMS.h"
 #include "message_cursor.h"
+#include "math_constants.h"
 
 extern const double g_dist2;
-extern const float g_zeroF;
 extern const float g_nearDist;
 extern const float g_farDist;
 extern const float g_oneF;

@@ -228,6 +228,6 @@ dword g_blendTransparentColor = 0;
 char g_emptyLang[4];
 
 dword g_surfaces[1024];
-dword g_surfaceCount = 0;
+int g_surfaceCount = 0;
 API2D *g_api2dGlobal = 0;
 dword g_timeBase = 0;

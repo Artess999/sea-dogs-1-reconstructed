@@ -52,6 +52,7 @@ struct NAV_VECTOR3
 // Record layouts shared by WORLD_DATA.
 
 #include "world_data.h"
+#include "ui_globals.h"
 
 class NAVIGATOR_WORLD_DATA : public WORLD_DATA
 {
@@ -815,7 +816,6 @@ public:
 // Module globals shared by the drawing code.
 extern int g_babaTopTexture;      // ref 0x10016F2C
 extern int g_babaBottomTexture;   // ref 0x10016F28
-extern KEY_TABLE *g_keyTable;     // ref 0x10017AA8
 extern int g_fantomId;            // ref 0x10016F30
 
 struct NAV_COMBAT_SHIPS

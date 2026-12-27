@@ -25,12 +25,12 @@ static TWN_TRADE_REGION_VIEW *TradeRegionStock()
 
 static int *TradeGoldPtr()
 {
-    return reinterpret_cast<int *>(g_goldPtr);
+    return g_goldPtr;
 }
 
 static const char *TradeGameLanguage()
 {
-    return reinterpret_cast<ENGINE_CONFIG *>(g_gameInfo)->language;
+    return g_gameInfo->language;
 }
 
 static void PlayTradeSound(const char *name)

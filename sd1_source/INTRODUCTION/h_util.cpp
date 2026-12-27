@@ -28,7 +28,7 @@ BOOL __fastcall GetCursorPoint(LPPOINT pt)
 
 void ReleaseSurfaces()
 {
-    for (int i = 0; i < (int)g_surfaceCount; ++i)
+    for (int i = 0; i < g_surfaceCount; ++i)
     {
         if ((int)g_surfaces[i] >= 0)
             g_api2dGlobal->ReleaseSprite(g_surfaces[i]);
@@ -133,7 +133,7 @@ int __fastcall LoadCachedImage(const char *name, const char *prefix)
     if (!strlen(key))
         return -1;
 
-    for (int i = 0; i < (int)g_surfaceCount; ++i)
+    for (int i = 0; i < g_surfaceCount; ++i)
     {
         if (FindMarker(g_cacheNames[i], key))
             return (int)g_surfaces[i];

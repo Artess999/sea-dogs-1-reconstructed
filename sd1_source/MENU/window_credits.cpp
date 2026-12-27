@@ -82,8 +82,8 @@ void CreditsWindow::Create()
         ++title;
     }
 
-    sprintf(Buffer, g_strResourceTextsSIniCreditsIni, ((ENGINE_CONFIG *)g_gameInfo)->language);
-    LOCALIZED_PATH *creditsPath = new LOCALIZED_PATH(Buffer, g_creditsDir, ((ENGINE_CONFIG *)g_gameInfo)->language);
+    sprintf(Buffer, g_strResourceTextsSIniCreditsIni, g_gameInfo->language);
+    LOCALIZED_PATH *creditsPath = new LOCALIZED_PATH(Buffer, g_creditsDir, g_gameInfo->language);
 
     g_menuPath->GetRect(g_strCredits_3, g_strRectCredits, &m_viewRect, g_uiScaleX, g_uiScaleY);
     sscanf(g_menuPath->GetKey(g_strCredits_4, g_strDefaultDy), g_strDefaultDyFormat, &m_defaultDy);

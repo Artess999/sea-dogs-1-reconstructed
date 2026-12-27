@@ -22,6 +22,7 @@ class CANNON;
 
 // Extended world data embedded in CANNON (starts at +0x158).
 #include "world_data.h"
+#include "ui_globals.h"
 
 // The key table returned by event 0xBD4.
 
@@ -50,8 +51,6 @@ public:
 
 // The log object returned by VAPI slot 12.
 
-extern LOG *g_log;
-extern KEY_TABLE *g_keyTable;
 
 // Officer stats pointer subtype of the ship data object.
 struct CANNON_OFFICER_OBJ

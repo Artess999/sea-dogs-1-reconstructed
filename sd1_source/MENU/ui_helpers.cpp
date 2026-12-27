@@ -66,7 +66,7 @@ int __fastcall LoadSuffixedImage(const char *name, const char *suffix, const cha
     char base[256];
     char buffer[256];
 
-    CopyToken(name, base, (const char *)&g_assetDelimiter);
+    CopyToken(name, base, &g_assetDelimiter);
     sprintf(buffer, g_strFormatStr2, base, suffix);
     return LoadImageCached(buffer, prefix);
 }

@@ -56,6 +56,7 @@ class STATUS;
 // ---------------------------------------------------------------------------
 
 #include "ui_controls.h"
+#include "ui_globals.h"
 
 class CScroll : public CControl
 {
@@ -244,25 +245,12 @@ public:
 // Module global state and helpers.
 // ---------------------------------------------------------------------------
 BOOL __fastcall IsEditCharAllowed(unsigned char ch);
-extern VAPI *g_api;                       // 0x10025EC0
-extern VAPI_DISPATCH_OBJECT *g_dispatch;  // 0x10025EC4
-extern API2D *g_api2d;                    // 0x10025EC8
-extern LOG *g_log;                        // 0x10025638
 extern FONT *g_uiFont;                    // 0x10025EDC
-extern LOCALIZED_PATH *g_path;            // 0x10025EBC
 extern WORLD_DATA *g_data;                // 0x1002451C
-extern PLAYER *g_player;                  // 0x10025EF4
 extern STATUS_UI_MANAGER g_ui;            // 0x100242C8
-extern API2D *g_api2dGlobal;              // 0x100486C4
-extern dword g_surfaces[0x400];           // 0x10045FB8
-extern int g_surfaceCount;                // 0x10046FB8
 extern char g_cacheNames[0x400][0x80];    // 0x10025FB8
-extern dword g_surfaceDefault;            // 0x10023460
 extern int g_defaultValueB;               // 0x10023464
 extern int g_defaultValueC;               // 0x10023468
-extern float g_scaleX;                    // 0x1002346C
-extern float g_scaleY;                    // 0x10023470
-extern dword g_currentSurface;            // 0x10023474
 extern char g_texturePath[0x1000];        // 0x10024528
 
 extern CLogBook *g_logBook;  // 0x10025EF0
@@ -271,7 +259,6 @@ extern CSGoods *g_goods;     // 0x10025EE4
 extern CSShip *g_ship;       // 0x10025EE8
 extern CSStuff *g_stuff;     // 0x10025EE0
 
-extern RECT g_screenRect;           // 0x100242B0
 extern int g_textureTrans;          // 0x100242C0
 extern int g_textureWhite;          // 0x10024318
 extern struct ENGINE_CONFIG *g_localeInfo;  // 0x10025C14
@@ -284,7 +271,6 @@ extern int g_fontScale;                     // 0x10025A4C
 extern int *g_playerCrewPtr;                // 0x1002563C
 extern int *g_playerRankNumPtr;             // 0x10025644
 extern int g_typeImages[64];                // 0x10025658
-extern int g_mainSurface;                   // 0x10025BD4
 extern int g_scrollThumbTopImage;           // 0x10025BD8
 extern int g_scrollThumbMiddleImage;        // 0x10025BDC
 extern int g_scrollThumbBottomImage;        // 0x10025BE0
@@ -298,9 +284,7 @@ extern PLAYER *g_partyPlayer;               // 0x10025EF8
 extern int g_partyShipIndex;                // 0x10025EFC
 extern int g_partyCount;                    // 0x10025528
 extern int g_partyIndex;                    // 0x10024520
-extern int g_faceImage;                     // 0x10021934
 extern UI_PANEL *g_screens[5];              // 0x10025C18 .. 0x10025C2B
-extern int g_currentScreen;                 // 0x10021930
 extern int g_prevScreen;                    // 0x10025640
 extern int g_screenChanged;                 // 0x10025ECC
 extern int g_screenFlag;                    // 0x10025ED8
@@ -318,8 +302,6 @@ extern char g_crewModeEmptyText[4];
 extern char g_crewPriceEmptyText[4];
 extern char g_crewAmountEmptyText[4];
 extern VAPI_DISPATCH_OBJECT *g_dispatchUi;  // 0x10025F50
-extern VAPI *g_uiApi;                       // 0x10025F54
-extern API2D *g_uiApi2d;                    // 0x10025F58
 extern SOUND_API *g_sound;                  // 0x10025F5C
 
 // Read-only module constants (reference .rdata).
@@ -329,8 +311,6 @@ extern float g_rankThresholdScale;  // 0x1001d328
 extern float g_scaleYBaseFactor;   // 0x1001d480
 extern float g_scaleXBaseFactor;   // 0x1001d484
 extern float g_fontScaleBias;      // 0x1001d488
-extern float g_oneFloat;           // 0x1001d48c
-extern float g_half;               // 0x1001d490
 extern double g_typeIconScale;     // 0x1001d498
 extern float g_cargoWeightScale;   // 0x1001d4a0
 extern float g_wheelDeltaScale;    // 0x1001d7c0
@@ -338,9 +318,7 @@ extern float g_riggingBitScale;    // 0x1001dc5c
 extern float g_percentScale;       // 0x1001dc60
 extern float g_cursorOffsetScale;  // 0x1001dc64
 extern float g_scrollThumbPadding;  // 0x1001df68
-extern float g_screenBaseHeight;    // 0x1001df6c
 extern float g_screenRoundingBias;  // 0x1001df70
-extern float g_screenBaseWidth;     // 0x1001df74
 
 // Blend state (0x10025F6C..0x10025FB0) and texture prefixes.
 extern char g_stateSuffixes[4][20];  // 0x100218e0
@@ -348,15 +326,9 @@ extern char g_defaultStrings[12];    // 0x10025F60
 extern char g_emptyLanguage[8];      // 0x10025FB0
 extern word g_texturePrefixA;        // 0x100486C8
 extern word g_texturePrefixB;        // 0x100486CC
-extern dword g_blendSrcPitch;        // 0x10025F70
-extern dword g_blendDstPitch;        // 0x10025F78
 extern dword g_blendColorKey;        // 0x10025F74
 extern dword g_blendAvg;             // 0x10025FAC
 extern byte g_blendShift;            // 0x10025FA4
-extern int g_blendWidth;             // 0x10025F7C
-extern int g_blendHeight;            // 0x10025F9C
-extern dword g_blendRow;             // 0x10025FA8
-extern dword g_blendCol;             // 0x10025FA0
 extern dword g_blendPixA;            // 0x10025F6C
 extern dword g_blendPixB;            // 0x10025F94
 

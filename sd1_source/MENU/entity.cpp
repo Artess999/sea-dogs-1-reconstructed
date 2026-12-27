@@ -105,8 +105,8 @@ BOOL MenuEntity::Init(void *api)
     SetHelperScale(g_uiScaleX, g_uiScaleY);
     SetHelperSurface(g_primarySurface);
 
-    g_gameInfo = g_vapi->GetGameConfig();
-    const char *language = reinterpret_cast<ENGINE_CONFIG *>(g_gameInfo)->language;
+    g_gameInfo = (ENGINE_CONFIG *)g_vapi->GetGameConfig();
+    const char *language = g_gameInfo->language;
     if (!g_gameInfo)
         language = g_strEnglish;
     strcpy(g_currentLanguage, language);
@@ -119,7 +119,7 @@ BOOL MenuEntity::Init(void *api)
         return 0;
     }
 
-    g_menuPath = new LOCALIZED_PATH(Buffer, g_menuExtraDir, reinterpret_cast<ENGINE_CONFIG *>(g_gameInfo)->language);
+    g_menuPath = new LOCALIZED_PATH(Buffer, g_menuExtraDir, g_gameInfo->language);
     g_menuPath->ReadKey(g_strCommon, g_strPath, g_pathPrefix);
     m_cursorImage = (dword)LoadImageCached(g_menuPath->GetKey(g_strCommon_2, g_strCursor), g_pathPrefix);
 

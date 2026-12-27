@@ -23,6 +23,7 @@
 #include "service.h"
 #include "sound_api.h"
 #include "engine_views.h"
+#include "ui_globals.h"
 
 // ---------------------------------------------------------------------------
 // Small geometry helper shared by the module.
@@ -338,7 +339,6 @@ __declspec(dllexport) Entity *CreateEntity(char *name);
 // ---------------------------------------------------------------------------
 #include "SHIP_data.h"
 
-extern LOG *g_log;
 extern int g_waveOffsetRaw;
 extern char g_defErrorBuffer[256];
 extern char g_defaultEnemyName[4];

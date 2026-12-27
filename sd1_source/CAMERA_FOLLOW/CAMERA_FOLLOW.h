@@ -13,6 +13,7 @@
 #include "engine_views.h"
 #include "log.h"
 #include "face.h"
+#include "ui_globals.h"
 
 // The game's three-float vector.
 
@@ -144,7 +145,6 @@ public:
     } m_values;  // +0x140 .. +0x157
 };
 
-extern void *g_log;
 extern char g_strGeometryError[];
 extern const char g_funcMoveName[];
 extern const char g_funcTraceName[];

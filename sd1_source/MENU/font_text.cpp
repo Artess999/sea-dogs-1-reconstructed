@@ -25,7 +25,7 @@ FONT::FONT(VAPI *api, API2D *)
     m_api2d = reinterpret_cast<API2D *>(m_api->GetService(m_api->GetLayerId(), 1));
     if (m_api && m_api2d)
     {
-        m_path = new LOCALIZED_PATH(g_strFontsIni, g_strResourceIni_3, (const char *)g_fontLanguage);
+        m_path = new LOCALIZED_PATH(g_strFontsIni, g_strResourceIni_3, g_fontLanguage);
         m_tail.m_fontCount = 0;
         m_scale = 1.0f;
         m_surface = m_api2d->CreateSprite(&rc);

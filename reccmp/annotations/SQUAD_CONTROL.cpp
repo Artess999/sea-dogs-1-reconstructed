@@ -443,11 +443,11 @@ char g_iniDefaultString[12];
 // GLOBAL: SQUAD_CONTROL 0x10011274
 char g_actionText[4][128];
 // GLOBAL: SQUAD_CONTROL 0x10011474
-void * g_logObject;
+LOG * g_logObject;
 // GLOBAL: SQUAD_CONTROL 0x10011478
 char g_commandText[5][128];
 // GLOBAL: SQUAD_CONTROL 0x100116f8
-void * g_keyTable;
+KEY_TABLE * g_keyTable;
 // GLOBAL: SQUAD_CONTROL 0x100116fc
 char g_pathPrefix[4];
 // GLOBAL: SQUAD_CONTROL 0x10011700

@@ -29,6 +29,7 @@ struct CORE_ARG_DESC
 };
 
 #include "CORE_data.h"
+#include "ui_globals.h"
 
 // ---------------------------------------------------------------------------
 // Path / interface-ini helper (0x1000D4E0..0x1000D740).
@@ -165,7 +166,6 @@ extern char g_eventText[27][128];
 extern dword g_marqueStates[5];
 extern char g_goodsNames[128][32];
 extern char g_itemNames[128][32];
-extern LOG *g_log;
 extern char ExistingFileName[256];
 extern char NewFileName[260];
 

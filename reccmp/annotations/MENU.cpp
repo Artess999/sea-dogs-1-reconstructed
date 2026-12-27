@@ -2375,7 +2375,7 @@ char g_tgaHeader[1];
 // GLOBAL: MENU 0x1001cf9c
 char g_strR[2];
 // GLOBAL: MENU 0x1001cfa0
-byte g_assetDelimiter;
+char g_assetDelimiter;
 // GLOBAL: MENU 0x1001cfa4
 char g_strFormatStr2[5];
 // GLOBAL: MENU 0x1001cfac
@@ -2389,17 +2389,17 @@ dword g_unk_1001CFD0;
 // GLOBAL: MENU 0x1001db54
 char g_creditsDir[1];
 // GLOBAL: MENU 0x1001db58
-dword g_keyTable;
+KEY_TABLE * g_keyTable;
 // GLOBAL: MENU 0x1001db5c
 dword g_keyCaptureFlag;
 // GLOBAL: MENU 0x1001db60
 char g_loadPreviewPrefix[1];
 // GLOBAL: MENU 0x1001db90
-dword g_screenRect;
+RECT g_screenRect;
 // GLOBAL: MENU 0x1001dba0
 dword g_textShadowImage;
 // GLOBAL: MENU 0x1001dba8
-char g_uiManager[0x50];
+UI_MANAGER g_uiManager;
 // GLOBAL: MENU 0x1001dbf8
 dword g_whiteOverlayImage;
 // GLOBAL: MENU 0x1001dbfc
@@ -2409,7 +2409,7 @@ char g_pathPrefix[0x1000];
 // GLOBAL: MENU 0x1001ec00
 char g_optionBackupSettings[1];
 // GLOBAL: MENU 0x1001edf4
-dword g_currentScreen;
+int g_currentScreen;
 // GLOBAL: MENU 0x1001edf8
 char g_optionSettings[0xe4];
 // GLOBAL: MENU 0x1001eeec
@@ -2425,7 +2425,7 @@ dword g_scrollSurfaceSets;
 // GLOBAL: MENU 0x1001f464
 dword g_primarySurface;
 // GLOBAL: MENU 0x1001f468
-char g_sliderImages[1];
+dword g_sliderImages[3];
 // GLOBAL: MENU 0x1001f474
 dword g_unusedSurface;
 // GLOBAL: MENU 0x1001f47c
@@ -2441,7 +2441,7 @@ dword g_scrollDownHot;
 // GLOBAL: MENU 0x1001f498
 dword g_scrollDownDown;
 // GLOBAL: MENU 0x1001f4a4
-dword g_gameInfo;
+ENGINE_CONFIG * g_gameInfo;
 // GLOBAL: MENU 0x1001f4bc
 dword g_screenWindows;
 // GLOBAL: MENU 0x1001f50c
@@ -2453,9 +2453,9 @@ dword g_vapi;
 // GLOBAL: MENU 0x1001f76c
 dword g_vapiDispatch;
 // GLOBAL: MENU 0x1001f770
-dword g_api2d;
+API2D * g_api2d;
 // GLOBAL: MENU 0x1001f774
-dword g_soundApi;
+SOUND_API * g_soundApi;
 // GLOBAL: MENU 0x1001f778
 dword g_unknownInterface;
 // GLOBAL: MENU 0x1001f77c
@@ -2509,9 +2509,9 @@ dword g_menu2dSound;
 // GLOBAL: MENU 0x1001f7f8
 char g_strDefaultProfileValue[4];
 // GLOBAL: MENU 0x1001f7fc
-byte g_readKeyDefault;
+char g_readKeyDefault;
 // GLOBAL: MENU 0x1001f800
-byte g_getKeyDefault;
+char g_getKeyDefault;
 // GLOBAL: MENU 0x1001f804
 dword g_blendPixel0;
 // GLOBAL: MENU 0x1001f808
@@ -2535,11 +2535,11 @@ dword g_blendRow;
 // GLOBAL: MENU 0x1001f844
 dword g_blendFillColor;
 // GLOBAL: MENU 0x1001f848
-byte g_fontLanguage;
+char g_fontLanguage;
 // GLOBAL: MENU 0x1001f850
 char g_surfacePathCache[1];
 // GLOBAL: MENU 0x1003f850
-dword g_trackedSurfaces;
+dword g_trackedSurfaces[0x400];
 // GLOBAL: MENU 0x10040850
 dword g_trackedSurfaceCount;
 // GLOBAL: MENU 0x10040a5c

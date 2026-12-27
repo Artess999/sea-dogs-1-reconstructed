@@ -25,7 +25,7 @@ const char g_funcCopyVertex[] = "void DAMAGE::CopyVertex(TSET_VERTEX & vd, Verte
 
 char g_holeTf[] = "hole.tf";
 
-void *g_log = 0;
+LOG *g_log = 0;
 
 static __inline dword ScaleColor(dword color, float factor)
 {
@@ -62,7 +62,7 @@ BOOL DAMAGE::Init(void *_API)
         if (!_API)
             return 0;
 
-        g_log = m_api->GetLog();
+        g_log = (LOG *)m_api->GetLog();
         m_service = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
         if (!m_service)
             return 0;

@@ -44,7 +44,7 @@ int g_defaultValueB = 3000;            // 0x10023464
 int g_defaultValueC = 3000;            // 0x10023468
 float g_scaleX = 1.0f;                 // 0x1002346C
 float g_scaleY = 1.0f;                 // 0x10023470
-dword g_currentSurface = 0xFFFFFFFF;   // 0x10023474
+int g_currentSurface = -1;             // 0x10023474
 char g_texturePath[0x1000];            // 0x10024528
 
 CLogBook *g_logBook = 0;  // 0x10025EF0
@@ -113,8 +113,8 @@ dword g_blendDstPitch = 0;
 dword g_blendColorKey = 0;
 dword g_blendAvg = 0;
 byte g_blendShift = 0;
-int g_blendWidth = 0;
-int g_blendHeight = 0;
+dword g_blendWidth = 0;
+dword g_blendHeight = 0;
 dword g_blendRow = 0;
 dword g_blendCol = 0;
 dword g_blendPixA = 0;

@@ -10,6 +10,7 @@
 #include "sound_api.h"
 #include "engine_views.h"
 #include "log.h"
+#include "ui_globals.h"
 
 union SMOKE_FIELD
 {
@@ -51,7 +52,6 @@ public:
 
 // The 0x234 fire-fort effect embedded in every smoke cloud.
 extern SOUND_API *g_soundService;
-extern LOG *g_log;
 
 class CFireFort
 {

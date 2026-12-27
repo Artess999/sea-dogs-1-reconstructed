@@ -947,9 +947,9 @@ char g_emptyLang[4];
 // GLOBAL: INTRODUCTION_NEW 0x1002f480
 unsigned long g_surfaces[1024];
 // GLOBAL: INTRODUCTION_NEW 0x10030480
-unsigned long g_surfaceCount;
+int g_surfaceCount;
 // GLOBAL: INTRODUCTION_NEW 0x10031b8c
-void * g_api2dGlobal;
+API2D * g_api2dGlobal;
 
 // Audit notes (not markers; documented unannotated spans):
 // 0x10004c26 (sub_10004C26): IDA interior split/tail of CEdit::OnNotify, which starts at 0x10004c20 and ends at 0x10004c4f; the marker at 0x10004c20 covers the real body.

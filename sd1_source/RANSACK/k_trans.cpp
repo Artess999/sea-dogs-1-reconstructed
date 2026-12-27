@@ -18,12 +18,12 @@ static __inline RANSACK_TRANSFER_SHIP_OVERLAY *TransferShipOverlay(void *object)
     return static_cast<RANSACK_TRANSFER_SHIP_OVERLAY *>(object);
 }
 
-static __inline ENGINE_CONFIG *TransferLocaleOverlay(dword address)
+static __inline ENGINE_CONFIG *TransferLocaleOverlay(ENGINE_CONFIG *address)
 {
-    return reinterpret_cast<ENGINE_CONFIG *>(address);
+    return address;
 }
 
-static __inline RANSACK_TRANSFER_INT_OVERLAY *TransferIntOverlay(dword address)
+static __inline RANSACK_TRANSFER_INT_OVERLAY *TransferIntOverlay(int *address)
 {
     return reinterpret_cast<RANSACK_TRANSFER_INT_OVERLAY *>(address);
 }

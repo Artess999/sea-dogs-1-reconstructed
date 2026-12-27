@@ -1,4 +1,5 @@
 #include "api2d.h"
+#include "ui_globals.h"
 #ifndef _INTRO_DATA_EXTERNS_H_
 #define _INTRO_DATA_EXTERNS_H_
 
@@ -202,30 +203,8 @@ extern char g_strFontsIni[10];
 extern char g_strFormatFontSpec[12];
 extern char g_strBoldFontName[8];
 
-extern dword g_surfaceDefault;
-extern float g_scaleX;
-extern float g_scaleY;
-extern dword g_curSurface;
-extern dword g_serviceApi;
-extern dword g_wrapperApi;
-extern dword g_wrapperApi2d;
-extern dword g_wrapperSound;
 extern char g_defaultStrings[12];
-extern dword g_blendPixel0;
-extern dword g_blendSrcPitch;
-extern dword g_blendGreenMask;
-extern dword g_blendDstPitch;
-extern dword g_blendWidth;
-extern dword g_blendPixel1;
-extern dword g_blendHeight;
-extern dword g_blendCol;
-extern byte g_blendBlueShift;
-extern dword g_blendRow;
-extern dword g_blendTransparentColor;
 extern char g_emptyLang[4];
-extern dword g_surfaces[1024];
-extern dword g_surfaceCount;
-extern API2D *g_api2dGlobal;
 extern dword g_timeBase;
 
 #endif

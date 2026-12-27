@@ -69,6 +69,7 @@ class UI_2D;
 
 #include "ui_2d.h"
 #include "ui_manager.h"
+#include "ui_globals.h"
 
 inline int TwnGetFontId(FONT *font, char *face, int size)
 {
@@ -141,49 +142,23 @@ void __fastcall TWN_NoopCallback(void *);
 
 extern LOCALIZED_PATH *g_townPath;
 extern FONT *g_townFont;
-extern VAPI *g_api;
-extern VAPI_DISPATCH_OBJECT *g_dispatch;
-extern API2D *g_api2d;
-extern SOUND_API *g_soundApi;
-extern API2D *g_renderer;
 extern WORLD_DATA *g_worldData;
 
-extern dword g_requestedScreen;
-extern dword g_faceImage;
 extern dword g_shipIndex;
 extern dword g_priceModifier;
-extern dword g_whiteOverlayImage;
 extern dword g_tradeSkillBonus;
 extern dword g_fleetCount;
-extern dword g_activeScreen;
 extern dword g_frameImages[32][8];
 extern dword g_decorImages[10][8];
-extern dword g_mainSurface;
-extern dword g_sliderImages[3];
-extern dword g_scrollUpNormal;
-extern dword g_scrollUpHot;
-extern dword g_scrollUpDown;
-extern dword g_scrollDownNormal;
-extern dword g_scrollDownHot;
-extern dword g_scrollDownDown;
-extern dword g_gameInfo;
 extern UI_WINDOW_BASE *g_screenWindows[32];
-extern dword g_screenSwitchPending;
 extern dword g_regionFlags;
-extern dword g_lastFrameDelta;
 extern dword g_regionEntry;
 extern void *g_tradeWindow;
 extern void *g_shipyardWindow;
-extern void *g_dialogWindow;
 extern TWN_GAME_SHIP *g_playerShip;
 extern void *g_selectedShip;
-extern dword g_goldPtr;
 extern int *g_shipRankNumPtr;
-extern void *g_crewCurPtr;
 extern dword g_unk_1F550;
-extern dword g_framesPerSecond;
-extern dword g_secondAccumulator;
-extern dword g_frameCounter;
 extern char g_fmtSpeedrate[3];
 extern char g_fmtTurnrate[3];
 extern char g_fmtDamage[3];
@@ -227,35 +202,9 @@ extern dword g_twn2dDispatch;
 extern dword g_twn2dApi;
 extern dword g_twn2dApi2d;
 extern dword g_twn2dSound;
-extern dword g_blendPixel0;
-extern dword g_srcPitch;
-extern dword g_blendGreenMask;
-extern dword g_dstPitch;
-extern dword g_blendWidth;
-extern dword g_blendPixel1;
-extern dword g_blendHeight;
-extern dword g_blendCol;
 extern byte g_blendShift[4];
-extern dword g_blendRow;
-extern dword g_blendFillColor;
-extern char g_fontLanguage[4];
 extern char g_surfacePathCache[0x400][128];
-extern dword g_trackedSurfaces[0x400];
-extern dword g_trackedSurfaceCount;
-extern word g_pathPrefixWordA;
-extern word g_pathPrefixWordB;
 
-extern dword g_draggedSurface;
-extern dword g_dragOffsetX;
-extern dword g_dragOffsetY;
-extern float g_scaleX;
-extern float g_scaleY;
-extern dword g_currentSurface;
-extern char g_assetDelimiter;
-extern float g_uiScaleX;
-extern float g_uiScaleY;
-extern char g_readKeyDefault[4];
-extern char g_getKeyDefault[4];
 extern char g_templateDefault[4];
 
 extern char g_templateOpenMarker[4];
@@ -265,12 +214,7 @@ extern char g_appOpenMarker[4];
 extern char g_appCloseMarker[4];
 extern char g_appDelimiter;
 
-extern dword g_screenLeft;
-extern dword g_screenTop;
-extern dword g_screenRight;
-extern dword g_screenBottom;
 extern dword g_transparentOverlay;
-extern UI_MANAGER g_uiManager;
 
 extern char g_emptyWeaponPrefix[4];
 extern char g_emptyShipName[4];

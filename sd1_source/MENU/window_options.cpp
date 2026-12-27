@@ -230,7 +230,7 @@ void OptionsWindow::Create()
         language = CopyToken(language, m_languages[m_languageCount], g_strComma_15);
     }
 
-    g_gameInfo = g_vapi->GetGameConfig();
+    g_gameInfo = (ENGINE_CONFIG *)g_vapi->GetGameConfig();
     int selected = 0;
     for (int langIdx = 0; langIdx < m_languageCount; ++langIdx)
     {
@@ -265,7 +265,7 @@ void OptionsWindow::Create()
             {
                 g_optionLanguageMask |= 0x10;
                 active = 1;
-                ((ENGINE_CONFIG *)g_gameInfo)->languageMask = g_optionLanguageMask;
+                g_gameInfo->languageMask = g_optionLanguageMask;
             }
         }
         ((CButton *)m_slots[27 + langIdx].m_widget)->SetEnabled(active);
@@ -294,7 +294,7 @@ void OptionsWindow::Show()
         m_created = 1;
     }
     DrawImageAt(m_screenSurface, m_backgroundSurface, 0, 0, 0);
-    int device = ((ENGINE_CONFIG *)g_gameInfo)->ddrawDevice;
+    int device = g_gameInfo->ddrawDevice;
     int index;
     if (device < m_deviceCount)
         index = device + 60;
@@ -334,22 +334,22 @@ int OptionsWindow::MouseMove(int delta)
     POINT pt;
     GetMenuCursorPos(&pt);
     int changed = 0;
-    g_gameInfo = g_vapi->GetGameConfig();
-    if (((ENGINE_CONFIG *)g_gameInfo)->windowWidth != g_optionWidth)
+    g_gameInfo = (ENGINE_CONFIG *)g_vapi->GetGameConfig();
+    if (g_gameInfo->windowWidth != g_optionWidth)
         changed = 1;
-    if (((ENGINE_CONFIG *)g_gameInfo)->ddrawDevice != g_optionDevice)
+    if (g_gameInfo->ddrawDevice != g_optionDevice)
         changed = 1;
-    if ((g_optionSettings.windowMode ^ ((ENGINE_CONFIG *)g_gameInfo)->windowMode) & 1)
+    if ((g_optionSettings.windowMode ^ g_gameInfo->windowMode) & 1)
         changed = 1;
-    if (g_optionColorDepth != ((ENGINE_CONFIG *)g_gameInfo)->bpp)
+    if (g_optionColorDepth != g_gameInfo->bpp)
         changed = 1;
-    if (g_optionAliasing != ((ENGINE_CONFIG *)g_gameInfo)->antialiasMode)
+    if (g_optionAliasing != g_gameInfo->antialiasMode)
         changed = 1;
-    if (g_optionMusicOff != ((ENGINE_CONFIG *)g_gameInfo)->musicOff)
+    if (g_optionMusicOff != g_gameInfo->musicOff)
         changed = 1;
-    if (g_optionSoundOff != ((ENGINE_CONFIG *)g_gameInfo)->soundOff)
+    if (g_optionSoundOff != g_gameInfo->soundOff)
         changed = 1;
-    if (_strcmpi(g_optionLanguageBuffer, ((ENGINE_CONFIG *)g_gameInfo)->language))
+    if (_strcmpi(g_optionLanguageBuffer, g_gameInfo->language))
         changed = 1;
     ((CButton *)m_slots[13].m_widget)->SetEnabledState(changed);
     m_ui2d->ProcessEvent(&pt, 275, delta, 0);
@@ -440,7 +440,7 @@ void __fastcall OptionsButtonNotify(CButton *button, OptionsWindow *window)
             else
                 nextId = button->m_id + 1;
             ((CButton *)window->m_slots[nextId].m_widget)->SetEnabled(1);
-            ENGINE_CONFIG *game = (ENGINE_CONFIG *)g_gameInfo;
+            ENGINE_CONFIG *game = g_gameInfo;
             int languageIndex = nextId - 27;
             // Bits 2..4 of languageMask encode the selected language.
             game->languageMask &= ~MENU_LANGUAGE_MASK_CHOICES;
@@ -481,19 +481,19 @@ void __fastcall OptionsCheckNotify(CButton *button, OptionsWindow *window)
         {
             case 7:
             {
-                ENGINE_CONFIG *game = (ENGINE_CONFIG *)g_gameInfo;
+                ENGINE_CONFIG *game = g_gameInfo;
                 game->languageMask = (game->languageMask & ~0x20) | (window->m_toggle[7] == 0 ? 0x20 : 0);
                 break;
             }
             case 5:
             {
-                ENGINE_CONFIG *game = (ENGINE_CONFIG *)g_gameInfo;
+                ENGINE_CONFIG *game = g_gameInfo;
                 game->languageMask = (game->languageMask & ~1) | (window->m_toggle[5] == 0);
                 break;
             }
             case 6:
             {
-                ENGINE_CONFIG *game = (ENGINE_CONFIG *)g_gameInfo;
+                ENGINE_CONFIG *game = g_gameInfo;
                 game->languageMask = (game->languageMask & ~2) | (window->m_toggle[6] == 0 ? 2 : 0);
                 break;
             }
