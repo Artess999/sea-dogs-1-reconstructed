@@ -988,24 +988,31 @@ and end message 42; the explicit `m_slots[0].iface` accesses on the three
 `g_action` calls; and both catch handlers with the normal path returning 1
 after them.  Source fixes made for the reference shapes: index `m_slots` by
 `m_mode` (keeping `m_slots[0]` only on the three `g_action` calls), use one
-`env` local and write the selected player block through `m_players[...]`
-directly, drop the second null check, restore the
+`settings` (`CORE_ENV *`) local and write the selected player block through
+`m_players[...]` directly, drop the second null check, restore the
 `g_loadingScreenPathMain` guard around the loading sprite, copy the rectangle
 through a `LONG right` temp, and move `return 1` after the catch handlers so
 VC6 emits the reference EH-state reset.  The canonical symbol
 `?LoadMain@LCORE@@QAEHPAD0@Z` and reference trace string
 `"LCORE::LoadMain(char * logic_name,char * sub_name)"` confirm
 `int __thiscall LCORE::LoadMain(char *, char *)` and both parameter names; no
-rename was needed.  Row is 94.31% (CORE Accuracy 82.56 -> 82.76, Implemented
-114 / 114, 67 / 114 rows at 1.0, `datacmp` 462 MATCH / 0 issues, `.text`
-parity `0x14fca`).  The 48 remaining diff lines are stack-frame/slot offsets
-only (reference frame `0x344` vs ours `0x230`, the same 0x108-byte unaccessed
-stack gap seen in `LoadSublevel`, `env` at `-0x14` vs `-0x100`, and slot
-placement of `node`/`locationText`/`shader`/`src`/`rc`/`tex`); every
-instruction sequence, call, guard, handler and branch is present and
-identical.  Adding an unused local buffer to reproduce the reference frame gap
-would violate the dummy-local rule, so the clean functional-identity source is
-kept.
+function/parameter rename was needed.  Local names are semantic and aligned to
+the C1XX front-end frame order (`fe_symbol_assign_frame`/`assign_temp_homes_in_reference_order`):
+C1XX emits each scope's locals in identifier-hash bucket order, and `/GX-`
+functions take the FE-assigned offsets, so `settings` (0) -> `-0x14`,
+`coreInterface` (2) -> `-0x18`, `view` (5) -> `-0xFC`, `locationDisplay` (9),
+`shaderWidget` (11), `coreNode` (14, at the reference node slot `-0x208`),
+then inner-scope `tex`/`rc`/`right`/`src` and catch `e`.  Row is 95.26%
+(Implemented 114 / 114, `datacmp` 462 MATCH / 0 issues, `.text` parity
+`0x155aa` both sides).  The 21 remaining operand diffs are stack-slot offsets
+only: the reference frame `0x344` vs ours `0x230` has an unaccessed 0x108-byte
+FE local plus two unaccessed 4-byte holes seen in `LoadSublevel`, which shift
+the deeper reference locals (`locationDisplay`/`shaderWidget`/`e`/`rc`/`src`/
+`right`/`tex` are at `-0x30C..-0x348` in the reference, beyond this frame's
+`-0x238` depth); every instruction sequence, call, guard, handler and branch is
+present and identical.  Adding unused locals to reproduce the reference frame
+gap would violate the dummy-local rule, so the clean functional-identity source
+is kept.
 
 ## LCORE::RestoreGameState functional identity and signature recheck (2026-12-23)
 
