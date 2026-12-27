@@ -366,7 +366,7 @@ int CSOUND::SetSoundParam(unsigned int id, int type, int value)
     if (!m_dsound || m_soundDisabled)
         return 0;
 
-    int soundIdx;
+    int soundIdx = value;
     int sub;
     if ((int)id >= 0)
     {
@@ -377,7 +377,6 @@ int CSOUND::SetSoundParam(unsigned int id, int type, int value)
     }
     else
     {
-        soundIdx = value;
         sub = value;
     }
 
@@ -397,7 +396,6 @@ int CSOUND::SetSoundParam(unsigned int id, int type, int value)
                     m_sounds[soundIdx].m_subs[sub].m_mode = 1;
                     m_sounds[soundIdx].m_buffers[sub]->SetPan(m_sounds[soundIdx].m_subs[sub].m_pan);
                     m_sounds[soundIdx].m_buffers[sub]->SetVolume(m_sounds[soundIdx].m_subs[sub].m_volume);
-                    return 1;
                 }
                 else
                 {
@@ -407,11 +405,11 @@ int CSOUND::SetSoundParam(unsigned int id, int type, int value)
                     memcpy(pc, pos, sizeof(pc));
                     for (int i = 0; i < 3; ++i)
                         m_sounds[soundIdx].m_subs[sub].m_pos[i] = pos[i];
-                    int vol = m_sounds[soundIdx].m_subs[sub].m_volume;
                     float dx = pc[0] - m_listenerPos[0];
                     float dy = pc[1] - m_listenerPos[1];
                     float dz = pc[2] - m_listenerPos[2];
                     float dist = sqrt(dz * dz + dy * dy + dx * dx);
+                    int vol = m_sounds[soundIdx].m_subs[sub].m_volume;
                     if (dist >= 1.0f)
                         vol = (int)((float)vol - (dist - 1.0f) * 200.0f);
                     if (vol > 0)
@@ -433,33 +431,14 @@ int CSOUND::SetSoundParam(unsigned int id, int type, int value)
                         newPan = (int)(pan - cos(atan(axis2Dot / axis1Dot)) * posPan);
                     if (newPan > 10000)
                     {
-                        m_sounds[soundIdx].m_buffers[sub]->SetPan(10000);
-                        return 1;
+                        newPan = 10000;
                     }
-                    if (newPan < -10000)
+                    else if (newPan < -10000)
                         newPan = -10000;
                     m_sounds[soundIdx].m_buffers[sub]->SetPan(newPan);
-                    return 1;
                 }
             }
             return 1;
-
-        case 2:
-        {
-            int vol = value;
-            if ((int)id < 0)
-            {
-                m_defaultSub.m_volume = vol;
-                return 1;
-            }
-            if (vol > 0)
-                vol = 0;
-            else if (vol < -10000)
-                vol = -10000;
-            m_sounds[soundIdx].m_buffers[sub]->SetVolume(vol);
-            m_sounds[soundIdx].m_subs[sub].m_volume = vol;
-            return 1;
-        }
 
         case 1:
         {
@@ -478,9 +457,24 @@ int CSOUND::SetSoundParam(unsigned int id, int type, int value)
             return 1;
         }
 
-        default:
+        case 2:
+        {
+            int vol = value;
+            if ((int)id < 0)
+            {
+                m_defaultSub.m_volume = vol;
+                return 1;
+            }
+            if (vol > 0)
+                vol = 0;
+            else if (vol < -10000)
+                vol = -10000;
+            m_sounds[soundIdx].m_buffers[sub]->SetVolume(vol);
+            m_sounds[soundIdx].m_subs[sub].m_volume = vol;
             return 1;
+        }
     }
+    return 1;
 }
 
 // 0x423BF0
