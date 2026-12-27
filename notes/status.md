@@ -1840,3 +1840,32 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
   the body locals beyond the canonical
   `g_strLogCSStuffCalculateVirtualMoney` anchor. `method_queue.py refresh`
   removes the row from the queue.
+
+- **STATUS::Execute (0x10004AE0) source-shape pass and REA recheck
+  (2026-12-27):** row is now **98.92%** (up from 88.09%; STATUS `--nolib`
+  Accuracy/Progress 99.86 -> **99.91%**, Implemented 229 / 229, 3 rows below
+  100%, `.text` parity `0x1b19a`, `datacmp` 1079 variables / 0 issues,
+  `verexp` empty, 12 vtables 100%, `blindspots` `gap-unexplained: 0`).
+  REA IDA asm/Ghidra pseudocode re-confirm the full 1310-byte body and all
+  three EH handler pairs: lazy `g_player` fetch through `Send_Message(0xBC5)`,
+  face/title/rank/crew pointer setup, ship-index search in
+  `g_data->m_ships`, tavern-list update with daily crew drift, party child
+  scan, screen-change UI dispatch, cursor/UI execute and the catch/log/rethrow
+  paths. Source-shape changes: `g_fontScale` is an `int` (only ever written 0;
+  reference uses the live zero register `mov dword_10025A4C, ebx`); the ship
+  search now uses canonical `_strcmpi(g_data->m_ships[i].m_filename,
+  player->m_model)` with a scoped `player` and a `found_ship` search-exit
+  label sharing the single `i = -1` store; the tavern loop uses nested
+  `if (!_strcmpi(...)) { ... break; }` instead of `continue`, restoring the
+  reference loop-latch layout, `list` in EBX, retained entry pointer in EDI and
+  post-loop zero register in ECX; assigning `player` after `strcpy` and using
+  it for the rank/crew pointer stores lets C2 avoid carrying `g_player` through
+  the ship loop and restores the reference tavern-loop temp allocation. The
+  sole remaining residue is the setup scheduling around `strcpy`: reference
+  computes the crew pointer from `g_player`/EDX before `rep movsb` and the Rank
+  pointer after `mov edi,edx`, while ours computes both from `player`/EDI
+  after `strcpy` with `cmp` scheduled before the LEAs (2 diff chunks plus the
+  1-byte branch displacement); all statements, branches, calls, fields and EH
+  handlers match. No reference string names the Execute locals; the canonical
+  `?Execute@STATUS@@UAEKK@Z` symbol and `"STATUS::Execute(DWORD DeltaTime)"`
+  string anchor the method and parameter name.

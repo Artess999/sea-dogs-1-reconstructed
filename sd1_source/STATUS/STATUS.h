@@ -600,7 +600,7 @@ extern byte g_unk_25D68[0x154];     // 0x10025D68 .. 0x10025EBB
 
 extern float g_scaleXBase;                  // 0x10025A48
 extern float g_scaleYBase;                  // 0x10025A90
-extern float g_fontScale;                   // 0x10025A4C
+extern int g_fontScale;                     // 0x10025A4C
 extern int *g_playerCrewPtr;                // 0x1002563C
 extern int *g_playerRankNumPtr;             // 0x10025644
 extern int g_typeImages[64];                // 0x10025658

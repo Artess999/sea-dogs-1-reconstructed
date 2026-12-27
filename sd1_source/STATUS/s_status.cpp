@@ -157,8 +157,9 @@ dword STATUS::Execute(dword DeltaTime)
     {
         if (!g_player)
         {
-            STATUS_TAVERN_LIST *list;
             int i;
+            STATUS_TAVERN_LIST *list;
+            STATUS_PLAYER *player;
             try
             {
                 g_player = (STATUS_PLAYER *)g_dispatch->table->Send_Message(g_dispatch, 0xBC5, 5, 0, 0);
@@ -166,25 +167,28 @@ dword STATUS::Execute(dword DeltaTime)
                     return 0;
 
                 g_partyPlayer = g_player;
-                g_fontScale = 0.0f;
+                g_fontScale = 0;
                 g_faceImage = LoadCachedImage(g_strOurFaceTga, g_strFacesDir);
                 g_playerGoldPtr = &g_player->m_items[0];
                 strcpy(g_playerTitle, g_player->m_title);
-                g_playerRankNumPtr = &g_player->m_rankNum;
-                g_playerCrewPtr = &g_player->m_crewCur;
+                player = g_player;
+                g_playerRankNumPtr = &player->m_rankNum;
+                g_playerCrewPtr = &player->m_crewCur;
 
-                i = -1;
-                if (g_player)
                 {
-                    STATUS_PLAYER *player = g_player;
-                    for (i = 0; i < g_data->m_shipCount; ++i)
+                    if (player)
                     {
-                        if (!_strcmpi(player->m_model, g_data->m_ships[i].m_filename))
-                            break;
+                        for (i = 0; i < g_data->m_shipCount; ++i)
+                        {
+                            if (!_strcmpi(g_data->m_ships[i].m_filename, player->m_model))
+                                goto found_ship;
+                        }
+                        i = -1;
                     }
-                    if (i == g_data->m_shipCount)
+                    else
                         i = -1;
                 }
+found_ship:
                 g_partyShipIndex = i;
                 i = 0;
 
@@ -208,45 +212,47 @@ dword STATUS::Execute(dword DeltaTime)
                 {
                     for (; i < list->m_count; ++i)
                     {
-                        if (_strcmpi(g_player->m_locationName, list->m_entries[i].m_name))
-                            continue;
-
-                        int islandIndex = g_data->FindIsland(g_player->m_locationName);
-                        if (islandIndex < 0)
-                            break;
-                        g_tavernInfo = &list->m_entries[i];
-
-                        int day = (int)g_player->m_date.m_day;
-                        int month = (int)g_player->m_date.m_month;
-                        int year = (int)g_player->m_date.m_year;
-                        if (!g_tavernInfo->m_year)
+                        if (!_strcmpi(g_player->m_locationName, list->m_entries[i].m_name))
                         {
-                            g_tavernInfo->m_year = year;
-                            g_tavernInfo->m_month = month - 1;
-                            g_tavernInfo->m_day = day;
-                        }
-                        int days = (month - g_tavernInfo->m_month) * 31 + (year - g_tavernInfo->m_year) * 367
-                                   - g_tavernInfo->m_day + day;
-                        for (int dayIndex = 0; dayIndex < days; ++dayIndex)
-                        {
-                            g_tavernInfo->m_crewAvailable += rand() % (g_data->m_islands[islandIndex].m_type[0] + 1);
-                            g_tavernInfo->m_crewAvailable -= rand() % (g_data->m_islands[islandIndex].m_type[1] + 1);
-                            if (g_tavernInfo->m_crewAvailable < 0)
-                                g_tavernInfo->m_crewAvailable = 0;
-                            if (rand() % 14 == 7)
+                            int islandIndex = g_data->FindIsland(g_player->m_locationName);
+                            if (islandIndex < 0)
+                                break;
+                            g_tavernInfo = &list->m_entries[i];
+
+                            int day = (int)g_player->m_date.m_day;
+                            int month = (int)g_player->m_date.m_month;
+                            int year = (int)g_player->m_date.m_year;
+                            if (!g_tavernInfo->m_year)
                             {
-                                g_tavernInfo->m_crewAvailable =
-                                    g_tavernInfo->m_crewAvailable - rand() % (g_tavernInfo->m_crewAvailable + 1);
+                                g_tavernInfo->m_year = year;
+                                g_tavernInfo->m_month = month - 1;
+                                g_tavernInfo->m_day = day;
                             }
-                            if (g_tavernInfo->m_crewAvailable < 0)
-                                g_tavernInfo->m_crewAvailable = 0;
-                            if (g_tavernInfo->m_crewAvailable > 800)
-                                g_tavernInfo->m_crewAvailable = 800 - rand() % 200;
+                            int days = (month - g_tavernInfo->m_month) * 31 + (year - g_tavernInfo->m_year) * 367
+                                       - g_tavernInfo->m_day + day;
+                            for (int dayIndex = 0; dayIndex < days; ++dayIndex)
+                            {
+                                g_tavernInfo->m_crewAvailable +=
+                                    rand() % (g_data->m_islands[islandIndex].m_type[0] + 1);
+                                g_tavernInfo->m_crewAvailable -=
+                                    rand() % (g_data->m_islands[islandIndex].m_type[1] + 1);
+                                if (g_tavernInfo->m_crewAvailable < 0)
+                                    g_tavernInfo->m_crewAvailable = 0;
+                                if (rand() % 14 == 7)
+                                {
+                                    g_tavernInfo->m_crewAvailable =
+                                        g_tavernInfo->m_crewAvailable - rand() % (g_tavernInfo->m_crewAvailable + 1);
+                                }
+                                if (g_tavernInfo->m_crewAvailable < 0)
+                                    g_tavernInfo->m_crewAvailable = 0;
+                                if (g_tavernInfo->m_crewAvailable > 800)
+                                    g_tavernInfo->m_crewAvailable = 800 - rand() % 200;
+                            }
+                            g_tavernInfo->m_year = year;
+                            g_tavernInfo->m_day = day;
+                            g_tavernInfo->m_month = month;
+                            break;
                         }
-                        g_tavernInfo->m_year = year;
-                        g_tavernInfo->m_day = day;
-                        g_tavernInfo->m_month = month;
-                        break;
                     }
                 }
                 if (g_tavernInfo && g_tavernInfo->m_crewAvailable < 0)

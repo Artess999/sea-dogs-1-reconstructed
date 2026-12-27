@@ -61,7 +61,7 @@ char g_languageName[0x100];              // 0x10025C68
 byte g_unk_25D68[0x154];                 // 0x10025D68 .. 0x10025EBB
 float g_scaleXBase = 0.0f;               // 0x10025A48
 float g_scaleYBase = 0.0f;               // 0x10025A90
-float g_fontScale = 0.0f;                // 0x10025A4C
+int g_fontScale = 0;                     // 0x10025A4C
 int *g_playerCrewPtr = 0;                // 0x1002563C
 int *g_playerRankNumPtr = 0;             // 0x10025644
 int g_typeImages[64];                    // 0x10025658
