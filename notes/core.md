@@ -10,11 +10,13 @@
   build only with `/Ow` on that TU) and `d_player.cpp` (the reference
   `CORE_PLAYER::SaveRecord`/`LoadRecord` sequential record cursor matches the
   sibling `CHARACTER_EDITOR` `CHARACTER_DATA::SerializeData`/`DeserializeData`
-  schedule only with `/Ow` on that TU), and `a_action.cpp` (the reference
+  schedule only with `/Ow` on that TU), `a_action.cpp` (the reference
   `CORE_ACTION::LoadAction` aliasing-sensitive schedule and register split
-  match only with `/Ow` on that TU); `g_lcore.cpp` uses function-scoped
-  `#pragma optimize("w", on)` around `LCORE::OpenDialogTerminal` and
-  `LCORE::AdvanceStoryLine` for the same aliasing-sensitive schedules.
+  match only with `/Ow` on that TU), and `g_lcore.cpp` (the reference
+  `LCORE::LoadCharacters` alias/CSE scope schedule and separate vtable spill
+  slots match only with `/Ow` on that TU; the file also keeps the existing
+  function-scoped `#pragma optimize("w", on)` around
+  `LCORE::OpenDialogTerminal` and `LCORE::AdvanceStoryLine`).
   `/Od` clears `/O2`'s `/Gf` string
   pooling, so string literals stay
   unnamed role-`'%'` data symbols as in the reference (`strcat(..., "\\")`
@@ -28,8 +30,8 @@
   `annotations_lint.py --strict` exits 0.
 - Final reccmp (`--nolib`):
   - **Implemented 100.00% (114 / 114)**
-  - **Accuracy 98.11% / Progress 98.11%**
-  - **99 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
+  - **Accuracy 98.19% / Progress 98.19%**
+  - **100 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
 - `build_debug_vc6.py --target CORE`: `.text 0x155aa` bytes on both sides.
 - `reccmp-datacmp --target CORE --all --verbose`: **462 variables MATCH,
   0 issues**.  `reccmp-verexp`: empty.  `reccmp-vtable`: **7 vtables,
@@ -227,33 +229,25 @@ passing all format arguments to `VAPI_SEND_MESSAGE_OF(iface)(...)` fixes the
 former pass-2 mis-split without any SEH frame, duplicated register argument or
 ABI helper.
 
-## LCORE::LoadCharacters functional identity and residue (2026-12-25)
+## LCORE::LoadCharacters
 
-REA IDA at `0x100083C0` confirms the complete body and branch order: after
-`CheckMarques`, selected-location copy, interface load and the player-goods
-zero loop, the world guards run the sea-character loop when both world flags
-are clear, the common sea/core load path under an independent
-`m_loadedSeaWorld` check, and the town path under an independent
-`m_loadedLandWorld` check; `return 1` after the catch handlers supplies the
-state-reset epilogue seen at `0x10008B8D`. Source shape restored to that
-structure with shared outer locals, inline `CORE_PLAYER::SetNodeHandle` /
-`GetNodeHandle` helpers (their inlined argument/return temporaries place the
-reference stack stores and `$T` slots), an inline `PlayerLocationMatches`
-helper with the combined `i < 0 || i >= m_playerCount` guard, `coreDataNode` /
-`townCopyNode` data-copy locals and a `CORE_NODE_POINTER` branch-temp union
-for the goods/sea/core pointer cache; the reference array-location filter
-keeps `m_location.type`.  Row is now **89.76%** (from 35.28%; CORE Accuracy
-96.47%, Progress 96.47%, Implemented 114 / 114, 89 / 114 rows at 1.0, `.text`
-parity `0x1503a`, `datacmp` 461 MATCH / 0 issues, `verexp` empty, `vtable`
-7/7 100%).  Remaining residue is C2 stack-slot/register tie-breaks: the
-reference emits immediate zero stores for `zeroArgBlock` where our compile
-uses a shared zero register, caches the goods/sea/core player pointer without
-a stack home store where our branch-temp stores it, hoists `1.0f` to a
-register instead of immediate stores, uses cached `m_players`/`test` for the
-selected-player guard, allocates separate vtable spill slots
-(`-0x74`/`-0x78`/`-0x7C`) where our compile reuses one, and shifts branch
-displacements by the few extra instructions.  Every reference statement,
-call, handler and branch is present and behaviour matches.
+CLOSED at 100.00% matching (0 hunks).  REA IDA at `0x100083C0` confirms the
+complete body and branch order: after `CheckMarques`, selected-location copy,
+interface load and the player-goods zero loop, the world guards run the
+sea-character loop when both world flags are clear, the common sea/core load
+path under an independent `m_loadedSeaWorld` check, and the town path under an
+independent `m_loadedLandWorld` check; `return 1` after the catch handlers
+supplies the state-reset epilogue seen at `0x10008B8D`.  The exact match keeps
+the outer source shape with direct `m_players[playerIdx]` expressions, the
+combined `i < 0 || i >= m_playerCount` guard in `PlayerLocationMatches`, the
+reference early-continue form `if (!PlayerLocationMatches(this, playerIdx))
+continue;`, and the `m_location.type` filter.  `zeroArgBlock` is a `float[3]`
+zero initializer so VC6 emits the reference immediate stores and
+selected-player `test`; declaring `coreDataNode`/`coordinatorNode` inside the
+`m_loadedSeaWorld` scope and `branchTemp` inside the `m_loadedLandWorld` scope
+gives the separate vtable spill slots (`-0x74`/`-0x78`/`-0x7C`) without
+shifting the named locals.  The `g_lcore.cpp` per-file `/Ow` flag reproduces
+the reference schedule and closes the row.
 
 ## LCORE::SaveGame functional identity and residue (2026-12-25)
 

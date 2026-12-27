@@ -468,6 +468,9 @@
       ],
       "f_lcore.cpp": [
         "/Ow"
+      ],
+      "g_lcore.cpp": [
+        "/Ow"
       ]
     },
     "ldflags": []
