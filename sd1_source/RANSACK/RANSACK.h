@@ -18,6 +18,7 @@ class SOUND_API;
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
+#include "ui_manager.h"
 
 // ---------------------------------------------------------------------------
 // Engine interfaces used by RANSACK.
@@ -41,26 +42,7 @@ class RansackEntity;
 class RansackShipExchange;
 class RansackTransfer;
 
-struct RANSACK_UI_MANAGER
-{
-    RANSACK_UI_MANAGER();
-    ~RANSACK_UI_MANAGER();
-    void UiAdd(void *widget);                   // 0x1000EBF0
-    int UiRemove(void *widget);                 // 0x1000EC70
-    int UiUpdate();                             // 0x1000ECF0
-    int UiMouseMove(int delta);                 // 0x1000EDD0
-    int UiNotify(int message);                  // 0x1000EEA0
-    void UiBringToFront(int index);             // 0x1000EEE0
-    int UiDispatch(int event, int wParam, int lParam);  // 0x1000EF50
-
-    void *widgets[16];  // +0x00 .. +0x3F
-    dword redrawAll;    // +0x40
-    int count;          // +0x44
-    int active;         // +0x48
-    int pressed;        // +0x4C
-};
-
-extern RANSACK_UI_MANAGER g_uiManager;
+extern UI_MANAGER g_uiManager;
 
 // ---------------------------------------------------------------------------
 // Module globals (definitions in 0_globals.cpp).

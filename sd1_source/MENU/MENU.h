@@ -14,6 +14,7 @@
 #include "message.h"
 #include "vapi.h"
 #include "engine_config.h"
+#include "ui_manager.h"
 
 // ---------------------------------------------------------------------------
 // Common UI window base (shared 10-slot screen vtable).
@@ -121,7 +122,6 @@ class CControl;
 class CButton;
 class CEdit;
 class CScrollBar;
-struct MenuUiManager;
 class CreditsWindow;
 class KeyControlsWindow;
 class LoadGameWindow;
@@ -130,25 +130,6 @@ class MenuEntity;
 class MessageBoxWindow;
 class OptionsWindow;
 class SaveGameWindow;
-
-struct MenuUiManager
-{
-    MenuUiManager();
-    ~MenuUiManager();
-    void Add(CControl *widget);
-    int Remove(CControl *widget);
-    int Update();
-    int MouseMove(int delta);
-    int Notify(int message);
-    void BringToFront(int index);
-    int Dispatch(int event, int wParam, int lParam);
-
-    CControl *widgets[16];     // +0x00
-    dword redrawAll;           // +0x40
-    int count;                 // +0x44
-    int active;                // +0x48
-    int pressed;               // +0x4C
-};
 
 // ---------------------------------------------------------------------------
 // Module globals.
@@ -182,7 +163,7 @@ extern dword g_playerItems;
 extern dword g_framesPerSecond;
 extern dword g_secondAccumulator;
 extern dword g_frameCounter;
-extern MenuUiManager g_uiManager;
+extern UI_MANAGER g_uiManager;
 
 extern RECT g_screenRect;
 

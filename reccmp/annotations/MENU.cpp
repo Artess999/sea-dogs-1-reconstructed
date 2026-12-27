@@ -337,7 +337,7 @@
 // FUNCTION: MENU 0x1000ee30 SYMBOL
 // ?FindLayoutToken@@YIPBDPBD0@Z
 // FUNCTION: MENU 0x1000eef0 SYMBOL
-// ??1MenuUiManager@@QAE@XZ
+// ??1UI_MANAGER@@QAE@XZ
 // FUNCTION: MENU 0x1000ef00 SYMBOL
 // ??0LOCALIZED_PATH@@QAE@PBD00@Z
 // FUNCTION: MENU 0x1000efe0 SYMBOL
@@ -469,21 +469,21 @@
 // FUNCTION: MENU 0x10012490 SYMBOL
 // ?QueryDisplayMode@@YIHPAVAPI2D@@@Z
 // FUNCTION: MENU 0x100124a0 SYMBOL
-// ??0MenuUiManager@@QAE@XZ
+// ??0UI_MANAGER@@QAE@XZ
 // FUNCTION: MENU 0x100124c0 SYMBOL
-// ?Add@MenuUiManager@@QAEXPAVCControl@@@Z
+// ?Add@UI_MANAGER@@QAEXPAX@Z
 // FUNCTION: MENU 0x10012540 SYMBOL
-// ?Remove@MenuUiManager@@QAEHPAVCControl@@@Z
+// ?Remove@UI_MANAGER@@QAEHPAX@Z
 // FUNCTION: MENU 0x100125c0 SYMBOL
-// ?Update@MenuUiManager@@QAEHXZ
+// ?Update@UI_MANAGER@@QAEHXZ
 // FUNCTION: MENU 0x100126a0 SYMBOL
-// ?MouseMove@MenuUiManager@@QAEHH@Z
+// ?MouseMove@UI_MANAGER@@QAEHH@Z
 // FUNCTION: MENU 0x10012770 SYMBOL
-// ?Notify@MenuUiManager@@QAEHH@Z
+// ?Notify@UI_MANAGER@@QAEHPAX@Z
 // FUNCTION: MENU 0x100127b0 SYMBOL
-// ?BringToFront@MenuUiManager@@QAEXH@Z
+// ?BringToFront@UI_MANAGER@@QAEXH@Z
 // FUNCTION: MENU 0x10012820 SYMBOL
-// ?Dispatch@MenuUiManager@@QAEHHHH@Z
+// ?Dispatch@UI_MANAGER@@QAEHHHH@Z
 
 // Audit documentation for data tables/interiors inside the module prefix.
 // UNCOVERED: 0x100043ac is the LoadGameWindow::Input switch jump/case table, data not code.
@@ -515,7 +515,7 @@
 // UNCOVERED: 0x1000bf6e is alignment padding 0x1000bf6e..0x1000bf6f before SaveGameFilesNotify at 0x1000bf70; no separate body.
 // UNCOVERED: 0x1000dd9c is alignment padding 0x1000dd9c..0x1000dd9f before CControl::SetText at 0x1000dda0; no separate body.
 // UNCOVERED: 0x1000ebdd is `8d 49 00` alignment padding before the CEdit::HandleKey jump table at 0x1000ebdc-adjacent block; data, not code.
-// UNCOVERED: 0x1001248e is alignment padding 0x1001248e..0x1001249f before MenuUiManager::MenuUiManager at 0x100124a0; no separate body.
+// UNCOVERED: 0x1001248e is alignment padding 0x1001248e..0x1001249f before UI_MANAGER::UI_MANAGER at 0x100124a0; no separate body.
 // UNCOVERED: 0x1001496d and 0x1001806c are CRT-region coverage gaps (CRT helpers/padding), not module code.
 
 // Library / CRT bodies.

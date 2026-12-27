@@ -203,14 +203,14 @@ dword MenuEntity::Execute(dword delta)
             MenuWindowBase *oldWindow = g_screenWindows[(int)g_currentScreen];
             if (oldWindow->m_active)
             {
-                g_uiManager.Remove(reinterpret_cast<CControl *>(oldWindow));
+                g_uiManager.Remove(oldWindow);
                 switchScreen = true;
             }
         }
 
         if (switchScreen)
         {
-            g_uiManager.Add(reinterpret_cast<CControl *>(g_screenWindows[(int)g_pendingScreen]));
+            g_uiManager.Add(g_screenWindows[(int)g_pendingScreen]);
             g_screenSwitchPending = 0;
             g_currentScreen = g_pendingScreen;
         }
@@ -260,7 +260,7 @@ dword MenuEntity::ProcessMessage(LPBYTE pData)
         return 0;
 
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
-    g_uiManager.Notify((int)pData);
+    g_uiManager.Notify(pData);
 
     if (head.type == 23)
     {

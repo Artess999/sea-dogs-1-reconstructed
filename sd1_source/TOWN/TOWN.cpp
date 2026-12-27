@@ -260,8 +260,8 @@ dword TOWN::Execute(dword delta)
         if ((int)g_activeScreen < 0 || g_screenWindows[g_activeScreen]->m_active)
         {
             if ((int)g_activeScreen >= 0)
-                g_uiManager.UiRemove(g_screenWindows[g_activeScreen]);
-            g_uiManager.UiAdd(g_screenWindows[g_requestedScreen]);
+                g_uiManager.Remove(g_screenWindows[g_activeScreen]);
+            g_uiManager.Add(g_screenWindows[g_requestedScreen]);
             g_screenSwitchPending = 0;
             g_activeScreen = g_requestedScreen;
         }
@@ -270,7 +270,7 @@ dword TOWN::Execute(dword delta)
     POINT Point;
     TWN_GetCursor(&Point);
     TWN_BlitBackground();
-    g_uiManager.UiMouseMove((int)delta);
+    g_uiManager.MouseMove((int)delta);
 
     g_lastFrameDelta = delta;
     g_secondAccumulator += delta;
@@ -284,7 +284,7 @@ dword TOWN::Execute(dword delta)
     return 1;
 }
 
-// The reference timing read after UiUpdate is an inline rdtsc that stores EAX
+// The reference timing read after Update is an inline rdtsc that stores EAX
 // back into the key slot (user-approved 2026-12-26; see notes/town.md).
 long TOWN::Realize(dword, long key)
 {
@@ -294,7 +294,7 @@ long TOWN::Realize(dword, long key)
         return 0;
     if (g_api->GetCameraSlotByIndex(key))
         return 0;
-    g_uiManager.UiUpdate();
+    g_uiManager.Update();
     __asm
         {
         rdtsc
@@ -311,7 +311,7 @@ dword TOWN::ProcessMessage(LPBYTE pData)
         return 0;
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
     char *message = reinterpret_cast<char *>(&((MESSAGE_CURSOR *)pData)->payload.word.word0);
-    g_uiManager.UiNotify((int)pData);
+    g_uiManager.Notify(pData);
     switch ((int)head.type)
     {
         case 14:
@@ -360,7 +360,7 @@ dword TOWN::ProcessMessage(LPBYTE pData)
 
 dword TOWN::ProcessMessage(dword event, dword wParam, dword lParam)
 {
-    g_uiManager.UiDispatch((int)event, (int)wParam, (int)lParam);
+    g_uiManager.Dispatch((int)event, (int)wParam, (int)lParam);
     return 1;
 }
 

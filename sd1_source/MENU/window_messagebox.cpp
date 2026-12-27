@@ -168,7 +168,7 @@ void MessageBoxWindow::OpenDialog(int surface, char *source, int callbackData, i
 {
     m_callbackData = callbackData;
     m_buttonCount = 0;
-    g_uiManager.Add((CControl *)this);
+    g_uiManager.Add(this);
     m_dialogFlags = flags;
     if (m_dialogFlags & 1)
         m_buttonOrder[m_buttonCount++] = 0;
@@ -257,27 +257,27 @@ void __fastcall MessageBoxButtonNotify(CButton *button, MessageBoxWindow *window
             case 0:
                 if (window->m_callback)
                     window->m_callback(window->m_callbackData, 1);
-                g_uiManager.Remove((CControl *)window);
+                g_uiManager.Remove(window);
                 break;
             case 1:
                 if (window->m_callback)
                     window->m_callback(window->m_callbackData, 2);
-                g_uiManager.Remove((CControl *)window);
+                g_uiManager.Remove(window);
                 break;
             case 2:
                 if (window->m_callback)
                     window->m_callback(window->m_callbackData, 4);
-                g_uiManager.Remove((CControl *)window);
+                g_uiManager.Remove(window);
                 break;
             case 3:
                 if (window->m_callback)
                     window->m_callback(window->m_callbackData, 8);
-                g_uiManager.Remove((CControl *)window);
+                g_uiManager.Remove(window);
                 break;
             case 4:
                 if (window->m_callback)
                     window->m_callback(window->m_callbackData, 16);
-                g_uiManager.Remove((CControl *)window);
+                g_uiManager.Remove(window);
                 break;
             default:
                 break;

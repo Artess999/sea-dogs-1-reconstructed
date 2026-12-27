@@ -108,4 +108,4 @@ char g_surfacePathCache[0x400][128];
 word g_pathPrefixWordA = 0;
 word g_pathPrefixWordB = 0;
 
-RANSACK_UI_MANAGER g_uiManager;
+UI_MANAGER g_uiManager;

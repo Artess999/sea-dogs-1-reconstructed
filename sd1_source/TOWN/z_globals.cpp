@@ -95,7 +95,7 @@ dword g_screenTop = 0;
 dword g_screenRight = 0;
 dword g_screenBottom = 0;
 dword g_transparentOverlay = 0;
-TWN_UI_MANAGER g_uiManager;
+UI_MANAGER g_uiManager;
 
 char g_emptyWeaponPrefix[4];
 char g_emptyShipName[4];

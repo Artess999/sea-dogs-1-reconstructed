@@ -359,189 +359,190 @@ void __fastcall MapBlitRects(int surface, int image, RECT *dst, RECT *src, int f
 // ---------------------------------------------------------------------------
 // UI manager.
 // ---------------------------------------------------------------------------
-MAP_UI_MANAGER::MAP_UI_MANAGER()
+UI_MANAGER::UI_MANAGER()
 {
-    count = 0;
-    active = -1;
-    pressed = -1;
+    m_count = 0;
+    m_active = -1;
+    m_pressed = -1;
     m_redrawAll = 0;
 }
 
-MAP_UI_MANAGER::~MAP_UI_MANAGER()
+UI_MANAGER::~UI_MANAGER()
 {
 }
 
-void MAP_UI_MANAGER::UiAdd(void *windowPtr)
+void UI_MANAGER::Add(void *windowPtr)
 {
     MAP_WINDOW_BASE *widget = (MAP_WINDOW_BASE *)windowPtr;
     if (!widget)
         return;
     int i;
-    for (i = 0; i < count; ++i)
+    for (i = 0; i < m_count; ++i)
     {
-        if (widgets[i] == widget)
+        if (m_widgets[i] == widget)
         {
             for (int j = i - 1; j >= 0; --j)
-                widgets[j + 1] = widgets[j];
-            widgets[0] = widget;
-            active = 0;
-            pressed = 0;
+                m_widgets[j + 1] = m_widgets[j];
+            m_widgets[0] = widget;
+            m_active = 0;
+            m_pressed = 0;
             return;
         }
     }
-    for (int j = count - 1; j >= 0; --j)
-        widgets[j + 1] = widgets[j];
-    int old = count;
-    widgets[0] = widget;
-    count = old + 1;
+    for (int j = m_count - 1; j >= 0; --j)
+        m_widgets[j + 1] = m_widgets[j];
+    int old = m_count;
+    m_widgets[0] = widget;
+    m_count = old + 1;
     widget->Start();
-    active = 0;
-    pressed = 0;
+    m_active = 0;
+    m_pressed = 0;
 }
 
-int MAP_UI_MANAGER::UiRemove(void *windowPtr)
+int UI_MANAGER::Remove(void *windowPtr)
 {
     MAP_WINDOW_BASE *widget = (MAP_WINDOW_BASE *)windowPtr;
     if (widget && widget->Stop())
     {
-        for (int i = 0; i < count; ++i)
+        for (int i = 0; i < m_count; ++i)
         {
-            if (widgets[i] == widget)
+            if (m_widgets[i] == widget)
             {
-                active = 0;
-                pressed = 0;
-                for (int j = i; j < count; ++j)
-                    widgets[j] = widgets[j + 1];
-                count = count - 1;
+                m_active = 0;
+                m_pressed = 0;
+                for (int j = i; j < m_count; ++j)
+                    m_widgets[j] = m_widgets[j + 1];
+                m_count = m_count - 1;
                 break;
             }
         }
     }
-    int result = count;
+    int result = m_count;
     if (result > 0)
     {
         int i = 0;
         do
         {
-            widgets[i]->m_refresh = 1;
+            ((MAP_WINDOW_BASE *)m_widgets[i])->m_refresh = 1;
             ++i;
         } while (--result);
     }
     return result;
 }
 
-int MAP_UI_MANAGER::UiUpdate()
+int UI_MANAGER::Update()
 {
-    if (count <= 0)
+    if (m_count <= 0)
         return 1;
     POINT pt;
     MapGetCursor(&pt);
-    for (int i = 0; i < count; ++i)
+    for (int i = 0; i < m_count; ++i)
     {
-        RECT rc = widgets[i]->m_screenRect;
-        OffsetRect(&rc, widgets[i]->m_offsetX, widgets[i]->m_offsetY);
+        RECT rc = ((MAP_WINDOW_BASE *)m_widgets[i])->m_screenRect;
+        OffsetRect(&rc, ((MAP_WINDOW_BASE *)m_widgets[i])->m_offsetX, ((MAP_WINDOW_BASE *)m_widgets[i])->m_offsetY);
         if (PtInRect(&rc, pt))
         {
             if (i >= 0)
-                widgets[i]->ProcessMessage(0xF, 0, 0);
+                ((MAP_WINDOW_BASE *)m_widgets[i])->ProcessMessage(0xF, 0, 0);
             break;
         }
     }
-    for (int j = count - 1; j >= 0; --j)
+    for (int j = m_count - 1; j >= 0; --j)
     {
         if (m_redrawAll)
-            widgets[j]->m_redraw = 1;
-        widgets[j]->Realize();
+            ((MAP_WINDOW_BASE *)m_widgets[j])->m_redraw = 1;
+        ((MAP_WINDOW_BASE *)m_widgets[j])->Realize();
     }
     m_redrawAll = 0;
     return 1;
 }
 
-int MAP_UI_MANAGER::UiMouseMove(int delta)
+int UI_MANAGER::MouseMove(int delta)
 {
-    if (count <= 0)
+    if (m_count <= 0)
         return 1;
     POINT pt;
     MapGetCursor(&pt);
     int target = 0;
     for (;;)
     {
-        if (target >= count)
+        if (target >= m_count)
         {
             target = -1;
             break;
         }
-        RECT rc = widgets[target]->m_screenRect;
-        OffsetRect(&rc, widgets[target]->m_offsetX, widgets[target]->m_offsetY);
-        if (PtInRect(&rc, pt) || widgets[target]->m_modal)
+        RECT rc = ((MAP_WINDOW_BASE *)m_widgets[target])->m_screenRect;
+        OffsetRect(&rc, ((MAP_WINDOW_BASE *)m_widgets[target])->m_offsetX,
+                   ((MAP_WINDOW_BASE *)m_widgets[target])->m_offsetY);
+        if (PtInRect(&rc, pt) || ((MAP_WINDOW_BASE *)m_widgets[target])->m_modal)
             break;
         ++target;
     }
-    if (active >= 0)
-        target = active;
-    if (active < 0 && pressed >= 0)
-        target = pressed;
+    if (m_active >= 0)
+        target = m_active;
+    if (m_active < 0 && m_pressed >= 0)
+        target = m_pressed;
     if (target >= 0)
-        widgets[target]->Execute(delta);
+        ((MAP_WINDOW_BASE *)m_widgets[target])->Execute(delta);
     return 1;
 }
 
-int MAP_UI_MANAGER::UiNotify(void *message)
+int UI_MANAGER::Notify(void *message)
 {
-    int widgetCount = count;
+    int widgetCount = m_count;
     for (int i = widgetCount - 1; i >= 0; --i)
-        widgets[i]->ProcessMessage((LPBYTE)message);
+        ((MAP_WINDOW_BASE *)m_widgets[i])->ProcessMessage((LPBYTE)message);
     return 1;
 }
 
-void MAP_UI_MANAGER::UiBringToFront(int index)
+void UI_MANAGER::BringToFront(int index)
 {
     if (index < 0)
         return;
-    if (index >= count)
+    if (index >= m_count)
         return;
-    if (widgets[0]->m_modal)
+    if (((MAP_WINDOW_BASE *)m_widgets[0])->m_modal)
         return;
-    MAP_WINDOW_BASE *target = widgets[index];
+    MAP_WINDOW_BASE *target = (MAP_WINDOW_BASE *)m_widgets[index];
     if (!target->unk_054)
         return;
-    for (int i = 0; i < count; ++i)
+    for (int i = 0; i < m_count; ++i)
     {
-        if (widgets[i] == target)
+        if (m_widgets[i] == target)
         {
             for (int j = i - 1; j >= 0; --j)
-                widgets[j + 1] = widgets[j];
-            widgets[0] = target;
+                m_widgets[j + 1] = m_widgets[j];
+            m_widgets[0] = target;
             return;
         }
     }
-    active = 0;
-    pressed = 0;
+    m_active = 0;
+    m_pressed = 0;
 }
 
-int MAP_UI_MANAGER::UiDispatch(int event, int wParam, int lParam)
+int UI_MANAGER::Dispatch(int event, int wParam, int lParam)
 {
-    if (count <= 0)
+    if (m_count <= 0)
         return 1;
     if (event == WM_LBUTTONDOWN)
-        pressed = -1;
+        m_pressed = -1;
     POINT pt;
     MapGetCursor(&pt);
     int index = 0;
     int hit;
-    if (count > 0)
+    if (m_count > 0)
     {
         for (;;)
         {
-            if (index >= count)
+            if (index >= m_count)
             {
                 index = -1;
                 break;
             }
-            MAP_WINDOW_BASE *w = widgets[index];
+            MAP_WINDOW_BASE *w = (MAP_WINDOW_BASE *)m_widgets[index];
             RECT rc = w->m_screenRect;
             OffsetRect(&rc, w->m_offsetX, w->m_offsetY);
-            if (PtInRect(&rc, pt) || widgets[index]->m_modal)
+            if (PtInRect(&rc, pt) || ((MAP_WINDOW_BASE *)m_widgets[index])->m_modal)
                 break;
             ++index;
         }
@@ -551,15 +552,15 @@ int MAP_UI_MANAGER::UiDispatch(int event, int wParam, int lParam)
     {
         hit = -1;
     }
-    if (active >= 0)
-        hit = active;
-    if (active < 0 && pressed >= 0 && event != WM_MOUSEMOVE)
-        hit = pressed;
-    if (widgets[0]->m_modal && hit != 0)
+    if (m_active >= 0)
+        hit = m_active;
+    if (m_active < 0 && m_pressed >= 0 && event != WM_MOUSEMOVE)
+        hit = m_pressed;
+    if (((MAP_WINDOW_BASE *)m_widgets[0])->m_modal && hit != 0)
         return 1;
     if (hit >= 0)
     {
-        widgets[hit]->ProcessMessage(event, wParam, lParam);
+        ((MAP_WINDOW_BASE *)m_widgets[hit])->ProcessMessage(event, wParam, lParam);
     }
     switch (event)
     {
@@ -569,42 +570,42 @@ int MAP_UI_MANAGER::UiDispatch(int event, int wParam, int lParam)
             index = 0;
             for (;;)
             {
-                if (index >= count)
+                if (index >= m_count)
                 {
                     index = -1;
                     break;
                 }
-                MAP_WINDOW_BASE *w = widgets[index];
+                MAP_WINDOW_BASE *w = (MAP_WINDOW_BASE *)m_widgets[index];
                 RECT rc = w->m_screenRect;
                 OffsetRect(&rc, w->m_offsetX, w->m_offsetY);
-                if (PtInRect(&rc, pt) || widgets[index]->m_modal)
+                if (PtInRect(&rc, pt) || ((MAP_WINDOW_BASE *)m_widgets[index])->m_modal)
                     break;
                 ++index;
             }
-            UiBringToFront(index);
+            BringToFront(index);
             MapGetCursor(&pt);
             index = 0;
             for (;;)
             {
-                if (index >= count)
+                if (index >= m_count)
                 {
                     index = -1;
                     break;
                 }
-                MAP_WINDOW_BASE *w = widgets[index];
+                MAP_WINDOW_BASE *w = (MAP_WINDOW_BASE *)m_widgets[index];
                 RECT rc = w->m_screenRect;
                 OffsetRect(&rc, w->m_offsetX, w->m_offsetY);
-                if (PtInRect(&rc, pt) || widgets[index]->m_modal)
+                if (PtInRect(&rc, pt) || ((MAP_WINDOW_BASE *)m_widgets[index])->m_modal)
                     break;
                 ++index;
             }
-            active = index;
+            m_active = index;
             break;
         }
         case WM_LBUTTONUP:
         {
-            pressed = active;
-            active = -1;
+            m_pressed = m_active;
+            m_active = -1;
             break;
         }
     }

@@ -1,79 +1,79 @@
 #include "MENU_helpers.h"
 
-// MenuUiManager methods (reference 0x100124A0..0x10012820).  Kept in a
+// UI_MANAGER methods (reference 0x100124A0..0x10012820).  Kept in a
 // separate TU from GetMenuCursorPos so /Ob2 does not inline the cursor helper.
 
 // 0x100124A0
-MenuUiManager::MenuUiManager()
+UI_MANAGER::UI_MANAGER()
 {
-    count = 0;
-    active = -1;
-    pressed = -1;
-    redrawAll = 0;
+    m_count = 0;
+    m_active = -1;
+    m_pressed = -1;
+    m_redrawAll = 0;
 }
 
-MenuUiManager::~MenuUiManager()
+UI_MANAGER::~UI_MANAGER()
 {
 }
 
 // 0x100124C0
-void MenuUiManager::Add(CControl *widget)
+void UI_MANAGER::Add(void *widget)
 {
     if (!widget)
         return;
 
     int i;
-    for (i = 0; i < count; ++i)
+    for (i = 0; i < m_count; ++i)
     {
-        if (widgets[i] == widget)
+        if (m_widgets[i] == widget)
         {
             for (int j = i - 1; j >= 0; --j)
-                widgets[j + 1] = widgets[j];
-            widgets[0] = widget;
-            active = 0;
-            pressed = 0;
+                m_widgets[j + 1] = m_widgets[j];
+            m_widgets[0] = widget;
+            m_active = 0;
+            m_pressed = 0;
             return;
         }
     }
-    for (int j = count - 1; j >= 0; --j)
-        widgets[j + 1] = widgets[j];
-    int old = count;
-    widgets[0] = widget;
-    count = old + 1;
+    for (int j = m_count - 1; j >= 0; --j)
+        m_widgets[j + 1] = m_widgets[j];
+    int old = m_count;
+    m_widgets[0] = widget;
+    m_count = old + 1;
     reinterpret_cast<MenuWindowBase *>(widget)->Show();
-    active = 0;
-    pressed = 0;
+    m_active = 0;
+    m_pressed = 0;
 }
 
 // 0x10012540
-int MenuUiManager::Remove(CControl *widget)
+int UI_MANAGER::Remove(void *widget)
 {
     if (widget)
     {
         MenuWindowBase *w = reinterpret_cast<MenuWindowBase *>(widget);
         if (w->Activate())
         {
-            for (int i = 0; i < count; ++i)
+            for (int i = 0; i < m_count; ++i)
             {
-                if (widgets[i] == widget)
+                if (m_widgets[i] == widget)
                 {
-                    active = 0;
-                    pressed = 0;
-                    for (int j = i; j < count; ++j)
-                        widgets[j] = widgets[j + 1];
-                    count = count - 1;
+                    m_active = 0;
+                    m_pressed = 0;
+                    for (int j = i; j < m_count; ++j)
+                        m_widgets[j] = m_widgets[j + 1];
+                    m_count = m_count - 1;
                     break;
                 }
             }
         }
     }
-    int result = count;
+    int result = m_count;
     if (result > 0)
     {
         int i = 0;
         do
         {
-            reinterpret_cast<MenuWindowBase *>(widgets[i])->m_refresh = 1;
+            reinterpret_cast<MenuWindowBase *>(m_widgets[i])->m_refresh = 1;
             ++i;
         } while (--result);
     }
@@ -81,129 +81,129 @@ int MenuUiManager::Remove(CControl *widget)
 }
 
 // 0x100125C0
-int MenuUiManager::Update()
+int UI_MANAGER::Update()
 {
-    if (count <= 0)
+    if (m_count <= 0)
         return 1;
     POINT pt;
     GetMenuCursorPos(&pt);
-    for (int i = 0; i < count; ++i)
+    for (int i = 0; i < m_count; ++i)
     {
-        MenuWindowBase *w = reinterpret_cast<MenuWindowBase *>(widgets[i]);
+        MenuWindowBase *w = reinterpret_cast<MenuWindowBase *>(m_widgets[i]);
         RECT rc = w->m_screenRect;
         OffsetRect(&rc, (int)w->m_offsetX, (int)w->m_offsetY);
         if (PtInRect(&rc, pt))
         {
             if (i >= 0)
-                reinterpret_cast<MenuWindowBase *>(widgets[i])->Input(15, 0, 0);
+                reinterpret_cast<MenuWindowBase *>(m_widgets[i])->Input(15, 0, 0);
             break;
         }
     }
-    for (int j = count - 1; j >= 0; --j)
+    for (int j = m_count - 1; j >= 0; --j)
     {
-        if (redrawAll)
-            reinterpret_cast<MenuWindowBase *>(widgets[j])->m_redraw = 1;
-        reinterpret_cast<MenuWindowBase *>(widgets[j])->Update();
+        if (m_redrawAll)
+            reinterpret_cast<MenuWindowBase *>(m_widgets[j])->m_redraw = 1;
+        reinterpret_cast<MenuWindowBase *>(m_widgets[j])->Update();
     }
-    redrawAll = 0;
+    m_redrawAll = 0;
     return 1;
 }
 
 // 0x100126A0
-int MenuUiManager::MouseMove(int delta)
+int UI_MANAGER::MouseMove(int delta)
 {
-    if (count <= 0)
+    if (m_count <= 0)
         return 1;
     POINT pt;
     GetMenuCursorPos(&pt);
     int target = 0;
     for (;;)
     {
-        if (target >= count)
+        if (target >= m_count)
         {
             target = -1;
             break;
         }
-        MenuWindowBase *w = reinterpret_cast<MenuWindowBase *>(widgets[target]);
+        MenuWindowBase *w = reinterpret_cast<MenuWindowBase *>(m_widgets[target]);
         RECT rc = w->m_screenRect;
         OffsetRect(&rc, (int)w->m_offsetX, (int)w->m_offsetY);
-        if (PtInRect(&rc, pt) || reinterpret_cast<MenuWindowBase *>(widgets[target])->m_modal)
+        if (PtInRect(&rc, pt) || reinterpret_cast<MenuWindowBase *>(m_widgets[target])->m_modal)
             break;
         ++target;
     }
-    if (active >= 0)
-        target = active;
-    if (active < 0 && pressed >= 0)
-        target = pressed;
+    if (m_active >= 0)
+        target = m_active;
+    if (m_active < 0 && m_pressed >= 0)
+        target = m_pressed;
     if (target >= 0)
     {
-        reinterpret_cast<MenuWindowBase *>(widgets[target])->MouseMove(delta);
+        reinterpret_cast<MenuWindowBase *>(m_widgets[target])->MouseMove(delta);
     }
     return 1;
 }
 
 // 0x10012770
-int MenuUiManager::Notify(int message)
+int UI_MANAGER::Notify(void *message)
 {
-    int n = count;
+    int n = m_count;
     for (int i = n - 1; i >= 0; --i)
     {
-        MenuWindowBase *w = reinterpret_cast<MenuWindowBase *>(widgets[i]);
-        w->OnNotify((void *)message);
+        MenuWindowBase *w = reinterpret_cast<MenuWindowBase *>(m_widgets[i]);
+        w->OnNotify(message);
     }
     return 1;
 }
 
 // 0x100127B0
-void MenuUiManager::BringToFront(int index)
+void UI_MANAGER::BringToFront(int index)
 {
     if (index < 0)
         return;
-    if (index >= count)
+    if (index >= m_count)
         return;
-    if (reinterpret_cast<MenuWindowBase *>(widgets[0])->m_modal)
+    if (reinterpret_cast<MenuWindowBase *>(m_widgets[0])->m_modal)
         return;
-    CControl *target = widgets[index];
+    void *target = m_widgets[index];
     if (!reinterpret_cast<MenuWindowBase *>(target)->unk_054)
         return;
-    for (int i = 0; i < count; ++i)
+    for (int i = 0; i < m_count; ++i)
     {
-        if (widgets[i] == target)
+        if (m_widgets[i] == target)
         {
             for (int j = i - 1; j >= 0; --j)
-                widgets[j + 1] = widgets[j];
-            widgets[0] = target;
+                m_widgets[j + 1] = m_widgets[j];
+            m_widgets[0] = target;
             return;
         }
     }
-    active = 0;
-    pressed = 0;
+    m_active = 0;
+    m_pressed = 0;
 }
 
 // 0x10012820
-int MenuUiManager::Dispatch(int event, int wParam, int lParam)
+int UI_MANAGER::Dispatch(int event, int wParam, int lParam)
 {
-    if (count <= 0)
+    if (m_count <= 0)
         return 1;
     if (event == WM_LBUTTONDOWN)
-        pressed = -1;
+        m_pressed = -1;
     POINT pt;
     GetMenuCursorPos(&pt);
     int index = 0;
     int hit;
-    if (count > 0)
+    if (m_count > 0)
     {
         for (;;)
         {
-            if (index >= count)
+            if (index >= m_count)
             {
                 index = -1;
                 break;
             }
-            MenuWindowBase *w = reinterpret_cast<MenuWindowBase *>(widgets[index]);
+            MenuWindowBase *w = reinterpret_cast<MenuWindowBase *>(m_widgets[index]);
             RECT rc = w->m_screenRect;
             OffsetRect(&rc, (int)w->m_offsetX, (int)w->m_offsetY);
-            if (PtInRect(&rc, pt) || reinterpret_cast<MenuWindowBase *>(widgets[index])->m_modal)
+            if (PtInRect(&rc, pt) || reinterpret_cast<MenuWindowBase *>(m_widgets[index])->m_modal)
                 break;
             ++index;
         }
@@ -213,14 +213,14 @@ int MenuUiManager::Dispatch(int event, int wParam, int lParam)
     {
         hit = -1;
     }
-    if (active >= 0)
-        hit = active;
-    if (active < 0 && pressed >= 0 && event != WM_MOUSEMOVE)
-        hit = pressed;
-    if (reinterpret_cast<MenuWindowBase *>(widgets[0])->m_modal && hit != 0)
+    if (m_active >= 0)
+        hit = m_active;
+    if (m_active < 0 && m_pressed >= 0 && event != WM_MOUSEMOVE)
+        hit = m_pressed;
+    if (reinterpret_cast<MenuWindowBase *>(m_widgets[0])->m_modal && hit != 0)
         return 1;
     if (hit >= 0)
-        reinterpret_cast<MenuWindowBase *>(widgets[hit])->Input(event, wParam, lParam);
+        reinterpret_cast<MenuWindowBase *>(m_widgets[hit])->Input(event, wParam, lParam);
     switch (event)
     {
         case WM_LBUTTONDOWN:
@@ -229,15 +229,15 @@ int MenuUiManager::Dispatch(int event, int wParam, int lParam)
             index = 0;
             for (;;)
             {
-                if (index >= count)
+                if (index >= m_count)
                 {
                     index = -1;
                     break;
                 }
-                MenuWindowBase *w = reinterpret_cast<MenuWindowBase *>(widgets[index]);
+                MenuWindowBase *w = reinterpret_cast<MenuWindowBase *>(m_widgets[index]);
                 RECT rc = w->m_screenRect;
                 OffsetRect(&rc, (int)w->m_offsetX, (int)w->m_offsetY);
-                if (PtInRect(&rc, pt) || reinterpret_cast<MenuWindowBase *>(widgets[index])->m_modal)
+                if (PtInRect(&rc, pt) || reinterpret_cast<MenuWindowBase *>(m_widgets[index])->m_modal)
                     break;
                 ++index;
             }
@@ -246,25 +246,25 @@ int MenuUiManager::Dispatch(int event, int wParam, int lParam)
             index = 0;
             for (;;)
             {
-                if (index >= count)
+                if (index >= m_count)
                 {
                     index = -1;
                     break;
                 }
-                MenuWindowBase *w = reinterpret_cast<MenuWindowBase *>(widgets[index]);
+                MenuWindowBase *w = reinterpret_cast<MenuWindowBase *>(m_widgets[index]);
                 RECT rc = w->m_screenRect;
                 OffsetRect(&rc, (int)w->m_offsetX, (int)w->m_offsetY);
-                if (PtInRect(&rc, pt) || reinterpret_cast<MenuWindowBase *>(widgets[index])->m_modal)
+                if (PtInRect(&rc, pt) || reinterpret_cast<MenuWindowBase *>(m_widgets[index])->m_modal)
                     break;
                 ++index;
             }
-            active = index;
+            m_active = index;
             break;
         }
         case WM_LBUTTONUP:
         {
-            pressed = active;
-            active = -1;
+            m_pressed = m_active;
+            m_active = -1;
             return 1;
         }
     }

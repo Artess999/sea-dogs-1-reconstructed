@@ -184,7 +184,7 @@ void RansackWindow::OpenDialog(int image, char *source, int callbackData, int fl
 {
     m_callbackData = (dword)callbackData;
     m_buttonCount = 0;
-    g_uiManager.UiAdd(this);
+    g_uiManager.Add(this);
     m_dialogFlags = (dword)flags;
     if (m_dialogFlags & 1)
         m_buttonOrder[m_buttonCount++] = 0;
@@ -271,27 +271,27 @@ int __fastcall RansackWindowButtonNotify(CButton *button, RansackWindow *win)
             case 0:
                 if (win->m_callback)
                     win->m_callback(win->m_callbackData, 1);
-                g_uiManager.UiRemove(win);
+                g_uiManager.Remove(win);
                 break;
             case 1:
                 if (win->m_callback)
                     win->m_callback(win->m_callbackData, 2);
-                g_uiManager.UiRemove(win);
+                g_uiManager.Remove(win);
                 break;
             case 2:
                 if (win->m_callback)
                     win->m_callback(win->m_callbackData, 4);
-                g_uiManager.UiRemove(win);
+                g_uiManager.Remove(win);
                 break;
             case 3:
                 if (win->m_callback)
                     win->m_callback(win->m_callbackData, 8);
-                g_uiManager.UiRemove(win);
+                g_uiManager.Remove(win);
                 break;
             case 4:
                 if (win->m_callback)
                     win->m_callback(win->m_callbackData, 16);
-                g_uiManager.UiRemove(win);
+                g_uiManager.Remove(win);
                 break;
             default:
                 break;

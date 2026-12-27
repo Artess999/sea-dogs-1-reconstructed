@@ -50,6 +50,7 @@
 // UI 2D manager (0x838 bytes).
 // ---------------------------------------------------------------------------
 #include "ui_2d.h"
+#include "ui_manager.h"
 
 // ---------------------------------------------------------------------------
 // UI format structs.
@@ -163,24 +164,6 @@ public:
 // ---------------------------------------------------------------------------
 // UI manager (0x50 bytes at 0x10020778).
 // ---------------------------------------------------------------------------
-struct MAP_UI_MANAGER
-{
-    MAP_UI_MANAGER();
-    ~MAP_UI_MANAGER();
-    void UiAdd(void *widget);
-    int UiRemove(void *widget);
-    int UiUpdate();
-    int UiMouseMove(int delta);
-    int UiNotify(void *message);
-    void UiBringToFront(int index);
-    int UiDispatch(int event, int wParam, int lParam);
-
-    MAP_WINDOW_BASE *widgets[16];  // +0x00
-    dword m_redrawAll;             // +0x40
-    int count;                     // +0x44
-    int active;                    // +0x48
-    int pressed;                   // +0x4C
-};
 
 struct MAP_TYPE_ICON
 {
@@ -527,7 +510,7 @@ extern int g_surfaceHandles[1024];       // 0x10075A98 (initialized -1234 by res
 extern int g_surfaceCount;               // 0x10076A98
 extern char g_surfaceNames[1024][0x80];  // 0x10055A98
 extern char g_imagePrefix[2];            // 0x100781AC
-extern MAP_UI_MANAGER g_uiManager;       // 0x10020778
+extern UI_MANAGER g_uiManager;           // 0x10020778
 extern MAP_TYPE_ICON g_typeIcons[32];    // 0x10055140
 extern WORLD_DATA g_worldData;           // 0x10020810
 extern CMainMap *g_mainMapA;             // 0x10055A04

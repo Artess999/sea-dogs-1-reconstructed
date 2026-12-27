@@ -185,25 +185,7 @@ public:
 // ---------------------------------------------------------------------------
 
 #include "ui_2d.h"
-
-struct TWN_UI_MANAGER
-{
-    TWN_UI_MANAGER();
-    ~TWN_UI_MANAGER();
-    void UiAdd(void *widget);
-    int UiRemove(void *widget);
-    int UiUpdate();
-    int UiMouseMove(int delta);
-    int UiNotify(int message);
-    void UiBringToFront(int index);
-    int UiDispatch(int event, int wParam, int lParam);
-
-    void *widgets[16];  // +0x00 .. +0x3F
-    dword redrawAll;    // +0x40
-    int count;          // +0x44
-    int active;         // +0x48
-    int pressed;        // +0x4C
-};
+#include "ui_manager.h"
 
 inline int TwnGetFontId(FONT *font, char *face, int size)
 {
@@ -405,7 +387,7 @@ extern dword g_screenTop;
 extern dword g_screenRight;
 extern dword g_screenBottom;
 extern dword g_transparentOverlay;
-extern TWN_UI_MANAGER g_uiManager;
+extern UI_MANAGER g_uiManager;
 
 extern char g_emptyWeaponPrefix[4];
 extern char g_emptyShipName[4];

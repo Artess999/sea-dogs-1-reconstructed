@@ -32,7 +32,7 @@ dword g_framesPerSecond = 0;
 dword g_secondAccumulator = 0;
 dword g_frameCounter = 0;
 
-MenuUiManager g_uiManager;
+UI_MANAGER g_uiManager;
 
 RECT g_screenRect;
 

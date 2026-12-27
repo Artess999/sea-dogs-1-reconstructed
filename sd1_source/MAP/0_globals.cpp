@@ -26,7 +26,7 @@ int g_surfaceCount = 0;
 char g_surfaceNames[1024][0x80];
 char g_imagePrefix[2] = {0};
 
-MAP_UI_MANAGER g_uiManager;
+UI_MANAGER g_uiManager;
 MAP_TYPE_ICON g_typeIcons[32];
 WORLD_DATA g_worldData;
 CMainMap *g_mainMapA = 0;

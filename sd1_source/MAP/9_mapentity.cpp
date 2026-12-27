@@ -285,9 +285,9 @@ dword MAP::Execute(dword delta)
         if (g_prevMapIndex < 0 || g_maps[g_prevMapIndex]->m_active)
         {
             if (g_prevMapIndex >= 0)
-                g_uiManager.UiRemove(g_maps[g_prevMapIndex]);
+                g_uiManager.Remove(g_maps[g_prevMapIndex]);
             CMainMap *map = g_maps[g_activeMapIndex];
-            g_uiManager.UiAdd(map);
+            g_uiManager.Add(map);
             g_prevMapIndex = g_activeMapIndex;
             g_mapActive = 0;
             if (g_pendingIslandOpen)
@@ -297,7 +297,7 @@ dword MAP::Execute(dword delta)
     POINT pt;
     MapGetCursor(&pt);
     MapBlitBackground();
-    g_uiManager.UiMouseMove((int)delta);
+    g_uiManager.MouseMove((int)delta);
     g_lastDelta = (int)delta;
     g_frameTimeAccum += (int)delta;
     g_frameCount++;
@@ -316,7 +316,7 @@ long MAP::Realize(dword, long)
     MapGetCursor(&pt);
     if (g_player)
     {
-        g_uiManager.UiUpdate();
+        g_uiManager.Update();
         MapBlitImage(-2, g_screenSurface, 0, 0, 0);
         int x = g_cursorOffsetX + pt.x;
         int y = g_cursorOffsetY + pt.y;
@@ -340,7 +340,7 @@ dword MAP::ProcessMessage(dword msg, dword wParam, dword lParam)
             }
             break;
     }
-    g_uiManager.UiDispatch((int)msg, (int)wParam, (int)lParam);
+    g_uiManager.Dispatch((int)msg, (int)wParam, (int)lParam);
     return 1;
 }
 
@@ -350,7 +350,7 @@ dword MAP::ProcessMessage(LPBYTE pData)
         return 0;
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
     char *payload = (char *)&((MESSAGE_CURSOR *)pData)->payload;
-    g_uiManager.UiNotify(pData);
+    g_uiManager.Notify(pData);
     switch (head.type)
     {
         case 0x0E:
