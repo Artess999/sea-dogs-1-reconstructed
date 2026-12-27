@@ -1677,8 +1677,8 @@ char g_strEntityTypeFort[5];
 // GLOBAL: SHIP 0x1001d7f8
 char g_strSoundShip2Island[12];
 
-// GLOBAL: SHIP 0x1001d0c8
-char g_strDefExtension[5];
+// STRING: SHIP 0x1001d0c8
+// ".def"
 
 // GLOBAL: SHIP 0x1001d334
 char g_alphablenderFormat[4];

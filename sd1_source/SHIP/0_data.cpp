@@ -174,7 +174,6 @@ char g_defaultEntityName[4];
 char g_controlsBuffer[4];
 char g_pathLogic[4];
 char g_pathSub[4];
-char g_strDefExtension[5] = ".def";
 char g_alphablenderFormat[4] = "l";
 char g_avoidRangeNeedsInit = 1;
 float g_avoidRangeTable[16];

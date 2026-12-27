@@ -423,7 +423,6 @@ extern char g_controlsBuffer[4];
 extern float g_avoidRangeTable[16];
 extern char g_pathLogic[4];
 extern char g_pathSub[4];
-extern char g_strDefExtension[5];
 extern char g_alphablenderFormat[4];
 extern char g_avoidRangeNeedsInit;
 extern char g_strIniDefaultValue[12];

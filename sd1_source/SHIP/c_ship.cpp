@@ -1061,6 +1061,7 @@ void SHIP::UpdateSails()
 int SHIP::LoadDef()
 {
     PLAYER *player = m_player;
+    int defRecordIndex;
     if (!player)
         return 0;
 
@@ -1134,7 +1135,7 @@ int SHIP::LoadDef()
     player->m_rig.m_curRig = 0.0f;
 
     int sailCounter = 0;
-    for (int defRecordIndex = 0; defRecordIndex < m_entryCount; ++defRecordIndex)
+    for (defRecordIndex = 0; defRecordIndex < m_entryCount; ++defRecordIndex)
     {
         SHIP_DEF_RECORD *rec = &records[defRecordIndex];
         char *typeName = 0;
@@ -1157,6 +1158,9 @@ int SHIP::LoadDef()
                 break;
             case 206:
                 typeName = g_strEntityTypeModel_1;
+                break;
+            case 205:
+                typeName = 0;
                 break;
             default:
                 typeName = 0;
@@ -1184,14 +1188,14 @@ int SHIP::LoadDef()
 
         SHIP_DEF_VALUE linkPos[3];
         SHIP_DEF_VALUE linkAxis[3];
-        linkPos[0].d = rec->m_values[0].d;
-        linkPos[1].d = rec->m_values[1].d;
-        linkPos[2].d = rec->m_values[2].d;
-        linkAxis[0].d = rec->m_values[3].d;
-        linkAxis[1].d = rec->m_values[4].d;
-        linkAxis[2].d = rec->m_values[5].d;
+        linkPos[0].f = rec->m_values[0].f;
+        linkPos[1].f = rec->m_values[1].f;
+        linkPos[2].f = rec->m_values[2].f;
+        linkAxis[0].f = rec->m_values[3].f;
+        linkAxis[1].f = rec->m_values[4].f;
+        linkAxis[2].f = rec->m_values[5].f;
 
-        if (rec->m_type != 203)
+        if (records[defRecordIndex].m_type != 203)
         {
             dword spawnedId =
                 m_api->CreateEntityDefault(typeName, m_entries[defRecordIndex].m_level + m_levelOffset + 1, 0);
@@ -1227,12 +1231,8 @@ int SHIP::LoadDef()
 
             m_api->Send_Message(0x0E, (dword)m_cannonId, m_id, g_strCannonLinkEventFormat, rec->m_subtype, 12,
                                 &linkPos[0].f, 12, &linkAxis[0].f, cannonType, 0.3f, 1.0f);
-            linkPos[0].d = 0;
-            linkAxis[0].d = 0;
-            linkPos[1].d = 0;
-            linkAxis[1].d = 0;
-            linkPos[2].d = 0;
-            linkAxis[2].d = 0;
+            memset(linkPos, 0, sizeof(linkPos));
+            memset(linkAxis, 0, sizeof(linkAxis));
 
             m_api->Send_Message(0x7EC, (dword)m_entries[defRecordIndex].m_entityId, 0, g_strFormatSlice,
                                 (dword)(strlen(player->m_ship.m_ammoName) + 1), player->m_ship.m_ammoName);
@@ -1318,18 +1318,26 @@ int SHIP::LoadDef()
                 entity = (SHIP_ENTITY *)m_api->GetEntity((dword)m_entries[defRecordIndex].m_entityId);
                 if (entity)
                 {
-                    const char *sailBase = m_idf.GetField(
-                        player->m_profile.m_nation,
-                        (rec->m_subtype == 6 && m_player && m_player->m_profile.m_rankNum > 4) ? g_strFieldEmbSail
-                                                                                               : g_strFieldSail_0);
+                    char pathBuffer[64];
+                    const char *sailBase;
+                    int nation;
+                    if (rec->m_subtype == 6 && m_player && m_player->m_profile.m_rankNum > 4)
+                    {
+                        nation = player->m_profile.m_nation;
+                        sailBase = m_idf.GetField(nation, g_strFieldEmbSail);
+                    }
+                    else
+                    {
+                        nation = player->m_profile.m_nation;
+                        sailBase = m_idf.GetField(nation, g_strFieldSail_0);
+                    }
                     if (!sailBase)
                         sailBase = g_strSailBaseFallback;
 
-                    char pathBuffer[64];
                     sprintf(pathBuffer, g_strSailDirkTextureFormat, sailBase);
-                    word firstTex = (word)(m_renderService->LoadTextureResource((dword)pathBuffer) & 0xFFFF);
+                    word firstTex = (word)m_renderService->LoadTextureResource((dword)pathBuffer);
                     sprintf(pathBuffer, g_strSailTextureFormat, sailBase);
-                    word secondTex = (word)(m_renderService->LoadTextureResource((dword)pathBuffer) & 0xFFFF);
+                    word secondTex = (word)m_renderService->LoadTextureResource((dword)pathBuffer);
 
                     dword mode = IsMode((int)rec->m_subtype) ? 0u : 2u;
                     m_api->Send_Message(0x0E, entity->m_entityId, m_id, g_strSailEventFormat, rec->m_name,
@@ -1396,14 +1404,14 @@ int SHIP::LoadDef()
 
     m_idf.Close();
 
-    for (int entryIndex = 0; entryIndex < m_entryCount; ++entryIndex)
+    for (defRecordIndex = 0; defRecordIndex < m_entryCount; ++defRecordIndex)
     {
-        SHIP_ENTITY *entity = (SHIP_ENTITY *)m_api->GetEntity((dword)m_entries[entryIndex].m_entityId);
+        SHIP_ENTITY *entity = (SHIP_ENTITY *)m_api->GetEntity((dword)m_entries[defRecordIndex].m_entityId);
         if (entity)
         {
             entity->m_player = (dword)m_player;
             entity->m_ownerShipId = m_id;
-            int ownerIndex = m_entries[entryIndex].m_ownerIndex;
+            int ownerIndex = m_entries[defRecordIndex].m_ownerIndex;
             if (ownerIndex == 0)
                 m_api->LinkEntity(entity->m_entityId, m_id);
             else
