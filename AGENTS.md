@@ -229,8 +229,21 @@ Strictly forbidden (do not use to force a match):
    (`sd1_source/ENGINE/g11_skin.cpp`) only: the reference body contains the
    `fnstcw`/`and 0FCFFh`/`fldcw` ... `or 300h`/`fldcw` FPU-precision block and
    the hand-written x87 transform loop with `fistp dword ptr [alphaIndex]`
-   (compiler-source evidence in `notes/ENGINE.md`); this approval does not
-   cover `ENGINE_G12_RENDERER::DrawMesh` or any other function.
+   (compiler-source evidence in `notes/ENGINE.md`); that approval covers
+   `RenderGeometry` alone. Also **user-approved 2026-12-27** ("Одобряю все 4
+   кандидата, включая BuildStrip") for these four functions and only these:
+   `ENGINE_G12_RENDERER::DrawMesh` (`0x41d5a0`,
+   `sd1_source/ENGINE/g12_math.cpp`) — the `fnstcw`/`and 0FCFFh`/`fldcw` ...
+   `or 300h`/`fldcw` FPU-precision block and `fistp dword`;
+   `ENGINE_LIGHT_ITEM::ApplySpecular` (`0x417040`,
+   `sd1_source/ENGINE/g10_light.cpp`) — six 32-bit `fistp dword` colour
+   conversions (FTOL-like); `ENGINE::BlendRawSprite` (`0x40b940`,
+   `sd1_source/ENGINE/g04_render.cpp`) — three 32-bit `fistp dword` in the
+   RGB565 packing loop; and `WaterTrail::BuildStrip` (`0x10002130`,
+   `sd1_source/WaterTrail/c_points.cpp`) — the `int 3` debug trap. Evidence:
+   `ref/rea/ida/<T>/asm/<addr>.asm` (`41D5A0.asm`, `417040.asm`,
+   `40B940.asm`, `10002130.asm`). This approval covers only those four
+   functions plus the earlier approvals listed above, not any other function.
    **Recognising reference inline asm (MSVC6):** prove the reference source
    contained an asm block before writing one. Evidence from the decompiled
    compiler (`D:\msvc6-research\MSVC6-decomp`):
