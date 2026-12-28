@@ -819,3 +819,129 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
   palette/blend output whenever `alpha != 0`.
 - Reconstruction status: preserved verbatim to match `ref/`; see
   `notes/engine.md` (`ENGINE::BlendRawSprite (2026-12-27)`).
+
+
+### 44. Uninitialized camera slot passed to `RemoveCamera` in `RansackEntity` destructor (`RANSACK`, `0x10002340`)
+
+- Source: `sd1_source/RANSACK/i_entity.cpp:45`, `RansackEntity::~RansackEntity`:
+  `g_api->RemoveCamera(unk_88);`; field declared in
+  `sd1_source/RANSACK/RANSACK_entity.h:39` (`dword unk_88; // +0x88 passed to API
+  v69 on destruction`).
+- The field is never assigned in the module. Reference
+  `ref/rea/ida/RANSACK/asm/10002340.asm:60` loads `mov edx, [edi+88h]`, pushes it
+  and calls vtable slot `[eax+114h]` (API v69 `RemoveCamera`). A scan of the
+  RANSACK reference asm finds no write to `[reg+88h]` for this field.
+- Effect: destroying the Ransack entity passes an uninitialized/arbitrary dword
+  as the camera slot to `RemoveCamera`; if the value is a valid slot it can
+  remove an unrelated camera, otherwise it is ignored. Undefined read; no
+  deterministic cleanup of the intended camera slot.
+- Reconstruction status: preserved verbatim to match `ref/` (`unk_88` remains
+  unassigned).
+
+### 45. Uninitialized sound handle passed to `ControlSound` in `SHIP::~SHIP` (`SHIP`, `0x10003AA0`)
+
+- Source: `sd1_source/SHIP/a_core.cpp:565-566`:
+  `if (unk_47C0 >= 0) m_soundService->ControlSound((dword)unk_47C0, 0);`;
+  field `unk_47C0` at `+0x47C0` in `sd1_source/COMMON_H/ship_entity.h:125`.
+- Reference `ref/rea/ida/SHIP/asm/10003AA0.asm:53` loads `mov eax,
+  [esi+47C0h]`, tests `test eax,eax; jl` and calls the sound service vtable slot
+  `+0x0C` (`ControlSound`) with the value. No reference asm or source assignment
+  to `+0x47C0` exists.
+- Effect: the destructor stops/releases an arbitrary sound id derived from
+  uninitialized object memory (or skips if the garbage is negative); undefined
+  read and wrong sound cleanup.
+- Reconstruction status: preserved verbatim to match `ref/`.
+
+### 46. Uninitialized sprite handle in `CSGoods::DrawTovars` (`STATUS`, `0x10008DC0`)
+
+- Source: `sd1_source/STATUS/s_goods.cpp:339`
+  (`g_api2d->GetSpriteRect(unk_F7A0, &sampleRect);`), field `unk_F7A0` at
+  `STATUS/s_goods.h:74`.
+- Reference `ref/rea/ida/STATUS/asm/10008DC0.asm:32` loads `mov eax,
+  [esi+0F7A0h]`, pushes it and calls API2D vtable slot `+0x1C` (`GetSpriteRect`).
+  The field is never written in STATUS asm/source.
+- Effect: `GetSpriteRect` receives an arbitrary sprite handle; `sampleRect`
+  and the later row/measurement layout can be wrong or undefined. Preserved
+  to match `ref/`.
+
+### 47. Uninitialized `TACTICLOGIC` fields in `StartBattle` (`tacticlogic`, `0x10002880`)
+
+- Source: `sd1_source/tacticlogic/tacticlogic.cpp:352,
+  362`:
+  `m_uiApi->SetWorldState(-1, unk_CD674, 200);` and
+  `Send_Message(3005, m_seaSectorId, 0, format, unk_CE020);`; fields
+  `unk_CD674` (`+0xCD674`) and `unk_CE020` (`+0xCE020`) in
+  `tacticlogic/tacticlogic.h:82,95`.
+- Reference `ref/rea/ida/tacticlogic/asm/10002880.asm:127` loads
+  `mov eax, [ebx+0CD674h]` for `SetWorldState`, and line 180 loads
+  `mov ecx, [ebx+0CE020h]` for the `0x3005` sector event. Neither field has a
+  write in tacticlogic asm/source.
+- Effect: the missing-module path calls `SetWorldState` with an uninitialized
+  state word, and the normal battle path sends event `0x3005` (`"l"`) with an
+  arbitrary long parameter; undefined behavior and possible wrong sector event.
+  Preserved verbatim to match `ref/`.
+
+### 48. `WS_EDITSTRING::Init` uses uninitialized `unk_28` before assignment (`WS_EDITSTRING`, `0x10001170`)
+
+- Source: `sd1_source/WS_EDITSTRING/WS_EDITSTRING.cpp:67`:
+  `m_bg = (long)m_api->CreateEntityDefault("ws_background", unk_28 - 1, 0);`;
+  field `dword unk_28` at `WS_EDITSTRING/WS_EDITSTRING.h:41`.
+- Reference `ref/rea/ida/WS_EDITSTRING/asm/10001170.asm:67` loads
+  `mov edx, [esi+28h]`, decrements it, and uses it as the type argument to
+  `CreateEntityDefault("ws_background", ...)`. No write to `+0x28` exists in
+  WS_EDITSTRING reference asm/source.
+- Effect: the background widget is created with `unk_28 - 1` from uninitialized
+  object memory, producing an arbitrary entity type; undefined behavior.
+  Preserved verbatim to match `ref/`.
+
+### 49. `MAN::Execute` reads uninitialized action-notify fields (`MAN`, `0x100031A0`)
+
+- Source: `sd1_source/MAN/d_logic.cpp:582-583,665`:
+  `if ((int)unk_22C5C > 0) m_api->Send_Message(0x2382, unk_22C5C, 0, "l", ...);`
+  and `Send_Message(0x1539, unk_22C5C, 0, "lb", unk_22C88, ...);`; fields
+  `unk_22C5C` (`+0x22C5C`) and `unk_22C88` (`+0x22C88`) in `MAN/MAN.h:151,160`.
+- Reference `ref/rea/ida/MAN/asm/100031A0.asm:438,638,641` reads
+  `[esi+22C5Ch]`/`[esi+22C88h]`; no write to either field exists in MAN
+  asm/source.
+- Effect: depending on garbage in `unk_22C5C`, MAN sends action events to an
+  arbitrary destination entity id and passes an uninitialized long payload
+  (`unk_22C88`); undefined behavior. Preserved verbatim to match `ref/`.
+
+### 50. `ZOMBI::Execute` reads uninitialized action target id (`zombi`, `0x100032E0`)
+
+- Source: `sd1_source/zombi/d_ai.cpp:787` (`dword actionTargetId = unk_22D2C;`)
+  and the subsequent action-notification send; field `unk_22D2C` at
+  `zombi/ZOMBI.h:146`.
+- Reference `ref/rea/ida/zombi/asm/100032E0.asm:595` loads
+  `mov ecx, [esi+22D2Ch]`; no write to `+0x22D2C` exists in zombi asm/source.
+- Effect: the action target id is arbitrary uninitialized memory; a positive
+  garbage value can send the `0x2382` action notification to an unrelated
+  entity. Preserved verbatim to match `ref/`.
+
+### 51. `LAND_SECTOR::ProcessMessage` reads uninitialized input target id (`land_sector`, `0x10002830`)
+
+- Source: `sd1_source/land_sector/c_entity.cpp:412-414`:
+  `modelItem = (GAME_ENTITY *)m_api->GetEntity(unk_5198);` then sends
+  `WM_KEYDOWN` (`0x116`) to the resolved entity; field `unk_5198` at
+  `land_sector/LAND_SECTOR.h:154`.
+- Reference `ref/rea/ida/land_sector/asm/10002830.asm:75` loads
+  `mov edx, [ebx+5198h]`, calls entity lookup and, if non-null, sends the
+  keydown message. No write to `+0x5198` exists in land_sector asm/source.
+- Effect: `GetEntity` receives an arbitrary entity id; if it resolves, the
+  module sends a `WM_KEYDOWN` to an unrelated entity. Undefined read; preserved
+  verbatim to match `ref/`.
+
+### 52. Possible invalid green-bit mask write in `VideoCamera::Init` (`VideoCamera`, `0x10001190`)
+
+- Source: `sd1_source/VideoCamera/b_camera.cpp:163`: for a 16-bpp
+  `VIDEO_MODE` returned by `m_renderService->GetTextureDesc(-1)`, the code
+  writes `mode->unk_5C = 0x7F0;`.
+- Reference `ref/rea/ida/VideoCamera/asm/10001190.asm:148`
+  (`0x100013dc: mov dword ptr [eax+5Ch], 7F0h`). In the DDSURFACEDESC2 layout
+  mirrored by `VIDEO_MODE`, offset `+0x5C` is
+  `ddpfPixelFormat.dwGBitMask`; `0x7F0` is not a normal 16-bpp RGB565 green
+  channel mask (e.g. `0x07E0`).
+- Effect: the returned 16-bpp video-mode descriptor is modified with a
+  non-standard green mask (likely a typo in the original constant); exact
+  display/recording impact depends on whether the descriptor is consumed after
+  this write. Preserved verbatim to match `ref/`.
