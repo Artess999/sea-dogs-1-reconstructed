@@ -272,17 +272,17 @@ void CANNON::Fire()
 
                     filterSize = 0;
                     filterList[filterSize] = m_api->FindResourceHandle(g_strModel, 0);
-                    if (filterList[filterSize] != 0xFFFFFFFF)
+                    if (filterList[filterSize] != -1)
                         ++filterSize;
                     filterList[filterSize] = m_api->FindResourceHandle(g_strFort_2, 0);
-                    if (filterList[filterSize] != 0xFFFFFFFF)
+                    if (filterList[filterSize] != -1)
                         ++filterSize;
                     filterList[filterSize] = m_api->FindResourceHandle(g_strIsland, 0);
-                    if (filterList[filterSize] != 0xFFFFFFFF)
+                    if (filterList[filterSize] != -1)
                         ++filterSize;
-                    filterList[filterSize++] = 0xFFFFFFFF;
+                    filterList[filterSize++] = -1;
                     filterList[filterSize++] = (dword)m_ship->m_profile.m_nodeHandle;
-                    filterList[filterSize++] = 0xFFFFFFFF;
+                    filterList[filterSize++] = -1;
 
                     struckObject = 0;
                     if (m_renderService->TraceModel((dword)&shipSource.x, (dword)&targetEnd.x, (dword)traceOut,

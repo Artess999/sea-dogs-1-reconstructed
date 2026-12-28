@@ -2,8 +2,9 @@
 
 > **Status: ACTIVE (2026-12-28).** One convention for all-ones/sentinel values
 > in `sd1_source/`. Sentinel literals use `-1` for 32-bit values regardless of
-> signedness; WinAPI and file-size APIs keep their named constants. The rest of
-> the field-level migration is deferred until reconstruction closes.
+> signedness; WinAPI and file-size APIs keep their named constants. The
+> remaining `0xFFFFFFFF` sentinels are migrated; field-type consistency and
+> named domain constants remain deferred until reconstruction closes.
 
 ## Rule
 
@@ -71,6 +72,20 @@ Comments and string literals were not edited. The initial typed pass used
 `CORE_SCRIPT::m_currentRecord` is a separate `int` field in `CORE/CORE.h` and
 keeps `-1`.
 
+### Remaining sentinel literals (completed 2026-12-28)
+
+The remaining 143 masked code occurrences of `0xFFFFFFFF`/`0xffffffff` in 74
+files across 53 canonical targets were migrated to `-1`, including their paired
+comparison sites (`m_font`, `m_texBg`, `filterList`, `m_refId`, `scanId`,
+`targetId`, `m_islandHandle`, `m_tailIds`, `itemId`, `entityId`, and
+`filterIds`). Comments and string literals were not edited; no `PROBE`
+occurrence remained. `CORE/i_save.cpp:62` was verified as already
+`fileSize == -1` on the record-size `dword` (data sentinel, not
+`INVALID_FILE_SIZE`). Inspection found no non-sentinel 32-bit mask or colour
+exception; the full-width `SUN::m_flags` all-bits default became `-1` with its
+bit tests unchanged. A masked scan now reports zero `0xFFFFFFFF`/`0xffffffff`
+code occurrences in `sd1_source`.
+
 ## Reccmp gate and rollback policy
 
 Each migrated target is rebuilt (accepted + analysis), its `.text` parity is
@@ -96,49 +111,18 @@ rolled back and listed here; style never overrides reconstruction numbers.
   to their pre-migration source builds; their rebuilt scores are `CORE`
   `0.988805`, `MAP` `0.983862`, `NAVIGATOR` `0.932523`. Sentinel migration
   changed none of them.
+- Remaining-sentinel cleanup: all 53 affected canonical targets (including
+  `ENGINE`, `NAVIGATOR`, and `RANSACK` under `SD1_TC=rtm`) rebuilt, `.text`
+  parity passed, `datacmp` reported 0 issues, and pre/post `--nolib` reports
+  were row-identical (no score or row changes). **53 / 53 passed; no rollback
+  required.**
 
 ## Deferred to post-reconstruction development
 
 These items are intentionally outside the mechanical sentinel migration. They
 need domain or type analysis and are to be handled one target/domain at a time
-after reconstruction closes.
-
-### Remaining `0xFFFFFFFF` sentinels (181 occurrences in 92 files)
-
-Most are field/global initializers, assignments, and equality checks whose
-field is already a 32-bit sentinel. Typical groups:
-
-- **Resource / texture / font / surface slots:** `m_texture`, `m_textureHandle`,
-  `m_textureHandle[]`, `m_cursorTexture`, `m_font`, `m_texBg`, `m_texBlood`,
-  `m_texLight`, `m_texShader`, `m_modelId`, `m_geoId`, `m_surfaceA`,
-  `m_backgroundSurface`, `m_screenSurface`, `g_surfaceDefault`, `g_curSurface`.
-- **Entity / target / record / event ids and flags:** `m_targets[].id`,
-  `targetPair[1]`, `m_indices[].m_recordId`, `m_unk_04[5]`, `m_unk_50`,
-  `m_slotBlock.m_slot`, `m_nodeId`, `m_frameIndex`, `m_handle`, `m_refId`,
-  `m_addressType`, `m_selectedType`, `m_state`, `m_lastEvent`,
-  `m_layerFlags[]`, `m_cameraIndexMap[]`.
-- **Locals and scratch arrays:** `info[1]`, `refs[1]`, `context[1]`,
-  `traceContext[1]`, `filterList[...]`, `hitFlag`, `key`, `unk_344`,
-  `unk_348`, `unk_34C`, `unk_35C`, `unk_360`, `unk_224DC`, `unk_224E0`.
-
-All of these are sentinels and should become `-1` (not `0xFFFFFFFFu`). The
-cleanup must:
-
-1. Search masked source (comments/strings ignored) and inspect the declared
-   type in the owning header; fix assignment and all comparison sites together
-   so a field does not mix `0xFFFFFFFF` and `-1`.
-2. Convert equality/inequality checks such as `m_font == 0xFFFFFFFF`,
-   `filterList[i] != 0xFFFFFFFF`, and `while (scanId != 0xFFFFFFFF)` carefully.
-   `-1` preserves the sentinel bit pattern, but `dword` comparisons can emit
-   C4018 signed/unsigned warnings; check the generated body rather than adding
-   casts.
-3. Special case: `CORE/i_save.cpp:62` checks `fileSize == 0xFFFFFFFF` on a value
-   read from a save/file record, not the result of `GetFileSize`. It is a data
-   sentinel, not `INVALID_FILE_SIZE`; classify the record field before changing
-   it.
-4. Rebuild each touched target, run `build_debug_vc6.py --target <T>`, and
-   compare `reccmp --nolib` with the pre-change report. No target may lose a
-   row or percentage.
+after reconstruction closes. The remaining sentinel-literal migration itself is
+complete (see above).
 
 ### Signed `GetFileSize` checks (5 places)
 

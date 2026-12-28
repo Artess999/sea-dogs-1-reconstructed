@@ -87,7 +87,7 @@ BOOL MAN::Init(void *api)
 
     unk_22C9D = 1;
     m_actionRingIndex = 0;
-    unk_224DC = 0xFFFFFFFF;
+    unk_224DC = -1;
     unk_22C84 = 0;
     unk_22C1C = 0;
     unk_22C98 = 0;

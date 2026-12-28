@@ -267,7 +267,7 @@ long BALLISTIC::Execute(dword delta)
     CVECTOR out;
     dword info[2];
     info[0] = m_linkId;
-    info[1] = 0xFFFFFFFF;
+    info[1] = -1;
 
     float traceFraction = m_service->TraceModel((dword)oldPos.v, (dword)pos.v, (dword)&hitId, (dword)&hitFlag,
                                                 (dword)&hitParam, (dword)&out, 0x1B, (dword)info);
@@ -275,7 +275,7 @@ long BALLISTIC::Execute(dword delta)
     {
         BALLISTIC_ENTITY *hit = (BALLISTIC_ENTITY *)m_api->GetEntity(hitId);
         if (hit && (hit->m_flags & 0x40))
-            hitFlag = 0xFFFFFFFF;
+            hitFlag = -1;
 
         CVECTOR col = (pos - oldPos) * traceFraction + oldPos;
         CVECTOR normal = oldPos - pos;

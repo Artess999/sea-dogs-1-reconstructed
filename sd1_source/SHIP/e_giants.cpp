@@ -83,7 +83,7 @@ void SHIP::Move(float ftime)
                 dword targetIds[3];
                 targetIds[0] = m_api->FindEntityByName(g_strEntityNameIsland, 0);
                 targetIds[1] = m_api->FindEntityByName(g_strEntityNameFort, 0);
-                targetIds[2] = 0xFFFFFFFF;
+                targetIds[2] = -1;
 
                 float scanRange = (m_state.m_speed.z + m_boundsB.z) * 10.0f;
                 float headingCos = (float)cos((double)m_value[4]);

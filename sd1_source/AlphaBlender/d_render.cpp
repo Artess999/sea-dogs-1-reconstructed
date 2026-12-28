@@ -213,7 +213,7 @@ ALPHABLENDER_RENDER_INFO *ALPHABLENDER_RENDER_MANAGER::BuildRenderList()
         m_indices = (ALPHABLENDER_INDEX_ENTRY *)realloc(m_indices, 16 * m_count);
         while (m_indexCapacity < m_count)
         {
-            m_indices[m_indexCapacity].m_recordId = 0xFFFFFFFF;
+            m_indices[m_indexCapacity].m_recordId = -1;
             m_indices[m_indexCapacity].m_vertex0 = 3 * m_indexCapacity;
             m_indices[m_indexCapacity].m_vertex1 = 3 * m_indexCapacity + 1;
             m_indices[m_indexCapacity].m_vertex2 = 3 * m_indexCapacity + 2;

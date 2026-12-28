@@ -619,7 +619,7 @@ void SHIP::OnWave(float value)
                 if (!player->m_ship.m_hullCur)
                 {
                     if (player->m_state & 2)
-                        player->m_unk_08C = 0xFFFFFFFF;
+                        player->m_unk_08C = -1;
                     Sink(player);
                 }
             }
@@ -642,7 +642,7 @@ void SHIP::OnWave(float value)
     dword typeIds[3];
     typeIds[0] = m_api->FindResourceHandle(g_strEntityTypeIsland, 0);
     typeIds[1] = m_api->FindResourceHandle(g_strEntityTypeFort, 0);
-    typeIds[2] = 0xFFFFFFFF;
+    typeIds[2] = -1;
 
     if (m_owner && m_owner->m_ship.m_hullCur)
     {
@@ -842,7 +842,7 @@ void SHIP::OnWave(float value)
                                                 if (!player->m_ship.m_hullCur)
                                                 {
                                                     if (player->m_state & 2)
-                                                        player->m_unk_08C = 0xFFFFFFFF;
+                                                        player->m_unk_08C = -1;
                                                     Sink(player);
                                                 }
                                             }

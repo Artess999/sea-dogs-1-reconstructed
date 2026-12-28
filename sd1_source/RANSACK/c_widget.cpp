@@ -698,7 +698,7 @@ void CEdit::Update()
             m_callback(this, m_userData);
         m_redraw = 0;
         m_result = 0;
-        m_lastEvent = 0xFFFFFFFF;
+        m_lastEvent = -1;
         m_lastWParam = 0;
         m_lastLParam = 0;
     }

@@ -212,7 +212,7 @@ long SHIP::ProcessMessage(BYTE *pData)
                         m_state.m_enemyId = *msgCursor.words++;
                         m_state.m_flags |= 0x20;
                         m_state.m_flags &= ~8u;
-                        m_state.m_entityId = 0xFFFFFFFF;
+                        m_state.m_entityId = -1;
                         return 1;
                     case 4:
                     {
@@ -228,7 +228,7 @@ long SHIP::ProcessMessage(BYTE *pData)
                         }
                         m_waypointCount = 0;
                         m_state.m_flags |= 2;
-                        m_state.m_enemyId = 0xFFFFFFFF;
+                        m_state.m_enemyId = -1;
                         return 1;
                     }
                     case 0:
@@ -262,7 +262,7 @@ long SHIP::ProcessMessage(BYTE *pData)
                         }
                         m_waypointCount = 0;
                         m_state.m_flags |= 2;
-                        m_state.m_enemyId = 0xFFFFFFFF;
+                        m_state.m_enemyId = -1;
                         return 1;
                     }
                     case 5:
@@ -271,7 +271,7 @@ long SHIP::ProcessMessage(BYTE *pData)
                         m_state.m_enemyId = *msgCursor.words++;
                         m_state.m_flags |= 4;
                         m_state.m_flags &= ~8u;
-                        m_state.m_entityId = 0xFFFFFFFF;
+                        m_state.m_entityId = -1;
                         return 1;
                     case 1:
                     case 2:
@@ -343,7 +343,7 @@ long SHIP::ProcessMessage(BYTE *pData)
                     if ((hitKind == 0 || hitKind == 3) && CriticalHit(hitPlayer, ownerCharacter, hitPos))
                     {
                         damageFactor = 9999.9004f;
-                        head.command = 0xFFFFFFFF;
+                        head.command = -1;
                     }
                 }
 
@@ -463,7 +463,7 @@ long SHIP::ProcessMessage(BYTE *pData)
                             }
                         }
                         m_waypointCount = 0;
-                        m_state.m_enemyId = 0xFFFFFFFF;
+                        m_state.m_enemyId = -1;
                     }
                 }
 

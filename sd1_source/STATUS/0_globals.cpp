@@ -39,7 +39,7 @@ API2D *g_api2dGlobal = 0;              // 0x100486C4
 dword g_surfaces[0x400];               // 0x10045FB8
 int g_surfaceCount = 0;                // 0x10046FB8
 char g_cacheNames[0x400][0x80];        // 0x10025FB8
-dword g_surfaceDefault = 0xFFFFFFFF;   // 0x10023460
+dword g_surfaceDefault = -1;           // 0x10023460
 int g_defaultValueB = 3000;            // 0x10023464
 int g_defaultValueC = 3000;            // 0x10023468
 float g_scaleX = 1.0f;                 // 0x1002346C

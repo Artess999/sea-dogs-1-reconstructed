@@ -51,7 +51,7 @@ public:
         m_count = 0;
         m_cycleDays = 1;
         m_speed = 0.0f;
-        m_flags = 0xFFFFFFFF;
+        m_flags = -1;
         memset(m_presets, 0, sizeof(m_presets));
     }
 

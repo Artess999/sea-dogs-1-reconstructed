@@ -27,7 +27,7 @@ ALPHABLENDER_ITEM::ALPHABLENDER_ITEM(dword id)
     m_count = 0;
     m_records = 0;
     m_matrix = 0;
-    m_geoId = 0xFFFFFFFF;
+    m_geoId = -1;
 }
 
 int ALPHABLENDER_ITEM::AddFrom(ALPHABLENDER_RECORD_DATA *data, dword count, dword id)

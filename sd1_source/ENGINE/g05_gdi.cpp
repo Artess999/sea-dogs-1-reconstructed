@@ -229,7 +229,7 @@ FontTexturePage::FontTexturePage()
 
     for (int i = 0; i < 4; ++i)
     {
-        m_textureHandle[i] = 0xFFFFFFFF;
+        m_textureHandle[i] = -1;
         m_textureBuffer[i] = -1;
     }
 

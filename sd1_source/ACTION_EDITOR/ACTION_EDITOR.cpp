@@ -31,7 +31,7 @@ BOOL ACTION_EDITOR::Init(void *api)
     if (!m_eventApi)
         return 0;
 
-    m_selectedType = 0xFFFFFFFF;
+    m_selectedType = -1;
     m_hmenu = -1;
     m_nameEdit = -1;
     m_wizardEdit = -1;

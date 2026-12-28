@@ -52,7 +52,7 @@ public:
     TACTICLOGIC()
     {
         m_showResult = 0;
-        unk_CE01C = 0xFFFFFFFF;
+        unk_CE01C = -1;
     }
 
     virtual ~TACTICLOGIC();

@@ -158,7 +158,7 @@ long LAND_SECTOR::Execute(dword DeltaTime)
         m_targetEntityId = -1;
         scanId = m_api->FindEntityByName(g_strZombi_2, 0);
         scanModel = (GAME_ENTITY *)m_api->GetEntity(scanId);
-        while (scanId != 0xFFFFFFFF)
+        while (scanId != -1)
         {
             if ((float)sqrt((m_playerModel->m_pos.v[2] - scanModel->m_pos.v[2])
                                 * (m_playerModel->m_pos.v[2] - scanModel->m_pos.v[2])

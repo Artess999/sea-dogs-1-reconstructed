@@ -587,7 +587,7 @@ long SQUAD_CONTROL::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                                                             targetObj->m_profile.m_nodeHandle);
                                                     else
                                                         (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 2007, 3, 0,
-                                                                                      g_strFormatLl_8, 7, 0xFFFFFFFF);
+                                                                                      g_strFormatLl_8, 7, -1);
                                                 }
                                             }
                                         }

@@ -11,7 +11,7 @@ GAME_ENTITY::GAME_ENTITY()
     memset(m_angles.v, 0, sizeof(m_angles.v));
     memset(m_value, 0, sizeof(m_value));
     m_active = 1;
-    m_handle = 0xFFFFFFFF;
+    m_handle = -1;
 }
 
 BOOL GAME_ENTITY::Init(void *api)

@@ -22,7 +22,7 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
     if (!item)
         return 0;
 
-    item->m_texture = 0xFFFFFFFF;
+    item->m_texture = -1;
     item->m_owner = -1;
 
     return item;
@@ -97,14 +97,14 @@ BOOL WS_PROGRESS::Init(void *api)
 
     unk_1A0 = 0;
     m_ready = 0;
-    m_texture = 0xFFFFFFFF;
+    m_texture = -1;
     m_user = 0;
 
     memset(m_text, 0, sizeof(m_text));
 
     m_texture = m_service->LoadTextureResource((dword) "toolbar\\white-zapolnenie.tf");
 
-    unk_8C = 0xFFFFFFFF;
+    unk_8C = -1;
 
     m_child = m_api->CreateEntityDefault("ws_editstring", 0x40, 0);
 

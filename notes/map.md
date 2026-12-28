@@ -1186,7 +1186,7 @@ REA IDA/Ghidra at `0x1000EE90` (`0x1000EE90..0x1000EF1E`, 145 bytes) confirms
 the complete constructor: store `g_uiApi = api`, `m_api = api`, initialise
 `g_uiApi2d` with `GetService(GetLayerId(), 1)` and `g_sound` with
 `GetService(GetLayerId(), 3)`, set `g_uiDispatch` to
-`GetCoreInterface(0xFFFFFFFF)`, clear `m_active` to -1 and
+`GetCoreInterface(-1)`, clear `m_active` to -1 and
 `m_widgetCount`/`m_mouseDown`/`m_modal`/`m_closeFlag`/`m_viewportX`/`m_viewportY`
 to 0, store `m_cookie = cookie`, and return `this`. The 53.01% row called all
 three service methods through the `api` parameter, keeping `api` live across

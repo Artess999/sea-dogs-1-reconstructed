@@ -30,7 +30,7 @@ BOOL TACTIC::Init(void *api)
     memset(&g_mapPixelDataSize, 0, 20);
     m_fortCount = 0;
     m_nationCount = 0;
-    m_mapTexture = 0xFFFFFFFF;
+    m_mapTexture = -1;
     g_started = 0;
     g_api->SetWatcher(1, m_id, 2);
 
@@ -86,7 +86,7 @@ long TACTIC::Execute(dword)
         g_api->SetupCursor(1, 0);
         g_started = 0;
         g_api->DestroyCore(m_taskId);
-        m_taskId = 0xFFFFFFFF;
+        m_taskId = -1;
         g_api->SetWorldState(2, (dword)g_api->GetLayerId(), 30);
     }
     return 0;

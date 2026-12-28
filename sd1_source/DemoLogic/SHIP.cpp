@@ -20,8 +20,8 @@ GAME_DATE::GAME_DATE()
     m_unk_04[2] = 24;
     m_unk_04[3] = 31;
     m_unk_04[4] = 12;
-    m_unk_04[5] = 0xFFFFFFFF;
-    m_unk_50 = 0xFFFFFFFF;
+    m_unk_04[5] = -1;
+    m_unk_50 = -1;
     m_unk_54 = 0;
     m_unk_58 = 0;
 }

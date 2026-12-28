@@ -130,7 +130,7 @@ long EXP_PIECE::Execute(dword delta)
 
     dword info[2];
     info[0] = m_linkId;
-    info[1] = 0xFFFFFFFF;
+    info[1] = -1;
 
     float probe;
     float out[4];

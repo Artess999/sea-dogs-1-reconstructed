@@ -86,7 +86,7 @@ SERVER::SERVER()  // 0x41e530
     for (int i = 0; i < 0x400; ++i)
     {
         m_layerPtrs[i] = 0;
-        m_layerFlags[i] = 0xFFFFFFFF;
+        m_layerFlags[i] = -1;
     }
 
     m_layerCount = 0;
@@ -97,7 +97,7 @@ SERVER::SERVER()  // 0x41e530
     m_movieApi.m_unk_08 = 0;
     m_unk_477C0 = 0;
 
-    m_cursorTexture = 0xFFFFFFFF;
+    m_cursorTexture = -1;
     m_timeScale = 1.0f;
     m_overrideDelta = 0;
     m_frameActive = 1;

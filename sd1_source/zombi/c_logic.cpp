@@ -66,7 +66,7 @@ BOOL ZOMBI::Init(void *api)
         m_actionRing[ringIndex] = 1;
 
     m_actionRingIndex = 0;
-    unk_224BC = 0xFFFFFFFF;
+    unk_224BC = -1;
     unk_22D54 = 0;
     unk_22CEC = 0;
     unk_22D68 = 0;
@@ -177,7 +177,7 @@ long ZOMBI::ProcessMessage(LPBYTE pData)
                 separatorIndex = currentIndex;
             } while (currentIndex >= 0 && m_actionsPath[currentIndex] != '\\');
             ++separatorIndex;
-            m_voiceType = 0xFFFFFFFF;
+            m_voiceType = -1;
             char *fileName = &m_actionsPath[separatorIndex];
 
             if (!_strcmpi(fileName, "devka1.idf") || !_strcmpi(fileName, "devka2.idf")

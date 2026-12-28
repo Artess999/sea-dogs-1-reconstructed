@@ -96,7 +96,7 @@ long FIRE::ProcessMessage(LPBYTE pData)
         cursor.words = &((MESSAGE_CURSOR *)pData)->payload.word.word0;
 
         m_refId = *cursor.words++;
-        if (m_refId == 0xFFFFFFFF)
+        if (m_refId == -1)
             m_timer = -1;
 
         m_pos.x = *cursor.floats++;

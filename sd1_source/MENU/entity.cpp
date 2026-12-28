@@ -84,7 +84,7 @@ BOOL MenuEntity::Init(void *api)
         return 0;
 
     m_flags = 1;
-    g_primarySurface = 0xFFFFFFFF;
+    g_primarySurface = -1;
     m_cursorImage = -1;
 
     int screenSize[2];
@@ -145,7 +145,7 @@ BOOL MenuEntity::Init(void *api)
     g_creditsWindow = credits;
     g_screenWindows[6] = credits;
 
-    g_currentScreen = 0xFFFFFFFF;
+    g_currentScreen = -1;
     g_screenSwitchPending = 1;
     g_pendingScreen = 0;
 

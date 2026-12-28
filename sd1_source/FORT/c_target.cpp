@@ -76,7 +76,7 @@ void FORT::FindTarget(float x, float y, float z, float dirYawSin, float dirYawCo
     dword key;
     if (!m_owner)
     {
-        key = 0xFFFFFFFF;
+        key = -1;
     }
     else
     {

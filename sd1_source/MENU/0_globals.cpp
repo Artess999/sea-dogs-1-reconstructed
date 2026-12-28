@@ -24,7 +24,7 @@ UI_WINDOW_BASE *g_screenWindows[7];
 int g_currentScreen = 0;
 dword g_screenSwitchPending = 0;
 dword g_lastFrameDelta = 0;
-dword g_defaultFaceImage = 0xFFFFFFFF;
+dword g_defaultFaceImage = -1;
 dword g_playerExperience = 2;
 void *g_gameObject = 0;
 dword g_playerItems = 0;
@@ -44,7 +44,7 @@ dword g_whiteOverlayImage = 0;
 int g_draggedSurface = -1;
 dword g_dragOffsetX = 3000;
 dword g_dragOffsetY = 3000;
-dword g_helperTargetSurface = 0xFFFFFFFF;
+dword g_helperTargetSurface = -1;
 
 dword g_primarySurface = 0;
 dword g_scrollUpNormal = 0;

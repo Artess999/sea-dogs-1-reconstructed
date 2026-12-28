@@ -73,7 +73,7 @@ Fixed fields:
 (initial 11, overwritten from the first ini line), `+0x088 m_dayFlag`,
 `+0x08C` unused, `+0x090 m_count`, `+0x094 m_cycleDays`, `+0x098 m_presets[64]`
 (each 0x46C), `+0x11B98 m_angle` (pi/4 default), `+0x11B9C m_time` (hours,
-negative), `+0x11BA0 m_speed`, `+0x11BA4 m_flags` (default `0xFFFFFFFF`),
+negative), `+0x11BA0 m_speed`, `+0x11BA4 m_flags` (default `-1`),
 `+0x11BA8 m_textureSun`, `+0x11BAC m_textureMoon`, `+0x11BB0 m_api`,
 `+0x11BB4 m_renderer` (context 2), `+0x11BB8 m_soundService` (context 3),
 `+0x11BBC m_coordinator`, `+0x11BC0 m_counter`, `+0x11BC4/0x11BC8` padding,

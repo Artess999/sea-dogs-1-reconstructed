@@ -1092,7 +1092,7 @@ import or resource is missing.
 - **STATUS_IDF::STATUS_IDF (0x10001060) exact and REA/naming recheck
   (2026-12-24):** row is now `100%`. REA IDA/Ghidra bodies confirm the
   vtable store followed by the member initializers (`m_recordCount`,
-  `m_hFile`, `m_header2`, `m_offsets`, `m_keys`, `m_currentRecord = 0xFFFFFFFF`,
+  `m_hFile`, `m_header2`, `m_offsets`, `m_keys`, `m_currentRecord = -1`,
   `m_cacheCount`, `m_cacheNext`, `m_cacheEnabled = 1`, no arguments beyond
   `this`). Reordering the assignments to the reference store order reproduces
   its instruction order exactly. Canonical `??0STATUS_IDF@@QAE@XZ` anchors the

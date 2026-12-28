@@ -21,7 +21,7 @@ WS_LIST::WS_LIST()
 {
     m_count = 0;
     m_owner = 0;
-    m_bg = 0xFFFFFFFF;
+    m_bg = -1;
     m_enabled = 1;
     m_bgChild = 0;
 }

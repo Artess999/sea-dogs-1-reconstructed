@@ -93,7 +93,7 @@ BOOL FORT_CANNON::Init(void *api)
 
     for (int targetIndex = 0; targetIndex < 256; ++targetIndex)
     {
-        m_targets[targetIndex].id = 0xFFFFFFFF;
+        m_targets[targetIndex].id = -1;
         m_targets[targetIndex].entity = 0;
     }
 
@@ -208,7 +208,7 @@ long FORT_CANNON::ProcessMessage(LPBYTE pData)
                                 int lastTarget = targetCount - 1;
                                 m_targets[targetIndex] = m_targets[lastTarget];
                                 if (targetIndex == lastTarget)
-                                    m_targets[targetIndex].id = 0xFFFFFFFF;
+                                    m_targets[targetIndex].id = -1;
                                 --m_targetCount;
                                 break;
                             }
@@ -396,7 +396,7 @@ dword FORT_CANNON::SpawnShot(CVECTOR pos, CVECTOR angles, dword extra)
 
     dword targetPair[2];
     targetPair[0] = (dword)m_api->FindEntityByName(g_strIsland, 0);
-    targetPair[1] = 0xFFFFFFFF;
+    targetPair[1] = -1;
 
     CVECTOR rayEnd;
     float normal[3];

@@ -162,7 +162,7 @@ void MAN::CheckCollision()
     float rightProbe[3];
     int steeredLeft = 0;
 
-    targetPair[1] = 0xFFFFFFFF;
+    targetPair[1] = -1;
     targetPair[0] = m_collisionTargetId;
 
     centerPos[0] = m_model->m_pos.x;

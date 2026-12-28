@@ -131,7 +131,7 @@ void ENGINE_LIGHT_ITEM::ApplyDiffuse(int mode, int layerSlot, G10_LAYER_NODE *no
             if ((flags & 1) && (mode & 1))
             {
                 refs[0] = (dword)node->u.f.id;
-                refs[1] = 0xFFFFFFFF;
+                refs[1] = -1;
                 CVECTOR normal =
                     CVECTOR(ViewAs<G10_GEOM_VERTEX>(keyBase)[vi].nx, ViewAs<G10_GEOM_VERTEX>(keyBase)[vi].ny,
                             ViewAs<G10_GEOM_VERTEX>(keyBase)[vi].nz);

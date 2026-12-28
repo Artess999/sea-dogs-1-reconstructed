@@ -202,12 +202,12 @@ char g_strFormatFontSpec[12] = "%f,%d,%d,%s";
 char g_strBoldFontName[8] = "seadogs";
 
 // Module initialized state.
-dword g_surfaceDefault = 0xFFFFFFFF;
+dword g_surfaceDefault = -1;
 int g_unkE834 = 3000;
 int g_unkE838 = 3000;
 float g_scaleX = 1.0f;
 float g_scaleY = 1.0f;
-dword g_curSurface = 0xFFFFFFFF;
+dword g_curSurface = -1;
 
 // Image cache/state and API2D globals.
 char g_imageCachePrefix[4];

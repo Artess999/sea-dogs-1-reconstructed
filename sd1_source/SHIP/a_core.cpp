@@ -520,7 +520,7 @@ SHIP::SHIP() : m_idf()
     m_state.m_plankCredit = 0.0;
     m_damageTimer = 0;
     for (int i = 0; i < 32; ++i)
-        m_tailIds[i] = 0xFFFFFFFF;
+        m_tailIds[i] = -1;
     m_state.m_sinkAngVel = CVECTOR(0.0f);
     unk_48C0 = 0;
     strcpy(m_state.m_enemyName, g_defaultEnemyName);

@@ -55,7 +55,7 @@ LAYER::LAYER()
         m_events[i].m_entityHandle = -1;
 
     for (i = 0; i < 0x20; ++i)
-        m_cameraIndexMap[i] = 0xFFFFFFFF;
+        m_cameraIndexMap[i] = -1;
 
     m_executingId1 = -1;
     m_executingId2 = -1;
@@ -128,7 +128,7 @@ long LAYER::Reset()
     m_handleCursor = 10;
 
     for (i = 0; i < 0x20; ++i)
-        m_cameraIndexMap[i] = 0xFFFFFFFF;
+        m_cameraIndexMap[i] = -1;
 
     m_cameraCount = 0;
     return 1;

@@ -11,7 +11,7 @@ static char g_sleBorderTf[] = "sle\\border.tf";
 
 WS_BACKGROUND::WS_BACKGROUND()
 {
-    m_texture0 = 0xFFFFFFFF;
+    m_texture0 = -1;
 
     memset(&m_area, 0, sizeof(m_area));
     memset(m_face, 0, sizeof(m_face));
@@ -39,7 +39,7 @@ BOOL WS_BACKGROUND::Init(void *api)
     m_api->GetScreenSize(&m_width);
 
     m_textOn = 0;
-    m_texture0 = 0xFFFFFFFF;
+    m_texture0 = -1;
 
     memset(&m_area, 0, sizeof(m_area));
 

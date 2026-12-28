@@ -119,7 +119,7 @@ int LoadGameWindow::RefreshFiles()
     {
         if (i < m_count)
             g_api2d->ReleaseSprite(m_saveFiles[i].surface);
-        m_saveFiles[i].surface = 0xFFFFFFFF;
+        m_saveFiles[i].surface = -1;
     }
 
     WIN32_FIND_DATAA findData;

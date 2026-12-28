@@ -64,7 +64,7 @@ long MARKER::ProcessMessage(LPBYTE pData)
                     return 0;
                 }
         }
-        else if (targetId != 0xFFFFFFFF)
+        else if (targetId != -1)
         {
             for (entryIndex = 0; entryIndex < 16; ++entryIndex)
                 if (targetId == m_entries[entryIndex].m_target)

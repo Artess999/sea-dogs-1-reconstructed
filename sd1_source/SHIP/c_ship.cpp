@@ -93,8 +93,8 @@ BOOL SHIP::Init(void *apiPtr)
     unk_4760 = 0;
     m_waypointCount = 0;
     m_requestNavigator = 1;
-    m_state.m_entityId = 0xFFFFFFFF;
-    m_state.m_enemyId = 0xFFFFFFFF;
+    m_state.m_entityId = -1;
+    m_state.m_enemyId = -1;
     m_waveDrift = CVECTOR(0.0f);
     m_avoidingEnemy = 0;
     unk_47BC = 9.0e9f;
@@ -413,7 +413,7 @@ int SHIP::AdvancedExecute(dword dtime)
                 bool opened = false;
                 int cargoAmount = 0;
                 dword itemId = m_api->FindEntityByName(g_strEntityNameItem, 0);
-                while (itemId != 0xFFFFFFFF)
+                while (itemId != -1)
                 {
                     SHIP_ENTITY *item = (SHIP_ENTITY *)m_api->GetEntity(itemId);
                     float distToItem =
@@ -479,7 +479,7 @@ int SHIP::AdvancedExecute(dword dtime)
                             }
                             for (tailSlot = 0; tailSlot < 32; ++tailSlot)
                             {
-                                if (m_tailIds[tailSlot] == 0xFFFFFFFF)
+                                if (m_tailIds[tailSlot] == -1)
                                 {
                                     m_tailIds[tailSlot] = itemId;
                                     break;
@@ -489,7 +489,7 @@ int SHIP::AdvancedExecute(dword dtime)
                         else
                         {
                             for (clearIndex = 0; clearIndex < 32; ++clearIndex)
-                                m_tailIds[clearIndex] = 0xFFFFFFFF;
+                                m_tailIds[clearIndex] = -1;
                             player->m_ship.m_goods[query.m_goodsIndex] += amount;
                             if (m_state.m_flags & 1)
                             {
@@ -1261,7 +1261,7 @@ int SHIP::LoadDef()
                 if (entity)
                 {
                     entity->m_flags |= 1;
-                    entity->m_meshHandle = 0xFFFFFFFF;
+                    entity->m_meshHandle = -1;
                     entity->m_radius = m_renderService->GetBounds(-1, &entity->m_max.x, &entity->m_min.x);
                     memset(&entity->unk_128, 0, 3 * sizeof(dword));
                 }
@@ -1421,7 +1421,7 @@ int SHIP::LoadDef()
 
     free(records);
 
-    unk_26E10 = 0xFFFFFFFF;
+    unk_26E10 = -1;
     unk_26E14 = 0;
     unk_26E18 = 0;
     m_api->Send_Message(0x10006, (dword)m_alphablenderHandle, m_id, (char *)"l", (dword)m_alphablenderData);

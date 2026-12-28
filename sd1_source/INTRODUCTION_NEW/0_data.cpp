@@ -204,10 +204,10 @@ char g_strFormatFontSpec[12] = "%f,%d,%d,%s";
 char g_strBoldFontName[8] = "seadogs";
 
 // Module BSS globals and state.
-dword g_surfaceDefault = 0xFFFFFFFF;
+dword g_surfaceDefault = -1;
 float g_scaleX = 1.0f;
 float g_scaleY = 1.0f;
-dword g_curSurface = 0xFFFFFFFF;
+dword g_curSurface = -1;
 
 dword g_serviceApi = 0;
 dword g_wrapperApi = 0;

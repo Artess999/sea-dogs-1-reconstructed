@@ -29,7 +29,7 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
 
     item->m_count = 0;
     item->m_owner = 0;
-    item->m_bg = 0xFFFFFFFF;
+    item->m_bg = -1;
     item->m_enabled = 1;
 
     return item;

@@ -820,7 +820,7 @@ BOOL CINEMA_FRAME::Init(void *api)
     m_api->UnknownStub54(m_api->GetLayerId(), 1);
 
     m_view = -1;
-    m_modelId = 0xFFFFFFFF;
+    m_modelId = -1;
     m_nextTime = -1;
     unk_D4 = -1;
     m_modelTexB = -1;
