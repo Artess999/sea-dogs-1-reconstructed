@@ -1303,7 +1303,7 @@ int SHIP::LoadDef()
                         alphaBlender->Load(entity->m_meshHandle);
                         if (alphaBlender->GetCount())
                         {
-                            alphaBlender->SetMatrix((ALPHABLENDER_MATRIX *)&entity->m_matrix);
+                            alphaBlender->SetMatrix(&entity->m_matrix);
                             alphaBlender->ComputeBounds();
                         }
                     }

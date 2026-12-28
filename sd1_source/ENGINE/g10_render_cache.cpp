@@ -57,8 +57,8 @@ void ENGINE_LIGHT_CACHE::ResetLayer(int layerSlot)
         node = (G10_LAYER_NODE *)layer->m_nodes[i];
         if (node->u.f.flags & 0x0C00)
         {
-            node->oldMatrix[2][1] = 0.0f;
-            node->oldMatrix[2][0] = 100.0f;
+            node->oldMatrix.m4[2][1] = 0.0f;
+            node->oldMatrix.m4[2][0] = 100.0f;
             InitLight(node, layerSlot);
         }
         layer = g_server.m_layerPtrs[layerIndex];
@@ -189,21 +189,22 @@ void ENGINE_LIGHT_CACHE::RealizeLayer(int layerSlot, int, int)
         if ((flags & 2) == 0 || (flags & 0x0C00) == 0 || (flags & 0x2000) == 0 || node->u.f.meshRef.meshId == -1)
             continue;
 
-        if (node->oldMatrix[2][1] == 100.0f)
+        if (node->oldMatrix.m4[2][1] == 100.0f)
             InitLight(node, layerSlot);
 
         bool update = false;
-        if (node->oldMatrix[2][0] == 100.0f || node->oldMatrix[2][1] == 100.0f)
+        if (node->oldMatrix.m4[2][0] == 100.0f || node->oldMatrix.m4[2][1] == 100.0f)
         {
             update = true;
         }
         else
         {
-            float dx = node->oldMatrix[3][0] - node->matrix[3][0];
-            float dy = node->oldMatrix[3][1] - node->matrix[3][1];
-            float dz = node->oldMatrix[3][2] - node->matrix[3][2];
-            float dot = node->oldMatrix[2][2] * node->matrix[2][2] + node->matrix[2][1] * node->oldMatrix[2][1]
-                        + node->matrix[2][0] * node->oldMatrix[2][0];
+            float dx = node->oldMatrix.m4[3][0] - node->matrix.m4[3][0];
+            float dy = node->oldMatrix.m4[3][1] - node->matrix.m4[3][1];
+            float dz = node->oldMatrix.m4[3][2] - node->matrix.m4[3][2];
+            float dot = node->oldMatrix.m4[2][2] * node->matrix.m4[2][2]
+                        + node->matrix.m4[2][1] * node->oldMatrix.m4[2][1]
+                        + node->matrix.m4[2][0] * node->oldMatrix.m4[2][0];
             if (dot <= 0.9996f)
             {
                 update = true;
@@ -219,7 +220,7 @@ void ENGINE_LIGHT_CACHE::RealizeLayer(int layerSlot, int, int)
         if (!update)
             continue;
 
-        memcpy(node->oldMatrix, node->matrix, 0x40);
+        memcpy(&node->oldMatrix, &node->matrix, 0x40);
         for (j = cluster->count - 1; j > -1; --j)
             items[j]->RemoveMesh(node->u.f.meshRef.meshId);
 

@@ -22,8 +22,8 @@ BOOL NAVIGATOR::Init(void *api)
     float x, y;
     float quarter, heightStep, size, topDelta, leftUI;
     int record;
-    NAV_ZOOM_RECT *zoomIn, *zoomOut;
-    NAV_CHARGE_POS *pos;
+    RECT_F *zoomIn, *zoomOut;
+    RECT_F *pos;
     m_api = (VAPI *)api;
     if (!api)
         return 0;
@@ -92,17 +92,17 @@ BOOL NAVIGATOR::Init(void *api)
             m_map.m_coordinator = (COORDINATOR *)m_api->GetEntity(id);
     }
     m_api->GetScreenSize(&m_ui.m_width);
-    memset(&m_map.m_viewBaseX0, 0, sizeof(float) * 4);
-    m_map.m_viewBaseX1 = 64.0f;
-    m_map.m_viewBaseY0 = 64.0f;
+    memset(&m_map.m_viewBase, 0, sizeof(float) * 4);
+    m_map.m_viewBase.right = 64.0f;
+    m_map.m_viewBase.bottom = 64.0f;
     m_ui.m_uiScale = (float)m_ui.m_width * 0.0009765625f;
     srand(GetTickCount());
-    m_map.m_scale = 256.0f / m_map.m_viewBaseX1;
+    m_map.m_scale = 256.0f / m_map.m_viewBase.right;
     memset(&m_map.m_viewVelX, 0, sizeof(float) * 4);
     m_map.m_worldToMapScaleY = 0.0f;
-    float viewVelY = m_map.m_viewBaseX1 * 5.0f;
+    float viewVelY = m_map.m_viewBase.right * 5.0f;
     m_map.m_viewVelY = viewVelY * 0.01f;
-    float viewVelZ = m_map.m_viewBaseY0 * 5.0f;
+    float viewVelZ = m_map.m_viewBase.bottom * 5.0f;
     m_map.m_viewVelZ = viewVelZ * 0.01f;
     m_api->SetEvent(1, m_id, 1, 15, 4);
     m_api->SetEvent(1, m_id, 2, 15, 4);
@@ -182,11 +182,11 @@ BOOL NAVIGATOR::Init(void *api)
     for (i = 0; i < 4; ++i)
     {
         float x = (float)m_ui.m_width * (float)i * 0.25f;
-        m_map.m_panelBars[i].m_x0 = x;
-        m_map.m_panelBars[i].m_x1 = (float)m_ui.m_width * 0.25f + x;
-        m_map.m_panelBars[i].m_y0 = (float)m_ui.m_height;
+        m_map.m_panelBars[i].m_rect.left = x;
+        m_map.m_panelBars[i].m_rect.right = (float)m_ui.m_width * 0.25f + x;
+        m_map.m_panelBars[i].m_rect.bottom = (float)m_ui.m_height;
         float step = (float)m_ui.m_height * 17.0f;
-        m_map.m_panelBars[i].m_y1 = (float)m_ui.m_height - step * 0.01f;
+        m_map.m_panelBars[i].m_rect.top = (float)m_ui.m_height - step * 0.01f;
         m_map.m_panelBars[i].m_u0 = 0.0f;
         m_map.m_panelBars[i].m_v0 = 1.0f;
         m_map.m_panelBars[i].m_v1 = 0.0f;
@@ -364,8 +364,8 @@ BOOL NAVIGATOR::Init(void *api)
         for (i = 0; i < 4; ++i)
         {
             m_map.m_chargeBars[i].m_rect = m_map.m_panelBars[1].m_rect;
-            m_map.m_chargeBars[i].m_y1 =
-                (float)m_ui.m_height - (m_map.m_panelBars[1].m_y0 - m_map.m_panelBars[1].m_y1) * 0.5f;
+            m_map.m_chargeBars[i].m_rect.top =
+                (float)m_ui.m_height - (m_map.m_panelBars[1].m_rect.bottom - m_map.m_panelBars[1].m_rect.top) * 0.5f;
             m_map.m_chargeBars[i].m_uv = m_map.m_panelBars[1].m_uv;
         }
         for (i = 0; i < 4; ++i)
@@ -376,11 +376,13 @@ BOOL NAVIGATOR::Init(void *api)
             {
                 const char *rest = m_idf.NavParseInt(&value, text);
                 float u = (float)value * 0.00390625f;
-                m_map.m_chargeBars[i].m_x0 = u * ((float)m_ui.m_width * 0.25f) + m_map.m_panelBars[1].m_x0;
+                m_map.m_chargeBars[i].m_rect.left =
+                    u * ((float)m_ui.m_width * 0.25f) + m_map.m_panelBars[1].m_rect.left;
                 m_map.m_chargeBars[i].m_u0 = u;
                 m_idf.NavParseInt(&value, rest);
                 float v = (float)value * 0.00390625f;
-                m_map.m_chargeBars[i].m_x1 = v * ((float)m_ui.m_width * 0.25f) + m_map.m_panelBars[1].m_x0;
+                m_map.m_chargeBars[i].m_rect.right =
+                    v * ((float)m_ui.m_width * 0.25f) + m_map.m_panelBars[1].m_rect.left;
                 m_map.m_chargeBars[i].m_v0 = v;
             }
         }
@@ -408,9 +410,9 @@ BOOL NAVIGATOR::Init(void *api)
             m_idf.NavParseFloat(&topDelta, text);
         float leftPix = (float)m_ui.m_width * leftUI;
         m_ui.m_scrollTop = 1;
-        m_ui.m_commandLeft = leftPix;
+        m_ui.m_commandRect.left = leftPix;
         float rightWidth = (float)m_ui.m_width * 128.0f;
-        m_ui.m_commandRight = rightWidth * 0.0009765625f + leftPix;
+        m_ui.m_commandRect.right = rightWidth * 0.0009765625f + leftPix;
         for (i = 0; i < 6; ++i)
         {
             m_ui.m_rows[i].m_u0 = 0.0f;
@@ -419,12 +421,13 @@ BOOL NAVIGATOR::Init(void *api)
                 (((float)m_ui.m_commandLineHeight - 0.28999999f) * (float)i + topDelta) * 0.0078125f;
             m_ui.m_rows[i].m_v1 =
                 (((float)m_ui.m_commandLineHeight - 0.28999999f) * (float)(i + 1) + topDelta) * 0.0078125f;
-            m_ui.m_rows[i].m_x0 = m_ui.m_commandLeft;
-            m_ui.m_rows[i].m_x1 = m_ui.m_commandRight;
-            m_ui.m_rows[i].m_y0 =
-                ((float)m_ui.m_commandLineHeight * (float)i + topDelta) * m_ui.m_uiScale + m_map.m_panelBars[0].m_y1;
-            m_ui.m_rows[i].m_y1 = ((float)m_ui.m_commandLineHeight * (float)(i + 1) + topDelta) * m_ui.m_uiScale
-                                  + m_map.m_panelBars[0].m_y1;
+            m_ui.m_rows[i].m_rect.left = m_ui.m_commandRect.left;
+            m_ui.m_rows[i].m_rect.right = m_ui.m_commandRect.right;
+            m_ui.m_rows[i].m_rect.top = ((float)m_ui.m_commandLineHeight * (float)i + topDelta) * m_ui.m_uiScale
+                                        + m_map.m_panelBars[0].m_rect.top;
+            m_ui.m_rows[i].m_rect.bottom =
+                ((float)m_ui.m_commandLineHeight * (float)(i + 1) + topDelta) * m_ui.m_uiScale
+                + m_map.m_panelBars[0].m_rect.top;
         }
     }
     {
@@ -447,11 +450,11 @@ BOOL NAVIGATOR::Init(void *api)
         if (value)
             m_idf.NavParseFloat(&leftUI, value);
         m_ui.m_mainButtonRect = m_map.m_panelBars[0].m_rect;
-        m_ui.m_mainButtonX0 = (float)m_ui.m_width * leftUI;
+        m_ui.m_mainButtonRect.left = (float)m_ui.m_width * leftUI;
         value = m_idf.FindField(record, g_fieldMainButtonRight);
         if (value)
             m_idf.NavParseFloat(&leftUI, value);
-        m_ui.m_mainButtonX1 = (float)m_ui.m_width * leftUI;
+        m_ui.m_mainButtonRect.right = (float)m_ui.m_width * leftUI;
     }
     {
         zoomIn = &m_ui.m_zoomIn;
@@ -463,10 +466,10 @@ BOOL NAVIGATOR::Init(void *api)
         if (value)
             m_idf.NavParseFloat(&size, value);
         float sizePix = (float)m_ui.m_width * size;
-        m_ui.m_zoomIn.m_x1 = sizePix;
-        m_ui.m_zoomIn.m_y1 = sizePix;
-        m_ui.m_zoomOut.m_x1 = sizePix;
-        m_ui.m_zoomOut.m_y1 = sizePix;
+        m_ui.m_zoomIn.right = sizePix;
+        m_ui.m_zoomIn.bottom = sizePix;
+        m_ui.m_zoomOut.right = sizePix;
+        m_ui.m_zoomOut.bottom = sizePix;
         value = m_idf.FindField(record, g_fieldZoomIn);
         if (value)
         {
@@ -476,10 +479,10 @@ BOOL NAVIGATOR::Init(void *api)
         }
         float yin = (float)m_ui.m_height * y;
         float xin = (float)m_ui.m_width * x;
-        zoomIn->m_x0 += xin;
-        zoomIn->m_x1 += xin;
-        zoomIn->m_y0 += yin;
-        zoomIn->m_y1 += yin;
+        zoomIn->left += xin;
+        zoomIn->right += xin;
+        zoomIn->top += yin;
+        zoomIn->bottom += yin;
         value = m_idf.FindField(record, g_fieldZoomOut);
         if (value)
         {
@@ -489,10 +492,10 @@ BOOL NAVIGATOR::Init(void *api)
         }
         float yo = (float)m_ui.m_height * y;
         float xo = (float)m_ui.m_width * x;
-        zoomOut->m_x0 += xo;
-        zoomOut->m_x1 += xo;
-        zoomOut->m_y0 += yo;
-        zoomOut->m_y1 += yo;
+        zoomOut->left += xo;
+        zoomOut->right += xo;
+        zoomOut->top += yo;
+        zoomOut->bottom += yo;
     }
     {
         record = m_idf.FindKey(g_chargesQuantSection);
@@ -507,10 +510,10 @@ BOOL NAVIGATOR::Init(void *api)
         }
         float yp = (float)m_ui.m_height * y;
         float xp = (float)m_ui.m_width * x;
-        pos->m_x0 += xp;
-        pos->m_x1 += xp;
-        pos->m_y1 += yp;
-        pos->m_y0 += yp;
+        pos->left += xp;
+        pos->right += xp;
+        pos->top += yp;
+        pos->bottom += yp;
     }
     m_idf.Close();
 

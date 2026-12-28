@@ -70,14 +70,7 @@ struct GeometryGroup
     dword m_vertexCount;           // +0x08
     dword m_triangleCount;         // +0x0c
     byte m_unk_10[0x44];           // +0x10 .. +0x53
-    float m_axisX[3];              // +0x54
-    float m_pad_60;                // +0x60
-    float m_axisY[3];              // +0x64
-    float m_pad_70;                // +0x70
-    float m_axisZ[3];              // +0x74
-    float m_pad_80;                // +0x80
-    float m_origin[3];             // +0x84
-    float m_pad_90;                // +0x90
+    GAME_MATRIX m_matrix;          // +0x54 .. +0x93
     GeometryVertex m_vertices[1];  // +0x94 (variable length)
 
     GeometryTriangleIndices *GetTriangles()

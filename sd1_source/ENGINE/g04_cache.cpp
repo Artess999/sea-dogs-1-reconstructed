@@ -142,21 +142,21 @@ double G04_CACHE::ComputeAnimation(int index, float time)
 
             float sZsX = sZ * sX;
 
-            track->m_mat00 = -(sZsX * sY + cZ * cY);
+            track->m_matrix.m00 = -(sZsX * sY + cZ * cY);
             float cZsX = cZ * sX;
-            track->m_mat10 = sZ * cY - cZsX * sY;
-            track->m_mat20 = -(cX * sY);
-            track->m_mat01 = sZ * cX;
-            track->m_mat11 = cZ * cX;
-            track->m_mat21 = -sX;
-            track->m_mat02 = sZsX * cY - cZ * sY;
+            track->m_matrix.m10 = sZ * cY - cZsX * sY;
+            track->m_matrix.m20 = -(cX * sY);
+            track->m_matrix.m01 = sZ * cX;
+            track->m_matrix.m11 = cZ * cX;
+            track->m_matrix.m21 = -sX;
+            track->m_matrix.m02 = sZsX * cY - cZ * sY;
             g_animationUpdateCount++;
-            track->m_mat12 = cZsX * cY + sZ * sY;
-            track->m_mat22 = cX * cY;
+            track->m_matrix.m12 = cZsX * cY + sZ * sY;
+            track->m_matrix.m22 = cX * cY;
 
-            track->m_transX = -key[0].m_posX - (key[1].m_posX - key[0].m_posX) * blend;
-            track->m_transY = (key[1].m_posY - key[0].m_posY) * blend + key[0].m_posY;
-            track->m_transZ = (key[1].m_posZ - key[0].m_posZ) * blend + key[0].m_posZ;
+            track->m_matrix.m30 = -key[0].m_posX - (key[1].m_posX - key[0].m_posX) * blend;
+            track->m_matrix.m31 = (key[1].m_posY - key[0].m_posY) * blend + key[0].m_posY;
+            track->m_matrix.m32 = (key[1].m_posZ - key[0].m_posZ) * blend + key[0].m_posZ;
         }
     }
     return (double)anim->m_length;

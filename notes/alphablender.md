@@ -130,8 +130,9 @@ Key layouts:
   each), origin floats at `+0x84` (9 floats). `ALPHABLENDER_RENDER_MANAGER`
   `m_info` at `+0x18`, indices `+0x34`, vertices `+0x38`, index capacity
   `+0x3c`, cached A/B `+0x40/+0x44`, cached matrix `+0x48`, plane `+0x88`.
-- `ALPHABLENDER_MATRIX` is 16 floats (affine row-vector, translation at
-  12..14); `ALPHABLENDER_SEGMENT` has matrix at `+0x54`;
+- `GAME_MATRIX` is 16 floats (affine row-vector, translation at 12..14;
+  shared in `COMMON_H/game_vector.h`); `ALPHABLENDER_SEGMENT` has matrix at
+  `+0x54`;
   `ALPHABLENDER_QUERY` is 0x7c bytes with result at `+0x64`;
   `ALPHABLENDER_GEOMETRY_VTABLE::m_58` is `__stdcall`.
 - Render manager literals (`0.5f`, `1/3f` where used) are emitted in the
@@ -282,7 +283,7 @@ inputs, products, sums and stores are present; the FPU differences are
 compiler-scheduled load/multiply operand-order swaps and instruction
 interleaving in the same expressions.
 
-The full `ALPHABLENDER_ITEM` declaration and its `ALPHABLENDER_MATRIX` /
+The full `ALPHABLENDER_ITEM` declaration and its `GAME_MATRIX` /
 `ALPHABLENDER_RECORD*` types live in `COMMON_H/alphablender_item.h`;
 `AlphaBlender/AlphaBlender.h` includes it and consumer modules use
 `ALPHABLENDER_ITEM *`.

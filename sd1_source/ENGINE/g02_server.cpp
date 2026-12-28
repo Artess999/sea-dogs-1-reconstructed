@@ -976,14 +976,13 @@ void SERVER::Realize_Layers()
                         {
                             ViewAs<ENGINE_G12_RENDERER>(lpContext)->ApplyCamera(
                                 item->m_position[0], item->m_position[1], item->m_position[2], item->m_rotation[0],
-                                item->m_rotation[1], item->m_rotation[2], ViewAs<ENGINE_G12_MATRIX4>(item->m_matrix),
-                                1);
+                                item->m_rotation[1], item->m_rotation[2], ViewAs<GAME_MATRIX>(item->m_matrix), 1);
                         }
                         else if (item->m.m_ownerId < 10240 && m_cores[ci]->GetEntity(item->m.m_ownerId))
                         {
-                            ViewAs<ENGINE_G12_RENDERER>(lpContext)->ApplyCamera(
-                                0.0f, 0.0f, 0.0f, item->m_angle[0], item->m_angle[1], item->m_angle[2],
-                                ViewAs<ENGINE_G12_MATRIX4>(item->m_matrix), 0);
+                            ViewAs<ENGINE_G12_RENDERER>(lpContext)->ApplyCamera(0.0f, 0.0f, 0.0f, item->m_angle[0],
+                                                                                item->m_angle[1], item->m_angle[2],
+                                                                                ViewAs<GAME_MATRIX>(item->m_matrix), 0);
                         }
                         else
                         {
@@ -1048,7 +1047,7 @@ void SERVER::Realize_Layers()
                 ViewAs<ENGINE_G12_RENDERER>(lpContext)->SetupCamera(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
                 ViewAs<ENGINE_G12_RENDERER>(lpContext)->ApplyCamera(
                     m_api.m_cameraPosX, m_api.m_cameraPosY, m_api.m_cameraPosZ, m_api.m_cameraAngleX,
-                    m_api.m_cameraAngleY, m_api.m_cameraAngleZ, ViewAs<ENGINE_G12_MATRIX4>(m_api.m_matrix), 1);
+                    m_api.m_cameraAngleY, m_api.m_cameraAngleZ, ViewAs<GAME_MATRIX>(m_api.m_matrix), 1);
                 lpContext->SetRenderState(RENDER_STATE_ZENABLE, 0);
                 ViewAs<G04_CACHE>(&g_geometryCache)->DrawInstanceSimple(ViewAs<G04_TEXTURE_INSTANCE>(&m_api));
                 lpContext->SetRenderState(RENDER_STATE_ZENABLE, 1);
@@ -1114,7 +1113,7 @@ void ENGINE_SERVER::RenderCoreItem(int handle, int itemIndex)
     {
         ViewAs<ENGINE_G12_RENDERER>(lpContext)->ApplyCamera(
             item->m_position[0], item->m_position[1], item->m_position[2], item->m_rotation[0], item->m_rotation[1],
-            item->m_rotation[2], ViewAs<ENGINE_G12_MATRIX4>(item->m_matrix), 1);
+            item->m_rotation[2], ViewAs<GAME_MATRIX>(item->m_matrix), 1);
     }
     else
     {
@@ -1123,8 +1122,7 @@ void ENGINE_SERVER::RenderCoreItem(int handle, int itemIndex)
         if (!m_cores[index]->GetEntity(item->m.m_ownerId))
             return;
         ViewAs<ENGINE_G12_RENDERER>(lpContext)->ApplyCamera(0.0f, 0.0f, 0.0f, item->m_angle[0], item->m_angle[1],
-                                                            item->m_angle[2],
-                                                            ViewAs<ENGINE_G12_MATRIX4>(item->m_matrix), 0);
+                                                            item->m_angle[2], ViewAs<GAME_MATRIX>(item->m_matrix), 0);
     }
     ViewAs<G04_CACHE>(&g_geometryCache)->DrawInstance(handle, item->m.m_id);
 }

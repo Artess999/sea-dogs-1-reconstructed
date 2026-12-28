@@ -68,10 +68,10 @@ void ALPHABLENDER_RENDER_MANAGER::AddRecord(ALPHABLENDER_RECORD *record)
         memset(&m_entries[m_count], 0, 0x400);
     }
 
-    ALPHABLENDER_MATRIX *matrixA = record->m_matrixA;
+    GAME_MATRIX *matrixA = record->m_matrixA;
     if (matrixA)
     {
-        ALPHABLENDER_MATRIX *matrixB = record->m_matrixB;
+        GAME_MATRIX *matrixB = record->m_matrixB;
         if (!matrixB)
         {
             TransformRecordVertex(&record->m_vertex[0], record->m_origin, record->m_matrixA->m);

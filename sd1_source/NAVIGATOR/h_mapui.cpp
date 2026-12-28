@@ -440,7 +440,7 @@ int NAVIGATOR::InitMapTexture(char *)
     ReadFile(file, &m_map.m_mapFileData, 0x14, &bytesRead, 0);
     ReadFile(file, buf, m_map.m_mapFileData, &bytesRead, 0);
     CloseHandle(file);
-    m_map.m_worldToMapScaleY = m_map.m_viewBaseX1 / (m_map.m_worldToMapScale * 256.0f);
+    m_map.m_worldToMapScaleY = m_map.m_viewBase.right / (m_map.m_worldToMapScale * 256.0f);
     m_renderService->TextureSlotUnused((dword)m_map.m_mapTextureId);
     m_renderService->BindTextureSlot((dword)m_map.m_compassFanTexture, (dword)m_map.m_mapTextureId);
     return 1;

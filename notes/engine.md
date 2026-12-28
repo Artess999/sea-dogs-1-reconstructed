@@ -43,7 +43,7 @@ differences are compiler tie-breaks and implementation-detail residues.
     and clip-plane offsets despite the 8-byte clip doubles.
   - `GEOMETRY` ctor `0x40ec50`/`LoadFile` `0x40ecd0`: 0x1000 records of
     0x13c, header count/total at `+0/+4`, clear/free fields at `+0x2c/+0x30/
-    +0x40`; `G04_TRACK` keeps both matrix-name and `m_matrix[16]` views
+    +0x40`; `G04_TRACK` keeps a canonical `GAME_MATRIX m_matrix` at `+0x54..+0x93`
     (translation at `+0x84..+0x8c`, light fields `+0x10..+0x20` from G10).
   - `LAYER` offsets checked against `Init` `0x411d10` (`m_pIdf +8`, four API
     interfaces `+0x0c..+0x3b`), `AddCamera` `0x414900` (camera records
@@ -2171,8 +2171,8 @@ inline `__asm` blocks in four ENGINE bodies.
   (the flat expression form reorders those terms in VC6), the c10..c23 rows
   stay flat, and the global tail starts with `g_clipM00 = c00` so the
   reference's c01 stack spill and reuse of argument slots are reproduced.
-  Ordering the `matrix->m[...]` writes as `m[0][0], m[1][0], m[2][0],
-  m[0][1]` makes VC6's stack-slot coloring match the reference
+  Ordering the `matrix->m4[...]` writes as `m4[0][0], m4[1][0], m4[2][0],
+  m4[0][1]` makes VC6's stack-slot coloring match the reference
   (`r00`/`r01`/`r10` in `esp+4`/`esp+8`/`esp+c`) and reproduces the
   `useMatrix` branch instruction-for-instruction.
 - Remaining residue: the c01 third product uses `fld view[0]; fmul
@@ -2186,7 +2186,7 @@ inline `__asm` blocks in four ENGINE bodies.
   `c2/sched` (`sched_compute_priorities`/`sched_ready_insert`), as in
   `UpdateCamera`. Behaviour is identical; `datacmp` reports 0 issues.
 - Naming recheck: the canonical symbol is
-  `?ApplyCamera@ENGINE_G12_RENDERER@@QAEXMMMMMMPAUENGINE_G12_MATRIX4@@H@Z`;
+  `?ApplyCamera@ENGINE_G12_RENDERER@@QAEXMMMMMMPAUGAME_MATRIX@@H@Z`;
   the reference has no strings naming the method or its parameters, so
   `ApplyCamera`, the positional `posX/posY/posZ/angleX/angleY/angleZ` names,
   `matrix` and `useMatrix` remain.

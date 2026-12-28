@@ -11,7 +11,7 @@
 
 long NAVIGATOR::ProcessMessage(LPBYTE pData)
 {
-    NAV_SCREEN_RECT view;
+    RECT_F view;
     NAV_SCREEN_COORD screen;
     CVECTOR locate;
     CVECTOR nearbyOut;
@@ -37,12 +37,12 @@ long NAVIGATOR::ProcessMessage(LPBYTE pData)
             view = m_map.m_viewBase;
             if (hasViewport)
             {
-                double dy = screen.m_y - m_map.m_viewBaseY0 - (2 * screen.m_y / 100);
-                double dx = screen.m_x - m_map.m_viewBaseX1 - (2 * screen.m_x / 100);
-                view.x0 = view.x0 + dx;
-                view.x1 = view.x1 + dx;
-                view.y1 = view.y1 + dy;
-                view.y0 = view.y0 + dy;
+                double dy = screen.m_y - m_map.m_viewBase.bottom - (2 * screen.m_y / 100);
+                double dx = screen.m_x - m_map.m_viewBase.right - (2 * screen.m_x / 100);
+                view.left = view.left + dx;
+                view.right = view.right + dx;
+                view.top = view.top + dy;
+                view.bottom = view.bottom + dy;
             }
             m_map.m_view = view;
             m_map.m_compassFanTexture = (int)m_renderService->LoadTextureResource((dword)g_compassFanTexturePath);
@@ -53,7 +53,7 @@ long NAVIGATOR::ProcessMessage(LPBYTE pData)
             {
                 float scale = m_world.m_worldScale;
                 m_map.m_worldToMapScale = scale;
-                m_map.m_worldToMapScaleY = m_map.m_viewBaseX1 / (scale * 256.0f);
+                m_map.m_worldToMapScaleY = m_map.m_viewBase.right / (scale * 256.0f);
             }
             return 0;
         }
@@ -99,7 +99,7 @@ long NAVIGATOR::ProcessMessage(LPBYTE pData)
                     strcpy(m_world.m_mapName, m_world.m_mapPath);
                     float scale = m_world.m_worldScale;
                     m_map.m_worldToMapScale = scale;
-                    m_map.m_worldToMapScaleY = m_map.m_viewBaseX1 / (scale * 256.0f);
+                    m_map.m_worldToMapScaleY = m_map.m_viewBase.right / (scale * 256.0f);
                 }
             }
             LoadMap();

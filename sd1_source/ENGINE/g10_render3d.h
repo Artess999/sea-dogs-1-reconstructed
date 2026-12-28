@@ -121,8 +121,8 @@ struct G10_LAYER_NODE
         dword fields[32];  // +0x04 .. +0x83
     } u;
 
-    float matrix[4][4];     // +0x84 .. +0xC3 (row-major)
-    float oldMatrix[4][4];  // +0xC4 .. +0x103 (snapshot of matrix)
+    GAME_MATRIX matrix;     // +0x84 .. +0xC3 (row-major)
+    GAME_MATRIX oldMatrix;  // +0xC4 .. +0x103 (snapshot of matrix)
     dword unk_104[12];      // +0x104 .. +0x133
     float radius;           // +0x134
     byte unk_138[8];        // +0x138 .. +0x13F

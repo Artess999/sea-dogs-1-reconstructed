@@ -1412,7 +1412,7 @@ void CINEMA_FRAME::LoadModel(void *payload)
         ALPHABLENDER_ITEM *alpha =
             (ALPHABLENDER_ITEM *)m_api->Send_Message(0x10001, (dword)alphaId, 0, g_strL_5, 0);
         alpha->Load(model->m_handle);
-        alpha->SetMatrix((ALPHABLENDER_MATRIX *)model->m_matrix);
+        alpha->SetMatrix((GAME_MATRIX *)model->m_matrix);
     }
     else
     {
@@ -1422,7 +1422,7 @@ void CINEMA_FRAME::LoadModel(void *payload)
         ALPHABLENDER_ITEM *alpha =
             (ALPHABLENDER_ITEM *)m_api->Send_Message(0x10001, (dword)alphaId, 0, g_strL_6, 0);
         alpha->Load(model->m_handle);
-        alpha->SetMatrix((ALPHABLENDER_MATRIX *)model->m_matrix);
+        alpha->SetMatrix((GAME_MATRIX *)model->m_matrix);
     }
 }
 

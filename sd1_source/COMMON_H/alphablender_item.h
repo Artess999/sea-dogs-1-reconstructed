@@ -3,14 +3,7 @@
 
 #include <windows.h>
 #include "d_types.h"
-
-// 4x4 affine matrix, row-vector convention. The fourth column is implicit
-// and not stored; rows use a 4-float stride (m[0..2], m[4..6], m[8..10],
-// m[12..14]).
-struct ALPHABLENDER_MATRIX
-{
-    float m[16];
-};
+#include "game_vector.h"
 
 // Internal record vertex layout (0x28 bytes): position, normal, uv, colors.
 struct ALPHABLENDER_RECORD_VERTEX
@@ -39,8 +32,8 @@ struct ALPHABLENDER_RECORD_DATA
 struct ALPHABLENDER_RECORD
 {
     dword m_id;                              // +0x00
-    ALPHABLENDER_MATRIX *m_matrixA;          // +0x04
-    ALPHABLENDER_MATRIX *m_matrixB;          // +0x08
+    GAME_MATRIX *m_matrixA;                  // +0x04
+    GAME_MATRIX *m_matrixB;                  // +0x08
     ALPHABLENDER_RECORD_VERTEX m_vertex[3];  // +0x0C .. +0x83
     float m_origin[9];                       // +0x84 .. +0xA7
 };
@@ -60,7 +53,7 @@ public:
     virtual void Clear();                            // slot 4  +0x10
     virtual int GetCount();                          // slot 5  +0x14
     virtual void *GetRecord(dword index);            // slot 6  +0x18
-    virtual void SetMatrix(ALPHABLENDER_MATRIX *m);  // slot 7  +0x1C
+    virtual void SetMatrix(GAME_MATRIX *m);          // slot 7  +0x1C
     virtual void ComputeBounds();                    // slot 8  +0x20
     virtual void Invalidate();                       // slot 9  +0x24
     virtual dword GetId();                           // slot 10 +0x28
@@ -73,7 +66,7 @@ public:
 
     void AddSegment(dword geoID, dword index, char checkGeometry);
 
-    ALPHABLENDER_MATRIX *m_matrix;   // +0x04
+    GAME_MATRIX *m_matrix;           // +0x04
     dword m_count;                   // +0x08
     ALPHABLENDER_RECORD *m_records;  // +0x0C
     dword m_id;                      // +0x10

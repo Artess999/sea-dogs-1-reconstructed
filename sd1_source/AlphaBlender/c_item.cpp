@@ -177,7 +177,7 @@ void *ALPHABLENDER_ITEM::GetRecord(dword index)
     return &m_records[index].m_vertex[0];
 }
 
-void ALPHABLENDER_ITEM::SetMatrix(ALPHABLENDER_MATRIX *matrix)
+void ALPHABLENDER_ITEM::SetMatrix(GAME_MATRIX *matrix)
 {
     m_matrix = matrix;
     for (dword i = 0; i < m_count; ++i)

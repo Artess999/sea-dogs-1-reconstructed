@@ -203,28 +203,28 @@ char EngineGeometry::TraceMeshTriangles(const float *start, const float *end, in
         {
             GeometryTriangleIndices &tri = indices[triangleIndex];
             vertex = &vertices[tri.m_index[0]];
-            triPos[0][0] = vertex->m_z * group->m_axisZ[0] + group->m_axisY[0] * vertex->m_y
-                           + group->m_axisX[0] * vertex->m_x + group->m_origin[0];
-            triPos[0][1] = group->m_axisX[1] * vertex->m_x + vertex->m_z * group->m_axisZ[1]
-                           + vertex->m_y * group->m_axisY[1] + group->m_origin[1];
-            triPos[0][2] = group->m_axisY[2] * vertex->m_y + vertex->m_x * group->m_axisX[2]
-                           + vertex->m_z * group->m_axisZ[2] + group->m_origin[2];
+            triPos[0][0] = vertex->m_z * group->m_matrix.m20 + group->m_matrix.m10 * vertex->m_y
+                           + group->m_matrix.m00 * vertex->m_x + group->m_matrix.m30;
+            triPos[0][1] = group->m_matrix.m01 * vertex->m_x + vertex->m_z * group->m_matrix.m21
+                           + vertex->m_y * group->m_matrix.m11 + group->m_matrix.m31;
+            triPos[0][2] = group->m_matrix.m12 * vertex->m_y + vertex->m_x * group->m_matrix.m02
+                           + vertex->m_z * group->m_matrix.m22 + group->m_matrix.m32;
 
             vertex = &vertices[tri.m_index[1]];
-            triPos[1][0] = vertex->m_z * group->m_axisZ[0] + group->m_axisY[0] * vertex->m_y
-                           + group->m_axisX[0] * vertex->m_x + group->m_origin[0];
-            triPos[1][1] = group->m_axisX[1] * vertex->m_x + vertex->m_z * group->m_axisZ[1]
-                           + vertex->m_y * group->m_axisY[1] + group->m_origin[1];
-            triPos[1][2] = group->m_axisY[2] * vertex->m_y + vertex->m_x * group->m_axisX[2]
-                           + vertex->m_z * group->m_axisZ[2] + group->m_origin[2];
+            triPos[1][0] = vertex->m_z * group->m_matrix.m20 + group->m_matrix.m10 * vertex->m_y
+                           + group->m_matrix.m00 * vertex->m_x + group->m_matrix.m30;
+            triPos[1][1] = group->m_matrix.m01 * vertex->m_x + vertex->m_z * group->m_matrix.m21
+                           + vertex->m_y * group->m_matrix.m11 + group->m_matrix.m31;
+            triPos[1][2] = group->m_matrix.m12 * vertex->m_y + vertex->m_x * group->m_matrix.m02
+                           + vertex->m_z * group->m_matrix.m22 + group->m_matrix.m32;
 
             vertex = &vertices[tri.m_index[2]];
-            triPos[2][0] = vertex->m_z * group->m_axisZ[0] + group->m_axisY[0] * vertex->m_y
-                           + group->m_axisX[0] * vertex->m_x + group->m_origin[0];
-            triPos[2][1] = group->m_axisX[1] * vertex->m_x + vertex->m_z * group->m_axisZ[1]
-                           + vertex->m_y * group->m_axisY[1] + group->m_origin[1];
-            triPos[2][2] = group->m_axisY[2] * vertex->m_y + vertex->m_x * group->m_axisX[2]
-                           + vertex->m_z * group->m_axisZ[2] + group->m_origin[2];
+            triPos[2][0] = vertex->m_z * group->m_matrix.m20 + group->m_matrix.m10 * vertex->m_y
+                           + group->m_matrix.m00 * vertex->m_x + group->m_matrix.m30;
+            triPos[2][1] = group->m_matrix.m01 * vertex->m_x + vertex->m_z * group->m_matrix.m21
+                           + group->m_matrix.m11 * vertex->m_y + group->m_matrix.m31;
+            triPos[2][2] = group->m_matrix.m12 * vertex->m_y + vertex->m_x * group->m_matrix.m02
+                           + vertex->m_z * group->m_matrix.m22 + group->m_matrix.m32;
 
             edge1 = *(CVECTOR *)triPos[1] - *(CVECTOR *)triPos[0];
             edge2 = *(CVECTOR *)triPos[2] - *(CVECTOR *)triPos[0];

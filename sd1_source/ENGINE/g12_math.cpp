@@ -248,7 +248,7 @@ void ENGINE_G12_RENDERER::UpdateCamera(float posX, float posY, float posZ, float
 // consume the matrix as the new camera orientation/position.
 // ---------------------------------------------------------------------------
 void ENGINE_G12_RENDERER::ApplyCamera(float posX, float posY, float posZ, float angleX, float angleY, float angleZ,
-                                      ENGINE_G12_MATRIX4 *matrix, int useMatrix)
+                                      GAME_MATRIX *matrix, int useMatrix)
 {
     float cosY = cos(angleY);
     float sinY = sin(angleY);
@@ -290,37 +290,37 @@ void ENGINE_G12_RENDERER::ApplyCamera(float posX, float posY, float posZ, float 
         m_orient[7] = r13;
         m_orient[8] = r23;
 
-        matrix->m[0][0] = r00;
-        matrix->m[1][0] = r01;
-        matrix->m[2][0] = r20;
-        matrix->m[0][1] = r10;
-        matrix->m[1][1] = r11;
-        matrix->m[2][1] = r21;
-        matrix->m[2][2] = r23;
-        matrix->m[0][2] = r02;
-        matrix->m[3][0] = posX;
-        matrix->m[1][2] = r13;
-        matrix->m[3][1] = posY;
-        matrix->m[3][2] = posZ;
-        matrix->m[0][3] = 0.0f;
-        matrix->m[1][3] = 0.0f;
-        matrix->m[2][3] = 0.0f;
-        matrix->m[3][3] = 1.0f;
+        matrix->m4[0][0] = r00;
+        matrix->m4[1][0] = r01;
+        matrix->m4[2][0] = r20;
+        matrix->m4[0][1] = r10;
+        matrix->m4[1][1] = r11;
+        matrix->m4[2][1] = r21;
+        matrix->m4[2][2] = r23;
+        matrix->m4[0][2] = r02;
+        matrix->m4[3][0] = posX;
+        matrix->m4[1][2] = r13;
+        matrix->m4[3][1] = posY;
+        matrix->m4[3][2] = posZ;
+        matrix->m4[0][3] = 0.0f;
+        matrix->m4[1][3] = 0.0f;
+        matrix->m4[2][3] = 0.0f;
+        matrix->m4[3][3] = 1.0f;
     }
     else
     {
-        m_orient[0] = matrix->m[0][0];
-        m_orient[1] = matrix->m[1][0];
-        m_orient[2] = matrix->m[2][0];
-        m_orient[3] = matrix->m[0][1];
-        m_orient[4] = matrix->m[1][1];
-        m_orient[5] = matrix->m[2][1];
-        posX = matrix->m[3][0];
-        m_orient[6] = matrix->m[0][2];
-        m_orient[7] = matrix->m[1][2];
-        m_orient[8] = matrix->m[2][2];
-        posY = matrix->m[3][1];
-        posZ = matrix->m[3][2];
+        m_orient[0] = matrix->m4[0][0];
+        m_orient[1] = matrix->m4[1][0];
+        m_orient[2] = matrix->m4[2][0];
+        m_orient[3] = matrix->m4[0][1];
+        m_orient[4] = matrix->m4[1][1];
+        m_orient[5] = matrix->m4[2][1];
+        posX = matrix->m4[3][0];
+        m_orient[6] = matrix->m4[0][2];
+        m_orient[7] = matrix->m4[1][2];
+        m_orient[8] = matrix->m4[2][2];
+        posY = matrix->m4[3][1];
+        posZ = matrix->m4[3][2];
     }
 
     float dx = posX - m_posX;
@@ -1149,34 +1149,34 @@ restart:
 // ---------------------------------------------------------------------------
 // 0x41DF50: compose the stored view matrix with an external transform.
 // ---------------------------------------------------------------------------
-void ENGINE_G12_RENDERER::ApplyTransform(const ENGINE_G12_MATRIX4 *matrix)
+void ENGINE_G12_RENDERER::ApplyTransform(const GAME_MATRIX *matrix)
 {
-    float deltaX = matrix->m[3][0] - m_posX;
-    float deltaY = matrix->m[3][1] - m_posY;
-    float deltaZ = matrix->m[3][2] - m_posZ;
-    float camRot00 = matrix->m[0][1] * m_view[1] + matrix->m[0][0] * m_view[0] + matrix->m[0][2] * m_view[2];
+    float deltaX = matrix->m4[3][0] - m_posX;
+    float deltaY = matrix->m4[3][1] - m_posY;
+    float deltaZ = matrix->m4[3][2] - m_posZ;
+    float camRot00 = matrix->m4[0][1] * m_view[1] + matrix->m4[0][0] * m_view[0] + matrix->m4[0][2] * m_view[2];
     m_cameraRotation[0][0] = camRot00;
-    float camRot01 = m_view[2] * matrix->m[1][2] + matrix->m[1][0] * m_view[0] + matrix->m[1][1] * m_view[1];
+    float camRot01 = m_view[2] * matrix->m4[1][2] + matrix->m4[1][0] * m_view[0] + matrix->m4[1][1] * m_view[1];
     m_cameraRotation[0][1] = camRot01;
-    float camRot02 = m_view[2] * matrix->m[2][2] + matrix->m[2][0] * m_view[0] + matrix->m[2][1] * m_view[1];
+    float camRot02 = m_view[2] * matrix->m4[2][2] + matrix->m4[2][0] * m_view[0] + matrix->m4[2][1] * m_view[1];
     m_cameraRotation[0][2] = camRot02;
     float camPos0 = deltaZ * m_view[2] + deltaY * m_view[1] + deltaX * m_view[0];
     m_cameraPosition[0] = camPos0;
 
-    float camRot10 = m_view[3] * matrix->m[0][0] + matrix->m[0][2] * m_view[5] + matrix->m[0][1] * m_view[4];
+    float camRot10 = m_view[3] * matrix->m4[0][0] + matrix->m4[0][2] * m_view[5] + matrix->m4[0][1] * m_view[4];
     m_cameraRotation[1][0] = camRot10;
-    float camRot11 = matrix->m[1][2] * m_view[5] + matrix->m[1][1] * m_view[4] + matrix->m[1][0] * m_view[3];
+    float camRot11 = matrix->m4[1][2] * m_view[5] + matrix->m4[1][1] * m_view[4] + matrix->m4[1][0] * m_view[3];
     m_cameraRotation[1][1] = camRot11;
-    float camRot12 = matrix->m[2][2] * m_view[5] + matrix->m[2][1] * m_view[4] + matrix->m[2][0] * m_view[3];
+    float camRot12 = matrix->m4[2][2] * m_view[5] + matrix->m4[2][1] * m_view[4] + matrix->m4[2][0] * m_view[3];
     m_cameraRotation[1][2] = camRot12;
     float camPos1 = deltaX * m_view[3] + deltaZ * m_view[5] + deltaY * m_view[4];
     m_cameraPosition[1] = camPos1;
 
-    float camRot20 = m_view[7] * matrix->m[0][1] + matrix->m[0][2] * m_view[8] + m_view[6] * matrix->m[0][0];
+    float camRot20 = m_view[7] * matrix->m4[0][1] + matrix->m4[0][2] * m_view[8] + m_view[6] * matrix->m4[0][0];
     m_cameraRotation[2][0] = camRot20;
-    float camRot21 = matrix->m[1][1] * m_view[7] + matrix->m[1][2] * m_view[8] + matrix->m[1][0] * m_view[6];
+    float camRot21 = matrix->m4[1][1] * m_view[7] + matrix->m4[1][2] * m_view[8] + matrix->m4[1][0] * m_view[6];
     m_cameraRotation[2][1] = camRot21;
-    float camRot22 = matrix->m[2][1] * m_view[7] + matrix->m[2][2] * m_view[8] + matrix->m[2][0] * m_view[6];
+    float camRot22 = matrix->m4[2][1] * m_view[7] + matrix->m4[2][2] * m_view[8] + matrix->m4[2][0] * m_view[6];
     m_cameraRotation[2][2] = camRot22;
     float camPos2 = deltaX * m_view[6] + deltaZ * m_view[8] + deltaY * m_view[7];
     m_cameraPosition[2] = camPos2;

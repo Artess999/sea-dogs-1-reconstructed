@@ -301,7 +301,7 @@ int LAND_SECTOR::LoadLocation()
                     (ALPHABLENDER_ITEM *)m_api->Send_Message(0x10001, m_alphaBlenderId, 0, g_strL_9, 0);
                 alphaBlender->Load((dword)locationModel->m_handle);
                 if (alphaBlender->GetCount())
-                    alphaBlender->SetMatrix((ALPHABLENDER_MATRIX *)&locationModel->m_matrix.m[0]);
+                    alphaBlender->SetMatrix(&locationModel->m_matrix);
             }
             locationModel->m_flags |= 0x40A;
             locationModel->m_radius = renderService->GetBounds(

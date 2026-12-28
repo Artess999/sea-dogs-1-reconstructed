@@ -18,6 +18,7 @@
 #include "ENGINE_strings.h"
 #include "g01_api_base.h"
 #include "cvector.h"
+#include "game_vector.h"
 
 // Forward declarations for platform interfaces used through pointers.
 struct IDirectDraw4;
@@ -960,30 +961,7 @@ struct G04_TRACK
     dword m_flags;       // +0x20 (bit 0x10: skip lighting)
     byte m_pad24[0x30];  // +0x24 .. +0x53
 
-    union
-    {
-        float m_matrix[16];  // +0x54 .. +0x93 (translation at [12..14])
-
-        struct
-        {
-            float m_mat00;   // +0x54
-            float m_mat01;   // +0x58
-            float m_mat02;   // +0x5C
-            float m_unk_60;  // +0x60
-            float m_mat10;   // +0x64
-            float m_mat11;   // +0x68
-            float m_mat12;   // +0x6C
-            float m_unk_70;  // +0x70
-            float m_mat20;   // +0x74
-            float m_mat21;   // +0x78
-            float m_mat22;   // +0x7C
-            float m_unk_80;  // +0x80
-            float m_transX;  // +0x84
-            float m_transY;  // +0x88
-            float m_transZ;  // +0x8C
-            float m_unk_90;  // +0x90
-        };
-    };
+    GAME_MATRIX m_matrix;  // +0x54 .. +0x93 (translation at m[12..14])
 
     byte m_keyData[1];  // +0x94 (variable keyframe table)
 
@@ -1080,11 +1058,6 @@ struct ENGINE_G12_VERTEX
     float v;       // +0x1C
 };
 
-struct ENGINE_G12_MATRIX4
-{
-    float m[4][4];  // +0x00 .. +0x3C
-};
-
 struct ENGINE_G12_MODEL_VERTEX
 {
     float x;       // +0x00
@@ -1153,15 +1126,15 @@ class ENGINE_G12_RENDERER
 public:
     void SetupCamera(float posX, float posY, float posZ, float angleX, float angleY, float angleZ);
     void UpdateCamera(float posX, float posY, float posZ, float angleX, float angleY, float angleZ);
-    void ApplyCamera(float posX, float posY, float posZ, float angleX, float angleY, float angleZ,
-                     ENGINE_G12_MATRIX4 *matrix, int useMatrix);
+    void ApplyCamera(float posX, float posY, float posZ, float angleX, float angleY, float angleZ, GAME_MATRIX *matrix,
+                     int useMatrix);
     void DrawClippedPolygon(int textureId, const ENGINE_G12_VERTEX *verts, int mode);
     void DrawGridSprite(float x, float y, float z, float size, int layer, float alpha, int columns, int rows,
                         int frame);
     void DrawProjectedTriangles(const ENGINE_G12_VERTEX *verts, int textureId);
     int ClipPolygonVertices(ENGINE_G12_VERTEX *verts, const float *plane, float distance, int count);
     void DrawMesh(ENGINE_G12_MESH *mesh);
-    void ApplyTransform(const ENGINE_G12_MATRIX4 *matrix);
+    void ApplyTransform(const GAME_MATRIX *matrix);
 
     byte m_unk_0000[0x9C17C];             // +0x000000
     ENGINE_G12_DEVICE *m_device;          // +0x9C17C

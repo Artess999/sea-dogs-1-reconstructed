@@ -138,14 +138,6 @@ struct NAV_UV_RECT
     float v1;  // +0x0C
 };
 
-struct NAV_SCREEN_RECT
-{
-    float x0;  // +0x00
-    float x1;  // +0x04
-    float y0;  // +0x08
-    float y1;  // +0x0C
-};
-
 struct NAV_PANEL_BAR
 {
     union
@@ -161,35 +153,13 @@ struct NAV_PANEL_BAR
         NAV_UV_RECT m_uv;
     };
 
-    union
-    {
-        struct
-        {
-            float m_x0;  // +0x10
-            float m_x1;  // +0x14
-            float m_y0;  // +0x18
-            float m_y1;  // +0x1C
-        };
-
-        NAV_SCREEN_RECT m_rect;
-    };
+    RECT_F m_rect;      // +0x10 .. +0x1F
     byte unk_20[0x28];  // +0x20 .. +0x47
 };
 
 struct NAV_CHARGE_BAR
 {
-    union
-    {
-        struct
-        {
-            float m_x0;  // +0x00
-            float m_x1;  // +0x04
-            float m_y0;  // +0x08
-            float m_y1;  // +0x0C
-        };
-
-        NAV_SCREEN_RECT m_rect;
-    };
+    RECT_F m_rect;  // +0x00 .. +0x0F
 
     union
     {
@@ -205,28 +175,9 @@ struct NAV_CHARGE_BAR
     };
 };
 
-struct NAV_ZOOM_RECT
-{
-    float m_x0;  // +0x00
-    float m_x1;  // +0x04
-    float m_y1;  // +0x08
-    float m_y0;  // +0x0C
-};
-
-struct NAV_CHARGE_POS
-{
-    float m_x0;  // +0x00
-    float m_x1;  // +0x04
-    float m_y0;  // +0x08
-    float m_y1;  // +0x0C
-};
-
 struct NAV_UI_ROW
 {
-    float m_x0;      // +0x00
-    float m_x1;      // +0x04
-    float m_y1;      // +0x08
-    float m_y0;      // +0x0C
+    RECT_F m_rect;   // +0x00 .. +0x0F
     float m_u0;      // +0x10
     float m_v0;      // +0x14
     float m_v1;      // +0x18
@@ -437,31 +388,8 @@ public:
     int m_fortEventState;              // outer 0x072F50 rel +0x0C848
     int m_fortEventTimer;              // outer 0x072F54 rel +0x0C84C
 
-    union
-    {
-        struct
-        {
-            float m_viewBaseX0;  // outer 0x072F58 rel +0x0C850
-            float m_viewBaseX1;  // outer 0x072F5C rel +0x0C854
-            float m_viewBaseY0;  // outer 0x072F60 rel +0x0C858
-            float m_viewBaseY1;  // outer 0x072F64 rel +0x0C85C
-        };
-
-        NAV_SCREEN_RECT m_viewBase;
-    };
-
-    union
-    {
-        struct
-        {
-            float m_viewX0;  // outer 0x072F68 rel +0x0C860
-            float m_viewX1;  // outer 0x072F6C rel +0x0C864
-            float m_viewY0;  // outer 0x072F70 rel +0x0C868
-            float m_viewY1;  // outer 0x072F74 rel +0x0C86C
-        };
-
-        NAV_SCREEN_RECT m_view;
-    };
+    RECT_F m_viewBase;                 // outer 0x072F58 rel +0x0C850
+    RECT_F m_view;                     // outer 0x072F68 rel +0x0C860
     float m_viewVelX;                  // outer 0x072F78 rel +0x0C870
     float m_viewVelY;                  // outer 0x072F7C rel +0x0C874
     float m_viewVelZ;                  // outer 0x072F80 rel +0x0C878
@@ -553,18 +481,7 @@ public:
     int m_lastSelectedSub;                      // outer 0x07F0A8 rel +0x00F10
     byte unk_ui_F14[0xD8];                      // outer 0x07F0AC rel +0x00F14
 
-    union
-    {
-        struct
-        {
-            float m_commandLeft;    // outer 0x07F184 rel +0x00FEC
-            float m_commandRight;   // outer 0x07F188 rel +0x00FF0
-            float m_commandTop;     // outer 0x07F18C rel +0x00FF4
-            float m_commandBottom;  // outer 0x07F190 rel +0x00FF8
-        };
-
-        NAV_SCREEN_RECT m_commandRect;
-    };
+    RECT_F m_commandRect;                       // outer 0x07F184 rel +0x00FEC
     int m_commandState;                         // outer 0x07F194 rel +0x00FFC
     float m_commandUVLeft;                      // outer 0x07F198 rel +0x01000
     float m_commandUVTop;                       // outer 0x07F19C rel +0x01004
@@ -590,18 +507,7 @@ public:
     int m_buttonExtra0;                         // outer 0x07F2E4 rel +0x0114C
     int m_buttonExtra1;                         // outer 0x07F2E8 rel +0x01150
 
-    union
-    {
-        struct
-        {
-            float m_mainButtonX0;  // outer 0x07F2EC rel +0x01154
-            float m_mainButtonX1;  // outer 0x07F2F0 rel +0x01158
-            float m_mainButtonY0;  // outer 0x07F2F4 rel +0x0115C
-            float m_mainButtonY1;  // outer 0x07F2F8 rel +0x01160
-        };
-
-        NAV_SCREEN_RECT m_mainButtonRect;
-    };
+    RECT_F m_mainButtonRect;                    // outer 0x07F2EC rel +0x01154
     float m_mainButtonU0;                       // outer 0x07F2FC rel +0x01164
     float m_mainButtonU1;                       // outer 0x07F300 rel +0x01168
     float m_mainButtonV0;                       // outer 0x07F304 rel +0x0116C
@@ -627,12 +533,12 @@ public:
     int m_hideInterface;                        // outer 0x07F3B8 rel +0x01220; hide HUD while control 21 is held
     int m_interfaceActive;                      // outer 0x07F3BC rel +0x01224
     float m_zoom;                               // outer 0x07F3C0 rel +0x01228
-    NAV_ZOOM_RECT m_zoomIn;                     // outer 0x07F3C4 rel +0x0122C
-    NAV_ZOOM_RECT m_zoomOut;                    // outer 0x07F3D4 rel +0x0123C
+    RECT_F m_zoomIn;                            // outer 0x07F3C4 rel +0x0122C
+    RECT_F m_zoomOut;                           // outer 0x07F3D4 rel +0x0123C
     int m_zoomOutHeld;                          // outer 0x07F3E4 rel +0x0124C
     int m_zoomInHeld;                           // outer 0x07F3E8 rel +0x01250
     int m_ammoCounts[4];                        // outer 0x07F3EC .. 0x07F3FB (cannonballs/grapes/knippels/bombs)
-    NAV_CHARGE_POS m_chargePos;                 // outer 0x07F3FC rel +0x01264
+    RECT_F m_chargePos;                         // outer 0x07F3FC rel +0x01264
     PLAYER *m_currentShip;                      // outer 0x07F40C rel +0x01274
     PLAYER *m_selectedTargetShip;               // outer 0x07F410 rel +0x01278
     float m_compassScale;                       // outer 0x07F414 rel +0x0127C

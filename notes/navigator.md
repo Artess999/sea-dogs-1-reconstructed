@@ -872,8 +872,8 @@ from the binary:
 2. Restored `MESSAGE_HEAD head = message->head;` and `pData += sizeof(MESSAGE_HEAD);`
    so payload accesses use the reference shifted base; converted the
    `NAV_MSG_*` views to payload-relative structs.
-3. Rebuilt the data layouts used here: `NAV_SCREEN_RECT view` with
-   `m_viewBase`/`m_view` aliases; `NAV_WAYPOINT` uses POD `NAV_VECTOR3`
+3. Rebuilt the data layouts used here: `RECT_F view` with
+   `m_viewBase`/`m_view` members; `NAV_WAYPOINT` uses POD `NAV_VECTOR3`
    `m_from`/`m_to`; `NAV_SKY_EVENT::m_nations[2]` alias; `m_waypointTarget`
    copies field-wise to keep the POD ABI.
 4. Fixed reconstructed functional mismatches: the second coordinator
@@ -1147,9 +1147,9 @@ logic:
    reference (`0x10` i/heightStep/record, `0x14` quarter/sinAngle/cosNext,
    `0x18` uvRight, frame `0x358`).
 2. `NAV_PANEL_BAR`, `NAV_CHARGE_BAR`, and the UI command/main-button rectangles
-   expose 16-byte rectangle views (`m_rect`/`m_uv`) in `NAVIGATOR.h`; aggregate
-   assignments and the direct-indexed charge-bar loop reproduce the reference
-   4-dword copies.
+   expose canonical `RECT_F m_rect` views and `NAV_UV_RECT m_uv` in
+   `NAVIGATOR.h`; aggregate assignments and the direct-indexed charge-bar loop
+   reproduce the reference 4-dword copies.
 3. The zoom/charge-position surfaces and `m_camX/Y/Z` use `memset` initialization
    (with the local pointers that remain live across the zoom parsing calls), and
    the charge-bar and vertex/command expressions follow the reference operand
@@ -1228,8 +1228,8 @@ source/layout mismatches fixed without byte patching:
    `m_ui.m_scrollTop = 1` initialisation.
 2. `NAV_DAMAGE_LAYOUT`/`NAV_DAMAGE_LEVEL`: corrected the field mapping into
    three `NAV_DAMAGE_LEVEL` records (`left/right/top/bottom/alpha/uv`) and
-   split the zoom/charge position fields into `NAV_ZOOM_RECT` and
-   `NAV_CHARGE_POS` at the reference outer offsets.
+   split the zoom/charge position fields into `RECT_F` records at the
+   reference outer offsets.
 3. `NavParseInt`/`NavParseFloat` are `NAVIGATOR_IDF` member methods (call
    sites pass `m_idf` in ECX), not `__stdcall` free functions; moved the
    declarations/definitions and updated the catalogue symbols to

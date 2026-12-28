@@ -77,18 +77,18 @@ void ENGINE_LIGHT_ITEM::ApplyDiffuse(int mode, int layerSlot, G10_LAYER_NODE *no
     G10_LIGHT_RECORD *rec;
     dword oldColor1, oldColor2, red, green, blue;
 
-    dx = x - node->matrix[3][0];
-    dy = y - node->matrix[3][1];
-    dz = z - node->matrix[3][2];
-    lightLocal.x = dx * node->matrix[0][0];
-    lightLocal.x += dy * node->matrix[0][1];
-    lightLocal.x += dz * node->matrix[0][2];
-    lightLocal.y = dy * node->matrix[1][1];
-    lightLocal.y += dz * node->matrix[1][2];
-    lightLocal.y += dx * node->matrix[1][0];
-    lightLocal.z = dx * node->matrix[2][0];
-    lightLocal.z += dy * node->matrix[2][1];
-    lightLocal.z += dz * node->matrix[2][2];
+    dx = x - node->matrix.m4[3][0];
+    dy = y - node->matrix.m4[3][1];
+    dz = z - node->matrix.m4[3][2];
+    lightLocal.x = dx * node->matrix.m4[0][0];
+    lightLocal.x += dy * node->matrix.m4[0][1];
+    lightLocal.x += dz * node->matrix.m4[0][2];
+    lightLocal.y = dy * node->matrix.m4[1][1];
+    lightLocal.y += dz * node->matrix.m4[1][2];
+    lightLocal.y += dx * node->matrix.m4[1][0];
+    lightLocal.z = dx * node->matrix.m4[2][0];
+    lightLocal.z += dy * node->matrix.m4[2][1];
+    lightLocal.z += dz * node->matrix.m4[2][2];
 
     if (!(exponent > g_f_zero))
         range = 999.9000244140625f;
@@ -143,12 +143,12 @@ void ENGINE_LIGHT_ITEM::ApplyDiffuse(int mode, int layerSlot, G10_LAYER_NODE *no
                                          ViewAs<G10_GEOM_VERTEX>(keyBase)[vi].z)
                                  + offset;
                 CVECTOR world;
-                world.x = origin.y * node->matrix[1][0] + origin.z * node->matrix[2][0] + origin.x * node->matrix[0][0]
-                          + node->matrix[3][0];
-                world.y = origin.z * node->matrix[2][1] + origin.x * node->matrix[0][1] + origin.y * node->matrix[1][1]
-                          + node->matrix[3][1];
-                world.z = origin.z * node->matrix[2][2] + origin.x * node->matrix[0][2] + origin.y * node->matrix[1][2]
-                          + node->matrix[3][2];
+                world.x = origin.y * node->matrix.m4[1][0] + origin.z * node->matrix.m4[2][0]
+                          + origin.x * node->matrix.m4[0][0] + node->matrix.m4[3][0];
+                world.y = origin.z * node->matrix.m4[2][1] + origin.x * node->matrix.m4[0][1]
+                          + origin.y * node->matrix.m4[1][1] + node->matrix.m4[3][1];
+                world.z = origin.z * node->matrix.m4[2][2] + origin.x * node->matrix.m4[0][2]
+                          + origin.y * node->matrix.m4[1][2] + node->matrix.m4[3][2];
 
                 if ((float)G10_Geometry()->TraceModel(layerSlot, &x, &world.x, &scratch, &scratch, &scratch, outNormal,
                                                       1, refs)
@@ -246,12 +246,12 @@ void ENGINE_LIGHT_ITEM::ApplySpecular(int layerSlot, G10_LAYER_NODE *node)
     G10_LIGHT_RECORD *rec;
     int converted;
 
-    dx = x - node->matrix[3][0];
-    dy = y - node->matrix[3][1];
-    dz = z - node->matrix[3][2];
-    lightLocal.x = dz * node->matrix[0][2] + dy * node->matrix[0][1] + dx * node->matrix[0][0];
-    lightLocal.y = dz * node->matrix[1][2] + dy * node->matrix[1][1] + dx * node->matrix[1][0];
-    lightLocal.z = dz * node->matrix[2][2] + dy * node->matrix[2][1] + dx * node->matrix[2][0];
+    dx = x - node->matrix.m4[3][0];
+    dy = y - node->matrix.m4[3][1];
+    dz = z - node->matrix.m4[3][2];
+    lightLocal.x = dz * node->matrix.m4[0][2] + dy * node->matrix.m4[0][1] + dx * node->matrix.m4[0][0];
+    lightLocal.y = dz * node->matrix.m4[1][2] + dy * node->matrix.m4[1][1] + dx * node->matrix.m4[1][0];
+    lightLocal.z = dz * node->matrix.m4[2][2] + dy * node->matrix.m4[2][1] + dx * node->matrix.m4[2][0];
 
     range = (float)pow((double)scale * 32.0, g_d_one / (double)exponent);
     dist =
@@ -271,18 +271,18 @@ void ENGINE_LIGHT_ITEM::ApplySpecular(int layerSlot, G10_LAYER_NODE *node)
         if (sub->m_flags & 0x10)
             continue;
 
-        CVECTOR subDelta = lightLocal - CVECTOR(sub->m_matrix[12], sub->m_matrix[13], sub->m_matrix[14]);
+        CVECTOR subDelta = lightLocal - CVECTOR(sub->m_matrix.m[12], sub->m_matrix.m[13], sub->m_matrix.m[14]);
         sd = (float)sqrt((double)(subDelta.z * subDelta.z + subDelta.y * subDelta.y + subDelta.x * subDelta.x));
         if (sd > range + sub->m_radius)
             continue;
 
-        CVECTOR localDelta = lightLocal - CVECTOR(sub->m_matrix[12], sub->m_matrix[13], sub->m_matrix[14]);
+        CVECTOR localDelta = lightLocal - CVECTOR(sub->m_matrix.m[12], sub->m_matrix.m[13], sub->m_matrix.m[14]);
         localPos.x =
-            localDelta.z * sub->m_matrix[2] + localDelta.y * sub->m_matrix[1] + localDelta.x * sub->m_matrix[0];
+            localDelta.z * sub->m_matrix.m[2] + localDelta.y * sub->m_matrix.m[1] + localDelta.x * sub->m_matrix.m[0];
         localPos.y =
-            localDelta.z * sub->m_matrix[6] + localDelta.y * sub->m_matrix[5] + localDelta.x * sub->m_matrix[4];
+            localDelta.z * sub->m_matrix.m[6] + localDelta.y * sub->m_matrix.m[5] + localDelta.x * sub->m_matrix.m[4];
         localPos.z =
-            localDelta.z * sub->m_matrix[10] + localDelta.y * sub->m_matrix[9] + localDelta.x * sub->m_matrix[8];
+            localDelta.z * sub->m_matrix.m[10] + localDelta.y * sub->m_matrix.m[9] + localDelta.x * sub->m_matrix.m[8];
 
         for (vi = 0; vi < sub->m_frameBase; ++vi)
         {
@@ -445,18 +445,18 @@ void ENGINE_LIGHT_ITEM::ApplyMesh(int, int layerSlot, G10_LAYER_NODE *node)
     dword color2;
     dword oldColor1;
     CVECTOR litColor;
-    dx = x - node->matrix[3][0];
-    dy = y - node->matrix[3][1];
-    dz = z - node->matrix[3][2];
-    lightLocal.x = dy * node->matrix[0][1];
-    lightLocal.x += dz * node->matrix[0][2];
-    lightLocal.x += dx * node->matrix[0][0];
-    lightLocal.y = dy * node->matrix[1][1];
-    lightLocal.y += dz * node->matrix[1][2];
-    lightLocal.y += dx * node->matrix[1][0];
-    lightLocal.z = dy * node->matrix[2][1];
-    lightLocal.z += dz * node->matrix[2][2];
-    lightLocal.z += dx * node->matrix[2][0];
+    dx = x - node->matrix.m4[3][0];
+    dy = y - node->matrix.m4[3][1];
+    dz = z - node->matrix.m4[3][2];
+    lightLocal.x = dy * node->matrix.m4[0][1];
+    lightLocal.x += dz * node->matrix.m4[0][2];
+    lightLocal.x += dx * node->matrix.m4[0][0];
+    lightLocal.y = dy * node->matrix.m4[1][1];
+    lightLocal.y += dz * node->matrix.m4[1][2];
+    lightLocal.y += dx * node->matrix.m4[1][0];
+    lightLocal.z = dy * node->matrix.m4[2][1];
+    lightLocal.z += dz * node->matrix.m4[2][2];
+    lightLocal.z += dx * node->matrix.m4[2][0];
 
     if (!(exponent > g_f_zero))
         range = 999.9000244140625f;

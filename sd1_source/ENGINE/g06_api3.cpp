@@ -200,7 +200,7 @@ void ENGINE_CORE_API::UnprojectFromScreen(dword, dword screen, dword world)
 
 void ENGINE_CORE_API::ApplyTransform(dword matrix)
 {
-    ViewAs<ENGINE_G12_RENDERER>(lpContext)->ApplyTransform((const ENGINE_G12_MATRIX4 *)matrix);
+    ViewAs<ENGINE_G12_RENDERER>(lpContext)->ApplyTransform((const GAME_MATRIX *)matrix);
 }
 
 void ENGINE_CORE_API::UpdateCamera(const ENGINE_FLOAT3 *position, const ENGINE_FLOAT3 *angles)

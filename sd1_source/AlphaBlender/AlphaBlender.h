@@ -50,7 +50,7 @@ struct ALPHABLENDER_SEGMENT
     byte unk_10[0x10];             // +0x10 .. +0x1F
     dword m_flags;                 // +0x20
     byte unk_24[0x30];             // +0x24 .. +0x53
-    ALPHABLENDER_MATRIX m_matrix;  // +0x54
+    GAME_MATRIX m_matrix;          // +0x54
 };
 
 // One index entry in the render list (0x10 bytes).
@@ -101,9 +101,9 @@ public:
     ALPHABLENDER_INDEX_ENTRY *m_indices;     // +0x34
     ALPHABLENDER_RECORD_VERTEX *m_vertices;  // +0x38
     dword m_indexCapacity;                   // +0x3C
-    ALPHABLENDER_MATRIX *m_cachedA;          // +0x40
-    ALPHABLENDER_MATRIX *m_cachedB;          // +0x44
-    ALPHABLENDER_MATRIX m_cached;            // +0x48 .. +0x87
+    GAME_MATRIX *m_cachedA;                  // +0x40
+    GAME_MATRIX *m_cachedB;                  // +0x44
+    GAME_MATRIX m_cached;                    // +0x48 .. +0x87
     float m_plane[4];                        // +0x88 .. +0x97
 };
 
