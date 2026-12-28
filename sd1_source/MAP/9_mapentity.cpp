@@ -188,7 +188,7 @@ BOOL MAP::Init(void *__API)
         m_ready = 1;
         g_api->SetWatcher(1, (dword)unk_04, 0);
         g_screenSurface = -1;
-        g_cursorTex[0] = -1;
+        g_cursorTex[0] = INVALID_TEXTURE;
         g_api->GetScreenSize(Screen);
         memset(&g_screenRect, 0, sizeof(g_screenRect));
         g_screenRect.right = Screen[0];

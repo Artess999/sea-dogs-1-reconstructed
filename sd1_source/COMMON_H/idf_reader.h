@@ -4,6 +4,13 @@
 #include <windows.h>
 #include "idf.h"
 
+// Invalid/not-found record index returned by IDF lookups and stored in
+// m_currentRecord.
+enum
+{
+    IDF_INVALID_RECORD = -1
+};
+
 // Binary IDF reader shared by the modules that parse the engine data files
 // (0x222C0 bytes).
 class IDF

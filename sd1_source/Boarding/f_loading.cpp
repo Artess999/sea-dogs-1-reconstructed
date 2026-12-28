@@ -27,7 +27,7 @@ byte CActorController::LoadActionFile(const char *name)
         for (int i = 0; g_actionDefs[i].name; ++i)
         {
             int rec = idf.FindName(g_actionDefs[i].name);
-            if (rec == -1)
+            if (rec == IDF_INVALID_RECORD)
             {
                 if (!log)
                     log = fopen(g_strBoardLog, g_strAt);

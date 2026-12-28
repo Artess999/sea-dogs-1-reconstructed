@@ -93,7 +93,7 @@ int FONT::GetFont(char *faceName, int size)
     float sizeMultiplier = 1.0f;
     float scale = m_scale;
     if (!faceName)
-        return -1;
+        return INVALID_FONT;
 
     int russianCharset = 0;
     int cWeight = 400;

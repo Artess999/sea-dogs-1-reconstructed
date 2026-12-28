@@ -13,7 +13,7 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
     if (!item)
         return 0;
 
-    item->m_texture = -1;
+    item->m_texture = INVALID_TEXTURE;
     item->m_notifyId = -1;
 
     return item;
@@ -37,7 +37,7 @@ BOOL WS_SPIN::Init(void *api)
     g_height = (float)m_screenW * 0.00125f;
 
     m_ready = 0;
-    m_texture = -1;
+    m_texture = INVALID_TEXTURE;
     m_edit = -1;
     m_owner = 0;
     m_value = 0;

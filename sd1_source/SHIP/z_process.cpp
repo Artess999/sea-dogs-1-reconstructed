@@ -118,7 +118,7 @@ long SHIP::ProcessMessage(BYTE *pData)
                     const char *field;
                     float crewStat;
                     float divisor;
-                    if (shipRecord != -1)
+                    if (shipRecord != IDF_INVALID_RECORD)
                     {
                         field = shipsIdf.FindField(shipRecord, g_strFieldSpeedrate);
                         m_state.m_forwardDrag = 0.0028f / (float)strtod(field, 0) * 33.0f;

@@ -8,7 +8,7 @@
 // The module's own globals, in the reference .data order: the random scale the
 // spawn uses, the "fire.tf" handle it caches (the reference starts it at -1).
 static float s_rand_scale = 1.0f / 32767.0f;
-static long s_texture = -1;
+static long s_texture = INVALID_TEXTURE;
 
 __declspec(dllexport) Entity *CreateEntity()
 {
@@ -42,13 +42,13 @@ BOOL EXPLOSION::Init(void *api)
     unk_94 = 0.0f;
     unk_98 = 0.0f;
 
-    if (textureHandle == -1)
+    if (textureHandle == INVALID_TEXTURE)
     {
         textureHandle = m_service->LoadTextureResource((dword) "fire.tf");
         s_texture = textureHandle;
     }
     m_handle = textureHandle;
-    if (textureHandle == -1)
+    if (textureHandle == INVALID_TEXTURE)
         return 0;
 
     for (particleIndex = 0; particleIndex < 20; ++particleIndex)

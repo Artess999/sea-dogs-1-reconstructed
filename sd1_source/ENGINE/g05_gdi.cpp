@@ -229,8 +229,8 @@ FontTexturePage::FontTexturePage()
 
     for (int i = 0; i < 4; ++i)
     {
-        m_textureHandle[i] = -1;
-        m_textureBuffer[i] = -1;
+        m_textureHandle[i] = INVALID_TEXTURE;
+        m_textureBuffer[i] = INVALID_TEXTURE;
     }
 
     m_unk_2A5C = 0;
@@ -301,8 +301,8 @@ int FontTexturePage::CreatePageTexture(int slot, int width, int height, void *bi
     {
         if (m_textureBuffer[slot] >= 0)
             lpContext->FreeTexture(m_textureBuffer[slot]);
-        m_textureBuffer[slot] = -1;
-        return -1;
+        m_textureBuffer[slot] = INVALID_TEXTURE;
+        return INVALID_TEXTURE;
     }
 
     dword textureWidth;
@@ -312,8 +312,8 @@ int FontTexturePage::CreatePageTexture(int slot, int width, int height, void *bi
     if (!destBase)
     {
         lpContext->FreeTexture(m_textureBuffer[slot]);
-        m_textureBuffer[slot] = -1;
-        return -1;
+        m_textureBuffer[slot] = INVALID_TEXTURE;
+        return INVALID_TEXTURE;
     }
 
     int italic;

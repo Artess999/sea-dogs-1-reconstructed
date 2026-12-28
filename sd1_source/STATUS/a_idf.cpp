@@ -38,7 +38,7 @@ BOOL IDF::Open(const char *filename)
         return 0;
 
     strcpy(m_filename, filename);
-    m_currentRecord = -1;
+    m_currentRecord = IDF_INVALID_RECORD;
     m_cacheCount = 0;
     m_cacheNext = 0;
     return 1;

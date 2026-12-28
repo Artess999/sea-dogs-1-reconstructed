@@ -1269,7 +1269,7 @@ void LCORE::SaveAuto()
     if (m_screenTexture >= 0)
     {
         m_renderer->ReleaseSprite(m_screenTexture);
-        m_screenTexture = -1;
+        m_screenTexture = INVALID_TEXTURE;
     }
     m_screenTexture = m_renderer->CreateSprite(&fullRect);
     if (m_screenTexture >= 0)

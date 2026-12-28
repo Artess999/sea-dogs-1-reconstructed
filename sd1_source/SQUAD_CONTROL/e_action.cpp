@@ -71,7 +71,7 @@ void SQC_ACTION_ICON::Draw(RECT *rc)
 SQC_COMMAND::SQC_COMMAND()
 {
     m_visible = 0;
-    m_font = -1;
+    m_font = INVALID_FONT;
 }
 
 SQC_COMMAND::~SQC_COMMAND()

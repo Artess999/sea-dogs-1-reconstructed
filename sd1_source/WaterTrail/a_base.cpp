@@ -54,9 +54,9 @@ long GAME_ENTITY::Realize(dword, long)
 extern TRAIL_CLIP_VERTEX g_polyBufferA[16];
 extern TRAIL_CLIP_VERTEX g_polyBufferB[16];
 
-int g_frothTexture = -1;
+int g_frothTexture = INVALID_TEXTURE;
 char g_frothTextureName[] = "froth.tf";
-int g_trailTexture = -1;
+int g_trailTexture = INVALID_TEXTURE;
 TRAIL_CLIP_VERTEX *g_polyCur = g_polyBufferA;
 TRAIL_CLIP_VERTEX *g_polyOut = g_polyBufferB;
 char g_trailTextureName[] = "trail.tf";

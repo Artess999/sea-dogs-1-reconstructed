@@ -8,7 +8,7 @@
 #include "cvector.h"
 #include "message_cursor.h"
 
-static long g_textures[6] = {-1, -1, -1, -1, -1, -1};
+static long g_textures[6] = {INVALID_TEXTURE, INVALID_TEXTURE, INVALID_TEXTURE, INVALID_TEXTURE, -1, INVALID_TEXTURE};
 
 class BALLISTIC_RESOURCE
 {
@@ -49,23 +49,23 @@ BOOL BALLISTIC::Init(void *api)
 
     m_flags = 0x13;
     m_active = 0;
-    m_effectTexture = -1;
+    m_effectTexture = INVALID_TEXTURE;
     m_projectileKind = 0;
 
-    if (g_textures[0] == -1)
+    if (g_textures[0] == INVALID_TEXTURE)
         g_textures[0] = m_service->LoadTextureResource((dword) "cannonball.tf");
-    if (g_textures[1] == -1)
+    if (g_textures[1] == INVALID_TEXTURE)
         g_textures[1] = m_service->LoadTextureResource((dword) "bl_plsm.tf");
-    if (g_textures[2] == -1)
+    if (g_textures[2] == INVALID_TEXTURE)
         g_textures[2] = m_service->LoadTextureResource((dword) "shrapnel.tf");
-    if (g_textures[3] == -1)
+    if (g_textures[3] == INVALID_TEXTURE)
         g_textures[3] = m_service->LoadTextureResource((dword) "bl_shrp.tf");
     if (g_textures[4] == -1)
     {
         g_textures[4] = (long)m_api->LoadResourceByName(1, (char *)"gantel.cff");
         g_resource.m_api = m_api;
     }
-    if (g_textures[5] == -1)
+    if (g_textures[5] == INVALID_TEXTURE)
         g_textures[5] = m_service->LoadTextureResource((dword) "fire.tf");
 
     return 1;

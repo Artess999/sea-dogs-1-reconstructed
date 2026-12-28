@@ -18,7 +18,7 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
     if (!item)
         return 0;
 
-    item->m_texture = -1;
+    item->m_texture = INVALID_TEXTURE;
     item->m_target = -1;
 
     return item;
@@ -89,7 +89,7 @@ BOOL WS_BUTTON::Init(void *api)
     m_10E4 = 1;
     m_10C0 = 0;
     m_ready = 0;
-    m_texture = -1;
+    m_texture = INVALID_TEXTURE;
     m_handle = 0;
     m_108C = 0;
 

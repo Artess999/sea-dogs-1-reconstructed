@@ -3,8 +3,9 @@
 > **Status: ACTIVE (2026-12-28).** One convention for all-ones/sentinel values
 > in `sd1_source/`. Sentinel literals use `-1` for 32-bit values regardless of
 > signedness; WinAPI and file-size APIs keep their named constants. The
-> remaining `0xFFFFFFFF` sentinels are migrated; field-type consistency and
-> named domain constants remain deferred until reconstruction closes.
+> remaining `0xFFFFFFFF` sentinels are migrated and the clear IDF, sound,
+> texture, and font domain constants are introduced; field-type consistency
+> remains deferred until reconstruction closes.
 
 ## Rule
 
@@ -31,7 +32,8 @@
    These are not 32-bit sentinels and must not be replaced by one.
 7. **API signature decides the call-site literal**. `Send_Message`,
    `Send_Command`, `Send_Event_For_Reply` source and `GetCoreInterface`
-   handle parameters are `long`: use `-1`. `ControlSound`/`ReleaseSound` ids,
+   handle parameters are `long`: use `-1`. `ControlSound`/`ReleaseSound`
+   all-sounds ids use `SOUND_ID_ALL` (in `COMMON_H/sound_api.h`).
    `SetWatcherLimit`, `CreateEntityDefault`, `SetWorldState`, and dword
    resource APIs (`SetAnimIndex`, `DrawProjectedTriangles`, `GetBounds`,
    `GetTextureDesc`, `LockSprite`, `UnlockSprite`) also use `-1`; the implicit
@@ -41,6 +43,10 @@
    not replaced with a plain integer literal.
 9. Do not introduce `~0`, `UINT_MAX`, `DWORD_MAX`, `LONG_MAX`, decimal
    `4294967295`, or `0xFFFFFFFFUL`; none are current codebase idioms.
+10. **Named domain constants** are the enumerators in the owning shared header:
+    `IDF_INVALID_RECORD` (`COMMON_H/idf_reader.h`), `SOUND_ID_ALL`
+    (`COMMON_H/sound_api.h`), and `INVALID_TEXTURE`/`INVALID_FONT`
+    (`COMMON_H/d_types.h`). Use them at clear domain sites instead of bare `-1`.
 
 ## Applied migration (2026-12-28)
 
@@ -116,13 +122,22 @@ rolled back and listed here; style never overrides reconstruction numbers.
   parity passed, `datacmp` reported 0 issues, and pre/post `--nolib` reports
   were row-identical (no score or row changes). **53 / 53 passed; no rollback
   required.**
+- Named-constant pass: all 57 affected canonical targets (including `ENGINE`,
+  `NAVIGATOR`, and `RANSACK` under `SD1_TC=rtm`) rebuilt, `.text` parity
+  passed, `datacmp` reported 0 issues, and the compared `--nolib` fields/diff
+  text matched the saved baseline (trailing whitespace normalized). The only
+  change was `CANNON::Fire` matching `0.712486` -> `0.713249` (Accuracy/Progress
+  98.886941), because its saved baseline report predated the rebuilt current
+  HEAD analysis object; no row regressed. **57 / 57 passed; no rollback
+  required.**
 
 ## Deferred to post-reconstruction development
 
-These items are intentionally outside the mechanical sentinel migration. They
-need domain or type analysis and are to be handled one target/domain at a time
-after reconstruction closes. The remaining sentinel-literal migration itself is
-complete (see above).
+These items are intentionally outside the mechanical sentinel migration. The
+clear named domain constants have since been introduced (see below); the
+remaining items need type or broader domain analysis and are to be handled one
+target/domain at a time after reconstruction closes. The remaining
+sentinel-literal migration itself is complete (see above).
 
 ### Signed `GetFileSize` checks (5 places)
 
@@ -140,17 +155,57 @@ value, documented in `notes/tools_launcher.md`. Keep the cast; do not replace
 it with bare `-1` or `NULL` unless the reference contract is shown to use that
 value.
 
-### Named domain constants (not introduced in the mechanical pass)
+### Named domain constants (introduced 2026-12-28)
 
-The repeated meanings above can later get domain names instead of bare `-1`:
+The four deferred domain names are compile-time `enum` values (no macros or
+typedef aliases) that preserve the compiled `-1` value:
 
-- `IDF_INVALID_RECORD` for `IDF::m_currentRecord` / record-not-found checks.
-- `INVALID_TEXTURE` for texture/handle slots.
-- `INVALID_FONT` for font handles.
-- `SOUND_ID_ALL` for `ControlSound` / `ReleaseSound` (`-1` means all sounds).
+- `IDF_INVALID_RECORD` in `COMMON_H/idf_reader.h`: all 68 `IDF`/`DRUNKARD_IDF`
+  `m_currentRecord = -1` assignments, all 25 not-found `return -1` sites in the
+  `IDF::FindRecord` / `FindKey` / `FindName` / `HashLookup` implementations
+  that return record indexes, and the two explicit record-not-found call-site
+  checks (`Boarding/f_loading.cpp`, `SHIP/z_process.cpp`). The `IDF_INVALID_RECORD`
+  constant is not used for unrelated negative returns. `CORE_SCRIPT::m_currentRecord`
+  remains bare `-1` because it is the separate quest-script record field, not
+  the IDF record index.
+- `SOUND_ID_ALL` in `COMMON_H/sound_api.h`: the six `ControlSound`/`ReleaseSound`
+  all-sounds call sites (`CORE/g_lcore.cpp`, `MENU/window_options.cpp`,
+  `Cinema/CINEMA.cpp`) and the two internal `id == -1` checks in
+  `ENGINE/g03_sound.cpp` (`CSOUND::ControlSound` / `ReleaseSound`).
+- `INVALID_TEXTURE` and `INVALID_FONT` in `COMMON_H/d_types.h` (the shared
+  header included by all users; there is no dedicated shared texture header):
+  applied to clear named texture/font handle fields, arrays, globals,
+  initialization/comparison sites, and matching handle-returning engine/font
+  functions. This covers the named `m_texture` / `m_textureHandle` /
+  `m_textureBuffer` / `m_textureStages` / `m_tex*` / `*Texture*` fields and
+  globals, `m_font` fields, `FONT::GetFont` invalid-face returns,
+  `ENGINE_FONT_MANAGER::LoadFont`, `FontTextureCache::LoadPage`/`m_current`,
+  engine texture-slot creation/binding returns, and the matching interface stubs
+  in `ENGINE/g01_api_base.h`.
 
-Add them when each domain is touched, keeping the same compiled constants and
-rechecking the affected targets.
+Remaining bare `-1` sites deliberately outside these domains:
+
+- `BALLISTIC` `g_textures[4]` is a geometry record handle
+  (`LoadResourceByName`/`ReleaseGeometryRecord`); texture slots 0-3/5 use
+  `INVALID_TEXTURE`, while slot 4 and its reset/check remain bare `-1`.
+- `EXPLOSION_X_REGISTRY::m_textures[]` and the `EXPLOSION_X_SPARK::Init`
+  `texture` argument are `.cff` geometry records, not texture slots.
+- `Boarding` `m_texBlood` / `m_texLight` / `m_texShader` are entity handles
+  from `CreateEntityDefault` / `DeleteEntity`, not texture slots.
+- `Cinema` `m_modelTexA` / `m_modelTexB` come from
+  `LoadResourceByName(1, ...)` geometry records, and
+  `ENGINE_API_OBJECT::m_texture` / `SERVER::m_api.m_texture` hold cursor
+  geometry-cache records (`LoadFile` / `GetBounds` / `DeleteRecord`).
+- Valid special `-1`/`-2` API selectors remain literal: `DrawSpriteBlend` `-1`
+  (primary surface) / `-2` (render surface), `SpriteLock` / `UnlockSprite` `-1`
+  (screen surface), `FillSprite(-1, ...)`, and `GetTextureDesc(-1)`
+  (render-surface/video-mode descriptor).
+- Non-handle texture-related sentinels remain bare `-1`:
+  `m_textureEntries[].m_lastUsedFrame` (frame stamp), `m_maxTextureWidth`/
+  `Height`/`Size` (limits), `WSPOPUP` `g_fontFlag` (flag), and the generic
+  API2D sprite/image loader failure paths (`ENGINE` `LoadSprite`/`CreateSprite`,
+  `STATUS::LoadTextureName`/`LoadCachedImage`) whose return values are generic
+  sprite/image surface ids rather than texture/font handles.
 
 ### Signed/unsigned field-type consistency
 

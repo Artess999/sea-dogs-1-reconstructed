@@ -86,11 +86,11 @@ BOOL FIRE2::Init(void *api)
     }
 
     m_texture[0] = m_service->LoadTextureResource((dword) "fire3.tf");
-    if (m_texture[0] == -1)
+    if (m_texture[0] == INVALID_TEXTURE)
         return 0;
 
     m_texture[1] = m_service->LoadTextureResource((dword) "fire4.tf");
-    if (m_texture[1] == -1)
+    if (m_texture[1] == INVALID_TEXTURE)
         return 0;
 
     m_height = 0.07f;

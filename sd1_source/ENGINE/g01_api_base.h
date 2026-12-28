@@ -110,7 +110,7 @@ public:
 
     virtual long LoadFont(const char *name, const char *fileName)
     {
-        return -1;
+        return INVALID_FONT;
     }
 
     virtual long MeasureText(long fontIndex, const char *text)
@@ -415,7 +415,7 @@ public:
 
     virtual long GetCursorTexture()
     {
-        return -1;
+        return INVALID_TEXTURE;
     }
 
     virtual void *GetCursorPosPtr()
@@ -455,12 +455,12 @@ public:
 
     virtual long LoadFontPage(const char *faceName, long height, long style)
     {
-        return -1;
+        return INVALID_FONT;
     }
 
     virtual long SetCurrentFontPage(long index)
     {
-        return -1;
+        return INVALID_FONT;
     }
 
     virtual void ReleaseFontPage(long index)
@@ -749,7 +749,7 @@ public:
 
     virtual long LoadTextureResource(dword fileName)
     {
-        return -1;
+        return INVALID_TEXTURE;
     }
 
     virtual ENGINE_CONTEXT_SLOT *GetContextSlot(dword index)

@@ -25,7 +25,7 @@ IDF::IDF()
     m_header2 = 0;
     m_offsets = 0;
     m_keys = 0;
-    m_currentRecord = -1;
+    m_currentRecord = IDF_INVALID_RECORD;
     m_cacheCount = 0;
     m_cacheNext = 0;
     m_cacheEnabled = 1;
@@ -45,7 +45,7 @@ int IDF::Open(const char *fileName)
     if (!LoadIndex())
         return 0;
     strcpy(m_filename, fileName);
-    m_currentRecord = -1;
+    m_currentRecord = IDF_INVALID_RECORD;
     m_cacheCount = 0;
     m_cacheNext = 0;
     return 1;

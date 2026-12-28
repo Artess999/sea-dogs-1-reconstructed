@@ -6,7 +6,7 @@
 
 // The texture index the module keeps for its lifetime (0xFFFFFFFF until the
 // first successful load).
-static long g_texture = -1;
+static long g_texture = INVALID_TEXTURE;
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
@@ -23,10 +23,10 @@ BOOL SHADOW::Init(void *api)
     if (!m_service)
         return 0;
 
-    if (g_texture == -1)
+    if (g_texture == INVALID_TEXTURE)
     {
         g_texture = m_service->LoadTextureResource((dword) "shadow.tf");
-        if (g_texture == -1)
+        if (g_texture == INVALID_TEXTURE)
             return 0;
     }
 

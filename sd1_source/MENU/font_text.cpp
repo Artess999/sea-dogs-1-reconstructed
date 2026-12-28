@@ -62,7 +62,7 @@ int FONT::GetFont(char *faceName, int size)
     float userScale = 1.0f;
     float scale = m_scale;
     if (!faceName)
-        return -1;
+        return INVALID_FONT;
 
     int charset = 0;
     int cWeight = 400;

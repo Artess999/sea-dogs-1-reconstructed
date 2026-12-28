@@ -5,7 +5,7 @@
 
 CSmoke::CSmoke()
 {
-    m_texture = -1;
+    m_texture = INVALID_TEXTURE;
     m_active = 1;
     m_spawnAccum = 0;
     m_fade = 0.0f;
@@ -141,7 +141,7 @@ void CSmoke::Update(dword delta, float angle, float radius)
 
 void CSmoke::Draw(SERVICE *service)
 {
-    if (m_texture == -1)
+    if (m_texture == INVALID_TEXTURE)
         m_texture = (long)service->LoadTextureResource((dword) "smoke_n.tf");
 
     service->SetRenderState(RENDER_STATE_ALPHATESTENABLE, 0);

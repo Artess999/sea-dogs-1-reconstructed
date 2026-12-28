@@ -97,7 +97,7 @@ SERVER::SERVER()  // 0x41e530
     m_movieApi.m_unk_08 = 0;
     m_unk_477C0 = 0;
 
-    m_cursorTexture = -1;
+    m_cursorTexture = INVALID_TEXTURE;
     m_timeScale = 1.0f;
     m_overrideDelta = 0;
     m_frameActive = 1;

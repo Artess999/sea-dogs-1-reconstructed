@@ -30,7 +30,7 @@ BOOL TACTIC::Init(void *api)
     memset(&g_mapPixelDataSize, 0, 20);
     m_fortCount = 0;
     m_nationCount = 0;
-    m_mapTexture = -1;
+    m_mapTexture = INVALID_TEXTURE;
     g_started = 0;
     g_api->SetWatcher(1, m_id, 2);
 

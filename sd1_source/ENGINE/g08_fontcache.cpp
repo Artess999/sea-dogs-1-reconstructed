@@ -43,7 +43,7 @@ FontTextureCache *FontTextureCache::Initialize()
     m_initialized = 0;
     m_device = 0;
     memset(m_pages, 0, sizeof(m_pages));
-    m_current = -1;
+    m_current = INVALID_FONT;
     memset(&m_clipRect, 0, sizeof(m_clipRect));
     m_hasPose = 0;
     m_unk_420 = 0;
@@ -103,7 +103,7 @@ int FontTextureCache::LoadPage(const char *faceName, int number, int style)
             }
         }
     }
-    return -1;
+    return INVALID_FONT;
 }
 
 int FontTextureCache::SetCurrentPage(int index)

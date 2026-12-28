@@ -117,7 +117,7 @@ class TARGET : public GAME_ENTITY
 public:
     TARGET()
     {
-        m_font = -1;
+        m_font = INVALID_FONT;
     }
 
     virtual BOOL Init(void *api);

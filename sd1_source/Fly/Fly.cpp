@@ -76,7 +76,7 @@ BOOL FLY::Init(void *api)
 
     m_flags = 0x11;
     m_texture = m_service->LoadTextureResource((dword) "fly.tf");
-    if (m_texture == -1)
+    if (m_texture == INVALID_TEXTURE)
         return 0;
 
     m_count = 0;

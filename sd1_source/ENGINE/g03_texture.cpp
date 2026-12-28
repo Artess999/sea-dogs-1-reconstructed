@@ -100,11 +100,11 @@ int ENGINE::CreateTexture(char *uni_name, int, int width, int height, int format
         while (empty < 2048 && m_textureEntries[empty].m_name[0] != 0)
             ++empty;
         if (empty == 2048)
-            return -1;
+            return INVALID_TEXTURE;
 
         strcpy(m_textureEntries[empty].m_name, uniqueName);
         if (m_textureEntries[empty].m_name[0] == '*')
-            return -1;
+            return INVALID_TEXTURE;
 
         m_textureEntries[empty].m_surface = NULL;
         m_textureEntries[empty].m_lastUsedFrame = 0;
@@ -155,11 +155,11 @@ int ENGINE::CreateTexture(char *fname)
             ++empty;
         }
         if (empty == 2048)
-            return -1;
+            return INVALID_TEXTURE;
 
         strcpy(m_textureEntries[empty].m_name, str);
         if (m_textureEntries[empty].m_name[0] == '*')
-            return -1;
+            return INVALID_TEXTURE;
 
         HANDLE hFile = CreateFileA(m_textureEntries[empty].m_name, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING,
                                    FILE_ATTRIBUTE_NORMAL, NULL);
@@ -169,7 +169,7 @@ int ENGINE::CreateTexture(char *fname)
             sprintf(message, g_strCannotOpenTextureFile, m_textureEntries[empty].m_name);
             ViewAs<ENGINE_SERVER>(&g_server)->SetErrorText(message);
             strcpy(m_textureEntries[empty].m_name, g_strAsterisk);
-            return -1;
+            return INVALID_TEXTURE;
         }
 
         G03_TEX_FILE_HEADER header;
@@ -218,7 +218,7 @@ int ENGINE::CreateTexture(char *fname)
 void ENGINE::ReleaseLostTextures()
 {
     for (int j = 0; j < 8; ++j)
-        m_textureStages[j] = -1;
+        m_textureStages[j] = INVALID_TEXTURE;
     for (int i = 0; i < 2048; ++i)
     {
         if (m_textureEntries[i].m_surface && m_textureEntries[i].m_surface->IsLost())
@@ -262,7 +262,7 @@ int ENGINE::BindTexture(int texIndex, int stage)
     int index;
     int ageScore;
 
-    if (texIndex == -1)
+    if (texIndex == INVALID_TEXTURE)
     {
         return m_device->SetTexture(stage, NULL);
     }

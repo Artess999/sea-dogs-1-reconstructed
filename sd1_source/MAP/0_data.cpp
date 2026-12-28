@@ -177,9 +177,9 @@ int g_mapCellWidth = 16;
 // ref 0x1001e04c
 int g_mapCellHeight = 16;
 // ref 0x1001e050
-int g_whiteMessagesTexture = -1;
+int g_whiteMessagesTexture = INVALID_TEXTURE;
 // ref 0x1001e054
-int g_mapMessageTexture2 = -1;
+int g_mapMessageTexture2 = INVALID_TEXTURE;
 // ref 0x1001e058
 int g_lastClickTick = 1000;
 // ref 0x1001e05c

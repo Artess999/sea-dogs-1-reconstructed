@@ -21,7 +21,7 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
     if (!item)
         return 0;
 
-    item->m_texture = -1;
+    item->m_texture = INVALID_TEXTURE;
     item->m_notifyId = -1;
 
     return item;
@@ -46,7 +46,7 @@ BOOL WS_SLIDER::Init(void *api)
     g_height = (float)m_width * 0.00125f;
     unk_B8 = 0;
     m_ready = 0;
-    m_texture = -1;
+    m_texture = INVALID_TEXTURE;
     m_owner = 0;
 
     g_widget = (WIDGET_OBJECT *)m_api->GetFont(0);

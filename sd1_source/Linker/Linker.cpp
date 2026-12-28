@@ -59,7 +59,7 @@ BOOL LINKER::Init(void *api)
     m_api = api;
     m_service = (SERVICE *)((VAPI *)m_api)->GetService(((VAPI *)m_api)->GetLayerId(), 2);
 
-    m_texture = -1;
+    m_texture = INVALID_TEXTURE;
     m_nodeId = -1;
     m_frameIndex = -1;
     m_flags = 0x11;

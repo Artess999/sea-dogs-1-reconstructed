@@ -4,7 +4,7 @@
 #include <string.h>
 #include "smoke.h"
 
-static long g_fireFortTexture = -1;
+static long g_fireFortTexture = INVALID_TEXTURE;
 static const float s_firePhaseSpeed[4] = {1.0f, 1.4f, 0.8f, 0.9f};
 
 SOUND_API *g_soundService = 0;

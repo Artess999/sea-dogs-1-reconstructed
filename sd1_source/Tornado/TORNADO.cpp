@@ -6,8 +6,8 @@
 
 // Tornado.dll: derived entity, export and subsystem orchestration.
 
-static long g_tornadoTex = -1;
-static long g_smokeTex = -1;
+static long g_tornadoTex = INVALID_TEXTURE;
+static long g_smokeTex = INVALID_TEXTURE;
 
 __declspec(dllexport) Entity *CreateEntity()
 {
@@ -42,10 +42,10 @@ BOOL TORNADO::Init(void *api)
     if (!m_coordinator)
         return 0;
 
-    if (g_tornadoTex == -1)
+    if (g_tornadoTex == INVALID_TEXTURE)
         g_tornadoTex = m_renderer->LoadTextureResource((dword) "tornado.tf");
 
-    if (g_smokeTex == -1)
+    if (g_smokeTex == INVALID_TEXTURE)
         g_smokeTex = m_renderer->LoadTextureResource((dword) "smoke.tf");
 
     m_smoke = new TORNADO_SMOKE(g_tornadoTex);

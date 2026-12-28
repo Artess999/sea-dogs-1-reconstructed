@@ -4,7 +4,7 @@
 #include "EXPLOSION_X.h"
 
 // The "fire.tf" texture handle shared by all sprite effects (init -1).
-static long g_fireTexture = -1;
+static long g_fireTexture = INVALID_TEXTURE;
 
 EXPLOSION_X_ITEM::EXPLOSION_X_ITEM(EXPLOSION_X_MANAGER *owner)
 {
@@ -33,7 +33,7 @@ dword EXPLOSION_X_ITEM::Init(void *api, void *parent)
         p->lifeFraction = 2.0f;
     }
 
-    if (g_fireTexture == -1)
+    if (g_fireTexture == INVALID_TEXTURE)
         g_fireTexture = m_service->LoadTextureResource((dword) "fire.tf");
 
     m_sparkState = (EXPLOSION_X_SPARK_STATE *)parent;

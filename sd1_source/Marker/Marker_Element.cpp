@@ -4,7 +4,7 @@
 
 // The texture index the module keeps for its lifetime (0xFFFFFFFF until the
 // first successful load), shared by all sixteen markers.
-static long g_texture = -1;
+static long g_texture = INVALID_TEXTURE;
 
 MARKER_ELEMENT::MARKER_ELEMENT()
 {
@@ -23,7 +23,7 @@ MARKER_ELEMENT::~MARKER_ELEMENT()
 
 void MARKER_ELEMENT::Spawn(dword targetId)
 {
-    if (g_texture == -1)
+    if (g_texture == INVALID_TEXTURE)
         g_texture = m_service->LoadTextureResource((dword) "pointer.tf");
 
     m_target = targetId;

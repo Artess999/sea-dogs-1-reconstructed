@@ -132,7 +132,7 @@ CINEMA::~CINEMA()
     }
 
     if (m_keepResources)
-        m_soundService->ReleaseSound(-1);
+        m_soundService->ReleaseSound(SOUND_ID_ALL);
 
     if (m_data)
         operator delete(m_data);

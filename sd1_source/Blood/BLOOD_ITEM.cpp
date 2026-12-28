@@ -4,7 +4,7 @@
 
 // The texture index the module keeps for its lifetime (0xFFFFFFFF until the
 // first successful load), shared by all blood items.
-static long s_texture = -1;
+static long s_texture = INVALID_TEXTURE;
 
 BLOOD_ITEM::BLOOD_ITEM()
 {
@@ -51,7 +51,7 @@ void BLOOD_ITEM::Update(SERVICE *service, dword delta)
 {
     if (!m_free)
     {
-        if (s_texture == -1)
+        if (s_texture == INVALID_TEXTURE)
             s_texture = service->LoadTextureResource((dword) "blood.tf");
 
         float gravity = (float)delta * 0.009800001f;

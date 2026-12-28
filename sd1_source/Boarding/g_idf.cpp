@@ -12,7 +12,7 @@ IDF::IDF()
     m_header2 = 0;
     m_offsets = 0;
     m_keys = 0;
-    m_currentRecord = -1;
+    m_currentRecord = IDF_INVALID_RECORD;
     m_cacheCount = 0;
     m_cacheNext = 0;
     m_cacheEnabled = 1;
@@ -33,7 +33,7 @@ BOOL IDF::Open(const char *filename)
     if (!LoadIndex())
         return 0;
     strcpy(m_filename, filename);
-    m_currentRecord = -1;
+    m_currentRecord = IDF_INVALID_RECORD;
     m_cacheCount = 0;
     m_cacheNext = 0;
     return 1;
@@ -177,14 +177,14 @@ const char *IDF::NextField(int record, const char *fieldName)
 int IDF::FindName(const char *name)
 {
     if (!m_keys)
-        return -1;
+        return IDF_INVALID_RECORD;
     int hash = BoardingStrHash(name);
     for (int i = 0; i < m_recordCount; ++i)
     {
         if (hash == (int)m_keys[i])
             return i;
     }
-    return -1;
+    return IDF_INVALID_RECORD;
 }
 
 #pragma optimize("t", on)

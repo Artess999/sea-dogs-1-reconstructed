@@ -68,7 +68,7 @@ BOOL FAKEL::Init(void *api)
 
     m_flags = 0x11;
     m_texture = m_service->LoadTextureResource((dword) "fire1.tf");
-    if (m_texture == -1)
+    if (m_texture == INVALID_TEXTURE)
         return 0;
 
     m_verticalOffset = 0.07f;

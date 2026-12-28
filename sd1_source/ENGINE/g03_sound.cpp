@@ -1,5 +1,6 @@
 #include "g03_texture.h"
 #include "g12_math.h"
+#include "sound_api.h"
 
 // ---------------------------------------------------------------------------
 // Globals owned by the sound translation unit.
@@ -271,7 +272,7 @@ char CSOUND::ControlSound(unsigned int id, char start)
             if (m_sounds[soundIdx].m_buffers[sub])
                 return (char)m_sounds[soundIdx].m_buffers[sub]->Stop();
         }
-        else if (id == -1)
+        else if (id == SOUND_ID_ALL)
         {
             for (int i = 0; i < 768; ++i)
             {
@@ -307,7 +308,7 @@ void CSOUND::ReleaseSound(unsigned int id)
                 m_sounds[soundIdx].m_flags = 0;
         }
     }
-    else if (id == -1)
+    else if (id == SOUND_ID_ALL)
     {
         for (int i = 0; i < 768; ++i)
         {

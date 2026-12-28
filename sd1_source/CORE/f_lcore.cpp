@@ -87,7 +87,7 @@ LCORE::~LCORE()
     if (m_screenTexture >= 0)
     {
         m_renderer->ReleaseSprite(m_screenTexture);
-        m_screenTexture = -1;
+        m_screenTexture = INVALID_TEXTURE;
     }
     for (i = 0; i < 3; ++i)
     {
@@ -138,7 +138,7 @@ BOOL LCORE::Init(void *_API)
         m_cinemaMenu = 0;
         m_ready = 1;
         m_api->SetFrameFlags(2);
-        m_screenTexture = -1;
+        m_screenTexture = INVALID_TEXTURE;
         memset(g_marqueStates, 0, sizeof(g_marqueStates));
         g_marqueStates[0] = 0;
         g_marqueStates[2] = 0;
@@ -433,7 +433,7 @@ long LCORE::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                                 if (m_screenTexture >= 0)
                                 {
                                     m_renderer->ReleaseSprite(m_screenTexture);
-                                    m_screenTexture = -1;
+                                    m_screenTexture = INVALID_TEXTURE;
                                 }
                                 m_screenTexture = m_renderer->CreateSprite(&fullRect);
                                 if (m_screenTexture >= 0)

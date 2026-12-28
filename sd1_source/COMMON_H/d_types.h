@@ -19,6 +19,13 @@ typedef unsigned long dword;
 typedef unsigned short word;
 typedef unsigned char byte;
 
+// Shared invalid-handle sentinels for texture/surface and font slots.
+enum
+{
+    INVALID_TEXTURE = -1,
+    INVALID_FONT = -1
+};
+
 // Explicit scalar conversions used where a value changes representation.
 // Keeping each conversion in one place avoids stacked casts in function bodies.
 __inline dword TruncToDword(int value)

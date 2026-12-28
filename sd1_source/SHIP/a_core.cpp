@@ -167,7 +167,7 @@ int IDF::Open(const char *fileName)
     if (!LoadIndex())
         return 0;
     strcpy(m_filename, fileName);
-    m_currentRecord = -1;
+    m_currentRecord = IDF_INVALID_RECORD;
     m_cacheCount = 0;
     m_cacheNext = 0;
     return 1;
@@ -280,7 +280,7 @@ int IDF::FindRecord(const char *fieldName, const char *fieldValue)
             }
         }
     }
-    return -1;
+    return IDF_INVALID_RECORD;
 }
 
 const char *IDF::FindField(int recordIndex, const char *fieldName)

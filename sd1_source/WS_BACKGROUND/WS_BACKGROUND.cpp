@@ -16,7 +16,7 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
     if (!item)
         return 0;
 
-    item->m_texture0 = -1;
+    item->m_texture0 = INVALID_TEXTURE;
 
     memset(&item->m_area, 0, sizeof(item->m_area));
     memset(item->m_face, 0, sizeof(item->m_face));
@@ -46,7 +46,7 @@ BOOL WS_BACKGROUND::Init(void *api)
     m_api->GetScreenSize(&m_width);
 
     m_textOn = 0;
-    m_texture0 = -1;
+    m_texture0 = INVALID_TEXTURE;
 
     memset(&m_area, 0, sizeof(m_area));
 

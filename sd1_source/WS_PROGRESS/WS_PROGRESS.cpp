@@ -22,7 +22,7 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
     if (!item)
         return 0;
 
-    item->m_texture = -1;
+    item->m_texture = INVALID_TEXTURE;
     item->m_owner = -1;
 
     return item;
@@ -97,7 +97,7 @@ BOOL WS_PROGRESS::Init(void *api)
 
     unk_1A0 = 0;
     m_ready = 0;
-    m_texture = -1;
+    m_texture = INVALID_TEXTURE;
     m_user = 0;
 
     memset(m_text, 0, sizeof(m_text));

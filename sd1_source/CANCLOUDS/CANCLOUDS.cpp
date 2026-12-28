@@ -6,7 +6,7 @@
 
 // The texture index the module keeps for its lifetime (0xFFFFFFFF until the
 // first load).
-static long g_texture = -1;
+static long g_texture = INVALID_TEXTURE;
 static dword g_eventData;
 static const float s_rand_scale = 0.000030518509f;
 
@@ -41,7 +41,7 @@ BOOL CANCLOUDS::Init(void *api)
     m_spawnAccumulator = 0.0f;
     unk_A4 = 0.0f;
 
-    if (texture == -1)
+    if (texture == INVALID_TEXTURE)
         g_texture = m_renderer->LoadTextureResource((dword) "smoke.tf");
 
     for (long i = 0; i < 20; ++i)

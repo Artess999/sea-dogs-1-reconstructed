@@ -45,7 +45,7 @@ WSPOPUP::WSPOPUP()
     m_scrollMode = -1;
     m_fontHeight = 17;
     strcpy(m_fontName, g_arial);
-    m_font = -1;
+    m_font = INVALID_FONT;
 }
 
 dword WSPOPUP::InitResources()

@@ -250,7 +250,7 @@ void TRAIL_PARTICLE::Render(SERVICE *renderer, float alpha, float *color)
     if (g_renderDesc.candidateCount == 0)
         return;
 
-    if (g_trailTexture == -1)
+    if (g_trailTexture == INVALID_TEXTURE)
     {
         g_trailTexture = (int)renderer->LoadTextureResource((dword)g_trailTextureName);
         for (int i = 0; i < 2048; ++i)

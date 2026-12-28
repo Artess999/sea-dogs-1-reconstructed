@@ -4,6 +4,12 @@
 #include "d_types.h"
 #include "cvector.h"
 
+// ControlSound/ReleaseSound id selecting the whole sound table.
+enum
+{
+    SOUND_ID_ALL = -1
+};
+
 // The engine sound/music interface returned by VAPI::v59(VAPI::v50(), 3).
 // Slot layout matches the engine's ISoundApi; modules only call a subset.
 class SOUND_API

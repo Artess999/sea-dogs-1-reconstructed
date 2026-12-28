@@ -26,9 +26,9 @@ ENGINE_FONT_DATA *ENGINE_FONT_MANAGER::GetFont(int index)
 int ENGINE_FONT_MANAGER::LoadFont(const char *name, const char *fileName)
 {
     if (!name)
-        return -1;
+        return INVALID_FONT;
     if (!fileName)
-        return -1;
+        return INVALID_FONT;
 
     for (int i = 0; i < 0x100; ++i)
     {
@@ -46,11 +46,11 @@ int ENGINE_FONT_MANAGER::LoadFont(const char *name, const char *fileName)
             break;
     }
     if (slot >= 0x100)
-        return -1;
+        return INVALID_FONT;
 
     m_fonts[slot] = new ENGINE_FONT_DATA;
     if (!m_fonts[slot])
-        return -1;
+        return INVALID_FONT;
 
     strcpy(m_fonts[slot]->m_fontName, name);
     strcpy(m_fonts[slot]->m_fileName, fileName);
@@ -61,7 +61,7 @@ int ENGINE_FONT_MANAGER::LoadFont(const char *name, const char *fileName)
     {
         delete m_fonts[slot];
         m_fonts[slot] = 0;
-        return -1;
+        return INVALID_FONT;
     }
 
     char path[260];
@@ -73,7 +73,7 @@ int ENGINE_FONT_MANAGER::LoadFont(const char *name, const char *fileName)
     {
         delete m_fonts[slot];
         m_fonts[slot] = 0;
-        return -1;
+        return INVALID_FONT;
     }
 
     DWORD fileSize = GetFileSize(file, 0);
@@ -82,7 +82,7 @@ int ENGINE_FONT_MANAGER::LoadFont(const char *name, const char *fileName)
         CloseHandle(file);
         delete m_fonts[slot];
         m_fonts[slot] = 0;
-        return -1;
+        return INVALID_FONT;
     }
 
     DWORD read;
@@ -91,7 +91,7 @@ int ENGINE_FONT_MANAGER::LoadFont(const char *name, const char *fileName)
         CloseHandle(file);
         delete m_fonts[slot];
         m_fonts[slot] = 0;
-        return -1;
+        return INVALID_FONT;
     }
 
     CloseHandle(file);
