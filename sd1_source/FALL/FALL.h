@@ -32,7 +32,7 @@ struct FALL_OBJECT
 {
     byte pad_000[0x0C];  // +0x00 .. +0x0B
     dword flags;         // +0x0C
-    dword m_handle;      // +0x10
+    long m_handle;       // +0x10
     byte pad_014[0x70];  // +0x14 .. +0x83
     float matrix[16];    // +0x84 .. +0xC3
 };

@@ -72,15 +72,15 @@ struct SHIP_ENTITY
     dword m_entityId;  // +0x04 entity handle used for messages and parent links
     byte unk_008[0x04];
     dword m_flags;         // +0x0C
-    dword m_meshHandle;    // +0x10 mesh/model handle for render service queries
+    long m_meshHandle;     // +0x10 mesh/model handle for render service queries
     byte unk_014[0x0C];    // +0x14 .. +0x1F
     dword m_ownerEntityId;  // +0x20 parent/owner entity id
     byte unk_024[0x04];     // +0x24 .. +0x27
     dword m_damageIndex;   // +0x28 base index of the damage entity definition
     byte unk_02C[0x08];    // +0x2C .. +0x33
-    dword m_ownerShipId;   // +0x34 owning ship id
+    long m_ownerShipId;    // +0x34 owning ship id
     byte unk_038[0x18];    // +0x38 .. +0x4F
-    dword m_player;        // +0x50 owning PLAYER pointer
+    PLAYER *m_player;      // +0x50 owning PLAYER pointer
     byte unk_054[0x30];    // +0x54 .. +0x83
     GAME_MATRIX m_matrix;  // +0x84 .. +0xC3
     byte unk_0C4[0x40];    // +0xC4 .. +0x103

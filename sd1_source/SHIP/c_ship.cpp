@@ -1202,7 +1202,7 @@ int SHIP::LoadDef()
             m_entries[defRecordIndex].m_entityId = (int)spawnedId;
             SHIP_ENTITY *createdEntity = (SHIP_ENTITY *)m_api->GetEntity((dword)m_entries[defRecordIndex].m_entityId);
             if (createdEntity)
-                createdEntity->m_player = (dword)m_owner;
+                createdEntity->m_player = m_owner;
         }
         else
         {
@@ -1220,7 +1220,7 @@ int SHIP::LoadDef()
 
             SHIP_ENTITY *cannonEntity = (SHIP_ENTITY *)m_api->GetEntity((dword)m_entries[defRecordIndex].m_entityId);
             if (cannonEntity)
-                cannonEntity->m_player = (dword)m_owner;
+                cannonEntity->m_player = m_owner;
 
             int cannonType = 0;
             if (player->m_ship.m_goods[0] < 0)
@@ -1386,7 +1386,7 @@ int SHIP::LoadDef()
             if (damageEntity)
             {
                 damageEntity->m_ownerEntityId = entity->m_entityId;
-                damageEntity->m_player = (dword)m_owner;
+                damageEntity->m_player = m_owner;
             }
             m_api->Send_Message(0x0E, (dword)m_damageHandle, m_id, (char *)0);
 
@@ -1409,7 +1409,7 @@ int SHIP::LoadDef()
         SHIP_ENTITY *entity = (SHIP_ENTITY *)m_api->GetEntity((dword)m_entries[defRecordIndex].m_entityId);
         if (entity)
         {
-            entity->m_player = (dword)m_owner;
+            entity->m_player = m_owner;
             entity->m_ownerShipId = m_id;
             int ownerIndex = m_entries[defRecordIndex].m_ownerIndex;
             if (ownerIndex == 0)

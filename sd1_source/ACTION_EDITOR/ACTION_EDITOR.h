@@ -90,7 +90,7 @@ public:
     char m_buffer[0x4097];      // +0x638 .. +0x46CE (dword-aligned to +0x46D0)
     int m_used;                 // +0x46D0
     dword m_building;           // +0x46D4
-    dword m_selectedType;       // +0x46D8
+    int m_selectedType;         // +0x46D8
     int m_fieldIndex;           // +0x46DC
 };
 

@@ -95,7 +95,7 @@ public:
     char m_buffer[0x4097];  // +0x1F0 .. +0x4286
     int m_used;             // +0x4288
     dword m_building;       // +0x428C
-    dword m_selectedType;   // +0x4290
+    int m_selectedType;     // +0x4290
     int m_fieldIndex;       // +0x4294
     long m_recordList;      // +0x4298
     long m_editMode;        // +0x429C

@@ -42,7 +42,7 @@ struct VIDEO_ENTITY
     char pad_04[4];      // +0x04
     dword id;            // +0x08
     char pad_0C[4];      // +0x0C
-    dword handle;        // +0x10
+    long handle;         // +0x10
     char pad_14[0x3C];   // +0x14 .. +0x4F
     VIDEO_OWNER *owner;  // +0x50
     char pad_54[0x30];   // +0x54 .. +0x83

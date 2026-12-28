@@ -47,7 +47,7 @@ struct CAMERA_ENTITY
     byte pad_004[4];      // +0x04
     dword entityId;       // +0x08
     byte pad_00C[4];      // +0x0C
-    dword meshHandle;     // +0x10
+    long meshHandle;      // +0x10
     byte pad_014[0x3C];   // +0x14 .. +0x4F
     CAMERA_OWNER *owner;  // +0x50
     byte pad_054[0x30];   // +0x54 .. +0x83

@@ -35,7 +35,7 @@ struct FAKEL2_FRAME
 struct FAKEL2_TARGET
 {
     char pad_00[0x10];  // +0x00 .. +0x0F
-    dword m_texture;    // +0x10
+    long m_texture;     // +0x10
     char pad_14[0x70];  // +0x14 .. +0x83
     float m_view[12];   // +0x84
 };
