@@ -35,7 +35,7 @@ BOOL WATER_TRAIL::Init(void *api)
 
     dword coordId = m_api->FindEntityByName(g_coordinatorClass, g_coordinatorType);
     if ((int)coordId >= 0)
-        m_coordinator = (COORDINATOR_API *)m_api->GetEntity(coordId);
+        m_coordinator = (COORDINATOR *)m_api->GetEntity(coordId);
 
     m_flags = 1;
     g_sea = g_seaObject = (SEA_API *)m_api->GetEntity(m_api->FindEntityByName(g_seaName, 0));

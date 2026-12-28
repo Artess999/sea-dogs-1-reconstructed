@@ -2,6 +2,7 @@
 #include <math.h>
 #include <string.h>
 #include "SEA.h"
+#include "coordinator.h"
 #include "message_cursor.h"
 
 // Module .data strings (the reference keeps two separate "coordinator"
@@ -321,8 +322,7 @@ BOOL SEA::Init(void *api)
     Execute(1);
 
     unk_381A0 = 0;
-    COORDINATOR_API *coordinator =
-        (COORDINATOR_API *)m_api->GetEntity(m_api->FindEntityByName(g_strCoordinatorInit, 0));
+    COORDINATOR *coordinator = (COORDINATOR *)m_api->GetEntity(m_api->FindEntityByName(g_strCoordinatorInit, 0));
     if (coordinator)
         coordinator->SetInt(12, m_time);
 
@@ -331,7 +331,7 @@ BOOL SEA::Init(void *api)
 
 long SEA::Execute(dword delta)
 {
-    COORDINATOR_API *coordinator = (COORDINATOR_API *)m_api->GetEntity(m_api->FindEntityByName(g_strCoordinator, 0));
+    COORDINATOR *coordinator = (COORDINATOR *)m_api->GetEntity(m_api->FindEntityByName(g_strCoordinator, 0));
     if (coordinator)
     {
         m_time = coordinator->GetInt(12);

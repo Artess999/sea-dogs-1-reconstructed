@@ -5,6 +5,7 @@
 #include <math.h>
 #include <string.h>
 #include "FORT_CANNON.h"
+#include "coordinator.h"
 #include "message_cursor.h"
 
 extern char g_defaultStrings[28];
@@ -80,7 +81,7 @@ BOOL FORT_CANNON::Init(void *api)
     if ((int)coordId >= 0)
         coord = (FORT_CANNON_ENTITY *)m_api->GetEntity(coordId);
     if (coord)
-        m_halfGravity = ((COORDINATOR_API *)coord)->GetFloat(5) * 0.5f;
+        m_halfGravity = ((COORDINATOR *)coord)->GetFloat(5) * 0.5f;
     else
         m_halfGravity = 4.9f;
 

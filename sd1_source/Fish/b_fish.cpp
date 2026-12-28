@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include "FISH.h"
+#include "coordinator.h"
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
@@ -67,7 +68,7 @@ long FISH::Execute(dword delta)
         m_spawnTimer--;
         if (m_spawnTimer == 0 && (rand() & 7) == 0 && (long)m_api->FindEntityByName("island", 0) < 0)
         {
-            COORDINATOR_API *coord = (COORDINATOR_API *)m_api->GetEntity(m_api->FindEntityByName("coordinator", 0));
+            COORDINATOR *coord = (COORDINATOR *)m_api->GetEntity(m_api->FindEntityByName("coordinator", 0));
             if (coord)
             {
                 if (coord->GetFloat(7) <= 0.00006f && coord->GetFloat(8) <= 800.0f)

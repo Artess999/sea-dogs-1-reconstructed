@@ -511,7 +511,7 @@ long Camera::ProcessMessage(dword Msg, dword wParam, dword lParam)
         long cursorPos[2];
         if (!m_coordinator)
         {
-            m_coordinator = (COORDINATOR_API *)m_api->GetEntity(m_api->FindEntityByName(g_strCoordinator, 0));
+            m_coordinator = (COORDINATOR *)m_api->GetEntity(m_api->FindEntityByName(g_strCoordinator, 0));
         }
 
         if (GetAsyncKeyState(VK_CONTROL) != 0 && Msg == WM_KEYDOWN && wParam == 'L' && m_coordinator != 0

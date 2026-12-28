@@ -5,6 +5,7 @@
 #include <string.h>
 #include "d_types.h"
 #include "engine_views.h"
+#include "coordinator.h"
 #include "cvector.h"
 #include "entity.h"
 #include "message.h"
@@ -84,7 +85,7 @@ public:
     VAPI *m_api;                     // +0x11BB0
     SERVICE *m_renderer;             // +0x11BB4
     SOUND_API *m_soundService;       // +0x11BB8
-    COORDINATOR_API *m_coordinator;  // +0x11BBC
+    COORDINATOR *m_coordinator;      // +0x11BBC
     dword m_counter;                 // +0x11BC0
     dword unk_11BC4;                 // +0x11BC4
     dword unk_11BC8;                 // +0x11BC8

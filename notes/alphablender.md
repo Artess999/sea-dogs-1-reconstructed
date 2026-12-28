@@ -281,3 +281,8 @@ The `AddRecord` matrix products were checked for statement identity: all
 inputs, products, sums and stores are present; the FPU differences are
 compiler-scheduled load/multiply operand-order swaps and instruction
 interleaving in the same expressions.
+
+The full `ALPHABLENDER_ITEM` declaration and its `ALPHABLENDER_MATRIX` /
+`ALPHABLENDER_RECORD*` types live in `COMMON_H/alphablender_item.h`;
+`AlphaBlender/AlphaBlender.h` includes it and consumer modules use
+`ALPHABLENDER_ITEM *`.

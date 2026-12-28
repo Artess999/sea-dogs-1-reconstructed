@@ -268,3 +268,8 @@ Progress **100.00%**, Implemented **24 / 24**, datacmp 10 variables / 0
 issues, vtables 2/2 100%, `verexp` empty, accepted/analysis `.text` parity
 `0x6952` bytes, blindspots `gap-unexplained: 1` with 0 non-padding bytes.
 `method_queue.py refresh` drops the row from the queue.
+
+The full `COORDINATOR : Entity` declaration and `COORDINATOR_FLOAT` live in
+`COMMON_H/coordinator.h`; `coordinator/coordinator.h` keeps the owner-local
+`COORDINATOR_STATE`. Consumer modules include `coordinator.h` and use
+`COORDINATOR *`.

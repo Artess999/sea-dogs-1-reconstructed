@@ -88,7 +88,7 @@ BOOL NAVIGATOR::Init(void *api)
     {
         dword id = m_api->FindEntityByName(g_coordinatorClass, g_coordinatorName);
         if ((int)id >= 0)
-            m_map.m_coordinator = (COORDINATOR_API *)m_api->GetEntity(id);
+            m_map.m_coordinator = (COORDINATOR *)m_api->GetEntity(id);
     }
     m_api->GetScreenSize(&m_ui.m_width);
     memset(&m_map.m_viewBaseX0, 0, sizeof(float) * 4);

@@ -33,7 +33,7 @@ BOOL FOUNTAIN::Init(void *api)
     if (!m_sea)
         return 0;
 
-    m_coordinator = (COORDINATOR_API *)m_api->GetEntity(m_api->FindEntityByName((char *)"coordinator", 0));
+    m_coordinator = (COORDINATOR *)m_api->GetEntity(m_api->FindEntityByName((char *)"coordinator", 0));
 
     m_flags = 1;
     memset(m_matrix, 0, sizeof(m_matrix));

@@ -16,7 +16,7 @@
 // 44-byte unit (one shark), the 52-byte group (a school of at most one unit),
 // and the main FISH entity (0x6A4 bytes) holding 16 groups and 16 units.
 
-// The SEA_API sea object and COORDINATOR_API are the shared engine views.
+// The SEA_API sea object and COORDINATOR are the shared engine views.
 
 // The view/camera descriptor returned by VAPI v75(0): camera position at +0x18.
 struct FISH_VIEW

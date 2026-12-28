@@ -10,6 +10,7 @@
 #include "service.h"
 #include "sound_api.h"
 #include "engine_views.h"
+#include "coordinator.h"
 #include "log.h"
 #include "ui_globals.h"
 
@@ -139,7 +140,7 @@ public:
     CSmoke m_smoke[32];        // +0x158 .. +0x16057
     VAPI *m_api;               // +0x16058
     SERVICE *m_service;        // +0x1605C
-    COORDINATOR_API *m_coord;  // +0x16060
+    COORDINATOR *m_coord;      // +0x16060
 };
 
 struct SMOKE_MESSAGE_BODY

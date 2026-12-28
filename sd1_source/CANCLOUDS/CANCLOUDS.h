@@ -8,6 +8,7 @@
 #include "vapi.h"
 #include "service.h"
 #include "engine_views.h"
+#include "coordinator.h"
 
 // CANCLOUDS.dll: a 20-particle smoke cloud ("smoke.tf" billboards). The object
 // is 0x47C bytes: the wind offsets at +0x84/+0x88, the spawn direction at
@@ -75,7 +76,7 @@ public:
     CANCLOUDS_PARTICLE m_particle[20];  // +0x0B0 .. +0x46F
     VAPI *m_api;                        // +0x470
     SERVICE *m_renderer;                // +0x474
-    COORDINATOR_API *m_node;            // +0x478
+    COORDINATOR *m_node;                // +0x478
 };
 
 #endif

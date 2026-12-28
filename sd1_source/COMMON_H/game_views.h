@@ -11,43 +11,7 @@
 // They mirror the reference vtable slots and field offsets but do not carry
 // implementations; modules keep their local definitions until migrated.
 
-struct ALPHABLENDER_RECORD_DATA;
-struct ALPHABLENDER_MATRIX;
-struct ALPHABLENDER_RECORD;
 class PLAYER;
-
-// 12-slot view of AlphaBlender's ALPHABLENDER_ITEM (owner header
-// AlphaBlender.h, reference vtable 0x10008114).  Slots 0..10 are the item
-// operations and slot 11 (+0x2C) is the scalar deleting destructor, declared
-// last to reproduce the reference vtable order.
-class ALPHABLENDER_ITEM_API
-{
-public:
-    virtual int Load(dword geoID);                                               // slot 0  +0x00
-    virtual int Add(dword geoID, dword index);                                   // slot 1  +0x04
-    virtual int AddFrom(ALPHABLENDER_RECORD_DATA *data, dword count, dword id);  // slot 2  +0x08
-    virtual void Remove(dword index);                                            // slot 3  +0x0C
-    virtual void Clear();                                                        // slot 4  +0x10
-    virtual int GetCount();                                                      // slot 5  +0x14
-    virtual void *GetRecord(dword index);                                        // slot 6  +0x18
-    virtual void SetMatrix(ALPHABLENDER_MATRIX *matrix);                         // slot 7  +0x1C
-    virtual void ComputeBounds();                                                // slot 8  +0x20
-    virtual void Invalidate();                                                   // slot 9  +0x24
-    virtual dword GetId();                                                       // slot 10 +0x28
-    virtual ~ALPHABLENDER_ITEM_API();                                            // slot 11 +0x2C
-
-    ALPHABLENDER_MATRIX *m_matrix;   // +0x04
-    dword m_count;                   // +0x08
-    ALPHABLENDER_RECORD *m_records;  // +0x0C
-    dword m_id;                      // +0x10
-    dword m_geoId;                   // +0x14
-    byte m_boundsValid;              // +0x18
-    byte unk_19[3];                  // +0x19 .. +0x1B
-    float m_centerX;                 // +0x1C
-    float m_centerY;                 // +0x20
-    float m_centerZ;                 // +0x24
-    float m_radius;                  // +0x28
-};
 
 // Shared view of the SHIP.dll SHIP entity, matching GAME_ENTITY and SHIP_STATE
 // (sd1_source/SHIP/SHIP.h, notes/ship.md).  The 16 slots are the nine Entity

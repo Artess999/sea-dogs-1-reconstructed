@@ -29,7 +29,7 @@ BOOL CSmokeContainer::Init(void *_API)
 
     SOUND_API *sound = (SOUND_API *)m_api->GetService(m_api->GetLayerId(), 3);
     g_soundService = sound;
-    m_coord = (COORDINATOR_API *)m_api->GetEntity(m_api->FindEntityByName("coordinator", "coordinator"));
+    m_coord = (COORDINATOR *)m_api->GetEntity(m_api->FindEntityByName("coordinator", "coordinator"));
     m_flags = 0x11;
     return 1;
 }

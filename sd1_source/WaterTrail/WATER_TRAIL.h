@@ -9,6 +9,7 @@
 #include "service.h"
 #include "log.h"
 #include "engine_views.h"
+#include "coordinator.h"
 
 // ---- engine interfaces used by the module -------------------------------
 
@@ -252,7 +253,7 @@ public:
 
     VAPI *m_api;                          // +0x158
     SERVICE *m_renderService;             // +0x15C
-    COORDINATOR_API *m_coordinator;       // +0x160
+    COORDINATOR *m_coordinator;           // +0x160
     WATER_TRAIL_CORE m_core;              // +0x164 .. +0x427F
     TRAIL_PARTICLE m_particles[32];       // +0x4280 .. +0x4C7F
     TRAIL_WORLD_ENTITY *shipEntity;       // +0x4C80

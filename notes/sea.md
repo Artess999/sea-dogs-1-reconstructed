@@ -53,7 +53,7 @@ The class hierarchy matches the reference vtables and slots:
   +0x180, 4096 `SEA_BLOCK` of 0x10; vertex array at +0x10180, 4096
   `SEA_VERTEX` of 0x28; service/api state and wave state after +0x38180).
 - `SEA_MATRIX::Build` takes 7 float args and returns `void` (PDB
-  `?Build@SEA_MATRIX@@QAEXMMMMMMM@Z`); the shared `COORDINATOR_API::GetInt`
+  `?Build@SEA_MATRIX@@QAEXMMMMMMM@Z`); the shared `COORDINATOR::GetInt`
   returns `dword` and the reference uses signed shifts/`fild dword` on it.
 
 | ref address | body | catalogue symbol | row |

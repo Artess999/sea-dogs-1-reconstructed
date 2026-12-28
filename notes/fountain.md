@@ -33,7 +33,7 @@ module bodies are:
 
 | ref address | body | catalogue symbol | row |
 |---|---|---|---|
-| 0x10001000 | `FOUNTAIN_PARTICLE::Setup` (233 B) - coordinator colours, position, type, lifetime | `?Setup@FOUNTAIN_PARTICLE@@QAEXMMHPAVCOORDINATOR_API@@@Z` | 100 |
+| 0x10001000 | `FOUNTAIN_PARTICLE::Setup` (233 B) - coordinator colours, position, type, lifetime | `?Setup@FOUNTAIN_PARTICLE@@QAEXMMHPAVCOORDINATOR@@@Z` | 100 |
 | 0x100010f0 | `FOUNTAIN_PARTICLE::Update` (206 B) - age, sea-distance fade, packed colour | `?Update@FOUNTAIN_PARTICLE@@QAEXMMM@Z` | 100 |
 | 0x100011c0 | `FOUNTAIN_PARTICLE::AgeClamped` (25 B) - clamp to 0.999 | `?AgeClamped@FOUNTAIN_PARTICLE@@QAEMXZ` | 100 |
 | 0x100011e0 | `FOUNTAIN_MESH::FOUNTAIN_MESH` (608 B) - rotate quads, fan indices, 25-vertex template | `??0FOUNTAIN_MESH@@QAE@XZ` | 100 |
@@ -82,7 +82,7 @@ Vtables (both 9 slots, 100%):
 +0x084  VAPI *m_api
 +0x088  SOUND_API *m_soundService   (v59(v50(3)), context 3)
 +0x08C  SERVICE *m_renderer   (v59(v50(2)), context 2)
-+0x090  COORDINATOR_API *m_coordinator (v40(v42("coordinator",0)))
++0x090  COORDINATOR *m_coordinator (v40(v42("coordinator",0)))
 +0x094  SEA_API *m_sea     (v40(v42("sea",0)))
 +0x098  FOUNTAIN_PARTICLE *m_particles (new pool, 64 * 44 bytes)
 +0x09C  int m_count (ctor 64)
@@ -131,7 +131,7 @@ frames` (16), `+08 char *names[4]`, `+18 dword handles[4]`. `g_tex1[3]` at
 - **SERVICE**: `0x04 v01("fountain", &vec, 0)` (event), `0x18 v06(name)`
   (texture handle), `0x34 v13(&g_mesh)` (submit mesh), `0x6C v27(state,value)`
   render states, `0x8C v35(matrix)`.
-- **COORDINATOR_API** (`coordinator` vtable): `+0x2C GetFloat(index)`,
+- **COORDINATOR** (`coordinator` vtable): `+0x2C GetFloat(index)`,
   `+0x34 GetInt(index)`, `+0x3C GetVec3(index, out)`.
 - **SEA_API** (`sea` vtable): `+0x2C GetHeight(x,y)`.
 

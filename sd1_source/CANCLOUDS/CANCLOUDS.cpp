@@ -27,7 +27,7 @@ BOOL CANCLOUDS::Init(void *api)
 
     long id = ((VAPI *)m_api)->FindEntityByName("coordinator", "coordinator");
     if (id >= 0)
-        m_node = (COORDINATOR_API *)((VAPI *)m_api)->GetEntity(id);
+        m_node = (COORDINATOR *)((VAPI *)m_api)->GetEntity(id);
 
     long texture = g_texture;
     m_flags = 1;

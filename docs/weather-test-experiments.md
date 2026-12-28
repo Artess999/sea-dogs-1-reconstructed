@@ -161,7 +161,7 @@ static void SendTestWeatherOverlay(VAPI *api, int lineCount)
                                  g_testWeatherOverlayText);
 }
 
-static void PlaceTestTornadoNearPlayer(VAPI *api, COORDINATOR_API *coordinator)
+static void PlaceTestTornadoNearPlayer(VAPI *api, COORDINATOR *coordinator)
 {
     SHIP_API *targetShip = 0;
     for (dword shipId = (dword)api->FindEntityByName("ship", 0); (long)shipId > 0;

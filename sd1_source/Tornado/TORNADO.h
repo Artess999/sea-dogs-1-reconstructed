@@ -6,6 +6,7 @@
 #include <math.h>
 #include "d_types.h"
 #include "engine_views.h"
+#include "coordinator.h"
 #include "entity.h"
 #include "game_entity.h"
 #include "message.h"
@@ -175,7 +176,7 @@ public:
     VAPI *m_api;                    // +0x158
     SERVICE *m_renderer;            // +0x15C
     SOUND_API *m_soundService;      // +0x160
-    COORDINATOR_API *m_coordinator;  // +0x164
+    COORDINATOR *m_coordinator;     // +0x164
     TORNADO_SMOKE *m_smoke;         // +0x168
     TORNADO_PARTICLES m_particles;  // +0x16C .. +0x3D77
     float m_windX;                  // +0x3D78

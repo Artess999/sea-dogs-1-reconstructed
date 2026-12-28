@@ -17,6 +17,7 @@
 #include "api2d.h"
 #include "sound_api.h"
 #include "engine_views.h"
+#include "coordinator.h"
 #include "game_date.h"
 #include "player_types.h"
 

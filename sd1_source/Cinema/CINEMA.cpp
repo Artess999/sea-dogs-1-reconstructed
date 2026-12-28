@@ -6,6 +6,8 @@
 #include <math.h>
 #include <fstream.h>
 #include "CINEMA.h"
+#include "coordinator.h"
+#include "alphablender_item.h"
 #include "message_cursor.h"
 
 static int g_previousFrameIndex = -1;
@@ -1131,7 +1133,7 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD record, void *payload)
             long coordId = (long)m_api->FindEntityByName(g_strCoordinator_7, g_strCoordinator_6);
             if (coordId >= 0)
             {
-                COORDINATOR_API *coord = (COORDINATOR_API *)m_api->GetEntity((dword)coordId);
+                COORDINATOR *coord = (COORDINATOR *)m_api->GetEntity((dword)coordId);
                 if (coord)
                     coord->SetFloat(1, flagPayload->unk_10.floatValue);
             }
@@ -1406,8 +1408,8 @@ void CINEMA_FRAME::LoadModel(void *payload)
         long alphaId = (long)m_api->FindEntityByName(g_strAlphaBlender_3, 0);
         if (alphaId < 0)
             return;
-        ALPHABLENDER_ITEM_API *alpha =
-            (ALPHABLENDER_ITEM_API *)m_api->Send_Message(0x10001, (dword)alphaId, 0, g_strL_5, 0);
+        ALPHABLENDER_ITEM *alpha =
+            (ALPHABLENDER_ITEM *)m_api->Send_Message(0x10001, (dword)alphaId, 0, g_strL_5, 0);
         alpha->Load(model->m_handle);
         alpha->SetMatrix((ALPHABLENDER_MATRIX *)model->m_matrix);
     }
@@ -1416,8 +1418,8 @@ void CINEMA_FRAME::LoadModel(void *payload)
         long alphaId = (long)m_api->FindEntityByName(g_strAlphaBlender_4, 0);
         if (alphaId < 0)
             return;
-        ALPHABLENDER_ITEM_API *alpha =
-            (ALPHABLENDER_ITEM_API *)m_api->Send_Message(0x10001, (dword)alphaId, 0, g_strL_6, 0);
+        ALPHABLENDER_ITEM *alpha =
+            (ALPHABLENDER_ITEM *)m_api->Send_Message(0x10001, (dword)alphaId, 0, g_strL_6, 0);
         alpha->Load(model->m_handle);
         alpha->SetMatrix((ALPHABLENDER_MATRIX *)model->m_matrix);
     }

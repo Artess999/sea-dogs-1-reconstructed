@@ -12,6 +12,7 @@
 #include "service.h"
 #include "sound_api.h"
 #include "engine_views.h"
+#include "coordinator.h"
 #include "log.h"
 #include "face.h"
 #include "ui_globals.h"
@@ -145,7 +146,7 @@ public:
     byte pad_1E5[3];                   // +0x1E5 .. +0x1E7
     float m_targetYawOffset;           // +0x1E8
     float m_pitchOffset;               // +0x1EC
-    COORDINATOR_API *m_coordinator;    // +0x1F0
+    COORDINATOR *m_coordinator;        // +0x1F0
     VAPI *m_api;                       // +0x1F4
     SERVICE *m_renderService;          // +0x1F8
     SOUND_API *m_soundService;         // +0x1FC

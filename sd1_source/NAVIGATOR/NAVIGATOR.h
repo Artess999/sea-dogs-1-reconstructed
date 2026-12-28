@@ -9,6 +9,7 @@
 #include "d_types.h"
 #include "face.h"
 #include "engine_views.h"
+#include "coordinator.h"
 #include "game_data.h"
 #include "cvector.h"
 #include "idf_reader.h"
@@ -427,7 +428,7 @@ public:
     int m_waypointCount;               // outer 0x072C28 rel +0x0C520
     NAV_ROUTE_POINT m_routes[64];      // outer 0x072C2C rel +0x0C524
     NAV_VECTOR3 m_waypointTarget;      // outer 0x072F2C .. 0x072F37
-    COORDINATOR_API *m_coordinator;    // outer 0x072F38 rel +0x0C830
+    COORDINATOR *m_coordinator;        // outer 0x072F38 rel +0x0C830
     int m_viewportId;                  // outer 0x072F3C rel +0x0C834
     int m_viewParam;                   // outer 0x072F40 rel +0x0C838
     int m_fortCannonId;                // outer 0x072F44 rel +0x0C83C

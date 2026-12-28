@@ -628,7 +628,7 @@ int LCORE::SaveGame(const char *file)
                 coordinatorNode = (CORE_UI_NODE *)iface->GetEntity(coordinatorHandle);
                 if (coordinatorNode)
                 {
-                    WriteFile(h, ((COORDINATOR_API *)coordinatorNode)->GetData(), 0x280, &written, 0);
+                    WriteFile(h, ((COORDINATOR *)coordinatorNode)->GetData(), 0x280, &written, 0);
                 }
             }
         }

@@ -4,6 +4,7 @@
 #include <windows.h>
 #include "d_types.h"
 #include "engine_views.h"
+#include "coordinator.h"
 #include "cvector.h"
 #include "entity.h"
 #include "game_entity.h"
@@ -179,7 +180,7 @@ public:
     void UpdateWave(dword delta);
 
     SERVICE *m_service;              // +0x158 context 2 service (rendering)
-    COORDINATOR_API *m_coordinator;  // +0x15C coordinator entity
+    COORDINATOR *m_coordinator;      // +0x15C coordinator entity
     int m_lastCoord;                 // +0x160 last coordinator GetInt(1)
     byte m_ready;                    // +0x164 timer expired / LOD enabled
     byte pad_165[3];                 // +0x165 .. +0x167

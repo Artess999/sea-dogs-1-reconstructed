@@ -129,9 +129,9 @@ use `GAME_ENTITY` directly (fields `m_pos.v`, `m_dir.v`, `m_boundsA.v`,
 `m_boundsB.v`, `m_matrix.m` adapted). `land_sector` casts the object to
 `Entity *` for the three-argument `ProcessMessage` call because
 `GAME_ENTITY::ProcessMessage(LPBYTE)` hides the base overload; the virtual slot
-is unchanged. The owner/view ABI classes `SHIP_API`, `SEA_API`,
-`COORDINATOR_API` and `ALPHABLENDER_ITEM_API` were left untouched as out of
-scope.
+is unchanged. `COORDINATOR` and `ALPHABLENDER_ITEM` have full owner
+declarations in `COMMON_H/coordinator.h` and `COMMON_H/alphablender_item.h`;
+`SHIP_API` and `SEA_API` remain common declaration views.
 
 ## Missed-base audit
 

@@ -38,7 +38,7 @@ BOOL TORNADO::Init(void *api)
     if (!m_soundService)
         return 0;
 
-    m_coordinator = (COORDINATOR_API *)m_api->GetEntity(m_api->FindEntityByName("coordinator", "coordinator"));
+    m_coordinator = (COORDINATOR *)m_api->GetEntity(m_api->FindEntityByName("coordinator", "coordinator"));
     if (!m_coordinator)
         return 0;
 

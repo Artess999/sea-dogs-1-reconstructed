@@ -4,6 +4,7 @@
 #include <math.h>
 #include <string.h>
 #include "BALLISTIC.h"
+#include "coordinator.h"
 #include "cvector.h"
 #include "message_cursor.h"
 
@@ -96,10 +97,10 @@ long BALLISTIC::ProcessMessage(LPBYTE pData)
         float power = *cursor.floats++;
         m_damage = *cursor.floats;
 
-        COORDINATOR_API *coord = 0;
+        COORDINATOR *coord = 0;
         long coordHandle = m_api->FindEntityByName("coordinator", "coordinator");
         if (coordHandle >= 0)
-            coord = (COORDINATOR_API *)m_api->GetEntity(coordHandle);
+            coord = (COORDINATOR *)m_api->GetEntity(coordHandle);
 
         if (coord)
             m_halfGravity = coord->GetFloat(5) * -0.5f;

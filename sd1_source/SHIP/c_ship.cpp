@@ -10,6 +10,7 @@
 #define CVECTOR_FLOAT_REVERSE
 #include "SHIP.h"
 #include "game_views.h"
+#include "alphablender_item.h"
 
 struct SHIP_DATE_PAYLOAD
 {
@@ -43,7 +44,7 @@ static inline double ShipDateValue(SHIP_DATE_PAYLOAD *date)
 //    There is NO separate explicit Close() call in the reference Init, so the
 //    explicit idf.Close() in the old partial version is intentionally removed.
 //  - api->v40 returns dword in the existing interface; a typed accessor
-//    (COORDINATOR_API * / PLAYER * / Entity *) would avoid the dword->pointer cast.
+//    (COORDINATOR * / PLAYER * / Entity *) would avoid the dword->pointer cast.
 //  - g_controlsBuffer, g_pathSub and g_pathLogic already exist as globals.
 
 BOOL SHIP::Init(void *apiPtr)
@@ -109,7 +110,7 @@ BOOL SHIP::Init(void *apiPtr)
     if (m_explosionHandle == -1)
         m_explosionHandle = (int)m_api->CreateEntityDefault(g_strEntityTypeExplosionX, 34, 0);
 
-    m_coordinator = (COORDINATOR_API *)m_api->GetEntity(m_api->FindEntityByName(g_strEntityNameCoordinator_0, 0));
+    m_coordinator = (COORDINATOR *)m_api->GetEntity(m_api->FindEntityByName(g_strEntityNameCoordinator_0, 0));
     m_spawnSettleCounter = 0;
 
     ENGINE_CONFIG *env = (ENGINE_CONFIG *)m_api->GetGameConfig();
@@ -1297,7 +1298,7 @@ int SHIP::LoadDef()
                         entity->m_flags = 0x81A;
                     if (m_alphablenderHandle >= 0)
                     {
-                        ALPHABLENDER_ITEM_API *alphaBlender = (ALPHABLENDER_ITEM_API *)m_api->Send_Message(
+                        ALPHABLENDER_ITEM *alphaBlender = (ALPHABLENDER_ITEM *)m_api->Send_Message(
                             0x10002, (dword)m_alphablenderHandle, m_id, (char *)"l", (dword)m_alphablenderData);
                         alphaBlender->Load(entity->m_meshHandle);
                         if (alphaBlender->GetCount())

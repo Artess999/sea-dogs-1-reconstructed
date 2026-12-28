@@ -546,7 +546,7 @@ int LCORE::LoadCharacters()
                 coordinatorNode = (CORE_UI_NODE *)iface->GetEntity(iface->FindEntityByName(g_coordinatorWindowName, 0));
                 if (coordinatorNode)
                 {
-                    memcpy(((COORDINATOR_API *)coordinatorNode)->GetData(), g_coreTable.coordData,
+                    memcpy(((COORDINATOR *)coordinatorNode)->GetData(), g_coreTable.coordData,
                            sizeof(g_coreTable.coordData));
                     iface->Send_Message(3026, coordinatorNode->id, 0, 0);
                 }

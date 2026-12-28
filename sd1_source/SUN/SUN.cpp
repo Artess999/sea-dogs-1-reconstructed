@@ -49,7 +49,7 @@ BOOL SUN::Init(void *api)
     long coordinatorLink = (long)m_api->FindEntityByName("coordinator", "coordinator");
 
     if (coordinatorLink >= 0)
-        m_coordinator = (COORDINATOR_API *)m_api->GetEntity((dword)coordinatorLink);
+        m_coordinator = (COORDINATOR *)m_api->GetEntity((dword)coordinatorLink);
 
     m_visible = 1;
     m_angle = 0.78539819f;

@@ -45,8 +45,8 @@ void SHIP::Move(float ftime)
         {
             CVECTOR wind(0.0f, 0.0f, 0.7f);
 
-            COORDINATOR_API *coord =
-                (COORDINATOR_API *)m_api->GetEntity(m_api->FindEntityByName(g_strEntityNameCoordinator, 0));
+            COORDINATOR *coord =
+                (COORDINATOR *)m_api->GetEntity(m_api->FindEntityByName(g_strEntityNameCoordinator, 0));
             if (coord)
             {
                 float windSpeed = coord->GetFloat(0);

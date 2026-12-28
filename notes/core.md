@@ -277,7 +277,7 @@ branches use branch-local `count`, split marker/ship/land failure tails
 (`marker != 's'`, `iface` check fail, land `iface` check fail), a `found`
 boolean for the land condition and the sea player search, inverted
 `if (!m_slots[0].iface)` lookup shape, `else if (j > 1 && j < zombieEnd)` land
-selection, direct `((COORDINATOR_API *)coordinatorNode)->GetData()` inside the
+selection, direct `((COORDINATOR *)coordinatorNode)->GetData()` inside the
 coordinator `WriteFile` call, and direct `m_slots[0].iface` receiver reloads in
 the final `VAPI_SEND_MESSAGE_OF` call. `LCORE::CORE_CompressFile` /
 `CORE_DecompressFile` are non-static members so the save/load call sites emit
@@ -377,12 +377,12 @@ padding region); no CORE game body is unexplained.
 
 ## Live save-load fix: coordinator GetData call model (2026-12-21)
 
-`CORE_NODE_VTABLE::getData` was declared as a cdecl function pointer, but the
-reference calls the coordinator node's vtable slot `+0x44` with `this` in ECX
+`CORE_NODE_VTABLE::getData` is a cdecl function pointer, but the reference
+calls the coordinator node's vtable slot `+0x44` with `this` in ECX
 (`GetData` is `__thiscall`). VC6 rejects `__thiscall` on a function pointer, so
-the declaration was replaced with the shared `COORDINATOR_API` view from
-`COMMON_H/engine_views.h`; `LCORE::LoadCharacters` and `LCORE::SaveGame` now
-call `((COORDINATOR_API *)node)->GetData()`. With a cdecl pointer the restored
+`LCORE::LoadCharacters` and `LCORE::SaveGame` cast the node to the shared
+`COORDINATOR` class from `COMMON_H/coordinator.h` and call
+`((COORDINATOR *)node)->GetData()`. With a cdecl pointer the restored
 coordinator camera vector (`world.fieldValues`) got the wrong stack argument,
 breaking the sea-save view; with the thiscall call the sea save matches the
 original `backup/MODULES/CORE.dll` live (ship, camera, HUD and ammo counts).

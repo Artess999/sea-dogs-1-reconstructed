@@ -16,6 +16,7 @@
 #include "service.h"
 #include "sound_api.h"
 #include "engine_views.h"
+#include "coordinator.h"
 
 struct SAIL_TARGET
 {
@@ -373,7 +374,7 @@ public:
     VAPI *m_api;                       // +0x1E8
     SERVICE *m_renderService;          // +0x1EC
     SOUND_API *m_soundService;         // +0x1F0
-    COORDINATOR_API *m_coordinator;    // +0x1F4
+    COORDINATOR *m_coordinator;        // +0x1F4
     PLAYER *m_timeObj;                 // +0x1F8
     byte m_clothReleased;              // +0x1FC
     byte m_advanceRequested;           // +0x1FD

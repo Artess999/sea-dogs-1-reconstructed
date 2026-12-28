@@ -5,6 +5,7 @@
 #include <string.h>
 #include <math.h>
 #include "LAND_SECTOR.h"
+#include "alphablender_item.h"
 
 int LAND_SECTOR::Check_dlg(float x, float z, float ay)
 {
@@ -296,8 +297,8 @@ int LAND_SECTOR::LoadLocation()
             locationModel->m_handle = m_api->LoadResourceByName(1, m_primaryModelName);
             if (m_alphaBlenderId >= 0)
             {
-                ALPHABLENDER_ITEM_API *alphaBlender =
-                    (ALPHABLENDER_ITEM_API *)m_api->Send_Message(0x10001, m_alphaBlenderId, 0, g_strL_9, 0);
+                ALPHABLENDER_ITEM *alphaBlender =
+                    (ALPHABLENDER_ITEM *)m_api->Send_Message(0x10001, m_alphaBlenderId, 0, g_strL_9, 0);
                 alphaBlender->Load((dword)locationModel->m_handle);
                 if (alphaBlender->GetCount())
                     alphaBlender->SetMatrix((ALPHABLENDER_MATRIX *)&locationModel->m_matrix.m[0]);

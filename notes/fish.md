@@ -128,7 +128,7 @@ accumulators `m_forceX/m_forceZ` at +2C/+30.
 | SERVICE 0x38 | v14 | `v14(m_handle)` model submit (signature gained the handle param in `service.h`) |
 | SERVICE 0x8C | v35 | `v35(matrix)` transform before model submit |
 | SEA_API 0x2C | `GetHeight(x, z)` | water height; added to matrix y |
-| COORDINATOR_API 0x2C | `GetFloat(index)` | indices 7 and 8 (<= 0.00006, <= 800.0) |
+| COORDINATOR 0x2C | `GetFloat(index)` | indices 7 and 8 (<= 0.00006, <= 800.0) |
 
 ## Behaviour
 

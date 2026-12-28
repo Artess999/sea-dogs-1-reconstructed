@@ -25,28 +25,6 @@ public:
     void *m_mesh;       // +0x10 active mesh descriptor pointer
 };
 
-// Engine coordinator object returned by VAPI::v40(coordinatorHandle).
-// Full 18-slot COORDINATOR view matching coordinator.dll COORDINATOR : Entity:
-// slots 0..8 are Entity, 9 GetValue, 10 SetValue, 11 GetFloat, 12 SetFloat,
-// 13 GetInt, 14 SetInt, 15 GetVec3, 16 SetVec3, 17 GetData.
-// GetInt returns dword to match COORDINATOR::GetInt and BALLISTIC_COORD's
-// unsigned shifts.  GetVec3/SetVec3 use CVECTOR to keep the current module
-// callers compiling; the coordinator owner header uses the layout-identical
-// CVECTOR.
-class COORDINATOR_API : public Entity
-{
-public:
-    virtual dword GetValue(dword type, int index, dword *out);  // slot 9  +0x24
-    virtual dword SetValue(dword type, int index, dword *in);   // slot 10 +0x28
-    virtual float GetFloat(int index);                          // slot 11 +0x2C
-    virtual dword SetFloat(int index, float value);             // slot 12 +0x30
-    virtual dword GetInt(int index);                            // slot 13 +0x34
-    virtual dword SetInt(int index, dword value);               // slot 14 +0x38
-    virtual dword GetVec3(int index, CVECTOR *out);             // slot 15 +0x3C
-    virtual dword SetVec3(int index, const CVECTOR *in);        // slot 16 +0x40
-    virtual dword *GetData();                                   // slot 17 +0x44
-};
-
 // Render node returned by the context-2 service of CANNON/FORT_CANNON.
 struct RENDER_NODE
 {

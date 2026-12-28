@@ -4,7 +4,7 @@
 
 // FOUNTAIN.dll: particle record methods (one translation unit).
 
-void FOUNTAIN_PARTICLE::Setup(float positionX, float positionY, int particleType, COORDINATOR_API *coordinator)
+void FOUNTAIN_PARTICLE::Setup(float positionX, float positionY, int particleType, COORDINATOR *coordinator)
 {
     if (coordinator)
     {

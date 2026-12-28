@@ -5,6 +5,7 @@
 #include <string.h>
 #include <math.h>
 #include "CINEMASUN.h"
+#include "coordinator.h"
 #include "message_cursor.h"
 
 // Module string data (placed in .data like the reference literals).
@@ -188,7 +189,7 @@ long CINEMASUN::ProcessMessage(LPBYTE pData)
 void CINEMASUN::Apply()
 {
     long coordinatorHandle = (long)m_api->FindEntityByName(g_coordinatorType, g_coordinatorClass);
-    COORDINATOR_API *coordinator = (COORDINATOR_API *)m_api->GetEntity(coordinatorHandle);
+    COORDINATOR *coordinator = (COORDINATOR *)m_api->GetEntity(coordinatorHandle);
     if (!coordinator)
         return;
 

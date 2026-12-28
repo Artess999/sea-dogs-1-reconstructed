@@ -75,7 +75,7 @@ BOOL FLAG::Init(void *api)
     m_coordinator = 0;
     long coordinatorLink = (long)m_api->FindEntityByName("coordinator", "coordinator");
     if (coordinatorLink >= 0)
-        m_coordinator = (COORDINATOR_API *)m_api->GetEntity((dword)coordinatorLink);
+        m_coordinator = (COORDINATOR *)m_api->GetEntity((dword)coordinatorLink);
 
     m_length = 0.05f;
     {

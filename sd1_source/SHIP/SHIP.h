@@ -24,6 +24,7 @@
 #include "service.h"
 #include "sound_api.h"
 #include "engine_views.h"
+#include "coordinator.h"
 #include "ui_globals.h"
 
 // ---------------------------------------------------------------------------
@@ -34,7 +35,7 @@ CVECTOR *__fastcall VecDivide(CVECTOR *out, const CVECTOR *in, float scale);
 
 // ---------------------------------------------------------------------------
 // Engine interfaces used by SHIP.  VAPI/SERVICE carry the base layout; the
-// shared SERVICE/SOUND_API/COORDINATOR_API/SEA_API views name the slots the
+// shared SERVICE/SOUND_API/COORDINATOR/SEA_API views name the slots the
 // module actually calls.
 // ---------------------------------------------------------------------------
 
@@ -269,7 +270,7 @@ public:
     float m_baseTurnDrag;         // +0x48B8
     dword m_damageTimer;          // +0x48BC
     dword unk_48C0;               // +0x48C0
-    COORDINATOR_API *m_coordinator;  // +0x48C4
+    COORDINATOR *m_coordinator;   // +0x48C4
     byte m_steerRight;            // +0x48C8 steer input +1 while held
     byte m_steerLeft;             // +0x48C9 steer input -1 while held
     byte unk_48CA[2];             // +0x48CA .. +0x48CB
