@@ -84,7 +84,7 @@ extern WORLD_DATA *g_menuWorld;
 
 extern UI_WINDOW_BASE *g_screenWindows[7];
 
-extern dword g_pendingScreen;
+extern int g_pendingScreen;
 extern dword g_defaultFaceImage;
 extern dword g_playerExperience;
 extern void *g_gameObject;

@@ -17,7 +17,7 @@ dword g_priceModifier = 0;
 dword g_whiteOverlayImage = 0;
 dword g_tradeSkillBonus = 0;
 dword g_fleetCount = 0;
-dword g_activeScreen = 0;
+int g_activeScreen = 0;
 
 dword g_frameImages[32][8] = {0};
 float g_uiScaleX = 0.0f;
@@ -80,7 +80,7 @@ dword g_trackedSurfaceCount = 0;
 word g_pathPrefixWordA = 0;
 word g_pathPrefixWordB = 0;
 
-dword g_draggedSurface = 0xFFFFFFFF;
+int g_draggedSurface = -1;
 dword g_dragOffsetX = 3000;
 dword g_dragOffsetY = 3000;
 float g_scaleX = 1.0f;

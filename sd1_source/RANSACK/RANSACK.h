@@ -50,8 +50,8 @@ class RansackTransfer;
 extern RansackPath *g_ransackPath;
 extern FONT *g_ransackFont;
 
-extern dword g_ownShipIndex;
-extern dword g_targetShipIndex;
+extern int g_ownShipIndex;
+extern int g_targetShipIndex;
 extern dword g_playerRankNum;
 extern dword g_clearTargetHullOnExit;
 extern dword g_backgroundImage;

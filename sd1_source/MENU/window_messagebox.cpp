@@ -22,7 +22,7 @@
 MessageBoxWindow::MessageBoxWindow()
 {
     m_ui2d = 0;
-    m_backgroundImage = 0xFFFFFFFF;
+    m_backgroundImage = -1;
 }
 
 // ref 0x100081E0
@@ -34,7 +34,7 @@ MessageBoxWindow::~MessageBoxWindow()
         d->~UI_2D();
         operator delete(d);
     }
-    if ((int)m_backgroundImage >= 0)
+    if (m_backgroundImage >= 0)
         g_api2d->ReleaseSprite(m_backgroundImage);
 }
 

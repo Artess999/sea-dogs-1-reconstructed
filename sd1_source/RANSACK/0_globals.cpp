@@ -14,9 +14,9 @@ API2D *g_renderer = 0;
 // Suffix rows used by 0x10003E40; reference layout is four 20-byte records
 // ending at g_requestedScreen (0x10018210).
 char RansackButtonSuffixes[4][20] = {"-nor", "-hi", "-down", "-dis"};
-dword g_requestedScreen = 0xFFFFFFFF;
-dword g_ownShipIndex = 0xFFFFFFFF;
-dword g_targetShipIndex = 0xFFFFFFFF;
+int g_requestedScreen = -1;
+int g_ownShipIndex = -1;
+int g_targetShipIndex = -1;
 dword g_playerRankNum = 2;
 dword g_clearTargetHullOnExit = 1;
 dword g_backgroundImage = 0xFFFFFFFF;
@@ -33,7 +33,7 @@ dword g_shadowImage = 0;
 dword g_whiteImage = 0;
 WORLD_DATA *g_worldData = 0;
 
-dword g_activeScreen = 0;
+int g_activeScreen = 0;
 dword g_frameImages[32][8] = {0};
 float g_uiScaleX = 0.0f;
 float g_uiScaleY = 0.0f;

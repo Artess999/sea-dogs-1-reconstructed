@@ -70,7 +70,7 @@ BOOL RansackEntity::Init(void *api)
 
     m_flags = 1;
     g_mainSurface = -1;
-    m_cursorImage = 0xFFFFFFFF;
+    m_cursorImage = -1;
 
     int screen[2];
     g_api->GetScreenSize(screen);
@@ -103,7 +103,7 @@ BOOL RansackEntity::Init(void *api)
 
     g_ransackPath = new RansackPath(Buffer, g_emptyPathDir, g_gameInfo->language);
     g_ransackPath->ReadKey(g_strCommon, g_strPath, g_pathPrefix);
-    m_cursorImage = (dword)RansackLoadImage(g_ransackPath->GetKey(g_strCommon_2, g_strCursor), g_pathPrefix);
+    m_cursorImage = RansackLoadImage(g_ransackPath->GetKey(g_strCommon_2, g_strCursor), g_pathPrefix);
 
     g_worldData = new WORLD_DATA;
     g_worldData->CheckAll();
@@ -128,7 +128,7 @@ BOOL RansackEntity::Init(void *api)
     g_screenSwitchPending = 1;
     g_screenWindows[1] = g_shipExchangeWindow;
     g_screenWindows[0] = g_transferWindow;
-    g_activeScreen = 0xFFFFFFFF;
+    g_activeScreen = -1;
     g_requestedScreen = 0;
 
     for (int row = 0; row < 32; ++row)
@@ -179,9 +179,9 @@ int __fastcall RansackSwitchScreen(int index)
 {
     if (index >= 0)
     {
-        int active = (int)g_activeScreen;
+        int active = g_activeScreen;
         g_screenSwitchPending = 1;
-        g_requestedScreen = (dword)index;
+        g_requestedScreen = index;
         if (active >= 0)
             return static_cast<UI_WINDOW_BASE *>(g_screenWindows[g_activeScreen])->Activate();
     }
@@ -220,8 +220,8 @@ long RansackEntity::Execute(dword delta)
         g_playerRankNum = (dword)player->m_profile.m_rankNum;
         g_crewCurPtr = &player->m_ship.m_crewCur;
 
-        g_ownShipIndex = (dword)RansackFindShipIndex(player);
-        g_targetShipIndex = (dword)RansackFindShipIndex(g_targetShip);
+        g_ownShipIndex = RansackFindShipIndex(player);
+        g_targetShipIndex = RansackFindShipIndex(g_targetShip);
     }
 
     if (g_requestedScreen == 15)
@@ -234,9 +234,9 @@ long RansackEntity::Execute(dword delta)
 
     if (g_screenSwitchPending)
     {
-        if ((int)g_activeScreen < 0 || static_cast<UI_WINDOW_BASE *>(g_screenWindows[g_activeScreen])->m_active)
+        if (g_activeScreen < 0 || static_cast<UI_WINDOW_BASE *>(g_screenWindows[g_activeScreen])->m_active)
         {
-            if ((int)g_activeScreen >= 0)
+            if (g_activeScreen >= 0)
                 g_uiManager.Remove(g_screenWindows[g_activeScreen]);
             g_uiManager.Add(g_screenWindows[g_requestedScreen]);
             g_screenSwitchPending = 0;
@@ -297,7 +297,7 @@ long RansackEntity::ProcessMessage(LPBYTE pData)
             g_api->SetupCursor(1, 0);
             g_screenSwitchPending = 1;
             g_requestedScreen = 0;
-            if ((int)g_activeScreen >= 0)
+            if (g_activeScreen >= 0)
                 static_cast<UI_WINDOW_BASE *>(g_screenWindows[g_activeScreen])->Activate();
             (reinterpret_cast<RANSACK_TRANSFER_OVERLAY *>(g_transferWindow))->m_showFoundFlag = 1;
             break;

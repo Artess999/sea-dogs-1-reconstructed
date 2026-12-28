@@ -54,7 +54,7 @@ int __fastcall RequestScreenSwitch(int screenIndex)
     {
         g_screenSwitchPending = 1;
         g_pendingScreen = screenIndex;
-        if ((int)g_currentScreen >= 0)
+        if (g_currentScreen >= 0)
             return g_screenWindows[g_currentScreen]->Activate();
     }
 }

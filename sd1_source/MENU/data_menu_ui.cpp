@@ -16,4 +16,4 @@ double g_iconPaddingScale = 1.2;
 char MenuButtonSuffixes[4][20] = {"-nor", "-hi", "-down", "-dis"};
 
 // Reference 0x1001B7B0: pending screen id, stored after the suffix block.
-dword g_pendingScreen = 0xFFFFFFFF;
+int g_pendingScreen = -1;

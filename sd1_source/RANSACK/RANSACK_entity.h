@@ -35,7 +35,7 @@ public:
     byte pad_010[0x40];      // +0x10 .. +0x4F
     PLAYER *m_ship;          // +0x50 game player/ship object
     byte pad_054[0x30];      // +0x54 .. +0x83
-    dword m_cursorImage;     // +0x84
+    int m_cursorImage;       // +0x84
     dword unk_88;            // +0x88 passed to API v69 on destruction
 };
 

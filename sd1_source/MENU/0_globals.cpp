@@ -41,7 +41,7 @@ dword g_keyCaptureFlag = 0;
 dword g_textShadowImage = 0;
 dword g_whiteOverlayImage = 0;
 
-dword g_draggedSurface = 0xFFFFFFFF;
+int g_draggedSurface = -1;
 dword g_dragOffsetX = 3000;
 dword g_dragOffsetY = 3000;
 dword g_helperTargetSurface = 0xFFFFFFFF;

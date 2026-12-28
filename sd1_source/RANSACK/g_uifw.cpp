@@ -726,7 +726,7 @@ int __fastcall RansackDrawTextBlock(CEdit *panel, UI_DIALOG_WINDOW *window)
     TEXT_LINE *line;
 
     window->m_redraw = 1;
-    RansackBlitScaled((int)window->m_screenSurface, (int)window->m_backgroundSurface, &panel->m_rect, 0, 0, 0);
+    RansackBlitScaled(window->m_screenSurface, window->m_backgroundSurface, &panel->m_rect, 0, 0, 0);
 
     fontId = g_ransackFont->GetFont(panel->m_fontName, panel->m_fontSize);
     lineCount = panel->m_lineCount;
@@ -765,7 +765,7 @@ int __fastcall RansackDrawTextBlock(CEdit *panel, UI_DIALOG_WINDOW *window)
                         strcpy(destination, destination + 1);
                     }
                     lineY = top + centerY + panel->m_lineHeight * (lineIndex - panel->m_topLine);
-                    RansackDrawText(g_ransackFont, panel->m_fontName, panel->m_fontSize, (int)window->m_screenSurface,
+                    RansackDrawText(g_ransackFont, panel->m_fontName, panel->m_fontSize, window->m_screenSurface,
                                     panel->m_rect.left, lineY, 0, 1, panel->m_color, g_strFormatStr_3, destination);
                 }
                 else
@@ -819,9 +819,8 @@ int __fastcall RansackDrawTextBlock(CEdit *panel, UI_DIALOG_WINDOW *window)
                         word[wordLength] = 0;
                         lineY = top + centerY + panel->m_lineHeight * (lineIndex - panel->m_topLine);
                         x = (int)((double)panel->m_rect.left + (double)offset);
-                        RansackDrawText(g_ransackFont, panel->m_fontName, panel->m_fontSize,
-                                        (int)window->m_screenSurface, x, lineY, 0, 1, panel->m_color, g_strFormatStr_4,
-                                        word);
+                        RansackDrawText(g_ransackFont, panel->m_fontName, panel->m_fontSize, window->m_screenSurface, x,
+                                        lineY, 0, 1, panel->m_color, g_strFormatStr_4, word);
                         offset = (float)wordWidths[wordIndex] + spacing + offset;
                     }
                 }

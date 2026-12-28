@@ -29,7 +29,7 @@ public:
     int m_buttonCount;             // +0x988 active button count
     UI_2D *m_ui2d;                 // +0x98C overlay manager
     CEdit *m_editControl;          // +0x990 dialog text panel
-    dword m_backgroundImage;       // +0x994 dialog background image handle
+    int m_backgroundImage;         // +0x994 dialog background image handle
     RECT m_frameRect;              // +0x998 .. +0x9A7 "fon_rect" dialog frame
     dword m_callbackData;          // +0x9A8 first callback argument
     dword m_dialogFlags;           // +0x9AC button/flag mask

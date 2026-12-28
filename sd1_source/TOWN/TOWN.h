@@ -137,7 +137,7 @@ extern LOCALIZED_PATH *g_townPath;
 extern FONT *g_townFont;
 extern WORLD_DATA *g_worldData;
 
-extern dword g_shipIndex;
+extern int g_shipIndex;
 extern dword g_priceModifier;
 extern dword g_tradeSkillBonus;
 extern dword g_fleetCount;

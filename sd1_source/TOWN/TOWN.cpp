@@ -24,7 +24,7 @@ public:
     byte pad_010[0x40];   // +0x10 .. +0x4F
     void *m_ship;         // +0x50
     byte pad_054[0x30];   // +0x54 .. +0x83
-    dword m_cursorImage;  // +0x84
+    int m_cursorImage;    // +0x84
 };
 
 __declspec(dllexport) Entity *__cdecl CreateEntity(char *)
@@ -75,7 +75,7 @@ BOOL TOWN::Init(void *apiArg)
     g_api->SetWatcher(1, m_id, 0);
     m_flags = 1;
     g_mainSurface = -1;
-    m_cursorImage = 0xFFFFFFFF;
+    m_cursorImage = -1;
 
     int screen[2];
     g_api->GetScreenSize(screen);
@@ -108,7 +108,7 @@ BOOL TOWN::Init(void *apiArg)
 
     g_townPath = new LOCALIZED_PATH(Buffer, g_emptyPathDir, g_gameInfo->language);
     g_townPath->ReadKey(g_strCommon_5, g_strPath, g_pathPrefix);
-    m_cursorImage = (dword)TWN_LoadImage(g_townPath->GetKey(g_strCommon_6, g_strCursor), g_pathPrefix);
+    m_cursorImage = TWN_LoadImage(g_townPath->GetKey(g_strCommon_6, g_strCursor), g_pathPrefix);
 
     g_worldData = new WORLD_DATA;
     g_worldData->CheckAll();
@@ -120,7 +120,7 @@ BOOL TOWN::Init(void *apiArg)
     g_shipyardWindow = new TWN_SHIPYARD;
     g_dialogWindow = new UI_DIALOG_WINDOW;
 
-    g_activeScreen = 0xFFFFFFFF;
+    g_activeScreen = -1;
     g_screenSwitchPending = 1;
     g_requestedScreen = 1;
     g_screenWindows[1] = static_cast<TWN_TRADE *>(g_tradeWindow);
@@ -242,7 +242,7 @@ long TOWN::Execute(dword delta)
         g_shipRankNumPtr = &g_playerShip->m_profile.m_rankNum;
         g_crewCurPtr = &g_playerShip->m_ship.m_crewCur;
 
-        g_shipIndex = static_cast<dword>(TWN_FindShipIndexLocal(g_playerShip));
+        g_shipIndex = TWN_FindShipIndexLocal(g_playerShip);
         g_fleetShips[0] = g_playerShip;
         g_fleetCount = 1;
         for (int i = 0; i < 7; ++i)
@@ -257,9 +257,9 @@ long TOWN::Execute(dword delta)
 
     if (g_screenSwitchPending)
     {
-        if ((int)g_activeScreen < 0 || g_screenWindows[g_activeScreen]->m_active)
+        if (g_activeScreen < 0 || g_screenWindows[g_activeScreen]->m_active)
         {
-            if ((int)g_activeScreen >= 0)
+            if (g_activeScreen >= 0)
                 g_uiManager.Remove(g_screenWindows[g_activeScreen]);
             g_uiManager.Add(g_screenWindows[g_requestedScreen]);
             g_screenSwitchPending = 0;
@@ -323,14 +323,14 @@ long TOWN::ProcessMessage(LPBYTE pData)
             {
                 g_screenSwitchPending = 1;
                 g_requestedScreen = 1;
-                if ((int)g_activeScreen >= 0)
+                if (g_activeScreen >= 0)
                     g_screenWindows[g_activeScreen]->Activate();
             }
             else if (!_strcmpi(message, g_strShipyard))
             {
                 g_screenSwitchPending = 1;
                 g_requestedScreen = 2;
-                if ((int)g_activeScreen >= 0)
+                if (g_activeScreen >= 0)
                     g_screenWindows[g_activeScreen]->Activate();
             }
             break;
@@ -338,7 +338,7 @@ long TOWN::ProcessMessage(LPBYTE pData)
         case 23:
             g_soundApi->SetMasterVolume(1.0f);
             g_playerShip = 0;
-            if ((int)g_activeScreen >= 0)
+            if (g_activeScreen >= 0)
             {
                 if (g_activeScreen == 15)
                 {
@@ -373,8 +373,8 @@ int __fastcall TWN_SwitchScreen(int index)
             return (int)VAPI_SEND_MESSAGE_OF(g_dispatch)(g_dispatch, 3002, 5, 0, 0);
         }
         g_screenSwitchPending = 1;
-        g_requestedScreen = (dword)index;
-        if ((int)g_activeScreen >= 0)
+        g_requestedScreen = index;
+        if (g_activeScreen >= 0)
             return g_screenWindows[g_activeScreen]->Activate();
     }
 }

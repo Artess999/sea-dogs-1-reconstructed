@@ -722,7 +722,7 @@ int __fastcall TWN_DrawTextBlock(CEdit *panel, UI_DIALOG_WINDOW *window)
     TEXT_LINE *line;
 
     window->m_redraw = 1;
-    TWN_BlitScaled((int)window->m_screenSurface, (int)window->m_backgroundSurface, &panel->m_rect, 0, 0, 0);
+    TWN_BlitScaled(window->m_screenSurface, window->m_backgroundSurface, &panel->m_rect, 0, 0, 0);
 
     fontId = g_townFont->GetFont(panel->m_fontName, panel->m_fontSize);
     lineCount = panel->m_lineCount;
@@ -761,7 +761,7 @@ int __fastcall TWN_DrawTextBlock(CEdit *panel, UI_DIALOG_WINDOW *window)
                         strcpy(destination, destination + 1);
                     }
                     lineY = top + centerY + panel->m_lineHeight * (lineIndex - panel->m_topLine);
-                    TWN_DrawText(g_townFont, panel->m_fontName, panel->m_fontSize, (int)window->m_screenSurface,
+                    TWN_DrawText(g_townFont, panel->m_fontName, panel->m_fontSize, window->m_screenSurface,
                                  panel->m_rect.left, lineY, 0, 1, panel->m_color, g_strFormatStr_15, destination);
                 }
                 else
@@ -815,7 +815,7 @@ int __fastcall TWN_DrawTextBlock(CEdit *panel, UI_DIALOG_WINDOW *window)
                         word[wordLength] = 0;
                         lineY = top + centerY + panel->m_lineHeight * (lineIndex - panel->m_topLine);
                         x = (int)((double)panel->m_rect.left + (double)offset);
-                        TWN_DrawText(g_townFont, panel->m_fontName, panel->m_fontSize, (int)window->m_screenSurface, x,
+                        TWN_DrawText(g_townFont, panel->m_fontName, panel->m_fontSize, window->m_screenSurface, x,
                                      lineY, 0, 1, panel->m_color, g_strFormatStr_16, word);
                         offset = (float)wordWidths[wordIndex] + spacing + offset;
                     }

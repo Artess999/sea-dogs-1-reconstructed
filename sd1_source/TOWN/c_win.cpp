@@ -6,7 +6,7 @@
 
 UI_DIALOG_WINDOW::UI_DIALOG_WINDOW()
 {
-    m_frameImage = 0xFFFFFFFF;
+    m_frameImage = -1;
     m_ui2d = 0;
 }
 
@@ -27,7 +27,7 @@ UI_DIALOG_WINDOW::~UI_DIALOG_WINDOW()
         ui2d->~UI_2D();
         operator delete(ui2d);
     }
-    if ((int)m_frameImage >= 0)
+    if (m_frameImage >= 0)
         g_api2d->ReleaseSprite(m_frameImage);
 }
 
@@ -43,7 +43,7 @@ void UI_DIALOG_WINDOW::Create()
     m_backgroundSurface = TWN_CreateSurface(&m_screenRect);
     m_modal = 1;
     g_townPath->GetRectKey(g_strMessageBox_2, g_strFonRect, reinterpret_cast<int *>(&m_frame), g_uiScaleX, g_uiScaleY);
-    m_editControl = (CEdit *)TWN_CreateText(g_strMessageBox_3, g_strEditText, (int)m_backgroundSurface, 1,
+    m_editControl = (CEdit *)TWN_CreateText(g_strMessageBox_3, g_strEditText, m_backgroundSurface, 1,
                                             (int)TWN_WindowEditNotify, (int)this, m_ui2d);
     TWN_CreateButton(g_strMessageBox_4, g_strLbYes, -1, 0, 0, 15, (int)TWN_WindowButtonNotify, (int)this,
                      reinterpret_cast<char *>(&m_slots[0]), m_ui2d);

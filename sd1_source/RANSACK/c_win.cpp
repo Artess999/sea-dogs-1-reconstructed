@@ -16,7 +16,7 @@
 // 0x10001610
 UI_DIALOG_WINDOW::UI_DIALOG_WINDOW()
 {
-    m_frameImage = 0xFFFFFFFF;
+    m_frameImage = -1;
     m_ui2d = 0;
 }
 
@@ -40,7 +40,7 @@ UI_DIALOG_WINDOW::~UI_DIALOG_WINDOW()
         d->~UI_2D();
         operator delete(d);
     }
-    if ((int)m_frameImage >= 0)
+    if (m_frameImage >= 0)
         g_api2d->ReleaseSprite(m_frameImage);
 }
 
@@ -57,7 +57,7 @@ void UI_DIALOG_WINDOW::Create()
     m_backgroundSurface = RansackCreateSurface(&m_screenRect);
     m_modal = 1;
     g_ransackPath->GetRectKey(g_strMessageBox_2, g_strFonRect, m_frame, g_uiScaleX, g_uiScaleY);
-    m_editControl = (CEdit *)RansackCreateText(g_strMessageBox_3, g_strEditText, (int)m_backgroundSurface, 1,
+    m_editControl = (CEdit *)RansackCreateText(g_strMessageBox_3, g_strEditText, m_backgroundSurface, 1,
                                                (int)RansackWindowEditNotify, (int)this, m_ui2d);
     RansackCreateButton(g_strMessageBox_4, g_strLbYes, -1, 0, 0, 15, (int)RansackWindowButtonNotify, (int)this,
                         reinterpret_cast<char *>(&m_slots[0]), m_ui2d);

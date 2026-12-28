@@ -737,7 +737,7 @@ int UI_MANAGER::Update()
     {
         UI_WINDOW_BASE *w = static_cast<UI_WINDOW_BASE *>(this->m_widgets[i]);
         RECT rc = w->m_screenRect;
-        OffsetRect(&rc, (int)w->m_offsetX, (int)w->m_offsetY);
+        OffsetRect(&rc, w->m_offsetX, w->m_offsetY);
         if (PtInRect(&rc, pt))
         {
             if (i >= 0)
@@ -771,7 +771,7 @@ int UI_MANAGER::MouseMove(int delta)
         }
         UI_WINDOW_BASE *w = static_cast<UI_WINDOW_BASE *>(this->m_widgets[target]);
         RECT rc = w->m_screenRect;
-        OffsetRect(&rc, (int)w->m_offsetX, (int)w->m_offsetY);
+        OffsetRect(&rc, w->m_offsetX, w->m_offsetY);
         if (PtInRect(&rc, pt) || static_cast<UI_WINDOW_BASE *>(this->m_widgets[target])->m_modal)
             break;
         ++target;
@@ -844,7 +844,7 @@ int UI_MANAGER::Dispatch(int event, int wParam, int lParam)
             }
             UI_WINDOW_BASE *w = static_cast<UI_WINDOW_BASE *>(this->m_widgets[index]);
             RECT rc = w->m_screenRect;
-            OffsetRect(&rc, (int)w->m_offsetX, (int)w->m_offsetY);
+            OffsetRect(&rc, w->m_offsetX, w->m_offsetY);
             if (PtInRect(&rc, pt) || static_cast<UI_WINDOW_BASE *>(this->m_widgets[index])->m_modal)
                 break;
             ++index;
@@ -880,7 +880,7 @@ int UI_MANAGER::Dispatch(int event, int wParam, int lParam)
                 }
                 UI_WINDOW_BASE *w = static_cast<UI_WINDOW_BASE *>(this->m_widgets[index]);
                 RECT rc = w->m_screenRect;
-                OffsetRect(&rc, (int)w->m_offsetX, (int)w->m_offsetY);
+                OffsetRect(&rc, w->m_offsetX, w->m_offsetY);
                 if (PtInRect(&rc, pt) || static_cast<UI_WINDOW_BASE *>(this->m_widgets[index])->m_modal)
                     break;
                 ++index;
@@ -897,7 +897,7 @@ int UI_MANAGER::Dispatch(int event, int wParam, int lParam)
                 }
                 UI_WINDOW_BASE *w = static_cast<UI_WINDOW_BASE *>(this->m_widgets[index]);
                 RECT rc = w->m_screenRect;
-                OffsetRect(&rc, (int)w->m_offsetX, (int)w->m_offsetY);
+                OffsetRect(&rc, w->m_offsetX, w->m_offsetY);
                 if (PtInRect(&rc, pt) || static_cast<UI_WINDOW_BASE *>(this->m_widgets[index])->m_modal)
                     break;
                 ++index;

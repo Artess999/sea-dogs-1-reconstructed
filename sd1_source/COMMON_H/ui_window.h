@@ -15,8 +15,8 @@ public:
     {
         m_active = 1;
         m_created = 0;
-        m_backgroundSurface = 0xFFFFFFFF;
-        m_screenSurface = 0xFFFFFFFF;
+        m_backgroundSurface = -1;
+        m_screenSurface = -1;
         m_redraw = 1;
         unk_040 = 0;
         m_canBringToFront = 0;
@@ -39,13 +39,13 @@ public:
     {
     }  // slot 9
 
-    dword m_backgroundSurface;  // +0x04
-    dword m_screenSurface;      // +0x08
+    int m_backgroundSurface;    // +0x04
+    int m_screenSurface;        // +0x08
     dword unk_00C;              // +0x0C
     dword m_created;            // +0x10
     dword m_active;             // +0x14
-    dword m_offsetX;            // +0x18
-    dword m_offsetY;            // +0x1C
+    int m_offsetX;              // +0x18
+    int m_offsetY;              // +0x1C
     dword unk_020;              // +0x20
     dword unk_024;              // +0x24
     dword unk_028;              // +0x28
@@ -121,7 +121,7 @@ public:
     int m_buttonCount;          // +0x988 active button count
     UI_2D *m_ui2d;              // +0x98C
     CEdit *m_editControl;       // +0x990 dialog text control
-    dword m_frameImage;         // +0x994 created image handle (-1)
+    int m_frameImage;           // +0x994 created image handle (-1)
 
     union
     {

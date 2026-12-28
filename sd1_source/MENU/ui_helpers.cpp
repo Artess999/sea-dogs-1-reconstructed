@@ -41,7 +41,7 @@ void DrawDraggedImage()
 {
     RECT src;
     RECT dst;
-    dword surface = g_draggedSurface;
+    int surface = g_draggedSurface;
     int offsetY = (int)g_dragOffsetY;
     int dx = (int)g_dragOffsetX;
     if ((int)surface >= 0)
@@ -79,7 +79,7 @@ void FreeMenuHelpers()
         if ((int)g_trackedSurfaces[i] >= 0)
             g_helperApi2d->ReleaseSprite(g_trackedSurfaces[i]);
     }
-    if ((int)g_draggedSurface >= 0)
+    if (g_draggedSurface >= 0)
         g_helperApi2d->ReleaseSprite(g_draggedSurface);
     g_trackedSurfaceCount = 0;
 }

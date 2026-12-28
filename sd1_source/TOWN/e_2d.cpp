@@ -334,7 +334,7 @@ int TWN_BlitBackground()
 {
     RECT src;
     RECT dst;
-    int surface = (int)g_draggedSurface;
+    int surface = g_draggedSurface;
     int dy = (int)g_dragOffsetY;
     int dx = (int)g_dragOffsetX;
     if (surface >= 0)
@@ -371,7 +371,7 @@ void TWN_ReleaseSurfaces()
         if ((int)g_trackedSurfaces[i] >= 0)
             g_renderer->ReleaseSprite(g_trackedSurfaces[i]);
     }
-    if ((int)g_draggedSurface >= 0)
+    if (g_draggedSurface >= 0)
         g_renderer->ReleaseSprite(g_draggedSurface);
     g_trackedSurfaceCount = 0;
 }
@@ -702,7 +702,7 @@ int UI_MANAGER::Update()
     {
         UI_WINDOW_BASE *w = static_cast<UI_WINDOW_BASE *>(this->m_widgets[i]);
         RECT rc = w->m_screenRect;
-        OffsetRect(&rc, (int)w->m_offsetX, (int)w->m_offsetY);
+        OffsetRect(&rc, w->m_offsetX, w->m_offsetY);
         if (PtInRect(&rc, pt))
         {
             target = i;
@@ -737,7 +737,7 @@ int UI_MANAGER::MouseMove(int delta)
         }
         UI_WINDOW_BASE *w = static_cast<UI_WINDOW_BASE *>(this->m_widgets[target]);
         RECT rc = w->m_screenRect;
-        OffsetRect(&rc, (int)w->m_offsetX, (int)w->m_offsetY);
+        OffsetRect(&rc, w->m_offsetX, w->m_offsetY);
         if (PtInRect(&rc, pt) || static_cast<UI_WINDOW_BASE *>(this->m_widgets[target])->m_modal)
             break;
         ++target;
@@ -810,7 +810,7 @@ int UI_MANAGER::Dispatch(int event, int wParam, int lParam)
             }
             UI_WINDOW_BASE *w = static_cast<UI_WINDOW_BASE *>(this->m_widgets[index]);
             RECT rc = w->m_screenRect;
-            OffsetRect(&rc, (int)w->m_offsetX, (int)w->m_offsetY);
+            OffsetRect(&rc, w->m_offsetX, w->m_offsetY);
             if (PtInRect(&rc, pt) || static_cast<UI_WINDOW_BASE *>(this->m_widgets[index])->m_modal)
                 break;
             ++index;
@@ -846,7 +846,7 @@ int UI_MANAGER::Dispatch(int event, int wParam, int lParam)
                 }
                 UI_WINDOW_BASE *w = static_cast<UI_WINDOW_BASE *>(this->m_widgets[index]);
                 RECT rc = w->m_screenRect;
-                OffsetRect(&rc, (int)w->m_offsetX, (int)w->m_offsetY);
+                OffsetRect(&rc, w->m_offsetX, w->m_offsetY);
                 if (PtInRect(&rc, pt) || static_cast<UI_WINDOW_BASE *>(this->m_widgets[index])->m_modal)
                     break;
                 ++index;
@@ -863,7 +863,7 @@ int UI_MANAGER::Dispatch(int event, int wParam, int lParam)
                 }
                 UI_WINDOW_BASE *w = static_cast<UI_WINDOW_BASE *>(this->m_widgets[index]);
                 RECT rc = w->m_screenRect;
-                OffsetRect(&rc, (int)w->m_offsetX, (int)w->m_offsetY);
+                OffsetRect(&rc, w->m_offsetX, w->m_offsetY);
                 if (PtInRect(&rc, pt) || static_cast<UI_WINDOW_BASE *>(this->m_widgets[index])->m_modal)
                     break;
                 ++index;

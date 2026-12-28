@@ -85,7 +85,7 @@ BOOL MenuEntity::Init(void *api)
 
     m_flags = 1;
     g_primarySurface = 0xFFFFFFFF;
-    m_cursorImage = 0xFFFFFFFF;
+    m_cursorImage = -1;
 
     int screenSize[2];
     g_vapi->GetScreenSize(screenSize);
@@ -121,7 +121,7 @@ BOOL MenuEntity::Init(void *api)
 
     g_menuPath = new LOCALIZED_PATH(Buffer, g_menuExtraDir, g_gameInfo->language);
     g_menuPath->ReadKey(g_strCommon, g_strPath, g_pathPrefix);
-    m_cursorImage = (dword)LoadImageCached(g_menuPath->GetKey(g_strCommon_2, g_strCursor), g_pathPrefix);
+    m_cursorImage = LoadImageCached(g_menuPath->GetKey(g_strCommon_2, g_strCursor), g_pathPrefix);
 
     g_menuWorld = new WORLD_DATA;
     g_menuWorld->CheckAll();
@@ -194,13 +194,13 @@ long MenuEntity::Execute(dword delta)
     if (g_screenSwitchPending)
     {
         bool switchScreen = false;
-        if ((int)g_currentScreen < 0)
+        if (g_currentScreen < 0)
         {
             switchScreen = true;
         }
         else
         {
-            UI_WINDOW_BASE *oldWindow = g_screenWindows[(int)g_currentScreen];
+            UI_WINDOW_BASE *oldWindow = g_screenWindows[g_currentScreen];
             if (oldWindow->m_active)
             {
                 g_uiManager.Remove(oldWindow);
@@ -210,7 +210,7 @@ long MenuEntity::Execute(dword delta)
 
         if (switchScreen)
         {
-            g_uiManager.Add(g_screenWindows[(int)g_pendingScreen]);
+            g_uiManager.Add(g_screenWindows[g_pendingScreen]);
             g_screenSwitchPending = 0;
             g_currentScreen = g_pendingScreen;
         }
@@ -268,11 +268,11 @@ long MenuEntity::ProcessMessage(LPBYTE pData)
         g_gameObject = 0;
         VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 517, 5, 0, g_strSll, strlen(g_strMain_2) + 1, g_strMain,
                                              10, 600);
-        if ((int)g_pendingScreen >= 0)
+        if (g_pendingScreen >= 0)
         {
             g_screenSwitchPending = 1;
-            if ((int)g_currentScreen >= 0)
-                g_screenWindows[(int)g_currentScreen]->Activate();
+            if (g_currentScreen >= 0)
+                g_screenWindows[g_currentScreen]->Activate();
         }
         g_vapi->SetupCursor(1, 0);
     }
