@@ -15,10 +15,10 @@ int LCORE::WriteChunk(HANDLE hSaveFile, const char *fileName)
         return 0;
     dword nameLen = (dword)strlen(fileName) + 1;
     HANDLE h = CreateFileA(fileName, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
-    if (h == (HANDLE)-1)
+    if (h == INVALID_HANDLE_VALUE)
         return 0;
     dword fileSize = GetFileSize(h, 0);
-    if (fileSize == 0xFFFFFFFF)
+    if (fileSize == INVALID_FILE_SIZE)
         return 0;
     void *buf = malloc(fileSize);
     if (!buf)
@@ -67,7 +67,7 @@ int LCORE::ReadChunk(HANDLE hFile)
     if (!ReadFile(hFile, buf, fileSize, &read, 0))
         goto fail;
     h = CreateFileA(fileName, 0x40000000u, 1u, 0, 2u, 0x80u, 0);
-    if (h == (HANDLE)-1)
+    if (h == INVALID_HANDLE_VALUE)
         goto fail;
     WriteFile(h, buf, fileSize, &read, 0);
     CloseHandle(h);
@@ -84,10 +84,10 @@ fail:
 int LCORE::CORE_CompressFile(const char *lpFileName, const char *outName)
 {
     HANDLE h = CreateFileA(lpFileName, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
-    if (h == (HANDLE)-1)
+    if (h == INVALID_HANDLE_VALUE)
         return 0;
     dword size = GetFileSize(h, 0);
-    if (size == 0xFFFFFFFF)
+    if (size == INVALID_FILE_SIZE)
     {
         CloseHandle(h);
         return 0;
@@ -110,7 +110,7 @@ int LCORE::CORE_CompressFile(const char *lpFileName, const char *outName)
     }
     CloseHandle(h);
     h = CreateFileA(outName, 0x40000000u, 1u, 0, 2u, 0x80u, 0);
-    if (h == (HANDLE)-1)
+    if (h == INVALID_HANDLE_VALUE)
     {
         free(buf);
         return 0;
@@ -162,10 +162,10 @@ int LCORE::CORE_CompressFile(const char *lpFileName, const char *outName)
 int LCORE::CORE_DecompressFile(const char *lpFileName, const char *outName)
 {
     HANDLE src = CreateFileA(lpFileName, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
-    if (src == (HANDLE)-1)
+    if (src == INVALID_HANDLE_VALUE)
         return 0;
     dword size = GetFileSize(src, 0);
-    if (size == 0xFFFFFFFF)
+    if (size == INVALID_FILE_SIZE)
     {
         CloseHandle(src);
         return 0;
@@ -216,7 +216,7 @@ int LCORE::CORE_DecompressFile(const char *lpFileName, const char *outName)
             }
         }
         HANDLE dst = CreateFileA(outName, 0x40000000u, 1u, 0, 2u, 0x80u, 0);
-        if (dst == (HANDLE)-1)
+        if (dst == INVALID_HANDLE_VALUE)
         {
             free(buf);
             free(out);
@@ -245,7 +245,7 @@ int LCORE::SaveDialogFiles(HANDLE hFile)
     wsprintfA(ExistingFileName, g_dialogFilePatternUpperAlt1);
     HANDLE findHandle = FindFirstFileA(ExistingFileName, &findData);
     dword written;
-    if (findHandle == (HANDLE)-1)
+    if (findHandle == INVALID_HANDLE_VALUE)
     {
         WriteFile(hFile, &count, 4, &written, 0);
         return 0;
@@ -256,7 +256,7 @@ int LCORE::SaveDialogFiles(HANDLE hFile)
     WriteFile(hFile, &count, 4, &written, 0);
     wsprintfA(ExistingFileName, g_dialogFilePatternUpperAlt2);
     HANDLE dialogFindHandle = FindFirstFileA(ExistingFileName, &findData);
-    if (dialogFindHandle == (HANDLE)-1)
+    if (dialogFindHandle == INVALID_HANDLE_VALUE)
         return 0;
     wsprintfA(ExistingFileName, g_dialogFileUpperPathFormatAlt1, findData.cFileName);
     WriteChunk(hFile, ExistingFileName);
@@ -310,7 +310,7 @@ void LCORE::RestoreGameState()
     g_marqueStates[4] = 1;
     wsprintfA(ExistingFileName, g_dialogIniPattern);
     HANDLE findHandle = FindFirstFileA(ExistingFileName, &findData);
-    if (findHandle != (HANDLE)-1)
+    if (findHandle != INVALID_HANDLE_VALUE)
     {
         wsprintfA(ExistingFileName, g_dialogIniPathFormat, findData.cFileName);
         wsprintfA(NewFileName, g_dialogCopyPathFormat, findData.cFileName);
@@ -461,7 +461,7 @@ int LCORE::SaveGame(const char *file)
     }
     memcpy(fileName, g_tempSaveFilePathSave, sizeof(g_tempSaveFilePathSave));
     h = CreateFileA(fileName, 0x40000000u, 1u, 0, 2u, 0x80u, 0);
-    if (h == (HANDLE)-1)
+    if (h == INVALID_HANDLE_VALUE)
         return 0;
     ClearStringTail(m_prevLocation.m_name, 0x40);
     WriteFile(h, &m_prevLocation, 0x48, &written, 0);
@@ -485,7 +485,7 @@ int LCORE::SaveGame(const char *file)
     wsprintfA(ExistingFileName, g_questFilePatternSaveList);
     ClearStringTail(ExistingFileName, 0x100);
     findHandle = FindFirstFileA(ExistingFileName, &findData);
-    if (findHandle == (HANDLE)-1)
+    if (findHandle == INVALID_HANDLE_VALUE)
     {
         questCount = 0;
         WriteFile(h, &questCount, 4, &written, 0);
@@ -507,10 +507,10 @@ int LCORE::SaveGame(const char *file)
             FindNextFileA(findHandle, &findData);
         wsprintfA(ExistingFileName, g_questFileSavePathFormat, findData.cFileName);
         questFile = CreateFileA(ExistingFileName, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
-        if (questFile != (HANDLE)-1)
+        if (questFile != INVALID_HANDLE_VALUE)
         {
             questSize = GetFileSize(questFile, 0);
-            if (questSize == 0xFFFFFFFF)
+            if (questSize == INVALID_FILE_SIZE)
                 questSize = 0;
         }
         else
@@ -785,7 +785,7 @@ int LCORE::LoadGame(const char *file)
     m_cinemaMenu = 0;
     CORE_DecompressFile(file, fileName);
     hFile = CreateFileA(fileName, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
-    if (hFile == (HANDLE)-1)
+    if (hFile == INVALID_HANDLE_VALUE)
         return 0;
     ClearGameData();
     ReadFile(hFile, &m_prevLocation, 0x48, &read, 0);
@@ -892,7 +892,7 @@ int LCORE::LoadGame(const char *file)
             ReadFile(hFile, questBuffer, questSize, &read, 0);
             wsprintfA(ExistingFileName, g_questFileLoadPathFormat, questName);
             questFile = CreateFileA(ExistingFileName, 0x40000000u, 1u, 0, 2u, 0x80u, 0);
-            if (questFile != (HANDLE)-1)
+            if (questFile != INVALID_HANDLE_VALUE)
             {
                 WriteFile(questFile, questBuffer, questSize, &read, 0);
                 CloseHandle(questFile);
@@ -1095,7 +1095,7 @@ void LCORE::GetLocationText(PLAYER_LOCATION *loc, char *out)
     {
         wsprintfA(locationBuffer, g_islandLocationTextFormat, env->language, locationText);
         HANDLE f = CreateFileA(locationBuffer, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
-        if (f != (HANDLE)-1)
+        if (f != INVALID_HANDLE_VALUE)
         {
             dword got;
             int size = (int)GetFileSize(f, 0);

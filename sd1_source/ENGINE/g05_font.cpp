@@ -77,7 +77,7 @@ int ENGINE_FONT_MANAGER::LoadFont(const char *name, const char *fileName)
     }
 
     DWORD fileSize = GetFileSize(file, 0);
-    if (fileSize == 0xFFFFFFFFu)
+    if (fileSize == INVALID_FILE_SIZE)
     {
         CloseHandle(file);
         delete m_fonts[slot];

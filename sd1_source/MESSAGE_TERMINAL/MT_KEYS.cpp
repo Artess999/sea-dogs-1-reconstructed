@@ -15,5 +15,5 @@ dword KEY_TABLE::Find(dword type, dword code)
             return i;
     }
 
-    return 0xFFFFFFFF;
+    return -1;
 }

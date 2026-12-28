@@ -29,7 +29,7 @@ public:
         if ((long)m_listHandle >= 0)
             (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x0C, (dword)m_xwindowsHandle, (dword)m_listHandle, "l", m_listHandle);
 
-        m_api->SetWatcherLimit(0xFFFFFFFF);
+        m_api->SetWatcherLimit(-1);
     }
 
     virtual BOOL Init(void *api);

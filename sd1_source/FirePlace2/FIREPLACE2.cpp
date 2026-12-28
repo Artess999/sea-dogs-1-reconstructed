@@ -220,7 +220,7 @@ long FIREPLACE2::ProcessMessage(LPBYTE pData)
     CVECTOR pos;
 
     if (!pData)
-        return 0xFFFFFFFF;
+        return -1;
 
     head = ((MESSAGE_CURSOR *)pData)->head;
     MESSAGE_CURSOR_PTR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
@@ -287,7 +287,7 @@ long FIREPLACE2::ProcessMessage(LPBYTE pData)
 long FIREPLACE2::Execute(dword delta)
 {
     if (!m_ready)
-        return 0xFFFFFFFF;
+        return -1;
 
     if (!m_realizeToggle)
     {

@@ -263,7 +263,7 @@ UI_2D::UI_2D(VAPI *api, void *cookie)
     m_api = api;
     g_uiApi2d = (API2D *)m_api->GetService(m_api->GetLayerId(), 1);
     g_sound = (SOUND_API *)m_api->GetService(m_api->GetLayerId(), 3);
-    g_dispatchUi = (VAPI_DISPATCH_OBJECT *)m_api->GetCoreInterface(0xFFFFFFFF);
+    g_dispatchUi = (VAPI_DISPATCH_OBJECT *)m_api->GetCoreInterface(-1);
 
     m_active = -1;
     m_widgetCount = 0;

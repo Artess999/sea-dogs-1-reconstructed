@@ -452,7 +452,7 @@ int CORE_SCRIPT::Open(const char *fileName)
     strcpy(m_fileName, fileName);
     wsprintfA(m_fullPath, g_scriptOpenPathFormat, m_basePath, m_fileName);
     HANDLE h = CreateFileA(m_fullPath, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
-    if (h == (HANDLE)-1)
+    if (h == INVALID_HANDLE_VALUE)
         return 0;
     DWORD read;
     if (!ReadFile(h, &unk_00, 0x0Cu, &read, 0))
@@ -476,7 +476,7 @@ BOOL CORE_SCRIPT::LoadRecordAt(int index)
     HANDLE h;
     wsprintfA(m_fullPath, g_scriptRecordPathFormat, m_basePath, m_fileName);
     h = CreateFileA(m_fullPath, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
-    if (h == (HANDLE)-1)
+    if (h == INVALID_HANDLE_VALUE)
         return 0;
     DWORD bytesRead;
     if (!ReadFile(h, header, 0x0Cu, &bytesRead, 0))
@@ -489,7 +489,7 @@ BOOL CORE_SCRIPT::LoadRecordAt(int index)
     {
         wsprintfA(m_fullPath, g_pathJoinFormatAlt2, m_basePath, m_fileName);
         HANDLE f = CreateFileA(m_fullPath, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
-        if (f == (HANDLE)-1)
+        if (f == INVALID_HANDLE_VALUE)
             return 0;
         SetFilePointer(f, 12, 0, 0);
         dword saveData[67];
@@ -559,7 +559,7 @@ int CORE_SCRIPT::LoadRecordByName(char *name)
         goto fail;
     wsprintfA(m_fullPath, g_scriptRecordPathFormat, m_basePath, m_fileName);
     h = CreateFileA(m_fullPath, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
-    if (h == (HANDLE)-1)
+    if (h == INVALID_HANDLE_VALUE)
         goto fail;
     if (!ReadFile(h, header, 0x0Cu, &read, 0))
     {

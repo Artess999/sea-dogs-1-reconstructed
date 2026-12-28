@@ -197,7 +197,7 @@ long FIRE1::ProcessMessage(LPBYTE pData)
     MESSAGE_CURSOR_PTR cursor;
 
     if (!pData)
-        return 0xFFFFFFFF;
+        return -1;
 
     head = ((MESSAGE_CURSOR *)pData)->head;
     cursor.words = &((MESSAGE_CURSOR *)pData)->payload.word.word0;
@@ -270,7 +270,7 @@ long FIRE1::ProcessMessage(LPBYTE pData)
 long FIRE1::Execute(dword delta)
 {
     if (!m_ready)
-        return 0xFFFFFFFF;
+        return -1;
 
     m_deltaAccumulator += delta;
 

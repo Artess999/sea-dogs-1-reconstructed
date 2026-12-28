@@ -176,7 +176,7 @@ long MAN::ProcessMessage(LPBYTE pData)
                 m_isFakel2 = 1;
                 dword fakel2Id = m_api->CreateEntityDefault("fakel2", 5, 0);
                 if ((int)fakel2Id >= 0)
-                    m_api->Send_Message(0x0E, fakel2Id, 0xFFFFFFFF, "l", m_modelId);
+                    m_api->Send_Message(0x0E, fakel2Id, -1, "l", m_modelId);
             }
 
             dword segmentCount = (dword)m_meshService->GetFrameCount(m_model->m_handle);

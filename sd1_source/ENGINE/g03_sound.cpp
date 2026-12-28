@@ -142,7 +142,7 @@ unsigned int CSOUND::PlaySoundByName(const char *name, int position, int flags)
         unsigned int soundIdx = (unsigned short)id;
         int sub = id >> 16;
         m_sounds[soundIdx].m_buffers[sub]->Play(0, 0, (m_sounds[soundIdx].m_flags >> 1) & 1);
-        return (unsigned int)-1;
+        return -1;
     }
 
     int volume = m_defaultSub.m_volume;
@@ -271,7 +271,7 @@ char CSOUND::ControlSound(unsigned int id, char start)
             if (m_sounds[soundIdx].m_buffers[sub])
                 return (char)m_sounds[soundIdx].m_buffers[sub]->Stop();
         }
-        else if (id == (unsigned int)-1)
+        else if (id == -1)
         {
             for (int i = 0; i < 768; ++i)
             {
@@ -307,7 +307,7 @@ void CSOUND::ReleaseSound(unsigned int id)
                 m_sounds[soundIdx].m_flags = 0;
         }
     }
-    else if (id == (unsigned int)-1)
+    else if (id == -1)
     {
         for (int i = 0; i < 768; ++i)
         {

@@ -103,7 +103,7 @@ BOOL WS_BUTTON::Init(void *api)
     m_bg = m_api->CreateEntityDefault("ws_background", 0x40, 0);
     m_10A8 = 0;
 
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, m_bg, 0xFFFFFFFF, "l", 0);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, m_bg, -1, "l", 0);
 
     m_texture = m_service->LoadTextureResource((dword) "sline.tf");
 
@@ -316,7 +316,7 @@ long WS_BUTTON::ProcessMessage(dword msg, dword a, dword b)
 long WS_BUTTON::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
-        return 0xFFFFFFFF;
+        return -1;
 
     MESSAGE_HEAD msg = ((MESSAGE_CURSOR *)pData)->head;
     MESSAGE_CURSOR_PTR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};

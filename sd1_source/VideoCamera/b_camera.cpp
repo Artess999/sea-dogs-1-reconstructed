@@ -152,7 +152,7 @@ BOOL VideoCamera::Init(void *api)
     m_api->UpdateCamera(0, &desc);
 
     m_recording = 0;
-    VIDEO_MODE *mode = (VIDEO_MODE *)m_renderService->GetTextureDesc(0xFFFFFFFF);
+    VIDEO_MODE *mode = (VIDEO_MODE *)m_renderService->GetTextureDesc(-1);
     m_pitch = mode->pitch;
     m_screenWidth = mode->width;
     m_screenHeight = mode->height;
@@ -181,9 +181,9 @@ long VideoCamera::Execute(dword delta)
 {
     if (m_recording)
     {
-        unsigned int *pixels = (unsigned int *)m_api2d->LockSprite(0xFFFFFFFF);
+        unsigned int *pixels = (unsigned int *)m_api2d->LockSprite(-1);
         m_writer.Frame(pixels, (int)m_pitch, (int)m_bytesPerPixel);
-        m_api2d->UnlockSprite(0xFFFFFFFF, pixels);
+        m_api2d->UnlockSprite(-1, pixels);
         if (!m_writer.WriteFrame())
         {
             m_recording = 0;
@@ -642,7 +642,7 @@ long VideoCamera::ProcessMessage(dword msg, dword wparam, dword lparam)
                     dword eventId = (dword)(VAPI_SEND_EVENT_FOR_REPLY_OF(m_api))(
                         m_api, 14, 0, m_targetEntityId, g_fireFmt, m_id, m_matrix.m[12], m_matrix.m[13], m_matrix.m[14],
                         -m_angles[0], m_angles[1], 8.0, 50.0);
-                    m_api->CreateEntityDefault(g_cannonball, 0xFFFFFFFF, eventId);
+                    m_api->CreateEntityDefault(g_cannonball, -1, eventId);
                     return 0;
                 }
 

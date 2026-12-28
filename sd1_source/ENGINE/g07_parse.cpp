@@ -129,7 +129,7 @@ BspNode *BspBuildNode::Build(GeometryTriangle **triangles, int count)
     double fraction1;
     double denominator2;
 
-    g_bestScore = 0xffffffffu;
+    g_bestScore = -1;
     g_bestTriangleIndex = 0;
 
     if (count > 10)

@@ -48,7 +48,7 @@ BOOL CANNON::Init(void *api)
         m_renderService = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
         if (!m_renderService)
             return 0;
-        m_dispatch = (VAPI_DISPATCH_OBJECT *)m_api->GetCoreInterface(0xFFFFFFFF);
+        m_dispatch = (VAPI_DISPATCH_OBJECT *)m_api->GetCoreInterface(-1);
         if (!m_dispatch)
             return 0;
         g_keyTable = (KEY_TABLE *)VAPI_SEND_MESSAGE_OF(m_dispatch)(m_dispatch, 0xBD4, 5, 0, 0);
@@ -332,7 +332,7 @@ long CANNON::Execute(dword dtime)
             int bort = GetBortFromAngle(NormalizeAngleF(camera->m_axisY - m_angles[1]));
             if (!CheckAngleX(bort, camera->m_axisX))
                 camUsable = 0;
-            m_api->Send_Message(2029, m_cameraId, 0xFFFFFFFF, g_strFormatL_2, bort >= 0 && camUsable);
+            m_api->Send_Message(2029, m_cameraId, -1, g_strFormatL_2, bort >= 0 && camUsable);
             if (camUsable)
             {
                 CANNON_ENTITY *entityPtr;

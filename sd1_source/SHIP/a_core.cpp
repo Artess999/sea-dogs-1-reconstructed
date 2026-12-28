@@ -156,7 +156,7 @@ int IDF::Open(const char *fileName)
 {
     HANDLE fileHandle = CreateFileA(fileName, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
     m_hFile = fileHandle;
-    if (fileHandle == (HANDLE)-1)
+    if (fileHandle == INVALID_HANDLE_VALUE)
         return 0;
     if (!fileHandle)
         goto fail;

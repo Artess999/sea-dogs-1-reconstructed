@@ -197,8 +197,8 @@ BOOL SAIL::Init(void *api)
     dword coordinatorId = m_api->FindEntityByName(g_coordinator, g_coordinatorInit);
     if ((int)coordinatorId >= 0)
         m_coordinator = (COORDINATOR *)m_api->GetEntity(coordinatorId);
-    VAPI_DISPATCH_OBJECT *dispatch = (VAPI_DISPATCH_OBJECT *)m_api->GetCoreInterface(0xFFFFFFFF);
-    m_timeObj = (PLAYER *)VAPI_SEND_MESSAGE_OF(dispatch)(dispatch, 0xBC5, 0, 0xFFFFFFFF, 0);
+    VAPI_DISPATCH_OBJECT *dispatch = (VAPI_DISPATCH_OBJECT *)m_api->GetCoreInterface(-1);
+    m_timeObj = (PLAYER *)VAPI_SEND_MESSAGE_OF(dispatch)(dispatch, 0xBC5, 0, -1, 0);
     return 1;
 }
 

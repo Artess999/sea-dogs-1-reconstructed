@@ -50,10 +50,10 @@ int CORE_DIALOG::Load(const char *fileName)
         return 0;
     strcpy(m_fileName, fileName);
     HANDLE h = CreateFileA(m_fileName, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
-    if (h == (HANDLE)-1)
+    if (h == INVALID_HANDLE_VALUE)
         return 0;
     m_dataSize = GetFileSize(h, 0);
-    if (m_dataSize == 0xFFFFFFFF)
+    if (m_dataSize == INVALID_FILE_SIZE)
     {
         CloseHandle(h);
         return 0;
@@ -308,7 +308,7 @@ int CORE_DIALOG::SetState(char *pathName, const char *nodeName, int state)
                                     if (m_origData)
                                     {
                                         HANDLE h = CreateFileA(m_fileName, 0x40000000u, 1u, 0, 2u, 0x80u, 0);
-                                        if (h != (HANDLE)-1)
+                                        if (h != INVALID_HANDLE_VALUE)
                                         {
                                             WriteFile(h, m_origData, m_dataSize, &start, 0);
                                             CloseHandle(h);

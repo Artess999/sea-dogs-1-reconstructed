@@ -67,7 +67,7 @@ BOOL TOWN::Init(void *apiArg)
     if (!g_soundApi)
         return 0;
 
-    g_dispatch = reinterpret_cast<VAPI_DISPATCH_OBJECT *>(g_api->GetCoreInterface(0xFFFFFFFF));
+    g_dispatch = reinterpret_cast<VAPI_DISPATCH_OBJECT *>(g_api->GetCoreInterface(-1));
     if (!g_dispatch)
         return 0;
 

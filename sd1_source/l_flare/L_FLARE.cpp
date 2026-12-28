@@ -273,7 +273,7 @@ void L_FLARE::DrawQuad(long x, long y, long size, dword color, dword texture)
 long L_FLARE::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
-        return 0xFFFFFFFF;
+        return -1;
 
     MESSAGE_CURSOR_PTR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;

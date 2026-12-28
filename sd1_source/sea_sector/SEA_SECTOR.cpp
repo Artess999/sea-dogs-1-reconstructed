@@ -199,10 +199,10 @@ long SEA_SECTOR::ProcessMessage(LPBYTE pData)
             SEA_SECTOR_SHIP *shipData = (SEA_SECTOR_SHIP *)shipDataRaw;
 
             if (!shipDataRaw)
-                return 0xFFFFFFFF;
+                return -1;
 
             if (!strlen(shipData->name))
-                return 0xFFFFFFFF;
+                return -1;
 
             dword shipHandle = m_api->CreateEntityDefault("ship", 4, 0);
             SEA_SECTOR_LINK *shipLink = (SEA_SECTOR_LINK *)m_api->GetEntity(shipHandle);

@@ -104,7 +104,7 @@ BOOL SHIP::Init(void *apiPtr)
     m_alphablenderHandle = (int)m_api->FindEntityByName(g_strEntityTypeAlphablender, 0);
 
     void *mainDispatch = m_api->GetCoreInterface(-1);
-    m_mainPlayer = (PLAYER *)((VAPI *)mainDispatch)->Send_Message(0xBC5, 0, 0xFFFFFFFF, 0);
+    m_mainPlayer = (PLAYER *)((VAPI *)mainDispatch)->Send_Message(0xBC5, 0, -1, 0);
 
     m_explosionHandle = (int)m_api->FindEntityByName(g_strEntityNameExplosionX, 0);
     if (m_explosionHandle == -1)
@@ -1078,7 +1078,7 @@ int SHIP::LoadDef()
     strcat(m_formatBuffer, ".def");
 
     HANDLE file = CreateFileA(m_formatBuffer, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
-    if (file == (HANDLE)-1)
+    if (file == INVALID_HANDLE_VALUE)
     {
         wsprintfA(g_defErrorBuffer, g_strMissingDefFileFormat, m_formatBuffer);
         throw g_defErrorBuffer;
@@ -1262,7 +1262,7 @@ int SHIP::LoadDef()
                 {
                     entity->m_flags |= 1;
                     entity->m_meshHandle = 0xFFFFFFFF;
-                    entity->m_radius = m_renderService->GetBounds(0xFFFFFFFF, &entity->m_max.x, &entity->m_min.x);
+                    entity->m_radius = m_renderService->GetBounds(-1, &entity->m_max.x, &entity->m_min.x);
                     memset(&entity->unk_128, 0, 3 * sizeof(dword));
                 }
                 break;

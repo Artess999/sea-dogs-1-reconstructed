@@ -110,7 +110,7 @@ BOOL WS_PROGRESS::Init(void *api)
 
     m_flags = 0;
 
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, m_child, 0xFFFFFFFF, "l", 0x2002);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, m_child, -1, "l", 0x2002);
 
     m_color = 0xFF;
     m_direction = -1;
@@ -223,7 +223,7 @@ long WS_PROGRESS::ProcessMessage(LPBYTE pData)
     char text[0x100];
 
     if (!pData)
-        return 0xFFFFFFFF;
+        return -1;
 
     MESSAGE_HEAD msg = ((MESSAGE_CURSOR *)pData)->head;
     MESSAGE_CURSOR_PTR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};

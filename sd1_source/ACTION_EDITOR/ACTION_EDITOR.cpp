@@ -386,17 +386,16 @@ int ACTION_EDITOR::BuildMenu()
     menuRect.bottom = 0.025f;
 
     m_hmenu = m_api->CreateEntityDefault(g_menuWidgetType, 0x41, 0);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, m_hmenu, 0xFFFFFFFF, g_menuFlagsFormat, 0x83);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x387, m_hmenu, 0xFFFFFFFF, g_menuRectFormat, 0x10, &menuRect);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38A, m_hmenu, 0xFFFFFFFF, g_menuCallbackFormat, m_id, m_api);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, m_hmenu, -1, g_menuFlagsFormat, 0x83);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x387, m_hmenu, -1, g_menuRectFormat, 0x10, &menuRect);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38A, m_hmenu, -1, g_menuCallbackFormat, m_id, m_api);
 
     wsprintfA(g_fileName, g_statusFormat, m_name);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38B, m_hmenu, 0xFFFFFFFF, g_statusStringFormat, strlen(g_fileName) + 1,
-                                  g_fileName);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38B, m_hmenu, -1, g_statusStringFormat, strlen(g_fileName) + 1, g_fileName);
 
     for (int menuIndex = 0; menuIndex < 4; ++menuIndex)
     {
-        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38B, m_hmenu, 0xFFFFFFFF, g_menuStringFormat,
+        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38B, m_hmenu, -1, g_menuStringFormat,
                                       strlen(g_menuStrings[menuIndex]) + 1, g_menuStrings[menuIndex]);
     }
     return 1;
@@ -991,7 +990,7 @@ int ACTION_EDITOR::DeleteActionRecord(int recordIndex)
         return 0;
 
     DWORD fileSize = GetFileSize(file, NULL);
-    if (fileSize == 0xFFFFFFFF)
+    if (fileSize == INVALID_FILE_SIZE)
     {
         CloseHandle(file);
         return 0;

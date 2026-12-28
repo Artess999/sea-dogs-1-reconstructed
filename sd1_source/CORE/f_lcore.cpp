@@ -559,7 +559,7 @@ int LCORE::LoadCharacterFiles()
     WIN32_FIND_DATAA findData;
     wsprintfA(fileName, g_characterFilePattern);
     HANDLE hFind = FindFirstFileA(fileName, &findData);
-    if (hFind == (HANDLE)-1)
+    if (hFind == INVALID_HANDLE_VALUE)
         return 0;
     wsprintfA(fileName, g_characterFilePathFormat, findData.cFileName);
     HANDLE hFile = CreateFileA(fileName, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
@@ -629,7 +629,7 @@ int LCORE::LoadCharacterFiles()
         namePlayer->m_profile.m_name[len - 5] = 0;
         wsprintfA(fileName, g_shipModelPathFormat, namePlayer->m_profile.m_shipName);
         HANDLE ship = CreateFileA(fileName, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
-        if (ship != (HANDLE)-1)
+        if (ship != INVALID_HANDLE_VALUE)
         {
             ReadFile(ship, &len, 4u, &read, 0);
             ReadFile(ship, &m_players[i]->m_ship, 0x2F0u, &read, 0);

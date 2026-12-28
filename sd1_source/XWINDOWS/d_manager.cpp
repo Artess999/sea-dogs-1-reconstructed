@@ -85,13 +85,13 @@ long XWINDOWS::ProcessMessage(LPBYTE pData)
             XW_WIDGET *item = CreateWidget(cursor.text);
 
             if (!item)
-                return 0xFFFFFFFF;
+                return -1;
 
             int slot = 0;
             long result = m_count;
 
             if (result >= 0x100)
-                return 0xFFFFFFFF;
+                return -1;
 
             while (slot < 0x100)
             {
@@ -101,11 +101,11 @@ long XWINDOWS::ProcessMessage(LPBYTE pData)
                 ++slot;
             }
 
-            return 0xFFFFFFFF;
+            return -1;
 
 found:
             if (slot < 0)
-                return 0xFFFFFFFF;
+                return -1;
 
             m_map[slot] = (int)result;
             item->m_id = (dword)slot;

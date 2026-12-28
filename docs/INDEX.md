@@ -1,6 +1,6 @@
 # Documentation index — the single map
 
-> **Status: ACTIVE MAP (2026-12-27).** This page is the only map of the
+> **Status: ACTIVE MAP (2026-12-28).** This page is the only map of the
 > documentation. It never overrides `plan.md`. **Goal of record:** reproduce
 > `ref/` (104 DLLs + `ENGINE.exe`) function by function, measured by
 > `reccmp --nolib` at `Accuracy 100.00%` / `Progress 100.00%`.
@@ -15,7 +15,7 @@ python tools\recon\project_totals.py
 ```
 
 Current summary (source: `project_totals.py` over the final 105 `--nolib`
-reports, 2026-12-27):
+reports, 2026-12-28):
 
 | measure | value |
 |---|---|
@@ -24,7 +24,7 @@ reports, 2026-12-27):
 | in progress (first pass done, open residues) | 55 |
 | open (no first pass) | 0 |
 | canonical `--nolib` reports | 105 |
-| project Accuracy / Progress | 99.36% / 99.36% |
+| project Accuracy / Progress | 99.36% / 99.23% |
 | pilot | `TOUCH` |
 
 Per-target facts and residue evidence live in `notes/<target>.md`. Initial
@@ -41,6 +41,7 @@ No round logs or per-target pass histories live in this document or in
 | [`INDEX.md`](INDEX.md) | this map |
 | [`TOOLS.md`](TOOLS.md) | what each tool decides and when |
 | [`original-engine-bugs.md`](original-engine-bugs.md) | defects found in the original shipped engine code (not reconstruction errors) |
+| [`value-conventions.md`](value-conventions.md) | sentinel and all-ones value conventions, applied migration, deferred cleanup |
 | [`gog-binary-patches.md`](gog-binary-patches.md) | known binary patches in the GOG reference PEs and how the source handles them |
 | [`parser-boundary-audit-2026-12-26.md`](parser-boundary-audit-2026-12-26.md) | sea-dogs-1 parser boundary audit: validator result, fixed functions, category counts and metric impact |
 | [`fountain-alpha-state-bug.md`](fountain-alpha-state-bug.md) | transparency state-leak bug in the original `FOUNTAIN`/`NAVIGATOR` render path |

@@ -415,13 +415,13 @@ long LAND_SECTOR::ProcessMessage(LPBYTE pData)
                 if (m_nationIndex < 0)
                     break;
                 if (!recordReader.Open(g_strResourceWorldsNationsIdf))
-                    return 0xFFFFFFFF;
+                    return -1;
                 musicString = recordReader.FindField(m_nationIndex, g_strTownMusic);
                 if (musicString)
                     sscanf(musicString, g_strFormatStr_2, musicData);
                 recordReader.Close();
                 trackApi = 0;
-                trackApi = (VAPI *)m_api->GetCoreInterface(0xFFFFFFFF);
+                trackApi = (VAPI *)m_api->GetCoreInterface(-1);
                 if (!trackApi)
                     return 1;
                 trackApi->Send_Message(517, 5, 0, g_strSll, strlen(musicData) + 1, musicData, 10, 700);
@@ -513,7 +513,7 @@ long LAND_SECTOR::ProcessMessage(LPBYTE pData)
                         g_popupId = -1;
                     }
                     m_realizePaused = 1;
-                    popupInterface = (VAPI *)m_api->GetCoreInterface(0xFFFFFFFF);
+                    popupInterface = (VAPI *)m_api->GetCoreInterface(-1);
                     if (popupInterface)
                     {
                         memcpy(&m_msgC, &m_msgB, sizeof(m_msgC));
@@ -561,7 +561,7 @@ long LAND_SECTOR::ProcessMessage(LPBYTE pData)
                 }
                 if (m_targetEntityId > 0)
                 {
-                    uiApi = (VAPI *)m_api->GetCoreInterface(0xFFFFFFFF);
+                    uiApi = (VAPI *)m_api->GetCoreInterface(-1);
                     if (uiApi)
                     {
                         fieldEntity = (GAME_ENTITY *)m_api->GetEntity(m_targetEntityId);
@@ -581,7 +581,7 @@ long LAND_SECTOR::ProcessMessage(LPBYTE pData)
                     if (m_msgC.name[strlen(m_msgC.name) - 1] == '_')
                         m_msgC.name[strlen(m_msgC.name) - 1] = 0;
                 }
-                uiApi = (VAPI *)m_api->GetCoreInterface(0xFFFFFFFF);
+                uiApi = (VAPI *)m_api->GetCoreInterface(-1);
                 uiApi->Send_Message(8000, 5, 0, g_strS_3, 72, m_msgC.name);
                 uiApi->Send_Message(3010, 5, 0, 0);
                 break;

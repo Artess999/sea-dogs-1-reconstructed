@@ -265,7 +265,7 @@ long WS_LIST::Realize(dword delta, long b)
 long WS_LIST::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
-        return 0xFFFFFFFF;
+        return -1;
 
     MESSAGE_HEAD msg = ((MESSAGE_CURSOR *)pData)->head;
     MESSAGE_CURSOR_PTR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};

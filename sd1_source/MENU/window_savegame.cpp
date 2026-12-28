@@ -136,7 +136,7 @@ BOOL SaveGameWindow::RefreshFileList()
     memset(m_files, 0, sizeof(m_files));
     m_count = 0;
 
-    if (hFind != (HANDLE)-1)
+    if (hFind != INVALID_HANDLE_VALUE)
     {
         do
         {

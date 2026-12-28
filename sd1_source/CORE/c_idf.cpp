@@ -190,7 +190,7 @@ IDF::~IDF()
 int IDF::Open(const char *fileName)
 {
     m_hFile = CreateFileA(fileName, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
-    if (m_hFile == (HANDLE)-1)
+    if (m_hFile == INVALID_HANDLE_VALUE)
         return 0;
     if (!m_hFile)
         goto fail;

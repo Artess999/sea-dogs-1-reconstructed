@@ -38,7 +38,7 @@ BOOL MESSAGE_TERMINAL::Init(void *_API)
 
     try
     {
-        m_event = (VAPI *)((VAPI *)m_api)->GetCoreInterface(0xFFFFFFFF);
+        m_event = (VAPI *)((VAPI *)m_api)->GetCoreInterface(-1);
 
         if (!m_event)
             return 0;

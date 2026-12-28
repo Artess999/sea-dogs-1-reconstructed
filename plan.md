@@ -173,6 +173,11 @@ queue is empty.
     reference assembly evidence: `m_reputation`, `m_freeSkillPoints`,
     `m_pWorldTable` with the `g_worldTable` world table, and
     `UpdateExperience` for the XP/rank update.
+13. **Sentinel literals use `-1`** (2026-12-28, user directive). All 32-bit
+    sentinel values (`int`/`long`/`dword`/`DWORD`) use `-1`; do not spell
+    sentinels as `0xFFFFFFFF` or `0xFFFFFFFFu`. WinAPI `HANDLE` uses
+    `INVALID_HANDLE_VALUE`, `GetFileSize` on DWORD uses `INVALID_FILE_SIZE`,
+    and float/double use `-1.0f`/`-1.0`.
 
 ## Residues
 

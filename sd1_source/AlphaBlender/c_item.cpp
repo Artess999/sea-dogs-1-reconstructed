@@ -117,7 +117,7 @@ int ALPHABLENDER_ITEM::Load(dword geoID)
     for (int i = 0; i < count; ++i)
         AddSegment(geoID, (dword)i, 1);
 
-    int levelTotal = (int)g_service->SetAnimIndex(geoID, 0xFFFFFFFF);
+    int levelTotal = (int)g_service->SetAnimIndex(geoID, -1);
     int currentLevel = 1;
     if (levelTotal > 1)
     {

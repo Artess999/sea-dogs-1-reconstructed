@@ -70,7 +70,7 @@ BOOL WS_EDITSTRING::Init(void *api)
 
     m_flags = 0;
 
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, (dword)m_bg, 0xFFFFFFFF, "l", 0);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, (dword)m_bg, -1, "l", 0);
 
     m_api->SetWatcher(1, m_id, 2);
 
@@ -188,7 +188,7 @@ long WS_EDITSTRING::ProcessMessage(LPBYTE pData)
     char eventText[0x104];
 
     if (!pData)
-        return 0xFFFFFFFF;
+        return -1;
 
     MESSAGE_HEAD msg = ((MESSAGE_CURSOR *)pData)->head;
     MESSAGE_CURSOR_PTR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};

@@ -126,7 +126,7 @@ int LoadGameWindow::RefreshFiles()
     HANDLE hFind = FindFirstFileA(g_strResourceSavesSav, &findData);
     memset(m_saveFiles, 0, sizeof(m_saveFiles));
     m_count = 0;
-    if (hFind != (HANDLE)-1)
+    if (hFind != INVALID_HANDLE_VALUE)
     {
         do
         {

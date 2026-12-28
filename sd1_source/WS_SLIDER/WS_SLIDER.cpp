@@ -66,7 +66,7 @@ BOOL WS_SLIDER::Init(void *api)
     m_child = m_api->CreateEntityDefault("ws_background", 0x40, 0);
     m_flags = 0;
 
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, m_child, 0xFFFFFFFF, "l", 2);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, m_child, -1, "l", 2);
 
     m_api->SetWatcher(1, m_id, 2);
 
@@ -298,7 +298,7 @@ long WS_SLIDER::ProcessMessage(LPBYTE pData)
     char text[0x100];
 
     if (!pData)
-        return 0xFFFFFFFF;
+        return -1;
 
     MESSAGE_HEAD msg = ((MESSAGE_CURSOR *)pData)->head;
     MESSAGE_CURSOR_PTR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};

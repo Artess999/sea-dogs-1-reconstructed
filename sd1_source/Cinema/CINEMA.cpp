@@ -132,12 +132,12 @@ CINEMA::~CINEMA()
     }
 
     if (m_keepResources)
-        m_soundService->ReleaseSound(0xFFFFFFFF);
+        m_soundService->ReleaseSound(-1);
 
     if (m_data)
         operator delete(m_data);
 
-    VAPI *view = (VAPI *)m_api->GetCoreInterface(0xFFFFFFFF);
+    VAPI *view = (VAPI *)m_api->GetCoreInterface(-1);
     if (m_firstId >= 0)
         view->DestroyCore((dword)m_firstId);
 
@@ -185,7 +185,7 @@ BOOL CINEMA::Init(void *api)
             m_api->RemoveCamera(entityIndex);
     }
 
-    VAPI *view = (VAPI *)m_api->GetCoreInterface(0xFFFFFFFF);
+    VAPI *view = (VAPI *)m_api->GetCoreInterface(-1);
     view->Send_Message(3021, 5, 0, g_strL, 1);
     return 1;
 }
@@ -229,7 +229,7 @@ long CINEMA::ProcessMessage(LPBYTE pData)
 // 0x10001910
 void CINEMA::Load(const char *name)
 {
-    VAPI *view = (VAPI *)m_api->GetCoreInterface(0xFFFFFFFF);
+    VAPI *view = (VAPI *)m_api->GetCoreInterface(-1);
     view->SetCoreState(m_api->GetLayerId(), 0, 1, 0);
 
     char path[256];
@@ -281,7 +281,7 @@ long CINEMA::Execute(dword delta)
         if (g_transitionTimer < 0)
             g_transitionTimer = 1000;
 
-        VAPI *view = (VAPI *)m_api->GetCoreInterface(0xFFFFFFFF);
+        VAPI *view = (VAPI *)m_api->GetCoreInterface(-1);
         for (int frameIndex = m_currentFrame; frameIndex < m_frameCount; ++frameIndex)
         {
             CINEMA_FRAME *frame = m_frames[frameIndex];
@@ -312,7 +312,7 @@ long CINEMA::Execute(dword delta)
     if (m_state == 2)
     {
         m_state = 3;
-        VAPI *view = (VAPI *)m_api->GetCoreInterface(0xFFFFFFFF);
+        VAPI *view = (VAPI *)m_api->GetCoreInterface(-1);
         for (int frameIndex = m_currentFrame; frameIndex < m_frameCount; ++frameIndex)
         {
             CINEMA_FRAME *frame = m_frames[frameIndex];
@@ -406,7 +406,7 @@ void CINEMA::StartEffect(int mode)
     }
 
 finish:
-    VAPI *view = (VAPI *)m_api->GetCoreInterface(0xFFFFFFFF);
+    VAPI *view = (VAPI *)m_api->GetCoreInterface(-1);
     m_api->RemoveCamera((dword)m_frames[m_currentFrame]->m_view);
     m_frames[m_currentFrame]->m_view = -1;
     view->Send_Message(3021, 5, 0, g_strL_3, 0);
@@ -532,7 +532,7 @@ void CINEMA::Dispatch(dword eventType, const void *data)
                 {
                     unk_1B8 = 10;
                     m_api->GetScreenSize(local.screenSize);
-                    VAPI *view = (VAPI *)m_api->GetCoreInterface(0xFFFFFFFF);
+                    VAPI *view = (VAPI *)m_api->GetCoreInterface(-1);
                     local.view.mode = 1;
                     if (m_currentFrame == 0)
                     {
@@ -566,7 +566,7 @@ void CINEMA::Dispatch(dword eventType, const void *data)
         case 15:
         {
             m_currentFrame = 1;
-            VAPI *view = (VAPI *)m_api->GetCoreInterface(0xFFFFFFFF);
+            VAPI *view = (VAPI *)m_api->GetCoreInterface(-1);
             view->SetCoreState(m_api->GetLayerId(), 0, 1, 0);
             view->SetCoreState((dword)m_firstId, 0, 0, 0);
             break;
@@ -575,7 +575,7 @@ void CINEMA::Dispatch(dword eventType, const void *data)
         case 16:
         {
             m_currentFrame = 0;
-            VAPI *view = (VAPI *)m_api->GetCoreInterface(0xFFFFFFFF);
+            VAPI *view = (VAPI *)m_api->GetCoreInterface(-1);
             view->SetCoreState(m_api->GetLayerId(), 0, 0, 0);
             view->SetCoreState((dword)m_firstId, 1, 1, 0);
             break;
@@ -586,7 +586,7 @@ void CINEMA::Dispatch(dword eventType, const void *data)
             int targetFrame = m_currentFrame + 1;
             if (!m_frames[targetFrame])
                 break;
-            VAPI *view = (VAPI *)m_api->GetCoreInterface(0xFFFFFFFF);
+            VAPI *view = (VAPI *)m_api->GetCoreInterface(-1);
             if (m_currentFrame == 0)
                 view->SetCoreState(m_api->GetLayerId(), 0, 1, 0);
             else
@@ -604,7 +604,7 @@ void CINEMA::Dispatch(dword eventType, const void *data)
                 break;
             if (!m_frames[targetFrame])
                 break;
-            VAPI *view = (VAPI *)m_api->GetCoreInterface(0xFFFFFFFF);
+            VAPI *view = (VAPI *)m_api->GetCoreInterface(-1);
             view->SetCoreState((dword)m_ids[m_currentFrame], 1, 1, 0);
             if (targetFrame == 0)
                 view->SetCoreState(m_api->GetLayerId(), 0, 0, 0);
@@ -619,7 +619,7 @@ void CINEMA::Dispatch(dword eventType, const void *data)
             int targetFrame = m_currentFrame + 2;
             if (!m_frames[targetFrame])
                 break;
-            VAPI *view = (VAPI *)m_api->GetCoreInterface(0xFFFFFFFF);
+            VAPI *view = (VAPI *)m_api->GetCoreInterface(-1);
             if (m_currentFrame == 0)
                 view->SetCoreState(m_api->GetLayerId(), 0, 1, 0);
             else
@@ -631,7 +631,7 @@ void CINEMA::Dispatch(dword eventType, const void *data)
 
         case 23:
         {
-            VAPI *view = (VAPI *)m_api->GetCoreInterface(0xFFFFFFFF);
+            VAPI *view = (VAPI *)m_api->GetCoreInterface(-1);
             for (int frameIndex = 1; frameIndex < m_frameCount; ++frameIndex)
             {
                 if (m_frames[frameIndex])
@@ -683,7 +683,7 @@ void CINEMA::CreateFrameA(const char *FileName)
     frameView.flag = -1;
     m_frames[0]->m_view = m_api->AddCamera(&frameView);
 
-    VAPI *view = (VAPI *)m_api->GetCoreInterface(0xFFFFFFFF);
+    VAPI *view = (VAPI *)m_api->GetCoreInterface(-1);
     view->SetCoreState(m_api->GetLayerId(), 0, 1, 0);
     m_renderService->ResetLayerLights();
     m_frameCount++;
@@ -694,7 +694,7 @@ void CINEMA::CreateFrameA(const char *FileName)
 // 0x100024d0
 void CINEMA::CreateFrameB(const char *FileName)
 {
-    VAPI *view = (VAPI *)m_api->GetCoreInterface(0xFFFFFFFF);
+    VAPI *view = (VAPI *)m_api->GetCoreInterface(-1);
     dword frameId = view->CreateCore(0);
     m_firstId = frameId;
     m_ids[m_frameCount] = frameId;
@@ -736,7 +736,7 @@ void CINEMA::CreateFrameC(const char *FileName)
     if (m_frameCount >= 32)
         return;
 
-    VAPI *view = (VAPI *)m_api->GetCoreInterface(0xFFFFFFFF);
+    VAPI *view = (VAPI *)m_api->GetCoreInterface(-1);
     dword frameId = view->CreateCore(0);
     m_ids[m_frameCount] = frameId;
     if ((long)m_ids[m_frameCount] < 0)
@@ -1012,7 +1012,7 @@ dword CINEMA_FRAME::CreateEvent(CINEMA_RECORD record, void *payload)
         case 13:
             return (dword)m_soundService->PlaySoundByName((const char *)payload, 0, payload36->unk_20 | 2);
         default:
-            return 0xFFFFFFFF;
+            return -1;
     }
 }
 
@@ -1231,7 +1231,7 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD record, void *payload)
         case 32:
         {
             long cinemaSunId = (long)m_api->FindEntityByName(g_strCinemaSun_11, 0);
-            VAPI *view = (VAPI *)m_api->GetCoreInterface(0xFFFFFFFF);
+            VAPI *view = (VAPI *)m_api->GetCoreInterface(-1);
             PLAYER *timeObject;
             if (view && (timeObject = (PLAYER *)view->Send_Message(0xBC5, 5, 0, 0)) != 0)
             {

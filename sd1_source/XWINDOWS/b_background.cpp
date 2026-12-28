@@ -213,7 +213,7 @@ long WS_BACKGROUND::Realize(dword a, long b)
 long WS_BACKGROUND::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
-        return 0xFFFFFFFF;
+        return -1;
 
     MESSAGE_HEAD msg = ((MESSAGE_CURSOR *)pData)->head;
     MESSAGE_CURSOR_PTR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};

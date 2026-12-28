@@ -19,7 +19,7 @@ UI_2D::UI_2D(VAPI *api, void *cookie)
     m_api = api;
     g_ransack2dApi2d = (dword)m_api->GetService(m_api->GetLayerId(), 1);
     g_ransack2dSound = (dword)m_api->GetService(m_api->GetLayerId(), 3);
-    g_ransack2dDispatch = (dword)m_api->GetCoreInterface(0xFFFFFFFF);
+    g_ransack2dDispatch = (dword)m_api->GetCoreInterface(-1);
     m_active = -1;
     m_widgetCount = 0;
     m_mouseDown = 0;

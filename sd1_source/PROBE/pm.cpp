@@ -49,7 +49,7 @@ struct LAYOUT
 
 #define PM_BODY(DECL, ASSIGN, SWITCH_EXPR)                                                                             \
     char text[0x100];                                                                                                  \
-    DECL if (!message) return 0xFFFFFFFF;                                                                             \
+    DECL if (!message) return -1;                                                                                      \
     ASSIGN                                                                                                             \
     switch (SWITCH_EXPR)                                                                                               \
     {                                                                                                                  \
@@ -128,7 +128,7 @@ dword V11::ProcessMessage(MESSAGE *message)
     dword *arg = &message->reserved;
 
     if (!message)
-        return 0xFFFFFFFF;
+        return -1;
 
     switch ((long)msg.type)
     {
@@ -176,7 +176,7 @@ dword V12::ProcessMessage(MESSAGE *message)
     dword *arg = &message->reserved;
 
     if (!message)
-        return 0xFFFFFFFF;
+        return -1;
 
     switch ((long)msg.type)
     {

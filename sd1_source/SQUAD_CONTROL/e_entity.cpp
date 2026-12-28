@@ -20,7 +20,7 @@ BOOL SQUAD_CONTROL::Init(void *_API)
     try
     {
         int i;
-        m_dispatch = (SQC_DISPATCH *)m_api->GetCoreInterface(0xFFFFFFFF);
+        m_dispatch = (SQC_DISPATCH *)m_api->GetCoreInterface(-1);
         if (!m_dispatch)
             return 0;
         m_hideInterface = 0;

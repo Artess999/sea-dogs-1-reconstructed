@@ -95,7 +95,7 @@ long MODEL::ProcessMessage(LPBYTE pData)
                 memset(&unk_128, 0, 0x0C);
                 return 0;
             }
-            return 0xFFFFFFFF;
+            return -1;
         }
         case 0x1B:
         {

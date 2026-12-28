@@ -319,7 +319,7 @@ long WSPOPUP::ProcessMessage(LPBYTE pData)
 
     if (!pData)
     {
-        return 0xFFFFFFFF;
+        return -1;
     }
 
     messageHead = ((MESSAGE_CURSOR *)pData)->head;

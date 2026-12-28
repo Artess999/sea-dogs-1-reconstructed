@@ -56,7 +56,7 @@ BOOL STATUS::Init(void *__api)
         if (!api)
             return 0;
 
-        g_dispatch = (VAPI_DISPATCH_OBJECT *)g_api->GetCoreInterface(0xFFFFFFFF);
+        g_dispatch = (VAPI_DISPATCH_OBJECT *)g_api->GetCoreInterface(-1);
         if (!g_dispatch)
             return 0;
 

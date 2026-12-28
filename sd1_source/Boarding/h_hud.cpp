@@ -139,8 +139,8 @@ void CBOARDING_HUD::Draw()
     m_service->SetRenderState(RENDER_STATE_ZWRITEENABLE, 0);
     m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
     m_service->SetRenderState(RENDER_STATE_ALPHATESTENABLE, 0);
-    m_service->DrawProjectedTriangles((dword)&m_shadowFaces[0], 0xFFFFFFFF);
-    m_service->DrawProjectedTriangles((dword)&m_shadowFaces[1], 0xFFFFFFFF);
+    m_service->DrawProjectedTriangles((dword)&m_shadowFaces[0], -1);
+    m_service->DrawProjectedTriangles((dword)&m_shadowFaces[1], -1);
     m_service->DrawProjectedTriangles((dword)&m_healthFaces[0], m_texMask);
     m_service->DrawProjectedTriangles((dword)&m_healthFaces[1], m_texMask);
     m_service->DrawProjectedTriangles((dword)&m_powerFaces[0], m_texMask);

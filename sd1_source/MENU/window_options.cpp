@@ -404,7 +404,7 @@ void __fastcall OptionsButtonNotify(CButton *button, OptionsWindow *window)
                 {
                     g_vapi->ChangeMode(&g_optionSettings, 1);
                     g_soundApi->ControlMusic(0);
-                    g_soundApi->ControlSound(0xFFFFFFFF, 0);
+                    g_soundApi->ControlSound(-1, 0);
                 }
                 break;
             case 12:
@@ -672,7 +672,7 @@ void __fastcall OptionsApplyConfirm(int data, int button)
             {
                 g_vapi->ChangeMode(&g_optionSettings, 1);
                 g_soundApi->ControlMusic(0);
-                g_soundApi->ControlSound(0xFFFFFFFF, 0);
+                g_soundApi->ControlSound(-1, 0);
             }
             break;
         default:

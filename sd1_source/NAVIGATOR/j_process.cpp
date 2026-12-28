@@ -16,7 +16,7 @@ long NAVIGATOR::ProcessMessage(LPBYTE pData)
     CVECTOR nearbyOut;
     IDF idf;
     if (!pData)
-        return 0xFFFFFFFF;
+        return -1;
 
     MESSAGE_CURSOR *message = reinterpret_cast<MESSAGE_CURSOR *>(pData);
     MESSAGE_HEAD head = message->head;
@@ -92,7 +92,7 @@ long NAVIGATOR::ProcessMessage(LPBYTE pData)
                 {
                     int shelfId = (int)m_api->FindEntityByName(g_shelfEntityName, 0);
                     if (shelfId > 0)
-                        m_api->Send_Message(13, (dword)shelfId, 0xFFFFFFFF, g_shelfTextureEventFormat,
+                        m_api->Send_Message(13, (dword)shelfId, -1, g_shelfTextureEventFormat,
                                             (dword)strlen(g_shelfBlackTextureName) + 1, g_shelfBlackTextureData);
                     strcpy(m_world.m_mapPath, g_oceanMapFallbackName);
                     strcpy(m_world.m_mapName, m_world.m_mapPath);
@@ -146,7 +146,7 @@ long NAVIGATOR::ProcessMessage(LPBYTE pData)
                 {
                     float hourValue = DwordToFloat(m_ui.m_currentShip->m_date.m_hour);
                     dword sunId = m_api->FindEntityByName(g_sunEntityName, 0);
-                    m_api->Send_Message(14, sunId, 0xFFFFFFFF, g_eventFormatFfl, (double)hourValue, 1.0, -1);
+                    m_api->Send_Message(14, sunId, -1, g_eventFormatFfl, (double)hourValue, 1.0, -1);
                 }
                 return 0;
             }
@@ -195,14 +195,14 @@ long NAVIGATOR::ProcessMessage(LPBYTE pData)
                 }
             }
             if (m_map.m_skyEvent.m_nationA >= 0 && m_map.m_skyEvent.m_state >= 0)
-                m_api->Send_Message(14, (dword)g_fantomId, 0xFFFFFFFF, g_fantomEventFormat, (dword)m_ui.m_currentShip,
-                                    232, &m_map.m_skyEvent);
+                m_api->Send_Message(14, (dword)g_fantomId, -1, g_fantomEventFormat, (dword)m_ui.m_currentShip, 232,
+                                    &m_map.m_skyEvent);
             UpdateGame(combat);
             if (m_ui.m_currentShip)
             {
                 float hourValue = DwordToFloat(m_ui.m_currentShip->m_date.m_hour);
                 dword sunId = m_api->FindEntityByName(g_sunEntityName, 0);
-                m_api->Send_Message(14, sunId, 0xFFFFFFFF, g_eventFormatFfl, (double)hourValue, 1.0, -1);
+                m_api->Send_Message(14, sunId, -1, g_eventFormatFfl, (double)hourValue, 1.0, -1);
             }
             int coordinatorValue0 = (int)m_map.m_coordinator->GetInt(0);
             float coordinatorValue3 = m_map.m_coordinator->GetFloat(3);

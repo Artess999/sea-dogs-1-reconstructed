@@ -91,7 +91,7 @@ int CORE_ACTION::LoadAction(VAPI *api, const char *name)
 
     wsprintfA(m_text, g_actionFilePathFormat, name);
     HANDLE h = CreateFileA(m_text, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
-    if (h == (HANDLE)-1)
+    if (h == INVALID_HANDLE_VALUE)
     {
         wsprintfA(m_text, g_missingActionFileFormat, name);
         return 0;
@@ -202,7 +202,7 @@ void CORE_ACTION::GetGoodsText(char *name, const char *key, char *out)
         wsprintfA(fileName, g_goodsTextFormatAlt, env->language, name, key);
     }
     HANDLE h = CreateFileA(fileName, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
-    if (h != (HANDLE)-1)
+    if (h != INVALID_HANDLE_VALUE)
     {
         int size = (int)GetFileSize(h, 0);
         if (size != -1)
@@ -383,7 +383,7 @@ int CORE_ACTION::RunAction(char *text)
                     char marker[4] = {13, 10, 13, 10};
                     wsprintfA(m_text, g_recordFilePathFormat, firstArg);
                     HANDLE h = CreateFileA(m_text, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
-                    if (h == (HANDLE)-1)
+                    if (h == INVALID_HANDLE_VALUE)
                     {
                         wsprintfA(m_text, g_missingRecordFileFormat, firstArg);
                         LogActionMessage(m_text);
@@ -391,7 +391,7 @@ int CORE_ACTION::RunAction(char *text)
                     else
                     {
                         DWORD size = GetFileSize(h, 0);
-                        if (size == 0xFFFFFFFF)
+                        if (size == INVALID_FILE_SIZE)
                         {
                             wsprintfA(m_text, g_invalidRecordFileFormat, firstArg);
                             LogActionMessage(m_text);
@@ -670,7 +670,7 @@ int CORE_ACTION::RunAction(char *text)
                             strcpy(secondArg, g_scriptArgs[1].text);
                             wsprintfA(m_text, g_shipFilePathFormat, secondArg);
                             HANDLE h = CreateFileA(m_text, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
-                            if (h == (HANDLE)-1)
+                            if (h == INVALID_HANDLE_VALUE)
                                 break;
                             ReadFile(h, &amount, 4u, &got, 0);
                             ReadFile(h, &m_players[idx]->m_ship, 0x2F0u, &got, 0);

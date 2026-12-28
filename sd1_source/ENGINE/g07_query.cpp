@@ -381,7 +381,7 @@ char EngineGeometry::IntersectMesh(GeometryMesh *mesh, const float *start, const
                             g_hitNormal[2] = negPtr[2];
                         }
                         g_hitTriangleIndex = (dword)triangleIndex;
-                        g_hitGroupIndex = 0xffffffffu;
+                        g_hitGroupIndex = -1;
                         result = 1;
                     }
                 }
@@ -421,14 +421,14 @@ float EngineGeometry::TraceModel(int model, const float *start, const float *end
     int extraFilter = flags & 0x18;
     if (extraFilter != 0 && (flags & 3) != 3)
     {
-        if (idList[0] != 0xffffffffu)
+        if (idList[0] != -1)
         {
             const dword *idCursor = idList;
             do
             {
                 ++idCursor;
                 ++filterCount;
-            } while (*idCursor != 0xffffffffu);
+            } while (*idCursor != -1);
         }
         ++filterCount;
     }
@@ -436,7 +436,7 @@ float EngineGeometry::TraceModel(int model, const float *start, const float *end
     int filterMode = flags & 3;
     if (filterMode == 1)
     {
-        if (idList[0] != 0xffffffffu)
+        if (idList[0] != -1)
         {
             const dword *idPtr = idList;
             do
@@ -503,7 +503,7 @@ float EngineGeometry::TraceModel(int model, const float *start, const float *end
                             *objectIdOut = object->m_id;
                     }
                 }
-            } while (*++idPtr != 0xffffffffu);
+            } while (*++idPtr != -1);
         }
     }
     else
@@ -522,7 +522,7 @@ float EngineGeometry::TraceModel(int model, const float *start, const float *end
                 dword handle = idList[0];
                 if (filterMode == 0)
                 {
-                    if (handle != 0xffffffffu)
+                    if (handle != -1)
                     {
                         const dword *idCursor = idList;
                         while (1)
@@ -532,14 +532,14 @@ float EngineGeometry::TraceModel(int model, const float *start, const float *end
                             ++idCursor;
                             handle = *idCursor;
                             ++foundIndex;
-                            if (handle == 0xffffffffu)
+                            if (handle == -1)
                                 break;
                         }
                     }
                 }
                 else
                 {
-                    if (handle != 0xffffffffu)
+                    if (handle != -1)
                     {
                         const dword *idCursor = idList;
                         while (1)
@@ -549,12 +549,12 @@ float EngineGeometry::TraceModel(int model, const float *start, const float *end
                             ++idCursor;
                             handle = *idCursor;
                             ++foundIndex;
-                            if (handle == 0xffffffffu)
+                            if (handle == -1)
                                 break;
                         }
                     }
                 }
-                if (idList[foundIndex] == 0xffffffffu)
+                if (idList[foundIndex] == -1)
                     continue;
             }
 
@@ -564,7 +564,7 @@ float EngineGeometry::TraceModel(int model, const float *start, const float *end
                 if (extraFilter == 8)
                 {
                     dword handle = idList[filterCount];
-                    if (handle != 0xffffffffu)
+                    if (handle != -1)
                     {
                         const dword *idCursor = &idList[filterCount];
                         while (1)
@@ -574,7 +574,7 @@ float EngineGeometry::TraceModel(int model, const float *start, const float *end
                             ++idCursor;
                             handle = *idCursor;
                             ++filterIndex;
-                            if (handle == 0xffffffffu)
+                            if (handle == -1)
                                 break;
                         }
                     }
@@ -582,7 +582,7 @@ float EngineGeometry::TraceModel(int model, const float *start, const float *end
                 else if (extraFilter == 0x10)
                 {
                     dword handle = idList[filterCount];
-                    if (handle != 0xffffffffu)
+                    if (handle != -1)
                     {
                         const dword *idCursor = &idList[filterCount];
                         while (1)
@@ -592,7 +592,7 @@ float EngineGeometry::TraceModel(int model, const float *start, const float *end
                             ++idCursor;
                             handle = *idCursor;
                             ++filterIndex;
-                            if (handle == 0xffffffffu)
+                            if (handle == -1)
                                 break;
                         }
                     }
@@ -600,7 +600,7 @@ float EngineGeometry::TraceModel(int model, const float *start, const float *end
                 else if (extraFilter == 0x18)
                 {
                     dword handle = idList[filterCount];
-                    if (handle != 0xffffffffu)
+                    if (handle != -1)
                     {
                         const dword *idCursor = &idList[filterCount];
                         while (1)
@@ -610,12 +610,12 @@ float EngineGeometry::TraceModel(int model, const float *start, const float *end
                             ++idCursor;
                             handle = *idCursor;
                             ++filterIndex;
-                            if (handle == 0xffffffffu)
+                            if (handle == -1)
                                 break;
                         }
                     }
                 }
-                if (idList[filterIndex] != 0xffffffffu)
+                if (idList[filterIndex] != -1)
                     continue;
             }
 

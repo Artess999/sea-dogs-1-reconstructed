@@ -473,7 +473,7 @@ void FORT_CANNON::FireShot(int shotIndex, float *targetPos)
                 jitter.y = (float)(rand() + rand() - 0x8000) * 1.5258789e-5f;
                 jitter.y = (jitter.y * spread + 1.0f) * aim;
 
-                dword ballisticId = m_api->CreateEntityDefault(g_strBallistic, 0xFFFFFFFF, 0);
+                dword ballisticId = m_api->CreateEntityDefault(g_strBallistic, -1, 0);
                 m_api->Send_Message(0xBABA, ballisticId, m_id, g_strFormatL, kind);
                 m_api->Send_Message(0x0E, ballisticId, m_id, g_strFormatBallistic, m_linkId, shotPos.x, shotPos.y,
                                     shotPos.z, jitter.x, jitter.y, speed, m_falloffScale);
