@@ -67,10 +67,10 @@ struct CINEMA_MODEL_RECORD
 // Timeline file header (16 bytes).
 struct CINEMA_HEADER
 {
-    dword unk_00;     // +0x00: 0x10 for the track format, otherwise seek offset
-    int recordCount;  // +0x04
-    dword dataEnd;    // +0x08
-    int trackCount;   // +0x0C: number of frames/tracks
+    dword m_dataOffset;  // +0x00: 0x10 for the track format, otherwise seek offset
+    int recordCount;     // +0x04
+    dword dataEnd;       // +0x08
+    int trackCount;      // +0x0C: number of frames/tracks
 };
 
 // Small typed payloads stored after CINEMA_RECORD in the timeline stream.
@@ -91,8 +91,8 @@ struct CINEMA_ID_PAYLOAD
 
 struct CINEMA_SPEED_PAYLOAD
 {
-    int value;     // +0x00
-    dword unk_04;  // +0x04
+    int value;           // +0x00
+    dword m_applyAlpha;  // +0x04
 };
 
 // 36-byte event payload used by types 10, 13 (size 36) and 14.
@@ -118,36 +118,36 @@ union CINEMA_FLOAT_DWORD
 // Type 6 payload: flag placement, optional link target and its name.
 struct CINEMA_EVENT6_PAYLOAD
 {
-    CVECTOR position;           // +0x00 .. +0x0B
-    dword unk_0C;               // +0x0C
-    CINEMA_FLOAT_DWORD unk_10;  // +0x10
-    int linkTargetId;           // +0x14
-    char name[0x20];            // +0x18
+    CVECTOR position;                  // +0x00 .. +0x0B
+    dword unk_0C;                      // +0x0C
+    CINEMA_FLOAT_DWORD m_angleOffset;  // +0x10
+    int linkTargetId;                  // +0x14
+    char name[0x20];                   // +0x18
 };
 
 // Type 20 payload: six floats.
 struct CINEMA_EVENT20_PAYLOAD
 {
-    float unk_00;  // +0x00
-    float unk_04;  // +0x04
-    float unk_08;  // +0x08
-    float unk_0C;  // +0x0C
-    float unk_10;  // +0x10
-    float unk_14;  // +0x14
+    float m_offsetX;    // +0x00
+    float m_offsetY;    // +0x04
+    float m_offsetZ;    // +0x08
+    float m_elevation;  // +0x0C
+    float m_angle;      // +0x10
+    float unk_14;       // +0x14
 };
 
 // Type 27 payload: two strings, six floats and a model selector.
 struct CINEMA_EVENT27_PAYLOAD
 {
-    char unk_00[4];     // +0x00 .. +0x03
-    char unk_04[0x30];  // +0x04 .. +0x33
-    float unk_34;       // +0x34
-    float unk_38;       // +0x38
-    float unk_3C;       // +0x3C
-    float unk_40;       // +0x40
-    float unk_44;       // +0x44
-    float unk_48;       // +0x48
-    dword unk_4C;       // +0x4C
+    char m_tag[4];             // +0x00 .. +0x03
+    char m_textureName[0x30];  // +0x04 .. +0x33
+    float m_exponent;          // +0x34
+    float m_scale;             // +0x38
+    float m_red;               // +0x3C
+    float m_green;             // +0x40
+    float m_blue;              // +0x44
+    float m_verticalOffset;    // +0x48
+    dword m_modelSelector;     // +0x4C
 };
 
 // Timeline event record with the id payload produced for types 10/13.
@@ -169,7 +169,7 @@ struct CINEMA_TRACK_FRAME
     float rotX;    // +0x0C
     float rotY;    // +0x10
     float rotZ;    // +0x14
-    float unk_18;  // +0x18
+    float m_frameIndex;  // +0x18
 };
 
 class CINEMA;
@@ -249,7 +249,7 @@ public:
     void CreateFrameB(const char *filename);
     void CreateFrameC(const char *filename);
 
-    dword unk_04;                // +0x004
+    dword m_id;                  // +0x004
     byte pad_08[0x7C];           // +0x008 .. +0x083
     VAPI *m_api;                 // +0x084
     VAPI *m_viewObj;             // +0x088

@@ -288,8 +288,8 @@ int GEOMETRY::LoadFile(char *fname, long pos)
                         GeomAfterSkins(reinterpret_cast<byte *>(submeshOut), (int)meshHeader.m_skinCount));
 
                     memset(meshRef->m_zero54, 0, 0x40);
-                    meshRef->m_unk_14 = meshHeader.m_unk_00;
-                    meshRef->m_unk_10 = meshHeader.m_unk_10;
+                    meshRef->m_center = meshHeader.m_center;
+                    meshRef->m_radius = meshHeader.m_radius;
                     meshRef->m_textureHandle = texTable[meshHeader.m_materialIndex];
                     meshRef->m_vertexCount = meshHeader.m_vertexCount;
                     meshRef->m_indexCount = meshHeader.m_indexCount;

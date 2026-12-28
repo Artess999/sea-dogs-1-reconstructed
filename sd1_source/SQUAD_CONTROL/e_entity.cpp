@@ -580,7 +580,7 @@ long SQUAD_CONTROL::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                                                     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 17, 0, 2, g_strFormatS_12,
                                                                                   strlen(g_strSkipTime_2) + 1,
                                                                                   g_strSkipTime);
-                                                    if (entity->unk_08
+                                                    if (entity->m_serviceId
                                                         == m_api->FindResourceHandle(g_strShip_2, g_strShip))
                                                         (VAPI_SEND_MESSAGE_OF(m_api))(
                                                             m_api, 2007, 3, 0, g_strFormatLl_7, 8,

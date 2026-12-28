@@ -488,8 +488,8 @@ void CBoarding::Release()
                 if (view)
                 {
                     memcpy(view, &m_viewSave, 0x20);
-                    if (view->unk_04)
-                        *view->unk_04 = m_savedViewChar;
+                    if (view->m_alphaRamp)
+                        *view->m_alphaRamp = m_savedViewChar;
                 }
                 m_renderService->ResetLayerLights();
             }

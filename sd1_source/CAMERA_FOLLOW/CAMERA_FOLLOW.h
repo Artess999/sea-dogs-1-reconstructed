@@ -53,7 +53,7 @@ struct CAMERA_ENTITY
     byte pad_054[0x30];   // +0x54 .. +0x83
     GAME_MATRIX matrix;   // +0x84 .. +0xC3
     byte pad_0C4[0x44];   // +0xC4 .. +0x107
-    float unk_108;        // +0x108
+    float m_anglesY;      // +0x108
     byte pad_10C[0x28];   // +0x10C .. +0x133
     float radius;         // +0x134
     byte pad_138[8];      // +0x138 .. +0x13F

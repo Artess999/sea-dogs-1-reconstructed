@@ -114,7 +114,7 @@ struct TRAIL_INDEX
 
 struct TRAIL_RENDER_DESC
 {
-    dword unk_00;                 // +0x00
+    dword m_flags;                // +0x00
     TRAIL_MESH_VERTEX *vertices;  // +0x04
     TRAIL_INDEX *indices;         // +0x08
     dword vertexCount;            // +0x0C

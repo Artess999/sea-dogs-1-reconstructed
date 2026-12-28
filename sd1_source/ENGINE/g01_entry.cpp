@@ -73,7 +73,7 @@ LRESULT CALLBACK EngineWndProc(HWND hWnd, UINT Msg, WPARAM wParam, LPARAM lParam
         case WM_CREATE:
             if (!EngineServer()->Init(hWnd))
                 return -1;
-            g_server.m_unk_49A7C = g_server.m_cursorMode;
+            g_server.m_savedCursorMode = g_server.m_cursorMode;
             g_savedFrameFlags = g_server.m_frameFlags;
             ShowCursor(0);
             g_engineRunning = 1;
@@ -83,7 +83,7 @@ LRESULT CALLBACK EngineWndProc(HWND hWnd, UINT Msg, WPARAM wParam, LPARAM lParam
             g_windowActivateState = (word)wParam;
             if (g_windowActivateState == 1 || g_windowActivateState == 2)
             {
-                g_server.m_cursorMode = g_server.m_unk_49A7C;
+                g_server.m_cursorMode = g_server.m_savedCursorMode;
                 g_server.SetFrameFlags(g_savedFrameFlags);
                 g_server.SetSoundEnabled(1);
                 // A float-typed zero store yields the reference allocation
@@ -98,7 +98,7 @@ LRESULT CALLBACK EngineWndProc(HWND hWnd, UINT Msg, WPARAM wParam, LPARAM lParam
             {
                 g_savedFrameFlags = g_server.m_frameFlags;
                 g_server.SetFrameFlags(0);
-                g_server.m_unk_49A7C = g_server.m_cursorMode;
+                g_server.m_savedCursorMode = g_server.m_cursorMode;
                 g_server.m_cursorMode = 1;
                 g_server.SetSoundEnabled(0);
             }

@@ -55,7 +55,7 @@ TORNADO_SMOKE::TORNADO_SMOKE(int texture)
     m_mesh.cellCount = 0x2E0;
     m_mesh.unk_14 = 0;
     m_mesh.unk_18 = 0;
-    m_mesh.unk_00 = 0;
+    m_mesh.m_flags = 0;
     m_mesh.cells = cell;
     m_mesh.vertices = m_vertices;
     m_mesh.vertexCount = 0x198;

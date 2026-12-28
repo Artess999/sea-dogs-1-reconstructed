@@ -12,7 +12,7 @@ void SQUAD_CONTROL::ADD_sco(long engine_id)
         dword shipServiceId = 0;
         SQC_ENTITY *shipEntity = (SQC_ENTITY *)m_api->GetEntity(engine_id);
         if (shipEntity)
-            shipServiceId = shipEntity->unk_08;
+            shipServiceId = shipEntity->m_serviceId;
         if (m_shipCount >= 256)
             return;
         m_entries[m_shipCount].m_shipId = engine_id;

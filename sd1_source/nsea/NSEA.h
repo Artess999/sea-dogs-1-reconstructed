@@ -117,7 +117,7 @@ struct NSEA_TRI
 
 struct NSEA_MESH
 {
-    dword unk_00;             // +0x00
+    dword m_flags;            // +0x00
     NSEA_VERTEX *m_vertices;  // +0x04
     NSEA_TRI *m_triangles;    // +0x08
     int m_vertexCount;        // +0x0c

@@ -97,7 +97,7 @@ FOUNTAIN_MESH::FOUNTAIN_MESH()
 
     m_pTris = m_tri;
     unk_14 = 0;
-    unk_00 = 0;
+    m_flags = 0;
     unk_18 = 0;
     m_verts = m_work;
     m_triCount = 16;

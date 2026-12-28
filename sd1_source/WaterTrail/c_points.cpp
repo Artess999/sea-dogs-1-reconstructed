@@ -261,7 +261,7 @@ void TRAIL_PARTICLE::Render(SERVICE *renderer, float alpha, float *color)
             g_indices[i].i2 = 3 * i + 2;
         }
         g_renderDesc.unk_14 = -1;
-        g_renderDesc.unk_00 = 0;
+        g_renderDesc.m_flags = 0;
         g_renderDesc.unk_18 = -1;
         g_renderDesc.triangleCount = 0;
         g_renderDesc.vertexCount = 0;

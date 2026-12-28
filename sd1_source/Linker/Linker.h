@@ -18,11 +18,11 @@ struct LINKER_MATRIX
 {
     char pad_054[0x54];
     float m00, m01, m02;  // +0x54
-    char pad_064[4];
+    char m03[4];
     float m10, m11, m12;  // +0x64
-    char pad_074[4];
+    char m13[4];
     float m20, m21, m22;  // +0x74
-    char pad_084[4];
+    char m23[4];
     float x, y, z;  // +0x84
 };
 

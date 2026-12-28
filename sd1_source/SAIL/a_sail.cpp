@@ -237,7 +237,7 @@ char SAIL::LoadResource(const char *name, int key)
                     file.read((char *)&secRec, 0x28);
                     m_sections[sectionIndex].unk_14 = 0;
                     m_sections[sectionIndex].unk_18 = -1;
-                    m_sections[sectionIndex].unk_00 = 0;
+                    m_sections[sectionIndex].m_flags = 0;
                     m_sections[sectionIndex].m_vertCount = secRec.m_vertCount;
                     m_sections[sectionIndex].m_faceCount = secRec.m_faceCount;
                     m_sections[sectionIndex].m_verts = new SAIL_DESC_VERTEX[secRec.m_vertCount];
@@ -261,9 +261,12 @@ char SAIL::LoadResource(const char *name, int key)
                         ((SAIL_DESC_VERTEX *)m_sections[sectionIndex].m_verts)[vertexIndex].x = vertRec.x;
                         ((SAIL_DESC_VERTEX *)m_sections[sectionIndex].m_verts)[vertexIndex].y = vertRec.y;
                         ((SAIL_DESC_VERTEX *)m_sections[sectionIndex].m_verts)[vertexIndex].z = vertRec.z;
-                        ((SAIL_DESC_VERTEX *)m_sections[sectionIndex].m_verts)[vertexIndex].unk_0C = vertRec.unk_0C;
-                        ((SAIL_DESC_VERTEX *)m_sections[sectionIndex].m_verts)[vertexIndex].unk_10 = vertRec.unk_10;
-                        ((SAIL_DESC_VERTEX *)m_sections[sectionIndex].m_verts)[vertexIndex].unk_14 = vertRec.unk_14;
+                        ((SAIL_DESC_VERTEX *)m_sections[sectionIndex].m_verts)[vertexIndex].m_normalX =
+                            vertRec.m_normalX;
+                        ((SAIL_DESC_VERTEX *)m_sections[sectionIndex].m_verts)[vertexIndex].m_normalY =
+                            vertRec.m_normalY;
+                        ((SAIL_DESC_VERTEX *)m_sections[sectionIndex].m_verts)[vertexIndex].m_normalZ =
+                            vertRec.m_normalZ;
                         ((SAIL_DESC_VERTEX *)m_sections[sectionIndex].m_verts)[vertexIndex].color = vertRec.color;
                         ((SAIL_DESC_VERTEX *)m_sections[sectionIndex].m_verts)[vertexIndex].specular = 0;
                     }

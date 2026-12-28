@@ -126,11 +126,11 @@ struct GeometryObject
     dword m_id3;          // +0x34
     byte m_unk_38[0x4c];  // +0x38 .. +0x83
     float m_row0[3];      // +0x84
-    float m_pad_90;       // +0x90
+    float m_m03;          // +0x90
     float m_row1[3];      // +0x94
-    float m_pad_a0;       // +0xa0
+    float m_m13;          // +0xa0
     float m_row2[3];      // +0xa4
-    float m_pad_b0;       // +0xb0
+    float m_m23;          // +0xb0
     float m_pos[3];       // +0xb4
     byte m_unk_c0[0x74];  // +0xc0 .. +0x133
     float m_radius;       // +0x134

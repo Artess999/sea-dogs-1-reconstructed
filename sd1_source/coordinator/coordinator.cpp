@@ -103,8 +103,8 @@ long COORDINATOR::Execute(dword delta)
 
         paletteState->unk_00 = 0;
         paletteState->m_palette = paletteBytes;
-        paletteState->unk_1C = m_ints[2];
-        paletteState->unk_08 = 256.0f;
+        paletteState->m_fogColor = m_ints[2];
+        paletteState->m_depthAlphaScale = 256.0f;
 
         decay = pow(2.71828, -m_floats[3].asFloat * 0.00390625);
 
@@ -119,8 +119,8 @@ long COORDINATOR::Execute(dword delta)
             paletteBytes[index] = (byte)(255 - shade);
         }
 
-        paletteState->unk_0C = m_floats[2].asFloat;
-        paletteState->unk_10 = m_vecs[2];
+        paletteState->m_lightScale = m_floats[2].asFloat;
+        paletteState->m_lightColor = m_vecs[2];
         m_service->ResetLayerLights();
 
         if (m_nodeHandle >= 0)

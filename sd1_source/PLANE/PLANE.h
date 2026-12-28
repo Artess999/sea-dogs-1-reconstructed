@@ -41,9 +41,9 @@ struct PLANE_ENTITY
     float m_z;           // +0x148 position z
     byte pad_14C[0x0C];  // +0x14C .. +0x157
     dword m_flags;       // +0x158 ai result flags
-    dword unk_15C;       // +0x15C result value
+    dword m_enemyId;     // +0x15C ship enemy id
     byte pad_160[0x80];  // +0x160 .. +0x1DF
-    dword unk_1E0;       // +0x1E0 result value
+    dword m_navTargetX;  // +0x1E0 ship nav target x
 };
 
 // Ship logic objects use the shared 0xA60 PLAYER layout.

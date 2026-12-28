@@ -621,16 +621,16 @@ int PLANE::UpdateShipEffects()
         if (!entity)
             continue;
         if (entity->m_flags & 2)
-            SetShipOrder(record.m_id, 7, &entity->unk_1E0);
+            SetShipOrder(record.m_id, 7, &entity->m_navTargetX);
         if (entity->m_flags & 8)
-            SetShipOrder(record.m_id, 2, &entity->unk_15C);
+            SetShipOrder(record.m_id, 2, &entity->m_enemyId);
         dword flags = entity->m_flags;
         if (flags & 0x10)
             record.m_extCmd = 0;
         if (flags & 0x20)
-            SetShipOrder(record.m_id, 10, &entity->unk_15C);
+            SetShipOrder(record.m_id, 10, &entity->m_enemyId);
         if (entity->m_flags & 4)
-            SetShipOrder(record.m_id, 5, &entity->unk_15C);
+            SetShipOrder(record.m_id, 5, &entity->m_enemyId);
     }
     return m_count;
 }

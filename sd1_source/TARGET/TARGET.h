@@ -57,11 +57,11 @@ public:
 };
 
 // Engine entity view returned by v40(): GAME_ENTITY fields plus the module's
-// trailing owner crew value at +0x19C.
+// trailing ship speed z at +0x19C.
 struct TARGET_ENTITY : GAME_ENTITY
 {
     byte pad_158[0x44];  // +0x158 .. +0x19B
-    float unk_19C;       // +0x19C
+    float m_speedZ;      // +0x19C
 };
 
 // ---------------------------------------------------------------------------

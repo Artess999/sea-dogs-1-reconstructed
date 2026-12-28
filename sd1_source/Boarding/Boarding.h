@@ -109,13 +109,13 @@ struct BRD_ATTACH_ITEM
 struct BRD_VIEW_STATE
 {
     dword unk_00;  // +0x00
-    byte *unk_04;  // +0x04
-    dword unk_08;  // +0x08
-    dword unk_0C;  // +0x0C
-    dword unk_10;  // +0x10
-    dword unk_14;  // +0x14
-    dword unk_18;  // +0x18
-    dword unk_1C;  // +0x1C
+    byte *m_alphaRamp;        // +0x04
+    dword m_depthAlphaScale;  // +0x08
+    dword m_lightScale;       // +0x0C
+    dword m_lightR;           // +0x10
+    dword m_lightG;           // +0x14
+    dword m_lightB;           // +0x18
+    dword m_fogColor;         // +0x1C
 };
 
 // The 16-byte callback object used by actors (vtable 0x1000f4f0).

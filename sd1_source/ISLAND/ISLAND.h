@@ -31,7 +31,7 @@
 // One 296-byte record of an island .def file.
 struct ISLAND_DEF_RECORD
 {
-    dword unk_00;      // +0x000
+    dword m_index;     // +0x000
     dword type;        // +0x004
     dword subtype;     // +0x008
     char name[0x100];  // +0x00C .. +0x10B

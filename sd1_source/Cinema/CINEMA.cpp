@@ -411,7 +411,7 @@ finish:
     m_frames[m_currentFrame]->m_view = -1;
     view->Send_Message(3021, 5, 0, g_strL_3, 0);
     view->Send_Command(3025, 5, 0, (char *)&g_unk_DFFC);
-    m_api->Send_Command(0x0C, 0, unk_04, 0);
+    m_api->Send_Command(0x0C, 0, m_id, 0);
 }
 
 // 0x10001af0
@@ -864,7 +864,7 @@ void CINEMA_FRAME::OpenFile(const char *FileName)
     CINEMA_HEADER header;
     file.read((char *)&header, 16);
 
-    if (header.unk_00 == 0x10)
+    if (header.m_dataOffset == 0x10)
     {
         m_trackCount = header.trackCount;
         m_tracks = new CINEMA_TRACK_FRAME[m_trackCount];
@@ -876,7 +876,7 @@ void CINEMA_FRAME::OpenFile(const char *FileName)
     {
         header.dataEnd = 0;
         header.trackCount = 0;
-        file.seekg(header.unk_00);
+        file.seekg(header.m_dataOffset);
     }
 
     long dataStart = file.tellg();
@@ -1109,7 +1109,8 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD record, void *payload)
             const CINEMA_SPEED_PAYLOAD *speedPayload = (const CINEMA_SPEED_PAYLOAD *)payload;
             int speedValue = speedPayload->value;
             int direction = (speedValue > 0) ? -1 : 1;
-            m_api->Send_Message(0x0D, shaderId, 0, g_strLll_5, direction, speedPayload->unk_04, 1000 * abs(speedValue));
+            m_api->Send_Message(0x0D, shaderId, 0, g_strLll_5, direction, speedPayload->m_applyAlpha,
+                                1000 * abs(speedValue));
             return 0;
         }
         case 31:
@@ -1118,7 +1119,7 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD record, void *payload)
             const CINEMA_SPEED_PAYLOAD *speedPayload = (const CINEMA_SPEED_PAYLOAD *)payload;
             int speedValue = speedPayload->value;
             int direction = (speedValue > 0) ? -1 : 1;
-            m_api->Send_Message(0x0D, shaderId, 0, g_strLll_6, direction, speedPayload->unk_04, abs(speedValue));
+            m_api->Send_Message(0x0D, shaderId, 0, g_strLll_6, direction, speedPayload->m_applyAlpha, abs(speedValue));
             return 0;
         }
         case 6:
@@ -1136,9 +1137,9 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD record, void *payload)
             {
                 COORDINATOR *coord = (COORDINATOR *)m_api->GetEntity((dword)coordId);
                 if (coord)
-                    coord->SetFloat(1, flagPayload->unk_10.floatValue);
+                    coord->SetFloat(1, flagPayload->m_angleOffset.floatValue);
             }
-            m_api->Send_Message(0x0D, flagId, 0, g_strBf, 76, (double)flagPayload->unk_10.floatValue);
+            m_api->Send_Message(0x0D, flagId, 0, g_strBf, 76, (double)flagPayload->m_angleOffset.floatValue);
             if (flagPayload->linkTargetId < 0)
             {
                 flag->m_pos.x = flagPayload->position.x;
@@ -1192,12 +1193,12 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD record, void *payload)
                 return 0;
             dword groupId = m_api->CreateEntityDefault(g_strFakelsGroup_3, 32, 0);
             CINEMA_EVENT27_PAYLOAD *eventPayload = (CINEMA_EVENT27_PAYLOAD *)payload;
-            dword modelTexture = eventPayload->unk_4C ? m_modelTexA : m_modelTexB;
-            m_api->Send_Message(0x0E, groupId, 0, g_strEffectFormat_3, 3, eventPayload->unk_00,
-                                strlen(eventPayload->unk_04), eventPayload->unk_04, (double)eventPayload->unk_34,
-                                (double)eventPayload->unk_38, (double)eventPayload->unk_3C,
-                                (double)eventPayload->unk_40, (double)eventPayload->unk_44, modelTexture,
-                                (double)eventPayload->unk_48);
+            dword modelTexture = eventPayload->m_modelSelector ? m_modelTexA : m_modelTexB;
+            m_api->Send_Message(0x0E, groupId, 0, g_strEffectFormat_3, 3, eventPayload->m_tag,
+                                strlen(eventPayload->m_textureName), eventPayload->m_textureName,
+                                (double)eventPayload->m_exponent, (double)eventPayload->m_scale,
+                                (double)eventPayload->m_red, (double)eventPayload->m_green,
+                                (double)eventPayload->m_blue, modelTexture, (double)eventPayload->m_verticalOffset);
             return 0;
         }
         case 26:
@@ -1284,9 +1285,9 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD record, void *payload)
         {
             const CINEMA_EVENT20_PAYLOAD *eventPayload = (const CINEMA_EVENT20_PAYLOAD *)payload;
             dword cloudId = m_api->CreateEntityDefault(g_strCanClouds, 40, 0);
-            m_api->Send_Message(0x0E, cloudId, 0, g_strColorWhite_2, (double)eventPayload->unk_00,
-                                (double)eventPayload->unk_04, (double)eventPayload->unk_08,
-                                (double)eventPayload->unk_0C, (double)eventPayload->unk_10,
+            m_api->Send_Message(0x0E, cloudId, 0, g_strColorWhite_2, (double)eventPayload->m_offsetX,
+                                (double)eventPayload->m_offsetY, (double)eventPayload->m_offsetZ,
+                                (double)eventPayload->m_elevation, (double)eventPayload->m_angle,
                                 (double)eventPayload->unk_14);
             return 0;
         }

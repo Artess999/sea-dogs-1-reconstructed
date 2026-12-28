@@ -112,7 +112,7 @@ struct TORNADO_SMOKE_CELL
 // The mesh descriptor at smoke+0x8370 (0x1C bytes).
 struct TORNADO_SMOKE_MESH
 {
-    dword unk_00;       // +0x00 0
+    dword m_flags;      // +0x00 0
     void *vertices;     // +0x04
     void *cells;        // +0x08
     dword vertexCount;  // +0x0C 0x198

@@ -120,7 +120,7 @@ struct SQC_ENTITY
 {
     dword unk_00;             // +0x000
     dword unk_04;             // +0x004
-    dword unk_08;             // +0x008
+    dword m_serviceId;        // +0x008
     byte pad_0C[0x44];        // +0x00C .. +0x04F
     PLAYER *m_ship;           // +0x050
 };

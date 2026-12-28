@@ -85,7 +85,7 @@ public:
     void Render(FOUNTAIN_PARTICLE *particle, SEA *sea);
     void Submit(SERVICE *renderer);
 
-    dword unk_00;                    // +0x000
+    dword m_flags;                   // +0x000
     FOUNTAIN_VERTEX *m_verts;        // +0x004 points at m_work
     FOUNTAIN_TRI *m_pTris;           // +0x008 points at m_tri
     int m_vertCount;                 // +0x00C 25

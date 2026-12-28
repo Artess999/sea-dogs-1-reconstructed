@@ -266,7 +266,7 @@ long TARGET::Realize(dword delta, long viewIndex)
 
                         float ownerCrewValue;
                         if (ownerEntity)
-                            ownerCrewValue = ownerEntity->unk_19C;
+                            ownerCrewValue = ownerEntity->m_speedZ;
                         else
                             ownerCrewValue = 0.0f;
 

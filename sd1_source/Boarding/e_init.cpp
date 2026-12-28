@@ -138,23 +138,23 @@ byte CBoarding::Init(PLAYER *RealPlayer, PLAYER *RivalPlayer)
             if (!m_fort)
             {
                 layerPtr->unk_00 = 0;
-                layerPtr->unk_08 = 0;
-                layerPtr->unk_0C = 0x3F800000;
-                layerPtr->unk_10 = 0x3F19999A;
-                layerPtr->unk_14 = 0x3F19999A;
-                layerPtr->unk_18 = 0x3F19999A;
-                if (layerPtr->unk_04)
-                    m_savedViewChar = *layerPtr->unk_04;
+                layerPtr->m_depthAlphaScale = 0;
+                layerPtr->m_lightScale = 0x3F800000;
+                layerPtr->m_lightR = 0x3F19999A;
+                layerPtr->m_lightG = 0x3F19999A;
+                layerPtr->m_lightB = 0x3F19999A;
+                if (layerPtr->m_alphaRamp)
+                    m_savedViewChar = *layerPtr->m_alphaRamp;
             }
             else
             {
                 layerPtr->unk_00 = 0;
-                layerPtr->unk_0C = 0x3F800000;
-                layerPtr->unk_10 = 0x3F19999A;
-                layerPtr->unk_14 = 0x3F19999A;
-                layerPtr->unk_18 = 0x3F19999A;
-                if (layerPtr->unk_04)
-                    m_savedViewChar = *layerPtr->unk_04;
+                layerPtr->m_lightScale = 0x3F800000;
+                layerPtr->m_lightR = 0x3F19999A;
+                layerPtr->m_lightG = 0x3F19999A;
+                layerPtr->m_lightB = 0x3F19999A;
+                if (layerPtr->m_alphaRamp)
+                    m_savedViewChar = *layerPtr->m_alphaRamp;
             }
         }
 
@@ -164,9 +164,9 @@ byte CBoarding::Init(PLAYER *RealPlayer, PLAYER *RivalPlayer)
             {
                 if (layerPtr)
                 {
-                    layerPtr->unk_10 = 0x3E4CCCCD;
-                    layerPtr->unk_14 = 0x3E4CCCCD;
-                    layerPtr->unk_18 = 0x3E99999A;
+                    layerPtr->m_lightR = 0x3E4CCCCD;
+                    layerPtr->m_lightG = 0x3E4CCCCD;
+                    layerPtr->m_lightB = 0x3E99999A;
                     m_texLight = m_api->CreateEntityDefault(g_strMakeLight, 10, 0);
                     lightEnt = (GAME_ENTITY *)m_api->GetEntity(m_modelId);
                     if (lightEnt && lightEnt->m_handle >= 0)

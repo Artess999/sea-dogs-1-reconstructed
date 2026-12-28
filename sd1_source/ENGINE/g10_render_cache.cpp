@@ -168,15 +168,15 @@ void ENGINE_LIGHT_CACHE::RealizeLayer(int layerSlot, int, int)
         ENGINE_LIGHT_ITEM *item = items[i];
         if ((item->flags & 2) == 0)
             continue;
-        float dx = item->unk_50 - item->x;
-        float dy = item->unk_54 - item->y;
-        float dz = item->unk_58 - item->z;
+        float dx = item->m_oldX - item->x;
+        float dy = item->m_oldY - item->y;
+        float dz = item->m_oldZ - item->z;
         float dist = (float)sqrt((double)(dz * dz + dy * dy + dx * dx));
         if (dist > 0.029999999f)
             break;
-        if (fabs(item->unk_44 - item->scale) > 0.05000000074505806)
+        if (fabs(item->m_oldScale - item->scale) > 0.05000000074505806)
             break;
-        float dot = item->unk_70 * item->unk_20 + item->unk_6C * item->unk_1C + item->unk_68 * item->unk_18;
+        float dot = item->m_oldDirZ * item->m_dirZ + item->m_oldDirY * item->m_dirY + item->m_oldDirX * item->m_dirX;
         if (dot < 0.995f)
             break;
     }
@@ -268,9 +268,9 @@ void ENGINE_LIGHT_CACHE::RealizeLayer(int layerSlot, int, int)
             {
                 items[j]->ApplyDiffuse(2, layerSlot, node);
             }
-            memcpy(&items[j]->unk_50, &items[j]->x, 12);
-            memcpy(&items[j]->unk_68, &items[j]->unk_18, 12);
-            items[j]->unk_44 = items[j]->scale;
+            memcpy(&items[j]->m_oldX, &items[j]->x, 12);
+            memcpy(&items[j]->m_oldDirX, &items[j]->m_dirX, 12);
+            items[j]->m_oldScale = items[j]->scale;
         }
     }
 }

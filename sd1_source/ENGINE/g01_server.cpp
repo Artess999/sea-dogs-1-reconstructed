@@ -123,7 +123,7 @@ SERVER::SERVER()  // 0x41e530
     m_config.unk_94 = 0;
     m_unk_49A64 = 0;
     m_unk_49A60 = 0;
-    m_unk_49A68 = 0;
+    m_currentLayerIndex = 0;
     m_unk_49A6C = 0;
     m_unk_49A70 = 0;
     m_exclusiveLayerActive = 0;
@@ -349,7 +349,7 @@ int SERVER::Execute()
         {
             for (int i = 0; i < (int)m_layerCount; ++i)
             {
-                m_unk_49A68 = i;
+                m_currentLayerIndex = i;
                 LAYER *layer = m_layerPtrs[i];
                 if (layer)
                 {
@@ -466,7 +466,7 @@ void SERVER::SetupCursor(dword mode, POINT *pos)
     }
 
     m_cursorMode = mode;
-    m_unk_49A7C = mode;
+    m_savedCursorMode = mode;
     if (mode == 2)
         m_cursorSaved = m_cursorPos;
     else

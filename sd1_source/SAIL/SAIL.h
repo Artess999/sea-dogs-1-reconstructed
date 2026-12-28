@@ -21,7 +21,7 @@
 
 struct SAIL_SECTION
 {
-    dword unk_00;     // +0x00
+    dword m_flags;    // +0x00
     void *m_verts;    // +0x04
     void *m_faces;    // +0x08
     int m_vertCount;  // +0x0C
@@ -51,9 +51,9 @@ struct SAIL_DESC_VERTEX
     dword x;         // +0x00
     dword y;         // +0x04
     dword z;         // +0x08
-    dword unk_0C;    // +0x0C
-    dword unk_10;    // +0x10
-    dword unk_14;    // +0x14
+    dword m_normalX;  // +0x0C
+    dword m_normalY;  // +0x10
+    dword m_normalZ;  // +0x14
     float u;         // +0x18
     float v;         // +0x1C
     dword color;     // +0x20
@@ -69,13 +69,13 @@ struct SAIL_FILE_SECTION
 
 struct SAIL_FILE_VERTEX
 {
-    dword x;       // +0x00
-    dword y;       // +0x04
-    dword z;       // +0x08
-    dword unk_0C;  // +0x0C
-    dword unk_10;  // +0x10
-    dword unk_14;  // +0x14
-    dword color;   // +0x18
+    dword x;          // +0x00
+    dword y;          // +0x04
+    dword z;          // +0x08
+    dword m_normalX;  // +0x0C
+    dword m_normalY;  // +0x10
+    dword m_normalZ;  // +0x14
+    dword color;      // +0x18
 };
 
 struct SAIL_FILE_FACE
@@ -133,7 +133,7 @@ struct SAIL_RENDER_VERTEX
 
 struct SAIL_ACTIVE
 {
-    dword unk_00;        // +0x00
+    dword m_flags;       // +0x00
     SAIL_VERTEX *verts;  // +0x04
     SAIL_TRI *faces;     // +0x08
     int vertCount;       // +0x0C

@@ -65,7 +65,7 @@ NSEA::NSEA()
     m_lodLimit = 0x40;
     m_baseGrid = 0x20;
     m_cellScale = 0.01f;
-    m_mesh.unk_00 = 0;
+    m_mesh.m_flags = 0;
     unk_234 = 0;
     unk_238 = -1;
     m_mesh.m_vertexCount = 0x1185;

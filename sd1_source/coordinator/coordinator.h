@@ -13,10 +13,10 @@ struct COORDINATOR_STATE
 {
     dword unk_00;       // +0x00
     void *m_palette;    // +0x04 palette bytes
-    float unk_08;       // +0x08
-    float unk_0C;       // +0x0C
-    CVECTOR unk_10;     // +0x10
-    dword unk_1C;       // +0x1C
+    float m_depthAlphaScale;  // +0x08
+    float m_lightScale;       // +0x0C
+    CVECTOR m_lightColor;     // +0x10
+    dword m_fogColor;         // +0x1C
 };
 
 #endif

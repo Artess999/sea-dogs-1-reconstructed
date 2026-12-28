@@ -189,7 +189,7 @@ void RAIN::DrawDrops()
     }
 
     RAIN_MESH mesh;
-    mesh.unk_00 = 0;
+    mesh.m_flags = 0;
     mesh.m_triangles = buffer.triangles;
     mesh.m_vertices = buffer.vertices;
     mesh.m_triangleCount = m_dropCount * 4;

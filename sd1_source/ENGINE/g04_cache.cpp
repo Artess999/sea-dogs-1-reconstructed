@@ -169,7 +169,7 @@ float G04_CACHE::GetBounds(int index, float *outA, float *outB)
     if (index < 0 || index >= m_records[0].m_headerMax)
         return g_f_zero;
 
-    G04_CACHE_BOUNDS *bounds = reinterpret_cast<G04_CACHE_BOUNDS *>(&m_records[index].m_unk_10);
+    G04_CACHE_BOUNDS *bounds = reinterpret_cast<G04_CACHE_BOUNDS *>(&m_records[index].m_boundsAX);
     *reinterpret_cast<CVECTOR *>(outA) = bounds->m_boundsA;
     *reinterpret_cast<CVECTOR *>(outB) = bounds->m_boundsB;
     return bounds->m_radius;

@@ -26,24 +26,24 @@ ENGINE_LIGHT_ITEM::ENGINE_LIGHT_ITEM()
     unk_40 = 1.0f;
     flags = 0;
 
-    // Snapshot of the light position (oldPos at +0x50, pos at +0x0C).
+    // Snapshot of the light position (old at +0x50, current at +0x0C).
     v = CVECTOR(0.0f, 0.0f, 0.0f);
-    memcpy(&unk_50, &v, 12);
+    memcpy(&m_oldX, &v, 12);
     memcpy(&x, &v, 12);
 
-    // Snapshot of the light colour (colour2 at +0x5C, colour at +0x24).
+    // Snapshot of the light colour (old at +0x5C, current at +0x24).
     v = CVECTOR(1.0f, 1.0f, 1.0f);
-    memcpy(&unk_5C, &v, 12);
+    memcpy(&m_oldR, &v, 12);
     memcpy(&r, &v, 12);
 
     scale = 0.0f;
     exponent = 1.0f;
-    unk_44 = -1.0f;
+    m_oldScale = -1.0f;
 
-    // Snapshot of the light direction (oldDir at +0x68, dir at +0x18).
+    // Snapshot of the light direction (old at +0x68, current at +0x18).
     v = CVECTOR(0.0f, 1.0f, 0.0f);
-    memcpy(&unk_68, &v, 12);
-    memcpy(&unk_18, &v, 12);
+    memcpy(&m_oldDirX, &v, 12);
+    memcpy(&m_dirX, &v, 12);
 
     count = 0;
     groups = 0;

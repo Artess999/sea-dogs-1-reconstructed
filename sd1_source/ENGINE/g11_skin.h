@@ -19,9 +19,9 @@ struct ENGINE_MESH_VERTEX
     float texV;      // +0x10
     dword diffuse;   // +0x14
     dword specular;  // +0x18
-    dword unk_1C;    // +0x1C
-    dword unk_20;    // +0x20
-    dword unk_24;    // +0x24
+    dword m_normalX;  // +0x1C
+    dword m_normalY;  // +0x20
+    dword m_normalZ;  // +0x24
 };
 
 // One material/texture submesh descriptor (20 bytes).

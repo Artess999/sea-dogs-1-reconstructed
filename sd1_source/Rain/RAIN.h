@@ -46,7 +46,7 @@ struct RAIN_TRI
 // Descriptor passed to SERVICE::DrawMesh.
 struct RAIN_MESH
 {
-    dword unk_00;             // +0x00
+    dword m_flags;            // +0x00
     RAIN_VERTEX *m_vertices;  // +0x04
     RAIN_TRI *m_triangles;    // +0x08
     int m_vertexCount;        // +0x0C

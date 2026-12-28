@@ -293,7 +293,7 @@ SAIL_MESH::SAIL_MESH(SAIL_DESC *desc, int normalColor, int blockedColor) : SAIL_
     SetTri(m_faces2[0], 0, 1, 2, color);
     SetTri(m_faces2[1], 3, 2, 1, color);
 
-    m_next.unk_00 = 0;
+    m_next.m_flags = 0;
     m_next.verts = m_verts;
     m_next.unk_18 = -1;
     m_next.unk_14 = 0;
@@ -915,7 +915,7 @@ SAIL_MESH_LOD1::SAIL_MESH_LOD1(SAIL_DESC *desc, int normalColor, int blockedColo
 
     SetTri(m_faces2[0], 1, 2, 0, color);
 
-    m_next.unk_00 = 0;
+    m_next.m_flags = 0;
     m_next.verts = m_verts;
     m_next.unk_18 = -1;
     m_next.unk_14 = 0;

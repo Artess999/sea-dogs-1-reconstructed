@@ -58,7 +58,7 @@ union SHIP_DEF_VALUE
 
 struct SHIP_DEF_RECORD
 {
-    dword unk_00;                // +0x000
+    dword m_index;               // +0x000
     dword m_type;                // +0x004
     dword m_subtype;             // +0x008
     char m_name[0x100];          // +0x00C .. +0x10B

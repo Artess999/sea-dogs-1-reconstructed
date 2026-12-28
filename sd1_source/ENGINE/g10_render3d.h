@@ -35,8 +35,8 @@ struct G10_GEOM_VERTEX
     float x;       // +0x00
     float y;       // +0x04
     float z;       // +0x08
-    float unk_0C;  // +0x0C
-    float unk_10;  // +0x10
+    float u;       // +0x0C
+    float v;       // +0x10
     dword color1;  // +0x14
     dword color2;  // +0x18 (bit 0x1000000 = already lit)
     float nx;      // +0x1C
@@ -165,9 +165,9 @@ public:
     float x;                  // +0x0C
     float y;                  // +0x10
     float z;                  // +0x14
-    float unk_18;             // +0x18
-    float unk_1C;             // +0x1C
-    float unk_20;             // +0x20
+    float m_dirX;             // +0x18
+    float m_dirY;             // +0x1C
+    float m_dirZ;             // +0x20
     float r;                  // +0x24
     float g;                  // +0x28
     float b;                  // +0x2C
@@ -176,18 +176,18 @@ public:
     float unk_38;             // +0x38
     float unk_3C;             // +0x3C
     float unk_40;             // +0x40
-    float unk_44;             // +0x44
+    float m_oldScale;         // +0x44
     float unk_48;             // +0x48
     float unk_4C;             // +0x4C
-    float unk_50;             // +0x50
-    float unk_54;             // +0x54
-    float unk_58;             // +0x58
-    float unk_5C;             // +0x5C
-    float unk_60;             // +0x60
-    float unk_64;             // +0x64
-    float unk_68;             // +0x68
-    float unk_6C;             // +0x6C
-    float unk_70;             // +0x70
+    float m_oldX;             // +0x50
+    float m_oldY;             // +0x54
+    float m_oldZ;             // +0x58
+    float m_oldR;             // +0x5C
+    float m_oldG;             // +0x60
+    float m_oldB;             // +0x64
+    float m_oldDirX;          // +0x68
+    float m_oldDirY;          // +0x6C
+    float m_oldDirZ;          // +0x70
 };
 
 struct G10_RENDER_CLUSTER

@@ -115,11 +115,11 @@ public:
     dword m_flags;         // +0x0C
     int m_texture;         // +0x10 (-1 when no cursor texture)
     dword m_unk_14;        // +0x14
-    dword m_unk_18;        // +0x18 (1)
+    dword m_active;        // +0x18 (1)
     byte m_unk_1C[0x68];   // +0x1C .. +0x83
     int m_matrix[16];      // +0x84 .. +0xC3 (camera matrix)
     byte m_unk_C4[0x40];   // +0xC4 .. +0x103
-    dword m_unk_104[3];    // +0x104 .. +0x10F
+    dword m_angles[3];     // +0x104 .. +0x10F
     float m_boundsB0;      // +0x110
     float m_boundsB1;      // +0x114
     dword m_boundsB2;      // +0x118
@@ -461,7 +461,7 @@ public:
 
     dword m_unk_49A60;  // +0x49A60
     dword m_unk_49A64;  // +0x49A64
-    dword m_unk_49A68;  // +0x49A68
+    dword m_currentLayerIndex;  // +0x49A68
 
     union
     {
@@ -479,7 +479,7 @@ public:
 
     dword m_exclusiveLayerActive;  // +0x49A78
 
-    dword m_unk_49A7C;  // +0x49A7C
+    dword m_savedCursorMode;  // +0x49A7C
     SERVER();           // 0x41e530
     ~SERVER();          // 0x41e760
 
@@ -811,8 +811,8 @@ struct ENGINE_GEOM_SUBMESH
     int m_textureHandle;              // +0x04
     int m_vertexCount;                // +0x08
     dword m_indexCount;               // +0x0C
-    dword m_unk_10;                   // +0x10
-    ENGINE_GEOM_RAW_VECTOR m_unk_14;  // +0x14 .. +0x1F
+    dword m_radius;                   // +0x10
+    ENGINE_GEOM_RAW_VECTOR m_center;  // +0x14 .. +0x1F
     dword m_flags;                    // +0x20
     dword m_unk_24;                   // +0x24
     ENGINE_GEOM_MATERIAL m_material;  // +0x28 .. +0x4F
@@ -822,9 +822,9 @@ struct ENGINE_GEOM_SUBMESH
 
 struct ENGINE_GEOM_SUBHDR
 {
-    ENGINE_GEOM_RAW_VECTOR m_unk_00;  // +0x00 .. +0x0B
+    ENGINE_GEOM_RAW_VECTOR m_center;  // +0x00 .. +0x0B
     float m_scale;          // +0x0C
-    dword m_unk_10;         // +0x10
+    dword m_radius;         // +0x10
     dword m_materialIndex;  // +0x14
     int m_vertexCount;      // +0x18
     dword m_indexCount;     // +0x1C
@@ -984,13 +984,13 @@ struct G04_CACHE_RECORD
     int m_headerMax;             // +0x04 (cache record count for record 0)
     int m_animIndex;             // +0x08
     float m_animTime;            // +0x0C
-    float m_unk_10;              // +0x10
-    float m_unk_14;              // +0x14
-    float m_unk_18;              // +0x18
-    float m_unk_1C;              // +0x1C
-    float m_unk_20;              // +0x20
-    float m_unk_24;              // +0x24
-    float m_unk_28;              // +0x28
+    float m_boundsAX;            // +0x10
+    float m_boundsAY;            // +0x14
+    float m_boundsAZ;            // +0x18
+    float m_boundsBX;            // +0x1C
+    float m_boundsBY;            // +0x20
+    float m_boundsBZ;            // +0x24
+    float m_boundsRadius;        // +0x28
     int m_count;                 // +0x2C
     G04_ANIM_SET *m_frames[4];   // +0x30 .. +0x3F
     void *m_extra;               // +0x40

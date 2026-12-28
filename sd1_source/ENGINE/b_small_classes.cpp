@@ -21,9 +21,9 @@ dword ENGINE_BASE::InitBase(void *api)
 ENGINE_API_OBJECT::ENGINE_API_OBJECT()
 {
     memset(m_matrix, 0, sizeof(m_matrix));
-    memset(m_unk_104, 0, sizeof(m_unk_104));
+    memset(m_angles, 0, sizeof(m_angles));
     memset(m_cameraParams, 0, sizeof(m_cameraParams));
-    m_unk_18 = 1;
+    m_active = 1;
     m_texture = -1;
 }
 

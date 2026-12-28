@@ -215,7 +215,7 @@ long SEA_SECTOR::ProcessMessage(LPBYTE pData)
                 if (!strlen(shipData->cargo))
                     strcpy(shipData->cargo, "Cannonballs");
 
-                if (shipData->unk_1C4 == 1)
+                if (shipData->m_isPlayer == 1)
                 {
                     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x7EA, m_navigatorHandle, m_id, "l", shipHandle);
                     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x7EA, m_cameraHandle, m_id, "ll", 0, shipHandle);

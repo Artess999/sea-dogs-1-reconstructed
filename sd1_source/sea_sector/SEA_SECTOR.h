@@ -21,7 +21,7 @@ struct SEA_SECTOR_SHIP
     char pad_000[0x1BC];  // +0x000 .. +0x1BB
     dword m_shipHandle;   // +0x1BC
     char pad_1C0[0x04];   // +0x1C0 .. +0x1C3
-    dword unk_1C4;        // +0x1C4
+    dword m_isPlayer;     // +0x1C4
     char pad_1C8[0x330];  // +0x1C8 .. +0x4F7
     char name[0x3C];      // +0x4F8 .. +0x533
     char cargo[0x20];     // +0x534 .. +0x553

@@ -720,7 +720,7 @@ long Camera::ProcessMessage(dword Msg, dword wParam, dword lParam)
                             m_lookMode = 1;
                             (VAPI_SEND_MESSAGE_OF((VAPI_DISPATCH_OBJECT *)m_api))(m_api, 13, m_targetMarkerId, -1,
                                                                                   g_strLl_3, 1, 0);
-                            m_dir.y = m_dir.y - lookEntity->unk_108;
+                            m_dir.y = m_dir.y - lookEntity->m_anglesY;
                         }
                     }
                 }
