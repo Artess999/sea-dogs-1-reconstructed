@@ -544,7 +544,7 @@ void NAVIGATOR::UpdateTargets(int delta)
             if (m_map.m_targets[idx].id != m_map.m_currentId)
             {
                 SHIP *e = (SHIP *)m_api->GetEntity((dword)m_map.m_targets[idx].id);
-                if (e && !(e->unk_40 & 0x48))
+                if (e && !(e->m_categoryFlags & 0x48))
                 {
                     m_map.m_targets[idx].m_visibilityTimer += delta;
                     if (m_map.m_targets[idx].m_visibilityTimer >= 4000)
@@ -580,7 +580,7 @@ void NAVIGATOR::UpdateTargets(int delta)
                 SHIP *e = (SHIP *)m_api->GetEntity((dword)m_map.m_targets[i].id);
                 if (e)
                 {
-                    if (e->unk_40 & 8)
+                    if (e->m_categoryFlags & 8)
                     {
                         m_map.m_targets[i].m_visibilityTimer = 0;
                     }
@@ -857,7 +857,7 @@ int NAVIGATOR::DrawMap()
                             }
                         }
                         m_map.m_targetMarkerTexture = t->color;
-                        if (e->unk_40 & 8)
+                        if (e->m_categoryFlags & 8)
                             m_map.m_targetMarkerTexture = m_map.m_objectLandTexture;
                         if (m_ui.m_filterEnemies)
                         {

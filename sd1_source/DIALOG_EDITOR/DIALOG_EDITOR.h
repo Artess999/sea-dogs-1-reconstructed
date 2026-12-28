@@ -24,7 +24,7 @@ public:
     long BuildList(long old, RECT_F rect, char *group, char *filter);
 
     dword m_id;                  // +0x004 entity id used in events and message routing
-    dword unk_08;                // +0x008
+    dword m_serviceId;           // +0x008
     dword m_flags;               // +0x00C set to 1 by Init
     char pad_010[0x74];          // +0x010 .. +0x083
     VAPI *m_api;                 // +0x084

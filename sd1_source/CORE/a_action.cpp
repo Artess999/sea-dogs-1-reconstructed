@@ -879,8 +879,8 @@ int KEY_TABLE::Load()
         value[0] = 0;
         GetPrivateProfileStringA(g_controlsSection, key, g_emptyProfileDefault, value, 0x400u, m_fileName);
         if (strlen(value))
-            sscanf(value, g_controlEntryScanFormat, &m_entries[i].m_type, &m_entries[i].unk_04, &m_entries[i].unk_08,
-                   &m_entries[i].code1, &m_entries[i].code2);
+            sscanf(value, g_controlEntryScanFormat, &m_entries[i].m_type, &m_entries[i].m_defaultKey,
+                   &m_entries[i].m_defaultAltKey, &m_entries[i].code1, &m_entries[i].code2);
     }
     return 1;
 }

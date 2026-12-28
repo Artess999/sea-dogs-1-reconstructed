@@ -31,7 +31,7 @@ baseline copied to `baseline_phase4a/`:
 | +0x008 | `m_serviceId` | `dword` engine service id |
 | +0x00C | `m_flags` | `dword` |
 | +0x010 | `m_handle` | `long` model/light/context handle; pointer use casts in the owning module |
-| +0x014 | `unk_14` | `dword` |
+| +0x014 | `m_configId` | `dword` |
 | +0x018 | `m_active` | `dword` active flag |
 | +0x01C | `unk_1C` | `dword` |
 | +0x020 | `m_refId` | `dword` related entity id (owner/attached/previous/target id depending on module) |
@@ -40,7 +40,7 @@ baseline copied to `baseline_phase4a/`:
 | +0x02C | `pad_02C[8]` | |
 | +0x034 | `m_linkId` | `long`; signed because MODEL tests it `< 0` (a dword type changes the generated branch) |
 | +0x038 | `pad_038[8]` | |
-| +0x040 | `unk_40` | `dword` |
+| +0x040 | `m_categoryFlags` | `dword` |
 | +0x044 | `pad_044[0x0C]` | |
 | +0x050 | `m_owner` | `PLAYER *`; forward-declared in the header |
 | +0x054 | `pad_054[0x28]` | |

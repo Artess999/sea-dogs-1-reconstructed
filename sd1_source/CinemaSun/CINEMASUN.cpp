@@ -143,7 +143,7 @@ long CINEMASUN::ProcessMessage(LPBYTE pData)
                 }
 
                 m_sunSize = m_current.m_sunSize;
-                m_sunAzimuth = m_current.unk_18;
+                m_sunAzimuth = m_current.m_sunAzimuth;
                 m_sunElevation = current->m_angle;
                 if (m_sunSize < 0.0f)
                 {

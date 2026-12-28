@@ -101,8 +101,8 @@ public:
     int WrapText(const char *text, int index);
 
     dword m_id;                  // +0x004 interface id
-    dword unk_08;                // +0x008
-    dword unk_0C;                // +0x00C
+    dword m_serviceId;           // +0x008
+    dword m_flags;               // +0x00C
     byte pad_10[0x74];           // +0x010 .. +0x083
     long m_font;                 // +0x084
     long m_fontShadow;           // +0x088

@@ -12,10 +12,10 @@
 // command word at +0x04 is inspected by ShipExchange::OnNotify (0x10007760).
 struct RANSACK_NOTIFY_EVENT
 {
-    dword unk_00;     // +0x00
+    dword id;         // +0x00
     dword m_command;  // +0x04
-    dword unk_08;     // +0x08
-    dword unk_0C;     // +0x0C
+    dword source;     // +0x08
+    dword command;    // +0x0C
 };
 
 // ---------------------------------------------------------------------------

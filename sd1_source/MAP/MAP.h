@@ -105,8 +105,8 @@ public:
     virtual long ProcessMessage(dword msg, dword wParam, dword lParam);
     virtual long ProcessMessage(LPBYTE pData);
 
-    int unk_04;         // +0x04
-    int unk_08;         // +0x08
+    int m_id;           // +0x04
+    int m_serviceId;    // +0x08
     int m_ready;        // +0x0C
     byte unk_10[0x40];  // +0x10
     void *m_owner;      // +0x50

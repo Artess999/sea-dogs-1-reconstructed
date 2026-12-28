@@ -170,7 +170,7 @@ tie-breaks under `/Od /Og /O1-style /Ob1`:
    the `m_frame`/`m_actionEnd`/`m_accumulatedTime` load-store order through the
    local `actionEnd`, the `m_actionRing` `rep stosd`, and the tail
    `m_23CF8` store after the return register. Three of 131 reference
-   instructions remain scheduled differently: `m_flags`/`unk_40` stores are
+   instructions remain scheduled differently: `m_flags`/`m_categoryFlags` stores are
    emitted before the `GetScreenSize` call setup in ours, while the reference
    places them between the vtable load and the call; and the loop fill-value
    `mov eax, ebp` is emitted just before `rep stosd` in ours, while the

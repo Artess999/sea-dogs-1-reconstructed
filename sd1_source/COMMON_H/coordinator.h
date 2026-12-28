@@ -51,8 +51,8 @@ public:
     void UpdateWeather();
 
     dword m_entityId;                // +0x004
-    dword unk_08;                    // +0x008
-    dword unk_0C;                    // +0x00C
+    dword m_serviceId;               // +0x008
+    dword m_flags;                   // +0x00C
     char pad_010[0x74];              // +0x010 .. +0x083
     byte m_dirty;                    // +0x084
     char pad_085[3];                 // +0x085 .. +0x087

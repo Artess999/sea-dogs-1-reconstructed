@@ -65,7 +65,7 @@ BOOL COORDINATOR::Init(void *api)
     if (!m_service)
         return 0;
 
-    unk_0C = 1;
+    m_flags = 1;
     m_dirty = 0;
     m_nodeHandle = m_service->AddLight();
     m_api->SetWatcher(1, m_entityId, 0);

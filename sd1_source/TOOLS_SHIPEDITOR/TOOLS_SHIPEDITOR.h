@@ -75,7 +75,7 @@ public:
     void LoadShip(const char *name);
 
     dword m_id;                     // +0x004
-    dword unk_08;                   // +0x008
+    dword m_serviceId;              // +0x008
     dword m_flags;                  // +0x00C
     byte m_pad10[0x74];             // +0x010 .. +0x083
     int unk_84;                     // +0x084

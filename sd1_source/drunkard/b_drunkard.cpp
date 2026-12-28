@@ -44,7 +44,7 @@ BOOL DRUNKARD::Init(void *api)
         return 0;
 
     m_flags = 0x1B;
-    unk_40 = 4;
+    m_categoryFlags = 4;
     m_api->GetScreenSize(m_screenSize);
     m_api->SetWatcher(1, m_id, 2);
 

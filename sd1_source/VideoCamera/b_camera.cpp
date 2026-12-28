@@ -123,7 +123,7 @@ BOOL VideoCamera::Init(void *api)
     m_savedCameraPos = CVECTOR(0.0f, 0.0f, 0.0f);
 
     m_flags = 0x15;
-    unk_40 = 5;
+    m_categoryFlags = 5;
     m_cameraDistance = 2.0f;
     m_mouseSensitivity = 0.002f;
     m_attachEntityId = -1;

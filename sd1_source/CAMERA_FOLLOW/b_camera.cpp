@@ -68,7 +68,7 @@ BOOL Camera::Init(void *apiPtr)
     m_savedLookPos = CVECTOR(0.0f);
 
     m_flags = 0x15;
-    unk_40 = 1;
+    m_categoryFlags = 1;
     m_viewDistance = 2.0f;
     m_mouseSensitivity = 0.002f;
     m_lookTargetId = -1;

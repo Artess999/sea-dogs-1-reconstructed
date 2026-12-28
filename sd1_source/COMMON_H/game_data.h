@@ -114,7 +114,7 @@ struct GAME_TARGET
     float m_x;
     float m_y;
     float m_z;
-    float unk_14C;
+    float m_dirX;
     float m_angle;
 };
 

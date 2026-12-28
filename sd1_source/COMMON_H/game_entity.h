@@ -29,7 +29,7 @@ public:
     dword m_serviceId;     // +0x008 engine service id
     dword m_flags;         // +0x00C object flags
     long m_handle;         // +0x010 model/light/context handle
-    dword unk_14;          // +0x014
+    dword m_configId;      // +0x014
     dword m_active;        // +0x018 active flag (1 after construction)
     dword unk_1C;          // +0x01C
     dword m_refId;         // +0x020 related entity id (owner/attached/camera target)
@@ -38,7 +38,7 @@ public:
     byte pad_02C[0x08];    // +0x02C .. +0x033
     long m_linkId;         // +0x034 linked entity id (owner/target/trace filter)
     byte pad_038[0x08];    // +0x038 .. +0x03F
-    dword unk_40;          // +0x040 entity category/state word
+    dword m_categoryFlags;  // +0x040 entity category/state word
     byte pad_044[0x0C];    // +0x044 .. +0x04F
     PLAYER *m_owner;       // +0x050 owning game object / player state pointer
     byte pad_054[0x28];    // +0x054 .. +0x07B

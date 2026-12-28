@@ -69,7 +69,7 @@ public:
     int LoadShips();
 
     dword m_id;                      // +0x004
-    byte pad_008[4];                 // +0x008 .. +0x00B
+    byte m_serviceId[4];             // +0x008 .. +0x00B
     dword m_flags;                   // +0x00C
     byte pad_010[0x74];              // +0x010 .. +0x083
     VAPI *m_uiApi;                   // +0x084

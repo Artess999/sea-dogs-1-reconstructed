@@ -75,7 +75,7 @@ BOOL SHIP::Init(void *apiPtr)
     m_waveAngularDamping = CVECTOR(0.0f);
 
     m_flags = 0x11;
-    unk_40 = 20;
+    m_categoryFlags = 20;
     m_state.m_timeAccum = 0.0f;
     unk_4790 = 0;
     m_state.m_steer = 0.0f;
@@ -1050,7 +1050,7 @@ void SHIP::UpdateSails()
 //
 // Required additions/notes:
 // - GAME_ENTITY needs a dword field at +0x028 (currently inside unk_01C;
-//   the partial translation erroneously used unk_40/+0x040).  It is named
+//   the partial translation erroneously used m_categoryFlags/+0x040).  It is named
 //   m_level below; split unk_01C and add `dword m_level; // +0x028`.
 // - The two "l" format globals at 0x1001D12C and 0x1001D1AC are missing
 //   from SHIP_data.h / 0_data.cpp.  They are declared here as

@@ -87,7 +87,7 @@ Two vtables (both 100%):
 
 One preset is 0x468 bytes: `m_angle` +0x00 (parsed as `atoi(first)*24 +
 atof(rest)`), `fog_color` +0x04, `fog_max` +0x08, `fog_density` +0x0C,
-`ambient` +0x10, `ambient_spectrum` +0x14, `unk_18` +0x18 (from the 0x13C
+`ambient` +0x10, `ambient_spectrum` +0x14, `m_sunAzimuth` +0x18 (from the 0x13C
 message payload; not parsed by the ini), `direct_spectrum` +0x1C, `specular`
 +0x20, `contrast` +0x24, `sky_speed` +0x28, `sky_fog_near` +0x2C,
 `sky_fog_far` +0x30, `sky_color` +0x34, `sky_tile` +0x38, `sky_specular`
@@ -110,7 +110,7 @@ four 256-byte texture names at +0x68/+0x168/+0x268/+0x368.
     of the compact state at `message->argument`, then the four 0x30-byte
     texture blocks to the four 0x100 slots; if `m_sunSize == 0` falls back to
     `m_presets[9]` and index 9; else sets `m_sunSize`, `m_sunAzimuth` from
-    `unk_18` and `m_sunElevation` from `m_angle`; negative size sets `m_dayFlag=0`
+    `m_current.m_sunAzimuth` and `m_sunElevation` from `m_angle`; negative size sets `m_dayFlag=0`
     and multiplies `m_sunSize` by -1; calls `Apply`.
   - type `0x0E` / message size `0x58`: copies sea fields (amplitude, frequency,
     water transparency, speed, tile) from `message->argument+0x00..0x10`; copies

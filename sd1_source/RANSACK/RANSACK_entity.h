@@ -30,7 +30,7 @@ public:
     virtual long ProcessMessage(LPBYTE pData);
 
     dword m_id;              // +0x04
-    dword unk_08;            // +0x08
+    dword m_serviceId;       // +0x08
     dword m_flags;           // +0x0C
     byte pad_010[0x40];      // +0x10 .. +0x4F
     PLAYER *m_ship;          // +0x50 game player/ship object

@@ -82,7 +82,7 @@ negative), `+0x11BA0 m_speed`, `+0x11BA4 m_flags` (default `-1`),
 
 One preset is 0x46C bytes: `m_angle` +0x00, `m_fogColor` +0x04, `m_fogMax`
 +0x08, `m_fogDensity` +0x0C, `m_ambient` +0x10, `m_ambientSpectrum` +0x14,
-`unk_18` +0x18, `m_directSpectrum` +0x1C, `m_specular` +0x20, `m_contrast`
+`m_sunAzimuth` +0x18, `m_directSpectrum` +0x1C, `m_specular` +0x20, `m_contrast`
 +0x24, `m_skySpeed` +0x28, `m_skyFogNear` +0x2C, `m_skyFogFar` +0x30,
 `m_skyColor` +0x34, `m_skyTile` +0x38, `m_skySpecular` +0x3C,
 `m_skyBrightArea` +0x40, `m_seaSpeed` +0x44, `m_seaAmplitude` +0x48,

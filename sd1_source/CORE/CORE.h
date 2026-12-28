@@ -190,9 +190,9 @@ extern CORE_WORLD_TABLE g_worldTable;
 // ---------------------------------------------------------------------------
 struct CORE_PACKET
 {
-    dword unk_00;         // +0x00
+    dword id;             // +0x00
     dword command;        // +0x04
-    dword unk_08;         // +0x08
+    dword source;         // +0x08
     PLAYER *dialogPlayer;  // +0x0C
     dword argument;       // +0x10
 
@@ -228,8 +228,8 @@ struct CORE_UI_NODE
 
 struct CORE_WORLD_STATE
 {
-    dword unk_00;            // +0x00
-    dword unk_04;            // +0x04
+    dword m_flags;           // +0x00
+    dword m_slot;            // +0x04
     int nodeHandle;          // +0x08
     byte rest[0x61 - 0x0C];  // +0x0C
 };
@@ -337,7 +337,7 @@ public:
     int UpdateFrame(dword delta);                            // 0x10004440 body
 
     dword m_id;                    // +0x004
-    byte unk_08[4];                // +0x008 .. +0x00B
+    byte m_serviceId[4];           // +0x008 .. +0x00B
     int m_ready;                   // +0x00C
     byte unk_10[0x74];             // +0x010 .. +0x083
     VAPI *m_api;                   // +0x084

@@ -110,7 +110,7 @@ public:
     int shadeLevel;                    // +0x34A6C
     TEXTURED_SPRITE_FACE faces[5];     // +0x34A70 .. +0x34B0F
     byte unk_34B10[0x20];              // +0x34B10 .. +0x34B2F
-    float unk_34B30;                   // +0x34B30
+    float alpha;                       // +0x34B30
     float fov;                         // +0x34B34
     float baseFov;                     // +0x34B38
     float unk_34B3C;                   // +0x34B3C
@@ -144,7 +144,7 @@ public:
     virtual long ProcessMessage(LPBYTE pData);
 
     dword m_ownShipId;              // +0x004
-    dword unk_08;                   // +0x008
+    dword m_serviceId;              // +0x008
     dword m_flags;                  // +0x00C
     byte unk_010[0x78];             // +0x010 .. +0x087
     ENGINE_CONFIG *m_gameInfo;      // +0x088

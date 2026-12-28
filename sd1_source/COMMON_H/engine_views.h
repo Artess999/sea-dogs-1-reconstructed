@@ -32,8 +32,8 @@ public:
     struct KEY_ENTRY
     {
         dword m_type;
-        dword unk_04;
-        dword unk_08;
+        dword m_defaultKey;
+        dword m_defaultAltKey;
         dword code1;
         dword code2;
     } m_entries[96];

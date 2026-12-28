@@ -76,7 +76,7 @@ BOOL SKIP_TIME::Init(void *api)
     if (!m_world.m_soundService)
         return 0;
 
-    unk_0C = 1;
+    m_flags = 1;
     m_world.unk_3433C = 0;
     m_handle = -1;
 
@@ -326,7 +326,8 @@ void SKIP_TIME::SelectBehaviorDefault()
             if (linkedEntity)
             {
                 PLAYER *shipData = linkedEntity->m_ship;
-                if ((!shipData || (float)shipData->m_ship.m_hullCur > g_zeroF) && linkedEntity->unk_19C != g_zeroF)
+                if ((!shipData || (float)shipData->m_ship.m_hullCur > g_zeroF)
+                    && linkedEntity->m_forwardSpeed != g_zeroF)
                 {
                     float eventPosition[3];
                     eventPosition[1] = 0.5f;

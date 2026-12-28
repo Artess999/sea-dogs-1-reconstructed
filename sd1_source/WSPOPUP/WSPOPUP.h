@@ -52,10 +52,10 @@ public:
     long unk_18;                        // +0x00018
     long unk_1C;                        // +0x0001C
     long unk_20;                        // +0x00020
-    long unk_24;                        // +0x00024
-    long unk_28;                        // +0x00028
-    long unk_2C;                        // +0x0002C
-    long unk_30;                        // +0x00030
+    long m_avgR;                        // +0x00024
+    long m_avgG;                        // +0x00028
+    long m_avgB;                        // +0x0002C
+    long m_hasAvg;                      // +0x00030
     LOCALIZED_PATH *m_path;             // +0x00034
     byte unk_38[0x108];                 // +0x00038 .. +0x0013F
     WSPOPUP_FONT_ENTRY m_entries[195];  // +0x00140 .. +0x9F0A3
@@ -91,7 +91,7 @@ public:
     dword InitResources();
 
     dword m_id;               // +0x004
-    dword unk_08;             // +0x008
+    dword m_serviceId;        // +0x008
     dword m_visible;          // +0x00C
     byte m_pad10[0x74];       // +0x010 .. +0x083
     VAPI *m_api;              // +0x084

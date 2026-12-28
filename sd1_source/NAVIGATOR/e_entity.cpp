@@ -562,7 +562,7 @@ long NAVIGATOR::Execute(dword delta)
             SHIP *e = (SHIP *)m_api->GetEntity((dword)m_map.m_targets[i].id);
             if (e)
             {
-                dword flags = e->unk_40;
+                dword flags = e->m_categoryFlags;
                 if ((flags & 4) && (flags & 9) == 0)
                 {
                     PLAYER *ts = ((PLAYER *)e->m_owner);
@@ -725,7 +725,7 @@ long NAVIGATOR::Execute(dword delta)
                         if (m_map.m_targets[i].id != m_map.m_currentId)
                         {
                             SHIP *e = (SHIP *)m_api->GetEntity((dword)m_map.m_targets[i].id);
-                            if (e && (e->unk_40 & 0xC))
+                            if (e && (e->m_categoryFlags & 0xC))
                             {
                                 for (k = 0; k < 8; ++k)
                                 {
@@ -746,7 +746,7 @@ long NAVIGATOR::Execute(dword delta)
                     else
                     {
                         SHIP *e = (SHIP *)m_api->GetEntity((dword)m_map.m_targets[i].id);
-                        if (e && (e->unk_40 & 0xC))
+                        if (e && (e->m_categoryFlags & 0xC))
                         {
                             PLAYER *ts = ((PLAYER *)e->m_owner);
                             if (ts && ts->m_ship.m_shipClass != 7)
@@ -754,7 +754,8 @@ long NAVIGATOR::Execute(dword delta)
                                 float dx = e->m_value[0] - cur->m_value[0];
                                 float dz = e->m_value[2] - cur->m_value[2];
                                 float dist = dz * dz + dx * dx;
-                                if (((e->unk_40 & 4) || (m_ui.m_currentShip->m_pointers.m_stateFlags & 0x10) == 0)
+                                if (((e->m_categoryFlags & 4)
+                                     || (m_ui.m_currentShip->m_pointers.m_stateFlags & 0x10) == 0)
                                     && m_ui.m_nearestTargetDist > dist)
                                 {
                                     m_ui.m_nearestTargetDist = dist;
@@ -776,7 +777,7 @@ long NAVIGATOR::Execute(dword delta)
                                     boardingValue = high;
                                 if (!m_map.m_abordageTriggered
                                     && boardingValue * 0.0125f + cur->m_boundsB.x + e->m_boundsB.x + 0.14f > dist
-                                    && (e->unk_40 & 4))
+                                    && (e->m_categoryFlags & 4))
                                 {
                                     CVECTOR targetForward;
                                     targetForward.x = (float)(cos(e->m_value[4]) * e->m_state.m_speed.z);

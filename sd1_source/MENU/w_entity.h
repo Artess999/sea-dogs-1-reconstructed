@@ -24,7 +24,7 @@ public:
     virtual long ProcessMessage(LPBYTE pData);
 
     dword m_id;           // +0x04
-    byte unk_08[4];       // +0x08 .. +0x0B
+    byte m_serviceId[4];  // +0x08 .. +0x0B
     dword m_flags;        // +0x0C
     byte unk_10[0x74];    // +0x10 .. +0x83
     int m_cursorImage;    // +0x84

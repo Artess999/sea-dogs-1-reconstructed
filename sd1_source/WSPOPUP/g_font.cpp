@@ -36,7 +36,7 @@ WSPOPUP_FONT::WSPOPUP_FONT(VAPI *api, void *api2d)
         unk_18 = 0x74;
         unk_1C = 0x45;
         unk_20 = 0x16;
-        unk_30 = 0;
+        m_hasAvg = 0;
     }
     else
     {

@@ -369,8 +369,8 @@ long WSPOPUP::ProcessMessage(LPBYTE pData)
                     fieldValue = idfFile.FindField(recordIndex, g_fontAntialias);
                     if (fieldValue)
                     {
-                        sscanf(fieldValue, g_rgbFormat2, &m_fontObj->unk_24, &m_fontObj->unk_28, &m_fontObj->unk_2C);
-                        m_fontObj->unk_30 = 1;
+                        sscanf(fieldValue, g_rgbFormat2, &m_fontObj->m_avgR, &m_fontObj->m_avgG, &m_fontObj->m_avgB);
+                        m_fontObj->m_hasAvg = 1;
                     }
                 }
                 idfFile.Close();

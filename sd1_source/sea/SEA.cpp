@@ -243,9 +243,9 @@ BOOL SEA::Init(void *api)
         return 0;
 
     m_textureHandle = m_handle;
-    m_handle = (long)&unk_38180;
+    m_handle = (long)&m_meshFlags;
     m_pBlocks = m_blocks;
-    unk_38180 = 0;
+    m_meshFlags = 0;
     m_pVertices = m_vertices;
 
     m_boundsA = CVECTOR(0.0f, 0.0f, 0.0f);
@@ -981,7 +981,7 @@ long SEA::Realize(dword, long viewIndex)
     m_service->SetRenderState(RENDER_STATE_SRCBLEND, RENDER_BLEND_ONE);
     m_service->SetRenderState(RENDER_STATE_DESTBLEND, RENDER_BLEND_INVSRCALPHA);
     m_service->SetRenderState(RENDER_STATE_FOGENABLE, 1);
-    m_service->DrawMesh((dword)&unk_38180);
+    m_service->DrawMesh((dword)&m_meshFlags);
     m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
     m_service->SetRenderState(RENDER_STATE_CULLMODE, RENDER_CULL_CCW);
     return 1;

@@ -638,10 +638,10 @@ void KeyControlsWindow::SaveControls()
             line->m_defaultKey = -1;
         if (line->m_defaultAltKey < 0)
             line->m_defaultAltKey = -1;
-        if (line->unk_00 < 0)
-            line->unk_00 = -1;
+        if (line->m_type < 0)
+            line->m_type = -1;
         sprintf(Buffer, g_strControlD_3, i);
-        sprintf(String, g_strFormatInt5_2, line->unk_00, line->m_defaultKey, line->m_defaultAltKey, line->m_primaryKey,
+        sprintf(String, g_strFormatInt5_2, line->m_type, line->m_defaultKey, line->m_defaultAltKey, line->m_primaryKey,
                 line->m_secondaryKey);
         controlPath->WriteKey(g_strControls_2, Buffer, String);
     }

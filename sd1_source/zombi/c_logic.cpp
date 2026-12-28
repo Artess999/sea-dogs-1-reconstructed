@@ -30,7 +30,7 @@ BOOL ZOMBI::Init(void *api)
         return 0;
 
     m_flags = 19;
-    unk_40 = 4;
+    m_categoryFlags = 4;
     m_api->GetScreenSize(&m_screenWidth);
     m_api->SetWatcher(1, m_id, 2);
 

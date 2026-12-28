@@ -13,7 +13,7 @@
 // ---------------------------------------------------------------------------
 struct MENU_KEY_LINE
 {
-    int unk_00;           // +0x00
+    int m_type;           // +0x00
     int m_defaultKey;     // +0x04
     int m_defaultAltKey;  // +0x08
     int m_primaryKey;     // +0x0C

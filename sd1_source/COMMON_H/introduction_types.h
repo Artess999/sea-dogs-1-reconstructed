@@ -87,9 +87,9 @@ public:
     void LoadRecord(const char *name);
     char *LoadTextResource(const char *name);
 
-    dword unk_04;                    // +0x004
-    dword unk_08;                    // +0x008
-    dword unk_0C;                    // +0x00C
+    dword m_id;                      // +0x004
+    dword m_serviceId;               // +0x008
+    dword m_flags;                   // +0x00C
     byte pad_010[0x74];              // +0x010 .. +0x083
     FONT *m_font;                    // +0x084
     int m_surfaceA;                  // +0x088

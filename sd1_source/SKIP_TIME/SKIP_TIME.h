@@ -254,12 +254,12 @@ struct SKIP_ENTITY
     PLAYER *m_ship;          // +0x050
     byte unk_054[0xEC];      // +0x054 .. +0x13F
     float m_x;               // +0x140
-    float unk_144;           // +0x144
+    float m_y;               // +0x144
     float m_z;               // +0x148
-    float unk_14C;           // +0x14C
+    float m_dirX;            // +0x14C
     float m_angle;           // +0x150
     byte unk_154[0x48];      // +0x154 .. +0x19B
-    float unk_19C;           // +0x19C
+    float m_forwardSpeed;    // +0x19C
 };
 
 struct SKIP_SHIP_LINK
@@ -345,8 +345,8 @@ public:
     void SelectBehavior7();
 
     dword m_ownShipId;           // +0x004
-    dword unk_08;                // +0x008
-    dword unk_0C;                // +0x00C
+    dword m_serviceId;           // +0x008
+    dword m_flags;               // +0x00C
     byte unk_010[0x74];          // +0x010 .. +0x083
     long m_handle;               // +0x084
     byte unk_088[8];             // +0x088 .. +0x08F

@@ -253,7 +253,7 @@ BOOL DIALOG_TERMINAL::Init(void *api_)
     if (!m_event)
         return 0;
 
-    unk_0C = 1;
+    m_flags = 1;
     m_savedCursorMode = m_api->GetCursorState(0);
     m_api->GetScreenSize(&m_screenW);
     ENGINE_CONFIG *info = (ENGINE_CONFIG *)m_api->GetGameConfig();

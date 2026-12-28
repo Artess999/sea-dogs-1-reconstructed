@@ -71,7 +71,7 @@ public:
     SEA_BLOCK m_blocks[4096];     // +0x00180 .. +0x1017F
     SEA_VERTEX m_vertices[4096];  // +0x10180 .. +0x3817F
 
-    dword unk_38180;          // +0x38180 mesh descriptor header
+    dword m_meshFlags;        // +0x38180 mesh descriptor header
     SEA_VERTEX *m_pVertices;  // +0x38184
     SEA_BLOCK *m_pBlocks;     // +0x38188
     dword m_meshVertexCount;  // +0x3818C

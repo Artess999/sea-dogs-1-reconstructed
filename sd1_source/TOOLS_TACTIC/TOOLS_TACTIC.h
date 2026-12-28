@@ -80,7 +80,7 @@ public:
     void OnMouseMove(float x, float y);
 
     dword m_id;                       // +0x0004
-    byte unk_08[4];                   // +0x0008 .. +0x000B
+    byte m_serviceId[4];              // +0x0008 .. +0x000B
     dword m_visible;                  // +0x000C
     byte unk_10[0x78];                // +0x0010 .. +0x0087
     SERVICE *m_service;               // +0x0088

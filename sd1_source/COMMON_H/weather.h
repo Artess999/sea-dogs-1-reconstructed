@@ -12,7 +12,7 @@ struct WEATHER_STATE
     float m_fogDensity;         // +0x0C
     float m_ambient;            // +0x10
     long m_ambientSpectrum;     // +0x14
-    float unk_18;               // +0x18
+    float m_sunAzimuth;         // +0x18
     long m_directSpectrum;      // +0x1C
     float m_specular;           // +0x20
     float m_contrast;           // +0x24

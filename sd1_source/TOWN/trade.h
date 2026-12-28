@@ -7,7 +7,7 @@
 // Region/port stock entry addressed by g_regionEntry.
 struct TWN_TRADE_REGION_VIEW
 {
-    byte unk_000[0x48];        // +0x000 .. +0x047
+    byte name[0x48];           // +0x000 .. +0x047
     signed char stockA[0x80];  // +0x048
     signed char stockB[0x80];  // +0x0C8
     unsigned short stock[32];  // +0x148

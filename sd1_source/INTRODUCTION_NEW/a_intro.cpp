@@ -50,12 +50,12 @@ BOOL INTRODUCTION::Init(void *api)
     m_renderApi = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
     m_api2d = (API2D *)m_api->GetService(m_api->GetLayerId(), 1);
     RegisterApi2D(m_api2d);
-    m_api->SetWatcher(1, unk_04, 0);
+    m_api->SetWatcher(1, m_id, 0);
     m_sound = (SOUND_API *)m_api->GetService(m_api->GetLayerId(), 3);
     if (!m_sound)
         return 0;
 
-    unk_0C = 1;
+    m_flags = 1;
     m_textBuffer = 0;
     unk_3394C = 0;
     m_pendingStop = 0;
@@ -232,7 +232,7 @@ long INTRODUCTION::Execute(dword delta)
     {
         m_pendingStop = 0;
         m_dispatch->Send_Message(0xBBA, 5, 0, 0);
-        m_api->Send_Command(0x0C, 0, unk_04, 0);
+        m_api->Send_Command(0x0C, 0, m_id, 0);
     }
     return 1;
 }

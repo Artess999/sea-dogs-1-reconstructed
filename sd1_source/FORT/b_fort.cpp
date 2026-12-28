@@ -49,7 +49,7 @@ BOOL FORT::Init(void *_API)
             return 0;
 
         m_flags = 0x19;
-        unk_40 = 8;
+        m_categoryFlags = 8;
         m_damageHandle = -1;
         m_smokeHandle = (long)m_api->CreateEntityDefault(g_smoke, 0x21, 0);
         FORT_HANDLE_OBJECT *handlePointer = (FORT_HANDLE_OBJECT *)m_api->GetEntity((dword)m_smokeHandle);

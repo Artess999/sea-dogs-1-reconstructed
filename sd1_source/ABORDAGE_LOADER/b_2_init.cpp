@@ -99,7 +99,7 @@ BOOL ABORDAGE_LOADER::Init(void *api)
     m_world.viewportTop = 0.0f;
     m_world.viewportBottom = 1.0f;
     m_world.fadeState = 1;
-    m_world.unk_34B30 = 1.0f;
+    m_world.alpha = 1.0f;
     m_world.baseFov = 1.2f;
 
     srand((unsigned)GetTickCount());

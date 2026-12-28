@@ -59,7 +59,7 @@ BOOL CAM_TWN::Init(void *_API)
             return 0;
 
         m_flags = 0x15;
-        unk_40 = 5;
+        m_categoryFlags = 5;
 
         m_renderService = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
         m_soundService = (SOUND_API *)m_api->GetService(m_api->GetLayerId(), 3);
