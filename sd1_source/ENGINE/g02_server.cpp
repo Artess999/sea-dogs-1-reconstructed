@@ -958,9 +958,9 @@ void SERVER::Realize_Layers()
                 lpContext->SetRenderState(RENDER_STATE_FOGCOLOR, m_cores[ci]->m_layerData.m_fogColor);
                 lpContext->SetClipScaleB(reinterpret_cast<dword &>(m_cores[ci]->m_layerData.m_depthAlphaScale));
                 ViewAs<ENGINE_G12_RENDERER>(lpContext)->SetupCamera(
-                    m_cores[ci]->m_cameras[li].m_vecA[0], m_cores[ci]->m_cameras[li].m_vecA[1],
-                    m_cores[ci]->m_cameras[li].m_vecA[2], m_cores[ci]->m_cameras[li].m_vecB[0],
-                    m_cores[ci]->m_cameras[li].m_vecB[1], m_cores[ci]->m_cameras[li].m_vecB[2]);
+                    m_cores[ci]->m_cameras[li].m_vecA.x, m_cores[ci]->m_cameras[li].m_vecA.y,
+                    m_cores[ci]->m_cameras[li].m_vecA.z, m_cores[ci]->m_cameras[li].m_vecB.x,
+                    m_cores[ci]->m_cameras[li].m_vecB.y, m_cores[ci]->m_cameras[li].m_vecB.z);
 
                 for (int ii = 0; ii < m_cores[ci]->m_entityCount; ++ii)
                 {

@@ -3,6 +3,7 @@
 
 #include <windows.h>
 #include "d_types.h"
+#include "game_vector.h"
 
 // The reference camera descriptor is 0x61 bytes: byte m_enabled at +0x5C is
 // followed by the unaligned float m_renderValue at +0x5D, so packing is required.
@@ -16,8 +17,8 @@ struct ENGINE_CAMERA_RECORD
     int m_entityB;        // +0x0C
     float m_fov;          // +0x10
     dword m_unk_14;       // +0x14
-    float m_vecA[3];      // +0x18..+0x20
-    float m_vecB[3];      // +0x24..+0x2C
+    GAME_VECTOR m_vecA;   // +0x18..+0x20 camera position
+    GAME_VECTOR m_vecB;   // +0x24..+0x2C camera angles
     RECT m_rect;          // +0x30..+0x3C left/top/right/bottom
     dword m_unk_40;       // +0x40
     float m_tan;          // +0x44

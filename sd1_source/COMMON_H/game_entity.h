@@ -3,47 +3,11 @@
 
 #include <windows.h>
 #include "d_types.h"
+#include "game_vector.h"
 #include "cvector.h"
 #include "entity.h"
 
 class PLAYER;
-
-// Shared 4x4 transform matrix at GAME_ENTITY+0x084 (+0x40 bytes). The array
-// and named row/column views cover the same 16 floats; SHIP and TARGET keep
-// their local wrapper types as field views without changing the layout.
-struct GAME_MATRIX
-{
-    union
-    {
-        float m[16];
-        float m4[4][4];
-
-        struct
-        {
-            float m00, m01, m02, m03;
-            float m10, m11, m12, m13;
-            float m20, m21, m22, m23;
-            float m30, m31, m32, m33;
-        };
-    };
-};
-
-// Three-float plain-data vector view used by the +0x140..+0x157 position/
-// direction block. It is layout-compatible with CVECTOR but lives inside the
-// shared value union.
-struct GAME_VECTOR
-{
-    union
-    {
-        struct
-        {
-            float x, y, z;
-        };
-
-        float v[3];
-        dword bits[3];
-    };
-};
 
 // The v1 world-entity base (0x158 bytes): the nine Entity slots followed by
 // SetValue (slot 9) and SetAllValues (slot 10), and the shared entity prefix

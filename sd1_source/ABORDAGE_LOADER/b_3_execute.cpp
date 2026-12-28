@@ -53,20 +53,20 @@ long ABORDAGE_LOADER::Execute(dword)
         float fadeOffset = (fadeProgress * 0.2f) * m_world.fadeState;
         node->m_flags = 5;
         node->m_entityA = -1;
-        node->m_vecB[0] = 0.4f;
-        node->m_vecB[2] = 0;
-        node->m_vecA[1] = 1.4f;
+        node->m_vecB.x = 0.4f;
+        node->m_vecB.z = 0;
+        node->m_vecA.y = 1.4f;
         m_world.fov = fadeOffset + m_world.baseFov;
         node->m_fov = m_world.fov;
 
-        node->m_vecA[0] = m_world.entity1->m_pos.v[0]
-                          + 2.0f * (float)sin(m_world.entity1->m_dir.v[1] - 1.5707963267948966 + m_world.angleOffset);
-        node->m_vecA[2] = m_world.entity1->m_pos.v[2]
-                          + 2.0f * (float)cos(m_world.entity1->m_dir.v[1] - 1.5707963267948966 + m_world.angleOffset);
+        node->m_vecA.x = m_world.entity1->m_pos.v[0]
+                         + 2.0f * (float)sin(m_world.entity1->m_dir.v[1] - 1.5707963267948966 + m_world.angleOffset);
+        node->m_vecA.z = m_world.entity1->m_pos.v[2]
+                         + 2.0f * (float)cos(m_world.entity1->m_dir.v[1] - 1.5707963267948966 + m_world.angleOffset);
 
-        node->m_vecB[1] = (float)(CalcAngle(m_world.entity1->m_pos.v[0], m_world.entity1->m_pos.v[2], node->m_vecA[0],
-                                            node->m_vecA[2])
-                                  + g_pi);
+        node->m_vecB.y =
+            (float)(CalcAngle(m_world.entity1->m_pos.v[0], m_world.entity1->m_pos.v[2], node->m_vecA.x, node->m_vecA.z)
+                    + g_pi);
 
         if (m_world.fadeTimer >= 1500.0f)
         {
@@ -125,11 +125,11 @@ long ABORDAGE_LOADER::Execute(dword)
         node->m_flags = 1;
         node->m_fov = m_world.baseFov;
 
-        node->m_vecA[0] = m_world.entity1->m_pos.v[0]
-                          + 2.0f * (float)sin(m_world.entity1->m_dir.v[1] - 1.5707963267948966 + m_world.angleOffset);
-        node->m_vecA[2] =
+        node->m_vecA.x = m_world.entity1->m_pos.v[0]
+                         + 2.0f * (float)sin(m_world.entity1->m_dir.v[1] - 1.5707963267948966 + m_world.angleOffset);
+        node->m_vecA.z =
             startY + 2.0f * (float)cos(m_world.entity1->m_dir.v[1] - 1.5707963267948966 + m_world.angleOffset);
-        node->m_vecB[1] = CalcAngle(m_world.entity1->m_pos.v[0], startY, node->m_vecA[0], node->m_vecA[2]) + g_pi;
+        node->m_vecB.y = CalcAngle(m_world.entity1->m_pos.v[0], startY, node->m_vecA.x, node->m_vecA.z) + g_pi;
 
         m_world.api->UpdateCamera(0, node);
     }

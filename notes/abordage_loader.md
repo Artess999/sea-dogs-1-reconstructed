@@ -154,8 +154,9 @@ and **3 VTABLE** markers.
   tw,th at +0x00..+0x1c); `ENGINE_CAMERA_RECORD` (`COMMON_H/camera.h`) is the
   canonical packed 0x61-byte camera record: +0x00 `m_flags`, +0x04 `m_slot`,
   +0x08 `m_entityA`, +0x0c `m_entityB`, +0x10 `m_fov`, +0x14 `m_unk_14`,
-  +0x18 `m_vecA[3]` position, +0x24 `m_vecB[3]` angles, +0x30 `RECT m_rect`
-  viewport (`m_rect.top` at +0x34, `m_rect.bottom` at +0x3c).
+  +0x18 `GAME_VECTOR m_vecA` position, +0x24 `GAME_VECTOR m_vecB` angles,
+  +0x30 `RECT m_rect` viewport (`m_rect.top` at +0x34, `m_rect.bottom` at
+  +0x3c).
 - Only `g_zeroF` and `g_pi` remain shared `extern const` globals
   (`b_0_consts.cpp`), preserving the non-folded `g_zeroF - g_pi` operation in
   `CalcAngle`; each TU also declares the non-`g_zeroF`/`g_pi` float/double

@@ -1093,12 +1093,12 @@ int LAYER::UpdateCameras()
                 ENGINE_ENTITY *entity = m_entities[m_handleMap[handle]];
                 if (entity != 0)
                 {
-                    m_cameras[i].m_vecA[0] = entity->m_matrix[12];
-                    m_cameras[i].m_vecA[1] = entity->m_matrix[13];
-                    m_cameras[i].m_vecA[2] = entity->m_matrix[14];
-                    m_cameras[i].m_vecB[0] = entity->m_angle[0];
-                    m_cameras[i].m_vecB[1] = entity->m_angle[1];
-                    m_cameras[i].m_vecB[2] = entity->m_angle[2];
+                    m_cameras[i].m_vecA.x = entity->m_matrix[12];
+                    m_cameras[i].m_vecA.y = entity->m_matrix[13];
+                    m_cameras[i].m_vecA.z = entity->m_matrix[14];
+                    m_cameras[i].m_vecB.x = entity->m_angle[0];
+                    m_cameras[i].m_vecB.y = entity->m_angle[1];
+                    m_cameras[i].m_vecB.z = entity->m_angle[2];
                 }
             }
         }
@@ -1457,8 +1457,8 @@ int LAYER::AddCamera(const ENGINE_CAMERA_RECORD *desc)
         memset(&m_cameras[count].m_rect, 0, sizeof(m_cameras[count].m_rect));
     if (!(flags & 2))
     {
-        memset(m_cameras[count].m_vecB, 0, sizeof(m_cameras[count].m_vecB));
-        memset(m_cameras[count].m_vecA, 0, sizeof(m_cameras[count].m_vecA));
+        memset(&m_cameras[count].m_vecB, 0, sizeof(m_cameras[count].m_vecB));
+        memset(&m_cameras[count].m_vecA, 0, sizeof(m_cameras[count].m_vecA));
     }
     if (!(flags & 8))
         m_cameras[count].m_fov = 1.22f;
@@ -1568,8 +1568,8 @@ int LAYER::UpdateCamera(int slot, const ENGINE_CAMERA_RECORD *desc)
         memcpy(&m_cameras[index].m_rect, &desc->m_rect, sizeof(m_cameras[index].m_rect));
     if (flags & 2)
     {
-        memcpy(m_cameras[index].m_vecB, desc->m_vecB, sizeof(m_cameras[index].m_vecB));
-        memcpy(m_cameras[index].m_vecA, desc->m_vecA, sizeof(m_cameras[index].m_vecA));
+        memcpy(&m_cameras[index].m_vecB, &desc->m_vecB, sizeof(m_cameras[index].m_vecB));
+        memcpy(&m_cameras[index].m_vecA, &desc->m_vecA, sizeof(m_cameras[index].m_vecA));
     }
     if (flags & 8)
         m_cameras[index].m_fov = desc->m_fov;
@@ -1629,7 +1629,7 @@ int LAYER::SetCameraVectors(int slot, const float *vecA, const float *vecB)
     int index = GetCameraIndexBySlot(slot);
     if (index < 0)
         return 0;
-    memcpy(m_cameras[index].m_vecA, vecA, sizeof(m_cameras[index].m_vecA));
-    memcpy(m_cameras[index].m_vecB, vecB, sizeof(m_cameras[index].m_vecB));
+    memcpy(&m_cameras[index].m_vecA, vecA, sizeof(m_cameras[index].m_vecA));
+    memcpy(&m_cameras[index].m_vecB, vecB, sizeof(m_cameras[index].m_vecB));
     return 1;
 }

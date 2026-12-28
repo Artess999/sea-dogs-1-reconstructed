@@ -125,8 +125,8 @@ entries (`g_records`, at `0x10007030`) are copied into the object by `Init`.
 | SERVICE 0x6C | v27 | render state pair, used around every quad |
 | SERVICE 0x80 | v32 | trace `(start, end, &probe x3, out[6], 3, 0)`; `<= 1.0` occludes |
 
-`ENGINE_CAMERA_RECORD`: camera position `m_vecA` at `+0x18`, camera angles
-`m_vecB` at `+0x24` (x/y/z), screen rect `m_rect` at
+`ENGINE_CAMERA_RECORD`: camera position `GAME_VECTOR m_vecA` at `+0x18`,
+camera angles `GAME_VECTOR m_vecB` at `+0x24` (x/y/z), screen rect `m_rect` at
 `+0x30/+0x34/+0x38/+0x3C` (left/top/right/bottom), projection factor `m_tan`
 at `+0x44`. `TEXTURED_SPRITE_FACE` is the 32-byte face record (`x, y, u, v, color, back,
 tw, th`); `back` is `0xFF000000` and the texture coordinates are `tw/th`
@@ -152,8 +152,10 @@ tw, th`); `back` is `0xFF000000` and the texture coordinates are `tw/th`
   returns 1.
 - **Execute.** `m_step = (float)delta * 0.001f`; returns 1.
 - **Realize.** Reads the view rect width/height and copies camera `pos` and `angle`
-  (`yaw=angle.y, pitch=angle.x, roll=angle.z`). Computes `cos/sin` of the three
-  angles. With `widthf = (float)width`,
+  (`yaw=angle.y, pitch=angle.x, roll=angle.z`) from the canonical `GAME_VECTOR`
+  fields into `CVECTOR` locals with `memcpy` (preserving the reference's
+  12-byte stack copy; constructor/member copies regress the row). Computes
+  `cos/sin` of the three angles. With `widthf = (float)width`,
   `scale = view->project * widthf * 0.5f`, and `dx/dy/dz = sun - pos`:
   `z = cx*cy*dz + cx*sy*dx - sx*dy`, `invZ = 1/z`;
   `x = (sz*sx*cy - cz*sy)*dz + (sz*sx*sy + cz*cy)*dx + sz*cx*dy`;

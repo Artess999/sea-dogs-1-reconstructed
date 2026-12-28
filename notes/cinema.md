@@ -192,7 +192,8 @@ Current cleanup and layout fixes:
   `trackKeyBase2` locals that reuse the dead bounds slots (frame remains
   `0x264`). All 635 bytes match.
 - **`ENGINE_CAMERA_RECORD` layout**: `m_fov` is at `+0x10` (camera FOV in
-  radians), followed by `m_unk_14` and `m_vecA`/`m_vecB` up to `m_rect` at
+  radians), followed by `m_unk_14` and canonical `GAME_VECTOR`
+  `m_vecA`/`m_vecB` up to `m_rect` at
   `+0x30`. The reference `fstp [esp+0x1c]` in `Realize` happens after
   `push &view`, so its effective address is `view+0x10`; writing it at `+0x14`
   left the camera FOV unset and reduced the cutscene to a background gradient.

@@ -57,12 +57,12 @@ BOOL L_FLARE::Init(void *api)
 
 long L_FLARE::Realize(dword, long)
 {
-
+    CVECTOR viewPos, viewAngles;
     ENGINE_CAMERA_RECORD *view = m_view;
     long height = view->m_rect.bottom - view->m_rect.top;
     long width = view->m_rect.right - view->m_rect.left;
-    CVECTOR viewPos = *(CVECTOR *)view->m_vecA;
-    CVECTOR viewAngles = *(CVECTOR *)view->m_vecB;
+    memcpy(&viewPos, &view->m_vecA, sizeof(viewPos));
+    memcpy(&viewAngles, &view->m_vecB, sizeof(viewAngles));
 
     float cosYaw = (float)cos(viewAngles.y);
     float sinYaw = (float)sin(viewAngles.y);
