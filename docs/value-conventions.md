@@ -155,21 +155,7 @@ reference asm and remain `int` with `-1`:
 No source or code change was needed; `ACTION_EDITOR` and `CORE` reports remain
 at their baseline rows.
 
-## Deferred to post-reconstruction development
-
-These items are intentionally outside the mechanical sentinel migration. The
-clear named domain constants have since been introduced (see below), and the
-signed `GetFileSize` locals are verified above; the remaining items need type
-or broader domain analysis and are to be handled one target/domain at a time
-after reconstruction closes. The remaining sentinel-literal migration itself is
-complete (see above).
-
-### Explicit pointer failure sentinel (2 places)
-
-`TOOLS_LAUNCHER::Load` returns `(void *)-1` as an explicit pointer failure
-value, documented in `notes/tools_launcher.md`. Keep the cast; do not replace
-it with bare `-1` or `NULL` unless the reference contract is shown to use that
-value.
+## Completed value-convention work
 
 ### Named domain constants (introduced 2026-12-28)
 
@@ -199,7 +185,28 @@ typedef aliases) that preserve the compiled `-1` value:
   engine texture-slot creation/binding returns, and the matching interface stubs
   in `ENGINE/g01_api_base.h`.
 
-Remaining bare `-1` sites deliberately outside these domains:
+### High-confidence field-type fixes
+
+- `ACTION_EDITOR`/`QUEST_EDITOR::m_selectedType` -> `int`; `FALL_OBJECT::m_handle`,
+  `CAMERA_ENTITY::meshHandle`, `VIDEO_ENTITY::handle`, `FAKEL2_TARGET::m_texture`
+  -> `long`; `SHIP_ENTITY` safe prefix fields (`m_meshHandle`/`m_ownerShipId`
+  `long`, `m_player` `PLAYER *`); ENGINE `FontTexturePage`/GDI texture handles
+  -> `int`; `ENGINE_GEOM_SUBMESH/SUBHDR::m_vertexCount` and
+  `GeometryGroup::m_vertexCount` -> `int`.
+- All fixes preserve the reference layout and reccmp baseline; compensating
+  casts were removed where the declared type was proven by reference asm or
+  unambiguous signed branches.
+
+## Remaining exceptions
+
+### Explicit pointer failure sentinel (2 places)
+
+`TOOLS_LAUNCHER::Load` returns `(void *)-1` as an explicit pointer failure
+value, documented in `notes/tools_launcher.md`. Keep the cast; do not replace
+it with bare `-1` or `NULL` unless the reference contract is shown to use that
+value.
+
+### Named-domain sites intentionally left bare `-1`
 
 - `BALLISTIC` `g_textures[4]` is a geometry record handle
   (`LoadResourceByName`/`ReleaseGeometryRecord`); texture slots 0-3/5 use
@@ -223,35 +230,49 @@ Remaining bare `-1` sites deliberately outside these domains:
   `STATUS::LoadTextureName`/`LoadCachedImage`) whose return values are generic
   sprite/image surface ids rather than texture/font handles.
 
-### Signed/unsigned field-type consistency
+### Field-type values intentionally left unchanged
 
-Some shared and per-module structs still declare the same sentinel field with
-different types (`long` vs `dword`, `int` vs `DWORD`, for example
-`GAME_ENTITY::m_handle`, texture/font/surface fields, `desc.flag`,
-`m_selectedType`, `m_slotBlock.m_slot`, `targetPair[1]`). `-1` makes the bit
-pattern identical at runtime, but changing a field type can affect overload
-resolution, format strings, and VC6 code generation; audit the type per
-class/module and verify reccmp after any declaration change.
-
-The ENGINE `FontTexturePage` GDI texture handle fields
-(`FontTexturePage::m_textureHandle[4]`, `m_currentTextureHandle`,
-`ENGINE_GDIFONT_GLYPH::m_textureHandle`) are signed `int` with the compensating
-casts removed: the reference constructor stores `-1`, `CreatePageTexture` tests
-the `CreateTexture` result signed, and `BindTexture`/`BindTextureSlot` take
-`int` handles. The ENGINE geometry vertex-count fields
-`ENGINE_GEOM_SUBMESH::m_vertexCount`, `ENGINE_GEOM_SUBHDR::m_vertexCount`, and
-`GeometryGroup::m_vertexCount` are signed `int` where the reference signed
-branches compare the field directly (`jle`/`jge`) and the compensating `(int)`
-casts are removed. `CollisionMesh::m_vertexCount` (pointer-offset arithmetic
-only) and `SHIP_MESH_RESULT::m_vertexCount` (the signed test is already on an
-`int` local, with no cast-masked field access) stay `dword`. `SHIP_ENTITY`
-keeps its partial-safe signed/pointer prefix fields (`long m_meshHandle`,
-`long m_ownerShipId`, `PLAYER *m_player`); full migration to `GAME_ENTITY`
-remains blocked by the `SHIP::ProcessMessage(unsigned char *)` x87 ordering
-regression (`0.7097537879` -> `0.7083333333`, see `notes/ship.md`).
+- `CollisionMesh::m_vertexCount` (pointer-offset arithmetic only) and
+  `SHIP_MESH_RESULT::m_vertexCount` (the signed test is already on an `int`
+  local, with no cast-masked field access) stay `dword`.
+- Mixed texture/font/surface field types whose per-module `long`/`dword`/`int`
+  choice follows local ABI/API conventions (`Binokular`, `EXPLOSION_X_SPARK`,
+  `WS_*` widgets, `SEA::m_textureHandle`, etc.) stay as declared.
+- `targetPair[1]` and trace filter arrays stay `dword`: `TraceModel` exposes
+  dword words, call sites explicitly cast the array pointer, and there are no
+  signed comparisons/indexing. Other `m_modelId`/ID fields stay per module
+  (`dword` where no signed operation exists, `int` where signed sentinel checks
+  or int entry ids are involved). Byte record/particle flags are not 32-bit
+  sentinels.
+- `CAMERA_OWNER`/`VIDEO_OWNER` remain narrow local shims (only reading the
+  +0x1C4 owner state word and copying the pointer).
+- Remaining descriptor flag fields were reviewed: `TOOLS_LAUNCHER::LAUNCHER_DESC::flag`
+  is a dword 0/1 flag matching `ENGINE_CONFIG` flags; `LAND_SECTOR::LAND_VIEW::flag`
+  is an int `-1` sentinel matching `ENGINE_CAMERA_RECORD::m_entityB`.
 
 ### Narrow masks, fills and colors
 
 `0xFF` / `0xFFFF` / `0xFFFFFF` byte fills, byte masks, 16-bit colors and RGB
 masks are not 32-bit sentinel values and stay untouched. Use `0xFFu` / `0xFFFFu`
 only where an unsigned narrower mask is required.
+
+## Deferred to post-reconstruction development
+
+The broad signed/unsigned field-type consistency audit for the remaining
+mixed-type shared and per-module structs (texture/font/surface fields,
+`m_handle` local views, and similar families where a type change can affect
+overload resolution, format strings or VC6 code generation) is deferred until
+reconstruction closes. Handle each remaining field only with per-class/module
+reference evidence and reccmp verification.
+
+## Blocked
+
+### Full `SHIP_ENTITY` -> `GAME_ENTITY` migration
+
+`SHIP_ENTITY` keeps its partial-safe signed/pointer prefix fields (`long
+m_meshHandle`, `long m_ownerShipId`, `PLAYER *m_player`); full migration to
+`GAME_ENTITY` regresses `SHIP::ProcessMessage(unsigned char *)` from
+`0.7097537879` to `0.7083333333` because VC6 flips the x87 `fld/fadd` operand
+order for the reference expression `randomPos + dir * 80.0f`. Three clean
+source-shape variants also regressed; full migration stays blocked pending a
+clean source form that preserves `ref` x87 order (details in `notes/ship.md`).
