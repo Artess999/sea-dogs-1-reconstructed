@@ -1099,7 +1099,7 @@ void LCORE::GetLocationText(PLAYER_LOCATION *loc, char *out)
         {
             dword got;
             int size = (int)GetFileSize(f, 0);
-            dword textLength = (dword)size;
+            int textLength = size;
             if (size != -1)
             {
                 if (size >= 250)

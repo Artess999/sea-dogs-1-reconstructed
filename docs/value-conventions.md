@@ -66,7 +66,7 @@ Comments and string literals were not edited. The initial typed pass used
 | `SetWatcherLimit` dword arg -> `-1` | 1 |
 | `SetWorldState` long mode arg -> `-1` | 1 |
 | FOUNTAIN table literals -> `-1` | 6 |
-| `IDF::m_currentRecord` (`dword`) assignments -> `-1` (54 from `0xFFFFFFFF`, 14 from `-1`) | 68 |
+| `IDF::m_currentRecord` (`int`) assignments -> `-1` (54 from `0xFFFFFFFF`, 14 from `-1`) | 68 |
 
 `CORE_SCRIPT::m_currentRecord` is a separate `int` field in `CORE/CORE.h` and
 keeps `-1`.
@@ -152,8 +152,9 @@ code.
 ### Explicit pointer failure sentinel (2 places)
 
 `TOOLS_LAUNCHER::Load` returns `(void *)-1` as an explicit pointer failure
-value. Keep the cast and document it; do not replace it with bare `-1` or
-`NULL` unless the reference contract is shown to use that value.
+value, documented in `notes/tools_launcher.md`. Keep the cast; do not replace
+it with bare `-1` or `NULL` unless the reference contract is shown to use that
+value.
 
 ### Named domain constants (not introduced in the mechanical pass)
 

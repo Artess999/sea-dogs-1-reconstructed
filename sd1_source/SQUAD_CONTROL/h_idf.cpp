@@ -86,7 +86,7 @@ BOOL IDF::LoadRecord(int index)
         int count = m_cacheCount;
         for (int i = 0; i < count; ++i)
         {
-            if (m_cacheIds[i] == (dword)index)
+            if (m_cacheIds[i] == index)
             {
                 m_fieldCount = m_cache[i].fieldCount;
                 memcpy(m_fields, m_cache[i].fields, 132 * m_fieldCount);

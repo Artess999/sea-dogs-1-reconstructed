@@ -376,7 +376,7 @@ dword CEdit::ProcessMessage(int *point, dword event, dword x, dword y)
         case WM_MOUSEMOVE:
             if (PointInRect(point, (int *)&m_rect))
             {
-                m_clickLine = (point[1] - (int)m_rect.top) / m_lineHeight + m_topLine;
+                m_clickLine = (point[1] - m_rect.top) / m_lineHeight + m_topLine;
             }
             break;
         case WM_KEYDOWN:
@@ -426,7 +426,7 @@ dword CEdit::ProcessMessage(int *point, dword event, dword x, dword y)
         case WM_LBUTTONUP:
             if (PointInRect(point, (int *)&m_rect))
             {
-                m_clickLine = (point[1] - (int)m_rect.top) / m_lineHeight + m_topLine;
+                m_clickLine = (point[1] - m_rect.top) / m_lineHeight + m_topLine;
                 m_result = 100;
                 Update();
                 return 1;

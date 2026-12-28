@@ -289,11 +289,11 @@ int CANNON::Add_Object(long id)
             return 0;
         for (int i = 0; i < m_targetCount; ++i)
         {
-            if ((long)m_targets[i].id == id)
+            if (m_targets[i].id == id)
                 return 1;
         }
         ship = cannonEntity->m_ship;
-        m_targets[m_targetCount].id = (dword)id;
+        m_targets[m_targetCount].id = id;
         m_targets[m_targetCount].ship = ship;
         if (ship && ship->m_profile.m_isPlayer == 1)
             m_flagship = ship;
@@ -323,12 +323,12 @@ int CANNON::Del_Object(long id)
         int index = 0;
         while (index < m_targetCount)
         {
-            if (id == (long)m_targets[index].id)
+            if (id == m_targets[index].id)
             {
                 endPosition = m_targetCount - 1;
                 m_targets[index] = m_targets[endPosition];
                 if (index == endPosition)
-                    m_targets[index].id = 0xFFFFFFFF;
+                    m_targets[index].id = -1;
                 --m_targetCount;
                 return 1;
             }

@@ -107,7 +107,7 @@ BOOL IDF::LoadRecord(int index)
     {
         for (int cacheIndex = 0; cacheIndex < m_cacheCount; ++cacheIndex)
         {
-            if ((int)m_cacheIds[cacheIndex] == index)
+            if (m_cacheIds[cacheIndex] == index)
             {
                 m_fieldCount = m_cache[cacheIndex].fieldCount;
                 memcpy(m_fields, m_cache[cacheIndex].fields, FANTOMS_IDF_FIELD_SIZE * m_fieldCount);
@@ -125,12 +125,12 @@ BOOL IDF::LoadRecord(int index)
     if (!ReadFile(m_hFile, m_fields, FANTOMS_IDF_FIELD_SIZE * m_fieldCount, &bytesRead, NULL))
         return 0;
 
-    m_currentRecord = (dword)index;
+    m_currentRecord = index;
     if (m_cacheEnabled)
     {
         m_cache[m_cacheNext].fieldCount = m_fieldCount;
         memcpy(m_cache[m_cacheNext].fields, m_fields, FANTOMS_IDF_FIELD_SIZE * m_fieldCount);
-        m_cacheIds[m_cacheNext] = (dword)index;
+        m_cacheIds[m_cacheNext] = index;
         if (m_cacheCount < FANTOMS_IDF_CACHE_SIZE)
             ++m_cacheCount;
         ++m_cacheNext;

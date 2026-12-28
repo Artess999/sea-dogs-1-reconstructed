@@ -552,7 +552,7 @@ int __fastcall RansackShipExchangeEditNotify(CEdit *edit, RansackShipExchange *s
     self->m_redraw = 1;
     RansackBlitScaled(self->m_screenSurface, self->m_backgroundSurface, &panel->m_rect, 0, 0, 0);
 
-    int top = (int)panel->m_rect.top;
+    int top = panel->m_rect.top;
     int lineHeight;
     RansackMeasureText(g_ransackFont, panel->m_fontName, panel->m_fontSize, 1, g_strABCD_2, 0, &lineHeight);
 

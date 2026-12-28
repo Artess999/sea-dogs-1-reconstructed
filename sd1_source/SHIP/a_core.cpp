@@ -231,7 +231,7 @@ int IDF::LoadRecord(int index)
         int cachedCount = m_cacheCount;
         for (int cacheIndex = 0; cacheIndex < cachedCount; ++cacheIndex)
         {
-            if (m_cacheIds[cacheIndex] == (dword)index)
+            if (m_cacheIds[cacheIndex] == index)
             {
                 dword fieldCount = m_cache[cacheIndex].fieldCount;
                 m_fieldCount = fieldCount;
@@ -255,7 +255,7 @@ int IDF::LoadRecord(int index)
     {
         m_cache[m_cacheNext].fieldCount = m_fieldCount;
         memcpy(m_cache[m_cacheNext].fields, m_fields, 132 * m_fieldCount);
-        m_cacheIds[m_cacheNext] = (dword)index;
+        m_cacheIds[m_cacheNext] = index;
         if (m_cacheCount < 32)
             ++m_cacheCount;
         int nextCacheSlot = ++m_cacheNext;

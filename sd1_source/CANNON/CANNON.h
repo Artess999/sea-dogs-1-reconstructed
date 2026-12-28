@@ -90,7 +90,7 @@ public:
 // One target record (0x108 bytes) in the target table.
 struct CANNON_TARGET_RECORD
 {
-    dword id;             // +0x000
+    int id;               // +0x000
     PLAYER *ship;         // +0x004
     byte pad_008[0x100];  // +0x008 .. +0x107
 };

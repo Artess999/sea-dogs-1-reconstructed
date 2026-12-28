@@ -1008,10 +1008,8 @@ long NAVIGATOR::Realize(dword, long viewIndex)
                     quadUV.vTop = 0.4140625f;
                     quadUV.vBottom = 0.2109375f;
                     BuildQuadColor(quadRect, quadUV, m_map.m_verts);
-                    m_renderService->DrawProjectedTriangles((dword)&m_map.m_verts[0],
-                                                            (dword)(dword)m_map.m_gunsStatusTexture);
-                    m_renderService->DrawProjectedTriangles((dword)&m_map.m_verts[3],
-                                                            (dword)(dword)m_map.m_gunsStatusTexture);
+                    m_renderService->DrawProjectedTriangles((dword)&m_map.m_verts[0], (dword)m_map.m_gunsStatusTexture);
+                    m_renderService->DrawProjectedTriangles((dword)&m_map.m_verts[3], (dword)m_map.m_gunsStatusTexture);
                     for (j = 1; j < 4; ++j)
                     {
                         switch (j)
@@ -1053,9 +1051,9 @@ long NAVIGATOR::Realize(dword, long viewIndex)
                         }
                         BuildQuadColor(quadRect, quadUV, m_map.m_verts);
                         m_renderService->DrawProjectedTriangles((dword)&m_map.m_verts[0],
-                                                                (dword)(dword)m_map.m_gunsStatusTexture);
+                                                                (dword)m_map.m_gunsStatusTexture);
                         m_renderService->DrawProjectedTriangles((dword)&m_map.m_verts[3],
-                                                                (dword)(dword)m_map.m_gunsStatusTexture);
+                                                                (dword)m_map.m_gunsStatusTexture);
                     }
                 }
             }
@@ -1086,10 +1084,8 @@ long NAVIGATOR::Realize(dword, long viewIndex)
                     quadRect.bottom = y0;
                     quadRect.top = y1;
                     BuildQuadColor(quadRect, quadUV, m_map.m_verts);
-                    m_renderService->DrawProjectedTriangles((dword)&m_map.m_verts[0],
-                                                            (dword)(dword)m_map.m_gunsInfoTexture);
-                    m_renderService->DrawProjectedTriangles((dword)&m_map.m_verts[3],
-                                                            (dword)(dword)m_map.m_gunsInfoTexture);
+                    m_renderService->DrawProjectedTriangles((dword)&m_map.m_verts[0], (dword)m_map.m_gunsInfoTexture);
+                    m_renderService->DrawProjectedTriangles((dword)&m_map.m_verts[3], (dword)m_map.m_gunsInfoTexture);
                     xOffsets[0] = 13.0f;
                     xOffsets[1] = 64.0f;
                     xOffsets[2] = 114.0f;
@@ -1196,7 +1192,7 @@ long NAVIGATOR::Realize(dword, long viewIndex)
             }
             for (i = 0; i < 28; ++i)
                 m_renderService->DrawProjectedTriangles((dword)&m_map.m_compassA[i * 3],
-                                                        (dword)(dword)m_map.m_compassFanTexture);
+                                                        (dword)m_map.m_compassFanTexture);
             DrawMap();
             UpdateCompass();
             RotateCompassUV(m_map.m_targets[m_map.m_currentIndex].id, m_map.m_verts);
@@ -1208,7 +1204,7 @@ long NAVIGATOR::Realize(dword, long viewIndex)
             m_renderService->SetRenderState(RENDER_STATE_DESTBLEND, RENDER_BLEND_SRCALPHA);
             for (i = 0; i < 28; ++i)
                 m_renderService->DrawProjectedTriangles((dword)&m_map.m_compassB[i * 3],
-                                                        (dword)(dword)m_map.m_compassGearTextureA);
+                                                        (dword)m_map.m_compassGearTextureA);
             for (i = 0; i < 4; ++i)
                 m_renderService->SetRenderState((dword)ids[i], (dword)modes[i]);
             m_renderService->SetRenderState(RENDER_STATE_ALPHATESTENABLE, 1);

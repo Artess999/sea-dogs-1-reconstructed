@@ -86,7 +86,7 @@ BOOL CANNON::Init(void *api)
         int loopIndex;
         for (loopIndex = 0; loopIndex < 256; ++loopIndex)
         {
-            m_targets[loopIndex].id = 0xFFFFFFFF;
+            m_targets[loopIndex].id = -1;
             m_targets[loopIndex].ship = 0;
         }
         m_targetCount = 0;
@@ -377,7 +377,7 @@ long CANNON::Execute(dword dtime)
                 zeroPoint.z = 0.0f;
                 for (i = 0; i < m_targetCount; ++i)
                 {
-                    if ((dword)m_ship->m_profile.m_nodeHandle != m_targets[i].id && m_targets[i].id != (dword)m_fortId)
+                    if (m_ship->m_profile.m_nodeHandle != m_targets[i].id && m_targets[i].id != m_fortId)
                     {
                         entityPtr = (CANNON_ENTITY *)m_api->GetEntity(m_targets[i].id);
                         if (entityPtr)
@@ -387,7 +387,7 @@ long CANNON::Execute(dword dtime)
                             targetDist2 = dz * dz + dx * dx;
                             if (targetDist2 <= 1.0f)
                             {
-                                m_aimTargetId = (int)m_targets[i].id;
+                                m_aimTargetId = m_targets[i].id;
                                 hit = 1;
                                 break;
                             }

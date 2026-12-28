@@ -754,8 +754,8 @@ int NAVIGATOR::DrawMap()
             quadRect.top = (float)(heightOffset + compassCenterY);
             NAV_QUAD_UV quadUV = {0.0f, 1.0f, 1.0f, 0.0f};
             BuildQuadU(quadRect, quadUV, quad, clipLeft);
-            m_renderService->DrawProjectedTriangles((dword)quad, (dword)(dword)g_babaTopTexture);
-            m_renderService->DrawProjectedTriangles((dword)&quad[3], (dword)(dword)g_babaTopTexture);
+            m_renderService->DrawProjectedTriangles((dword)quad, (dword)g_babaTopTexture);
+            m_renderService->DrawProjectedTriangles((dword)&quad[3], (dword)g_babaTopTexture);
 
             compassCenterX2 = (float)m_map.m_compassCenterX;
             quadRect.left = quadHalfWidth * extentYMax + compassCenterX2;
@@ -766,8 +766,8 @@ int NAVIGATOR::DrawMap()
             quadRect.top = heightOffset2 + compassCenterY2;
             clipRight = compassCenterX2 + 64.0f - 7.0f;
             BuildQuadU2(quadRect, quadUV, quad, clipRight);
-            m_renderService->DrawProjectedTriangles((dword)quad, (dword)(dword)g_babaTopTexture);
-            m_renderService->DrawProjectedTriangles((dword)&quad[3], (dword)(dword)g_babaTopTexture);
+            m_renderService->DrawProjectedTriangles((dword)quad, (dword)g_babaTopTexture);
+            m_renderService->DrawProjectedTriangles((dword)&quad[3], (dword)g_babaTopTexture);
 
             compassCenterX3 = (float)m_map.m_compassCenterX;
             halfWidthOffset = quadHalfHeight * scaleXExtent;
@@ -777,8 +777,8 @@ int NAVIGATOR::DrawMap()
             quadRect.bottom = quadScale * scaleXExtent * 4.0f + compassCenterY3;
             quadRect.top = quadHalfWidth * scaleXExtent + compassCenterY3;
             BuildQuadRot(quadRect, quadUV, quad, (int)(compassCenterY3 + 64.0f - 7.0f));
-            m_renderService->DrawProjectedTriangles((dword)quad, (dword)(dword)g_babaBottomTexture);
-            m_renderService->DrawProjectedTriangles((dword)&quad[3], (dword)(dword)g_babaBottomTexture);
+            m_renderService->DrawProjectedTriangles((dword)quad, (dword)g_babaBottomTexture);
+            m_renderService->DrawProjectedTriangles((dword)&quad[3], (dword)g_babaBottomTexture);
         }
     }
 
@@ -866,9 +866,8 @@ int NAVIGATOR::DrawMap()
                             for (int k = 0; k < 5; ++k)
                                 quad[k].color = (dword)argbColor;
                         }
-                        m_renderService->DrawProjectedTriangles((dword)quad, (dword)(dword)m_map.m_targetMarkerTexture);
-                        m_renderService->DrawProjectedTriangles((dword)&quad[2],
-                                                                (dword)(dword)m_map.m_targetMarkerTexture);
+                        m_renderService->DrawProjectedTriangles((dword)quad, (dword)m_map.m_targetMarkerTexture);
+                        m_renderService->DrawProjectedTriangles((dword)&quad[2], (dword)m_map.m_targetMarkerTexture);
                     }
                 }
             }
@@ -902,8 +901,8 @@ int NAVIGATOR::DrawMap()
             m_map.m_compassVerts[k].y = (float)(rotatedY * 800.0f + m_map.m_compassCenterY);
         }
         memcpy(&m_map.m_compassVerts[4], &m_map.m_compassVerts[0], sizeof(D3D_TLVERTEX));
-        m_renderService->DrawProjectedTriangles((dword)&m_map.m_compassVerts[0], (dword)(dword)m_map.m_windTexture);
-        m_renderService->DrawProjectedTriangles((dword)&m_map.m_compassVerts[2], (dword)(dword)m_map.m_windTexture);
+        m_renderService->DrawProjectedTriangles((dword)&m_map.m_compassVerts[0], (dword)m_map.m_windTexture);
+        m_renderService->DrawProjectedTriangles((dword)&m_map.m_compassVerts[2], (dword)m_map.m_windTexture);
     }
 
     for (int j = 0; j < 4; ++j)

@@ -215,9 +215,9 @@ dword TOOLS_LAUNCHER::BuildMenu()
     return 1;
 }
 
-// Opens the module in a fresh view and hands the view its control; -1 on
-// failure. The module handle lands in +0xA4, which is also the slot Realize
-// assigns for rows 0 and 4.
+// Opens the module in a fresh view and hands the view its control; returns
+// the explicit pointer failure sentinel (void *)-1 on failure (not NULL).
+// The module handle lands in +0xA4 (also Realize's slot for rows 0 and 4).
 void *TOOLS_LAUNCHER::Load(char *name)
 {
     if (m_screen[0].index >= 0)

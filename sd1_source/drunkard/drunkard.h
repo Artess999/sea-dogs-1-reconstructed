@@ -44,10 +44,10 @@ public:
     dword m_cacheEnabled;                          // +0x1094
     int m_cacheCount;                              // +0x1098
     int m_cacheNext;                               // +0x109C
-    dword m_cacheIds[32];                          // +0x10A0 .. +0x111F
+    int m_cacheIds[32];                            // +0x10A0 .. +0x111F
     IDF_CACHE_ENTRY m_cache[32];                   // +0x1120 .. +0x2219F
     HANDLE m_hFile;                                // +0x221A0
-    dword m_currentRecord;                         // +0x221A4
+    int m_currentRecord;                           // +0x221A4
     dword unk_221A8;                               // +0x221A8
     char m_filename[MAX_PATH];                     // +0x221AC .. +0x222AF
     dword *m_offsets;                              // +0x222B0

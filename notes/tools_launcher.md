@@ -111,6 +111,9 @@ the menu reports selections back to the engine interface.
   screen size is pushed to slots 4 and 1.
 - `Realize`: one row per frame; `Load` clears the selection, so each pick runs
   once. Row 0xFF runs `BuildMenu` again.
+- `Load`: returns the explicit pointer failure sentinel `(void *)-1` when core
+  creation fails or the view is null; the cast stays explicit rather than
+  becoming `NULL` or a bare `-1` (see `docs/value-conventions.md`).
 - `ProcessMessage`: message type `0x38D` carries the picked row in `reserved`
   (0..6 select, 7 = "Game" → rename the descriptor to `core`, 8 = "Exit" →
   event 0x0B with `(2, 0, 0)`); type `0x391` marks the menu for a rebuild.

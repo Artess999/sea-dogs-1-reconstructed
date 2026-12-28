@@ -230,14 +230,14 @@ void CANNON::Fire()
                     return;
                 for (index = 0; index < m_targetCount; ++index)
                 {
-                    if ((dword)m_ship->m_profile.m_nodeHandle == m_targets[index].id)
+                    if (m_ship->m_profile.m_nodeHandle == m_targets[index].id)
                         continue;
                     targetEntity = (CANNON_ENTITY *)m_api->GetEntity(m_targets[index].id);
                     if (!targetEntity)
                         continue;
                     if (targetEntity->m_flags & 8)
                         continue;
-                    if (!isEnemy((long)m_targets[index].id))
+                    if (!isEnemy(m_targets[index].id))
                         continue;
 
                     dx = targetEntity->m_posX - sourceEntity->m_posX;
