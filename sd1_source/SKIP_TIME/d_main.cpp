@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
+#include "camera.h"
 #include "SKIP_TIME.h"
 #include "message_cursor.h"
 
@@ -390,7 +391,7 @@ long SKIP_TIME::Execute(dword)
     m_world.tickNow = now;
     m_world.lastTick = now;
 
-    CAMERA_NODE *node = (CAMERA_NODE *)m_world.api->GetCamera(0);
+    ENGINE_CAMERA_RECORD *node = (ENGINE_CAMERA_RECORD *)m_world.api->GetCamera(0);
 
     if (m_world.fadeState != 0)
     {
@@ -429,8 +430,8 @@ long SKIP_TIME::Execute(dword)
         m_world.viewportTop = (float)m_world.screenHeight * m_world.viewportTop;
         m_world.viewportBottom = (float)m_world.screenHeight * m_world.viewportBottom;
 
-        node->top = (int)m_world.viewportTop;
-        node->bottom = (int)m_world.viewportBottom;
+        node->m_rect.top = (int)m_world.viewportTop;
+        node->m_rect.bottom = (int)m_world.viewportBottom;
         node->m_flags = 1;
 
         m_world.fov = (fadeProgress * 0.2f) * m_world.fadeState + m_world.baseFov;

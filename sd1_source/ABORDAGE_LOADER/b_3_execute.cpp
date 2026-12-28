@@ -1,5 +1,6 @@
 #include <windows.h>
 #include <math.h>
+#include "camera.h"
 #include "ABORDAGE_LOADER.h"
 
 long ABORDAGE_LOADER::Execute(dword)
@@ -16,7 +17,7 @@ long ABORDAGE_LOADER::Execute(dword)
     m_world.tickNow = currentTick;
     m_world.lastTick = currentTick;
 
-    CAMERA_NODE *node = (CAMERA_NODE *)m_world.api->GetCamera(0);
+    ENGINE_CAMERA_RECORD *node = (ENGINE_CAMERA_RECORD *)m_world.api->GetCamera(0);
 
     if (m_world.fadeState != 0)
     {
@@ -46,8 +47,8 @@ long ABORDAGE_LOADER::Execute(dword)
         m_world.viewportTop = (float)m_world.screenH * m_world.viewportTop;
         m_world.viewportBottom = (float)m_world.screenH * m_world.viewportBottom;
 
-        node->top = (int)m_world.viewportTop;
-        node->bottom = (int)m_world.viewportBottom;
+        node->m_rect.top = (int)m_world.viewportTop;
+        node->m_rect.bottom = (int)m_world.viewportBottom;
 
         float fadeOffset = (fadeProgress * 0.2f) * m_world.fadeState;
         node->m_flags = 5;
@@ -118,8 +119,8 @@ long ABORDAGE_LOADER::Execute(dword)
             m_world.fadeTimer = 0.0f;
         }
 
-        node->top = (int)m_world.viewportTop;
-        node->bottom = (int)m_world.viewportBottom;
+        node->m_rect.top = (int)m_world.viewportTop;
+        node->m_rect.bottom = (int)m_world.viewportBottom;
 
         node->m_flags = 1;
         node->m_fov = m_world.baseFov;

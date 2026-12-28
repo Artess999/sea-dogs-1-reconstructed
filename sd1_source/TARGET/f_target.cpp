@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <math.h>
+#include "camera.h"
 #include "TARGET.h"
 
 void TARGET_QUAD::Setup(RECT_F rect)
@@ -220,19 +221,19 @@ void TARGET::UpdateGeometry()
     float top, bottom, left, right, bandHeight, bandWidth, innerLeft, innerTop, innerRight, innerBottom;
 
     m_api->GetScreenSize(size);
-    CAMERA_NODE *view = (CAMERA_NODE *)m_api->GetCamera(0);
+    ENGINE_CAMERA_RECORD *view = (ENGINE_CAMERA_RECORD *)m_api->GetCamera(0);
 
-    top = (float)view->top;
+    top = (float)view->m_rect.top;
     Default.m_faces[0].u = 0.0f;
     Default.m_faces[0].a = 1.0f;
     Default.m_faces[0].b = 0.0f;
     top = top - 0.1f;
-    bottom = (float)view->bottom;
+    bottom = (float)view->m_rect.bottom;
     Default.m_faces[0].v = 0.5f;
     Default.m_faces[0].color = 0x00FFFFFF;
     Default.m_faces[1].u = 0.0f;
     Default.m_faces[1].a = 0.0f;
-    left = (float)view->left;
+    left = (float)view->m_rect.left;
     Default.m_faces[1].b = 0.0f;
     Default.m_faces[1].v = 0.5f;
     Default.m_faces[1].color = 0x00FFFFFF;
@@ -244,7 +245,7 @@ void TARGET::UpdateGeometry()
     Default.m_faces[4].u = 0.0f;
     Default.m_faces[4].a = 0.0f;
     left = left - 0.1f;
-    right = (float)view->right;
+    right = (float)view->m_rect.right;
     Default.m_faces[0].x = left;
     Default.m_faces[0].back = 0xFF000000;
     Default.m_faces[1].back = 0xFF000000;

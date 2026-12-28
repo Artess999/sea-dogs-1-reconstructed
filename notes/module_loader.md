@@ -66,10 +66,11 @@ and fold as usual.
   produces the reference push/store order and keeps `Execute` byte-identical
   (raw row 98.15 -> 100.00).
 - **`Init`** is `api->v51(0)`, then `api->v60(context)` for the *world*, then
-  `world->v29(&size[2])` (two longs), a 0x64-byte view descriptor handed to
-  `world->v68`, `api->v30(4)`, and the pending flag `g_pending = 1` at
-  `0x10007800`. The view descriptor is `mode = 1` at +0x00, zeros at
-  +0x30/+0x34 and the screen size at +0x38/+0x3C. `memset(&view.left, 0, 0x10)`
+  `world->v29(&size[2])` (two longs), the canonical 0x61-byte
+  `ENGINE_CAMERA_RECORD` handed to `world->v68`, `api->v30(4)`, and the
+  pending flag `g_pending = 1` at `0x10007800`. The view descriptor is
+  `m_flags = 1` at +0x00, zeros at +0x30/+0x34 and the screen size at
+  +0x38/+0x3C (`m_rect.right`/`m_rect.bottom`). `memset(&viewState.m_rect, 0, 0x10)`
   followed by the two assignments is what reproduces the reference: VC6 inlines
   the 16-byte clear as four stores through one zeroed register and does **not**
   dead-store-eliminate the +0x38/+0x3C zeros (a plain `field = 0; field = x`

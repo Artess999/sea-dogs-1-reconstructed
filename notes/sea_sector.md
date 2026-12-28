@@ -94,12 +94,13 @@ and returns 1.
 +0x0C0  dword m_C0       "plane" handle
 ```
 
-The view descriptor passed to `v68` (slot `0x110`) is 0x64 bytes: mode at
-`+0x00` (0x0D), handle at `+0x08` (camera_follow), `-1` at `+0x0C`, `1.2f` at
-`+0x10`, and the integer rect at `+0x30..+0x3F` (`left=top=0`, `right=size[0]`,
-`bottom=size[1]`). The reference frame is `0x7C`: `size[3]` at `+0x0C` (only
+The view descriptor passed to `v68` (slot `0x110`) is the canonical 0x61-byte
+`ENGINE_CAMERA_RECORD`: `m_flags` at `+0x00` (0x0D), `m_entityA` at `+0x08`
+(camera_follow), `m_entityB` at `+0x0C` (-1), `m_fov` at `+0x10` (1.2f), and
+`RECT m_rect` at `+0x30..+0x3F` (`left=top=0`, `right=size[0]`, `bottom=size[1]`).
+The reference frame is `0x7C`: `size[3]` at `+0x0C` (only
 two dwords written by `v29`), 12 zeroed bytes at `+0x18..+0x23` (a separate
-pre-view local), and the view at `+0x24..+0x87`. The source models the 24-byte
+pre-view local), and the view at `+0x24`. The source models the 24-byte
 local as `long data[6]`, writes `data[3..5] = 0`, and reads `data[0..1]` as the
 screen size.
 
@@ -120,7 +121,7 @@ screen size.
 | VAPI 0xEC | v59 | context object → `SERVICE *` |
 | VAPI 0xF0 | v60 | `v60(-1)` event interface |
 | VAPI 0xF8 | v62 | `v62(1, m_04, 0)` in Init |
-| VAPI 0x110 | v68 | fill the 0x64-byte view descriptor; returns `m_B0` |
+| VAPI 0x110 | v68 | fill the `ENGINE_CAMERA_RECORD` view descriptor; returns `m_B0` |
 | SERVICE 0x04 | v01 | `v01("sea", 0, 1)` in Realize |
 | SERVICE 0x3C | v15 | `v15(0.05f)` in Init and message 0x17 |
 | CRT | `fopen`/`fprintf`/`fclose` | append `"sea_id < 0\n"` to `errors.err` |

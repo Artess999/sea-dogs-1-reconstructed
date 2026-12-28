@@ -1,5 +1,5 @@
 #include <windows.h>
-#include "engine_views.h"
+#include "camera.h"
 #include <stdio.h>
 #include <string.h>
 #include "SEA_SECTOR.h"
@@ -66,15 +66,15 @@ BOOL SEA_SECTOR::Init(void *api)
     screenData[4] = 0;
     screenData[5] = 0;
 
-    VIEW_STATE view;
-    view.left = 0;
-    view.right = screenData[0];
-    view.mode = 0x0D;
-    view.top = 0;
-    view.bottom = screenData[1];
-    view.scale = 1.2f;
-    view.handle = m_cameraHandle;
-    view.flag = 0xFFFFFFFF;
+    ENGINE_CAMERA_RECORD view;
+    view.m_rect.left = 0;
+    view.m_rect.right = screenData[0];
+    view.m_flags = 0x0D;
+    view.m_rect.top = 0;
+    view.m_rect.bottom = screenData[1];
+    view.m_fov = 1.2f;
+    view.m_entityA = m_cameraHandle;
+    view.m_entityB = -1;
     m_viewHandle = m_api->AddCamera(&view);
 
     if ((long)m_api->CreateEntityDefault("sea", 0x20, 0) <= 0)

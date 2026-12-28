@@ -940,7 +940,7 @@ void SERVER::Realize_Layers()
                 if (m_cores[ci]->m_cameras[li].m_renderValue >= g_f_zero)
                     lpContext->m_value = m_cores[ci]->m_cameras[li].m_renderValue;
 
-                RECT rect = *(RECT *)m_cores[ci]->m_cameras[li].m_rect;
+                RECT rect = m_cores[ci]->m_cameras[li].m_rect;
                 int left = (int)rect.left;
                 int top = (int)rect.top;
                 int right = (int)rect.right;

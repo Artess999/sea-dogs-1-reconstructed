@@ -125,8 +125,8 @@ and **3 VTABLE** markers.
   The module header uses shared `COMMON_H` types: `ENGINE_CONFIG` for the
   game-info copies, `GAME_ENTITY_VIEW` for `entity1/2`, `PLAYER` for
   `shipData1/2` (`m_ship.m_hullMax`, `m_ship.m_crewCur`,
-  `m_block.m_stats[6]`), `RECT` for `spriteRect`, and `CAMERA_NODE`
-  (`COMMON_H/engine_views.h`) for camera nodes.
+  `m_block.m_stats[6]`), `RECT` for `spriteRect`, and `ENGINE_CAMERA_RECORD`
+  (`COMMON_H/camera.h`) for camera nodes.
 - `ABORDAGE_LOADER_WORLD` is `0x34C8C` bytes and non-polymorphic; it embeds
   `IDF m_idf` at `+0x000`, then `ships[64]` (+0x222c0),
   `shipCount`/`shipMaxClass`, `cannons[32]`, `nations[5]`, `islands[48]`,
@@ -151,11 +151,11 @@ and **3 VTABLE** markers.
   `m_ini[0x100]`, `m_language[0x100]`.
 - `IDF` vtable has virtual destructor + `Open`; `WORLD` and
   `PATH` have no vtable. `TEXTURED_SPRITE_FACE` is 8 dwords (x,y,u,v,color,back,
-  tw,th at +0x00..+0x1c); `CAMERA_NODE` (`COMMON_H/engine_views.h`) is the
-  0x40-byte shared prefix of `ENGINE_CAMERA_RECORD`: +0x00 `m_flags`, +0x04
-  `m_slot`, +0x08 `m_entityA`, +0x0c `m_entityB`, +0x10 `m_fov`, +0x14
-  `unk_14`, +0x18 `m_vecA[3]` position, +0x24 `m_vecB[3]` angles, +0x30
-  `m_rect[4]` viewport (top at +0x34, bottom at +0x3c).
+  tw,th at +0x00..+0x1c); `ENGINE_CAMERA_RECORD` (`COMMON_H/camera.h`) is the
+  canonical packed 0x61-byte camera record: +0x00 `m_flags`, +0x04 `m_slot`,
+  +0x08 `m_entityA`, +0x0c `m_entityB`, +0x10 `m_fov`, +0x14 `m_unk_14`,
+  +0x18 `m_vecA[3]` position, +0x24 `m_vecB[3]` angles, +0x30 `RECT m_rect`
+  viewport (`m_rect.top` at +0x34, `m_rect.bottom` at +0x3c).
 - Only `g_zeroF` and `g_pi` remain shared `extern const` globals
   (`b_0_consts.cpp`), preserving the non-folded `g_zeroF - g_pi` operation in
   `CalcAngle`; each TU also declares the non-`g_zeroF`/`g_pi` float/double

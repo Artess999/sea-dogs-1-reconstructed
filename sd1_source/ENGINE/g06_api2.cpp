@@ -67,7 +67,7 @@ void ENGINE_2D_API::DrawSpriteClipped(dword cameraSlot, dword srcId, RECT *rect,
 
     RECT out = *rect;
     RECT drawRect;
-    memcpy(&drawRect, g_server.m_layerPtrs[m_nLayerIndex]->m_cameras[index].m_rect, sizeof(RECT));
+    memcpy(&drawRect, &g_server.m_layerPtrs[m_nLayerIndex]->m_cameras[index].m_rect, sizeof(RECT));
     OffsetRect(&out, drawRect.left, drawRect.top);
     lpContext->DrawSpriteClipped((int)srcId, &out, (RECT *)srcRect, (dword)flags);
 }

@@ -1,5 +1,5 @@
 #include <windows.h>
-#include "engine_views.h"
+#include "camera.h"
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
@@ -42,9 +42,9 @@ float MODULE_LOADER_TextValue(char *inputText)
     return (float)value;
 }
 
-// The world's view descriptor (slot 0x110): a mode dword, then an integer
-// rectangle at +0x30. The reference frame is 0x6C: the eight-byte screen size
-// at +0x04 and this 0x64-byte object at +0x0C.
+// The world's view descriptor (slot 0x110): the canonical ENGINE_CAMERA_RECORD,
+// a flags dword, then an integer rectangle at +0x30. The reference frame is
+// 0x6C: the eight-byte screen size at +0x04 and this record at +0x0C.
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
@@ -66,11 +66,11 @@ BOOL MODULE_LOADER::Init(void *api)
     long screenSize[2];
     m_world->GetScreenSize(screenSize);
 
-    VIEW_STATE viewState;
-    viewState.mode = 1;
-    memset(&viewState.left, 0, 0x10);
-    viewState.right = screenSize[0];
-    viewState.bottom = screenSize[1];
+    ENGINE_CAMERA_RECORD viewState;
+    viewState.m_flags = 1;
+    memset(&viewState.m_rect, 0, 0x10);
+    viewState.m_rect.right = screenSize[0];
+    viewState.m_rect.bottom = screenSize[1];
     m_world->AddCamera(&viewState);
 
     m_api->SetFrameFlags(4);
@@ -102,10 +102,10 @@ long MODULE_LOADER::Execute(dword delta)
 
         (VAPI_SEND_MESSAGE_OF(m_world))(m_world, 0x0E, sunId, 0, "ffl", 0, 0x40160000, 0, 0, -1);
 
-        VIEW_STATE *camera = (VIEW_STATE *)m_world->GetCamera(0);
+        ENGINE_CAMERA_RECORD *camera = (ENGINE_CAMERA_RECORD *)m_world->GetCamera(0);
 
         if (camera)
-            camera->handle = m_world->CreateEntityDefault("camera_follow", 0x200, 0);
+            camera->m_entityA = m_world->CreateEntityDefault("camera_follow", 0x200, 0);
 
         entity = (Entity *)m_world->GetEntity(m_world->FindEntityByName("camera_follow", 0));
 

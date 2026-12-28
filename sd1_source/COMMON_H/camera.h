@@ -1,6 +1,7 @@
 #ifndef _CAMERA_H_
 #define _CAMERA_H_
 
+#include <windows.h>
 #include "d_types.h"
 
 // The reference camera descriptor is 0x61 bytes: byte m_enabled at +0x5C is
@@ -17,7 +18,7 @@ struct ENGINE_CAMERA_RECORD
     dword m_unk_14;       // +0x14
     float m_vecA[3];      // +0x18..+0x20
     float m_vecB[3];      // +0x24..+0x2C
-    dword m_rect[4];      // +0x30..+0x3C
+    RECT m_rect;          // +0x30..+0x3C left/top/right/bottom
     dword m_unk_40;       // +0x40
     float m_tan;          // +0x44
     float m_aspect;       // +0x48

@@ -1454,7 +1454,7 @@ int LAYER::AddCamera(const ENGINE_CAMERA_RECORD *desc)
         m_cameras[count].m_unk_14 = 0;
     }
     if (!(flags & 1))
-        memset(m_cameras[count].m_rect, 0, sizeof(m_cameras[count].m_rect));
+        memset(&m_cameras[count].m_rect, 0, sizeof(m_cameras[count].m_rect));
     if (!(flags & 2))
     {
         memset(m_cameras[count].m_vecB, 0, sizeof(m_cameras[count].m_vecB));
@@ -1465,10 +1465,10 @@ int LAYER::AddCamera(const ENGINE_CAMERA_RECORD *desc)
 
     float fov = m_cameras[count].m_fov;
     float tangent = (float)tan(1.570000f - fov * g_f_half);
-    m_cameras[count].m_width = (int)m_cameras[count].m_rect[2] - (int)m_cameras[count].m_rect[0];
-    m_cameras[count].m_height = (int)m_cameras[count].m_rect[3] - (int)m_cameras[count].m_rect[1];
-    m_cameras[count].m_centerX = (int)m_cameras[count].m_rect[0] + m_cameras[count].m_width / 2;
-    m_cameras[count].m_centerY = (int)m_cameras[count].m_rect[1] + m_cameras[count].m_height / 2;
+    m_cameras[count].m_width = m_cameras[count].m_rect.right - m_cameras[count].m_rect.left;
+    m_cameras[count].m_height = m_cameras[count].m_rect.bottom - m_cameras[count].m_rect.top;
+    m_cameras[count].m_centerX = m_cameras[count].m_rect.left + m_cameras[count].m_width / 2;
+    m_cameras[count].m_centerY = m_cameras[count].m_rect.top + m_cameras[count].m_height / 2;
     m_cameras[count].m_tan = tangent;
     if (tangent != g_f_zero && m_cameras[count].m_width != 0)
     {
@@ -1565,7 +1565,7 @@ int LAYER::UpdateCamera(int slot, const ENGINE_CAMERA_RECORD *desc)
         m_cameras[index].m_unk_14 = desc->m_unk_14;
     }
     if (flags & 1)
-        memcpy(m_cameras[index].m_rect, desc->m_rect, sizeof(m_cameras[index].m_rect));
+        memcpy(&m_cameras[index].m_rect, &desc->m_rect, sizeof(m_cameras[index].m_rect));
     if (flags & 2)
     {
         memcpy(m_cameras[index].m_vecB, desc->m_vecB, sizeof(m_cameras[index].m_vecB));
@@ -1576,10 +1576,10 @@ int LAYER::UpdateCamera(int slot, const ENGINE_CAMERA_RECORD *desc)
 
     float fov = m_cameras[index].m_fov;
     float tangent = (float)tan(1.570000f - fov * g_f_half);
-    m_cameras[index].m_width = (int)m_cameras[index].m_rect[2] - (int)m_cameras[index].m_rect[0];
-    m_cameras[index].m_height = (int)m_cameras[index].m_rect[3] - (int)m_cameras[index].m_rect[1];
-    m_cameras[index].m_centerX = (int)m_cameras[index].m_rect[0] + m_cameras[index].m_width / 2;
-    m_cameras[index].m_centerY = (int)m_cameras[index].m_rect[1] + m_cameras[index].m_height / 2;
+    m_cameras[index].m_width = m_cameras[index].m_rect.right - m_cameras[index].m_rect.left;
+    m_cameras[index].m_height = m_cameras[index].m_rect.bottom - m_cameras[index].m_rect.top;
+    m_cameras[index].m_centerX = m_cameras[index].m_rect.left + m_cameras[index].m_width / 2;
+    m_cameras[index].m_centerY = m_cameras[index].m_rect.top + m_cameras[index].m_height / 2;
     m_cameras[index].m_tan = tangent;
     if (tangent != g_f_zero && m_cameras[index].m_width != 0)
     {

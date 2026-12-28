@@ -102,7 +102,7 @@ module body and only `_srand` in the non-module review list.
   selection arg/selection `E+0x356A4/A0`).
 - `SKIP_SHIP_DATA`, `SKIP_SHIP_LINK` and `SKIP_ENTITY` remain local partial
   views in `sd1_source/SKIP_TIME/SKIP_TIME.h`; game info uses shared
-  `ENGINE_CONFIG`, `spriteRect` is `RECT`, camera nodes use shared `CAMERA_NODE`,
+  `ENGINE_CONFIG`, `spriteRect` is `RECT`, camera nodes use shared `ENGINE_CAMERA_RECORD`,
   and `TEXTURED_SPRITE_FACE` is shared from `face.h`; no raw pointer
   arithmetic. `CalcAngle` is a single inline helper in `d_main.cpp` with the
   reference normalization order and `g_zeroF` comparison.

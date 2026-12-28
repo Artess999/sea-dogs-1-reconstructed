@@ -1,6 +1,7 @@
 #include <windows.h>
 #include <stdio.h>
 #include <string.h>
+#include "camera.h"
 #include "ABORDAGE_LOADER.h"
 
 long ABORDAGE_LOADER::Realize(dword, long eventId)
@@ -64,9 +65,9 @@ long ABORDAGE_LOADER::Realize(dword, long eventId)
             m_world.fadeState = 0;
             m_world.active = 1;
 
-            CAMERA_NODE *node = (CAMERA_NODE *)m_world.api->GetCamera(0);
-            node->bottom = m_world.screenH;
-            node->top = 0;
+            ENGINE_CAMERA_RECORD *node = (ENGINE_CAMERA_RECORD *)m_world.api->GetCamera(0);
+            node->m_rect.bottom = m_world.screenH;
+            node->m_rect.top = 0;
             node->m_flags = 1;
             m_world.api->UpdateCamera(0, node);
 

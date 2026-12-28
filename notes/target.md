@@ -42,7 +42,7 @@ separator literals are emitted from `g_ui.cpp` and are marked `STRING` at
 `TEXTURED_FACE` uses the reference layout x/y/u/v, color(+0x10), back(+0x14),
 a(+0x18), b(+0x1c); `TARGET_PANEL` is 0xF8 bytes and copies the
 `MESSAGE_TERMINAL` `MT_PANEL` layout; `IDF` (`COMMON_H/idf_reader.h`) is
-0x222C0 bytes; `TARGET_VIEW` uses shared `CAMERA_NODE`, `TARGET_SHIP` uses
+0x222C0 bytes; the camera view uses shared `ENGINE_CAMERA_RECORD`, `TARGET_SHIP` uses
 `GAME_SHIP`, and `TARGET_SYSTEMDATA` derives from shared `PLAYER`;
 `TARGET_DATA` is 0x33888 bytes with `IDF m_idf` as its first member at
 +0; `Default` is 0x330 bytes at 0x1000f540 (`m_iniDefault` 0xD0, `m_faces[16]`

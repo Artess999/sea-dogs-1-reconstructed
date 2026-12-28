@@ -29,8 +29,9 @@ struct SEA_SECTOR_SHIP
 
 // sea_sector.dll: the world session entity.  CreateEntity makes the bare
 // 0xC4-byte object; Init grabs the event interface, the renderer service
-// (context 2) and the second service (context 3), builds the 0x64-byte view
-// descriptor for slot 0x110 and creates the whole chain of game entities.
+// (context 2) and the second service (context 3), builds the canonical
+// ENGINE_CAMERA_RECORD view descriptor for slot 0x110 and creates the whole
+// chain of game entities.
 // The destructor tears the children down by name; ProcessMessage forwards the
 // sea/ship events between the navigator, camera and plane handles.
 
