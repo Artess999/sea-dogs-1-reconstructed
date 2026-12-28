@@ -106,7 +106,7 @@ BOOL CAM_TWN::Init(void *_API)
         unk_3A0 = 5.0f;
         unk_3A4 = 2.0f;
         unk_3A8 = 3.0f;
-        unk_3E8 = 0.0f;
+        m_freePosAngle = 0.0f;
         m_value[0] = 0.0f;
         m_value[2] = 0.0f;
         m_value[1] = 0.7f;
@@ -116,7 +116,7 @@ BOOL CAM_TWN::Init(void *_API)
         m_mouseDeltaY = m_value[3];
         m_mouseDeltaX = m_value[4];
         m_manAngle = 0.0f;
-        unk_330 = 0.002f;
+        m_mouseSensitivity = 0.002f;
         m_man = 0;
         unk_3E7 = 0;
         m_positionInitialized = 0;
@@ -585,7 +585,7 @@ long CAM_TWN::ProcessMessage(BYTE *pData)
         switch ((int)messageHead.type)
         {
             case 20:
-                unk_330 = param[0].f;
+                m_mouseSensitivity = param[0].f;
                 break;
 
             case 23:
@@ -621,7 +621,7 @@ long CAM_TWN::ProcessMessage(BYTE *pData)
                 break;
 
             case 5434:
-                unk_3E8 = param[0].f;
+                m_freePosAngle = param[0].f;
                 ++param;
                 break;
 
@@ -633,7 +633,7 @@ long CAM_TWN::ProcessMessage(BYTE *pData)
                 dword manEntityId = m_api->FindEntityByName(g_manProcA, 0);
                 CAM_TWN_ENTITY *manEntity = (CAM_TWN_ENTITY *)m_api->GetEntity(manEntityId);
                 m_freePosActive = 1;
-                unk_3E8 = chaek_free_pos((int)targetId, (int)manEntityId);
+                m_freePosAngle = chaek_free_pos((int)targetId, (int)manEntityId);
                 break;
             }
 

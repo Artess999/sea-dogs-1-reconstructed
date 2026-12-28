@@ -39,7 +39,7 @@ public:
     }
 
     dword m_itemIndex;    // +0x158 item selector
-    dword unk_15C;        // +0x15C
+    dword m_itemAmount;   // +0x15C goods amount returned by message 0x15
     float m_elapsedTime;  // +0x160 time accumulator
     long m_fallHandle;    // +0x164 "fall" entity handle
     VAPI *m_api;         // +0x168

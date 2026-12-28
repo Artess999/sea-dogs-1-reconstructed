@@ -251,8 +251,8 @@ public:
     virtual ~SERVER_API_4();                        // 0x41e710 / 0x41e740
     virtual dword PlayMovie(const char *fileName);  // 0x4030d0
 
-    dword m_unk_04;  // +0x04
-    dword m_unk_08;  // +0x08
+    dword m_unk_04;       // +0x04
+    dword m_monitorPage;  // +0x08 system-monitor debug page selector
 };
 
 // Pointer view used by SERVER::m_exclusiveEntity (+0x36B14). Only the vtable
@@ -1056,16 +1056,16 @@ struct ENGINE_G12_VERTEX
 
 struct ENGINE_G12_MODEL_VERTEX
 {
-    float x;       // +0x00
-    float y;       // +0x04
-    float z;       // +0x08
-    float unk_0C;  // +0x0C
-    float unk_10;  // +0x10
-    float unk_14;  // +0x14
-    float u;       // +0x18
-    float v;       // +0x1C
-    dword color0;  // +0x20
-    dword color1;  // +0x24
+    float x;          // +0x00
+    float y;          // +0x04
+    float z;          // +0x08
+    float m_normalX;  // +0x0C
+    float m_normalY;  // +0x10
+    float m_normalZ;  // +0x14
+    float u;          // +0x18
+    float v;          // +0x1C
+    dword color0;     // +0x20
+    dword color1;     // +0x24
 };
 
 struct ENGINE_G12_TRIANGLE

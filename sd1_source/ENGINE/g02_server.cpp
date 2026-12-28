@@ -122,7 +122,7 @@ trace_log:
                     dword state = m_state;
                     if (state != 1)
                         m_savedState = state;
-                    m_movieApi.m_unk_08 = 0;
+                    m_movieApi.m_monitorPage = 0;
                     m_state = 1;
                     m_frameActive = 1;
                     m_quitFlag = 1;
@@ -422,7 +422,7 @@ int SERVER::Init(HWND hwnd)
             {
                 if (m_state != 1)
                     m_savedState = m_state;
-                m_movieApi.m_unk_08 = 0;
+                m_movieApi.m_monitorPage = 0;
                 m_state = 1;
                 m_frameActive = 1;
                 m_quitFlag = 1;
@@ -486,7 +486,7 @@ int SERVER::Init(HWND hwnd)
         {
             if (m_state != 1)
                 m_savedState = m_state;
-            m_movieApi.m_unk_08 = 0;
+            m_movieApi.m_monitorPage = 0;
             m_state = 1;
             m_frameActive = 1;
             m_quitFlag = 1;
@@ -517,7 +517,7 @@ int SERVER::Init(HWND hwnd)
         {
             if (m_state != 1)
                 m_savedState = m_state;
-            m_movieApi.m_unk_08 = 0;
+            m_movieApi.m_monitorPage = 0;
             m_state = 1;
             m_frameActive = 1;
             m_quitFlag = 1;
@@ -659,7 +659,7 @@ int ENGINE_SERVER::LoadResourceByName(int type, const char *name)
             dword state = m_state;
             if (state != 1)
                 m_savedState = state;
-            m_movieApi.m_unk_08 = 0;
+            m_movieApi.m_monitorPage = 0;
             m_state = 1;
             m_frameActive = 1;
             m_quitFlag = 1;
@@ -739,7 +739,7 @@ int ENGINE_SERVER::SetErrorText(const char *text)
         result = m_state;
         if (result != 1)
             m_savedState = result;
-        m_movieApi.m_unk_08 = 0;
+        m_movieApi.m_monitorPage = 0;
         m_state = 1;
         m_frameActive = 1;
         m_quitFlag = 1;
@@ -802,7 +802,7 @@ void SERVER::Realize_Core()
 
         int line;
         int x;
-        switch (m_movieApi.m_unk_08)
+        switch (m_movieApi.m_monitorPage)
         {
             case 0:
             {
@@ -1576,7 +1576,7 @@ void *SERVER::Transfer_Message(MESSAGE *message)
             dword state = m_state;
             if (state != 1)
                 m_savedState = state;
-            m_movieApi.m_unk_08 = 0;
+            m_movieApi.m_monitorPage = 0;
             m_state = 1;
             m_frameActive = 1;
             m_quitFlag = 1;

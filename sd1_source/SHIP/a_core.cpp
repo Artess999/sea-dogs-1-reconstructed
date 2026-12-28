@@ -562,8 +562,8 @@ SHIP::~SHIP()
     if (m_smokeHandle != -1)
         m_api->DeleteEntity((dword)m_smokeHandle);
 
-    if (unk_47C0 >= 0)
-        m_soundService->ControlSound((dword)unk_47C0, 0);
+    if (m_soundHandle >= 0)
+        m_soundService->ControlSound((dword)m_soundHandle, 0);
 
     if (m_sinkSoundHandle >= 0)
         m_soundService->ControlSound((dword)m_sinkSoundHandle, 0);

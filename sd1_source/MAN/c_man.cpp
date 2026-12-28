@@ -213,7 +213,7 @@ long MAN::ProcessMessage(LPBYTE pData)
             m_payloadValue.w = payloadCursor.words[0];
             payloadCursor.words += 1;
             dword payloadParam = payloadCursor.words[0];
-            unk_22CB4 = payloadParam;
+            m_scriptMode = payloadParam;
             unk_7C = payloadParam;
             m_model->m_dir.y = m_payloadValue.f;
             m_value[4] = m_model->m_dir.y;

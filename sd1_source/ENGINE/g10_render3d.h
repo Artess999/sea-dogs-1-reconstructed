@@ -86,9 +86,9 @@ struct G10_MESH
 // them by index.
 struct G10_LAYER_NODE_FIELDS
 {
-    int id;        // +0x04
-    dword unk_08;  // +0x08
-    dword flags;   // +0x0C
+    int id;             // +0x04
+    dword m_serviceId;  // +0x08 engine service id
+    dword flags;        // +0x0C
 
     union
     {
@@ -97,7 +97,7 @@ struct G10_LAYER_NODE_FIELDS
     } meshRef;
 
     dword unk_14;      // +0x14
-    dword unk_18;      // +0x18
+    dword m_active;    // +0x18 active flag
     dword unk_1C;      // +0x1C
     int parentId;      // +0x20
     dword unk_24;      // +0x24

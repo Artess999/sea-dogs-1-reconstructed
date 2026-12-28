@@ -94,7 +94,7 @@ SERVER::SERVER()  // 0x41e530
     memset(m_zero_22AE4, 0, sizeof(m_zero_22AE4));
     m_unk_36AEC = 0;
     m_unk_36AF0 = 0;
-    m_movieApi.m_unk_08 = 0;
+    m_movieApi.m_monitorPage = 0;
     m_unk_477C0 = 0;
 
     m_cursorTexture = INVALID_TEXTURE;
@@ -405,7 +405,7 @@ int SERVER::Execute()
         if (m_config.systemMonitor)
         {
             m_unk_477BC = m_frameFlags;
-            m_movieApi.m_unk_08 = 0;
+            m_movieApi.m_monitorPage = 0;
             m_frameFlags = 1;
             m_frameActive = 1;
             m_unk_36B7C = 1;
@@ -419,7 +419,7 @@ int SERVER::Execute()
         if (m_config.systemMonitor)
         {
             m_unk_477BC = m_frameFlags;
-            m_movieApi.m_unk_08 = 0;
+            m_movieApi.m_monitorPage = 0;
             m_frameFlags = 1;
             m_frameActive = 1;
             m_unk_36B7C = 1;

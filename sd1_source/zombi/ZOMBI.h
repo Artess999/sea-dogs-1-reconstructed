@@ -143,7 +143,7 @@ public:
     byte pad_22D18[0x0C];  // +0x22D18 .. +0x22D23
     dword m_collisionTargetId;  // +0x22D24
     byte pad_22D28[4];     // +0x22D28 .. +0x22D2B
-    dword unk_22D2C;       // +0x22D2C
+    dword m_actionNotifyTargetId;  // +0x22D2C
     byte pad_22D30[0x10];  // +0x22D30 .. +0x22D3F
     dword m_animationHandle;  // +0x22D40
     dword unk_22D44;          // +0x22D44

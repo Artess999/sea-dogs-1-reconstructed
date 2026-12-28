@@ -12,7 +12,7 @@ union DEMO_SHIP_POS
     struct
     {
         float pos0;  // +0x140
-        dword unk_144;  // +0x144
+        dword pos1Bits;  // +0x144 raw bits of pos[1]
         float pos2;  // +0x148
         float pos3;  // +0x14C
         float pos4;  // +0x150
@@ -29,7 +29,7 @@ struct DEMO_SHIP_DATA : public Entity
     byte pad_054[0xEC];    // +0x54 .. +0x13F
     DEMO_SHIP_POS pos;     // +0x140 .. +0x157
     byte pad_158[0x28];    // +0x158 .. +0x17F
-    dword unk_180;         // +0x180
+    dword m_statePosY;     // +0x180 SHIP_STATE.m_pos.y bits
 };
 
 struct DEMO_ISLAND_DATA
@@ -382,7 +382,7 @@ dword DEMOLOGIC::Load(const char *name)
                 DEMO_SHIP_DATA *ship = (DEMO_SHIP_DATA *)m_api->GetEntity(m_shipIds[shipIndex]);
                 if (ship)
                     ship->Execute(50);
-                ship->pos.dwordView.unk_144 = ship->unk_180;
+                ship->pos.dwordView.pos1Bits = ship->m_statePosY;
             }
         }
 

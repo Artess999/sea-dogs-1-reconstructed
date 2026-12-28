@@ -824,9 +824,9 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
 ### 44. Uninitialized camera slot passed to `RemoveCamera` in `RansackEntity` destructor (`RANSACK`, `0x10002340`)
 
 - Source: `sd1_source/RANSACK/i_entity.cpp:45`, `RansackEntity::~RansackEntity`:
-  `g_api->RemoveCamera(unk_88);`; field declared in
-  `sd1_source/RANSACK/RANSACK_entity.h:39` (`dword unk_88; // +0x88 passed to API
-  v69 on destruction`).
+  `g_api->RemoveCamera(m_viewId);`; field declared in
+  `sd1_source/RANSACK/RANSACK_entity.h:39` (`dword m_viewId; // +0x88 camera slot
+  released via RemoveCamera`).
 - The field is never assigned in the module. Reference
   `ref/rea/ida/RANSACK/asm/10002340.asm:60` loads `mov edx, [edi+88h]`, pushes it
   and calls vtable slot `[eax+114h]` (API v69 `RemoveCamera`). A scan of the
@@ -835,14 +835,14 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
   as the camera slot to `RemoveCamera`; if the value is a valid slot it can
   remove an unrelated camera, otherwise it is ignored. Undefined read; no
   deterministic cleanup of the intended camera slot.
-- Reconstruction status: preserved verbatim to match `ref/` (`unk_88` remains
+- Reconstruction status: preserved verbatim to match `ref/` (`m_viewId` remains
   unassigned).
 
 ### 45. Uninitialized sound handle passed to `ControlSound` in `SHIP::~SHIP` (`SHIP`, `0x10003AA0`)
 
 - Source: `sd1_source/SHIP/a_core.cpp:565-566`:
-  `if (unk_47C0 >= 0) m_soundService->ControlSound((dword)unk_47C0, 0);`;
-  field `unk_47C0` at `+0x47C0` in `sd1_source/COMMON_H/ship_entity.h:125`.
+  `if (m_soundHandle >= 0) m_soundService->ControlSound((dword)m_soundHandle, 0);`;
+  field `m_soundHandle` at `+0x47C0` in `sd1_source/COMMON_H/ship_entity.h:125`.
 - Reference `ref/rea/ida/SHIP/asm/10003AA0.asm:53` loads `mov eax,
   [esi+47C0h]`, tests `test eax,eax; jl` and calls the sound service vtable slot
   `+0x0C` (`ControlSound`) with the value. No reference asm or source assignment
@@ -881,36 +881,36 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
   arbitrary long parameter; undefined behavior and possible wrong sector event.
   Preserved verbatim to match `ref/`.
 
-### 48. `WS_EDITSTRING::Init` uses uninitialized `unk_28` before assignment (`WS_EDITSTRING`, `0x10001170`)
+### 48. `WS_EDITSTRING::Init` uses uninitialized `m_type` before assignment (`WS_EDITSTRING`, `0x10001170`)
 
 - Source: `sd1_source/WS_EDITSTRING/WS_EDITSTRING.cpp:67`:
-  `m_bg = (long)m_api->CreateEntityDefault("ws_background", unk_28 - 1, 0);`;
-  field `dword unk_28` at `WS_EDITSTRING/WS_EDITSTRING.h:41`.
+  `m_bg = (long)m_api->CreateEntityDefault("ws_background", m_type - 1, 0);`;
+  field `dword m_type` at `WS_EDITSTRING/WS_EDITSTRING.h:41`.
 - Reference `ref/rea/ida/WS_EDITSTRING/asm/10001170.asm:67` loads
   `mov edx, [esi+28h]`, decrements it, and uses it as the type argument to
   `CreateEntityDefault("ws_background", ...)`. No write to `+0x28` exists in
   WS_EDITSTRING reference asm/source.
-- Effect: the background widget is created with `unk_28 - 1` from uninitialized
+- Effect: the background widget is created with `m_type - 1` from uninitialized
   object memory, producing an arbitrary entity type; undefined behavior.
   Preserved verbatim to match `ref/`.
 
 ### 49. `MAN::Execute` reads uninitialized action-notify fields (`MAN`, `0x100031A0`)
 
 - Source: `sd1_source/MAN/d_logic.cpp:582-583,665`:
-  `if ((int)unk_22C5C > 0) m_api->Send_Message(0x2382, unk_22C5C, 0, "l", ...);`
-  and `Send_Message(0x1539, unk_22C5C, 0, "lb", unk_22C88, ...);`; fields
-  `unk_22C5C` (`+0x22C5C`) and `unk_22C88` (`+0x22C88`) in `MAN/MAN.h:151,160`.
+  `if ((int)m_actionNotifyTargetId > 0) m_api->Send_Message(0x2382, m_actionNotifyTargetId, 0, "l", ...);`
+  and `Send_Message(0x1539, m_actionNotifyTargetId, 0, "lb", unk_22C88, ...);`; fields
+  `m_actionNotifyTargetId` (`+0x22C5C`) and `unk_22C88` (`+0x22C88`) in `MAN/MAN.h:151,160`.
 - Reference `ref/rea/ida/MAN/asm/100031A0.asm:438,638,641` reads
   `[esi+22C5Ch]`/`[esi+22C88h]`; no write to either field exists in MAN
   asm/source.
-- Effect: depending on garbage in `unk_22C5C`, MAN sends action events to an
+- Effect: depending on garbage in `m_actionNotifyTargetId`, MAN sends action events to an
   arbitrary destination entity id and passes an uninitialized long payload
   (`unk_22C88`); undefined behavior. Preserved verbatim to match `ref/`.
 
 ### 50. `ZOMBI::Execute` reads uninitialized action target id (`zombi`, `0x100032E0`)
 
-- Source: `sd1_source/zombi/d_ai.cpp:787` (`dword actionTargetId = unk_22D2C;`)
-  and the subsequent action-notification send; field `unk_22D2C` at
+- Source: `sd1_source/zombi/d_ai.cpp:787` (`dword actionTargetId = m_actionNotifyTargetId;`)
+  and the subsequent action-notification send; field `m_actionNotifyTargetId` at
   `zombi/ZOMBI.h:146`.
 - Reference `ref/rea/ida/zombi/asm/100032E0.asm:595` loads
   `mov ecx, [esi+22D2Ch]`; no write to `+0x22D2C` exists in zombi asm/source.
@@ -921,8 +921,8 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
 ### 51. `LAND_SECTOR::ProcessMessage` reads uninitialized input target id (`land_sector`, `0x10002830`)
 
 - Source: `sd1_source/land_sector/c_entity.cpp:412-414`:
-  `modelItem = (GAME_ENTITY *)m_api->GetEntity(unk_5198);` then sends
-  `WM_KEYDOWN` (`0x116`) to the resolved entity; field `unk_5198` at
+  `modelItem = (GAME_ENTITY *)m_api->GetEntity(m_inputTargetId);` then sends
+  `WM_KEYDOWN` (`0x116`) to the resolved entity; field `m_inputTargetId` at
   `land_sector/LAND_SECTOR.h:154`.
 - Reference `ref/rea/ida/land_sector/asm/10002830.asm:75` loads
   `mov edx, [ebx+5198h]`, calls entity lookup and, if non-null, sends the

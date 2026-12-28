@@ -38,7 +38,7 @@ public:
     dword m_unused08;     // +0x008
     dword m_visible;      // +0x00C
     char pad_010[0x18];   // +0x010 .. +0x027
-    dword unk_28;         // +0x028
+    dword m_type;         // +0x028 engine entity type (background type is m_type - 1)
     char pad_02C[0x58];   // +0x02C .. +0x083
     VAPI *m_api;          // +0x084
     SERVICE *m_service;   // +0x088

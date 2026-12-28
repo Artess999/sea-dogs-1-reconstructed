@@ -171,8 +171,8 @@ void CSGoods::Init()
         m_selectedIndex = 0;
         m_selectLockFlag = -1;
 
-        m_scroll = STATUS_CreateScroll(g_strSGoods_20, g_strScrollTovar, m_backgroundSurface, m_wrapper, 0, &unk_153C8,
-                                       (int)&CSGoods::Scroll_Tovar, this);
+        m_scroll = STATUS_CreateScroll(g_strSGoods_20, g_strScrollTovar, m_backgroundSurface, m_wrapper, 0,
+                                       &m_scrollData, (int)&CSGoods::Scroll_Tovar, this);
         m_scroll->SetRange(0, 0, m_goodVisibleCount);
         m_scroll->SetPageSize(m_editShipTovars->m_visibleLines);
 

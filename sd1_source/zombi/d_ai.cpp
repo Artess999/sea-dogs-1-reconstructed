@@ -784,7 +784,7 @@ long ZOMBI::Execute(dword delta)
                         m_stepTrigger = 0;
                     }
                 }
-                dword actionTargetId = unk_22D2C;
+                dword actionTargetId = m_actionNotifyTargetId;
                 unk_22D04 = 0;
                 unk_22D10 = 0;
                 unk_22D0C = 0;

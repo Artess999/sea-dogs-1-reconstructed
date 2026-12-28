@@ -105,10 +105,10 @@ virtual override (`Realize` in our `entity.h` slot naming) and
   +0x050, +0x084 matrix[16], +0x104 dword[3], +0x140 value[6]
   (camera x/y/z, ax/ay/az)`.
 - `CAM_TWN : CAM_TWN_BASE`, size **0x510**: `+0x1F4 VAPI* m_api`,
-  `+0x330 sensitivity 0.002, +0x364 context id, +0x368/+0x36C mouse deltas,
+  `+0x330 m_mouseSensitivity 0.002, +0x364 context id, +0x368/+0x36C mouse deltas,
   +0x380 SERVICE* m_renderService, +0x388 follow flag, +0x3B8 man entity pointer,
   +0x3C0/+0x3C4/+0x3C8 follow target, +0x3D0 last man angle,
-  +0x3E4 active byte, +0x3E8 free position, +0x3EC follow height,
+  +0x3E4 active byte, +0x3E8 m_freePosAngle free-position probe angle, +0x3EC follow height,
   +0x3F4 SOUND_API* m_soundService, +0x400 initialized, +0x40C free-pos flag,
   +0x410/+0x414 free xz, +0x418/+0x41C/+0x420 look xyz, +0x424 fixed
   man id, +0x4F0 use fixed man id flag, +0x4F8 yaw offset`. Note the 4-byte

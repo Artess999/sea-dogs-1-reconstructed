@@ -22,7 +22,7 @@ static __inline void SetCoreMenu(LCORE *self, const char *menuPtr, int state)
         {
             self->m_forceInterfaceReload = 1;
             self->m_cinemaMenu = 1;
-            self->unk_988 = reload;
+            self->m_cinemaMenuReady = reload;
         }
     }
 }
@@ -124,7 +124,7 @@ long LCORE::ProcessMessage(LPBYTE pMData)
                     {
                         m_forceInterfaceReload = 1;
                         m_cinemaMenu = 1;
-                        unk_988 = 0;
+                        m_cinemaMenuReady = 0;
                     }
                 }
                 m_returnToMenu = 1;
@@ -185,7 +185,7 @@ long LCORE::ProcessMessage(LPBYTE pMData)
                     break;
                 }
                 {
-                    if (m_cinemaMenu && unk_988)
+                    if (m_cinemaMenu && m_cinemaMenuReady)
                     {
                         m_cinemaMenu = 0;
                         switch (m_location.m_type)
@@ -206,7 +206,7 @@ long LCORE::ProcessMessage(LPBYTE pMData)
                             default:
                                 break;
                         }
-                        unk_988 = 0;
+                        m_cinemaMenuReady = 0;
                         break;
                     }
                     if (_strcmpi(m_slots[m_mode].name, g_menuCinemaCurrent))
@@ -257,7 +257,7 @@ long LCORE::ProcessMessage(LPBYTE pMData)
                     {
                         m_forceInterfaceReload = 1;
                         m_cinemaMenu = 1;
-                        unk_988 = 0;
+                        m_cinemaMenuReady = 0;
                     }
                 }
                 m_slots[0].name[0] = 0;
@@ -366,7 +366,7 @@ long LCORE::ProcessMessage(LPBYTE pMData)
                     }
                 }
                 unk_984 = 1;
-                unk_988 = 1;
+                m_cinemaMenuReady = 1;
                 return 0;
             case 2017:
                 value = *(dword *)payload;
@@ -459,7 +459,7 @@ long LCORE::ProcessMessage(LPBYTE pMData)
                     {
                         m_forceInterfaceReload = 1;
                         m_cinemaMenu = 1;
-                        unk_988 = 0;
+                        m_cinemaMenuReady = 0;
                     }
                 }
                 break;
@@ -493,7 +493,7 @@ long LCORE::ProcessMessage(LPBYTE pMData)
                     {
                         m_forceInterfaceReload = 1;
                         m_cinemaMenu = 1;
-                        unk_988 = 0;
+                        m_cinemaMenuReady = 0;
                     }
                 }
                 break;
@@ -503,7 +503,7 @@ long LCORE::ProcessMessage(LPBYTE pMData)
             case 3010:
                 if (m_cinemaMenu)
                 {
-                    unk_988 = 1;
+                    m_cinemaMenuReady = 1;
                     break;
                 }
                 switch (m_location.m_type)

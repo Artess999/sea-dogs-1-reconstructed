@@ -387,7 +387,7 @@ public:
     int m_cinemaMenu;              // +0x97C
     int m_previousMode;            // +0x980
     int unk_984;                   // +0x984
-    int unk_988;                   // +0x988
+    int m_cinemaMenuReady;         // +0x988 cinema menu ready to exit
     int m_cdPresent;               // +0x98C
     int m_sequenceTimer;           // +0x990
     int unk_994;                   // +0x994

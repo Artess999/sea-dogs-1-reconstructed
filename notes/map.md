@@ -418,27 +418,28 @@ variables, 0 issues.
 ## MAP_PLAYER_TIME::TimeUpdate functional identity and exact match (2026-12-26)
 
 REA IDA at `0x1000B970` (`0x1000B970..0x1000BA1D`, 176 bytes including
-alignment) confirms the complete body: when `unk_58` is set, clear `unk_5C`
-on the first guard and, when `unk_58` is still set, compare `savedParts`
-against `dateParts` from index 5 down to 0; a difference greater than zero
-skips the update, otherwise set `unk_5C = 1` and clear `unk_58`. Then compute
+alignment) confirms the complete body: when `m_waitForSavedDate` is set, clear
+`m_savedDateReached` on the first guard and, when `m_waitForSavedDate` is still
+set, compare `savedParts` against `dateParts` from index 5 down to 0; a
+difference greater than zero skips the update, otherwise set
+`m_savedDateReached = 1` and clear `m_waitForSavedDate`. Then compute
 `elapsed = (int)((float)deltaTime * rate)`, add it to `dateParts[0]`, clear
-`unk_54`, and run the carry loop over indices `0..4` using `divisors[i]`,
-`resets[i]`, `unk_50 == i + 1` (after incrementing `i`) and `unk_54 = 1` when
-the carry is nonzero; a zero quotient returns early.
+`m_rolloverFlag`, and run the carry loop over indices `0..4` using `divisors[i]`,
+`resets[i]`, `m_watchUnit == i + 1` (after incrementing `i`) and
+`m_rolloverFlag = 1` when the carry is nonzero; a zero quotient returns early.
 
 Source-shape fixes that closed the row:
 
-- Split the outer flag test into two sequential `if (unk_58)` blocks (the
-  reference reuses the loaded value `eax` for the second `test`/`jz` after the
-  `unk_5C` clear).
+- Split the outer flag test into two sequential `if (m_waitForSavedDate)` blocks
+  (the reference reuses the loaded value `eax` for the second `test`/`jz` after
+  the `m_savedDateReached` clear).
 - Use `while (i >= 0)` in the first loop with `int *savedBase = savedParts;`
   checked and an `int i = 5; int *saved = &savedBase[5];` walking pointer;
   indexing `dateParts[i]` gives the reference two decreasing pointers
   (`ecx`/`dateParts+5`, `edx`/`savedParts+5`), the `dec eax; sub ecx,4; sub
   edx,4` update order and `this` in `edi` with only three callee-saved
   registers.
-- Reorder the date-part update to `dateParts[0] += elapsed; unk_54 = 0;` and
+- Reorder the date-part update to `dateParts[0] += elapsed; m_rolloverFlag = 0;` and
   use `while (i < 5)` with `dateParts[i]`, `divisors[i]`, `resets[i]`,
   `dateParts[i - 1] = resets[i - 1]`/`dateParts[i] += carry` expressed via
   `i`/`i + 1`: this makes VC6 keep a single base pointer `ecx` (`div

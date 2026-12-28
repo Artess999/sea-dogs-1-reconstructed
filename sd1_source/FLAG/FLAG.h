@@ -98,11 +98,11 @@ inline FLAG_DIRECTION FLAG_DirNeg(const FLAG_VEC4 &vec)
     return FLAG_DIRECTION(-vec.x, -vec.y, -vec.z);
 }
 
-// Entity fetched by VAPI::v40(unk_20) for the 'Z' message.
+// Ship entity fetched by VAPI::v40(m_refId) for the 'Z' message.
 struct FLAG_SHIP
 {
     byte pad_000[0x120];  // +0x00 .. +0x11F
-    float unk_120;        // +0x120
+    float m_boundsBY;     // +0x120 GAME_ENTITY::m_boundsB.y
 };
 
 extern float g_waveBase;
@@ -118,15 +118,15 @@ struct FLAG_VIEW
     int m_width;         // +0x54
 };
 
-// One cloth vertex (0x28 bytes): x/y/z, fixed basis fields, uv, colour.
+// One cloth vertex (0x28 bytes): x/y/z, surface normal, uv, colour.
 struct FLAG_VERTEX
 {
     float x;         // +0x00
     float y;         // +0x04
     float z;         // +0x08
-    float unk_0C;    // +0x0C (1.0)
-    float unk_10;    // +0x10 (0.0)
-    float unk_14;    // +0x14 (0.0)
+    float m_normalX;  // +0x0C (1.0)
+    float m_normalY;  // +0x10 (0.0)
+    float m_normalZ;  // +0x14 (0.0)
     float u;         // +0x18
     float v;         // +0x1C
     dword color;     // +0x20

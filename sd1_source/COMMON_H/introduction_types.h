@@ -51,13 +51,13 @@ struct INTRO_SIZE
 
 struct INTRO_VIEW
 {
-    dword unk_00;       // +0x00
-    byte unk_04[0x0C];  // +0x04 .. +0x0F
-    float unk_10;       // +0x10
-    byte unk_14[0x20];  // +0x14 .. +0x33
-    dword unk_34;       // +0x34
-    byte unk_38[4];     // +0x38 .. +0x3B
-    dword unk_3C;       // +0x3C
+    dword m_flags;       // +0x00 camera flags (ENGINE_CAMERA_RECORD.m_flags)
+    byte unk_04[0x0C];   // +0x04 .. +0x0F
+    float m_fov;         // +0x10 camera field of view
+    byte unk_14[0x20];   // +0x14 .. +0x33
+    dword m_rectTop;     // +0x34 camera viewport rect top
+    byte unk_38[4];      // +0x38 .. +0x3B
+    dword m_rectBottom;  // +0x3C camera viewport rect bottom
 };
 
 // ---------------------------------------------------------------------------

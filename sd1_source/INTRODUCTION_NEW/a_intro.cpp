@@ -155,11 +155,11 @@ long INTRODUCTION::Execute(dword delta)
         m_colB = colBHeight;
         float colAHeight = (float)m_size.height * m_colA;
         m_colA = colAHeight;
-        view->unk_34 = LongToDword(colBHeight);
-        view->unk_3C = LongToDword(colAHeight);
-        view->unk_00 = 1;
+        view->m_rectTop = LongToDword(colBHeight);
+        view->m_rectBottom = LongToDword(colAHeight);
+        view->m_flags = 1;
         m_alpha = (normalizedTime * 0.2f) * (float)m_state + m_baseAlpha;
-        view->unk_10 = m_alpha;
+        view->m_fov = m_alpha;
         m_api->UpdateCamera(0, view);
         if (m_elapsed < 1500.0f)
             return 1;

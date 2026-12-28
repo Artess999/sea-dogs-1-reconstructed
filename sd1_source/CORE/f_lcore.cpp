@@ -18,7 +18,7 @@ static __inline void SetCoreMenu(LCORE *self, const char *menuPtr, int state)
         {
             self->m_forceInterfaceReload = 1;
             self->m_cinemaMenu = 1;
-            self->unk_988 = reload;
+            self->m_cinemaMenuReady = reload;
         }
     }
 }
@@ -134,7 +134,7 @@ BOOL LCORE::Init(void *_API)
         }
         m_fadeLevel = 1.0f;
         unk_984 = 0;
-        unk_988 = 1;
+        m_cinemaMenuReady = 1;
         m_cinemaMenu = 0;
         m_ready = 1;
         m_api->SetFrameFlags(2);
@@ -172,7 +172,7 @@ BOOL LCORE::Init(void *_API)
             {
                 m_forceInterfaceReload = 1;
                 m_cinemaMenu = 1;
-                unk_988 = 0;
+                m_cinemaMenuReady = 0;
             }
         }
         UpdateLoadingScreen();

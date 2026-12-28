@@ -54,7 +54,7 @@ public:
     void LoadWeatherIni();
 
     dword m_id;                      // +0x004
-    dword unk_08;                    // +0x008
+    dword m_serviceId;               // +0x008 engine service id
     dword m_flags;                   // +0x00C
     byte m_pad10[0x74];              // +0x010 .. +0x083
     dword m_active;                  // +0x084

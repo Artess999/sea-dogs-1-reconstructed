@@ -122,11 +122,11 @@ struct MAP_PLAYER_TIME
     byte pad_030[0x04];  // +0x30
     int dateParts[6];    // +0x34 .. +0x4B
     float rate;          // +0x4C
-    int unk_50;          // +0x50
-    int unk_54;          // +0x54
-    int unk_58;          // +0x58
-    int unk_5C;          // +0x5C
-    int savedParts[6];   // +0x60 .. +0x77
+    int m_watchUnit;     // +0x50 1-based watched date unit (-1 = disabled)
+    int m_rolloverFlag;  // +0x54 set when the watched unit carries
+    int m_waitForSavedDate;  // +0x58 wait until savedParts is reached
+    int m_savedDateReached;  // +0x5C saved date reached flag
+    int savedParts[6];       // +0x60 .. +0x77
 
     int TimeSet(float value);
     void TimeUpdate(int delta);

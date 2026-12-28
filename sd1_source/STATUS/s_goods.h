@@ -84,7 +84,7 @@ public:
     int unk_149C0;                         // +0x149C0
     char m_templates[10][0x100];           // +0x149C4 .. +0x153C3
     int m_redrawGoods;                     // +0x153C4
-    byte unk_153C8[0x54];                  // +0x153C8 .. +0x1541B
+    byte m_scrollData[0x54];               // +0x153C8 .. +0x1541B passed to STATUS_CreateScroll
     CScroll *m_scroll;                     // +0x1541C
     int unk_15420;                         // +0x15420
     CEdit *m_editShipTovars;               // +0x15424

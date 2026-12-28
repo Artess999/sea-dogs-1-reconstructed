@@ -43,7 +43,7 @@ struct ENGINE_ENTITY_FIELDS
     int m_type;           // +0x28
     dword m_ticks;        // +0x2C
     int m_time;           // +0x30
-    int m_unk_34;         // +0x34
+    int m_linkId;         // +0x34 linked entity id (-2 = unset)
     dword m_flags2;       // +0x38
     dword m_layerTag;     // +0x3C
     int m_unk_40;         // +0x40

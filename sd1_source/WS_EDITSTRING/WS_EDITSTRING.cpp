@@ -64,7 +64,7 @@ BOOL WS_EDITSTRING::Init(void *api)
 
     g_widget = (WIDGET_OBJECT *)m_api->GetFont(0);
 
-    m_bg = (long)m_api->CreateEntityDefault("ws_background", unk_28 - 1, 0);
+    m_bg = (long)m_api->CreateEntityDefault("ws_background", m_type - 1, 0);
 
     m_scale = 0.0027f;
 

@@ -58,7 +58,7 @@ public:
     byte pad_2D4[0x2DC - 0x2D4];  // +0x2D4 .. +0x2DB
     dword unk_2DC;                // +0x2DC
     byte pad_2E0[0x330 - 0x2E0];  // +0x2E0 .. +0x32F
-    float unk_330;                // +0x330
+    float m_mouseSensitivity;     // +0x330
     dword unk_334;                // +0x334
     dword unk_338;                // +0x338
     dword m_cursorX;              // +0x33C
@@ -100,7 +100,7 @@ public:
     byte m_active;                // +0x3E4
     byte pad_3E5[0x02];           // +0x3E5 .. +0x3E6
     byte unk_3E7;                 // +0x3E7
-    float unk_3E8;                // +0x3E8
+    float m_freePosAngle;         // +0x3E8 free-position probe angle
     float m_cameraHeight;         // +0x3EC
     dword unk_3F0;                // +0x3F0
     SOUND_API *m_soundService;    // +0x3F4

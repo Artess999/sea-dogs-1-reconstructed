@@ -264,7 +264,7 @@ public:
     int SetSquadActive(int active);
 
     dword m_id;                         // +0x004
-    dword unk_08;                       // +0x008
+    dword m_serviceId;                  // +0x008 engine service id
     dword m_flags;                      // +0x00C
     byte pad_10[0x40];                  // +0x010 .. +0x04F
     PLAYER *m_playerShip;               // +0x050

@@ -119,7 +119,7 @@ is `new 0x1B0`; `FLAG_MESH` is 0x1C bytes at the +0x10 slot.
 
 Mesh records: `FLAG_MESH` {m_00, vertices +0x04, faces +0x08, vertexCount
 +0x0C, faceCount +0x10, m_14, m_18=-1}; `FLAG_VERTEX` 0x28 bytes
-{x,y,z,m_0C=1,m_10,m_14,u,v,color +0x20,m_24}; `FLAG_FACE` 0x10 bytes
+{x,y,z,m_normalX=1,m_normalY,m_normalZ,u,v,color +0x20,m_24}; `FLAG_FACE` 0x10 bytes
 {3 indices, color +0x0C}. View fields used: position at view+0x18 (three
 floats), m_44, m_54.
 
@@ -159,8 +159,9 @@ floats), m_44, m_54.
 - **ProcessMessage**: type 13; packed payload at +0x11; K copies payload
   word to every face colour; L stores payload dword to m_18C; O sets
   0.1/0.06/0.3 params and mode 1; Q sets mode 2 and RebuildMesh; Z gets
-  entity v40(unk_20), scales m_17C/m_180/m_134 by pow(ent+0x120*4,1.0)
-  (0.8 on the last two); others return 0.
+  the parent ship entity v40(m_refId), scales m_17C/m_180/m_134 by
+  pow(ship->m_boundsBY * 4.0, 1.0), where +0x120 is the ship
+  GAME_ENTITY::m_boundsB.y (0.8 on the last two); others return 0.
 - **Vector helpers**: 3310 = 4-double constructor, 3390/33d0 = point
   (w=1) / direction (w=0) constructors, 3350 = copy/assignment (folded),
   32b0 = fastcall AddVectors out=a+b,w=1.

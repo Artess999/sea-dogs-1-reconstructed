@@ -21,13 +21,13 @@ struct SEA_BLOCK
 // One flexible vertex (40 bytes) in the vertex array at +0x10180.
 struct SEA_VERTEX
 {
-    float x;         // +0x00
-    float y;         // +0x04
-    float z;         // +0x08
-    float pad_0C;    // +0x0C
-    float pad_10;    // +0x10
-    float pad_14;    // +0x14
-    float texU;      // +0x18
+    float x;          // +0x00
+    float y;          // +0x04
+    float z;          // +0x08
+    float m_normalX;  // +0x0C normal x
+    float m_normalY;  // +0x10 normal y
+    float m_normalZ;  // +0x14 normal z
+    float texU;       // +0x18
     float texV;      // +0x1C
     dword diffuse;   // +0x20
     dword specular;  // +0x24
@@ -92,7 +92,7 @@ public:
     dword m_blockCount;          // +0x381CC
     float m_textureScale;        // +0x381D0
     float m_waterTransparency;   // +0x381D4
-    float unk_381D8;             // +0x381D8
+    float m_ambient;             // +0x381D8 ambient level
     dword m_time;                // +0x381DC
     dword unk_381E0;             // +0x381E0
     float unk_381E4;             // +0x381E4

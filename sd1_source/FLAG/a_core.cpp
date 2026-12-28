@@ -128,9 +128,9 @@ BOOL FLAG::Init(void *api)
         vertices[vertexIndex].z = (float)((double)rowIndex * segmentStep);
         vertices[vertexIndex].y = (float)(column * m_width * 0.5f);
         vertices[vertexIndex].x = 0.0f;
-        vertices[vertexIndex].unk_0C = 1.0f;
-        vertices[vertexIndex].unk_10 = 0.0f;
-        vertices[vertexIndex].unk_14 = 0.0f;
+        vertices[vertexIndex].m_normalX = 1.0f;
+        vertices[vertexIndex].m_normalY = 0.0f;
+        vertices[vertexIndex].m_normalZ = 0.0f;
         ++column;
         if (column == 3)
         {
@@ -244,9 +244,9 @@ void FLAG::RebuildMesh()
         vertices[vertexIndex].z = rowIndex * segmentStep;
         vertices[vertexIndex].y = column * m_width;
         vertices[vertexIndex].x = 0.0f;
-        vertices[vertexIndex].unk_0C = 1.0f;
-        vertices[vertexIndex].unk_10 = 0.0f;
-        vertices[vertexIndex].unk_14 = 0.0f;
+        vertices[vertexIndex].m_normalX = 1.0f;
+        vertices[vertexIndex].m_normalY = 0.0f;
+        vertices[vertexIndex].m_normalZ = 0.0f;
         ++column;
         if (column == 2)
         {
@@ -752,7 +752,7 @@ long FLAG::ProcessMessage(LPBYTE pData)
             FLAG_SHIP *ship = (FLAG_SHIP *)m_api->GetEntity(m_refId);
             if (ship)
             {
-                float factor = (float)pow(ship->unk_120 * 4.0f, 1.0);
+                float factor = (float)pow(ship->m_boundsBY * 4.0f, 1.0);
                 m_width = factor * m_width;
                 m_length = factor * m_length * 0.8f;
                 m_radius = factor * m_radius * 0.8f;

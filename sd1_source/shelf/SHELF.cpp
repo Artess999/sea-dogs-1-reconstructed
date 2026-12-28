@@ -33,7 +33,7 @@ BOOL SHELF::Init(void *api)
 
 SHELF::SHELF()
 {
-    unk_10 = -1;
+    m_handle = -1;
     unk_94 = 0.5f;
     unk_98 = 0.5f;
     m_uvScale = 1.0f;

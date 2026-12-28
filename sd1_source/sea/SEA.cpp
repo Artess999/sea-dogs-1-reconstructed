@@ -263,7 +263,7 @@ BOOL SEA::Init(void *api)
     m_originZ = 0.0f;
     m_gridStep = 0.6666666f;
     m_density = 1.5000001f;
-    unk_381D8 = 1.0f;
+    m_ambient = 1.0f;
     m_time = 0;
     m_seaSpeed = 0.0003f;
     m_seaFrequency = 64;
@@ -343,7 +343,7 @@ long SEA::Execute(dword delta)
 
         m_waterTransparency = coordinator->GetFloat(8);
         int ambientLevel = coordinator->GetInt(9);
-        unk_381D8 = (float)ambientLevel;
+        m_ambient = (float)ambientLevel;
 
         int skyColor = coordinator->GetInt(4);
         int skySpecular = coordinator->GetInt(5);
@@ -551,7 +551,7 @@ long SEA::ProcessMessage(LPBYTE pData)
         cursor++;
         m_sunDir.z = cursor[0].floatValue * 50.0f;
         cursor++;
-        unk_381D8 = cursor[0].floatValue;
+        m_ambient = cursor[0].floatValue;
     }
     return 1;
 }

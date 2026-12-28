@@ -36,7 +36,7 @@ public:
     PLAYER *m_ship;          // +0x50 game player/ship object
     byte pad_054[0x30];      // +0x54 .. +0x83
     int m_cursorImage;       // +0x84
-    dword unk_88;            // +0x88 passed to API v69 on destruction
+    dword m_viewId;          // +0x88 camera slot released via RemoveCamera
 };
 
 // 0x10002B70: switch the active UI screen.

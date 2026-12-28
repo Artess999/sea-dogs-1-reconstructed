@@ -151,7 +151,7 @@ public:
     dword unk_5188;                 // +0x5188
     int m_locationLoaded;           // +0x518C
     byte pad_5190[8];               // +0x5190 .. +0x5197
-    dword unk_5198;                 // +0x5198
+    dword m_inputTargetId;          // +0x5198 simulated key-event target id (uninitialized in reference)
     byte pad_519c[4];               // +0x519C .. +0x519F
     GAME_ENTITY *m_playerModel;     // +0x51A0
     GAME_ENTITY *m_secondaryModel;  // +0x51A4

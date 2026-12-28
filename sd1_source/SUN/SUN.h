@@ -64,7 +64,7 @@ public:
     void UpdateWeather();
 
     dword m_id;          // +0x004
-    dword unk_08;        // +0x008
+    dword m_serviceId;   // +0x008 engine service id
     dword m_visible;     // +0x00C
     byte pad_010[0x74];  // +0x010 .. +0x083
 

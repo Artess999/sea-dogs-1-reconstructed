@@ -612,7 +612,7 @@ done:
         m_entities[slot] = entity;
         entity->m.m_slotIndex = slot;
         entity->m.m_active = 1;
-        entity->m.m_unk_34 = -2;
+        entity->m.m_linkId = -2;
         entity->m.m_ticks = 0;
 
         int slotIndex;

@@ -1079,7 +1079,7 @@ void LCORE::HandlePlayerDeath(CORE_PACKET *packet)
                         {
                             m_forceInterfaceReload = 1;
                             m_cinemaMenu = 1;
-                            unk_988 = 0;
+                            m_cinemaMenuReady = 0;
                         }
                     }
                 }
@@ -1101,7 +1101,7 @@ void LCORE::HandlePlayerDeath(CORE_PACKET *packet)
                             {
                                 m_forceInterfaceReload = 1;
                                 m_cinemaMenu = 1;
-                                unk_988 = 0;
+                                m_cinemaMenuReady = 0;
                             }
                         }
                     }
@@ -1118,7 +1118,7 @@ void LCORE::HandlePlayerDeath(CORE_PACKET *packet)
                             {
                                 m_forceInterfaceReload = 1;
                                 m_cinemaMenu = 1;
-                                unk_988 = 0;
+                                m_cinemaMenuReady = 0;
                             }
                         }
                     }
@@ -1165,7 +1165,7 @@ void LCORE::HandlePlayerDeath(CORE_PACKET *packet)
                         {
                             m_forceInterfaceReload = 1;
                             m_cinemaMenu = 1;
-                            unk_988 = 0;
+                            m_cinemaMenuReady = 0;
                         }
                     }
                 }
@@ -1187,7 +1187,7 @@ void LCORE::HandlePlayerDeath(CORE_PACKET *packet)
                             {
                                 m_forceInterfaceReload = 1;
                                 m_cinemaMenu = 1;
-                                unk_988 = 0;
+                                m_cinemaMenuReady = 0;
                             }
                         }
                     }
@@ -1204,7 +1204,7 @@ void LCORE::HandlePlayerDeath(CORE_PACKET *packet)
                             {
                                 m_forceInterfaceReload = 1;
                                 m_cinemaMenu = 1;
-                                unk_988 = 0;
+                                m_cinemaMenuReady = 0;
                             }
                         }
                     }

@@ -59,7 +59,7 @@ public:
     virtual long ProcessMessage(LPBYTE pData);
 
     dword m_id;                         // +0x004 word id used by the release event
-    dword unk_08;                       // +0x008
+    dword m_serviceId;                  // +0x008 engine service id
     dword m_flags;                      // +0x00C set to 1 by Init
     char pad_010[0x74];                 // +0x010 .. +0x083
     float m_windX;                      // +0x084 wind x

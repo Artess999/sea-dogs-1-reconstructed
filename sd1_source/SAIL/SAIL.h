@@ -110,9 +110,9 @@ struct SAIL_VERTEX
     float x;         // +0x00
     float y;         // +0x04
     float z;         // +0x08
-    float unk_0C;    // +0x0C
-    float unk_10;    // +0x10
-    float unk_14;    // +0x14
+    float m_normalX;  // +0x0C
+    float m_normalY;  // +0x10
+    float m_normalZ;  // +0x14
     float u;         // +0x18
     float v;         // +0x1C
     dword color;     // +0x20

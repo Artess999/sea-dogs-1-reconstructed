@@ -148,7 +148,7 @@ public:
     byte pad_22C48[0x0C];       // +0x22C48 .. +0x22C53
     dword m_collisionTargetId;  // +0x22C54
     dword unk_22C58;            // +0x22C58
-    dword unk_22C5C;            // +0x22C5C
+    dword m_actionNotifyTargetId;  // +0x22C5C
     byte pad_22C60[0x10];       // +0x22C60 .. +0x22C6F
     dword m_animationHandle;    // +0x22C70
     dword m_visible;            // +0x22C74
@@ -171,7 +171,7 @@ public:
     byte unk_22CA4;             // +0x22CA4
     byte pad_22CA5[0x0B];       // +0x22CA5 .. +0x22CAF
     dword unk_22CB0;            // +0x22CB0
-    dword unk_22CB4;            // +0x22CB4
+    dword m_scriptMode;         // +0x22CB4
     dword m_runEnabled;         // +0x22CB8
     dword m_stepRemainder;      // +0x22CBC
     dword unk_22CC0;            // +0x22CC0

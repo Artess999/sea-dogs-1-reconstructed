@@ -579,8 +579,8 @@ long MAN::Execute(dword delta)
                     m_actionEnd = (dword)m_actions[m_actionRing[(int)nextIndex]].end_action;
                     if ((int)m_remainingActions > 0)
                         --m_remainingActions;
-                    if ((int)unk_22C5C > 0)
-                        m_api->Send_Message(0x2382, unk_22C5C, 0, "l", m_actionRing[(int)nextIndex]);
+                    if ((int)m_actionNotifyTargetId > 0)
+                        m_api->Send_Message(0x2382, m_actionNotifyTargetId, 0, "l", m_actionRing[(int)nextIndex]);
                 }
 
                 if (m_moveSpeed * 100.0f > 2.0f)
@@ -662,7 +662,7 @@ long MAN::Execute(dword delta)
                         if (m_actionId == 334)
                         {
                             m_meshService->ComputeAnimation(m_animationHandle, 334.0f);
-                            m_api->Send_Message(0x1539, unk_22C5C, 0, "lb", unk_22C88, (int)unk_22C9D);
+                            m_api->Send_Message(0x1539, m_actionNotifyTargetId, 0, "lb", unk_22C88, (int)unk_22C9D);
                         }
                         else
                         {

@@ -368,7 +368,7 @@ void LCORE::RestoreGameState()
                 {
                     m_forceInterfaceReload = 1;
                     m_cinemaMenu = 1;
-                    unk_988 = 0;
+                    m_cinemaMenuReady = 0;
                 }
             }
             break;
@@ -387,7 +387,7 @@ void LCORE::RestoreGameState()
                 {
                     m_forceInterfaceReload = 1;
                     m_cinemaMenu = 1;
-                    unk_988 = 0;
+                    m_cinemaMenuReady = 0;
                 }
             }
             break;
@@ -402,7 +402,7 @@ void LCORE::RestoreGameState()
                 {
                     m_forceInterfaceReload = 1;
                     m_cinemaMenu = 1;
-                    unk_988 = 0;
+                    m_cinemaMenuReady = 0;
                 }
             }
             break;
@@ -1023,7 +1023,7 @@ int LCORE::LoadGame(const char *file)
                 strcpy(m_subName, g_defaultSubName);
                 if (!_strcmpi(m_menuName, g_menuCinema))
                 {
-                    unk_988 = 0;
+                    m_cinemaMenuReady = 0;
                     m_forceInterfaceReload = 1;
                     m_cinemaMenu = 1;
                 }
@@ -1042,7 +1042,7 @@ int LCORE::LoadGame(const char *file)
                 strcpy(m_subName, g_defaultSubName);
                 if (!_strcmpi(m_menuName, g_menuCinema))
                 {
-                    unk_988 = 0;
+                    m_cinemaMenuReady = 0;
                     m_forceInterfaceReload = 1;
                     m_cinemaMenu = 1;
                 }
@@ -1057,7 +1057,7 @@ int LCORE::LoadGame(const char *file)
                 strcpy(m_subName, g_defaultSubName);
                 if (!_strcmpi(m_menuName, g_menuCinema))
                 {
-                    unk_988 = 0;
+                    m_cinemaMenuReady = 0;
                     m_forceInterfaceReload = 1;
                     m_cinemaMenu = 1;
                 }

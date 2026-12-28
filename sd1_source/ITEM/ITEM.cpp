@@ -55,7 +55,7 @@ long ITEM::ProcessMessage(LPBYTE pData)
         case 0x0E:
         {
             m_itemIndex = *cursor.words++;
-            unk_15C = *cursor.words++;
+            m_itemAmount = *cursor.words++;
 
             m_fallHandle = (long)m_api->CreateEntityDefault("fall", 2, 0);
             ITEM_NODE *node = (ITEM_NODE *)m_api->GetEntity(m_fallHandle);
@@ -86,9 +86,9 @@ long ITEM::ProcessMessage(LPBYTE pData)
         case 0x15:
         {
             dword *itemIndexOut = (dword *)cursor.pointers[0];
-            dword *unknownOut = (dword *)cursor.pointers[1];
+            dword *itemAmountOut = (dword *)cursor.pointers[1];
             *itemIndexOut = m_itemIndex;
-            *unknownOut = unk_15C;
+            *itemAmountOut = m_itemAmount;
         }
         break;
     }

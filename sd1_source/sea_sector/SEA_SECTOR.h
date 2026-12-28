@@ -48,7 +48,7 @@ public:
     virtual long ProcessMessage(LPBYTE pData);
 
     dword m_id;                   // +0x004 entity id
-    dword unk_08;                 // +0x008
+    dword m_serviceId;            // +0x008 engine service id
     dword m_flags;                // +0x00C
     char pad_010[0x40];           // +0x010 .. +0x04F
     dword m_shipData;             // +0x050 ship logic pointer passed to children

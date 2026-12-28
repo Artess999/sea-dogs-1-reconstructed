@@ -32,12 +32,12 @@ int MAP_PLAYER_TIME::TimeSet(float value)
 
 void MAP_PLAYER_TIME::TimeUpdate(int deltaTime)
 {
-    if (unk_58)
+    if (m_waitForSavedDate)
     {
-        if (unk_5C)
-            unk_5C = 0;
+        if (m_savedDateReached)
+            m_savedDateReached = 0;
     }
-    if (unk_58)
+    if (m_waitForSavedDate)
     {
         bool updateState = true;
         int *savedBase = savedParts;
@@ -60,21 +60,21 @@ void MAP_PLAYER_TIME::TimeUpdate(int deltaTime)
         }
         if (updateState)
         {
-            unk_5C = 1;
-            unk_58 = 0;
+            m_savedDateReached = 1;
+            m_waitForSavedDate = 0;
         }
     }
     int elapsed = (int)((float)deltaTime * rate);
     dateParts[0] += elapsed;
-    unk_54 = 0;
+    m_rolloverFlag = 0;
     int i = 0;
     while (i < 5)
     {
         unsigned int carry = (unsigned int)dateParts[i] / (unsigned int)divisors[i];
         if (carry == 0)
             return;
-        if (unk_50 == i + 1 && carry > 0)
-            unk_54 = 1;
+        if (m_watchUnit == i + 1 && carry > 0)
+            m_rolloverFlag = 1;
         dateParts[i] = resets[i];
         dateParts[i + 1] += (int)carry;
         ++i;

@@ -93,9 +93,9 @@ public:
     virtual long ProcessMessage(LPBYTE pData);
 
     dword m_id;          // +0x004
-    dword unk_08;        // +0x008
+    dword m_serviceId;   // +0x008 engine service id
     dword m_flags;       // +0x00C
-    long unk_10;         // +0x010
+    long m_handle;       // +0x010 model/resource handle (ctor -1)
     char pad0[0x70];     // +0x014 .. +0x083
     VAPI *m_api;         // +0x084
     SERVICE *m_service;  // +0x088

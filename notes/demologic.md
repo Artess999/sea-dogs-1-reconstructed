@@ -256,8 +256,8 @@ matches; `__pRawDllMain` is annotated at reference `0x1000c3f4` and matches.
     - type 2 (camera): sends `(m_api, 0x0E, m_camera, 0, "ffffff",` six doubles
       from `rec.f[0..5])`.
   - closes stream; resolves `"touch"` via v42/v40; repeats 40 times: for each
-    ship id resolve entity, call slot 3 `Realize(50)`, copy dword from entity
-    `+0x180` to `+0x144`;
+    ship id resolve entity, call slot 3 `Realize(50)`, copy `m_statePosY`
+    (SHIP_STATE.m_pos.y bits at `+0x180`) to `pos.dwordView.pos1Bits` (`+0x144`);
   - creates `"title"` flags 0x200 into `m_titleId`; sets `m_268=1`; returns 1.
 - **DEMOLOGIC_INNER ctor** (`0x10001f00`): three `rep stosd` memsets of six
   dwords (at +0x34, +0x04, +0x1C), then field stores as listed above; returns
@@ -361,8 +361,8 @@ their real starts. `_srand` is not a module row in this target.
   one double (`add esp,0x1C`); island `"s"` carries `strlen(name)` (no NUL)
   as the length; f5/Realize `"ss"` carry `strlen(literal)+1` lengths.
 - **`m_26C`/`m_270` comparisons are signed** (`long`, `jle/jge`), and the
-  40-round settle loop calls ship `Realize(50)` and copies entity
-  `+0x180 -> +0x144` after each call.
+  40-round settle loop calls ship `Realize(50)` and copies
+  `m_statePosY -> pos.dwordView.pos1Bits` after each call.
 - **`Load` uses `v62(0, m_camera, 0)` and resets `m_26C=0` before path
   building**, then creates/removes `"touch"`, `"sea"`, `"sky"`, `"sun"` as
   listed; do not reorder the `touch` removal (`v42` twice then `v37`) or the

@@ -409,7 +409,7 @@ long LAND_SECTOR::ProcessMessage(LPBYTE pData)
                 m_renderService->SetGamma(0.2f);
                 m_soundStarted = 0;
                 m_api->SetupCursor(2, 0);
-                modelItem = (GAME_ENTITY *)m_api->GetEntity(unk_5198);
+                modelItem = (GAME_ENTITY *)m_api->GetEntity(m_inputTargetId);
                 if (modelItem)
                     ((Entity *)modelItem)->ProcessMessage(WM_KEYDOWN, 0x116, 0);
                 if (m_nationIndex < 0)

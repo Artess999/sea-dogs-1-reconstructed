@@ -75,7 +75,7 @@ The 0x158 base prefix is the same shape as the FIRE1/FIRE2/MODEL family:
 
 ```
 +0x158  dword m_158       item selector (index 0..18 into the name table)
-+0x15C  dword m_15C       second payload value returned by message type 0x15
++0x15C  dword m_itemAmount  goods amount returned by message type 0x15
 +0x160  float m_160       time accumulator
 +0x164  long  m_164       "fall" entity handle (v35 result)
 +0x168  VAPI *m_api
@@ -119,9 +119,9 @@ dword at `+0x04`, the two `CVECTOR` blocks at `+0x110`/`+0x11C` and the
   `"inv_box.cff"`, 15 `"inv_linen.cff"`, 16 `"inv_box.cff"`, 17
   `"inv_linen.cff"`, 18 `"inv_box.cff"`). A `switch` on `message->head.type`
   lowers to the reference's block layout (type `0x15` block placed first,
-  jumped over by the `0x0E` test). For type `0x0E` it reads `m_158`/`m_15C`
-  from payload dwords 0/1, spawns `"fall"` through `v35`/`v40` (storing the
-  handle in `m_164`), writes payload dwords 2..4 to node `+0x140..+0x148`,
+  jumped over by the `0x0E` test). For type `0x0E` it reads
+  `m_158`/`m_itemAmount` from payload dwords 0/1, spawns `"fall"` through
+  `v35`/`v40` (storing the handle in `m_164`), writes payload dwords 2..4 to node `+0x140..+0x148`,
   emits API event `0xB8` cmd `0x0E` target `node->m_04` id 0 fmt `"lfffffff"`
   with `2, p5, p6, p7, p8, p9, p10, 0.5`, loads
   `m_handle = m_api->v06(1, names[m_158])` and returns 1 on `-1`; then calls
@@ -130,7 +130,7 @@ dword at `+0x04`, the two `CVECTOR` blocks at `+0x110`/`+0x11C` and the
   `CVECTOR` blocks `m_11C`/`m_110` to the node (the struct assignment is what
   reproduces the reference's 3-dword copies and the 8-byte spill slot). For
   type `0x15` payload dwords 0/1 are two destination pointers that receive
-  `m_158` and `m_15C`. All non-null paths return 1.
+  `m_158` and `m_itemAmount`. All non-null paths return 1.
 - **Base methods**: constructor zeroes `+0x84` (0x40), `+0x104` (0x0C) and
   `+0x140` (0x18), sets `m_18 = 1` and `m_handle = -1`; `Init` sets
   `m_flags = 0x10`; `Set6`/`SetValue` write the six-float block at `+0x140`;

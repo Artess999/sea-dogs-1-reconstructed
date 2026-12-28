@@ -42,7 +42,7 @@ RansackEntity::~RansackEntity()
         delete static_cast<UI_DIALOG_WINDOW *>(g_dialogWindow);
     if (g_worldData)
         delete g_worldData;
-    g_api->RemoveCamera(unk_88);
+    g_api->RemoveCamera(m_viewId);
 }
 
 // 0x10002410
