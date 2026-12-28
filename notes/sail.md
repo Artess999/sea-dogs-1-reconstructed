@@ -185,13 +185,16 @@ Reverse-engineered layout:
   level-1 interior rows 12 and 14 include their fourth neighbor and omit the
   velocity smoothing pass present on the edge rows), and the `> 100` branch
   is written first so VC6 lays out the scaled-helper blocks before the commit
-  blocks. `SAIL_MESH_LOD0::Advance` is at 99.39%: both noise branches compute
-  the first sample through a staged `sample0` local before loading `render`;
-  the remaining divergence is level-1 scheduling/register choice (the render
-  pointer load is hoisted before the mask/first sample, the first sample uses
-  `edx`, and `inc ecx` precedes `fild`) plus the tail-merged final
-  `g_noiseIndex` store in both branches and the resulting early-branch
-  displacement. Level 0 matches every other instruction and register.
+  blocks. `SAIL_MESH_LOD0::Advance` is at 99.39%: level 0 stages `sample0`
+  before loading `render`; level 1 declares `render` before the noise fetch
+  (moving that declaration after `sample0` scores 98.72). The remaining
+  divergence is level-1 scheduling/register choice (the render pointer load is
+  hoisted before the mask/first sample, the first sample uses `edx`, and
+  `inc ecx` precedes `fild`) plus the tail-merged final `g_noiseIndex` store
+  in both branches and the resulting early-branch displacement. Moving the
+  final `g_noiseIndex` update before the last force store regresses the whole
+  function to ~89.4% through register reallocation. Level 0 matches every
+  other instruction and register.
   `SAIL_MESH_LOD1_LOW::Advance` matches 100.00%: the
   transition condition is a bitwise `&` of three `== 0` comparisons (VC6
   emits `setcc`/`and`), the step gate is `m_stepTimer >= 100`, the level test
@@ -296,7 +299,10 @@ Representative causes (all resolved to the same logic as `ref/`):
   in `edx` instead of `eax`, `inc ecx` before `fild`) and the common
   `g_noiseIndex` tail store merged after the branch in both branches instead
   of before the last `fmul`/`fstp`, plus the early `jne` displacement that
-  depends on that block size. Level 0 matches all other instructions and
+  depends on that block size. The source shape is load-bearing: level 1 keeps
+  the `render` declaration before the noise fetch (98.72 when moved after
+  `sample0`) and the `g_noiseIndex` update stays after the final force store
+  (~89.4 when moved before it). Level 0 matches all other instructions and
   registers. `SAIL_MESH_LOD1_LOW::Advance` matches all 670 instructions at
   100.00%.
 - `SAIL_MESH_LOD0::MoveVertexToward`: rewriting the target/source vertices as

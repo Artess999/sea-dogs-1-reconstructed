@@ -300,9 +300,12 @@ product 12 build 7291 x1, product 19 `0x131f62` 5/3, product 14 `0xe1c83`
    `[esp+0x18]`) while `screenSize[4]/[5]` store from `edi`, shifting two
    stores by one slot. Clean source-order, type/union, aggregate/RECT copy,
    identity-expression, split/larger memset, helper/loop and target-flag
-   permutations all cap at 29/35 tail instructions (96.00%). The same split
-   appears in `SEA_SECTOR::Init` (`edx`/`ecx`); synthetic temp arrays can
-   reproduce the topology but not cleanly, so they were not used.
+   permutations all cap at 29/35 tail instructions (96.00%); replacing the
+   `memset` with explicit zero stores or making `view.m_rect.left` a literal
+   drops the row to ~90.5-90.9, while a separate `viewLeft` local compiles
+   identically. The same split appears in `SEA_SECTOR::Init` (`edx`/`ecx`);
+   synthetic temp arrays can reproduce the topology but not cleanly, so they
+   were not used.
 2. **CRT closure / Rich / sections.** `LIB-DIFF` from missing CRT/MASM
    members pulled by the statically linked iostream/ifstream closure; `.text`
    `0x7be6` accepted/analysis against `0x7bf6` (0x10 short), `.rdata` `0xd12`

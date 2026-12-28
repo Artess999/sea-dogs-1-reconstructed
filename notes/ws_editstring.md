@@ -44,7 +44,7 @@ reported as function bodies. The real function set is:
 | 0x10001120 | deleting destructor, releases `m_bg` | `??_GWS_EDITSTRING@@UAEPAXI@Z` | 100 |
 | 0x10001170 | `Init` (344 B) | `?Init@WS_EDITSTRING@@UAEKPAX@Z` | 100 |
 | 0x100012d0 | `Execute` (22 B, cursor) | `?Execute@WS_EDITSTRING@@UAEKK@Z` | 100 |
-| 0x100012f0 | `Realize` (draw, 677 B) | `?Realize@WS_EDITSTRING@@UAEJKJ@Z` | 97.77 |
+| 0x100012f0 | `Realize` (draw, 677 B) | `?Realize@WS_EDITSTRING@@UAEJKJ@Z` | 98.33 |
 | 0x100015a0 | layout / clip (291 B) | `?Layout@WS_EDITSTRING@@QAEXXZ` | 100 |
 | 0x100016d0 | `ProcessMessage` (997 B) | `?ProcessMessage@WS_EDITSTRING@@UAEKPAUMESSAGE@@@Z` | 100 |
 | 0x10001ae0 | scroll clamp (213 B) | `?AdjustScroll@WS_EDITSTRING@@QAEXXZ` | 100 |
@@ -135,7 +135,10 @@ controls keep in `d_types.h` but this module defines out of line).
    An idempotent duplicate store (`m_caretOn = blink; m_caretOn = blink;`)
    reaches 100.00% (the redundant store is removed after register allocation),
    but that is an artificial register-shaping statement, so the clean
-   single-store local form is kept.
+   single-store local form is kept. Loading the local after the branch (or
+   keeping a timestamp local) keeps the plain 86.11 colouring, and an explicit
+   `else` branch for the local scores 98.06; neither recovers the reference
+   reload and `eax` colouring together.
 
 ## Missed-method audit (2026-12-13)
 
