@@ -107,7 +107,7 @@ Derived fields:
 +0x60B8 RAIN_VIEW *m_view           view+0x18 {x,y,z} (VAPI v75(0))
 +0x60BC long m_handle               sound handle, ctor -1, Init v01("rain",0,1)
 +0x60C0 float m_60C0                ctor 1.0f
-+0x60C4 SEA_API *m_sea             VAPI v40(v42("sea",0)); vtable +0x2C GetHeight(x,z)
++0x60C4 SEA *m_sea                 VAPI v40(v42("sea",0)); vtable +0x2C WaveHeight(x,z)
 +0x60C8 VAPI *m_api  +0x60CC SERVICE *m_service (ctx 2)  +0x60D0 SERVICE *m_sound (ctx 3)
 ```
 
@@ -135,7 +135,7 @@ first five fields are written by Rain, leaving `unk_14`/`unk_18` untouched).
   `RAIN_DROP drop`); up to 400 iterations add a splash while count<1000 (`dx,dz
   = rand()/32767*8-4`, fields written directly as
   `m_splashes[m_splashCount].pos.x/y/z = ...` without a copy, then `y =
-  m_sea->GetHeight(x,z)`, `timer=0`); integrates `drop.y -= 2*dt` (compiler
+  m_sea->WaveHeight(x,z)`, `timer=0`); integrates `drop.y -= 2*dt` (compiler
   hoists `2*dt` in ST0) and compacts drops whose y<0 by moving the last drop
   in; compacts splashes with timer>400 the same way. Returns 1.
 - **Realize(delta, unused)**: calls DrawDrops; sets render states 0x0F=1,

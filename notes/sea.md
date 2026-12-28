@@ -7,8 +7,8 @@ catalogued module bodies implemented and matched
 module code range. Twenty-three function rows are raw 1.0; one row
 (`SEA::Realize`) is an open source-form/scheduling/register-allocation
 residue. No raw
-pointer arithmetic, dummy variables, volatility, cast
-chains or `COMMON_H` edits were added; the only inline assembly is the
+pointer arithmetic, dummy variables, volatility or cast
+chains were added; the only inline assembly is the
 user-approved 2026-12-26 `rdtsc` timing read in `SEA::Realize`. `SEA::Realize`
 uses the reference `float probe; float traceOut[6]` trace outputs (as in the
 other trace callers) instead of the earlier separate trace-hit model.
@@ -46,10 +46,10 @@ helpers pulled in (`??3`, `??2`, `_floor`, `_ceil`, `__ftol`, `_rand`,
 
 The class hierarchy matches the reference vtables and slots:
 
-- `Entity` (9 slots) / `SEA_BASE : Entity` (11 slots: adds `SetValue`,
-  `Set6`) / `SEA : SEA_BASE` (15 slots: adds `WaveHeight`, `SetSaved`, `f9`,
-  `GetSaved`).
-- `SEA_BASE` is 0x158 bytes; `SEA` is 0x38300 bytes (block array at
+- `Entity` (9 slots) / `GAME_ENTITY : Entity` (11 slots: adds `SetValue`,
+  `SetAllValues`) / `SEA : GAME_ENTITY` (15 slots: adds `WaveHeight`,
+  `SetSaved`, `f9`, `GetSaved`).
+- `GAME_ENTITY` is 0x158 bytes; `SEA` is 0x382FC bytes (block array at
   +0x180, 4096 `SEA_BLOCK` of 0x10; vertex array at +0x10180, 4096
   `SEA_VERTEX` of 0x28; service/api state and wave state after +0x38180).
 - `SEA_MATRIX::Build` takes 7 float args and returns `void` (PDB
@@ -88,8 +88,12 @@ The class hierarchy matches the reference vtables and slots:
 Three translation units match the reference Rich `0x0b/8447` x3 module
 objects: `SEA.cpp` (all module code, globals and `CreateEntity`),
 `SEA_TU2.cpp` and `SEA_TU3.cpp` (empty TUs preserving the object count).
-`SEA.h` is the local object/interface header; no `COMMON_H` header was
-changed.
+The canonical `SEA : public GAME_ENTITY` declaration and its by-value
+`SEA_BLOCK`/`SEA_VERTEX` records live in `COMMON_H/sea_entity.h`; `SEA.h`
+includes it and keeps the module-local `SEA_VIEW`, `SEA_ISLAND`,
+`SEA_MESSAGE_VALUE` and `SEA_MATRIX` types. Consumer modules include
+`sea_entity.h` and use `SEA *`; WaterTrail reads the mesh descriptor from
+`GAME_ENTITY::m_handle` at +0x10.
 
 Globals are annotated and laid out in the reference order:
 

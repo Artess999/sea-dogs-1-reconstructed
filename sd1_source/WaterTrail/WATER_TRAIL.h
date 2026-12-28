@@ -9,13 +9,14 @@
 #include "service.h"
 #include "log.h"
 #include "engine_views.h"
+#include "sea_entity.h"
 #include "coordinator.h"
 
 // ---- engine interfaces used by the module -------------------------------
 
-// The sea entity returned by v40("sea",0): WaveHeight is at slot 11
-// (vtable offset 0x2C). Its mesh description pointer is at +0x10.  The other
-// slots are unknown placeholders that keep the reference vtable offsets.
+// The sea entity returned by v40("sea",0) is the canonical SEA entity:
+// WaveHeight is slot 11 (vtable offset 0x2C); its mesh descriptor pointer is
+// the GAME_ENTITY m_handle field at +0x10.
 struct TRAIL_MESH_VERTEX
 {
     float x;            // +0x00
@@ -304,7 +305,7 @@ extern char g_coordinatorType[];
 extern char g_coordinatorClass[];
 extern char g_seaName[];
 
-extern SEA_API *g_sea;
+extern SEA *g_sea;
 extern dword g_unk_bb24;
 extern TRAIL_LINE g_lineB;
 extern dword g_polyCount;
@@ -327,7 +328,7 @@ extern TRAIL_LINE g_lineA;
 extern dword g_unk_57C7C;
 extern TRAIL_RENDER_DESC g_renderDesc;
 extern float g_trailMatrix[16];
-extern SEA_API *g_seaObject;
+extern SEA *g_seaObject;
 extern float *g_colorPtr;
 extern byte g_unk_57CE8[0x204];
 extern byte g_dropCandidate;

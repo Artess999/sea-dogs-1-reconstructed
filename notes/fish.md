@@ -95,7 +95,7 @@ Four tables, all 100%:
 +0x010  pad to +0x084
 +0x084  VAPI *m_api
 +0x088  SERVICE *m_renderer          v59(v50(2))
-+0x08C  SEA_API *m_sea              v40(v42("sea", 0))
++0x08C  SEA *m_sea                  v40(v42("sea", 0))
 +0x090  long m_handle               v06(1, "shark.cff")
 +0x094  dword m_94                   spawn delay, ctor 20
 +0x098  byte m_98                    active flag, ctor 0
@@ -127,7 +127,7 @@ accumulators `m_forceX/m_forceZ` at +2C/+30.
 | VAPI 0x12C | v75 | `v75(0)` -> view/camera descriptor |
 | SERVICE 0x38 | v14 | `v14(m_handle)` model submit (signature gained the handle param in `service.h`) |
 | SERVICE 0x8C | v35 | `v35(matrix)` transform before model submit |
-| SEA_API 0x2C | `GetHeight(x, z)` | water height; added to matrix y |
+| SEA 0x2C | `WaveHeight(x, z)` | water height; added to matrix y |
 | COORDINATOR 0x2C | `GetFloat(index)` | indices 7 and 8 (<= 0.00006, <= 800.0) |
 
 ## Behaviour
@@ -158,7 +158,7 @@ accumulators `m_forceX/m_forceZ` at +2C/+30.
   three group passes (Clear, all-pairs AddForce, Update(view->x, view->z, dt))
   when the view exists, then updates every unit with `dt`. Returns 0.
 - **f4**: returns 0 when inactive or `m_handle == -1`; otherwise for every unit
-  builds a 16-float matrix, adds `m_sea->GetHeight(matrix[12], matrix[14])` to
+  builds a 16-float matrix, adds `m_sea->WaveHeight(matrix[12], matrix[14])` to
   `matrix[13]`, submits it with `m_renderer->v35(matrix)`, then calls
   `m_renderer->v14(m_handle)`.
 - **Unit Update**: integrates pitch by `delta*m_pitchVel*10` clamped to

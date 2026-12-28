@@ -1,5 +1,6 @@
 #include <windows.h>
 #include "engine_views.h"
+#include "sea_entity.h"
 #include "face.h"
 #include "cvector.h"
 #include <stdlib.h>
@@ -163,7 +164,7 @@ long SUN::Realize(dword, long viewIndex)
         if (sky)
             sky->m_texture = m_renderer->LoadTextureResource((dword)preset->m_textureSky);
 
-        SEA_API *sea = (SEA_API *)m_api->GetEntity(m_api->FindEntityByName("sea", 0));
+        SEA *sea = (SEA *)m_api->GetEntity(m_api->FindEntityByName("sea", 0));
 
         if (sea)
             sea->SetSaved((dword)m_renderer->LoadTextureResource((dword)preset->m_textureSea));

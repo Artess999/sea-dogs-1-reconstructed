@@ -11,6 +11,7 @@
 #include "service.h"
 #include "sound_api.h"
 #include "engine_views.h"
+#include "sea_entity.h"
 #include "coordinator.h"
 
 // FOUNTAIN.dll: a sea fountain particle emitter. One entity (0xE0 bytes)
@@ -81,7 +82,7 @@ public:
 
     void LoadTextures(SERVICE *renderer);
     int RandType();
-    void Render(FOUNTAIN_PARTICLE *particle, SEA_API *sea);
+    void Render(FOUNTAIN_PARTICLE *particle, SEA *sea);
     void Submit(SERVICE *renderer);
 
     dword unk_00;                    // +0x000
@@ -128,7 +129,7 @@ public:
     SOUND_API *m_soundService;       // +0x088 context 3
     SERVICE *m_renderer;             // +0x08C context 2
     COORDINATOR *m_coordinator;      // +0x090
-    SEA_API *m_sea;                  // +0x094
+    SEA *m_sea;                      // +0x094
     FOUNTAIN_PARTICLE *m_particles;  // +0x098
     int m_count;                     // +0x09C
     float m_matrix[16];              // +0x0A0 .. +0x0DF

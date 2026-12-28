@@ -6,6 +6,7 @@
 #include <math.h>
 #include "d_types.h"
 #include "engine_views.h"
+#include "sea_entity.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -16,7 +17,7 @@
 // 44-byte unit (one shark), the 52-byte group (a school of at most one unit),
 // and the main FISH entity (0x6A4 bytes) holding 16 groups and 16 units.
 
-// The SEA_API sea object and COORDINATOR are the shared engine views.
+// The SEA sea object and COORDINATOR are the shared engine views.
 
 // The view/camera descriptor returned by VAPI v75(0): camera position at +0x18.
 struct FISH_VIEW
@@ -92,7 +93,7 @@ public:
     char pad_010[0x74];       // +0x010 .. +0x083
     VAPI *m_api;              // +0x084
     SERVICE *m_renderer;      // +0x088
-    SEA_API *m_sea;           // +0x08C
+    SEA *m_sea;               // +0x08C
     long m_handle;            // +0x090
     dword m_spawnTimer;       // +0x094
     byte m_schoolActive;      // +0x098

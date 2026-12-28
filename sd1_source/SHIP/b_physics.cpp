@@ -9,6 +9,7 @@
 #define CVECTOR_CONST_REF_DOT
 #define CVECTOR_UPDATE_NORMALIZE_LOCALS
 #include "SHIP.h"
+#include "sea_entity.h"
 
 static inline float ShipVectorLength(const CVECTOR *vec)
 {
@@ -137,7 +138,7 @@ void SHIP::WaveMotion(float ftime)
         float verticalLift;
         float thrustForce;
         float waveMultiplier;
-        SEA_API *seaInterface;
+        SEA *seaInterface;
         float worldPointZ;
         float wavePointY;
         float xCellOffset;
@@ -146,7 +147,7 @@ void SHIP::WaveMotion(float ftime)
         float cellStepZ;
         float relativeHeight;
 
-        seaInterface = (SEA_API *)m_api->GetEntity(m_api->FindEntityByName(g_strEntityTypeSea, 0));
+        seaInterface = (SEA *)m_api->GetEntity(m_api->FindEntityByName(g_strEntityTypeSea, 0));
         if (!seaInterface)
             return;
 

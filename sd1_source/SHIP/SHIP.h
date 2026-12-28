@@ -35,7 +35,7 @@ CVECTOR *__fastcall VecDivide(CVECTOR *out, const CVECTOR *in, float scale);
 
 // ---------------------------------------------------------------------------
 // Engine interfaces used by SHIP.  VAPI/SERVICE carry the base layout; the
-// shared SERVICE/SOUND_API/COORDINATOR/SEA_API views name the slots the
+// shared SERVICE/SOUND_API/COORDINATOR/SEA views name the slots the
 // module actually calls.
 // ---------------------------------------------------------------------------
 

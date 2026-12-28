@@ -129,9 +129,9 @@ use `GAME_ENTITY` directly (fields `m_pos.v`, `m_dir.v`, `m_boundsA.v`,
 `m_boundsB.v`, `m_matrix.m` adapted). `land_sector` casts the object to
 `Entity *` for the three-argument `ProcessMessage` call because
 `GAME_ENTITY::ProcessMessage(LPBYTE)` hides the base overload; the virtual slot
-is unchanged. `COORDINATOR` and `ALPHABLENDER_ITEM` have full owner
-declarations in `COMMON_H/coordinator.h` and `COMMON_H/alphablender_item.h`;
-`SHIP_API` and `SEA_API` remain common declaration views.
+is unchanged. `COORDINATOR`, `ALPHABLENDER_ITEM` and `SEA` have full owner
+declarations in `COMMON_H/coordinator.h`, `COMMON_H/alphablender_item.h` and
+`COMMON_H/sea_entity.h`; `SHIP_API` remains a common declaration view.
 
 ## Missed-base audit
 
@@ -142,6 +142,6 @@ declarations in `COMMON_H/coordinator.h` and `COMMON_H/alphablender_item.h`;
 - A layout/virtual-slot scan of the remaining module `Entity` classes found no
   other 0x158 family member: no other module class declares both
   `SetValue` and `SetAllValues`; the only other declarations are the out-of-scope
-  shared views `SEA_API`/`SHIP_API` and `ENGINE_API_OBJECT`.
+  shared view `SHIP_API` and `ENGINE_API_OBJECT`.
 - Remaining `*_BASE` class identifiers are unrelated: `UI_WINDOW_BASE`
   (COMMON_H UI window base), `ENGINE_BASE` and `LOG_BASE` (ENGINE internals).

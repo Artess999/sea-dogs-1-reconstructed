@@ -1,5 +1,6 @@
 #include <windows.h>
 #include "engine_views.h"
+#include "sea_entity.h"
 #include <stdio.h>
 #include <string.h>
 #include <math.h>
@@ -421,7 +422,7 @@ long VideoCamera::Execute(dword delta)
                     m_distanceOffset = 0.0f;
             }
         }
-        SEA_API *sea = (SEA_API *)m_api->GetEntity((dword)m_api->FindEntityByName(g_sea, 0));
+        SEA *sea = (SEA *)m_api->GetEntity((dword)m_api->FindEntityByName(g_sea, 0));
         if (sea)
         {
             float seaHeight = sea->WaveHeight(desiredPos.x, desiredPos.z) + 0.1f;
@@ -836,7 +837,7 @@ long VideoCamera::ProcessMessage(LPBYTE pData)
                 m_pos.y = entity->matrix[13] - m_matrix.m[9] * m_cameraDistance;
                 m_pos.z = entity->matrix[14] - m_cameraDistance * (m_matrix.m[10]);
 
-                SEA_API *sea = (SEA_API *)m_api->GetEntity((dword)m_api->FindEntityByName(g_seaMsg, 0));
+                SEA *sea = (SEA *)m_api->GetEntity((dword)m_api->FindEntityByName(g_seaMsg, 0));
                 if (sea)
                 {
                     float seaHeight = sea->WaveHeight(m_pos.x, m_pos.z) + 0.1f;

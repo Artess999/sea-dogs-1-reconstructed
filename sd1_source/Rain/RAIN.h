@@ -3,6 +3,7 @@
 
 #include "d_types.h"
 #include "engine_views.h"
+#include "sea_entity.h"
 #include "cvector.h"
 #include "entity.h"
 #include "game_entity.h"
@@ -98,7 +99,7 @@ public:
     RAIN_VIEW *m_view;             // +0x60B8
     long m_handle;                 // +0x60BC (sound handle, ctor -1)
     float unk_60C0;                // +0x60C0 (ctor 1.0f)
-    SEA_API *m_sea;                // +0x60C4
+    SEA *m_sea;                    // +0x60C4
     VAPI *m_api;                   // +0x60C8
     SERVICE *m_service;            // +0x60CC (context 2)
     SOUND_API *m_sound;            // +0x60D0 (context 3)

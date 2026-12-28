@@ -9,6 +9,7 @@
 #include "service.h"
 #include "vapi.h"
 #include "engine_views.h"
+#include "sea_entity.h"
 
 // The object behind the 0x12C view slot (v75(v73(viewIndex))): a camera view
 // with its fov scale at +0x10, world position at +0x18 and euler angles at
@@ -36,30 +37,6 @@ struct SEA_ISLAND
     float m_halfHeight;  // +0x124 half height
 };
 
-// One output triangle record (16 bytes) in the quad block array at +0x180.
-struct SEA_BLOCK
-{
-    dword i0;       // +0x00 vertex index
-    dword i1;       // +0x04 vertex index
-    dword i2;       // +0x08 vertex index
-    dword texture;  // +0x0C texture handle saved by SetSaved
-};
-
-// One flexible vertex (40 bytes) in the vertex array at +0x10180.
-struct SEA_VERTEX
-{
-    float x;         // +0x00
-    float y;         // +0x04
-    float z;         // +0x08
-    float pad_0C;    // +0x0C
-    float pad_10;    // +0x10
-    float pad_14;    // +0x14
-    float texU;      // +0x18
-    float texV;      // +0x1C
-    dword diffuse;   // +0x20
-    dword specular;  // +0x24
-};
-
 // One dword of the sequential message payload cursor.
 union SEA_MESSAGE_VALUE
 {
@@ -74,126 +51,6 @@ struct SEA_MATRIX
     float m[16];
 
     void Build(float tx, float ty, float tz, float ax, float ay, float az, float);
-};
-
-class SEA;
-
-class SEA : public GAME_ENTITY
-{
-public:
-    virtual ~SEA()
-    {
-        if (m_pMap)
-            delete[] m_pMap;
-        delete[] m_pPhaseOffsets;
-        delete[] m_pSteps;
-        delete[] m_pCounts;
-        delete[] m_pRadial;
-        delete[] m_pRingCounts;
-    }
-
-    virtual BOOL Init(void *api);
-    virtual long Execute(dword delta);
-    virtual long Realize(dword, long viewIndex);
-    virtual long ProcessMessage(LPBYTE pData);
-    virtual float WaveHeight(float x, float z);
-    virtual dword SetSaved(dword value);
-    // Slot 13 (+0x34): empty five-dword virtual hook.  The reference body is
-    // a bare return with no observable state change and no semantic name
-    // evidence, so it stays the f9 placeholder.
-    virtual void f9(dword, dword, dword, dword, dword);
-    virtual dword GetSaved();
-
-    inline float CalcWaveHeight(float x, float z);
-    void GenerateCosTable();
-    void BuildWaveTables();
-
-    CVECTOR m_directColor;   // +0x158 .. +0x163 (coordinator vector 0)
-    CVECTOR m_skySpecular;   // +0x164 .. +0x16F (v34(5) rgb)
-    CVECTOR m_skyColor;      // +0x170 .. +0x17B (v34(4) rgb)
-    float m_skyBrightArea;   // +0x17C
-
-    SEA_BLOCK m_blocks[4096];     // +0x00180 .. +0x1017F
-    SEA_VERTEX m_vertices[4096];  // +0x10180 .. +0x3817F
-
-    dword unk_38180;          // +0x38180 mesh descriptor header
-    SEA_VERTEX *m_pVertices;  // +0x38184
-    SEA_BLOCK *m_pBlocks;     // +0x38188
-    dword m_meshVertexCount;  // +0x3818C
-    dword m_meshBlockCount;   // +0x38190
-    dword unk_38194;          // +0x38194
-    dword unk_38198;          // +0x38198
-    dword m_textureHandle;    // +0x3819C saved texture handle
-    dword unk_381A0;          // +0x381A0
-    dword unk_381A4;          // +0x381A4
-    dword unk_381A8;          // +0x381A8
-    dword unk_381AC;          // +0x381AC
-    float unk_381B0;          // +0x381B0
-    byte pad_381B4[0x0C];     // +0x381B4 .. +0x381BF
-
-    VAPI *m_api;                 // +0x381C0
-    SERVICE *m_service;          // +0x381C4
-    dword m_vertexCount;         // +0x381C8
-    dword m_blockCount;          // +0x381CC
-    float m_textureScale;        // +0x381D0
-    float m_waterTransparency;   // +0x381D4
-    float unk_381D8;             // +0x381D8
-    dword m_time;                // +0x381DC
-    dword unk_381E0;             // +0x381E0
-    float unk_381E4;             // +0x381E4
-    dword m_waveDirectionCount;  // +0x381E8
-    dword m_waveLayerCount;      // +0x381EC
-    float m_spectrumScale;       // +0x381F0
-    float unk_381F4;             // +0x381F4
-    float unk_381F8;             // +0x381F8
-    float m_amplitudeExponent;   // +0x381FC
-    float m_decayExponent;       // +0x38200
-    dword unk_38204;             // +0x38204
-    float m_waveFrequency;       // +0x38208
-    float unk_3820C;             // +0x3820C
-    float m_waveAmplitude;       // +0x38210
-    float unk_38214;             // +0x38214
-    dword pad_38218[4];          // +0x38218 .. +0x38227
-    dword unk_38228;             // +0x38228
-    dword unk_3822C;             // +0x3822C
-    dword pad_38230;             // +0x38230
-    dword unk_38234;             // +0x38234
-    dword pad_38238[2];          // +0x38238 .. +0x3823F
-    float unk_38240;             // +0x38240
-    byte pad_38244[0x0C];        // +0x38244 .. +0x3824F
-    dword m_islandHandle;        // +0x38250
-    dword m_islandRow;           // +0x38254
-    int m_mapWidth;              // +0x38258
-    int m_mapHeight;             // +0x3825C
-    char *m_pMap;                // +0x38260
-    dword pad_38264;             // +0x38264
-    float m_originX;             // +0x38268
-    float m_originZ;             // +0x3826C
-    float m_gridStep;            // +0x38270
-    float m_density;             // +0x38274
-    CVECTOR m_sunDir;            // +0x38278 .. +0x38283
-    float m_angles[7];           // +0x38284 .. +0x3829F
-    float m_seaSpeed;            // +0x382A0
-    dword m_seaFrequency;        // +0x382A4
-    float m_seaAmplitude;        // +0x382A8
-    dword pad_382AC;             // +0x382AC
-    dword unk_382B0;             // +0x382B0
-    byte pad_382B4[0x0C];        // +0x382B4 .. +0x382BF
-    dword m_ringCount;           // +0x382C0
-    float m_baseStep;            // +0x382C4
-    float m_startOffset;         // +0x382C8
-    float m_angleStep;           // +0x382CC
-    dword m_sliceCount;          // +0x382D0
-    float m_lastPosX;            // +0x382D4
-    float m_lastPosZ;            // +0x382D8
-    float *m_pPhaseOffsets;      // +0x382DC
-    float *m_pSteps;             // +0x382E0
-    dword *m_pCounts;            // +0x382E4
-    dword m_radialCount;         // +0x382E8
-    dword m_firstSlice;          // +0x382EC
-    dword m_lastSlice;           // +0x382F0
-    float *m_pRadial;            // +0x382F4
-    dword *m_pRingCounts;        // +0x382F8
 };
 
 #endif

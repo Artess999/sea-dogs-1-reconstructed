@@ -127,7 +127,7 @@ int FOUNTAIN_MESH::RandType()
     return rand() % 3;
 }
 
-void FOUNTAIN_MESH::Render(FOUNTAIN_PARTICLE *particle, SEA_API *sea)
+void FOUNTAIN_MESH::Render(FOUNTAIN_PARTICLE *particle, SEA *sea)
 {
     float scaledAge = particle->AgeClamped() * g_tex1[particle->type].frames;
     int sheetIndex = (int)(scaledAge * 0.0625f);

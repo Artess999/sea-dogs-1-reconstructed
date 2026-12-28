@@ -40,7 +40,7 @@ module bodies are:
 | 0x10001440 | `FOUNTAIN_MESH::~FOUNTAIN_MESH` (1 B, empty `ret`) | `??1FOUNTAIN_MESH@@QAE@XZ` | 100 |
 | 0x10001450 | `FOUNTAIN_MESH::LoadTextures` (117 B) - resolve 3+3 texture groups via `v06` | `?LoadTextures@FOUNTAIN_MESH@@QAEXPAVSERVICE@@@Z` | 100 |
 | 0x100014d0 | `FOUNTAIN_MESH::RandType` (16 B) - `rand() % 3` | `?RandType@FOUNTAIN_MESH@@QAEHXZ` | 100 |
-| 0x100014e0 | `FOUNTAIN_MESH::Render` (420 B) - atlas frame, water height, vertex transform, texture slots | `?Render@FOUNTAIN_MESH@@QAEXPAUFOUNTAIN_PARTICLE@@PAVSEA_API@@@Z` | 100 |
+| 0x100014e0 | `FOUNTAIN_MESH::Render` (420 B) - atlas frame, water height, vertex transform, texture slots | `?Render@FOUNTAIN_MESH@@QAEXPAUFOUNTAIN_PARTICLE@@PAVSEA@@@Z` | 100 |
 | 0x10001690 | `FOUNTAIN_MESH::Submit` (15 B) - `renderer->v13(this)` | `?Submit@FOUNTAIN_MESH@@QAEXPAVSERVICE@@@Z` | 100 |
 | 0x100016a0 | computed `$CRT_CPP_Initializer(1)` (22 B) - call ctor, register atexit thunk | `$E4` (name-matched, no SYMBOL) | 100 |
 | 0x100016c0 | computed `$CRT_CPP_Initializer(2)` (10 B) - `mov ecx,g_mesh; jmp dtor` | `$E2` (name-matched, no SYMBOL) | 100 |
@@ -83,7 +83,7 @@ Vtables (both 9 slots, 100%):
 +0x088  SOUND_API *m_soundService   (v59(v50(3)), context 3)
 +0x08C  SERVICE *m_renderer   (v59(v50(2)), context 2)
 +0x090  COORDINATOR *m_coordinator (v40(v42("coordinator",0)))
-+0x094  SEA_API *m_sea     (v40(v42("sea",0)))
++0x094  SEA *m_sea         (v40(v42("sea",0)))
 +0x098  FOUNTAIN_PARTICLE *m_particles (new pool, 64 * 44 bytes)
 +0x09C  int m_count (ctor 64)
 +0x0A0  float m_matrix[16] (identity 4x4)
@@ -133,7 +133,7 @@ frames` (16), `+08 char *names[4]`, `+18 dword handles[4]`. `g_tex1[3]` at
   render states, `0x8C v35(matrix)`.
 - **COORDINATOR** (`coordinator` vtable): `+0x2C GetFloat(index)`,
   `+0x34 GetInt(index)`, `+0x3C GetVec3(index, out)`.
-- **SEA_API** (`sea` vtable): `+0x2C GetHeight(x,y)`.
+- **SEA** (`sea` vtable): `+0x2C WaveHeight(x,y)`.
 
 ## Behaviour
 
@@ -177,9 +177,9 @@ frames` (16), `+08 char *names[4]`, `+18 dword handles[4]`. `g_tex1[3]` at
   `renderer->v06` into `handles` for `g_tex1` then `g_tex2`.
 - **Render**: `t = AgeClamped()*frames`; `sheet=(int)(t*0.0625)`;
   `frame=(int)(t - 16*sheet)`; `uoff=(frame%4)*0.25f`,
-  `voff=(frame/4)*0.25f`; `h = sea->GetHeight(p->x,p->y)`; copies template to
+  `voff=(frame/4)*0.25f`; `h = sea->WaveHeight(p->x,p->y)`; copies template to
   work; vertices 0..15 add `p->x`, `h`, `p->y`, uoff/voff, colour; vertices
-  16..24 add `p->x`, set `y = sea->GetHeight(p->x,p->y) + 0.008f`, add
+  16..24 add `p->x`, set `y = sea->WaveHeight(p->x,p->y) + 0.008f`, add
   `p->y`, uoff/voff, colour; fills 8 triangle texture slots from `g_tex1` and
   8 from `g_tex2` using `type`/`sheet`.
 - **f4**: renders states `16/1, 2D/4, 07/1, 0E/0, 0F/0, 1B/1, 13/2, 14/2`,
@@ -207,7 +207,7 @@ frames` (16), `+08 char *names[4]`, `+18 dword handles[4]`. `g_tex1[3]` at
    the first loop's colour store is scheduled before the pointer increment
    (`eax+0x20` vs `eax-0x0C` after the reference's increment), and the second
    loop stores y/z before its `add esi,0x28` where the reference increments
-   first and stores at negative displacements. `GetHeight` is still called
+   first and stores at negative displacements. `WaveHeight` is still called
    once per vertex (9 calls) and all vertex/texture updates are identical.
 
 Diagnostics outside acceptance: `.text` matches the reference size `0x5142`

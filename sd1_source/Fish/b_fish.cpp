@@ -73,7 +73,7 @@ long FISH::Execute(dword delta)
             {
                 if (coord->GetFloat(7) <= 0.00006f && coord->GetFloat(8) <= 800.0f)
                 {
-                    m_sea = (SEA_API *)m_api->GetEntity(m_api->FindEntityByName("sea", 0));
+                    m_sea = (SEA *)m_api->GetEntity(m_api->FindEntityByName("sea", 0));
                     if (m_sea)
                         m_schoolActive = Spawn();
                 }

@@ -1,5 +1,6 @@
 #include <windows.h>
 #include "engine_views.h"
+#include "sea_entity.h"
 #include "cvector.h"
 #include <stdlib.h>
 #include <string.h>
@@ -261,7 +262,7 @@ void CINEMASUN::Apply()
     }
 
     long seaHandle = (long)m_api->FindEntityByName(g_sea, 0);
-    SEA_API *sea = (SEA_API *)m_api->GetEntity(seaHandle);
+    SEA *sea = (SEA *)m_api->GetEntity(seaHandle);
     if (sea)
     {
         long seaTexture = m_renderer->LoadTextureResource((dword)m_current.m_textureSea);

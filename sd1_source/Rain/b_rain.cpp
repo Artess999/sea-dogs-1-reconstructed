@@ -50,7 +50,7 @@ BOOL RAIN::Init(void *api)
     if (seaId == -1)
         return -1;
 
-    m_sea = (SEA_API *)m_api->GetEntity(seaId);
+    m_sea = (SEA *)m_api->GetEntity(seaId);
 
     m_splashTexture = m_service->LoadTextureResource((dword) "spl_rain.tf");
     if (m_splashTexture < 0)

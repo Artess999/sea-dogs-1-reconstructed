@@ -29,7 +29,7 @@ BOOL FOUNTAIN::Init(void *api)
     if (!m_soundService)
         return 0;
 
-    m_sea = (SEA_API *)m_api->GetEntity(m_api->FindEntityByName((char *)"sea", 0));
+    m_sea = (SEA *)m_api->GetEntity(m_api->FindEntityByName((char *)"sea", 0));
     if (!m_sea)
         return 0;
 

@@ -6,25 +6,6 @@
 #include "entity.h"
 #include "cvector.h"
 
-// Full SEA entity view (15 slots), matching sea.dll SEA : GAME_ENTITY.
-// Slots 0..8 are Entity, 9 SetValue, 10 SetAllValues, 11 WaveHeight,
-// 12 SetSaved, 13 f9, 14 GetSaved.  Fields cover the +0x10 mesh pointer read
-// by WaterTrail; the GAME_ENTITY fields at +0x04..+0x0F are opaque here.
-class SEA_API : public Entity
-{
-public:
-    virtual dword SetValue(dword index, float value);  // slot 9  +0x24
-    virtual dword SetAllValues(float value0, float value1, float value2, float value3, float value4,
-                               float value5);                      // slot 10 +0x28
-    virtual float WaveHeight(float x, float z);                    // slot 11 +0x2C
-    virtual dword SetSaved(dword value);                           // slot 12 +0x30
-    virtual void f9(dword a, dword b, dword c, dword d, dword e);  // slot 13 +0x34
-    virtual dword GetSaved();                                      // slot 14 +0x38
-
-    byte pad_04[0x0C];  // +0x04 .. +0x0F
-    void *m_mesh;       // +0x10 active mesh descriptor pointer
-};
-
 // Render node returned by the context-2 service of CANNON/FORT_CANNON.
 struct RENDER_NODE
 {

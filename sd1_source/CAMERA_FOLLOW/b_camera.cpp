@@ -1,5 +1,6 @@
 #include <windows.h>
 #include "engine_views.h"
+#include "sea_entity.h"
 #include "log.h"
 #include <math.h>
 #include "CAMERA_FOLLOW.h"
@@ -381,7 +382,7 @@ long Camera::Execute(dword time)
                     }
                 }
 
-                SEA_API *seaApi = (SEA_API *)m_api->GetEntity((dword)m_api->FindEntityByName(g_strSea, 0));
+                SEA *seaApi = (SEA *)m_api->GetEntity((dword)m_api->FindEntityByName(g_strSea, 0));
                 if (seaApi)
                 {
                     float waveLevel = seaApi->WaveHeight(localPos.x, localPos.z);
@@ -790,7 +791,7 @@ long Camera::ProcessMessage(LPBYTE pData)
         CAMERA_ENTITY *entityObj;
         Vertex3DF *vertList;
         float faceDot;
-        SEA_API *seaIface;
+        SEA *seaIface;
         unsigned short *idxArray;
         CVECTOR cameraDir;
         CVECTOR dir;
@@ -904,7 +905,7 @@ long Camera::ProcessMessage(LPBYTE pData)
                     m_pos.y = pTarget->matrix[13] - m_matrix.m[9] * m_viewDistance;
                     m_pos.z = pTarget->matrix[14] - m_viewDistance * (m_matrix.m[10]);
 
-                    seaIface = (SEA_API *)m_api->GetEntity((dword)m_api->FindEntityByName(g_strSea_2, 0));
+                    seaIface = (SEA *)m_api->GetEntity((dword)m_api->FindEntityByName(g_strSea_2, 0));
                     if (seaIface)
                     {
                         height = seaIface->WaveHeight(m_pos.x, m_pos.z);

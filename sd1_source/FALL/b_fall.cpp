@@ -1,5 +1,6 @@
 #include <windows.h>
 #include "engine_views.h"
+#include "sea_entity.h"
 #include "cvector.h"
 #include <stdlib.h>
 #include <string.h>
@@ -115,7 +116,7 @@ long FALL::Execute(dword delta)
     if (!obj)
         return -1;
 
-    SEA_API *sea = (SEA_API *)m_api->GetEntity(m_api->FindEntityByName(g_sea, 0));
+    SEA *sea = (SEA *)m_api->GetEntity(m_api->FindEntityByName(g_sea, 0));
 
     if (!sea || (m_state & 4))
     {

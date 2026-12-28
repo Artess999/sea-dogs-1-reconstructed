@@ -136,7 +136,7 @@ char g_coordinatorClass[12];
 // GLOBAL: WaterTrail 0x1000b070
 char g_seaName[4];
 // GLOBAL: WaterTrail 0x1000bb20
-SEA_API *g_sea;
+SEA *g_sea;
 // GLOBAL: WaterTrail 0x1000bb24
 dword g_unk_bb24;
 // GLOBAL: WaterTrail 0x1000bb28
@@ -182,7 +182,7 @@ char g_renderDesc[0x20];
 // GLOBAL: WaterTrail 0x10057ca0
 float g_trailMatrix[16];
 // GLOBAL: WaterTrail 0x10057ce0
-SEA_API *g_seaObject;
+SEA *g_seaObject;
 // GLOBAL: WaterTrail 0x10057ce4
 void * g_colorPtr;
 // GLOBAL: WaterTrail 0x10057ce8
