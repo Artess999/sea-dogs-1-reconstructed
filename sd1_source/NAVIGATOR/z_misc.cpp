@@ -6,7 +6,7 @@ NAVIGATOR::~NAVIGATOR()
     m_api->SetWatcher(0, m_id, 0);
     if (m_map.m_mapTextureId >= 0)
         m_renderService->FreeTexture((dword)m_map.m_mapTextureId);
-    m_api->ReleaseFontPage((dword)m_map.m_font);
+    m_api->ReleaseFontPage(m_map.m_font);
 }
 
 NAVIGATOR_UI::NAVIGATOR_UI()

@@ -57,7 +57,7 @@ public:
     dword m_ready;        // +0x10C4
     long m_screenWidth;   // +0x10C8
     long m_screenHeight;  // +0x10CC
-    dword m_texture;      // +0x10D0
+    long m_texture;       // +0x10D0
     RECT_F m_rect;        // +0x10D4 .. +0x10E3
     dword m_10E4;         // +0x10E4
     long m_target;        // +0x10E8

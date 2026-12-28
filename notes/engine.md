@@ -106,6 +106,14 @@ differences are compiler tie-breaks and implementation-detail residues.
     `CollisionMesh::m_vertexCount` (pointer-offset arithmetic only) and
     `SHIP_MESH_RESULT::m_vertexCount` (signed test on the existing `int` local)
     stay `dword`.
+  - `ENGINE_GEOM_SUBMESH::m_textureHandle` and the local
+    `ENGINE_GEOM_SUBRECORD::m_textureIndex` in `g05_geom.cpp` are signed `int`
+    engine texture handles, matching `ENGINE_FONT_DATA::m_textureHandle` and
+    the local `int texTable[1024]` of `CreateTexture` results; the
+    compensating `(dword)` casts in `g05_geom.cpp` are removed. The
+    `ENGINE::m_textureHandles[0x400]` / `m_sprites` union stays `dword` as the
+    raw pointer-width debug view, and `SERVER::m_cursorTexture` stays `dword`
+    as the cursor value passed through `SetCursorValue`/`GetCursorValue`.
 
 ## Reference inventory and catalogue
 

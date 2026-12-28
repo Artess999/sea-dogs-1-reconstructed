@@ -44,7 +44,7 @@ struct DEMO_MODEL_DATA
     void *vptr;         // +0x00
     byte pad_004[0x08];  // +0x04 .. +0x0B
     dword flags;        // +0x0C
-    dword texture;      // +0x10
+    long texture;       // +0x10
     byte pad_014[0xFC];  // +0x14 .. +0x10F
     float boundsA[3];    // +0x110 .. +0x11B
     float boundsB[3];    // +0x11C .. +0x127
@@ -345,7 +345,7 @@ dword DEMOLOGIC::Load(const char *name)
                     DEMO_MODEL_DATA *model = (DEMO_MODEL_DATA *)m_api->GetEntity(modelId);
                     if (model)
                     {
-                        dword handle = m_api->LoadResourceByName(1, record.name);
+                        long handle = m_api->LoadResourceByName(1, record.name);
 
                         model->flags |= 0x402;
                         model->texture = handle;

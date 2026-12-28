@@ -92,7 +92,7 @@ struct SAIL_DESC_FACE
     dword m_i0;   // +0x00
     dword m_i1;   // +0x04
     dword m_i2;   // +0x08
-    dword m_tex;  // +0x0C
+    long m_tex;   // +0x0C
 };
 
 #pragma pack(push, 1)

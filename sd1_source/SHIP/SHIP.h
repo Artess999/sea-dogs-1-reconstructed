@@ -66,42 +66,6 @@ struct SHIP_DEF_RECORD
     int m_parent;                // +0x124
 };
 
-struct SHIP_ENTITY
-{
-    byte unk_000[0x04];
-    dword m_entityId;  // +0x04 entity handle used for messages and parent links
-    byte unk_008[0x04];
-    dword m_flags;         // +0x0C
-    long m_meshHandle;     // +0x10 mesh/model handle for render service queries
-    byte unk_014[0x0C];    // +0x14 .. +0x1F
-    dword m_ownerEntityId;  // +0x20 parent/owner entity id
-    byte unk_024[0x04];     // +0x24 .. +0x27
-    dword m_damageIndex;   // +0x28 base index of the damage entity definition
-    byte unk_02C[0x08];    // +0x2C .. +0x33
-    long m_ownerShipId;    // +0x34 owning ship id
-    byte unk_038[0x18];    // +0x38 .. +0x4F
-    PLAYER *m_player;      // +0x50 owning PLAYER pointer
-    byte unk_054[0x30];    // +0x54 .. +0x83
-    GAME_MATRIX m_matrix;  // +0x84 .. +0xC3
-    byte unk_0C4[0x40];    // +0xC4 .. +0x103
-    float m_axisX;         // +0x104
-    float m_axisY;         // +0x108
-    float m_axisZ;         // +0x10C
-    CVECTOR m_min;         // +0x110
-    CVECTOR m_max;         // +0x11C
-    dword unk_128;         // +0x128
-    dword unk_12C;         // +0x12C
-    dword unk_130;         // +0x130
-    float m_radius;        // +0x134 collision/bounds radius
-    byte unk_138[0x08];    // +0x138 .. +0x13F
-    float m_destX;         // +0x140
-    float m_destY;         // +0x144
-    float m_destZ;         // +0x148
-    float m_destAxisX;     // +0x14C
-    float m_destAxisY;     // +0x150
-    float m_destAxisZ;     // +0x154
-};
-
 struct SHIP_MESH_VERTEX
 {
     float x;           // +0x00
@@ -115,12 +79,6 @@ struct SHIP_MESH_RESULT
     byte unk_00[0x08];
     dword m_vertexCount;  // +0x08
     dword m_triangleCount;  // +0x0C
-};
-
-struct SHIP_PLAYER_HOLDER
-{
-    byte unk_000[0x50];
-    PLAYER *m_player;  // +0x50
 };
 
 struct SHIP_MESSAGE_EXT

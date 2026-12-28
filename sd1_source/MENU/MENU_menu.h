@@ -27,10 +27,10 @@
 // ---------------------------------------------------------------------------
 struct MENU_ICON_SET
 {
-    dword surfaceA;   // +0x00 reference 0x1001F324
+    int surfaceA;     // +0x00 reference 0x1001F324
     dword unk_04;     // +0x04
-    dword surfaceB;   // +0x08 reference 0x1001F32C
-    dword surfaceC;   // +0x0C reference 0x1001F330
+    int surfaceB;     // +0x08 reference 0x1001F32C
+    int surfaceC;     // +0x0C reference 0x1001F330
     dword unk_10[4];  // +0x10 .. +0x1F
 };
 
@@ -40,9 +40,9 @@ extern MENU_ICON_SET g_iconSets[32];
 // 0x1001F354/358/35C; record 1 surfaces at 0x1001F374/378/37C.
 struct MENU_UI_SURFACE_SET
 {
-    dword surface0;   // +0x00
-    dword surface1;   // +0x04
-    dword surface2;   // +0x08
+    int surface0;     // +0x00
+    int surface1;     // +0x04
+    int surface2;     // +0x08
     dword unk_0C[5];  // +0x0C .. +0x1F
 };
 

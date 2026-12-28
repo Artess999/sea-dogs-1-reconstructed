@@ -5,8 +5,8 @@
 
 SQC_SHIP_INFO::~SQC_SHIP_INFO()
 {
-    if ((int)m_font > 0)
-        m_api->ReleaseFontPage((dword)m_font);
+    if (m_font > 0)
+        m_api->ReleaseFontPage(m_font);
 }
 
 int SQC_SHIP_INFO::Init(VAPI *api, SERVICE *service)
@@ -81,7 +81,7 @@ void SQC_SHIP_INFO::Draw(RECT *rc)
 
     m_quad.SetupEx(m_texture, *rc, m_service, texRect, srcRect);
     m_quad.SetRect(rc);
-    m_api->SetCurrentFontPage((dword)m_font);
+    m_api->SetCurrentFontPage(m_font);
 
     RECT_F box;
     box.left = (float)rc->left;

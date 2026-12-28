@@ -365,8 +365,8 @@ public:
     int m_combatStarted;               // outer 0x072810 rel +0x0C108
     int m_skyEventActive;              // outer 0x072814 rel +0x0C10C
     int m_combatState;                 // outer 0x072818 rel +0x0C110
-    int m_classTextures[33];           // outer 0x07281C rel +0x0C114
-    int m_selectTexture;               // outer 0x0728A0 rel +0x0C198
+    long m_classTextures[33];          // outer 0x07281C rel +0x0C114
+    long m_selectTexture;              // outer 0x0728A0 rel +0x0C198
     int m_classCount;                  // outer 0x0728A4 rel +0x0C19C
     NAV_WAYPOINT m_waypoints[32];      // outer 0x0728A8 rel +0x0C1A0
     int m_waypointCount;               // outer 0x072C28 rel +0x0C520
@@ -390,9 +390,9 @@ public:
     int m_compassCenterX;              // outer 0x072F88 rel +0x0C880
     int m_compassCenterY;              // outer 0x072F8C rel +0x0C884
     D3D_TLVERTEX m_verts[12];          // outer 0x072F90 rel +0x0C888
-    int m_compassFanTexture;           // outer 0x073110 rel +0x0CA08
-    int m_targetMarkerTexture;         // outer 0x073114 rel +0x0CA0C
-    int m_mapTextureId;                // outer 0x073118 rel +0x0CA10
+    long m_compassFanTexture;          // outer 0x073110 rel +0x0CA08
+    long m_targetMarkerTexture;        // outer 0x073114 rel +0x0CA0C
+    long m_mapTextureId;               // outer 0x073118 rel +0x0CA10
     int m_mapFileData;                 // outer 0x07311C rel +0x0CA14
     int m_gridWidth;                   // outer 0x073120 rel +0x0CA18
     int m_gridHeight;                  // outer 0x073124 rel +0x0CA1C
@@ -406,8 +406,8 @@ public:
     int m_showCompass;                 // outer 0x07B540 rel +0x14E38
     int m_abordageTriggered;           // outer 0x07B544 rel +0x14E3C
     D3D_TLVERTEX m_compassVerts[5];    // outer 0x07B548 rel +0x14E40
-    int m_windTexture;                 // outer 0x07B5E8 rel +0x14EE0
-    int m_enemySelectTexture;          // outer 0x07B5EC rel +0x14EE4
+    long m_windTexture;                // outer 0x07B5E8 rel +0x14EE0
+    long m_enemySelectTexture;         // outer 0x07B5EC rel +0x14EE4
     byte unk_7B5F0[0x550];             // outer 0x07B5F0: zeroed in Init, no other access
     int m_previousTargetId;            // outer 0x07BB40 rel +0x15438
     int m_selectedTargetId;            // outer 0x07BB44 rel +0x1543C
@@ -416,8 +416,8 @@ public:
     char m_ammoText[0x100];            // outer 0x07BD48 rel +0x15640
     char m_chargeText[0x100];          // outer 0x07BE48 rel +0x15740
     NAV_PANEL_BAR m_panelBars[4];      // outer 0x07BF48 .. 0x07C067
-    int m_compassGearTextureA;         // outer 0x07C068 rel +0x15960
-    int m_compassGearTextureB;         // outer 0x07C06C rel +0x15964
+    long m_compassGearTextureA;        // outer 0x07C068 rel +0x15960
+    long m_compassGearTextureB;        // outer 0x07C06C rel +0x15964
     D3D_TLVERTEX m_compassA[84];       // outer 0x07C070 rel +0x15968
     D3D_TLVERTEX m_compassB[84];       // outer 0x07CAF0 rel +0x163E8
     D3D_TLVERTEX m_compassSrc[84];     // outer 0x07D570 rel +0x16E68
@@ -435,20 +435,20 @@ public:
     int m_damagePanelCenterX;          // outer 0x07E05C rel +0x17954
     int m_damagePanelCenterY;          // outer 0x07E060 rel +0x17958
     int m_damagePanelExtra;            // outer 0x07E064 rel +0x1795C
-    int m_whiteTexture;                // outer 0x07E068 rel +0x17960
-    int m_reservedTexture;             // outer 0x07E06C rel +0x17964
-    int m_font;                        // outer 0x07E070 rel +0x17968
-    int m_gunsStatusTexture;           // outer 0x07E074 rel +0x1796C
-    int m_gunsInfoTexture;             // outer 0x07E078 rel +0x17970
+    long m_whiteTexture;               // outer 0x07E068 rel +0x17960
+    long m_reservedTexture;            // outer 0x07E06C rel +0x17964
+    long m_font;                       // outer 0x07E070 rel +0x17968
+    long m_gunsStatusTexture;          // outer 0x07E074 rel +0x1796C
+    long m_gunsInfoTexture;            // outer 0x07E078 rel +0x17970
     float m_compassRadius;             // outer 0x07E07C rel +0x17974
-    int m_cameraEntityId;              // outer 0x07E080 rel +0x17978
+    long m_cameraEntityId;             // outer 0x07E080 rel +0x17978
     int m_cameraViewId;                // outer 0x07E084 rel +0x1797C
     int m_cameraMode;                  // outer 0x07E088 rel +0x17980
     int m_cameraSubMode;               // outer 0x07E08C rel +0x17984
     int m_trackTargets;                // outer 0x07E090 rel +0x17988
     int m_targetInfoFlag;              // outer 0x07E094 rel +0x1798C
     int m_trackedTargetId;             // outer 0x07E098 rel +0x17990
-    int m_objectLandTexture;           // outer 0x07E09C rel +0x17994
+    long m_objectLandTexture;          // outer 0x07E09C rel +0x17994
     NAV_DAMAGE_LAYOUT m_damageLayout;  // outer 0x07E0A0 .. 0x07E110
     NAV_CHARGE_BAR m_chargeBars[4];    // outer 0x07E114 .. 0x07E193
     int m_selectedAmmo;                // outer 0x07E194 rel +0x17A8C
@@ -493,10 +493,10 @@ public:
     float m_compassAngle;                       // outer 0x07F2C8 rel +0x01130
     int m_filterEnemies;                        // outer 0x07F2CC rel +0x01134
     int m_selectedAmmoType;                     // outer 0x07F2D0 rel +0x01138
-    int m_mapButtonTexture;                     // outer 0x07F2D4 rel +0x0113C
-    int m_cityButtonTexture;                    // outer 0x07F2D8 rel +0x01140
-    int m_boardButtonTexture;                   // outer 0x07F2DC rel +0x01144
-    int m_assaultButtonTexture;                 // outer 0x07F2E0 rel +0x01148
+    long m_mapButtonTexture;                    // outer 0x07F2D4 rel +0x0113C
+    long m_cityButtonTexture;                   // outer 0x07F2D8 rel +0x01140
+    long m_boardButtonTexture;                  // outer 0x07F2DC rel +0x01144
+    long m_assaultButtonTexture;                // outer 0x07F2E0 rel +0x01148
     int m_buttonExtra0;                         // outer 0x07F2E4 rel +0x0114C
     int m_buttonExtra1;                         // outer 0x07F2E8 rel +0x01150
 

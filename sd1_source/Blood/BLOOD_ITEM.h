@@ -23,7 +23,7 @@ struct BLOOD_FRAME
 struct BLOOD_NODE
 {
     char pad_00[0x10];  // +0x00 .. +0x0F
-    dword m_texture;   // +0x10
+    long m_texture;     // +0x10
     char pad_14[0x70];  // +0x14 .. +0x83
     float matrix[15];  // +0x84 .. +0xBF
 };

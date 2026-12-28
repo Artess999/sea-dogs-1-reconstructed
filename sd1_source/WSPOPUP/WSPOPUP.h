@@ -45,7 +45,7 @@ public:
 
     VAPI *m_api;                        // +0x00000
     API2D *m_api2d;                     // +0x00004
-    dword m_surface;                    // +0x00008
+    int m_surface;                      // +0x00008
     dword m_dc;                         // +0x0000C
     long unk_10;                        // +0x00010
     float m_scale;                      // +0x00014
@@ -74,7 +74,7 @@ public:
     {
         unk_4184 = -1;
         if (m_font >= 0)
-            m_api->ReleaseFontPage((dword)m_font);
+            m_api->ReleaseFontPage(m_font);
         if (m_fontObj)
             delete m_fontObj;
     }

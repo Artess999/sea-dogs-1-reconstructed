@@ -107,24 +107,24 @@ public:
     dword unk_475C;                // +0x475C
     dword unk_4760;                // +0x4760
     dword unk_4764;                // +0x4764
-    int m_damageHandle;            // +0x4768
-    int m_watertrailHandle;        // +0x476C
-    int m_smokeHandle;             // +0x4770
-    int m_alphablenderHandle;      // +0x4774
+    long m_damageHandle;           // +0x4768
+    long m_watertrailHandle;       // +0x476C
+    long m_smokeHandle;            // +0x4770
+    long m_alphablenderHandle;     // +0x4774
     int m_alphablenderData;        // +0x4778 event data returned by alphablender
-    int m_explosionHandle;         // +0x477C
+    long m_explosionHandle;        // +0x477C
     PLAYER *m_mainPlayer;          // +0x4780
     dword unk_4784;                // +0x4784
     double m_lastDate;             // +0x4788
     dword unk_4790;                // +0x4790
-    dword m_shipMeshHandle;        // +0x4794 main hull mesh handle
+    long m_shipMeshHandle;         // +0x4794 main hull mesh handle
     CVECTOR m_waveDamping;         // +0x4798
     CVECTOR m_waveAngularDamping;  // +0x47A4
     CVECTOR m_waveDrift;           // +0x47B0
     float unk_47BC;                // +0x47BC set by collisions
     int unk_47C0;                  // +0x47C0 sound handle released by m_soundService s03
-    int m_sinkSoundHandle;         // +0x47C4
-    int m_rotateSoundHandle;       // +0x47C8
+    long m_sinkSoundHandle;        // +0x47C4
+    long m_rotateSoundHandle;      // +0x47C8
     dword unk_47CC;                // +0x47CC
     float m_waveOffset;            // +0x47D0
     dword unk_47D4;                // +0x47D4
@@ -156,7 +156,7 @@ public:
     dword unk_26E10;               // +0x26E10
     dword unk_26E14;               // +0x26E14
     dword unk_26E18;               // +0x26E18
-    int m_modelId;                 // +0x26E1C
+    long m_modelId;                // +0x26E1C
     dword m_tailIds[32];           // +0x26E20 .. +0x26E9F
 };
 

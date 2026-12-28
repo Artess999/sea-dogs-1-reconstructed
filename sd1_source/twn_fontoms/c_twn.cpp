@@ -145,7 +145,7 @@ int TWN_FONTOMS::CheckZombi()
                     if (fabs(side) < g_dist2)
                     {
                         found = 1;
-                        m_targetId = (dword)id;
+                        m_targetId = id;
                     }
                     else
                     {
@@ -188,7 +188,7 @@ int TWN_FONTOMS::CheckMan()
                     if (fabs(side) < g_dist2)
                     {
                         found = 1;
-                        m_targetId = (dword)id;
+                        m_targetId = id;
                     }
                     else
                     {

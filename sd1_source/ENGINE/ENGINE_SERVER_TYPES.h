@@ -808,7 +808,7 @@ struct ENGINE_GEOM_RAW_VECTOR
 struct ENGINE_GEOM_SUBMESH
 {
     dword m_skinCount;                // +0x00
-    dword m_textureHandle;            // +0x04
+    int m_textureHandle;              // +0x04
     int m_vertexCount;                // +0x08
     dword m_indexCount;               // +0x0C
     dword m_unk_10;                   // +0x10

@@ -63,7 +63,7 @@ public:
     long m_21D0;              // +0x21D0
     long m_ready;             // +0x21D4
     long m_size[2];           // +0x21D8
-    dword m_texture;          // +0x21E0
+    long m_texture;           // +0x21E0
     RECT_F m_rect;            // +0x21E4
     long m_21F4;              // +0x21F4
     dword m_target;           // +0x21F8

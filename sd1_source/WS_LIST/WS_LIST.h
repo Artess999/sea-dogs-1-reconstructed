@@ -36,12 +36,12 @@ public:
     char m_pad[0x74];                 // +0x010 .. +0x083
     VAPI *m_api;                      // +0x084
     SERVICE *m_service;               // +0x088
-    dword m_texGray;                  // +0x08C
+    long m_texGray;                   // +0x08C
     long m_selected;                  // +0x090
     TEXTURED_FACE m_faceNormal[6];    // +0x094 .. +0x153
     TEXTURED_FACE m_faceSelected[6];  // +0x154 .. +0x213
-    dword m_font;                     // +0x214
-    dword m_fontDim;                  // +0x218
+    long m_font;                      // +0x214
+    long m_fontDim;                   // +0x218
     long m_count;                     // +0x21C
     long m_hover;                     // +0x220
     long m_visibleRows;               // +0x224
@@ -53,14 +53,14 @@ public:
     float m_rowHeight;                // +0x2824C
     dword m_bg;                       // +0x28250
     dword m_flags;                    // +0x28254
-    dword m_texNormal;                // +0x28258
+    long m_texNormal;                 // +0x28258
     dword m_unused25C;                // +0x2825C
     dword m_notifyId;                 // +0x28260
     void *m_owner;                    // +0x28264
     long m_dragY;                     // +0x28268
     dword m_dragScroll;               // +0x2826C
-    dword m_texArrowUp;               // +0x28270
-    dword m_texArrowDn;               // +0x28274
+    long m_texArrowUp;                // +0x28270
+    long m_texArrowDn;                // +0x28274
     RECT_F m_upRect;                  // +0x28278 .. +0x28287
     RECT_F m_downRect;                // +0x28288 .. +0x28297
     TEXTURED_FACE m_arrowUpFace[6];   // +0x28298 .. +0x28357

@@ -30,7 +30,7 @@ struct LINKER_MATRIX
 struct LINKER_NODE
 {
     char pad_000[0x10];  // +0x00 .. +0x0F
-    dword m_texture;     // +0x10 texture/frame handle
+    long m_texture;      // +0x10 texture/frame handle
 };
 
 // Typed cursor over the 0x0E payload starting at message->reserved: two dwords
@@ -45,9 +45,9 @@ public:
 
     void Update();
 
-    dword m_nodeId;       // +0x158 node id from the message
+    long m_nodeId;        // +0x158 node id from the message
     long m_texture;       // +0x15C texture/frame handle from the node
-    dword m_frameIndex;   // +0x160 frame index from the message
+    long m_frameIndex;    // +0x160 frame index from the message
     CVECTOR m_offset;     // +0x164 .. +0x16F local offset
     void *m_api;          // +0x170 api pointer
     SERVICE *m_service;   // +0x174

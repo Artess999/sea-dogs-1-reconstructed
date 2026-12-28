@@ -80,7 +80,7 @@ public:
 
     SERVICE *m_service;        // +0x00
     TEXTURED_FACE m_faces[6];  // +0x04 .. +0xC3
-    int m_texture;             // +0xC4
+    long m_texture;            // +0xC4
     RECT m_rect;               // +0xC8 .. +0xD7
     RECT m_texRect;            // +0xD8 .. +0xE7
     RECT m_srcRect;            // +0xE8 .. +0xF7
@@ -104,8 +104,8 @@ public:
     dword m_healthChecks;       // +0x008
     dword m_flashTimer;         // +0x00C
     TEXTURED_FACE m_faces[12];  // +0x010 .. +0x18F
-    int m_texNormal;            // +0x190
-    int m_texDisabled;          // +0x194
+    long m_texNormal;           // +0x190
+    long m_texDisabled;         // +0x194
     RECT m_rect;                // +0x198 .. +0x1A7
     RECT m_texRect;             // +0x1A8 .. +0x1B7
     RECT m_srcRect;             // +0x1B8 .. +0x1C7
@@ -140,7 +140,7 @@ public:
     char m_format[0x100];  // +0x008 .. +0x107
     PLAYER *m_system;      // +0x108
     SQC_QUAD m_quad;       // +0x10C .. +0x203
-    int m_texture;         // +0x204
+    long m_texture;        // +0x204
     long m_font;           // +0x208
     byte pad_20C[0x18];    // +0x20C .. +0x223
 };
@@ -159,8 +159,8 @@ public:
     dword unk_08;         // +0x008
     SQC_QUAD m_quad;      // +0x00C .. +0x103
     dword m_active;       // +0x104
-    int m_texNormal;      // +0x108
-    int m_texActive;      // +0x10C
+    long m_texNormal;     // +0x108
+    long m_texActive;     // +0x10C
     byte pad_110[0x10];   // +0x110 .. +0x11F
 };
 
@@ -179,7 +179,7 @@ public:
     dword unk_08;         // +0x008
     SQC_QUAD m_quad;      // +0x00C .. +0x103
     dword m_visible;      // +0x104
-    int m_texture;        // +0x108
+    long m_texture;       // +0x108
     long m_font;          // +0x10C
     byte pad_110[0x14];   // +0x110 .. +0x123
     char m_text[0x20];    // +0x124 .. +0x143

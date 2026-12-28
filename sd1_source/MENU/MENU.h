@@ -27,7 +27,7 @@ struct MENU_UI_SLOT
     int m_y;              // +0x184
     int unk_188[2];       // +0x188
     int m_type;           // +0x190
-    dword m_surfaces[4];  // +0x194
+    int m_surfaces[4];    // +0x194
     byte pad_1A4[0x28];   // +0x1A4
     void *m_widget;       // +0x1CC
 };

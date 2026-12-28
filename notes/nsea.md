@@ -41,7 +41,8 @@ Three translation units match the reference's three module objects
 Key layout facts verified against `ref`:
 
 - `NSEA_VERTEX` is 0x28 bytes (`x,y,z,nx,ny,nz,u,v,diffuse,specular`);
-  `NSEA_TRI` is 4 dwords; `NSEA_GRID_CELL` holds two `NSEA_COMPLEX`
+  `NSEA_TRI` is 0x10 bytes (three dword indices plus a `long` texture
+  handle); `NSEA_GRID_CELL` holds two `NSEA_COMPLEX`
   (height/phase and normalX/normalZ) at 0x10 bytes; `NSEA_LOD` is 0x30 bytes
   with `m_size`, `m_levels`, `m_scale`, `m_angleStep`, heights, spectrum and
   five grid pointers.

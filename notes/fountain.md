@@ -117,7 +117,8 @@ The triangle array tags triangles 0..7 with `g_tex1[type].handles[sheet]`
 centre 24).
 
 Texture records (`FOUNTAIN_TEXGROUP`, 40 bytes): `+00 char count`, `+04 int
-frames` (16), `+08 char *names[4]`, `+18 dword handles[4]`. `g_tex1[3]` at
+frames` (16), `+08 char *names[4]`, `+18 long handles[4]` (service texture
+handles; `FOUNTAIN_TRI::texture` is also `long`). `g_tex1[3]` at
 `0x10008030` holds `"vsplesk.tf"`, `"vsplesk_1.tf"`, `"vsplesk_2.tf"`;
 `g_tex2[3]` at `0x100080a8` holds three separate `"fountan.tf"` literals.
 `g_mesh` lives at `0x10008910`.

@@ -103,7 +103,7 @@ public:
     VAPI *m_api;                // +0x2245C
     SERVICE *m_meshService;     // +0x22460
     dword m_accumulatedTime;     // +0x22464
-    dword m_modelId;            // +0x22468
+    long m_modelId;              // +0x22468
     dword m_modelHandle;        // +0x2246C
     dword unk_22470;            // +0x22470
     dword m_actionId;           // +0x22474

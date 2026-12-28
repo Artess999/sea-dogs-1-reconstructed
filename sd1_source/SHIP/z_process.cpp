@@ -38,7 +38,7 @@ long SHIP::ProcessMessage(BYTE *pData)
 
         MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
         float statFactor;
-        SHIP_PLAYER_HOLDER *ownerPlayerRef;
+        GAME_ENTITY *ownerPlayerRef;
         MESSAGE_CURSOR_PTR msgCursor;
         CVECTOR direction;
         PLAYER *hitPlayer;
@@ -186,10 +186,10 @@ long SHIP::ProcessMessage(BYTE *pData)
                     int shipId = (int)m_api->FindEntityByName(g_strEntityNameShip, 0);
                     while (shipId >= 0)
                     {
-                        SHIP_PLAYER_HOLDER *holder = (SHIP_PLAYER_HOLDER *)(dword)m_api->GetEntity((dword)shipId);
-                        if (!_strcmpi(m_state.m_enemyName, holder->m_player->m_profile.m_name))
+                        GAME_ENTITY *holder = (GAME_ENTITY *)(dword)m_api->GetEntity((dword)shipId);
+                        if (!_strcmpi(m_state.m_enemyName, holder->m_owner->m_profile.m_name))
                             m_state.m_enemyId = (dword)shipId;
-                        if (!_strcmpi(m_state.m_entityName, holder->m_player->m_profile.m_name))
+                        if (!_strcmpi(m_state.m_entityName, holder->m_owner->m_profile.m_name))
                             m_state.m_entityId = (dword)shipId;
                         shipId = (int)m_api->SelectNextEntity();
                     }
@@ -233,8 +233,8 @@ long SHIP::ProcessMessage(BYTE *pData)
                     }
                     case 0:
                     {
-                        SHIP_ENTITY *island =
-                            (SHIP_ENTITY *)(dword)m_api->GetEntity(m_api->FindEntityByName(g_strEntityNameIsland_0, 0));
+                        GAME_ENTITY *island =
+                            (GAME_ENTITY *)(dword)m_api->GetEntity(m_api->FindEntityByName(g_strEntityNameIsland_0, 0));
                         if (island)
                         {
                             CVECTOR islandPos(island->m_matrix.m30, island->m_matrix.m31, island->m_matrix.m32);
@@ -320,8 +320,8 @@ long SHIP::ProcessMessage(BYTE *pData)
                     (dword)m_api->Send_Event_For_Reply(0x0E, 0, 0, g_strFormatSlice2, 12, &hitPos, 12, &direction);
                 m_api->CreateEntityDefault(g_strEntityTypeExplosion, 40, explosionEffect);
 
-                ownerPlayerRef = (SHIP_PLAYER_HOLDER *)(dword)m_api->GetEntity(sourceEntityId);
-                ownerCharacter = ownerPlayerRef->m_player;
+                ownerPlayerRef = (GAME_ENTITY *)(dword)m_api->GetEntity(sourceEntityId);
+                ownerCharacter = ownerPlayerRef->m_owner;
 
                 HitEffect(hitPos.x, hitPos.y, hitPos.z, 0);
 
@@ -446,7 +446,7 @@ long SHIP::ProcessMessage(BYTE *pData)
                 if (hitPlayer->m_ship.m_hullRatio < 0.1f && (m_state.m_flags & 0x11) == 0)
                 {
                     m_state.m_flags = 18;
-                    SHIP_ENTITY *enemy = (SHIP_ENTITY *)(dword)m_api->GetEntity(m_state.m_enemyId);
+                    GAME_ENTITY *enemy = (GAME_ENTITY *)(dword)m_api->GetEntity(m_state.m_enemyId);
                     if (enemy)
                     {
                         CVECTOR enemyPos(enemy->m_matrix.m30, enemy->m_matrix.m31, enemy->m_matrix.m32);
@@ -494,24 +494,24 @@ long SHIP::ProcessMessage(BYTE *pData)
                 if ((int)m_entries[hitIndex].m_hitCount < hitPlayer->m_ship.m_hullMax / 20)
                     return 0;
 
-                SHIP_ENTITY *target = (SHIP_ENTITY *)(dword)m_api->GetEntity(head.command);
+                GAME_ENTITY *target = (GAME_ENTITY *)(dword)m_api->GetEntity(head.command);
                 dword fallId = m_api->CreateEntityDefault(g_strEntityTypeFall, 2, 0);
-                SHIP_ENTITY *fall = (SHIP_ENTITY *)(dword)m_api->GetEntity(fallId);
+                GAME_ENTITY *fall = (GAME_ENTITY *)(dword)m_api->GetEntity(fallId);
                 if (!fall)
                     return 0;
 
-                fall->m_destX = target->m_matrix.m30;
-                fall->m_destY = target->m_matrix.m31;
-                fall->m_destZ = target->m_matrix.m32;
-                fall->m_destAxisX = target->m_axisX;
-                fall->m_destAxisY = target->m_axisY;
-                fall->m_destAxisZ = target->m_axisZ;
+                fall->m_pos.x = target->m_matrix.m30;
+                fall->m_pos.y = target->m_matrix.m31;
+                fall->m_pos.z = target->m_matrix.m32;
+                fall->m_dir.x = target->m_angles.x;
+                fall->m_dir.y = target->m_angles.y;
+                fall->m_dir.z = target->m_angles.z;
 
                 m_soundService->PlaySoundByName(g_strSoundMastFall, (dword)&m_state.m_pos, 0);
-                HitEffect(fall->m_destX, fall->m_destY, fall->m_destZ, 1);
+                HitEffect(fall->m_pos.x, fall->m_pos.y, fall->m_pos.z, 1);
 
                 hitPos.y = 1.0f;
-                CVECTOR normal(fall->m_destX, 0.0f, fall->m_destZ);
+                CVECTOR normal(fall->m_pos.x, 0.0f, fall->m_pos.z);
                 normal -= hitPos;
                 float len = (float)sqrt(normal.x * normal.x + normal.z * normal.z + 1.0f);
                 CVECTOR dir = normal / len;
@@ -533,16 +533,16 @@ long SHIP::ProcessMessage(BYTE *pData)
                     velZ -= offZ;
 
                 float spin = (cz <= 0.0f) ? -0.001f : 0.001f;
-                m_api->Send_Message(0x0E, fall->m_entityId, 0, g_strFallEventFormat, 260, (double)velX, (double)0.2f,
+                m_api->Send_Message(0x0E, fall->m_id, 0, g_strFallEventFormat, 260, (double)velX, (double)0.2f,
                                     (double)velZ, 0.0, 0.0, (double)spin, 0.5);
-                m_api->UnlinkEntity(target->m_entityId);
-                m_api->LinkEntity(target->m_entityId, fall->m_entityId);
+                m_api->UnlinkEntity(target->m_id);
+                m_api->LinkEntity(target->m_id, fall->m_id);
 
                 target->m_flags = 0x812;
-                memset(&target->m_destX, 0, 0x18);
+                memset(&target->m_pos.x, 0, 0x18);
 
-                fall->m_min = CVECTOR(0.0f);
-                fall->m_max = target->m_max;
+                fall->m_boundsA = CVECTOR(0.0f);
+                fall->m_boundsB = target->m_boundsB;
 
                 m_entries[hitIndex].m_entityId = -1;
 
@@ -552,11 +552,11 @@ long SHIP::ProcessMessage(BYTE *pData)
                         continue;
                     if (m_entries[cleanupEntryIndex].m_type == 200 && m_entries[cleanupEntryIndex].m_subtype == 220)
                     {
-                        SHIP_ENTITY *meshEntity =
-                            (SHIP_ENTITY *)(dword)m_api->GetEntity(m_entries[cleanupEntryIndex].m_entityId);
+                        GAME_ENTITY *meshEntity =
+                            (GAME_ENTITY *)(dword)m_api->GetEntity(m_entries[cleanupEntryIndex].m_entityId);
                         if (meshEntity)
                             m_api->Send_Message(0x10005, (dword)m_alphablenderHandle, 0, (char *)"l",
-                                                meshEntity->m_meshHandle);
+                                                meshEntity->m_handle);
                         m_api->UnlinkEntity(m_entries[cleanupEntryIndex].m_entityId);
                         m_api->DeleteEntity(m_entries[cleanupEntryIndex].m_entityId);
                         m_entries[cleanupEntryIndex].m_entityId = -1;
@@ -567,8 +567,7 @@ long SHIP::ProcessMessage(BYTE *pData)
                 dword *groupIds = (dword *)m_api->BuildChainList(head.command, &groupCount);
                 for (int groupIndex = 0; groupIndex < (int)groupCount; ++groupIndex)
                 {
-                    SHIP_PLAYER_HOLDER *groupHolder =
-                        (SHIP_PLAYER_HOLDER *)(dword)m_api->GetEntity(groupIds[groupIndex]);
+                    GAME_ENTITY *groupHolder = (GAME_ENTITY *)(dword)m_api->GetEntity(groupIds[groupIndex]);
                     if (groupHolder)
                     {
                         for (int groupEntryIndex = 0; groupEntryIndex < m_entryCount; ++groupEntryIndex)

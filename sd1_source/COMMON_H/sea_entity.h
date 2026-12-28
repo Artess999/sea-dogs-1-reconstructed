@@ -15,7 +15,7 @@ struct SEA_BLOCK
     dword i0;       // +0x00 vertex index
     dword i1;       // +0x04 vertex index
     dword i2;       // +0x08 vertex index
-    dword texture;  // +0x0C texture handle saved by SetSaved
+    long texture;   // +0x0C texture handle saved by SetSaved
 };
 
 // One flexible vertex (40 bytes) in the vertex array at +0x10180.
@@ -78,7 +78,7 @@ public:
     dword m_meshBlockCount;   // +0x38190
     dword unk_38194;          // +0x38194
     dword unk_38198;          // +0x38198
-    dword m_textureHandle;    // +0x3819C saved texture handle
+    long m_textureHandle;     // +0x3819C saved texture handle
     dword unk_381A0;          // +0x381A0
     dword unk_381A4;          // +0x381A4
     dword unk_381A8;          // +0x381A8

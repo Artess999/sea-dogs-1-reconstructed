@@ -156,8 +156,8 @@ DIALOG_TERMINAL::DIALOG_TERMINAL()
 
 DIALOG_TERMINAL::~DIALOG_TERMINAL()
 {
-    m_api->ReleaseFontPage((dword)m_font);
-    m_api->ReleaseFontPage((dword)m_fontShadow);
+    m_api->ReleaseFontPage(m_font);
+    m_api->ReleaseFontPage(m_fontShadow);
     if (m_popup > 0)
         VAPI_SEND_MESSAGE_OF(m_api)(m_api, 0x13, m_popup, m_id, g_strFormatLong, 1);
     m_api->SetupCursor(m_savedCursorMode, 0);
@@ -344,9 +344,9 @@ BOOL DIALOG_TERMINAL::Init(void *api_)
 
     delete fontsPath;
 
-    m_font = (long)m_api->LoadFontPage(m_fontName, TruncToDword(m_fontSize * m_scale * 0.71428573f), 0);
-    m_fontShadow = (long)m_api->LoadFontPage(m_fontName, TruncToDword(m_fontSize * m_scale * 0.71428573f), 4);
-    m_api->SetCurrentFontPage((dword)m_font);
+    m_font = m_api->LoadFontPage(m_fontName, TruncToDword(m_fontSize * m_scale * 0.71428573f), 0);
+    m_fontShadow = m_api->LoadFontPage(m_fontName, TruncToDword(m_fontSize * m_scale * 0.71428573f), 4);
+    m_api->SetCurrentFontPage(m_font);
     fontLineHeight = (int)m_api->GetFontHeight();
     m_lineHeight = (int)((float)fontLineHeight - (float)fontSizeDefault * m_scale);
 
@@ -386,7 +386,7 @@ BOOL DIALOG_TERMINAL::Init(void *api_)
     m_slide = (float)((double)m_screenH * 0.24 + 0.0);
     m_scrollUpHeld = 0;
     m_scrollDownHeld = 0;
-    m_api->SetCurrentFontPage((dword)m_font);
+    m_api->SetCurrentFontPage(m_font);
 
     g_path->ResolveKey(m_dtNextText, g_dtNext);
     int nextW = (int)m_api->MeasureCurrentText(m_dtNextText) + 8;
@@ -556,7 +556,7 @@ dword DIALOG_TERMINAL::Render(long a, long b)
         clip.top = m_screenH;
     if (clip.bottom > m_screenH)
         clip.bottom = m_screenH;
-    m_api->SetCurrentFontPage((dword)m_font);
+    m_api->SetCurrentFontPage(m_font);
     m_api->SetFontCacheClipRect(&clip);
 
     int lineHeight = m_lineHeight;
@@ -618,7 +618,7 @@ dword DIALOG_TERMINAL::Render(long a, long b)
         {
             m_showNext = 1;
             dword color = m_hoverNext ? g_colorOurSpeechActive : g_colorOurSpeechNormal;
-            m_api->SetCurrentFontPage((dword)m_font);
+            m_api->SetCurrentFontPage(m_font);
             m_api->SetFontCacheClipRect(0);
             m_api->SetFontColor(color, color >> 8, color >> 16);
             m_api->DrawCurrentPageText((dword)m_btnNext.left, TruncToDword(m_btnNext.top + m_slide), m_dtNextText);
@@ -629,7 +629,7 @@ dword DIALOG_TERMINAL::Render(long a, long b)
     {
         m_showPrev = 1;
         dword color = m_hoverPrev ? g_colorOurSpeechActive : g_colorOurSpeechNormal;
-        m_api->SetCurrentFontPage((dword)m_font);
+        m_api->SetCurrentFontPage(m_font);
         m_api->SetFontCacheClipRect(0);
         m_api->SetFontColor(color, color >> 8, color >> 16);
         m_api->DrawCurrentPageText((dword)m_btnPrev.left, TruncToDword(m_btnPrev.top + m_slide), m_dtPrevText);

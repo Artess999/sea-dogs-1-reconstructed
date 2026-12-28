@@ -669,12 +669,11 @@ void SHIP::OnWave(float value)
             {
                 for (int hitIndex = 0; hitIndex < hitRecordCount; ++hitIndex)
                 {
-                    SHIP_ENTITY *hitEntity = (SHIP_ENTITY *)(dword)m_api->GetEntity(hits[hitIndex].m_entityId);
+                    GAME_ENTITY *hitEntity = (GAME_ENTITY *)(dword)m_api->GetEntity(hits[hitIndex].m_entityId);
 
                     void *verts;
                     void *tris;
-                    m_renderService->GetTrack((dword)&verts, (dword)&tris, hitEntity->m_meshHandle,
-                                              hits[hitIndex].m_group);
+                    m_renderService->GetTrack((dword)&verts, (dword)&tris, hitEntity->m_handle, hits[hitIndex].m_group);
 
                     unsigned short *indices = (unsigned short *)tris;
                     int triangleIndex = (int)hits[hitIndex].m_triangle;

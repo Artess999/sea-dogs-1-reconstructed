@@ -41,7 +41,7 @@ struct ENGINE_GEOM_RAW_VERTEX
 
 struct ENGINE_GEOM_SUBRECORD
 {
-    dword m_textureIndex;  // +0x00
+    int m_textureIndex;    // +0x00
     dword m_unk[4];        // +0x04 .. +0x13
 };
 
@@ -169,8 +169,7 @@ int GEOMETRY::LoadFile(char *fname, long pos)
                 int k;
                 for (k = 0; k < materialArray[loopNum].m_subRecordCount; ++k)
                 {
-                    subRecordTable[loopNum][k].m_textureIndex =
-                        (dword)texTable[subRecordTable[loopNum][k].m_textureIndex];
+                    subRecordTable[loopNum][k].m_textureIndex = texTable[subRecordTable[loopNum][k].m_textureIndex];
                 }
             }
 
@@ -291,7 +290,7 @@ int GEOMETRY::LoadFile(char *fname, long pos)
                     memset(meshRef->m_zero54, 0, 0x40);
                     meshRef->m_unk_14 = meshHeader.m_unk_00;
                     meshRef->m_unk_10 = meshHeader.m_unk_10;
-                    meshRef->m_textureHandle = (dword)texTable[meshHeader.m_materialIndex];
+                    meshRef->m_textureHandle = texTable[meshHeader.m_materialIndex];
                     meshRef->m_vertexCount = meshHeader.m_vertexCount;
                     meshRef->m_indexCount = meshHeader.m_indexCount;
                     meshRef->m_skinCount = meshHeader.m_skinCount;

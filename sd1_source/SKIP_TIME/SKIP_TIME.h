@@ -302,7 +302,7 @@ public:
     float baseFov;                     // +0x352E8 (E+0x35544)
     float unk_35548;                   // +0x352EC
     int fadeState;                     // +0x352F0 (E+0x3554C)
-    dword texture;                     // +0x352F4
+    long texture;                      // +0x352F4
     float fadeTimer;                   // +0x352F8 (E+0x35554)
     byte unk_35558[0x10];              // +0x352FC .. +0x3530B
     dword unk_35568;                   // +0x3530C

@@ -24,7 +24,7 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
 MESSAGE_TERMINAL::~MESSAGE_TERMINAL()
 {
     if (m_font >= 0)
-        m_api->ReleaseFontPage((dword)m_font);
+        m_api->ReleaseFontPage(m_font);
 }
 
 BOOL MESSAGE_TERMINAL::Init(void *_API)
@@ -105,7 +105,7 @@ BOOL MESSAGE_TERMINAL::Init(void *_API)
             m_panel1.SetupTextured((long)texture, rc, m_renderService, uvA, base);
         }
 
-        m_font = (long)((VAPI *)m_api)->LoadFontPage("arial", 0x0A, 2);
+        m_font = ((VAPI *)m_api)->LoadFontPage("arial", 0x0A, 2);
 
         memset(m_textLines, 0, 0x300);
 

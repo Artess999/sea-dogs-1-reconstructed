@@ -40,7 +40,7 @@ struct RAIN_TRI
     dword vertex0;  // +0x00
     dword vertex1;  // +0x04
     dword vertex2;  // +0x08
-    dword texture;  // +0x0C
+    long texture;   // +0x0C
 };
 
 // Descriptor passed to SERVICE::DrawMesh.

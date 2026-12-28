@@ -75,8 +75,8 @@ dword WSPOPUP::InitResources()
     unk_A4 = -1;
     memset(&m_rect, 0, sizeof(m_rect));
 
-    m_font = (long)m_api->LoadFontPage(g_arialFont, 10, 2);
-    m_api->SetCurrentFontPage((dword)m_font);
+    m_font = m_api->LoadFontPage(g_arialFont, 10, 2);
+    m_api->SetCurrentFontPage(m_font);
     m_lineHeight = (long)m_api->GetFontHeight();
     return 1;
 }
@@ -149,7 +149,7 @@ void WSPOPUP::Draw()
     m_panel.SetRect(&panelRect);
     m_service->SetRenderState(RENDER_STATE_ZFUNC, RENDER_COMPARE_GREATEREQUAL);
 
-    m_api->SetCurrentFontPage((dword)m_font);
+    m_api->SetCurrentFontPage(m_font);
     m_api->SetFontCacheClipRect(&cameraView->m_rect);
 
     long halfTextHeight = m_count * m_lineHeight / 2;

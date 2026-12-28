@@ -135,7 +135,7 @@ int LoadGameWindow::RefreshFiles()
 
             char Buffer[256];
             sprintf(Buffer, g_strSavesSTga, m_saveFiles[m_count].name);
-            m_saveFiles[m_count].surface = (dword)LoadImageUncached(Buffer, g_loadPreviewPrefix);
+            m_saveFiles[m_count].surface = LoadImageUncached(Buffer, g_loadPreviewPrefix);
             sprintf(Buffer, g_strResourceSavesSTxt, m_saveFiles[m_count].name);
             FILE *file = fopen(Buffer, g_strRb);
             if (file)
@@ -415,11 +415,11 @@ void LoadGameWindow::RenderFiles()
             int y = m_iconsRect.top + (row - m_scrollBox->m_scrollPos) * m_iconRect.bottom;
             int x = m_iconsRect.left + col * m_iconRect.right;
 
-            if ((int)m_saveFiles[index].surface >= 0)
+            if (m_saveFiles[index].surface >= 0)
             {
                 rc = m_spriteRect;
                 OffsetRect(&rc, x, y);
-                DrawImageRect(m_screenSurface, (int)m_saveFiles[index].surface, &rc, 0);
+                DrawImageRect(m_screenSurface, m_saveFiles[index].surface, &rc, 0);
             }
             DrawImageAt(m_screenSurface, m_icons[index != m_selected], x, y, 1);
 

@@ -64,7 +64,7 @@ byte CBoarding::Init(PLAYER *RealPlayer, PLAYER *RivalPlayer)
         cameraDesc.m_rect.right = (dword)m_screenW;
         cameraDesc.m_rect.bottom = (dword)m_screenH;
         cameraDesc.m_entityA = (dword)m_id;
-        m_viewId = (int)m_api->AddCamera(&cameraDesc);
+        m_viewId = m_api->AddCamera(&cameraDesc);
         m_api->SetupCursor(2, 0);
         m_api->SetWatcher(1, m_id, 0);
         m_camera.SetAngles(0.7f, 2.97f);
@@ -129,7 +129,7 @@ byte CBoarding::Init(PLAYER *RealPlayer, PLAYER *RivalPlayer)
             realPower = 1.0f;
         m_ratio = (int)((float)RivalPlayer->m_ship.m_hullMax * rivalPower / realPower);
 
-        m_texBlood = (dword)m_api->CreateEntityDefault(g_strBlood, 16, 0);
+        m_texBlood = m_api->CreateEntityDefault(g_strBlood, 16, 0);
 
         layerPtr = (BRD_VIEW_STATE *)m_renderService->GetLayerData();
         if (layerPtr)
@@ -167,7 +167,7 @@ byte CBoarding::Init(PLAYER *RealPlayer, PLAYER *RivalPlayer)
                     layerPtr->unk_10 = 0x3E4CCCCD;
                     layerPtr->unk_14 = 0x3E4CCCCD;
                     layerPtr->unk_18 = 0x3E99999A;
-                    m_texLight = (dword)m_api->CreateEntityDefault(g_strMakeLight, 10, 0);
+                    m_texLight = m_api->CreateEntityDefault(g_strMakeLight, 10, 0);
                     lightEnt = (GAME_ENTITY *)m_api->GetEntity(m_modelId);
                     if (lightEnt && lightEnt->m_handle >= 0)
                         (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 14, m_texLight, 0, g_strL_3, lightEnt->m_handle);

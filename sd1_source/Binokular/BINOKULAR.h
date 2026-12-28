@@ -31,7 +31,7 @@ public:
     dword m_ready;                   // +0x08C
     TEXTURED_SPRITE_FACE m_face[4];  // +0x090 .. +0x10F
     TEXTURED_SPRITE_FACE m_copy;     // +0x110 .. +0x12F
-    dword m_texture;                 // +0x130
+    long m_texture;                  // +0x130
 };
 
 #endif

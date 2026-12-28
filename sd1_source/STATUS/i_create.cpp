@@ -119,7 +119,7 @@ int __fastcall STATUS_CreateText(const char *app, const char *key, int surface, 
     if (!desc)
         return 0;
     memset(desc, 0, 0x1D0);
-    desc->m_surfaces[0] = (int)0xFFFFFB2E;
+    desc->m_surfaces[0] = -1234;
     value = g_path->GetString(app, key);
     if (!strlen(value))
         return 0;

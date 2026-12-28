@@ -141,11 +141,11 @@ BOOL NAVIGATOR::Init(void *api)
     m_map.m_classCount = m_idf.m_recordCount;
     if (m_map.m_classCount >= 32)
         m_map.m_classCount = 32;
-    m_map.m_gunsStatusTexture = (int)m_renderService->LoadTextureResource((dword)g_gunsStatusTexturePath);
-    m_map.m_gunsInfoTexture = (int)m_renderService->LoadTextureResource((dword)g_gunsInfoTexturePath);
-    m_map.m_selectTexture = (int)m_renderService->LoadTextureResource((dword)g_selectTexturePath);
-    m_map.m_enemySelectTexture = (int)m_renderService->LoadTextureResource((dword)g_enemySelectTexturePath);
-    m_map.m_objectLandTexture = (int)m_renderService->LoadTextureResource((dword)g_objectLandTexturePath);
+    m_map.m_gunsStatusTexture = m_renderService->LoadTextureResource((dword)g_gunsStatusTexturePath);
+    m_map.m_gunsInfoTexture = m_renderService->LoadTextureResource((dword)g_gunsInfoTexturePath);
+    m_map.m_selectTexture = m_renderService->LoadTextureResource((dword)g_selectTexturePath);
+    m_map.m_enemySelectTexture = m_renderService->LoadTextureResource((dword)g_enemySelectTexturePath);
+    m_map.m_objectLandTexture = m_renderService->LoadTextureResource((dword)g_objectLandTexturePath);
     for (i = 0; i < m_map.m_classCount; ++i)
     {
         const char *music = m_idf.FindField(i, g_fieldMusic);
@@ -153,9 +153,9 @@ BOOL NAVIGATOR::Init(void *api)
             strcpy(m_world.m_musicNames[i], music);
         const char *color = m_idf.FindField(i, g_fieldColor);
         if (color)
-            m_map.m_classTextures[i] = (int)m_renderService->LoadTextureResource((dword)color);
+            m_map.m_classTextures[i] = m_renderService->LoadTextureResource((dword)color);
         else
-            m_map.m_classTextures[i] = (int)m_renderService->LoadTextureResource((dword)g_checkerTexturePath);
+            m_map.m_classTextures[i] = m_renderService->LoadTextureResource((dword)g_checkerTexturePath);
     }
     m_idf.Close();
 
@@ -192,8 +192,8 @@ BOOL NAVIGATOR::Init(void *api)
         m_map.m_panelBars[i].m_v1 = 0.0f;
         m_map.m_panelBars[i].m_u1 = 1.0f;
     }
-    m_map.m_compassGearTextureA = (int)m_renderService->LoadTextureResource((dword)g_compassGearTextureAPath);
-    m_map.m_compassGearTextureB = (int)m_renderService->LoadTextureResource((dword)g_compassGearTextureBPath);
+    m_map.m_compassGearTextureA = m_renderService->LoadTextureResource((dword)g_compassGearTextureAPath);
+    m_map.m_compassGearTextureB = m_renderService->LoadTextureResource((dword)g_compassGearTextureBPath);
     m_map.m_compassRadius = 63.0f;
     for (i = 0; i < 28; ++i)
     {
@@ -225,7 +225,7 @@ BOOL NAVIGATOR::Init(void *api)
     }
     g_babaTopTexture = (int)m_renderService->LoadTextureResource((dword)g_babaTopTexturePath);
     g_babaBottomTexture = (int)m_renderService->LoadTextureResource((dword)g_babaBottomTexturePath);
-    m_map.m_windTexture = (int)m_renderService->LoadTextureResource((dword)g_windTexturePath);
+    m_map.m_windTexture = m_renderService->LoadTextureResource((dword)g_windTexturePath);
     {
         const float us[4] = {0.0f, 1.0f, 1.0f, 0.0f};
         const float vs[4] = {0.0f, 0.0f, 1.0f, 1.0f};
@@ -310,7 +310,7 @@ BOOL NAVIGATOR::Init(void *api)
         m_map.m_damageLayout.m_levels[2].m_top = dheight * heightStep + y3;
         m_map.m_damageLayout.m_levels[2].m_uvLeft = uvRight + dheight;
     }
-    m_map.m_whiteTexture = (int)m_renderService->LoadTextureResource((dword)g_whiteTexturePath);
+    m_map.m_whiteTexture = m_renderService->LoadTextureResource((dword)g_whiteTexturePath);
     {
         record = m_idf.FindKey(g_cannonSideSection);
         const char *text = m_idf.FindField(record, g_fieldCannonCoordinates);
@@ -434,14 +434,14 @@ BOOL NAVIGATOR::Init(void *api)
         record = m_idf.FindKey(g_mainButtonSection);
         const char *text = m_idf.FindField(record, g_fieldMapButtonTexture);
         if (text)
-            m_ui.m_mapButtonTexture = (int)m_renderService->LoadTextureResource((dword)text);
+            m_ui.m_mapButtonTexture = m_renderService->LoadTextureResource((dword)text);
         text = m_idf.FindField(record, g_fieldCityButtonTexture);
         if (text)
-            m_ui.m_cityButtonTexture = (int)m_renderService->LoadTextureResource((dword)text);
+            m_ui.m_cityButtonTexture = m_renderService->LoadTextureResource((dword)text);
         text = m_idf.FindField(record, g_fieldBoardButtonTexture);
         if (text)
-            m_ui.m_boardButtonTexture = (int)m_renderService->LoadTextureResource((dword)text);
-        m_ui.m_assaultButtonTexture = (int)m_renderService->LoadTextureResource((dword)g_assaultButtonTexturePath);
+            m_ui.m_boardButtonTexture = m_renderService->LoadTextureResource((dword)text);
+        m_ui.m_assaultButtonTexture = m_renderService->LoadTextureResource((dword)g_assaultButtonTexturePath);
         m_ui.m_mainButtonU0 = 0.0f;
         m_ui.m_mainButtonU1 = 1.0f;
         m_ui.m_mainButtonV1 = 0.0f;
@@ -527,7 +527,7 @@ BOOL NAVIGATOR::Init(void *api)
     m_map.m_trackTargets = 1;
     m_map.m_trackedTargetId = -1;
     wsprintfA(m_map.m_speedText, g_unknownSpeedText);
-    m_map.m_font = (int)m_api->LoadFontPage(g_fontNameArial, 8, 0);
+    m_map.m_font = m_api->LoadFontPage(g_fontNameArial, 8, 0);
     memset(&m_ui.m_camX, 0, sizeof(float) * 3);
     return 1;
 }
@@ -1094,7 +1094,7 @@ long NAVIGATOR::Realize(dword, long viewIndex)
                     yOffsets[2] = 24.0f;
                     for (i = 1; i < 4; ++i)
                     {
-                        m_api->SetCurrentFontPage((dword)m_map.m_font);
+                        m_api->SetCurrentFontPage(m_map.m_font);
                         sprintf(buffer, g_formatDecimalInt, m_ui.m_currentShip->m_borts[i].m_count);
                         x = panelLeft + xOffsets[i - 1] + 2.0f;
                         textWidth = (int)(float)m_api->MeasureCurrentText(buffer);
@@ -1219,7 +1219,7 @@ long NAVIGATOR::Realize(dword, long viewIndex)
             m_renderService->DrawProjectedTriangles((dword)&m_map.m_verts[3], (dword)m_map.m_compassGearTextureB);
             if (m_map.m_coordinator)
             {
-                m_api->SetCurrentFontPage((dword)m_map.m_font);
+                m_api->SetCurrentFontPage(m_map.m_font);
                 float windSpeed = m_map.m_coordinator->GetFloat(0);
                 sprintf(m_map.m_speedText, g_formatSpeedFloat, current ? current->m_state.m_speed.z * 33.0f : -1.0f);
                 sprintf(m_map.m_windSpeedText, g_formatWindSpeedFloat, windSpeed * 12.0f);

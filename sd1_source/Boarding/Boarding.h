@@ -181,10 +181,10 @@ public:
     VAPI *m_api;                // +0x04
     SERVICE *m_service;         // +0x08
     PLAYER *m_player;           // +0x0C
-    dword m_texBg;              // +0x10
-    dword m_texMask;            // +0x14
-    dword m_font;               // +0x18
-    dword m_texEnergy;          // +0x1C
+    long m_texBg;               // +0x10
+    long m_texMask;             // +0x14
+    long m_font;                // +0x18
+    long m_texEnergy;           // +0x1C
     TEXTURED_FACE m_panelFaces[4];   // +0x20 .. +0x9F
     TEXTURED_FACE m_shadowFaces[4];  // +0xA0 .. +0x11F
     TEXTURED_FACE m_healthFaces[4];  // +0x120 .. +0x19F
@@ -393,13 +393,13 @@ public:
     KEY_TABLE *m_keyTable;            // +0x168
     int m_screenW;                    // +0x16C
     int m_screenH;                    // +0x170
-    dword m_texBlood;                 // +0x174
-    int m_modelId;                    // +0x178
+    long m_texBlood;                  // +0x174
+    long m_modelId;                   // +0x178
     int m_modelLeft;                  // +0x17C
     int m_modelRight;                 // +0x180
-    dword m_texShadow1;               // +0x184
-    dword m_texShadow2;               // +0x188
-    int m_viewId;                     // +0x18C
+    long m_texShadow1;                // +0x184
+    long m_texShadow2;                // +0x188
+    long m_viewId;                    // +0x18C
     CBOARDING_CAMERA m_camera;        // +0x190 .. +0x1A7
     CBOARDING_HOOK *m_hookLeft;       // +0x1A8
     CBOARDING_HOOK *m_hookRight;      // +0x1AC
@@ -429,7 +429,7 @@ public:
     byte pad_7EA[2];                  // +0x7EA .. +0x7EB
     int m_introTimer;                 // +0x7EC
     float m_lightScale;               // +0x7F0
-    dword m_texLight;                 // +0x7F4
+    long m_texLight;                  // +0x7F4
     int m_lightTimer;                 // +0x7F8
     byte m_fort;                      // +0x7FC
     byte m_movieStarted;              // +0x7FD
@@ -437,7 +437,7 @@ public:
     char m_endAction[0x20];           // +0x81E .. +0x83D
     char pad_83E[2];                  // +0x83E .. +0x83F
     int m_ratio;                      // +0x840
-    dword m_texShader;                // +0x844
+    long m_texShader;                 // +0x844
     byte m_hitEnabled;                // +0x848
     byte pad_849[3];                  // +0x849 .. +0x84B
     int m_hitTimer;                   // +0x84C

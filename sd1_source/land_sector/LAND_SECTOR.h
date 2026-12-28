@@ -159,11 +159,11 @@ public:
     RECT m_rect;                    // +0x520C .. +0x521B
     int m_screenW;                  // +0x521C
     int m_screenH;                  // +0x5220
-    dword m_activeModelId;          // +0x5224
-    dword m_primaryModelId;         // +0x5228
+    long m_activeModelId;           // +0x5224
+    long m_primaryModelId;          // +0x5228
     int m_playerSpawned;            // +0x522C
     int m_exitPopupActive;          // +0x5230
-    int m_targetEntityId;           // +0x5234
+    long m_targetEntityId;          // +0x5234
     char m_locationName[0x32];      // +0x5238 .. +0x5269
     char m_selectedName[0x1E];      // +0x526A .. +0x5287
     int m_displayedTargetId;        // +0x5288

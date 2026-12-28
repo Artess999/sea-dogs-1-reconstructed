@@ -246,8 +246,8 @@ void KeyControlsWindow::SelectItem(int group, int item, int highlight)
                 rc.right = (int)(g_controlsHalfWidth * g_uiScaleX);
                 rc.top = oldEntry->rect.top;
                 rc.bottom = oldEntry->rect.bottom + 1;
-                DrawImageRectOffset((int)m_groups[m_selectedGroup].surface, (int)m_overlaySurface, &rc, 0, 0, 0);
-                MenuDrawText(g_menuFont, oldEntry->fontName, oldEntry->fontSize, (int)m_groups[m_selectedGroup].surface,
+                DrawImageRectOffset(m_groups[m_selectedGroup].surface, m_overlaySurface, &rc, 0, 0, 0);
+                MenuDrawText(g_menuFont, oldEntry->fontName, oldEntry->fontSize, m_groups[m_selectedGroup].surface,
                              oldEntry->x, oldEntry->y, oldEntry->flags, 0, oldEntry->color, oldEntry->text);
             }
         }
@@ -255,9 +255,9 @@ void KeyControlsWindow::SelectItem(int group, int item, int highlight)
 
     if (entry && entry->keyIndex >= 0)
     {
-        MenuDrawText(g_menuFont, entry->fontName, entry->fontSize, (int)m_groups[group].surface, entry->x + 1,
-                     entry->y + 1, entry->flags, 0, 0x80808, entry->text);
-        MenuDrawText(g_menuFont, entry->fontName, entry->fontSize, (int)m_groups[group].surface, entry->x, entry->y,
+        MenuDrawText(g_menuFont, entry->fontName, entry->fontSize, m_groups[group].surface, entry->x + 1, entry->y + 1,
+                     entry->flags, 0, 0x80808, entry->text);
+        MenuDrawText(g_menuFont, entry->fontName, entry->fontSize, m_groups[group].surface, entry->x, entry->y,
                      entry->flags, 0, highlight ? 0xFF08FF : 0x8FF08, entry->text);
     }
 
@@ -330,14 +330,14 @@ void KeyControlsWindow::RenderItem(int group, int item)
         rc.right = (int)(g_controlsWidth * scaleX);
         rc.top = entry->rect.top;
         rc.bottom = entry->rect.bottom + 1;
-        DrawImageRectOffset((int)m_groups[group].surface, (int)m_overlaySurface, &rc, 0, 0, 0);
+        DrawImageRectOffset(m_groups[group].surface, m_overlaySurface, &rc, 0, 0, 0);
 
         if (strlen(Buffer))
         {
-            MenuDrawText(g_menuFont, entry->fontName, entry->fontSize, (int)m_groups[group].surface,
+            MenuDrawText(g_menuFont, entry->fontName, entry->fontSize, m_groups[group].surface,
                          (int)((g_keyColumnOffset * g_uiScaleX + (double)entry->x) + g_oneFloat), entry->y + 1, 0, 0,
                          0x80808, Buffer);
-            MenuDrawText(g_menuFont, entry->fontName, entry->fontSize, (int)m_groups[group].surface,
+            MenuDrawText(g_menuFont, entry->fontName, entry->fontSize, m_groups[group].surface,
                          (int)(g_keyColumnOffset * g_uiScaleX + (double)entry->x), entry->y, 0, 0, 0xFFFFFF, Buffer);
         }
     }
@@ -662,8 +662,8 @@ void __fastcall KeyControlsButtonNotify(CButton *button, KeyControlsWindow *wind
     button->m_dragStep = 0;
 
     DrawImageClippedToSurface(window->m_screenSurface, window->m_backgroundSurface, &button->m_rect, 0, 0, 0);
-    DrawImageAt(window->m_screenSurface, (int)window->m_buttonSlots[button->m_id].m_surfaces[state],
-                button->m_rect.left, button->m_rect.top, 1);
+    DrawImageAt(window->m_screenSurface, window->m_buttonSlots[button->m_id].m_surfaces[state], button->m_rect.left,
+                button->m_rect.top, 1);
 
     if (pressed || dragStep > 0)
     {

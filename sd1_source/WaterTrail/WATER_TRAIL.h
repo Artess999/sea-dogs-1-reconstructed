@@ -109,7 +109,7 @@ struct TRAIL_INDEX
     dword i0;       // +0x00
     dword i1;       // +0x04
     dword i2;       // +0x08
-    dword texture;  // +0x0C
+    long texture;   // +0x0C
 };
 
 struct TRAIL_RENDER_DESC

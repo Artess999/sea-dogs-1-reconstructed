@@ -102,14 +102,14 @@ int __fastcall TWN_ParseFormat(const char *app, const char *key, int surface, vo
     const char *layout;
     const char *found;
     const char *rest;
-    dword oldSurface;
+    int oldSurface;
     UI_FORMAT_BLOCK *formatDesc;
 
     if (!out)
         return 0;
     formatDesc = reinterpret_cast<UI_FORMAT_BLOCK *>(out);
     memset(formatDesc, 0, 0x1D0);
-    formatDesc->surfaces[0] = (dword)-1234;
+    formatDesc->surfaces[0] = -1234;
 
     layout = g_townPath->GetKey(app, key);
     if (!strlen(layout))
@@ -129,7 +129,7 @@ int __fastcall TWN_ParseFormat(const char *app, const char *key, int surface, vo
     {
         TWN_SplitToken(found, fileName, g_textFileQuote);
         image = TWN_LoadImage(fileName, g_pathPrefix);
-        formatDesc->surfaces[0] = (dword)image;
+        formatDesc->surfaces[0] = image;
         g_api2d->GetSpriteRect((dword)image, &imageRect);
         hasImage = 1;
     }
@@ -176,7 +176,7 @@ int __fastcall TWN_ParseFormat(const char *app, const char *key, int surface, vo
             rc = imageRect;
             TWN_LayoutPositions(layout, &rc, &formatDesc->x, &formatDesc->y);
             OffsetRect(&rc, formatDesc->x, formatDesc->y);
-            TWN_BlitRect(surface, (int)formatDesc->surfaces[0], &rc, 1);
+            TWN_BlitRect(surface, formatDesc->surfaces[0], &rc, 1);
         }
     }
     else if (!strlen(formatDesc->head.text))
@@ -190,14 +190,13 @@ int __fastcall TWN_ParseFormat(const char *app, const char *key, int surface, vo
     if (strlen(formatDesc->head.text))
     {
         newSurface = TWN_CreateSurface(&rc);
-        formatDesc->surfaces[0] = (dword)newSurface;
+        formatDesc->surfaces[0] = newSurface;
         if (hasImage)
-            TWN_BlitImage(newSurface, (int)oldSurface, 0, 0, 0);
+            TWN_BlitImage(newSurface, oldSurface, 0, 0, 0);
     }
     OffsetRect(&rc, formatDesc->x, formatDesc->y);
 
-    TWN_DrawText(g_townFont, fontName, fontSize, (int)formatDesc->surfaces[0], 0, 0, 0, 0, color,
-                 formatDesc->head.text);
+    TWN_DrawText(g_townFont, fontName, fontSize, formatDesc->surfaces[0], 0, 0, 0, 0, color, formatDesc->head.text);
     if (surface >= 0)
     {
         TWN_DrawText(g_townFont, fontName, fontSize, surface, formatDesc->x, formatDesc->y, 0, 0, color,
@@ -492,7 +491,7 @@ int __fastcall TWN_CreateButton(const char *app, const char *key, int surface, i
     const char *found;
     const char *rest;
     const char *suffix;
-    dword *surfaceSlot;
+    int *surfaceSlot;
     int count;
     int i;
     CButton *widget;
@@ -543,7 +542,7 @@ int __fastcall TWN_CreateButton(const char *app, const char *key, int surface, i
                 {
                     g_api2d->GetSpriteRect((dword)image, &imageRect);
                     stateSurface = TWN_CreateSurface(&imageRect);
-                    *surfaceSlot = (dword)stateSurface;
+                    *surfaceSlot = stateSurface;
                     TWN_BlitImage(stateSurface, image, 0, 0, 0);
                 }
                 ++surfaceSlot;
@@ -661,20 +660,20 @@ int __fastcall TWN_CreateButton(const char *app, const char *key, int surface, i
         if (!strlen(fileName))
         {
             stateSurface = TWN_CreateSurface(&localRect);
-            formatDesc->surfaces[count] = (dword)stateSurface;
+            formatDesc->surfaces[count] = stateSurface;
             TWN_BlitRects(stateSurface, surface, &localRect, &rc, 0);
         }
         if (strlen(formatDesc->head.button.caption))
         {
-            TWN_DrawText(g_townFont, fontName, fontSize, (int)formatDesc->surfaces[count],
+            TWN_DrawText(g_townFont, fontName, fontSize, formatDesc->surfaces[count],
                          (int)((localRect.right - localRect.left) / 2),
                          (int)((localRect.bottom - localRect.top) / 2 + 1), 5, 0, colors[count],
                          formatDesc->head.button.caption);
         }
         if (formatDesc->type >= 0)
         {
-            TWN_FillRect((int)formatDesc->surfaces[count], formatDesc->type, localRect.left, localRect.top,
-                         localRect.right, localRect.bottom, 0);
+            TWN_FillRect(formatDesc->surfaces[count], formatDesc->type, localRect.left, localRect.top, localRect.right,
+                         localRect.bottom, 0);
         }
     }
 

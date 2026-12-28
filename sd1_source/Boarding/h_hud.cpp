@@ -27,9 +27,9 @@ byte CBOARDING_HUD::Setup(VAPI *api, SERVICE *service, PLAYER *player, float x, 
     m_service = service;
     m_player = player;
 
-    m_texBg = (dword)m_service->LoadTextureResource((dword)(isLeft ? g_strBoardingBrdLeftTf : g_strBoardingBrdRightTf));
-    m_texMask = (dword)m_service->LoadTextureResource((dword)g_strBoardingBrdMaskTf);
-    m_texEnergy = (dword)m_service->LoadTextureResource((dword)g_strBoardingEngybrTf);
+    m_texBg = m_service->LoadTextureResource((dword)(isLeft ? g_strBoardingBrdLeftTf : g_strBoardingBrdRightTf));
+    m_texMask = m_service->LoadTextureResource((dword)g_strBoardingBrdMaskTf);
+    m_texEnergy = m_service->LoadTextureResource((dword)g_strBoardingEngybrTf);
     m_font = m_api->LoadFont(g_strFontsFont10hTf, g_strFontsFont10hTff);
     if (m_font == INVALID_FONT || m_texBg == INVALID_TEXTURE)
         return 0;

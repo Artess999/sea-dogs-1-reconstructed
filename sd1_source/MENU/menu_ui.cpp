@@ -149,7 +149,7 @@ int __fastcall ParseTextFormatSlot(const char *app, const char *key, int surface
     int textWidth;
     int textHeight;
     int newSurface;
-    dword oldSurface;
+    int oldSurface;
     RECT rc;
     RECT textRect;
     RECT imageRect;
@@ -163,7 +163,7 @@ int __fastcall ParseTextFormatSlot(const char *app, const char *key, int surface
     if (!formatBlock)
         return 0;
     memset(formatBlock, 0, 0x1D0);
-    formatBlock->surfaces[0] = (dword)-1234;
+    formatBlock->surfaces[0] = -1234;
     layout = g_menuPath->GetKey(app, key);
     if (!strlen(layout))
         return 0;
@@ -186,7 +186,7 @@ int __fastcall ParseTextFormatSlot(const char *app, const char *key, int surface
     {
         CopyToken(found, fileName, g_strQuote);
         newSurface = LoadImageCached(fileName, g_pathPrefix);
-        formatBlock->surfaces[0] = (dword)newSurface;
+        formatBlock->surfaces[0] = newSurface;
         g_api2d->GetSpriteRect((dword)newSurface, &imageRect);
         hasImage = 1;
     }
@@ -233,7 +233,7 @@ int __fastcall ParseTextFormatSlot(const char *app, const char *key, int surface
             rc = imageRect;
             ParseLayoutPosition(layout, &rc, &formatBlock->x, &formatBlock->y);
             OffsetRect(&rc, formatBlock->x, formatBlock->y);
-            DrawImageRect(surface, (int)formatBlock->surfaces[0], &rc, 1);
+            DrawImageRect(surface, formatBlock->surfaces[0], &rc, 1);
         }
     }
     else if (!strlen(formatBlock->head.text))
@@ -247,14 +247,13 @@ int __fastcall ParseTextFormatSlot(const char *app, const char *key, int surface
     if (strlen(formatBlock->head.text))
     {
         newSurface = CreateTrackedSurface(&rc);
-        formatBlock->surfaces[0] = (dword)newSurface;
+        formatBlock->surfaces[0] = newSurface;
         if (hasImage)
-            DrawImageAt(newSurface, (int)oldSurface, 0, 0, 0);
+            DrawImageAt(newSurface, oldSurface, 0, 0, 0);
     }
     OffsetRect(&rc, formatBlock->x, formatBlock->y);
 
-    MenuDrawText(g_menuFont, fontName, fontSize, (int)formatBlock->surfaces[0], 0, 0, 0, 0, color,
-                 formatBlock->head.text);
+    MenuDrawText(g_menuFont, fontName, fontSize, formatBlock->surfaces[0], 0, 0, 0, 0, color, formatBlock->head.text);
     if (surface >= 0)
     {
         MenuDrawText(g_menuFont, fontName, fontSize, surface, formatBlock->x, formatBlock->y, 0, 0, color,
@@ -571,7 +570,7 @@ int __fastcall CreateLayoutButton(const char *app, const char *key, int surface,
     const char *found;
     const char *rest;
     const char *suffix;
-    dword *surfaceSlot;
+    int *surfaceSlot;
     int count;
     int i;
     CButton *widget;
@@ -625,7 +624,7 @@ int __fastcall CreateLayoutButton(const char *app, const char *key, int surface,
                 {
                     g_api2d->GetSpriteRect((dword)image, &imageRect);
                     newSurface = CreateTrackedSurface(&imageRect);
-                    *surfaceSlot = (dword)newSurface;
+                    *surfaceSlot = newSurface;
                     DrawImageAt(newSurface, image, 0, 0, 0);
                 }
                 ++surfaceSlot;
@@ -743,19 +742,19 @@ int __fastcall CreateLayoutButton(const char *app, const char *key, int surface,
         if (!strlen(fileName))
         {
             newSurface = CreateTrackedSurface(&localRect);
-            formatBlock->surfaces[count] = (dword)newSurface;
+            formatBlock->surfaces[count] = newSurface;
             BlitClipped(newSurface, surface, &localRect, &rc, 0);
         }
         if (strlen(formatBlock->head.button.caption))
         {
-            MenuDrawText(g_menuFont, fontName, fontSize, (int)formatBlock->surfaces[count],
+            MenuDrawText(g_menuFont, fontName, fontSize, formatBlock->surfaces[count],
                          (int)((localRect.right - localRect.left) / 2),
                          (int)((localRect.bottom - localRect.top) / 2 + 1), 5, 0, colors[count],
                          formatBlock->head.button.caption);
         }
         if (formatBlock->type >= 0)
         {
-            FillScaledRect((int)formatBlock->surfaces[count], formatBlock->type, localRect.left, localRect.top,
+            FillScaledRect(formatBlock->surfaces[count], formatBlock->type, localRect.left, localRect.top,
                            localRect.right, localRect.bottom, 0);
         }
     }

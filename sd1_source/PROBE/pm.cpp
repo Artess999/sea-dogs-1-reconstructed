@@ -33,7 +33,7 @@ struct LAYOUT
     dword m_flags;
     long m_width;
     long m_height;
-    dword m_texture;
+    long m_texture;
     RECT_F m_rect;
     RECT_F m_fillRect;
     dword unk_1D8;

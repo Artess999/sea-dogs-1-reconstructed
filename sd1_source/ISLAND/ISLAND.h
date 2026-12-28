@@ -120,7 +120,7 @@ public:
     char m_modelsID[0x104];        // +0x270 .. +0x373
     ISLAND_MODEL *m_models;        // +0x374
     int m_modelCount;              // +0x378
-    int m_mainModelId;             // +0x37C
+    long m_mainModelId;            // +0x37C
     dword unk_380;                 // +0x380
     dword m_notifyDataA;           // +0x384
     dword m_notifyDataB;           // +0x388

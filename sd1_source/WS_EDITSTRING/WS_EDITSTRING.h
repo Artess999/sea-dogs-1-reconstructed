@@ -45,7 +45,7 @@ public:
     char m_text[0x1000];  // +0x08C .. +0x108B
     long m_scroll;        // +0x108C
     long m_cursor;        // +0x1090
-    dword m_font;         // +0x1094
+    long m_font;          // +0x1094
     long m_inputMode;     // +0x1098
     long m_limit;         // +0x109C
     long m_caretOn;       // +0x10A0

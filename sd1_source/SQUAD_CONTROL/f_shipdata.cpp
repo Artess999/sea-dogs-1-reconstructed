@@ -11,8 +11,8 @@ SQC_SHIP_DATA::SQC_SHIP_DATA()
 
 SQC_SHIP_DATA::~SQC_SHIP_DATA()
 {
-    if ((int)m_font > 0)
-        m_api->ReleaseFontPage((dword)m_font);
+    if (m_font > 0)
+        m_api->ReleaseFontPage(m_font);
 }
 
 int SQC_SHIP_DATA::Init(PLAYER *ship, SERVICE *service, VAPI *api)
@@ -121,7 +121,7 @@ int SQC_SHIP_DATA::Init(PLAYER *ship, SERVICE *service, VAPI *api)
 
 int SQC_SHIP_DATA::Draw(RECT *rc)
 {
-    m_api->SetCurrentFontPage((dword)m_font);
+    m_api->SetCurrentFontPage(m_font);
     if (m_ship)
     {
         if (unk_330)

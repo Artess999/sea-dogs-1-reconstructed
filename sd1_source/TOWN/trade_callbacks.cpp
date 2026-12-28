@@ -17,8 +17,7 @@ void __fastcall TwnTradeButtonNotify(CButton *button, TWN_TRADE *trade)
     button->m_dragStep = 0;
     button->m_result = 0;
 
-    TWN_BlitImage(trade->m_screenSurface,
-                  static_cast<int>(reinterpret_cast<UI_BUTTON_STATE *>(button)->surfaces[button->m_state]),
+    TWN_BlitImage(trade->m_screenSurface, reinterpret_cast<UI_BUTTON_STATE *>(button)->surfaces[button->m_state],
                   button->m_rect.left, button->m_rect.top, 1);
 
     if (button->m_state == 1)

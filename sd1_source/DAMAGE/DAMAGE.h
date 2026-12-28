@@ -39,7 +39,7 @@ struct DAMAGE_SET
     dword m_vertex0;  // +0x00
     dword m_vertex1;  // +0x04
     dword m_vertex2;  // +0x08
-    dword m_texture;  // +0x0C
+    long m_texture;   // +0x0C
 };
 
 // One active stain slot (0x14 bytes) at +0xA08.

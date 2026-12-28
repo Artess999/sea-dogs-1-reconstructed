@@ -120,14 +120,14 @@ int __fastcall MapParseFormat(const char *app, const char *key, int surface, voi
     const char *layout;
     const char *found;
     const char *rest;
-    dword oldSurface;
+    int oldSurface;
     UI_FORMAT_BLOCK *formatBlock;
 
     if (!out)
         return 0;
     formatBlock = (UI_FORMAT_BLOCK *)out;
     memset(formatBlock, 0, 0x1D0);
-    formatBlock->surfaces[0] = (dword)-1234;
+    formatBlock->surfaces[0] = -1234;
 
     layout = g_path->GetKey(app, key);
     if (!strlen(layout))
@@ -151,7 +151,7 @@ int __fastcall MapParseFormat(const char *app, const char *key, int surface, voi
     {
         MapSplitToken(found, fileName, g_formatFileQuote);
         image = MapLoadImage(fileName, ReturnedString);
-        formatBlock->surfaces[0] = (dword)image;
+        formatBlock->surfaces[0] = image;
         g_api2d->GetSpriteRect((dword)image, &imageRect);
         hasImage = 1;
     }
@@ -198,7 +198,7 @@ int __fastcall MapParseFormat(const char *app, const char *key, int surface, voi
             rc = imageRect;
             MapLayoutPositions(layout, &rc, &formatBlock->x, &formatBlock->y);
             OffsetRect(&rc, formatBlock->x, formatBlock->y);
-            MapBlitRect(surface, (int)formatBlock->surfaces[0], &rc, 1);
+            MapBlitRect(surface, formatBlock->surfaces[0], &rc, 1);
         }
     }
     else if (!strlen(formatBlock->head.text))
@@ -212,13 +212,13 @@ int __fastcall MapParseFormat(const char *app, const char *key, int surface, voi
     if (strlen(formatBlock->head.text))
     {
         newSurface = MapCreateSurface(&rc);
-        formatBlock->surfaces[0] = (dword)newSurface;
+        formatBlock->surfaces[0] = newSurface;
         if (hasImage)
-            MapBlitImage(newSurface, (int)oldSurface, 0, 0, 0);
+            MapBlitImage(newSurface, oldSurface, 0, 0, 0);
     }
     OffsetRect(&rc, formatBlock->x, formatBlock->y);
 
-    MapDrawText(g_font, fontName, fontSize, (int)formatBlock->surfaces[0], 0, 0, 0, 0, color, formatBlock->head.text);
+    MapDrawText(g_font, fontName, fontSize, formatBlock->surfaces[0], 0, 0, 0, 0, color, formatBlock->head.text);
     if (surface >= 0)
     {
         MapDrawText(g_font, fontName, fontSize, surface, formatBlock->x, formatBlock->y, 0, 0, color,
@@ -367,7 +367,7 @@ int __fastcall MapCreateButton(const char *app, const char *key, int surface, in
     const char *found;
     const char *rest;
     const char *suffix;
-    dword *surfaceSlot;
+    int *surfaceSlot;
     int count;
     int i;
     CButton *widget;
@@ -422,7 +422,7 @@ int __fastcall MapCreateButton(const char *app, const char *key, int surface, in
                 {
                     g_api2d->GetSpriteRect((dword)image, &imageRect);
                     stateSurface = MapCreateSurface(&imageRect);
-                    *surfaceSlot = (dword)stateSurface;
+                    *surfaceSlot = stateSurface;
                     MapBlitImage(stateSurface, image, 0, 0, 0);
                 }
                 ++surfaceSlot;
@@ -540,20 +540,20 @@ int __fastcall MapCreateButton(const char *app, const char *key, int surface, in
         if (!strlen(fileName))
         {
             stateSurface = MapCreateSurface(&localRect);
-            formatBlock->surfaces[count] = (dword)stateSurface;
+            formatBlock->surfaces[count] = stateSurface;
             MapBlitRects(stateSurface, surface, &localRect, &rc, 0);
         }
         if (strlen(formatBlock->head.button.caption))
         {
-            MapDrawText(g_font, fontName, fontSize, (int)formatBlock->surfaces[count],
+            MapDrawText(g_font, fontName, fontSize, formatBlock->surfaces[count],
                         (int)((localRect.right - localRect.left) / 2),
                         (int)((localRect.bottom - localRect.top) / 2 + 1), 5, 0, colors[count],
                         formatBlock->head.button.caption);
         }
         if (formatBlock->type >= 0)
         {
-            MapFillRect((int)formatBlock->surfaces[count], formatBlock->type, localRect.left, localRect.top,
-                        localRect.right, localRect.bottom, 0);
+            MapFillRect(formatBlock->surfaces[count], formatBlock->type, localRect.left, localRect.top, localRect.right,
+                        localRect.bottom, 0);
         }
     }
 

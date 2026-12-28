@@ -166,19 +166,19 @@ void RAIN::DrawDrops()
             vertices[7].u = 0.0f;
             vertices[7].v = 1.0f;
 
-            triangles[0].texture = (dword)m_dropTexture;
+            triangles[0].texture = m_dropTexture;
             triangles[0].vertex0 = (dword)(dropIndex * 8);
             triangles[0].vertex1 = (dword)(dropIndex * 8 + 1);
             triangles[0].vertex2 = (dword)(dropIndex * 8 + 2);
-            triangles[1].texture = (dword)m_dropTexture;
+            triangles[1].texture = m_dropTexture;
             triangles[1].vertex0 = (dword)(dropIndex * 8);
             triangles[1].vertex1 = (dword)(dropIndex * 8 + 2);
             triangles[1].vertex2 = (dword)(dropIndex * 8 + 3);
-            triangles[2].texture = (dword)m_dropTexture;
+            triangles[2].texture = m_dropTexture;
             triangles[2].vertex0 = (dword)(dropIndex * 8 + 4);
             triangles[2].vertex1 = (dword)(dropIndex * 8 + 5);
             triangles[2].vertex2 = (dword)(dropIndex * 8 + 6);
-            triangles[3].texture = (dword)m_dropTexture;
+            triangles[3].texture = m_dropTexture;
             triangles[3].vertex0 = (dword)(dropIndex * 8 + 4);
             triangles[3].vertex1 = (dword)(dropIndex * 8 + 6);
             triangles[3].vertex2 = (dword)(dropIndex * 8 + 7);

@@ -119,7 +119,7 @@ long LINKER::Execute(dword delta)
 
     if (m_texture < 0)
         return 0;
-    if ((long)m_frameIndex < 0)
+    if (m_frameIndex < 0)
         return 0;
 
     float frameScale;

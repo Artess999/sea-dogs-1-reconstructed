@@ -6,8 +6,9 @@
 > remaining `0xFFFFFFFF` sentinels are migrated and the clear IDF, sound,
 > texture, and font domain constants are introduced; the ENGINE GDI texture
 > handle and geometry vertex-count field candidates and the five signed
-> `GetFileSize` locals are audited (see below), and the remaining field-type
-> consistency work stays deferred until reconstruction closes.
+> `GetFileSize` locals are audited (see below), and the broad field-type
+> consistency audit is complete (see Completed value-convention work and
+> Remaining exceptions).
 
 ## Rule
 
@@ -189,13 +190,78 @@ typedef aliases) that preserve the compiled `-1` value:
 
 - `ACTION_EDITOR`/`QUEST_EDITOR::m_selectedType` -> `int`; `FALL_OBJECT::m_handle`,
   `CAMERA_ENTITY::meshHandle`, `VIDEO_ENTITY::handle`, `FAKEL2_TARGET::m_texture`
-  -> `long`; `SHIP_ENTITY` safe prefix fields (`m_meshHandle`/`m_ownerShipId`
-  `long`, `m_player` `PLAYER *`); ENGINE `FontTexturePage`/GDI texture handles
-  -> `int`; `ENGINE_GEOM_SUBMESH/SUBHDR::m_vertexCount` and
+  -> `long`; SHIP class/entity view fields (`m_handle`/`m_linkId` `long`,
+  `m_owner` `PLAYER *`, now fully using `GAME_ENTITY`); ENGINE
+  `FontTexturePage`/GDI texture handles -> `int`;
+  `ENGINE_GEOM_SUBMESH/SUBHDR::m_vertexCount` and
   `GeometryGroup::m_vertexCount` -> `int`.
 - All fixes preserve the reference layout and reccmp baseline; compensating
   casts were removed where the declared type was proven by reference asm or
   unambiguous signed branches.
+
+### Broad field-type consistency (completed 2026-12-28)
+
+All remaining mixed signed/unsigned field declarations were audited by
+semantic domain; offsets, layout and ABI are unchanged and no function
+signature or mangled symbol changed.
+
+- **SERVICE texture/resource handles -> `long`.** Game-module texture fields
+  follow `SERVICE::LoadTextureResource`/`LoadTexture` (`long`): `m_texture`,
+  `m_textureHandle`, `m_tex*`, `*Texture*`, plain mesh/world descriptor
+  `texture` words, `FOUNTAIN_TEXGROUP::handles`, `NSEA_MID::m_material`,
+  `SEA_BLOCK::texture` and `SEA::m_textureHandle`. This covers Binokular,
+  Blood, `INTRODUCTION`/`INTRODUCTION_NEW`, DAMAGE, EXPLOSION_X, Linker,
+  SQUAD_CONTROL, SPYGLASS, TOOLS_TACTIC, Boarding, NAVIGATOR, ABORDAGE_LOADER,
+  SKIP_TIME, FOUNTAIN, Rain, nsea, WaterTrail, SAIL, DemoLogic, SEA,
+  `WS_BACKGROUND`/`XWINDOWS`, the `WS_*` widgets and PROBE; compensating
+  `(dword)`/`(int)` casts on assignments were removed. ENGINE internal
+  texture-slot handles are signed `int` instead:
+  `ENGINE_GEOM_SUBMESH::m_textureHandle` and local
+  `ENGINE_GEOM_SUBRECORD::m_textureIndex` match `CreateTexture` and the local
+  `int texTable[]`, and the `(dword)` casts in `g05_geom.cpp` were removed.
+- **Font handles -> `long`.** `m_font` and the paired alternate `m_fontDim`
+  follow `VAPI::LoadFont`/`LoadFontPage` and `ReleaseFontPage`/
+  `SetCurrentFontPage` (`long`) in Boarding, `ws_background_types`,
+  tacticlogic, `WS_EDITSTRING`, `WS_LIST`, `WS_VCHECK`/`WS_VMENU`/`WS_VRADIO`,
+  XWINDOWS, NAVIGATOR, DIALOG_TERMINAL, MESSAGE_TERMINAL, SQUAD_CONTROL,
+  TARGET and WSPOPUP; redundant `(dword)`/`(int)`/`(long)` casts were
+  removed. `VideoCamera::m_font` remains WinAPI `HFONT`.
+- **Surface/sprite handle fields -> `int`.** Module-facing surface handles
+  are signed sentinel values with `-1`/`-1234` sentinels and `int` helpers:
+  `FONT::m_surface`, `CEdit::m_surface`, `WSPOPUP_FONT::m_surface`,
+  `UI_FORMAT_BLOCK`/`UI_BUTTON_STATE`/`CControl`/`MENU_UI_SLOT`/
+  `MENU_OPTION_SLOT_VIEW` surface arrays, `MENU_KEY_GROUP::surface`,
+  `KeyControlsWindow::m_overlaySurface`, `MENU_SAVE_ENTRY::surface`,
+  `MENU_ICON_SET`/`MENU_UI_SURFACE_SET` surfaces and
+  `RANSACK_TITLE_DESC::m_surface` match the existing `int`
+  `m_canvasSurface`/`m_backgroundSurface`/`m_screenSurface`/`m_titleSurface`/
+  `m_pixelSurface`/`m_goodsSurface`/`m_mapCloseSurface`/`m_screenTexture`
+  and `STATUS` descriptor surfaces; the UI parser/surface casts were removed.
+  The `API2D` interface itself keeps its `dword` API signatures.
+- **Model/entity/camera/sentinel IDs -> `long`.** Entity model handles and
+  sentinel message IDs follow the `long` VAPI/entity-handle convention:
+  `m_modelId` in Boarding, Cinema, MAN, ZOMBI and SHIP;
+  `ISLAND::m_mainModelId`, LAND_SECTOR `m_activeModelId`/`m_primaryModelId`;
+  Linker `m_nodeId`/`m_frameIndex`/`m_texture`; camera/view/entity target
+  handles (`m_viewId`, `m_cameraId`, `m_cameraEntityId`, `m_targetEntityId`,
+  module `m_targetId`), sound handles (`m_soundHandle` and SHIP's sound/entity
+  handles) and the SHIP class handle fields. Compensating `(int)`/`(dword)`
+  casts on their assignments were removed. `GAME_ENTITY::m_handle` stays
+  `long`; `m_selectedType` and `m_slotBlock.m_slot` stay `int`.
+- **Full `SHIP_ENTITY` -> `GAME_ENTITY` migration (SHIP).** The local
+  `SHIP_ENTITY` and `SHIP_PLAYER_HOLDER` views were removed; `SHIP/c_ship.cpp`,
+  `e_giants_nav.cpp` and `z_process.cpp` use canonical `GAME_ENTITY` fields
+  (`m_id`, `m_handle`, `m_refId`, `m_level`, `m_linkId`, `m_owner`,
+  `m_angles`, `m_boundsA`/`m_boundsB`, `m_radius`, `m_pos`, `m_dir`) and
+  `SHIP::m_modelId`/handle fields are `long`. All other SHIP rows stay at
+  baseline; the accepted residue is `SHIP::ProcessMessage(unsigned char *)`
+  (`0x10009400`) matching `0.7097537878787878 -> 0.7083333333333334`
+  (documented below and in `notes/ship.md`).
+- **Verification.** All 55 affected canonical targets were rebuilt
+  (ENGINE/NAVIGATOR/RANSACK with `SD1_TC=rtm`): `.text` parity passed,
+  `datacmp --all` reported 0 issues for every target, and 54 targets are
+  row-identical to the saved baseline; SHIP differs only in the accepted
+  `0x10009400` row above. No row regressed elsewhere.
 
 ## Remaining exceptions
 
@@ -213,8 +279,8 @@ value.
   `INVALID_TEXTURE`, while slot 4 and its reset/check remain bare `-1`.
 - `EXPLOSION_X_REGISTRY::m_textures[]` and the `EXPLOSION_X_SPARK::Init`
   `texture` argument are `.cff` geometry records, not texture slots.
-- `Boarding` `m_texBlood` / `m_texLight` / `m_texShader` are entity handles
-  from `CreateEntityDefault` / `DeleteEntity`, not texture slots.
+- `Boarding` `m_texBlood` / `m_texLight` / `m_texShader` are `long` entity
+  handles from `CreateEntityDefault` / `DeleteEntity`, not texture slots.
 - `Cinema` `m_modelTexA` / `m_modelTexB` come from
   `LoadResourceByName(1, ...)` geometry records, and
   `ENGINE_API_OBJECT::m_texture` / `SERVER::m_api.m_texture` hold cursor
@@ -235,20 +301,55 @@ value.
 - `CollisionMesh::m_vertexCount` (pointer-offset arithmetic only) and
   `SHIP_MESH_RESULT::m_vertexCount` (the signed test is already on an `int`
   local, with no cast-masked field access) stay `dword`.
-- Mixed texture/font/surface field types whose per-module `long`/`dword`/`int`
-  choice follows local ABI/API conventions (`Binokular`, `EXPLOSION_X_SPARK`,
-  `WS_*` widgets, `SEA::m_textureHandle`, etc.) stay as declared.
+- `STATUS_GOODS_ENTRY::m_texture` is a cached image/sprite handle from
+  `LoadCachedImage` (`int`) consumed by `BlitImage`'s `int image` parameter,
+  not a SERVICE texture slot; `MAP::m_anchorTexture`/`m_messageTexture` are
+  `MapLoadImage` image handles (`int`); `CORE::m_screenTexture` is an API2D
+  sprite surface (`int`). `ENGINE` internal `m_textureHandles[0x400]` is a
+  `dword` union with `void *m_sprites`/`m_modelPtrs` (pointer-width debug
+  view), and `SERVER::m_cursorTexture` is the `dword` cursor value passed
+  through `SetCursorValue`/`GetCursorValue` (MAP supplies a sprite surface
+  id). Raw `ENGINE_GEOM_*` file-record fields stay `dword`.
+- `ALPHABLENDER_SEGMENT::m_modelId` and `DAMAGE_SEGMENT::m_modelId` stay
+  `dword`: they are context-slot indices consumed by
+  `SERVICE::GetContextSlot(dword)`, not entity handles (the entity/model
+  `m_modelId` fields are `long`).
+- `SPRITE_TRAIL_VERTEX::m_frameIndex` (`COMMON_H/face.h`) stays `dword`: it
+  is a render-vertex frame index with no sentinel or signed operation;
+  `Linker::m_frameIndex` is a signed message frame index (`long`).
+- `PLAYER_PROFILE::m_nodeHandle` is an `int` ship entity handle in the shared
+  player record, while `COORDINATOR::m_nodeHandle` is a `long` render-light
+  resource handle; these are unrelated domains. Likewise `m_entityId`,
+  `m_ownerId`, `m_serviceId`, `m_recordId` and the `ENGINE` layer message
+  `m_targetId` retain their per-module/API words (`dword` entity/message
+  words, `int` engine word views or local record indexes, and `long` only for
+  handled entity/camera targets listed above); they are not forced together.
+- Globals `g_surfaces`/`g_trackedSurfaces`/`g_typeIconSurfaces`/`g_curSurface`
+  stay `dword` API2D surface words (with boundary casts where signed checks
+  are performed), while module struct surface fields are `int`.
 - `targetPair[1]` and trace filter arrays stay `dword`: `TraceModel` exposes
   dword words, call sites explicitly cast the array pointer, and there are no
-  signed comparisons/indexing. Other `m_modelId`/ID fields stay per module
-  (`dword` where no signed operation exists, `int` where signed sentinel checks
-  or int entry ids are involved). Byte record/particle flags are not 32-bit
-  sentinels.
+  signed comparisons/indexing. Byte record/particle flags are not 32-bit
+  sentinels. `WS_*::m_handle`/`TOOLS_LAUNCHER::m_handle[]` pointer handles,
+  `WSPOPUP_FONT_ENTRY::handle` (`HGDIOBJ`) and `VideoCamera::m_font` (`HFONT`)
+  are unrelated handle types and remain as declared.
 - `CAMERA_OWNER`/`VIDEO_OWNER` remain narrow local shims (only reading the
   +0x1C4 owner state word and copying the pointer).
 - Remaining descriptor flag fields were reviewed: `TOOLS_LAUNCHER::LAUNCHER_DESC::flag`
   is a dword 0/1 flag matching `ENGINE_CONFIG` flags; `LAND_SECTOR::LAND_VIEW::flag`
   is an int `-1` sentinel matching `ENGINE_CAMERA_RECORD::m_entityB`.
+
+### Accepted x87 tie-break from the full `SHIP_ENTITY` migration
+
+`SHIP::ProcessMessage(unsigned char *)` (`0x10009400`) drops from baseline
+matching `0.7097537878787878` to `0.7083333333333334` after the entity-view
+migration: for the commutative `randomPos + dir * 80.0f` components VC6 emits
+`fld randomPos; fadd dir*80` instead of `fld dir*80; fadd randomPos` (matched
+reference count `1160 -> 1157`; loses `0x1000B108`/`0x1000B11A`/`0x1000B12C`
+`fmul 80.0` and `0x1000B1A4` `fstp`, gains `0x1000B084` `fld`). The user
+accepted this single-row residue for type/struct uniformity; all other SHIP
+rows, all 5 vtables, `datacmp` (174/0), `.text` parity (`0x1916a` both sides)
+and all other field/domain changes above remain at baseline.
 
 ### Narrow masks, fills and colors
 
@@ -256,23 +357,6 @@ value.
 masks are not 32-bit sentinel values and stay untouched. Use `0xFFu` / `0xFFFFu`
 only where an unsigned narrower mask is required.
 
-## Deferred to post-reconstruction development
-
-The broad signed/unsigned field-type consistency audit for the remaining
-mixed-type shared and per-module structs (texture/font/surface fields,
-`m_handle` local views, and similar families where a type change can affect
-overload resolution, format strings or VC6 code generation) is deferred until
-reconstruction closes. Handle each remaining field only with per-class/module
-reference evidence and reccmp verification.
-
 ## Blocked
 
-### Full `SHIP_ENTITY` -> `GAME_ENTITY` migration
-
-`SHIP_ENTITY` keeps its partial-safe signed/pointer prefix fields (`long
-m_meshHandle`, `long m_ownerShipId`, `PLAYER *m_player`); full migration to
-`GAME_ENTITY` regresses `SHIP::ProcessMessage(unsigned char *)` from
-`0.7097537879` to `0.7083333333` because VC6 flips the x87 `fld/fadd` operand
-order for the reference expression `randomPos + dir * 80.0f`. Three clean
-source-shape variants also regressed; full migration stays blocked pending a
-clean source form that preserves `ref` x87 order (details in `notes/ship.md`).
+None.

@@ -212,7 +212,7 @@ char SAIL::LoadResource(const char *name, int key)
     SAIL_FILE_VERTEX vertRec;
     SAIL_FILE_SECTION secRec;
     SAIL_FILE_FACE faceRec;
-    int material;
+    long material;
     memcpy(FileName, g_resourceDesc, 15);
     memset(&FileName[15], 0, 0xF0);
     strcat(FileName, name);
@@ -254,7 +254,7 @@ char SAIL::LoadResource(const char *name, int key)
                         operator delete(m_sections);
                         return 0;
                     }
-                    material = (int)m_renderService->LoadTextureResource((dword)secRec.m_name);
+                    material = m_renderService->LoadTextureResource((dword)secRec.m_name);
                     for (int vertexIndex = 0; vertexIndex < secRec.m_vertCount; ++vertexIndex)
                     {
                         file.read((char *)&vertRec, 0x1C);
@@ -273,7 +273,7 @@ char SAIL::LoadResource(const char *name, int key)
                         ((SAIL_DESC_FACE *)m_sections[sectionIndex].m_faces)[faceIndex].m_i0 = faceRec.m_i0;
                         ((SAIL_DESC_FACE *)m_sections[sectionIndex].m_faces)[faceIndex].m_i1 = faceRec.m_i1;
                         ((SAIL_DESC_FACE *)m_sections[sectionIndex].m_faces)[faceIndex].m_i2 = faceRec.m_i2;
-                        ((SAIL_DESC_FACE *)m_sections[sectionIndex].m_faces)[faceIndex].m_tex = (dword)material;
+                        ((SAIL_DESC_FACE *)m_sections[sectionIndex].m_faces)[faceIndex].m_tex = material;
                         ((SAIL_DESC_VERTEX *)m_sections[sectionIndex].m_verts)[faceRec.m_i0].u = faceRec.m_uv[0];
                         ((SAIL_DESC_VERTEX *)m_sections[sectionIndex].m_verts)[faceRec.m_i0].u = faceRec.m_uv[1];
                         ((SAIL_DESC_VERTEX *)m_sections[sectionIndex].m_verts)[faceRec.m_i1].u = faceRec.m_uv[2];

@@ -46,7 +46,7 @@ public:
     dword m_dragAccum;       // +0x048
     int m_enabled;           // +0x04C
     int m_inputActive;       // +0x050
-    dword m_btnSurfaces[4];  // +0x054 .. +0x063
+    int m_btnSurfaces[4];    // +0x054 .. +0x063
     dword m_lastEvent;       // +0x064
     dword m_lastWParam;      // +0x068
     dword m_lastLParam;      // +0x06C
@@ -153,7 +153,7 @@ public:
     int m_measuredHeight;
     int pad_39BC;
     int m_redraw;
-    dword m_surface;
+    int m_surface;
     int pad_39C8;
     int m_relayout;
     UI_NOTIFY m_callback;

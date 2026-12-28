@@ -198,7 +198,7 @@ public:
     VAPI *m_api;                   // +0x84
     SERVICE *m_renderService;      // +0x88
     SOUND_API *m_soundService;     // +0x8C
-    dword m_modelId;               // +0x90
+    long m_modelId;                // +0x90
     long m_view;                   // +0x94
     int m_trackCount;              // +0x98
     CINEMA_TRACK_FRAME *m_tracks;  // +0x9C

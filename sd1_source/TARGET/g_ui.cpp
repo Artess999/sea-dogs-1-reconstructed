@@ -115,7 +115,7 @@ long TARGET::Realize(dword delta, long viewIndex)
         for (int lineIndex = 0; lineIndex < 2; ++lineIndex)
         {
             char *lineText = m_textBuffers[lineIndex * 2];
-            m_api->SetCurrentFontPage((dword)m_font);
+            m_api->SetCurrentFontPage(m_font);
             int textWidth = (int)m_api->MeasureCurrentText(lineText);
             int textX = (int)((float)(size[0] - textWidth) * 0.5f);
             m_api->DrawCurrentPageText((dword)textX, TruncToDword(lineY), lineText);

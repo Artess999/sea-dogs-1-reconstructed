@@ -380,7 +380,7 @@ int ISLAND::LoadModels()
                 if (m_mainModelId < 0)
                 {
                     dword id = m_api->CreateEntityDefault((char *)typeName, m_models[i].depth + m_level + 1, 0);
-                    m_mainModelId = (int)id;
+                    m_mainModelId = id;
                     m_models[i].id = (int)id;
                     GAME_ENTITY *entity = (GAME_ENTITY *)m_api->GetEntity(id);
                     if (entity)

@@ -22,7 +22,7 @@ struct MENU_OPTION_SLOT_VIEW
     int m_y;               // +0x184
     int unk_188[2];        // +0x188
     int m_type;            // +0x190
-    dword m_surfaces[4];   // +0x194
+    int m_surfaces[4];     // +0x194
     dword unk_1A4[6];      // +0x1A4 .. +0x1BB
     RECT m_sliderRect;     // +0x1BC .. +0x1CB
     CButton *m_widget;     // +0x1CC

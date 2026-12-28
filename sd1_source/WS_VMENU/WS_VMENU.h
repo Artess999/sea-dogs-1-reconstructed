@@ -31,8 +31,8 @@ public:
     VAPI *m_api;              // +0x084
     SERVICE *m_service;       // +0x088
     TEXTURED_FACE m_face[6];  // +0x08C .. +0x14B
-    dword m_font;             // +0x14C
-    dword m_fontDim;          // +0x150
+    long m_font;              // +0x14C
+    long m_fontDim;           // +0x150
     long m_count;             // +0x154
     long m_current;           // +0x158
     byte m_data[64][0x40];    // +0x15C .. +0x115B
@@ -42,7 +42,7 @@ public:
     float m_rowHeight;        // +0x157C
     void *m_bg;               // +0x1580
     dword m_flags;            // +0x1584
-    dword m_texture;          // +0x1588
+    long m_texture;           // +0x1588
     float m_lastWidth;        // +0x158C
     dword m_target;           // +0x1590
     void *m_handle;           // +0x1594

@@ -59,7 +59,7 @@ struct FOUNTAIN_TRI
     dword vertex0;  // +0x00
     dword vertex1;  // +0x04
     dword vertex2;  // +0x08
-    dword texture;  // +0x0C
+    long texture;   // +0x0C
 };
 
 // One texture group descriptor (40 bytes): the count/name/handle arrays
@@ -70,7 +70,7 @@ struct FOUNTAIN_TEXGROUP
     char pad_01[3];     // +0x01
     int frames;         // +0x04
     char *names[4];     // +0x08
-    dword handles[4];   // +0x18
+    long handles[4];    // +0x18
 };
 
 // The module-global geometry object (0x8EC bytes).

@@ -131,7 +131,7 @@ public:
     float m_baseAlpha;               // +0x34B7C
     float m_lineSpeed;               // +0x34B80
     int m_state;                     // +0x34B84
-    dword m_texture;                 // +0x34B88
+    long m_texture;                  // +0x34B88
     float m_elapsed;                 // +0x34B8C
     float m_fracLeft;                // +0x34B90
     float m_fracRight;               // +0x34B94

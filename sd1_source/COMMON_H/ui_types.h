@@ -48,7 +48,7 @@ struct UI_FORMAT_BLOCK
     int y;
     int unk_188[2];
     int type;
-    dword surfaces[4];
+    int surfaces[4];
     byte unk_1A4[0x28];
     void *widget;
 };
@@ -65,7 +65,7 @@ struct UI_BUTTON_STATE
     byte pad_000[0x34];
     dword colors[4];
     byte pad_044[0x10];
-    dword surfaces[4];
+    int surfaces[4];
 };
 
 // Output descriptor written by the RANSACK/TOWN edit-box layout helpers.

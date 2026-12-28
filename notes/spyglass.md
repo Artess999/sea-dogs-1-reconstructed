@@ -98,11 +98,11 @@ four `"f"` literals now sit at the reference addresses
 ```
 +0x158  VAPI *m_api
 +0x15C  SERVICE *m_service             context 2 (v59(v50(2)))
-+0x160  long m_view                    descriptor handle (v68 result)
-+0x164  dword m_camera                 v42("camera_follow", 0)
-+0x168  dword m_texture                v06("opocean2.tf")
++0x160  long m_viewId                  descriptor handle (v68 result)
++0x164  long m_cameraId                v42("camera_follow", 0)
++0x168  long m_oceanTexture            v06("opocean2.tf")
 +0x16C  dword m_active                 G key toggle
-+0x170  dword m_skip                   one-frame skip after activation
++0x170  dword m_skipFrame              one-frame skip after activation
 +0x174  float m_zoom                   0.2 initially, step +/-0.005
 +0x178  float m_min                    0.01
 +0x17C  float m_max                    0.2
@@ -170,7 +170,7 @@ centre/size in `m_centerX`/`m_centerY`/`m_width` at `+0x4C`, `+0x50`, `+0x54`.
   `v75(view)`, sets flag bit 0x10 and `m_service->v37(m_04)`; otherwise clears
   bit 0x10, sets states `1B/1, 13/1, 14/2, 0E/1, 17/8`, draws the two screen
   triangles with texture arguments 1 and 2, restores `17/7`, `1B/1, 13/2,
-  14/2`, draws the 32 ocean triangles with `m_texture`, and clears `1B/0`.
+  14/2`, draws the 32 ocean triangles with `m_oceanTexture`, and clears `1B/0`.
 - **`ProcessMessage`** (`0x100016a0`): returns 0 for a null message; copies the
   head and when `head.type == 0x0E` stores `head.command` in `m_view`; returns 1.
 - **`f5`** (`0x100016e0`): on `msg == 0x100` switches on `wparam`:

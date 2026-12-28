@@ -102,14 +102,14 @@ int __fastcall RansackParseFormat(const char *app, const char *key, int surface,
     const char *layout;
     const char *found;
     const char *rest;
-    dword oldSurface;
+    int oldSurface;
     UI_FORMAT_BLOCK *formatDesc;
 
     if (!out)
         return 0;
     formatDesc = reinterpret_cast<UI_FORMAT_BLOCK *>(out);
     memset(formatDesc, 0, 0x1D0);
-    formatDesc->surfaces[0] = (dword)-1234;
+    formatDesc->surfaces[0] = -1234;
 
     layout = g_ransackPath->GetKey(app, key);
     if (!strlen(layout))
@@ -129,7 +129,7 @@ int __fastcall RansackParseFormat(const char *app, const char *key, int surface,
     {
         RansackSplitToken(found, fileName, g_strQuote);
         image = RansackLoadImage(fileName, g_pathPrefix);
-        formatDesc->surfaces[0] = (dword)image;
+        formatDesc->surfaces[0] = image;
         g_api2d->GetSpriteRect((dword)image, &imageRect);
         hasImage = 1;
     }
@@ -176,7 +176,7 @@ int __fastcall RansackParseFormat(const char *app, const char *key, int surface,
             rc = imageRect;
             RansackLayoutPositions(layout, &rc, &formatDesc->x, &formatDesc->y);
             OffsetRect(&rc, formatDesc->x, formatDesc->y);
-            RansackBlitRect(surface, (int)formatDesc->surfaces[0], &rc, 1);
+            RansackBlitRect(surface, formatDesc->surfaces[0], &rc, 1);
         }
     }
     else if (!strlen(formatDesc->head.text))
@@ -190,13 +190,13 @@ int __fastcall RansackParseFormat(const char *app, const char *key, int surface,
     if (strlen(formatDesc->head.text))
     {
         newSurface = RansackCreateSurface(&rc);
-        formatDesc->surfaces[0] = (dword)newSurface;
+        formatDesc->surfaces[0] = newSurface;
         if (hasImage)
-            RansackBlitImage(newSurface, (int)oldSurface, 0, 0, 0);
+            RansackBlitImage(newSurface, oldSurface, 0, 0, 0);
     }
     OffsetRect(&rc, formatDesc->x, formatDesc->y);
 
-    RansackDrawText(g_ransackFont, fontName, fontSize, (int)formatDesc->surfaces[0], 0, 0, 0, 0, color,
+    RansackDrawText(g_ransackFont, fontName, fontSize, formatDesc->surfaces[0], 0, 0, 0, 0, color,
                     formatDesc->head.text);
     if (surface >= 0)
     {
@@ -496,7 +496,7 @@ int __fastcall RansackCreateButton(const char *app, const char *key, int surface
     const char *found;
     const char *rest;
     const char *suffix;
-    dword *surfaceSlot;
+    int *surfaceSlot;
     int count;
     int i;
     CButton *widget;
@@ -547,7 +547,7 @@ int __fastcall RansackCreateButton(const char *app, const char *key, int surface
                 {
                     g_api2d->GetSpriteRect((dword)image, &imageRect);
                     stateSurface = RansackCreateSurface(&imageRect);
-                    *surfaceSlot = (dword)stateSurface;
+                    *surfaceSlot = stateSurface;
                     RansackBlitImage(stateSurface, image, 0, 0, 0);
                 }
                 ++surfaceSlot;
@@ -665,19 +665,19 @@ int __fastcall RansackCreateButton(const char *app, const char *key, int surface
         if (!strlen(fileName))
         {
             stateSurface = RansackCreateSurface(&localRect);
-            formatDesc->surfaces[count] = (dword)stateSurface;
+            formatDesc->surfaces[count] = stateSurface;
             RansackBlitRects(stateSurface, surface, &localRect, &rc, 0);
         }
         if (strlen(formatDesc->head.button.caption))
         {
-            RansackDrawText(g_ransackFont, fontName, fontSize, (int)formatDesc->surfaces[count],
+            RansackDrawText(g_ransackFont, fontName, fontSize, formatDesc->surfaces[count],
                             (int)((localRect.right - localRect.left) / 2),
                             (int)((localRect.bottom - localRect.top) / 2 + 1), 5, 0, colors[count],
                             formatDesc->head.button.caption);
         }
         if (formatDesc->type >= 0)
         {
-            RansackFillRect((int)formatDesc->surfaces[count], formatDesc->type, localRect.left, localRect.top,
+            RansackFillRect(formatDesc->surfaces[count], formatDesc->type, localRect.left, localRect.top,
                             localRect.right, localRect.bottom, 0);
         }
     }

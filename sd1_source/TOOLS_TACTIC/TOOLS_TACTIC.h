@@ -97,10 +97,10 @@ public:
     int m_selectedMode;               // +0x5DEC
     int m_mouseState;                 // +0x5DF0
     float m_compassAngle;             // +0x5DF4
-    dword m_windTexture;              // +0x5DF8
-    dword m_enemyTexture;             // +0x5DFC
-    dword m_ourTexture;               // +0x5E00
-    dword m_mapTexture;               // +0x5E04
+    long m_windTexture;               // +0x5DF8
+    long m_enemyTexture;              // +0x5DFC
+    long m_ourTexture;                // +0x5E00
+    long m_mapTexture;                // +0x5E04
     float m_ourX;                     // +0x5E08
     float m_ourY;                     // +0x5E0C
     float m_enemyX;                   // +0x5E10

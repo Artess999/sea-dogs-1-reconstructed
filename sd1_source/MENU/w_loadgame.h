@@ -7,7 +7,7 @@
 // One save slot loaded from RESOURCE\SAVES\*.sav (532 bytes, 0x214).
 struct MENU_SAVE_ENTRY
 {
-    dword surface;            // +0x000 preview tile surface from ..\SAVES\<name>.tga
+    int surface;              // +0x000 preview tile surface from ..\SAVES\<name>.tga
     char name[0x104];         // +0x004 file name without ".sav"
     char description[0x100];  // +0x108 first 256 bytes of RESOURCE\SAVES\<name>.txt
     dword unk_208;            // +0x208 padding

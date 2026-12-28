@@ -223,7 +223,7 @@ public:
     PLAYER *m_flagship;                    // +0x33ABC
     char m_message[0x100];                 // +0x33AC0 .. +0x33BBF
     int m_messageTimer;                    // +0x33BC0
-    int m_soundHandle;                     // +0x33BC4
+    long m_soundHandle;                    // +0x33BC4
     int unk_33BC8;                         // +0x33BC8
     int m_fortId;                          // +0x33BCC
     CANNON_WEAPON_TYPE m_weaponTypes[32];  // +0x33BD0 .. +0x33D4F
@@ -245,8 +245,8 @@ public:
     byte pad_354EC[0x0C];                  // +0x354EC .. +0x354F7
     int m_usingKnippels;                   // +0x354F8
     int m_planeId;                         // +0x354FC
-    int m_cameraId;                        // +0x35500
-    int m_targetId;                        // +0x35504
+    long m_cameraId;                       // +0x35500
+    long m_targetId;                       // +0x35504
     int m_navigatorId;                     // +0x35508
     int m_fortCannonId;                    // +0x3550C
     byte pad_35510[0x08];                  // +0x35510 .. +0x35517

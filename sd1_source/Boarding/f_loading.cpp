@@ -227,7 +227,7 @@ byte CBoarding::LoadDecoration(PLAYER *RealPlayer, PLAYER *RivalPlayer, BRD_PRED
         if (!m_fort)
             nationName = g_strKayutaCff;
 
-        m_modelId = (int)m_api->CreateEntityDefault(g_strModel, 0, 0);
+        m_modelId = m_api->CreateEntityDefault(g_strModel, 0, 0);
         if (m_modelId < 0)
         {
             return 0;

@@ -91,7 +91,7 @@ public:
     CVECTOR m_tracePoints[6];                   // +0x22A00 .. +0x22A47
     byte pad_22A48[0x30];                       // +0x22A48 .. +0x22A77
     float m_traceOut[3];                        // +0x22A78 .. +0x22A83
-    dword m_targetId;                           // +0x22A84
+    long m_targetId;                            // +0x22A84
     dword m_flag;                               // +0x22A88
     byte pad_22A8C[8];                          // +0x22A8C .. +0x22A93
     dword m_active;                             // +0x22A94

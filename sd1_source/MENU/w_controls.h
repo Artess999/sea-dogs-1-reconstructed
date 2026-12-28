@@ -24,7 +24,7 @@ struct MENU_CONTROL_ENTRY
 // One of the six control groups. Groups live contiguously at object +0x8698.
 struct MENU_KEY_GROUP
 {
-    dword surface;                 // +0x000 group render surface
+    int surface;                   // +0x000 group render surface
     RECT rect;                     // +0x004 group rectangle (0,0,width,height)
     int count;                     // +0x014 number of active rows
     MENU_CONTROL_ENTRY items[48];  // +0x018 .. +0x4457
@@ -50,7 +50,7 @@ public:
     void SaveControls();                                 // 0x10003260
 
     dword unk_8684;                // +0x8684
-    dword m_overlaySurface;        // +0x8688 1x1 overlay image surface
+    int m_overlaySurface;          // +0x8688 1x1 overlay image surface
     int m_editing;                 // +0x868C key capture active
     dword unk_8690[2];             // +0x8690 .. +0x8697
     MENU_KEY_GROUP m_groups[6];    // +0x8698 .. +0x220A7 six control groups

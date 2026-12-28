@@ -115,7 +115,7 @@ public:
     float baseFov;                     // +0x34B38
     float unk_34B3C;                   // +0x34B3C
     int fadeState;                     // +0x34B40
-    dword texture;                     // +0x34B44
+    long texture;                      // +0x34B44
     float fadeTimer;                   // +0x34B48
     byte unk_34DA8[0x10];              // +0x34B4C .. +0x34B5B
     dword unk_34DB8;                   // +0x34B5C

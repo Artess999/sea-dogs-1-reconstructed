@@ -52,7 +52,7 @@ public:
     dword m_flags;       // +0x1A8
     long m_width;        // +0x1AC
     long m_height;       // +0x1B0
-    dword m_texture;     // +0x1B4
+    long m_texture;      // +0x1B4
     RECT_F m_rect;       // +0x1B8 .. +0x1C7
     RECT_F m_fillRect;   // +0x1C8 .. +0x1D7
     dword unk_1D8;       // +0x1D8

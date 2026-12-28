@@ -100,7 +100,7 @@ dword BLOOD::Spawn(dword index, dword targetId)
     targetNode = (BLOOD_NODE *)apiResult;
     if (targetNode)
     {
-        modelId = (long)targetNode->m_texture;
+        modelId = targetNode->m_texture;
 
         if (modelId >= 0)
         {

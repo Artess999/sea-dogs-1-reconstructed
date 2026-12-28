@@ -101,7 +101,7 @@ public:
     VAPI *m_api;                 // +0x22450
     SERVICE *m_meshService;      // +0x22454
     dword m_accumulatedTime;       // +0x22458
-    dword m_modelId;             // +0x2245C
+    long m_modelId;                // +0x2245C
     dword m_modelHandle;         // +0x22460
     dword unk_22464;             // +0x22464
     dword m_actionEnd;           // +0x22468
@@ -199,7 +199,7 @@ public:
     dword m_trackingEntity;     // +0x23814
     dword m_hasPointTarget;     // +0x23818
     dword m_talking;            // +0x2381C
-    dword m_targetEntityId;     // +0x23820
+    long m_targetEntityId;      // +0x23820
     dword m_eventEntityId;      // +0x23824
     char m_actionsPath[0x3C];   // +0x23828 .. +0x23863
     dword unk_23864;            // +0x23864

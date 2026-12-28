@@ -96,7 +96,7 @@ public:
     int m_goodsCount;                // +0xCE024
     int m_itemsCount;                // +0xCE028
     byte pad_CE02C[8];               // +0xCE02C .. +0xCE033
-    dword m_font;                    // +0xCE034
+    long m_font;                     // +0xCE034
     int m_playerCount;               // +0xCE038
     int m_enemyCount;                // +0xCE03C
     dword m_resultButton;            // +0xCE040

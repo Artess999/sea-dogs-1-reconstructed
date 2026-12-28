@@ -56,7 +56,7 @@ public:
     dword m_ready;        // +0x0D4
     long m_screenW;       // +0x0D8
     long m_screenH;       // +0x0DC
-    dword m_texture;      // +0x0E0
+    long m_texture;       // +0x0E0
     RECT_F m_screenRect;  // +0x0E4 .. +0x0F3
     dword unk_F4;         // +0x0F4
     dword m_notifyId;     // +0x0F8

@@ -50,7 +50,7 @@ struct EXPLOSION_X_SPARK
     long unk_38;           // +0x38 set to -1 by Init, unused
     float m_lifetime;      // +0x3C remaining life in seconds
     dword m_effectHandle;  // +0x40 fountain effect handle
-    dword m_texture;       // +0x44 sprite texture handle
+    long m_texture;        // +0x44 sprite texture handle
     dword m_ownerId;       // +0x48 owner id from Init
     float x;               // +0x4C
     float y;               // +0x50

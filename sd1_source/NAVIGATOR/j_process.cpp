@@ -45,7 +45,7 @@ long NAVIGATOR::ProcessMessage(LPBYTE pData)
                 view.bottom = view.bottom + dy;
             }
             m_map.m_view = view;
-            m_map.m_compassFanTexture = (int)m_renderService->LoadTextureResource((dword)g_compassFanTexturePath);
+            m_map.m_compassFanTexture = m_renderService->LoadTextureResource((dword)g_compassFanTexturePath);
             strcpy(m_world.m_mapPath, m_world.m_mapName);
             strcat(m_world.m_mapPath, ".tf");
             InitMapTexture(m_world.m_mapPath);

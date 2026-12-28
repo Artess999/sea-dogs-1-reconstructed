@@ -19,7 +19,7 @@ dword EXPLOSION_X_SPARK::Init(VAPI *api, long ownerId, long texture, CVECTOR *or
     m_vz = 0.0f;
     m_vy = 0.0f;
     m_vx = 0.0f;
-    m_texture = (dword)texture;
+    m_texture = texture;
     if (texture == -1)
         return 0;
 

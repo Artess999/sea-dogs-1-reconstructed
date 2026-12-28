@@ -112,7 +112,7 @@ struct NSEA_TRI
     dword a;        // +0x00
     dword b;        // +0x04
     dword c;        // +0x08
-    dword texture;  // +0x0c
+    long texture;   // +0x0c
 };
 
 struct NSEA_MESH
@@ -177,7 +177,7 @@ public:
     float m_inv[9];          // +0x1ac .. +0x1cf
     CVECTOR m_origin;        // +0x1d0 .. +0x1db
     CVECTOR m_planes[5];     // +0x1dc .. +0x217
-    dword m_material;        // +0x218
+    long m_material;         // +0x218
     dword unk_21c;           // +0x21c
     NSEA_MESH m_mesh;        // +0x220 .. +0x233
     dword unk_234;           // +0x234

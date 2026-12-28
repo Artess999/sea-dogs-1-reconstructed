@@ -38,8 +38,8 @@ public:
     VAPI *m_api;                            // +0x158
     SERVICE *m_service;                     // +0x15C
     long m_viewId;                          // +0x160
-    dword m_cameraId;                       // +0x164
-    dword m_oceanTexture;                   // +0x168
+    long m_cameraId;                        // +0x164
+    long m_oceanTexture;                    // +0x168
     dword m_active;                         // +0x16C
     dword m_skipFrame;                      // +0x170 skip the first frame after enabling
     float m_zoom;                           // +0x174

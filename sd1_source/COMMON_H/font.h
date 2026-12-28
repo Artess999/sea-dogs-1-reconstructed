@@ -70,7 +70,7 @@ public:
         {
             VAPI *m_api;      // +0x000
             API2D *m_api2d;   // +0x004
-            dword m_surface;  // +0x008
+            int m_surface;    // +0x008
             HDC m_hdc;        // +0x00C
             dword unk_10;     // +0x010
             float m_scale;    // +0x014
