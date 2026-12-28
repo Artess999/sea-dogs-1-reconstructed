@@ -136,9 +136,10 @@ IDA left `sub_` names, so call operands align.
   `+23864/+23868/+2386C`, NPC type `+23878`, nearby id `+2387C`, sound buffers
   `+23898/+238E8` and `m_sndNames[12][0x50]` at `+23938`, timers `+23CF8`,
   `+23CFC`, `+23D00`, `+23D04`, `+23D08`, direction `+23D0C/+23D10`.
-- `ZOMBI_ENTITY_OBJ` model fields: `m_04 +4`, `m_flags +C`, `m_16 +10`,
-  `m_B4[3] +B4` (spawn/landing anchor), `m_110/m_11C/m_128/m_134`, `x/y/z
-  +140/+144/+148`, `angle +150`; `ZOMBI_SCENE_OBJ` fields `pos` (`GAME_VECTOR`,
+- `ZOMBI::m_model` is the shared `GAME_ENTITY *` view: `m_id +4`, `m_flags +C`,
+  `m_handle +10`, `m_matrix.m30..m32 +B4` (spawn/landing anchor),
+  `m_boundsA/m_boundsB/unk_128 +110/+11C/+128`, `m_radius +134`, `m_pos
+  +140/+144/+148`, `m_dir.y +150`; `ZOMBI_SCENE_OBJ` fields `pos` (`GAME_VECTOR`,
   `x/y/z +18/+1C/+20`), `unk_24 +24`, `angle +28`; `ZOMBI_LAND_SECTOR.m_5228`
   is a dword trace id.
 - `ZOMBI::ScanZombies` / `ScanMen` close at 100% when the forward distance
@@ -146,7 +147,7 @@ IDA left `sub_` names, so call operands align.
   `lateralOffset` stays in x87; this reproduces the reference `fstp`/`fld`
   order and both `fabs(lateralOffset) < 0.25` branch blocks exactly.
 - `ZOMBI::Realize` uses `CVECTOR` locals for the point vectors and constructs
-  `basePoint` through `CVECTOR(m_model->m_origin[0], const, origin[2])`, which
+  `basePoint` through `CVECTOR(m_model->m_matrix.m30, const, m_model->m_matrix.m32)`, which
   gives the reference `fld`/`fstp` staging slots and frame order. The nested
   `GetCamera(GetCameraSlotByIndex(viewIndex))` call caches the VAPI vtable in
   `edi`; `FindEntityByName` and `GetEntity` remain separate statements. The
@@ -209,7 +210,7 @@ tie-breaks under `/Od /Og /O1-style /Ob1`:
    same `lea ...0x23829`.
 3. **`ZOMBI::AvoidCollisions` 67.27**: rewritten with function-scope clean
    locals and no branch-local declarations: all probe vectors are built from
-   `start[0]`/`start[2]` and `m_model->angle`, the five `v32` calls/arguments
+   `start[0]`/`start[2]` and `m_model->m_dir.y`, the five `v32` calls/arguments
    and signs were verified against ref (`start,p3`, `start,p4`, `p2,p1`,
    `start,p5`, `start,p6`), and the three result branches/timer logic match.
    The right-slide guard is the positive `if (rightHit <= 1.0f &&
@@ -239,7 +240,7 @@ tie-breaks under `/Od /Og /O1-style /Ob1`:
 4. **`ZOMBI::Execute` 98.93**: every call, field, literal, branch and switch
    arm is present and the whole body now matches the reference instruction for
    instruction, including the tracking/point-target nested `else` chain with
-   shared `m_model->angle` updates, the `fwd`/`side` `const float &fwd` spill
+   shared `m_model->m_dir.y` updates, the `fwd`/`side` `const float &fwd` spill
    order, the action-ring `!= 1` / `> 1` / `<= 3` test, and the state-cache
    tail order (`m_value[0..4]`, then `m_cachedX`/`m_cachedZ`/`m_cachedAngle`).
    Residual is a single VC6 callee-saved register-allocation tie-break in the

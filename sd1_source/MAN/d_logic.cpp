@@ -37,18 +37,18 @@ void MAN::Update(int delta)
     int zombieId = (int)m_api->FindEntityByName("zombi", 0);
     while (zombieId >= 0)
     {
-        MAN_ENTITY_OBJ *zombie = (MAN_ENTITY_OBJ *)m_api->GetEntity((dword)zombieId);
+        GAME_ENTITY *zombie = (GAME_ENTITY *)m_api->GetEntity((dword)zombieId);
         float valueZ;
         memcpy(&valueZ, &m_value[2], sizeof(float));
-        const double &zombieZ = zombie->z;
-        const double &zombieX = zombie->x;
+        const double &zombieZ = zombie->m_pos.z;
+        const double &zombieX = zombie->m_pos.x;
         float dx = m_value[0] - zombieX;
         float dz = valueZ - zombieZ;
         float dist = sqrt(dz * dz + dx * dx);
         if (dist < 0.42f)
         {
-            float offsetX = zombie->x - m_value[0];
-            float offsetZ = zombie->z - m_value[2];
+            float offsetX = zombie->m_pos.x - m_value[0];
+            float offsetZ = zombie->m_pos.z - m_value[2];
             double cosYaw = cos(m_value[4]);
             double sinYaw = sin(m_value[4]);
             offsets.forwardOffset = (float)(offsetX * sinYaw + offsetZ * cosYaw);
@@ -98,25 +98,26 @@ void MAN::Update(int delta)
         zombieId = (int)m_api->SelectNextEntity();
     }
 
-    MAN_ENTITY_OBJ *model = m_model;
-    double sinAngle = sin(model->angle);
+    GAME_ENTITY *model = m_model;
+    double sinAngle = sin(model->m_dir.y);
     float originOffsetX = sinAngle * 0.091f;
-    double cosAngle = cos(model->angle);
+    double cosAngle = cos(model->m_dir.y);
     offsets.originOffsetZ = cosAngle * 0.091f;
 
-    float probeAX = sin(model->angle + 2.0943952f) * probeRadius + model->x + originOffsetX;
+    float probeAX = sin(model->m_dir.y + 2.0943952f) * probeRadius + model->m_pos.x + originOffsetX;
     m_probePositions[0] = probeAX;
-    float probeY = model->y + 0.3f;
+    float probeY = model->m_pos.y + 0.3f;
     m_probePositions[1] = probeY;
-    float probeAZ = (cos(model->angle + 2.0943952f) * probeRadius + offsets.originOffsetZ) + model->z;
+    float probeAZ = (cos(model->m_dir.y + 2.0943952f) * probeRadius + offsets.originOffsetZ) + model->m_pos.z;
     m_probePositions[2] = probeAZ;
     m_probePositions[10] = probeY;
     m_probePositions[4] = probeY;
     m_probePositions[13] = probeY;
     m_probePositions[16] = probeY;
-    float probeBX = sin(model->angle - 1.5707964f - 0.52359879f) * probeRadius + model->x + originOffsetX;
+    float probeBX = sin(model->m_dir.y - 1.5707964f - 0.52359879f) * probeRadius + model->m_pos.x + originOffsetX;
     m_probePositions[9] = probeBX;
-    float probeBZ = (cos(model->angle - 1.5707964f - 0.52359879f) * probeRadius + offsets.originOffsetZ) + model->z;
+    float probeBZ =
+        (cos(model->m_dir.y - 1.5707964f - 0.52359879f) * probeRadius + offsets.originOffsetZ) + model->m_pos.z;
     m_probePositions[11] = probeBZ;
 
     double probeForwardX = sinAngle * probeRadius;
@@ -129,17 +130,17 @@ void MAN::Update(int delta)
     float baseZ = m_value[2];
     m_probePositions[17] = baseZ + offsets.originOffsetZ + probeForwardZ;
 
-    m_probePositions[18] = sin(model->angle + 3.1415927f) * (probeRadius + probeRadius) + m_value[0] + originOffsetX;
-    float probeBackZ = cos(model->angle + 3.1415927f) * (probeRadius + probeRadius) + m_value[2];
+    m_probePositions[18] = sin(model->m_dir.y + 3.1415927f) * (probeRadius + probeRadius) + m_value[0] + originOffsetX;
+    float probeBackZ = cos(model->m_dir.y + 3.1415927f) * (probeRadius + probeRadius) + m_value[2];
     m_probePositions[20] = probeBackZ + offsets.originOffsetZ;
     m_probePositions[19] = probeY;
 
     if (m_moveSpeed * 100.0f > 0.0f)
     {
         if (m_avoidTurnRight)
-            model->angle += 0.062831856f;
+            model->m_dir.y += 0.062831856f;
         if (m_avoidTurnLeft)
-            model->angle -= 0.062831856f;
+            model->m_dir.y -= 0.062831856f;
     }
 }
 
@@ -164,33 +165,33 @@ void MAN::CheckCollision()
     targetPair[1] = 0xFFFFFFFF;
     targetPair[0] = m_collisionTargetId;
 
-    centerPos[0] = m_model->x;
+    centerPos[0] = m_model->m_pos.x;
     centerPos[1] = 0.3f;
-    centerPos[2] = m_model->z;
+    centerPos[2] = m_model->m_pos.z;
 
-    forwardProbe[0] = sin(m_model->angle) * 0.2849999964237213 + centerPos[0];
+    forwardProbe[0] = sin(m_model->m_dir.y) * 0.2849999964237213 + centerPos[0];
     forwardProbe[1] = 0.3f;
-    forwardProbe[2] = cos(m_model->angle) * 0.2849999964237213 + centerPos[2];
+    forwardProbe[2] = cos(m_model->m_dir.y) * 0.2849999964237213 + centerPos[2];
 
-    backProbe[0] = centerPos[0] - sin(m_model->angle) * 0.2749999985098839;
+    backProbe[0] = centerPos[0] - sin(m_model->m_dir.y) * 0.2749999985098839;
     backProbe[1] = 0.3f;
-    backProbe[2] = centerPos[2] - cos(m_model->angle) * 0.2749999985098839;
+    backProbe[2] = centerPos[2] - cos(m_model->m_dir.y) * 0.2749999985098839;
 
-    rightProbe[0] = sin(1.5707964f + m_model->angle) * 0.375 + centerPos[0];
+    rightProbe[0] = sin(1.5707964f + m_model->m_dir.y) * 0.375 + centerPos[0];
     rightProbe[1] = 0.3f;
-    rightProbe[2] = cos(1.5707964f + m_model->angle) * 0.375 + centerPos[2];
+    rightProbe[2] = cos(1.5707964f + m_model->m_dir.y) * 0.375 + centerPos[2];
 
-    frontRightProbe[0] = sin(0.78539819f + m_model->angle) * 0.39499999955296516 + centerPos[0];
+    frontRightProbe[0] = sin(0.78539819f + m_model->m_dir.y) * 0.39499999955296516 + centerPos[0];
     frontRightProbe[1] = 0.3f;
-    frontRightProbe[2] = cos(0.78539819f + m_model->angle) * 0.39499999955296516 + centerPos[2];
+    frontRightProbe[2] = cos(0.78539819f + m_model->m_dir.y) * 0.39499999955296516 + centerPos[2];
 
-    leftProbe[0] = sin(m_model->angle - 1.5707964f) * 0.375 + centerPos[0];
+    leftProbe[0] = sin(m_model->m_dir.y - 1.5707964f) * 0.375 + centerPos[0];
     leftProbe[1] = 0.3f;
-    leftProbe[2] = cos(m_model->angle - 1.5707964f) * 0.375 + centerPos[2];
+    leftProbe[2] = cos(m_model->m_dir.y - 1.5707964f) * 0.375 + centerPos[2];
 
-    frontLeftProbe[0] = sin(m_model->angle - 0.78539819f) * 0.39499999955296516 + centerPos[0];
+    frontLeftProbe[0] = sin(m_model->m_dir.y - 0.78539819f) * 0.39499999955296516 + centerPos[0];
     frontLeftProbe[1] = 0.3f;
-    frontLeftProbe[2] = cos(m_model->angle - 0.78539819f) * 0.39499999955296516 + centerPos[2];
+    frontLeftProbe[2] = cos(m_model->m_dir.y - 0.78539819f) * 0.39499999955296516 + centerPos[2];
 
     rightHit =
         m_meshService->TraceModel((dword)centerPos, (dword)rightProbe, (dword)&m_hitScratch, (dword)&m_hitScratch,
@@ -238,38 +239,38 @@ void MAN::CheckCollision()
     {
         if (frontLeftHit <= 1.0f)
         {
-            float slideAngle = 0.78539819f + m_model->angle;
+            float slideAngle = 0.78539819f + m_model->m_dir.y;
             xComponent = sin(slideAngle) * 0.5;
             float zComponent = cos(slideAngle) * 0.5;
             float slideLength = sqrt(zComponent * zComponent + xComponent * xComponent);
             slideX = xComponent / slideLength;
-            m_model->x = slideX * m_moveSpeed * 0.6f + m_model->x;
-            m_model->z = (float)(zComponent / slideLength) * m_moveSpeed * 0.6f + m_model->z;
+            m_model->m_pos.x = slideX * m_moveSpeed * 0.6f + m_model->m_pos.x;
+            m_model->m_pos.z = (float)(zComponent / slideLength) * m_moveSpeed * 0.6f + m_model->m_pos.z;
             if (m_moveSpeed > 0.0f)
-                m_model->angle += 0.062831856f;
+                m_model->m_dir.y += 0.062831856f;
             steeredRight = 1;
         }
         if (frontRightHit <= 1.0f)
         {
-            float slideAngle = m_model->angle - 0.78539819f;
+            float slideAngle = m_model->m_dir.y - 0.78539819f;
             xComponent = sin(slideAngle) * 0.5;
             float zComponent = cos(slideAngle) * 0.5;
             float slideLength = sqrt(zComponent * zComponent + xComponent * xComponent);
             slideX = xComponent / slideLength;
-            m_model->x = slideX * m_moveSpeed * 0.6f + m_model->x;
-            m_model->z = (float)(zComponent / slideLength) * m_moveSpeed * 0.6f + m_model->z;
+            m_model->m_pos.x = slideX * m_moveSpeed * 0.6f + m_model->m_pos.x;
+            m_model->m_pos.z = (float)(zComponent / slideLength) * m_moveSpeed * 0.6f + m_model->m_pos.z;
             if (m_moveSpeed > 0.0f)
-                m_model->angle -= 0.062831856f;
+                m_model->m_dir.y -= 0.062831856f;
             steeredLeft = 1;
         }
     }
 
     if (rightHit <= 1.0f && frontRightHit <= 1.0f)
     {
-        float rightAngle = 1.5707964f + m_model->angle;
+        float rightAngle = 1.5707964f + m_model->m_dir.y;
         float rightDist = rightHit * 0.375f;
         slideX = sin(rightAngle) * rightDist + centerPos[0];
-        float frontRightAngle = 0.78539819f + m_model->angle;
+        float frontRightAngle = 0.78539819f + m_model->m_dir.y;
         float frontRightDist = frontRightHit * 0.395f;
         secondHitX = sin(frontRightAngle) * frontRightDist + centerPos[0];
         xComponent = secondHitX - slideX;
@@ -277,10 +278,10 @@ void MAN::CheckCollision()
             cos(frontRightAngle) * frontRightDist + centerPos[2] - (cos(rightAngle) * rightDist + centerPos[2]);
         float slideLength = sqrt(zDelta * zDelta + xComponent * xComponent);
         xComponent = xComponent / slideLength;
-        m_model->x = xComponent * m_moveSpeed + m_model->x;
-        m_model->z = zDelta / slideLength * m_moveSpeed + m_model->z;
+        m_model->m_pos.x = xComponent * m_moveSpeed + m_model->m_pos.x;
+        m_model->m_pos.z = zDelta / slideLength * m_moveSpeed + m_model->m_pos.z;
         if (m_moveSpeed > 0.0f)
-            m_model->angle -= 0.052359879f;
+            m_model->m_dir.y -= 0.052359879f;
         steeredLeft = 1;
     }
 
@@ -288,26 +289,26 @@ void MAN::CheckCollision()
     {
         if (!steeredRight && !steeredLeft)
         {
-            m_model->x = sin(m_model->angle) * m_moveSpeed + m_model->x;
-            m_model->z = cos(m_model->angle) * m_moveSpeed + m_model->z;
+            m_model->m_pos.x = sin(m_model->m_dir.y) * m_moveSpeed + m_model->m_pos.x;
+            m_model->m_pos.z = cos(m_model->m_dir.y) * m_moveSpeed + m_model->m_pos.z;
         }
     }
     else
     {
-        float leftAngle = m_model->angle - 1.5707964f;
+        float leftAngle = m_model->m_dir.y - 1.5707964f;
         float leftDist = leftHit * 0.375f;
         slideX = sin(leftAngle) * leftDist + centerPos[0];
-        float frontLeftAngle = m_model->angle - 0.78539819f;
+        float frontLeftAngle = m_model->m_dir.y - 0.78539819f;
         float frontLeftDist = frontLeftHit * 0.395f;
         secondHitX = sin(frontLeftAngle) * frontLeftDist + centerPos[0];
         slideX = secondHitX - slideX;
         float zDelta = cos(frontLeftAngle) * frontLeftDist + centerPos[2] - (cos(leftAngle) * leftDist + centerPos[2]);
         float slideLength = sqrt(zDelta * zDelta + slideX * slideX);
         slideX = slideX / slideLength;
-        m_model->x = slideX * m_moveSpeed + m_model->x;
-        m_model->z = zDelta / slideLength * m_moveSpeed + m_model->z;
+        m_model->m_pos.x = slideX * m_moveSpeed + m_model->m_pos.x;
+        m_model->m_pos.z = zDelta / slideLength * m_moveSpeed + m_model->m_pos.z;
         if (m_moveSpeed > 0.0f)
-            m_model->angle += 0.052359879f;
+            m_model->m_dir.y += 0.052359879f;
     }
 }
 
@@ -448,9 +449,9 @@ long MAN::Execute(dword delta)
                     }
 
                     if (m_turnRight)
-                        m_model->angle += 0.078539819f;
+                        m_model->m_dir.y += 0.078539819f;
                     if (m_turnLeft)
-                        m_model->angle -= 0.078539819f;
+                        m_model->m_dir.y -= 0.078539819f;
                 }
 
                 if (!m_walkForward)
@@ -526,9 +527,9 @@ long MAN::Execute(dword delta)
                 int currentRingIndex = (int)m_actionRingIndex;
                 dword currentRingState = m_actionRing[currentRingIndex];
                 if (m_actionRing[currentRingIndex] == 6)
-                    m_model->angle += 0.052359879f;
+                    m_model->m_dir.y += 0.052359879f;
                 if (m_actionRing[currentRingIndex] == 7)
-                    m_model->angle -= 0.052359879f;
+                    m_model->m_dir.y -= 0.052359879f;
                 if (m_scriptedRotation)
                 {
                     if (currentRingState != 35)
@@ -637,7 +638,7 @@ long MAN::Execute(dword delta)
                 }
 
                 if (m_scriptedRotation)
-                    m_model->angle += m_rotationStep;
+                    m_model->m_dir.y += m_rotationStep;
 
                 if (m_actionId == m_actions[35].end_action - 2)
                     m_api->Send_Message(0x23FB, m_api->FindEntityByName("land_sector", 0), 0, "l", 0);
@@ -689,14 +690,14 @@ long MAN::Execute(dword delta)
                 if (previousValue > 0.6f && unk_22EF4 <= 1.0f && unk_22EF8 <= 1.0f && m_moveSpeed > 0.0f)
                     m_autoTurnLeft = 1;
 
-                MAN_ENTITY_OBJ *model = m_model;
-                m_value[0] = model->x;
-                m_value[1] = model->y;
-                m_value[2] = model->z;
-                m_value[4] = m_angleOffset + model->angle;
-                m_cachedX = model->x;
-                m_cachedZ = model->z;
-                m_cachedAngle = model->angle;
+                GAME_ENTITY *model = m_model;
+                m_value[0] = model->m_pos.x;
+                m_value[1] = model->m_pos.y;
+                m_value[2] = model->m_pos.z;
+                m_value[4] = m_angleOffset + model->m_dir.y;
+                m_cachedX = model->m_pos.x;
+                m_cachedZ = model->m_pos.z;
+                m_cachedAngle = model->m_dir.y;
                 ++stepCount;
             } while (stepCount < m_accumulatedTime / m_stepPeriod);
         }

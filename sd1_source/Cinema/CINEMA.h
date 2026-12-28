@@ -7,6 +7,7 @@
 #include "cvector.h"
 #include "game_vector.h"
 #include "entity.h"
+#include "game_entity.h"
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
@@ -14,13 +15,6 @@
 #include "engine_views.h"
 #include "game_views.h"
 #include "player_types.h"
-
-struct CINE_DWORD3
-{
-    dword unk_00;  // +0x00
-    dword unk_04;  // +0x04
-    dword unk_08;  // +0x08
-};
 
 // Record header used by the cinema/effect timeline files.
 struct CINEMA_RECORD
@@ -161,33 +155,6 @@ struct CINEMA_EVENT_RECORD
 {
     CINEMA_RECORD record;  // +0x00 .. +0x0B
     dword eventId;         // +0x0C
-};
-
-// Engine model/entity object returned by VAPI::v40.
-class CINEMA_MODEL_OBJ : public Entity
-{
-public:
-    dword pad_04[2];     // +0x04 .. +0x0B
-    dword m_flags;       // +0x0C
-    dword m_handle;      // +0x10
-    byte pad_14[4];      // +0x14 .. +0x17
-    dword unk_18;        // +0x18
-    byte pad_1C[0x68];   // +0x1C .. +0x83
-    float m_matrix[16];  // +0x84 .. +0xC3
-    byte pad_C4[0x20];   // +0xC4 .. +0xE3
-    float unk_E4;        // +0xE4
-    byte pad_E8[0x28];   // +0xE8 .. +0x10F
-    CVECTOR m_boundsA;   // +0x110 .. +0x11B
-    CVECTOR m_boundsB;   // +0x11C .. +0x127
-    CINE_DWORD3 unk_128;  // +0x128 .. +0x133
-    float m_radius;       // +0x134
-    byte pad_138[8];     // +0x138 .. +0x13F
-    float x;             // +0x140
-    float y;             // +0x144
-    float z;             // +0x148
-    float m_rotX;        // +0x14C
-    float m_rotY;        // +0x150
-    float m_rotZ;        // +0x154
 };
 
 struct CINEMA_TRACK_FRAME

@@ -125,8 +125,9 @@ value directly.
   filename `+0x221AC`, offset/key tables `+0x222B0/+0x222B4`, last field
   index `+0x222BC`.
 - Shared `COMMON_H` `VAPI` (79 slots through `v78`) and `SERVICE` (33 slots
-  through `v32`) interfaces, `MAN_ENTITY_OBJ` (`m_flags` `+0xC`, `m_handle` `+0x10`, `m_110/m_11C/
-  m_128/m_134`, `x/y/z` `+0x140/+0x144/+0x148`, `angle` `+0x150`),
+  through `v32`) interfaces; `MAN::m_model` is the shared `GAME_ENTITY *` view
+  (`m_flags` `+0xC`, `m_handle` `+0x10`, `m_boundsA/B` `+0x110/+0x11C`,
+  `unk_128` `+0x128`, `m_radius` `+0x134`, `m_pos` `+0x140`, `m_dir.y` `+0x150`).
   `MAN_SEGMENT` (`m_flags` `+0x20`, `m_name[4]` `+0x24`) and
   `MAN_CONTROL_ENTRY` (`m_00`, `m_0C`, `m_10`) are typed in `MAN.h`; no raw
   pointer arithmetic or dummy/volatile hacks are used.

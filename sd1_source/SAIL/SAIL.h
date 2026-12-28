@@ -10,6 +10,7 @@
 #include "d_types.h"
 #include "entity.h"
 #include "game_entity.h"
+#include "camera.h"
 #include "player_types.h"
 #include "message.h"
 #include "vapi.h"
@@ -17,20 +18,6 @@
 #include "sound_api.h"
 #include "engine_views.h"
 #include "coordinator.h"
-
-struct SAIL_TARGET
-{
-    byte pad_00[0x18];          // +0x000 .. +0x017
-    float x;                    // +0x018 view x
-    byte pad_1C[0x04];          // +0x01C
-    float z;                    // +0x020 view z
-    byte pad_24[0x20];          // +0x024 .. +0x043
-    float projectionScale;      // +0x044 view projection scale
-    byte pad_48[0x0C];          // +0x048 .. +0x053
-    int viewportHeight;         // +0x054 view viewport height
-    byte pad_58[0x108 - 0x58];  // +0x058 .. +0x107
-    float yaw;                  // +0x108 entity heading angle
-};
 
 struct SAIL_SECTION
 {

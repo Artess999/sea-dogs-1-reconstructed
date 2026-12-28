@@ -117,42 +117,42 @@ __forceinline void LAYER::ComputeEntityMatrix(ENGINE_ENTITY *entity, ENGINE_ENTI
     if (parent != 0)
     {
         G03_Matrix4 temp;
-        temp.SetFromAngles(entity->m_position[0], entity->m_position[1], entity->m_position[2], entity->m_rotation[0],
-                           entity->m_rotation[1], entity->m_rotation[2], 1.0f);
-        entity->m_angle[0] = parent->m_angle[0] + entity->m_rotation[0];
-        entity->m_angle[1] = parent->m_angle[1] + entity->m_rotation[1];
-        entity->m_angle[2] = parent->m_angle[2] + entity->m_rotation[2];
-        G03_MatrixMultiply(temp.m, parent->m_matrix, entity->m_matrix);
+        temp.SetFromAngles(entity->m_position.x, entity->m_position.y, entity->m_position.z, entity->m_rotation.x,
+                           entity->m_rotation.y, entity->m_rotation.z, 1.0f);
+        entity->m_angle.x = parent->m_angle.x + entity->m_rotation.x;
+        entity->m_angle.y = parent->m_angle.y + entity->m_rotation.y;
+        entity->m_angle.z = parent->m_angle.z + entity->m_rotation.z;
+        G03_MatrixMultiply(temp.m, parent->m_matrix.m, entity->m_matrix.m);
     }
     else
     {
-        float cy = (float)cos(entity->m_rotation[1]);
-        entity->m_matrix[3] = 0.0f;
-        entity->m_matrix[7] = 0.0f;
-        entity->m_matrix[11] = 0.0f;
-        entity->m_matrix[12] = entity->m_position[0];
-        entity->m_matrix[13] = entity->m_position[1];
-        entity->m_matrix[14] = entity->m_position[2];
-        entity->m_matrix[15] = 1.0f;
-        entity->m_angle[0] = entity->m_rotation[0];
-        entity->m_angle[1] = entity->m_rotation[1];
-        entity->m_angle[2] = entity->m_rotation[2];
-        float sy = (float)sin(entity->m_rotation[1]);
-        float cx = (float)cos(entity->m_rotation[0]);
-        float sx = (float)sin(entity->m_rotation[0]);
-        float cz = (float)cos(entity->m_rotation[2]);
-        float sz = (float)sin(entity->m_rotation[2]);
+        float cy = (float)cos(entity->m_rotation.y);
+        entity->m_matrix.m03 = 0.0f;
+        entity->m_matrix.m13 = 0.0f;
+        entity->m_matrix.m23 = 0.0f;
+        entity->m_matrix.m30 = entity->m_position.x;
+        entity->m_matrix.m31 = entity->m_position.y;
+        entity->m_matrix.m32 = entity->m_position.z;
+        entity->m_matrix.m33 = 1.0f;
+        entity->m_angle.x = entity->m_rotation.x;
+        entity->m_angle.y = entity->m_rotation.y;
+        entity->m_angle.z = entity->m_rotation.z;
+        float sy = (float)sin(entity->m_rotation.y);
+        float cx = (float)cos(entity->m_rotation.x);
+        float sx = (float)sin(entity->m_rotation.x);
+        float cz = (float)cos(entity->m_rotation.z);
+        float sz = (float)sin(entity->m_rotation.z);
         float sz_sx = sz * sx;
-        entity->m_matrix[0] = sz_sx * sy + cz * cy;
-        entity->m_matrix[1] = sz * cx;
-        entity->m_matrix[2] = sz_sx * cy - cz * sy;
+        entity->m_matrix.m00 = sz_sx * sy + cz * cy;
+        entity->m_matrix.m01 = sz * cx;
+        entity->m_matrix.m02 = sz_sx * cy - cz * sy;
         float cz_sx = cz * sx;
-        entity->m_matrix[4] = cz_sx * sy - sz * cy;
-        entity->m_matrix[5] = cz * cx;
-        entity->m_matrix[6] = cz_sx * cy + sz * sy;
-        entity->m_matrix[8] = cx * sy;
-        entity->m_matrix[9] = -sx;
-        entity->m_matrix[10] = cx * cy;
+        entity->m_matrix.m10 = cz_sx * sy - sz * cy;
+        entity->m_matrix.m11 = cz * cx;
+        entity->m_matrix.m12 = cz_sx * cy + sz * sy;
+        entity->m_matrix.m20 = cx * sy;
+        entity->m_matrix.m21 = -sx;
+        entity->m_matrix.m22 = cx * cy;
     }
 }
 
@@ -1093,12 +1093,12 @@ int LAYER::UpdateCameras()
                 ENGINE_ENTITY *entity = m_entities[m_handleMap[handle]];
                 if (entity != 0)
                 {
-                    m_cameras[i].m_vecA.x = entity->m_matrix[12];
-                    m_cameras[i].m_vecA.y = entity->m_matrix[13];
-                    m_cameras[i].m_vecA.z = entity->m_matrix[14];
-                    m_cameras[i].m_vecB.x = entity->m_angle[0];
-                    m_cameras[i].m_vecB.y = entity->m_angle[1];
-                    m_cameras[i].m_vecB.z = entity->m_angle[2];
+                    m_cameras[i].m_vecA.x = entity->m_matrix.m30;
+                    m_cameras[i].m_vecA.y = entity->m_matrix.m31;
+                    m_cameras[i].m_vecA.z = entity->m_matrix.m32;
+                    m_cameras[i].m_vecB.x = entity->m_angle.x;
+                    m_cameras[i].m_vecB.y = entity->m_angle.y;
+                    m_cameras[i].m_vecB.z = entity->m_angle.z;
                 }
             }
         }

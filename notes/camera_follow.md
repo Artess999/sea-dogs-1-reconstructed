@@ -62,12 +62,12 @@ compiler/source-shape residues, none with missing logic or a missing call.
   `<OFFSET29>`. Adding `GLOBAL: CAMERA_FOLLOW 0x1000c910 void * _TI1H` closes
   the row at 100.00%.
 - **`Camera::ProcessMessage(unsigned char *)` exact.** Parenthesizing the
-  right-associated `faceDot` sum and the `m_matrix[10]` operand of the
-  `pos[2]` product steers C2's symbol/part allocation order so the commutative
+  right-associated `faceDot` sum and the `m_matrix.m[10]` operand of the
+  `m_pos.z` product steers C2's symbol/part allocation order so the commutative
   x87 lowering emits the reference operand order for both the dot-product
-  terms (`matrix[2]*m_matrix[10]`, `matrix[1]*m_matrix[9]`, add,
-  `matrix[0]*m_matrix[8]`, add) and `m_viewDistance * m_matrix[10]`
-  (`fld m_matrix[10]; fmul m_viewDistance`). All six message cases, both catch
+  terms (`pTarget->matrix.m02*m_matrix.m[10]`, `pTarget->matrix.m01*m_matrix.m[9]`,
+  add, `pTarget->matrix.m00*m_matrix.m[8]`, add) and `m_viewDistance * m_matrix.m[10]`
+  (`fld m_matrix.m[10]; fmul m_viewDistance`). All six message cases, both catch
   funclets, the seven inline `ret 1` epilogues, frame `0x1ac` and every other
   instruction match.
 - **`Move` layout and control flow.** The `try`-scope locals hold the query

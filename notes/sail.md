@@ -71,6 +71,9 @@ Reverse-engineered layout:
   exact vtable offsets read by the module; `SAIL_PLAYER` has ratio `+0x530`,
   item counts `+0x560[128]`, stats `+0x83C[9]`, penalty `+0x860`, officers
   `+0xA40[6]`, item names `+0xA58`.
+- The camera descriptor is the shared `ENGINE_CAMERA_RECORD` (`m_vecA.x`/`z`,
+  `m_width`, `m_tan`), and the owner heading is `GAME_ENTITY::m_angles.y` at
+  `+0x108`; the former local `SAIL_TARGET` view is removed.
 
 ## Semantic notes verified against `ref/`
 

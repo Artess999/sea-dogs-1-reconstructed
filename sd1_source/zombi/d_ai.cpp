@@ -21,7 +21,8 @@ int ZOMBI::CheckPathPoint()
     int turnLeft = 0;
     int turnRight = 0;
     int atPathPoint = 0;
-    if (CalcDistance(m_filtered[m_pathPointIndex].x, m_filtered[m_pathPointIndex].z, m_model->x, m_model->z) < 2.0f)
+    if (CalcDistance(m_filtered[m_pathPointIndex].x, m_filtered[m_pathPointIndex].z, m_model->m_pos.x, m_model->m_pos.z)
+        < 2.0f)
     {
         atPathPoint = 1;
     }
@@ -31,13 +32,13 @@ int ZOMBI::CheckPathPoint()
         if (ringAction > 1 && ringAction < 5)
         {
             float targetX = m_filtered[m_pathPointIndex].x;
-            float modelX = m_model->x;
+            float modelX = m_model->m_pos.x;
             float dx = targetX - modelX;
             float targetZ = m_filtered[m_pathPointIndex].z;
-            float modelZ = m_model->z;
+            float modelZ = m_model->m_pos.z;
             float dz = targetZ - modelZ;
-            float forwardDistance = dx * sin(m_model->angle) + dz * cos(m_model->angle);
-            float lateralRatio = (float)(dx * cos(m_model->angle) - dz * sin(m_model->angle))
+            float forwardDistance = dx * sin(m_model->m_dir.y) + dz * cos(m_model->m_dir.y);
+            float lateralRatio = (float)(dx * cos(m_model->m_dir.y) - dz * sin(m_model->m_dir.y))
                                  / CalcDistance(modelX, modelZ, targetX, targetZ);
             if (forwardDistance < 0.0f && fabs(lateralRatio) < 0.06283185482025147)
             {
@@ -69,13 +70,13 @@ int ZOMBI::ScanZombies()
     {
         if (zombieId != (int)m_id)
         {
-            ZOMBI_ENTITY_OBJ *zombie = (ZOMBI_ENTITY_OBJ *)m_api->GetEntity(zombieId);
-            if (CalcDistance(m_value[0], m_value[2], zombie->x, zombie->z) < 1.05f)
+            GAME_ENTITY *zombie = (GAME_ENTITY *)m_api->GetEntity(zombieId);
+            if (CalcDistance(m_value[0], m_value[2], zombie->m_pos.x, zombie->m_pos.z) < 1.05f)
                 nearby = 1;
-            if (CalcDistance(m_value[0], m_value[2], zombie->x, zombie->z) < 0.7f)
+            if (CalcDistance(m_value[0], m_value[2], zombie->m_pos.x, zombie->m_pos.z) < 0.7f)
             {
-                dx = zombie->x - m_value[0];
-                dz = zombie->z - m_value[2];
+                dx = zombie->m_pos.x - m_value[0];
+                dz = zombie->m_pos.z - m_value[2];
                 const float &forwardDistance = dx * sin(m_value[4]) + dz * cos(m_value[4]);
                 float lateralOffset = dx * cos(m_value[4]) - dz * sin(m_value[4]);
                 if (forwardDistance > 0.0f)
@@ -110,13 +111,13 @@ int ZOMBI::ScanMen()
     {
         if (manId != (int)m_id)
         {
-            ZOMBI_ENTITY_OBJ *man = (ZOMBI_ENTITY_OBJ *)m_api->GetEntity(manId);
-            if (CalcDistance(m_value[0], m_value[2], man->x, man->z) < 1.5f)
+            GAME_ENTITY *man = (GAME_ENTITY *)m_api->GetEntity(manId);
+            if (CalcDistance(m_value[0], m_value[2], man->m_pos.x, man->m_pos.z) < 1.5f)
                 nearby = 1;
-            if (CalcDistance(m_value[0], m_value[2], man->x, man->z) < 0.7f)
+            if (CalcDistance(m_value[0], m_value[2], man->m_pos.x, man->m_pos.z) < 0.7f)
             {
-                dx = man->x - m_value[0];
-                dz = man->z - m_value[2];
+                dx = man->m_pos.x - m_value[0];
+                dz = man->m_pos.z - m_value[2];
                 const float &forwardDistance = dx * sin(m_value[4]) + dz * cos(m_value[4]);
                 float lateralOffset = dx * cos(m_value[4]) - dz * sin(m_value[4]);
                 if (forwardDistance > 0.0f)
@@ -145,8 +146,8 @@ BOOL ZOMBI::IsFacing(int id)
     if (id <= 0)
         return 1;
 
-    ZOMBI_ENTITY_OBJ *target = (ZOMBI_ENTITY_OBJ *)m_api->GetEntity((dword)id);
-    float targetTurns = target->angle * 0.15915494f;
+    GAME_ENTITY *target = (GAME_ENTITY *)m_api->GetEntity((dword)id);
+    float targetTurns = target->m_dir.y * 0.15915494f;
     float selfTurns = m_value[4] * 0.15915494f;
     return (BOOL)(fabs((targetTurns - (int)targetTurns) - (selfTurns - (int)selfTurns)) < 0.4f);
 }
@@ -197,36 +198,36 @@ int ZOMBI::AvoidCollisions()
 
     targetPair[1] = 0xFFFFFFFF;
     targetPair[0] = m_collisionTargetId;
-    centerPos[0] = m_model->x;
+    centerPos[0] = m_model->m_pos.x;
     centerPos[1] = 0.3f;
-    centerPos[2] = m_model->z;
+    centerPos[2] = m_model->m_pos.z;
 
     m_moveDirX = 0.0f;
     m_moveDirZ = 0.0f;
 
-    forwardProbe[0] = sin(m_model->angle) * 0.32499999925494194 + centerPos[0];
+    forwardProbe[0] = sin(m_model->m_dir.y) * 0.32499999925494194 + centerPos[0];
     forwardProbe[1] = 0.3f;
-    forwardProbe[2] = cos(m_model->angle) * 0.32499999925494194 + centerPos[2];
+    forwardProbe[2] = cos(m_model->m_dir.y) * 0.32499999925494194 + centerPos[2];
 
-    backProbe[0] = centerPos[0] - sin(m_model->angle) * 0.2749999985098839;
+    backProbe[0] = centerPos[0] - sin(m_model->m_dir.y) * 0.2749999985098839;
     backProbe[1] = 0.3f;
-    backProbe[2] = centerPos[2] - cos(m_model->angle) * 0.2749999985098839;
+    backProbe[2] = centerPos[2] - cos(m_model->m_dir.y) * 0.2749999985098839;
 
-    rightProbe[0] = sin(m_model->angle + 1.5707964f) * 0.375 + centerPos[0];
+    rightProbe[0] = sin(m_model->m_dir.y + 1.5707964f) * 0.375 + centerPos[0];
     rightProbe[1] = 0.3f;
-    rightProbe[2] = cos(m_model->angle + 1.5707964f) * 0.375 + centerPos[2];
+    rightProbe[2] = cos(m_model->m_dir.y + 1.5707964f) * 0.375 + centerPos[2];
 
-    frontRightProbe[0] = sin(m_model->angle + 0.78539819f) * 0.39499999955296516 + centerPos[0];
+    frontRightProbe[0] = sin(m_model->m_dir.y + 0.78539819f) * 0.39499999955296516 + centerPos[0];
     frontRightProbe[1] = 0.3f;
-    frontRightProbe[2] = cos(m_model->angle + 0.78539819f) * 0.39499999955296516 + centerPos[2];
+    frontRightProbe[2] = cos(m_model->m_dir.y + 0.78539819f) * 0.39499999955296516 + centerPos[2];
 
-    leftProbe[0] = sin(m_model->angle - 1.5707964f) * 0.375 + centerPos[0];
+    leftProbe[0] = sin(m_model->m_dir.y - 1.5707964f) * 0.375 + centerPos[0];
     leftProbe[1] = 0.3f;
-    leftProbe[2] = cos(m_model->angle - 1.5707964f) * 0.375 + centerPos[2];
+    leftProbe[2] = cos(m_model->m_dir.y - 1.5707964f) * 0.375 + centerPos[2];
 
-    frontLeftProbe[0] = sin(m_model->angle - 0.78539819f) * 0.39499999955296516 + centerPos[0];
+    frontLeftProbe[0] = sin(m_model->m_dir.y - 0.78539819f) * 0.39499999955296516 + centerPos[0];
     frontLeftProbe[1] = 0.3f;
-    frontLeftProbe[2] = cos(m_model->angle - 0.78539819f) * 0.39499999955296516 + centerPos[2];
+    frontLeftProbe[2] = cos(m_model->m_dir.y - 0.78539819f) * 0.39499999955296516 + centerPos[2];
 
     rightHit =
         m_meshService->TraceModel((dword)centerPos, (dword)rightProbe, (dword)&m_hitScratch, (dword)&m_hitScratch,
@@ -271,7 +272,7 @@ int ZOMBI::AvoidCollisions()
     {
         if (frontLeftHit <= 1.0f)
         {
-            steerRightAngle = m_model->angle + 0.78539819f;
+            steerRightAngle = m_model->m_dir.y + 0.78539819f;
             xVector = sin(steerRightAngle) * 0.5;
             steerRightZ = cos(steerRightAngle) * 0.5;
             steerRightLength = sqrt(steerRightZ * steerRightZ + xVector * xVector);
@@ -279,12 +280,12 @@ int ZOMBI::AvoidCollisions()
             m_moveDirX = xComponent * 0.6f;
             m_moveDirZ = steerRightZ / steerRightLength * 0.6f;
             if (m_moveSpeed > 0.0f)
-                m_model->angle += 0.062831856f;
+                m_model->m_dir.y += 0.062831856f;
             steeringRight = 1;
         }
         if (frontRightHit <= 1.0f)
         {
-            steerLeftAngle = m_model->angle - 0.78539819f;
+            steerLeftAngle = m_model->m_dir.y - 0.78539819f;
             xVector = sin(steerLeftAngle) * 0.5;
             steerLeftZ = cos(steerLeftAngle) * 0.5;
             steerLeftLength = sqrt(steerLeftZ * steerLeftZ + xVector * xVector);
@@ -292,17 +293,17 @@ int ZOMBI::AvoidCollisions()
             m_moveDirX = xComponent * 0.6f;
             m_moveDirZ = steerLeftZ / steerLeftLength * 0.6f;
             if (m_moveSpeed > 0.0f)
-                m_model->angle -= 0.062831856f;
+                m_model->m_dir.y -= 0.062831856f;
             steeringLeft = 1;
         }
     }
 
     if (rightHit <= 1.0f && frontRightHit <= 1.0f)
     {
-        rightAngle = m_model->angle + 1.5707964f;
+        rightAngle = m_model->m_dir.y + 1.5707964f;
         rightDistance = rightHit * 0.375f;
         xComponent = sin(rightAngle) * rightDistance + centerPos[0];
-        frontRightAngle = m_model->angle + 0.78539819f;
+        frontRightAngle = m_model->m_dir.y + 0.78539819f;
         frontRightDistance = frontRightHit * 0.395f;
         frontProbeX = sin(frontRightAngle) * frontRightDistance + centerPos[0];
         xVector = frontProbeX - xComponent;
@@ -314,7 +315,7 @@ int ZOMBI::AvoidCollisions()
         m_moveDirX = xVector / slideLength;
         m_moveDirZ = rightZDirection;
         if (m_moveSpeed > 0.0f)
-            m_model->angle -= 0.062831856f;
+            m_model->m_dir.y -= 0.062831856f;
         steeringLeft = 1;
         rightSideBlocked = 1;
     }
@@ -323,16 +324,16 @@ int ZOMBI::AvoidCollisions()
     {
         if (steeringRight == 0 && !steeringLeft)
         {
-            m_moveDirX = (float)sin(m_model->angle);
-            m_moveDirZ = (float)cos(m_model->angle);
+            m_moveDirX = (float)sin(m_model->m_dir.y);
+            m_moveDirZ = (float)cos(m_model->m_dir.y);
         }
     }
     else
     {
-        leftAngle = m_model->angle - 1.5707964f;
+        leftAngle = m_model->m_dir.y - 1.5707964f;
         leftDistance = leftHit * 0.375f;
         xComponent = sin(leftAngle) * leftDistance + centerPos[0];
-        frontLeftAngle = m_model->angle - 0.78539819f;
+        frontLeftAngle = m_model->m_dir.y - 0.78539819f;
         frontLeftDistance = frontLeftHit * 0.395f;
         frontProbeX = sin(frontLeftAngle) * frontLeftDistance + centerPos[0];
         xComponent = frontProbeX - xComponent;
@@ -343,7 +344,7 @@ int ZOMBI::AvoidCollisions()
         m_moveDirX = xComponent / slideLength;
         m_moveDirZ = leftZDirection;
         if (m_moveSpeed > 0.0f)
-            m_model->angle += 0.062831856f;
+            m_model->m_dir.y += 0.062831856f;
         leftSideBlocked = 1;
     }
 
@@ -393,7 +394,7 @@ void ZOMBI::UpdateAI(dword delta)
 
     if (m_stepTrigger)
     {
-        m_model->angle += 0.052359879f;
+        m_model->m_dir.y += 0.052359879f;
         m_needPathPoint = 1;
         m_stepTrigger = 0;
     }
@@ -442,7 +443,7 @@ void ZOMBI::UpdateAI(dword delta)
         {
             m_remainingActions = 1;
             m_canMove = 0;
-            m_model->angle += 0.057119869f;
+            m_model->m_dir.y += 0.057119869f;
         }
         if ((pathFlags & 1) > 0 && !m_remainingActions)
         {
@@ -454,7 +455,7 @@ void ZOMBI::UpdateAI(dword delta)
             if (IsFacing((int)m_nearbyEntityId))
             {
                 m_attackPending = 1;
-                m_model->angle += 0.057119869f;
+                m_model->m_dir.y += 0.057119869f;
             }
             else
             {
@@ -477,7 +478,8 @@ void ZOMBI::UpdateAI(dword delta)
                 {
                     if (avoidDirection == 1 || avoidDirection < 0)
                     {
-                        m_model->angle = m_model->angle + (int)(((unsigned int)~steerFlags >> 1) & 1) * 0.057119869f;
+                        m_model->m_dir.y =
+                            m_model->m_dir.y + (int)(((unsigned int)~steerFlags >> 1) & 1) * 0.057119869f;
                         m_avoidDirection = 1;
                     }
                 }
@@ -485,7 +487,8 @@ void ZOMBI::UpdateAI(dword delta)
                 {
                     if (avoidDirection == 2 || avoidDirection < 0)
                     {
-                        m_model->angle = m_model->angle - (int)(((unsigned int)~steerFlags >> 2) & 1) * 0.057119869f;
+                        m_model->m_dir.y =
+                            m_model->m_dir.y - (int)(((unsigned int)~steerFlags >> 2) & 1) * 0.057119869f;
                         m_avoidDirection = 2;
                     }
                 }
@@ -499,13 +502,13 @@ void ZOMBI::UpdateAI(dword delta)
     else
     {
         if ((steerFlags & 2) > 0 && m_moveSpeed > 0.0f)
-            m_model->angle += 0.0668424f;
+            m_model->m_dir.y += 0.0668424f;
         if ((steerFlags & 4) > 0 && m_moveSpeed > 0.0f)
-            m_model->angle -= 0.0668424f;
+            m_model->m_dir.y -= 0.0668424f;
     }
 
-    m_model->x += m_moveDirX * m_moveSpeed;
-    m_model->z += m_moveDirZ * m_moveSpeed;
+    m_model->m_pos.x += m_moveDirX * m_moveSpeed;
+    m_model->m_pos.z += m_moveDirZ * m_moveSpeed;
 }
 
 void ZOMBI::SetRingActions(int action1, int action2, int action3, int action4)
@@ -599,13 +602,13 @@ long ZOMBI::Execute(dword delta)
                 int targetEntityId = (int)m_targetEntityId;
                 if (targetEntityId >= 0)
                 {
-                    ZOMBI_ENTITY_OBJ *target = (ZOMBI_ENTITY_OBJ *)m_api->GetEntity((dword)targetEntityId);
-                    float dx = target->x - m_model->x;
-                    float dz = target->z - m_model->z;
-                    const float &fwd = dx * sin(m_model->angle) + dz * cos(m_model->angle);
-                    float side = dx * cos(m_model->angle) - dz * sin(m_model->angle);
+                    GAME_ENTITY *target = (GAME_ENTITY *)m_api->GetEntity((dword)targetEntityId);
+                    float dx = target->m_pos.x - m_model->m_pos.x;
+                    float dz = target->m_pos.z - m_model->m_pos.z;
+                    const float &fwd = dx * sin(m_model->m_dir.y) + dz * cos(m_model->m_dir.y);
+                    float side = dx * cos(m_model->m_dir.y) - dz * sin(m_model->m_dir.y);
                     if (fwd < 0.0f && fabs(side) < 0.06283185482025147)
-                        m_model->angle += 0.052359879f;
+                        m_model->m_dir.y += 0.052359879f;
                     else
                     {
                         if (fabs(side) < 0.06283185482025147)
@@ -616,22 +619,22 @@ long ZOMBI::Execute(dword delta)
                                 m_attackPending = 1;
                         }
                         if (side > 0.062831856f)
-                            m_model->angle += 0.052359879f;
+                            m_model->m_dir.y += 0.052359879f;
                     }
                     if (side < -0.062831856f)
-                        m_model->angle -= 0.052359879f;
+                        m_model->m_dir.y -= 0.052359879f;
                 }
             }
 
             if (m_hasPointTarget)
             {
                 m_canMove = 0;
-                float dx = m_targetX - m_model->x;
-                float dz = m_targetZ - m_model->z;
-                const float &fwd = dx * sin(m_model->angle) + dz * cos(m_model->angle);
-                float side = dx * cos(m_model->angle) - dz * sin(m_model->angle);
+                float dx = m_targetX - m_model->m_pos.x;
+                float dz = m_targetZ - m_model->m_pos.z;
+                const float &fwd = dx * sin(m_model->m_dir.y) + dz * cos(m_model->m_dir.y);
+                float side = dx * cos(m_model->m_dir.y) - dz * sin(m_model->m_dir.y);
                 if (fwd < 0.0f && fabs(side) < 0.06283185482025147)
-                    m_model->angle += 0.052359879f;
+                    m_model->m_dir.y += 0.052359879f;
                 else
                 {
                     if (fabs(side) < 0.06283185482025147)
@@ -641,10 +644,10 @@ long ZOMBI::Execute(dword delta)
                         m_remainingActions = 0;
                     }
                     if (side > 0.062831856f)
-                        m_model->angle += 0.052359879f;
+                        m_model->m_dir.y += 0.052359879f;
                 }
                 if (side < -0.062831856f)
-                    m_model->angle -= 0.052359879f;
+                    m_model->m_dir.y -= 0.052359879f;
             }
 
             if (m_talking)
@@ -664,9 +667,9 @@ long ZOMBI::Execute(dword delta)
                 else
                     SetRingActions(2, -1, -1, -1);
                 if (m_turnRight)
-                    m_model->angle += 0.052359879f;
+                    m_model->m_dir.y += 0.052359879f;
                 if (m_turnLeft)
-                    m_model->angle -= 0.052359879f;
+                    m_model->m_dir.y -= 0.052359879f;
             }
             if (!m_canMove)
             {
@@ -823,13 +826,13 @@ long ZOMBI::Execute(dword delta)
                 m_meshService->ComputeAnimation(m_animationHandle, m_frame);
             }
 
-            m_value[0] = m_model->x;
-            m_value[1] = m_model->y;
-            m_value[2] = m_model->z;
-            m_value[4] = m_model->angle;
-            m_cachedX = m_model->x;
-            m_cachedZ = m_model->z;
-            m_cachedAngle = m_model->angle;
+            m_value[0] = m_model->m_pos.x;
+            m_value[1] = m_model->m_pos.y;
+            m_value[2] = m_model->m_pos.z;
+            m_value[4] = m_model->m_dir.y;
+            m_cachedX = m_model->m_pos.x;
+            m_cachedZ = m_model->m_pos.z;
+            m_cachedAngle = m_model->m_dir.y;
             ++stepCount;
             requiredSteps = m_accumulatedTime / stepPeriod;
             m_cachedPathPoint = m_pathPointIndex;
@@ -880,19 +883,19 @@ long ZOMBI::Realize(dword delta, long viewIndex)
     lowStart = startPoint;
     lowStart.y = 0.03f;
 
-    basePoint = CVECTOR(m_model->m_origin[0], 1.75f, m_model->m_origin[2]);
+    basePoint = CVECTOR(m_model->m_matrix.m30, 1.75f, m_model->m_matrix.m32);
     baseHighPoint = basePoint;
 
-    basePoint = CVECTOR(m_model->m_origin[0], 0.03f, m_model->m_origin[2]);
+    basePoint = CVECTOR(m_model->m_matrix.m30, 0.03f, m_model->m_matrix.m32);
     baseLowPoint = basePoint;
 
-    rightProbe.x = sin(scene->angle + 1.5707964f) * 0.25 + m_model->m_origin[0];
+    rightProbe.x = sin(scene->angle + 1.5707964f) * 0.25 + m_model->m_matrix.m30;
     rightProbe.y = 0.75f;
-    rightProbe.z = cos(scene->angle + 1.5707964f) * 0.25 + m_model->m_origin[2];
+    rightProbe.z = cos(scene->angle + 1.5707964f) * 0.25 + m_model->m_matrix.m32;
 
-    leftProbe.x = sin(scene->angle - 1.5707964f) * 0.25 + m_model->m_origin[0];
+    leftProbe.x = sin(scene->angle - 1.5707964f) * 0.25 + m_model->m_matrix.m30;
     leftProbe.y = 0.75f;
-    leftProbe.z = cos(scene->angle - 1.5707964f) * 0.25 + m_model->m_origin[2];
+    leftProbe.z = cos(scene->angle - 1.5707964f) * 0.25 + m_model->m_matrix.m32;
 
     rightHit = m_meshService->TraceModel((dword)&startPoint, (dword)&rightProbe, (dword)&hitScratch, (dword)&hitScratch,
                                          (dword)&hitScratch, (dword)&hitOut, 1, (dword)targetPair);

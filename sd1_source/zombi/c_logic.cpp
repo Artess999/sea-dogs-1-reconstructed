@@ -121,8 +121,8 @@ long ZOMBI::ProcessMessage(LPBYTE pData)
             {
                 if (zombieId != (int)m_id)
                 {
-                    ZOMBI_ENTITY_OBJ *zombie = (ZOMBI_ENTITY_OBJ *)m_api->GetEntity(zombieId);
-                    if (CalcDistance(m_value[0], m_value[2], zombie->x, zombie->z) < 1.7f)
+                    GAME_ENTITY *zombie = (GAME_ENTITY *)m_api->GetEntity(zombieId);
+                    if (CalcDistance(m_value[0], m_value[2], zombie->m_pos.x, zombie->m_pos.z) < 1.7f)
                         m_api->Send_Message(0x2396, zombieId, 0, 0);
                 }
                 zombieId = (int)m_api->SelectNextEntity();
@@ -143,11 +143,11 @@ long ZOMBI::ProcessMessage(LPBYTE pData)
                         m_api->Send_Message(0x2396, m_eventEntityId, 0, "l", 0);
                 }
             }
-            m_targetX = (float)(sin(m_model->angle) * 0.5) + m_model->x;
+            m_targetX = (float)(sin(m_model->m_dir.y) * 0.5) + m_model->m_pos.x;
             m_trackingEntity = 1;
             m_talking = 1;
             m_targetEntityId = m_eventEntityId;
-            m_targetZ = (float)(cos(m_model->angle) * 0.5) + m_model->z;
+            m_targetZ = (float)(cos(m_model->m_dir.y) * 0.5) + m_model->m_pos.z;
             break;
         }
 
@@ -191,18 +191,19 @@ long ZOMBI::ProcessMessage(LPBYTE pData)
                 m_voiceType = 3;
 
             m_modelId = m_api->CreateEntityDefault("model", 2, 0);
-            m_model = (ZOMBI_ENTITY_OBJ *)m_api->GetEntity(m_modelId);
+            m_model = (GAME_ENTITY *)m_api->GetEntity(m_modelId);
             if (m_model)
             {
                 m_api->ReleaseGeometryRecord(m_model->m_handle);
                 m_modelHandle = m_api->LoadResourceByName(1, m_modelFileName);
                 m_model->m_handle = m_modelHandle;
                 m_model->m_flags = 0x813;
-                m_model->unk_134 = m_meshService->GetBounds(m_model->m_handle, m_model->unk_11C, m_model->unk_110);
-                memset(m_model->unk_128, 0, sizeof(m_model->unk_128));
-                m_model->x = 0.0f;
-                m_model->y = 0.0f;
-                m_model->z = 4.0f;
+                m_model->m_radius =
+                    m_meshService->GetBounds(m_model->m_handle, m_model->m_boundsB.v, m_model->m_boundsA.v);
+                memset(&m_model->unk_128, 0, sizeof(m_model->unk_128));
+                m_model->m_pos.x = 0.0f;
+                m_model->m_pos.y = 0.0f;
+                m_model->m_pos.z = 4.0f;
             }
 
             if (!_strcmpi(m_modelFileName + strlen(m_modelFileName) - 7, "_fk.cff"))
@@ -235,26 +236,26 @@ long ZOMBI::ProcessMessage(LPBYTE pData)
             payloadCursor.words += 1;
             m_payloadWord = payloadCursor.words[0];
             payloadCursor.words += 1;
-            m_model->x = m_payloadFloat;
+            m_model->m_pos.x = m_payloadFloat;
             m_payloadWord = payloadCursor.words[0];
             payloadCursor.words += 1;
-            m_model->y = m_payloadFloat;
+            m_model->m_pos.y = m_payloadFloat;
             m_payloadWord = payloadCursor.words[0];
             payloadCursor.words += 1;
-            m_model->z = m_payloadFloat;
+            m_model->m_pos.z = m_payloadFloat;
             m_payloadWord = payloadCursor.words[0];
             payloadCursor.words += 1;
-            m_model->angle = m_payloadFloat;
-            m_value[4] = m_model->angle;
+            m_model->m_dir.y = m_payloadFloat;
+            m_value[4] = m_model->m_dir.y;
             m_scriptMode = payloadCursor.words[0];
             unk_7C = payloadCursor.words[0];
             payloadCursor.words += 1;
             m_entityMode = payloadCursor.words[0];
             payloadCursor.words += 1;
 
-            m_value[0] = m_model->x;
-            m_value[1] = m_model->y;
-            m_value[2] = m_model->z;
+            m_value[0] = m_model->m_pos.x;
+            m_value[1] = m_model->m_pos.y;
+            m_value[2] = m_model->m_pos.z;
 
             m_canMove = 0;
             do
@@ -279,9 +280,9 @@ long ZOMBI::ProcessMessage(LPBYTE pData)
         }
 
         case 0x0BD2:
-            m_model->x = m_cachedX;
-            m_model->z = m_cachedZ;
-            m_model->angle = m_cachedAngle;
+            m_model->m_pos.x = m_cachedX;
+            m_model->m_pos.z = m_cachedZ;
+            m_model->m_dir.y = m_cachedAngle;
             m_pathPointIndex = m_cachedPathPoint;
             break;
 

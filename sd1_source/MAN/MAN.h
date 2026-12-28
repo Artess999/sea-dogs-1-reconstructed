@@ -17,26 +17,6 @@
 #include "service.h"
 #include "sound_api.h"
 
-// A model/zombi entity resolved through VAPI::v40.
-struct MAN_ENTITY_OBJ
-{
-    byte pad_000[0x0C];  // +0x000 .. +0x00B
-    dword m_flags;       // +0x00C
-    dword m_handle;      // +0x010
-    byte pad_014[0xFC];  // +0x014 .. +0x10F
-    float unk_110[3];    // +0x110 .. +0x11B
-    float unk_11C[3];    // +0x11C .. +0x127
-    float unk_128[3];    // +0x128 .. +0x133
-    float unk_134;       // +0x134
-    byte pad_138[8];     // +0x138 .. +0x13F
-    float x;             // +0x140
-    float y;             // +0x144
-    float z;             // +0x148
-    float unk_14C;       // +0x14C
-    float angle;         // +0x150
-    float unk_154;       // +0x154
-};
-
 // Segment descriptor returned by SERVICE::GetTrack.
 struct MAN_SEGMENT
 {
@@ -131,7 +111,7 @@ public:
     dword unk_2247C;            // +0x2247C
     dword unk_22480;            // +0x22480
     dword unk_22484;            // +0x22484
-    MAN_ENTITY_OBJ *m_model;    // +0x22488
+    GAME_ENTITY *m_model;       // +0x22488
     byte pad_2248C[0x10];       // +0x2248C .. +0x2249B
     dword m_segmentPoints;      // +0x2249C
     dword m_segmentOther;       // +0x224A0

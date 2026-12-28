@@ -646,10 +646,10 @@ long SAIL::Realize(dword delta, long viewIndex)
                 m_lodTimer = 0;
             if (m_lodTimer == 0)
             {
-                SAIL_TARGET *view = (SAIL_TARGET *)m_api->GetCamera(0);
-                float dz = view->z - m_matrix.m[14];
-                float dx = view->x - m_matrix.m[12];
-                float dist = (dx * dx + dz * dz) * view->viewportHeight / view->projectionScale;
+                ENGINE_CAMERA_RECORD *view = (ENGINE_CAMERA_RECORD *)m_api->GetCamera(0);
+                float dz = view->m_vecA.z - m_matrix.m[14];
+                float dx = view->m_vecA.x - m_matrix.m[12];
+                float dist = (dx * dx + dz * dz) * view->m_width / view->m_tan;
                 if (dist < 100000.0f)
                     m_cloth->UpdateLevel(0);
                 else if (dist < 1000000.0f)
@@ -842,10 +842,10 @@ long SAIL::Execute(dword delta)
         int ownerHandle = m_ownerHandle;
         if (ownerHandle >= 0)
         {
-            SAIL_TARGET *owner = (SAIL_TARGET *)m_api->GetEntity(ownerHandle);
+            GAME_ENTITY *owner = (GAME_ENTITY *)m_api->GetEntity(ownerHandle);
             if (owner)
             {
-                relativeWindAngle = m_coordinator->GetFloat(1) - owner->yaw;
+                relativeWindAngle = m_coordinator->GetFloat(1) - owner->m_angles.y;
                 if (m_cloth->GetWindAngleEnabled())
                 {
                     float turns = (relativeWindAngle + m_sailAngle) * 0.159154937f;

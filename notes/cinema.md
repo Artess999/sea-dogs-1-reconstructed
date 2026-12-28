@@ -51,8 +51,8 @@ accepted/analysis parity.
   *rec`, advances the destination by the record header before copying the
   payload, splits the event-record advance into header plus event-id dword,
   and uses the reference `if (rec->size == 0)` branch layout. `LoadModel`
-  clears the three-dword block with `memset(&model->m_128, 0,
-  sizeof(model->m_128))` (typed `CINE_DWORD3`, named fields) and keeps a
+  clears the shared three-float tail with `memset(&model->unk_128, 0,
+  sizeof(model->unk_128))` (`GAME_ENTITY::unk_128`, `CVECTOR`) and keeps a
   local `SERVICE *service` alias for the reference register schedule.
 - Removed all raw pointer arithmetic and `*(type *)((char *)x + off)` casts
   from `sd1_source/Cinema/CINEMA.cpp`. Record-stream traversal is now done
@@ -64,8 +64,9 @@ accepted/analysis parity.
   typed payload layout access).
 - Replaced unnamed arrays with typed/named fields: `CINEMA_TRACK_FRAME`
   (`x/y/z/rotX/rotY/rotZ/unk_18`), `CINEMA_MODEL_RECORD`
-  (`path`, `pos`/`rot` `GAME_VECTOR`), `CINEMA_MODEL_OBJ::m_110/m_11C` (`CVECTOR`),
-  and named/offset-commented `unk_XX` fields and padding arrays.
+  (`path`, `pos`/`rot` `GAME_VECTOR`), shared `GAME_ENTITY` model fields
+  (`m_pos`, `m_dir`, `m_active`, `m_boundsA/B`, `m_radius`, `unk_E4`), and
+  named/offset-commented `unk_XX` fields and padding arrays.
 - Added typed timeline/event payload structures: `CINEMA_HEADER`,
   `CINEMA_INT_PAYLOAD`, `CINEMA_FLOAT_PAYLOAD`, `CINEMA_ID_PAYLOAD`,
   `CINEMA_SPEED_PAYLOAD`, `CINEMA_PAYLOAD_36`, `CINEMA_EVENT6_PAYLOAD`,
@@ -239,9 +240,9 @@ vtable row is 100.00%.
   payload `unk_14` branch.
 - `CreateFrameC` and `CreateFrameB` are exact 100%; `CreateFrameA` uses
   `m_rect.top/left/bottom/right` ordering matching reference scheduling.
-- `CINEMA_MODEL_OBJ::m_128` is typed as `CINE_DWORD3` (three named `unk_XX`
-  fields) so the reference three-dword `memset` is expressed cleanly without
-  an unnamed array.
+- Engine model objects use the shared `GAME_ENTITY` fields; `unk_128` is
+  `CVECTOR` so the reference three-dword `memset` is expressed cleanly without
+  an unnamed array, and `CINEMA_MODEL_OBJ`/`CINE_DWORD3` are removed.
 - `CINEMA_DISPATCH_LOCALS` groups the Dispatch locals (`size[2]`,
   `ENGINE_CAMERA_RECORD` view, 3-byte tail padding preserving the reference
   0x64-byte descriptor slot, Str) so VC6 lays them at the reference offsets

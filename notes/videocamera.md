@@ -47,7 +47,7 @@ the two open rows.
   in the unit-vector and point copies, the perp zero-negation sequence
   (`fsubr` vs `fld`/`fsub`/`fstp`), `fcom` vs `fld st(0)`/`fcomp` for the
   side-T check, x87 dot-product component order in `hitDot`, and
-  `m_cameraDistance * m_matrix[]` load order. All calls, virtual slots,
+  `m_cameraDistance * m_matrix.m[]` load order. All calls, virtual slots,
   branch targets (apart from code-size displacement), fields, constants and
   loop structure match; `datacmp` 27/0, `verexp` empty, vtable 5/5 at 100%.
 - **`VideoCamera::Execute` 64.64 -> 64.61.** Added the reference
@@ -140,8 +140,8 @@ the two open rows.
   `m_api->GetEntity(m_api->FindEntityByName(...))` expression (caching the API
   vtable across both calls in `ebx`), and the three position products use the
   `CAMERA_FOLLOW` operand arrangement with the compiler-folded
-  `(m_matrix[8] * 1.0f)` identity steering C2's commutative x87 operand order
-  for `pos[0]`. All 355 reference instructions now match exactly; row 100.00%.
+  `(m_matrix.m[8] * 1.0f)` identity steering C2's commutative x87 operand order
+  for `m_pos.x`. All 355 reference instructions now match exactly; row 100.00%.
 - **`VideoCamera::ProcessMessage(LPBYTE)` 59.28 -> 69.97.** Reconstructed the
   cursor increments for the `0x0E` and `0x7EA` payload paths (emitting the
   reference `add eax,4` cursor advances and the `if (*cursor.words++ == 0)`

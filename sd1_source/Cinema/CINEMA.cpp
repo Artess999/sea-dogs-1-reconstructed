@@ -839,7 +839,7 @@ BOOL CINEMA_FRAME::Init(void *api)
     m_keepFlag = 0;
 
     m_modelId = m_api->CreateEntityDefault(g_strModel, 0x200, 0);
-    CINEMA_MODEL_OBJ *model = (CINEMA_MODEL_OBJ *)m_api->GetEntity(m_modelId);
+    GAME_ENTITY *model = (GAME_ENTITY *)m_api->GetEntity(m_modelId);
     if (model)
     {
         model->m_boundsB.z = 1.0f;
@@ -893,15 +893,15 @@ void CINEMA_FRAME::OpenFile(const char *FileName)
         file.read((char *)m_tracks, m_trackCount * sizeof(CINEMA_TRACK_FRAME));
     }
 
-    CINEMA_MODEL_OBJ *model = (CINEMA_MODEL_OBJ *)m_api->GetEntity(m_modelId);
+    GAME_ENTITY *model = (GAME_ENTITY *)m_api->GetEntity(m_modelId);
     if (model)
     {
-        model->x = m_tracks[0].x;
-        model->y = m_tracks[0].y;
-        model->z = m_tracks[0].z;
-        model->m_rotX = m_tracks[0].rotX;
-        model->m_rotY = m_tracks[0].rotY;
-        model->m_rotZ = m_tracks[0].rotZ;
+        model->m_pos.x = m_tracks[0].x;
+        model->m_pos.y = m_tracks[0].y;
+        model->m_pos.z = m_tracks[0].z;
+        model->m_dir.x = m_tracks[0].rotX;
+        model->m_dir.y = m_tracks[0].rotY;
+        model->m_dir.z = m_tracks[0].rotZ;
     }
     file.close();
 }
@@ -1005,9 +1005,9 @@ dword CINEMA_FRAME::CreateEvent(CINEMA_RECORD record, void *payload)
                                 (double)payload36->unk_10, (double)payload36->unk_14);
             m_api->Send_Message(0x0D, entityId, 0, g_strFfl, (double)payload36->unk_18, (double)payload36->unk_1C,
                                 1000 * (int)payload36->unk_20);
-            CINEMA_MODEL_OBJ *model = (CINEMA_MODEL_OBJ *)m_api->GetEntity(entityId);
+            GAME_ENTITY *model = (GAME_ENTITY *)m_api->GetEntity(entityId);
             if (model)
-                model->unk_18 = 0;
+                model->m_active = 0;
             return entityId;
         }
         case 13:
@@ -1084,7 +1084,7 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD record, void *payload)
             if ((long)m_api->FindEntityByName(g_strSky_4, 0) < 0)
                 m_api->CreateEntityDefault(g_strSky_5, 4, 0);
             m_api->Send_Message(0x0E, (dword)cinemaSunId, 0, (char *)&g_emptyFormat);
-            CINEMA_MODEL_OBJ *sunModel = (CINEMA_MODEL_OBJ *)m_api->GetEntity((dword)cinemaSunId);
+            GAME_ENTITY *sunModel = (GAME_ENTITY *)m_api->GetEntity((dword)cinemaSunId);
             if (sunModel)
                 sunModel->Realize(50, (dword)m_view);
             return 0;
@@ -1124,7 +1124,7 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD record, void *payload)
         case 6:
         {
             dword flagId = m_api->CreateEntityDefault(g_strFlag, 10, 0);
-            CINEMA_MODEL_OBJ *flag = (CINEMA_MODEL_OBJ *)m_api->GetEntity(flagId);
+            GAME_ENTITY *flag = (GAME_ENTITY *)m_api->GetEntity(flagId);
             if (!flag)
                 return 0;
             const CINEMA_EVENT6_PAYLOAD *flagPayload = (const CINEMA_EVENT6_PAYLOAD *)payload;
@@ -1141,9 +1141,9 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD record, void *payload)
             m_api->Send_Message(0x0D, flagId, 0, g_strBf, 76, (double)flagPayload->unk_10.floatValue);
             if (flagPayload->linkTargetId < 0)
             {
-                flag->x = flagPayload->position.x;
-                flag->y = flagPayload->position.y;
-                flag->z = flagPayload->position.z;
+                flag->m_pos.x = flagPayload->position.x;
+                flag->m_pos.y = flagPayload->position.y;
+                flag->m_pos.z = flagPayload->position.z;
                 flag->m_radius *= 10.0f;
             }
             else
@@ -1160,10 +1160,10 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD record, void *payload)
         case 10:
         {
             dword eventId = ((const CINEMA_ID_PAYLOAD *)payload)->id;
-            CINEMA_MODEL_OBJ *model = (CINEMA_MODEL_OBJ *)m_api->GetEntity(eventId);
+            GAME_ENTITY *model = (GAME_ENTITY *)m_api->GetEntity(eventId);
             if (!model)
                 return 0;
-            model->unk_18 = 1;
+            model->m_active = 1;
             return 0;
         }
         case 12:
@@ -1350,7 +1350,7 @@ void CINEMA_FRAME::LoadModel(void *payload)
     long modelId = (long)m_api->CreateEntityDefault(g_strModel_2, 3, 0);
     if (modelId < 0)
         return;
-    CINEMA_MODEL_OBJ *model = (CINEMA_MODEL_OBJ *)m_api->GetEntity((dword)modelId);
+    GAME_ENTITY *model = (GAME_ENTITY *)m_api->GetEntity((dword)modelId);
     if (!model)
         return;
 
@@ -1394,12 +1394,12 @@ void CINEMA_FRAME::LoadModel(void *payload)
                        + (float)sqrt(boundsX * boundsX + boundsY * boundsY + boundsZ * boundsZ))
                       * 15.0f;
     memset(&model->unk_128, 0, sizeof(model->unk_128));
-    model->x = record.pos.x;
-    model->y = record.pos.y;
-    model->z = record.pos.z;
-    model->m_rotX = record.rot.x;
-    model->m_rotY = record.rot.y;
-    model->m_rotZ = record.rot.z;
+    model->m_pos.x = record.pos.x;
+    model->m_pos.y = record.pos.y;
+    model->m_pos.z = record.pos.z;
+    model->m_dir.x = record.rot.x;
+    model->m_dir.y = record.rot.y;
+    model->m_dir.z = record.rot.z;
 
     if (isVariantA)
     {
@@ -1412,7 +1412,7 @@ void CINEMA_FRAME::LoadModel(void *payload)
         ALPHABLENDER_ITEM *alpha =
             (ALPHABLENDER_ITEM *)m_api->Send_Message(0x10001, (dword)alphaId, 0, g_strL_5, 0);
         alpha->Load(model->m_handle);
-        alpha->SetMatrix((GAME_MATRIX *)model->m_matrix);
+        alpha->SetMatrix(&model->m_matrix);
     }
     else
     {
@@ -1422,7 +1422,7 @@ void CINEMA_FRAME::LoadModel(void *payload)
         ALPHABLENDER_ITEM *alpha =
             (ALPHABLENDER_ITEM *)m_api->Send_Message(0x10001, (dword)alphaId, 0, g_strL_6, 0);
         alpha->Load(model->m_handle);
-        alpha->SetMatrix((GAME_MATRIX *)model->m_matrix);
+        alpha->SetMatrix(&model->m_matrix);
     }
 }
 
@@ -1446,15 +1446,15 @@ void CINEMA_FRAME::UpdateModel()
     rotationX = LerpAngle(blend, m_tracks[trackIndex].rotX, m_tracks[trackIndex + 1].rotX);
     rotationY = LerpAngle(blend, m_tracks[trackIndex].rotY, m_tracks[trackIndex + 1].rotY);
 
-    CINEMA_MODEL_OBJ *model = (CINEMA_MODEL_OBJ *)m_api->GetEntity(m_modelId);
+    GAME_ENTITY *model = (GAME_ENTITY *)m_api->GetEntity(m_modelId);
     if (!model)
         return;
 
-    model->x = positionX;
-    model->y = positionY + m_offsetY;
-    model->z = positionZ;
-    model->m_rotX = rotationX;
-    model->m_rotY = rotationY;
+    model->m_pos.x = positionX;
+    model->m_pos.y = positionY + m_offsetY;
+    model->m_pos.z = positionZ;
+    model->m_dir.x = rotationX;
+    model->m_dir.y = rotationY;
 }
 
 // 0x100043c0
@@ -1575,7 +1575,7 @@ long CINEMA_FRAME::Execute(dword delta)
 
     if (m_flicker)
     {
-        CINEMA_MODEL_OBJ *model = (CINEMA_MODEL_OBJ *)m_api->GetEntity(m_modelIdA);
+        GAME_ENTITY *model = (GAME_ENTITY *)m_api->GetEntity(m_modelIdA);
         model->unk_E4 = 100.0f;
     }
     return eventResult;

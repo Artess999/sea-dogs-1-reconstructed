@@ -75,15 +75,15 @@ public:
         dword m_words[32];
     };
 
-    float m_matrix[16];    // +0x84..+0xC3
+    GAME_MATRIX m_matrix;  // +0x84..+0xC3
     byte m_unk_C4[0x20];   // +0xC4..+0xE3
     float m_unk_E4;        // +0xE4
     float m_unk_E8;        // +0xE8
     byte m_unk_EC[0x18];   // +0xEC..+0x103
-    float m_angle[3];      // +0x104..+0x10C
+    GAME_VECTOR m_angle;   // +0x104..+0x10C
     byte m_unk_110[0x30];  // +0x110..+0x13F
-    float m_position[3];   // +0x140..+0x148
-    float m_rotation[3];   // +0x14C..+0x154
+    GAME_VECTOR m_position;  // +0x140..+0x148
+    GAME_VECTOR m_rotation;  // +0x14C..+0x154
     byte m_unk_158[4];     // +0x158..+0x15B
 };
 

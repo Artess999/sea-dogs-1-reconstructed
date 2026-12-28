@@ -46,14 +46,12 @@ struct VIDEO_ENTITY
     char pad_14[0x3C];   // +0x14 .. +0x4F
     VIDEO_OWNER *owner;  // +0x50
     char pad_54[0x30];   // +0x54 .. +0x83
-    float matrix[16];    // +0x84 .. +0xC3
+    GAME_MATRIX matrix;  // +0x84 .. +0xC3
     char pad_C4[0x70];   // +0xC4 .. +0x133
     float radius;        // +0x134
     char pad_138[8];     // +0x138 .. +0x13F
-    float pos[3];        // +0x140 .. +0x14B
-    float pitch;         // +0x14C
-    float yaw;           // +0x150
-    float roll;          // +0x154
+    GAME_VECTOR pos;     // +0x140 .. +0x14B
+    GAME_VECTOR angles;  // +0x14C .. +0x157 (pitch/yaw/roll)
 };
 
 // The camera view object returned by VAPI::v75.

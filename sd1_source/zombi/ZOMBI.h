@@ -16,30 +16,6 @@
 #include "service.h"
 #include "sound_api.h"
 
-// An engine entity/model looked up through VAPI::v40.
-struct ZOMBI_ENTITY_OBJ
-{
-    byte pad_000[4];     // +0x000
-    dword m_id;          // +0x004 object id
-    byte pad_008[4];     // +0x008 .. +0x00B
-    dword m_flags;       // +0x00C
-    dword m_handle;      // +0x010 (engine handle)
-    byte pad_014[0xA0];  // +0x014 .. +0x0B3
-    float m_origin[3];   // +0x0B4 .. +0x0BF collision probe origin
-    byte pad_0C0[0x50];  // +0x0C0 .. +0x10F
-    float unk_110[3];    // +0x110 .. +0x11B
-    float unk_11C[3];    // +0x11C .. +0x127
-    float unk_128[3];    // +0x128 .. +0x133
-    float unk_134;       // +0x134
-    byte pad_138[8];     // +0x138 .. +0x13F
-    float x;             // +0x140
-    float y;             // +0x144
-    float z;             // +0x148
-    float unk_14C;       // +0x14C
-    float angle;         // +0x150
-    float unk_154;       // +0x154
-};
-
 // A small scene object returned by VAPI::v75: position and angle.
 struct ZOMBI_SCENE_OBJ
 {
@@ -133,7 +109,7 @@ public:
     dword unk_22470;             // +0x22470
     float m_frame;               // +0x22474
     byte pad_22478[4];           // +0x22478 .. +0x2247B
-    ZOMBI_ENTITY_OBJ *m_model;   // +0x2247C
+    GAME_ENTITY *m_model;        // +0x2247C
     byte pad_22480[0x0C];        // +0x22480 .. +0x2248B
     dword m_segmentPoints;       // +0x2248C
     dword m_segmentOther;        // +0x22490

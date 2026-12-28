@@ -73,26 +73,26 @@ CVECTOR Camera::Move(CVECTOR prev_pos, CVECTOR pos)
                 secondVertex = &points[triList[triangleIndex].indices[1]];
                 thirdPoint = &points[triList[triangleIndex].indices[2]];
 
-                worldPosA.x = firstPoint->x * hitEntity->matrix[0] + firstPoint->y * hitEntity->matrix[4]
-                              + firstPoint->z * hitEntity->matrix[8] + hitEntity->matrix[12];
-                worldPosA.y = firstPoint->x * hitEntity->matrix[1] + firstPoint->y * hitEntity->matrix[5]
-                              + firstPoint->z * hitEntity->matrix[9] + hitEntity->matrix[13];
-                worldPosA.z = firstPoint->x * hitEntity->matrix[2] + firstPoint->y * hitEntity->matrix[6]
-                              + firstPoint->z * hitEntity->matrix[10] + hitEntity->matrix[14];
+                worldPosA.x = firstPoint->x * hitEntity->matrix.m00 + firstPoint->y * hitEntity->matrix.m10
+                              + firstPoint->z * hitEntity->matrix.m20 + hitEntity->matrix.m30;
+                worldPosA.y = firstPoint->x * hitEntity->matrix.m01 + firstPoint->y * hitEntity->matrix.m11
+                              + firstPoint->z * hitEntity->matrix.m21 + hitEntity->matrix.m31;
+                worldPosA.z = firstPoint->x * hitEntity->matrix.m02 + firstPoint->y * hitEntity->matrix.m12
+                              + firstPoint->z * hitEntity->matrix.m22 + hitEntity->matrix.m32;
 
-                vertexWorldB.x = secondVertex->x * hitEntity->matrix[0] + secondVertex->y * hitEntity->matrix[4]
-                                 + secondVertex->z * hitEntity->matrix[8] + hitEntity->matrix[12];
-                vertexWorldB.y = secondVertex->x * hitEntity->matrix[1] + secondVertex->y * hitEntity->matrix[5]
-                                 + secondVertex->z * hitEntity->matrix[9] + hitEntity->matrix[13];
-                vertexWorldB.z = secondVertex->x * hitEntity->matrix[2] + secondVertex->y * hitEntity->matrix[6]
-                                 + secondVertex->z * hitEntity->matrix[10] + hitEntity->matrix[14];
+                vertexWorldB.x = secondVertex->x * hitEntity->matrix.m00 + secondVertex->y * hitEntity->matrix.m10
+                                 + secondVertex->z * hitEntity->matrix.m20 + hitEntity->matrix.m30;
+                vertexWorldB.y = secondVertex->x * hitEntity->matrix.m01 + secondVertex->y * hitEntity->matrix.m11
+                                 + secondVertex->z * hitEntity->matrix.m21 + hitEntity->matrix.m31;
+                vertexWorldB.z = secondVertex->x * hitEntity->matrix.m02 + secondVertex->y * hitEntity->matrix.m12
+                                 + secondVertex->z * hitEntity->matrix.m22 + hitEntity->matrix.m32;
 
-                vertexWorldC.x = thirdPoint->x * hitEntity->matrix[0] + thirdPoint->y * hitEntity->matrix[4]
-                                 + thirdPoint->z * hitEntity->matrix[8] + hitEntity->matrix[12];
-                vertexWorldC.y = thirdPoint->x * hitEntity->matrix[1] + thirdPoint->y * hitEntity->matrix[5]
-                                 + thirdPoint->z * hitEntity->matrix[9] + hitEntity->matrix[13];
-                vertexWorldC.z = thirdPoint->x * hitEntity->matrix[2] + thirdPoint->y * hitEntity->matrix[6]
-                                 + thirdPoint->z * hitEntity->matrix[10] + hitEntity->matrix[14];
+                vertexWorldC.x = thirdPoint->x * hitEntity->matrix.m00 + thirdPoint->y * hitEntity->matrix.m10
+                                 + thirdPoint->z * hitEntity->matrix.m20 + hitEntity->matrix.m30;
+                vertexWorldC.y = thirdPoint->x * hitEntity->matrix.m01 + thirdPoint->y * hitEntity->matrix.m11
+                                 + thirdPoint->z * hitEntity->matrix.m21 + hitEntity->matrix.m31;
+                vertexWorldC.z = thirdPoint->x * hitEntity->matrix.m02 + thirdPoint->y * hitEntity->matrix.m12
+                                 + thirdPoint->z * hitEntity->matrix.m22 + hitEntity->matrix.m32;
 
                 normalDir = MakeNormal((vertexWorldB - worldPosA) ^ (vertexWorldC - worldPosA));
                 planeDistance = normalDir | worldPosA;

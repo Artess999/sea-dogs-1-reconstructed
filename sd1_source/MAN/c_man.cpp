@@ -131,7 +131,7 @@ long MAN::ProcessMessage(LPBYTE pData)
         case 3:
             return 1;
         case 23:
-            m_model->angle = m_model->angle + 3.1415927f;
+            m_model->m_dir.y = m_model->m_dir.y + 3.1415927f;
             return 1;
         case 1919:
             m_visible = payloadCursor.words[0];
@@ -157,18 +157,19 @@ long MAN::ProcessMessage(LPBYTE pData)
             LoadSnd(m_soundFileName);
 
             m_modelId = m_api->CreateEntityDefault("model", 2, 0);
-            m_model = (MAN_ENTITY_OBJ *)m_api->GetEntity(m_modelId);
+            m_model = (GAME_ENTITY *)m_api->GetEntity(m_modelId);
             if (m_model)
             {
                 m_api->ReleaseGeometryRecord(m_model->m_handle);
                 m_modelHandle = m_api->LoadResourceByName(1, m_modelFileName);
                 m_model->m_handle = m_modelHandle;
                 m_model->m_flags |= 0x802;
-                m_model->unk_134 = m_meshService->GetBounds(m_model->m_handle, m_model->unk_11C, m_model->unk_110);
-                memset(m_model->unk_128, 0, sizeof(m_model->unk_128));
-                m_model->x = 0.0f;
-                m_model->y = 0.0f;
-                m_model->z = 4.0f;
+                m_model->m_radius =
+                    m_meshService->GetBounds(m_model->m_handle, m_model->m_boundsB.v, m_model->m_boundsA.v);
+                memset(&m_model->unk_128, 0, sizeof(m_model->unk_128));
+                m_model->m_pos.x = 0.0f;
+                m_model->m_pos.y = 0.0f;
+                m_model->m_pos.z = 4.0f;
             }
 
             if (_strcmpi(m_modelFileName + strlen(m_modelFileName) - 7, "_fk.cff") == 0)
@@ -202,23 +203,23 @@ long MAN::ProcessMessage(LPBYTE pData)
             payloadCursor.words += 1;
             m_payloadValue.w = payloadCursor.words[0];
             payloadCursor.words += 1;
-            m_model->x = m_payloadValue.f;
+            m_model->m_pos.x = m_payloadValue.f;
             m_payloadValue.w = payloadCursor.words[0];
             payloadCursor.words += 1;
-            m_model->y = m_payloadValue.f;
+            m_model->m_pos.y = m_payloadValue.f;
             m_payloadValue.w = payloadCursor.words[0];
             payloadCursor.words += 1;
-            m_model->z = m_payloadValue.f;
+            m_model->m_pos.z = m_payloadValue.f;
             m_payloadValue.w = payloadCursor.words[0];
             payloadCursor.words += 1;
             dword payloadParam = payloadCursor.words[0];
             unk_22CB4 = payloadParam;
             unk_7C = payloadParam;
-            m_model->angle = m_payloadValue.f;
-            m_value[4] = m_model->angle;
-            m_value[0] = m_model->x;
-            m_value[1] = m_model->y;
-            m_value[2] = m_model->z;
+            m_model->m_dir.y = m_payloadValue.f;
+            m_value[4] = m_model->m_dir.y;
+            m_value[0] = m_model->m_pos.x;
+            m_value[1] = m_model->m_pos.y;
+            m_value[2] = m_model->m_pos.z;
 
             m_meshService->ComputeAnimation(m_modelHandle, 1.0f);
 
@@ -230,7 +231,8 @@ long MAN::ProcessMessage(LPBYTE pData)
             int repeatCount = 30;
             do
             {
-                m_api->Send_Message(5435, m_api->FindEntityByName("cam_city", 0), 0, "ff", m_model->x, m_model->z);
+                m_api->Send_Message(5435, m_api->FindEntityByName("cam_city", 0), 0, "ff", m_model->m_pos.x,
+                                    m_model->m_pos.z);
             } while (--repeatCount);
 
             m_api->Send_Message(0x0E, m_api->CreateEntityDefault("shadow", 4, 0), m_id, "ll", m_modelId,
@@ -239,9 +241,9 @@ long MAN::ProcessMessage(LPBYTE pData)
             return 1;
         }
         case 3026:
-            m_model->x = m_cachedX;
-            m_model->z = m_cachedZ;
-            m_model->angle = m_cachedAngle;
+            m_model->m_pos.x = m_cachedX;
+            m_model->m_pos.z = m_cachedZ;
+            m_model->m_dir.y = m_cachedAngle;
             return 1;
         case 9191:
             m_runEnabled = 0;
@@ -250,7 +252,7 @@ long MAN::ProcessMessage(LPBYTE pData)
         case 9211:
             m_rotationTarget = payloadCursor.words[0];
             m_rotationStep = 0.0f;
-            m_rotationStartAngle = m_model->angle;
+            m_rotationStartAngle = m_model->m_dir.y;
             m_controlsLocked = 1;
             m_scriptedRotation = 1;
             return 1;
@@ -292,13 +294,13 @@ long MAN::ProcessMessage(dword msg, dword wParam, dword lParam)
                     m_runEnabled = 1;
                     break;
                 case MAN_CONTROL_SLOT_TURN_LEFT:
-                    m_model->angle -= 0.062831856f;
+                    m_model->m_dir.y -= 0.062831856f;
                     m_idleTime = 0;
                     m_rotateRightKey = 0;
                     m_rotateLeftKey = 1;
                     break;
                 case MAN_CONTROL_SLOT_TURN_RIGHT:
-                    m_model->angle += 0.062831856f;
+                    m_model->m_dir.y += 0.062831856f;
                     m_idleTime = 0;
                     m_rotateLeftKey = 0;
                     m_rotateRightKey = 1;
@@ -361,7 +363,7 @@ long MAN::ProcessMessage(dword msg, dword wParam, dword lParam)
                     m_lookDeltaY = -m_lookDeltaY;
 
                 m_lastLookDelta = m_lookDeltaX;
-                m_model->angle += m_lookDeltaX;
+                m_model->m_dir.y += m_lookDeltaX;
             }
 
             m_rotateLeftKey = 0;
