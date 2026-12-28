@@ -105,10 +105,10 @@ long WATER_TRAIL::Realize(dword delta, long viewIndex)
         return 0;
 
     dword viewId = m_api->GetCameraSlotByIndex(viewIndex);
-    TRAIL_VIEW *view = (TRAIL_VIEW *)m_api->GetCamera(viewId);
-    float dz = view->z - m_value[2];
-    float dx = view->x - m_value[0];
-    float distanceFactor = (dx * dx + dz * dz) * view->viewWidth / view->fovTan;
+    ENGINE_CAMERA_RECORD *view = (ENGINE_CAMERA_RECORD *)m_api->GetCamera(viewId);
+    float dz = view->m_vecA[2] - m_value[2];
+    float dx = view->m_vecA[0] - m_value[0];
+    float distanceFactor = (dx * dx + dz * dz) * view->m_width / view->m_tan;
     if (!(distanceFactor < 80000.0f))
         return 0;
 

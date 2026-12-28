@@ -33,7 +33,7 @@ BOOL L_FLARE::Init(void *api)
     if (!m_renderer)
         return 0;
 
-    m_view = (LFLARE_VIEW *)m_api->GetCamera(0);
+    m_view = (ENGINE_CAMERA_RECORD *)m_api->GetCamera(0);
 
     if (!m_view)
         return 0;
@@ -58,11 +58,11 @@ BOOL L_FLARE::Init(void *api)
 long L_FLARE::Realize(dword, long)
 {
 
-    LFLARE_VIEW *view = m_view;
-    long height = view->bottom - view->top;
-    long width = view->right - view->left;
-    CVECTOR viewPos = view->pos;
-    CVECTOR viewAngles = view->angle;
+    ENGINE_CAMERA_RECORD *view = m_view;
+    long height = view->m_rect.bottom - view->m_rect.top;
+    long width = view->m_rect.right - view->m_rect.left;
+    CVECTOR viewPos = *(CVECTOR *)view->m_vecA;
+    CVECTOR viewAngles = *(CVECTOR *)view->m_vecB;
 
     float cosYaw = (float)cos(viewAngles.y);
     float sinYaw = (float)sin(viewAngles.y);
@@ -72,7 +72,7 @@ long L_FLARE::Realize(dword, long)
     float sinRoll = (float)sin(viewAngles.z);
 
     float widthFloat = (float)width;
-    float projectionScale = (view->project * 0.5f) * widthFloat;
+    float projectionScale = (view->m_tan * 0.5f) * widthFloat;
 
     float sunDx = m_sun.x - viewPos.x;
     float sunDz = m_sun.z - viewPos.z;
@@ -174,10 +174,10 @@ long L_FLARE::Realize(dword, long)
 
 void L_FLARE::DrawQuad(long x, long y, long size, dword color, dword texture)
 {
-    LFLARE_VIEW *view = m_view;
+    ENGINE_CAMERA_RECORD *view = m_view;
     long viewSize[2];
-    viewSize[0] = view->right - view->left;
-    viewSize[1] = view->bottom - view->top;
+    viewSize[0] = view->m_rect.right - view->m_rect.left;
+    viewSize[1] = view->m_rect.bottom - view->m_rect.top;
     float viewWidth = (float)viewSize[0];
     float viewHeight = (float)viewSize[1];
 

@@ -136,7 +136,7 @@ BOOL WSPOPUP::Init(void *api)
 
 void WSPOPUP::Draw()
 {
-    WSPOPUP_VIEW *cameraView = (WSPOPUP_VIEW *)m_api->GetCamera(0);
+    ENGINE_CAMERA_RECORD *cameraView = (ENGINE_CAMERA_RECORD *)m_api->GetCamera(0);
 
     RECT_F textRect = m_rect;
     textRect.top += m_scrollY;
@@ -150,7 +150,7 @@ void WSPOPUP::Draw()
     m_service->SetRenderState(RENDER_STATE_ZFUNC, RENDER_COMPARE_GREATEREQUAL);
 
     m_api->SetCurrentFontPage((dword)m_font);
-    m_api->SetFontCacheClipRect(&cameraView->left);
+    m_api->SetFontCacheClipRect(&cameraView->m_rect);
 
     long halfTextHeight = m_count * m_lineHeight / 2;
     float textY = (textRect.bottom + textRect.top) * 0.5f - (float)halfTextHeight - 5.0f;

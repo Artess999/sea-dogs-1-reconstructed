@@ -2,6 +2,7 @@
 #define _SPYGLASS_H_
 
 #include "d_types.h"
+#include "camera.h"
 #include "face.h"
 #include "entity.h"
 #include "game_entity.h"
@@ -28,15 +29,6 @@ struct SPYGLASS_DESC
     char pad_040[0x1C];  // +0x40 .. +0x5B
     byte enabled;        // +0x5C set while the spyglass overlay is active
     char pad_05D[7];     // +0x5D .. +0x63
-};
-
-// The camera object VAPI::v75 returns: integer centre/size at +0x4C..+0x54.
-struct SPYGLASS_CAMERA
-{
-    char pad_000[0x4C];  // +0x00 .. +0x4B
-    long x;              // +0x4C
-    long y;              // +0x50
-    long size;           // +0x54
 };
 
 // Shared base class in the first translation unit (BASE.cpp), the same shape

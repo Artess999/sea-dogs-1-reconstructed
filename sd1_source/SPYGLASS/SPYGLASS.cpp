@@ -29,7 +29,7 @@ BOOL SPYGLASS::Init(void *api)
     m_active = 0;
     m_api->SetWatcher(1, m_id, 2);
 
-    SPYGLASS_CAMERA *camera = (SPYGLASS_CAMERA *)m_api->GetCamera(0);
+    ENGINE_CAMERA_RECORD *camera = (ENGINE_CAMERA_RECORD *)m_api->GetCamera(0);
     RECT rect;
     long screenSize[2];
     SPYGLASS_DESC desc;
@@ -37,9 +37,9 @@ BOOL SPYGLASS::Init(void *api)
     if (camera)
     {
         memset(&rect, 0, sizeof(rect));
-        rect.right = 30 * camera->size / 100;
+        rect.right = 30 * camera->m_width / 100;
         rect.bottom = rect.right;
-        OffsetRect(&rect, camera->x - rect.right / 2, camera->y - rect.right / 2);
+        OffsetRect(&rect, camera->m_centerX - rect.right / 2, camera->m_centerY - rect.right / 2);
     }
     else
     {

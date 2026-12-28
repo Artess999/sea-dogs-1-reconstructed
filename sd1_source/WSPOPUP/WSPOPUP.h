@@ -3,6 +3,7 @@
 
 #include <windows.h>
 #include "d_types.h"
+#include "camera.h"
 #include "path.h"
 #include "face.h"
 #include "panel.h"
@@ -16,22 +17,10 @@
 // The engine's 2D/font interface reached through VAPI::v59(VAPI::v50(1)).
 // Slots are spaced at four bytes; only the four calls this module makes need
 // real signatures.
-struct WSPOPUP_VIEW;
 
 int __fastcall WSPopupFontInit(void *api2d);
 void __fastcall WSPopupFontSetMode(int mode);
 void __stdcall WSPopupFontSetScale(float sx, float sy);
-
-// The camera/view object returned by VAPI::v75(0): its screen rectangle sits
-// at +0x30.
-struct WSPOPUP_VIEW
-{
-    byte unk_00[0x30];  // +0x00 .. +0x2F
-    long left;          // +0x30
-    long top;           // +0x34
-    long right;         // +0x38
-    long bottom;        // +0x3C
-};
 
 // The path helper allocated by the font manager: current directory plus the
 // INI directory and file name, the localized interface.ini path and the

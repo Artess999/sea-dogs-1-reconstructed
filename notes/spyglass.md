@@ -113,8 +113,9 @@ four `"f"` literals now sit at the reference addresses
 `TEXTURED_SPRITE_FACE` (0x20): `x`, `y`, `u`, `v`, `color`, `back`, `tw`, `th`.
 `SPYGLASS_DESC` is the 0x64-byte view/event descriptor passed to `v68` and
 `v71`: mode at `+0x00`, handle at `+0x08`, flag at `+0x0C`, scale at `+0x10`,
-integer rect at `+0x30..+0x3F`, byte flag at `+0x5C`. `SPYGLASS_CAMERA` is the
-`v75(0)` object with the integer centre/size at `+0x4C`, `+0x50`, `+0x54`.
+integer rect at `+0x30..+0x3F`, byte flag at `+0x5C`. `v75(0)` returns the
+canonical `ENGINE_CAMERA_RECORD` with the integer centre/size in
+`m_centerX`/`m_centerY`/`m_width` at `+0x4C`, `+0x50`, `+0x54`.
 
 ## Interface slots
 

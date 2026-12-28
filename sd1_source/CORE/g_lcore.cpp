@@ -11,7 +11,7 @@ struct CORE_INTERFACE_DESC
     dword unk_04[3];     // +0x04
     float scale;         // +0x10
     dword unk_14[7];     // +0x14
-    int rect[4];         // +0x30
+    RECT rect;           // +0x30
     dword unk_40[9];     // +0x40
     CORE_UI_NODE *node;  // +0x64
     dword unk_68[2];     // +0x68
@@ -27,19 +27,19 @@ static __inline void ShowScreenSprite(LCORE *self)
 {
     int screen[2];
     self->m_api->GetScreenSize(screen);
-    int fullRect[4];
-    fullRect[0] = 0;
-    fullRect[2] = screen[0];
-    fullRect[1] = 0;
-    fullRect[3] = screen[1];
+    RECT fullRect;
+    fullRect.left = 0;
+    fullRect.right = screen[0];
+    fullRect.top = 0;
+    fullRect.bottom = screen[1];
     if (self->m_screenTexture >= 0)
     {
         self->m_renderer->ReleaseSprite(self->m_screenTexture);
         self->m_screenTexture = -1;
     }
-    self->m_screenTexture = self->m_renderer->CreateSprite((RECT *)fullRect);
+    self->m_screenTexture = self->m_renderer->CreateSprite(&fullRect);
     if (self->m_screenTexture >= 0)
-        self->m_renderer->DrawSpriteBlend(0, self->m_screenTexture, -2, (RECT *)fullRect, (RECT *)fullRect, 0);
+        self->m_renderer->DrawSpriteBlend(0, self->m_screenTexture, -2, &fullRect, &fullRect, 0);
 }
 
 static __inline void ShowLoadingScreen(LCORE *self, char *path)
@@ -149,10 +149,10 @@ int LCORE::LoadInterface(char *logic_name, char *sub_name)
         screenBounds.right = renderSize[0];
         screenBounds.bottom = renderSize[1];
         coreDesc.type = 9;
-        coreDesc.rect[0] = screenBounds.left;
-        coreDesc.rect[1] = screenBounds.top;
-        coreDesc.rect[2] = screenBounds.right;
-        coreDesc.rect[3] = screenBounds.bottom;
+        coreDesc.rect.left = screenBounds.left;
+        coreDesc.rect.top = screenBounds.top;
+        coreDesc.rect.right = screenBounds.right;
+        coreDesc.rect.bottom = screenBounds.bottom;
         coreDesc.scale = 1.2f;
         int windowId = iface->AddCamera(&coreDesc);
         m_slots[m_mode].window = iface->CreateEntityDefault(m_slots[m_mode].name, 0, 0);

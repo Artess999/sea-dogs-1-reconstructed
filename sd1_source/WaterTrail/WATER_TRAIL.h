@@ -2,6 +2,7 @@
 #define _WATER_TRAIL_H_
 
 #include "d_types.h"
+#include "camera.h"
 #include "entity.h"
 #include "game_entity.h"
 #include "message.h"
@@ -73,18 +74,6 @@ struct TRAIL_WORLD_ENTITY
     float angle;         // +0x150
     byte pad_154[0x48];  // +0x154 .. +0x19B
     float speed;         // +0x19C
-};
-
-struct TRAIL_VIEW
-{
-    byte pad_00[0x18];  // +0x000 .. +0x017
-    float x;            // +0x018
-    byte pad_1C[0x04];  // +0x01C .. +0x01F
-    float z;            // +0x020
-    byte pad_24[0x20];  // +0x024 .. +0x043
-    float fovTan;       // +0x044
-    byte pad_48[0x0C];  // +0x048 .. +0x053
-    int viewWidth;      // +0x054
 };
 
 // ---- object layouts ------------------------------------------------------

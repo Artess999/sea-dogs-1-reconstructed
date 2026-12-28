@@ -27,15 +27,15 @@ long BINOKULAR::Realize(dword a, long b)
         long size[2];
         m_api->GetScreenSize(size);
 
-        BINOKULAR_CAMERA *cam = (BINOKULAR_CAMERA *)m_api->GetCamera(0);
+        ENGINE_CAMERA_RECORD *cam = (ENGINE_CAMERA_RECORD *)m_api->GetCamera(0);
 
         if (!cam)
             return 0;
 
-        float top = (float)cam->top - 0.1f;
-        float bottom = (float)cam->bottom;
-        float left = (float)cam->left - 0.1f;
-        float right = (float)cam->right;
+        float top = (float)cam->m_rect.top - 0.1f;
+        float bottom = (float)cam->m_rect.bottom;
+        float left = (float)cam->m_rect.left - 0.1f;
+        float right = (float)cam->m_rect.right;
 
         SetQuad(&m_face[0], left, top, 0.0f, 0.5f, 0.0f, top / (float)size[1], 0xFFFFFF, 0xFF000000);
         SetQuad(&m_face[1], right, top, 0.0f, 0.5f, 1.0f, top / (float)size[1], 0xFFFFFF, 0xFF000000);

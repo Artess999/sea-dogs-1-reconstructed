@@ -866,7 +866,7 @@ void SHIP::Sink(PLAYER *player)
 
 // SHIP::HitEffect(float x, float y, float z, char flag) -- reference 0x1000cb70 (1039 bytes)
 // Notes:
-//  - SHIP_ENTITY, SHIP_MATRIX, SHIP_MESH_VERTEX and SHIP_MESH_RESULT fields
+//  - SHIP_ENTITY, GAME_MATRIX, SHIP_MESH_VERTEX and SHIP_MESH_RESULT fields
 //    already exist in SHIP.h. SERVICE::GetFrameCount/GetTrack/SetAnimIndex are already declared.
 //  - SERVICE::GetTrack returns long; the existing REA signature is
 //    a typed SHIP_MESH_RESULT*. A typed interface method would avoid the cast.

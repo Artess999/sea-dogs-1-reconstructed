@@ -68,14 +68,14 @@ int CORE_ACTION::LoadAction(VAPI *api, const char *name)
     if (!m_dispatch)
         return 0;
 
-    float rect[4];
-    rect[0] = 0.5f;
-    rect[1] = 1.0f;
-    rect[2] = rect[3] = 0.0f;
+    RECT_F rect;
+    rect.left = 0.5f;
+    rect.right = 1.0f;
+    rect.bottom = rect.top = 0.0f;
     int window = m_api->CreateEntity(g_actionWindowClassName, g_actionWindowName, 0, -1, 512, 0);
     m_window = window;
 
-    VAPI_SEND_MESSAGE_OF(m_api)(m_api, 14, window, 0, g_actionRectArgType, 16, rect,
+    VAPI_SEND_MESSAGE_OF(m_api)(m_api, 14, window, 0, g_actionRectArgType, 16, &rect,
                                 (dword)strlen(g_actionLayoutName) + 1, g_actionLayoutValue);
     VAPI_SEND_MESSAGE_OF(m_api)(m_api, 28, m_window, 0, g_argTypeActionWindow, 5000);
 

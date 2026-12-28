@@ -192,14 +192,6 @@ public:
     float m_rotZ;        // +0x154
 };
 
-struct CINEMA_RECT
-{
-    long left;    // +0x00
-    long top;     // +0x04
-    long right;   // +0x08
-    long bottom;  // +0x0C
-};
-
 struct CINEMA_VIEW
 {
     dword mode;        // +0x00
@@ -209,7 +201,7 @@ struct CINEMA_VIEW
     float fov;         // +0x10 camera field of view in radians
     dword pad14;       // +0x14
     dword pad18[6];    // +0x18 .. +0x2F
-    CINEMA_RECT rect;  // +0x30 .. +0x3F
+    RECT rect;         // +0x30 .. +0x3F
     dword pad40[9];    // +0x40 .. +0x63
 };
 
@@ -272,7 +264,7 @@ public:
     int m_recordCount;             // +0xCC
     int m_recordIndex;             // +0xD0
     long unk_D4;                   // +0xD4
-    CINEMA_RECT m_rect;            // +0xD8 .. +0xE7
+    RECT m_rect;                   // +0xD8 .. +0xE7
     float m_fovDegrees;            // +0xE8
     float m_offsetY;               // +0xEC
     float m_timeOfDay;             // +0xF0

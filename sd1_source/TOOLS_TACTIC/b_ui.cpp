@@ -15,20 +15,20 @@ void __fastcall SetWidgetContext(VAPI *api, dword owner)
 
 int __fastcall CreateRadioControl(int id, float x, float y, float w, float h, int style)
 {
-    float rect[4];
+    RECT_F rect;
     float scaled;
 
     if (!g_widgetApi)
         return -1;
 
     scaled = x;
-    rect[0] = scaled * g_inv800;
+    rect.left = scaled * g_inv800;
     scaled = x + w;
-    rect[1] = scaled * g_inv800;
+    rect.right = scaled * g_inv800;
     scaled = y;
-    rect[3] = scaled * g_inv600;
+    rect.top = scaled * g_inv600;
     scaled = y + h;
-    rect[2] = scaled * g_inv600;
+    rect.bottom = scaled * g_inv600;
 
     if (id < 0)
         id = 512;
@@ -37,26 +37,26 @@ int __fastcall CreateRadioControl(int id, float x, float y, float w, float h, in
     (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x38A, handle, -1, g_strRadioContextProp, g_widgetOwner,
                                         g_widgetApi);
     (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x385, handle, -1, g_strRadioStyleProp, style);
-    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x387, handle, -1, g_strRadioRectProp, 16, rect);
+    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x387, handle, -1, g_strRadioRectProp, 16, &rect);
     return handle;
 }
 
 int __fastcall CreateButtonControl(int id, float x, float y, float w, float h, const char *text, int param)
 {
-    float rect[4];
+    RECT_F rect;
     float scaled;
 
     if (!g_widgetApi)
         return -1;
 
     scaled = x;
-    rect[0] = scaled * g_inv800;
+    rect.left = scaled * g_inv800;
     scaled = x + w;
-    rect[1] = scaled * g_inv800;
+    rect.right = scaled * g_inv800;
     scaled = y;
-    rect[3] = scaled * g_inv600;
+    rect.top = scaled * g_inv600;
     scaled = y + h;
-    rect[2] = scaled * g_inv600;
+    rect.bottom = scaled * g_inv600;
 
     if (id < 0)
         id = 512;
@@ -65,7 +65,7 @@ int __fastcall CreateButtonControl(int id, float x, float y, float w, float h, c
     (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x38A, handle, -1, g_strButtonContextProp, g_widgetOwner,
                                         g_widgetApi);
     (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x385, handle, -1, g_strButtonStyleProp, param);
-    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x387, handle, -1, g_strButtonRectProp, 16, rect);
+    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x387, handle, -1, g_strButtonRectProp, 16, &rect);
     if (text)
         (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x38B, handle, -1, g_strButtonTextProp, strlen(text) + 1,
                                             text);
@@ -74,20 +74,20 @@ int __fastcall CreateButtonControl(int id, float x, float y, float w, float h, c
 
 int __fastcall CreateCheckControl(int id, float x, float y, float w, float h, int param)
 {
-    float rect[4];
+    RECT_F rect;
     float scaled;
 
     if (!g_widgetApi)
         return -1;
 
     scaled = x;
-    rect[0] = scaled * g_inv800;
+    rect.left = scaled * g_inv800;
     scaled = x + w;
-    rect[1] = scaled * g_inv800;
+    rect.right = scaled * g_inv800;
     scaled = y;
-    rect[3] = scaled * g_inv600;
+    rect.top = scaled * g_inv600;
     scaled = y + h;
-    rect[2] = scaled * g_inv600;
+    rect.bottom = scaled * g_inv600;
 
     if (id < 0)
         id = 512;
@@ -96,26 +96,26 @@ int __fastcall CreateCheckControl(int id, float x, float y, float w, float h, in
     (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x38A, handle, -1, g_strCheckContextProp, g_widgetOwner,
                                         g_widgetApi);
     (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x385, handle, -1, g_strCheckStyleProp, param);
-    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x387, handle, -1, g_strCheckRectProp, 16, rect);
+    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x387, handle, -1, g_strCheckRectProp, 16, &rect);
     return handle;
 }
 
 int __fastcall CreateEditControl(int id, float x, float y, float w, float h, const char *text, int param)
 {
-    float rect[4];
+    RECT_F rect;
     float scaled;
 
     if (!g_widgetApi)
         return -1;
 
     scaled = x;
-    rect[0] = scaled * g_inv800;
+    rect.left = scaled * g_inv800;
     scaled = x + w;
-    rect[1] = scaled * g_inv800;
+    rect.right = scaled * g_inv800;
     scaled = y;
-    rect[3] = scaled * g_inv600;
+    rect.top = scaled * g_inv600;
     scaled = y + h;
-    rect[2] = scaled * g_inv600;
+    rect.bottom = scaled * g_inv600;
 
     if (id < 0)
         id = 512;
@@ -124,7 +124,7 @@ int __fastcall CreateEditControl(int id, float x, float y, float w, float h, con
     (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x38A, handle, -1, g_strEditContextProp, g_widgetOwner,
                                         g_widgetApi);
     (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x385, handle, -1, g_strEditStyleProp, param);
-    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x387, handle, -1, g_strEditRectProp, 16, rect);
+    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x387, handle, -1, g_strEditRectProp, 16, &rect);
     if (text)
         (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x38B, handle, -1, g_strEditTextProp, strlen(text) + 1, text);
     return handle;
@@ -132,20 +132,20 @@ int __fastcall CreateEditControl(int id, float x, float y, float w, float h, con
 
 int __fastcall CreateBackgroundControl(int id, float x, float y, float w, float h, int style)
 {
-    float rect[4];
+    RECT_F rect;
     float scaled;
 
     if (!g_widgetApi)
         return -1;
 
     scaled = x;
-    rect[0] = scaled * g_inv800;
+    rect.left = scaled * g_inv800;
     scaled = x + w;
-    rect[1] = scaled * g_inv800;
+    rect.right = scaled * g_inv800;
     scaled = y;
-    rect[3] = scaled * g_inv600;
+    rect.top = scaled * g_inv600;
     scaled = y + h;
-    rect[2] = scaled * g_inv600;
+    rect.bottom = scaled * g_inv600;
 
     if (id < 0)
         id = 512;
@@ -154,27 +154,27 @@ int __fastcall CreateBackgroundControl(int id, float x, float y, float w, float 
     (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x38A, handle, -1, g_strBackgroundContextProp, g_widgetOwner,
                                         g_widgetApi);
     (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x385, handle, -1, g_strBackgroundStyleProp, style);
-    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x387, handle, -1, g_strBackgroundRectProp, 16, rect);
+    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x387, handle, -1, g_strBackgroundRectProp, 16, &rect);
     return handle;
 }
 
 int __fastcall CreateSpinControl(dword *out, int value, int low, int high, int id, float x, float y, float w, float h,
                                  int param)
 {
-    float rect[4];
+    RECT_F rect;
     float scaled;
 
     if (!g_widgetApi)
         return -1;
 
     scaled = x;
-    rect[0] = scaled * g_inv800;
+    rect.left = scaled * g_inv800;
     scaled = x + w;
-    rect[1] = scaled * g_inv800;
+    rect.right = scaled * g_inv800;
     scaled = y;
-    rect[3] = scaled * g_inv600;
+    rect.top = scaled * g_inv600;
     scaled = y + h;
-    rect[2] = scaled * g_inv600;
+    rect.bottom = scaled * g_inv600;
 
     if (id < 0)
         id = 512;
@@ -182,27 +182,27 @@ int __fastcall CreateSpinControl(dword *out, int value, int low, int high, int i
     *out = (dword)g_widgetApi->CreateEntityDefault(g_strWidgetSpinClass, id, 0);
     (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x38A, *out, -1, g_strSpinContextProp, g_widgetOwner, g_widgetApi);
     (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x385, *out, -1, g_strSpinStyleProp, param);
-    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x387, *out, -1, g_strSpinRectProp, 16, rect);
+    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x387, *out, -1, g_strSpinRectProp, 16, &rect);
     (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 13, *out, -1, g_strSpinRangeProp, value, low, high);
     return (int)*out;
 }
 
 int __fastcall CreateVMenuControl(dword *out, int id, float x, float y, float w, float h, int param)
 {
-    float rect[4];
+    RECT_F rect;
     float scaled;
 
     if (!g_widgetApi)
         return -1;
 
     scaled = x;
-    rect[0] = scaled * g_inv800;
+    rect.left = scaled * g_inv800;
     scaled = x + w;
-    rect[1] = scaled * g_inv800;
+    rect.right = scaled * g_inv800;
     scaled = y;
-    rect[3] = scaled * g_inv600;
+    rect.top = scaled * g_inv600;
     scaled = y + h;
-    rect[2] = scaled * g_inv600;
+    rect.bottom = scaled * g_inv600;
 
     if (id < 0)
         id = 512;
@@ -211,26 +211,26 @@ int __fastcall CreateVMenuControl(dword *out, int id, float x, float y, float w,
     (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x38A, *out, -1, g_strVMenuContextProp, g_widgetOwner,
                                         g_widgetApi);
     (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x385, *out, -1, g_strVMenuStyleProp, param);
-    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x387, *out, -1, g_strVMenuRectProp, 16, rect);
+    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x387, *out, -1, g_strVMenuRectProp, 16, &rect);
     return (int)*out;
 }
 
 int __fastcall CreateHMenuControl(dword *out, int id, float x, float y, float w, float h, int param)
 {
-    float rect[4];
+    RECT_F rect;
     float scaled;
 
     if (!g_widgetApi)
         return -1;
 
     scaled = x;
-    rect[0] = scaled * g_inv800;
+    rect.left = scaled * g_inv800;
     scaled = x + w;
-    rect[1] = scaled * g_inv800;
+    rect.right = scaled * g_inv800;
     scaled = y;
-    rect[3] = scaled * g_inv600;
+    rect.top = scaled * g_inv600;
     scaled = y + h;
-    rect[2] = scaled * g_inv600;
+    rect.bottom = scaled * g_inv600;
 
     if (id < 0)
         id = 512;
@@ -239,27 +239,27 @@ int __fastcall CreateHMenuControl(dword *out, int id, float x, float y, float w,
     (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x38A, *out, -1, g_strHMenuContextProp, g_widgetOwner,
                                         g_widgetApi);
     (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x385, *out, -1, g_strHMenuStyleProp, param);
-    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x387, *out, -1, g_strHMenuRectProp, 16, rect);
+    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x387, *out, -1, g_strHMenuRectProp, 16, &rect);
     return (int)*out;
 }
 
 int __fastcall CreateSliderControl(dword *out, int value, int low, int high, int id, float x, float y, float w, float h,
                                    int param)
 {
-    float rect[4];
+    RECT_F rect;
     float scaled;
 
     if (!g_widgetApi)
         return -1;
 
     scaled = x;
-    rect[0] = scaled * g_inv800;
+    rect.left = scaled * g_inv800;
     scaled = x + w;
-    rect[1] = scaled * g_inv800;
+    rect.right = scaled * g_inv800;
     scaled = y;
-    rect[3] = scaled * g_inv600;
+    rect.top = scaled * g_inv600;
     scaled = y + h;
-    rect[2] = scaled * g_inv600;
+    rect.bottom = scaled * g_inv600;
 
     if (id < 0)
         id = 512;
@@ -267,7 +267,7 @@ int __fastcall CreateSliderControl(dword *out, int value, int low, int high, int
     *out = (dword)g_widgetApi->CreateEntityDefault(g_strWidgetSliderClass, id, 0);
     (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x38A, *out, -1, g_strSliderContextProp, g_widgetOwner,
                                         g_widgetApi);
-    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x387, *out, -1, g_strSliderRectProp, 16, rect);
+    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x387, *out, -1, g_strSliderRectProp, 16, &rect);
     (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 13, *out, -1, g_strSliderRangeProp, value, low, high);
     (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x385, *out, -1, g_strSliderStyleProp, param);
     return (int)*out;
@@ -275,27 +275,27 @@ int __fastcall CreateSliderControl(dword *out, int value, int low, int high, int
 
 int __fastcall CreateListControl(dword *out, int id, float x, float y, float w, float h, const char *text, int rows)
 {
-    float rect[4];
+    RECT_F rect;
     float scaled;
 
     if (!g_widgetApi)
         return -1;
 
     scaled = x;
-    rect[0] = scaled * g_inv800;
+    rect.left = scaled * g_inv800;
     scaled = x + w;
-    rect[1] = scaled * g_inv800;
+    rect.right = scaled * g_inv800;
     scaled = y;
-    rect[3] = scaled * g_inv600;
+    rect.top = scaled * g_inv600;
     scaled = y + h;
-    rect[2] = scaled * g_inv600;
+    rect.bottom = scaled * g_inv600;
 
     if (id < 0)
         id = 512;
 
     *out = (dword)g_widgetApi->CreateEntityDefault(g_strWidgetListClass, id, 0);
     (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x385, *out, -1, g_strListRowsProp, rows);
-    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x387, *out, -1, g_strListRectProp, 16, rect);
+    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x387, *out, -1, g_strListRectProp, 16, &rect);
     if (text)
         (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x388, *out, -1, g_strListTextProp, strlen(text) + 1, text);
     (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x38A, *out, -1, g_strListContextProp, g_widgetOwner, g_widgetApi);

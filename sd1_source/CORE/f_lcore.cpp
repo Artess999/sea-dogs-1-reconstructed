@@ -425,32 +425,30 @@ long LCORE::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                                 SaveGame(g_quickSavePath);
                                 int screen[2];
                                 m_api->GetScreenSize(screen);
-                                int fullRect[4];
-                                fullRect[0] = 0;
-                                fullRect[2] = screen[0];
-                                fullRect[1] = 0;
-                                fullRect[3] = screen[1];
+                                RECT fullRect;
+                                fullRect.left = 0;
+                                fullRect.right = screen[0];
+                                fullRect.top = 0;
+                                fullRect.bottom = screen[1];
                                 if (m_screenTexture >= 0)
                                 {
                                     m_renderer->ReleaseSprite(m_screenTexture);
                                     m_screenTexture = -1;
                                 }
-                                m_screenTexture = m_renderer->CreateSprite((RECT *)fullRect);
+                                m_screenTexture = m_renderer->CreateSprite(&fullRect);
                                 if (m_screenTexture >= 0)
-                                    m_renderer->DrawSpriteBlend(0, m_screenTexture, -2, (RECT *)fullRect,
-                                                                (RECT *)fullRect, 0);
+                                    m_renderer->DrawSpriteBlend(0, m_screenTexture, -2, &fullRect, &fullRect, 0);
                                 if (m_screenTexture < 0)
                                     break;
-                                int iconRect[4];
-                                iconRect[0] = 0;
-                                iconRect[1] = 0;
-                                iconRect[2] = 116;
-                                iconRect[3] = 89;
-                                int iconTexture = m_renderer->CreateSprite((RECT *)iconRect);
+                                RECT iconRect;
+                                iconRect.left = 0;
+                                iconRect.top = 0;
+                                iconRect.right = 116;
+                                iconRect.bottom = 89;
+                                int iconTexture = m_renderer->CreateSprite(&iconRect);
                                 RECT uvRect;
                                 m_renderer->GetSpriteRect(m_screenTexture, &uvRect);
-                                m_renderer->DrawSpriteBlend(0, iconTexture, m_screenTexture, (RECT *)iconRect, &uvRect,
-                                                            0);
+                                m_renderer->DrawSpriteBlend(0, iconTexture, m_screenTexture, &iconRect, &uvRect, 0);
                                 m_renderer->SaveScreenTga(iconTexture, g_quickSaveThumbnailPath);
                                 m_renderer->ReleaseSprite(iconTexture);
                                 break;

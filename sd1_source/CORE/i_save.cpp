@@ -1261,19 +1261,19 @@ void LCORE::SaveAuto()
     SaveGame(g_autoSavePath);
     int screen[2];
     m_api->GetScreenSize(screen);
-    int fullRect[4];
-    fullRect[0] = 0;
-    fullRect[2] = screen[0];
-    fullRect[1] = 0;
-    fullRect[3] = screen[1];
+    RECT fullRect;
+    fullRect.left = 0;
+    fullRect.right = screen[0];
+    fullRect.top = 0;
+    fullRect.bottom = screen[1];
     if (m_screenTexture >= 0)
     {
         m_renderer->ReleaseSprite(m_screenTexture);
         m_screenTexture = -1;
     }
-    m_screenTexture = m_renderer->CreateSprite((RECT *)fullRect);
+    m_screenTexture = m_renderer->CreateSprite(&fullRect);
     if (m_screenTexture >= 0)
-        m_renderer->DrawSpriteBlend(0, m_screenTexture, -2, (RECT *)fullRect, (RECT *)fullRect, 0);
+        m_renderer->DrawSpriteBlend(0, m_screenTexture, -2, &fullRect, &fullRect, 0);
     if (m_screenTexture >= 0)
     {
         RECT rc;

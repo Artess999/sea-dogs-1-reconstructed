@@ -2,6 +2,7 @@
 #define _L_FLARE_H_
 
 #include "d_types.h"
+#include "camera.h"
 #include "cvector.h"
 #include "entity.h"
 #include "game_entity.h"
@@ -15,22 +16,6 @@
 // 0x0E stores the sun position; Realize converts the millisecond delta;
 // f4 projects the sun and draws the 17 textured flare quads along the line
 // from the screen centre to the projected sun.
-
-// The engine face record SERVICE::DrawProjectedTriangles draws (three vertices per triangle).
-// angles at +0x24, the screen rect at +0x30..+0x3F and the projection factor
-// at +0x44.
-struct LFLARE_VIEW
-{
-    char pad_000[0x18];  // +0x00 .. +0x17
-    CVECTOR pos;         // +0x18
-    CVECTOR angle;       // +0x24
-    long left;           // +0x30
-    long top;            // +0x34
-    long right;          // +0x38
-    long bottom;         // +0x3C
-    char pad_040[4];     // +0x40 .. +0x43
-    float project;       // +0x44
-};
 
 // One entry of the built-in lens-flare layout table (28 bytes).
 struct LFLARE_RECORD
@@ -73,7 +58,7 @@ public:
     CVECTOR m_sunOffset;          // +0x1A0
     float unk_1AC;                // +0x1AC unused
     dword m_visible;              // +0x1B0
-    LFLARE_VIEW *m_view;          // +0x1B4
+    ENGINE_CAMERA_RECORD *m_view;  // +0x1B4
     LFLARE_RECORD m_records[17];  // +0x1B8 .. +0x393
     VAPI *m_api;                  // +0x394
     SERVICE *m_renderer;          // +0x398

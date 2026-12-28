@@ -50,14 +50,6 @@ const char *__fastcall SHIP_FindDelimiter(const char *text, const char *delim);
 // Game player/ship object reached through the SHIP +0x50 field and the main
 // player returned by dispatch event 0xBC5.  Layout matches the shared PLAYER.
 // ---------------------------------------------------------------------------
-struct SHIP_MATRIX
-{
-    float m00, m01, m02, m03;
-    float m10, m11, m12, m13;
-    float m20, m21, m22, m23;
-    float m30, m31, m32, m33;
-};
-
 union SHIP_DEF_VALUE
 {
     float f;
@@ -90,7 +82,7 @@ struct SHIP_ENTITY
     byte unk_038[0x18];    // +0x38 .. +0x4F
     dword m_player;        // +0x50 owning PLAYER pointer
     byte unk_054[0x30];    // +0x54 .. +0x83
-    SHIP_MATRIX m_matrix;  // +0x84 .. +0xC3
+    GAME_MATRIX m_matrix;  // +0x84 .. +0xC3
     byte unk_0C4[0x40];    // +0xC4 .. +0x103
     float m_axisX;         // +0x104
     float m_axisY;         // +0x108

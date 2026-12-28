@@ -102,7 +102,7 @@ SHADER/SPYGLASS:
 +0x1A0  CVECTOR m_sunOffset    projected sun - screen centre
 +0x1AC  float m_1AC         unreferenced padding slot
 +0x1B0  dword m_visible
-+0x1B4  LFLARE_VIEW *m_view  v75(0)
++0x1B4  ENGINE_CAMERA_RECORD *m_view  v75(0)
 +0x1B8  LFLARE_RECORD m_records[17]  0x1DC bytes copied from g_records
 +0x394  VAPI *m_api
 +0x398  SERVICE *m_renderer  v59(v50(2))
@@ -119,15 +119,16 @@ entries (`g_records`, at `0x10007030`) are copied into the object by `Init`.
 |---|---|---|
 | API 0xC8 | v50 | context kind 2 |
 | API 0xEC | v59 | context object -> renderer `SERVICE *` |
-| API 0x12C | v75 | `v75(0)` -> view descriptor (`LFLARE_VIEW`) |
+| API 0x12C | v75 | `v75(0)` -> view descriptor (`ENGINE_CAMERA_RECORD`) |
 | SERVICE 0x18 | v06 | load texture by name; `-1` fails Init |
 | SERVICE 0x30 | v12 | draw one triangle of three `TEXTURED_SPRITE_FACE` vertices |
 | SERVICE 0x6C | v27 | render state pair, used around every quad |
 | SERVICE 0x80 | v32 | trace `(start, end, &probe x3, out[6], 3, 0)`; `<= 1.0` occludes |
 
-`LFLARE_VIEW`: camera position `+0x18`, camera angles `+0x24` (x/y/z), screen
-rect `+0x30/+0x34/+0x38/+0x3C` (left/top/right/bottom), projection factor
-`+0x44`. `TEXTURED_SPRITE_FACE` is the 32-byte face record (`x, y, u, v, color, back,
+`ENGINE_CAMERA_RECORD`: camera position `m_vecA` at `+0x18`, camera angles
+`m_vecB` at `+0x24` (x/y/z), screen rect `m_rect` at
+`+0x30/+0x34/+0x38/+0x3C` (left/top/right/bottom), projection factor `m_tan`
+at `+0x44`. `TEXTURED_SPRITE_FACE` is the 32-byte face record (`x, y, u, v, color, back,
 tw, th`); `back` is `0xFF000000` and the texture coordinates are `tw/th`
 (`v12` uses two triangles `(0,2,3)` and `(0,1,2)`).
 

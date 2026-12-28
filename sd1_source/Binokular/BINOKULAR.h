@@ -2,23 +2,12 @@
 #define _BINOKULAR_H_
 
 #include "d_types.h"
+#include "camera.h"
 #include "face.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
-
-// The engine's quad descriptor the draw call (SERVICE::DrawProjectedTriangles) reads: the
-// position at +0x00, the texture corner at +0x08, the color/back pair at
-// +0x10/+0x14 and two more values at +0x18/+0x1C.
-struct BINOKULAR_CAMERA
-{
-    char pad0[0x30];  // +0x00 .. +0x2F
-    long left;        // +0x30
-    long top;         // +0x34
-    long right;       // +0x38
-    long bottom;      // +0x3C
-};
 
 // Binokular.dll: the binocular/vignette overlay. Init takes the api and the
 // service, loads Binokular2.tf and clears the built flag; f4 (slot 4, the

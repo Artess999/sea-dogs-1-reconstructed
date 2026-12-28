@@ -109,9 +109,9 @@ added (it would shift slots).
   the obsolete local value-block union was removed. `m_owner` replaces the raw
   player pointer.
 - **SHIP**: `m_owner`, `m_level`, `m_boundsA` (mesh offset) and `m_boundsB`
-  (box) replace the former field names. The local `SHIP_MATRIX` view remains for
-  the local engine entity structs and the mesh-vertex helper, while the base
-  buffer-bounds helper accepts `GAME_MATRIX`; all matrix member names are shared.
+  (box) replace the former field names. The local engine entity structs and
+  mesh-vertex helper use `GAME_MATRIX` directly, and all matrix member names are
+  shared.
 - **CAMERA_FOLLOW / VideoCamera**: the former value unions map to
   `m_value`/`m_bits` and `m_pos`/`m_dir` (pitch/yaw/roll are `m_dir.x/y/z`).
 - **Fire_Candle2**: the position/direction views use the shared `GAME_VECTOR`

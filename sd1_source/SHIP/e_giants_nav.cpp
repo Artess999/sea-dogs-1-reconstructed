@@ -282,7 +282,7 @@ static CVECTOR SHIP_NormalizeVec(const CVECTOR &vec)
     return CVECTOR(vec.x / length, vec.y / length, vec.z / length);
 }
 
-static inline CVECTOR SHIP_TransformMeshVertex(const SHIP_MESH_VERTEX &vertex, const SHIP_MATRIX &matrix)
+static inline CVECTOR SHIP_TransformMeshVertex(const SHIP_MESH_VERTEX &vertex, const GAME_MATRIX &matrix)
 {
     CVECTOR point;
     point.x = vertex.x * matrix.m00 + vertex.y * matrix.m10 + vertex.z * matrix.m20 + matrix.m30;
