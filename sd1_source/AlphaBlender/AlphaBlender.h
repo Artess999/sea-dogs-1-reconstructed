@@ -65,7 +65,7 @@ struct ALPHABLENDER_INDEX_ENTRY
 // Render descriptor submitted through SERVICE::DrawMesh.
 struct ALPHABLENDER_RENDER_INFO
 {
-    dword unk_00;                            // +0x00
+    dword m_flags;                           // +0x00
     ALPHABLENDER_RECORD_VERTEX *m_vertices;  // +0x04
     ALPHABLENDER_INDEX_ENTRY *m_indices;     // +0x08
     dword m_vertexCount;                     // +0x0C

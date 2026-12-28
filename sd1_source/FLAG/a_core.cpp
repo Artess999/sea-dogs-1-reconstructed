@@ -367,7 +367,7 @@ int FLAG::Render(dword timeAccum, dword viewIndex)
     float distanceSquared = deltaX * deltaX + deltaY * deltaY + deltaZ * deltaZ;
     if (distanceSquared > 0.0f)
     {
-        float viewFactor = (float)view->unk_54 * view->unk_44 * 0.5f / distanceSquared;
+        float viewFactor = (float)view->m_width * view->m_tan * 0.5f / distanceSquared;
         if (viewFactor < 0.5f && m_ready)
         {
             if (m_state == 1)

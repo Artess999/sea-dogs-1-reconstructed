@@ -122,8 +122,8 @@ public:
     byte unk_22454[0x0C];                       // +0x22454 .. +0x2245F
     GAME_TARGET *m_target;                      // +0x22460
     byte unk_22464[0x0C];                       // +0x22464 .. +0x2246F
-    dword unk_22470;                            // +0x22470
-    dword unk_22474;                            // +0x22474
+    dword m_trackKeyBase;                       // +0x22470
+    dword m_trackKeyBase2;                      // +0x22474
     DRUNKARD_FRAME *m_btl1[5];                  // +0x22478 .. +0x2248B
     DRUNKARD_FRAME *m_btl2[5];                  // +0x2248C .. +0x2249F
     DRUNKARD_FRAME *m_mug1[5];                  // +0x224A0 .. +0x224B3

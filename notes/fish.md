@@ -91,7 +91,7 @@ Four tables, all 100%:
 `FISH` derives from `Entity`:
 
 ```
-+0x004  dword m_04, m_08, m_0C (m_0C |= 1 in Init)
++0x004  dword m_id, m_serviceId, m_flags (m_flags |= 1 in Init)
 +0x010  pad to +0x084
 +0x084  VAPI *m_api
 +0x088  SERVICE *m_renderer          v59(v50(2))

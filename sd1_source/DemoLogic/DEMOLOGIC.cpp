@@ -104,7 +104,7 @@ BOOL DEMOLOGIC::Init(void *api)
     m_renderService->SetGamma(0.05f);
 
     m_api->SetWatcher(1, m_id, 0);
-    unk_0C = 1;
+    m_flags = 1;
 
     for (int index = 0; index < 32; index++)
     {

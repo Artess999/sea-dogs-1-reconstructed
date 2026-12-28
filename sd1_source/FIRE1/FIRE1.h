@@ -20,11 +20,11 @@
 // layout the other billboard modules use.
 struct FIRE1_STATE
 {
-    dword unk_00;     // +0x00
-    dword unk_04;     // +0x04
-    dword unk_08;     // +0x08
-    float unk_0C;     // +0x0C
-    CVECTOR m_colour;  // +0x10 .. +0x1B
+    dword unk_00;             // +0x00
+    dword m_alphaRamp;        // +0x04
+    dword m_depthAlphaScale;  // +0x08
+    float m_lightScale;       // +0x0C
+    CVECTOR m_colour;         // +0x10 .. +0x1B
 };
 
 // The engine node VAPI::v40 resolves a handle to: kind at +0x08, position at

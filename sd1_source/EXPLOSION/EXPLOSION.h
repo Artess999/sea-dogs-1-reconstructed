@@ -68,7 +68,7 @@ public:
     virtual long ProcessMessage(LPBYTE pData);
 
     dword m_id;                         // +0x004
-    char pad0[0x04];                    // +0x008
+    char m_serviceId[0x04];             // +0x008
     dword m_flags;                      // +0x00C
     long m_handle;                      // +0x010
     char pad1[0x70];                    // +0x014 .. +0x083

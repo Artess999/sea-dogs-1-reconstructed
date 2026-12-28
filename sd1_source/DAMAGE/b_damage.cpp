@@ -389,13 +389,13 @@ void DAMAGE::SetStain(long geoID, long sobj, long trg, float x, float y, float z
                 (DAMAGE_SEGMENT *)m_service->GetTrack((dword)&pVerts, (dword)&indexValues, (dword)geoID, (dword)segIdx);
             if (!seg || !pVerts || !indexValues)
                 return;
-            totalCount += seg->m_vertexCount;
+            totalCount += seg->m_triangleCount;
         }
 
         seg = (DAMAGE_SEGMENT *)m_service->GetTrack((dword)&pVerts, (dword)&indexValues, (dword)geoID, (dword)sobj);
         if (!seg || !pVerts || !indexValues)
             return;
-        if (trg >= seg->m_vertexCount)
+        if (trg >= seg->m_triangleCount)
             return;
 
         object = (DAMAGE_MODEL_OBJECT *)m_service->GetContextSlot(seg->m_modelId);
@@ -624,10 +624,10 @@ void DAMAGE::RestoreStain(long geoID, dword state)
             seg = (DAMAGE_SEGMENT *)m_service->GetTrack((dword)&pVerts, (dword)&indexValues, (dword)geoID, (dword)i);
             if (!seg || !pVerts || !indexValues)
                 return;
-            accum += seg->m_vertexCount;
+            accum += seg->m_triangleCount;
         }
 
-        localIndex = seg->m_vertexCount - accum + targetPos;
+        localIndex = seg->m_triangleCount - accum + targetPos;
         accum = FindFreeStain();
         if (accum < 0)
             return;

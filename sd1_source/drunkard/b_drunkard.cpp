@@ -120,7 +120,7 @@ long DRUNKARD::ProcessMessage(LPBYTE pData)
             for (int frameIndex = 0; frameIndex < frameCount; ++frameIndex)
             {
                 DRUNKARD_FRAME *framePtr = (DRUNKARD_FRAME *)m_service->GetTrack(
-                    (dword)&unk_22470, (dword)&unk_22474, m_target->m_animHandle, (dword)frameIndex);
+                    (dword)&m_trackKeyBase, (dword)&m_trackKeyBase2, m_target->m_animHandle, (dword)frameIndex);
 
                 memcpy(m_modelName, framePtr->name, 4);
                 m_currentFrame = framePtr;

@@ -113,9 +113,9 @@ struct FLAG_VIEW
     byte pad_000[0x18];  // +0x00 .. +0x17
     CVECTOR pos;         // +0x18 .. +0x20
     byte pad_024[0x20];  // +0x24 .. +0x43
-    float unk_44;        // +0x44
+    float m_tan;         // +0x44
     byte pad_048[0x0C];  // +0x48 .. +0x53
-    int unk_54;          // +0x54
+    int m_width;         // +0x54
 };
 
 // One cloth vertex (0x28 bytes): x/y/z, fixed basis fields, uv, colour.
@@ -145,7 +145,7 @@ struct FLAG_FACE
 // Mesh container pointed to by the base +0x10 slot (0x1C bytes).
 struct FLAG_MESH
 {
-    dword unk_00;           // +0x00 (0)
+    dword m_flags;          // +0x00 (0)
     FLAG_VERTEX *vertices;  // +0x04
     FLAG_FACE *faces;       // +0x08
     int vertexCount;        // +0x0C

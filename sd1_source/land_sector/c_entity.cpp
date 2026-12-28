@@ -254,9 +254,9 @@ long LAND_SECTOR::Execute(dword DeltaTime)
             {
                 effectState = (LAND_EFFECT_STATE *)m_renderService->GetLayerData();
                 effectState->unk_00 = 0;
-                effectState->unk_0C = 0.4f;
+                effectState->m_lightScale = 0.4f;
                 SetVector(effectState->m_scale, 1.0f, 1.0f, 1.0f);
-                effectState->unk_08 = 0;
+                effectState->m_depthAlphaScale = 0;
                 m_renderService->ResetLayerLights();
 
                 m_effectIdA = m_renderService->AddLight();

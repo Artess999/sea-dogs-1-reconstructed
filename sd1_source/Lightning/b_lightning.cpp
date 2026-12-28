@@ -138,15 +138,15 @@ long LIGHTNING::Realize(dword delta, long)
     if (m_handle >= 0 && !m_quadVisible)
     {
         LIGHTNING_QUAD *quad = (LIGHTNING_QUAD *)m_service->GetLight((dword)m_handle);
-        quad->unk_08 = 2;
+        quad->m_kind = 2;
         quad->m_exponent = 0;
         quad->m_scale = 3.0f;
         quad->pos = m_points[m_progress + 2];
-        CVECTOR scale;
-        scale.x = 1.0f;
-        scale.y = 0.8f;
-        scale.z = 0.8f;
-        quad->scale = scale;
+        CVECTOR color;
+        color.x = 1.0f;
+        color.y = 0.8f;
+        color.z = 0.8f;
+        quad->color = color;
         m_quadVisible = 1;
     }
 
@@ -227,7 +227,7 @@ void LIGHTNING::GenerateStrike()
 
     m_mesh.unk_14 = 1;
     m_mesh.unk_18 = -1;
-    m_mesh.unk_00 = 0;
+    m_mesh.m_flags = 0;
     m_mesh.m_triangles = m_triangles;
     m_mesh.m_vertices = m_vertices;
 }

@@ -258,8 +258,8 @@ long FIREPLACE2::ProcessMessage(LPBYTE pData)
 
             FIREPLACE2_STATE *state = (FIREPLACE2_STATE *)m_renderer->GetLayerData();
             state->unk_00 = 0;
-            state->unk_08 = 0;
-            state->unk_0C = 0.33f;
+            state->m_depthAlphaScale = 0;
+            state->m_lightScale = 0.33f;
             state->colour = CVECTOR(1.0f, 1.0f, 1.0f);
             m_renderer->ResetLayerLights();
 

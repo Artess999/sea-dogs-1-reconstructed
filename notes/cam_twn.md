@@ -126,7 +126,7 @@ virtual override (`Realize` in our `entity.h` slot naming) and
 - `SOUND_API::SetSoundParams(...)` at slot 0x14 is the
   context-3 service reached through `v59(v50(3))`; `SERVICE::v32` at 0x80 is
   the context-2 trace service (`a,b` endpoints, three `void*` outputs,
-  `float*` normal output, flag 1, two-dword context `[m_364,-1]`).
+  `float*` normal output, flag 1, two-dword context `[m_contextId,-1]`).
 - `CAM_TWN_CONTROLS`: 96 records at `+0x104`, stride 0x14, fields at `+0x00`,
   `+0x0C`, `+0x10`; global `g_controls` comes from event `v46(0xBD4,3,0,0)`
   on `v60(-1)`.

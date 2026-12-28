@@ -303,7 +303,7 @@ prologue/field-access sequence exactly and is the same cursor idiom used by
 the other message handlers. Other restored source shapes matching the
 reference AST/IL are: a local `recordIndex` for the `m_data.m_ships[]`
 base (`lea ebp,[this+index*0xE0]` with `+0x22344` field displacements),
-one `scale` float reused for hp/crew with `if (event->unk_00 == 9)`
+one `scale` float reused for hp/crew with `if (event->m_eventType == 9)`
 overrides (frame `0x284`), `rumBase = bombsBase` with the `!isLarge`
 32/class overwrite, and direct money expressions with `classBonus = 7 -
 shipClass` assigned in each branch. ProcessMessage moved **85.63 -> 86.92**;

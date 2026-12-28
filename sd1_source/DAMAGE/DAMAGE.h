@@ -65,13 +65,13 @@ struct DAMAGE_RENDER_INFO
 };
 
 // Object behind the service segment lookup: +0x04 is the id passed to the
-// model lookup and +0x0C is the number of vertices in the segment.
+// model lookup, +0x08 the vertex count and +0x0C the triangle count.
 struct DAMAGE_SEGMENT
 {
-    dword unk_00;       // +0x00
-    dword m_modelId;    // +0x04
-    dword unk_08;       // +0x08
-    int m_vertexCount;  // +0x0C
+    dword unk_00;         // +0x00
+    dword m_modelId;      // +0x04
+    dword m_vertexCount;  // +0x08
+    int m_triangleCount;  // +0x0C
 };
 
 // Object returned by SERVICE::GetLayerData; its +0x04 field is the ramp table.

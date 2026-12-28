@@ -192,7 +192,7 @@ long FANTOMS::ProcessMessage(LPBYTE pData)
                             int maxHp = m_data.m_ships[recordIndex].m_hitpoint;
                             m_ships[m_shipIndex]->m_ship.m_hullMax = maxHp;
                             float scale = 5.0f;
-                            if (m_event.unk_00 == 9)
+                            if (m_event.m_eventType == 9)
                                 scale = 1.5f;
                             int hp = maxHp - rand() % (int)((float)maxHp / scale);
                             m_ships[m_shipIndex]->m_ship.m_hullCur = hp;
@@ -203,7 +203,7 @@ long FANTOMS::ProcessMessage(LPBYTE pData)
                             int maxCrew = m_data.m_ships[recordIndex].m_maxcrew;
                             m_ships[m_shipIndex]->m_ship.m_minCrew = minCrew;
                             scale = 4.0f;
-                            if (m_event.unk_00 == 9)
+                            if (m_event.m_eventType == 9)
                                 scale = 1.5f;
                             m_ships[m_shipIndex]->m_ship.m_crewMax = maxCrew;
                             int crew = maxCrew - rand() % (int)((float)maxCrew / scale);

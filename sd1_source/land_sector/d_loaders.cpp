@@ -523,7 +523,7 @@ int LAND_SECTOR::LoadLocatinFile(char *name)
             if (_strcmpi(m_locationTypeName, g_strCave_2) == 0)
             {
                 LAND_EFFECT_STATE *effectState = (LAND_EFFECT_STATE *)m_renderService->GetLayerData();
-                effectState->unk_0C = 0.0f;
+                effectState->m_lightScale = 0.0f;
                 m_renderService->ResetLayerLights();
             }
             else

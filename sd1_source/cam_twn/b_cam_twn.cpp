@@ -217,7 +217,7 @@ long CAM_TWN::Execute(dword time)
         float distZ;
         float dx;
 
-        context[0] = unk_364;
+        context[0] = m_contextId;
         context[1] = -1;
 
         if (m_active)
@@ -484,7 +484,7 @@ float CAM_TWN::chaek_free_pos(int id1, int id2)
         CVECTOR scanPoint;
         dword traceContext[2];
         float hitScalar;
-        traceContext[0] = unk_364;
+        traceContext[0] = m_contextId;
         traceContext[1] = -1;
 
         float probeAngles[6] = {-1.5707964f, 1.5707964f, -0.7853982f, 0.7853982f, -2.3561945f, 2.3561945f};
@@ -609,7 +609,7 @@ long CAM_TWN::ProcessMessage(BYTE *pData)
                 break;
 
             case 4554:
-                unk_364 = param[0].d;
+                m_contextId = param[0].d;
                 ++param;
                 m_active = 1;
                 break;

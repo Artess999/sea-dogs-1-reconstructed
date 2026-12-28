@@ -223,8 +223,8 @@ long FIRE1::ProcessMessage(LPBYTE pData)
 
         FIRE1_STATE *state = (FIRE1_STATE *)m_renderer->GetLayerData();
         state->unk_00 = 0;
-        state->unk_08 = 0;
-        state->unk_0C = 0.33f;
+        state->m_depthAlphaScale = 0;
+        state->m_lightScale = 0.33f;
 
         CVECTOR colour;
         colour.z = 1.0f;

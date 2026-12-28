@@ -19,15 +19,15 @@ struct LIGHTNING_VIEW
 {
     char pad_00[0x18];   // +0x00 .. +0x17
     float m_positionX;   // +0x18
-    char pad_1C[0x04];   // +0x1C .. +0x1F
-    float m_positionZ;   // +0x20
-    char pad_24[0x04];   // +0x24 .. +0x27
-    float m_yaw;         // +0x28
-    char pad_2C[0x04];   // +0x2C .. +0x2F
-    int m_screenLeft;    // +0x30
-    int m_screenTop;     // +0x34
-    int m_screenRight;   // +0x38
-    int m_screenBottom;  // +0x3C
+    char m_positionY[0x04];  // +0x1C .. +0x1F
+    float m_positionZ;       // +0x20
+    char m_pitch[0x04];      // +0x24 .. +0x27
+    float m_yaw;             // +0x28
+    char m_roll[0x04];       // +0x2C .. +0x2F
+    int m_screenLeft;        // +0x30
+    int m_screenTop;         // +0x34
+    int m_screenRight;       // +0x38
+    int m_screenBottom;      // +0x3C
 };
 
 // One vertex handed to the renderer through the mesh descriptor (40 bytes).
@@ -54,7 +54,7 @@ struct LIGHTNING_TRIANGLE
 // Descriptor passed to SERVICE::DrawMesh (+0xC780 in the object).
 struct LIGHTNING_MESH
 {
-    dword unk_00;                     // +0x00
+    dword m_flags;                    // +0x00
     LIGHTNING_VERTEX *m_vertices;     // +0x04
     LIGHTNING_TRIANGLE *m_triangles;  // +0x08
     int m_vertexCount;                // +0x0C
@@ -69,10 +69,10 @@ struct LIGHTNING_MESH
 struct LIGHTNING_QUAD
 {
     char pad_00[0x08];  // +0x00 .. +0x07
-    int unk_08;         // +0x08 (2)
+    int m_kind;         // +0x08 (2)
     CVECTOR pos;        // +0x0C .. +0x14
     char pad_18[0x0C];  // +0x18 .. +0x23
-    CVECTOR scale;      // +0x24 .. +0x2C (1.0, 0.8, 0.8)
+    CVECTOR color;      // +0x24 .. +0x2C (1.0, 0.8, 0.8)
     float m_scale;      // +0x30 (3.0f)
     int m_exponent;     // +0x34 (0)
 };

@@ -22,8 +22,8 @@ public:
     virtual long Realize(dword delta, long);
     virtual long ProcessMessage(LPBYTE pData);
 
-    dword unk_04;          // +0x004
-    dword unk_08;          // +0x008
+    dword m_id;            // +0x004
+    dword m_serviceId;     // +0x008
     dword m_flags;         // +0x00C
     char pad_010[0x74];    // +0x010 .. +0x083
     VAPI *m_api;           // +0x084

@@ -81,11 +81,11 @@ struct LAND_VIEW
 
 struct LAND_EFFECT_STATE
 {
-    dword unk_00;          // +0x00
-    dword unk_04;          // +0x04
-    dword unk_08;          // +0x08
-    float unk_0C;          // +0x0C
-    CVECTOR m_scale;       // +0x10
+    dword unk_00;             // +0x00
+    dword m_alphaRamp;        // +0x04
+    dword m_depthAlphaScale;  // +0x08
+    float m_lightScale;       // +0x0C
+    CVECTOR m_scale;          // +0x10
 };
 
 // The localized INI path helper. 0x700 bytes.
@@ -118,7 +118,7 @@ public:
     long CalculateVirtualWeight(PLAYER *p);
 
     dword m_id;                     // +0x004
-    byte pad_008[4];                // +0x008
+    byte m_serviceId[4];            // +0x008
     dword m_flags;                  // +0x00C
     byte pad_010[0x40];             // +0x010 .. +0x04F
     PLAYER *m_player;               // +0x050

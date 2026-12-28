@@ -74,8 +74,8 @@ reccmp logs a failed match for the latter).
 **`BLOOD` — 0x94 bytes.**
 ```
 +0x000  vptr (BLOOD vtable)
-+0x004  m_04             unused
-+0x008  m_08             unused
++0x004  m_id             unused
++0x008  m_serviceId      unused
 +0x00C  m_flags          set to 1 by Init
 +0x010  m_pad10[0x74]    +0x010 .. +0x083
 +0x084  VAPI * m_api

@@ -57,11 +57,11 @@ public:
 
 struct FANTOMS_MAP_EVENT
 {
-    int unk_00;       // +0x00
-    int m_nation[2];  // +0x04
-    int m_ships[48];  // +0x0C (2 groups of 24)
-    int unk_CC[6];    // +0xCC
-    int m_flag;       // +0xE4
+    int m_eventType;      // +0x00
+    int m_nation[2];      // +0x04
+    int m_ships[48];      // +0x0C (2 groups of 24)
+    int m_savedState[6];  // +0xCC
+    int m_flag;           // +0xE4
 };
 
 // Shared floating constants (0x1000c110..0x1000c11f).

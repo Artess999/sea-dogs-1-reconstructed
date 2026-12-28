@@ -118,8 +118,8 @@ and read by `f4` at `m_points[m_progress + 2]` (reference byte offset
 `12*(progress + 34)`); both offsets are reproduced. `LIGHTNING_VERTEX` has
 position at `+0x00`, unused pad at `+0x0C`, `u/v` at `+0x18/+0x1C`, colours
 `0x00555555`/`0xFF606060` at `+0x20/+0x24`. `LIGHTNING_TRIANGLE` is
-`{v0,v1,v2,texture}`. `LIGHTNING_QUAD` has `m_08=2`, position at `+0x0C`,
-`m_34=0`, `m_30=3.0f`, scale `{1.0,0.8,0.8}` at `+0x24`.
+`{v0,v1,v2,texture}`. `LIGHTNING_QUAD` has `m_kind=2`, position at `+0x0C`,
+colour `{1.0,0.8,0.8}` at `+0x24`, `m_scale=3.0f` at `+0x30`, `m_exponent=0` at `+0x34`.
 
 ## Behaviour
 
@@ -140,8 +140,8 @@ position at `+0x00`, unused pad at `+0x0C`, `u/v` at `+0x18/+0x1C`, colours
   releases `m_handle` via m_service v39, sets `m_handle=-1` and `m_thunder=1`.
   Stores `4*progress`/`8*progress` into mesh descriptor counts; if
   `m_handle==-1` creates it via service v38; if handle >= 0 and quad not yet
-  visible, obtains the quad via v40 and fills `m_08=2`, `m_34=0`, `m_30=3.0`,
-  copies `m_points[m_progress+2]`, scale `{1.0,0.8,0.8}`, sets visible; then
+  visible, obtains the quad via v40 and fills `m_kind=2`, `m_exponent=0`,
+  `m_scale=3.0`, copies `m_points[m_progress+2]`, colour `{1.0,0.8,0.8}`, sets visible; then
   always calls service v35(`m_quad`), v27(0x0E,0), v27(0x0F,0), v27(0x1B,0),
   v13(`m_mesh`), v27(0x0E,1); returns 0.
 - **GenerateStrike**: angle from `0.6 - rand()/32767*1.2 + view.f28`, radius

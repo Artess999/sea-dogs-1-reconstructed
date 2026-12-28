@@ -7,7 +7,7 @@
 ALPHABLENDER_RENDER_MANAGER::ALPHABLENDER_RENDER_MANAGER()
 {
     m_info.unk_14 = 0;
-    m_info.unk_00 = 0;
+    m_info.m_flags = 0;
     m_info.unk_18 = 0;
     m_entries = 0;
     m_count = 0;
