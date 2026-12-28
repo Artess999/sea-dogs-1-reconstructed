@@ -106,8 +106,8 @@ long WATER_TRAIL::Realize(dword delta, long viewIndex)
 
     dword viewId = m_api->GetCameraSlotByIndex(viewIndex);
     ENGINE_CAMERA_RECORD *view = (ENGINE_CAMERA_RECORD *)m_api->GetCamera(viewId);
-    float dz = view->m_vecA.z - m_value[2];
-    float dx = view->m_vecA.x - m_value[0];
+    float dz = view->m_vecA.z - m_pos.z;
+    float dx = view->m_vecA.x - m_pos.x;
     float distanceFactor = (dx * dx + dz * dz) * view->m_width / view->m_tan;
     if (!(distanceFactor < 80000.0f))
         return 0;
@@ -220,7 +220,7 @@ void WATER_TRAIL::ResetTrail()
 void WATER_TRAIL::UpdateTrail(dword delta)
 {
     TRAIL_PARTICLE *head = &m_particles[0];
-    m_value[1] = 0.0f;
+    m_pos.y = 0.0f;
     byte systemActive = 1;
     head->life = 1000000.0f;
     head->age = 0;
@@ -229,8 +229,8 @@ void WATER_TRAIL::UpdateTrail(dword delta)
     float cosHeading = (float)cos(shipEntity->m_dir.y);
     float newX = sinHeading * sternOffset + shipEntity->m_pos.x;
     float newZ = cosHeading * sternOffset + shipEntity->m_pos.z;
-    m_value[0] = newX;
-    m_value[2] = newZ;
+    m_pos.x = newX;
+    m_pos.z = newZ;
     head->x = newX;
     head->z = newZ;
     head->dirSin = sinHeading;
