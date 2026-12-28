@@ -91,7 +91,7 @@ struct ENGINE_GDIFONT_GLYPH
 {
     ENGINE_GDIFONT_UV m_uv;  // +0x00
     RECT m_rect;            // +0x10
-    dword m_textureHandle;  // +0x20
+    int m_textureHandle;    // +0x20
     dword m_page;           // +0x24
 };
 
@@ -117,7 +117,7 @@ public:
     void ReleaseRef();
 
     IDirect3DDevice3 *m_device;          // +0x0000
-    dword m_textureHandle[4];            // +0x0004
+    int m_textureHandle[4];              // +0x0004
     int m_textureBuffer[4];              // +0x0014
     dword m_unk_24;                      // +0x0024
     int m_clipEnabled;                   // +0x0028
@@ -141,7 +141,7 @@ public:
     int m_maxTextureHeight;              // +0x2A64
     int m_maxTextureSize;                // +0x2A68
     byte m_unk_2A6C[0x20];               // +0x2A6C
-    dword m_currentTextureHandle;        // +0x2A8C
+    int m_currentTextureHandle;          // +0x2A8C
 };
 
 // ---------------------------------------------------------------------------

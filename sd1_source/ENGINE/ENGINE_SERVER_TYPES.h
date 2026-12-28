@@ -809,7 +809,7 @@ struct ENGINE_GEOM_SUBMESH
 {
     dword m_skinCount;                // +0x00
     dword m_textureHandle;            // +0x04
-    dword m_vertexCount;              // +0x08
+    int m_vertexCount;                // +0x08
     dword m_indexCount;               // +0x0C
     dword m_unk_10;                   // +0x10
     ENGINE_GEOM_RAW_VECTOR m_unk_14;  // +0x14 .. +0x1F
@@ -826,7 +826,7 @@ struct ENGINE_GEOM_SUBHDR
     float m_scale;          // +0x0C
     dword m_unk_10;         // +0x10
     dword m_materialIndex;  // +0x14
-    dword m_vertexCount;    // +0x18
+    int m_vertexCount;      // +0x18
     dword m_indexCount;     // +0x1C
     dword m_flags;          // +0x20
     dword m_skinCount;      // +0x24

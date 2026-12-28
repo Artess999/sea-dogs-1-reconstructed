@@ -67,7 +67,7 @@ struct GeometryGroup
 {
     dword m_unk_00;                // +0x00
     dword m_unk_04;                // +0x04
-    dword m_vertexCount;           // +0x08
+    int m_vertexCount;             // +0x08
     dword m_triangleCount;         // +0x0c
     byte m_unk_10[0x44];           // +0x10 .. +0x53
     GAME_MATRIX m_matrix;          // +0x54 .. +0x93

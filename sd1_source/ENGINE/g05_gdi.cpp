@@ -296,7 +296,7 @@ int FontTexturePage::CreatePageTexture(int slot, int width, int height, void *bi
     wsprintfA(name, g_strFormatStringInt, m_faceKey, slot);
 
     int result = lpContext->CreateTexture(name, 1, width, height, 2, &m_textureBuffer[slot]);
-    m_textureHandle[slot] = (dword)result;
+    m_textureHandle[slot] = result;
     if (result < 0)
     {
         if (m_textureBuffer[slot] >= 0)
@@ -344,9 +344,9 @@ int FontTexturePage::CreatePageTexture(int slot, int width, int height, void *bi
     }
 
     lpContext->TextureSlotUnused(m_textureBuffer[slot]);
-    lpContext->BindTextureSlot((int)m_textureHandle[slot], m_textureBuffer[slot]);
-    lpContext->BindTexture((int)m_textureHandle[slot], 0);
-    return (int)m_textureHandle[slot];
+    lpContext->BindTextureSlot(m_textureHandle[slot], m_textureBuffer[slot]);
+    lpContext->BindTexture(m_textureHandle[slot], 0);
+    return m_textureHandle[slot];
 }
 
 // 0x40CB70: render a contiguous range of characters into a DIB and create the
@@ -422,7 +422,7 @@ int FontTexturePage::BuildAtlasPage(HDC hdc, int slot, int firstChar, int lastCh
     if (start <= last)
     {
         for (unsigned int i = start; i <= last; ++i)
-            m_glyphs[i].m_textureHandle = (dword)handle;
+            m_glyphs[i].m_textureHandle = handle;
     }
     return 1;
 }
@@ -564,7 +564,7 @@ int FontTexturePage::Load(const char *faceName, int pointSize, int flags)
 int FontTexturePage::Draw(int x, int y, byte *text)
 {
     ENGINE *g03 = ViewAs<ENGINE>(lpContext);
-    g03->BindTexture((int)m_textureHandle[0], 0);
+    g03->BindTexture(m_textureHandle[0], 0);
     m_currentTextureHandle = m_textureHandle[0];
 
     static const D3DRENDERSTATETYPE s_renderStates[6] = {D3DRENDERSTATE_CULLMODE, D3DRENDERSTATE_ALPHATESTENABLE,
@@ -625,7 +625,7 @@ int FontTexturePage::DrawGlyph(unsigned char ch, int x, int y)
 
     if (m_currentTextureHandle != m_glyphs[ch].m_textureHandle)
     {
-        lpContext->BindTexture((int)m_glyphs[ch].m_textureHandle, 0);
+        lpContext->BindTexture(m_glyphs[ch].m_textureHandle, 0);
         m_currentTextureHandle = m_glyphs[ch].m_textureHandle;
     }
 

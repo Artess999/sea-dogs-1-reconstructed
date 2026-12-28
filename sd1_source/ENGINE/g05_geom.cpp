@@ -199,7 +199,7 @@ int GEOMETRY::LoadFile(char *fname, long pos)
                                    skinSize + 13 * submeshHeader.m_vertexCount
                                        + ((6 * submeshHeader.m_indexCount) >> 1),
                                    0, FILE_CURRENT);
-                    if ((int)submeshHeader.m_vertexCount > 256)
+                    if (submeshHeader.m_vertexCount > 256)
                         SetFilePointer(resourceFile, (6 * submeshHeader.m_indexCount) >> 1, 0, FILE_CURRENT);
 
                     totalPartSize +=
@@ -242,11 +242,11 @@ int GEOMETRY::LoadFile(char *fname, long pos)
                     ReadFile(resourceFile, &meshHeader, 0x2C, &numberRead, 0);
 
                     ENGINE_GEOM_RAW_VERTEX *raw = new ENGINE_GEOM_RAW_VERTEX[meshHeader.m_vertexCount];
-                    ReadFile(resourceFile, raw, 13 * (int)meshHeader.m_vertexCount, &numberRead, 0);
+                    ReadFile(resourceFile, raw, 13 * meshHeader.m_vertexCount, &numberRead, 0);
 
                     ENGINE_GEOM_VERTEX *vertexData = reinterpret_cast<ENGINE_GEOM_VERTEX *>(submeshOut + 1);
                     int vertexLoop;
-                    for (vertexLoop = 0; vertexLoop < (int)meshHeader.m_vertexCount; ++vertexLoop)
+                    for (vertexLoop = 0; vertexLoop < meshHeader.m_vertexCount; ++vertexLoop)
                     {
                         vertexData[vertexLoop].m_x =
                             raw[vertexLoop].m_x * geomFileHeader.m_extent.x / 32767.0 + geomFileHeader.m_min.x;
@@ -265,9 +265,9 @@ int GEOMETRY::LoadFile(char *fname, long pos)
                     delete[] raw;
 
                     submeshOut = reinterpret_cast<ENGINE_GEOM_SUBMESH *>(
-                        GeomAfterVertices(submeshOut, (int)meshHeader.m_vertexCount));
+                        GeomAfterVertices(submeshOut, meshHeader.m_vertexCount));
                     word *indicesPtr = reinterpret_cast<word *>(submeshOut);
-                    if ((int)meshHeader.m_vertexCount > 256)
+                    if (meshHeader.m_vertexCount > 256)
                     {
                         ReadFile(resourceFile, submeshOut, 6 * meshHeader.m_indexCount, &numberRead, 0);
                     }
@@ -323,7 +323,7 @@ int GEOMETRY::LoadFile(char *fname, long pos)
 
                         ENGINE_GEOM_VERTEX *dupVertices = reinterpret_cast<ENGINE_GEOM_VERTEX *>(submeshOut + 1);
                         int vIndex;
-                        for (vIndex = 0; vIndex < (int)submeshOut->m_vertexCount; ++vIndex)
+                        for (vIndex = 0; vIndex < submeshOut->m_vertexCount; ++vIndex)
                         {
                             dupVertices[vIndex].m_nx = -dupVertices[vIndex].m_nx;
                             dupVertices[vIndex].m_ny = -dupVertices[vIndex].m_ny;
@@ -331,7 +331,7 @@ int GEOMETRY::LoadFile(char *fname, long pos)
                         }
 
                         ENGINE_GEOM_INDEX_TRIANGLE *dupIndexData = reinterpret_cast<ENGINE_GEOM_INDEX_TRIANGLE *>(
-                            GeomAfterVertices(submeshOut, (int)submeshOut->m_vertexCount));
+                            GeomAfterVertices(submeshOut, submeshOut->m_vertexCount));
                         int swapIndex;
                         for (swapIndex = 0; swapIndex < (int)submeshOut->m_indexCount; ++swapIndex)
                         {
@@ -375,8 +375,7 @@ int GEOMETRY::LoadFile(char *fname, long pos)
                     ENGINE_GEOM_SUBMESH **submeshRefs =
                         m_records[index].m_parts[m_records[index].m_unk_00]->m_submeshes;
                     ENGINE_GEOM_SUBMESH *meshRef = submeshRefs[innerIndex];
-                    word *indicesPtr =
-                        reinterpret_cast<word *>(GeomAfterVertices(meshRef, (int)meshRef->m_vertexCount));
+                    word *indicesPtr = reinterpret_cast<word *>(GeomAfterVertices(meshRef, meshRef->m_vertexCount));
                     ENGINE_GEOM_SKIN *skin = reinterpret_cast<ENGINE_GEOM_SKIN *>(
                         GeomAfterIndices(reinterpret_cast<byte *>(indicesPtr), (int)meshRef->m_indexCount));
                     NormalizeAngles(skin);

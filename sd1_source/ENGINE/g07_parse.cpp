@@ -759,7 +759,7 @@ BspNode *EngineGeometry::LoadGeometry(int model, HANDLE hFile)
                 GeometryVertex *vertex = &vertexData[trackIndices[k].m_index[n]];
                 triangleList[meshTriCount]->m_v[n].m_pos = DVECTOR(vertex->m_x, vertex->m_y, vertex->m_z);
                 int ii = 0;
-                for (; ii < (int)group->m_vertexCount; ++ii)
+                for (; ii < group->m_vertexCount; ++ii)
                 {
                     if (vertexData[ii].m_x == vertex->m_x && vertexData[ii].m_y == vertex->m_y
                         && vertexData[ii].m_z == vertex->m_z)

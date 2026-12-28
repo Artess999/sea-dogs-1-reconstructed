@@ -108,7 +108,20 @@ Reverse-engineered layout:
 - `SHIP_ENTITY` world object model: position is the matrix translation
   `+0xB4/+0xB8/+0xBC`, orientation/axis `+0x104..+0x10C`, dimensions
   `+0x110..+0x124`, radius `+0x134`, fall/destination block
-  `+0x140..+0x154`.
+  `+0x140..+0x154`. The partial-safe prefix fields are already canonical
+  (`long m_meshHandle`, `long m_ownerShipId`, `PLAYER *m_player`). Full
+  migration of the entity casts/fields to `GAME_ENTITY` was retried and stays
+  blocked: it preserves 58/59 rows but drops `SHIP::ProcessMessage(unsigned char *)`
+  (`0x10009400`) matching `0.7097537879 -> 0.7083333333`. The reference
+  reorders the commutative x87 pair for `randomPos + dir * 80.0f` per
+  component; the migrated source emits `fld randomPos; fadd dir*80` for all
+  components instead of the baseline `fld dir*80; fadd randomPos`, changing
+  the matched reference count `1160 -> 1157` (loses `0x1000B108`/`0x1000B11A`/
+  `0x1000B12C` `fmul 80.0` and `0x1000B1A4` `fstp`, gains `0x1000B084` `fld`).
+  Clean source-shape variants `dir * 80.0f + randomPos` (`0.7083333333`),
+  explicit `CVECTOR offset` local (`0.7026004728`), and in-place
+  `m_state.m_navTarget = dir * 80.0f; m_state.m_navTarget += randomPos`
+  (`0.7022285443`) also regress, so the existing `SHIP_ENTITY` state is kept.
 - Engine interfaces are the shared `COMMON_H` interfaces (`VAPI`, `SERVICE`,
   `SOUND_API`, `COORDINATOR`, `SEA`) using the exact vtable offsets
   (`m_api` slots `0x14/0x8C/0xA0/0xA4/0xA8/0xAC/0xB4/0xB8/0xBC/0xF0/0xF8/0x144/0x148/0x154`,

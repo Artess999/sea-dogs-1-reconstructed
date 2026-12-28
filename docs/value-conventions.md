@@ -4,8 +4,10 @@
 > in `sd1_source/`. Sentinel literals use `-1` for 32-bit values regardless of
 > signedness; WinAPI and file-size APIs keep their named constants. The
 > remaining `0xFFFFFFFF` sentinels are migrated and the clear IDF, sound,
-> texture, and font domain constants are introduced; field-type consistency
-> remains deferred until reconstruction closes.
+> texture, and font domain constants are introduced; the ENGINE GDI texture
+> handle and geometry vertex-count field candidates and the five signed
+> `GetFileSize` locals are audited (see below), and the remaining field-type
+> consistency work stays deferred until reconstruction closes.
 
 ## Rule
 
@@ -20,9 +22,10 @@
    or `0xFFFFFFFF`.
 3. **`GetFileSize` result stored in `DWORD`/`dword`** is checked with
    `INVALID_FILE_SIZE`, never `0xFFFFFFFF`, `0xFFFFFFFFu`, or `-1`.
-   Deliberately signed `int` locals that perform signed size arithmetic
-   (`int size = (int)GetFileSize(...)`) keep `-1` until their arithmetic is
-   audited; do not cast `INVALID_FILE_SIZE` into an `int` comparison.
+   Deliberately signed `int` locals that perform signed size arithmetic or
+   bounds (`int size = (int)GetFileSize(...)`) keep `-1`; the five such locals
+   are audited below, and `INVALID_FILE_SIZE` is not cast into an `int`
+   comparison.
 4. **Floating point**: `-1.0f` for `float`, `-1.0` for `double`.
 5. **Pointer failure sentinel**: `NULL` when the API accepts it; otherwise an
    explicit cast or named constant. Do not spell a pointer failure as bare
@@ -131,22 +134,35 @@ rolled back and listed here; style never overrides reconstruction numbers.
   HEAD analysis object; no row regressed. **57 / 57 passed; no rollback
   required.**
 
+## Signed `GetFileSize` verification (2026-12-28)
+
+The five deliberate signed `GetFileSize` locals were audited against the
+reference asm and remain `int` with `-1`:
+
+- `ACTION_EDITOR::BuildActionContent` (`0x10002160`) and
+  `ACTION_EDITOR::LoadActionRecord` (`0x100023B0`): the reference compares the
+  result with `-1`, uses signed `jle`/`jg` loop tests, and performs signed
+  `-4 - m_used` arithmetic (`mov eax, 0FFFFFFFCh; sub eax, m_used; add ebp,
+  eax`).
+- `CORE_ACTION::LoadAction` (`0x10001150`): the reference stores the result in
+  the signed local and uses signed `jle`/`jl` rotation and line loops whose
+  bounds and `malloc`/`ReadFile` sizes derive from it.
+- `CORE_ACTION::GetGoodsText` (`0x100037B0`): the reference compares the result
+  with `-1` and clamps with signed `cmp esi, 104h; jl`.
+- `LCORE::GetLocationText` (`0x1000C420`): the reference compares the result
+  with `-1` and clamps with signed `cmp esi, 0FAh; jl`.
+
+No source or code change was needed; `ACTION_EDITOR` and `CORE` reports remain
+at their baseline rows.
+
 ## Deferred to post-reconstruction development
 
 These items are intentionally outside the mechanical sentinel migration. The
-clear named domain constants have since been introduced (see below); the
-remaining items need type or broader domain analysis and are to be handled one
-target/domain at a time after reconstruction closes. The remaining
-sentinel-literal migration itself is complete (see above).
-
-### Signed `GetFileSize` checks (5 places)
-
-`ACTION_EDITOR` 481/519, `CORE/a_action.cpp` 99/207, and `CORE/i_save.cpp` 1101
-cast `GetFileSize` to `int` and keep `-1` because their subsequent size
-arithmetic/loop bounds are signed. Revisit only with a size-type audit: decide
-whether the local should be `DWORD`/`dword` checked against `INVALID_FILE_SIZE`,
-or remain `int` with `-1`, and verify both the arithmetic and the generated
-code.
+clear named domain constants have since been introduced (see below), and the
+signed `GetFileSize` locals are verified above; the remaining items need type
+or broader domain analysis and are to be handled one target/domain at a time
+after reconstruction closes. The remaining sentinel-literal migration itself is
+complete (see above).
 
 ### Explicit pointer failure sentinel (2 places)
 
@@ -216,6 +232,23 @@ different types (`long` vs `dword`, `int` vs `DWORD`, for example
 pattern identical at runtime, but changing a field type can affect overload
 resolution, format strings, and VC6 code generation; audit the type per
 class/module and verify reccmp after any declaration change.
+
+The ENGINE `FontTexturePage` GDI texture handle fields
+(`FontTexturePage::m_textureHandle[4]`, `m_currentTextureHandle`,
+`ENGINE_GDIFONT_GLYPH::m_textureHandle`) are signed `int` with the compensating
+casts removed: the reference constructor stores `-1`, `CreatePageTexture` tests
+the `CreateTexture` result signed, and `BindTexture`/`BindTextureSlot` take
+`int` handles. The ENGINE geometry vertex-count fields
+`ENGINE_GEOM_SUBMESH::m_vertexCount`, `ENGINE_GEOM_SUBHDR::m_vertexCount`, and
+`GeometryGroup::m_vertexCount` are signed `int` where the reference signed
+branches compare the field directly (`jle`/`jge`) and the compensating `(int)`
+casts are removed. `CollisionMesh::m_vertexCount` (pointer-offset arithmetic
+only) and `SHIP_MESH_RESULT::m_vertexCount` (the signed test is already on an
+`int` local, with no cast-masked field access) stay `dword`. `SHIP_ENTITY`
+keeps its partial-safe signed/pointer prefix fields (`long m_meshHandle`,
+`long m_ownerShipId`, `PLAYER *m_player`); full migration to `GAME_ENTITY`
+remains blocked by the `SHIP::ProcessMessage(unsigned char *)` x87 ordering
+regression (`0.7097537879` -> `0.7083333333`, see `notes/ship.md`).
 
 ### Narrow masks, fills and colors
 

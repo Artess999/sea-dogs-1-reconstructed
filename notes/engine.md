@@ -89,6 +89,23 @@ differences are compiler tie-breaks and implementation-detail residues.
   `d_strings.cpp`, `ENGINE_strings.h`, plus reconstructed groups
   `g01_*`..`g12_*` and `g01_globals.cpp`; `g_view.h` holds typed inline view
   helpers for shared engine objects.
+- Value/type conventions (verified 2026-12-28, ENGINE report row-identical to
+  baseline):
+  - `ENGINE_GDIFONT_GLYPH::m_textureHandle`, `FontTexturePage::m_textureHandle[4]`,
+    and `FontTexturePage::m_currentTextureHandle` are signed `int` handles
+    initialized/stored as `INVALID_TEXTURE`/`-1` or `CreateTexture` results;
+    the reference constructor stores `-1`, `CreatePageTexture` tests the
+    `CreateTexture` result signed (`jge`), and `BindTexture`/`BindTextureSlot`
+    take `int`, so the compensating `(int)` casts are removed and all
+    `FontTexturePage` rows remain 100%.
+  - `ENGINE_GEOM_SUBMESH::m_vertexCount`, `ENGINE_GEOM_SUBHDR::m_vertexCount`,
+    and `GeometryGroup::m_vertexCount` are signed `int`: the reference compares
+    those fields directly with signed `jle`/`jge` in `GEOMETRY::LoadFile`,
+    `EngineGeometry::LoadGeometry`, and the duplicate-submesh loop, and the
+    compensating `(int)` casts in `g05_geom.cpp`/`g07_parse.cpp` are removed.
+    `CollisionMesh::m_vertexCount` (pointer-offset arithmetic only) and
+    `SHIP_MESH_RESULT::m_vertexCount` (signed test on the existing `int` local)
+    stay `dword`.
 
 ## Reference inventory and catalogue
 
