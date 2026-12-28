@@ -188,7 +188,7 @@ body). The target remains IN PROGRESS in `plan.md`.
   frame locals use the `/Od` name-hash order (`rivalPower`, `rightName`,
   `realPower`, `layerPtr`/`minCrew`, `mansPos`,
   `cameraDesc`/`currentNode`/`leftName`, `highestCrew`, `lightEnt`), the view
-  descriptor is the full 0x64-byte `BRD_VIEW_DESC`, the view fields restore
+  descriptor is the canonical `ENGINE_CAMERA_RECORD`, the view fields restore
   0.6f (`0x3f19999a`), the CVECTOR light arguments are inline temporaries,
   `InitActorState` is an inline helper, and the min/max crew comparisons load
   both real values before comparing. The `!m_api` check is structured so the

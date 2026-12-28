@@ -3,27 +3,12 @@
 
 #include <windows.h>
 #include "d_types.h"
+#include "camera.h"
 #include "entity.h"
 #include "player_types.h"
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
-
-// The 0x64-byte view descriptor passed to v68 in Init.
-struct DEMOLOGIC_VIEW
-{
-    dword mode;      // +0x00 0x0D
-    dword unk_04;    // +0x04
-    dword handle;    // +0x08 camera_follow
-    dword unk_0C;    // +0x0C -1
-    float scale;     // +0x10 1.2f
-    dword pad_014[7];  // +0x14 .. +0x2F
-    dword left;      // +0x30
-    dword top;       // +0x34
-    dword right;     // +0x38
-    dword bottom;    // +0x3C
-    dword pad_040[9];  // +0x40 .. +0x63
-};
 
 // One 0x70-byte record in a .dem file.
 struct DEMOLOGIC_RECORD

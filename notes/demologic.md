@@ -100,11 +100,13 @@ Entity defaults.
 +0x274 long m_titleId         "title" handle, init -1
 ```
 
-The view descriptor passed to `v68` is 0x64 bytes: `mode=0x0D` at `+0x00`,
-`handle=m_camera` at `+0x08`, `-1` at `+0x0C`, `scale=1.2f` at `+0x10`,
-`left=0` at `+0x30`, `top=17*size[1]/100` at `+0x34`, `right=size[0]` at
-`+0x38`, `bottom=size[1]-top` at `+0x3C`; other fields are left unset. `size`
-is `long size[6]` from `v29`, with `size[3..5]=0`.
+The view descriptor passed to `v68` is the canonical 0x61-byte
+`ENGINE_CAMERA_RECORD`: `m_flags=0x0D` at `+0x00`, `m_entityA=m_camera` at
+`+0x08`, `m_entityB=-1` at `+0x0C`, `m_fov=1.2f` at `+0x10`,
+`m_rect.left=0` at `+0x30`, `m_rect.top=17*size[1]/100` at `+0x34`,
+`m_rect.right=size[0]` at `+0x38`, `m_rect.bottom=size[1]-top` at `+0x3C`;
+other fields are left unset. `size` is `long size[6]` from `v29`, with
+`size[3..5]=0`.
 
 A `.dem` record is 0x70 bytes: `dword type` at `+0x00`, `char name[0x40]` at
 `+0x04`, six floats at `+0x44..+0x5B`, 12 unused bytes at `+0x5C`, a `flag`

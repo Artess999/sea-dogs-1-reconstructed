@@ -83,7 +83,7 @@ size 0xBC
 | 0xD0 | v52 | `v52(index)` — release the previous context |
 | 0xF0 | v60 | `v60(index)` — the view object (a second interface) |
 | 0x104 | v65 | `v65(handle)` — hands the new control to the view |
-| 0x110 | v68 | `v68(view box)` — the same 0x64-byte descriptor MODULE_LOADER uses |
+| 0x110 | v68 | `v68(view box)` — the canonical `ENGINE_CAMERA_RECORD` MODULE_LOADER uses |
 | 0x134 | v77 | `v77(4, size)` / `v77(1, size)` — both with the halved screen size |
 
 The `Init`/`ProcessMessage` descriptor (0xE4 bytes) has the module name at

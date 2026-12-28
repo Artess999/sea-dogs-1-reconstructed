@@ -139,8 +139,8 @@ Current cleanup and layout fixes:
   sides. `datacmp` is 100 variables / 0 issues.
 - **`CINEMA::StartEffect` 97.86 -> 100.** Flipped the ternary operand order to
   `api = (cur == 0) ? m_api : m_frames[cur]->m_api;`.
-- **`CINEMA::CreateFrameA` 95.50 -> 100.** Assigned `view.rect.left` from
-  `view.rect.top` and `view.rect.right` from `view.rect.bottom` so the
+- **`CINEMA::CreateFrameA` 95.50 -> 100.** Assigned `view.m_rect.left` from
+  `view.m_rect.top` and `view.m_rect.right` from `view.m_rect.bottom` so the
   reference `dec ecx`/register order is restored.
 - **`CINEMA_FRAME::OpenFile` 95.31 -> 100.** Added the empty
   `CINEMA_TRACK_FRAME()` constructor and restored
@@ -154,7 +154,7 @@ Current cleanup and layout fixes:
   type-4 and type-29 branches. This prevents the compiler from sharing the
   `fidiv` across branches and restores the reference stack-slot layout.
 - **`CINEMA_FRAME::Execute` 95.40 -> 100.** Split the FOV conversion into
-  `view.fov = m_fovDegrees; view.fov *= 0.017452778f;` so VC6 schedules the
+  `view.m_fov = m_fovDegrees; view.m_fov *= 0.017452778f;` so VC6 schedules the
   `fmul` after the `m_rect` copy and the `fstp` after the first argument push
   exactly as the reference; all 324 bytes and 83 instructions match.
 - **`CINEMA_FRAME::ApplyEvent` 95.28 -> 100.** Rewrote the case 32 control
@@ -191,11 +191,11 @@ Current cleanup and layout fixes:
   reference `fst [esp+0x10]` spill, and `GetTrack` outputs use `trackKeyBase`/
   `trackKeyBase2` locals that reuse the dead bounds slots (frame remains
   `0x264`). All 635 bytes match.
-- **`CINEMA_VIEW` layout**: `fov` is at `+0x10` (camera FOV in radians),
-  followed by `pad14` and `pad18[6]` up to the `rect` at `+0x30`. The reference
-  `fstp [esp+0x1c]` in `Realize` happens after `push &view`, so its effective
-  address is `view+0x10`; writing it at `+0x14` left the camera FOV unset and
-  reduced the cutscene to a background gradient.
+- **`ENGINE_CAMERA_RECORD` layout**: `m_fov` is at `+0x10` (camera FOV in
+  radians), followed by `m_unk_14` and `m_vecA`/`m_vecB` up to `m_rect` at
+  `+0x30`. The reference `fstp [esp+0x1c]` in `Realize` happens after
+  `push &view`, so its effective address is `view+0x10`; writing it at `+0x14`
+  left the camera FOV unset and reduced the cutscene to a background gradient.
 
 Remaining open residue in the current report: none. The last `ParseRecords`
 slot swap was resolved by making the record cursor the typed `data` parameter
@@ -241,8 +241,10 @@ vtable row is 100.00%.
 - `CINEMA_MODEL_OBJ::m_128` is typed as `CINE_DWORD3` (three named `unk_XX`
   fields) so the reference three-dword `memset` is expressed cleanly without
   an unnamed array.
-- `CINEMA_DISPATCH_LOCALS` groups the Dispatch locals (`size[2]`, view, Str)
-  so VC6 lays them at the reference offsets `esp+0x10/0x18/0x7c`.
+- `CINEMA_DISPATCH_LOCALS` groups the Dispatch locals (`size[2]`,
+  `ENGINE_CAMERA_RECORD` view, 3-byte tail padding preserving the reference
+  0x64-byte descriptor slot, Str) so VC6 lays them at the reference offsets
+  `esp+0x10/0x18/0x7c`.
 - `CINEMA_TRACK_FRAME` stays a trivial struct without a user constructor (see
   OpenFile residue).
 - Toolchain fingerprint is exact `COMPILER-MATCH`; `/Ow` and `/Ob1` are

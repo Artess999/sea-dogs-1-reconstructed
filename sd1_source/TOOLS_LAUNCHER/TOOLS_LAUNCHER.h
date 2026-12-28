@@ -2,6 +2,7 @@
 #define _TOOLS_LAUNCHER_H_
 
 #include "d_types.h"
+#include "camera.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -18,20 +19,6 @@ struct LAUNCHER_DESC
     dword pad_070[0x30 / 4];  // +0x070 .. +0x09F
     dword flag;               // +0x0A0
     dword pad_0A4[0x40 / 4];  // +0x0A4 .. +0x0E3
-};
-
-// The 0x64-byte view descriptor interface slot 0x110 takes (the shape
-// MODULE_LOADER uses as well): a mode dword, then an integer rectangle at
-// +0x30.
-struct LAUNCHER_VIEW
-{
-    dword mode;         // +0x00
-    dword pad_004[11];  // +0x04 .. +0x2F
-    long left;          // +0x30
-    long top;           // +0x34
-    long right;         // +0x38
-    long bottom;        // +0x3C
-    dword pad_040[9];   // +0x40 .. +0x63
 };
 
 // One engine context the module can own: the interface slot 0x51 handle (a

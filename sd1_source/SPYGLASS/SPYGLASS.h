@@ -10,27 +10,6 @@
 #include "vapi.h"
 #include "service.h"
 
-// The engine face record the draw call (SERVICE::DrawProjectedTriangles) reads: position,
-// the texture corners, the colour pair and two trailing values.
-// +0x08, flag at +0x0C, scale at +0x10, the integer rect at +0x30..+0x3F and
-// a byte flag at +0x5C.
-struct SPYGLASS_DESC
-{
-    dword mode;          // +0x00
-    dword pad_004[1];    // +0x04
-    dword handle;        // +0x08
-    dword flag;          // +0x0C
-    float scale;         // +0x10
-    char pad_014[0x1C];  // +0x14 .. +0x2F
-    long left;           // +0x30
-    long top;            // +0x34
-    long right;          // +0x38
-    long bottom;         // +0x3C
-    char pad_040[0x1C];  // +0x40 .. +0x5B
-    byte enabled;        // +0x5C set while the spyglass overlay is active
-    char pad_05D[7];     // +0x5D .. +0x63
-};
-
 // Shared base class in the first translation unit (BASE.cpp), the same shape
 // as the other entity bases: six value slots and a six-float value array.
 

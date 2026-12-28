@@ -32,7 +32,7 @@ BOOL SPYGLASS::Init(void *api)
     ENGINE_CAMERA_RECORD *camera = (ENGINE_CAMERA_RECORD *)m_api->GetCamera(0);
     RECT rect;
     long screenSize[2];
-    SPYGLASS_DESC desc;
+    ENGINE_CAMERA_RECORD desc;
 
     if (camera)
     {
@@ -50,19 +50,19 @@ BOOL SPYGLASS::Init(void *api)
         OffsetRect(&rect, (screenSize[0] - rect.right) / 2, (screenSize[1] - rect.right) / 2);
     }
 
-    desc.mode = 0x2D;
+    desc.m_flags = 0x2D;
     m_maxZoom = 0.2f;
     m_zoom = 0.2f;
     m_minZoom = 0.01f;
 
-    desc.left = rect.left;
-    desc.top = rect.top;
-    desc.right = rect.right;
-    desc.bottom = rect.bottom;
-    desc.handle = m_cameraId;
-    desc.scale = 0.2f;
-    desc.enabled = 0;
-    desc.flag = -1;
+    desc.m_rect.left = rect.left;
+    desc.m_rect.top = rect.top;
+    desc.m_rect.right = rect.right;
+    desc.m_rect.bottom = rect.bottom;
+    desc.m_entityA = m_cameraId;
+    desc.m_fov = 0.2f;
+    desc.m_enabled = 0;
+    desc.m_entityB = -1;
 
     memset(m_screenFaces, 0, sizeof(m_screenFaces));
 
@@ -165,7 +165,7 @@ long SPYGLASS::ProcessMessage(dword msg, dword wparam, dword lparam)
     if (msg != WM_KEYDOWN)
         return 1;
 
-    SPYGLASS_DESC desc;
+    ENGINE_CAMERA_RECORD desc;
 
     switch (wparam)
     {
@@ -176,8 +176,8 @@ long SPYGLASS::ProcessMessage(dword msg, dword wparam, dword lparam)
                 if (m_zoom >= m_maxZoom)
                     m_zoom = m_maxZoom;
 
-                desc.mode = 8;
-                desc.scale = m_zoom;
+                desc.m_flags = 8;
+                desc.m_fov = m_zoom;
                 m_api->UpdateCamera(m_viewId, &desc);
                 (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x14, m_cameraId, m_id, "f", m_zoom * 0.002f);
             }
@@ -190,8 +190,8 @@ long SPYGLASS::ProcessMessage(dword msg, dword wparam, dword lparam)
                 if (m_zoom <= m_minZoom)
                     m_zoom = m_minZoom;
 
-                desc.mode = 8;
-                desc.scale = m_zoom;
+                desc.m_flags = 8;
+                desc.m_fov = m_zoom;
                 m_api->UpdateCamera(m_viewId, &desc);
                 (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x14, m_cameraId, m_id, "f", m_zoom * 0.002f);
             }
@@ -206,16 +206,16 @@ long SPYGLASS::ProcessMessage(dword msg, dword wparam, dword lparam)
                 m_skipFrame = 1;
                 m_zoom = m_maxZoom;
                 (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x14, m_cameraId, m_id, "f", m_zoom * 0.002f);
-                desc.mode = 0x28;
-                desc.scale = m_zoom;
-                desc.enabled = 1;
+                desc.m_flags = 0x28;
+                desc.m_fov = m_zoom;
+                desc.m_enabled = 1;
                 m_api->UpdateCamera(m_viewId, &desc);
             }
             else
             {
                 (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x14, m_cameraId, m_id, "f", 0.002f);
-                desc.mode = 0x20;
-                desc.enabled = 0;
+                desc.m_flags = 0x20;
+                desc.m_enabled = 0;
                 m_api->UpdateCamera(m_viewId, &desc);
             }
             break;

@@ -3,19 +3,16 @@
 #include <stdlib.h>
 #include <string.h>
 #include "CORE.h"
+#include "camera.h"
 #include "log.h"
 
 struct CORE_INTERFACE_DESC
 {
-    dword type;          // +0x00
-    dword unk_04[3];     // +0x04
-    float scale;         // +0x10
-    dword unk_14[7];     // +0x14
-    RECT rect;           // +0x30
-    dword unk_40[9];     // +0x40
-    CORE_UI_NODE *node;  // +0x64
-    dword unk_68[2];     // +0x68
-    int screen[2];       // +0x70
+    ENGINE_CAMERA_RECORD m_camera;  // +0x00 .. +0x60
+    byte pad_061[3];                // +0x61 .. +0x63
+    CORE_UI_NODE *node;             // +0x64
+    dword unk_68[2];                // +0x68
+    int screen[2];                  // +0x70
 };
 
 static int CoreStrLen(const char *text)
@@ -148,12 +145,12 @@ int LCORE::LoadInterface(char *logic_name, char *sub_name)
         screenBounds.top = 0;
         screenBounds.right = renderSize[0];
         screenBounds.bottom = renderSize[1];
-        coreDesc.type = 9;
-        coreDesc.rect.left = screenBounds.left;
-        coreDesc.rect.top = screenBounds.top;
-        coreDesc.rect.right = screenBounds.right;
-        coreDesc.rect.bottom = screenBounds.bottom;
-        coreDesc.scale = 1.2f;
+        coreDesc.m_camera.m_flags = 9;
+        coreDesc.m_camera.m_rect.left = screenBounds.left;
+        coreDesc.m_camera.m_rect.top = screenBounds.top;
+        coreDesc.m_camera.m_rect.right = screenBounds.right;
+        coreDesc.m_camera.m_rect.bottom = screenBounds.bottom;
+        coreDesc.m_camera.m_fov = 1.2f;
         int windowId = iface->AddCamera(&coreDesc);
         m_slots[m_mode].window = iface->CreateEntityDefault(m_slots[m_mode].name, 0, 0);
         iface->SetControlledEntity(m_slots[m_mode].window);

@@ -111,11 +111,11 @@ four `"f"` literals now sit at the reference addresses
 ```
 
 `TEXTURED_SPRITE_FACE` (0x20): `x`, `y`, `u`, `v`, `color`, `back`, `tw`, `th`.
-`SPYGLASS_DESC` is the 0x64-byte view/event descriptor passed to `v68` and
-`v71`: mode at `+0x00`, handle at `+0x08`, flag at `+0x0C`, scale at `+0x10`,
-integer rect at `+0x30..+0x3F`, byte flag at `+0x5C`. `v75(0)` returns the
-canonical `ENGINE_CAMERA_RECORD` with the integer centre/size in
-`m_centerX`/`m_centerY`/`m_width` at `+0x4C`, `+0x50`, `+0x54`.
+The canonical 0x61-byte `ENGINE_CAMERA_RECORD` is the view/event descriptor
+passed to `v68` and `v71`: `m_flags` at `+0x00`, `m_entityA` at `+0x08`,
+`m_entityB` at `+0x0C`, `m_fov` at `+0x10`, `RECT m_rect` at `+0x30..+0x3F`,
+`m_enabled` at `+0x5C`. `v75(0)` returns the same record with the integer
+centre/size in `m_centerX`/`m_centerY`/`m_width` at `+0x4C`, `+0x50`, `+0x54`.
 
 ## Interface slots
 
@@ -127,7 +127,7 @@ canonical `ENGINE_CAMERA_RECORD` with the integer centre/size in
 | API 0xC8 | v50 | context kind 2 (renderer) |
 | API 0xEC | v59 | context object -> `SERVICE *` |
 | API 0xF8 | v62 | `v62(1, m_04, 2)` in Init, `v62(0, m_04, 0)` in destructor |
-| API 0x110 | v68 | create view from 0x64-byte descriptor; returns handle |
+| API 0x110 | v68 | create view from `ENGINE_CAMERA_RECORD`; returns handle |
 | API 0x114 | v69 | release view handle (destructor, when `m_view >= 0`) |
 | API 0x11C | v71 | `v71(m_view, &desc)` update event |
 | API 0x120 | v72 | `v72(m_view, 0)` activate view |
@@ -158,8 +158,9 @@ canonical `ENGINE_CAMERA_RECORD` with the integer centre/size in
   0.99999`, `color = back = tw = th = 0`, and the two-triangle corners
   `(L,T) (L,B) (R,T) / (R,T) (L,B) (R,B)`. Builds the 32-segment fan with
   `BuildOcean(centre, radius = min(w,h)*0.5)`. Loads `"opocean2.tf"`, fills the
-  0x64-byte view descriptor (mode 0x2D, camera handle, flag -1, scale 0.2,
-  rect, byte 0), stores `m_view = v68(&view)`, calls `v72(m_view, 0)`, returns 1.
+  `ENGINE_CAMERA_RECORD` (m_flags 0x2D, m_entityA camera handle, m_entityB -1,
+  m_fov 0.2, m_rect, m_enabled 0), stores `m_view = v68(&view)`, calls
+  `v72(m_view, 0)`, returns 1.
 - **`BuildOcean`** (`0x10001960`): for `i = 0..31` fills three faces per segment:
   centre `(cx, cy)` and the two circle points at angles `i*pi/16` and
   `(i+1)*pi/16`, radius `r`; every face has `u = 0, v = 0.5f, color =
@@ -174,8 +175,8 @@ canonical `ENGINE_CAMERA_RECORD` with the integer centre/size in
   head and when `head.type == 0x0E` stores `head.command` in `m_view`; returns 1.
 - **`f5`** (`0x100016e0`): on `msg == 0x100` switches on `wparam`:
   `'A'` (zoom in, `+0.005f`, clamp to `m_max`), `'D'` (zoom out, `-0.005`
-  double, clamp to `m_min`), both only while `m_active`, sending the 0x64-byte
-  descriptor mode 8, scale `m_zoom` to `v71` and event cmd 0x14 with
+  double, clamp to `m_min`), both only while `m_active`, sending the
+  `ENGINE_CAMERA_RECORD` descriptor m_flags 8, m_fov `m_zoom` to `v71` and event cmd 0x14 with
   `m_zoom * 0.002f`; `'G'` toggles `m_active`: activating releases `v37(m_04)`,
   sets `m_zoom = m_max`, `m_skip = 1`, event `m_max * 0.002f`, descriptor mode
   0x28/scale/byte 1; deactivating sends event constant 0.002f and descriptor
@@ -208,10 +209,10 @@ raw 100 under the same alias assumption.
 
 Closed by source statement order (2026-12-17): `SPYGLASS::Init` reaches
 235/235 instructions. Grouping `m_max`/`m_zoom`/`m_min` immediately after
-`view.mode`, then initializing the rect fields before `view.handle`,
-`view.scale`, `view.flag5C` and `view.flag`, makes VC6 allocate `-1` to `edi`
-(and the `v29` screen width to `ebx`) and emits the reference view-descriptor
-store schedule.
+`view.m_flags`, then initializing the rect fields before `view.m_entityA`,
+`view.m_fov`, `view.m_enabled` and `view.m_entityB`, makes VC6 allocate `-1`
+to `edi` (and the `v29` screen width to `ebx`) and emits the reference
+view-descriptor store schedule.
 
 Closed by direct member indexing (2026-12-17): `SPYGLASS::BuildOcean` reaches
 74/74 instructions. Writing each field through `m_ocean[i][j].field` instead of

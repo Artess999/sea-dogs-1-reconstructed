@@ -172,12 +172,12 @@ dword TOOLS_LAUNCHER::BuildMenu()
 
     view->GetScreenSize(screenSize);
 
-    LAUNCHER_VIEW viewBox;
-    viewBox.mode = 1;
-    viewBox.left = zeroRect.left;
-    viewBox.top = zeroRect.top;
-    viewBox.right = screenSize[0];
-    viewBox.bottom = screenSize[1];
+    ENGINE_CAMERA_RECORD viewBox;
+    viewBox.m_flags = 1;
+    viewBox.m_rect.left = zeroRect.left;
+    viewBox.m_rect.top = zeroRect.top;
+    viewBox.m_rect.right = screenSize[0];
+    viewBox.m_rect.bottom = screenSize[1];
     view->AddCamera(&viewBox);
 
     controlRect.left = 0.4f;
@@ -244,12 +244,12 @@ void *TOOLS_LAUNCHER::Load(char *name)
 
     view->GetScreenSize(screenSize);
 
-    LAUNCHER_VIEW viewBox;
-    viewBox.mode = 1;
-    viewBox.left = zeroRect.top;
-    viewBox.top = zeroRect.right;
-    viewBox.bottom = screenSize[1];
-    viewBox.right = screenSize[0];
+    ENGINE_CAMERA_RECORD viewBox;
+    viewBox.m_flags = 1;
+    viewBox.m_rect.left = zeroRect.top;
+    viewBox.m_rect.top = zeroRect.right;
+    viewBox.m_rect.bottom = screenSize[1];
+    viewBox.m_rect.right = screenSize[0];
     view->AddCamera(&viewBox);
 
     void *handle = (void *)view->CreateEntityDefault(name, 0x200, 0);

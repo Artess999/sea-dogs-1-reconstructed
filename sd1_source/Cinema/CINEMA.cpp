@@ -480,7 +480,8 @@ dword CINEMA::Next(int time)
 struct CINEMA_DISPATCH_LOCALS
 {
     long screenSize[2];
-    CINEMA_VIEW view;
+    ENGINE_CAMERA_RECORD view;
+    byte pad_061[3];  // keep path at +0x6C as in the reference local slot layout
     char path[256];
 };
 
@@ -533,13 +534,13 @@ void CINEMA::Dispatch(dword eventType, const void *data)
                     unk_1B8 = 10;
                     m_api->GetScreenSize(local.screenSize);
                     VAPI *view = (VAPI *)m_api->GetCoreInterface(-1);
-                    local.view.mode = 1;
+                    local.view.m_flags = 1;
                     if (m_currentFrame == 0)
                     {
                         CINEMA_FRAME *frame = m_frames[1];
                         frame->m_rect.left = local.screenSize[0];
                         frame->m_rect.right = local.screenSize[0] * 2;
-                        local.view.rect = frame->m_rect;
+                        local.view.m_rect = frame->m_rect;
                         m_viewObj->UpdateCamera((dword)frame->m_view, &local.view);
                         view->SetCoreState((dword)m_firstId, 0, 0, 0);
                     }
@@ -548,7 +549,7 @@ void CINEMA::Dispatch(dword eventType, const void *data)
                         CINEMA_FRAME *frame = m_frames[0];
                         frame->m_rect.left = local.screenSize[0];
                         frame->m_rect.right = local.screenSize[0] * 2;
-                        local.view.rect = frame->m_rect;
+                        local.view.m_rect = frame->m_rect;
                         m_api->UpdateCamera((dword)frame->m_view, &local.view);
                         view->SetCoreState(m_api->GetLayerId(), 0, 0, 0);
                     }
@@ -673,14 +674,14 @@ void CINEMA::CreateFrameA(const char *FileName)
     m_frames[0]->m_rect.top = band;
     m_frames[0]->m_rect.bottom = screenSize[1] - band;
 
-    CINEMA_VIEW frameView;
-    frameView.mode = 5;
-    frameView.rect.top = screenSize[1] - 3;
-    frameView.rect.left = frameView.rect.top;
-    frameView.rect.bottom = screenSize[1] - 1;
-    frameView.rect.right = frameView.rect.bottom;
-    frameView.handle = m_frames[0]->m_modelId;
-    frameView.flag = -1;
+    ENGINE_CAMERA_RECORD frameView;
+    frameView.m_flags = 5;
+    frameView.m_rect.top = screenSize[1] - 3;
+    frameView.m_rect.left = frameView.m_rect.top;
+    frameView.m_rect.bottom = screenSize[1] - 1;
+    frameView.m_rect.right = frameView.m_rect.bottom;
+    frameView.m_entityA = m_frames[0]->m_modelId;
+    frameView.m_entityB = -1;
     m_frames[0]->m_view = m_api->AddCamera(&frameView);
 
     VAPI *view = (VAPI *)m_api->GetCoreInterface(-1);
@@ -716,14 +717,14 @@ void CINEMA::CreateFrameB(const char *FileName)
     m_frames[1]->m_rect.top = band;
     m_frames[1]->m_rect.bottom = screenSize[1] - band;
 
-    CINEMA_VIEW frameView;
-    frameView.mode = 5;
-    frameView.rect.top = 10;
-    frameView.rect.bottom = 12;
-    frameView.rect.left = 50 * m_frameCount + 10;
-    frameView.rect.right = frameView.rect.left + 2;
-    frameView.handle = m_frames[1]->m_modelId;
-    frameView.flag = -1;
+    ENGINE_CAMERA_RECORD frameView;
+    frameView.m_flags = 5;
+    frameView.m_rect.top = 10;
+    frameView.m_rect.bottom = 12;
+    frameView.m_rect.left = 50 * m_frameCount + 10;
+    frameView.m_rect.right = frameView.m_rect.left + 2;
+    frameView.m_entityA = m_frames[1]->m_modelId;
+    frameView.m_entityB = -1;
     m_frames[1]->m_view = m_viewObj->AddCamera(&frameView);
     view->SetCoreState((dword)m_firstId, 1, 1, 0);
     m_frames[1]->m_renderService->ResetLayerLights();
@@ -756,14 +757,14 @@ void CINEMA::CreateFrameC(const char *FileName)
     m_frames[m_frameCount]->m_rect.top = band;
     m_frames[m_frameCount]->m_rect.bottom = screenSize[1] - band;
 
-    CINEMA_VIEW frameView;
-    frameView.mode = 5;
-    frameView.rect.left = 50 * m_frameCount + 10;
-    frameView.rect.top = screenSize[1] - 3;
-    frameView.rect.right = frameView.rect.left + 2;
-    frameView.rect.bottom = screenSize[1] - 1;
-    frameView.handle = m_frames[m_frameCount]->m_modelId;
-    frameView.flag = -1;
+    ENGINE_CAMERA_RECORD frameView;
+    frameView.m_flags = 5;
+    frameView.m_rect.left = 50 * m_frameCount + 10;
+    frameView.m_rect.top = screenSize[1] - 3;
+    frameView.m_rect.right = frameView.m_rect.left + 2;
+    frameView.m_rect.bottom = screenSize[1] - 1;
+    frameView.m_entityA = m_frames[m_frameCount]->m_modelId;
+    frameView.m_entityB = -1;
     m_frames[m_frameCount]->m_view = viewObj->AddCamera(&frameView);
     view->SetCoreState(m_ids[m_frameCount], 1, 1, 0);
     m_frames[m_frameCount]->m_renderService->ResetLayerLights();
@@ -1550,11 +1551,11 @@ long CINEMA_FRAME::Execute(dword delta)
     if (m_state == 1)
     {
         m_state = 2;
-        CINEMA_VIEW view;
-        view.mode = 9;
-        view.rect = m_rect;
-        view.fov = m_fovDegrees;
-        view.fov *= 0.017452778f;
+        ENGINE_CAMERA_RECORD view;
+        view.m_flags = 9;
+        view.m_rect = m_rect;
+        view.m_fov = m_fovDegrees;
+        view.m_fov *= 0.017452778f;
         m_api->UpdateCamera((dword)m_view, &view);
     }
 

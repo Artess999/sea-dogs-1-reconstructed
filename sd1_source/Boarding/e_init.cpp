@@ -13,7 +13,7 @@ byte CBoarding::Init(PLAYER *RealPlayer, PLAYER *RivalPlayer)
         BRD_PREDEF_MANS_POSITION mansPos;
         char leftName[MAX_PATH];
         BRD_ENTITY *currentNode;
-        BRD_VIEW_DESC cameraDesc;
+        ENGINE_CAMERA_RECORD cameraDesc;
         BRD_ENTITY *lightEnt;
         float highestCrew;
         float rivalPower;
@@ -58,12 +58,12 @@ byte CBoarding::Init(PLAYER *RealPlayer, PLAYER *RivalPlayer)
 
         m_api->GetScreenSize(&m_screenW);
 
-        cameraDesc.unk_00 = 5;
-        cameraDesc.unk_30 = 0;
-        cameraDesc.unk_34 = 0;
-        cameraDesc.screenWidth = (dword)m_screenW;
-        cameraDesc.screenHeight = (dword)m_screenH;
-        cameraDesc.entityId = (dword)m_id;
+        cameraDesc.m_flags = 5;
+        cameraDesc.m_rect.left = 0;
+        cameraDesc.m_rect.top = 0;
+        cameraDesc.m_rect.right = (dword)m_screenW;
+        cameraDesc.m_rect.bottom = (dword)m_screenH;
+        cameraDesc.m_entityA = (dword)m_id;
         m_viewId = (int)m_api->AddCamera(&cameraDesc);
         m_api->SetupCursor(2, 0);
         m_api->SetWatcher(1, m_id, 0);

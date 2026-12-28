@@ -140,10 +140,10 @@ BOOL VideoCamera::Init(void *api)
     m_api->SetupCursor(2, 0);
     m_api->SetWatcher(1, m_id, 2);
 
-    VIDEO_VIEW_DESC desc;
-    desc.mode = 4;
-    desc.handle = m_id;
-    desc.flag = -1;
+    ENGINE_CAMERA_RECORD desc;
+    desc.m_flags = 4;
+    desc.m_entityA = m_id;
+    desc.m_entityB = -1;
     m_targetMarkerId = -1;
     m_zoom = 1.2f;
     m_positionInitialized = 1;
@@ -220,9 +220,9 @@ long VideoCamera::Execute(dword delta)
     else
         m_renderService->SetGamma(0.1f);
 
-    VIDEO_VIEW_DESC desc;
-    desc.mode = 8;
-    desc.scale = m_zoom;
+    ENGINE_CAMERA_RECORD desc;
+    desc.m_flags = 8;
+    desc.m_fov = m_zoom;
     m_api->UpdateCamera(0, &desc);
 
     CVECTOR viewVec(m_angles[0], m_angles[1], m_angles[2]);

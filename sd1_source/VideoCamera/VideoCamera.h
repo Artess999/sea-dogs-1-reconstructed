@@ -4,6 +4,7 @@
 #include <windows.h>
 #include <vfw.h>
 #include "d_types.h"
+#include "camera.h"
 #include "cvector.h"
 #include "entity.h"
 #include "game_entity.h"
@@ -14,24 +15,6 @@
 #include "sound_api.h"
 
 
-
-// The 0x64-byte view descriptor passed to VAPI::v71.
-struct VIDEO_VIEW_DESC
-{
-    dword mode;        // +0x00
-    dword pad_04;      // +0x04
-    dword handle;      // +0x08
-    dword flag;        // +0x0C
-    float scale;       // +0x10
-    char pad_14[0x1C];  // +0x14 .. +0x2F
-    long left;         // +0x30
-    long top;          // +0x34
-    long right;        // +0x38
-    long bottom;       // +0x3C
-    char pad_40[0x1C];  // +0x40 .. +0x5B
-    byte unk_5C;        // +0x5C
-    char pad_5D[7];     // +0x5D .. +0x63
-};
 
 // Video mode description returned by SERVICE::GetTextureDesc(-1).
 struct VIDEO_MODE

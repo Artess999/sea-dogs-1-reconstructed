@@ -132,16 +132,16 @@ BOOL DEMOLOGIC::Init(void *api)
 
     int bandHeight = screenSize[1] * 17 / 100;
 
-    DEMOLOGIC_VIEW view;
-    view.mode = 0x0D;
-    view.scale = 1.2f;
+    ENGINE_CAMERA_RECORD view;
+    view.m_flags = 0x0D;
+    view.m_fov = 1.2f;
     memset(&screenSize[3], 0, 12);
-    view.top = bandHeight;
-    view.right = screenSize[0];
-    view.bottom = screenSize[1] - bandHeight;
-    view.left = screenSize[3];
-    view.unk_0C = -1;
-    view.handle = m_camera;
+    view.m_rect.top = bandHeight;
+    view.m_rect.right = screenSize[0];
+    view.m_rect.bottom = screenSize[1] - bandHeight;
+    view.m_rect.left = screenSize[3];
+    view.m_entityB = -1;
+    view.m_entityA = m_camera;
 
     m_viewHandle = m_api->AddCamera(&view);
 

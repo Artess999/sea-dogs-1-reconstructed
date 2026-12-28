@@ -4,6 +4,7 @@
 #include "engine_config.h"
 #include <math.h>
 #include "d_types.h"
+#include "camera.h"
 #include "cvector.h"
 #include "entity.h"
 #include "game_entity.h"
@@ -70,17 +71,6 @@ struct CAMERA_VIEW
     float pitch;         // +0x24
     float yaw;           // +0x28
     float roll;          // +0x2C
-};
-
-// The 0x64-byte view descriptor passed to VAPI::v71.
-struct CAMERA_VIEW_DESC
-{
-    dword mode;        // +0x00
-    dword pad04;       // +0x04
-    dword handle;      // +0x08
-    dword flag;        // +0x0C
-    float scale;       // +0x10
-    byte pad14[0x50];  // +0x14 .. +0x63
 };
 
 // The sea object reached through v40("sea"); slot 11 (+0x2C) is WaveHeight.

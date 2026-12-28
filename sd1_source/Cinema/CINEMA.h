@@ -3,6 +3,7 @@
 
 #include <windows.h>
 #include "d_types.h"
+#include "camera.h"
 #include "cvector.h"
 #include "entity.h"
 #include "message.h"
@@ -190,19 +191,6 @@ public:
     float m_rotX;        // +0x14C
     float m_rotY;        // +0x150
     float m_rotZ;        // +0x154
-};
-
-struct CINEMA_VIEW
-{
-    dword mode;        // +0x00
-    dword pad04;       // +0x04
-    dword handle;      // +0x08
-    dword flag;        // +0x0C
-    float fov;         // +0x10 camera field of view in radians
-    dword pad14;       // +0x14
-    dword pad18[6];    // +0x18 .. +0x2F
-    RECT rect;         // +0x30 .. +0x3F
-    dword pad40[9];    // +0x40 .. +0x63
 };
 
 struct CINEMA_TRACK_FRAME

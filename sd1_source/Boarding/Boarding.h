@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "d_types.h"
+#include "camera.h"
 #include "cvector.h"
 #include "face.h"
 #include "idf_reader.h"
@@ -38,20 +39,6 @@ struct BRD_POINT
 {
     int x;  // +0x00
     int y;  // +0x04
-};
-
-// Descriptor passed to API slot 0x110 in CBoarding::Init.
-struct BRD_VIEW_DESC
-{
-    dword unk_00;        // +0x00 = 5
-    dword unk_04;        // +0x04
-    dword entityId;      // +0x08 entity id
-    dword unk_0C[9];     // +0x0C .. +0x2F
-    dword unk_30;        // +0x30 = 0
-    dword unk_34;        // +0x34 = 0
-    dword screenWidth;   // +0x38 screen width
-    dword screenHeight;  // +0x3C screen height
-    dword unk_40[9];     // +0x40 .. +0x60
 };
 
 // The model/light entity returned by API slot 0x40.

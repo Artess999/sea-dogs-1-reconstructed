@@ -86,10 +86,10 @@ BOOL Camera::Init(void *apiPtr)
     m_api->SetupCursor(2, 0);
     m_api->SetWatcher(1, m_id, 2);
 
-    CAMERA_VIEW_DESC desc;
-    desc.mode = 4;
-    desc.handle = m_id;
-    desc.flag = -1;
+    ENGINE_CAMERA_RECORD desc;
+    desc.m_flags = 4;
+    desc.m_entityA = m_id;
+    desc.m_entityB = -1;
     m_targetMarkerId = -1;
     m_viewScale = 1.2f;
     m_snapToTarget = 1;
@@ -123,7 +123,7 @@ long Camera::Execute(dword time)
     {
         CVECTOR localPos;
         int targetCount;
-        CAMERA_VIEW_DESC viewDesc;
+        ENGINE_CAMERA_RECORD viewDesc;
         int foundId;
         CAMERA_ENTITY *followTarget;
         float elapsedTime = (float)time * 0.001f;
@@ -148,8 +148,8 @@ long Camera::Execute(dword time)
         if (m_lookMode)
             m_renderService->SetGamma(0.2f - (m_viewScale - 0.3f) * 0.2111111f);
 
-        viewDesc.mode = 8;
-        viewDesc.scale = m_viewScale;
+        viewDesc.m_flags = 8;
+        viewDesc.m_fov = m_viewScale;
         m_api->UpdateCamera(0, &viewDesc);
 
         m_soundService->SetSoundParams(CVECTOR(m_matrix.m[12], m_matrix.m[13], m_matrix.m[14]),
