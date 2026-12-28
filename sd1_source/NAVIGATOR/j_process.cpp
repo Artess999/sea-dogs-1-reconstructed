@@ -6,6 +6,7 @@
 #include <math.h>
 #include "NAVIGATOR.h"
 #include "NAVIGATOR_data.h"
+#include "ship_entity.h"
 #include "message_cursor.h"
 
 long NAVIGATOR::ProcessMessage(LPBYTE pData)
@@ -73,7 +74,7 @@ long NAVIGATOR::ProcessMessage(LPBYTE pData)
                 for (int i = 0; i < rand() % 15 + 20; ++i)
                 {
                     int id = (int)m_api->CreateEntityDefault(g_animalEntityName, 2, 0);
-                    SHIP_API *e = (SHIP_API *)m_api->GetEntity((dword)id);
+                    SHIP *e = (SHIP *)m_api->GetEntity((dword)id);
                     if (e)
                     {
                         e->m_value[0] = (float)(rand() % 20 - 10);
@@ -265,9 +266,9 @@ long NAVIGATOR::ProcessMessage(LPBYTE pData)
             NAV_MSG_TARGET_POS *msg = reinterpret_cast<NAV_MSG_TARGET_POS *>(pData);
             int id = msg->m_id;
             locate = msg->m_pos;
-            SHIP_API *e = (SHIP_API *)m_api->GetEntity((dword)id);
+            SHIP *e = (SHIP *)m_api->GetEntity((dword)id);
             if (e)
-                g_gridStep = e->m_boxZ * 4.0f;
+                g_gridStep = e->m_boundsB.z * 4.0f;
             if (g_gridStep <= 0.0f)
                 g_gridStep = 3.0f;
             locate = *FindNearbyPoint(&nearbyOut, id, &locate);
@@ -299,10 +300,10 @@ long NAVIGATOR::ProcessMessage(LPBYTE pData)
 target_found:
             m_map.m_currentIndex = found;
             m_map.m_currentId = id;
-            SHIP_API *e = (SHIP_API *)m_api->GetEntity((dword)id);
+            SHIP *e = (SHIP *)m_api->GetEntity((dword)id);
             if (e)
             {
-                m_ui.m_currentShip = (PLAYER *)e->m_player;
+                m_ui.m_currentShip = (PLAYER *)e->m_owner;
                 if (m_ui.m_currentShip)
                 {
                     if (_strcmpi(m_world.m_mapName, g_oceanMapNameTrackCheck))
@@ -388,10 +389,10 @@ target_found:
                 int targetId = m_map.m_targets[idx].id;
                 if (targetId != m_map.m_currentId)
                 {
-                    SHIP_API *e = (SHIP_API *)m_api->GetEntity((dword)targetId);
+                    SHIP *e = (SHIP *)m_api->GetEntity((dword)targetId);
                     if (e)
                     {
-                        PLAYER *ship = ((PLAYER *)e->m_player);
+                        PLAYER *ship = ((PLAYER *)e->m_owner);
                         if (ship && ship->m_profile.m_isPlayer == 2)
                         {
                             g_combatShips.m_ships[g_combatShips.m_count] = ship;

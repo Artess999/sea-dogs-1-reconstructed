@@ -5,6 +5,7 @@
 #include <string.h>
 #include "NAVIGATOR.h"
 #include "NAVIGATOR_data.h"
+#include "ship_entity.h"
 
 __declspec(dllexport) Entity *CreateEntity(char *)
 {
@@ -555,13 +556,13 @@ long NAVIGATOR::Execute(dword delta)
 
         for (i = 0; i < m_map.m_targetCount; ++i)
         {
-            SHIP_API *e = (SHIP_API *)m_api->GetEntity((dword)m_map.m_targets[i].id);
+            SHIP *e = (SHIP *)m_api->GetEntity((dword)m_map.m_targets[i].id);
             if (e)
             {
                 dword flags = e->unk_40;
                 if ((flags & 4) && (flags & 9) == 0)
                 {
-                    PLAYER *ts = ((PLAYER *)e->m_player);
+                    PLAYER *ts = ((PLAYER *)e->m_owner);
                     if (ts)
                     {
                         if ((ts->m_stateByte & 2) == 0)
@@ -642,14 +643,14 @@ long NAVIGATOR::Execute(dword delta)
             dword fortEventResult =
                 (dword)m_api->Send_Message(51916, (dword)m_map.m_fortCannonId, (dword)m_map.m_currentId, 0);
             m_map.m_fortEventState = (int)fortEventResult;
-            SHIP_API *fortEnt = (SHIP_API *)m_api->GetEntity((dword)m_map.m_fortCannonId);
+            SHIP *fortEnt = (SHIP *)m_api->GetEntity((dword)m_map.m_fortCannonId);
             if (!fortEnt)
             {
                 m_map.m_fortEventState = 1;
             }
-            else if ((PLAYER *)fortEnt->m_player)
+            else if ((PLAYER *)fortEnt->m_owner)
             {
-                int idx = ((PLAYER *)fortEnt->m_player)->m_profile.m_nation;
+                int idx = ((PLAYER *)fortEnt->m_owner)->m_profile.m_nation;
                 if (idx < 0)
                 {
                     m_map.m_fortEventState = 1;
@@ -707,12 +708,12 @@ long NAVIGATOR::Execute(dword delta)
             m_ui.m_nearestOtherDist = 10000.0f;
             m_ui.m_targetMode = -1;
             m_ui.m_selectedTargetShip = 0;
-            SHIP_API *cur = (SHIP_API *)m_api->GetEntity((dword)m_map.m_currentId);
+            SHIP *cur = (SHIP *)m_api->GetEntity((dword)m_map.m_currentId);
             if (cur)
             {
                 CVECTOR forward;
-                forward.x = (float)(cos(cur->m_value[4]) * cur->m_speed.z);
-                forward.z = (float)(sin(cur->m_value[4]) * cur->m_speed.z);
+                forward.x = (float)(cos(cur->m_value[4]) * cur->m_state.m_speed.z);
+                forward.z = (float)(sin(cur->m_value[4]) * cur->m_state.m_speed.z);
                 float vec[3];
                 for (i = 0; i < m_map.m_targetCount; ++i)
                 {
@@ -720,12 +721,12 @@ long NAVIGATOR::Execute(dword delta)
                     {
                         if (m_map.m_targets[i].id != m_map.m_currentId)
                         {
-                            SHIP_API *e = (SHIP_API *)m_api->GetEntity((dword)m_map.m_targets[i].id);
+                            SHIP *e = (SHIP *)m_api->GetEntity((dword)m_map.m_targets[i].id);
                             if (e && (e->unk_40 & 0xC))
                             {
                                 for (k = 0; k < 8; ++k)
                                 {
-                                    if (m_ui.m_currentShip->m_children[k] == ((PLAYER *)e->m_player))
+                                    if (m_ui.m_currentShip->m_children[k] == ((PLAYER *)e->m_owner))
                                         break;
                                 }
                                 if (k == 8)
@@ -741,10 +742,10 @@ long NAVIGATOR::Execute(dword delta)
                     }
                     else
                     {
-                        SHIP_API *e = (SHIP_API *)m_api->GetEntity((dword)m_map.m_targets[i].id);
+                        SHIP *e = (SHIP *)m_api->GetEntity((dword)m_map.m_targets[i].id);
                         if (e && (e->unk_40 & 0xC))
                         {
-                            PLAYER *ts = ((PLAYER *)e->m_player);
+                            PLAYER *ts = ((PLAYER *)e->m_owner);
                             if (ts && ts->m_ship.m_shipClass != 7)
                             {
                                 float dx = e->m_value[0] - cur->m_value[0];
@@ -771,12 +772,12 @@ long NAVIGATOR::Execute(dword delta)
                                 if (boardingValue > high)
                                     boardingValue = high;
                                 if (!m_map.m_abordageTriggered
-                                    && boardingValue * 0.0125f + cur->m_boxX + e->m_boxX + 0.14f > dist
+                                    && boardingValue * 0.0125f + cur->m_boundsB.x + e->m_boundsB.x + 0.14f > dist
                                     && (e->unk_40 & 4))
                                 {
                                     CVECTOR targetForward;
-                                    targetForward.x = (float)(cos(e->m_value[4]) * e->m_speed.z);
-                                    targetForward.z = (float)(sin(e->m_value[4]) * e->m_speed.z);
+                                    targetForward.x = (float)(cos(e->m_value[4]) * e->m_state.m_speed.z);
+                                    targetForward.z = (float)(sin(e->m_value[4]) * e->m_state.m_speed.z);
                                     float diffX = forward.x - targetForward.x;
                                     float diffZ = forward.z - targetForward.z;
                                     float targetLen = (float)sqrt(targetForward.x * targetForward.x
@@ -794,7 +795,7 @@ long NAVIGATOR::Execute(dword delta)
                                                > 0.82)
                                     {
                                         m_ui.m_targetMode = 2;
-                                        m_ui.m_selectedTargetShip = ((PLAYER *)e->m_player);
+                                        m_ui.m_selectedTargetShip = ((PLAYER *)e->m_owner);
                                         if (m_ui.m_selectedTargetShip
                                             && CanTarget(m_ui.m_selectedTargetShip->m_profile.m_nodeHandle))
                                         {
@@ -821,7 +822,7 @@ long NAVIGATOR::Execute(dword delta)
                                     if (m_dispatch)
                                     {
                                         m_dispatch->Send_Message(3005, 2, m_id, g_eventFormatInt,
-                                                                 ((PLAYER *)e->m_player));
+                                                                 ((PLAYER *)e->m_owner));
                                     }
                                 }
                             }
@@ -846,11 +847,11 @@ long NAVIGATOR::Execute(dword delta)
                 m_api->Send_Message(12, 3, 0, 0);
 
             m_ui.m_currentShip->m_pointers.m_stateFlags &= ~0x40u;
-            SHIP_API *camEnt = (SHIP_API *)m_api->GetEntity((dword)m_map.m_currentId);
+            SHIP *camEnt = (SHIP *)m_api->GetEntity((dword)m_map.m_currentId);
             if (camEnt)
             {
-                float dx = m_ui.m_camX - camEnt->m_matrix[12];
-                float dz = m_ui.m_camZ - camEnt->m_matrix[14];
+                float dx = m_ui.m_camX - camEnt->m_matrix.m[12];
+                float dz = m_ui.m_camZ - camEnt->m_matrix.m[14];
                 if (!m_ui.m_cameraActive && dz * dz + dx * dx < 48.0)
                 {
                     m_ui.m_targetMode = 1;
@@ -1109,7 +1110,7 @@ long NAVIGATOR::Realize(dword, long viewIndex)
         m_renderService->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
         m_renderService->SetRenderState(RENDER_STATE_TEXTUREADDRESS, RENDER_TADDRESS_WRAP);
         m_renderService->SetRenderState(RENDER_STATE_ZFUNC, RENDER_COMPARE_GREATEREQUAL);
-        SHIP_API *current = (SHIP_API *)m_api->GetEntity((dword)m_map.m_currentId);
+        SHIP *current = (SHIP *)m_api->GetEntity((dword)m_map.m_currentId);
         m_renderService->SetRenderState(RENDER_STATE_TEXTUREADDRESS, RENDER_TADDRESS_CLAMP);
         m_renderService->SetRenderState(RENDER_STATE_ZFUNC, RENDER_COMPARE_ALWAYS);
         m_renderService->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
@@ -1221,7 +1222,7 @@ long NAVIGATOR::Realize(dword, long viewIndex)
             {
                 m_api->SetCurrentFontPage((dword)m_map.m_font);
                 float windSpeed = m_map.m_coordinator->GetFloat(0);
-                sprintf(m_map.m_speedText, g_formatSpeedFloat, current ? current->m_speed.z * 33.0f : -1.0f);
+                sprintf(m_map.m_speedText, g_formatSpeedFloat, current ? current->m_state.m_speed.z * 33.0f : -1.0f);
                 sprintf(m_map.m_windSpeedText, g_formatWindSpeedFloat, windSpeed * 12.0f);
                 int speedWidth = (int)(float)m_api->MeasureCurrentText(m_map.m_speedText);
                 int speedX = (int)((float)(m_map.m_compassCenterX - 46) - (float)speedWidth * 0.5f);

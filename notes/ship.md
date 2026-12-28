@@ -1,6 +1,17 @@
 # SHIP - reconstruction record
 
-Status: **IN PROGRESS** (reccmp closure not reached yet). All **59/59** reccmp
+Status: **IN PROGRESS** (reccmp closure not reached yet).
+
+Canonical owner ABI: `SHIP`, `SHIP_MID` and `SHIP_STATE` are declared in the
+shared header `COMMON_H/ship_entity.h`; `SHIP/SHIP.h` includes it after the
+module include/CVECTOR block and keeps only module-local helpers and globals.
+`TOUCH`, `NAVIGATOR` and `RANSACK` include `ship_entity.h` and consume `SHIP *`
+directly, with `TOUCH` reading `m_state.m_pos` and `NAVIGATOR` using canonical
+`m_matrix.m[12/14]`, `m_state.m_speed`, `m_boundsA/B` and `m_owner`. The
+declaration-only entity view in `COMMON_H/game_views.h` was removed;
+`SHIP::Sink` is `void` per the reference ABI (`?Sink@SHIP@@UAEXPAVPLAYER@@@Z`).
+
+All **59/59** reccmp
 function rows are implemented/matched at row level (`Implemented 100.00%`);
 reccmp `--nolib` Accuracy/Progress is **96.22%**; `datacmp` **174 variables /
 0 issues**; empty `verexp`; all

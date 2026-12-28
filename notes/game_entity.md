@@ -131,7 +131,8 @@ use `GAME_ENTITY` directly (fields `m_pos.v`, `m_dir.v`, `m_boundsA.v`,
 `GAME_ENTITY::ProcessMessage(LPBYTE)` hides the base overload; the virtual slot
 is unchanged. `COORDINATOR`, `ALPHABLENDER_ITEM` and `SEA` have full owner
 declarations in `COMMON_H/coordinator.h`, `COMMON_H/alphablender_item.h` and
-`COMMON_H/sea_entity.h`; `SHIP_API` remains a common declaration view.
+`COMMON_H/sea_entity.h`; `SHIP` now uses its canonical owner declaration in
+`COMMON_H/ship_entity.h`.
 
 ## Missed-base audit
 
@@ -141,7 +142,8 @@ declarations in `COMMON_H/coordinator.h`, `COMMON_H/alphablender_item.h` and
   module-local and derive from `GAME_ENTITY`.
 - A layout/virtual-slot scan of the remaining module `Entity` classes found no
   other 0x158 family member: no other module class declares both
-  `SetValue` and `SetAllValues`; the only other declarations are the out-of-scope
-  shared view `SHIP_API` and `ENGINE_API_OBJECT`.
+  `SetValue` and `SetAllValues`; the only other declaration is the out-of-scope
+  `ENGINE_API_OBJECT` (`SHIP` is now the canonical owner class in
+  `COMMON_H/ship_entity.h`).
 - Remaining `*_BASE` class identifiers are unrelated: `UI_WINDOW_BASE`
   (COMMON_H UI window base), `ENGINE_BASE` and `LOG_BASE` (ENGINE internals).

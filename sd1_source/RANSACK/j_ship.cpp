@@ -9,6 +9,7 @@
 #include "idf_reader.h"
 #include "RANSACK_data.h"
 #include "RANSACK_ship.h"
+#include "ship_entity.h"
 
 // Layout helpers living in b_layout.cpp (reference 0x10002980, 0x10002A80).
 // They are not declared in a shared header yet.
@@ -470,7 +471,7 @@ int RansackShipExchange::SwapShips()
     static_cast<PLAYER *>(g_targetShip)->m_profile.m_nodeHandle = oldOwnNode;
 
     int oldTargetId = static_cast<PLAYER *>(g_ownShip)->m_profile.m_nodeHandle;
-    SHIP_API *targetObject = reinterpret_cast<SHIP_API *>(m_host->GetEntity(oldTargetId));
+    SHIP *targetObject = reinterpret_cast<SHIP *>(m_host->GetEntity(oldTargetId));
     int oldOwnId = static_cast<PLAYER *>(g_targetShip)->m_profile.m_nodeHandle;
     m_host->GetEntity(oldOwnId);
 
@@ -519,7 +520,7 @@ int RansackShipExchange::SwapShips()
     m_host->Send_Message(0x7EA, m_host->FindEntityByName(g_strCameraFollow, 0), 0, g_strLl_2, 0, cameraNode);
 
     int currentObjectNode = static_cast<PLAYER *>(g_ownShip)->m_profile.m_nodeHandle;
-    SHIP_API *currentObject = reinterpret_cast<SHIP_API *>(m_host->GetEntity(currentObjectNode));
+    SHIP *currentObject = reinterpret_cast<SHIP *>(m_host->GetEntity(currentObjectNode));
     if (currentObject)
     {
         m_host->Send_Message(0x7EA, m_host->FindEntityByName(g_strCameraFollow_2, 0), 0, g_strLl_3, 1,

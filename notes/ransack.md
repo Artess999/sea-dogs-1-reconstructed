@@ -311,7 +311,7 @@ static_cast<PLAYER *>(g_ownShip)->m_profile.m_nodeHandle = oldTargetNode;
 static_cast<PLAYER *>(g_targetShip)->m_profile.m_nodeHandle = oldOwnNode;
 
 int oldTargetId = static_cast<PLAYER *>(g_ownShip)->m_profile.m_nodeHandle;
-SHIP_API *targetObject = reinterpret_cast<SHIP_API *>(m_host->GetEntity(oldTargetId));
+SHIP *targetObject = reinterpret_cast<SHIP *>(m_host->GetEntity(oldTargetId));
 int oldOwnId = static_cast<PLAYER *>(g_targetShip)->m_profile.m_nodeHandle;
 m_host->GetEntity(oldOwnId);
 ```

@@ -1,5 +1,6 @@
 #include <windows.h>
 #include "TOUCH.h"
+#include "ship_entity.h"
 #include "message_cursor.h"
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
@@ -29,15 +30,15 @@ long TOUCH::Execute(dword delta)
 
     for (long i = 0; i < m_count; ++i)
     {
-        SHIP_API *scene = (SHIP_API *)m_items[i];
+        SHIP *scene = (SHIP *)m_items[i];
         scene->OnWave(step);
     }
 
     for (long j = 0; j < m_count; ++j)
     {
-        SHIP_API *scene = (SHIP_API *)m_items[j];
+        SHIP *scene = (SHIP *)m_items[j];
         float *dst = scene->m_value;
-        const float *src = &scene->m_pos.x;
+        const float *src = &scene->m_state.m_pos.x;
         dst[0] = src[0];
         dst[1] = src[1];
         dst[2] = src[2];

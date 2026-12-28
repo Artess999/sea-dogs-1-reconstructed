@@ -5,6 +5,7 @@
 #include <string.h>
 #include "NAVIGATOR.h"
 #include "NAVIGATOR_data.h"
+#include "ship_entity.h"
 
 const char *IDF::NavParseInt(int *out, const char *text)
 {
@@ -334,11 +335,11 @@ void NAVIGATOR::BuildRotatedQuad(NAV_QUAD_BASE rect, float offsetX, float offset
 
 int NAVIGATOR::UpdateCompassUV(int id, void *, float scale)
 {
-    SHIP_API *e = (SHIP_API *)m_api->GetEntity((dword)id);
+    SHIP *e = (SHIP *)m_api->GetEntity((dword)id);
     if (!e)
         return 0;
-    float offsetU = e->m_matrix[12] / m_map.m_worldToMapScale * 0.00390625f;
-    float offsetV = e->m_matrix[14] / m_map.m_worldToMapScale * 0.00390625f;
+    float offsetU = e->m_matrix.m[12] / m_map.m_worldToMapScale * 0.00390625f;
+    float offsetV = e->m_matrix.m[14] / m_map.m_worldToMapScale * 0.00390625f;
     double ang = (double)e->m_value[4] + 3.141592653589793;
     float cosScaled = (float)(cos(ang) * scale);
     float sinScaled = (float)(sin(ang) * scale);
@@ -357,7 +358,7 @@ int NAVIGATOR::UpdateCompassUV(int id, void *, float scale)
 
 int NAVIGATOR::RotateCompassUV(int id, void *)
 {
-    SHIP_API *e = (SHIP_API *)m_api->GetEntity((dword)id);
+    SHIP *e = (SHIP *)m_api->GetEntity((dword)id);
     if (!e)
         return 0;
     double ang = (double)e->m_value[4] + 3.141592653589793;

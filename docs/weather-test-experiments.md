@@ -126,11 +126,11 @@ dword COORDINATOR::ProcessMessage(dword msg, dword wparam, dword lparam)
 After `#include "engine_views.h"` near the top, add:
 
 ```cpp
-#include "game_views.h"
+#include "ship_entity.h"
 #include "player_types.h"
 ```
 
-These provide `SHIP_API` and `PLAYER::m_profile.m_isPlayer` for tornado
+These provide `SHIP` and `PLAYER::m_profile.m_isPlayer` for tornado
 placement.
 
 #### 2b. Test globals and helpers
@@ -163,11 +163,11 @@ static void SendTestWeatherOverlay(VAPI *api, int lineCount)
 
 static void PlaceTestTornadoNearPlayer(VAPI *api, COORDINATOR *coordinator)
 {
-    SHIP_API *targetShip = 0;
+    SHIP *targetShip = 0;
     for (dword shipId = (dword)api->FindEntityByName("ship", 0); (long)shipId > 0;
          shipId = (dword)api->SelectNextEntity())
     {
-        SHIP_API *ship = (SHIP_API *)api->GetEntity(shipId);
+        SHIP *ship = (SHIP *)api->GetEntity(shipId);
         if (!ship)
             continue;
         if (!targetShip)
