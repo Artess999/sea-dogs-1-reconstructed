@@ -329,7 +329,7 @@ long CANNON::Execute(dword dtime)
             CANNON_ENTITY *camera = (CANNON_ENTITY *)m_api->GetEntity(m_cameraId);
             if (!camera)
                 return 0;
-            int bort = GetBortFromAngle(NormalizeAngleF(camera->m_axisY - m_angles[1]));
+            int bort = GetBortFromAngle(NormalizeAngleF(camera->m_axisY - m_angles.y));
             if (!CheckAngleX(bort, camera->m_axisX))
                 camUsable = 0;
             m_api->Send_Message(2029, m_cameraId, -1, g_strFormatL_2, bort >= 0 && camUsable);

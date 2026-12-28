@@ -78,9 +78,9 @@ Two vtables (both 100%):
 
 `CINEMASUN : public Entity`, vptr at 0. Fixed fields:
 `+0x004..+0x083` base/padding (`m_0C=1` in Init), `+0x084 m_active`,
-`+0x088 m_api`, `+0x08C m_renderer`, `+0x090 m_90`, `+0x094 m_94`,
-`+0x098 m_98` (sun vector), `+0x09C m_9C`, `+0x0A0 m_A0` (angles),
-`+0x0A4 m_A4` (sun size / abs), `+0x0A8 m_presets[25]` (each 0x468),
+`+0x088 m_api`, `+0x08C m_renderer`, `+0x090 m_sun` (`GAME_VECTOR`,
+12 bytes sun vector), `+0x09C m_sunAzimuth`, `+0x0A0 m_sunElevation`,
+`+0x0A4 m_sunSize` (sun size / abs), `+0x0A8 m_presets[25]` (each 0x468),
 `+0x6ED0 m_current` (0x468 copy), `+0x7338 m_count`,
 `+0x733C m_textureSun`, `+0x7340 m_textureMoon`, `+0x7344 m_presetIndex`,
 `+0x7348 unk_7348`, `+0x734C m_dayFlag`, `+0x7350 m_7350`.
@@ -99,8 +99,8 @@ four 256-byte texture names at +0x68/+0x168/+0x268/+0x368.
 ## Behaviour
 
 - **Init**: stores `g_cinemaSun`, clears `m_active`, resolves context 2
-  renderer via `v59(v50(2))`, sets `m_0C=1`, `m_dayFlag=1`, `m_9C=0`,
-  `m_A0=0.785375f` (`0x3f490e56`), `m_A4=100.0f`, `m_7350=0`,
+  renderer via `v59(v50(2))`, sets `m_0C=1`, `m_dayFlag=1`, `m_sunAzimuth=0`,
+  `m_sunElevation=0.785375f` (`0x3f490e56`), `m_sunSize=100.0f`, `m_7350=0`,
   `m_presetIndex=9`, then loads `RESOURCE\weather.ini`.
 - **ProcessMessage**: null returns -1; non-null returns 1.
   - type `0x0D`: payload float at `reserved`; finds first preset `i` with
@@ -109,9 +109,9 @@ four 256-byte texture names at +0x68/+0x168/+0x268/+0x368.
   - type `0x0E` / message size `0x13C`: clears `m_current`, copies 0x128 bytes
     of the compact state at `message->argument`, then the four 0x30-byte
     texture blocks to the four 0x100 slots; if `m_sunSize == 0` falls back to
-    `m_presets[9]` and index 9; else copies `m_sunSize` to `m_A4`,
-    `unk_18` to `m_9C`, `m_angle` to `m_A0`; negative size sets `m_dayFlag=0`
-    and multiplies `m_A4` by -1; calls `Apply`.
+    `m_presets[9]` and index 9; else sets `m_sunSize`, `m_sunAzimuth` from
+    `unk_18` and `m_sunElevation` from `m_angle`; negative size sets `m_dayFlag=0`
+    and multiplies `m_sunSize` by -1; calls `Apply`.
   - type `0x0E` / message size `0x58`: copies sea fields (amplitude, frequency,
     water transparency, speed, tile) from `message->argument+0x00..0x10`; copies
     0x30-byte sea texture only when its first byte is non-zero; calls `Apply`.
@@ -134,7 +134,7 @@ four 256-byte texture names at +0x68/+0x168/+0x268/+0x368.
   amplitude, tile, transparency, frequency, `v42("model",0)`, sun xyz,
   ambient); sets `m_active=1`.
 - **f4**: if not active returns 0; render states 0x13=0x0A, 0x14=2, 0x1B=1;
-  submits `v11(m_90, m_94, m_98, m_A4, day?textureSun:textureMoon, 0, 1, 1,
+  submits `v11(m_sun.x, m_sun.y, m_sun.z, m_sunSize, day?textureSun:textureMoon, 0, 1, 1,
   0)`; states 0x13=2, 0x14=1, 0x1B=0; returns 1.
 - **LoadWeatherIni**: fills all 25x4 texture strings from empty default; builds
   the 31x36 local keyword table (`__THE__NEXT__TIME__PERIOD__`, `angle`,
@@ -213,7 +213,7 @@ reference `.data` literal placement and `Init`'s exact constant/order. Baseline
    `sched_compute_priorities.c` ranks tuples by height/successor/pipe flags and
    `sched_ready_insert.c` breaks equal-priority ties by tuple index
    (pre-schedule order). Isolated rebuilds of the same source with every
-   dependency-respecting ordering of the three `m_sun*` and three `temp.*`
+   dependency-respecting ordering of the three `m_sun.x/y/z` and three `temp.*`
    assignments (90 orders), all normalization orders, sqrt operand/tree
    permutations, declaration hoisting, local sun scalars, explicit field copies,
    CVECTOR constructor/assignment forms, return-by-value `ColorToVec`, pointer/

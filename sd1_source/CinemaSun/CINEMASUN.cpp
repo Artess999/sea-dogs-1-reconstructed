@@ -86,7 +86,7 @@ long CINEMASUN::Realize(dword, long)
     m_renderer->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 1);
 
     long selectedTexture = m_dayFlag ? m_textureSun : m_textureMoon;
-    m_renderer->DrawGridSprite(m_sunX, m_sunY, m_sunZ, m_sunSize, (dword)selectedTexture, 0.0f, 1, 1, 0);
+    m_renderer->DrawGridSprite(m_sun.x, m_sun.y, m_sun.z, m_sunSize, (dword)selectedTexture, 0.0f, 1, 1, 0);
 
     m_renderer->SetRenderState(RENDER_STATE_SRCBLEND, RENDER_BLEND_ONE);
     m_renderer->SetRenderState(RENDER_STATE_DESTBLEND, RENDER_BLEND_ZERO);
@@ -208,13 +208,13 @@ void CINEMASUN::Apply()
     coordinator->SetFloat(2, m_current.m_ambient);
 
     float cosElevation = (float)cos(m_sunElevation);
-    m_sunX = (float)sin(m_sunAzimuth) * cosElevation * 1000.0f;
-    m_sunY = (float)sin(m_sunElevation) * 1000.0f;
-    m_sunZ = (float)cos(m_sunAzimuth) * cosElevation * 1000.0f;
+    m_sun.x = (float)sin(m_sunAzimuth) * cosElevation * 1000.0f;
+    m_sun.y = (float)sin(m_sunElevation) * 1000.0f;
+    m_sun.z = (float)cos(m_sunAzimuth) * cosElevation * 1000.0f;
 
-    temp.x = m_sunX;
-    temp.y = m_sunY;
-    temp.z = m_sunZ;
+    temp.x = m_sun.x;
+    temp.y = m_sun.y;
+    temp.z = m_sun.z;
 
     CVECTOR sunDirVector = temp;
     float sunLength = (float)sqrt(sunDirVector.x * sunDirVector.x + sunDirVector.y * sunDirVector.y
@@ -272,8 +272,8 @@ void CINEMASUN::Apply()
 
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x0E, seaHandle, 0, g_modelFormat, m_current.m_seaSpeed,
                                   m_current.m_seaAmplitude, m_current.m_seaTile, m_current.m_waterTransparency,
-                                  m_current.m_seaFrequency, (long)m_api->FindEntityByName(g_model, 0), m_sunX, m_sunY,
-                                  m_sunZ, m_current.m_ambient);
+                                  m_current.m_seaFrequency, (long)m_api->FindEntityByName(g_model, 0), m_sun.x, m_sun.y,
+                                  m_sun.z, m_current.m_ambient);
 
     m_active = 1;
 }

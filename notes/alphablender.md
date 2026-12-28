@@ -127,7 +127,8 @@ Key layouts:
   center/radius`.
 - `ALPHABLENDER_RECORD` is 0xA8 bytes: header `+0x00 id, +0x04 matrix A,
   +0x08 matrix B`, three `ALPHABLENDER_RECORD_VERTEX` at `+0x0c` (0x28
-  each), origin floats at `+0x84` (9 floats). `ALPHABLENDER_RENDER_MANAGER`
+  each), `GAME_VECTOR m_origin[3]` at `+0x84` (three vertex positions).
+  `ALPHABLENDER_RENDER_MANAGER`
   `m_info` at `+0x18`, indices `+0x34`, vertices `+0x38`, index capacity
   `+0x3c`, cached A/B `+0x40/+0x44`, cached matrix `+0x48`, plane `+0x88`.
 - `GAME_MATRIX` is 16 floats (affine row-vector, translation at 12..14;

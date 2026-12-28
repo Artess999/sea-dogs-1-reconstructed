@@ -350,10 +350,10 @@ public:
 // The player-model record used by LoadDecoration's output array.
 struct BRD_PREDEF_MANS_POSITION
 {
-    float m_leftPos[3];   // +0x00 .. +0x0B
-    float m_leftRot[3];   // +0x0C .. +0x17
-    float m_rightPos[3];  // +0x18 .. +0x23
-    float m_rightRot[3];  // +0x24 .. +0x2F
+    GAME_VECTOR m_leftPos;   // +0x00 .. +0x0B
+    GAME_VECTOR m_leftRot;   // +0x0C .. +0x17
+    GAME_VECTOR m_rightPos;  // +0x18 .. +0x23
+    GAME_VECTOR m_rightRot;  // +0x24 .. +0x2F
 };
 
 class CBoarding : public CBOARDING_IFACE, public GAME_ENTITY

@@ -89,7 +89,7 @@ int PLAYER::ConsumeItem(const char *name, int count)
 GAME_ENTITY::GAME_ENTITY()
 {
     memset(&m_matrix, 0, sizeof(m_matrix));
-    memset(m_angles, 0, sizeof(m_angles));
+    memset(m_angles.v, 0, sizeof(m_angles.v));
     memset(m_value, 0, sizeof(m_value));
     m_active = 1;
     m_handle = -1;
@@ -485,7 +485,7 @@ long SAIL::ProcessMessage(LPBYTE pData)
                     playerObj->m_rig.m_rigRatio = totalRig / (float)playerObj->m_rig.m_maxRig;
                 }
             }
-            float radiusSquared = SailEdgeLengthSquared(m_desc.m_cornerC, m_desc.m_cornerA);
+            float radiusSquared = SailEdgeLengthSquared(m_desc.m_cornerC.v, m_desc.m_cornerA.v);
             float radius = (float)sqrt(radiusSquared) * 3.2f;
             m_boundsA.x = 0.0f;
             m_boundsA.y = 0.0f;

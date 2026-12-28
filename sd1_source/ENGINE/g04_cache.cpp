@@ -109,9 +109,9 @@ double G04_CACHE::ComputeAnimation(int index, float time)
             CVECTOR drot;
             CVECTOR blended;
             CVECTOR ang;
-            rot.x = key[1].m_rotX - key[0].m_rotX;
-            rot.y = key[1].m_rotY - key[0].m_rotY;
-            rot.z = key[1].m_rotZ - key[0].m_rotZ;
+            rot.x = key[1].m_rot.x - key[0].m_rot.x;
+            rot.y = key[1].m_rot.y - key[0].m_rot.y;
+            rot.z = key[1].m_rot.z - key[0].m_rot.z;
             drot = rot;
             if (rot.x > 3.1415925f)
                 drot.x = rot.x - 6.2831855f;
@@ -129,9 +129,9 @@ double G04_CACHE::ComputeAnimation(int index, float time)
             blended.x = drot.x * blend;
             blended.y = drot.y * blend;
             blended.z = drot.z * blend;
-            ang.x = blended.x + key[0].m_rotX;
-            ang.y = blended.y + key[0].m_rotY;
-            ang.z = blended.z + key[0].m_rotZ;
+            ang.x = blended.x + key[0].m_rot.x;
+            ang.y = blended.y + key[0].m_rot.y;
+            ang.z = blended.z + key[0].m_rot.z;
 
             float cY = (float)cos((double)ang.y);
             float sY = (float)sin((double)ang.y);
@@ -154,9 +154,9 @@ double G04_CACHE::ComputeAnimation(int index, float time)
             track->m_matrix.m12 = cZsX * cY + sZ * sY;
             track->m_matrix.m22 = cX * cY;
 
-            track->m_matrix.m30 = -key[0].m_posX - (key[1].m_posX - key[0].m_posX) * blend;
-            track->m_matrix.m31 = (key[1].m_posY - key[0].m_posY) * blend + key[0].m_posY;
-            track->m_matrix.m32 = (key[1].m_posZ - key[0].m_posZ) * blend + key[0].m_posZ;
+            track->m_matrix.m30 = -key[0].m_pos.x - (key[1].m_pos.x - key[0].m_pos.x) * blend;
+            track->m_matrix.m31 = (key[1].m_pos.y - key[0].m_pos.y) * blend + key[0].m_pos.y;
+            track->m_matrix.m32 = (key[1].m_pos.z - key[0].m_pos.z) * blend + key[0].m_pos.z;
         }
     }
     return (double)anim->m_length;

@@ -42,13 +42,6 @@ struct NAV_ROUTE_POINT
     float y;       // +0x08
 };
 
-struct NAV_VECTOR3
-{
-    float x;  // +0x00
-    float y;  // +0x04
-    float z;  // +0x08
-};
-
 // One IDF field record (0x84 bytes).
 
 // Record layouts shared by WORLD_DATA.
@@ -99,8 +92,8 @@ struct NAV_ENTITY_DESC
 struct NAV_WAYPOINT
 {
     int id;              // +0x00
-    NAV_VECTOR3 m_from;  // +0x04
-    NAV_VECTOR3 m_to;    // +0x10
+    GAME_VECTOR m_from;  // +0x04
+    GAME_VECTOR m_to;    // +0x10
 };
 
 struct NAV_TARGET_RECORD
@@ -237,9 +230,9 @@ struct NAV_MSG_WAYPOINT
 {
     int m_id;            // +0x00 (message +0x10)
     int m_reserved;      // +0x04 (message +0x14)
-    NAV_VECTOR3 m_to;    // +0x08 (message +0x18)
+    GAME_VECTOR m_to;    // +0x08 (message +0x18)
     int unk_14;          // +0x14 (message +0x24)
-    NAV_VECTOR3 m_from;  // +0x18 (message +0x28)
+    GAME_VECTOR m_from;  // +0x18 (message +0x28)
 };
 
 struct NAV_MSG_CAMERA
@@ -255,7 +248,7 @@ struct NAV_MSG_CAMERA
             float m_z;  // +0x0C (message +0x1C)
         };
 
-        NAV_VECTOR3 m_pos;
+        GAME_VECTOR m_pos;
     };
 };
 
@@ -378,7 +371,7 @@ public:
     NAV_WAYPOINT m_waypoints[32];      // outer 0x0728A8 rel +0x0C1A0
     int m_waypointCount;               // outer 0x072C28 rel +0x0C520
     NAV_ROUTE_POINT m_routes[64];      // outer 0x072C2C rel +0x0C524
-    NAV_VECTOR3 m_waypointTarget;      // outer 0x072F2C .. 0x072F37
+    GAME_VECTOR m_waypointTarget;      // outer 0x072F2C .. 0x072F37
     COORDINATOR *m_coordinator;        // outer 0x072F38 rel +0x0C830
     int m_viewportId;                  // outer 0x072F3C rel +0x0C834
     int m_viewParam;                   // outer 0x072F40 rel +0x0C838
@@ -526,7 +519,7 @@ public:
             float m_camZ;  // outer 0x07F3AC rel +0x01214
         };
 
-        NAV_VECTOR3 m_camPos;
+        GAME_VECTOR m_camPos;
     };
     int m_targetMode;                           // outer 0x07F3B0 rel +0x01218
     int m_fantomCount;                          // outer 0x07F3B4 rel +0x0121C

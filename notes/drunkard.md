@@ -222,9 +222,9 @@ defines the complete 0x2333C object layout.
     the reference schedule (`lea edi` before `mov ecx,0x11` / `xor eax,eax`);
     the `memset` form scheduled `lea edi` after those setup instructions.
   - `ProcessMessage`: signed switch dispatch on `(int)head.type`, direct
-    `m_target` member accesses, `memset` zeroing of `unk_128`,
-    `GetBounds(m_target->m_animHandle, m_target->m_boundsB,
-    m_target->m_boundsA)`, typed cursor word reads, separate single-label
+    `m_target` member accesses, `memset` zeroing of `unk_128.v`,
+    `GetBounds(m_target->m_animHandle, m_target->m_boundsB.v,
+    m_target->m_boundsA.v)`, typed cursor word reads, separate single-label
     mode cases (`case 0x2380: m_mode = 1; break;` etc., which makes VC6 keep
     zero in `ecx` from the prologue through the `m_mode = 0` arm), `strcmp`
     against the frame-tag string literals, and the cursor tail

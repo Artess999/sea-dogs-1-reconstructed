@@ -245,18 +245,18 @@ byte CBoarding::LoadDecoration(PLAYER *RealPlayer, PLAYER *RivalPlayer, BRD_PRED
             return 0;
         }
 
-        pdef->m_leftPos[0] = 0.0f;
-        pdef->m_leftPos[1] = 0.0f;
-        pdef->m_leftPos[2] = 0.349999994f;
-        pdef->m_leftRot[0] = 0.0f;
-        pdef->m_leftRot[1] = 3.141592f;
-        pdef->m_leftRot[2] = 0.0f;
-        pdef->m_rightPos[0] = 0.0f;
-        pdef->m_rightPos[1] = 0.0f;
-        pdef->m_rightPos[2] = -0.349999994f;
-        pdef->m_rightRot[0] = 0.0f;
-        pdef->m_rightRot[1] = 0.0f;
-        pdef->m_rightRot[2] = 0.0f;
+        pdef->m_leftPos.x = 0.0f;
+        pdef->m_leftPos.y = 0.0f;
+        pdef->m_leftPos.z = 0.349999994f;
+        pdef->m_leftRot.x = 0.0f;
+        pdef->m_leftRot.y = 3.141592f;
+        pdef->m_leftRot.z = 0.0f;
+        pdef->m_rightPos.x = 0.0f;
+        pdef->m_rightPos.y = 0.0f;
+        pdef->m_rightPos.z = -0.349999994f;
+        pdef->m_rightRot.x = 0.0f;
+        pdef->m_rightRot.y = 0.0f;
+        pdef->m_rightRot.z = 0.0f;
 
         m_api->MoveEntityToEdge(m_id, 1);
 

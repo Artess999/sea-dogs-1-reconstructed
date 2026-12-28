@@ -2,6 +2,7 @@
 #define _GAME_DATA_H_
 
 #include "d_types.h"
+#include "game_vector.h"
 
 // Shared world record layouts for the game tables (ships.idf, cannons.idf,
 // nations.idf, islands_x.idf, officer.idf, items.idf, skills.idf).
@@ -105,9 +106,9 @@ struct GAME_TARGET
     byte unk_014[0xD0];
     float unk_E4;
     byte unk_0E8[0x28];
-    float m_boundsA[3];
-    float m_boundsB[3];
-    float unk_128[3];
+    GAME_VECTOR m_boundsA;
+    GAME_VECTOR m_boundsB;
+    GAME_VECTOR unk_128;
     float m_boundsRadius;
     byte unk_138[8];
     float m_x;

@@ -405,9 +405,9 @@ int CSOUND::SetSoundParam(unsigned int id, int type, int value)
                     memcpy(pc, pos, sizeof(pc));
                     for (int i = 0; i < 3; ++i)
                         m_sounds[soundIdx].m_subs[sub].m_pos[i] = pos[i];
-                    float dx = pc[0] - m_listenerPos[0];
-                    float dy = pc[1] - m_listenerPos[1];
-                    float dz = pc[2] - m_listenerPos[2];
+                    float dx = pc[0] - m_listenerPos.x;
+                    float dy = pc[1] - m_listenerPos.y;
+                    float dz = pc[2] - m_listenerPos.z;
                     float dist = sqrt(dz * dz + dy * dy + dx * dx);
                     int vol = m_sounds[soundIdx].m_subs[sub].m_volume;
                     if (dist >= 1.0f)
@@ -590,14 +590,14 @@ dword CSOUND::Execute(dword deltaTime)
         g_server.m_config.changeFlags &= ~2;
     }
 
-    if (m_listenerPos[0] != m_prevListenerPos[0] || m_listenerPos[1] != m_prevListenerPos[1]
-        || m_listenerPos[2] != m_prevListenerPos[2] || m_listenerDir[0] != m_prevListenerDir[0]
-        || m_listenerDir[1] != m_prevListenerDir[1] || m_listenerDir[2] != m_prevListenerDir[2])
+    if (m_listenerPos.x != m_prevListenerPos.x || m_listenerPos.y != m_prevListenerPos.y
+        || m_listenerPos.z != m_prevListenerPos.z || m_listenerDir.x != m_prevListenerDir.x
+        || m_listenerDir.y != m_prevListenerDir.y || m_listenerDir.z != m_prevListenerDir.z)
     {
-        m_prevListenerPos[0] = m_listenerPos[0];
-        m_prevListenerPos[1] = m_listenerPos[1];
-        m_prevListenerPos[2] = m_listenerPos[2];
-        memcpy(m_prevListenerDir, m_listenerDir, sizeof(m_listenerDir));
+        m_prevListenerPos.x = m_listenerPos.x;
+        m_prevListenerPos.y = m_listenerPos.y;
+        m_prevListenerPos.z = m_listenerPos.z;
+        memcpy(m_prevListenerDir.v, m_listenerDir.v, sizeof(m_listenerDir.v));
         for (int i = 0; i < m_soundCount; ++i)
         {
             for (int sub = 0; sub < 16; ++sub)

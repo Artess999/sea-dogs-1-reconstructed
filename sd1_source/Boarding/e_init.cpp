@@ -84,10 +84,10 @@ byte CBoarding::Init(PLAYER *RealPlayer, PLAYER *RivalPlayer)
         if (!m_hookLeft || !m_hookRight)
             return 0;
 
-        m_hookLeft->SetPosition(mansPos.m_leftPos[0], mansPos.m_leftPos[1], mansPos.m_leftPos[2]);
-        m_hookLeft->SetRotation(mansPos.m_leftRot[0], mansPos.m_leftRot[1], mansPos.m_leftRot[2]);
-        m_hookRight->SetPosition(mansPos.m_rightPos[0], mansPos.m_rightPos[1], mansPos.m_rightPos[2]);
-        m_hookRight->SetRotation(mansPos.m_rightRot[0], mansPos.m_rightRot[1], mansPos.m_rightRot[2]);
+        m_hookLeft->SetPosition(mansPos.m_leftPos.x, mansPos.m_leftPos.y, mansPos.m_leftPos.z);
+        m_hookLeft->SetRotation(mansPos.m_leftRot.x, mansPos.m_leftRot.y, mansPos.m_leftRot.z);
+        m_hookRight->SetPosition(mansPos.m_rightPos.x, mansPos.m_rightPos.y, mansPos.m_rightPos.z);
+        m_hookRight->SetRotation(mansPos.m_rightRot.x, mansPos.m_rightRot.y, mansPos.m_rightRot.z);
 
         m_texShadow1 = m_api->CreateEntityDefault(g_strShadow, 0, 0);
         (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 14, m_texShadow1, 0, g_strL, m_modelLeft);

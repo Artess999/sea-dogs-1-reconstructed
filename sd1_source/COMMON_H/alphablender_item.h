@@ -35,7 +35,7 @@ struct ALPHABLENDER_RECORD
     GAME_MATRIX *m_matrixA;                  // +0x04
     GAME_MATRIX *m_matrixB;                  // +0x08
     ALPHABLENDER_RECORD_VERTEX m_vertex[3];  // +0x0C .. +0x83
-    float m_origin[9];                       // +0x84 .. +0xA7
+    GAME_VECTOR m_origin[3];                 // +0x84 .. +0xA7
 };
 
 // One entry of the item's record array. 12 methods are virtual, the deleting

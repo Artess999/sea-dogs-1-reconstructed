@@ -60,9 +60,7 @@ public:
     dword m_active;                  // +0x084
     VAPI *m_api;                     // +0x088
     SERVICE *m_renderer;             // +0x08C
-    float m_sunX;                    // +0x090
-    float m_sunY;                    // +0x094
-    float m_sunZ;                    // +0x098
+    GAME_VECTOR m_sun;               // +0x090 .. +0x09B
     float m_sunAzimuth;              // +0x09C
     float m_sunElevation;            // +0x0A0
     float m_sunSize;                 // +0x0A4

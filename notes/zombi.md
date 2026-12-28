@@ -138,8 +138,9 @@ IDA left `sub_` names, so call operands align.
   `+23CFC`, `+23D00`, `+23D04`, `+23D08`, direction `+23D0C/+23D10`.
 - `ZOMBI_ENTITY_OBJ` model fields: `m_04 +4`, `m_flags +C`, `m_16 +10`,
   `m_B4[3] +B4` (spawn/landing anchor), `m_110/m_11C/m_128/m_134`, `x/y/z
-  +140/+144/+148`, `angle +150`; `ZOMBI_SCENE_OBJ` fields `x/y/z +18/+1C/+20`,
-  `angle +28`; `ZOMBI_LAND_SECTOR.m_5228` is a dword trace id.
+  +140/+144/+148`, `angle +150`; `ZOMBI_SCENE_OBJ` fields `pos` (`GAME_VECTOR`,
+  `x/y/z +18/+1C/+20`), `unk_24 +24`, `angle +28`; `ZOMBI_LAND_SECTOR.m_5228`
+  is a dword trace id.
 - `ZOMBI::ScanZombies` / `ScanMen` close at 100% when the forward distance
   temporary is materialized in memory through a `const float &` binding and
   `lateralOffset` stays in x87; this reproduces the reference `fstp`/`fld`

@@ -873,9 +873,9 @@ long ZOMBI::Realize(dword delta, long viewIndex)
     targetPair[0] = landSector->m_collisionId;
     targetPair[1] = 0xFFFFFFFF;
 
-    startPoint.x = sin(scene->angle) * 0.06 + scene->x;
-    startPoint.y = scene->y;
-    startPoint.z = cos(scene->angle) * 0.06 + scene->z;
+    startPoint.x = sin(scene->angle) * 0.06 + scene->pos.x;
+    startPoint.y = scene->pos.y;
+    startPoint.z = cos(scene->angle) * 0.06 + scene->pos.z;
 
     lowStart = startPoint;
     lowStart.y = 0.03f;

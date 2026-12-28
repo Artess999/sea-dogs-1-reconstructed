@@ -5,7 +5,7 @@
 GAME_ENTITY::GAME_ENTITY()
 {
     memset(&m_matrix, 0, sizeof(m_matrix));
-    memset(m_angles, 0, sizeof(m_angles));
+    memset(m_angles.v, 0, sizeof(m_angles.v));
     memset(m_bits, 0, sizeof(m_bits));
     m_active = 1;
     m_handle = -1;

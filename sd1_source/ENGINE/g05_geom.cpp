@@ -50,7 +50,7 @@ struct ENGINE_GEOM_SKIN
     dword m_unk_00;     // +0x00
     dword m_unk_04;     // +0x04
     dword m_unk_08;     // +0x08
-    float m_angles[3];  // +0x0C .. +0x17
+    GAME_VECTOR m_angles;  // +0x0C .. +0x17
     dword m_unk_18;     // +0x18
 };
 
@@ -76,12 +76,12 @@ static inline byte *GeomAfterSkins(byte *skins, int skinCount)
 
 static inline void NormalizeAngles(ENGINE_GEOM_SKIN *skin)
 {
-    float scaled0 = skin->m_angles[0] * 0.15915493667125702f;
-    skin->m_angles[0] = skin->m_angles[0] - (float)floor(scaled0) * 6.2831854820251465f;
-    float scaled1 = skin->m_angles[1] * 0.15915493667125702f;
-    skin->m_angles[1] = skin->m_angles[1] - (float)floor(scaled1) * 6.2831854820251465f;
-    float scaled2 = skin->m_angles[2] * 0.15915493667125702f;
-    skin->m_angles[2] = skin->m_angles[2] - (float)floor(scaled2) * 6.2831854820251465f;
+    float scaled0 = skin->m_angles.x * 0.15915493667125702f;
+    skin->m_angles.x = skin->m_angles.x - (float)floor(scaled0) * 6.2831854820251465f;
+    float scaled1 = skin->m_angles.y * 0.15915493667125702f;
+    skin->m_angles.y = skin->m_angles.y - (float)floor(scaled1) * 6.2831854820251465f;
+    float scaled2 = skin->m_angles.z * 0.15915493667125702f;
+    skin->m_angles.z = skin->m_angles.z - (float)floor(scaled2) * 6.2831854820251465f;
 }
 
 // 0x40ECD0: load a geometry resource into the cache.

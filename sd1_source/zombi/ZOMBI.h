@@ -44,9 +44,7 @@ struct ZOMBI_ENTITY_OBJ
 struct ZOMBI_SCENE_OBJ
 {
     byte pad_00[0x18];  // +0x00 .. +0x17
-    float x;            // +0x18
-    float y;            // +0x1C
-    float z;            // +0x20
+    GAME_VECTOR pos;    // +0x18 .. +0x23
     float unk_24;       // +0x24
     float angle;        // +0x28
 };

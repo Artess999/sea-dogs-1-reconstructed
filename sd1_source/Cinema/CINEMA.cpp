@@ -1394,12 +1394,12 @@ void CINEMA_FRAME::LoadModel(void *payload)
                        + (float)sqrt(boundsX * boundsX + boundsY * boundsY + boundsZ * boundsZ))
                       * 15.0f;
     memset(&model->unk_128, 0, sizeof(model->unk_128));
-    model->x = record.x;
-    model->y = record.y;
-    model->z = record.z;
-    model->m_rotX = record.rotX;
-    model->m_rotY = record.rotY;
-    model->m_rotZ = record.rotZ;
+    model->x = record.pos.x;
+    model->y = record.pos.y;
+    model->z = record.pos.z;
+    model->m_rotX = record.rot.x;
+    model->m_rotY = record.rot.y;
+    model->m_rotZ = record.rot.z;
 
     if (isVariantA)
     {

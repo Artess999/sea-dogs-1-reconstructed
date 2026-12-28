@@ -873,7 +873,7 @@ from the binary:
    so payload accesses use the reference shifted base; converted the
    `NAV_MSG_*` views to payload-relative structs.
 3. Rebuilt the data layouts used here: `RECT_F view` with
-   `m_viewBase`/`m_view` members; `NAV_WAYPOINT` uses POD `NAV_VECTOR3`
+   `m_viewBase`/`m_view` members; `NAV_WAYPOINT` uses POD `GAME_VECTOR`
    `m_from`/`m_to`; `NAV_SKY_EVENT::m_nations[2]` alias; `m_waypointTarget`
    copies field-wise to keep the POD ABI.
 4. Fixed reconstructed functional mismatches: the second coordinator
@@ -2329,7 +2329,7 @@ lifetime (frame `0x445bc`, `idf` at `[esp+0x4c]`, `islandIdf` at
 - Case 2004 copies `NAV_MSG_COMBAT::m_args` into `NAV_COMBAT_ARGS` and calls
   `UpdateGame(NAV_COMBAT_ARGS)` by value (new reference ABI symbol
   `?UpdateGame@NAVIGATOR@@QAEHUNAV_COMBAT_ARGS@@@Z`); `m_waypointTarget` is
-  POD `NAV_VECTOR3`; camera fields are copied through `NAV_VECTOR3`.
+  POD `GAME_VECTOR`; camera fields are copied through `GAME_VECTOR`.
 - Case 2034 copies the float payload through `memcpy` to reproduce the
   reference `mov/fld` sequence.
 - Case 2026 uses `goto target_found` for the target search so the found edge

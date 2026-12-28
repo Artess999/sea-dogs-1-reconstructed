@@ -374,9 +374,9 @@ dword FORT_CANNON::SpawnShot(CVECTOR pos, CVECTOR angles, dword extra)
     m_shots[m_shotCount].pos.y = m_matrix.m[1] * pos.x + m_matrix.m[5] * pos.y + m_matrix.m[9] * pos.z + m_matrix.m[13];
     m_shots[m_shotCount].pos.z =
         m_matrix.m[2] * pos.x + m_matrix.m[6] * pos.y + m_matrix.m[10] * pos.z + m_matrix.m[14];
-    m_shots[m_shotCount].m_pitch = m_angles[0] + angles.x;
-    m_shots[m_shotCount].m_yaw = m_angles[1] + angles.y;
-    m_shots[m_shotCount].m_roll = m_angles[2] + angles.z;
+    m_shots[m_shotCount].m_pitch = m_angles.x + angles.x;
+    m_shots[m_shotCount].m_yaw = m_angles.y + angles.y;
+    m_shots[m_shotCount].m_roll = m_angles.z + angles.z;
     m_shots[m_shotCount].m_yawSin = (float)sin(m_shots[m_shotCount].m_yaw);
     m_shots[m_shotCount].m_yawCos = (float)cos(m_shots[m_shotCount].m_yaw);
 

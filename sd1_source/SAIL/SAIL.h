@@ -48,10 +48,10 @@ struct SAIL_DESC
     dword m_key;         // +0x00
     dword m_type;        // +0x04
     float m_scale;       // +0x08
-    float m_cornerA[3];  // +0x0C .. +0x17
-    float m_cornerB[3];  // +0x18 .. +0x23
-    float m_cornerC[3];  // +0x24 .. +0x2F
-    float m_cornerD[3];  // +0x30 .. +0x3B
+    GAME_VECTOR m_cornerA;  // +0x0C .. +0x17
+    GAME_VECTOR m_cornerB;  // +0x18 .. +0x23
+    GAME_VECTOR m_cornerC;  // +0x24 .. +0x2F
+    GAME_VECTOR m_cornerD;  // +0x30 .. +0x3B
     int m_sectionCount;  // +0x3C
 };
 

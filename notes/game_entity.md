@@ -50,7 +50,7 @@ baseline copied to `baseline_phase4a/`:
 | +0x0C4 | `pad_0C4[0x20]` | |
 | +0x0E4 | `unk_E4` | `float` |
 | +0x0E8 | `pad_0E8[0x1C]` | |
-| +0x104 | `m_angles[3]` | `float[3]` orientation/view angles |
+| +0x104 | `m_angles` | `GAME_VECTOR` orientation/view angles (x/y/z, v[3], bits[3]) |
 | +0x110 | `m_boundsA` | `CVECTOR` bounds/offset vector |
 | +0x11C | `m_boundsB` | `CVECTOR` bounds/size vector |
 | +0x128 | `unk_128` | `CVECTOR` bounds tail |
@@ -103,8 +103,8 @@ added (it would shift slots).
 - **FLAG**: the mesh pointer is cast from `m_handle` (the former union slot);
   the size vector is `m_boundsB.v`; `m_radius` is the former +0x134 scalar.
 - **SEA**: the module's own derived `m_angles[7]` field keeps its name and
-  hides the base's `m_angles[3]` in derived methods; base method definitions
-  resolve to `GAME_ENTITY::m_angles`.
+  hides the base's `GAME_VECTOR m_angles` in derived methods; base method
+  definitions resolve to `GAME_ENTITY::m_angles`.
 - **Boarding**: the orbit-controller pointer is cast from the value block start;
   the obsolete local value-block union was removed. `m_owner` replaces the raw
   player pointer.

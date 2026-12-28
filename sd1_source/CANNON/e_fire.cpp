@@ -57,9 +57,9 @@ void CANNON::FireSingleCannon(long idx)
                          + m_matrix.m[14];
 
         CVECTOR axesRotation;
-        axesRotation.x = m_angles[0] + m_guns[idx].m_localRotation.x;
-        axesRotation.y = m_guns[idx].m_localRotation.y + m_angles[1];
-        axesRotation.z = m_angles[2] + m_guns[idx].m_localRotation.z;
+        axesRotation.x = m_angles.x + m_guns[idx].m_localRotation.x;
+        axesRotation.y = m_guns[idx].m_localRotation.y + m_angles.y;
+        axesRotation.z = m_angles.z + m_guns[idx].m_localRotation.z;
 
         CVECTOR gunAim = m_borts[m_guns[idx].m_bort].aim;
         float maximumRange = m_fireRangeMod * m_borts[m_guns[idx].m_bort].m_fireRange;
@@ -382,7 +382,7 @@ void CANNON::Fire()
             if (m_ship->m_profile.m_isPlayer == 1 && !didFire && m_manualAim)
             {
                 rawBearingAngle = BearingRaw(m_matrix.m[14], m_matrix.m[12], m_aimPointZ, m_aimPointX);
-                yaw = NormalizeAngleF(cameraObj->m_axisY - m_angles[1]);
+                yaw = NormalizeAngleF(cameraObj->m_axisY - m_angles.y);
                 bort = GetBortFromAngle(yaw);
                 if (m_gunReadyTimer <= 0 && bort >= 0 && m_borts[bort].m_reloadTimer > 0
                     && !m_soundService->IsSoundPlaying(g_strGnr_3))

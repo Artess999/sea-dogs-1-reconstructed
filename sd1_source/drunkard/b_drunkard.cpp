@@ -104,8 +104,8 @@ long DRUNKARD::ProcessMessage(LPBYTE pData)
                 m_target->m_animHandle = m_animObject;
                 m_target->flags |= 0x802;
                 m_target->m_boundsRadius =
-                    m_service->GetBounds(m_target->m_animHandle, m_target->m_boundsB, m_target->m_boundsA);
-                memset(m_target->unk_128, 0, sizeof(m_target->unk_128));
+                    m_service->GetBounds(m_target->m_animHandle, m_target->m_boundsB.v, m_target->m_boundsA.v);
+                memset(m_target->unk_128.v, 0, sizeof(m_target->unk_128.v));
                 m_target->m_x = 0.0f;
                 m_target->m_y = 0.0f;
                 m_target->m_z = 4.0f;

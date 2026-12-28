@@ -5,6 +5,7 @@
 #include "d_types.h"
 #include "camera.h"
 #include "cvector.h"
+#include "game_vector.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -65,12 +66,8 @@ struct CINEMA_RECORD
 struct CINEMA_MODEL_RECORD
 {
     char path[0x40];  // +0x00 .. +0x3F
-    float x;          // +0x40
-    float y;          // +0x44
-    float z;          // +0x48
-    float rotX;       // +0x4C
-    float rotY;       // +0x50
-    float rotZ;       // +0x54
+    GAME_VECTOR pos;  // +0x40 .. +0x4B
+    GAME_VECTOR rot;  // +0x4C .. +0x57
 };
 
 // Timeline file header (16 bytes).

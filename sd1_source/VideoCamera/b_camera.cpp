@@ -225,7 +225,7 @@ long VideoCamera::Execute(dword delta)
     desc.m_fov = m_zoom;
     m_api->UpdateCamera(0, &desc);
 
-    CVECTOR viewVec(m_angles[0], m_angles[1], m_angles[2]);
+    CVECTOR viewVec(m_angles.x, m_angles.y, m_angles.z);
     CVECTOR posVec(m_matrix.m[12], m_matrix.m[13], m_matrix.m[14]);
     m_soundService->SetSoundParams(posVec, viewVec);
 
@@ -642,7 +642,7 @@ long VideoCamera::ProcessMessage(dword msg, dword wparam, dword lparam)
                 {
                     dword eventId = (dword)(VAPI_SEND_EVENT_FOR_REPLY_OF(m_api))(
                         m_api, 14, 0, m_targetEntityId, g_fireFmt, m_id, m_matrix.m[12], m_matrix.m[13], m_matrix.m[14],
-                        -m_angles[0], m_angles[1], 8.0, 50.0);
+                        -m_angles.x, m_angles.y, 8.0, 50.0);
                     m_api->CreateEntityDefault(g_cannonball, -1, eventId);
                     return 0;
                 }

@@ -190,8 +190,8 @@ CRT library range).
   and all LoadActions name-table/field literals).
 - `.text` is -0x36 vs reference; accepted/analysis `.text` parity is exact
   (`0x7646`), and every module body is matched. The `GetBounds` call in
-  `Init` now uses the shared typed interface (`m_animHandle`, `m_boundsB`,
-  `m_boundsA`), which matches the reference pointer-argument call setup.
+  `Init` uses the shared typed interface (`m_animHandle`, `m_boundsB.v`,
+  `m_boundsA.v`), which matches the reference pointer-argument call setup.
 - Rich `LIB-DIFF` is the CRT/linker closure only: three module objects
   match `0x0b/8447`, the reference-only `0x0c1c7b` LNK entry and 3
   missing CRT product-10 objects account for the count diffs.

@@ -64,7 +64,7 @@ accepted/analysis parity.
   typed payload layout access).
 - Replaced unnamed arrays with typed/named fields: `CINEMA_TRACK_FRAME`
   (`x/y/z/rotX/rotY/rotZ/unk_18`), `CINEMA_MODEL_RECORD`
-  (`x/y/z/rotX/rotY/rotZ`), `CINEMA_MODEL_OBJ::m_110/m_11C` (`CVECTOR`),
+  (`path`, `pos`/`rot` `GAME_VECTOR`), `CINEMA_MODEL_OBJ::m_110/m_11C` (`CVECTOR`),
   and named/offset-commented `unk_XX` fields and padding arrays.
 - Added typed timeline/event payload structures: `CINEMA_HEADER`,
   `CINEMA_INT_PAYLOAD`, `CINEMA_FLOAT_PAYLOAD`, `CINEMA_ID_PAYLOAD`,

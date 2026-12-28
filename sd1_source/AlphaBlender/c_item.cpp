@@ -40,9 +40,9 @@ int ALPHABLENDER_ITEM::AddFrom(ALPHABLENDER_RECORD_DATA *data, dword count, dwor
         m_records[m_count + i].m_vertex[1] = data[i].m_vertex[1];
         m_records[m_count + i].m_vertex[2] = data[i].m_vertex[2];
 
-        memcpy(&m_records[m_count + i].m_origin[0], &m_records[m_count + i].m_vertex[0].x, 3 * sizeof(float));
-        memcpy(&m_records[m_count + i].m_origin[3], &m_records[m_count + i].m_vertex[1].x, 3 * sizeof(float));
-        memcpy(&m_records[m_count + i].m_origin[6], &m_records[m_count + i].m_vertex[2].x, 3 * sizeof(float));
+        memcpy(&m_records[m_count + i].m_origin[0].x, &m_records[m_count + i].m_vertex[0].x, 3 * sizeof(float));
+        memcpy(&m_records[m_count + i].m_origin[1].x, &m_records[m_count + i].m_vertex[1].x, 3 * sizeof(float));
+        memcpy(&m_records[m_count + i].m_origin[2].x, &m_records[m_count + i].m_vertex[2].x, 3 * sizeof(float));
 
         m_records[m_count + i].m_id = id;
         m_records[m_count + i].m_matrixA = m_matrix;
@@ -95,9 +95,9 @@ void ALPHABLENDER_ITEM::AddSegment(dword geoID, dword index, char checkGeometry)
         CopyRecordVertex(&((Vertex3DF *)vertices)[((word *)indices)[3 * i + 1]], &m_records[m_count + i].m_vertex[1]);
         CopyRecordVertex(&((Vertex3DF *)vertices)[((word *)indices)[3 * i + 2]], &m_records[m_count + i].m_vertex[2]);
 
-        memcpy(&m_records[m_count + i].m_origin[0], &m_records[m_count + i].m_vertex[0].x, 3 * sizeof(float));
-        memcpy(&m_records[m_count + i].m_origin[3], &m_records[m_count + i].m_vertex[1].x, 3 * sizeof(float));
-        memcpy(&m_records[m_count + i].m_origin[6], &m_records[m_count + i].m_vertex[2].x, 3 * sizeof(float));
+        memcpy(&m_records[m_count + i].m_origin[0].x, &m_records[m_count + i].m_vertex[0].x, 3 * sizeof(float));
+        memcpy(&m_records[m_count + i].m_origin[1].x, &m_records[m_count + i].m_vertex[1].x, 3 * sizeof(float));
+        memcpy(&m_records[m_count + i].m_origin[2].x, &m_records[m_count + i].m_vertex[2].x, 3 * sizeof(float));
 
         m_records[m_count + i].m_id = segment->m_modelId;
         m_records[m_count + i].m_matrixA = m_matrix;
@@ -186,53 +186,53 @@ void ALPHABLENDER_ITEM::SetMatrix(GAME_MATRIX *matrix)
 
 void ALPHABLENDER_ITEM::ComputeBounds()
 {
-    float minX = m_records[0].m_origin[0];
-    float maxX = m_records[0].m_origin[0];
-    float minY = m_records[0].m_origin[1];
-    float maxY = m_records[0].m_origin[1];
-    float minZ = m_records[0].m_origin[2];
-    float maxZ = m_records[0].m_origin[2];
+    float minX = m_records[0].m_origin[0].x;
+    float maxX = m_records[0].m_origin[0].x;
+    float minY = m_records[0].m_origin[0].y;
+    float maxY = m_records[0].m_origin[0].y;
+    float minZ = m_records[0].m_origin[0].z;
+    float maxZ = m_records[0].m_origin[0].z;
 
     for (dword i = 0; i < m_count; ++i)
     {
-        if (minX > m_records[i].m_origin[0])
-            minX = m_records[i].m_origin[0];
-        if (minX > m_records[i].m_origin[3])
-            minX = m_records[i].m_origin[3];
-        if (minX > m_records[i].m_origin[6])
-            minX = m_records[i].m_origin[6];
-        if (maxX < m_records[i].m_origin[0])
-            maxX = m_records[i].m_origin[0];
-        if (maxX < m_records[i].m_origin[3])
-            maxX = m_records[i].m_origin[3];
-        if (maxX < m_records[i].m_origin[6])
-            maxX = m_records[i].m_origin[6];
+        if (minX > m_records[i].m_origin[0].x)
+            minX = m_records[i].m_origin[0].x;
+        if (minX > m_records[i].m_origin[1].x)
+            minX = m_records[i].m_origin[1].x;
+        if (minX > m_records[i].m_origin[2].x)
+            minX = m_records[i].m_origin[2].x;
+        if (maxX < m_records[i].m_origin[0].x)
+            maxX = m_records[i].m_origin[0].x;
+        if (maxX < m_records[i].m_origin[1].x)
+            maxX = m_records[i].m_origin[1].x;
+        if (maxX < m_records[i].m_origin[2].x)
+            maxX = m_records[i].m_origin[2].x;
 
-        if (minY > m_records[i].m_origin[1])
-            minY = m_records[i].m_origin[1];
-        if (minY > m_records[i].m_origin[4])
-            minY = m_records[i].m_origin[4];
-        if (minY > m_records[i].m_origin[7])
-            minY = m_records[i].m_origin[7];
-        if (maxY < m_records[i].m_origin[1])
-            maxY = m_records[i].m_origin[1];
-        if (maxY < m_records[i].m_origin[4])
-            maxY = m_records[i].m_origin[4];
-        if (maxY < m_records[i].m_origin[7])
-            maxY = m_records[i].m_origin[7];
+        if (minY > m_records[i].m_origin[0].y)
+            minY = m_records[i].m_origin[0].y;
+        if (minY > m_records[i].m_origin[1].y)
+            minY = m_records[i].m_origin[1].y;
+        if (minY > m_records[i].m_origin[2].y)
+            minY = m_records[i].m_origin[2].y;
+        if (maxY < m_records[i].m_origin[0].y)
+            maxY = m_records[i].m_origin[0].y;
+        if (maxY < m_records[i].m_origin[1].y)
+            maxY = m_records[i].m_origin[1].y;
+        if (maxY < m_records[i].m_origin[2].y)
+            maxY = m_records[i].m_origin[2].y;
 
-        if (minZ > m_records[i].m_origin[2])
-            minZ = m_records[i].m_origin[2];
-        if (minZ > m_records[i].m_origin[5])
-            minZ = m_records[i].m_origin[5];
-        if (minZ > m_records[i].m_origin[8])
-            minZ = m_records[i].m_origin[8];
-        if (maxZ < m_records[i].m_origin[2])
-            maxZ = m_records[i].m_origin[2];
-        if (maxZ < m_records[i].m_origin[5])
-            maxZ = m_records[i].m_origin[5];
-        if (maxZ < m_records[i].m_origin[8])
-            maxZ = m_records[i].m_origin[8];
+        if (minZ > m_records[i].m_origin[0].z)
+            minZ = m_records[i].m_origin[0].z;
+        if (minZ > m_records[i].m_origin[1].z)
+            minZ = m_records[i].m_origin[1].z;
+        if (minZ > m_records[i].m_origin[2].z)
+            minZ = m_records[i].m_origin[2].z;
+        if (maxZ < m_records[i].m_origin[0].z)
+            maxZ = m_records[i].m_origin[0].z;
+        if (maxZ < m_records[i].m_origin[1].z)
+            maxZ = m_records[i].m_origin[1].z;
+        if (maxZ < m_records[i].m_origin[2].z)
+            maxZ = m_records[i].m_origin[2].z;
     }
 
     m_boundsValid = 1;

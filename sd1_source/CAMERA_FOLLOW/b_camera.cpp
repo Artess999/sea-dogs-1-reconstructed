@@ -153,7 +153,7 @@ long Camera::Execute(dword time)
         m_api->UpdateCamera(0, &viewDesc);
 
         m_soundService->SetSoundParams(CVECTOR(m_matrix.m[12], m_matrix.m[13], m_matrix.m[14]),
-                                       CVECTOR(m_angles[0], m_angles[1], m_angles[2]));
+                                       CVECTOR(m_angles.x, m_angles.y, m_angles.z));
 
         if (m_lookMode)
         {
@@ -568,7 +568,7 @@ long Camera::ProcessMessage(dword Msg, dword wParam, dword lParam)
                 dword ballisticId = m_api->CreateEntityDefault(g_strBallistic, 0x21, 0);
                 (VAPI_SEND_MESSAGE_OF((VAPI_DISPATCH_OBJECT *)m_api))(
                     m_api, 0xE, ballisticId, m_id, g_strFireFormat, m_linkId, m_matrix.m[12], m_matrix.m[13],
-                    m_matrix.m[14], -m_angles[0], m_angles[1], 8.0, 50.0);
+                    m_matrix.m[14], -m_angles.x, m_angles.y, 8.0, 50.0);
             }
         }
 
@@ -652,7 +652,7 @@ long Camera::ProcessMessage(dword Msg, dword wParam, dword lParam)
                     m_targetId = m_lastTargetId;
                     if (m_lookMode)
                     {
-                        m_dir.y = m_angles[1];
+                        m_dir.y = m_angles.y;
                         m_dir.z = 0.0f;
                         m_lookMode = 0;
                         if (m_targetMarkerId > 0)

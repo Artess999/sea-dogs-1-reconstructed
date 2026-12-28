@@ -12,7 +12,7 @@ float g_waveBase = 13.0f;
 GAME_ENTITY::GAME_ENTITY()
 {
     memset(&m_matrix, 0, sizeof(m_matrix));
-    memset(m_angles, 0, sizeof(m_angles));
+    memset(m_angles.v, 0, sizeof(m_angles.v));
     memset(m_value, 0, sizeof(m_value));
     m_active = 1;
     m_handle = -1;
@@ -459,7 +459,7 @@ int FLAG::Render(dword timeAccum, dword viewIndex)
         FLAG_VEC4 offsetB(0.0, 0.0, 0.0, 0.0);
         FLAG_VEC4 widthDir(0.0, (double)m_width, 0.0, 0.0);
 
-        double angle = (double)m_angles[1] - m_angleOffset;
+        double angle = (double)m_angles.y - m_angleOffset;
         FLAG_VEC4 ribbonDir(cos(angle), (m_waveValue - 20.0f) * 0.045, sin(angle), 0.0);
         double dirLength = sqrt(ribbonDir.y * ribbonDir.y + ribbonDir.z * ribbonDir.z + ribbonDir.x * ribbonDir.x);
         ribbonDir.x /= dirLength;
@@ -584,7 +584,7 @@ int FLAG::Render(dword timeAccum, dword viewIndex)
     float angleStep = (float)(6.2831 / (double)m_segments);
     FLAG_VEC4 originPoint(0.0, 0.0, 0.0, 1.0);
 
-    double angle = (double)m_angles[1] - m_angleOffset;
+    double angle = (double)m_angles.y - m_angleOffset;
     FLAG_VEC4 ribbonDir(cos(angle), (m_waveValue - 20.0f) * 0.045, sin(angle), 0.0);
     double dirLength = sqrt(ribbonDir.x * ribbonDir.x + ribbonDir.y * ribbonDir.y + ribbonDir.z * ribbonDir.z);
     ribbonDir.x /= dirLength;

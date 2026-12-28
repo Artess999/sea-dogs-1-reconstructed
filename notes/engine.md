@@ -1864,7 +1864,7 @@ differences are compiler tie-breaks and implementation-detail residues.
   `m_musicFadeRemaining -= deltaTime` updates (no temporaries), a
   function-scope `DWORD status` reused by both `GetStatus` sites, one `int i`
   shared by the two loops in the sound config block, direct `m_sounds[i]`
-  indexing, `memcpy` for the three-float listener direction copy, and
+  indexing, `memcpy` for the `GAME_VECTOR` listener direction copy, and
   `(mode == 0) & 1` in the listener condition reproduce the reference
   instruction stream and stack-slot layout instruction-for-instruction.
 - Naming recheck: the canonical symbol `?Execute@CSOUND@@QAEKK@Z` confirms the
@@ -2069,11 +2069,11 @@ inline `__asm` blocks in four ENGINE bodies.
   exit check.
 - Source shape matching VC6: the rotation matrix is computed in column order
   (`m00`, `m10`, `m20`, `m01`, `m11`, `m21`, `m02`, `m12`, `m22`), corners and
-  rotation rows use a POD `CollisionVector`/`MakeCollisionVector` assignment
+  rotation rows use a POD `GAME_VECTOR`/`MakeCollisionVector` assignment
   so the reference stack vector temporaries and copy ordering are reproduced,
   and the distance check copies `obj->m_position` through a local
-  `CollisionVector` before subtracting `origin`. `CollisionQueryState`'s
-  corner/rotation-row members are now `CollisionVector` (layout-preserving,
+  `GAME_VECTOR` before subtracting `origin`. `CollisionQueryState`'s
+  corner/rotation-row members are `GAME_VECTOR` (layout-preserving,
   with the existing padding fields; no dynamic initializer added). The
   final return uses an explicit zero-count guard before returning the hit
   buffer, reproducing the reference `mov [outCount],eax` / `neg eax` /

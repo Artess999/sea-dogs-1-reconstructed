@@ -119,10 +119,10 @@ public:
 
     int m_activePrimary;         // +0x4690
     int m_activeBuffers;         // +0x4694
-    float m_listenerPos[3];      // +0x4698
-    float m_prevListenerPos[3];  // +0x46A4
-    float m_listenerDir[3];      // +0x46B0
-    float m_prevListenerDir[3];  // +0x46BC
+    GAME_VECTOR m_listenerPos;   // +0x4698 .. +0x46A3
+    GAME_VECTOR m_prevListenerPos;  // +0x46A4 .. +0x46AF
+    GAME_VECTOR m_listenerDir;      // +0x46B0 .. +0x46BB
+    GAME_VECTOR m_prevListenerDir;  // +0x46BC .. +0x46C7
     G03_SUBSOUND m_defaultSub;   // +0x46C8
     int m_musicVolume;           // +0x46E0
     int m_soundVolume;           // +0x46E4

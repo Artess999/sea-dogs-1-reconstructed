@@ -53,7 +53,7 @@ static __inline void TransformRecordVertex(ALPHABLENDER_RECORD_VERTEX *outVertex
 static __inline void TransformRecordVertexCached(ALPHABLENDER_RECORD *record, int vertex, const float *matrix)
 {
     ALPHABLENDER_RECORD_VERTEX *outVertex = &record->m_vertex[vertex];
-    const float *origin = &record->m_origin[3 * vertex];
+    const float *origin = &record->m_origin[vertex].x;
     outVertex->x = origin[1] * matrix[4] + origin[2] * matrix[8] + origin[0] * matrix[0] + matrix[12];
     outVertex->y = origin[1] * matrix[5] + origin[0] * matrix[1] + origin[2] * matrix[9] + matrix[13];
     outVertex->z = origin[1] * matrix[6] + origin[0] * matrix[2] + origin[2] * matrix[10] + matrix[14];
@@ -74,9 +74,9 @@ void ALPHABLENDER_RENDER_MANAGER::AddRecord(ALPHABLENDER_RECORD *record)
         GAME_MATRIX *matrixB = record->m_matrixB;
         if (!matrixB)
         {
-            TransformRecordVertex(&record->m_vertex[0], record->m_origin, record->m_matrixA->m);
-            TransformRecordVertex(&record->m_vertex[1], record->m_origin + 3, record->m_matrixA->m);
-            TransformRecordVertex(&record->m_vertex[2], record->m_origin + 6, record->m_matrixA->m);
+            TransformRecordVertex(&record->m_vertex[0], record->m_origin[0].v, record->m_matrixA->m);
+            TransformRecordVertex(&record->m_vertex[1], record->m_origin[1].v, record->m_matrixA->m);
+            TransformRecordVertex(&record->m_vertex[2], record->m_origin[2].v, record->m_matrixA->m);
         }
         else
         {

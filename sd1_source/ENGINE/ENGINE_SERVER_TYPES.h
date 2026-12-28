@@ -939,13 +939,9 @@ struct G04_RENDER_SLOT
 
 struct G04_KEYFRAME
 {
-    float m_posX;    // +0x00
-    float m_posY;    // +0x04
-    float m_posZ;    // +0x08
-    float m_rotX;    // +0x0C
-    float m_rotY;    // +0x10
-    float m_rotZ;    // +0x14
-    float m_unk_18;  // +0x18
+    GAME_VECTOR m_pos;  // +0x00 .. +0x0B
+    GAME_VECTOR m_rot;  // +0x0C .. +0x17
+    float m_unk_18;     // +0x18
 };
 
 struct G04_TRACK
@@ -1280,22 +1276,15 @@ struct CollisionHit
     dword m_faceIndex;  // +0x04
 };
 
-struct CollisionVector
-{
-    float x;
-    float y;
-    float z;
-};
-
 struct CollisionQueryState
 {
     float m_origin[3];             // +0x000
     byte m_pad_0C[0x0C];           // +0x00C
-    CollisionVector m_corner0;     // +0x018
+    GAME_VECTOR m_corner0;         // +0x018
     byte m_pad_24[4];              // +0x024
-    CollisionVector m_corner1;     // +0x028
+    GAME_VECTOR m_corner1;         // +0x028
     byte m_pad_34[4];              // +0x034
-    CollisionVector m_corner2;     // +0x038
+    GAME_VECTOR m_corner2;         // +0x038
     byte m_pad_44[0x20];           // +0x044
     int m_scanStart;               // +0x064
     float m_slabWidth[3];          // +0x068
@@ -1308,11 +1297,11 @@ struct CollisionQueryState
     byte m_pad_AC[0x0C];           // +0x0AC
     float m_transformedOrigin[3];  // +0x0B8
     float m_tolerance;             // +0x0C4
-    CollisionVector m_rotRow0;     // +0x0C8
+    GAME_VECTOR m_rotRow0;         // +0x0C8
     byte m_pad_D4[4];              // +0x0D4
-    CollisionVector m_rotRow1;     // +0x0D8
+    GAME_VECTOR m_rotRow1;         // +0x0D8
     byte m_pad_E4[4];              // +0x0E4
-    CollisionVector m_rotRow2;     // +0x0E8
+    GAME_VECTOR m_rotRow2;         // +0x0E8
     byte m_pad_F4[4];              // +0x0F4
     CollisionHit m_hits[0x400];    // +0x0F8 .. +0x20F7
     byte m_pad_20F8[4];            // +0x20F8

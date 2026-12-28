@@ -47,12 +47,12 @@ SAIL_CLOTH::SAIL_CLOTH(SAIL_DESC *desc, int normalColor, int blockedColor)
 {
     m_normalColor = (dword)normalColor;
     m_blockedColor = (dword)blockedColor;
-    float vx = desc->m_cornerA[0] - desc->m_cornerB[0];
-    float vy = desc->m_cornerA[1] - desc->m_cornerB[1];
-    float vz = desc->m_cornerA[2] - desc->m_cornerB[2];
-    float wx = desc->m_cornerC[0] - desc->m_cornerB[0];
-    float wy = desc->m_cornerC[1] - desc->m_cornerB[1];
-    float wz = desc->m_cornerC[2] - desc->m_cornerB[2];
+    float vx = desc->m_cornerA.x - desc->m_cornerB.x;
+    float vy = desc->m_cornerA.y - desc->m_cornerB.y;
+    float vz = desc->m_cornerA.z - desc->m_cornerB.z;
+    float wx = desc->m_cornerC.x - desc->m_cornerB.x;
+    float wy = desc->m_cornerC.y - desc->m_cornerB.y;
+    float wz = desc->m_cornerC.z - desc->m_cornerB.z;
     m_level = 0;
     m_render = 0;
     m_windForceBias = 0.0f;
@@ -175,16 +175,16 @@ void SAIL_MESH::BuildVertex(unsigned int gx, unsigned int gy, int index, SAIL_DE
     float xFalloff = 0.25f - (curveX - 0.5f) * (curveX - 0.5f);
     float curveY = (1.0f - xFalloff * 0.4f) * normY;
     int renderIndex = gx + gy * 5;
-    float xValue = ((1.0f - curveY) * desc->m_cornerB[0] + curveY * desc->m_cornerC[0]) * curveX
-                   + ((1.0f - curveY) * desc->m_cornerA[0] + curveY * desc->m_cornerD[0]) * (1.0f - curveX);
+    float xValue = ((1.0f - curveY) * desc->m_cornerB.x + curveY * desc->m_cornerC.x) * curveX
+                   + ((1.0f - curveY) * desc->m_cornerA.x + curveY * desc->m_cornerD.x) * (1.0f - curveX);
     vertex->x = xValue;
     m_render[renderIndex].baseX = vertex->x;
-    float yValue = ((1.0f - curveY) * desc->m_cornerB[1] + curveY * desc->m_cornerC[1]) * curveX
-                   + ((1.0f - curveY) * desc->m_cornerA[1] + curveY * desc->m_cornerD[1]) * (1.0f - curveX);
+    float yValue = ((1.0f - curveY) * desc->m_cornerB.y + curveY * desc->m_cornerC.y) * curveX
+                   + ((1.0f - curveY) * desc->m_cornerA.y + curveY * desc->m_cornerD.y) * (1.0f - curveX);
     vertex->y = yValue;
     m_render[renderIndex].baseY = vertex->y;
-    float zValue = ((1.0f - curveY) * desc->m_cornerB[2] + curveY * desc->m_cornerC[2]) * curveX
-                   + ((1.0f - curveY) * desc->m_cornerA[2] + curveY * desc->m_cornerD[2]) * (1.0f - curveX);
+    float zValue = ((1.0f - curveY) * desc->m_cornerB.z + curveY * desc->m_cornerC.z) * curveX
+                   + ((1.0f - curveY) * desc->m_cornerA.z + curveY * desc->m_cornerD.z) * (1.0f - curveX);
     vertex->z = zValue;
     m_render[renderIndex].baseZ = vertex->z;
     float shadeInput = xFalloff * 4.0f;
@@ -214,12 +214,12 @@ SAIL_MESH::SAIL_MESH(SAIL_DESC *desc, int normalColor, int blockedColor) : SAIL_
 {
     m_render = AlignRenderStorage(m_renderStorage);
     memset(m_render, 0, 25 * sizeof(SAIL_RENDER_VERTEX));
-    m_invLengthAB = 1.0f / (float)sqrt(EdgeLengthSquared(desc->m_cornerA, desc->m_cornerB));
+    m_invLengthAB = 1.0f / (float)sqrt(EdgeLengthSquared(desc->m_cornerA.v, desc->m_cornerB.v));
     m_verts = m_vertices;
     m_faces32 = m_faces32Data;
     m_faces8 = m_faces8Data;
     m_faces2 = m_faces2Data;
-    m_invLengthAC = 1.0f / (float)sqrt(EdgeLengthSquared(desc->m_cornerA, desc->m_cornerC));
+    m_invLengthAC = 1.0f / (float)sqrt(EdgeLengthSquared(desc->m_cornerA.v, desc->m_cornerC.v));
 
     BuildVertex(0, 0, 0, desc);
     BuildVertex(4, 0, 1, desc);
@@ -780,15 +780,15 @@ void SAIL_MESH_LOD1::BuildVertex(unsigned int gx, unsigned int gy, int renderInd
     if (blendB > 1.0f)
         blendB = 1.0f;
     float invBlendA = 1.0f - blendA;
-    float cornerAx = invBlendA * desc->m_cornerA[0];
-    float edgeABx = blendA * desc->m_cornerB[0] + cornerAx;
-    float cornerCx = blendA * desc->m_cornerC[0] + cornerAx;
-    float cornerAy = invBlendA * desc->m_cornerA[1];
-    float edgeABy = blendA * desc->m_cornerB[1] + cornerAy;
-    float cornerCy = blendA * desc->m_cornerC[1] + cornerAy;
-    float cornerAz = invBlendA * desc->m_cornerA[2];
-    float edgeABz = blendA * desc->m_cornerB[2] + cornerAz;
-    float cornerCz = blendA * desc->m_cornerC[2] + cornerAz;
+    float cornerAx = invBlendA * desc->m_cornerA.x;
+    float edgeABx = blendA * desc->m_cornerB.x + cornerAx;
+    float cornerCx = blendA * desc->m_cornerC.x + cornerAx;
+    float cornerAy = invBlendA * desc->m_cornerA.y;
+    float edgeABy = blendA * desc->m_cornerB.y + cornerAy;
+    float cornerCy = blendA * desc->m_cornerC.y + cornerAy;
+    float cornerAz = invBlendA * desc->m_cornerA.z;
+    float edgeABz = blendA * desc->m_cornerB.z + cornerAz;
+    float cornerCz = blendA * desc->m_cornerC.z + cornerAz;
     float edgeFactor = (0.25f - (blendB - 0.7f) * (blendB - 0.7f)) * 4.0f;
     if (edgeFactor < 0.0f)
         edgeFactor = 0.0f;
@@ -826,15 +826,15 @@ void SAIL_MESH_LOD1::CalcTargetPos(unsigned int gx, unsigned int gy, int index, 
     if (gy != 0)
         rowRatio = 1.0f - (float)gx / (float)gy;
     float invNormY = 1.0f - normY;
-    float cornerAx = invNormY * desc->m_cornerA[0];
-    float edgeABx = normY * desc->m_cornerB[0] + cornerAx;
-    float cornerAy = invNormY * desc->m_cornerA[1];
-    float edgeABy = normY * desc->m_cornerB[1] + cornerAy;
-    float cornerAz = invNormY * desc->m_cornerA[2];
-    float edgeABz = normY * desc->m_cornerB[2] + cornerAz;
-    m_target[index][0] = ((normY * desc->m_cornerD[0] + cornerAx) - edgeABx) * rowRatio + edgeABx;
-    m_target[index][1] = ((normY * desc->m_cornerD[1] + cornerAy) - edgeABy) * rowRatio + edgeABy;
-    m_target[index][2] = ((normY * desc->m_cornerD[2] + cornerAz) - edgeABz) * rowRatio + edgeABz;
+    float cornerAx = invNormY * desc->m_cornerA.x;
+    float edgeABx = normY * desc->m_cornerB.x + cornerAx;
+    float cornerAy = invNormY * desc->m_cornerA.y;
+    float edgeABy = normY * desc->m_cornerB.y + cornerAy;
+    float cornerAz = invNormY * desc->m_cornerA.z;
+    float edgeABz = normY * desc->m_cornerB.z + cornerAz;
+    m_target[index][0] = ((normY * desc->m_cornerD.x + cornerAx) - edgeABx) * rowRatio + edgeABx;
+    m_target[index][1] = ((normY * desc->m_cornerD.y + cornerAy) - edgeABy) * rowRatio + edgeABy;
+    m_target[index][2] = ((normY * desc->m_cornerD.z + cornerAz) - edgeABz) * rowRatio + edgeABz;
 }
 
 SAIL_MESH_LOD1::SAIL_MESH_LOD1(SAIL_DESC *desc, int normalColor, int blockedColor)
@@ -845,12 +845,12 @@ SAIL_MESH_LOD1::SAIL_MESH_LOD1(SAIL_DESC *desc, int normalColor, int blockedColo
     m_normalX = -m_normalX;
     m_normalY = -m_normalY;
     m_normalZ = -m_normalZ;
-    float edgeCBZ = (desc->m_cornerC[2] - desc->m_cornerB[2]);
-    float edgeCBY = (desc->m_cornerC[1] - desc->m_cornerB[1]);
-    float edgeCBX = (desc->m_cornerC[0] - desc->m_cornerB[0]);
-    float edgeABZ = (desc->m_cornerA[2] - desc->m_cornerB[2]);
-    float edgeABY = (desc->m_cornerA[1] - desc->m_cornerB[1]);
-    float edgeABX = (desc->m_cornerA[0] - desc->m_cornerB[0]);
+    float edgeCBZ = (desc->m_cornerC.z - desc->m_cornerB.z);
+    float edgeCBY = (desc->m_cornerC.y - desc->m_cornerB.y);
+    float edgeCBX = (desc->m_cornerC.x - desc->m_cornerB.x);
+    float edgeABZ = (desc->m_cornerA.z - desc->m_cornerB.z);
+    float edgeABY = (desc->m_cornerA.y - desc->m_cornerB.y);
+    float edgeABX = (desc->m_cornerA.x - desc->m_cornerB.x);
     m_verts = m_vertices;
     m_faces32 = m_faces16Data;
     m_faces8 = m_faces4Data;

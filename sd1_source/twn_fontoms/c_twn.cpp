@@ -63,10 +63,10 @@ BOOL TWN_FONTOMS::Init(void *api)
                     m_target->m_animHandle = m_animHandle;
                     m_target->flags |= 0x802;
                     m_target->m_boundsRadius =
-                        m_meshService->GetBounds(m_target->m_animHandle, m_target->m_boundsB, m_target->m_boundsA);
+                        m_meshService->GetBounds(m_target->m_animHandle, m_target->m_boundsB.v, m_target->m_boundsA.v);
 
                     m_timer = 0;
-                    memset(m_target->unk_128, 0, sizeof(m_target->unk_128));
+                    memset(m_target->unk_128.v, 0, sizeof(m_target->unk_128.v));
                     m_target->m_x = 0.0f;
                     m_target->m_y = 0.0f;
                     m_target->m_z = 0.0f;

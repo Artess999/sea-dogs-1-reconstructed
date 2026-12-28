@@ -128,7 +128,7 @@ long TARGET::Realize(dword delta, long viewIndex)
     {
         ((TARGET_MATRIX *)&m_matrix)
             ->Build(cameraEntity->m_matrix.m[12], cameraEntity->m_matrix.m[13], cameraEntity->m_matrix.m[14],
-                    cameraEntity->m_angles[0], cameraEntity->m_angles[1], cameraEntity->m_angles[2], 1.0f);
+                    cameraEntity->m_angles.x, cameraEntity->m_angles.y, cameraEntity->m_angles.z, 1.0f);
         m_matrix.m[12] += m_matrix.m[8] * 1.8f;
         m_matrix.m[13] += m_matrix.m[9] * 1.8f;
         m_matrix.m[14] += m_matrix.m[10] * 1.8f;

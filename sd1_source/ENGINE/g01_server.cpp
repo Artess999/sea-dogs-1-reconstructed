@@ -25,9 +25,9 @@ CSOUND::CSOUND()  // 0x422bf0
     m_graph = 0;
     m_musicLoop = 0;
     m_musicActive = 0;
-    m_listenerPos[0] = 0.0f;
-    m_listenerPos[1] = 0.0f;
-    m_listenerPos[2] = 0.0f;
+    m_listenerPos.x = 0.0f;
+    m_listenerPos.y = 0.0f;
+    m_listenerPos.z = 0.0f;
     m_musicFadeRemaining = 0;
     m_timeAccum = 0;
     m_musicFading = 0;

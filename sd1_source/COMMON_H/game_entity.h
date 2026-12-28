@@ -48,7 +48,7 @@ public:
     byte pad_0C4[0x20];    // +0x0C4 .. +0x0E3
     float unk_E4;          // +0x0E4
     byte pad_0E8[0x1C];    // +0x0E8 .. +0x103
-    float m_angles[3];     // +0x104 .. +0x10F orientation / view angles
+    GAME_VECTOR m_angles;  // +0x104 .. +0x10F orientation / view angles
     CVECTOR m_boundsA;     // +0x110 .. +0x11B bounds vector A (min / offset)
     CVECTOR m_boundsB;     // +0x11C .. +0x127 bounds vector B (max / size)
     CVECTOR unk_128;       // +0x128 .. +0x133 bounds vector tail

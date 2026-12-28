@@ -17,9 +17,9 @@ extern SERVER g_server;  // 0x77DD28 (G01)
 // Global collision query workspace (reference 0x439E20).
 CollisionQueryState g_collisionQuery;
 
-static inline CollisionVector MakeCollisionVector(float x, float y, float z)
+static inline GAME_VECTOR MakeCollisionVector(float x, float y, float z)
 {
-    CollisionVector result = {x, y, z};
+    GAME_VECTOR result = {x, y, z};
     return result;
 }
 
@@ -466,7 +466,7 @@ void *CollisionWorld::Query(int layerHandle, float *origin, float *angles, float
             int handle = *handleCursor;
             LAYER *layer = g_server.m_layerPtrs[layerIndex];
             CollisionObject *obj = (CollisionObject *)layer->GetEntity(handle);
-            CollisionVector pos = MakeCollisionVector(obj->m_position[0], obj->m_position[1], obj->m_position[2]);
+            GAME_VECTOR pos = MakeCollisionVector(obj->m_position[0], obj->m_position[1], obj->m_position[2]);
             float ddx = pos.x - origin[0];
             float ddy = pos.y - origin[1];
             float ddz = pos.z - origin[2];
@@ -544,7 +544,7 @@ void *CollisionWorld::Query(int layerHandle, float *origin, float *angles, float
                     continue;
             }
 
-            CollisionVector pos = MakeCollisionVector(obj->m_position[0], obj->m_position[1], obj->m_position[2]);
+            GAME_VECTOR pos = MakeCollisionVector(obj->m_position[0], obj->m_position[1], obj->m_position[2]);
             float ddx = pos.x - origin[0];
             float ddy = pos.y - origin[1];
             float ddz = pos.z - origin[2];
