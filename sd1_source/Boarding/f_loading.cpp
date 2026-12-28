@@ -233,9 +233,9 @@ byte CBoarding::LoadDecoration(PLAYER *RealPlayer, PLAYER *RivalPlayer, BRD_PRED
             return 0;
         }
 
-        BRD_ENTITY *entityPtr = (BRD_ENTITY *)m_api->GetEntity(m_modelId);
+        GAME_ENTITY *entityPtr = (GAME_ENTITY *)m_api->GetEntity(m_modelId);
         if (entityPtr)
-            entityPtr->m_posY = entityPtr->m_posY - 0.00100000005f;
+            entityPtr->m_pos.y = entityPtr->m_pos.y - 0.00100000005f;
 
         if ((int)(VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x1A, m_modelId, m_id, g_strLs, 0, strlen(nationName) + 1,
                                                nationName)

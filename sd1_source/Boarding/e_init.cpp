@@ -12,9 +12,9 @@ byte CBoarding::Init(PLAYER *RealPlayer, PLAYER *RivalPlayer)
     {
         BRD_PREDEF_MANS_POSITION mansPos;
         char leftName[MAX_PATH];
-        BRD_ENTITY *currentNode;
+        GAME_ENTITY *currentNode;
         ENGINE_CAMERA_RECORD cameraDesc;
-        BRD_ENTITY *lightEnt;
+        GAME_ENTITY *lightEnt;
         float highestCrew;
         float rivalPower;
         char rightName[MAX_PATH];
@@ -45,7 +45,7 @@ byte CBoarding::Init(PLAYER *RealPlayer, PLAYER *RivalPlayer)
         else
             return 0;
 
-        currentNode = (BRD_ENTITY *)m_api->GetEntity(m_modelId);
+        currentNode = (GAME_ENTITY *)m_api->GetEntity(m_modelId);
         if (currentNode)
             currentNode->m_flags |= 0x400;
 
@@ -69,13 +69,13 @@ byte CBoarding::Init(PLAYER *RealPlayer, PLAYER *RivalPlayer)
         m_api->SetWatcher(1, m_id, 0);
         m_camera.SetAngles(0.7f, 2.97f);
 
-        currentNode = (BRD_ENTITY *)m_api->GetEntity(m_modelLeft);
+        currentNode = (GAME_ENTITY *)m_api->GetEntity(m_modelLeft);
         if (!currentNode)
             return 0;
         currentNode->m_flags |= 0x800;
         m_hookLeft = new CBOARDING_HOOK(currentNode, m_api, m_renderService);
 
-        currentNode = (BRD_ENTITY *)m_api->GetEntity(m_modelRight);
+        currentNode = (GAME_ENTITY *)m_api->GetEntity(m_modelRight);
         if (!currentNode)
             return 0;
         currentNode->m_flags |= 0x800;
@@ -168,7 +168,7 @@ byte CBoarding::Init(PLAYER *RealPlayer, PLAYER *RivalPlayer)
                     layerPtr->unk_14 = 0x3E4CCCCD;
                     layerPtr->unk_18 = 0x3E99999A;
                     m_texLight = (dword)m_api->CreateEntityDefault(g_strMakeLight, 10, 0);
-                    lightEnt = (BRD_ENTITY *)m_api->GetEntity(m_modelId);
+                    lightEnt = (GAME_ENTITY *)m_api->GetEntity(m_modelId);
                     if (lightEnt && lightEnt->m_handle >= 0)
                         (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 14, m_texLight, 0, g_strL_3, lightEnt->m_handle);
                 }

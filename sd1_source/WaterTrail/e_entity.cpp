@@ -101,7 +101,7 @@ long WATER_TRAIL::Realize(dword delta, long viewIndex)
 {
     if (!emitterEntity)
         return 0;
-    if (emitterEntity->flags & 0x1000)
+    if (emitterEntity->m_flags & 0x1000)
         return 0;
 
     dword viewId = m_api->GetCameraSlotByIndex(viewIndex);
@@ -167,21 +167,21 @@ long WATER_TRAIL::Execute(dword delta)
         if (!shipEntity)
             return 0;
 
-        spawnDistanceFactor = shipEntity->boxZ * 0.4f;
-        anchorX = shipEntity->x;
-        anchorZ = shipEntity->z;
+        spawnDistanceFactor = shipEntity->m_boundsB.z * 0.4f;
+        anchorX = shipEntity->m_pos.x;
+        anchorZ = shipEntity->m_pos.z;
         spawnElapsed = 0;
-        sternOffset = shipEntity->boxZ * 0.2f + shipEntity->meshOffsetZ;
-        float width = (shipEntity->boxY * 0.1f + shipEntity->boxX) * 2.0f;
+        sternOffset = shipEntity->m_boundsB.z * 0.2f + shipEntity->m_boundsA.z;
+        float width = (shipEntity->m_boundsB.y * 0.1f + shipEntity->m_boundsB.x) * 2.0f;
         m_particles[0].widthScale = width;
         if (m_particles[0].widthScale > 1.1f)
             m_particles[0].widthScale = 1.1f;
-        float lengthScale = shipEntity->boxZ * 0.8f;
+        float lengthScale = shipEntity->m_boundsB.z * 0.8f;
         m_particles[0].timeScale = lengthScale;
         if (m_particles[0].timeScale > 1.0f)
             m_particles[0].timeScale = 1.0f;
         m_particles[0].timeScale = (float)pow((double)m_particles[0].timeScale, 0.3f);
-        float pointSize = emitterEntity->boxX;
+        float pointSize = emitterEntity->m_boundsB.x;
         m_core.pointSize = pointSize;
         ResetTrail();
     }
@@ -196,25 +196,25 @@ void WATER_TRAIL::ResetTrail()
 {
     float backDistance = 30000.0f;
     TRAIL_WORLD_ENTITY *ship = shipEntity;
-    float shipX = ship->x;
-    float shipZ = ship->z;
-    float sinHeading = (float)sin(ship->angle);
-    float cosHeading = (float)cos(ship->angle);
+    float shipX = ship->m_pos.x;
+    float shipZ = ship->m_pos.z;
+    float sinHeading = (float)sin(ship->m_dir.y);
+    float cosHeading = (float)cos(ship->m_dir.y);
     float initialOffset = ship->speed * backDistance;
     anchorX = shipX - initialOffset * sinHeading * 0.001f;
     anchorZ = shipZ - initialOffset * cosHeading * 0.001f;
     int count = 301;
     do
     {
-        shipEntity->x = shipX - (backDistance * shipEntity->speed) * sinHeading * 0.001f;
-        shipEntity->z = shipZ - (backDistance * shipEntity->speed) * cosHeading * 0.001f;
+        shipEntity->m_pos.x = shipX - (backDistance * shipEntity->speed) * sinHeading * 0.001f;
+        shipEntity->m_pos.z = shipZ - (backDistance * shipEntity->speed) * cosHeading * 0.001f;
         UpdateTrail(100);
         backDistance -= 100.0f;
         --count;
     } while (count);
     ship = shipEntity;
-    ship->x = shipX;
-    ship->z = shipZ;
+    ship->m_pos.x = shipX;
+    ship->m_pos.z = shipZ;
 }
 
 void WATER_TRAIL::UpdateTrail(dword delta)
@@ -225,10 +225,10 @@ void WATER_TRAIL::UpdateTrail(dword delta)
     head->life = 1000000.0f;
     head->age = 0;
     head->radius = 0.0f;
-    float sinHeading = (float)sin(shipEntity->angle);
-    float cosHeading = (float)cos(shipEntity->angle);
-    float newX = sinHeading * sternOffset + shipEntity->x;
-    float newZ = cosHeading * sternOffset + shipEntity->z;
+    float sinHeading = (float)sin(shipEntity->m_dir.y);
+    float cosHeading = (float)cos(shipEntity->m_dir.y);
+    float newX = sinHeading * sternOffset + shipEntity->m_pos.x;
+    float newZ = cosHeading * sternOffset + shipEntity->m_pos.z;
     m_value[0] = newX;
     m_value[2] = newZ;
     head->x = newX;
@@ -241,7 +241,7 @@ void WATER_TRAIL::UpdateTrail(dword delta)
 
     spawnElapsed += delta;
     dword elapsed = spawnElapsed;
-    if (emitterEntity && emitterEntity->system && ((TRAIL_WORLD_SYSTEM *)emitterEntity->system)->state == 0)
+    if (emitterEntity && emitterEntity->m_owner && ((TRAIL_WORLD_SYSTEM *)emitterEntity->m_owner)->state == 0)
     {
         systemActive = 0;
     }
@@ -331,29 +331,29 @@ void WATER_TRAIL::UpdateTrail(dword delta)
     float worldA[3];
     float worldB[3];
     TRAIL_WORLD_ENTITY *matrixEntity = emitterEntity;
-    float A0q = matrixEntity->matrix[8] * localAz;
-    A0q += matrixEntity->matrix[4] * localAy;
-    A0q += matrixEntity->matrix[0] * localAx;
-    A0q += matrixEntity->matrix[12];
+    float A0q = matrixEntity->m_matrix.m[8] * localAz;
+    A0q += matrixEntity->m_matrix.m[4] * localAy;
+    A0q += matrixEntity->m_matrix.m[0] * localAx;
+    A0q += matrixEntity->m_matrix.m[12];
     worldA[0] = A0q;
-    float A1q = matrixEntity->matrix[1] * localAx;
-    A1q += matrixEntity->matrix[9] * localAz;
-    A1q += matrixEntity->matrix[5] * localAy;
-    worldA[1] = A1q + matrixEntity->matrix[13];
-    float A2q = matrixEntity->matrix[6] * localAy;
-    A2q += matrixEntity->matrix[2] * localAx;
-    A2q += matrixEntity->matrix[10] * localAz;
-    A2q += matrixEntity->matrix[14];
+    float A1q = matrixEntity->m_matrix.m[1] * localAx;
+    A1q += matrixEntity->m_matrix.m[9] * localAz;
+    A1q += matrixEntity->m_matrix.m[5] * localAy;
+    worldA[1] = A1q + matrixEntity->m_matrix.m[13];
+    float A2q = matrixEntity->m_matrix.m[6] * localAy;
+    A2q += matrixEntity->m_matrix.m[2] * localAx;
+    A2q += matrixEntity->m_matrix.m[10] * localAz;
+    A2q += matrixEntity->m_matrix.m[14];
     worldA[2] = A2q;
-    float B0p = matrixEntity->matrix[4] * localBy;
-    float B0q = matrixEntity->matrix[8] * localBz;
-    worldB[0] = B0p + B0q + matrixEntity->matrix[0] * localBx + matrixEntity->matrix[12];
-    worldB[1] = matrixEntity->matrix[9] * localBz + matrixEntity->matrix[5] * localBy
-                + matrixEntity->matrix[1] * localBx + matrixEntity->matrix[13];
-    float B2q = matrixEntity->matrix[2] * localBx;
-    B2q += matrixEntity->matrix[10] * localBz;
-    B2q += matrixEntity->matrix[6] * localBy;
-    B2q += matrixEntity->matrix[14];
+    float B0p = matrixEntity->m_matrix.m[4] * localBy;
+    float B0q = matrixEntity->m_matrix.m[8] * localBz;
+    worldB[0] = B0p + B0q + matrixEntity->m_matrix.m[0] * localBx + matrixEntity->m_matrix.m[12];
+    worldB[1] = matrixEntity->m_matrix.m[9] * localBz + matrixEntity->m_matrix.m[5] * localBy
+                + matrixEntity->m_matrix.m[1] * localBx + matrixEntity->m_matrix.m[13];
+    float B2q = matrixEntity->m_matrix.m[2] * localBx;
+    B2q += matrixEntity->m_matrix.m[10] * localBz;
+    B2q += matrixEntity->m_matrix.m[6] * localBy;
+    B2q += matrixEntity->m_matrix.m[14];
     worldB[2] = B2q;
     float power;
     if (systemActive)

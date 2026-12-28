@@ -382,14 +382,14 @@ int ISLAND::LoadModels()
                     dword id = m_api->CreateEntityDefault((char *)typeName, m_models[i].depth + m_level + 1, 0);
                     m_mainModelId = (int)id;
                     m_models[i].id = (int)id;
-                    ISLAND_ENTITY *entity = (ISLAND_ENTITY *)m_api->GetEntity(id);
+                    GAME_ENTITY *entity = (GAME_ENTITY *)m_api->GetEntity(id);
                     if (entity)
                     {
-                        entity->m_ownerId = m_id;
+                        entity->m_linkId = m_id;
                         if (m_owner && m_owner->m_ship.m_crewCur >= 5)
-                            entity->m_fort = m_owner;
+                            entity->m_owner = m_owner;
                         else
-                            entity->m_fort = 0;
+                            entity->m_owner = 0;
                     }
                 }
                 else
@@ -417,12 +417,12 @@ int ISLAND::LoadModels()
                     {
                         dword id = m_api->CreateEntityDefault(g_strFort, m_models[i].depth + m_level + 1, 0);
                         m_models[i].id = (int)id;
-                        ISLAND_ENTITY *entity = (ISLAND_ENTITY *)m_api->GetEntity(id);
+                        GAME_ENTITY *entity = (GAME_ENTITY *)m_api->GetEntity(id);
                         if (entity)
                         {
                             if (m_owner)
                             {
-                                entity->m_fort = m_owner;
+                                entity->m_owner = m_owner;
                             }
                             else
                             {
@@ -431,7 +431,7 @@ int ISLAND::LoadModels()
                                     PLAYER *newFort = new PLAYER;
                                     m_fortData = newFort;
                                 }
-                                entity->m_fort = m_fortData;
+                                entity->m_owner = m_fortData;
                                 strcpy(m_fortData->m_ship.m_model, g_strFort_2);
                                 m_fortData->m_ship.m_hullRatio = 1.0f;
                                 m_fortData->m_state = 3;
@@ -451,31 +451,31 @@ int ISLAND::LoadModels()
         int id = m_models[i].id;
         if (id >= 0)
         {
-            ISLAND_ENTITY *entity = (ISLAND_ENTITY *)m_api->GetEntity((dword)id);
+            GAME_ENTITY *entity = (GAME_ENTITY *)m_api->GetEntity((dword)id);
             if (entity)
             {
-                entity->m_placement[0] = posA[0];
-                entity->m_placement[1] = posA[1];
-                entity->m_placement[2] = posA[2];
-                entity->m_placement[3] = posB[0];
-                entity->m_placement[4] = posB[1];
-                entity->m_placement[5] = posB[2];
+                entity->m_bits[0] = posA[0];
+                entity->m_bits[1] = posA[1];
+                entity->m_bits[2] = posA[2];
+                entity->m_bits[3] = posB[0];
+                entity->m_bits[4] = posB[1];
+                entity->m_bits[5] = posB[2];
             }
 
             switch (rec->type)
             {
                 case 200:
                 {
-                    ISLAND_ENTITY *setupEntity = (ISLAND_ENTITY *)m_api->GetEntity((dword)m_models[i].id);
+                    GAME_ENTITY *setupEntity = (GAME_ENTITY *)m_api->GetEntity((dword)m_models[i].id);
                     if (setupEntity)
                     {
                         dword tex = m_api->LoadResourceByName(1, rec->name);
-                        setupEntity->m_texHandle = tex;
+                        setupEntity->m_handle = tex;
                         if (i < 2 && (int)tex < 0 && rec->name[0])
                             resultFlag = 0;
                         setupEntity->m_flags |= 0x402;
                         setupEntity->m_radius =
-                            m_renderService->GetBounds(tex, setupEntity->m_boundsB, setupEntity->m_boundsA);
+                            m_renderService->GetBounds(tex, setupEntity->m_boundsB.v, setupEntity->m_boundsA.v);
                         memset(&setupEntity->unk_128, 0, 12);
                         if (rec->subtype == 223)
                             m_api->Send_Message(14, (dword)m_models[i].id, 0, 0);
@@ -484,20 +484,20 @@ int ISLAND::LoadModels()
                 }
                 case 203:
                 {
-                    ISLAND_ENTITY *setupEntity = (ISLAND_ENTITY *)m_api->GetEntity((dword)m_models[i].id);
+                    GAME_ENTITY *setupEntity = (GAME_ENTITY *)m_api->GetEntity((dword)m_models[i].id);
                     if (setupEntity)
                     {
                         setupEntity->m_flags |= 1;
-                        setupEntity->m_texHandle = 0xFFFFFFFF;
+                        setupEntity->m_handle = -1;
                         setupEntity->m_radius =
-                            m_renderService->GetBounds(-1, setupEntity->m_boundsB, setupEntity->m_boundsA);
+                            m_renderService->GetBounds(-1, setupEntity->m_boundsB.v, setupEntity->m_boundsA.v);
                         memset(&setupEntity->unk_128, 0, 12);
                     }
                     break;
                 }
                 case 204:
                 {
-                    ISLAND_ENTITY *setupEntity = (ISLAND_ENTITY *)m_api->GetEntity((dword)m_models[i].id);
+                    GAME_ENTITY *setupEntity = (GAME_ENTITY *)m_api->GetEntity((dword)m_models[i].id);
                     if (setupEntity)
                     {
                         dword tex;
@@ -528,10 +528,10 @@ int ISLAND::LoadModels()
 
     for (i = 1; i < m_modelCount; ++i)
     {
-        ISLAND_ENTITY *entity = (ISLAND_ENTITY *)m_api->GetEntity((dword)m_models[i].id);
+        GAME_ENTITY *entity = (GAME_ENTITY *)m_api->GetEntity((dword)m_models[i].id);
         if (!entity)
             continue;
-        entity->m_ownerId = m_id;
+        entity->m_linkId = m_id;
         int parent = m_models[i].parentIndex;
         if (parent == -1)
             m_api->LinkEntity(entity->m_id, m_id);
@@ -595,9 +595,9 @@ void ISLAND::FortAssault()
     {
         if (m_models[i].type == 204)
         {
-            ISLAND_ENTITY *entity = (ISLAND_ENTITY *)m_api->GetEntity((dword)m_models[i].id);
+            GAME_ENTITY *entity = (GAME_ENTITY *)m_api->GetEntity((dword)m_models[i].id);
             if (entity)
-                entity->unk_18 = 0;
+                entity->m_active = 0;
         }
     }
 

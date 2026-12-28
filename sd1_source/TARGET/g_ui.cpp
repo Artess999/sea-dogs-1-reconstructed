@@ -123,12 +123,12 @@ long TARGET::Realize(dword delta, long viewIndex)
         }
     }
 
-    TARGET_ENTITY *cameraEntity = (TARGET_ENTITY *)m_api->GetEntity((dword)m_cameraEntityId);
+    GAME_ENTITY *cameraEntity = (GAME_ENTITY *)m_api->GetEntity((dword)m_cameraEntityId);
     if (cameraEntity)
     {
         ((TARGET_MATRIX *)&m_matrix)
-            ->Build(cameraEntity->m_posX, cameraEntity->m_posY, cameraEntity->m_posZ, cameraEntity->m_rotX,
-                    cameraEntity->m_rotY, cameraEntity->m_rotZ, 1.0f);
+            ->Build(cameraEntity->m_matrix.m[12], cameraEntity->m_matrix.m[13], cameraEntity->m_matrix.m[14],
+                    cameraEntity->m_angles[0], cameraEntity->m_angles[1], cameraEntity->m_angles[2], 1.0f);
         m_matrix.m[12] += m_matrix.m[8] * 1.8f;
         m_matrix.m[13] += m_matrix.m[9] * 1.8f;
         m_matrix.m[14] += m_matrix.m[10] * 1.8f;
@@ -183,9 +183,9 @@ long TARGET::Realize(dword delta, long viewIndex)
         {
             m_api->GetCamera((dword)m_api->GetCameraSlotByIndex(viewIndex));
 
-            float posX = cameraEntity->m_posX;
-            float posY = cameraEntity->m_posY;
-            float posZ = cameraEntity->m_posZ;
+            float posX = cameraEntity->m_matrix.m[12];
+            float posY = cameraEntity->m_matrix.m[13];
+            float posZ = cameraEntity->m_matrix.m[14];
             float rayStart[3];
             float rayEnd[3];
             rayEnd[0] = posX + m_matrix.m[8] * 99.900002f;
@@ -216,8 +216,8 @@ long TARGET::Realize(dword delta, long viewIndex)
 
             if (hitFraction <= 1.0f)
             {
-                TARGET_ENTITY *hitEntity = (TARGET_ENTITY *)m_api->GetEntity(hitId);
-                TARGET_SYSTEMDATA *systemData = hitEntity->m_systemData;
+                GAME_ENTITY *hitEntity = (GAME_ENTITY *)m_api->GetEntity(hitId);
+                TARGET_SYSTEMDATA *systemData = (TARGET_SYSTEMDATA *)hitEntity->m_owner;
                 if (systemData)
                 {
                     m_panelTimer = 1500;

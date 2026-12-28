@@ -86,11 +86,11 @@ long CHARACTER_EDITOR::Execute(dword delta)
 
     if (m_model > 0)
     {
-        CHARACTER_MODEL *model = (CHARACTER_MODEL *)m_api->GetEntity(m_model);
+        GAME_ENTITY *model = (GAME_ENTITY *)m_api->GetEntity(m_model);
         if (model)
         {
             double step = (double)delta * 0.001;
-            model->m_rotY = model->m_rotY + step;
+            model->m_dir.y = model->m_dir.y + step;
             m_angle = m_angle + step;
         }
     }
@@ -305,20 +305,20 @@ int CHARACTER_EDITOR::BuildFields(int update)
         if (m_model > 0)
             m_api->DeleteEntity(m_model);
         m_model = m_api->CreateEntityDefault(g_strModel, 2, 0);
-        CHARACTER_MODEL *model = (CHARACTER_MODEL *)m_api->GetEntity(m_model);
+        GAME_ENTITY *model = (GAME_ENTITY *)m_api->GetEntity(m_model);
         if (model)
         {
             dword anim = m_api->LoadResourceByName(1, buf);
-            model->flags |= 0x212;
-            model->m_animation = anim;
-            model->m_posX = 0.3f;
-            model->m_posY = -0.8f;
-            model->m_posZ = 2.0f;
-            model->m_rotX = 0.0f;
-            model->m_rotY = 3.1415927f;
-            model->m_rotZ = 0.0f;
-            model->m_radius = m_world->GetBounds(anim, model->m_max, model->m_min);
-            memset(model->unk_128, 0, sizeof(model->unk_128));
+            model->m_flags |= 0x212;
+            model->m_handle = anim;
+            model->m_pos.x = 0.3f;
+            model->m_pos.y = -0.8f;
+            model->m_pos.z = 2.0f;
+            model->m_dir.x = 0.0f;
+            model->m_dir.y = 3.1415927f;
+            model->m_dir.z = 0.0f;
+            model->m_radius = m_world->GetBounds(anim, model->m_boundsB.v, model->m_boundsA.v);
+            memset(&model->unk_128, 0, sizeof(model->unk_128));
         }
     }
 

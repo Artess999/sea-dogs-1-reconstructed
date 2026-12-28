@@ -110,16 +110,16 @@ long TORNADO::Execute(dword delta)
         m_accumMs -= 500;
         for (dword id = m_api->FindEntityByName("ship", 0); (long)id > 0; id = m_api->SelectNextEntity())
         {
-            TORNADO_SHIP *ship = (TORNADO_SHIP *)m_api->GetEntity(id);
+            GAME_ENTITY *ship = (GAME_ENTITY *)m_api->GetEntity(id);
             if (!ship)
                 continue;
 
             float smokeZ = m_smoke->m_offsetZ;
-            float deltaZ = ship->z - smokeZ - m_value[2];
+            float deltaZ = ship->m_pos.z - smokeZ - m_value[2];
             float smokeX = m_smoke->m_offsetX;
-            float deltaX = ship->x - smokeX - m_value[0];
+            float deltaX = ship->m_pos.x - smokeX - m_value[0];
             float distanceSquared = deltaZ * deltaZ + deltaX * deltaX;
-            float radius = (ship->m_boundsAX + ship->m_boundsAZ) * 0.5f;
+            float radius = (ship->m_boundsB.x + ship->m_boundsB.z) * 0.5f;
 
             if (distanceSquared < (radius + 40.0f) * (radius + 40.0f))
             {

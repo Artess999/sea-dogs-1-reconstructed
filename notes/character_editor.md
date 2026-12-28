@@ -143,8 +143,9 @@ reference address order). Headers are `CHARACTER_EDITOR.h` and the generated
     reference `rep movsd`/`add eax` sequence in the same order.
   - `CHARACTER_TIME` (0x5C bytes): three 6-dword blocks at `+0x04/+0x1C/
     +0x34`, float 1.0 at `+0x4C`, `-1` at `+0x50`, zero at `+0x54/+0x58`.
-  - `CHARACTER_MODEL` (0x158 bytes), `CHARACTER_ISLAND_INFO` (0x48 bytes),
-    `CHARACTER_DATA_*` sub-blocks, `IDF_FIELD`/`CACHE`, and the
+  - the engine model view is canonical `GAME_ENTITY` (0x158 bytes),
+    `CHARACTER_ISLAND_INFO` (0x48 bytes), `CHARACTER_DATA_*` sub-blocks,
+    `IDF_FIELD`/`CACHE`, and the
     `CHARACTER_MESSAGE_CURSOR` union used for the 0x38D message payload.
 - `CHARACTER_IDF::Open` uses a standard error-exit `goto fail` so the null
   handle and failed `ReadFile` share the reference's tail-merged return block.
@@ -168,7 +169,7 @@ The last 96.16 -> 100.00 gap was the model `GetBounds` call expression:
 after `SERVICE::GetBounds` was aligned to its canonical reference signature
 `float GetBounds(dword handle, float *outA, float *outB)`, passing the
 animation handle and the two model bound arrays directly
-(`GetBounds(anim, model->m_max, model->m_min)`) replaces the old
+(`GetBounds(anim, model->m_boundsB.v, model->m_boundsA.v)`) replaces the old
 `reinterpret_cast<const float &>` / `PointerBitsToFloat` ABI-cast form.
 That removes the register-allocation tie-break (`edi` zero constant / `ecx`
 flags temp) and matches the reference instruction sequence at every

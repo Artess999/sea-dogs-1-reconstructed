@@ -5,33 +5,13 @@
 #include "d_types.h"
 #include "idf_reader.h"
 #include "entity.h"
+#include "game_entity.h"
 #include "player_types.h"
 #include "message.h"
 #include "service.h"
 #include "vapi.h"
 #include "quest_file.h"
 #include "game_date.h"
-
-// The model instance returned by VAPI::v40: flags at +0x0C, animation handle
-// at +0x10, animation outputs at +0x110..+0x150.
-struct CHARACTER_MODEL
-{
-    byte unk_000[0x0C];  // +0x000 .. +0x00B
-    dword flags;         // +0x00C
-    dword m_animation;   // +0x010
-    byte unk_014[0xFC];  // +0x014 .. +0x10F
-    float m_min[3];      // +0x110 .. +0x11B
-    float m_max[3];      // +0x11C .. +0x127
-    float unk_128[3];    // +0x128 .. +0x133
-    float m_radius;      // +0x134
-    byte unk_138[8];     // +0x138 .. +0x13F
-    float m_posX;        // +0x140
-    float m_posY;        // +0x144
-    float m_posZ;        // +0x148
-    float m_rotX;        // +0x14C
-    float m_rotY;        // +0x150
-    float m_rotZ;        // +0x154
-};
 
 // The 0x48-byte island/address block copied from message type 0x1F40.
 

@@ -145,19 +145,6 @@ public:
     float m_offsetZ;                           // +0x83AC smoke origin z offset
 };
 
-// Ship fields read by Tornado::Realize.
-struct TORNADO_SHIP
-{
-    char pad_000[0x11C];  // +0x000 .. +0x11B
-    float m_boundsAX;     // +0x11C first mesh bound x
-    char pad_120[4];      // +0x120 .. +0x123
-    float m_boundsAZ;     // +0x124 mesh bound z
-    char pad_128[0x18];   // +0x128 .. +0x13F
-    float x;              // +0x140
-    char pad_144[4];      // +0x144 .. +0x147
-    float z;              // +0x148
-};
-
 // Tornado.dll: a wind-driven particle veil plus a smoke mesh, driven by the
 // three floats the coordinator returns for indices 3 and 4.
 class TORNADO : public GAME_ENTITY

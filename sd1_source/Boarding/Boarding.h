@@ -41,23 +41,6 @@ struct BRD_POINT
     int y;  // +0x04
 };
 
-// The model/light entity returned by API slot 0x40.
-struct BRD_ENTITY
-{
-    byte unk_000[0x0C];  // +0x000 .. +0x00B
-    dword m_flags;       // +0x00C flags
-    int m_handle;        // +0x010 handle
-    byte unk_014[0xD0];  // +0x014 .. +0x0E3
-    float unk_E4;        // +0x0E4 set to 100.0 by the actor hook
-    byte unk_E8[0x58];   // +0x0E8 .. +0x13F
-    float m_posX;        // +0x140
-    float m_posY;        // +0x144 decoration offset
-    float m_posZ;        // +0x148
-    float m_rotX;        // +0x14C
-    float m_rotY;        // +0x150
-    float m_rotZ;        // +0x154
-};
-
 // The light descriptor filled by CBoarding::CreateLight.
 struct BRD_LIGHT
 {
@@ -139,14 +122,14 @@ struct BRD_VIEW_STATE
 class CBOARDING_HOOK
 {
 public:
-    CBOARDING_HOOK(BRD_ENTITY *entity, VAPI *api, SERVICE *service);
+    CBOARDING_HOOK(GAME_ENTITY *entity, VAPI *api, SERVICE *service);
     virtual void SetAnimationPosition(float position);    // +0x00  (0x10005b20)
     virtual void SetPosition(float x, float y, float z);  // +0x04
     virtual void SetRotation(float x, float y, float z);  // +0x08
     virtual ~CBOARDING_HOOK();                   // +0x0C
     void ToggleSwords(char side);
 
-    BRD_ENTITY *m_entity;    // +0x04
+    GAME_ENTITY *m_entity;   // +0x04
     VAPI *m_api;             // +0x08
     SERVICE *m_service;      // +0x0C
 };

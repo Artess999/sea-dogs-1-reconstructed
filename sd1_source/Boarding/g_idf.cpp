@@ -193,7 +193,7 @@ int IDF::FindName(const char *name)
 // CBOARDING_HOOK
 // ---------------------------------------------------------------------------
 
-CBOARDING_HOOK::CBOARDING_HOOK(BRD_ENTITY *entity, VAPI *api, SERVICE *service)
+CBOARDING_HOOK::CBOARDING_HOOK(GAME_ENTITY *entity, VAPI *api, SERVICE *service)
 {
     m_entity = entity;
     m_api = api;
@@ -212,16 +212,16 @@ void CBOARDING_HOOK::SetAnimationPosition(float position)
 
 void CBOARDING_HOOK::SetPosition(float x, float y, float z)
 {
-    m_entity->m_posX = x;
-    m_entity->m_posY = y;
-    m_entity->m_posZ = z;
+    m_entity->m_pos.x = x;
+    m_entity->m_pos.y = y;
+    m_entity->m_pos.z = z;
 }
 
 void CBOARDING_HOOK::SetRotation(float x, float y, float z)
 {
-    m_entity->m_rotX = x;
-    m_entity->m_rotY = y;
-    m_entity->m_rotZ = z;
+    m_entity->m_dir.x = x;
+    m_entity->m_dir.y = y;
+    m_entity->m_dir.z = z;
 }
 
 void CBOARDING_HOOK::ToggleSwords(char side)

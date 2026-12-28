@@ -53,26 +53,11 @@ struct TRAIL_WORLD_SYSTEM
     dword state;          // +0x51C
 };
 
-struct TRAIL_WORLD_ENTITY
+// World entity view: GAME_ENTITY supplies the shared fields, with the
+// engine entity's trailing speed value at +0x19C.
+struct TRAIL_WORLD_ENTITY : GAME_ENTITY
 {
-    byte pad_00[0x0C];   // +0x000 .. +0x00B
-    dword flags;         // +0x00C
-    byte pad_10[0x40];   // +0x010 .. +0x04F
-    void *system;        // +0x050
-    byte pad_54[0x30];   // +0x054 .. +0x083
-    float matrix[16];    // +0x084 .. +0x0C3
-    byte pad_C4[0x54];   // +0x0C4 .. +0x117
-    float meshOffsetZ;   // +0x118
-    float boxX;          // +0x11C
-    float boxY;          // +0x120
-    float boxZ;          // +0x124
-    byte pad_128[0x18];  // +0x128 .. +0x13F
-    float x;             // +0x140
-    float pad_144;       // +0x144
-    float z;             // +0x148
-    float pad_14C;       // +0x14C
-    float angle;         // +0x150
-    byte pad_154[0x48];  // +0x154 .. +0x19B
+    byte pad_158[0x44];  // +0x158 .. +0x19B
     float speed;         // +0x19C
 };
 

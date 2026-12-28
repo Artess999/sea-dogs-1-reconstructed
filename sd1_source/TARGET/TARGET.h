@@ -56,21 +56,12 @@ public:
     byte unk_A60[0x04];              // +0xA60 .. +0xA63
 };
 
-// Engine entity returned by v40(): fields read by the target logic.
-struct TARGET_ENTITY
+// Engine entity view returned by v40(): GAME_ENTITY fields plus the module's
+// trailing owner crew value at +0x19C.
+struct TARGET_ENTITY : GAME_ENTITY
 {
-    byte unk_00[0x50];                // +0x00 .. +0x4F
-    TARGET_SYSTEMDATA *m_systemData;  // +0x50
-    byte unk_54[0x60];                // +0x54 .. +0xB3
-    float m_posX;                     // +0xB4
-    float m_posY;                     // +0xB8
-    float m_posZ;                     // +0xBC
-    byte unk_C0[0x44];                // +0xC0 .. +0x103
-    float m_rotX;                     // +0x104
-    float m_rotY;                     // +0x108
-    float m_rotZ;                     // +0x10C
-    byte unk_110[0x8C];               // +0x110 .. +0x19B
-    float unk_19C;                    // +0x19C
+    byte pad_158[0x44];  // +0x158 .. +0x19B
+    float unk_19C;       // +0x19C
 };
 
 // ---------------------------------------------------------------------------
