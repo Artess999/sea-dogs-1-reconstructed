@@ -208,7 +208,7 @@ public:
     STATUS_LABEL_DESC m_labels[4];   // +0x560 .. +0x0B2F
     STATUS_ITEM_DESC m_buttons[16];  // +0x0B30 .. +0x282F
     STATUS_ITEM_DESC m_titles[64];   // +0x2830 .. +0x9C2F
-    byte pad_9C30[0x1D0];            // +0x9C30 .. +0x9DFF
+    STATUS_ITEM_DESC m_itemDesc;     // +0x9C30 .. +0x9DFF
     char *m_questText;               // +0x9E00
     RECT m_nationRects[5];           // +0x9E04 .. +0x9E53
     byte pad_9E54[0x40];             // +0x9E54 .. +0x9E93

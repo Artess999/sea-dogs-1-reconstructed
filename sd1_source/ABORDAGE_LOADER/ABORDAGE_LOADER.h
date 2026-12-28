@@ -110,7 +110,7 @@ public:
     dword tickNow;                     // +0x34A68
     int shadeLevel;                    // +0x34A6C
     TEXTURED_SPRITE_FACE faces[5];     // +0x34A70 .. +0x34B0F
-    byte unk_34B10[0x20];              // +0x34B10 .. +0x34B2F
+    TEXTURED_SPRITE_FACE m_extraFace;  // +0x34B10 .. +0x34B2F (0x20-byte face slot)
     float alpha;                       // +0x34B30
     float fov;                         // +0x34B34
     float baseFov;                     // +0x34B38

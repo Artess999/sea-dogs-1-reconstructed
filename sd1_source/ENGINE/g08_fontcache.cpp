@@ -2,41 +2,15 @@
 #include <string.h>
 #include "ENGINE_strings.h"
 #include "g08_geometry.h"
+#include "g05_gdi.h"
 
 // ---------------------------------------------------------------------------
 // Font glyph-page cache.  Reference bodies: 0x4084D0 .. 0x408850.
-// Pages are G05 FontTexturePage objects (ctor 0x40C850, Release 0x40C8A0,
-// Init 0x40C8D0, Create 0x40CDD0, DrawText 0x40D0B0, SetColor 0x40D4D0,
-// MeasureText 0x40D520, GetRefCount/AddRef/ReleaseRef 0x40D560..40D580).
-// Local view matches G05 g05_gdi.h layout/signatures (size 0x2A90).
+// Pages are the shared G05 FontTexturePage objects (ctor 0x40C850,
+// Release 0x40C8A0, Init 0x40C8D0, Create 0x40CDD0, DrawText 0x40D0B0,
+// SetColor 0x40D4D0, MeasureText 0x40D520, GetRefCount/AddRef/ReleaseRef
+// 0x40D560..40D580) declared in g05_gdi.h (size 0x2A90).
 // ---------------------------------------------------------------------------
-struct ENGINE_RENDERER;
-
-class FontTexturePage
-{
-public:
-    FontTexturePage();
-    ~FontTexturePage();
-    void AttachDevice(IDirect3DDevice3 *device);
-    int Load(const char *faceName, int pointSize, int flags);
-    int Draw(int x, int y, byte *text);
-    dword SetColor(byte red, byte green, byte blue);
-    int MeasureText(byte *text);
-    int GetRefCount();
-    void AddRef();
-    void ReleaseRef();
-
-    byte m_unk_00[0x28];              // +0x00 .. +0x27
-    int m_clipEnabled;                // +0x28
-    RECT m_clipRect;                  // +0x2C .. +0x3B
-    dword m_unk_3C;                   // +0x3C
-    int m_flags;                      // +0x40
-    dword m_color;                    // +0x44
-    int m_refCount;                   // +0x48
-    int m_fontHeight;                 // +0x4C
-    byte m_unk_50[0x2948 - 0x50];     // +0x50 .. +0x2947
-    char m_faceKey[0x2A90 - 0x2948];  // +0x2948 .. +0x2A8F
-};
 
 FontTextureCache *FontTextureCache::Initialize()
 {

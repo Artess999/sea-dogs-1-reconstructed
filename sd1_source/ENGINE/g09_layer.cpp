@@ -560,7 +560,7 @@ int LAYER::CreateEntity(const char *name, const char *category, int configId, in
         entity->m.m_flags2 = 0;
         entity->m.m_configId = configId;
         entity->m.m_layerTag = m_layerTag;
-        entity->m.m_unk_50 = 0;
+        entity->m.m_owner = 0;
         entity->m.m_state = -1;
         if (configId >= 0)
             entity->m.m_state = (int)m_baseApi.OpenResourceStub(configId, (long)entity);

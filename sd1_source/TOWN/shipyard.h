@@ -10,11 +10,12 @@
 
 struct TWN_REGION_ENTRY
 {
-    char name[0x48];      // +0x000
-    byte stockA[0x80];    // +0x048
-    byte stockB[0x80];    // +0x0C8
-    byte pad_148[0x1C0];  // +0x148 .. +0x307
-    dword m_lastDay;      // +0x308
+    char name[0x48];             // +0x000
+    byte stockA[0x80];           // +0x048
+    byte stockB[0x80];           // +0x0C8
+    unsigned short m_stock[32];  // +0x148 .. +0x187 trade-region stock
+    byte pad_188[0x180];         // +0x188 .. +0x307
+    dword m_lastDay;             // +0x308
     dword m_lastMonth;    // +0x30C
     dword m_lastYear;     // +0x310
 };

@@ -2,7 +2,6 @@
 #define _CVECTOR_H_
 
 #include <math.h>
-#include "d_types.h"
 
 // Three-float vector shared by the geometry, camera and boarding code.
 struct CVECTOR
@@ -15,7 +14,6 @@ struct CVECTOR
         };
 
         float v[3];
-        dword bits[3];
     };
 
     CVECTOR()

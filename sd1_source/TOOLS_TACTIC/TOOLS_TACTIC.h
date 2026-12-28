@@ -83,7 +83,7 @@ public:
     VAPI *m_api;                      // +0x0084
     SERVICE *m_service;               // +0x0088
     TEXTURED_FACE m_sectors[192];     // +0x008C .. +0x188B
-    byte unk_188C[0x1800];            // +0x188C .. +0x308B
+    TEXTURED_FACE m_extraFaces[192];  // +0x188C .. +0x308B (192 x 0x20-byte faces)
     TEXTURED_FACE m_screen[192];      // +0x308C .. +0x488B
     TACTIC_SAVE_BLOCK m_save;         // +0x488C .. +0x4DDB
     char m_ourShipNames[8][0x100];    // +0x4DDC .. +0x55DB

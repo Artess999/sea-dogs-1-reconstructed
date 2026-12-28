@@ -328,7 +328,7 @@ dword DEMOLOGIC::Load(const char *name)
                 SHIP *ship = (SHIP *)m_api->GetEntity(m_shipIds[shipIndex]);
                 if (ship)
                     ship->Execute(50);
-                ship->m_bits[1] = ship->m_state.m_pos.bits[1];
+                memcpy(&ship->m_bits[1], &ship->m_state.m_pos.y, sizeof(dword));
             }
         }
 

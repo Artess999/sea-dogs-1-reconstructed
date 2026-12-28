@@ -50,7 +50,7 @@ struct ENGINE_ENTITY_FIELDS
     int m_unk_44;         // +0x44
     int m_unk_48;         // +0x48
     int m_unk_4C;         // +0x4C
-    int m_unk_50;         // +0x50
+    int m_owner;          // +0x50 owning game object / player state id
     int m_slotIndex;      // +0x54
     byte m_unk_58[0x2C];  // +0x58..+0x83
 };
