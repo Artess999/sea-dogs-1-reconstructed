@@ -3,6 +3,7 @@
 
 #include "d_types.h"
 #include "entity.h"
+#include "entity_base.h"
 #include "message.h"
 #include "vapi.h"
 
@@ -11,7 +12,7 @@
 // Realize, which runs once, makes the world load sky/sea/sun/shelf/coordinator
 // and set up camera_follow, then clears the pending flag. Object size is 0x90:
 // the api at +0x84, the world at +0x88 and the slot 0x51 context at +0x8C.
-class MODULE_LOADER : public Entity
+class MODULE_LOADER : public Entity, public ENTITY_BASE_FIELDS
 {
 public:
     virtual BOOL Init(void *api);
@@ -20,7 +21,6 @@ public:
     virtual long ProcessMessage(dword, dword, dword);
     virtual long ProcessMessage(LPBYTE pData);
 
-    char pad_004[0x80];    // +0x004 .. +0x083
     VAPI *m_api;           // +0x084
     VAPI *m_world;         // +0x088
     dword m_contextIndex;  // +0x08C

@@ -2,6 +2,7 @@
 #define _RANSACK_ENTITY_H_
 
 #include "RANSACK.h"
+#include "entity_base.h"
 #include "sound_api.h"
 
 // The engine interfaces in RANSACK.h carry the reference slot layout:
@@ -19,7 +20,7 @@ struct RANSACK_TRANSFER_OVERLAY
 // ---------------------------------------------------------------------------
 // Ransack screen entity (0x8C bytes, vtable 0x10017164).
 // ---------------------------------------------------------------------------
-class RansackEntity : public Entity
+class RansackEntity : public Entity, public ENTITY_BASE_FIELDS
 {
 public:
     virtual ~RansackEntity();
@@ -29,12 +30,6 @@ public:
     virtual long ProcessMessage(dword event, dword wParam, dword lParam);
     virtual long ProcessMessage(LPBYTE pData);
 
-    dword m_id;              // +0x04
-    dword m_serviceId;       // +0x08
-    dword m_flags;           // +0x0C
-    byte pad_010[0x40];      // +0x10 .. +0x4F
-    PLAYER *m_ship;          // +0x50 game player/ship object
-    byte pad_054[0x30];      // +0x54 .. +0x83
     int m_cursorImage;       // +0x84
     dword m_viewId;          // +0x88 camera slot released via RemoveCamera
 };

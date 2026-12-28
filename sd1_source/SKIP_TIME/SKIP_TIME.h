@@ -8,9 +8,12 @@
 #include "game_data.h"
 #include "engine_config.h"
 #include "engine_views.h"
+#include "game_views.h"
 #include "face.h"
 #include "idf_reader.h"
 #include "entity.h"
+#include "entity_base.h"
+#include "game_entity.h"
 #include "player_types.h"
 #include "message.h"
 #include "vapi.h"
@@ -224,13 +227,6 @@ extern char g_navigatorLink4[3];
 // ---------------------------------------------------------------------------
 // Data blocks.
 // ---------------------------------------------------------------------------
-struct SKIP_GAME_OBJ
-{
-    dword unk_00;       // +0x00
-    dword m_id;         // +0x04 entity id
-    byte unk_08[0x38];  // +0x08 .. +0x3F
-    byte m_flags;       // +0x40 bit 2
-};
 
 // 0xE0
 
@@ -248,17 +244,9 @@ struct SKIP_GAME_OBJ
 
 // Ship logic objects use the shared 0xA60 PLAYER layout.
 
-struct SKIP_ENTITY
+struct SKIP_ENTITY : GAME_ENTITY
 {
-    byte unk_000[0x50];      // +0x000 .. +0x04F
-    PLAYER *m_ship;          // +0x050
-    byte unk_054[0xEC];      // +0x054 .. +0x13F
-    float m_x;               // +0x140
-    float m_y;               // +0x144
-    float m_z;               // +0x148
-    float m_dirX;            // +0x14C
-    float m_angle;           // +0x150
-    byte unk_154[0x48];      // +0x154 .. +0x19B
+    byte pad_158[0x44];      // +0x158 .. +0x19B
     float m_forwardSpeed;    // +0x19C
 };
 
@@ -321,14 +309,14 @@ public:
     dword selection;                   // +0x35448 (E+0x356A4)
 };  // 0x3544C
 
-class SKIP_TIME : public Entity
+class SKIP_TIME : public Entity, public ENTITY_BASE_FIELDS
 {
 public:
     virtual ~SKIP_TIME()
     {
-        if (m_handle >= 0)
-            m_world.nodeApi->ReleaseSprite((dword)m_handle);
-        m_handle = -1;
+        if (m_spriteHandle >= 0)
+            m_world.nodeApi->ReleaseSprite((dword)m_spriteHandle);
+        m_spriteHandle = -1;
         m_world.api->GetSetTimeScale(1.0f, 0);
     }
 
@@ -344,11 +332,7 @@ public:
     void SelectBehaviorDefault();
     void SelectBehavior7();
 
-    dword m_ownShipId;           // +0x004
-    dword m_serviceId;           // +0x008
-    dword m_flags;               // +0x00C
-    byte unk_010[0x74];          // +0x010 .. +0x083
-    long m_handle;               // +0x084
+    long m_spriteHandle;         // +0x084
     byte unk_088[8];             // +0x088 .. +0x08F
     ENGINE_CONFIG *m_gameInfo;   // +0x090
     ENGINE_CONFIG m_gameInfo1;   // +0x094 .. +0x177

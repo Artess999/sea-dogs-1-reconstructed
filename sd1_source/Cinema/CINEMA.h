@@ -95,18 +95,37 @@ struct CINEMA_SPEED_PAYLOAD
     dword m_applyAlpha;  // +0x04
 };
 
-// 36-byte event payload used by types 10, 13 (size 36) and 14.
+// 36-byte event payload used by types 10, 13 (size 36) and 14: the FirePlace2
+// placement/fade fields overlap the type 13/14 sound filename and the
+// flags/loop dword at the same offsets.
 struct CINEMA_PAYLOAD_36
 {
-    float unk_00;  // +0x00
-    float unk_04;  // +0x04
-    float unk_08;  // +0x08
-    float unk_0C;  // +0x0C
-    float unk_10;  // +0x10
-    float unk_14;  // +0x14
-    float unk_18;  // +0x18
-    float unk_1C;  // +0x1C
-    dword unk_20;  // +0x20
+    union
+    {
+        struct
+        {
+            float m_posX;        // +0x00
+            float m_posY;        // +0x04
+            float m_posZ;        // +0x08
+            float m_dirY;        // +0x0C
+            float m_radius;      // +0x10
+            float m_height;      // +0x14
+            float m_remainingX;  // +0x18
+            float m_remainingZ;  // +0x1C
+            dword m_fadeFrames;  // +0x20
+        };
+
+        struct
+        {
+            char m_fileName[0x20];  // +0x00 .. +0x1F
+
+            union
+            {
+                dword m_soundFlags;  // +0x20 PlaySoundByName flags (type 13)
+                dword m_musicLoop;   // +0x20 PlayMusic loop flag (type 14)
+            };
+        };
+    };
 };
 
 union CINEMA_FLOAT_DWORD

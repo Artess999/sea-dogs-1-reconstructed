@@ -3,63 +3,9 @@
 #include <string.h>
 #include <fstream.h>
 #include "DEMOLOGIC.h"
+#include "game_entity.h"
+#include "ship_entity.h"
 #include "message_cursor.h"
-
-union DEMO_SHIP_POS
-{
-    float pos[6];  // +0x140 .. +0x157
-
-    struct
-    {
-        float pos0;  // +0x140
-        dword pos1Bits;  // +0x144 raw bits of pos[1]
-        float pos2;  // +0x148
-        float pos3;  // +0x14C
-        float pos4;  // +0x150
-        float pos5;  // +0x154
-    } dwordView;
-};
-
-struct DEMO_SHIP_DATA : public Entity
-{
-    byte pad_004[0x14];    // +0x04 .. +0x17
-    dword active;          // +0x18
-    byte pad_01C[0x34];    // +0x1C .. +0x4F
-    PLAYER *ship;          // +0x50
-    byte pad_054[0xEC];    // +0x54 .. +0x13F
-    DEMO_SHIP_POS pos;     // +0x140 .. +0x157
-    byte pad_158[0x28];    // +0x158 .. +0x17F
-    dword m_statePosY;     // +0x180 SHIP_STATE.m_pos.y bits
-};
-
-struct DEMO_ISLAND_DATA
-{
-    void *vptr;         // +0x00
-    byte pad_004[0x13C];  // +0x04 .. +0x13F
-    float pos[6];       // +0x140 .. +0x157
-};
-
-struct DEMO_MODEL_DATA
-{
-    void *vptr;         // +0x00
-    byte pad_004[0x08];  // +0x04 .. +0x0B
-    dword flags;        // +0x0C
-    long texture;       // +0x10
-    byte pad_014[0xFC];  // +0x14 .. +0x10F
-    float boundsA[3];    // +0x110 .. +0x11B
-    float boundsB[3];    // +0x11C .. +0x127
-    dword unk_128[3];    // +0x128 .. +0x133
-    float meshRadius;    // +0x134
-    byte pad_138[0x08];  // +0x138 .. +0x13F
-    float pos[6];       // +0x140 .. +0x157
-};
-
-struct DEMO_TOUCH_DATA
-{
-    void *vptr;        // +0x00
-    byte pad_004[0x14];  // +0x04 .. +0x17
-    dword active;        // +0x18
-};
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
@@ -184,7 +130,7 @@ dword DEMOLOGIC::Load(const char *name)
 
     char path[256];
     long duration;
-    DEMO_SHIP_DATA *ship;
+    SHIP *ship;
     strcpy(path, "Resource\\Desc\\");
     strcat(path, name);
 
@@ -230,7 +176,7 @@ dword DEMOLOGIC::Load(const char *name)
         if (sunId < 0)
             sunId = m_api->CreateEntityDefault("sun", 5, 0);
 
-        ((DEMO_TOUCH_DATA *)m_api->GetEntity(m_api->FindEntityByName("touch", 0)))->active = 0;
+        ((GAME_ENTITY *)m_api->GetEntity(m_api->FindEntityByName("touch", 0)))->m_active = 0;
 
         dword marker;
         float sunValue;
@@ -288,16 +234,16 @@ dword DEMOLOGIC::Load(const char *name)
                 {
                     m_shipIds[m_shipCount] = shipId;
 
-                    ship = (DEMO_SHIP_DATA *)m_api->GetEntity(shipId);
+                    ship = (SHIP *)m_api->GetEntity(shipId);
                     if (ship)
                     {
-                        ship->pos.pos[0] = record.values[0];
-                        ship->pos.pos[1] = record.values[1];
-                        ship->pos.pos[2] = record.values[2];
-                        ship->pos.pos[3] = record.values[3];
-                        ship->pos.pos[4] = record.values[4];
-                        ship->pos.pos[5] = record.values[5];
-                        ship->active = 0;
+                        ship->m_value[0] = record.values[0];
+                        ship->m_value[1] = record.values[1];
+                        ship->m_value[2] = record.values[2];
+                        ship->m_value[3] = record.values[3];
+                        ship->m_value[4] = record.values[4];
+                        ship->m_value[5] = record.values[5];
+                        ship->m_active = 0;
 
                         PLAYER *shipLogic = new PLAYER;
                         shipLogic->m_profile.m_nodeHandle = shipId;
@@ -306,7 +252,7 @@ dword DEMOLOGIC::Load(const char *name)
                         shipLogic->m_ship.m_hullMax = 100;
                         shipLogic->m_ship.m_hullCur = 100;
                         shipLogic->m_ship.m_hullRatio = 1.0f;
-                        ship->ship = shipLogic;
+                        ship->m_owner = shipLogic;
 
                         double value = (record.flag & 1) ? 0.1f : 0.0f;
                         (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x0E, shipId, 0, "f", value);
@@ -322,15 +268,15 @@ dword DEMOLOGIC::Load(const char *name)
                     m_islandIds[m_islandCount] = islandId;
                     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x0E, islandId, 0, "s", strlen(record.name), record.name);
 
-                    DEMO_ISLAND_DATA *island = (DEMO_ISLAND_DATA *)m_api->GetEntity(islandId);
+                    GAME_ENTITY *island = (GAME_ENTITY *)m_api->GetEntity(islandId);
                     if (island)
                     {
-                        island->pos[0] = record.values[0];
-                        island->pos[1] = record.values[1];
-                        island->pos[2] = record.values[2];
-                        island->pos[3] = record.values[3];
-                        island->pos[4] = record.values[4];
-                        island->pos[5] = record.values[5];
+                        island->m_value[0] = record.values[0];
+                        island->m_value[1] = record.values[1];
+                        island->m_value[2] = record.values[2];
+                        island->m_value[3] = record.values[3];
+                        island->m_value[4] = record.values[4];
+                        island->m_value[5] = record.values[5];
                         m_islandCount++;
                     }
                 }
@@ -342,22 +288,22 @@ dword DEMOLOGIC::Load(const char *name)
                 {
                     m_modelIds[m_modelCount] = modelId;
 
-                    DEMO_MODEL_DATA *model = (DEMO_MODEL_DATA *)m_api->GetEntity(modelId);
+                    GAME_ENTITY *model = (GAME_ENTITY *)m_api->GetEntity(modelId);
                     if (model)
                     {
                         long handle = m_api->LoadResourceByName(1, record.name);
 
-                        model->flags |= 0x402;
-                        model->texture = handle;
-                        model->meshRadius = m_renderService->GetBounds(handle, model->boundsB, model->boundsA);
-                        memset(model->unk_128, 0, sizeof(model->unk_128));
+                        model->m_flags |= 0x402;
+                        model->m_handle = handle;
+                        model->m_radius = m_renderService->GetBounds(handle, model->m_boundsB.v, model->m_boundsA.v);
+                        memset(&model->unk_128, 0, sizeof(model->unk_128));
 
-                        model->pos[0] = record.values[0];
-                        model->pos[1] = record.values[1];
-                        model->pos[2] = record.values[2];
-                        model->pos[3] = record.values[3];
-                        model->pos[4] = record.values[4];
-                        model->pos[5] = record.values[5];
+                        model->m_value[0] = record.values[0];
+                        model->m_value[1] = record.values[1];
+                        model->m_value[2] = record.values[2];
+                        model->m_value[3] = record.values[3];
+                        model->m_value[4] = record.values[4];
+                        model->m_value[5] = record.values[5];
                         m_modelCount++;
                     }
                 }
@@ -379,10 +325,10 @@ dword DEMOLOGIC::Load(const char *name)
         {
             for (int shipIndex = 0; shipIndex < m_shipCount; shipIndex++)
             {
-                DEMO_SHIP_DATA *ship = (DEMO_SHIP_DATA *)m_api->GetEntity(m_shipIds[shipIndex]);
+                SHIP *ship = (SHIP *)m_api->GetEntity(m_shipIds[shipIndex]);
                 if (ship)
                     ship->Execute(50);
-                ship->pos.dwordView.pos1Bits = ship->m_statePosY;
+                ship->m_bits[1] = ship->m_state.m_pos.bits[1];
             }
         }
 
@@ -398,9 +344,9 @@ void DEMOLOGIC::Cleanup()
     int index;
     for (index = 0; index < m_shipCount; index++)
     {
-        DEMO_SHIP_DATA *ship = (DEMO_SHIP_DATA *)m_api->GetEntity(m_shipIds[index]);
+        SHIP *ship = (SHIP *)m_api->GetEntity(m_shipIds[index]);
         if (ship)
-            ship->ship = 0;
+            ship->m_owner = 0;
 
         m_api->ExecuteChain(m_shipIds[index]);
         m_api->DeleteEntity(m_shipIds[index]);
@@ -452,13 +398,13 @@ long DEMOLOGIC::Execute(dword delta)
     {
         m_touchPending = 0;
 
-        ((DEMO_TOUCH_DATA *)m_api->GetEntity(m_api->FindEntityByName("touch", 0)))->active = 1;
+        ((GAME_ENTITY *)m_api->GetEntity(m_api->FindEntityByName("touch", 0)))->m_active = 1;
 
         for (int index = 0; index < m_shipCount; index++)
         {
-            DEMO_TOUCH_DATA *touchData = (DEMO_TOUCH_DATA *)m_api->GetEntity(m_shipIds[index]);
+            GAME_ENTITY *touchData = (GAME_ENTITY *)m_api->GetEntity(m_shipIds[index]);
             if (touchData)
-                touchData->active = 1;
+                touchData->m_active = 1;
         }
     }
 

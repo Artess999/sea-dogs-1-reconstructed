@@ -8,6 +8,7 @@
 #include "engine_views.h"
 #include "sea_entity.h"
 #include "entity.h"
+#include "entity_base.h"
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
@@ -76,7 +77,7 @@ public:
     float m_forceZ;         // +0x30
 };
 
-class FISH : public Entity
+class FISH : public Entity, public ENTITY_BASE_FIELDS
 {
 public:
     FISH();
@@ -87,10 +88,6 @@ public:
 
     bool Spawn();
 
-    dword m_id;               // +0x004
-    dword m_serviceId;        // +0x008
-    dword m_flags;            // +0x00C
-    char pad_010[0x74];       // +0x010 .. +0x083
     VAPI *m_api;              // +0x084
     SERVICE *m_renderer;      // +0x088
     SEA *m_sea;               // +0x08C

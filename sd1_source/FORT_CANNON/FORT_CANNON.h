@@ -6,8 +6,10 @@
 #include "path.h"
 #include "engine_views.h"
 #include "cvector.h"
+#include "shot_data.h"
 #include "entity.h"
 #include "game_entity.h"
+#include "game_views.h"
 #include "player_types.h"
 #include "message.h"
 #include "vapi.h"
@@ -15,21 +17,7 @@
 #include "sound_api.h"
 
 class PLAYER;
-struct FORT_CANNON_GUN_INFO;
 class FORT_CANNON_GUN;
-
-struct FORT_CANNON_SHOT
-{
-    CVECTOR pos;          // +0x00 .. +0x0B
-    float m_pitch;        // +0x0C
-    float m_yaw;          // +0x10 (aim yaw)
-    float m_roll;         // +0x14
-    float m_yawSin;       // +0x18 sin(m_yaw)
-    float m_yawCos;       // +0x1C cos(m_yaw)
-    int m_timer;          // +0x20
-    float m_health;       // +0x24
-    float m_heights[16];  // +0x28 .. +0x67
-};
 
 // One target entry (0x10 bytes) at +0x3650.
 struct FORT_CANNON_TARGET
@@ -41,15 +29,6 @@ struct FORT_CANNON_TARGET
 };
 
 // Render node returned by the context-2 service (v38/v40).
-
-// Entity descriptor returned by API v39(index) in Init.
-struct FORT_CANNON_GUN_INFO
-{
-    dword unk_00;       // +0x00
-    dword id;           // +0x04
-    byte unk_08[0x38];  // +0x08 .. +0x3F
-    byte flags;         // +0x40
-};
 
 // Fort logic objects use the shared 0xA60 PLAYER layout.
 

@@ -35,7 +35,7 @@ BOOL ABORDAGE_LOADER::Init(void *api)
     m_world.nodeApi = (API2D *)m_world.api->GetService(m_world.api->GetLayerId(), 1);
     InitNodes(m_world.nodeApi);
 
-    m_world.api->SetWatcher(1, m_ownShipId, 0);
+    m_world.api->SetWatcher(1, m_id, 0);
 
     m_world.m_soundService = (SOUND_API *)m_world.api->GetService(m_world.api->GetLayerId(), 3);
 

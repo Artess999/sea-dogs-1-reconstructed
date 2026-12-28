@@ -11,6 +11,7 @@
 #include "idf.h"
 #include "idf_reader.h"
 #include "entity.h"
+#include "entity_base.h"
 #include "player_types.h"
 #include "message.h"
 #include "vapi.h"
@@ -70,7 +71,7 @@ extern const float g_maxTraitValue;
 extern const float g_baseTraitValue;
 extern const float g_traitClassFactor;
 
-class FANTOMS : public Entity
+class FANTOMS : public Entity, public ENTITY_BASE_FIELDS
 {
 public:
     FANTOMS();
@@ -103,8 +104,6 @@ public:
         }
     }
 
-    dword m_id;                 // +0x004
-    byte unk_008[0x7C];         // +0x008 .. +0x083
     FANTOMS_WORLD_DATA m_data;  // +0x084 .. +0x81B1B
     IDF m_idf;                  // +0x81B1C .. +0xA3DDB
     FANTOMS_MAP_EVENT m_event;  // +0xA3DDC .. +0xA3EC3

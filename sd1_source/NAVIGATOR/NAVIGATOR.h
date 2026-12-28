@@ -81,14 +81,6 @@ struct NAV_ISLAND_TOWN_LIST
     NAV_ISLAND_TOWN_ENTRY m_entries[1];  // +0x004
 };
 
-struct NAV_ENTITY_DESC
-{
-    byte unk_000[0x4];
-    dword id;  // +0x04
-    byte unk_008[0x38];
-    byte flags;  // +0x40
-};
-
 struct NAV_WAYPOINT
 {
     int id;              // +0x00

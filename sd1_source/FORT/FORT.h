@@ -11,18 +11,10 @@
 #include "sound_api.h"
 #include "log.h"
 
-struct FORT_HANDLE_OBJECT;
 struct CVECTOR;
 struct FORT_RAW_VEC3;
 struct FORT_TARGET_GROUP;
 struct FORT_POINT;
-
-// The object returned by v40(handle); +0x20 holds the owning entity id.
-struct FORT_HANDLE_OBJECT
-{
-    byte unk_00[0x20];  // +0x00 .. +0x1F
-    dword m_owner;      // +0x20
-};
 
 // Fort system data is the shared 0xA60 PLAYER layout (partial prefix view).
 

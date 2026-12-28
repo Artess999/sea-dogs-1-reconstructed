@@ -480,7 +480,7 @@ long LAND_SECTOR::ProcessMessage(LPBYTE pData)
                 }
                 break;
             case 3005:
-                playerPtr = m_player;
+                playerPtr = m_owner;
                 break;
             case 3000:
             {
@@ -530,7 +530,7 @@ long LAND_SECTOR::ProcessMessage(LPBYTE pData)
                         if (!_strcmpi(m_selectedName, g_strSea))
                         {
                             m_msgC.type = 1;
-                            playerPtr = m_player;
+                            playerPtr = m_owner;
                             capNum = CalculateVirtualWeight(playerPtr);
                             if (recordReader.Open(g_strResourceWorldsShipsIdf))
                             {

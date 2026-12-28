@@ -3,6 +3,7 @@
 
 #include "d_types.h"
 #include "entity.h"
+#include "entity_base.h"
 #include "message.h"
 #include "service.h"
 #include "vapi.h"
@@ -11,7 +12,7 @@
 // (ws_hmenu) and the dialog list (ws_list), fills five normalized rectangles,
 // and listens for list selections (0x38D) and rebuild requests (0x394).
 // Object size 0x640.
-class DIALOG_EDITOR : public Entity
+class DIALOG_EDITOR : public Entity, public ENTITY_BASE_FIELDS
 {
 public:
     virtual BOOL Init(void *api);
@@ -23,10 +24,6 @@ public:
     int BuildMenu();
     long BuildList(long old, RECT_F rect, char *group, char *filter);
 
-    dword m_id;                  // +0x004 entity id used in events and message routing
-    dword m_serviceId;           // +0x008
-    dword m_flags;               // +0x00C set to 1 by Init
-    char pad_010[0x74];          // +0x010 .. +0x083
     VAPI *m_api;                 // +0x084
     void *m_eventApi;            // +0x088 api->GetCoreInterface(-1) event interface
     long m_hmenu;                // +0x08C ws_hmenu handle

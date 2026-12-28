@@ -141,7 +141,7 @@ IDA left `sub_` names, so call operands align.
   `m_boundsA/m_boundsB/unk_128 +110/+11C/+128`, `m_radius +134`, `m_pos
   +140/+144/+148`, `m_dir.y +150`; the `v75` view is the canonical
   `ENGINE_CAMERA_RECORD` with position `m_vecA` (`x/y/z +18/+1C/+20`) and angle
-  `m_vecB.y` (`+28`); `ZOMBI_LAND_SECTOR.m_5228` is a dword trace id.
+  `m_vecB.y` (`+28`); `LAND_SECTOR::m_primaryModelId` (`+0x5228`) is a dword trace id.
 - `ZOMBI::ScanZombies` / `ScanMen` close at 100% when the forward distance
   temporary is materialized in memory through a `const float &` binding and
   `lateralOffset` stays in x87; this reproduces the reference `fstp`/`fld`

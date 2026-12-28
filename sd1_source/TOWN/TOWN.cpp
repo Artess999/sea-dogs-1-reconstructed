@@ -4,11 +4,12 @@
 #include <stdio.h>
 #include <string.h>
 #include "TOWN.h"
+#include "entity_base.h"
 #include "trade.h"
 #include "shipyard.h"
 #include "message_cursor.h"
 
-class TOWN : public Entity
+class TOWN : public Entity, public ENTITY_BASE_FIELDS
 {
 public:
     virtual ~TOWN();
@@ -18,12 +19,6 @@ public:
     virtual long ProcessMessage(dword event, dword wParam, dword lParam);
     virtual long ProcessMessage(LPBYTE pData);
 
-    dword m_id;           // +0x04
-    dword m_serviceId;    // +0x08
-    dword m_flags;        // +0x0C
-    byte pad_010[0x40];   // +0x10 .. +0x4F
-    void *m_ship;         // +0x50
-    byte pad_054[0x30];   // +0x54 .. +0x83
     int m_cursorImage;    // +0x84
 };
 
@@ -186,7 +181,7 @@ long TOWN::Execute(dword delta)
 {
     if (!g_playerShip)
     {
-        g_playerShip = reinterpret_cast<PLAYER *>(m_ship);
+        g_playerShip = reinterpret_cast<PLAYER *>(m_owner);
         if (!g_playerShip)
             return 0;
 

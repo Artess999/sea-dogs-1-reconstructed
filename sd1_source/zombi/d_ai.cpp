@@ -7,6 +7,7 @@
 #include <math.h>
 #include "camera.h"
 #include "ZOMBI.h"
+#include "land_sector/LAND_SECTOR.h"
 
 dword ZOMBI::f2(dword delta)
 {
@@ -872,9 +873,9 @@ long ZOMBI::Realize(dword delta, long viewIndex)
         return 0;
 
     int landId = (int)m_api->FindEntityByName("land_sector", 0);
-    ZOMBI_LAND_SECTOR *landSector = (ZOMBI_LAND_SECTOR *)m_api->GetEntity((dword)landId);
+    LAND_SECTOR *landSector = (LAND_SECTOR *)m_api->GetEntity((dword)landId);
 
-    targetPair[0] = landSector->m_collisionId;
+    targetPair[0] = landSector->m_primaryModelId;
     targetPair[1] = -1;
 
     startPoint.x = sin(scene->m_vecB.y) * 0.06 + scene->m_vecA.x;

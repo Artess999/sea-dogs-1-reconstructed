@@ -12,6 +12,7 @@
 #include "cvector.h"
 #include "idf_reader.h"
 #include "entity.h"
+#include "entity_base.h"
 #include "message.h"
 #include "vapi.h"
 #include "log.h"
@@ -87,7 +88,7 @@ struct LAND_EFFECT_STATE
 
 
 // The land sector entity. 0x581C bytes.
-class LAND_SECTOR : public Entity
+class LAND_SECTOR : public Entity, public ENTITY_BASE_FIELDS
 {
 public:
     LAND_SECTOR();
@@ -112,12 +113,6 @@ public:
     void LoadGoodsWeight();
     long CalculateVirtualWeight(PLAYER *p);
 
-    dword m_id;                     // +0x004
-    byte m_serviceId[4];            // +0x008
-    dword m_flags;                  // +0x00C
-    byte pad_010[0x40];             // +0x010 .. +0x04F
-    PLAYER *m_player;               // +0x050
-    byte pad_054[0x30];             // +0x054 .. +0x083
     VAPI *m_api;                    // +0x084
     API2D *m_api2d;                 // +0x088
     SERVICE *m_renderService;       // +0x08C

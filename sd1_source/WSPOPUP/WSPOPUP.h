@@ -10,6 +10,7 @@
 #include "idf_reader.h"
 #include "api2d.h"
 #include "entity.h"
+#include "entity_base.h"
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
@@ -65,7 +66,7 @@ public:
 
 // Typed cursor over the message payload starting at message->reserved.
 // The popup list entity. 0x4434 bytes.
-class WSPOPUP : public Entity
+class WSPOPUP : public Entity, public ENTITY_BASE_FIELDS
 {
 public:
     WSPOPUP();
@@ -90,10 +91,6 @@ public:
     void SetScroll(int dir);
     dword InitResources();
 
-    dword m_id;               // +0x004
-    dword m_serviceId;        // +0x008
-    dword m_visible;          // +0x00C
-    byte m_pad10[0x74];       // +0x010 .. +0x083
     VAPI *m_api;              // +0x084
     SERVICE *m_service;       // +0x088
     API2D *m_api2d;           // +0x08C

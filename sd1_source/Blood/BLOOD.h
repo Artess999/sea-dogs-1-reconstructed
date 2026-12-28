@@ -3,6 +3,7 @@
 
 #include "d_types.h"
 #include "entity.h"
+#include "entity_base.h"
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
@@ -11,7 +12,7 @@
 // Blood.dll: up to 32 dynamic blood splats sampled from a "blood.tf" model.
 // Object 0x94: the api/service pair at +0x84/+0x88, the dynamically grown
 // pointer array at +0x8C and its count at +0x90.
-class BLOOD : public Entity
+class BLOOD : public Entity, public ENTITY_BASE_FIELDS
 {
 public:
     BLOOD();
@@ -22,10 +23,6 @@ public:
     virtual long Realize(dword delta, long);
     virtual long ProcessMessage(LPBYTE pData);
 
-    dword m_id;            // +0x004
-    dword m_serviceId;     // +0x008
-    dword m_flags;         // +0x00C
-    char pad_010[0x74];    // +0x010 .. +0x083
     VAPI *m_api;           // +0x084
     SERVICE *m_service;    // +0x088
     BLOOD_ITEM **m_items;  // +0x08C

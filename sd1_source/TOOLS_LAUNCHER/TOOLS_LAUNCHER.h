@@ -4,6 +4,7 @@
 #include "d_types.h"
 #include "camera.h"
 #include "entity.h"
+#include "entity_base.h"
 #include "message.h"
 #include "vapi.h"
 
@@ -37,7 +38,7 @@ struct LAUNCHER_SCREEN
 // next Realize loads that tool module. "Game" renames the interface descriptor
 // to "core" and pushes it back, "Exit" posts the quit event, and a 0x391
 // message rebuilds the menu. Object size is 0xBC.
-class TOOLS_LAUNCHER : public Entity
+class TOOLS_LAUNCHER : public Entity, public ENTITY_BASE_FIELDS
 {
 public:
     virtual BOOL Init(void *api);
@@ -49,15 +50,12 @@ public:
     dword BuildMenu();
     void *Load(char *name);
 
-    dword unk_04[2];              // +0x004
-    dword m_flags;                // +0x00C, set to 1 by Init
-    char pad_010[0x74];           // +0x010 .. +0x083
     VAPI *m_api;                  // +0x084
     LAUNCHER_SCREEN m_screen[2];  // +0x088
     dword unk_98;                 // +0x098, set to -1 by Init
     long m_page;                  // +0x09C, selected menu row / 0xFF = rebuild
     void *m_menu;                 // +0x0A0
-    void *m_handle[6];            // +0x0A4 .. +0x0BB
+    void *m_handles[6];           // +0x0A4 .. +0x0BB
 };
 
 #endif

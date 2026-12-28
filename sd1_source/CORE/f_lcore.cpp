@@ -136,7 +136,7 @@ BOOL LCORE::Init(void *_API)
         unk_984 = 0;
         m_cinemaMenuReady = 1;
         m_cinemaMenu = 0;
-        m_ready = 1;
+        m_flags = 1;
         m_api->SetFrameFlags(2);
         m_screenTexture = INVALID_TEXTURE;
         memset(g_marqueStates, 0, sizeof(g_marqueStates));

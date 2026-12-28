@@ -70,7 +70,7 @@ BOOL SKIP_TIME::Init(void *api)
 
     m_world.nodeApi = (API2D *)m_world.api->GetService(m_world.api->GetLayerId(), 1);
 
-    m_world.api->SetWatcher(1, m_ownShipId, 0);
+    m_world.api->SetWatcher(1, m_id, 0);
 
     m_world.m_soundService = (SOUND_API *)m_world.api->GetService(m_world.api->GetLayerId(), 3);
     if (!m_world.m_soundService)
@@ -78,7 +78,7 @@ BOOL SKIP_TIME::Init(void *api)
 
     m_flags = 1;
     m_world.unk_3433C = 0;
-    m_handle = -1;
+    m_spriteHandle = -1;
 
     long nodeSize[2];
     m_world.api->GetScreenSize(&m_world.screenWidth);
@@ -127,7 +127,7 @@ BOOL SKIP_TIME::Init(void *api)
     int objectCount = m_world.api->GetEntityCount();
     for (int objectIndex = 0; objectIndex < objectCount; ++objectIndex)
     {
-        SKIP_GAME_OBJ *gameObject = (SKIP_GAME_OBJ *)m_world.api->GetEntityByIndex(objectIndex);
+        GAME_ENTITY_DESC *gameObject = (GAME_ENTITY_DESC *)m_world.api->GetEntityByIndex(objectIndex);
         if (gameObject && (gameObject->m_flags & 4))
             AddShip((int)gameObject->m_id);
     }
@@ -153,7 +153,7 @@ BOOL SKIP_TIME::Init(void *api)
 
 int SKIP_TIME::AddShip(int shipId)
 {
-    if (shipId == (int)m_ownShipId)
+    if (shipId == (int)m_id)
         return 0;
 
     SKIP_ENTITY *entity = (SKIP_ENTITY *)m_world.api->GetEntity((dword)shipId);
@@ -169,7 +169,7 @@ int SKIP_TIME::AddShip(int shipId)
             return 1;
     }
 
-    PLAYER *shipData = entity->m_ship;
+    PLAYER *shipData = entity->m_owner;
     m_world.shipLinks[m_world.shipLinkCount].id = (dword)shipId;
     m_world.shipLinks[m_world.shipLinkCount].data = shipData;
 
@@ -189,7 +189,7 @@ int SKIP_TIME::IsOwnShip(int shipId)
     SKIP_ENTITY *entity = (SKIP_ENTITY *)m_world.api->GetEntity((dword)shipId);
     if (!entity)
         return 0;
-    PLAYER *shipData = entity->m_ship;
+    PLAYER *shipData = entity->m_owner;
     if (!shipData)
         return 0;
     if (shipData == m_world.primaryShip)
@@ -223,7 +223,7 @@ void SKIP_TIME::SelectBehavior8()
     if (!selectedEntity || !primaryEntity)
         return;
 
-    PLAYER *selectedShipData = selectedEntity->m_ship;
+    PLAYER *selectedShipData = selectedEntity->m_owner;
     if (!selectedShipData)
         return;
 
@@ -239,18 +239,18 @@ void SKIP_TIME::SelectBehavior8()
             SKIP_ENTITY *linkedEntity = (SKIP_ENTITY *)m_world.api->GetEntity(shipLink->id);
             if (linkedEntity)
             {
-                PLAYER *shipData = linkedEntity->m_ship;
+                PLAYER *shipData = linkedEntity->m_owner;
                 if ((!shipData || (float)shipData->m_ship.m_hullCur > g_zeroF))
                 {
                     if (!IsOwnShip((int)shipLink->id) || shipLink->id == m_world.selectionArg)
                     {
                         if (shipLink->id != m_world.selectionArg)
                         {
-                            double startX = selectedEntity->m_x;
+                            double startX = selectedEntity->m_pos.x;
                             eventPosition[1] = 0.0f;
-                            eventPosition[0] = startX - (rand() % 5 + 4) * cos(linkedEntity->m_angle);
-                            double startZ = selectedEntity->m_z;
-                            eventPosition[2] = startZ - (rand() % 5 + 4) * sin(linkedEntity->m_angle);
+                            eventPosition[0] = startX - (rand() % 5 + 4) * cos(linkedEntity->m_dir.y);
+                            double startZ = selectedEntity->m_pos.z;
+                            eventPosition[2] = startZ - (rand() % 5 + 4) * sin(linkedEntity->m_dir.y);
 
                             m_world.api->Send_Message(2016, shipLink->id, 0, g_formationFlag1, 1.0);
                             m_world.api->Send_Message(2032, m_world.navigatorId, 0, g_navigatorLink1, shipLink->id, 12,
@@ -259,9 +259,9 @@ void SKIP_TIME::SelectBehavior8()
                     }
                     else
                     {
-                        eventPosition[0] = selectedEntity->m_x + 3.0f;
+                        eventPosition[0] = selectedEntity->m_pos.x + 3.0f;
                         eventPosition[1] = 0.0f;
-                        eventPosition[2] = selectedEntity->m_z + 3.0f;
+                        eventPosition[2] = selectedEntity->m_pos.z + 3.0f;
 
                         m_world.api->Send_Message(2016, shipLink->id, 0, g_formationFlag0, 1.0);
                         m_world.api->Send_Message(2032, m_world.navigatorId, 0, g_navigatorLink0, shipLink->id, 12,
@@ -269,9 +269,9 @@ void SKIP_TIME::SelectBehavior8()
 
                         if (shipLink->id == m_world.primaryShip->m_profile.m_nodeHandle)
                         {
-                            double newAngle = CalcAngle(selectedEntity->m_x, selectedEntity->m_z, linkedEntity->m_x,
-                                                        linkedEntity->m_z);
-                            linkedEntity->m_angle = (float)newAngle + (float)g_pi;
+                            double newAngle = CalcAngle(selectedEntity->m_pos.x, selectedEntity->m_pos.z,
+                                                        linkedEntity->m_pos.x, linkedEntity->m_pos.z);
+                            linkedEntity->m_dir.y = (float)newAngle + (float)g_pi;
                             m_world.api->Send_Message(1639, shipLink->id, 0, 0);
                         }
                     }
@@ -288,13 +288,13 @@ void SKIP_TIME::SelectBehavior8()
         SKIP_ENTITY *linkedEntity = (SKIP_ENTITY *)m_world.api->GetEntity(shipLink->id);
         if (linkedEntity)
         {
-            PLAYER *shipData = linkedEntity->m_ship;
+            PLAYER *shipData = linkedEntity->m_owner;
             if (!shipData || (float)shipData->m_ship.m_hullCur > g_zeroF)
             {
                 float radius = (float)(spread * 5);
                 eventPosition[1] = 0.0f;
-                eventPosition[0] = linkedEntity->m_x + radius * (float)cos(linkedEntity->m_angle);
-                eventPosition[2] = linkedEntity->m_z + radius * (float)sin(linkedEntity->m_angle);
+                eventPosition[0] = linkedEntity->m_pos.x + radius * (float)cos(linkedEntity->m_dir.y);
+                eventPosition[2] = linkedEntity->m_pos.z + radius * (float)sin(linkedEntity->m_dir.y);
 
                 m_world.api->Send_Message(2016, shipLink->id, 0, g_formationFlag2, 1.0);
                 m_world.api->Send_Message(2032, m_world.navigatorId, 0, g_navigatorLink2, shipLink->id, 12,
@@ -302,9 +302,9 @@ void SKIP_TIME::SelectBehavior8()
 
                 if (shipLink->id == m_world.primaryShip->m_profile.m_nodeHandle)
                 {
-                    double newAngle =
-                        CalcAngle(selectedEntity->m_x, selectedEntity->m_z, linkedEntity->m_x, linkedEntity->m_z);
-                    linkedEntity->m_angle = (float)newAngle + (float)g_pi;
+                    double newAngle = CalcAngle(selectedEntity->m_pos.x, selectedEntity->m_pos.z, linkedEntity->m_pos.x,
+                                                linkedEntity->m_pos.z);
+                    linkedEntity->m_dir.y = (float)newAngle + (float)g_pi;
                     m_world.api->Send_Message(1639, shipLink->id, 0, 0);
                 }
             }
@@ -325,14 +325,14 @@ void SKIP_TIME::SelectBehaviorDefault()
             SKIP_ENTITY *linkedEntity = (SKIP_ENTITY *)m_world.api->GetEntity(shipLink->id);
             if (linkedEntity)
             {
-                PLAYER *shipData = linkedEntity->m_ship;
+                PLAYER *shipData = linkedEntity->m_owner;
                 if ((!shipData || (float)shipData->m_ship.m_hullCur > g_zeroF)
                     && linkedEntity->m_forwardSpeed != g_zeroF)
                 {
                     float eventPosition[3];
                     eventPosition[1] = 0.5f;
-                    eventPosition[0] = (float)(cos(linkedEntity->m_angle) * g_seven + linkedEntity->m_x);
-                    eventPosition[2] = (float)(sin(linkedEntity->m_angle) * g_seven + linkedEntity->m_z);
+                    eventPosition[0] = (float)(cos(linkedEntity->m_dir.y) * g_seven + linkedEntity->m_pos.x);
+                    eventPosition[2] = (float)(sin(linkedEntity->m_dir.y) * g_seven + linkedEntity->m_pos.z);
 
                     m_world.api->Send_Message(2016, shipLink->id, 0, g_formationFlag3, 0.0);
                     m_world.api->Send_Message(2032, m_world.navigatorId, 0, g_navigatorLink3, shipLink->id, 12,
@@ -367,7 +367,7 @@ void SKIP_TIME::SelectBehavior7()
             SKIP_ENTITY *linkedEntity = (SKIP_ENTITY *)m_world.api->GetEntity((dword)shipId);
             if (!linkedEntity)
                 continue;
-            PLAYER *shipData = linkedEntity->m_ship;
+            PLAYER *shipData = linkedEntity->m_owner;
             if (shipData && (float)shipData->m_ship.m_hullCur <= g_zeroF)
                 continue;
 
@@ -376,8 +376,8 @@ void SKIP_TIME::SelectBehavior7()
 
             if (shipId == (int)m_world.primaryShip->m_profile.m_nodeHandle)
             {
-                primaryEntity->m_angle = (float)CalcAngle(primaryEntity->m_x, primaryEntity->m_z, navigatorPosition[0],
-                                                          navigatorPosition[2]);
+                primaryEntity->m_dir.y = (float)CalcAngle(primaryEntity->m_pos.x, primaryEntity->m_pos.z,
+                                                          navigatorPosition[0], navigatorPosition[2]);
                 m_world.api->Send_Message(1639, shipId, 0, 0);
             }
         }
@@ -468,7 +468,7 @@ long SKIP_TIME::Execute(dword)
             m_world.api->GetGameConfig();
 
             long nodeHandle = m_world.nodeApi->CreateSprite((RECT *)&m_world.spriteRect);
-            m_handle = nodeHandle;
+            m_spriteHandle = nodeHandle;
             m_world.nodeApi->DrawSpriteBlend(0, nodeHandle, -1, (RECT *)&m_world.spriteRect,
                                              (RECT *)&m_world.spriteRect, 0);
 
@@ -535,8 +535,8 @@ long SKIP_TIME::Realize(dword, long eventId)
         return 1;
     }
 
-    m_world.nodeApi->DrawSpriteBlend(0, (dword)-2, m_handle, (RECT *)&m_world.spriteRect, (RECT *)&m_world.spriteRect,
-                                     0);
+    m_world.nodeApi->DrawSpriteBlend(0, (dword)-2, m_spriteHandle, (RECT *)&m_world.spriteRect,
+                                     (RECT *)&m_world.spriteRect, 0);
     return 1;
 }
 
@@ -572,7 +572,7 @@ long SKIP_TIME::ProcessMessage(LPBYTE pData)
             m_world.targetId = targetId;
             SKIP_ENTITY *entity = (SKIP_ENTITY *)api->GetEntity(targetId);
             if (entity)
-                m_world.targetShip = (dword)entity->m_ship;
+                m_world.targetShip = (dword)entity->m_owner;
             break;
         }
         default:

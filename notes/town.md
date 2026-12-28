@@ -2024,7 +2024,7 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
 ## `TOWN::Execute` source-shape reconstruction (2026-12-25)
 
 - Functional identity checked against REA IDA disassembly `0x10008460`
-  (874 bytes): the method initializes the town from `m_ship` on the first
+  (874 bytes): the method initializes the town from `m_owner` on the first
   call (ship pointer, reputation price modifier with +/-5 rounding and
   +/-30 clamp, trade skill bonus clamp 95, region match and goods
   regeneration, face/gold/crew/rank pointer setup, ship-index lookup and

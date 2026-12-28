@@ -6,6 +6,7 @@
 #include "d_types.h"
 #include "idf_reader.h"
 #include "entity.h"
+#include "entity_base.h"
 #include "message.h"
 #include "vapi.h"
 #include "quest_file.h"
@@ -21,7 +22,7 @@
 // xwindows child and fills the nine address types; picking the first row
 // updates the address, any other row reloads the list from islands_x.idf, and
 // picking an island fills the 72-byte address block and reports it back.
-class ADDRESS_MAKER : public Entity
+class ADDRESS_MAKER : public Entity, public ENTITY_BASE_FIELDS
 {
 public:
     virtual ~ADDRESS_MAKER()
@@ -42,10 +43,6 @@ public:
     long CreateList(char *title);
     dword LoadIslands();
 
-    dword m_id;                 // +0x004 entity id passed to the API events
-    dword m_serviceId;          // +0x008
-    dword m_flags;              // +0x00C set to 1 by Init
-    char pad_010[0x74];         // +0x010 .. +0x083
     VAPI *m_api;                // +0x084
     void *m_specialApi;         // +0x088 api->GetCoreInterface(-1), used for address type 5
     RECT_F m_rect;              // +0x08C .. +0x09B

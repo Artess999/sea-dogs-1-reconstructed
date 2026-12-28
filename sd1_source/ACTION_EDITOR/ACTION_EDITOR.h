@@ -5,6 +5,7 @@
 #include "d_types.h"
 #include "idf_reader.h"
 #include "entity.h"
+#include "entity_base.h"
 #include "message.h"
 #include "vapi.h"
 #include "quest_file.h"
@@ -28,7 +29,7 @@ struct ACTION_MESSAGE_AREA
 // Binary IDF field and cached record layout shared by the items/goods reader.
 
 // The exported action editor entity (0x46E0 bytes).
-class ACTION_EDITOR : public Entity
+class ACTION_EDITOR : public Entity, public ENTITY_BASE_FIELDS
 {
 public:
     virtual ~ACTION_EDITOR()
@@ -62,10 +63,6 @@ public:
     long CreateEdit(long oldHandle, RECT_F editRect);
     int FindFieldOffset(char *buffer, int bufferLength, byte targetType);
 
-    dword m_id;                 // +0x004
-    dword m_serviceId;          // +0x008
-    dword m_flags;              // +0x00C
-    byte pad_010[0x74];         // +0x010 .. +0x083
     VAPI *m_api;                // +0x084
     void *m_eventApi;           // +0x088
     QUEST_FILE m_quest;         // +0x08C .. +0x4BF

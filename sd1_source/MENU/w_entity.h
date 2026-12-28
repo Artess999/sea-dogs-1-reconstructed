@@ -2,6 +2,7 @@
 #define _MENU_W_ENTITY_H_
 
 #include "MENU.h"
+#include "entity_base.h"
 
 // ---------------------------------------------------------------------------
 // Main menu entity (0x88 bytes, derived vtable 0x1001A1F4, base Entity
@@ -9,7 +10,7 @@
 // (CreateState) stay inherited from Entity and resolve to the shared
 // ret-4/ret-8 zero stubs.
 // ---------------------------------------------------------------------------
-class MenuEntity : public Entity
+class MenuEntity : public Entity, public ENTITY_BASE_FIELDS
 {
 public:
     MenuEntity()
@@ -23,10 +24,6 @@ public:
     virtual long ProcessMessage(dword msg, dword wParam, dword lParam);
     virtual long ProcessMessage(LPBYTE pData);
 
-    dword m_id;           // +0x04
-    byte m_serviceId[4];  // +0x08 .. +0x0B
-    dword m_flags;        // +0x0C
-    byte unk_10[0x74];    // +0x10 .. +0x83
     int m_cursorImage;    // +0x84
 };
 

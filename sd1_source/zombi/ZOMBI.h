@@ -16,13 +16,6 @@
 #include "service.h"
 #include "sound_api.h"
 
-// A land_sector object looked up through VAPI::v40.
-struct ZOMBI_LAND_SECTOR
-{
-    byte pad_0000[0x5228];  // +0x0000 .. +0x5227
-    dword m_collisionId;    // +0x5228 collision filter id
-};
-
 union ZOMBI_VALUE
 {
     dword w;

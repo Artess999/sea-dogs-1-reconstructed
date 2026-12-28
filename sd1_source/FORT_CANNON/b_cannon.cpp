@@ -101,9 +101,9 @@ BOOL FORT_CANNON::Init(void *api)
     int gunInfoCount = m_api->GetEntityCount();
     for (int gunInfoIndex = 0; gunInfoIndex < gunInfoCount; ++gunInfoIndex)
     {
-        FORT_CANNON_GUN_INFO *info = (FORT_CANNON_GUN_INFO *)m_api->GetEntityByIndex(gunInfoIndex);
-        if (info && (info->flags & 4))
-            AddTarget(info->id);
+        GAME_ENTITY_DESC *info = (GAME_ENTITY_DESC *)m_api->GetEntityByIndex(gunInfoIndex);
+        if (info && (info->m_flags & 4))
+            AddTarget(info->m_id);
     }
 
     m_shotInterval = 16000;

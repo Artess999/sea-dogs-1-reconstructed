@@ -73,7 +73,7 @@ Refinements made during matching:
   same typed payload-cursor idiom as `MAN`/`ZOMBI`) over the message buffer,
   `MESSAGE_HEAD` copy at message start, `sizeof(m_msgA)`/`sizeof(m_msgB)`
   copies via the cursor, restored `trackApi = 0` before the core-interface
-  fetch, restored case-3005 `playerPtr = m_player` with shared `break`, and
+  fetch, restored case-3005 `playerPtr = m_owner` with shared `break`, and
   direct `_strcmpi`/`strcpy`/`strcat`/`strcmp` literal call sites (`repe
   cmpsb` and inline literal copy forms). `case 2001` precedes `case 19` in
   the source, matching the reference's return-temporary allocation order. The
@@ -110,7 +110,7 @@ Refinements made during matching:
   `spawnFlag`, `locationIndex`, `secondIndex` naming; residual is reference
   stack-slot order/frame `0x94` vs `0x8c` (including reference unaccessed
   slots). All switch cases, events and field stores match. The player
-  parameter and `m_player` use the shared `COMMON_H` `PLAYER` type from the
+  parameter and `m_owner` use the shared `COMMON_H` `PLAYER` type from the
   canonical reference signature strings (also `CalculateVirtualWeight`).
 - `LoadLocatinFile` / `LoadLocSound` / `loadpoint` / `CheckModelType` /
   `CalculateVirtualWeight` are 100%; `LoadGoodsWeight` is 98.84% (only the
@@ -162,7 +162,7 @@ Refinements made during matching:
   resulting offsets.
 - `ProcessMessage(LPBYTE)` 90.87% (88.53 -> 90.87): the typed payload cursor
   restores the reference's cursor-store sequence, and `trackApi = 0` /
-  case-3005 `playerPtr = m_player` restore the dead reference statements;
+  case-3005 `playerPtr = m_owner` restore the dead reference statements;
   hash-aligned local names (`keyText`, `fieldEntity`) place `idNode` through
   `shipRec` on the exact reference slots (`-0x223f4` .. `-0x2241c`), including
   the 16-byte `msgHeader` base at `-0x22408`. Frame remains `0x22434` vs
@@ -634,7 +634,7 @@ unique across all 20,669 IDA dumps in `ref/rea/ida/*/asm/`. Reproducing
 these slots needs unreferenced locals and a self-assignment, which the AGENTS
 dummy-variable rule forbids; the clean source keeps 90.87% with complete
 functional identity. The remaining non-offset diffs are register tie-breaks
-(case-3005 `m_player` load `edx` vs `eax`; case-9211 vtable-pointer registers
+(case-3005 `m_owner` load `edx` vs `eax`; case-9211 vtable-pointer registers
 in the three interface calls) and branch displacements caused by the omitted
 dead instructions.
 

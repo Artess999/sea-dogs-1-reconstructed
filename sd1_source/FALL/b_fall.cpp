@@ -112,7 +112,7 @@ long FALL::Execute(dword delta)
     m_service->UpdateEntityTransform(targetId);
     m_service->UpdateEntityTransform(m_id);
 
-    FALL_OBJECT *obj = (FALL_OBJECT *)m_api->GetEntity(targetId);
+    GAME_ENTITY *obj = (GAME_ENTITY *)m_api->GetEntity(targetId);
     if (!obj)
         return -1;
 
@@ -146,9 +146,12 @@ long FALL::Execute(dword delta)
                     own.z = pt.x * m_matrix.m[2] + pt.y * m_matrix.m[6] + pt.z * m_matrix.m[10] + m_matrix.m[14];
 
                     CVECTOR other;
-                    other.x = pt.y * obj->matrix[4] + pt.z * obj->matrix[8] + pt.x * obj->matrix[0] + obj->matrix[12];
-                    other.y = pt.x * obj->matrix[1] + pt.y * obj->matrix[5] + pt.z * obj->matrix[9] + obj->matrix[13];
-                    other.z = pt.y * obj->matrix[6] + pt.z * obj->matrix[10] + pt.x * obj->matrix[2] + obj->matrix[14];
+                    other.x = pt.y * obj->m_matrix.m[4] + pt.z * obj->m_matrix.m[8] + pt.x * obj->m_matrix.m[0]
+                              + obj->m_matrix.m[12];
+                    other.y = pt.x * obj->m_matrix.m[1] + pt.y * obj->m_matrix.m[5] + pt.z * obj->m_matrix.m[9]
+                              + obj->m_matrix.m[13];
+                    other.z = pt.y * obj->m_matrix.m[6] + pt.z * obj->m_matrix.m[10] + pt.x * obj->m_matrix.m[2]
+                              + obj->m_matrix.m[14];
 
                     if (own.y - sea->WaveHeight(own.x, own.z) < 0.0f)
                     {
@@ -207,7 +210,7 @@ long FALL::Execute(dword delta)
         CVECTOR scanExtent = CVECTOR(m_boundsB.x * 8.0f, m_boundsB.y * 8.0f, m_boundsB.z * 8.0f);
 
         dword scanResult;
-        obj->flags = obj->flags & ~8;
+        obj->m_flags = obj->m_flags & ~8;
         if (m_service->QueryCollision((dword)&pos, (dword)&scanVelocity, (dword)&scanExtent, (dword)&scanResult, 4,
                                       (dword)targets))
         {
@@ -230,12 +233,12 @@ long FALL::Execute(dword delta)
                     FALL_POINT *point = points + pi;
 
                     CVECTOR other;
-                    other.x = point->z * obj->matrix[8] + point->y * obj->matrix[4] + point->x * obj->matrix[0]
-                              + obj->matrix[12];
-                    other.y = point->z * obj->matrix[9] + point->y * obj->matrix[5] + point->x * obj->matrix[1]
-                              + obj->matrix[13];
-                    other.z = point->z * obj->matrix[10] + point->y * obj->matrix[6] + point->x * obj->matrix[2]
-                              + obj->matrix[14];
+                    other.x = point->z * obj->m_matrix.m[8] + point->y * obj->m_matrix.m[4]
+                              + point->x * obj->m_matrix.m[0] + obj->m_matrix.m[12];
+                    other.y = point->z * obj->m_matrix.m[9] + point->y * obj->m_matrix.m[5]
+                              + point->x * obj->m_matrix.m[1] + obj->m_matrix.m[13];
+                    other.z = point->z * obj->m_matrix.m[10] + point->y * obj->m_matrix.m[6]
+                              + point->x * obj->m_matrix.m[2] + obj->m_matrix.m[14];
 
                     CVECTOR own;
                     own.x =
@@ -298,7 +301,7 @@ long FALL::Execute(dword delta)
         }
     }
 
-    obj->flags = obj->flags | 8;
+    obj->m_flags = obj->m_flags | 8;
     SetPos(pos);
 
     if (pos.y < -3.0f)
@@ -307,7 +310,7 @@ long FALL::Execute(dword delta)
         for (int i = 1; i < (int)scanOut.count; ++i)
         {
             dword id = ids[i];
-            FALL_OBJECT *otherObj = (FALL_OBJECT *)m_api->GetEntity(id);
+            GAME_ENTITY *otherObj = (GAME_ENTITY *)m_api->GetEntity(id);
             (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x10005, alphaId, 0, g_strAlphaParam, otherObj->m_handle);
             m_api->DeleteEntity(id);
         }

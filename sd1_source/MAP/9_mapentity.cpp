@@ -185,7 +185,7 @@ BOOL MAP::Init(void *__API)
         if (!g_dispatch)
             return 0;
         MapRegisterApi2D(g_api2d);
-        m_ready = 1;
+        m_flags = 1;
         g_api->SetWatcher(1, (dword)m_id, 0);
         g_screenSurface = -1;
         g_cursorTex[0] = INVALID_TEXTURE;

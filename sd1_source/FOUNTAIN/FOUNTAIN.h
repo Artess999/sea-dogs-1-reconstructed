@@ -6,6 +6,7 @@
 #include "d_types.h"
 #include "cvector.h"
 #include "entity.h"
+#include "entity_base.h"
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
@@ -97,7 +98,7 @@ public:
     FOUNTAIN_VERTEX m_work[25];      // +0x504 .. +0x8EB
 };
 
-class FOUNTAIN : public Entity
+class FOUNTAIN : public Entity, public ENTITY_BASE_FIELDS
 {
 public:
     FOUNTAIN()
@@ -121,10 +122,6 @@ public:
 
     void Spawn(float x, float y);
 
-    dword m_id;                      // +0x004 entity id
-    dword m_serviceId;               // +0x008 engine service id
-    dword m_flags;                   // +0x00C
-    char pad_010[0x74];              // +0x010 .. +0x083
     VAPI *m_api;                     // +0x084
     SOUND_API *m_soundService;       // +0x088 context 3
     SERVICE *m_renderer;             // +0x08C context 2

@@ -3,17 +3,11 @@
 
 #include "d_types.h"
 #include "entity.h"
+#include "game_entity.h"
 #include "message.h"
 #include "service.h"
 #include "sound_api.h"
 #include "vapi.h"
-
-// Child object linked through its +0x50 field (navigator, sun, ship).
-struct SEA_SECTOR_LINK
-{
-    char pad_000[0x50];  // +0x00 .. +0x4F
-    dword m_shipData;    // +0x50 ship logic pointer
-};
 
 // sea_sector.dll: the world session entity.  CreateEntity makes the bare
 // 0xC4-byte object; Init grabs the event interface, the renderer service

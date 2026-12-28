@@ -334,14 +334,15 @@ void CANNON::Fire()
                     {
                         for (iterIdx = 0; iterIdx < m_fortShotCount; ++iterIdx)
                         {
-                            if (m_fortShots[iterIdx].health <= 0.0f)
+                            if (m_fortShots[iterIdx].m_health <= 0.0f)
                                 continue;
-                            dx = m_fortShots[iterIdx].x - sourceEntity->m_posX;
-                            zDisplacement = m_fortShots[iterIdx].z - sourceEntity->m_posZ;
+                            dx = m_fortShots[iterIdx].pos.x - sourceEntity->m_posX;
+                            zDisplacement = m_fortShots[iterIdx].pos.z - sourceEntity->m_posZ;
                             fortDistance = zDisplacement * zDisplacement + dx * dx;
-                            shotAngle = NormalizeAngleF(sourceEntity->m_yaw
-                                                        - BearingRaw(m_fortShots[iterIdx].z, m_fortShots[iterIdx].x,
-                                                                     sourceEntity->m_posZ, sourceEntity->m_posX));
+                            shotAngle =
+                                NormalizeAngleF(sourceEntity->m_yaw
+                                                - BearingRaw(m_fortShots[iterIdx].pos.z, m_fortShots[iterIdx].pos.x,
+                                                             sourceEntity->m_posZ, sourceEntity->m_posX));
                             bort = GetBortFromAngleForShip(shotAngle);
                             if (bort < 0)
                                 continue;
@@ -358,7 +359,7 @@ void CANNON::Fire()
                             m_borts[bort].aim = *(CVECTOR *)&m_fortShots[iterIdx];
                             m_borts[bort].aim.y += 0.05f;
                             m_borts[bort].m_yaw =
-                                NormalizeAngleF(BearingRaw(m_fortShots[iterIdx].z, m_fortShots[iterIdx].x,
+                                NormalizeAngleF(BearingRaw(m_fortShots[iterIdx].pos.z, m_fortShots[iterIdx].pos.x,
                                                            sourceEntity->m_posZ, sourceEntity->m_posX));
                             didFire = 1;
                             for (index = 0; index < m_cannonCount; ++index)

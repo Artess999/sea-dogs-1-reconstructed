@@ -13,4 +13,14 @@
 
 class PLAYER;
 
+// Engine entity descriptor returned by VAPI::GetEntityByIndex: +0x00 is the
+// object/vtable slot, +0x04 the entity id, and +0x40 its flags.
+struct GAME_ENTITY_DESC
+{
+    void **m_vptr;       // +0x00 object/vtable slot
+    dword m_id;          // +0x04 entity id
+    byte pad_008[0x38];  // +0x08 .. +0x3F
+    byte m_flags;        // +0x40 flags
+};
+
 #endif

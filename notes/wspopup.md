@@ -105,7 +105,9 @@ member layout.
 
 ## Object layout and data facts
 
-- `WSPOPUP : public Entity` is `0x4434` bytes; `m_api` at +0x84, `m_service`
+- `WSPOPUP : public Entity, public ENTITY_BASE_FIELDS` is `0x4434` bytes; the
+  shared prefix covers +0x004..+0x083 (`m_id`/`m_serviceId`/`m_flags`), `m_api`
+  at +0x84, `m_service`
   +0x88, `m_api2d` +0x8C, `m_rect` RECT_F at +0xA8, `m_fontObj` +0x42E8,
   scroll state +0x4304..+0x4324, `WSPOPUP_PANEL m_panel` at +0x432C (0xF8),
   `m_panelRect` at +0x4424. `WSPOPUP2 : public WSPOPUP` overrides only `Init`.

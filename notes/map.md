@@ -1414,7 +1414,7 @@ REA IDA at `0x10009BC0` (`0x10009bc0..0x1000a13d`, body plus both catch
 handlers) confirms the complete body: fetch `g_log`, start the try block by
 storing `g_api`, create `g_api2d` from service layer 1 and `g_soundApi` from
 layer 3, fetch `g_dispatch` with `GetCoreInterface(-1)`, call
-`MapRegisterApi2D`, mark `m_ready`, register the watcher, reset
+`MapRegisterApi2D`, mark `m_flags`, register the watcher, reset
 `g_screenSurface` and `g_cursorTex[0]` to -1, query `Screen[2]`, zero
 `g_screenRect` then set its right/bottom from `Screen` and copy it to
 `g_screenRect2`, create the screen surface, compute the scale pair, set the

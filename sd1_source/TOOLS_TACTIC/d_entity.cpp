@@ -24,7 +24,7 @@ BOOL TACTIC::Init(void *api)
     if (!m_service)
         return 0;
 
-    m_visible = 1;
+    m_flags = 1;
     g_api->GetScreenSize(&g_screenWidth);
 
     memset(&g_mapPixelDataSize, 0, 20);

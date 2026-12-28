@@ -84,7 +84,8 @@ module body and only `_srand` in the non-module review list.
 
 ## Object and data layout
 
-- `SKIP_TIME : Entity` (frame at `E+0x25C`, `SKIP_TIME_WORLD`):
+- `SKIP_TIME : Entity, ENTITY_BASE_FIELDS` (frame at `E+0x25C`, `SKIP_TIME_WORLD`;
+  shared base prefix +0x004..+0x083, sprite handle `m_spriteHandle` at +0x084):
   world holds shared `IDF` (`COMMON_H/idf_reader.h`) at `E+0x25C` (IDF object `0x222C0` bytes:
   header `+4/+8/+c`, field count `+0x10`, 32 x 132-byte fields `+0x14`,
   cache control `+0x1094`, cache ids `+0x10a0`, 32 cached blocks `+0x1120`,
@@ -100,12 +101,15 @@ module body and only `_srand` in the non-module review list.
   `E+0x35540..35618`, width3/height3 `E+0x35684/88`, navigator id/event
   `E+0x3568C/90`, target id/ship `E+0x35694/98`, timerInt `E+0x3569C`,
   selection arg/selection `E+0x356A4/A0`).
-- `SKIP_SHIP_DATA`, `SKIP_SHIP_LINK` and `SKIP_ENTITY` remain local partial
-  views in `sd1_source/SKIP_TIME/SKIP_TIME.h`; game info uses shared
-  `ENGINE_CONFIG`, `spriteRect` is `RECT`, camera nodes use shared `ENGINE_CAMERA_RECORD`,
-  and `TEXTURED_SPRITE_FACE` is shared from `face.h`; no raw pointer
-  arithmetic. `CalcAngle` is a single inline helper in `d_main.cpp` with the
-  reference normalization order and `g_zeroF` comparison.
+- `SKIP_SHIP_DATA` and `SKIP_SHIP_LINK` remain local partial views in
+  `sd1_source/SKIP_TIME/SKIP_TIME.h`; `SKIP_ENTITY` derives the shared
+  `GAME_ENTITY` prefix (using `m_owner`/`m_pos`/`m_dir.y`) and adds
+  `pad_158`/`m_forwardSpeed`, `SKIP_GAME_OBJ` uses the shared
+  `GAME_ENTITY_DESC`, game info uses shared `ENGINE_CONFIG`, `spriteRect` is
+  `RECT`, camera nodes use shared `ENGINE_CAMERA_RECORD`, and
+  `TEXTURED_SPRITE_FACE` is shared from `face.h`; no raw pointer arithmetic.
+  `CalcAngle` is a single inline helper in `d_main.cpp` with the reference
+  normalization order and `g_zeroF` comparison.
 - Module data: 174 `.data` globals at `0x1000b030..0x1000b883` (shared ship
   fields, event/navigator strings, dead loader strings, month names and the
   `g_monthTable[13][32]` date table with empty leading row at `0x1000b678`)

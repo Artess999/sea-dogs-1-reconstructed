@@ -68,7 +68,7 @@ dword WSPOPUP::InitResources()
     WSPopupFontSetMode(-2);
     WSPopupFontSetScale((float)m_screenW * 0.00125f, (float)m_screenH * 0.0016666667f);
 
-    m_visible = 1;
+    m_flags = 1;
     unk_178 = 1;
     unk_90 = 0;
     m_ready = 0;

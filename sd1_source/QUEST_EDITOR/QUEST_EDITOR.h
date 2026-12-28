@@ -6,6 +6,7 @@
 #include "d_types.h"
 #include "idf_reader.h"
 #include "entity.h"
+#include "entity_base.h"
 #include "message.h"
 #include "vapi.h"
 #include "quest_file.h"
@@ -34,7 +35,7 @@ struct QUEST_MESSAGE_AREA
 };
 
 // The exported quest editor entity (0x42C8 bytes).
-class QUEST_EDITOR : public Entity
+class QUEST_EDITOR : public Entity, public ENTITY_BASE_FIELDS
 {
 public:
     virtual BOOL Init(void *api);
@@ -79,10 +80,6 @@ public:
     void BuildQuests();
     int BuildRanks();
 
-    dword m_id;             // +0x004
-    dword m_serviceId;      // +0x008
-    dword m_flags;          // +0x00C
-    byte pad_010[0x74];     // +0x010 .. +0x083
     VAPI *m_api;            // +0x084
     void *m_eventApi;       // +0x088
     char m_name[0x104];     // +0x08C .. +0x18F

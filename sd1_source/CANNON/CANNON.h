@@ -9,6 +9,8 @@
 #include "idf.h"
 #include "entity.h"
 #include "game_entity.h"
+#include "game_views.h"
+#include "shot_data.h"
 #include "player_types.h"
 #include "message.h"
 #include "message_cursor.h"
@@ -95,17 +97,6 @@ struct CANNON_TARGET_RECORD
     byte pad_008[0x100];  // +0x008 .. +0x107
 };
 
-// One fort shot record (0x68 bytes).
-struct CANNON_FORT_SHOT
-{
-    float x;            // +0x00
-    float y;            // +0x04
-    float z;            // +0x08
-    byte pad_0C[0x18];  // +0x0C .. +0x23
-    float health;       // +0x24
-    byte pad_28[0x40];  // +0x28 .. +0x67
-};
-
 // One gun record (0x2C bytes) at CANNON + 0x33E74.
 struct CANNON_GUN
 {
@@ -133,15 +124,6 @@ struct CANNON_BORT
     float m_fireRange;       // +0x2C
     float m_damage;          // +0x30
     float m_dispersion;      // +0x34
-};
-
-// Engine descriptor returned by VAPI::v39.
-struct CANNON_ENTITY_DESC
-{
-    byte pad_000[0x04];  // +0x00
-    dword id;            // +0x04
-    byte pad_008[0x38];  // +0x08 .. +0x3F
-    byte flags;          // +0x40
 };
 
 // Message payloads (message + 0x10 onward).
@@ -232,7 +214,7 @@ public:
     int m_initialReloadPending;            // +0x33E6C
     int m_ready;                           // +0x33E70
     CANNON_GUN m_guns[128];                // +0x33E74 .. +0x35473
-    CANNON_FORT_SHOT *m_fortShots;         // +0x35474
+    FORT_CANNON_SHOT *m_fortShots;         // +0x35474
     int m_fortShotCount;                   // +0x35478
     int m_cannonCount;                     // +0x3547C
     char m_lastAmmoName[0x20];             // +0x35480 .. +0x3549F

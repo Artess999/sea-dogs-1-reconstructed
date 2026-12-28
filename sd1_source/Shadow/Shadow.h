@@ -3,6 +3,8 @@
 
 #include "d_types.h"
 #include "entity.h"
+#include "entity_base.h"
+#include "game_entity.h"
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
@@ -31,15 +33,7 @@ struct SHADOW_PALETTE
     unsigned char *m_table;
 };
 
-// The node the target id resolves to: only the two position fields the shadow
-// reads off the matrix are typed.
-struct SHADOW_NODE
-{
-    char pad_000[0x140];
-    float x, y, z;  // +0x140 .. +0x14B
-};
-
-class SHADOW : public Entity
+class SHADOW : public Entity, public ENTITY_BASE_FIELDS
 {
 public:
     SHADOW()
@@ -52,14 +46,10 @@ public:
     virtual long Realize(dword, long viewContext);
     virtual long ProcessMessage(LPBYTE pData);
 
-    dword m_id;                // +0x004
-    dword m_serviceId;         // +0x008
-    dword m_flags;             // +0x00C
-    char pad_010[0x74];        // +0x010 .. +0x083
     dword m_target;            // +0x084 target id, -1 when unset
     VAPI *m_api;               // +0x088
     SERVICE *m_service;        // +0x08C
-    SHADOW_NODE *m_node;       // +0x090 the coordinator node
+    GAME_ENTITY *m_node;       // +0x090 the coordinator node
     float m_offset;            // +0x094 vertical offset, 0.001 .. 0.007
     unsigned char *m_palette;  // +0x098 the shade ramp
 };

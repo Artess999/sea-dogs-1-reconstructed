@@ -91,12 +91,12 @@ BOOL CANNON::Init(void *api)
         }
         m_targetCount = 0;
         int countTotal = m_api->GetEntityCount();
-        CANNON_ENTITY_DESC *entityDescriptorValue;
+        GAME_ENTITY_DESC *entityDescriptorValue;
         for (loopIndex = 0; loopIndex < countTotal; ++loopIndex)
         {
-            entityDescriptorValue = (CANNON_ENTITY_DESC *)m_api->GetEntityByIndex(loopIndex);
-            if (entityDescriptorValue && (entityDescriptorValue->flags & 0x0C))
-                Add_Object((long)entityDescriptorValue->id);
+            entityDescriptorValue = (GAME_ENTITY_DESC *)m_api->GetEntityByIndex(loopIndex);
+            if (entityDescriptorValue && (entityDescriptorValue->m_flags & 0x0C))
+                Add_Object((long)entityDescriptorValue->m_id);
         }
         m_usingKnippels = 0;
         m_planeId = -1;
@@ -406,15 +406,15 @@ long CANNON::Execute(dword dtime)
                     {
                         for (i = 0; i < m_fortShotCount; ++i)
                         {
-                            if (m_fortShots[i].health > 0.0f)
+                            if (m_fortShots[i].m_health > 0.0f)
                             {
                                 float shotDist = trajectory;
                                 while (shotDist >= 0.0f)
                                 {
                                     float raySampleX = shotDist * cosSight + m_matrix.m[12];
                                     float probeZ = shotDist * sinVertical + m_matrix.m[14];
-                                    dx = m_fortShots[i].x - raySampleX;
-                                    dz = m_fortShots[i].z - probeZ;
+                                    dx = m_fortShots[i].pos.x - raySampleX;
+                                    dz = m_fortShots[i].pos.z - probeZ;
                                     float dist2 = dz * dz + dx * dx;
                                     if (dist2 <= 0.6f)
                                     {

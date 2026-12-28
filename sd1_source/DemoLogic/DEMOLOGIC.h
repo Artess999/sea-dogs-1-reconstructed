@@ -5,6 +5,7 @@
 #include "d_types.h"
 #include "camera.h"
 #include "entity.h"
+#include "entity_base.h"
 #include "player_types.h"
 #include "message.h"
 #include "vapi.h"
@@ -23,7 +24,7 @@ struct DEMOLOGIC_RECORD
 
 // Ship/clock objects use the shared 0xA60 PLAYER layout and GAME_DATE.
 
-class DEMOLOGIC : public Entity
+class DEMOLOGIC : public Entity, public ENTITY_BASE_FIELDS
 {
 public:
     virtual ~DEMOLOGIC();
@@ -43,10 +44,6 @@ public:
     dword Load(const char *name);
     void Cleanup();
 
-    dword m_id;                   // +0x004
-    dword m_serviceId;            // +0x008
-    dword m_flags;                // +0x00C
-    byte pad_010[0x74];           // +0x010 .. +0x083
     VAPI *m_api;                  // +0x084
     SERVICE *m_renderService;     // +0x088
     dword m_camera;               // +0x08C

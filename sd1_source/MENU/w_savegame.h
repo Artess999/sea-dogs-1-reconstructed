@@ -19,18 +19,6 @@ struct MENU_SAVE_FILE_RECORD
     FILETIME lastWrite;       // +0x20C file timestamp used for sorting
 };  // size 0x214
 
-// Typed view of the engine game-info object (g_gameObject) fields used by
-// the save screen; the leading part is ENGINE_CONFIG.
-struct MENU_SAVEGAME_GAMEINFO
-{
-    byte pad_000[0xF0];     // +0x000 .. +0x0EF
-    int m_day;              // +0x0F0 current game day (PLAYER m_date.m_day)
-    int m_month;            // +0x0F4 current game month 1..12 (PLAYER m_date.m_month)
-    int m_year;             // +0x0F8 current game year (PLAYER m_date.m_year)
-    byte pad_0FC[0x36C];    // +0x0FC .. +0x467
-    char islandName[0x40];  // +0x468 current island name / location
-};
-
 // Extra module table at 0x1001C3DC: 13 NUL-padded 32-byte month names.
 extern char g_monthNames[13][32];
 

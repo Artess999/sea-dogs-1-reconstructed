@@ -101,10 +101,10 @@ BOOL SEA_SECTOR::Init(void *api)
 
     m_navigatorHandle = m_api->CreateEntityDefault("navigator", 0x100, 0);
 
-    SEA_SECTOR_LINK *navigator = (SEA_SECTOR_LINK *)m_api->GetEntity(m_navigatorHandle);
+    GAME_ENTITY *navigator = (GAME_ENTITY *)m_api->GetEntity(m_navigatorHandle);
 
     if (navigator)
-        navigator->m_shipData = m_shipData;
+        navigator->m_owner = (PLAYER *)m_shipData;
 
     m_api->CreateEntityDefault("squad_control", 0x1FE, 0);
     m_api->CreateEntityDefault("fountain", 0x32, 0);
@@ -177,10 +177,10 @@ long SEA_SECTOR::ProcessMessage(LPBYTE pData)
             }
 
             m_seaReleasePending = 1;
-            SEA_SECTOR_LINK *sunLink = (SEA_SECTOR_LINK *)m_api->GetEntity(m_api->FindEntityByName("sun", 0));
+            GAME_ENTITY *sunLink = (GAME_ENTITY *)m_api->GetEntity(m_api->FindEntityByName("sun", 0));
 
             if (sunLink)
-                sunLink->m_shipData = m_shipData;
+                sunLink->m_owner = (PLAYER *)m_shipData;
 
             return 0;
         }
@@ -206,11 +206,11 @@ long SEA_SECTOR::ProcessMessage(LPBYTE pData)
                 return -1;
 
             dword shipHandle = m_api->CreateEntityDefault("ship", 4, 0);
-            SEA_SECTOR_LINK *shipLink = (SEA_SECTOR_LINK *)m_api->GetEntity(shipHandle);
+            GAME_ENTITY *shipLink = (GAME_ENTITY *)m_api->GetEntity(shipHandle);
 
             if (shipLink)
             {
-                shipLink->m_shipData = shipDataRaw;
+                shipLink->m_owner = (PLAYER *)shipDataRaw;
                 shipData->m_profile.m_nodeHandle = (int)shipHandle;
 
                 if (!strlen(shipData->m_ship.m_ammoName))

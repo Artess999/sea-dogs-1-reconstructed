@@ -10,6 +10,7 @@
 #include "log.h"
 #include "idf_reader.h"
 #include "entity.h"
+#include "entity_base.h"
 #include "message.h"
 #include "vapi.h"
 #include "engine_config.h"
@@ -54,8 +55,7 @@ struct CORE_DIALOG_LINK
     char *value;  // +0x0C
 };
 
-
-class CORE_DIALOG : public Entity
+class CORE_DIALOG : public Entity, public ENTITY_BASE_FIELDS
 {
 public:
     CORE_DIALOG();
@@ -67,7 +67,6 @@ public:
     int FindTag(int start, char tag, char **out);
     int SetState(char *pathName, const char *nodeName, int state);
 
-    byte unk_004[0x80];             // +0x0004 .. +0x0083
     char m_fileName[260];           // +0x0084
     char *m_origData;               // +0x0188
     char *m_editData;               // +0x018C
@@ -290,7 +289,7 @@ struct LCORE_SLOT
     char name[64];  // +0x0C
 };
 
-class LCORE : public Entity
+class LCORE : public Entity, public ENTITY_BASE_FIELDS
 {
 public:
     LCORE();
@@ -336,10 +335,6 @@ public:
     int ProcessMessage3(dword msg, dword wParam, dword lParam);  // 0x10004680 body
     int UpdateFrame(dword delta);                            // 0x10004440 body
 
-    dword m_id;                    // +0x004
-    byte m_serviceId[4];           // +0x008 .. +0x00B
-    int m_ready;                   // +0x00C
-    byte unk_10[0x74];             // +0x010 .. +0x083
     VAPI *m_api;                   // +0x084
     SERVICE *m_service;            // +0x088
     API2D *m_renderer;             // +0x08C

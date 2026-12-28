@@ -58,13 +58,13 @@ long ITEM::ProcessMessage(LPBYTE pData)
             m_itemAmount = *cursor.words++;
 
             m_fallHandle = (long)m_api->CreateEntityDefault("fall", 2, 0);
-            ITEM_NODE *node = (ITEM_NODE *)m_api->GetEntity(m_fallHandle);
+            GAME_ENTITY *node = (GAME_ENTITY *)m_api->GetEntity(m_fallHandle);
             if (!node)
                 return 1;
 
-            node->m_position[0] = *cursor.words++;
-            node->m_position[1] = *cursor.words++;
-            node->m_position[2] = *cursor.words++;
+            node->m_bits[0] = *cursor.words++;
+            node->m_bits[1] = *cursor.words++;
+            node->m_bits[2] = *cursor.words++;
 
             (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x0E, node->m_id, 0, "lfffffff", 2, cursor.floats[0], cursor.floats[1],
                                           cursor.floats[2], cursor.floats[3], cursor.floats[4], cursor.floats[5], 0.5);

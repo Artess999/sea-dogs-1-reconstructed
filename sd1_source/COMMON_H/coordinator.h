@@ -5,6 +5,7 @@
 #include "d_types.h"
 #include "cvector.h"
 #include "entity.h"
+#include "entity_base.h"
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
@@ -19,7 +20,7 @@ union COORDINATOR_FLOAT
     dword asDword;
 };
 
-class COORDINATOR : public Entity
+class COORDINATOR : public Entity, public ENTITY_BASE_FIELDS
 {
 public:
     COORDINATOR();
@@ -27,7 +28,7 @@ public:
     virtual ~COORDINATOR()
     {
         m_service->RemoveLight(m_nodeHandle);
-        m_api->SetWatcher(0, m_entityId, 0);
+        m_api->SetWatcher(0, m_id, 0);
         delete[] m_texbuf;
     }
 
@@ -50,10 +51,6 @@ public:
 
     void UpdateWeather();
 
-    dword m_entityId;                // +0x004
-    dword m_serviceId;               // +0x008
-    dword m_flags;                   // +0x00C
-    char pad_010[0x74];              // +0x010 .. +0x083
     byte m_dirty;                    // +0x084
     char pad_085[3];                 // +0x085 .. +0x087
     VAPI *m_api;                     // +0x088

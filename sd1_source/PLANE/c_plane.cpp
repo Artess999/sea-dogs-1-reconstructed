@@ -72,7 +72,7 @@ BOOL PLANE::Init(void *api)
     int gameObjCount = (int)m_api->GetEntityCount();
     for (j = 0; j < gameObjCount; ++j)
     {
-        PLANE_GAME_OBJ *gameObj = (PLANE_GAME_OBJ *)m_api->GetEntityByIndex(j);
+        GAME_ENTITY_DESC *gameObj = (GAME_ENTITY_DESC *)m_api->GetEntityByIndex(j);
         if (gameObj && (gameObj->m_flags & 4))
             AddShip((int)gameObj->m_id);
     }
@@ -821,7 +821,7 @@ int PLANE::UpdateTactics()
     {
         m_hostileTargetCursor = -1;
         float ratio = GetFleetRatio();
-        switch (m_command.m_mode)
+        switch (m_command.m_state)
         {
             case -1:
             case 0:
@@ -836,7 +836,7 @@ int PLANE::UpdateTactics()
                     if (!ship)
                         continue;
                     if (ship->m_profile.m_isPlayer == 2
-                        && (!IsHostile(m_currentId, m_records[i].m_id) || m_command.m_mode == 1))
+                        && (!IsHostile(m_currentId, m_records[i].m_id) || m_command.m_state == 1))
                     {
                         m_records[i].m_flags |= 2;
                     }
@@ -852,7 +852,7 @@ int PLANE::UpdateTactics()
                     PLAYER *ship = entity->m_owner;
                     if (!ship)
                         continue;
-                    if (ship->m_profile.m_nation == m_command.m_target
+                    if (ship->m_profile.m_nation == m_command.m_nationA
                         && ship->m_ship.m_crewCur > m_currentShip->m_ship.m_crewCur)
                     {
                         for (j = 0; j < m_count; ++j)
@@ -865,7 +865,7 @@ int PLANE::UpdateTactics()
                             PLAYER *otherShip = otherEntity->m_owner;
                             if (!otherShip)
                                 continue;
-                            if (otherShip->m_profile.m_nation == m_command.m_target
+                            if (otherShip->m_profile.m_nation == m_command.m_nationA
                                 && otherShip->m_ship.m_shipClass != 7)
                             {
                                 SetShipOrder(m_records[i].m_id, 10, (dword *)&m_currentId);
@@ -879,7 +879,7 @@ int PLANE::UpdateTactics()
             default:
                 break;
         }
-        if (m_command.m_mode == 9)
+        if (m_command.m_state == 9)
         {
             for (i = 0; i < m_count; ++i)
             {
@@ -905,7 +905,7 @@ int PLANE::UpdateTactics()
                     if (!ship)
                         continue;
                     side = m_sideFlags[ship->m_profile.m_nation];
-                    if (m_command.m_mode != 1)
+                    if (m_command.m_state != 1)
                     {
                         switch (side)
                         {

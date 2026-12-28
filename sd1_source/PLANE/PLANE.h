@@ -8,25 +8,19 @@
 #include "idf_reader.h"
 #include "entity.h"
 #include "game_entity.h"
+#include "game_views.h"
 #include "ship_entity.h"
 #include "player_types.h"
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
 #include "sound_api.h"
+#include "NAVIGATOR/NAVIGATOR.h"
 
 // PLANE.dll: fleet/ship AI controller. The object (0x34A4 bytes) owns a
 // 48-entry ship record table, three cannon descriptors and four ammunition
 // descriptors read from Cannons.idf and goods.idf, plus the fleet command
 // state and the two local IDF reader objects.
-
-struct PLANE_GAME_OBJ
-{
-    dword pad_000;       // +0x000 .. +0x003
-    dword m_id;          // +0x004 entity id
-    byte pad_008[0x38];  // +0x008 .. +0x03F
-    byte m_flags;        // +0x040 creation flag (bit 2)
-};
 
 struct PLANE_ENTITY : GAME_ENTITY
 {
@@ -72,13 +66,6 @@ struct PLANE_RECORD
     int m_targets[48];   // +0x40 linked group ids, terminated by <= 0
 };
 
-struct PLANE_COMMAND_BLOCK
-{
-    int m_mode;         // +0x00 mode switched in UpdateTactics
-    dword m_target;     // +0x04 faction/filter value
-    byte unk_08[0xE0];  // +0x08 .. +0xE7
-};
-
 
 
 // IDF reader for the cannon and goods definition files. The object is
@@ -105,7 +92,7 @@ public:
     PLANE_AMMO m_ammo[4];           // +0x264 .. +0x3A3
     PLANE_RECORD m_records[48];     // +0x3A4 .. +0x33A3
     int m_count;                    // +0x33A4
-    PLANE_COMMAND_BLOCK m_command;  // +0x33A8 .. +0x348F
+    NAV_SKY_EVENT m_command;        // +0x33A8 .. +0x348F
     dword unk_3490;                 // +0x3490
     dword unk_3494;                 // +0x3494
     dword m_active;                 // +0x3498

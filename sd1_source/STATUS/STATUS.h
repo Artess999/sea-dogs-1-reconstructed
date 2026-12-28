@@ -7,6 +7,7 @@
 #include "font.h"
 #include "path.h"
 #include "entity.h"
+#include "entity_base.h"
 #include "game_data.h"
 #include "game_date.h"
 #include "player_types.h"
@@ -223,7 +224,7 @@ public:
 // ---------------------------------------------------------------------------
 // The STATUS entity (0x88 bytes), vtable 0x1001d45c.
 // ---------------------------------------------------------------------------
-class STATUS : public Entity
+class STATUS : public Entity, public ENTITY_BASE_FIELDS
 {
 public:
     virtual ~STATUS();
@@ -233,11 +234,6 @@ public:
     virtual long ProcessMessage(dword iMsg, dword wParam, dword lParam);
     virtual long ProcessMessage(LPBYTE pMData);
 
-    dword m_id;          // +0x04
-    dword m_serviceId;   // +0x08
-    dword m_flags;       // +0x0C
-    int m_service;       // +0x10
-    byte pad_014[0x70];  // +0x14 .. +0x83
     int m_cursorImage;   // +0x84
 };
 

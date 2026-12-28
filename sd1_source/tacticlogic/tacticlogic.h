@@ -5,6 +5,7 @@
 #include "d_types.h"
 #include "idf.h"
 #include "entity.h"
+#include "entity_base.h"
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
@@ -46,7 +47,7 @@ struct TACTIC_MESSAGE_BB8
 };
 
 // The exported tactic-logic entity. 0xCE054 bytes.
-class TACTICLOGIC : public Entity
+class TACTICLOGIC : public Entity, public ENTITY_BASE_FIELDS
 {
 public:
     TACTICLOGIC()
@@ -68,10 +69,6 @@ public:
     int LoadNames();
     int LoadShips();
 
-    dword m_id;                      // +0x004
-    byte m_serviceId[4];             // +0x008 .. +0x00B
-    dword m_flags;                   // +0x00C
-    byte pad_010[0x74];              // +0x010 .. +0x083
     VAPI *m_uiApi;                   // +0x084
     API2D *m_service;                // +0x088
     SERVICE *m_overlayService;       // +0x08C

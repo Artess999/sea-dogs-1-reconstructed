@@ -214,13 +214,13 @@ long SQUAD_CONTROL::Execute(dword DeltaTime)
             {
                 if (m_entries[entryNumber].m_ship)
                     continue;
-                SQC_ENTITY *entityInfo = (SQC_ENTITY *)m_api->GetEntity(m_entries[entryNumber].m_shipId);
+                GAME_ENTITY *entityInfo = (GAME_ENTITY *)m_api->GetEntity(m_entries[entryNumber].m_shipId);
                 if (!entityInfo)
                 {
                     DEL_sco(m_entries[entryNumber].m_shipId);
                     continue;
                 }
-                m_entries[entryNumber].m_ship = entityInfo->m_ship;
+                m_entries[entryNumber].m_ship = entityInfo->m_owner;
                 if (!m_entries[entryNumber].m_ship)
                 {
                     m_rebuildList = 1;
@@ -293,7 +293,7 @@ long SQUAD_CONTROL::ProcessMessage(dword iMsg, dword wParam, dword lParam)
         int eventBuf[18];
         PLAYER *ship;
         PLAYER *targetObj;
-        SQC_ENTITY *entity;
+        GAME_ENTITY *entity;
         Entity *planeEntity;
         dword messagePtr;
         int playerIdx;
@@ -573,7 +573,7 @@ long SQUAD_CONTROL::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                                             targetObj = (PLAYER *)m_entries[m_selectedIndex].m_data.m_target;
                                             if (targetObj)
                                             {
-                                                entity = (SQC_ENTITY *)m_api->GetEntity(
+                                                entity = (GAME_ENTITY *)m_api->GetEntity(
                                                     m_entries[m_selectedIndex].m_data.m_target->m_profile.m_nodeHandle);
                                                 if (entity)
                                                 {

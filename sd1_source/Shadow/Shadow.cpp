@@ -33,7 +33,7 @@ BOOL SHADOW::Init(void *api)
 
     long coordinatorId = ((VAPI *)m_api)->FindEntityByName("coordinator", "coordinator");
     if (coordinatorId >= 0)
-        m_node = (SHADOW_NODE *)((VAPI *)m_api)->GetEntity(coordinatorId);
+        m_node = (GAME_ENTITY *)((VAPI *)m_api)->GetEntity(coordinatorId);
 
     m_flags = 1;
     m_offset = rand() * 1.831110552075188e-07f + 0.001f;
@@ -67,15 +67,15 @@ long SHADOW::Realize(dword, long viewContext)
 
     m_palette = ((SHADOW_PALETTE *)m_service->GetLayerData())->m_table;
 
-    SHADOW_NODE *node = (SHADOW_NODE *)((VAPI *)m_api)->GetEntity(m_target);
+    GAME_ENTITY *node = (GAME_ENTITY *)((VAPI *)m_api)->GetEntity(m_target);
     if (!node)
         return 0;
 
     ENGINE_CAMERA_RECORD *view =
         (ENGINE_CAMERA_RECORD *)((VAPI *)m_api)->GetCamera(((VAPI *)m_api)->GetCameraSlotByIndex(viewContext));
 
-    float dz = view->m_vecA.z - node->z;
-    float dx = view->m_vecA.x - node->x;
+    float dz = view->m_vecA.z - node->m_pos.z;
+    float dx = view->m_vecA.x - node->m_pos.x;
     float dist = (float)sqrt(dx * dx + dz * dz);
     long shadeIndex = (long)(dist * 255.0f);
 
@@ -95,36 +95,36 @@ long SHADOW::Realize(dword, long viewContext)
     corners[0].color = color;
     corners[0].backColor = 0xFF000000;
     corners[0].u = 0.5f;
-    corners[0].x = node->x - 0.25f;
-    corners[0].y = node->y + m_offset;
-    corners[0].z = node->z - 0.25f;
+    corners[0].x = node->m_pos.x - 0.25f;
+    corners[0].y = node->m_pos.y + m_offset;
+    corners[0].z = node->m_pos.z - 0.25f;
     corners[0].texU = 0.0f;
     corners[0].texV = 0.0f;
 
     corners[1].color = color;
     corners[1].backColor = 0xFF000000;
     corners[1].u = 0.5f;
-    corners[1].x = node->x + 0.25f;
-    corners[1].y = node->y + m_offset;
-    corners[1].z = node->z - 0.25f;
+    corners[1].x = node->m_pos.x + 0.25f;
+    corners[1].y = node->m_pos.y + m_offset;
+    corners[1].z = node->m_pos.z - 0.25f;
     corners[1].texU = 1.0f;
     corners[1].texV = 0.0f;
 
     corners[2].color = color;
     corners[2].backColor = 0xFF000000;
     corners[2].u = 0.5f;
-    corners[2].x = node->x - 0.25f;
-    corners[2].y = node->y + m_offset;
-    corners[2].z = node->z + 0.25f;
+    corners[2].x = node->m_pos.x - 0.25f;
+    corners[2].y = node->m_pos.y + m_offset;
+    corners[2].z = node->m_pos.z + 0.25f;
     corners[2].texU = 0.0f;
     corners[2].texV = 1.0f;
 
     corners[3].color = color;
     corners[3].backColor = 0xFF000000;
     corners[3].u = 0.5f;
-    corners[3].x = node->x + 0.25f;
-    corners[3].y = node->y + m_offset;
-    corners[3].z = node->z + 0.25f;
+    corners[3].x = node->m_pos.x + 0.25f;
+    corners[3].y = node->m_pos.y + m_offset;
+    corners[3].z = node->m_pos.z + 0.25f;
     corners[3].texU = 1.0f;
     corners[3].texV = 1.0f;
 

@@ -2472,7 +2472,7 @@ clean; `method_queue.py refresh` drops the row from the queue.
 
 REA IDA at `0x10002BA0` (555 bytes) and the reconstructed source are
 functionally identical: reject a missing `g_targetShip`; lazily bind
-`g_ownShip` from `m_ship` (offset `0x50`) and reject null; cache
+`g_ownShip` from `m_owner` (offset `0x50`) and reject null; cache
 `g_goldPtr` to `player->m_profile.m_items[0]` (`0x1D4`), copy the profile
 title (`0x178`) with `strcpy` to `g_strJonhGorynuch`, store `g_playerRankNum`
 from `m_profile.m_rankNum` (`0x1CC`) and `g_crewCurPtr` from

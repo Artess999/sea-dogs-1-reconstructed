@@ -5,6 +5,7 @@
 #include "d_types.h"
 #include "idf_reader.h"
 #include "entity.h"
+#include "entity_base.h"
 #include "game_entity.h"
 #include "player_types.h"
 #include "message.h"
@@ -40,7 +41,7 @@ struct CHARACTER_DATA_RECORD
 
 // Cursor over the 0x38D payload; text is the NUL-terminated string at +0x1C.
 // The exported character editor entity (0x1880 bytes).
-class CHARACTER_EDITOR : public Entity
+class CHARACTER_EDITOR : public Entity, public ENTITY_BASE_FIELDS
 {
 public:
     virtual BOOL Init(void *api);
@@ -62,10 +63,6 @@ public:
     int ShowTypes();
     int ShowRanks();
 
-    dword m_id;                          // +0x004
-    dword m_serviceId;                   // +0x008
-    dword m_flags;                       // +0x00C
-    byte pad_010[0x74];                  // +0x010 .. +0x083
     VAPI *m_api;                         // +0x084
     void *m_extra;                       // +0x088
     SERVICE *m_world;                    // +0x08C

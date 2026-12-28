@@ -119,9 +119,10 @@ and **3 VTABLE** markers.
   reference `.rdata` order. Reference Rich has 14 module objects, ours 13
   (module count is not an acceptance criterion; the Rich difference is
   investigated below).
-- `ABORDAGE_LOADER : Entity` is `0x34EE8` bytes: `+0x004 m_04, +0x008 m_08,
-  +0x00c m_flags, +0x088 game-info pointer, +0x08c gameInfo1 (0xe4),
-  +0x170 gameInfo2 (0xe4), +0x254 handle1, +0x258 handle2, +0x25c m_world`.
+- `ABORDAGE_LOADER : Entity, ENTITY_BASE_FIELDS` is `0x34EE8` bytes: the
+  shared prefix covers `+0x004..+0x083` (`m_id`/`m_serviceId`/`m_flags`),
+  `+0x084 m_api`, `+0x088` game-info pointer, `+0x08c` gameInfo1 (0xe4),
+  `+0x170` gameInfo2 (0xe4), `+0x254` handle1, `+0x258` handle2, `+0x25c` m_world.
   The module header uses shared `COMMON_H` types: `ENGINE_CONFIG` for the
   game-info copies, `GAME_ENTITY_VIEW` for `entity1/2`, `PLAYER` for
   `shipData1/2` (`m_ship.m_hullMax`, `m_ship.m_crewCur`,

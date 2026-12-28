@@ -10,6 +10,7 @@
 #include "face.h"
 #include "idf.h"
 #include "entity.h"
+#include "entity_base.h"
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
@@ -60,7 +61,7 @@ struct TACTIC_SAVE_BLOCK
 
 // Cursor over the MESSAGE payload starting at message->reserved (+0x10).
 // The exported tactic editor entity (0x85BC bytes).
-class TACTIC : public Entity
+class TACTIC : public Entity, public ENTITY_BASE_FIELDS
 {
 public:
     virtual BOOL Init(void *api);
@@ -79,10 +80,7 @@ public:
     void RefreshShipMenus();
     void OnMouseMove(float x, float y);
 
-    dword m_id;                       // +0x0004
-    byte m_serviceId[4];              // +0x0008 .. +0x000B
-    dword m_visible;                  // +0x000C
-    byte unk_10[0x78];                // +0x0010 .. +0x0087
+    VAPI *m_api;                      // +0x0084
     SERVICE *m_service;               // +0x0088
     TEXTURED_FACE m_sectors[192];     // +0x008C .. +0x188B
     byte unk_188C[0x1800];            // +0x188C .. +0x308B

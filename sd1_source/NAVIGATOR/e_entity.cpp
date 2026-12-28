@@ -128,9 +128,9 @@ BOOL NAVIGATOR::Init(void *api)
         int count = (int)m_api->GetEntityCount();
         for (i = 0; i < count; ++i)
         {
-            NAV_ENTITY_DESC *desc = (NAV_ENTITY_DESC *)m_api->GetEntityByIndex((dword)i);
-            if (desc && (desc->flags & 0xC))
-                AddTarget((int)desc->id);
+            GAME_ENTITY_DESC *desc = (GAME_ENTITY_DESC *)m_api->GetEntityByIndex((dword)i);
+            if (desc && (desc->m_flags & 0xC))
+                AddTarget((int)desc->m_id);
         }
     }
     m_world.m_mapName[0] = 0;

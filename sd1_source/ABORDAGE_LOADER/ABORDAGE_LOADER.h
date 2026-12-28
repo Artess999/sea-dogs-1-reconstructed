@@ -13,6 +13,7 @@
 #include "face.h"
 #include "idf_reader.h"
 #include "entity.h"
+#include "entity_base.h"
 #include "message.h"
 #include "vapi.h"
 #include "api2d.h"
@@ -133,7 +134,7 @@ public:
 // ---------------------------------------------------------------------------
 // The exported entity (0x34EE8 bytes).
 // ---------------------------------------------------------------------------
-class ABORDAGE_LOADER : public Entity
+class ABORDAGE_LOADER : public Entity, public ENTITY_BASE_FIELDS
 {
 public:
     virtual ~ABORDAGE_LOADER();
@@ -143,10 +144,7 @@ public:
     virtual long ProcessMessage(dword, dword, dword);
     virtual long ProcessMessage(LPBYTE pData);
 
-    dword m_ownShipId;              // +0x004
-    dword m_serviceId;              // +0x008
-    dword m_flags;                  // +0x00C
-    byte unk_010[0x78];             // +0x010 .. +0x087
+    VAPI *m_api;                    // +0x084
     ENGINE_CONFIG *m_gameInfo;      // +0x088
     ENGINE_CONFIG m_gameInfo1;      // +0x08C .. +0x16F
     ENGINE_CONFIG m_gameInfo2;      // +0x170 .. +0x253

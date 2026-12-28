@@ -210,7 +210,7 @@ long RansackEntity::Execute(dword delta)
 
     if (!g_ownShip)
     {
-        g_ownShip = (void *)m_ship;
+        g_ownShip = (void *)m_owner;
         if (!g_ownShip)
             return 0;
 

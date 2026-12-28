@@ -4,6 +4,7 @@
 #include <math.h>
 #include "d_types.h"
 #include "entity.h"
+#include "entity_base.h"
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
@@ -50,7 +51,7 @@ union CANCLOUDS_HEAD_STORAGE
     } fields;
 };
 
-class CANCLOUDS : public Entity
+class CANCLOUDS : public Entity, public ENTITY_BASE_FIELDS
 {
 public:
     virtual BOOL Init(void *api);
@@ -58,10 +59,6 @@ public:
     virtual long Realize(dword, long);
     virtual long ProcessMessage(LPBYTE pData);
 
-    dword m_id;                         // +0x004 word id used by the release event
-    dword m_serviceId;                  // +0x008 engine service id
-    dword m_flags;                      // +0x00C set to 1 by Init
-    char pad_010[0x74];                 // +0x010 .. +0x083
     float m_windX;                      // +0x084 wind x
     float m_windZ;                      // +0x088 wind z
     float m_offsetX;                    // +0x08C offset x

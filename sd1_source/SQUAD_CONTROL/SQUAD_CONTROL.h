@@ -12,6 +12,7 @@
 #include "idf_reader.h"
 #include "log.h"
 #include "entity.h"
+#include "game_entity.h"
 #include "player_types.h"
 #include "engine_views.h"
 #include "message.h"
@@ -115,15 +116,6 @@ public:
 };
 
 // Engine ship/system data uses the shared 0xA60 PLAYER layout.
-
-struct SQC_ENTITY
-{
-    dword unk_00;             // +0x000
-    dword unk_04;             // +0x004
-    dword m_serviceId;        // +0x008
-    byte pad_0C[0x44];        // +0x00C .. +0x04F
-    PLAYER *m_ship;           // +0x050
-};
 
 // The ship-info panel (0x224 bytes in the control object).
 class SQC_SHIP_INFO

@@ -69,7 +69,7 @@ PDB survivors our build keeps (`??_GEntity@@UAEPAXI@Z` at `0x10001050`,
 at `0x10001090`, `?f5@Entity@@UAEKKKK@Z` at `0x100010a0`).
 `PLANE_IDF` destructor is out-of-line in `b_data_early.cpp` so `PLANE::Init`
 emits the call to `??1PLANE_IDF` rather than inlining the cleanup.
-`PLANE_COMMAND_BLOCK::m_mode` is signed `int` (switch includes `-1`).
+`NAV_SKY_EVENT::m_state` is signed `int` (switch includes `-1`).
 `PLANE::ProcessMessage` includes case **2004** (`m_active3498 = 1; return 1;`).
 
 Module data blocks: `0x1000b030..0x1000b378` verified byte-identical (live and

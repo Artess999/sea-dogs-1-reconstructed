@@ -6,6 +6,7 @@
 #include "cvector.h"
 #include "weather.h"
 #include "entity.h"
+#include "entity_base.h"
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
@@ -40,7 +41,7 @@ struct CINEMASUN_MESSAGE_SEA
     char m_textureSea[0x30];    // +0x14 (only copied when non-empty)
 };
 
-class CINEMASUN : public Entity
+class CINEMASUN : public Entity, public ENTITY_BASE_FIELDS
 {
 public:
     virtual ~CINEMASUN();
@@ -53,10 +54,6 @@ public:
     void Apply();
     void LoadWeatherIni();
 
-    dword m_id;                      // +0x004
-    dword m_serviceId;               // +0x008 engine service id
-    dword m_flags;                   // +0x00C
-    byte m_pad10[0x74];              // +0x010 .. +0x083
     dword m_active;                  // +0x084
     VAPI *m_api;                     // +0x088
     SERVICE *m_renderer;             // +0x08C

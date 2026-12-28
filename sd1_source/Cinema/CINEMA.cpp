@@ -1000,18 +1000,18 @@ dword CINEMA_FRAME::CreateEvent(CINEMA_RECORD record, void *payload)
         case 10:
         {
             dword entityId = m_api->CreateEntityDefault(g_strFirePlace2, 10, 0);
-            m_api->Send_Message(0x0E, entityId, 0, g_strColorWhite, (double)payload36->unk_00,
-                                (double)payload36->unk_04, (double)payload36->unk_08, (double)payload36->unk_0C,
-                                (double)payload36->unk_10, (double)payload36->unk_14);
-            m_api->Send_Message(0x0D, entityId, 0, g_strFfl, (double)payload36->unk_18, (double)payload36->unk_1C,
-                                1000 * (int)payload36->unk_20);
+            m_api->Send_Message(0x0E, entityId, 0, g_strColorWhite, (double)payload36->m_posX,
+                                (double)payload36->m_posY, (double)payload36->m_posZ, (double)payload36->m_dirY,
+                                (double)payload36->m_radius, (double)payload36->m_height);
+            m_api->Send_Message(0x0D, entityId, 0, g_strFfl, (double)payload36->m_remainingX,
+                                (double)payload36->m_remainingZ, 1000 * (int)payload36->m_fadeFrames);
             GAME_ENTITY *model = (GAME_ENTITY *)m_api->GetEntity(entityId);
             if (model)
                 model->m_active = 0;
             return entityId;
         }
         case 13:
-            return (dword)m_soundService->PlaySoundByName((const char *)payload, 0, payload36->unk_20 | 2);
+            return (dword)m_soundService->PlaySoundByName(payload36->m_fileName, 0, payload36->m_soundFlags | 2);
         default:
             return -1;
     }
@@ -1258,7 +1258,7 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD record, void *payload)
             if ((int)record.size == 36)
             {
                 const CINEMA_PAYLOAD_36 *payload36 = (const CINEMA_PAYLOAD_36 *)payload;
-                m_soundService->PlaySoundByName((const char *)payload, 0, payload36->unk_20);
+                m_soundService->PlaySoundByName(payload36->m_fileName, 0, payload36->m_soundFlags);
             }
             else if ((int)record.size == 4)
             {
@@ -1272,7 +1272,7 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD record, void *payload)
         case 14:
         {
             const CINEMA_PAYLOAD_36 *payload36 = (const CINEMA_PAYLOAD_36 *)payload;
-            m_soundService->PlayMusic((char *)payload, payload36->unk_20);
+            m_soundService->PlayMusic((char *)payload36->m_fileName, payload36->m_musicLoop);
         }
             return 0;
         case 34:

@@ -7,6 +7,7 @@
 #include "face.h"
 #include "idf_reader.h"
 #include "entity.h"
+#include "entity_base.h"
 #include "message.h"
 #include "service.h"
 #include "api2d.h"
@@ -51,7 +52,7 @@ struct DT_LINK
 
 // The dialog text parser embedded at +0x69BFC of DIALOG_TERMINAL.
 // 0x11A4 bytes.
-class DT_TEXT : public Entity
+class DT_TEXT : public Entity, public ENTITY_BASE_FIELDS
 {
 public:
     DT_TEXT();
@@ -66,7 +67,6 @@ public:
     int FindTag(int start, char tag, char **out);
     int GetLink(int index, const char **out);
 
-    byte unk_0004[0x80];     // +0x004 .. +0x083
     char m_filename[0x104];  // +0x084 .. +0x187
     char *m_rawData;         // +0x188
     char *m_textData;        // +0x18C
@@ -81,7 +81,7 @@ public:
 // The localized INI path helper. 0x700 bytes.
 
 // The dialog terminal entity. 0x6ADA4 bytes.
-class DIALOG_TERMINAL : public Entity
+class DIALOG_TERMINAL : public Entity, public ENTITY_BASE_FIELDS
 {
 public:
     DIALOG_TERMINAL();
@@ -100,10 +100,6 @@ public:
     int SelectLink(int, int linkIndex);
     int WrapText(const char *text, int index);
 
-    dword m_id;                  // +0x004 interface id
-    dword m_serviceId;           // +0x008
-    dword m_flags;               // +0x00C
-    byte pad_10[0x74];           // +0x010 .. +0x083
     long m_font;                 // +0x084
     long m_fontShadow;           // +0x088
     dword m_charWidths[256];     // +0x08C .. +0x48B

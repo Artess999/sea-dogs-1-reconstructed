@@ -56,15 +56,15 @@ The class declares no destructor, so both slot 0s point at Entity's
 shared-`??_G` pattern `TOUCH` records.
 
 ```
-+0x004 .. +0x00B  unused
-+0x00C            dword, set to 1 by Init
++0x004 .. +0x00B  ENTITY_BASE_FIELDS m_id/m_serviceId (unused)
++0x00C            ENTITY_BASE_FIELDS m_flags, set to 1 by Init
 +0x084            api
 +0x088 / +0x08C   screen[0]: engine context index, view object
 +0x090 / +0x094   screen[1] (both index fields set to -2 by Init, never used)
 +0x098            dword, set to -1 by Init and never read
 +0x09C            selected row (signed; 0xFF = rebuild, -1 = idle)
 +0x0A0            ws_vmenu control handle
-+0x0A4 .. +0x0BB  m_handle[6] (rows use 0,1,2,3,4)
++0x0A4 .. +0x0BB  m_handles[6] (rows use 0,1,2,3,4)
 size 0xBC
 ```
 

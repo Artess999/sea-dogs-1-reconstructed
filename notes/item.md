@@ -82,16 +82,16 @@ The 0x158 base prefix is the same shape as the FIRE1/FIRE2/MODEL family:
 +0x16C  SERVICE *m_service  context 2 (v59(v50(2)))
 ```
 
-`ITEM_NODE` is the engine node resolved from `m_164` by `VAPI::v40`: target
-dword at `+0x04`, the two `CVECTOR` blocks at `+0x110`/`+0x11C` and the
-3-dword position block at `+0x140`.
+The engine node resolved from `m_164` by `VAPI::v40` is a canonical
+`GAME_ENTITY` view: `m_id` at `+0x04`, `m_boundsA`/`m_boundsB` at
+`+0x110`/`+0x11C` and the raw 3-dword position block `m_bits[0..2]` at `+0x140`.
 
 ## Interface slots
 
 | offset | slot | use |
 |---|---|---|
 | API 0x8C | v35 | `v35("fall", 2, 0)` - spawn the model, returns handle |
-| API 0xA0 | v40 | resolve handle to the `ITEM_NODE` pointer |
+| API 0xA0 | v40 | resolve handle to the `GAME_ENTITY *` node |
 | API 0xB4 | event | cdecl `(api, cmd, target, id, fmt, ...)`; destructor cmd 0x0C, fmt 0 |
 | API 0xB8 | event | cdecl; message cmd 0x0E, fmt `"lfffffff"`, 2, six floats, 0.5 |
 | API 0xC8 | v50 | context kind 2 (renderer) |

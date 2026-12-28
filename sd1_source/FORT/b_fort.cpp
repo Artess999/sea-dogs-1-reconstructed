@@ -52,9 +52,9 @@ BOOL FORT::Init(void *_API)
         m_categoryFlags = 8;
         m_damageHandle = -1;
         m_smokeHandle = (long)m_api->CreateEntityDefault(g_smoke, 0x21, 0);
-        FORT_HANDLE_OBJECT *handlePointer = (FORT_HANDLE_OBJECT *)m_api->GetEntity((dword)m_smokeHandle);
+        GAME_ENTITY *handlePointer = (GAME_ENTITY *)m_api->GetEntity((dword)m_smokeHandle);
         if (handlePointer)
-            handlePointer->m_owner = m_id;
+            handlePointer->m_refId = m_id;
 
         for (int itemIndex = 0; itemIndex < 16; ++itemIndex)
             m_records[itemIndex].id = -1;
@@ -106,7 +106,7 @@ long FORT::ProcessMessage(LPBYTE pData)
         float sinValue;
         long soundResult;
         int slot;
-        FORT_HANDLE_OBJECT *damageObject;
+        GAME_ENTITY *damageObject;
         FORT_RAW_VEC3 dirVector;
         MESSAGE_CURSOR_PTR cursor;
         MESSAGE_HEAD msgHdr;
@@ -124,10 +124,10 @@ long FORT::ProcessMessage(LPBYTE pData)
         if (m_damageHandle == -1)
         {
             m_damageHandle = (long)m_api->CreateEntityDefault(g_damage, m_level + 1, 0);
-            damageObject = (FORT_HANDLE_OBJECT *)m_api->GetEntity((dword)m_damageHandle);
+            damageObject = (GAME_ENTITY *)m_api->GetEntity((dword)m_damageHandle);
             if (damageObject)
             {
-                damageObject->m_owner = m_id;
+                damageObject->m_refId = m_id;
                 m_api->Send_Message(0x0E, (dword)m_damageHandle, m_id, 0);
             }
         }

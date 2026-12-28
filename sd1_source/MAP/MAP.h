@@ -19,6 +19,7 @@
 #include "sound_api.h"
 #include "api2d.h"
 #include "entity.h"
+#include "entity_base.h"
 #include "player_types.h"
 #include "message.h"
 #include "vapi.h"
@@ -94,7 +95,7 @@ class CMainMap;
 // ---------------------------------------------------------------------------
 // Entity implemented by MAP (0x84 bytes).
 // ---------------------------------------------------------------------------
-class MAP : public Entity
+class MAP : public Entity, public ENTITY_BASE_FIELDS
 {
 public:
     MAP();
@@ -104,13 +105,6 @@ public:
     virtual long Realize(dword delta, long viewIndex);
     virtual long ProcessMessage(dword msg, dword wParam, dword lParam);
     virtual long ProcessMessage(LPBYTE pData);
-
-    int m_id;           // +0x04
-    int m_serviceId;    // +0x08
-    int m_ready;        // +0x0C
-    byte unk_10[0x40];  // +0x10
-    void *m_owner;      // +0x50
-    byte unk_54[0x30];  // +0x54
 };
 
 struct MAP_PLAYER_TIME

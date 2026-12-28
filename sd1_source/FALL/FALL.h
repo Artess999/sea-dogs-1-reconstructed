@@ -26,17 +26,6 @@ struct FALL_SCAN_OUT
 // The "sea" object reached through VAPI s40(s42("sea", 0)). Slot 0x2C
 // returns the water height at (x, z).
 
-// Target object returned by VAPI s40(id): flags at +0x0C, handle at +0x10,
-// 4x4 transform matrix at +0x84.
-struct FALL_OBJECT
-{
-    byte pad_000[0x0C];  // +0x00 .. +0x0B
-    dword flags;         // +0x0C
-    long m_handle;       // +0x10
-    byte pad_014[0x70];  // +0x14 .. +0x83
-    float matrix[16];    // +0x84 .. +0xC3
-};
-
 // Group descriptor returned by SERVICE::GetTrack; point count is at +0x08.
 struct FALL_GROUP
 {

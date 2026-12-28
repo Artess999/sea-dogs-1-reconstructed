@@ -10,6 +10,7 @@
 #include "game_data.h"
 #include "idf.h"
 #include "entity.h"
+#include "entity_base.h"
 #include "player_types.h"
 #include "message.h"
 #include "vapi.h"
@@ -57,7 +58,7 @@ struct SHIP_EDITOR_GOOD
 };
 
 // Cursor over the payload starting at MESSAGE::reserved (+0x10).
-class SHIP_EDITOR : public Entity
+class SHIP_EDITOR : public Entity, public ENTITY_BASE_FIELDS
 {
 public:
     virtual BOOL Init(void *api);
@@ -74,10 +75,6 @@ public:
     void SaveShip();
     void LoadShip(const char *name);
 
-    dword m_id;                     // +0x004
-    dword m_serviceId;              // +0x008
-    dword m_flags;                  // +0x00C
-    byte m_pad10[0x74];             // +0x010 .. +0x083
     VAPI *m_api;                    // +0x084 engine entity API interface slot
     int m_dirty;                    // +0x088
     long m_list;                    // +0x08C
