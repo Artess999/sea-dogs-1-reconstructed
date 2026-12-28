@@ -489,7 +489,7 @@ long ACTION_EDITOR::BuildActionContent(char *name)
             {
                 ReadFile(hFile, &m_used, 4, &bytesRead, NULL);
                 ReadFile(hFile, m_buffer, m_used, &bytesRead, NULL);
-                fileSize += -4 - (int)m_used;
+                fileSize += -4 - m_used;
                 char *formattedText = FormatAction();
                 (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38B, m_contentList, m_id, g_contentItemFormat,
                                               strlen(formattedText) + 1, formattedText);
@@ -523,7 +523,7 @@ void ACTION_EDITOR::LoadActionRecord(char *name, int recordIndex)
                 {
                     ReadFile(hFile, &m_used, 4, &bytesRead, NULL);
                     ReadFile(hFile, m_buffer, m_used, &bytesRead, NULL);
-                    remainingSize += -4 - (int)m_used;
+                    remainingSize += -4 - m_used;
                     if (currentIndex == recordIndex)
                     {
                         CloseHandle(hFile);
@@ -667,7 +667,7 @@ void ACTION_EDITOR::BuildDialogs()
                                   strlen(g_dialogsListTitle) + 1, g_dialogsListTitleArg);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38A, m_rightList, m_id, g_dialogsListCallbackFormat, m_id, m_api);
 
-    int folderOffset = FindFieldOffset(m_buffer, (int)m_used, 0);
+    int folderOffset = FindFieldOffset(m_buffer, m_used, 0);
     if (folderOffset >= 0)
     {
         char folderName[256];
@@ -709,7 +709,7 @@ void ACTION_EDITOR::BuildQuests()
                                   strlen(g_questsListTitle) + 1, g_questsListTitleArg);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38A, m_rightList, m_id, g_questsListCallbackFormat, m_id, m_api);
 
-    if ((int)m_used >= 3 && (byte)m_buffer[1] == 0x0F)
+    if (m_used >= 3 && (byte)m_buffer[1] == 0x0F)
     {
         int recordIndex;
         char questFileName[256];
@@ -742,12 +742,12 @@ void ACTION_EDITOR::BuildDialogNodes()
                                   strlen(g_dialogNodesListTitle) + 1, g_dialogNodesListTitleArg);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38A, m_rightList, m_id, g_dialogNodesListCallbackFormat, m_id, m_api);
 
-    int folderOffset = FindFieldOffset(m_buffer, (int)m_used, 0);
+    int folderOffset = FindFieldOffset(m_buffer, m_used, 0);
     if (folderOffset >= 0)
     {
         char folderName[256];
         strcpy(folderName, m_buffer + folderOffset + 5);
-        int dialogFileOffset = FindFieldOffset(m_buffer, (int)m_used, 13);
+        int dialogFileOffset = FindFieldOffset(m_buffer, m_used, 13);
         if (dialogFileOffset >= 0)
         {
             char dialogFile[256];
@@ -789,18 +789,18 @@ void ACTION_EDITOR::BuildDialogLinks()
                                   strlen(g_dialogLinksListTitle) + 1, g_dialogLinksListTitleArg);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38A, m_rightList, m_id, g_dialogLinksListCallbackFormat, m_id, m_api);
 
-    int folderOffset = FindFieldOffset(m_buffer, (int)m_used, 0);
+    int folderOffset = FindFieldOffset(m_buffer, m_used, 0);
     if (folderOffset >= 0)
     {
         char folderName[256];
         strcpy(folderName, m_buffer + folderOffset + 5);
-        int dialogFileOffset = FindFieldOffset(m_buffer, (int)m_used, 13);
+        int dialogFileOffset = FindFieldOffset(m_buffer, m_used, 13);
         if (dialogFileOffset >= 0)
         {
             char dialogFile[256];
             strcpy(dialogFile, m_buffer + dialogFileOffset + 5);
             strcat(dialogFile, ".dlg");
-            int linkNameOffset = FindFieldOffset(m_buffer, (int)m_used, 21);
+            int linkNameOffset = FindFieldOffset(m_buffer, m_used, 21);
             if (linkNameOffset >= 0)
             {
                 char linkName[256];
@@ -879,7 +879,7 @@ char *ACTION_EDITOR::FormatAction()
     char formatBuffer[256];
 
     wsprintfA(g_fileName, g_noCommandsText);
-    remainingSize = (int)m_used;
+    remainingSize = m_used;
     offset = 0;
 
     if (remainingSize > 0)
@@ -925,7 +925,7 @@ char *ACTION_EDITOR::FormatAction()
                         break;
                     }
                     case 's':
-                        if ((int)m_used > 7)
+                        if (m_used > 7)
                         {
                             memcpy(&textLength, m_buffer + offset, sizeof(textLength));
                             offset += 4;
@@ -989,8 +989,8 @@ int ACTION_EDITOR::DeleteActionRecord(int recordIndex)
     if (file == INVALID_HANDLE_VALUE)
         return 0;
 
-    DWORD fileSize = GetFileSize(file, NULL);
-    if (fileSize == INVALID_FILE_SIZE)
+    int fileSize = (int)GetFileSize(file, NULL);
+    if (fileSize == -1)
     {
         CloseHandle(file);
         return 0;
@@ -1015,7 +1015,7 @@ int ACTION_EDITOR::DeleteActionRecord(int recordIndex)
     }
 
     int currentIndex = 0;
-    while ((int)fileSize > 0)
+    while (fileSize > 0)
     {
         dword recordLength;
         memcpy(&recordLength, dataBuffer, sizeof(recordLength));
@@ -1025,7 +1025,7 @@ int ACTION_EDITOR::DeleteActionRecord(int recordIndex)
         if (currentIndex != recordIndex)
             WriteFile(outFile, recordBody, recordLength, &bytesRead, NULL);
         dataBuffer = recordBody + recordLength;
-        fileSize = (DWORD)((int)fileSize + -4 - (int)recordLength);
+        fileSize += -4 - (int)recordLength;
         ++currentIndex;
     }
     CloseHandle(outFile);

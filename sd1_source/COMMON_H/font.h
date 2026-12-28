@@ -79,7 +79,7 @@ public:
             int unk_20;       // +0x020
             int m_avgR;       // +0x024
             int m_avgG;       // +0x028
-            int m_avgB;       // +0x02C
+            dword m_avgB;     // +0x02C
             int m_hasAvg;     // +0x030
             void *m_path;     // +0x034 (LOCALIZED_PATH or RansackPath)
         };

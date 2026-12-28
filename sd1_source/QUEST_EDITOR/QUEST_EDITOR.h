@@ -93,7 +93,7 @@ public:
     RECT_F m_questListRect;    // +0x1D0 .. +0x1DF
     RECT_F m_recordListRect;   // +0x1E0 .. +0x1EF
     char m_buffer[0x4097];  // +0x1F0 .. +0x4286
-    dword m_used;           // +0x4288
+    int m_used;             // +0x4288
     dword m_building;       // +0x428C
     dword m_selectedType;   // +0x4290
     int m_fieldIndex;       // +0x4294

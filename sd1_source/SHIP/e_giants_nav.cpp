@@ -55,7 +55,7 @@ void SHIP::PointMove()
             {
                 float dist = (float)sqrt(~(((CVECTOR *)m_waypoints)[m_waypointIndex] - m_state.m_pos));
 
-                if ((int)m_waypointIndex + 1 < (int)m_waypointCount && dist < 1.7f && dist > 0.33f)
+                if (m_waypointIndex + 1 < m_waypointCount && dist < 1.7f && dist > 0.33f)
                 {
                     CVECTOR curDir = !(((CVECTOR *)m_waypoints)[m_waypointIndex] - m_state.m_pos);
                     CVECTOR nextDir =
@@ -99,22 +99,22 @@ void SHIP::PointMove()
             float dist = (float)sqrt(~delta);
             CVECTOR curDir = CVECTOR(delta / dist);
 
-            if ((int)m_waypointIndex + 1 < (int)m_waypointCount)
+            if (m_waypointIndex + 1 < m_waypointCount)
             {
                 CVECTOR &nextPos = m_state.m_pos;
-                CVECTOR &next = ((CVECTOR *)m_waypoints)[(int)m_waypointIndex + 1];
+                CVECTOR &next = ((CVECTOR *)m_waypoints)[m_waypointIndex + 1];
                 CVECTOR nextDelta = CVECTOR(next.x - nextPos.x, next.y - nextPos.y, next.z - nextPos.z);
                 float nextDist = (float)sqrt(~nextDelta);
                 CVECTOR nextDir = CVECTOR(nextDelta / nextDist);
 
                 if (nextDir.x * curDir.x + nextDir.y * curDir.y + nextDir.z * curDir.z < 0.5f)
-                    m_waypointIndex = (int)m_waypointIndex + 1;
+                    m_waypointIndex = m_waypointIndex + 1;
             }
             else
             {
                 float dist = (float)sqrt(~(cur - m_state.m_pos));
                 if (dist < 1.7f)
-                    m_waypointIndex = (int)m_waypointIndex + 1;
+                    m_waypointIndex = m_waypointIndex + 1;
             }
         }
 
@@ -127,7 +127,7 @@ void SHIP::PointMove()
             }
             m_waypointCount = 0;
         }
-        else if ((int)m_waypointIndex >= (int)m_waypointCount
+        else if (m_waypointIndex >= m_waypointCount
                  || (((m_state.m_flags & 0x2C) != 0) && (m_waypointElapsed > 15.0f || m_avoidingEnemy == 0))
                  || ((m_state.m_flags & 0x2E) == 0))
         {

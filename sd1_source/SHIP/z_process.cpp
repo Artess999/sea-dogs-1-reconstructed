@@ -218,7 +218,7 @@ long SHIP::ProcessMessage(BYTE *pData)
                     {
                         hitKind = *msgCursor.words++;
                         m_state.m_navTarget = *msgCursor.vecs++;
-                        if ((int)m_waypointCount > 0)
+                        if (m_waypointCount > 0)
                         {
                             if (m_waypoints)
                             {
@@ -252,7 +252,7 @@ long SHIP::ProcessMessage(BYTE *pData)
                             m_state.m_navTarget = randomPos + dir * 80.0f;
                         }
 
-                        if ((int)m_waypointCount > 0)
+                        if (m_waypointCount > 0)
                         {
                             if (m_waypoints)
                             {
@@ -330,7 +330,7 @@ long SHIP::ProcessMessage(BYTE *pData)
                     float limit = 40000.0f;
                     if (m_owner)
                         limit = m_owner->m_ship.m_hullRatio * 28000.0f + 12000.0f;
-                    if ((float)(int)m_damageTimer >= limit)
+                    if ((float)m_damageTimer >= limit)
                     {
                         m_damageTimer = 0;
                         if (rand() % 40 == 20)
@@ -454,7 +454,7 @@ long SHIP::ProcessMessage(BYTE *pData)
                         CVECTOR dir = delta / (float)sqrt(~delta);
                         m_state.m_navTarget = m_state.m_pos + dir * 99.99f;
 
-                        if ((int)m_waypointCount > 0)
+                        if (m_waypointCount > 0)
                         {
                             if (m_waypoints)
                             {
@@ -618,7 +618,7 @@ long SHIP::ProcessMessage(BYTE *pData)
                 m_waypoints = new CVECTOR[m_waypointCount];
                 memcpy(m_waypoints, msgCursor.words, byteSize);
 
-                for (int waypointIndex = 0; waypointIndex < (int)m_waypointCount; ++waypointIndex)
+                for (int waypointIndex = 0; waypointIndex < m_waypointCount; ++waypointIndex)
                     ((CVECTOR *)m_waypoints)[waypointIndex].y = 0.0f;
 
                 m_waypointIndex = 0;

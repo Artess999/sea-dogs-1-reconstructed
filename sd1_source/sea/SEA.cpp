@@ -122,7 +122,7 @@ void SEA::GenerateCosTable()
     } while ((int)tableCursor < (int)(g_cosTable + 1024));
 
     m_waveAmplitude = m_seaAmplitude;
-    m_waveFrequency = TruncToFloat(m_seaFrequency);
+    m_waveFrequency = (float)m_seaFrequency;
     unk_38240 = (float)unk_382B0;
     unk_381E4 = 10.0f;
     m_waveDirectionCount = 2;
@@ -284,7 +284,7 @@ BOOL SEA::Init(void *api)
     m_pCounts = new dword[m_ringCount];
     m_pRingCounts = new dword[m_ringCount];
 
-    int ringCount = (int)m_ringCount;
+    int ringCount = m_ringCount;
     float stepValue = m_baseStep;
     for (int ringIndex = 0; ringIndex < ringCount; ++ringIndex)
     {
@@ -356,9 +356,9 @@ long SEA::Execute(dword delta)
         coordinator->GetVec3(0, (CVECTOR *)m_directColor.v);
 
         int frequency = coordinator->GetInt(3);
-        if (m_seaFrequency != (dword)frequency)
+        if (m_seaFrequency != frequency)
         {
-            m_seaFrequency = (dword)frequency;
+            m_seaFrequency = frequency;
             g_amp[0] = 0.0f;
             g_amp[1] = 0.87374097f;
             g_amp[2] = 1.18143296f;
@@ -498,7 +498,7 @@ long SEA::ProcessMessage(LPBYTE pData)
         cursor++;
         m_waterTransparency = cursor[0].floatValue;
         cursor++;
-        dword frequency = cursor[0].dwordValue;
+        int frequency = cursor[0].dwordValue;
         cursor++;
         m_waveAmplitude = amplitude;
         m_seaAmplitude = amplitude;
@@ -655,7 +655,7 @@ long SEA::Realize(dword, long viewIndex)
     m_lastPosZ = pos.z;
     m_lastPosX = pos.x;
 
-    for (int phaseRingIndex = 0; phaseRingIndex < (int)m_ringCount; ++phaseRingIndex)
+    for (int phaseRingIndex = 0; phaseRingIndex < m_ringCount; ++phaseRingIndex)
     {
         float phaseValue = m_pPhaseOffsets[phaseRingIndex] - scrollOffset;
         m_pPhaseOffsets[phaseRingIndex] = phaseValue;
@@ -675,7 +675,7 @@ long SEA::Realize(dword, long viewIndex)
     int baseSliceIndex = (int)(normalizedAngle / m_angleStep);
     int radialTotal = 0;
     double offsetAccumulator = m_startOffset * m_pSteps[0];
-    for (int buildRingIndex = 0; buildRingIndex < (int)m_ringCount; ++buildRingIndex)
+    for (int buildRingIndex = 0; buildRingIndex < m_ringCount; ++buildRingIndex)
     {
         int maxSegment = (int)m_pCounts[buildRingIndex];
         int firstSegment = (buildRingIndex != 0);
@@ -705,8 +705,8 @@ long SEA::Realize(dword, long viewIndex)
     }
 
     int halfSliceCount = (int)(m_sliceCount >> 1);
-    m_firstSlice = (dword)(baseSliceIndex - halfSliceCount);
-    m_lastSlice = (dword)(baseSliceIndex + halfSliceCount);
+    m_firstSlice = baseSliceIndex - halfSliceCount;
+    m_lastSlice = baseSliceIndex + halfSliceCount;
     m_radialCount = (dword)radialTotal;
     m_value[0] = m_value[1] / m_waveAmplitude;
     g_waveTime = (float)m_time * m_seaSpeed;
@@ -728,21 +728,21 @@ long SEA::Realize(dword, long viewIndex)
     }
 
     int verticesPerSlice = radialTotal;
-    for (int sliceIndex = (int)m_firstSlice; sliceIndex <= (int)m_lastSlice; ++sliceIndex)
+    for (int sliceIndex = m_firstSlice; sliceIndex <= m_lastSlice; ++sliceIndex)
     {
         float angle = (float)sliceIndex * m_angleStep;
         float sinA = (float)sin(angle);
         float cosA = (float)cos(angle);
         int radialBase = 0;
-        int lastRing = (int)m_ringCount - 1;
-        for (int ringIndex = 0; ringIndex < (int)m_ringCount; ++ringIndex)
+        int lastRing = m_ringCount - 1;
+        for (int ringIndex = 0; ringIndex < m_ringCount; ++ringIndex)
         {
             float ringStep = m_pSteps[ringIndex];
             float blendWeight = m_pPhaseOffsets[ringIndex] / (ringStep + ringStep) + 1.0f;
             int lastPointIndex = (int)m_pRingCounts[ringIndex];
-            int startVertex = (int)m_vertexCount;
+            int startVertex = m_vertexCount;
             int newVertexCount = startVertex + lastPointIndex + 1;
-            m_vertexCount = (dword)newVertexCount;
+            m_vertexCount = newVertexCount;
             SEA_VERTEX *vertex = m_vertices + startVertex;
             float *radialPtr = m_pRadial + radialBase;
             radialBase += lastPointIndex + 1;
@@ -910,7 +910,7 @@ long SEA::Realize(dword, long viewIndex)
                 ++vertex;
             }
 
-            int vertexCount = (int)m_vertexCount;
+            int vertexCount = m_vertexCount;
             float centerY = m_vertices[vertexCount - 2].y;
             m_vertices[vertexCount - 2].y =
                 centerY
@@ -941,7 +941,7 @@ long SEA::Realize(dword, long viewIndex)
     }
 
     m_meshVertexCount = m_vertexCount;
-    int sliceCount = (int)(m_lastSlice - m_firstSlice);
+    int sliceCount = m_lastSlice - m_firstSlice;
     if (sliceCount > 0)
     {
         int sliceBaseVertex = 4;

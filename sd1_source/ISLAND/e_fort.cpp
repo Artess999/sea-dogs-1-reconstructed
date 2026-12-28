@@ -42,7 +42,7 @@ PLAYER::PLAYER()
     memset(&m_slotBlock, 0, sizeof(m_slotBlock));
     m_nextRank = 3000;
     m_profile.m_rankNum = 1;
-    m_slotBlock.m_slot = 0xFFFFFFFF;
+    m_slotBlock.m_slot = -1;
 }
 
 int PLAYER::GetSkill(int index)

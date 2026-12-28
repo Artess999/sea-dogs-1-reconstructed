@@ -62,7 +62,7 @@ BOOL SPYGLASS::Init(void *api)
     desc.handle = m_cameraId;
     desc.scale = 0.2f;
     desc.enabled = 0;
-    desc.flag = 0xFFFFFFFF;
+    desc.flag = -1;
 
     memset(m_screenFaces, 0, sizeof(m_screenFaces));
 

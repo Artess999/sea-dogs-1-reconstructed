@@ -230,7 +230,7 @@ char *QUEST_EDITOR::FormatContent()
     char formatBuffer[256];
 
     wsprintfA(g_textBuffer, g_noCommandsText);
-    remainingSize = (int)m_used;
+    remainingSize = m_used;
     offset = 0;
 
     if (remainingSize > 0)
@@ -272,7 +272,7 @@ char *QUEST_EDITOR::FormatContent()
                         offset += 4;
                         break;
                     case 's':
-                        if ((int)m_used > 7)
+                        if (m_used > 7)
                         {
                             textLength = ReadDword(offset);
                             offset += 4;
@@ -359,7 +359,7 @@ void QUEST_EDITOR::BuildDialogs()
                                   strlen(g_dialogsListTitle) + 1, g_dialogsListTitleArg);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38A, m_rightList, m_id, g_dialogsListCallbackFormat, m_id, m_api);
 
-    if ((int)m_used >= 3 && m_buffer[1] == 0)
+    if (m_used >= 3 && m_buffer[1] == 0)
     {
         char folderName[256];
         strcpy(folderName, m_buffer + 6);

@@ -92,8 +92,8 @@ public:
     dword unk_0C;                    // +0x00C
     byte pad_010[0x74];              // +0x010 .. +0x083
     FONT *m_font;                    // +0x084
-    dword m_surfaceA;                // +0x088
-    dword m_surfaceB;                // +0x08C
+    int m_surfaceA;                  // +0x088
+    int m_surfaceB;                  // +0x08C
     WORLD_DATA m_data;               // +0x090 .. +0x33913
     INTRO_SIZE m_size;               // +0x33914
     CEdit *m_textBox;                // +0x3391C
@@ -130,7 +130,7 @@ public:
     float m_alpha;                   // +0x34B78
     float m_baseAlpha;               // +0x34B7C
     float m_lineSpeed;               // +0x34B80
-    dword m_state;                   // +0x34B84
+    int m_state;                     // +0x34B84
     dword m_texture;                 // +0x34B88
     float m_elapsed;                 // +0x34B8C
     float m_fracLeft;                // +0x34B90

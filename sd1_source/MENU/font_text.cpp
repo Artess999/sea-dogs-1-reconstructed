@@ -168,7 +168,7 @@ void FONT::BlendSurfaces(int destSurface, int sourceSurface)
         if (!m_hasAvg)
             g_blendFillColor = 0;
         else
-            g_blendFillColor = ((dword)m_avgB >> 3) + 8 * ((m_avgG & 0x1FFFFFFC) + 32 * (m_avgR & 0xFFFFF8));
+            g_blendFillColor = (m_avgB >> 3) + 8 * ((m_avgG & 0x1FFFFFFC) + 32 * (m_avgR & 0xFFFFF8));
     }
     else
     {
@@ -177,7 +177,7 @@ void FONT::BlendSurfaces(int destSurface, int sourceSurface)
         if (!m_hasAvg)
             g_blendFillColor = 0;
         else
-            g_blendFillColor = ((dword)m_avgB >> 3) + 4 * ((m_avgG & 0x3FFFFFF8) + 32 * (m_avgR & 0x1FFFFF8));
+            g_blendFillColor = (m_avgB >> 3) + 4 * ((m_avgG & 0x3FFFFFF8) + 32 * (m_avgR & 0x1FFFFF8));
     }
 
     RECT dstBounds;

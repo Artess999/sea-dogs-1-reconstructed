@@ -94,8 +94,8 @@ public:
     char m_goodsNames[128][128];   // +0x734 .. +0x4733
     float m_stormStrength;         // +0x4734 storm angular perturbation strength
     float m_stormRemaining;        // +0x4738 storm duration remaining (seconds)
-    dword m_waypointCount;         // +0x473C
-    dword m_waypointIndex;         // +0x4740
+    int m_waypointCount;           // +0x473C
+    int m_waypointIndex;           // +0x4740
     void *m_waypoints;             // +0x4744 CVECTOR waypoint array
     byte m_requestNavigator;       // +0x4748 request navigator route on next Move
     byte unk_4749[3];              // +0x4749 .. +0x474B
@@ -132,7 +132,7 @@ public:
     float m_baseSpeedDrag;         // +0x48B0
     float m_baseSecondaryDrag;     // +0x48B4
     float m_baseTurnDrag;          // +0x48B8
-    dword m_damageTimer;           // +0x48BC
+    int m_damageTimer;             // +0x48BC
     dword unk_48C0;                // +0x48C0
     COORDINATOR *m_coordinator;    // +0x48C4
     byte m_steerRight;             // +0x48C8 steer input +1 while held

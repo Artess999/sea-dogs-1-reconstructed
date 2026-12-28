@@ -88,7 +88,7 @@ public:
 
     VAPI *m_api;                 // +0x381C0
     SERVICE *m_service;          // +0x381C4
-    dword m_vertexCount;         // +0x381C8
+    int m_vertexCount;           // +0x381C8
     dword m_blockCount;          // +0x381CC
     float m_textureScale;        // +0x381D0
     float m_waterTransparency;   // +0x381D4
@@ -129,12 +129,12 @@ public:
     CVECTOR m_sunDir;            // +0x38278 .. +0x38283
     float m_angles[7];           // +0x38284 .. +0x3829F
     float m_seaSpeed;            // +0x382A0
-    dword m_seaFrequency;        // +0x382A4
+    int m_seaFrequency;          // +0x382A4
     float m_seaAmplitude;        // +0x382A8
     dword pad_382AC;             // +0x382AC
     dword unk_382B0;             // +0x382B0
     byte pad_382B4[0x0C];        // +0x382B4 .. +0x382BF
-    dword m_ringCount;           // +0x382C0
+    int m_ringCount;             // +0x382C0
     float m_baseStep;            // +0x382C4
     float m_startOffset;         // +0x382C8
     float m_angleStep;           // +0x382CC
@@ -145,8 +145,8 @@ public:
     float *m_pSteps;             // +0x382E0
     dword *m_pCounts;            // +0x382E4
     dword m_radialCount;         // +0x382E8
-    dword m_firstSlice;          // +0x382EC
-    dword m_lastSlice;           // +0x382F0
+    int m_firstSlice;            // +0x382EC
+    int m_lastSlice;             // +0x382F0
     float *m_pRadial;            // +0x382F4
     dword *m_pRingCounts;        // +0x382F8
 };

@@ -59,7 +59,7 @@ int LCORE::ReadChunk(HANDLE hFile)
         goto fail;
     if (!ReadFile(hFile, &fileSize, 4, &read, 0))
         goto fail;
-    if (fileSize == 0xFFFFFFFF)
+    if (fileSize == -1)
         goto fail;
     buf = malloc(fileSize);
     if (!buf)

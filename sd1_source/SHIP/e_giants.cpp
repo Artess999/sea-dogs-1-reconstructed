@@ -375,7 +375,7 @@ void SHIP::Move(float ftime)
 
                 try
                 {
-                    if ((int)m_waypointCount > 0)
+                    if (m_waypointCount > 0)
                     {
                         PointMove();
                     }

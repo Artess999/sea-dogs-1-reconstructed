@@ -40,7 +40,7 @@ struct LAUNCHER_VIEW
 // BuildMenu and Load use entry 0 only.
 struct LAUNCHER_SCREEN
 {
-    dword index;  // +0x00
+    long index;   // +0x00
     void *view;   // +0x04
 };
 

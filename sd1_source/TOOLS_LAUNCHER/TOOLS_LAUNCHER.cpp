@@ -150,12 +150,12 @@ long TOOLS_LAUNCHER::ProcessMessage(dword, dword, dword)
 // produces the four reference zero stores for the clip box before it is filled.
 dword TOOLS_LAUNCHER::BuildMenu()
 {
-    if ((long)m_screen[0].index >= 0)
+    if (m_screen[0].index >= 0)
         m_api->DestroyCore(m_screen[0].index);
 
-    m_screen[0].index = (dword)m_api->CreateCore(0);
+    m_screen[0].index = m_api->CreateCore(0);
 
-    if ((long)m_screen[0].index < 0)
+    if (m_screen[0].index < 0)
         return 0;
 
     VAPI *view = (VAPI *)m_api->GetCoreInterface(m_screen[0].index);
@@ -220,12 +220,12 @@ dword TOOLS_LAUNCHER::BuildMenu()
 // assigns for rows 0 and 4.
 void *TOOLS_LAUNCHER::Load(char *name)
 {
-    if ((long)m_screen[0].index >= 0)
+    if (m_screen[0].index >= 0)
         m_api->DestroyCore(m_screen[0].index);
 
-    m_screen[0].index = (dword)m_api->CreateCore(0);
+    m_screen[0].index = m_api->CreateCore(0);
 
-    if ((long)m_screen[0].index < 0)
+    if (m_screen[0].index < 0)
         return (void *)-1;
 
     VAPI *view = (VAPI *)m_api->GetCoreInterface(m_screen[0].index);
