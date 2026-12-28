@@ -116,10 +116,8 @@ public:
 struct MAP_PLAYER_TIME
 {
     byte pad_000[0x04];  // +0x00
-    int divisors[5];     // +0x04 .. +0x17
-    byte pad_018[0x04];  // +0x18
-    int resets[5];       // +0x1C .. +0x2F
-    byte pad_030[0x04];  // +0x30
+    int divisors[6];     // +0x04 .. +0x1B GAME_DATE::m_unk_04 time unit factors
+    int resets[6];       // +0x1C .. +0x33 GAME_DATE::m_unk_1C calendar state
     int dateParts[6];    // +0x34 .. +0x4B
     float rate;          // +0x4C
     int m_watchUnit;     // +0x50 1-based watched date unit (-1 = disabled)

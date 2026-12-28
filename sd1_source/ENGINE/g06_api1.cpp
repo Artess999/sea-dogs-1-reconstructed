@@ -154,8 +154,8 @@ long API_BASE_CON::FindModule(const char *name)
 void API_BASE_CON::GetScreenSize(void *screenSize)
 {
     dword *size = (dword *)screenSize;
-    size[0] = lpContext->m_unk_9C3F0;
-    size[1] = lpContext->m_unk_9C3F4;
+    size[0] = lpContext->m_width;
+    size[1] = lpContext->m_height;
 }
 
 void API_BASE_CON::SetFrameFlags(dword flags)
@@ -518,7 +518,7 @@ void API_BASE_CON::UnknownStub54(dword unused, dword flags)
     if (m_nLayerIndex < 0)
         return;
     LAYER *layer = g_server.m_layerPtrs[m_nLayerIndex];
-    layer->m_unk_BD98 = flags;
+    layer->m_flags = flags;
 }
 
 long API_BASE_CON::GetCoreId(long handle)

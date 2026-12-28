@@ -8,6 +8,7 @@
 #include "cvector.h"
 #include "entity.h"
 #include "game_entity.h"
+#include "player_types.h"
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
@@ -32,43 +33,6 @@ struct CAMERA_MESH_ENTRY
 {
     dword entityId;    // +0x00
     dword packedInfo;  // +0x04
-};
-
-struct CAMERA_OWNER
-{
-    byte pad_000[0x1C4];  // +0x000 .. +0x1C3
-    dword state;          // +0x1C4
-};
-
-// An engine entity returned by VAPI::v40.
-struct CAMERA_ENTITY
-{
-    void **vptr;          // +0x00
-    byte pad_004[4];      // +0x04
-    dword entityId;       // +0x08
-    byte pad_00C[4];      // +0x0C
-    long meshHandle;      // +0x10
-    byte pad_014[0x3C];   // +0x14 .. +0x4F
-    CAMERA_OWNER *owner;  // +0x50
-    byte pad_054[0x30];   // +0x54 .. +0x83
-    GAME_MATRIX matrix;   // +0x84 .. +0xC3
-    byte pad_0C4[0x44];   // +0xC4 .. +0x107
-    float m_anglesY;      // +0x108
-    byte pad_10C[0x28];   // +0x10C .. +0x133
-    float radius;         // +0x134
-    byte pad_138[8];      // +0x138 .. +0x13F
-    GAME_VECTOR pos;      // +0x140 .. +0x14B
-    GAME_VECTOR angles;   // +0x14C .. +0x157 (pitch/yaw/roll)
-};
-
-// The camera view object returned by VAPI::v75.
-struct CAMERA_VIEW
-{
-    byte pad_000[0x18];  // +0x00 .. +0x17
-    CVECTOR pos;         // +0x18 .. +0x23
-    float pitch;         // +0x24
-    float yaw;           // +0x28
-    float roll;          // +0x2C
 };
 
 // The sea object reached through v40("sea"); slot 11 (+0x2C) is WaveHeight.

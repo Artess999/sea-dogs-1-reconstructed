@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "SEA_SECTOR.h"
+#include "player_types.h"
 #include "message_cursor.h"
 
 // vapi slot 0xB8 takes the interface pointer as its first stack argument and a
@@ -196,12 +197,12 @@ long SEA_SECTOR::ProcessMessage(LPBYTE pData)
         case 0x7D1:
         {
             dword shipDataRaw = ((MESSAGE_CURSOR *)pData)->payload.word.word0;
-            SEA_SECTOR_SHIP *shipData = (SEA_SECTOR_SHIP *)shipDataRaw;
+            PLAYER *shipData = (PLAYER *)shipDataRaw;
 
             if (!shipDataRaw)
                 return -1;
 
-            if (!strlen(shipData->name))
+            if (!strlen(shipData->m_ship.m_model))
                 return -1;
 
             dword shipHandle = m_api->CreateEntityDefault("ship", 4, 0);
@@ -210,12 +211,12 @@ long SEA_SECTOR::ProcessMessage(LPBYTE pData)
             if (shipLink)
             {
                 shipLink->m_shipData = shipDataRaw;
-                shipData->m_shipHandle = shipHandle;
+                shipData->m_profile.m_nodeHandle = (int)shipHandle;
 
-                if (!strlen(shipData->cargo))
-                    strcpy(shipData->cargo, "Cannonballs");
+                if (!strlen(shipData->m_ship.m_ammoName))
+                    strcpy(shipData->m_ship.m_ammoName, "Cannonballs");
 
-                if (shipData->m_isPlayer == 1)
+                if (shipData->m_profile.m_isPlayer == 1)
                 {
                     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x7EA, m_navigatorHandle, m_id, "l", shipHandle);
                     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x7EA, m_cameraHandle, m_id, "ll", 0, shipHandle);

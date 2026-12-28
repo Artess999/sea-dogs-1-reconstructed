@@ -9,13 +9,13 @@
 // ---------------------------------------------------------------------------
 
 // Notification packet passed to RansackUiNotify / window OnNotify.  Only the
-// command word at +0x04 is inspected by ShipExchange::OnNotify (0x10007760).
+// event type word at +0x04 is inspected by ShipExchange::OnNotify (0x10007760).
 struct RANSACK_NOTIFY_EVENT
 {
-    dword id;         // +0x00
-    dword m_command;  // +0x04
-    dword source;     // +0x08
-    dword command;    // +0x0C
+    dword id;       // +0x00
+    dword m_type;   // +0x04 event type
+    dword source;   // +0x08
+    dword command;  // +0x0C
 };
 
 // ---------------------------------------------------------------------------

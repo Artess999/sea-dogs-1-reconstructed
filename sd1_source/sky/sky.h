@@ -25,15 +25,6 @@ struct SKY_FACE
 };
 
 // Typed cursor over the type 0x0E payload starting at message->reserved.
-// The view descriptor VAPI::v75 returns: camera position at +0x18 and the
-// look vector at +0x24.
-struct SKY_VIEW
-{
-    char pad_000[0x18];
-    CVECTOR pos;  // +0x18
-    CVECTOR dir;  // +0x24
-};
-
 class SKY : public Entity
 {
 public:

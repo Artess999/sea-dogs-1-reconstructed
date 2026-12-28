@@ -8,6 +8,7 @@
 #include "idf_reader.h"
 #include "entity.h"
 #include "game_entity.h"
+#include "ship_entity.h"
 #include "player_types.h"
 #include "message.h"
 #include "vapi.h"
@@ -27,23 +28,9 @@ struct PLANE_GAME_OBJ
     byte m_flags;        // +0x040 creation flag (bit 2)
 };
 
-struct PLANE_ENTITY
+struct PLANE_ENTITY : GAME_ENTITY
 {
-    byte pad_000[0x50];  // +0x000 .. +0x04F
-    PLAYER *m_ship;      // +0x050 ship state pointer
-    byte pad_054[0x50];  // +0x054 .. +0x0A3
-    float m_forwardScale;  // +0x0A4 forward velocity scale
-    byte pad_0A8[4];     // +0x0A8 .. +0x0AB
-    float m_sideScale;   // +0x0AC side velocity scale
-    byte pad_0B0[0x90];  // +0x0B0 .. +0x13F
-    float m_x;           // +0x140 position x
-    byte pad_144[4];     // +0x144 .. +0x147
-    float m_z;           // +0x148 position z
-    byte pad_14C[0x0C];  // +0x14C .. +0x157
-    dword m_flags;       // +0x158 ai result flags
-    dword m_enemyId;     // +0x15C ship enemy id
-    byte pad_160[0x80];  // +0x160 .. +0x1DF
-    dword m_navTargetX;  // +0x1E0 ship nav target x
+    SHIP_STATE m_state;  // +0x158 .. +0x22F
 };
 
 // Ship logic objects use the shared 0xA60 PLAYER layout.

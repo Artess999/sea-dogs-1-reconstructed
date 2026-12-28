@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
+#include "camera.h"
 #include "FOUNTAIN.h"
 #include "message_cursor.h"
 
@@ -100,22 +101,14 @@ long FOUNTAIN::Realize(dword delta, long viewIndex)
     m_renderer->SetRenderState(RENDER_STATE_DESTBLEND, RENDER_BLEND_ONE);
     m_renderer->ApplyTransform((dword)m_matrix);
 
-    // The engine view descriptor: camera position at +0x18, look at +0x24.
-    struct FOUNTAIN_VIEW
-    {
-        char pad_00[0x18];
-        float pos[3];
-        float dir[3];
-    };
-
-    FOUNTAIN_VIEW *view = (FOUNTAIN_VIEW *)m_api->GetCamera(m_api->GetCameraSlotByIndex(viewIndex));
+    ENGINE_CAMERA_RECORD *view = (ENGINE_CAMERA_RECORD *)m_api->GetCamera(m_api->GetCameraSlotByIndex(viewIndex));
     float deltaSeconds = (float)delta * 0.001f;
 
     for (int particleIndex = 0; particleIndex < m_count; particleIndex++)
     {
         if (m_particles[particleIndex].active)
         {
-            m_particles[particleIndex].Update(deltaSeconds, view->pos[0], view->pos[2]);
+            m_particles[particleIndex].Update(deltaSeconds, view->m_vecA.x, view->m_vecA.z);
             g_mesh.Render(&m_particles[particleIndex], m_sea);
             g_mesh.Submit(m_renderer);
         }

@@ -49,7 +49,7 @@ CVECTOR Camera::Move(CVECTOR prev_pos, CVECTOR pos)
                 CAMERA_MESH_ENTRY *hitPtr;
                 int hitResultCount;
                 CVECTOR scaledOffset;
-                CAMERA_ENTITY *hitEntity;
+                GAME_ENTITY *hitEntity;
                 dword oldState;
                 CVECTOR farPos;
                 dword triangleIndex;
@@ -60,11 +60,11 @@ CVECTOR Camera::Move(CVECTOR prev_pos, CVECTOR pos)
                 CVECTOR vertexWorldB;
                 CVECTOR nextPos;
 
-                hitEntity = (CAMERA_ENTITY *)m_api->GetEntity(hitList[hitIndex].entityId);
-                oldState = (dword)m_renderService->SetAnimIndex(hitEntity->meshHandle, 0);
+                hitEntity = (GAME_ENTITY *)m_api->GetEntity(hitList[hitIndex].entityId);
+                oldState = (dword)m_renderService->SetAnimIndex(hitEntity->m_handle, 0);
                 mesh = (CAMERA_MESH_INFO *)m_renderService->GetTrack(
-                    (dword)&points, (dword)&triList, hitEntity->meshHandle, hitList[hitIndex].packedInfo >> 16);
-                m_renderService->SetAnimIndex(hitEntity->meshHandle, oldState);
+                    (dword)&points, (dword)&triList, hitEntity->m_handle, hitList[hitIndex].packedInfo >> 16);
+                m_renderService->SetAnimIndex(hitEntity->m_handle, oldState);
                 if (!mesh)
                     throw g_strGeometryError;
 
@@ -73,26 +73,26 @@ CVECTOR Camera::Move(CVECTOR prev_pos, CVECTOR pos)
                 secondVertex = &points[triList[triangleIndex].indices[1]];
                 thirdPoint = &points[triList[triangleIndex].indices[2]];
 
-                worldPosA.x = firstPoint->x * hitEntity->matrix.m00 + firstPoint->y * hitEntity->matrix.m10
-                              + firstPoint->z * hitEntity->matrix.m20 + hitEntity->matrix.m30;
-                worldPosA.y = firstPoint->x * hitEntity->matrix.m01 + firstPoint->y * hitEntity->matrix.m11
-                              + firstPoint->z * hitEntity->matrix.m21 + hitEntity->matrix.m31;
-                worldPosA.z = firstPoint->x * hitEntity->matrix.m02 + firstPoint->y * hitEntity->matrix.m12
-                              + firstPoint->z * hitEntity->matrix.m22 + hitEntity->matrix.m32;
+                worldPosA.x = firstPoint->x * hitEntity->m_matrix.m00 + firstPoint->y * hitEntity->m_matrix.m10
+                              + firstPoint->z * hitEntity->m_matrix.m20 + hitEntity->m_matrix.m30;
+                worldPosA.y = firstPoint->x * hitEntity->m_matrix.m01 + firstPoint->y * hitEntity->m_matrix.m11
+                              + firstPoint->z * hitEntity->m_matrix.m21 + hitEntity->m_matrix.m31;
+                worldPosA.z = firstPoint->x * hitEntity->m_matrix.m02 + firstPoint->y * hitEntity->m_matrix.m12
+                              + firstPoint->z * hitEntity->m_matrix.m22 + hitEntity->m_matrix.m32;
 
-                vertexWorldB.x = secondVertex->x * hitEntity->matrix.m00 + secondVertex->y * hitEntity->matrix.m10
-                                 + secondVertex->z * hitEntity->matrix.m20 + hitEntity->matrix.m30;
-                vertexWorldB.y = secondVertex->x * hitEntity->matrix.m01 + secondVertex->y * hitEntity->matrix.m11
-                                 + secondVertex->z * hitEntity->matrix.m21 + hitEntity->matrix.m31;
-                vertexWorldB.z = secondVertex->x * hitEntity->matrix.m02 + secondVertex->y * hitEntity->matrix.m12
-                                 + secondVertex->z * hitEntity->matrix.m22 + hitEntity->matrix.m32;
+                vertexWorldB.x = secondVertex->x * hitEntity->m_matrix.m00 + secondVertex->y * hitEntity->m_matrix.m10
+                                 + secondVertex->z * hitEntity->m_matrix.m20 + hitEntity->m_matrix.m30;
+                vertexWorldB.y = secondVertex->x * hitEntity->m_matrix.m01 + secondVertex->y * hitEntity->m_matrix.m11
+                                 + secondVertex->z * hitEntity->m_matrix.m21 + hitEntity->m_matrix.m31;
+                vertexWorldB.z = secondVertex->x * hitEntity->m_matrix.m02 + secondVertex->y * hitEntity->m_matrix.m12
+                                 + secondVertex->z * hitEntity->m_matrix.m22 + hitEntity->m_matrix.m32;
 
-                vertexWorldC.x = thirdPoint->x * hitEntity->matrix.m00 + thirdPoint->y * hitEntity->matrix.m10
-                                 + thirdPoint->z * hitEntity->matrix.m20 + hitEntity->matrix.m30;
-                vertexWorldC.y = thirdPoint->x * hitEntity->matrix.m01 + thirdPoint->y * hitEntity->matrix.m11
-                                 + thirdPoint->z * hitEntity->matrix.m21 + hitEntity->matrix.m31;
-                vertexWorldC.z = thirdPoint->x * hitEntity->matrix.m02 + thirdPoint->y * hitEntity->matrix.m12
-                                 + thirdPoint->z * hitEntity->matrix.m22 + hitEntity->matrix.m32;
+                vertexWorldC.x = thirdPoint->x * hitEntity->m_matrix.m00 + thirdPoint->y * hitEntity->m_matrix.m10
+                                 + thirdPoint->z * hitEntity->m_matrix.m20 + hitEntity->m_matrix.m30;
+                vertexWorldC.y = thirdPoint->x * hitEntity->m_matrix.m01 + thirdPoint->y * hitEntity->m_matrix.m11
+                                 + thirdPoint->z * hitEntity->m_matrix.m21 + hitEntity->m_matrix.m31;
+                vertexWorldC.z = thirdPoint->x * hitEntity->m_matrix.m02 + thirdPoint->y * hitEntity->m_matrix.m12
+                                 + thirdPoint->z * hitEntity->m_matrix.m22 + hitEntity->m_matrix.m32;
 
                 normalDir = MakeNormal((vertexWorldB - worldPosA) ^ (vertexWorldC - worldPosA));
                 planeDistance = normalDir | worldPosA;

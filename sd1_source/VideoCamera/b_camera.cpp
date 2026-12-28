@@ -1,4 +1,5 @@
 #include <windows.h>
+#include <ddraw.h>
 #include "engine_views.h"
 #include "sea_entity.h"
 #include <stdio.h>
@@ -7,6 +8,13 @@
 #include <io.h>
 #include "VideoCamera.h"
 #include "message_cursor.h"
+
+// Camera record vectors are plain GAME_VECTORs; subtract them with the same
+// component math as CVECTOR.
+inline CVECTOR operator-(const CVECTOR &lhs, const GAME_VECTOR &rhs)
+{
+    return CVECTOR(lhs.x - rhs.x, lhs.y - rhs.y, lhs.z - rhs.z);
+}
 
 static char g_ll[] = "ll";
 static char g_target[] = "target";
@@ -153,14 +161,14 @@ BOOL VideoCamera::Init(void *api)
     m_api->UpdateCamera(0, &desc);
 
     m_recording = 0;
-    VIDEO_MODE *mode = (VIDEO_MODE *)m_renderService->GetTextureDesc(-1);
-    m_pitch = mode->pitch;
-    m_screenWidth = mode->width;
-    m_screenHeight = mode->height;
-    switch (mode->bpp)
+    DDSURFACEDESC2 *mode = (DDSURFACEDESC2 *)m_renderService->GetTextureDesc(-1);
+    m_pitch = mode->lPitch;
+    m_screenWidth = mode->dwWidth;
+    m_screenHeight = mode->dwHeight;
+    switch (mode->ddpfPixelFormat.dwRGBBitCount)
     {
         case 16:
-            mode->unk_5C = 0x7F0;
+            mode->ddpfPixelFormat.dwGBitMask = 0x7F0;
             m_bytesPerPixel = 2;
             break;
         case 24:
@@ -174,7 +182,7 @@ BOOL VideoCamera::Init(void *api)
             break;
     }
 
-    m_hud.InitFont(mode->width, mode->height);
+    m_hud.InitFont(mode->dwWidth, mode->dwHeight);
     return 1;
 }
 
@@ -231,7 +239,7 @@ long VideoCamera::Execute(dword delta)
 
     if (m_attached != 0)
     {
-        VIDEO_ENTITY *obj = (VIDEO_ENTITY *)m_api->GetEntity((dword)m_attachEntityId);
+        GAME_ENTITY *obj = (GAME_ENTITY *)m_api->GetEntity((dword)m_attachEntityId);
         if (m_mouseLookEnabled != 0 && obj != 0)
         {
             desiredPos = m_cameraPos;
@@ -261,7 +269,7 @@ long VideoCamera::Execute(dword delta)
             CVECTOR point;
             float *verts;
             dword *idx;
-            float collisionDistance = Collide(obj->handle, &verts, &idx, &desiredPos.x);
+            float collisionDistance = Collide(obj->m_handle, &verts, &idx, &desiredPos.x);
 
             if (collisionDistance <= 1.0f)
             {
@@ -270,13 +278,13 @@ long VideoCamera::Execute(dword delta)
             else
             {
                 float bestT = 1.0f;
-                long parts = m_renderService->GetFrameCount(obj->handle);
+                long parts = m_renderService->GetFrameCount(obj->m_handle);
                 for (int part = 0; part < parts; ++part)
                 {
                     float *meshVerts;
                     unsigned short *meshIdx;
                     VIDEO_MESH_INFO *mesh = (VIDEO_MESH_INFO *)m_renderService->GetTrack(
-                        (dword)&meshVerts, (dword)&meshIdx, obj->handle, (dword)part);
+                        (dword)&meshVerts, (dword)&meshIdx, obj->m_handle, (dword)part);
                     int triCount = mesh->triangleCount;
                     if (triCount > 0)
                     {
@@ -327,7 +335,7 @@ long VideoCamera::Execute(dword delta)
                     }
                 }
                 desiredPos = point;
-                collisionDistance = Collide(obj->handle, &verts, &idx, &desiredPos.x);
+                collisionDistance = Collide(obj->m_handle, &verts, &idx, &desiredPos.x);
                 if (collisionDistance <= 1.0f)
                 {
                     desiredPos.y = collisionDistance + m_collisionOffset;
@@ -354,20 +362,20 @@ long VideoCamera::Execute(dword delta)
     int entityId = (int)m_api->FindEntityByName(g_island, 0);
     if (entityId != -1)
     {
-        VIDEO_ENTITY *entity = (VIDEO_ENTITY *)m_api->GetEntity((dword)entityId);
-        m_targetIds[targetCount++] = (long)entity->id;
+        GAME_ENTITY *entity = (GAME_ENTITY *)m_api->GetEntity((dword)entityId);
+        m_targetIds[targetCount++] = (long)entity->m_serviceId;
     }
     entityId = (int)m_api->FindEntityByName(g_model, 0);
     if (entityId != -1)
     {
-        VIDEO_ENTITY *entity = (VIDEO_ENTITY *)m_api->GetEntity((dword)entityId);
-        m_targetIds[targetCount++] = (long)entity->id;
+        GAME_ENTITY *entity = (GAME_ENTITY *)m_api->GetEntity((dword)entityId);
+        m_targetIds[targetCount++] = (long)entity->m_serviceId;
     }
     entityId = (int)m_api->FindEntityByName(g_fort, 0);
     if (entityId != -1)
     {
-        VIDEO_ENTITY *entity = (VIDEO_ENTITY *)m_api->GetEntity((dword)entityId);
-        m_targetIds[targetCount++] = (long)entity->id;
+        GAME_ENTITY *entity = (GAME_ENTITY *)m_api->GetEntity((dword)entityId);
+        m_targetIds[targetCount++] = (long)entity->m_serviceId;
     }
     m_targetIds[targetCount] = -1;
     ++targetCount;
@@ -376,37 +384,37 @@ long VideoCamera::Execute(dword delta)
 
     if (m_targetEntityId == -1)
     {
-        VIDEO_ENTITY *entity = (VIDEO_ENTITY *)m_api->GetEntity((dword)m_followEntityId);
+        GAME_ENTITY *entity = (GAME_ENTITY *)m_api->GetEntity((dword)m_followEntityId);
         if (entity)
         {
             m_pos.y = 0.5f;
             m_targetEntityId = m_followEntityId;
-            m_pos.x = entity->pos.x - (float)sin(m_dir.y) * m_cameraDistance;
-            m_pos.z = entity->pos.z - (float)cos(m_dir.y) * m_cameraDistance;
+            m_pos.x = entity->m_pos.x - (float)sin(m_dir.y) * m_cameraDistance;
+            m_pos.z = entity->m_pos.z - (float)cos(m_dir.y) * m_cameraDistance;
         }
     }
 
     if (m_positionInitialized == 1)
     {
-        VIDEO_ENTITY *entity = (VIDEO_ENTITY *)m_api->GetEntity((dword)m_followEntityId);
+        GAME_ENTITY *entity = (GAME_ENTITY *)m_api->GetEntity((dword)m_followEntityId);
         if (entity)
         {
-            m_cameraPos = CVECTOR(entity->pos.x, entity->pos.y, entity->pos.z);
+            m_cameraPos = CVECTOR(entity->m_pos.x, entity->m_pos.y, entity->m_pos.z);
             m_positionInitialized = 0;
         }
     }
 
-    VIDEO_ENTITY *obj = (VIDEO_ENTITY *)m_api->GetEntity((dword)m_followEntityId);
+    GAME_ENTITY *obj = (GAME_ENTITY *)m_api->GetEntity((dword)m_followEntityId);
     if (obj != 0)
     {
-        float facingDot = obj->matrix.m[2] * m_matrix.m[10];
-        facingDot += obj->matrix.m[1] * m_matrix.m[9];
-        facingDot += obj->matrix.m[0] * m_matrix.m[8];
-        m_cameraDistance = (m_distanceOffset + 2.0f - (float)fabs(facingDot)) * obj->radius;
+        float facingDot = obj->m_matrix.m[2] * m_matrix.m[10];
+        facingDot += obj->m_matrix.m[1] * m_matrix.m[9];
+        facingDot += obj->m_matrix.m[0] * m_matrix.m[8];
+        m_cameraDistance = (m_distanceOffset + 2.0f - (float)fabs(facingDot)) * obj->m_radius;
         m_renderService->UpdateEntityTransform(m_id);
-        desiredPos.x = obj->matrix.m[12] - m_cameraDistance * m_matrix.m[8];
-        desiredPos.y = obj->matrix.m[13] - m_cameraDistance * m_matrix.m[9];
-        desiredPos.z = obj->matrix.m[14] - m_cameraDistance * m_matrix.m[10];
+        desiredPos.x = obj->m_matrix.m[12] - m_cameraDistance * m_matrix.m[8];
+        desiredPos.y = obj->m_matrix.m[13] - m_cameraDistance * m_matrix.m[9];
+        desiredPos.z = obj->m_matrix.m[14] - m_cameraDistance * m_matrix.m[10];
         if (m_api->GetCursorState(0) == 2)
         {
             if (m_moveBackward)
@@ -482,13 +490,13 @@ long VideoCamera::Execute(dword delta)
         desiredPos = m_cameraPos;
         if (obj != 0)
         {
-            CVECTOR targetPos(obj->matrix.m[12], desiredPos.y, obj->matrix.m[14]);
+            CVECTOR targetPos(obj->m_matrix.m[12], desiredPos.y, obj->m_matrix.m[14]);
             CVECTOR yawDir = !(targetPos - desiredPos);
             if (yawDir.x >= 0.0f)
                 m_dir.y = (float)acos(yawDir.z);
             else
                 m_dir.y = -(float)acos(yawDir.z);
-            targetPos = CVECTOR(obj->matrix.m[12], obj->matrix.m[13], obj->matrix.m[14]);
+            targetPos = CVECTOR(obj->m_matrix.m[12], obj->m_matrix.m[13], obj->m_matrix.m[14]);
             CVECTOR pitchDir = !(targetPos - desiredPos);
             __asm { fninit }
             m_dir.x = (float)acos(pitchDir | yawDir);
@@ -539,36 +547,36 @@ long VideoCamera::ProcessMessage(dword msg, dword wparam, dword lparam)
                         m_attached = 0;
                         if (m_targetMarkerId > 0)
                             (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 13, m_targetMarkerId, -1, g_llEnter, 0, 0);
-                        VIDEO_ENTITY *oldObj = (VIDEO_ENTITY *)m_api->GetEntity((dword)m_refId);
+                        GAME_ENTITY *oldObj = (GAME_ENTITY *)m_api->GetEntity((dword)m_refId);
                         m_savedCameraPos = CVECTOR(m_pos.x, m_pos.y, m_pos.z);
                         m_refId = -1;
-                        VIDEO_ENTITY *newObj = (VIDEO_ENTITY *)m_api->GetEntity((dword)m_followEntityId);
+                        GAME_ENTITY *newObj = (GAME_ENTITY *)m_api->GetEntity((dword)m_followEntityId);
                         if (!newObj)
                             return 0;
-                        float facingDot = newObj->matrix.m[1] * m_matrix.m[9] + newObj->matrix.m[0] * m_matrix.m[8];
-                        float facingDotZ = newObj->matrix.m[2] * m_matrix.m[10];
+                        float facingDot = newObj->m_matrix.m[1] * m_matrix.m[9] + newObj->m_matrix.m[0] * m_matrix.m[8];
+                        float facingDotZ = newObj->m_matrix.m[2] * m_matrix.m[10];
                         m_cameraDistance =
-                            (m_distanceOffset + 2.0f - (float)fabs(facingDot + facingDotZ)) * newObj->radius;
+                            (m_distanceOffset + 2.0f - (float)fabs(facingDot + facingDotZ)) * newObj->m_radius;
                         m_renderService->UpdateEntityTransform(m_id);
-                        m_cameraPos.x = oldObj->matrix.m[8] * m_pos.z + oldObj->matrix.m[4] * m_pos.y
-                                        + oldObj->matrix.m[0] * m_pos.x + oldObj->matrix.m[12];
-                        m_cameraPos.y = oldObj->matrix.m[9] * m_pos.z + oldObj->matrix.m[5] * m_pos.y
-                                        + oldObj->matrix.m[1] * m_pos.x + oldObj->matrix.m[13];
-                        m_cameraPos.z = oldObj->matrix.m[10] * m_pos.z + oldObj->matrix.m[6] * m_pos.y
-                                        + oldObj->matrix.m[2] * m_pos.x + oldObj->matrix.m[14];
-                        m_pos.x = newObj->matrix.m[12] - m_matrix.m[8] * m_cameraDistance;
-                        m_pos.y = newObj->matrix.m[13] - m_matrix.m[9] * m_cameraDistance;
-                        m_pos.z = newObj->matrix.m[14] - m_cameraDistance * m_matrix.m[10];
+                        m_cameraPos.x = oldObj->m_matrix.m[8] * m_pos.z + oldObj->m_matrix.m[4] * m_pos.y
+                                        + oldObj->m_matrix.m[0] * m_pos.x + oldObj->m_matrix.m[12];
+                        m_cameraPos.y = oldObj->m_matrix.m[9] * m_pos.z + oldObj->m_matrix.m[5] * m_pos.y
+                                        + oldObj->m_matrix.m[1] * m_pos.x + oldObj->m_matrix.m[13];
+                        m_cameraPos.z = oldObj->m_matrix.m[10] * m_pos.z + oldObj->m_matrix.m[6] * m_pos.y
+                                        + oldObj->m_matrix.m[2] * m_pos.x + oldObj->m_matrix.m[14];
+                        m_pos.x = newObj->m_matrix.m[12] - m_matrix.m[8] * m_cameraDistance;
+                        m_pos.y = newObj->m_matrix.m[13] - m_matrix.m[9] * m_cameraDistance;
+                        m_pos.z = newObj->m_matrix.m[14] - m_cameraDistance * m_matrix.m[10];
                         return 0;
                     }
-                    VIDEO_ENTITY *entity = (VIDEO_ENTITY *)m_api->GetEntity((dword)m_attachEntityId);
+                    GAME_ENTITY *entity = (GAME_ENTITY *)m_api->GetEntity((dword)m_attachEntityId);
                     if (!entity)
                         return 0;
                     if (m_savedCameraPos.z + m_savedCameraPos.x + m_savedCameraPos.y == 0.0)
                     {
                         float *verts;
                         unsigned short *idx;
-                        m_renderService->GetTrack((dword)&verts, (dword)&idx, entity->handle, 0);
+                        m_renderService->GetTrack((dword)&verts, (dword)&idx, entity->m_handle, 0);
                         CVECTOR pos = CVECTOR(0.0f, 0.0f, 0.0f);
                         for (int corner = 0; corner < 3; ++corner)
                         {
@@ -597,20 +605,20 @@ long VideoCamera::ProcessMessage(dword msg, dword wparam, dword lparam)
                 case 'T':
                 {
                     dword entityId = m_api->FindEntityByName(g_ship, 0);
-                    VIDEO_ENTITY *entity;
+                    GAME_ENTITY *entity;
                     for (;;)
                     {
-                        entity = (VIDEO_ENTITY *)m_api->GetEntity(entityId);
-                        VIDEO_OWNER *owner = entity->owner;
-                        if (entity && owner && owner->state == 1)
+                        entity = (GAME_ENTITY *)m_api->GetEntity(entityId);
+                        PLAYER *owner = entity->m_owner;
+                        if (entity && owner && owner->m_profile.m_isPlayer == 1)
                             break;
                         entityId = m_api->SelectNextEntity();
                         if ((long)entityId <= 0)
                             return 0;
                     }
-                    entity->pos.x = m_pos.x;
-                    entity->pos.z = m_pos.z;
-                    entity->angles.y = m_dir.y;
+                    entity->m_pos.x = m_pos.x;
+                    entity->m_pos.z = m_pos.z;
+                    entity->m_dir.y = m_dir.y;
                     return 0;
                 }
 
@@ -621,17 +629,17 @@ long VideoCamera::ProcessMessage(dword msg, dword wparam, dword lparam)
                     if (m_followEntityId == -1)
                     {
                         m_followEntityId = m_targetEntityId;
-                        VIDEO_ENTITY *entity = (VIDEO_ENTITY *)m_api->GetEntity((dword)m_targetEntityId);
+                        GAME_ENTITY *entity = (GAME_ENTITY *)m_api->GetEntity((dword)m_targetEntityId);
                         if (!entity)
                             return 0;
-                        float facingDot = entity->matrix.m[1] * m_matrix.m[9] + entity->matrix.m[0] * m_matrix.m[8];
-                        float facingDotZ = entity->matrix.m[2] * m_matrix.m[10];
+                        float facingDot = entity->m_matrix.m[1] * m_matrix.m[9] + entity->m_matrix.m[0] * m_matrix.m[8];
+                        float facingDotZ = entity->m_matrix.m[2] * m_matrix.m[10];
                         m_cameraDistance =
-                            (m_distanceOffset + 2.0f - (float)fabs(facingDot + facingDotZ)) * entity->radius;
+                            (m_distanceOffset + 2.0f - (float)fabs(facingDot + facingDotZ)) * entity->m_radius;
                         m_renderService->UpdateEntityTransform(m_id);
-                        m_pos.x = entity->matrix.m[12] - m_matrix.m[8] * m_cameraDistance;
-                        m_pos.y = entity->matrix.m[13] - m_matrix.m[9] * m_cameraDistance;
-                        m_pos.z = entity->matrix.m[14] - m_cameraDistance * m_matrix.m[10];
+                        m_pos.x = entity->m_matrix.m[12] - m_matrix.m[8] * m_cameraDistance;
+                        m_pos.y = entity->m_matrix.m[13] - m_matrix.m[9] * m_cameraDistance;
+                        m_pos.z = entity->m_matrix.m[14] - m_cameraDistance * m_matrix.m[10];
                         return 0;
                     }
                     m_followEntityId = -1;
@@ -721,7 +729,7 @@ long VideoCamera::ProcessMessage(dword msg, dword wparam, dword lparam)
         {
             if (!m_mouseLookEnabled)
                 return 0;
-            VIDEO_ENTITY *entity = (VIDEO_ENTITY *)m_api->GetEntity((dword)m_followEntityId);
+            GAME_ENTITY *entity = (GAME_ENTITY *)m_api->GetEntity((dword)m_followEntityId);
             m_api->GetCursorState(cursorPos);
             float cursorScale = (m_zoom - 0.3f) * 0.8333333f + 0.25f;
             long deltaX = (long)(lparam & 0xFFFF) - (long)cursorPos[0];
@@ -797,8 +805,8 @@ long VideoCamera::ProcessMessage(LPBYTE pData)
     MESSAGE_HEAD messageHead = ((MESSAGE_CURSOR *)pData)->head;
     MESSAGE_CURSOR_PTR cursor;
     cursor.words = &((MESSAGE_CURSOR *)pData)->payload.word.word0;
-    VIDEO_ENTITY *entity;
-    VIDEO_VIEW *view;
+    GAME_ENTITY *entity;
+    ENGINE_CAMERA_RECORD *view;
     CVECTOR dir;
     CVECTOR cameraDir;
 
@@ -826,16 +834,16 @@ long VideoCamera::ProcessMessage(LPBYTE pData)
             m_savedCameraPos = CVECTOR(m_pos.x, m_pos.y, m_pos.z);
             m_refId = -1;
 
-            entity = (VIDEO_ENTITY *)m_api->GetEntity((dword)m_followEntityId);
+            entity = (GAME_ENTITY *)m_api->GetEntity((dword)m_followEntityId);
             if (entity)
             {
-                float facingDot = entity->matrix.m[1] * m_matrix.m[9] + entity->matrix.m[0] * m_matrix.m[8];
-                float facingDotZ = entity->matrix.m[2] * m_matrix.m[10];
-                m_cameraDistance = (m_distanceOffset + 2.0f - (float)fabs(facingDot + facingDotZ)) * entity->radius;
+                float facingDot = entity->m_matrix.m[1] * m_matrix.m[9] + entity->m_matrix.m[0] * m_matrix.m[8];
+                float facingDotZ = entity->m_matrix.m[2] * m_matrix.m[10];
+                m_cameraDistance = (m_distanceOffset + 2.0f - (float)fabs(facingDot + facingDotZ)) * entity->m_radius;
                 m_renderService->UpdateEntityTransform(m_id);
-                m_pos.x = entity->matrix.m[12] - (m_matrix.m[8] * 1.0f) * m_cameraDistance;
-                m_pos.y = entity->matrix.m[13] - m_matrix.m[9] * m_cameraDistance;
-                m_pos.z = entity->matrix.m[14] - m_cameraDistance * (m_matrix.m[10]);
+                m_pos.x = entity->m_matrix.m[12] - (m_matrix.m[8] * 1.0f) * m_cameraDistance;
+                m_pos.y = entity->m_matrix.m[13] - m_matrix.m[9] * m_cameraDistance;
+                m_pos.z = entity->m_matrix.m[14] - m_cameraDistance * (m_matrix.m[10]);
 
                 SEA *sea = (SEA *)m_api->GetEntity((dword)m_api->FindEntityByName(g_seaMsg, 0));
                 if (sea)
@@ -846,29 +854,30 @@ long VideoCamera::ProcessMessage(LPBYTE pData)
                 }
             }
 
-            view = (VIDEO_VIEW *)m_api->GetCamera(0);
+            view = (ENGINE_CAMERA_RECORD *)m_api->GetCamera(0);
             if (!view)
                 break;
 
-            view->pos.x = m_pos.x;
-            view->pos.y = m_pos.y;
-            view->pos.z = m_pos.z;
+            view->m_vecA.x = m_pos.x;
+            view->m_vecA.y = m_pos.y;
+            view->m_vecA.z = m_pos.z;
 
             if (entity)
             {
-                dir = !(CVECTOR(entity->matrix.m[12], view->pos.y, entity->matrix.m[14]) - view->pos);
+                dir = !(CVECTOR(entity->m_matrix.m[12], view->m_vecA.y, entity->m_matrix.m[14]) - view->m_vecA);
                 if (dir.x >= 0.0f)
                     m_dir.y = (float)acos(dir.z);
                 else
                     m_dir.y = -(float)acos(dir.z);
 
-                cameraDir = !(CVECTOR(entity->matrix.m[12], entity->matrix.m[13], entity->matrix.m[14]) - view->pos);
+                cameraDir =
+                    !(CVECTOR(entity->m_matrix.m[12], entity->m_matrix.m[13], entity->m_matrix.m[14]) - view->m_vecA);
                 m_dir.x = (float)acos(dir | cameraDir);
             }
 
-            view->pitch = m_dir.x;
-            view->yaw = m_dir.y;
-            view->roll = m_dir.z;
+            view->m_vecB.x = m_dir.x;
+            view->m_vecB.y = m_dir.y;
+            view->m_vecB.z = m_dir.z;
             break;
         }
 
@@ -891,11 +900,11 @@ long VideoCamera::ProcessMessage(LPBYTE pData)
                     m_targetMarkerId = (long)m_api->CreateEntityDefault(g_targetMsg, 0x40, 0);
                     if (m_followEntityId > 0 && m_targetMarkerId > 0)
                     {
-                        VIDEO_ENTITY *destination = (VIDEO_ENTITY *)m_api->GetEntity((dword)m_targetMarkerId);
-                        VIDEO_ENTITY *source = (VIDEO_ENTITY *)m_api->GetEntity((dword)m_followEntityId);
+                        GAME_ENTITY *destination = (GAME_ENTITY *)m_api->GetEntity((dword)m_targetMarkerId);
+                        GAME_ENTITY *source = (GAME_ENTITY *)m_api->GetEntity((dword)m_followEntityId);
                         if (destination && source)
                         {
-                            destination->owner = source->owner;
+                            destination->m_owner = source->m_owner;
                         }
                     }
                 }

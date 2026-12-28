@@ -82,10 +82,10 @@ long LINKER::ProcessMessage(LPBYTE pData)
         m_offset.y = *cursor.floats++;
         m_offset.z = *cursor.floats;
 
-        LINKER_NODE *node = (LINKER_NODE *)((VAPI *)m_api)->GetEntity(m_nodeId);
+        GAME_ENTITY *node = (GAME_ENTITY *)((VAPI *)m_api)->GetEntity(m_nodeId);
 
         if (node)
-            m_texture = node->m_texture;
+            m_texture = node->m_handle;
 
         Update();
     }

@@ -276,7 +276,7 @@ int SERVER::HardwareRestart()
         m_api.m_cameraPosY = 0.2f;
         m_api.m_cameraAngleY = -1.57079637f;
         m_api.m_cameraAngleX = -0.78539819f;
-        m_unk_36B74 = 1.0f;
+        m_timeScale = 1.0f;
         lpContext->SetGamma(m_config.gamma);
         return 1;
     }

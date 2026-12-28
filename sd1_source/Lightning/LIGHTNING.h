@@ -2,6 +2,7 @@
 #define _LIGHTNING_H_
 
 #include "d_types.h"
+#include "camera.h"
 #include "cvector.h"
 #include "entity.h"
 #include "game_entity.h"
@@ -14,22 +15,6 @@
 // bytes: the standard 0x158 base, the view/api/service pointers, the storm
 // counters, and the two geometry buffers (1024 40-byte vertices and 512
 // 16-byte texture triangles) plus 128 3D path points.
-// and the screen/viewport integers at +0x30..+0x3F.
-struct LIGHTNING_VIEW
-{
-    char pad_00[0x18];   // +0x00 .. +0x17
-    float m_positionX;   // +0x18
-    char m_positionY[0x04];  // +0x1C .. +0x1F
-    float m_positionZ;       // +0x20
-    char m_pitch[0x04];      // +0x24 .. +0x27
-    float m_yaw;             // +0x28
-    char m_roll[0x04];       // +0x2C .. +0x2F
-    int m_screenLeft;        // +0x30
-    int m_screenTop;         // +0x34
-    int m_screenRight;       // +0x38
-    int m_screenBottom;      // +0x3C
-};
-
 // One vertex handed to the renderer through the mesh descriptor (40 bytes).
 // The three floats at +0x0C..+0x17 are left untouched by this module.
 struct LIGHTNING_VERTEX
@@ -107,7 +92,7 @@ public:
     LIGHTNING_VERTEX m_vertices[1024];    // +0x780 .. +0xA77F
     LIGHTNING_TRIANGLE m_triangles[512];  // +0xA780 .. +0xC77F
     LIGHTNING_MESH m_mesh;                // +0xC780 .. +0xC79B
-    LIGHTNING_VIEW *m_view;               // +0xC79C
+    ENGINE_CAMERA_RECORD *m_view;         // +0xC79C
     VAPI *m_api;                          // +0xC7A0
     SERVICE *m_service;                   // +0xC7A4
     SOUND_API *m_sound;                   // +0xC7A8

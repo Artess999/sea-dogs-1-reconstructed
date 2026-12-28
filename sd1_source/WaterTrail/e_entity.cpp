@@ -143,7 +143,7 @@ long WATER_TRAIL::Realize(dword delta, long viewIndex)
     m_renderService->SetRenderState(RENDER_STATE_DESTBLEND, RENDER_BLEND_ONE);
     m_renderService->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 1);
     m_renderService->SetRenderState(RENDER_STATE_ZWRITEENABLE, 0);
-    float scale = shipEntity->speed * 10.0f;
+    float scale = shipEntity->m_state.m_speed.z * 10.0f;
     if (scale > 1.0f)
         scale = 1.0f;
     m_particles[0].Render(m_renderService, alpha, color.v);
@@ -200,14 +200,14 @@ void WATER_TRAIL::ResetTrail()
     float shipZ = ship->m_pos.z;
     float sinHeading = (float)sin(ship->m_dir.y);
     float cosHeading = (float)cos(ship->m_dir.y);
-    float initialOffset = ship->speed * backDistance;
+    float initialOffset = ship->m_state.m_speed.z * backDistance;
     anchorX = shipX - initialOffset * sinHeading * 0.001f;
     anchorZ = shipZ - initialOffset * cosHeading * 0.001f;
     int count = 301;
     do
     {
-        shipEntity->m_pos.x = shipX - (backDistance * shipEntity->speed) * sinHeading * 0.001f;
-        shipEntity->m_pos.z = shipZ - (backDistance * shipEntity->speed) * cosHeading * 0.001f;
+        shipEntity->m_pos.x = shipX - (backDistance * shipEntity->m_state.m_speed.z) * sinHeading * 0.001f;
+        shipEntity->m_pos.z = shipZ - (backDistance * shipEntity->m_state.m_speed.z) * cosHeading * 0.001f;
         UpdateTrail(100);
         backDistance -= 100.0f;
         --count;
@@ -241,7 +241,7 @@ void WATER_TRAIL::UpdateTrail(dword delta)
 
     spawnElapsed += delta;
     dword elapsed = spawnElapsed;
-    if (emitterEntity && emitterEntity->m_owner && ((TRAIL_WORLD_SYSTEM *)emitterEntity->m_owner)->state == 0)
+    if (emitterEntity && emitterEntity->m_owner && emitterEntity->m_owner->m_ship.m_hullCur == 0)
     {
         systemActive = 0;
     }
@@ -254,13 +254,13 @@ void WATER_TRAIL::UpdateTrail(dword delta)
         }
         else
         {
-            float distanceThreshold = spawnDistanceFactor * shipEntity->speed * 5.0f;
+            float distanceThreshold = spawnDistanceFactor * shipEntity->m_state.m_speed.z * 5.0f;
             if (distSqMinus > distanceThreshold * distanceThreshold)
                 spawn = true;
         }
         if (spawn)
         {
-            float speedFactor = shipEntity->speed * 4.0f;
+            float speedFactor = shipEntity->m_state.m_speed.z * 4.0f;
             if (speedFactor < 0.0f)
                 speedFactor = 0.0f;
             else if (speedFactor > 1.0f)
@@ -357,7 +357,7 @@ void WATER_TRAIL::UpdateTrail(dword delta)
     worldB[2] = B2q;
     float power;
     if (systemActive)
-        power = shipEntity->speed;
+        power = shipEntity->m_state.m_speed.z;
     else
         power = 0.0f;
     m_core.Update(delta, worldA, worldB, sinHeading, cosHeading, power);

@@ -49,17 +49,6 @@ struct INTRO_SIZE
     int height;  // +0x04
 };
 
-struct INTRO_VIEW
-{
-    dword m_flags;       // +0x00 camera flags (ENGINE_CAMERA_RECORD.m_flags)
-    byte unk_04[0x0C];   // +0x04 .. +0x0F
-    float m_fov;         // +0x10 camera field of view
-    byte unk_14[0x20];   // +0x14 .. +0x33
-    dword m_rectTop;     // +0x34 camera viewport rect top
-    byte unk_38[4];      // +0x38 .. +0x3B
-    dword m_rectBottom;  // +0x3C camera viewport rect bottom
-};
-
 // ---------------------------------------------------------------------------
 // UI 2D layer (0x838 bytes).
 // ---------------------------------------------------------------------------

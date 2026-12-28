@@ -1,6 +1,7 @@
 #include <windows.h>
 #include <math.h>
 #include <stdlib.h>
+#include "camera.h"
 #include "Shadow.h"
 #include "message_cursor.h"
 
@@ -70,10 +71,11 @@ long SHADOW::Realize(dword, long viewContext)
     if (!node)
         return 0;
 
-    SHADOW_VIEW *view = (SHADOW_VIEW *)((VAPI *)m_api)->GetCamera(((VAPI *)m_api)->GetCameraSlotByIndex(viewContext));
+    ENGINE_CAMERA_RECORD *view =
+        (ENGINE_CAMERA_RECORD *)((VAPI *)m_api)->GetCamera(((VAPI *)m_api)->GetCameraSlotByIndex(viewContext));
 
-    float dz = view->z - node->z;
-    float dx = view->x - node->x;
+    float dz = view->m_vecA.z - node->z;
+    float dx = view->m_vecA.x - node->x;
     float dist = (float)sqrt(dx * dx + dz * dz);
     long shadeIndex = (long)(dist * 255.0f);
 

@@ -15,7 +15,6 @@
 #include "sound_api.h"
 
 class PLAYER;
-struct FORT_CANNON_ENTITY;
 struct FORT_CANNON_GUN_INFO;
 class FORT_CANNON_GUN;
 
@@ -35,30 +34,13 @@ struct FORT_CANNON_SHOT
 // One target entry (0x10 bytes) at +0x3650.
 struct FORT_CANNON_TARGET
 {
-    dword id;                    // +0x00
-    FORT_CANNON_ENTITY *entity;  // +0x04
-    float dist;                  // +0x08
-    float score;                 // +0x0C
+    dword id;             // +0x00
+    GAME_ENTITY *entity;  // +0x04
+    float dist;           // +0x08
+    float score;          // +0x0C
 };
 
 // Render node returned by the context-2 service (v38/v40).
-
-// Entity returned by the engine API (v40). Only touched fields are named.
-struct FORT_CANNON_ENTITY
-{
-    byte unk_00[0x50];       // +0x00 .. +0x4F
-    PLAYER *m_fort;          // +0x50
-    byte unk_54[0x60];       // +0x54 .. +0xB3
-    float m_x;               // +0xB4
-    float m_y;               // +0xB8
-    float m_z;               // +0xBC
-    byte unk_C0[0x54];       // +0xC0 .. +0x113
-    float m_minY;            // +0x114
-    byte unk_118[0x08];      // +0x118 .. +0x11F
-    float m_maxY;            // +0x120
-    byte unk_124[0x10];      // +0x124 .. +0x133
-    float m_radius;          // +0x134
-};
 
 // Entity descriptor returned by API v39(index) in Init.
 struct FORT_CANNON_GUN_INFO

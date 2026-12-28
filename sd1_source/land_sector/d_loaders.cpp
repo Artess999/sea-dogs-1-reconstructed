@@ -282,12 +282,12 @@ int LAND_SECTOR::LoadLocation()
         m_rect.bottom = m_screenH;
         m_rect.top = 0;
 
-        m_view.mode = 13;
-        m_view.rect = m_rect;
-        m_view.scale = 1.2f;
-        m_view.handle = m_api->CreateEntityDefault(m_viewName, 0x200, 0);
-        m_view.flag = -1;
-        m_api->AddCamera(&m_view);
+        m_view.m_camera.m_flags = 13;
+        m_view.m_camera.m_rect = m_rect;
+        m_view.m_camera.m_fov = 1.2f;
+        m_view.m_camera.m_entityA = m_api->CreateEntityDefault(m_viewName, 0x200, 0);
+        m_view.m_camera.m_entityB = -1;
+        m_api->AddCamera(&m_view.m_camera);
 
         SERVICE *renderService = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
         m_primaryModelId = m_api->CreateEntityDefault(g_strModel, 2, 0);
@@ -365,7 +365,7 @@ int LAND_SECTOR::LoadLocation()
             m_activeModelId = m_primaryModelId;
         }
 
-        m_api->Send_Message(0x11CA, m_view.handle, 0, g_strL_11, m_activeModelId);
+        m_api->Send_Message(0x11CA, m_view.m_camera.m_entityA, 0, g_strL_11, m_activeModelId);
         return 1;
     }
     catch (int e)

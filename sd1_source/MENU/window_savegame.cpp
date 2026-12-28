@@ -179,10 +179,10 @@ BOOL SaveGameWindow::RefreshFileList()
     }
 
     sprintf(m_files[m_count].name, g_strFormatSaveTitle, m_files[m_count].description,
-            reinterpret_cast<MENU_SAVEGAME_GAMEINFO *>(g_gameObject)->year,
-            g_monthNames[reinterpret_cast<MENU_SAVEGAME_GAMEINFO *>(g_gameObject)->month]);
-    sprintf(Buffer, g_strFormatSaveDate, reinterpret_cast<MENU_SAVEGAME_GAMEINFO *>(g_gameObject)->year,
-            g_monthNames[reinterpret_cast<MENU_SAVEGAME_GAMEINFO *>(g_gameObject)->month]);
+            reinterpret_cast<MENU_SAVEGAME_GAMEINFO *>(g_gameObject)->m_day,
+            g_monthNames[reinterpret_cast<MENU_SAVEGAME_GAMEINFO *>(g_gameObject)->m_month]);
+    sprintf(Buffer, g_strFormatSaveDate, reinterpret_cast<MENU_SAVEGAME_GAMEINFO *>(g_gameObject)->m_day,
+            g_monthNames[reinterpret_cast<MENU_SAVEGAME_GAMEINFO *>(g_gameObject)->m_month]);
     strcat(m_files[m_count].description, Buffer);
 
     int shot = (int)VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 3017, 5, 0, 0);

@@ -16,15 +16,6 @@
 #include "service.h"
 #include "sound_api.h"
 
-// A small scene object returned by VAPI::v75: position and angle.
-struct ZOMBI_SCENE_OBJ
-{
-    byte pad_00[0x18];  // +0x00 .. +0x17
-    GAME_VECTOR pos;    // +0x18 .. +0x23
-    float m_pitch;      // +0x24
-    float angle;        // +0x28
-};
-
 // A land_sector object looked up through VAPI::v40.
 struct ZOMBI_LAND_SECTOR
 {

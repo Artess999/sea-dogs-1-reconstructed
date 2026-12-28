@@ -8,6 +8,7 @@
 #include "cvector.h"
 #include "entity.h"
 #include "game_entity.h"
+#include "player_types.h"
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
@@ -15,54 +16,6 @@
 #include "sound_api.h"
 
 
-
-// Video mode description returned by SERVICE::GetTextureDesc(-1).
-struct VIDEO_MODE
-{
-    dword pad_00[2];   // +0x00 .. +0x07
-    dword height;      // +0x08
-    dword width;       // +0x0C
-    dword pitch;       // +0x10
-    char pad_14[0x40];  // +0x14 .. +0x53
-    dword bpp;         // +0x54
-    dword pad_58;      // +0x58
-    dword unk_5C;      // +0x5C
-};
-
-// An engine object returned by VAPI::v40.
-struct VIDEO_OWNER
-{
-    char pad_00[0x1C4];  // +0x000 .. +0x1C3
-    dword state;        // +0x1C4
-};
-
-struct VIDEO_ENTITY
-{
-    void **vptr;         // +0x00
-    char pad_04[4];      // +0x04
-    dword id;            // +0x08
-    char pad_0C[4];      // +0x0C
-    long handle;         // +0x10
-    char pad_14[0x3C];   // +0x14 .. +0x4F
-    VIDEO_OWNER *owner;  // +0x50
-    char pad_54[0x30];   // +0x54 .. +0x83
-    GAME_MATRIX matrix;  // +0x84 .. +0xC3
-    char pad_C4[0x70];   // +0xC4 .. +0x133
-    float radius;        // +0x134
-    char pad_138[8];     // +0x138 .. +0x13F
-    GAME_VECTOR pos;     // +0x140 .. +0x14B
-    GAME_VECTOR angles;  // +0x14C .. +0x157 (pitch/yaw/roll)
-};
-
-// The camera view object returned by VAPI::v75.
-struct VIDEO_VIEW
-{
-    char pad_00[0x18];  // +0x00 .. +0x17
-    CVECTOR pos;        // +0x18 .. +0x23
-    float pitch;        // +0x24
-    float yaw;          // +0x28
-    float roll;         // +0x2C
-};
 
 // The sea object reached through VAPI::v40; slot 11 (+0x2C) is WaveHeight.
 

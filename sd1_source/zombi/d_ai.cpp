@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
+#include "camera.h"
 #include "ZOMBI.h"
 
 dword ZOMBI::f2(dword delta)
@@ -866,7 +867,7 @@ long ZOMBI::Realize(dword delta, long viewIndex)
         return 0;
     }
 
-    ZOMBI_SCENE_OBJ *scene = (ZOMBI_SCENE_OBJ *)m_api->GetCamera(m_api->GetCameraSlotByIndex(viewIndex));
+    ENGINE_CAMERA_RECORD *scene = (ENGINE_CAMERA_RECORD *)m_api->GetCamera(m_api->GetCameraSlotByIndex(viewIndex));
     if (!scene)
         return 0;
 
@@ -876,9 +877,9 @@ long ZOMBI::Realize(dword delta, long viewIndex)
     targetPair[0] = landSector->m_collisionId;
     targetPair[1] = -1;
 
-    startPoint.x = sin(scene->angle) * 0.06 + scene->pos.x;
-    startPoint.y = scene->pos.y;
-    startPoint.z = cos(scene->angle) * 0.06 + scene->pos.z;
+    startPoint.x = sin(scene->m_vecB.y) * 0.06 + scene->m_vecA.x;
+    startPoint.y = scene->m_vecA.y;
+    startPoint.z = cos(scene->m_vecB.y) * 0.06 + scene->m_vecA.z;
 
     lowStart = startPoint;
     lowStart.y = 0.03f;
@@ -889,13 +890,13 @@ long ZOMBI::Realize(dword delta, long viewIndex)
     basePoint = CVECTOR(m_model->m_matrix.m30, 0.03f, m_model->m_matrix.m32);
     baseLowPoint = basePoint;
 
-    rightProbe.x = sin(scene->angle + 1.5707964f) * 0.25 + m_model->m_matrix.m30;
+    rightProbe.x = sin(scene->m_vecB.y + 1.5707964f) * 0.25 + m_model->m_matrix.m30;
     rightProbe.y = 0.75f;
-    rightProbe.z = cos(scene->angle + 1.5707964f) * 0.25 + m_model->m_matrix.m32;
+    rightProbe.z = cos(scene->m_vecB.y + 1.5707964f) * 0.25 + m_model->m_matrix.m32;
 
-    leftProbe.x = sin(scene->angle - 1.5707964f) * 0.25 + m_model->m_matrix.m30;
+    leftProbe.x = sin(scene->m_vecB.y - 1.5707964f) * 0.25 + m_model->m_matrix.m30;
     leftProbe.y = 0.75f;
-    leftProbe.z = cos(scene->angle - 1.5707964f) * 0.25 + m_model->m_matrix.m32;
+    leftProbe.z = cos(scene->m_vecB.y - 1.5707964f) * 0.25 + m_model->m_matrix.m32;
 
     rightHit = m_meshService->TraceModel((dword)&startPoint, (dword)&rightProbe, (dword)&hitScratch, (dword)&hitScratch,
                                          (dword)&hitScratch, (dword)&hitOut, 1, (dword)targetPair);

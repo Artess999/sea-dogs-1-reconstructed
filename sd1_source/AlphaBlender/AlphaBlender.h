@@ -172,18 +172,6 @@ public:
     dword m_nextId;                        // +0x204
 };
 
-// Field layout of the depth vector kept in AlphaBlender::m_render.m_plane and
-// fed to the render manager through SetTransform.
-struct ALPHABLENDER_VIEW
-{
-    byte pad_00[0x18];  // +0x00 .. +0x17
-    float m_positionX;  // +0x18
-    float m_positionY;  // +0x1C
-    float m_positionZ;  // +0x20
-    float m_pitch;      // +0x24 angle
-    float m_yaw;        // +0x28 angle
-};
-
 extern SERVICE *g_service;
 
 #endif

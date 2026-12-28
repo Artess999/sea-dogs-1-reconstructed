@@ -124,23 +124,6 @@ struct NSEA_MESH
     int m_triangleCount;      // +0x10
 };
 
-// Camera/view descriptor returned by VAPI::v75(0).
-struct NSEA_VIEW
-{
-    byte unk_00[0x18];  // +0x00 .. +0x17
-    float m_x;          // +0x18
-    float m_y;          // +0x1c
-    float m_z;          // +0x20
-    float m_ax;         // +0x24
-    float m_ay;         // +0x28
-    float m_az;         // +0x2c
-    byte unk_30[0x14];  // +0x30 .. +0x43
-    float m_tan;        // +0x44
-    byte unk_48[0x0c];  // +0x48 .. +0x53
-    int m_width;        // +0x54
-    int m_height;       // +0x58
-};
-
 // ---------------------------------------------------------------------------
 // Entity hierarchy.
 // ---------------------------------------------------------------------------

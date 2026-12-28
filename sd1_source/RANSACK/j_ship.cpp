@@ -429,7 +429,7 @@ BOOL RansackShipExchange::OnNotify(void *message)
     if (!message)
         return FALSE;
     RANSACK_NOTIFY_EVENT event = *static_cast<const RANSACK_NOTIFY_EVENT *>(message);
-    if (event.m_command == 23)
+    if (event.m_type == 23)
         m_refresh = 1;
     return TRUE;
 }

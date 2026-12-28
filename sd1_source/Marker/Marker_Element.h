@@ -2,6 +2,7 @@
 #define _MARKER_ELEMENT_H_
 
 #include "d_types.h"
+#include "game_entity.h"
 #include "face.h"
 #include "vapi.h"
 #include "service.h"
@@ -10,16 +11,6 @@
 // fades out. Object 0x48 bytes; the only virtual function is the destructor
 // (its vtable is one slot). The vertex block at +0x28 is what SERVICE::DrawSpriteQuads
 // draws.
-
-// The node the target id resolves to: the radius field the marker offset scales
-// with at +0x134 and the translation at +0x140.
-struct MARKER_NODE
-{
-    char pad_000[0x134];
-    float m_radius;      // +0x134
-    char pad_138[0x08];  // +0x138 .. +0x13F
-    float x, y, z;    // +0x140 .. +0x14B
-};
 
 class MARKER_ELEMENT
 {

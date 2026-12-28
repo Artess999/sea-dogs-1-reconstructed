@@ -933,14 +933,13 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
 
 ### 52. Possible invalid green-bit mask write in `VideoCamera::Init` (`VideoCamera`, `0x10001190`)
 
-- Source: `sd1_source/VideoCamera/b_camera.cpp:163`: for a 16-bpp
-  `VIDEO_MODE` returned by `m_renderService->GetTextureDesc(-1)`, the code
-  writes `mode->unk_5C = 0x7F0;`.
+- Source: `sd1_source/VideoCamera/b_camera.cpp`: for a 16-bpp
+  `DDSURFACEDESC2` returned by `m_renderService->GetTextureDesc(-1)`, the code
+  writes `mode->ddpfPixelFormat.dwGBitMask = 0x7F0;`.
 - Reference `ref/rea/ida/VideoCamera/asm/10001190.asm:148`
-  (`0x100013dc: mov dword ptr [eax+5Ch], 7F0h`). In the DDSURFACEDESC2 layout
-  mirrored by `VIDEO_MODE`, offset `+0x5C` is
-  `ddpfPixelFormat.dwGBitMask`; `0x7F0` is not a normal 16-bpp RGB565 green
-  channel mask (e.g. `0x07E0`).
+  (`0x100013dc: mov dword ptr [eax+5Ch], 7F0h`). In the DDSURFACEDESC2 layout,
+  offset `+0x5C` is `ddpfPixelFormat.dwGBitMask`; `0x7F0` is not a normal
+  16-bpp RGB565 green channel mask (e.g. `0x07E0`).
 - Effect: the returned 16-bpp video-mode descriptor is modified with a
   non-standard green mask (likely a typo in the original constant); exact
   display/recording impact depends on whether the descriptor is consumed after

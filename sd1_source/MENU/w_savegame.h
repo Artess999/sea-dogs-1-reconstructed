@@ -24,9 +24,10 @@ struct MENU_SAVE_FILE_RECORD
 struct MENU_SAVEGAME_GAMEINFO
 {
     byte pad_000[0xF0];     // +0x000 .. +0x0EF
-    int year;               // +0x0F0 current game year
-    int month;              // +0x0F4 current game month (1..12)
-    byte pad_0F8[0x370];    // +0x0F8 .. +0x467
+    int m_day;              // +0x0F0 current game day (PLAYER m_date.m_day)
+    int m_month;            // +0x0F4 current game month 1..12 (PLAYER m_date.m_month)
+    int m_year;             // +0x0F8 current game year (PLAYER m_date.m_year)
+    byte pad_0FC[0x36C];    // +0x0FC .. +0x467
     char islandName[0x40];  // +0x468 current island name / location
 };
 

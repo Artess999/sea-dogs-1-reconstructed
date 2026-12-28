@@ -120,7 +120,7 @@ header; no `COMMON_H` header was changed.
 Key layouts:
 
 - `DAMAGE_BASE : Entity` (0x158 bytes): `+0x004 id, +0x00c flags, +0x010 handle,
-  +0x018=1, +0x020 owner/command id, +0x050 DAMAGE_OWNER*, +0x084 matrix[16],
+  +0x018=1, +0x020 owner/command id, +0x050 PLAYER *m_owner, +0x084 matrix[16],
   +0x104[3], +0x134 synced state, +0x140 value[6]`.
 - `DAMAGE : DAMAGE_BASE` (0xB48 bytes): `+0x158 VAPI *m_api, +0x15c
   SERVICE *m_service, +0x160 SOUND_API *m_soundService` (context 2/3), `+0x164 target entity, +0x168 render info
@@ -130,9 +130,9 @@ Key layouts:
   invDuration, state, group)`.
 - `TSET_VERTEX` 0x28: x,y,z, nx,ny,nz, u,v, color, color2. `Vertex3DF` 0x28:
   x,y,z, u,v, unk_14/18, nx,ny,nz. `DAMAGE_SET` 0x10; `DAMAGE_STAIN` 0x14;
-  `DAMAGE_OWNER` states[16] at +0x780; `DAMAGE_ENTITY` fields at +0x10/+0x134/
-  +0x140/+0x148; `DAMAGE_VIEW` +0x18/+0x20; `DAMAGE_QUERY` 0x7C with result at
-  +0x64; `DAMAGE_GEOMETRY_VTABLE` query at +0x58 (`__stdcall`).
+  owner `PLAYER_SHIP::m_hullDamage[16]` at +0x780; `DAMAGE_ENTITY` fields at
+  +0x10/+0x134/+0x140/+0x148; `DAMAGE_VIEW` +0x18/+0x20; `DAMAGE_QUERY` 0x7C
+  with result at +0x64; `DAMAGE_GEOMETRY_VTABLE` query at +0x58 (`__stdcall`).
 - Shared `VAPI` interface slots: +0x30 (`v12` log), +0xA0 (`v40`
   entity), +0xC8 (`v50` context id), +0xEC (`v59` service), +0x124 (`v73`),
   +0x12C (`v75`), +0x158 (`v86`).

@@ -1,6 +1,7 @@
 #include <windows.h>
 #include <math.h>
 #include <string.h>
+#include "camera.h"
 #include "NSEA.h"
 
 // Linker placement (see a_base.cpp): 0x1000b7e0 holds the ambient colour the
@@ -161,11 +162,11 @@ __declspec(dllexport) Entity *CreateEntity()
 
 long NSEA::Realize(dword, long)
 {
-    NSEA_VIEW *view = (NSEA_VIEW *)m_api->GetCamera(0);
+    ENGINE_CAMERA_RECORD *view = (ENGINE_CAMERA_RECORD *)m_api->GetCamera(0);
     float height = (float)view->m_height;
     float width = (float)view->m_width;
-    UpdateTransform(view->m_x, view->m_y, view->m_z, view->m_ax, view->m_ay, view->m_az, 1.0f / view->m_tan,
-                    height / (width * view->m_tan), width, height);
+    UpdateTransform(view->m_vecA.x, view->m_vecA.y, view->m_vecA.z, view->m_vecB.x, view->m_vecB.y, view->m_vecB.z,
+                    1.0f / view->m_tan, height / (width * view->m_tan), width, height);
 
     float matrix[16];
     memset(matrix, 0, sizeof(matrix));

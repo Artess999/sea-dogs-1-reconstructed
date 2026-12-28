@@ -80,9 +80,9 @@ void FORT::FindTarget(float x, float y, float z, float dirYawSin, float dirYawCo
     }
     else
     {
-        FORT_EVENT_DATA *eventData =
-            (FORT_EVENT_DATA *)((VAPI *)m_api->GetCoreInterface(-1))->Send_Message(0xBC5, 0, -1, 0);
-        key = ((eventData->day + 31 * eventData->month + 365 * eventData->year) % 0xFFFE) + 1;
+        PLAYER *eventData = (PLAYER *)((VAPI *)m_api->GetCoreInterface(-1))->Send_Message(0xBC5, 0, -1, 0);
+        key =
+            ((eventData->m_date.m_day + 31 * eventData->m_date.m_month + 365 * eventData->m_date.m_year) % 0xFFFE) + 1;
     }
     m_records[slot].key = key;
 
@@ -100,9 +100,10 @@ void FORT::FindTarget(float x, float y, float z, float dirYawSin, float dirYawCo
     {
         if (m_records[slot].id >= 0)
         {
-            FORT_EVENT_DATA *eventData =
-                (FORT_EVENT_DATA *)((VAPI *)m_api->GetCoreInterface(-1))->Send_Message(0xBC5, 0, -1, 0);
-            dword currentKey = ((eventData->day + 31 * eventData->month + 365 * eventData->year) % 0xFFFE) + 1;
+            PLAYER *eventData = (PLAYER *)((VAPI *)m_api->GetCoreInterface(-1))->Send_Message(0xBC5, 0, -1, 0);
+            dword currentKey =
+                ((eventData->m_date.m_day + 31 * eventData->m_date.m_month + 365 * eventData->m_date.m_year) % 0xFFFE)
+                + 1;
             if (m_records[slot].key == currentKey)
             {
                 m_owner->m_rig.m_targets[slot] = (m_records[slot].key << 16) | ((dword)m_records[slot].id & 0xFFFF);
@@ -127,9 +128,10 @@ char FORT::UpdateTarget(dword packedTarget, int index)
     }
     else
     {
-        FORT_EVENT_DATA *eventData =
-            (FORT_EVENT_DATA *)((VAPI *)m_api->GetCoreInterface(-1))->Send_Message(0xBC5, 0, -1, 0);
-        currentKey = (int)(((eventData->day + 31 * eventData->month + 365 * eventData->year) % 0xFFFE) + 1);
+        PLAYER *eventData = (PLAYER *)((VAPI *)m_api->GetCoreInterface(-1))->Send_Message(0xBC5, 0, -1, 0);
+        currentKey =
+            (int)(((eventData->m_date.m_day + 31 * eventData->m_date.m_month + 365 * eventData->m_date.m_year) % 0xFFFE)
+                  + 1);
     }
 
     dword targetKey = packedTarget >> 16;

@@ -7,6 +7,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "camera.h"
 #include "INTRODUCTION.h"
 #include "message_cursor.h"
 
@@ -119,7 +120,7 @@ long INTRODUCTION::Execute(dword delta)
     m_delta = now - m_lastTime;
     unk_34AAC = now;
     m_lastTime = now;
-    INTRO_VIEW *view = (INTRO_VIEW *)m_api->GetCamera(0);
+    ENGINE_CAMERA_RECORD *view = (ENGINE_CAMERA_RECORD *)m_api->GetCamera(0);
 
     if (m_state)
     {
@@ -151,8 +152,8 @@ long INTRODUCTION::Execute(dword delta)
         m_colB = colBHeight;
         float colAHeight = (float)m_size.height * m_colA;
         m_colA = colAHeight;
-        view->m_rectTop = LongToDword(colBHeight);
-        view->m_rectBottom = LongToDword(colAHeight);
+        view->m_rect.top = LongToDword(colBHeight);
+        view->m_rect.bottom = LongToDword(colAHeight);
         view->m_flags = 1;
         float alphaTime = normalizedTime * 0.2f;
         m_alpha = alphaTime * (float)m_state + m_baseAlpha;

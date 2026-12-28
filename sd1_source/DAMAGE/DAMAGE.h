@@ -8,6 +8,7 @@
 #include "face.h"
 #include "entity.h"
 #include "game_entity.h"
+#include "player_types.h"
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
@@ -130,13 +131,6 @@ struct DAMAGE_VIEW
     float m_screenX;     // +0x18
     byte pad_01C[0x04];  // +0x1C .. +0x1F
     float m_screenY;     // +0x20
-};
-
-// The owner entity at +0x50 carries the 16 synced stain states at +0x780.
-struct DAMAGE_OWNER
-{
-    byte pad_000[0x780];  // +0x000 .. +0x77F
-    dword m_states[16];  // +0x780 .. +0x7BF
 };
 
 // Typed cursor over the type 25 payload, which starts at message+0x10.

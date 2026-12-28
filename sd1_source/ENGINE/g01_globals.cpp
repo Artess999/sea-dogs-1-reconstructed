@@ -31,11 +31,6 @@ HWND g_hWnd;               // 0x44d704
 dword g_savedFrameFlags;   // 0x44d708
 dword g_engineRunning;     // 0x44d70c
 word g_windowActivateState;       // 0x44d6fc
-dword g_unk_7C75F0;               // 0x7c75f0
-dword g_unk_7C75E8;               // 0x7c75e8
-dword g_unk_7C77A4;               // 0x7c77a4
-dword g_unk_7C54FC;               // 0x7c54fc
-dword g_unk_7C5500;               // 0x7c5500
 dword g_typedCharCount;           // 0x9a3dd0
 dword g_cheatFlag;                // 0x9a3dd4
 dword g_intermediateMoviePlayed;  // 0x9a3dd8

@@ -133,10 +133,12 @@ the two open rows.
   source shape from the exact `CAMERA_FOLLOW::Camera::ProcessMessage(LPBYTE)`
   sibling: switch cases `break` into the single final `return 1;` (restoring
   VC6's shrink-wrapped `push ebx`/`push edi` after the null check and the
-  shared return-1 epilogue), `VIDEO_VIEW` carries a `CVECTOR pos` at `+0x18`
-  and the target/pitch math uses the shared `CVECTOR` `operator-`/`operator!`/
-  `operator|` with `CVECTOR dir`/`cameraDir` locals (reproducing the reference
-  x87 spills and frame `0x28`), the sea lookup is one nested
+  shared return-1 epilogue), the `v75(0)` `ENGINE_CAMERA_RECORD` view supplies
+  `m_vecA` at `+0x18` and `m_vecB` at `+0x24`, and the target/pitch math uses
+  the shared `CVECTOR` `operator-`/`operator!`/`operator|` (with the
+  layout-compatible `GAME_VECTOR` subtraction overload) and `CVECTOR
+  dir`/`cameraDir` locals (reproducing the reference x87 spills and frame
+  `0x28`), the sea lookup is one nested
   `m_api->GetEntity(m_api->FindEntityByName(...))` expression (caching the API
   vtable across both calls in `ebx`), and the three position products use the
   `CAMERA_FOLLOW` operand arrangement with the compiler-folded

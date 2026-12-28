@@ -157,7 +157,7 @@ long DAMAGE::ProcessMessage(BYTE *pData)
         if (geoID != -1 && m_owner)
         {
             for (slot = 0; slot < 16; ++slot)
-                RestoreStain(geoID, ((DAMAGE_OWNER *)m_owner)->m_states[slot]);
+                RestoreStain(geoID, m_owner->m_ship.m_hullDamage[slot]);
         }
         return 1;
     }
@@ -482,7 +482,7 @@ void DAMAGE::SetStain(long geoID, long sobj, long trg, float x, float y, float z
             m_render.m_stainCount++;
         }
         if (m_owner)
-            ((DAMAGE_OWNER *)m_owner)->m_states[stainSlotIndex] = m_stains[stainSlotIndex].m_state;
+            m_owner->m_ship.m_hullDamage[stainSlotIndex] = m_stains[stainSlotIndex].m_state;
     }
     catch (int e)
     {
@@ -522,7 +522,7 @@ void DAMAGE::FreeStain(UINT i)
 
         m_stains[i].m_state = 0;
         if (m_owner)
-            ((DAMAGE_OWNER *)m_owner)->m_states[i] = 0;
+            m_owner->m_ship.m_hullDamage[i] = 0;
         m_render.m_stainCount--;
         m_render.m_vertexCount -= 3;
     }

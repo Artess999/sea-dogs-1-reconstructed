@@ -189,7 +189,7 @@ typedef aliases) that preserve the compiled `-1` value:
 ### High-confidence field-type fixes
 
 - `ACTION_EDITOR`/`QUEST_EDITOR::m_selectedType` -> `int`; `FALL_OBJECT::m_handle`,
-  `CAMERA_ENTITY::meshHandle`, `VIDEO_ENTITY::handle`, `FAKEL2_TARGET::m_texture`
+  `GAME_ENTITY::m_handle`, `FAKEL2_TARGET::m_texture`
   -> `long`; SHIP class/entity view fields (`m_handle`/`m_linkId` `long`,
   `m_owner` `PLAYER *`, now fully using `GAME_ENTITY`); ENGINE
   `FontTexturePage`/GDI texture handles -> `int`;
@@ -333,10 +333,11 @@ value.
   sentinels. `WS_*::m_handle`/`TOOLS_LAUNCHER::m_handle[]` pointer handles,
   `WSPOPUP_FONT_ENTRY::handle` (`HGDIOBJ`) and `VideoCamera::m_font` (`HFONT`)
   are unrelated handle types and remain as declared.
-- `CAMERA_OWNER`/`VIDEO_OWNER` remain narrow local shims (only reading the
-  +0x1C4 owner state word and copying the pointer).
+- The camera and video entity views use canonical `GAME_ENTITY::m_owner`
+  (`PLAYER *`) and read the owner state at +0x1C4 through
+  `PLAYER_PROFILE::m_isPlayer`.
 - Remaining descriptor flag fields were reviewed: `TOOLS_LAUNCHER::LAUNCHER_DESC::flag`
-  is a dword 0/1 flag matching `ENGINE_CONFIG` flags; `LAND_SECTOR::LAND_VIEW::flag`
+  is a dword 0/1 flag matching `ENGINE_CONFIG` flags; `LAND_SECTOR::m_view.m_camera.m_entityB`
   is an int `-1` sentinel matching `ENGINE_CAMERA_RECORD::m_entityB`.
 
 ### Accepted x87 tie-break from the full `SHIP_ENTITY` migration

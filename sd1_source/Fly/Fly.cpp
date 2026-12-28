@@ -1,6 +1,7 @@
 #include <windows.h>
 #include <math.h>
 #include <stdlib.h>
+#include <string.h>
 #include "Fly.h"
 #include "message_cursor.h"
 
@@ -66,7 +67,7 @@ BOOL FLY::Init(void *api)
     if (!m_service)
         return 0;
 
-    m_node = (FLY_NODE *)m_api->GetCamera(0);
+    m_node = (ENGINE_CAMERA_RECORD *)m_api->GetCamera(0);
     if (!m_node)
         return 0;
 
@@ -150,7 +151,8 @@ long FLY::ProcessMessage(LPBYTE pData)
 
 long FLY::Execute(dword delta)
 {
-    CVECTOR nodePosition = m_node->pos;
+    CVECTOR nodePosition;
+    memcpy(&nodePosition, &m_node->m_vecA, sizeof(nodePosition));
 
     m_drawAllowed = 1;
 

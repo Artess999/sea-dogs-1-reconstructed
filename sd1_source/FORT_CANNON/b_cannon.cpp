@@ -77,9 +77,9 @@ BOOL FORT_CANNON::Init(void *api)
     m_flags = 0x11;
 
     dword coordId = m_api->FindEntityByName(g_strCoordinatorType, g_strCoordinatorClass);
-    FORT_CANNON_ENTITY *coord = 0;
+    GAME_ENTITY *coord = 0;
     if ((int)coordId >= 0)
-        coord = (FORT_CANNON_ENTITY *)m_api->GetEntity(coordId);
+        coord = (GAME_ENTITY *)m_api->GetEntity(coordId);
     if (coord)
         m_halfGravity = ((COORDINATOR *)coord)->GetFloat(5) * 0.5f;
     else
@@ -260,10 +260,10 @@ long FORT_CANNON::ProcessMessage(LPBYTE pData)
         }
         case 0xCACC:
         {
-            FORT_CANNON_ENTITY *entity = (FORT_CANNON_ENTITY *)m_api->GetEntity(head.command);
+            GAME_ENTITY *entity = (GAME_ENTITY *)m_api->GetEntity(head.command);
             if (entity)
             {
-                PLAYER *otherFort = entity->m_fort;
+                PLAYER *otherFort = entity->m_owner;
                 PLAYER *ownFort = m_owner;
                 if (!otherFort || !ownFort)
                     return 0;
@@ -300,7 +300,7 @@ dword FORT_CANNON::AddTarget(dword id)
     if (id == m_id)
         return 0;
 
-    FORT_CANNON_ENTITY *entity = (FORT_CANNON_ENTITY *)m_api->GetEntity(id);
+    GAME_ENTITY *entity = (GAME_ENTITY *)m_api->GetEntity(id);
     if (!entity)
         return 0;
 
@@ -534,18 +534,18 @@ int FORT_CANNON::SelectTarget(int shotIndex, float *outPos)
                             if (candidateCount >= 256)
                                 break;
                             FORT_CANNON_TARGET *target = &m_targets[targetIndex];
-                            m_targets[targetIndex].entity = (FORT_CANNON_ENTITY *)m_api->GetEntity(target->id);
+                            m_targets[targetIndex].entity = (GAME_ENTITY *)m_api->GetEntity(target->id);
                             if (m_targets[targetIndex].entity)
                             {
-                                PLAYER *targetData = m_targets[targetIndex].entity->m_fort;
+                                PLAYER *targetData = m_targets[targetIndex].entity->m_owner;
                                 if (targetData)
                                 {
                                     if (!m_worldFort && targetData->m_profile.m_isPlayer == 1)
                                         m_worldFort = targetData;
                                     if (targetData->m_stateByte & 2)
                                     {
-                                        float dx = m_targets[targetIndex].entity->m_x - shotPos.x;
-                                        float dz = m_targets[targetIndex].entity->m_z - shotPos.z;
+                                        float dx = m_targets[targetIndex].entity->m_matrix.m30 - shotPos.x;
+                                        float dz = m_targets[targetIndex].entity->m_matrix.m32 - shotPos.z;
                                         float distanceSq = dz * dz + dx * dx;
                                         if (distanceSq <= 225.0f && distanceSq != 0.0f)
                                         {
@@ -595,7 +595,7 @@ int FORT_CANNON::SelectTarget(int shotIndex, float *outPos)
                         for (int candidateIndex = 0; candidateIndex < candidateCount; ++candidateIndex)
                         {
                             FORT_CANNON_TARGET *target = m_candidates[candidateIndex];
-                            int targetFortIndex = target->entity->m_fort->m_profile.m_nation;
+                            int targetFortIndex = target->entity->m_owner->m_profile.m_nation;
                             if (targetFortIndex == ownFortIndex
                                 || (fortTypes[ownFortIndex] != 2 && targetFortIndex != 1))
                             {
@@ -609,10 +609,10 @@ int FORT_CANNON::SelectTarget(int shotIndex, float *outPos)
                         {
                             if (kept == candidateCount - 1)
                             {
-                                FORT_CANNON_ENTITY *targetEntity = m_candidates[kept]->entity;
-                                outPos[0] = targetEntity->m_x;
-                                outPos[1] = targetEntity->m_y;
-                                outPos[2] = targetEntity->m_z;
+                                GAME_ENTITY *targetEntity = m_candidates[kept]->entity;
+                                outPos[0] = targetEntity->m_matrix.m30;
+                                outPos[1] = targetEntity->m_matrix.m31;
+                                outPos[2] = targetEntity->m_matrix.m32;
                                 return 1;
                             }
                             if (kept == 0)
@@ -630,10 +630,10 @@ int FORT_CANNON::SelectTarget(int shotIndex, float *outPos)
                                 }
                                 if (best >= 0)
                                 {
-                                    FORT_CANNON_ENTITY *targetEntity = m_candidates[best]->entity;
-                                    outPos[0] = targetEntity->m_x;
-                                    outPos[1] = targetEntity->m_y;
-                                    outPos[2] = targetEntity->m_z;
+                                    GAME_ENTITY *targetEntity = m_candidates[best]->entity;
+                                    outPos[0] = targetEntity->m_matrix.m30;
+                                    outPos[1] = targetEntity->m_matrix.m31;
+                                    outPos[2] = targetEntity->m_matrix.m32;
                                     return 1;
                                 }
                             }
@@ -653,14 +653,14 @@ int FORT_CANNON::SelectTarget(int shotIndex, float *outPos)
                                     else
                                         target->score = target->score * 0.8f;
                                     float closest = 225.0f;
-                                    FORT_CANNON_ENTITY *targetEntity = target->entity;
-                                    float targetX = targetEntity->m_x;
-                                    float targetZ = targetEntity->m_z;
+                                    GAME_ENTITY *targetEntity = target->entity;
+                                    float targetX = targetEntity->m_matrix.m30;
+                                    float targetZ = targetEntity->m_matrix.m32;
                                     for (int keptIndex = 0; keptIndex < kept; ++keptIndex)
                                     {
-                                        FORT_CANNON_ENTITY *keptEntity = m_candidates[keptIndex]->entity;
-                                        float deltaZ = keptEntity->m_z - targetZ;
-                                        float deltaX = keptEntity->m_x - targetX;
+                                        GAME_ENTITY *keptEntity = m_candidates[keptIndex]->entity;
+                                        float deltaZ = keptEntity->m_matrix.m32 - targetZ;
+                                        float deltaX = keptEntity->m_matrix.m30 - targetX;
                                         float separation = deltaX * deltaX + deltaZ * deltaZ
                                                            - (keptEntity->m_radius + targetEntity->m_radius);
                                         if (separation < closest)
@@ -677,10 +677,11 @@ int FORT_CANNON::SelectTarget(int shotIndex, float *outPos)
                                     if (m_candidates[best]->score < m_candidates[bestCandidateIndex]->score)
                                         best = bestCandidateIndex;
                                 }
-                                FORT_CANNON_ENTITY *targetEntity = m_candidates[best]->entity;
-                                outPos[0] = targetEntity->m_x;
-                                outPos[2] = targetEntity->m_z;
-                                outPos[1] = targetEntity->m_maxY * 0.1f + targetEntity->m_minY + targetEntity->m_y;
+                                GAME_ENTITY *targetEntity = m_candidates[best]->entity;
+                                outPos[0] = targetEntity->m_matrix.m30;
+                                outPos[2] = targetEntity->m_matrix.m32;
+                                outPos[1] = targetEntity->m_boundsB.y * 0.1f + targetEntity->m_boundsA.y
+                                            + targetEntity->m_matrix.m31;
                                 return 1;
                             }
                         }
@@ -699,10 +700,10 @@ void FORT_CANNON::ApplyDamage(float damage, CVECTOR pos, dword sourceId, dword t
 
     dword messageTerminalId = m_api->FindEntityByName(g_messageTerminal, 0);
     const char *expMessage = 0;
-    FORT_CANNON_ENTITY *entity = (FORT_CANNON_ENTITY *)m_api->GetEntity(targetId);
+    GAME_ENTITY *entity = (GAME_ENTITY *)m_api->GetEntity(targetId);
     PLAYER *targetLogic = 0;
     if (entity)
-        targetLogic = entity->m_fort;
+        targetLogic = entity->m_owner;
 
     float damageTotal = 0.0f;
     float healthTotal = 0.0f;

@@ -92,10 +92,10 @@ SERVER::SERVER()  // 0x41e530
     m_layerCount = 0;
     m_traceSize = 0;
     memset(m_zero_22AE4, 0, sizeof(m_zero_22AE4));
-    m_unk_36AEC = 0;
-    m_unk_36AF0 = 0;
+    m_moduleCount = 0;
+    m_dataCount = 0;
     m_movieApi.m_monitorPage = 0;
-    m_unk_477C0 = 0;
+    m_objectCount = 0;
 
     m_cursorTexture = INVALID_TEXTURE;
     m_timeScale = 1.0f;
@@ -113,7 +113,7 @@ SERVER::SERVER()  // 0x41e530
 
     m_api.m_endSceneCountdown = 0;
     m_restartRequested = 0;
-    memset(m_unk_0410, 0, sizeof(m_unk_0410));
+    memset(m_layersB, 0, sizeof(m_layersB));
 
     m_config.musicOff = 1;
     m_config.systemMonitor = 0;
@@ -124,8 +124,8 @@ SERVER::SERVER()  // 0x41e530
     m_unk_49A64 = 0;
     m_unk_49A60 = 0;
     m_currentLayerIndex = 0;
-    m_unk_49A6C = 0;
-    m_unk_49A70 = 0;
+    m_loadedModules = 0;
+    m_logLoading = 0;
     m_exclusiveLayerActive = 0;
 }
 
@@ -192,13 +192,13 @@ dword SERVER::ProcessSystemMessages_Direct(DWORD Msg, DWORD wParam, DWORD lParam
                     break;
 
                 case VK_RETURN:
-                    if (m_unk_36B7C)
+                    if (m_quitFlag)
                     {
-                        dword savedFlags = m_unk_477BC;
+                        dword savedFlags = m_savedState;
                         m_frameFlags = savedFlags;
                         if (savedFlags)
                             m_frameActive = 1;
-                        m_unk_36B7C = 0;
+                        m_quitFlag = 0;
                         m_messageCount = 0;
                         break;
                     }
@@ -291,7 +291,7 @@ int SERVER::Execute()
         if (m_exitCode == 0x0B)
             return -1;
 
-        if (m_unk_36B7C)
+        if (m_quitFlag)
         {
             for (int i = 0; i < (int)m_messageCount; ++i)
                 ProcessSystemMessages_Direct(m_messages[i].message, m_messages[i].wParam, m_messages[i].lParam);
@@ -404,11 +404,11 @@ int SERVER::Execute()
         WriteTraceLog(g_traceBuffer);
         if (m_config.systemMonitor)
         {
-            m_unk_477BC = m_frameFlags;
+            m_savedState = m_frameFlags;
             m_movieApi.m_monitorPage = 0;
             m_frameFlags = 1;
             m_frameActive = 1;
-            m_unk_36B7C = 1;
+            m_quitFlag = 1;
         }
         return 0;
     }
@@ -418,11 +418,11 @@ int SERVER::Execute()
         WriteTraceLog(g_traceBuffer);
         if (m_config.systemMonitor)
         {
-            m_unk_477BC = m_frameFlags;
+            m_savedState = m_frameFlags;
             m_movieApi.m_monitorPage = 0;
             m_frameFlags = 1;
             m_frameActive = 1;
-            m_unk_36B7C = 1;
+            m_quitFlag = 1;
         }
         return 0;
     }

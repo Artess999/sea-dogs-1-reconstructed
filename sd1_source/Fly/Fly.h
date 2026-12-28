@@ -2,6 +2,7 @@
 #define _FLY_H_
 
 #include "d_types.h"
+#include "camera.h"
 #include "cvector.h"
 #include "entity.h"
 #include "game_entity.h"
@@ -27,14 +28,6 @@ struct FLY_PARTICLE
     float phaseCoeff2;  // +0x14
 };
 
-// The node the target id resolves to: the position at +0x18 is the swarm
-// centre the distance test uses.
-struct FLY_NODE
-{
-    char pad_000[0x18];
-    CVECTOR pos;  // +0x18 .. +0x23
-};
-
 class FLY : public GAME_ENTITY
 {
 public:
@@ -58,7 +51,7 @@ public:
     VAPI *m_api;                   // +0x46C
     SERVICE *m_service;            // +0x470 the drawing service
     SOUND_API *m_particleService;  // +0x474 the particle service
-    FLY_NODE *m_node;              // +0x478
+    ENGINE_CAMERA_RECORD *m_node;  // +0x478
 };
 
 #endif

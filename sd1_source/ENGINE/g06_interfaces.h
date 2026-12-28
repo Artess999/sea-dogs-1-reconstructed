@@ -13,8 +13,8 @@
 // G06: engine module interfaces and the LAYER implementation object.
 //
 // Layout of the LAYER object (0xBEB8 bytes):
-//   +0x0000  dword m_unk_0000
-//   +0x0004  dword m_unk_0004
+//   +0x0000  dword m_currentSlot
+//   +0x0004  dword m_currentServiceId
 //   +0x0008  IDF * m_pIdf
 //   +0x000C  API_BASE_CON m_baseApi        (95-slot interface, vtable 0x4316E8)
 //   +0x0018  ENGINE_2D_API m_render2dApi   (16-slot interface, vtable 0x4316A8)
@@ -143,7 +143,6 @@ extern CSOUND g_sound;
 extern LOG_OBJECT g_log;
 extern LOG_OBJECT *g_logPointer;
 extern dword g_lightCache;
-extern dword g_unk_7C75F0;
 
 // G06-owned shared globals (defined in g06_layer.cpp).
 extern dword g_controlFlags;    // 0x7B4840
@@ -157,11 +156,6 @@ extern dword g_displayOtherB;   // 0x7C7600
 extern dword g_globalVars1[4];  // 0x71245C .. 0x712468
 extern dword g_soundVarsA[3];   // 0x717B20,0x717B24,0x717B28
 extern dword g_soundVarsB[3];   // 0x717B38,0x717B3C,0x717B40
-extern byte g_unk_7C54B4;
-extern byte g_unk_7C54C0;
-extern byte g_unk_7C54CC;
-extern byte g_unk_7C54D8;
-extern byte g_unk_7C54F8;
 extern ENGINE_MESSAGE_BUFFER g_defaultMessage;
 extern word g_screenSaveBuffer[0x800];  // 0x4388B0 screen-save scratch line
 

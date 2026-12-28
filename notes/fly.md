@@ -102,7 +102,8 @@ Vtables: **0x10006098** `FLY_BASE` (11 slots), **0x100060c4** `Entity` (9),
 ## Closure notes
 
 - **All vector fields and locals use the original common `CVECTOR`**
-  (`COMMON_H/cvector.h`); `FLY_NODE::pos` and the local centre vectors are
+  (`COMMON_H/cvector.h`); the `v75(0)` `ENGINE_CAMERA_RECORD` node position
+  (`m_vecA`) is copied into a local `CVECTOR` and the local centre vectors are
   `CVECTOR`, and the sound position reads `centre.v`.
 
 

@@ -39,13 +39,6 @@ struct SHADOW_NODE
     float x, y, z;  // +0x140 .. +0x14B
 };
 
-// The view VAPI slot 0x75 returns: the camera translation at +0x18.
-struct SHADOW_VIEW
-{
-    char pad_000[0x18];
-    float x, y, z;  // +0x18 .. +0x23
-};
-
 class SHADOW : public Entity
 {
 public:

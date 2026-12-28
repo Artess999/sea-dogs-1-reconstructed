@@ -78,7 +78,7 @@ public:
     dword m_serviceId;              // +0x008
     dword m_flags;                  // +0x00C
     byte m_pad10[0x74];             // +0x010 .. +0x083
-    int unk_84;                     // +0x084
+    VAPI *m_api;                    // +0x084 engine entity API interface slot
     int m_dirty;                    // +0x088
     long m_list;                    // +0x08C
     long m_nameEdit;                // +0x090

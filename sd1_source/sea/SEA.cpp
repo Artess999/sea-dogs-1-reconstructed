@@ -381,14 +381,14 @@ long SEA::Execute(dword delta)
         if (islandHandle != m_islandHandle)
         {
             m_islandHandle = islandHandle;
-            SEA_ISLAND *island = (SEA_ISLAND *)m_api->GetEntity(islandHandle);
+            GAME_ENTITY *island = (GAME_ENTITY *)m_api->GetEntity(islandHandle);
             if (!island)
                 return 0;
 
-            m_originX = island->m_originX;
-            m_originZ = island->m_originZ;
-            m_mapWidth = (int)((island->m_halfWidth + island->m_halfWidth) / m_gridStep);
-            m_mapHeight = (int)((island->m_halfHeight + island->m_halfHeight) / m_gridStep);
+            m_originX = island->m_matrix.m30;
+            m_originZ = island->m_matrix.m32;
+            m_mapWidth = (int)((island->m_boundsB.x + island->m_boundsB.x) / m_gridStep);
+            m_mapHeight = (int)((island->m_boundsB.z + island->m_boundsB.z) / m_gridStep);
 
             if (m_pMap)
                 delete[] m_pMap;
@@ -529,14 +529,14 @@ long SEA::ProcessMessage(LPBYTE pData)
         if (islandHandle != m_islandHandle)
         {
             m_islandHandle = islandHandle;
-            SEA_ISLAND *island = (SEA_ISLAND *)m_api->GetEntity(islandHandle);
+            GAME_ENTITY *island = (GAME_ENTITY *)m_api->GetEntity(islandHandle);
             if (!island)
                 return 0;
 
-            m_originX = island->m_originX;
-            m_originZ = island->m_originZ;
-            m_mapWidth = (int)((island->m_halfWidth + island->m_halfWidth) / m_gridStep);
-            m_mapHeight = (int)((island->m_halfHeight + island->m_halfHeight) / m_gridStep);
+            m_originX = island->m_matrix.m30;
+            m_originZ = island->m_matrix.m32;
+            m_mapWidth = (int)((island->m_boundsB.x + island->m_boundsB.x) / m_gridStep);
+            m_mapHeight = (int)((island->m_boundsB.z + island->m_boundsB.z) / m_gridStep);
 
             if (m_pMap)
                 delete[] m_pMap;
@@ -564,8 +564,8 @@ long SEA::Realize(dword, long viewIndex)
 {
     dword viewportId = m_api->GetCameraSlotByIndex(viewIndex);
     memset(m_value, 0, sizeof(m_value));
-    SEA_VIEW *view = (SEA_VIEW *)m_api->GetCamera(viewportId);
-    m_angleStep = view->m_fovScale * 0.037500001f;
+    ENGINE_CAMERA_RECORD *view = (ENGINE_CAMERA_RECORD *)m_api->GetCamera(viewportId);
+    m_angleStep = view->m_fov * 0.037500001f;
 
     if (m_islandHandle != -1)
     {
@@ -615,15 +615,15 @@ long SEA::Realize(dword, long viewIndex)
         }
     }
 
-    view = (SEA_VIEW *)m_api->GetCamera(viewportId);
+    view = (ENGINE_CAMERA_RECORD *)m_api->GetCamera(viewportId);
     CVECTOR pos;
     CVECTOR origPos;
     CVECTOR ang;
     if (view)
     {
-        pos = view->pos;
+        pos = *(CVECTOR *)&view->m_vecA;
         origPos = pos;
-        ang = view->ang;
+        ang = *(CVECTOR *)&view->m_vecB;
 
         SEA_MATRIX mat;
         mat.Build(0.0f, 0.0f, 0.0f, ang.x, ang.y, ang.z, 1.0f);

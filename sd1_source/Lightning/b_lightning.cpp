@@ -27,7 +27,7 @@ BOOL LIGHTNING::Init(void *api)
     if (!m_service)
         return 0;
 
-    m_view = (LIGHTNING_VIEW *)m_api->GetCamera(0);
+    m_view = (ENGINE_CAMERA_RECORD *)m_api->GetCamera(0);
     if (!m_view)
         return 0;
 
@@ -40,7 +40,7 @@ BOOL LIGHTNING::Init(void *api)
     if (m_texture <= 0)
         return 0;
 
-    m_view = (LIGHTNING_VIEW *)m_api->GetCamera(0);
+    m_view = (ENGINE_CAMERA_RECORD *)m_api->GetCamera(0);
     if (!m_view)
         return 0;
 
@@ -164,13 +164,13 @@ void LIGHTNING::GenerateStrike()
     CVECTOR currentPoint;
     CVECTOR nextPoint;
 
-    float angle = 0.6f - (float)rand() * 0.000036622212f + m_view->m_yaw;
+    float angle = 0.6f - (float)rand() * 0.000036622212f + m_view->m_vecB.y;
     float radius = (float)rand() * 0.0045777764f + 50.0f;
     float spread;
-    currentPoint.x = (float)sin(angle) * radius + m_view->m_positionX;
+    currentPoint.x = (float)sin(angle) * radius + m_view->m_vecA.x;
     float randomValue = (float)rand() / 32767.0f;
     currentPoint.y = randomValue * 30.0f + 70.0f;
-    currentPoint.z = (float)cos(angle) * radius + m_view->m_positionZ;
+    currentPoint.z = (float)cos(angle) * radius + m_view->m_vecA.z;
 
     do
     {
@@ -325,8 +325,8 @@ void LIGHTNING::DrawThunder(dword mode)
 
     firstTriangle[0].color = 0x00808080;
     firstTriangle[0].color2 = 0xFF000000;
-    firstTriangle[0].x = (float)m_view->m_screenLeft;
-    firstTriangle[0].y = (float)m_view->m_screenTop;
+    firstTriangle[0].x = (float)m_view->m_rect.left;
+    firstTriangle[0].y = (float)m_view->m_rect.top;
     firstTriangle[0].z = 0.001f;
     firstTriangle[0].rhw = 0.5f;
     firstTriangle[0].u = 0.0f;
@@ -334,8 +334,8 @@ void LIGHTNING::DrawThunder(dword mode)
 
     firstTriangle[1].color = 0x00808080;
     firstTriangle[1].color2 = 0xFF000000;
-    firstTriangle[1].x = (float)m_view->m_screenRight;
-    firstTriangle[1].y = (float)m_view->m_screenTop;
+    firstTriangle[1].x = (float)m_view->m_rect.right;
+    firstTriangle[1].y = (float)m_view->m_rect.top;
     firstTriangle[1].z = 0.001f;
     firstTriangle[1].rhw = 0.5f;
     firstTriangle[1].u = 0.0f;
@@ -343,8 +343,8 @@ void LIGHTNING::DrawThunder(dword mode)
 
     firstTriangle[2].color = 0x00808080;
     firstTriangle[2].color2 = 0xFF000000;
-    firstTriangle[2].x = (float)m_view->m_screenRight;
-    firstTriangle[2].y = (float)m_view->m_screenBottom;
+    firstTriangle[2].x = (float)m_view->m_rect.right;
+    firstTriangle[2].y = (float)m_view->m_rect.bottom;
     firstTriangle[2].z = 0.001f;
     firstTriangle[2].rhw = 0.5f;
     firstTriangle[2].u = 1.0f;
@@ -354,8 +354,8 @@ void LIGHTNING::DrawThunder(dword mode)
 
     secondTriangle[0].color = 0x00808080;
     secondTriangle[0].color2 = 0xFF000000;
-    secondTriangle[0].x = (float)m_view->m_screenRight;
-    secondTriangle[0].y = (float)m_view->m_screenBottom;
+    secondTriangle[0].x = (float)m_view->m_rect.right;
+    secondTriangle[0].y = (float)m_view->m_rect.bottom;
     secondTriangle[0].z = 0.001f;
     secondTriangle[0].rhw = 0.5f;
     secondTriangle[0].u = 1.0f;
@@ -363,8 +363,8 @@ void LIGHTNING::DrawThunder(dword mode)
 
     secondTriangle[1].color = 0x00808080;
     secondTriangle[1].color2 = 0xFF000000;
-    secondTriangle[1].x = (float)m_view->m_screenLeft;
-    secondTriangle[1].y = (float)m_view->m_screenBottom;
+    secondTriangle[1].x = (float)m_view->m_rect.left;
+    secondTriangle[1].y = (float)m_view->m_rect.bottom;
     secondTriangle[1].z = 0.001f;
     secondTriangle[1].rhw = 0.5f;
     secondTriangle[1].u = 1.0f;
@@ -372,8 +372,8 @@ void LIGHTNING::DrawThunder(dword mode)
 
     secondTriangle[2].color = 0x00808080;
     secondTriangle[2].color2 = 0xFF000000;
-    secondTriangle[2].x = (float)m_view->m_screenTop;
-    secondTriangle[2].y = (float)m_view->m_screenLeft;
+    secondTriangle[2].x = (float)m_view->m_rect.top;
+    secondTriangle[2].y = (float)m_view->m_rect.left;
     secondTriangle[2].z = 0.001f;
     secondTriangle[2].rhw = 0.5f;
     secondTriangle[2].u = 0.0f;

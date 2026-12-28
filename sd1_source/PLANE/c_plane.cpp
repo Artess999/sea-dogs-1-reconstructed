@@ -219,8 +219,8 @@ int PLANE::EvaluateOrders()
                             float distance;
                             if (entityA && entityB)
                             {
-                                float deltaX = entityA->m_x - entityB->m_x;
-                                float deltaZ = entityA->m_z - entityB->m_z;
+                                float deltaX = entityA->m_pos.x - entityB->m_pos.x;
+                                float deltaZ = entityA->m_pos.z - entityB->m_pos.z;
                                 distance = sqrtf(deltaX * deltaX + deltaZ * deltaZ);
                             }
                             else
@@ -249,9 +249,9 @@ void PLANE::UpdateAmmoSelection(int index, float distance)
         PLAYER *ship;
         PLAYER *targetShip;
         if (shipEntity)
-            ship = shipEntity->m_ship;
+            ship = shipEntity->m_owner;
         if (targetEntity)
-            targetShip = targetEntity->m_ship;
+            targetShip = targetEntity->m_owner;
         if (shipEntity && ship && targetEntity && targetShip)
         {
             int shipValue = ship->m_borts[1].m_count + ship->m_borts[3].m_count;
@@ -426,8 +426,8 @@ void PLANE::ChooseShipOrder(int index)
     int randomDistance = rand() % 320 + 2240;
     orderData.fields.zero = 0;
     float travelDistance = (float)randomDistance;
-    orderData.fields.x = travelDistance * entity->m_forwardScale + entity->m_x;
-    orderData.fields.z = travelDistance * entity->m_sideScale + entity->m_z;
+    orderData.fields.x = travelDistance * entity->m_matrix.m20 + entity->m_pos.x;
+    orderData.fields.z = travelDistance * entity->m_matrix.m22 + entity->m_pos.z;
     SetShipOrder(m_records[index].m_id, 4, orderData.dwords);
 }
 
@@ -591,8 +591,8 @@ void PLANE::UpdateFleetOrders()
             PLANE_ORDER_DATA orderData;
             orderData.fields.code = 12;
             orderData.fields.zero = 0;
-            orderData.fields.x = (currentEntity->m_x - targetEntity->m_x) * -150.0f;
-            orderData.fields.z = (currentEntity->m_z - targetEntity->m_z) * -150.0f;
+            orderData.fields.x = (currentEntity->m_pos.x - targetEntity->m_pos.x) * -150.0f;
+            orderData.fields.z = (currentEntity->m_pos.z - targetEntity->m_pos.z) * -150.0f;
             int j;
             for (j = 0; j < m_count; ++j)
             {
@@ -620,17 +620,17 @@ int PLANE::UpdateShipEffects()
         PLANE_ENTITY *entity = (PLANE_ENTITY *)m_api->GetEntity(record.m_id);
         if (!entity)
             continue;
-        if (entity->m_flags & 2)
-            SetShipOrder(record.m_id, 7, &entity->m_navTargetX);
-        if (entity->m_flags & 8)
-            SetShipOrder(record.m_id, 2, &entity->m_enemyId);
-        dword flags = entity->m_flags;
+        if (entity->m_state.m_flags & 2)
+            SetShipOrder(record.m_id, 7, (dword *)&entity->m_state.m_navTarget.x);
+        if (entity->m_state.m_flags & 8)
+            SetShipOrder(record.m_id, 2, &entity->m_state.m_enemyId);
+        dword flags = entity->m_state.m_flags;
         if (flags & 0x10)
             record.m_extCmd = 0;
         if (flags & 0x20)
-            SetShipOrder(record.m_id, 10, &entity->m_enemyId);
-        if (entity->m_flags & 4)
-            SetShipOrder(record.m_id, 5, &entity->m_enemyId);
+            SetShipOrder(record.m_id, 10, &entity->m_state.m_enemyId);
+        if (entity->m_state.m_flags & 4)
+            SetShipOrder(record.m_id, 5, &entity->m_state.m_enemyId);
     }
     return m_count;
 }
@@ -654,7 +654,7 @@ long PLANE::Execute(dword delta)
             {
                 PLANE_ENTITY *entity = (PLANE_ENTITY *)m_api->GetEntity(m_records[i].m_id);
                 if (entity)
-                    m_records[i].m_ship = entity->m_ship;
+                    m_records[i].m_ship = entity->m_owner;
             }
         }
         if (m_active)
@@ -730,7 +730,7 @@ void PLANE::SetShipOrder(int id, int cmd, dword *arg)
                             if (orderArg != m_currentId)
                             {
                                 PLANE_ENTITY *entity = (PLANE_ENTITY *)m_api->GetEntity(orderArg);
-                                PLAYER *targetShip = entity ? entity->m_ship : 0;
+                                PLAYER *targetShip = entity ? entity->m_owner : 0;
                                 if (targetShip && m_currentShip
                                     && targetShip->m_profile.m_nation != m_currentShip->m_profile.m_nation)
                                 {
@@ -802,7 +802,7 @@ float PLANE::GetFleetRatio()
         PLANE_ENTITY *entity = (PLANE_ENTITY *)m_api->GetEntity(record.m_id);
         if (!entity)
             continue;
-        PLAYER *ship = entity->m_ship;
+        PLAYER *ship = entity->m_owner;
         if (!ship)
             continue;
         if (IsHostile(m_currentId, record.m_id))
@@ -832,7 +832,7 @@ int PLANE::UpdateTactics()
                     PLANE_ENTITY *entity = (PLANE_ENTITY *)m_api->GetEntity(m_records[i].m_id);
                     if (!entity)
                         continue;
-                    PLAYER *ship = entity->m_ship;
+                    PLAYER *ship = entity->m_owner;
                     if (!ship)
                         continue;
                     if (ship->m_profile.m_isPlayer == 2
@@ -849,7 +849,7 @@ int PLANE::UpdateTactics()
                     PLANE_ENTITY *entity = (PLANE_ENTITY *)m_api->GetEntity(m_records[i].m_id);
                     if (!entity)
                         continue;
-                    PLAYER *ship = entity->m_ship;
+                    PLAYER *ship = entity->m_owner;
                     if (!ship)
                         continue;
                     if (ship->m_profile.m_nation == m_command.m_target
@@ -862,7 +862,7 @@ int PLANE::UpdateTactics()
                             PLANE_ENTITY *otherEntity = (PLANE_ENTITY *)m_api->GetEntity(m_records[j].m_id);
                             if (!otherEntity)
                                 continue;
-                            PLAYER *otherShip = otherEntity->m_ship;
+                            PLAYER *otherShip = otherEntity->m_owner;
                             if (!otherShip)
                                 continue;
                             if (otherShip->m_profile.m_nation == m_command.m_target
@@ -901,7 +901,7 @@ int PLANE::UpdateTactics()
                     PLANE_ENTITY *entity = (PLANE_ENTITY *)m_api->GetEntity(m_records[i].m_id);
                     if (!entity)
                         continue;
-                    PLAYER *ship = entity->m_ship;
+                    PLAYER *ship = entity->m_owner;
                     if (!ship)
                         continue;
                     side = m_sideFlags[ship->m_profile.m_nation];
@@ -972,7 +972,7 @@ long PLANE::ProcessMessage(LPBYTE pData)
             entity = (PLANE_ENTITY *)m_api->GetEntity(cursor->payload.word.word0);
             if (entity)
             {
-                m_currentShip = entity->m_ship;
+                m_currentShip = entity->m_owner;
                 if (m_currentShip)
                     m_sideFlags = m_currentShip->m_pointers.m_teamFlags;
             }
@@ -1047,7 +1047,7 @@ int PLANE::AddShip(int id)
     }
     memset(&m_records[m_count], 0, sizeof(PLANE_RECORD));
     m_records[m_count].m_id = id;
-    m_records[m_count].m_ship = entity->m_ship;
+    m_records[m_count].m_ship = entity->m_owner;
     m_records[m_count].m_orderArg = -1;
     m_records[m_count].m_extArg = -1;
     m_records[m_count].m_timer = 0;
@@ -1064,7 +1064,7 @@ int PLANE::IsOwnShip(int id)
     PLANE_ENTITY *entity = (PLANE_ENTITY *)m_api->GetEntity((dword)id);
     if (!entity)
         return 0;
-    PLAYER *ship = entity->m_ship;
+    PLAYER *ship = entity->m_owner;
     if (!ship)
         return 0;
     PLAYER *currentShip = m_currentShip;
@@ -1099,13 +1099,13 @@ int PLANE::IsHostile(int idA, int idB)
     entityA = (PLANE_ENTITY *)m_api->GetEntity((dword)idA);
     if (!entityA)
         return 0;
-    shipA = entityA->m_ship;
+    shipA = entityA->m_owner;
     if (!shipA)
         return 0;
     entityB = (PLANE_ENTITY *)m_api->GetEntity((dword)idB);
     if (!entityB)
         return 0;
-    shipB = entityB->m_ship;
+    shipB = entityB->m_owner;
     if (!shipB)
         return 0;
     sideA = shipA->m_profile.m_nation;

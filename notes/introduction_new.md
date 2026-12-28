@@ -231,11 +231,11 @@ Key layout facts verified against `ref`:
     take `INTRO_SIZE *`, and `Init` reads `m_size.width/.height` and
     `clientSize.width/.height` instead of reading the adjacent stack int via
     `*(int *)((char *)&scrW + 4)`.
-  - `Realize` describes the `v75(0)` view descriptor as `INTRO_VIEW`
-    (`m_flags`, `m_fov`, `m_rectTop`, `m_rectBottom` with named padding fields
-    covering the full `0x40` bytes), casts once to `INTRO_VIEW *view`, and
-    writes `view->m_flags/m_fov/m_rectTop/m_rectBottom` with no `(char *)`
-    offset arithmetic.
+  - `Realize` describes the `v75(0)` view descriptor as the canonical
+    `ENGINE_CAMERA_RECORD` (`m_flags`, `m_fov`, `m_rect.top`/`m_rect.bottom`),
+    casts once to `ENGINE_CAMERA_RECORD *view`, and writes
+    `view->m_flags/m_fov/m_rect.top/m_rect.bottom` with no `(char *)` offset
+    arithmetic.
   - `INTRO_FONT::BlendSurfaces` (user-approved 2026-12-25) is the reference
     hand-written `__asm` pixel loop matched byte-for-byte to the already
     approved `TWN_FONT`/`MenuFont`/`INTRODUCTION::INTRO_FONT` form, keeping this

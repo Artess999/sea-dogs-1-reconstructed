@@ -126,8 +126,9 @@ handles; `FOUNTAIN_TRI::texture` is also `long`). `g_tex1[3]` at
 ## Interface slots
 
 - **VAPI**: `0xC8 v50(kind)` (2 renderer, 3 event service), `0xEC v59(context)`,
-  `0x124 v73(index)` and `0x12C v75(index)` (view descriptor: camera position
-  at `+0x18`, look at `+0x24`), `0xA8 v42(name,0)` and `0xA0 v40(id)` (resolve
+  `0x124 v73(index)` and `0x12C v75(index)` (canonical `ENGINE_CAMERA_RECORD`:
+  `m_vecA` camera position at `+0x18`, `m_vecB` look at `+0x24`), `0xA8
+  v42(name,0)` and `0xA0 v40(id)` (resolve
   `"sea"` and `"coordinator"`).
 - **SERVICE**: `0x04 v01("fountain", &vec, 0)` (event), `0x18 v06(name)`
   (texture handle), `0x34 v13(&g_mesh)` (submit mesh), `0x6C v27(state,value)`

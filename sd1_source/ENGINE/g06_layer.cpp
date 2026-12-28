@@ -70,7 +70,7 @@ LAYER::LAYER()
     m_shareLimit = 0;
     m_shareCounter = 0;
     m_layerMode = 0;
-    m_unk_BD98 = 0;
+    m_flags = 0;
 
     memset(&m_layerData, 0, sizeof(m_layerData));
     m_layerData.m_alphaRamp = (byte *)g_gammaRamp;
@@ -249,11 +249,6 @@ dword g_displayOtherB;
 dword g_globalVars1[4];
 dword g_soundVarsA[3];
 dword g_soundVarsB[3];
-byte g_unk_7C54B4;
-byte g_unk_7C54C0;
-byte g_unk_7C54CC;
-byte g_unk_7C54D8;
-byte g_unk_7C54F8;
 ENGINE_MESSAGE_BUFFER g_defaultMessage;
 word g_screenSaveBuffer[0x800];
 float g_f_negOne = -1.0f;

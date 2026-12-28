@@ -264,11 +264,11 @@ long TARGET::Realize(dword delta, long viewIndex)
                         if (goodsIndex <= 0 || goodsIndex >= 0x20)
                             goodsIndex = m_items->FindGoodsType(g_strGoodsCannonballs);
 
-                        float ownerCrewValue;
+                        float ownerSpeedZ;
                         if (ownerEntity)
-                            ownerCrewValue = ownerEntity->m_speedZ;
+                            ownerSpeedZ = ownerEntity->m_state.m_speed.z;
                         else
-                            ownerCrewValue = 0.0f;
+                            ownerSpeedZ = 0.0f;
 
                         int shipIndex = g_targetData.FindShip(systemData->m_ship.m_model);
 
@@ -287,7 +287,7 @@ long TARGET::Realize(dword delta, long viewIndex)
                             }
                             case 1:
                                 sprintf(m_textBuffers[1], m_fmtShipCrew, (int)systemData->m_ship.m_crewCur,
-                                        (double)(ownerCrewValue * 33.0f));
+                                        (double)(ownerSpeedZ * 33.0f));
                             case 0:
                                 if (systemData->m_ship.m_shipClass != 7)
                                     sprintf(m_textBuffers[0], m_fmtShipRealShip, targetLabel,

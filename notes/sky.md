@@ -11,7 +11,8 @@ payload cursor walk, the packed-color byte extraction order, and the CVECTOR
 `operator*=` normalisation; the module uses the same release flag set as the
 sibling weather modules (`/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy /Ow`, including
 `/Ow` alias analysis). `SKY::Realize` was improved by reconstructing the
-sequential `dot`/`faceY` shade temporaries, `camPos = view->pos` copy, inline
+sequential `dot`/`faceY` shade temporaries, the `camPos` copy from the canonical
+`ENGINE_CAMERA_RECORD::m_vecA`, inline
 angle expressions, and loop-update ordering. Writing the first three face
 vertices in x/y/z field order also matches the reference's expression schedule
 and raises the row to 92.70; the remaining instruction mismatches are x87
@@ -105,7 +106,7 @@ slot 2 of SKY); the two real 9-slot tables are annotated at `0x100080a8` and
 |---|---|---|
 | API 0xC8 | v50 | context `2` |
 | API 0xEC | v59 | resolve context to `SERVICE` |
-| API 0x12C | v75 | call `v75(0)` -> view descriptor (camera pos +0x18, look dir +0x24) |
+| API 0x12C | v75 | call `v75(0)` -> `ENGINE_CAMERA_RECORD` (`m_vecA` camera pos +0x18, `m_vecB` look dir +0x24) |
 | SERVICE 0x28 | v10 | draw one 3-vertex face: `(texture, &face[0], 0)` |
 | SERVICE 0x6C | v27 | state pair: `0x0E` (0/1), `0x17` restore |
 | SERVICE 0x70 | v28 | get state `0x17` into an 8-byte local; only first dword restored |
@@ -202,6 +203,7 @@ spans (`0x10004cb7`, `0x10005156`, `0x100053a6`, `0x10007869`) are all in the
 CRT range. Both module vtables and all 11 module bodies carry markers on their
 real starts.
 
-- All sky view, message-light and local vectors use the original common
-  `CVECTOR` (`COMMON_H/cvector.h`); the initial light is constructed with
+- All sky message-light and local vectors use the original common `CVECTOR`
+  (`COMMON_H/cvector.h`); the `v75(0)` view is the canonical
+  `ENGINE_CAMERA_RECORD`, and the initial light is constructed with
   `CVECTOR(0.0f, 0.0f, 1.0f)`.

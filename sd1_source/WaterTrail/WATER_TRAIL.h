@@ -5,6 +5,8 @@
 #include "camera.h"
 #include "entity.h"
 #include "game_entity.h"
+#include "ship_entity.h"
+#include "player_types.h"
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
@@ -47,18 +49,11 @@ struct TRAIL_SEA_MESH
     int faceCount;                // +0x10
 };
 
-struct TRAIL_WORLD_SYSTEM
-{
-    byte pad_000[0x51C];  // +0x000 .. +0x51B
-    dword state;          // +0x51C
-};
-
 // World entity view: GAME_ENTITY supplies the shared fields, with the
-// engine entity's trailing speed value at +0x19C.
+// engine entity's SHIP_STATE block at +0x158 (m_speed.z at +0x19C).
 struct TRAIL_WORLD_ENTITY : GAME_ENTITY
 {
-    byte pad_158[0x44];  // +0x158 .. +0x19B
-    float speed;         // +0x19C
+    SHIP_STATE m_state;  // +0x158 .. +0x22F
 };
 
 // ---- object layouts ------------------------------------------------------

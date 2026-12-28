@@ -272,32 +272,20 @@ class LAYER;
 class ENGINE_ENTITY;
 
 // ---------------------------------------------------------------------------
-// Canonical SERVER implementation layout (0x49A80 bytes).  Field-name aliases
-// that survive in individual reconstruction groups are kept as anonymous
-// unions at the same offsets; all layout differences now live in one place.
+// Canonical SERVER implementation layout (0x49A80 bytes).  Alternate-view
+// field names that survive in individual reconstruction groups are kept as
+// anonymous unions at the same offsets; all layout differences now live in one
+// place.
 // ---------------------------------------------------------------------------
 // SERVER object layout and front-end methods.
 class SERVER
 {
 public:
     // layout: layers A (20 x 52) and B (20 x 52)
-    union
-    {
-        SERVER_LAYER m_layersA[20];
-        byte m_unk_0000[0x410];
-    };
+    SERVER_LAYER m_layersA[20];
+    SERVER_LAYER m_layersB[20];
 
-    union
-    {
-        SERVER_LAYER m_layersB[20];
-        byte m_unk_0410[0x410];
-    };
-
-    union
-    {
-        int m_tableLayerCount;
-        dword m_unk_0820;
-    };
+    int m_tableLayerCount;
 
     IDF m_idf;  // +0x0824..+0x22AE3 (0x222C0)
 
@@ -312,23 +300,9 @@ public:
 
     dword m_exitCode;  // +0x36AE8
 
-    union
-    {
-        int m_moduleCount;
-        dword m_unk_36AEC;
-    };
-
-    union
-    {
-        int m_dataCount;
-        dword m_unk_36AF0;
-    };
-
-    union
-    {
-        char m_coreName[0x20];
-        byte m_unk_36AF4[0x20];
-    };
+    int m_moduleCount;
+    int m_dataCount;
+    char m_coreName[0x20];
 
     union
     {
@@ -348,19 +322,11 @@ public:
 
     dword m_unk_36B70;  // +0x36B70
 
-    union
-    {
-        float m_unk_36B74;
-        float m_timeScale;
-    };
+    float m_timeScale;
 
     dword m_unk_36B78;  // +0x36B78
 
-    union
-    {
-        dword m_quitFlag;
-        dword m_unk_36B7C;
-    };
+    dword m_quitFlag;
 
     union
     {
@@ -394,17 +360,9 @@ public:
     ENGINE_SOUND_API m_soundApi;  // +0x477A4..+0x477AF
     SERVER_API_4 m_movieApi;      // +0x477B0..+0x477BB
 
-    union
-    {
-        int m_savedState;
-        dword m_unk_477BC;
-    };
+    int m_savedState;
 
-    union
-    {
-        int m_objectCount;
-        dword m_unk_477C0;
-    };
+    int m_objectCount;
 
     dword m_unk_477C4;       // +0x477C4
     dword m_unk_477C8;       // +0x477C8
@@ -463,17 +421,9 @@ public:
     dword m_unk_49A64;  // +0x49A64
     dword m_currentLayerIndex;  // +0x49A68
 
-    union
-    {
-        int m_loadedModules;
-        dword m_unk_49A6C;
-    };
+    int m_loadedModules;
 
-    union
-    {
-        int m_logLoading;
-        dword m_unk_49A70;
-    };
+    int m_logLoading;
 
     dword m_frameActive;  // +0x49A74
 
@@ -747,7 +697,7 @@ public:
     IDirectDrawSurface4 *m_primarySurface;  // +0x90168
     IDirectDrawSurface4 *m_renderSurface;   // +0x9016C
     IDirectDrawSurface4 *m_zbufferSurface;  // +0x90170
-    IDirectDrawGammaControl *m_gamma;       // +0x90174
+    IDirectDrawGammaControl *m_gammaControl;  // +0x90174
     EngineTexSlot m_texSlots[0x800];        // +0x90178 .. +0x98177
     void *m_modelPtrs[0x400];               // +0x98178 .. +0x99177
     dword m_modelFlags[0x400];              // +0x99178 .. +0x9A177
@@ -761,7 +711,7 @@ public:
     dword m_unk_9C190;                      // +0x9C190
     GUID m_adapterGuids[16];                // +0x9C194 .. +0x9C293
     byte m_pad_9C294[0x9C36C - 0x9C294];    // +0x9C294 .. +0x9C36B
-    dword m_unk_9C36C;                      // +0x9C36C
+    dword m_lockedScreen;                   // +0x9C36C
     dword m_is565;                          // +0x9C370
     float m_halfWidth;                      // +0x9C374
     float m_halfHeight;                     // +0x9C378
@@ -773,7 +723,7 @@ public:
     dword m_flags;                          // +0x9C3F8
     HWND m_hwnd;                            // +0x9C3FC
     byte m_pad_9C400[0x9C4AC - 0x9C400];    // +0x9C400 .. +0x9C4AB
-    float m_unk_9C4AC;                      // +0x9C4AC
+    float m_gamma;                          // +0x9C4AC
 };
 
 // Model/geometry cache (global g_geometryCache at 0x7c9388).  Reference
@@ -1143,8 +1093,8 @@ public:
     dword m_polyColor0[10];               // +0x9C318
     dword m_polyColor1[10];               // +0x9C340
     int m_polyCount;                      // +0x9C368
-    dword m_unk_9C36C;                    // +0x9C36C
-    dword m_unk_9C370;                    // +0x9C370
+    dword m_lockedScreen;                 // +0x9C36C
+    dword m_is565;                        // +0x9C370
     float m_centerX;                      // +0x9C374
     float m_centerY;                      // +0x9C378
     float m_clipLeft;                     // +0x9C37C
@@ -1159,8 +1109,8 @@ public:
     CVECTOR m_frustum[4];                 // +0x9C3C0 .. +0x9C3EC
     int m_screenWidth;                    // +0x9C3F0
     int m_screenHeight;                   // +0x9C3F4
-    int m_unk_9C3F8;                      // +0x9C3F8
-    int m_unk_9C3FC;                      // +0x9C3FC
+    int m_flags;                          // +0x9C3F8
+    int m_hwnd;                           // +0x9C3FC
     float m_angleX;                       // +0x9C400
     float m_angleY;                       // +0x9C404
     float m_angleZ;                       // +0x9C408
@@ -1184,7 +1134,7 @@ public:
     float m_projInvTan;                   // +0x9C450
     float m_projInvAspect;                // +0x9C454
     float m_view[9];                      // +0x9C458
-    float m_cameraRotation[3][3];         // +0x9C47C .. +0x9C49B
+    float m_cameraRotation[3][3];         // +0x9C47C .. +0x9C49F
     float m_cameraPosition[3];            // +0x9C4A0 .. +0x9C4AB
 };
 
@@ -1424,7 +1374,6 @@ public:
     {
         int m_deviceCount;  // +0x09000C (G04)
         int m_modeCounter;  // +0x09000C (G02)
-        dword m_unk_9000C;
     };
 
     int m_textureTimeout;    // +0x090010
@@ -1453,7 +1402,6 @@ public:
     {
         ENGINE_RENDERER *m_gammaDevice;  // +0x090174 (G05)
         IDirectDrawGammaControl *m_gammaControl;
-        dword m_unk_90174;
     };
 
     union
@@ -1507,7 +1455,6 @@ public:
 
     union
     {
-        dword m_unk_9C370;
         dword m_is565;
         int m_flipScreen;
     };
@@ -1570,22 +1517,21 @@ public:
     {
         int m_width;  // +0x09C3F0
         int m_screenWidth;
-        dword m_unk_9C3F0;
     };
 
     union
     {
         int m_height;  // +0x09C3F4
         int m_screenHeight;
-        dword m_unk_9C3F4;
     };
 
     dword m_flags;  // +0x09C3F8
 
+    // Keep the single-member union: collapsing it changes VC6's
+    // SERVER::Realize_Layers scheduling.
     union
     {
         HWND m_hwnd;  // +0x09C3FC
-        dword m_unk_9C3FC;
     };
 
     byte m_pad_9C400[0x9C40C - 0x9C400];  // +0x09C400 .. +0x09C40B
@@ -1617,11 +1563,7 @@ public:
         float m_planeScaleA;
     };
 
-    union
-    {
-        float m_unk_9C44C;  // +0x09C44C
-        float m_planeScaleB;
-    };
+    float m_planeScaleB;  // +0x09C44C
 
     union
     {
@@ -1629,11 +1571,7 @@ public:
         float m_planeInvA;
     };
 
-    union
-    {
-        float m_unk_9C454;  // +0x09C454
-        float m_planeInvB;
-    };
+    float m_planeInvB;  // +0x09C454
 
     union
     {
@@ -1654,11 +1592,7 @@ public:
         };
     };
 
-    union
-    {
-        byte m_pad_9C47C[0x9C4A0 - 0x9C47C];  // +0x09C47C .. +0x09C49F
-        float m_cameraRotation[3][3];         // +0x09C47C .. +0x09C49B
-    };
+    float m_cameraRotation[3][3];  // +0x09C47C .. +0x09C49F
 
     union
     {
@@ -1670,7 +1604,6 @@ public:
     {
         float m_gamma;  // +0x09C4AC
         float m_value;
-        float m_unk_9C4AC;
     };
 
     ENGINE_DATA_TABLE m_dataTable;  // +0x09C4B0 .. +0x09C8D7

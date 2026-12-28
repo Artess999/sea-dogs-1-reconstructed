@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
+#include "camera.h"
 #include "AlphaBlender.h"
 #include "message_cursor.h"
 
@@ -170,17 +171,17 @@ long AlphaBlender::ProcessMessage(LPBYTE pData)
 
 long AlphaBlender::Realize(dword, long viewportIndex)
 {
-    ALPHABLENDER_VIEW *view = (ALPHABLENDER_VIEW *)m_api->GetCamera(m_api->GetCameraSlotByIndex(viewportIndex));
+    ENGINE_CAMERA_RECORD *view = (ENGINE_CAMERA_RECORD *)m_api->GetCamera(m_api->GetCameraSlotByIndex(viewportIndex));
 
-    float cosPitch = (float)cos(view->m_pitch);
+    float cosPitch = (float)cos(view->m_vecB.x);
     float *plane = m_render.m_plane;
-    float normalX = (float)sin(view->m_yaw) * cosPitch;
+    float normalX = (float)sin(view->m_vecB.y) * cosPitch;
     plane[0] = normalX;
-    float normalY = -(float)sin(view->m_pitch);
+    float normalY = -(float)sin(view->m_vecB.x);
     plane[1] = normalY;
-    float normalZ = cosPitch * (float)cos(view->m_yaw);
+    float normalZ = cosPitch * (float)cos(view->m_vecB.y);
     plane[2] = normalZ;
-    plane[3] = -(normalZ * view->m_positionZ + normalY * view->m_positionY + normalX * view->m_positionX);
+    plane[3] = -(normalZ * view->m_vecA.z + normalY * view->m_vecA.y + normalX * view->m_vecA.x);
     m_render.SetTransform(plane);
 
     for (dword i = 0; i < m_itemCount; ++i)

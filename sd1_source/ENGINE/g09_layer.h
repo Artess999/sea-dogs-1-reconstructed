@@ -276,11 +276,7 @@ public:
     ENGINE_EVENT_ENTRY m_events[256];  // +0x2D1C..+0x3D1B
     int m_eventCount;                  // +0x3D1C
 
-    union
-    {
-        int m_chainCount;
-        dword m_unk_3D20;
-    };  // +0x3D20
+    int m_chainCount;  // +0x3D20
 
     ENGINE_ENTITY *m_exclusiveEntity;  // +0x3D24
 
@@ -306,16 +302,7 @@ public:
     char m_moduleName[0x40];          // +0xBD54..+0xBD93
     int m_processAbort;               // +0xBD94
 
-    union
-    {
-        dword m_unk_BD98;  // +0xBD98
-
-        struct
-        {
-            byte m_flags;        // +0xBD98
-            byte m_pad_BD99[3];  // +0xBD99..+0xBD9B
-        };
-    };
+    dword m_flags;  // +0xBD98
 
     int m_shareMode;            // +0xBD9C
     int m_paused;               // +0xBDA0

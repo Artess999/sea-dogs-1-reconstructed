@@ -90,10 +90,14 @@ objects: `SEA.cpp` (all module code, globals and `CreateEntity`),
 `SEA_TU2.cpp` and `SEA_TU3.cpp` (empty TUs preserving the object count).
 The canonical `SEA : public GAME_ENTITY` declaration and its by-value
 `SEA_BLOCK`/`SEA_VERTEX` records live in `COMMON_H/sea_entity.h`; `SEA.h`
-includes it and keeps the module-local `SEA_VIEW`, `SEA_ISLAND`,
-`SEA_MESSAGE_VALUE` and `SEA_MATRIX` types. Consumer modules include
-`sea_entity.h` and use `SEA *`; WaterTrail reads the mesh descriptor from
-`GAME_ENTITY::m_handle` at +0x10.
+includes it and keeps the module-local `SEA_MESSAGE_VALUE` and `SEA_MATRIX`
+types; the island entity is viewed as the canonical `GAME_ENTITY`
+(`m_matrix.m30`/`m_matrix.m32`, `m_boundsB.x`/`m_boundsB.z`); the `v75` camera
+descriptor is the canonical `ENGINE_CAMERA_RECORD` (`m_fov`, `m_vecA`,
+`m_vecB`). `SEA::Realize` reads the
+two camera vectors through their layout-compatible `CVECTOR` view to keep the
+reference schedule. Consumer modules include `sea_entity.h` and use `SEA *`;
+WaterTrail reads the mesh descriptor from `GAME_ENTITY::m_handle` at +0x10.
 
 Globals are annotated and laid out in the reference order:
 

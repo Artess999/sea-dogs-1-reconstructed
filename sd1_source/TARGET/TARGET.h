@@ -14,6 +14,7 @@
 #include "idf_reader.h"
 #include "entity.h"
 #include "game_entity.h"
+#include "ship_entity.h"
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
@@ -60,8 +61,7 @@ public:
 // trailing ship speed z at +0x19C.
 struct TARGET_ENTITY : GAME_ENTITY
 {
-    byte pad_158[0x44];  // +0x158 .. +0x19B
-    float m_speedZ;      // +0x19C
+    SHIP_STATE m_state;  // +0x158 .. +0x22F; m_speed.z at +0x19C
 };
 
 // ---------------------------------------------------------------------------

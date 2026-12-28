@@ -336,10 +336,10 @@ const char *ENGINE::SetDisplayMode(int adapterIndex, int width, int height, int 
 // ---------------------------------------------------------------------------
 char *EngineRenderDevice::ResetDirect3D(int width, int height)
 {
-    if (m_gamma)
+    if (m_gammaControl)
     {
-        m_gamma->lpVtbl->Release(m_gamma);
-        m_gamma = 0;
+        m_gammaControl->lpVtbl->Release(m_gammaControl);
+        m_gammaControl = 0;
     }
     if (m_device)
     {
@@ -561,7 +561,7 @@ char *EngineRenderDevice::ResetDirect3D(int width, int height)
     else if (filterCaps & 0x02)
         filter = 2;
     else
-        filter = (dword)&m_gamma;
+        filter = (dword)&m_gammaControl;
 
     caps.dwCaps = 0x10001000;
     m_ddraw->lpVtbl->GetAvailableVidMem(m_ddraw, &caps, &total, &m_vidMemCaps10002000Free);
@@ -613,7 +613,8 @@ char *EngineRenderDevice::ResetDirect3D(int width, int height)
     m_device->lpVtbl->SetTextureStageState(m_device, 0, D3DTSS_COLOROP, D3DTOP_MODULATE);
     m_device->lpVtbl->SetTextureStageState(m_device, 1, D3DTSS_TEXCOORDINDEX, 1);
 
-    hr = m_primarySurface->lpVtbl->QueryInterface(m_primarySurface, g_guidDirectDrawGammaControl, (void **)&m_gamma);
+    hr = m_primarySurface->lpVtbl->QueryInterface(m_primarySurface, g_guidDirectDrawGammaControl,
+                                                  (void **)&m_gammaControl);
     if (hr)
         return DirectDrawErrorMessage(hr);
     return 0;
@@ -649,10 +650,10 @@ void EngineRenderDevice::ShutdownDirect3D()
         }
     }
 
-    if (m_gamma)
+    if (m_gammaControl)
     {
-        m_gamma->lpVtbl->Release(m_gamma);
-        m_gamma = 0;
+        m_gammaControl->lpVtbl->Release(m_gammaControl);
+        m_gammaControl = 0;
     }
     if (m_device)
     {

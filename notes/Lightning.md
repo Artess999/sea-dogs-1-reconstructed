@@ -107,7 +107,7 @@ Derived fields:
 +0xA780 LIGHTNING_TRIANGLE m_triangles[512] 16 B each (0x2000)
 +0xC780 LIGHTNING_MESH m_mesh              7 dwords: mode, vertices, triangles,
        vertexCount, triangleCount, 1, -1
-+0xC79C LIGHTNING_VIEW *m_view
++0xC79C ENGINE_CAMERA_RECORD *m_view
 +0xC7A0 VAPI *m_api              (Init arg; +0xC7A0)
 +0xC7A4 SERVICE *m_service       context 2 (renderer)
 +0xC7A8 SERVICE *m_sound         context 3 (sound service, "thunder")
@@ -144,9 +144,9 @@ colour `{1.0,0.8,0.8}` at `+0x24`, `m_scale=3.0f` at `+0x30`, `m_exponent=0` at 
   `m_scale=3.0`, copies `m_points[m_progress+2]`, colour `{1.0,0.8,0.8}`, sets visible; then
   always calls service v35(`m_quad`), v27(0x0E,0), v27(0x0F,0), v27(0x1B,0),
   v13(`m_mesh`), v27(0x0E,1); returns 0.
-- **GenerateStrike**: angle from `0.6 - rand()/32767*1.2 + view.f28`, radius
+- **GenerateStrike**: angle from `0.6 - rand()/32767*1.2 + view.m_vecB.y`, radius
   from `rand()/32767*150 + 50`, start point from sin/cos around view
-  (`view.m_18`/`view.m_20`), height `rand()/32767*30 + 70`. Main chain steps
+  (`view.m_vecA.x`/`view.m_vecA.z`), height `rand()/32767*30 + 70`. Main chain steps
   down by `6..12` in y (random) with `half = ny*8*0.01`, x/z offsets in
   `[-half, +half]` around the current point, calling `AddSegment(current,
   next)` and repeating while `next.y > 0.06`. Then picks outer/inner counts
@@ -160,8 +160,9 @@ colour `{1.0,0.8,0.8}` at `+0x24`, `m_scale=3.0f` at `+0x30`, `m_exponent=0` at 
   `{4,6,7}` with texture; advances cursors by 8/4; stores `a` into
   `m_points[m_pointCount]` and increments it.
 - **DrawThunder**: four v27 states `(0x0F,0)/(0x1B,1)/(0x13,2)/(0x14,2)`;
-  builds two 3-vertex flash triangles from `view.m_30..m_3C` (0.001/0.5/
-  colours 0x00808080/0xFF000000, uv corners), each drawn by service v12 with
+  builds two 3-vertex flash triangles from `view.m_rect` (`left/top/right/
+  bottom` at +0x30..+0x3C; 0.001/0.5/colours 0x00808080/0xFF000000, uv
+  corners), each drawn by service v12 with
   `m_texture`; restores v27(0x0E,1), returns v27(0x1B,0).
 
 ## Toolchain and data

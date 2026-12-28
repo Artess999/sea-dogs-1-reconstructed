@@ -15,27 +15,18 @@
 
 // Typed view of the engine ship/player object at g_gameObject; only the
 // fields reset when starting a new game are named.
-struct MENU_GAME_SHIP_RIG_BLOCK
-{
-    dword unk_00;       // +0x00
-    int maxRig;         // +0x04 rig hit points / scale
-    float curRig;       // +0x08 current rig value
-    float rigRatio;     // +0x0C current rig fraction
-    byte unk_10[0x40];  // +0x10 .. +0x4F
-};  // size 0x50
-
 struct MENU_GAME_SHIP_STATE
 {
-    byte pad_000[0x518];                  // +0x000 .. +0x517
-    int m_hullMax;                        // +0x518 hull hit points
-    int m_hullCur;                        // +0x51C copied from +0x518
-    float m_hullRatio;                    // +0x520 set to 1.0f
-    int m_crewMax;                        // +0x524
-    int m_minCrew;                        // +0x528
-    int m_crewCur;                        // +0x52C copied from +0x524
-    int m_crewRatio;                      // +0x530 set to 1.0f (float bits)
-    byte pad_534[0x7EC - 0x534];          // +0x534 .. +0x7EB
-    MENU_GAME_SHIP_RIG_BLOCK m_rigBlock;  // +0x7EC .. +0x83B
+    byte pad_000[0x518];          // +0x000 .. +0x517
+    int m_hullMax;                // +0x518 hull hit points
+    int m_hullCur;                // +0x51C copied from +0x518
+    float m_hullRatio;            // +0x520 set to 1.0f
+    int m_crewMax;                // +0x524
+    int m_minCrew;                // +0x528
+    int m_crewCur;                // +0x52C copied from +0x524
+    int m_crewRatio;              // +0x530 set to 1.0f (float bits)
+    byte pad_534[0x7EC - 0x534];  // +0x534 .. +0x7EB
+    PLAYER_RIG_DATA m_rig;        // +0x7EC .. +0x83B PLAYER::m_rig
 };
 
 // ---------------------------------------------------------------------------
@@ -285,7 +276,7 @@ void __fastcall MainMenuButtonNotify(CButton *button, MainMenuWindow *window)
                         reinterpret_cast<MENU_GAME_SHIP_STATE *>(g_gameObject)->m_crewCur =
                             reinterpret_cast<MENU_GAME_SHIP_STATE *>(g_gameObject)->m_crewMax;
                         reinterpret_cast<MENU_GAME_SHIP_STATE *>(g_gameObject)->m_crewRatio = 0x3F800000;
-                        memset(&reinterpret_cast<MENU_GAME_SHIP_STATE *>(g_gameObject)->m_rigBlock, 0, 0x50);
+                        memset(&reinterpret_cast<MENU_GAME_SHIP_STATE *>(g_gameObject)->m_rig, 0, 0x50);
                     }
                     VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 3014, 5, 0, 0);
                 }
@@ -338,7 +329,7 @@ void __fastcall MainMenuConfirmNotify(int data, int button)
                     reinterpret_cast<MENU_GAME_SHIP_STATE *>(g_gameObject)->m_crewCur =
                         reinterpret_cast<MENU_GAME_SHIP_STATE *>(g_gameObject)->m_crewMax;
                     reinterpret_cast<MENU_GAME_SHIP_STATE *>(g_gameObject)->m_crewRatio = 0x3F800000;
-                    memset(&reinterpret_cast<MENU_GAME_SHIP_STATE *>(g_gameObject)->m_rigBlock, 0, 0x50);
+                    memset(&reinterpret_cast<MENU_GAME_SHIP_STATE *>(g_gameObject)->m_rig, 0, 0x50);
                 }
                 VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 3014, 5, 0, 0);
             }

@@ -7,6 +7,7 @@
 #include <string.h>
 #include <math.h>
 #include "d_types.h"
+#include "camera.h"
 #include "path.h"
 #include "cvector.h"
 #include "idf_reader.h"
@@ -69,14 +70,8 @@ struct LAND_LOCMSG
 
 struct LAND_VIEW
 {
-    int mode;            // +0x000
-    byte pad_004[4];     // +0x004
-    dword handle;        // +0x008
-    int flag;            // +0x00C
-    float scale;         // +0x010
-    byte pad_014[0x1C];  // +0x014 .. +0x02F
-    RECT rect;           // +0x030
-    byte pad_040[0x24];  // +0x040 .. +0x063
+    ENGINE_CAMERA_RECORD m_camera;  // +0x000 .. +0x060
+    byte pad_061[3];                // +0x061 .. +0x063
 };
 
 struct LAND_EFFECT_STATE

@@ -76,7 +76,7 @@ void MARKER_ELEMENT::UpdatePosition()
 {
     if (m_speed > 0.0f || m_life == 1.0f)
     {
-        MARKER_NODE *node = (MARKER_NODE *)((VAPI *)m_api)->GetEntity(m_target);
+        GAME_ENTITY *node = (GAME_ENTITY *)((VAPI *)m_api)->GetEntity(m_target);
 
         if (!node)
         {
@@ -84,15 +84,15 @@ void MARKER_ELEMENT::UpdatePosition()
             return;
         }
 
-        m_baseY = node->y + m_offset;
-        m_vertex.x = node->x;
-        m_vertex.z = node->z;
+        m_baseY = node->m_pos.y + m_offset;
+        m_vertex.x = node->m_pos.x;
+        m_vertex.z = node->m_pos.z;
     }
 }
 
 float MARKER_ELEMENT::GetOffset()
 {
-    MARKER_NODE *node = (MARKER_NODE *)((VAPI *)m_api)->GetEntity(m_target);
+    GAME_ENTITY *node = (GAME_ENTITY *)((VAPI *)m_api)->GetEntity(m_target);
 
     if (!node)
         return 1.0f;

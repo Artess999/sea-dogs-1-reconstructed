@@ -1,7 +1,9 @@
 #include <windows.h>
 #include "cvector.h"
 #include <stdlib.h>
+#include <string.h>
 #include <math.h>
+#include "camera.h"
 #include "sky.h"
 #include "message_cursor.h"
 
@@ -107,13 +109,13 @@ long SKY::Realize(dword, long)
     m_service->GetRenderState(RENDER_STATE_ZFUNC, (dword)viewBuffer.d);
 
     CVECTOR camPos;
-    SKY_VIEW *view = (SKY_VIEW *)((VAPI *)m_api)->GetCamera(0);
+    ENGINE_CAMERA_RECORD *view = (ENGINE_CAMERA_RECORD *)((VAPI *)m_api)->GetCamera(0);
     if (view)
     {
-        camPos = view->pos;
-        viewBuffer.f[1] = view->dir.x;
-        viewBuffer.f[2] = view->dir.y;
-        viewBuffer.f[3] = view->dir.z;
+        memcpy(&camPos, &view->m_vecA, sizeof(camPos));
+        viewBuffer.f[1] = view->m_vecB.x;
+        viewBuffer.f[2] = view->m_vecB.y;
+        viewBuffer.f[3] = view->m_vecB.z;
     }
 
     float angle = -viewBuffer.f[2];

@@ -11,22 +11,11 @@
 #include "sound_api.h"
 #include "log.h"
 
-struct FORT_EVENT_DATA;
 struct FORT_HANDLE_OBJECT;
 struct CVECTOR;
 struct FORT_RAW_VEC3;
 struct FORT_TARGET_GROUP;
 struct FORT_POINT;
-
-// The object returned by the 0xBC5 event: the game date at +0xF0..+0xF8
-// feeds the target key.
-struct FORT_EVENT_DATA
-{
-    byte unk_00[0xF0];  // +0x000 .. +0x0EF
-    dword day;          // +0x0F0
-    dword month;        // +0x0F4
-    dword year;         // +0x0F8
-};
 
 // The object returned by v40(handle); +0x20 holds the owning entity id.
 struct FORT_HANDLE_OBJECT

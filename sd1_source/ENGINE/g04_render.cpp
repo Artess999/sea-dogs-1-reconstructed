@@ -121,7 +121,7 @@ void ENGINE::FlipFrame()
         return;
 
     ViewAs<ENGINE>(this)->UpdateTextureCache();
-    g_depthFogScale = m_unk_9C4AC;
+    g_depthFogScale = m_gamma;
     if ((m_flags & 1) == 0)
     {
         m_primarySurface->Flip(0, 1);
@@ -922,7 +922,7 @@ void ENGINE::UnlockScreen()
 
 int ENGINE::IsScreenFlipped()
 {
-    return m_unk_9C370;
+    return m_is565;
 }
 
 void ENGINE::SetProjection(float fov, float width, float height, float centerX, float centerY)
