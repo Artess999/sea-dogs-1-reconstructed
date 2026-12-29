@@ -32,6 +32,7 @@ class UI_DIALOG_WINDOW;
 class RansackEntity;
 class RansackShipExchange;
 class RansackTransfer;
+class UI_WINDOW_BASE;
 
 extern RansackPath *g_ransackPath;
 extern FONT *g_ransackFont;
@@ -55,16 +56,16 @@ extern dword g_decorImageUp2;
 extern dword g_decorImageDown2;
 extern dword g_decorImageVLine2;
 extern dword g_unk_1BE44;
-extern void *g_screenWindows[32];
+extern UI_WINDOW_BASE *g_screenWindows[32];
 
-extern void *g_transferWindow;
-extern void *g_shipExchangeWindow;
-extern void *g_ownShip;
-extern void *g_targetShip;
-extern dword g_ransack2dDispatch;
-extern dword g_ransack2dApi;
-extern dword g_ransack2dApi2d;
-extern dword g_ransack2dSound;
+extern RansackTransfer *g_transferWindow;
+extern RansackShipExchange *g_shipExchangeWindow;
+extern PLAYER *g_ownShip;
+extern PLAYER *g_targetShip;
+extern VAPI_DISPATCH_OBJECT *g_ransack2dDispatch;
+extern VAPI *g_ransack2dApi;
+extern API2D *g_ransack2dApi2d;
+extern SOUND_API *g_ransack2dSound;
 
 extern char g_pathPrefix[4112];
 extern char *g_months[12];

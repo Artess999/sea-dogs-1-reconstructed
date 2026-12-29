@@ -187,7 +187,7 @@ long SHIP::ProcessMessage(BYTE *pData)
                     int shipId = (int)m_api->FindEntityByName("ship", 0);
                     while (shipId >= 0)
                     {
-                        GAME_ENTITY *holder = (GAME_ENTITY *)(dword)m_api->GetEntity((dword)shipId);
+                        GAME_ENTITY *holder = (GAME_ENTITY *)m_api->GetEntity((dword)shipId);
                         if (!_strcmpi(m_state.m_enemyName, holder->m_owner->m_profile.m_name))
                             m_state.m_enemyId = (dword)shipId;
                         if (!_strcmpi(m_state.m_entityName, holder->m_owner->m_profile.m_name))
@@ -233,8 +233,7 @@ long SHIP::ProcessMessage(BYTE *pData)
                     }
                     case SHIP_ORDER_RUN_AWAY:
                     {
-                        GAME_ENTITY *island =
-                            (GAME_ENTITY *)(dword)m_api->GetEntity(m_api->FindEntityByName("island", 0));
+                        GAME_ENTITY *island = (GAME_ENTITY *)m_api->GetEntity(m_api->FindEntityByName("island", 0));
                         if (island)
                         {
                             CVECTOR islandPos(island->m_matrix.m30, island->m_matrix.m31, island->m_matrix.m32);
@@ -320,7 +319,7 @@ long SHIP::ProcessMessage(BYTE *pData)
                     (dword)m_api->Send_Event_For_Reply(MSG_ENGINE_SET_DATA, 0, 0, "ss", 12, &hitPos, 12, &direction);
                 m_api->CreateEntityDefault("explosion", 40, explosionEffect);
 
-                ownerPlayerRef = (GAME_ENTITY *)(dword)m_api->GetEntity(sourceEntityId);
+                ownerPlayerRef = (GAME_ENTITY *)m_api->GetEntity(sourceEntityId);
                 ownerCharacter = ownerPlayerRef->m_owner;
 
                 HitEffect(hitPos.x, hitPos.y, hitPos.z, 0);
@@ -448,7 +447,7 @@ long SHIP::ProcessMessage(BYTE *pData)
                 if (hitPlayer->m_ship.m_hullRatio < 0.1f && (m_state.m_flags & 0x11) == 0)
                 {
                     m_state.m_flags = 18;
-                    GAME_ENTITY *enemy = (GAME_ENTITY *)(dword)m_api->GetEntity(m_state.m_enemyId);
+                    GAME_ENTITY *enemy = (GAME_ENTITY *)m_api->GetEntity(m_state.m_enemyId);
                     if (enemy)
                     {
                         CVECTOR enemyPos(enemy->m_matrix.m30, enemy->m_matrix.m31, enemy->m_matrix.m32);
@@ -496,9 +495,9 @@ long SHIP::ProcessMessage(BYTE *pData)
                 if ((int)m_entries[hitIndex].m_hitCount < hitPlayer->m_ship.m_hullMax / 20)
                     return 0;
 
-                GAME_ENTITY *target = (GAME_ENTITY *)(dword)m_api->GetEntity(head.command);
+                GAME_ENTITY *target = (GAME_ENTITY *)m_api->GetEntity(head.command);
                 dword fallId = m_api->CreateEntityDefault("fall", 2, 0);
-                GAME_ENTITY *fall = (GAME_ENTITY *)(dword)m_api->GetEntity(fallId);
+                GAME_ENTITY *fall = (GAME_ENTITY *)m_api->GetEntity(fallId);
                 if (!fall)
                     return 0;
 
@@ -556,7 +555,7 @@ long SHIP::ProcessMessage(BYTE *pData)
                         && m_entries[cleanupEntryIndex].m_subtype == SHIP_MODEL_SUBTYPE_RIGGING)
                     {
                         GAME_ENTITY *meshEntity =
-                            (GAME_ENTITY *)(dword)m_api->GetEntity(m_entries[cleanupEntryIndex].m_entityId);
+                            (GAME_ENTITY *)m_api->GetEntity(m_entries[cleanupEntryIndex].m_entityId);
                         if (meshEntity)
                             m_api->Send_Message(MSG_ALPHABLENDER_DELETE_ITEM_BY_GEO, (dword)m_alphablenderHandle, 0,
                                                 (char *)"l", meshEntity->m_handle);
@@ -570,7 +569,7 @@ long SHIP::ProcessMessage(BYTE *pData)
                 dword *groupIds = (dword *)m_api->BuildChainList(head.command, &groupCount);
                 for (int groupIndex = 0; groupIndex < (int)groupCount; ++groupIndex)
                 {
-                    GAME_ENTITY *groupHolder = (GAME_ENTITY *)(dword)m_api->GetEntity(groupIds[groupIndex]);
+                    GAME_ENTITY *groupHolder = (GAME_ENTITY *)m_api->GetEntity(groupIds[groupIndex]);
                     if (groupHolder)
                     {
                         for (int groupEntryIndex = 0; groupEntryIndex < m_entryCount; ++groupEntryIndex)
@@ -669,7 +668,7 @@ long SHIP::ProcessMessage(BYTE *pData)
             {
                 if (m_mainPlayer)
                 {
-                    dateData = (SHIP_DATE_PAYLOAD *)(dword)msgCursor.words[0];
+                    dateData = (SHIP_DATE_PAYLOAD *)msgCursor.words[0];
                     if (dateData)
                     {
                         m_lastDate = ((((double)dateData->m_minute * 0.016666666666666666 + (double)dateData->m_hour)

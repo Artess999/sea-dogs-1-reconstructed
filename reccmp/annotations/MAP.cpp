@@ -1398,7 +1398,7 @@ class CScrollBar {};
 // ?CreateState@Entity@@UAEKKK@Z
 
 // FUNCTION: MAP 0x10001010 SYMBOL
-// ?LoadState@Entity@@UAEKK@Z
+// ?Execute@Entity@@UAEJK@Z
 
 // FUNCTION: MAP 0x10001020 SYMBOL
 // ?ProcessMessage@Entity@@UAEJKKK@Z
@@ -1440,7 +1440,7 @@ class CScrollBar {};
 // ?Realize@UI_PANEL@@UAEHXZ
 
 // FUNCTION: MAP 0x100016D0 SYMBOL
-// ?Init@Entity@@UAEHPAX@Z
+// ?ProcessMessage@UI_PANEL@@UAEHPAE@Z
 
 // FUNCTION: MAP 0x100016E0 SYMBOL
 // ?ProcessMessage@UI_PANEL@@UAEHKKK@Z
@@ -1692,7 +1692,7 @@ class CScrollBar {};
 // ?SetEnabled@CControl@@UAEXK@Z
 
 // FUNCTION: MAP 0x1000D3B0 SYMBOL
-// ?v9@UI_PANEL@@UAEXXZ
+// ?Start@UI_PANEL@@UAEXXZ
 
 // FUNCTION: MAP 0x1000D3C0 SYMBOL
 // ?PointInRect@CControl@@UAEKPAH0@Z

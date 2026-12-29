@@ -71,7 +71,7 @@ public:
     dword unk_F4;
     dword m_notifyId;
     dword m_unusedChild;
-    void *m_notifyOwner;
+    VAPI *m_notifyOwner;
 };
 
 #endif

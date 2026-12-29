@@ -568,8 +568,8 @@ int KeyControlsWindow::Input(int msg, int wParam, int lParam)
             {
                 int steps = (int)(ShortToFloat(HIWORD(wParam)) * g_wheelStepScale);
                 int buttonIndex = steps < 0 ? 3 : 2;
-                ((CButton *)m_buttonSlots[buttonIndex].m_widget)->m_dragStep = abs(steps);
-                ((CButton *)m_buttonSlots[buttonIndex].m_widget)->Update();
+                m_buttonSlots[buttonIndex].m_widget->m_dragStep = abs(steps);
+                m_buttonSlots[buttonIndex].m_widget->Update();
                 break;
             }
         }

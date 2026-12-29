@@ -92,8 +92,8 @@ void CMainMap::Init()
         MapCreateButton("MainMap", "lb_SetAnchor", m_backgroundSurface, 3, 0, flags, (UI_NOTIFY)ButtonCallback,
                         (dword)this, &m_buttons[3], m_map2d);
 
-        static_cast<CControl *>(m_buttons[2].widget)->SetEnabled(0);
-        static_cast<CControl *>(m_buttons[3].widget)->SetEnabled(0);
+        m_buttons[2].widget->SetEnabled(0);
+        m_buttons[3].widget->SetEnabled(0);
 
         m_editDesc =
             MapCreateText("MainMap", "EditDesc", m_backgroundSurface, 0, (UI_NOTIFY)EditCallback, (dword)this, m_map2d);
@@ -107,15 +107,11 @@ void CMainMap::Init()
                                      (dword)this, m_map2d);
 
         m_editIsland->SetEnabled(1);
-        m_editIsland->OffsetRect(m_editIsland->m_rect.left,
-                                 static_cast<CControl *>(m_buttons[2].widget)->m_rect.bottom + 1);
-        static_cast<CControl *>(m_buttons[3].widget)
-            ->OffsetRect(static_cast<CControl *>(m_buttons[3].widget)->m_rect.left, m_editIsland->m_rect.bottom + 1);
-        m_editAnchor->OffsetRect(m_editAnchor->m_rect.left,
-                                 static_cast<CControl *>(m_buttons[3].widget)->m_rect.bottom + 1);
+        m_editIsland->OffsetRect(m_editIsland->m_rect.left, m_buttons[2].widget->m_rect.bottom + 1);
+        m_buttons[3].widget->OffsetRect(m_buttons[3].widget->m_rect.left, m_editIsland->m_rect.bottom + 1);
+        m_editAnchor->OffsetRect(m_editAnchor->m_rect.left, m_buttons[3].widget->m_rect.bottom + 1);
         m_editAnchor->SetEnabled(1);
-        m_editAnchor->OffsetRect(m_editAnchor->m_rect.left,
-                                 static_cast<CControl *>(m_buttons[3].widget)->m_rect.bottom + 1);
+        m_editAnchor->OffsetRect(m_editAnchor->m_rect.left, m_buttons[3].widget->m_rect.bottom + 1);
 
         m_scroll = MapCreateTextBox("MainMap", "scroll_islands", m_backgroundSurface, m_map2d, 0, &m_editLayout, 0,
                                     (dword)this);
@@ -142,13 +138,13 @@ void CMainMap::Init()
         MapCreateButton("MainMap", "lb_Sail2Island", -1, 8, 0, flags, (UI_NOTIFY)ButtonCallback, (dword)this,
                         &m_buttons[8], m_map2d);
 
-        static_cast<CControl *>(m_buttons[7].widget)->SetEnabled(0);
-        static_cast<CControl *>(m_buttons[8].widget)->SetEnabled(0);
-        static_cast<CControl *>(m_buttons[4].widget)->SetEnabled(0);
-        static_cast<CControl *>(m_buttons[5].widget)->SetEnabled(0);
-        static_cast<CControl *>(m_buttons[6].widget)->SetEnabled(0);
-        static_cast<CControl *>(m_buttons[11].widget)->SetEnabled(0);
-        static_cast<CControl *>(m_buttons[12].widget)->SetEnabled(0);
+        m_buttons[7].widget->SetEnabled(0);
+        m_buttons[8].widget->SetEnabled(0);
+        m_buttons[4].widget->SetEnabled(0);
+        m_buttons[5].widget->SetEnabled(0);
+        m_buttons[6].widget->SetEnabled(0);
+        m_buttons[11].widget->SetEnabled(0);
+        m_buttons[12].widget->SetEnabled(0);
 
         strcpy(m_armadaLabel, "#t_MapArmada#");
         g_path->ResolveTemplate(m_armadaLabel);

@@ -32,16 +32,16 @@ void CMainMap::SetMessages(BOOL flag, long message, char *txt)
         if (flag)
         {
             ((MAP_PLAYER_TIME *)&g_player->m_date)->TimeSet(0.0f);
-            static_cast<CButton *>(m_buttons[0].widget)->SetEnabledState(0);
-            static_cast<CControl *>(m_buttons[11].widget)->SetTitle("click");
-            static_cast<CControl *>(m_buttons[12].widget)->SetTitle("click");
-            static_cast<CControl *>(m_buttons[5].widget)->SetTitle("click");
-            static_cast<CControl *>(m_buttons[6].widget)->SetTitle("click");
+            m_buttons[0].widget->SetEnabledState(0);
+            m_buttons[11].widget->SetTitle("click");
+            m_buttons[12].widget->SetTitle("click");
+            m_buttons[5].widget->SetTitle("click");
+            m_buttons[6].widget->SetTitle("click");
             if (message == MAP_MESSAGE_CREW_SALARY)
             {
                 g_soundApi->PlaySoundByName("mapevent2", 0, 0);
-                static_cast<CControl *>(m_buttons[5].widget)->SetTitle("pay_yes");
-                static_cast<CControl *>(m_buttons[6].widget)->SetTitle("pay_no");
+                m_buttons[5].widget->SetTitle("pay_yes");
+                m_buttons[6].widget->SetTitle("pay_no");
             }
             m_messageType = (int)message;
             RECT rc = m_mapRect;
@@ -69,35 +69,30 @@ void CMainMap::SetMessages(BOOL flag, long message, char *txt)
             MapBlitRect(g_mapMessageTexture2, m_messageTexture, &rc, 0);
             m_editMessages->SetText(txt ? txt : g_emptyMessage);
             m_editMessages->SetEnabled(1);
-            static_cast<CControl *>(m_buttons[4].widget)
-                ->SetEnabled(m_messages[message].number == MAP_MESSAGE_BUTTON_OK ? 1 : 0);
-            static_cast<CControl *>(m_buttons[5].widget)
-                ->SetEnabled(m_messages[message].number == MAP_MESSAGE_BUTTON_ENGAGE_IGNORE ? 1 : 0);
-            static_cast<CControl *>(m_buttons[6].widget)
-                ->SetEnabled(m_messages[message].number == MAP_MESSAGE_BUTTON_ENGAGE_IGNORE ? 1 : 0);
-            static_cast<CControl *>(m_buttons[11].widget)
-                ->SetEnabled(m_messages[message].number == MAP_MESSAGE_BUTTON_YES_NO ? 1 : 0);
-            static_cast<CControl *>(m_buttons[12].widget)
-                ->SetEnabled(m_messages[message].number == MAP_MESSAGE_BUTTON_YES_NO ? 1 : 0);
+            m_buttons[4].widget->SetEnabled(m_messages[message].number == MAP_MESSAGE_BUTTON_OK ? 1 : 0);
+            m_buttons[5].widget->SetEnabled(m_messages[message].number == MAP_MESSAGE_BUTTON_ENGAGE_IGNORE ? 1 : 0);
+            m_buttons[6].widget->SetEnabled(m_messages[message].number == MAP_MESSAGE_BUTTON_ENGAGE_IGNORE ? 1 : 0);
+            m_buttons[11].widget->SetEnabled(m_messages[message].number == MAP_MESSAGE_BUTTON_YES_NO ? 1 : 0);
+            m_buttons[12].widget->SetEnabled(m_messages[message].number == MAP_MESSAGE_BUTTON_YES_NO ? 1 : 0);
             if (m_messages[message].number == MAP_MESSAGE_BUTTON_ISLAND_MENU)
             {
-                static_cast<CControl *>(m_buttons[7].widget)->SetEnabled(1);
-                static_cast<CControl *>(m_buttons[8].widget)->SetEnabled(1);
+                m_buttons[7].widget->SetEnabled(1);
+                m_buttons[8].widget->SetEnabled(1);
                 m_selectedNation = m_islands[m_nearIsland].nation;
             }
             m_redraw = 1;
         }
         else
         {
-            static_cast<CButton *>(m_buttons[0].widget)->SetEnabledState(1);
+            m_buttons[0].widget->SetEnabledState(1);
             m_editMessages->SetEnabled(0);
-            static_cast<CControl *>(m_buttons[4].widget)->SetEnabled(0);
-            static_cast<CControl *>(m_buttons[5].widget)->SetEnabled(0);
-            static_cast<CControl *>(m_buttons[6].widget)->SetEnabled(0);
-            static_cast<CControl *>(m_buttons[11].widget)->SetEnabled(0);
-            static_cast<CControl *>(m_buttons[12].widget)->SetEnabled(0);
-            static_cast<CControl *>(m_buttons[7].widget)->SetEnabled(0);
-            static_cast<CControl *>(m_buttons[8].widget)->SetEnabled(0);
+            m_buttons[4].widget->SetEnabled(0);
+            m_buttons[5].widget->SetEnabled(0);
+            m_buttons[6].widget->SetEnabled(0);
+            m_buttons[11].widget->SetEnabled(0);
+            m_buttons[12].widget->SetEnabled(0);
+            m_buttons[7].widget->SetEnabled(0);
+            m_buttons[8].widget->SetEnabled(0);
             m_redraw = 1;
         }
     }
@@ -492,13 +487,13 @@ void __fastcall CMainMap::EditMessagesCallback(CEdit *e, char *Temp)
                         (i - e->m_topLine) * e->m_lineHeight + bottom + top, 1, 1, (COLORREF)e->m_color, "%s", text);
         }
 
-        static_cast<CControl *>(mapOwner->m_buttons[4].widget)->Update();
-        static_cast<CControl *>(mapOwner->m_buttons[5].widget)->Update();
-        static_cast<CControl *>(mapOwner->m_buttons[6].widget)->Update();
-        static_cast<CControl *>(mapOwner->m_buttons[11].widget)->Update();
-        static_cast<CControl *>(mapOwner->m_buttons[12].widget)->Update();
-        static_cast<CControl *>(mapOwner->m_buttons[7].widget)->Update();
-        static_cast<CControl *>(mapOwner->m_buttons[8].widget)->Update();
+        mapOwner->m_buttons[4].widget->Update();
+        mapOwner->m_buttons[5].widget->Update();
+        mapOwner->m_buttons[6].widget->Update();
+        mapOwner->m_buttons[11].widget->Update();
+        mapOwner->m_buttons[12].widget->Update();
+        mapOwner->m_buttons[7].widget->Update();
+        mapOwner->m_buttons[8].widget->Update();
     }
     catch (int e)
     {

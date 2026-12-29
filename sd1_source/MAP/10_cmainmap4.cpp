@@ -242,14 +242,14 @@ BOOL CMainMap::ProcessMessage(DWORD iMsg, DWORD wParam, DWORD lParam)
                     case VK_SPACE:
                         if (m_messageOpen != 0)
                         {
-                            static_cast<CControl *>(m_buttons[4].widget)->m_result = 1;
-                            static_cast<CControl *>(m_buttons[4].widget)->Update();
-                            static_cast<CControl *>(m_buttons[5].widget)->m_result = 1;
-                            static_cast<CControl *>(m_buttons[5].widget)->Update();
-                            static_cast<CControl *>(m_buttons[11].widget)->m_result = 1;
-                            static_cast<CControl *>(m_buttons[11].widget)->Update();
-                            static_cast<CControl *>(m_buttons[8].widget)->m_result = 1;
-                            static_cast<CControl *>(m_buttons[8].widget)->Update();
+                            m_buttons[4].widget->m_result = 1;
+                            m_buttons[4].widget->Update();
+                            m_buttons[5].widget->m_result = 1;
+                            m_buttons[5].widget->Update();
+                            m_buttons[11].widget->m_result = 1;
+                            m_buttons[11].widget->Update();
+                            m_buttons[8].widget->m_result = 1;
+                            m_buttons[8].widget->Update();
                         }
                         break;
 
@@ -266,12 +266,12 @@ BOOL CMainMap::ProcessMessage(DWORD iMsg, DWORD wParam, DWORD lParam)
                                 m_currentAnchor = -1;
                                 DrawAnchors();
                             }
-                            static_cast<CControl *>(m_buttons[6].widget)->m_result = 1;
-                            static_cast<CControl *>(m_buttons[6].widget)->Update();
-                            static_cast<CControl *>(m_buttons[12].widget)->m_result = 1;
-                            static_cast<CControl *>(m_buttons[12].widget)->Update();
-                            static_cast<CControl *>(m_buttons[7].widget)->m_result = 1;
-                            static_cast<CControl *>(m_buttons[7].widget)->Update();
+                            m_buttons[6].widget->m_result = 1;
+                            m_buttons[6].widget->Update();
+                            m_buttons[12].widget->m_result = 1;
+                            m_buttons[12].widget->Update();
+                            m_buttons[7].widget->m_result = 1;
+                            m_buttons[7].widget->Update();
                         }
                         break;
                 }

@@ -295,7 +295,7 @@ void SHIP::OnWave(float value)
         if ((dword)shipId == m_id)
             continue;
 
-        SHIP *other = (SHIP *)(dword)m_api->GetEntity((dword)shipId);
+        SHIP *other = (SHIP *)m_api->GetEntity((dword)shipId);
 
         if (other->m_owner->m_ship.m_hullCur <= 0)
             continue;
@@ -628,7 +628,7 @@ void SHIP::OnWave(float value)
             {
                 for (int hitIndex = 0; hitIndex < hitRecordCount; ++hitIndex)
                 {
-                    GAME_ENTITY *hitEntity = (GAME_ENTITY *)(dword)m_api->GetEntity(hits[hitIndex].m_entityId);
+                    GAME_ENTITY *hitEntity = (GAME_ENTITY *)m_api->GetEntity(hits[hitIndex].m_entityId);
 
                     void *verts;
                     void *tris;

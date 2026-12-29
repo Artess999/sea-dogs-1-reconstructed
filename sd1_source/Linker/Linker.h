@@ -43,7 +43,7 @@ public:
     long m_texture;
     long m_frameIndex;
     CVECTOR m_offset;
-    void *m_api;
+    VAPI *m_api;
     SERVICE *m_service;
 };
 

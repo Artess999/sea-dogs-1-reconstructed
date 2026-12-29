@@ -18,7 +18,7 @@ BOOL TACTIC::Init(void *api)
     if (!g_api)
         return 0;
 
-    g_extraApi = (VAPI *)((VAPI *)api)->GetCoreInterface(-1);
+    g_extraApi = (VAPI *)g_api->GetCoreInterface(-1);
 
     m_service = (SERVICE *)g_api->GetService(g_api->GetLayerId(), 2);
     if (!m_service)

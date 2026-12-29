@@ -159,9 +159,9 @@ BOOL SaveGameWindow::RefreshFileList()
         }
     }
 
-    if (strlen(reinterpret_cast<PLAYER *>(g_gameObject)->m_profile.m_location.m_name) != 0)
+    if (strlen(g_gameObject->m_profile.m_location.m_name) != 0)
     {
-        int island = g_menuWorld->FindIsland(reinterpret_cast<PLAYER *>(g_gameObject)->m_profile.m_location.m_name);
+        int island = g_menuWorld->FindIsland(g_gameObject->m_profile.m_location.m_name);
         if (island >= 0)
             strcpy(m_files[m_count].description, g_menuWorld->m_islands[island].m_class);
     }
@@ -170,11 +170,9 @@ BOOL SaveGameWindow::RefreshFileList()
         strcpy(m_files[m_count].description, "Open sea");
     }
 
-    sprintf(m_files[m_count].name, "%s. %d %s", m_files[m_count].description,
-            reinterpret_cast<PLAYER *>(g_gameObject)->m_date.m_day,
-            g_monthNames[reinterpret_cast<PLAYER *>(g_gameObject)->m_date.m_month]);
-    sprintf(Buffer, "\n%d %s\n", reinterpret_cast<PLAYER *>(g_gameObject)->m_date.m_day,
-            g_monthNames[reinterpret_cast<PLAYER *>(g_gameObject)->m_date.m_month]);
+    sprintf(m_files[m_count].name, "%s. %d %s", m_files[m_count].description, g_gameObject->m_date.m_day,
+            g_monthNames[g_gameObject->m_date.m_month]);
+    sprintf(Buffer, "\n%d %s\n", g_gameObject->m_date.m_day, g_monthNames[g_gameObject->m_date.m_month]);
     strcat(m_files[m_count].description, Buffer);
 
     int shot = (int)VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, MSG_CORE_GET_SCREENSHOT, 5, 0, 0);
@@ -230,9 +228,9 @@ int SaveGameWindow::MouseMove(int delta)
 {
     POINT point;
     GetMenuCursorPos(&point);
-    ((CButton *)m_buttonSlots[4].m_widget)->SetEnabledState(m_selected != m_count - 1);
-    ((CButton *)m_buttonSlots[2].m_widget)->SetEnabledState(m_scrollBox->m_scrollPos > 0);
-    ((CButton *)m_buttonSlots[3].m_widget)->SetEnabledState(m_scrollBox->m_scrollPos <= m_scrollBox->m_scrollMax);
+    m_buttonSlots[4].m_widget->SetEnabledState(m_selected != m_count - 1);
+    m_buttonSlots[2].m_widget->SetEnabledState(m_scrollBox->m_scrollPos > 0);
+    m_buttonSlots[3].m_widget->SetEnabledState(m_scrollBox->m_scrollPos <= m_scrollBox->m_scrollMax);
     m_ui2d->ProcessEvent(&point, 275, delta, 0);
     return 1;
 }

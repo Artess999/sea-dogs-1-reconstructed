@@ -33,23 +33,23 @@ BOOL MESSAGE_TERMINAL::Init(void *_API)
     if (!_API)
         return 0;
 
-    g_log = (void *)((VAPI *)m_api)->GetLog();
+    g_log = (void *)m_api->GetLog();
 
     try
     {
-        m_event = (VAPI *)((VAPI *)m_api)->GetCoreInterface(-1);
+        m_event = m_api->GetCoreInterface(-1);
 
         if (!m_event)
             return 0;
 
         g_keytable = (KEY_TABLE *)VAPI_SEND_MESSAGE_OF(m_event)(m_event, MSG_CORE_GET_CONTROLS, 3, 0, 0);
 
-        m_renderService = (SERVICE *)((VAPI *)m_api)->GetService(((VAPI *)m_api)->GetLayerId(), 2);
+        m_renderService = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
 
         if (!m_renderService)
             return 0;
 
-        m_secondaryService = (SOUND_API *)((VAPI *)m_api)->GetService(((VAPI *)m_api)->GetLayerId(), 3);
+        m_secondaryService = (SOUND_API *)m_api->GetService(m_api->GetLayerId(), 3);
 
         if (!m_secondaryService)
             return 0;
@@ -62,7 +62,7 @@ BOOL MESSAGE_TERMINAL::Init(void *_API)
         m_keyDown = 0;
 
         long size[2];
-        ((VAPI *)m_api)->GetScreenSize(size);
+        m_api->GetScreenSize(size);
 
         dword texture = m_renderService->LoadTextureResource((dword) "icons\\message_terminal.tf");
 
@@ -104,14 +104,14 @@ BOOL MESSAGE_TERMINAL::Init(void *_API)
             m_panel1.SetupTextured((long)texture, rc, m_renderService, uvA, base);
         }
 
-        m_font = ((VAPI *)m_api)->LoadFontPage("arial", 0x0A, 2);
+        m_font = m_api->LoadFontPage("arial", 0x0A, 2);
 
         memset(m_textLines, 0, 0x300);
 
         m_visible = 1;
         m_lineCount = 0;
 
-        ((VAPI *)m_api)->SetWatcher(1, m_id, 0);
+        m_api->SetWatcher(1, m_id, 0);
 
         {
             RECT rc = {0, 0, 0x40, 0x32};
@@ -172,7 +172,7 @@ long MESSAGE_TERMINAL::Realize(dword DeltaTime, long viewport_code)
         if (m_keyDown)
             return 0;
 
-        ((VAPI *)m_api)->GetSetTimeScale(-1.0f, &fade);
+        m_api->GetSetTimeScale(-1.0f, &fade);
 
         if (!m_visible)
         {
@@ -272,15 +272,15 @@ long MESSAGE_TERMINAL::Realize(dword DeltaTime, long viewport_code)
             clip.top = (long)rectF.top;
             clip.bottom = (long)rectF.bottom;
 
-            ((VAPI *)m_api)->SetFontCacheClipRect(&clip);
-            ((VAPI *)m_api)->SetCurrentFontPage(m_font);
-            ((VAPI *)m_api)->SetFontColor(0xFF, 0xFF, 0xC8);
+            m_api->SetFontCacheClipRect(&clip);
+            m_api->SetCurrentFontPage(m_font);
+            m_api->SetFontColor(0xFF, 0xFF, 0xC8);
 
             for (j = 0; j < 3; ++j)
             {
-                ((VAPI *)m_api)->DrawCurrentPageText((dword)x, (long)rectF.top, &m_textLines[j << 8]);
+                m_api->DrawCurrentPageText((dword)x, (long)rectF.top, &m_textLines[j << 8]);
 
-                lineHeight = (long)((VAPI *)m_api)->GetFontHeight();
+                lineHeight = (long)m_api->GetFontHeight();
                 rectF.top = (float)lineHeight + rectF.top;
             }
         }
@@ -379,10 +379,10 @@ long MESSAGE_TERMINAL::ProcessMessage(LPBYTE pMData)
 
         for (long i = 0; i < m_lineCount; ++i)
         {
-            ((VAPI *)m_api)->MeasureText(m_font, &m_textLines[i << 8]);
-            ((VAPI *)m_api)->SetCurrentFontPage(m_font);
+            m_api->MeasureText(m_font, &m_textLines[i << 8]);
+            m_api->SetCurrentFontPage(m_font);
 
-            long lineHeight = (long)((VAPI *)m_api)->MeasureCurrentText(&m_textLines[i << 8]) + 2;
+            long lineHeight = (long)m_api->MeasureCurrentText(&m_textLines[i << 8]) + 2;
 
             if (lineHeight > m_textHeight)
                 m_textHeight = lineHeight;

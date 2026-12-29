@@ -5,12 +5,6 @@
 #include "entity_base.h"
 #include "sound_api.h"
 
-struct RANSACK_TRANSFER_OVERLAY
-{
-    byte pad_0000[0xE890];
-    dword m_showFoundFlag;
-};
-
 class RansackEntity : public Entity, public ENTITY_BASE_FIELDS
 {
 public:

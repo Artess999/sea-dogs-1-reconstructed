@@ -66,15 +66,15 @@ BOOL ANIMAL::Init(void *api)
 
     m_flags = 0x12;
 
-    m_renderService = (SERVICE *)((VAPI *)m_api)->GetService(((VAPI *)m_api)->GetLayerId(), 2);
+    m_renderService = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
     if (!m_renderService)
         return 0;
 
-    m_secondaryService = (SOUND_API *)((VAPI *)m_api)->GetService(((VAPI *)m_api)->GetLayerId(), 3);
+    m_secondaryService = (SOUND_API *)m_api->GetService(m_api->GetLayerId(), 3);
     if (!m_renderService)
         return 0;
 
-    m_handle = (long)((VAPI *)m_api)->LoadResourceByName(VAPI_RESOURCE_TYPE_GEOMETRY, "albatros.cff");
+    m_handle = (long)m_api->LoadResourceByName(VAPI_RESOURCE_TYPE_GEOMETRY, "albatros.cff");
     if (m_handle >= 0)
     {
         m_radius = m_renderService->GetBounds(m_handle, m_boundsB.v, m_boundsA.v);

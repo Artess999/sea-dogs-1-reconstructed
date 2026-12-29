@@ -74,7 +74,7 @@ void MARKER_ELEMENT::UpdatePosition()
 {
     if (m_speed > 0.0f || m_life == 1.0f)
     {
-        GAME_ENTITY *node = (GAME_ENTITY *)((VAPI *)m_api)->GetEntity(m_target);
+        GAME_ENTITY *node = (GAME_ENTITY *)m_api->GetEntity(m_target);
 
         if (!node)
         {
@@ -90,7 +90,7 @@ void MARKER_ELEMENT::UpdatePosition()
 
 float MARKER_ELEMENT::GetOffset()
 {
-    GAME_ENTITY *node = (GAME_ENTITY *)((VAPI *)m_api)->GetEntity(m_target);
+    GAME_ENTITY *node = (GAME_ENTITY *)m_api->GetEntity(m_target);
 
     if (!node)
         return 1.0f;

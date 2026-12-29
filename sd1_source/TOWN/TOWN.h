@@ -42,6 +42,26 @@ inline const char *WORLD_DATA::GetField(int index, const char *name)
 }
 
 class UI_2D;
+class TWN_TRADE;
+class TWN_SHIPYARD;
+
+struct TWN_REGION_ENTRY
+{
+    char name[0x48];
+    signed char stockA[0x80];
+    signed char stockB[0x80];
+    unsigned short stock[32];
+    byte pad_188[0x180];
+    dword m_lastDay;
+    dword m_lastMonth;
+    dword m_lastYear;
+};
+
+struct TWN_REGION_TABLE
+{
+    int count;
+    TWN_REGION_ENTRY entries[1];
+};
 
 #include "ui_2d.h"
 #include "ui_manager.h"
@@ -120,11 +140,11 @@ extern dword g_frameImages[32][8];
 extern dword g_decorImages[10][8];
 extern UI_WINDOW_BASE *g_screenWindows[32];
 extern dword g_regionFlags;
-extern dword g_regionEntry;
-extern void *g_tradeWindow;
-extern void *g_shipyardWindow;
+extern TWN_REGION_ENTRY *g_regionEntry;
+extern TWN_TRADE *g_tradeWindow;
+extern TWN_SHIPYARD *g_shipyardWindow;
 extern PLAYER *g_playerShip;
-extern void *g_selectedShip;
+extern PLAYER *g_selectedShip;
 extern int *g_shipRankNumPtr;
 extern dword g_unk_1F550;
 extern char g_emptyPathDir[4];
@@ -135,10 +155,10 @@ extern char g_emptyGoodsPrefix[4];
 extern char g_emptyTitleText[4];
 extern char g_emptyShipNameText[4];
 extern char g_emptyShopNameText[4];
-extern dword g_twn2dDispatch;
-extern dword g_twn2dApi;
-extern dword g_twn2dApi2d;
-extern dword g_twn2dSound;
+extern VAPI_DISPATCH_OBJECT *g_twn2dDispatch;
+extern VAPI *g_twn2dApi;
+extern API2D *g_twn2dApi2d;
+extern SOUND_API *g_twn2dSound;
 extern byte g_blendShift[4];
 extern char g_surfacePathCache[0x400][128];
 
@@ -159,7 +179,7 @@ extern char g_emptyBuyText[4];
 extern char g_emptyHullSumText[4];
 extern char g_emptyRigSumText[4];
 extern char g_minusSign[4];
-extern void *g_fleetShips[8];
+extern PLAYER *g_fleetShips[8];
 
 extern char g_pathPrefix[4096];
 

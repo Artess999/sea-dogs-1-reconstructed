@@ -227,7 +227,6 @@ int __fastcall TWN_CreateText(const char *app, const char *key, int surface, int
     const char *found;
     const char *rest;
     CEdit *panel;
-    UI_TEXT_PANEL_STATE *state;
 
     layout = g_townPath->GetKey(app, key);
     if (!strlen(layout))
@@ -306,9 +305,8 @@ int __fastcall TWN_CreateText(const char *app, const char *key, int surface, int
         TWN_BlitRect(surface, (int)g_transparentOverlay, &rc, 1);
 
     panel = r2d->CreateTextPanel(tag, &rc, g_townFont, fontName, fontSize, surface, (UI_NOTIFY)callback, (dword)owner);
-    state = reinterpret_cast<UI_TEXT_PANEL_STATE *>(panel);
-    state->shadowColor = (dword)color2;
-    state->color = (dword)color;
+    panel->m_shadowColor = (dword)color2;
+    panel->m_color = (dword)color;
     return (int)panel;
 }
 
@@ -490,7 +488,6 @@ int __fastcall TWN_CreateButton(const char *app, const char *key, int surface, i
     int count;
     int i;
     CButton *widget;
-    UI_BUTTON_STATE *buttonState;
     UI_FORMAT_BLOCK *formatDesc;
 
     if (!slot)
@@ -674,11 +671,10 @@ int __fastcall TWN_CreateButton(const char *app, const char *key, int surface, i
 
     widget = r2d->CreateButton(id, &rc, style, widgetFlags, (UI_NOTIFY)callback, (dword)owner);
     formatDesc->widget = widget;
-    buttonState = reinterpret_cast<UI_BUTTON_STATE *>(widget);
     for (i = 0; i < 4; ++i)
     {
-        buttonState->surfaces[i] = formatDesc->surfaces[i];
-        buttonState->colors[i] = (dword)colors[i];
+        widget->m_btnSurfaces[i] = formatDesc->surfaces[i];
+        widget->m_btnColors[i] = (dword)colors[i];
     }
 
     g_townFont->m_hasAvg = 0;

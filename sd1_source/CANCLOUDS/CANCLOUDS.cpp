@@ -19,13 +19,13 @@ BOOL CANCLOUDS::Init(void *api)
     if (!api)
         return 0;
 
-    m_renderer = (SERVICE *)((VAPI *)m_api)->GetService(((VAPI *)m_api)->GetLayerId(), 2);
+    m_renderer = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
     if (!m_renderer)
         return 0;
 
-    long id = ((VAPI *)m_api)->FindEntityByName("coordinator", "coordinator");
+    long id = m_api->FindEntityByName("coordinator", "coordinator");
     if (id >= 0)
-        m_node = (COORDINATOR *)((VAPI *)m_api)->GetEntity(id);
+        m_node = (COORDINATOR *)m_api->GetEntity(id);
 
     long texture = g_texture;
     m_flags = 1;

@@ -174,15 +174,15 @@ long MenuEntity::Execute(dword delta)
 {
     if (!g_gameObject)
     {
-        g_gameObject = reinterpret_cast<void *>(
+        g_gameObject = reinterpret_cast<PLAYER *>(
             VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, MSG_CORE_GET_PLAYER, 5, 0, 0));
         if (!g_gameObject)
             return 0;
 
         g_defaultFaceImage = (dword)LoadImageCached("face0.tga", "FACES\\");
 
-        PLAYER *player = reinterpret_cast<PLAYER *>(g_gameObject);
-        g_playerItems = reinterpret_cast<dword>(&player->m_profile.m_items[0]);
+        PLAYER *player = g_gameObject;
+        g_playerItems = &player->m_profile.m_items[0];
         strcpy(g_strJonhGorynuch, player->m_profile.m_title);
         g_playerExperience = (dword)player->m_profile.m_experience;
     }

@@ -52,10 +52,10 @@ BOOL SHIP::Init(void *apiPtr)
     if (!m_soundService)
         return 0;
 
-    void *dispatch = m_api->GetCoreInterface(-1);
+    VAPI *dispatch = (VAPI *)m_api->GetCoreInterface(-1);
     if (!dispatch)
         return 0;
-    m_controls = (KEY_TABLE *)((VAPI *)dispatch)->Send_Message(MSG_CORE_GET_CONTROLS, 0, 0, (char *)g_controlsBuffer);
+    m_controls = (KEY_TABLE *)dispatch->Send_Message(MSG_CORE_GET_CONTROLS, 0, 0, (char *)g_controlsBuffer);
 
     m_state.m_speed = CVECTOR(0.0f);
     m_state.m_angSpeed = CVECTOR(0.0f);
@@ -91,8 +91,8 @@ BOOL SHIP::Init(void *apiPtr)
 
     m_alphablenderHandle = m_api->FindEntityByName("alphablender", 0);
 
-    void *mainDispatch = m_api->GetCoreInterface(-1);
-    m_mainPlayer = (PLAYER *)((VAPI *)mainDispatch)->Send_Message(MSG_CORE_GET_PLAYER, 0, -1, 0);
+    VAPI *mainDispatch = (VAPI *)m_api->GetCoreInterface(-1);
+    m_mainPlayer = (PLAYER *)mainDispatch->Send_Message(MSG_CORE_GET_PLAYER, 0, -1, 0);
 
     m_explosionHandle = m_api->FindEntityByName("explosion_x", 0);
     if (m_explosionHandle == -1)
@@ -663,10 +663,10 @@ bool SHIP::CriticalHit(PLAYER *iam, PLAYER *enemy, CVECTOR pnt)
             {
                 if (m_entries[entrySlot].m_entityId != -1 && m_entries[entrySlot].m_type == SHIP_DEF_TYPE_MODEL)
                 {
-                    GAME_ENTITY *src = (GAME_ENTITY *)(dword)m_api->GetEntity((dword)m_entries[entrySlot].m_entityId);
+                    GAME_ENTITY *src = (GAME_ENTITY *)m_api->GetEntity((dword)m_entries[entrySlot].m_entityId);
                     if (src->m_flags & 8)
                     {
-                        tgt = (GAME_ENTITY *)(dword)m_api->GetEntity(m_api->CreateEntityDefault("fall", 2, 0));
+                        tgt = (GAME_ENTITY *)m_api->GetEntity(m_api->CreateEntityDefault("fall", 2, 0));
                         if (!tgt)
                             break;
 
@@ -701,8 +701,7 @@ bool SHIP::CriticalHit(PLAYER *iam, PLAYER *enemy, CVECTOR pnt)
                 if (m_entries[entrySlot].m_entityId != -1 && m_entries[entrySlot].m_type == SHIP_DEF_TYPE_MODEL
                     && m_entries[entrySlot].m_subtype == SHIP_MODEL_SUBTYPE_RIGGING)
                 {
-                    GAME_ENTITY *entity =
-                        (GAME_ENTITY *)(dword)m_api->GetEntity((dword)m_entries[entrySlot].m_entityId);
+                    GAME_ENTITY *entity = (GAME_ENTITY *)m_api->GetEntity((dword)m_entries[entrySlot].m_entityId);
                     if (entity)
                     {
                         m_api->Send_Message(MSG_ALPHABLENDER_DELETE_ITEM_BY_GEO, (dword)m_alphablenderHandle, 0,
@@ -798,7 +797,7 @@ void SHIP::HitEffect(float x, float y, float z, char flag)
             return;
     }
 
-    GAME_ENTITY *model = (GAME_ENTITY *)(dword)m_api->GetEntity((dword)m_modelId);
+    GAME_ENTITY *model = (GAME_ENTITY *)m_api->GetEntity((dword)m_modelId);
     dword modelHandle = model->m_handle;
 
     float dy = y - model->m_matrix.m31;

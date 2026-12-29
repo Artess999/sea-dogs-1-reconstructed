@@ -21,7 +21,7 @@ public:
     virtual ~CAM_TWN()
     {
         m_active = 0;
-        ((VAPI *)m_api)->SetWatcher(0, m_id, 0);
+        m_api->SetWatcher(0, m_id, 0);
     }
 
     virtual BOOL Init(void *_API);

@@ -26,6 +26,8 @@ struct UI_FORMAT
     dword color;
 };
 
+class CButton;
+
 struct UI_FORMAT_BLOCK
 {
     union
@@ -46,22 +48,7 @@ struct UI_FORMAT_BLOCK
     int type;
     int surfaces[4];
     byte unk_1A4[0x28];
-    void *widget;
-};
-
-struct UI_TEXT_PANEL_STATE
-{
-    byte pad_000[0x2C];
-    dword color;
-    dword shadowColor;
-};
-
-struct UI_BUTTON_STATE
-{
-    byte pad_000[0x34];
-    dword colors[4];
-    byte pad_044[0x10];
-    int surfaces[4];
+    CButton *widget;
 };
 
 struct UI_EDITBOX_LAYOUT

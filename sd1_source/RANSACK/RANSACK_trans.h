@@ -6,11 +6,6 @@
 #include "RANSACK_win.h"
 #include "RANSACK_uifw.h"
 
-struct RANSACK_TRANSFER_INT_OVERLAY
-{
-    int m_value;
-};
-
 class RansackTransfer : public UI_WINDOW_BASE
 {
 public:

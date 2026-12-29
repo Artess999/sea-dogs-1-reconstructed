@@ -16,8 +16,8 @@ void __fastcall TwnTradeButtonNotify(CButton *button, TWN_TRADE *trade)
     button->m_dragStep = 0;
     button->m_result = 0;
 
-    TWN_BlitImage(trade->m_screenSurface, reinterpret_cast<UI_BUTTON_STATE *>(button)->surfaces[button->m_state],
-                  button->m_rect.left, button->m_rect.top, 1);
+    TWN_BlitImage(trade->m_screenSurface, button->m_btnSurfaces[button->m_state], button->m_rect.left,
+                  button->m_rect.top, 1);
 
     if (button->m_state == 1)
     {
@@ -81,35 +81,35 @@ void __fastcall TwnTradeButtonNotify(CButton *button, TWN_TRADE *trade)
         case 9:
             --trade->m_fleetShipIndex;
             g_selectedShip = g_fleetShips[trade->m_fleetShipIndex];
-            g_shipIndex = TWN_FindShipIndex(reinterpret_cast<PLAYER *>(g_selectedShip));
+            g_shipIndex = TWN_FindShipIndex(g_selectedShip);
             if (trade->m_fleetShipIndex == 0)
                 button->SetEnabled(0);
             TWN_SwitchScreen(1);
-            static_cast<CButton *>(trade->m_slotNextShip.widget)->SetEnabled(1);
+            trade->m_slotNextShip.widget->SetEnabled(1);
             break;
         case 10:
             ++trade->m_fleetShipIndex;
             g_selectedShip = g_fleetShips[trade->m_fleetShipIndex];
-            g_shipIndex = TWN_FindShipIndex(reinterpret_cast<PLAYER *>(g_selectedShip));
+            g_shipIndex = TWN_FindShipIndex(g_selectedShip);
             TWN_SwitchScreen(1);
             if (trade->m_fleetShipIndex >= static_cast<int>(g_fleetCount) - 1)
                 button->SetEnabled(0);
-            static_cast<CButton *>(trade->m_slotPrevShip.widget)->SetEnabled(1);
+            trade->m_slotPrevShip.widget->SetEnabled(1);
             break;
         case 1:
             if (trade->m_tradeMode < 0)
             {
-                static_cast<CButton *>(trade->m_slotBuy.widget)->SetEnabled(0);
-                static_cast<CButton *>(trade->m_slotBCancel.widget)->SetEnabled(1);
-                static_cast<CButton *>(trade->m_slotAll.widget)->SetEnabled(1);
+                trade->m_slotBuy.widget->SetEnabled(0);
+                trade->m_slotBCancel.widget->SetEnabled(1);
+                trade->m_slotAll.widget->SetEnabled(1);
                 trade->m_tradeMode = 1;
                 trade->ResetTradeMode(1);
             }
             else
             {
-                static_cast<CButton *>(trade->m_slotBCancel.widget)->SetEnabled(0);
-                static_cast<CButton *>(trade->m_slotBuy.widget)->SetEnabled(1);
-                static_cast<CButton *>(trade->m_slotAll.widget)->SetEnabled(0);
+                trade->m_slotBCancel.widget->SetEnabled(0);
+                trade->m_slotBuy.widget->SetEnabled(1);
+                trade->m_slotAll.widget->SetEnabled(0);
                 trade->m_tradeMode = -1;
                 trade->DrawRowAdjust(trade->m_selectedRow, trade->m_quantity);
                 TradeSelectedShip()->m_ship.m_goods[trade->m_selectedRow] -= trade->m_quantity;
@@ -125,17 +125,17 @@ void __fastcall TwnTradeButtonNotify(CButton *button, TWN_TRADE *trade)
         case 2:
             if (trade->m_tradeMode < 0)
             {
-                static_cast<CButton *>(trade->m_slotSell.widget)->SetEnabled(0);
-                static_cast<CButton *>(trade->m_slotAll.widget)->SetEnabled(1);
-                static_cast<CButton *>(trade->m_slotSCancel.widget)->SetEnabled(1);
+                trade->m_slotSell.widget->SetEnabled(0);
+                trade->m_slotAll.widget->SetEnabled(1);
+                trade->m_slotSCancel.widget->SetEnabled(1);
                 trade->m_tradeMode = 0;
                 trade->ResetTradeMode(1);
             }
             else
             {
-                static_cast<CButton *>(trade->m_slotSCancel.widget)->SetEnabled(0);
-                static_cast<CButton *>(trade->m_slotSell.widget)->SetEnabled(1);
-                static_cast<CButton *>(trade->m_slotAll.widget)->SetEnabled(0);
+                trade->m_slotSCancel.widget->SetEnabled(0);
+                trade->m_slotSell.widget->SetEnabled(1);
+                trade->m_slotAll.widget->SetEnabled(0);
                 trade->m_tradeMode = -1;
                 trade->DrawRowAdjust(trade->m_selectedRow, trade->m_quantity);
                 TradeSelectedShip()->m_ship.m_goods[trade->m_selectedRow] += trade->m_quantity;
@@ -149,9 +149,9 @@ void __fastcall TwnTradeButtonNotify(CButton *button, TWN_TRADE *trade)
             }
             break;
         case 3:
-            static_cast<CButton *>(trade->m_slotAll.widget)->SetEnabled(0);
-            static_cast<CButton *>(trade->m_slotSCancel.widget)->SetEnabled(0);
-            static_cast<CButton *>(trade->m_slotSell.widget)->SetEnabled(1);
+            trade->m_slotAll.widget->SetEnabled(0);
+            trade->m_slotSCancel.widget->SetEnabled(0);
+            trade->m_slotSell.widget->SetEnabled(1);
             trade->m_tradeMode = -1;
             trade->ResetTradeMode(0);
             trade->DrawRowAdjust(trade->m_selectedRow, 0);
@@ -160,9 +160,9 @@ void __fastcall TwnTradeButtonNotify(CButton *button, TWN_TRADE *trade)
             trade->ChangeQuantity(5000);
             break;
         case 4:
-            static_cast<CButton *>(trade->m_slotAll.widget)->SetEnabled(0);
-            static_cast<CButton *>(trade->m_slotBCancel.widget)->SetEnabled(0);
-            static_cast<CButton *>(trade->m_slotBuy.widget)->SetEnabled(1);
+            trade->m_slotAll.widget->SetEnabled(0);
+            trade->m_slotBCancel.widget->SetEnabled(0);
+            trade->m_slotBuy.widget->SetEnabled(1);
             trade->m_tradeMode = -1;
             trade->ResetTradeMode(0);
             trade->DrawRowAdjust(trade->m_selectedRow, 0);
@@ -188,8 +188,8 @@ void __fastcall TwnTradeTextDraw(CEdit *panel, TWN_TRADE *trade)
     TWN_BlitScaled(trade->m_screenSurface, trade->m_backgroundSurface, &panel->m_rect, 0, 0, 0);
     if (panel->m_tag == 1234)
     {
-        static_cast<CButton *>(trade->m_slotPrevShip.widget)->Update();
-        static_cast<CButton *>(trade->m_slotNextShip.widget)->Update();
+        trade->m_slotPrevShip.widget->Update();
+        trade->m_slotNextShip.widget->Update();
     }
 
     int lineCount = panel->m_lineCount;

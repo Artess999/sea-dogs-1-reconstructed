@@ -11,25 +11,6 @@ struct MENU_RESOLUTION_PRESET
     char name[16];
 };
 
-struct MENU_OPTION_SLOT_VIEW
-{
-    char m_text[0x80];
-    char m_text1[0x100];
-    int m_x;
-    int m_y;
-    int unk_188[2];
-    int m_type;
-    int m_surfaces[4];
-    dword unk_1A4[6];
-    RECT m_sliderRect;
-    CButton *m_widget;
-};
-
-inline MENU_OPTION_SLOT_VIEW *OptionsSlotView(MENU_UI_SLOT *slot)
-{
-    return reinterpret_cast<MENU_OPTION_SLOT_VIEW *>(slot);
-}
-
 extern ENGINE_CONFIG g_optionSettings;
 extern ENGINE_CONFIG g_optionBackupSettings;
 extern char g_soundSliderLabel[4];

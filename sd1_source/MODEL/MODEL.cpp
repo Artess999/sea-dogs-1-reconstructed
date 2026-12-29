@@ -56,11 +56,11 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
 
 BOOL MODEL::Init(void *api)
 {
-    m_api = api;
+    m_api = (VAPI *)api;
     if (!api)
         return 0;
 
-    if (!(m_service = (SERVICE *)((VAPI *)m_api)->GetService(((VAPI *)m_api)->GetLayerId(), 2)))
+    if (!(m_service = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2)))
         return 0;
 
     m_flags |= 0x18;
@@ -83,14 +83,12 @@ long MODEL::ProcessMessage(LPBYTE pData)
 
             if (m_handle >= 0)
             {
-                ((VAPI *)m_api)->ReleaseGeometryRecord(m_handle);
+                m_api->ReleaseGeometryRecord(m_handle);
                 m_handle = -1;
                 m_flags &= ~2;
             }
 
-            if ((m_handle =
-                     ((VAPI *)m_api)->LoadResourceByName(VAPI_RESOURCE_TYPE_GEOMETRY, (const char *)cursor.words))
-                >= 0)
+            if ((m_handle = m_api->LoadResourceByName(VAPI_RESOURCE_TYPE_GEOMETRY, (const char *)cursor.words)) >= 0)
             {
                 m_flags |= 2;
                 m_radius = m_service->GetBounds(m_handle, m_boundsB.v, m_boundsA.v);
@@ -117,7 +115,7 @@ long MODEL::ProcessMessage(LPBYTE pData)
             if (m_linkId < 0)
                 return 0;
 
-            Entity *targetEntity = (Entity *)((VAPI *)m_api)->GetEntity(m_linkId);
+            Entity *targetEntity = (Entity *)m_api->GetEntity(m_linkId);
             if (!targetEntity)
                 return 0;
 
@@ -132,6 +130,6 @@ long MODEL::ProcessMessage(LPBYTE pData)
 
 dword MODEL::CreateState(dword state, dword mode)
 {
-    m_api = (void *)state;
+    m_api = (VAPI *)state;
     return 0;
 }

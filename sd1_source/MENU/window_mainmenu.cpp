@@ -87,8 +87,8 @@ void MainMenuWindow::Show()
     }
     DrawImageAt(m_screenSurface, m_backgroundSurface, 0, 0, 0);
     int state = VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, MSG_CORE_IS_GAME_ACTIVE, 5, 0, 0) ? 0 : 3;
-    ((CButton *)m_buttonSlots[3].m_widget)->SetState(state);
-    ((CButton *)m_buttonSlots[2].m_widget)->SetState(state);
+    m_buttonSlots[3].m_widget->SetState(state);
+    m_buttonSlots[2].m_widget->SetState(state);
     m_ui2d->SetModal(0);
     m_ui2d->Reset();
     m_redraw = 1;
@@ -117,7 +117,7 @@ BOOL MainMenuWindow::OnNotify(void *p)
     if (head.type == MSG_ENGINE_DEACTIVATE_INTERFACE)
     {
         int state = VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, MSG_CORE_IS_GAME_ACTIVE, 5, 0, 0) ? 0 : 3;
-        ((CButton *)m_buttonSlots[3].m_widget)->SetState(state);
+        m_buttonSlots[3].m_widget->SetState(state);
     }
     return 1;
 }
@@ -140,37 +140,37 @@ int MainMenuWindow::Input(int msg, int wParam, int lParam)
 
             case VK_UP:
                 if (m_currentButton >= 0)
-                    ((CButton *)m_buttonSlots[m_currentButton].m_widget)->m_state = 0;
+                    m_buttonSlots[m_currentButton].m_widget->m_state = 0;
                 do
                 {
                     --m_currentButton;
                     if (m_currentButton < 0)
                         m_currentButton = 6;
-                } while (!((CButton *)m_buttonSlots[m_currentButton].m_widget)->m_enabled
-                         || ((CButton *)m_buttonSlots[m_currentButton].m_widget)->m_state == 3);
+                } while (!m_buttonSlots[m_currentButton].m_widget->m_enabled
+                         || m_buttonSlots[m_currentButton].m_widget->m_state == 3);
                 m_refresh = 1;
-                ((CButton *)m_buttonSlots[m_currentButton].m_widget)->m_state = 1;
+                m_buttonSlots[m_currentButton].m_widget->m_state = 1;
                 break;
 
             case VK_DOWN:
                 if (m_currentButton >= 0)
-                    ((CButton *)m_buttonSlots[m_currentButton].m_widget)->m_state = 0;
+                    m_buttonSlots[m_currentButton].m_widget->m_state = 0;
                 do
                 {
                     ++m_currentButton;
                     if (m_currentButton >= 7)
                         m_currentButton = 0;
-                } while (!((CButton *)m_buttonSlots[m_currentButton].m_widget)->m_enabled
-                         || ((CButton *)m_buttonSlots[m_currentButton].m_widget)->m_state == 3);
-                ((CButton *)m_buttonSlots[m_currentButton].m_widget)->m_state = 1;
+                } while (!m_buttonSlots[m_currentButton].m_widget->m_enabled
+                         || m_buttonSlots[m_currentButton].m_widget->m_state == 3);
+                m_buttonSlots[m_currentButton].m_widget->m_state = 1;
                 m_refresh = 1;
                 break;
 
             case VK_RETURN:
                 if (m_currentButton >= 0)
                 {
-                    ((CButton *)m_buttonSlots[m_currentButton].m_widget)->m_result = 1;
-                    ((CButton *)m_buttonSlots[m_currentButton].m_widget)->Update();
+                    m_buttonSlots[m_currentButton].m_widget->m_result = 1;
+                    m_buttonSlots[m_currentButton].m_widget->Update();
                 }
                 break;
 
@@ -197,7 +197,7 @@ void __fastcall MainMenuButtonNotify(CButton *button, MainMenuWindow *window)
             window->m_currentButton = button->m_id;
             if (previous >= 0)
             {
-                CButton *oldButton = (CButton *)window->m_buttonSlots[previous].m_widget;
+                CButton *oldButton = window->m_buttonSlots[previous].m_widget;
                 if (oldButton->m_state == 1)
                     oldButton->m_state = 0;
                 oldButton->Update();
@@ -240,13 +240,11 @@ void __fastcall MainMenuButtonNotify(CButton *button, MainMenuWindow *window)
                     CopyFileA(g_strResourceIniMapparamBackup, g_strResourceIniMapparamIniTarget, 0);
                     if (g_gameObject)
                     {
-                        reinterpret_cast<PLAYER *>(g_gameObject)->m_ship.m_hullCur =
-                            reinterpret_cast<PLAYER *>(g_gameObject)->m_ship.m_hullMax;
-                        reinterpret_cast<PLAYER *>(g_gameObject)->m_ship.m_hullRatio = 1.0f;
-                        reinterpret_cast<PLAYER *>(g_gameObject)->m_ship.m_crewCur =
-                            reinterpret_cast<PLAYER *>(g_gameObject)->m_ship.m_crewMax;
-                        reinterpret_cast<PLAYER *>(g_gameObject)->m_ship.m_crewRatio = 1.0f;
-                        memset(&reinterpret_cast<PLAYER *>(g_gameObject)->m_rig, 0, 0x50);
+                        g_gameObject->m_ship.m_hullCur = g_gameObject->m_ship.m_hullMax;
+                        g_gameObject->m_ship.m_hullRatio = 1.0f;
+                        g_gameObject->m_ship.m_crewCur = g_gameObject->m_ship.m_crewMax;
+                        g_gameObject->m_ship.m_crewRatio = 1.0f;
+                        memset(&g_gameObject->m_rig, 0, 0x50);
                     }
                     VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, MSG_CORE_START_NEW_GAME, 5, 0, 0);
                 }
@@ -292,13 +290,11 @@ void __fastcall MainMenuConfirmNotify(int data, int button)
                 CopyFileA(g_strResourceIniMapparamBackup, g_strResourceIniMapparamIniTarget, 0);
                 if (g_gameObject)
                 {
-                    reinterpret_cast<PLAYER *>(g_gameObject)->m_ship.m_hullCur =
-                        reinterpret_cast<PLAYER *>(g_gameObject)->m_ship.m_hullMax;
-                    reinterpret_cast<PLAYER *>(g_gameObject)->m_ship.m_hullRatio = 1.0f;
-                    reinterpret_cast<PLAYER *>(g_gameObject)->m_ship.m_crewCur =
-                        reinterpret_cast<PLAYER *>(g_gameObject)->m_ship.m_crewMax;
-                    reinterpret_cast<PLAYER *>(g_gameObject)->m_ship.m_crewRatio = 1.0f;
-                    memset(&reinterpret_cast<PLAYER *>(g_gameObject)->m_rig, 0, 0x50);
+                    g_gameObject->m_ship.m_hullCur = g_gameObject->m_ship.m_hullMax;
+                    g_gameObject->m_ship.m_hullRatio = 1.0f;
+                    g_gameObject->m_ship.m_crewCur = g_gameObject->m_ship.m_crewMax;
+                    g_gameObject->m_ship.m_crewRatio = 1.0f;
+                    memset(&g_gameObject->m_rig, 0, 0x50);
                 }
                 VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, MSG_CORE_START_NEW_GAME, 5, 0, 0);
             }

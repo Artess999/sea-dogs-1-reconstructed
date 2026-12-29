@@ -78,11 +78,11 @@ BOOL FIREPLACE2::Init(void *api)
     if (!api)
         return 0;
 
-    m_renderer = (SERVICE *)((VAPI *)m_api)->GetService(((VAPI *)m_api)->GetLayerId(), 2);
+    m_renderer = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
     if (!m_renderer)
         return 0;
 
-    m_soundService = (SOUND_API *)((VAPI *)m_api)->GetService(((VAPI *)m_api)->GetLayerId(), 3);
+    m_soundService = (SOUND_API *)m_api->GetService(m_api->GetLayerId(), 3);
     if (!m_soundService)
         return 0;
 

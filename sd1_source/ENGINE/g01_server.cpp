@@ -373,7 +373,7 @@ int SERVER::Execute()
             throw;
         }
 
-        SERVER *owner = reinterpret_cast<SERVER *>(this);
+        SERVER *owner = this;
         owner->Realize();
         owner->ProcessSystemMessages();
         owner->ProcessMessages();

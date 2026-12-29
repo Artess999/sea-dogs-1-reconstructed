@@ -58,11 +58,11 @@ __declspec(dllexport) Entity *CreateEntity()
 
 BOOL FAKEL::Init(void *api)
 {
-    m_api = api;
+    m_api = (VAPI *)api;
     if (!api)
         return 0;
 
-    m_service = (SERVICE *)((VAPI *)m_api)->GetService(((VAPI *)m_api)->GetLayerId(), 2);
+    m_service = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
     if (!m_service)
         return 0;
 

@@ -169,7 +169,7 @@ long WS_SPIN::ProcessMessage(LPBYTE pData)
 
             if ((m_flags & 0x1000) && m_notifyOwner && (long)m_edit <= 0)
             {
-                m_edit = (long)((VAPI *)m_notifyOwner)->CreateEntityDefault("ws_editstring", 0x80, 0);
+                m_edit = (long)m_notifyOwner->CreateEntityDefault("ws_editstring", 0x80, 0);
             }
 
             if ((long)m_edit > 0)
@@ -194,7 +194,7 @@ long WS_SPIN::ProcessMessage(LPBYTE pData)
 
         case MSG_XWINDOWS_SET_NOTIFY_TARGET:
             m_notifyId = cursor.words[0];
-            m_notifyOwner = cursor.pointers[1];
+            m_notifyOwner = (VAPI *)cursor.pointers[1];
             return 0;
 
         case MSG_XWINDOWS_NOTIFY_ACTION:

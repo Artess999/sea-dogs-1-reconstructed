@@ -16,7 +16,7 @@ public:
     virtual long ProcessMessage(LPBYTE pData);
     virtual dword CreateState(dword state, dword mode);
 
-    void *m_api;
+    VAPI *m_api;
     SERVICE *m_service;
 };
 

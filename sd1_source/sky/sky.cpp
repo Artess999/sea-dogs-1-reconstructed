@@ -18,7 +18,7 @@ BOOL SKY::Init(void *api)
     if (!api)
         return 0;
 
-    m_service = (SERVICE *)((VAPI *)m_api)->GetService(((VAPI *)m_api)->GetLayerId(), 2);
+    m_service = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
     if (!m_service)
         return 0;
 
@@ -104,7 +104,7 @@ long SKY::Realize(dword, long)
     m_service->GetRenderState(RENDER_STATE_ZFUNC, (dword)viewBuffer.d);
 
     CVECTOR camPos;
-    ENGINE_CAMERA_RECORD *view = (ENGINE_CAMERA_RECORD *)((VAPI *)m_api)->GetCamera(0);
+    ENGINE_CAMERA_RECORD *view = (ENGINE_CAMERA_RECORD *)m_api->GetCamera(0);
     if (view)
     {
         memcpy(&camPos, &view->m_vecA, sizeof(camPos));

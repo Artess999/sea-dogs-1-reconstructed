@@ -8,17 +8,17 @@
 
 static PLAYER *TradePlayerShip()
 {
-    return reinterpret_cast<PLAYER *>(g_playerShip);
+    return g_playerShip;
 }
 
 static PLAYER *TradeSelectedShip()
 {
-    return reinterpret_cast<PLAYER *>(g_selectedShip);
+    return g_selectedShip;
 }
 
-static TWN_TRADE_REGION_VIEW *TradeRegionStock()
+static TWN_REGION_ENTRY *TradeRegionStock()
 {
-    return reinterpret_cast<TWN_TRADE_REGION_VIEW *>(g_regionEntry);
+    return g_regionEntry;
 }
 
 static int *TradeGoldPtr()
@@ -33,13 +33,12 @@ static const char *TradeGameLanguage()
 
 static void PlayTradeSound(const char *name)
 {
-    reinterpret_cast<SOUND_API *>(g_soundApi)->PlaySoundByName(name, 0, 0);
+    g_soundApi->PlaySoundByName(name, 0, 0);
 }
 
 static void ClearTradeButtonSurfaces(CButton *button)
 {
-    UI_BUTTON_STATE *state = reinterpret_cast<UI_BUTTON_STATE *>(button);
-    memset(state->surfaces, 0xFF, sizeof(state->surfaces));
+    memset(button->m_btnSurfaces, 0xFF, sizeof(button->m_btnSurfaces));
 }
 
 #endif

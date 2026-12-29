@@ -222,11 +222,11 @@ int LoadGameWindow::MouseMove(int delta)
 {
     POINT point;
     GetMenuCursorPos(&point);
-    ((CButton *)m_buttonSlots[4].m_widget)->SetEnabledState(m_count > 0);
-    ((CButton *)m_buttonSlots[1].m_widget)->SetEnabledState(m_count > 0);
-    ((CButton *)m_buttonSlots[2].m_widget)->SetEnabledState(m_scrollBox->m_scrollPos > 0);
-    ((CButton *)m_buttonSlots[3].m_widget)
-        ->SetEnabledState(m_scrollBox->m_scrollPos < m_scrollBox->m_scrollMax - m_scrollBox->m_pageSize);
+    m_buttonSlots[4].m_widget->SetEnabledState(m_count > 0);
+    m_buttonSlots[1].m_widget->SetEnabledState(m_count > 0);
+    m_buttonSlots[2].m_widget->SetEnabledState(m_scrollBox->m_scrollPos > 0);
+    m_buttonSlots[3].m_widget->SetEnabledState(m_scrollBox->m_scrollPos
+                                               < m_scrollBox->m_scrollMax - m_scrollBox->m_pageSize);
     m_ui2d->ProcessEvent(&point, 275, delta, 0);
     return 1;
 }

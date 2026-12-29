@@ -119,7 +119,7 @@ public:
     RECT m_rect;
     RECT m_texRect;
     RECT m_srcRect;
-    void *m_owner;
+    PLAYER *m_owner;
     SQC_ICON_BAR m_bars[3];
     dword m_state;
 };

@@ -60,14 +60,13 @@ void RansackShipExchange::Create()
                                             (int)RansackShipExchangeEditNotify, (int)this, m_ui2d);
 
     RansackCreateButton("Transfer", "lb_Exit", m_backgroundSurface, 0, 0, 15, (int)RansackShipExchangeButtonNotify,
-                        (int)this, reinterpret_cast<char *>(&m_buttonSlots[0]), m_ui2d);
+                        (int)this, &m_buttonSlots[0], m_ui2d);
     RansackCreateButton("Transfer", "lb_Goods", m_backgroundSurface, 2, 0, 15, (int)RansackShipExchangeButtonNotify,
-                        (int)this, reinterpret_cast<char *>(&m_buttonSlots[2]), m_ui2d);
+                        (int)this, &m_buttonSlots[2], m_ui2d);
     RansackCreateButton("ShipExchange", "lb_ChangeShip", m_backgroundSurface, 3, 0, 15,
-                        (int)RansackShipExchangeButtonNotify, (int)this, reinterpret_cast<char *>(&m_buttonSlots[3]),
-                        m_ui2d);
+                        (int)RansackShipExchangeButtonNotify, (int)this, &m_buttonSlots[3], m_ui2d);
 
-    RansackParseFormat("ShipExchange", "title0", m_backgroundSurface, reinterpret_cast<char *>(&m_titleDescs[0]));
+    RansackParseFormat("ShipExchange", "title0", m_backgroundSurface, &m_titleDescs[0]);
     RansackSyncLayoutRect("Common", "vignette_main", m_backgroundSurface);
     RansackSyncLayoutRect("ShipExchange", "vignette0", m_backgroundSurface);
     RansackSyncLayoutRect("ShipExchange", "vignette1", m_backgroundSurface);
@@ -76,26 +75,20 @@ void RansackShipExchange::Create()
     for (int i = 1; i < 64; ++i)
     {
         sprintf(buffer, "title%d", i);
-        if (!RansackParseFormat("ShipExchange", buffer, m_backgroundSurface,
-                                reinterpret_cast<char *>(&m_titleDescs[i])))
+        if (!RansackParseFormat("ShipExchange", buffer, m_backgroundSurface, &m_titleDescs[i]))
             break;
     }
 
     RansackCreateButton("ShipExchange", "lb_CurrentShip", m_backgroundSurface, 4, 0, 15,
-                        (int)RansackShipExchangeButtonNotify, (int)this, reinterpret_cast<char *>(&m_buttonSlots[4]),
-                        m_ui2d);
+                        (int)RansackShipExchangeButtonNotify, (int)this, &m_buttonSlots[4], m_ui2d);
     RansackCreateButton("ShipExchange", "lb_TargetShip", m_backgroundSurface, 5, 0, 15,
-                        (int)RansackShipExchangeButtonNotify, (int)this, reinterpret_cast<char *>(&m_buttonSlots[5]),
-                        m_ui2d);
+                        (int)RansackShipExchangeButtonNotify, (int)this, &m_buttonSlots[5], m_ui2d);
     RansackCreateButton("ShipExchange", "lb_TakePrize", m_backgroundSurface, 6, 0, 15,
-                        (int)RansackShipExchangeButtonNotify, (int)this, reinterpret_cast<char *>(&m_buttonSlots[6]),
-                        m_ui2d);
+                        (int)RansackShipExchangeButtonNotify, (int)this, &m_buttonSlots[6], m_ui2d);
     RansackCreateButton("ShipExchange", "lb_DescUp", m_backgroundSurface, 7, 0, 31,
-                        (int)RansackShipExchangeButtonNotify, (int)this, reinterpret_cast<char *>(&m_buttonSlots[7]),
-                        m_ui2d);
+                        (int)RansackShipExchangeButtonNotify, (int)this, &m_buttonSlots[7], m_ui2d);
     RansackCreateButton("ShipExchange", "lb_DescDown", m_backgroundSurface, 8, 0, 31,
-                        (int)RansackShipExchangeButtonNotify, (int)this, reinterpret_cast<char *>(&m_buttonSlots[8]),
-                        m_ui2d);
+                        (int)RansackShipExchangeButtonNotify, (int)this, &m_buttonSlots[8], m_ui2d);
 
     m_editCenterSType = (CEdit *)RansackCreateText("ShipExchange", "EditCenterSType", m_backgroundSurface, 0,
                                                    (int)RansackShipExchangeEditNotify, (int)this, m_ui2d);
@@ -118,32 +111,19 @@ void RansackShipExchange::Create()
     g_ransackPath->GetIntList("ShipExchange", "s_rect", (int *)&m_shipRect, 0);
     RansackScaleRect(&m_shipRect);
 
-    RansackParseFormatEx("ShipExchange", "s_type", m_backgroundSurface, reinterpret_cast<char *>(&m_statTexts[20]), 0,
-                         0, 1, 0);
-    RansackParseFormatEx("ShipExchange", "s_class", m_backgroundSurface, reinterpret_cast<char *>(&m_statTexts[0]), 0,
-                         0, 1, 0);
-    RansackParseFormatEx("ShipExchange", "s_hitpoints", m_backgroundSurface, reinterpret_cast<char *>(&m_statTexts[1]),
-                         0, 0, 1, 0);
-    RansackParseFormatEx("ShipExchange", "s_speedrate", m_backgroundSurface, reinterpret_cast<char *>(&m_statTexts[2]),
-                         0, 0, 1, 0);
-    RansackParseFormatEx("ShipExchange", "s_turnrate", m_backgroundSurface, reinterpret_cast<char *>(&m_statTexts[3]),
-                         0, 0, 1, 0);
-    RansackParseFormatEx("ShipExchange", "s_maxcrew", m_backgroundSurface, reinterpret_cast<char *>(&m_statTexts[4]), 0,
-                         0, 1, 0);
-    RansackParseFormatEx("ShipExchange", "s_mincrew", m_backgroundSurface, reinterpret_cast<char *>(&m_statTexts[5]), 0,
-                         0, 1, 0);
-    RansackParseFormatEx("ShipExchange", "s_capacity", m_backgroundSurface, reinterpret_cast<char *>(&m_statTexts[6]),
-                         0, 0, 1, 0);
-    RansackParseFormatEx("ShipExchange", "s_gunports", m_backgroundSurface, reinterpret_cast<char *>(&m_statTexts[19]),
-                         0, 0, 1, 0);
-    RansackParseFormatEx("ShipExchange", "s_weight", m_backgroundSurface, reinterpret_cast<char *>(&m_statTexts[15]), 0,
-                         0, 1, 0);
-    RansackParseFormatEx("ShipExchange", "s_Hull", m_backgroundSurface, reinterpret_cast<char *>(&m_statTexts[12]), 0,
-                         0, 1, 0);
-    RansackParseFormatEx("ShipExchange", "s_Rig", m_backgroundSurface, reinterpret_cast<char *>(&m_statTexts[13]), 0, 0,
-                         1, 0);
-    RansackParseFormatEx("ShipExchange", "s_ShipTypeName", m_backgroundSurface,
-                         reinterpret_cast<char *>(&m_statTexts[14]), 0, 0, 1, 0);
+    RansackParseFormatEx("ShipExchange", "s_type", m_backgroundSurface, &m_statTexts[20], 0, 0, 1, 0);
+    RansackParseFormatEx("ShipExchange", "s_class", m_backgroundSurface, &m_statTexts[0], 0, 0, 1, 0);
+    RansackParseFormatEx("ShipExchange", "s_hitpoints", m_backgroundSurface, &m_statTexts[1], 0, 0, 1, 0);
+    RansackParseFormatEx("ShipExchange", "s_speedrate", m_backgroundSurface, &m_statTexts[2], 0, 0, 1, 0);
+    RansackParseFormatEx("ShipExchange", "s_turnrate", m_backgroundSurface, &m_statTexts[3], 0, 0, 1, 0);
+    RansackParseFormatEx("ShipExchange", "s_maxcrew", m_backgroundSurface, &m_statTexts[4], 0, 0, 1, 0);
+    RansackParseFormatEx("ShipExchange", "s_mincrew", m_backgroundSurface, &m_statTexts[5], 0, 0, 1, 0);
+    RansackParseFormatEx("ShipExchange", "s_capacity", m_backgroundSurface, &m_statTexts[6], 0, 0, 1, 0);
+    RansackParseFormatEx("ShipExchange", "s_gunports", m_backgroundSurface, &m_statTexts[19], 0, 0, 1, 0);
+    RansackParseFormatEx("ShipExchange", "s_weight", m_backgroundSurface, &m_statTexts[15], 0, 0, 1, 0);
+    RansackParseFormatEx("ShipExchange", "s_Hull", m_backgroundSurface, &m_statTexts[12], 0, 0, 1, 0);
+    RansackParseFormatEx("ShipExchange", "s_Rig", m_backgroundSurface, &m_statTexts[13], 0, 0, 1, 0);
+    RansackParseFormatEx("ShipExchange", "s_ShipTypeName", m_backgroundSurface, &m_statTexts[14], 0, 0, 1, 0);
 
     m_shipCountPlus3 = g_worldData->m_shipCount + 3;
     g_ransackPath->ReadKey("ShipExchange", "t_gold", m_goldText);
@@ -241,12 +221,12 @@ void RansackShipExchange::Show()
     m_ui2d->Reset();
 
     m_takePrizeFlag = 0;
-    PLAYER *current = static_cast<PLAYER *>(g_ownShip);
+    PLAYER *current = g_ownShip;
     BOOL enablePrize = 1;
     if (!current->m_prizeShip)
         enablePrize = 0;
-    if (current->m_ship.m_minCrew + static_cast<PLAYER *>(g_targetShip)->m_ship.m_minCrew
-        > current->m_ship.m_crewCur + static_cast<PLAYER *>(g_targetShip)->m_ship.m_crewCur)
+    if (current->m_ship.m_minCrew + g_targetShip->m_ship.m_minCrew
+        > current->m_ship.m_crewCur + g_targetShip->m_ship.m_crewCur)
     {
         m_takePrizeFlag = 1;
     }
@@ -399,40 +379,40 @@ BOOL RansackShipExchange::OnNotify(void *message)
 
 int RansackShipExchange::SwapShips()
 {
-    int currentCount = static_cast<PLAYER *>(g_ownShip)->m_ship.m_crewCur;
-    int targetCount = static_cast<PLAYER *>(g_targetShip)->m_ship.m_crewCur;
+    int currentCount = g_ownShip->m_ship.m_crewCur;
+    int targetCount = g_targetShip->m_ship.m_crewCur;
     int remainingCurrent = currentCount;
-    if (currentCount > static_cast<PLAYER *>(g_targetShip)->m_ship.m_crewMax)
+    if (currentCount > g_targetShip->m_ship.m_crewMax)
     {
-        remainingCurrent = static_cast<PLAYER *>(g_targetShip)->m_ship.m_crewMax;
+        remainingCurrent = g_targetShip->m_ship.m_crewMax;
         targetCount += currentCount - remainingCurrent;
     }
 
-    PLAYER_SHIP_EXTRAS tempExtras = static_cast<PLAYER *>(g_ownShip)->m_shipExtras;
-    static_cast<PLAYER *>(g_ownShip)->m_shipExtras = static_cast<PLAYER *>(g_targetShip)->m_shipExtras;
-    static_cast<PLAYER *>(g_targetShip)->m_shipExtras = tempExtras;
+    PLAYER_SHIP_EXTRAS tempExtras = g_ownShip->m_shipExtras;
+    g_ownShip->m_shipExtras = g_targetShip->m_shipExtras;
+    g_targetShip->m_shipExtras = tempExtras;
 
-    PLAYER_SHIP temp4D4 = static_cast<PLAYER *>(g_ownShip)->m_ship;
-    static_cast<PLAYER *>(g_ownShip)->m_ship = static_cast<PLAYER *>(g_targetShip)->m_ship;
-    static_cast<PLAYER *>(g_targetShip)->m_ship = temp4D4;
+    PLAYER_SHIP temp4D4 = g_ownShip->m_ship;
+    g_ownShip->m_ship = g_targetShip->m_ship;
+    g_targetShip->m_ship = temp4D4;
 
-    int oldOwnNode = static_cast<PLAYER *>(g_ownShip)->m_profile.m_nodeHandle;
-    int oldTargetNode = static_cast<PLAYER *>(g_targetShip)->m_profile.m_nodeHandle;
-    static_cast<PLAYER *>(g_ownShip)->m_profile.m_nodeHandle = oldTargetNode;
-    static_cast<PLAYER *>(g_targetShip)->m_profile.m_nodeHandle = oldOwnNode;
+    int oldOwnNode = g_ownShip->m_profile.m_nodeHandle;
+    int oldTargetNode = g_targetShip->m_profile.m_nodeHandle;
+    g_ownShip->m_profile.m_nodeHandle = oldTargetNode;
+    g_targetShip->m_profile.m_nodeHandle = oldOwnNode;
 
-    int oldTargetId = static_cast<PLAYER *>(g_ownShip)->m_profile.m_nodeHandle;
+    int oldTargetId = g_ownShip->m_profile.m_nodeHandle;
     SHIP *targetObject = reinterpret_cast<SHIP *>(m_host->GetEntity(oldTargetId));
-    int oldOwnId = static_cast<PLAYER *>(g_targetShip)->m_profile.m_nodeHandle;
+    int oldOwnId = g_targetShip->m_profile.m_nodeHandle;
     m_host->GetEntity(oldOwnId);
 
-    PLAYER_RIG_DATA temp7EC = static_cast<PLAYER *>(g_ownShip)->m_rig;
-    static_cast<PLAYER *>(g_ownShip)->m_rig = static_cast<PLAYER *>(g_targetShip)->m_rig;
-    static_cast<PLAYER *>(g_targetShip)->m_rig = temp7EC;
+    PLAYER_RIG_DATA temp7EC = g_ownShip->m_rig;
+    g_ownShip->m_rig = g_targetShip->m_rig;
+    g_targetShip->m_rig = temp7EC;
 
     int count = 0;
     int i;
-    int ownNode = static_cast<PLAYER *>(g_ownShip)->m_profile.m_nodeHandle;
+    int ownNode = g_ownShip->m_profile.m_nodeHandle;
     int *ids = reinterpret_cast<int *>(m_host->BuildChainList(ownNode, &count));
     if (ids && 0 < count)
     {
@@ -440,17 +420,16 @@ int RansackShipExchange::SwapShips()
         {
             GAME_ENTITY *component = reinterpret_cast<GAME_ENTITY *>(m_host->GetEntity(ids[i]));
             if (component)
-                component->m_owner = static_cast<PLAYER *>(g_ownShip);
+                component->m_owner = g_ownShip;
         }
     }
 
     m_host->Send_Message(MSG_NAVIGATOR_SET_CANNON, m_host->FindEntityByName("navigator", 0), 0, "l",
                          targetObject->m_cannonId);
     m_host->Send_Message(MSG_CANNON_SET_AMMO, targetObject->m_cannonId, 0, "s",
-                         (dword)(strlen(static_cast<PLAYER *>(g_ownShip)->m_ship.m_ammoName) + 1),
-                         static_cast<PLAYER *>(g_ownShip)->m_ship.m_ammoName);
+                         (dword)(strlen(g_ownShip->m_ship.m_ammoName) + 1), g_ownShip->m_ship.m_ammoName);
 
-    int targetNode = static_cast<PLAYER *>(g_targetShip)->m_profile.m_nodeHandle;
+    int targetNode = g_targetShip->m_profile.m_nodeHandle;
     ids = reinterpret_cast<int *>(m_host->BuildChainList(targetNode, &count));
     if (ids)
     {
@@ -458,21 +437,21 @@ int RansackShipExchange::SwapShips()
         {
             GAME_ENTITY *component = reinterpret_cast<GAME_ENTITY *>(m_host->GetEntity(ids[i]));
             if (component)
-                component->m_owner = static_cast<PLAYER *>(g_targetShip);
+                component->m_owner = g_targetShip;
         }
     }
 
-    static_cast<PLAYER *>(g_ownShip)->m_ship.m_crewCur = remainingCurrent;
-    static_cast<PLAYER *>(g_targetShip)->m_ship.m_crewCur = targetCount;
+    g_ownShip->m_ship.m_crewCur = remainingCurrent;
+    g_targetShip->m_ship.m_crewCur = targetCount;
 
-    g_ownShipIndex = RansackFindShipIndex(static_cast<PLAYER *>(g_ownShip));
-    g_targetShipIndex = RansackFindShipIndex(static_cast<PLAYER *>(g_targetShip));
+    g_ownShipIndex = RansackFindShipIndex(g_ownShip);
+    g_targetShipIndex = RansackFindShipIndex(g_targetShip);
 
-    int cameraNode = static_cast<PLAYER *>(g_ownShip)->m_profile.m_nodeHandle;
+    int cameraNode = g_ownShip->m_profile.m_nodeHandle;
     m_host->Send_Message(MSG_CAMERA_FOLLOW_SET_TARGET, m_host->FindEntityByName("camera_follow", 0), 0, "ll", 0,
                          cameraNode);
 
-    int currentObjectNode = static_cast<PLAYER *>(g_ownShip)->m_profile.m_nodeHandle;
+    int currentObjectNode = g_ownShip->m_profile.m_nodeHandle;
     SHIP *currentObject = reinterpret_cast<SHIP *>(m_host->GetEntity(currentObjectNode));
     if (currentObject)
     {
@@ -480,12 +459,12 @@ int RansackShipExchange::SwapShips()
                              currentObject->m_modelId);
     }
 
-    int ownShipNode = static_cast<PLAYER *>(g_ownShip)->m_profile.m_nodeHandle;
+    int ownShipNode = g_ownShip->m_profile.m_nodeHandle;
     if (ownShipNode >= 0)
     {
         m_host->Send_Message(MSG_SHIP_UPDATE_SAILS, ownShipNode, 0, 0);
     }
-    int targetShipNode = static_cast<PLAYER *>(g_targetShip)->m_profile.m_nodeHandle;
+    int targetShipNode = g_targetShip->m_profile.m_nodeHandle;
     if (targetShipNode >= 0)
     {
         m_host->Send_Message(MSG_SHIP_UPDATE_SAILS, targetShipNode, 0, 0);
@@ -496,10 +475,10 @@ int RansackShipExchange::SwapShips()
     int result = 6 - ((int)g_playerRankNum - 1) / 2;
     if (result < 1)
         result = 1;
-    result -= static_cast<PLAYER *>(g_ownShip)->m_ship.m_shipClass;
-    static_cast<PLAYER *>(g_ownShip)->m_block.m_level = result;
+    result -= g_ownShip->m_ship.m_shipClass;
+    g_ownShip->m_block.m_level = result;
     if (result < 0)
-        static_cast<PLAYER *>(g_ownShip)->m_block.m_level = 0;
+        g_ownShip->m_block.m_level = 0;
 
     m_refresh = 1;
     return result;
@@ -597,11 +576,10 @@ void __fastcall RansackShipExchangeButtonNotify(CButton *button, RansackShipExch
                 int limit = 6 - ((int)g_playerRankNum - 1) / 2;
                 if (limit < 1)
                     limit = 1;
-                if (static_cast<PLAYER *>(g_targetShip)->m_ship.m_shipClass < limit)
+                if (g_targetShip->m_ship.m_shipClass < limit)
                 {
-                    static_cast<UI_DIALOG_WINDOW *>(g_dialogWindow)
-                        ->OpenDialog(self->m_screenSurface, self->m_getShipButtonText, 0, 3,
-                                     (int)RansackShipExchangeSwapCallback);
+                    g_dialogWindow->OpenDialog(self->m_screenSurface, self->m_getShipButtonText, 0, 3,
+                                               (int)RansackShipExchangeSwapCallback);
                 }
                 else
                 {
@@ -628,15 +606,14 @@ void __fastcall RansackShipExchangeButtonNotify(CButton *button, RansackShipExch
             {
                 if (self->m_takePrizeFlag != 0)
                 {
-                    static_cast<UI_DIALOG_WINDOW *>(g_dialogWindow)
-                        ->OpenDialog(self->m_screenSurface, self->m_prizeButtonText, 0, 4, 0);
+                    g_dialogWindow->OpenDialog(self->m_screenSurface, self->m_prizeButtonText, 0, 4, 0);
                     self->m_redraw = 1;
                     return;
                 }
 
                 if (self->m_host)
                 {
-                    int targetId = static_cast<PLAYER *>(g_targetShip)->m_profile.m_nodeHandle;
+                    int targetId = g_targetShip->m_profile.m_nodeHandle;
                     int count;
                     int *ids = reinterpret_cast<int *>(self->m_host->BuildChainList(targetId, &count));
                     if (ids)
@@ -645,27 +622,27 @@ void __fastcall RansackShipExchangeButtonNotify(CButton *button, RansackShipExch
                         {
                             GAME_ENTITY *component = reinterpret_cast<GAME_ENTITY *>(self->m_host->GetEntity(ids[i]));
                             if (component)
-                                component->m_owner = static_cast<PLAYER *>(g_ownShip)->m_prizeShip;
+                                component->m_owner = g_ownShip->m_prizeShip;
                         }
                     }
 
-                    PLAYER *prize = static_cast<PLAYER *>(static_cast<PLAYER *>(g_ownShip)->m_prizeShip);
+                    PLAYER *prize = g_ownShip->m_prizeShip;
                     g_clearTargetHullOnExit = 0;
                     prize->m_state = 3;
-                    prize->m_ship = static_cast<PLAYER *>(g_targetShip)->m_ship;
-                    prize->m_rig = static_cast<PLAYER *>(g_targetShip)->m_rig;
-                    prize->m_shipExtras = static_cast<PLAYER *>(g_targetShip)->m_shipExtras;
+                    prize->m_ship = g_targetShip->m_ship;
+                    prize->m_rig = g_targetShip->m_rig;
+                    prize->m_shipExtras = g_targetShip->m_shipExtras;
 
                     self->m_buttonSlots[6].m_widget->SetEnabledState(0);
 
-                    g_targetShip = static_cast<PLAYER *>(g_ownShip)->m_prizeShip;
-                    static_cast<PLAYER *>(g_targetShip)->m_profile.m_nodeHandle = targetId;
-                    static_cast<PLAYER *>(g_targetShip)->m_slot = 0;
-                    static_cast<PLAYER *>(g_ownShip)->RemoveSlot(static_cast<PLAYER *>(g_targetShip));
-                    static_cast<PLAYER *>(g_ownShip)->AddShip(g_targetShip);
+                    g_targetShip = g_ownShip->m_prizeShip;
+                    g_targetShip->m_profile.m_nodeHandle = targetId;
+                    g_targetShip->m_slot = 0;
+                    g_ownShip->RemoveSlot(g_targetShip);
+                    g_ownShip->AddShip(g_targetShip);
 
-                    PLAYER *prizeShip = static_cast<PLAYER *>(g_targetShip);
-                    PLAYER *ownShip = static_cast<PLAYER *>(g_ownShip);
+                    PLAYER *prizeShip = g_targetShip;
+                    PLAYER *ownShip = g_ownShip;
                     if (prizeShip->m_ship.m_crewCur < prizeShip->m_ship.m_minCrew)
                     {
                         ownShip->m_ship.m_crewCur += prizeShip->m_ship.m_crewCur - prizeShip->m_ship.m_minCrew;
@@ -691,7 +668,7 @@ void __fastcall RansackShipExchangeSwapCallback(dword, dword button)
     switch (button)
     {
         case 1:
-            static_cast<RansackShipExchange *>(g_shipExchangeWindow)->SwapShips();
+            g_shipExchangeWindow->SwapShips();
             break;
     }
 }

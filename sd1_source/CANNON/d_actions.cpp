@@ -190,7 +190,7 @@ int CANNON::AcceptStateChanges()
     int portIndex;
     try
     {
-        m_ship = (PLAYER *)m_owner;
+        m_ship = m_owner;
         CalculateAllSkills();
         m_teamFlags = m_ship->m_pointers.m_teamFlags;
         if (m_ship && m_ship->m_profile.m_isPlayer == PLAYER_KIND_HUMAN)
@@ -274,7 +274,7 @@ dword CANNON::AddCannon(CVECTOR v1, CVECTOR v2, long direction, long wtype, floa
                 break;
         }
         if (m_owner)
-            wtype = ((PLAYER *)m_owner)->m_ship.m_weaponIndex;
+            wtype = m_owner->m_ship.m_weaponIndex;
         m_borts[direction].m_reloadTime = (int)m_weaponTypes[wtype].reloadTime;
         m_borts[direction].m_fireRange = m_weaponTypes[wtype].fireRange;
         m_borts[direction].m_damage = m_weaponTypes[wtype].damage;

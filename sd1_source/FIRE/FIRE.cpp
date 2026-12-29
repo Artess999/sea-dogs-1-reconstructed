@@ -63,7 +63,7 @@ BOOL FIRE::Init(void *api)
     if (!api)
         return 0;
 
-    m_service = (SERVICE *)((VAPI *)m_api)->GetService(((VAPI *)m_api)->GetLayerId(), 2);
+    m_service = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
     if (!m_service)
         return 0;
 
@@ -103,7 +103,7 @@ long FIRE::ProcessMessage(LPBYTE pData)
         m_pos.y = *cursor.floats++;
         m_pos.z = *cursor.floats;
 
-        GAME_ENTITY *node = (GAME_ENTITY *)((VAPI *)m_api)->GetEntity(m_refId);
+        GAME_ENTITY *node = (GAME_ENTITY *)m_api->GetEntity(m_refId);
         if (node)
         {
             float cy = (float)cos(node->m_angles.y);

@@ -35,13 +35,13 @@ TOWN::~TOWN()
     if (g_townFont)
         delete g_townFont;
     if (g_dialogWindow)
-        delete static_cast<UI_DIALOG_WINDOW *>(g_dialogWindow);
+        delete g_dialogWindow;
     if (g_tradeWindow)
-        delete static_cast<TWN_TRADE *>(g_tradeWindow);
+        delete g_tradeWindow;
     if (g_shipyardWindow)
-        delete static_cast<TWN_SHIPYARD *>(g_shipyardWindow);
+        delete g_shipyardWindow;
     if (g_worldData)
-        delete static_cast<WORLD_DATA *>(g_worldData);
+        delete g_worldData;
 }
 
 void __fastcall TWN_NoopCallback(void *)
@@ -118,8 +118,8 @@ BOOL TOWN::Init(void *apiArg)
     g_activeScreen = -1;
     g_screenSwitchPending = 1;
     g_requestedScreen = 1;
-    g_screenWindows[1] = static_cast<TWN_TRADE *>(g_tradeWindow);
-    g_screenWindows[2] = static_cast<TWN_SHIPYARD *>(g_shipyardWindow);
+    g_screenWindows[1] = g_tradeWindow;
+    g_screenWindows[2] = g_shipyardWindow;
 
     for (int row = 0; row < 32; ++row)
     {
@@ -181,7 +181,7 @@ long TOWN::Execute(dword delta)
 {
     if (!g_playerShip)
     {
-        g_playerShip = reinterpret_cast<PLAYER *>(m_owner);
+        g_playerShip = m_owner;
         if (!g_playerShip)
             return 0;
 
@@ -209,7 +209,7 @@ long TOWN::Execute(dword delta)
                 if (_strcmpi(g_playerShip->m_profile.m_location.m_name, regions->entries[index].name))
                     continue;
                 TWN_REGION_ENTRY *entry = &regions->entries[index];
-                g_regionEntry = (dword)entry;
+                g_regionEntry = entry;
                 dword day = g_playerShip->m_date.m_day;
                 dword month = g_playerShip->m_date.m_month;
                 dword year = g_playerShip->m_date.m_year;
@@ -219,11 +219,11 @@ long TOWN::Execute(dword delta)
                     entry->m_lastMonth = month - 1;
                     entry->m_lastDay = day;
                 }
-                TWN_TRADE *trade = static_cast<TWN_TRADE *>(g_tradeWindow);
+                TWN_TRADE *trade = g_tradeWindow;
                 trade->GenerateGoods((int)(day + 367 * (year - entry->m_lastYear) + 31 * (month - entry->m_lastMonth)
                                            - entry->m_lastDay),
                                      (int)entry->m_lastYear, (int)entry->m_lastMonth, (int)entry->m_lastDay);
-                entry = reinterpret_cast<TWN_REGION_ENTRY *>(g_regionEntry);
+                entry = g_regionEntry;
                 entry->m_lastYear = year;
                 entry->m_lastDay = day;
                 entry->m_lastMonth = month;

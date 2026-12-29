@@ -62,7 +62,7 @@ long NAVIGATOR::ProcessMessage(LPBYTE pData)
         case MSG_ENGINE_SET_DATA:
         {
             NAV_MSG_MAP_DESC *msg = reinterpret_cast<NAV_MSG_MAP_DESC *>(pData);
-            m_ui.m_currentShip = (PLAYER *)m_owner;
+            m_ui.m_currentShip = m_owner;
             m_map.m_mapActive = 1;
             m_ui.m_interfaceActive = 1;
             memcpy(&m_ui.m_startMap, &msg->m_desc, sizeof(m_ui.m_startMap));

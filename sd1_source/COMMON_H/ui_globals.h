@@ -14,6 +14,7 @@ class LOG;
 class PLAYER;
 class SOUND_API;
 class VAPI;
+class UI_DIALOG_WINDOW;
 
 extern ENGINE_CONFIG *g_gameInfo;
 extern PLAYER *g_player;
@@ -26,7 +27,7 @@ extern int g_surfaceCount;
 extern int g_faceImage;
 extern int *g_goldPtr;
 extern void *g_crewCurPtr;
-extern void *g_dialogWindow;
+extern UI_DIALOG_WINDOW *g_dialogWindow;
 
 extern VAPI *g_api;
 extern API2D *g_api2d;

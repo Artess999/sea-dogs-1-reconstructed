@@ -45,16 +45,13 @@ void UI_DIALOG_WINDOW::Create()
     g_townPath->GetRectKey("MessageBox", "fon_rect", reinterpret_cast<int *>(&m_frame), g_uiScaleX, g_uiScaleY);
     m_editControl = (CEdit *)TWN_CreateText("MessageBox", "EditText", m_backgroundSurface, 1, (int)TWN_WindowEditNotify,
                                             (int)this, m_ui2d);
-    TWN_CreateButton("MessageBox", "lb_Yes", -1, 0, 0, 15, (int)TWN_WindowButtonNotify, (int)this,
-                     reinterpret_cast<char *>(&m_slots[0]), m_ui2d);
-    TWN_CreateButton("MessageBox", "lb_Ok", -1, 2, 0, 15, (int)TWN_WindowButtonNotify, (int)this,
-                     reinterpret_cast<char *>(&m_slots[2]), m_ui2d);
-    TWN_CreateButton("MessageBox", "lb_No", -1, 1, 0, 15, (int)TWN_WindowButtonNotify, (int)this,
-                     reinterpret_cast<char *>(&m_slots[1]), m_ui2d);
-    TWN_CreateButton("MessageBox", "lb_Cancel", -1, 3, 0, 15, (int)TWN_WindowButtonNotify, (int)this,
-                     reinterpret_cast<char *>(&m_slots[3]), m_ui2d);
-    TWN_CreateButton("MessageBox", "lb_Retry", -1, 4, 0, 15, (int)TWN_WindowButtonNotify, (int)this,
-                     reinterpret_cast<char *>(&m_slots[4]), m_ui2d);
+    TWN_CreateButton("MessageBox", "lb_Yes", -1, 0, 0, 15, (int)TWN_WindowButtonNotify, (int)this, &m_slots[0], m_ui2d);
+    TWN_CreateButton("MessageBox", "lb_Ok", -1, 2, 0, 15, (int)TWN_WindowButtonNotify, (int)this, &m_slots[2], m_ui2d);
+    TWN_CreateButton("MessageBox", "lb_No", -1, 1, 0, 15, (int)TWN_WindowButtonNotify, (int)this, &m_slots[1], m_ui2d);
+    TWN_CreateButton("MessageBox", "lb_Cancel", -1, 3, 0, 15, (int)TWN_WindowButtonNotify, (int)this, &m_slots[3],
+                     m_ui2d);
+    TWN_CreateButton("MessageBox", "lb_Retry", -1, 4, 0, 15, (int)TWN_WindowButtonNotify, (int)this, &m_slots[4],
+                     m_ui2d);
     m_buttonCount = 0;
 }
 

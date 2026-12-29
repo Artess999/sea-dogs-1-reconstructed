@@ -248,7 +248,6 @@ CEdit *__fastcall MapCreateText(const char *app, const char *key, int surface, i
     const char *found;
     const char *rest;
     CEdit *panel;
-    UI_TEXT_PANEL_STATE *state;
 
     layout = g_path->GetKey(app, key);
     if (!strlen(layout))
@@ -329,9 +328,8 @@ CEdit *__fastcall MapCreateText(const char *app, const char *key, int surface, i
         MapBlitRect(surface, g_shadowTexture, &rc, 1);
 
     panel = r2d->CreateTextPanel(id, &rc, g_font, fontName, fontSize, surface, callback, owner);
-    state = (UI_TEXT_PANEL_STATE *)panel;
-    state->shadowColor = (dword)color2;
-    state->color = (dword)color;
+    panel->m_shadowColor = (dword)color2;
+    panel->m_color = (dword)color;
     return panel;
 }
 
@@ -367,7 +365,6 @@ int __fastcall MapCreateButton(const char *app, const char *key, int surface, in
     int count;
     int i;
     CButton *widget;
-    UI_BUTTON_STATE *buttonState;
     UI_FORMAT_BLOCK *formatBlock;
 
     if (!slot)
@@ -555,11 +552,10 @@ int __fastcall MapCreateButton(const char *app, const char *key, int surface, in
 
     widget = r2d->CreateButton(id, &rc, options, flags, callback, owner);
     formatBlock->widget = widget;
-    buttonState = (UI_BUTTON_STATE *)widget;
     for (i = 0; i < 4; ++i)
     {
-        buttonState->surfaces[i] = formatBlock->surfaces[i];
-        buttonState->colors[i] = (dword)colors[i];
+        widget->m_btnSurfaces[i] = formatBlock->surfaces[i];
+        widget->m_btnColors[i] = (dword)colors[i];
     }
 
     g_font->m_hasAvg = 0;

@@ -272,7 +272,7 @@ long MAP::Execute(dword delta)
 {
     if (!g_player)
     {
-        g_player = (PLAYER *)m_owner;
+        g_player = m_owner;
         if (!g_player)
             return 0;
         g_playerMonth = ((MAP_PLAYER_TIME *)&g_player->m_date)->m_month;

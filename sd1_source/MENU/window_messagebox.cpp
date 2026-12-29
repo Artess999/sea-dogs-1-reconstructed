@@ -84,7 +84,7 @@ int MessageBoxWindow::Update()
     }
     if (m_redraw)
     {
-        CButton *button = (CButton *)m_slots[m_buttonOrder[m_currentButton]].m_widget;
+        CButton *button = m_slots[m_buttonOrder[m_currentButton]].m_widget;
         button->SetState(1);
         DrawSurfaceAt(m_screenSurface, m_offsetX, m_offsetY, 0);
     }
@@ -111,36 +111,36 @@ int MessageBoxWindow::Input(int msg, int wParam, int lParam)
             case VK_ESCAPE:
                 if (m_dialogFlags & 8)
                 {
-                    ((CButton *)m_slots[3].m_widget)->m_result = 1;
-                    ((CButton *)m_slots[3].m_widget)->Update();
+                    m_slots[3].m_widget->m_result = 1;
+                    m_slots[3].m_widget->Update();
                 }
                 if (m_dialogFlags & 2)
                 {
-                    ((CButton *)m_slots[1].m_widget)->m_result = 1;
-                    ((CButton *)m_slots[1].m_widget)->Update();
+                    m_slots[1].m_widget->m_result = 1;
+                    m_slots[1].m_widget->Update();
                 }
                 break;
             case VK_LEFT:
-                ((CButton *)m_slots[m_buttonOrder[m_currentButton]].m_widget)->SetState(0);
+                m_slots[m_buttonOrder[m_currentButton]].m_widget->SetState(0);
                 if (m_currentButton > 0)
                     m_currentButton = m_currentButton - 1;
                 else
                     m_currentButton = m_buttonCount - 1;
-                ((CButton *)m_slots[m_buttonOrder[m_currentButton]].m_widget)->SetState(1);
+                m_slots[m_buttonOrder[m_currentButton]].m_widget->SetState(1);
                 break;
             case VK_RIGHT:
-                ((CButton *)m_slots[m_buttonOrder[m_currentButton]].m_widget)->SetState(0);
+                m_slots[m_buttonOrder[m_currentButton]].m_widget->SetState(0);
                 if (m_currentButton < m_buttonCount - 1)
                     m_currentButton = m_currentButton + 1;
                 else
                     m_currentButton = 0;
-                ((CButton *)m_slots[m_buttonOrder[m_currentButton]].m_widget)->SetState(1);
+                m_slots[m_buttonOrder[m_currentButton]].m_widget->SetState(1);
                 break;
             case VK_RETURN:
                 if (m_currentButton >= 0)
                 {
-                    ((CButton *)m_slots[m_buttonOrder[m_currentButton]].m_widget)->m_result = 1;
-                    ((CButton *)m_slots[m_buttonOrder[m_currentButton]].m_widget)->Update();
+                    m_slots[m_buttonOrder[m_currentButton]].m_widget->m_result = 1;
+                    m_slots[m_buttonOrder[m_currentButton]].m_widget->Update();
                 }
                 break;
         }
@@ -171,48 +171,43 @@ void MessageBoxWindow::OpenDialog(int surface, char *source, int callbackData, i
     DrawImageAt(m_backgroundSurface, surface, 0, 0, 0);
     DrawImageRect(m_backgroundSurface, m_backgroundImage, &m_frameRect, 0);
 
-    ((CButton *)m_slots[0].m_widget)->SetEnabled(0);
-    ((CButton *)m_slots[2].m_widget)->SetEnabled(0);
-    ((CButton *)m_slots[4].m_widget)->SetEnabled(0);
-    ((CButton *)m_slots[1].m_widget)->SetEnabled(0);
-    ((CButton *)m_slots[3].m_widget)->SetEnabled(0);
+    m_slots[0].m_widget->SetEnabled(0);
+    m_slots[2].m_widget->SetEnabled(0);
+    m_slots[4].m_widget->SetEnabled(0);
+    m_slots[1].m_widget->SetEnabled(0);
+    m_slots[3].m_widget->SetEnabled(0);
 
     if (m_dialogFlags & 1)
     {
-        ((CButton *)m_slots[0].m_widget)->SetEnabled(1);
-        ((CButton *)m_slots[0].m_widget)
-            ->OffsetRect((int)(x - g_dialogButtonOffset), ((CButton *)m_slots[0].m_widget)->m_rect.top);
+        m_slots[0].m_widget->SetEnabled(1);
+        m_slots[0].m_widget->OffsetRect((int)(x - g_dialogButtonOffset), m_slots[0].m_widget->m_rect.top);
         x += 130;
     }
     if (m_dialogFlags & 4)
     {
-        ((CButton *)m_slots[2].m_widget)->SetEnabled(1);
-        ((CButton *)m_slots[2].m_widget)
-            ->OffsetRect((int)(x - g_dialogButtonOffset), ((CButton *)m_slots[2].m_widget)->m_rect.top);
+        m_slots[2].m_widget->SetEnabled(1);
+        m_slots[2].m_widget->OffsetRect((int)(x - g_dialogButtonOffset), m_slots[2].m_widget->m_rect.top);
         x += 130;
     }
     if (m_dialogFlags & 0x10)
     {
-        ((CButton *)m_slots[4].m_widget)->SetEnabled(1);
-        ((CButton *)m_slots[4].m_widget)
-            ->OffsetRect((int)(x - g_dialogButtonOffset), ((CButton *)m_slots[4].m_widget)->m_rect.top);
+        m_slots[4].m_widget->SetEnabled(1);
+        m_slots[4].m_widget->OffsetRect((int)(x - g_dialogButtonOffset), m_slots[4].m_widget->m_rect.top);
         x += 130;
     }
     if (m_dialogFlags & 2)
     {
-        ((CButton *)m_slots[1].m_widget)->SetEnabled(1);
-        ((CButton *)m_slots[1].m_widget)
-            ->OffsetRect((int)(x - g_dialogButtonOffset), ((CButton *)m_slots[1].m_widget)->m_rect.top);
+        m_slots[1].m_widget->SetEnabled(1);
+        m_slots[1].m_widget->OffsetRect((int)(x - g_dialogButtonOffset), m_slots[1].m_widget->m_rect.top);
         x += 130;
     }
     if (m_dialogFlags & 8)
     {
-        ((CButton *)m_slots[3].m_widget)->SetEnabled(1);
-        ((CButton *)m_slots[3].m_widget)
-            ->OffsetRect((int)(x - g_dialogButtonOffset), ((CButton *)m_slots[3].m_widget)->m_rect.top);
+        m_slots[3].m_widget->SetEnabled(1);
+        m_slots[3].m_widget->OffsetRect((int)(x - g_dialogButtonOffset), m_slots[3].m_widget->m_rect.top);
     }
 
-    CButton *current = (CButton *)m_slots[m_buttonOrder[m_currentButton]].m_widget;
+    CButton *current = m_slots[m_buttonOrder[m_currentButton]].m_widget;
     current->SetState(1);
     m_editControl->SetText(source);
     m_refresh = 1;

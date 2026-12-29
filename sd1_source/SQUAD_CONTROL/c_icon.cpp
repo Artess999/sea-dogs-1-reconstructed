@@ -155,7 +155,7 @@ void ICON_HP::Realize()
         if (!m_owner || !m_service)
             return;
         Flash(0);
-        dword flags = ((PLAYER *)m_owner)->m_state & 2;
+        dword flags = m_owner->m_state & 2;
         if (!flags)
         {
             for (int i = 0; i < 6; ++i)
@@ -206,25 +206,25 @@ void ICON_HP::Update()
     float du = 1.0f / (float)(m_rect.right - m_rect.left);
     if (m_healthChecks)
     {
-        if (((PLAYER *)m_owner)->m_rig.m_rigRatio < m_bars[0].m_value)
+        if (m_owner->m_rig.m_rigRatio < m_bars[0].m_value)
             Flash(1);
-        if (((PLAYER *)m_owner)->m_ship.m_crewRatio < m_bars[1].m_value)
+        if (m_owner->m_ship.m_crewRatio < m_bars[1].m_value)
             Flash(1);
-        if (((PLAYER *)m_owner)->m_ship.m_hullRatio < m_bars[2].m_value)
+        if (m_owner->m_ship.m_hullRatio < m_bars[2].m_value)
             Flash(1);
     }
 
-    m_bars[0].m_value = ((PLAYER *)m_owner)->m_rig.m_rigRatio;
-    if (((PLAYER *)m_owner)->m_ship.m_crewMax)
+    m_bars[0].m_value = m_owner->m_rig.m_rigRatio;
+    if (m_owner->m_ship.m_crewMax)
     {
-        float crewCur = (float)((PLAYER *)m_owner)->m_ship.m_crewCur;
-        float crewMax = (float)((PLAYER *)m_owner)->m_ship.m_crewMax;
-        ((PLAYER *)m_owner)->m_ship.m_crewRatio = crewCur / crewMax;
+        float crewCur = (float)m_owner->m_ship.m_crewCur;
+        float crewMax = (float)m_owner->m_ship.m_crewMax;
+        m_owner->m_ship.m_crewRatio = crewCur / crewMax;
     }
-    m_bars[1].m_value = ((PLAYER *)m_owner)->m_ship.m_crewRatio;
-    m_bars[2].m_value = ((PLAYER *)m_owner)->m_ship.m_hullRatio;
+    m_bars[1].m_value = m_owner->m_ship.m_crewRatio;
+    m_bars[2].m_value = m_owner->m_ship.m_hullRatio;
 
-    if ((((PLAYER *)m_owner)->m_state & 2) == 0)
+    if ((m_owner->m_state & 2) == 0)
     {
         for (int i = 0; i < 6; ++i)
         {

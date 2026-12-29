@@ -59,9 +59,9 @@ void TWN_TRADE::Create()
     int owner = reinterpret_cast<int>(this);
 
     TWN_CreateButton("Trade", "lb_WOnboard", m_backgroundSurface, 7, 0, 15, callback, owner, &m_slotWOnboard, m_ui2d);
-    ClearTradeButtonSurfaces(static_cast<CButton *>(m_slotWOnboard.widget));
+    ClearTradeButtonSurfaces(m_slotWOnboard.widget);
     TWN_CreateButton("Trade", "lb_WAllowed", m_backgroundSurface, 8, 0, 15, callback, owner, &m_slotWAllowed, m_ui2d);
-    ClearTradeButtonSurfaces(static_cast<CButton *>(m_slotWAllowed.widget));
+    ClearTradeButtonSurfaces(m_slotWAllowed.widget);
     TWN_CreateButton("Trade", "lb_Exit", m_backgroundSurface, 0, 0, 15, callback, owner, &m_slotExit, m_ui2d);
     TWN_CreateButton("Trade", "lb_Sell", m_backgroundSurface, 1, 0, 15, callback, owner, &m_slotSell, m_ui2d);
     TWN_CreateButton("Trade", "lb_All", m_backgroundSurface, 15, 0, 15, callback, owner, &m_slotAll, m_ui2d);
@@ -81,14 +81,14 @@ void TWN_TRADE::Create()
     TWN_CreateButton("Trade", "lb_DescUp", m_backgroundSurface, 16, 0, 31, callback, owner, &m_slotDescUp, m_ui2d);
     TWN_CreateButton("Trade", "lb_DescDown", m_backgroundSurface, 17, 0, 31, callback, owner, &m_slotDescDown, m_ui2d);
 
-    static_cast<CButton *>(m_slotPrevShip.widget)->SetEnabled(0);
+    m_slotPrevShip.widget->SetEnabled(0);
     if (g_fleetCount == 1)
-        static_cast<CButton *>(m_slotNextShip.widget)->SetEnabled(0);
-    static_cast<CButton *>(m_slotSCancel.widget)->SetEnabled(0);
-    static_cast<CButton *>(m_slotBCancel.widget)->SetEnabled(0);
-    static_cast<CButton *>(m_slotAll.widget)->SetEnabled(0);
-    static_cast<CButton *>(m_slotLeft.widget)->SetEnabled(0);
-    static_cast<CButton *>(m_slotRight.widget)->SetEnabled(0);
+        m_slotNextShip.widget->SetEnabled(0);
+    m_slotSCancel.widget->SetEnabled(0);
+    m_slotBCancel.widget->SetEnabled(0);
+    m_slotAll.widget->SetEnabled(0);
+    m_slotLeft.widget->SetEnabled(0);
+    m_slotRight.widget->SetEnabled(0);
 
     for (int i = 1; i < 64; ++i)
     {
@@ -336,7 +336,7 @@ void TWN_TRADE::GenerateGoods(int elapsedDays, int lastYear, int lastMonth, int 
                 quantity = 5 * baseQuantity;
             int baseStock = quantity / m_goods[goodIndex].m_weight;
 
-            TWN_TRADE_REGION_VIEW *region = TradeRegionStock();
+            TWN_REGION_ENTRY *region = TradeRegionStock();
             m_goods[goodIndex].m_buyPrice = region->stockA[goodIndex];
             m_goods[goodIndex].m_sellPrice = region->stockB[goodIndex];
 
@@ -431,10 +431,10 @@ void TWN_TRADE::Show()
     BuildGoodsOverlay();
     TWN_BlitImage(m_screenSurface, m_backgroundSurface, 0, 0, 0);
     g_selectedShip = g_fleetShips[m_fleetShipIndex];
-    g_shipIndex = TWN_FindShipIndex(reinterpret_cast<PLAYER *>(g_selectedShip));
+    g_shipIndex = TWN_FindShipIndex(g_selectedShip);
     if (!m_fleetShipIndex)
-        static_cast<CButton *>(m_slotPrevShip.widget)->SetEnabled(0);
-    static_cast<CButton *>(m_slotNextShip.widget)->SetEnabled(m_fleetShipIndex < static_cast<int>(g_fleetCount) - 1);
+        m_slotPrevShip.widget->SetEnabled(0);
+    m_slotNextShip.widget->SetEnabled(m_fleetShipIndex < static_cast<int>(g_fleetCount) - 1);
     m_editTitle->SetText(g_emptyTitleText);
     m_editShipName->SetText(g_emptyShipNameText);
     m_editShopName->SetText(g_emptyShopNameText);
@@ -614,9 +614,8 @@ void TWN_TRADE::DrawGoodsRows()
                 TWN_BlitRect(m_screenSurface, static_cast<int>(g_transparentOverlay), &highlight, 0);
             }
             TWN_BlitImageRect(m_screenSurface, m_goodsSurface, &imageRect, 0, y, 1);
-            COLORREF color = !TradeSelectedShip()->m_ship.m_goods[row]
-                                 ? reinterpret_cast<UI_TEXT_PANEL_STATE *>(m_editShipTovars)->shadowColor
-                                 : m_editShipTovars->m_color;
+            COLORREF color =
+                !TradeSelectedShip()->m_ship.m_goods[row] ? m_editShipTovars->m_shadowColor : m_editShipTovars->m_color;
             TWN_DrawText(g_townFont, faceName, fontSize, m_screenSurface, m_pShipTovarName, y, 0, 1, color,
                          m_goods[row].m_name);
             if (m_goods[row].m_state)
@@ -659,8 +658,8 @@ void TWN_TRADE::DrawTradeInfo()
 
     if (m_tradeMode >= 0)
     {
-        static_cast<CButton *>(m_slotLeft.widget)->Update();
-        static_cast<CButton *>(m_slotRight.widget)->Update();
+        m_slotLeft.widget->Update();
+        m_slotRight.widget->Update();
     }
 }
 
@@ -669,9 +668,9 @@ int TWN_TRADE::MouseMove(int delta)
     POINT pt;
     TWN_GetCursor(&pt);
 
-    static_cast<CButton *>(m_slotDescUp.widget)->SetEnabledState(m_editDesc->m_topLine > 0);
-    static_cast<CButton *>(m_slotDescDown.widget)
-        ->SetEnabledState(m_editDesc->m_topLine + m_editDesc->m_visibleLines < m_editDesc->m_lineCount);
+    m_slotDescUp.widget->SetEnabledState(m_editDesc->m_topLine > 0);
+    m_slotDescDown.widget->SetEnabledState(m_editDesc->m_topLine + m_editDesc->m_visibleLines
+                                           < m_editDesc->m_lineCount);
 
     int sellEnabled = 1;
     if (m_fleetShipIndex)
@@ -680,24 +679,24 @@ int TWN_TRADE::MouseMove(int delta)
         sellEnabled = 1;
     if (m_selectedRow < 0 || !TradeSelectedShip()->m_ship.m_goods[m_selectedRow])
         sellEnabled = 0;
-    static_cast<CButton *>(m_slotSell.widget)->SetEnabledState(sellEnabled);
+    m_slotSell.widget->SetEnabledState(sellEnabled);
 
     int buyEnabled = 1;
     if (m_selectedRow < 0 || !TradeRegionStock()->stock[m_selectedRow])
         buyEnabled = 0;
-    static_cast<CButton *>(m_slotBuy.widget)->SetEnabledState(buyEnabled);
+    m_slotBuy.widget->SetEnabledState(buyEnabled);
 
     int upEnabled = 1;
     if (m_selectedRow == m_scrollEdit->m_scrollMin)
         upEnabled = 0;
-    static_cast<CButton *>(m_slotTovarUp.widget)->SetEnabledState(upEnabled);
-    static_cast<CButton *>(m_slotTovarUp1.widget)->SetEnabledState(upEnabled);
+    m_slotTovarUp.widget->SetEnabledState(upEnabled);
+    m_slotTovarUp1.widget->SetEnabledState(upEnabled);
 
     int downEnabled = 1;
     if (m_selectedRow == m_scrollEdit->m_scrollMax - 1)
         downEnabled = 0;
-    static_cast<CButton *>(m_slotTovarDown.widget)->SetEnabledState(downEnabled);
-    static_cast<CButton *>(m_slotTovarDown1.widget)->SetEnabledState(downEnabled);
+    m_slotTovarDown.widget->SetEnabledState(downEnabled);
+    m_slotTovarDown1.widget->SetEnabledState(downEnabled);
 
     m_ui2d->ProcessEvent(&pt, 275, delta, 0);
     return 1;
@@ -726,22 +725,22 @@ int TWN_TRADE::Input(int event, int wParam, int lParam)
                 case 'A':
                     if (m_tradeMode != -1)
                     {
-                        static_cast<CButton *>(m_slotAll.widget)->m_result = 1;
-                        static_cast<CButton *>(m_slotAll.widget)->Update();
+                        m_slotAll.widget->m_result = 1;
+                        m_slotAll.widget->Update();
                     }
                     break;
                 case 'S':
                     if (m_tradeMode == -1 || m_tradeMode == 1)
                     {
-                        static_cast<CButton *>(m_slotSell.widget)->m_result = 1;
-                        static_cast<CButton *>(m_slotSell.widget)->Update();
+                        m_slotSell.widget->m_result = 1;
+                        m_slotSell.widget->Update();
                     }
                     break;
                 case 'B':
                     if (m_tradeMode == -1 || m_tradeMode == 0)
                     {
-                        static_cast<CButton *>(m_slotBuy.widget)->m_result = 1;
-                        static_cast<CButton *>(m_slotBuy.widget)->Update();
+                        m_slotBuy.widget->m_result = 1;
+                        m_slotBuy.widget->Update();
                     }
                     break;
                 case VK_ESCAPE:
@@ -749,25 +748,25 @@ int TWN_TRADE::Input(int event, int wParam, int lParam)
                         TWN_SwitchScreen(15);
                     if (m_tradeMode == 1)
                     {
-                        static_cast<CButton *>(m_slotBCancel.widget)->m_result = 1;
-                        static_cast<CButton *>(m_slotBCancel.widget)->Update();
+                        m_slotBCancel.widget->m_result = 1;
+                        m_slotBCancel.widget->Update();
                     }
                     if (m_tradeMode == 0)
                     {
-                        static_cast<CButton *>(m_slotSCancel.widget)->m_result = 1;
-                        static_cast<CButton *>(m_slotSCancel.widget)->Update();
+                        m_slotSCancel.widget->m_result = 1;
+                        m_slotSCancel.widget->Update();
                     }
                     break;
                 case VK_RETURN:
                     if (m_tradeMode == 1)
                     {
-                        static_cast<CButton *>(m_slotSell.widget)->m_result = 1;
-                        static_cast<CButton *>(m_slotSell.widget)->Update();
+                        m_slotSell.widget->m_result = 1;
+                        m_slotSell.widget->Update();
                     }
                     if (m_tradeMode == 0)
                     {
-                        static_cast<CButton *>(m_slotBuy.widget)->m_result = 1;
-                        static_cast<CButton *>(m_slotBuy.widget)->Update();
+                        m_slotBuy.widget->m_result = 1;
+                        m_slotBuy.widget->Update();
                     }
                     break;
                 case VK_LEFT:
@@ -840,8 +839,8 @@ int TWN_TRADE::Input(int event, int wParam, int lParam)
 
 void TWN_TRADE::ResetTradeMode(int active)
 {
-    static_cast<CButton *>(m_slotLeft.widget)->SetEnabled(active);
-    static_cast<CButton *>(m_slotRight.widget)->SetEnabled(active);
+    m_slotLeft.widget->SetEnabled(active);
+    m_slotRight.widget->SetEnabled(active);
 
     m_totalSum = 0;
     m_quantity = 0;
@@ -850,8 +849,8 @@ void TWN_TRADE::ResetTradeMode(int active)
     if (m_tradeMode == 0)
         m_unitPrice = -m_goods[m_selectedRow].m_buyPrice;
 
-    strcpy(static_cast<CButton *>(m_slotSell.widget)->m_title, (m_tradeMode == 1) ? "money" : "click");
-    strcpy(static_cast<CButton *>(m_slotBuy.widget)->m_title, (m_tradeMode == 0) ? "money" : "click");
+    strcpy(m_slotSell.widget->m_title, (m_tradeMode == 1) ? "money" : "click");
+    strcpy(m_slotBuy.widget->m_title, (m_tradeMode == 0) ? "money" : "click");
     m_refresh = 1;
 }
 

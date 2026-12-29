@@ -56,8 +56,8 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
 
 BOOL LINKER::Init(void *api)
 {
-    m_api = api;
-    m_service = (SERVICE *)((VAPI *)m_api)->GetService(((VAPI *)m_api)->GetLayerId(), 2);
+    m_api = (VAPI *)api;
+    m_service = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
 
     m_texture = INVALID_TEXTURE;
     m_nodeId = -1;
@@ -82,7 +82,7 @@ long LINKER::ProcessMessage(LPBYTE pData)
         m_offset.y = *cursor.floats++;
         m_offset.z = *cursor.floats;
 
-        GAME_ENTITY *node = (GAME_ENTITY *)((VAPI *)m_api)->GetEntity(m_nodeId);
+        GAME_ENTITY *node = (GAME_ENTITY *)m_api->GetEntity(m_nodeId);
 
         if (node)
             m_texture = node->m_handle;

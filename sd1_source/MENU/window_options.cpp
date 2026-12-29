@@ -110,20 +110,20 @@ void OptionsWindow::Create()
     CreateLayoutButton("Options", "lb_AutoSave", m_backgroundSurface, 7, m_toggle[7], 15, (int)OptionsCheckNotify,
                        (int)this, &m_slots[7], m_ui2d);
 
-    ((CButton *)m_slots[3].m_widget)->SetTitle("change");
-    ((CButton *)m_slots[2].m_widget)->SetTitle("change");
-    ((CButton *)m_slots[1].m_widget)->SetTitle("change");
-    ((CButton *)m_slots[0].m_widget)->SetTitle("change");
-    ((CButton *)m_slots[4].m_widget)->SetTitle("change");
+    m_slots[3].m_widget->SetTitle("change");
+    m_slots[2].m_widget->SetTitle("change");
+    m_slots[1].m_widget->SetTitle("change");
+    m_slots[0].m_widget->SetTitle("change");
+    m_slots[4].m_widget->SetTitle("change");
 
     CreateLayoutButton("Options", "lb_16Bit", m_backgroundSurface, 11, 0, 15, (int)OptionsButtonNotify, (int)this,
                        &m_slots[11], m_ui2d);
     CreateLayoutButton("Options", "lb_32Bit", m_backgroundSurface, 12, 0, 15, (int)OptionsButtonNotify, (int)this,
                        &m_slots[12], m_ui2d);
-    ((CButton *)m_slots[11].m_widget)->SetEnabled(0);
-    ((CButton *)m_slots[12].m_widget)->SetEnabled(0);
-    ((CButton *)m_slots[11].m_widget)->SetTitle("change");
-    ((CButton *)m_slots[12].m_widget)->SetTitle("change");
+    m_slots[11].m_widget->SetEnabled(0);
+    m_slots[12].m_widget->SetEnabled(0);
+    m_slots[11].m_widget->SetTitle("change");
+    m_slots[12].m_widget->SetTitle("change");
 
     CreateLayoutButton("Options", "lb_SoundPos", m_backgroundSurface, 8, 0, 15, (int)OptionsSliderNotify, (int)this,
                        &m_slots[8], m_ui2d);
@@ -132,13 +132,12 @@ void OptionsWindow::Create()
     CreateLayoutButton("Options", "lb_Gamma", m_backgroundSurface, 10, 0, 15, (int)OptionsSliderNotify, (int)this,
                        &m_slots[10], m_ui2d);
 
-    ((CButton *)m_slots[8].m_widget)->SetTitle(g_soundSliderLabel);
-    ((CButton *)m_slots[9].m_widget)->SetTitle(g_musicSliderLabel);
-    ((CButton *)m_slots[10].m_widget)->SetTitle(g_gammaSliderLabel);
+    m_slots[8].m_widget->SetTitle(g_soundSliderLabel);
+    m_slots[9].m_widget->SetTitle(g_musicSliderLabel);
+    m_slots[10].m_widget->SetTitle(g_gammaSliderLabel);
 
     RECT sliderSurfaceRect;
-    UI_BUTTON_STATE *soundButtonState = (UI_BUTTON_STATE *)m_slots[8].m_widget;
-    g_api2d->GetSpriteRect(soundButtonState->surfaces[0], &sliderSurfaceRect);
+    g_api2d->GetSpriteRect(m_slots[8].m_widget->m_btnSurfaces[0], &sliderSurfaceRect);
     m_sliderWidth = sliderSurfaceRect.right - sliderSurfaceRect.left;
     g_menuPath->GetInt("Options", "rect_polsun_left", (int *)&m_rectPolsunLeft);
     g_menuPath->GetInt("Options", "rect_polsun_right", (int *)&m_rectPolsunRight);
@@ -152,36 +151,30 @@ void OptionsWindow::Create()
     OffsetRect(&m_rectPolsunRight, (int)(m_pointPolsunRight.x - m_polsunWidth * 0.5f),
                (int)(m_pointPolsunRight.y - m_polsunHeight * 0.5f));
 
-    ((CButton *)m_slots[8].m_widget)
-        ->OffsetRect((int)(g_optionSoundVolume * m_polsunWidth + m_rectPolsunLeft.left),
-                     ((CButton *)m_slots[8].m_widget)->m_rect.top);
-    DrawImageAt(m_backgroundSurface, polsunImage, m_rectPolsunLeft.left, ((CButton *)m_slots[8].m_widget)->m_rect.top,
-                1);
+    m_slots[8].m_widget->OffsetRect((int)(g_optionSoundVolume * m_polsunWidth + m_rectPolsunLeft.left),
+                                    m_slots[8].m_widget->m_rect.top);
+    DrawImageAt(m_backgroundSurface, polsunImage, m_rectPolsunLeft.left, m_slots[8].m_widget->m_rect.top, 1);
 
-    ((CButton *)m_slots[9].m_widget)
-        ->OffsetRect((int)(g_optionMusicVolume * m_polsunWidth + m_rectPolsunLeft.left),
-                     ((CButton *)m_slots[9].m_widget)->m_rect.top);
-    DrawImageAt(m_backgroundSurface, polsunImage, m_rectPolsunLeft.left, ((CButton *)m_slots[9].m_widget)->m_rect.top,
-                1);
+    m_slots[9].m_widget->OffsetRect((int)(g_optionMusicVolume * m_polsunWidth + m_rectPolsunLeft.left),
+                                    m_slots[9].m_widget->m_rect.top);
+    DrawImageAt(m_backgroundSurface, polsunImage, m_rectPolsunLeft.left, m_slots[9].m_widget->m_rect.top, 1);
 
     float gammaValue = (g_optionGamma - g_gammaMin) * m_polsunWidth;
-    ((CButton *)m_slots[10].m_widget)
-        ->OffsetRect((int)(gammaValue * g_gammaPositionScale + m_rectPolsunRight.left),
-                     ((CButton *)m_slots[10].m_widget)->m_rect.top);
-    DrawImageAt(m_backgroundSurface, polsunImage, m_rectPolsunRight.left, ((CButton *)m_slots[10].m_widget)->m_rect.top,
-                1);
+    m_slots[10].m_widget->OffsetRect((int)(gammaValue * g_gammaPositionScale + m_rectPolsunRight.left),
+                                     m_slots[10].m_widget->m_rect.top);
+    DrawImageAt(m_backgroundSurface, polsunImage, m_rectPolsunRight.left, m_slots[10].m_widget->m_rect.top, 1);
 
-    ((MENU_OPTION_SLOT_VIEW *)&m_slots[8])->m_sliderRect = m_rectPolsunLeft;
-    ((MENU_OPTION_SLOT_VIEW *)&m_slots[9])->m_sliderRect = m_rectPolsunLeft;
-    ((MENU_OPTION_SLOT_VIEW *)&m_slots[10])->m_sliderRect = m_rectPolsunRight;
+    m_slots[8].m_sliderRect = m_rectPolsunLeft;
+    m_slots[9].m_sliderRect = m_rectPolsunLeft;
+    m_slots[10].m_sliderRect = m_rectPolsunRight;
 
     for (int i = 0; i < m_resolutionCount; ++i)
     {
         strcpy(m_slots[16 + i].m_text1, m_resolutions[i].name);
         CreateLayoutButton("Options", "lb_Resolution", m_backgroundSurface, i + 16, 0x80000, 15,
                            (int)OptionsButtonNotify, (int)this, &m_slots[16 + i], m_ui2d);
-        ((CButton *)m_slots[16 + i].m_widget)->SetEnabled(g_optionWidth == m_resolutions[i].width);
-        ((CButton *)m_slots[16 + i].m_widget)->SetTitle("change");
+        m_slots[16 + i].m_widget->SetEnabled(g_optionWidth == m_resolutions[i].width);
+        m_slots[16 + i].m_widget->SetTitle("change");
     }
 
     CreateLayoutButton("Options", "lb_Apply", m_backgroundSurface, 13, 0, 15, (int)OptionsButtonNotify, (int)this,
@@ -257,8 +250,8 @@ void OptionsWindow::Create()
                 g_gameInfo->languageMask = g_optionLanguageMask;
             }
         }
-        ((CButton *)m_slots[27 + langIdx].m_widget)->SetEnabled(active);
-        ((CButton *)m_slots[27 + langIdx].m_widget)->SetTitle("change");
+        m_slots[27 + langIdx].m_widget->SetEnabled(active);
+        m_slots[27 + langIdx].m_widget->SetTitle("change");
     }
 
     m_deviceCount = VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, MSG_ENGINE_GET_DISPLAY_DEVICE_COUNT, 2, 0, 0);
@@ -269,8 +262,8 @@ void OptionsWindow::Create()
                                                                   0, "l", deviceIndex));
         CreateLayoutButton("Options", "lb_Devices", m_backgroundSurface, deviceIndex + 60, 0x80000, 15,
                            (int)OptionsButtonNotify, (int)this, &m_slots[60 + deviceIndex], m_ui2d);
-        ((CButton *)m_slots[60 + deviceIndex].m_widget)->SetEnabled(0);
-        ((CButton *)m_slots[60 + deviceIndex].m_widget)->SetTitle("change");
+        m_slots[60 + deviceIndex].m_widget->SetEnabled(0);
+        m_slots[60 + deviceIndex].m_widget->SetTitle("change");
     }
     g_menuPath->GetKey("Options", "t_Apply", m_applyText);
 }
@@ -289,7 +282,7 @@ void OptionsWindow::Show()
         index = device + 60;
     else
         index = 0;
-    ((CButton *)m_slots[index].m_widget)->SetEnabled(1);
+    m_slots[index].m_widget->SetEnabled(1);
     g_optionFlags |= 4;
     g_vapi->ChangeMode(&g_optionSettings, 0);
     g_optionFlags &= ~4;
@@ -338,7 +331,7 @@ int OptionsWindow::MouseMove(int delta)
         changed = 1;
     if (_strcmpi(g_optionLanguageBuffer, g_gameInfo->language))
         changed = 1;
-    ((CButton *)m_slots[13].m_widget)->SetEnabledState(changed);
+    m_slots[13].m_widget->SetEnabledState(changed);
     m_ui2d->ProcessEvent(&pt, 275, delta, 0);
     return 1;
 }
@@ -408,23 +401,23 @@ void __fastcall OptionsButtonNotify(CButton *button, OptionsWindow *window)
         int nextId;
         if (button->m_id >= 16 && button->m_id < window->m_resolutionCount + 16)
         {
-            ((CButton *)window->m_slots[button->m_id].m_widget)->SetEnabled(0);
+            window->m_slots[button->m_id].m_widget->SetEnabled(0);
             if (button->m_id - 16 >= window->m_resolutionCount - 1)
                 nextId = 16;
             else
                 nextId = button->m_id + 1;
-            ((CButton *)window->m_slots[nextId].m_widget)->SetEnabled(1);
+            window->m_slots[nextId].m_widget->SetEnabled(1);
             g_optionWidth = window->m_resolutions[nextId - 16].width;
             g_optionHeight = window->m_resolutions[nextId - 16].height;
         }
         if (button->m_id >= 27 && button->m_id < window->m_languageCount + 27)
         {
-            ((CButton *)window->m_slots[button->m_id].m_widget)->SetEnabled(0);
+            window->m_slots[button->m_id].m_widget->SetEnabled(0);
             if (button->m_id - 27 >= window->m_languageCount - 1)
                 nextId = 27;
             else
                 nextId = button->m_id + 1;
-            ((CButton *)window->m_slots[nextId].m_widget)->SetEnabled(1);
+            window->m_slots[nextId].m_widget->SetEnabled(1);
             ENGINE_CONFIG *game = g_gameInfo;
             int languageIndex = nextId - 27;
             game->languageMask &= ~MENU_LANGUAGE_MASK_CHOICES;
@@ -437,12 +430,12 @@ void __fastcall OptionsButtonNotify(CButton *button, OptionsWindow *window)
         }
         if (button->m_id >= 60 && button->m_id < window->m_deviceCount + 60)
         {
-            ((CButton *)window->m_slots[button->m_id].m_widget)->SetEnabled(0);
+            window->m_slots[button->m_id].m_widget->SetEnabled(0);
             if (button->m_id - 60 >= window->m_deviceCount - 1)
                 nextId = 60;
             else
                 nextId = button->m_id + 1;
-            ((CButton *)window->m_slots[nextId].m_widget)->SetEnabled(1);
+            window->m_slots[nextId].m_widget->SetEnabled(1);
             g_optionDevice = nextId - 60;
         }
     }
@@ -541,9 +534,9 @@ void __fastcall OptionsSliderNotify(CButton *button, OptionsWindow *window)
     if (dragging && (state == 2 || state == 1))
     {
         int x = pt.x - button->m_dragX;
-        if (x < OptionsSlotView(&window->m_slots[button->m_id])->m_sliderRect.left)
-            x = OptionsSlotView(&window->m_slots[button->m_id])->m_sliderRect.left;
-        int maxX = OptionsSlotView(&window->m_slots[button->m_id])->m_sliderRect.right - window->m_sliderWidth;
+        if (x < window->m_slots[button->m_id].m_sliderRect.left)
+            x = window->m_slots[button->m_id].m_sliderRect.left;
+        int maxX = window->m_slots[button->m_id].m_sliderRect.right - window->m_sliderWidth;
         if (x > maxX)
             x = maxX;
         button->OffsetRect(x, button->m_rect.top);
@@ -562,15 +555,14 @@ void __fastcall OptionsSliderNotify(CButton *button, OptionsWindow *window)
     }
 
     RECT rc = button->m_rect;
-    rc.left = OptionsSlotView(&window->m_slots[button->m_id])->m_sliderRect.left;
-    int offset = button->m_rect.left - OptionsSlotView(&window->m_slots[button->m_id])->m_sliderRect.left;
-    rc.right = OptionsSlotView(&window->m_slots[button->m_id])->m_sliderRect.right + button->m_rect.right
-               - button->m_rect.left;
+    rc.left = window->m_slots[button->m_id].m_sliderRect.left;
+    int offset = button->m_rect.left - window->m_slots[button->m_id].m_sliderRect.left;
+    rc.right = window->m_slots[button->m_id].m_sliderRect.right + button->m_rect.right - button->m_rect.left;
     float width = window->m_polsunWidth;
     float fOffset = (float)offset;
     DrawImageClippedToSurface(window->m_screenSurface, window->m_backgroundSurface, &rc, 0, 0, 0);
-    DrawImageAt(window->m_screenSurface, OptionsSlotView(&window->m_slots[button->m_id])->m_surfaces[state],
-                button->m_rect.left, button->m_rect.top, 1);
+    DrawImageAt(window->m_screenSurface, window->m_slots[button->m_id].m_surfaces[state], button->m_rect.left,
+                button->m_rect.top, 1);
 
     switch (button->m_id)
     {

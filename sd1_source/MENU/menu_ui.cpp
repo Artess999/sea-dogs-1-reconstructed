@@ -280,7 +280,6 @@ int __fastcall CreateLayoutTextPanel(const char *app, const char *key, int surfa
     const char *found;
     const char *rest;
     CEdit *panel;
-    UI_TEXT_PANEL_STATE *state;
 
     layout = g_menuPath->GetKey(app, key);
     if (!strlen(layout))
@@ -364,9 +363,8 @@ int __fastcall CreateLayoutTextPanel(const char *app, const char *key, int surfa
 
     panel =
         menu2d->CreateTextPanel(id, &rc, g_menuFont, fontName, fontSize, surface, (UI_NOTIFY)callback, (dword)owner);
-    state = (UI_TEXT_PANEL_STATE *)panel;
-    state->shadowColor = (dword)color2;
-    state->color = (dword)color;
+    panel->m_shadowColor = (dword)color2;
+    panel->m_color = (dword)color;
     return (int)panel;
 }
 
@@ -563,7 +561,6 @@ int __fastcall CreateLayoutButton(const char *app, const char *key, int surface,
     int count;
     int i;
     CButton *widget;
-    UI_BUTTON_STATE *state;
     UI_FORMAT_BLOCK *formatBlock;
 
     if (!slot)
@@ -750,11 +747,10 @@ int __fastcall CreateLayoutButton(const char *app, const char *key, int surface,
 
     widget = menu2d->CreateButton(id, &rc, style, flags, (UI_NOTIFY)callback, (dword)owner);
     formatBlock->widget = widget;
-    state = (UI_BUTTON_STATE *)widget;
     for (i = 0; i < 4; ++i)
     {
-        state->surfaces[i] = formatBlock->surfaces[i];
-        state->colors[i] = (dword)colors[i];
+        widget->m_btnSurfaces[i] = formatBlock->surfaces[i];
+        widget->m_btnColors[i] = (dword)colors[i];
     }
     g_menuFont->m_hasAvg = 0;
     return 1;

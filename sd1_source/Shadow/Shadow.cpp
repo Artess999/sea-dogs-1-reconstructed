@@ -18,7 +18,7 @@ BOOL SHADOW::Init(void *api)
     if (!api)
         return 0;
 
-    m_service = (SERVICE *)((VAPI *)m_api)->GetService(((VAPI *)api)->GetLayerId(), 2);
+    m_service = (SERVICE *)m_api->GetService(((VAPI *)api)->GetLayerId(), 2);
     if (!m_service)
         return 0;
 
@@ -29,9 +29,9 @@ BOOL SHADOW::Init(void *api)
             return 0;
     }
 
-    long coordinatorId = ((VAPI *)m_api)->FindEntityByName("coordinator", "coordinator");
+    long coordinatorId = m_api->FindEntityByName("coordinator", "coordinator");
     if (coordinatorId >= 0)
-        m_node = (GAME_ENTITY *)((VAPI *)m_api)->GetEntity(coordinatorId);
+        m_node = (GAME_ENTITY *)m_api->GetEntity(coordinatorId);
 
     m_flags = 1;
     m_offset = rand() * 1.831110552075188e-07f + 0.001f;
@@ -46,7 +46,7 @@ long SHADOW::ProcessMessage(LPBYTE pData)
 
     if (head.type == MSG_ENGINE_SET_DATA)
     {
-        VAPI *api = (VAPI *)m_api;
+        VAPI *api = m_api;
 
         m_target = ((MESSAGE_CURSOR *)pData)->payload.word.word0;
         if (!api->GetEntity(m_target))
@@ -63,12 +63,11 @@ long SHADOW::Realize(dword, long viewContext)
 
     m_palette = ((SHADOW_PALETTE *)m_service->GetLayerData())->m_table;
 
-    GAME_ENTITY *node = (GAME_ENTITY *)((VAPI *)m_api)->GetEntity(m_target);
+    GAME_ENTITY *node = (GAME_ENTITY *)m_api->GetEntity(m_target);
     if (!node)
         return 0;
 
-    ENGINE_CAMERA_RECORD *view =
-        (ENGINE_CAMERA_RECORD *)((VAPI *)m_api)->GetCamera(((VAPI *)m_api)->GetCameraSlotByIndex(viewContext));
+    ENGINE_CAMERA_RECORD *view = (ENGINE_CAMERA_RECORD *)m_api->GetCamera(m_api->GetCameraSlotByIndex(viewContext));
 
     float dz = view->m_vecA.z - node->m_pos.z;
     float dx = view->m_vecA.x - node->m_pos.x;

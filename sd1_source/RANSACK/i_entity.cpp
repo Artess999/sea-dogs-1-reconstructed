@@ -34,11 +34,11 @@ RansackEntity::~RansackEntity()
     if (g_ransackFont)
         delete g_ransackFont;
     if (g_transferWindow)
-        delete static_cast<RansackTransfer *>(g_transferWindow);
+        delete g_transferWindow;
     if (g_shipExchangeWindow)
-        delete static_cast<RansackShipExchange *>(g_shipExchangeWindow);
+        delete g_shipExchangeWindow;
     if (g_dialogWindow)
-        delete static_cast<UI_DIALOG_WINDOW *>(g_dialogWindow);
+        delete g_dialogWindow;
     if (g_worldData)
         delete g_worldData;
     g_api->RemoveCamera(m_viewId);
@@ -180,7 +180,7 @@ int __fastcall RansackSwitchScreen(int index)
         g_screenSwitchPending = 1;
         g_requestedScreen = index;
         if (active >= 0)
-            return static_cast<UI_WINDOW_BASE *>(g_screenWindows[g_activeScreen])->Activate();
+            return g_screenWindows[g_activeScreen]->Activate();
     }
 }
 
@@ -206,11 +206,11 @@ long RansackEntity::Execute(dword delta)
 
     if (!g_ownShip)
     {
-        g_ownShip = (void *)m_owner;
+        g_ownShip = m_owner;
         if (!g_ownShip)
             return 0;
 
-        PLAYER *player = reinterpret_cast<PLAYER *>(g_ownShip);
+        PLAYER *player = g_ownShip;
         g_goldPtr = &player->m_profile.m_items[0];
         strcpy(g_strJonhGorynuch, player->m_profile.m_title);
         g_playerRankNum = (dword)player->m_profile.m_rankNum;
@@ -223,14 +223,14 @@ long RansackEntity::Execute(dword delta)
     if (g_requestedScreen == 15)
     {
         if (g_targetShip && g_clearTargetHullOnExit)
-            (reinterpret_cast<PLAYER *>(g_targetShip))->m_ship.m_hullCur = 0;
+            g_targetShip->m_ship.m_hullCur = 0;
         VAPI_SEND_MESSAGE_OF(g_dispatch)(g_dispatch, MSG_CORE_RETURN_TO_MAIN_MENU, 5, 0, 0);
         return 1;
     }
 
     if (g_screenSwitchPending)
     {
-        if (g_activeScreen < 0 || static_cast<UI_WINDOW_BASE *>(g_screenWindows[g_activeScreen])->m_active)
+        if (g_activeScreen < 0 || g_screenWindows[g_activeScreen]->m_active)
         {
             if (g_activeScreen >= 0)
                 g_uiManager.Remove(g_screenWindows[g_activeScreen]);
@@ -290,25 +290,25 @@ long RansackEntity::ProcessMessage(LPBYTE pData)
             g_screenSwitchPending = 1;
             g_requestedScreen = 0;
             if (g_activeScreen >= 0)
-                static_cast<UI_WINDOW_BASE *>(g_screenWindows[g_activeScreen])->Activate();
-            (reinterpret_cast<RANSACK_TRANSFER_OVERLAY *>(g_transferWindow))->m_showFoundFlag = 1;
+                g_screenWindows[g_activeScreen]->Activate();
+            g_transferWindow->m_showFoundFlag = 1;
             break;
         case MSG_CORE_SPAWN_PLAYER_ENTITY:
         {
-            g_targetShip = (void *)((MESSAGE_CURSOR *)pData)->payload.word.word0;
+            g_targetShip = reinterpret_cast<PLAYER *>(((MESSAGE_CURSOR *)pData)->payload.word.word0);
             if (!g_targetShip)
                 break;
 
-            PLAYER *target = reinterpret_cast<PLAYER *>(g_targetShip);
+            PLAYER *target = g_targetShip;
             target->m_state &= ~2u;
             if (g_dispatch && target->m_profile.m_isPlayer != PLAYER_KIND_AI)
             {
                 VAPI_SEND_MESSAGE_OF(g_dispatch)(g_dispatch, MSG_ENGINE_EVENT, 5, 0, "ll",
                                                  ENGINE_EVENT_PLAYER_SHIP_DESTROYED, target);
             }
-            reinterpret_cast<PLAYER *>(g_targetShip)->m_ship.m_goods[0] = 0;
-            reinterpret_cast<PLAYER *>(g_targetShip)->m_ship.m_goods[1] = 0;
-            reinterpret_cast<PLAYER *>(g_targetShip)->m_ship.m_goods[2] = 0;
+            g_targetShip->m_ship.m_goods[0] = 0;
+            g_targetShip->m_ship.m_goods[1] = 0;
+            g_targetShip->m_ship.m_goods[2] = 0;
             break;
         }
     }

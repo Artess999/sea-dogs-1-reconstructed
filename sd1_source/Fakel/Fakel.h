@@ -23,7 +23,7 @@ public:
     long m_frame;
     long m_clock;
     float m_verticalOffset;
-    void *m_api;
+    VAPI *m_api;
     SERVICE *m_service;
 };
 

@@ -19,6 +19,8 @@
 #include "ui_window.h"
 #include "ui_globals.h"
 
+class CButton;
+
 struct MENU_UI_SLOT
 {
     char m_text[0x80];
@@ -28,8 +30,9 @@ struct MENU_UI_SLOT
     int unk_188[2];
     int m_type;
     int m_surfaces[4];
-    byte pad_1A4[0x28];
-    void *m_widget;
+    byte pad_1A4[0x18];
+    RECT m_sliderRect;
+    CButton *m_widget;
 };
 
 class UI_2D;
@@ -81,8 +84,8 @@ extern UI_WINDOW_BASE *g_screenWindows[7];
 extern int g_pendingScreen;
 extern dword g_defaultFaceImage;
 extern dword g_playerExperience;
-extern void *g_gameObject;
-extern dword g_playerItems;
+extern PLAYER *g_gameObject;
+extern int *g_playerItems;
 
 extern dword g_keyCaptureFlag;
 extern dword g_textShadowImage;

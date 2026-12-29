@@ -155,7 +155,7 @@ void SHIP::Move(float ftime)
                 if ((m_state.m_flags & 8u) == 0)
                     m_state.m_sailState = 1.0f;
 
-                SHIP *enemy = (SHIP *)(dword)m_api->GetEntity(m_state.m_enemyId);
+                SHIP *enemy = (SHIP *)m_api->GetEntity(m_state.m_enemyId);
                 CVECTOR enemyTarget;
                 if (enemy && (m_state.m_flags & 0x10u) == 0)
                 {
@@ -411,7 +411,7 @@ void SHIP::Move(float ftime)
                             {
                                 if (m_api->GetEntity(m_state.m_enemyId))
                                 {
-                                    SHIP *enemyShip = (SHIP *)(dword)m_api->GetEntity(m_state.m_enemyId);
+                                    SHIP *enemyShip = (SHIP *)m_api->GetEntity(m_state.m_enemyId);
                                     CVECTOR steerDir = !(enemyShip->m_state.m_pos - m_state.m_pos);
                                     CVECTOR ownFwd = CVECTOR(m_matrix.m20, m_matrix.m21, m_matrix.m22);
                                     CVECTOR ownAxis = CVECTOR(m_matrix.m00, m_matrix.m01, m_matrix.m02);
@@ -484,7 +484,7 @@ void SHIP::Move(float ftime)
 
                 try
                 {
-                    SHIP *other = (SHIP *)(dword)m_api->GetEntity(m_api->FindEntityByServiceId(m_serviceId));
+                    SHIP *other = (SHIP *)m_api->GetEntity(m_api->FindEntityByServiceId(m_serviceId));
                     CVECTOR ownFwd = CVECTOR(m_matrix.m20, m_matrix.m21, m_matrix.m22);
                     while (other)
                     {
@@ -563,7 +563,7 @@ void SHIP::Move(float ftime)
                             }
                         }
 
-                        other = (SHIP *)(dword)m_api->GetEntity(m_api->SelectNextEntity());
+                        other = (SHIP *)m_api->GetEntity(m_api->SelectNextEntity());
                     }
                 }
                 catch (int exceptionCode)
@@ -578,7 +578,7 @@ void SHIP::Move(float ftime)
                     throw;
                 }
 
-                SHIP *entity = (SHIP *)(dword)m_api->GetEntity(m_state.m_entityId);
+                SHIP *entity = (SHIP *)m_api->GetEntity(m_state.m_entityId);
                 if (entity)
                 {
                     float dist = (float)sqrt(~(m_state.m_pos - entity->m_state.m_pos));

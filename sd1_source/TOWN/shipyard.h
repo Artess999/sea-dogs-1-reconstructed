@@ -4,24 +4,6 @@
 #include "TOWN.h"
 #include "ui_types.h"
 
-struct TWN_REGION_ENTRY
-{
-    char name[0x48];
-    byte stockA[0x80];
-    byte stockB[0x80];
-    unsigned short m_stock[32];
-    byte pad_188[0x180];
-    dword m_lastDay;
-    dword m_lastMonth;
-    dword m_lastYear;
-};
-
-struct TWN_REGION_TABLE
-{
-    int count;
-    TWN_REGION_ENTRY entries[1];
-};
-
 struct TWN_SHIPYARD_WEAPON
 {
     char m_name[0x100];

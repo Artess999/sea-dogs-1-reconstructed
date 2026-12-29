@@ -4,14 +4,6 @@
 #include "TOWN.h"
 #include "ui_types.h"
 
-struct TWN_TRADE_REGION_VIEW
-{
-    byte name[0x48];
-    signed char stockA[0x80];
-    signed char stockB[0x80];
-    unsigned short stock[32];
-};
-
 class TWN_TRADE : public UI_WINDOW_BASE
 {
 public:

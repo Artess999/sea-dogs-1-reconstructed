@@ -191,7 +191,7 @@ dword CButton::ProcessMessage(int *point, dword msg, dword wParam, dword lParam)
             m_dragging = 1;
             if (g_ransack2dSound)
             {
-                SOUND_API *sound = reinterpret_cast<SOUND_API *>(g_ransack2dSound);
+                SOUND_API *sound = g_ransack2dSound;
                 sound->PlaySoundByName(m_title, 0, 0);
             }
             ProcessMessage(point, 512, wParam, lParam);

@@ -609,7 +609,7 @@ void TakeScreenshot()
     fwrite(header, 0x14, 1, stream);
 
     int pitch;
-    byte *surface = (byte *)reinterpret_cast<ENGINE *>(lpContext)->LockScreen(&pitch);
+    byte *surface = (byte *)lpContext->LockScreen(&pitch);
     if (!surface)
         return;
 
@@ -620,7 +620,7 @@ void TakeScreenshot()
         for (;;)
         {
             rowPtr -= 2 * ((dword)pitch >> 1);
-            if (!reinterpret_cast<ENGINE *>(lpContext)->IsScreenFlipped())
+            if (!lpContext->IsScreenFlipped())
             {
                 memcpy(g_scanlineConvertBuffer, rowPtr, (dword)pitch);
             }
@@ -652,7 +652,7 @@ void TakeScreenshot()
                 break;
         }
     }
-    reinterpret_cast<ENGINE *>(lpContext)->UnlockScreen();
+    lpContext->UnlockScreen();
     fclose(stream);
 
     ++g_strScreenshotTgaName[7];

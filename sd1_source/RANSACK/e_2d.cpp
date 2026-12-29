@@ -11,11 +11,11 @@ dword g_backgroundOffsetY = 3000;
 
 UI_2D::UI_2D(VAPI *api, void *cookie)
 {
-    g_ransack2dApi = (dword)api;
+    g_ransack2dApi = api;
     m_api = api;
-    g_ransack2dApi2d = (dword)m_api->GetService(m_api->GetLayerId(), 1);
-    g_ransack2dSound = (dword)m_api->GetService(m_api->GetLayerId(), 3);
-    g_ransack2dDispatch = (dword)m_api->GetCoreInterface(-1);
+    g_ransack2dApi2d = static_cast<API2D *>(m_api->GetService(m_api->GetLayerId(), 1));
+    g_ransack2dSound = static_cast<SOUND_API *>(m_api->GetService(m_api->GetLayerId(), 3));
+    g_ransack2dDispatch = static_cast<VAPI_DISPATCH_OBJECT *>(m_api->GetCoreInterface(-1));
     m_active = -1;
     m_widgetCount = 0;
     m_mouseDown = 0;
