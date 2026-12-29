@@ -4,6 +4,7 @@
 #include <string.h>
 #include <math.h>
 #include "g10_render3d.h"
+static const char g_strTraceRemoveLight[38] = "RemoveLight(long Layer_code, long id)";
 
 // Counters incremented by the per-vertex light passes (0x44D6EC, 0x44D6F0).
 int g_lightPassCounterA = 0;
@@ -323,12 +324,12 @@ void ENGINE_LIGHT_CACHE::RemoveLight(long Layer_code, long id)
     catch (char *errorText)
     {
         g_logPointer->AppendTrace(errorText);
-        g_logPointer->AppendTrace("RemoveLight(long Layer_code, long id)");
+        g_logPointer->AppendTrace(g_strTraceRemoveLight);
         throw 0;
     }
     catch (...)
     {
-        g_logPointer->AppendTrace("RemoveLight(long Layer_code, long id)");
+        g_logPointer->AppendTrace(g_strTraceRemoveLight);
         throw;
     }
 }

@@ -99,12 +99,12 @@ void CMainMap::Start()
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace("void CMainMap::Start()");
+        g_log->AppendTrace((void *)g_logStart);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace("void CMainMap::Start()");
+        g_log->AppendTrace((void *)g_logStart);
         throw;
     }
 }
@@ -382,12 +382,12 @@ void CMainMap::MapSailAndEvent(DWORD DeltaTime, float x, float z)
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace("void CMainMap::MapSailAndEvent(DWORD DeltaTime, float x, float z)");
+        g_log->AppendTrace((void *)g_logMapSailAndEvent);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace("void CMainMap::MapSailAndEvent(DWORD DeltaTime, float x, float z)");
+        g_log->AppendTrace((void *)g_logMapSailAndEvent);
         throw;
     }
 }

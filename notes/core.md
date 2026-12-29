@@ -24,8 +24,8 @@
   (no compiler-product mismatch; counts `0xa1fe8` 72/70, `0xb20ff` 9/10,
   `0xc1c7b` 1/0; ref-only `0xc1c7b` is a library/linker object).
 - Catalogue: `reccmp/annotations/CORE.cpp` - 113 `FUNCTION` markers,
-  148 CRT `LIBRARY` markers, 7 `VTABLE` markers, 168 `GLOBAL` markers,
-  296 `STRING` markers and 13 `UNCOVERED` audit notes.
+  148 CRT `LIBRARY` markers, 7 `VTABLE` markers, 133 `GLOBAL` markers,
+  331 `STRING` markers and 13 `UNCOVERED` audit notes.
   `ref_inventory.py --check-catalogue` exits 0 with no missing module bodies;
   `annotations_lint.py --strict` exits 0.
 - Final reccmp (`--nolib`):
@@ -52,32 +52,35 @@
   files with reference `try/catch` bodies (`f_lcore.cpp`, `g_lcore.cpp`,
   `h_lcore.cpp`).
 
-## Kept string globals
+## String globals and literals
 
-- 292 `0_data.cpp` single-string `char[]` globals are inline literals with
-  `STRING` markers; 135 string arrays stay `GLOBAL` and 3 converter-unsafe
-  globals remain declared:
-  - static pointer-table targets (110): `g_command*` (13, `g_cmdNames`),
-    `g_arg*` (58, `g_argDesc`), `g_event*` (27, `g_eventNames`), `g_month*`
-    (12, `g_monthNames`) - inlining rewrites the table pointer targets and
-    breaks datacmp/pointer identity.
-  - boolean array-address tests (24): `g_menuDefault`,
-    `g_quickSaveImagePath`, `g_noCdMessageImagePath`, `g_menuCinemaPlay`,
-    `g_menuCinemaIntro`, `g_subMenuIntro`, `g_loadingScreenPath`/`Main`/
-    `Sublevel`, the six `g_menuCinemaDeath*`/`g_subMenu*` pairs and
-    `g_menuSeaSector`/`g_menuLandSector`/`g_menuBoarding` - inlining folds
-    the test to constant-true and removes the reference `mov/test/jz`
-    branch (`HandlePlayerDeath`, `RestoreGameState`, `LoadGame`,
-    `ProcessMessage`).
-  - `g_menuCinema` - passed to `_strcmpi` beside inlined `strcpy` in
-    `HandlePlayerDeath`, `ProcessMessage`, `RestoreGameState`, `LoadGame`
-    and `SaveGame`; a literal changes the compiler schedule.
-  - converter-unsafe (3): `g_tempSaveFilePathSave`, `g_tempSaveFilePathLoad`
-    (`sizeof`), `g_tokenDelimiters` (indexed).
+- All 58 `g_arg*` strings of `g_argDesc` (from `0x100191e0` `"Person"`
+  through `0x1001936c` `g_argTeamHpType`) are inline literals with
+  `STRING` markers; they were entries written directly in the table
+  initializer.
+- The remaining 52 pointer-table strings stay `GLOBAL`: `g_command*` (13),
+  `g_event*` (27) and `g_month*` (12). Converting those changes `.text`
+  (`0x156aa` -> `0x1569a`), regresses `LCORE::LoadGame`/
+  `LCORE::UpdateLoadingScreen`, and breaks `datacmp` pointer matching
+  (the six duplicate event words `street`..`fort` also collide with the
+  literal copies in `a_action.cpp`).
+- Boolean array-address tests (24) stay `GLOBAL` (`g_menuDefault`,
+  `g_quickSaveImagePath`, `g_noCdMessageImagePath`, `g_menuCinemaPlay`,
+  `g_menuCinemaIntro`, `g_subMenuIntro`, `g_loadingScreenPath`/`Main`/
+  `Sublevel`, the six `g_menuCinemaDeath*`/`g_subMenu*` pairs and
+  `g_menuSeaSector`/`g_menuLandSector`/`g_menuBoarding`): inlining folds the
+  test to constant-true and removes the reference `mov/test/jz` branch.
+- `g_menuCinema` stays `GLOBAL`: a literal changes the compiler schedule of
+  `_strcmpi` beside inlined `strcpy` in five LCORE methods.
+- `g_tempSaveFilePathSave`/`Load` (`sizeof`), `g_tokenDelimiters` (indexed)
+  stay `GLOBAL`.
+- The 11 reference `.rdata` LCORE trace/name strings at
+  `0x1001710c..0x10017294` are restored as `const char[]` `GLOBAL` arrays
+  (`g_lcore*Name`, `g_soundName`): `.rdata` placement in the reference proves
+  they were const module variables rather than inline literals.
 - Current verification: `.text` parity `0x156aa`, 121 report rows (114/114
-  implemented), Accuracy/Progress 98.89%, 13 residue rows below 100; all
-  row metrics and `.text` match clean HEAD, diffs are data-label to
-  string-label only.
+  implemented), Accuracy/Progress 98.89%, `datacmp` 133 variables / 0 issues,
+  13 residue rows below 100.
 
 ## Source layout and corrections
 

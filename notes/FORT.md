@@ -204,3 +204,9 @@ The independent boundary audit (`docs/parser-boundary-audit-2026-12-26.md`; full
 Changed rows: `0x100011e0` FORT::Init, `0x10001370` FORT::ProcessMessage, `0x10001820` FORT::Execute.
 
 Canonical `--nolib` and `_full` reports were regenerated after the parser boundary fix.
+
+## Current string-global state
+
+- The 3 function-name strings at `0x100080f8..0x10008134` are restored as
+  `static const char[]` `GLOBAL` arrays (reference `.rdata` placement).
+  `datacmp` 6 variables / 0 issues; rows and `.text 0x60ca` parity unchanged.

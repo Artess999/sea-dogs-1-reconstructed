@@ -5,6 +5,8 @@
 #include <stdarg.h>
 #include "g06_interfaces.h"
 #include "ENGINE_strings.h"
+static const char g_strTraceApiBaseConSend[96] =
+    "API_BASE_CON::Send_Message(long _Message,long _Destination,long _Source,char *_Data_Format,...)";
 
 // ---------------------------------------------------------------------------
 // API_BASE_CON: 95-slot engine/module interface implementation.
@@ -408,14 +410,12 @@ long __cdecl API_BASE_CON::Send_Message(long _Message, long _Destination, long _
     catch (char *errorText)
     {
         g_logPointer->AppendTrace(errorText);
-        g_logPointer->AppendTrace(
-            "API_BASE_CON::Send_Message(long _Message,long _Destination,long _Source,char *_Data_Format,...)");
+        g_logPointer->AppendTrace(g_strTraceApiBaseConSend);
         throw 0;
     }
     catch (...)
     {
-        g_logPointer->AppendTrace(
-            "API_BASE_CON::Send_Message(long _Message,long _Destination,long _Source,char *_Data_Format,...)");
+        g_logPointer->AppendTrace(g_strTraceApiBaseConSend);
         throw;
     }
 }

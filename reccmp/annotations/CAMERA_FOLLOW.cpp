@@ -73,16 +73,16 @@
 // LIBRARY: CAMERA_FOLLOW 0x10008f30 SYMBOL
 // _memcpy
 
-// STRING: CAMERA_FOLLOW 0x1000c120
-// "Camera::Execute(DWORD time)"
-// STRING: CAMERA_FOLLOW 0x1000c13c
-// "Camera::ProcessMessage(DWORD Msg,DWORD wParam,DWORD lParam)"
-// STRING: CAMERA_FOLLOW 0x1000c178
-// "Camera::ProcessMessage(BYTE* pData)"
-// STRING: CAMERA_FOLLOW 0x1000c19c
-// "Camera::Move(CVECTOR prev_pos, CVECTOR pos)"
-// STRING: CAMERA_FOLLOW 0x1000c1c8
-// "Camera::trace(long geoid, Vertex3DF** _vrt, Triangle3DF** _trg, CVECTOR *pos)"
+// GLOBAL: CAMERA_FOLLOW 0x1000c120
+const char g_funcExecuteName[28];
+// GLOBAL: CAMERA_FOLLOW 0x1000c13c
+const char g_funcProcessName[60];
+// GLOBAL: CAMERA_FOLLOW 0x1000c178
+const char g_funcProcessDataName[36];
+// GLOBAL: CAMERA_FOLLOW 0x1000c19c
+const char g_funcMoveName[44];
+// GLOBAL: CAMERA_FOLLOW 0x1000c1c8
+const char g_funcTraceName[78];
 
 // STRING: CAMERA_FOLLOW 0x1000e040
 // "ll"

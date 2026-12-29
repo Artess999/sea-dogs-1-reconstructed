@@ -285,3 +285,10 @@ The independent boundary audit (`docs/parser-boundary-audit-2026-12-26.md`; full
 Changed rows: `0x10002220` CSmokeContainer::ProcessMessage.
 
 Canonical `--nolib` and `_full` reports were regenerated after the parser boundary fix.
+
+## Current string-global state
+
+- The `CSmokeContainer::ProcessMessage(LPBYTE data)` trace string at
+  `0x10008178` is restored as a `static const char[]` `GLOBAL` array
+  (reference `.rdata` placement). `datacmp` 6 variables / 0 issues; rows and
+  `.text 0x643a` parity unchanged.

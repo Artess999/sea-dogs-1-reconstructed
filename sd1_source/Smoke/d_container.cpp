@@ -4,6 +4,7 @@
 #include "message_cursor.h"
 #include "smoke.h"
 
+static const char s_processMessageName[] = "CSmokeContainer::ProcessMessage(LPBYTE data)";
 LOG *g_log = 0;
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
@@ -94,12 +95,12 @@ long CSmokeContainer::ProcessMessage(LPBYTE data)
     catch (char *errorMessage)
     {
         g_log->AppendTrace(errorMessage);
-        g_log->AppendTrace((void *)"CSmokeContainer::ProcessMessage(LPBYTE data)");
+        g_log->AppendTrace((void *)s_processMessageName);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace((void *)"CSmokeContainer::ProcessMessage(LPBYTE data)");
+        g_log->AppendTrace((void *)s_processMessageName);
         throw;
     }
 }

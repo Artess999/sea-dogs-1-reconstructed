@@ -152,6 +152,17 @@ public:
     DAMAGE_STAIN m_stains[16];    // +0xA08 .. +0xB47
 };
 
+extern const char g_funcInit[];
+extern const char g_funcProcess[];
+extern const char g_funcExecute[];
+extern const char g_funcRealize[];
+extern const char g_funcCode[];
+extern const char g_funcDecode[];
 extern const char g_funcSetStain[];
 
+extern const char g_funcFreeStain[];
+extern const char g_funcFindFree[];
+extern const char g_funcRestore[];
+extern const char g_funcMoveByNormal[];
+extern const char g_funcCopyVertex[];
 #endif

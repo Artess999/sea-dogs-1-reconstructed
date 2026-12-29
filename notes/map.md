@@ -3401,3 +3401,10 @@ the `MAP_PLAYER_TIME` symbols, and `TimeUpdate` uses a file-local
 reference base-pointer register shape is preserved at 100%. MAP current report:
 199/199 implemented, Accuracy/Progress 99.89%, `.text` parity `0x1912a` bytes
 on both sides, `TimeSet`/`TimeUpdate` 100%, `datacmp` 749 variables / 0 issues.
+
+## Current string-global state
+
+- The 48 log/name strings at `0x1001b14c..0x1001bad8` are restored as
+  `const char[]` `GLOBAL` arrays (reference `.rdata` placement; matching
+  reference bytes). `datacmp` 193 variables / 0 issues; rows and `.text 0x1912a` parity
+  unchanged.

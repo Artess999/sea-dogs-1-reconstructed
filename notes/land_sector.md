@@ -705,3 +705,10 @@ The independent boundary audit (`docs/parser-boundary-audit-2026-12-26.md`; full
 Changed rows: `0x10001b20` LAND_SECTOR::Init, `0x10001e10` LAND_SECTOR::Execute, `0x10002770` LAND_SECTOR::ProcessMessage(unsigned long, unsigned long, unsigned long), `0x10002830` LAND_SECTOR::ProcessMessage(unsigned char *), `0x100033f0` LAND_SECTOR::Check_dlg, `0x100035c0` LAND_SECTOR::Check_exit, `0x100037d0` LAND_SECTOR::setfantom, `0x10003950` LAND_SECTOR::setzombie (+10 more; see report).
 
 Canonical `--nolib` and `_full` reports were regenerated after the parser boundary fix.
+
+## Current string-global state
+
+- The 15 function-name strings at `0x1000e10c..0x1000e3c4` are restored as
+  `const char[]` `GLOBAL` arrays (reference `.rdata` placement); `g_strZombi`
+  stays `GLOBAL` for its two-use `esi` address reuse. `datacmp` 29 variables /
+  0 issues; rows and `.text 0xc25a` parity unchanged.

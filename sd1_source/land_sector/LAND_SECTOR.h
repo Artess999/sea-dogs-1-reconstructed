@@ -200,6 +200,21 @@ extern char g_popupText[260];
 extern char g_pathSubdir[4];
 extern char g_pathFile[16];
 
+extern const char g_funcInit[];
+extern const char g_funcExecute[];
+extern const char g_funcProcDword[];
+extern const char g_funcProcDword2[];
+extern const char g_funcCheckDlg[];
+extern const char g_funcCheckExit[];
+extern const char g_funcSetFantom[];
+extern const char g_funcSetZombie[];
+extern const char g_funcLoadLocation[];
+extern const char g_funcLoadPoint[];
+extern const char g_funcLoadLocFile[];
+extern const char g_funcLoadLocSound[];
+extern const char g_funcCheckModelType[];
+extern const char g_funcLoadGoodsWeight[];
+extern const char g_funcCalcVirtualWeight[];
 inline LAND_SECTOR::LAND_SECTOR()
 {
     m_path = 0;

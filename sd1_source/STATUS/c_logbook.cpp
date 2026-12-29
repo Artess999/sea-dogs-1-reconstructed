@@ -108,12 +108,12 @@ void CLogBook::Init()
     catch (int errorCode)
     {
         g_log->AppendTrace((void *)errorCode);
-        g_log->AppendTrace("CLogBook::Init()");
+        g_log->AppendTrace((void *)g_strLogCLogBookInit);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace("CLogBook::Init()");
+        g_log->AppendTrace((void *)g_strLogCLogBookInit);
         throw;
     }
 }
@@ -145,12 +145,12 @@ void CLogBook::Start()
     catch (int errorCode)
     {
         g_log->AppendTrace((void *)errorCode);
-        g_log->AppendTrace("CLogBook::Start()");
+        g_log->AppendTrace((void *)g_strLogCLogBookStart);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace("CLogBook::Start()");
+        g_log->AppendTrace((void *)g_strLogCLogBookStart);
         throw;
     }
 }
@@ -288,12 +288,12 @@ void CLogBook::ListPages(char *t)
     catch (int errorCode)
     {
         g_log->AppendTrace((void *)errorCode);
-        g_log->AppendTrace("CLogBook::ListPages(char *t)");
+        g_log->AppendTrace((void *)g_strLogCLogBookListPages);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace("CLogBook::ListPages(char *t)");
+        g_log->AppendTrace((void *)g_strLogCLogBookListPages);
         throw;
     }
 }
@@ -333,12 +333,12 @@ BOOL CLogBook::Realize()
     catch (int errorCode)
     {
         g_log->AppendTrace((void *)errorCode);
-        g_log->AppendTrace("CLogBook::Realize()");
+        g_log->AppendTrace((void *)g_strLogCLogBookRealize);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace("CLogBook::Realize()");
+        g_log->AppendTrace((void *)g_strLogCLogBookRealize);
         throw;
     }
 }
@@ -361,12 +361,12 @@ BOOL CLogBook::Execute(DWORD DeltaTime)
     catch (int errorCode)
     {
         g_log->AppendTrace((void *)errorCode);
-        g_log->AppendTrace("CLogBook::Execute()");
+        g_log->AppendTrace((void *)g_strLogCLogBookExecute);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace("CLogBook::Execute()");
+        g_log->AppendTrace((void *)g_strLogCLogBookExecute);
         throw;
     }
 }
@@ -386,12 +386,12 @@ BOOL CLogBook::ProcessMessage(DWORD iMsg, DWORD wParam, DWORD lParam)
     catch (int errorCode)
     {
         g_log->AppendTrace((void *)errorCode);
-        g_log->AppendTrace("CLogBook::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)");
+        g_log->AppendTrace((void *)g_strLogCLogBookProcessMessage);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace("CLogBook::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)");
+        g_log->AppendTrace((void *)g_strLogCLogBookProcessMessage);
         throw;
     }
 }
@@ -440,12 +440,12 @@ void CLogBook::NewPage(long delta)
     catch (int errorCode)
     {
         g_log->AppendTrace((void *)errorCode);
-        g_log->AppendTrace("CLogBook::NewPage(long delta)");
+        g_log->AppendTrace((void *)g_strLogCLogBookNewPage);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace("CLogBook::NewPage(long delta)");
+        g_log->AppendTrace((void *)g_strLogCLogBookNewPage);
         throw;
     }
 }
@@ -500,12 +500,12 @@ void __fastcall CLogBook::ButtonCallback(CButton *b, char *Temp)
     catch (int errorCode)
     {
         g_log->AppendTrace((void *)errorCode);
-        g_log->AppendTrace("CLogBook::ButtonCallback(Cbutton *b, char *Temp)");
+        g_log->AppendTrace((void *)g_strLogCLogBookButtonCallback);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace("CLogBook::ButtonCallback(Cbutton *b, char *Temp)");
+        g_log->AppendTrace((void *)g_strLogCLogBookButtonCallback);
         throw;
     }
 }
@@ -544,12 +544,12 @@ void __fastcall CLogBook::EditHelpCallback(CEdit *e, char *Temp)
     catch (int errorCode)
     {
         g_log->AppendTrace((void *)errorCode);
-        g_log->AppendTrace("CLogBook::EditHelpCallback(CEdit *e, char *Temp)");
+        g_log->AppendTrace((void *)g_strLogCLogBookEditHelpCallback);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace("CLogBook::EditHelpCallback(CEdit *e, char *Temp)");
+        g_log->AppendTrace((void *)g_strLogCLogBookEditHelpCallback);
         throw;
     }
 }

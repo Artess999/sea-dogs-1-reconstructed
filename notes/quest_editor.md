@@ -314,3 +314,10 @@ The independent boundary audit (`docs/parser-boundary-audit-2026-12-26.md`; full
 Changed rows: `0x10007f0e` ___crtGetStringTypeA, `0x10008dce` ___crtLCMapStringA.
 
 Canonical `--nolib` and `_full` reports were regenerated after the parser boundary fix.
+
+## Current string-global state
+
+- `g_questTypeNoCondition` (`0x1000b5e0`) stays `GLOBAL`: converting it to a
+  literal in `g_questTypes` regresses `QUEST_EDITOR::BuildMenu`
+  1.0 -> 0.9907 and leaves `.text 0x8996`; all other module string globals
+  remain `STRING` literals.

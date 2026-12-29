@@ -526,28 +526,28 @@
 // LIBRARY: CORE 0x10016630 SYMBOL
 // __strcmpi
 
-// STRING: CORE 0x1001710c
-// "LCORE::Init(void* _API)"
-// STRING: CORE 0x10017124
-// "LCORE::Execute(DWORD DeltaTime)"
-// STRING: CORE 0x10017144
-// "LCORE::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)"
-// STRING: CORE 0x10017180
-// "LCORE::ProcessMessage(LPBYTE pMData)"
-// STRING: CORE 0x100171a8
-// "LCORE::LoadInterface(char * logic_name,char * sub_name)"
-// STRING: CORE 0x100171e0
-// "sound"
-// STRING: CORE 0x100171e8
-// "LCORE::LoadMain(char * logic_name,char * sub_name)"
-// STRING: CORE 0x1001721c
-// "LCORE::LoadSublevel(char * logic_name,PLAYER * sub_PTR)"
-// STRING: CORE 0x10017254
-// "LCORE::LoadCharacters()"
-// STRING: CORE 0x1001726c
-// "LCORE::AdvanceStoryLine(long sl_index)"
-// STRING: CORE 0x10017294
-// "LCORE::SetStoryLineQuest(char * story_name, char * quest_name)"
+// GLOBAL: CORE 0x1001710c
+char g_lcoreInitName[24] = "LCORE::Init(void* _API)";
+// GLOBAL: CORE 0x10017124
+char g_lcoreExecuteName[32] = "LCORE::Execute(DWORD DeltaTime)";
+// GLOBAL: CORE 0x10017144
+char g_lcoreProcessMessageArgsName[60] = "LCORE::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)";
+// GLOBAL: CORE 0x10017180
+char g_lcoreProcessMessageName[37] = "LCORE::ProcessMessage(LPBYTE pMData)";
+// GLOBAL: CORE 0x100171a8
+char g_lcoreLoadInterfaceName[56] = "LCORE::LoadInterface(char * logic_name,char * sub_name)";
+// GLOBAL: CORE 0x100171e0
+char g_soundName[6] = "sound";
+// GLOBAL: CORE 0x100171e8
+char g_lcoreLoadMainName[51] = "LCORE::LoadMain(char * logic_name,char * sub_name)";
+// GLOBAL: CORE 0x1001721c
+char g_lcoreLoadSublevelName[56] = "LCORE::LoadSublevel(char * logic_name,PLAYER * sub_PTR)";
+// GLOBAL: CORE 0x10017254
+char g_lcoreLoadCharactersName[24] = "LCORE::LoadCharacters()";
+// GLOBAL: CORE 0x1001726c
+char g_lcoreAdvanceStoryLineName[39] = "LCORE::AdvanceStoryLine(long sl_index)";
+// GLOBAL: CORE 0x10017294
+char g_lcoreSetStoryLineQuestName[63] = "LCORE::SetStoryLineQuest(char * story_name, char * quest_name)";
 // GLOBAL: CORE 0x100178d0
 void * _TI1H;
 // GLOBAL: CORE 0x10019050
@@ -582,122 +582,122 @@ char g_commandOpen[5] = "OPEN";
 char g_commandMessageBox[12] = "MESSAGE BOX";
 // GLOBAL: CORE 0x100191dc
 char g_commandSet[4] = "SET";
-// GLOBAL: CORE 0x100191e0
-char g_argPersonName[7] = "Person";
-// GLOBAL: CORE 0x100191e8
-char g_argPersonType[2] = "s";
-// GLOBAL: CORE 0x100191ec
-char g_argGameName[5] = "Game";
-// GLOBAL: CORE 0x100191f4
-char g_argGameType[2] = "s";
-// GLOBAL: CORE 0x100191f8
-char g_argShipName[5] = "Ship";
-// GLOBAL: CORE 0x10019200
-char g_argShipType[2] = "s";
-// GLOBAL: CORE 0x10019204
-char g_argItemName[5] = "Item";
-// GLOBAL: CORE 0x1001920c
-char g_argItemType[3] = "sl";
-// GLOBAL: CORE 0x10019210
-char g_argGoodsName[6] = "Goods";
-// GLOBAL: CORE 0x10019218
-char g_argGoodsType[3] = "sl";
-// GLOBAL: CORE 0x1001921c
-char g_argRecordName[7] = "Record";
-// GLOBAL: CORE 0x10019224
-char g_argRecordType[2] = "s";
-// GLOBAL: CORE 0x10019228
-char g_argQuestName[6] = "Quest";
-// GLOBAL: CORE 0x10019230
-char g_argQuestType[2] = "s";
-// GLOBAL: CORE 0x10019234
-char g_argLocationName[9] = "Location";
-// GLOBAL: CORE 0x10019240
-char g_argLocationType[2] = "a";
-// GLOBAL: CORE 0x10019244
-char g_argExperienceName[11] = "Expirience";
-// GLOBAL: CORE 0x10019250
-char g_argExperienceType[2] = "l";
-// GLOBAL: CORE 0x10019254
-char g_argModuleName[7] = "Module";
-// GLOBAL: CORE 0x1001925c
-char g_argModuleType[2] = "s";
-// GLOBAL: CORE 0x10019260
-char g_argCharacteristicsName[16] = "Characteristics";
-// GLOBAL: CORE 0x10019270
-char g_argCharacteristicsType[2] = "s";
-// GLOBAL: CORE 0x10019274
-char g_argFileName[5] = "File";
-// GLOBAL: CORE 0x1001927c
-char g_argFileType[2] = "s";
-// GLOBAL: CORE 0x10019280
-char g_argRankName[5] = "Rank";
-// GLOBAL: CORE 0x10019288
-char g_argRankType[2] = "l";
-// GLOBAL: CORE 0x1001928c
-char g_argDialogName[7] = "Dialog";
-// GLOBAL: CORE 0x10019294
-char g_argDialogType[2] = "s";
-// GLOBAL: CORE 0x10019298
-char g_argDLinkName[6] = "DLink";
-// GLOBAL: CORE 0x100192a0
-char g_argDLinkType[2] = "s";
-// GLOBAL: CORE 0x100192a4
-char g_argStoryLineName[11] = "Story_line";
-// GLOBAL: CORE 0x100192b0
-char g_argStoryLineType[2] = "s";
-// GLOBAL: CORE 0x100192b4
-char g_argStringName[7] = "String";
-// GLOBAL: CORE 0x100192bc
-char g_argStringType[2] = "s";
-// GLOBAL: CORE 0x100192c0
-char g_argInterfaceName[10] = "Interface";
-// GLOBAL: CORE 0x100192cc
-char g_argInterfaceType[2] = "s";
-// GLOBAL: CORE 0x100192d0
-char g_argPlaysideName[9] = "Playside";
-// GLOBAL: CORE 0x100192dc
-char g_argPlaysideType[2] = "s";
-// GLOBAL: CORE 0x100192e0
-char g_argModelName[6] = "Model";
-// GLOBAL: CORE 0x100192e8
-char g_argModelType[2] = "s";
-// GLOBAL: CORE 0x100192ec
-char g_argReputationName[11] = "Reputation";
-// GLOBAL: CORE 0x100192f8
-char g_argReputationType[2] = "l";
-// GLOBAL: CORE 0x100192fc
-char g_argDNodeName[6] = "DNode";
-// GLOBAL: CORE 0x10019304
-char g_argDNodeType[2] = "s";
-// GLOBAL: CORE 0x10019308
-char g_argStateName[6] = "State";
-// GLOBAL: CORE 0x10019310
-char g_argStateType[2] = "l";
-// GLOBAL: CORE 0x10019314
-char g_argOfficerName[8] = "Officer";
-// GLOBAL: CORE 0x1001931c
-char g_argOfficerType[2] = "s";
-// GLOBAL: CORE 0x10019320
-char g_argOfficerRankName[13] = "Officer_Rank";
-// GLOBAL: CORE 0x10019330
-char g_argOfficerRankType[2] = "l";
-// GLOBAL: CORE 0x10019334
-char g_argEngineMovieName[13] = "Engine_movie";
-// GLOBAL: CORE 0x10019344
-char g_argEngineMovieType[2] = "s";
-// GLOBAL: CORE 0x10019348
-char g_argQuantityName[9] = "Quantity";
-// GLOBAL: CORE 0x10019354
-char g_argQuantityType[2] = "l";
-// GLOBAL: CORE 0x10019358
-char g_argHullHpName[8] = "hull_hp";
-// GLOBAL: CORE 0x10019360
-char g_argHullHpType[2] = "l";
-// GLOBAL: CORE 0x10019364
-char g_argTeamHpName[8] = "team_hp";
-// GLOBAL: CORE 0x1001936c
-char g_argTeamHpType[2] = "l";
+// STRING: CORE 0x100191e0
+// "Person"
+// STRING: CORE 0x100191e8
+// "s"
+// STRING: CORE 0x100191ec
+// "Game"
+// STRING: CORE 0x100191f4
+// "s"
+// STRING: CORE 0x100191f8
+// "Ship"
+// STRING: CORE 0x10019200
+// "s"
+// STRING: CORE 0x10019204
+// "Item"
+// STRING: CORE 0x1001920c
+// "sl"
+// STRING: CORE 0x10019210
+// "Goods"
+// STRING: CORE 0x10019218
+// "sl"
+// STRING: CORE 0x1001921c
+// "Record"
+// STRING: CORE 0x10019224
+// "s"
+// STRING: CORE 0x10019228
+// "Quest"
+// STRING: CORE 0x10019230
+// "s"
+// STRING: CORE 0x10019234
+// "Location"
+// STRING: CORE 0x10019240
+// "a"
+// STRING: CORE 0x10019244
+// "Expirience"
+// STRING: CORE 0x10019250
+// "l"
+// STRING: CORE 0x10019254
+// "Module"
+// STRING: CORE 0x1001925c
+// "s"
+// STRING: CORE 0x10019260
+// "Characteristics"
+// STRING: CORE 0x10019270
+// "s"
+// STRING: CORE 0x10019274
+// "File"
+// STRING: CORE 0x1001927c
+// "s"
+// STRING: CORE 0x10019280
+// "Rank"
+// STRING: CORE 0x10019288
+// "l"
+// STRING: CORE 0x1001928c
+// "Dialog"
+// STRING: CORE 0x10019294
+// "s"
+// STRING: CORE 0x10019298
+// "DLink"
+// STRING: CORE 0x100192a0
+// "s"
+// STRING: CORE 0x100192a4
+// "Story_line"
+// STRING: CORE 0x100192b0
+// "s"
+// STRING: CORE 0x100192b4
+// "String"
+// STRING: CORE 0x100192bc
+// "s"
+// STRING: CORE 0x100192c0
+// "Interface"
+// STRING: CORE 0x100192cc
+// "s"
+// STRING: CORE 0x100192d0
+// "Playside"
+// STRING: CORE 0x100192dc
+// "s"
+// STRING: CORE 0x100192e0
+// "Model"
+// STRING: CORE 0x100192e8
+// "s"
+// STRING: CORE 0x100192ec
+// "Reputation"
+// STRING: CORE 0x100192f8
+// "l"
+// STRING: CORE 0x100192fc
+// "DNode"
+// STRING: CORE 0x10019304
+// "s"
+// STRING: CORE 0x10019308
+// "State"
+// STRING: CORE 0x10019310
+// "l"
+// STRING: CORE 0x10019314
+// "Officer"
+// STRING: CORE 0x1001931c
+// "s"
+// STRING: CORE 0x10019320
+// "Officer_Rank"
+// STRING: CORE 0x10019330
+// "l"
+// STRING: CORE 0x10019334
+// "Engine_movie"
+// STRING: CORE 0x10019344
+// "s"
+// STRING: CORE 0x10019348
+// "Quantity"
+// STRING: CORE 0x10019354
+// "l"
+// STRING: CORE 0x10019358
+// "hull_hp"
+// STRING: CORE 0x10019360
+// "l"
+// STRING: CORE 0x10019364
+// "team_hp"
+// STRING: CORE 0x1001936c
+// "l"
 // STRING: CORE 0x10019370
 // "message_terminal"
 // STRING: CORE 0x10019384

@@ -5,58 +5,106 @@
 #include "MAP_data.h"
 
 // ref 0x1001b14c
+const char g_logCMainMapCtor[21] = "CMainMap::CMainMap()";
 // ref 0x1001b164
+const char g_logSaveAllFiles[30] = "void CMainMap::SaveAllFiles()";
 // ref 0x1001b184
+const char g_logCMainMapDtor[22] = "CMainMap::~CMainMap()";
 // ref 0x1001b19c
+const char g_logLoadFlags[27] = "void CMainMap::LoadFlags()";
 // ref 0x1001b1b8
+const char g_logInit[22] = "void CMainMap::Init()";
 // ref 0x1001b1d0
+const char g_logUpdateIslandsLayer[36] = "void CMainMap::UpdateIslandsLayer()";
 // ref 0x1001b1f4
+const char g_logLoadPatterns[30] = "void CMainMap::LoadPatterns()";
 // ref 0x1001b214
+const char g_logLoadMessages[30] = "void CMainMap::LoadMessages()";
 // ref 0x1001b234
+const char g_logLoadSprites[29] = "void CMainMap::LoadSprites()";
 // ref 0x1001b254
+const char g_logLoadIslands[29] = "void CMainMap::LoadIslands()";
 // ref 0x1001b274
+const char g_logLoadAnchors[29] = "void CMainMap::LoadAnchors()";
 // ref 0x1001b294
+const char g_logShowIslandCell[70] = "BOOL CMainMap::ShowIslandCell(long x, long y, long flag, long sprite)";
 // ref 0x1001b2dc
+const char g_logShowCell[64] = "BOOL CMainMap::ShowCell(long x, long y, long flag, long sprite)";
 // ref 0x1001b31c
+const char g_logStart[23] = "void CMainMap::Start()";
 // ref 0x1001b334
+const char g_logStop[22] = "BOOL CMainMap::Stop()";
 // ref 0x1001b34c
+const char g_logRealize[25] = "BOOL CMainMap::Realize()";
 // ref 0x1001b368
+const char g_logCheckCell[36] = "void CMainMap::CheckCell(long CELL)";
 // ref 0x1001b38c
+const char g_logWaitForTime[44] = "void CMainMap::WaitForTime(DWORD DeltaTime)";
 // ref 0x1001b3b8
+const char g_logStartNewSector[43] = "void CMainMap::StartNewSector(long island)";
 // ref 0x1001b3e4
+const char g_logStartNewSectorNoApi[56] = "CMainMap::StartNewSector(long island); api_core == NULL";
 // ref 0x1001b41c
 char g_logGetNationFromLayer[95] =
     "long CMainMap::GetNationFromLayer(long layer, long x, long z, long near_island, long *pattern)";
 // ref 0x1001b47c
+const char g_logGetShipTypeByClassRange[74] =
+    "long CMainMap::GetShipType(BOOL merchant, long min_class, long max_class)";
 // ref 0x1001b4c8
+const char g_logGetShipTypeByClass[59] = "long CMainMap::GetShipType(BOOL merchant, long class_code)";
 // ref 0x1001b504
+const char g_logProcessPattern[69] = "long CMainMap::ProcessPattern(long idx, long _nation, long _pattern)";
 // ref 0x1001b54c
+const char g_logCalculateOurEnemyHP[65] = "void CMainMap::CalculateOurEnemyHP(long *our_hp, long *enemy_hp)";
 // ref 0x1001b590
+const char g_logIsEnemy[51] = "BOOL CMainMap::isEnemy(long nation1, long nation2)";
 // ref 0x1001b5c4
 char g_logGetWar[107] =
     "BOOL CMainMap::GetWar(long exist_layer, long x, long y, long first_nation, long near_island, long *nation)";
 // ref 0x1001b630
+const char g_logMapSailAndEvent[66] = "void CMainMap::MapSailAndEvent(DWORD DeltaTime, float x, float z)";
 // ref 0x1001b674
+const char g_logOpenIslandByName[62] = "void CMainMap::OpenIsland(char *_NewIslandName,BOOL set_ship)";
 // ref 0x1001b6b4
+const char g_logOpenIslandByIndex[45] = "void CMainMap::OpenIsland(long i, long cell)";
 // ref 0x1001b6e4
+const char g_logExecute[40] = "BOOL CMainMap::Execute(DWORD DeltaTime)";
 // ref 0x1001b70c
+const char g_logProcessMessageData[45] = "BOOL CMainMap::ProcessMessage(LPBYTE pMData)";
 // ref 0x1001b73c
+const char g_logGoGoGo[24] = "void CMainMap::GoGoGo()";
 // ref 0x1001b754
+const char g_logProcessMessage[68] = "BOOL CMainMap::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)";
 // ref 0x1001b798
+const char g_logDrawIslands[29] = "void CMainMap::DrawIslands()";
 // ref 0x1001b7b8
+const char g_logDrawAnchors[29] = "void CMainMap::DrawAnchors()";
 // ref 0x1001b7d8
+const char g_logDrawIslandsFlags[34] = "void CMainMap::DrawIslandsFlags()";
 // ref 0x1001b7fc
+const char g_logSetMessages[61] = "void CMainMap::SetMessages(BOOL flag,long message,char *txt)";
 // ref 0x1001b83c
+const char g_logSetReputationMessage[38] = "long CMainMap::SetReputationMessage()";
 // ref 0x1001b864
+const char g_logTryBuntInSea[30] = "void CMainMap::TryBuntInSea()";
 // ref 0x1001b884
+const char g_logTryBunt[25] = "void CMainMap::TryBunt()";
 // ref 0x1001b8a0
+const char g_logProcessButtonYes[34] = "void CMainMap::ProcessButtonYes()";
 // ref 0x1001b8c4
+const char g_logPressExit[27] = "void CMainMap::PressExit()";
 // ref 0x1001b8e0
+const char g_logButtonCallback[54] = "void CMainMap::ButtonCallback(CButton *b, char *Temp)";
 // ref 0x1001b918
+const char g_logEditCallback[50] = "void CMainMap::EditCallback(CEdit *e, char *Temp)";
 // ref 0x1001b94c
+const char g_logEditMessagesCallback[58] = "void CMainMap::EditMessagesCallback(CEdit *e, char *Temp)";
 // ref 0x1001b988
+const char g_logEditAnchorCallback[56] = "void CMainMap::EditAnchorCallback(CEdit *e, char *Temp)";
 // ref 0x1001b9c0
+const char g_logSail2Island[40] = "BOOL CMainMap::Sail2Island(long island)";
 // ref 0x1001b9e8
+const char g_logEditIslandCallback[56] = "void CMainMap::EditIslandCallback(CEdit *e, char *Temp)";
 // ref 0x1001ba20
 double g_angleThreeHalfPi = 4.7123889803846897;
 // ref 0x1001ba28
@@ -104,6 +152,7 @@ float g_shipCenterOffset = 20.0f;
 // ref 0x1001bad4
 float g_sailingTimeRate = 96000.0f;
 // ref 0x1001bad8
+const char g_logMapInit[24] = "MAP::Init(void * __API)";
 // ref 0x1001bb14
 float g_uiBaseScaleY = 0.00166666671f;
 // ref 0x1001bb18

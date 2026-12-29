@@ -29,12 +29,12 @@ CMainMap::CMainMap()
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace("CMainMap::CMainMap()");
+        g_log->AppendTrace((void *)g_logCMainMapCtor);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace("CMainMap::CMainMap()");
+        g_log->AppendTrace((void *)g_logCMainMapCtor);
         throw;
     }
 }
@@ -52,12 +52,12 @@ CMainMap::~CMainMap()
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace("CMainMap::~CMainMap()");
+        g_log->AppendTrace((void *)g_logCMainMapDtor);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace("CMainMap::~CMainMap()");
+        g_log->AppendTrace((void *)g_logCMainMapDtor);
         throw;
     }
 }
@@ -133,12 +133,12 @@ void CMainMap::SaveAllFiles()
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace("void CMainMap::SaveAllFiles()");
+        g_log->AppendTrace((void *)g_logSaveAllFiles);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace("void CMainMap::SaveAllFiles()");
+        g_log->AppendTrace((void *)g_logSaveAllFiles);
         throw;
     }
 }
@@ -165,12 +165,12 @@ void CMainMap::LoadFlags()
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace("void CMainMap::LoadFlags()");
+        g_log->AppendTrace((void *)g_logLoadFlags);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace("void CMainMap::LoadFlags()");
+        g_log->AppendTrace((void *)g_logLoadFlags);
         throw;
     }
 }
@@ -207,12 +207,12 @@ void CMainMap::UpdateIslandsLayer()
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace("void CMainMap::UpdateIslandsLayer()");
+        g_log->AppendTrace((void *)g_logUpdateIslandsLayer);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace("void CMainMap::UpdateIslandsLayer()");
+        g_log->AppendTrace((void *)g_logUpdateIslandsLayer);
         throw;
     }
 }
@@ -282,12 +282,12 @@ void CMainMap::LoadPatterns()
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace("void CMainMap::LoadPatterns()");
+        g_log->AppendTrace((void *)g_logLoadPatterns);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace("void CMainMap::LoadPatterns()");
+        g_log->AppendTrace((void *)g_logLoadPatterns);
         throw;
     }
 }
@@ -329,12 +329,12 @@ void CMainMap::LoadMessages()
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace("void CMainMap::LoadMessages()");
+        g_log->AppendTrace((void *)g_logLoadMessages);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace("void CMainMap::LoadMessages()");
+        g_log->AppendTrace((void *)g_logLoadMessages);
         throw;
     }
 }
@@ -353,12 +353,12 @@ void CMainMap::LoadSprites()
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace("void CMainMap::LoadSprites()");
+        g_log->AppendTrace((void *)g_logLoadSprites);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace("void CMainMap::LoadSprites()");
+        g_log->AppendTrace((void *)g_logLoadSprites);
         throw;
     }
 }
@@ -433,12 +433,12 @@ void CMainMap::LoadIslands()
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace("void CMainMap::LoadIslands()");
+        g_log->AppendTrace((void *)g_logLoadIslands);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace("void CMainMap::LoadIslands()");
+        g_log->AppendTrace((void *)g_logLoadIslands);
         throw;
     }
 }
@@ -466,12 +466,12 @@ void CMainMap::LoadAnchors()
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace("void CMainMap::LoadAnchors()");
+        g_log->AppendTrace((void *)g_logLoadAnchors);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace("void CMainMap::LoadAnchors()");
+        g_log->AppendTrace((void *)g_logLoadAnchors);
         throw;
     }
 }

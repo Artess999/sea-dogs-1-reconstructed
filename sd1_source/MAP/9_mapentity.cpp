@@ -265,12 +265,12 @@ BOOL MAP::Init(void *__API)
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace("MAP::Init(void * __API)");
+        g_log->AppendTrace((void *)g_logMapInit);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace("MAP::Init(void * __API)");
+        g_log->AppendTrace((void *)g_logMapInit);
         throw;
     }
 }

@@ -452,3 +452,10 @@ The independent boundary audit (`docs/parser-boundary-audit-2026-12-26.md`; full
 Changed rows: `0x10001180` CAM_TWN::Init, `0x100014e0` CAM_TWN::CheckZombi, `0x10001670` CAM_TWN::Execute, `0x10001d70` CAM_TWN::xyztoaxay, `0x10001f50` CAM_TWN::ProcessMessage(unsigned long, unsigned long, unsigned long), `0x100021b0` CAM_TWN::chaek_free_pos, `0x100025a0` CAM_TWN::ProcessMessage(unsigned char *).
 
 Canonical `--nolib` and `_full` reports were regenerated after the parser boundary fix.
+
+## Current string-global state
+
+- The 6 function-name strings at `0x10009110..0x100092d4` are restored as
+  `static const char[]` `GLOBAL` arrays (reference `.rdata` placement); the
+  remaining 16 strings stay `STRING` literals. `datacmp` 12 variables / 0
+  issues; rows and `.text 0x715a` parity unchanged.

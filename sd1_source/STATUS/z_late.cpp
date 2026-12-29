@@ -30,12 +30,12 @@ void CLogBook::SetCurrentQuest(long q)
     catch (int errorCode)
     {
         g_log->AppendTrace((void *)errorCode);
-        g_log->AppendTrace("void CLogBook::SetCurrentQuest(long q)");
+        g_log->AppendTrace((void *)g_strLogCLogBookSetCurrentQuest);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace("void CLogBook::SetCurrentQuest(long q)");
+        g_log->AppendTrace((void *)g_strLogCLogBookSetCurrentQuest);
         throw;
     }
 }

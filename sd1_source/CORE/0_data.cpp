@@ -30,121 +30,17 @@ char g_commandMessageBox[12] = "MESSAGE BOX";
 // ref 0x100191dc
 char g_commandSet[4] = "SET";
 // ref 0x100191e0
-char g_argPersonName[7] = "Person";
 // ref 0x100191e8
-char g_argPersonType[2] = "s";
 // ref 0x100191ec
-char g_argGameName[5] = "Game";
 // ref 0x100191f4
-char g_argGameType[2] = "s";
 // ref 0x100191f8
-char g_argShipName[5] = "Ship";
 // ref 0x10019200
-char g_argShipType[2] = "s";
 // ref 0x10019204
-char g_argItemName[5] = "Item";
 // ref 0x1001920c
-char g_argItemType[3] = "sl";
 // ref 0x10019210
-char g_argGoodsName[6] = "Goods";
 // ref 0x10019218
-char g_argGoodsType[3] = "sl";
 // ref 0x1001921c
-char g_argRecordName[7] = "Record";
 // ref 0x10019224
-char g_argRecordType[2] = "s";
-// ref 0x10019228
-char g_argQuestName[6] = "Quest";
-// ref 0x10019230
-char g_argQuestType[2] = "s";
-// ref 0x10019234
-char g_argLocationName[9] = "Location";
-// ref 0x10019240
-char g_argLocationType[2] = "a";
-// ref 0x10019244
-char g_argExperienceName[11] = "Expirience";
-// ref 0x10019250
-char g_argExperienceType[2] = "l";
-// ref 0x10019254
-char g_argModuleName[7] = "Module";
-// ref 0x1001925c
-char g_argModuleType[2] = "s";
-// ref 0x10019260
-char g_argCharacteristicsName[16] = "Characteristics";
-// ref 0x10019270
-char g_argCharacteristicsType[2] = "s";
-// ref 0x10019274
-char g_argFileName[5] = "File";
-// ref 0x1001927c
-char g_argFileType[2] = "s";
-// ref 0x10019280
-char g_argRankName[5] = "Rank";
-// ref 0x10019288
-char g_argRankType[2] = "l";
-// ref 0x1001928c
-char g_argDialogName[7] = "Dialog";
-// ref 0x10019294
-char g_argDialogType[2] = "s";
-// ref 0x10019298
-char g_argDLinkName[6] = "DLink";
-// ref 0x100192a0
-char g_argDLinkType[2] = "s";
-// ref 0x100192a4
-char g_argStoryLineName[11] = "Story_line";
-// ref 0x100192b0
-char g_argStoryLineType[2] = "s";
-// ref 0x100192b4
-char g_argStringName[7] = "String";
-// ref 0x100192bc
-char g_argStringType[2] = "s";
-// ref 0x100192c0
-char g_argInterfaceName[10] = "Interface";
-// ref 0x100192cc
-char g_argInterfaceType[2] = "s";
-// ref 0x100192d0
-char g_argPlaysideName[9] = "Playside";
-// ref 0x100192dc
-char g_argPlaysideType[2] = "s";
-// ref 0x100192e0
-char g_argModelName[6] = "Model";
-// ref 0x100192e8
-char g_argModelType[2] = "s";
-// ref 0x100192ec
-char g_argReputationName[11] = "Reputation";
-// ref 0x100192f8
-char g_argReputationType[2] = "l";
-// ref 0x100192fc
-char g_argDNodeName[6] = "DNode";
-// ref 0x10019304
-char g_argDNodeType[2] = "s";
-// ref 0x10019308
-char g_argStateName[6] = "State";
-// ref 0x10019310
-char g_argStateType[2] = "l";
-// ref 0x10019314
-char g_argOfficerName[8] = "Officer";
-// ref 0x1001931c
-char g_argOfficerType[2] = "s";
-// ref 0x10019320
-char g_argOfficerRankName[13] = "Officer_Rank";
-// ref 0x10019330
-char g_argOfficerRankType[2] = "l";
-// ref 0x10019334
-char g_argEngineMovieName[13] = "Engine_movie";
-// ref 0x10019344
-char g_argEngineMovieType[2] = "s";
-// ref 0x10019348
-char g_argQuantityName[9] = "Quantity";
-// ref 0x10019354
-char g_argQuantityType[2] = "l";
-// ref 0x10019358
-char g_argHullHpName[8] = "hull_hp";
-// ref 0x10019360
-char g_argHullHpType[2] = "l";
-// ref 0x10019364
-char g_argTeamHpName[8] = "team_hp";
-// ref 0x1001936c
-char g_argTeamHpType[2] = "l";
 // ref 0x10019370
 // ref 0x10019384
 // ref 0x10019398
@@ -574,35 +470,12 @@ char *g_cmdNames[14] = {g_commandClose,    g_commandAdd,
                         g_commandSet,      0};
 // ref 0x10019088
 CORE_ARG_DESC g_argDesc[29] = {
-    {g_argPersonName, g_argPersonType},
-    {g_argGameName, g_argGameType},
-    {g_argShipName, g_argShipType},
-    {g_argItemName, g_argItemType},
-    {g_argGoodsName, g_argGoodsType},
-    {g_argRecordName, g_argRecordType},
-    {g_argQuestName, g_argQuestType},
-    {g_argLocationName, g_argLocationType},
-    {g_argExperienceName, g_argExperienceType},
-    {g_argModuleName, g_argModuleType},
-    {g_argCharacteristicsName, g_argCharacteristicsType},
-    {g_argFileName, g_argFileType},
-    {g_argRankName, g_argRankType},
-    {g_argDialogName, g_argDialogType},
-    {g_argDLinkName, g_argDLinkType},
-    {g_argStoryLineName, g_argStoryLineType},
-    {g_argStringName, g_argStringType},
-    {g_argInterfaceName, g_argInterfaceType},
-    {g_argPlaysideName, g_argPlaysideType},
-    {g_argModelName, g_argModelType},
-    {g_argReputationName, g_argReputationType},
-    {g_argDNodeName, g_argDNodeType},
-    {g_argStateName, g_argStateType},
-    {g_argOfficerName, g_argOfficerType},
-    {g_argOfficerRankName, g_argOfficerRankType},
-    {g_argEngineMovieName, g_argEngineMovieType},
-    {g_argQuantityName, g_argQuantityType},
-    {g_argHullHpName, g_argHullHpType},
-    {g_argTeamHpName, g_argTeamHpType},
+    {"Person", "s"},          {"Game", "s"},     {"Ship", "s"},      {"Item", "sl"},      {"Goods", "sl"},
+    {"Record", "s"},          {"Quest", "s"},    {"Location", "a"},  {"Expirience", "l"}, {"Module", "s"},
+    {"Characteristics", "s"}, {"File", "s"},     {"Rank", "l"},      {"Dialog", "s"},     {"DLink", "s"},
+    {"Story_line", "s"},      {"String", "s"},   {"Interface", "s"}, {"Playside", "s"},   {"Model", "s"},
+    {"Reputation", "l"},      {"DNode", "s"},    {"State", "l"},     {"Officer", "s"},    {"Officer_Rank", "l"},
+    {"Engine_movie", "s"},    {"Quantity", "l"}, {"hull_hp", "l"},   {"team_hp", "l"},
 };
 // ref 0x10019170
 char g_tokenDelimiters[5] = " \t\n\r";
@@ -621,17 +494,28 @@ char *g_monthNames[12] = {g_monthJanuary,   g_monthFebruary, g_monthMarch,    g_
 
 // Function-name strings logged by the LCORE exception handlers.
 // ref 0x1001710c
+const char g_lcoreInitName[24] = "LCORE::Init(void* _API)";
 // ref 0x10017124
+const char g_lcoreExecuteName[32] = "LCORE::Execute(DWORD DeltaTime)";
 // ref 0x10017144
+const char g_lcoreProcessMessageArgsName[60] = "LCORE::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)";
 // ref 0x10017180
+const char g_lcoreProcessMessageName[37] = "LCORE::ProcessMessage(LPBYTE pMData)";
 // ref 0x100171a8
+const char g_lcoreLoadInterfaceName[56] = "LCORE::LoadInterface(char * logic_name,char * sub_name)";
 // ref 0x100171e0
+const char g_soundName[6] = "sound";
 // ref 0x100171e8
+const char g_lcoreLoadMainName[51] = "LCORE::LoadMain(char * logic_name,char * sub_name)";
 // ref 0x1001721c
+const char g_lcoreLoadSublevelName[56] = "LCORE::LoadSublevel(char * logic_name,PLAYER * sub_PTR)";
 // ref 0x10017254
+const char g_lcoreLoadCharactersName[24] = "LCORE::LoadCharacters()";
 // ref 0x1001726c
+const char g_lcoreAdvanceStoryLineName[39] = "LCORE::AdvanceStoryLine(long sl_index)";
 // ref 0x10017294
 
+const char g_lcoreSetStoryLineQuestName[63] = "LCORE::SetStoryLineQuest(char * story_name, char * quest_name)";
 // Module BSS state.
 CORE_CORE_TABLE g_coreTable;
 int g_loadingFrame;

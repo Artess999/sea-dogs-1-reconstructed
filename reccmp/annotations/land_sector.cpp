@@ -774,36 +774,36 @@ char g_pathSubdir[4];
 // GLOBAL: land_sector 0x10011360
 char g_pathFile[16];
 
-// STRING: land_sector 0x1000e10c
-// "BOOL LAND_SECTOR::Init(void* _API)"
-// STRING: land_sector 0x1000e130
-// "long LAND_SECTOR::Execute(DWORD DeltaTime)"
-// STRING: land_sector 0x1000e15c
-// "long LAND_SECTOR::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)"
-// STRING: land_sector 0x1000e1a4
-// "long LAND_SECTOR::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)"
-// STRING: land_sector 0x1000e1ec
-// "int LAND_SECTOR::Check_dlg(float x,float z,float ay)"
-// STRING: land_sector 0x1000e224
-// "int LAND_SECTOR::Check_exit(float x,float z,float ay,int mode)"
-// STRING: land_sector 0x1000e264
-// "void LAND_SECTOR::setfantom()"
-// STRING: land_sector 0x1000e284
-// "int LAND_SECTOR::setzombie(long entity_id1,PLAYER* pl_ptr)"
-// STRING: land_sector 0x1000e2c0
-// "int LAND_SECTOR::LoadLocation(void)"
-// STRING: land_sector 0x1000e2e4
-// "void LAND_SECTOR::loadpoint(FILE * f_id,int i)"
-// STRING: land_sector 0x1000e314
-// "int LAND_SECTOR::LoadLocatinFile(char *name)"
-// STRING: land_sector 0x1000e344
-// "void LAND_SECTOR::LoadLocSound(char *filename)"
-// STRING: land_sector 0x1000e374
-// "int LAND_SECTOR::CheckModelType(char *name)"
-// STRING: land_sector 0x1000e3a0
-// "void LAND_SECTOR::LoadGoodsWeight()"
-// STRING: land_sector 0x1000e3c4
-// "long LAND_SECTOR::CalculateVirtualWeight(PLAYER *p)"
+// GLOBAL: land_sector 0x1000e10c
+const char g_funcInit[35];
+// GLOBAL: land_sector 0x1000e130
+const char g_funcExecute[43];
+// GLOBAL: land_sector 0x1000e15c
+const char g_funcProcDword[71];
+// GLOBAL: land_sector 0x1000e1a4
+const char g_funcProcDword2[71];
+// GLOBAL: land_sector 0x1000e1ec
+const char g_funcCheckDlg[53];
+// GLOBAL: land_sector 0x1000e224
+const char g_funcCheckExit[63];
+// GLOBAL: land_sector 0x1000e264
+const char g_funcSetFantom[30];
+// GLOBAL: land_sector 0x1000e284
+const char g_funcSetZombie[59];
+// GLOBAL: land_sector 0x1000e2c0
+const char g_funcLoadLocation[36];
+// GLOBAL: land_sector 0x1000e2e4
+const char g_funcLoadPoint[47];
+// GLOBAL: land_sector 0x1000e314
+const char g_funcLoadLocFile[45];
+// GLOBAL: land_sector 0x1000e344
+const char g_funcLoadLocSound[47];
+// GLOBAL: land_sector 0x1000e374
+const char g_funcCheckModelType[44];
+// GLOBAL: land_sector 0x1000e3a0
+const char g_funcLoadGoodsWeight[36];
+// GLOBAL: land_sector 0x1000e3c4
+const char g_funcCalcVirtualWeight[52];
 
 // GLOBAL: land_sector 0x1000e9b0
 void * _TI1H;

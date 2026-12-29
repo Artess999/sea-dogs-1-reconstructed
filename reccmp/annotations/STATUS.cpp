@@ -34,178 +34,178 @@
 // destructor thunk for g_ui (mov ecx, offset g_ui; jmp CRT nullsub).
 
 // Module strings and data (reference addresses, generated from the source declarations).
-// STRING: STATUS 0x1001d14c
-// "CLogBook::Init()"
-// STRING: STATUS 0x1001d160
-// "CLogBook::Start()"
-// STRING: STATUS 0x1001d174
-// "void CLogBook::SetCurrentQuest(long q)"
-// STRING: STATUS 0x1001d19c
-// "CLogBook::LoadFile(char *filename)"
-// STRING: STATUS 0x1001d1c0
-// "CLogBook::ListPages(char *t)"
-// STRING: STATUS 0x1001d1e0
-// "CLogBook::Realize()"
-// STRING: STATUS 0x1001d1f4
-// "CLogBook::Execute()"
-// STRING: STATUS 0x1001d208
-// "CLogBook::ProcessMessage(LPBYTE pMData)"
-// STRING: STATUS 0x1001d230
-// "CLogBook::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)"
-// STRING: STATUS 0x1001d270
-// "CLogBook::NewPage(long delta)"
-// STRING: STATUS 0x1001d290
-// "CLogBook::ButtonCallback(Cbutton *b, char *Temp)"
-// STRING: STATUS 0x1001d2c4
-// "CLogBook::EditHelpCallback(CEdit *e, char *Temp)"
-// STRING: STATUS 0x1001d32c
-// "BOOL STATUS::Init(void * __api)"
-// STRING: STATUS 0x1001d34c
-// "STATUS::Execute(DWORD DeltaTime)"
-// STRING: STATUS 0x1001d370
-// "Status - Get player"
-// STRING: STATUS 0x1001d384
-// "Status - Get island info"
-// STRING: STATUS 0x1001d3a0
-// "Status - fill party list"
-// STRING: STATUS 0x1001d3bc
-// "STATUS::Realize(DWORD DeltaTime,long viewport_index)"
-// STRING: STATUS 0x1001d3f4
-// "STATUS::ProcessMessage(LPBYTE pMData)"
-// STRING: STATUS 0x1001d41c
-// "STATUS::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)"
-// STRING: STATUS 0x1001d4a4
-// "CSChest::CSChest()"
-// STRING: STATUS 0x1001d4b8
-// "CSChest::~CSChest()"
-// STRING: STATUS 0x1001d4cc
-// "void CSChest::Init()"
-// STRING: STATUS 0x1001d4e4
-// "void CSChest::Start()"
-// STRING: STATUS 0x1001d4fc
-// "BOOL CSChest::Stop()"
-// STRING: STATUS 0x1001d514
-// "BOOL CSChest::Realize()"
-// STRING: STATUS 0x1001d52c
-// "BOOL CSChest::Execute(DWORD DeltaTime)"
-// STRING: STATUS 0x1001d554
-// "void CSChest::DrawInventory()"
-// STRING: STATUS 0x1001d574
-// "BOOL CSChest::ProcessMessage(LPBYTE pMData)"
-// STRING: STATUS 0x1001d5a0
-// "BOOL CSChest::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)"
-// STRING: STATUS 0x1001d5e4
-// "void CSChest::ButtonCallback(CButton *b, char *Temp)"
-// STRING: STATUS 0x1001d61c
-// "void CSChest::EditHelpCallback(CEdit *e, char *Temp)"
-// STRING: STATUS 0x1001d654
-// "void CSChest::EditLetterCallback(CEdit *e, char *Temp)"
-// STRING: STATUS 0x1001d68c
-// "void CSChest::NewInventorySelect(long clikstr)"
-// STRING: STATUS 0x1001d6bc
-// "sprintf"
-// STRING: STATUS 0x1001d6c4
-// "LoadTextFromFile(str,str1,sizeof(str1));"
-// STRING: STATUS 0x1001d6f0
-// "EditInvText->SetText(str1);"
-// STRING: STATUS 0x1001d70c
-// "EditInvText->curmystr = 0;"
-// STRING: STATUS 0x1001d728
-// "void CSChest::EditInventoryCallback(CEdit *e, char *Temp)"
-// STRING: STATUS 0x1001d764
-// "void CSChest::Scroll_Tovar(CScroll *s, char *Temp)"
-// STRING: STATUS 0x1001d7c4
-// "CSGoods::CSGoods()"
-// STRING: STATUS 0x1001d7d8
-// "CSGoods::~CSGoods()"
-// STRING: STATUS 0x1001d7ec
-// "void CSGoods::Init()"
-// STRING: STATUS 0x1001d804
-// "void CSGoods::Start()"
-// STRING: STATUS 0x1001d81c
-// "BOOL CSGoods::Realize()"
-// STRING: STATUS 0x1001d834
-// "long CSGoods::CalculateVirtualWeight()"
-// STRING: STATUS 0x1001d85c
-// "void CSGoods::DrawTovars()"
-// STRING: STATUS 0x1001d878
-// "BOOL CSGoods::Execute(DWORD DeltaTime)"
-// STRING: STATUS 0x1001d8a0
-// "BOOL CSGoods::ProcessMessage(LPBYTE pMData)"
-// STRING: STATUS 0x1001d8cc
-// "BOOL CSGoods::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)"
-// STRING: STATUS 0x1001d910
-// "void CSGoods::ButtonCallback(CButton *b, char *Temp)"
-// STRING: STATUS 0x1001d948
-// "void CSGoods::EditHelpCallback(CEdit *e, char *Temp)"
-// STRING: STATUS 0x1001d980
-// "void CSGoods::Scroll_Tovar(CScroll *s, char *Temp)"
-// STRING: STATUS 0x1001d9b4
-// "void CSGoods::NewTovarSelect(long numtovar)"
-// STRING: STATUS 0x1001d9e0
-// "void CSGoods::isDrawTovars()"
-// STRING: STATUS 0x1001da00
-// "void CSGoods::EditShipTovarCallback(CEdit *e, char *Temp)"
-// STRING: STATUS 0x1001da64
-// "CSShip::CSShip()"
-// STRING: STATUS 0x1001da78
-// "CSShip::~CSShip()"
-// STRING: STATUS 0x1001da8c
-// "void CSShip::Init()"
-// STRING: STATUS 0x1001daa0
-// "BOOL CSShip::Stop()"
-// STRING: STATUS 0x1001dab4
-// "void CSShip::Start()"
-// STRING: STATUS 0x1001dacc
-// "void CSShip::DrawInfo()"
-// STRING: STATUS 0x1001dae4
-// "BOOL CSShip::Realize()"
-// STRING: STATUS 0x1001dafc
-// "BOOL CSShip::Execute(DWORD DeltaTime)"
-// STRING: STATUS 0x1001db24
-// "BOOL CSShip::ProcessMessage(LPBYTE pMData)"
-// STRING: STATUS 0x1001db50
-// "BOOL CSShip::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)"
-// STRING: STATUS 0x1001db94
-// "void CSShip::ButtonCallback(CButton *b, char *Temp)"
-// STRING: STATUS 0x1001dbc8
-// "void CSShip::EditHelpCallback(CEdit *e, char *Temp)"
-// STRING: STATUS 0x1001dbfc
-// "void CSShip::EditShipNameCallback(CEdit *e, char *Temp)"
-// STRING: STATUS 0x1001dc68
-// "CSStuff::Init()"
-// STRING: STATUS 0x1001dc78
-// "CSStuff::Start()"
-// STRING: STATUS 0x1001dc8c
-// "CSStuff::GetSkillDefine(char *name)"
-// STRING: STATUS 0x1001dcb0
-// "CSStuff::GetSkills(long code, long *our_points, long *officer_points)"
-// STRING: STATUS 0x1001dcf8
-// "CSStuff::DrawSkills()"
-// STRING: STATUS 0x1001dd10
-// "CSStuff::AddOneSkillPoint()"
-// STRING: STATUS 0x1001dd2c
-// "CSStuff::DelOneSkillPoint()"
-// STRING: STATUS 0x1001dd48
-// "CSStuff::ProcessOfficersOrder()"
-// STRING: STATUS 0x1001dd68
-// "CSStuff::Realize()"
-// STRING: STATUS 0x1001dd7c
-// "CSStuff::Execute(DWORD DeltaTime)"
-// STRING: STATUS 0x1001dda0
-// "CSStuff::ProcessMessage(LPBYTE pMData)"
-// STRING: STATUS 0x1001ddc8
-// "CSStuff::FireCurrentOfficer()"
-// STRING: STATUS 0x1001dde8
-// "CSStuff::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)"
-// STRING: STATUS 0x1001de28
-// "CSStuff::DrawCrew()"
-// STRING: STATUS 0x1001de3c
-// "CSStuff::CalculateVirtualMoney()"
-// STRING: STATUS 0x1001de60
-// "CSStuff::ButtonCallback(CButton *b, char *Temp)"
-// STRING: STATUS 0x1001de90
-// "CSStuff::EditHelpCallback(CEdit *e, char *Temp)"
+// GLOBAL: STATUS 0x1001d14c
+char g_strLogCLogBookInit[17];
+// GLOBAL: STATUS 0x1001d160
+char g_strLogCLogBookStart[18];
+// GLOBAL: STATUS 0x1001d174
+char g_strLogCLogBookSetCurrentQuest[39];
+// GLOBAL: STATUS 0x1001d19c
+char g_strLogCLogBookLoadFile[35];
+// GLOBAL: STATUS 0x1001d1c0
+char g_strLogCLogBookListPages[29];
+// GLOBAL: STATUS 0x1001d1e0
+char g_strLogCLogBookRealize[20];
+// GLOBAL: STATUS 0x1001d1f4
+char g_strLogCLogBookExecute[20];
+// GLOBAL: STATUS 0x1001d208
+char g_strLogCLogBookProcessMessage_0[40];
+// GLOBAL: STATUS 0x1001d230
+char g_strLogCLogBookProcessMessage[63];
+// GLOBAL: STATUS 0x1001d270
+char g_strLogCLogBookNewPage[30];
+// GLOBAL: STATUS 0x1001d290
+char g_strLogCLogBookButtonCallback[49];
+// GLOBAL: STATUS 0x1001d2c4
+char g_strLogCLogBookEditHelpCallback[49];
+// GLOBAL: STATUS 0x1001d32c
+char g_strLogStatusInit[32];
+// GLOBAL: STATUS 0x1001d34c
+char g_strLogStatusExecute[33];
+// GLOBAL: STATUS 0x1001d370
+char g_strLogStatusGetPlayer[20];
+// GLOBAL: STATUS 0x1001d384
+char g_strLogStatusGetIslandInfo[25];
+// GLOBAL: STATUS 0x1001d3a0
+char g_strLogStatusFillPartyList[25];
+// GLOBAL: STATUS 0x1001d3bc
+char g_strLogStatusRealize[53];
+// GLOBAL: STATUS 0x1001d3f4
+char g_strLogStatusProcessMessage[38];
+// GLOBAL: STATUS 0x1001d41c
+char g_strLogStatusProcessMessage_0[61];
+// GLOBAL: STATUS 0x1001d4a4
+char g_strLogCSChestConstructor[19];
+// GLOBAL: STATUS 0x1001d4b8
+char g_strLogCSChestDestructor[20];
+// GLOBAL: STATUS 0x1001d4cc
+char g_strLogCSChestInit[21];
+// GLOBAL: STATUS 0x1001d4e4
+char g_strLogCSChestStart[22];
+// GLOBAL: STATUS 0x1001d4fc
+char g_strLogCSChestStop[21];
+// GLOBAL: STATUS 0x1001d514
+char g_strLogCSChestRealize[24];
+// GLOBAL: STATUS 0x1001d52c
+char g_strLogCSChestExecute[39];
+// GLOBAL: STATUS 0x1001d554
+char g_strLogCSChestDrawInventory[30];
+// GLOBAL: STATUS 0x1001d574
+char g_strLogCSChestProcessMessage_0[44];
+// GLOBAL: STATUS 0x1001d5a0
+char g_strLogCSChestProcessMessage[67];
+// GLOBAL: STATUS 0x1001d5e4
+char g_strLogCSChestButtonCallback[53];
+// GLOBAL: STATUS 0x1001d61c
+char g_strLogCSChestEditHelpCallback[53];
+// GLOBAL: STATUS 0x1001d654
+char g_strLogCSChestEditLetterCallback[55];
+// GLOBAL: STATUS 0x1001d68c
+char g_strLogCSChestNewInventorySelect[47];
+// GLOBAL: STATUS 0x1001d6bc
+char g_strSprintf[8];
+// GLOBAL: STATUS 0x1001d6c4
+char g_strLogLoadTextFromFile[41];
+// GLOBAL: STATUS 0x1001d6f0
+char g_strLogEditInvTextSetText[28];
+// GLOBAL: STATUS 0x1001d70c
+char g_strLogEditInvTextClearCursor[27];
+// GLOBAL: STATUS 0x1001d728
+char g_strLogCSChestEditInventoryCallback[58];
+// GLOBAL: STATUS 0x1001d764
+char g_strLogCSChestScrollTovar[51];
+// GLOBAL: STATUS 0x1001d7c4
+char g_strLogCSGoodsConstructor[19];
+// GLOBAL: STATUS 0x1001d7d8
+char g_strLogCSGoodsDestructor[20];
+// GLOBAL: STATUS 0x1001d7ec
+char g_strLogCSGoodsInit[21];
+// GLOBAL: STATUS 0x1001d804
+char g_strLogCSGoodsStart[22];
+// GLOBAL: STATUS 0x1001d81c
+char g_strLogCSGoodsRealize[24];
+// GLOBAL: STATUS 0x1001d834
+char g_strLogCSGoodsCalculateVirtualWeight[39];
+// GLOBAL: STATUS 0x1001d85c
+char g_strLogCSGoodsDrawTovars[27];
+// GLOBAL: STATUS 0x1001d878
+char g_strLogCSGoodsExecute[39];
+// GLOBAL: STATUS 0x1001d8a0
+char g_strLogCSGoodsProcessMessage_0[44];
+// GLOBAL: STATUS 0x1001d8cc
+char g_strLogCSGoodsProcessMessage[67];
+// GLOBAL: STATUS 0x1001d910
+char g_strLogCSGoodsButtonCallback[53];
+// GLOBAL: STATUS 0x1001d948
+char g_strLogCSGoodsEditHelpCallback[53];
+// GLOBAL: STATUS 0x1001d980
+char g_strLogCSGoodsScrollTovar[51];
+// GLOBAL: STATUS 0x1001d9b4
+char g_strLogCSGoodsNewTovarSelect[44];
+// GLOBAL: STATUS 0x1001d9e0
+char g_strLogCSGoodsIsDrawTovars[29];
+// GLOBAL: STATUS 0x1001da00
+char g_strLogCSGoodsEditShipTovarCallback[58];
+// GLOBAL: STATUS 0x1001da64
+char g_strLogCSShipConstructor[17];
+// GLOBAL: STATUS 0x1001da78
+char g_strLogCSShipDestructor[18];
+// GLOBAL: STATUS 0x1001da8c
+char g_strLogCSShipInit[20];
+// GLOBAL: STATUS 0x1001daa0
+char g_strLogCSShipStop[20];
+// GLOBAL: STATUS 0x1001dab4
+char g_strLogCSShipStart[21];
+// GLOBAL: STATUS 0x1001dacc
+char g_strLogCSShipDrawInfo[24];
+// GLOBAL: STATUS 0x1001dae4
+char g_strLogCSShipRealize[23];
+// GLOBAL: STATUS 0x1001dafc
+char g_strLogCSShipExecute[38];
+// GLOBAL: STATUS 0x1001db24
+char g_strLogCSShipProcessMessage_0[43];
+// GLOBAL: STATUS 0x1001db50
+char g_strLogCSShipProcessMessage[66];
+// GLOBAL: STATUS 0x1001db94
+char g_strLogCSShipButtonCallback[52];
+// GLOBAL: STATUS 0x1001dbc8
+char g_strLogCSShipEditHelpCallback[52];
+// GLOBAL: STATUS 0x1001dbfc
+char g_strLogCSShipEditShipNameCallback[56];
+// GLOBAL: STATUS 0x1001dc68
+char g_strLogCSStuffInit[16];
+// GLOBAL: STATUS 0x1001dc78
+char g_strLogCSStuffStart[17];
+// GLOBAL: STATUS 0x1001dc8c
+char g_strLogCSStuffGetSkillDefine[36];
+// GLOBAL: STATUS 0x1001dcb0
+char g_strLogCSStuffGetSkills[70];
+// GLOBAL: STATUS 0x1001dcf8
+char g_strLogCSStuffDrawSkills[22];
+// GLOBAL: STATUS 0x1001dd10
+char g_strLogCSStuffAddOneSkillPoint[28];
+// GLOBAL: STATUS 0x1001dd2c
+char g_strLogCSStuffDelOneSkillPoint[28];
+// GLOBAL: STATUS 0x1001dd48
+char g_strLogCSStuffProcessOfficersOrder[32];
+// GLOBAL: STATUS 0x1001dd68
+char g_strLogCSStuffRealize[19];
+// GLOBAL: STATUS 0x1001dd7c
+char g_strLogCSStuffExecute[34];
+// GLOBAL: STATUS 0x1001dda0
+char g_strLogCSStuffProcessMessage_1[39];
+// GLOBAL: STATUS 0x1001ddc8
+char g_strLogCSStuffFireCurrentOfficer[30];
+// GLOBAL: STATUS 0x1001dde8
+char g_strLogCSStuffProcessMessage[62];
+// GLOBAL: STATUS 0x1001de28
+char g_strLogCSStuffDrawCrew[20];
+// GLOBAL: STATUS 0x1001de3c
+char g_strLogCSStuffCalculateVirtualMoney[33];
+// GLOBAL: STATUS 0x1001de60
+char g_strLogCSStuffButtonCallback[48];
+// GLOBAL: STATUS 0x1001de90
+char g_strLogCSStuffEditHelpCallback[48];
 // STRING: STATUS 0x10021040
 // "background"
 // STRING: STATUS 0x1002104c

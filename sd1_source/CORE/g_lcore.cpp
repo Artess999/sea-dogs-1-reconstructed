@@ -82,12 +82,12 @@ int LCORE::LoadInterface(char *logic_name, char *sub_name)
         catch (int e)
         {
             g_log->AppendTrace((void *)e);
-            g_log->AppendTrace((void *)"sound");
+            g_log->AppendTrace((void *)g_soundName);
             throw 0;
         }
         catch (...)
         {
-            g_log->AppendTrace((void *)"sound");
+            g_log->AppendTrace((void *)g_soundName);
             throw;
         }
         m_previousMode = m_mode;
@@ -170,12 +170,12 @@ int LCORE::LoadInterface(char *logic_name, char *sub_name)
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace((void *)"LCORE::LoadInterface(char * logic_name,char * sub_name)");
+        g_log->AppendTrace((void *)g_lcoreLoadInterfaceName);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace((void *)"LCORE::LoadInterface(char * logic_name,char * sub_name)");
+        g_log->AppendTrace((void *)g_lcoreLoadInterfaceName);
         throw;
     }
 }
@@ -290,12 +290,12 @@ int LCORE::LoadMain(char *logic_name, char *sub_name)
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace((void *)"LCORE::LoadMain(char * logic_name,char * sub_name)");
+        g_log->AppendTrace((void *)g_lcoreLoadMainName);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace((void *)"LCORE::LoadMain(char * logic_name,char * sub_name)");
+        g_log->AppendTrace((void *)g_lcoreLoadMainName);
         throw;
     }
     return 1;
@@ -377,12 +377,12 @@ int LCORE::LoadSublevel(char *logic_name, PLAYER *sub_PTR)
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace((void *)"LCORE::LoadSublevel(char * logic_name,PLAYER * sub_PTR)");
+        g_log->AppendTrace((void *)g_lcoreLoadSublevelName);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace((void *)"LCORE::LoadSublevel(char * logic_name,PLAYER * sub_PTR)");
+        g_log->AppendTrace((void *)g_lcoreLoadSublevelName);
         throw;
     }
     return 1;
@@ -589,12 +589,12 @@ int LCORE::LoadCharacters()
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace((void *)"LCORE::LoadCharacters()");
+        g_log->AppendTrace((void *)g_lcoreLoadCharactersName);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace((void *)"LCORE::LoadCharacters()");
+        g_log->AppendTrace((void *)g_lcoreLoadCharactersName);
         throw;
     }
     return 1;
@@ -732,12 +732,12 @@ int LCORE::AdvanceStoryLine(long sl_index)
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace((void *)"LCORE::AdvanceStoryLine(long sl_index)");
+        g_log->AppendTrace((void *)g_lcoreAdvanceStoryLineName);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace((void *)"LCORE::AdvanceStoryLine(long sl_index)");
+        g_log->AppendTrace((void *)g_lcoreAdvanceStoryLineName);
         throw;
     }
     return 1;
@@ -793,12 +793,12 @@ int LCORE::SetStoryLineQuest(char *story_name, char *quest_name)
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace((void *)"LCORE::SetStoryLineQuest(char * story_name, char * quest_name)");
+        g_log->AppendTrace((void *)g_lcoreSetStoryLineQuestName);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace((void *)"LCORE::SetStoryLineQuest(char * story_name, char * quest_name)");
+        g_log->AppendTrace((void *)g_lcoreSetStoryLineQuestName);
         throw;
     }
     return 1;

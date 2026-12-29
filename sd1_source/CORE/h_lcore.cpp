@@ -535,12 +535,12 @@ long LCORE::ProcessMessage(LPBYTE pMData)
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace((void *)"LCORE::ProcessMessage(LPBYTE pMData)");
+        g_log->AppendTrace((void *)g_lcoreProcessMessageName);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace((void *)"LCORE::ProcessMessage(LPBYTE pMData)");
+        g_log->AppendTrace((void *)g_lcoreProcessMessageName);
         throw;
     }
     return 1;

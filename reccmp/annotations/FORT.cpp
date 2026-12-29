@@ -71,12 +71,12 @@
 // LIBRARY: FORT 0x10005100 SYMBOL
 // _memset
 
-// STRING: FORT 0x100080f8
-// "FORT::Init(void * _API)"
-// STRING: FORT 0x10008110
-// "FORT::ProcessMessage(LPBYTE pData)"
-// STRING: FORT 0x10008134
-// "FORT::Execute(DWORD Time)"
+// GLOBAL: FORT 0x100080f8
+const char g_funcInitName[24];
+// GLOBAL: FORT 0x10008110
+const char g_funcProcessName[35];
+// GLOBAL: FORT 0x10008134
+const char g_funcExecuteName[26];
 // STRING: FORT 0x10009030
 // "smoke"
 // STRING: FORT 0x10009038
@@ -114,4 +114,3 @@ void * _TI2PAD;
 // class Entity {};
 // VTABLE: FORT 0x10008150
 // class FORT {};
-

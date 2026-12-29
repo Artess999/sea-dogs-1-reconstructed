@@ -8,6 +8,7 @@
 #include <math.h>
 #include "g05_gdi.h"
 #include "g09_layer.h"
+static const char g_strTraceGeometryLoadFile[47] = "long GEOMETRY::LoadFile(char *fname, long pos)";
 
 // ---------------------------------------------------------------------------
 // Geometry model cache methods (0x40ECD0, file format loader).
@@ -389,12 +390,12 @@ int GEOMETRY::LoadFile(char *fname, long pos)
     catch (char *errorText)
     {
         g_logPointer->AppendTrace(errorText);
-        g_logPointer->AppendTrace("long GEOMETRY::LoadFile(char *fname, long pos)");
+        g_logPointer->AppendTrace(g_strTraceGeometryLoadFile);
         throw 0;
     }
     catch (...)
     {
-        g_logPointer->AppendTrace("long GEOMETRY::LoadFile(char *fname, long pos)");
+        g_logPointer->AppendTrace(g_strTraceGeometryLoadFile);
         throw;
     }
 }

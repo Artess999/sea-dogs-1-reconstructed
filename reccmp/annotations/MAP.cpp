@@ -34,104 +34,104 @@
 // it is deliberately not given a LIBRARY marker here.
 
 // Module data and strings (reference addresses, declarations from 0_data.cpp).
-// STRING: MAP 0x1001B14C
-// "CMainMap::CMainMap()"
-// STRING: MAP 0x1001B164
-// "void CMainMap::SaveAllFiles()"
-// STRING: MAP 0x1001B184
-// "CMainMap::~CMainMap()"
-// STRING: MAP 0x1001B19C
-// "void CMainMap::LoadFlags()"
-// STRING: MAP 0x1001B1B8
-// "void CMainMap::Init()"
-// STRING: MAP 0x1001B1D0
-// "void CMainMap::UpdateIslandsLayer()"
-// STRING: MAP 0x1001B1F4
-// "void CMainMap::LoadPatterns()"
-// STRING: MAP 0x1001B214
-// "void CMainMap::LoadMessages()"
-// STRING: MAP 0x1001B234
-// "void CMainMap::LoadSprites()"
-// STRING: MAP 0x1001B254
-// "void CMainMap::LoadIslands()"
-// STRING: MAP 0x1001B274
-// "void CMainMap::LoadAnchors()"
-// STRING: MAP 0x1001B294
-// "BOOL CMainMap::ShowIslandCell(long x, long y, long flag, long sprite)"
-// STRING: MAP 0x1001B2DC
-// "BOOL CMainMap::ShowCell(long x, long y, long flag, long sprite)"
-// STRING: MAP 0x1001B31C
-// "void CMainMap::Start()"
-// STRING: MAP 0x1001B334
-// "BOOL CMainMap::Stop()"
-// STRING: MAP 0x1001B34C
-// "BOOL CMainMap::Realize()"
-// STRING: MAP 0x1001B368
-// "void CMainMap::CheckCell(long CELL)"
-// STRING: MAP 0x1001B38C
-// "void CMainMap::WaitForTime(DWORD DeltaTime)"
-// STRING: MAP 0x1001B3B8
-// "void CMainMap::StartNewSector(long island)"
-// STRING: MAP 0x1001B3E4
-// "CMainMap::StartNewSector(long island); api_core == NULL"
+// GLOBAL: MAP 0x1001B14C
+char g_logCMainMapCtor[21] = "CMainMap::CMainMap()";
+// GLOBAL: MAP 0x1001B164
+char g_logSaveAllFiles[30] = "void CMainMap::SaveAllFiles()";
+// GLOBAL: MAP 0x1001B184
+char g_logCMainMapDtor[22] = "CMainMap::~CMainMap()";
+// GLOBAL: MAP 0x1001B19C
+char g_logLoadFlags[27] = "void CMainMap::LoadFlags()";
+// GLOBAL: MAP 0x1001B1B8
+char g_logInit[22] = "void CMainMap::Init()";
+// GLOBAL: MAP 0x1001B1D0
+char g_logUpdateIslandsLayer[36] = "void CMainMap::UpdateIslandsLayer()";
+// GLOBAL: MAP 0x1001B1F4
+char g_logLoadPatterns[30] = "void CMainMap::LoadPatterns()";
+// GLOBAL: MAP 0x1001B214
+char g_logLoadMessages[30] = "void CMainMap::LoadMessages()";
+// GLOBAL: MAP 0x1001B234
+char g_logLoadSprites[29] = "void CMainMap::LoadSprites()";
+// GLOBAL: MAP 0x1001B254
+char g_logLoadIslands[29] = "void CMainMap::LoadIslands()";
+// GLOBAL: MAP 0x1001B274
+char g_logLoadAnchors[29] = "void CMainMap::LoadAnchors()";
+// GLOBAL: MAP 0x1001B294
+char g_logShowIslandCell[70] = "BOOL CMainMap::ShowIslandCell(long x, long y, long flag, long sprite)";
+// GLOBAL: MAP 0x1001B2DC
+char g_logShowCell[64] = "BOOL CMainMap::ShowCell(long x, long y, long flag, long sprite)";
+// GLOBAL: MAP 0x1001B31C
+char g_logStart[23] = "void CMainMap::Start()";
+// GLOBAL: MAP 0x1001B334
+char g_logStop[22] = "BOOL CMainMap::Stop()";
+// GLOBAL: MAP 0x1001B34C
+char g_logRealize[25] = "BOOL CMainMap::Realize()";
+// GLOBAL: MAP 0x1001B368
+char g_logCheckCell[36] = "void CMainMap::CheckCell(long CELL)";
+// GLOBAL: MAP 0x1001B38C
+char g_logWaitForTime[44] = "void CMainMap::WaitForTime(DWORD DeltaTime)";
+// GLOBAL: MAP 0x1001B3B8
+char g_logStartNewSector[43] = "void CMainMap::StartNewSector(long island)";
+// GLOBAL: MAP 0x1001B3E4
+char g_logStartNewSectorNoApi[56] = "CMainMap::StartNewSector(long island);
 // GLOBAL: MAP 0x1001B41C
 char g_logGetNationFromLayer[95] = "long CMainMap::GetNationFromLayer(long layer, long x, long z, long near_island, long *pattern)";
-// STRING: MAP 0x1001B47C
-// "long CMainMap::GetShipType(BOOL merchant, long min_class, long max_class)"
-// STRING: MAP 0x1001B4C8
-// "long CMainMap::GetShipType(BOOL merchant, long class_code)"
-// STRING: MAP 0x1001B504
-// "long CMainMap::ProcessPattern(long idx, long _nation, long _pattern)"
-// STRING: MAP 0x1001B54C
-// "void CMainMap::CalculateOurEnemyHP(long *our_hp, long *enemy_hp)"
-// STRING: MAP 0x1001B590
-// "BOOL CMainMap::isEnemy(long nation1, long nation2)"
+// GLOBAL: MAP 0x1001B47C
+char g_logGetShipTypeByClassRange[74] = "long CMainMap::GetShipType(BOOL merchant, long min_class, long max_class)";
+// GLOBAL: MAP 0x1001B4C8
+char g_logGetShipTypeByClass[59] = "long CMainMap::GetShipType(BOOL merchant, long class_code)";
+// GLOBAL: MAP 0x1001B504
+char g_logProcessPattern[69] = "long CMainMap::ProcessPattern(long idx, long _nation, long _pattern)";
+// GLOBAL: MAP 0x1001B54C
+char g_logCalculateOurEnemyHP[65] = "void CMainMap::CalculateOurEnemyHP(long *our_hp, long *enemy_hp)";
+// GLOBAL: MAP 0x1001B590
+char g_logIsEnemy[51] = "BOOL CMainMap::isEnemy(long nation1, long nation2)";
 // GLOBAL: MAP 0x1001B5C4
 char g_logGetWar[107] = "BOOL CMainMap::GetWar(long exist_layer, long x, long y, long first_nation, long near_island, long *nation)";
-// STRING: MAP 0x1001B630
-// "void CMainMap::MapSailAndEvent(DWORD DeltaTime, float x, float z)"
-// STRING: MAP 0x1001B674
-// "void CMainMap::OpenIsland(char *_NewIslandName,BOOL set_ship)"
-// STRING: MAP 0x1001B6B4
-// "void CMainMap::OpenIsland(long i, long cell)"
-// STRING: MAP 0x1001B6E4
-// "BOOL CMainMap::Execute(DWORD DeltaTime)"
-// STRING: MAP 0x1001B70C
-// "BOOL CMainMap::ProcessMessage(LPBYTE pMData)"
-// STRING: MAP 0x1001B73C
-// "void CMainMap::GoGoGo()"
-// STRING: MAP 0x1001B754
-// "BOOL CMainMap::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)"
-// STRING: MAP 0x1001B798
-// "void CMainMap::DrawIslands()"
-// STRING: MAP 0x1001B7B8
-// "void CMainMap::DrawAnchors()"
-// STRING: MAP 0x1001B7D8
-// "void CMainMap::DrawIslandsFlags()"
-// STRING: MAP 0x1001B7FC
-// "void CMainMap::SetMessages(BOOL flag,long message,char *txt)"
-// STRING: MAP 0x1001B83C
-// "long CMainMap::SetReputationMessage()"
-// STRING: MAP 0x1001B864
-// "void CMainMap::TryBuntInSea()"
-// STRING: MAP 0x1001B884
-// "void CMainMap::TryBunt()"
-// STRING: MAP 0x1001B8A0
-// "void CMainMap::ProcessButtonYes()"
-// STRING: MAP 0x1001B8C4
-// "void CMainMap::PressExit()"
-// STRING: MAP 0x1001B8E0
-// "void CMainMap::ButtonCallback(CButton *b, char *Temp)"
-// STRING: MAP 0x1001B918
-// "void CMainMap::EditCallback(CEdit *e, char *Temp)"
-// STRING: MAP 0x1001B94C
-// "void CMainMap::EditMessagesCallback(CEdit *e, char *Temp)"
-// STRING: MAP 0x1001B988
-// "void CMainMap::EditAnchorCallback(CEdit *e, char *Temp)"
-// STRING: MAP 0x1001B9C0
-// "BOOL CMainMap::Sail2Island(long island)"
-// STRING: MAP 0x1001B9E8
-// "void CMainMap::EditIslandCallback(CEdit *e, char *Temp)"
+// GLOBAL: MAP 0x1001B630
+char g_logMapSailAndEvent[66] = "void CMainMap::MapSailAndEvent(DWORD DeltaTime, float x, float z)";
+// GLOBAL: MAP 0x1001B674
+char g_logOpenIslandByName[62] = "void CMainMap::OpenIsland(char *_NewIslandName,BOOL set_ship)";
+// GLOBAL: MAP 0x1001B6B4
+char g_logOpenIslandByIndex[45] = "void CMainMap::OpenIsland(long i, long cell)";
+// GLOBAL: MAP 0x1001B6E4
+char g_logExecute[40] = "BOOL CMainMap::Execute(DWORD DeltaTime)";
+// GLOBAL: MAP 0x1001B70C
+char g_logProcessMessageData[45] = "BOOL CMainMap::ProcessMessage(LPBYTE pMData)";
+// GLOBAL: MAP 0x1001B73C
+char g_logGoGoGo[24] = "void CMainMap::GoGoGo()";
+// GLOBAL: MAP 0x1001B754
+char g_logProcessMessage[68] = "BOOL CMainMap::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)";
+// GLOBAL: MAP 0x1001B798
+char g_logDrawIslands[29] = "void CMainMap::DrawIslands()";
+// GLOBAL: MAP 0x1001B7B8
+char g_logDrawAnchors[29] = "void CMainMap::DrawAnchors()";
+// GLOBAL: MAP 0x1001B7D8
+char g_logDrawIslandsFlags[34] = "void CMainMap::DrawIslandsFlags()";
+// GLOBAL: MAP 0x1001B7FC
+char g_logSetMessages[61] = "void CMainMap::SetMessages(BOOL flag,long message,char *txt)";
+// GLOBAL: MAP 0x1001B83C
+char g_logSetReputationMessage[38] = "long CMainMap::SetReputationMessage()";
+// GLOBAL: MAP 0x1001B864
+char g_logTryBuntInSea[30] = "void CMainMap::TryBuntInSea()";
+// GLOBAL: MAP 0x1001B884
+char g_logTryBunt[25] = "void CMainMap::TryBunt()";
+// GLOBAL: MAP 0x1001B8A0
+char g_logProcessButtonYes[34] = "void CMainMap::ProcessButtonYes()";
+// GLOBAL: MAP 0x1001B8C4
+char g_logPressExit[27] = "void CMainMap::PressExit()";
+// GLOBAL: MAP 0x1001B8E0
+char g_logButtonCallback[54] = "void CMainMap::ButtonCallback(CButton *b, char *Temp)";
+// GLOBAL: MAP 0x1001B918
+char g_logEditCallback[50] = "void CMainMap::EditCallback(CEdit *e, char *Temp)";
+// GLOBAL: MAP 0x1001B94C
+char g_logEditMessagesCallback[58] = "void CMainMap::EditMessagesCallback(CEdit *e, char *Temp)";
+// GLOBAL: MAP 0x1001B988
+char g_logEditAnchorCallback[56] = "void CMainMap::EditAnchorCallback(CEdit *e, char *Temp)";
+// GLOBAL: MAP 0x1001B9C0
+char g_logSail2Island[40] = "BOOL CMainMap::Sail2Island(long island)";
+// GLOBAL: MAP 0x1001B9E8
+char g_logEditIslandCallback[56] = "void CMainMap::EditIslandCallback(CEdit *e, char *Temp)";
 // GLOBAL: MAP 0x1001BA20
 double g_angleThreeHalfPi = 4.7123889803846897;
 // GLOBAL: MAP 0x1001BA28
@@ -178,8 +178,8 @@ float g_cellCenterOffset = 0.400000006f;
 float g_shipCenterOffset = 20.0f;
 // GLOBAL: MAP 0x1001BAD4
 float g_sailingTimeRate = 96000.0f;
-// STRING: MAP 0x1001BAD8
-// "MAP::Init(void * __API)"
+// GLOBAL: MAP 0x1001BAD8
+char g_logMapInit[24] = "MAP::Init(void * __API)";
 // GLOBAL: MAP 0x1001BB14
 float g_uiBaseScaleY = 0.00166666671f;
 // GLOBAL: MAP 0x1001BB18
@@ -2805,4 +2805,3 @@ void * __pRawDllMain;
 
 // LIBRARY: MAP 0x10019D7C SYMBOL
 // __strlwr
-

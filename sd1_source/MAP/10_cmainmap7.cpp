@@ -395,12 +395,12 @@ BOOL CMainMap::Execute(DWORD DeltaTime)
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace("BOOL CMainMap::Execute(DWORD DeltaTime)");
+        g_log->AppendTrace((void *)g_logExecute);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace("BOOL CMainMap::Execute(DWORD DeltaTime)");
+        g_log->AppendTrace((void *)g_logExecute);
         throw;
     }
 }

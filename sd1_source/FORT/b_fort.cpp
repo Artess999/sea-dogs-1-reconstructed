@@ -6,6 +6,9 @@
 #include "message_cursor.h"
 #include "cvector.h"
 
+static const char g_funcInitName[] = "FORT::Init(void * _API)";
+static const char g_funcProcessName[] = "FORT::ProcessMessage(LPBYTE pData)";
+static const char g_funcExecuteName[] = "FORT::Execute(DWORD Time)";
 static void *g_log = 0;
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
@@ -47,12 +50,12 @@ BOOL FORT::Init(void *_API)
     catch (int errorValue)
     {
         ((LOG *)g_log)->AppendTrace((void *)errorValue);
-        ((LOG *)g_log)->AppendTrace((void *)"FORT::Init(void * _API)");
+        ((LOG *)g_log)->AppendTrace((void *)g_funcInitName);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->AppendTrace((void *)"FORT::Init(void * _API)");
+        ((LOG *)g_log)->AppendTrace((void *)g_funcInitName);
         throw;
     }
 }
@@ -218,12 +221,12 @@ long FORT::ProcessMessage(LPBYTE pData)
     catch (int errorValue)
     {
         ((LOG *)g_log)->AppendTrace((void *)errorValue);
-        ((LOG *)g_log)->AppendTrace((void *)"FORT::ProcessMessage(LPBYTE pData)");
+        ((LOG *)g_log)->AppendTrace((void *)g_funcProcessName);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->AppendTrace((void *)"FORT::ProcessMessage(LPBYTE pData)");
+        ((LOG *)g_log)->AppendTrace((void *)g_funcProcessName);
         throw;
     }
 }
@@ -258,12 +261,12 @@ long FORT::Execute(dword Time)
     catch (int errorValue)
     {
         ((LOG *)g_log)->AppendTrace((void *)errorValue);
-        ((LOG *)g_log)->AppendTrace((void *)"FORT::Execute(DWORD Time)");
+        ((LOG *)g_log)->AppendTrace((void *)g_funcExecuteName);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->AppendTrace((void *)"FORT::Execute(DWORD Time)");
+        ((LOG *)g_log)->AppendTrace((void *)g_funcExecuteName);
         throw;
     }
 

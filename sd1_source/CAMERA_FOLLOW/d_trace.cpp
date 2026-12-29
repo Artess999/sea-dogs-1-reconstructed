@@ -75,14 +75,12 @@ float Camera::trace(long geoid, Vertex3DF **_vrt, Triangle3DF **_trg, CVECTOR *p
     catch (char *error)
     {
         ((LOG *)g_log)->AppendTrace((void *)error);
-        ((LOG *)g_log)
-            ->AppendTrace((void *)"Camera::trace(long geoid, Vertex3DF** _vrt, Triangle3DF** _trg, CVECTOR *pos)");
+        ((LOG *)g_log)->AppendTrace((void *)g_funcTraceName);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)
-            ->AppendTrace((void *)"Camera::trace(long geoid, Vertex3DF** _vrt, Triangle3DF** _trg, CVECTOR *pos)");
+        ((LOG *)g_log)->AppendTrace((void *)g_funcTraceName);
         throw;
     }
 }

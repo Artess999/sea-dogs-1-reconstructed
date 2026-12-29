@@ -208,12 +208,12 @@ CSChest::~CSChest()
     catch (int errorCode)
     {
         g_log->AppendTrace((void *)errorCode);
-        g_log->AppendTrace("CSChest::~CSChest()");
+        g_log->AppendTrace((void *)g_strLogCSChestDestructor);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace("CSChest::~CSChest()");
+        g_log->AppendTrace((void *)g_strLogCSChestDestructor);
         throw;
     }
 }
@@ -293,12 +293,12 @@ void CSChest::Init()
     catch (int errorCode)
     {
         g_log->AppendTrace((void *)errorCode);
-        g_log->AppendTrace("void CSChest::Init()");
+        g_log->AppendTrace((void *)g_strLogCSChestInit);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace("void CSChest::Init()");
+        g_log->AppendTrace((void *)g_strLogCSChestInit);
         throw;
     }
 }
@@ -336,12 +336,12 @@ void CSChest::Start()
     catch (int errorCode)
     {
         g_log->AppendTrace((void *)errorCode);
-        g_log->AppendTrace("void CSChest::Start()");
+        g_log->AppendTrace((void *)g_strLogCSChestStart);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace("void CSChest::Start()");
+        g_log->AppendTrace((void *)g_strLogCSChestStart);
         throw;
     }
 }
@@ -374,12 +374,12 @@ BOOL CSChest::Realize()
     catch (int errorCode)
     {
         g_log->AppendTrace((void *)errorCode);
-        g_log->AppendTrace("BOOL CSChest::Realize()");
+        g_log->AppendTrace((void *)g_strLogCSChestRealize);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace("BOOL CSChest::Realize()");
+        g_log->AppendTrace((void *)g_strLogCSChestRealize);
         throw;
     }
 }
@@ -400,12 +400,12 @@ BOOL CSChest::Execute(DWORD DeltaTime)
     catch (int errorCode)
     {
         g_log->AppendTrace((void *)errorCode);
-        g_log->AppendTrace("BOOL CSChest::Execute(DWORD DeltaTime)");
+        g_log->AppendTrace((void *)g_strLogCSChestExecute);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace("BOOL CSChest::Execute(DWORD DeltaTime)");
+        g_log->AppendTrace((void *)g_strLogCSChestExecute);
         throw;
     }
 }
@@ -462,12 +462,12 @@ BOOL CSChest::ProcessMessage(DWORD iMsg, DWORD wParam, DWORD lParam)
     catch (int errorCode)
     {
         g_log->AppendTrace((void *)errorCode);
-        g_log->AppendTrace("BOOL CSChest::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)");
+        g_log->AppendTrace((void *)g_strLogCSChestProcessMessage);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace("BOOL CSChest::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)");
+        g_log->AppendTrace((void *)g_strLogCSChestProcessMessage);
         throw;
     }
 }
@@ -536,12 +536,12 @@ void __fastcall CSChest::ButtonCallback(CButton *b, char *Temp)
     catch (int errorCode)
     {
         g_log->AppendTrace((void *)errorCode);
-        g_log->AppendTrace("void CSChest::ButtonCallback(CButton *b, char *Temp)");
+        g_log->AppendTrace((void *)g_strLogCSChestButtonCallback);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace("void CSChest::ButtonCallback(CButton *b, char *Temp)");
+        g_log->AppendTrace((void *)g_strLogCSChestButtonCallback);
         throw;
     }
 }
@@ -574,12 +574,12 @@ void CSChest::NewInventorySelect(long clikstr)
             catch (int errorCode)
             {
                 g_log->AppendTrace((void *)errorCode);
-                g_log->AppendTrace("sprintf");
+                g_log->AppendTrace((void *)g_strSprintf);
                 throw 0;
             }
             catch (...)
             {
-                g_log->AppendTrace("sprintf");
+                g_log->AppendTrace((void *)g_strSprintf);
                 throw;
             }
             try
@@ -589,12 +589,12 @@ void CSChest::NewInventorySelect(long clikstr)
             catch (int errorCode)
             {
                 g_log->AppendTrace((void *)errorCode);
-                g_log->AppendTrace("LoadTextFromFile(str,str1,sizeof(str1));");
+                g_log->AppendTrace((void *)g_strLogLoadTextFromFile);
                 throw 0;
             }
             catch (...)
             {
-                g_log->AppendTrace("LoadTextFromFile(str,str1,sizeof(str1));");
+                g_log->AppendTrace((void *)g_strLogLoadTextFromFile);
                 throw;
             }
             try
@@ -604,12 +604,12 @@ void CSChest::NewInventorySelect(long clikstr)
             catch (int errorCode)
             {
                 g_log->AppendTrace((void *)errorCode);
-                g_log->AppendTrace("EditInvText->SetText(str1);");
+                g_log->AppendTrace((void *)g_strLogEditInvTextSetText);
                 throw 0;
             }
             catch (...)
             {
-                g_log->AppendTrace("EditInvText->SetText(str1);");
+                g_log->AppendTrace((void *)g_strLogEditInvTextSetText);
                 throw;
             }
             try
@@ -619,12 +619,12 @@ void CSChest::NewInventorySelect(long clikstr)
             catch (int errorCode)
             {
                 g_log->AppendTrace((void *)errorCode);
-                g_log->AppendTrace("EditInvText->curmystr = 0;");
+                g_log->AppendTrace((void *)g_strLogEditInvTextClearCursor);
                 throw 0;
             }
             catch (...)
             {
-                g_log->AppendTrace("EditInvText->curmystr = 0;");
+                g_log->AppendTrace((void *)g_strLogEditInvTextClearCursor);
                 throw;
             }
             DrawInventory();
@@ -634,12 +634,12 @@ void CSChest::NewInventorySelect(long clikstr)
     catch (int errorCode)
     {
         g_log->AppendTrace((void *)errorCode);
-        g_log->AppendTrace("void CSChest::NewInventorySelect(long clikstr)");
+        g_log->AppendTrace((void *)g_strLogCSChestNewInventorySelect);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace("void CSChest::NewInventorySelect(long clikstr)");
+        g_log->AppendTrace((void *)g_strLogCSChestNewInventorySelect);
         throw;
     }
 }
@@ -663,12 +663,12 @@ void __fastcall CSChest::EditInventoryCallback(CEdit *e, char *Temp)
     catch (int errorCode)
     {
         g_log->AppendTrace((void *)errorCode);
-        g_log->AppendTrace("void CSChest::EditInventoryCallback(CEdit *e, char *Temp)");
+        g_log->AppendTrace((void *)g_strLogCSChestEditInventoryCallback);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace("void CSChest::EditInventoryCallback(CEdit *e, char *Temp)");
+        g_log->AppendTrace((void *)g_strLogCSChestEditInventoryCallback);
         throw;
     }
 }
@@ -717,12 +717,12 @@ void CSChest::DrawInventory()
     catch (int errorCode)
     {
         g_log->AppendTrace((void *)errorCode);
-        g_log->AppendTrace("void CSChest::DrawInventory()");
+        g_log->AppendTrace((void *)g_strLogCSChestDrawInventory);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace("void CSChest::DrawInventory()");
+        g_log->AppendTrace((void *)g_strLogCSChestDrawInventory);
         throw;
     }
 }

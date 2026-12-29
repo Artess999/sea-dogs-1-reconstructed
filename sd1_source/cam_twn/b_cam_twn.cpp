@@ -3,12 +3,18 @@
 #include <math.h>
 #include "CAM_TWN.h"
 
+static const char g_funcInitName[] = "BOOL CAM_TWN::Init(void * _API)";
+static const char g_funcCheckName[] = "int CAM_TWN::CheckZombi()";
+static const char g_funcExecuteName[] = "long CAM_TWN::Execute(DWORD time)";
 static const char g_funcXyzName[] =
     "void CAM_TWN::xyztoaxay(float x,float y,float z,float x1,float y1,float z1,float* ax,float* ay)";
 extern const char g_funcSetVertName[] =
     "void CAM_TWN::SetVertByaXaY(CVECTOR *a,float ax,float ay,float _rad,float _ht,float dx,float dz)";
+static const char g_funcProcessName[] = "long CAM_TWN::ProcessMessage(DWORD Msg,DWORD wParam,DWORD lParam)";
 extern const char g_funcCheckPosName[] = "float CAM_TWN::check_pozition(float angle)";
 
+static const char g_funcFreePosName[] = "float CAM_TWN::chaek_free_pos(int id1,int id2)";
+static const char g_funcProcessDataName[] = "long CAM_TWN::ProcessMessage(BYTE* pData)";
 LOG *g_log = 0;
 KEY_TABLE *g_controls = 0;
 
@@ -116,12 +122,12 @@ BOOL CAM_TWN::Init(void *_API)
     catch (char *errorText)
     {
         ((LOG *)g_log)->AppendTrace((void *)errorText);
-        ((LOG *)g_log)->AppendTrace((void *)"BOOL CAM_TWN::Init(void * _API)");
+        ((LOG *)g_log)->AppendTrace((void *)g_funcInitName);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->AppendTrace((void *)"BOOL CAM_TWN::Init(void * _API)");
+        ((LOG *)g_log)->AppendTrace((void *)g_funcInitName);
         throw;
     }
 }
@@ -168,12 +174,12 @@ int CAM_TWN::CheckZombi()
     catch (char *errorText)
     {
         ((LOG *)g_log)->AppendTrace((void *)errorText);
-        ((LOG *)g_log)->AppendTrace((void *)"int CAM_TWN::CheckZombi()");
+        ((LOG *)g_log)->AppendTrace((void *)g_funcCheckName);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->AppendTrace((void *)"int CAM_TWN::CheckZombi()");
+        ((LOG *)g_log)->AppendTrace((void *)g_funcCheckName);
         throw;
     }
 }
@@ -335,12 +341,12 @@ long CAM_TWN::Execute(dword time)
     catch (char *errorText)
     {
         ((LOG *)g_log)->AppendTrace((void *)errorText);
-        ((LOG *)g_log)->AppendTrace((void *)"long CAM_TWN::Execute(DWORD time)");
+        ((LOG *)g_log)->AppendTrace((void *)g_funcExecuteName);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->AppendTrace((void *)"long CAM_TWN::Execute(DWORD time)");
+        ((LOG *)g_log)->AppendTrace((void *)g_funcExecuteName);
         throw;
     }
 }
@@ -448,12 +454,12 @@ long CAM_TWN::ProcessMessage(dword Msg, dword wParam, dword lParam)
     catch (char *errorText)
     {
         ((LOG *)g_log)->AppendTrace((void *)errorText);
-        ((LOG *)g_log)->AppendTrace((void *)"long CAM_TWN::ProcessMessage(DWORD Msg,DWORD wParam,DWORD lParam)");
+        ((LOG *)g_log)->AppendTrace((void *)g_funcProcessName);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->AppendTrace((void *)"long CAM_TWN::ProcessMessage(DWORD Msg,DWORD wParam,DWORD lParam)");
+        ((LOG *)g_log)->AppendTrace((void *)g_funcProcessName);
         throw;
     }
 }
@@ -542,12 +548,12 @@ float CAM_TWN::chaek_free_pos(int id1, int id2)
     catch (char *errorText)
     {
         ((LOG *)g_log)->AppendTrace((void *)errorText);
-        ((LOG *)g_log)->AppendTrace((void *)"float CAM_TWN::chaek_free_pos(int id1,int id2)");
+        ((LOG *)g_log)->AppendTrace((void *)g_funcFreePosName);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->AppendTrace((void *)"float CAM_TWN::chaek_free_pos(int id1,int id2)");
+        ((LOG *)g_log)->AppendTrace((void *)g_funcFreePosName);
         throw;
     }
 }
@@ -633,12 +639,12 @@ long CAM_TWN::ProcessMessage(BYTE *pData)
     catch (char *errorText)
     {
         ((LOG *)g_log)->AppendTrace((void *)errorText);
-        ((LOG *)g_log)->AppendTrace((void *)"long CAM_TWN::ProcessMessage(BYTE* pData)");
+        ((LOG *)g_log)->AppendTrace((void *)g_funcProcessDataName);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->AppendTrace((void *)"long CAM_TWN::ProcessMessage(BYTE* pData)");
+        ((LOG *)g_log)->AppendTrace((void *)g_funcProcessDataName);
         throw;
     }
 }

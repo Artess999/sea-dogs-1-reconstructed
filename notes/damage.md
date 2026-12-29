@@ -297,3 +297,9 @@ The independent boundary audit (`docs/parser-boundary-audit-2026-12-26.md`; full
 Changed rows: `0x100011e0` DAMAGE::Init, `0x10001370` DAMAGE::ProcessMessage, `0x10001570` DAMAGE::Execute, `0x10001660` DAMAGE::Realize, `0x10001b70` DAMAGE::CodeDamageState, `0x10001cc0` DAMAGE::DecodeDamageState, `0x10001db0` DAMAGE::SetStain, `0x10002400` DAMAGE::FreeStain (+4 more; see report).
 
 Canonical `--nolib` and `_full` reports were regenerated after the parser boundary fix.
+
+## Current string-global state
+
+- The 11 function-name strings at `0x10008100..0x1000831c` are restored as
+  `const char[]` `GLOBAL` arrays (reference `.rdata` placement). `datacmp` 14
+  variables / 0 issues; rows and `.text 0x6f0a` parity unchanged.

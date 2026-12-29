@@ -1,6 +1,8 @@
 #include "g03_texture.h"
 #include "g_view.h"
 #include "g09_layer.h"
+static const char g_strTraceEngineCreateTextureName[39] = "ENGINE::CreateTexture(char * uni_name)";
+static const char g_strTraceEngineCreateTextureFile[35] = "ENGINE::CreateTexture(char *fname)";
 
 void *__cdecl operator new(unsigned int size);
 
@@ -116,12 +118,12 @@ int ENGINE::CreateTexture(char *uni_name, int, int width, int height, int format
     catch (char *errorText)
     {
         g_logPointer->AppendTrace(errorText);
-        g_logPointer->AppendTrace("ENGINE::CreateTexture(char * uni_name)");
+        g_logPointer->AppendTrace(g_strTraceEngineCreateTextureName);
         throw 0;
     }
     catch (...)
     {
-        g_logPointer->AppendTrace("ENGINE::CreateTexture(char * uni_name)");
+        g_logPointer->AppendTrace(g_strTraceEngineCreateTextureName);
         throw;
     }
 }
@@ -199,12 +201,12 @@ int ENGINE::CreateTexture(char *fname)
     catch (char *errorText)
     {
         g_logPointer->AppendTrace(errorText);
-        g_logPointer->AppendTrace("ENGINE::CreateTexture(char *fname)");
+        g_logPointer->AppendTrace(g_strTraceEngineCreateTextureFile);
         throw 0;
     }
     catch (...)
     {
-        g_logPointer->AppendTrace("ENGINE::CreateTexture(char *fname)");
+        g_logPointer->AppendTrace(g_strTraceEngineCreateTextureFile);
         throw;
     }
 }

@@ -31,12 +31,12 @@ CSGoods::~CSGoods()
     catch (int errorCode)
     {
         g_log->AppendTrace((void *)errorCode);
-        g_log->AppendTrace((void *)"CSGoods::~CSGoods()");
+        g_log->AppendTrace((void *)g_strLogCSGoodsDestructor);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace((void *)"CSGoods::~CSGoods()");
+        g_log->AppendTrace((void *)g_strLogCSGoodsDestructor);
         throw;
     }
 }
@@ -207,12 +207,12 @@ void CSGoods::Init()
     catch (int errorCode)
     {
         g_log->AppendTrace((void *)errorCode);
-        g_log->AppendTrace((void *)"void CSGoods::Init()");
+        g_log->AppendTrace((void *)g_strLogCSGoodsInit);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace((void *)"void CSGoods::Init()");
+        g_log->AppendTrace((void *)g_strLogCSGoodsInit);
         throw;
     }
 }
@@ -250,12 +250,12 @@ void CSGoods::Start()
     catch (int errorCode)
     {
         g_log->AppendTrace((void *)errorCode);
-        g_log->AppendTrace((void *)"void CSGoods::Start()");
+        g_log->AppendTrace((void *)g_strLogCSGoodsStart);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace((void *)"void CSGoods::Start()");
+        g_log->AppendTrace((void *)g_strLogCSGoodsStart);
         throw;
     }
 }
@@ -293,12 +293,12 @@ BOOL CSGoods::Realize()
     catch (int errorCode)
     {
         g_log->AppendTrace((void *)errorCode);
-        g_log->AppendTrace((void *)"BOOL CSGoods::Realize()");
+        g_log->AppendTrace((void *)g_strLogCSGoodsRealize);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace((void *)"BOOL CSGoods::Realize()");
+        g_log->AppendTrace((void *)g_strLogCSGoodsRealize);
         throw;
     }
 }
@@ -386,12 +386,12 @@ void CSGoods::DrawTovars()
     catch (int errorCode)
     {
         g_log->AppendTrace((void *)errorCode);
-        g_log->AppendTrace((void *)"void CSGoods::DrawTovars()");
+        g_log->AppendTrace((void *)g_strLogCSGoodsDrawTovars);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace((void *)"void CSGoods::DrawTovars()");
+        g_log->AppendTrace((void *)g_strLogCSGoodsDrawTovars);
         throw;
     }
 }
@@ -411,12 +411,12 @@ BOOL CSGoods::Execute(DWORD DeltaTime)
     catch (int errorCode)
     {
         g_log->AppendTrace((void *)errorCode);
-        g_log->AppendTrace((void *)"BOOL CSGoods::Execute(DWORD DeltaTime)");
+        g_log->AppendTrace((void *)g_strLogCSGoodsExecute);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace((void *)"BOOL CSGoods::Execute(DWORD DeltaTime)");
+        g_log->AppendTrace((void *)g_strLogCSGoodsExecute);
         throw;
     }
 }
@@ -513,12 +513,12 @@ BOOL CSGoods::ProcessMessage(DWORD iMsg, DWORD wParam, DWORD lParam)
     catch (int errorCode)
     {
         g_log->AppendTrace((void *)errorCode);
-        g_log->AppendTrace((void *)"BOOL CSGoods::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)");
+        g_log->AppendTrace((void *)g_strLogCSGoodsProcessMessage);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace((void *)"BOOL CSGoods::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)");
+        g_log->AppendTrace((void *)g_strLogCSGoodsProcessMessage);
         throw;
     }
 }
@@ -611,12 +611,12 @@ void __fastcall CSGoods::ButtonCallback(CButton *b, char *Temp)
     catch (int errorCode)
     {
         g_log->AppendTrace((void *)errorCode);
-        g_log->AppendTrace((void *)"void CSGoods::ButtonCallback(CButton *b, char *Temp)");
+        g_log->AppendTrace((void *)g_strLogCSGoodsButtonCallback);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace((void *)"void CSGoods::ButtonCallback(CButton *b, char *Temp)");
+        g_log->AppendTrace((void *)g_strLogCSGoodsButtonCallback);
         throw;
     }
 }
@@ -651,12 +651,12 @@ void __fastcall CSGoods::EditHelpCallback(CEdit *e, char *Temp)
     catch (int errorCode)
     {
         g_log->AppendTrace((void *)errorCode);
-        g_log->AppendTrace((void *)"void CSGoods::EditHelpCallback(CEdit *e, char *Temp)");
+        g_log->AppendTrace((void *)g_strLogCSGoodsEditHelpCallback);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace((void *)"void CSGoods::EditHelpCallback(CEdit *e, char *Temp)");
+        g_log->AppendTrace((void *)g_strLogCSGoodsEditHelpCallback);
         throw;
     }
 }
@@ -714,12 +714,12 @@ void __fastcall CSGoods::Scroll_Tovar(CScroll *s, char *Temp)
     catch (int errorCode)
     {
         g_log->AppendTrace((void *)errorCode);
-        g_log->AppendTrace((void *)"void CSGoods::Scroll_Tovar(CScroll *s, char *Temp)");
+        g_log->AppendTrace((void *)g_strLogCSGoodsScrollTovar);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace((void *)"void CSGoods::Scroll_Tovar(CScroll *s, char *Temp)");
+        g_log->AppendTrace((void *)g_strLogCSGoodsScrollTovar);
         throw;
     }
 }
@@ -743,12 +743,12 @@ void CSGoods::NewTovarSelect(long numtovar)
     catch (int errorCode)
     {
         g_log->AppendTrace((void *)errorCode);
-        g_log->AppendTrace((void *)"void CSGoods::NewTovarSelect(long numtovar)");
+        g_log->AppendTrace((void *)g_strLogCSGoodsNewTovarSelect);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace((void *)"void CSGoods::NewTovarSelect(long numtovar)");
+        g_log->AppendTrace((void *)g_strLogCSGoodsNewTovarSelect);
         throw;
     }
 }
@@ -776,12 +776,12 @@ void CSGoods::isDrawTovars()
     catch (int errorCode)
     {
         g_log->AppendTrace((void *)errorCode);
-        g_log->AppendTrace((void *)"void CSGoods::isDrawTovars()");
+        g_log->AppendTrace((void *)g_strLogCSGoodsIsDrawTovars);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace((void *)"void CSGoods::isDrawTovars()");
+        g_log->AppendTrace((void *)g_strLogCSGoodsIsDrawTovars);
         throw;
     }
 }
@@ -806,12 +806,12 @@ void __fastcall CSGoods::EditShipTovarCallback(CEdit *e, char *Temp)
     catch (int errorCode)
     {
         g_log->AppendTrace((void *)errorCode);
-        g_log->AppendTrace((void *)"void CSGoods::EditShipTovarCallback(CEdit *e, char *Temp)");
+        g_log->AppendTrace((void *)g_strLogCSGoodsEditShipTovarCallback);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace((void *)"void CSGoods::EditShipTovarCallback(CEdit *e, char *Temp)");
+        g_log->AppendTrace((void *)g_strLogCSGoodsEditShipTovarCallback);
         throw;
     }
 }

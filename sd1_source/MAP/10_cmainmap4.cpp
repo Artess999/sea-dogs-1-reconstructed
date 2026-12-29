@@ -37,12 +37,12 @@ void CMainMap::OpenIsland(char *_NewIslandName, BOOL set_ship)
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace("void CMainMap::OpenIsland(char *_NewIslandName,BOOL set_ship)");
+        g_log->AppendTrace((void *)g_logOpenIslandByName);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace("void CMainMap::OpenIsland(char *_NewIslandName,BOOL set_ship)");
+        g_log->AppendTrace((void *)g_logOpenIslandByName);
         throw;
     }
 }
@@ -70,12 +70,12 @@ void CMainMap::OpenIsland(long i, long cell)
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace("void CMainMap::OpenIsland(long i, long cell)");
+        g_log->AppendTrace((void *)g_logOpenIslandByIndex);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace("void CMainMap::OpenIsland(long i, long cell)");
+        g_log->AppendTrace((void *)g_logOpenIslandByIndex);
         throw;
     }
 }
@@ -171,12 +171,12 @@ BOOL CMainMap::ProcessMessage(LPBYTE pMData)
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace("BOOL CMainMap::ProcessMessage(LPBYTE pMData)");
+        g_log->AppendTrace((void *)g_logProcessMessageData);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace("BOOL CMainMap::ProcessMessage(LPBYTE pMData)");
+        g_log->AppendTrace((void *)g_logProcessMessageData);
         throw;
     }
 }
@@ -284,12 +284,12 @@ BOOL CMainMap::ProcessMessage(DWORD iMsg, DWORD wParam, DWORD lParam)
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace("BOOL CMainMap::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)");
+        g_log->AppendTrace((void *)g_logProcessMessage);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace("BOOL CMainMap::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)");
+        g_log->AppendTrace((void *)g_logProcessMessage);
         throw;
     }
 }
@@ -332,12 +332,12 @@ void CMainMap::DrawIslands()
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace("void CMainMap::DrawIslands()");
+        g_log->AppendTrace((void *)g_logDrawIslands);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace("void CMainMap::DrawIslands()");
+        g_log->AppendTrace((void *)g_logDrawIslands);
         throw;
     }
 }
@@ -375,12 +375,12 @@ void CMainMap::DrawAnchors()
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace("void CMainMap::DrawAnchors()");
+        g_log->AppendTrace((void *)g_logDrawAnchors);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace("void CMainMap::DrawAnchors()");
+        g_log->AppendTrace((void *)g_logDrawAnchors);
         throw;
     }
 }
@@ -416,12 +416,12 @@ void CMainMap::DrawIslandsFlags()
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace("void CMainMap::DrawIslandsFlags()");
+        g_log->AppendTrace((void *)g_logDrawIslandsFlags);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace("void CMainMap::DrawIslandsFlags()");
+        g_log->AppendTrace((void *)g_logDrawIslandsFlags);
         throw;
     }
 }

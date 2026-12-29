@@ -1,6 +1,7 @@
 #include <math.h>
 #include "g_view.h"
 #include "g04_common.h"
+static const char g_strTraceEngineSpriteLock[28] = "ENGINE::SpriteLock(long id)";
 
 // ---------------------------------------------------------------------------
 // Engine renderer / sprite / texture methods (0x40A000..0x40C2C0).
@@ -165,7 +166,7 @@ char *ENGINE::LoadSprite(int *outIndex, const char *fileName)
     {
         if (outIndex != 0)
             *outIndex = -1234;
-        return g_strEngineErrorMaxSprites;
+        return "Engine: ERROR MAX_SPRITES";
     }
 
     m_spriteFlags[index] = 0;
@@ -329,7 +330,7 @@ char *ENGINE::CreateSprite(int *outIndex, const RECT *rect)
     {
         if (outIndex != 0)
             *outIndex = -1234;
-        return g_strEngineErrorMaxSpritesAlt;
+        return "Engine: ERROR MAX_SPRITES";
     }
 
     g_server.NotifyExclusiveLayer();
@@ -860,12 +861,12 @@ void *ENGINE::SpriteLock(long id)
     catch (char *message)
     {
         g_logPointer->AppendTrace(message);
-        g_logPointer->AppendTrace("ENGINE::SpriteLock(long id)");
+        g_logPointer->AppendTrace(g_strTraceEngineSpriteLock);
         throw 0;
     }
     catch (...)
     {
-        g_logPointer->AppendTrace("ENGINE::SpriteLock(long id)");
+        g_logPointer->AppendTrace(g_strTraceEngineSpriteLock);
         throw;
     }
 }

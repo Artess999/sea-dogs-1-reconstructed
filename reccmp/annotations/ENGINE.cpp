@@ -1686,8 +1686,8 @@
 // Module globals (module objects, scalars, arrays and string data,
 // reference address order).
 
-// STRING: ENGINE 0x00431240
-// "API_BASE_CON::Send_Message(long _Message,long _Destination,long _Source,char *_Data_Format,...)"
+// GLOBAL: ENGINE 0x00431240
+char g_strTraceApiBaseConSend[96];
 
 // GLOBAL: ENGINE 0x004312A0
 const float g_f_zero;
@@ -1701,53 +1701,53 @@ const double g_d_zero;
 // GLOBAL: ENGINE 0x004312D0
 const double g_d_one;
 
-// STRING: ENGINE 0x004312E8
-// "ENGINE::SpriteLock(long id)"
+// GLOBAL: ENGINE 0x004312E8
+char g_strTraceEngineSpriteLock[28];
 
 // GLOBAL: ENGINE 0x0043130C
 const float g_f_half;
 
-// STRING: ENGINE 0x0043135C
-// "long GEOMETRY::LoadFile(char *fname, long pos)"
+// GLOBAL: ENGINE 0x0043135C
+char g_strTraceGeometryLoadFile[47];
 
-// STRING: ENGINE 0x004313C8
-// "_DeleteEntity(long Id,BOOL free_entity_memory)"
+// GLOBAL: ENGINE 0x004313C8
+char g_strTraceDeleteEntity[47];
 
-// STRING: ENGINE 0x004313F8
-// "LAYER::ExecuteServerMessage(BYTE* pMData)"
+// GLOBAL: ENGINE 0x004313F8
+char g_strTraceLayerExecuteServerMessage[42];
 
-// STRING: ENGINE 0x00431424
-// "LAYER::ProcessMessages()"
+// GLOBAL: ENGINE 0x00431424
+char g_strTraceLayerProcessMessages[25];
 
-// STRING: ENGINE 0x00431440
-// "LAYER::Execute(DWORD DeltaTime)"
+// GLOBAL: ENGINE 0x00431440
+char g_strTraceLayerExecute[32];
 
-// STRING: ENGINE 0x00431460
-// "LAYER::ExecuteExclusive(DWORD DeltaTime)"
+// GLOBAL: ENGINE 0x00431460
+char g_strTraceLayerExecuteExclusive[41];
 
-// STRING: ENGINE 0x0043148C
-// "LAYER::ExecuteNormal(DWORD DeltaTime)"
+// GLOBAL: ENGINE 0x0043148C
+char g_strTraceLayerExecuteNormal[38];
 
-// STRING: ENGINE 0x004314B4
-// "LAYER::ProcessEvent(long event_code,long event_data_size,BYTE* event_data_PTR)"
+// GLOBAL: ENGINE 0x004314B4
+char g_strTraceLayerProcessEvent[79];
 
-// STRING: ENGINE 0x00431504
-// "LAYER::Link(long child_id,long parent_id)"
+// GLOBAL: ENGINE 0x00431504
+char g_strTraceLayerLink[42];
 
-// STRING: ENGINE 0x00431530
-// "LAYER::Unlink(long child_id)"
+// GLOBAL: ENGINE 0x00431530
+char g_strTraceLayerUnlink[29];
 
-// STRING: ENGINE 0x00431550
-// "LAYER::Build_ChainList(long root_id)"
+// GLOBAL: ENGINE 0x00431550
+char g_strTraceLayerBuildChainList[37];
 
-// STRING: ENGINE 0x00431578
-// "LAYER::FindRoot(long child_id)"
+// GLOBAL: ENGINE 0x00431578
+char g_strTraceLayerFindRoot[31];
 
-// STRING: ENGINE 0x00431598
-// "LAYER::Add_ChainNode(long root_id)"
+// GLOBAL: ENGINE 0x00431598
+char g_strTraceLayerAddChainNode[35];
 
-// STRING: ENGINE 0x00431B0C
-// "RemoveLight(long Layer_code, long id)"
+// GLOBAL: ENGINE 0x00431B0C
+char g_strTraceRemoveLight[38];
 
 // GLOBAL: ENGINE 0x00431B50
 const float g_f_depthMask;
@@ -1797,11 +1797,11 @@ char g_strTraceSoundExecute[26];
 // GLOBAL: ENGINE 0x00431CB8
 const float g_mbScale;
 
-// STRING: ENGINE 0x00431CCC
-// "ENGINE::CreateTexture(char * uni_name)"
+// GLOBAL: ENGINE 0x00431CCC
+char g_strTraceEngineCreateTextureName[39];
 
-// STRING: ENGINE 0x00431CF4
-// "ENGINE::CreateTexture(char *fname)"
+// GLOBAL: ENGINE 0x00431CF4
+char g_strTraceEngineCreateTextureFile[35];
 
 // GLOBAL: ENGINE 0x00431D1C
 GUID g03_iidTexture2;
@@ -1836,14 +1836,14 @@ GUID g03_clsidFilterGraph;
 // GLOBAL: ENGINE 0x00431DC0
 GUID g03_iidGraphBuilder;
 
-// STRING: ENGINE 0x00431E18
-// "IsProcessorFeaturePresent"
+// GLOBAL: ENGINE 0x00431E18
+char g_strProcessorFeaturePresent[26];
 
-// STRING: ENGINE 0x00431E34
-// "KERNEL32"
+// GLOBAL: ENGINE 0x00431E34
+char g_strKernel32ModuleName[9];
 
-// STRING: ENGINE 0x00431E40
-// "e+000"
+// GLOBAL: ENGINE 0x00431E40
+char g_strPositiveExponentZero[6];
 
 // GLOBAL: ENGINE 0x00432420
 void * _TI1H;
@@ -1896,497 +1896,497 @@ void * _TI2PAD;
 // STRING: ENGINE 0x004341D4
 // "DxInit"
 
-// GLOBAL: ENGINE 0x004341DC
-char g_strD3dOk[7];
+// STRING: ENGINE 0x004341DC
+// "D3D_OK"
 
-// GLOBAL: ENGINE 0x004341E4
-char g_strD3dErrBadMajorVersion[23];
+// STRING: ENGINE 0x004341E4
+// "D3DERR_BADMAJORVERSION"
 
-// GLOBAL: ENGINE 0x004341FC
-char g_strD3dErrBadMinorVersion[23];
+// STRING: ENGINE 0x004341FC
+// "D3DERR_BADMINORVERSION"
 
-// GLOBAL: ENGINE 0x00434214
-char g_strD3dErrDeviceAggregated[24];
+// STRING: ENGINE 0x00434214
+// "D3DERR_DEVICEAGGREGATED"
 
-// GLOBAL: ENGINE 0x0043422C
-char g_strD3dErrExecuteClippedFailed[30];
+// STRING: ENGINE 0x0043422C
+// "D3DERR_EXECUTE_CLIPPED_FAILED"
 
-// GLOBAL: ENGINE 0x0043424C
-char g_strD3dErrExecuteCreateFailed[29];
+// STRING: ENGINE 0x0043424C
+// "D3DERR_EXECUTE_CREATE_FAILED"
 
-// GLOBAL: ENGINE 0x0043426C
-char g_strD3dErrExecuteDestroyFailed[30];
+// STRING: ENGINE 0x0043426C
+// "D3DERR_EXECUTE_DESTROY_FAILED"
 
-// GLOBAL: ENGINE 0x0043428C
-char g_strD3dErrExecuteFailed[22];
+// STRING: ENGINE 0x0043428C
+// "D3DERR_EXECUTE_FAILED"
 
-// GLOBAL: ENGINE 0x004342A4
-char g_strD3dErrExecuteLockFailed[27];
+// STRING: ENGINE 0x004342A4
+// "D3DERR_EXECUTE_LOCK_FAILED"
 
-// GLOBAL: ENGINE 0x004342C0
-char g_strD3dErrExecuteLocked[22];
+// STRING: ENGINE 0x004342C0
+// "D3DERR_EXECUTE_LOCKED"
 
-// GLOBAL: ENGINE 0x004342D8
-char g_strD3dErrExecuteNotLocked[26];
+// STRING: ENGINE 0x004342D8
+// "D3DERR_EXECUTE_NOT_LOCKED"
 
-// GLOBAL: ENGINE 0x004342F4
-char g_strD3dErrExecuteUnlockFailed[29];
+// STRING: ENGINE 0x004342F4
+// "D3DERR_EXECUTE_UNLOCK_FAILED"
 
-// GLOBAL: ENGINE 0x00434314
-char g_strD3dErrInitFailed[18];
+// STRING: ENGINE 0x00434314
+// "D3DERR_INITFAILED"
 
-// GLOBAL: ENGINE 0x00434328
-char g_strD3dErrInBegin[15];
+// STRING: ENGINE 0x00434328
+// "D3DERR_INBEGIN"
 
-// GLOBAL: ENGINE 0x00434338
-char g_strD3dErrInvalidDevice[22];
+// STRING: ENGINE 0x00434338
+// "D3DERR_INVALID_DEVICE"
 
-// GLOBAL: ENGINE 0x00434350
-char g_strD3dErrInvalidCurrentViewport[30];
+// STRING: ENGINE 0x00434350
+// "D3DERR_INVALIDCURRENTVIEWPORT"
 
-// GLOBAL: ENGINE 0x00434370
-char g_strD3dErrInvalidPalette[22];
+// STRING: ENGINE 0x00434370
+// "D3DERR_INVALIDPALETTE"
 
-// GLOBAL: ENGINE 0x00434388
-char g_strD3dErrInvalidPrimitiveType[28];
+// STRING: ENGINE 0x00434388
+// "D3DERR_INVALIDPRIMITIVETYPE"
 
-// GLOBAL: ENGINE 0x004343A4
-char g_strD3dErrInvalidRampTexture[26];
+// STRING: ENGINE 0x004343A4
+// "D3DERR_INVALIDRAMPTEXTURE"
 
-// GLOBAL: ENGINE 0x004343C0
-char g_strD3dErrInvalidVertexType[25];
+// STRING: ENGINE 0x004343C0
+// "D3DERR_INVALIDVERTEXTYPE"
 
-// GLOBAL: ENGINE 0x004343DC
-char g_strD3dErrLightSetFailed[24];
+// STRING: ENGINE 0x004343DC
+// "D3DERR_LIGHT_SET_FAILED"
 
-// GLOBAL: ENGINE 0x004343F4
-char g_strD3dErrLightHasViewport[24];
+// STRING: ENGINE 0x004343F4
+// "D3DERR_LIGHTHASVIEWPORT"
 
-// GLOBAL: ENGINE 0x0043440C
-char g_strD3dErrLightNotInThisViewport[30];
+// STRING: ENGINE 0x0043440C
+// "D3DERR_LIGHTNOTINTHISVIEWPORT"
 
-// GLOBAL: ENGINE 0x0043442C
-char g_strD3dErrMaterialCreateFailed[30];
+// STRING: ENGINE 0x0043442C
+// "D3DERR_MATERIAL_CREATE_FAILED"
 
-// GLOBAL: ENGINE 0x0043444C
-char g_strD3dErrMaterialDestroyFailed[31];
+// STRING: ENGINE 0x0043444C
+// "D3DERR_MATERIAL_DESTROY_FAILED"
 
-// GLOBAL: ENGINE 0x0043446C
-char g_strD3dErrMaterialGetDataFailed[31];
+// STRING: ENGINE 0x0043446C
+// "D3DERR_MATERIAL_GETDATA_FAILED"
 
-// GLOBAL: ENGINE 0x0043448C
-char g_strD3dErrMaterialSetDataFailed[31];
+// STRING: ENGINE 0x0043448C
+// "D3DERR_MATERIAL_SETDATA_FAILED"
 
-// GLOBAL: ENGINE 0x004344AC
-char g_strD3dErrMatrixCreateFailed[28];
+// STRING: ENGINE 0x004344AC
+// "D3DERR_MATRIX_CREATE_FAILED"
 
-// GLOBAL: ENGINE 0x004344C8
-char g_strD3dErrMatrixDestroyFailed[29];
+// STRING: ENGINE 0x004344C8
+// "D3DERR_MATRIX_DESTROY_FAILED"
 
-// GLOBAL: ENGINE 0x004344E8
-char g_strD3dErrMatrixGetDataFailed[29];
+// STRING: ENGINE 0x004344E8
+// "D3DERR_MATRIX_GETDATA_FAILED"
 
-// GLOBAL: ENGINE 0x00434508
-char g_strD3dErrMatrixSetDataFailed[29];
+// STRING: ENGINE 0x00434508
+// "D3DERR_MATRIX_SETDATA_FAILED"
 
-// GLOBAL: ENGINE 0x00434528
-char g_strD3dErrNoCurrentViewport[25];
+// STRING: ENGINE 0x00434528
+// "D3DERR_NOCURRENTVIEWPORT"
 
-// GLOBAL: ENGINE 0x00434544
-char g_strD3dErrNotInBegin[18];
+// STRING: ENGINE 0x00434544
+// "D3DERR_NOTINBEGIN"
 
-// GLOBAL: ENGINE 0x00434558
-char g_strD3dErrNoViewports[19];
+// STRING: ENGINE 0x00434558
+// "D3DERR_NOVIEWPORTS"
 
-// GLOBAL: ENGINE 0x0043456C
-char g_strD3dErrSceneBeginFailed[26];
+// STRING: ENGINE 0x0043456C
+// "D3DERR_SCENE_BEGIN_FAILED"
 
-// GLOBAL: ENGINE 0x00434588
-char g_strD3dErrSceneEndFailed[24];
+// STRING: ENGINE 0x00434588
+// "D3DERR_SCENE_END_FAILED"
 
-// GLOBAL: ENGINE 0x004345A0
-char g_strD3dErrSceneInScene[22];
+// STRING: ENGINE 0x004345A0
+// "D3DERR_SCENE_IN_SCENE"
 
-// GLOBAL: ENGINE 0x004345B8
-char g_strD3dErrSceneNotInScene[26];
+// STRING: ENGINE 0x004345B8
+// "D3DERR_SCENE_NOT_IN_SCENE"
 
-// GLOBAL: ENGINE 0x004345D4
-char g_strD3dErrSetViewportDataFailed[30];
+// STRING: ENGINE 0x004345D4
+// "D3DERR_SETVIEWPORTDATA_FAILED"
 
-// GLOBAL: ENGINE 0x004345F4
-char g_strD3dErrSurfaceNotInVidMem[26];
+// STRING: ENGINE 0x004345F4
+// "D3DERR_SURFACENOTINVIDMEM"
 
-// GLOBAL: ENGINE 0x00434610
-char g_strD3dErrTextureBadSize[23];
+// STRING: ENGINE 0x00434610
+// "D3DERR_TEXTURE_BADSIZE"
 
-// GLOBAL: ENGINE 0x00434628
-char g_strD3dErrTextureCreateFailed[29];
+// STRING: ENGINE 0x00434628
+// "D3DERR_TEXTURE_CREATE_FAILED"
 
-// GLOBAL: ENGINE 0x00434648
-char g_strD3dErrTextureDestroyFailed[30];
+// STRING: ENGINE 0x00434648
+// "D3DERR_TEXTURE_DESTROY_FAILED"
 
-// GLOBAL: ENGINE 0x00434668
-char g_strD3dErrTextureGetSurfFailed[30];
+// STRING: ENGINE 0x00434668
+// "D3DERR_TEXTURE_GETSURF_FAILED"
 
-// GLOBAL: ENGINE 0x00434688
-char g_strD3dErrTextureLoadFailed[27];
+// STRING: ENGINE 0x00434688
+// "D3DERR_TEXTURE_LOAD_FAILED"
 
-// GLOBAL: ENGINE 0x004346A4
-char g_strD3dErrTextureLockFailed[27];
+// STRING: ENGINE 0x004346A4
+// "D3DERR_TEXTURE_LOCK_FAILED"
 
-// GLOBAL: ENGINE 0x004346C0
-char g_strD3dErrTextureLocked[22];
+// STRING: ENGINE 0x004346C0
+// "D3DERR_TEXTURE_LOCKED"
 
-// GLOBAL: ENGINE 0x004346D8
-char g_strD3dErrTextureNoSupport[26];
+// STRING: ENGINE 0x004346D8
+// "D3DERR_TEXTURE_NO_SUPPORT"
 
-// GLOBAL: ENGINE 0x004346F4
-char g_strD3dErrTextureNotLocked[26];
+// STRING: ENGINE 0x004346F4
+// "D3DERR_TEXTURE_NOT_LOCKED"
 
-// GLOBAL: ENGINE 0x00434710
-char g_strD3dErrTextureSwapFailed[27];
+// STRING: ENGINE 0x00434710
+// "D3DERR_TEXTURE_SWAP_FAILED"
 
-// GLOBAL: ENGINE 0x0043472C
-char g_strD3dErrTextureUnlockFailed[29];
+// STRING: ENGINE 0x0043472C
+// "D3DERR_TEXTURE_UNLOCK_FAILED"
 
-// GLOBAL: ENGINE 0x0043474C
-char g_strD3dErrViewportDataNotSet[26];
+// STRING: ENGINE 0x0043474C
+// "D3DERR_VIEWPORTDATANOTSET"
 
-// GLOBAL: ENGINE 0x00434768
-char g_strD3dErrViewportHasNoDevice[27];
+// STRING: ENGINE 0x00434768
+// "D3DERR_VIEWPORTHASNODEVICE"
 
-// GLOBAL: ENGINE 0x00434784
-char g_strD3dErrZBufferNeedsSystemMemory[32];
+// STRING: ENGINE 0x00434784
+// "D3DERR_ZBUFF_NEEDS_SYSTEMMEMORY"
 
-// GLOBAL: ENGINE 0x004347A4
-char g_strD3dErrZBufferNeedsVideoMemory[31];
+// STRING: ENGINE 0x004347A4
+// "D3DERR_ZBUFF_NEEDS_VIDEOMEMORY"
 
-// GLOBAL: ENGINE 0x004347C4
-char g_strD3dUnknownError[14];
+// STRING: ENGINE 0x004347C4
+// "UNKNOWN ERROR"
 
-// GLOBAL: ENGINE 0x004347D4
-char g_strDdSuccess[35];
+// STRING: ENGINE 0x004347D4
+// "The request completed successfully"
 
-// GLOBAL: ENGINE 0x004347F8
-char g_strDdErrAlreadyInitialized[40];
+// STRING: ENGINE 0x004347F8
+// "The object has already been initialized"
 
-// GLOBAL: ENGINE 0x00434820
-char g_strDdErrClipperOnSourceSurface[130];
+// STRING: ENGINE 0x00434820
+// "A DirectDrawClipper object is attached to a source surface that has passed into a call to the IDirectDrawSurface3::BltFast method"
 
-// GLOBAL: ENGINE 0x004348A4
-char g_strDdErrSurfaceCannotAttach[58];
+// STRING: ENGINE 0x004348A4
+// "A surface cannot be attached to another requested surface"
 
-// GLOBAL: ENGINE 0x004348E0
-char g_strDdErrSurfaceCannotDetach[60];
+// STRING: ENGINE 0x004348E0
+// "A surface cannot be detached from another requested surface"
 
-// GLOBAL: ENGINE 0x0043491C
-char g_strDdErrNoMoreDeviceContexts[53];
+// STRING: ENGINE 0x0043491C
+// "Windows cannot create any more device contexts (DCs)"
 
-// GLOBAL: ENGINE 0x00434954
-char g_strDdErrCannotDuplicateSurface[88];
+// STRING: ENGINE 0x00434954
+// "Primary and 3-D surfaces, or surfaces that are implicitly created, cannot be duplicated"
 
-// GLOBAL: ENGINE 0x004349AC
-char g_strDdErrLockPrimaryWithoutDci[110];
+// STRING: ENGINE 0x004349AC
+// "Access to this surface is refused because an attempt was made to lock the primary surface without DCI support"
 
-// GLOBAL: ENGINE 0x00434A1C
-char g_strDdErrPageLockFailed[125];
+// STRING: ENGINE 0x00434A1C
+// "An attempt to page lock a surface failed. Page lock will not work on a display-memory surface or an emulated primary surface"
 
-// GLOBAL: ENGINE 0x00434A9C
-char g_strDdErrPageUnlockFailed[129];
+// STRING: ENGINE 0x00434A9C
+// "An attempt to page unlock a surface failed. Page unlock will not work on a display-memory surface or an emulated primary surface"
 
-// GLOBAL: ENGINE 0x00434B20
-char g_strDdErrClipperAlreadyOnWindow[113];
+// STRING: ENGINE 0x00434B20
+// "An attempt was made to set a clip list for a DirectDrawClipper object that is already monitoring a window handle"
 
-// GLOBAL: ENGINE 0x00434B94
-char g_strDdErrNoSourceColorKey[52];
+// STRING: ENGINE 0x00434B94
+// "No source color key is specified for this operation"
 
-// GLOBAL: ENGINE 0x00434BC8
-char g_strDdErrNoSupportAvailable[34];
+// STRING: ENGINE 0x00434BC8
+// "No support is currently available"
 
-// GLOBAL: ENGINE 0x00434BEC
-char g_strDdErrDeviceContextAlreadyReturned[112];
+// STRING: ENGINE 0x00434BEC
+// "A device context (DC) has already been returned for this surface. Only one DC can be retrieved for each surface"
 
-// GLOBAL: ENGINE 0x00434C5C
-char g_strDdErrSurfaceFromOtherDevice[97];
+// STRING: ENGINE 0x00434C5C
+// "Surfaces created by one direct draw device cannot be used directly by another direct draw device"
 
-// GLOBAL: ENGINE 0x00434CC0
-char g_strDdErrDirectDrawAlreadyCreated[87];
+// STRING: ENGINE 0x00434CC0
+// "A DirectDraw object representing this driver has already been created for this process"
 
-// GLOBAL: ENGINE 0x00434D18
-char g_strDdErrExceptionInOperation[70];
+// STRING: ENGINE 0x00434D18
+// "An exception was encountered while performing the requested operation"
 
-// GLOBAL: ENGINE 0x00434D60
-char g_strDdErrCooperativeLevelAlreadyExclusive[86];
+// STRING: ENGINE 0x00434D60
+// "An attempt was made to set the cooperative level when it was already set to exclusive"
 
-// GLOBAL: ENGINE 0x00434DB8
-char g_strDdErrUndefinedErrorCondition[38];
+// STRING: ENGINE 0x00434DB8
+// "There is an undefined error condition"
 
-// GLOBAL: ENGINE 0x00434DE0
-char g_strDdErrHeightNotAligned[81];
+// STRING: ENGINE 0x00434DE0
+// "The height of the provided rectangle is not a multiple of the required alignment"
 
-// GLOBAL: ENGINE 0x00434E34
-char g_strDdErrCooperativeWindowAlreadySet[139];
+// STRING: ENGINE 0x00434E34
+// "The DirectDraw cooperative level window handle has already been set. It cannot be reset while the process has surfaces or palettes created"
 
-// GLOBAL: ENGINE 0x00434EC0
-char g_strDdErrCooperativeWindowSubclassed[120];
+// STRING: ENGINE 0x00434EC0
+// "DirectDraw is prevented from restoring state because the DirectDraw cooperative level window handle has been subclassed"
 
-// GLOBAL: ENGINE 0x00434F38
-char g_strDdErrCannotRestoreImplicitSurface[75];
+// STRING: ENGINE 0x00434F38
+// "The surface cannot be restored because it is an implicitly created surface"
 
-// GLOBAL: ENGINE 0x00434F84
-char g_strDdErrPrimarySurfaceMismatch[86];
+// STRING: ENGINE 0x00434F84
+// "The primary surface creation request does not match with the existing primary surface"
 
-// GLOBAL: ENGINE 0x00434FDC
-char g_strDdErrInvalidCapabilityBits[81];
+// STRING: ENGINE 0x00434FDC
+// "One or more of the capability bits passed to the callback function are incorrect"
 
-// GLOBAL: ENGINE 0x00435030
-char g_strDdErrCliplistNotSupported[53];
+// STRING: ENGINE 0x00435030
+// "DirectDraw does not support the provided clip list. "
 
-// GLOBAL: ENGINE 0x00435068
-char g_strDdErrInvalidDriverGuid[124];
+// STRING: ENGINE 0x00435068
+// "The globally unique identifier (GUID) passed to the DirectDrawCreate function is not a valid DirectDraw driver identifier. "
 
-// GLOBAL: ENGINE 0x004350E4
-char g_strDdErrModeNotSupported[49];
+// STRING: ENGINE 0x004350E4
+// "DirectDraw does not support the requested mode. "
 
-// GLOBAL: ENGINE 0x00435118
-char g_strDdErrInvalidDirectDrawObject[70];
+// STRING: ENGINE 0x00435118
+// "DirectDraw received a pointer that was an invalid DirectDraw object. "
 
-// GLOBAL: ENGINE 0x00435160
-char g_strDdErrInvalidParameters[66];
+// STRING: ENGINE 0x00435160
+// "One or more of the parameters passed to the method are incorrect "
 
-// GLOBAL: ENGINE 0x004351A4
-char g_strDdErrInvalidPixelFormat[44];
+// STRING: ENGINE 0x004351A4
+// "The pixel format was invalid as specified. "
 
-// GLOBAL: ENGINE 0x004351D0
-char g_strDdErrOverlayPositionIllegal[68];
+// STRING: ENGINE 0x004351D0
+// "The position of the overlay on the destination is no longer legal. "
 
-// GLOBAL: ENGINE 0x00435214
-char g_strDdErrInvalidRectangle[37];
+// STRING: ENGINE 0x00435214
+// "The provided rectangle was invalid. "
 
-// GLOBAL: ENGINE 0x0043523C
-char g_strDdErrWrongSurfaceType[91];
+// STRING: ENGINE 0x0043523C
+// "The requested operation could not be performed because the surface was of the wrong type. "
 
-// GLOBAL: ENGINE 0x00435298
-char g_strDdErrSurfacesLocked[82];
+// STRING: ENGINE 0x00435298
+// "One or more surfaces are locked, causing the failure of the requested operation. "
 
-// GLOBAL: ENGINE 0x004352EC
-char g_strDdErrMoreDataThanBuffer[70];
+// STRING: ENGINE 0x004352EC
+// "There is more data available than the specified buffer size can hold."
 
-// GLOBAL: ENGINE 0x00435334
-char g_strDdErrNo3dHardware[42];
+// STRING: ENGINE 0x00435334
+// "No 3-D hardware or emulation is present. "
 
-// GLOBAL: ENGINE 0x00435360
-char g_strDdErrNoAlphaAcceleration[105];
+// STRING: ENGINE 0x00435360
+// "No alpha acceleration hardware is present or available, causing the failure of the requested operation. "
 
-// GLOBAL: ENGINE 0x004353CC
-char g_strDdErrNoBlitterHardware[33];
+// STRING: ENGINE 0x004353CC
+// "No blitter hardware is present. "
 
-// GLOBAL: ENGINE 0x004353F0
-char g_strDdErrNoClipList[28];
+// STRING: ENGINE 0x004353F0
+// "No clip list is available. "
 
-// GLOBAL: ENGINE 0x0043540C
-char g_strDdErrNoClipperAttached[64];
+// STRING: ENGINE 0x0043540C
+// "No DirectDrawClipper object is attached to the surface object. "
 
-// GLOBAL: ENGINE 0x0043544C
-char g_strDdErrNoColorConversionHardware[99];
+// STRING: ENGINE 0x0043544C
+// "The operation cannot be carried out because no color-conversion hardware is present or available. "
 
-// GLOBAL: ENGINE 0x004354B0
-char g_strDdErrSurfaceHasNoColorKey[50];
+// STRING: ENGINE 0x004354B0
+// "The surface does not currently have a color key. "
 
-// GLOBAL: ENGINE 0x004354E4
-char g_strDdErrNoDestColorKeyHardware[105];
+// STRING: ENGINE 0x004354E4
+// "The operation cannot be carried out because there is no hardware support for the destination color key. "
 
-// GLOBAL: ENGINE 0x00435550
-char g_strDdErrCreateWithoutCooperativeLevel[96];
+// STRING: ENGINE 0x00435550
+// "A create function is called without the IDirectDraw2::SetCooperativeLevel method being called. "
 
-// GLOBAL: ENGINE 0x004355B0
-char g_strDdErrNoDcCreatedForSurface[47];
+// STRING: ENGINE 0x004355B0
+// "No DC has ever been created for this surface. "
 
-// GLOBAL: ENGINE 0x004355E0
-char g_strDdErrNoRasterOpHardware[61];
+// STRING: ENGINE 0x004355E0
+// "No DirectDraw raster operation (ROP) hardware is available. "
 
-// GLOBAL: ENGINE 0x00435620
-char g_strDdErrDriverDoesNotSupportHardware[101];
+// STRING: ENGINE 0x00435620
+// "Hardware-only DirectDraw object creation is not possible; the driver does not support any hardware. "
 
-// GLOBAL: ENGINE 0x00435688
-char g_strDdErrDirectDrawUnsupportedDisplay[69];
+// STRING: ENGINE 0x00435688
+// "DirectDraw support is not possible with the current display driver. "
 
-// GLOBAL: ENGINE 0x004356D0
-char g_strDdErrNoSoftwareEmulation[38];
+// STRING: ENGINE 0x004356D0
+// "Software emulation is not available. "
 
-// GLOBAL: ENGINE 0x004356F8
-char g_strDdErrExclusiveModeRequired[114];
+// STRING: ENGINE 0x004356F8
+// "The operation requires the application to have exclusive mode, but the application does not have exclusive mode. "
 
-// GLOBAL: ENGINE 0x0043576C
-char g_strDdErrFlipVisibleNotSupported[45];
+// STRING: ENGINE 0x0043576C
+// "Flipping visible surfaces is not supported. "
 
-// GLOBAL: ENGINE 0x0043579C
-char g_strDdErrNoGdi[20];
+// STRING: ENGINE 0x0043579C
+// "No GDI is present. "
 
-// GLOBAL: ENGINE 0x004357B0
-char g_strDdErrClipperNotificationNeedsWindow[132];
+// STRING: ENGINE 0x004357B0
+// "Clipper notification requires a window handle, or no window handle has been previously set as the cooperative level window handle. "
 
-// GLOBAL: ENGINE 0x00435834
-char g_strDdErrNoMipmapHardware[105];
+// STRING: ENGINE 0x00435834
+// "The operation cannot be carried out because no mipmap texture mapping hardware is present or available. "
 
-// GLOBAL: ENGINE 0x004358A0
-char g_strDdErrNoMirroringHardware[92];
+// STRING: ENGINE 0x004358A0
+// "The operation cannot be carried out because no mirroring hardware is present or available. "
 
-// GLOBAL: ENGINE 0x004358FC
-char g_strDdErrNoNonLocalVideoMemory[115];
+// STRING: ENGINE 0x004358FC
+// "An attempt was made to allocate non-local video memory from a device that does not support non-local video memory."
 
-// GLOBAL: ENGINE 0x00435970
-char g_strDdErrNoOptimizedSurfaces[48];
+// STRING: ENGINE 0x00435970
+// "The device does not support optimized surfaces."
 
-// GLOBAL: ENGINE 0x004359A0
-char g_strDdErrOverlayDestinationNotEstablished[178];
+// STRING: ENGINE 0x004359A0
+// "The IDirectDrawSurface3::GetOverlayPosition method is called on an overlay that the IDirectDrawSurface3::UpdateOverlay method has not been called on to establish a destination. "
 
-// GLOBAL: ENGINE 0x00435A54
-char g_strDdErrNoOverlayHardware[90];
+// STRING: ENGINE 0x00435A54
+// "The operation cannot be carried out because no overlay hardware is present or available. "
 
-// GLOBAL: ENGINE 0x00435AB0
-char g_strDdErrNoPaletteAttached[48];
+// STRING: ENGINE 0x00435AB0
+// "No palette object is attached to this surface. "
 
-// GLOBAL: ENGINE 0x00435AE0
-char g_strDdErrNo16Or256ColorPaletteHardware[61];
+// STRING: ENGINE 0x00435AE0
+// "There is no hardware support for 16- or 256-color palettes. "
 
-// GLOBAL: ENGINE 0x00435B20
-char g_strDdErrNoRasterOperationHardware[111];
+// STRING: ENGINE 0x00435B20
+// "The operation cannot be carried out because no appropriate raster operation hardware is present or available. "
 
-// GLOBAL: ENGINE 0x00435B90
-char g_strDdErrNoRotationHardware[91];
+// STRING: ENGINE 0x00435B90
+// "The operation cannot be carried out because no rotation hardware is present or available. "
 
-// GLOBAL: ENGINE 0x00435BEC
-char g_strDdErrNoStretchingHardware[90];
+// STRING: ENGINE 0x00435BEC
+// "The operation cannot be carried out because there is no hardware support for stretching. "
 
-// GLOBAL: ENGINE 0x00435C48
-char g_strDdErrRequires4BitPalette[125];
+// STRING: ENGINE 0x00435C48
+// "The DirectDrawSurface object is not using a 4-bit color palette and the requested operation requires a 4-bit color palette. "
 
-// GLOBAL: ENGINE 0x00435CC8
-char g_strDdErrRequires4BitIndexPalette[137];
+// STRING: ENGINE 0x00435CC8
+// "The DirectDrawSurface object is not using a 4-bit color index palette and the requested operation requires a 4-bit color index palette. "
 
-// GLOBAL: ENGINE 0x00435D54
-char g_strDdErrRequires8BitPalette[127];
+// STRING: ENGINE 0x00435D54
+// "The DirectDrawSurface object is not using an 8-bit color palette and the requested operation requires an 8-bit color palette. "
 
-// GLOBAL: ENGINE 0x00435DD4
-char g_strDdErrOverlayComponentOnNonOverlay[59];
+// STRING: ENGINE 0x00435DD4
+// "An overlay component is called for a non-overlay surface. "
 
-// GLOBAL: ENGINE 0x00435E10
-char g_strDdErrNoTextureMappingHardware[98];
+// STRING: ENGINE 0x00435E10
+// "The operation cannot be carried out because no texture-mapping hardware is present or available. "
 
-// GLOBAL: ENGINE 0x00435E74
-char g_strDdErrSurfaceCannotBeFlipped[68];
+// STRING: ENGINE 0x00435E74
+// "An attempt has been made to flip a surface that cannot be flipped. "
 
-// GLOBAL: ENGINE 0x00435EB8
-char g_strDdErrRequestedItemNotFound[35];
+// STRING: ENGINE 0x00435EB8
+// "The requested item was not found. "
 
-// GLOBAL: ENGINE 0x00435EDC
-char g_strDdErrInterfaceCalledBeforeInit[135];
+// STRING: ENGINE 0x00435EDC
+// "An attempt was made to call an interface method of a DirectDraw object created by CoCreateInstance before the object was initialized. "
 
-// GLOBAL: ENGINE 0x00435F64
-char g_strDdErrOptimizedSurfaceNoMemory[83];
+// STRING: ENGINE 0x00435F64
+// "The surface is an optimized surface, but it has not yet been allocated any memory."
 
-// GLOBAL: ENGINE 0x00435FB8
-char g_strDdErrUnlockNotLockedSurface[61];
+// STRING: ENGINE 0x00435FB8
+// "An attempt is made to unlock a surface that was not locked. "
 
-// GLOBAL: ENGINE 0x00435FF8
-char g_strDdErrPageUnlockNoLocks[77];
+// STRING: ENGINE 0x00435FF8
+// "An attempt is made to page unlock a surface with no outstanding page locks. "
 
-// GLOBAL: ENGINE 0x00436048
-char g_strDdErrSurfaceNotPaletteBased[56];
+// STRING: ENGINE 0x00436048
+// "The surface being used is not a palette-based surface. "
 
-// GLOBAL: ENGINE 0x00436080
-char g_strDdErrNoVerticalBlankHardware[118];
+// STRING: ENGINE 0x00436080
+// "The operation cannot be carried out because there is no hardware support for vertical blank synchronized operations. "
 
-// GLOBAL: ENGINE 0x004360F8
-char g_strDdErrNoZBufferHardware[166];
+// STRING: ENGINE 0x004360F8
+// "The operation to create a z-buffer in display memory or to perform a blit using a z-buffer cannot be carried out because there is no hardware support for z-buffers. "
 
-// GLOBAL: ENGINE 0x004361A0
-char g_strDdErrNoOverlayZOrderHardware[125];
+// STRING: ENGINE 0x004361A0
+// "The overlay surfaces cannot be z-layered based on the z-order because the hardware does not support z-ordering of overlays. "
 
-// GLOBAL: ENGINE 0x00436220
-char g_strDdErrHardwareAlreadyAllocated[77];
+// STRING: ENGINE 0x00436220
+// "The hardware needed for the requested operation has already been allocated. "
 
-// GLOBAL: ENGINE 0x00436270
-char g_strDdErrOutOfMemory[66];
+// STRING: ENGINE 0x00436270
+// "DirectDraw does not have enough memory to perform the operation. "
 
-// GLOBAL: ENGINE 0x004362B4
-char g_strDdErrOutOfDisplayMemory[74];
+// STRING: ENGINE 0x004362B4
+// "DirectDraw does not have enough display memory to perform the operation. "
 
-// GLOBAL: ENGINE 0x00436300
-char g_strDdErrNoClippedOverlays[49];
+// STRING: ENGINE 0x00436300
+// "The hardware does not support clipped overlays. "
 
-// GLOBAL: ENGINE 0x00436334
-char g_strDdErrOverlayMultipleColorKeys[75];
+// STRING: ENGINE 0x00436334
+// "An attempt was made to have more than one color key active on an overlay. "
 
-// GLOBAL: ENGINE 0x00436380
-char g_strDdErrOverlayHidden[83];
+// STRING: ENGINE 0x00436380
+// "The IDirectDrawSurface3::GetOverlayPosition method is called on a hidden overlay. "
 
-// GLOBAL: ENGINE 0x004363D4
-char g_strDdErrPaletteLockedByThread[84];
+// STRING: ENGINE 0x004363D4
+// "Access to this palette is refused because the palette is locked by another thread. "
 
-// GLOBAL: ENGINE 0x00436428
-char g_strDdErrPrimarySurfaceAlreadyCreated[53];
+// STRING: ENGINE 0x00436428
+// "This process has already created a primary surface. "
 
-// GLOBAL: ENGINE 0x00436460
-char g_strDdErrClipListRegionTooSmall[79];
+// STRING: ENGINE 0x00436460
+// "The region passed to the IDirectDrawClipper::GetClipList method is too small. "
 
-// GLOBAL: ENGINE 0x004364B0
-char g_strDdErrSurfaceAlreadyAttachedToSurface[93];
+// STRING: ENGINE 0x004364B0
+// "An attempt was made to attach a surface to another surface to which it is already attached. "
 
-// GLOBAL: ENGINE 0x00436510
-char g_strDdErrSurfaceAlreadyDependent[105];
+// STRING: ENGINE 0x00436510
+// "An attempt was made to make a surface a dependency of another surface to which it is already dependent. "
 
-// GLOBAL: ENGINE 0x0043657C
-char g_strDdErrSurfaceLockedByThread[83];
+// STRING: ENGINE 0x0043657C
+// "Access to the surface is refused because the surface is locked by another thread. "
 
-// GLOBAL: ENGINE 0x004365D0
-char g_strDdErrSurfaceObscured[67];
+// STRING: ENGINE 0x004365D0
+// "Access to the surface is refused because the surface is obscured. "
 
-// GLOBAL: ENGINE 0x00436614
-char g_strDdErrSurfaceMemoryGone[191];
+// STRING: ENGINE 0x00436614
+// "Access to the surface is refused because the surface memory is gone. The DirectDrawSurface object representing this surface should have the IDirectDrawSurface3::Restore method called on it. "
 
-// GLOBAL: ENGINE 0x004366D4
-char g_strDdErrRequestedSurfaceNotAttached[40];
+// STRING: ENGINE 0x004366D4
+// "The requested surface is not attached. "
 
-// GLOBAL: ENGINE 0x004366FC
-char g_strDdErrRequestedHeightTooLarge[50];
+// STRING: ENGINE 0x004366FC
+// "The height requested by DirectDraw is too large. "
 
-// GLOBAL: ENGINE 0x00436730
-char g_strDdErrRequestedSizeTooLarge[97];
+// STRING: ENGINE 0x00436730
+// "The size requested by DirectDraw is too large. However, the individual height and width are OK. "
 
-// GLOBAL: ENGINE 0x00436794
-char g_strDdErrRequestedWidthTooLarge[49];
+// STRING: ENGINE 0x00436794
+// "The width requested by DirectDraw is too large. "
 
-// GLOBAL: ENGINE 0x004367C8
-char g_strDdErrOperationNotSupported[33];
+// STRING: ENGINE 0x004367C8
+// "The operation is not supported. "
 
-// GLOBAL: ENGINE 0x004367EC
-char g_strDdErrFourccFormatNotSupported[61];
+// STRING: ENGINE 0x004367EC
+// "The FourCC format requested is not supported by DirectDraw. "
 
-// GLOBAL: ENGINE 0x0043682C
-char g_strDdErrBitmaskNotSupported[75];
+// STRING: ENGINE 0x0043682C
+// "The bitmask in the pixel format requested is not supported by DirectDraw. "
 
-// GLOBAL: ENGINE 0x00436878
-char g_strDdErrDisplayModeUnsupported[50];
+// STRING: ENGINE 0x00436878
+// "The display is currently in an unsupported mode. "
 
-// GLOBAL: ENGINE 0x004368AC
-char g_strDdErrVerticalBlankInProgress[34];
+// STRING: ENGINE 0x004368AC
+// "A vertical blank is in progress. "
 
-// GLOBAL: ENGINE 0x004368D0
-char g_strDdErrVideoPortNotActive[30];
+// STRING: ENGINE 0x004368D0
+// "The video port is not active."
 
-// GLOBAL: ENGINE 0x004368F0
-char g_strDdErrPreviousBlitIncomplete[101];
+// STRING: ENGINE 0x004368F0
+// "The previous blit operation that is transferring information to or from this surface is incomplete. "
 
-// GLOBAL: ENGINE 0x00436958
-char g_strDdErrSurfaceCreatedInOtherMode[77];
+// STRING: ENGINE 0x00436958
+// "This surface cannot be restored because it was created in a different mode. "
 
-// GLOBAL: ENGINE 0x004369A8
-char g_strDdErrRectangleNotHorizontallyAligned[77];
+// STRING: ENGINE 0x004369A8
+// "The provided rectangle was not horizontally aligned on a required boundary. "
 
-// GLOBAL: ENGINE 0x004369F8
-char g_strDdErrUnidentifiedError[19];
+// STRING: ENGINE 0x004369F8
+// "Unidentified error"
 
 // STRING: ENGINE 0x00436A0C
 // "The request completed successfully"
@@ -2448,8 +2448,8 @@ char g_strDdErrUnidentifiedError[19];
 // GLOBAL: ENGINE 0x00436EA8
 static int g_lastGamma;
 
-// GLOBAL: ENGINE 0x00436EAC
-char g_strEngineErrorMaxSprites[26];
+// STRING: ENGINE 0x00436EAC
+// "Engine: ERROR MAX_SPRITES"
 
 // STRING: ENGINE 0x00436EC8
 // "RESOURCE\\IMAGES\\"
@@ -2460,8 +2460,8 @@ char g_strEngineErrorMaxSprites[26];
 // STRING: ENGINE 0x00436EF4
 // "\nfile is not a 16 bit"
 
-// GLOBAL: ENGINE 0x00436F0C
-char g_strEngineErrorMaxSpritesAlt[26];
+// STRING: ENGINE 0x00436F0C
+// "Engine: ERROR MAX_SPRITES"
 
 // STRING: ENGINE 0x00436F28
 // "attempt to release system locked sprite"

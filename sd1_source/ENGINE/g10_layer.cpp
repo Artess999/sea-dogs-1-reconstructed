@@ -2,6 +2,11 @@
 #include <stdlib.h>
 #include <string.h>
 #include "g10_render3d.h"
+static const char g_strTraceLayerLink[42] = "LAYER::Link(long child_id,long parent_id)";
+static const char g_strTraceLayerUnlink[29] = "LAYER::Unlink(long child_id)";
+static const char g_strTraceLayerBuildChainList[37] = "LAYER::Build_ChainList(long root_id)";
+static const char g_strTraceLayerFindRoot[31] = "LAYER::FindRoot(long child_id)";
+static const char g_strTraceLayerAddChainNode[35] = "LAYER::Add_ChainNode(long root_id)";
 
 // ---------------------------------------------------------------------------
 // LAYER tree / chain-list methods (reference 0x415120 .. 0x415CD0).
@@ -80,12 +85,12 @@ int LAYER::Link(long child_id, long parent_id)
     catch (char *errorText)
     {
         g_logPointer->AppendTrace(errorText);
-        g_logPointer->AppendTrace("LAYER::Link(long child_id,long parent_id)");
+        g_logPointer->AppendTrace(g_strTraceLayerLink);
         throw 0;
     }
     catch (...)
     {
-        g_logPointer->AppendTrace("LAYER::Link(long child_id,long parent_id)");
+        g_logPointer->AppendTrace(g_strTraceLayerLink);
         throw;
     }
 }
@@ -143,12 +148,12 @@ int LAYER::Unlink(long child_id)
     catch (char *errorText)
     {
         g_logPointer->AppendTrace(errorText);
-        g_logPointer->AppendTrace("LAYER::Unlink(long child_id)");
+        g_logPointer->AppendTrace(g_strTraceLayerUnlink);
         throw 0;
     }
     catch (...)
     {
-        g_logPointer->AppendTrace("LAYER::Unlink(long child_id)");
+        g_logPointer->AppendTrace(g_strTraceLayerUnlink);
         throw;
     }
 }
@@ -165,12 +170,12 @@ int LAYER::Build_ChainList(long root_id)
     catch (char *errorText)
     {
         g_logPointer->AppendTrace(errorText);
-        g_logPointer->AppendTrace("LAYER::Build_ChainList(long root_id)");
+        g_logPointer->AppendTrace(g_strTraceLayerBuildChainList);
         throw 0;
     }
     catch (...)
     {
-        g_logPointer->AppendTrace("LAYER::Build_ChainList(long root_id)");
+        g_logPointer->AppendTrace(g_strTraceLayerBuildChainList);
         throw;
     }
 }
@@ -221,12 +226,12 @@ int LAYER::FindRoot(long child_id)
     catch (char *errorText)
     {
         g_logPointer->AppendTrace(errorText);
-        g_logPointer->AppendTrace("LAYER::FindRoot(long child_id)");
+        g_logPointer->AppendTrace(g_strTraceLayerFindRoot);
         throw 0;
     }
     catch (...)
     {
-        g_logPointer->AppendTrace("LAYER::FindRoot(long child_id)");
+        g_logPointer->AppendTrace(g_strTraceLayerFindRoot);
         throw;
     }
 }
@@ -277,12 +282,12 @@ int LAYER::Add_ChainNode(long root_id)
     catch (char *errorText)
     {
         g_logPointer->AppendTrace(errorText);
-        g_logPointer->AppendTrace("LAYER::Add_ChainNode(long root_id)");
+        g_logPointer->AppendTrace(g_strTraceLayerAddChainNode);
         throw 0;
     }
     catch (...)
     {
-        g_logPointer->AppendTrace("LAYER::Add_ChainNode(long root_id)");
+        g_logPointer->AppendTrace(g_strTraceLayerAddChainNode);
         throw;
     }
 }

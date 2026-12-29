@@ -71,24 +71,24 @@
 // LIBRARY: cam_twn 0x10005a40 SYMBOL
 // _memcpy
 
-// STRING: cam_twn 0x10009110
-// "BOOL CAM_TWN::Init(void * _API)"
-// STRING: cam_twn 0x10009130
-// "int CAM_TWN::CheckZombi()"
-// STRING: cam_twn 0x1000914c
-// "long CAM_TWN::Execute(DWORD time)"
+// GLOBAL: cam_twn 0x10009110
+const char g_funcInitName[32];
+// GLOBAL: cam_twn 0x10009130
+const char g_funcCheckName[26];
+// GLOBAL: cam_twn 0x1000914c
+const char g_funcExecuteName[34];
 // GLOBAL: cam_twn 0x10009170
 const char g_funcXyzName[96];
 // GLOBAL: cam_twn 0x100091d0
 const char g_funcSetVertName[97];
-// STRING: cam_twn 0x10009234
-// "long CAM_TWN::ProcessMessage(DWORD Msg,DWORD wParam,DWORD lParam)"
+// GLOBAL: cam_twn 0x10009234
+const char g_funcProcessName[66];
 // GLOBAL: cam_twn 0x10009278
 const char g_funcCheckPosName[43];
-// STRING: cam_twn 0x100092a4
-// "float CAM_TWN::chaek_free_pos(int id1,int id2)"
-// STRING: cam_twn 0x100092d4
-// "long CAM_TWN::ProcessMessage(BYTE* pData)"
+// GLOBAL: cam_twn 0x100092a4
+const char g_funcFreePosName[47];
+// GLOBAL: cam_twn 0x100092d4
+const char g_funcProcessDataName[42];
 
 // STRING: cam_twn 0x1000b040
 // "model"

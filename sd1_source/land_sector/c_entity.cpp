@@ -95,12 +95,12 @@ BOOL LAND_SECTOR::Init(void *_API)
     {
         int err = e;
         ((LOG *)g_logger)->AppendTrace((void *)err);
-        ((LOG *)g_logger)->AppendTrace((void *)"BOOL LAND_SECTOR::Init(void* _API)");
+        ((LOG *)g_logger)->AppendTrace((void *)g_funcInit);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_logger)->AppendTrace((void *)"BOOL LAND_SECTOR::Init(void* _API)");
+        ((LOG *)g_logger)->AppendTrace((void *)g_funcInit);
         throw;
     }
 }
@@ -339,12 +339,12 @@ long LAND_SECTOR::Execute(dword DeltaTime)
     catch (int e)
     {
         ((LOG *)g_logger)->AppendTrace((void *)e);
-        ((LOG *)g_logger)->AppendTrace((void *)"long LAND_SECTOR::Execute(DWORD DeltaTime)");
+        ((LOG *)g_logger)->AppendTrace((void *)g_funcExecute);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_logger)->AppendTrace((void *)"long LAND_SECTOR::Execute(DWORD DeltaTime)");
+        ((LOG *)g_logger)->AppendTrace((void *)g_funcExecute);
         throw;
     }
 }
@@ -364,14 +364,12 @@ long LAND_SECTOR::ProcessMessage(dword iMsg, dword wParam, dword lParam)
     catch (int e)
     {
         ((LOG *)g_logger)->AppendTrace((void *)e);
-        ((LOG *)g_logger)
-            ->AppendTrace((void *)"long LAND_SECTOR::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)");
+        ((LOG *)g_logger)->AppendTrace((void *)g_funcProcDword);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_logger)
-            ->AppendTrace((void *)"long LAND_SECTOR::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)");
+        ((LOG *)g_logger)->AppendTrace((void *)g_funcProcDword);
         throw;
     }
 }
@@ -593,14 +591,12 @@ long LAND_SECTOR::ProcessMessage(LPBYTE pData)
     catch (int e)
     {
         ((LOG *)g_logger)->AppendTrace((void *)e);
-        ((LOG *)g_logger)
-            ->AppendTrace((void *)"long LAND_SECTOR::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)");
+        ((LOG *)g_logger)->AppendTrace((void *)g_funcProcDword2);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_logger)
-            ->AppendTrace((void *)"long LAND_SECTOR::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)");
+        ((LOG *)g_logger)->AppendTrace((void *)g_funcProcDword2);
         throw;
     }
 }

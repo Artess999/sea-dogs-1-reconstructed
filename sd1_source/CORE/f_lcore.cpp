@@ -193,12 +193,12 @@ BOOL LCORE::Init(void *_API)
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace((void *)"LCORE::Init(void* _API)");
+        g_log->AppendTrace((void *)g_lcoreInitName);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace((void *)"LCORE::Init(void* _API)");
+        g_log->AppendTrace((void *)g_lcoreInitName);
         throw;
     }
 }
@@ -338,12 +338,12 @@ long LCORE::Execute(dword DeltaTime)
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace((void *)"LCORE::Execute(DWORD DeltaTime)");
+        g_log->AppendTrace((void *)g_lcoreExecuteName);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace((void *)"LCORE::Execute(DWORD DeltaTime)");
+        g_log->AppendTrace((void *)g_lcoreExecuteName);
         throw;
     }
     return 1;
@@ -479,12 +479,12 @@ long LCORE::ProcessMessage(dword iMsg, dword wParam, dword lParam)
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace((void *)"LCORE::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)");
+        g_log->AppendTrace((void *)g_lcoreProcessMessageArgsName);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace((void *)"LCORE::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)");
+        g_log->AppendTrace((void *)g_lcoreProcessMessageArgsName);
         throw;
     }
     return 0;

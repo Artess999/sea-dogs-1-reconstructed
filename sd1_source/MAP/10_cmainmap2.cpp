@@ -225,12 +225,12 @@ void CMainMap::Init()
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace("void CMainMap::Init()");
+        g_log->AppendTrace((void *)g_logInit);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace("void CMainMap::Init()");
+        g_log->AppendTrace((void *)g_logInit);
         throw;
     }
 }

@@ -100,12 +100,12 @@ void CMainMap::SetMessages(BOOL flag, long message, char *txt)
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace("void CMainMap::SetMessages(BOOL flag,long message,char *txt)");
+        g_log->AppendTrace((void *)g_logSetMessages);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace("void CMainMap::SetMessages(BOOL flag,long message,char *txt)");
+        g_log->AppendTrace((void *)g_logSetMessages);
         throw;
     }
 }
@@ -127,12 +127,12 @@ void CMainMap::PressExit()
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace("void CMainMap::PressExit()");
+        g_log->AppendTrace((void *)g_logPressExit);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace("void CMainMap::PressExit()");
+        g_log->AppendTrace((void *)g_logPressExit);
         throw;
     }
 }
@@ -159,12 +159,12 @@ BOOL CMainMap::Sail2Island(long island)
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace("BOOL CMainMap::Sail2Island(long island)");
+        g_log->AppendTrace((void *)g_logSail2Island);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace("BOOL CMainMap::Sail2Island(long island)");
+        g_log->AppendTrace((void *)g_logSail2Island);
         throw;
     }
 }
@@ -192,12 +192,12 @@ BOOL CMainMap::TryBuntInSea()
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace("void CMainMap::TryBuntInSea()");
+        g_log->AppendTrace((void *)g_logTryBuntInSea);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace("void CMainMap::TryBuntInSea()");
+        g_log->AppendTrace((void *)g_logTryBuntInSea);
         throw;
     }
     return 0;
@@ -224,12 +224,12 @@ void CMainMap::TryBunt()
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace("void CMainMap::TryBunt()");
+        g_log->AppendTrace((void *)g_logTryBunt);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace("void CMainMap::TryBunt()");
+        g_log->AppendTrace((void *)g_logTryBunt);
         throw;
     }
 }
@@ -289,12 +289,12 @@ void CMainMap::ProcessButtonYes()
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace("void CMainMap::ProcessButtonYes()");
+        g_log->AppendTrace((void *)g_logProcessButtonYes);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace("void CMainMap::ProcessButtonYes()");
+        g_log->AppendTrace((void *)g_logProcessButtonYes);
         throw;
     }
 }
@@ -321,12 +321,12 @@ long CMainMap::SetReputationMessage()
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace("long CMainMap::SetReputationMessage()");
+        g_log->AppendTrace((void *)g_logSetReputationMessage);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace("long CMainMap::SetReputationMessage()");
+        g_log->AppendTrace((void *)g_logSetReputationMessage);
         throw;
     }
 }
@@ -414,12 +414,12 @@ void __fastcall CMainMap::ButtonCallback(CButton *b, char *Temp)
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace("void CMainMap::ButtonCallback(CButton *b, char *Temp)");
+        g_log->AppendTrace((void *)g_logButtonCallback);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace("void CMainMap::ButtonCallback(CButton *b, char *Temp)");
+        g_log->AppendTrace((void *)g_logButtonCallback);
         throw;
     }
 }
@@ -453,12 +453,12 @@ void __fastcall CMainMap::EditCallback(CEdit *e, char *Temp)
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace("void CMainMap::EditCallback(CEdit *e, char *Temp)");
+        g_log->AppendTrace((void *)g_logEditCallback);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace("void CMainMap::EditCallback(CEdit *e, char *Temp)");
+        g_log->AppendTrace((void *)g_logEditCallback);
         throw;
     }
 }
@@ -499,12 +499,12 @@ void __fastcall CMainMap::EditMessagesCallback(CEdit *e, char *Temp)
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace("void CMainMap::EditMessagesCallback(CEdit *e, char *Temp)");
+        g_log->AppendTrace((void *)g_logEditMessagesCallback);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace("void CMainMap::EditMessagesCallback(CEdit *e, char *Temp)");
+        g_log->AppendTrace((void *)g_logEditMessagesCallback);
         throw;
     }
 }
@@ -548,12 +548,12 @@ void __fastcall CMainMap::EditAnchorCallback(CEdit *e, char *Temp)
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace("void CMainMap::EditAnchorCallback(CEdit *e, char *Temp)");
+        g_log->AppendTrace((void *)g_logEditAnchorCallback);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace("void CMainMap::EditAnchorCallback(CEdit *e, char *Temp)");
+        g_log->AppendTrace((void *)g_logEditAnchorCallback);
         throw;
     }
 }
@@ -576,12 +576,12 @@ void __fastcall CMainMap::EditIslandCallback(CEdit *e, char *Temp)
     catch (int e)
     {
         g_log->AppendTrace((void *)e);
-        g_log->AppendTrace("void CMainMap::EditIslandCallback(CEdit *e, char *Temp)");
+        g_log->AppendTrace((void *)g_logEditIslandCallback);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace("void CMainMap::EditIslandCallback(CEdit *e, char *Temp)");
+        g_log->AppendTrace((void *)g_logEditIslandCallback);
         throw;
     }
 }

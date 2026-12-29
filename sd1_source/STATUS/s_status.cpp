@@ -141,12 +141,12 @@ BOOL STATUS::Init(void *__api)
     catch (int errorCode)
     {
         g_log->AppendTrace((void *)errorCode);
-        g_log->AppendTrace("BOOL STATUS::Init(void * __api)");
+        g_log->AppendTrace((void *)g_strLogStatusInit);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace("BOOL STATUS::Init(void * __api)");
+        g_log->AppendTrace((void *)g_strLogStatusInit);
         throw;
     }
 }
@@ -198,12 +198,12 @@ found_ship:
             catch (int errorCode)
             {
                 g_log->AppendTrace((void *)errorCode);
-                g_log->AppendTrace("Status - Get player");
+                g_log->AppendTrace((void *)g_strLogStatusGetPlayer);
                 throw 0;
             }
             catch (...)
             {
-                g_log->AppendTrace("Status - Get player");
+                g_log->AppendTrace((void *)g_strLogStatusGetPlayer);
                 throw;
             }
 
@@ -262,12 +262,12 @@ found_ship:
             catch (int errorCode)
             {
                 g_log->AppendTrace((void *)errorCode);
-                g_log->AppendTrace("Status - Get island info");
+                g_log->AppendTrace((void *)g_strLogStatusGetIslandInfo);
                 throw 0;
             }
             catch (...)
             {
-                g_log->AppendTrace("Status - Get island info");
+                g_log->AppendTrace((void *)g_strLogStatusGetIslandInfo);
                 throw;
             }
 
@@ -326,12 +326,12 @@ found_ship:
     catch (int errorCode)
     {
         g_log->AppendTrace((void *)errorCode);
-        g_log->AppendTrace("STATUS::Execute(DWORD DeltaTime)");
+        g_log->AppendTrace((void *)g_strLogStatusExecute);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace("STATUS::Execute(DWORD DeltaTime)");
+        g_log->AppendTrace((void *)g_strLogStatusExecute);
         throw;
     }
 }
@@ -352,12 +352,12 @@ long STATUS::Realize(dword DeltaTime, long viewport_index)
     catch (int errorCode)
     {
         g_log->AppendTrace((void *)errorCode);
-        g_log->AppendTrace("STATUS::Realize(DWORD DeltaTime,long viewport_index)");
+        g_log->AppendTrace((void *)g_strLogStatusRealize);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace("STATUS::Realize(DWORD DeltaTime,long viewport_index)");
+        g_log->AppendTrace((void *)g_strLogStatusRealize);
         throw;
     }
 }
@@ -389,12 +389,12 @@ long STATUS::ProcessMessage(LPBYTE pMData)
     catch (int errorCode)
     {
         g_log->AppendTrace((void *)errorCode);
-        g_log->AppendTrace("STATUS::ProcessMessage(LPBYTE pMData)");
+        g_log->AppendTrace((void *)g_strLogStatusProcessMessage);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace("STATUS::ProcessMessage(LPBYTE pMData)");
+        g_log->AppendTrace((void *)g_strLogStatusProcessMessage);
         throw;
     }
 }
@@ -410,12 +410,12 @@ long STATUS::ProcessMessage(dword iMsg, dword wParam, dword lParam)
     catch (int errorCode)
     {
         g_log->AppendTrace((void *)errorCode);
-        g_log->AppendTrace("STATUS::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)");
+        g_log->AppendTrace((void *)g_strLogStatusProcessMessage_0);
         throw 0;
     }
     catch (...)
     {
-        g_log->AppendTrace("STATUS::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)");
+        g_log->AppendTrace((void *)g_strLogStatusProcessMessage_0);
         throw;
     }
 }

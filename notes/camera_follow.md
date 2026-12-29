@@ -182,3 +182,10 @@ The independent boundary audit (`docs/parser-boundary-audit-2026-12-26.md`; full
 Changed rows: `0x10001410` Camera::Execute, `0x100031e0` Camera::ProcessMessage(unsigned long, unsigned long, unsigned long), `0x10003d40` Camera::ProcessMessage(unsigned char *), `0x100046c0` Camera::Move, `0x10005280` Camera::trace.
 
 Canonical `--nolib` and `_full` reports were regenerated after the parser boundary fix.
+
+## Current string-global state
+
+- The 5 function-name strings at `0x1000c120..0x1000c1c8` are restored as
+  `static/const char[]` `GLOBAL` arrays (reference `.rdata` placement); the
+  remaining 20 strings stay `STRING` literals. `datacmp` 9 variables / 0
+  issues; rows and `.text 0xae4a` parity unchanged.

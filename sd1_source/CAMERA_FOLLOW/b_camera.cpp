@@ -12,6 +12,11 @@ inline CVECTOR operator-(const CVECTOR &lhs, const GAME_VECTOR &rhs)
     return CVECTOR(lhs.x - rhs.x, lhs.y - rhs.y, lhs.z - rhs.z);
 }
 
+static const char g_funcExecuteName[] = "Camera::Execute(DWORD time)";
+static const char g_funcProcessName[] = "Camera::ProcessMessage(DWORD Msg,DWORD wParam,DWORD lParam)";
+static const char g_funcProcessDataName[] = "Camera::ProcessMessage(BYTE* pData)";
+const char g_funcMoveName[] = "Camera::Move(CVECTOR prev_pos, CVECTOR pos)";
+const char g_funcTraceName[] = "Camera::trace(long geoid, Vertex3DF** _vrt, Triangle3DF** _trg, CVECTOR *pos)";
 LOG *g_log = 0;
 static char g_eventData[4];
 
@@ -474,12 +479,12 @@ long Camera::Execute(dword time)
     catch (char *error)
     {
         ((LOG *)g_log)->AppendTrace((void *)error);
-        ((LOG *)g_log)->AppendTrace((void *)"Camera::Execute(DWORD time)");
+        ((LOG *)g_log)->AppendTrace((void *)g_funcExecuteName);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->AppendTrace((void *)"Camera::Execute(DWORD time)");
+        ((LOG *)g_log)->AppendTrace((void *)g_funcExecuteName);
         throw;
     }
 }
@@ -745,12 +750,12 @@ long Camera::ProcessMessage(dword Msg, dword wParam, dword lParam)
     catch (char *error)
     {
         ((LOG *)g_log)->AppendTrace((void *)error);
-        ((LOG *)g_log)->AppendTrace((void *)"Camera::ProcessMessage(DWORD Msg,DWORD wParam,DWORD lParam)");
+        ((LOG *)g_log)->AppendTrace((void *)g_funcProcessName);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->AppendTrace((void *)"Camera::ProcessMessage(DWORD Msg,DWORD wParam,DWORD lParam)");
+        ((LOG *)g_log)->AppendTrace((void *)g_funcProcessName);
         throw;
     }
 }
@@ -935,12 +940,12 @@ long Camera::ProcessMessage(LPBYTE pData)
     catch (char *error)
     {
         ((LOG *)g_log)->AppendTrace((void *)error);
-        ((LOG *)g_log)->AppendTrace((void *)"Camera::ProcessMessage(BYTE* pData)");
+        ((LOG *)g_log)->AppendTrace((void *)g_funcProcessDataName);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->AppendTrace((void *)"Camera::ProcessMessage(BYTE* pData)");
+        ((LOG *)g_log)->AppendTrace((void *)g_funcProcessDataName);
         throw;
     }
 }

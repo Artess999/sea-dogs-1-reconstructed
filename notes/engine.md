@@ -5,32 +5,35 @@ closure pending). All callable reference module bodies have a recompiled
 counterpart, all 13 reference vtables match at 100%, and remaining row
 differences are compiler tie-breaks and implementation-detail residues.
 
-## Kept string globals
+## String globals and literals
 
-- 162 single-string globals are inline literals with `STRING` markers (161
-  `GLOBAL` markers converted; dead `g_strFileIsNot16Bit` had no marker); 193
-  string arrays remain `GLOBAL`:
-  - converter-unsafe (167): 166 returned-address error strings (108
-    `g_strDd*`, 56 `g_strD3d*`, 2 `g_strEngineErrorMaxSprites*`) and indexed/
-    incremented `g_strScreenshotTgaName`.
-  - `g_strIniKey*` (17) - static `g04_iniKeys` pointer-table targets;
-    inlining rewrites the table and mismatches datacmp.
-  - `g_strIniValueCore`, `g_strIniValueEnglish` (`G04_INI_FILE::Parse`) and
-    `g_strNone`, `g_strNoneAlt` (`LAYER::SetExclusiveEntity`) - passed to
-    inlined `strcpy`; a literal enables the constant-length path and shrinks
-    `.text` (Parse 1.0 -> 0.9975, SetExclusiveEntity 1.0 -> 0.9289).
-  - `g_strTraceServerRealizeLayers` (`SERVER::Realize_Layers`),
-    `g_strTraceExclusiveEntityExecute`, `g_strTraceServerExecuteLayers`,
-    `g_strTraceSoundExecute` (`SERVER::Execute`) - each used twice in the same
-    function; inlining duplicates literal addresses and shifts the reccmp
-    branch/placeholder match.
-  - `g_strStormEngineVersionFormat` - varargs format argument to
-    `ENGINE_DrawFormattedText` in `SERVER::Realize_Layers`; a literal changes
-    one instruction's schedule (1.0 -> 0.9979).
-- Current verification: `.text` parity `0x2f92a` (194858 bytes on both sides),
-  560 report rows (545/545 implemented), Accuracy/Progress 98.98%, `datacmp`
-  341 variables / 0 issues, 33 residue rows below 100; all row metrics and
-  `.text` match clean HEAD (the `SERVER::Init` diff change is label text only).
+- 166 returned-address error strings (108 `g_strDd*`, 56 `g_strD3d*`, 2
+  `g_strEngineErrorMaxSprites*`) are inline literals in `g08_errors.cpp` /
+  `g04_render.cpp` with `STRING` markers (all row metrics unchanged).
+- The 17 `g_strIniKey*` table targets stay `GLOBAL`: converting them makes
+  `g04_iniKeys` pointer matching ambiguous against the duplicate key literals
+  in `g01_server.cpp` and regresses `G04_INI_FILE::Parse` 1.0 -> 0.9975.
+- `g_strIniValueCore`, `g_strIniValueEnglish`, `g_strNone`, `g_strNoneAlt`
+  stay `GLOBAL` (`strcpy` codegen: literals take the constant-length path;
+  the duplicate `"none"` globals at distinct `.data` addresses also prove
+  they were separate module arrays under `/Gf`).
+- Reference `.rdata` trace/name strings converted by the previous cleanup
+  are restored as 21 `const char[]` `GLOBAL` arrays: 18 file-local
+  `static const char[]` in their single use TUs plus 3 dead `d_strings.cpp`
+  globals (`g_strProcessorFeaturePresent`, `g_strKernel32ModuleName`,
+  `g_strPositiveExponentZero`). The 5 `g02_server.cpp` trace strings
+  (`g_strTraceServerHardwareRestart`, `g_strTraceServerRealize`,
+  `g_strTraceServerRealizeCore`, `g_strTraceServerProcessSystemMessages`,
+  `g_strTraceServerProcessMessages`) stay inline literals: restoring them
+  changes the TU symbol table and regresses `SERVER::Realize_Layers`
+  1.0 -> 0.9979.
+- `g_strTraceServerRealizeLayers`, `g_strTraceExclusiveEntityExecute`,
+  `g_strTraceServerExecuteLayers`, `g_strTraceSoundExecute`,
+  `g_strStormEngineVersionFormat` and `g_strScreenshotTgaName` stay `GLOBAL`
+  (two-use address identity / varargs schedule / indexed mutation).
+- Current verification: `.text` parity `0x2f92a`, 560 report rows (545/545
+  implemented), Accuracy/Progress 98.98%, `datacmp` 196 variables / 0 issues,
+  33 residue rows below 100.
 
 ## Toolchain and build configuration
 
@@ -201,8 +204,8 @@ differences are compiler tie-breaks and implementation-detail residues.
   `FUNCTION` markers): `0x401808`, `0x401814`, `0x402048`, `0x402360`,
   `0x402570`, `0x4026d8`, `0x402715`, `0x4083cc`, `0x40eb74`, `0x4135ac`,
   `0x41eac0`, `0x421bf0` (switch/index tables, alignment, tail fragments).
-- **341 GLOBAL markers** cover the remaining module data and **165 STRING
-  markers** cover the inline / existing literals. The 26 former GLOBAL
+- **196 GLOBAL markers** cover the remaining module data and **310 STRING
+  markers** cover the inline / remaining literals. The 26 former GLOBAL
   aliases inside `SERVER` (`0x7B4840`..`0x7C77A4`) are removed so references
   resolve as `g_server+offset`, matching the reconstructed field accesses.
   `g_clipScaleB` at `0x711f70` is the single storage written by
@@ -3829,4 +3832,3 @@ tables 100%**; reccmp `--nolib` **Implemented 100.00% (545 / 545)**, Accuracy
   parity **0x2f92a bytes on both sides**, `datacmp --all --verbose` **502
   variables / 0 issues**. The method remains below 100 and is marked done in the
   queue as residue.
-

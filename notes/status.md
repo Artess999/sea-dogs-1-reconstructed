@@ -20,14 +20,14 @@ present).
 |---|---|
 | `reccmp --nolib` | Accuracy **99.97%**, Progress **99.97%**, Implemented **100.00% (229 / 229)** |
 | rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 239 rows raw 100%, 2 rows below 100% (`STATUS::Execute` 98.92%, `STATUS_PATH::ResolveIni` 93.19%) |
-| `reccmp-datacmp --all --verbose` | **121 variables, 0 issues** (the 958 converted module string arrays are direct literals catalogued as `STRING` markers; the compared globals are the remaining 3 string arrays, mutable globals, read-only constants and tables; `_holdrand` from `rand.obj` is not a PDB public) |
+| `reccmp-datacmp --all --verbose` | **207 variables, 0 issues** (86 restored `.rdata` const string globals plus the 3 kept string arrays, mutable globals, read-only constants and tables; 872 module strings are direct literals catalogued as `STRING` markers; `_holdrand` from `rand.obj` is not a PDB public) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **12 tables, 100%**: `Entity` `0x1001d120`, `STATUS_IDF` `0x1001d144`, `CLogBook` `0x1001d2f8`, `STATUS` `0x1001d45c`, `CSChest` `0x1001d798`, `CSGoods` `0x1001da3c`, `CSShip` `0x1001dc34`, `CSStuff` `0x1001dec0`, `CControl` `0x1001dee8`, `CButton` `0x1001df08`, `CEdit` `0x1001df28`, `CScroll` `0x1001df48` |
 | `.text` | accepted/analysis parity `.text 0x1b19a bytes on both sides` (`build_debug_vc6.py --target STATUS --skip-build`) |
 | toolchain | VS6 **SP3** `C2` 12.00.**8447**, `CL` 12.00.8168, `C1`/`C1XX` 12.00.8472, `LINK` 6.00.8447 + RTM `VC98\LIB`, `/ML`; ref Rich 8 entries (module objects `0x0b/8447` x20), ours 7 entries (`0x0b/8447` x17), ref-only `0xc1c7b`, count diffs `0x10000 73/70`, `0xa1fe8 86/81`, `0xb20ff 20/17`, verdict **LIB-DIFF** (AliasObj/closure residue; no missing code/import/resource) |
 | target row | `tools/recon/targets.json` STATUS `cflags` = `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Ow","/GX"]`, per-file `/Gy` on `s_chest.cpp`, `u_control.cpp`, `u_path.cpp`, `u_ui.cpp` (folds the empty ret stubs like the reference), `ldflags` = `[]`; `libs` unchanged (empty) |
-| source layout | `sd1_source/STATUS/`: `STATUS.h` (types/interfaces/layouts), `STATUS_data.h` + `0_data.cpp` (kept string globals `g_playerTitle`, `g_iniKeyDelim`, `g_atKeyDelim`; the other 958 module strings are direct literals at use sites), `0_globals.cpp` (module mutable globals), `a_idf.cpp` (STATUS_IDF methods, STATUS_DATA loaders/checks), `c_logbook.cpp` (CLogBook), `i_create.cpp` (token/rect/UI creation helpers), `p_player.cpp` (player advance/fire), `s_status.cpp` (STATUS + CreateEntity/switch/draw), `s_chest.*`, `s_goods.*`, `s_ship.*`, `s_stuff.*` (four panels + helpers), `u_control.cpp`, `u_font.cpp`, `u_misc.cpp`, `u_path.cpp`, `u_ui.cpp` (UI/control/font/path framework), `z_late.cpp` (out-of-line base methods, skill helpers, moved IDF ctor/find, CutToken, STATUS_DATA dtor) |
-| catalogue | `reccmp/annotations/STATUS.cpp`: 228 FUNCTION, 217 LIBRARY, 122 GLOBAL, 959 STRING, 12 VTABLE markers; `ref_inventory --check-catalogue`: 190 module bodies, all marked (445 markers total including non-module implemented bodies); lint clean (`annotations_lint.py --strict`) |
+| source layout | `sd1_source/STATUS/`: `STATUS.h` (types/interfaces/layouts), `STATUS_data.h` + `0_data.cpp` (kept string globals `g_playerTitle`, `g_iniKeyDelim`, `g_atKeyDelim`; 86 `.rdata` const string globals restored; the other 872 module strings are direct literals at use sites), `0_globals.cpp` (module mutable globals), `a_idf.cpp` (STATUS_IDF methods, STATUS_DATA loaders/checks), `c_logbook.cpp` (CLogBook), `i_create.cpp` (token/rect/UI creation helpers), `p_player.cpp` (player advance/fire), `s_status.cpp` (STATUS + CreateEntity/switch/draw), `s_chest.*`, `s_goods.*`, `s_ship.*`, `s_stuff.*` (four panels + helpers), `u_control.cpp`, `u_font.cpp`, `u_misc.cpp`, `u_path.cpp`, `u_ui.cpp` (UI/control/font/path framework), `z_late.cpp` (out-of-line base methods, skill helpers, moved IDF ctor/find, CutToken, STATUS_DATA dtor) |
+| catalogue | `reccmp/annotations/STATUS.cpp`: 228 FUNCTION, 217 LIBRARY, 208 GLOBAL, 873 STRING, 12 VTABLE markers; `ref_inventory --check-catalogue`: 190 module bodies, all marked (445 markers total including non-module implemented bodies); lint clean (`annotations_lint.py --strict`) |
 | `blindspots` | 533 IDA procedures; 441 annotated at start / 2 interior-only / 6 documented-unannotated, **84 blind** (CRT/library/SEH residue), **`gap-unexplained: 0` (0 with non-padding bytes)**; Ghidra 540 procedures / 412 same-start / 121 IDA-only / 0 Ghidra-only; structure 1696 starts / 531 IDA reached / 507 confirmed / 6 outside-IDA (**0 strong**) |
 | structure audit | module range `0x10001000..0x1000e11c` (first module FUNCTION to first LIBRARY marker `0x1000e11c`): only span `0x1000e11b` (1 B, last byte of the switch pointer table `0x1000e10c..0x1000e11c`, documented); no `code` or `unclassified` game body span in range; `structure_only_strong` empty |
 | `update_html.py STATUS` | wrote `reports/reccmp/STATUS.html`, `STATUS_full.html`, refreshed `reports/reccmp/index.html` |
@@ -1919,3 +1919,11 @@ implemented, Accuracy/Progress 99.97%, `datacmp` 1079 variables / 0 issues,
 `.text` parity `0x1b19a` bytes on both sides (`STATUS::Execute` matching
 improved from 97.83% to 98.92% with the rebuilt PDB; all other rows and diffs
 match baseline).
+
+## Current string-global state
+
+- The 86 log strings at `0x1001d14c..0x1001de90` are restored as `char[]`
+  `GLOBAL` arrays (reference `.rdata` placement); `g_playerTitle`,
+  `g_iniKeyDelim`, `g_atKeyDelim` stay the other kept string globals.
+  `datacmp` 207 variables / 0 issues; rows and `.text 0x1b19a` parity
+  unchanged.

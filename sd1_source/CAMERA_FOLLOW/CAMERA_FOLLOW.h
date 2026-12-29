@@ -54,7 +54,8 @@ struct CAMERA_FOLLOW_MESSAGE
     CAMERA_FOLLOW_WORD params[1];  // +0x10
 };
 
-
+extern const char g_funcMoveName[];
+extern const char g_funcTraceName[];
 class Camera : public GAME_ENTITY
 {
 public:

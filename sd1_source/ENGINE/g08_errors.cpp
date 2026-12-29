@@ -10,117 +10,117 @@ char *__fastcall D3DErrorMessage(int errorCode)
     switch (errorCode)
     {
         case D3DERR_BADMAJORVERSION:
-            return g_strD3dErrBadMajorVersion;
+            return "D3DERR_BADMAJORVERSION";
         case D3DERR_BADMINORVERSION:
-            return g_strD3dErrBadMinorVersion;
+            return "D3DERR_BADMINORVERSION";
         case D3DERR_DEVICEAGGREGATED:
-            return g_strD3dErrDeviceAggregated;
+            return "D3DERR_DEVICEAGGREGATED";
         case D3DERR_EXECUTE_CLIPPED_FAILED:
-            return g_strD3dErrExecuteClippedFailed;
+            return "D3DERR_EXECUTE_CLIPPED_FAILED";
         case D3DERR_EXECUTE_CREATE_FAILED:
-            return g_strD3dErrExecuteCreateFailed;
+            return "D3DERR_EXECUTE_CREATE_FAILED";
         case D3DERR_EXECUTE_DESTROY_FAILED:
-            return g_strD3dErrExecuteDestroyFailed;
+            return "D3DERR_EXECUTE_DESTROY_FAILED";
         case D3DERR_EXECUTE_FAILED:
-            return g_strD3dErrExecuteFailed;
+            return "D3DERR_EXECUTE_FAILED";
         case D3DERR_EXECUTE_LOCK_FAILED:
-            return g_strD3dErrExecuteLockFailed;
+            return "D3DERR_EXECUTE_LOCK_FAILED";
         case D3DERR_EXECUTE_LOCKED:
-            return g_strD3dErrExecuteLocked;
+            return "D3DERR_EXECUTE_LOCKED";
         case D3DERR_EXECUTE_NOT_LOCKED:
-            return g_strD3dErrExecuteNotLocked;
+            return "D3DERR_EXECUTE_NOT_LOCKED";
         case D3DERR_EXECUTE_UNLOCK_FAILED:
-            return g_strD3dErrExecuteUnlockFailed;
+            return "D3DERR_EXECUTE_UNLOCK_FAILED";
         case D3DERR_INITFAILED:
-            return g_strD3dErrInitFailed;
+            return "D3DERR_INITFAILED";
         case D3DERR_INBEGIN:
-            return g_strD3dErrInBegin;
+            return "D3DERR_INBEGIN";
         case D3DERR_INVALID_DEVICE:
-            return g_strD3dErrInvalidDevice;
+            return "D3DERR_INVALID_DEVICE";
         case D3DERR_INVALIDCURRENTVIEWPORT:
-            return g_strD3dErrInvalidCurrentViewport;
+            return "D3DERR_INVALIDCURRENTVIEWPORT";
         case D3DERR_INVALIDPALETTE:
-            return g_strD3dErrInvalidPalette;
+            return "D3DERR_INVALIDPALETTE";
         case D3DERR_INVALIDPRIMITIVETYPE:
-            return g_strD3dErrInvalidPrimitiveType;
+            return "D3DERR_INVALIDPRIMITIVETYPE";
         case D3DERR_INVALIDRAMPTEXTURE:
-            return g_strD3dErrInvalidRampTexture;
+            return "D3DERR_INVALIDRAMPTEXTURE";
         case D3DERR_INVALIDVERTEXTYPE:
-            return g_strD3dErrInvalidVertexType;
+            return "D3DERR_INVALIDVERTEXTYPE";
         case D3DERR_LIGHT_SET_FAILED:
-            return g_strD3dErrLightSetFailed;
+            return "D3DERR_LIGHT_SET_FAILED";
         case D3DERR_LIGHTHASVIEWPORT:
-            return g_strD3dErrLightHasViewport;
+            return "D3DERR_LIGHTHASVIEWPORT";
         case D3DERR_LIGHTNOTINTHISVIEWPORT:
-            return g_strD3dErrLightNotInThisViewport;
+            return "D3DERR_LIGHTNOTINTHISVIEWPORT";
         case D3DERR_MATERIAL_CREATE_FAILED:
-            return g_strD3dErrMaterialCreateFailed;
+            return "D3DERR_MATERIAL_CREATE_FAILED";
         case D3DERR_MATERIAL_DESTROY_FAILED:
-            return g_strD3dErrMaterialDestroyFailed;
+            return "D3DERR_MATERIAL_DESTROY_FAILED";
         case D3DERR_MATERIAL_GETDATA_FAILED:
-            return g_strD3dErrMaterialGetDataFailed;
+            return "D3DERR_MATERIAL_GETDATA_FAILED";
         case D3DERR_MATERIAL_SETDATA_FAILED:
-            return g_strD3dErrMaterialSetDataFailed;
+            return "D3DERR_MATERIAL_SETDATA_FAILED";
         case D3DERR_MATRIX_CREATE_FAILED:
-            return g_strD3dErrMatrixCreateFailed;
+            return "D3DERR_MATRIX_CREATE_FAILED";
         case D3DERR_MATRIX_DESTROY_FAILED:
-            return g_strD3dErrMatrixDestroyFailed;
+            return "D3DERR_MATRIX_DESTROY_FAILED";
         case D3DERR_MATRIX_GETDATA_FAILED:
-            return g_strD3dErrMatrixGetDataFailed;
+            return "D3DERR_MATRIX_GETDATA_FAILED";
         case D3DERR_MATRIX_SETDATA_FAILED:
-            return g_strD3dErrMatrixSetDataFailed;
+            return "D3DERR_MATRIX_SETDATA_FAILED";
         case D3DERR_NOCURRENTVIEWPORT:
-            return g_strD3dErrNoCurrentViewport;
+            return "D3DERR_NOCURRENTVIEWPORT";
         case D3DERR_NOTINBEGIN:
-            return g_strD3dErrNotInBegin;
+            return "D3DERR_NOTINBEGIN";
         case D3DERR_NOVIEWPORTS:
-            return g_strD3dErrNoViewports;
+            return "D3DERR_NOVIEWPORTS";
         case D3DERR_SCENE_BEGIN_FAILED:
-            return g_strD3dErrSceneBeginFailed;
+            return "D3DERR_SCENE_BEGIN_FAILED";
         case D3DERR_SCENE_END_FAILED:
-            return g_strD3dErrSceneEndFailed;
+            return "D3DERR_SCENE_END_FAILED";
         case D3DERR_SCENE_IN_SCENE:
-            return g_strD3dErrSceneInScene;
+            return "D3DERR_SCENE_IN_SCENE";
         case D3DERR_SCENE_NOT_IN_SCENE:
-            return g_strD3dErrSceneNotInScene;
+            return "D3DERR_SCENE_NOT_IN_SCENE";
         case D3DERR_SETVIEWPORTDATA_FAILED:
-            return g_strD3dErrSetViewportDataFailed;
+            return "D3DERR_SETVIEWPORTDATA_FAILED";
         case D3DERR_SURFACENOTINVIDMEM:
-            return g_strD3dErrSurfaceNotInVidMem;
+            return "D3DERR_SURFACENOTINVIDMEM";
         case D3DERR_TEXTURE_BADSIZE:
-            return g_strD3dErrTextureBadSize;
+            return "D3DERR_TEXTURE_BADSIZE";
         case D3DERR_TEXTURE_CREATE_FAILED:
-            return g_strD3dErrTextureCreateFailed;
+            return "D3DERR_TEXTURE_CREATE_FAILED";
         case D3DERR_TEXTURE_DESTROY_FAILED:
-            return g_strD3dErrTextureDestroyFailed;
+            return "D3DERR_TEXTURE_DESTROY_FAILED";
         case D3DERR_TEXTURE_GETSURF_FAILED:
-            return g_strD3dErrTextureGetSurfFailed;
+            return "D3DERR_TEXTURE_GETSURF_FAILED";
         case D3DERR_TEXTURE_LOAD_FAILED:
-            return g_strD3dErrTextureLoadFailed;
+            return "D3DERR_TEXTURE_LOAD_FAILED";
         case D3DERR_TEXTURE_LOCK_FAILED:
-            return g_strD3dErrTextureLockFailed;
+            return "D3DERR_TEXTURE_LOCK_FAILED";
         case D3DERR_TEXTURE_LOCKED:
-            return g_strD3dErrTextureLocked;
+            return "D3DERR_TEXTURE_LOCKED";
         case D3DERR_TEXTURE_NO_SUPPORT:
-            return g_strD3dErrTextureNoSupport;
+            return "D3DERR_TEXTURE_NO_SUPPORT";
         case D3DERR_TEXTURE_NOT_LOCKED:
-            return g_strD3dErrTextureNotLocked;
+            return "D3DERR_TEXTURE_NOT_LOCKED";
         case D3DERR_TEXTURE_SWAP_FAILED:
-            return g_strD3dErrTextureSwapFailed;
+            return "D3DERR_TEXTURE_SWAP_FAILED";
         case D3DERR_TEXTURE_UNLOCK_FAILED:
-            return g_strD3dErrTextureUnlockFailed;
+            return "D3DERR_TEXTURE_UNLOCK_FAILED";
         case D3DERR_VIEWPORTDATANOTSET:
-            return g_strD3dErrViewportDataNotSet;
+            return "D3DERR_VIEWPORTDATANOTSET";
         case D3DERR_VIEWPORTHASNODEVICE:
-            return g_strD3dErrViewportHasNoDevice;
+            return "D3DERR_VIEWPORTHASNODEVICE";
         case D3DERR_ZBUFF_NEEDS_SYSTEMMEMORY:
-            return g_strD3dErrZBufferNeedsSystemMemory;
+            return "D3DERR_ZBUFF_NEEDS_SYSTEMMEMORY";
         case D3DERR_ZBUFF_NEEDS_VIDEOMEMORY:
-            return g_strD3dErrZBufferNeedsVideoMemory;
+            return "D3DERR_ZBUFF_NEEDS_VIDEOMEMORY";
         case D3D_OK:
-            return g_strD3dOk;
+            return "D3D_OK";
         default:
-            return g_strD3dUnknownError;
+            return "UNKNOWN ERROR";
     }
 }
 
@@ -132,220 +132,220 @@ char *__fastcall DirectDrawErrorMessage(int errorCode)
     switch (errorCode)
     {
         case DDERR_ALREADYINITIALIZED:
-            return g_strDdErrAlreadyInitialized;
+            return "The object has already been initialized";
         case DDERR_BLTFASTCANTCLIP:
-            return g_strDdErrClipperOnSourceSurface;
+            return "A DirectDrawClipper object is attached to a source surface that has passed into a call to the IDirectDrawSurface3::BltFast method";
         case DDERR_CANNOTATTACHSURFACE:
-            return g_strDdErrSurfaceCannotAttach;
+            return "A surface cannot be attached to another requested surface";
         case DDERR_CANNOTDETACHSURFACE:
-            return g_strDdErrSurfaceCannotDetach;
+            return "A surface cannot be detached from another requested surface";
         case DDERR_CANTCREATEDC:
-            return g_strDdErrNoMoreDeviceContexts;
+            return "Windows cannot create any more device contexts (DCs)";
         case DDERR_CANTDUPLICATE:
-            return g_strDdErrCannotDuplicateSurface;
+            return "Primary and 3-D surfaces, or surfaces that are implicitly created, cannot be duplicated";
         case DDERR_CANTLOCKSURFACE:
-            return g_strDdErrLockPrimaryWithoutDci;
+            return "Access to this surface is refused because an attempt was made to lock the primary surface without DCI support";
         case DDERR_CANTPAGELOCK:
-            return g_strDdErrPageLockFailed;
+            return "An attempt to page lock a surface failed. Page lock will not work on a display-memory surface or an emulated primary surface";
         case DDERR_CANTPAGEUNLOCK:
-            return g_strDdErrPageUnlockFailed;
+            return "An attempt to page unlock a surface failed. Page unlock will not work on a display-memory surface or an emulated primary surface";
         case DDERR_CLIPPERISUSINGHWND:
-            return g_strDdErrClipperAlreadyOnWindow;
+            return "An attempt was made to set a clip list for a DirectDrawClipper object that is already monitoring a window handle";
         case DDERR_COLORKEYNOTSET:
-            return g_strDdErrNoSourceColorKey;
+            return "No source color key is specified for this operation";
         case DDERR_CURRENTLYNOTAVAIL:
-            return g_strDdErrNoSupportAvailable;
+            return "No support is currently available";
         case DDERR_DCALREADYCREATED:
-            return g_strDdErrDeviceContextAlreadyReturned;
+            return "A device context (DC) has already been returned for this surface. Only one DC can be retrieved for each surface";
         case DDERR_DEVICEDOESNTOWNSURFACE:
-            return g_strDdErrSurfaceFromOtherDevice;
+            return "Surfaces created by one direct draw device cannot be used directly by another direct draw device";
         case DDERR_DIRECTDRAWALREADYCREATED:
-            return g_strDdErrDirectDrawAlreadyCreated;
+            return "A DirectDraw object representing this driver has already been created for this process";
         case DDERR_EXCEPTION:
-            return g_strDdErrExceptionInOperation;
+            return "An exception was encountered while performing the requested operation";
         case DDERR_EXCLUSIVEMODEALREADYSET:
-            return g_strDdErrCooperativeLevelAlreadyExclusive;
+            return "An attempt was made to set the cooperative level when it was already set to exclusive";
         case DDERR_GENERIC:
-            return g_strDdErrUndefinedErrorCondition;
+            return "There is an undefined error condition";
         case DDERR_HEIGHTALIGN:
-            return g_strDdErrHeightNotAligned;
+            return "The height of the provided rectangle is not a multiple of the required alignment";
         case DDERR_HWNDALREADYSET:
-            return g_strDdErrCooperativeWindowAlreadySet;
+            return "The DirectDraw cooperative level window handle has already been set. It cannot be reset while the process has surfaces or palettes created";
         case DDERR_HWNDSUBCLASSED:
-            return g_strDdErrCooperativeWindowSubclassed;
+            return "DirectDraw is prevented from restoring state because the DirectDraw cooperative level window handle has been subclassed";
         case DDERR_IMPLICITLYCREATED:
-            return g_strDdErrCannotRestoreImplicitSurface;
+            return "The surface cannot be restored because it is an implicitly created surface";
         case DDERR_INCOMPATIBLEPRIMARY:
-            return g_strDdErrPrimarySurfaceMismatch;
+            return "The primary surface creation request does not match with the existing primary surface";
         case DDERR_INVALIDCAPS:
-            return g_strDdErrInvalidCapabilityBits;
+            return "One or more of the capability bits passed to the callback function are incorrect";
         case DDERR_INVALIDCLIPLIST:
-            return g_strDdErrCliplistNotSupported;
+            return "DirectDraw does not support the provided clip list. ";
         case DDERR_INVALIDDIRECTDRAWGUID:
-            return g_strDdErrInvalidDriverGuid;
+            return "The globally unique identifier (GUID) passed to the DirectDrawCreate function is not a valid DirectDraw driver identifier. ";
         case DDERR_INVALIDMODE:
-            return g_strDdErrModeNotSupported;
+            return "DirectDraw does not support the requested mode. ";
         case DDERR_INVALIDOBJECT:
-            return g_strDdErrInvalidDirectDrawObject;
+            return "DirectDraw received a pointer that was an invalid DirectDraw object. ";
         case DDERR_INVALIDPARAMS:
-            return g_strDdErrInvalidParameters;
+            return "One or more of the parameters passed to the method are incorrect ";
         case DDERR_INVALIDPIXELFORMAT:
-            return g_strDdErrInvalidPixelFormat;
+            return "The pixel format was invalid as specified. ";
         case DDERR_INVALIDPOSITION:
-            return g_strDdErrOverlayPositionIllegal;
+            return "The position of the overlay on the destination is no longer legal. ";
         case DDERR_INVALIDRECT:
-            return g_strDdErrInvalidRectangle;
+            return "The provided rectangle was invalid. ";
         case DDERR_INVALIDSURFACETYPE:
-            return g_strDdErrWrongSurfaceType;
+            return "The requested operation could not be performed because the surface was of the wrong type. ";
         case DDERR_LOCKEDSURFACES:
-            return g_strDdErrSurfacesLocked;
+            return "One or more surfaces are locked, causing the failure of the requested operation. ";
         case DDERR_MOREDATA:
-            return g_strDdErrMoreDataThanBuffer;
+            return "There is more data available than the specified buffer size can hold.";
         case DDERR_NO3D:
-            return g_strDdErrNo3dHardware;
+            return "No 3-D hardware or emulation is present. ";
         case DDERR_NOALPHAHW:
-            return g_strDdErrNoAlphaAcceleration;
+            return "No alpha acceleration hardware is present or available, causing the failure of the requested operation. ";
         case DDERR_NOBLTHW:
-            return g_strDdErrNoBlitterHardware;
+            return "No blitter hardware is present. ";
         case DDERR_NOCLIPLIST:
-            return g_strDdErrNoClipList;
+            return "No clip list is available. ";
         case DDERR_NOCLIPPERATTACHED:
-            return g_strDdErrNoClipperAttached;
+            return "No DirectDrawClipper object is attached to the surface object. ";
         case DDERR_NOCOLORCONVHW:
-            return g_strDdErrNoColorConversionHardware;
+            return "The operation cannot be carried out because no color-conversion hardware is present or available. ";
         case DDERR_NOCOLORKEY:
-            return g_strDdErrSurfaceHasNoColorKey;
+            return "The surface does not currently have a color key. ";
         case DDERR_NOCOLORKEYHW:
-            return g_strDdErrNoDestColorKeyHardware;
+            return "The operation cannot be carried out because there is no hardware support for the destination color key. ";
         case DDERR_NOCOOPERATIVELEVELSET:
-            return g_strDdErrCreateWithoutCooperativeLevel;
+            return "A create function is called without the IDirectDraw2::SetCooperativeLevel method being called. ";
         case DDERR_NODC:
-            return g_strDdErrNoDcCreatedForSurface;
+            return "No DC has ever been created for this surface. ";
         case DDERR_NODDROPSHW:
-            return g_strDdErrNoRasterOpHardware;
+            return "No DirectDraw raster operation (ROP) hardware is available. ";
         case DDERR_NODIRECTDRAWHW:
-            return g_strDdErrDriverDoesNotSupportHardware;
+            return "Hardware-only DirectDraw object creation is not possible; the driver does not support any hardware. ";
         case DDERR_NODIRECTDRAWSUPPORT:
-            return g_strDdErrDirectDrawUnsupportedDisplay;
+            return "DirectDraw support is not possible with the current display driver. ";
         case DDERR_NOEMULATION:
-            return g_strDdErrNoSoftwareEmulation;
+            return "Software emulation is not available. ";
         case DDERR_NOEXCLUSIVEMODE:
-            return g_strDdErrExclusiveModeRequired;
+            return "The operation requires the application to have exclusive mode, but the application does not have exclusive mode. ";
         case DDERR_NOFLIPHW:
-            return g_strDdErrFlipVisibleNotSupported;
+            return "Flipping visible surfaces is not supported. ";
         case DDERR_NOGDI:
-            return g_strDdErrNoGdi;
+            return "No GDI is present. ";
         case DDERR_NOHWND:
-            return g_strDdErrClipperNotificationNeedsWindow;
+            return "Clipper notification requires a window handle, or no window handle has been previously set as the cooperative level window handle. ";
         case DDERR_NOMIPMAPHW:
-            return g_strDdErrNoMipmapHardware;
+            return "The operation cannot be carried out because no mipmap texture mapping hardware is present or available. ";
         case DDERR_NOMIRRORHW:
-            return g_strDdErrNoMirroringHardware;
+            return "The operation cannot be carried out because no mirroring hardware is present or available. ";
         case DDERR_NONONLOCALVIDMEM:
-            return g_strDdErrNoNonLocalVideoMemory;
+            return "An attempt was made to allocate non-local video memory from a device that does not support non-local video memory.";
         case DDERR_NOOPTIMIZEHW:
-            return g_strDdErrNoOptimizedSurfaces;
+            return "The device does not support optimized surfaces.";
         case DDERR_NOOVERLAYDEST:
-            return g_strDdErrOverlayDestinationNotEstablished;
+            return "The IDirectDrawSurface3::GetOverlayPosition method is called on an overlay that the IDirectDrawSurface3::UpdateOverlay method has not been called on to establish a destination. ";
         case DDERR_NOOVERLAYHW:
-            return g_strDdErrNoOverlayHardware;
+            return "The operation cannot be carried out because no overlay hardware is present or available. ";
         case DDERR_NOPALETTEATTACHED:
-            return g_strDdErrNoPaletteAttached;
+            return "No palette object is attached to this surface. ";
         case DDERR_NOPALETTEHW:
-            return g_strDdErrNo16Or256ColorPaletteHardware;
+            return "There is no hardware support for 16- or 256-color palettes. ";
         case DDERR_NORASTEROPHW:
-            return g_strDdErrNoRasterOperationHardware;
+            return "The operation cannot be carried out because no appropriate raster operation hardware is present or available. ";
         case DDERR_NOROTATIONHW:
-            return g_strDdErrNoRotationHardware;
+            return "The operation cannot be carried out because no rotation hardware is present or available. ";
         case DDERR_NOSTRETCHHW:
-            return g_strDdErrNoStretchingHardware;
+            return "The operation cannot be carried out because there is no hardware support for stretching. ";
         case DDERR_NOT4BITCOLOR:
-            return g_strDdErrRequires4BitPalette;
+            return "The DirectDrawSurface object is not using a 4-bit color palette and the requested operation requires a 4-bit color palette. ";
         case DDERR_NOT4BITCOLORINDEX:
-            return g_strDdErrRequires4BitIndexPalette;
+            return "The DirectDrawSurface object is not using a 4-bit color index palette and the requested operation requires a 4-bit color index palette. ";
         case DDERR_NOT8BITCOLOR:
-            return g_strDdErrRequires8BitPalette;
+            return "The DirectDrawSurface object is not using an 8-bit color palette and the requested operation requires an 8-bit color palette. ";
         case DDERR_NOTAOVERLAYSURFACE:
-            return g_strDdErrOverlayComponentOnNonOverlay;
+            return "An overlay component is called for a non-overlay surface. ";
         case DDERR_NOTEXTUREHW:
-            return g_strDdErrNoTextureMappingHardware;
+            return "The operation cannot be carried out because no texture-mapping hardware is present or available. ";
         case DDERR_NOTFLIPPABLE:
-            return g_strDdErrSurfaceCannotBeFlipped;
+            return "An attempt has been made to flip a surface that cannot be flipped. ";
         case DDERR_NOTFOUND:
-            return g_strDdErrRequestedItemNotFound;
+            return "The requested item was not found. ";
         case DDERR_NOTINITIALIZED:
-            return g_strDdErrInterfaceCalledBeforeInit;
+            return "An attempt was made to call an interface method of a DirectDraw object created by CoCreateInstance before the object was initialized. ";
         case DDERR_NOTLOADED:
-            return g_strDdErrOptimizedSurfaceNoMemory;
+            return "The surface is an optimized surface, but it has not yet been allocated any memory.";
         case DDERR_NOTLOCKED:
-            return g_strDdErrUnlockNotLockedSurface;
+            return "An attempt is made to unlock a surface that was not locked. ";
         case DDERR_NOTPAGELOCKED:
-            return g_strDdErrPageUnlockNoLocks;
+            return "An attempt is made to page unlock a surface with no outstanding page locks. ";
         case DDERR_NOTPALETTIZED:
-            return g_strDdErrSurfaceNotPaletteBased;
+            return "The surface being used is not a palette-based surface. ";
         case DDERR_NOVSYNCHW:
-            return g_strDdErrNoVerticalBlankHardware;
+            return "The operation cannot be carried out because there is no hardware support for vertical blank synchronized operations. ";
         case DDERR_NOZBUFFERHW:
-            return g_strDdErrNoZBufferHardware;
+            return "The operation to create a z-buffer in display memory or to perform a blit using a z-buffer cannot be carried out because there is no hardware support for z-buffers. ";
         case DDERR_NOZOVERLAYHW:
-            return g_strDdErrNoOverlayZOrderHardware;
+            return "The overlay surfaces cannot be z-layered based on the z-order because the hardware does not support z-ordering of overlays. ";
         case DDERR_OUTOFCAPS:
-            return g_strDdErrHardwareAlreadyAllocated;
+            return "The hardware needed for the requested operation has already been allocated. ";
         case DDERR_OUTOFMEMORY:
-            return g_strDdErrOutOfMemory;
+            return "DirectDraw does not have enough memory to perform the operation. ";
         case DDERR_OUTOFVIDEOMEMORY:
-            return g_strDdErrOutOfDisplayMemory;
+            return "DirectDraw does not have enough display memory to perform the operation. ";
         case DDERR_OVERLAYCANTCLIP:
-            return g_strDdErrNoClippedOverlays;
+            return "The hardware does not support clipped overlays. ";
         case DDERR_OVERLAYCOLORKEYONLYONEACTIVE:
-            return g_strDdErrOverlayMultipleColorKeys;
+            return "An attempt was made to have more than one color key active on an overlay. ";
         case DDERR_OVERLAYNOTVISIBLE:
-            return g_strDdErrOverlayHidden;
+            return "The IDirectDrawSurface3::GetOverlayPosition method is called on a hidden overlay. ";
         case DDERR_PALETTEBUSY:
-            return g_strDdErrPaletteLockedByThread;
+            return "Access to this palette is refused because the palette is locked by another thread. ";
         case DDERR_PRIMARYSURFACEALREADYEXISTS:
-            return g_strDdErrPrimarySurfaceAlreadyCreated;
+            return "This process has already created a primary surface. ";
         case DDERR_REGIONTOOSMALL:
-            return g_strDdErrClipListRegionTooSmall;
+            return "The region passed to the IDirectDrawClipper::GetClipList method is too small. ";
         case DDERR_SURFACEALREADYATTACHED:
-            return g_strDdErrSurfaceAlreadyAttachedToSurface;
+            return "An attempt was made to attach a surface to another surface to which it is already attached. ";
         case DDERR_SURFACEALREADYDEPENDENT:
-            return g_strDdErrSurfaceAlreadyDependent;
+            return "An attempt was made to make a surface a dependency of another surface to which it is already dependent. ";
         case DDERR_SURFACEBUSY:
-            return g_strDdErrSurfaceLockedByThread;
+            return "Access to the surface is refused because the surface is locked by another thread. ";
         case DDERR_SURFACEISOBSCURED:
-            return g_strDdErrSurfaceObscured;
+            return "Access to the surface is refused because the surface is obscured. ";
         case DDERR_SURFACELOST:
-            return g_strDdErrSurfaceMemoryGone;
+            return "Access to the surface is refused because the surface memory is gone. The DirectDrawSurface object representing this surface should have the IDirectDrawSurface3::Restore method called on it. ";
         case DDERR_SURFACENOTATTACHED:
-            return g_strDdErrRequestedSurfaceNotAttached;
+            return "The requested surface is not attached. ";
         case DDERR_TOOBIGHEIGHT:
-            return g_strDdErrRequestedHeightTooLarge;
+            return "The height requested by DirectDraw is too large. ";
         case DDERR_TOOBIGSIZE:
-            return g_strDdErrRequestedSizeTooLarge;
+            return "The size requested by DirectDraw is too large. However, the individual height and width are OK. ";
         case DDERR_TOOBIGWIDTH:
-            return g_strDdErrRequestedWidthTooLarge;
+            return "The width requested by DirectDraw is too large. ";
         case DDERR_UNSUPPORTED:
-            return g_strDdErrOperationNotSupported;
+            return "The operation is not supported. ";
         case DDERR_UNSUPPORTEDFORMAT:
-            return g_strDdErrFourccFormatNotSupported;
+            return "The FourCC format requested is not supported by DirectDraw. ";
         case DDERR_UNSUPPORTEDMASK:
-            return g_strDdErrBitmaskNotSupported;
+            return "The bitmask in the pixel format requested is not supported by DirectDraw. ";
         case DDERR_UNSUPPORTEDMODE:
-            return g_strDdErrDisplayModeUnsupported;
+            return "The display is currently in an unsupported mode. ";
         case DDERR_VERTICALBLANKINPROGRESS:
-            return g_strDdErrVerticalBlankInProgress;
+            return "A vertical blank is in progress. ";
         case DDERR_VIDEONOTACTIVE:
-            return g_strDdErrVideoPortNotActive;
+            return "The video port is not active.";
         case DDERR_WASSTILLDRAWING:
-            return g_strDdErrPreviousBlitIncomplete;
+            return "The previous blit operation that is transferring information to or from this surface is incomplete. ";
         case DDERR_WRONGMODE:
-            return g_strDdErrSurfaceCreatedInOtherMode;
+            return "This surface cannot be restored because it was created in a different mode. ";
         case DDERR_XALIGN:
-            return g_strDdErrRectangleNotHorizontallyAligned;
+            return "The provided rectangle was not horizontally aligned on a required boundary. ";
         case DD_OK:
-            return g_strDdSuccess;
+            return "The request completed successfully";
         default:
-            return g_strDdErrUnidentifiedError;
+            return "Unidentified error";
     }
 }
