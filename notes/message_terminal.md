@@ -357,3 +357,12 @@ The independent boundary audit (`docs/parser-boundary-audit-2026-12-26.md`; full
 Changed rows: `0x100014c0` MESSAGE_TERMINAL::Init, `0x10001990` MESSAGE_TERMINAL::ProcessMessage(unsigned long, unsigned long, unsigned long), `0x10001a90` MESSAGE_TERMINAL::ProcessMessage(unsigned char *), `0x10001c70` MESSAGE_TERMINAL::Realize.
 
 Canonical `--nolib` and `_full` reports were regenerated after the parser boundary fix.
+
+## Structural padding
+
+`MT_WIDGET_STATE` (`MESSAGE_TERMINAL.h`) keeps `byte pad_000[0x94]`: the
+object stored at `+0x050`/`+0x7A0` (`m_widgetState`) is the engine widget
+state returned by event `0xBC5`, and the module reads only `clipState` at
+`+0x94` (flags `2`/`4`/`0x10`/`0x40`, in `Realize`). No canonical widget-state
+type or other field is accessed in `ref/` or `COMMON_H`, so the preceding
+0x94 bytes remain opaque padding.

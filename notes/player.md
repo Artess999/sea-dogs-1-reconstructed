@@ -158,3 +158,14 @@ The independent boundary audit (`docs/parser-boundary-audit-2026-12-26.md`; full
 Changed rows: `0x10003f0e` ___crtGetStringTypeA, `0x10004057` ___crtLCMapStringA.
 
 Canonical `--nolib` and `_full` reports were regenerated after the parser boundary fix.
+
+## Shared PLAYER_SAVE layout views
+
+`PLAYER_SAVE` (`COMMON_H/player_types.h`, 0x950 bytes) mirrors the PLAYER
+unions at the same offsets: `+0x02C` is
+`union { int m_unk_14C[8]; char m_shotHealthBits[0x20]; }` and `+0x04C` is
+`union { int m_unk_16C[3]; PLAYER_TAIL m_tail; }`. VC6 layout probe confirms
+`sizeof(PLAYER_SAVE) == 0x950` with unchanged `profile` (`+0x058`) and `ship`
+(`+0x3B4`) offsets; no source references the renamed save fields directly.
+`CORE` rebuilt: all 121 report rows and diffs match baseline, `datacmp` 460
+variables / 0 issues, `.text` parity `0x156aa` bytes on both sides.

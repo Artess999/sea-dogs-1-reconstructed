@@ -123,6 +123,14 @@ added (it would shift slots).
 
 ## Views that use the shared base
 
+`ENGINE_ENTITY`, `ENGINE_ENTITY_FIELDS`, `G10_LAYER_NODE_FIELDS`,
+`G10_LAYER_NODE` and `GeometryObject` are local engine views; they now use
+the canonical `GAME_ENTITY` prefix/tail field names where their layouts match
+(`m_serviceId`, `m_linkId`, `m_categoryFlags`, `m_owner`, `unk_7C`,
+`m_boundsA/B`, `unk_128`, `unk_138/unk_13C`; `ENGINE_ENTITY` also carries the
+`m_radius`/`m_syncState` union while `G10_LAYER_NODE` keeps its local `radius`)
+with exact local layouts and offsets (see `notes/engine.md`).
+
 The former common 0x158 declaration view in `game_views.h` was removed and its
 four consumers (`ABORDAGE_LOADER`, `land_sector`, `RANSACK`, `tacticlogic`) now
 use `GAME_ENTITY` directly (fields `m_pos.v`, `m_dir.v`, `m_boundsA.v`,

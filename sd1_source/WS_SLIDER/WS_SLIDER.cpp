@@ -48,7 +48,7 @@ BOOL WS_SLIDER::Init(void *api)
     unk_B8 = 0;
     m_ready = 0;
     m_texture = INVALID_TEXTURE;
-    m_owner = 0;
+    m_notifyOwner = 0;
 
     g_widget = (ENGINE_FONT_DATA *)m_api->GetFont(0);
 
@@ -226,7 +226,7 @@ dword WS_SLIDER::SetValue(long value)
                   + m_rect.left;
     m_knobX = (long)knobX;
 
-    void *owner = m_owner;
+    void *owner = m_notifyOwner;
 
     if (owner)
         return (VAPI_SEND_MESSAGE_OF(owner))(owner, 0x38D, m_notifyId, m_id, "ll", clampedValue, owner);
@@ -356,7 +356,7 @@ long WS_SLIDER::ProcessMessage(LPBYTE pData)
 
         case 0x38A:
             m_notifyId = cursor.words[0];
-            m_owner = cursor.pointers[1];
+            m_notifyOwner = cursor.pointers[1];
             return 0;
 
         case 0x38E:

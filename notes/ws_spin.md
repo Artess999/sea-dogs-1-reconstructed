@@ -86,7 +86,10 @@ stubs and the base destructor. Two module translation units (`0x0b/8447` x2):
   `+0xBC` normalised `RECT_F`, `+0xCC` scratch dword, `+0xD4` ready, `+0xD8`/
   `+0xDC` screen width/height from `v29`, `+0xE0` texture (`-1`), `+0xE4`
   screen-space `RECT_F`, `+0xF8` owner id (`-1`), `+0xFC` `m_FC2`
-  (**never assigned** by the module), `+0x100` owner VAPI pointer.
+  (**never assigned** by the module), `+0x100` `m_notifyOwner` VAPI pointer.
+  The `+0x10..+0x83` prefix uses the canonical entity base fields
+  (`m_handle`..`pad_080`, with `m_owner` at `+0x50`); `m_visible` occupies
+  `+0x0C` and the local `m_flags` stays at `+0xB8`.
 - **CreateEntity** stores the derived vptr and `m_texture = m_FC = -1`.
   **Init** mirrors the reference scheduling: `m_visible=1`, `v29(&m_screenW)`,
   `g_height = (float)m_screenW * 0.00125f`, clears ready/edit/owner/value/min/
@@ -107,7 +110,7 @@ stubs and the base destructor. Two module translation units (`0x0b/8447` x2):
   char *bytes`) initialized from `&message->reserved`, and hoists
   `id = msg.id - 16` before the switch; cases:
   - `0x0D`: value, optional min if `id > 4`, optional max if `id > 8`, clamp,
-    notify `0x38D "ll"` with `(m_value, m_owner)` through `m_api`.
+    notify `0x38D "ll"` with `(m_value, m_notifyOwner)` through `m_api`.
   - `0x387`: `m_CC=0`, copies the argument rect to normalised `m_rect` and to
     `m_screenRect`, scales the latter by screen width/height, calls `Layout`,
     sets ready.
@@ -128,8 +131,8 @@ stubs and the base destructor. Two module translation units (`0x0b/8447` x2):
    `WS_SPIN_MESSAGE_CURSOR` union restores the payload walk; `break;` in the
    `0x0D` and `0x38D` notification cases makes the compiler keep the shared
    tail in the later `0x38D` block as in the reference; and evaluating the
-   `0x38B` length before the `m_edit`/`m_owner` tests via
-   `if ((len = (long)cursor.string->length, (long)m_edit > 0 && m_owner))`
+   `0x38B` length before the `m_edit`/`m_notifyOwner` tests via
+   `if ((len = (long)cursor.string->length, (long)m_edit > 0 && m_notifyOwner))`
    gives the reference `edi` length / `ebx` owner vtable / `eax` text-pointer
    roles. The whole row is raw 100.00.
 2. **Rich/section residue.** The module objects match (`0x0b/8447` x2 and

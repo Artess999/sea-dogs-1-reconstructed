@@ -273,11 +273,11 @@ void TWN_TRADE::GenerateGoods(int elapsedDays, int lastYear, int lastMonth, int 
 
             int goodClass;
             sscanf(goodsIdf.FindField(goodIndex, g_strClass_7), g_strFormatInt_71, &goodClass);
-            sscanf(goodsIdf.FindField(goodIndex, g_strType_5), g_strFormatInt_72, &m_goods[goodIndex].type);
-            sscanf(goodsIdf.FindField(goodIndex, g_strParams_2), g_strFormatInt5_3, &m_goods[goodIndex].params[0],
-                   &m_goods[goodIndex].params[1], &m_goods[goodIndex].params[2], &m_goods[goodIndex].params[3],
-                   &m_goods[goodIndex].params[4]);
-            sscanf(goodsIdf.FindField(goodIndex, g_strWeight_3), g_strFormatInt_73, &m_goods[goodIndex].weight);
+            sscanf(goodsIdf.FindField(goodIndex, g_strType_5), g_strFormatInt_72, &m_goods[goodIndex].m_type);
+            sscanf(goodsIdf.FindField(goodIndex, g_strParams_2), g_strFormatInt5_3, &m_goods[goodIndex].m_params[0],
+                   &m_goods[goodIndex].m_params[1], &m_goods[goodIndex].m_params[2], &m_goods[goodIndex].m_params[3],
+                   &m_goods[goodIndex].m_params[4]);
+            sscanf(goodsIdf.FindField(goodIndex, g_strWeight_3), g_strFormatInt_73, &m_goods[goodIndex].m_weight);
 
             int foundPlus = 0;
             int foundMinus = 0;
@@ -308,9 +308,9 @@ void TWN_TRADE::GenerateGoods(int elapsedDays, int lastYear, int lastMonth, int 
                 }
             }
 
-            TWN_ReadFile(Buffer, m_goods[goodIndex].description, 0x200);
+            TWN_ReadFile(Buffer, m_goods[goodIndex].m_description, 0x200);
             sprintf(Buffer, g_strResourceTextsGoodsGoodsNme, TradeGameLanguage(), filename);
-            TWN_ReadFile(Buffer, m_goods[goodIndex].name, 0x40);
+            TWN_ReadFile(Buffer, m_goods[goodIndex].m_name, 0x40);
 
             int price;
             sscanf(goodsIdf.FindField(goodIndex, g_strPrice_2), g_strFormatInt_74, &price);
@@ -344,15 +344,15 @@ void TWN_TRADE::GenerateGoods(int elapsedDays, int lastYear, int lastMonth, int 
             int day = lastDay;
             int month = lastMonth;
             int quantity = baseQuantity;
-            if (m_goods[goodIndex].type == 1)
+            if (m_goods[goodIndex].m_type == 1)
                 quantity = 30 * baseQuantity;
-            if (m_goods[goodIndex].type == 3)
+            if (m_goods[goodIndex].m_type == 3)
                 quantity = 5 * baseQuantity;
-            int baseStock = quantity / m_goods[goodIndex].weight;
+            int baseStock = quantity / m_goods[goodIndex].m_weight;
 
             TWN_TRADE_REGION_VIEW *region = TradeRegionStock();
-            m_goods[goodIndex].buyPrice = region->stockA[goodIndex];
-            m_goods[goodIndex].sellPrice = region->stockB[goodIndex];
+            m_goods[goodIndex].m_buyPrice = region->stockA[goodIndex];
+            m_goods[goodIndex].m_sellPrice = region->stockB[goodIndex];
 
             if (elapsedDays > 0)
             {
@@ -360,12 +360,12 @@ void TWN_TRADE::GenerateGoods(int elapsedDays, int lastYear, int lastMonth, int 
                 {
                     if (day == 1 || day == 15 || !TradeRegionStock()->stockA[goodIndex])
                     {
-                        m_goods[goodIndex].buyPrice = static_cast<int>(priceFactor);
-                        m_goods[goodIndex].sellPrice =
-                            static_cast<int>(static_cast<float>(m_goods[goodIndex].buyPrice)
+                        m_goods[goodIndex].m_buyPrice = static_cast<int>(priceFactor);
+                        m_goods[goodIndex].m_sellPrice =
+                            static_cast<int>(static_cast<float>(m_goods[goodIndex].m_buyPrice)
                                              / (static_cast<float>(rand() % 10) * 0.04f + 1.4f));
-                        signed char buyByte = static_cast<signed char>(m_goods[goodIndex].buyPrice);
-                        signed char sellByte = static_cast<signed char>(m_goods[goodIndex].sellPrice);
+                        signed char buyByte = static_cast<signed char>(m_goods[goodIndex].m_buyPrice);
+                        signed char sellByte = static_cast<signed char>(m_goods[goodIndex].m_sellPrice);
                         TradeRegionStock()->stockB[goodIndex] = sellByte;
                         TradeRegionStock()->stockA[goodIndex] = buyByte;
                     }
@@ -397,31 +397,31 @@ void TWN_TRADE::GenerateGoods(int elapsedDays, int lastYear, int lastMonth, int 
                 *stockPtr = static_cast<unsigned short>(baseStock - rand() % (baseStock / 3 + 1));
             }
 
-            int buy = m_goods[goodIndex].buyPrice;
+            int buy = m_goods[goodIndex].m_buyPrice;
             float priceDelta = static_cast<float>(static_cast<int>(g_priceModifier + g_tradeSkillBonus));
-            m_goods[goodIndex].buyPrice =
+            m_goods[goodIndex].m_buyPrice =
                 static_cast<int>(static_cast<float>(buy) - static_cast<float>(price - buy) * priceDelta * 0.01f);
-            m_goods[goodIndex].sellPrice = static_cast<int>(
-                static_cast<float>(m_goods[goodIndex].buyPrice - m_goods[goodIndex].sellPrice) * priceDelta * 0.01f
-                + static_cast<float>(m_goods[goodIndex].sellPrice));
+            m_goods[goodIndex].m_sellPrice = static_cast<int>(
+                static_cast<float>(m_goods[goodIndex].m_buyPrice - m_goods[goodIndex].m_sellPrice) * priceDelta * 0.01f
+                + static_cast<float>(m_goods[goodIndex].m_sellPrice));
 
-            if (m_goods[goodIndex].buyPrice < 1)
-                m_goods[goodIndex].buyPrice = 1;
-            if (m_goods[goodIndex].sellPrice <= 1)
-                m_goods[goodIndex].sellPrice = 1;
-            if (m_goods[goodIndex].sellPrice > m_goods[goodIndex].buyPrice)
-                m_goods[goodIndex].sellPrice = m_goods[goodIndex].buyPrice;
-            if (m_goods[goodIndex].buyPrice == m_goods[goodIndex].sellPrice)
-                m_goods[goodIndex].sellPrice -= rand() % 2;
-            if (m_goods[goodIndex].sellPrice <= 1)
-                m_goods[goodIndex].sellPrice = 1;
+            if (m_goods[goodIndex].m_buyPrice < 1)
+                m_goods[goodIndex].m_buyPrice = 1;
+            if (m_goods[goodIndex].m_sellPrice <= 1)
+                m_goods[goodIndex].m_sellPrice = 1;
+            if (m_goods[goodIndex].m_sellPrice > m_goods[goodIndex].m_buyPrice)
+                m_goods[goodIndex].m_sellPrice = m_goods[goodIndex].m_buyPrice;
+            if (m_goods[goodIndex].m_buyPrice == m_goods[goodIndex].m_sellPrice)
+                m_goods[goodIndex].m_sellPrice -= rand() % 2;
+            if (m_goods[goodIndex].m_sellPrice <= 1)
+                m_goods[goodIndex].m_sellPrice = 1;
 
-            m_goods[goodIndex].state = 0;
+            m_goods[goodIndex].m_state = 0;
             if (foundPlus)
-                m_goods[goodIndex].state = 1;
+                m_goods[goodIndex].m_state = 1;
             if (foundMinus)
-                m_goods[goodIndex].state = 2;
-            m_goods[goodIndex].image = TWN_LoadImage(ImageName, g_emptyGoodsPrefix);
+                m_goods[goodIndex].m_state = 2;
+            m_goods[goodIndex].m_image = TWN_LoadImage(ImageName, g_emptyGoodsPrefix);
 
             ++goodIndex;
         }
@@ -526,16 +526,16 @@ void TWN_TRADE::BuildGoodsOverlay()
     {
         int y = height * i;
         TWN_DrawText(g_townFont, faceName, fontSize + 2, m_goodsSurface, m_pShipPrice, y, 2, 1,
-                     m_editShipTovars->m_color, g_strFormatInt_75, m_goods[i].sellPrice);
+                     m_editShipTovars->m_color, g_strFormatInt_75, m_goods[i].m_sellPrice);
         TWN_DrawText(g_townFont, faceName, fontSize + 2, m_goodsSurface, m_pShipOnBoard, y, 2, 1,
                      m_editShipTovars->m_color, g_strFormatInt_76, TradeSelectedShip()->m_ship.m_goods[i]);
         TWN_DrawText(g_townFont, faceName, fontSize + 2, m_goodsSurface, m_pShopStore, y, 2, 1,
                      m_editShipTovars->m_color, g_strFormatInt_77, static_cast<int>(TradeRegionStock()->stock[i]));
         TWN_DrawText(g_townFont, faceName, fontSize + 2, m_goodsSurface, m_pShopBuyPrice, y, 2, 1,
-                     m_editShipTovars->m_color, g_strFormatInt_78, m_goods[i].buyPrice);
+                     m_editShipTovars->m_color, g_strFormatInt_78, m_goods[i].m_buyPrice);
     }
 
-    m_editDesc->SetText(m_goods[m_selectedRow].description);
+    m_editDesc->SetText(m_goods[m_selectedRow].m_description);
     g_townFont->m_hasAvg = 0;
 }
 
@@ -586,20 +586,21 @@ int TWN_TRADE::CalcShipWeight()
     int count = m_goodsCount2;
     if (count > 0)
     {
-        TWN_TRADE_GOOD *goods = m_goods;
+        GAME_GOODS *goods = m_goods;
         for (int i = 0; i < count; ++i)
         {
-            if (goods[i].type != 1)
-                total = goods[i].weight * TradeSelectedShip()->m_ship.m_goods[i] + total;
+            if (goods[i].m_type != 1)
+                total = goods[i].m_weight * TradeSelectedShip()->m_ship.m_goods[i] + total;
             else
                 total = static_cast<int>(
-                    static_cast<float>(goods[i].weight) * TradeSelectedShip()->m_ship.m_goods[i] * 0.05f + total);
+                    static_cast<float>(goods[i].m_weight) * TradeSelectedShip()->m_ship.m_goods[i] * 0.05f + total);
         }
     }
-    if (m_goods[m_selectedRow].type != 1)
-        total = m_quantity * m_goods[m_selectedRow].weight * sign + total;
+    if (m_goods[m_selectedRow].m_type != 1)
+        total = m_quantity * m_goods[m_selectedRow].m_weight * sign + total;
     else
-        total = static_cast<int>(static_cast<float>(m_quantity) * m_goods[m_selectedRow].weight * sign * 0.05f + total);
+        total =
+            static_cast<int>(static_cast<float>(m_quantity) * m_goods[m_selectedRow].m_weight * sign * 0.05f + total);
     return total;
 }
 
@@ -638,10 +639,10 @@ void TWN_TRADE::DrawGoodsRows()
                                  ? reinterpret_cast<UI_TEXT_PANEL_STATE *>(m_editShipTovars)->shadowColor
                                  : m_editShipTovars->m_color;
             TWN_DrawText(g_townFont, faceName, fontSize, m_screenSurface, m_pShipTovarName, y, 0, 1, color,
-                         m_goods[row].name);
-            if (m_goods[row].state)
+                         m_goods[row].m_name);
+            if (m_goods[row].m_state)
             {
-                const char *label = (m_goods[row].state == 1) ? m_exportLabel : m_importLabel;
+                const char *label = (m_goods[row].m_state == 1) ? m_exportLabel : m_importLabel;
                 TWN_DrawText(g_townFont, faceName, fontSize, m_screenSurface, m_pShopBalance, y, 2, 1,
                              m_editShipTovars->m_color, g_strFormatStr_18, label);
             }
@@ -649,7 +650,7 @@ void TWN_TRADE::DrawGoodsRows()
     }
     if (m_goodsCount2 > 0)
     {
-        TWN_BlitRectOffset(m_screenSurface, m_goods[m_selectedRow].image, &m_rectTovar, 0, 0, 0);
+        TWN_BlitRectOffset(m_screenSurface, m_goods[m_selectedRow].m_image, &m_rectTovar, 0, 0, 0);
     }
     m_redraw = 1;
 }
@@ -871,9 +872,9 @@ void TWN_TRADE::ResetTradeMode(int active)
     m_totalSum = 0;
     m_quantity = 0;
     if (m_tradeMode == 1)
-        m_unitPrice = m_goods[m_selectedRow].sellPrice;
+        m_unitPrice = m_goods[m_selectedRow].m_sellPrice;
     if (m_tradeMode == 0)
-        m_unitPrice = -m_goods[m_selectedRow].buyPrice;
+        m_unitPrice = -m_goods[m_selectedRow].m_buyPrice;
 
     strcpy(static_cast<CButton *>(m_slotSell.widget)->m_title, (m_tradeMode == 1) ? g_strMoney : g_strClick);
     strcpy(static_cast<CButton *>(m_slotBuy.widget)->m_title, (m_tradeMode == 0) ? g_strMoney_2 : g_strClick_2);
@@ -884,7 +885,7 @@ void TWN_TRADE::ResetTradeMode(int active)
 void TWN_TRADE::ChangeQuantity(int delta)
 {
     int scaled = (GetAsyncKeyState(VK_SHIFT) < 0) ? 10 * delta : delta;
-    int step = (m_goods[m_selectedRow].type == 1) ? 20 * scaled : scaled;
+    int step = (m_goods[m_selectedRow].m_type == 1) ? 20 * scaled : scaled;
     m_quantity += step;
     if (m_quantity < 0)
         m_quantity = 0;
@@ -906,12 +907,12 @@ void TWN_TRADE::ChangeQuantity(int delta)
         {
             if (weight <= g_worldData->m_ships[g_shipIndex].m_capacity)
                 break;
-            m_quantity -= (m_goods[m_selectedRow].type == 1) ? 20 : 1;
+            m_quantity -= (m_goods[m_selectedRow].m_type == 1) ? 20 : 1;
             weight = CalcShipWeight();
         }
 
         float qtyFactor = static_cast<float>(m_quantity);
-        if (m_goods[m_selectedRow].type == 1)
+        if (m_goods[m_selectedRow].m_type == 1)
             qtyFactor *= 0.05f;
         int total = static_cast<int>(m_unitPrice * qtyFactor);
         m_totalSum = total;
@@ -919,9 +920,9 @@ void TWN_TRADE::ChangeQuantity(int delta)
         int gold = *TradeGoldPtr();
         while (gold + total <= 0 && m_quantity > 0)
         {
-            m_quantity -= (m_goods[m_selectedRow].type == 1) ? 20 : 1;
-            qtyFactor = (m_goods[m_selectedRow].type == 1) ? static_cast<float>(m_quantity) * 0.05f
-                                                           : static_cast<float>(m_quantity);
+            m_quantity -= (m_goods[m_selectedRow].m_type == 1) ? 20 : 1;
+            qtyFactor = (m_goods[m_selectedRow].m_type == 1) ? static_cast<float>(m_quantity) * 0.05f
+                                                             : static_cast<float>(m_quantity);
             m_totalSum = static_cast<int>(m_unitPrice * qtyFactor);
             total = m_totalSum;
         }
@@ -930,7 +931,7 @@ void TWN_TRADE::ChangeQuantity(int delta)
     if (m_quantity < 0)
         m_quantity = 0;
     float finalFactor = static_cast<float>(m_quantity);
-    if (m_goods[m_selectedRow].type == 1)
+    if (m_goods[m_selectedRow].m_type == 1)
         finalFactor *= 0.05f;
     m_totalSum = static_cast<int>(m_unitPrice * finalFactor);
     DrawTradeInfo();
@@ -944,10 +945,10 @@ int TWN_TRADE::SelectGoodsRow(int row)
         return m_tradeMode;
     m_selectedRow = row;
     m_refresh = 1;
-    m_editDesc->SetText(m_goods[row].description);
+    m_editDesc->SetText(m_goods[row].m_description);
     char Buffer[256];
-    sprintf(Buffer, m_tradeText[m_goods[row].type], m_goods[row].params[0], m_goods[row].params[1],
-            m_goods[row].params[2], m_goods[row].params[3], m_goods[row].params[4]);
+    sprintf(Buffer, m_tradeText[m_goods[row].m_type], m_goods[row].m_params[0], m_goods[row].m_params[1],
+            m_goods[row].m_params[2], m_goods[row].m_params[3], m_goods[row].m_params[4]);
     m_editChars->SetText(Buffer);
     m_redraw = 1;
 }

@@ -58,7 +58,11 @@
   (`VAPI`, `VAPI_DISPATCH_TABLE`); cdecl dispatch calls go through the shared
   `VAPI_SEND_COMMAND_OF` / `VAPI_SEND_MESSAGE_OF` /
   `VAPI_SEND_EVENT_FOR_REPLY_OF` macros (`Send_Command` at `+0xB4`,
-  `Send_Message` at `+0xB8`, `Send_Event_For_Reply` at `+0xBC`). `VAPI`
+  `Send_Message` at `+0xB8`, `Send_Event_For_Reply` at `+0xBC`).
+  `VAPI_DISPATCH_TABLE::unk_00[0xB4/4]` is the intentional untyped prefix of
+  the engine dispatch table (those slots are reached through the `VAPI`
+  virtual interface; only the three cdecl entries at `+0xB4..+0xBC` are
+  called directly by module dispatch code). `VAPI`
   provides `FindEntityByName` as an ordinary thiscall method and
   `GetSelectedEntityId()` at `+0x108`. Also: typed
   `LOG *dword_1002050C`, named `CORE_SCRIPT` record fields

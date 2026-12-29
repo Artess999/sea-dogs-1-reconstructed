@@ -76,6 +76,11 @@ A single-line edit box, object **0x1100**, two translation units
 (`RECT_F.cpp` carries `IsInside` and `Floor`; both are members the vertical
 controls keep in `d_types.h` but this module defines out of line).
 
+- The `+0x10..+0x27` and `+0x2C..+0x83` spans use the canonical entity base
+  fields (`m_handle`..`unk_24`, then `m_type` at `+0x28`, then `pad_02C`..
+  `pad_080` with `m_owner` at `+0x50`); `m_visible` occupies `+0x0C`. The
+  later edit-focus flag and owner-message handle are `m_editActive` (+0x10A4)
+  and `m_notifyHandle` (+0x10FC); the local `m_flags` stays at `+0x10B0`.
 - `char m_text[0x1000]` at `+0x8c`; `m_scroll` (+0x108c) and `m_cursor`
   (+0x1090) index into it, `m_limit` (+0x109c) defaults to 0x1000 and is set by
   message `0x0D`. `AdjustScroll` slides `m_scroll` right until the text from
@@ -94,12 +99,12 @@ controls keep in `d_types.h` but this module defines out of line).
   then the caret as the string `"|"` measured from a copy of
   `m_text[m_scroll..m_cursor)`. A local `blink` is initialized from
   `m_caretOn`, updated with `(timeGetTime() % 500) > 250` under `if
-  (m_active)`, copied back to `m_caretOn`, and guards the caret draw with
-  `blink && m_active && m_inside`.
+  (m_editActive)`, copied back to `m_caretOn`, and guards the caret draw with
+  `blink && m_editActive && m_inside`.
 - `ProcessMessage` answers `0x0D`, `0x385`, `0x387`, `0x388`, `0x389`, `0x38A`,
   `0x38B`, `0x38C`, `0x390` (returns the buffer address), `0x398`, `0x399`
   (float scale, event `"f"`) and `0x39A`. `0x385` also stores
-  `m_active = (flags >> 11) & 1`.
+  `m_editActive = (flags >> 11) & 1`.
 - `f5` takes the key/character from **wparam** (`KeyPress(wparam)`,
   `InsertChar(wparam)`), not lparam, and `0x201` stores
   `m_inside = m_rect.IsInside(pt.x, pt.y)`. `m_10c8` gates the mouse/keyboard
@@ -107,7 +112,7 @@ controls keep in `d_types.h` but this module defines out of line).
 - `KeyPress` switch: the emitted body order is delete, left, right, up/down,
   enter, home, end, backspace — declaring the cases in that order was needed
   to match (the index table stays sorted by key). Enter sends `0x393` with the
-  text and length+1 to `m_handle`; the arrows strip the select-all flag and
+  text and length+1 to `m_notifyHandle`; the arrows strip the select-all flag and
   call `AdjustScroll`.
 - `InsertChar` accepts `0x20..0x7E` and `0xC0..0xFF`, or only digits in input
   mode 2, and shifts the tail with an explicit byte loop when the caret is not
@@ -117,17 +122,17 @@ controls keep in `d_types.h` but this module defines out of line).
 
 1. **`Realize` 0.9833.** Frame (`0x218`), slots, statements and every
    instruction except four match the reference. The reference blink block is
-   the un-nested pair `if (m_active) m_caretOn = ...;` followed by
-   `if (m_caretOn && m_active && m_inside) ...`; with a plain member store that
+   the un-nested pair `if (m_editActive) m_caretOn = ...;` followed by
+   `if (m_caretOn && m_editActive && m_inside) ...`; with a plain member store that
    source compiles at 86.11 (the `cvt.i32(cmp.gt)` result is coloured `ecx`
    instead of `eax` and the caret block swaps `ecx`/`edx`/`eax`). Keeping the
    blink state in a named local (`long blink = m_caretOn;`, updated under
-   `if (m_active)`, then `m_caretOn = blink;`, condition `blink && ...`)
+   `if (m_editActive)`, then `m_caretOn = blink;`, condition `blink && ...`)
    recovers the reference `eax` colouring for the blink and the whole caret
    block, raising it to 98.33. Only four rows differ: the compiler loads
    `blink` from `m_caretOn` before the branch and keeps it in `eax` across the
-   join (`mov ecx,[m_active]; mov eax,[m_caretOn]; test ecx,ecx`) instead of
-   reloading `m_caretOn` after the join (`mov eax,[m_active]; test eax,eax;
+   join (`mov ecx,[m_editActive]; mov eax,[m_caretOn]; test ecx,ecx`) instead of
+   reloading `m_caretOn` after the join (`mov eax,[m_editActive]; test eax,eax;
    je ...; ... mov eax,[m_caretOn]; test ...`). Compiler evidence:
    `c2/lower/lower_select_sbb.c` materialises the unsigned `> 250` comparison
    through `sbb`/`neg` and ties the result temp; giving that temp a second use

@@ -105,7 +105,8 @@ end like the reference, leaving `eax` from the final `SetText` call).
   are plain thiscall members (`ecx=ship`, stack arg, `retn 4`); a `__fastcall`
   member would move the argument to `edx` and is wrong.
 - `TWN_TRADE` has 21 `TWN_UI_FORMAT` slots at +0x60.. and 64 title slots
-  at +0x22D0; `m_goods[32]` starts +0xA570 (stride 0x288); `m_ui2d` +0x10214;
+  at +0x22D0; `m_goods[32]` starts +0xA570 (stride 0x288, canonical
+  `GAME_GOODS`); `m_ui2d` +0x10214;
   `m_goodsSurface` +0xA168. `TWN_SHIPYARD` has `m_ui2d` +0x17498; its
   17 button slots start +0x9B6C, 64 title descriptions +0xBA3C, stat
   descriptors +0x14018.
@@ -1801,7 +1802,7 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   m_totalSum <= 0`, then clamps/recomputes once more, calls `DrawTradeInfo()`
   and sets `m_refresh = 1`.
 - Source-shape fixes that restored the reference codegen:
-  - Removed the cached `row` / `TWN_TRADE_GOOD *good` locals and accessed
+  - Removed the cached `row` / `GAME_GOODS *good` locals and accessed
     `m_goods[m_selectedRow]` directly, so C2 forms the `&type` pointer in
     `edi`, reuses `edi` for the ship-index capacity temporary in the weight loop,
     and reloads `m_selectedRow` only where the reference does.
@@ -2430,7 +2431,7 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   loop: VC6 sorts commutative operands by packed expression cost/hash, and with
   direct `m_goods[i]` indexing it emitted cargo (`[edi]`) into `ecx`/`fild`
   and weight (`[esi]`) as the memory operand. Introducing the local alias
-  `TWN_TRADE_GOOD *goods = m_goods;` for the loop changes the operand rank
+  `GAME_GOODS *goods = m_goods;` for the loop changes the operand rank
   without altering the schedule, producing `mov ecx,[esi]; imul ecx,[edi]` and
   `fild [esi]; fimul [edi]` exactly.
 - `TWN_TRADE::CalcShipWeight` is now **100.00%** (raw matching 100.00%, zero
@@ -2616,3 +2617,15 @@ rows (210/210 implemented, Accuracy/Progress 99.93%, `.text` parity `0x1854a`
 bytes on both sides, `datacmp` 862 variables / 0 issues) are unchanged against
 the pre-pass baseline (the function row keeps its exact matching with the
 renamed symbol).
+
+## Shared goods record
+
+`TWN_TRADE_GOOD` (`TOWN/trade.h`) was removed; `TWN_TRADE::m_goods[32]` is the
+canonical `COMMON_H/game_data.h` `GAME_GOODS[32]` (stride `0x288`, start
+`+0xA570`), and `TOWN/trade.cpp` / `trade_callbacks.cpp` access the canonical
+`m_name`/`m_sellPrice`/`m_buyPrice`/`m_state`/`m_description`/`m_params`/
+`m_weight`/`m_type`/`m_image` fields (including the `CalcShipWeight` local
+`GAME_GOODS *goods = m_goods;` alias). `TWN_TRADE` stays `0x10218` bytes; all
+220 report rows and diffs match baseline (210/210 implemented, Accuracy/
+Progress 99.93%, `datacmp` 862 variables / 0 issues, `.text` parity `0x1854a`
+bytes on both sides).

@@ -4,17 +4,9 @@
 #include "STATUS.h"
 
 // One row of the goods table loaded from RESOURCE\WORLDS\goods.idf (0x28C bytes).
-struct STATUS_GOODS_ENTRY
+struct STATUS_GOODS_ENTRY : public GAME_GOODS
 {
-    char m_name[0x40];   // +0x000 (loaded from GOODS\GOODS\<file>.nme)
-    byte unk_40[0x14];   // +0x040
-    char m_text[0x200];  // +0x054 (loaded from GOODS\GOODS\<file>.txt)
-    int m_params[5];     // +0x254
-    byte unk_268[0x14];  // +0x268
-    int m_weight;        // +0x27C
-    int m_type;          // +0x280
-    int m_texture;       // +0x284
-    int unk_288;         // +0x288
+    int unk_288;  // +0x288
 };
 
 // ---------------------------------------------------------------------------

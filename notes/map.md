@@ -2280,6 +2280,12 @@ folded empty-body symbol naming. Key groups:
   reference addresses `0x10020778`/`0x10020810` to resolve CRT initializer
   references; datacmp matches both (667 variables, 0 issues). 
 
+- `MAP_SECTOR_INFO` (`MAP/10_cmainmap3.cpp`) keeps `int unk_04[3]` at
+  `+0x04..+0x0F`: `StartNewSector` writes/reads only `cell` (`+0x00`),
+  `dispatchResult` (`+0x10`), `name` (`+0x14`, sent as the 0x48-byte `0x1F40`
+  payload), `type` (`+0x54`) and `sectorCell` (`+0x58`). The reference
+  (`0x100048B0`) never accesses the three slots (`var_168`/`var_164`/`var_160`),
+  so they remain reserved/unwritten padding.
 
 Naming recheck in `CMainMap::ProcessButtonYes` (2026-12-21): `m_repairCost`
 was a naming-audit error. `mapparam.ini` messages 6 and 32 (`Mapparammessage6`

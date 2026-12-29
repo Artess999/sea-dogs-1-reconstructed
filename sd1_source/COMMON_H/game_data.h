@@ -97,4 +97,26 @@ struct GAME_ISLAND
     int unk_118;             // +0x118
 };  // size 0x11C
 
+struct GAME_GOODS
+{
+    char m_name[0x40];  // +0x000
+    int m_sellPrice;    // +0x040
+    int m_buyPrice;     // +0x044
+    int m_unk_48;       // +0x048
+
+    union
+    {
+        int m_state;      // +0x04C TOWN trade state (0 none, 1 export, 2 import)
+        int m_classMask;  // +0x04C RANSACK class/nation mask
+    };
+
+    int m_unk_50;               // +0x050
+    char m_description[0x200];  // +0x054
+    int m_params[5];            // +0x254
+    int m_unk_268[5];           // +0x268
+    int m_weight;               // +0x27C
+    int m_type;                 // +0x280
+    int m_image;                // +0x284
+};  // size 0x288
+
 #endif

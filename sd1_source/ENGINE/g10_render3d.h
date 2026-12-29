@@ -15,6 +15,7 @@
 struct G04_TRACK;
 struct G04_ANIM_SET;
 struct G10_LAYER_NODE;
+class PLAYER;
 class ENGINE_LIGHT_ITEM;
 class ENGINE_LIGHT_CACHE;
 class LAYER;
@@ -104,16 +105,21 @@ struct G10_LAYER_NODE_FIELDS
     int group;         // +0x28
     dword unk_2C;      // +0x2C
     dword unk_30;      // +0x30
-    dword unk_34[4];   // +0x34 .. +0x43
-    int firstChild;    // +0x44
-    int prevSibling;   // +0x48
-    int nextSibling;   // +0x4C
-    dword unk_50[13];  // +0x50 .. +0x83
+    long m_linkId;     // +0x34
+    byte pad_038[0x08];     // +0x38 .. +0x3F
+    dword m_categoryFlags;  // +0x40
+    int firstChild;         // +0x44
+    int prevSibling;        // +0x48
+    int nextSibling;        // +0x4C
+    PLAYER *m_owner;        // +0x50
+    byte pad_054[0x28];     // +0x54 .. +0x7B
+    dword unk_7C;           // +0x7C
+    byte pad_080[0x04];     // +0x80 .. +0x83
 };
 
 struct G10_LAYER_NODE
 {
-    dword unk_00;  // +0x00
+    void *m_vtable;  // +0x00
 
     union
     {
@@ -123,9 +129,13 @@ struct G10_LAYER_NODE
 
     GAME_MATRIX matrix;     // +0x84 .. +0xC3 (row-major)
     GAME_MATRIX oldMatrix;  // +0xC4 .. +0x103 (snapshot of matrix)
-    dword unk_104[12];      // +0x104 .. +0x133
+    GAME_VECTOR m_angles;   // +0x104 .. +0x10F
+    CVECTOR m_boundsA;      // +0x110 .. +0x11B
+    CVECTOR m_boundsB;      // +0x11C .. +0x127
+    CVECTOR unk_128;        // +0x128 .. +0x133
     float radius;           // +0x134
-    byte unk_138[8];        // +0x138 .. +0x13F
+    dword unk_138;          // +0x138
+    dword unk_13C;          // +0x13C
 };
 
 // ---------------------------------------------------------------------------

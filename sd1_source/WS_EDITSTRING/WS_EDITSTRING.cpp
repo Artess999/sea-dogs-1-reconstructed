@@ -47,7 +47,7 @@ BOOL WS_EDITSTRING::Init(void *api)
     m_ready = 0;
     m_enabled = 1;
     unk_10DC = -1;
-    m_handle = 0;
+    m_notifyHandle = 0;
     m_font = 1;
 
     g_rowHeight = (float)m_size[0] * 0.00125f;
@@ -56,7 +56,7 @@ BOOL WS_EDITSTRING::Init(void *api)
     m_scroll = 0;
     m_allSelected = 0;
     m_inside = 0;
-    m_active = 0;
+    m_editActive = 0;
     m_inputMode = 0;
 
     memset(m_text, 0, sizeof(m_text));
@@ -116,7 +116,7 @@ long WS_EDITSTRING::Realize(dword, long)
     drawRect.Floor();
     m_api->SetFontClipRect(drawRect, 0);
 
-    if (!m_active && (m_flags & 0x2000))
+    if (!m_editActive && (m_flags & 0x2000))
     {
         float frameWidth = drawRect.right - drawRect.left;
         long textWidth = (long)m_api->MeasureText(0, m_text);
@@ -131,13 +131,13 @@ long WS_EDITSTRING::Realize(dword, long)
 
     long blink = m_caretOn;
 
-    if (m_active)
+    if (m_editActive)
     {
         blink = (timeGetTime() % 500) > 250;
         m_caretOn = blink;
     }
 
-    if (blink && m_active && m_inside)
+    if (blink && m_editActive && m_inside)
     {
         char visibleText[0x200];
 
@@ -207,7 +207,7 @@ long WS_EDITSTRING::ProcessMessage(LPBYTE pData)
         case 0x385:
             m_flags = *cursor.words;
             (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, (dword)m_bg, m_id, "l", m_flags);
-            m_active = (m_flags >> 11) & 1;
+            m_editActive = (m_flags >> 11) & 1;
             Layout();
             return 0;
 
@@ -248,7 +248,7 @@ long WS_EDITSTRING::ProcessMessage(LPBYTE pData)
 
         case 0x38A:
             m_target = cursor.words[0];
-            m_handle = cursor.pointers[1];
+            m_notifyHandle = cursor.pointers[1];
             return 0;
 
         case 0x38B:
@@ -429,8 +429,9 @@ void WS_EDITSTRING::KeyPress(dword key)
             break;
 
         case VK_RETURN:
-            if (m_handle)
-                (VAPI_SEND_MESSAGE_OF(m_handle))(m_handle, 0x393, m_target, m_id, "s", strlen(m_text) + 1, m_text);
+            if (m_notifyHandle)
+                (VAPI_SEND_MESSAGE_OF(m_notifyHandle))(m_notifyHandle, 0x393, m_target, m_id, "s", strlen(m_text) + 1,
+                                                       m_text);
             break;
 
         case VK_HOME:
@@ -496,7 +497,7 @@ long WS_EDITSTRING::ProcessMessage(dword msg, dword wparam, dword lparam)
     switch (msg)
     {
         case WM_KEYDOWN:
-            if (m_active && m_inside)
+            if (m_editActive && m_inside)
             {
                 KeyPress(wparam);
                 m_caretOn = 1;
@@ -504,7 +505,7 @@ long WS_EDITSTRING::ProcessMessage(dword msg, dword wparam, dword lparam)
             break;
 
         case WM_CHAR:
-            if (m_active && m_inside)
+            if (m_editActive && m_inside)
             {
                 InsertChar(wparam);
                 m_caretOn = 1;

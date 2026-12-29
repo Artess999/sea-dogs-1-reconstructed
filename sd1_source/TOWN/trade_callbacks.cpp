@@ -28,14 +28,14 @@ void __fastcall TwnTradeButtonNotify(CButton *button, TWN_TRADE *trade)
             {
                 const char *fmt =
                     (trade->m_tradeMode == 0) ? trade->m_slotBuy.head.button.caption2 : trade->m_slotBuy.run;
-                sprintf(Buffer, fmt, trade->m_goods[trade->m_selectedRow].name);
+                sprintf(Buffer, fmt, trade->m_goods[trade->m_selectedRow].m_name);
             }
             break;
             case 1:
             {
                 const char *fmt =
                     (trade->m_tradeMode == 1) ? trade->m_slotSell.head.button.caption2 : trade->m_slotSell.run;
-                sprintf(Buffer, fmt, trade->m_goods[trade->m_selectedRow].name);
+                sprintf(Buffer, fmt, trade->m_goods[trade->m_selectedRow].m_name);
             }
             break;
         }

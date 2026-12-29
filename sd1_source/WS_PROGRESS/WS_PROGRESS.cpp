@@ -24,7 +24,7 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
         return 0;
 
     item->m_texture = INVALID_TEXTURE;
-    item->m_owner = -1;
+    item->m_notifyOwner = -1;
 
     return item;
 }
@@ -262,7 +262,7 @@ long WS_PROGRESS::ProcessMessage(LPBYTE pData)
             break;
 
         case 0x38A:
-            m_owner = cursor.words[0];
+            m_notifyOwner = cursor.words[0];
             m_user = cursor.words[1];
             break;
 

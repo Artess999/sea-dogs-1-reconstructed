@@ -69,7 +69,9 @@ and `WS_SLIDER.cpp`.
   `+0xA0` value, `+0xA4`/`+0xA8` min/max, `+0xB0` knob x, `+0xB4` drag offset,
   `+0xBC` ready, `+0xC0` flags, `+0xC4`/`+0xC8` screen width/height, `+0xCC`
   texture, `+0xD0` normalised rect, `+0xE0` fill rect, `+0xFC` FC, `+0x104`
-  child, `+0x108` owner callback.
+  child, `+0x108` `m_notifyOwner` callback. The `+0x10..+0x83` prefix uses the
+  canonical entity base fields (`m_handle`..`pad_080`, with `m_owner` at
+  `+0x50`); `m_visible` stays at `+0x0C` and the local `m_flags` at `+0xC0`.
 - **`RECT_F` field order is `{left, right, bottom, top}`** (confirmed against
   `d_types.h` and every field offset in `Draw`/`SetText`/`ProcessMessage`).
 - **`Init`** stores `api->0xEC(api->0xC8(2))` into `+0x88`, sets `m_visible=1`,

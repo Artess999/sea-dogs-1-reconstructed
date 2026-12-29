@@ -527,7 +527,7 @@ float EngineGeometry::TraceModel(int model, const float *start, const float *end
                         const dword *idCursor = idList;
                         while (1)
                         {
-                            if (object->m_id2 == handle)
+                            if (object->m_serviceId == handle)
                                 break;
                             ++idCursor;
                             handle = *idCursor;
@@ -544,7 +544,7 @@ float EngineGeometry::TraceModel(int model, const float *start, const float *end
                         const dword *idCursor = idList;
                         while (1)
                         {
-                            if (object->m_id3 == handle)
+                            if (object->m_linkId == handle)
                                 break;
                             ++idCursor;
                             handle = *idCursor;
@@ -569,7 +569,7 @@ float EngineGeometry::TraceModel(int model, const float *start, const float *end
                         const dword *idCursor = &idList[filterCount];
                         while (1)
                         {
-                            if (object->m_id2 == handle)
+                            if (object->m_serviceId == handle)
                                 break;
                             ++idCursor;
                             handle = *idCursor;
@@ -605,7 +605,7 @@ float EngineGeometry::TraceModel(int model, const float *start, const float *end
                         const dword *idCursor = &idList[filterCount];
                         while (1)
                         {
-                            if (object->m_id3 == handle)
+                            if (object->m_linkId == handle)
                                 break;
                             ++idCursor;
                             handle = *idCursor;

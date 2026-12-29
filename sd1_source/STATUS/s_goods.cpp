@@ -143,14 +143,14 @@ void CSGoods::Init()
         {
             const char *filename = idf.FindField(goodIndex, g_strFilename_6);
             sprintf(Buffer, g_strResourceTextsGoodsGoodsTxt, g_localeInfo->language, filename);
-            LoadTextFromFile(Buffer, m_goods[goodIndex].m_text, 0x200);
+            LoadTextFromFile(Buffer, m_goods[goodIndex].m_description, 0x200);
 
             sprintf(Buffer, g_strResourceTextsGoodsGoodsNme, g_localeInfo->language, filename);
             LoadTextFromFile(Buffer, m_goods[goodIndex].m_name, 0x40);
 
             char textureName[256];
             sprintf(textureName, g_strGoodsGoodsS138Tga, filename);
-            m_goods[goodIndex].m_texture = LoadCachedImage(textureName, (const char *)&g_goodsTexturePrefix);
+            m_goods[goodIndex].m_image = LoadCachedImage(textureName, (const char *)&g_goodsTexturePrefix);
 
             sscanf(idf.FindField(goodIndex, g_strType_4), g_strFormatInt_47, &m_goods[goodIndex].m_type);
             sscanf(idf.FindField(goodIndex, g_strParams_0), g_strFormatInt5_1, &m_goods[goodIndex].m_params[0],
@@ -380,7 +380,7 @@ void CSGoods::DrawTovars()
         {
             RECT iconRect;
             g_path->GetRectEx(g_strSGoods_25, g_strRectTovar, (int *)&iconRect, g_scaleXBase, g_scaleYBase);
-            BlitImage(m_canvasSurface, m_goods[m_goodIndexList[m_selectedIndex]].m_texture, &iconRect, 0, 0, 0);
+            BlitImage(m_canvasSurface, m_goods[m_goodIndexList[m_selectedIndex]].m_image, &iconRect, 0, 0, 0);
         }
         m_redraw = 1;
     }
@@ -770,7 +770,7 @@ void CSGoods::isDrawTovars()
                 sprintf(Buffer, m_templates[good->m_type], good->m_params[0], good->m_params[1], good->m_params[2],
                         good->m_params[3], good->m_params[4]);
                 m_editInvChars->SetText(Buffer);
-                m_editInvText->SetText(m_goods[m_goodIndexList[m_selectedIndex]].m_text);
+                m_editInvText->SetText(m_goods[m_goodIndexList[m_selectedIndex]].m_description);
                 m_redrawGoods = 0;
             }
         }

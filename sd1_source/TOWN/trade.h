@@ -13,23 +13,6 @@ struct TWN_TRADE_REGION_VIEW
     unsigned short stock[32];  // +0x148
 };
 
-// One trade good entry (reference stride 0x288).
-struct TWN_TRADE_GOOD
-{
-    char name[0x40];          // +0x000
-    int sellPrice;            // +0x040
-    int buyPrice;             // +0x044
-    int unk_48;               // +0x048
-    int state;                // +0x04C (0 none, 1 export, 2 import)
-    int unk_50;               // +0x050
-    char description[0x200];  // +0x054
-    int params[5];            // +0x254
-    int unk_268[5];           // +0x268
-    int weight;               // +0x27C
-    int type;                 // +0x280
-    int image;                // +0x284
-};
-
 class TWN_TRADE : public UI_WINDOW_BASE
 {
 public:
@@ -102,7 +85,7 @@ public:
     char m_exportLabel[256];     // +0xA170
     char m_importLabel[256];     // +0xA270
     char m_moneyFmt[512];        // +0xA370
-    TWN_TRADE_GOOD m_goods[32];  // +0xA570 .. +0xF66F
+    GAME_GOODS m_goods[32];      // +0xA570 .. +0xF66F
 
     int m_goodsCount;                   // +0xF670
     int m_goodsCount2;                  // +0xF674

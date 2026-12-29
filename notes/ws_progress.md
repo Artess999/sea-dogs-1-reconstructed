@@ -61,8 +61,11 @@ into the shared `Entity` ret-4 body), 4 (`f4`), 5 (`f5`) and 6
   progress fraction (`1.0f`), `+0x1A0`, `+0x1A4` ready flag, `+0x1A8` flags,
   `+0x1AC`/`+0x1B0` screen width/height (`api->0x74(&m_width)` writes both),
   `+0x1B4` texture, `+0x1B8` pixel rect, `+0x1C8` normalised fill rect,
-  `+0x1D8` (`1`), `+0x1DC`/`+0x1E0` untouched, `+0x1E4` owner (`-1`),
-  `+0x1E8`/`+0x1EC` untouched, `+0x1F0` user data.
+  `+0x1D8` (`1`), `+0x1DC`/`+0x1E0` untouched, `+0x1E4` `m_notifyOwner` (`-1`),
+  `+0x1E8`/`+0x1EC` untouched, `+0x1F0` user data. The `+0x10..+0x83` prefix
+  uses the canonical entity base fields (`m_handle`..`pad_080`, with `m_owner`
+  at `+0x50`); `m_visible` occupies `+0x0C` and the local `m_flags` stays at
+  `+0x1A8`.
 - `Init` reads `"toolbar\\white-zapolnenie.tf"` through service slot 0x18
   (`v06`) and creates `"ws_editstring"` through `api 0x8C` (`v35(name,0x40,0)`),
   then sends `0x385` with `"l"` and `0x2002` to the child.

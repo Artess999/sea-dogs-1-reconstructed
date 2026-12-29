@@ -120,8 +120,8 @@ struct GeometryObject
 {
     void *m_vtable;  // +0x00
     dword m_id;      // +0x04
-    dword m_id2;     // +0x08
-    dword m_flags;   // +0x0c
+    dword m_serviceId;  // +0x08
+    dword m_flags;      // +0x0c
 
     union
     {
@@ -136,7 +136,7 @@ struct GeometryObject
     dword unk_24;           // +0x24
     dword m_level;          // +0x28
     byte pad_02C[0x08];     // +0x2c .. +0x33
-    dword m_id3;            // +0x34
+    dword m_linkId;         // +0x34
     byte pad_038[0x08];     // +0x38 .. +0x3f
     dword m_categoryFlags;  // +0x40
     byte pad_044[0x0c];     // +0x44 .. +0x4f

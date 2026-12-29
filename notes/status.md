@@ -1123,7 +1123,7 @@ import or resource is missing.
   entry pointer computed once before the `m_redrawGoods` test, `DrawTovars`,
   the six-argument `sprintf` with `m_templates[entry->m_type]` and
   `entry->m_params[0..4]`, the `m_editInvChars` `SetText`, a second independent
-  `m_goods[m_goodIndexList[m_selectedIndex]].m_text` lookup for
+  `m_goods[m_goodIndexList[m_selectedIndex]].m_description` lookup for
   `m_editInvText`, and the final `m_redrawGoods = 0` store (plus both SEH catch
   handlers). Introducing the semantic `good` entry pointer and writing the
   second `SetText` through the fresh array lookup reproduces the reference
@@ -1904,3 +1904,17 @@ gold/reputation/skill points at `m_profile.*`, location type at
 All 241 report rows (229/229 implemented, Accuracy/Progress 99.97%, `.text`
 parity `0x1b19a` bytes on both sides, `datacmp` 1079 variables / 0 issues) are
 unchanged against the pre-pass baseline.
+
+## Shared goods record
+
+`STATUS_GOODS_ENTRY` (`STATUS/s_goods.h`) now derives from the canonical
+`COMMON_H/game_data.h` `GAME_GOODS` record (`0x288` bytes) and appends
+`unk_288` at `+0x288` (total `0x28C`). The former local `m_text`/`m_texture`
+fields are the canonical `GAME_GOODS::m_description` (`+0x054`) and
+`GAME_GOODS::m_image` (`+0x284`); `CSGoods` accesses use those names. VC6
+layout probe confirms `sizeof(STATUS_GOODS_ENTRY) == 0x28C` and the same field
+offsets. `STATUS` rebuilt with no report-row or metric regression: 229/229
+implemented, Accuracy/Progress 99.97%, `datacmp` 1079 variables / 0 issues,
+`.text` parity `0x1b19a` bytes on both sides (`STATUS::Execute` matching
+improved from 97.83% to 98.92% with the rebuilt PDB; all other rows and diffs
+match baseline).

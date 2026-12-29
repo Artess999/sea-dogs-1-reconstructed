@@ -52,7 +52,9 @@ struct ENGINE_ENTITY_FIELDS
     int m_unk_4C;         // +0x4C
     int m_owner;          // +0x50 owning game object / player state id
     int m_slotIndex;      // +0x54
-    byte m_unk_58[0x2C];  // +0x58..+0x83
+    byte pad_058[0x24];   // +0x58..+0x7B
+    dword unk_7C;         // +0x7C
+    byte pad_080[0x04];   // +0x80..+0x83
 };
 
 // Entity vtable order matches the nine-slot v1 entity base.
@@ -76,12 +78,23 @@ public:
     };
 
     GAME_MATRIX m_matrix;  // +0x84..+0xC3
-    byte m_unk_C4[0x20];   // +0xC4..+0xE3
+    byte pad_0C4[0x20];    // +0xC4..+0xE3
     float m_unk_E4;        // +0xE4
-    float m_unk_E8;        // +0xE8
-    byte m_unk_EC[0x18];   // +0xEC..+0x103
-    GAME_VECTOR m_angle;   // +0x104..+0x10C
-    byte m_unk_110[0x30];  // +0x110..+0x13F
+    float m_unk_E8;        // +0xE8 (written by LAYER::CreateEntity)
+    byte pad_0EC[0x18];    // +0xEC..+0x103
+    GAME_VECTOR m_angle;   // +0x104..+0x10F
+    CVECTOR m_boundsA;     // +0x110..+0x11B
+    CVECTOR m_boundsB;     // +0x11C..+0x127
+    CVECTOR unk_128;       // +0x128..+0x133
+
+    union
+    {
+        float m_radius;     // +0x134 bounds/scale radius
+        dword m_syncState;  // +0x134 DAMAGE sync state word
+    };
+
+    dword unk_138;           // +0x138
+    dword unk_13C;           // +0x13C
     GAME_VECTOR m_position;  // +0x140..+0x148
     GAME_VECTOR m_rotation;  // +0x14C..+0x154
     byte m_unk_158[4];     // +0x158..+0x15B

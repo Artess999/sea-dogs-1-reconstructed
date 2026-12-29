@@ -12,7 +12,6 @@
 #include "g03_sound.h"
 #include "g09_layer.h"
 #include "g10_render3d.h"
-#include "g12_math.h"
 
 // ---------------------------------------------------------------------------
 // Reconstructed ENGINE server runtime (G02, 0x41EB30..0x422120).

@@ -301,7 +301,7 @@ value.
 - `CollisionMesh::m_vertexCount` (pointer-offset arithmetic only) and
   `SHIP_MESH_RESULT::m_vertexCount` (the signed test is already on an `int`
   local, with no cast-masked field access) stay `dword`.
-- `STATUS_GOODS_ENTRY::m_texture` is a cached image/sprite handle from
+- `STATUS_GOODS_ENTRY::m_image` (inherited from `GAME_GOODS`) is a cached image/sprite handle from
   `LoadCachedImage` (`int`) consumed by `BlitImage`'s `int image` parameter,
   not a SERVICE texture slot; `MAP::m_anchorTexture`/`m_messageTexture` are
   `MapLoadImage` image handles (`int`); `CORE::m_screenTexture` is an API2D

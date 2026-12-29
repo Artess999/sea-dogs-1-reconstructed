@@ -413,8 +413,18 @@ struct PLAYER_SAVE
     int state;                      // 1
     PLAYER *parent;                 // 2
     PLAYER *children[8];            // 3
-    int unk_14C[8];                 // 11
-    int unk_16C[3];                 // 19
+
+    union
+    {
+        int m_unk_14C[8];             // 11
+        char m_shotHealthBits[0x20];  // +0x14C fort cannon health bits
+    };
+
+    union
+    {
+        int m_unk_16C[3];    // 19
+        PLAYER_TAIL m_tail;  // +0x16C sector-angle tail
+    };
     PLAYER_PROFILE profile;         // 22 (206 dwords)
     PLAYER_SHIP_SKILLS shipSkills;  // 228 (9 dwords)
     PLAYER_SHIP ship;               // 237 (188 dwords)

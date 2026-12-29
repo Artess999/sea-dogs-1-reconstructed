@@ -646,18 +646,19 @@ The remaining differences were source-shape details:
   `enemyCount` local for the target loop; this matches the reference block layout,
   operand order and the `test ecx,ecx`/zero-register placement around the loops.
 - Iterate the found-item scan as `for (int i = 1; i < 128; ++i)` with
-  `m_itemFlags[i - 1]` and `g_worldData->m_items[i].name`, matching the reference
-  running flags offset (`0x1d8..0x3d4`) and item-record offset (`0xc4` stride from
-  base `0x2bcbc`).
+  `m_profile.m_items[i]` and `g_worldData->m_items[i].name`, matching the
+  reference running flags offset (`0x1d8..0x3d4`) and item-record offset
+  (`0xc4` stride from base `0x2bcbc`).
 - The separator and terminator appends are `strcat(Buffer, " ")` and
   `strcat(Buffer, ".")`, not two-byte copies: VC6 inlines these string-literal
   appends as `repne scasb` followed by `mov ax, word ptr [literal]` and
   `mov [edi - 1], ax`. The catalogue now marks `0x10019A8C`/`0x10019A90` as
   `STRING` `" "`/`"."`; the two global words remain in `0_globals.cpp` only as
   data-layout placeholders matching those reference bytes.
-- Write the money transfer as `own->m_money += target->m_money;` followed by
-  `target->m_money = 0;`, which reproduces the reference `EDI` sum and stores
-  and also settles the loop operand/register order.
+- Write the money transfer as
+  `own->m_profile.m_items[0] += target->m_profile.m_items[0];` followed by
+  `target->m_profile.m_items[0] = 0;`, which reproduces the reference `EDI` sum
+  and stores and also settles the loop operand/register order.
 
 Naming recheck: the canonical decorated symbol
 `?Update@RansackTransfer@@UAEHXZ` confirms `int __thiscall ()` at slot 4. No
@@ -1792,7 +1793,7 @@ Source-shape fixes that close the row at **100.00%** (was 65.66%):
   `m_x = (int)(m_x * g_uiScaleX)` (not a `double` cast), and the item fields
   index `m_items[itemIndex]` directly.
 - The island class-mask block declares `int bit = 0;` with `classMask`, uses
-  `TransferShipOverlay(g_ownShip)->m_islandName` inline, and assigns the
+  `TransferIslandOverlay(g_ownShip)->m_islandName` inline, and assigns the
   `oneByOne` rect in `left, right, top, bottom` order; this reproduces the
   reference register allocation (`xor eax,eax`/`test eax,eax`/`ebx` bit
   counter) and the final store order.
@@ -2944,3 +2945,26 @@ Canonical `--nolib` and `_full` reports were regenerated after the parser bounda
   `.text 0x1553a bytes on both sides`; reccmp reports
   `RansackPath::ResolveApp (0x1000bdb0) is 83.60% similar to the original`,
   Accuracy **99.87%**, Progress **99.87%**, Implemented **196 / 196**.
+
+## Shared goods record and PLAYER ship view
+
+`RANSACK_TRANSFER_ITEM` (`RANSACK/RANSACK_trans.h`) was removed;
+`RansackTransfer::m_items[32]` is the canonical `GAME_GOODS[32]` (stride
+`0x288`, `+0x9784`, class mask at union `m_classMask` `+0x04C`);
+`RansackTransfer` stays `0xFA4C` bytes and `RansackTransfer::SelectItem` uses a
+`GAME_GOODS *item`.
+
+The non-conflicting fields of the former `RANSACK_TRANSFER_SHIP_OVERLAY`
+(`RANSACK_trans.h`) now use canonical `PLAYER *` views through
+`TransferShipPlayer`: `+0x1D4` money is `m_profile.m_items[0]` (matches
+`g_goldPtr`), `+0x1D8..+0x3D3` item flags are `m_profile.m_items[1..127]`,
+`+0x4D8` display name is `m_ship.m_shipName`, and `+0x560` goods are
+`m_ship.m_goods`. Only the home-island name at `+0x14C` keeps the minimal
+`RANSACK_TRANSFER_ISLAND_OVERLAY` (`0x14C` padding + `m_islandName[0x40]`,
+size `0x18C`): its `0x40`-byte range overlaps PLAYER's `+0x14C` health bits
+(`m_unk_14C`/`m_shotHealthBits`), `+0x16C` tail (`m_tail`) and the first
+`0x14` bytes of `+0x178` `m_profile.m_title`, so a canonical PLAYER field
+cannot represent it without resolving that layout conflict in the
+PLAYER-layout pass. All 206 report rows and diffs match baseline (196/196
+implemented, Accuracy/Progress 99.87%, `datacmp` 711 variables / 0 issues,
+`.text` parity `0x1553a` bytes on both sides).

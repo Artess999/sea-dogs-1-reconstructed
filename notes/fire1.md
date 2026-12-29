@@ -66,7 +66,7 @@ Base prefix (0x158 bytes, identical to the FIRE/FAKEL family):
 Derived fields:
 
 ```
-+0x158  pad (4 bytes, untouched)
++0x158  pad (4 bytes, untouched; reserved gap before the derived fields, no reference access)
 +0x15C  long m_15C            "fire2.tf" texture handle
 +0x160  long m_160            texture frame 0..15
 +0x164  long m_164            first mesh-node handle

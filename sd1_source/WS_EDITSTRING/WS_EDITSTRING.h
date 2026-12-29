@@ -7,6 +7,8 @@
 #include "vapi.h"
 #include "service.h"
 
+class PLAYER;
+
 // Typed cursor over the message payload starting at message->reserved.
 // The vapi release entry (slot 0xB4): cdecl, api as its first stack argument.
 
@@ -37,9 +39,22 @@ public:
     dword m_id;           // +0x004
     dword m_unused08;     // +0x008
     dword m_visible;      // +0x00C
-    char pad_010[0x18];   // +0x010 .. +0x027
+    long m_handle;        // +0x010 model/light/context handle
+    dword m_configId;     // +0x014
+    dword m_active;       // +0x018 active flag
+    dword unk_1C;         // +0x01C
+    dword m_refId;        // +0x020 related entity id
+    dword unk_24;         // +0x024
     dword m_type;         // +0x028 engine entity type (background type is m_type - 1)
-    char pad_02C[0x58];   // +0x02C .. +0x083
+    byte pad_02C[0x08];   // +0x02C .. +0x033
+    long m_linkId;        // +0x034 linked entity id
+    byte pad_038[0x08];   // +0x038 .. +0x03F
+    dword m_categoryFlags;  // +0x040 entity category/state word
+    byte pad_044[0x0C];     // +0x044 .. +0x04F
+    PLAYER *m_owner;        // +0x050 owning game object / player state pointer
+    byte pad_054[0x28];     // +0x054 .. +0x07B
+    dword unk_7C;           // +0x07C
+    byte pad_080[0x04];     // +0x080 .. +0x083
     VAPI *m_api;          // +0x084
     SERVICE *m_service;   // +0x088
     char m_text[0x1000];  // +0x08C .. +0x108B
@@ -49,7 +64,7 @@ public:
     long m_inputMode;     // +0x1098
     long m_limit;         // +0x109C
     long m_caretOn;       // +0x10A0
-    long m_active;        // +0x10A4
+    long m_editActive;    // +0x10A4
     long m_allSelected;   // +0x10A8
     long m_inside;        // +0x10AC
     dword m_flags;        // +0x10B0
@@ -64,7 +79,7 @@ public:
     long unk_10F0;        // +0x10F0
     dword m_target;       // +0x10F4
     long m_bg;            // +0x10F8
-    void *m_handle;       // +0x10FC
+    void *m_notifyHandle;  // +0x10FC
 };
 
 #endif

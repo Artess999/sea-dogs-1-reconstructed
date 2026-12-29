@@ -53,6 +53,8 @@ differences are compiler tie-breaks and implementation-detail residues.
     0x13c, header count/total at `+0/+4`, clear/free fields at `+0x2c/+0x30/
     +0x40`; `G04_TRACK` keeps a canonical `GAME_MATRIX m_matrix` at `+0x54..+0x93`
     (translation at `+0x84..+0x8c`, light fields `+0x10..+0x20` from G10).
+    `GeometryGroup::m_unk_04` stays `m_unk_04` (matches canonical
+    `G04_TRACK::m_unk_04`; the submesh alternative is ambiguous).
   - `LAYER` offsets checked against `Init` `0x411d10` (`m_pIdf +8`, four API
     interfaces `+0x0c..+0x3b`), `AddCamera` `0x414900` (camera records
     `+0x205c`, stride 0x61; fov `+0x10`, rect `+0x30`, enabled `+0x4c`,
@@ -61,6 +63,21 @@ differences are compiler tie-breaks and implementation-detail residues.
   - `ENGINE_FONT_MANAGER` ctor `0x40d590` zeros vertices `+0x404..+0x4c3`
     and writes vertex color fields `+0x40c/+0x410/+0x414/+0x418` stride 0x20;
     temp/glyph/clip rects are `+0x4c4/+0x4d4/+0x4e4`.
+  - `ENGINE_ENTITY` (0x15C view) and `G10_LAYER_NODE` mirror the canonical
+    `GAME_ENTITY` prefix/tail names: `ENGINE_ENTITY_FIELDS` splits `+0x58..+0x83`
+    into `pad_058/unk_7C/pad_080`; `ENGINE_ENTITY` uses `pad_0C4`,
+    `m_unk_E8` + `pad_0EC` (`m_unk_E8` is written by `LAYER::CreateEntity`),
+    `GAME_VECTOR m_angle`, `CVECTOR m_boundsA/m_boundsB/unk_128`, the
+    `m_radius`/`m_syncState` union and `unk_138/unk_13C`;
+    `G10_LAYER_NODE_FIELDS` splits `+0x34..+0x43` into
+    `m_linkId/pad_038/m_categoryFlags` and `+0x50..+0x83` into
+    `m_owner/pad_054/unk_7C/pad_080`; `G10_LAYER_NODE` uses `void *m_vtable`,
+    `GAME_VECTOR m_angles`, `CVECTOR m_boundsA/m_boundsB/unk_128` and
+    `unk_138/unk_13C`; `GeometryObject::m_id2/m_id3` map to
+    `m_serviceId/m_linkId`. Removing the unused `g12_math.h` include from
+    `g02_server.h` keeps `SERVER::Realize_Layers` at 100% (the extra field
+    symbols otherwise cross VC6's translation-unit type-info growth threshold
+    and swap the `mov edi,[ebp-0x2c]` / `mov eax,[ebp-0x28]` reload order).
   - `ENGINE_API_OBJECT` (size 0x160) now uses the canonical `GAME_ENTITY`
     fields: `m_id`/`m_serviceId` at `+0x04`/`+0x08`, the shared prefix
     `unk_1C`/`m_refId`/`unk_24`/`m_level`/`pad_02C`/`m_linkId`/`pad_038`/
@@ -71,6 +88,19 @@ differences are compiler tie-breaks and implementation-detail residues.
     reference inner-loop exit reload order (`mov edi,[ebp-0x2c]` before
     `mov eax,[ebp-0x28]`); all 560 ENGINE rows match baseline (including
     `Realize_Layers` at 100%).
+  - Shared `COMMON_H` structural views keep intentional opaque fields where
+    the reference has no field evidence:
+    - `FONT_ENTRY` (`COMMON_H/font.h`) is an intentional union of
+      `FONT_GLYPH wrap[5]` at `+0x00..+0x3B` and
+      `{ byte pad_000[0x38]; int height; }`; the entry stride is `0xD0C`,
+      glyphs 251..255 overlap the next entry's first `0x3C` bytes, and
+      `height` at `+0x38` aliases the tail of `wrap[4]`.
+    - `RENDER_NODE` (`COMMON_H/engine_views.h`) keeps `unk_00[0x08]` and
+      `unk_18[0x0C]`: all consumers (FIRE1, CANNON, FORT_CANNON, Fakel2,
+      Fakels_Group, FirePlace2, Make_Light, coordinator, land_sector) touch
+      only `kind` at `+0x08`, `pos` at `+0x0C`, `color` at `+0x24`,
+      `m_scale` at `+0x30` and `m_exponent` at `+0x34`; no reference access
+      or canonical type defines the first 8 bytes or the `+0x18..+0x23` gap.
 - `/OPT:ICF` + `/O2` default function-level COMDAT reproduces the reference's
   folded identical virtual/default stubs and yields **13/13 vtables at 100%**.
   `/Gy-` is not accepted by VC6 (`D4002 ignoring unknown option '/G-'`), and
@@ -149,6 +179,10 @@ differences are compiler tie-breaks and implementation-detail residues.
   resolve as `g_server+offset`, matching the reconstructed field accesses.
   `g_clipScaleB` at `0x711f70` is the single storage written by
   `SetGlobal711F70`; `g_alphaRamp` owns `0x44d710` and points at `g_gammaRamp`.
+  The input/movie/cheat globals at `0x9A3DD0..0x9A3DDC` and `g_typedBuffer`
+  `0x7C9344`, the screen-save scratch `g_screenSaveBuffer` `0x4388B0` and
+  `Engine_Trace` are actual standalone definitions/catalogue entries, not
+  `g_server` field aliases, so they remain separate.
 - **13 VTABLE markers**: `ENGINE_API_OBJECT`, `ENGINE_BASE`,
   `ENGINE_FONT_MANAGER`, `ENGINE_IDF`, `ENGINE_SOUND_API`, `ENGINE_CORE_API`,
   `ENGINE_2D_API`, `API_BASE_CON`, `IEngineApi`, `IRenderApi`, `ICoreApi`,

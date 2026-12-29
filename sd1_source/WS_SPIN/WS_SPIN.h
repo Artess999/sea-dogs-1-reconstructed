@@ -8,6 +8,8 @@
 #include "vapi.h"
 #include "service.h"
 
+class PLAYER;
+
 // The vapi event entry (slot 0xB8): cdecl, api as its first stack argument.
 
 // Typed cursor over the message payload starting at message->reserved.
@@ -39,7 +41,22 @@ public:
     dword m_id;           // +0x004
     dword m_serviceId;    // +0x008
     dword m_visible;      // +0x00C
-    char pad_010[0x74];   // +0x010 .. +0x083
+    long m_handle;        // +0x010 model/light/context handle
+    dword m_configId;     // +0x014
+    dword m_active;       // +0x018 active flag
+    dword unk_1C;         // +0x01C
+    dword m_refId;        // +0x020 related entity id
+    dword unk_24;         // +0x024
+    dword m_level;        // +0x028 hierarchy level
+    byte pad_02C[0x08];   // +0x02C .. +0x033
+    long m_linkId;        // +0x034 linked entity id
+    byte pad_038[0x08];   // +0x038 .. +0x03F
+    dword m_categoryFlags;  // +0x040 entity category/state word
+    byte pad_044[0x0C];     // +0x044 .. +0x04F
+    PLAYER *m_owner;        // +0x050 owning game object / player state pointer
+    byte pad_054[0x28];     // +0x054 .. +0x07B
+    dword unk_7C;           // +0x07C
+    byte pad_080[0x04];     // +0x080 .. +0x083
     VAPI *m_api;          // +0x084
     SERVICE *m_service;   // +0x088
     long m_value;         // +0x08C
@@ -61,7 +78,7 @@ public:
     dword unk_F4;         // +0x0F4
     dword m_notifyId;     // +0x0F8
     dword m_unusedChild;  // +0x0FC (never assigned by the module)
-    void *m_owner;        // +0x100
+    void *m_notifyOwner;  // +0x100
 };
 
 #endif

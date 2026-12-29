@@ -39,7 +39,7 @@ BOOL WS_SPIN::Init(void *api)
     m_ready = 0;
     m_texture = INVALID_TEXTURE;
     m_edit = -1;
-    m_owner = 0;
+    m_notifyOwner = 0;
     m_value = 0;
     m_min = 0;
     m_max = 0;
@@ -146,7 +146,7 @@ long WS_SPIN::ProcessMessage(LPBYTE pData)
             if (m_value > m_max)
                 m_value = m_max;
 
-            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38D, m_notifyId, m_id, "ll", m_value, (dword)m_owner);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38D, m_notifyId, m_id, "ll", m_value, (dword)m_notifyOwner);
             break;
         }
 
@@ -154,9 +154,9 @@ long WS_SPIN::ProcessMessage(LPBYTE pData)
         {
             long textLength;
 
-            if ((textLength = (long)cursor.string->length, (long)m_edit > 0 && m_owner))
-                (VAPI_SEND_MESSAGE_OF(m_owner))(m_owner, 0x38B, (dword)m_edit, -1, "s", textLength,
-                                                cursor.string->text);
+            if ((textLength = (long)cursor.string->length, (long)m_edit > 0 && m_notifyOwner))
+                (VAPI_SEND_MESSAGE_OF(m_notifyOwner))(m_notifyOwner, 0x38B, (dword)m_edit, -1, "s", textLength,
+                                                      cursor.string->text);
 
             Layout();
             return 0;
@@ -169,9 +169,9 @@ long WS_SPIN::ProcessMessage(LPBYTE pData)
             (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, m_btnLeft, m_id, "l", m_flags);
             (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, m_btnRight, m_id, "l", m_flags);
 
-            if ((m_flags & 0x1000) && m_owner && (long)m_edit <= 0)
+            if ((m_flags & 0x1000) && m_notifyOwner && (long)m_edit <= 0)
             {
-                m_edit = (long)((VAPI *)m_owner)->CreateEntityDefault("ws_editstring", 0x80, 0);
+                m_edit = (long)((VAPI *)m_notifyOwner)->CreateEntityDefault("ws_editstring", 0x80, 0);
             }
 
             if ((long)m_edit > 0)
@@ -196,7 +196,7 @@ long WS_SPIN::ProcessMessage(LPBYTE pData)
 
         case 0x38A:
             m_notifyId = cursor.words[0];
-            m_owner = cursor.pointers[1];
+            m_notifyOwner = cursor.pointers[1];
             return 0;
 
         case 0x38D:
@@ -217,7 +217,7 @@ long WS_SPIN::ProcessMessage(LPBYTE pData)
                     m_value = (m_flags & 0x4000) ? m_min : m_max;
             }
 
-            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38D, m_notifyId, m_id, "ll", m_value, (dword)m_owner);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38D, m_notifyId, m_id, "ll", m_value, (dword)m_notifyOwner);
             break;
         }
 
