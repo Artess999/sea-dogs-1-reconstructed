@@ -17,6 +17,14 @@ differences are compiler tie-breaks and implementation-detail residues.
   - `cflags`: `["/Ob2", "/GX", "/Ow"]`
   - `ldflags`: `["/INCLUDE:__CIsqrt"]` (pulls `LIBC.LIB sqrt.obj`)
   - `libs`: `["comctl32.lib", "ddraw.lib", "dsound.lib", "winmm.lib"]`
+- Section layout and file size: `build.ps1` links the EXE with `/FIXED`
+  (reference `Characteristics` `0x10f`, `RELOCS_STRIPPED`, no `.reloc` section);
+  DLLs keep `/FIXED:NO`. `g_traceBuffer`/`g_traceLength` use ordered
+  `.data$A`/`.data$B` subsections instead of a custom `.trcb` section, so the
+  accepted image has the reference four-section layout (`.text`, `.rdata`,
+  `.data`, `.rsrc`) and is **299008 bytes**, equal to `ref/ENGINE.exe`.
+  `SizeOfImage` still differs (`0x5ba000` vs `0x5b7000`) because `.data`
+  virtual size is `0x575e14` vs `0x572854`; that does not affect the file size.
 - Shared engine object definitions are consolidated: `ENGINE_SERVER_TYPES.h`
   owns `SERVER`/`ENGINE_SERVER`/`ENGINE_IDF`/`ENGINE_API_OBJECT`/`ENGINE_BASE`/
   `ENGINE_CONFIG`, `LOG_BASE`/`LOG_OBJECT`, font/sprite/cache types, geometry
@@ -3089,7 +3097,7 @@ inline `__asm` blocks in four ENGINE bodies.
   `g_soundCount` immediately after `g_traceBuffer` in this reconstruction, so
   the generic `str->capacity` store resolved to `g_soundCount` instead of
   `g_traceLength` (both a matching difference and a runtime aliasing error).
-  Placed the two zero-initialized globals in ordered `.trcb$A`/`.trcb$B`
+  Placed the two zero-initialized globals in ordered `.data$A`/`.data$B`
   data-segment subsections in `g01_globals.cpp` so `g_traceBuffer + 4` is
   `g_traceLength` as in the reference; the inline code now emits
   `mov [g_traceLength], ecx`. `SERVER::Transfer_Message` (`0x421770`) uses the
