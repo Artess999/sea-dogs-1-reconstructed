@@ -116,7 +116,8 @@ Derived fields:
 `m_points` are written by `AddSegment` at `[count]` (base `+0x180`, 12*count)
 and read by `f4` at `m_points[m_progress + 2]` (reference byte offset
 `12*(progress + 34)`); both offsets are reproduced. `LIGHTNING_VERTEX` has
-position at `+0x00`, unused pad at `+0x0C`, `u/v` at `+0x18/+0x1C`, colours
+position at `+0x00`, the untouched normal tail `m_normalX/Y/Z` at
+`+0x0C..+0x17`, `u/v` at `+0x18/+0x1C`, colours
 `0x00555555`/`0xFF606060` at `+0x20/+0x24`. `LIGHTNING_TRIANGLE` is
 `{v0,v1,v2,texture}`. `LIGHTNING_QUAD` has `m_kind=2`, position at `+0x0C`,
 colour `{1.0,0.8,0.8}` at `+0x24`, `m_scale=3.0f` at `+0x30`, `m_exponent=0` at `+0x34`.

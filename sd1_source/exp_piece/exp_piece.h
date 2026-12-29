@@ -12,21 +12,6 @@
 // The vapi event entries (0xB4/0xB8/0xBC) take the interface pointer as their
 // first stack argument and a printf-style format.
 
-// Engine "fire" entity returned by v40(sourceEffectId); only the owner id and
-// the position/rotation block are touched.
-struct EXP_NODE
-{
-    char pad_000[0x20];   // +0x00 .. +0x1F
-    dword m_ownerId;      // +0x20 entity id the fire effect belongs to
-    char pad_024[0x11C];  // +0x24 .. +0x13F
-    float x;              // +0x140
-    float y;              // +0x144
-    float z;              // +0x148
-    float rotX;           // +0x14C
-    float rotY;           // +0x150
-    float rotZ;           // +0x154
-};
-
 class EXP_PIECE : public GAME_ENTITY
 {
 public:

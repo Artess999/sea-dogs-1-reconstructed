@@ -103,19 +103,19 @@ long FIRE::ProcessMessage(LPBYTE pData)
         m_pos.y = *cursor.floats++;
         m_pos.z = *cursor.floats;
 
-        FIRE_NODE *node = (FIRE_NODE *)((VAPI *)m_api)->GetEntity(m_refId);
+        GAME_ENTITY *node = (GAME_ENTITY *)((VAPI *)m_api)->GetEntity(m_refId);
         if (node)
         {
-            float cy = (float)cos(node->angleY);
-            float sy = (float)sin(node->angleY);
-            float cx = (float)cos(node->angleX);
-            float sx = (float)sin(node->angleX);
-            float cz = (float)cos(node->angleZ);
-            float sz = (float)sin(node->angleZ);
+            float cy = (float)cos(node->m_angles.y);
+            float sy = (float)sin(node->m_angles.y);
+            float cx = (float)cos(node->m_angles.x);
+            float sx = (float)sin(node->m_angles.x);
+            float cz = (float)cos(node->m_angles.z);
+            float sz = (float)sin(node->m_angles.z);
 
-            float dx = m_pos.x - node->posX;
-            float dy = m_pos.y - node->posY;
-            float dz = m_pos.z - node->posZ;
+            float dx = m_pos.x - node->m_matrix.m30;
+            float dy = m_pos.y - node->m_matrix.m31;
+            float dz = m_pos.z - node->m_matrix.m32;
 
             m_pos.x = (sz * sx * cy - cz * sy) * dz + (sz * sx * sy + cz * cy) * dx + (sz * cx) * dy;
             m_pos.y = (cz * sx * cy + sz * sy) * dz + (cz * sx * sy - sz * cy) * dx + (cz * cx) * dy;

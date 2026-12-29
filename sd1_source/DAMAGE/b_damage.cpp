@@ -102,7 +102,7 @@ long DAMAGE::ProcessMessage(BYTE *pData)
 {
     try
     {
-        DAMAGE_ENTITY *ownerEntity = 0;
+        GAME_ENTITY *ownerEntity = 0;
         int slot;
         MESSAGE_HEAD messageInfo;
         long geoID;
@@ -133,10 +133,10 @@ long DAMAGE::ProcessMessage(BYTE *pData)
                         x = *cursorBytes.floats++;
                         y = *cursorBytes.floats++;
                         z = *cursorBytes.floats++;
-                        ownerEntity = (DAMAGE_ENTITY *)m_api->GetEntity(m_refId);
+                        ownerEntity = (GAME_ENTITY *)m_api->GetEntity(m_refId);
                         if (ownerEntity)
                         {
-                            geoID = ownerEntity->m_geometryId;
+                            geoID = ownerEntity->m_handle;  // +0x10: geometry record handle used by SetStain
                             if (geoID != -1)
                                 SetStain(geoID, subObj, trg, x, y, z);
                         }
@@ -146,14 +146,14 @@ long DAMAGE::ProcessMessage(BYTE *pData)
             return 1;
         }
 
-        ownerEntity = (DAMAGE_ENTITY *)m_api->GetEntity(m_refId);
+        ownerEntity = (GAME_ENTITY *)m_api->GetEntity(m_refId);
         if (!ownerEntity)
             return 0;
         m_syncState = ownerEntity->m_syncState;
-        ownerEntity = (DAMAGE_ENTITY *)m_api->GetEntity(m_refId);
+        ownerEntity = (GAME_ENTITY *)m_api->GetEntity(m_refId);
         if (!ownerEntity)
             return 1;
-        geoID = ownerEntity->m_geometryId;
+        geoID = ownerEntity->m_handle;  // +0x10: geometry record handle used by RestoreStain
         if (geoID != -1 && m_owner)
         {
             for (slot = 0; slot < 16; ++slot)
@@ -223,13 +223,12 @@ long DAMAGE::Realize(dword DeltaTime, long vp_ind)
         DAMAGE_VIEW *viewInfo = (DAMAGE_VIEW *)m_api->GetCamera((dword)m_api->GetCameraSlotByIndex(vp_ind));
         int i;
         if (!m_entity)
-            m_entity = (DAMAGE_ENTITY *)m_api->GetEntity(m_api->FindRoot(m_id));
+            m_entity = (GAME_ENTITY *)m_api->GetEntity(m_api->FindRoot(m_id));
 
         if (m_entity)
         {
-            float dist =
-                sqrtf((viewInfo->m_screenY - m_entity->m_screenY) * (viewInfo->m_screenY - m_entity->m_screenY)
-                      + (viewInfo->m_screenX - m_entity->m_screenX) * (viewInfo->m_screenX - m_entity->m_screenX));
+            float dist = sqrtf((viewInfo->m_screenY - m_entity->m_pos.z) * (viewInfo->m_screenY - m_entity->m_pos.z)
+                               + (viewInfo->m_screenX - m_entity->m_pos.x) * (viewInfo->m_screenX - m_entity->m_pos.x));
             dword vertexColor = TruncToDword(dist * 255.0f);
             if (vertexColor > 0xFFFF)
                 vertexColor = 0xFFFF;

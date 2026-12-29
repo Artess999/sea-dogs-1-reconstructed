@@ -77,17 +77,17 @@ long EXP_PIECE::ProcessMessage(LPBYTE pData)
 
             if (m_fireHandle != -1)
             {
-                EXP_NODE *node = (EXP_NODE *)m_api->GetEntity(m_fireHandle);
+                GAME_ENTITY *node = (GAME_ENTITY *)m_api->GetEntity(m_fireHandle);
 
                 if (node)
                 {
-                    node->x = 0.05f;
-                    node->m_ownerId = m_id;
-                    node->y = 0.0f;
-                    node->z = 0.0f;
-                    node->rotX = 0.0f;
-                    node->rotY = 1.0f;
-                    node->rotZ = 0.0f;
+                    node->m_pos.x = 0.05f;
+                    node->m_refId = m_id;
+                    node->m_pos.y = 0.0f;
+                    node->m_pos.z = 0.0f;
+                    node->m_dir.x = 0.0f;
+                    node->m_dir.y = 1.0f;
+                    node->m_dir.z = 0.0f;
                 }
             }
         }

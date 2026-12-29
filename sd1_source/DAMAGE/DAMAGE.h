@@ -110,20 +110,6 @@ struct DAMAGE_MODEL_OBJECT
     DAMAGE_GEOMETRY *m_geometry;  // +0x118
 };
 
-// The entity returned by v40: geometry id at +0x10, synced state at +0x134,
-// screen position at +0x140/+0x148.
-struct DAMAGE_ENTITY
-{
-    byte pad_000[0x10];   // +0x000 .. +0x00F
-    long m_geometryId;    // +0x010 geometry id
-    byte pad_014[0x120];  // +0x014 .. +0x133
-    dword m_syncState;    // +0x134
-    byte pad_138[0x08];   // +0x138 .. +0x13F
-    float m_screenX;      // +0x140
-    byte pad_144[0x04];   // +0x144 .. +0x147
-    float m_screenY;      // +0x148
-};
-
 // The viewport object returned by v75: screen position at +0x18/+0x20.
 struct DAMAGE_VIEW
 {
@@ -158,7 +144,7 @@ public:
     VAPI *m_api;                  // +0x158
     SERVICE *m_service;           // +0x15C
     SOUND_API *m_soundService;    // +0x160
-    DAMAGE_ENTITY *m_entity;      // +0x164
+    GAME_ENTITY *m_entity;        // +0x164
     DAMAGE_RENDER_INFO m_render;  // +0x168 .. +0x183
     TSET_VERTEX m_vertices[48];   // +0x184 .. +0x903
     DAMAGE_SET m_sets[16];        // +0x904 .. +0xA03

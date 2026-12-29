@@ -26,7 +26,7 @@ exist yet, so only the reference side is measured.
 | `Binokular` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `Blood` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0xc1c7b 1/0 |
 | `Boarding` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 55/53, 0xa1fe8 82/74, 0xc1c7b 1/0 |
-| `cam_twn` | COUNT-DIFF | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | 0x10000 50/48, 0xa1fe8 66/58 |
+| `cam_twn` | COUNT-DIFF | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | 0x10000 50/48, 0xa1fe8 66/53 |
 | `CAMERA_FOLLOW` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 52/49, 0xa1fe8 71/63, 0xc1c7b 1/0 |
 | `CANCLOUDS` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `CANNON` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 53/51, 0xa1fe8 74/72, 0xb20ff 7/6, 0xc1c7b 2/0, 0x131f62 5/3 |

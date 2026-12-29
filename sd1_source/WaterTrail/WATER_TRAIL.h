@@ -42,10 +42,10 @@ struct TRAIL_FACE
 
 struct TRAIL_SEA_MESH
 {
-    byte pad_00[4];               // +0x00
+    dword flags;                  // +0x00
     TRAIL_MESH_VERTEX *vertices;  // +0x04
     TRAIL_FACE *faces;            // +0x08
-    byte pad_0C[4];               // +0x0C
+    int vertexCount;              // +0x0C
     int faceCount;                // +0x10
 };
 

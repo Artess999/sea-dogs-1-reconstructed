@@ -16,11 +16,13 @@
 // counters, and the two geometry buffers (1024 40-byte vertices and 512
 // 16-byte texture triangles) plus 128 3D path points.
 // One vertex handed to the renderer through the mesh descriptor (40 bytes).
-// The three floats at +0x0C..+0x17 are left untouched by this module.
+// The normal tail at +0x0C..+0x17 is left untouched by this module.
 struct LIGHTNING_VERTEX
 {
     CVECTOR pos;      // +0x00 .. +0x0B
-    float pad_0C[3];  // +0x0C .. +0x17
+    float m_normalX;  // +0x0C
+    float m_normalY;  // +0x10
+    float m_normalZ;  // +0x14
     float u;          // +0x18
     float v;          // +0x1C
     dword color;      // +0x20 (0x00555555)

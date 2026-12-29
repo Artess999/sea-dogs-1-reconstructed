@@ -130,8 +130,9 @@ Key layouts:
   invDuration, state, group)`.
 - `TSET_VERTEX` 0x28: x,y,z, nx,ny,nz, u,v, color, color2. `Vertex3DF` 0x28:
   x,y,z, u,v, unk_14/18, nx,ny,nz. `DAMAGE_SET` 0x10; `DAMAGE_STAIN` 0x14;
-  owner `PLAYER_SHIP::m_hullDamage[16]` at +0x780; `DAMAGE_ENTITY` fields at
-  +0x10/+0x134/+0x140/+0x148; `DAMAGE_VIEW` +0x18/+0x20; `DAMAGE_QUERY` 0x7C
+  owner `PLAYER_SHIP::m_hullDamage[16]` at +0x780; the `GAME_ENTITY` view uses
+  `m_handle` (+0x10), `m_syncState` (+0x134), `m_pos.x` (+0x140) and `m_pos.z`
+  (+0x148); `DAMAGE_VIEW` +0x18/+0x20; `DAMAGE_QUERY` 0x7C
   with result at +0x64; `DAMAGE_GEOMETRY_VTABLE` query at +0x58 (`__stdcall`).
 - Shared `VAPI` interface slots: +0x30 (`v12` log), +0xA0 (`v40`
   entity), +0xC8 (`v50` context id), +0xEC (`v59` service), +0x124 (`v73`),

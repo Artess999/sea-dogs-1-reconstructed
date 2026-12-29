@@ -150,17 +150,17 @@ int CAM_TWN::CheckZombi()
     try
     {
         int entityId;
-        CAM_TWN_ENTITY *entity;
+        GAME_ENTITY *entity;
 
         entityId = (int)m_api->FindEntityByName(g_zombi, 0);
         while (1)
         {
-            entity = (CAM_TWN_ENTITY *)m_api->GetEntity((dword)entityId);
+            entity = (GAME_ENTITY *)m_api->GetEntity((dword)entityId);
             if (entityId <= 0)
                 break;
 
-            if ((m_value[2] - entity->z) * (m_value[2] - entity->z)
-                    + (m_value[0] - entity->x) * (m_value[0] - entity->x)
+            if ((m_value[2] - entity->m_pos.z) * (m_value[2] - entity->m_pos.z)
+                    + (m_value[0] - entity->m_pos.x) * (m_value[0] - entity->m_pos.x)
                 < 0.5)
                 return 1;
 
@@ -170,12 +170,12 @@ int CAM_TWN::CheckZombi()
         entityId = (int)m_api->FindEntityByName(g_drunkard, 0);
         while (1)
         {
-            entity = (CAM_TWN_ENTITY *)m_api->GetEntity((dword)entityId);
+            entity = (GAME_ENTITY *)m_api->GetEntity((dword)entityId);
             if (entityId <= 0)
                 break;
 
-            if ((m_value[2] - entity->z) * (m_value[2] - entity->z)
-                    + (m_value[0] - entity->x) * (m_value[0] - entity->x)
+            if ((m_value[2] - entity->m_pos.z) * (m_value[2] - entity->m_pos.z)
+                    + (m_value[0] - entity->m_pos.x) * (m_value[0] - entity->m_pos.x)
                 < 0.5)
                 return 1;
 
@@ -228,21 +228,21 @@ long CAM_TWN::Execute(dword time)
                 manId = (int)m_fixedManId;
             if (manId > 0)
             {
-                m_man = (CAM_TWN_ENTITY *)m_api->GetEntity((dword)manId);
+                m_man = (GAME_ENTITY *)m_api->GetEntity((dword)manId);
                 if (!m_positionInitialized)
                 {
-                    m_man = (CAM_TWN_ENTITY *)m_api->GetEntity((dword)manId);
-                    m_value[0] = (float)(sin(m_man->angle + 3.141592653589793) * 0.1f + m_man->x);
-                    m_value[2] = (float)(cos(m_man->angle + 3.141592653589793) * 0.1f + m_man->z);
+                    m_man = (GAME_ENTITY *)m_api->GetEntity((dword)manId);
+                    m_value[0] = (float)(sin(m_man->m_dir.y + 3.141592653589793) * 0.1f + m_man->m_pos.x);
+                    m_value[2] = (float)(cos(m_man->m_dir.y + 3.141592653589793) * 0.1f + m_man->m_pos.z);
                     m_positionInitialized = 1;
                 }
 
                 if (m_cameraLocked)
                 {
-                    m_value[0] = m_value[0] - (m_value[0] - m_man->x);
-                    m_value[2] = m_value[2] - (m_value[2] - m_man->z);
+                    m_value[0] = m_value[0] - (m_value[0] - m_man->m_pos.x);
+                    m_value[2] = m_value[2] - (m_value[2] - m_man->m_pos.z);
                     m_value[1] = m_value[1] - (m_value[1] - 0.7) * 0.1;
-                    m_value[4] = m_man->angle;
+                    m_value[4] = m_man->m_dir.y;
                     m_value[3] += m_mouseDeltaY;
                     if (m_value[3] < -3.141592653589793 / 2.0)
                         m_value[3] = -1.5707964f;
@@ -271,12 +271,12 @@ long CAM_TWN::Execute(dword time)
                             m_cameraHeight = 0.9f;
 
                         cameraDist = 2.0f;
-                        p1.x = m_man->x;
+                        p1.x = m_man->m_pos.x;
                         p1.y = 0.6f;
-                        p1.z = m_man->z;
-                        p2.x = (float)(sin(m_manAngle + 3.141592653589793) * 2.0 + m_man->x);
+                        p1.z = m_man->m_pos.z;
+                        p2.x = (float)(sin(m_manAngle + 3.141592653589793) * 2.0 + m_man->m_pos.x);
                         p2.y = 0.6f;
-                        p2.z = (float)(cos(m_manAngle + 3.141592653589793) * 2.0 + m_man->z);
+                        p2.z = (float)(cos(m_manAngle + 3.141592653589793) * 2.0 + m_man->m_pos.z);
 
                         rayHit = m_renderService->TraceModel((dword)&p1, (dword)&p2, (dword)&result, (dword)&result,
                                                              (dword)&result, (dword)&outVec, 1, (dword)context);
@@ -287,13 +287,13 @@ long CAM_TWN::Execute(dword time)
                         if (cameraDist < 0.27)
                             cameraDist = 0.27f;
 
-                        m_manAngle = m_man->angle;
-                        m_cameraTargetX = (float)(sin(m_manAngle + 3.141592653589793) * cameraDist + m_man->x);
+                        m_manAngle = m_man->m_dir.y;
+                        m_cameraTargetX = (float)(sin(m_manAngle + 3.141592653589793) * cameraDist + m_man->m_pos.x);
                         m_freePosHeight = 0.0f;
-                        m_cameraTargetZ = (float)(cos(m_manAngle + 3.141592653589793) * cameraDist + m_man->z);
-                        m_lookAtX = m_man->x;
+                        m_cameraTargetZ = (float)(cos(m_manAngle + 3.141592653589793) * cameraDist + m_man->m_pos.z);
+                        m_lookAtX = m_man->m_pos.x;
                         m_lookAtY = 0.7f;
-                        m_lookAtZ = m_man->z;
+                        m_lookAtZ = m_man->m_pos.z;
                     }
                     else
                     {
@@ -326,9 +326,9 @@ long CAM_TWN::Execute(dword time)
                     xyztoaxay(m_value[0], m_value[1], m_value[2], m_lookAtX, m_lookAtY, m_lookAtZ, &m_value[3],
                               &m_value[4]);
 
-                    manPos.x = m_man->x;
-                    manPos.y = m_man->y;
-                    manPos.z = m_man->z;
+                    manPos.x = m_man->m_pos.x;
+                    manPos.y = m_man->m_pos.y;
+                    manPos.z = m_man->m_pos.z;
                     coords.x = m_value[0];
                     coords.y = m_value[1];
                     coords.z = m_value[2];
@@ -492,9 +492,9 @@ float CAM_TWN::chaek_free_pos(int id1, int id2)
         CVECTOR secondPos;
         CVECTOR endpoint;
         CVECTOR hitPoint;
-        CAM_TWN_ENTITY *endEntity;
+        GAME_ENTITY *endEntity;
         int sampleIndex;
-        CAM_TWN_ENTITY *targetActor;
+        GAME_ENTITY *targetActor;
         float middleHit;
         float scanRange;
         CVECTOR4 midpoint;
@@ -502,25 +502,25 @@ float CAM_TWN::chaek_free_pos(int id1, int id2)
         float entity1Hit;
         float point2Hit;
 
-        targetActor = (CAM_TWN_ENTITY *)m_api->GetEntity((dword)id1);
-        endEntity = (CAM_TWN_ENTITY *)m_api->GetEntity((dword)id2);
+        targetActor = (GAME_ENTITY *)m_api->GetEntity((dword)id1);
+        endEntity = (GAME_ENTITY *)m_api->GetEntity((dword)id2);
 
-        endpoint.x = endEntity->x - targetActor->x;
-        endpoint.z = endEntity->z - targetActor->z;
+        endpoint.x = endEntity->m_pos.x - targetActor->m_pos.x;
+        endpoint.z = endEntity->m_pos.z - targetActor->m_pos.z;
         endpoint.y = 0.0f;
         endpoint = !endpoint;
         baseRotation = (float)atan2(endpoint.x, endpoint.z);
 
-        endpoint.x = targetActor->x;
-        endpoint.z = targetActor->z;
+        endpoint.x = targetActor->m_pos.x;
+        endpoint.z = targetActor->m_pos.z;
         endpoint.y = 0.7f;
-        secondPos.x = endEntity->x;
-        secondPos.z = endEntity->z;
+        secondPos.x = endEntity->m_pos.x;
+        secondPos.z = endEntity->m_pos.z;
         secondPos.y = 0.7f;
         scanRange = 1.1f;
 
-        midpoint.x = endEntity->x - (endEntity->x - targetActor->x) * 0.5f;
-        midpoint.z = endEntity->z - (endEntity->z - targetActor->z) * 0.5f;
+        midpoint.x = endEntity->m_pos.x - (endEntity->m_pos.x - targetActor->m_pos.x) * 0.5f;
+        midpoint.z = endEntity->m_pos.z - (endEntity->m_pos.z - targetActor->m_pos.z) * 0.5f;
         midpoint.y = 0.94f;
 
         m_lookAtX = midpoint.x;
@@ -603,7 +603,7 @@ long CAM_TWN::ProcessMessage(BYTE *pData)
             case 2434:
                 m_entityId = param[0].d;
                 ++param;
-                m_entity = (CAM_TWN_ENTITY *)m_api->GetEntity(m_entityId);
+                m_entity = (GAME_ENTITY *)m_api->GetEntity(m_entityId);
                 unk_344 = m_entityId;
                 m_active = 1;
                 break;
@@ -629,9 +629,9 @@ long CAM_TWN::ProcessMessage(BYTE *pData)
             {
                 dword targetId = param[0].d;
                 ++param;
-                CAM_TWN_ENTITY *targetEntity = (CAM_TWN_ENTITY *)m_api->GetEntity(targetId);
+                GAME_ENTITY *targetEntity = (GAME_ENTITY *)m_api->GetEntity(targetId);
                 dword manEntityId = m_api->FindEntityByName(g_manProcA, 0);
-                CAM_TWN_ENTITY *manEntity = (CAM_TWN_ENTITY *)m_api->GetEntity(manEntityId);
+                GAME_ENTITY *manEntity = (GAME_ENTITY *)m_api->GetEntity(manEntityId);
                 m_freePosActive = 1;
                 m_freePosAngle = chaek_free_pos((int)targetId, (int)manEntityId);
                 break;

@@ -15,21 +15,6 @@
 #include "log.h"
 #include "ui_globals.h"
 
-struct CAM_TWN_ENTITY;
-
-// An engine entity looked up through VAPI v40; the camera reads its position
-// at +0x140..+0x148, direction at +0x14C/+0x154 and facing angle at +0x150.
-struct CAM_TWN_ENTITY
-{
-    byte unk_000[0x140];  // +0x000 .. +0x13F
-    float x;              // +0x140
-    float y;              // +0x144
-    float z;              // +0x148
-    float m_dirX;         // +0x14C
-    float angle;          // +0x150
-    float m_dirZ;         // +0x154
-};
-
 class CAM_TWN : public GAME_ENTITY
 {
 public:
@@ -87,8 +72,8 @@ public:
     float unk_3A8;                // +0x3A8
     dword unk_3AC;                // +0x3AC
     byte pad_3B0[0x3B8 - 0x3B0];  // +0x3B0 .. +0x3B7
-    CAM_TWN_ENTITY *m_man;        // +0x3B8
-    CAM_TWN_ENTITY *m_entity;     // +0x3BC
+    GAME_ENTITY *m_man;           // +0x3B8
+    GAME_ENTITY *m_entity;        // +0x3BC
     float m_cameraTargetX;        // +0x3C0
     float m_freePosHeight;        // +0x3C4
     float m_cameraTargetZ;        // +0x3C8

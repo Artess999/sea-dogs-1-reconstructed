@@ -86,8 +86,9 @@ f4, ProcessMessage, SetValue/Set6). All three tables are 100%.
 +0x198  long m_timer                  lifetime counter, decremented by delta
 ```
 
-`EXP_NODE` is the object `VAPI::v40` resolves to: id at `+0x20`, six
-floats at `+0x140..+0x154`. `EXP_PIECE` is 0x19C bytes.
+The object `VAPI::v40` resolves to is a canonical `GAME_ENTITY`: `m_refId` at
+`+0x20`, `m_pos` at `+0x140..+0x148` and `m_dir` at `+0x14C..+0x154`.
+`EXP_PIECE` is 0x19C bytes.
 
 ## Interface slots
 
@@ -96,7 +97,7 @@ floats at `+0x140..+0x154`. `EXP_PIECE` is 0x19C bytes.
 | API 0x18 | v06 | `v06(1, "particleN.clf")` model load, returns handle |
 | API 0x88 | v34 | thiscall `v34(name, 40, parent)` - creates the child effect, returns handle |
 | API 0x8C | v35 | thiscall `v35("fire", 40, 0)` - ProcessMessage child creation |
-| API 0xA0 | v40 | resolve handle to `EXP_NODE *` |
+| API 0xA0 | v40 | resolve handle to `GAME_ENTITY *` |
 | API 0xB4 | event (cdecl) | `(api, 0x0C, 0, (word)m_id, 0)` - remove/unregister notification |
 | API 0xB8 | event (cdecl) | `(api, 0x0E, target, 0, "lfff", long, double, double, double)` |
 | API 0xBC | event (cdecl) | same cdecl event shape: `"lfff"` or `"ff"` with double args |

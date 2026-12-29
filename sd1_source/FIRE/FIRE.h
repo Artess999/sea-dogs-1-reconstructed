@@ -28,16 +28,6 @@ struct FIRE_PARTICLE
     CVECTOR velocity;     // +0x18 .. +0x23
 };
 
-// The engine node a fire is attached to: the angles at +0x104 and the
-// translation at +0xB4 that ProcessMessage rotates the position through.
-struct FIRE_NODE
-{
-    char pad_000[0xB4];            // +0x000 .. +0x0B3
-    float posX, posY, posZ;        // +0x0B4 .. +0x0BF
-    char pad_0C0[0x104 - 0xC0];    // +0x0C0 .. +0x103
-    float angleX, angleY, angleZ;  // +0x104 .. +0x10F
-};
-
 class FIRE : public GAME_ENTITY
 {
 public:
