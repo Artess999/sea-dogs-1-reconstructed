@@ -1,0 +1,3165 @@
+{
+ "schema_version": 1,
+ "ruleset": "strings-classification-v1",
+ "module": "DIALOG_TERMINAL",
+ "reference": "ref/MODULES/DIALOG_TERMINAL.dll",
+ "our_binary": "sd1_source/BUILD/game/MODULES/DIALOG_TERMINAL.dll",
+ "our_binary_exists": true,
+ "pooling_mode": "od_unpooled",
+ "compile_flags": [
+  "/Od",
+  "/Og",
+  "/Oi",
+  "/Ot",
+  "/Oy",
+  "/Ob2",
+  "/Gs",
+  "/Gy",
+  "/Ow"
+ ],
+ "file_compile_flags": {},
+ "summary": {
+  "reference_entries": 140,
+  "game_entries": 79,
+  "game_strings": 75,
+  "game_char_buffers": 4,
+  "ambiguous_entries": 1,
+  "excluded_entries": 60,
+  "game_decisions": {
+   "GLOBAL_CHAR_ARRAY": 7,
+   "INLINE_STRING": 72
+  },
+  "ambiguous_decisions": {
+   "GLOBAL_CHAR_ARRAY": 1
+  },
+  "excluded_reasons": {
+   "vtable": 1,
+   "CRT/third-party or metadata (no module code ref)": 3,
+   "CRT/third-party string": 44,
+   "non-string data/pointer/struct": 5,
+   "field/embedded-object": 5,
+   "non-string/data": 2
+  }
+ },
+ "comparison": {
+  "method": "NUL-terminated printable ASCII strings per .rdata/.data section; reference game multiset vs our binary raw multiset",
+  "game_unique_texts_equal": false,
+  "game_multiset_equal": false,
+  "game_unique_text_count": 46,
+  "missing_in_our_binary": [
+   {
+    "section": ".data",
+    "text": "\n\r \texit",
+    "reference_count": 1,
+    "our_count": 0,
+    "missing_count": 1,
+    "reference_addresses": [
+     "0x1000d334"
+    ],
+    "dead_no_xref_addresses": [
+     "0x1000d334"
+    ]
+   },
+   {
+    "section": ".data",
+    "text": "#%s#",
+    "reference_count": 2,
+    "our_count": 1,
+    "missing_count": 1,
+    "reference_addresses": [
+     "0x1000d37c",
+     "0x1000d384"
+    ],
+    "dead_no_xref_addresses": [
+     "0x1000d37c"
+    ]
+   },
+   {
+    "section": ".data",
+    "text": "%d,%d",
+    "reference_count": 1,
+    "our_count": 0,
+    "missing_count": 1,
+    "reference_addresses": [
+     "0x1000d3d0"
+    ],
+    "dead_no_xref_addresses": [
+     "0x1000d3d0"
+    ]
+   },
+   {
+    "section": ".data",
+    "text": "%d,%d,%d,%d",
+    "reference_count": 2,
+    "our_count": 0,
+    "missing_count": 2,
+    "reference_addresses": [
+     "0x1000d398",
+     "0x1000d3b4"
+    ],
+    "dead_no_xref_addresses": [
+     "0x1000d398",
+     "0x1000d3b4"
+    ]
+   },
+   {
+    "section": ".data",
+    "text": "%d,%d,%d,%d,%s",
+    "reference_count": 2,
+    "our_count": 0,
+    "missing_count": 2,
+    "reference_addresses": [
+     "0x1000d3a4",
+     "0x1000d3c0"
+    ],
+    "dead_no_xref_addresses": [
+     "0x1000d3a4",
+     "0x1000d3c0"
+    ]
+   },
+   {
+    "section": ".data",
+    "text": "RESOURCE\\DIALOGS\\%s_%s",
+    "reference_count": 6,
+    "our_count": 1,
+    "missing_count": 5,
+    "reference_addresses": [
+     "0x1000d23c",
+     "0x1000d278",
+     "0x1000d290",
+     "0x1000d2b8",
+     "0x1000d2d0",
+     "0x1000d2f8"
+    ],
+    "dead_no_xref_addresses": [
+     "0x1000d278",
+     "0x1000d290",
+     "0x1000d2b8",
+     "0x1000d2d0",
+     "0x1000d2f8"
+    ]
+   },
+   {
+    "section": ".data",
+    "text": "RESOURCE\\WORLDS\\town_toolbar.idf",
+    "reference_count": 1,
+    "our_count": 0,
+    "missing_count": 1,
+    "reference_addresses": [
+     "0x1000d054"
+    ],
+    "dead_no_xref_addresses": []
+   },
+   {
+    "section": ".data",
+    "text": "dialog.dlg",
+    "reference_count": 2,
+    "our_count": 0,
+    "missing_count": 2,
+    "reference_addresses": [
+     "0x1000d254",
+     "0x1000d264"
+    ],
+    "dead_no_xref_addresses": [
+     "0x1000d254",
+     "0x1000d264"
+    ]
+   },
+   {
+    "section": ".data",
+    "text": "n/s",
+    "reference_count": 1,
+    "our_count": 0,
+    "missing_count": 1,
+    "reference_addresses": [
+     "0x1000d260"
+    ],
+    "dead_no_xref_addresses": [
+     "0x1000d260"
+    ]
+   },
+   {
+    "section": ".data",
+    "text": "node",
+    "reference_count": 2,
+    "our_count": 0,
+    "missing_count": 2,
+    "reference_addresses": [
+     "0x1000d2a8",
+     "0x1000d2e8"
+    ],
+    "dead_no_xref_addresses": [
+     "0x1000d2a8",
+     "0x1000d2e8"
+    ]
+   },
+   {
+    "section": ".data",
+    "text": "unknown",
+    "reference_count": 3,
+    "our_count": 0,
+    "missing_count": 3,
+    "reference_addresses": [
+     "0x1000d270",
+     "0x1000d2b0",
+     "0x1000d2f0"
+    ],
+    "dead_no_xref_addresses": [
+     "0x1000d270",
+     "0x1000d2b0",
+     "0x1000d2f0"
+    ]
+   }
+  ],
+  "extra_occurrences_in_our_binary": [
+   {
+    "section": ".data",
+    "text": "@",
+    "reference_game_count": 3,
+    "reference_raw_count_same_section": 12,
+    "our_count": 12,
+    "extra_count": 9,
+    "possible_service_occurrence": true
+   },
+   {
+    "section": ".data",
+    "text": "l",
+    "reference_game_count": 5,
+    "reference_raw_count_same_section": 6,
+    "our_count": 6,
+    "extra_count": 1,
+    "possible_service_occurrence": true
+   },
+   {
+    "section": ".data",
+    "text": "no text data",
+    "reference_game_count": 1,
+    "reference_raw_count_same_section": 1,
+    "our_count": 2,
+    "extra_count": 1,
+    "possible_service_occurrence": false
+   }
+  ],
+  "raw_service": {
+   "reference_raw_counts_by_section": {
+    ".rdata": 139,
+    ".data": 186
+   },
+   "our_raw_counts_by_section": {
+    ".rdata": 112,
+    ".data": 159
+   },
+   "reference_unique_raw": 214,
+   "our_unique_raw": 175,
+   "raw_strings_only_in_ours_count": 12,
+   "raw_strings_only_in_reference_count": 56
+  },
+  "raw_only_in_ours": [
+   {
+    "text": "@",
+    "our_count": 13,
+    "ref_count": 12
+   },
+   {
+    "text": "mO",
+    "our_count": 2,
+    "ref_count": 0
+   },
+   {
+    "text": "no text data",
+    "our_count": 2,
+    "ref_count": 1
+   },
+   {
+    "text": "\n\r \tRESOURCE\\WORLDS\\town_toolbar.idf",
+    "our_count": 1,
+    "ref_count": 0
+   },
+   {
+    "text": "3k",
+    "our_count": 1,
+    "ref_count": 0
+   },
+   {
+    "text": "6?",
+    "our_count": 1,
+    "ref_count": 0
+   },
+   {
+    "text": "I",
+    "our_count": 1,
+    "ref_count": 0
+   },
+   {
+    "text": "PH",
+    "our_count": 1,
+    "ref_count": 0
+   },
+   {
+    "text": "VO",
+    "our_count": 1,
+    "ref_count": 0
+   },
+   {
+    "text": "exit",
+    "our_count": 1,
+    "ref_count": 0
+   },
+   {
+    "text": "hy",
+    "our_count": 1,
+    "ref_count": 0
+   },
+   {
+    "text": "p/",
+    "our_count": 1,
+    "ref_count": 0
+   }
+  ],
+  "raw_only_in_reference": [
+   {
+    "text": " ",
+    "ref_count": 34,
+    "our_count": 33
+   },
+   {
+    "text": "\r",
+    "ref_count": 12,
+    "our_count": 11
+   },
+   {
+    "text": "RESOURCE\\DIALOGS\\%s_%s",
+    "ref_count": 6,
+    "our_count": 1
+   },
+   {
+    "text": "#",
+    "ref_count": 4,
+    "our_count": 3
+   },
+   {
+    "text": "!",
+    "ref_count": 3,
+    "our_count": 2
+   },
+   {
+    "text": "unknown",
+    "ref_count": 3,
+    "our_count": 0
+   },
+   {
+    "text": "#%s#",
+    "ref_count": 2,
+    "our_count": 1
+   },
+   {
+    "text": "%O",
+    "ref_count": 2,
+    "our_count": 0
+   },
+   {
+    "text": "%d,%d,%d,%d",
+    "ref_count": 2,
+    "our_count": 0
+   },
+   {
+    "text": "%d,%d,%d,%d,%s",
+    "ref_count": 2,
+    "our_count": 0
+   },
+   {
+    "text": "dialog.dlg",
+    "ref_count": 2,
+    "our_count": 0
+   },
+   {
+    "text": "node",
+    "ref_count": 2,
+    "our_count": 0
+   },
+   {
+    "text": "x",
+    "ref_count": 2,
+    "our_count": 1
+   },
+   {
+    "text": "\n\r \texit",
+    "ref_count": 1,
+    "our_count": 0
+   },
+   {
+    "text": "\"",
+    "ref_count": 1,
+    "our_count": 0
+   },
+   {
+    "text": "$",
+    "ref_count": 1,
+    "our_count": 0
+   },
+   {
+    "text": "%d,%d",
+    "ref_count": 1,
+    "our_count": 0
+   },
+   {
+    "text": "&",
+    "ref_count": 1,
+    "our_count": 0
+   },
+   {
+    "text": "(B:",
+    "ref_count": 1,
+    "our_count": 0
+   },
+   {
+    "text": "0",
+    "ref_count": 1,
+    "our_count": 0
+   },
+   {
+    "text": "3",
+    "ref_count": 1,
+    "our_count": 0
+   },
+   {
+    "text": "9",
+    "ref_count": 1,
+    "our_count": 0
+   },
+   {
+    "text": ":",
+    "ref_count": 1,
+    "our_count": 0
+   },
+   {
+    "text": "D",
+    "ref_count": 1,
+    "our_count": 0
+   },
+   {
+    "text": "O",
+    "ref_count": 1,
+    "our_count": 0
+   },
+   {
+    "text": "PJ",
+    "ref_count": 1,
+    "our_count": 0
+   },
+   {
+    "text": "RESOURCE\\WORLDS\\town_toolbar.idf",
+    "ref_count": 1,
+    "our_count": 0
+   },
+   {
+    "text": "_cabs",
+    "ref_count": 1,
+    "our_count": 0
+   },
+   {
+    "text": "_hypot",
+    "ref_count": 1,
+    "our_count": 0
+   },
+   {
+    "text": "_y0",
+    "ref_count": 1,
+    "our_count": 0
+   },
+   {
+    "text": "_y1",
+    "ref_count": 1,
+    "our_count": 0
+   },
+   {
+    "text": "_yn",
+    "ref_count": 1,
+    "our_count": 0
+   },
+   {
+    "text": "`I",
+    "ref_count": 1,
+    "our_count": 0
+   },
+   {
+    "text": "acos",
+    "ref_count": 1,
+    "our_count": 0
+   },
+   {
+    "text": "asin",
+    "ref_count": 1,
+    "our_count": 0
+   },
+   {
+    "text": "atan",
+    "ref_count": 1,
+    "our_count": 0
+   },
+   {
+    "text": "atan2",
+    "ref_count": 1,
+    "our_count": 0
+   },
+   {
+    "text": "ceil",
+    "ref_count": 1,
+    "our_count": 0
+   },
+   {
+    "text": "cos",
+    "ref_count": 1,
+    "our_count": 0
+   },
+   {
+    "text": "cosh",
+    "ref_count": 1,
+    "our_count": 0
+   },
+   {
+    "text": "exp",
+    "ref_count": 1,
+    "our_count": 0
+   },
+   {
+    "text": "fabs",
+    "ref_count": 1,
+    "our_count": 0
+   },
+   {
+    "text": "floor",
+    "ref_count": 1,
+    "our_count": 0
+   },
+   {
+    "text": "fmod",
+    "ref_count": 1,
+    "our_count": 0
+   },
+   {
+    "text": "frexp",
+    "ref_count": 1,
+    "our_count": 0
+   },
+   {
+    "text": "ldexp",
+    "ref_count": 1,
+    "our_count": 0
+   },
+   {
+    "text": "log",
+    "ref_count": 1,
+    "our_count": 0
+   },
+   {
+    "text": "log10",
+    "ref_count": 1,
+    "our_count": 0
+   },
+   {
+    "text": "modf",
+    "ref_count": 1,
+    "our_count": 0
+   },
+   {
+    "text": "n/s",
+    "ref_count": 1,
+    "our_count": 0
+   },
+   {
+    "text": "pow",
+    "ref_count": 1,
+    "our_count": 0
+   },
+   {
+    "text": "sin",
+    "ref_count": 1,
+    "our_count": 0
+   },
+   {
+    "text": "sinh",
+    "ref_count": 1,
+    "our_count": 0
+   },
+   {
+    "text": "sqrt",
+    "ref_count": 1,
+    "our_count": 0
+   },
+   {
+    "text": "tan",
+    "ref_count": 1,
+    "our_count": 0
+   },
+   {
+    "text": "tanh",
+    "ref_count": 1,
+    "our_count": 0
+   }
+  ]
+ },
+ "strings": [
+  {
+   "ref_addr": "0x1000c1a8",
+   "section": ".rdata",
+   "scope": "excluded",
+   "kind": "string",
+   "text": "`I",
+   "length": 2,
+   "decision": "EXCLUDED",
+   "evidence": [],
+   "symbol": null,
+   "reason": "vtable",
+   "code_refs": 3,
+   "pointer_refs": 0,
+   "independent_refs": 3,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 0
+  },
+  {
+   "ref_addr": "0x1000c254",
+   "section": ".rdata",
+   "scope": "excluded",
+   "kind": "string",
+   "text": "(",
+   "length": 1,
+   "decision": "EXCLUDED",
+   "evidence": [],
+   "symbol": null,
+   "reason": "CRT/third-party or metadata (no module code ref)",
+   "code_refs": 0,
+   "pointer_refs": 1,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 1
+  },
+  {
+   "ref_addr": "0x1000c264",
+   "section": ".rdata",
+   "scope": "excluded",
+   "kind": "string",
+   "text": "(null)",
+   "length": 6,
+   "decision": "EXCLUDED",
+   "evidence": [],
+   "symbol": null,
+   "reason": "CRT/third-party string",
+   "code_refs": 0,
+   "pointer_refs": 1,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 1
+  },
+  {
+   "ref_addr": "0x1000c26c",
+   "section": ".rdata",
+   "scope": "excluded",
+   "kind": "string",
+   "text": "_yn",
+   "length": 3,
+   "decision": "EXCLUDED",
+   "evidence": [],
+   "symbol": null,
+   "reason": "CRT/third-party string",
+   "code_refs": 0,
+   "pointer_refs": 1,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 0
+  },
+  {
+   "ref_addr": "0x1000c270",
+   "section": ".rdata",
+   "scope": "excluded",
+   "kind": "string",
+   "text": "_y1",
+   "length": 3,
+   "decision": "EXCLUDED",
+   "evidence": [],
+   "symbol": null,
+   "reason": "CRT/third-party string",
+   "code_refs": 0,
+   "pointer_refs": 1,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 0
+  },
+  {
+   "ref_addr": "0x1000c274",
+   "section": ".rdata",
+   "scope": "excluded",
+   "kind": "string",
+   "text": "_y0",
+   "length": 3,
+   "decision": "EXCLUDED",
+   "evidence": [],
+   "symbol": null,
+   "reason": "CRT/third-party string",
+   "code_refs": 0,
+   "pointer_refs": 1,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 0
+  },
+  {
+   "ref_addr": "0x1000c278",
+   "section": ".rdata",
+   "scope": "excluded",
+   "kind": "string",
+   "text": "frexp",
+   "length": 5,
+   "decision": "EXCLUDED",
+   "evidence": [],
+   "symbol": null,
+   "reason": "CRT/third-party string",
+   "code_refs": 0,
+   "pointer_refs": 1,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 0
+  },
+  {
+   "ref_addr": "0x1000c280",
+   "section": ".rdata",
+   "scope": "excluded",
+   "kind": "string",
+   "text": "fmod",
+   "length": 4,
+   "decision": "EXCLUDED",
+   "evidence": [],
+   "symbol": null,
+   "reason": "CRT/third-party string",
+   "code_refs": 0,
+   "pointer_refs": 1,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 0
+  },
+  {
+   "ref_addr": "0x1000c288",
+   "section": ".rdata",
+   "scope": "excluded",
+   "kind": "string",
+   "text": "_hypot",
+   "length": 6,
+   "decision": "EXCLUDED",
+   "evidence": [],
+   "symbol": null,
+   "reason": "CRT/third-party string",
+   "code_refs": 0,
+   "pointer_refs": 1,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 0
+  },
+  {
+   "ref_addr": "0x1000c290",
+   "section": ".rdata",
+   "scope": "excluded",
+   "kind": "string",
+   "text": "_cabs",
+   "length": 5,
+   "decision": "EXCLUDED",
+   "evidence": [],
+   "symbol": null,
+   "reason": "CRT/third-party string",
+   "code_refs": 0,
+   "pointer_refs": 1,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 0
+  },
+  {
+   "ref_addr": "0x1000c298",
+   "section": ".rdata",
+   "scope": "excluded",
+   "kind": "string",
+   "text": "ldexp",
+   "length": 5,
+   "decision": "EXCLUDED",
+   "evidence": [],
+   "symbol": null,
+   "reason": "CRT/third-party string",
+   "code_refs": 0,
+   "pointer_refs": 1,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 0
+  },
+  {
+   "ref_addr": "0x1000c2a0",
+   "section": ".rdata",
+   "scope": "excluded",
+   "kind": "string",
+   "text": "modf",
+   "length": 4,
+   "decision": "EXCLUDED",
+   "evidence": [],
+   "symbol": null,
+   "reason": "CRT/third-party string",
+   "code_refs": 0,
+   "pointer_refs": 1,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 0
+  },
+  {
+   "ref_addr": "0x1000c2a8",
+   "section": ".rdata",
+   "scope": "excluded",
+   "kind": "string",
+   "text": "fabs",
+   "length": 4,
+   "decision": "EXCLUDED",
+   "evidence": [],
+   "symbol": null,
+   "reason": "CRT/third-party string",
+   "code_refs": 0,
+   "pointer_refs": 1,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 0
+  },
+  {
+   "ref_addr": "0x1000c2b0",
+   "section": ".rdata",
+   "scope": "excluded",
+   "kind": "string",
+   "text": "floor",
+   "length": 5,
+   "decision": "EXCLUDED",
+   "evidence": [],
+   "symbol": null,
+   "reason": "CRT/third-party string",
+   "code_refs": 0,
+   "pointer_refs": 1,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 0
+  },
+  {
+   "ref_addr": "0x1000c2b8",
+   "section": ".rdata",
+   "scope": "excluded",
+   "kind": "string",
+   "text": "ceil",
+   "length": 4,
+   "decision": "EXCLUDED",
+   "evidence": [],
+   "symbol": null,
+   "reason": "CRT/third-party string",
+   "code_refs": 0,
+   "pointer_refs": 1,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 0
+  },
+  {
+   "ref_addr": "0x1000c2c0",
+   "section": ".rdata",
+   "scope": "excluded",
+   "kind": "string",
+   "text": "tan",
+   "length": 3,
+   "decision": "EXCLUDED",
+   "evidence": [],
+   "symbol": null,
+   "reason": "CRT/third-party string",
+   "code_refs": 0,
+   "pointer_refs": 1,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 0
+  },
+  {
+   "ref_addr": "0x1000c2c4",
+   "section": ".rdata",
+   "scope": "excluded",
+   "kind": "string",
+   "text": "cos",
+   "length": 3,
+   "decision": "EXCLUDED",
+   "evidence": [],
+   "symbol": null,
+   "reason": "CRT/third-party string",
+   "code_refs": 0,
+   "pointer_refs": 1,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 0
+  },
+  {
+   "ref_addr": "0x1000c2c8",
+   "section": ".rdata",
+   "scope": "excluded",
+   "kind": "string",
+   "text": "sin",
+   "length": 3,
+   "decision": "EXCLUDED",
+   "evidence": [],
+   "symbol": null,
+   "reason": "CRT/third-party string",
+   "code_refs": 0,
+   "pointer_refs": 1,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 0
+  },
+  {
+   "ref_addr": "0x1000c2cc",
+   "section": ".rdata",
+   "scope": "excluded",
+   "kind": "string",
+   "text": "sqrt",
+   "length": 4,
+   "decision": "EXCLUDED",
+   "evidence": [],
+   "symbol": null,
+   "reason": "CRT/third-party string",
+   "code_refs": 0,
+   "pointer_refs": 1,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 0
+  },
+  {
+   "ref_addr": "0x1000c2d4",
+   "section": ".rdata",
+   "scope": "excluded",
+   "kind": "string",
+   "text": "atan2",
+   "length": 5,
+   "decision": "EXCLUDED",
+   "evidence": [],
+   "symbol": null,
+   "reason": "CRT/third-party string",
+   "code_refs": 0,
+   "pointer_refs": 1,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 0
+  },
+  {
+   "ref_addr": "0x1000c2dc",
+   "section": ".rdata",
+   "scope": "excluded",
+   "kind": "string",
+   "text": "atan",
+   "length": 4,
+   "decision": "EXCLUDED",
+   "evidence": [],
+   "symbol": null,
+   "reason": "CRT/third-party string",
+   "code_refs": 0,
+   "pointer_refs": 1,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 0
+  },
+  {
+   "ref_addr": "0x1000c2e4",
+   "section": ".rdata",
+   "scope": "excluded",
+   "kind": "string",
+   "text": "acos",
+   "length": 4,
+   "decision": "EXCLUDED",
+   "evidence": [],
+   "symbol": null,
+   "reason": "CRT/third-party string",
+   "code_refs": 0,
+   "pointer_refs": 1,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 0
+  },
+  {
+   "ref_addr": "0x1000c2ec",
+   "section": ".rdata",
+   "scope": "excluded",
+   "kind": "string",
+   "text": "asin",
+   "length": 4,
+   "decision": "EXCLUDED",
+   "evidence": [],
+   "symbol": null,
+   "reason": "CRT/third-party string",
+   "code_refs": 0,
+   "pointer_refs": 1,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 0
+  },
+  {
+   "ref_addr": "0x1000c2f4",
+   "section": ".rdata",
+   "scope": "excluded",
+   "kind": "string",
+   "text": "tanh",
+   "length": 4,
+   "decision": "EXCLUDED",
+   "evidence": [],
+   "symbol": null,
+   "reason": "CRT/third-party string",
+   "code_refs": 0,
+   "pointer_refs": 1,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 0
+  },
+  {
+   "ref_addr": "0x1000c2fc",
+   "section": ".rdata",
+   "scope": "excluded",
+   "kind": "string",
+   "text": "cosh",
+   "length": 4,
+   "decision": "EXCLUDED",
+   "evidence": [],
+   "symbol": null,
+   "reason": "CRT/third-party string",
+   "code_refs": 0,
+   "pointer_refs": 1,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 0
+  },
+  {
+   "ref_addr": "0x1000c304",
+   "section": ".rdata",
+   "scope": "excluded",
+   "kind": "string",
+   "text": "sinh",
+   "length": 4,
+   "decision": "EXCLUDED",
+   "evidence": [],
+   "symbol": null,
+   "reason": "CRT/third-party string",
+   "code_refs": 0,
+   "pointer_refs": 1,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 0
+  },
+  {
+   "ref_addr": "0x1000c30c",
+   "section": ".rdata",
+   "scope": "excluded",
+   "kind": "string",
+   "text": "log10",
+   "length": 5,
+   "decision": "EXCLUDED",
+   "evidence": [],
+   "symbol": null,
+   "reason": "CRT/third-party string",
+   "code_refs": 0,
+   "pointer_refs": 1,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 0
+  },
+  {
+   "ref_addr": "0x1000c314",
+   "section": ".rdata",
+   "scope": "excluded",
+   "kind": "string",
+   "text": "log",
+   "length": 3,
+   "decision": "EXCLUDED",
+   "evidence": [],
+   "symbol": null,
+   "reason": "CRT/third-party string",
+   "code_refs": 0,
+   "pointer_refs": 1,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 0
+  },
+  {
+   "ref_addr": "0x1000c318",
+   "section": ".rdata",
+   "scope": "excluded",
+   "kind": "string",
+   "text": "pow",
+   "length": 3,
+   "decision": "EXCLUDED",
+   "evidence": [],
+   "symbol": null,
+   "reason": "CRT/third-party string",
+   "code_refs": 0,
+   "pointer_refs": 1,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 0
+  },
+  {
+   "ref_addr": "0x1000c31c",
+   "section": ".rdata",
+   "scope": "excluded",
+   "kind": "string",
+   "text": "exp",
+   "length": 3,
+   "decision": "EXCLUDED",
+   "evidence": [],
+   "symbol": null,
+   "reason": "CRT/third-party string",
+   "code_refs": 0,
+   "pointer_refs": 1,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 0
+  },
+  {
+   "ref_addr": "0x1000c320",
+   "section": ".rdata",
+   "scope": "excluded",
+   "kind": "string",
+   "text": "runtime error ",
+   "length": 14,
+   "decision": "EXCLUDED",
+   "evidence": [],
+   "symbol": null,
+   "reason": "CRT/third-party string",
+   "code_refs": 0,
+   "pointer_refs": 1,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 1
+  },
+  {
+   "ref_addr": "0x1000c330",
+   "section": ".rdata",
+   "scope": "excluded",
+   "kind": "string",
+   "text": "\r\n",
+   "length": 2,
+   "decision": "EXCLUDED",
+   "evidence": [],
+   "symbol": null,
+   "reason": "CRT/third-party or metadata (no module code ref)",
+   "code_refs": 0,
+   "pointer_refs": 1,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 1
+  },
+  {
+   "ref_addr": "0x1000c334",
+   "section": ".rdata",
+   "scope": "excluded",
+   "kind": "string",
+   "text": "TLOSS error\r\n",
+   "length": 13,
+   "decision": "EXCLUDED",
+   "evidence": [],
+   "symbol": null,
+   "reason": "CRT/third-party string",
+   "code_refs": 0,
+   "pointer_refs": 1,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 1
+  },
+  {
+   "ref_addr": "0x1000c344",
+   "section": ".rdata",
+   "scope": "excluded",
+   "kind": "string",
+   "text": "SING error\r\n",
+   "length": 12,
+   "decision": "EXCLUDED",
+   "evidence": [],
+   "symbol": null,
+   "reason": "CRT/third-party string",
+   "code_refs": 0,
+   "pointer_refs": 1,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 1
+  },
+  {
+   "ref_addr": "0x1000c354",
+   "section": ".rdata",
+   "scope": "excluded",
+   "kind": "string",
+   "text": "DOMAIN error\r\n",
+   "length": 14,
+   "decision": "EXCLUDED",
+   "evidence": [],
+   "symbol": null,
+   "reason": "CRT/third-party string",
+   "code_refs": 0,
+   "pointer_refs": 1,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 1
+  },
+  {
+   "ref_addr": "0x1000c364",
+   "section": ".rdata",
+   "scope": "excluded",
+   "kind": "string",
+   "text": "R6028\r\n- unable to initialize heap\r\n",
+   "length": 36,
+   "decision": "EXCLUDED",
+   "evidence": [],
+   "symbol": null,
+   "reason": "CRT/third-party string",
+   "code_refs": 0,
+   "pointer_refs": 1,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 1
+  },
+  {
+   "ref_addr": "0x1000c38c",
+   "section": ".rdata",
+   "scope": "excluded",
+   "kind": "string",
+   "text": "R6027\r\n- not enough space for lowio initialization\r\n",
+   "length": 52,
+   "decision": "EXCLUDED",
+   "evidence": [],
+   "symbol": null,
+   "reason": "CRT/third-party string",
+   "code_refs": 0,
+   "pointer_refs": 1,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 1
+  },
+  {
+   "ref_addr": "0x1000c3c4",
+   "section": ".rdata",
+   "scope": "excluded",
+   "kind": "string",
+   "text": "R6026\r\n- not enough space for stdio initialization\r\n",
+   "length": 52,
+   "decision": "EXCLUDED",
+   "evidence": [],
+   "symbol": null,
+   "reason": "CRT/third-party string",
+   "code_refs": 0,
+   "pointer_refs": 1,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 1
+  },
+  {
+   "ref_addr": "0x1000c3fc",
+   "section": ".rdata",
+   "scope": "excluded",
+   "kind": "string",
+   "text": "R6025\r\n- pure virtual function call\r\n",
+   "length": 37,
+   "decision": "EXCLUDED",
+   "evidence": [],
+   "symbol": null,
+   "reason": "CRT/third-party string",
+   "code_refs": 0,
+   "pointer_refs": 1,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 1
+  },
+  {
+   "ref_addr": "0x1000c424",
+   "section": ".rdata",
+   "scope": "excluded",
+   "kind": "string",
+   "text": "R6024\r\n- not enough space for _onexit/atexit table\r\n",
+   "length": 52,
+   "decision": "EXCLUDED",
+   "evidence": [],
+   "symbol": null,
+   "reason": "CRT/third-party string",
+   "code_refs": 0,
+   "pointer_refs": 1,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 1
+  },
+  {
+   "ref_addr": "0x1000c45c",
+   "section": ".rdata",
+   "scope": "excluded",
+   "kind": "string",
+   "text": "R6019\r\n- unable to open console device\r\n",
+   "length": 40,
+   "decision": "EXCLUDED",
+   "evidence": [],
+   "symbol": null,
+   "reason": "CRT/third-party string",
+   "code_refs": 0,
+   "pointer_refs": 1,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 1
+  },
+  {
+   "ref_addr": "0x1000c488",
+   "section": ".rdata",
+   "scope": "excluded",
+   "kind": "string",
+   "text": "R6018\r\n- unexpected heap error\r\n",
+   "length": 32,
+   "decision": "EXCLUDED",
+   "evidence": [],
+   "symbol": null,
+   "reason": "CRT/third-party string",
+   "code_refs": 0,
+   "pointer_refs": 1,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 1
+  },
+  {
+   "ref_addr": "0x1000c4ac",
+   "section": ".rdata",
+   "scope": "excluded",
+   "kind": "string",
+   "text": "R6017\r\n- unexpected multithread lock error\r\n",
+   "length": 44,
+   "decision": "EXCLUDED",
+   "evidence": [],
+   "symbol": null,
+   "reason": "CRT/third-party string",
+   "code_refs": 0,
+   "pointer_refs": 1,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 1
+  },
+  {
+   "ref_addr": "0x1000c4dc",
+   "section": ".rdata",
+   "scope": "excluded",
+   "kind": "string",
+   "text": "R6016\r\n- not enough space for thread data\r\n",
+   "length": 43,
+   "decision": "EXCLUDED",
+   "evidence": [],
+   "symbol": null,
+   "reason": "CRT/third-party string",
+   "code_refs": 0,
+   "pointer_refs": 1,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 1
+  },
+  {
+   "ref_addr": "0x1000c508",
+   "section": ".rdata",
+   "scope": "excluded",
+   "kind": "string",
+   "text": "\r\nabnormal program termination\r\n",
+   "length": 32,
+   "decision": "EXCLUDED",
+   "evidence": [],
+   "symbol": null,
+   "reason": "CRT/third-party or metadata (no module code ref)",
+   "code_refs": 0,
+   "pointer_refs": 1,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 1
+  },
+  {
+   "ref_addr": "0x1000c52c",
+   "section": ".rdata",
+   "scope": "excluded",
+   "kind": "string",
+   "text": "R6009\r\n- not enough space for environment\r\n",
+   "length": 43,
+   "decision": "EXCLUDED",
+   "evidence": [],
+   "symbol": null,
+   "reason": "CRT/third-party string",
+   "code_refs": 0,
+   "pointer_refs": 1,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 1
+  },
+  {
+   "ref_addr": "0x1000c558",
+   "section": ".rdata",
+   "scope": "excluded",
+   "kind": "string",
+   "text": "R6008\r\n- not enough space for arguments\r\n",
+   "length": 41,
+   "decision": "EXCLUDED",
+   "evidence": [],
+   "symbol": null,
+   "reason": "CRT/third-party string",
+   "code_refs": 0,
+   "pointer_refs": 1,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 1
+  },
+  {
+   "ref_addr": "0x1000c584",
+   "section": ".rdata",
+   "scope": "excluded",
+   "kind": "string",
+   "text": "R6002\r\n- floating point not loaded\r\n",
+   "length": 36,
+   "decision": "EXCLUDED",
+   "evidence": [],
+   "symbol": null,
+   "reason": "CRT/third-party string",
+   "code_refs": 0,
+   "pointer_refs": 1,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 1
+  },
+  {
+   "ref_addr": "0x1000d030",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "no text data",
+   "length": 12,
+   "decision": "GLOBAL_CHAR_ARRAY",
+   "evidence": [
+    "MULTI_REF_UNPOOLED"
+   ],
+   "symbol": null,
+   "reason": "",
+   "code_refs": 2,
+   "pointer_refs": 0,
+   "independent_refs": 2,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 2
+  },
+  {
+   "ref_addr": "0x1000d040",
+   "section": ".data",
+   "scope": "excluded",
+   "kind": "string",
+   "text": "ddZ",
+   "length": 3,
+   "decision": "EXCLUDED",
+   "evidence": [],
+   "symbol": null,
+   "reason": "non-string data/pointer/struct",
+   "code_refs": 0,
+   "pointer_refs": 0,
+   "independent_refs": 0,
+   "dead_no_xref": true,
+   "our_occurrences_same_section": 1
+  },
+  {
+   "ref_addr": "0x1000d044",
+   "section": ".data",
+   "scope": "excluded",
+   "kind": "char_buffer",
+   "text": null,
+   "length": 0,
+   "decision": "EXCLUDED",
+   "evidence": [],
+   "symbol": null,
+   "reason": "non-string data/pointer/struct",
+   "code_refs": 0,
+   "pointer_refs": 0,
+   "independent_refs": 0,
+   "dead_no_xref": true,
+   "our_occurrences_same_section": null
+  },
+  {
+   "ref_addr": "0x1000d048",
+   "section": ".data",
+   "scope": "excluded",
+   "kind": "char_buffer",
+   "text": null,
+   "length": 0,
+   "decision": "EXCLUDED",
+   "evidence": [],
+   "symbol": null,
+   "reason": "non-string data/pointer/struct",
+   "code_refs": 0,
+   "pointer_refs": 0,
+   "independent_refs": 0,
+   "dead_no_xref": true,
+   "our_occurrences_same_section": null
+  },
+  {
+   "ref_addr": "0x1000d04c",
+   "section": ".data",
+   "scope": "excluded",
+   "kind": "char_buffer",
+   "text": null,
+   "length": 0,
+   "decision": "EXCLUDED",
+   "evidence": [],
+   "symbol": null,
+   "reason": "non-string data/pointer/struct",
+   "code_refs": 0,
+   "pointer_refs": 0,
+   "independent_refs": 0,
+   "dead_no_xref": true,
+   "our_occurrences_same_section": null
+  },
+  {
+   "ref_addr": "0x1000d050",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "l",
+   "length": 1,
+   "decision": "INLINE_STRING",
+   "evidence": [
+    "SINGLE_READONLY_DATA"
+   ],
+   "symbol": null,
+   "reason": "",
+   "code_refs": 1,
+   "pointer_refs": 0,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 6
+  },
+  {
+   "ref_addr": "0x1000d054",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "RESOURCE\\WORLDS\\town_toolbar.idf",
+   "length": 32,
+   "decision": "INLINE_STRING",
+   "evidence": [
+    "SINGLE_READONLY_DATA"
+   ],
+   "symbol": null,
+   "reason": "",
+   "code_refs": 1,
+   "pointer_refs": 0,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 0
+  },
+  {
+   "ref_addr": "0x1000d078",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "colors",
+   "length": 6,
+   "decision": "INLINE_STRING",
+   "evidence": [
+    "SINGLE_READONLY_DATA"
+   ],
+   "symbol": null,
+   "reason": "",
+   "code_refs": 1,
+   "pointer_refs": 0,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 1
+  },
+  {
+   "ref_addr": "0x1000d080",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "npc_name",
+   "length": 8,
+   "decision": "INLINE_STRING",
+   "evidence": [
+    "SINGLE_READONLY_DATA"
+   ],
+   "symbol": null,
+   "reason": "",
+   "code_refs": 1,
+   "pointer_refs": 0,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 1
+  },
+  {
+   "ref_addr": "0x1000d08c",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "%d,%d,%d",
+   "length": 8,
+   "decision": "INLINE_STRING",
+   "evidence": [
+    "SINGLE_READONLY_DATA"
+   ],
+   "symbol": null,
+   "reason": "",
+   "code_refs": 1,
+   "pointer_refs": 0,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 6
+  },
+  {
+   "ref_addr": "0x1000d098",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "npc_speech",
+   "length": 10,
+   "decision": "INLINE_STRING",
+   "evidence": [
+    "SINGLE_READONLY_DATA"
+   ],
+   "symbol": null,
+   "reason": "",
+   "code_refs": 1,
+   "pointer_refs": 0,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 1
+  },
+  {
+   "ref_addr": "0x1000d0a4",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "%d,%d,%d",
+   "length": 8,
+   "decision": "INLINE_STRING",
+   "evidence": [
+    "SINGLE_READONLY_DATA"
+   ],
+   "symbol": null,
+   "reason": "",
+   "code_refs": 1,
+   "pointer_refs": 0,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 6
+  },
+  {
+   "ref_addr": "0x1000d0b0",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "our_speech_normal",
+   "length": 17,
+   "decision": "INLINE_STRING",
+   "evidence": [
+    "SINGLE_READONLY_DATA"
+   ],
+   "symbol": null,
+   "reason": "",
+   "code_refs": 1,
+   "pointer_refs": 0,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 1
+  },
+  {
+   "ref_addr": "0x1000d0c4",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "%d,%d,%d",
+   "length": 8,
+   "decision": "INLINE_STRING",
+   "evidence": [
+    "SINGLE_READONLY_DATA"
+   ],
+   "symbol": null,
+   "reason": "",
+   "code_refs": 1,
+   "pointer_refs": 0,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 6
+  },
+  {
+   "ref_addr": "0x1000d0d0",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "our_speech_active",
+   "length": 17,
+   "decision": "INLINE_STRING",
+   "evidence": [
+    "SINGLE_READONLY_DATA"
+   ],
+   "symbol": null,
+   "reason": "",
+   "code_refs": 1,
+   "pointer_refs": 0,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 1
+  },
+  {
+   "ref_addr": "0x1000d0e4",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "%d,%d,%d",
+   "length": 8,
+   "decision": "INLINE_STRING",
+   "evidence": [
+    "SINGLE_READONLY_DATA"
+   ],
+   "symbol": null,
+   "reason": "",
+   "code_refs": 1,
+   "pointer_refs": 0,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 6
+  },
+  {
+   "ref_addr": "0x1000d0f0",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "textures",
+   "length": 8,
+   "decision": "INLINE_STRING",
+   "evidence": [
+    "SINGLE_READONLY_DATA"
+   ],
+   "symbol": null,
+   "reason": "",
+   "code_refs": 1,
+   "pointer_refs": 0,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 1
+  },
+  {
+   "ref_addr": "0x1000d0fc",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "background",
+   "length": 10,
+   "decision": "INLINE_STRING",
+   "evidence": [
+    "SINGLE_READONLY_DATA"
+   ],
+   "symbol": null,
+   "reason": "",
+   "code_refs": 1,
+   "pointer_refs": 0,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 1
+  },
+  {
+   "ref_addr": "0x1000d108",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "border",
+   "length": 6,
+   "decision": "INLINE_STRING",
+   "evidence": [
+    "SINGLE_READONLY_DATA"
+   ],
+   "symbol": null,
+   "reason": "",
+   "code_refs": 1,
+   "pointer_refs": 0,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 1
+  },
+  {
+   "ref_addr": "0x1000d110",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "font",
+   "length": 4,
+   "decision": "INLINE_STRING",
+   "evidence": [
+    "SINGLE_READONLY_DATA"
+   ],
+   "symbol": null,
+   "reason": "",
+   "code_refs": 1,
+   "pointer_refs": 0,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 2
+  },
+  {
+   "ref_addr": "0x1000d118",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "class",
+   "length": 5,
+   "decision": "INLINE_STRING",
+   "evidence": [
+    "SINGLE_READONLY_DATA"
+   ],
+   "symbol": null,
+   "reason": "",
+   "code_refs": 1,
+   "pointer_refs": 0,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 1
+  },
+  {
+   "ref_addr": "0x1000d120",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "log-russ-italic",
+   "length": 15,
+   "decision": "INLINE_STRING",
+   "evidence": [
+    "SINGLE_READONLY_DATA"
+   ],
+   "symbol": null,
+   "reason": "",
+   "code_refs": 1,
+   "pointer_refs": 0,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 1
+  },
+  {
+   "ref_addr": "0x1000d130",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "RESOURCE\\INI\\fonts.ini",
+   "length": 22,
+   "decision": "INLINE_STRING",
+   "evidence": [
+    "SINGLE_READONLY_DATA"
+   ],
+   "symbol": null,
+   "reason": "",
+   "code_refs": 1,
+   "pointer_refs": 0,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 1
+  },
+  {
+   "ref_addr": "0x1000d148",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "rgb_npc_speech",
+   "length": 14,
+   "decision": "INLINE_STRING",
+   "evidence": [
+    "SINGLE_READONLY_DATA"
+   ],
+   "symbol": null,
+   "reason": "",
+   "code_refs": 1,
+   "pointer_refs": 0,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 1
+  },
+  {
+   "ref_addr": "0x1000d158",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "DialogTerminal",
+   "length": 14,
+   "decision": "INLINE_STRING",
+   "evidence": [
+    "SINGLE_READONLY_DATA"
+   ],
+   "symbol": null,
+   "reason": "",
+   "code_refs": 1,
+   "pointer_refs": 0,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 4
+  },
+  {
+   "ref_addr": "0x1000d168",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "%d,%d,%d",
+   "length": 8,
+   "decision": "INLINE_STRING",
+   "evidence": [
+    "SINGLE_READONLY_DATA"
+   ],
+   "symbol": null,
+   "reason": "",
+   "code_refs": 1,
+   "pointer_refs": 0,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 6
+  },
+  {
+   "ref_addr": "0x1000d174",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "rgb_our_speech",
+   "length": 14,
+   "decision": "INLINE_STRING",
+   "evidence": [
+    "SINGLE_READONLY_DATA"
+   ],
+   "symbol": null,
+   "reason": "",
+   "code_refs": 1,
+   "pointer_refs": 0,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 1
+  },
+  {
+   "ref_addr": "0x1000d184",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "DialogTerminal",
+   "length": 14,
+   "decision": "INLINE_STRING",
+   "evidence": [
+    "SINGLE_READONLY_DATA"
+   ],
+   "symbol": null,
+   "reason": "",
+   "code_refs": 1,
+   "pointer_refs": 0,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 4
+  },
+  {
+   "ref_addr": "0x1000d194",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "%d,%d,%d",
+   "length": 8,
+   "decision": "INLINE_STRING",
+   "evidence": [
+    "SINGLE_READONLY_DATA"
+   ],
+   "symbol": null,
+   "reason": "",
+   "code_refs": 1,
+   "pointer_refs": 0,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 6
+  },
+  {
+   "ref_addr": "0x1000d1a0",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "%d,%d,%s",
+   "length": 8,
+   "decision": "INLINE_STRING",
+   "evidence": [
+    "SINGLE_READONLY_DATA"
+   ],
+   "symbol": null,
+   "reason": "",
+   "code_refs": 1,
+   "pointer_refs": 0,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 1
+  },
+  {
+   "ref_addr": "0x1000d1ac",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "font",
+   "length": 4,
+   "decision": "INLINE_STRING",
+   "evidence": [
+    "SINGLE_READONLY_DATA"
+   ],
+   "symbol": null,
+   "reason": "",
+   "code_refs": 1,
+   "pointer_refs": 0,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 2
+  },
+  {
+   "ref_addr": "0x1000d1b4",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "DialogTerminal",
+   "length": 14,
+   "decision": "INLINE_STRING",
+   "evidence": [
+    "SINGLE_READONLY_DATA"
+   ],
+   "symbol": null,
+   "reason": "",
+   "code_refs": 1,
+   "pointer_refs": 0,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 4
+  },
+  {
+   "ref_addr": "0x1000d1c4",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "font_shadow",
+   "length": 11,
+   "decision": "INLINE_STRING",
+   "evidence": [
+    "SINGLE_READONLY_DATA"
+   ],
+   "symbol": null,
+   "reason": "",
+   "code_refs": 1,
+   "pointer_refs": 0,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 1
+  },
+  {
+   "ref_addr": "0x1000d1d0",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "DialogTerminal",
+   "length": 14,
+   "decision": "INLINE_STRING",
+   "evidence": [
+    "SINGLE_READONLY_DATA"
+   ],
+   "symbol": null,
+   "reason": "",
+   "code_refs": 1,
+   "pointer_refs": 0,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 4
+  },
+  {
+   "ref_addr": "0x1000d1e0",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "%d",
+   "length": 2,
+   "decision": "INLINE_STRING",
+   "evidence": [
+    "SINGLE_READONLY_DATA"
+   ],
+   "symbol": null,
+   "reason": "",
+   "code_refs": 1,
+   "pointer_refs": 0,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 1
+  },
+  {
+   "ref_addr": "0x1000d1e4",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "town_toolbar\\knopki.tf",
+   "length": 22,
+   "decision": "INLINE_STRING",
+   "evidence": [
+    "SINGLE_READONLY_DATA"
+   ],
+   "symbol": null,
+   "reason": "",
+   "code_refs": 1,
+   "pointer_refs": 0,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 1
+  },
+  {
+   "ref_addr": "0x1000d1fc",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "wspopup",
+   "length": 7,
+   "decision": "INLINE_STRING",
+   "evidence": [
+    "SINGLE_READONLY_DATA"
+   ],
+   "symbol": null,
+   "reason": "",
+   "code_refs": 1,
+   "pointer_refs": 0,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 1
+  },
+  {
+   "ref_addr": "0x1000d204",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "l",
+   "length": 1,
+   "decision": "INLINE_STRING",
+   "evidence": [
+    "SINGLE_READONLY_DATA"
+   ],
+   "symbol": null,
+   "reason": "",
+   "code_refs": 1,
+   "pointer_refs": 0,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 6
+  },
+  {
+   "ref_addr": "0x1000d208",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "dt_next",
+   "length": 7,
+   "decision": "INLINE_STRING",
+   "evidence": [
+    "SINGLE_READONLY_DATA"
+   ],
+   "symbol": null,
+   "reason": "",
+   "code_refs": 1,
+   "pointer_refs": 0,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 1
+  },
+  {
+   "ref_addr": "0x1000d210",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "dt_prev",
+   "length": 7,
+   "decision": "INLINE_STRING",
+   "evidence": [
+    "SINGLE_READONLY_DATA"
+   ],
+   "symbol": null,
+   "reason": "",
+   "code_refs": 1,
+   "pointer_refs": 0,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 1
+  },
+  {
+   "ref_addr": "0x1000d218",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "TOWN_TOOLBAR\\dialog0%d.tf",
+   "length": 25,
+   "decision": "INLINE_STRING",
+   "evidence": [
+    "SINGLE_READONLY_DATA"
+   ],
+   "symbol": null,
+   "reason": "",
+   "code_refs": 1,
+   "pointer_refs": 0,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 1
+  },
+  {
+   "ref_addr": "0x1000d234",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "l",
+   "length": 1,
+   "decision": "INLINE_STRING",
+   "evidence": [
+    "SINGLE_READONLY_DATA"
+   ],
+   "symbol": null,
+   "reason": "",
+   "code_refs": 1,
+   "pointer_refs": 0,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 6
+  },
+  {
+   "ref_addr": "0x1000d238",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "l",
+   "length": 1,
+   "decision": "INLINE_STRING",
+   "evidence": [
+    "SINGLE_READONLY_DATA"
+   ],
+   "symbol": null,
+   "reason": "",
+   "code_refs": 1,
+   "pointer_refs": 0,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 6
+  },
+  {
+   "ref_addr": "0x1000d23c",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "RESOURCE\\DIALOGS\\%s_%s",
+   "length": 22,
+   "decision": "INLINE_STRING",
+   "evidence": [
+    "SINGLE_READONLY_DATA"
+   ],
+   "symbol": null,
+   "reason": "",
+   "code_refs": 1,
+   "pointer_refs": 0,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 1
+  },
+  {
+   "ref_addr": "0x1000d254",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "dialog.dlg",
+   "length": 10,
+   "decision": "INLINE_STRING",
+   "evidence": [
+    "SINGLE_READONLY_DATA",
+    "DEAD_NO_XREF"
+   ],
+   "symbol": null,
+   "reason": "",
+   "code_refs": 0,
+   "pointer_refs": 0,
+   "independent_refs": 0,
+   "dead_no_xref": true,
+   "our_occurrences_same_section": 0
+  },
+  {
+   "ref_addr": "0x1000d260",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "n/s",
+   "length": 3,
+   "decision": "INLINE_STRING",
+   "evidence": [
+    "SINGLE_READONLY_DATA",
+    "DEAD_NO_XREF"
+   ],
+   "symbol": null,
+   "reason": "",
+   "code_refs": 0,
+   "pointer_refs": 0,
+   "independent_refs": 0,
+   "dead_no_xref": true,
+   "our_occurrences_same_section": 0
+  },
+  {
+   "ref_addr": "0x1000d264",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "dialog.dlg",
+   "length": 10,
+   "decision": "INLINE_STRING",
+   "evidence": [
+    "SINGLE_READONLY_DATA",
+    "DEAD_NO_XREF"
+   ],
+   "symbol": null,
+   "reason": "",
+   "code_refs": 0,
+   "pointer_refs": 0,
+   "independent_refs": 0,
+   "dead_no_xref": true,
+   "our_occurrences_same_section": 0
+  },
+  {
+   "ref_addr": "0x1000d270",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "unknown",
+   "length": 7,
+   "decision": "INLINE_STRING",
+   "evidence": [
+    "SINGLE_READONLY_DATA",
+    "DEAD_NO_XREF"
+   ],
+   "symbol": null,
+   "reason": "",
+   "code_refs": 0,
+   "pointer_refs": 0,
+   "independent_refs": 0,
+   "dead_no_xref": true,
+   "our_occurrences_same_section": 0
+  },
+  {
+   "ref_addr": "0x1000d278",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "RESOURCE\\DIALOGS\\%s_%s",
+   "length": 22,
+   "decision": "INLINE_STRING",
+   "evidence": [
+    "SINGLE_READONLY_DATA",
+    "DEAD_NO_XREF"
+   ],
+   "symbol": null,
+   "reason": "",
+   "code_refs": 0,
+   "pointer_refs": 0,
+   "independent_refs": 0,
+   "dead_no_xref": true,
+   "our_occurrences_same_section": 1
+  },
+  {
+   "ref_addr": "0x1000d290",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "RESOURCE\\DIALOGS\\%s_%s",
+   "length": 22,
+   "decision": "INLINE_STRING",
+   "evidence": [
+    "SINGLE_READONLY_DATA",
+    "DEAD_NO_XREF"
+   ],
+   "symbol": null,
+   "reason": "",
+   "code_refs": 0,
+   "pointer_refs": 0,
+   "independent_refs": 0,
+   "dead_no_xref": true,
+   "our_occurrences_same_section": 1
+  },
+  {
+   "ref_addr": "0x1000d2a8",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "node",
+   "length": 4,
+   "decision": "INLINE_STRING",
+   "evidence": [
+    "SINGLE_READONLY_DATA",
+    "DEAD_NO_XREF"
+   ],
+   "symbol": null,
+   "reason": "",
+   "code_refs": 0,
+   "pointer_refs": 0,
+   "independent_refs": 0,
+   "dead_no_xref": true,
+   "our_occurrences_same_section": 0
+  },
+  {
+   "ref_addr": "0x1000d2b0",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "unknown",
+   "length": 7,
+   "decision": "INLINE_STRING",
+   "evidence": [
+    "SINGLE_READONLY_DATA",
+    "DEAD_NO_XREF"
+   ],
+   "symbol": null,
+   "reason": "",
+   "code_refs": 0,
+   "pointer_refs": 0,
+   "independent_refs": 0,
+   "dead_no_xref": true,
+   "our_occurrences_same_section": 0
+  },
+  {
+   "ref_addr": "0x1000d2b8",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "RESOURCE\\DIALOGS\\%s_%s",
+   "length": 22,
+   "decision": "INLINE_STRING",
+   "evidence": [
+    "SINGLE_READONLY_DATA",
+    "DEAD_NO_XREF"
+   ],
+   "symbol": null,
+   "reason": "",
+   "code_refs": 0,
+   "pointer_refs": 0,
+   "independent_refs": 0,
+   "dead_no_xref": true,
+   "our_occurrences_same_section": 1
+  },
+  {
+   "ref_addr": "0x1000d2d0",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "RESOURCE\\DIALOGS\\%s_%s",
+   "length": 22,
+   "decision": "INLINE_STRING",
+   "evidence": [
+    "SINGLE_READONLY_DATA",
+    "DEAD_NO_XREF"
+   ],
+   "symbol": null,
+   "reason": "",
+   "code_refs": 0,
+   "pointer_refs": 0,
+   "independent_refs": 0,
+   "dead_no_xref": true,
+   "our_occurrences_same_section": 1
+  },
+  {
+   "ref_addr": "0x1000d2e8",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "node",
+   "length": 4,
+   "decision": "INLINE_STRING",
+   "evidence": [
+    "SINGLE_READONLY_DATA",
+    "DEAD_NO_XREF"
+   ],
+   "symbol": null,
+   "reason": "",
+   "code_refs": 0,
+   "pointer_refs": 0,
+   "independent_refs": 0,
+   "dead_no_xref": true,
+   "our_occurrences_same_section": 0
+  },
+  {
+   "ref_addr": "0x1000d2f0",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "unknown",
+   "length": 7,
+   "decision": "INLINE_STRING",
+   "evidence": [
+    "SINGLE_READONLY_DATA",
+    "DEAD_NO_XREF"
+   ],
+   "symbol": null,
+   "reason": "",
+   "code_refs": 0,
+   "pointer_refs": 0,
+   "independent_refs": 0,
+   "dead_no_xref": true,
+   "our_occurrences_same_section": 0
+  },
+  {
+   "ref_addr": "0x1000d2f8",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "RESOURCE\\DIALOGS\\%s_%s",
+   "length": 22,
+   "decision": "INLINE_STRING",
+   "evidence": [
+    "SINGLE_READONLY_DATA",
+    "DEAD_NO_XREF"
+   ],
+   "symbol": null,
+   "reason": "",
+   "code_refs": 0,
+   "pointer_refs": 0,
+   "independent_refs": 0,
+   "dead_no_xref": true,
+   "our_occurrences_same_section": 1
+  },
+  {
+   "ref_addr": "0x1000d310",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "%d. %s",
+   "length": 6,
+   "decision": "INLINE_STRING",
+   "evidence": [
+    "SINGLE_READONLY_DATA"
+   ],
+   "symbol": null,
+   "reason": "",
+   "code_refs": 1,
+   "pointer_refs": 0,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 1
+  },
+  {
+   "ref_addr": "0x1000d318",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "s",
+   "length": 1,
+   "decision": "INLINE_STRING",
+   "evidence": [
+    "SINGLE_READONLY_DATA"
+   ],
+   "symbol": null,
+   "reason": "",
+   "code_refs": 1,
+   "pointer_refs": 0,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 1
+  },
+  {
+   "ref_addr": "0x1000d31c",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "l",
+   "length": 1,
+   "decision": "INLINE_STRING",
+   "evidence": [
+    "SINGLE_READONLY_DATA"
+   ],
+   "symbol": null,
+   "reason": "",
+   "code_refs": 1,
+   "pointer_refs": 0,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 6
+  },
+  {
+   "ref_addr": "0x1000d320",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": ".,;:\"'()^%$!?<>&",
+   "length": 16,
+   "decision": "INLINE_STRING",
+   "evidence": [
+    "SINGLE_READONLY_DATA"
+   ],
+   "symbol": null,
+   "reason": "",
+   "code_refs": 1,
+   "pointer_refs": 0,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 1
+  },
+  {
+   "ref_addr": "0x1000d334",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "\n\r \texit",
+   "length": 8,
+   "decision": "INLINE_STRING",
+   "evidence": [
+    "SINGLE_READONLY_DATA",
+    "DEAD_NO_XREF"
+   ],
+   "symbol": null,
+   "reason": "",
+   "code_refs": 0,
+   "pointer_refs": 0,
+   "independent_refs": 0,
+   "dead_no_xref": true,
+   "our_occurrences_same_section": 0
+  },
+  {
+   "ref_addr": "0x1000d338",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "exit",
+   "length": 4,
+   "decision": "INLINE_STRING",
+   "evidence": [
+    "SINGLE_READONLY_DATA"
+   ],
+   "symbol": null,
+   "reason": "",
+   "code_refs": 1,
+   "pointer_refs": 0,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 1
+  },
+  {
+   "ref_addr": "0x1000d340",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "\\",
+   "length": 1,
+   "decision": "INLINE_STRING",
+   "evidence": [
+    "SINGLE_READONLY_DATA",
+    "DEAD_NO_XREF"
+   ],
+   "symbol": null,
+   "reason": "",
+   "code_refs": 0,
+   "pointer_refs": 0,
+   "independent_refs": 0,
+   "dead_no_xref": true,
+   "our_occurrences_same_section": 1
+  },
+  {
+   "ref_addr": "0x1000d344",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "RESOURCE\\TEXTS\\%s\\INI\\interface.ini",
+   "length": 35,
+   "decision": "INLINE_STRING",
+   "evidence": [
+    "SINGLE_READONLY_DATA"
+   ],
+   "symbol": null,
+   "reason": "",
+   "code_refs": 1,
+   "pointer_refs": 0,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 1
+  },
+  {
+   "ref_addr": "0x1000d368",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "#",
+   "length": 1,
+   "decision": "INLINE_STRING",
+   "evidence": [
+    "SINGLE_READONLY_DATA"
+   ],
+   "symbol": null,
+   "reason": "",
+   "code_refs": 1,
+   "pointer_refs": 0,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 3
+  },
+  {
+   "ref_addr": "0x1000d36c",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "#",
+   "length": 1,
+   "decision": "GLOBAL_CHAR_ARRAY",
+   "evidence": [
+    "IDENTITY"
+   ],
+   "symbol": "g_iniKeyDelim",
+   "reason": "",
+   "code_refs": 1,
+   "pointer_refs": 0,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 3
+  },
+  {
+   "ref_addr": "0x1000d370",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "main",
+   "length": 4,
+   "decision": "INLINE_STRING",
+   "evidence": [
+    "SINGLE_READONLY_DATA"
+   ],
+   "symbol": null,
+   "reason": "",
+   "code_refs": 1,
+   "pointer_refs": 0,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 1
+  },
+  {
+   "ref_addr": "0x1000d378",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "#",
+   "length": 1,
+   "decision": "INLINE_STRING",
+   "evidence": [
+    "SINGLE_READONLY_DATA"
+   ],
+   "symbol": null,
+   "reason": "",
+   "code_refs": 1,
+   "pointer_refs": 0,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 3
+  },
+  {
+   "ref_addr": "0x1000d37c",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "#%s#",
+   "length": 4,
+   "decision": "INLINE_STRING",
+   "evidence": [
+    "SINGLE_READONLY_DATA",
+    "DEAD_NO_XREF"
+   ],
+   "symbol": null,
+   "reason": "",
+   "code_refs": 0,
+   "pointer_refs": 0,
+   "independent_refs": 0,
+   "dead_no_xref": true,
+   "our_occurrences_same_section": 1
+  },
+  {
+   "ref_addr": "0x1000d384",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "#%s#",
+   "length": 4,
+   "decision": "INLINE_STRING",
+   "evidence": [
+    "SINGLE_READONLY_DATA"
+   ],
+   "symbol": null,
+   "reason": "",
+   "code_refs": 1,
+   "pointer_refs": 0,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 1
+  },
+  {
+   "ref_addr": "0x1000d38c",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "@",
+   "length": 1,
+   "decision": "INLINE_STRING",
+   "evidence": [
+    "SINGLE_READONLY_DATA"
+   ],
+   "symbol": null,
+   "reason": "",
+   "code_refs": 1,
+   "pointer_refs": 0,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 12
+  },
+  {
+   "ref_addr": "0x1000d390",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "@",
+   "length": 1,
+   "decision": "GLOBAL_CHAR_ARRAY",
+   "evidence": [
+    "IDENTITY"
+   ],
+   "symbol": "g_iniAtKeyDelim",
+   "reason": "",
+   "code_refs": 1,
+   "pointer_refs": 0,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 12
+  },
+  {
+   "ref_addr": "0x1000d394",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "@",
+   "length": 1,
+   "decision": "INLINE_STRING",
+   "evidence": [
+    "SINGLE_READONLY_DATA"
+   ],
+   "symbol": null,
+   "reason": "",
+   "code_refs": 1,
+   "pointer_refs": 0,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 12
+  },
+  {
+   "ref_addr": "0x1000d398",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "%d,%d,%d,%d",
+   "length": 11,
+   "decision": "INLINE_STRING",
+   "evidence": [
+    "SINGLE_READONLY_DATA",
+    "DEAD_NO_XREF"
+   ],
+   "symbol": null,
+   "reason": "",
+   "code_refs": 0,
+   "pointer_refs": 0,
+   "independent_refs": 0,
+   "dead_no_xref": true,
+   "our_occurrences_same_section": 0
+  },
+  {
+   "ref_addr": "0x1000d3a4",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "%d,%d,%d,%d,%s",
+   "length": 14,
+   "decision": "INLINE_STRING",
+   "evidence": [
+    "SINGLE_READONLY_DATA",
+    "DEAD_NO_XREF"
+   ],
+   "symbol": null,
+   "reason": "",
+   "code_refs": 0,
+   "pointer_refs": 0,
+   "independent_refs": 0,
+   "dead_no_xref": true,
+   "our_occurrences_same_section": 0
+  },
+  {
+   "ref_addr": "0x1000d3b4",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "%d,%d,%d,%d",
+   "length": 11,
+   "decision": "INLINE_STRING",
+   "evidence": [
+    "SINGLE_READONLY_DATA",
+    "DEAD_NO_XREF"
+   ],
+   "symbol": null,
+   "reason": "",
+   "code_refs": 0,
+   "pointer_refs": 0,
+   "independent_refs": 0,
+   "dead_no_xref": true,
+   "our_occurrences_same_section": 0
+  },
+  {
+   "ref_addr": "0x1000d3c0",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "%d,%d,%d,%d,%s",
+   "length": 14,
+   "decision": "INLINE_STRING",
+   "evidence": [
+    "SINGLE_READONLY_DATA",
+    "DEAD_NO_XREF"
+   ],
+   "symbol": null,
+   "reason": "",
+   "code_refs": 0,
+   "pointer_refs": 0,
+   "independent_refs": 0,
+   "dead_no_xref": true,
+   "our_occurrences_same_section": 0
+  },
+  {
+   "ref_addr": "0x1000d3d0",
+   "section": ".data",
+   "scope": "game",
+   "kind": "string",
+   "text": "%d,%d",
+   "length": 5,
+   "decision": "INLINE_STRING",
+   "evidence": [
+    "SINGLE_READONLY_DATA",
+    "DEAD_NO_XREF"
+   ],
+   "symbol": null,
+   "reason": "",
+   "code_refs": 0,
+   "pointer_refs": 0,
+   "independent_refs": 0,
+   "dead_no_xref": true,
+   "our_occurrences_same_section": 0
+  },
+  {
+   "ref_addr": "0x1000d55a",
+   "section": ".data",
+   "scope": "ambiguous",
+   "kind": "string",
+   "text": " ",
+   "length": 1,
+   "decision": "GLOBAL_CHAR_ARRAY",
+   "evidence": [
+    "MULTI_REF_UNPOOLED"
+   ],
+   "symbol": null,
+   "reason": "reference-only/dead table string (no current source literal/table)",
+   "code_refs": 0,
+   "pointer_refs": 2,
+   "independent_refs": 2,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 33
+  },
+  {
+   "ref_addr": "0x1000e084",
+   "section": ".data",
+   "scope": "excluded",
+   "kind": "char_buffer",
+   "text": "",
+   "length": 0,
+   "decision": "EXCLUDED",
+   "evidence": [],
+   "symbol": null,
+   "reason": "non-string data/pointer/struct",
+   "code_refs": 0,
+   "pointer_refs": 0,
+   "independent_refs": 0,
+   "dead_no_xref": true,
+   "our_occurrences_same_section": 0
+  },
+  {
+   "ref_addr": "0x1000e088",
+   "section": ".data",
+   "scope": "game",
+   "kind": "char_buffer",
+   "text": "",
+   "length": 0,
+   "decision": "GLOBAL_CHAR_ARRAY",
+   "evidence": [
+    "ZERO_TAIL_OR_EMPTY_BUFFER"
+   ],
+   "symbol": "g_dialogPath",
+   "reason": "",
+   "code_refs": 4,
+   "pointer_refs": 0,
+   "independent_refs": 4,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 0
+  },
+  {
+   "ref_addr": "0x1000e18c",
+   "section": ".data",
+   "scope": "game",
+   "kind": "char_buffer",
+   "text": "",
+   "length": 0,
+   "decision": "GLOBAL_CHAR_ARRAY",
+   "evidence": [
+    "ZERO_TAIL_OR_EMPTY_BUFFER"
+   ],
+   "symbol": "g_emptyStrings",
+   "reason": "",
+   "code_refs": 1,
+   "pointer_refs": 0,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 0
+  },
+  {
+   "ref_addr": "0x1000e190",
+   "section": ".data",
+   "scope": "excluded",
+   "kind": "string",
+   "text": "",
+   "length": 0,
+   "decision": "EXCLUDED",
+   "evidence": [],
+   "symbol": null,
+   "reason": "field/embedded-object",
+   "code_refs": 1,
+   "pointer_refs": 0,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 0
+  },
+  {
+   "ref_addr": "0x1000e194",
+   "section": ".data",
+   "scope": "excluded",
+   "kind": "string",
+   "text": "",
+   "length": 0,
+   "decision": "EXCLUDED",
+   "evidence": [],
+   "symbol": null,
+   "reason": "field/embedded-object",
+   "code_refs": 1,
+   "pointer_refs": 0,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 0
+  },
+  {
+   "ref_addr": "0x1000e198",
+   "section": ".data",
+   "scope": "excluded",
+   "kind": "string",
+   "text": "",
+   "length": 0,
+   "decision": "EXCLUDED",
+   "evidence": [],
+   "symbol": null,
+   "reason": "field/embedded-object",
+   "code_refs": 1,
+   "pointer_refs": 0,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 0
+  },
+  {
+   "ref_addr": "0x1000e19c",
+   "section": ".data",
+   "scope": "game",
+   "kind": "char_buffer",
+   "text": "",
+   "length": 0,
+   "decision": "GLOBAL_CHAR_ARRAY",
+   "evidence": [
+    "ZERO_TAIL_OR_EMPTY_BUFFER"
+   ],
+   "symbol": "g_linkText",
+   "reason": "",
+   "code_refs": 2,
+   "pointer_refs": 0,
+   "independent_refs": 2,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 0
+  },
+  {
+   "ref_addr": "0x1000e2a0",
+   "section": ".data",
+   "scope": "game",
+   "kind": "char_buffer",
+   "text": "",
+   "length": 0,
+   "decision": "GLOBAL_CHAR_ARRAY",
+   "evidence": [
+    "ZERO_TAIL_OR_EMPTY_BUFFER"
+   ],
+   "symbol": "g_iniDefaultValues",
+   "reason": "",
+   "code_refs": 1,
+   "pointer_refs": 0,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 0
+  },
+  {
+   "ref_addr": "0x1000e2a4",
+   "section": ".data",
+   "scope": "excluded",
+   "kind": "string",
+   "text": "",
+   "length": 0,
+   "decision": "EXCLUDED",
+   "evidence": [],
+   "symbol": null,
+   "reason": "field/embedded-object",
+   "code_refs": 1,
+   "pointer_refs": 0,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 0
+  },
+  {
+   "ref_addr": "0x1000e2a8",
+   "section": ".data",
+   "scope": "excluded",
+   "kind": "string",
+   "text": "",
+   "length": 0,
+   "decision": "EXCLUDED",
+   "evidence": [],
+   "symbol": null,
+   "reason": "field/embedded-object",
+   "code_refs": 1,
+   "pointer_refs": 0,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 0
+  },
+  {
+   "ref_addr": "0x1000e2e0",
+   "section": ".data",
+   "scope": "excluded",
+   "kind": "string",
+   "text": "",
+   "length": 0,
+   "decision": "EXCLUDED",
+   "evidence": [],
+   "symbol": null,
+   "reason": "non-string/data",
+   "code_refs": 0,
+   "pointer_refs": 1,
+   "independent_refs": 1,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 0
+  },
+  {
+   "ref_addr": "0x1000e700",
+   "section": ".data",
+   "scope": "excluded",
+   "kind": "string",
+   "text": "",
+   "length": 0,
+   "decision": "EXCLUDED",
+   "evidence": [],
+   "symbol": null,
+   "reason": "non-string/data",
+   "code_refs": 0,
+   "pointer_refs": 2,
+   "independent_refs": 2,
+   "dead_no_xref": false,
+   "our_occurrences_same_section": 0
+  }
+ ]
+}
