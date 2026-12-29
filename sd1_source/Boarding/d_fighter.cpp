@@ -105,7 +105,7 @@ void CBOARDING_FIGHTER::OnEvent(int type, int id, char flag)
 
     switch (type)
     {
-        case 2:
+        case BRD_EVENT_ACTION_START_OPPONENT:
             switch (id)
             {
                 case BRD_ACTION_HIT_2:

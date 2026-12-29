@@ -293,7 +293,7 @@ void LCORE::RestoreGameState()
         FindClose(findHandle);
     }
     ClearGameData();
-    m_prevLocation.m_type = 0;
+    m_prevLocation.m_type = PLAYER_LOCATION_TYPE_VOID;
     if (m_interfaceData)
     {
         free(m_interfaceData);
@@ -326,9 +326,9 @@ void LCORE::RestoreGameState()
         m_location = m_players[m_selectedPlayer]->m_profile.m_location;
     switch (m_location.m_type)
     {
-        case 1:
+        case PLAYER_LOCATION_TYPE_SHIP:
             m_questCheckPending = 1;
-            m_state = 0;
+            m_state = LCORE_STATE_MAIN;
             if (g_menuSeaSector)
             {
                 strcpy(m_menuName, g_menuSeaSector);
@@ -341,13 +341,13 @@ void LCORE::RestoreGameState()
                 }
             }
             break;
-        case 2:
-        case 3:
-        case 4:
-        case 5:
-        case 6:
+        case PLAYER_LOCATION_TYPE_STREET:
+        case PLAYER_LOCATION_TYPE_TAVERN:
+        case PLAYER_LOCATION_TYPE_STORE:
+        case PLAYER_LOCATION_TYPE_SHIPYARD:
+        case PLAYER_LOCATION_TYPE_TOWNHALL:
             m_questCheckPending = 1;
-            m_state = 0;
+            m_state = LCORE_STATE_MAIN;
             if (g_menuLandSector)
             {
                 strcpy(m_menuName, g_menuLandSector);
@@ -360,9 +360,9 @@ void LCORE::RestoreGameState()
                 }
             }
             break;
-        case 8:
+        case PLAYER_LOCATION_TYPE_FORT:
             m_questCheckPending = 1;
-            m_state = 0;
+            m_state = LCORE_STATE_MAIN;
             if (g_menuBoarding)
             {
                 strcpy(m_menuName, g_menuBoarding);
@@ -973,9 +973,9 @@ int LCORE::LoadGame(const char *file)
         m_location = m_players[m_selectedPlayer]->m_profile.m_location;
     switch (m_location.m_type)
     {
-        case 1:
+        case PLAYER_LOCATION_TYPE_SHIP:
             m_questCheckPending = 1;
-            m_state = 0;
+            m_state = LCORE_STATE_MAIN;
             if (g_menuSeaSector)
             {
                 strcpy(m_menuName, g_menuSeaSector);
@@ -988,13 +988,13 @@ int LCORE::LoadGame(const char *file)
                 }
             }
             break;
-        case 2:
-        case 3:
-        case 4:
-        case 5:
-        case 6:
+        case PLAYER_LOCATION_TYPE_STREET:
+        case PLAYER_LOCATION_TYPE_TAVERN:
+        case PLAYER_LOCATION_TYPE_STORE:
+        case PLAYER_LOCATION_TYPE_SHIPYARD:
+        case PLAYER_LOCATION_TYPE_TOWNHALL:
             m_questCheckPending = 1;
-            m_state = 0;
+            m_state = LCORE_STATE_MAIN;
             if (g_menuLandSector)
             {
                 strcpy(m_menuName, g_menuLandSector);
@@ -1007,9 +1007,9 @@ int LCORE::LoadGame(const char *file)
                 }
             }
             break;
-        case 8:
+        case PLAYER_LOCATION_TYPE_FORT:
             m_questCheckPending = 1;
-            m_state = 0;
+            m_state = LCORE_STATE_MAIN;
             if (g_menuBoarding)
             {
                 strcpy(m_menuName, g_menuBoarding);
@@ -1068,7 +1068,7 @@ void LCORE::GetLocationText(PLAYER_LOCATION *loc, char *out)
     }
     switch (loc->m_type)
     {
-        case 1:
+        case PLAYER_LOCATION_TYPE_SHIP:
             if (!loc->m_name[0])
             {
                 strcpy(out, g_eventText[20]);
@@ -1076,22 +1076,22 @@ void LCORE::GetLocationText(PLAYER_LOCATION *loc, char *out)
             }
             wsprintfA(out, "%s", locationText);
             return;
-        case 2:
+        case PLAYER_LOCATION_TYPE_STREET:
             strcpy(locationBuffer, g_eventText[21]);
             break;
-        case 3:
+        case PLAYER_LOCATION_TYPE_TAVERN:
             strcpy(locationBuffer, g_eventText[22]);
             break;
-        case 4:
+        case PLAYER_LOCATION_TYPE_STORE:
             strcpy(locationBuffer, g_eventText[23]);
             break;
-        case 5:
+        case PLAYER_LOCATION_TYPE_SHIPYARD:
             strcpy(locationBuffer, g_eventText[24]);
             break;
-        case 6:
+        case PLAYER_LOCATION_TYPE_TOWNHALL:
             strcpy(locationBuffer, g_eventText[25]);
             break;
-        case 8:
+        case PLAYER_LOCATION_TYPE_FORT:
             strcpy(locationBuffer, g_eventText[26]);
             break;
         default:

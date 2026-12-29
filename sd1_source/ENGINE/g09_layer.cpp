@@ -7,6 +7,7 @@
 #include "g09_layer.h"
 #include "ENGINE_strings.h"
 #include "g03_util.h"
+#include "game_codes.h"
 static const char g_strTraceDeleteEntity[47] = "_DeleteEntity(long Id,BOOL free_entity_memory)";
 static const char g_strTraceLayerExecuteServerMessage[42] = "LAYER::ExecuteServerMessage(BYTE* pMData)";
 static const char g_strTraceLayerProcessMessages[25] = "LAYER::ProcessMessages()";
@@ -379,7 +380,7 @@ BOOL LAYER::_DeleteEntity(long Id, BOOL free_entity_memory)
             }
             int eventData = entityId;
             BYTE *eventDataPtr = (BYTE *)&eventData;
-            ProcessEvent(2, 4, eventDataPtr);
+            ProcessEvent(ENGINE_EVENT_ENTITY_DELETED, 4, eventDataPtr);
         }
 
         ENGINE_ENTITY *entity = m_entities[slotIndex];
@@ -648,7 +649,7 @@ done:
         if (initArg != 0)
             entity->ProcessMessage((LPBYTE)initArg);
         BYTE *handleData = (BYTE *)&handleVar;
-        ProcessEvent(1, 4, handleData);
+        ProcessEvent(ENGINE_EVENT_ENTITY_CREATED, 4, handleData);
         return m_entities[slotIndex]->m.m_id;
     }
     catch (char *errorText)
@@ -709,13 +710,13 @@ int LAYER::Transfer_Message(BYTE *pTemp)
 
         switch (type)
         {
-            case 0:
+            case LAYER_ROUTE_SERVER:
                 return ExecuteServerMessage(pTemp);
-            case 3:
+            case LAYER_ROUTE_EXCLUSIVE:
                 if (m_exclusiveEntity != 0)
                     return m_exclusiveEntity->ProcessMessage(pTemp);
                 break;
-            case 4:
+            case LAYER_ROUTE_SELECTED_ENTITY:
             {
                 int id = m_selectedEntityId;
                 if (m_entityCount != 0 && id >= 10 && id < 0x2800)
@@ -1136,7 +1137,7 @@ void LAYER::SetExclusiveEntity(int mode, const char *name)
     }
     int eventMode = mode;
     BYTE *eventModePtr = (BYTE *)&eventMode;
-    ProcessEvent(4, 4, eventModePtr);
+    ProcessEvent(LAYER_EVENT_MODE_CHANGED, 4, eventModePtr);
     m_layerMode = mode;
 }
 
@@ -1318,25 +1319,27 @@ void LAYER::ProcessEvent(long event_code, long event_data_size, BYTE *event_data
                 {
                     switch (event_code)
                     {
-                        case 1:
+                        case ENGINE_EVENT_ENTITY_CREATED:
                         {
                             int *eventValue = (int *)event_data_PTR;
                             ENGINE_ENTITY *entity = FindEntityInline(*eventValue);
                             if (entity != 0 && (entity->m_words[fieldIndex] & m_events[i].m_mask) != 0)
                             {
-                                m_baseApi.Send_Message(MSG_ENGINE_EVENT, m_events[i].m_entityHandle, 1, "s",
-                                                       event_data_size, event_data_PTR);
+                                m_baseApi.Send_Message(MSG_ENGINE_EVENT, m_events[i].m_entityHandle,
+                                                       ENGINE_EVENT_ENTITY_CREATED, "s", event_data_size,
+                                                       event_data_PTR);
                             }
                             break;
                         }
-                        case 2:
+                        case ENGINE_EVENT_ENTITY_DELETED:
                         {
                             int *eventValue = (int *)event_data_PTR;
                             ENGINE_ENTITY *entity = FindEntityInline(*eventValue);
                             if (entity != 0 && (entity->m_words[fieldIndex] & m_events[i].m_mask) != 0)
                             {
-                                m_baseApi.Send_Message(MSG_ENGINE_EVENT, m_events[i].m_entityHandle, 2, "s",
-                                                       event_data_size, event_data_PTR);
+                                m_baseApi.Send_Message(MSG_ENGINE_EVENT, m_events[i].m_entityHandle,
+                                                       ENGINE_EVENT_ENTITY_DELETED, "s", event_data_size,
+                                                       event_data_PTR);
                             }
                             break;
                         }

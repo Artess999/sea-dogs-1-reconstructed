@@ -5,6 +5,7 @@
 #include <string.h>
 #include "game_entity.h"
 #include "g02_server.h"
+#include "vapi.h"
 
 char g_consoleLines[4][256];
 int g_renderedItemCount;
@@ -581,11 +582,11 @@ int ENGINE_SERVER::LoadResourceByName(int type, const char *name)
         char *resourceName = (char *)name;
         switch (type)
         {
-            case 1:
+            case VAPI_RESOURCE_TYPE_GEOMETRY:
                 if (m_logLoading)
                     G03_LogNoop(this, "Loading geometry: %s", resourceName);
                 return g_geometryCache.LoadFile(resourceName, -1);
-            case 2:
+            case VAPI_RESOURCE_TYPE_TEXTURE:
                 if (m_logLoading)
                     G03_LogNoop(this, "Loading texture: %s", resourceName);
                 return lpContext->CreateTexture(resourceName);

@@ -283,7 +283,8 @@ BOOL CMainMap::Execute(DWORD DeltaTime)
                 {
                     sprintf(nationBuf, "#map%s#", g_worldData.m_nations[m_islands[nearIslandPos].nation].m_name);
                     g_path->ResolveTemplate(nationBuf);
-                    sprintf(source, m_messages[8].text, m_islands[nearIslandPos].displayName, nationBuf);
+                    sprintf(source, m_messages[MAP_MESSAGE_ISLAND_INFO].text, m_islands[nearIslandPos].displayName,
+                            nationBuf);
                 }
                 else
                 {
@@ -293,7 +294,7 @@ BOOL CMainMap::Execute(DWORD DeltaTime)
                 }
                 if (m_suppressIslandMessage == 0)
                 {
-                    SetMessages(1, 8, source);
+                    SetMessages(1, MAP_MESSAGE_ISLAND_INFO, source);
                     g_soundApi->PlaySoundByName("mapisland", 0, 0);
                 }
             }
@@ -355,13 +356,13 @@ BOOL CMainMap::Execute(DWORD DeltaTime)
                 m_crewSalary = CalculateCrewSalary();
                 g_playerMonth = ((MAP_PLAYER_TIME *)&g_player->m_date)->m_month;
                 msgIndex = (int)SetReputationMessage();
-                sprintf(work, m_messages[6].text, m_crewSalary);
-                SetMessages(0, 0, 0);
-                SetMessages(1, 6, work);
+                sprintf(work, m_messages[MAP_MESSAGE_CREW_SALARY].text, m_crewSalary);
+                SetMessages(0, MAP_MESSAGE_NONE, 0);
+                SetMessages(1, MAP_MESSAGE_CREW_SALARY, work);
             }
             else
             {
-                if ((m_moving != 0 && m_messageOpen == 0) || m_messageType == 7)
+                if ((m_moving != 0 && m_messageOpen == 0) || m_messageType == MAP_MESSAGE_ANCHOR)
                 {
                     int week = (int)((unsigned)((MAP_PLAYER_TIME *)&g_player->m_date)->m_day / 7);
                     if (m_lastWeek != week)
@@ -374,14 +375,14 @@ BOOL CMainMap::Execute(DWORD DeltaTime)
                             m_crewSalary = CalculateCrewSalary();
                             int msgIndex = (int)SetReputationMessage();
                             sprintf(source, m_messages[msgIndex].text, m_crewSalary);
-                            SetMessages(1, 0x20, source);
+                            SetMessages(1, MAP_MESSAGE_WEEK_MONEY, source);
                         }
                     }
                 }
             }
             if (m_currentAnchor >= 0)
                 WaitForTime(DeltaTime);
-            if (m_messageOpen != 0 && m_messageType != 7)
+            if (m_messageOpen != 0 && m_messageType != MAP_MESSAGE_ANCHOR)
                 g_timeRate = 0.0f;
             ((MAP_PLAYER_TIME *)&g_player->m_date)->TimeSet(g_timeRate);
             g_player->PlayerUpdate((int)DeltaTime);

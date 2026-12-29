@@ -28,7 +28,7 @@ char EXPLOSION_X_REGISTRY::EnsureTextures(VAPI *api)
     int count = 0;
     while (count < 5)
     {
-        dword handle = api->LoadResourceByName(1, s_particleTextureNames[count]);
+        dword handle = api->LoadResourceByName(VAPI_RESOURCE_TYPE_GEOMETRY, s_particleTextureNames[count]);
         m_textures[count] = (long)handle;
         if ((long)handle < 0)
         {

@@ -59,7 +59,7 @@ BOOL TWN_FONTOMS::Init(void *api)
                 if (m_target)
                 {
                     m_api->ReleaseGeometryRecord(m_target->m_handle);
-                    m_animHandle = m_api->LoadResourceByName(1, "CHARACTERS\\chicken.cff");
+                    m_animHandle = m_api->LoadResourceByName(VAPI_RESOURCE_TYPE_GEOMETRY, "CHARACTERS\\chicken.cff");
                     m_target->m_handle = m_animHandle;
                     m_target->m_flags |= 0x802;
                     m_target->m_radius =

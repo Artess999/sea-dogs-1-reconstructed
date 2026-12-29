@@ -88,7 +88,9 @@ long MODEL::ProcessMessage(LPBYTE pData)
                 m_flags &= ~2;
             }
 
-            if ((m_handle = ((VAPI *)m_api)->LoadResourceByName(1, (const char *)cursor.words)) >= 0)
+            if ((m_handle =
+                     ((VAPI *)m_api)->LoadResourceByName(VAPI_RESOURCE_TYPE_GEOMETRY, (const char *)cursor.words))
+                >= 0)
             {
                 m_flags |= 2;
                 m_radius = m_service->GetBounds(m_handle, m_boundsB.v, m_boundsA.v);

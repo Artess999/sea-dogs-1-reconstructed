@@ -21,6 +21,7 @@
 #include "sound_api.h"
 #include "ui_globals.h"
 #include "ENGINE/ENGINE_SERVER_TYPES.h"
+#include "game_codes.h"
 
 struct BRD_POINT
 {
@@ -56,6 +57,16 @@ struct BRD_ACTION_DEF
     char *name;
     int id;
     float power;
+};
+
+enum BRD_EVENT_TYPE
+{
+    BRD_EVENT_ACTION_START_SELF = 1,
+    BRD_EVENT_ACTION_START_OPPONENT = 2,
+    BRD_EVENT_ACTION_STOP_SELF = 3,
+    BRD_EVENT_ACTION_STOP_OPPONENT = 4,
+    BRD_EVENT_HIT = 6,
+    BRD_EVENT_ACTION_MARKER = 7
 };
 
 enum BRD_ACTION_ID

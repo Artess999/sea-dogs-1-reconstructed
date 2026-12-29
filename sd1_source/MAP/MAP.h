@@ -26,6 +26,7 @@
 #include "service.h"
 #include "log.h"
 #include "MAP_data.h"
+#include "game_codes.h"
 
 #include "ui_controls.h"
 

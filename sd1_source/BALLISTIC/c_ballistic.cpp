@@ -8,6 +8,7 @@
 #include "coordinator.h"
 #include "cvector.h"
 #include "message_cursor.h"
+#include "game_codes.h"
 
 static long g_textures[6] = {INVALID_TEXTURE, INVALID_TEXTURE, INVALID_TEXTURE, INVALID_TEXTURE, -1, INVALID_TEXTURE};
 
@@ -51,7 +52,7 @@ BOOL BALLISTIC::Init(void *api)
     m_flags = 0x13;
     m_active = 0;
     m_effectTexture = INVALID_TEXTURE;
-    m_projectileKind = 0;
+    m_projectileKind = PROJECTILE_KIND_CANNONBALL;
 
     if (g_textures[0] == INVALID_TEXTURE)
         g_textures[0] = m_service->LoadTextureResource((dword) "cannonball.tf");
@@ -63,7 +64,7 @@ BOOL BALLISTIC::Init(void *api)
         g_textures[3] = m_service->LoadTextureResource((dword) "bl_shrp.tf");
     if (g_textures[4] == -1)
     {
-        g_textures[4] = (long)m_api->LoadResourceByName(1, (char *)"gantel.cff");
+        g_textures[4] = (long)m_api->LoadResourceByName(VAPI_RESOURCE_TYPE_GEOMETRY, (char *)"gantel.cff");
         g_resource.m_api = m_api;
     }
     if (g_textures[5] == INVALID_TEXTURE)
@@ -126,17 +127,17 @@ long BALLISTIC::ProcessMessage(LPBYTE pData)
             {
                 switch (ship->m_ship.m_cannonType)
                 {
-                    case 0x6E6E6143:
-                        m_projectileKind = 0;
+                    case BALLISTIC_CANNON_TYPE_CANNONBALL:
+                        m_projectileKind = PROJECTILE_KIND_CANNONBALL;
                         break;
-                    case 0x70617247:
-                        m_projectileKind = 1;
+                    case BALLISTIC_CANNON_TYPE_GRAPESHOT:
+                        m_projectileKind = PROJECTILE_KIND_GRAPESHOT;
                         break;
-                    case 0x70696E4B:
-                        m_projectileKind = 2;
+                    case BALLISTIC_CANNON_TYPE_KNIPPELS:
+                        m_projectileKind = PROJECTILE_KIND_KNIPPELS;
                         break;
-                    case 0x626D6F42:
-                        m_projectileKind = 3;
+                    case BALLISTIC_CANNON_TYPE_BOMB:
+                        m_projectileKind = PROJECTILE_KIND_BOMB;
                         break;
                 }
 
@@ -166,7 +167,7 @@ long BALLISTIC::ProcessMessage(LPBYTE pData)
 
         switch (m_projectileKind)
         {
-            case 0:
+            case PROJECTILE_KIND_CANNONBALL:
                 m_drawSprite = 1;
                 if (!m_specialShot)
                 {
@@ -180,7 +181,7 @@ long BALLISTIC::ProcessMessage(LPBYTE pData)
                 }
                 m_handle = -1;
                 break;
-            case 1:
+            case PROJECTILE_KIND_GRAPESHOT:
                 m_drawCloud = 1;
                 if (!m_specialShot)
                 {
@@ -194,11 +195,11 @@ long BALLISTIC::ProcessMessage(LPBYTE pData)
                 }
                 m_handle = -1;
                 break;
-            case 2:
+            case PROJECTILE_KIND_KNIPPELS:
                 m_drawKnippel = 1;
                 m_handle = g_textures[4];
                 break;
-            case 3:
+            case PROJECTILE_KIND_BOMB:
                 m_drawSprite = 1;
                 m_drawTrail = 1;
                 if (!m_specialShot)

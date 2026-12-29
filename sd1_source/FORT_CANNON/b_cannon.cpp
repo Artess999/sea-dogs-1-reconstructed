@@ -7,6 +7,7 @@
 #include "FORT_CANNON.h"
 #include "coordinator.h"
 #include "message_cursor.h"
+#include "game_codes.h"
 
 extern char g_defaultStrings[28];
 
@@ -60,8 +61,8 @@ BOOL FORT_CANNON::Init(void *api)
     m_started = 0;
     m_shotCount = 0;
     strcpy(m_name, "cannoball");
-    m_api->SetEvent(1, m_id, 1, 15, 4);
-    m_api->SetEvent(1, m_id, 2, 15, 4);
+    m_api->SetEvent(1, m_id, ENGINE_EVENT_ENTITY_CREATED, 15, 4);
+    m_api->SetEvent(1, m_id, ENGINE_EVENT_ENTITY_DELETED, 15, 4);
 
     for (int targetIndex = 0; targetIndex < 256; ++targetIndex)
     {
@@ -164,10 +165,10 @@ long FORT_CANNON::ProcessMessage(LPBYTE pData)
         {
             switch ((int)head.command)
             {
-                case 1:
+                case ENGINE_EVENT_ENTITY_CREATED:
                     AddTarget(cursor.words[1]);
                     return 1;
-                case 2:
+                case ENGINE_EVENT_ENTITY_DELETED:
                 {
                     int targetCount = m_targetCount;
                     dword id = cursor.words[1];

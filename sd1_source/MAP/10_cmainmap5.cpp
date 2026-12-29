@@ -37,7 +37,7 @@ void CMainMap::SetMessages(BOOL flag, long message, char *txt)
             static_cast<CControl *>(m_buttons[12].widget)->SetTitle("click");
             static_cast<CControl *>(m_buttons[5].widget)->SetTitle("click");
             static_cast<CControl *>(m_buttons[6].widget)->SetTitle("click");
-            if (message == 6)
+            if (message == MAP_MESSAGE_CREW_SALARY)
             {
                 g_soundApi->PlaySoundByName("mapevent2", 0, 0);
                 static_cast<CControl *>(m_buttons[5].widget)->SetTitle("pay_yes");
@@ -181,7 +181,7 @@ BOOL CMainMap::TryBuntInSea()
             {
                 if ((int)(rand() % limit) == (limit >> 1))
                 {
-                    m_pendingMessage = 0xC;
+                    m_pendingMessage = MAP_MESSAGE_MUTINY;
                     return 1;
                 }
             }
@@ -214,7 +214,7 @@ void CMainMap::TryBunt()
             {
                 if ((rand() % 100) == 0x32)
                 {
-                    m_pendingMessage = 0xC;
+                    m_pendingMessage = MAP_MESSAGE_MUTINY;
                     break;
                 }
             }
@@ -237,18 +237,18 @@ void CMainMap::ProcessButtonYes()
 {
     try
     {
-        SetMessages(0, 0, 0);
+        SetMessages(0, MAP_MESSAGE_NONE, 0);
         switch (m_messageType)
         {
-            case 0x21:
+            case MAP_MESSAGE_NOT_ENOUGH_MONEY:
                 g_player->m_profile.m_reputation -= 5;
-                m_pendingMessage = 0xB;
+                m_pendingMessage = MAP_MESSAGE_REPUTATION_DOWN;
                 break;
-            case 6:
+            case MAP_MESSAGE_CREW_SALARY:
                 if (m_crewSalary > g_player->m_profile.m_items[0])
                 {
                     m_crewAngryFlag = 1;
-                    m_pendingMessage = 0x21;
+                    m_pendingMessage = MAP_MESSAGE_NOT_ENOUGH_MONEY;
                 }
                 else
                 {
@@ -256,11 +256,11 @@ void CMainMap::ProcessButtonYes()
                     g_player->m_profile.m_items[0] -= m_crewSalary;
                 }
                 break;
-            case 0x20:
+            case MAP_MESSAGE_WEEK_MONEY:
                 if (m_crewSalary > g_player->m_profile.m_items[0])
                 {
                     m_crewAngryFlag = 1;
-                    m_pendingMessage = 0x21;
+                    m_pendingMessage = MAP_MESSAGE_NOT_ENOUGH_MONEY;
                 }
                 else
                 {
@@ -268,17 +268,17 @@ void CMainMap::ProcessButtonYes()
                     g_player->m_profile.m_items[0] -= m_crewSalary;
                 }
                 break;
-            case 0xC:
+            case MAP_MESSAGE_MUTINY:
                 g_dispatch->table->Send_Message(g_dispatch, MSG_CORE_PLAY_CINEMA, 5, 0, "s", 7, "BuntR1");
                 break;
-            case 0:
-            case 1:
-            case 2:
-            case 3:
-            case 4:
-            case 5:
-            case 9:
-            case 10:
+            case MAP_MESSAGE_FLEET_ON_HORIZON:
+            case MAP_MESSAGE_MERCHANT:
+            case MAP_MESSAGE_PIRATES_ON_HORIZON:
+            case MAP_MESSAGE_ATTACKED_BY_SHIPS:
+            case MAP_MESSAGE_ATTACKED_BY_PIRATES:
+            case MAP_MESSAGE_STORM_WARNING:
+            case MAP_MESSAGE_WAR:
+            case MAP_MESSAGE_TORNADO:
                 m_eventType = m_messageType;
                 g_dispatch->table->Send_Message(g_dispatch, MSG_CORE_SET_INTERFACE_DATA, 5, 0, "s", 0xE8, &m_eventType);
                 StartNewSector(m_nearIsland);
@@ -314,7 +314,7 @@ long CMainMap::SetReputationMessage()
         else if (bucket > range.maxLevel)
             bucket = range.maxLevel;
         bucket += 3;
-        msg = bucket + 0x22;
+        msg = bucket + MAP_MESSAGE_REPUTATION_BASE;
         return msg;
     }
     catch (int e)
@@ -381,25 +381,25 @@ void __fastcall CMainMap::ButtonCallback(CButton *b, char *Temp)
                     owner->m_patternNations[1] = -1;
                     memset(owner->m_enemyPatterns[0], -1, sizeof(owner->m_enemyPatterns[0]));
                     memset(owner->m_enemyPatterns[1], -1, sizeof(owner->m_enemyPatterns[1]));
-                    if (owner->m_messageType == 0x20)
+                    if (owner->m_messageType == MAP_MESSAGE_WEEK_MONEY)
                     {
                         g_player->m_profile.m_reputation -= 5;
                         owner->m_crewAngryFlag = 1;
-                        owner->m_pendingMessage = 0xB;
+                        owner->m_pendingMessage = MAP_MESSAGE_REPUTATION_DOWN;
                     }
-                    owner->SetMessages(0, 0, 0);
-                    if (owner->m_messageType == 6)
+                    owner->SetMessages(0, MAP_MESSAGE_NONE, 0);
+                    if (owner->m_messageType == MAP_MESSAGE_CREW_SALARY)
                     {
                         g_player->m_profile.m_reputation -= 5;
                         owner->m_crewAngryFlag = 1;
-                        owner->m_pendingMessage = 0xB;
+                        owner->m_pendingMessage = MAP_MESSAGE_REPUTATION_DOWN;
                     }
                     break;
                 }
                 case 7:
                     owner->m_patternNations[0] = -1;
                     owner->m_patternNations[1] = -1;
-                    owner->SetMessages(0, 0, 0);
+                    owner->SetMessages(0, MAP_MESSAGE_NONE, 0);
                     break;
                 case 0:
                     owner->PressExit();
@@ -538,7 +538,7 @@ void __fastcall CMainMap::EditAnchorCallback(CEdit *e, char *Temp)
                                                        + owner->m_anchors[owner->m_currentAnchor].island)
                                                % 0x1F;
                 owner->DrawAnchors();
-                owner->SetMessages(1, 7, owner->m_messages[7].text);
+                owner->SetMessages(1, MAP_MESSAGE_ANCHOR, owner->m_messages[MAP_MESSAGE_ANCHOR].text);
                 g_firstMovePending = 0;
             }
             owner->m_redraw = 1;

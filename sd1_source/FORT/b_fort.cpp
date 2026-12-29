@@ -4,6 +4,7 @@
 #include <string.h>
 #include "FORT.h"
 #include "message_cursor.h"
+#include "game_codes.h"
 #include "cvector.h"
 
 static const char g_funcInitName[] = "FORT::Init(void * _API)";
@@ -177,16 +178,16 @@ long FORT::ProcessMessage(LPBYTE pData)
                 dmg = damageScale * dmg;
                 switch (hitKind)
                 {
-                    case 0:
+                    case PROJECTILE_KIND_CANNONBALL:
                         dmg *= 1.0f;
                         break;
-                    case 1:
+                    case PROJECTILE_KIND_GRAPESHOT:
                         dmg *= 0.3f;
                         break;
-                    case 2:
+                    case PROJECTILE_KIND_KNIPPELS:
                         dmg *= 0.7f;
                         break;
-                    case 3:
+                    case PROJECTILE_KIND_BOMB:
                         dmg *= 2.5f;
                         break;
                     default:

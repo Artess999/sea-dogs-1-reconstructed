@@ -397,7 +397,7 @@ static int PlayerLocationMatches(LCORE *core, int i)
 {
     if (i < 0 || i >= core->m_playerCount)
         return 0;
-    if (core->m_players[i]->m_profile.m_location.m_type == 0)
+    if (core->m_players[i]->m_profile.m_location.m_type == PLAYER_LOCATION_TYPE_VOID)
         return 0;
     if (core->m_location.m_type != core->m_players[i]->m_profile.m_location.m_type)
         return 0;
@@ -803,11 +803,11 @@ void LCORE::CheckQuests()
                 continue;
             CORE_Trace(this, "Story line: %s Quest: %s", script->m_fileName, script->m_recName);
             sub = *cursor++;
-            if (type == 1)
+            if (type == CORE_STORY_CHECK_OBTAIN)
             {
                 switch (sub)
                 {
-                    case 12:
+                    case CORE_ACTION_ARG_RANK:
                     {
                         CORE_Trace(this, "OBTAIN Rank:");
                         dword value;
@@ -818,7 +818,7 @@ void LCORE::CheckQuests()
                             AdvanceStoryLine(scriptIdx);
                         break;
                     }
-                    case 0:
+                    case CORE_ACTION_ARG_PERSON:
                     {
                         CORE_Trace(this, "OBTAIN Person:");
                         cursor += sizeof(dword);
@@ -840,7 +840,7 @@ void LCORE::CheckQuests()
                             AdvanceStoryLine(scriptIdx);
                         break;
                     }
-                    case 24:
+                    case CORE_ACTION_ARG_OFFICER_RANK:
                     {
                         CORE_Trace(this, "OBTAIN Officer:");
                         int slot;
@@ -851,7 +851,7 @@ void LCORE::CheckQuests()
                             AdvanceStoryLine(scriptIdx);
                         break;
                     }
-                    case 20:
+                    case CORE_ACTION_ARG_REPUTATION:
                     {
                         CORE_Trace(this, "OBTAIN Reputation:");
                         dword value;
@@ -862,7 +862,7 @@ void LCORE::CheckQuests()
                             AdvanceStoryLine(scriptIdx);
                         break;
                     }
-                    case 3:
+                    case CORE_ACTION_ARG_ITEM:
                     {
                         CORE_Trace(this, "OBTAIN Item:");
                         dword len;
@@ -879,7 +879,7 @@ void LCORE::CheckQuests()
                             AdvanceStoryLine(scriptIdx);
                         break;
                     }
-                    case 4:
+                    case CORE_ACTION_ARG_GOODS:
                     {
                         CORE_Trace(this, "OBTAIN Goods:");
                         dword len;
@@ -900,7 +900,7 @@ void LCORE::CheckQuests()
                         break;
                 }
             }
-            else if (type == 2)
+            else if (type == CORE_STORY_CHECK_KILL)
             {
                 if (!sub)
                 {
@@ -927,7 +927,7 @@ void LCORE::CheckQuests()
                     }
                 }
             }
-            else if (type == 3)
+            else if (type == CORE_STORY_CHECK_ESCORT)
             {
                 if (!sub)
                 {
@@ -949,19 +949,19 @@ void LCORE::CheckQuests()
                     if (idx >= 0)
                     {
                         cursor++;
-                        if (cursor[-1] == 7)
+                        if (cursor[-1] == CORE_ACTION_ARG_LOCATION)
                         {
                             cursor += sizeof(dword);
                             memcpy(dataBuffer, cursor, sizeof(dataBuffer));
                             PLAYER *p = m_players[idx];
                             if (!strcmp(p->m_profile.m_location.m_name, dataBuffer)
-                                && p->m_profile.m_location.m_type != 1)
+                                && p->m_profile.m_location.m_type != PLAYER_LOCATION_TYPE_SHIP)
                                 AdvanceStoryLine(scriptIdx);
                         }
                     }
                 }
             }
-            else if (type == 4 && sub == 18)
+            else if (type == CORE_STORY_CHECK_MATCH && sub == CORE_ACTION_ARG_PLAYSIDE)
             {
                 CORE_Trace(this, "MATCH:");
                 dword len;
@@ -977,7 +977,7 @@ void LCORE::CheckQuests()
                 unsigned char tag = *cursor++;
                 if (tag)
                 {
-                    if (tag == 7)
+                    if (tag == CORE_ACTION_ARG_LOCATION)
                     {
                         memcpy(dataBuffer, cursor + sizeof(dword), sizeof(dataBuffer));
                         for (int nationIdx = 0; nationIdx < (int)g_worldTable.count; ++nationIdx)
@@ -1024,14 +1024,14 @@ void LCORE::HandlePlayerDeath(CORE_PACKET *packet)
     ++fields;
     switch (argument)
     {
-        case 2011:
+        case ENGINE_EVENT_PLAYER_SHIP_DESTROYED:
             p = fields[0].player;
             if (p->m_profile.m_isPlayer == 1)
             {
                 if (GetTickCount() & 1)
                 {
                     m_questCheckPending = 1;
-                    m_state = 1;
+                    m_state = LCORE_STATE_INTERFACE;
                     if (g_menuCinemaDeathAlt)
                     {
                         strcpy(m_menuName, g_menuCinemaDeathAlt);
@@ -1051,7 +1051,7 @@ void LCORE::HandlePlayerDeath(CORE_PACKET *packet)
                 {
                     DWORD tickCount = GetTickCount();
                     m_questCheckPending = 1;
-                    m_state = 1;
+                    m_state = LCORE_STATE_INTERFACE;
                     if (tickCount & 2)
                     {
                         if (g_menuCinemaDeathSharkAlt)
@@ -1111,14 +1111,14 @@ void LCORE::HandlePlayerDeath(CORE_PACKET *packet)
                 }
             }
             break;
-        case 2018:
+        case ENGINE_EVENT_BOARDING_ENDED:
             p = fields[0].player;
             if (p && p->m_profile.m_isPlayer == 1)
             {
                 if (GetTickCount() & 1)
                 {
                     m_questCheckPending = 1;
-                    m_state = 1;
+                    m_state = LCORE_STATE_INTERFACE;
                     if (g_menuCinemaDeath)
                     {
                         strcpy(m_menuName, g_menuCinemaDeath);
@@ -1138,7 +1138,7 @@ void LCORE::HandlePlayerDeath(CORE_PACKET *packet)
                 {
                     DWORD tickCount = GetTickCount();
                     m_questCheckPending = 1;
-                    m_state = 1;
+                    m_state = LCORE_STATE_INTERFACE;
                     if (tickCount & 2)
                     {
                         if (g_menuCinemaDeathShark)

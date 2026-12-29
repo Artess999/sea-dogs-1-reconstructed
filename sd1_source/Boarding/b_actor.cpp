@@ -147,9 +147,9 @@ byte CActorController::StartAction(int id, float delay, float hitFraction, dword
         m_actionEnd = m_hitPos;
     m_actionPos = (flags & 8) ? m_hitPos : ((m_actionFlags & 2) ? m_actionEnd : m_actionStart);
 
-    OnEvent(1, id, 1);
+    OnEvent(BRD_EVENT_ACTION_START_SELF, id, 1);
     if (m_opponent)
-        m_opponent->OnEvent(2, id, 1);
+        m_opponent->OnEvent(BRD_EVENT_ACTION_START_OPPONENT, id, 1);
     m_eventPos = 1000000.0f;
     return 1;
 }
@@ -168,8 +168,8 @@ void CActorController::StopAction()
         id = m_actions[m_currentAction].id;
     m_currentAction = -1;
     if (m_opponent)
-        m_opponent->OnEvent(4, (int)id, 0);
-    OnEvent(3, (int)id, 0);
+        m_opponent->OnEvent(BRD_EVENT_ACTION_STOP_OPPONENT, (int)id, 0);
+    OnEvent(BRD_EVENT_ACTION_STOP_SELF, (int)id, 0);
 }
 
 int CActorController::GetCurrentActionId()
@@ -255,11 +255,11 @@ void CActorController::Advance(float delta)
     if (!m_dying && m_currentAction == -1)
     {
         if (rand() & 1)
-            StartAction(61, 0.0f, 1.0f, 0);
+            StartAction(BRD_ACTION_PAUSE_1, 0.0f, 1.0f, 0);
         else if (rand() & 7)
-            StartAction(62, 0.0f, 1.0f, 0);
+            StartAction(BRD_ACTION_PAUSE_2, 0.0f, 1.0f, 0);
         else
-            StartAction(63, 0.0f, 1.0f, 0);
+            StartAction(BRD_ACTION_PAUSE_3, 0.0f, 1.0f, 0);
     }
 
     if (m_health > 0.0f)
@@ -305,11 +305,11 @@ void CActorController::Advance(float delta)
             if ((flags & 4) && !(flags & 0x20000) && m_actionPos >= m_hitPos)
             {
                 m_actionFlags = flags | 0x20000;
-                OnEvent(6, (int)entry->id, 0);
+                OnEvent(BRD_EVENT_HIT, (int)entry->id, 0);
             }
             if (m_actionPos >= m_eventPos)
             {
-                OnEvent(7, (int)m_actions[m_currentAction].id, 0);
+                OnEvent(BRD_EVENT_ACTION_MARKER, (int)m_actions[m_currentAction].id, 0);
                 m_eventPos = 1000000.0f;
                 UpdateHud();
                 return;
@@ -366,11 +366,11 @@ void CActorController::Advance(float delta)
         if ((flags & 4) && !(flags & 0x20000) && m_actionPos <= m_hitPos)
         {
             m_actionFlags = flags | 0x20000;
-            OnEvent(6, (int)entry->id, 0);
+            OnEvent(BRD_EVENT_HIT, (int)entry->id, 0);
         }
         if (m_actionPos <= m_eventPos)
         {
-            OnEvent(7, (int)m_actions[m_currentAction].id, 0);
+            OnEvent(BRD_EVENT_ACTION_MARKER, (int)m_actions[m_currentAction].id, 0);
             m_eventPos = -1000000.0f;
             UpdateHud();
             return;
@@ -431,7 +431,7 @@ void CActorController::OnEvent(int type, int id, char flag)
 
     switch (type)
     {
-        case 3:
+        case BRD_EVENT_ACTION_STOP_SELF:
             if (flag & 1)
                 return;
 
@@ -478,7 +478,7 @@ void CActorController::OnEvent(int type, int id, char flag)
             }
             return;
 
-        case 6:
+        case BRD_EVENT_HIT:
             switch (id)
             {
                 case BRD_ACTION_TO_ATTACK_POS:
@@ -517,7 +517,7 @@ void CActorController::OnEvent(int type, int id, char flag)
             }
             break;
 
-        case 7:
+        case BRD_EVENT_ACTION_MARKER:
             if (id >= BRD_ACTION_BLOCK_2 && id <= BRD_ACTION_BLOCK_4)
                 g_boarding->OnInvoke((void *)m_stepSound);
             if (id >= BRD_ACTION_HIT_2 && id <= BRD_ACTION_TURN_RIGHT_ATTACK_4)

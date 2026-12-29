@@ -288,14 +288,14 @@ SAIL_CLOTH *SAIL::CreateCloth(char create, char startExpanded)
 {
     switch (m_desc.m_type)
     {
-        case 0:
-        case 1:
-        case 2:
-        case 4:
+        case SAIL_DESC_TYPE_LOD0_A:
+        case SAIL_DESC_TYPE_LOD0_B:
+        case SAIL_DESC_TYPE_LOD0_C:
+        case SAIL_DESC_TYPE_FIXED_WIND:
             if (!create)
                 return 0;
             return new SAIL_MESH_LOD0(&m_desc, (int)m_colorA, (int)m_colorB, startExpanded);
-        case 3:
+        case SAIL_DESC_TYPE_LOD1_LOW:
             if (!create)
                 return 0;
             return new SAIL_MESH_LOD1_LOW(&m_desc, (int)m_colorA, (int)m_colorB, startExpanded);
@@ -425,7 +425,7 @@ long SAIL::ProcessMessage(LPBYTE pData)
             m_cloth = CreateCloth((char)createFlag, (char)startExpandedFlag);
             if (!m_cloth)
                 return 0;
-            if (m_desc.m_type == 4)
+            if (m_desc.m_type == SAIL_DESC_TYPE_FIXED_WIND)
                 m_cloth->SetWindAngleEnabled(0);
             PLAYER *playerObj = m_owner;
             if (playerObj)
@@ -502,21 +502,21 @@ long SAIL::ProcessMessage(LPBYTE pData)
                 int subCommand = *cursor.words++;
                 switch (subCommand)
                 {
-                    case 0x2000:
+                    case SAIL_EVENT_SET_COLORS:
                         m_colorB = cursor.words[0];
                         m_colorA = cursor.words[1];
                         m_cloth->ChangeColors((int)m_colorA, (int)m_colorB);
                         return 1;
-                    case 4097:
+                    case SAIL_EVENT_TRANSITION_FORWARD:
                         m_cloth->TransitionForward();
                         return 1;
-                    case 4098:
+                    case SAIL_EVENT_TRANSITION_BACKWARD:
                         m_cloth->TransitionBackward();
                         return 1;
-                    case 4099:
+                    case SAIL_EVENT_RELEASE:
                         ReleaseCloth();
                         return 1;
-                    case 4102:
+                    case SAIL_EVENT_APPLY_DAMAGE:
                     {
                         float amount = cursor.floats[0];
                         if (m_cloth->IsFurled())
@@ -542,14 +542,14 @@ long SAIL::ProcessMessage(LPBYTE pData)
                         } while (m_furlTimer < 0.1f);
                         return 1;
                     }
-                    case 4101:
+                    case SAIL_EVENT_SET_DATE:
                     {
                         if (cursor.words[0] != 8)
                             return 1;
                         memcpy(&m_lastDate, &cursor.words[1], 8);
                         return 1;
                     }
-                    case 4103:
+                    case SAIL_EVENT_ADVANCE:
                         m_cloth->Advance(60000);
                         return 1;
                     default:
@@ -572,16 +572,16 @@ long SAIL::ProcessMessage(LPBYTE pData)
             float scale = cursor.floats[2] * 0.125f;
             switch (cursor.words[0])
             {
-                case 0:
+                case PROJECTILE_KIND_CANNONBALL:
                     scale = scale * 0.3f;
                     break;
-                case 1:
+                case PROJECTILE_KIND_GRAPESHOT:
                     scale = scale * 0.5f;
                     break;
-                case 2:
+                case PROJECTILE_KIND_KNIPPELS:
                     scale = scale + scale;
                     break;
-                case 3:
+                case PROJECTILE_KIND_BOMB:
                     scale = scale * 0.2f;
                     break;
                 default:

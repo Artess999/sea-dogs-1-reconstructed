@@ -4,6 +4,12 @@
 #include "d_types.h"
 #include "messages.h"
 
+enum VAPI_RESOURCE_TYPE
+{
+    VAPI_RESOURCE_TYPE_GEOMETRY = 1,
+    VAPI_RESOURCE_TYPE_TEXTURE = 2
+};
+
 typedef dword(__cdecl *VAPI_SEND_COMMAND_FN)(void *api, long message, long destination, long source, char *fmt, ...);
 typedef long(__cdecl *VAPI_SEND_MESSAGE_FN)(void *api, long message, long destination, long source, char *fmt, ...);
 typedef void *(__cdecl *VAPI_SEND_EVENT_FOR_REPLY_FN)(void *api, long message, long destination, long source, char *fmt,

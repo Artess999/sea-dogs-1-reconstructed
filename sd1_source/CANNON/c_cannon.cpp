@@ -8,6 +8,7 @@
 #include "CANNON.h"
 #include "CANNON_data.h"
 #include "message_cursor.h"
+#include "game_codes.h"
 
 static const char g_traceCannonInit[] = "Cannon Init";
 static const char g_traceCannonExecute[] = "CANNON::Execute(DWORD dtime)";
@@ -82,10 +83,10 @@ BOOL CANNON::Init(void *api)
         m_messageTimer = 0;
         m_message[0] = 0;
         m_api->SetWatcher(1, m_id, 0);
-        m_api->SetEvent(1, m_id, 1, 15, 4);
-        m_api->SetEvent(1, m_id, 2, 15, 4);
-        m_api->SetEvent(1, m_id, 1, 15, 8);
-        m_api->SetEvent(1, m_id, 2, 15, 8);
+        m_api->SetEvent(1, m_id, ENGINE_EVENT_ENTITY_CREATED, 15, 4);
+        m_api->SetEvent(1, m_id, ENGINE_EVENT_ENTITY_DELETED, 15, 4);
+        m_api->SetEvent(1, m_id, ENGINE_EVENT_ENTITY_CREATED, 15, 8);
+        m_api->SetEvent(1, m_id, ENGINE_EVENT_ENTITY_DELETED, 15, 8);
         m_flagship = 0;
         memset(m_targets, 0, sizeof(m_targets));
         int loopIndex;
@@ -212,12 +213,12 @@ long CANNON::ProcessMessage(LPBYTE pMData)
             {
                 switch ((int)messageHead.command)
                 {
-                    case 1:
+                    case ENGINE_EVENT_ENTITY_CREATED:
                         msgValue = *payloadIterator.words++;
                         msgValue = *payloadIterator.words++;
                         Add_Object((long)msgValue);
                         break;
-                    case 2:
+                    case ENGINE_EVENT_ENTITY_DELETED:
                         msgValue = *payloadIterator.words++;
                         msgValue = *payloadIterator.words++;
                         Del_Object((long)msgValue);

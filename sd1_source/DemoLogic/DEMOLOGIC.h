@@ -11,6 +11,14 @@
 #include "vapi.h"
 #include "service.h"
 
+enum DEMO_RECORD_TYPE
+{
+    DEMO_RECORD_MODEL = 0,
+    DEMO_RECORD_SHIP = 1,
+    DEMO_RECORD_CAMERA = 2,
+    DEMO_RECORD_ISLAND = 3
+};
+
 struct DEMOLOGIC_RECORD
 {
     dword type;

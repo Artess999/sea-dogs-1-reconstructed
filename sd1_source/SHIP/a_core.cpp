@@ -386,7 +386,7 @@ void PLAYER::ApplyDamage(int amount, int type)
 {
     switch (type)
     {
-        case 2:
+        case SHIP_DAMAGE_CREW:
         {
             m_ship.m_crewCur -= amount;
             if (m_ship.m_crewCur < 0)
@@ -396,7 +396,7 @@ void PLAYER::ApplyDamage(int amount, int type)
                 m_ship.m_crewRatio = (float)m_ship.m_crewCur / (float)maxCrew;
             break;
         }
-        case 0:
+        case SHIP_DAMAGE_HULL:
         {
             m_ship.m_hullCur -= amount;
             if (m_ship.m_hullCur < 0)
@@ -462,7 +462,7 @@ SHIP::SHIP() : m_idf()
     m_smokeHandle = -1;
     m_damageHandle = -1;
     m_watertrailHandle = -1;
-    m_state.m_sailLevel = 0;
+    m_state.m_sailLevel = SHIP_SAIL_LEVEL_FURLED;
     m_stormRemaining = 0;
     m_stormStrength = 0;
     m_sinkSoundHandle = -1;

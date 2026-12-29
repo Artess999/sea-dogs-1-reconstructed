@@ -324,10 +324,10 @@ int UI_2D::ProcessEvent(POINT *pt, int event, int wParam, int lParam)
             if (m_active >= 0 && (m_widgets[m_active]->m_flags & 0x10))
                 m_widgets[m_active]->ProcessMessage((int *)&localPoint, WM_TIMER, wParam, lParam);
             break;
-        case 0x0F:
+        case WM_PAINT:
         {
             for (int i = 0; i < m_widgetCount; ++i)
-                m_widgets[i]->ProcessMessage((int *)&localPoint, 0x0F, wParam, lParam);
+                m_widgets[i]->ProcessMessage((int *)&localPoint, WM_PAINT, wParam, lParam);
             break;
         }
         default:

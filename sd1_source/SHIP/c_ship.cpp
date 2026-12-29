@@ -187,10 +187,10 @@ long SHIP::Execute(dword delta)
             double deadline = 1000000000.0;
             for (int entrySlot = 0; entrySlot < m_entryCount; ++entrySlot)
             {
-                if (m_entries[entrySlot].m_type == 0xCA)
+                if (m_entries[entrySlot].m_type == SHIP_DEF_TYPE_SAIL)
                 {
-                    m_api->Send_Message(MSG_ENGINE_EVENT, (dword)m_entries[entrySlot].m_entityId, 0, "ls", 0x1005, 8,
-                                        &deadline);
+                    m_api->Send_Message(MSG_ENGINE_EVENT, (dword)m_entries[entrySlot].m_entityId, 0, "ls",
+                                        SAIL_EVENT_SET_DATE, 8, &deadline);
                 }
             }
         }
@@ -519,70 +519,78 @@ long SHIP::ProcessMessage(dword msg, dword key, dword flags)
             {
                 case 2:
                 {
-                    if (m_state.m_sailLevel < 2 && !m_soundService->IsSoundPlaying("SetSail"))
+                    if (m_state.m_sailLevel < SHIP_SAIL_LEVEL_FULL && !m_soundService->IsSoundPlaying("SetSail"))
                     {
                         m_soundService->PlaySoundByName("SetSail", 0, 0);
                     }
                     m_state.m_sailLevel++;
-                    if (m_state.m_sailLevel >= 3)
-                        m_state.m_sailLevel = 2;
+                    if (m_state.m_sailLevel >= SHIP_SAIL_LEVEL_COUNT)
+                        m_state.m_sailLevel = SHIP_SAIL_LEVEL_FULL;
                     m_state.m_flags &= ~0xEu;
                     m_state.m_sailState = (float)m_state.m_sailLevel * 0.5f;
                     for (int entryIndex = 0; entryIndex < m_entryCount; ++entryIndex)
                     {
-                        if (m_entries[entryIndex].m_type == 202)
+                        if (m_entries[entryIndex].m_type == SHIP_DEF_TYPE_SAIL)
                         {
                             char sailFlag;
                             int subtype = m_entries[entryIndex].m_subtype;
                             switch (m_state.m_sailLevel)
                             {
-                                case 0:
+                                case SHIP_SAIL_LEVEL_FURLED:
                                     sailFlag = 1;
                                     break;
-                                case 1:
-                                    sailFlag = (subtype == 1 || subtype == 4) ? 1 : 0;
+                                case SHIP_SAIL_LEVEL_HALF:
+                                    sailFlag = (subtype == SHIP_SAIL_SUBTYPE_LOWER_SAIL
+                                                || subtype == SHIP_SAIL_SUBTYPE_LOWER_SAIL_ALT)
+                                                   ? 1
+                                                   : 0;
                                     break;
                                 default:
                                     sailFlag = 0;
                                     break;
                             }
                             m_api->Send_Message(MSG_ENGINE_EVENT, m_entries[entryIndex].m_entityId, 0, g_strFormatLong,
-                                                sailFlag ? 4097 : 4098);
+                                                sailFlag ? SAIL_EVENT_TRANSITION_FORWARD
+                                                         : SAIL_EVENT_TRANSITION_BACKWARD);
                         }
                     }
                     break;
                 }
                 case 3:
                 {
-                    if (m_state.m_sailLevel > 0 && !m_soundService->IsSoundPlaying("BreakSail"))
+                    if (m_state.m_sailLevel > SHIP_SAIL_LEVEL_FURLED && !m_soundService->IsSoundPlaying("BreakSail"))
                     {
                         m_soundService->PlaySoundByName("BreakSail", 0, 0);
                     }
                     m_state.m_sailLevel--;
-                    if (m_state.m_sailLevel < 0)
-                        m_state.m_sailLevel = 0;
+                    if (m_state.m_sailLevel < SHIP_SAIL_LEVEL_FURLED)
+                        m_state.m_sailLevel = SHIP_SAIL_LEVEL_FURLED;
                     m_state.m_flags &= ~0xEu;
                     m_state.m_sailState = (float)m_state.m_sailLevel * 0.5f;
                     for (int entryIndex = 0; entryIndex < m_entryCount; ++entryIndex)
                     {
-                        if (m_entries[entryIndex].m_type == 202)
+                        if (m_entries[entryIndex].m_type == SHIP_DEF_TYPE_SAIL)
                         {
                             char sailFlag;
                             int subtype = m_entries[entryIndex].m_subtype;
                             switch (m_state.m_sailLevel)
                             {
-                                case 0:
+                                case SHIP_SAIL_LEVEL_FURLED:
                                     sailFlag = 1;
                                     break;
-                                case 1:
-                                    sailFlag = (subtype == 1 || subtype == 4) ? 1 : 0;
+                                case SHIP_SAIL_LEVEL_HALF:
+                                    sailFlag = (subtype == SHIP_SAIL_SUBTYPE_LOWER_SAIL
+                                                || subtype == SHIP_SAIL_SUBTYPE_LOWER_SAIL_ALT)
+                                                   ? 1
+                                                   : 0;
                                     break;
                                 default:
                                     sailFlag = 0;
                                     break;
                             }
                             m_api->Send_Message(MSG_ENGINE_EVENT, m_entries[entryIndex].m_entityId, 0, g_strFormatLong,
-                                                sailFlag ? 4097 : 4098);
+                                                sailFlag ? SAIL_EVENT_TRANSITION_FORWARD
+                                                         : SAIL_EVENT_TRANSITION_BACKWARD);
                         }
                     }
                     break;
@@ -620,7 +628,7 @@ bool SHIP::CriticalHit(PLAYER *iam, PLAYER *enemy, CVECTOR pnt)
         m_api->Send_Message(MSG_ENGINE_SET_DATA, (dword)m_explosionHandle, 0, "s", 12, &pnt);
 
         iam->m_ship.m_crewCur = 0;
-        iam->ApplyDamage(3000, 0);
+        iam->ApplyDamage(3000, SHIP_DAMAGE_HULL);
         enemy->UpdateExperienceFor(iam->m_ship.m_hullMax / 4, iam, 2);
 
         int diff;
@@ -653,7 +661,7 @@ bool SHIP::CriticalHit(PLAYER *iam, PLAYER *enemy, CVECTOR pnt)
             int entrySlot;
             for (entrySlot = 2; entrySlot < m_entryCount; ++entrySlot)
             {
-                if (m_entries[entrySlot].m_entityId != -1 && m_entries[entrySlot].m_type == 200)
+                if (m_entries[entrySlot].m_entityId != -1 && m_entries[entrySlot].m_type == SHIP_DEF_TYPE_MODEL)
                 {
                     GAME_ENTITY *src = (GAME_ENTITY *)(dword)m_api->GetEntity((dword)m_entries[entrySlot].m_entityId);
                     if (src->m_flags & 8)
@@ -690,8 +698,8 @@ bool SHIP::CriticalHit(PLAYER *iam, PLAYER *enemy, CVECTOR pnt)
 
             for (entrySlot = 2; entrySlot < m_entryCount; ++entrySlot)
             {
-                if (m_entries[entrySlot].m_entityId != -1 && m_entries[entrySlot].m_type == 200
-                    && m_entries[entrySlot].m_subtype == 220)
+                if (m_entries[entrySlot].m_entityId != -1 && m_entries[entrySlot].m_type == SHIP_DEF_TYPE_MODEL
+                    && m_entries[entrySlot].m_subtype == SHIP_MODEL_SUBTYPE_RIGGING)
                 {
                     GAME_ENTITY *entity =
                         (GAME_ENTITY *)(dword)m_api->GetEntity((dword)m_entries[entrySlot].m_entityId);
@@ -769,8 +777,8 @@ void SHIP::Sink(PLAYER *player)
 
     for (int entryIndex = 0; entryIndex < m_entryCount; ++entryIndex)
     {
-        if (m_entries[entryIndex].m_type == 202)
-            m_api->Send_Message(MSG_ENGINE_EVENT, m_entries[entryIndex].m_entityId, 0, (char *)"l", 4099);
+        if (m_entries[entryIndex].m_type == SHIP_DEF_TYPE_SAIL)
+            m_api->Send_Message(MSG_ENGINE_EVENT, m_entries[entryIndex].m_entityId, 0, (char *)"l", SAIL_EVENT_RELEASE);
     }
 }
 
@@ -901,16 +909,17 @@ void SHIP::UpdateSails()
 
     for (entryIndex = 0; entryIndex < m_entryCount; ++entryIndex)
     {
-        if (m_entries[entryIndex].m_type == 204)
+        if (m_entries[entryIndex].m_type == SHIP_DEF_TYPE_FLAG)
         {
             m_api->Send_Message(MSG_ENGINE_SET_PARAMETER, m_entries[entryIndex].m_entityId, 0, "bw", 75,
                                 (dword)flagTexture);
         }
-        if (m_entries[entryIndex].m_type == 202 && idfOpened)
+        if (m_entries[entryIndex].m_type == SHIP_DEF_TYPE_SAIL && idfOpened)
         {
             const char *sailBase;
             int nation;
-            if (m_entries[entryIndex].m_subtype == 6 && m_owner && m_owner->m_profile.m_rankNum > 4)
+            if (m_entries[entryIndex].m_subtype == SHIP_SAIL_SUBTYPE_EMBLEM && m_owner
+                && m_owner->m_profile.m_rankNum > 4)
             {
                 nation = m_owner->m_profile.m_nation;
                 sailBase = m_idf.FindField(nation, "emb_sail");
@@ -924,8 +933,8 @@ void SHIP::UpdateSails()
             int textureA = (int)m_renderService->LoadTextureResource((dword)pathBuffer);
             sprintf(pathBuffer, "%s.ft", sailBase);
             int textureB = (int)m_renderService->LoadTextureResource((dword)pathBuffer);
-            m_api->Send_Message(MSG_ENGINE_EVENT, m_entries[entryIndex].m_entityId, 0, "lll", 0x2000, (dword)textureB,
-                                (dword)textureA);
+            m_api->Send_Message(MSG_ENGINE_EVENT, m_entries[entryIndex].m_entityId, 0, "lll", SAIL_EVENT_SET_COLORS,
+                                (dword)textureB, (dword)textureA);
         }
     }
 }
@@ -1014,25 +1023,25 @@ int SHIP::LoadDef()
         char *typeName = 0;
         switch (rec->m_type)
         {
-            case 200:
+            case SHIP_DEF_TYPE_MODEL:
                 typeName = "model";
                 break;
-            case 201:
+            case SHIP_DEF_TYPE_MODEL_ALT:
                 typeName = "model";
                 break;
-            case 202:
+            case SHIP_DEF_TYPE_SAIL:
                 typeName = "sail";
                 break;
-            case 203:
+            case SHIP_DEF_TYPE_CANNON:
                 typeName = "cannon";
                 break;
-            case 204:
+            case SHIP_DEF_TYPE_FLAG:
                 typeName = "flag";
                 break;
-            case 206:
+            case SHIP_DEF_TYPE_MODEL_DETAIL:
                 typeName = "model";
                 break;
-            case 205:
+            case SHIP_DEF_TYPE_WAVE_OFFSET:
                 typeName = 0;
                 break;
             default:
@@ -1040,10 +1049,10 @@ int SHIP::LoadDef()
                 break;
         }
 
-        if (rec->m_type == 205)
+        if (rec->m_type == SHIP_DEF_TYPE_WAVE_OFFSET)
             g_waveOffsetRaw = (int)rec->m_values[1].d;
 
-        if (rec->m_type == 210 && m_watertrailHandle != -1)
+        if (rec->m_type == SHIP_DEF_TYPE_WATERTRAIL && m_watertrailHandle != -1)
         {
             m_api->Send_Message(MSG_ENGINE_SET_DATA, (dword)m_watertrailHandle, m_id, "fff_fff", rec->m_values[0].f,
                                 rec->m_values[1].f, rec->m_values[2].f, rec->m_values[3].f, rec->m_values[4].f,
@@ -1068,7 +1077,7 @@ int SHIP::LoadDef()
         linkAxis[1].f = rec->m_values[4].f;
         linkAxis[2].f = rec->m_values[5].f;
 
-        if (records[defRecordIndex].m_type != 203)
+        if (records[defRecordIndex].m_type != SHIP_DEF_TYPE_CANNON)
         {
             dword spawnedId = m_api->CreateEntityDefault(typeName, m_entries[defRecordIndex].m_level + m_level + 1, 0);
             m_entries[defRecordIndex].m_entityId = (int)spawnedId;
@@ -1128,7 +1137,7 @@ int SHIP::LoadDef()
         GAME_ENTITY *entity;
         switch (rec->m_type)
         {
-            case 203:
+            case SHIP_DEF_TYPE_CANNON:
                 entity = (GAME_ENTITY *)m_api->GetEntity((dword)m_entries[defRecordIndex].m_entityId);
                 if (entity)
                 {
@@ -1139,11 +1148,11 @@ int SHIP::LoadDef()
                 }
                 break;
 
-            case 206:
+            case SHIP_DEF_TYPE_MODEL_DETAIL:
                 entity = (GAME_ENTITY *)m_api->GetEntity((dword)m_entries[defRecordIndex].m_entityId);
                 if (entity)
                 {
-                    entity->m_handle = m_api->LoadResourceByName(1, rec->m_name);
+                    entity->m_handle = m_api->LoadResourceByName(VAPI_RESOURCE_TYPE_GEOMETRY, rec->m_name);
                     entity->m_flags = 27;
                     entity->m_radius =
                         m_renderService->GetBounds(entity->m_handle, &entity->m_boundsB.x, &entity->m_boundsA.x);
@@ -1159,14 +1168,14 @@ int SHIP::LoadDef()
                 }
                 break;
 
-            case 200:
-            case 201:
+            case SHIP_DEF_TYPE_MODEL:
+            case SHIP_DEF_TYPE_MODEL_ALT:
                 entity = (GAME_ENTITY *)m_api->GetEntity((dword)m_entries[defRecordIndex].m_entityId);
                 if (entity)
                 {
-                    entity->m_handle = m_api->LoadResourceByName(1, rec->m_name);
+                    entity->m_handle = m_api->LoadResourceByName(VAPI_RESOURCE_TYPE_GEOMETRY, rec->m_name);
                     entity->m_flags = 0x812;
-                    if (rec->m_subtype != 0xDC && rec->m_subtype != 0xE0)
+                    if (rec->m_subtype != SHIP_MODEL_SUBTYPE_RIGGING && rec->m_subtype != SHIP_MODEL_SUBTYPE_CANNONS)
                         entity->m_flags = 0x81A;
                     if (m_alphablenderHandle >= 0)
                     {
@@ -1186,7 +1195,7 @@ int SHIP::LoadDef()
                 }
                 break;
 
-            case 202:
+            case SHIP_DEF_TYPE_SAIL:
                 player->m_rig.m_maxRig++;
                 entity = (GAME_ENTITY *)m_api->GetEntity((dword)m_entries[defRecordIndex].m_entityId);
                 if (entity)
@@ -1194,7 +1203,7 @@ int SHIP::LoadDef()
                     char pathBuffer[64];
                     const char *sailBase;
                     int nation;
-                    if (rec->m_subtype == 6 && m_owner && m_owner->m_profile.m_rankNum > 4)
+                    if (rec->m_subtype == SHIP_SAIL_SUBTYPE_EMBLEM && m_owner && m_owner->m_profile.m_rankNum > 4)
                     {
                         nation = player->m_profile.m_nation;
                         sailBase = m_idf.FindField(nation, "emb_sail");
@@ -1219,7 +1228,7 @@ int SHIP::LoadDef()
                 ++sailCounter;
                 break;
 
-            case 204:
+            case SHIP_DEF_TYPE_FLAG:
                 entity = (GAME_ENTITY *)m_api->GetEntity((dword)m_entries[defRecordIndex].m_entityId);
                 if (entity)
                 {
@@ -1231,9 +1240,9 @@ int SHIP::LoadDef()
                         flagTexture = (word)(m_renderService->LoadTextureResource((dword) "checker.tf") & 0xFFFF);
 
                     m_api->Send_Message(MSG_ENGINE_SET_PARAMETER, entity->m_id, m_id, "bw", 75, (dword)flagTexture);
-                    if (rec->m_subtype == 2)
+                    if (rec->m_subtype == SHIP_FLAG_SUBTYPE_MAST)
                         m_api->Send_Message(MSG_ENGINE_SET_PARAMETER, entity->m_id, m_id, "b", 81);
-                    else if (rec->m_subtype == 1)
+                    else if (rec->m_subtype == SHIP_FLAG_SUBTYPE_HULL)
                         m_api->Send_Message(MSG_ENGINE_SET_PARAMETER, entity->m_id, m_id, "b", 79);
                     m_api->Send_Message(MSG_ENGINE_SET_PARAMETER, entity->m_id, 0, "bf", 76, 4.5f);
                 }
@@ -1301,7 +1310,7 @@ int SHIP::LoadDef()
 
     for (int flagEntryIndex = 0; flagEntryIndex < m_entryCount; ++flagEntryIndex)
     {
-        if (m_entries[flagEntryIndex].m_type == 204)
+        if (m_entries[flagEntryIndex].m_type == SHIP_DEF_TYPE_FLAG)
             m_api->Send_Message(MSG_ENGINE_SET_PARAMETER, (dword)m_entries[flagEntryIndex].m_entityId, m_id, "b", 90);
     }
 

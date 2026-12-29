@@ -638,10 +638,10 @@ int UI_2D::ProcessEvent(POINT *pt, int event, int wParam, int lParam)
             }
             break;
         }
-        case 0x0F:
+        case WM_PAINT:
         {
             for (int i = 0; i < m_widgetCount; ++i)
-                m_widgets[i]->ProcessMessage((int *)&p, 15, wParam, lParam);
+                m_widgets[i]->ProcessMessage((int *)&p, WM_PAINT, wParam, lParam);
             break;
         }
         case WM_CHAR:

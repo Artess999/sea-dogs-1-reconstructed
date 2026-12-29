@@ -82,10 +82,10 @@ bool SHIP::IsMode(int mode)
 {
     switch (m_state.m_sailLevel)
     {
-        case 0:
+        case SHIP_SAIL_LEVEL_FURLED:
             return true;
-        case 1:
-            return mode == 1 || mode == 4;
+        case SHIP_SAIL_LEVEL_HALF:
+            return mode == SHIP_SAIL_SUBTYPE_LOWER_SAIL || mode == SHIP_SAIL_SUBTYPE_LOWER_SAIL_ALT;
         default:
             return false;
     }

@@ -70,7 +70,7 @@ long ITEM::ProcessMessage(LPBYTE pData)
                                           cursor.floats[1], cursor.floats[2], cursor.floats[3], cursor.floats[4],
                                           cursor.floats[5], 0.5);
 
-            m_handle = (long)m_api->LoadResourceByName(1, (const char *)names[m_itemIndex]);
+            m_handle = (long)m_api->LoadResourceByName(VAPI_RESOURCE_TYPE_GEOMETRY, (const char *)names[m_itemIndex]);
             if (m_handle == -1)
                 return 1;
 

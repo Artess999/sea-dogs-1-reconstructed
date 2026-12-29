@@ -1175,7 +1175,8 @@ int NAVIGATOR::UpdateGame(NAV_COMBAT_ARGS params)
             }
             int remaining = m_map.m_targetCount - friendlyCount - 1;
             float defaultAngleOffset = (float)(rand() % 20 - 10) - 18.0f;
-            if (m_map.m_skyEvent.m_state == 3 || m_map.m_skyEvent.m_state == 4)
+            if (m_map.m_skyEvent.m_state == MAP_MESSAGE_ATTACKED_BY_SHIPS
+                || m_map.m_skyEvent.m_state == MAP_MESSAGE_ATTACKED_BY_PIRATES)
             {
                 int rankNum = m_ui.m_currentShip->m_profile.m_rankNum;
                 float enemyDistanceOffset = -g_minDistanceToEnemy - (float)(rand() % 6);
@@ -1234,7 +1235,7 @@ int NAVIGATOR::UpdateGame(NAV_COMBAT_ARGS params)
                         baseZ = (float)(rand() % 5) + m_ui.m_camZ - 2.0f;
                         te->m_value[4] = (float)(rand() % 7 - 3) + shipHeading + 3.141592653589793;
                     }
-                    if (m_map.m_skyEvent.m_state == 9)
+                    if (m_map.m_skyEvent.m_state == MAP_MESSAGE_WAR)
                     {
                         int randomX = rand();
                         baseX = (float)(randomX % 10 - 5) + (float)(randomX % 10 - 5) + baseX + offsetX;
@@ -1273,7 +1274,7 @@ int NAVIGATOR::UpdateGame(NAV_COMBAT_ARGS params)
                         m_map.m_selectedTargetId = m_map.m_targets[ti].id;
                         te->m_value[4] = (float)(randomAngle2 - 3) + shipHeading + 3.141592653589793;
                         NAV_EVENT_PACKET *eventPacket = (NAV_EVENT_PACKET *)m_api->Send_Event_For_Reply(
-                            MSG_PLANE_SHIP_ORDER, (dword)m_map.m_targets[ti].id, (dword)m_id, "ll", 2,
+                            MSG_PLANE_SHIP_ORDER, (dword)m_map.m_targets[ti].id, (dword)m_id, "ll", SHIP_ORDER_FOLLOW,
                             (dword)m_map.m_fortId);
                         SendTargetEvent(eventPacket, 4, 0);
                         evArg = 0.0f;
@@ -1314,8 +1315,8 @@ int NAVIGATOR::UpdateGame(NAV_COMBAT_ARGS params)
                 int targetId = listA[li];
                 m_map.m_selectedTargetId = targetId;
                 NAV_EVENT_PACKET *eventPacket2 = (NAV_EVENT_PACKET *)m_api->Send_Event_For_Reply(
-                    MSG_PLANE_SHIP_ORDER, (dword)targetId, (dword)m_id, "ll", 2, (dword)linkedTargetId);
-                if (m_map.m_skyEvent.m_state != 9)
+                    MSG_PLANE_SHIP_ORDER, (dword)targetId, (dword)m_id, "ll", SHIP_ORDER_FOLLOW, (dword)linkedTargetId);
+                if (m_map.m_skyEvent.m_state != MAP_MESSAGE_WAR)
                     SendTargetEvent(eventPacket2, 2, 0);
             }
 
@@ -1333,7 +1334,7 @@ int NAVIGATOR::UpdateGame(NAV_COMBAT_ARGS params)
                 }
             }
 
-            if (m_map.m_skyEvent.m_state == 10 && m_map.m_coordinator)
+            if (m_map.m_skyEvent.m_state == MAP_MESSAGE_TORNADO && m_map.m_coordinator)
             {
                 int skillRoll = 2 * m_ui.m_currentShip->GetSkill(0);
                 float baseSkill = (float)skillRoll;

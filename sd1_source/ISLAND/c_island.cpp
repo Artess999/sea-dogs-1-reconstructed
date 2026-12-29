@@ -301,25 +301,25 @@ int ISLAND::LoadModels()
         const char *typeName = 0;
         switch (records[i].type)
         {
-            case 200:
+            case ISLAND_DEF_TYPE_MODEL:
                 typeName = "model";
                 break;
-            case 201:
+            case ISLAND_DEF_TYPE_MODEL_ALT:
                 typeName = "model";
                 break;
-            case 202:
+            case ISLAND_DEF_TYPE_SAIL:
                 typeName = "sail";
                 break;
-            case 203:
+            case ISLAND_DEF_TYPE_FORT_CANNON:
                 typeName = "fort_cannon";
                 break;
-            case 204:
+            case ISLAND_DEF_TYPE_FLAG:
                 typeName = "flag";
                 break;
-            case 206:
+            case ISLAND_DEF_TYPE_MODEL_DETAIL:
                 typeName = "model";
                 break;
-            case 210:
+            case ISLAND_DEF_TYPE_NOTIFY:
                 typeName = "model";
                 break;
             default:
@@ -343,7 +343,7 @@ int ISLAND::LoadModels()
 
         switch (rec->type)
         {
-            case 203:
+            case ISLAND_DEF_TYPE_FORT_CANNON:
             {
                 if (m_mainModelId < 0)
                 {
@@ -370,7 +370,7 @@ int ISLAND::LoadModels()
                 memset(posB, 0, sizeof(posB));
                 break;
             }
-            case 210:
+            case ISLAND_DEF_TYPE_NOTIFY:
                 m_models[i].id = -1;
                 m_notifyOnLoad = 1;
                 memcpy(&m_notifyDataA, posA, sizeof(posA));
@@ -382,7 +382,7 @@ int ISLAND::LoadModels()
                 }
                 else
                 {
-                    if (rec->subtype == 223)
+                    if (rec->subtype == ISLAND_DEF_SUBTYPE_FORT)
                     {
                         dword id = m_api->CreateEntityDefault("fort", m_models[i].depth + m_level + 1, 0);
                         m_models[i].id = (int)id;
@@ -433,12 +433,12 @@ int ISLAND::LoadModels()
 
             switch (rec->type)
             {
-                case 200:
+                case ISLAND_DEF_TYPE_MODEL:
                 {
                     GAME_ENTITY *setupEntity = (GAME_ENTITY *)m_api->GetEntity((dword)m_models[i].id);
                     if (setupEntity)
                     {
-                        dword tex = m_api->LoadResourceByName(1, rec->name);
+                        dword tex = m_api->LoadResourceByName(VAPI_RESOURCE_TYPE_GEOMETRY, rec->name);
                         setupEntity->m_handle = tex;
                         if (i < 2 && (int)tex < 0 && rec->name[0])
                             resultFlag = 0;
@@ -446,12 +446,12 @@ int ISLAND::LoadModels()
                         setupEntity->m_radius =
                             m_renderService->GetBounds(tex, setupEntity->m_boundsB.v, setupEntity->m_boundsA.v);
                         memset(&setupEntity->unk_128, 0, 12);
-                        if (rec->subtype == 223)
+                        if (rec->subtype == ISLAND_DEF_SUBTYPE_FORT)
                             m_api->Send_Message(MSG_ENGINE_SET_DATA, (dword)m_models[i].id, 0, 0);
                     }
                     break;
                 }
-                case 203:
+                case ISLAND_DEF_TYPE_FORT_CANNON:
                 {
                     GAME_ENTITY *setupEntity = (GAME_ENTITY *)m_api->GetEntity((dword)m_models[i].id);
                     if (setupEntity)
@@ -464,7 +464,7 @@ int ISLAND::LoadModels()
                     }
                     break;
                 }
-                case 204:
+                case ISLAND_DEF_TYPE_FLAG:
                 {
                     GAME_ENTITY *setupEntity = (GAME_ENTITY *)m_api->GetEntity((dword)m_models[i].id);
                     if (setupEntity)
@@ -524,7 +524,7 @@ void ISLAND::FortYouCanEnter()
     dword whiteflagTexture = m_renderService->LoadTextureResource((dword) "whiteflag.tf");
     for (int i = 0; i < m_modelCount; ++i)
     {
-        if (m_models[i].type == 204)
+        if (m_models[i].type == ISLAND_DEF_TYPE_FLAG)
         {
             m_api->Send_Message(MSG_ENGINE_SET_PARAMETER, (dword)m_models[i].id, m_id, "bw", 75,
                                 whiteflagTexture & 0xFFFF);
@@ -563,7 +563,7 @@ void ISLAND::FortAssault()
 
     for (int i = 0; i < m_modelCount; ++i)
     {
-        if (m_models[i].type == 204)
+        if (m_models[i].type == ISLAND_DEF_TYPE_FLAG)
         {
             GAME_ENTITY *entity = (GAME_ENTITY *)m_api->GetEntity((dword)m_models[i].id);
             if (entity)

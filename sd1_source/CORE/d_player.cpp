@@ -387,7 +387,7 @@ int PLAYER::SetChildSlot(PLAYER *other)
             m_slots[oldIndex] = 0;
     }
     m_slots[slotIndex] = other;
-    other->m_profile.m_location.m_type = 0;
+    other->m_profile.m_location.m_type = PLAYER_LOCATION_TYPE_VOID;
     return 0;
 }
 

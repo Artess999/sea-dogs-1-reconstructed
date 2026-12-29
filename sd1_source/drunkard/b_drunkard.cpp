@@ -82,7 +82,7 @@ long DRUNKARD::ProcessMessage(LPBYTE pData)
             if (m_target)
             {
                 m_api->ReleaseGeometryRecord(m_target->m_handle);
-                m_animObject = m_api->LoadResourceByName(1, m_modelName);
+                m_animObject = m_api->LoadResourceByName(VAPI_RESOURCE_TYPE_GEOMETRY, m_modelName);
                 m_target->m_handle = m_animObject;
                 m_target->m_flags |= 0x802;
                 m_target->m_radius =

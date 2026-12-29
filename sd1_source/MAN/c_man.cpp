@@ -161,7 +161,7 @@ long MAN::ProcessMessage(LPBYTE pData)
             if (m_model)
             {
                 m_api->ReleaseGeometryRecord(m_model->m_handle);
-                m_modelHandle = m_api->LoadResourceByName(1, m_modelFileName);
+                m_modelHandle = m_api->LoadResourceByName(VAPI_RESOURCE_TYPE_GEOMETRY, m_modelFileName);
                 m_model->m_handle = m_modelHandle;
                 m_model->m_flags |= 0x802;
                 m_model->m_radius =

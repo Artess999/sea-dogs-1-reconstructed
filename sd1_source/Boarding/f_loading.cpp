@@ -164,7 +164,7 @@ byte CBoarding::LoadDecoration(PLAYER *RealPlayer, PLAYER *RivalPlayer, BRD_PRED
         char *nationName = 0;
         char *bName = 0;
         char *endName = 0;
-        if (RealPlayer->m_profile.m_location.m_type == 8)
+        if (RealPlayer->m_profile.m_location.m_type == PLAYER_LOCATION_TYPE_FORT)
         {
             switch (RivalPlayer->m_profile.m_nation)
             {

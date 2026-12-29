@@ -1,6 +1,7 @@
 #include <windows.h>
 #include <string.h>
 #include "ADDRESS_MAKER.h"
+#include "player_types.h"
 #include "ENGINE/ENGINE_SERVER_TYPES.h"
 #include "message_cursor.h"
 
@@ -147,7 +148,7 @@ long ADDRESS_MAKER::ProcessMessage(LPBYTE pData)
 
 void ADDRESS_MAKER::UpdateAddress()
 {
-    if (m_addressType == 5)
+    if (m_addressType == PLAYER_LOCATION_TYPE_SHIPYARD)
     {
         (VAPI_SEND_MESSAGE_OF(m_specialApi))(m_specialApi, MSG_CORE_SET_LOCATION, 5, m_id, "s", 0x48, m_data.name);
 

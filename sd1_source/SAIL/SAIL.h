@@ -18,6 +18,16 @@
 #include "sound_api.h"
 #include "engine_views.h"
 #include "coordinator.h"
+#include "game_codes.h"
+
+enum SAIL_DESC_TYPE
+{
+    SAIL_DESC_TYPE_LOD0_A = 0,
+    SAIL_DESC_TYPE_LOD0_B = 1,
+    SAIL_DESC_TYPE_LOD0_C = 2,
+    SAIL_DESC_TYPE_LOD1_LOW = 3,
+    SAIL_DESC_TYPE_FIXED_WIND = 4
+};
 
 struct SAIL_SECTION
 {

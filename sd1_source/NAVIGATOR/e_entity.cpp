@@ -71,7 +71,7 @@ BOOL NAVIGATOR::Init(void *api)
     m_map.m_fortCannonId = -1;
     m_map.m_fortId = -1;
     m_ui.m_selectedTargetShip = 0;
-    m_ui.m_targetMode = 0;
+    m_ui.m_targetMode = NAV_TARGET_MODE_NONE;
     m_world.m_islandEntityId = -1;
     m_world.m_auxEntityId = -1;
     m_map.m_skyEvent.m_state = -1;
@@ -104,10 +104,10 @@ BOOL NAVIGATOR::Init(void *api)
     m_map.m_viewVelY = viewVelY * 0.01f;
     float viewVelZ = m_map.m_viewBase.bottom * 5.0f;
     m_map.m_viewVelZ = viewVelZ * 0.01f;
-    m_api->SetEvent(1, m_id, 1, 15, 4);
-    m_api->SetEvent(1, m_id, 2, 15, 4);
-    m_api->SetEvent(1, m_id, 1, 15, 8);
-    m_api->SetEvent(1, m_id, 2, 15, 8);
+    m_api->SetEvent(1, m_id, ENGINE_EVENT_ENTITY_CREATED, 15, 4);
+    m_api->SetEvent(1, m_id, ENGINE_EVENT_ENTITY_DELETED, 15, 4);
+    m_api->SetEvent(1, m_id, ENGINE_EVENT_ENTITY_CREATED, 15, 8);
+    m_api->SetEvent(1, m_id, ENGINE_EVENT_ENTITY_DELETED, 15, 8);
 
     m_map.m_targetCount = 0;
     for (i = 0; i < 256; ++i)
@@ -571,7 +571,7 @@ long NAVIGATOR::Execute(dword delta)
                                     if ((m_map.m_targets[i].m_eventFlags & 1) == 0)
                                     {
                                         m_map.m_targets[i].m_eventFlags |= 1;
-                                        UpdateModeText(2, 0);
+                                        UpdateModeText(NAV_MODE_TEXT_WIN, 0);
                                     }
                                 }
                             }
@@ -603,7 +603,8 @@ long NAVIGATOR::Execute(dword delta)
                                                 2;
                                     }
                                     if (ts->m_profile.m_isPlayer != 2)
-                                        m_dispatch->Send_Message(MSG_ENGINE_EVENT, 5, 0, "ll", 2011, ts);
+                                        m_dispatch->Send_Message(MSG_ENGINE_EVENT, 5, 0, "ll",
+                                                                 ENGINE_EVENT_PLAYER_SHIP_DESTROYED, ts);
                                 }
                             }
                         }
@@ -703,7 +704,7 @@ long NAVIGATOR::Execute(dword delta)
         {
             m_ui.m_nearestTargetDist = 10000.0f;
             m_ui.m_nearestOtherDist = 10000.0f;
-            m_ui.m_targetMode = -1;
+            m_ui.m_targetMode = NAV_TARGET_MODE_SCAN;
             m_ui.m_selectedTargetShip = 0;
             SHIP *cur = (SHIP *)m_api->GetEntity((dword)m_map.m_currentId);
             if (cur)
@@ -756,7 +757,7 @@ long NAVIGATOR::Execute(dword delta)
                                 }
                                 if (m_ui.m_nearestTargetDist < 220.0f && m_world.m_targetScanTimer <= 0)
                                 {
-                                    UpdateModeText(1, (int)ts->m_profile.m_nation);
+                                    UpdateModeText(NAV_MODE_TEXT_MUSIC, (int)ts->m_profile.m_nation);
                                     m_world.m_targetScanTimer = 700;
                                 }
                                 m_ui.m_boardingSkill = 0;
@@ -792,7 +793,7 @@ long NAVIGATOR::Execute(dword delta)
                                         && fabs(vec[0] * targetDir.x + vec[1] * targetDir.y + vec[2] * targetDir.z)
                                                > 0.82)
                                     {
-                                        m_ui.m_targetMode = 2;
+                                        m_ui.m_targetMode = NAV_TARGET_MODE_BOARDING;
                                         m_ui.m_selectedTargetShip = ((PLAYER *)e->m_owner);
                                         if (m_ui.m_selectedTargetShip
                                             && CanTarget(m_ui.m_selectedTargetShip->m_profile.m_nodeHandle))
@@ -851,23 +852,23 @@ long NAVIGATOR::Execute(dword delta)
                 float dz = m_ui.m_camZ - camEnt->m_matrix.m[14];
                 if (!m_ui.m_cameraActive && dz * dz + dx * dx < 48.0)
                 {
-                    m_ui.m_targetMode = 1;
+                    m_ui.m_targetMode = NAV_TARGET_MODE_NEARBY;
                     m_ui.m_currentShip->m_pointers.m_stateFlags |= 0x40u;
                 }
-                else if (m_ui.m_targetMode < 0 && m_ui.m_nearestTargetDist > 220.0f)
+                else if (m_ui.m_targetMode < NAV_TARGET_MODE_NONE && m_ui.m_nearestTargetDist > 220.0f)
                 {
-                    m_ui.m_targetMode = 0;
+                    m_ui.m_targetMode = NAV_TARGET_MODE_NONE;
                 }
             }
-            else if (m_ui.m_targetMode < 0 && m_ui.m_nearestTargetDist > 220.0f)
+            else if (m_ui.m_targetMode < NAV_TARGET_MODE_NONE && m_ui.m_nearestTargetDist > 220.0f)
             {
-                m_ui.m_targetMode = 0;
+                m_ui.m_targetMode = NAV_TARGET_MODE_NONE;
             }
         }
         else
         {
-            if (m_ui.m_targetMode < 0 && m_ui.m_nearestTargetDist > 220.0f)
-                m_ui.m_targetMode = 0;
+            if (m_ui.m_targetMode < NAV_TARGET_MODE_NONE && m_ui.m_nearestTargetDist > 220.0f)
+                m_ui.m_targetMode = NAV_TARGET_MODE_NONE;
         }
 
         int state = m_ui.m_targetMode;
@@ -875,14 +876,14 @@ long NAVIGATOR::Execute(dword delta)
         m_ui.m_currentShip->m_pointers.m_stateFlags = statusFlags;
         switch (state)
         {
-            case 0:
+            case NAV_TARGET_MODE_NONE:
                 m_ui.m_currentShip->m_pointers.m_stateFlags = statusFlags | 1;
                 break;
-            case 1:
+            case NAV_TARGET_MODE_NEARBY:
                 if (m_ui.m_nearestTargetDist > 220.0f && g_townNationData[0] != 1)
                     m_ui.m_currentShip->m_pointers.m_stateFlags = statusFlags | 1;
                 break;
-            case 2:
+            case NAV_TARGET_MODE_BOARDING:
                 m_ui.m_currentShip->m_pointers.m_stateFlags = statusFlags | 4;
                 m_ui.m_currentShip->m_pointers.m_targetShip = m_ui.m_selectedTargetShip;
                 break;

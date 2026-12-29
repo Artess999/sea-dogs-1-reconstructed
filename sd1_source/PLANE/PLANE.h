@@ -17,6 +17,16 @@
 #include "sound_api.h"
 #include "NAVIGATOR/NAVIGATOR.h"
 
+enum PLANE_ORDER_DATA_CODE
+{
+    PLANE_ORDER_DATA_MOVE = 12
+};
+
+enum PLANE_COMMAND_STATE
+{
+    PLANE_COMMAND_STATE_NONE = -1
+};
+
 struct PLANE_ENTITY : GAME_ENTITY
 {
     SHIP_STATE m_state;

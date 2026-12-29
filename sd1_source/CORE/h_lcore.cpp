@@ -108,7 +108,7 @@ long LCORE::ProcessMessage(LPBYTE pMData)
                 value = *(dword *)payload;
                 payload += 4;
                 m_questCheckPending = 1;
-                m_state = 1;
+                m_state = LCORE_STATE_INTERFACE;
                 if (g_menuCinemaPlay)
                 {
                     strcpy(m_menuName, g_menuCinemaPlay);
@@ -170,7 +170,7 @@ long LCORE::ProcessMessage(LPBYTE pMData)
                 unk_330 = 0;
                 if (m_returnToMenu)
                 {
-                    SetCoreMenu(this, g_menuQuit, 1);
+                    SetCoreMenu(this, g_menuQuit, LCORE_STATE_INTERFACE);
                     m_cinemaMenu = 0;
                     break;
                 }
@@ -186,18 +186,18 @@ long LCORE::ProcessMessage(LPBYTE pMData)
                         m_cinemaMenu = 0;
                         switch (m_location.m_type)
                         {
-                            case 1:
-                                SetCoreMenu(this, g_menuSeaSector, 0);
+                            case PLAYER_LOCATION_TYPE_SHIP:
+                                SetCoreMenu(this, g_menuSeaSector, LCORE_STATE_MAIN);
                                 break;
-                            case 2:
-                            case 3:
-                            case 4:
-                            case 5:
-                            case 6:
-                                SetCoreMenu(this, g_menuLandSector, 0);
+                            case PLAYER_LOCATION_TYPE_STREET:
+                            case PLAYER_LOCATION_TYPE_TAVERN:
+                            case PLAYER_LOCATION_TYPE_STORE:
+                            case PLAYER_LOCATION_TYPE_SHIPYARD:
+                            case PLAYER_LOCATION_TYPE_TOWNHALL:
+                                SetCoreMenu(this, g_menuLandSector, LCORE_STATE_MAIN);
                                 break;
-                            case 8:
-                                SetCoreMenu(this, g_menuBoarding, 0);
+                            case PLAYER_LOCATION_TYPE_FORT:
+                                SetCoreMenu(this, g_menuBoarding, LCORE_STATE_MAIN);
                                 break;
                             default:
                                 break;
@@ -241,7 +241,7 @@ long LCORE::ProcessMessage(LPBYTE pMData)
                     break;
                 }
                 m_questCheckPending = 1;
-                m_state = 1;
+                m_state = LCORE_STATE_INTERFACE;
                 if (g_menuCinemaIntro)
                 {
                     strcpy(m_menuName, g_menuCinemaIntro);
@@ -263,7 +263,7 @@ long LCORE::ProcessMessage(LPBYTE pMData)
                 unk_330 = 0;
                 if (m_returnToMenu)
                 {
-                    SetCoreMenu(this, g_menuReturn, 1);
+                    SetCoreMenu(this, g_menuReturn, LCORE_STATE_INTERFACE);
                 }
                 m_slots[0].iface->SetWatcherLimit(-1);
                 break;
@@ -344,18 +344,18 @@ long LCORE::ProcessMessage(LPBYTE pMData)
                 {
                     switch (m_location.m_type)
                     {
-                        case 1:
-                            SetCoreMenu(this, g_menuSeaSector, 0);
+                        case PLAYER_LOCATION_TYPE_SHIP:
+                            SetCoreMenu(this, g_menuSeaSector, LCORE_STATE_MAIN);
                             break;
-                        case 2:
-                        case 3:
-                        case 4:
-                        case 5:
-                        case 6:
-                            SetCoreMenu(this, g_menuLandSector, 0);
+                        case PLAYER_LOCATION_TYPE_STREET:
+                        case PLAYER_LOCATION_TYPE_TAVERN:
+                        case PLAYER_LOCATION_TYPE_STORE:
+                        case PLAYER_LOCATION_TYPE_SHIPYARD:
+                        case PLAYER_LOCATION_TYPE_TOWNHALL:
+                            SetCoreMenu(this, g_menuLandSector, LCORE_STATE_MAIN);
                             break;
-                        case 8:
-                            SetCoreMenu(this, g_menuBoarding, 0);
+                        case PLAYER_LOCATION_TYPE_FORT:
+                            SetCoreMenu(this, g_menuBoarding, LCORE_STATE_MAIN);
                             break;
                         default:
                             break;
@@ -442,7 +442,7 @@ long LCORE::ProcessMessage(LPBYTE pMData)
                 value = *(dword *)payload;
                 payload += 4;
                 m_questCheckPending = 1;
-                m_state = 1;
+                m_state = LCORE_STATE_INTERFACE;
                 if (menuPath)
                 {
                     strcpy(m_menuName, menuPath);
@@ -465,7 +465,7 @@ long LCORE::ProcessMessage(LPBYTE pMData)
                 payload += value;
                 m_subPlayer = *(PLAYER **)payload;
                 payload += 4;
-                m_state = 2;
+                m_state = LCORE_STATE_SUBLEVEL;
                 strcpy(m_menuName, menuPath);
                 break;
             case MSG_CORE_SHOW_MAIN_INTERFACE:
@@ -476,7 +476,7 @@ long LCORE::ProcessMessage(LPBYTE pMData)
                 value = *(dword *)payload;
                 payload += 4;
                 m_questCheckPending = 1;
-                m_state = 0;
+                m_state = LCORE_STATE_MAIN;
                 if (menuPath)
                 {
                     strcpy(m_menuName, menuPath);
@@ -503,18 +503,18 @@ long LCORE::ProcessMessage(LPBYTE pMData)
                 }
                 switch (m_location.m_type)
                 {
-                    case 1:
-                        SetCoreMenu(this, g_menuSeaSector, 0);
+                    case PLAYER_LOCATION_TYPE_SHIP:
+                        SetCoreMenu(this, g_menuSeaSector, LCORE_STATE_MAIN);
                         break;
-                    case 2:
-                    case 3:
-                    case 4:
-                    case 5:
-                    case 6:
-                        SetCoreMenu(this, g_menuLandSector, 0);
+                    case PLAYER_LOCATION_TYPE_STREET:
+                    case PLAYER_LOCATION_TYPE_TAVERN:
+                    case PLAYER_LOCATION_TYPE_STORE:
+                    case PLAYER_LOCATION_TYPE_SHIPYARD:
+                    case PLAYER_LOCATION_TYPE_TOWNHALL:
+                        SetCoreMenu(this, g_menuLandSector, LCORE_STATE_MAIN);
                         break;
-                    case 8:
-                        SetCoreMenu(this, g_menuBoarding, 0);
+                    case PLAYER_LOCATION_TYPE_FORT:
+                        SetCoreMenu(this, g_menuBoarding, LCORE_STATE_MAIN);
                         break;
                     default:
                         break;

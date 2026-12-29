@@ -117,10 +117,10 @@ long NAVIGATOR::ProcessMessage(LPBYTE pData)
             NAV_MSG_COMMAND *msg = reinterpret_cast<NAV_MSG_COMMAND *>(pData);
             switch (command)
             {
-                case 1:
+                case ENGINE_EVENT_ENTITY_CREATED:
                     AddTarget(msg->m_id);
                     break;
-                case 2:
+                case ENGINE_EVENT_ENTITY_DELETED:
                     RemoveTarget(msg->m_id);
                     break;
                 default:
@@ -169,7 +169,7 @@ long NAVIGATOR::ProcessMessage(LPBYTE pData)
                 {
                     m_map.m_skyEvent.m_nations[nationSlot] = g_townNationData[0];
                     if (m_map.m_skyEvent.m_state < 0)
-                        m_map.m_skyEvent.m_state = 0;
+                        m_map.m_skyEvent.m_state = MAP_MESSAGE_FLEET_ON_HORIZON;
                     for (int j = 0; j < rand() % 3; ++j)
                     {
                         int shipFlag = rand() % 2;

@@ -566,7 +566,7 @@ void CBoarding::EndBoarding()
                 {
                     PLAYER *player = (PLAYER *)m_owner;
                     strcat(player->m_profile.m_location.m_name, "_");
-                    player->m_profile.m_location.m_type = 2;
+                    player->m_profile.m_location.m_type = PLAYER_LOCATION_TYPE_STREET;
                     (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, MSG_CORE_SET_LOCATION, 5, 0, "s", 0x48,
                                                      player->m_profile.m_location.m_name);
                     (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, MSG_CORE_ACTIVATE_INTERFACE, 5, 0, (char *)0);
@@ -574,14 +574,16 @@ void CBoarding::EndBoarding()
                 else
                 {
                     char *ransack = "ransack";
-                    (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, MSG_ENGINE_EVENT, 5, 0, "ll", 2018, m_rival);
+                    (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, MSG_ENGINE_EVENT, 5, 0, "ll",
+                                                     ENGINE_EVENT_BOARDING_ENDED, m_rival);
                     (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, MSG_CORE_SHOW_INTERFACE, 5, 0, "ss", strlen(ransack) + 1,
                                                      ransack, strlen(ransack) + 1, ransack);
                 }
             }
             else
             {
-                (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, MSG_ENGINE_EVENT, 5, 0, "ll", 2018, (PLAYER *)m_owner);
+                (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, MSG_ENGINE_EVENT, 5, 0, "ll", ENGINE_EVENT_BOARDING_ENDED,
+                                                 (PLAYER *)m_owner);
             }
         }
         else
@@ -589,10 +591,10 @@ void CBoarding::EndBoarding()
             PLAYER *realPlayer = (PLAYER *)m_owner;
             if (realPlayer && realPlayer->m_ship.m_crewCur)
             {
-                if (realPlayer->m_profile.m_location.m_type == 8)
+                if (realPlayer->m_profile.m_location.m_type == PLAYER_LOCATION_TYPE_FORT)
                 {
                     strcat(realPlayer->m_profile.m_location.m_name, "_");
-                    realPlayer->m_profile.m_location.m_type = 2;
+                    realPlayer->m_profile.m_location.m_type = PLAYER_LOCATION_TYPE_STREET;
                     (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, MSG_CORE_SET_LOCATION, 5, 0, "s", 0x48,
                                                      realPlayer->m_profile.m_location.m_name);
                     (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, MSG_CORE_ACTIVATE_INTERFACE, 5, 0, (char *)0);
@@ -600,14 +602,16 @@ void CBoarding::EndBoarding()
                 else
                 {
                     char *ransack = "ransack";
-                    (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, MSG_ENGINE_EVENT, 5, 0, "ll", 2018, m_rival);
+                    (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, MSG_ENGINE_EVENT, 5, 0, "ll",
+                                                     ENGINE_EVENT_BOARDING_ENDED, m_rival);
                     (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, MSG_CORE_SHOW_INTERFACE, 5, 0, "ss", strlen(ransack) + 1,
                                                      ransack, strlen(ransack) + 1, ransack);
                 }
             }
             else
             {
-                (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, MSG_ENGINE_EVENT, 5, 0, "ll", 2018, (PLAYER *)m_owner);
+                (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, MSG_ENGINE_EVENT, 5, 0, "ll", ENGINE_EVENT_BOARDING_ENDED,
+                                                 (PLAYER *)m_owner);
             }
         }
         m_ended = 1;

@@ -223,7 +223,8 @@ long LAND_SECTOR::Execute(dword DeltaTime)
             }
         }
 
-        exitIndex = Check_exit(m_playerModel->m_pos.v[0], m_playerModel->m_pos.v[2], m_playerModel->m_dir.v[1], 1);
+        exitIndex = Check_exit(m_playerModel->m_pos.v[0], m_playerModel->m_pos.v[2], m_playerModel->m_dir.v[1],
+                               LAND_POINT_EXIT);
         if (exitIndex != m_lastExitId)
         {
             m_lastExitId = exitIndex;
@@ -284,7 +285,7 @@ long LAND_SECTOR::Execute(dword DeltaTime)
         }
 
         m_soundTimer += (int)DeltaTime;
-        if (m_msgB.type == 3)
+        if (m_msgB.type == PLAYER_LOCATION_TYPE_TAVERN)
         {
             if (m_spawnedCharacterCount - 1 > 1)
             {
@@ -304,7 +305,7 @@ long LAND_SECTOR::Execute(dword DeltaTime)
                 }
             }
         }
-        if (m_msgB.type == 2)
+        if (m_msgB.type == PLAYER_LOCATION_TYPE_STREET)
         {
             if (m_makeLightActive)
             {
@@ -459,24 +460,24 @@ long LAND_SECTOR::ProcessMessage(LPBYTE pData)
                 messageCursor.bytes += sizeof(m_msgA);
                 switch (m_msgA.type)
                 {
-                    case 2:
+                    case PLAYER_LOCATION_TYPE_STREET:
                         strcpy(m_locationName, "sea");
                         break;
-                    case 3:
+                    case PLAYER_LOCATION_TYPE_TAVERN:
                         strcpy(m_locationName, "tavern");
                         break;
-                    case 4:
+                    case PLAYER_LOCATION_TYPE_STORE:
                         strcpy(m_locationName, "store");
                         break;
-                    case 5:
+                    case PLAYER_LOCATION_TYPE_SHIPYARD:
                         strcpy(m_locationName, "shipyard");
                         break;
-                    case 6:
+                    case PLAYER_LOCATION_TYPE_TOWNHALL:
                         strcpy(m_locationName, "townhall");
                         break;
                     default:
                         strcpy(m_locationName, "sea");
-                        m_msgA.type = 2;
+                        m_msgA.type = PLAYER_LOCATION_TYPE_STREET;
                         break;
                 }
                 break;
@@ -495,10 +496,10 @@ long LAND_SECTOR::ProcessMessage(LPBYTE pData)
                 else
                     m_locationLoaded = 1;
                 unk_5290 = 0;
-                if (m_msgB.type != 2)
+                if (m_msgB.type != PLAYER_LOCATION_TYPE_STREET)
                 {
                     strcpy(m_locationName, "sea");
-                    m_msgA.type = 2;
+                    m_msgA.type = PLAYER_LOCATION_TYPE_STREET;
                 }
                 if (m_msgB.name[strlen(m_msgB.name) - 1] == '_')
                     m_nationIndex = -1;
@@ -519,18 +520,18 @@ long LAND_SECTOR::ProcessMessage(LPBYTE pData)
                     {
                         memcpy(&m_msgC, &m_msgB, sizeof(m_msgC));
                         if (!_strcmpi(m_selectedName, "tavern"))
-                            m_msgC.type = 3;
+                            m_msgC.type = PLAYER_LOCATION_TYPE_TAVERN;
                         if (!_strcmpi(m_selectedName, "store"))
-                            m_msgC.type = 4;
+                            m_msgC.type = PLAYER_LOCATION_TYPE_STORE;
                         if (!_strcmpi(m_selectedName, "shipyard"))
-                            m_msgC.type = 5;
+                            m_msgC.type = PLAYER_LOCATION_TYPE_SHIPYARD;
                         if (!_strcmpi(m_selectedName, "townhall"))
-                            m_msgC.type = 6;
+                            m_msgC.type = PLAYER_LOCATION_TYPE_TOWNHALL;
                         if (!_strcmpi(m_selectedName, "street"))
-                            m_msgC.type = 2;
+                            m_msgC.type = PLAYER_LOCATION_TYPE_STREET;
                         if (!_strcmpi(m_selectedName, "sea"))
                         {
-                            m_msgC.type = 1;
+                            m_msgC.type = PLAYER_LOCATION_TYPE_SHIP;
                             playerPtr = m_owner;
                             capNum = CalculateVirtualWeight(playerPtr);
                             if (recordReader.Open("RESOURCE\\WORLDS\\ships.idf"))
@@ -578,7 +579,7 @@ long LAND_SECTOR::ProcessMessage(LPBYTE pData)
             }
             case MSG_LAND_SECTOR_ACTION_FINISHED:
             {
-                if (m_msgC.type == 1)
+                if (m_msgC.type == PLAYER_LOCATION_TYPE_SHIP)
                 {
                     if (m_msgC.name[strlen(m_msgC.name) - 1] == '_')
                         m_msgC.name[strlen(m_msgC.name) - 1] = 0;

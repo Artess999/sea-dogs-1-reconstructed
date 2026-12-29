@@ -15,6 +15,7 @@
 #include "player_types.h"
 #include "message.h"
 #include "vapi.h"
+#include "game_codes.h"
 
 #define FANTOMS_IDF_MAX_FIELDS 32
 #define FANTOMS_IDF_FIELD_SIZE 132

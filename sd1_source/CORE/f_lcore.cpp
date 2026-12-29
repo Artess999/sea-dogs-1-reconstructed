@@ -26,7 +26,7 @@ static __inline void SetCoreMenu(LCORE *self, const char *menuPtr, int state)
 LCORE::LCORE()
 {
     m_selectedPlayer = -1;
-    m_state = -1;
+    m_state = LCORE_STATE_NONE;
     m_dialogWindow = -1;
     m_playerCount = 0;
     memset(&g_coreTable, 0, 0x1FF0);
@@ -159,7 +159,7 @@ BOOL LCORE::Init(void *_API)
         if (m_selectedPlayer >= 0)
             m_location = m_players[m_selectedPlayer]->m_profile.m_location;
         m_questCheckPending = 1;
-        m_state = 1;
+        m_state = LCORE_STATE_INTERFACE;
         if (g_menuDefault)
         {
             strcpy(m_menuName, g_menuDefault);
@@ -305,7 +305,7 @@ long LCORE::Execute(dword DeltaTime)
         }
         switch (m_state)
         {
-            case 0:
+            case LCORE_STATE_MAIN:
                 unk_994 = 1;
                 if (m_mode == 2)
                 {
@@ -315,15 +315,15 @@ long LCORE::Execute(dword DeltaTime)
                 }
                 LoadMain(m_menuName, m_subName);
                 break;
-            case 1:
+            case LCORE_STATE_INTERFACE:
                 LoadInterface(m_menuName, m_subName);
                 break;
-            case 2:
+            case LCORE_STATE_SUBLEVEL:
                 LoadSublevel(m_menuName, m_subPlayer);
                 break;
         }
         Tick(DeltaTime);
-        m_state = -1;
+        m_state = LCORE_STATE_NONE;
         if (!m_paused && m_mode)
             m_api->GetSetTimeScale(1.0f, 0);
     }
@@ -350,20 +350,20 @@ long LCORE::ProcessMessage(dword iMsg, dword wParam, dword lParam)
             case WM_KEYDOWN:
                 switch (wParam)
                 {
-                    case 19:
+                    case VK_PAUSE:
                         if (!m_paused)
                             SetPause(1);
                         else
                             SetPause(0);
                         return 0;
-                    case 27:
+                    case VK_ESCAPE:
                         if (m_sequenceTimer > 0)
                             m_sequenceTimer = 0;
                         if (!m_escapeBlocked && !m_mode)
                         {
                             if (!m_slots[0].iface || m_slots[0].iface->FindEntityByName("dialog_terminal", 0) <= 0)
                             {
-                                SetCoreMenu(this, g_menuEsc, 1);
+                                SetCoreMenu(this, g_menuEsc, LCORE_STATE_INTERFACE);
                             }
                         }
                         return 0;
@@ -373,7 +373,7 @@ long LCORE::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                             case 20:
                                 if (m_mode != 1 && m_mode != 2)
                                 {
-                                    SetCoreMenu(this, g_menuStatus, 1);
+                                    SetCoreMenu(this, g_menuStatus, LCORE_STATE_INTERFACE);
                                 }
                                 break;
                             case 22:
@@ -587,7 +587,7 @@ int LCORE::LoadCharacterFiles()
         {
             m_selectedPlayer = i;
             m_prevLocation = current->m_profile.m_location;
-            m_prevLocation.m_type = 0;
+            m_prevLocation.m_type = PLAYER_LOCATION_TYPE_VOID;
             ENGINE_CONFIG *env = (ENGINE_CONFIG *)m_api->GetGameConfig();
             if (env)
                 m_players[i]->m_block.m_flags = env->languageMask;
@@ -643,8 +643,9 @@ int LCORE::SyncLocationToPlayers()
         {
             int locType = m_location.m_type;
             p->m_profile.m_location = m_location;
-            if (locType >= 3 && (locType <= 6 || locType == 8))
-                p->m_profile.m_location.m_type = 2;
+            if (locType >= PLAYER_LOCATION_TYPE_TAVERN
+                && (locType <= PLAYER_LOCATION_TYPE_TOWNHALL || locType == PLAYER_LOCATION_TYPE_FORT))
+                p->m_profile.m_location.m_type = PLAYER_LOCATION_TYPE_STREET;
         }
     }
     for (int si = 0; si < 6; ++si)
@@ -654,8 +655,9 @@ int LCORE::SyncLocationToPlayers()
         {
             int locType = m_location.m_type;
             p->m_profile.m_location = m_location;
-            if (locType >= 3 && (locType <= 6 || locType == 8))
-                p->m_profile.m_location.m_type = 2;
+            if (locType >= PLAYER_LOCATION_TYPE_TAVERN
+                && (locType <= PLAYER_LOCATION_TYPE_TOWNHALL || locType == PLAYER_LOCATION_TYPE_FORT))
+                p->m_profile.m_location.m_type = PLAYER_LOCATION_TYPE_STREET;
         }
     }
     return 1;

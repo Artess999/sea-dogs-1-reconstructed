@@ -17,12 +17,28 @@
 #include "game_entity.h"
 #include "player_types.h"
 #include "message.h"
+#include "game_codes.h"
 #include "vapi.h"
 #include "service.h"
 #include "sound_api.h"
 #include "api2d.h"
 #include "game_views.h"
 #include "log.h"
+
+enum NAV_TARGET_MODE
+{
+    NAV_TARGET_MODE_SCAN = -1,
+    NAV_TARGET_MODE_NONE = 0,
+    NAV_TARGET_MODE_NEARBY = 1,
+    NAV_TARGET_MODE_BOARDING = 2
+};
+
+enum NAV_MODE_TEXT
+{
+    NAV_MODE_TEXT_MUSIC = 1,
+    NAV_MODE_TEXT_WIN = 2,
+    NAV_MODE_TEXT_DIE = 3
+};
 
 class NAVIGATOR;
 class NAVIGATOR_MAP;

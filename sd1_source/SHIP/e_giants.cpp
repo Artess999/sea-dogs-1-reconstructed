@@ -594,29 +594,30 @@ void SHIP::Move(float ftime)
                 if (m_state.m_sailState >= 0.1)
                 {
                     if (m_state.m_sailState <= 0.9)
-                        m_state.m_sailLevel = 1;
+                        m_state.m_sailLevel = SHIP_SAIL_LEVEL_HALF;
                     else
-                        m_state.m_sailLevel = 2;
+                        m_state.m_sailLevel = SHIP_SAIL_LEVEL_FULL;
                 }
                 else
                 {
-                    m_state.m_sailLevel = 0;
+                    m_state.m_sailLevel = SHIP_SAIL_LEVEL_FURLED;
                 }
 
                 for (int entryIndex = 0; entryIndex < m_entryCount; ++entryIndex)
                 {
                     SHIP_ENTRY *entry = &m_entries[entryIndex];
-                    if (entry->m_type == 0xCA)
+                    if (entry->m_type == SHIP_DEF_TYPE_SAIL)
                     {
                         bool active;
                         int subtype = entry->m_subtype;
                         switch (m_state.m_sailLevel)
                         {
-                            case 0:
+                            case SHIP_SAIL_LEVEL_FURLED:
                                 active = true;
                                 break;
-                            case 1:
-                                active = (subtype == 1 || subtype == 4);
+                            case SHIP_SAIL_LEVEL_HALF:
+                                active = (subtype == SHIP_SAIL_SUBTYPE_LOWER_SAIL
+                                          || subtype == SHIP_SAIL_SUBTYPE_LOWER_SAIL_ALT);
                                 break;
                             default:
                                 active = false;
@@ -624,7 +625,7 @@ void SHIP::Move(float ftime)
                         }
 
                         m_api->Send_Message(MSG_ENGINE_EVENT, entry->m_entityId, 0, g_strFormatLong,
-                                            4098 - (active ? 1 : 0));
+                                            SAIL_EVENT_TRANSITION_BACKWARD - (active ? 1 : 0));
                     }
                 }
             }

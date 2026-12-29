@@ -3,6 +3,13 @@
 
 #include "STATUS.h"
 
+enum STATUS_CREW_MODE
+{
+    STATUS_CREW_MODE_NONE = 0,
+    STATUS_CREW_MODE_HIRE = 8,
+    STATUS_CREW_MODE_FIRE = 9
+};
+
 class CSStuff : public UI_PANEL
 {
 public:

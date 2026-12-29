@@ -18,8 +18,9 @@ int LAND_SECTOR::Check_dlg(float x, float z, float ay)
         float rotZ;
         for (; loopIndex < m_locationCount; ++loopIndex)
         {
-            if ((m_locations[loopIndex].type == 5 || m_locations[loopIndex].type == 6
-                 || m_locations[loopIndex].type == 7)
+            if ((m_locations[loopIndex].type == LAND_POINT_DRUNKARD_1
+                 || m_locations[loopIndex].type == LAND_POINT_DRUNKARD_2
+                 || m_locations[loopIndex].type == LAND_POINT_DRUNKARD_3)
                 && m_locations[loopIndex].entityId > 0 && x > m_locations[loopIndex].minX
                 && m_locations[loopIndex].minX + m_locations[loopIndex].sizeX > x && z > m_locations[loopIndex].minZ
                 && m_locations[loopIndex].minZ + m_locations[loopIndex].sizeZ > z)
@@ -107,13 +108,13 @@ void LAND_SECTOR::setfantom()
     try
     {
         int remaining = 3;
-        if (m_msgB.type != 2 || m_spawnedCharacterCount - 1 > 6)
+        if (m_msgB.type != PLAYER_LOCATION_TYPE_STREET || m_spawnedCharacterCount - 1 > 6)
             return;
         {
             dword entityId;
             for (int locationIndex = 0; locationIndex < m_locationCount; ++locationIndex)
             {
-                if (m_locations[locationIndex].type == 3 && m_locations[locationIndex].entityId == 0)
+                if (m_locations[locationIndex].type == LAND_POINT_CROWD_NPC && m_locations[locationIndex].entityId == 0)
                 {
                     entityId = m_api->CreateEntityDefault("twn_fontoms", 5, 0);
                     if ((int)entityId < 0)
@@ -157,14 +158,14 @@ int LAND_SECTOR::setzombie(long entity_id1, PLAYER *pl_ptr)
             locationIndex = 0;
             for (; locationIndex < m_locationCount; ++locationIndex)
             {
-                if (m_locations[locationIndex].type == 4
+                if (m_locations[locationIndex].type == LAND_POINT_PLAYER_SPAWN
                     && strcmp(m_locations[locationIndex].name, m_locationName) == 0)
                     break;
             }
             if (locationIndex >= m_locationCount)
             {
                 strcpy(m_locationName, "sea");
-                m_msgA.type = 2;
+                m_msgA.type = PLAYER_LOCATION_TYPE_STREET;
             }
         }
 
@@ -173,7 +174,7 @@ int LAND_SECTOR::setzombie(long entity_id1, PLAYER *pl_ptr)
             locationIndex = 0;
             for (; locationIndex < m_locationCount; ++locationIndex)
             {
-                if (m_locations[locationIndex].type == 4
+                if (m_locations[locationIndex].type == LAND_POINT_PLAYER_SPAWN
                     && strcmp(m_locations[locationIndex].name, m_locationName) == 0)
                 {
                     strcpy(modelName, pl_ptr->m_profile.m_model);
@@ -199,9 +200,9 @@ int LAND_SECTOR::setzombie(long entity_id1, PLAYER *pl_ptr)
             {
                 switch (entityClass)
                 {
-                    case 5:
-                    case 6:
-                    case 7:
+                    case LAND_POINT_DRUNKARD_1:
+                    case LAND_POINT_DRUNKARD_2:
+                    case LAND_POINT_DRUNKARD_3:
                         entityId = (int)m_api->CreateEntityDefault("drunkard", 4, 0);
                         m_locations[locationIndex].entityId = entityId;
                         m_api->Send_Message(MSG_CHARACTER_CONFIGURE, (dword)entityId, 0, "slffff",
@@ -210,8 +211,8 @@ int LAND_SECTOR::setzombie(long entity_id1, PLAYER *pl_ptr)
                                             m_locations[locationIndex].z, m_locations[locationIndex].angle);
                         m_locations[locationIndex].player = pl_ptr;
                         return entityId;
-                    case 11:
-                    case 12:
+                    case LAND_POINT_ZOMBIE_1:
+                    case LAND_POINT_ZOMBIE_2:
                         spawnFlag = 0;
                         strcpy(modelName, pl_ptr->m_profile.m_model);
                         entityId = (int)m_api->CreateEntityDefault("zombi", 4, 0);
@@ -223,12 +224,12 @@ int LAND_SECTOR::setzombie(long entity_id1, PLAYER *pl_ptr)
                         m_locations[locationIndex].player = pl_ptr;
                         m_locations[locationIndex].entityId = entityId;
                         return entityId;
-                    case 2:
+                    case LAND_POINT_STATIC_NPC:
                         spawnFlag = 0;
-                    case 3:
-                        if (m_msgB.type == 6)
+                    case LAND_POINT_CROWD_NPC:
+                        if (m_msgB.type == PLAYER_LOCATION_TYPE_TOWNHALL)
                             spawnFlag = 0;
-                        if (m_msgB.type == 3)
+                        if (m_msgB.type == PLAYER_LOCATION_TYPE_TAVERN)
                             spawnFlag = 0;
                         strcpy(modelName, pl_ptr->m_profile.m_model);
                         entityId = (int)m_api->CreateEntityDefault("zombi", 4, 0);
@@ -242,7 +243,7 @@ int LAND_SECTOR::setzombie(long entity_id1, PLAYER *pl_ptr)
                         secondIndex = 0;
                         while (secondIndex < m_locationCount)
                         {
-                            if (m_locations[secondIndex].type == 3)
+                            if (m_locations[secondIndex].type == LAND_POINT_CROWD_NPC)
                             {
                                 m_api->Send_Message(MSG_CHARACTER_ADD_WAYPOINT, (dword)entityId, 0, "ff",
                                                     m_locations[secondIndex].x, m_locations[secondIndex].z);
@@ -296,7 +297,7 @@ int LAND_SECTOR::LoadLocation()
         GAME_ENTITY *locationModel = (GAME_ENTITY *)m_api->GetEntity(m_primaryModelId);
         if (locationModel)
         {
-            locationModel->m_handle = m_api->LoadResourceByName(1, m_primaryModelName);
+            locationModel->m_handle = m_api->LoadResourceByName(VAPI_RESOURCE_TYPE_GEOMETRY, m_primaryModelName);
             if (m_alphaBlenderId >= 0)
             {
                 ALPHABLENDER_ITEM *alphaBlender =
@@ -319,7 +320,7 @@ int LAND_SECTOR::LoadLocation()
             if (coordinatorModel)
             {
                 int playerHour = m_owner->m_date.m_hour;
-                if (m_msgB.type == 2 && (playerHour > 20 || playerHour < 5))
+                if (m_msgB.type == PLAYER_LOCATION_TYPE_STREET && (playerHour > 20 || playerHour < 5))
                 {
                     m_makeLightActive = 1;
                     dword makeLightId = m_api->CreateEntityDefault("make_light", 4, 0);
@@ -331,7 +332,7 @@ int LAND_SECTOR::LoadLocation()
         int locationScanIndex = 0;
         while (locationScanIndex < m_locationCount)
         {
-            if (m_locations[locationScanIndex].type == 8 && m_locations[locationScanIndex].player == 0)
+            if (m_locations[locationScanIndex].type == LAND_POINT_FIRE && m_locations[locationScanIndex].player == 0)
             {
                 fireId = m_api->CreateEntityDefault("fire1", 4, 0);
                 m_api->Send_Command(MSG_ENGINE_SET_DATA, fireId, 0, "ffffffl", m_locations[locationScanIndex].minX,
@@ -349,7 +350,8 @@ int LAND_SECTOR::LoadLocation()
             m_secondaryModel = (GAME_ENTITY *)m_api->GetEntity(m_activeModelId);
             if (m_secondaryModel)
             {
-                m_secondaryModel->m_handle = m_api->LoadResourceByName(1, m_secondaryModelName);
+                m_secondaryModel->m_handle =
+                    m_api->LoadResourceByName(VAPI_RESOURCE_TYPE_GEOMETRY, m_secondaryModelName);
                 m_secondaryModel->m_flags |= 0x100A;
                 m_secondaryModel->m_radius =
                     renderService->GetBounds((dword)m_secondaryModel->m_handle, &m_secondaryModel->m_boundsB.v[0],
@@ -391,18 +393,18 @@ void LAND_SECTOR::loadpoint(FILE *f_id, int i)
         m_locations[i].type = atoi(token);
         switch (m_locations[i].type)
         {
-            case 2:
+            case LAND_POINT_STATIC_NPC:
                 ++m_type2LocationCount;
                 break;
-            case 5:
-            case 6:
-            case 7:
+            case LAND_POINT_DRUNKARD_1:
+            case LAND_POINT_DRUNKARD_2:
+            case LAND_POINT_DRUNKARD_3:
                 ++m_type5to7LocationCount;
                 break;
-            case 3:
-            case 9:
-            case 10:
-                m_locations[i].type = 3;
+            case LAND_POINT_CROWD_NPC:
+            case LAND_POINT_CROWD_LEGACY_1:
+            case LAND_POINT_CROWD_LEGACY_2:
+                m_locations[i].type = LAND_POINT_CROWD_NPC;
                 ++m_type3LocationCount;
                 break;
             default:
@@ -493,18 +495,18 @@ int LAND_SECTOR::LoadLocatinFile(char *name)
 
         switch (m_msgB.type)
         {
-            case 3:
+            case PLAYER_LOCATION_TYPE_TAVERN:
                 strcpy(templateBuf, m_tavernTemplate);
                 break;
-            case 4:
+            case PLAYER_LOCATION_TYPE_STORE:
                 m_createEffects = 1;
                 strcpy(templateBuf, m_storeTemplate);
                 break;
-            case 5:
+            case PLAYER_LOCATION_TYPE_SHIPYARD:
                 m_createEffects = 1;
                 strcpy(templateBuf, m_shipyardTemplate);
                 break;
-            case 6:
+            case PLAYER_LOCATION_TYPE_TOWNHALL:
                 m_createEffects = 1;
                 strcpy(templateBuf, m_townhallTemplate);
                 break;
@@ -519,7 +521,7 @@ int LAND_SECTOR::LoadLocatinFile(char *name)
             ++loopIndex;
         }
 
-        if (m_msgB.type == 2)
+        if (m_msgB.type == PLAYER_LOCATION_TYPE_STREET)
         {
             if (_strcmpi(m_locationTypeName, "cave") == 0)
             {
@@ -550,7 +552,7 @@ int LAND_SECTOR::LoadLocatinFile(char *name)
         fscanf(dataFile, "%s", m_secondaryModelName);
         fscanf(dataFile, "%s", m_viewName);
         fscanf(dataFile, "%s", m_locationTypeName);
-        if (m_msgB.type == 2)
+        if (m_msgB.type == PLAYER_LOCATION_TYPE_STREET)
         {
             fscanf(dataFile, "%s", m_tavernTemplate);
             fscanf(dataFile, "%s", m_storeTemplate);

@@ -311,7 +311,7 @@ int CHARACTER_EDITOR::BuildFields(int update)
         GAME_ENTITY *model = (GAME_ENTITY *)m_api->GetEntity(m_model);
         if (model)
         {
-            dword anim = m_api->LoadResourceByName(1, buf);
+            dword anim = m_api->LoadResourceByName(VAPI_RESOURCE_TYPE_GEOMETRY, buf);
             model->m_flags |= 0x212;
             model->m_handle = anim;
             model->m_pos.x = 0.3f;

@@ -14,6 +14,7 @@
 #include "RANSACK_trans.h"
 #include "RANSACK_entity.h"
 #include "message_cursor.h"
+#include "game_codes.h"
 
 inline void *operator new(unsigned int, void *placement)
 {
@@ -302,7 +303,8 @@ long RansackEntity::ProcessMessage(LPBYTE pData)
             target->m_state &= ~2u;
             if (g_dispatch && target->m_profile.m_isPlayer != 2)
             {
-                VAPI_SEND_MESSAGE_OF(g_dispatch)(g_dispatch, MSG_ENGINE_EVENT, 5, 0, "ll", 2011, target);
+                VAPI_SEND_MESSAGE_OF(g_dispatch)(g_dispatch, MSG_ENGINE_EVENT, 5, 0, "ll",
+                                                 ENGINE_EVENT_PLAYER_SHIP_DESTROYED, target);
             }
             reinterpret_cast<PLAYER *>(g_targetShip)->m_ship.m_goods[0] = 0;
             reinterpret_cast<PLAYER *>(g_targetShip)->m_ship.m_goods[1] = 0;

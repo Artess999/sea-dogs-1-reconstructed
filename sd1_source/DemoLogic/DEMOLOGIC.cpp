@@ -228,7 +228,7 @@ dword DEMOLOGIC::Load(const char *name)
             DEMOLOGIC_RECORD record;
             file.read((char *)&record, 0x70);
 
-            if (record.type == 1)
+            if (record.type == DEMO_RECORD_SHIP)
             {
                 long shipId = m_api->CreateEntityDefault("Ship", 4, 0);
                 if (shipId >= 0)
@@ -261,7 +261,7 @@ dword DEMOLOGIC::Load(const char *name)
                     }
                 }
             }
-            else if (record.type == 3)
+            else if (record.type == DEMO_RECORD_ISLAND)
             {
                 long islandId = m_api->CreateEntityDefault("island", 2, 0);
                 if (islandId >= 0)
@@ -283,7 +283,7 @@ dword DEMOLOGIC::Load(const char *name)
                     }
                 }
             }
-            else if (record.type == 0)
+            else if (record.type == DEMO_RECORD_MODEL)
             {
                 long modelId = m_api->CreateEntityDefault("model", 3, 0);
                 if (modelId >= 0)
@@ -293,7 +293,7 @@ dword DEMOLOGIC::Load(const char *name)
                     GAME_ENTITY *model = (GAME_ENTITY *)m_api->GetEntity(modelId);
                     if (model)
                     {
-                        long handle = m_api->LoadResourceByName(1, record.name);
+                        long handle = m_api->LoadResourceByName(VAPI_RESOURCE_TYPE_GEOMETRY, record.name);
 
                         model->m_flags |= 0x402;
                         model->m_handle = handle;
@@ -310,7 +310,7 @@ dword DEMOLOGIC::Load(const char *name)
                     }
                 }
             }
-            else if (record.type == 2)
+            else if (record.type == DEMO_RECORD_CAMERA)
             {
                 (VAPI_SEND_MESSAGE_OF(m_api))(m_api, MSG_ENGINE_SET_DATA, m_camera, 0, "ffffff",
                                               (double)record.values[0], (double)record.values[1],

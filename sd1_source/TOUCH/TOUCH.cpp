@@ -2,6 +2,7 @@
 #include "TOUCH.h"
 #include "ship_entity.h"
 #include "message_cursor.h"
+#include "game_codes.h"
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
@@ -18,8 +19,8 @@ BOOL TOUCH::Init(void *api)
     if (!m_service)
         return 0;
 
-    m_api->SetEvent(1, m_field4, 1, 0xF, 0x10);
-    m_api->SetEvent(1, m_field4, 2, 0xF, 0x10);
+    m_api->SetEvent(1, m_field4, ENGINE_EVENT_ENTITY_CREATED, 0xF, 0x10);
+    m_api->SetEvent(1, m_field4, ENGINE_EVENT_ENTITY_DELETED, 0xF, 0x10);
     m_count = 0;
     return 1;
 }
@@ -65,14 +66,14 @@ long TOUCH::ProcessMessage(LPBYTE pData)
     {
         switch (command)
         {
-            case 1:
+            case ENGINE_EVENT_ENTITY_CREATED:
             {
                 dword scene_id = m_api->GetEntity(((MESSAGE_CURSOR *)pData)->payload.word.word1);
                 m_items[m_count] = scene_id;
                 ++m_count;
                 break;
             }
-            case 2:
+            case ENGINE_EVENT_ENTITY_DELETED:
             {
                 dword scene_id = m_api->GetEntity(((MESSAGE_CURSOR *)pData)->payload.word.word1);
                 for (long i = 0; i < m_count; ++i)

@@ -383,7 +383,7 @@ void CINEMA::Dispatch(dword eventType, const void *data)
 
     switch (eventType)
     {
-        case 0:
+        case CINEMA_EVENT_LOAD_MODEL:
             if (!data)
                 break;
             memset(local.path, 0, sizeof(local.path));
@@ -394,7 +394,7 @@ void CINEMA::Dispatch(dword eventType, const void *data)
             CreateFrameA(local.path);
             break;
 
-        case 8:
+        case CINEMA_EVENT_CREATE_FRAME_B:
             if (!data)
                 break;
             memset(local.path, 0, sizeof(local.path));
@@ -405,7 +405,7 @@ void CINEMA::Dispatch(dword eventType, const void *data)
             CreateFrameB(local.path);
             break;
 
-        case 19:
+        case CINEMA_EVENT_CREATE_FRAME_C:
             if (!data)
                 break;
             memset(local.path, 0, sizeof(local.path));
@@ -416,14 +416,14 @@ void CINEMA::Dispatch(dword eventType, const void *data)
             CreateFrameC(local.path);
             break;
 
-        case 9:
+        case CINEMA_EVENT_SET_VIEW_MODE:
         {
             const CINEMA_INT_PAYLOAD *modePayload = (const CINEMA_INT_PAYLOAD *)data;
             switch (modePayload->value)
             {
-                case 0:
+                case CINEMA_VIEW_MODE_SWITCH_VIEW:
                 {
-                    unk_1B8 = 10;
+                    unk_1B8 = CINEMA_VIEW_STATE_SWITCHED;
                     m_api->GetScreenSize(local.screenSize);
                     VAPI *view = (VAPI *)m_api->GetCoreInterface(-1);
                     local.view.m_flags = 1;
@@ -447,8 +447,8 @@ void CINEMA::Dispatch(dword eventType, const void *data)
                     }
                     break;
                 }
-                case 1:
-                    unk_1B8 = 11;
+                case CINEMA_VIEW_MODE_STATE_ONLY:
+                    unk_1B8 = CINEMA_VIEW_STATE_STATE_ONLY;
                     break;
                 default:
                     break;
@@ -456,7 +456,7 @@ void CINEMA::Dispatch(dword eventType, const void *data)
             break;
         }
 
-        case 15:
+        case CINEMA_EVENT_SET_FRAME_1:
         {
             m_currentFrame = 1;
             VAPI *view = (VAPI *)m_api->GetCoreInterface(-1);
@@ -465,7 +465,7 @@ void CINEMA::Dispatch(dword eventType, const void *data)
             break;
         }
 
-        case 16:
+        case CINEMA_EVENT_SET_FRAME_0:
         {
             m_currentFrame = 0;
             VAPI *view = (VAPI *)m_api->GetCoreInterface(-1);
@@ -474,7 +474,7 @@ void CINEMA::Dispatch(dword eventType, const void *data)
             break;
         }
 
-        case 17:
+        case CINEMA_EVENT_NEXT_FRAME:
         {
             int targetFrame = m_currentFrame + 1;
             if (!m_frames[targetFrame])
@@ -490,7 +490,7 @@ void CINEMA::Dispatch(dword eventType, const void *data)
             break;
         }
 
-        case 18:
+        case CINEMA_EVENT_PREV_FRAME:
         {
             int targetFrame = m_currentFrame - 1;
             if (targetFrame < 0)
@@ -507,7 +507,7 @@ void CINEMA::Dispatch(dword eventType, const void *data)
             break;
         }
 
-        case 22:
+        case CINEMA_EVENT_ADVANCE_FRAME:
         {
             int targetFrame = m_currentFrame + 2;
             if (!m_frames[targetFrame])
@@ -522,7 +522,7 @@ void CINEMA::Dispatch(dword eventType, const void *data)
             break;
         }
 
-        case 23:
+        case CINEMA_EVENT_CLEANUP_FRAMES:
         {
             VAPI *view = (VAPI *)m_api->GetCoreInterface(-1);
             for (int frameIndex = 1; frameIndex < m_frameCount; ++frameIndex)
@@ -541,7 +541,7 @@ void CINEMA::Dispatch(dword eventType, const void *data)
             break;
         }
 
-        case 39:
+        case CINEMA_EVENT_KEEP_RESOURCES:
             m_keepResources = 1;
             break;
 
@@ -820,7 +820,7 @@ void CINEMA_FRAME::ParseRecords(CINEMA_RECORD *data, int count)
             ApplyEvent(*record, payload);
         }
         totalSize += sizeof(CINEMA_RECORD);
-        if (record->type == 10 || record->type == 13)
+        if (record->type == CINEMA_EVENT_ACTIVATE_MODEL || record->type == CINEMA_EVENT_PLAY_SOUND)
             totalSize += 4;
         else
             totalSize += record->size;
@@ -846,7 +846,7 @@ void CINEMA_FRAME::ParseRecords(CINEMA_RECORD *data, int count)
         }
         if (record->time != 0)
         {
-            if (record->type == 10 || record->type == 13)
+            if (record->type == CINEMA_EVENT_ACTIVATE_MODEL || record->type == CINEMA_EVENT_PLAY_SOUND)
             {
                 dword eventId = CreateEvent(*record, payload);
                 record->size = 4;
@@ -880,7 +880,7 @@ dword CINEMA_FRAME::CreateEvent(CINEMA_RECORD record, void *payload)
 
     switch (record.type)
     {
-        case 10:
+        case CINEMA_EVENT_ACTIVATE_MODEL:
         {
             dword entityId = m_api->CreateEntityDefault("FirePlace2", 10, 0);
             m_api->Send_Message(MSG_ENGINE_SET_DATA, entityId, 0, "ffffff", (double)payload36->m_posX,
@@ -893,7 +893,7 @@ dword CINEMA_FRAME::CreateEvent(CINEMA_RECORD record, void *payload)
                 model->m_active = 0;
             return entityId;
         }
-        case 13:
+        case CINEMA_EVENT_PLAY_SOUND:
             return (dword)m_soundService->PlaySoundByName(payload36->m_fileName, 0, payload36->m_soundFlags | 2);
         default:
             return -1;
@@ -912,7 +912,7 @@ dword CINEMA_FRAME::Advance(float *time)
     CINEMA_RECORD record = *m_cursor;
     m_cursor = m_cursor->AfterHeader();
 
-    if (record.type == 5)
+    if (record.type == CINEMA_EVENT_TIME_STEP)
     {
         *time = *time + 1.0f;
         m_time += 66;
@@ -939,13 +939,13 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD record, void *payload)
 {
     switch (record.type)
     {
-        case 5:
+        case CINEMA_EVENT_TIME_STEP:
             m_time += 66;
             break;
-        case 0:
+        case CINEMA_EVENT_LOAD_MODEL:
             LoadModel(payload);
             return 0;
-        case 2:
+        case CINEMA_EVENT_INIT_SKY:
             if ((long)m_api->FindEntityByName("coordinator", 0) < 0)
                 m_api->CreateEntityDefault("coordinator", 0, 0);
             if ((long)m_api->FindEntityByName("sky", 0) < 0)
@@ -953,7 +953,7 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD record, void *payload)
             if ((long)m_api->FindEntityByName("cinemasun", 0) < 0)
                 m_api->CreateEntityDefault("cinemasun", 5, 0);
             return 0;
-        case 3:
+        case CINEMA_EVENT_INIT_SEA:
         {
             if ((long)m_api->FindEntityByName("coordinator", 0) < 0)
                 m_api->CreateEntityDefault("coordinator", 0, 0);
@@ -970,7 +970,7 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD record, void *payload)
                 sunModel->Realize(50, (dword)m_view);
             return 0;
         }
-        case 4:
+        case CINEMA_EVENT_SHADER_SPEED:
         {
             if (record.size != 4)
                 return 0;
@@ -981,10 +981,10 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD record, void *payload)
             m_api->Send_Message(MSG_ENGINE_SET_PARAMETER, shaderId, 0, "lll", direction, 1, 1000 * abs(speedValue));
             return 0;
         }
-        case 30:
+        case CINEMA_EVENT_CREATE_BINOCULAR:
             m_api->CreateEntityDefault("binokular", 0x200, 0);
             return 0;
-        case 29:
+        case CINEMA_EVENT_SHADER_SPEED_SCALED:
         {
             dword shaderId = m_api->CreateEntityDefault("shader", 0x200, 0);
             const CINEMA_SPEED_PAYLOAD *speedPayload = (const CINEMA_SPEED_PAYLOAD *)payload;
@@ -994,7 +994,7 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD record, void *payload)
                                 1000 * abs(speedValue));
             return 0;
         }
-        case 31:
+        case CINEMA_EVENT_SHADER_SPEED_UNSCALED:
         {
             dword shaderId = m_api->CreateEntityDefault("shader", 0x200, 0);
             const CINEMA_SPEED_PAYLOAD *speedPayload = (const CINEMA_SPEED_PAYLOAD *)payload;
@@ -1004,14 +1004,14 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD record, void *payload)
                                 abs(speedValue));
             return 0;
         }
-        case 6:
+        case CINEMA_EVENT_CREATE_FLAG:
         {
             dword flagId = m_api->CreateEntityDefault("flag", 10, 0);
             GAME_ENTITY *flag = (GAME_ENTITY *)m_api->GetEntity(flagId);
             if (!flag)
                 return 0;
             const CINEMA_EVENT6_PAYLOAD *flagPayload = (const CINEMA_EVENT6_PAYLOAD *)payload;
-            dword texture = m_api->LoadResourceByName(2, flagPayload->name);
+            dword texture = m_api->LoadResourceByName(VAPI_RESOURCE_TYPE_TEXTURE, flagPayload->name);
             m_api->Send_Message(MSG_ENGINE_SET_PARAMETER, flagId, 0, "bw", 75, texture & 0xFFFF);
             m_api->Send_Message(MSG_ENGINE_SET_PARAMETER, flagId, 0, "b", 79);
             long coordId = (long)m_api->FindEntityByName("coordinator", "coordinator");
@@ -1041,7 +1041,7 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD record, void *payload)
             }
             return 0;
         }
-        case 10:
+        case CINEMA_EVENT_ACTIVATE_MODEL:
         {
             dword eventId = ((const CINEMA_ID_PAYLOAD *)payload)->id;
             GAME_ENTITY *model = (GAME_ENTITY *)m_api->GetEntity(eventId);
@@ -1050,7 +1050,7 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD record, void *payload)
             model->m_active = 1;
             return 0;
         }
-        case 12:
+        case CINEMA_EVENT_CREATE_FIRE_B:
         {
             if (m_timeOfDay <= 19.0f && m_timeOfDay >= 6.0f)
                 return 0;
@@ -1061,7 +1061,7 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD record, void *payload)
             m_api->Send_Message(MSG_ENGINE_SET_DATA, candleId, 0, "fffl", 0.0f, 0.0f, 0.0f, m_modelTexB);
             return 0;
         }
-        case 11:
+        case CINEMA_EVENT_CREATE_FIRE_A:
         {
             if (m_timeOfDay <= 19.0f && m_timeOfDay >= 6.0f)
                 return 0;
@@ -1070,7 +1070,7 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD record, void *payload)
                                 "fire1.tga", 3.0f, 0.01f, 0.9f, 0.36f, 0.1f, m_modelTexA, 0.2f);
             return 0;
         }
-        case 27:
+        case CINEMA_EVENT_CREATE_FIRE_CUSTOM:
         {
             if (m_timeOfDay <= 19.0f && m_timeOfDay >= 6.0f)
                 return 0;
@@ -1084,7 +1084,7 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD record, void *payload)
                                 (double)eventPayload->m_blue, modelTexture, (double)eventPayload->m_verticalOffset);
             return 0;
         }
-        case 26:
+        case CINEMA_EVENT_SET_SUN_PARAMS:
         {
             if ((long)m_api->FindEntityByName("coordinator", 0) < 0)
                 m_api->CreateEntityDefault("coordinator", 0, 0);
@@ -1095,13 +1095,13 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD record, void *payload)
             m_timeOfDay = 0.0f;
             return 0;
         }
-        case 33:
+        case CINEMA_EVENT_SET_SUN_PRESET:
         {
             long cinemaSunId = (long)m_api->FindEntityByName("cinemasun", 0);
             m_api->Send_Message(MSG_ENGINE_SET_DATA, (dword)cinemaSunId, 0, "s", 0x44, (char *)payload);
             return 0;
         }
-        case 7:
+        case CINEMA_EVENT_SET_TIME_OF_DAY:
         {
             if ((long)m_api->FindEntityByName("coordinator", 0) < 0)
                 m_api->CreateEntityDefault("coordinator", 0, 0);
@@ -1113,7 +1113,7 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD record, void *payload)
             m_timeOfDay = ((const CINEMA_FLOAT_PAYLOAD *)payload)->value;
             return 0;
         }
-        case 32:
+        case CINEMA_EVENT_SET_TIME_FROM_PLAYER:
         {
             long cinemaSunId = (long)m_api->FindEntityByName("cinemasun", 0);
             VAPI *view = (VAPI *)m_api->GetCoreInterface(-1);
@@ -1134,10 +1134,10 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD record, void *payload)
             }
             return 0;
         }
-        case 1:
+        case CINEMA_EVENT_SET_FOV:
             m_fovDegrees = ((const CINEMA_FLOAT_PAYLOAD *)payload)->value;
             return 0;
-        case 13:
+        case CINEMA_EVENT_PLAY_SOUND:
             if ((int)record.size == 36)
             {
                 const CINEMA_PAYLOAD_36 *payload36 = (const CINEMA_PAYLOAD_36 *)payload;
@@ -1152,19 +1152,19 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD record, void *payload)
                 m_soundService->PlaySoundByName(0, 0, (dword)(-value));
             }
             return 0;
-        case 14:
+        case CINEMA_EVENT_PLAY_MUSIC:
         {
             const CINEMA_PAYLOAD_36 *payload36 = (const CINEMA_PAYLOAD_36 *)payload;
             m_soundService->PlayMusic((char *)payload36->m_fileName, payload36->m_musicLoop);
         }
             return 0;
-        case 34:
+        case CINEMA_EVENT_SPAWN_BLOOD:
         {
             dword bloodId = m_api->CreateEntityDefault("blood", 40, 0);
             m_api->Send_Message(MSG_BLOOD_SPAWN, bloodId, m_modelIdA, (char *)&g_emptyFormat_2);
             return 0;
         }
-        case 20:
+        case CINEMA_EVENT_CREATE_CLOUDS:
         {
             const CINEMA_EVENT20_PAYLOAD *eventPayload = (const CINEMA_EVENT20_PAYLOAD *)payload;
             dword cloudId = m_api->CreateEntityDefault("canclouds", 40, 0);
@@ -1174,7 +1174,7 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD record, void *payload)
                                 (double)eventPayload->unk_14);
             return 0;
         }
-        case 25:
+        case CINEMA_EVENT_CREATE_EXPLOSION:
         {
             float posX = ((const CVECTOR *)payload)->x;
             float posY = ((const CVECTOR *)payload)->y;
@@ -1188,19 +1188,19 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD record, void *payload)
             m_api->Send_Message(MSG_ENGINE_SET_DATA, explosionId, 0, "s", 12, (char *)&position);
             return 0;
         }
-        case 28:
+        case CINEMA_EVENT_SET_CAMERA_OFFSET_Y:
             m_offsetY = ((const CINEMA_FLOAT_PAYLOAD *)payload)->value;
             return 0;
-        case 35:
+        case CINEMA_EVENT_FINISH:
             m_done = 1;
             return 0;
-        case 36:
+        case CINEMA_EVENT_SET_GAMMA:
             m_renderService->SetGamma(((const CINEMA_FLOAT_PAYLOAD *)payload)->value);
             return 0;
-        case 37:
+        case CINEMA_EVENT_ENABLE_FLICKER:
             m_flicker = 1;
             return 0;
-        case 38:
+        case CINEMA_EVENT_DISABLE_FLICKER:
             m_flicker = 0;
             return 0;
         default:
@@ -1245,7 +1245,7 @@ void CINEMA_FRAME::LoadModel(void *payload)
         model->m_flags |= 0x402;
     }
 
-    dword texture = m_api->LoadResourceByName(1, record.path);
+    dword texture = m_api->LoadResourceByName(VAPI_RESOURCE_TYPE_GEOMETRY, record.path);
     model->m_handle = texture;
     if (isVariantA)
     {
@@ -1351,7 +1351,7 @@ int CINEMA_FRAME::GetRatio(float *out)
     {
         if (record->time > currentFrame)
             return 0;
-        if (record->type == 4)
+        if (record->type == CINEMA_EVENT_SHADER_SPEED)
         {
             int speed = ((const CINEMA_SPEED_PAYLOAD *)record->Payload())->value;
             int duration = 15 * abs(speed);
@@ -1363,7 +1363,7 @@ int CINEMA_FRAME::GetRatio(float *out)
                 return 1;
             }
         }
-        else if (record->type == 29)
+        else if (record->type == CINEMA_EVENT_SHADER_SPEED_SCALED)
         {
             int speed = ((const CINEMA_SPEED_PAYLOAD *)record->Payload())->value;
             int duration = 15 * abs(speed);
@@ -1394,7 +1394,7 @@ void CINEMA_FRAME::Cleanup()
     for (int recordIndex = 0; recordIndex < m_recordCount; ++recordIndex)
     {
         CINEMA_RECORD *record = recordCursor;
-        if (record->type == 13)
+        if (record->type == CINEMA_EVENT_PLAY_SOUND)
             m_soundService->ReleaseSound(((CINEMA_EVENT_RECORD *)record)->eventId);
         if ((int)record->size > 0)
             recordCursor = record->Next();

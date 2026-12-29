@@ -37,7 +37,7 @@ BOOL FISH::Init(void *api)
         return 0;
 
     m_flags |= 1;
-    m_handle = (long)m_api->LoadResourceByName(1, "shark.cff");
+    m_handle = (long)m_api->LoadResourceByName(VAPI_RESOURCE_TYPE_GEOMETRY, "shark.cff");
     return m_handle >= 0;
 }
 

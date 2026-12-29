@@ -1302,7 +1302,8 @@ void __fastcall TWN_ShipyardButtonNotify(CButton *button, TWN_SHIPYARD *self)
                         reinterpret_cast<PLAYER *>(g_playerShip)->m_ship.m_crewCur =
                             reinterpret_cast<PLAYER *>(g_playerShip)->m_ship.m_crewMax;
                     }
-                    reinterpret_cast<PLAYER *>(g_selectedShip)->m_profile.m_location.m_type = 2;
+                    reinterpret_cast<PLAYER *>(g_selectedShip)->m_profile.m_location.m_type =
+                        PLAYER_LOCATION_TYPE_STREET;
                     reinterpret_cast<PLAYER *>(g_playerShip)->FleetRemove(reinterpret_cast<PLAYER *>(g_selectedShip));
 
                     if (g_dispatch && reinterpret_cast<PLAYER *>(g_playerShip)->m_slots[0])

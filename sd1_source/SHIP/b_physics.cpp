@@ -101,9 +101,9 @@ int SHIP::Update(SHIP_STATE *state, CVECTOR *wind, float dtime)
         float yawTorque = (state->m_steer * state->m_windForceScale) * ShipVectorLength(wind) * 0.5f;
         float dragYawTorque = state->m_angSpeed.y * state->m_turnDrag * -0.039999999f;
         float sailResponse = 1.0f;
-        if (state->m_sailLevel == 1)
+        if (state->m_sailLevel == SHIP_SAIL_LEVEL_HALF)
             sailResponse = 1.4f;
-        else if (state->m_sailLevel == 2)
+        else if (state->m_sailLevel == SHIP_SAIL_LEVEL_FULL)
             sailResponse = 0.60000002f;
         state->m_angSpeed.y =
             (dragYawTorque + yawTorque) * sailResponse * windVal / state->m_mass + state->m_angSpeed.y;

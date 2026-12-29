@@ -384,13 +384,13 @@ int NAVIGATOR::UpdateModeText(int mode, int musicIndex)
         char currentText[256];
         switch (mode)
         {
-            case 1:
+            case NAV_MODE_TEXT_MUSIC:
                 strcpy(pendingText, m_world.m_musicNames[musicIndex]);
                 break;
-            case 2:
+            case NAV_MODE_TEXT_WIN:
                 strcpy(pendingText, "Win");
                 break;
-            case 3:
+            case NAV_MODE_TEXT_DIE:
                 strcpy(pendingText, "Die");
                 break;
             default:
@@ -402,7 +402,7 @@ int NAVIGATOR::UpdateModeText(int mode, int musicIndex)
         {
             bool send = true;
             int musicSlot;
-            if (mode == 1)
+            if (mode == NAV_MODE_TEXT_MUSIC)
             {
                 for (musicSlot = 0; musicSlot < 4; ++musicSlot)
                 {

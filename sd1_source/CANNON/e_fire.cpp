@@ -5,6 +5,7 @@
 #include <string.h>
 #include <math.h>
 #include "CANNON.h"
+#include "game_codes.h"
 #include "CANNON_data.h"
 
 static const char g_traceCannonFireSingleCannon[] = "CANNON::FireSingleCannon(long idx)";
@@ -322,7 +323,7 @@ void CANNON::Fire()
                                 }
                                 aimMessage = (dword)m_api->Send_Event_For_Reply(MSG_PLANE_SHIP_ORDER,
                                                                                 m_ship->m_profile.m_nodeHandle, 0, "ll",
-                                                                                5, m_targets[index].id);
+                                                                                SHIP_ORDER_ATTACK, m_targets[index].id);
                                 eventUnit = (CANNON_ENTITY *)m_api->GetEntity((dword)m_planeId);
                                 if (eventUnit)
                                     eventUnit->ProcessMessage((LPBYTE)aimMessage);
@@ -374,8 +375,9 @@ void CANNON::Fire()
                                     m_guns[index].m_timer = rand() % m_fireDelayMax;
                                 }
                             }
-                            fortMessage = (dword)m_api->Send_Event_For_Reply(
-                                MSG_PLANE_SHIP_ORDER, m_ship->m_profile.m_nodeHandle, 0, "ll", 5, m_fortCannonId);
+                            fortMessage =
+                                (dword)m_api->Send_Event_For_Reply(MSG_PLANE_SHIP_ORDER, m_ship->m_profile.m_nodeHandle,
+                                                                   0, "ll", SHIP_ORDER_ATTACK, m_fortCannonId);
                             fortTargetPlane = (CANNON_ENTITY *)m_api->GetEntity((dword)m_planeId);
                             if (fortTargetPlane)
                                 fortTargetPlane->ProcessMessage((LPBYTE)fortMessage);
@@ -468,8 +470,9 @@ void CANNON::Fire()
                                     }
                                 }
                             }
-                            manualSignal = (dword)m_api->Send_Event_For_Reply(
-                                MSG_PLANE_SHIP_ORDER, m_ship->m_profile.m_nodeHandle, 0, "ll", 5, m_aimTargetId);
+                            manualSignal =
+                                (dword)m_api->Send_Event_For_Reply(MSG_PLANE_SHIP_ORDER, m_ship->m_profile.m_nodeHandle,
+                                                                   0, "ll", SHIP_ORDER_ATTACK, m_aimTargetId);
                             manualEntity = (CANNON_ENTITY *)m_api->GetEntity((dword)m_planeId);
                             if (manualEntity)
                                 manualEntity->ProcessMessage((LPBYTE)manualSignal);

@@ -93,11 +93,11 @@ long SHIP::ProcessMessage(BYTE *pData)
 
                 m_state.m_speed.z = *msgCursor.floats++;
                 if (m_state.m_speed.z == 0.0)
-                    m_state.m_sailLevel = 0;
+                    m_state.m_sailLevel = SHIP_SAIL_LEVEL_FURLED;
                 else if (m_state.m_speed.z < 0.1f)
-                    m_state.m_sailLevel = 1;
+                    m_state.m_sailLevel = SHIP_SAIL_LEVEL_HALF;
                 else
-                    m_state.m_sailLevel = 2;
+                    m_state.m_sailLevel = SHIP_SAIL_LEVEL_FULL;
                 m_state.m_sailState = (float)m_state.m_sailLevel * 0.5f;
 
                 LoadDef();
@@ -149,34 +149,36 @@ long SHIP::ProcessMessage(BYTE *pData)
                 m_api->Send_Message(MSG_ENGINE_REFRESH_ENTITY, (dword)m_cannonId, m_id, (char *)0, 0);
 
                 if (m_state.m_sailState < 0.1)
-                    m_state.m_sailLevel = 0;
+                    m_state.m_sailLevel = SHIP_SAIL_LEVEL_FURLED;
                 else if (m_state.m_sailState > 0.9)
-                    m_state.m_sailLevel = 2;
+                    m_state.m_sailLevel = SHIP_SAIL_LEVEL_FULL;
                 else
-                    m_state.m_sailLevel = 1;
+                    m_state.m_sailLevel = SHIP_SAIL_LEVEL_HALF;
 
                 for (int coordinatorEntryIndex = 0; coordinatorEntryIndex < m_entryCount; ++coordinatorEntryIndex)
                 {
-                    if (m_entries[coordinatorEntryIndex].m_type == 202)
+                    if (m_entries[coordinatorEntryIndex].m_type == SHIP_DEF_TYPE_SAIL)
                     {
                         int subtype = m_entries[coordinatorEntryIndex].m_subtype;
                         bool active;
                         switch (m_state.m_sailLevel)
                         {
-                            case 0:
+                            case SHIP_SAIL_LEVEL_FURLED:
                                 active = true;
                                 break;
-                            case 1:
-                                active = (subtype == 1 || subtype == 4);
+                            case SHIP_SAIL_LEVEL_HALF:
+                                active = (subtype == SHIP_SAIL_SUBTYPE_LOWER_SAIL
+                                          || subtype == SHIP_SAIL_SUBTYPE_LOWER_SAIL_ALT);
                                 break;
                             default:
                                 active = false;
                                 break;
                         }
                         m_api->Send_Message(MSG_ENGINE_EVENT, m_entries[coordinatorEntryIndex].m_entityId, 0,
-                                            g_strFormatLong, active ? 4097 : 4098);
+                                            g_strFormatLong,
+                                            active ? SAIL_EVENT_TRANSITION_FORWARD : SAIL_EVENT_TRANSITION_BACKWARD);
                         m_api->Send_Message(MSG_ENGINE_EVENT, m_entries[coordinatorEntryIndex].m_entityId, 0,
-                                            (char *)"l", 4103);
+                                            (char *)"l", SAIL_EVENT_ADVANCE);
                     }
                 }
 
@@ -204,7 +206,7 @@ long SHIP::ProcessMessage(BYTE *pData)
                 dword sub = *msgCursor.words++;
                 switch (sub)
                 {
-                    case 10:
+                    case SHIP_ORDER_INTERCEPT:
                         if (m_state.m_flags & 0x10)
                             return 1;
                         m_state.m_enemyId = *msgCursor.words++;
@@ -212,7 +214,7 @@ long SHIP::ProcessMessage(BYTE *pData)
                         m_state.m_flags &= ~8u;
                         m_state.m_entityId = -1;
                         return 1;
-                    case 4:
+                    case SHIP_ORDER_MOVE_TO_POINT:
                     {
                         hitKind = *msgCursor.words++;
                         m_state.m_navTarget = *msgCursor.vecs++;
@@ -229,7 +231,7 @@ long SHIP::ProcessMessage(BYTE *pData)
                         m_state.m_enemyId = -1;
                         return 1;
                     }
-                    case 0:
+                    case SHIP_ORDER_RUN_AWAY:
                     {
                         GAME_ENTITY *island =
                             (GAME_ENTITY *)(dword)m_api->GetEntity(m_api->FindEntityByName("island", 0));
@@ -263,7 +265,7 @@ long SHIP::ProcessMessage(BYTE *pData)
                         m_state.m_enemyId = -1;
                         return 1;
                     }
-                    case 5:
+                    case SHIP_ORDER_ATTACK:
                         if (m_state.m_flags & 0x10)
                             return 1;
                         m_state.m_enemyId = *msgCursor.words++;
@@ -271,13 +273,14 @@ long SHIP::ProcessMessage(BYTE *pData)
                         m_state.m_flags &= ~8u;
                         m_state.m_entityId = -1;
                         return 1;
-                    case 1:
-                    case 2:
+                    case SHIP_ORDER_ESCORT:
+                    case SHIP_ORDER_FOLLOW:
                         m_state.m_enemyId = *msgCursor.words++;
                         m_state.m_flags |= 8;
-                        m_api->Send_Message(MSG_PLANE_SHIP_ORDER, m_state.m_enemyId, m_id, (char *)"l", 9);
+                        m_api->Send_Message(MSG_PLANE_SHIP_ORDER, m_state.m_enemyId, m_id, (char *)"l",
+                                            SHIP_ORDER_ACKNOWLEDGE);
                         return 1;
-                    case 9:
+                    case SHIP_ORDER_ACKNOWLEDGE:
                         m_state.m_entityId = head.command;
                         return 1;
                     default:
@@ -337,7 +340,8 @@ long SHIP::ProcessMessage(BYTE *pData)
 
                 if (head.command == (dword)m_modelId || head.command == (dword)m_entries[1].m_entityId)
                 {
-                    if ((hitKind == 0 || hitKind == 3) && CriticalHit(hitPlayer, ownerCharacter, hitPos))
+                    if ((hitKind == PROJECTILE_KIND_CANNONBALL || hitKind == PROJECTILE_KIND_BOMB)
+                        && CriticalHit(hitPlayer, ownerCharacter, hitPos))
                     {
                         damageFactor = 9999.9004f;
                         head.command = -1;
@@ -354,16 +358,16 @@ long SHIP::ProcessMessage(BYTE *pData)
                     int factor;
                     switch (hitKind)
                     {
-                        case 0:
+                        case PROJECTILE_KIND_CANNONBALL:
                             factor = 1;
                             break;
-                        case 1:
+                        case PROJECTILE_KIND_GRAPESHOT:
                             factor = 12;
                             break;
-                        case 2:
+                        case PROJECTILE_KIND_KNIPPELS:
                             factor = 3;
                             break;
-                        case 3:
+                        case PROJECTILE_KIND_BOMB:
                             factor = 6;
                             break;
                         default:
@@ -375,7 +379,8 @@ long SHIP::ProcessMessage(BYTE *pData)
                         if (ownerCharacter)
                             ownerCharacter->UpdateExperienceFor((int)((float)factor * damageFactor * 0.5f), hitPlayer,
                                                                 2);
-                        hitPlayer->ApplyDamage((int)((float)factor * statFactor * damageFactor * 0.25f), 2);
+                        hitPlayer->ApplyDamage((int)((float)factor * statFactor * damageFactor * 0.25f),
+                                               SHIP_DAMAGE_CREW);
                     }
                     return 0;
                 }
@@ -384,25 +389,25 @@ long SHIP::ProcessMessage(BYTE *pData)
                 int baseDamage;
                 switch (hitKind)
                 {
-                    case 0:
+                    case PROJECTILE_KIND_CANNONBALL:
                         baseDamage = 10;
                         if ((float)hitPlayer->m_ship.m_crewCur > (float)hitPlayer->m_ship.m_crewMax * 0.1f)
-                            hitPlayer->ApplyDamage((int)(statFactor * damageFactor * 0.1f), 2);
+                            hitPlayer->ApplyDamage((int)(statFactor * damageFactor * 0.1f), SHIP_DAMAGE_CREW);
                         break;
-                    case 1:
+                    case PROJECTILE_KIND_GRAPESHOT:
                         baseDamage = 3;
                         if ((float)hitPlayer->m_ship.m_crewCur > (float)hitPlayer->m_ship.m_crewMax * 0.1f)
-                            hitPlayer->ApplyDamage((int)(statFactor * damageFactor * 0.60000002f), 2);
+                            hitPlayer->ApplyDamage((int)(statFactor * damageFactor * 0.60000002f), SHIP_DAMAGE_CREW);
                         break;
-                    case 2:
+                    case PROJECTILE_KIND_KNIPPELS:
                         baseDamage = 5;
                         if ((float)hitPlayer->m_ship.m_crewCur > (float)hitPlayer->m_ship.m_crewMax * 0.1f)
-                            hitPlayer->ApplyDamage((int)(statFactor * damageFactor * 0.1f), 2);
+                            hitPlayer->ApplyDamage((int)(statFactor * damageFactor * 0.1f), SHIP_DAMAGE_CREW);
                         break;
-                    case 3:
+                    case PROJECTILE_KIND_BOMB:
                         baseDamage = 20;
                         if ((float)hitPlayer->m_ship.m_crewCur > (float)hitPlayer->m_ship.m_crewMax * 0.1f)
-                            hitPlayer->ApplyDamage((int)(statFactor * damageFactor * 0.30000001f), 2);
+                            hitPlayer->ApplyDamage((int)(statFactor * damageFactor * 0.30000001f), SHIP_DAMAGE_CREW);
                         break;
                     default:
                         break;
@@ -412,7 +417,7 @@ long SHIP::ProcessMessage(BYTE *pData)
                 if (head.command == (dword)m_entries[1].m_entityId)
                 {
                     float damage = (float)baseDamage * damageFactor;
-                    hitPlayer->ApplyDamage((int)damage, 0);
+                    hitPlayer->ApplyDamage((int)damage, SHIP_DAMAGE_HULL);
                     if (ownerCharacter)
                     {
                         if (oldHull <= 0 || hitPlayer->m_ship.m_hullCur != 0)
@@ -480,7 +485,7 @@ long SHIP::ProcessMessage(BYTE *pData)
                 while (hitIndex < m_entryCount)
                 {
                     if (hitIndex != 1 && m_entries[hitIndex].m_entityId == (int)head.command
-                        && m_entries[hitIndex].m_type == 200)
+                        && m_entries[hitIndex].m_type == SHIP_DEF_TYPE_MODEL)
                         break;
                     ++hitIndex;
                 }
@@ -547,7 +552,8 @@ long SHIP::ProcessMessage(BYTE *pData)
                 {
                     if (cleanupEntryIndex == 1)
                         continue;
-                    if (m_entries[cleanupEntryIndex].m_type == 200 && m_entries[cleanupEntryIndex].m_subtype == 220)
+                    if (m_entries[cleanupEntryIndex].m_type == SHIP_DEF_TYPE_MODEL
+                        && m_entries[cleanupEntryIndex].m_subtype == SHIP_MODEL_SUBTYPE_RIGGING)
                     {
                         GAME_ENTITY *meshEntity =
                             (GAME_ENTITY *)(dword)m_api->GetEntity(m_entries[cleanupEntryIndex].m_entityId);
@@ -571,33 +577,36 @@ long SHIP::ProcessMessage(BYTE *pData)
                         {
                             if (m_entries[groupEntryIndex].m_entityId == (int)groupIds[groupIndex])
                             {
-                                if (m_entries[groupEntryIndex].m_type == 202)
+                                if (m_entries[groupEntryIndex].m_type == SHIP_DEF_TYPE_SAIL)
                                     m_api->Send_Message(MSG_ENGINE_EVENT, m_entries[groupEntryIndex].m_entityId, 0,
-                                                        (char *)"l", 4099);
+                                                        (char *)"l", SAIL_EVENT_RELEASE);
                                 m_entries[groupEntryIndex].m_entityId = -1;
                             }
                         }
                     }
                 }
 
-                if ((int)m_entries[hitIndex].m_subtype == 222 || (int)m_entries[hitIndex].m_subtype == 221)
+                if ((int)m_entries[hitIndex].m_subtype == SHIP_MODEL_SUBTYPE_MAST_0
+                    || (int)m_entries[hitIndex].m_subtype == SHIP_MODEL_SUBTYPE_MAST_1)
                 {
                     for (int subtypeEntryIndex = 0; subtypeEntryIndex < m_entryCount; ++subtypeEntryIndex)
                     {
-                        if (m_entries[subtypeEntryIndex].m_type == 202 && m_entries[subtypeEntryIndex].m_subtype == 5)
+                        if (m_entries[subtypeEntryIndex].m_type == SHIP_DEF_TYPE_SAIL
+                            && m_entries[subtypeEntryIndex].m_subtype == SHIP_SAIL_SUBTYPE_JIB)
                             m_api->Send_Message(MSG_ENGINE_EVENT, m_entries[subtypeEntryIndex].m_entityId, 0,
-                                                (char *)"l", 4099);
+                                                (char *)"l", SAIL_EVENT_RELEASE);
                     }
                 }
-                if ((int)m_entries[hitIndex].m_subtype == 225 || (int)m_entries[hitIndex].m_subtype == 221)
+                if ((int)m_entries[hitIndex].m_subtype == SHIP_MODEL_SUBTYPE_MAST_2
+                    || (int)m_entries[hitIndex].m_subtype == SHIP_MODEL_SUBTYPE_MAST_1)
                 {
                     for (int subtypeSecondEntryIndex = 0; subtypeSecondEntryIndex < m_entryCount;
                          ++subtypeSecondEntryIndex)
                     {
-                        if (m_entries[subtypeSecondEntryIndex].m_type == 202
-                            && m_entries[subtypeSecondEntryIndex].m_subtype == 7)
+                        if (m_entries[subtypeSecondEntryIndex].m_type == SHIP_DEF_TYPE_SAIL
+                            && m_entries[subtypeSecondEntryIndex].m_subtype == SHIP_SAIL_SUBTYPE_STAYSAIL)
                             m_api->Send_Message(MSG_ENGINE_EVENT, m_entries[subtypeSecondEntryIndex].m_entityId, 0,
-                                                (char *)"l", 4099);
+                                                (char *)"l", SAIL_EVENT_RELEASE);
                     }
                 }
                 return 0;
@@ -628,9 +637,9 @@ long SHIP::ProcessMessage(BYTE *pData)
                 float value = *msgCursor.floats++;
                 for (int damageEntryIndex = 0; damageEntryIndex < m_entryCount; ++damageEntryIndex)
                 {
-                    if (m_entries[damageEntryIndex].m_type == 202)
-                        m_api->Send_Message(MSG_ENGINE_EVENT, m_entries[damageEntryIndex].m_entityId, m_id, "lf", 4102,
-                                            value);
+                    if (m_entries[damageEntryIndex].m_type == SHIP_DEF_TYPE_SAIL)
+                        m_api->Send_Message(MSG_ENGINE_EVENT, m_entries[damageEntryIndex].m_entityId, m_id, "lf",
+                                            SAIL_EVENT_APPLY_DAMAGE, value);
                 }
 
                 hitPlayer = m_owner;
@@ -638,8 +647,8 @@ long SHIP::ProcessMessage(BYTE *pData)
                     return 1;
                 if (value < 0.999f)
                     return 1;
-                hitPlayer->ApplyDamage((int)(value * 5.0f), 2);
-                hitPlayer->ApplyDamage((int)(value * 80.0f), 0);
+                hitPlayer->ApplyDamage((int)(value * 5.0f), SHIP_DAMAGE_CREW);
+                hitPlayer->ApplyDamage((int)(value * 80.0f), SHIP_DAMAGE_HULL);
                 return 1;
             }
 
@@ -673,9 +682,9 @@ long SHIP::ProcessMessage(BYTE *pData)
 
                         for (dateLoopIndex = 0; dateLoopIndex < m_entryCount; ++dateLoopIndex)
                         {
-                            if (m_entries[dateLoopIndex].m_type == 202)
+                            if (m_entries[dateLoopIndex].m_type == SHIP_DEF_TYPE_SAIL)
                                 m_api->Send_Message(MSG_ENGINE_EVENT, m_entries[dateLoopIndex].m_entityId, 0, "ls",
-                                                    4101, 8, &m_lastDate);
+                                                    SAIL_EVENT_SET_DATE, 8, &m_lastDate);
                         }
                     }
                 }
@@ -692,32 +701,34 @@ long SHIP::ProcessMessage(BYTE *pData)
             {
                 m_state.m_sailState = *msgCursor.floats++;
                 if (m_state.m_sailState < 0.1)
-                    m_state.m_sailLevel = 0;
+                    m_state.m_sailLevel = SHIP_SAIL_LEVEL_FURLED;
                 else if (m_state.m_sailState > 0.9)
-                    m_state.m_sailLevel = 2;
+                    m_state.m_sailLevel = SHIP_SAIL_LEVEL_FULL;
                 else
-                    m_state.m_sailLevel = 1;
+                    m_state.m_sailLevel = SHIP_SAIL_LEVEL_HALF;
 
                 for (int sailStateEntryIndex = 0; sailStateEntryIndex < m_entryCount; ++sailStateEntryIndex)
                 {
-                    if (m_entries[sailStateEntryIndex].m_type == 202)
+                    if (m_entries[sailStateEntryIndex].m_type == SHIP_DEF_TYPE_SAIL)
                     {
                         int subtype = m_entries[sailStateEntryIndex].m_subtype;
                         bool active;
                         switch (m_state.m_sailLevel)
                         {
-                            case 0:
+                            case SHIP_SAIL_LEVEL_FURLED:
                                 active = true;
                                 break;
-                            case 1:
-                                active = (subtype == 1 || subtype == 4);
+                            case SHIP_SAIL_LEVEL_HALF:
+                                active = (subtype == SHIP_SAIL_SUBTYPE_LOWER_SAIL
+                                          || subtype == SHIP_SAIL_SUBTYPE_LOWER_SAIL_ALT);
                                 break;
                             default:
                                 active = false;
                                 break;
                         }
                         m_api->Send_Message(MSG_ENGINE_EVENT, m_entries[sailStateEntryIndex].m_entityId, 0,
-                                            g_strFormatLong, active ? 4097 : 4098);
+                                            g_strFormatLong,
+                                            active ? SAIL_EVENT_TRANSITION_FORWARD : SAIL_EVENT_TRANSITION_BACKWARD);
                     }
                 }
                 return 1;

@@ -210,7 +210,7 @@ void CSStuff::Init()
         }
 
         m_crewAmount = 0;
-        m_crewMode = 0;
+        m_crewMode = STATUS_CREW_MODE_NONE;
         m_buttons[10].m_control->SetEnabled(0);
         m_buttons[11].m_control->SetEnabled(0);
         m_buttons[12].m_control->SetEnabled(0);
@@ -256,7 +256,7 @@ void CSStuff::Start()
         m_selectedOfficer = 0;
         ProcessOfficersOrder();
 
-        BOOL enabled = (g_player->m_profile.m_location.m_type == 3);
+        BOOL enabled = (g_player->m_profile.m_location.m_type == PLAYER_LOCATION_TYPE_TAVERN);
         m_buttons[8].m_control->SetEnabled(enabled);
         m_buttons[9].m_control->SetEnabled(enabled);
         BlitImageAuto(m_canvasSurface, m_backgroundSurface, 0, 0, 0);
@@ -512,8 +512,10 @@ void CSStuff::DrawOfficers()
     m_editOfficer->SetText(g_officerEmptyText);
     int mode = g_player->m_profile.m_location.m_type;
     ((CButton *)m_buttons[7].m_control)
-        ->SetEnabledState((mode == 3 || mode == 2 || mode == 4 || mode == 5 || mode == 6) && m_selectedOfficer >= 0
-                          && g_player->m_slots[m_officerOrder[m_selectedOfficer]] != 0);
+        ->SetEnabledState((mode == PLAYER_LOCATION_TYPE_TAVERN || mode == PLAYER_LOCATION_TYPE_STREET
+                           || mode == PLAYER_LOCATION_TYPE_STORE || mode == PLAYER_LOCATION_TYPE_SHIPYARD
+                           || mode == PLAYER_LOCATION_TYPE_TOWNHALL)
+                          && m_selectedOfficer >= 0 && g_player->m_slots[m_officerOrder[m_selectedOfficer]] != 0);
     m_redraw = 1;
 }
 
@@ -763,20 +765,20 @@ void CSStuff::DrawCrew()
         m_editCrewHFire->SetText(g_crewModeEmptyText);
         m_editCrewPrice->SetText(g_crewPriceEmptyText);
         m_editHireFire->SetText(g_crewAmountEmptyText);
-        if (m_crewMode != 0 && g_tavernInfo)
+        if (m_crewMode != STATUS_CREW_MODE_NONE && g_tavernInfo)
         {
             char buffer[256];
             sprintf(buffer, m_textCrewAvailable, g_tavernInfo->m_crewAvailable);
             m_editCrewAvail->SetText(buffer);
 
-            const char *modeText = (m_crewMode == 8) ? m_textCrewHire : m_textCrewFire;
+            const char *modeText = (m_crewMode == STATUS_CREW_MODE_HIRE) ? m_textCrewHire : m_textCrewFire;
             sprintf(buffer, "%s", modeText);
             m_editCrewHFire->SetText(buffer);
 
             m_editHireFire->SetIntText(m_crewAmount);
 
             int price;
-            if (m_crewMode == 8)
+            if (m_crewMode == STATUS_CREW_MODE_HIRE)
             {
                 int cost = CalculateVirtualMoney();
                 price = *g_playerGoldPtr - cost;
@@ -806,7 +808,7 @@ int CSStuff::CalculateVirtualMoney()
     GAME_SHIP *ship = &g_data->m_ships[g_partyShipIndex];
     switch (m_crewMode)
     {
-        case 8:
+        case STATUS_CREW_MODE_HIRE:
         {
             int currentCrew = *g_playerCrewPtr;
             if (currentCrew + m_crewAmount > ship->m_maxcrew)
@@ -817,7 +819,7 @@ int CSStuff::CalculateVirtualMoney()
                 m_crewValue = 5 * m_crewAmount;
             break;
         }
-        case 9:
+        case STATUS_CREW_MODE_FIRE:
         {
             if (*g_playerCrewPtr - m_crewAmount < 0)
                 m_crewAmount = *g_playerCrewPtr;
@@ -880,7 +882,7 @@ void __fastcall CSStuff::ButtonCallback(CButton *b, char *Temp)
                     self->m_buttons[13].m_control->SetEnabled(1);
                     self->m_buttons[10].m_control->SetEnabled(1);
                     self->m_buttons[11].m_control->SetEnabled(1);
-                    self->m_crewMode = 8;
+                    self->m_crewMode = STATUS_CREW_MODE_HIRE;
                     self->m_rebuild = 1;
                     break;
                 case 9:
@@ -890,7 +892,7 @@ void __fastcall CSStuff::ButtonCallback(CButton *b, char *Temp)
                     self->m_buttons[13].m_control->SetEnabled(1);
                     self->m_buttons[10].m_control->SetEnabled(1);
                     self->m_buttons[11].m_control->SetEnabled(1);
-                    self->m_crewMode = 9;
+                    self->m_crewMode = STATUS_CREW_MODE_FIRE;
                     self->m_crewAmount = 0;
                     self->m_rebuild = 1;
                     break;
@@ -901,7 +903,7 @@ void __fastcall CSStuff::ButtonCallback(CButton *b, char *Temp)
                     self->m_buttons[13].m_control->SetEnabled(0);
                     self->m_buttons[10].m_control->SetEnabled(0);
                     self->m_buttons[11].m_control->SetEnabled(0);
-                    self->m_crewMode = 0;
+                    self->m_crewMode = STATUS_CREW_MODE_NONE;
                     self->m_rebuild = 1;
                     break;
                 case 10:
@@ -913,13 +915,13 @@ void __fastcall CSStuff::ButtonCallback(CButton *b, char *Temp)
                     self->m_buttons[11].m_control->SetEnabled(0);
                     switch (self->m_crewMode)
                     {
-                        case 8:
+                        case STATUS_CREW_MODE_HIRE:
                             *g_playerGoldPtr = self->CalculateVirtualMoney();
                             *g_playerCrewPtr += self->m_crewAmount;
                             if (g_tavernInfo)
                                 g_tavernInfo->m_crewAvailable -= self->m_crewAmount;
                             break;
-                        case 9:
+                        case STATUS_CREW_MODE_FIRE:
                             *g_playerCrewPtr -= self->m_crewAmount;
                             if (g_tavernInfo)
                                 g_tavernInfo->m_crewAvailable += self->m_crewAmount;
@@ -928,7 +930,7 @@ void __fastcall CSStuff::ButtonCallback(CButton *b, char *Temp)
                     self->m_rebuild = 1;
                     g_player->m_ship.m_crewRatio =
                         (float)g_player->m_ship.m_crewCur / (float)g_player->m_ship.m_crewMax;
-                    self->m_crewMode = 0;
+                    self->m_crewMode = STATUS_CREW_MODE_NONE;
                     self->m_crewAmount = 0;
                     break;
                 case 12:
@@ -948,7 +950,7 @@ void __fastcall CSStuff::ButtonCallback(CButton *b, char *Temp)
                         virtualMoney = self->CalculateVirtualMoney();
                     }
                 }
-                    if (self->m_crewMode == 8 && g_tavernInfo)
+                    if (self->m_crewMode == STATUS_CREW_MODE_HIRE && g_tavernInfo)
                     {
                         int diff = g_tavernInfo->m_crewAvailable - self->m_crewAmount;
                         if (diff < 0)

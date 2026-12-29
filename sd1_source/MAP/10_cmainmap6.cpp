@@ -58,7 +58,7 @@ void CMainMap::Start()
         m_pendingSectorStart = 0;
         m_currentAnchor = -1;
         m_currentIsland = -1;
-        SetMessages(0, 0, 0);
+        SetMessages(0, MAP_MESSAGE_NONE, 0);
         m_map2d->SetModal(0);
         m_map2d->Reset();
         memset(Buffer, 0, sizeof(Buffer));
@@ -195,7 +195,7 @@ void CMainMap::MapSailAndEvent(DWORD DeltaTime, float x, float z)
             {
                 m_patternNations[0] = -1;
                 m_patternNations[1] = -1;
-                SetMessages(1, 10, m_messages[10].text);
+                SetMessages(1, MAP_MESSAGE_TORNADO, m_messages[MAP_MESSAGE_TORNADO].text);
                 m_lastSailX = x;
                 m_lastSailZ = z;
                 return;
@@ -205,7 +205,7 @@ void CMainMap::MapSailAndEvent(DWORD DeltaTime, float x, float z)
         {
             if ((int)rand() % 10000 == 5000)
             {
-                m_eventType = 0;
+                m_eventType = MAP_MESSAGE_FLEET_ON_HORIZON;
                 m_savedState[6] = 1;
                 do
                 {
@@ -226,7 +226,7 @@ void CMainMap::MapSailAndEvent(DWORD DeltaTime, float x, float z)
         {
             if ((int)rand() % 10000 == 5000)
             {
-                m_eventType = 0;
+                m_eventType = MAP_MESSAGE_FLEET_ON_HORIZON;
                 m_savedState[6] = 0;
                 do
                 {
@@ -275,11 +275,11 @@ void CMainMap::MapSailAndEvent(DWORD DeltaTime, float x, float z)
                 CalculateOurEnemyHP(&ourHitPoints, &adversaryHP);
                 if ((float)ourHitPoints * g_enemyStrongHpRatio > (float)adversaryHP)
                     roll = 0;
-                eventType = roll ? 4 : 2;
+                eventType = roll ? MAP_MESSAGE_ATTACKED_BY_PIRATES : MAP_MESSAGE_PIRATES_ON_HORIZON;
                 if (GetWar(pickedIdx, (int)x, (int)z, 1, nearIslandIndex, 0) != 0)
                 {
                     roll = 0;
-                    eventType = 9;
+                    eventType = MAP_MESSAGE_WAR;
                     g_soundApi->PlaySoundByName("mapattack", 0, 0);
                 }
                 else
@@ -289,7 +289,7 @@ void CMainMap::MapSailAndEvent(DWORD DeltaTime, float x, float z)
             }
             else if (m_patternInfo[pattern].merchantCount != 0)
             {
-                eventType = 1;
+                eventType = MAP_MESSAGE_MERCHANT;
                 shipsFound = (int)ProcessPattern(0, nationIndex, pattern);
                 g_soundApi->PlaySoundByName("mapship", 0, 0);
             }
@@ -310,11 +310,11 @@ void CMainMap::MapSailAndEvent(DWORD DeltaTime, float x, float z)
                 CalculateOurEnemyHP(&ourHitPoints, &adversaryHP);
                 if ((float)ourHitPoints * g_minEnemyHpRatio > (float)adversaryHP)
                     roll = 0;
-                eventType = roll ? 3 : 0;
+                eventType = roll ? MAP_MESSAGE_ATTACKED_BY_SHIPS : MAP_MESSAGE_FLEET_ON_HORIZON;
                 if (GetWar(pickedIdx, (int)x, (int)z, nationIndex, nearIslandIndex, 0) != 0)
                 {
                     roll = 0;
-                    eventType = 9;
+                    eventType = MAP_MESSAGE_WAR;
                     g_soundApi->PlaySoundByName("mapattack", 0, 0);
                 }
                 else
@@ -331,7 +331,7 @@ void CMainMap::MapSailAndEvent(DWORD DeltaTime, float x, float z)
                 m_lastEventNation = nationIndex;
                 m_selectedNation = nationIndex;
                 m_eventType = eventType;
-                if (eventType == 9)
+                if (eventType == MAP_MESSAGE_WAR)
                 {
                     strcpy(formatLine, "#MapMessageWAR#");
                     g_path->ResolveTemplate(formatLine);
@@ -341,7 +341,7 @@ void CMainMap::MapSailAndEvent(DWORD DeltaTime, float x, float z)
                     g_path->ResolveTemplate(source);
                     sprintf(msgText, formatLine, textBuf, source);
                 }
-                else if (eventType == 3 || eventType == 4)
+                else if (eventType == MAP_MESSAGE_ATTACKED_BY_SHIPS || eventType == MAP_MESSAGE_ATTACKED_BY_PIRATES)
                 {
                     strcpy(formatLine, "#MapMessageAttack#");
                     g_path->ResolveTemplate(formatLine);
@@ -364,7 +364,7 @@ void CMainMap::MapSailAndEvent(DWORD DeltaTime, float x, float z)
                     g_path->ResolveTemplate(stageText);
                     sprintf(msgText, formatLine, textBuf, source, stageText);
                 }
-                SetMessages(0, 0, 0);
+                SetMessages(0, MAP_MESSAGE_NONE, 0);
                 if (m_currentAnchor >= 0 && m_anchors[m_currentAnchor].island == -3)
                 {
                     m_currentAnchor = -1;
@@ -372,7 +372,8 @@ void CMainMap::MapSailAndEvent(DWORD DeltaTime, float x, float z)
                 }
                 SetMessages(1, eventType, msgText);
                 m_eventTimer = 0;
-                if (m_lastEventType != 0 && m_lastEventType == 2)
+                if (m_lastEventType != MAP_MESSAGE_FLEET_ON_HORIZON
+                    && m_lastEventType == MAP_MESSAGE_PIRATES_ON_HORIZON)
                     MapIgnorePlayerNation(MapPlayerNation());
             }
         }

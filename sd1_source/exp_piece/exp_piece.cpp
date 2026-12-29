@@ -25,7 +25,7 @@ BOOL EXP_PIECE::Init(void *api)
     m_vy = 0.0f;
     m_vz = 0.0f;
 
-    m_handle = m_api->LoadResourceByName(1, textureNames[(rand() * 5 - 5) / 32767]);
+    m_handle = m_api->LoadResourceByName(VAPI_RESOURCE_TYPE_GEOMETRY, textureNames[(rand() * 5 - 5) / 32767]);
 
     if (m_handle == -1)
         return 0;

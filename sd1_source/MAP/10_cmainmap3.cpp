@@ -278,7 +278,7 @@ void CMainMap::WaitForTime(DWORD DeltaTime)
 {
     try
     {
-        if (!g_player || (m_messageOpen != 0 && m_messageType != 7))
+        if (!g_player || (m_messageOpen != 0 && m_messageType != MAP_MESSAGE_ANCHOR))
             return;
         float deltaRate = (float)DeltaTime * g_deltaTimeFactor;
         m_timeFactor = (float)DeltaTime * g_anchorTimeStep + m_timeFactor;
@@ -286,12 +286,12 @@ void CMainMap::WaitForTime(DWORD DeltaTime)
             m_timeFactor = 300.0f;
         g_timeRate = g_anchorTimeRate * (deltaRate * m_timeFactor);
         if (m_messageOpen == 0 && m_currentAnchor >= 0)
-            SetMessages(1, 7, m_messages[7].text);
+            SetMessages(1, MAP_MESSAGE_ANCHOR, m_messages[MAP_MESSAGE_ANCHOR].text);
         if (m_anchors[m_currentAnchor].island != -2)
         {
             if (m_anchors[m_currentAnchor].island == -1 && ((MAP_PLAYER_TIME *)&g_player->m_date)->m_hour == 6)
             {
-                SetMessages(0, 0, 0);
+                SetMessages(0, MAP_MESSAGE_NONE, 0);
                 m_currentAnchor = -1;
                 DrawAnchors();
             }
@@ -300,14 +300,14 @@ void CMainMap::WaitForTime(DWORD DeltaTime)
         {
             if (((MAP_PLAYER_TIME *)&g_player->m_date)->m_hour == 0x12)
             {
-                SetMessages(0, 0, 0);
+                SetMessages(0, MAP_MESSAGE_NONE, 0);
                 m_currentAnchor = -1;
                 DrawAnchors();
             }
         }
         if (m_anchors[m_currentAnchor].island > 0 && ((MAP_PLAYER_TIME *)&g_player->m_date)->m_day == m_anchorExpireDay)
         {
-            SetMessages(0, 0, 0);
+            SetMessages(0, MAP_MESSAGE_NONE, 0);
             m_currentAnchor = -1;
             DrawAnchors();
         }
@@ -369,9 +369,9 @@ void CMainMap::StartNewSector(long island)
             strcpy(sector.name, m_islands[island].name);
             sector.type = 1;
             sector.sectorCell = m_islands[island].mapCell;
-            if (m_messageType == 8)
+            if (m_messageType == MAP_MESSAGE_ISLAND_INFO)
             {
-                m_eventType = 8;
+                m_eventType = MAP_MESSAGE_ISLAND_INFO;
                 m_patternNations[0] = -1;
                 int i;
                 for (i = 0; i < rand() % 3; ++i)
@@ -677,7 +677,7 @@ BOOL CMainMap::GetWar(long exist_layer, long x, long y, long first_nation, long 
             if (rand() % 300 > 0xDC)
             {
                 int pickedIndex = rand() % matchCount;
-                m_eventType = 9;
+                m_eventType = MAP_MESSAGE_WAR;
                 ProcessPattern(1, nations[pickedIndex], patterns[pickedIndex]);
                 return 1;
             }

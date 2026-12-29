@@ -74,7 +74,7 @@ BOOL ANIMAL::Init(void *api)
     if (!m_renderService)
         return 0;
 
-    m_handle = (long)((VAPI *)m_api)->LoadResourceByName(1, "albatros.cff");
+    m_handle = (long)((VAPI *)m_api)->LoadResourceByName(VAPI_RESOURCE_TYPE_GEOMETRY, "albatros.cff");
     if (m_handle >= 0)
     {
         m_radius = m_renderService->GetBounds(m_handle, m_boundsB.v, m_boundsA.v);

@@ -78,7 +78,7 @@ BOOL FIRE2::Init(void *api)
         variant = 1;
     wsprintf(textureName, "svecha%d.cff", variant);
 
-    m_handle = ((VAPI *)m_api)->LoadResourceByName(1, textureName);
+    m_handle = ((VAPI *)m_api)->LoadResourceByName(VAPI_RESOURCE_TYPE_GEOMETRY, textureName);
     if (m_handle >= 0)
     {
         m_radius = m_service->GetBounds(m_handle, m_boundsB.v, m_boundsA.v);

@@ -105,7 +105,7 @@ BOOL TARGET::Init(void *api)
 
     m_flags = 0x213;
     m_refId = (dword)m_api->FindEntityByName("camera_follow", 0);
-    m_handle = (long)m_api->LoadResourceByName(1, "pricel_ani.cff");
+    m_handle = (long)m_api->LoadResourceByName(VAPI_RESOURCE_TYPE_GEOMETRY, "pricel_ani.cff");
     m_scrollMax = (int)m_service->ComputeAnimation((dword)m_handle, 0.0f);
 
     {

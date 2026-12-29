@@ -85,7 +85,7 @@ dword STATUS_UI_MANAGER::Realize()
         }
     }
     if (hovered >= 0)
-        m_widgets[hovered]->ProcessMessage(15, 0, 0);
+        m_widgets[hovered]->ProcessMessage(WM_PAINT, 0, 0);
     for (i = m_count - 1; i >= 0; --i)
     {
         if (m_modal)
@@ -490,9 +490,9 @@ int UI_2D::ProcessEvent(POINT *point, int event, int wParam, int lParam)
             if (m_active >= 0)
                 m_widgets[m_active]->ProcessMessage((int *)&p, 258, wParam, lParam);
             break;
-        case 0x0F:
+        case WM_PAINT:
             for (i = 0; i < m_widgetCount; ++i)
-                m_widgets[i]->ProcessMessage((int *)&p, 15, wParam, lParam);
+                m_widgets[i]->ProcessMessage((int *)&p, WM_PAINT, wParam, lParam);
             break;
         case WM_KEYDOWN:
             if (m_active >= 0)

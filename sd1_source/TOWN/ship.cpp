@@ -130,7 +130,7 @@ int PLAYER::FleetAssign(PLAYER *other)
     }
 
     m_slots[index] = other;
-    other->m_profile.m_location.m_type = 0;
+    other->m_profile.m_location.m_type = PLAYER_LOCATION_TYPE_VOID;
     return 0;
 }
 

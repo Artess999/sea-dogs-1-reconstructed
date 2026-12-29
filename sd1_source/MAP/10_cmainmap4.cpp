@@ -119,7 +119,7 @@ BOOL CMainMap::ProcessMessage(LPBYTE pMData)
                     cursor += sizeof(dword);
                     argument = *(dword *)cursor;
                     cursor += sizeof(dword);
-                    SetMessages(1, 3, (char *)cursor);
+                    SetMessages(1, MAP_MESSAGE_ATTACKED_BY_SHIPS, (char *)cursor);
                     break;
                 }
                 return 1;
@@ -129,7 +129,7 @@ BOOL CMainMap::ProcessMessage(LPBYTE pMData)
                 m_rebuild = 1;
                 g_sectorActive = 0;
                 Start();
-                SetMessages(0, 0, 0);
+                SetMessages(0, MAP_MESSAGE_NONE, 0);
                 g_cursorIndex = 0;
                 if (g_player)
                 {
@@ -156,7 +156,7 @@ BOOL CMainMap::ProcessMessage(LPBYTE pMData)
                     cursor += sizeof(dword);
                     argument = *(dword *)cursor;
                     cursor += sizeof(dword);
-                    SetMessages(1, 0, (char *)cursor);
+                    SetMessages(1, MAP_MESSAGE_FLEET_ON_HORIZON, (char *)cursor);
                     break;
                 }
                 return 1;
@@ -260,9 +260,9 @@ BOOL CMainMap::ProcessMessage(DWORD iMsg, DWORD wParam, DWORD lParam)
                         }
                         else
                         {
-                            if (m_currentAnchor >= 0 && m_messageType == 7)
+                            if (m_currentAnchor >= 0 && m_messageType == MAP_MESSAGE_ANCHOR)
                             {
-                                SetMessages(0, 0, 0);
+                                SetMessages(0, MAP_MESSAGE_NONE, 0);
                                 m_currentAnchor = -1;
                                 DrawAnchors();
                             }
