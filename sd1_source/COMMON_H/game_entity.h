@@ -59,7 +59,7 @@ public:
         dword m_syncState;  // +0x134 DAMAGE sync state word
     };
 
-    dword unk_138;  // +0x138
+    dword m_secondHandle;  // +0x138 secondary resource handle (ReleaseLoadedResource)
     dword unk_13C;  // +0x13C
 
     union

@@ -38,19 +38,19 @@ struct ENGINE_SUBMESH
 // +0x94; the 16-bit triangle index array follows the vertices.
 struct ENGINE_GEOMETRY_HEADER
 {
-    int enabled;                // +0x00
-    int unk_04;                 // +0x04
-    int vertexCount;            // +0x08
-    int triangleCount;          // +0x0C
-    float radius;               // +0x10
-    float centerX;              // +0x14
-    float centerY;              // +0x18
-    float centerZ;              // +0x1C
-    dword flags;                // +0x20
-    byte unk_24[0x28];          // +0x24 .. +0x4B
-    int submeshCount;           // +0x4C
-    ENGINE_SUBMESH *submeshes;  // +0x50
-    float transform[4][4];      // +0x54 .. +0x93
+    int enabled;                      // +0x00
+    int m_textureHandle;              // +0x04
+    int vertexCount;                  // +0x08
+    int triangleCount;                // +0x0C
+    float radius;                     // +0x10
+    float centerX;                    // +0x14
+    float centerY;                    // +0x18
+    float centerZ;                    // +0x1C
+    dword flags;                      // +0x20
+    dword m_unk_24;                   // +0x24
+    ENGINE_GEOM_MATERIAL m_material;  // +0x28 .. +0x4F
+    ENGINE_SUBMESH *m_subRecords;     // +0x50
+    float transform[4][4];            // +0x54 .. +0x93
 };
 
 struct ENGINE_GEOMETRY_DATA

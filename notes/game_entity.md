@@ -55,7 +55,7 @@ baseline copied to `baseline_phase4a/`:
 | +0x11C | `m_boundsB` | `CVECTOR` bounds/size vector |
 | +0x128 | `unk_128` | `CVECTOR` bounds tail |
 | +0x134 | `m_radius` / `m_syncState` | union: `float m_radius`; `dword m_syncState` raw state word (DAMAGE) |
-| +0x138 | `unk_138` | `dword` |
+| +0x138 | `m_secondHandle` | `dword`; secondary resource handle (ReleaseLoadedResource) |
 | +0x13C | `unk_13C` | `dword` |
 | +0x140 | value block | union: `float m_value[6]`, `dword m_bits[6]`, and `GAME_VECTOR m_pos` + `GAME_VECTOR m_dir`; `GAME_VECTOR` exposes x/y/z, v[3] and bits[3] |
 

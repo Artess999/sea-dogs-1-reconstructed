@@ -3,6 +3,7 @@
 #include "g_view.h"
 #include <stdlib.h>
 #include <string.h>
+#include "game_entity.h"
 #include "g02_server.h"
 
 // Capacity of the SERVER core slot/index tables (m_cores, m_coreIndexMap).
@@ -681,28 +682,19 @@ int ENGINE_SERVER::LoadResourceByName(int type, const char *name)
 // 0x41FFE0
 // ---------------------------------------------------------------------------
 
-struct LOADED_RESOURCE
-{
-    byte unk_00[0x0C];
-    dword flags;      // +0x0C
-    int firstHandle;  // +0x10
-    byte unk_14[0x138 - 0x14];
-    int secondHandle;  // +0x138
-};
-
 void ENGINE_SERVER::ReleaseLoadedResource(void *resource)
 {
-    LOADED_RESOURCE *res = ViewAs<LOADED_RESOURCE>(resource);
+    GAME_ENTITY *res = ViewAs<GAME_ENTITY>(resource);
     if (!res)
         return;
 
-    if (res->flags & 2)
-        ViewAs<G04_CACHE>(&g_geometryCache)->DeleteRecord(res->firstHandle);
-    if (res->flags & 0x80)
+    if (res->m_flags & 2)
+        ViewAs<G04_CACHE>(&g_geometryCache)->DeleteRecord(res->m_handle);
+    if (res->m_flags & 0x80)
     {
-        int second = res->secondHandle;
-        if (second >= 0)
-            ViewAs<G04_CACHE>(&g_geometryCache)->DeleteRecord(second);
+        int secondHandle = res->m_secondHandle;
+        if (secondHandle >= 0)
+            ViewAs<G04_CACHE>(&g_geometryCache)->DeleteRecord(secondHandle);
     }
 }
 

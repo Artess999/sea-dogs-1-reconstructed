@@ -43,7 +43,7 @@ public:
 
     CHEST_ITEM_DESC m_buttons[64];  // +0x0060 .. +0x745F
     CHEST_ITEM_DESC m_titles[64];   // +0x7460 .. +0xE85F
-    CHEST_ITEM_DESC unk_E860;       // +0xE860 .. +0xEA2F
+    CHEST_ITEM_DESC m_itemDesc;     // +0xE860 .. +0xEA2F
     int m_inventoryItems[128];      // +0xEA30 .. +0xEC2F
     int m_inventoryImage;           // +0xEC30
     RECT m_inventoryPictRect;       // +0xEC34 .. +0xEC43
